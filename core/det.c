@@ -167,4 +167,9 @@ static void heap_dump(void) {
         if ((f = fopen(name, "wb"))) { fwrite(g_data[i].p, 1, g_data[i].n, f); fclose(f); }
     }
 }
-void det_trace_flush(void) { if (g_trace_out) fflush(g_trace_out); coverage_dump(); interp_profile_dump(); }
+extern void _mcleanup(void) __attribute__((weak));   /* gprof builds (EXTRA=-pg) write gmon.out here */
+void det_trace_flush(void) {
+    if (g_trace_out) fflush(g_trace_out);
+    coverage_dump(); interp_profile_dump();
+    static int once; if (_mcleanup && !once++) _mcleanup();
+}

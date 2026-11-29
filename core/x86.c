@@ -4,6 +4,8 @@
 #define _GNU_SOURCE
 #include "win.h"
 #include <math.h>
+#include <pthread.h>
+#define HOT static inline __attribute__((always_inline))
 
 int g_interp;
 
@@ -19,6 +21,7 @@ struct cpu {
     uint32_t la, lb, lr;            /* lazy flags: operands and result, masked to lsz */
     uint8_t lop, lsz, lcf;
     uint32_t fs;
+    uint32_t ieip;                  /* address of the instruction being executed */
     double st[8]; int top; uint8_t tag[8];   /* tag: 1 = empty */
     uint16_t fcw, fsw;
     uint64_t mm[8];
@@ -44,12 +47,12 @@ static inline int32_t sext(uint32_t v, int sz) { return sz == 4 ? (int32_t)v : s
 static inline void push(struct cpu *c, uint32_t v) { c->r[ESP] -= 4; wr32(c->r[ESP], v); }
 static inline uint32_t pop(struct cpu *c) { uint32_t v = rd32(c->r[ESP]); c->r[ESP] += 4; return v; }
 
-static inline uint32_t getr(struct cpu *c, int i, int sz) {
+HOT uint32_t getr(struct cpu *c, int i, int sz) {
     if (sz == 4) return c->r[i];
     if (sz == 2) return c->r[i] & 0xffff;
     return i < 4 ? c->r[i] & 0xff : (c->r[i - 4] >> 8) & 0xff;
 }
-static inline void setr(struct cpu *c, int i, uint32_t v, int sz) {
+HOT void setr(struct cpu *c, int i, uint32_t v, int sz) {
     if (sz == 4) c->r[i] = v;
     else if (sz == 2) c->r[i] = (c->r[i] & 0xffff0000) | (v & 0xffff);
     else if (i < 4) c->r[i] = (c->r[i] & 0xffffff00) | (v & 0xff);
@@ -89,11 +92,11 @@ static inline int getcf(struct cpu *c) {
     default: return flags(c) & CF;
     }
 }
-static inline void setlazy(struct cpu *c, int op, uint32_t a, uint32_t b, uint32_t r, int sz) {
+HOT void setlazy(struct cpu *c, int op, uint32_t a, uint32_t b, uint32_t r, int sz) {
     uint32_t m = mask(sz);
     c->lop = op; c->lsz = sz; c->la = a & m; c->lb = b & m; c->lr = r & m;
 }
-static int cond(struct cpu *c, int cc) {
+HOT int cond(struct cpu *c, int cc) {
     int r;
     if (c->lop == L_SUB) {
         uint32_t a = c->la, b = c->lb;
@@ -128,7 +131,7 @@ static int cond(struct cpu *c, int cc) {
     return r ^ (cc & 1);
 }
 
-static uint32_t alu(struct cpu *c, int op, uint32_t a, uint32_t b, int sz) {
+HOT uint32_t alu(struct cpu *c, int op, uint32_t a, uint32_t b, int sz) {
     uint32_t r, cf;
     switch (op) {
     case 0: r = a + b; setlazy(c, L_ADD, a, b, r, sz); break;
@@ -141,7 +144,7 @@ static uint32_t alu(struct cpu *c, int op, uint32_t a, uint32_t b, int sz) {
     }
     return r & mask(sz);
 }
-static uint32_t incdec(struct cpu *c, uint32_t a, int dec, int sz) {
+HOT uint32_t incdec(struct cpu *c, uint32_t a, int dec, int sz) {
     uint8_t cf = getcf(c);
     uint32_t r = dec ? a - 1 : a + 1;
     setlazy(c, dec ? L_DEC : L_INC, a, 1, r, sz); c->lcf = cf;
@@ -199,37 +202,123 @@ static uint32_t shift(struct cpu *c, int op, uint32_t v, unsigned cnt, int sz) {
     }
 }
 
-/* ---------------- decoding ---------------- */
-struct insn { uint8_t *p; int osz; uint32_t seg; int rep; };
+/* ---------------- decoding ----------------
+ * Each instruction is decoded once into a dins (prefixes, ModRM fields, address recipe, immediates)
+ * and cached by address; executing it then needs no byte parsing. Game code never changes after
+ * startup, so the cache is never invalidated. */
+struct dins {
+    uint8_t len, op, op2, osz, rep, fs, mod, reg, rm, base, idx, scale;
+    uint32_t disp, imm, imm2;
+};
 struct modrm { int mod, reg, rm; uint32_t a; };
-static inline void decode_modrm(struct cpu *c, struct insn *in, struct modrm *m) {
-    uint8_t b = *in->p++;
-    m->mod = b >> 6; m->reg = (b >> 3) & 7; m->rm = b & 7;
-    if (m->mod == 3) return;
-    uint32_t a;
-    if (m->rm == 4) {
-        uint8_t sib = *in->p++;
-        int base = sib & 7, idx = (sib >> 3) & 7;
-        a = idx == 4 ? 0 : c->r[idx] << (sib >> 6);
-        if (base == 5 && m->mod == 0) { a += rd32((uint32_t)(uintptr_t)in->p); in->p += 4; }
-        else a += c->r[base];
-    } else if (m->rm == 5 && m->mod == 0) { a = rd32((uint32_t)(uintptr_t)in->p); in->p += 4; }
-    else a = c->r[m->rm];
-    if (m->mod == 1) a += (int8_t)*in->p++;
-    else if (m->mod == 2) { a += rd32((uint32_t)(uintptr_t)in->p); in->p += 4; }
-    m->a = a + in->seg;
+HOT void decode_modrm(struct cpu *c, const struct dins *d, struct modrm *m) {
+    m->mod = d->mod; m->reg = d->reg; m->rm = d->rm;
+    if (d->mod == 3) return;
+    uint32_t a = d->disp;
+    if (d->base != 8) a += c->r[d->base];
+    if (d->idx != 8) a += c->r[d->idx] << d->scale;
+    m->a = d->fs ? a + c->fs : a;
 }
-static inline uint32_t rm_get(struct cpu *c, struct modrm *m, int sz) { return m->mod == 3 ? getr(c, m->rm, sz) : rdsz(m->a, sz); }
-static inline void rm_set(struct cpu *c, struct modrm *m, uint32_t v, int sz) { if (m->mod == 3) setr(c, m->rm, v, sz); else wrsz(m->a, v, sz); }
-static inline uint32_t imm(struct insn *in, int sz) {
-    uint32_t v = sz == 4 ? rd32((uint32_t)(uintptr_t)in->p) : sz == 2 ? rd16((uint32_t)(uintptr_t)in->p) : *in->p;
-    in->p += sz; return v;
+HOT uint32_t rm_get(struct cpu *c, struct modrm *m, int sz) { return m->mod == 3 ? getr(c, m->rm, sz) : rdsz(m->a, sz); }
+HOT void rm_set(struct cpu *c, struct modrm *m, uint32_t v, int sz) { if (m->mod == 3) setr(c, m->rm, v, sz); else wrsz(m->a, v, sz); }
+static int decode(uint32_t eip, struct dins *d) {
+    const uint8_t *p0 = PTR(eip), *p = p0;
+    memset(d, 0, sizeof *d);
+    d->osz = 4; d->base = d->idx = 8; d->mod = 0xff;
+    for (;; p++) {
+        switch (*p) {
+        case 0x66: d->osz = 2; continue;
+        case 0xf2: d->rep = 2; continue;
+        case 0xf3: d->rep = 3; continue;
+        case 0x64: d->fs = 1; continue;
+        case 0xf0: case 0x26: case 0x2e: case 0x36: case 0x3e: continue;
+        case 0x65: case 0x67: return -1;
+        }
+        break;
+    }
+    uint8_t op = *p++;
+    int modrm = 0, isz = 0, isz2 = 0;
+    d->op = op;
+    if (op == 0x0f) {
+        uint8_t o = *p++; d->op2 = o;
+        if (o == 0x0b || (o >= 0x80 && o <= 0x8f)) isz = 4;
+        else if (!(o == 0x31 || o == 0xa2 || o == 0x77 || (o >= 0xc8 && o <= 0xcf))) {
+            modrm = 1;
+            if ((o >= 0x70 && o <= 0x73) || o == 0xa4 || o == 0xac || o == 0xba) isz = 1;
+        }
+    } else if (op < 0x40 && (op & 7) < 6) {
+        if ((op & 7) < 4) modrm = 1; else isz = (op & 7) == 4 ? 1 : d->osz;
+    } else switch (op) {
+    case 0x62: case 0x63: case 0x84 ... 0x8f: case 0xc4: case 0xc5: case 0xd0 ... 0xd3: case 0xd8 ... 0xdf:
+    case 0xf6: case 0xf7: case 0xfe: case 0xff: modrm = 1; break;
+    case 0x69: case 0x81: case 0xc7: modrm = 1; isz = d->osz; break;
+    case 0x6b: case 0x80: case 0x82: case 0x83: case 0xc0: case 0xc1: case 0xc6: modrm = 1; isz = 1; break;
+    case 0x68: case 0xa9: case 0xb8 ... 0xbf: isz = d->osz; break;
+    case 0x6a: case 0x70 ... 0x7f: case 0xa8: case 0xb0 ... 0xb7: case 0xcd: case 0xd4: case 0xd5:
+    case 0xe0 ... 0xe7: case 0xeb: isz = 1; break;
+    case 0xa0 ... 0xa3: case 0xe8: case 0xe9: isz = 4; break;
+    case 0xc2: case 0xca: isz = 2; break;
+    case 0xc8: isz = 2; isz2 = 1; break;
+    case 0x9a: case 0xea: isz = 6; break;
+    }
+    if (modrm) {
+        uint8_t b = *p++;
+        d->mod = b >> 6; d->reg = (b >> 3) & 7; d->rm = b & 7;
+        if (d->mod != 3) {
+            if (d->rm == 4) {
+                uint8_t sib = *p++;
+                d->idx = ((sib >> 3) & 7) == 4 ? 8 : (sib >> 3) & 7; d->scale = sib >> 6;
+                if ((sib & 7) == 5 && d->mod == 0) { d->disp = rd32((uint32_t)(uintptr_t)p); p += 4; }
+                else d->base = sib & 7;
+            } else if (d->rm == 5 && d->mod == 0) { d->disp = rd32((uint32_t)(uintptr_t)p); p += 4; }
+            else d->base = d->rm;
+            if (d->mod == 1) d->disp += (uint32_t)(int8_t)*p++;
+            else if (d->mod == 2) { d->disp += rd32((uint32_t)(uintptr_t)p); p += 4; }
+        }
+        if ((op == 0xf6 || op == 0xf7) && d->reg < 2) isz = op == 0xf6 ? 1 : d->osz;
+    }
+    if (isz == 6) return -1;
+    if (isz) { d->imm = isz == 4 ? rd32((uint32_t)(uintptr_t)p) : isz == 2 ? rd16((uint32_t)(uintptr_t)p) : *p; p += isz; }
+    if (isz2) { d->imm2 = *p; p += isz2; }
+    d->len = p - p0;
+    return 0;
 }
 
-static _Noreturn void bad(struct cpu *c, const char *what) {
-    uint8_t *p = PTR(c->eip);
-    yfatal("interpreter: %s at %08x: %02x %02x %02x %02x %02x %02x", what, c->eip, p[0], p[1], p[2], p[3], p[4], p[5]);
+/* the cache: one pointer per byte of the code section and of the thunk region */
+#define TEXT_LO 0x401000u
+#define TEXT_HI 0x5da000u
+static struct dins **g_dtext, **g_dthunk;
+static struct dins *g_dpool; static int g_dpool_left;
+static pthread_mutex_t g_dlock = PTHREAD_MUTEX_INITIALIZER;
+static _Noreturn void bad_at(uint32_t eip, const char *what);
+static __attribute__((noinline)) const struct dins *decode_miss(uint32_t eip) {
+    struct dins **slot = eip - TEXT_LO < TEXT_HI - TEXT_LO ? &g_dtext[eip - TEXT_LO]
+                       : eip - THUNK_BASE < THUNK_MAX * THUNK_SIZE ? &g_dthunk[eip - THUNK_BASE] : NULL;
+    if (!slot) bad_at(eip, "executing outside the game code");
+    struct dins d;
+    if (decode(eip, &d)) bad_at(eip, "undecodable instruction");
+    pthread_mutex_lock(&g_dlock);
+    if (!*slot) {
+        if (!g_dpool_left) { g_dpool = (calloc)(4096, sizeof *g_dpool); g_dpool_left = 4096; }
+        struct dins *n = g_dpool++; g_dpool_left--;
+        *n = d;
+        __atomic_store_n(slot, n, __ATOMIC_RELEASE);
+    }
+    pthread_mutex_unlock(&g_dlock);
+    return *slot;
 }
+HOT const struct dins *fetch(uint32_t eip) {
+    struct dins *d = NULL;
+    if (eip - TEXT_LO < TEXT_HI - TEXT_LO) d = __atomic_load_n(&g_dtext[eip - TEXT_LO], __ATOMIC_ACQUIRE);
+    else if (eip - THUNK_BASE < THUNK_MAX * THUNK_SIZE) d = __atomic_load_n(&g_dthunk[eip - THUNK_BASE], __ATOMIC_ACQUIRE);
+    return d ? d : decode_miss(eip);
+}
+
+static _Noreturn void bad_at(uint32_t eip, const char *what) {
+    uint8_t *p = PTR(eip);
+    yfatal("interpreter: %s at %08x: %02x %02x %02x %02x %02x %02x", what, eip, p[0], p[1], p[2], p[3], p[4], p[5]);
+}
+static _Noreturn void bad(struct cpu *c, const char *what) { bad_at(c->ieip, what); }
 
 /* ---------------- x87 ---------------- */
 #define ST(i) c->st[(c->top + (i)) & 7]
@@ -299,8 +388,8 @@ static uint16_t ftagword(struct cpu *c) {
 }
 static inline uint16_t fstatus(struct cpu *c) { return (c->fsw & ~0x3800) | ((c->top & 7) << 11); }
 
-static void x87(struct cpu *c, struct insn *in, uint8_t op) {
-    struct modrm m; decode_modrm(c, in, &m);
+static void x87(struct cpu *c, const struct dins *d, uint8_t op) {
+    struct modrm m; decode_modrm(c, d, &m);
     int r = m.reg;
     if (m.mod != 3) {
         uint32_t a = m.a;
@@ -468,15 +557,15 @@ static uint64_t mmx_shift(uint64_t d, unsigned n, int lane, int kind) {   /* kin
     for (int k = 0; k < 2; k++) A[k] = kind == 0 ? (n > 31 ? 0 : A[k] >> n) : kind == 1 ? (uint32_t)((int32_t)A[k] >> (n > 31 ? 31 : n)) : (n > 31 ? 0 : A[k] << n);
     memcpy(&d, A, 8); return d;
 }
-static void mmx(struct cpu *c, struct insn *in, uint8_t op) {
-    if (in->osz == 2) bad(c, "SSE2 op");
-    struct modrm m; decode_modrm(c, in, &m);
+static void mmx(struct cpu *c, const struct dins *dd, uint8_t op) {
+    if (dd->osz == 2) bad(c, "SSE2 op");
+    struct modrm m; decode_modrm(c, dd, &m);
     uint64_t *dst = &c->mm[m.reg];
     if (op == 0x6e) { *dst = rm_get(c, &m, 4); return; }
     if (op == 0x7e) { rm_set(c, &m, (uint32_t)*dst, 4); return; }
     if (op == 0x7f) { if (m.mod == 3) c->mm[m.rm] = *dst; else wr64(m.a, *dst); return; }
     if (op >= 0x71 && op <= 0x73) {
-        uint8_t n = *in->p++; uint64_t *x = &c->mm[m.rm];
+        uint8_t n = dd->imm; uint64_t *x = &c->mm[m.rm];
         int lane = op == 0x71 ? 2 : op == 0x72 ? 4 : 8, kind = m.reg == 2 ? 0 : m.reg == 4 ? 1 : m.reg == 6 ? 2 : -1;
         if (kind < 0 || (lane == 8 && kind == 1)) bad(c, "MMX shift");
         *x = mmx_shift(*x, n, lane, kind); return;
@@ -538,7 +627,7 @@ static void mmx(struct cpu *c, struct insn *in, uint8_t op) {
     case 0xee: LANES(int16_t, 4, a > b ? a : b); break;
     case 0xe0: LANES(uint8_t, 8, (a + b + 1) >> 1); break;
     case 0xe3: LANES(uint16_t, 4, (a + b + 1) >> 1); break;
-    case 0x70: { uint8_t o = *in->p++; uint16_t A[4], R[4]; memcpy(A, &s, 8); for (int k = 0; k < 4; k++) R[k] = A[(o >> (2 * k)) & 3]; memcpy(&d, R, 8); break; }
+    case 0x70: { uint8_t o = dd->imm; uint16_t A[4], R[4]; memcpy(A, &s, 8); for (int k = 0; k < 4; k++) R[k] = A[(o >> (2 * k)) & 3]; memcpy(&d, R, 8); break; }
     default: bad(c, "MMX op");
     }
     *dst = d;
@@ -618,11 +707,11 @@ static void host_dispatch(struct cpu *c, uint32_t idx) {
 }
 
 /* ---------------- the interpreter loop ---------------- */
-static void string_op(struct cpu *c, struct insn *in, uint8_t op) {
-    int sz = (op & 1) ? in->osz : 1;
+static void string_op(struct cpu *c, const struct dins *dd, uint8_t op) {
+    int sz = (op & 1) ? dd->osz : 1;
     int d = (c->fl & DF) ? -sz : sz;
-    uint32_t src_seg = in->seg;
-    int rep = in->rep;
+    uint32_t src_seg = dd->fs ? c->fs : 0;
+    int rep = dd->rep;
     if (rep && !c->r[ECX]) return;
     switch (op) {
     case 0xa4: case 0xa5:   /* movs */
@@ -659,25 +748,24 @@ static void string_op(struct cpu *c, struct insn *in, uint8_t op) {
 
 static void run(struct cpu *c);
 
-static void op_0f(struct cpu *c, struct insn *in) {
-    uint8_t op = *in->p++;
+static void op_0f(struct cpu *c, const struct dins *d) {
+    uint8_t op = d->op2;
     struct modrm m;
-    int sz = in->osz;
-    if (op >= 0x80 && op <= 0x8f) { int32_t rel = (int32_t)imm(in, 4); if (cond(c, op & 15)) in->p += rel; return; }
-    if (op >= 0x90 && op <= 0x9f) { decode_modrm(c, in, &m); rm_set(c, &m, cond(c, op & 15), 1); return; }
-    if (op >= 0x40 && op <= 0x4f) { decode_modrm(c, in, &m); uint32_t v = rm_get(c, &m, sz); if (cond(c, op & 15)) setr(c, m.reg, v, sz); return; }
+    int sz = d->osz;
+    if (op >= 0x80 && op <= 0x8f) { if (cond(c, op & 15)) c->eip += d->imm; return; }
+    if (op >= 0x90 && op <= 0x9f) { decode_modrm(c, d, &m); rm_set(c, &m, cond(c, op & 15), 1); return; }
+    if (op >= 0x40 && op <= 0x4f) { decode_modrm(c, d, &m); uint32_t v = rm_get(c, &m, sz); if (cond(c, op & 15)) setr(c, m.reg, v, sz); return; }
     if (op >= 0xc8 && op <= 0xcf) { c->r[op & 7] = __builtin_bswap32(c->r[op & 7]); return; }
-    if ((op >= 0x60 && op <= 0x7f && op != 0x77) || op >= 0xd1) { mmx(c, in, op); return; }
+    if ((op >= 0x60 && op <= 0x7f && op != 0x77) || op >= 0xd1) { mmx(c, d, op); return; }
     switch (op) {
     case 0x0b: {   /* ud2 + index: a call into host code, or the end of a guest_call */
-        uint32_t idx = imm(in, 4);
+        uint32_t idx = d->imm;
         if (idx == 0xffffffff) { c->eip = 0xffffffff; return; }
         host_dispatch(c, idx);
-        in->p = PTR(t_cpu->eip);
         return;
     }
     case 0x77: return;   /* emms */
-    case 0x18: case 0x1f: decode_modrm(c, in, &m); return;   /* prefetch / nop */
+    case 0x18: case 0x1f: decode_modrm(c, d, &m); return;   /* prefetch / nop */
     case 0x31: { uint64_t t = (uint64_t)now_ms() * 1000000; c->r[EAX] = t; c->r[EDX] = t >> 32; return; }
     case 0xa2: {
         uint32_t leaf = c->r[EAX];
@@ -686,7 +774,7 @@ static void op_0f(struct cpu *c, struct insn *in) {
         return;
     }
     case 0xa3: case 0xab: case 0xb3: case 0xbb: {   /* bt/bts/btr/btc r/m, reg */
-        decode_modrm(c, in, &m);
+        decode_modrm(c, d, &m);
         int32_t bit = (int32_t)getr(c, m.reg, sz);
         uint32_t a = m.a, v;
         if (m.mod == 3) { bit &= sz * 8 - 1; v = getr(c, m.rm, sz); }
@@ -697,16 +785,16 @@ static void op_0f(struct cpu *c, struct insn *in) {
         return;
     }
     case 0xba: {
-        decode_modrm(c, in, &m);
-        uint32_t bit = *in->p++ & (sz * 8 - 1), v = rm_get(c, &m, sz);
+        decode_modrm(c, d, &m);
+        uint32_t bit = d->imm & (sz * 8 - 1), v = rm_get(c, &m, sz);
         uint32_t f = flags(c); c->fl = (v >> bit) & 1 ? f | CF : f & ~CF;
         switch (m.reg) { case 4: return; case 5: v |= 1u << bit; break; case 6: v &= ~(1u << bit); break; case 7: v ^= 1u << bit; break; default: bad(c, "0f ba"); }
         rm_set(c, &m, v, sz);
         return;
     }
     case 0xa4: case 0xa5: case 0xac: case 0xad: {   /* shld/shrd */
-        decode_modrm(c, in, &m);
-        unsigned n = ((op & 1) ? c->r[ECX] : *in->p++) & 31;
+        decode_modrm(c, d, &m);
+        unsigned n = ((op & 1) ? c->r[ECX] : d->imm) & 31;
         if (!n) return;
         uint32_t d = rm_get(c, &m, sz), s = getr(c, m.reg, sz), r; int cf;
         if (sz != 4) bad(c, "16-bit shld/shrd");
@@ -716,20 +804,20 @@ static void op_0f(struct cpu *c, struct insn *in) {
         rm_set(c, &m, r, 4);
         return;
     }
-    case 0xaf: decode_modrm(c, in, &m); {
+    case 0xaf: decode_modrm(c, d, &m); {
         int64_t r = (int64_t)sext(getr(c, m.reg, sz), sz) * sext(rm_get(c, &m, sz), sz);
         int ovf = r != sext((uint32_t)r, sz);
         setfl(c, (uint32_t)r, sz, ovf, ovf); setr(c, m.reg, (uint32_t)r, sz); return; }
     case 0xb0: case 0xb1: {
         int s = op & 1 ? sz : 1;
-        decode_modrm(c, in, &m);
+        decode_modrm(c, d, &m);
         uint32_t d = rm_get(c, &m, s), acc = getr(c, EAX, s);
         alu(c, 7, acc, d, s);
         if (acc == d) rm_set(c, &m, getr(c, m.reg, s), s); else setr(c, EAX, d, s);
         return;
     }
     case 0xb6: case 0xb7: case 0xbe: case 0xbf: {
-        decode_modrm(c, in, &m);
+        decode_modrm(c, d, &m);
         int s = op & 1 ? 2 : 1;
         uint32_t v = rm_get(c, &m, s);
         if (op >= 0xbe) v = (uint32_t)sext(v, s);
@@ -737,7 +825,7 @@ static void op_0f(struct cpu *c, struct insn *in) {
         return;
     }
     case 0xbc: case 0xbd: {
-        decode_modrm(c, in, &m);
+        decode_modrm(c, d, &m);
         uint32_t v = rm_get(c, &m, sz), f = flags(c) & ~ZF;
         if (!v) { c->fl = f | ZF; return; }
         c->fl = f;
@@ -746,98 +834,83 @@ static void op_0f(struct cpu *c, struct insn *in) {
     }
     case 0xc0: case 0xc1: {
         int s = op & 1 ? sz : 1;
-        decode_modrm(c, in, &m);
+        decode_modrm(c, d, &m);
         uint32_t d = rm_get(c, &m, s), r = getr(c, m.reg, s);
         uint32_t sum = alu(c, 0, d, r, s);
         setr(c, m.reg, d, s); rm_set(c, &m, sum, s);
         return;
     }
     }
-    in->p -= 2;
     bad(c, "unknown 0f opcode");
 }
 
-static void step(struct cpu *c) {
-    struct insn in = { PTR(c->eip), 4, 0, 0 };
+HOT void step(struct cpu *c) {
+    const struct dins *d = fetch(c->eip);
     struct modrm m;
-    uint8_t op;
-    for (;;) {
-        op = *in.p++;
-        switch (op) {
-        case 0x66: in.osz = 2; continue;
-        case 0xf2: in.rep = 2; continue;
-        case 0xf3: in.rep = 3; continue;
-        case 0x64: in.seg = c->fs; continue;
-        case 0xf0: case 0x26: case 0x2e: case 0x36: case 0x3e: continue;
-        case 0x65: case 0x67: bad(c, "unsupported prefix");
-        }
-        break;
-    }
-    int sz = in.osz;
+    uint8_t op = d->op;
+    c->ieip = c->eip;
+    c->eip += d->len;
+    int sz = d->osz;
     if (op < 0x40 && (op & 7) < 6) {
         int alop = op >> 3, s = op & 1 ? sz : 1;
         uint32_t r;
         switch (op & 7) {
         case 0: case 1:
-            decode_modrm(c, &in, &m);
+            decode_modrm(c, d, &m);
             r = alu(c, alop, rm_get(c, &m, s), getr(c, m.reg, s), s);
             if (alop != 7) rm_set(c, &m, r, s);
             break;
         case 2: case 3:
-            decode_modrm(c, &in, &m);
+            decode_modrm(c, d, &m);
             r = alu(c, alop, getr(c, m.reg, s), rm_get(c, &m, s), s);
             if (alop != 7) setr(c, m.reg, r, s);
             break;
         default:
-            r = alu(c, alop, getr(c, EAX, s), imm(&in, s), s);
+            r = alu(c, alop, getr(c, EAX, s), d->imm, s);
             if (alop != 7) setr(c, EAX, r, s);
             break;
         }
-        c->eip = (uint32_t)(uintptr_t)in.p; return;
+        return;
     }
     switch (op) {
-    case 0x0f:
-        c->eip = (uint32_t)(uintptr_t)(in.p - 1);
-        op_0f(c, &in);
-        if (c->eip == 0xffffffff) return;
-        break;
+    case 0x0f: op_0f(c, d); break;
     case 0x40 ... 0x47: setr(c, op & 7, incdec(c, getr(c, op & 7, sz), 0, sz), sz); break;
     case 0x48 ... 0x4f: setr(c, op & 7, incdec(c, getr(c, op & 7, sz), 1, sz), sz); break;
     case 0x50 ... 0x57: if (sz == 2) { c->r[ESP] -= 2; wr16(c->r[ESP], c->r[op & 7]); } else push(c, c->r[op & 7]); break;
     case 0x58 ... 0x5f: if (sz == 2) { setr(c, op & 7, rd16(c->r[ESP]), 2); c->r[ESP] += 2; } else { uint32_t v = pop(c); c->r[op & 7] = v; } break;
     case 0x60: { uint32_t sp = c->r[ESP]; for (int i = 0; i < 8; i++) push(c, i == ESP ? sp : c->r[i]); break; }
     case 0x61: for (int i = 7; i >= 0; i--) { uint32_t v = pop(c); if (i != ESP) c->r[i] = v; } break;
-    case 0x68: push(c, imm(&in, 4)); break;
-    case 0x6a: push(c, (uint32_t)(int8_t)imm(&in, 1)); break;
+    case 0x68: push(c, d->imm); break;
+    case 0x6a: push(c, (uint32_t)(int8_t)d->imm); break;
     case 0x69: case 0x6b: {
-        decode_modrm(c, &in, &m);
-        int32_t b = op == 0x6b ? (int8_t)imm(&in, 1) : sext(imm(&in, sz), sz);
+        decode_modrm(c, d, &m);
+        int32_t b = op == 0x6b ? (int8_t)d->imm : sext(d->imm, sz);
         int64_t r = (int64_t)sext(rm_get(c, &m, sz), sz) * b;
         int ovf = r != sext((uint32_t)r, sz);
         setfl(c, (uint32_t)r, sz, ovf, ovf); setr(c, m.reg, (uint32_t)r, sz);
         break;
     }
-    case 0x70 ... 0x7f: { int8_t rel = (int8_t)*in.p++; if (cond(c, op & 15)) in.p += rel; break; }
+    case 0x70 ... 0x7f: if (cond(c, op & 15)) c->eip += (int8_t)d->imm; break;
     case 0x80: case 0x81: case 0x82: case 0x83: {
         int s = op == 0x81 || op == 0x83 ? sz : 1;
-        decode_modrm(c, &in, &m);
-        uint32_t b = op == 0x83 ? (uint32_t)(int8_t)imm(&in, 1) : imm(&in, s);
+        decode_modrm(c, d, &m);
+        uint32_t b = op == 0x83 ? (uint32_t)(int8_t)d->imm : d->imm;
         uint32_t r = alu(c, m.reg, rm_get(c, &m, s), b, s);
         if (m.reg != 7) rm_set(c, &m, r, s);
         break;
     }
-    case 0x84: case 0x85: { int s = op & 1 ? sz : 1; decode_modrm(c, &in, &m); alu(c, 4, rm_get(c, &m, s), getr(c, m.reg, s), s); break; }
+    case 0x84: case 0x85: { int s = op & 1 ? sz : 1; decode_modrm(c, d, &m); alu(c, 4, rm_get(c, &m, s), getr(c, m.reg, s), s); break; }
     case 0x86: case 0x87: {
-        int s = op & 1 ? sz : 1; decode_modrm(c, &in, &m);
+        int s = op & 1 ? sz : 1; decode_modrm(c, d, &m);
         uint32_t a = rm_get(c, &m, s), b = getr(c, m.reg, s);
         rm_set(c, &m, b, s); setr(c, m.reg, a, s);
         break;
     }
-    case 0x88: case 0x89: { int s = op & 1 ? sz : 1; decode_modrm(c, &in, &m); rm_set(c, &m, getr(c, m.reg, s), s); break; }
-    case 0x8a: case 0x8b: { int s = op & 1 ? sz : 1; decode_modrm(c, &in, &m); setr(c, m.reg, rm_get(c, &m, s), s); break; }
-    case 0x8c: decode_modrm(c, &in, &m); rm_set(c, &m, m.reg == 4 ? 0x3b : 0x23, 2); break;   /* mov r/m, sreg: fs = 0x3b, others flat */
-    case 0x8d: { uint32_t seg = in.seg; in.seg = 0; decode_modrm(c, &in, &m); in.seg = seg; setr(c, m.reg, m.a, sz); break; }
-    case 0x8f: { uint32_t v = pop(c); decode_modrm(c, &in, &m); rm_set(c, &m, v, 4); break; }
+    case 0x88: case 0x89: { int s = op & 1 ? sz : 1; decode_modrm(c, d, &m); rm_set(c, &m, getr(c, m.reg, s), s); break; }
+    case 0x8a: case 0x8b: { int s = op & 1 ? sz : 1; decode_modrm(c, d, &m); setr(c, m.reg, rm_get(c, &m, s), s); break; }
+    case 0x8c: decode_modrm(c, d, &m); rm_set(c, &m, m.reg == 4 ? 0x3b : 0x23, 2); break;   /* mov r/m, sreg: fs = 0x3b, others flat */
+    case 0x8d: { decode_modrm(c, d, &m); setr(c, m.reg, d->fs ? m.a - c->fs : m.a, sz); break; }
+    case 0x8f: { uint32_t v = pop(c); decode_modrm(c, d, &m); rm_set(c, &m, v, 4); break; }
     case 0x90: break;
     case 0x91 ... 0x97: { uint32_t t = getr(c, EAX, sz); setr(c, EAX, getr(c, op & 7, sz), sz); setr(c, op & 7, t, sz); break; }
     case 0x98: if (sz == 2) setr(c, EAX, (uint32_t)(int8_t)c->r[EAX], 2); else c->r[EAX] = (uint32_t)(int16_t)c->r[EAX]; break;
@@ -847,54 +920,53 @@ static void step(struct cpu *c) {
     case 0x9d: c->fl = pop(c) & 0x00fcffff; c->lop = L_NONE; break;
     case 0x9e: { uint32_t f = flags(c); c->fl = (f & ~(SF | ZF | AF | PF | CF)) | ((c->r[EAX] >> 8) & (SF | ZF | AF | PF | CF)); break; }
     case 0x9f: setr(c, 4, (flags(c) & (SF | ZF | AF | PF | CF)) | 2, 1); break;
-    case 0xa0: setr(c, EAX, rd8(imm(&in, 4) + in.seg), 1); break;
-    case 0xa1: setr(c, EAX, rdsz(imm(&in, 4) + in.seg, sz), sz); break;
-    case 0xa2: wr8(imm(&in, 4) + in.seg, c->r[EAX]); break;
-    case 0xa3: wrsz(imm(&in, 4) + in.seg, c->r[EAX], sz); break;
+    case 0xa0: setr(c, EAX, rd8(d->imm + (d->fs ? c->fs : 0)), 1); break;
+    case 0xa1: setr(c, EAX, rdsz(d->imm + (d->fs ? c->fs : 0), sz), sz); break;
+    case 0xa2: wr8(d->imm + (d->fs ? c->fs : 0), c->r[EAX]); break;
+    case 0xa3: wrsz(d->imm + (d->fs ? c->fs : 0), c->r[EAX], sz); break;
     case 0xa4: case 0xa5: case 0xa6: case 0xa7: case 0xaa: case 0xab: case 0xac: case 0xad: case 0xae: case 0xaf:
-        string_op(c, &in, op); break;
-    case 0xa8: alu(c, 4, c->r[EAX] & 0xff, imm(&in, 1), 1); break;
-    case 0xa9: alu(c, 4, getr(c, EAX, sz), imm(&in, sz), sz); break;
-    case 0xb0 ... 0xb7: setr(c, op & 7, imm(&in, 1), 1); break;
-    case 0xb8 ... 0xbf: setr(c, op & 7, imm(&in, sz), sz); break;
+        string_op(c, d, op); break;
+    case 0xa8: alu(c, 4, c->r[EAX] & 0xff, d->imm, 1); break;
+    case 0xa9: alu(c, 4, getr(c, EAX, sz), d->imm, sz); break;
+    case 0xb0 ... 0xb7: setr(c, op & 7, d->imm, 1); break;
+    case 0xb8 ... 0xbf: setr(c, op & 7, d->imm, sz); break;
     case 0xc0: case 0xc1: case 0xd0: case 0xd1: case 0xd2: case 0xd3: {
         int s = op & 1 ? sz : 1;
-        decode_modrm(c, &in, &m);
-        unsigned n = op <= 0xc1 ? imm(&in, 1) : op <= 0xd1 ? 1 : c->r[ECX] & 0xff;
+        decode_modrm(c, d, &m);
+        unsigned n = op <= 0xc1 ? d->imm : op <= 0xd1 ? 1 : c->r[ECX] & 0xff;
         rm_set(c, &m, shift(c, m.reg, rm_get(c, &m, s), n, s), s);
         break;
     }
-    case 0xc2: { uint16_t n = imm(&in, 2); uint32_t r = pop(c); c->r[ESP] += n; in.p = PTR(r); break; }
-    case 0xc3: in.p = PTR(pop(c)); break;
-    case 0xc6: case 0xc7: { int s = op & 1 ? sz : 1; decode_modrm(c, &in, &m); rm_set(c, &m, imm(&in, s), s); break; }
+    case 0xc2: { uint32_t r = pop(c); c->r[ESP] += d->imm; c->eip = r; break; }
+    case 0xc3: c->eip = pop(c); break;
+    case 0xc6: case 0xc7: { int s = op & 1 ? sz : 1; decode_modrm(c, d, &m); rm_set(c, &m, d->imm, s); break; }
     case 0xc8: {
-        uint16_t n = imm(&in, 2); uint8_t lvl = imm(&in, 1);
+        uint16_t n = d->imm; uint8_t lvl = d->imm2;
         if (lvl) bad(c, "enter with nesting level");
         push(c, c->r[EBP]); c->r[EBP] = c->r[ESP]; c->r[ESP] -= n;
         break;
     }
     case 0xc9: c->r[ESP] = c->r[EBP]; c->r[EBP] = pop(c); break;
     case 0xcc: bad(c, "int3 (crash in game code)");
-    case 0xd7: setr(c, EAX, rd8(c->r[EBX] + (c->r[EAX] & 0xff) + in.seg), 1); break;
-    case 0xd8 ... 0xdf: c->eip = (uint32_t)(uintptr_t)(in.p - 1); x87(c, &in, op); break;
+    case 0xd7: setr(c, EAX, rd8(c->r[EBX] + (c->r[EAX] & 0xff) + (d->fs ? c->fs : 0)), 1); break;
+    case 0xd8 ... 0xdf: x87(c, d, op); break;
     case 0xe0: case 0xe1: case 0xe2: {
-        int8_t rel = (int8_t)*in.p++;
         uint32_t f = op == 0xe2 ? 0 : flags(c);
-        if (--c->r[ECX] && (op == 0xe2 || (op == 0xe1) == !!(f & ZF))) in.p += rel;
+        if (--c->r[ECX] && (op == 0xe2 || (op == 0xe1) == !!(f & ZF))) c->eip += (int8_t)d->imm;
         break;
     }
-    case 0xe3: { int8_t rel = (int8_t)*in.p++; if (!c->r[ECX]) in.p += rel; break; }
-    case 0xe8: { int32_t rel = (int32_t)imm(&in, 4); push(c, (uint32_t)(uintptr_t)in.p); in.p += rel; break; }
-    case 0xe9: { int32_t rel = (int32_t)imm(&in, 4); in.p += rel; break; }
-    case 0xeb: { int8_t rel = (int8_t)*in.p++; in.p += rel; break; }
+    case 0xe3: if (!c->r[ECX]) c->eip += (int8_t)d->imm; break;
+    case 0xe8: push(c, c->eip); c->eip += d->imm; break;
+    case 0xe9: c->eip += d->imm; break;
+    case 0xeb: c->eip += (int8_t)d->imm; break;
     case 0xf4: bad(c, "hlt");
     case 0xf5: c->fl = flags(c) ^ CF; break;
     case 0xf6: case 0xf7: {
         int s = op & 1 ? sz : 1;
-        decode_modrm(c, &in, &m);
+        decode_modrm(c, d, &m);
         uint32_t v = rm_get(c, &m, s);
         switch (m.reg) {
-        case 0: case 1: alu(c, 4, v, imm(&in, s), s); break;
+        case 0: case 1: alu(c, 4, v, d->imm, s); break;
         case 2: rm_set(c, &m, ~v, s); break;
         case 3: rm_set(c, &m, alu(c, 5, 0, v, s), s); break;
         case 4: case 5: {
@@ -932,12 +1004,12 @@ static void step(struct cpu *c) {
     case 0xfd: c->fl |= DF; break;
     case 0xfe: case 0xff: {
         int s = op & 1 ? sz : 1;
-        decode_modrm(c, &in, &m);
+        decode_modrm(c, d, &m);
         switch (m.reg) {
         case 0: rm_set(c, &m, incdec(c, rm_get(c, &m, s), 0, s), s); break;
         case 1: rm_set(c, &m, incdec(c, rm_get(c, &m, s), 1, s), s); break;
-        case 2: { uint32_t t = rm_get(c, &m, 4); push(c, (uint32_t)(uintptr_t)in.p); in.p = PTR(t); break; }
-        case 4: in.p = PTR(rm_get(c, &m, 4)); break;
+        case 2: { uint32_t t = rm_get(c, &m, 4); push(c, c->eip); c->eip = t; break; }
+        case 4: c->eip = rm_get(c, &m, 4); break;
         case 6: push(c, rm_get(c, &m, 4)); break;
         default: bad(c, "ff /3 /5 /7");
         }
@@ -946,7 +1018,6 @@ static void step(struct cpu *c) {
     default:
         bad(c, "unknown opcode");
     }
-    c->eip = (uint32_t)(uintptr_t)in.p;
 }
 
 /* YGO_PROFILE=file: instructions executed per address of the game's code, written at exit */
@@ -975,6 +1046,8 @@ static void run(struct cpu *c) {
     }
 }
 void interp_init(void) {
+    g_dtext = (calloc)(TEXT_HI - TEXT_LO, sizeof *g_dtext);
+    g_dthunk = (calloc)(THUNK_MAX * THUNK_SIZE, sizeof *g_dthunk);
     if (getenv("YGO_PROFILE")) g_prof = (calloc)(0x1d9000, 4);
 }
 
@@ -1000,7 +1073,7 @@ uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     c->eip = fn;
     run(c);
     uint32_t rv = c->r[EAX];
-    memcpy(c->r, save.r, sizeof c->r); c->eip = save.eip; c->fl = save.fl; c->lop = save.lop;
+    memcpy(c->r, save.r, sizeof c->r); c->eip = save.eip; c->ieip = save.ieip; c->fl = save.fl; c->lop = save.lop;
     c->la = save.la; c->lb = save.lb; c->lr = save.lr; c->lsz = save.lsz; c->lcf = save.lcf;
     return rv;
 }
