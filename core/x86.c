@@ -949,12 +949,33 @@ static void step(struct cpu *c) {
     c->eip = (uint32_t)(uintptr_t)in.p;
 }
 
+/* YGO_PROFILE=file: instructions executed per address of the game's code, written at exit */
+static uint32_t *g_prof;
+void interp_profile_dump(void) {
+    if (!g_prof) return;
+    const char *f = getenv("YGO_PROFILE"); FILE *o = f ? fopen(f, "w") : NULL;
+    if (!o) return;
+    for (uint32_t i = 0; i < 0x1d9000; i++) if (g_prof[i]) fprintf(o, "%x %u\n", 0x401000 + i, g_prof[i]);
+    fclose(o);
+}
 static void run(struct cpu *c) {
+    if (g_prof) {
+        for (;;) {
+            uint32_t e = c->eip - 0x401000;
+            if (e < 0x1d9000) g_prof[e]++;
+            step(c);
+            c = t_cpu;
+            if (c->eip == 0xffffffff) return;
+        }
+    }
     for (;;) {
         step(c);
         c = t_cpu;
         if (c->eip == 0xffffffff) return;
     }
+}
+void interp_init(void) {
+    if (getenv("YGO_PROFILE")) g_prof = (calloc)(0x1d9000, 4);
 }
 
 /* ---------------- entry points ---------------- */

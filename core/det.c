@@ -167,4 +167,4 @@ static void heap_dump(void) {
         if ((f = fopen(name, "wb"))) { fwrite(g_data[i].p, 1, g_data[i].n, f); fclose(f); }
     }
 }
-void det_trace_flush(void) { if (g_trace_out) fflush(g_trace_out); coverage_dump(); }
+void det_trace_flush(void) { if (g_trace_out) fflush(g_trace_out); coverage_dump(); interp_profile_dump(); }

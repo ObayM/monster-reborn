@@ -22,3 +22,17 @@ GAME_FN(0x4f8d00, THISCALL, void, Pixel_AddSaturate, (uint32_t *dst, const uint3
     uint32_t full = (carry + 0x7f7f7f) ^ 0x7f7f7f;   /* 0xff in every overflowed channel */
     *dst = (s - full + d) | full;
 }
+
+/* 16-bit pixels: 16 brightness levels per 64K colours, one remap table each */
+#define g_levelTables16 ((const uint16_t *)0x62ee04)
+
+/* Cross-fades two 16-bit pixels: dst = T[15 - a](dst) + T[a](src), with the level a in src[1]. */
+GAME_FN(0x4cbde0, THISCALL, void, Pixel16_Blend, (uint16_t *dst, const uint16_t *src)) {
+    uint32_t level = (uint32_t)(uint8_t)src[1] << 16;
+    *dst = g_levelTables16[(level ^ 0xf0000) + *dst] + g_levelTables16[level + *src];
+}
+
+/* Remaps a 16-bit pixel through the table for brightness level (level >> 4). */
+GAME_FN(0x4f6900, THISCALL, void, Pixel16_ApplyLevel, (uint16_t *px, uint32_t level)) {
+    *px = g_levelTables16[(level & 0xf0) * 0x1000 + *px];
+}

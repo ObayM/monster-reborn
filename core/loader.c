@@ -204,7 +204,7 @@ int main(int argc, char **argv) {
     sigaction(SIGSEGV, &sa, NULL); sigaction(SIGILL, &sa, NULL); sigaction(SIGFPE, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
 
     if (getenv("YGO_DET") && atoi(getenv("YGO_DET"))) det_init();
-    if (getenv("YGO_INTERP") && atoi(getenv("YGO_INTERP"))) { g_interp = 1; ylog("running game code in the interpreter"); }
+    if (getenv("YGO_INTERP") && atoi(getenv("YGO_INTERP"))) { g_interp = 1; interp_init(); ylog("running game code in the interpreter"); }
     det_trace_init();
     host_init();
     thunks_init();
