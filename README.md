@@ -38,7 +38,7 @@ Put the game folder (the one with `Mege.dat`) next to the binary as `game`, or p
 
 ## Decomp and tests
 
-`decomp/` holds C versions of original functions. Each one ends with `HOOK(address, name)` and the loader patches a jump over the original at startup, so the game always runs and decompiled code replaces the original one function at a time. `python3 tools/progress.py` prints how far along it is.
+`decomp/` holds C versions of original functions. Each one is defined with `GAME_FN(address, convention, return type, name, (args))` and the loader patches a jump over the original at startup, so the game always runs and decompiled code replaces the original one function at a time. `python3 tools/progress.py` prints how far along it is.
 
 Correctness is checked by replay. With `YGO_DET=1` the core runs deterministically: a virtual clock, one game thread at a time, a fixed-address heap and fixed thread stacks. The same input script always produces the same frames, game memory, heap and audio, and `YGO_STATE_TRACE=file` writes a hash of all of them for every presented frame.
 

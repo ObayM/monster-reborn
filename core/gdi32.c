@@ -12,7 +12,8 @@ __asm__(".section .rodata\n.balign 16\n.global font_regular\nfont_regular:\n.inc
         ".balign 16\n.global font_bold\nfont_bold:\n.incbin \"" FONT_DIR "/LiberationSans-Bold.ttf\"\n.previous");
 extern const unsigned char font_regular[], font_bold[];
 
-uint32_t g_screen[SCREEN_W * SCREEN_H];
+uint32_t *g_screen;   /* in the game heap: the screen DC hands it out */
+void screen_init(void) { if (!g_screen) g_screen = calloc(SCREEN_W * SCREEN_H, 4); }
 
 struct dib { int w, h, bpp, stride, topdown; uint8_t *bits; uint32_t pal[256]; DWORD masks[3]; };
 struct font { int height, weight, quality; stbtt_fontinfo *fi; float scale; int ascent, descent; char face[32]; };
@@ -68,6 +69,7 @@ HDC gdi_dc_for_memory(uint8_t *bits, int w, int h, int bpp, int stride) {
 void gdi_dc_release(HDC h) { struct dc *d = gobj_get(h, G_DC); if (d) { free(d); gobj_free(h); } }
 static HDC g_screen_dc;
 static HDC screen_dc(void) {
+    screen_init();
     if (!g_screen_dc) { g_screen_dc = gdi_dc_for_memory((uint8_t *)g_screen, SCREEN_W, SCREEN_H, 32, SCREEN_W * 4); ((struct dc *)gobj_get(g_screen_dc, G_DC))->kind = 1; }
     return g_screen_dc;
 }
@@ -216,7 +218,7 @@ WAPI("gdi32.dll", BOOL, TextOutW, (HDC hdc, int x, int y, const WCHAR *s, int n)
 }
 
 /* ---------------- blit to the screen ---------------- */
-void gdi_present_screen(void) { host_present_xrgb(g_screen, SCREEN_W, SCREEN_H, SCREEN_W); }
+void gdi_present_screen(void) { screen_init(); host_present_xrgb(g_screen, SCREEN_W, SCREEN_H, SCREEN_W); }
 WAPI("gdi32.dll", int, SetDIBitsToDevice, (HDC hdc, int xd, int yd, DWORD w, DWORD h, int xs, int ys, UINT start, UINT lines, const void *bits, const BYTE *bmi, UINT usage)) {
     struct dc *d = gobj_get(hdc, G_DC); if (!d || !d->dib) return 0;
     const LONG *hdr = (const LONG *)bmi;

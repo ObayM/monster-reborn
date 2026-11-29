@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "gcall.h"
 
 #define WINAPI __attribute__((stdcall))
 #define CDECL  __attribute__((cdecl))
@@ -42,10 +43,13 @@ struct win_export { const char *dll; const char *name; void *fn; };
     static const struct win_export __exp_##name __attribute__((used, section("win_exports"), aligned(4))) = { dll, #name, (void *)w_##name }
 /* Declare + register a stdcall API implemented as w_<name>. */
 #define WAPI(dll, ret, name, args) \
-    static ret WINAPI w_##name args; WIN_EXPORT_REG(dll, name); static ret WINAPI w_##name args
+    static ret WINAPI w_##name args; WIN_EXPORT_REG(dll, name); HOST_SIG(w_##name, CONV_STD, ret, args); static ret WINAPI w_##name args
 /* Same for cdecl varargs APIs (wsprintfA). */
 #define WAPI_CDECL(dll, ret, name, args) \
-    static ret CDECL w_##name args; WIN_EXPORT_REG(dll, name); static ret CDECL w_##name args
+    static ret CDECL w_##name args; WIN_EXPORT_REG(dll, name); HOST_SIG(w_##name, CONV_CDECL, ret, args); static ret CDECL w_##name args
+/* a COM method (stdcall, this first) */
+#define COMFN(ret, name, args) \
+    static ret WINAPI name args; HOST_SIG(name, CONV_STD, ret, args); static ret WINAPI name args
 
 void *win_find_export(const char *dll, const char *name);
 
@@ -81,10 +85,15 @@ typedef struct teb {
     DWORD last_error;     /* 0x34 */
     BYTE pad[0xe10 - 0x38];
     void *tls_slots[64];  /* 0xe10 */
-    BYTE pad2[0x2000 - 0xf10];
+    BYTE pad2[0x1ff0 - 0xf10];
+    uint32_t host_sp;     /* 0x1ff0 where host code runs when the game calls in (native) */
+    uint32_t guest_sp;    /* 0x1ff4 where callbacks into the game push their frames (native) */
+    uint32_t tramp_fn;    /* 0x1ff8 */
+    uint32_t tramp_ret;
 } TEB;
-TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi, int det_idx);
-static inline TEB *cur_teb(void) { TEB *t; __asm__ volatile("movl %%fs:0x18, %0" : "=r"(t)); return t; }
+TEB *teb_create(void *slot, int det_idx);   /* the TEB sits right above the slot's game stack */
+extern _Thread_local TEB *t_teb;
+static inline TEB *cur_teb(void) { return t_teb; }
 void set_last_error(DWORD e);
 
 /* ---- paths ---- */
@@ -118,7 +127,7 @@ void *yrealloc(void *p, size_t n);
 void yfree(void *p);
 size_t ysize(void *p);
 void ymalloc_span(uint8_t **lo, uint8_t **hi);
-void *ystack_alloc(void);   /* 8 MB */
+void *ystack_alloc(void);   /* STACK_SLOT bytes */
 void ystack_free(void *p);
 #define malloc(n) ymalloc(n)
 #define calloc(a, b) ycalloc(a, b)
@@ -148,5 +157,29 @@ void det_trace_flush(void);   /* also writes coverage */
 void hooks_apply(void);
 void coverage_init(void);
 void coverage_dump(void);
+/* fixed guest layout, same natively and in the web build (whose own memory starts at 0x10000000):
+ * image 0x400000, thunks, heap, then thread stacks. Each stack slot keeps its top part for the host. */
+#define THUNK_BASE 0x00b00000u
+#define THUNK_SIZE 16
+#define THUNK_MAX 4096
+#define HEAP_BASE 0x01000000u
+#define HEAP_SIZE 0x0b000000u
+#define STACK_BASE 0x0c000000u
+#define STACK_SLOT (4u << 20)
+#define STACK_SLOTS 16
+#define GUEST_STACK_TOP(slot) ((uint8_t *)(slot) + (2u << 20))
+#define HOST_STACK_LO(slot) (GUEST_STACK_TOP(slot) + sizeof(TEB))
+struct thunk { void *fn; const char *name; int8_t nargs; uint8_t isvoid, conv; };
+extern struct thunk g_thunks[THUNK_MAX];
+extern int g_nthunks;
+uint32_t thunk_of(void *fn, const char *name);
+void **guest_vtbl(void **host, int n);
+#define GVTBL(v) guest_vtbl((void **)(v), sizeof(v) / sizeof *(v))
+void thunks_init(void);
+extern int g_interp;   /* game code runs in the x86 interpreter (x86.c) */
+uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *args);
+void interp_patch_thunk(uint8_t *p, uint32_t idx);
+uint32_t hook_stub(void *fn, const char *name);
+
 #define DET_TID(i) (0x100u + 4u * (i))
 #define DET_PID 0x6d0u

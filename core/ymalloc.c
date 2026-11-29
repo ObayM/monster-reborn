@@ -6,8 +6,8 @@
 #include <pthread.h>
 #include <sys/mman.h>
 
-#define REGION_BASE 0x20000000u
-#define REGION_SIZE 0x60000000u   /* 1.5 GB of address space, committed lazily */
+#define REGION_BASE HEAP_BASE
+#define REGION_SIZE HEAP_SIZE
 #define HDR 16
 #define SMALL_MAX 1024
 #define MED_MAX (256 << 10)
@@ -125,9 +125,6 @@ void *ycalloc_aligned(size_t n, size_t align) {
 
 /* Thread stacks get their own fixed region: deterministic addresses, but kept out of the heap hash
  * because glibc keeps its per-thread bookkeeping at the top of each stack. */
-#define STACK_BASE 0x80000000u
-#define STACK_SLOT (8u << 20)
-#define STACK_SLOTS 64
 static uint8_t *g_stacks; static int g_stack_used[STACK_SLOTS];
 void *ystack_alloc(void) {
     pthread_mutex_lock(&g_mlock);

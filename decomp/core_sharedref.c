@@ -12,11 +12,11 @@ struct SharedRef {
     SharedRef *prev;        /* 0x0c */
 };
 
-THISCALL void SharedRef_Release(SharedRef *self) {
+GAME_FN(0x443050, THISCALL, void, SharedRef_Release, (SharedRef *self)) {
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {
-                self->obj->vtbl[0](self->obj, 1);
+                CALL_THIS(self->obj->vtbl[0], self->obj, 1);
                 self->prev = NULL;
                 self->next = NULL;
                 self->obj = NULL;
@@ -31,11 +31,10 @@ THISCALL void SharedRef_Release(SharedRef *self) {
     }
     self->obj = NULL;
 }
-HOOK(0x443050, SharedRef_Release);
 
-THISCALL SharedRef *SharedRef_Assign(SharedRef *self, SharedRef *other) {
+GAME_FN(0x4433f0, THISCALL, SharedRef *, SharedRef_Assign, (SharedRef *self, SharedRef *other)) {
     if (self != other) {
-        ((void (THISCALL *)(SharedRef *))self->vtbl[1])(self);   /* virtual release */
+        CALL_THIS(self->vtbl[1], self);   /* virtual release */
         if (other->next) {
             self->next = other;
             self->prev = other->prev;
@@ -46,4 +45,3 @@ THISCALL SharedRef *SharedRef_Assign(SharedRef *self, SharedRef *other) {
     }
     return self;
 }
-HOOK(0x4433f0, SharedRef_Assign);

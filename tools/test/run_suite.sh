@@ -45,6 +45,6 @@ run_case() {  # name script [env...]
 }
 export -f run_one run_case
 
-grep -vE '^\s*(#|$)' "$SUITE" | grep -E -- "$FILTER" | xargs -P "$JOBS" -L 1 bash -c 'run_case "$@"' _ | tee "$OUT/summary.txt"
+grep -vE '^\s*(#|$)' "$SUITE" | grep -E -- "$FILTER" | xargs -r -P "$JOBS" -L 1 bash -c 'run_case "$@"' _ | tee "$OUT/summary.txt"
 if [ "$MODE" = coverage ]; then cat "$OUT"/*/cov.txt 2>/dev/null | sort -u > "$OUT/coverage_hits.txt"; echo "merged: $(wc -l < "$OUT/coverage_hits.txt") distinct addresses hit"; fi
 ! grep -qE '^(FAIL|ERROR)' "$OUT/summary.txt"

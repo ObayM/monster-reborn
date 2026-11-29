@@ -3,7 +3,8 @@
 #define _GNU_SOURCE
 #include "win.h"
 
-extern uint32_t g_screen[SCREEN_W * SCREEN_H];
+extern uint32_t *g_screen;
+void screen_init(void);
 void gdi_present_screen(void);
 HDC gdi_dc_for_memory(uint8_t *bits, int w, int h, int bpp, int stride);
 void gdi_dc_release(HDC h);
@@ -45,6 +46,7 @@ static void fill_desc(struct dds *s, DWORD *d) {
     if (s->has_ck) { d[SD_FLAGS] |= 0x10000; d[SD_CKSRC] = s->ck_lo; d[SD_CKSRC + 1] = s->ck_hi; }
 }
 static void present(struct dds *s) {
+    screen_init();
     if (s->bpp == 32) {
         for (int y = 0; y < s->h && y < SCREEN_H; y++) memcpy(g_screen + y * SCREEN_W, s->bits + (size_t)y * s->pitch, (s->w < SCREEN_W ? s->w : SCREEN_W) * 4);
     } else if (s->bpp == 16) {
@@ -57,19 +59,19 @@ static void present(struct dds *s) {
 }
 
 /* ======================= surfaces ======================= */
-#define SURF_UNIMPL(n) static HRESULT WINAPI surf_unimpl_##n(void *t) { yfatal("IDirectDrawSurface method #%d not implemented", n); }
+#define SURF_UNIMPL(n) COMFN(HRESULT, surf_unimpl_##n, (void *t)) { yfatal("IDirectDrawSurface method #%d not implemented", n); }
 SURF_UNIMPL(3) SURF_UNIMPL(4) SURF_UNIMPL(6) SURF_UNIMPL(8) SURF_UNIMPL(9) SURF_UNIMPL(10) SURF_UNIMPL(19) SURF_UNIMPL(23)
 SURF_UNIMPL(30) SURF_UNIMPL(33) SURF_UNIMPL(34) SURF_UNIMPL(35)
 
 static void guid_log(const char *what, const GUID *g) {
     ylog("%s {%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x}", what, g->Data1, g->Data2, g->Data3, g->Data4[0], g->Data4[1], g->Data4[2], g->Data4[3], g->Data4[4], g->Data4[5], g->Data4[6], g->Data4[7]);
 }
-static HRESULT WINAPI surf_QueryInterface(struct dds *s, const GUID *iid, void **out) {
+COMFN(HRESULT, surf_QueryInterface, (struct dds *s, const GUID *iid, void **out)) {
     if (iid->Data1 == 0x6C14DB81 || iid->Data1 == 0) { s->ref++; *out = s; return S_OK; }
     guid_log("IDirectDrawSurface::QueryInterface unsupported", iid); *out = NULL; return E_NOINTERFACE;
 }
-static ULONG WINAPI surf_AddRef(struct dds *s) { return ++s->ref; }
-static ULONG WINAPI surf_Release(struct dds *s) {
+COMFN(ULONG, surf_AddRef, (struct dds *s)) { return ++s->ref; }
+COMFN(ULONG, surf_Release, (struct dds *s)) {
     LONG r = --s->ref;
     if (r <= 0) { if (s->back) surf_Release(s->back); free(s->bits); free(s); return 0; }
     return r;
@@ -112,7 +114,7 @@ static void blit(struct dds *d, RECT dr, struct dds *s, RECT sr, int use_ck, DWO
         }
     }
 }
-static HRESULT WINAPI surf_Blt(struct dds *d, RECT *pdr, struct dds *s, RECT *psr, DWORD flags, DWORD *fx) {
+COMFN(HRESULT, surf_Blt, (struct dds *d, RECT *pdr, struct dds *s, RECT *psr, DWORD flags, DWORD *fx)) {
     RECT dr = pdr ? *pdr : (RECT){ 0, 0, d->w, d->h };
     if (flags & 0x400) { /* DDBLT_COLORFILL */
         DWORD c = fx ? fx[20] : 0; int bytes = d->bpp / 8;
@@ -129,7 +131,7 @@ static HRESULT WINAPI surf_Blt(struct dds *d, RECT *pdr, struct dds *s, RECT *ps
     if (d->primary) present(d);
     return DD_OK;
 }
-static HRESULT WINAPI surf_BltFast(struct dds *d, DWORD x, DWORD y, struct dds *s, RECT *psr, DWORD trans) {
+COMFN(HRESULT, surf_BltFast, (struct dds *d, DWORD x, DWORD y, struct dds *s, RECT *psr, DWORD trans)) {
     if (!s) return DDERR_INVALIDPARAMS;
     RECT sr = psr ? *psr : (RECT){ 0, 0, s->w, s->h };
     RECT dr = { x, y, x + (sr.right - sr.left), y + (sr.bottom - sr.top) };
@@ -138,42 +140,42 @@ static HRESULT WINAPI surf_BltFast(struct dds *d, DWORD x, DWORD y, struct dds *
     if (d->primary) present(d);
     return DD_OK;
 }
-static HRESULT WINAPI surf_Flip(struct dds *s, struct dds *target, DWORD flags) {
+COMFN(HRESULT, surf_Flip, (struct dds *s, struct dds *target, DWORD flags)) {
     struct dds *b = target ? target : s->back;
     if (!b) return DDERR_GENERIC;
     uint8_t *t = s->bits; s->bits = b->bits; b->bits = t;
     present(s);
     return DD_OK;
 }
-static HRESULT WINAPI surf_GetAttachedSurface(struct dds *s, DWORD *caps, struct dds **out) {
+COMFN(HRESULT, surf_GetAttachedSurface, (struct dds *s, DWORD *caps, struct dds **out)) {
     if (s->back) { s->back->ref++; *out = s->back; return DD_OK; }
     *out = NULL; return DDERR_NOTFOUND;
 }
-static HRESULT WINAPI surf_GetBltStatus(struct dds *s, DWORD f) { return DD_OK; }
-static HRESULT WINAPI surf_GetCaps(struct dds *s, DWORD *caps) { *caps = s->caps; return DD_OK; }
-static HRESULT WINAPI surf_GetClipper(struct dds *s, void **c) { *c = s->clipper; return s->clipper ? DD_OK : DDERR_NOCLIPPERATTACHED; }
-static HRESULT WINAPI surf_GetColorKey(struct dds *s, DWORD flags, DWORD *ck) { if (!s->has_ck) return DDERR_NOCOLORKEY; ck[0] = s->ck_lo; ck[1] = s->ck_hi; return DD_OK; }
-static HRESULT WINAPI surf_GetDC(struct dds *s, HDC *out) { s->dc = gdi_dc_for_memory(s->bits, s->w, s->h, s->bpp, s->pitch); *out = s->dc; return DD_OK; }
-static HRESULT WINAPI surf_GetFlipStatus(struct dds *s, DWORD f) { return DD_OK; }
-static HRESULT WINAPI surf_GetPalette(struct dds *s, void **p) { *p = s->palette; return s->palette ? DD_OK : DDERR_GENERIC; }
-static HRESULT WINAPI surf_GetPixelFormat(struct dds *s, DWORD *pf) { fill_pf(pf, s->bpp); return DD_OK; }
-static HRESULT WINAPI surf_GetSurfaceDesc(struct dds *s, DWORD *d) { fill_desc(s, d); return DD_OK; }
-static HRESULT WINAPI surf_IsLost(struct dds *s) { return DD_OK; }
-static HRESULT WINAPI surf_Lock(struct dds *s, RECT *r, DWORD *d, DWORD flags, HANDLE ev) {
+COMFN(HRESULT, surf_GetBltStatus, (struct dds *s, DWORD f)) { return DD_OK; }
+COMFN(HRESULT, surf_GetCaps, (struct dds *s, DWORD *caps)) { *caps = s->caps; return DD_OK; }
+COMFN(HRESULT, surf_GetClipper, (struct dds *s, void **c)) { *c = s->clipper; return s->clipper ? DD_OK : DDERR_NOCLIPPERATTACHED; }
+COMFN(HRESULT, surf_GetColorKey, (struct dds *s, DWORD flags, DWORD *ck)) { if (!s->has_ck) return DDERR_NOCOLORKEY; ck[0] = s->ck_lo; ck[1] = s->ck_hi; return DD_OK; }
+COMFN(HRESULT, surf_GetDC, (struct dds *s, HDC *out)) { s->dc = gdi_dc_for_memory(s->bits, s->w, s->h, s->bpp, s->pitch); *out = s->dc; return DD_OK; }
+COMFN(HRESULT, surf_GetFlipStatus, (struct dds *s, DWORD f)) { return DD_OK; }
+COMFN(HRESULT, surf_GetPalette, (struct dds *s, void **p)) { *p = s->palette; return s->palette ? DD_OK : DDERR_GENERIC; }
+COMFN(HRESULT, surf_GetPixelFormat, (struct dds *s, DWORD *pf)) { fill_pf(pf, s->bpp); return DD_OK; }
+COMFN(HRESULT, surf_GetSurfaceDesc, (struct dds *s, DWORD *d)) { fill_desc(s, d); return DD_OK; }
+COMFN(HRESULT, surf_IsLost, (struct dds *s)) { return DD_OK; }
+COMFN(HRESULT, surf_Lock, (struct dds *s, RECT *r, DWORD *d, DWORD flags, HANDLE ev)) {
     fill_desc(s, d);
     d[SD_FLAGS] |= 0x800; /* DDSD_LPSURFACE */
     d[SD_SURFACE] = (DWORD)(s->bits + (r ? (size_t)r->top * s->pitch + r->left * (s->bpp / 8) : 0));
     return DD_OK;
 }
-static HRESULT WINAPI surf_ReleaseDC(struct dds *s, HDC dc) { gdi_dc_release(dc); s->dc = NULL; if (s->primary) present(s); return DD_OK; }
-static HRESULT WINAPI surf_Restore(struct dds *s) { return DD_OK; }
-static HRESULT WINAPI surf_SetClipper(struct dds *s, void *c) { s->clipper = c; return DD_OK; }
-static HRESULT WINAPI surf_SetColorKey(struct dds *s, DWORD flags, DWORD *ck) {
+COMFN(HRESULT, surf_ReleaseDC, (struct dds *s, HDC dc)) { gdi_dc_release(dc); s->dc = NULL; if (s->primary) present(s); return DD_OK; }
+COMFN(HRESULT, surf_Restore, (struct dds *s)) { return DD_OK; }
+COMFN(HRESULT, surf_SetClipper, (struct dds *s, void *c)) { s->clipper = c; return DD_OK; }
+COMFN(HRESULT, surf_SetColorKey, (struct dds *s, DWORD flags, DWORD *ck)) {
     if (!ck) { s->has_ck = 0; return DD_OK; }
     s->has_ck = 1; s->ck_lo = ck[0]; s->ck_hi = ck[1]; return DD_OK;
 }
-static HRESULT WINAPI surf_SetPalette(struct dds *s, void *p) { s->palette = p; return DD_OK; }
-static HRESULT WINAPI surf_Unlock(struct dds *s, void *p) { if (s->primary) present(s); return DD_OK; }
+COMFN(HRESULT, surf_SetPalette, (struct dds *s, void *p)) { s->palette = p; return DD_OK; }
+COMFN(HRESULT, surf_Unlock, (struct dds *s, void *p)) { if (s->primary) present(s); return DD_OK; }
 
 static void *surf_vtbl[36] = {
     surf_QueryInterface, surf_AddRef, surf_Release, surf_unimpl_3, surf_unimpl_4, surf_Blt, surf_unimpl_6, surf_BltFast,
@@ -184,39 +186,39 @@ static void *surf_vtbl[36] = {
 };
 static struct dds *surf_new(int w, int h, int bpp, DWORD caps) {
     struct dds *s = calloc(1, sizeof *s);
-    s->vtbl = surf_vtbl; s->ref = 1; s->w = w; s->h = h; s->bpp = bpp; s->caps = caps;
+    s->vtbl = GVTBL(surf_vtbl); s->ref = 1; s->w = w; s->h = h; s->bpp = bpp; s->caps = caps;
     s->pitch = ((w * (bpp / 8)) + 3) & ~3;
     s->bits = calloc(1, (size_t)s->pitch * h + 64);
     return s;
 }
 
 /* ======================= clipper / palette ======================= */
-static HRESULT WINAPI clip_QI(struct ddclip *c, const GUID *iid, void **out) { c->ref++; *out = c; return S_OK; }
-static ULONG WINAPI clip_AddRef(struct ddclip *c) { return ++c->ref; }
-static ULONG WINAPI clip_Release(struct ddclip *c) { LONG r = --c->ref; if (r <= 0) { free(c); return 0; } return r; }
-static HRESULT WINAPI clip_GetClipList(struct ddclip *c, RECT *r, void *rgn, DWORD *sz) { return DDERR_GENERIC; }
-static HRESULT WINAPI clip_GetHWnd(struct ddclip *c, HWND *h) { *h = c->hwnd; return DD_OK; }
-static HRESULT WINAPI clip_Initialize(struct ddclip *c, void *dd, DWORD f) { return DD_OK; }
-static HRESULT WINAPI clip_IsClipListChanged(struct ddclip *c, BOOL *b) { *b = FALSE; return DD_OK; }
-static HRESULT WINAPI clip_SetClipList(struct ddclip *c, void *rgn, DWORD f) { return DD_OK; }
-static HRESULT WINAPI clip_SetHWnd(struct ddclip *c, DWORD f, HWND h) { c->hwnd = h; return DD_OK; }
+COMFN(HRESULT, clip_QI, (struct ddclip *c, const GUID *iid, void **out)) { c->ref++; *out = c; return S_OK; }
+COMFN(ULONG, clip_AddRef, (struct ddclip *c)) { return ++c->ref; }
+COMFN(ULONG, clip_Release, (struct ddclip *c)) { LONG r = --c->ref; if (r <= 0) { free(c); return 0; } return r; }
+COMFN(HRESULT, clip_GetClipList, (struct ddclip *c, RECT *r, void *rgn, DWORD *sz)) { return DDERR_GENERIC; }
+COMFN(HRESULT, clip_GetHWnd, (struct ddclip *c, HWND *h)) { *h = c->hwnd; return DD_OK; }
+COMFN(HRESULT, clip_Initialize, (struct ddclip *c, void *dd, DWORD f)) { return DD_OK; }
+COMFN(HRESULT, clip_IsClipListChanged, (struct ddclip *c, BOOL *b)) { *b = FALSE; return DD_OK; }
+COMFN(HRESULT, clip_SetClipList, (struct ddclip *c, void *rgn, DWORD f)) { return DD_OK; }
+COMFN(HRESULT, clip_SetHWnd, (struct ddclip *c, DWORD f, HWND h)) { c->hwnd = h; return DD_OK; }
 static void *clip_vtbl[9] = { clip_QI, clip_AddRef, clip_Release, clip_GetClipList, clip_GetHWnd, clip_Initialize, clip_IsClipListChanged, clip_SetClipList, clip_SetHWnd };
 
 /* ======================= IDirectDraw ======================= */
-#define DD_UNIMPL(n) static HRESULT WINAPI dd_unimpl_##n(void *t) { yfatal("IDirectDraw method #%d not implemented", n); }
+#define DD_UNIMPL(n) COMFN(HRESULT, dd_unimpl_##n, (void *t)) { yfatal("IDirectDraw method #%d not implemented", n); }
 DD_UNIMPL(5) DD_UNIMPL(7) DD_UNIMPL(9) DD_UNIMPL(13) DD_UNIMPL(14) DD_UNIMPL(16)
 
-static HRESULT WINAPI dd_QueryInterface(struct ddobj *d, const GUID *iid, void **out) {
+COMFN(HRESULT, dd_QueryInterface, (struct ddobj *d, const GUID *iid, void **out)) {
     if (iid->Data1 == 0x6C14DB80 || iid->Data1 == 0) { d->ref++; *out = d; return S_OK; }
     guid_log("IDirectDraw::QueryInterface unsupported", iid); *out = NULL; return E_NOINTERFACE;
 }
-static ULONG WINAPI dd_AddRef(struct ddobj *d) { return ++d->ref; }
-static ULONG WINAPI dd_Release(struct ddobj *d) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
-static HRESULT WINAPI dd_Compact(struct ddobj *d) { return DD_OK; }
-static HRESULT WINAPI dd_CreateClipper(struct ddobj *d, DWORD flags, struct ddclip **out, void *outer) {
-    struct ddclip *c = calloc(1, sizeof *c); c->vtbl = clip_vtbl; c->ref = 1; *out = c; return DD_OK;
+COMFN(ULONG, dd_AddRef, (struct ddobj *d)) { return ++d->ref; }
+COMFN(ULONG, dd_Release, (struct ddobj *d)) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
+COMFN(HRESULT, dd_Compact, (struct ddobj *d)) { return DD_OK; }
+COMFN(HRESULT, dd_CreateClipper, (struct ddobj *d, DWORD flags, struct ddclip **out, void *outer)) {
+    struct ddclip *c = calloc(1, sizeof *c); c->vtbl = GVTBL(clip_vtbl); c->ref = 1; *out = c; return DD_OK;
 }
-static HRESULT WINAPI dd_CreateSurface(struct ddobj *d, DWORD *desc, struct dds **out, void *outer) {
+COMFN(HRESULT, dd_CreateSurface, (struct ddobj *d, DWORD *desc, struct dds **out, void *outer)) {
     DWORD flags = desc[SD_FLAGS], caps = (flags & 1) ? desc[SD_CAPS] : 0;
     int bpp = g_mode_bpp;
     if ((flags & 0x1000) && desc[SD_PF + 3]) bpp = desc[SD_PF + 3];
@@ -243,18 +245,18 @@ static HRESULT WINAPI dd_CreateSurface(struct ddobj *d, DWORD *desc, struct dds 
     if (flags & 0x10000) { s->has_ck = 1; s->ck_lo = desc[SD_CKSRC]; s->ck_hi = desc[SD_CKSRC + 1]; }
     *out = s; return DD_OK;
 }
-static HRESULT WINAPI dd_EnumDisplayModes(struct ddobj *d, DWORD flags, DWORD *filter, void *ctx, void *cb) {
+COMFN(HRESULT, dd_EnumDisplayModes, (struct ddobj *d, DWORD flags, DWORD *filter, void *ctx, void *cb)) {
     static const int bpps[] = { 16, 32 };
     for (int i = 0; i < 2; i++) {
         DWORD desc[27] = { 108 };
         desc[SD_FLAGS] = 0x2 | 0x4 | 0x8 | 0x1000 | 0x40000; desc[SD_HEIGHT] = SCREEN_H; desc[SD_WIDTH] = SCREEN_W;
         desc[SD_PITCH] = SCREEN_W * bpps[i] / 8; desc[SD_REFRESH] = 60; fill_pf(desc + SD_PF, bpps[i]);
-        if (!((HRESULT (WINAPI *)(DWORD *, void *))cb)(desc, ctx)) break;
+        if (!GCALL(CONV_STD, cb, desc, ctx)) break;
     }
     return DD_OK;
 }
-static HRESULT WINAPI dd_FlipToGDISurface(struct ddobj *d) { return DD_OK; }
-static HRESULT WINAPI dd_GetCaps(struct ddobj *d, DWORD *drv, DWORD *hel) {
+COMFN(HRESULT, dd_FlipToGDISurface, (struct ddobj *d)) { return DD_OK; }
+COMFN(HRESULT, dd_GetCaps, (struct ddobj *d, DWORD *drv, DWORD *hel)) {
     for (int i = 0; i < 2; i++) {
         DWORD *c = i ? hel : drv; if (!c) continue;
         DWORD size = c[0]; if (size < 16 || size > 380) size = 316;
@@ -265,31 +267,31 @@ static HRESULT WINAPI dd_GetCaps(struct ddobj *d, DWORD *drv, DWORD *hel) {
     }
     return DD_OK;
 }
-static HRESULT WINAPI dd_GetDisplayMode(struct ddobj *d, DWORD *desc) {
+COMFN(HRESULT, dd_GetDisplayMode, (struct ddobj *d, DWORD *desc)) {
     DWORD size = desc[0]; if (size < 108 || size > 124) size = 108;
     memset(desc, 0, size); desc[0] = size;
     desc[SD_FLAGS] = 0x2 | 0x4 | 0x8 | 0x1000 | 0x40000; desc[SD_HEIGHT] = g_mode_h; desc[SD_WIDTH] = g_mode_w;
     desc[SD_PITCH] = g_mode_w * g_mode_bpp / 8; desc[SD_REFRESH] = 60; fill_pf(desc + SD_PF, g_mode_bpp);
     return DD_OK;
 }
-static HRESULT WINAPI dd_GetMonitorFrequency(struct ddobj *d, DWORD *f) { *f = 60; return DD_OK; }
-static HRESULT WINAPI dd_GetVerticalBlankStatus(struct ddobj *d, BOOL *b) { *b = TRUE; return DD_OK; }
-static HRESULT WINAPI dd_Initialize(struct ddobj *d, void *guid) { return DD_OK; }
-static HRESULT WINAPI dd_RestoreDisplayMode(struct ddobj *d) { return DD_OK; }
-static HRESULT WINAPI dd_SetCooperativeLevel(struct ddobj *d, HWND h, DWORD flags) { d->hwnd = h; d->coop = flags; ylog("DirectDraw: SetCooperativeLevel flags=%08x (%s)", flags, (flags & 1) ? "fullscreen" : "windowed"); return DD_OK; }
-static HRESULT WINAPI dd_SetDisplayMode(struct ddobj *d, DWORD w, DWORD h, DWORD bpp) {
+COMFN(HRESULT, dd_GetMonitorFrequency, (struct ddobj *d, DWORD *f)) { *f = 60; return DD_OK; }
+COMFN(HRESULT, dd_GetVerticalBlankStatus, (struct ddobj *d, BOOL *b)) { *b = TRUE; return DD_OK; }
+COMFN(HRESULT, dd_Initialize, (struct ddobj *d, void *guid)) { return DD_OK; }
+COMFN(HRESULT, dd_RestoreDisplayMode, (struct ddobj *d)) { return DD_OK; }
+COMFN(HRESULT, dd_SetCooperativeLevel, (struct ddobj *d, HWND h, DWORD flags)) { d->hwnd = h; d->coop = flags; ylog("DirectDraw: SetCooperativeLevel flags=%08x (%s)", flags, (flags & 1) ? "fullscreen" : "windowed"); return DD_OK; }
+COMFN(HRESULT, dd_SetDisplayMode, (struct ddobj *d, DWORD w, DWORD h, DWORD bpp)) {
     ylog("DirectDraw: SetDisplayMode %ux%u %ubpp", w, h, bpp);
     if (w > SCREEN_W || h > SCREEN_H || (bpp != 16 && bpp != 32)) return DDERR_UNSUPPORTED;
     g_mode_w = w; g_mode_h = h; g_mode_bpp = bpp; return DD_OK;
 }
-static HRESULT WINAPI dd_WaitForVerticalBlank(struct ddobj *d, DWORD flags, HANDLE ev) { return DD_OK; }
+COMFN(HRESULT, dd_WaitForVerticalBlank, (struct ddobj *d, DWORD flags, HANDLE ev)) { return DD_OK; }
 static void *dd_vtbl[23] = {
     dd_QueryInterface, dd_AddRef, dd_Release, dd_Compact, dd_CreateClipper, dd_unimpl_5, dd_CreateSurface, dd_unimpl_7,
     dd_EnumDisplayModes, dd_unimpl_9, dd_FlipToGDISurface, dd_GetCaps, dd_GetDisplayMode, dd_unimpl_13, dd_unimpl_14, dd_GetMonitorFrequency,
     dd_unimpl_16, dd_GetVerticalBlankStatus, dd_Initialize, dd_RestoreDisplayMode, dd_SetCooperativeLevel, dd_SetDisplayMode, dd_WaitForVerticalBlank,
 };
 void *ddraw_create(void) {
-    struct ddobj *d = calloc(1, sizeof *d); d->vtbl = dd_vtbl; d->ref = 1;
+    struct ddobj *d = calloc(1, sizeof *d); d->vtbl = GVTBL(dd_vtbl); d->ref = 1;
     ylog("DirectDraw object created");
     return d;
 }

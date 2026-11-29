@@ -1,0 +1,217 @@
+/* Every host function the game can reach (imports, GetProcAddress results, COM methods) gets a
+ * 16-byte thunk at a fixed guest address, handed out in first-use order. Guest-visible function
+ * pointers then don't depend on the build, and the interpreter can tell a host call by address.
+ *
+ * Natively a thunk moves the call onto the thread's host stack, so the game's stack only ever
+ * holds what the game wrote. The game reads uninitialized stack now and then, and this keeps
+ * that garbage the same across builds and under the interpreter. */
+#define _GNU_SOURCE
+#include "win.h"
+#include <pthread.h>
+#include <sys/mman.h>
+
+struct thunk g_thunks[THUNK_MAX];
+int g_nthunks;
+static pthread_mutex_t g_tlock = PTHREAD_MUTEX_INITIALIZER;
+static uint8_t *g_tmem;
+#define TRAP_IDX (THUNK_MAX - 1)
+#define TRAP_ADDR (THUNK_BASE + TRAP_IDX * THUNK_SIZE)
+
+/* ---- signatures ---- */
+extern const struct host_sig __start_host_sigs[], __stop_host_sigs[];
+static const char *skip_ws(const char *p) { while (*p == ' ' || *p == '\t' || *p == '\n') p++; return p; }
+static int has_word(const char *s, const char *e, const char *w) {
+    size_t n = strlen(w);
+    for (const char *p = s; p + n <= e; p++)
+        if (!memcmp(p, w, n) && (p == s || !(p[-1] == '_' || (p[-1] | 32) >= 'a' && (p[-1] | 32) <= 'z')) &&
+            !(p[n] == '_' || (p[n] | 32) >= 'a' && (p[n] | 32) <= 'z' || p[n] >= '0' && p[n] <= '9')) return 1;
+    return 0;
+}
+/* number of 32-bit argument words, or -1 if some argument isn't one word, -2 for varargs */
+static int sig_parse(const char *ret, const char *args, uint8_t *isvoid) {
+    const char *r = skip_ws(ret), *re = r + strlen(r);
+    *isvoid = !strcmp(r, "void");
+    if (has_word(r, re, "double") || has_word(r, re, "float") || has_word(r, re, "int64_t") || has_word(r, re, "uint64_t")) return -1;
+    const char *p = skip_ws(args);
+    if (*p == '(') p++;
+    const char *end = args + strlen(args);
+    while (end > p && end[-1] != ')') end--;
+    if (end > p) end--;
+    const char *q = skip_ws(p);
+    if (q == end || (!strncmp(q, "void", 4) && skip_ws(q + 4) == end)) return 0;
+    int n = 0, depth = 0;
+    for (const char *s = q, *c = q; c <= end; c++) {
+        if (c < end && *c == '(') depth++;
+        else if (c < end && *c == ')') depth--;
+        else if (c == end || (*c == ',' && !depth)) {
+            if (strstr(s, "...") && strstr(s, "...") < c) return -2;
+            int ptr = memchr(s, '*', c - s) != NULL;
+            if (!ptr && (has_word(s, c, "double") || has_word(s, c, "float") || has_word(s, c, "int64_t") || has_word(s, c, "uint64_t") ||
+                         has_word(s, c, "struct") || has_word(s, c, "RECT") || has_word(s, c, "POINT") || has_word(s, c, "SIZE") ||
+                         has_word(s, c, "GUID") || has_word(s, c, "MSG"))) return -1;
+            n++; s = c + 1;
+        }
+    }
+    return n;
+}
+static void sig_fill(struct thunk *t) {
+    t->nargs = -1;
+    for (const struct host_sig *s = __start_host_sigs; s < __stop_host_sigs; s++)
+        if (s->fn == t->fn) { t->nargs = sig_parse(s->ret, s->args, &t->isvoid); t->conv = s->conv; return; }
+}
+
+/* ---- native trampolines ---- */
+#ifdef __i386__
+/* game -> host: eax = host fn. Copies 32 argument words to the host stack, calls, then returns to
+ * the game with esp past whatever the callee popped. ecx/edx pass through for thiscall/fastcall,
+ * and come back as 0 (the interpreter does the same) so no host value reaches game memory. */
+__asm__(".text\n.globl host_tramp\nhost_tramp:\n"
+        "mov %eax, %fs:0x1ff8\n"
+        "mov %fs:0x1ff0, %eax\n"
+        "mov %esp, -4(%eax)\n"
+        "mov %esi, -8(%eax)\n"
+        "mov %edi, -12(%eax)\n"
+        "mov %ecx, -16(%eax)\n"
+        "mov %fs:0x1ff4, %esi\n"
+        "mov %esi, -20(%eax)\n"
+        "mov %esp, %fs:0x1ff4\n"
+        "mov (%esp), %esi\n"
+        "mov %esi, -24(%eax)\n"
+        "lea 4(%esp), %esi\n"
+        "lea -152(%eax), %edi\n"
+        "mov %edi, %esp\n"
+        "mov $32, %ecx\n"
+        "cld\n rep movsl\n"
+        "mov -16(%eax), %ecx\n"
+        "call *%fs:0x1ff8\n"
+        "mov %fs:0x1ff0, %ecx\n"
+        "mov %esp, %esi\n"
+        "sub %ecx, %esi\n"
+        "add $152, %esi\n"
+        "mov -20(%ecx), %edi\n"
+        "mov %edi, %fs:0x1ff4\n"
+        "mov -4(%ecx), %edi\n"
+        "lea 4(%edi,%esi), %esp\n"
+        "mov -24(%ecx), %edi\n"
+        "mov %edi, %fs:0x1ffc\n"
+        "mov -8(%ecx), %esi\n"
+        "mov -12(%ecx), %edi\n"
+        "xor %ecx, %ecx\n"
+        "xor %edx, %edx\n"
+        "jmp *%fs:0x1ffc\n");
+/* host -> game: native_guest_call(fn, ecx, edx, n, args) pushes the args and TRAP_ADDR on the game
+ * stack at guest_sp and jumps to fn; the trap thunk lands in guest_ret, which returns from here. */
+uint64_t native_guest_call(uint32_t fn, uint32_t ecx, uint32_t edx, int n, const uint32_t *args);
+__asm__(".text\n.globl native_guest_call\nnative_guest_call:\n"
+        "push %ebp\n mov %esp, %ebp\n push %ebx\n push %esi\n push %edi\n"
+        "pushl %fs:0x1ff0\n pushl %fs:0x1ff4\n"
+        "mov %esp, %fs:0x1ff0\n"
+        "mov 20(%ebp), %ecx\n"
+        "mov %fs:0x1ff4, %edi\n"
+        "lea 4(,%ecx,4), %eax\n"
+        "sub %eax, %edi\n"
+        "mov %edi, %ebx\n"
+        "movl $0xb0fff0, (%edi)\n"
+        "add $4, %edi\n"
+        "mov 24(%ebp), %esi\n"
+        "cld\n rep movsl\n"
+        "mov 8(%ebp), %eax\n"
+        "mov 12(%ebp), %ecx\n"
+        "mov 16(%ebp), %edx\n"
+        "mov %ebx, %esp\n"
+        "xor %ebx, %ebx\n xor %esi, %esi\n xor %edi, %edi\n xor %ebp, %ebp\n"
+        "jmp *%eax\n"
+        ".globl guest_ret\nguest_ret:\n"
+        "mov %fs:0x1ff0, %esp\n"
+        "popl %fs:0x1ff4\n popl %fs:0x1ff0\n"
+        "pop %edi\n pop %esi\n pop %ebx\n pop %ebp\n ret\n");
+void host_tramp(void), guest_ret(void);
+_Static_assert(TRAP_ADDR == 0xb0fff0, "trap address is hardcoded in native_guest_call");
+#endif
+
+static _Noreturn void CDECL thunk_unimpl(uint32_t idx) {
+    yfatal("unimplemented API called: %s", g_thunks[idx].name);
+}
+
+static void map_thunks(void) {
+    if (g_tmem) return;
+    g_tmem = mmap((void *)THUNK_BASE, THUNK_MAX * THUNK_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC,
+                  MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    if (g_tmem != (void *)THUNK_BASE) yfatal("cannot map thunks at %08x", THUNK_BASE);
+    memset(g_tmem, 0xcc, THUNK_MAX * THUNK_SIZE);
+    uint8_t *p = g_tmem + TRAP_IDX * THUNK_SIZE;
+    if (g_interp) { interp_patch_thunk(p, 0xffffffff); return; }
+#ifdef __i386__
+    p[0] = 0xe9; uint32_t rel = (uint32_t)guest_ret - (uint32_t)(p + 5); memcpy(p + 1, &rel, 4);
+#endif
+}
+void thunks_init(void) { pthread_mutex_lock(&g_tlock); map_thunks(); pthread_mutex_unlock(&g_tlock); }
+
+/* decomp hooks get their own range, so API thunk addresses don't depend on which hooks are on */
+#define HOOK_IDX0 3072
+static int g_nhooks;
+static uint32_t thunk_new_locked(void *fn, const char *name, int hook) {
+    map_thunks();
+    if (hook ? HOOK_IDX0 + g_nhooks == TRAP_IDX : g_nthunks == HOOK_IDX0) yfatal("out of thunks");
+    int i = hook ? HOOK_IDX0 + g_nhooks++ : g_nthunks++;
+    struct thunk *t = &g_thunks[i];
+    t->fn = fn; t->name = name;
+    if (fn) sig_fill(t);
+    uint8_t *p = g_tmem + i * THUNK_SIZE;
+    if (g_interp) { interp_patch_thunk(p, i); return THUNK_BASE + i * THUNK_SIZE; }
+#ifdef __i386__
+    if (fn) {
+        p[0] = 0xb8; memcpy(p + 1, &fn, 4);                        /* mov eax, fn; jmp host_tramp */
+        p[5] = 0xe9; uint32_t rel = (uint32_t)host_tramp - (uint32_t)(p + 10); memcpy(p + 6, &rel, 4);
+    } else {
+        p[0] = 0x68; memcpy(p + 1, &i, 4);                         /* push i; call thunk_unimpl */
+        p[5] = 0xe8; uint32_t rel = (uint32_t)thunk_unimpl - (uint32_t)(p + 10); memcpy(p + 6, &rel, 4);
+    }
+#endif
+    return THUNK_BASE + i * THUNK_SIZE;
+}
+
+uint32_t thunk_of(void *fn, const char *name) {
+    pthread_mutex_lock(&g_tlock);
+    uint32_t a = 0;
+    for (int i = 0; i < g_nthunks && !a; i++) if (fn && g_thunks[i].fn == fn) a = THUNK_BASE + i * THUNK_SIZE;
+    if (!a) a = thunk_new_locked(fn, name, 0);
+    pthread_mutex_unlock(&g_tlock);
+    return a;
+}
+
+/* a hook stub: the original entry jumps here, this moves the call to the host stack like a thunk */
+uint32_t hook_stub(void *fn, const char *name) {
+    pthread_mutex_lock(&g_tlock);
+    uint32_t a = thunk_new_locked(fn, name, 1);
+    pthread_mutex_unlock(&g_tlock);
+    return a;
+}
+
+/* COM vtables live in the guest heap and hold thunk addresses */
+void **guest_vtbl(void **host, int n) {
+    static struct { void **host, **guest; } cache[32]; static int ncache;
+    pthread_mutex_lock(&g_tlock);
+    for (int i = 0; i < ncache; i++) if (cache[i].host == host) { pthread_mutex_unlock(&g_tlock); return cache[i].guest; }
+    pthread_mutex_unlock(&g_tlock);
+    uint32_t *g = ymalloc(n * 4);
+    for (int i = 0; i < n; i++) g[i] = thunk_of(host[i], NULL);
+    pthread_mutex_lock(&g_tlock);
+    if (ncache == 32) yfatal("too many vtables");
+    cache[ncache].host = host; cache[ncache].guest = (void **)g; ncache++;
+    pthread_mutex_unlock(&g_tlock);
+    return (void **)g;
+}
+
+/* ---- host -> game ---- */
+uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) {
+    if (g_interp) return interp_call(fn, conv, n, args);
+    int nreg = conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0;
+    if (nreg > n) nreg = n;
+    uint32_t ecx = nreg > 0 ? args[0] : 0, edx = nreg > 1 ? args[1] : 0;
+    return (uint32_t)native_guest_call(fn, ecx, edx, n - nreg, args + nreg);
+}
+uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top) {
+    cur_teb()->guest_sp = stack_top;
+    return guest_call(fn, CONV_STD, 1, &arg);
+}

@@ -54,7 +54,7 @@ BOOL user32_get_cursor(POINT *p) { *p = g_cursor; return TRUE; }
 static LRESULT send(HWND h, UINT m, WPARAM w, LPARAM l) {
     struct window *win = win_get(h);
     if (!win || !win->proc) return 0;
-    return win->proc(h, m, w, l);
+    return GCALL(CONV_STD, win->proc, h, m, w, l);
 }
 
 WAPI("user32.dll", BOOL, PeekMessageA, (MSG *msg, HWND h, UINT mn, UINT mx, UINT flags)) {
@@ -96,7 +96,7 @@ WAPI("user32.dll", LRESULT, DefWindowProcA, (HWND h, UINT m, WPARAM w, LPARAM l)
     }
     return 0;
 }
-WAPI("user32.dll", LRESULT, CallWindowProcA, (WNDPROC p, HWND h, UINT m, WPARAM w, LPARAM l)) { return p ? p(h, m, w, l) : 0; }
+WAPI("user32.dll", LRESULT, CallWindowProcA, (WNDPROC p, HWND h, UINT m, WPARAM w, LPARAM l)) { return p ? GCALL(CONV_STD, p, h, m, w, l) : 0; }
 
 /* ---------------- windows ---------------- */
 WAPI("user32.dll", WORD, RegisterClassExA, (const DWORD *wc)) {
@@ -175,7 +175,7 @@ WAPI("user32.dll", HWND, GetWindow, (HWND h, UINT cmd)) { return NULL; }
 WAPI("user32.dll", DWORD, GetWindowThreadProcessId, (HWND h, DWORD *pid)) { if (pid) *pid = cur_teb()->pid; return cur_teb()->tid; }
 WAPI("user32.dll", BOOL, EnumWindows, (void *proc, LPARAM lp)) {
     for (int i = 0; i < 8; i++) if (g_windows[i].used)
-        if (!((BOOL (WINAPI *)(HWND, LPARAM))proc)(HWND_OF(i), lp)) break;
+        if (!GCALL(CONV_STD, proc, HWND_OF(i), lp)) break;
     return TRUE;
 }
 WAPI("user32.dll", HMENU, GetMenu, (HWND h)) { return NULL; }
@@ -225,6 +225,7 @@ WAPI("user32.dll", int, ToAscii, (UINT vk, UINT scan, const BYTE *ks, WORD *out,
 
 /* ---------------- printf family ---------------- */
 WAPI("user32.dll", int, wvsprintfA, (char *buf, const char *fmt, va_list ap)) { return vsnprintf(buf, 1024, fmt, ap); }
+int raw_wsprintfA(const uint32_t *a) { return vsnprintf((char *)(uintptr_t)a[0], 1024, (const char *)(uintptr_t)a[1], (va_list)(uintptr_t)(a + 2)); }
 WAPI_CDECL("user32.dll", int, wsprintfA, (char *buf, const char *fmt, ...)) {
     va_list ap; va_start(ap, fmt); int n = vsnprintf(buf, 1024, fmt, ap); va_end(ap); return n;
 }

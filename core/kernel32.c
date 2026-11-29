@@ -154,9 +154,7 @@ DWORD w_GetCurrentThreadId_impl(void) { return cur_teb()->tid; }
 WAPI("kernel32.dll", DWORD, GetCurrentThreadId, (void)) { return cur_teb()->tid; }
 static void *thread_main(void *arg) {
     struct thread *t = arg;
-    pthread_attr_t a; void *lo; size_t sz;
-    pthread_getattr_np(pthread_self(), &a); pthread_attr_getstack(&a, &lo, &sz); pthread_attr_destroy(&a);
-    TEB *teb = teb_create_for_current_thread(lo, (uint8_t *)lo + sz, t->det_idx);
+    TEB *teb = teb_create(t->stack, t->det_idx);
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); } /* 53-bit precision, as on Windows */
     pthread_mutex_lock(&g_sync);
     t->tid = teb->tid; t->started = 1;
@@ -164,7 +162,7 @@ static void *thread_main(void *arg) {
     if (!g_det) while (t->suspended) pthread_cond_wait(&g_sync_cv, &g_sync);
     pthread_mutex_unlock(&g_sync);
     if (g_det) det_thread_enter(t->det_idx);
-    DWORD rc = ((DWORD (WINAPI *)(void *))t->proc)(t->param);
+    DWORD rc = guest_start((uint32_t)t->proc, (uint32_t)t->param, (uint32_t)GUEST_STACK_TOP(t->stack) - 64);
     pthread_mutex_lock(&g_sync); t->done = 1; t->exit_code = rc; pthread_cond_broadcast(&g_sync_cv); pthread_mutex_unlock(&g_sync);
     if (g_det) det_thread_exit();
     return NULL;
@@ -173,24 +171,19 @@ WAPI("kernel32.dll", HANDLE, CreateThread, (void *sa, DWORD stack, void *proc, v
     struct thread *t = calloc(1, sizeof *t);
     t->proc = proc; t->param = param; t->suspended = (flags & 4) != 0;
     pthread_attr_t a; pthread_attr_init(&a);
-    if (g_det) {
-        /* fixed-address stacks; finished threads are joined here so their stacks can be reused */
-        static struct thread *all[256]; static int nall;
-        int keep = 0;
-        for (int i = 0; i < nall; i++) {
-            if (all[i]->done) { pthread_join(all[i]->pt, NULL); ystack_free(all[i]->stack); all[i]->stack = NULL; all[i]->reaped = 1; continue; }
-            all[keep++] = all[i];
-        }
-        nall = keep;
-        if (nall == 256) yfatal("more than 256 live threads");
-        all[nall++] = t;
-        t->det_idx = det_thread_new(t->suspended);
-        t->stack = ystack_alloc();
-        pthread_attr_setstack(&a, t->stack, 8 << 20);
-    } else {
-        pthread_attr_setstacksize(&a, 4 << 20);
-        pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+    /* fixed-address stacks; finished threads are joined here so their stacks can be reused */
+    static struct thread *all[256]; static int nall;
+    int keep = 0;
+    for (int i = 0; i < nall; i++) {
+        if (all[i]->done) { pthread_join(all[i]->pt, NULL); ystack_free(all[i]->stack); all[i]->stack = NULL; all[i]->reaped = 1; continue; }
+        all[keep++] = all[i];
     }
+    nall = keep;
+    if (nall == 256) yfatal("more than 256 live threads");
+    all[nall++] = t;
+    if (g_det) t->det_idx = det_thread_new(t->suspended);
+    t->stack = ystack_alloc();
+    pthread_attr_setstack(&a, HOST_STACK_LO(t->stack), (uint8_t *)t->stack + STACK_SLOT - HOST_STACK_LO(t->stack));
     if (pthread_create(&t->pt, &a, thread_main, t)) { free(t); return NULL; }
     pthread_attr_destroy(&a);
     pthread_mutex_lock(&g_sync); while (!t->started) pthread_cond_wait(&g_sync_cv, &g_sync); pthread_mutex_unlock(&g_sync);
@@ -346,7 +339,8 @@ WAPI("kernel32.dll", BOOL, IsValidCodePage, (UINT cp)) { return cp == 1252 || cp
 WAPI("kernel32.dll", LCID, GetUserDefaultLCID, (void)) { return 0x409; }
 WAPI("kernel32.dll", BOOL, IsValidLocale, (LCID l, DWORD f)) { return TRUE; }
 WAPI("kernel32.dll", BOOL, EnumSystemLocalesA, (void *proc, DWORD flags)) {
-    ((BOOL (WINAPI *)(char *))proc)("00000409"); return TRUE;
+    static char *lc; if (!lc) { lc = malloc(9); strcpy(lc, "00000409"); }
+    GCALL(CONV_STD, proc, lc); return TRUE;
 }
 static int locale_info(LCID lcid, DWORD type, char *buf, int n) {
     const char *v;
@@ -435,9 +429,9 @@ WAPI("kernel32.dll", int, lstrcmpA, (const char *a, const char *b)) { int r = st
 WAPI("kernel32.dll", int, MulDiv, (int a, int b, int c)) { if (!c) return -1; int64_t r = (int64_t)a * b; return (int)((r + (r >= 0 ? c / 2 : -c / 2)) / c); }
 
 /* ======================= environment / process info ======================= */
-static char g_cmdline[1024];
+static char *g_cmdline;
 WAPI("kernel32.dll", char *, GetCommandLineA, (void)) {
-    if (!g_cmdline[0]) snprintf(g_cmdline, sizeof g_cmdline, "\"C:\\Game\\%s\"%s", g_exe_name, g_cmdline_args);
+    if (!g_cmdline) { g_cmdline = malloc(1024); snprintf(g_cmdline, 1024, "\"C:\\Game\\%s\"%s", g_exe_name, g_cmdline_args); }
     return g_cmdline;
 }
 WAPI("kernel32.dll", DWORD, GetVersion, (void)) { return 0x0A280105; } /* XP 5.1.2600 */
@@ -447,12 +441,11 @@ WAPI("kernel32.dll", BOOL, GetVersionExA, (DWORD *vi)) {
     return TRUE;
 }
 WAPI("kernel32.dll", void, GetStartupInfoA, (DWORD *si)) { memset(si, 0, 68); si[0] = 68; }
-static char g_envA[] = "PATH=C:\\Windows\0WINDIR=C:\\Windows\0\0";
-static WCHAR g_envW[64];
-WAPI("kernel32.dll", char *, GetEnvironmentStrings, (void)) { return g_envA; }
-WAPI("kernel32.dll", WCHAR *, GetEnvironmentStringsW, (void)) { mb_to_wide(g_envA, sizeof g_envA, g_envW, 64); return g_envW; }
-WAPI("kernel32.dll", BOOL, FreeEnvironmentStringsA, (char *p)) { return TRUE; }
-WAPI("kernel32.dll", BOOL, FreeEnvironmentStringsW, (WCHAR *p)) { return TRUE; }
+static const char g_env[] = "PATH=C:\\Windows\0WINDIR=C:\\Windows\0\0";
+WAPI("kernel32.dll", char *, GetEnvironmentStrings, (void)) { char *e = malloc(sizeof g_env); memcpy(e, g_env, sizeof g_env); return e; }
+WAPI("kernel32.dll", WCHAR *, GetEnvironmentStringsW, (void)) { WCHAR *e = malloc(sizeof g_env * 2); mb_to_wide(g_env, sizeof g_env, e, sizeof g_env); return e; }
+WAPI("kernel32.dll", BOOL, FreeEnvironmentStringsA, (char *p)) { free(p); return TRUE; }
+WAPI("kernel32.dll", BOOL, FreeEnvironmentStringsW, (WCHAR *p)) { free(p); return TRUE; }
 WAPI("kernel32.dll", BOOL, SetEnvironmentVariableA, (const char *n, const char *v)) { return TRUE; }
 WAPI("kernel32.dll", UINT, SetHandleCount, (UINT n)) { return n; }
 #define STDH(n) ((HANDLE)(uintptr_t)(0x10 + (n)))
@@ -490,8 +483,8 @@ WAPI("kernel32.dll", void *, GetProcAddress, (HMODULE h, const char *name)) {
     if ((uintptr_t)name < 0x10000) { ylog("GetProcAddress by ordinal %u", (unsigned)(uintptr_t)name); return NULL; }
     if (v >= 0x7f000000 && (v - 0x7f000000) / 0x10000 < (uintptr_t)NFAKE) {
         void *fn = win_find_export(g_fake_modules[(v - 0x7f000000) / 0x10000], name);
-        ylog("GetProcAddress(%s, %s) -> %p", g_fake_modules[(v - 0x7f000000) / 0x10000], name, fn);
-        return fn;
+        ylog("GetProcAddress(%s, %s) -> %s", g_fake_modules[(v - 0x7f000000) / 0x10000], name, fn ? "ok" : "missing");
+        return fn ? (void *)thunk_of(fn, name) : NULL;
     }
     ylog("GetProcAddress(%p, %s) -> NULL", h, name);
     return NULL;
@@ -727,7 +720,7 @@ static void seh_dispatch(EXCEPTION_RECORD *rec) {
     static uint8_t ctxbuf[0x2cc] __attribute__((aligned(16)));
     void *dc = NULL;
     for (EXREG *r = cur_teb()->seh; r && r != (EXREG *)-1; r = r->next) {
-        int disp = ((seh_handler)r->handler)(rec, r, ctxbuf, &dc);
+        int disp = GCALL(CONV_CDECL, r->handler, rec, r, ctxbuf, &dc);
         if (disp == 0) return; /* ExceptionContinueExecution */
     }
     yfatal("unhandled exception %08x at %p (info %08x %08x %08x)", rec->code, rec->addr,
@@ -747,7 +740,7 @@ WAPI("ntdll.dll", void, RtlUnwind, (EXREG *target, void *ip, EXCEPTION_RECORD *r
     void *dc = NULL;
     EXREG *r = cur_teb()->seh;
     while (r && r != (EXREG *)-1 && r != target) {
-        ((seh_handler)r->handler)(rec, r, ctxbuf, &dc);
+        GCALL(CONV_CDECL, r->handler, rec, r, ctxbuf, &dc);
         r = r->next;
         cur_teb()->seh = r;
     }

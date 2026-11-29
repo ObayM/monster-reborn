@@ -112,10 +112,10 @@ static void *mixer_thread(void *arg) {
 static HRESULT WINAPI buf_QI(struct dsb *b, const GUID *iid, void **out);
 static ULONG WINAPI buf_AddRef(struct dsb *b);
 static ULONG WINAPI buf_Release(struct dsb *b);
-static HRESULT WINAPI not_QI(void *n, const GUID *iid, void **out) { return buf_QI(BUF_OF_NOTIFY(n), iid, out); }
-static ULONG WINAPI not_AddRef(void *n) { return buf_AddRef(BUF_OF_NOTIFY(n)); }
-static ULONG WINAPI not_Release(void *n) { return buf_Release(BUF_OF_NOTIFY(n)); }
-static HRESULT WINAPI not_SetNotificationPositions(void *n, DWORD count, const struct notify *pos) {
+COMFN(HRESULT, not_QI, (void *n, const GUID *iid, void **out)) { return buf_QI(BUF_OF_NOTIFY(n), iid, out); }
+COMFN(ULONG, not_AddRef, (void *n)) { return buf_AddRef(BUF_OF_NOTIFY(n)); }
+COMFN(ULONG, not_Release, (void *n)) { return buf_Release(BUF_OF_NOTIFY(n)); }
+COMFN(HRESULT, not_SetNotificationPositions, (void *n, DWORD count, const struct notify *pos)) {
     struct dsb *b = BUF_OF_NOTIFY(n);
     pthread_mutex_lock(&g_slock);
     free(b->notes); b->notes = NULL; b->nnotes = 0;
@@ -126,13 +126,13 @@ static HRESULT WINAPI not_SetNotificationPositions(void *n, DWORD count, const s
 static void *notify_vtbl[4] = { not_QI, not_AddRef, not_Release, not_SetNotificationPositions };
 
 /* ======================= IDirectSoundBuffer ======================= */
-static HRESULT WINAPI buf_QI(struct dsb *b, const GUID *iid, void **out) {
+COMFN(HRESULT, buf_QI, (struct dsb *b, const GUID *iid, void **out)) {
     if (iid->Data1 == 0xb0210783) { b->ref++; *out = &b->notify_vtbl; return S_OK; }   /* IID_IDirectSoundNotify */
     if (iid->Data1 == 0x279AFA85 || iid->Data1 == 0) { b->ref++; *out = b; return S_OK; } /* IID_IDirectSoundBuffer / IUnknown */
     ylog("IDirectSoundBuffer::QueryInterface {%08x-...} unsupported", iid->Data1); *out = NULL; return E_NOINTERFACE;
 }
-static ULONG WINAPI buf_AddRef(struct dsb *b) { return ++b->ref; }
-static ULONG WINAPI buf_Release(struct dsb *b) {
+COMFN(ULONG, buf_AddRef, (struct dsb *b)) { return ++b->ref; }
+COMFN(ULONG, buf_Release, (struct dsb *b)) {
     LONG r = --b->ref; if (r > 0) return r;
     pthread_mutex_lock(&g_slock);
     for (struct dsb **pp = &g_buffers; *pp; pp = &(*pp)->next) if (*pp == b) { *pp = b->next; break; }
@@ -141,8 +141,8 @@ static ULONG WINAPI buf_Release(struct dsb *b) {
     pthread_mutex_unlock(&g_slock);
     free(b); return 0;
 }
-static HRESULT WINAPI buf_GetCaps(struct dsb *b, DWORD *caps) { caps[1] = b->primary ? 1 : 0xe0 | 8; caps[2] = b->data ? b->data->size : 0; caps[3] = 0; caps[4] = 0; return S_OK; }
-static HRESULT WINAPI buf_GetCurrentPosition(struct dsb *b, DWORD *play, DWORD *write) {
+COMFN(HRESULT, buf_GetCaps, (struct dsb *b, DWORD *caps)) { caps[1] = b->primary ? 1 : 0xe0 | 8; caps[2] = b->data ? b->data->size : 0; caps[3] = 0; caps[4] = 0; return S_OK; }
+COMFN(HRESULT, buf_GetCurrentPosition, (struct dsb *b, DWORD *play, DWORD *write)) {
     pthread_mutex_lock(&g_slock);
     DWORD size = b->data ? b->data->size : 0, fb = frame_bytes(b);
     DWORD p = size ? ((DWORD)b->pos * fb) % size : 0;
@@ -152,18 +152,18 @@ static HRESULT WINAPI buf_GetCurrentPosition(struct dsb *b, DWORD *play, DWORD *
     return S_OK;
 }
 static void fill_wfx(struct dsb *b, WORD *w) { w[0] = 1; w[1] = b->channels; *(DWORD *)(w + 2) = b->rate; *(DWORD *)(w + 4) = b->rate * frame_bytes(b); w[6] = frame_bytes(b); w[7] = b->bits; }
-static HRESULT WINAPI buf_GetFormat(struct dsb *b, WORD *wfx, DWORD size, DWORD *written) {
+COMFN(HRESULT, buf_GetFormat, (struct dsb *b, WORD *wfx, DWORD size, DWORD *written)) {
     WORD tmp[9] = {0}; fill_wfx(b, tmp);
     if (wfx) memcpy(wfx, tmp, size < 18 ? size : 18);
     if (written) *written = 18;
     return S_OK;
 }
-static HRESULT WINAPI buf_GetVolume(struct dsb *b, LONG *v) { *v = b->volume; return S_OK; }
-static HRESULT WINAPI buf_GetPan(struct dsb *b, LONG *v) { *v = b->pan; return S_OK; }
-static HRESULT WINAPI buf_GetFrequency(struct dsb *b, DWORD *f) { *f = b->freq; return S_OK; }
-static HRESULT WINAPI buf_GetStatus(struct dsb *b, DWORD *st) { *st = b->playing ? (1 | (b->looping ? 4 : 0)) : 0; return S_OK; }
-static HRESULT WINAPI buf_Initialize(struct dsb *b, void *ds, void *desc) { return S_OK; }
-static HRESULT WINAPI buf_Lock(struct dsb *b, DWORD off, DWORD bytes, void **p1, DWORD *n1, void **p2, DWORD *n2, DWORD flags) {
+COMFN(HRESULT, buf_GetVolume, (struct dsb *b, LONG *v)) { *v = b->volume; return S_OK; }
+COMFN(HRESULT, buf_GetPan, (struct dsb *b, LONG *v)) { *v = b->pan; return S_OK; }
+COMFN(HRESULT, buf_GetFrequency, (struct dsb *b, DWORD *f)) { *f = b->freq; return S_OK; }
+COMFN(HRESULT, buf_GetStatus, (struct dsb *b, DWORD *st)) { *st = b->playing ? (1 | (b->looping ? 4 : 0)) : 0; return S_OK; }
+COMFN(HRESULT, buf_Initialize, (struct dsb *b, void *ds, void *desc)) { return S_OK; }
+COMFN(HRESULT, buf_Lock, (struct dsb *b, DWORD off, DWORD bytes, void **p1, DWORD *n1, void **p2, DWORD *n2, DWORD flags)) {
     if (!b->data || !b->data->size) return DSERR_INVALIDPARAM;
     DWORD size = b->data->size;
     if (flags & 2) { off = 0; bytes = size; }
@@ -174,25 +174,25 @@ static HRESULT WINAPI buf_Lock(struct dsb *b, DWORD off, DWORD bytes, void **p1,
     else { *n1 = size - off; if (p2) *p2 = b->data->bytes; if (n2) *n2 = bytes - (size - off); }
     return S_OK;
 }
-static HRESULT WINAPI buf_Play(struct dsb *b, DWORD r1, DWORD prio, DWORD flags) {
+COMFN(HRESULT, buf_Play, (struct dsb *b, DWORD r1, DWORD prio, DWORD flags)) {
     pthread_mutex_lock(&g_slock); b->looping = flags & 1; b->playing = 1; pthread_mutex_unlock(&g_slock); return S_OK;
 }
-static HRESULT WINAPI buf_SetCurrentPosition(struct dsb *b, DWORD pos) {
+COMFN(HRESULT, buf_SetCurrentPosition, (struct dsb *b, DWORD pos)) {
     pthread_mutex_lock(&g_slock); b->pos = (double)(pos / frame_bytes(b)); pthread_mutex_unlock(&g_slock); return S_OK;
 }
-static HRESULT WINAPI buf_SetFormat(struct dsb *b, const WORD *wfx) { return S_OK; }
-static HRESULT WINAPI buf_SetVolume(struct dsb *b, LONG v) { b->volume = v > 0 ? 0 : v < -10000 ? -10000 : v; return S_OK; }
-static HRESULT WINAPI buf_SetPan(struct dsb *b, LONG v) { b->pan = v > 10000 ? 10000 : v < -10000 ? -10000 : v; return S_OK; }
-static HRESULT WINAPI buf_SetFrequency(struct dsb *b, DWORD f) { b->freq = f ? f : b->rate; return S_OK; }
-static HRESULT WINAPI buf_Stop(struct dsb *b) {
+COMFN(HRESULT, buf_SetFormat, (struct dsb *b, const WORD *wfx)) { return S_OK; }
+COMFN(HRESULT, buf_SetVolume, (struct dsb *b, LONG v)) { b->volume = v > 0 ? 0 : v < -10000 ? -10000 : v; return S_OK; }
+COMFN(HRESULT, buf_SetPan, (struct dsb *b, LONG v)) { b->pan = v > 10000 ? 10000 : v < -10000 ? -10000 : v; return S_OK; }
+COMFN(HRESULT, buf_SetFrequency, (struct dsb *b, DWORD f)) { b->freq = f ? f : b->rate; return S_OK; }
+COMFN(HRESULT, buf_Stop, (struct dsb *b)) {
     pthread_mutex_lock(&g_slock);
     int was = b->playing; b->playing = 0;
     if (was) fire_notifications(b, 0, 0, 1);
     pthread_mutex_unlock(&g_slock);
     return S_OK;
 }
-static HRESULT WINAPI buf_Unlock(struct dsb *b, void *p1, DWORD n1, void *p2, DWORD n2) { return S_OK; }
-static HRESULT WINAPI buf_Restore(struct dsb *b) { return S_OK; }
+COMFN(HRESULT, buf_Unlock, (struct dsb *b, void *p1, DWORD n1, void *p2, DWORD n2)) { return S_OK; }
+COMFN(HRESULT, buf_Restore, (struct dsb *b)) { return S_OK; }
 static void *buf_vtbl[21] = {
     buf_QI, buf_AddRef, buf_Release, buf_GetCaps, buf_GetCurrentPosition, buf_GetFormat, buf_GetVolume, buf_GetPan, buf_GetFrequency,
     buf_GetStatus, buf_Initialize, buf_Lock, buf_Play, buf_SetCurrentPosition, buf_SetFormat, buf_SetVolume, buf_SetPan, buf_SetFrequency,
@@ -200,16 +200,16 @@ static void *buf_vtbl[21] = {
 };
 static struct dsb *buf_new(void) {
     struct dsb *b = calloc(1, sizeof *b);
-    b->vtbl = buf_vtbl; b->notify_vtbl = notify_vtbl; b->ref = 1; b->channels = 2; b->bits = 16; b->rate = b->freq = OUT_RATE;
+    b->vtbl = GVTBL(buf_vtbl); b->notify_vtbl = GVTBL(notify_vtbl); b->ref = 1; b->channels = 2; b->bits = 16; b->rate = b->freq = OUT_RATE;
     pthread_mutex_lock(&g_slock); b->next = g_buffers; g_buffers = b; pthread_mutex_unlock(&g_slock);
     return b;
 }
 
 /* ======================= IDirectSound ======================= */
-static HRESULT WINAPI ds_QI(struct dsobj *d, const GUID *iid, void **out) { d->ref++; *out = d; return S_OK; }
-static ULONG WINAPI ds_AddRef(struct dsobj *d) { return ++d->ref; }
-static ULONG WINAPI ds_Release(struct dsobj *d) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
-static HRESULT WINAPI ds_CreateSoundBuffer(struct dsobj *d, const DWORD *desc, struct dsb **out, void *outer) {
+COMFN(HRESULT, ds_QI, (struct dsobj *d, const GUID *iid, void **out)) { d->ref++; *out = d; return S_OK; }
+COMFN(ULONG, ds_AddRef, (struct dsobj *d)) { return ++d->ref; }
+COMFN(ULONG, ds_Release, (struct dsobj *d)) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
+COMFN(HRESULT, ds_CreateSoundBuffer, (struct dsobj *d, const DWORD *desc, struct dsb **out, void *outer)) {
     /* DSBUFFERDESC: dwSize, dwFlags, dwBufferBytes, dwReserved, lpwfxFormat */
     struct dsb *b = buf_new();
     if (desc[1] & 1) { b->primary = 1; *out = b; return S_OK; }
@@ -222,26 +222,26 @@ static HRESULT WINAPI ds_CreateSoundBuffer(struct dsobj *d, const DWORD *desc, s
     TRACE("CreateSoundBuffer %u bytes, %u Hz, %u ch, %u bit", desc[2], b->rate, b->channels, b->bits);
     *out = b; return S_OK;
 }
-static HRESULT WINAPI ds_GetCaps(struct dsobj *d, DWORD *caps) {
+COMFN(HRESULT, ds_GetCaps, (struct dsobj *d, DWORD *caps)) {
     DWORD sz = caps[0]; if (sz < 8 || sz > 96) sz = 96;
     memset(caps, 0, sz); caps[0] = sz; caps[1] = 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x100 | 0x200 | 0x400 | 0x800; caps[2] = 8000; caps[3] = 96000; caps[4] = 1;
     return S_OK;
 }
-static HRESULT WINAPI ds_DuplicateSoundBuffer(struct dsobj *d, struct dsb *orig, struct dsb **out) {
+COMFN(HRESULT, ds_DuplicateSoundBuffer, (struct dsobj *d, struct dsb *orig, struct dsb **out)) {
     struct dsb *b = buf_new();
     b->channels = orig->channels; b->bits = orig->bits; b->rate = orig->rate; b->freq = orig->freq; b->volume = orig->volume; b->pan = orig->pan;
     pthread_mutex_lock(&g_slock); b->data = orig->data; if (b->data) b->data->ref++; pthread_mutex_unlock(&g_slock);
     *out = b; return S_OK;
 }
-static HRESULT WINAPI ds_SetCooperativeLevel(struct dsobj *d, HWND h, DWORD level) { return S_OK; }
-static HRESULT WINAPI ds_Compact(struct dsobj *d) { return S_OK; }
-static HRESULT WINAPI ds_GetSpeakerConfig(struct dsobj *d, DWORD *cfg) { *cfg = 4; return S_OK; }
-static HRESULT WINAPI ds_SetSpeakerConfig(struct dsobj *d, DWORD cfg) { return S_OK; }
-static HRESULT WINAPI ds_Initialize(struct dsobj *d, const GUID *g) { return S_OK; }
+COMFN(HRESULT, ds_SetCooperativeLevel, (struct dsobj *d, HWND h, DWORD level)) { return S_OK; }
+COMFN(HRESULT, ds_Compact, (struct dsobj *d)) { return S_OK; }
+COMFN(HRESULT, ds_GetSpeakerConfig, (struct dsobj *d, DWORD *cfg)) { *cfg = 4; return S_OK; }
+COMFN(HRESULT, ds_SetSpeakerConfig, (struct dsobj *d, DWORD cfg)) { return S_OK; }
+COMFN(HRESULT, ds_Initialize, (struct dsobj *d, const GUID *g)) { return S_OK; }
 static void *ds_vtbl[11] = { ds_QI, ds_AddRef, ds_Release, ds_CreateSoundBuffer, ds_GetCaps, ds_DuplicateSoundBuffer, ds_SetCooperativeLevel, ds_Compact, ds_GetSpeakerConfig, ds_SetSpeakerConfig, ds_Initialize };
 
 void *dsound_create(void) {
-    struct dsobj *d = calloc(1, sizeof *d); d->vtbl = ds_vtbl; d->ref = 1;
+    struct dsobj *d = calloc(1, sizeof *d); d->vtbl = GVTBL(ds_vtbl); d->ref = 1;
     if (!g_mixer_started) { g_mixer_started = 1; if (g_det) det_set_audio_tick(det_mix_tick); else pthread_create(&g_mixer, NULL, mixer_thread, NULL); }
     ylog("DirectSound object created (software mixer running)");
     return d;

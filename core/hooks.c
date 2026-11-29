@@ -29,7 +29,7 @@ void hooks_apply(void) {
         if (spec && !strncmp(spec, "only:", 5) && !listed(spec + 5, h->addr)) continue;
         if (spec && !strncmp(spec, "skip:", 5) && listed(spec + 5, h->addr)) continue;
         uint8_t *p = (uint8_t *)(uintptr_t)h->addr;
-        p[0] = 0xe9; uint32_t rel = (uint32_t)h->fn - (h->addr + 5); memcpy(p + 1, &rel, 4);
+        p[0] = 0xe9; uint32_t rel = hook_stub(h->fn, h->name) - (h->addr + 5); memcpy(p + 1, &rel, 4);
         n++;
     }
     ylog("decomp: %d of %d decompiled functions installed", n, total);

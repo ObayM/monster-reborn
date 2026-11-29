@@ -25,19 +25,19 @@ static const BYTE vk_to_dik[256] = {
 struct didev { void **vtbl; LONG ref; int kind; /* 0 keyboard, 1 mouse */ int acquired; POINT last; };
 struct diobj { void **vtbl; LONG ref; };
 
-#define DEV_UNIMPL(n) static HRESULT WINAPI dev_unimpl_##n(void *t) { yfatal("IDirectInputDevice method #%d not implemented", n); }
+#define DEV_UNIMPL(n) COMFN(HRESULT, dev_unimpl_##n, (void *t)) { yfatal("IDirectInputDevice method #%d not implemented", n); }
 DEV_UNIMPL(4) DEV_UNIMPL(10) DEV_UNIMPL(14) DEV_UNIMPL(15) DEV_UNIMPL(16)
 
-static HRESULT WINAPI dev_QI(struct didev *d, const GUID *iid, void **out) { d->ref++; *out = d; return S_OK; }
-static ULONG WINAPI dev_AddRef(struct didev *d) { return ++d->ref; }
-static ULONG WINAPI dev_Release(struct didev *d) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
-static HRESULT WINAPI dev_GetCapabilities(struct didev *d, DWORD *caps) { DWORD sz = caps[0]; memset(caps, 0, sz); caps[0] = sz; caps[1] = 1 | 2; caps[2] = d->kind ? 0x112 : 0x413; caps[3] = d->kind ? 3 : 0; caps[4] = d->kind ? 3 : 256; return S_OK; }
-static HRESULT WINAPI dev_GetProperty(struct didev *d, void *guid, void *hdr) { return E_NOTIMPL; }
-static HRESULT WINAPI dev_SetProperty(struct didev *d, void *guid, void *hdr) { return S_OK; }
-static HRESULT WINAPI dev_Acquire(struct didev *d) { d->acquired = 1; return S_OK; }
-static HRESULT WINAPI dev_Unacquire(struct didev *d) { d->acquired = 0; return S_OK; }
+COMFN(HRESULT, dev_QI, (struct didev *d, const GUID *iid, void **out)) { d->ref++; *out = d; return S_OK; }
+COMFN(ULONG, dev_AddRef, (struct didev *d)) { return ++d->ref; }
+COMFN(ULONG, dev_Release, (struct didev *d)) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
+COMFN(HRESULT, dev_GetCapabilities, (struct didev *d, DWORD *caps)) { DWORD sz = caps[0]; memset(caps, 0, sz); caps[0] = sz; caps[1] = 1 | 2; caps[2] = d->kind ? 0x112 : 0x413; caps[3] = d->kind ? 3 : 0; caps[4] = d->kind ? 3 : 256; return S_OK; }
+COMFN(HRESULT, dev_GetProperty, (struct didev *d, void *guid, void *hdr)) { return E_NOTIMPL; }
+COMFN(HRESULT, dev_SetProperty, (struct didev *d, void *guid, void *hdr)) { return S_OK; }
+COMFN(HRESULT, dev_Acquire, (struct didev *d)) { d->acquired = 1; return S_OK; }
+COMFN(HRESULT, dev_Unacquire, (struct didev *d)) { d->acquired = 0; return S_OK; }
 BOOL user32_get_cursor(POINT *p);
-static HRESULT WINAPI dev_GetDeviceState(struct didev *d, DWORD cb, BYTE *data) {
+COMFN(HRESULT, dev_GetDeviceState, (struct didev *d, DWORD cb, BYTE *data)) {
     memset(data, 0, cb);
     if (d->kind == 0) {
         for (int vk = 0; vk < 256; vk++) if ((g_keystate[vk] & 0x80) && vk_to_dik[vk] && vk_to_dik[vk] < cb) data[vk_to_dik[vk]] = 0x80;
@@ -48,33 +48,33 @@ static HRESULT WINAPI dev_GetDeviceState(struct didev *d, DWORD cb, BYTE *data) 
     }
     return S_OK;
 }
-static HRESULT WINAPI dev_SetDataFormat(struct didev *d, void *fmt) { return S_OK; }
-static HRESULT WINAPI dev_SetEventNotification(struct didev *d, HANDLE ev) { return S_OK; }
-static HRESULT WINAPI dev_SetCooperativeLevel(struct didev *d, HWND h, DWORD flags) { return S_OK; }
-static HRESULT WINAPI dev_Initialize(struct didev *d, HINSTANCE i, DWORD ver, void *guid) { return S_OK; }
+COMFN(HRESULT, dev_SetDataFormat, (struct didev *d, void *fmt)) { return S_OK; }
+COMFN(HRESULT, dev_SetEventNotification, (struct didev *d, HANDLE ev)) { return S_OK; }
+COMFN(HRESULT, dev_SetCooperativeLevel, (struct didev *d, HWND h, DWORD flags)) { return S_OK; }
+COMFN(HRESULT, dev_Initialize, (struct didev *d, HINSTANCE i, DWORD ver, void *guid)) { return S_OK; }
 static void *dev_vtbl[18] = {
     dev_QI, dev_AddRef, dev_Release, dev_GetCapabilities, dev_unimpl_4, dev_GetProperty, dev_SetProperty, dev_Acquire, dev_Unacquire,
     dev_GetDeviceState, dev_unimpl_10, dev_SetDataFormat, dev_SetEventNotification, dev_SetCooperativeLevel, dev_unimpl_14, dev_unimpl_15,
     dev_unimpl_16, dev_Initialize,
 };
 
-static HRESULT WINAPI di_QI(struct diobj *d, const GUID *iid, void **out) { d->ref++; *out = d; return S_OK; }
-static ULONG WINAPI di_AddRef(struct diobj *d) { return ++d->ref; }
-static ULONG WINAPI di_Release(struct diobj *d) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
-static HRESULT WINAPI di_CreateDevice(struct diobj *d, const GUID *g, struct didev **out, void *outer) {
+COMFN(HRESULT, di_QI, (struct diobj *d, const GUID *iid, void **out)) { d->ref++; *out = d; return S_OK; }
+COMFN(ULONG, di_AddRef, (struct diobj *d)) { return ++d->ref; }
+COMFN(ULONG, di_Release, (struct diobj *d)) { LONG r = --d->ref; if (r <= 0) { free(d); return 0; } return r; }
+COMFN(HRESULT, di_CreateDevice, (struct diobj *d, const GUID *g, struct didev **out, void *outer)) {
     *out = NULL;
     int kind;
     if (g->Data1 == 0x6F1D2B61) kind = 0; else if (g->Data1 == 0x6F1D2B60) kind = 1;
     else { ylog("DirectInput: device {%08x-...} not present (no joystick)", g->Data1); return DIERR_DEVICENOTREG; }
-    struct didev *dev = calloc(1, sizeof *dev); dev->vtbl = dev_vtbl; dev->ref = 1; dev->kind = kind;
+    struct didev *dev = calloc(1, sizeof *dev); dev->vtbl = GVTBL(dev_vtbl); dev->ref = 1; dev->kind = kind;
     ylog("DirectInput: created %s device", kind ? "mouse" : "keyboard");
     *out = dev; return S_OK;
 }
-static HRESULT WINAPI di_EnumDevices(struct diobj *d, DWORD type, void *cb, void *ref, DWORD flags) { return S_OK; }
-static HRESULT WINAPI di_GetDeviceStatus(struct diobj *d, const GUID *g) { return (g->Data1 == 0x6F1D2B61 || g->Data1 == 0x6F1D2B60) ? S_OK : 1; }
-static HRESULT WINAPI di_RunControlPanel(struct diobj *d, HWND h, DWORD f) { return S_OK; }
-static HRESULT WINAPI di_Initialize(struct diobj *d, HINSTANCE i, DWORD ver) { return S_OK; }
+COMFN(HRESULT, di_EnumDevices, (struct diobj *d, DWORD type, void *cb, void *ref, DWORD flags)) { return S_OK; }
+COMFN(HRESULT, di_GetDeviceStatus, (struct diobj *d, const GUID *g)) { return (g->Data1 == 0x6F1D2B61 || g->Data1 == 0x6F1D2B60) ? S_OK : 1; }
+COMFN(HRESULT, di_RunControlPanel, (struct diobj *d, HWND h, DWORD f)) { return S_OK; }
+COMFN(HRESULT, di_Initialize, (struct diobj *d, HINSTANCE i, DWORD ver)) { return S_OK; }
 static void *di_vtbl[8] = { di_QI, di_AddRef, di_Release, di_CreateDevice, di_EnumDevices, di_GetDeviceStatus, di_RunControlPanel, di_Initialize };
 
-void *dinput_create(void) { struct diobj *d = calloc(1, sizeof *d); d->vtbl = di_vtbl; d->ref = 1; return d; }
+void *dinput_create(void) { struct diobj *d = calloc(1, sizeof *d); d->vtbl = GVTBL(di_vtbl); d->ref = 1; return d; }
 WAPI("dinput.dll", HRESULT, DirectInputCreateA, (HINSTANCE inst, DWORD ver, void **out, void *outer)) { *out = dinput_create(); return S_OK; }

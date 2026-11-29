@@ -154,12 +154,17 @@ void det_trace_present(const uint32_t *px, size_t npx) {
     fputc('\n', g_trace_out);
     heap_dump();
 }
-/* YGO_HEAP_DUMP=N writes the heap span at present N to heap_N.bin, for finding what differs */
+/* YGO_HEAP_DUMP=N writes the heap span at present N to heap_N.bin and the game's writable sections
+ * to data_N_<addr>.bin, for finding what differs */
 static void heap_dump(void) {
     static int at = -1; if (at < 0) at = getenv("YGO_HEAP_DUMP") ? atoi(getenv("YGO_HEAP_DUMP")) : 0;
     if (!at || g_presents != (uint32_t)at) return;
     uint8_t *lo, *hi; ymalloc_span(&lo, &hi);
     char name[64]; snprintf(name, sizeof name, "heap_%u.bin", g_presents);
     FILE *f = fopen(name, "wb"); if (f) { fwrite(lo, 1, hi - lo, f); fclose(f); }
+    for (int i = 0; i < g_ndata; i++) {
+        snprintf(name, sizeof name, "data_%u_%08x.bin", g_presents, (unsigned)(uintptr_t)g_data[i].p);
+        if ((f = fopen(name, "wb"))) { fwrite(g_data[i].p, 1, g_data[i].n, f); fclose(f); }
+    }
 }
 void det_trace_flush(void) { if (g_trace_out) fflush(g_trace_out); coverage_dump(); }

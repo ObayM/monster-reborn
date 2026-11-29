@@ -18,7 +18,7 @@ char g_game_dir[1024];
 char g_exe_name[256] = "Yugi Reborn - Normal.exe";
 char g_cmdline_args[512] = "";
 static int g_fs_entry = -1;
-static BYTE g_peb[0x1000];
+static BYTE *g_peb;
 uint8_t *g_image;            /* = 0x400000 */
 uint32_t g_image_size;
 
@@ -63,18 +63,9 @@ static uint8_t *stub_alloc(size_t n) {
 static void emit32(uint8_t **p, uint32_t v) { memcpy(*p, &v, 4); *p += 4; }
 static void emit_rel(uint8_t **p, void *target) { emit32(p, (uint32_t)target - (uint32_t)(*p + 4)); }
 
-static _Noreturn void CDECL unimplemented(const char *name) {
-    yfatal("unimplemented API called: %s (return address %p)", name, __builtin_return_address(0));
-}
 static void CDECL trace_call(const char *name, uint32_t *regs) {
     /* regs = pushad frame; esp at pushad time + 8 holds the caller's return address */
     ylog("call %s from 0x%08x", name, regs[8]);
-}
-void *make_unimpl_stub(const char *name) {
-    uint8_t *s = stub_alloc(16), *p = s;
-    *p++ = 0x68; emit32(&p, (uint32_t)name);      /* push name */
-    *p++ = 0xe8; emit_rel(&p, (void *)unimplemented); /* call unimplemented */
-    return s;
 }
 void *make_trace_stub(const char *name, void *real) {
     uint8_t *s = stub_alloc(32), *p = s;
@@ -89,12 +80,16 @@ void *make_trace_stub(const char *name, void *real) {
 }
 
 /* ---------------- TEB / fs ---------------- */
-TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi, int det_idx) {
-    TEB *t = ycalloc(1, sizeof(TEB));
+_Thread_local TEB *t_teb;
+TEB *teb_create(void *slot, int det_idx) {
+    if (!g_peb) g_peb = ycalloc(1, 0x1000);
+    TEB *t = (TEB *)GUEST_STACK_TOP(slot);
+    memset(t, 0, sizeof *t);
     t->seh = (void *)-1; t->self = t; t->peb = g_peb;
-    t->stack_base = stack_hi; t->stack_limit = stack_lo;
+    t->stack_base = GUEST_STACK_TOP(slot); t->stack_limit = slot;
     if (g_det) { t->pid = DET_PID; t->tid = DET_TID(det_idx); }
     else { t->pid = getpid(); t->tid = syscall(SYS_gettid); }
+    t_teb = t;
     struct user_desc ud = {0};
     ud.entry_number = g_fs_entry; ud.base_addr = (uint32_t)t; ud.limit = sizeof(TEB) - 1;
     ud.seg_32bit = 1; ud.useable = 1;
@@ -171,9 +166,9 @@ static void load_pe(const char *path) {
             if (*thunk & 0x80000000) name = (!strcasecmp(dll, "oleaut32.dll") && (*thunk & 0xffff) == 418) ? "OleLoadPicture" : "ordinal";
             void *fn = win_find_export(dll, name);
             total++;
-            if (!fn) { missing++; TRACE("missing import %s!%s", dll, name); fn = make_unimpl_stub(name); }
-            else if (g_trace > 1) fn = make_trace_stub(name, fn);
-            *iat = (uint32_t)fn;
+            if (!fn) { missing++; TRACE("missing import %s!%s", dll, name); }
+            else if (g_trace > 1 && !g_interp) fn = make_trace_stub(name, fn);
+            *iat = thunk_of(fn, name);
         }
     }
     ylog("loaded %s: %d imports, %d not yet implemented", path, total, missing);
@@ -209,24 +204,19 @@ int main(int argc, char **argv) {
     sigaction(SIGSEGV, &sa, NULL); sigaction(SIGILL, &sa, NULL); sigaction(SIGFPE, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
 
     if (getenv("YGO_DET") && atoi(getenv("YGO_DET"))) det_init();
+    if (getenv("YGO_INTERP") && atoi(getenv("YGO_INTERP"))) { g_interp = 1; ylog("running game code in the interpreter"); }
     det_trace_init();
     host_init();
+    thunks_init();
     load_pe(g_exe_name);
     hooks_apply();
     coverage_init();
-    if (g_det) {
-        /* fixed-address stack, so nothing about this process's environment leaks into game memory */
-        size_t sz = 8 << 20; uint8_t *stk = ystack_alloc();
-        teb_create_for_current_thread(stk, stk + sz, 0);
-        { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); }
-        ylog("deterministic mode: jumping to entry point %08x", g_entry);
-        __asm__ volatile("movl %0, %%esp\n\tcall *%1\n\tcall %P2" :: "r"(stk + sz - 64), "r"(g_entry), "i"(entry_returned) : "memory");
-    }
-    uint8_t probe; /* main thread stack: approximate 8 MB below current frame */
-    teb_create_for_current_thread((uint8_t *)&probe - (8 << 20) + 65536, (uint8_t *)&probe + 4096, 0);
+    /* the game runs on a fixed-address stack, so nothing about this process leaks into game memory */
+    uint8_t *stk = ystack_alloc();
+    teb_create(stk, 0);
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); }
     ylog("jumping to entry point %08x", g_entry);
-    ((void (*)(void))g_entry)();
-    ylog("entry point returned");
+    guest_start(g_entry, 0, (uint32_t)GUEST_STACK_TOP(stk) - 64);
+    entry_returned();
     return 0;
 }
