@@ -1,0 +1,5 @@
+build/
+game/
+*.log
+Mege.dat
+*.exe

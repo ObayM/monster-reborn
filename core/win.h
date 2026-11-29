@@ -1,0 +1,110 @@
+/* Shared definitions for the Win32 shim layer that hosts the original game code. */
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+#define WINAPI __attribute__((stdcall))
+#define CDECL  __attribute__((cdecl))
+
+typedef uint32_t DWORD, UINT, ULONG, LCID, HRESULT_U;
+typedef int32_t LONG, BOOL, INT, HRESULT;
+typedef uint16_t WORD, WCHAR, USHORT;
+typedef uint8_t BYTE;
+typedef void *HANDLE, *HWND, *HDC, *HMODULE, *HINSTANCE, *HGDIOBJ, *HFONT, *HBITMAP, *HMENU, *HICON, *HCURSOR, *HKEY, *HGLOBAL, *HLOCAL, *HRSRC;
+typedef uintptr_t WPARAM, UINT_PTR;
+typedef intptr_t LPARAM, LRESULT;
+typedef LRESULT (WINAPI *WNDPROC)(HWND, UINT, WPARAM, LPARAM);
+
+#define SCREEN_W 800
+#define SCREEN_H 600
+
+#define TRUE 1
+#define FALSE 0
+#define S_OK 0
+#define E_FAIL ((HRESULT)0x80004005)
+#define E_NOINTERFACE ((HRESULT)0x80004002)
+#define E_NOTIMPL ((HRESULT)0x80004001)
+#define REGDB_E_CLASSNOTREG ((HRESULT)0x80040154)
+#define INVALID_HANDLE_VALUE ((HANDLE)(intptr_t)-1)
+
+typedef struct { LONG left, top, right, bottom; } RECT;
+typedef struct { LONG x, y; } POINT;
+typedef struct { LONG cx, cy; } SIZE;
+typedef struct { HWND hwnd; UINT message; WPARAM wParam; LPARAM lParam; DWORD time; POINT pt; } MSG;
+typedef struct { DWORD Data1; WORD Data2, Data3; BYTE Data4[8]; } GUID;
+
+/* ---- export registry: every shim registers itself into a linker section ---- */
+struct win_export { const char *dll; const char *name; void *fn; };
+#define WIN_EXPORT_REG(dll, name) \
+    static const struct win_export __exp_##name __attribute__((used, section("win_exports"), aligned(4))) = { dll, #name, (void *)w_##name }
+/* Declare + register a stdcall API implemented as w_<name>. */
+#define WAPI(dll, ret, name, args) \
+    static ret WINAPI w_##name args; WIN_EXPORT_REG(dll, name); static ret WINAPI w_##name args
+/* Same for cdecl varargs APIs (wsprintfA). */
+#define WAPI_CDECL(dll, ret, name, args) \
+    static ret CDECL w_##name args; WIN_EXPORT_REG(dll, name); static ret CDECL w_##name args
+
+void *win_find_export(const char *dll, const char *name);
+
+/* ---- logging ---- */
+extern int g_trace;
+void ylog(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+_Noreturn void yfatal(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+#define TRACE(...) do { if (g_trace) ylog(__VA_ARGS__); } while (0)
+#define STUB(...) ylog("stub: " __VA_ARGS__)
+
+/* ---- handles ---- */
+enum htype { H_FREE = 0, H_FILE, H_EVENT, H_MUTEX, H_THREAD, H_FIND, H_PROCESS, H_HEAP };
+struct hobj { enum htype type; void *data; };
+HANDLE handle_new(enum htype type, void *data);
+struct hobj *handle_get(HANDLE h, enum htype type);
+void handle_free(HANDLE h);
+
+/* ---- threads / TEB ---- */
+typedef struct teb {
+    void *seh;            /* 0x00 ExceptionList */
+    void *stack_base;     /* 0x04 */
+    void *stack_limit;    /* 0x08 */
+    void *subsystem_tib;  /* 0x0c */
+    void *fiber;          /* 0x10 */
+    void *arbitrary;      /* 0x14 */
+    struct teb *self;     /* 0x18 */
+    void *env;            /* 0x1c */
+    DWORD pid;            /* 0x20 */
+    DWORD tid;            /* 0x24 */
+    void *rpc;            /* 0x28 */
+    void *tls_ptr;        /* 0x2c */
+    void *peb;            /* 0x30 */
+    DWORD last_error;     /* 0x34 */
+    BYTE pad[0xe10 - 0x38];
+    void *tls_slots[64];  /* 0xe10 */
+    BYTE pad2[0x2000 - 0xf10];
+} TEB;
+TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi);
+static inline TEB *cur_teb(void) { TEB *t; __asm__ volatile("movl %%fs:0x18, %0" : "=r"(t)); return t; }
+void set_last_error(DWORD e);
+
+/* ---- paths ---- */
+extern char g_game_dir[1024];
+int path_to_host(const char *winpath, char *out, size_t outsz, int for_create);
+
+/* ---- strings ---- */
+int mb_to_wide(const char *s, int slen, WCHAR *out, int outlen);
+int wide_to_mb(const WCHAR *s, int slen, char *out, int outlen);
+size_t wstrlen(const WCHAR *s);
+
+/* ---- window/message (user32.c) ---- */
+void post_message(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
+extern HWND g_main_hwnd;
+
+/* ---- host (frontend IPC / headless) ---- */
+void host_init(void);
+void host_present_xrgb(const uint32_t *pixels, int w, int h, int stride_px);
+void host_pump_input(void);   /* converts host input to window messages */
+void host_audio_write(const int16_t *stereo, int frames);
+int  host_audio_space(void);  /* frames free in ring */
+int  host_should_quit(void);
+uint32_t now_ms(void);
