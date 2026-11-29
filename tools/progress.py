@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Decomp progress: functions with a HOOK() in decomp/ out of the game functions Ghidra found."""
+import csv, glob, re, os
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+funcs = {r["entry"]: int(r["size"]) for r in csv.DictReader(open(f"{root}/re/ghidra/functions.tsv"), delimiter="\t")
+         if r["thunk"] == "0" and r["name"].startswith("FUN_")}
+done = set()
+for path in glob.glob(f"{root}/decomp/*.c"):
+    done |= {int(a, 16) for a in re.findall(r"^HOOK\(0x([0-9a-fA-F]+)", open(path).read(), re.M)}
+done = {f"{a:08x}" for a in done} & funcs.keys()
+n, b = len(done), sum(funcs[a] for a in done)
+print(f"decompiled: {n}/{len(funcs)} functions ({100 * n / len(funcs):.2f}%), "
+      f"{b}/{sum(funcs.values())} bytes ({100 * b / sum(funcs.values()):.2f}%)")
