@@ -3,3 +3,6 @@ game/
 *.log
 Mege.dat
 *.exe
+.magicbox
+.envrc
+AGENTS.md
