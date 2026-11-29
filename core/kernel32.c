@@ -269,10 +269,6 @@ WAPI("kernel32.dll", BOOL, LocalUnlock, (HLOCAL h)) { return TRUE; }
 #define MEM_RELEASE 0x8000
 struct vregion { uint8_t *base; size_t size; };
 static struct vregion g_vreg[1024];
-static int prot_of(DWORD p) {
-    switch (p & 0xff) { case 1: return PROT_NONE; case 2: return PROT_READ; case 4: return PROT_READ | PROT_WRITE;
-    case 0x10: return PROT_EXEC; case 0x20: return PROT_READ | PROT_EXEC; default: return PROT_READ | PROT_WRITE | PROT_EXEC; }
-}
 WAPI("kernel32.dll", void *, VirtualAlloc, (void *addr, DWORD size, DWORD type, DWORD prot)) {
     if (!addr) {
         size_t sz = (size + 0xffff) & ~0xffff;
@@ -280,19 +276,19 @@ WAPI("kernel32.dll", void *, VirtualAlloc, (void *addr, DWORD size, DWORD type, 
         for (int i = 0; i < 1024; i++) if (!g_vreg[i].base) { g_vreg[i].base = p; g_vreg[i].size = sz; break; }
         return p;
     }
-    uintptr_t a = (uintptr_t)addr & ~0xfff, e = ((uintptr_t)addr + size + 0xfff) & ~0xfff;
-    if (type & MEM_COMMIT) { if (mprotect((void *)a, e - a, prot_of(prot))) return NULL; return addr; }
+    /* regions come from the game heap, which stays readable/writable: the per-frame heap hash reads all
+     * of it, and the game never relies on access faults */
     return addr;
 }
 WAPI("kernel32.dll", BOOL, VirtualFree, (void *addr, DWORD size, DWORD type)) {
     if (type & MEM_RELEASE) {
         for (int i = 0; i < 1024; i++) if (g_vreg[i].base == addr) {
-            mprotect(addr, g_vreg[i].size, PROT_READ | PROT_WRITE | PROT_EXEC); free(addr); g_vreg[i].base = NULL; return TRUE;
+            free(addr); g_vreg[i].base = NULL; return TRUE;
         }
         return FALSE;
     }
     uintptr_t a = (uintptr_t)addr & ~0xfff, e = ((uintptr_t)addr + size + 0xfff) & ~0xfff;
-    madvise((void *)a, e - a, MADV_DONTNEED); mprotect((void *)a, e - a, PROT_NONE);
+    madvise((void *)a, e - a, MADV_DONTNEED);   /* decommit: pages read back as zero */
     return TRUE;
 }
 WAPI("kernel32.dll", BOOL, IsBadReadPtr, (const void *p, UINT n)) { return p == NULL && n; }
@@ -669,13 +665,14 @@ WAPI("kernel32.dll", UINT, GetTempFileNameA, (const char *path, const char *pref
  * (readdir order depends on the host filesystem). */
 struct find { char dir[1024]; char pat[256]; char (*names)[256]; int n, pos; };
 static int name_cmp(const void *a, const void *b) { return strcasecmp(a, b); }
-static void find_free(void *p) { struct find *f = p; free(f->names); free(f); }
+/* search state holds host paths, so it lives in the host heap, not the hashed game heap */
+static void find_free(void *p) { struct find *f = p; (free)(f->names); (free)(f); }
 static int find_snapshot(struct find *f) {
     DIR *d = opendir(f->dir); if (!d) return 0;
     struct dirent *de; int cap = 0;
     while ((de = readdir(d))) {
         if (fnmatch(f->pat, de->d_name, FNM_CASEFOLD)) continue;
-        if (f->n == cap) { cap = cap ? cap * 2 : 64; f->names = realloc(f->names, cap * sizeof *f->names); }
+        if (f->n == cap) { cap = cap ? cap * 2 : 64; f->names = (realloc)(f->names, cap * sizeof *f->names); }
         snprintf(f->names[f->n++], 256, "%s", de->d_name);
     }
     closedir(d);
@@ -698,14 +695,14 @@ static int find_next(struct find *f, BYTE *data) {
 WAPI("kernel32.dll", HANDLE, FindFirstFileA, (const char *spec, BYTE *data)) {
     char hp[1024]; path_to_host(spec, hp, sizeof hp, 1);
     char *slash = strrchr(hp, '/');
-    struct find *f = calloc(1, sizeof *f);
+    struct find *f = (calloc)(1, sizeof *f);
     *slash = 0; strcpy(f->dir, hp[0] ? hp : "/");
     /* the pattern component came from the Windows path, keep its original case */
     const char *wpat = spec + strlen(spec); while (wpat > spec && wpat[-1] != '\\' && wpat[-1] != '/') wpat--;
     strncpy(f->pat, wpat, sizeof f->pat - 1);
     if (!strcmp(f->pat, "*.*")) strcpy(f->pat, "*");
     TRACE("FindFirstFileA(%s) dir=%s pat=%s", spec, f->dir, f->pat);
-    if (!find_snapshot(f) || !find_next(f, data)) { free(f->names); free(f); set_last_error(2); return INVALID_HANDLE_VALUE; }
+    if (!find_snapshot(f) || !find_next(f, data)) { find_free(f); set_last_error(2); return INVALID_HANDLE_VALUE; }
     return handle_new(H_FIND, f);
 }
 WAPI("kernel32.dll", BOOL, FindNextFileA, (HANDLE h, BYTE *data)) {
