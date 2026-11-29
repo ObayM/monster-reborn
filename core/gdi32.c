@@ -16,7 +16,7 @@ uint32_t *g_screen;   /* in the game heap: the screen DC hands it out */
 void screen_init(void) { if (!g_screen) g_screen = calloc(SCREEN_W * SCREEN_H, 4); }
 
 struct dib { int w, h, bpp, stride, topdown; uint8_t *bits; uint32_t pal[256]; DWORD masks[3]; };
-struct font { int height, weight, quality; stbtt_fontinfo *fi; float scale; int ascent, descent; char face[32]; };
+struct font { int height, weight, quality, bold; float scale; int ascent, descent; char face[32]; };
 struct dc { int kind; struct dib *dib; struct font *font; uint32_t text, bk; int bkmode; HGDIOBJ bmp_h, font_h; struct dib tmpdib; };
 enum { G_DC = 1, G_BITMAP, G_FONT, G_STOCK };
 #define GMAX 4096
@@ -36,6 +36,7 @@ static int gobj_type(HGDIOBJ h) { uintptr_t v = (uintptr_t)h; if (v < 0x30000000
 static void gobj_free(HGDIOBJ h) { uintptr_t v = (uintptr_t)h; if (gobj_type(h)) g_objs[(v - 0x30000000) / 4].type = 0; }
 
 static stbtt_fontinfo g_fi_regular, g_fi_bold; static int g_fonts_ready;
+#define FI(f) ((f)->bold ? &g_fi_bold : &g_fi_regular)   /* fonts live in the game heap, so no host pointers in them */
 static struct font g_default_font;
 static void fonts_init(void) {
     if (g_fonts_ready) return;
@@ -45,14 +46,14 @@ static void fonts_init(void) {
 }
 static void font_setup(struct font *f) {
     fonts_init();
-    f->fi = f->weight >= 600 ? &g_fi_bold : &g_fi_regular;
+    f->bold = f->weight >= 600;
     int h = f->height ? f->height : -16;
-    f->scale = h < 0 ? stbtt_ScaleForMappingEmToPixels(f->fi, -h) : stbtt_ScaleForPixelHeight(f->fi, h);
-    int asc, desc, gap; stbtt_GetFontVMetrics(f->fi, &asc, &desc, &gap);
+    f->scale = h < 0 ? stbtt_ScaleForMappingEmToPixels(FI(f), -h) : stbtt_ScaleForPixelHeight(FI(f), h);
+    int asc, desc, gap; stbtt_GetFontVMetrics(FI(f), &asc, &desc, &gap);
     /* GDI uses the OS/2 win metrics for cell height; Liberation matches Arial's */
     int wa = 0, wd = 0;
-    int os2 = stbtt__find_table(f->fi->data, f->fi->fontstart, "OS/2");
-    if (os2) { wa = ttUSHORT(f->fi->data + os2 + 74); wd = ttUSHORT(f->fi->data + os2 + 76); }
+    int os2 = stbtt__find_table(FI(f)->data, FI(f)->fontstart, "OS/2");
+    if (os2) { wa = ttUSHORT(FI(f)->data + os2 + 74); wd = ttUSHORT(FI(f)->data + os2 + 76); }
     if (!wa) { wa = asc; wd = -desc; }
     if (h > 0) f->scale = (float)h / (wa + wd);
     f->ascent = (int)lroundf(wa * f->scale); f->descent = (int)lroundf(wd * f->scale);
@@ -60,13 +61,13 @@ static void font_setup(struct font *f) {
 
 /* ---------------- DCs ---------------- */
 HDC gdi_dc_for_memory(uint8_t *bits, int w, int h, int bpp, int stride) {
-    struct dc *d = calloc(1, sizeof *d);
+    struct dc *d = (calloc)(1, sizeof *d);
     d->kind = 2; d->tmpdib.w = w; d->tmpdib.h = h; d->tmpdib.bpp = bpp; d->tmpdib.stride = stride; d->tmpdib.bits = bits; d->tmpdib.topdown = 1;
     if (bpp == 16) { d->tmpdib.masks[0] = 0xf800; d->tmpdib.masks[1] = 0x7e0; d->tmpdib.masks[2] = 0x1f; }
     d->dib = &d->tmpdib; d->text = 0; d->bk = 0xffffff; d->bkmode = 2;
     return gobj_new(G_DC, d);
 }
-void gdi_dc_release(HDC h) { struct dc *d = gobj_get(h, G_DC); if (d) { free(d); gobj_free(h); } }
+void gdi_dc_release(HDC h) { struct dc *d = gobj_get(h, G_DC); if (d) { (free)(d); gobj_free(h); } }
 static HDC g_screen_dc;
 static HDC screen_dc(void) {
     screen_init();
@@ -79,10 +80,10 @@ WAPI("user32.dll", HDC, BeginPaint, (HWND h, BYTE *ps)) { memset(ps, 0, 64); *(H
 WAPI("user32.dll", BOOL, EndPaint, (HWND h, const BYTE *ps)) { return TRUE; }
 
 WAPI("gdi32.dll", HDC, CreateCompatibleDC, (HDC h)) {
-    struct dc *d = calloc(1, sizeof *d); d->text = 0; d->bk = 0xffffff; d->bkmode = 2;
+    struct dc *d = (calloc)(1, sizeof *d); d->text = 0; d->bk = 0xffffff; d->bkmode = 2;
     return gobj_new(G_DC, d);
 }
-WAPI("gdi32.dll", BOOL, DeleteDC, (HDC h)) { struct dc *d = gobj_get(h, G_DC); if (!d || h == g_screen_dc) return FALSE; free(d); gobj_free(h); return TRUE; }
+WAPI("gdi32.dll", BOOL, DeleteDC, (HDC h)) { struct dc *d = gobj_get(h, G_DC); if (!d || h == g_screen_dc) return FALSE; (free)(d); gobj_free(h); return TRUE; }
 WAPI("gdi32.dll", int, GetDeviceCaps, (HDC h, int i)) {
     switch (i) {
     case 2: return 1; case 4: return 320; case 6: return 240; case 8: return SCREEN_W; case 10: return SCREEN_H;
@@ -99,7 +100,7 @@ WAPI("gdi32.dll", DWORD, SetBkColor, (HDC h, DWORD c)) { struct dc *d = gobj_get
 /* ---------------- objects ---------------- */
 WAPI("gdi32.dll", HBITMAP, CreateDIBSection, (HDC hdc, const BYTE *bmi, UINT usage, void **bits, HANDLE sec, DWORD off)) {
     const LONG *hdr = (const LONG *)bmi;
-    struct dib *b = calloc(1, sizeof *b);
+    struct dib *b = (calloc)(1, sizeof *b);
     b->w = hdr[1]; b->h = hdr[2] < 0 ? -hdr[2] : hdr[2]; b->topdown = hdr[2] < 0;
     b->bpp = *(const WORD *)(bmi + 14);
     DWORD comp = hdr[4];
@@ -113,7 +114,7 @@ WAPI("gdi32.dll", HBITMAP, CreateDIBSection, (HDC hdc, const BYTE *bmi, UINT usa
 }
 WAPI("gdi32.dll", HFONT, CreateFontA, (int h, int w, int esc, int ori, int weight, DWORD italic, DWORD underline, DWORD strike,
                                      DWORD charset, DWORD outp, DWORD clipp, DWORD quality, DWORD pitch, const char *face)) {
-    struct font *f = calloc(1, sizeof *f);
+    struct font *f = (calloc)(1, sizeof *f);
     f->height = h; f->weight = weight; f->quality = quality;
     if (face) strncpy(f->face, face, 31);
     font_setup(f);
@@ -133,8 +134,8 @@ WAPI("gdi32.dll", HGDIOBJ, SelectObject, (HDC hdc, HGDIOBJ o)) {
 }
 WAPI("gdi32.dll", BOOL, DeleteObject, (HGDIOBJ o)) {
     switch (gobj_type(o)) {
-    case G_BITMAP: { struct dib *b = gobj_get(o, G_BITMAP); free(b->bits); free(b); break; }
-    case G_FONT: free(gobj_get(o, G_FONT)); break;
+    case G_BITMAP: { struct dib *b = gobj_get(o, G_BITMAP); free(b->bits); (free)(b); break; }
+    case G_FONT: (free)(gobj_get(o, G_FONT)); break;
     default: return TRUE;
     }
     gobj_free(o); return TRUE;
@@ -172,10 +173,10 @@ static inline void dib_put(struct dib *b, int x, int y, uint32_t c) {
 static inline uint32_t colorref_to_rgb(DWORD c) { return (c & 0xff) << 16 | (c & 0xff00) | (c >> 16 & 0xff); }
 
 /* ---------------- text ---------------- */
-static int glyph_advance(struct font *f, int cp) { int adv, lsb; stbtt_GetCodepointHMetrics(f->fi, cp, &adv, &lsb); return (int)lroundf(adv * f->scale); }
+static int glyph_advance(struct font *f, int cp) { int adv, lsb; stbtt_GetCodepointHMetrics(FI(f), cp, &adv, &lsb); return (int)lroundf(adv * f->scale); }
 static struct font *dc_font(struct dc *d) {
     if (d->font) return d->font;
-    if (!g_default_font.fi) { g_default_font.height = -12; g_default_font.weight = 700; font_setup(&g_default_font); }
+    if (!g_default_font.height) { g_default_font.height = -12; g_default_font.weight = 700; font_setup(&g_default_font); }
     return &g_default_font;
 }
 WAPI("gdi32.dll", BOOL, GetTextExtentPoint32W, (HDC hdc, const WCHAR *s, int n, SIZE *sz)) {
@@ -199,7 +200,7 @@ WAPI("gdi32.dll", BOOL, TextOutW, (HDC hdc, int x, int y, const WCHAR *s, int n)
     int aa = f->quality != 3; /* NONANTIALIASED_QUALITY */
     for (int i = 0; i < n; i++) {
         int gw = 0, gh = 0, gx = 0, gy = 0;
-        unsigned char *bm = stbtt_GetCodepointBitmap(f->fi, f->scale, f->scale, s[i], &gw, &gh, &gx, &gy);
+        unsigned char *bm = stbtt_GetCodepointBitmap(FI(f), f->scale, f->scale, s[i], &gw, &gh, &gx, &gy);
         if (!bm) { pen += glyph_advance(f, s[i]); continue; } /* blank glyph (space) */
         for (int r = 0; r < gh; r++) for (int c = 0; c < gw; c++) {
             int a = bm[r * gw + c]; if (!a) continue;

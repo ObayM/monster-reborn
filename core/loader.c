@@ -137,7 +137,7 @@ static void load_pe(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) yfatal("cannot open %s", path);
     fseek(f, 0, SEEK_END); long fsz = ftell(f); fseek(f, 0, SEEK_SET);
-    uint8_t *file = malloc(fsz);
+    uint8_t *file = (malloc)(fsz);
     if (fread(file, 1, fsz, f) != (size_t)fsz) yfatal("short read");
     fclose(f);
     DOS_HDR *dos = (DOS_HDR *)file;
@@ -153,7 +153,7 @@ static void load_pe(const char *path) {
         memcpy(g_image + sec[i].va, file + sec[i].rawptr, sec[i].rawsize < sec[i].vsize || !sec[i].vsize ? sec[i].rawsize : sec[i].vsize);
         if (sec[i].chars & 0x80000000) det_trace_add_data(g_image + sec[i].va, sec[i].vsize ? sec[i].vsize : sec[i].rawsize);
     }
-    free(file);
+    (free)(file);
     nt = (NT_HDR *)(g_image + ((DOS_HDR *)g_image)->lfanew); /* headers now live in the mapped image */
     /* imports */
     int missing = 0, total = 0;

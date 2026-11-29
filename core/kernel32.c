@@ -67,7 +67,7 @@ static void obj_acquire(struct hobj *o, DWORD me) {
 }
 
 WAPI("kernel32.dll", HANDLE, CreateEventA, (void *sa, BOOL manual, BOOL initial, const char *name)) {
-    struct event *e = calloc(1, sizeof *e); e->manual = manual; e->signaled = initial;
+    struct event *e = (calloc)(1, sizeof *e); e->manual = manual; e->signaled = initial;
     return handle_new(H_EVENT, e);
 }
 WAPI("kernel32.dll", BOOL, SetEvent, (HANDLE h)) {
@@ -77,7 +77,7 @@ WAPI("kernel32.dll", BOOL, SetEvent, (HANDLE h)) {
 }
 void win_set_event(HANDLE h) { w_SetEvent(h); }
 WAPI("kernel32.dll", HANDLE, CreateMutexA, (void *sa, BOOL owner, const char *name)) {
-    struct mutexo *m = calloc(1, sizeof *m);
+    struct mutexo *m = (calloc)(1, sizeof *m);
     if (owner) { m->owner = w_GetCurrentThreadId_impl(); m->count = 1; }
     set_last_error(0);
     return handle_new(H_MUTEX, m);
@@ -120,7 +120,7 @@ static pthread_mutex_t *cs_mutex(void *cs) {
     if (!*slot) {
         pthread_mutex_lock(&g_sync);
         if (!*slot) {
-            pthread_mutex_t *m = malloc(sizeof *m); pthread_mutexattr_t a;
+            pthread_mutex_t *m = (malloc)(sizeof *m); pthread_mutexattr_t a;
             pthread_mutexattr_init(&a); pthread_mutexattr_settype(&a, PTHREAD_MUTEX_RECURSIVE);
             pthread_mutex_init(m, &a); *slot = m;
         }
@@ -168,7 +168,7 @@ static void *thread_main(void *arg) {
     return NULL;
 }
 WAPI("kernel32.dll", HANDLE, CreateThread, (void *sa, DWORD stack, void *proc, void *param, DWORD flags, DWORD *tid)) {
-    struct thread *t = calloc(1, sizeof *t);
+    struct thread *t = (calloc)(1, sizeof *t);
     t->proc = proc; t->param = param; t->suspended = (flags & 4) != 0;
     pthread_attr_t a; pthread_attr_init(&a);
     /* fixed-address stacks; finished threads are joined here so their stacks can be reused */
@@ -184,7 +184,7 @@ WAPI("kernel32.dll", HANDLE, CreateThread, (void *sa, DWORD stack, void *proc, v
     if (g_det) t->det_idx = det_thread_new(t->suspended);
     t->stack = ystack_alloc();
     pthread_attr_setstack(&a, HOST_STACK_LO(t->stack), (uint8_t *)t->stack + STACK_SLOT - HOST_STACK_LO(t->stack));
-    if (pthread_create(&t->pt, &a, thread_main, t)) { free(t); return NULL; }
+    if (pthread_create(&t->pt, &a, thread_main, t)) { (free)(t); return NULL; }
     pthread_attr_destroy(&a);
     pthread_mutex_lock(&g_sync); while (!t->started) pthread_cond_wait(&g_sync_cv, &g_sync); pthread_mutex_unlock(&g_sync);
     if (tid) *tid = t->tid;

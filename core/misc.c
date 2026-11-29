@@ -25,7 +25,7 @@ static void reg_load(void) {
         struct regval *v = &g_reg[g_nreg]; char *k = strtok(line, "\t"), *n = strtok(NULL, "\t"), *t = strtok(NULL, "\t"), *hex = strtok(NULL, "\t\n");
         if (!k || !n || !t) continue;
         strncpy(v->key, k, 199); strncpy(v->name, strcmp(n, "@") ? n : "", 63); v->type = atoi(t);
-        v->size = hex ? strlen(hex) / 2 : 0; v->data = malloc(v->size + 1);
+        v->size = hex ? strlen(hex) / 2 : 0; v->data = (malloc)(v->size + 1);
         for (DWORD i = 0; i < v->size; i++) { unsigned b; sscanf(hex + i * 2, "%2x", &b); v->data[i] = b; }
         g_nreg++;
     }
@@ -70,8 +70,8 @@ WAPI("advapi32.dll", LONG, RegSetValueExA, (HKEY h, const char *name, DWORD res,
     reg_load();
     struct regval *v = reg_find(h, name);
     if (!v) { if (g_nreg >= 256) return 8; v = &g_reg[g_nreg++]; strncpy(v->key, key_path(h), 199); strncpy(v->name, name ? name : "", 63); }
-    else free(v->data);
-    v->type = type; v->size = cb; v->data = malloc(cb + 1); memcpy(v->data, data, cb);
+    else (free)(v->data);
+    v->type = type; v->size = cb; v->data = (malloc)(cb + 1); memcpy(v->data, data, cb);
     TRACE("registry write %s\\%s (%u bytes)", v->key, v->name, cb);
     reg_save();
     return 0;
