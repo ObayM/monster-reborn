@@ -1,7 +1,8 @@
 #!/bin/bash
-# run_suite.sh [-j JOBS] [-m compare|coverage] [-c ADDR_FILE] [-f FILTER] GAMEDIR SUITE OUTDIR
+# run_suite.sh [-j JOBS] [-m compare|interp|coverage] [-c ADDR_FILE] [-f FILTER] GAMEDIR SUITE OUTDIR
 #   compare:  every case runs twice in deterministic mode, original code (YGO_HOOKS=none) and with all
 #             decompiled functions installed; the per-present state traces must be byte-identical.
+#   interp:   same, but the second run executes the game code in the x86 interpreter (YGO_INTERP=1).
 #   coverage: every case runs once with the original code, tracing the addresses in ADDR_FILE;
 #             hits are merged into OUTDIR/coverage_hits.txt.
 set -uo pipefail
@@ -33,14 +34,15 @@ run_case() {  # name script [env...]
         [ "$rc" = 0 ] && echo "OK    $name $(wc -l < "$d/cov.txt") addresses hit ($((SECONDS - t0))s)" || echo "ERROR $name exit $rc, see $d/cov.log"
         return
     fi
-    run_one "$d" off none "$script" "$@" & run_one "$d" on all "$script" "$@"; wait
+    if [ "$MODE" = interp ]; then run_one "$d" off none "$script" "$@" & run_one "$d" on all "$script" YGO_INTERP=1 "$@"; wait
+    else run_one "$d" off none "$script" "$@" & run_one "$d" on all "$script" "$@"; wait; fi
     local rc_off=$(cat "$d/off.rc") rc_on=$(cat "$d/on.rc") n=$(wc -l < "$d/off.trace")
     if [ "$rc_off" != 0 ]; then echo "ERROR $name original code exited $rc_off, see $d/off.log"
     elif [ "$n" = 0 ]; then echo "ERROR $name no frames presented"
     elif cmp -s "$d/off.trace" "$d/on.trace" && [ "$rc_on" = 0 ]; then echo "PASS  $name $n presents ($((SECONDS - t0))s)"
     else
         local first=$(cmp "$d/off.trace" "$d/on.trace" 2>/dev/null | grep -o 'line [0-9]*' | cut -d' ' -f2)
-        echo "FAIL  $name decompiled run differs at present ${first:-end} (exit $rc_on), see $d"
+        echo "FAIL  $name second run differs at present ${first:-end} (exit $rc_on), see $d"
     fi
 }
 export -f run_one run_case
