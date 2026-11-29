@@ -1,0 +1,2 @@
+game: functions 1874/3763 (49.8%), blocks 14282/57778 (24.7%)
+lib : functions 18/2732 (0.7%), blocks 116/3032 (3.8%)
