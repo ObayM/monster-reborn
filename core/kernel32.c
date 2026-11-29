@@ -217,9 +217,9 @@ WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
     if (g_det) det_thread_exit();
     pthread_exit(NULL);
 }
-WAPI("kernel32.dll", void, ExitProcess, (UINT code)) { ylog("ExitProcess(%u)", code); fflush(NULL); _exit(code); }
+WAPI("kernel32.dll", void, ExitProcess, (UINT code)) { ylog("ExitProcess(%u)", code); det_trace_flush(); fflush(NULL); _exit(code); }
 WAPI("kernel32.dll", HANDLE, GetCurrentProcess, (void)) { return (HANDLE)(intptr_t)-1; }
-WAPI("kernel32.dll", BOOL, TerminateProcess, (HANDLE h, UINT code)) { ylog("TerminateProcess(%u)", code); fflush(NULL); _exit(code); }
+WAPI("kernel32.dll", BOOL, TerminateProcess, (HANDLE h, UINT code)) { ylog("TerminateProcess(%u)", code); det_trace_flush(); fflush(NULL); _exit(code); }
 WAPI("kernel32.dll", BOOL, CloseHandle, (HANDLE h)) {
     struct hobj *o = handle_get(h, 0); if (!o) return FALSE;
     if (o->type == H_FILE) close((int)(intptr_t)o->data);

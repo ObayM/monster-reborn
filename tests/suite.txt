@@ -1,0 +1,14 @@
+# name  script  [extra env...]   (scripts are in tests/scripts, times are virtual ms)
+boot        boot.script
+match       match.script
+cardlist    cardlist.script
+deckcon     deckcon.script
+options     options.script
+level       level.script
+replay      replay.script
+lan         lan.script
+quit        quit.script
+duel_s1     duel_soak.script  YGO_MONKEY=60000:1
+duel_s2     duel_soak.script  YGO_MONKEY=60000:2
+duel_s3     duel_soak.script  YGO_MONKEY=60000:3
+duel_s4     duel_soak.script  YGO_MONKEY=60000:4

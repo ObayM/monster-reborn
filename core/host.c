@@ -129,7 +129,7 @@ void host_pump_input(void) {
             pthread_mutex_unlock(&g_plock);
             ylog("STAT frames=%u hash=%08x changed=%.1f%% avg=(%u,%u,%u)", g_frames, h, changed * 100.0 / (YGO_W * YGO_H), (unsigned)(r / (YGO_W * YGO_H)), (unsigned)(g / (YGO_W * YGO_H)), (unsigned)(b / (YGO_W * YGO_H)));
         }
-        else if (!strcmp(e->cmd, "quit")) { ylog("script quit after %u presented frames", g_frames); fflush(NULL); _exit(0); }
+        else if (!strcmp(e->cmd, "quit")) { ylog("script quit after %u presented frames", g_frames); det_trace_flush(); fflush(NULL); _exit(0); }
     }
 }
 int host_audio_space(void) { return YGO_AUDIO_FRAMES - (int)(g_shm->au_write - g_shm->au_read); }

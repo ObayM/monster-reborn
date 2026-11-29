@@ -162,4 +162,4 @@ static void heap_dump(void) {
     char name[64]; snprintf(name, sizeof name, "heap_%u.bin", g_presents);
     FILE *f = fopen(name, "wb"); if (f) { fwrite(lo, 1, hi - lo, f); fclose(f); }
 }
-void det_trace_flush(void) { if (g_trace_out) fflush(g_trace_out); }
+void det_trace_flush(void) { if (g_trace_out) fflush(g_trace_out); coverage_dump(); }

@@ -1,0 +1,80 @@
+/* Installs decompiled functions over the originals (a jmp at each original entry point), and
+ * one-shot int3 coverage tracing of original code. */
+#define _GNU_SOURCE
+#include "win.h"
+#include "../decomp/decomp.h"
+#include <signal.h>
+#include <ucontext.h>
+#include <sys/mman.h>
+#undef calloc   /* coverage tables stay out of the hashed game heap */
+#define calloc(a, b) mmap(NULL, (a) * (b), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)
+
+extern const struct ygo_hook __start_ygo_hooks[], __stop_ygo_hooks[];
+
+/* YGO_HOOKS: unset/"all" = every decompiled function, "none", "only:a,b,..." or "skip:a,b,..." (hex addresses) */
+static int listed(const char *list, uint32_t addr) {
+    for (const char *p = list; *p;) {
+        char *end; uint32_t v = strtoul(p, &end, 16);
+        if (end == p) break;
+        if (v == addr) return 1;
+        p = *end == ',' ? end + 1 : end;
+    }
+    return 0;
+}
+void hooks_apply(void) {
+    const char *spec = getenv("YGO_HOOKS");
+    int total = __stop_ygo_hooks - __start_ygo_hooks, n = 0;
+    if (spec && !strcmp(spec, "none")) { ylog("decomp: %d functions available, hooks disabled", total); return; }
+    for (const struct ygo_hook *h = __start_ygo_hooks; h < __stop_ygo_hooks; h++) {
+        if (spec && !strncmp(spec, "only:", 5) && !listed(spec + 5, h->addr)) continue;
+        if (spec && !strncmp(spec, "skip:", 5) && listed(spec + 5, h->addr)) continue;
+        uint8_t *p = (uint8_t *)(uintptr_t)h->addr;
+        p[0] = 0xe9; uint32_t rel = (uint32_t)h->fn - (h->addr + 5); memcpy(p + 1, &rel, 4);
+        n++;
+    }
+    ylog("decomp: %d of %d decompiled functions installed", n, total);
+}
+
+/* ---- coverage: YGO_COVERAGE=<file of hex addresses, first column> YGO_COVERAGE_OUT=<file> ---- */
+static uint32_t *g_cov_addr; static uint8_t *g_cov_orig, *g_cov_hit; static uint32_t g_cov_mask;
+static const char *g_cov_out;
+static uint32_t cov_slot(uint32_t a) {
+    uint32_t i = (a * 2654435761u) & g_cov_mask;
+    while (g_cov_addr[i] && g_cov_addr[i] != a) i = (i + 1) & g_cov_mask;
+    return i;
+}
+static void cov_trap(int sig, siginfo_t *si, void *uc_) {
+    ucontext_t *uc = uc_;
+    uint32_t a = uc->uc_mcontext.gregs[REG_EIP] - 1, i = cov_slot(a);
+    if (g_cov_addr[i] != a) { fprintf(stderr, "stray int3 at %08x\n", a); det_trace_flush(); _exit(72); }
+    *(uint8_t *)(uintptr_t)a = g_cov_orig[i];
+    g_cov_hit[i] = 1;
+    uc->uc_mcontext.gregs[REG_EIP] = a;
+}
+void coverage_init(void) {
+    const char *in = getenv("YGO_COVERAGE");
+    if (!in) return;
+    g_cov_out = getenv("YGO_COVERAGE_OUT"); if (!g_cov_out) g_cov_out = "coverage.txt";
+    FILE *f = fopen(in, "r"); if (!f) yfatal("cannot read %s", in);
+    uint32_t cap = 1 << 20; g_cov_mask = cap - 1;
+    g_cov_addr = calloc(cap, 4); g_cov_orig = calloc(cap, 1); g_cov_hit = calloc(cap, 1);
+    char line[256]; int n = 0;
+    while (fgets(line, sizeof line, f)) {
+        char *end; uint32_t a = strtoul(line, &end, 16);
+        if (end == line || a < 0x401000 || a >= 0x401000 + 0x1d9000) continue;
+        uint32_t i = cov_slot(a); if (g_cov_addr[i]) continue;
+        g_cov_addr[i] = a; g_cov_orig[i] = *(uint8_t *)(uintptr_t)a; *(uint8_t *)(uintptr_t)a = 0xcc; n++;
+        if ((uint32_t)n > cap / 2) yfatal("too many coverage addresses");
+    }
+    fclose(f);
+    struct sigaction sa = {0}; sa.sa_sigaction = cov_trap; sa.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
+    sigaction(SIGTRAP, &sa, NULL);
+    ylog("coverage: tracing %d addresses", n);
+}
+void coverage_dump(void) {
+    if (!g_cov_addr || !g_cov_out) return;
+    FILE *f = fopen(g_cov_out, "w"); if (!f) return;
+    for (uint32_t i = 0; i <= g_cov_mask; i++) if (g_cov_addr[i] && g_cov_hit[i]) fprintf(f, "%08x\n", g_cov_addr[i]);
+    fclose(f);
+    g_cov_out = NULL;
+}

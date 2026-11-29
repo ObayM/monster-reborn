@@ -144,6 +144,9 @@ void det_audio_hash(const int16_t *stereo, int frames);
 void det_trace_init(void);
 void det_trace_add_data(const void *p, size_t n);
 void det_trace_present(const uint32_t *px, size_t npx);
-void det_trace_flush(void);
+void det_trace_flush(void);   /* also writes coverage */
+void hooks_apply(void);
+void coverage_init(void);
+void coverage_dump(void);
 #define DET_TID(i) (0x100u + 4u * (i))
 #define DET_PID 0x6d0u

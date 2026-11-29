@@ -186,7 +186,7 @@ void *pe_resource_root(void) {
     return nt->dirs[2].rva ? g_image + nt->dirs[2].rva : NULL;
 }
 
-__attribute__((noreturn, used)) static void entry_returned(void) { ylog("entry point returned"); fflush(NULL); _exit(0); }
+__attribute__((noreturn, used)) static void entry_returned(void) { ylog("entry point returned"); det_trace_flush(); fflush(NULL); _exit(0); }
 
 int main(int argc, char **argv) {
     const char *tr = getenv("YGO_TRACE");
@@ -212,6 +212,8 @@ int main(int argc, char **argv) {
     det_trace_init();
     host_init();
     load_pe(g_exe_name);
+    hooks_apply();
+    coverage_init();
     if (g_det) {
         /* fixed-address stack, so nothing about this process's environment leaks into game memory */
         size_t sz = 8 << 20; uint8_t *stk = ystack_alloc();
