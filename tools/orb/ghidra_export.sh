@@ -16,7 +16,7 @@ unzip -q "$W/ghidra.zip" -d "$W"
 G=$(echo "$W"/ghidra_*_PUBLIC)
 sed -i 's/^MAXMEM=.*/MAXMEM=16G/' "$G/support/analyzeHeadless"
 wget -q -O "$W/yugi_reborn.exe" "${FILES_URL}Yugi%20Reborn%20-%20Normal.exe"
-mkdir -p "$REPO/re/ghidra"
+mkdir -p "$REPO/re/ghidra" "$W/proj"
 { echo "ghidra: $(basename "$G")"; echo "exe sha256: $(sha256sum "$W/yugi_reborn.exe" | cut -d' ' -f1)"; } > "$REPO/re/ghidra/VERSION"
 "$G/support/analyzeHeadless" "$W/proj" yugioh -import "$W/yugi_reborn.exe" -max-cpu "$(nproc)" \
     -scriptPath "$REPO/tools/ghidra" -postScript ExportInfo.java "$REPO/re/ghidra" 2>&1 | grep -E "EXPORT|ERROR|Exception" || true
