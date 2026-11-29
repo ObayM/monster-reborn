@@ -83,7 +83,7 @@ typedef struct teb {
     void *tls_slots[64];  /* 0xe10 */
     BYTE pad2[0x2000 - 0xf10];
 } TEB;
-TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi);
+TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi, int det_idx);
 static inline TEB *cur_teb(void) { TEB *t; __asm__ volatile("movl %%fs:0x18, %0" : "=r"(t)); return t; }
 void set_last_error(DWORD e);
 
@@ -108,3 +108,42 @@ void host_audio_write(const int16_t *stereo, int frames);
 int  host_audio_space(void);  /* frames free in ring */
 int  host_should_quit(void);
 uint32_t now_ms(void);
+
+/* ---- game-visible allocations come from a fixed-address heap (ymalloc.c) ---- */
+void *ymalloc(size_t n);
+void *ymalloc_aligned(size_t n, size_t align);
+void *ycalloc(size_t a, size_t b);
+void *ycalloc_aligned(size_t n, size_t align);
+void *yrealloc(void *p, size_t n);
+void yfree(void *p);
+size_t ysize(void *p);
+void ymalloc_span(uint8_t **lo, uint8_t **hi);
+void *ystack_alloc(void);   /* 8 MB */
+void ystack_free(void *p);
+#define malloc(n) ymalloc(n)
+#define calloc(a, b) ycalloc(a, b)
+#define realloc(p, n) yrealloc(p, n)
+#define free(p) yfree(p)
+
+/* ---- deterministic mode (det.c) ---- */
+extern int g_det;
+void det_init(void);
+uint32_t det_now_ms(void);
+int det_wait(int (*ready)(void *), void *arg, DWORD ms);
+void det_sleep(DWORD ms);
+void det_idle(void);
+void det_time_query(void);
+void det_yield(void);
+int det_thread_new(int suspended);
+void det_thread_enter(int i);
+void det_thread_resume(int i);
+void det_thread_exit(void);
+int det_current(void);
+void det_set_audio_tick(void (*fn)(int frames));
+void det_audio_hash(const int16_t *stereo, int frames);
+void det_trace_init(void);
+void det_trace_add_data(const void *p, size_t n);
+void det_trace_present(const uint32_t *px, size_t npx);
+void det_trace_flush(void);
+#define DET_TID(i) (0x100u + 4u * (i))
+#define DET_PID 0x6d0u

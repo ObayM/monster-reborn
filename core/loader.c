@@ -34,10 +34,12 @@ _Noreturn void yfatal(const char *fmt, ...) {
     fprintf(stderr, "FATAL: "); vfprintf(stderr, fmt, ap); fputc('\n', stderr);
     va_end(ap);
     fflush(stderr);
+    det_trace_flush();
     _exit(70);
 }
 
 uint32_t now_ms(void) {
+    if (g_det) return det_now_ms();
     static struct timespec t0; struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     if (!t0.tv_sec) t0 = t;
@@ -55,7 +57,7 @@ void *win_find_export(const char *dll, const char *name) {
 /* ---------------- runtime-generated stubs ---------------- */
 static uint8_t *g_stubmem; static size_t g_stubpos;
 static uint8_t *stub_alloc(size_t n) {
-    if (!g_stubmem) g_stubmem = mmap(NULL, 1 << 20, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (!g_stubmem) g_stubmem = ymalloc_aligned(1 << 20, 4096);
     uint8_t *p = g_stubmem + g_stubpos; g_stubpos += (n + 15) & ~15; return p;
 }
 static void emit32(uint8_t **p, uint32_t v) { memcpy(*p, &v, 4); *p += 4; }
@@ -87,11 +89,12 @@ void *make_trace_stub(const char *name, void *real) {
 }
 
 /* ---------------- TEB / fs ---------------- */
-TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi) {
-    TEB *t = mmap(NULL, sizeof(TEB), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+TEB *teb_create_for_current_thread(void *stack_lo, void *stack_hi, int det_idx) {
+    TEB *t = ycalloc(1, sizeof(TEB));
     t->seh = (void *)-1; t->self = t; t->peb = g_peb;
     t->stack_base = stack_hi; t->stack_limit = stack_lo;
-    t->pid = getpid(); t->tid = syscall(SYS_gettid);
+    if (g_det) { t->pid = DET_PID; t->tid = DET_TID(det_idx); }
+    else { t->pid = getpid(); t->tid = syscall(SYS_gettid); }
     struct user_desc ud = {0};
     ud.entry_number = g_fs_entry; ud.base_addr = (uint32_t)t; ud.limit = sizeof(TEB) - 1;
     ud.seg_32bit = 1; ud.useable = 1;
@@ -116,6 +119,7 @@ static void crash_handler(int sig, siginfo_t *si, void *uc_) {
     for (int i = 0, n = 0; i < 4096 && n < 16; i++)
         if (sp[i] >= 0x401000 && sp[i] < 0x5da000) { fprintf(stderr, " %08x", sp[i]); n++; }
     fputc('\n', stderr);
+    det_trace_flush();
     _exit(71);
 }
 
@@ -150,8 +154,10 @@ static void load_pe(const char *path) {
     if (g_image != (void *)nt->imagebase) yfatal("cannot map image at %08x", nt->imagebase);
     memcpy(g_image, file, nt->hdrsize);
     SEC_HDR *sec = (SEC_HDR *)((uint8_t *)&nt->omagic + nt->optsz);
-    for (int i = 0; i < nt->nsec; i++)
+    for (int i = 0; i < nt->nsec; i++) {
         memcpy(g_image + sec[i].va, file + sec[i].rawptr, sec[i].rawsize < sec[i].vsize || !sec[i].vsize ? sec[i].rawsize : sec[i].vsize);
+        if (sec[i].chars & 0x80000000) det_trace_add_data(g_image + sec[i].va, sec[i].vsize ? sec[i].vsize : sec[i].rawsize);
+    }
     free(file);
     nt = (NT_HDR *)(g_image + ((DOS_HDR *)g_image)->lfanew); /* headers now live in the mapped image */
     /* imports */
@@ -180,6 +186,8 @@ void *pe_resource_root(void) {
     return nt->dirs[2].rva ? g_image + nt->dirs[2].rva : NULL;
 }
 
+__attribute__((noreturn, used)) static void entry_returned(void) { ylog("entry point returned"); fflush(NULL); _exit(0); }
+
 int main(int argc, char **argv) {
     const char *tr = getenv("YGO_TRACE");
     g_trace = tr ? atoi(tr) : 0;
@@ -200,10 +208,20 @@ int main(int argc, char **argv) {
     sigaltstack(&ss, NULL);
     sigaction(SIGSEGV, &sa, NULL); sigaction(SIGILL, &sa, NULL); sigaction(SIGFPE, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
 
+    if (getenv("YGO_DET") && atoi(getenv("YGO_DET"))) det_init();
+    det_trace_init();
     host_init();
     load_pe(g_exe_name);
+    if (g_det) {
+        /* fixed-address stack, so nothing about this process's environment leaks into game memory */
+        size_t sz = 8 << 20; uint8_t *stk = ystack_alloc();
+        teb_create_for_current_thread(stk, stk + sz, 0);
+        { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); }
+        ylog("deterministic mode: jumping to entry point %08x", g_entry);
+        __asm__ volatile("movl %0, %%esp\n\tcall *%1\n\tcall %P2" :: "r"(stk + sz - 64), "r"(g_entry), "i"(entry_returned) : "memory");
+    }
     uint8_t probe; /* main thread stack: approximate 8 MB below current frame */
-    teb_create_for_current_thread((uint8_t *)&probe - (8 << 20) + 65536, (uint8_t *)&probe + 4096);
+    teb_create_for_current_thread((uint8_t *)&probe - (8 << 20) + 65536, (uint8_t *)&probe + 4096, 0);
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); }
     ylog("jumping to entry point %08x", g_entry);
     ((void (*)(void))g_entry)();

@@ -60,14 +60,14 @@ static LRESULT send(HWND h, UINT m, WPARAM w, LPARAM l) {
 WAPI("user32.dll", BOOL, PeekMessageA, (MSG *msg, HWND h, UINT mn, UINT mx, UINT flags)) {
     host_pump_input();
     if (queue_pop(msg, flags & 1)) return TRUE;
-    sched_yield();
+    if (g_det) det_idle(); else sched_yield();
     return FALSE;
 }
 WAPI("user32.dll", BOOL, GetMessageA, (MSG *msg, HWND h, UINT mn, UINT mx)) {
     for (;;) {
         host_pump_input();
         if (queue_pop(msg, 1)) return msg->message != WM_QUIT;
-        usleep(2000);
+        if (g_det) det_idle(); else usleep(2000);
     }
 }
 BYTE g_keystate[256];
@@ -172,7 +172,7 @@ WAPI("user32.dll", HWND, SetFocus, (HWND h)) { return g_main_hwnd; }
 WAPI("user32.dll", HWND, GetActiveWindow, (void)) { return g_main_hwnd; }
 WAPI("user32.dll", HWND, GetTopWindow, (HWND h)) { return h ? NULL : g_main_hwnd; }
 WAPI("user32.dll", HWND, GetWindow, (HWND h, UINT cmd)) { return NULL; }
-WAPI("user32.dll", DWORD, GetWindowThreadProcessId, (HWND h, DWORD *pid)) { if (pid) *pid = getpid(); return cur_teb()->tid; }
+WAPI("user32.dll", DWORD, GetWindowThreadProcessId, (HWND h, DWORD *pid)) { if (pid) *pid = cur_teb()->pid; return cur_teb()->tid; }
 WAPI("user32.dll", BOOL, EnumWindows, (void *proc, LPARAM lp)) {
     for (int i = 0; i < 8; i++) if (g_windows[i].used)
         if (!((BOOL (WINAPI *)(HWND, LPARAM))proc)(HWND_OF(i), lp)) break;

@@ -19,6 +19,7 @@ extern char g_exe_name[256], g_cmdline_args[512];
 extern uint8_t *g_image;
 void *pe_resource_root(void);
 DWORD w_GetCurrentThreadId_impl(void);
+static void find_free(void *f);
 
 /* ======================= handles ======================= */
 #define MAX_HANDLES 4096
@@ -49,7 +50,7 @@ static pthread_mutex_t g_sync = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_sync_cv = PTHREAD_COND_INITIALIZER;
 struct event { int manual, signaled; };
 struct mutexo { DWORD owner; int count; };
-struct thread { pthread_t pt; DWORD tid; int done, started; DWORD exit_code; void *proc, *param; int suspended; };
+struct thread { pthread_t pt; DWORD tid; int done, started; DWORD exit_code; void *proc, *param; int suspended; int det_idx; void *stack; int reaped; };
 
 static int obj_signaled(struct hobj *o, DWORD me) {
     switch (o->type) {
@@ -87,10 +88,19 @@ WAPI("kernel32.dll", BOOL, ReleaseMutex, (HANDLE h)) {
     struct mutexo *m = o->data; if (m->count > 0) m->count--;
     pthread_cond_broadcast(&g_sync_cv); pthread_mutex_unlock(&g_sync); return TRUE;
 }
+struct wctx { struct hobj *o; DWORD me; };
+static int wctx_ready(void *a) { struct wctx *c = a; return obj_signaled(c->o, c->me); }
 WAPI("kernel32.dll", DWORD, WaitForSingleObject, (HANDLE h, DWORD ms)) {
     struct hobj *o = handle_get(h, 0);
     if (!o) return 0xFFFFFFFF;
     DWORD me = cur_teb()->tid;
+    if (g_det) {
+        struct wctx c = { o, me };
+        if (ms == 0) { if (!wctx_ready(&c)) { det_time_query(); return 0x102; } }
+        else if (!det_wait(wctx_ready, &c, ms)) return 0x102;
+        obj_acquire(o, me);
+        return 0;
+    }
     struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl);
     if (ms != 0xFFFFFFFF) { dl.tv_sec += ms / 1000; dl.tv_nsec += (ms % 1000) * 1000000L; if (dl.tv_nsec >= 1000000000L) { dl.tv_sec++; dl.tv_nsec -= 1000000000L; } }
     pthread_mutex_lock(&g_sync);
@@ -118,10 +128,23 @@ static pthread_mutex_t *cs_mutex(void *cs) {
     }
     return *slot;
 }
-WAPI("kernel32.dll", void, InitializeCriticalSection, (void *cs)) { memset(cs, 0, 24); cs_mutex(cs); }
+/* deterministic mode: owner + recursion count, contention blocks through the scheduler */
+struct dcs { DWORD owner; int count; };
+static int dcs_free(void *a) { return ((struct dcs *)a)->owner == 0; }
+static struct dcs *cs_det(void *cs) { struct dcs **slot = (struct dcs **)((uint8_t *)cs + 16); if (!*slot) *slot = calloc(1, sizeof(struct dcs)); return *slot; }
+WAPI("kernel32.dll", void, InitializeCriticalSection, (void *cs)) { memset(cs, 0, 24); if (g_det) cs_det(cs); else cs_mutex(cs); }
 WAPI("kernel32.dll", void, DeleteCriticalSection, (void *cs)) { }
-WAPI("kernel32.dll", void, EnterCriticalSection, (void *cs)) { pthread_mutex_lock(cs_mutex(cs)); }
-WAPI("kernel32.dll", void, LeaveCriticalSection, (void *cs)) { pthread_mutex_unlock(cs_mutex(cs)); }
+WAPI("kernel32.dll", void, EnterCriticalSection, (void *cs)) {
+    if (!g_det) { pthread_mutex_lock(cs_mutex(cs)); return; }
+    struct dcs *c = cs_det(cs); DWORD me = cur_teb()->tid;
+    while (c->owner && c->owner != me) det_wait(dcs_free, c, 0xFFFFFFFF);
+    c->owner = me; c->count++;
+}
+WAPI("kernel32.dll", void, LeaveCriticalSection, (void *cs)) {
+    if (!g_det) { pthread_mutex_unlock(cs_mutex(cs)); return; }
+    struct dcs *c = cs_det(cs);
+    if (--c->count <= 0) { c->count = 0; c->owner = 0; }
+}
 WAPI("kernel32.dll", LONG, InterlockedIncrement, (LONG *p)) { return __sync_add_and_fetch(p, 1); }
 WAPI("kernel32.dll", LONG, InterlockedDecrement, (LONG *p)) { return __sync_sub_and_fetch(p, 1); }
 WAPI("kernel32.dll", LONG, InterlockedExchange, (LONG *p, LONG v)) { return __sync_lock_test_and_set(p, v); }
@@ -133,22 +156,41 @@ static void *thread_main(void *arg) {
     struct thread *t = arg;
     pthread_attr_t a; void *lo; size_t sz;
     pthread_getattr_np(pthread_self(), &a); pthread_attr_getstack(&a, &lo, &sz); pthread_attr_destroy(&a);
-    TEB *teb = teb_create_for_current_thread(lo, (uint8_t *)lo + sz);
+    TEB *teb = teb_create_for_current_thread(lo, (uint8_t *)lo + sz, t->det_idx);
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); } /* 53-bit precision, as on Windows */
     pthread_mutex_lock(&g_sync);
     t->tid = teb->tid; t->started = 1;
     pthread_cond_broadcast(&g_sync_cv);
-    while (t->suspended) pthread_cond_wait(&g_sync_cv, &g_sync);
+    if (!g_det) while (t->suspended) pthread_cond_wait(&g_sync_cv, &g_sync);
     pthread_mutex_unlock(&g_sync);
+    if (g_det) det_thread_enter(t->det_idx);
     DWORD rc = ((DWORD (WINAPI *)(void *))t->proc)(t->param);
     pthread_mutex_lock(&g_sync); t->done = 1; t->exit_code = rc; pthread_cond_broadcast(&g_sync_cv); pthread_mutex_unlock(&g_sync);
+    if (g_det) det_thread_exit();
     return NULL;
 }
 WAPI("kernel32.dll", HANDLE, CreateThread, (void *sa, DWORD stack, void *proc, void *param, DWORD flags, DWORD *tid)) {
     struct thread *t = calloc(1, sizeof *t);
     t->proc = proc; t->param = param; t->suspended = (flags & 4) != 0;
-    pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, 4 << 20);
-    pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+    pthread_attr_t a; pthread_attr_init(&a);
+    if (g_det) {
+        /* fixed-address stacks; finished threads are joined here so their stacks can be reused */
+        static struct thread *all[256]; static int nall;
+        int keep = 0;
+        for (int i = 0; i < nall; i++) {
+            if (all[i]->done) { pthread_join(all[i]->pt, NULL); ystack_free(all[i]->stack); all[i]->stack = NULL; all[i]->reaped = 1; continue; }
+            all[keep++] = all[i];
+        }
+        nall = keep;
+        if (nall == 256) yfatal("more than 256 live threads");
+        all[nall++] = t;
+        t->det_idx = det_thread_new(t->suspended);
+        t->stack = ystack_alloc();
+        pthread_attr_setstack(&a, t->stack, 8 << 20);
+    } else {
+        pthread_attr_setstacksize(&a, 4 << 20);
+        pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+    }
     if (pthread_create(&t->pt, &a, thread_main, t)) { free(t); return NULL; }
     pthread_attr_destroy(&a);
     pthread_mutex_lock(&g_sync); while (!t->started) pthread_cond_wait(&g_sync_cv, &g_sync); pthread_mutex_unlock(&g_sync);
@@ -160,6 +202,7 @@ WAPI("kernel32.dll", DWORD, ResumeThread, (HANDLE h)) {
     struct hobj *o = handle_get(h, H_THREAD); if (!o) return (DWORD)-1;
     struct thread *t = o->data;
     pthread_mutex_lock(&g_sync); DWORD prev = t->suspended; t->suspended = 0; pthread_cond_broadcast(&g_sync_cv); pthread_mutex_unlock(&g_sync);
+    if (g_det) det_thread_resume(t->det_idx);
     return prev;
 }
 WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
@@ -171,6 +214,7 @@ WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
             ((struct thread *)g_handles[i].data)->done = 1; ((struct thread *)g_handles[i].data)->exit_code = code;
         }
     pthread_cond_broadcast(&g_sync_cv); pthread_mutex_unlock(&g_sync);
+    if (g_det) det_thread_exit();
     pthread_exit(NULL);
 }
 WAPI("kernel32.dll", void, ExitProcess, (UINT code)) { ylog("ExitProcess(%u)", code); fflush(NULL); _exit(code); }
@@ -179,7 +223,7 @@ WAPI("kernel32.dll", BOOL, TerminateProcess, (HANDLE h, UINT code)) { ylog("Term
 WAPI("kernel32.dll", BOOL, CloseHandle, (HANDLE h)) {
     struct hobj *o = handle_get(h, 0); if (!o) return FALSE;
     if (o->type == H_FILE) close((int)(intptr_t)o->data);
-    if (o->type == H_FIND) { free(o->data); }
+    if (o->type == H_FIND) find_free(o->data);
     handle_free(h); return TRUE;
 }
 
@@ -232,8 +276,7 @@ static int prot_of(DWORD p) {
 WAPI("kernel32.dll", void *, VirtualAlloc, (void *addr, DWORD size, DWORD type, DWORD prot)) {
     if (!addr) {
         size_t sz = (size + 0xffff) & ~0xffff;
-        void *p = mmap(NULL, sz, (type & MEM_COMMIT) ? prot_of(prot) : PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-        if (p == MAP_FAILED) return NULL;
+        void *p = ycalloc_aligned(sz, 0x10000);
         for (int i = 0; i < 1024; i++) if (!g_vreg[i].base) { g_vreg[i].base = p; g_vreg[i].size = sz; break; }
         return p;
     }
@@ -243,7 +286,9 @@ WAPI("kernel32.dll", void *, VirtualAlloc, (void *addr, DWORD size, DWORD type, 
 }
 WAPI("kernel32.dll", BOOL, VirtualFree, (void *addr, DWORD size, DWORD type)) {
     if (type & MEM_RELEASE) {
-        for (int i = 0; i < 1024; i++) if (g_vreg[i].base == addr) { munmap(addr, g_vreg[i].size); g_vreg[i].base = NULL; return TRUE; }
+        for (int i = 0; i < 1024; i++) if (g_vreg[i].base == addr) {
+            mprotect(addr, g_vreg[i].size, PROT_READ | PROT_WRITE | PROT_EXEC); free(addr); g_vreg[i].base = NULL; return TRUE;
+        }
         return FALSE;
     }
     uintptr_t a = (uintptr_t)addr & ~0xfff, e = ((uintptr_t)addr + size + 0xfff) & ~0xfff;
@@ -488,13 +533,15 @@ WAPI("kernel32.dll", HRSRC, FindResourceA, (HMODULE h, const char *name, const c
 }
 
 /* ======================= time ======================= */
-WAPI("kernel32.dll", DWORD, GetTickCount, (void)) { return now_ms(); }
+WAPI("kernel32.dll", DWORD, GetTickCount, (void)) { if (g_det) det_time_query(); return now_ms(); }
 WAPI("kernel32.dll", void, Sleep, (DWORD ms)) {
+    if (g_det) { if (ms) det_sleep(ms); else det_yield(); return; }
     if (ms == 0) { sched_yield(); return; }
     struct timespec t = { ms / 1000, (ms % 1000) * 1000000L }; nanosleep(&t, NULL);
 }
 static void fill_systemtime(WORD *st, int local) {
     struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts);
+    if (g_det) { ts.tv_sec = 1086091200 + now_ms() / 1000; ts.tv_nsec = (now_ms() % 1000) * 1000000L; local = 0; } /* 2004-06-01 12:00 */
     struct tm tm; if (local) localtime_r(&ts.tv_sec, &tm); else gmtime_r(&ts.tv_sec, &tm);
     st[0] = tm.tm_year + 1900; st[1] = tm.tm_mon + 1; st[2] = tm.tm_wday; st[3] = tm.tm_mday;
     st[4] = tm.tm_hour; st[5] = tm.tm_min; st[6] = tm.tm_sec; st[7] = ts.tv_nsec / 1000000;
@@ -618,18 +665,32 @@ WAPI("kernel32.dll", UINT, GetTempFileNameA, (const char *path, const char *pref
     if (!unique) { HANDLE h = w_CreateFileA(out, 0x40000000, 0, NULL, 2, 0, NULL); if (h != INVALID_HANDLE_VALUE) w_CloseHandle(h); }
     return u;
 }
-/* FindFirstFile: we snapshot matching names of a directory. */
-struct find { char dir[1024]; char pat[256]; DIR *d; };
-static int find_next(struct find *f, BYTE *data) {
-    struct dirent *de;
-    while ((de = readdir(f->d))) {
+/* FindFirstFile: we snapshot the matching names of a directory, sorted like NTFS lists them
+ * (readdir order depends on the host filesystem). */
+struct find { char dir[1024]; char pat[256]; char (*names)[256]; int n, pos; };
+static int name_cmp(const void *a, const void *b) { return strcasecmp(a, b); }
+static void find_free(void *p) { struct find *f = p; free(f->names); free(f); }
+static int find_snapshot(struct find *f) {
+    DIR *d = opendir(f->dir); if (!d) return 0;
+    struct dirent *de; int cap = 0;
+    while ((de = readdir(d))) {
         if (fnmatch(f->pat, de->d_name, FNM_CASEFOLD)) continue;
-        char full[1400]; snprintf(full, sizeof full, "%s/%s", f->dir, de->d_name);
+        if (f->n == cap) { cap = cap ? cap * 2 : 64; f->names = realloc(f->names, cap * sizeof *f->names); }
+        snprintf(f->names[f->n++], 256, "%s", de->d_name);
+    }
+    closedir(d);
+    qsort(f->names, f->n, sizeof *f->names, name_cmp);
+    return 1;
+}
+static int find_next(struct find *f, BYTE *data) {
+    while (f->pos < f->n) {
+        const char *name = f->names[f->pos++];
+        char full[1400]; snprintf(full, sizeof full, "%s/%s", f->dir, name);
         struct stat st; if (stat(full, &st)) continue;
         memset(data, 0, 320);
         *(DWORD *)data = S_ISDIR(st.st_mode) ? 0x10 : 0x80;
         *(DWORD *)(data + 32) = (DWORD)st.st_size; /* nFileSizeLow at offset 32 */
-        strncpy((char *)data + 44, de->d_name, 259);
+        strncpy((char *)data + 44, name, 259);
         return 1;
     }
     return 0;
@@ -643,9 +704,8 @@ WAPI("kernel32.dll", HANDLE, FindFirstFileA, (const char *spec, BYTE *data)) {
     const char *wpat = spec + strlen(spec); while (wpat > spec && wpat[-1] != '\\' && wpat[-1] != '/') wpat--;
     strncpy(f->pat, wpat, sizeof f->pat - 1);
     if (!strcmp(f->pat, "*.*")) strcpy(f->pat, "*");
-    f->d = opendir(f->dir);
     TRACE("FindFirstFileA(%s) dir=%s pat=%s", spec, f->dir, f->pat);
-    if (!f->d || !find_next(f, data)) { if (f->d) closedir(f->d); free(f); set_last_error(2); return INVALID_HANDLE_VALUE; }
+    if (!find_snapshot(f) || !find_next(f, data)) { free(f->names); free(f); set_last_error(2); return INVALID_HANDLE_VALUE; }
     return handle_new(H_FIND, f);
 }
 WAPI("kernel32.dll", BOOL, FindNextFileA, (HANDLE h, BYTE *data)) {
@@ -655,7 +715,7 @@ WAPI("kernel32.dll", BOOL, FindNextFileA, (HANDLE h, BYTE *data)) {
 }
 WAPI("kernel32.dll", BOOL, FindClose, (HANDLE h)) {
     struct hobj *o = handle_get(h, H_FIND); if (!o) return FALSE;
-    struct find *f = o->data; closedir(f->d); free(f); handle_free(h); return TRUE;
+    find_free(o->data); handle_free(h); return TRUE;
 }
 
 /* ======================= structured exception handling ======================= */

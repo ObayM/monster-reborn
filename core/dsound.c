@@ -75,6 +75,17 @@ static void mix(int16_t *out, int nframes) {
     }
     for (int i = 0; i < nframes * 2; i++) { int v = acc[i]; out[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : v; }
 }
+/* deterministic mode: the virtual clock asks for exactly n frames each millisecond */
+static void det_mix_tick(int n) {
+    static int16_t out[4096 * 2];
+    while (n > 0) {
+        int k = n > 4096 ? 4096 : n; n -= k;
+        pthread_mutex_lock(&g_slock); mix(out, k); pthread_mutex_unlock(&g_slock);
+        det_audio_hash(out, k);
+        int space = host_audio_space();
+        host_audio_write(out, k < space ? k : space);
+    }
+}
 static void *mixer_thread(void *arg) {
     struct timespec last; clock_gettime(CLOCK_MONOTONIC, &last);
     double carry = 0;
@@ -231,7 +242,7 @@ static void *ds_vtbl[11] = { ds_QI, ds_AddRef, ds_Release, ds_CreateSoundBuffer,
 
 void *dsound_create(void) {
     struct dsobj *d = calloc(1, sizeof *d); d->vtbl = ds_vtbl; d->ref = 1;
-    if (!g_mixer_started) { g_mixer_started = 1; pthread_create(&g_mixer, NULL, mixer_thread, NULL); }
+    if (!g_mixer_started) { g_mixer_started = 1; if (g_det) det_set_audio_tick(det_mix_tick); else pthread_create(&g_mixer, NULL, mixer_thread, NULL); }
     ylog("DirectSound object created (software mixer running)");
     return d;
 }

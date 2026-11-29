@@ -1,5 +1,5 @@
 FONT_DIR ?= /usr/share/fonts/truetype/liberation
-CORE_SRC := $(wildcard core/*.c)
+CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c)
 CFLAGS32 := -m32 -O1 -g -static -no-pie -fno-pie -pthread -mincoming-stack-boundary=2 -fno-strict-aliasing -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -D_FILE_OFFSET_BITS=64 \
             -Wall -Wno-unused -Wno-misleading-indentation -Wno-parentheses -DFONT_DIR='"$(FONT_DIR)"'
 

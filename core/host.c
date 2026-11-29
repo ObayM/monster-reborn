@@ -61,6 +61,7 @@ void host_present_xrgb(const uint32_t *px, int w, int h, int stride_px) {
     g_shm->cursor_visible = g_cursor_count >= 0;
     __sync_fetch_and_add(&g_shm->frame_seq, 1);
     g_frames++;
+    det_trace_present(g_shm->pixels, YGO_W * YGO_H);
     if (g_dump_dir && now_ms() - g_last_dump >= g_dump_ms) {
         g_last_dump = now_ms();
         char name[32]; snprintf(name, sizeof name, "frame_%04u", g_dump_n++);

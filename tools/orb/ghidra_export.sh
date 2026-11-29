@@ -6,9 +6,13 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d)
 SUDO=$(command -v sudo || true)
-$SUDO apt-get update -qq && $SUDO DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-21-jdk-headless unzip wget curl >/dev/null
-url=$(curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest | grep -o 'https://[^"]*ghidra_[^"]*_PUBLIC_[^"]*\.zip' | head -1)
-wget -q -O "$W/ghidra.zip" "$url" && unzip -q "$W/ghidra.zip" -d "$W"
+$SUDO apt-get update -qq && $SUDO DEBIAN_FRONTEND=noninteractive apt-get install -y -qq unzip wget curl >/dev/null
+# pinned to the version the original recon used; it needs JDK 21
+wget -q -O "$W/jdk.tgz" https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse
+mkdir -p "$W/jdk" && tar -xzf "$W/jdk.tgz" -C "$W/jdk" --strip-components=1
+export JAVA_HOME="$W/jdk" PATH="$W/jdk/bin:$PATH"
+wget -q -O "$W/ghidra.zip" https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.4_build/ghidra_12.1.4_PUBLIC_20260921.zip
+unzip -q "$W/ghidra.zip" -d "$W"
 G=$(echo "$W"/ghidra_*_PUBLIC)
 sed -i 's/^MAXMEM=.*/MAXMEM=16G/' "$G/support/analyzeHeadless"
 wget -q -O "$W/yugi_reborn.exe" "${FILES_URL}Yugi%20Reborn%20-%20Normal.exe"

@@ -79,7 +79,7 @@ WAPI("advapi32.dll", LONG, RegSetValueExA, (HKEY h, const char *name, DWORD res,
 WAPI("advapi32.dll", BOOL, GetUserNameA, (char *buf, DWORD *n)) { if (*n < 7) { *n = 7; return FALSE; } strcpy(buf, "Player"); *n = 7; return TRUE; }
 
 /* ======================= winmm ======================= */
-WAPI("winmm.dll", DWORD, timeGetTime, (void)) { return now_ms(); }
+WAPI("winmm.dll", DWORD, timeGetTime, (void)) { if (g_det) det_time_query(); return now_ms(); }
 WAPI("winmm.dll", UINT, timeBeginPeriod, (UINT p)) { return 0; }
 WAPI("winmm.dll", UINT, timeEndPeriod, (UINT p)) { return 0; }
 WAPI("winmm.dll", UINT, timeGetDevCaps, (UINT *tc, UINT cb)) { tc[0] = 1; tc[1] = 1000000; return 0; }
