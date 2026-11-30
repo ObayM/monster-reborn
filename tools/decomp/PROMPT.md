@@ -46,6 +46,8 @@ any struct types or static helpers it needs. No #include lines (the file already
 - Memory the original allocates or frees goes through the same game functions (calls), never malloc/free.
 - Local arrays and structs the original keeps on its stack are plain C locals.
 - Don't use floating point at all.
+- If the original copies a stack slot it never wrote (typically the empty std::allocator byte MSVC passes to
+  string constructors, or struct padding), write 0 there instead of reading an uninitialized C variable.
 - MSVC exception frames: functions with C++ objects on the stack start with `push -1; push handler;
   mov eax, fs:0; push eax; mov fs:0, esp`, keep a state number at [ebp-4] and restore fs:0 before returning.
   Leave all of that out (no fs:0 access, no state number, no handler). Keep everything else, including the

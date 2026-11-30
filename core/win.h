@@ -169,7 +169,9 @@ void sample_init(void);
  * image 0x400000, thunks, heap, then thread stacks. Each stack slot keeps its top part for the host. */
 #define THUNK_BASE 0x00b00000u
 #define THUNK_SIZE 16
-#define THUNK_MAX 4096
+#define THUNK_MAX 8192
+/* the trap thunk stays at index 4095: game stacks hold its address as a return address. Hooks go above it. */
+#define THUNK_TRAP_IDX 4095
 #define HEAP_BASE 0x01000000u
 #define HEAP_SIZE 0x0b000000u
 #define STACK_BASE 0x0c000000u

@@ -912,7 +912,7 @@ static struct cpu *cpu_get(void) {
     t_cpu->fs = (uint32_t)(uintptr_t)cur_teb();
     return t_cpu;
 }
-#define TRAP_ADDR (THUNK_BASE + (THUNK_MAX - 1) * THUNK_SIZE)
+#define TRAP_ADDR (THUNK_BASE + THUNK_TRAP_IDX * THUNK_SIZE)
 uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     struct cpu *c = cpu_get(), save = *c;
     int nreg = conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0;

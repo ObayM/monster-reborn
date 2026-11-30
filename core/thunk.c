@@ -14,7 +14,7 @@ struct thunk g_thunks[THUNK_MAX];
 int g_nthunks;
 static pthread_mutex_t g_tlock = PTHREAD_MUTEX_INITIALIZER;
 static uint8_t *g_tmem;
-#define TRAP_IDX (THUNK_MAX - 1)
+#define TRAP_IDX THUNK_TRAP_IDX
 #define TRAP_ADDR (THUNK_BASE + TRAP_IDX * THUNK_SIZE)
 
 /* ---- signatures ---- */
@@ -152,11 +152,11 @@ static void map_thunks(void) {
 void thunks_init(void) { pthread_mutex_lock(&g_tlock); map_thunks(); pthread_mutex_unlock(&g_tlock); }
 
 /* decomp hooks get their own range, so API thunk addresses don't depend on which hooks are on */
-#define HOOK_IDX0 3072
+#define HOOK_IDX0 (TRAP_IDX + 1)
 static int g_nhooks;
 static uint32_t thunk_new_locked(void *fn, const char *name, int hook) {
     map_thunks();
-    if (hook ? HOOK_IDX0 + g_nhooks == TRAP_IDX : g_nthunks == HOOK_IDX0) yfatal("out of thunks");
+    if (hook ? HOOK_IDX0 + g_nhooks == THUNK_MAX : g_nthunks == TRAP_IDX) yfatal("out of thunks");
     int i = hook ? HOOK_IDX0 + g_nhooks++ : g_nthunks++;
     struct thunk *t = &g_thunks[i];
     t->fn = fn; t->name = name;
