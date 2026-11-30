@@ -30,8 +30,8 @@ mine=$(ls "$DRAFTS" | grep -E '^[0-9a-f]{8}\.c$' | sort | awk -v i="$i" -v n="$n
 ok=()
 for f in $mine; do
     a=${f%.c}; cp "$DRAFTS/$f" decomp/auto/
-    e=$(gcc -m32 -fsyntax-only -std=gnu11 -Wall -Wno-unused -Wno-parentheses -Werror=implicit-function-declaration \
-        -Werror=int-conversion -Werror=incompatible-pointer-types -Werror=return-type decomp/auto/$f 2>&1 | grep -m1 error | cut -c1-200)
+    e=$(gcc -m32 -O1 -c -o /dev/null -std=gnu11 -Wall -Wno-unused -Wno-parentheses -Werror=implicit-function-declaration \
+        -Werror=int-conversion -Werror=incompatible-pointer-types -Werror=return-type -Werror=uninitialized -Werror=maybe-uninitialized decomp/auto/$f 2>&1 | grep -m1 error | cut -c1-200)
     if [ -n "$e" ]; then echo "COMPILE $a $e" >> "$OUT"; rm decomp/auto/$f; else ok+=("$a"); fi
 done
 # drafts that break the link (clashing names) go out one round at a time

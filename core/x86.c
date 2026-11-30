@@ -932,3 +932,49 @@ uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
 uint32_t interp_esp(void) { return t_cpu ? t_cpu->r[ESP] : 0; }
 /* the thunk region's code under the interpreter: ud2 + index */
 void interp_patch_thunk(uint8_t *p, uint32_t idx) { p[0] = 0x0f; p[1] = 0x0b; memcpy(p + 2, &idx, 4); }
+
+/* how far below its entry esp the original function at a calls its first callee: the bytes its prologue
+ * reserves (EH frame, locals, saved registers, _chkstk). A pushed register only counts if the function
+ * hasn't written it yet, otherwise it's an argument. Stops at the first call or branch. */
+uint32_t x86_frame_depth(uint32_t a) {
+    uint32_t d = 0, eax_imm = 0; unsigned written = 0; int real = 0, eh = 0;
+    struct dins i;
+    for (int n = 0; n < 48 && !x86_decode(a, &i); n++, a += i.len) {
+        uint8_t op = i.op;
+        if (op >= 0x50 && op <= 0x57) {
+            int r = op - 0x50;
+            if (r == 4 || (written >> r & 1 && !(r == 0 && eh))) break;
+            if ((r == 0 && !eh) || r == 2) break;
+            if (r == 1 && real) break;
+            d += 4; eh = 0; continue;
+        }
+        if ((op == 0x68 || op == 0x6a) && !real) { d += 4; continue; }
+        if (i.fs && op == 0xa1 && i.imm == 0) { eh = 1; written |= 1; real = 1; continue; }   /* mov eax, fs:[0] */
+        if (i.fs && op == 0x89 && i.mod == 0 && i.reg == 4) continue;                         /* mov fs:[0], esp */
+        if ((op == 0x8b && i.mod == 3 && i.reg == 5 && i.rm == 4) || (op == 0x89 && i.mod == 3 && i.reg == 4 && i.rm == 5)) continue;   /* mov ebp, esp */
+        if ((op == 0x83 || op == 0x81) && i.mod == 3 && i.rm == 4 && i.reg == 5) {            /* sub esp, imm */
+            d += op == 0x83 ? (uint32_t)(int8_t)i.imm : i.imm; real = 1; continue;
+        }
+        if (op == 0xe8) {
+            uint32_t t = a + i.len + i.imm;
+            if (eax_imm && rd8(t) == 0x51 && rd8(t + 1) == 0x3d && rd32(t + 2) == 0x1000) { d += eax_imm; eax_imm = 0; continue; }
+            break;
+        }
+        if (op == 0xc3 || op == 0xc2 || op == 0xe9 || op == 0xeb || (op >= 0x70 && op <= 0x7f) || op == 0xff ||
+            (op == 0x0f && i.op2 >= 0x80 && i.op2 <= 0x8f) || (op >= 0x58 && op <= 0x5f) || (i.mod == 3 && i.rm == 4 && op != 0x8b))
+            break;
+        real = 1;
+        if (op >= 0xb8 && op <= 0xbf) { written |= 1u << (op - 0xb8); if (op == 0xb8) eax_imm = i.imm; continue; }
+        if (op >= 0xb0 && op <= 0xb7) { written |= 1u << ((op - 0xb0) & 3); continue; }
+        if (op >= 0x40 && op <= 0x4f) { written |= 1u << (op & 7); continue; }
+        if (op == 0x99) { written |= 4; continue; }
+        /* reg-field destinations: mov/lea/movzx/xor/add/sub/and/or/adc/sbb r, r/m */
+        if (op == 0x8b || op == 0x8a || op == 0x8d || (op < 0x40 && (op & 7) >= 2 && (op & 7) < 4 && (op & 0x38) != 0x38) ||
+            (op == 0x0f && (i.op2 == 0xb6 || i.op2 == 0xb7 || i.op2 == 0xbe || i.op2 == 0xbf || i.op2 == 0xaf)))
+            written |= 1u << (op == 0x8a || (op < 0x40 && (op & 1) == 0) ? i.reg & 3 : i.reg);
+        else if (i.mod == 3 && op != 0x38 && op != 0x39 && op != 0x84 && op != 0x85 &&
+                 !(op >= 0x80 && op <= 0x83 && i.reg == 7) && !((op == 0xf6 || op == 0xf7) && i.reg < 2))
+            written |= 1u << i.rm;   /* r/m destination: mov/xor/add/... r/m, r and the 0x80-0x83/0xc1/0xd1/0xf7 groups */
+    }
+    return d > 0x10000 ? 0 : d;
+}

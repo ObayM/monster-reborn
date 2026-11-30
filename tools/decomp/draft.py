@@ -244,8 +244,8 @@ def write(f, code):
 
 def syntax_check(addrs):
     files = ' '.join(f'decomp/auto/{a:08x}.c' for a in addrs)
-    out = magic(f'for f in {files}; do e=$(gcc -m32 -fsyntax-only -std=gnu11 -Wall -Wno-unused -Wno-parentheses -Werror=implicit-function-declaration '
-                f'-Werror=int-conversion -Werror=incompatible-pointer-types -Werror=return-type $f 2>&1 | grep -E "error|warning" | head -4); '
+    out = magic(f'for f in {files}; do e=$(gcc -m32 -O1 -c -o /dev/null -std=gnu11 -Wall -Wno-unused -Wno-parentheses -Werror=implicit-function-declaration '
+                f'-Werror=int-conversion -Werror=incompatible-pointer-types -Werror=return-type -Werror=uninitialized -Werror=maybe-uninitialized $f 2>&1 | grep -E "error|warning" | head -4); '
                 f'[ -n "$e" ] && echo "@@ $f" && echo "$e"; done; true', 600)
     errs, cur = {}, None
     for l in out.split('\n'):
