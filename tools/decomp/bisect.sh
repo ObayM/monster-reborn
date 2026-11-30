@@ -10,29 +10,20 @@ ok() {
     (cd $d/g && env YGO_DET=1 YGO_HOOKS=only:$s YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_STATE_TRACE=$d/t.trace "${e[@]:1}" \
         timeout 300 $ROOT/build/ygocore . > $d/log 2>&1) && cmp -s $d/t.trace $REF/$C.trace
 }
-# one() N BASE... LIST...: the one function in LIST (the last N args) that makes BASE + it fail
-one() {
+# culprit N BASE... LIST...: BASE passes and BASE + LIST (the last N args) fails. Grows BASE by halves of LIST
+# that keep it passing and returns the function that first breaks it, so interacting groups still give an answer.
+culprit() {
     local n=$1; shift; local a=("$@"); local base=("${a[@]:0:$((${#a[@]} - n))}") l=("${a[@]: -n}") h
     while [ ${#l[@]} -gt 1 ]; do
         h=$((${#l[@]} / 2))
-        if ok "${base[@]}" "${l[@]:0:h}"; then l=("${l[@]:h}"); else l=("${l[@]:0:h}"); fi
+        if ok "${base[@]}" "${l[@]:0:h}"; then base+=("${l[@]:0:h}"); l=("${l[@]:h}"); else l=("${l[@]:0:h}"); fi
     done
     echo "${l[0]}"
 }
-search() {
-    ok "$@" && return
-    [ $# = 1 ] && { echo "BAD $1"; return; }
-    local h=$(($# / 2)) a=("$@") x y
-    if ok "${a[@]:0:h}"; then
-        if ok "${a[@]:h}"; then
-            # each half is fine alone: find one function from each side that only fail together
-            y=$(one $(($# - h)) "${a[@]:0:h}" "${a[@]:h}")
-            x=$(one $h "$y" "${a[@]:0:h}")
-            echo "PAIR $x $y"; return
-        fi
-        search "${a[@]:h}"
-    else
-        search "${a[@]:0:h}"; search "${a[@]:h}"
-    fi
-}
-search "$@"
+# prints "BAD addr" for each function taken out until the rest passes
+left=("$@")
+while ! ok "${left[@]}"; do
+    x=$(culprit ${#left[@]} "${left[@]}")
+    echo "BAD $x"
+    left=($(printf '%s\n' "${left[@]}" | grep -vx "$x"))
+done
