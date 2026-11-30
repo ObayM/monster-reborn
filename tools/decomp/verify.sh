@@ -8,7 +8,10 @@ export N ROOT=$(cd "$(dirname "$0")/../.." && pwd) GAME=${GAME:-/root/yugioh/lr2
 export REF=$ROOT/build/dc/ref V=$ROOT/build/dc/v
 check() {
     local a=$1 c cases ok=
-    cases=$(awk -v a="$a" '$1 == a {print $2}' $REF/cover.txt | head -$N)
+    cases=$(awk -v a="$a" '$1 == a {print $2}' $REF/cover.txt)
+    # SPREAD=1: the cheapest cases plus the most expensive one, which usually takes paths the cheap ones don't
+    if [ "${SPREAD:-}" = 1 ] && [ $N -ge 2 ]; then cases=$( (echo "$cases" | head -$((N - 1)); echo "$cases" | tail -1) | awk '!s[$0]++')
+    else cases=$(echo "$cases" | head -$N); fi
     [ -z "$cases" ] && { echo "NOCOV $a"; return; }
     for c in $cases; do
         local d=$V/$a.$c rc; rm -rf $d; mkdir -p $d

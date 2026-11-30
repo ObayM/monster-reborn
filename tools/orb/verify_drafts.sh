@@ -7,7 +7,7 @@
 # OUT gets "PASS addr cases", "FAIL addr why", "NOCOV addr" and "COMPILE addr error" lines.
 set -uo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd); cd "$REPO"
-DRAFTS=${DRAFTS:-build/dc/drafts}; SHARD=${SHARD:-0/1}; OUT=${OUT:-$REPO/orb-results.txt}; N=${N:-2}
+DRAFTS=${DRAFTS:-build/dc/drafts}; SHARD=${SHARD:-0/1}; OUT=${OUT:-$REPO/orb-results.txt}; N=${N:-3}
 SUDO=$(command -v sudo || true)
 if ! echo 'int main(){}' | gcc -m32 -x c - -o /dev/null 2>/dev/null || ! command -v bc >/dev/null; then
     $SUDO apt-get update -qq && $SUDO DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc-multilib make wget python3 bc fonts-liberation >/dev/null
@@ -43,5 +43,5 @@ for try in 1 2 3 4 5; do
 done
 ok=($(printf '%s\n' "${ok[@]}" | grep .))
 echo "checking ${#ok[@]} drafts on $JOBS cores"
-tools/decomp/verify.sh -n "$N" "${ok[@]}" >> "$OUT"
+SPREAD=${SPREAD:-1} tools/decomp/verify.sh -n "$N" "${ok[@]}" >> "$OUT"
 grep -c '^PASS' "$OUT" | sed 's/$/ pass/'; grep -cE '^(FAIL|NOCOV|COMPILE)' "$OUT" | sed 's/$/ not/'
