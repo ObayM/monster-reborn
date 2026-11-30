@@ -207,7 +207,9 @@ def ask(prompt, effort='high'):
                                     '--model', AGY_MODEL, '--mode', 'plan', '--print-timeout', '12m'],
                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=900, cwd=f'{CACHE}/agy')
             else:
-                r = subprocess.run(['use-deepseek', '--no-fallback', '-e', 'high', '-s', SYSTEM, '-'], input=prompt, capture_output=True, text=True, timeout=900)
+                # deepseek: the Modal endpoint (reasoning effort works there); deepseek-pro: Eclipse's v4-pro
+                flags = ['--pro'] if LLM == 'deepseek-pro' else ['-e', 'high']
+                r = subprocess.run(['use-deepseek', '--no-fallback', *flags, '-s', SYSTEM, '-'], input=prompt, capture_output=True, text=True, timeout=900)
             if r.returncode == 0 and r.stdout.strip(): ASKS['ok'] += 1; return r.stdout
             ASKS['why'] = (r.stderr or r.stdout).strip()[-300:]
         except subprocess.TimeoutExpired: ASKS['why'] = 'timed out'
@@ -383,7 +385,10 @@ def restage(a):
         prev = open(f'{a.drafts}/{f:08x}.c').read().replace('#include "../decomp.h"\n\n', '')
         fb = ('it does not compile:\n' + why if kind == 'COMPILE' else
               'replaying the game with it gives different results than the original: ' + why +
-              '. Check the calling convention, argument count, signedness, widths and every memory write against the disassembly.')
+              '. Check the calling convention, argument count, signedness, widths and every memory write against the disassembly.' +
+              (' "object at X of size N: +off" is a heap object of that size and the field offset in it that ends up different;'
+               ' "game globals" are fixed addresses. Find which of your writes (or a callee you pass wrong arguments to) produces them.'
+               if 'differ:' in why else ''))
         reply = ask(prompt_for(f, fb, prev), 'high')
         code = extract(reply, f)
         if code: open(f'{out}/{f:08x}.c', 'w').write(f'#include "../decomp.h"\n\n{code}\n')
@@ -406,7 +411,7 @@ def main():
     ap.add_argument('--batch', type=int, default=24); ap.add_argument('--max-size', type=int, default=300)
     ap.add_argument('--rounds', type=int, default=1000); ap.add_argument('--jobs', type=int, default=8)
     ap.add_argument('--only'); ap.add_argument('--gate-every', type=int, default=4)
-    ap.add_argument('--llm', choices=['deepseek', 'agy', 'claude'], default='deepseek'); ap.add_argument('--model', default='sonnet'); ap.add_argument('--agy-model', default='gemini-4-hydrogen-medium')
+    ap.add_argument('--llm', choices=['deepseek', 'deepseek-pro', 'agy', 'claude'], default='deepseek'); ap.add_argument('--model', default='sonnet'); ap.add_argument('--agy-model', default='gemini-4-hydrogen-medium')
     ap.add_argument('--stage', help='only draft everything left into this folder')
     ap.add_argument('--retry', help='with --stage: orb results to redraft the failures of'); ap.add_argument('--drafts', default='build/dc/drafts')
     a = ap.parse_args()
