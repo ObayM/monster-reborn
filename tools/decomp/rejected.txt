@@ -15,3 +15,7 @@
 0045cf30 quit trace differs at present 1 of 592
 004954f0 quit trace differs at present 1 of 592
 005c64cf quit trace differs at present 30 of 592
+0054a3e0 quit trace differs at present 1 of 592
+0048e930 quit trace differs at present 1 of 592
+0045ce40 quit trace differs at present 1 of 592
+00565260 quit trace differs at present 1 of 592
