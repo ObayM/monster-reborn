@@ -1,0 +1,16 @@
+#include "../decomp.h"
+
+/* constructor: sets vtables, constructs two sub-objects at +4 and +0x14, clears four flag bytes */
+GAME_FN(0x493780, THISCALL, void *, sub_493780, (void *self)) {
+    FIELD(uint32_t, self, 0) = 0x5da5fc;
+    CALL_THIS(0x564f60, (char *)self + 4);
+    CALL_THIS(0x5665d0, (char *)self + 0x14);
+    FIELD(uint32_t, self, 0) = 0x5dc0b8;
+    FIELD(uint32_t, self, 4) = 0x5dc08c;
+    FIELD(uint8_t, self, 0x87) = 0;
+    FIELD(uint8_t, self, 0x84) = 0;
+    FIELD(uint8_t, self, 0x85) = 0;
+    FIELD(uint8_t, self, 0x86) = 0;
+    CALL_CDECL(0x494260);
+    return self;
+}

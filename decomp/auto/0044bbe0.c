@@ -1,0 +1,95 @@
+#include "../decomp.h"
+
+/* builds a "Mege/y/file/..." filename string (CPU_ or FUL_ variant, random pick) into the return slot */
+GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build_44bbe0, (uint8_t *out)) {
+    uint32_t local[4];
+    uint32_t tmp[4];
+    if (GAME_VAR(uint8_t, 0xa54db4) != 0) {
+        int32_t idx = (int32_t)GAME_VAR(uint8_t, 0xa54db3) + (int32_t)GAME_VAR(uint8_t, 0xa54db4) * 2;
+        uint32_t cnt, r, edx;
+        const char *s;
+        const char *p;
+        uint32_t len;
+        if (idx < 3) idx = 3;
+        else if (idx > 9) idx = 9;
+        FIELD(uint8_t, local, 0) = out[0];
+        CALL_THIS(0x402850, local, 0);
+        p = (const char *)0x5ebc8c;
+        for (len = 0; p[len]; len++) {}
+        CALL_THIS(0x412b10, local, 0x5ebc8c, len);
+        cnt = ((uint32_t *)0x5db080)[idx];
+        if (cnt == 0) {
+            edx = 0;
+        } else {
+            r = CALL_THIS(0x55c140, 0x5f25e8);
+            edx = r % cnt;
+        }
+        s = (const char *)((uint32_t *)0x5db0a8)[(idx - 3) * 7 + edx];
+        for (len = 0; s[len]; len++) {}
+        CALL_THIS(0x4028a0, local, s, len);
+        p = (const char *)0x5ebc84;
+        for (len = 0; p[len]; len++) {}
+        CALL_THIS(0x4028a0, local, 0x5ebc84, len);
+        out[0] = FIELD(uint8_t, local, 0);
+        CALL_THIS(0x402850, out, 0);
+        CALL_THIS(0x403f40, out, local, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL_THIS(0x402850, local, 1);
+        return out;
+    } else {
+        int32_t k = (int32_t)GAME_VAR(uint8_t, 0xa54db3);
+        const char *p;
+        uint32_t len, r, rem, add, room, total;
+        int32_t val;
+        uint32_t t;
+        uint8_t *ptr;
+        if (k < 1) k = 1;
+        else if (k > 7) k = 7;
+        FIELD(uint8_t, local, 0) = out[0];
+        CALL_THIS(0x402850, local, 0);
+        p = (const char *)0x5ebc70;
+        for (len = 0; p[len]; len++) {}
+        if ((uint8_t)CALL_THIS(0x402980, local, len, 1)) {
+            uint8_t *d = FIELD(uint8_t *, local, 4);
+            uint32_t i;
+            for (i = 0; i < len; i++) d[i] = (uint8_t)p[i];
+            CALL_THIS(0x402960, local, len);
+        }
+        r = CALL_THIS(0x55c140, 0x5f25e8);
+        rem = r % 5;
+        val = ((int32_t *)0x5db158)[k * 5 + rem];
+        t = CALL_CDECL(0x402fb0, tmp, val, val >> 31, 3);
+        CALL_THIS(0x404140, local, t, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL_THIS(0x402850, tmp, 1);
+        p = (const char *)0x5ebc84;
+        for (add = 0; p[add]; add++) {}
+        room = GAME_VAR(uint32_t, 0x5da354) - FIELD(uint32_t, local, 8);
+        if (!(room > add)) {
+            CALL_CDECL(0x5c1ad6);
+        }
+        if (add > 0) {
+            total = FIELD(uint32_t, local, 8) + add;
+            if ((uint8_t)CALL_THIS(0x402980, local, total, 0)) {
+                uint8_t *d = FIELD(uint8_t *, local, 4) + FIELD(uint32_t, local, 8);
+                uint32_t i;
+                for (i = 0; i < add; i++) d[i] = (uint8_t)p[i];
+                FIELD(uint32_t, local, 8) = total;
+                FIELD(uint8_t *, local, 4)[total] = 0;
+            }
+        }
+        out[0] = FIELD(uint8_t, local, 0);
+        FIELD(uint32_t, out, 4) = 0;
+        FIELD(uint32_t, out, 8) = 0;
+        FIELD(uint32_t, out, 0xc) = 0;
+        CALL_THIS(0x403f40, out, local, 0, GAME_VAR(uint32_t, 0x5da354));
+        ptr = FIELD(uint8_t *, local, 4);
+        if (ptr != 0) {
+            uint8_t c = ptr[-1];
+            if (c != 0 && c != 0xff) {
+                ptr[-1] = (uint8_t)(c - 1);
+                return out;
+            }
+            CALL_CDECL(0x54a2d0, ptr - 1);
+        }
+        return out;
+    }
+}

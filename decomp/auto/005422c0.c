@@ -1,0 +1,166 @@
+#include "../decomp.h"
+
+typedef struct Str {
+    uint8_t alloc;   /* 0x00 */
+    uint8_t *ptr;    /* 0x04 */
+    uint32_t len;    /* 0x08 */
+    uint32_t res;    /* 0x0c */
+} Str;
+_Static_assert(offsetof(Str, ptr) == 4 && offsetof(Str, len) == 8 && offsetof(Str, res) == 0xc, "Str");
+
+static uint32_t CStrLen_5422c0(uint32_t addr) {
+    uint32_t n = 0;
+    while (GAME_VAR(uint8_t, addr + n) != 0) n++;
+    return n;
+}
+
+/* erase up to n leading chars of the string */
+static void EraseFront_5422c0(Str *a, uint32_t n) {
+    uint32_t len;
+    uint8_t *p;
+    uint32_t rem;
+    CALL_THIS(0x404230, a);
+    len = a->len;
+    if (len < n) {
+        n = len;
+        if (n == 0) return;
+    }
+    p = a->ptr;
+    rem = len - n;
+    CALL_CDECL(0x5c38c0, p, p + n, rem);
+    rem = a->len - n;
+    if ((uint8_t)CALL_THIS(0x402980, a, rem, 0) != 0) {
+        CALL_THIS(0x402960, a, rem);
+    }
+}
+
+/* normalizes a path string: resolves drive/current dir prefix, strips leading ../ ./ etc, converts '/' to '\\' */
+GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize_5422c0, (Str *out, Str *p2)) {
+    volatile uint8_t c91 = 0;
+    Str A, T1, T2, T3;
+    int32_t r;
+    uint32_t pos;
+    uint32_t bl;
+    uint8_t *esi;
+    uint8_t *end;
+    uint32_t skip;
+
+    A.alloc = c91;
+    CALL_THIS(0x402850, &A, 0);
+    CALL_THIS(0x421d20, p2, &T1, 0, 2);
+    r = (int32_t)CALL_THIS(0x4138f0, &T1, 0x5eca48);
+    CALL_THIS(0x402850, &T1, 1);
+    if (r == 0) {
+        CALL_THIS(0x403f40, &A, p2, 0, GAME_VAR(uint32_t, 0x5da354));
+    } else {
+        c91 = 0x3a;
+        pos = CALL_THIS(0x4127a0, p2, (uint32_t)&c91, 0, 1);
+        if (pos != GAME_VAR(uint32_t, 0x5da354)) {
+            CALL_THIS(0x403f40, &A, p2, 0, GAME_VAR(uint32_t, 0x5da354));
+        } else {
+            uint32_t rp;
+            T1.alloc = c91;
+            CALL_THIS(0x402850, &T1, 0);
+            rp = CALL_CDECL(0x5412d0, &T2);
+            CALL_THIS(0x403f40, &T1, rp, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL_THIS(0x402850, &T2, 1);
+            CALL_THIS(0x403f40, &A, p2, 0, GAME_VAR(uint32_t, 0x5da354));
+
+            for (;;) {
+                CALL_THIS(0x421d20, &A, &T3, 0, 3);
+                r = (int32_t)CALL_THIS(0x4796e0, &T3, 0, T3.len, 0x5eca5c, CStrLen_5422c0(0x5eca5c));
+                if (r == 0) {
+                    bl = 1;
+                } else {
+                    CALL_THIS(0x421d20, &A, &T2, 0, 3);
+                    r = (int32_t)CALL_THIS(0x4796e0, &T2, 0, T2.len, 0x5eca58, CStrLen_5422c0(0x5eca58));
+                    bl = (r == 0);
+                    CALL_THIS(0x402850, &T2, 1);
+                }
+                CALL_THIS(0x402850, &T3, 1);
+                if (bl) {
+                    CALL_CDECL(0x5416d0, &T1);
+                    EraseFront_5422c0(&A, 3);
+                    continue;
+                }
+
+                CALL_THIS(0x421d20, &A, &T3, 0, 2);
+                r = (int32_t)CALL_THIS(0x4138f0, &T3, 0x5eca54);
+                if (r == 0) {
+                    bl = 1;
+                } else {
+                    CALL_THIS(0x421d20, &A, &T2, 0, 2);
+                    r = (int32_t)CALL_THIS(0x4138f0, &T2, 0x5eca50);
+                    bl = (r == 0);
+                    CALL_THIS(0x402850, &T2, 1);
+                }
+                CALL_THIS(0x402850, &T3, 1);
+                if (bl) {
+                    EraseFront_5422c0(&A, 2);
+                    continue;
+                }
+
+                if (A.len == 0) {
+                    CALL_CDECL(0x5c1d02);
+                }
+                CALL_THIS(0x44ee30, &A);
+                if ((GAME_VAR(uint8_t, 0xa59841 + (uint32_t)A.ptr[0]) & 4) == 0) {
+                    CALL_THIS(0x421d20, &A, &T3, 0, 1);
+                    r = (int32_t)CALL_THIS(0x4138f0, &T3, 0x5ec648);
+                    if (r == 0) {
+                        bl = 1;
+                    } else {
+                        CALL_THIS(0x421d20, &A, &T2, 0, 1);
+                        r = (int32_t)CALL_THIS(0x4796e0, &T2, 0, T2.len, 0x5eb634, CStrLen_5422c0(0x5eb634));
+                        bl = (r == 0);
+                        CALL_THIS(0x402850, &T2, 1);
+                    }
+                    CALL_THIS(0x402850, &T3, 1);
+                    if (bl) {
+                        EraseFront_5422c0(&A, 1);
+                        continue;
+                    }
+                }
+                break;
+            }
+
+            {
+                uint32_t t = CALL_CDECL(0x40eed0, &T3, &T1, &A);
+                CALL_THIS(0x403f40, &A, t, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL_THIS(0x402850, &T3, 1);
+                CALL_THIS(0x402850, &T1, 1);
+            }
+        }
+    }
+
+    skip = 0;
+    CALL_THIS(0x44ee30, &A);
+    esi = A.ptr;
+    for (;;) {
+        CALL_THIS(0x44ee30, &A);
+        end = A.ptr;
+        if (end != 0) end = end + A.len;
+        if (esi == end) break;
+        if (skip) {
+            skip = 0;
+            esi++;
+        } else {
+            if (*esi == 0x2f) *esi = 0x5c;
+            if ((GAME_VAR(uint8_t, 0xa59841 + (uint32_t)*esi) & 4) != 0) skip = 1;
+            esi++;
+        }
+    }
+
+    out->alloc = A.alloc;
+    CALL_THIS(0x402850, out, 0);
+    CALL_THIS(0x403f40, out, &A, 0, GAME_VAR(uint32_t, 0x5da354));
+    if (A.ptr != 0) {
+        uint8_t b = A.ptr[-1];
+        if (b == 0 || b == 0xff) {
+            CALL_CDECL(0x54a2d0, A.ptr - 1);
+        } else {
+            A.ptr[-1] = (uint8_t)(b - 1);
+        }
+    }
+    return out;
+}

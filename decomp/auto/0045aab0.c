@@ -1,0 +1,54 @@
+#include "../decomp.h"
+
+typedef struct {
+    uint8_t alloc;   /* 0x00 */
+    char *ptr;       /* 0x04 */
+    uint32_t len;    /* 0x08 */
+    uint32_t cap;    /* 0x0c */
+} LocalStr_45aab0;
+
+/* copies a C string into a temporary string, hands it to obj, then configures obj's fields from a struct and this */
+GAME_FN(0x45aab0, THISCALL, uint32_t, sub_45aab0, (uint8_t *self, uint8_t *obj, uint8_t *st, const char *str)) {
+    LocalStr_45aab0 s;
+    uint32_t n = 0;
+    const char *p = str;
+    while (*p++) n++;
+    s.alloc = (uint8_t)(uint32_t)str;
+    s.ptr = 0;
+    s.len = 0;
+    s.cap = 0;
+    if ((uint8_t)CALL_THIS(0x402980, &s, n, 1)) {
+        char *d = s.ptr;
+        uint32_t i;
+        for (i = 0; i < n; i++) d[i] = str[i];
+        s.ptr[n] = 0;
+        s.len = n;
+    }
+    CALL_THIS(0x544f80, obj, &s);
+    if (s.ptr) {
+        uint8_t *c = (uint8_t *)s.ptr - 1;
+        uint8_t v = *c;
+        if (v == 0 || v == 0xff) {
+            CALL_CDECL(0x54a2d0, c);
+        } else {
+            *c = (uint8_t)(v - 1);
+        }
+    }
+    s.ptr = 0;
+    s.len = 0;
+    s.cap = 0;
+    CALL_THIS(0x544b70, obj, (st[0x58] == 0) ? 0x190 : 0x2bc);
+    CALL_THIS(0x544b20, obj, FIELD(uint32_t, st, 0x20));
+    CALL_THIS(0x544b80, obj, FIELD(uint32_t, st, 0x1c));
+    if (self[0x380] == 0) {
+        CALL_THIS(0x544b30, obj, FIELD(uint32_t, st, 0x24));
+        CALL_THIS(0x544b40, obj, FIELD(uint32_t, st, 0x14));
+    } else {
+        CALL_THIS(0x544b30, obj, FIELD(uint32_t, self, 0x384));
+        CALL_THIS(0x544b40, obj, FIELD(uint32_t, self, 0x388));
+    }
+    CALL_THIS(0x5451b0, obj, st[0x59]);
+    CALL_THIS(0x5451c0, obj, st[0x5a]);
+    CALL_THIS(0x5451d0, obj, st[0x5b]);
+    return CALL_THIS(0x544ac0, obj, 4);
+}

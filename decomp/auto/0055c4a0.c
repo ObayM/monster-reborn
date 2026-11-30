@@ -1,0 +1,56 @@
+#include "../decomp.h"
+
+/* constructor: initializes the object, links/unlinks the temp node built from its arguments */
+GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0, uint32_t a1, uint32_t *a2, uint32_t *a3)) {
+    uint32_t args[4];
+    uint32_t *edi = self + 1;
+    uint32_t *edx;
+    int i;
+
+    args[0] = a0;
+    args[1] = a1;
+    args[2] = (uint32_t)a2;
+    args[3] = (uint32_t)a3;
+
+    edi[1] = 0;
+    edi[0] = 0x5da670;
+    edi[3] = 0;
+    edi[2] = 0;
+    self[8] = 0;
+    self[7] = 0x5da678;
+    self[10] = 0;
+    self[9] = 0;
+    self[11] = 0xffffffff;
+    *(uint8_t *)(self + 12) = (uint8_t)args[0];
+    for (i = 0x0d; i <= 0x17; i++)
+        self[i] = 0;
+    self[0] = 0x5dccbc;
+    self[6] = 0xffffffff;
+    self[5] = 0;
+
+    if (edi != args) {
+        CALL_THIS(*(uint32_t *)(edi[0] + 4), edi);
+        if (args[2] != 0) {
+            edi[2] = (uint32_t)args;
+            edi[3] = args[3];
+            ((uint32_t *)args[3])[2] = (uint32_t)edi;
+            args[3] = (uint32_t)edi;
+        }
+        edi[1] = args[1];
+    }
+    edx = (uint32_t *)args[2];
+
+    for (i = 0; i < 0x10; i++)
+        self[0x18 + i] = 0;
+
+    args[0] = 0x5da670;
+    if (edx != 0) {
+        if (edx == args) {
+            CALL_CDECL(0x54a2d0, args[1]);
+        } else {
+            edx[3] = args[3];
+            ((uint32_t *)args[3])[2] = (uint32_t)edx;
+        }
+    }
+    return self;
+}

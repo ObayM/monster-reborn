@@ -1,0 +1,67 @@
+#include "../decomp.h"
+
+/* destructor: tears down the three lists, sub-objects and base parts of an object */
+GAME_FN(0x4a8800, THISCALL, void, sub_4a8800, (uint8_t *self)) {
+    uint32_t iter, tmp1, tmp2;
+    uint32_t head, *p;
+    uint8_t *lst;
+    uint8_t *sub;
+
+    FIELD(uint32_t, self, 0) = 0x5dc6d0;
+    CALL_CDECL(0x565220);
+    CALL_CDECL(0x494000, self);
+    CALL_CDECL(0x494410, self);
+
+    sub = self + 0x1e4;
+    FIELD(uint32_t, sub, 0) = 0x5dc6e0;
+    CALL_THIS(0x43ffd0, sub + 0x3c);
+    FIELD(uint32_t, sub + 0x1c, 0) = 0x5dc6e8;
+    CALL_THIS(0x544140, sub + 0x1c);
+    FIELD(uint32_t, sub + 0x1c, 0) = 0x5daf3c;
+    FIELD(uint32_t, sub + 4, 0) = 0x5dc6e4;
+    CALL_THIS(0x544140, sub + 4);
+    FIELD(uint32_t, sub + 4, 0) = 0x5daf3c;
+
+    /* list at 0x1d4 */
+    head = FIELD(uint32_t, self, 0x1d8);
+    lst = self + 0x1d4;
+    iter = FIELD(uint32_t, (uint8_t *)head, 0);
+    while (iter != head) {
+        p = (uint32_t *)CALL_THIS(0x4443f0, &iter, &tmp1, 0);
+        CALL_THIS(0x567290, lst, &tmp2, *p);
+    }
+    CALL_CDECL(0x54a2d0, FIELD(uint32_t, lst, 4));
+    FIELD(uint32_t, lst, 4) = 0;
+    FIELD(uint32_t, lst, 8) = 0;
+
+    /* list at 0x1c8 */
+    head = FIELD(uint32_t, self, 0x1cc);
+    lst = self + 0x1c8;
+    iter = FIELD(uint32_t, (uint8_t *)head, 0);
+    while (iter != head) {
+        p = (uint32_t *)CALL_THIS(0x4443f0, &iter, &tmp1, 0);
+        CALL_THIS(0x567290, lst, &tmp2, *p);
+    }
+    CALL_CDECL(0x54a2d0, FIELD(uint32_t, lst, 4));
+    FIELD(uint32_t, lst, 4) = 0;
+    FIELD(uint32_t, lst, 8) = 0;
+
+    /* list at 0x1bc */
+    head = FIELD(uint32_t, self, 0x1c0);
+    lst = self + 0x1bc;
+    iter = FIELD(uint32_t, (uint8_t *)head, 0);
+    while (iter != head) {
+        uint32_t cur = iter;
+        iter = FIELD(uint32_t, (uint8_t *)cur, 0);
+        CALL_THIS(0x567290, lst, &tmp1, cur);
+    }
+    CALL_CDECL(0x54a2d0, FIELD(uint32_t, lst, 4));
+    FIELD(uint32_t, lst, 4) = 0;
+    FIELD(uint32_t, lst, 8) = 0;
+
+    CALL_THIS(0x4a6310, self + 0x1a0);
+    CALL_THIS(0x4a9db0, self + 0x120);
+    CALL_THIS(0x4a9db0, self + 0xa0);
+    CALL_THIS(0x4a9db0, self + 0x20);
+    CALL_THIS(0x4a6010, self + 4);
+}

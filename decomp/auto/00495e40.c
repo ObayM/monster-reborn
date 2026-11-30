@@ -1,0 +1,43 @@
+#include "../decomp.h"
+
+/* tree container erase(first, last): clears the whole tree when the range is everything, else erases one by one */
+GAME_FN(0x495e40, THISCALL, uint32_t *, Tree_EraseRange_495e40, (uint8_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
+    uint8_t lock1[4];
+    uint8_t lock2[4];
+    uint32_t tmp[2];
+
+    if (FIELD(uint32_t, self, 0xc) != 0 &&
+        first == FIELD(uint32_t, FIELD(uint32_t, self, 4), 0) &&
+        last == FIELD(uint32_t, self, 4)) {
+        uint32_t p, q, nxt;
+        CALL_THIS(0x5c1e2d, lock1);
+        p = FIELD(uint32_t, FIELD(uint32_t, self, 4), 4);
+        CALL_THIS(0x5c1e2d, lock2);
+        q = p;
+        if (p != GAME_VAR(uint32_t, 0x5f3514)) {
+            do {
+                CALL_THIS(0x495fc0, self, FIELD(uint32_t, q, 8));
+                nxt = FIELD(uint32_t, q, 0);
+                CALL_CDECL(0x54a2d0, p);
+                p = nxt;
+                q = nxt;
+            } while (nxt != GAME_VAR(uint32_t, 0x5f3514));
+        }
+        CALL_THIS(0x5c1ec9, lock2);
+        FIELD(uint32_t, FIELD(uint32_t, self, 4), 4) = GAME_VAR(uint32_t, 0x5f3514);
+        FIELD(uint32_t, self, 0xc) = 0;
+        FIELD(uint32_t, FIELD(uint32_t, self, 4), 0) = FIELD(uint32_t, self, 4);
+        FIELD(uint32_t, FIELD(uint32_t, self, 4), 8) = FIELD(uint32_t, self, 4);
+        *out = FIELD(uint32_t, FIELD(uint32_t, self, 4), 0);
+        CALL_THIS(0x5c1ec9, lock1);
+        return out;
+    }
+
+    while (first != last) {
+        uint32_t old = first;
+        CALL_THIS(0x496460, &first);
+        CALL_THIS(0x495920, self, tmp, old);
+    }
+    *out = first;
+    return out;
+}
