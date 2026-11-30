@@ -86,11 +86,18 @@ static void key_event(int vk, int down) {
 }
 static int g_btn_state;
 static uint32_t g_release_at; static int g_release_x, g_release_y; /* scripted click: button-up follows a little later */
+static uint32_t g_btn_down_at[3], g_key_down_at[256];
 void host_pump_input(void) {
     if (!g_main_hwnd) return;
     /* events from the frontend */
     while (g_shm->in_head != g_shm->in_tail) {
         struct ygo_event e = g_shm->in[g_shm->in_head % YGO_IN_EVENTS];
+        /* the game polls button and key state once a frame, so a quick tap whose release arrives right
+         * behind the press would never be seen: hold the release (and everything after it) for a bit */
+        uint32_t *down = e.type == YEV_MOUSE_BUTTON && e.a >= 0 && e.a < 3 ? &g_btn_down_at[e.a]
+                       : e.type == YEV_KEY && e.a >= 0 && e.a < 256 ? &g_key_down_at[e.a] : NULL;
+        if (down && !e.b && now_ms() - *down < 100) break;
+        if (down && e.b) *down = now_ms();
         g_shm->in_head++;
         switch (e.type) {
         case YEV_MOUSE_MOVE: mouse_msg(0x200, e.a, e.b, g_btn_state); break;

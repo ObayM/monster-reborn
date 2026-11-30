@@ -677,6 +677,10 @@ typedef uint32_t u32;
 #define T10 T9, u32
 #define T11 T10, u32
 #define T12 T11, u32
+#define T13 T12, u32
+#define T14 T13, u32
+#define T15 T14, u32
+#define T16 T15, u32
 #define V0
 #define V1 a[0]
 #define V2 a[0], a[1]
@@ -690,13 +694,20 @@ typedef uint32_t u32;
 #define V10 V9, a[9]
 #define V11 V10, a[10]
 #define V12 V11, a[11]
+#define V13 V12, a[12]
+#define V14 V13, a[13]
+#define V15 V14, a[14]
+#define V16 V15, a[15]
 #define CALLN(CC, n) case n: if (isvoid) { ((void (CC *)(T##n))fn)(V##n); return 0; } return ((u32 (CC *)(T##n))fn)(V##n);
 #define CALLS(CC) switch (n) { CALLN(CC, 0) CALLN(CC, 1) CALLN(CC, 2) CALLN(CC, 3) CALLN(CC, 4) CALLN(CC, 5) CALLN(CC, 6) \
-    CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) }
+    CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) \
+    CALLN(CC, 13) CALLN(CC, 14) CALLN(CC, 15) CALLN(CC, 16) }
 #define CALLS1(CC) switch (n) { CALLN(CC, 1) CALLN(CC, 2) CALLN(CC, 3) CALLN(CC, 4) CALLN(CC, 5) CALLN(CC, 6) \
-    CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) }
+    CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) \
+    CALLN(CC, 13) CALLN(CC, 14) CALLN(CC, 15) CALLN(CC, 16) }
 #define CALLS2(CC) switch (n) { CALLN(CC, 2) CALLN(CC, 3) CALLN(CC, 4) CALLN(CC, 5) CALLN(CC, 6) \
-    CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) }
+    CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) \
+    CALLN(CC, 13) CALLN(CC, 14) CALLN(CC, 15) CALLN(CC, 16) }
 /* calls a host function with n 32-bit arguments (a[0] first) */
 static u32 host_invoke(const void *fn, int conv, int isvoid, int n, const u32 *a) {
     switch (conv) {
@@ -718,7 +729,7 @@ static void host_dispatch(struct cpu *c, uint32_t idx) {
     int n = t->nargs, popped;
     if (n == -2) { rv = raw_wsprintfA(stk); popped = 0; }
     else {
-        if (n < 0 || n > 12) yfatal("interpreter: no usable signature for host call %s", t->name ? t->name : "?");
+        if (n < 0 || n > 16) yfatal("interpreter: no usable signature for host call %s", t->name ? t->name : "?");
         int nreg = t->conv == CONV_THIS ? 1 : t->conv == CONV_FAST ? 2 : 0, ns = n - nreg;
         if (nreg > n) nreg = n, ns = 0;
         if (nreg >= 1) args[0] = c->r[ECX];
