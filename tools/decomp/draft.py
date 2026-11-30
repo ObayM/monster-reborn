@@ -183,14 +183,35 @@ def prompt_for(f, feedback=None, previous=None):
         p += ['', 'Your previous answer:', '```c', previous, '```', '', f'It failed: {feedback}', 'Fix it and answer again with the whole function.']
     return '\n'.join(p)
 
+LLM = 'deepseek'
+ASKS = {'ok': 0, 'down': 0, 'why': ''}
 def ask(prompt):
+    """the model's reply, or None when the backend itself is failing"""
     for attempt in range(3):
-        r = subprocess.run(['use-deepseek', '--no-fallback', '-e', 'high', '-s', SYSTEM, '-'], input=prompt, capture_output=True, text=True, timeout=900)
-        if r.returncode == 0 and r.stdout.strip(): return r.stdout
+        try:
+            if LLM == 'agy':
+                os.makedirs(f'{CACHE}/agy', exist_ok=True)
+                r = subprocess.run(['agy', '-p', SYSTEM + '\n\n---\n\n' + prompt + "\n\nAnswer in this reply, don't use tools or files.",
+                                    '--model', 'gemini-3.8-flash-high', '--mode', 'plan', '--print-timeout', '12m'],
+                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=900, cwd=f'{CACHE}/agy')
+            else:
+                r = subprocess.run(['use-deepseek', '--no-fallback', '-e', 'high', '-s', SYSTEM, '-'], input=prompt, capture_output=True, text=True, timeout=900)
+            if r.returncode == 0 and r.stdout.strip(): ASKS['ok'] += 1; return r.stdout
+            ASKS['why'] = (r.stderr or r.stdout).strip()[-300:]
+        except subprocess.TimeoutExpired: ASKS['why'] = 'timed out'
         time.sleep(10 * (attempt + 1))
-    return ''
+    ASKS['down'] += 1
+    return None
+
+def no_answer(f, reply, why, drafts=None):
+    """a reply without code is the model's fault; no reply at all is the backend's, so try the function again later"""
+    if drafts is not None: drafts.pop(f, None)
+    if reply is not None: return reject(f, why)
+    try: os.remove(f'{AUTO}/{f:08x}.c')
+    except FileNotFoundError: pass
 
 def extract(reply, f):
+    if not reply: return None
     m = re.findall(r'```c\n(.*?)```', reply, re.S)
     code = m[-1] if m else reply
     code = '\n'.join(l for l in code.split('\n') if not re.match(r'\s*#include\s*"', l)).strip()
@@ -251,7 +272,7 @@ def batch(cands, jobs):
         for f, reply in zip(cands, ex.map(lambda f: ask(prompt_for(f)), cands)):
             code = extract(reply, f)
             if code: drafts[f] = code; write(f, code)
-            else: reject(f, 'no usable answer')
+            else: no_answer(f, reply, 'no usable answer')
     for attempt in range(2):
         errs = syntax_check(list(drafts))
         clash = name_clash(set(drafts))
@@ -265,7 +286,7 @@ def batch(cands, jobs):
             for f, reply in zip(list(errs), ex.map(lambda f: ask(prompt_for(f, 'it does not compile:\n' + errs[f], drafts[f])), list(errs))):
                 code = extract(reply, f)
                 if code: drafts[f] = code; write(f, code)
-                else: reject(f, 'no usable answer on retry'); drafts.pop(f, None)
+                else: no_answer(f, reply, 'no usable answer on retry', drafts)
     if not drafts: return 0
     res, out = verify(list(drafts))
     if not res:
@@ -285,7 +306,7 @@ def batch(cands, jobs):
                                                                          '. Check the calling convention, argument count, signedness, widths and every memory write against the disassembly.', drafts[f])), retry)):
                 code = extract(reply, f)
                 if code: drafts[f] = code; write(f, code)
-                else: reject(f, 'no usable answer on retry')
+                else: no_answer(f, reply, 'no usable answer on retry')
         again = [f for f in retry if os.path.exists(f'{AUTO}/{f:08x}.c')]
         errs = syntax_check(again)
         for f in errs: reject(f, 'compile on retry: ' + errs[f].split('\n')[0])
@@ -311,7 +332,9 @@ def main():
     ap.add_argument('--batch', type=int, default=24); ap.add_argument('--max-size', type=int, default=300)
     ap.add_argument('--rounds', type=int, default=1000); ap.add_argument('--jobs', type=int, default=8)
     ap.add_argument('--only'); ap.add_argument('--gate-every', type=int, default=4)
+    ap.add_argument('--llm', choices=['deepseek', 'agy'], default='deepseek')
     a = ap.parse_args()
+    global LLM; LLM = a.llm
     cov = covered()
     total = 0
     for rnd in range(a.rounds):
@@ -327,8 +350,15 @@ def main():
             if uses_x87_seh_mmx(func_asm(f)): reject(f, 'uses x87/MMX or fs (skipped for now)'); continue
             cands.append(f)
         if not cands: log('nothing left'); break
+        ASKS.update(ok=0, down=0)
         n = batch(cands, a.jobs); total += n
         log(f'round {rnd}: kept {n}, {total} this run')
+        if ASKS['down'] > ASKS['ok']:
+            log('the model backend is not answering, stopping:', ASKS['why'])
+            if n:
+                subprocess.run(['git', 'add', 'decomp/auto', 'tools/decomp/rejected.txt'], cwd=ROOT)
+                subprocess.run(['git', 'commit', '-qm', 'more decomp'], cwd=ROOT)
+            break
         if n:
             subprocess.run(['git', 'add', 'decomp/auto', 'tools/decomp/rejected.txt'], cwd=ROOT)
             subprocess.run(['git', 'commit', '-qm', 'more decomp'], cwd=ROOT)
