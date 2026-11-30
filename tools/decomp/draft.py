@@ -368,9 +368,35 @@ def stage(a):
                 log('the model backend is not answering, stopping:', ASKS['why']); os._exit(3)
     log('drafting done')
 
+def restage(a):
+    """second drafts for the ones an orb turned down: RESULTS lines "FAIL addr why" / "COMPILE addr error" from --stage drafts in DRAFTS"""
+    out = a.stage; os.makedirs(out, exist_ok=True)
+    todo = {}
+    for l in open(a.retry):
+        m = re.match(r'(FAIL|COMPILE|NOCOV) ([0-9a-f]{8}) ?(.*)', l.strip())
+        if m and m.group(1) != 'NOCOV': todo[int(m.group(2), 16)] = (m.group(1), m.group(3))
+    todo = {f: v for f, v in todo.items() if not os.path.exists(f'{out}/{f:08x}.c')}
+    log(f'redrafting {len(todo)} into {out}')
+    def one(f):
+        kind, why = todo[f]
+        prev = open(f'{a.drafts}/{f:08x}.c').read().replace('#include "../decomp.h"\n\n', '')
+        fb = ('it does not compile:\n' + why if kind == 'COMPILE' else
+              'replaying the game with it gives different results than the original: ' + why +
+              '. Check the calling convention, argument count, signedness, widths and every memory write against the disassembly.')
+        reply = ask(prompt_for(f, fb, prev), 'high')
+        code = extract(reply, f)
+        if code: open(f'{out}/{f:08x}.c', 'w').write(f'#include "../decomp.h"\n\n{code}\n')
+        return f, code is not None
+    n = 0
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        for fut in cf.as_completed([ex.submit(one, f) for f in todo]):
+            n += 1
+            if n % 50 == 0: log(f'{n}/{len(todo)} redrafted')
+    log('redrafting done')
+
 def gate():
     """the whole suite with every decompiled function in at once"""
-    out = magic('make build/ygocore 2>&1 | grep -E "error" | head; tools/test/run_suite.sh -j 3 -m compare /root/yugioh/lr2 tests/suite.txt build/dc/gate', 7200)
+    out = magic('make build/ygocore 2>&1 | grep -E "error" | head; nice -n 10 tools/decomp/gate.sh', 7200)
     bad = [l for l in out.split('\n') if l.startswith(('FAIL', 'ERROR'))]
     return not bad, bad
 
@@ -381,9 +407,10 @@ def main():
     ap.add_argument('--only'); ap.add_argument('--gate-every', type=int, default=4)
     ap.add_argument('--llm', choices=['deepseek', 'agy', 'claude'], default='deepseek'); ap.add_argument('--model', default='sonnet')
     ap.add_argument('--stage', help='only draft everything left into this folder')
+    ap.add_argument('--retry', help='with --stage: orb results to redraft the failures of'); ap.add_argument('--drafts', default='build/dc/drafts')
     a = ap.parse_args()
     global LLM, CLAUDE_MODEL; LLM = a.llm; CLAUDE_MODEL = a.model
-    if a.stage: return stage(a)
+    if a.stage: return restage(a) if a.retry else stage(a)
     cov = covered()
     total = 0
     for rnd in range(a.rounds):
