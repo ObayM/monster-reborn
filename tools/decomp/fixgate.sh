@@ -22,7 +22,8 @@ for round in 1 2 3 4 5 6 7 8; do
     [ -z "$fails" ] && exit 0
     c=$(for x in $order; do echo "$fails" | grep -qx $x && { echo $x; break; }; done)
     why=$(echo "$out" | awk -v c=$c '$1 == "FAIL" && $2 == c' | cut -d' ' -f3-)
-    all=$( (ls decomp/auto | cut -c1-8; grep -ho 'GAME_FN(0x[0-9a-f]*' decomp/*.c | sed 's/GAME_FN(0x/00/' | cut -c1-8) | tr '\n' ' ')
+    # hand-written ones first: the bisect trusts what comes first and blames what comes after
+    all=$( (grep -ho 'GAME_FN(0x[0-9a-f]*' decomp/*.c | sed 's/GAME_FN(0x/00/' | cut -c1-8; ls decomp/auto | cut -c1-8) | tr '\n' ' ')
     bad=$(job bisect "nice -n 10 tools/decomp/bisect.sh $c $all")
     echo "$(date +%T) bisect $c: $(echo $bad)"
     culprits=$(echo "$bad" | awk '/^BAD/{print $2} /^PAIR/ && NF == 3 {print $2; print $3}')
