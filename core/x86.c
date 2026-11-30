@@ -221,6 +221,19 @@ HOT void decode_modrm(struct cpu *c, const struct dins *d, struct modrm *m) {
 }
 HOT uint32_t rm_get(struct cpu *c, struct modrm *m, int sz) { return m->mod == 3 ? getr(c, m->rm, sz) : rdsz(m->a, sz); }
 HOT void rm_set(struct cpu *c, struct modrm *m, uint32_t v, int sz) { if (m->mod == 3) setr(c, m->rm, v, sz); else wrsz(m->a, v, sz); }
+/* Hot inner loops of game functions not decompiled yet, run natively under the interpreter. Each one
+ * must leave registers, memory and flags exactly as the original loop does, and set eip to its exit. */
+static void loop_4adb27(struct cpu *c) {      /* blitter row copy, 16 bytes per pass */
+    uint32_t s = c->r[EAX], d = c->r[ECX], n = c->r[ESI], v = c->r[EDX];
+    do { for (int i = 0; i < 16; i += 4) { v = rd32(s + i); wr32(d + i, v); } s += 16; d += 16; } while (--n);
+    c->r[EAX] = s; c->r[ECX] = d; c->r[ESI] = 0; c->r[EDX] = v;
+    setlazy(c, L_DEC, 1, 1, 0, 4); c->lcf = d < 16;
+    c->eip = 0x4adb46;
+}
+static const struct { uint32_t at; void (*fn)(struct cpu *); } g_loops[] = {
+    { 0x4adb27, loop_4adb27 },
+};
+
 static int decode(uint32_t eip, struct dins *d) {
     const uint8_t *p0 = PTR(eip), *p = p0;
     memset(d, 0, sizeof *d);
@@ -236,6 +249,8 @@ static int decode(uint32_t eip, struct dins *d) {
         }
         break;
     }
+    for (unsigned i = 0; i < sizeof g_loops / sizeof *g_loops; i++)
+        if (g_loops[i].at == eip) { d->op = 0xf1; d->imm = i; return 0; }
     uint8_t op = *p++;
     int modrm = 0, isz = 0, isz2 = 0;
     d->op = op;
@@ -959,6 +974,7 @@ HOT void step(struct cpu *c) {
     case 0xe8: push(c, c->eip); c->eip += d->imm; break;
     case 0xe9: c->eip += d->imm; break;
     case 0xeb: c->eip += (int8_t)d->imm; break;
+    case 0xf1: g_loops[d->imm].fn(c); break;
     case 0xf4: bad(c, "hlt");
     case 0xf5: c->fl = flags(c) ^ CF; break;
     case 0xf6: case 0xf7: {

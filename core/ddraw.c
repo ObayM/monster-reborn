@@ -50,9 +50,15 @@ static void present(struct dds *s) {
     if (s->bpp == 32) {
         for (int y = 0; y < s->h && y < SCREEN_H; y++) memcpy(g_screen + y * SCREEN_W, s->bits + (size_t)y * s->pitch, (s->w < SCREEN_W ? s->w : SCREEN_W) * 4);
     } else if (s->bpp == 16) {
+        static uint32_t *lut;
+        if (!lut) {
+            lut = (malloc)(65536 * 4);
+            for (unsigned p = 0; p < 65536; p++) lut[p] = ((p >> 11) * 255 / 31) << 16 | (((p >> 5) & 63) * 255 / 63) << 8 | ((p & 31) * 255 / 31);
+        }
+        int w = s->w < SCREEN_W ? s->w : SCREEN_W;
         for (int y = 0; y < s->h && y < SCREEN_H; y++) {
             uint16_t *src = (uint16_t *)(s->bits + (size_t)y * s->pitch); uint32_t *dst = g_screen + y * SCREEN_W;
-            for (int x = 0; x < s->w && x < SCREEN_W; x++) { uint16_t p = src[x]; dst[x] = ((p >> 11) * 255 / 31) << 16 | (((p >> 5) & 63) * 255 / 63) << 8 | ((p & 31) * 255 / 31); }
+            for (int x = 0; x < w; x++) dst[x] = lut[src[x]];
         }
     }
     gdi_present_screen();
