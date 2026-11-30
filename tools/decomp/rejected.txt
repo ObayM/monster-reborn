@@ -19,3 +19,7 @@
 0048e930 quit trace differs at present 1 of 592
 0045ce40 quit trace differs at present 1 of 592
 00565260 quit trace differs at present 1 of 592
+005c3def uses x87/MMX or fs (skipped for now)
+0045d290 no usable answer on retry
+0055dd90 no usable answer on retry
+00495530 quit trace differs at present 1 of 592
