@@ -1,0 +1,155 @@
+import { dbGetAll, dbReplaceAll, dbClear } from './savedb.js';
+
+const $ = (id) => document.getElementById(id);
+const W = 800, H = 600, PIX = 81952;
+const canvas = $('screen'), ctx = canvas.getContext('2d', { alpha: false });
+const img = ctx.createImageData(W, H), out32 = new Uint32Array(img.data.buffer);
+let worker, shm = null, u32, i32, px, rightNext = false;
+
+const opts = (() => { try { return JSON.parse(localStorage.getItem('ygo-opts')) || {}; } catch (e) { return {}; } })();
+$('fast').checked = !!opts.fast;
+
+fetch('game/files.txt').then((r) => r.text()).then((t) => {
+  const decks = t.split('\n').map((l) => l.split('\t')[1]).filter((p) => p && /^Here are some Decks\/.*\.ydc$/i.test(p))
+    .map((p) => p.slice(20)).sort();
+  for (const d of decks) {
+    const o = document.createElement('option');
+    o.value = d; o.textContent = d.replace(/\.ydc$/i, '').replace(/_/g, ' ');
+    $('deck').append(o);
+  }
+}).catch(() => {});
+
+function setStatus(t) { $('status').textContent = t; }
+if (!self.crossOriginIsolated) setStatus('This page needs cross-origin isolation (COOP/COEP headers) to run.');
+
+$('play').onclick = async () => {
+  if (!self.crossOriginIsolated) return;
+  const o = { fast: $('fast').checked, deck: $('deck').value };
+  try { localStorage.setItem('ygo-opts', JSON.stringify({ fast: o.fast })); } catch (e) {}
+  $('play').disabled = true;
+  setStatus('Downloading game data…');
+  const audio = new AudioContext({ sampleRate: 44100, latencyHint: 'interactive' });
+  await audio.audioWorklet.addModule('audio.js');
+  worker = new Worker('game-worker.js', { type: 'module' });
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === 'status') setStatus(m.text + '…');
+    else if (m.type === 'shm') {
+      shm = m.addr; u32 = new Uint32Array(m.buffer); i32 = new Int32Array(m.buffer);
+      px = new Uint32Array(m.buffer, shm + PIX, W * H);
+      const node = new AudioWorkletNode(audio, 'ygo-audio', { outputChannelCount: [2], processorOptions: { buffer: m.buffer, addr: shm } });
+      node.connect(audio.destination);
+      document.body.classList.add('playing');
+      requestAnimationFrame(frame);
+    } else if (m.type === 'exit') { setStatus('The game has closed. Reload the page to play again.'); document.body.classList.remove('playing'); }
+    else if (m.type === 'error') { setStatus('Something went wrong: ' + m.text); document.body.classList.remove('playing'); console.error(m.text); }
+  };
+  worker.postMessage({ type: 'start', ...o });
+  audio.resume();
+};
+
+let seen = -1;
+function frame() {
+  const seq = Atomics.load(u32, (shm + 4) >> 2);
+  if (seq !== seen) {
+    seen = seq;
+    for (let i = 0; i < W * H; i++) { const p = px[i]; out32[i] = 0xff000000 | (p & 0xff) << 16 | (p & 0xff00) | (p >> 16) & 0xff; }
+    ctx.putImageData(img, 0, 0);
+  }
+  canvas.style.cursor = u32[(shm + 8) >> 2] ? 'default' : 'none';
+  requestAnimationFrame(frame);
+}
+
+function push(type, a, b, c) {
+  if (!shm) return;
+  const head = Atomics.load(u32, (shm + 16) >> 2), tail = Atomics.load(u32, (shm + 20) >> 2);
+  const used = (tail - head) >>> 0;
+  if (used >= 1024 || (type === 1 && used >= 960)) return;
+  const e = (shm + 24 + (tail % 1024) * 16) >> 2;
+  i32[e] = type; i32[e + 1] = a; i32[e + 2] = b; i32[e + 3] = c;
+  Atomics.store(u32, (shm + 20) >> 2, (tail + 1) >>> 0);
+}
+function pos(e) {
+  const r = canvas.getBoundingClientRect();
+  return [Math.max(0, Math.min(W - 1, Math.round((e.clientX - r.left) * W / r.width))),
+          Math.max(0, Math.min(H - 1, Math.round((e.clientY - r.top) * H / r.height)))];
+}
+const btnOf = (e) => (e.pointerType !== 'mouse' && rightNext) ? 1 : e.button === 2 ? 1 : e.button === 1 ? 2 : 0;
+const downBtn = new Map();
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+  const [x, y] = pos(e), b = btnOf(e);
+  downBtn.set(e.pointerId, b);
+  push(1, x, y, 0); push(2, b, 1, (y << 16) | x);
+});
+canvas.addEventListener('pointermove', (e) => { const [x, y] = pos(e); push(1, x, y, 0); });
+const up = (e) => {
+  if (!downBtn.has(e.pointerId)) return;
+  const [x, y] = pos(e), b = downBtn.get(e.pointerId);
+  downBtn.delete(e.pointerId);
+  push(1, x, y, 0); push(2, b, 0, (y << 16) | x);
+  if (b === 1 && e.pointerType !== 'mouse') { rightNext = false; $('rclick').classList.remove('on'); }
+};
+canvas.addEventListener('pointerup', up);
+canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+const VK = { Enter: 0x0d, NumpadEnter: 0x0d, Escape: 0x1b, Space: 0x20, Backspace: 0x08, Tab: 0x09, ArrowLeft: 0x25, ArrowUp: 0x26,
+  ArrowRight: 0x27, ArrowDown: 0x28, ShiftLeft: 0x10, ShiftRight: 0x10, ControlLeft: 0x11, ControlRight: 0x11, AltLeft: 0x12,
+  AltRight: 0x12, Delete: 0x2e, Insert: 0x2d, Home: 0x24, End: 0x23, PageUp: 0x21, PageDown: 0x22, Minus: 0xbd, Period: 0xbe,
+  Comma: 0xbc, Equal: 0xbb, Numpad0: 0x60 };
+function vk(code) {
+  let m;
+  if ((m = /^Key([A-Z])$/.exec(code))) return m[1].charCodeAt(0);
+  if ((m = /^Digit(\d)$/.exec(code))) return 0x30 + +m[1];
+  if ((m = /^Numpad([1-9])$/.exec(code))) return 0x60 + +m[1];
+  if ((m = /^F(\d+)$/.exec(code)) && +m[1] <= 12) return 0x6f + +m[1];
+  return VK[code] || 0;
+}
+for (const t of ['keydown', 'keyup']) addEventListener(t, (e) => {
+  if (!shm || e.target.tagName === 'SELECT') return;
+  if (e.code === 'F11') return;
+  const k = vk(e.code);
+  if (!k) return;
+  e.preventDefault();
+  if (t === 'keydown' && e.repeat) return;
+  push(3, k, t === 'keydown' ? 1 : 0, 0);
+});
+
+$('full').onclick = () => {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+};
+$('rclick').onclick = () => { rightNext = !rightNext; $('rclick').classList.toggle('on', rightNext); };
+
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+$('export').onclick = async () => {
+  if (worker && shm) await new Promise((res) => { const h = (e) => { if (e.data.type === 'synced') { worker.removeEventListener('message', h); res(); } }; worker.addEventListener('message', h); worker.postMessage({ type: 'sync' }); });
+  const files = Object.fromEntries((await dbGetAll()).map(([p, d]) => [p, b64(d)]));
+  if (!Object.keys(files).length) { setStatus('No save yet. Play a bit first.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ game: 'monster-reborn', version: 1, files })], { type: 'application/json' }));
+  a.download = `legend-reborn-save-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('import').onclick = () => $('importfile').click();
+$('importfile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.game !== 'monster-reborn' || !j.files) throw new Error('not a save file from this page');
+    if (!confirm('Replace your current save with this one?')) return;
+    if (worker) worker.terminate();
+    await dbReplaceAll(Object.entries(j.files).map(([p, d]) => [p, unb64(d)]));
+    location.reload();
+  } catch (err) { setStatus('Could not import: ' + err.message); }
+};
+$('reset').onclick = async () => {
+  if (!confirm('Delete your save and start over? Export it first if you want to keep it.')) return;
+  if (worker) worker.terminate();
+  await dbClear();
+  location.reload();
+};

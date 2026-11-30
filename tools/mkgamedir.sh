@@ -7,6 +7,6 @@ rm -rf "$DST"; mkdir -p "$DST"
 for f in "$SRC"/*; do
     case "$(basename "$f")" in
         _drive_c|deck.ydc|registry.txt|Region.dat) cp -r "$f" "$DST/" ;;
-        *) ln -s "$f" "$DST/" ;;
+        *) if [ -d "$f" ]; then cp -rs "$f" "$DST/"; else ln -s "$f" "$DST/"; fi ;;   # real dirs: emscripten's node fs can't opendir a symlink
     esac
 done

@@ -57,6 +57,12 @@ void *win_find_export(const char *dll, const char *name);
 extern int g_trace;
 void ylog(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 _Noreturn void yfatal(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#define host_exit(c) (emscripten_force_exit(c), _exit(c))   /* plain _exit leaves the other threads running */
+#else
+#define host_exit(c) _exit(c)
+#endif
 #define TRACE(...) do { if (g_trace) ylog(__VA_ARGS__); } while (0)
 #define STUB(...) ylog("stub: " __VA_ARGS__)
 

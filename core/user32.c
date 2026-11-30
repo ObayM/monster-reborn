@@ -99,7 +99,7 @@ WAPI("user32.dll", LRESULT, DefWindowProcA, (HWND h, UINT m, WPARAM w, LPARAM l)
 WAPI("user32.dll", LRESULT, CallWindowProcA, (WNDPROC p, HWND h, UINT m, WPARAM w, LPARAM l)) { return p ? GCALL(CONV_STD, p, h, m, w, l) : 0; }
 
 /* ---------------- windows ---------------- */
-WAPI("user32.dll", WORD, RegisterClassExA, (const DWORD *wc)) {
+WAPI("user32.dll", DWORD, RegisterClassExA, (const DWORD *wc)) {   /* an ATOM, zero-extended as on Windows */
     /* WNDCLASSEXA: cbSize, style, lpfnWndProc, cbClsExtra, cbWndExtra, hInstance, hIcon, hCursor, hbrBackground, lpszMenuName, lpszClassName, hIconSm */
     for (int i = 0; i < 16; i++) if (!g_classes[i].name[0]) {
         strncpy(g_classes[i].name, (const char *)wc[10], 63);
@@ -124,9 +124,13 @@ WAPI("user32.dll", HWND, CreateWindowExA, (DWORD ex, const char *cls, const char
     HWND hwnd = HWND_OF(i);
     if (!g_main_hwnd) g_main_hwnd = hwnd;
     ylog("CreateWindowExA(class=%s, title=%s, %dx%d style=%08x) -> %p", c->name, title ? title : "", w, h, style, hwnd);
-    uint32_t cs[12] = { (uint32_t)param, (uint32_t)inst, (uint32_t)menu, (uint32_t)parent, h, w, y, x, style, (uint32_t)title, (uint32_t)cls, ex };
+    /* CREATESTRUCT goes in the game heap: the game may keep its address */
+    uint32_t *cs = malloc(48), v[12] = { (uint32_t)param, (uint32_t)inst, (uint32_t)menu, (uint32_t)parent, h, w, y, x, style, (uint32_t)title, (uint32_t)cls, ex };
+    memcpy(cs, v, sizeof v);
     if (!send(hwnd, WM_NCCREATE, 0, (LPARAM)cs)) { ylog("WM_NCCREATE refused"); }
-    if (send(hwnd, WM_CREATE, 0, (LPARAM)cs) == -1) { win->used = 0; return NULL; }
+    LRESULT r = send(hwnd, WM_CREATE, 0, (LPARAM)cs);
+    free(cs);
+    if (r == -1) { win->used = 0; return NULL; }
     if (style & 0x10000000 /*WS_VISIBLE*/) { win->shown = 1; send(hwnd, WM_ACTIVATEAPP, 1, 0); send(hwnd, WM_ACTIVATE, 1, 0); send(hwnd, WM_SETFOCUS, 0, 0); }
     return hwnd;
 }

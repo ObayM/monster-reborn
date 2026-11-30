@@ -8,9 +8,17 @@
 #define STBTT_STATIC
 #include "../third_party/stb_truetype.h"
 
+#ifdef __EMSCRIPTEN__
+static const unsigned char font_regular[] = {
+#embed FONT_REGULAR
+}, font_bold[] = {
+#embed FONT_BOLD
+};
+#else
 __asm__(".section .rodata\n.balign 16\n.global font_regular\nfont_regular:\n.incbin \"" FONT_DIR "/LiberationSans-Regular.ttf\"\n"
         ".balign 16\n.global font_bold\nfont_bold:\n.incbin \"" FONT_DIR "/LiberationSans-Bold.ttf\"\n.previous");
 extern const unsigned char font_regular[], font_bold[];
+#endif
 
 uint32_t *g_screen;   /* in the game heap: the screen DC hands it out */
 void screen_init(void) { if (!g_screen) g_screen = calloc(SCREEN_W * SCREEN_H, 4); }

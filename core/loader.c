@@ -4,12 +4,14 @@
 #include "win.h"
 #include <stdarg.h>
 #include <sys/mman.h>
-#include <sys/syscall.h>
-#include <asm/ldt.h>
 #include <unistd.h>
 #include <pthread.h>
 #include <signal.h>
+#ifdef __i386__
+#include <sys/syscall.h>
+#include <asm/ldt.h>
 #include <ucontext.h>
+#endif
 #include <time.h>
 #include <strings.h>
 
@@ -35,7 +37,7 @@ _Noreturn void yfatal(const char *fmt, ...) {
     va_end(ap);
     fflush(stderr);
     det_trace_flush();
-    _exit(70);
+    host_exit(70);
 }
 
 uint32_t now_ms(void) {
@@ -88,8 +90,12 @@ TEB *teb_create(void *slot, int det_idx) {
     t->seh = (void *)-1; t->self = t; t->peb = g_peb;
     t->stack_base = GUEST_STACK_TOP(slot); t->stack_limit = slot;
     if (g_det) { t->pid = DET_PID; t->tid = DET_TID(det_idx); }
-    else { t->pid = getpid(); t->tid = syscall(SYS_gettid); }
+    else {
+        static uint32_t next_tid = 0x100;
+        t->pid = 0x40; t->tid = __atomic_add_fetch(&next_tid, 4, __ATOMIC_RELAXED);
+    }
     t_teb = t;
+#ifdef __i386__
     struct user_desc ud = {0};
     ud.entry_number = g_fs_entry; ud.base_addr = (uint32_t)t; ud.limit = sizeof(TEB) - 1;
     ud.seg_32bit = 1; ud.useable = 1;
@@ -97,11 +103,13 @@ TEB *teb_create(void *slot, int det_idx) {
     g_fs_entry = ud.entry_number;
     uint16_t sel = (ud.entry_number << 3) | 3;
     __asm__ volatile("movw %0, %%fs" :: "r"(sel));
+#endif
     return t;
 }
 void set_last_error(DWORD e) { cur_teb()->last_error = e; }
 
 /* ---------------- crash reporting ---------------- */
+#ifdef __i386__
 static void crash_handler(int sig, siginfo_t *si, void *uc_) {
     ucontext_t *uc = uc_;
     greg_t *r = uc->uc_mcontext.gregs;
@@ -115,8 +123,9 @@ static void crash_handler(int sig, siginfo_t *si, void *uc_) {
         if (sp[i] >= 0x401000 && sp[i] < 0x5da000) { fprintf(stderr, " %08x", sp[i]); n++; }
     fputc('\n', stderr);
     det_trace_flush();
-    _exit(71);
+    host_exit(71);
 }
+#endif
 
 /* ---------------- PE loading ---------------- */
 #pragma pack(push, 1)
@@ -144,8 +153,14 @@ static void load_pe(const char *path) {
     NT_HDR *nt = (NT_HDR *)(file + dos->lfanew);
     if (dos->magic != 0x5a4d || nt->sig != 0x4550 || nt->machine != 0x14c) yfatal("not a 32-bit PE");
     g_image_size = nt->imagesize;
+    if (nt->imagebase + g_image_size > THUNK_BASE) yfatal("image does not fit below the thunks");
+#ifdef __EMSCRIPTEN__
+    g_image = (uint8_t *)(uintptr_t)nt->imagebase;   /* linear memory below GLOBAL_BASE is reserved for the game */
+    memset(g_image, 0, g_image_size);
+#else
     g_image = mmap((void *)nt->imagebase, g_image_size, PROT_READ | PROT_WRITE | PROT_EXEC,
                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+#endif
     if (g_image != (void *)nt->imagebase) yfatal("cannot map image at %08x", nt->imagebase);
     memcpy(g_image, file, nt->hdrsize);
     SEC_HDR *sec = (SEC_HDR *)((uint8_t *)&nt->omagic + nt->optsz);
@@ -181,7 +196,7 @@ void *pe_resource_root(void) {
     return nt->dirs[2].rva ? g_image + nt->dirs[2].rva : NULL;
 }
 
-__attribute__((noreturn, used)) static void entry_returned(void) { ylog("entry point returned"); det_trace_flush(); fflush(NULL); _exit(0); }
+__attribute__((noreturn, used)) static void entry_returned(void) { ylog("entry point returned"); det_trace_flush(); fflush(NULL); host_exit(0); }
 
 int main(int argc, char **argv) {
     const char *tr = getenv("YGO_TRACE");
@@ -196,15 +211,20 @@ int main(int argc, char **argv) {
         }
     if (chdir(g_game_dir)) yfatal("chdir");
     now_ms();
+#ifdef __i386__
     struct sigaction sa = {0};
     sa.sa_sigaction = crash_handler; sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
     static uint8_t altstack[65536];
     stack_t ss = { .ss_sp = altstack, .ss_size = sizeof altstack };
     sigaltstack(&ss, NULL);
     sigaction(SIGSEGV, &sa, NULL); sigaction(SIGILL, &sa, NULL); sigaction(SIGFPE, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
+#endif
 
     if (getenv("YGO_DET") && atoi(getenv("YGO_DET"))) det_init();
-    if (getenv("YGO_INTERP") && atoi(getenv("YGO_INTERP"))) { g_interp = 1; interp_init(); ylog("running game code in the interpreter"); }
+#ifdef __i386__
+    if (getenv("YGO_INTERP") && atoi(getenv("YGO_INTERP")))
+#endif
+    { g_interp = 1; interp_init(); ylog("running game code in the interpreter"); }
     det_trace_init();
     host_init();
     thunks_init();
@@ -214,7 +234,9 @@ int main(int argc, char **argv) {
     /* the game runs on a fixed-address stack, so nothing about this process leaks into game memory */
     uint8_t *stk = ystack_alloc();
     teb_create(stk, 0);
+#ifdef __i386__
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); }
+#endif
     ylog("jumping to entry point %08x", g_entry);
     guest_start(g_entry, 0, (uint32_t)GUEST_STACK_TOP(stk) - 64);
     entry_returned();

@@ -22,8 +22,12 @@ static struct lfree *g_large;     /* address-ordered free list of large spans */
 static pthread_mutex_t g_mlock = PTHREAD_MUTEX_INITIALIZER;
 
 static void region_init(void) {
+#ifdef __EMSCRIPTEN__
+    g_base = (uint8_t *)REGION_BASE;
+#else
     g_base = mmap((void *)REGION_BASE, REGION_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC,
                   MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
+#endif
     if (g_base != (void *)REGION_BASE) yfatal("cannot map the game heap at %08x", REGION_BASE);
     g_top = g_base; g_end = g_base + REGION_SIZE;
 }
@@ -129,8 +133,12 @@ static uint8_t *g_stacks; static int g_stack_used[STACK_SLOTS];
 void *ystack_alloc(void) {
     pthread_mutex_lock(&g_mlock);
     if (!g_stacks) {
+#ifdef __EMSCRIPTEN__
+        g_stacks = (uint8_t *)STACK_BASE;
+#else
         g_stacks = mmap((void *)STACK_BASE, STACK_SLOT * STACK_SLOTS, PROT_READ | PROT_WRITE | PROT_EXEC,
                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
+#endif
         if (g_stacks != (void *)STACK_BASE) yfatal("cannot map thread stacks at %08x", STACK_BASE);
     }
     int i = 0; while (i < STACK_SLOTS && g_stack_used[i]) i++;

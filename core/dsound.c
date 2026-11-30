@@ -21,7 +21,7 @@ struct dsb {
     int primary;
     WORD channels, bits; DWORD rate, freq;
     struct sdata *data;
-    double pos;                      /* play cursor in sample frames */
+    double pos __attribute__((aligned(8)));   /* play cursor in sample frames; 8-aligned so the layout is the same on wasm */
     int playing, looping;
     LONG volume, pan;
     struct notify *notes; int nnotes;

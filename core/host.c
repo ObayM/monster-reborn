@@ -6,6 +6,9 @@
 #include <pthread.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_STATIC
 #include "../third_party/stb_image_write.h"
@@ -33,7 +36,14 @@ static void dump_png(const char *name) {
 }
 void host_init(void) {
     const char *fd = getenv("YGO_SHM_FD");
+#ifdef __EMSCRIPTEN__
+    /* the page reads frames and audio and writes input straight into this block of linear memory */
+    g_shm = &g_local; g_shm->magic = YGO_SHM_MAGIC;
+    MAIN_THREAD_ASYNC_EM_ASM({ if (Module.onShm) Module.onShm($0); }, g_shm);
+    if (0) {
+#else
     if (fd) {
+#endif
         g_shm = mmap(NULL, sizeof *g_shm, PROT_READ | PROT_WRITE, MAP_SHARED, atoi(fd), 0);
         if (g_shm == MAP_FAILED || g_shm->magic != YGO_SHM_MAGIC) yfatal("bad shared memory from frontend");
     } else {
@@ -129,7 +139,7 @@ void host_pump_input(void) {
             pthread_mutex_unlock(&g_plock);
             ylog("STAT frames=%u hash=%08x changed=%.1f%% avg=(%u,%u,%u)", g_frames, h, changed * 100.0 / (YGO_W * YGO_H), (unsigned)(r / (YGO_W * YGO_H)), (unsigned)(g / (YGO_W * YGO_H)), (unsigned)(b / (YGO_W * YGO_H)));
         }
-        else if (!strcmp(e->cmd, "quit")) { ylog("script quit after %u presented frames", g_frames); det_trace_flush(); fflush(NULL); _exit(0); }
+        else if (!strcmp(e->cmd, "quit")) { ylog("script quit after %u presented frames", g_frames); det_trace_flush(); fflush(NULL); host_exit(0); }
     }
 }
 int host_audio_space(void) { return YGO_AUDIO_FRAMES - (int)(g_shm->au_write - g_shm->au_read); }

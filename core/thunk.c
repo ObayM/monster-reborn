@@ -135,8 +135,12 @@ static _Noreturn void CDECL thunk_unimpl(uint32_t idx) {
 
 static void map_thunks(void) {
     if (g_tmem) return;
+#ifdef __EMSCRIPTEN__
+    g_tmem = (uint8_t *)THUNK_BASE;
+#else
     g_tmem = mmap((void *)THUNK_BASE, THUNK_MAX * THUNK_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC,
                   MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+#endif
     if (g_tmem != (void *)THUNK_BASE) yfatal("cannot map thunks at %08x", THUNK_BASE);
     memset(g_tmem, 0xcc, THUNK_MAX * THUNK_SIZE);
     uint8_t *p = g_tmem + TRAP_IDX * THUNK_SIZE;
@@ -206,10 +210,14 @@ void **guest_vtbl(void **host, int n) {
 /* ---- host -> game ---- */
 uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) {
     if (g_interp) return interp_call(fn, conv, n, args);
+#ifndef __i386__
+    yfatal("native game code needs the x86 build");
+#else
     int nreg = conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0;
     if (nreg > n) nreg = n;
     uint32_t ecx = nreg > 0 ? args[0] : 0, edx = nreg > 1 ? args[1] : 0;
     return (uint32_t)native_guest_call(fn, ecx, edx, n - nreg, args + nreg);
+#endif
 }
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top) {
     cur_teb()->guest_sp = stack_top;

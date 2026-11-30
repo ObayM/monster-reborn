@@ -41,7 +41,7 @@ static inline void wr64(uint32_t a, uint64_t v) { memcpy(PTR(a), &v, 8); }
 static inline uint32_t rdsz(uint32_t a, int sz) { return sz == 4 ? rd32(a) : sz == 2 ? rd16(a) : rd8(a); }
 static inline void wrsz(uint32_t a, uint32_t v, int sz) { if (sz == 4) wr32(a, v); else if (sz == 2) wr16(a, v); else wr8(a, v); }
 static inline uint32_t mask(int sz) { return sz == 4 ? 0xffffffffu : sz == 2 ? 0xffff : 0xff; }
-static inline uint32_t signbit(int sz) { return sz == 4 ? 0x80000000u : sz == 2 ? 0x8000 : 0x80; }
+static inline uint32_t topbit(int sz) { return sz == 4 ? 0x80000000u : sz == 2 ? 0x8000 : 0x80; }
 static inline int32_t sext(uint32_t v, int sz) { return sz == 4 ? (int32_t)v : sz == 2 ? (int16_t)v : (int8_t)v; }
 
 static inline void push(struct cpu *c, uint32_t v) { c->r[ESP] -= 4; wr32(c->r[ESP], v); }
@@ -63,7 +63,7 @@ HOT void setr(struct cpu *c, int i, uint32_t v, int sz) {
 static inline int parity(uint32_t v) { return !__builtin_parity(v & 0xff); }
 static uint32_t flags(struct cpu *c) {
     if (c->lop == L_NONE) return c->fl;
-    uint32_t sb = signbit(c->lsz), a = c->la, b = c->lb, r = c->lr, cf = 0, of = 0, af = 0;
+    uint32_t sb = topbit(c->lsz), a = c->la, b = c->lb, r = c->lr, cf = 0, of = 0, af = 0;
     switch (c->lop) {
     case L_ADD: cf = r < a; of = ((a ^ r) & (b ^ r) & sb) != 0; af = (a ^ b ^ r) & 0x10; break;
     case L_ADC: cf = c->lcf ? r <= a : r < a; of = ((a ^ r) & (b ^ r) & sb) != 0; af = (a ^ b ^ r) & 0x10; break;
@@ -108,7 +108,7 @@ HOT int cond(struct cpu *c, int cc) {
         case 7: r = sext(a, c->lsz) <= sext(b, c->lsz); return r ^ (cc & 1);
         }
     } else if (c->lop == L_LOGIC) {
-        uint32_t v = c->lr, sb = signbit(c->lsz);
+        uint32_t v = c->lr, sb = topbit(c->lsz);
         switch (cc >> 1) {
         case 0: case 1: r = 0; return r ^ (cc & 1);
         case 2: r = v == 0; return r ^ (cc & 1);
@@ -156,13 +156,13 @@ static void setfl(struct cpu *c, uint32_t r, int sz, int cf, int of) {
     if (cf) f |= CF;
     if (parity(r)) f |= PF;
     if (!r) f |= ZF;
-    if (r & signbit(sz)) f |= SF;
+    if (r & topbit(sz)) f |= SF;
     if (of) f |= OF;
     c->fl = f;
 }
 static uint32_t shift(struct cpu *c, int op, uint32_t v, unsigned cnt, int sz) {
     int bits = sz * 8;
-    uint32_t m = mask(sz), sb = signbit(sz), r;
+    uint32_t m = mask(sz), sb = topbit(sz), r;
     cnt &= 31;
     if (!cnt) return v;
     v &= m;
@@ -401,7 +401,7 @@ static double ld80(uint32_t a) {
     return se & 0x8000 ? -v : v;
 }
 static void st80(uint32_t a, double v) {
-    uint16_t se = signbit(v) ? 0x8000 : 0; uint64_t m = 0;
+    uint16_t se = topbit(v) ? 0x8000 : 0; uint64_t m = 0;
     if (isnan(v)) { se |= 0x7fff; m = 0xc000000000000000ull; }
     else if (isinf(v)) { se |= 0x7fff; m = 0x8000000000000000ull; }
     else if (v != 0) { int e; double f = frexp(fabs(v), &e); m = (uint64_t)ldexp(f, 64); se |= (uint16_t)(e - 1 + 16383); }
@@ -512,7 +512,7 @@ static void x87(struct cpu *c, const struct dins *d, uint8_t op) {
         case 0x24: fcompare(c, ST(0), 0.0); return;
         case 0x25: {
             double v = ST(0); c->fsw &= ~(C0 | C1 | C2 | C3);
-            if (signbit(v)) c->fsw |= C1;
+            if (topbit(v)) c->fsw |= C1;
             if (c->tag[c->top]) c->fsw |= C3 | C0;
             else if (isnan(v)) c->fsw |= C0;
             else if (isinf(v)) c->fsw |= C2 | C0;
@@ -1050,16 +1050,37 @@ HOT void step(struct cpu *c) {
     }
 }
 
+static FILE *g_itrace; static uint64_t g_icount, g_iat = ~0ull, g_ihash;
 /* YGO_PROFILE=file: instructions executed per address of the game's code, written at exit */
 static uint32_t *g_prof;
 void interp_profile_dump(void) {
+    if (g_itrace) fflush(g_itrace);
     if (!g_prof) return;
     const char *f = getenv("YGO_PROFILE"); FILE *o = f ? fopen(f, "w") : NULL;
     if (!o) return;
     for (uint32_t i = 0; i < 0x1d9000; i++) if (g_prof[i]) fprintf(o, "%x %u\n", 0x401000 + i, g_prof[i]);
     fclose(o);
 }
+/* YGO_ITRACE=file: a hash of eip and registers every 64k instructions, for finding where two builds
+ * part ways; YGO_ITRACE_AT=n also logs every instruction of the 64k block starting at n */
+static void itrace_step(struct cpu *c) {
+    g_icount++;
+    for (int i = 0; i < 8; i++) g_ihash = (g_ihash ^ c->r[i]) * 0x100000001b3ull;
+    g_ihash = (g_ihash ^ c->eip) * 0x100000001b3ull;
+    if (g_icount - g_iat < 65536)
+        fprintf(g_itrace, "%llu %08x %08x %08x %08x %08x %08x %08x %08x %08x f%08x\n", (unsigned long long)g_icount, c->eip,
+                c->r[0], c->r[1], c->r[2], c->r[3], c->r[4], c->r[5], c->r[6], c->r[7], flags(c) & 0x8d5);
+    if (!(g_icount & 65535)) fprintf(g_itrace, "%llu %016llx\n", (unsigned long long)g_icount, (unsigned long long)g_ihash);
+}
 static void run(struct cpu *c) {
+    if (g_itrace) {
+        for (;;) {
+            itrace_step(c);
+            step(c);
+            c = t_cpu;
+            if (c->eip == 0xffffffff) return;
+        }
+    }
     if (g_prof) {
         for (;;) {
             uint32_t e = c->eip - 0x401000;
@@ -1079,6 +1100,10 @@ void interp_init(void) {
     g_dtext = (calloc)(TEXT_HI - TEXT_LO, sizeof *g_dtext);
     g_dthunk = (calloc)(THUNK_MAX * THUNK_SIZE, sizeof *g_dthunk);
     if (getenv("YGO_PROFILE")) g_prof = (calloc)(0x1d9000, 4);
+    if (getenv("YGO_ITRACE")) {
+        g_itrace = fopen(getenv("YGO_ITRACE"), "w"); setvbuf(g_itrace, NULL, _IOLBF, 0);
+        if (getenv("YGO_ITRACE_AT")) g_iat = strtoull(getenv("YGO_ITRACE_AT"), NULL, 10);
+    }
 }
 
 /* ---------------- entry points ---------------- */

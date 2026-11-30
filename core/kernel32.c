@@ -9,7 +9,6 @@
 #include <fnmatch.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
-#include <sys/syscall.h>
 #include <time.h>
 #include <strings.h>
 #include <ctype.h>
@@ -155,7 +154,9 @@ WAPI("kernel32.dll", DWORD, GetCurrentThreadId, (void)) { return cur_teb()->tid;
 static void *thread_main(void *arg) {
     struct thread *t = arg;
     TEB *teb = teb_create(t->stack, t->det_idx);
+#ifdef __i386__
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); } /* 53-bit precision, as on Windows */
+#endif
     pthread_mutex_lock(&g_sync);
     t->tid = teb->tid; t->started = 1;
     pthread_cond_broadcast(&g_sync_cv);
@@ -183,7 +184,11 @@ WAPI("kernel32.dll", HANDLE, CreateThread, (void *sa, DWORD stack, void *proc, v
     all[nall++] = t;
     if (g_det) t->det_idx = det_thread_new(t->suspended);
     t->stack = ystack_alloc();
+#ifdef __EMSCRIPTEN__
+    pthread_attr_setstacksize(&a, 1 << 20);
+#else
     pthread_attr_setstack(&a, HOST_STACK_LO(t->stack), (uint8_t *)t->stack + STACK_SLOT - HOST_STACK_LO(t->stack));
+#endif
     if (pthread_create(&t->pt, &a, thread_main, t)) { (free)(t); return NULL; }
     pthread_attr_destroy(&a);
     pthread_mutex_lock(&g_sync); while (!t->started) pthread_cond_wait(&g_sync_cv, &g_sync); pthread_mutex_unlock(&g_sync);
@@ -210,9 +215,9 @@ WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
     if (g_det) det_thread_exit();
     pthread_exit(NULL);
 }
-WAPI("kernel32.dll", void, ExitProcess, (UINT code)) { ylog("ExitProcess(%u)", code); det_trace_flush(); fflush(NULL); _exit(code); }
+WAPI("kernel32.dll", void, ExitProcess, (UINT code)) { ylog("ExitProcess(%u)", code); det_trace_flush(); fflush(NULL); host_exit(code); }
 WAPI("kernel32.dll", HANDLE, GetCurrentProcess, (void)) { return (HANDLE)(intptr_t)-1; }
-WAPI("kernel32.dll", BOOL, TerminateProcess, (HANDLE h, UINT code)) { ylog("TerminateProcess(%u)", code); det_trace_flush(); fflush(NULL); _exit(code); }
+WAPI("kernel32.dll", BOOL, TerminateProcess, (HANDLE h, UINT code)) { ylog("TerminateProcess(%u)", code); det_trace_flush(); fflush(NULL); host_exit(code); }
 WAPI("kernel32.dll", BOOL, CloseHandle, (HANDLE h)) {
     struct hobj *o = handle_get(h, 0); if (!o) return FALSE;
     if (o->type == H_FILE) close((int)(intptr_t)o->data);
@@ -716,31 +721,35 @@ static void *g_unhandled_filter;
 WAPI("kernel32.dll", void *, SetUnhandledExceptionFilter, (void *f)) { void *o = g_unhandled_filter; g_unhandled_filter = f; return o; }
 WAPI("kernel32.dll", LONG, UnhandledExceptionFilter, (void *ptrs)) { return 1; }
 
-static void seh_dispatch(EXCEPTION_RECORD *rec) {
-    static uint8_t ctxbuf[0x2cc] __attribute__((aligned(16)));
-    void *dc = NULL;
+/* what handlers get pointers to lives in the game heap, one set per thread, since handlers may keep them */
+struct seh_bufs { EXCEPTION_RECORD rec; void *dc; uint8_t ctx[0x2cc]; };
+static _Thread_local struct seh_bufs *t_seh;
+static struct seh_bufs *seh_bufs(void) { if (!t_seh) t_seh = calloc(1, sizeof *t_seh); return t_seh; }
+static void seh_dispatch(EXCEPTION_RECORD *in) {
+    struct seh_bufs *b = seh_bufs(); EXCEPTION_RECORD *rec = &b->rec;
+    *rec = *in; b->dc = NULL;
+    uint8_t *ctxbuf = b->ctx; void **dcp = &b->dc;
     for (EXREG *r = cur_teb()->seh; r && r != (EXREG *)-1; r = r->next) {
-        int disp = GCALL(CONV_CDECL, r->handler, rec, r, ctxbuf, &dc);
+        int disp = GCALL(CONV_CDECL, r->handler, rec, r, ctxbuf, dcp);
         if (disp == 0) return; /* ExceptionContinueExecution */
     }
     yfatal("unhandled exception %08x at %p (info %08x %08x %08x)", rec->code, rec->addr,
            (unsigned)rec->info[0], (unsigned)rec->info[1], (unsigned)rec->info[2]);
 }
 WAPI("kernel32.dll", void, RaiseException, (DWORD code, DWORD flags, DWORD n, const uintptr_t *args)) {
-    EXCEPTION_RECORD rec = { code, flags & 1, NULL, __builtin_return_address(0), n > 15 ? 15 : n };
+    EXCEPTION_RECORD rec = { code, flags & 1, NULL, (void *)0x7c812afb /* kernel32!RaiseException on XP */, n > 15 ? 15 : n };
     for (DWORD i = 0; i < rec.nparams; i++) rec.info[i] = args[i];
     TRACE("RaiseException %08x from %p", code, rec.addr);
     seh_dispatch(&rec);
 }
 WAPI("ntdll.dll", void, RtlUnwind, (EXREG *target, void *ip, EXCEPTION_RECORD *rec, void *retval)) {
-    EXCEPTION_RECORD local = { 0xC0000027, 0, NULL, ip, 0 };
-    if (!rec) rec = &local;
+    struct seh_bufs *b = seh_bufs();
+    if (!rec) { rec = &b->rec; memset(rec, 0, sizeof *rec); rec->code = 0xC0000027; rec->addr = ip; }
     rec->flags |= target ? 2 : 6; /* UNWINDING | (EXIT_UNWIND if no target) */
-    static uint8_t ctxbuf[0x2cc];
-    void *dc = NULL;
+    uint8_t *ctxbuf = b->ctx; void **dcp = &b->dc; b->dc = NULL;
     EXREG *r = cur_teb()->seh;
     while (r && r != (EXREG *)-1 && r != target) {
-        GCALL(CONV_CDECL, r->handler, rec, r, ctxbuf, &dc);
+        GCALL(CONV_CDECL, r->handler, rec, r, ctxbuf, dcp);
         r = r->next;
         cur_teb()->seh = r;
     }

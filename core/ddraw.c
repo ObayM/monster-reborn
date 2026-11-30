@@ -253,12 +253,14 @@ COMFN(HRESULT, dd_CreateSurface, (struct ddobj *d, DWORD *desc, struct dds **out
 }
 COMFN(HRESULT, dd_EnumDisplayModes, (struct ddobj *d, DWORD flags, DWORD *filter, void *ctx, void *cb)) {
     static const int bpps[] = { 16, 32 };
+    DWORD *desc = malloc(27 * 4);
     for (int i = 0; i < 2; i++) {
-        DWORD desc[27] = { 108 };
+        memset(desc, 0, 27 * 4); desc[0] = 108;
         desc[SD_FLAGS] = 0x2 | 0x4 | 0x8 | 0x1000 | 0x40000; desc[SD_HEIGHT] = SCREEN_H; desc[SD_WIDTH] = SCREEN_W;
         desc[SD_PITCH] = SCREEN_W * bpps[i] / 8; desc[SD_REFRESH] = 60; fill_pf(desc + SD_PF, bpps[i]);
         if (!GCALL(CONV_STD, cb, desc, ctx)) break;
     }
+    free(desc);
     return DD_OK;
 }
 COMFN(HRESULT, dd_FlipToGDISurface, (struct ddobj *d)) { return DD_OK; }
