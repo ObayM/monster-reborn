@@ -230,8 +230,22 @@ static void loop_4adb27(struct cpu *c) {      /* blitter row copy, 16 bytes per 
     setlazy(c, L_DEC, 1, 1, 0, 4); c->lcf = d < 16;
     c->eip = 0x4adb46;
 }
+/* 8 calls per pass to Pixel16_Blend (0x4cbde0); only with that function decompiled, since the
+ * register state left behind is the one after a host call */
+static void (__attribute__((thiscall)) *g_blend16)(uint32_t dst, uint32_t src);
+static void loop_4cb904(struct cpu *c) {
+    uint32_t sp = c->r[ESP], n = rd32(sp + 0x14), dst = c->r[EBP], src = c->r[EBX];
+    do { for (int k = 0; k < 8; k++) g_blend16(dst + 2 * k, src + 4 * k); dst += 16; src += 32; } while (--n);
+    wr32(sp - 4, src - 32 + 0x1c); wr32(sp - 8, 0x4cb95c);
+    wr32(sp + 0x14, 0);
+    c->r[EBP] = dst; c->r[ESI] = dst + 4; c->r[EBX] = src; c->r[EDI] = src + 8;
+    c->r[EAX] = c->r[ECX] = c->r[EDX] = 0;
+    setlazy(c, L_DEC, 1, 1, 0, 4); c->lcf = src + 8 < 0x20;
+    c->eip = 0x4cb973;
+}
 static const struct { uint32_t at; void (*fn)(struct cpu *); } g_loops[] = {
     { 0x4adb27, loop_4adb27 },
+    { 0x4cb904, loop_4cb904 },
 };
 
 static int decode(uint32_t eip, struct dins *d) {
@@ -250,7 +264,7 @@ static int decode(uint32_t eip, struct dins *d) {
         break;
     }
     for (unsigned i = 0; i < sizeof g_loops / sizeof *g_loops; i++)
-        if (g_loops[i].at == eip) { d->op = 0xf1; d->imm = i; return 0; }
+        if (g_loops[i].at == eip && (g_loops[i].fn != loop_4cb904 || (g_blend16 = hook_fn(0x4cbde0)))) { d->op = 0xf1; d->imm = i; return 0; }
     uint8_t op = *p++;
     int modrm = 0, isz = 0, isz2 = 0;
     d->op = op;

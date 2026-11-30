@@ -155,6 +155,7 @@ void det_trace_add_data(const void *p, size_t n);
 void det_trace_present(const uint32_t *px, size_t npx);
 void det_trace_flush(void);   /* also writes coverage */
 void hooks_apply(void);
+void *hook_fn(uint32_t addr);   /* the decompiled function installed at addr, or NULL */
 void coverage_init(void);
 void coverage_dump(void);
 /* fixed guest layout, same natively and in the web build (whose own memory starts at 0x10000000):
