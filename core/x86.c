@@ -1132,5 +1132,6 @@ uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     c->la = save.la; c->lb = save.lb; c->lr = save.lr; c->lsz = save.lsz; c->lcf = save.lcf;
     return rv;
 }
+uint32_t interp_esp(void) { return t_cpu ? t_cpu->r[ESP] : 0; }
 /* the thunk region's code under the interpreter: ud2 + index */
 void interp_patch_thunk(uint8_t *p, uint32_t idx) { p[0] = 0x0f; p[1] = 0x0b; memcpy(p + 2, &idx, 4); }

@@ -215,7 +215,15 @@ WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
     if (g_det) det_thread_exit();
     pthread_exit(NULL);
 }
-WAPI("kernel32.dll", void, ExitProcess, (UINT code)) { ylog("ExitProcess(%u)", code); det_trace_flush(); fflush(NULL); host_exit(code); }
+uint32_t interp_esp(void);
+WAPI("kernel32.dll", void, ExitProcess, (UINT code)) {
+    ylog("ExitProcess(%u)", code);
+    if (g_trace && g_interp) {   /* where the game decided to quit */
+        const uint32_t *sp = (const uint32_t *)(uintptr_t)interp_esp();
+        for (int i = 0, n = 0; i < 2048 && n < 12; i++) if (sp[i] >= 0x401000 && sp[i] < 0x5da000) { ylog("  return address on stack: %08x", sp[i]); n++; }
+    }
+    det_trace_flush(); fflush(NULL); host_exit(code);
+}
 WAPI("kernel32.dll", HANDLE, GetCurrentProcess, (void)) { return (HANDLE)(intptr_t)-1; }
 WAPI("kernel32.dll", BOOL, TerminateProcess, (HANDLE h, UINT code)) { ylog("TerminateProcess(%u)", code); det_trace_flush(); fflush(NULL); host_exit(code); }
 WAPI("kernel32.dll", BOOL, CloseHandle, (HANDLE h)) {

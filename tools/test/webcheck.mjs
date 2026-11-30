@@ -44,8 +44,12 @@ while (Date.now() - t0 < +secs * 1000) {
   await sleep(5000);
   const st = await evalJs(`(() => { const s = document.getElementById("status").textContent; const p = document.body.classList.contains("playing"); return s + " | playing=" + p + " | " + JSON.stringify(self.ygoStats); })()`);
   console.log(`${((Date.now() - t0) / 1000).toFixed(0)}s ${st}`);
-  if (Date.now() - t0 > 30000 && Date.now() - t0 < 36000) await click(400, 548);
+  if (process.env.CLICKS) for (const [at, x, y] of JSON.parse(process.env.CLICKS)) if (Date.now() - t0 >= at * 1000 && Date.now() - t0 < at * 1000 + 5000) await click(x, y);
 }
+console.log('saved files:', await evalJs(`new Promise((res) => { const r = indexedDB.open('monster-reborn', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('files');
+  r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').getAllKeys(); q.onsuccess = () => res(JSON.stringify(q.result)); };
+  r.onerror = () => res('error'); })`));
 const png = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
 console.log('--- console (last 40) ---\n' + logs.slice(-40).join('\n'));
