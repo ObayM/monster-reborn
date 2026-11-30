@@ -156,6 +156,7 @@ async function start(opts) {
     printErr: (s) => console.log(s),
     preRun: [(mod) => {
       M = mod; FS = mod.FS;
+      for (const kv of (opts.env || '').split(',').filter(Boolean)) { const i = kv.indexOf('='); mod.ENV[kv.slice(0, i)] = kv.slice(i + 1); }
       FS.mkdir('/game');
       list.forEach((f) => { if (isLazy(f.path)) addRemote(f); });
       eager.forEach((f, i) => writeFile(f.path, fetched[i]));

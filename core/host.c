@@ -67,7 +67,14 @@ void host_init(void) {
 }
 void host_present_xrgb(const uint32_t *px, int w, int h, int stride_px) {
     pthread_mutex_lock(&g_plock);
+#ifdef __EMSCRIPTEN__   /* straight into canvas byte order (RGBA), so the page only has to copy */
+    for (int y = 0; y < h && y < YGO_H; y++) {
+        const uint32_t *s = px + y * stride_px; uint32_t *d = g_shm->pixels + y * YGO_W;
+        for (int x = 0, n = w < YGO_W ? w : YGO_W; x < n; x++) { uint32_t p = s[x]; d[x] = 0xff000000 | (p & 0xff) << 16 | (p & 0xff00) | (p >> 16 & 0xff); }
+    }
+#else
     for (int y = 0; y < h && y < YGO_H; y++) memcpy(g_shm->pixels + y * YGO_W, px + y * stride_px, (w < YGO_W ? w : YGO_W) * 4);
+#endif
     g_shm->cursor_visible = g_cursor_count >= 0;
     __sync_fetch_and_add(&g_shm->frame_seq, 1);
     g_frames++;

@@ -1,14 +1,16 @@
 // webcheck.mjs URL [SECONDS] [OUT.png]: opens the web build in headless Chromium, presses Play,
 // clicks through the title screen and reports console output, frames shown and a screenshot.
 // Env: PRE = page JS to run before Play, CLICKS = JSON [[seconds, x, y], ...] in game pixels,
-// QUICK = no pause between press and release, TOUCH = tap with touch events instead.
+// QUICK = no pause between press and release, TOUCH = tap with touch events instead,
+// CHROME_FLAGS = extra Chromium switches, PROF = print a CPU profile of the busy workers (N = top N).
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const [url, secs = '60', shot = 'webcheck.png'] = process.argv.slice(2);
 const port = 9333;
 const chrome = spawn('chromium', ['--headless=new', `--remote-debugging-port=${port}`, '--no-first-run', '--no-sandbox',
-  '--autoplay-policy=no-user-gesture-required', '--window-size=1000,800', '--user-data-dir=/tmp/webcheck-profile', 'about:blank'],
+  '--autoplay-policy=no-user-gesture-required', '--window-size=1000,800', '--user-data-dir=/tmp/webcheck-profile',
+  ...(process.env.CHROME_FLAGS ? process.env.CHROME_FLAGS.split(' ') : []), 'about:blank'],
   { stdio: 'ignore' });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { chrome.kill(); process.exit(1); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -19,7 +21,7 @@ for (let i = 0; i < 50; i++) {
 const page = targets.find((t) => t.type === 'page');
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r));
-let id = 0; const pending = new Map(); const logs = [];
+let id = 0; const pending = new Map(); const logs = [], workers = [];
 ws.addEventListener('message', (e) => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
@@ -29,6 +31,10 @@ ws.addEventListener('message', (e) => {
     logs.push('attached ' + m.params.targetInfo.type);
     const sid = m.params.sessionId;
     send('Runtime.enable', {}, sid);
+    if (process.env.PROF && m.params.targetInfo.type === 'worker') {
+      workers.push(sid);
+      send('Profiler.enable', {}, sid).then(() => send('Profiler.setSamplingInterval', { interval: 500 }, sid)).then(() => send('Profiler.start', {}, sid));
+    }
     send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, sid);
   }
 });
@@ -68,6 +74,16 @@ console.log('saved files:', await evalJs(`new Promise((res) => { const r = index
   r.onupgradeneeded = () => r.result.createObjectStore('files');
   r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').getAllKeys(); q.onsuccess = () => res(JSON.stringify(q.result)); };
   r.onerror = () => res('error'); })`));
+for (const sid of workers) {   // PROF=1: self time per function on each busy worker (the game thread is one)
+  const p = (await send('Profiler.stop', {}, sid)).result?.profile;
+  if (!p) continue;
+  const self = new Map(); let total = 0;
+  for (const n of p.nodes) { const k = n.callFrame.functionName || '(anon)'; self.set(k, (self.get(k) || 0) + n.hitCount); total += n.hitCount; }
+  const idle = (self.get('(idle)') || 0) + (self.get('(program)') || 0);
+  if (total - idle < 200) continue;
+  console.log(`--- worker profile: ${total} samples, ${total - idle} busy ---`);
+  for (const [k, n] of [...self].sort((a, b) => b[1] - a[1]).slice(0, +process.env.PROF > 1 ? +process.env.PROF : 25)) console.log(`${(100 * n / total).toFixed(2).padStart(6)}%  ${k}`);
+}
 const png = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
 const keep = +(process.env.LOGS || 40);

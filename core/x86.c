@@ -814,10 +814,18 @@ void aot_step(struct cpu *c) {
     exec(c, d);
 }
 /* a call from translated code to code that is not (or a function pointer): run it until it returns */
+/* YGO_AOT_STATS=file: calls from translated code that went through the interpreter, per target */
+static uint32_t *g_acs; static const char *g_acs_out;
+#define ACS_SLOTS 65536
 void aot_call(struct cpu *c, uint32_t target, uint32_t ret) {
-    uint32_t sp = c->r[ESP];
+    uint32_t sp = c->r[ESP], n = 0;
     c->eip = target;
-    do step(c); while (c->eip != ret && c->r[ESP] <= sp && c->eip != 0xffffffff);
+    do { step(c); n++; } while (c->eip != ret && c->r[ESP] <= sp && c->eip != 0xffffffff);
+    if (g_acs) {
+        uint32_t i = (target * 2654435761u) >> 16;
+        while (g_acs[i * 3] && g_acs[i * 3] != target) i = (i + 1) & (ACS_SLOTS - 1);
+        g_acs[i * 3] = target; g_acs[i * 3 + 1]++; g_acs[i * 3 + 2] += n;
+    }
 }
 /* the rest of a translated function the translation could not follow, until it returns */
 void aot_finish(struct cpu *c, uint32_t esp0) {
@@ -836,6 +844,11 @@ static FILE *g_itrace; static uint64_t g_icount, g_iat = ~0ull, g_ihash;
 static uint32_t *g_prof;
 void interp_profile_dump(void) {
     if (g_itrace) fflush(g_itrace);
+    if (g_acs && g_acs_out) {
+        FILE *o = fopen(g_acs_out, "w"); g_acs_out = NULL;
+        for (uint32_t i = 0; o && i < ACS_SLOTS; i++) if (g_acs[i * 3]) fprintf(o, "%08x %u %u\n", g_acs[i * 3], g_acs[i * 3 + 1], g_acs[i * 3 + 2]);
+        if (o) fclose(o);
+    }
     if (!g_prof) return;
     const char *f = getenv("YGO_PROFILE"); FILE *o = f ? fopen(f, "w") : NULL;
     if (!o) return;
@@ -882,6 +895,7 @@ void interp_init(void) {
     g_dthunk = (calloc)(THUNK_MAX * THUNK_SIZE, sizeof *g_dthunk);
     if (getenv("YGO_PROFILE")) g_prof = (calloc)(0x1d9000, 4);
     const char *aot = getenv("YGO_AOT");
+    if ((g_acs_out = getenv("YGO_AOT_STATS"))) g_acs = (calloc)(ACS_SLOTS * 3, 4);
     g_aot = aot_table.n && !g_prof && !getenv("YGO_ITRACE") && !(aot && !strcmp(aot, "0"));
     if (getenv("YGO_ITRACE")) {
         g_itrace = fopen(getenv("YGO_ITRACE"), "w"); setvbuf(g_itrace, NULL, _IOLBF, 0);

@@ -44,7 +44,7 @@ $('play').onclick = async () => {
     } else if (m.type === 'exit') { setStatus('The game has closed. Reload the page to play again.'); document.body.classList.remove('playing'); }
     else if (m.type === 'error') { setStatus('Something went wrong: ' + m.text); document.body.classList.remove('playing'); console.error(m.text); }
   };
-  worker.postMessage({ type: 'start', ...o });
+  worker.postMessage({ type: 'start', ...o, env: new URLSearchParams(location.search).get('env') });   // ?env=YGO_X=1,YGO_Y=2 for debugging
   prefetch();
   audio.resume();
 };
@@ -66,7 +66,7 @@ function frame() {
   const seq = Atomics.load(u32, (shm + 4) >> 2);
   if (seq !== seen) {
     seen = seq; self.ygoStats.shown++; self.ygoStats.seq = seq;
-    for (let i = 0; i < W * H; i++) { const p = px[i]; out32[i] = 0xff000000 | (p & 0xff) << 16 | (p & 0xff00) | (p >> 16) & 0xff; }
+    out32.set(px);   // the core writes RGBA already
     ctx.putImageData(img, 0, 0);
   }
   canvas.style.cursor = u32[(shm + 8) >> 2] ? 'default' : 'none';
