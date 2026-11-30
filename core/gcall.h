@@ -16,9 +16,10 @@ enum { CONV_STD, CONV_CDECL, CONV_THIS, CONV_FAST };
 uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args);
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top);   /* thread/process entry */
 #define U32_(x) ((uint32_t)(uintptr_t)(x))
-#define NARGS_(_1, _2, _3, _4, _5, _6, _7, _8, N, ...) N
-#define NARGS(...) NARGS_(__VA_ARGS__, 8, 7, 6, 5, 4, 3, 2, 1)
-#define MAPU_1(a) U32_(a)
+#define NARGS_(_0, _1, _2, _3, _4, _5, _6, _7, _8, N, ...) N
+#define NARGS(...) NARGS_(_0, ##__VA_ARGS__, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define MAPU_0(...)
+#define MAPU_1(a) U32_(a),
 #define MAPU_2(a, ...) U32_(a), MAPU_1(__VA_ARGS__)
 #define MAPU_3(a, ...) U32_(a), MAPU_2(__VA_ARGS__)
 #define MAPU_4(a, ...) U32_(a), MAPU_3(__VA_ARGS__)
@@ -28,4 +29,5 @@ uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top);   /* thread
 #define MAPU_8(a, ...) U32_(a), MAPU_7(__VA_ARGS__)
 #define MAPU__(n, ...) MAPU_##n(__VA_ARGS__)
 #define MAPU_(n, ...) MAPU__(n, __VA_ARGS__)
-#define GCALL(conv, fn, ...) guest_call(U32_(fn), conv, NARGS(__VA_ARGS__), (const uint32_t[]){ MAPU_(NARGS(__VA_ARGS__), __VA_ARGS__) })
+/* the array always ends in a spare 0, so calls without arguments work too */
+#define GCALL(conv, fn, ...) guest_call(U32_(fn), conv, NARGS(__VA_ARGS__), (const uint32_t[]){ MAPU_(NARGS(__VA_ARGS__), ##__VA_ARGS__) 0 })
