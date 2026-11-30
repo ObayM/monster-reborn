@@ -128,10 +128,14 @@ def hookable(f):
     return not any(f + k in STARTS or f + k in FUNCS for k in range(1, 5))
 
 def uses_x87_seh_mmx(ins):
+    """x87/MMX, or fs: for anything but the exception frame at fs:0"""
     for _, t in ins:
         op = t.split(' ')[0]
-        if op.startswith('f') and op not in ('fs',) or 'fs:' in t or re.search(r'\bmm[0-7]\b', t): return True
+        if op.startswith('f') and op not in ('fs',) or re.search(r'\bmm[0-7]\b', t): return True
+        if 'fs:' in t and not re.search(r'fs:(?:0x0|0)\b', t): return True
     return False
+
+def has_eh_frame(ins): return any(re.search(r'fs:(?:0x0|0)\b', t) for _, t in ins)
 
 def done_set():
     s = set()
@@ -174,6 +178,7 @@ def prompt_for(f, feedback=None, previous=None):
          '', 'Ghidra:', '```c', GHIDRA.get(f, '(none)'), '```', '', 'Disassembly (Intel syntax):', '```']
     p += [f'{a:x}: {t}' for a, t in ins] + ['```']
     if hints: p += ['', 'Functions it calls:'] + hints
+    if has_eh_frame(ins): p += ['', 'It sets up an MSVC exception frame at fs:0. Leave the frame out (see the rules).']
     if feedback:
         p += ['', 'Your previous answer:', '```c', previous, '```', '', f'It failed: {feedback}', 'Fix it and answer again with the whole function.']
     return '\n'.join(p)
@@ -319,7 +324,7 @@ def main():
         for f in pool:
             if len(cands) == a.batch: break
             if not hookable(f): reject(f, 'too small to hook'); continue
-            if uses_x87_seh_mmx(func_asm(f)): reject(f, 'uses x87/SEH/MMX (skipped for now)'); continue
+            if uses_x87_seh_mmx(func_asm(f)): reject(f, 'uses x87/MMX or fs (skipped for now)'); continue
             cands.append(f)
         if not cands: log('nothing left'); break
         n = batch(cands, a.jobs); total += n

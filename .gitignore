@@ -6,3 +6,4 @@ Mege.dat
 .magicbox
 .envrc
 AGENTS.md
+__pycache__/

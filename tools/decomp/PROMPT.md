@@ -46,6 +46,11 @@ any struct types or static helpers it needs. No #include lines (the file already
 - Memory the original allocates or frees goes through the same game functions (calls), never malloc/free.
 - Local arrays and structs the original keeps on its stack are plain C locals.
 - Don't use floating point at all.
+- MSVC exception frames: functions with C++ objects on the stack start with `push -1; push handler;
+  mov eax, fs:0; push eax; mov fs:0, esp`, keep a state number at [ebp-4] and restore fs:0 before returning.
+  Leave all of that out (no fs:0 access, no state number, no handler). Keep everything else, including the
+  destructor calls the original makes on its normal path, as ordinary CALL_ macros. The frame's slots are not
+  locals of the function: stack offsets in the disassembly count them, so don't mistake them for variables.
 - Ghidra's C is a helpful guide but often wrong about types, signedness, parameter counts and `this`.
   The disassembly is the truth.
 
