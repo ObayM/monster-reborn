@@ -25,7 +25,7 @@ for round in 1 2 3 4 5 6 7 8; do
     all=$( (ls decomp/auto | cut -c1-8; grep -ho 'GAME_FN(0x[0-9a-f]*' decomp/*.c | sed 's/GAME_FN(0x/00/' | cut -c1-8) | tr '\n' ' ')
     bad=$(job bisect "nice -n 10 tools/decomp/bisect.sh $c $all")
     echo "$(date +%T) bisect $c: $(echo $bad)"
-    culprits=$(echo "$bad" | awk '/^BAD/{print $2}')
+    culprits=$(echo "$bad" | awk '/^BAD/{print $2} /^PAIR/ && NF == 3 {print $2; print $3}')
     [ -z "$culprits" ] && { echo "no single culprit, stopping"; exit 1; }
     for a in $culprits; do
         [ -f decomp/auto/$a.c ] || { echo "$a is not in decomp/auto, stopping"; exit 1; }
