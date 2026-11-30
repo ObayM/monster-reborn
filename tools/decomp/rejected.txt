@@ -14,3 +14,4 @@
 005c0000 no usable answer on retry
 0045cf30 quit trace differs at present 1 of 592
 004954f0 quit trace differs at present 1 of 592
+005c64cf quit trace differs at present 30 of 592

@@ -1,0 +1,7 @@
+#include "../decomp.h"
+
+/* thunk: forwards two arguments to a method on this->field_8 */
+GAME_FN(0x45af40, THISCALL, void, sub_45af40, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3)) {
+    (void)a3;
+    CALL_THIS(0x496a80, FIELD(uint32_t, self, 0x8), a1, a2);
+}
