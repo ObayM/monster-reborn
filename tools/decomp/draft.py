@@ -203,6 +203,15 @@ def ask(prompt):
     ASKS['down'] += 1
     return None
 
+def agy_quota():
+    """(five hour %, weekly %, five hour reset as unix time) left on the Antigravity Gemini pool"""
+    out = subprocess.run(['agy', '-p', '/usage'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120).stdout
+    q = {m.group(1): (int(m.group(2)), m.group(3)) for m in re.finditer(r'Gemini Models\s+(Weekly|Five Hour) Limit Remaining\s+(\d+)%\s+(\S+)', out)}
+    if len(q) < 2: return 100, 100, 0
+    import datetime
+    reset = datetime.datetime.fromisoformat(q['Five Hour'][1].replace('Z', '+00:00')).timestamp()
+    return q['Five Hour'][0], q['Weekly'][0], reset
+
 def no_answer(f, reply, why, drafts=None):
     """a reply without code is the model's fault; no reply at all is the backend's, so try the function again later"""
     if drafts is not None: drafts.pop(f, None)
@@ -339,6 +348,11 @@ def main():
     total = 0
     for rnd in range(a.rounds):
         if os.path.exists(f'{CACHE}/STOP'): log('stop file found'); break
+        if LLM == 'agy':
+            five, week, reset = agy_quota()
+            if week < 20: log(f'antigravity weekly quota down to {week}%, leaving the rest'); break
+            if five < 15:
+                log(f'antigravity five hour quota at {five}%, waiting for its reset'); time.sleep(max(60, reset - time.time() + 120)); continue
         skip = done_set() | rejected_set()
         if a.only: pool = [int(x, 16) for x in a.only.split(',') if int(x, 16) not in skip]
         else: pool = sorted((f for f in GAME & cov - skip if f in FUNCS and int(FUNCS[f]['size']) <= a.max_size and FUNCS[f]['thunk'] == '0'),
