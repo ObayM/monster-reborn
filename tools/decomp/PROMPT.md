@@ -47,7 +47,9 @@ any struct types or static helpers it needs. No #include lines (the file already
 - Local arrays and structs the original keeps on its stack are plain C locals.
 - Don't use floating point at all.
 - If the original copies a stack slot it never wrote (typically the empty std::allocator byte MSVC passes to
-  string constructors, or struct padding), write 0 there instead of reading an uninitialized C variable.
+  string constructors, or struct padding), read it with `ORIG_STACK(type, off)` instead of an uninitialized C
+  variable. `off` is the slot's offset from esp right after the prologue (EH frame, `sub esp`, saved registers),
+  e.g. `mov dl, [esp+0x17]` with nothing pushed since the prologue is `ORIG_STACK(uint8_t, 0x17)`.
 - MSVC exception frames: functions with C++ objects on the stack start with `push -1; push handler;
   mov eax, fs:0; push eax; mov fs:0, esp`, keep a state number at [ebp-4] and restore fs:0 before returning.
   Leave all of that out (no fs:0 access, no state number, no handler). Keep everything else, including the

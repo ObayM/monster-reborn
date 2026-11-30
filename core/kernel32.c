@@ -215,7 +215,6 @@ WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
     if (g_det) det_thread_exit();
     pthread_exit(NULL);
 }
-uint32_t interp_esp(void);
 WAPI("kernel32.dll", void, ExitProcess, (UINT code)) {
     ylog("ExitProcess(%u)", code);
     if (g_trace && g_interp) {   /* where the game decided to quit */
