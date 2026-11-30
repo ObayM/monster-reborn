@@ -3,7 +3,7 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd) GAME=${GAME:-/root/yugioh/lr2}
 REF=$ROOT/build/dc/ref C=$1; shift
-d=$ROOT/build/dc/bisect; rm -rf $d; mkdir -p $d; "$ROOT/tools/mkgamedir.sh" $GAME $d/g >/dev/null
+mkdir -p $ROOT/build/dc; d=$(mktemp -d $ROOT/build/dc/bisect.XXXX); trap "rm -rf $d" EXIT; "$ROOT/tools/mkgamedir.sh" $GAME $d/g >/dev/null
 mapfile -t e < $REF/$C.env
 ok() {
     local s; s=$(IFS=,; echo "$*")
