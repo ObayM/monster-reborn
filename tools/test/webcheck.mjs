@@ -1,6 +1,7 @@
 // webcheck.mjs URL [SECONDS] [OUT.png]: opens the web build in headless Chromium, presses Play,
 // clicks through the title screen and reports console output, frames shown and a screenshot.
-// Env: PRE = page JS to run before Play, CLICKS = JSON [[seconds, x, y], ...] in game pixels.
+// Env: PRE = page JS to run before Play, CLICKS = JSON [[seconds, x, y], ...] in game pixels,
+// QUICK = no pause between press and release, TOUCH = tap with touch events instead.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
@@ -36,6 +37,7 @@ const evalJs = async (expr) => (await send('Runtime.evaluate', { expression: exp
 await send('Runtime.enable');
 await send('Page.enable');
 await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
+if (process.env.TOUCH) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 await send('Page.navigate', { url });
 await sleep(3000);
 console.log('isolated:', await evalJs('self.crossOriginIsolated'), 'status:', await evalJs('document.getElementById("status").textContent'));
@@ -45,6 +47,10 @@ const t0 = Date.now();
 const click = async (x, y) => {   // canvas coordinates in game pixels
   const r = JSON.parse(await evalJs('JSON.stringify(document.getElementById("screen").getBoundingClientRect())'));
   const px = r.left + x * r.width / 800, py = r.top + y * r.height / 600;
+  if (process.env.TOUCH) {
+    for (const type of ['touchStart', 'touchEnd']) await send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: px, y: py }] });
+    return;
+  }
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: px, y: py, pointerType: 'mouse' });
   for (const type of ['mousePressed', 'mouseReleased']) {
     await send('Input.dispatchMouseEvent', { type, x: px, y: py, button: 'left', clickCount: 1, pointerType: 'mouse' });
