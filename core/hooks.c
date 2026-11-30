@@ -5,6 +5,7 @@
 #include "../decomp/decomp.h"
 #include <signal.h>
 #include <sys/mman.h>
+#include <sys/time.h>
 #ifdef __i386__
 #include <ucontext.h>
 #endif
@@ -93,7 +94,37 @@ void coverage_init(void) {
     ylog("coverage: tracing %d addresses", n);
 #endif
 }
+/* ---- YGO_SAMPLE=<file>: where host CPU time goes (native), as host eip and count per line ---- */
+#ifdef __i386__
+static uint32_t *g_smp, *g_smp_eip; static const char *g_smp_out;
+#define SMP_BUCKETS (1u << 22)
+static void smp_tick(int sig, siginfo_t *si, void *uc_) {
+    uint32_t eip = ((ucontext_t *)uc_)->uc_mcontext.gregs[REG_EIP];
+    uint32_t i = (eip >> 2) & (SMP_BUCKETS - 1);   /* buckets can collide; the last eip seen names it */
+    __atomic_fetch_add(&g_smp[i], 1, __ATOMIC_RELAXED);
+    g_smp_eip[i] = eip;
+}
+#endif
+void sample_init(void) {
+#ifdef __i386__
+    if (!(g_smp_out = getenv("YGO_SAMPLE"))) return;
+    g_smp = calloc(SMP_BUCKETS, 4); g_smp_eip = calloc(SMP_BUCKETS, 4);
+    struct sigaction sa = {0}; sa.sa_sigaction = smp_tick; sa.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
+    sigaction(SIGPROF, &sa, NULL);
+    struct itimerval it = { { 0, 1000 }, { 0, 1000 } };
+    setitimer(ITIMER_PROF, &it, NULL);
+#endif
+}
+static void sample_dump(void) {
+#ifdef __i386__
+    if (!g_smp || !g_smp_out) return;
+    FILE *f = fopen(g_smp_out, "w"); g_smp_out = NULL; if (!f) return;
+    for (uint32_t i = 0; i < SMP_BUCKETS; i++) if (g_smp[i]) fprintf(f, "%08x %u\n", g_smp_eip[i], g_smp[i]);
+    fclose(f);
+#endif
+}
 void coverage_dump(void) {
+    sample_dump();
     if (!g_cov_addr || !g_cov_out) return;
     FILE *f = fopen(g_cov_out, "w"); if (!f) return;
     for (uint32_t i = 0; i <= g_cov_mask; i++) if (g_cov_addr[i] && g_cov_hit[i]) fprintf(f, "%08x\n", g_cov_addr[i]);

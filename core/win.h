@@ -164,6 +164,7 @@ void hooks_apply(void);
 void *hook_fn(uint32_t addr);   /* the decompiled function installed at addr, or NULL */
 void coverage_init(void);
 void coverage_dump(void);
+void sample_init(void);
 /* fixed guest layout, same natively and in the web build (whose own memory starts at 0x10000000):
  * image 0x400000, thunks, heap, then thread stacks. Each stack slot keeps its top part for the host. */
 #define THUNK_BASE 0x00b00000u
@@ -187,6 +188,7 @@ extern int g_interp;   /* game code runs in the x86 interpreter (x86.c) */
 uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *args);
 void interp_patch_thunk(uint8_t *p, uint32_t idx);
 void interp_init(void);
+void interp_ready(void);   /* after hooks_apply */
 void interp_profile_dump(void);
 uint32_t hook_stub(void *fn, const char *name);
 

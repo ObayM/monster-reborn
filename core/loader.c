@@ -230,7 +230,9 @@ int main(int argc, char **argv) {
     thunks_init();
     load_pe(g_exe_name);
     hooks_apply();
+    if (g_interp) interp_ready();
     coverage_init();
+    sample_init();
     /* the game runs on a fixed-address stack, so nothing about this process leaks into game memory */
     uint8_t *stk = ystack_alloc();
     teb_create(stk, 0);

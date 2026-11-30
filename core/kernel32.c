@@ -185,7 +185,7 @@ WAPI("kernel32.dll", HANDLE, CreateThread, (void *sa, DWORD stack, void *proc, v
     if (g_det) t->det_idx = det_thread_new(t->suspended);
     t->stack = ystack_alloc();
 #ifdef __EMSCRIPTEN__
-    pthread_attr_setstacksize(&a, 1 << 20);
+    pthread_attr_setstacksize(&a, 4 << 20);   /* translated game code recurses on the host stack */
 #else
     pthread_attr_setstack(&a, HOST_STACK_LO(t->stack), (uint8_t *)t->stack + STACK_SLOT - HOST_STACK_LO(t->stack));
 #endif
