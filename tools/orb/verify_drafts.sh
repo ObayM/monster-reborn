@@ -3,7 +3,7 @@
 # cases that reach it (tools/decomp/verify.sh), after reference runs made on this machine (refs.sh).
 #   FILES_URL  game folder link (ending in /), or GAME=<game folder> to use one already here
 #   DRAFTS     folder of <addr>.c drafts (default build/dc/drafts)    SHARD  i/n to check every n-th draft from i
-#   N          cases per draft (default 2)                            OUT    results file (default orb-results.txt)
+#   N          cases per draft (default 3)                            OUT    results file (default orb-results.txt)
 # OUT gets "PASS addr cases", "FAIL addr why", "NOCOV addr" and "COMPILE addr error" lines.
 set -uo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd); cd "$REPO"
