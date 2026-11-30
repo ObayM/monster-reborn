@@ -11,3 +11,5 @@
 00497810 too small to hook
 00477c20 too small to hook
 0055dcb0 too small to hook
+005c8513 compile on retry: decomp/auto/../../core/gcall.h:18:41: error: expected expression before ‘)’ token
+005c0000 compile on retry: decomp/auto/../../core/gcall.h:18:41: error: expected expression before ‘)’ token
