@@ -15,6 +15,7 @@ enum { CONV_STD, CONV_CDECL, CONV_THIS, CONV_FAST };
 #define CONV_OF_CDECLCALL CONV_CDECL
 uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args);
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top);   /* thread/process entry */
+uint32_t guest_frame(void);   /* in a hooked C version: where the original's esp would be right after its prologue */
 #define U32_(x) ((uint32_t)(uintptr_t)(x))
 #define NARGS_(_0, _1, _2, _3, _4, _5, _6, _7, _8, N, ...) N
 #define NARGS(...) NARGS_(_0, ##__VA_ARGS__, 8, 7, 6, 5, 4, 3, 2, 1, 0)

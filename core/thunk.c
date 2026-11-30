@@ -228,6 +228,7 @@ uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) {
     return (uint32_t)native_guest_call(fn, ecx, edx, n - nreg, args + nreg);
 #endif
 }
+uint32_t guest_frame(void) { return g_interp ? interp_esp() : cur_teb()->guest_sp; }
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top) {
     cur_teb()->guest_sp = stack_top;
     return guest_call(fn, CONV_STD, 1, &arg);

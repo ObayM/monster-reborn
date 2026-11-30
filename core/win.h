@@ -192,6 +192,7 @@ uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *args);
 void interp_patch_thunk(uint8_t *p, uint32_t idx);
 void interp_init(void);
 void interp_ready(void);   /* after hooks_apply */
+uint32_t interp_esp(void);
 void interp_profile_dump(void);
 uint32_t hook_stub(void *fn, const char *name, uint32_t depth);
 uint32_t x86_frame_depth(uint32_t addr);

@@ -1,11 +1,11 @@
 #!/bin/bash
 # fixgate.sh (on the laptop): runs the gate on the server until it passes. Each time a case fails, bisects it over
-# every decompiled function, moves the culprits out of decomp/auto (draft kept in build/dc/drafts) and lists them
+# every decompiled function, moves the culprits out of decomp/auto (kept in build/dc/pulled) and lists them
 # in build/dc/retry/gate.res with the failing case, so they can be redrafted. Uses magic bg so a dropped
 # connection doesn't leave a job running unseen.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-mkdir -p build/dc/retry build/dc/drafts
+mkdir -p build/dc/retry build/dc/drafts build/dc/pulled
 BOX=/root/magicbox/.boxes/monster-reborn
 job() {   # name cmd: run cmd on the server in tmux, output to build/dc/<name>.out, and wait for it
     local f=build/dc/job-$1-$$-$RANDOM.out
@@ -30,7 +30,7 @@ for round in 1 2 3 4 5 6 7 8; do
     [ -z "$culprits" ] && { echo "no single culprit, stopping"; exit 1; }
     for a in $culprits; do
         [ -f decomp/auto/$a.c ] || { echo "$a is not in decomp/auto, stopping"; exit 1; }
-        [ -f build/dc/drafts/$a.c ] || cp decomp/auto/$a.c build/dc/drafts/$a.c
+        cp decomp/auto/$a.c build/dc/pulled/$a.c   # exactly what was in, for redrafting or putting back
         echo "FAIL $a $c trace $why (it passed the cheaper cases, so look at paths those don't take)" >> build/dc/retry/gate.res
         git rm -q --cached decomp/auto/$a.c 2>/dev/null; rm decomp/auto/$a.c
     done

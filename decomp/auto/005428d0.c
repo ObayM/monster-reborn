@@ -37,7 +37,7 @@ GAME_FN(0x5428d0, THISCALL, uint32_t, GameFile_Open_5428d0, (uint32_t self, uint
     volatile uint32_t cnt;
     volatile uint32_t AP[3];
     volatile uint32_t SR[4];
-    volatile uint8_t ub;
+
     uint8_t ubv;
     uint32_t md, p, q, s, r, fp, obj, arr, rec, sp, n, wp, esi, npos;
     int32_t lo, hi, mid, c, i;
@@ -58,7 +58,7 @@ GAME_FN(0x5428d0, THISCALL, uint32_t, GameFile_Open_5428d0, (uint32_t self, uint
         F8_(self, 0x27) = 1;
         return 0;
     }
-    ubv = ub;
+    ubv = ORIG_STACK(uint8_t, 0x17);   /* the original copies this never-written byte (an empty std::allocator) */
     F8_(self, 0x27) = 0;
     *(volatile uint8_t *)&C.pad = ubv;
     CALL_THIS(0x402850, (uint32_t)&C, 0);
