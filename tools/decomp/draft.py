@@ -186,6 +186,7 @@ def prompt_for(f, feedback=None, previous=None):
 LLM = 'deepseek'
 ASKS = {'ok': 0, 'down': 0, 'why': ''}
 CLAUDE_MODEL = 'sonnet'
+AGY_MODEL = 'gemini-4-hydrogen-medium'
 def ask(prompt, effort='high'):
     """the model's reply, or None when the backend itself is failing"""
     for attempt in range(3):
@@ -203,7 +204,7 @@ def ask(prompt, effort='high'):
             if LLM == 'agy':
                 os.makedirs(f'{CACHE}/agy', exist_ok=True)
                 r = subprocess.run(['agy', '-p', SYSTEM + '\n\n---\n\n' + prompt + "\n\nAnswer in this reply, don't use tools or files.",
-                                    '--model', 'gemini-3.8-flash-high', '--mode', 'plan', '--print-timeout', '12m'],
+                                    '--model', AGY_MODEL, '--mode', 'plan', '--print-timeout', '12m'],
                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=900, cwd=f'{CACHE}/agy')
             else:
                 r = subprocess.run(['use-deepseek', '--no-fallback', '-e', 'high', '-s', SYSTEM, '-'], input=prompt, capture_output=True, text=True, timeout=900)
@@ -405,11 +406,11 @@ def main():
     ap.add_argument('--batch', type=int, default=24); ap.add_argument('--max-size', type=int, default=300)
     ap.add_argument('--rounds', type=int, default=1000); ap.add_argument('--jobs', type=int, default=8)
     ap.add_argument('--only'); ap.add_argument('--gate-every', type=int, default=4)
-    ap.add_argument('--llm', choices=['deepseek', 'agy', 'claude'], default='deepseek'); ap.add_argument('--model', default='sonnet')
+    ap.add_argument('--llm', choices=['deepseek', 'agy', 'claude'], default='deepseek'); ap.add_argument('--model', default='sonnet'); ap.add_argument('--agy-model', default='gemini-4-hydrogen-medium')
     ap.add_argument('--stage', help='only draft everything left into this folder')
     ap.add_argument('--retry', help='with --stage: orb results to redraft the failures of'); ap.add_argument('--drafts', default='build/dc/drafts')
     a = ap.parse_args()
-    global LLM, CLAUDE_MODEL; LLM = a.llm; CLAUDE_MODEL = a.model
+    global LLM, CLAUDE_MODEL, AGY_MODEL; LLM = a.llm; CLAUDE_MODEL = a.model; AGY_MODEL = a.agy_model
     if a.stage: return restage(a) if a.retry else stage(a)
     cov = covered()
     total = 0
