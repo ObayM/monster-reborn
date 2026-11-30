@@ -21,15 +21,53 @@ function rangeGet(url, start, end, whole) {
   if (x.status === 200) return new Uint8Array(x.response).slice(start, end);
   throw new Error(`${url}: HTTP ${x.status}`);
 }
+// big files (Mege.dat) are mostly read front to back, so a second worker fetches the next few chunks
+// while the game works on the current one; this thread only blocks when a chunk hasn't arrived yet
+const AHEAD = 4;
+const fetcher = new Worker(new URL('fetcher.js', import.meta.url));
+const inflight = new Map();   // "url|chunk" -> SharedArrayBuffer the fetcher is filling
+function ask(r, i) {
+  const key = r.url + '|' + i, start = i * CHUNK, end = Math.min(r.size, start + CHUNK);
+  if (start >= end || cache.has(key) || inflight.has(key)) return;
+  const sab = new SharedArrayBuffer(8 + end - start);
+  inflight.set(key, sab);
+  if (r.parts) fetcher.postMessage({ url: r.parts + String(i).padStart(4, '0') + '.bin', start, end, whole: true, sab });
+  else fetcher.postMessage({ url: r.url, start, end, sab });
+}
 function chunk(r, i) {
   const key = r.url + '|' + i;
   let c = cache.get(key);
   if (c) { cache.delete(key); cache.set(key, c); return c; }
-  const whole = r.size <= WHOLE_MAX, start = whole ? 0 : i * CHUNK, end = whole ? r.size : Math.min(r.size, start + CHUNK);
-  c = rangeGet(r.url, start, end, whole);
+  if (r.size <= WHOLE_MAX) c = rangeGet(r.url, 0, r.size, true);
+  else {
+    ask(r, i);
+    if (i === 0 || cache.has(r.url + '|' + (i - 1))) for (let k = 1; k <= AHEAD; k++) ask(r, i + k);
+    const sab = inflight.get(key), st = new Int32Array(sab, 0, 2);
+    Atomics.wait(st, 0, 0);
+    inflight.delete(key);
+    c = st[0] === 1 ? new Uint8Array(sab, 8, st[1]) : rangeGet(r.url, i * CHUNK, Math.min(r.size, (i + 1) * CHUNK), false);
+  }
   cache.set(key, c); cached += c.length;
   for (const [k, v] of cache) { if (cached <= CACHE_MAX) break; cache.delete(k); cached -= v.length; }
   return c;
+}
+
+// folders of small files, each served glued together as one file (see deploy.sh) and fetched in the
+// background a little after start, so the card list and deck editor don't wait on a request per card
+const PACKS = ['Mege/mini/', 'Mege/y/list/'], PACK_AFTER_MS = 15000;
+const packs = new Map();   // folder -> { url, size, sab, data, failed }
+function packRequest(p) {
+  if (p.sab) return;
+  p.sab = new SharedArrayBuffer(8 + p.size);
+  fetcher.postMessage({ url: p.url, start: 0, end: p.size, whole: true, sab: p.sab });
+}
+function packData(p) {
+  if (p.data || p.failed) return p.data;
+  packRequest(p);
+  const st = new Int32Array(p.sab, 0, 2);
+  Atomics.wait(st, 0, 0);
+  if (st[0] === 1) p.data = new Uint8Array(p.sab, 8, st[1]); else p.failed = true;
+  return p.data;
 }
 
 let M, FS, lastSaved = new Map();
@@ -37,6 +75,8 @@ function remoteRead(stream, buffer, offset, length, position) {
   const r = stream.node.remote;
   if (position >= r.size) return 0;
   const n = Math.min(length, r.size - position);
+  const pack = r.pack && packData(r.pack);
+  if (pack) { buffer.set(pack.subarray(r.off + position, r.off + position + n), offset); return n; }
   for (let done = 0; done < n;) {
     const cs = r.size <= WHOLE_MAX ? r.size : CHUNK;
     const p = position + done, ci = Math.floor(p / cs), co = p - ci * cs;
@@ -53,11 +93,12 @@ function mkdirs(path) {
     try { FS.mkdir(cur); } catch (e) { /* exists */ }
   }
 }
-function addRemote(path, size) {
+function addRemote({ path, size, pack, off }) {
   const full = '/game/' + path; mkdirs(full);
   const slash = full.lastIndexOf('/');
   const node = FS.createFile(full.slice(0, slash), full.slice(slash + 1), {}, true, false);
-  node.remote = { url: GAME_URL + path.split('/').map(encodeURIComponent).join('/'), size };
+  node.remote = { url: GAME_URL + path.split('/').map(encodeURIComponent).join('/'), size, pack, off };
+  if (path === 'Mege.dat') node.remote.parts = GAME_URL + 'Mege.dat.parts/';   // CHUNK-sized pieces, see deploy.sh
   Object.defineProperty(node, 'usedBytes', { get() { return size; }, configurable: true });
   node.stream_ops = Object.assign({}, node.stream_ops, {
     read: remoteRead,
@@ -93,6 +134,12 @@ async function start(opts) {
   const list = (await (await fetch(GAME_URL + 'files.txt')).text()).trim().split('\n').map((l) => {
     const t = l.indexOf('\t'); return { size: +l.slice(0, t), path: l.slice(t + 1) };
   });
+  for (const f of list) {
+    const dir = PACKS.find((d) => f.path.startsWith(d));
+    if (!dir) continue;
+    if (!packs.has(dir)) packs.set(dir, { url: GAME_URL + 'packs/' + dir.slice(0, -1).replace(/\//g, '_') + '.bin', size: 0 });
+    f.pack = packs.get(dir); f.off = f.pack.size; f.pack.size += f.size;
+  }
   const eager = list.filter((f) => !isLazy(f.path));
   const fetched = await Promise.all(eager.map(async (f) => {
     const res = await fetch(GAME_URL + f.path.split('/').map(encodeURIComponent).join('/'));
@@ -110,7 +157,7 @@ async function start(opts) {
     preRun: [(mod) => {
       M = mod; FS = mod.FS;
       FS.mkdir('/game');
-      list.forEach((f) => { if (isLazy(f.path)) addRemote(f.path, f.size); });
+      list.forEach((f) => { if (isLazy(f.path)) addRemote(f); });
       eager.forEach((f, i) => writeFile(f.path, fetched[i]));
       for (const [p, data] of saved) writeFile(p, data);
       if (opts.deck) {
@@ -125,6 +172,7 @@ async function start(opts) {
     onAbort: (what) => postMessage({ type: 'error', text: String(what) }),
   });
   setInterval(() => syncSaves().catch((e) => console.log('save sync failed', e)), 3000);
+  setTimeout(() => packs.forEach(packRequest), PACK_AFTER_MS);
 }
 
 onmessage = (e) => {

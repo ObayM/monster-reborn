@@ -29,7 +29,7 @@ build/web/ygo.js: $(CORE_SRC) core/win.h common/shm.h $(wildcard web/*)
 	@mkdir -p build/web
 	$(EMCC) $(EMFLAGS) -sENVIRONMENT=web,worker -sMODULARIZE -sEXPORT_ES6 -sEXPORT_NAME=createYgo \
 	    -sEXPORTED_RUNTIME_METHODS=FS,HEAPU8 -sFORCE_FILESYSTEM -o $@ $(CORE_SRC)
-	cp web/index.html web/main.js web/game-worker.js web/savedb.js web/audio.js build/web/
+	cp web/index.html web/main.js web/game-worker.js web/fetcher.js web/savedb.js web/audio.js build/web/
 # the same build for node, to check its traces against the native core
 build/node/ygo.js: $(CORE_SRC) core/win.h common/shm.h web/node-pre.js
 	@mkdir -p build/node

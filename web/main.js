@@ -70,6 +70,7 @@ function frame() {
     ctx.putImageData(img, 0, 0);
   }
   canvas.style.cursor = u32[(shm + 8) >> 2] ? 'default' : 'none';
+  self.ygoStats.audio = [u32[(shm + 16408) >> 2], u32[(shm + 16412) >> 2]];   // frames written by the game, played
   requestAnimationFrame(frame);
 }
 

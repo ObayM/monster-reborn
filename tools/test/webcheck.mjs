@@ -9,6 +9,7 @@ const port = 9333;
 const chrome = spawn('chromium', ['--headless=new', `--remote-debugging-port=${port}`, '--no-first-run', '--no-sandbox',
   '--autoplay-policy=no-user-gesture-required', '--window-size=1000,800', '--user-data-dir=/tmp/webcheck-profile', 'about:blank'],
   { stdio: 'ignore' });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { chrome.kill(); process.exit(1); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets;
 for (let i = 0; i < 50; i++) {
