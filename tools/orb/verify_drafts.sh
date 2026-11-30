@@ -37,9 +37,10 @@ done
 # drafts that break the link (clashing names) go out one round at a time
 for try in 1 2 3 4 5; do
     make build/ygocore > build/make.log 2>&1 && break
-    bad=$(grep -oE 'decomp/auto/[0-9a-f]{8}\.c' build/make.log | sort -u | sed 's|decomp/auto/||; s|\.c||')
+    grep -E 'error|multiple definition|undefined reference' build/make.log > build/make.err
+    bad=$(grep -oE 'decomp/auto/[0-9a-f]{8}\.c' build/make.err | sort -u | sed 's|decomp/auto/||; s|\.c||')
     [ -z "$bad" ] && { tail -20 build/make.log; exit 1; }
-    for a in $bad; do echo "COMPILE $a $(grep -m1 "$a" build/make.log | cut -c1-200)" >> "$OUT"; rm -f decomp/auto/$a.c; ok=("${ok[@]/$a}"); done
+    for a in $bad; do echo "COMPILE $a $(grep -m1 "$a" build/make.err | cut -c1-200)" >> "$OUT"; rm -f decomp/auto/$a.c; ok=("${ok[@]/$a}"); done
 done
 ok=($(printf '%s\n' "${ok[@]}" | grep .))
 echo "checking ${#ok[@]} drafts on $JOBS cores"
