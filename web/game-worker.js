@@ -6,16 +6,16 @@ import createYgo from './ygo.js';
 import { dbGetAll, dbPut } from './savedb.js';
 
 const GAME_URL = new URL('game/', import.meta.url).href;
-const CHUNK = 1 << 20, CACHE_MAX = 192 << 20;
+const CHUNK = 1 << 20, WHOLE_MAX = 6 << 20, CACHE_MAX = 192 << 20;
 const isLazy = (p) => p === 'Mege.dat' || p.startsWith('Mege/') || p.startsWith('Audio/');
 
 const cache = new Map();   // "url|chunk" -> Uint8Array, in LRU order
 let cached = 0;
-function rangeGet(url, start, end) {
+function rangeGet(url, start, end, whole) {
   const x = new XMLHttpRequest();
   x.open('GET', url, false);
   x.responseType = 'arraybuffer';
-  x.setRequestHeader('Range', `bytes=${start}-${end - 1}`);
+  if (!whole) x.setRequestHeader('Range', `bytes=${start}-${end - 1}`);   // whole files stay cacheable (and match the page's prefetch)
   x.send();
   if (x.status === 206) return new Uint8Array(x.response);
   if (x.status === 200) return new Uint8Array(x.response).slice(start, end);
@@ -25,8 +25,8 @@ function chunk(r, i) {
   const key = r.url + '|' + i;
   let c = cache.get(key);
   if (c) { cache.delete(key); cache.set(key, c); return c; }
-  const start = i * CHUNK, end = Math.min(r.size, start + CHUNK);
-  c = rangeGet(r.url, start, end);
+  const whole = r.size <= WHOLE_MAX, start = whole ? 0 : i * CHUNK, end = whole ? r.size : Math.min(r.size, start + CHUNK);
+  c = rangeGet(r.url, start, end, whole);
   cache.set(key, c); cached += c.length;
   for (const [k, v] of cache) { if (cached <= CACHE_MAX) break; cache.delete(k); cached -= v.length; }
   return c;
@@ -38,7 +38,8 @@ function remoteRead(stream, buffer, offset, length, position) {
   if (position >= r.size) return 0;
   const n = Math.min(length, r.size - position);
   for (let done = 0; done < n;) {
-    const p = position + done, ci = Math.floor(p / CHUNK), co = p - ci * CHUNK;
+    const cs = r.size <= WHOLE_MAX ? r.size : CHUNK;
+    const p = position + done, ci = Math.floor(p / cs), co = p - ci * cs;
     const c = chunk(r, ci), take = Math.min(n - done, c.length - co);
     buffer.set(c.subarray(co, co + take), offset + done);
     done += take;

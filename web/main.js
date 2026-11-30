@@ -45,14 +45,27 @@ $('play').onclick = async () => {
     else if (m.type === 'error') { setStatus('Something went wrong: ' + m.text); document.body.classList.remove('playing'); console.error(m.text); }
   };
   worker.postMessage({ type: 'start', ...o });
+  prefetch();
   audio.resume();
 };
 
+// warm the HTTP cache with the files the game reads while booting, in parallel; the worker reads
+// them one at a time with blocking requests, so this saves most of the first start's waiting
+async function prefetch() {
+  try {
+    const list = (await (await fetch('game/boot.txt')).text()).split('\n').filter(Boolean);
+    let next = 0;
+    const one = async () => { while (next < list.length) { const p = list[next++]; await fetch('game/' + p.split('/').map(encodeURIComponent).join('/')).then((r) => r.arrayBuffer()).catch(() => {}); } };
+    await Promise.all([one(), one(), one(), one(), one(), one()]);
+  } catch (e) {}
+}
+
 let seen = -1;
+self.ygoStats = { shown: 0 };
 function frame() {
   const seq = Atomics.load(u32, (shm + 4) >> 2);
   if (seq !== seen) {
-    seen = seq;
+    seen = seq; self.ygoStats.shown++; self.ygoStats.seq = seq;
     for (let i = 0; i < W * H; i++) { const p = px[i]; out32[i] = 0xff000000 | (p & 0xff) << 16 | (p & 0xff00) | (p >> 16) & 0xff; }
     ctx.putImageData(img, 0, 0);
   }

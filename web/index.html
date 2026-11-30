@@ -24,7 +24,7 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .row button { flex: 1; font-size: 13px; color: var(--dim); }
   #status { min-height: 1.4em; margin: 14px 0 0; color: var(--dim); font-size: 13px; }
-  #screen { display: none; width: min(100vw, calc(100vh * 4 / 3)); height: auto; aspect-ratio: 4 / 3; touch-action: none; background: #000; }
+  #screen { display: none; width: min(100vw, calc(100vh * 4 / 3)); width: min(100vw, calc(100dvh * 4 / 3)); height: auto; aspect-ratio: 4 / 3; touch-action: none; background: #000; }
   #bar { display: none; position: fixed; top: 8px; right: 8px; gap: 6px; opacity: .35; transition: opacity .2s; }
   #bar:hover, #bar:focus-within { opacity: 1; }
   #bar button { background: rgba(11, 13, 18, .8); font-size: 12px; padding: 6px 9px; }
