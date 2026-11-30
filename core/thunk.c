@@ -65,40 +65,43 @@ static void sig_fill(struct thunk *t) {
 /* game -> host: eax = host fn. Copies 32 argument words to the host stack, calls, then returns to
  * the game with esp past whatever the callee popped. ecx/edx pass through for thiscall/fastcall,
  * and come back as 0 (the interpreter does the same) so no host value reaches game memory. */
-__asm__(".text\n.globl host_tramp\nhost_tramp:\n"
-        "mov %eax, %fs:0x1ff8\n"
-        "mov %fs:0x1ff0, %eax\n"
-        "mov %esp, -4(%eax)\n"
-        "mov %esi, -8(%eax)\n"
-        "mov %edi, -12(%eax)\n"
-        "mov %ecx, -16(%eax)\n"
-        "mov %fs:0x1ff4, %esi\n"
-        "mov %esi, -20(%eax)\n"
-        "mov %esp, %fs:0x1ff4\n"
-        "mov (%esp), %esi\n"
-        "mov %esi, -24(%eax)\n"
-        "lea 4(%esp), %esi\n"
-        "lea -152(%eax), %edi\n"
-        "mov %edi, %esp\n"
-        "mov $32, %ecx\n"
-        "cld\n rep movsl\n"
-        "mov -16(%eax), %ecx\n"
-        "call *%fs:0x1ff8\n"
-        "mov %fs:0x1ff0, %ecx\n"
-        "mov %esp, %esi\n"
-        "sub %ecx, %esi\n"
-        "add $152, %esi\n"
-        "mov -20(%ecx), %edi\n"
-        "mov %edi, %fs:0x1ff4\n"
-        "mov -4(%ecx), %edi\n"
-        "lea 4(%edi,%esi), %esp\n"
-        "mov -24(%ecx), %edi\n"
-        "mov %edi, %fs:0x1ffc\n"
-        "mov -8(%ecx), %esi\n"
-        "mov -12(%ecx), %edi\n"
-        "xor %ecx, %ecx\n"
-        "xor %edx, %edx\n"
-        "jmp *%fs:0x1ffc\n");
+#define HOST_TRAMP(name, set_guest_sp) ".text\n.globl " name "\n" name ":\n" \
+        "mov %eax, %fs:0x1ff8\n" \
+        "mov %fs:0x1ff0, %eax\n" \
+        "mov %esp, -4(%eax)\n" \
+        "mov %esi, -8(%eax)\n" \
+        "mov %edi, -12(%eax)\n" \
+        "mov %ecx, -16(%eax)\n" \
+        "mov %fs:0x1ff4, %esi\n" \
+        "mov %esi, -20(%eax)\n" \
+        set_guest_sp \
+        "mov (%esp), %esi\n" \
+        "mov %esi, -24(%eax)\n" \
+        "lea 4(%esp), %esi\n" \
+        "lea -152(%eax), %edi\n" \
+        "mov %edi, %esp\n" \
+        "mov $32, %ecx\n" \
+        "cld\n rep movsl\n" \
+        "mov -16(%eax), %ecx\n" \
+        "call *%fs:0x1ff8\n" \
+        "mov %fs:0x1ff0, %ecx\n" \
+        "mov %esp, %esi\n" \
+        "sub %ecx, %esi\n" \
+        "add $152, %esi\n" \
+        "mov -20(%ecx), %edi\n" \
+        "mov %edi, %fs:0x1ff4\n" \
+        "mov -4(%ecx), %edi\n" \
+        "lea 4(%edi,%esi), %esp\n" \
+        "mov -24(%ecx), %edi\n" \
+        "mov %edi, %fs:0x1ffc\n" \
+        "mov -8(%ecx), %esi\n" \
+        "mov -12(%ecx), %edi\n" \
+        "xor %ecx, %ecx\n" \
+        "xor %edx, %edx\n" \
+        "jmp *%fs:0x1ffc\n"
+__asm__(HOST_TRAMP("host_tramp", "mov %esp, %fs:0x1ff4\n"));
+/* hooks: callees of the C version run as deep below the entry esp as the original's did (TEB hook_depth) */
+__asm__(HOST_TRAMP("host_tramp_hook", "mov %esp, %esi\n sub %fs:0x1fec, %esi\n mov %esi, %fs:0x1ff4\n"));
 /* host -> game: native_guest_call(fn, ecx, edx, n, args) pushes the args and TRAP_ADDR on the game
  * stack at guest_sp and jumps to fn; the trap thunk lands in guest_ret, which returns from here. */
 uint64_t native_guest_call(uint32_t fn, uint32_t ecx, uint32_t edx, int n, const uint32_t *args);
@@ -125,7 +128,7 @@ __asm__(".text\n.globl native_guest_call\nnative_guest_call:\n"
         "mov %fs:0x1ff0, %esp\n"
         "popl %fs:0x1ff4\n popl %fs:0x1ff0\n"
         "pop %edi\n pop %esi\n pop %ebx\n pop %ebp\n ret\n");
-void host_tramp(void), guest_ret(void);
+void host_tramp(void), host_tramp_hook(void), guest_ret(void);
 _Static_assert(TRAP_ADDR == 0xb0fff0, "trap address is hardcoded in native_guest_call");
 #endif
 
@@ -154,17 +157,23 @@ void thunks_init(void) { pthread_mutex_lock(&g_tlock); map_thunks(); pthread_mut
 /* decomp hooks get their own range, so API thunk addresses don't depend on which hooks are on */
 #define HOOK_IDX0 (TRAP_IDX + 1)
 static int g_nhooks;
-static uint32_t thunk_new_locked(void *fn, const char *name, int hook) {
+/* hooks take two slots, room for setting hook_depth */
+static uint32_t thunk_new_locked(void *fn, const char *name, int hook, uint32_t depth) {
     map_thunks();
-    if (hook ? HOOK_IDX0 + g_nhooks == THUNK_MAX : g_nthunks == TRAP_IDX) yfatal("out of thunks");
-    int i = hook ? HOOK_IDX0 + g_nhooks++ : g_nthunks++;
+    if (hook ? HOOK_IDX0 + 2 * g_nhooks + 2 > THUNK_MAX : g_nthunks == TRAP_IDX) yfatal("out of thunks");
+    int i = hook ? HOOK_IDX0 + 2 * g_nhooks++ : g_nthunks++;
     struct thunk *t = &g_thunks[i];
     t->fn = fn; t->name = name;
     if (fn) sig_fill(t);
     uint8_t *p = g_tmem + i * THUNK_SIZE;
     if (g_interp) { interp_patch_thunk(p, i); return THUNK_BASE + i * THUNK_SIZE; }
 #ifdef __i386__
-    if (fn) {
+    if (fn && depth) {
+        p[0] = 0xb8; memcpy(p + 1, &fn, 4);                        /* mov eax, fn; mov fs:[0x1fec], depth; jmp host_tramp_hook */
+        static const uint8_t mov_fs[7] = { 0x64, 0xc7, 0x05, 0xec, 0x1f, 0x00, 0x00 };
+        memcpy(p + 5, mov_fs, 7); memcpy(p + 12, &depth, 4);
+        p[16] = 0xe9; uint32_t rel = (uint32_t)host_tramp_hook - (uint32_t)(p + 21); memcpy(p + 17, &rel, 4);
+    } else if (fn) {
         p[0] = 0xb8; memcpy(p + 1, &fn, 4);                        /* mov eax, fn; jmp host_tramp */
         p[5] = 0xe9; uint32_t rel = (uint32_t)host_tramp - (uint32_t)(p + 10); memcpy(p + 6, &rel, 4);
     } else {
@@ -179,15 +188,15 @@ uint32_t thunk_of(void *fn, const char *name) {
     pthread_mutex_lock(&g_tlock);
     uint32_t a = 0;
     for (int i = 0; i < g_nthunks && !a; i++) if (fn && g_thunks[i].fn == fn) a = THUNK_BASE + i * THUNK_SIZE;
-    if (!a) a = thunk_new_locked(fn, name, 0);
+    if (!a) a = thunk_new_locked(fn, name, 0, 0);
     pthread_mutex_unlock(&g_tlock);
     return a;
 }
 
 /* a hook stub: the original entry jumps here, this moves the call to the host stack like a thunk */
-uint32_t hook_stub(void *fn, const char *name) {
+uint32_t hook_stub(void *fn, const char *name, uint32_t depth) {
     pthread_mutex_lock(&g_tlock);
-    uint32_t a = thunk_new_locked(fn, name, 1);
+    uint32_t a = thunk_new_locked(fn, name, 1, depth);
     pthread_mutex_unlock(&g_tlock);
     return a;
 }

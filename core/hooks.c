@@ -35,6 +35,9 @@ void hooks_apply(void) {
     const char *spec = getenv("YGO_HOOKS");
     int total = __stop_ygo_hooks - __start_ygo_hooks, n = 0;
     if (spec && !strcmp(spec, "none")) { ylog("decomp: %d functions available, hooks disabled", total); return; }
+    /* the C versions' callees run at the original's stack depth (see x86_frame_depth), so stack addresses and
+     * leftover stack bytes they see match. YGO_HOOK_FRAMES=0 turns that off */
+    int frames = getenv("YGO_HOOK_FRAMES") ? atoi(getenv("YGO_HOOK_FRAMES")) : 1;   /* 0 turns it off, 2 also logs each depth */
     /* in address order, so hook thunk numbers don't depend on how the linker laid out the section */
     const struct ygo_hook **order = (malloc)(total * sizeof *order);
     for (int i = 0; i < total; i++) order[i] = &__start_ygo_hooks[i];
@@ -44,7 +47,9 @@ void hooks_apply(void) {
         if (spec && !strncmp(spec, "only:", 5) && !listed(spec + 5, h->addr)) continue;
         if (spec && !strncmp(spec, "skip:", 5) && listed(spec + 5, h->addr)) continue;
         uint8_t *p = (uint8_t *)(uintptr_t)h->addr;
-        p[0] = 0xe9; uint32_t rel = hook_stub(h->fn, h->name) - (h->addr + 5); memcpy(p + 1, &rel, 4);
+        uint32_t depth = frames ? x86_frame_depth(h->addr) : 0;
+        if (frames > 1) ylog("frame %08x %x", h->addr, depth);
+        p[0] = 0xe9; uint32_t rel = hook_stub(h->fn, h->name, depth) - (h->addr + 5); memcpy(p + 1, &rel, 4);
         g_hook_on[h - __start_ygo_hooks] = 1;
         n++;
     }

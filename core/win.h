@@ -91,7 +91,8 @@ typedef struct teb {
     DWORD last_error;     /* 0x34 */
     BYTE pad[0xe10 - 0x38];
     void *tls_slots[64];  /* 0xe10 */
-    BYTE pad2[0x1ff0 - 0xf10];
+    BYTE pad2[0x1fec - 0xf10];
+    uint32_t hook_depth;  /* 0x1fec set by a hook thunk: how far below the entry esp the original's callees ran */
     uint32_t host_sp;     /* 0x1ff0 where host code runs when the game calls in (native) */
     uint32_t guest_sp;    /* 0x1ff4 where callbacks into the game push their frames (native) */
     uint32_t tramp_fn;    /* 0x1ff8 */
@@ -169,7 +170,7 @@ void sample_init(void);
  * image 0x400000, thunks, heap, then thread stacks. Each stack slot keeps its top part for the host. */
 #define THUNK_BASE 0x00b00000u
 #define THUNK_SIZE 16
-#define THUNK_MAX 8192
+#define THUNK_MAX 16384
 /* the trap thunk stays at index 4095: game stacks hold its address as a return address. Hooks go above it. */
 #define THUNK_TRAP_IDX 4095
 #define HEAP_BASE 0x01000000u
@@ -192,7 +193,8 @@ void interp_patch_thunk(uint8_t *p, uint32_t idx);
 void interp_init(void);
 void interp_ready(void);   /* after hooks_apply */
 void interp_profile_dump(void);
-uint32_t hook_stub(void *fn, const char *name);
+uint32_t hook_stub(void *fn, const char *name, uint32_t depth);
+uint32_t x86_frame_depth(uint32_t addr);
 
 #define DET_TID(i) (0x100u + 4u * (i))
 #define DET_PID 0x6d0u

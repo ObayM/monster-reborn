@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 #include "win.h"
 #include <pthread.h>
+#include <unistd.h>
 
 int g_det;
 static uint64_t g_vt_us = 1000000;          /* starts at 1000 ms like the wall clock does */
@@ -154,7 +155,7 @@ void det_trace_present(const uint32_t *px, size_t npx) {
     fputc('\n', g_trace_out);
     heap_dump();
 }
-/* YGO_HEAP_DUMP=N writes the heap span at present N to heap_N.bin and the game's writable sections
+/* YGO_HEAP_DUMP=N writes the heap span at present N to heap_N.bin and the game's writable sections (YGO_DUMP_EXIT=1 stops the run right after)
  * to data_N_<addr>.bin, for finding what differs */
 static void heap_dump(void) {
     static int at = -1; if (at < 0) at = getenv("YGO_HEAP_DUMP") ? atoi(getenv("YGO_HEAP_DUMP")) : 0;
@@ -166,6 +167,7 @@ static void heap_dump(void) {
         snprintf(name, sizeof name, "data_%u_%08x.bin", g_presents, (unsigned)(uintptr_t)g_data[i].p);
         if ((f = fopen(name, "wb"))) { fwrite(g_data[i].p, 1, g_data[i].n, f); fclose(f); }
     }
+    if (getenv("YGO_DUMP_EXIT")) { det_trace_flush(); _exit(0); }
 }
 extern void _mcleanup(void) __attribute__((weak));   /* gprof builds (EXTRA=-pg) write gmon.out here */
 void det_trace_flush(void) {

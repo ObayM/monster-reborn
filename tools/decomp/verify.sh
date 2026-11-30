@@ -21,13 +21,29 @@ check() {
             timeout 300 $ROOT/build/ygocore . > $d/log 2>&1); rc=$?
         if [ $rc != 0 ]; then echo "FAIL $a $c exit $rc: $(grep -v '^\[' $d/log | tail -2 | tr '\n' ' ' | cut -c1-240)"; rm -rf $d; return; fi
         if ! cmp -s $d/t.trace $REF/$c.trace; then
-            echo "FAIL $a $c trace differs at present $(cmp $d/t.trace $REF/$c.trace 2>&1 | grep -o 'line [0-9]*' | cut -d' ' -f2) of $(wc -l < $REF/$c.trace)"
+            local k=$(cmp $d/t.trace $REF/$c.trace 2>&1 | grep -o 'line [0-9]*' | cut -d' ' -f2) what
+            what=$(diff <(sed -n "${k}p" $REF/$c.trace | tr ' ' '\n') <(sed -n "${k}p" $d/t.trace | tr ' ' '\n') | grep -o '^> [a-z]*' | cut -c3- | sort -u | tr '\n' ' ')
+            echo "FAIL $a $c trace differs at present $k of $(wc -l < $REF/$c.trace) (${what% }): $(dumpdiff $a $c $k $d)"
             rm -rf $d; return
         fi
         rm -rf $d; ok="$ok $c"
     done
     echo "PASS $a$ok"
 }
-export -f check
+# dumps the heap and globals at present K with and without the function, and says which objects/fields differ
+dumpdiff() {
+    local a=$1 c=$2 k=$3 d=$4 r=$REF/dump/$2.$3 e
+    mapfile -t e < $REF/$c.env
+    run() { (cd $1 && env YGO_DET=1 YGO_HOOKS=$2 YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_HEAP_DUMP=$k YGO_DUMP_EXIT=1 YGO_STATE_TRACE=$1/dump.trace "${e[@]:1}" \
+        timeout 300 $ROOT/build/ygocore . > /dev/null 2>&1); }
+    if [ ! -f $r/heap_$k.bin ]; then
+        local t=$r.$$; rm -rf $t; "$ROOT/tools/mkgamedir.sh" $GAME $t/g >/dev/null; run $t/g none
+        mv $t/g/heap_$k.bin $t/g/data_${k}_*.bin $t/ 2>/dev/null; rm -rf $t/g
+        mkdir -p $REF/dump; mv -T $t $r 2>/dev/null || rm -rf $t
+    fi
+    rm -rf $d/g; "$ROOT/tools/mkgamedir.sh" $GAME $d/g >/dev/null; run $d/g only:$a
+    python3 $ROOT/tools/decomp/heapdiff.py $r $d/g $k | cut -c1-900
+}
+export -f check dumpdiff
 mkdir -p $V
 printf '%s\n' "$@" | xargs -P ${JOBS:-3} -I{} bash -c 'check {}'
