@@ -1,5 +1,6 @@
 // webcheck.mjs URL [SECONDS] [OUT.png]: opens the web build in headless Chromium, presses Play,
 // clicks through the title screen and reports console output, frames shown and a screenshot.
+// Env: PRE = page JS to run before Play, CLICKS = JSON [[seconds, x, y], ...] in game pixels.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
@@ -22,7 +23,12 @@ ws.addEventListener('message', (e) => {
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   else if (m.method === 'Runtime.consoleAPICalled') logs.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
   else if (m.method === 'Runtime.exceptionThrown') logs.push('EXCEPTION ' + JSON.stringify(m.params.exceptionDetails).slice(0, 400));
-  else if (m.method === 'Target.attachedToTarget') logs.push('attached ' + m.params.targetInfo.type);
+  else if (m.method === 'Target.attachedToTarget') {   // workers log the game's output, so listen to them too
+    logs.push('attached ' + m.params.targetInfo.type);
+    const sid = m.params.sessionId;
+    send('Runtime.enable', {}, sid);
+    send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, sid);
+  }
 });
 const send = (method, params = {}, sessionId) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
 const evalJs = async (expr) => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value;
@@ -32,12 +38,17 @@ await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: f
 await send('Page.navigate', { url });
 await sleep(3000);
 console.log('isolated:', await evalJs('self.crossOriginIsolated'), 'status:', await evalJs('document.getElementById("status").textContent'));
+if (process.env.PRE) { await evalJs(process.env.PRE); await sleep(2000); console.log('after PRE:', await evalJs('document.getElementById("status").textContent')); }
 await evalJs('document.getElementById("play").click()');
 const t0 = Date.now();
 const click = async (x, y) => {   // canvas coordinates in game pixels
   const r = JSON.parse(await evalJs('JSON.stringify(document.getElementById("screen").getBoundingClientRect())'));
   const px = r.left + x * r.width / 800, py = r.top + y * r.height / 600;
-  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: px, y: py, button: 'left', clickCount: 1, pointerType: 'mouse' });
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: px, y: py, pointerType: 'mouse' });
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', { type, x: px, y: py, button: 'left', clickCount: 1, pointerType: 'mouse' });
+    if (type === 'mousePressed' && !process.env.QUICK) await sleep(150);
+  }
 };
 let lastSeq = 0;
 while (Date.now() - t0 < +secs * 1000) {
@@ -52,6 +63,7 @@ console.log('saved files:', await evalJs(`new Promise((res) => { const r = index
   r.onerror = () => res('error'); })`));
 const png = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
-console.log('--- console (last 40) ---\n' + logs.slice(-40).join('\n'));
+const keep = +(process.env.LOGS || 40);
+console.log(`--- console (last ${keep}) ---\n` + logs.slice(-keep).join('\n'));
 chrome.kill();
 process.exit(0);

@@ -21,7 +21,7 @@
   button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); padding: 8px 12px; }
   #play { width: 100%; margin: 8px 0 14px; padding: 12px; background: var(--accent); color: #17130a; border: 0; font-weight: 600; font-size: 16px; }
   #play:disabled { opacity: .6; cursor: default; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .row button { flex: 1; font-size: 13px; color: var(--dim); }
   #status { min-height: 1.4em; margin: 14px 0 0; color: var(--dim); font-size: 13px; }
   #screen { display: none; width: min(100vw, calc(100vh * 4 / 3)); width: min(100vw, calc(100dvh * 4 / 3)); height: auto; aspect-ratio: 4 / 3; touch-action: none; background: #000; }
@@ -46,6 +46,7 @@
     <small>Then use Load in the deck editor. This replaces your saved deck.ydc file.</small>
   </label>
   <button id="play">Play</button>
+  <div class="row"><button id="unlock">Unlock all cards</button></div>
   <div class="row">
     <button id="export">Export save</button>
     <button id="import">Import save</button>

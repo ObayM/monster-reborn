@@ -1,4 +1,4 @@
-import { dbGetAll, dbReplaceAll, dbClear } from './savedb.js';
+import { dbGetAll, dbReplaceAll, dbClear, dbPut } from './savedb.js';
 
 const $ = (id) => document.getElementById(id);
 const W = 800, H = 600, PIX = 81952;
@@ -159,6 +159,33 @@ $('importfile').onchange = async (e) => {
     await dbReplaceAll(Object.entries(j.files).map(([p, d]) => [p, unb64(d)]));
     location.reload();
   } catch (err) { setStatus('Could not import: ' + err.message); }
+};
+// The game only accepts a system.dat whose first block matches the registry's flcrc value, so
+// alongside the unlocker save write the flcrc it expects: its first block plus the game's checksum
+const SAVE = '_drive_c/Yu-Gi-Oh! Power of Chaos Common/system.dat';
+const REGKEY = 'HKLM\\SOFTWARE\\KONAMI\\Yu-Gi-Oh! Power Of Chaos\\system';
+const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
+function flcrcFor(sys) {
+  const out = sys.slice(0, 13), sum = [0x7d, 0x13, 0x8a, 0xbb];
+  for (let i = 4; i < 8; i++) sum[i % 4] += out[i];
+  for (let i = 0; i < 4; i++) out[i] = -sum[i] & 0xff;
+  return out;
+}
+$('unlock').onclick = async () => {
+  if (!confirm('Replace your save with one that has every card unlocked? Export it first if you want to keep it.')) return;
+  try {
+    const res = await fetch('game/All%20Cards%20-%20UNLOCKER/system.dat');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const sys = new Uint8Array(await res.arrayBuffer());
+    const saved = new Map(await dbGetAll());
+    const reg = saved.has('registry.txt') ? new TextDecoder().decode(saved.get('registry.txt')) : '';
+    const lines = reg.split('\n').filter((l) => l && !/\tflcrc\t/i.test(l));
+    if (!lines.some((l) => /\tCommonDir\t/i.test(l))) lines.push(`${REGKEY}\tCommonDir\t1\t${hex(new TextEncoder().encode('C:\\Yu-Gi-Oh! Power of Chaos Common'))}`);
+    lines.push(`${REGKEY}\tflcrc\t3\t${hex(flcrcFor(sys))}`);
+    await dbPut('registry.txt', new TextEncoder().encode(lines.join('\n') + '\n'));
+    await dbPut(SAVE, sys);
+    setStatus('Every card is unlocked. Press Play.');
+  } catch (err) { setStatus('Could not unlock: ' + err.message); }
 };
 $('reset').onclick = async () => {
   if (!confirm('Delete your save and start over? Export it first if you want to keep it.')) return;
