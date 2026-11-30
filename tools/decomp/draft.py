@@ -5,7 +5,7 @@ disassembly into decomp/auto/<addr>.c, the server compiles them and checks each 
 (tools/decomp/verify.sh); what fails gets one retry with the error, then lands in rejected.txt.
 Needs tools/decomp/refs.sh run on the server first, the game exe (YGO_EXE) and the LLM keys in the env.
 Touch build/dc/STOP to end after the current batch."""
-import argparse, concurrent.futures as cf, gzip, os, re, struct, subprocess, sys, time
+import argparse, concurrent.futures as cf, gzip, json, os, re, struct, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, 'tools/decomp')
@@ -185,10 +185,21 @@ def prompt_for(f, feedback=None, previous=None):
 
 LLM = 'deepseek'
 ASKS = {'ok': 0, 'down': 0, 'why': ''}
-def ask(prompt):
+CLAUDE_MODEL = 'sonnet'
+def ask(prompt, effort='high'):
     """the model's reply, or None when the backend itself is failing"""
     for attempt in range(3):
         try:
+            if LLM == 'claude':
+                os.makedirs(f'{CACHE}/cl', exist_ok=True)
+                r = subprocess.run(['claude', '-p', '--model', CLAUDE_MODEL, '--effort', effort, '--system-prompt', SYSTEM, '--tools', '',
+                                    '--strict-mcp-config', '--no-session-persistence', '--setting-sources', '', '--output-format', 'json'],
+                                   input=prompt, capture_output=True, text=True, timeout=900, cwd=f'{CACHE}/cl')
+                try: d = json.loads(r.stdout)
+                except ValueError: d = {'is_error': True, 'result': r.stdout[-300:] + r.stderr[-300:]}
+                if not d.get('is_error') and d.get('result', '').strip(): ASKS['ok'] += 1; return d['result']
+                ASKS['why'] = str(d.get('result', ''))[-300:]
+                time.sleep(10 * (attempt + 1)); continue
             if LLM == 'agy':
                 os.makedirs(f'{CACHE}/agy', exist_ok=True)
                 r = subprocess.run(['agy', '-p', SYSTEM + '\n\n---\n\n' + prompt + "\n\nAnswer in this reply, don't use tools or files.",
@@ -330,6 +341,33 @@ def batch(cands, jobs):
             if os.path.exists(f'{AUTO}/{f:08x}.c'): reject(f, failed[f])
     return sum(1 for f in drafts if os.path.exists(f'{AUTO}/{f:08x}.c'))
 
+def stage(a):
+    """draft every remaining function into a folder, for checking elsewhere (tools/orb/verify_drafts.sh)"""
+    out = a.stage; os.makedirs(out, exist_ok=True)
+    have = {int(x[:8], 16) for x in os.listdir(out) if x.endswith('.c')}
+    skip = done_set() | rejected_set() | have
+    todo = []
+    for f in sorted(GAME & covered() - skip):
+        if f not in FUNCS or FUNCS[f]['thunk'] != '0' or int(FUNCS[f]['size']) > a.max_size: continue
+        if not hookable(f): reject(f, 'too small to hook'); continue
+        if uses_x87_seh_mmx(func_asm(f)): continue
+        todo.append(f)
+    log(f'drafting {len(todo)} into {out} ({len(have)} there already)')
+    def one(f):
+        reply = ask(prompt_for(f), 'low' if int(FUNCS[f]['size']) <= 120 else 'medium')
+        code = extract(reply, f)
+        if code: open(f'{out}/{f:08x}.c', 'w').write(f'#include "../decomp.h"\n\n{code}\n')
+        return f, reply is not None, code is not None
+    n = 0
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        for fut in cf.as_completed([ex.submit(one, f) for f in todo]):
+            f, answered, ok = fut.result(); n += 1
+            if not ok: log(f'{f:x}:', 'no code in the answer' if answered else 'no answer: ' + ASKS['why'])
+            if n % 50 == 0: log(f'{n}/{len(todo)} drafted')
+            if ASKS['down'] >= 10 and ASKS['down'] > ASKS['ok'] / 4:
+                log('the model backend is not answering, stopping:', ASKS['why']); os._exit(3)
+    log('drafting done')
+
 def gate():
     """the whole suite with every decompiled function in at once"""
     out = magic('make build/ygocore 2>&1 | grep -E "error" | head; tools/test/run_suite.sh -j 3 -m compare /root/yugioh/lr2 tests/suite.txt build/dc/gate', 7200)
@@ -341,9 +379,11 @@ def main():
     ap.add_argument('--batch', type=int, default=24); ap.add_argument('--max-size', type=int, default=300)
     ap.add_argument('--rounds', type=int, default=1000); ap.add_argument('--jobs', type=int, default=8)
     ap.add_argument('--only'); ap.add_argument('--gate-every', type=int, default=4)
-    ap.add_argument('--llm', choices=['deepseek', 'agy'], default='deepseek')
+    ap.add_argument('--llm', choices=['deepseek', 'agy', 'claude'], default='deepseek'); ap.add_argument('--model', default='sonnet')
+    ap.add_argument('--stage', help='only draft everything left into this folder')
     a = ap.parse_args()
-    global LLM; LLM = a.llm
+    global LLM, CLAUDE_MODEL; LLM = a.llm; CLAUDE_MODEL = a.model
+    if a.stage: return stage(a)
     cov = covered()
     total = 0
     for rnd in range(a.rounds):
