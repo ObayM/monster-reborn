@@ -25,3 +25,5 @@
 00495530 quit trace differs at present 1 of 592
 00565030 quit exit 71:   005da6ac 005c0000 ffffffff 00000000 005dcdfc 00000000 00000000 000003e8  game-code return addresses on stack: 00493a5a 0041201a 005c0000 005c646b 005c64cc 005ce500 005c5f38 005c72ac 00
 005c710a quit trace differs at present 1 of 592
+005604d0 too small to hook
+004849a0 match trace differs at present 960 of 5345
