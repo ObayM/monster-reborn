@@ -1,0 +1,38 @@
+#include "../decomp.h"
+
+typedef struct SharedRefLocal SharedRefLocal;
+struct SharedRefLocal {
+    void *vtbl;             /* 0x00 */
+    void **obj;             /* 0x04 */
+    SharedRefLocal *next;   /* 0x08 */
+    SharedRefLocal *prev;   /* 0x0c */
+};
+_Static_assert(offsetof(SharedRefLocal, obj) == 4 && offsetof(SharedRefLocal, next) == 8 && offsetof(SharedRefLocal, prev) == 0xc, "SharedRefLocal");
+
+/* builds a temporary shared ref around param, calls 0x40c570 with it, then releases it */
+GAME_FN(0x448c50, THISCALL, void, sub_448c50_448c50, (uint32_t self, void **param)) {
+    SharedRefLocal ref;
+    ref.obj = NULL;
+    ref.vtbl = (void *)0x5da438;
+    ref.prev = NULL;
+    ref.next = NULL;
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
+    if (param != NULL) {
+        ref.obj = param;
+        ref.prev = &ref;
+        ref.next = &ref;
+    }
+    CALL_THIS(0x40c570, self, FIELD(uint32_t, self, 8), 1, &ref);
+    ref.vtbl = (void *)0x5da438;
+    if (ref.next != NULL) {
+        if (ref.next == &ref) {
+            if (ref.obj != NULL) {
+                CALL_THIS(((uint32_t *)*ref.obj)[0], ref.obj, 1);
+                return;
+            }
+        } else {
+            ref.next->prev = ref.prev;
+            ref.prev->next = ref.next;
+        }
+    }
+}

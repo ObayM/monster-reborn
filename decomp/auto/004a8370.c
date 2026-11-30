@@ -1,0 +1,72 @@
+#include "../decomp.h"
+
+/* constructor: sets up a window/app object with default 640x480x16 settings and sub-objects */
+GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370_4a8370, (uint8_t *self)) {
+    uint8_t g = 0;
+    uint32_t r1[4];
+    uint32_t r2[4];
+    uint32_t p;
+    uint8_t *q;
+    int32_t h;
+
+    FIELD(uint32_t, self, 0) = 0x5da5fc;
+    CALL_THIS(0x4a5fb0, self + 4, (uint32_t)GAME_VAR(uint8_t, 0x5eca30));
+    CALL_THIS(0x4a9cc0, self + 0x20);
+    CALL_THIS(0x4a9cc0, self + 0xa0);
+    CALL_THIS(0x4a9cc0, self + 0x120);
+    CALL_THIS(0x4a62e0, self + 0x1a0);
+    FIELD(uint8_t, self, 0x1bc) = g;
+    p = CALL_CDECL(0x54a1d0, 0xc);
+    FIELD(uint32_t, (uint8_t *)p, 0) = p;
+    FIELD(uint32_t, (uint8_t *)p, 4) = p;
+    FIELD(uint32_t, self, 0x1c0) = p;
+    FIELD(uint32_t, self, 0x1c4) = 0;
+    q = self + 0x1c8;
+    FIELD(uint8_t, q, 0) = g;
+    FIELD(uint32_t, q, 4) = CALL_THIS(0x4a9b90, q, 0, 0);
+    FIELD(uint32_t, q, 8) = 0;
+    FIELD(uint8_t, self, 0x1d4) = g;
+    p = CALL_CDECL(0x54a1d0, 0xc);
+    FIELD(uint32_t, (uint8_t *)p, 0) = p;
+    FIELD(uint32_t, (uint8_t *)p, 4) = p;
+    FIELD(uint32_t, self, 0x1d8) = p;
+    FIELD(uint32_t, self, 0x1dc) = 0;
+    q = self + 0x1e4;
+    FIELD(uint32_t, q, 8) = 0;
+    FIELD(uint32_t, q, 0xc) = 0;
+    FIELD(uint32_t, q, 0x10) = 0;
+    FIELD(uint32_t, q, 0x14) = 0;
+    FIELD(uint32_t, q, 0x18) = 0;
+    FIELD(uint32_t, q, 4) = 0x5dc6e4;
+    CALL_THIS(0x4a9a70, q + 0x1c);
+    CALL_THIS(0x44c710, q + 0x3c);
+    FIELD(uint32_t, q, 0) = 0x5dc6e0;
+    CALL_THIS(0x4a85b0, q, 5);
+    FIELD(uint32_t, q, 0x34) = 0;
+    CALL_THIS(0x4a9ae0, q + 0x3c);
+    FIELD(uint32_t, self, 0) = 0x5dc6d0;
+    FIELD(uint32_t, self, 0x10) = 0x280;
+    FIELD(uint32_t, self, 0x14) = 0x1e0;
+    FIELD(uint32_t, self, 0x18) = 0x10;
+    FIELD(uint8_t, self, 0xc) = 0;
+    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), r1, 0, 0, 0, 0);
+    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), r2, 0, 0, 0, 0);
+    CALL_STD(GAME_VAR(uint32_t, 0x5da278), r1, 0xc80000, 1);
+    CALL_STD(GAME_VAR(uint32_t, 0x5da278), r2, 0xc00000, 0);
+    h = (int32_t)(((r2[1] - r2[3]) - r1[1]) + r1[3]);
+    FIELD(uint32_t, self, 0x1ac) = 0;
+    FIELD(uint32_t, self, 0x1b0) = 0;
+    FIELD(uint32_t, self, 0x1a8) = 0x100;
+    FIELD(int32_t, self, 0x1b8) = h;
+    FIELD(uint8_t, self, 0x1e0) = 0;
+    FIELD(uint8_t, self, 0x1e) = 0;
+    FIELD(uint32_t, self, 0x1b4) = CALL_CDECL(0x494020);
+    CALL_CDECL(0x4943b0, self);
+    CALL_CDECL(0x493fe0, self);
+    CALL_THIS(0x4ac100, self + 0x20, 0);
+    FIELD(uint8_t, self, 0x19a) = 1;
+    CALL_CDECL(0x546d70);
+    CALL_CDECL(0x5651b0);
+    FIELD(uint8_t, self, 0x230) = 0;
+    return self;
+}

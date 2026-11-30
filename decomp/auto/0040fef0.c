@@ -1,0 +1,72 @@
+#include "../decomp.h"
+
+/* string assign from (ptr,len,extra) with refcounted shared buffer (byte at ptr-1 is refcount), clamped to max length */
+GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_t a0, uint8_t *src, uint32_t len, uint32_t extra)) {
+    uint32_t maxlen = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t n = len;
+    uint32_t cnt;
+    if (maxlen < n) n = maxlen;
+    cnt = maxlen;
+
+    if ((uint32_t *)self == &a0) {
+        if (self[2] < n) {
+            CALL_CDECL(0x5c1d02);
+        }
+        CALL_THIS(0x404230, self);
+        {
+            uint32_t rem = self[2] - n;
+            if (rem < cnt) cnt = rem;
+            if (cnt != 0) {
+                uint32_t base = n + self[1];
+                uint32_t e;
+                CALL_CDECL(0x5c38c0, base, cnt + base, rem - cnt);
+                e = self[2] - cnt;
+                if ((uint8_t)CALL_THIS(0x402980, self, e, 0) != 0) {
+                    CALL_THIS(0x402960, self, e);
+                }
+            }
+        }
+        CALL_THIS(0x412bb0, self, 0, 0);
+    } else {
+        int do_copy = 1;
+        if (n != 0 && n == len) {
+            uint8_t *p = src ? src : (uint8_t *)0x5da40c;
+            if (p[-1] < 0xfe) {
+                CALL_THIS(0x402850, self, 1);
+                p = src ? src : (uint8_t *)0x5da40c;
+                self[1] = (uint32_t)p;
+                self[2] = len;
+                self[3] = extra;
+                p[-1]++;
+                do_copy = 0;
+            }
+        }
+        if (do_copy) {
+            if ((uint8_t)CALL_THIS(0x402980, self, n, 1) != 0) {
+                uint8_t *s = src;
+                uint8_t *d;
+                uint32_t i;
+                if (s == 0) s = (uint8_t *)0x5da40c;
+                d = (uint8_t *)self[1];
+                for (i = n >> 2; i != 0; i--) {
+                    *(uint32_t *)d = *(uint32_t *)s;
+                    s += 4;
+                    d += 4;
+                }
+                for (i = n & 3; i != 0; i--) {
+                    *d++ = *s++;
+                }
+                CALL_THIS(0x402960, self, n);
+            }
+        }
+    }
+
+    if (src != 0) {
+        uint8_t c = src[-1];
+        if (c == 0 || c == 0xff) {
+            CALL_CDECL(0x54a2d0, (uint32_t)(src - 1));
+        } else {
+            src[-1] = (uint8_t)(c - 1);
+        }
+    }
+}

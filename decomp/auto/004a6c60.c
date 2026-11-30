@@ -1,0 +1,22 @@
+#include "../decomp.h"
+
+/* releases the two COM-style objects held at +8 and +4, after calling a cdecl cleanup */
+GAME_FN(0x4a6c60, THISCALL, uint32_t, sub_4a6c60, (uint32_t *self)) {
+    uint32_t *p;
+    CALL_CDECL(0x55eeb0);
+    p = (uint32_t *)self[2];
+    if (p) {
+        CALL_STD(((uint32_t *)p[0])[2], p);
+        self[2] = 0;
+    }
+    p = (uint32_t *)self[1];
+    if (p) {
+        CALL_STD(((uint32_t *)p[0])[6], p, self[4], 1);
+    }
+    p = (uint32_t *)self[1];
+    if (p) {
+        CALL_STD(((uint32_t *)p[0])[2], p);
+        self[1] = 0;
+    }
+    return 0;
+}

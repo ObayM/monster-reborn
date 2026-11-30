@@ -1,0 +1,20 @@
+#include "../decomp.h"
+
+/* for each of 2 players, check 5 slots; if card id is 0x590, call 0x574b50(player, slot); then call 0x579930(param, 0x12, 1) */
+GAME_FN(0x5a4010, CDECLCALL, uint32_t, sub_5a4010, (uint32_t param_1)) {
+    uint32_t p;
+    for (p = 0; (int32_t)p < 2; p++) {
+        uint32_t slot;
+        uint32_t addr = 0xa56044 + (p & 1) * 0xd44;
+        for (slot = 5; (int32_t)slot < 10; slot++) {
+            uint32_t v = GAME_VAR(uint16_t, addr) & 0xfff;
+            uint32_t id = CALL_CDECL(0x4022e0, v);
+            if ((uint16_t)id == 0x590) {
+                CALL_CDECL(0x574b50, p, slot);
+            }
+            addr += 0x90;
+        }
+    }
+    CALL_CDECL(0x579930, param_1, 0x12, 1);
+    return 1;
+}
