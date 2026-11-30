@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""draft.py [--batch N] [--max-size B] [--rounds R] [--only ADDR,...]
+Decompiles game functions in batches: an LLM (use-deepseek) drafts each one from Ghidra's C and the
+disassembly into decomp/auto/<addr>.c, the server compiles them and checks each against the original
+(tools/decomp/verify.sh); what fails gets one retry with the error, then lands in rejected.txt.
+Needs tools/decomp/refs.sh run on the server first, the game exe (YGO_EXE) and the LLM keys in the env.
+Touch build/dc/STOP to end after the current batch."""
+import argparse, concurrent.futures as cf, gzip, os, re, struct, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.join(ROOT, 'tools/decomp')
+AUTO = os.path.join(ROOT, 'decomp/auto')
+CACHE = os.path.join(ROOT, 'build/dc'); os.makedirs(CACHE, exist_ok=True); os.makedirs(AUTO, exist_ok=True)
+EXE = os.environ.get('YGO_EXE', os.path.expanduser('~/.cache/monster-reborn/game.exe'))
+REJECTED = os.path.join(HERE, 'rejected.txt')
+
+def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+def magic(cmd, timeout=3600):
+    r = subprocess.run(['magic', 'run', 'nice', '-n', '10', 'bash', '-c', cmd], cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    return r.stdout + r.stderr
+
+# ---------------- what we know about the program ----------------
+def tsv(path):
+    rows = open(path).read().split('\n')
+    head = rows[0].split('\t')
+    return [dict(zip(head, r.split('\t'))) for r in rows[1:] if r]
+FUNCS = {int(r['entry'], 16): r for r in tsv(f'{ROOT}/re/ghidra/functions.tsv')}
+BLOCKS = {}
+for r in tsv(f'{ROOT}/re/ghidra/blocks.tsv'):
+    BLOCKS.setdefault(int(r['func'], 16), []).append((int(r['start'], 16), int(r['end'], 16)))
+STARTS = {lo for bl in BLOCKS.values() for lo, _ in bl}
+GAME = {int(l, 16) for l in open(f'{HERE}/game_funcs.txt')}
+GHIDRA = {}
+for chunk in gzip.open(f'{ROOT}/re/ghidra/decomp.c.gz', 'rt').read().split('// ==== ')[1:]:
+    GHIDRA[int(chunk[:8], 16)] = chunk.split('\n', 1)[1].strip()
+
+def pe_imports(path):
+    d = open(path, 'rb').read()
+    pe = struct.unpack_from('<I', d, 0x3c)[0]; opt = pe + 24
+    base = struct.unpack_from('<I', d, opt + 28)[0]
+    nsec, optsz = struct.unpack_from('<HH', d, pe + 6)[0], struct.unpack_from('<H', d, pe + 20)[0]
+    secs = [struct.unpack_from('<IIII', d, opt + optsz + 40 * i + 8) for i in range(nsec)]   # vsize, va, rawsize, rawptr
+    def off(rva):
+        for vs, va, rs, rp in secs:
+            if va <= rva < va + max(vs, rs): return rp + rva - va
+    imp_rva = struct.unpack_from('<I', d, opt + 104)[0]
+    out, p = {}, off(imp_rva)
+    while True:
+        oft, _, _, name, ft = struct.unpack_from('<IIIII', d, p); p += 20
+        if not name: break
+        dll = d[off(name):d.index(b'\0', off(name))].decode()
+        t, i = off(oft or ft), 0
+        while True:
+            e = struct.unpack_from('<I', d, t + 4 * i)[0]
+            if not e: break
+            sym = f'#{e & 0xffff}' if e & 0x80000000 else d[off(e) + 2:d.index(b'\0', off(e) + 2)].decode()
+            out[base + ft + 4 * i] = f'{dll}!{sym}'; i += 1
+    return out
+IMPORTS = pe_imports(EXE)
+def pe_image(path):
+    d = open(path, 'rb').read()
+    pe = struct.unpack_from('<I', d, 0x3c)[0]; opt = pe + 24
+    base, size = struct.unpack_from('<I', d, opt + 28)[0], struct.unpack_from('<I', d, opt + 56)[0]
+    nsec, optsz = struct.unpack_from('<H', d, pe + 6)[0], struct.unpack_from('<H', d, pe + 20)[0]
+    img = bytearray(size)
+    for i in range(nsec):
+        vs, va, rs, rp = struct.unpack_from('<IIII', d, opt + optsz + 40 * i + 8)
+        img[va:va + min(rs, size - va)] = d[rp:rp + min(rs, size - va)]
+    return base, bytes(img)
+IMG_BASE, IMG = pe_image(EXE)
+def string_at(va):
+    """the C string at va in the image, if it looks like text"""
+    o = va - IMG_BASE
+    if not 0 <= o < len(IMG) or va < 0x5d1000: return None
+    end = IMG.find(b'\0', o, o + 200)
+    if end - o < 3: return None
+    s = IMG[o:end]
+    return s.decode('latin-1') if all(32 <= c < 127 or c in (9, 10, 13) for c in s) else None
+
+def disasm(lo, hi):
+    out = subprocess.run(['objdump', '-d', '-M', 'intel', '--no-show-raw-insn', f'--start-address={lo:#x}', f'--stop-address={hi:#x}', EXE],
+                         capture_output=True, text=True).stdout
+    lines = []
+    for l in out.split('\n'):
+        m = re.match(r'\s+([0-9a-f]+):\s+(.*)', l)
+        if not m: continue
+        text = re.sub(r'\s+', ' ', m.group(2)).strip()
+        for a in re.findall(r'ds:0x([0-9a-f]+)', text):
+            if int(a, 16) in IMPORTS: text += f'  <IAT {IMPORTS[int(a, 16)]}>'
+        text = re.sub(r' <[^>]*>$', '', text) if '<IAT' not in text else text
+        for a in re.findall(r'\b0x([0-9a-f]{6,8})\b', text):
+            st = string_at(int(a, 16))
+            if st is not None: text += f'  ; "{st[:60]}"'; break
+        lines.append((int(m.group(1), 16), text))
+    return lines
+def func_asm(f):
+    ins = []
+    for lo, hi in sorted(set(BLOCKS.get(f, []))): ins += disasm(lo, hi)
+    return ins
+
+REGS = {'ecx': r'\b(ecx|cx|cl|ch)\b', 'edx': r'\b(edx|dx|dl|dh)\b'}
+def conv_hint(f):
+    """calling convention from the code: who pops the stack, and whether ECX/EDX come in set"""
+    ins = func_asm(f)
+    rets = {int(m.group(1), 16) for _, t in ins for m in [re.match(r'ret +0x([0-9a-f]+)', t)] if m}
+    written, inregs = set(), set()
+    for _, t in ins:
+        if re.match(r'(call|j\w+|ret)\b', t): break
+        m = re.match(r'(?:rep\w* )?(\w+) *(.*)', t)
+        op, ops = m.group(1), [o.strip() for o in m.group(2).split(',')] if m.group(2) else []
+        for r, pat in REGS.items():
+            if r in written: continue
+            if op in ('mov', 'lea', 'movzx', 'movsx') and ops and ops[0] == r:
+                if re.search(pat, ops[1]): inregs.add(r)
+                written.add(r)
+            elif op in ('xor', 'sub') and len(ops) == 2 and ops[0] == ops[1] == r: written.add(r)
+            elif op == 'pop' and ops == [r]: written.add(r)
+            elif op == 'push' and ops == [r]: pass   # MSVC reserves a stack slot this way
+            elif any(re.search(pat, o) for o in ops) or (op.startswith(('movs', 'stos', 'lods', 'scas', 'cmps')) and 'rep' in t and r == 'ecx'):
+                inregs.add(r)
+    pops = max(rets) if rets else 0
+    conv = 'FASTCALL' if {'ecx', 'edx'} <= inregs else 'THISCALL' if 'ecx' in inregs else 'STDCALL' if pops else 'CDECLCALL'
+    return conv, pops
+
+def hookable(f):
+    """the hook writes a 5-byte jmp over the entry: nothing may start or jump inside those bytes"""
+    if int(FUNCS[f]['size']) < 5: return False
+    return not any(f + k in STARTS or f + k in FUNCS for k in range(1, 5))
+
+def uses_x87_seh_mmx(ins):
+    for _, t in ins:
+        op = t.split(' ')[0]
+        if op.startswith('f') and op not in ('fs',) or 'fs:' in t or re.search(r'\bmm[0-7]\b', t): return True
+    return False
+
+def done_set():
+    s = set()
+    for dp, _, fs in os.walk(f'{ROOT}/decomp'):
+        for fn in fs:
+            if fn.endswith('.c'): s |= {int(a, 16) for a in re.findall(r'^GAME_FN\(0x([0-9a-fA-F]+)', open(os.path.join(dp, fn)).read(), re.M)}
+    return s
+def decomp_names():
+    """address -> (signature line, name) of every decompiled function"""
+    out = {}
+    for dp, _, fs in os.walk(f'{ROOT}/decomp'):
+        for fn in fs:
+            if fn.endswith('.c'):
+                for m in re.finditer(r'^GAME_FN\(0x([0-9a-fA-F]+),\s*(\w+),\s*([^,]+),\s*(\w+),\s*(\([^)]*\))', open(os.path.join(dp, fn)).read(), re.M):
+                    out[int(m.group(1), 16)] = (f'{m.group(2)} {m.group(3).strip()} {m.group(4)}{m.group(5)}', m.group(4))
+    return out
+def rejected_set():
+    return {int(l.split()[0], 16) for l in open(REJECTED)} if os.path.exists(REJECTED) else set()
+
+def covered():
+    p = f'{CACHE}/cover.txt'
+    if not os.path.exists(p) or time.time() - os.path.getmtime(p) > 3600:
+        open(p, 'w').write(magic('cat build/dc/ref/cover.txt'))
+    return {int(l.split()[0], 16) for l in open(p) if re.match(r'[0-9a-f]{8} ', l)}
+
+# ---------------- drafting ----------------
+SYSTEM = open(f'{HERE}/PROMPT.md').read()
+def prompt_for(f, feedback=None, previous=None):
+    r = FUNCS[f]; ins = func_asm(f)
+    conv, pops = conv_hint(f)
+    callees = sorted({int(m.group(1), 16) for _, t in ins for m in [re.match(r'call +(?:0x)?([0-9a-f]+)$', t)] if m})
+    hints, known = [], decomp_names()
+    for c in callees:
+        if c in known:
+            hints.append(f'  {c:#x}: already decompiled as `{known[c][1]}` ({known[c][0]})')
+        elif c in FUNCS:
+            cc, cp = conv_hint(c)
+            hints.append(f'  {c:#x} {FUNCS[c]["name"]}: code looks like {cc}' + (f', pops {cp} bytes' if cp else '') + f'; Ghidra: {FUNCS[c]["signature"]}')
+    p = [f'Function at {f:#x} ({r["size"]} bytes). From its code it looks {conv}' + (f', popping {pops} bytes of arguments.' if pops else '.'),
+         '', 'Ghidra:', '```c', GHIDRA.get(f, '(none)'), '```', '', 'Disassembly (Intel syntax):', '```']
+    p += [f'{a:x}: {t}' for a, t in ins] + ['```']
+    if hints: p += ['', 'Functions it calls:'] + hints
+    if feedback:
+        p += ['', 'Your previous answer:', '```c', previous, '```', '', f'It failed: {feedback}', 'Fix it and answer again with the whole function.']
+    return '\n'.join(p)
+
+def ask(prompt):
+    for attempt in range(3):
+        r = subprocess.run(['use-deepseek', '--no-fallback', '-e', 'high', '-s', SYSTEM, '-'], input=prompt, capture_output=True, text=True, timeout=900)
+        if r.returncode == 0 and r.stdout.strip(): return r.stdout
+        time.sleep(10 * (attempt + 1))
+    return ''
+
+def extract(reply, f):
+    m = re.findall(r'```c\n(.*?)```', reply, re.S)
+    code = m[-1] if m else reply
+    code = '\n'.join(l for l in code.split('\n') if not re.match(r'\s*#include\s*"', l)).strip()
+    if not re.search(rf'GAME_FN\(\s*0x0*{f:x}\s*,', code, re.I): return None
+    return code
+
+def write(f, code):
+    open(f'{AUTO}/{f:08x}.c', 'w').write(f'#include "../decomp.h"\n\n{code}\n')
+
+def syntax_check(addrs):
+    files = ' '.join(f'decomp/auto/{a:08x}.c' for a in addrs)
+    out = magic(f'for f in {files}; do e=$(gcc -m32 -fsyntax-only -std=gnu11 -Wall -Wno-unused -Wno-parentheses -Werror=implicit-function-declaration '
+                f'-Werror=int-conversion -Werror=incompatible-pointer-types -Werror=return-type $f 2>&1 | grep -E "error|warning" | head -4); '
+                f'[ -n "$e" ] && echo "@@ $f" && echo "$e"; done; true', 600)
+    errs, cur = {}, None
+    for l in out.split('\n'):
+        m = re.match(r'@@ decomp/auto/([0-9a-f]{8})\.c', l)
+        if m: cur = int(m.group(1), 16); errs[cur] = ''
+        elif cur is not None and l.strip(): errs[cur] += l.replace(f'decomp/auto/{cur:08x}.c:', 'line ') + '\n'
+    return errs
+
+def name_clash(addrs):
+    """GAME_FN names must be unique across the decomp"""
+    names = {}
+    for dp, _, fs in os.walk(f'{ROOT}/decomp'):
+        for fn in fs:
+            if fn.endswith('.c'):
+                for m in re.finditer(r'^GAME_FN\(0x([0-9a-fA-F]+),\s*\w+,\s*[^,]+,\s*(\w+)', open(os.path.join(dp, fn)).read(), re.M):
+                    names.setdefault(m.group(2), []).append(int(m.group(1), 16))
+    return {a for n, l in names.items() if len(l) > 1 for a in l if a in addrs}
+
+def reject(f, why):
+    with open(REJECTED, 'a') as o: o.write(f'{f:08x} {why[:200]}\n')
+    try: os.remove(f'{AUTO}/{f:08x}.c')
+    except FileNotFoundError: pass
+
+def verify(addrs):
+    for attempt in range(3):
+        out = magic('make build/ygocore > build/dc/make.log 2>&1 || { echo BUILD_FAILED; grep -E "error|multiple definition" build/dc/make.log | head -30; exit 0; }; '
+                    f'tools/decomp/verify.sh {" ".join(f"{a:08x}" for a in addrs)}', 7200)
+        if 'BUILD_FAILED' not in out: break
+        bad = {int(m, 16) for m in re.findall(r'decomp/auto/([0-9a-f]{8})\.c', out)} & set(addrs)
+        log('build failed, dropping', ' '.join(f'{a:x}' for a in bad) or '(nothing to blame)', out[-600:] if not bad else '')
+        if not bad: return {}, out
+        for a in bad: reject(a, 'link/build error')
+        addrs = [a for a in addrs if a not in bad]
+    res = {}
+    for l in out.split('\n'):
+        m = re.match(r'(PASS|FAIL|NOCOV) ([0-9a-f]{8})(.*)', l)
+        if m: res[int(m.group(2), 16)] = (m.group(1), m.group(3).strip())
+    if not res: log('verify produced nothing:', out[-1500:])
+    return res, out
+
+def batch(cands, jobs):
+    log(f'drafting {len(cands)}:', ' '.join(f'{c:x}' for c in cands))
+    drafts = {}
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        for f, reply in zip(cands, ex.map(lambda f: ask(prompt_for(f)), cands)):
+            code = extract(reply, f)
+            if code: drafts[f] = code; write(f, code)
+            else: reject(f, 'no usable answer')
+    for attempt in range(2):
+        errs = syntax_check(list(drafts))
+        clash = name_clash(set(drafts))
+        for f in clash: errs[f] = errs.get(f, '') + 'the function name is already used, pick another (end it with _ADDR)\n'
+        if not errs: break
+        log(f'{len(errs)} do not compile' + (', retrying' if attempt == 0 else ', dropping'))
+        if attempt == 1:
+            for f in errs: reject(f, 'compile: ' + errs[f].split('\n')[0]); drafts.pop(f, None)
+            break
+        with cf.ThreadPoolExecutor(jobs) as ex:
+            for f, reply in zip(list(errs), ex.map(lambda f: ask(prompt_for(f, 'it does not compile:\n' + errs[f], drafts[f])), list(errs))):
+                code = extract(reply, f)
+                if code: drafts[f] = code; write(f, code)
+                else: reject(f, 'no usable answer on retry'); drafts.pop(f, None)
+    if not drafts: return 0
+    res, out = verify(list(drafts))
+    if not res:
+        for f in drafts: reject(f, 'build failed')
+        return 0
+    drafts = {f: c for f, c in drafts.items() if os.path.exists(f'{AUTO}/{f:08x}.c')}
+    for f in drafts:
+        if f not in res: res[f] = ('FAIL', 'no result from the replay')
+    for f, (st, why) in res.items():
+        if st == 'NOCOV': reject(f, 'not reached by the suite')
+    failed = {f: why for f, (st, why) in res.items() if st == 'FAIL'}
+    retry = list(failed)
+    log(f'{sum(1 for st, _ in res.values() if st == "PASS")} pass, {len(failed)} fail, retrying them')
+    if retry:
+        with cf.ThreadPoolExecutor(jobs) as ex:
+            for f, reply in zip(retry, ex.map(lambda f: ask(prompt_for(f, 'replaying the game with it gives different results than the original: ' + failed[f] +
+                                                                         '. Check the calling convention, argument count, signedness, widths and every memory write against the disassembly.', drafts[f])), retry)):
+                code = extract(reply, f)
+                if code: drafts[f] = code; write(f, code)
+                else: reject(f, 'no usable answer on retry')
+        again = [f for f in retry if os.path.exists(f'{AUTO}/{f:08x}.c')]
+        errs = syntax_check(again)
+        for f in errs: reject(f, 'compile on retry: ' + errs[f].split('\n')[0])
+        again = [f for f in again if f not in errs]
+        if again:
+            res2, _ = verify(again)
+            for f in again:
+                st, why = res2.get(f, ('FAIL', 'no result'))
+                if st == 'PASS': failed.pop(f)
+                else: failed[f] = why
+        for f in failed:
+            if os.path.exists(f'{AUTO}/{f:08x}.c'): reject(f, failed[f])
+    return sum(1 for f in drafts if os.path.exists(f'{AUTO}/{f:08x}.c'))
+
+def gate():
+    """the whole suite with every decompiled function in at once"""
+    out = magic('make build/ygocore 2>&1 | grep -E "error" | head; tools/test/run_suite.sh -j 3 -m compare /root/yugioh/lr2 tests/suite.txt build/dc/gate', 7200)
+    bad = [l for l in out.split('\n') if l.startswith(('FAIL', 'ERROR'))]
+    return not bad, bad
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--batch', type=int, default=24); ap.add_argument('--max-size', type=int, default=300)
+    ap.add_argument('--rounds', type=int, default=1000); ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--only'); ap.add_argument('--gate-every', type=int, default=4)
+    a = ap.parse_args()
+    cov = covered()
+    total = 0
+    for rnd in range(a.rounds):
+        if os.path.exists(f'{CACHE}/STOP'): log('stop file found'); break
+        skip = done_set() | rejected_set()
+        if a.only: pool = [int(x, 16) for x in a.only.split(',') if int(x, 16) not in skip]
+        else: pool = sorted((f for f in GAME & cov - skip if f in FUNCS and int(FUNCS[f]['size']) <= a.max_size and FUNCS[f]['thunk'] == '0'),
+                            key=lambda f: int(FUNCS[f]['size']))
+        cands = []
+        for f in pool:
+            if len(cands) == a.batch: break
+            if not hookable(f): reject(f, 'too small to hook'); continue
+            if uses_x87_seh_mmx(func_asm(f)): reject(f, 'uses x87/SEH/MMX (skipped for now)'); continue
+            cands.append(f)
+        if not cands: log('nothing left'); break
+        n = batch(cands, a.jobs); total += n
+        log(f'round {rnd}: kept {n}, {total} this run')
+        if n:
+            subprocess.run(['git', 'add', 'decomp/auto', 'tools/decomp/rejected.txt'], cwd=ROOT)
+            subprocess.run(['git', 'commit', '-qm', 'more decomp'], cwd=ROOT)
+        if (rnd + 1) % a.gate_every == 0 or a.only:
+            ok, bad = gate()
+            log('gate:', 'all pass' if ok else ' / '.join(bad))
+            if not ok: log('gate failed, stopping so it can be looked at'); break
+
+if __name__ == '__main__':
+    main()

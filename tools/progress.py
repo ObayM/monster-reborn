@@ -6,7 +6,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 funcs = {r["entry"]: int(r["size"]) for r in csv.DictReader(open(f"{root}/re/ghidra/functions.tsv"), delimiter="\t")
          if r["thunk"] == "0" and r["name"].startswith("FUN_")}
 done = set()
-for path in glob.glob(f"{root}/decomp/*.c"):
+for path in glob.glob(f"{root}/decomp/**/*.c", recursive=True):
     done |= {int(a, 16) for a in re.findall(r"^GAME_FN\(0x([0-9a-fA-F]+)", open(path).read(), re.M)}
 done = {f"{a:08x}" for a in done} & funcs.keys()
 n, b = len(done), sum(funcs[a] for a in done)

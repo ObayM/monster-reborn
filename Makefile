@@ -1,5 +1,5 @@
 FONT_DIR ?= /usr/share/fonts/truetype/liberation
-CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c)
+CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c) $(wildcard decomp/auto/*.c)
 GAME ?= /root/yugioh/lr2
 AOT_EXE ?= $(GAME)/Yugi Reborn - Normal.exe
 # translated game code (make aot), compiled per file so it can go in parallel

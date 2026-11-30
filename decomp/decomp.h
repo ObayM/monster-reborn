@@ -16,6 +16,8 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
     static const struct ygo_hook hook_##name __attribute__((used, section("ygo_hooks"), aligned(4))) = { addr, (void *)name, #name }; \
     conv ret name args
 
+/* a field at a byte offset from a pointer, for structs whose layout is not worked out yet */
+#define FIELD(type, p, off) (*(type *)((uint8_t *)(p) + (off)))
 /* a global of the original program, by address */
 #define GAME_VAR(type, addr) (*(type *)(uintptr_t)(addr))
 /* calls to game code (original or through function pointers) must go through these, so they also
