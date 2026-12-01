@@ -1,5 +1,7 @@
 FONT_DIR ?= /usr/share/fonts/truetype/liberation
 CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c) $(wildcard decomp/auto/*.c)
+# decomp files with x86 asm (stack leftovers for the native replay check) stay out of wasm, which runs the original code for them
+WEB_SRC = $(filter-out $(shell grep -l __asm__ decomp/auto/*.c),$(CORE_SRC))
 GAME ?= /root/yugioh/lr2
 AOT_EXE ?= $(GAME)/Yugi Reborn - Normal.exe
 # translated game code (make aot), compiled per file so it can go in parallel
@@ -50,15 +52,15 @@ EMFLAGS := -O2 -pthread -sPROXY_TO_PTHREAD -sGLOBAL_BASE=256MB -sINITIAL_MEMORY=
            -Wall -Wno-unused -Wno-misleading-indentation -Wno-parentheses -Wno-ignored-attributes -Wno-c23-extensions \
            -DFONT_DIR='"$(FONT_DIR)"' -DFONT_REGULAR='"$(FONT_DIR)/LiberationSans-Regular.ttf"' -DFONT_BOLD='"$(FONT_DIR)/LiberationSans-Bold.ttf"'
 web: build/web/ygo.js
-build/web/ygo.js: $(CORE_SRC) build/srclist core/win.h core/x86.h common/shm.h $(wildcard web/*) $(AOT_OW)
+build/web/ygo.js: $(WEB_SRC) build/srclist core/win.h core/x86.h common/shm.h $(wildcard web/*) $(AOT_OW)
 	@mkdir -p build/web
 	$(EMCC) $(EMFLAGS) -sENVIRONMENT=web,worker -sMODULARIZE -sEXPORT_ES6 -sEXPORT_NAME=createYgo \
-	    -sEXPORTED_RUNTIME_METHODS=FS,HEAPU8,ENV $(WEBFLAGS) -sFORCE_FILESYSTEM -o $@ $(CORE_SRC) $(AOT_OW)
+	    -sEXPORTED_RUNTIME_METHODS=FS,HEAPU8,ENV $(WEBFLAGS) -sFORCE_FILESYSTEM -o $@ $(WEB_SRC) $(AOT_OW)
 	cp web/index.html web/main.js web/game-worker.js web/fetcher.js web/savedb.js web/audio.js build/web/
 # the same build for node, to check its traces against the native core
-build/node/ygo.js: $(CORE_SRC) build/srclist core/win.h core/x86.h common/shm.h web/node-pre.js $(AOT_OW)
+build/node/ygo.js: $(WEB_SRC) build/srclist core/win.h core/x86.h common/shm.h web/node-pre.js $(AOT_OW)
 	@mkdir -p build/node
-	$(EMCC) $(EMFLAGS) -sENVIRONMENT=node -sNODERAWFS=1 --pre-js web/node-pre.js -o $@ $(CORE_SRC) $(AOT_OW)
+	$(EMCC) $(EMFLAGS) -sENVIRONMENT=node -sNODERAWFS=1 --pre-js web/node-pre.js -o $@ $(WEB_SRC) $(AOT_OW)
 build/aotw/%.o: build/aot/%.c build/aot/aot.h core/x86.h
 	@mkdir -p build/aotw
 	$(EMCC) $(EMFLAGS) -Icore -c -o $@ $<
