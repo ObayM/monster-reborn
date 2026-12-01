@@ -14,6 +14,7 @@ const tx = async (mode, fn) => {
   });
 };
 export const dbPut = (path, data) => tx('readwrite', (s) => { s.put(data, path); });
+export const dbDelete = (path) => tx('readwrite', (s) => { s.delete(path); });
 export const dbClear = () => tx('readwrite', (s) => { s.clear(); });
 export async function dbGetAll() {
   const db = await open();

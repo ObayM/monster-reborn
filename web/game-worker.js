@@ -3,7 +3,7 @@
 // synchronous range requests, which browsers only allow in workers. Files the game writes
 // (save, registry, deck) are mirrored to IndexedDB.
 import createYgo from './ygo.js';
-import { dbGetAll, dbPut } from './savedb.js';
+import { dbGetAll, dbPut, dbDelete } from './savedb.js';
 
 const GAME_URL = new URL('game/', import.meta.url).href;
 const CHUNK = 1 << 20, WHOLE_MAX = 6 << 20, CACHE_MAX = 192 << 20;
@@ -127,6 +127,14 @@ async function syncSaves() {
     if (same(data, lastSaved.get(p))) continue;
     lastSaved.set(p, data);
     await dbPut(p, data);
+  }
+  // drop stored copies of files the game has deleted (only on "no such file", errno 44)
+  for (const p of [...lastSaved.keys()]) {
+    try { FS.stat('/game/' + p); } catch (e) {
+      if (e.errno !== 44) continue;
+      await dbDelete(p);
+      lastSaved.delete(p);
+    }
   }
 }
 
