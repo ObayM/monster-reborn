@@ -21,7 +21,7 @@ test -f "$GAME/Mege.dat" || { echo "no game folder"; exit 1; }
 export GAME JOBS=${JOBS:-$(nproc)}
 
 # reference runs with the original code, before any draft is in the build
-make build/ygocore > build/make.log 2>&1 || { tail -20 build/make.log; exit 1; }
+make -j"$JOBS" build/ygocore > build/make.log 2>&1 || { tail -20 build/make.log; exit 1; }
 tools/decomp/refs.sh | tail -3
 
 i=${SHARD%/*} n=${SHARD#*/}
@@ -36,7 +36,7 @@ for f in $mine; do
 done
 # drafts that break the link (clashing names) go out one round at a time
 for try in 1 2 3 4 5; do
-    make build/ygocore > build/make.log 2>&1 && break
+    make -j"$JOBS" build/ygocore > build/make.log 2>&1 && break
     grep -E 'error|multiple definition|undefined reference' build/make.log > build/make.err
     bad=$(grep -oE 'decomp/auto/[0-9a-f]{8}\.c' build/make.err | sort -u | sed 's|decomp/auto/||; s|\.c||')
     [ -z "$bad" ] && { tail -20 build/make.log; exit 1; }
