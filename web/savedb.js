@@ -10,7 +10,7 @@ const tx = async (mode, fn) => {
   return new Promise((res, rej) => {
     const t = db.transaction('files', mode), out = fn(t.objectStore('files'));
     t.oncomplete = () => { db.close(); res(out && out.result); };
-    t.onerror = () => { db.close(); rej(t.error); };
+    t.onerror = t.onabort = () => { db.close(); rej(t.error); };
   });
 };
 export const dbPut = (path, data) => tx('readwrite', (s) => { s.put(data, path); });
