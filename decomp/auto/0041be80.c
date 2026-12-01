@@ -1,0 +1,58 @@
+#include "../decomp.h"
+
+/* constructor for a duel detail object (derived from 0x41a800 base), loads "Mege/y/duel/detail/detail.txt" and sets layout fields */
+GAME_FN(0x41be80, THISCALL, uint8_t *, DuelDetail_Ctor_41be80, (uint8_t *self)) {
+    uint8_t *sub = self + 0x1e0;
+    uint8_t *sub2 = self + 0x26c;
+    uint8_t dummy1 = ORIG_STACK(uint8_t, 0x12);
+    uint8_t dummy2 = ORIG_STACK(uint8_t, 0x13);
+    uint32_t str1[4];
+    uint32_t str2[4];
+    uint32_t tmp[4];
+    uint32_t idx;
+    uint32_t r1;
+    uint32_t r2;
+    uint32_t *obj;
+    uint32_t *arr;
+    uint8_t *tbl;
+
+    CALL_THIS(0x41a800, self);
+    CALL_THIS(0x417f80, sub);
+    CALL_THIS(0x44c710, sub + 0x5c);
+    FIELD(uint32_t, sub, 0) = 0x5da4b0;
+    FIELD(uint8_t, sub, 0x6c) = 0;
+    FIELD(uint32_t, sub, 0x78) = 0;
+    FIELD(uint32_t, sub, 0x74) = 0;
+    FIELD(uint32_t, sub, 0x70) = 0;
+    CALL_THIS(0x486050, sub + 0x7c, &dummy1);
+    FIELD(uint32_t, sub, 0) = 0x5da45c;
+    CALL_THIS(0x41c1e0, sub2);
+    FIELD(uint32_t, sub2, 0) = 0x5daa20;
+    FIELD(uint32_t, self, 0) = 0x5da9f8;
+    r1 = CALL_THIS(0x40e960, str1, (const char *)0x5eb928, &dummy1);
+    r2 = CALL_THIS(0x40e960, str2, (const char *)0x5eb5e0, &dummy2);
+    CALL_CDECL(0x40eed0, tmp, r2, r1);
+    CALL_THIS(((uint32_t *)FIELD(uint32_t, sub, 0))[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL_THIS(0x402850, str2, 1);
+    CALL_THIS(0x402850, str1, 1);
+
+    obj = FIELD(uint32_t *, sub, 0x50);
+    idx = 2;
+    CALL_THIS(((uint32_t *)obj[0])[0], obj, &idx);
+    CALL_THIS(((uint32_t *)FIELD(uint32_t, sub, 0))[2], sub, idx, 0xffffffff);
+    arr = FIELD(uint32_t *, sub, 0x28);
+    arr[idx] = 0;
+    tbl = FIELD(uint8_t *, sub, 0x60);
+    CALL_THIS(0x41c920, sub2, *(uint32_t *)(tbl + idx * 8 + 4));
+
+    FIELD(uint32_t, self, 0x1bc) = 8;
+    FIELD(uint32_t, self, 0x1dc) = (uint32_t)sub2;
+    FIELD(uint32_t, self, 0x1c0) = 0x16d;
+    FIELD(uint32_t, self, 0x1d4) = 0x101010;
+    FIELD(uint32_t, self, 0x1d8) = 0x101010;
+    FIELD(uint32_t, self, 0x1c4) = 0xb8;
+    FIELD(uint32_t, self, 0x1cc) = 0xffffff;
+    FIELD(uint32_t, self, 0x1d0) = 0x7f;
+    FIELD(uint32_t, self, 0x1c8) = 0x20e;
+    return self;
+}
