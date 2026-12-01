@@ -1,6 +1,6 @@
 #!/bin/bash
 # verify.sh [-n N] ADDR...: checks decompiled functions one at a time against the reference runs from
-# refs.sh. Each runs alone (YGO_HOOKS=only:ADDR) in the N cheapest suite cases that reach it (default 2)
+# refs.sh. Each runs alone (YGO_HOOKS=only:ADDR) in the N cheapest suite cases that reach it (default 2, or CASES)
 # and its trace must match the original's. Prints "PASS addr cases", "FAIL addr case why" or "NOCOV addr".
 set -uo pipefail
 N=2; [ "${1:-}" = -n ] && { N=$2; shift 2; }
@@ -12,6 +12,7 @@ check() {
     # SPREAD=1: the cheapest cases plus the most expensive one, which usually takes paths the cheap ones don't
     if [ "${SPREAD:-}" = 1 ] && [ $N -ge 2 ]; then cases=$( (echo "$cases" | head -$((N - 1)); echo "$cases" | tail -1) | awk '!s[$0]++')
     else cases=$(echo "$cases" | head -$N); fi
+    [ -n "${CASES:-}" ] && cases=$(awk -v a="$a" '$1 == a {print $2}' $REF/cover.txt | grep -xE "${CASES// /|}")   # CASES="deckcon match": just those
     [ -z "$cases" ] && { echo "NOCOV $a"; return; }
     for c in $cases; do
         local d=$V/$a.$c rc; rm -rf $d; mkdir -p $d
