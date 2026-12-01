@@ -16,9 +16,13 @@ build/srclist: FORCE
 	@mkdir -p build; echo '$(CORE_SRC)' | cmp -s - $@ || echo '$(CORE_SRC)' > $@
 FORCE:
 
-build/ygocore: $(CORE_SRC) build/srclist core/win.h core/x86.h common/shm.h $(AOT_O32)
-	@mkdir -p build
-	gcc $(CFLAGS32) $(EXTRA) -o $@ $(CORE_SRC) $(AOT_O32) -lm
+CORE_OBJ := $(CORE_SRC:%.c=build/obj/%.o)
+build/ygocore: $(CORE_OBJ) build/srclist $(AOT_O32)
+	gcc $(CFLAGS32) $(EXTRA) -o $@ $(CORE_OBJ) $(AOT_O32) -lm
+build/obj/%.o: %.c
+	@mkdir -p $(@D)
+	gcc $(CFLAGS32) $(EXTRA) -MMD -MP -c -o $@ $<
+-include $(CORE_OBJ:.o=.d)
 build/aot32/%.o: build/aot/%.c build/aot/aot.h core/x86.h
 	@mkdir -p build/aot32
 	gcc $(CFLAGS32) -Icore -c -o $@ $<
