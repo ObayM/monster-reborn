@@ -1,57 +1,43 @@
 # monster-reborn
 
-Yu-Gi-Oh! Power of Chaos: The Legend Reborn on every platform. Native Linux runs today, web and more are on the way.
+Yu-Gi-Oh! Power of Chaos: The Legend Reborn, running natively on Linux and in the browser, plus a decomp of the game verified by replay.
 
-This repo has no game code or assets. You need your own copy of the game.
+No game code or assets live here. Bring your own copy of the game.
 
 ## How it works
 
-It's not Wine. The launcher loads the game's original `Yugi Reborn - Normal.exe` and answers every Windows call it makes with code written for this port: files, memory, threads, registry, DirectDraw, DirectSound, DirectInput and Arial text (drawn with Liberation Sans, which has identical letter widths). Picture, sound and input go through SDL2.
+It isn't Wine. A small loader runs the original `Yugi Reborn - Normal.exe` and answers every Windows call itself (files, threads, registry, DirectDraw, DirectSound, DirectInput, text). SDL2 handles picture, sound and input.
 
-- `core/` is the 32-bit game core: a PE loader plus the Win32/DirectX shims (kernel32, user32, gdi32, ddraw, dsound, dinput).
-- `frontend/` is the native 64-bit SDL2 launcher. It runs the core as a child process and swaps frames, audio and input with it over shared memory. The core is embedded in the launcher, so the build is a single file.
-- `tools/mege_extract.py` unpacks `Mege.dat` (the game's `KCEJYUGI` archive).
+- `core/` is the 32-bit game core: PE loader plus the Win32/DirectX shims
+- `frontend/` is the 64-bit SDL2 launcher, with the core embedded so the build is one file
+- `decomp/` is C rewrites of the game's functions, hooked over the originals one at a time
+- `web/` is the browser build (emscripten, with the game code translated ahead of time by `make aot`)
 
-## Build (Arch Linux)
+## Build and run (Arch)
 
 Enable multilib, then:
 
 ```sh
 sudo pacman -S --needed base-devel sdl2 lib32-glibc lib32-gcc-libs ttf-liberation
 make FONT_DIR=/usr/share/fonts/liberation
+./build/yugioh-legend-reborn /path/to/game-folder   # the folder with Mege.dat
 ```
 
-The result is `build/yugioh-legend-reborn`.
+The mouse does everything, and F11 or Alt+Enter toggles fullscreen. Saves and settings stay in the game folder. If something breaks, look at `<game>/last-run.log`.
 
-## Run
+## Decomp
 
-Put the game folder (the one with `Mege.dat`) next to the binary as `game`, or pass its path:
+Each decompiled function is a `GAME_FN(address, convention, return type, name, (args))`. At startup the loader patches a jump over the original, so the game always runs and the C slowly takes over. `python3 tools/progress.py` shows how far along it is.
+
+Correctness is checked by replay. With `YGO_DET=1` the core is fully deterministic (virtual clock, one thread at a time, fixed heap and stacks), so the same input script gives the same frames, memory and audio every time. `YGO_STATE_TRACE=file` hashes them per frame, and any decompiled function has to reproduce the original's trace exactly.
 
 ```sh
-./build/yugioh-legend-reborn /path/to/game-folder
+tools/decomp/verify.sh ADDR    # one function alone against the reference runs
+tools/decomp/gate.sh           # every function at once, all test cases
 ```
 
-- Mouse does everything, F11 or Alt+Enter toggles fullscreen.
-- Faster animations (the old "Fast" shortcut): `./yugioh-legend-reborn -- -speedy`
-- Saves go to `<game>/_drive_c/Yu-Gi-Oh! Power of Chaos Common/system.dat`, the deck to `<game>/deck.ydc`, settings to `<game>/registry.txt`.
-- If something breaks, check `<game>/last-run.log`, or get a full trace with `YGO_TRACE=1 ./yugioh-legend-reborn 2> trace.log`.
+`YGO_HOOKS=none|only:addr,..|skip:addr,..` picks which functions get hooked, which is handy for bisecting.
 
-## Decomp and tests
-
-`decomp/` holds C versions of original functions. Each one is defined with `GAME_FN(address, convention, return type, name, (args))` and the loader patches a jump over the original at startup, so the game always runs and decompiled code replaces the original one function at a time. `python3 tools/progress.py` prints how far along it is.
-
-Correctness is checked by replay. With `YGO_DET=1` the core runs deterministically: a virtual clock, one game thread at a time, a fixed-address heap and fixed thread stacks. The same input script always produces the same frames, game memory, heap and audio, and `YGO_STATE_TRACE=file` writes a hash of all of them for every presented frame.
-
-```sh
-make build/ygocore
-tools/test/run_suite.sh GAME_DIR tests/suite.txt build/out                      # original vs decompiled, traces must match
-tools/test/run_suite.sh -m coverage -c re/ghidra/blocks.tsv GAME_DIR tests/sweep.txt build/cov
-python3 tools/test/coverage_report.py re/ghidra build/cov/coverage_hits.txt build/cov/functions.tsv
-```
-
-`YGO_HOOKS=none|only:addr,..|skip:addr,..` picks which decompiled functions get installed, for bisecting a failure. `re/ghidra/` is the Ghidra 12.1.4 export (functions, basic blocks, calls, raw decompilation) and `tools/orb/` has the jobs that run the export and big test sweeps on Amp orbs.
-
-## Not supported yet
+## Not yet
 
 - 2-player LAN duels (needs DirectPlay)
-- Video playback (the game ships no videos, so nothing is missing)
