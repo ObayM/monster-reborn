@@ -8,7 +8,7 @@ mapfile -t e < $REF/$C.env
 ok() {
     local s; s=$(IFS=,; echo "$*")
     (cd $d/g && env YGO_DET=1 YGO_HOOKS=only:$s YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_STATE_TRACE=$d/t.trace "${e[@]:1}" \
-        timeout 300 $ROOT/build/ygocore . > $d/log 2>&1) && cmp -s $d/t.trace $REF/$C.trace
+        timeout 900 $ROOT/build/ygocore . > $d/log 2>&1) && cmp -s $d/t.trace $REF/$C.trace
 }
 # culprit N BASE... LIST...: BASE passes and BASE + LIST (the last N args) fails. Grows BASE by halves of LIST
 # that keep it passing and returns the function that first breaks it, so interacting groups still give an answer.

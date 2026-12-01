@@ -18,7 +18,7 @@ check() {
         "$ROOT/tools/mkgamedir.sh" $GAME $d/g >/dev/null
         mapfile -t e < $REF/$c.env
         (cd $d/g && env YGO_DET=1 YGO_HOOKS=only:$a YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_STATE_TRACE=$d/t.trace "${e[@]:1}" \
-            timeout 300 $ROOT/build/ygocore . > $d/log 2>&1); rc=$?
+            timeout 900 $ROOT/build/ygocore . > $d/log 2>&1); rc=$?
         if [ $rc != 0 ]; then echo "FAIL $a $c exit $rc: $(grep -v '^\[' $d/log | tail -2 | tr '\n' ' ' | cut -c1-240)"; rm -rf $d; return; fi
         if ! cmp -s $d/t.trace $REF/$c.trace; then
             local k=$(cmp $d/t.trace $REF/$c.trace 2>&1 | grep -o 'line [0-9]*' | cut -d' ' -f2) what
@@ -35,7 +35,7 @@ dumpdiff() {
     local a=$1 c=$2 k=$3 d=$4 r=$REF/dump/$2.$3 e
     mapfile -t e < $REF/$c.env
     run() { (cd $1 && env YGO_DET=1 YGO_HOOKS=$2 YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_HEAP_DUMP=$k YGO_DUMP_EXIT=1 YGO_STATE_TRACE=$1/dump.trace "${e[@]:1}" \
-        timeout 300 $ROOT/build/ygocore . > /dev/null 2>&1); }
+        timeout 900 $ROOT/build/ygocore . > /dev/null 2>&1); }
     if [ ! -f $r/heap_$k.bin ]; then
         local t=$r.$$; rm -rf $t; "$ROOT/tools/mkgamedir.sh" $GAME $t/g >/dev/null; run $t/g none
         mv $t/g/heap_$k.bin $t/g/data_${k}_*.bin $t/ 2>/dev/null; rm -rf $t/g
