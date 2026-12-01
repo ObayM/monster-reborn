@@ -2,11 +2,9 @@
 
 Yu-Gi-Oh! Power of Chaos: The Legend Reborn, running natively on Linux and in the browser, plus a decomp of the game verified by replay.
 
-No game code or assets live here. Bring your own copy of the game.
-
 ## How it works
 
-It isn't Wine. A small loader runs the original `Yugi Reborn - Normal.exe` and answers every Windows call itself (files, threads, registry, DirectDraw, DirectSound, DirectInput, text). SDL2 handles picture, sound and input.
+This isn't Wine. A small loader runs the original `Yugi Reborn - Normal.exe` and answers every Windows call itself (files, threads, registry, DirectDraw, DirectSound, DirectInput, text). SDL2 handles picture, sound and input.
 
 - `core/` is the 32-bit game core: PE loader plus the Win32/DirectX shims
 - `frontend/` is the 64-bit SDL2 launcher, with the core embedded so the build is one file
