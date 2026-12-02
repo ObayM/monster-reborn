@@ -44,7 +44,9 @@ $('play').onclick = async () => {
     } else if (m.type === 'exit') { setStatus('The game has closed. Reload the page to play again.'); document.body.classList.remove('playing'); }
     else if (m.type === 'error') { setStatus('Something went wrong: ' + m.text); document.body.classList.remove('playing'); console.error(m.text); }
   };
-  worker.postMessage({ type: 'start', ...o, env: new URLSearchParams(location.search).get('env') });   // ?env=YGO_X=1,YGO_Y=2 for debugging
+  // ?env=YGO_X=1,YGO_Y=2 for debugging, on this machine only: some settings overwrite game files, so a link must not set them
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  worker.postMessage({ type: 'start', ...o, env: local ? new URLSearchParams(location.search).get('env') : null });
   prefetch();
   audio.resume();
 };
