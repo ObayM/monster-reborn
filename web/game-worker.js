@@ -122,12 +122,14 @@ const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => v ==
 async function syncSaves() {
   if (!FS) return;
   const files = []; walk('/game', '', files);
+  let failed;
   for (const p of files) {
     let data; try { data = FS.readFile('/game/' + p); } catch (e) { continue; }
     if (same(data, lastSaved.get(p))) continue;
-    lastSaved.set(p, data);
-    await dbPut(p, data);
+    // remember it only once it is stored, so a failed write is tried again on the next sync
+    try { await dbPut(p, data); lastSaved.set(p, data); } catch (e) { failed = e || new Error('save write aborted'); }
   }
+  if (failed) throw failed;
 }
 
 async function start(opts) {
@@ -178,5 +180,5 @@ async function start(opts) {
 
 onmessage = (e) => {
   if (e.data.type === 'start') start(e.data).catch((err) => postMessage({ type: 'error', text: String(err && err.stack || err) }));
-  else if (e.data.type === 'sync') syncSaves().then(() => postMessage({ type: 'synced' }));
+  else if (e.data.type === 'sync') syncSaves().catch((err) => console.log('save sync failed', err)).finally(() => postMessage({ type: 'synced' }));
 };
