@@ -132,6 +132,11 @@ for (const t of ['keydown', 'keyup']) addEventListener(t, (e) => {
   push(3, k, t === 'keydown' ? 1 : 0, 0);
 });
 
+// store the save as soon as the page is hidden or closed, without waiting for the worker's timer
+const flush = () => { if (worker) worker.postMessage({ type: 'sync' }); };
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
 $('full').onclick = () => {
   const el = document.documentElement;
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);

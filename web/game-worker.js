@@ -174,7 +174,7 @@ async function start(opts) {
     onExit: (code) => { syncSaves().finally(() => postMessage({ type: 'exit', code })); },
     onAbort: (what) => postMessage({ type: 'error', text: String(what) }),
   });
-  setInterval(() => syncSaves().catch((e) => console.log('save sync failed', e)), 3000);
+  setInterval(() => syncSaves().catch((e) => console.log('save sync failed', e)), 1000);
   setTimeout(() => packs.forEach(packRequest), PACK_AFTER_MS);
 }
 
