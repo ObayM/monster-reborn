@@ -15,7 +15,7 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--ground); color: var(--text); font: 14px/1.5 "Inter", system-ui, sans-serif; }
-  body { display: grid; place-items: center; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; }
+  body { display: grid; place-items: center; overflow: auto; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; }
   button, select { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
@@ -52,6 +52,7 @@
   #rclick { display: none; }
   #rclick.on { background: var(--text); color: var(--ground); }
   @media (pointer: coarse) { #rclick { display: inline-block; } #bar { opacity: .75; } }
+  body.playing { overflow: hidden; }
   body.playing #launcher { display: none; }
   body.playing #screen { display: block; }
   body.playing #bar { display: flex; }
