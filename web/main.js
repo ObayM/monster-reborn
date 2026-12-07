@@ -159,6 +159,7 @@ $('export').onclick = async () => {
 $('import').onclick = () => $('importfile').click();
 $('importfile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
+  e.target.value = ''; // Allow the same backup to be picked again after cancelling.
   try {
     const j = JSON.parse(await f.text());
     if (j.game !== 'monster-reborn' || !j.files) throw new Error('not a save file from this page');
