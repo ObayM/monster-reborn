@@ -1,4 +1,4 @@
-FONT_DIR ?= /usr/share/fonts/truetype/liberation
+FONT_DIR ?= $(firstword $(wildcard /usr/share/fonts/truetype/liberation /usr/share/fonts/liberation /usr/share/fonts/liberation-sans /usr/share/fonts/liberation-sans-fonts) /usr/share/fonts/truetype/liberation)
 CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c) $(wildcard decomp/auto/*.c)
 # decomp files with x86 asm (stack leftovers for the native replay check) stay out of wasm, which runs the original code for them
 WEB_SRC = $(filter-out $(shell grep -l __asm__ decomp/auto/*.c),$(CORE_SRC))

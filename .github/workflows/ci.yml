@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib libsdl2-dev fonts-liberation
+      - name: Build native launcher and core
+        run: make -j"$(nproc)"
+      - name: Smoke check launcher CLI
+        run: ./build/yugioh-legend-reborn --help
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-liberation
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Build web bundle (interpreter mode)
+        run: make web -j"$(nproc)"
+      - name: Verify web artifacts
+        run: |
+          test -s build/web/ygo.js
+          test -s build/web/ygo.wasm
+          test -s build/web/index.html
+          test -s build/web/inter.woff2

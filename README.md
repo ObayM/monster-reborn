@@ -1,41 +1,101 @@
 # monster-reborn
 
-Yu-Gi-Oh! Power of Chaos: The Legend Reborn, running natively on Linux and in the browser, plus a decomp of the game verified by replay.
+*Yu-Gi-Oh! Power of Chaos: The Legend Reborn* running natively on Linux and in the browser, alongside a deterministic replay-verified decompilation.
+
+<p align="center">
+  <img src="docs/screenshots/duel.png" alt="Active duel running in monster-reborn" width="49%">
+  <img src="docs/screenshots/menu.png" alt="Main menu running in monster-reborn" width="49%">
+</p>
 
 ## How it works
 
-This isn't Wine. A small loader runs the original `Yugi Reborn - Normal.exe` and answers every Windows call itself (files, threads, registry, DirectDraw, DirectSound, DirectInput, text). SDL2 handles picture, sound and input.
+This isn't Wine. A small 32-bit loader maps the original `Yugi Reborn - Normal.exe` at its fixed PE base address, sets up a Windows TEB in `%fs`, and answers every Win32 and DirectX call itself (files, threads, registry, DirectDraw, DirectSound software mixer, DirectInput, GDI TrueType text via `stb_truetype` and Liberation Sans).
 
-- `core/` is the 32-bit game core: PE loader plus the Win32/DirectX shims
-- `frontend/` is the 64-bit SDL2 launcher, with the core embedded so the build is one file
-- `decomp/` is C rewrites of the game's functions, hooked over the originals one at a time
-- `web/` is the browser build (emscripten, with the game code translated ahead of time by `make aot`)
+- `core/` is the 32-bit game core: PE loader, Win32/DirectX shims, deterministic runtime, and an x86 interpreter for WebAssembly.
+- `frontend/` is the 64-bit SDL2 launcher. It embeds the stripped static 32-bit core so the native build ships as a single executable.
+- `decomp/` is C rewrites of the game's functions, patched over the originals at startup. Currently at **1,574 / 3,763 functions (41.8%)** and **28.0% of game code bytes**.
+- `tools/aot/` translates the game's x86 functions ahead of time into C so the WebAssembly build runs at full speed instead of interpreting every instruction.
+- `web/` is the Emscripten browser build (canvas renderer, AudioWorklet output, lazy HTTP range-fetching for `Mege.dat`, IndexedDB save sync with export/import, and touch right-click support).
 
-## Build and run (Arch)
+## Build and run (Linux)
 
-Enable multilib, then:
+You'll need the *Yu-Gi-Oh! Power of Chaos: The Legend Reborn* game folder (the one with `Mege.dat` and `Yugi Reborn - Normal.exe`, SHA-256 `2316127757ce832387e4278fafe4acfa5fe2beb363e77d0bfe74dc47b827edab`).
+
+Prebuilt `x86_64` binaries are attached to [GitHub Releases](../../releases) (requires only `SDL2` installed on the system). To build from source:
+
+**Arch Linux** (with `multilib` enabled):
 
 ```sh
 sudo pacman -S --needed base-devel sdl2 lib32-glibc lib32-gcc-libs ttf-liberation
-make FONT_DIR=/usr/share/fonts/liberation
-./build/yugioh-legend-reborn /path/to/game-folder   # the folder with Mege.dat
+make -j$(nproc)
 ```
 
-The mouse does everything, and F11 or Alt+Enter toggles fullscreen. Saves and settings stay in the game folder. If something breaks, look at `<game>/last-run.log`.
+**Debian / Ubuntu:**
+
+```sh
+sudo apt install build-essential gcc-multilib libsdl2-dev fonts-liberation
+make -j$(nproc)
+```
+
+**Fedora:**
+
+```sh
+sudo dnf install gcc glibc-devel.i686 libgcc.i686 make SDL2-devel liberation-sans-fonts
+make -j$(nproc)
+```
+
+Run it by pointing at your game folder (or place the folder next to the binary as `game/`):
+
+```sh
+./build/yugioh-legend-reborn /path/to/game-folder
+```
+
+You can also pass game flags after `--` (for example `./build/yugioh-legend-reborn /path/to/game-folder -- -speedy`).
+
+The mouse handles everything, and `F11` or `Alt+Enter` toggles fullscreen. Saves and registry state stay inside the game folder. If something goes wrong, check `<game>/last-run.log`.
+
+## Web build
+
+The browser build uses [Emscripten](https://emscripten.org/) (`emcc` with Clang 19+ for C23 `#embed`) and `SharedArrayBuffer` (pthreads), so it must be served with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
+
+```sh
+# optional but strongly recommended for playable speed: generate AOT C from your game exe
+make aot GAME=/path/to/game-folder
+
+# compile web build into build/web/
+make web -j$(nproc)
+
+# package game data and build output into an output directory
+GAME=/path/to/game-folder OUT=build/site tools/web/deploy.sh build/web
+
+# serve locally with COOP/COEP and byte-range headers
+python3 tools/web/serve.py build/site 8080
+```
+
+Then open `http://127.0.0.1:8080`. The launcher supports fast mode, bundled deck selection, mute/fullscreen controls, touch right-click on mobile, and IndexedDB save export/import.
 
 ## Decomp
 
-Each decompiled function is a `GAME_FN(address, convention, return type, name, (args))`. At startup the loader patches a jump over the original, so the game always runs and the C slowly takes over. `python3 tools/progress.py` shows how far along it is.
+Each decompiled function is declared with `GAME_FN(address, convention, return_type, name, (args))`. At startup the loader patches a jump over the original entry point so the game always stays playable while C replaces it piece by piece. Run `python3 tools/progress.py` to check current progress.
 
-Correctness is checked by replay. With `YGO_DET=1` the core is fully deterministic (virtual clock, one thread at a time, fixed heap and stacks), so the same input script gives the same frames, memory and audio every time. `YGO_STATE_TRACE=file` hashes them per frame, and any decompiled function has to reproduce the original's trace exactly.
+Correctness is verified by deterministic replay. Under `YGO_DET=1`, the core runs with a virtual clock, cooperative single-thread scheduling, and fixed heap/stack layouts, so the same input script produces identical frames, memory, and audio on every run. `YGO_STATE_TRACE=file` hashes them per frame, and every decompiled function must reproduce the original binary's trace byte-for-byte.
 
 ```sh
-tools/decomp/verify.sh ADDR    # one function alone against the reference runs
-tools/decomp/gate.sh           # every function at once, all test cases
+GAME=/path/to/game-folder tools/decomp/refs.sh        # record reference traces once
+GAME=/path/to/game-folder tools/decomp/verify.sh ADDR # verify one function against references
+GAME=/path/to/game-folder tools/decomp/gate.sh        # verify all functions together across the suite
 ```
 
-`YGO_HOOKS=none|only:addr,..|skip:addr,..` picks which functions get hooked, which is handy for bisecting.
+`YGO_HOOKS=none|only:addr,..|skip:addr,..` controls which decompiled functions are hooked, which makes bisecting regressions straightforward (`tools/decomp/bisect.sh`).
 
 ## Not yet
 
 - 2-player LAN duels (needs DirectPlay)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+Third-party files bundled in this repo:
+- `third_party/stb_*.h` (MIT / Public Domain)
+- `web/inter.woff2` (SIL Open Font License 1.1)

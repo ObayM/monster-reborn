@@ -4,10 +4,18 @@ const $ = (id) => document.getElementById(id);
 const W = 800, H = 600, PIX = 81952;
 const canvas = $('screen'), ctx = canvas.getContext('2d', { alpha: false });
 const img = ctx.createImageData(W, H), out32 = new Uint32Array(img.data.buffer);
-let worker, shm = null, u32, i32, px, rightNext = false;
+let worker, shm = null, u32, i32, px, gain = null, rightNext = false;
 
 const opts = (() => { try { return JSON.parse(localStorage.getItem('ygo-opts')) || {}; } catch (e) { return {}; } })();
 $('fast').checked = !!opts.fast;
+let muted = !!opts.muted;
+const saveOpts = () => { try { localStorage.setItem('ygo-opts', JSON.stringify({ fast: $('fast').checked, muted })); } catch (e) {} };
+function syncMute() {
+  $('mute').textContent = muted ? 'Unmute' : 'Mute';
+  $('mute').classList.toggle('on', muted);
+  if (gain) gain.gain.value = muted ? 0 : 1;
+}
+syncMute();
 
 fetch('game/files.txt').then((r) => r.text()).then((t) => {
   const decks = t.split('\n').map((l) => l.split('\t')[1]).filter((p) => p && /^Here are some Decks\/.*\.ydc$/i.test(p))
@@ -25,7 +33,7 @@ if (!self.crossOriginIsolated) setStatus('This page needs cross-origin isolation
 $('play').onclick = async () => {
   if (!self.crossOriginIsolated) return;
   const o = { fast: $('fast').checked, deck: $('deck').value };
-  try { localStorage.setItem('ygo-opts', JSON.stringify({ fast: o.fast })); } catch (e) {}
+  saveOpts();
   $('play').disabled = true;
   setStatus('Downloading game data…');
   const audio = new AudioContext({ sampleRate: 44100, latencyHint: 'interactive' });
@@ -38,7 +46,10 @@ $('play').onclick = async () => {
       shm = m.addr; u32 = new Uint32Array(m.buffer); i32 = new Int32Array(m.buffer);
       px = new Uint32Array(m.buffer, shm + PIX, W * H);
       const node = new AudioWorkletNode(audio, 'ygo-audio', { outputChannelCount: [2], processorOptions: { buffer: m.buffer, addr: shm } });
-      node.connect(audio.destination);
+      gain = audio.createGain();
+      gain.gain.value = muted ? 0 : 1;
+      node.connect(gain);
+      gain.connect(audio.destination);
       document.body.classList.add('playing');
       requestAnimationFrame(frame);
     } else if (m.type === 'exit') { setStatus('The game has closed. Reload the page to play again.'); document.body.classList.remove('playing'); }
@@ -142,6 +153,7 @@ $('full').onclick = () => {
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
 };
+$('mute').onclick = () => { muted = !muted; saveOpts(); syncMute(); };
 $('rclick').onclick = () => { rightNext = !rightNext; $('rclick').classList.toggle('on', rightNext); };
 
 const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };

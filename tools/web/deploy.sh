@@ -2,7 +2,7 @@
 # deploy.sh BUILD_DIR: run on the server. Puts the web build in /srv/duel and the game data (hardlinked,
 # no extra disk) in /srv/duel/game, with the file list the page needs and the boot prefetch list.
 set -e
-B=$(realpath "$1"); GAME=/root/yugioh/lr2; OUT=/srv/duel; ROOT=$(realpath "$(dirname "$0")/../.."); CORE=$ROOT/build/ygocore
+B=$(realpath "$1"); GAME=${GAME:-/root/yugioh/lr2}; OUT=${OUT:-/srv/duel}; ROOT=$(realpath "$(dirname "$0")/../.."); CORE=$ROOT/build/ygocore
 mkdir -p $OUT/game
 cd $GAME
 for f in Mege.dat Mege Audio Region.dat "Yugi Reborn - Normal.exe" "Here are some Decks"; do [ -e "$OUT/game/$f" ] || cp -al "$f" $OUT/game/; done
@@ -28,6 +28,6 @@ if [ -x "$CORE" ]; then
     grep -o 'openat(AT_FDCWD, "[^"]*' $T/s | sed "s|.*\"$T/g/||" | grep -E '^(Mege|Audio)/' | awk '!seen[$0]++' | awk -F'\t' 'NR==FNR{f[$2]=1;next} f[$0]' $OUT/game/files.txt - > $OUT/game/boot.txt
     rm -rf $T
 fi
-cp "$B"/index.html "$B"/main.js "$B"/game-worker.js "$B"/fetcher.js "$B"/savedb.js "$B"/audio.js "$B"/ygo.js "$B"/ygo.wasm $OUT/
+cp "$B"/index.html "$B"/main.js "$B"/game-worker.js "$B"/fetcher.js "$B"/savedb.js "$B"/audio.js "$B"/inter.woff2 "$B"/ygo.js "$B"/ygo.wasm $OUT/
 chmod 644 $OUT/*.* $OUT/game/files.txt $OUT/game/boot.txt $OUT/game/packs/*
 echo "deployed: $(wc -l < $OUT/game/files.txt) files, $(wc -l < $OUT/game/boot.txt 2>/dev/null) in the boot list"

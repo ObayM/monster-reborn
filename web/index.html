@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Yu-Gi-Oh! Power of Chaos: The Legend Reborn running in your browser via WebAssembly.">
+<meta property="og:title" content="Legend Reborn">
+<meta property="og:description" content="Yu-Gi-Oh! Power of Chaos: The Legend Reborn running in your browser via WebAssembly.">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cpath d='M16 5l9 18H7z' fill='none' stroke='%23e6c15a' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%23e6c15a'/%3E%3C/svg%3E">
 <title>Legend Reborn</title>
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -50,7 +54,7 @@
   #bar:hover, #bar:focus-within { opacity: 1; }
   #bar button { height: 30px; padding: 0 12px; font-size: 12px; background: rgba(17, 17, 17, .85); }
   #rclick { display: none; }
-  #rclick.on { background: var(--text); color: var(--ground); }
+  #bar button.on { background: var(--text); color: var(--ground); }
   @media (pointer: coarse) { #rclick { display: inline-block; } #bar { opacity: .75; } }
   body.playing #launcher { display: none; }
   body.playing #screen { display: block; }
@@ -90,6 +94,7 @@
 <canvas id="screen" width="800" height="600"></canvas>
 <div id="bar">
   <button id="rclick" title="Next tap is a right click">Right click</button>
+  <button id="mute">Mute</button>
   <button id="full">Fullscreen</button>
 </div>
 <script type="module" src="main.js"></script>
