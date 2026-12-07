@@ -132,7 +132,10 @@ for (const t of ['keydown', 'keyup']) addEventListener(t, (e) => {
   if (!k) return;
   const down = t === 'keydown';
   if (down) {
-    if (e.target !== canvas || e.repeat) return;
+    // Keep button activation and focus navigation native without swallowing game controls.
+    const toolbar = e.target instanceof Element && e.target.closest('#bar');
+    const toolbarKey = e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'Tab';
+    if ((e.target !== canvas && (!toolbar || toolbarKey)) || e.repeat) return;
     gameKeysDown.add(e.code);
   } else if (!gameKeysDown.delete(e.code)) return;
   // Forward Tab as before, but also let it move focus between the game and toolbar.
