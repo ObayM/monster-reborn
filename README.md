@@ -2,6 +2,8 @@
 
 *Yu-Gi-Oh! Power of Chaos: The Legend Reborn* running natively on Linux and in the browser, alongside a deterministic replay-verified decompilation.
 
+**[Play in your browser → duel.obayy.dev](https://duel.obayy.dev/)**
+
 <p align="center">
   <img src="docs/screenshots/duel.png" alt="Active duel running in monster-reborn" width="49%">
   <img src="docs/screenshots/menu.png" alt="Main menu running in monster-reborn" width="49%">
