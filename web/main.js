@@ -40,6 +40,7 @@ $('play').onclick = async () => {
       const node = new AudioWorkletNode(audio, 'ygo-audio', { outputChannelCount: [2], processorOptions: { buffer: m.buffer, addr: shm } });
       node.connect(audio.destination);
       document.body.classList.add('playing');
+      canvas.focus({ preventScroll: true });
       requestAnimationFrame(frame);
     } else if (m.type === 'exit') { setStatus('The game has closed. Reload the page to play again.'); document.body.classList.remove('playing'); }
     else if (m.type === 'error') { setStatus('Something went wrong: ' + m.text); document.body.classList.remove('playing'); console.error(m.text); }
@@ -93,7 +94,7 @@ function pos(e) {
 const btnOf = (e) => (e.pointerType !== 'mouse' && rightNext) ? 1 : e.button === 2 ? 1 : e.button === 1 ? 2 : 0;
 const downBtn = new Map();
 canvas.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+  e.preventDefault(); canvas.focus({ preventScroll: true }); canvas.setPointerCapture(e.pointerId);
   const [x, y] = pos(e), b = btnOf(e);
   downBtn.set(e.pointerId, b);
   push(1, x, y, 0); push(2, b, 1, (y << 16) | x);
@@ -122,14 +123,24 @@ function vk(code) {
   if ((m = /^F(\d+)$/.exec(code)) && +m[1] <= 12) return 0x6f + +m[1];
   return VK[code] || 0;
 }
+// Let toolbar buttons keep their browser shortcuts. A release must still reach the game
+// when Tab or a click moved focus after the corresponding press.
+const gameKeysDown = new Set();
 for (const t of ['keydown', 'keyup']) addEventListener(t, (e) => {
-  if (!shm || e.target.tagName === 'SELECT') return;
-  if (e.code === 'F11') return;
+  if (!shm || !document.body.classList.contains('playing') || e.code === 'F11') return;
   const k = vk(e.code);
   if (!k) return;
-  e.preventDefault();
-  if (t === 'keydown' && e.repeat) return;
-  push(3, k, t === 'keydown' ? 1 : 0, 0);
+  const down = t === 'keydown';
+  if (down) {
+    // Keep button activation and focus navigation native without swallowing game controls.
+    const toolbar = e.target instanceof Element && e.target.closest('#bar');
+    const toolbarKey = e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'Tab';
+    if ((e.target !== canvas && (!toolbar || toolbarKey)) || e.repeat) return;
+    gameKeysDown.add(e.code);
+  } else if (!gameKeysDown.delete(e.code)) return;
+  // Forward Tab as before, but also let it move focus between the game and toolbar.
+  if (e.code !== 'Tab') e.preventDefault();
+  push(3, k, down ? 1 : 0, 0);
 });
 
 // store the save as soon as the page is hidden or closed, without waiting for the worker's timer
@@ -137,12 +148,13 @@ const flush = () => { if (worker) worker.postMessage({ type: 'sync' }); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 
-$('full').onclick = () => {
+$('full').onclick = (e) => {
+  if (e.detail) canvas.focus({ preventScroll: true });   // a mouse click hands the keyboard back to the game; Enter/Space keep focus on the button
   const el = document.documentElement;
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
 };
-$('rclick').onclick = () => { rightNext = !rightNext; $('rclick').classList.toggle('on', rightNext); };
+$('rclick').onclick = (e) => { if (e.detail) canvas.focus({ preventScroll: true }); rightNext = !rightNext; $('rclick').classList.toggle('on', rightNext); };
 
 const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
