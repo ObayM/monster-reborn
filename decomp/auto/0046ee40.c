@@ -1,0 +1,56 @@
+#include "../decomp.h"
+
+/* Constructor for the deck object and its embedded subobjects. */
+GAME_FN(0x46ee40, THISCALL, uint8_t *, Deck_Ctor_46ee40, (uint8_t *self)) {
+    uint8_t *edi;
+    uint8_t *ebp;
+    uint8_t *ebxPtr;
+    uint8_t al;
+
+    CALL_THIS(0x41a800, self);
+
+    edi = self + 0x1f0;
+    FIELD(uint32_t, self, 0x1e0) = 0;
+    FIELD(uint32_t, self, 0x1e4) = 0x80;
+    FIELD(uint32_t, self, 0x1e8) = 0;
+    FIELD(uint32_t, self, 0x1ec) = 0xffffffff;
+
+    CALL_THIS(0x549520, edi);
+    FIELD(uint32_t, edi, 0x00) = 0x5da504;
+    CALL_THIS(0x44c710, edi + 0x5c);
+    FIELD(uint32_t, edi, 0x00) = 0x5da4b0;
+    FIELD(uint8_t, edi, 0x6c) = 0;
+    FIELD(uint32_t, edi, 0x78) = 0;
+    FIELD(uint32_t, edi, 0x74) = 0;
+    FIELD(uint32_t, edi, 0x70) = 0;
+
+    al = ORIG_STACK(uint8_t, 0x13);
+    FIELD(uint8_t, edi, 0x7c) = al;
+    CALL_THIS(0x402850, edi + 0x7c, 0);
+    FIELD(uint32_t, edi, 0x00) = 0x5da45c;
+
+    edi = self + 0x27c;
+    CALL_THIS(0x4a9cc0, edi);
+
+    ebp = self + 0x2fc;
+    CALL_THIS(0x46e960, ebp);
+
+    FIELD(uint32_t, self, 0x00) = 0x5db8c0;
+    CALL_THIS(0x46f1d0, self, 1);
+
+    {
+        uint32_t vtbl = FIELD(uint32_t, edi, 0x00);
+        uint32_t fn = FIELD(uint32_t, (void *)vtbl, 0x68);
+        CALL_THIS(fn, edi, 0xd9, 0x258, 0);
+    }
+
+    ebxPtr = self + 0x1bc;
+    FIELD(uint8_t, self, 0x2f6) = 1;
+    FIELD(uint32_t, ebxPtr, 0x00) = 0x11;
+    FIELD(uint32_t, self, 0x1dc) = (uint32_t)ebp;
+    FIELD(uint32_t, ebxPtr, 0x04) = 0x186;
+    FIELD(uint32_t, ebxPtr, 0x08) = 0xb4;
+    FIELD(uint32_t, ebxPtr, 0x0c) = 0x21a;
+
+    return self;
+}

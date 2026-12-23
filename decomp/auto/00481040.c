@@ -1,0 +1,79 @@
+#include "../decomp.h"
+
+static void ReleaseStringBuffer_481040(uint32_t p)
+{
+    if (p != 0) {
+        uint8_t *base = (uint8_t *)(p - 1);
+        uint8_t c = *base;
+        if (c == 0 || c == 0xff) {
+            CALL_CDECL(0x54a2d0, (uint32_t)base);
+        } else {
+            *base = (uint8_t)(c - 1);
+        }
+    }
+}
+
+/* constructs the duel phase object: base tables, script path strings, and cached state */
+GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor_481040, (uint32_t *self, uint32_t param_2)) {
+    uint32_t strA[4];
+    uint32_t strB[4];
+    uint32_t tmp[4];
+    uint32_t retA, retB;
+    uint32_t alloc1 = param_2;
+    uint8_t alloc2[4];
+    uint8_t *sub;
+    uint32_t vtbl, fn;
+
+    CALL_THIS(0x45cf80, self, 1);
+    CALL_THIS(0x4809a0, (uint8_t *)self + 0x10);
+
+    sub = (uint8_t *)self + 0xb8;
+    CALL_THIS(0x549520, sub);
+    FIELD(uint32_t, sub, 0x00) = 0x5da504;
+    CALL_THIS(0x44c710, sub + 0x5c);
+    FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
+    FIELD(uint8_t, sub, 0x6c) = 0;
+    FIELD(uint32_t, sub, 0x78) = 0;
+    FIELD(uint32_t, sub, 0x74) = 0;
+    FIELD(uint32_t, sub, 0x70) = 0;
+    FIELD(uint8_t, sub, 0x7c) = (uint8_t)param_2;
+    CALL_THIS(0x402850, sub + 0x7c, 0);
+    FIELD(uint32_t, sub, 0x00) = 0x5da45c;
+
+    FIELD(uint32_t, self, 0x144) = param_2;
+    FIELD(uint32_t, self, 0x148) = 0xffffffff;
+    FIELD(uint32_t, self, 0x154) = 0xffffffff;
+    FIELD(uint32_t, self, 0x00) = 0x5dbb2c;
+
+    GAME_VAR(uint32_t, 0x5f33f0) = (uint32_t)self;
+    FIELD(uint32_t, self, 0x0c) = 0xf0;
+
+    alloc2[0] = ORIG_STACK(uint8_t, 0x13);
+    alloc2[1] = (uint8_t)((uint32_t)self);
+    alloc2[2] = (uint8_t)((uint32_t)self >> 8);
+    alloc2[3] = (uint8_t)((uint32_t)self >> 16);
+
+    retA = CALL_THIS(0x40e960, strA, (uint32_t)0x5ec788, (uint32_t)&alloc1);
+    retB = CALL_THIS(0x40e960, strB, (uint32_t)0x5eb5e0, (uint32_t)&alloc2);
+
+    CALL_CDECL(0x40eed0, (uint32_t)tmp, retB, retA);
+
+    vtbl = FIELD(uint32_t, sub, 0x00);
+    fn = *(uint32_t *)vtbl;
+    CALL_THIS(fn, sub,
+              FIELD(uint32_t, tmp, 0x00), FIELD(uint32_t, tmp, 0x04),
+              FIELD(uint32_t, tmp, 0x08), FIELD(uint32_t, tmp, 0x0c));
+
+    ReleaseStringBuffer_481040(FIELD(uint32_t, strB, 0x04));
+    {
+        uint32_t pA = FIELD(uint32_t, strA, 0x04);
+        FIELD(uint32_t, strB, 0x04) = 0;
+        FIELD(uint32_t, strB, 0x08) = 0;
+        FIELD(uint32_t, strB, 0x0c) = 0;
+        ReleaseStringBuffer_481040(pA);
+    }
+
+    FIELD(uint32_t, self, 0x14c) = 0x100;
+    FIELD(uint32_t, self, 0x150) = 0x200;
+    return self;
+}

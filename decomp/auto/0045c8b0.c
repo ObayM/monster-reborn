@@ -23,7 +23,7 @@ GAME_FN(0x45c8b0, CDECLCALL, void, sub_45c8b0, (void)) {
         if (GAME_VAR(int32_t, pcount) > 0) {
             do {
                 int32_t *e = (int32_t *)(GAME_VAR(uint32_t, parr) + (uint32_t)j * 8);
-                uint64_t r = ((uint64_t (__attribute__((cdecl)) *)(uint32_t, uint32_t))0x45c590)(i, (uint32_t)j);
+                uint64_t r = CALL_CDECL64(0x45c590, i, (uint32_t)j);
                 int32_t x = (int32_t)(uint32_t)r;
                 int32_t y = (int32_t)(uint32_t)(r >> 32);
                 int32_t t;
