@@ -138,13 +138,13 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
         break;
     }
     case 1:
-        CALL_CDECL(0x4ad0e0, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0);
+        CALL_CDECL(0x4ad0e0, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
         break;
     case 2:
-        CALL_CDECL(0x4ba020, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0);
+        CALL_CDECL(0x4ba020, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
         break;
     case 3:
-        CALL_CDECL(0x4ad580, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0);
+        CALL_CDECL(0x4ad580, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
         break;
     default:
         break;

@@ -4,15 +4,6 @@
 
 #define BLIT_FLAG_(o) (*(uint8_t *)&(o)[0])
 
-/* the per-format blitters take 10 cdecl args, more than the CALL_ macros support */
-typedef uint32_t (__attribute__((cdecl)) *BlitFn10_4ad9c0)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
-                                                           uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-
-static uint32_t CallCdecl10_4ad9c0(uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
-                                   uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9) {
-    return ((BlitFn10_4ad9c0)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
-}
-
 static void Blit_Copy16_4ad9c0(uint8_t *dsurf, uint8_t *ssurf, int32_t *o) {
     int32_t dpitch = FIELD(int32_t, dsurf, 8);
     int32_t spitch = FIELD(int32_t, ssurf, 8);
@@ -331,7 +322,7 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert_4ad9c0, (uint8_t *self
         CALL_THIS(0x4ac2b0, src);
         CALL_THIS(0x4ac2b0, self);
     } else if (kind == 3) {
-        CallCdecl10_4ad9c0(fn, a1, (uint32_t)(uintptr_t)(src + 0xc), a3, (uint32_t)(uintptr_t)(self + 0xc),
+        CALL_CDECL(fn, a1, (uint32_t)(uintptr_t)(src + 0xc), a3, (uint32_t)(uintptr_t)(self + 0xc),
                            (uint32_t)(uintptr_t)self, (uint32_t)x, (uint32_t)y, srcRect, sizePtr, clipRect);
     } else {
         uint8_t *dsurf = self + 0xc;

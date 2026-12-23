@@ -17,7 +17,7 @@ GAME_FN(0x56cef0, CDECLCALL, void, sub_56cef0, (uint32_t side, uint32_t *entry))
     }
     t = (uint16_t)CALL_CDECL(0x402740, (uint32_t)(*(uint16_t *)entry & 0xfff));
     if (t == 2) {
-        CALL_CDECL(0x568d10, (*entry >> 12) & 1);
+        CALL_CDECL(0x568d10, (*entry >> 12) & 1, entry);
         return;
     }
     CALL_CDECL(0x5675c0, slot, entry);

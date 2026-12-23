@@ -18,7 +18,7 @@ GAME_FN(0x59d240, CDECLCALL, void, sub_59d240, (uint32_t player)) {
             continue;
         uint32_t mask = player ? 0x8000u : 0u;
         if ((f & 0x10) == 0) {
-            CALL_CDECL(0x579990, player, slot, 4);
+            CALL_CDECL(0x579990, player, slot, 4, 1);
             CALL_CDECL(0x5b9170, mask | 0x88, slot, 0, 0);
             uint32_t v2 = GAME_VAR(uint32_t, base - 0x8c);
             uint32_t a2 = ((v2 >> 12) & 1) + ((v2 >> 24) & 0x7f) * 2;

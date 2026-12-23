@@ -28,4 +28,5 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
 #define CALL_THIS(fn, ...) GCALL(CONV_THIS, fn, __VA_ARGS__)
 #define CALL_STD(fn, ...) GCALL(CONV_STD, fn, __VA_ARGS__)
 #define CALL_CDECL(fn, ...) GCALL(CONV_CDECL, fn, __VA_ARGS__)
+#define CALL_CDECL64(fn, ...) GCALL_(guest_call64, CONV_CDECL, fn, ##__VA_ARGS__)
 #define CALL_FAST(fn, ...) GCALL(CONV_FAST, fn, __VA_ARGS__)

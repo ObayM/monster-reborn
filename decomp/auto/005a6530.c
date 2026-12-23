@@ -19,8 +19,8 @@ GAME_FN(0x5a6530, CDECLCALL, uint32_t, sub_5a6530, (uint32_t player)) {
             uint32_t r = CALL_CDECL(0x56b440, v & 0xfff, ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2);
             if (r == 0) {
                 uint32_t w = *p;
-                uint32_t g = CALL_CDECL(0x402460, 0x5a6, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2);
-                CALL_CDECL(0x5783c0, player, 0xe, g);
+                uint32_t g = CALL_CDECL(0x402460, 0x5a6);
+                CALL_CDECL(0x5783c0, player, 0xe, g, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2);
                 CALL_CDECL(0x5787f0, player, 200);
             }
         }

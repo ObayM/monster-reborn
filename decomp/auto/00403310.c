@@ -146,8 +146,8 @@ L383:
                 ((uint8_t *)obj1[1])[len] = 0;
             }
 
-            a = CALL_CDECL(0x402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2, 0x5eb55c);
-            b = CALL_CDECL(0x404300, (uint32_t)obj2, a);
+            a = CALL_CDECL(0x402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
+            b = CALL_CDECL(0x404300, (uint32_t)obj2, a, 0x5eb55c);
             CALL_THIS(0x404140, (uint32_t)obj1, b, 0, GAME_VAR(uint32_t, 0x5da354));
 
             if (obj2[1] != 0) Str_Release_403310((uint8_t *)obj2[1]);

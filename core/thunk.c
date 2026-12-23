@@ -217,7 +217,7 @@ void **guest_vtbl(void **host, int n) {
 }
 
 /* ---- host -> game ---- */
-uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) {
+uint64_t guest_call64(uint32_t fn, int conv, int n, const uint32_t *args) {
     if (g_interp) return interp_call(fn, conv, n, args);
 #ifndef __i386__
     yfatal("native game code needs the x86 build");
@@ -225,9 +225,10 @@ uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) {
     int nreg = conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0;
     if (nreg > n) nreg = n;
     uint32_t ecx = nreg > 0 ? args[0] : 0, edx = nreg > 1 ? args[1] : 0;
-    return (uint32_t)native_guest_call(fn, ecx, edx, n - nreg, args + nreg);
+    return native_guest_call(fn, ecx, edx, n - nreg, args + nreg);
 #endif
 }
+uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) { return (uint32_t)guest_call64(fn, conv, n, args); }
 uint32_t guest_frame(void) { return g_interp ? interp_esp() : cur_teb()->guest_sp; }
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top) {
     cur_teb()->guest_sp = stack_top;

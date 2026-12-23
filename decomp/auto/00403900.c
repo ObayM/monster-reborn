@@ -49,8 +49,8 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     }
 
     v = (uint32_t)FIELD(int32_t, (void *)0x5da3c0, idx * 4);
-    r = CALL_CDECL(0x402fb0, &t1, v, (uint32_t)((int32_t)v >> 31), 2, 0x5eb55c);
-    r = CALL_CDECL(0x404300, &t2, r);
+    r = CALL_CDECL(0x402fb0, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
+    r = CALL_CDECL(0x404300, &t2, r, 0x5eb55c);
     CALL_THIS(0x404140, &a, r, 0, GAME_VAR(uint32_t, 0x5da354));
 
     s = t2.p;

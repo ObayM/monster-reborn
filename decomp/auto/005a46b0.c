@@ -24,7 +24,7 @@ GAME_FN(0x5a46b0, CDECLCALL, uint32_t, sub_5a46b0_5a46b0, (uint32_t param_1)) {
                         uint32_t card = CALL_CDECL(0x402460, 0x267);
                         uint32_t a1 = ((param_1 != 0) ? 0x8000u : 0u) | 0x4d;
                         uint32_t a2 = (((uint32_t)idx & 0xff) << 8) | (slot & 0xff);
-                        CALL_CDECL(0x5b9170, a1, a2, card);
+                        CALL_CDECL(0x5b9170, a1, a2, card, 0x10b);
                         {
                             uint32_t g = GAME_VAR(uint32_t, 0xa57800);
                             uint32_t dx = (((g & 0xff00) + 0x100) ^ g) & 0x7f00;

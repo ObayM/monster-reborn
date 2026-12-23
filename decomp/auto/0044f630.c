@@ -1,7 +1,5 @@
 #include "../decomp.h"
 
-typedef uint64_t (*Fn64_cdecl)(uint32_t, uint32_t, uint32_t);
-
 /* constructor for a card-list/summon effect object; loads the shared list_card files on first use */
 GAME_FN(0x44f630, THISCALL, uint32_t *, sub_44f630, (uint32_t *self, uint32_t param_2, uint16_t *param_3)) {
     uint8_t t1 = 0, t2 = 0;
@@ -77,7 +75,7 @@ GAME_FN(0x44f630, THISCALL, uint32_t *, sub_44f630, (uint32_t *self, uint32_t pa
     self[3] = 0x110;
     w = *param_3;
     /* returns edx:eax */
-    r = ((Fn64_cdecl)0x45c140)((uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
+    r = CALL_CDECL64(0x45c140, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
     self[5] = (uint32_t)r;
     self[6] = (uint32_t)(r >> 32);
     self[8] = param_2;

@@ -1,20 +1,5 @@
 #include "../decomp.h"
 
-static uint64_t call3_64_44efd0(uint32_t fn, uint32_t a, uint32_t b, uint32_t c) {
-    volatile uint32_t args[3] = {a, b, c};
-    uint32_t lo, hi;
-    __asm__ volatile(
-        "push 8(%[args])\n\t"
-        "push 4(%[args])\n\t"
-        "push (%[args])\n\t"
-        "call *%[fn]\n\t"
-        "add $12, %%esp"
-        : "=&a"(lo), "=&d"(hi)
-        : [fn] "r"(fn), [args] "r"(args)
-        : "ecx", "memory", "cc");
-    return ((uint64_t)hi << 32) | lo;
-}
-
 /* constructor for a duel effect object: sets up sub-objects, builds a path string, calls virtual loader, fills 8 random ring points */
 GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor_44efd0, (uint8_t *self, uint32_t param_2, uint16_t *param_3)) {
     uint8_t tmp = 0;
@@ -44,7 +29,7 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor_44efd0, (uint8_t *self, u
     FIELD(uint32_t, self, 0) = 0x5db2c4;
     FIELD(uint32_t, self, 0xc) = 0x110;
     uint32_t v = *param_3;
-    uint64_t r = call3_64_44efd0(0x45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
+    uint64_t r = CALL_CDECL64(0x45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
     FIELD(uint32_t, self, 0x14) = (uint32_t)r;
     FIELD(uint32_t, self, 0x18) = (uint32_t)(r >> 32);
     FIELD(uint16_t, self, 0x1c) = *param_3;

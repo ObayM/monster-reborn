@@ -44,8 +44,8 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
         CALL_THIS(0x402960, (uint32_t)obj, len);
     }
 
-    r1 = CALL_CDECL(0x402fb0, (uint32_t)tmp10, (uint32_t)param_1, (uint32_t)(param_1 >> 31), 2, 0x5eb55c);
-    r2 = CALL_CDECL(0x404300, (uint32_t)tmp20, r1);
+    r1 = CALL_CDECL(0x402fb0, (uint32_t)tmp10, (uint32_t)param_1, (uint32_t)(param_1 >> 31), 2);
+    r2 = CALL_CDECL(0x404300, (uint32_t)tmp20, r1, 0x5eb55c);
     CALL_THIS(0x404140, (uint32_t)obj, r2, 0, GAME_VAR(uint32_t, 0x5da354));
     CALL_THIS(0x402850, (uint32_t)tmp20, 1);
 

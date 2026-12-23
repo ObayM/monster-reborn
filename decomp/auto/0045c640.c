@@ -11,7 +11,7 @@ GAME_FN(0x45c640, CDECLCALL, void, Vec8_PushSlot_45c640, (uint32_t idx)) {
     cnt += 1;
     *(uint32_t *)(0x5f32c8 + idx * 4) = cnt;
     CALL_CDECL(0x45c600, idx, cnt);
-    r = ((uint64_t (__attribute__((cdecl)) *)(uint32_t, uint32_t))0x45c590)(idx, *(uint32_t *)(0x5f32c8 + idx * 4) - 1);
+    r = CALL_CDECL64(0x45c590, idx, *(uint32_t *)(0x5f32c8 + idx * 4) - 1);
     val[0] = (uint32_t)r;
     val[1] = (uint32_t)(r >> 32);
 

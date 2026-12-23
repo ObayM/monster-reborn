@@ -14,11 +14,12 @@ enum { CONV_STD, CONV_CDECL, CONV_THIS, CONV_FAST };
 #define CONV_OF_FASTCALL CONV_FAST
 #define CONV_OF_CDECLCALL CONV_CDECL
 uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args);
+uint64_t guest_call64(uint32_t fn, int conv, int n, const uint32_t *args);   /* edx:eax */
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top);   /* thread/process entry */
 uint32_t guest_frame(void);   /* in a hooked C version: where the original's esp would be right after its prologue */
 #define U32_(x) ((uint32_t)(uintptr_t)(x))
-#define NARGS_(_0, _1, _2, _3, _4, _5, _6, _7, _8, N, ...) N
-#define NARGS(...) NARGS_(_0, ##__VA_ARGS__, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define NARGS_(_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, N, ...) N
+#define NARGS(...) NARGS_(_0, ##__VA_ARGS__, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
 #define MAPU_0(...)
 #define MAPU_1(a) U32_(a),
 #define MAPU_2(a, ...) U32_(a), MAPU_1(__VA_ARGS__)
@@ -28,7 +29,12 @@ uint32_t guest_frame(void);   /* in a hooked C version: where the original's esp
 #define MAPU_6(a, ...) U32_(a), MAPU_5(__VA_ARGS__)
 #define MAPU_7(a, ...) U32_(a), MAPU_6(__VA_ARGS__)
 #define MAPU_8(a, ...) U32_(a), MAPU_7(__VA_ARGS__)
+#define MAPU_9(a, ...) U32_(a), MAPU_8(__VA_ARGS__)
+#define MAPU_10(a, ...) U32_(a), MAPU_9(__VA_ARGS__)
+#define MAPU_11(a, ...) U32_(a), MAPU_10(__VA_ARGS__)
+#define MAPU_12(a, ...) U32_(a), MAPU_11(__VA_ARGS__)
 #define MAPU__(n, ...) MAPU_##n(__VA_ARGS__)
 #define MAPU_(n, ...) MAPU__(n, __VA_ARGS__)
 /* the array always ends in a spare 0, so calls without arguments work too */
-#define GCALL(conv, fn, ...) guest_call(U32_(fn), conv, NARGS(__VA_ARGS__), (const uint32_t[]){ MAPU_(NARGS(__VA_ARGS__), ##__VA_ARGS__) 0 })
+#define GCALL_(call, conv, fn, ...) call(U32_(fn), conv, NARGS(__VA_ARGS__), (const uint32_t[]){ MAPU_(NARGS(__VA_ARGS__), ##__VA_ARGS__) 0 })
+#define GCALL(conv, fn, ...) GCALL_(guest_call, conv, fn, ##__VA_ARGS__)

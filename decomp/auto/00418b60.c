@@ -1,14 +1,5 @@
 #include "../decomp.h"
 
-#if defined(CALL_CDECL64)
-#define ANIM_CALL64_3(fn, a, b, c) ((uint64_t)CALL_CDECL64(fn, a, b, c))
-#elif defined(CALL_CDECL_U64)
-#define ANIM_CALL64_3(fn, a, b, c) ((uint64_t)CALL_CDECL_U64(fn, a, b, c))
-#else
-typedef uint64_t (*AnimCdecl64Fn)(uint32_t, uint32_t, uint32_t);
-#define ANIM_CALL64_3(fn, a, b, c) (((AnimCdecl64Fn)(uintptr_t)(fn))(a, b, c))
-#endif
-
 /* per-frame update of a card flip/move animation: interpolates scale, angle, flip and position toward the target state */
 GAME_FN(0x418b60, THISCALL, void, Anim_Update_418b60, (uint8_t *self)) {
     uint32_t g_a54e5c;
@@ -18,7 +9,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update_418b60, (uint8_t *self)) {
 
     if (FIELD(uint8_t, self, 0x22) == 0) {
         uint32_t v = FIELD(uint16_t, self, 0x24);
-        uint64_t r = ANIM_CALL64_3(0x45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
+        uint64_t r = CALL_CDECL64(0x45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
         FIELD(uint32_t, self, 0x38) = (uint32_t)r;
         FIELD(uint32_t, self, 0x3c) = (uint32_t)(r >> 32);
     }

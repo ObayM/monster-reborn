@@ -3,7 +3,7 @@
 /* Maps a screen point (x,y) to a 16-bit slot code (low byte = side flag, high byte = slot), or -1 if out of range */
 static uint32_t Helper_EDX_45c3b0(uint32_t a, uint32_t b) {
     /* callee returns a value pair in EAX:EDX and only EDX is used, which the CALL_ macros cannot return */
-    uint64_t r = ((uint64_t (__attribute__((cdecl)) *)(uint32_t, uint32_t))0x45c3b0)(a, b);
+    uint64_t r = CALL_CDECL64(0x45c3b0, a, b);
     return (uint32_t)(r >> 32);
 }
 

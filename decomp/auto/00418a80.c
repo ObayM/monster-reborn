@@ -3,8 +3,7 @@
 /* Unpacks a 16-bit packed field at +0x24 into derived fields (calls 0x45c140, which returns a 64-bit edx:eax pair) */
 GAME_FN(0x418a80, THISCALL, void, sub_418a80_418a80, (uint8_t *self)) {
     uint32_t w = *(uint16_t *)(self + 0x24);
-    /* the macros only return eax, and edx is needed here, so this call is a direct cdecl pointer call returning 64 bits */
-    uint64_t r = ((uint64_t (*)(uint32_t, uint32_t, uint32_t))0x45c140)(w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
+    uint64_t r = CALL_CDECL64(0x45c140, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
     uint32_t lo = (uint32_t)r;
     uint32_t hi = (uint32_t)(r >> 32);
     uint32_t v;

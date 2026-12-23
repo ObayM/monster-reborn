@@ -913,7 +913,7 @@ static struct cpu *cpu_get(void) {
     return t_cpu;
 }
 #define TRAP_ADDR (THUNK_BASE + THUNK_TRAP_IDX * THUNK_SIZE)
-uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
+uint64_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     struct cpu *c = cpu_get(), save = *c;
     int nreg = conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0;
     if (nreg > n) nreg = n;
@@ -924,7 +924,7 @@ uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     c->r[EBX] = c->r[ESI] = c->r[EDI] = c->r[EBP] = 0;
     c->eip = fn;
     run(c);
-    uint32_t rv = c->r[EAX];
+    uint64_t rv = (uint64_t)c->r[EDX] << 32 | c->r[EAX];
     memcpy(c->r, save.r, sizeof c->r); c->eip = save.eip; c->ieip = save.ieip; c->fl = save.fl; c->lop = save.lop;
     c->la = save.la; c->lb = save.lb; c->lr = save.lr; c->lsz = save.lsz; c->lcf = save.lcf;
     return rv;

@@ -188,7 +188,7 @@ void **guest_vtbl(void **host, int n);
 #define GVTBL(v) guest_vtbl((void **)(v), sizeof(v) / sizeof *(v))
 void thunks_init(void);
 extern int g_interp;   /* game code runs in the x86 interpreter (x86.c) */
-uint32_t interp_call(uint32_t fn, int conv, int n, const uint32_t *args);
+uint64_t interp_call(uint32_t fn, int conv, int n, const uint32_t *args);
 void interp_patch_thunk(uint8_t *p, uint32_t idx);
 void interp_init(void);
 void interp_ready(void);   /* after hooks_apply */
