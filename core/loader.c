@@ -230,6 +230,7 @@ int main(int argc, char **argv) {
     thunks_init();
     load_pe(g_exe_name);
     hooks_apply();
+    rival_init();
     if (g_interp) interp_ready();
     coverage_init();
     sample_init();

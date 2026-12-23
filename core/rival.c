@@ -1,0 +1,488 @@
+/* YGO_RIVAL=<folder>: whoever watches the folder plays the CPU's side (tools/rival.py). The CPU player is switched off
+ * and the game asks that side everything it would ask a person: menus, clicks on cards, dialogs and card lists. Each
+ * question goes to ask.txt with every legal answer, next to state.bin, and the game waits for answer.txt. */
+#include "win.h"
+#include "../decomp/decomp.h"
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+
+#define SIDE0 0xa55d64
+#define SIDE_SIZE 0xd44
+#define DUEL GAME_VAR(uint16_t, 0xa54e5c)          /* bit 0 local side, bits 1-2 CPU sides */
+#define CUR_SIDE GAME_VAR(uint32_t, 0xa55044)
+#define CUR_ZONE GAME_VAR(uint32_t, 0xa55048)      /* 0 monsters, 5 spells, 10 field, 11 hand, 12-15 piles */
+#define CUR_INDEX GAME_VAR(uint32_t, 0xa5504c)
+#define BUTTONS GAME_VAR(uint32_t, 0xa54e54)
+#define EVENTS_LEFT GAME_VAR(uint16_t, 0xa558a8)
+#define PROMPT_SET GAME_VAR(uint8_t, 0xa53774)
+#define PROMPT_KIND GAME_VAR(uint32_t, 0xa53770)
+#define PROMPT_ARG GAME_VAR(uint32_t, 0xa53758)
+#define RESULT GAME_VAR(uint16_t, 0xa558b4)
+#define LIST_N GAME_VAR(uint16_t, 0xa585a4)
+#define HINT GAME_VAR(uint32_t, 0x5ebee4)
+#define TURN GAME_VAR(uint16_t, 0xa577f8)
+
+enum { ASK_NONE, ASK_MENU, ASK_CLICK, ASK_DIALOG, ASK_LIST };
+enum { GO_CLICK = 50, GO_CANCEL, GO_BATTLE = 100, GO_END, GO_MAIN2 };
+static const char *const g_kind[] = { "", "menu", "card", "dialog", "list" };
+static const char *const g_act[] = { "summon", "flip", "attack", "activate", "set", "defense", "offense", "next", "", "", "special-attack", "special-defense" };
+
+struct option { char verb[16]; int act, side, zone, index; uint32_t card; };
+static struct { int kind, n, def, seat, picked, want, upto; struct option o[160]; char text[400]; } g_ask;
+static char g_notes[800];                  /* messages and cards shown to that side since its last question */
+static int g_fresh, g_attrs;               /* the prompt belongs to the coming question, attributes picked so far */
+static const char *g_dir;
+static uint32_t g_seq, g_limit = 300, g_forbid[64], g_nforbid, g_last_key, g_repeat;
+static int g_last_pick = -1;
+static time_t g_since;
+static int g_open;                         /* ask.txt is out there */
+static int g_ai, g_user;                   /* sides played from the folder (mask), the side on this screen */
+static int g_in, g_seat, g_prompt_seat;    /* inside a decision step, whose choice it is */
+static struct { uint32_t side, zone, index, buttons; } g_real;
+static struct { int on, i, hit; } g_probe;   /* trying every place to see where a click would count */
+static int g_saw, g_press, g_cancel, g_phase = -1, g_idle;
+static struct option g_do;
+static uint32_t g_hint; static int g_hiding;
+
+static int is_ai(int seat) { return g_ai >> seat & 1; }
+static void path(char *out, size_t n, const char *name) { snprintf(out, n, "%s/%s", g_dir, name); }
+static uint32_t card_at(uint32_t side, uint32_t zone, uint32_t i) { return GAME_VAR(uint32_t, CALL_CDECL(0x5700f0, side, zone, i)) & 0xfff; }
+static uint32_t pile(uint32_t side, uint32_t zone) {   /* cards in the hand or a pile */
+    static const uint8_t at[] = { 4, 7, 5, 6, 8 };
+    return GAME_VAR(uint8_t, SIDE0 + side * SIDE_SIZE + at[zone - 11]);
+}
+static void spot(int n, uint32_t *side, uint32_t *zone, uint32_t *index) {   /* every place a click can land */
+    *side = n & 1; n >>= 1;
+    if (n < 5) { *zone = 0; *index = n; } else if (n < 10) { *zone = 5; *index = n - 5; }
+    else if (n == 10) { *zone = 10; *index = 0; } else if (n < 15) { *zone = n + 1; *index = 0; } else { *zone = 11; *index = n - 15; }
+}
+#define SPOTS (2 * (15 + 80))
+
+/* ---- the folder ---- */
+/* what this side may know: no opponent hand, no face-down cards of theirs, no deck order */
+static void write_state(uint32_t side) {
+    static uint8_t s[2 * SIDE_SIZE];
+    memcpy(s, (void *)SIDE0, sizeof s);
+    for (int p = 0; p < 2; p++) {
+        uint8_t *q = s + p * SIDE_SIZE;
+        memset(q + 0x810, 0, q[5] * 4);
+        if (p == (int)side) continue;
+        memset(q + 0x6d0, 0, q[4] * 4);
+        memset(q + 0x950, 0, q[7] * 4);
+        for (int z = 0; z < 11; z++) if (*(uint32_t *)(q + 0x10 + z * 0x90) & 0xfff && !(q[0x16 + z * 0x90] & 2)) *(uint32_t *)(q + 0x10 + z * 0x90) = 0xfff;
+    }
+    char p[512]; path(p, sizeof p, "state.bin");
+    FILE *f = fopen(p, "wb"); if (f) { fwrite(s, 1, sizeof s, f); fclose(f); }
+}
+static int seen(int seat, const struct option *o) {
+    if (o->side == seat || o->zone > 13) return 1;
+    return o->zone <= 10 && GAME_VAR(uint8_t, SIDE0 + o->side * SIDE_SIZE + 0x16 + (o->zone + o->index) * 0x90) & 2;
+}
+static uint32_t cursor_card(void) {
+    if (CUR_ZONE > 15 || (CUR_ZONE > 10 && CUR_INDEX >= pile(CUR_SIDE, CUR_ZONE))) return 0;
+    return card_at(CUR_SIDE, CUR_ZONE, CUR_INDEX);
+}
+static struct option *option(const char *verb, int act, int side, int zone, int index, uint32_t card) {
+    if (g_ask.n == 160) return &g_ask.o[159];
+    struct option *o = &g_ask.o[g_ask.n++];
+    snprintf(o->verb, sizeof o->verb, "%s", verb); o->act = act; o->side = side; o->zone = zone; o->index = index; o->card = card;
+    return o;
+}
+static void begin_ask(int kind, int seat) {
+    g_ask.kind = kind; g_ask.n = g_ask.def = 0; g_ask.seat = seat;
+    if (kind != ASK_LIST) g_ask.picked = 0;
+    g_ask.text[0] = 0;
+}
+static void prompt_text(void) {
+    const char *s = GAME_VAR(const char *, 0xa53764); if (!s) return;
+    size_t n = 0;
+    for (; *s && n < sizeof g_ask.text - 1; s++) g_ask.text[n++] = *s == '\n' ? '|' : (uint8_t)*s < 32 ? ' ' : *s;
+    g_ask.text[n] = 0;
+}
+static void note(const char *s) {
+    size_t n = strlen(g_notes);
+    snprintf(g_notes + n, sizeof g_notes - n, "%s%s", n ? " / " : "", s);
+}
+static uint32_t ask_key(void) {
+    uint32_t h = 2166136261u;
+    #define MIX(p, n) for (size_t i = 0; i < (size_t)(n); i++) h = (h ^ ((const uint8_t *)(p))[i]) * 16777619u
+    MIX((void *)SIDE0, 2 * SIDE_SIZE); MIX(g_ask.text, strlen(g_ask.text)); MIX(&g_ask.kind, 4); MIX(&g_ask.seat, 4); MIX(&g_ask.picked, 4);
+    return h;
+}
+static void send_ask(void) {
+    /* an answer that keeps leading back to the same question is not really open: stop offering it */
+    uint32_t key = ask_key();
+    if (key != g_last_key) { g_nforbid = 0; g_repeat = 0; }
+    else if (g_last_pick >= 0 && ++g_repeat >= 2 && g_nforbid < 64) {
+        const struct option *o = &g_do;
+        g_forbid[g_nforbid++] = o->act << 16 | o->side << 14 | o->zone << 8 | o->index;
+    }
+    g_last_key = key;
+    struct option def = g_ask.o[g_ask.def];
+    int n = 0;
+    for (int i = 0; i < g_ask.n; i++) {
+        struct option o = g_ask.o[i]; int bad = 0;
+        for (uint32_t k = 0; k < g_nforbid; k++) bad |= g_forbid[k] == (uint32_t)(o.act << 16 | o.side << 14 | o.zone << 8 | o.index);
+        if (!bad) g_ask.o[n++] = o;
+    }
+    if (n) g_ask.n = n; else { ylog("rival: nothing left to answer, starting over"); g_nforbid = 0; }
+    g_ask.def = 0;
+    for (int i = 0; i < g_ask.n; i++) if (!memcmp(&g_ask.o[i], &def, sizeof def)) g_ask.def = i;
+
+    char tmp[512], ask[512], old[512];
+    path(old, sizeof old, "answer.txt"); unlink(old);
+    write_state(g_ask.seat);
+    path(tmp, sizeof tmp, "ask.tmp"); path(ask, sizeof ask, "ask.txt");
+    FILE *f = fopen(tmp, "w"); if (!f) return;
+    fprintf(f, "%u %s %d %u %d %d\n%s\n%s\n", ++g_seq, g_kind[g_ask.kind], g_ask.seat, TURN, GAME_VAR(uint8_t, 0xa577fa) >> 1 & 7, g_ask.def, g_ask.text, g_notes);
+    for (int i = 0; i < g_ask.n; i++) {
+        struct option *o = &g_ask.o[i];
+        fprintf(f, "%s %d %d %d %u\n", o->verb, o->side, o->zone, o->index, seen(g_ask.seat, o) || g_ask.kind == ASK_LIST ? o->card : 0);
+    }
+    fclose(f); rename(tmp, ask);
+    g_notes[0] = 0; g_fresh = 0;
+    g_open = 1; g_since = time(NULL);
+}
+static int read_answer(void) {   /* the chosen option, or -1 while there is none */
+    char p[512]; path(p, sizeof p, "answer.txt");
+    int pick = -1;
+    FILE *f = fopen(p, "r");
+    if (f) {
+        unsigned seq; int k;
+        if (fscanf(f, "%u %d", &seq, &k) == 2 && seq == g_seq && k >= 0 && k < g_ask.n) pick = k;
+        else ylog("rival: ignored a bad answer to question %u", g_seq);
+        fclose(f); unlink(p);
+    }
+    if (pick < 0 && time(NULL) - g_since > g_limit) { ylog("rival: no answer to question %u, taking the default", g_seq); pick = g_ask.def; }
+    if (pick < 0) return -1;
+    path(p, sizeof p, "ask.txt"); unlink(p);
+    struct option *o = &g_ask.o[pick];
+    ylog("rival: %u turn %u side %d %s: %s %d %d %d", g_seq, TURN, g_ask.seat, g_kind[g_ask.kind], o->verb, o->side, o->zone, o->index);
+    g_open = 0; g_last_pick = pick; g_do = *o;
+    return pick;
+}
+
+/* ---- whose choice it is ---- */
+static void use_seat(int seat) {
+    /* why a move was refused is only shown to the person at the screen */
+    if (is_ai(seat) && !g_hiding) g_hint = HINT; else if (!is_ai(seat) && g_hiding) HINT = g_hint;
+    g_hiding = is_ai(seat);
+    g_seat = seat;
+    DUEL = (DUEL & ~1) | (is_ai(seat) ? seat : g_user);
+    if (!is_ai(seat)) { CUR_SIDE = g_real.side; CUR_ZONE = g_real.zone; CUR_INDEX = g_real.index; BUTTONS = g_real.buttons; return; }
+    CUR_SIDE = seat; CUR_ZONE = 0xff; CUR_INDEX = 0; BUTTONS = 0;
+    if (g_probe.on) spot(g_probe.i, &CUR_SIDE, &CUR_ZONE, &CUR_INDEX);
+    if (g_press) { CUR_SIDE = g_do.side; CUR_ZONE = g_do.zone; CUR_INDEX = g_do.index; BUTTONS = 0x200; }
+    if (g_cancel) BUTTONS = 2;
+}
+/* every "is this side a CPU" check in the game reports the side here */
+CDECLCALL void rival_side_checked(uint32_t side) { if (g_in) use_seat(side & 1); }
+HOST_SIG(rival_side_checked, CONV_CDECL, void, (uint32_t side));
+
+static void ask_click(void) {
+    int after = g_ask.kind, attack = after == ASK_MENU && g_do.act == 2;
+    begin_ask(ASK_CLICK, g_seat);
+    if (g_fresh || after == ASK_DIALOG) prompt_text(); else snprintf(g_ask.text, sizeof g_ask.text, attack ? "Choose what to attack." : "Choose a card.");
+    option("cancel", GO_CANCEL, g_seat, 0, 0, 0);
+}
+static int waiting(void) {   /* the game waits for a click: 0 while that isn't one of the places being tried */
+    g_saw = 1;
+    if (g_press) return 1;
+    if (!g_probe.on) { memset(&g_probe, 0, sizeof g_probe); g_probe.on = 1; g_probe.i = -1; ask_click(); return 0; }
+    return g_probe.i >= 0;
+}
+CDECLCALL uint32_t rival_cursor_on(void) {
+    if (g_in && is_ai(g_seat)) return waiting();
+    return GAME_VAR(uint8_t, GAME_VAR(uint32_t, 0xa53754) + 4);
+}
+HOST_SIG(rival_cursor_on, CONV_CDECL, uint32_t, (void));
+CDECLCALL uint32_t rival_card_under(void) {
+    if (g_in && is_ai(g_seat)) return cursor_card();
+    uint32_t p = GAME_VAR(uint32_t, 0x5f2fdc);
+    return p ? GAME_VAR(uint16_t, p + 0x10) : 0;
+}
+HOST_SIG(rival_card_under, CONV_CDECL, uint32_t, (void));
+CDECLCALL uint32_t rival_can_click(uint32_t mask) {
+    if (g_in && is_ai(g_seat)) { if (!waiting() || (CUR_ZONE > 10 && !cursor_card())) return 0; }
+    else if (!CALL_CDECL(0x5beed0)) return 0;
+    return CALL_CDECL(0x5aa180, CUR_SIDE, CUR_ZONE, CUR_INDEX, mask) != 0;
+}
+HOST_SIG(rival_can_click, CONV_CDECL, uint32_t, (uint32_t mask));
+CDECLCALL uint32_t rival_clicked(void) {
+    if (g_in && is_ai(g_seat)) {
+        if (g_press) return 0x200;
+        if (g_probe.on) g_probe.hit = 1;
+        return 0;
+    }
+    GAME_VAR(uint8_t, 0x5f2fe0) = 1;
+    return BUTTONS & 0x201;
+}
+HOST_SIG(rival_clicked, CONV_CDECL, uint32_t, (void));
+CDECLCALL void rival_target_cursor(void) {
+    if (!(g_in && is_ai(g_seat))) FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f2fc4), 0x10) = 3;
+}
+HOST_SIG(rival_target_cursor, CONV_CDECL, void, (void));
+
+/* ---- the card menu and the phase buttons ---- */
+static uint32_t g_menu_step;   /* the original menu under the cursor, its actions are bits in 0xa57806 */
+CDECLCALL uint32_t rival_menu_step(void) {
+    if (!(g_in && is_ai(g_seat))) return CALL_CDECL(g_menu_step);
+    uint32_t can = GAME_VAR(uint16_t, 0xa57806) & 0xcff;
+    if (g_press && g_do.act < 12 && can >> g_do.act & 1) {
+        GAME_VAR(uint16_t, 0xa57804) = (GAME_VAR(uint16_t, 0xa57804) & 0xff80) | g_do.act << 3 | 1;
+        GAME_VAR(uint16_t, 0xa57808) = (GAME_VAR(uint16_t, 0xa57808) & 0xff00) | 1;
+        return CALL_CDECL(g_menu_step);
+    }
+    if (g_probe.on) for (int a = 0; a < 12; a++) if (can >> a & 1) option(g_act[a], a, CUR_SIDE, CUR_ZONE, CUR_INDEX, cursor_card());
+    GAME_VAR(uint16_t, 0xa57804) &= ~3;
+    return 0;
+}
+HOST_SIG(rival_menu_step, CONV_CDECL, uint32_t, (void));
+static void ask_menu(void) {
+    int phase = GAME_VAR(uint8_t, 0xa577fa) >> 1 & 7;
+    begin_ask(ASK_MENU, g_seat);
+    for (int side = 0; side < 2; side++) for (int zone = 0; zone < 16; zone++) {
+        if (zone > 0 && zone < 10 && zone != 5) continue;
+        int count = zone < 10 ? 5 : zone == 10 ? 1 : zone == 11 ? (int)pile(side, 11) : 1;
+        for (int i = 0; i < count; i++) {
+            uint32_t card = zone < 12 || pile(side, zone) ? card_at(side, zone, i) : 0;
+            if (!card) continue;
+            CUR_SIDE = side; CUR_ZONE = zone; CUR_INDEX = i;
+            uint32_t can = CALL_CDECL(0x5a0150, card) & 0xcff;
+            for (int a = 0; a < 12; a++) if (can >> a & 1) option(g_act[a], a, side, zone, i, card);
+        }
+    }
+    if (phase == 3) option("main2", GO_MAIN2, g_seat, 0, 0, 0);
+    else {
+        if (!(GAME_VAR(uint16_t, 0xa57800) & 0x8000) && CALL_CDECL(0x5a0dd0, g_seat)) option("battle", GO_BATTLE, g_seat, 0, 0, 0);
+        option("end", GO_END, g_seat, 0, 0, 0);
+    }
+    g_ask.def = g_ask.n - 1;
+    use_seat(g_seat);
+    send_ask();
+}
+CDECLCALL uint32_t rival_menu(void) {
+    if (!is_ai(g_seat)) return CALL_CDECL(0x5a0cd0);
+    g_saw = 1;
+    if (!g_press) { if (!EVENTS_LEFT) ask_menu(); return 1; }
+    if (g_do.act >= GO_BATTLE) { g_phase = g_do.act == GO_BATTLE ? 3 : g_do.act == GO_END ? 5 : 4; BUTTONS = 0; return 0; }
+    uint32_t can = CALL_CDECL(0x5a0150, card_at(CUR_SIDE, CUR_ZONE, CUR_INDEX)) & 0xcff;
+    if (!(can >> g_do.act & 1)) return 1;
+    CALL_CDECL(0x5b88a0);
+    GAME_VAR(uint16_t, 0xa57806) = can;
+    if (rival_menu_step()) GAME_VAR(uint8_t, 0xa57804) |= 4;
+    return 1;
+}
+HOST_SIG(rival_menu, CONV_CDECL, uint32_t, (void));
+CDECLCALL uint32_t rival_phase_button(void) {
+    if (!(g_in && is_ai(g_seat))) return CALL_THIS(0x481a20, GAME_VAR(uint32_t, 0x5f33f0));
+    int p = g_phase; g_phase = -1;
+    return p;
+}
+HOST_SIG(rival_phase_button, CONV_CDECL, uint32_t, (void));
+
+/* ---- dialogs ---- */
+static void ask_dialog(void) {
+    static const char *const yes_no[] = { "no", "yes" }, *const place[] = { "attack-position", "defense-position" }, *const coin[] = { "heads", "tails" };
+    begin_ask(ASK_DIALOG, g_seat); prompt_text();
+    int n = 2; const char *const *names = NULL;
+    switch (PROMPT_KIND) {
+    case 1: names = yes_no; break;
+    case 2: break;
+    case 3: n = 3; break;
+    case 4: n = 20; break;
+    case 5: n = 6; break;   /* as many attributes as the low byte says, out of the mask above it */
+    case 6: names = place; break;
+    case 7: names = coin; break;
+    }
+    for (int i = 0; i < n; i++) {
+        if (PROMPT_KIND == 5 && !((PROMPT_ARG >> 8 & ~g_attrs) >> i & 1)) continue;
+        option(names ? names[i] : PROMPT_KIND == 4 ? "type" : PROMPT_KIND == 5 ? "attribute" : "button", i, g_seat, 0, i, 0);
+    }
+    if ((int32_t)PROMPT_ARG > 0 && PROMPT_KIND == 3) g_ask.def = 2;
+    send_ask();
+}
+static void close_dialog(uint32_t v) { RESULT = v; PROMPT_SET = 0; PROMPT_KIND = 0; }
+CDECLCALL uint32_t rival_dialog(void) {
+    if (!PROMPT_SET || !is_ai(g_seat)) return CALL_CDECL(0x5bf9c0);
+    if (PROMPT_KIND == 0) { prompt_text(); note(g_ask.text); close_dialog(0); return 1; }
+    if (PROMPT_KIND == 8 || PROMPT_KIND == 9) {   /* these stay open while cards are clicked */
+        if (PROMPT_KIND == 8 ? CALL_CDECL(0x5a9060) : CALL_THIS(0x5995e0, 0)) close_dialog(0);
+        return 1;
+    }
+    g_saw = 1;
+    if (g_press && PROMPT_KIND == 5) {
+        g_attrs |= 1 << g_do.act; g_press = 0;
+        if (__builtin_popcount(g_attrs) < (int)(PROMPT_ARG & 0xff)) { ask_dialog(); return 1; }
+        close_dialog(g_attrs); g_attrs = 0;
+    } else if (!g_press) { g_attrs = 0; ask_dialog(); } else close_dialog(g_do.act);
+    return 1;
+}
+HOST_SIG(rival_dialog, CONV_CDECL, uint32_t, (void));
+
+/* ---- card lists ---- */
+static uint32_t g_list_open;   /* the original list function, for the person at the screen */
+static void ask_list(void) {
+    begin_ask(ASK_LIST, g_ask.seat); prompt_text();
+    for (int i = 0; i < LIST_N; i++) {
+        if (GAME_VAR(uint8_t, 0xa584a5 + i * 2)) continue;
+        uint32_t v = GAME_VAR(uint32_t, 0xa582a4 + i * 4);
+        option("pick", 0, v >> 12 & 1, 0, i, v & 0xfff);
+    }
+    if (g_ask.upto && g_ask.picked) option("done", 1, g_ask.seat, 0, 0, 0);
+    send_ask();
+}
+CDECLCALL void rival_list(uint32_t side, uint32_t type, uint32_t card, uint32_t arg) {
+    int seat = g_in ? g_seat : (int)(side & 1);
+    if (!is_ai(seat)) { CALL_CDECL(g_list_open, side, type, card, arg); return; }
+    GAME_VAR(uint16_t, 0xa582a0) = type << 1 | (side & 1);
+    GAME_VAR(uint16_t, 0xa582a2) = 0;
+    memset((void *)0xa582a4, 0, 0x300);
+    CALL_CDECL(0x599e30, side, card, arg);
+    if (type < 6 || !LIST_N) {
+        char s[400] = "you were shown:"; size_t n = strlen(s);
+        for (int i = 0; i < LIST_N && n < sizeof s - 8; i++) n += snprintf(s + n, sizeof s - n, " #%u", GAME_VAR(uint32_t, 0xa582a4 + i * 4) & 0xfff);
+        if (LIST_N) note(s);
+        RESULT = 0; return;
+    }
+    int n = type == 6 ? 1 : type < 0x17 ? type - 6 : type - 0x17;
+    g_ask.seat = seat; g_ask.picked = 0; g_ask.upto = type >= 0x17; g_ask.want = n < 1 ? 1 : n < LIST_N ? n : LIST_N;
+    ask_list();
+}
+HOST_SIG(rival_list, CONV_CDECL, void, (uint32_t side, uint32_t type, uint32_t card, uint32_t arg));
+static void list_answer(void) {
+    if (g_do.act == 0) {
+        CALL_CDECL(0x40caa0, g_do.index);
+        CALL_CDECL(0x40cc60, g_do.index, ++g_ask.picked);
+        if (g_ask.picked < g_ask.want) { ask_list(); return; }
+    }
+    RESULT = GAME_VAR(uint16_t, 0xa582a0) >> 1 == 6 ? GAME_VAR(uint16_t, 0xa582a2) : g_ask.picked;
+}
+
+/* ---- the game's steps ---- */
+CDECLCALL uint32_t rival_step(void) {
+    if (g_open) {
+        if (read_answer() < 0) return 0;
+        if (g_ask.kind == ASK_LIST) { list_answer(); if (g_open) return 0; }
+        else if (g_do.act == GO_CANCEL) g_cancel = 1;
+        else g_press = 1;
+    }
+    uint32_t r = CALL_CDECL(0x5bc700);
+    static int over;
+    int won = GAME_VAR(uint8_t, 0xa577fa) >> 6 & 3;   /* 1 the side on the screen, 2 the other one, 3 a draw */
+    if (won && !over) ylog("rival: duel over, %s, life points %u and %u", won == 3 ? "a draw" : (won == 1) == (g_user == 0) ? "side 0 wins" : "side 1 wins", GAME_VAR(uint16_t, SIDE0), GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE));
+    over = won;
+    return r;
+}
+HOST_SIG(rival_step, CONV_CDECL, uint32_t, (void));
+
+CDECLCALL uint32_t rival_decide(void) {
+    uint32_t r = 0, fields = 0xa577fa;
+    g_real.side = CUR_SIDE; g_real.zone = CUR_ZONE; g_real.index = CUR_INDEX; g_real.buttons = BUTTONS;
+    uint16_t cpu = DUEL & 6;
+    g_user = DUEL & 1; g_ai = getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;
+    DUEL &= ~6;
+    if (PROMPT_SET) g_seat = g_prompt_seat;
+    g_in = 1; g_saw = 0;
+    for (int tries = 0; tries < SPOTS + 2; tries++) {
+        int had_prompt = PROMPT_SET;
+        g_saw = 0;
+        use_seat(g_seat);
+        r = CALL_CDECL(0x5bc620);
+        if (PROMPT_SET && !had_prompt) { g_prompt_seat = g_seat; g_fresh = 1; }
+        g_press = g_cancel = 0;
+        if (g_open || !g_probe.on) break;
+        if (!g_saw || r || EVENTS_LEFT) { g_probe.on = 0; break; }
+        uint32_t side, zone, i;
+        if (g_probe.i >= 0 && g_probe.hit) { spot(g_probe.i, &side, &zone, &i); option("card", GO_CLICK, side, zone, i, card_at(side, zone, i)); }
+        g_probe.hit = 0;
+        do { if (++g_probe.i >= SPOTS) break; spot(g_probe.i, &side, &zone, &i); } while (zone > 10 && i >= pile(side, zone));
+        if (g_probe.i >= SPOTS) { g_probe.on = 0; send_ask(); break; }
+    }
+    if (g_saw || !is_ai(g_seat) || EVENTS_LEFT) g_idle = 0;
+    else if (++g_idle == 900) { ylog("rival: stuck, state %08x %08x prompt %s", GAME_VAR(uint32_t, fields), GAME_VAR(uint32_t, fields + 4), GAME_VAR(const char *, 0xa53764)); g_idle = 0; g_do = (struct option){ .side = g_seat }; g_press = 1; }
+    g_in = 0;
+    if (g_hiding) HINT = g_hint;
+    g_hiding = 0;
+    DUEL = (DUEL & ~7) | cpu | g_user;
+    CUR_SIDE = g_real.side; CUR_ZONE = g_real.zone; CUR_INDEX = g_real.index; BUTTONS = g_real.buttons;
+    return r;
+}
+HOST_SIG(rival_decide, CONV_CDECL, uint32_t, (void));
+/* who won is worked out from the side on the screen */
+static uint32_t g_win_check;
+CDECLCALL uint32_t rival_check_win(void) {
+    if (!g_in) return CALL_CDECL(g_win_check);
+    int local = DUEL & 1;
+    DUEL = (DUEL & ~1) | g_user; g_in = 0;
+    uint32_t r = CALL_CDECL(g_win_check);
+    DUEL = (DUEL & ~1) | local; g_in = 1;
+    return r;
+}
+HOST_SIG(rival_check_win, CONV_CDECL, uint32_t, (void));
+
+/* ---- patching ---- */
+static uint8_t *g_code;
+static void jump(uint8_t *at, uint32_t to) { uint32_t rel = to - ((uint32_t)(uintptr_t)at + 5); *at = 0xe9; memcpy(at + 1, &rel, 4); }
+static void swap_ptr(uint32_t at, uint32_t was, void *fn, const char *name) {
+    if (GAME_VAR(uint32_t, at) != was) yfatal("rival: unexpected code pointer at %08x", at);
+    GAME_VAR(uint32_t, at) = hook_stub(fn, name, 0);
+}
+static void swap_entry(uint32_t at, void *fn, const char *name) { jump((uint8_t *)(uintptr_t)at, hook_stub(fn, name, 0)); }
+static void swap_call(uint32_t at, uint32_t was, void *fn, const char *name) {
+    if ((GAME_VAR(uint8_t, at) & 0xfe) != 0xe8 || at + 5 + GAME_VAR(uint32_t, at + 1) != was) yfatal("rival: unexpected call at %08x", at);
+    GAME_VAR(uint32_t, at + 1) = hook_stub(fn, name, 0) - (at + 5);
+}
+/* moves the first n bytes of a function away so it can still be called */
+static uint32_t keep_entry(uint32_t at, int n) {
+    uint8_t *p = g_code; g_code += n + 5;
+    memcpy(p, (void *)(uintptr_t)at, n); jump(p + n, at + n);
+    return (uint32_t)(uintptr_t)p;
+}
+/* "shr reg,cl" is where the game picks the CPU bit of the side in cl */
+static void watch_side_check(uint32_t at, int n, uint32_t report) {
+    static const uint8_t save[] = { 0x9c, 0x60, 0x51 }, load[] = { 0x83, 0xc4, 4, 0x61, 0x9d };
+    uint8_t *p = g_code;
+    memcpy(p, save, 3); p += 3;
+    uint32_t rel = report - ((uint32_t)(uintptr_t)p + 5); *p = 0xe8; memcpy(p + 1, &rel, 4); p += 5;
+    memcpy(p, load, 5); p += 5;
+    memcpy(p, (void *)(uintptr_t)at, n); p += n;
+    jump(p, at + n); p += 5;
+    jump((uint8_t *)(uintptr_t)at, (uint32_t)(uintptr_t)g_code);
+    g_code = p;
+}
+static const struct { uint32_t at; uint8_t n; } g_checks[] = {
+#include "rival_checks.h"
+};
+void rival_init(void) {
+    if (!(g_dir = getenv("YGO_RIVAL")) || !*g_dir) { g_dir = NULL; return; }
+    if (getenv("YGO_RIVAL_LIMIT")) g_limit = atoi(getenv("YGO_RIVAL_LIMIT"));
+    char p[512]; path(p, sizeof p, "ask.txt"); unlink(p);
+    g_code = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (g_code == MAP_FAILED) yfatal("rival: no memory for code");
+    #define FN(f) (void *)f, #f
+    uint32_t report = hook_stub(FN(rival_side_checked), 0);
+    for (size_t i = 0; i < sizeof g_checks / sizeof *g_checks; i++) {
+        if (GAME_VAR(uint8_t, g_checks[i].at) != 0x66) yfatal("rival: unexpected side check at %08x", g_checks[i].at);
+        watch_side_check(g_checks[i].at, g_checks[i].n, report);
+    }
+    swap_call(0x5c0005, 0x5bc700, FN(rival_step));
+    swap_ptr(0x5efbb4, 0x5bc620, FN(rival_decide));
+    g_win_check = keep_entry(0x5bc050, 6);
+    swap_entry(0x5bc050, FN(rival_check_win));
+    swap_call(0x5bc669, 0x5bf9c0, FN(rival_dialog));
+    swap_call(0x5a13f3, 0x5a0cd0, FN(rival_menu));
+    swap_call(0x5a5c23, 0x5a0cd0, FN(rival_menu));
+    swap_entry(0x481a10, FN(rival_phase_button));
+    swap_entry(0x5beed0, FN(rival_cursor_on));
+    swap_entry(0x5beeb0, FN(rival_card_under));
+    swap_entry(0x5aa440, FN(rival_can_click));
+    swap_entry(0x5aa480, FN(rival_clicked));
+    swap_entry(0x413b20, FN(rival_target_cursor));
+    g_list_open = keep_entry(0x40c940, 5);
+    swap_entry(0x40c940, FN(rival_list));
+    g_menu_step = keep_entry(0x5b8910, 7);
+    swap_entry(0x5b8910, FN(rival_menu_step));
+    ylog("rival: the CPU's side is played from %s", g_dir);
+}
