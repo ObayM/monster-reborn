@@ -37,6 +37,7 @@ static uint32_t g_seq, g_limit = 300, g_forbid[64], g_nforbid, g_last_key, g_rep
 static int g_last_pick = -1;
 static time_t g_since;
 static int g_open;                         /* ask.txt is out there */
+static uint32_t g_random;                  /* YGO_RIVAL_RANDOM: answers come from this seed instead of the folder */
 static int g_ai, g_user;                   /* sides played from the folder (mask), the side on this screen */
 static int g_in, g_seat, g_prompt_seat;    /* inside a decision step, whose choice it is */
 static struct { uint32_t side, zone, index, buttons; } g_real;
@@ -130,6 +131,8 @@ static void send_ask(void) {
     g_ask.def = 0;
     for (int i = 0; i < g_ask.n; i++) if (!memcmp(&g_ask.o[i], &def, sizeof def)) g_ask.def = i;
 
+    g_open = 1; g_since = time(NULL);
+    if (g_random) { ++g_seq; g_notes[0] = 0; g_fresh = 0; return; }
     char tmp[512], ask[512], old[512];
     path(old, sizeof old, "answer.txt"); unlink(old);
     write_state(g_ask.seat);
@@ -142,12 +145,23 @@ static void send_ask(void) {
     }
     fclose(f); rename(tmp, ask);
     g_notes[0] = 0; g_fresh = 0;
-    g_open = 1; g_since = time(NULL);
+}
+static uint32_t roll(uint32_t n) { g_random = g_random * 1103515245u + 12345; return (g_random >> 16 & 0x7fff) % n; }
+static int random_answer(void) {   /* mostly something that does something */
+    static const char *const dull[] = { "end", "main2", "cancel", "no", "defense", "offense" };
+    int act[160], n = 0;
+    for (int i = 0; i < g_ask.n; i++) {
+        int d = 0;
+        for (size_t k = 0; k < sizeof dull / sizeof *dull; k++) d |= !strcmp(g_ask.o[i].verb, dull[k]);
+        if (!d) act[n++] = i;
+    }
+    return n && roll(100) < 85 ? act[roll(n)] : (int)roll(g_ask.n);
 }
 static int read_answer(void) {   /* the chosen option, or -1 while there is none */
     char p[512]; path(p, sizeof p, "answer.txt");
     int pick = -1;
-    FILE *f = fopen(p, "r");
+    if (g_random) pick = random_answer();
+    FILE *f = g_random ? NULL : fopen(p, "r");
     if (f) {
         unsigned seq; int k;
         if (fscanf(f, "%u %d", &seq, &k) == 2 && seq == g_seq && k >= 0 && k < g_ask.n) pick = k;
@@ -156,7 +170,7 @@ static int read_answer(void) {   /* the chosen option, or -1 while there is none
     }
     if (pick < 0 && time(NULL) - g_since > g_limit) { ylog("rival: no answer to question %u, taking the default", g_seq); pick = g_ask.def; }
     if (pick < 0) return -1;
-    path(p, sizeof p, "ask.txt"); unlink(p);
+    if (!g_random) { path(p, sizeof p, "ask.txt"); unlink(p); }
     struct option *o = &g_ask.o[pick];
     ylog("rival: %u turn %u side %d %s: %s %d %d %d", g_seq, TURN, g_ask.seat, g_kind[g_ask.kind], o->verb, o->side, o->zone, o->index);
     g_open = 0; g_last_pick = pick; g_do = *o;
@@ -239,7 +253,55 @@ CDECLCALL uint32_t rival_menu_step(void) {
     return 0;
 }
 HOST_SIG(rival_menu_step, CONV_CDECL, uint32_t, (void));
+/* YGO_RIVAL_RESUME=<file>: puts a saved duel (the bytes from DUEL_FROM on) on the table at the first question */
+#define DUEL_FROM 0xa55b00
+#define DUEL_TO 0xa585a4
+static void resume_table(void) {   /* the cards on screen are separate objects, so make them again from the saved duel */
+    uint32_t table = GAME_VAR(uint32_t, 0x5f300c), hand_look[2];
+    for (uint32_t side = 0; side < 2; side++) {
+        uint32_t *cards = (uint32_t *)(table + side * 0x460 + 4);
+        for (uint32_t n = (cards[1] - cards[0]) / 16; n--;) {
+            hand_look[side] = GAME_VAR(uint16_t, GAME_VAR(uint32_t, cards[0] + n * 16 + 4) + 0x24) & 0xc000;
+            uint16_t at = side | 11 << 1 | n << 6;
+            CALL_THIS(0x41d3f0, table, &at);
+        }
+        uint32_t n = pile(side, 11);
+        for (uint32_t i = 0; i < n; i++) CALL_CDECL(0x45c640, side);
+        for (uint32_t i = 0; i < n; i++) {
+            uint16_t at = side | 11 << 1 | i << 6 | hand_look[side];
+            CALL_THIS(0x41d160, table, card_at(side, 11, i), &at);
+        }
+        for (uint32_t zone = 0; zone < 11; zone++) {
+            uint32_t base = zone < 10 ? zone / 5 * 5 : 10, i = zone - base, card = card_at(side, base, i);
+            if (!card) continue;
+            uint16_t at = side | base << 1 | i << 6 | GAME_VAR(uint16_t, 0xa55d7a + side * 0xd44 + zone * 0x90) << 14;
+            CALL_THIS(0x41d160, table, card, &at);
+        }
+    }
+    CALL_THIS(0x41e5d0, table);
+    for (uint32_t side = 0; side < 2; side++) CALL_THIS(0x47c4d0, GAME_VAR(uint32_t, 0x5f3280) + 0xe68 + side * 0x40, GAME_VAR(uint16_t, SIDE0 + side * SIDE_SIZE));
+    for (uint32_t side = 0; side < 2; side++) if (pile(side, 14)) {
+        uint32_t grave = table + side * 0x460 + 0x2e0;
+        uint16_t at = GAME_VAR(uint16_t, grave + 0x24) | 0x8000;
+        CALL_THIS(0x4189d0, grave, &at);
+        CALL_THIS(0x418a80, grave);
+    }
+}
+static void resume(void) {
+    static int done;
+    const char *name = getenv("YGO_RIVAL_RESUME");
+    if (done++ || !name || !*name) return;
+    static uint8_t d[DUEL_TO - DUEL_FROM];
+    FILE *f = fopen(name, "rb");
+    if (!f || fread(d, 1, sizeof d, f) != sizeof d) yfatal("rival: can't read the saved duel %s", name);
+    fclose(f);
+    if ((d[0xa577fa - DUEL_FROM] & 1) != g_seat) yfatal("rival: it's the other side's turn in the saved duel");
+    memcpy((void *)DUEL_FROM, d, sizeof d);
+    resume_table();
+    ylog("rival: resumed the duel at turn %u", TURN);
+}
 static void ask_menu(void) {
+    resume();
     int phase = GAME_VAR(uint8_t, 0xa577fa) >> 1 & 7;
     begin_ask(ASK_MENU, g_seat);
     for (int side = 0; side < 2; side++) for (int zone = 0; zone < 16; zone++) {
@@ -255,7 +317,7 @@ static void ask_menu(void) {
     }
     if (phase == 3) option("main2", GO_MAIN2, g_seat, 0, 0, 0);
     else {
-        if (!(GAME_VAR(uint16_t, 0xa57800) & 0x8000) && CALL_CDECL(0x5a0dd0, g_seat)) option("battle", GO_BATTLE, g_seat, 0, 0, 0);
+        if (phase == 2 && CALL_CDECL(0x5a0dd0, g_seat)) option("battle", GO_BATTLE, g_seat, 0, 0, 0);
         option("end", GO_END, g_seat, 0, 0, 0);
     }
     g_ask.def = g_ask.n - 1;
@@ -381,7 +443,7 @@ CDECLCALL uint32_t rival_decide(void) {
     uint32_t r = 0, fields = 0xa577fa;
     g_real.side = CUR_SIDE; g_real.zone = CUR_ZONE; g_real.index = CUR_INDEX; g_real.buttons = BUTTONS;
     uint16_t cpu = DUEL & 6;
-    g_user = DUEL & 1; g_ai = getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;
+    g_user = DUEL & 1; g_ai = g_random || getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;
     DUEL &= ~6;
     if (PROMPT_SET) g_seat = g_prompt_seat;
     g_in = 1; g_saw = 0;
@@ -437,6 +499,7 @@ static void swap_call(uint32_t at, uint32_t was, void *fn, const char *name) {
 /* moves the first n bytes of a function away so it can still be called */
 static uint32_t keep_entry(uint32_t at, int n) {
     uint8_t *p = g_code; g_code += n + 5;
+    if (*(uint8_t *)(uintptr_t)at == 0xe9) { jump(p, at + 5 + GAME_VAR(uint32_t, at + 1)); return (uint32_t)(uintptr_t)p; }   /* hooked already */
     memcpy(p, (void *)(uintptr_t)at, n); jump(p + n, at + n);
     return (uint32_t)(uintptr_t)p;
 }
@@ -455,10 +518,24 @@ static void watch_side_check(uint32_t at, int n, uint32_t report) {
 static const struct { uint32_t at; uint8_t n; } g_checks[] = {
 #include "rival_checks.h"
 };
+/* the functions patched somewhere in the middle: their C versions can't be used along with this */
+static const uint32_t g_patched[] = {
+    0x40c940, 0x568d80, 0x57c450, 0x57d7c0, 0x583510, 0x584500, 0x5853b0, 0x585f50, 0x588d90, 0x589494, 0x589b70, 0x58c080,
+    0x58e2f0, 0x591040, 0x5914a0, 0x5920d0, 0x592b00, 0x593440, 0x595690, 0x5976f0, 0x597e90, 0x5999d0, 0x59df40, 0x5a1200,
+    0x5a1580, 0x5a4c00, 0x5a6530, 0x5a7940, 0x5a8040, 0x5a90e0, 0x5a91f0, 0x5a9500, 0x5a9750, 0x5a9870, 0x5a99c0, 0x5a9b50,
+    0x5a9d20, 0x5a9f50, 0x5aa020, 0x5ac870, 0x5ad210, 0x5baab0, 0x5bc580, 0x5bc7d0, 0x5c0000,
+};
+int rival_patches(uint32_t addr) {
+    if (!getenv("YGO_RIVAL") && !getenv("YGO_RIVAL_RANDOM")) return 0;
+    for (size_t i = 0; i < sizeof g_patched / sizeof *g_patched; i++) if (g_patched[i] == addr) return 1;
+    return 0;
+}
 void rival_init(void) {
-    if (!(g_dir = getenv("YGO_RIVAL")) || !*g_dir) { g_dir = NULL; return; }
+    if (getenv("YGO_RIVAL_RANDOM")) g_random = atoi(getenv("YGO_RIVAL_RANDOM"));
+    if (!(g_dir = getenv("YGO_RIVAL")) || !*g_dir) g_dir = g_random ? "random moves" : NULL;
+    if (!g_dir) return;
     if (getenv("YGO_RIVAL_LIMIT")) g_limit = atoi(getenv("YGO_RIVAL_LIMIT"));
-    char p[512]; path(p, sizeof p, "ask.txt"); unlink(p);
+    if (!g_random) { char p[512]; path(p, sizeof p, "ask.txt"); unlink(p); }
     g_code = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (g_code == MAP_FAILED) yfatal("rival: no memory for code");
     #define FN(f) (void *)f, #f
