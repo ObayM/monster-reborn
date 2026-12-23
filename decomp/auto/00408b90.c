@@ -1,0 +1,92 @@
+#include "../decomp.h"
+
+/* builds a shared-reference entry for the current slot and advances/clears a two-state flag */
+typedef struct Ref408b90 Ref408b90;
+struct Ref408b90 {
+    uint32_t vtbl;        /* 0x00 */
+    uint32_t obj;         /* 0x04 */
+    Ref408b90 *next;      /* 0x08 */
+    Ref408b90 *prev;      /* 0x0c */
+};
+_Static_assert(offsetof(Ref408b90, vtbl) == 0 && offsetof(Ref408b90, obj) == 4 &&
+               offsetof(Ref408b90, next) == 8 && offsetof(Ref408b90, prev) == 0xc, "Ref408b90");
+
+GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update_408b90, (void)) {
+    uint32_t esi = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
+    uint32_t a2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t edi = ((GAME_VAR(uint32_t, 0xa550a4) & 0xffff) << 16) | a2;
+    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
+
+    if (state == 0) {
+        uint32_t e = esi & 1;
+        uint32_t idx = e + e * 2;
+        idx = idx + idx * 8;
+        idx = idx << 1;
+        idx = idx - e;
+        idx = idx << 4;
+        idx = idx + e;
+        uint32_t w = (uint32_t)*(uint16_t *)(0xa55d68 + idx * 4);
+        uint32_t tag = w & 0xff00;
+        if (tag < 0x200) {
+            uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
+            GAME_VAR(uint32_t, 0xa558ac) = v;
+            return v;
+        }
+        uint32_t p = CALL_CDECL(0x54a1d0, 0xa4);
+        uint32_t ebx;
+        if (p == 0) {
+            ebx = 0;
+        } else {
+            ebx = CALL_THIS(0x4532c0, (void *)p, esi);
+        }
+        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        Ref408b90 local;
+        local.obj = 0;
+        local.vtbl = 0x5da438;
+        local.prev = 0;
+        local.next = 0;
+        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
+        if (ebx != 0) {
+            local.obj = ebx;
+            local.prev = &local;
+            local.next = &local;
+        }
+        uint32_t pos = *(uint32_t *)(base + 0x1330);
+        CALL_THIS(0x40c3e0, (void *)(base + 0x1328), pos, (uint32_t)&local);
+        local.vtbl = 0x5da438;
+        CALL_THIS(0x443050, &local);
+        uint32_t r = CALL_CDECL(0x41cf60, esi, 0xd);
+        CALL_THIS(0x43c720, (void *)r);
+        uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t d = v + 1;
+        d ^= v;
+        d &= 0x7f;
+        v ^= d;
+        GAME_VAR(uint32_t, 0xa558ac) = v;
+        return v;
+    }
+    if (state == 1) {
+        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t cur = *(uint32_t *)(base + 0x132c);
+        uint32_t end = *(uint32_t *)(base + 0x1330);
+        if (cur != end) {
+            do {
+                uint32_t obj = *(uint32_t *)(cur + 4);
+                uint32_t vtbl = *(uint32_t *)obj;
+                uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), (void *)obj);
+                if ((uint8_t)r != 0) {
+                    return r;
+                }
+                end = *(uint32_t *)(base + 0x1330);
+                cur += 0x10;
+            } while (cur != end);
+        }
+        CALL_CDECL(0x5c3bf5, edi);
+        CALL_CDECL(0x568d80, esi, 3);
+        CALL_CDECL(0x408b20, esi);
+        uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
+        GAME_VAR(uint32_t, 0xa558ac) = v;
+        return v;
+    }
+    return state - 1;
+}

@@ -1,0 +1,106 @@
+#include "../decomp.h"
+
+/* Advances the card-selection state machine for the currently highlighted slot. */
+GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
+    uint32_t raw = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t side = ((raw & 0xffffu) >> 15) & 1u;
+    uint32_t row = GAME_VAR(uint16_t, 0xa550a2);
+    uint8_t *entry = (uint8_t *)(0xa55d74u + row * 0x90u + side * 0xd44u);
+
+    uint32_t stateReg = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t card = FIELD(uint32_t, entry, 0) & 0xfffu;
+
+    if (card == 0u) {
+        GAME_VAR(uint32_t, 0xa558ac) = stateReg & 0xffffbfffu;
+        return;
+    }
+
+    uint32_t state = stateReg & 0x7fu;
+    if (state > 3u) {
+        return;
+    }
+
+    if (state == 0u) {
+        uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffffu;
+        CALL_CDECL(0x403bc0, side, id);
+
+        uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
+        GAME_VAR(uint32_t, 0xa558ac) = x ^ (((x + 1u) ^ x) & 0x7fu);
+        return;
+    }
+
+    if (state == 1u) {
+        uint8_t *base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t cur = FIELD(uint32_t, base, 0x132c);
+        uint8_t *endp = base + 0x1330;
+
+        if (cur != FIELD(uint32_t, endp, 0)) {
+            do {
+                uint8_t *node = (uint8_t *)cur;
+                uint32_t obj = FIELD(uint32_t, node, 4);
+                uint32_t vtbl = FIELD(uint32_t, (uint8_t *)obj, 0);
+                uint32_t fn = FIELD(uint32_t, (uint8_t *)vtbl, 4);
+
+                if ((CALL_THIS(fn, obj) & 0xffu) != 0u) {
+                    return;
+                }
+                cur += 0x10u;
+            } while (cur != FIELD(uint32_t, endp, 0));
+        }
+
+        uint8_t flags = FIELD(uint8_t, entry, 6);
+        if ((flags & 0x02u) == 0u) {
+            uint32_t bit0 = flags & 1u;
+            uint32_t bit1 = (flags >> 1) & 1u;
+            uint32_t rowLow = row & 0xffu;
+            uint32_t arg = (side & 0xffu) | (rowLow << 8) |
+                           (bit0 << 16) | ((1u - bit1) << 24);
+
+            CALL_THIS(0x40cd70, rowLow << 8, 2u, arg);
+        }
+
+        uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
+        GAME_VAR(uint32_t, 0xa558ac) = x ^ (((x + 1u) ^ x) & 0x7fu);
+        return;
+    }
+
+    if (state == 2u) {
+        FIELD(uint8_t, entry, 6) |= 0x02u;
+
+        uint16_t counter = GAME_VAR(uint16_t, 0xa55d60);
+        FIELD(uint16_t, entry, 4) = counter;
+        GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(counter + 1u);
+
+        CALL_CDECL(0x570710, side, row, 1u, 1u);
+
+        uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffffu;
+        CALL_CDECL(0x403bf0, side, id);
+
+        uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
+        GAME_VAR(uint32_t, 0xa558ac) = x ^ (((x + 1u) ^ x) & 0x7fu);
+        return;
+    }
+
+    {
+        uint8_t *base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t cur = FIELD(uint32_t, base, 0x132c);
+        uint8_t *endp = base + 0x1330;
+
+        if (cur != FIELD(uint32_t, endp, 0)) {
+            do {
+                uint8_t *node = (uint8_t *)cur;
+                uint32_t obj = FIELD(uint32_t, node, 4);
+                uint32_t vtbl = FIELD(uint32_t, (uint8_t *)obj, 0);
+                uint32_t fn = FIELD(uint32_t, (uint8_t *)vtbl, 4);
+
+                if ((CALL_THIS(fn, obj) & 0xffu) != 0u) {
+                    return;
+                }
+                cur += 0x10u;
+            } while (cur != FIELD(uint32_t, endp, 0));
+        }
+
+        uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
+        GAME_VAR(uint32_t, 0xa558ac) = x & 0xffffbfffu;
+    }
+}
