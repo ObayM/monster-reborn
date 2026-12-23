@@ -7,12 +7,13 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); GAME=${GAME:-/root/yugioh/lr2}; D=$ROOT/build/dc; REF=$D/ref
 rm -rf $REF; mkdir -p $REF
 cp $ROOT/tools/decomp/game_funcs.txt $D/entries.txt
+python3 $ROOT/tools/decomp/cleanlist.py "$(ls $GAME/Yugi*.exe | head -1)" > $D/clean.txt
 "$ROOT/tools/test/run_suite.sh" -j ${JOBS:-3} -m coverage -c $D/entries.txt $GAME "$ROOT/tests/suite.txt" $D/cov > $D/cov.log 2>&1 || true
 run() {   # name script [env...]
     local name=$1 script=$2; shift 2
-    local d=$REF/g_$name; "$ROOT/tools/mkgamedir.sh" $GAME $d >/dev/null
+    local d=$REF/g_$name; "$ROOT/tools/mkgamedir.sh" $GAME $d "$@" >/dev/null
     local t0=$(date +%s.%N)
-    (cd $d && env YGO_DET=1 YGO_HOOKS=none YGO_SCRIPT=$ROOT/tests/scripts/$script YGO_STATE_TRACE=$REF/$name.trace "$@" timeout 900 $ROOT/build/ygocore . > $REF/$name.log 2>&1)
+    (cd $d && env YGO_DET=1 YGO_CLEAN_STACK=$ROOT/build/dc/clean.txt YGO_HOOKS=none YGO_SCRIPT=$ROOT/tests/scripts/$script YGO_STATE_TRACE=$REF/$name.trace "$@" timeout 900 $ROOT/build/ygocore . > $REF/$name.log 2>&1)
     echo "$(echo "$(date +%s.%N) - $t0" | bc) $name" >> $REF/times.txt
     printf '%s\n' "$script" "$@" > $REF/$name.env
     rm -rf $d

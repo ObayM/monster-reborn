@@ -1,8 +1,9 @@
 #!/bin/bash
 # run_suite.sh [-j JOBS] [-m compare|interp|coverage] [-c ADDR_FILE] [-f FILTER] GAMEDIR SUITE OUTDIR
 #   compare:  every case runs twice in deterministic mode, original code (YGO_HOOKS=none) and with all
-#             decompiled functions installed; the per-present state traces must be byte-identical.
-#   interp:   same, but the second run executes the game code in the x86 interpreter (YGO_INTERP=1).
+#             decompiled functions installed; the per-present state traces must be byte-identical. Functions start with a
+#             cleared stack in both (YGO_CLEAN_STACK), since the game copies stack bytes it never wrote.
+#   interp:   both runs have all decompiled functions in, the second in the x86 interpreter (YGO_INTERP=1).
 #   coverage: every case runs once with the original code, tracing the addresses in ADDR_FILE;
 #             hits are merged into OUTDIR/coverage_hits.txt.
 set -uo pipefail
@@ -15,11 +16,13 @@ export ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 export CORE=$ROOT/build/ygocore
 [ -x "$CORE" ] || { echo "build $CORE first (make build/ygocore)"; exit 2; }
 mkdir -p "$OUT"
+export CLEAN=
+[ "$MODE" = compare ] && { CLEAN=$OUT/clean.txt; python3 "$ROOT/tools/decomp/cleanlist.py" "$(ls "$GAME"/Yugi*.exe | head -1)" > "$CLEAN" || exit 2; }
 
 run_one() {   # dir tag hooks script [env...]
     local d=$1 tag=$2 hooks=$3 script=$4; shift 4
-    "$ROOT/tools/mkgamedir.sh" "$GAME" "$d/g_$tag"
-    (cd "$d/g_$tag" && env YGO_DET=1 YGO_HOOKS="$hooks" YGO_SCRIPT="$ROOT/tests/scripts/$script" YGO_STATE_TRACE="$d/$tag.trace" "$@" \
+    "$ROOT/tools/mkgamedir.sh" "$GAME" "$d/g_$tag" "$@"
+    (cd "$d/g_$tag" && env YGO_DET=1 YGO_CLEAN_STACK="$CLEAN" YGO_HOOKS="$hooks" YGO_SCRIPT="$ROOT/tests/scripts/$script" YGO_STATE_TRACE="$d/$tag.trace" "$@" \
         timeout 3600 "$CORE" . > "$d/$tag.log" 2>&1)
     echo $? > "$d/$tag.rc"
     rm -rf "$d/g_$tag"
@@ -34,7 +37,7 @@ run_case() {  # name script [env...]
         [ "$rc" = 0 ] && echo "OK    $name $(wc -l < "$d/cov.txt") addresses hit ($((SECONDS - t0))s)" || echo "ERROR $name exit $rc, see $d/cov.log"
         return
     fi
-    if [ "$MODE" = interp ]; then run_one "$d" off none "$script" "$@" & run_one "$d" on all "$script" YGO_INTERP=1 "$@"; wait
+    if [ "$MODE" = interp ]; then run_one "$d" off all "$script" "$@" & run_one "$d" on all "$script" YGO_INTERP=1 "$@"; wait
     else run_one "$d" off none "$script" "$@" & run_one "$d" on all "$script" "$@"; wait; fi
     local rc_off=$(cat "$d/off.rc") rc_on=$(cat "$d/on.rc") n=$(wc -l < "$d/off.trace")
     if [ "$rc_off" != 0 ]; then echo "ERROR $name original code exited $rc_off, see $d/off.log"

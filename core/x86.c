@@ -441,7 +441,7 @@ typedef uint32_t u32;
 #define V14 V13, a[13]
 #define V15 V14, a[14]
 #define V16 V15, a[15]
-#define CALLN(CC, n) case n: if (isvoid) { ((void (CC *)(T##n))fn)(V##n); return 0; } return ((u32 (CC *)(T##n))fn)(V##n);
+#define CALLN(CC, n) case n: if (isvoid == RET64) return ((uint64_t (CC *)(T##n))fn)(V##n); if (isvoid) { ((void (CC *)(T##n))fn)(V##n); return 0; } return ((u32 (CC *)(T##n))fn)(V##n);
 #define CALLS(CC) switch (n) { CALLN(CC, 0) CALLN(CC, 1) CALLN(CC, 2) CALLN(CC, 3) CALLN(CC, 4) CALLN(CC, 5) CALLN(CC, 6) \
     CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) \
     CALLN(CC, 13) CALLN(CC, 14) CALLN(CC, 15) CALLN(CC, 16) }
@@ -452,7 +452,7 @@ typedef uint32_t u32;
     CALLN(CC, 7) CALLN(CC, 8) CALLN(CC, 9) CALLN(CC, 10) CALLN(CC, 11) CALLN(CC, 12) \
     CALLN(CC, 13) CALLN(CC, 14) CALLN(CC, 15) CALLN(CC, 16) }
 /* calls a host function with n 32-bit arguments (a[0] first) */
-static u32 host_invoke(const void *fn, int conv, int isvoid, int n, const u32 *a) {
+static uint64_t host_invoke(const void *fn, int conv, int isvoid, int n, const u32 *a) {
     switch (conv) {
     case CONV_STD: CALLS(__attribute__((stdcall))) break;
     case CONV_CDECL: CALLS(__attribute__((cdecl))) break;
@@ -468,9 +468,10 @@ static void host_dispatch(struct cpu *c, uint32_t idx) {
     if (idx >= THUNK_MAX || (!g_thunks[idx].fn && !g_thunks[idx].name)) bad(c, "bad host call");
     struct thunk *t = &g_thunks[idx];
     if (!t->fn) yfatal("unimplemented API called: %s (from %08x)", t->name, rd32(c->r[ESP]));
-    uint32_t sp = c->r[ESP], ret = rd32(sp), *stk = (uint32_t *)PTR(sp + 4), args[16], rv;
+    uint32_t sp = c->r[ESP], ret = rd32(sp), *stk = (uint32_t *)PTR(sp + 4), args[16];
+    uint64_t rv;
     int n = t->nargs, popped;
-    if (n == -2) { rv = raw_wsprintfA(stk); popped = 0; }
+    if (n == -2) { rv = (u32)raw_wsprintfA(stk); popped = 0; }
     else {
         if (n < 0 || n > 16) yfatal("interpreter: no usable signature for host call %s", t->name ? t->name : "?");
         int nreg = t->conv == CONV_THIS ? 1 : t->conv == CONV_FAST ? 2 : 0, ns = n - nreg;
@@ -483,7 +484,7 @@ static void host_dispatch(struct cpu *c, uint32_t idx) {
         popped = t->conv == CONV_CDECL ? 0 : ns * 4;
     }
     c = t_cpu;
-    c->r[EAX] = rv; c->r[ECX] = 0; c->r[EDX] = 0;
+    c->r[EAX] = (u32)rv; c->r[ECX] = 0; c->r[EDX] = rv >> 32;
     c->lop = L_NONE; c->fl = (c->fl & ~ARITH) | ZF | PF;   /* as after the native trampoline's xor */
     c->r[ESP] = sp + 4 + popped;
     c->eip = ret;
@@ -929,6 +930,7 @@ uint64_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     c->la = save.la; c->lb = save.lb; c->lr = save.lr; c->lsz = save.lsz; c->lcf = save.lcf;
     return rv;
 }
+void interp_shift(int by) { t_cpu->r[ESP] += by; }
 uint32_t interp_esp(void) { return t_cpu ? t_cpu->r[ESP] : 0; }
 /* the thunk region's code under the interpreter: ud2 + index */
 void interp_patch_thunk(uint8_t *p, uint32_t idx) { p[0] = 0x0f; p[1] = 0x0b; memcpy(p + 2, &idx, 4); }

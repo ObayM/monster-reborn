@@ -30,8 +30,8 @@ static int has_word(const char *s, const char *e, const char *w) {
 /* number of 32-bit argument words, or -1 if some argument isn't one word, -2 for varargs */
 static int sig_parse(const char *ret, const char *args, uint8_t *isvoid) {
     const char *r = skip_ws(ret), *re = r + strlen(r);
-    *isvoid = !strcmp(r, "void");
-    if (has_word(r, re, "double") || has_word(r, re, "float") || has_word(r, re, "int64_t") || has_word(r, re, "uint64_t")) return -1;
+    *isvoid = !strcmp(r, "void") ? 1 : has_word(r, re, "uint64_t") ? RET64 : 0;
+    if (has_word(r, re, "double") || has_word(r, re, "float") || has_word(r, re, "int64_t")) return -1;
     const char *p = skip_ws(args);
     if (*p == '(') p++;
     const char *end = args + strlen(args);
@@ -60,12 +60,18 @@ static void sig_fill(struct thunk *t) {
         if (s->fn == t->fn) { t->nargs = sig_parse(s->ret, s->args, &t->isvoid); t->conv = s->conv; return; }
 }
 
+void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv) {
+    struct thunk t = { .fn = fn }; sig_fill(&t);
+    *nargs = t.nargs; *isvoid = t.isvoid; *conv = t.conv;
+}
+
 /* ---- native trampolines ---- */
 #ifdef __i386__
 /* game -> host: eax = host fn. Copies 32 argument words to the host stack, calls, then returns to
  * the game with esp past whatever the callee popped. ecx/edx pass through for thiscall/fastcall,
- * and come back as 0 (the interpreter does the same) so no host value reaches game memory. */
-#define HOST_TRAMP(name, set_guest_sp) ".text\n.globl " name "\n" name ":\n" \
+ * and come back as 0 (the interpreter does the same) so no host value reaches game memory. A hook
+ * that returns uint64_t keeps edx. */
+#define HOST_TRAMP(name, set_guest_sp, clear_edx) ".text\n.globl " name "\n" name ":\n" \
         "mov %eax, %fs:0x1ff8\n" \
         "mov %fs:0x1ff0, %eax\n" \
         "mov %esp, -4(%eax)\n" \
@@ -97,11 +103,13 @@ static void sig_fill(struct thunk *t) {
         "mov -8(%ecx), %esi\n" \
         "mov -12(%ecx), %edi\n" \
         "xor %ecx, %ecx\n" \
-        "xor %edx, %edx\n" \
+        clear_edx \
         "jmp *%fs:0x1ffc\n"
-__asm__(HOST_TRAMP("host_tramp", "mov %esp, %fs:0x1ff4\n"));
+__asm__(HOST_TRAMP("host_tramp", "mov %esp, %fs:0x1ff4\n", "xor %edx, %edx\n"));
 /* hooks: callees of the C version run as deep below the entry esp as the original's did (TEB hook_depth) */
-__asm__(HOST_TRAMP("host_tramp_hook", "mov %esp, %esi\n sub %fs:0x1fec, %esi\n mov %esi, %fs:0x1ff4\n"));
+#define HOOK_GUEST_SP "mov %esp, %esi\n sub %fs:0x1fec, %esi\n mov %esi, %fs:0x1ff4\n"
+__asm__(HOST_TRAMP("host_tramp_hook", HOOK_GUEST_SP, "xor %edx, %edx\n"));
+__asm__(HOST_TRAMP("host_tramp_hook64", HOOK_GUEST_SP, ""));
 /* host -> game: native_guest_call(fn, ecx, edx, n, args) pushes the args and TRAP_ADDR on the game
  * stack at guest_sp and jumps to fn; the trap thunk lands in guest_ret, which returns from here. */
 uint64_t native_guest_call(uint32_t fn, uint32_t ecx, uint32_t edx, int n, const uint32_t *args);
@@ -128,7 +136,7 @@ __asm__(".text\n.globl native_guest_call\nnative_guest_call:\n"
         "mov %fs:0x1ff0, %esp\n"
         "popl %fs:0x1ff4\n popl %fs:0x1ff0\n"
         "pop %edi\n pop %esi\n pop %ebx\n pop %ebp\n ret\n");
-void host_tramp(void), host_tramp_hook(void), guest_ret(void);
+void host_tramp(void), host_tramp_hook(void), host_tramp_hook64(void), guest_ret(void);
 _Static_assert(TRAP_ADDR == 0xb0fff0, "trap address is hardcoded in native_guest_call");
 #endif
 
@@ -168,11 +176,11 @@ static uint32_t thunk_new_locked(void *fn, const char *name, int hook, uint32_t 
     uint8_t *p = g_tmem + i * THUNK_SIZE;
     if (g_interp) { interp_patch_thunk(p, i); return THUNK_BASE + i * THUNK_SIZE; }
 #ifdef __i386__
-    if (fn && depth) {
+    if (fn && (depth || t->isvoid == RET64)) {
         p[0] = 0xb8; memcpy(p + 1, &fn, 4);                        /* mov eax, fn; mov fs:[0x1fec], depth; jmp host_tramp_hook */
         static const uint8_t mov_fs[7] = { 0x64, 0xc7, 0x05, 0xec, 0x1f, 0x00, 0x00 };
         memcpy(p + 5, mov_fs, 7); memcpy(p + 12, &depth, 4);
-        p[16] = 0xe9; uint32_t rel = (uint32_t)host_tramp_hook - (uint32_t)(p + 21); memcpy(p + 17, &rel, 4);
+        p[16] = 0xe9; uint32_t rel = (uint32_t)(t->isvoid == RET64 ? host_tramp_hook64 : host_tramp_hook) - (uint32_t)(p + 21); memcpy(p + 17, &rel, 4);
     } else if (fn) {
         p[0] = 0xb8; memcpy(p + 1, &fn, 4);                        /* mov eax, fn; jmp host_tramp */
         p[5] = 0xe9; uint32_t rel = (uint32_t)host_tramp - (uint32_t)(p + 10); memcpy(p + 6, &rel, 4);
@@ -229,6 +237,7 @@ uint64_t guest_call64(uint32_t fn, int conv, int n, const uint32_t *args) {
 #endif
 }
 uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) { return (uint32_t)guest_call64(fn, conv, n, args); }
+void guest_shift(int by) { if (g_interp) interp_shift(by); else cur_teb()->guest_sp += by; }
 uint32_t guest_frame(void) { return g_interp ? interp_esp() : cur_teb()->guest_sp; }
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top) {
     cur_teb()->guest_sp = stack_top;

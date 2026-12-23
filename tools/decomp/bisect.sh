@@ -7,8 +7,8 @@ mkdir -p $ROOT/build/dc; d=$(mktemp -d $ROOT/build/dc/bisect.XXXX); trap "rm -rf
 mapfile -t e < $REF/$C.env
 ok() {
     local s; s=$(IFS=,; echo "$*")
-    "$ROOT/tools/mkgamedir.sh" $GAME $d/g >/dev/null   # fresh each run: the game writes its save and deck files here
-    (cd $d/g && env YGO_DET=1 YGO_HOOKS=only:$s YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_STATE_TRACE=$d/t.trace "${e[@]:1}" \
+    "$ROOT/tools/mkgamedir.sh" $GAME $d/g "${e[@]:1}" >/dev/null   # fresh each run: the game writes its save and deck files here
+    (cd $d/g && env YGO_DET=1 YGO_CLEAN_STACK=$ROOT/build/dc/clean.txt YGO_HOOKS=only:$s YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} YGO_STATE_TRACE=$d/t.trace "${e[@]:1}" \
         timeout 900 $ROOT/build/ygocore . > $d/log 2>&1) && cmp -s $d/t.trace $REF/$C.trace
 }
 # culprit N BASE... LIST...: BASE passes and BASE + LIST (the last N args) fails. Grows BASE by halves of LIST

@@ -137,6 +137,8 @@ static void heap_dump(void);
 void det_audio_hash(const int16_t *st, int frames) { g_audio_hash = hash_bytes(st, frames * 4, g_audio_hash); }
 
 void det_trace_add_data(const void *p, size_t n) { if (g_ndata < 8) { g_data[g_ndata].p = p; g_data[g_ndata].n = n; g_ndata++; } }
+int det_trace_data(int i, const void **p, size_t *n) { if (i >= g_ndata) return 0; *p = g_data[i].p; *n = g_data[i].n; return 1; }
+void det_trace_off(void) { g_trace_out = NULL; }
 void det_trace_init(void) {
     const char *f = getenv("YGO_STATE_TRACE");
     if (f && !(g_trace_out = fopen(f, "w"))) yfatal("cannot write %s", f);
@@ -172,6 +174,6 @@ static void heap_dump(void) {
 extern void _mcleanup(void) __attribute__((weak));   /* gprof builds (EXTRA=-pg) write gmon.out here */
 void det_trace_flush(void) {
     if (g_trace_out) fflush(g_trace_out);
-    coverage_dump(); interp_profile_dump();
+    coverage_dump(); interp_profile_dump(); check_done();
     static int once; if (_mcleanup && !once++) _mcleanup();
 }

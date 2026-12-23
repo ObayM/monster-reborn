@@ -158,11 +158,17 @@ int det_current(void);
 void det_set_audio_tick(void (*fn)(int frames));
 void det_audio_hash(const int16_t *stereo, int frames);
 void det_trace_init(void);
+int det_trace_data(int i, const void **p, size_t *n);
+void det_trace_off(void);
+extern int g_checking;         /* YGO_CHECK (check.c) */
+void check_init(void);
+void check_done(void);
 void det_trace_add_data(const void *p, size_t n);
 void det_trace_present(const uint32_t *px, size_t npx);
 void det_trace_flush(void);   /* also writes coverage */
 void hooks_apply(void);
 void rival_init(void);
+int rival_patches(uint32_t addr);
 void *hook_fn(uint32_t addr);   /* the decompiled function installed at addr, or NULL */
 void coverage_init(void);
 void coverage_dump(void);
@@ -181,6 +187,7 @@ void sample_init(void);
 #define STACK_SLOTS 16
 #define GUEST_STACK_TOP(slot) ((uint8_t *)(slot) + (2u << 20))
 #define HOST_STACK_LO(slot) (GUEST_STACK_TOP(slot) + sizeof(TEB))
+#define RET64 2   /* thunk.isvoid of a function that returns uint64_t */
 struct thunk { void *fn; const char *name; int8_t nargs; uint8_t isvoid, conv; };
 extern struct thunk g_thunks[THUNK_MAX];
 extern int g_nthunks;
@@ -194,7 +201,9 @@ void interp_patch_thunk(uint8_t *p, uint32_t idx);
 void interp_init(void);
 void interp_ready(void);   /* after hooks_apply */
 uint32_t interp_esp(void);
+void interp_shift(int by);
 void interp_profile_dump(void);
+void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv);
 uint32_t hook_stub(void *fn, const char *name, uint32_t depth);
 uint32_t x86_frame_depth(uint32_t addr);
 
