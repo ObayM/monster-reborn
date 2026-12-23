@@ -943,6 +943,7 @@ uint32_t x86_frame_depth(uint32_t a) {
     struct dins i;
     for (int n = 0; n < 48 && !x86_decode(a, &i); n++, a += i.len) {
         uint8_t op = i.op;
+        int bytes = !(op & 1) && (op < 0x40 || op == 0x80 || (op >= 0x84 && op <= 0x8a) || op == 0xc0 || op == 0xc6 || (op >= 0xd0 && op <= 0xd2) || op >= 0xf6);   /* rm 4 is ah, not esp */
         if (op >= 0x50 && op <= 0x57) {
             int r = op - 0x50;
             if (r == 4 || (written >> r & 1 && !(r == 0 && eh))) break;
@@ -963,7 +964,7 @@ uint32_t x86_frame_depth(uint32_t a) {
             break;
         }
         if (op == 0xc3 || op == 0xc2 || op == 0xe9 || op == 0xeb || (op >= 0x70 && op <= 0x7f) || op == 0xff ||
-            (op == 0x0f && i.op2 >= 0x80 && i.op2 <= 0x8f) || (op >= 0x58 && op <= 0x5f) || (i.mod == 3 && i.rm == 4 && op != 0x8b))
+            (op == 0x0f && i.op2 >= 0x80 && i.op2 <= 0x8f) || (op >= 0x58 && op <= 0x5f) || (i.mod == 3 && i.rm == 4 && op != 0x8b && !bytes))
             break;
         real = 1; framed = 0;
         if (op >= 0xb8 && op <= 0xbf) { written |= 1u << (op - 0xb8); if (op == 0xb8) eax_imm = i.imm; continue; }

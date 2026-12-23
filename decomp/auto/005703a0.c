@@ -18,5 +18,5 @@ GAME_FN(0x5703a0, CDECLCALL, uint32_t, sub_5703a0_5703a0, (uint32_t side, int32_
         }
         return (uint32_t)(GAME_VAR(uint8_t, base + 6) & 1);
     }
-    return (uint32_t)(GAME_VAR(uint8_t, 0xa55d7a + (side & 1) * 0x444 + (uint32_t)sum * 0x90) & 1);
+    return (uint32_t)(GAME_VAR(uint8_t, 0xa55d7a + (side & 1) * 0xd44 + (uint32_t)sum * 0x90) & 1);
 }

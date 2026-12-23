@@ -484,17 +484,17 @@ CDECLCALL uint32_t rival_check_win(void) {
 }
 HOST_SIG(rival_check_win, CONV_CDECL, uint32_t, (void));
 
-/* ---- patching ---- */
+/* ---- patching ---- (thunk_of, since hook_stub addresses depend on how many functions are hooked) */
 static uint8_t *g_code;
 static void jump(uint8_t *at, uint32_t to) { uint32_t rel = to - ((uint32_t)(uintptr_t)at + 5); *at = 0xe9; memcpy(at + 1, &rel, 4); }
 static void swap_ptr(uint32_t at, uint32_t was, void *fn, const char *name) {
     if (GAME_VAR(uint32_t, at) != was) yfatal("rival: unexpected code pointer at %08x", at);
-    GAME_VAR(uint32_t, at) = hook_stub(fn, name, 0);
+    GAME_VAR(uint32_t, at) = thunk_of(fn, name);
 }
-static void swap_entry(uint32_t at, void *fn, const char *name) { jump((uint8_t *)(uintptr_t)at, hook_stub(fn, name, 0)); }
+static void swap_entry(uint32_t at, void *fn, const char *name) { jump((uint8_t *)(uintptr_t)at, thunk_of(fn, name)); }
 static void swap_call(uint32_t at, uint32_t was, void *fn, const char *name) {
     if ((GAME_VAR(uint8_t, at) & 0xfe) != 0xe8 || at + 5 + GAME_VAR(uint32_t, at + 1) != was) yfatal("rival: unexpected call at %08x", at);
-    GAME_VAR(uint32_t, at + 1) = hook_stub(fn, name, 0) - (at + 5);
+    GAME_VAR(uint32_t, at + 1) = thunk_of(fn, name) - (at + 5);
 }
 /* moves the first n bytes of a function away so it can still be called */
 static uint32_t keep_entry(uint32_t at, int n) {
@@ -539,7 +539,7 @@ void rival_init(void) {
     g_code = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (g_code == MAP_FAILED) yfatal("rival: no memory for code");
     #define FN(f) (void *)f, #f
-    uint32_t report = hook_stub(FN(rival_side_checked), 0);
+    uint32_t report = thunk_of(FN(rival_side_checked));
     for (size_t i = 0; i < sizeof g_checks / sizeof *g_checks; i++) {
         if (GAME_VAR(uint8_t, g_checks[i].at) != 0x66) yfatal("rival: unexpected side check at %08x", g_checks[i].at);
         watch_side_check(g_checks[i].at, g_checks[i].n, report);

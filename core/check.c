@@ -14,7 +14,7 @@
 #include <time.h>
 #include <unistd.h>
 
-int g_checking;
+int g_checking; static uint32_t g_step;   /* YGO_CHECK_ALL=N: every one of the first 3N calls */
 #ifdef __i386__
 struct fn { const struct ygo_hook *h; uint32_t orig, c, calls, next; int nargs, isvoid, checked, bad, eax; };
 static struct fn *g_fn; static int g_nfn, g_max, g_child;
@@ -39,7 +39,7 @@ CDECLCALL uint32_t check_enter(uint32_t idx, uint32_t esp) {
     if (g_child || g_nrec == 512) return f->orig;
     uint32_t call = ++f->calls;
     if (call != f->next || f->checked >= g_max || f->bad >= 3) return f->orig;
-    f->next = call < 6 ? call + 1 : call + call / 3;
+    f->next = call < 6 || call / 3 < g_step ? call + 1 : call + call / 3;
     fflush(NULL);
     int ready[2]; if (pipe(ready)) { ylog("check: no pipe"); return f->orig; }
     pid_t pid = fork();
@@ -129,7 +129,7 @@ static void done(void) {
 void check_done(void) { if (g_checking) done(); }
 void check_init(void) {
     if (!getenv("YGO_CHECK") || g_interp) return;
-    g_checking = 1; g_max = atoi(getenv("YGO_CHECK")); if (g_max < 1) g_max = 12;
+    g_checking = 1; g_step = getenv("YGO_CHECK_ALL") ? strtoul(getenv("YGO_CHECK_ALL"), NULL, 0) : 0; g_max = atoi(getenv("YGO_CHECK")); if (g_max < 1) g_max = 12;
     g_fn = (malloc)(8192 * sizeof *g_fn);
     g_code = mmap(NULL, 8192 * 32, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (g_code == MAP_FAILED) yfatal("check: no memory for code");

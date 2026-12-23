@@ -23,7 +23,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0_41e7b0, (uint8_t *self)) {
                     uint32_t target;
                     uint8_t *mgr;
                     uint8_t *sub;
-                    if (((v & 0x3e) == 0x1a) && ((v & 0x3fc0) == 0))
+                    if (((v & 0x3e) == 0x1a) && ((v & 0x3fc0) != 0))
                         flag = 0;
                     else
                         flag = 1;

@@ -54,7 +54,12 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
         uint32_t obj = CALL_CDECL(0x54a1d0, 0x188);
         uint32_t res;
         if (obj == 0) res = 0;
-        else res = CALL_THIS(0x44fcc0, (void *)obj, edi, &var_18);
+        else {
+            /* the callee keeps the low byte of this pointer, so it has to be the original's slot */
+            uint32_t *slot = (uint32_t *)(uintptr_t)(guest_frame() + 0x18);
+            *slot = var_18;
+            res = CALL_THIS(0x44fcc0, (void *)obj, edi, slot);
+        }
 
         uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
 

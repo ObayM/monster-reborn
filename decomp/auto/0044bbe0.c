@@ -12,7 +12,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build_44bbe0, (uint8_t *out
         uint32_t len;
         if (idx < 3) idx = 3;
         else if (idx > 9) idx = 9;
-        FIELD(uint8_t, local, 0) = out[0];
+        FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
         CALL_THIS(0x402850, local, 0);
         p = (const char *)0x5ebc8c;
         for (len = 0; p[len]; len++) {}
@@ -44,7 +44,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build_44bbe0, (uint8_t *out
         uint8_t *ptr;
         if (k < 1) k = 1;
         else if (k > 7) k = 7;
-        FIELD(uint8_t, local, 0) = out[0];
+        FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
         CALL_THIS(0x402850, local, 0);
         p = (const char *)0x5ebc70;
         for (len = 0; p[len]; len++) {}

@@ -12,3 +12,6 @@ duel_s1     duel_soak.script  YGO_MONKEY=60000:1
 duel_s2     duel_soak.script  YGO_MONKEY=60000:2
 duel_s3     duel_soak.script  YGO_MONKEY=60000:3
 duel_s4     duel_soak.script  YGO_MONKEY=60000:4
+play_1      duel_long.script  YGO_MONKEY=60000:11  DECKS=1  YGO_RIVAL_RANDOM=1
+play_6      duel_long.script  YGO_MONKEY=60000:16  DECKS=6  YGO_RIVAL_RANDOM=6
+play_8      duel_long.script  YGO_MONKEY=60000:18  DECKS=8  YGO_RIVAL_RANDOM=8
