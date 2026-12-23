@@ -151,8 +151,10 @@ WAPI("kernel32.dll", LONG, InterlockedExchange, (LONG *p, LONG v)) { return __sy
 /* ======================= threads ======================= */
 DWORD w_GetCurrentThreadId_impl(void) { return cur_teb()->tid; }
 WAPI("kernel32.dll", DWORD, GetCurrentThreadId, (void)) { return cur_teb()->tid; }
+static __thread struct thread *t_self;
 static void *thread_main(void *arg) {
     struct thread *t = arg;
+    t_self = t;
     TEB *teb = teb_create(t->stack, t->det_idx);
 #ifdef __i386__
     { uint16_t cw = 0x27f; __asm__ volatile("fldcw %0" :: "m"(cw)); } /* 53-bit precision, as on Windows */
@@ -204,13 +206,9 @@ WAPI("kernel32.dll", DWORD, ResumeThread, (HANDLE h)) {
     return prev;
 }
 WAPI("kernel32.dll", void, ExitThread, (DWORD code)) {
-    /* find our thread object and mark it done */
-    DWORD me = cur_teb()->tid;
+    /* not looked up by handle: _endthread closes its own handle first */
     pthread_mutex_lock(&g_sync);
-    for (int i = 1; i < MAX_HANDLES; i++)
-        if (g_handles[i].type == H_THREAD && ((struct thread *)g_handles[i].data)->tid == me) {
-            ((struct thread *)g_handles[i].data)->done = 1; ((struct thread *)g_handles[i].data)->exit_code = code;
-        }
+    if (t_self) { t_self->done = 1; t_self->exit_code = code; }
     pthread_cond_broadcast(&g_sync_cv); pthread_mutex_unlock(&g_sync);
     if (g_det) det_thread_exit();
     pthread_exit(NULL);
