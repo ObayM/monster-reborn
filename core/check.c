@@ -41,12 +41,18 @@ CDECLCALL uint32_t check_enter(uint32_t idx, uint32_t esp) {
     if (call != f->next || f->checked >= g_max || f->bad >= 3) return f->orig;
     f->next = call < 6 ? call + 1 : call + call / 3;
     fflush(NULL);
+    int ready[2]; if (pipe(ready)) { ylog("check: no pipe"); return f->orig; }
     pid_t pid = fork();
-    if (pid < 0) { ylog("check: cannot fork"); return f->orig; }
+    if (pid < 0) { ylog("check: cannot fork"); close(ready[0]); close(ready[1]); return f->orig; }
     if (!pid) {
         static const int sigs[] = { SIGSEGV, SIGILL, SIGFPE, SIGBUS, SIGTRAP, SIGABRT };
         for (size_t i = 0; i < sizeof sigs / sizeof *sigs; i++) signal(sigs[i], SIG_DFL);
         own_files(); alarm(10); g_child = 1; g_nrec = 0; det_trace_off();
+        close(ready[0]); close(ready[1]);
+    } else {   /* file positions are shared until the child has its own */
+        char c; close(ready[1]);
+        while (read(ready[0], &c, 1) < 0 && errno == EINTR) {}
+        close(ready[0]);
     }
     g_rec[g_nrec++] = (struct rec){ f, GAME_VAR(uint32_t, esp), esp, call, pid };
     GAME_VAR(uint32_t, esp) = g_leave;

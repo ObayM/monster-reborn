@@ -13,4 +13,5 @@ one() {
     else echo "FAIL $c exit $rc, differs at present $(cmp $d/t.trace $REF/$c.trace 2>&1 | grep -o 'line [0-9]*' | cut -d' ' -f2)"; rm -rf $d/g; fi
 }
 export -f one
-sort -rn $REF/times.txt | awk '{print $2}' | xargs -P ${JOBS:-3} -I{} bash -c 'one {}'
+# ONLY="case case" limits it
+sort -rn $REF/times.txt | awk -v o=" ${ONLY:-} " 'o == "  " || index(o, " " $2 " ") {print $2}' | xargs -P ${JOBS:-3} -I{} bash -c 'one {}'

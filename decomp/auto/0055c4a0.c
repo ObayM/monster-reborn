@@ -2,15 +2,10 @@
 
 /* constructor: initializes the object, links/unlinks the temp node built from its arguments */
 GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0, uint32_t a1, uint32_t *a2, uint32_t *a3)) {
-    uint32_t args[4];
+    uint32_t *args = (uint32_t *)(uintptr_t)(guest_frame() + 0x20);   /* a list node passed by value, others point at it */
     uint32_t *edi = self + 1;
     uint32_t *edx;
     int i;
-
-    args[0] = a0;
-    args[1] = a1;
-    args[2] = (uint32_t)a2;
-    args[3] = (uint32_t)a3;
 
     edi[1] = 0;
     edi[0] = 0x5da670;

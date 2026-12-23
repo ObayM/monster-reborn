@@ -12,7 +12,7 @@ GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read_560700, (uint8_t *out, uint8_t
     uint32_t n;
     uint8_t c;
 
-    s.a = 0x68;
+    s.a = (uint8_t)(uintptr_t)pp;
     s.ptr = 0;
     s.len = 0;
     s.cap = 0;

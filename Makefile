@@ -25,6 +25,12 @@ build/obj/%.o: %.c
 	@mkdir -p $(@D)
 	gcc $(CFLAGS32) $(EXTRA) -MMD -MP -c -o $@ $<
 -include $(CORE_OBJ:.o=.d)
+# the same with unverified drafts in build/dc/try linked in, for tools/decomp/check.sh
+TRY_OBJ := $(patsubst %.c,%.o,$(wildcard build/dc/try/*.c))
+build/ygocore.try: $(CORE_OBJ) $(TRY_OBJ) $(AOT_O32)
+	gcc $(CFLAGS32) -s -o $@ $^ -lm
+build/dc/try/%.o: build/dc/try/%.c decomp/decomp.h core/gcall.h
+	gcc $(CFLAGS32) -w -g0 -c -o $@ $<
 build/aot32/%.o: build/aot/%.c build/aot/aot.h core/x86.h
 	@mkdir -p build/aot32
 	gcc $(CFLAGS32) -Icore -c -o $@ $<
