@@ -28,14 +28,15 @@ static uint32_t now_ms(void) { return 0; }
 #define FS 0x0d000000u
 #define EXT 0x7f000000u
 #define SENT 0x7e5713abu
-static u8 *img, *obj; static u32 objsz;
+#define OBJMAX (1 << 22)
+static u8 *img, *obj, *obj0, objw[OBJMAX >> 5]; static int objd; static u32 objsz;
 static u32 g_seed, g_garb; static int g_mode;   /* what values are like in this run */
 static u32 mix(u64 x) { x ^= x >> 31; x *= 0x9e3779b97f4a7c15ull; x ^= x >> 29; x *= 0xbf58476d1ce4e5b9ull; x ^= x >> 32; return (u32)x; }
 static u32 junk(u64 k) { return g_garb == 0 ? 0 : g_garb == ~0u ? ~0u : mix(k + g_garb * 0x10001ull) | 0x01010101; }
 static u32 rx = 1; static u32 rnd(void) { rx ^= rx << 13; rx ^= rx >> 17; rx ^= rx << 5; return rx; }
 static u32 K[4096]; static int nK;   /* numbers in the function */
 #define KEY(kind, k, x) ((u64)((u32)(kind) << 24 | (k)) << 32 | (u32)(x))
-enum { M_HEAP, M_RET, M_ARG, M_OUT };
+enum { M_HEAP, M_RET, M_ARG, M_OUT, M_CHG };
 struct ov { u64 key; u32 v; u8 size; };
 struct in { u32 seed; int n; struct ov o[48]; };
 static struct in g_in;
@@ -56,7 +57,7 @@ static u32 word_of(u64 key) {
 static struct rl { u64 key; u32 v; u8 size; } L[1024]; static int nL;
 static void note(u64 key, u32 v, int size) { if (nL < 1024) L[nL++] = (struct rl){ key, v, size }; }
 #define HN (1 << 15)
-struct cell { u32 a, gen, v, init; u8 wr, lg; };
+struct cell { u32 a, gen, v, init, ck; u8 wr, lg, cm; };   /* ck, cm: the call that last changed it (+ 1), and which bytes */
 static struct cell H2[2][HN]; static u32 lst[2][HN]; static int nl[2]; static u32 gen; static int who;   /* 0 the original, 1 the C version */
 static u32 sv[2][2][SSZ / 4], ss[2][2][SSZ / 4];   /* [who][which stack]: words, and gen << 4 | which bytes are set */
 static int g_writes; static u32 hs;   /* changes with what's in memory */
@@ -70,7 +71,7 @@ static struct cell *find(u32 a) {
     struct cell *T = H2[who]; u32 h = (a * 2654435761u) >> 17;
     for (;; h = (h + 1) & (HN - 1)) {
         struct cell *c = &T[h];
-        if (c->gen != gen) { if (nl[who] > HN / 2) stop(E_LONG, "too much memory"); c->a = a; c->gen = gen; c->wr = c->lg = 0; c->v = c->init = word_of(a); lst[who][nl[who]++] = h; return c; }
+        if (c->gen != gen) { if (nl[who] > HN / 2) stop(E_LONG, "too much memory"); c->a = a; c->gen = gen; c->wr = c->lg = c->cm = c->ck = 0; c->v = c->init = word_of(a); lst[who][nl[who]++] = h; return c; }
         if (c->a == a) return c;
     }
 }
@@ -84,13 +85,13 @@ static u32 rd_word(u32 a, int size, u32 full) {
     if (a - OBJ < objsz) return *(u32 *)(obj + (a - OBJ));
     if (a - FS < 0x1000) return ~0u;
     struct cell *c = find(a); u32 off = full & 3, lane = size == 4 ? 64 : size == 2 ? 16 << (off >> 1) : 1 << off, by = size == 4 ? 15 : ((1 << size) - 1) << off;
-    if (!(c->wr & by) && !(c->lg & lane)) { c->lg |= lane; note(full, size == 4 ? c->v : (c->v >> 8 * off) & (size == 2 ? 0xffff : 0xff), size); }
+    if (!(c->wr & by) && !(c->lg & lane)) { c->lg |= lane; if (!(by & c->cm) || !(by & ~c->cm)) note(by & c->cm ? KEY(M_CHG, c->ck - 1, full) : full, size == 4 ? c->v : (c->v >> 8 * off) & (size == 2 ? 0xffff : 0xff), size); }
     return c->v;
 }
 static void wr_word(u32 a, u32 v, u32 m, int by) {
     if (on_stack(a)) { u32 *st, *p = sword(a, &st); *p = (*p & ~m) | (v & m); *st |= by; return; }
     if (a >= IMG && a < DATA) yfatal("writes to %x", a);
-    if (a - OBJ < objsz) { u32 *p = (u32 *)(obj + (a - OBJ)); *p = (*p & ~m) | (v & m); return; }
+    if (a - OBJ < objsz) { if (!who || !objw[(a - OBJ) >> 5]) yfatal("writes to %x", a); u32 *p = (u32 *)(obj + (a - OBJ)); *p = (*p & ~m) | (v & m); objd = 1; return; }
     if (a - FS < 0x1000) return;
     struct cell *c = find(a); u32 n = (c->v & ~m) | (v & m); if (g_writes) printf("      %c writes %x: %x -> %x\n", "oc"[who], a, c->v, n); hs ^= mix((u64)a << 32 | norm(c->v)) ^ mix((u64)a << 32 | norm(n)); c->v = n; c->wr |= by; if (g_log >= 0) { if (nWL[g_log] == 40000) stop(E_LONG, "writes too much"); WL[g_log][nWL[g_log]].a = a; WL[g_log][nWL[g_log]].v = n; WL[g_log][nWL[g_log]++].k = who ? nC : iC; }
 }
@@ -139,18 +140,17 @@ struct hook { u32 addr, fn; struct sig s; char name[80], ret[24]; } hk[64]; stat
 static struct { u32 a; char name[48]; } ex[256]; static int nex;
 static u32 ext(const char *n) { for (int i = 0; i < nex; i++) if (!strcmp(ex[i].name, n)) return ex[i].a; snprintf(ex[nex].name, 48, "%s", n); ex[nex].a = EXT + 16 * nex; return ex[nex++].a; }
 static u8 *slurp(const char *f, long *n) { FILE *h = fopen(f, "rb"); if (!h) { perror(f); exit(2); } fseek(h, 0, 2); *n = ftell(h); rewind(h); u8 *p = calloc(1, *n + 16); if (fread(p, 1, *n, h) != *n) exit(2); fclose(h); return p; }
-#define OBJMAX (1 << 22)
 static int load(const char *file) {
     long n; u8 *f = slurp(file, &n); Elf32_Ehdr *e = (void *)f; Elf32_Shdr *s = (void *)(f + e->e_shoff); const char *sn = (char *)f + s[e->e_shstrndx].sh_offset; static u32 at[4096];
-    nex = nhk = 0; objsz = 0; memset(obj, 0, OBJMAX); int sym = 0;
-    for (int i = 0; i < e->e_shnum; i++) { at[i] = 0; if (s[i].sh_type == SHT_SYMTAB) sym = i; if (!(s[i].sh_flags & SHF_ALLOC)) continue; objsz = (objsz + 31) & ~31u; at[i] = OBJ + objsz; if (s[i].sh_type != SHT_NOBITS) memcpy(obj + objsz, f + s[i].sh_offset, s[i].sh_size); objsz += s[i].sh_size; if (objsz > OBJMAX - 65536) { puts("file too big"); return 0; } }
+    nex = nhk = 0; objsz = 0; memset(obj, 0, OBJMAX); memset(objw, 0, sizeof objw); int sym = 0;
+    for (int i = 0; i < e->e_shnum; i++) { at[i] = 0; if (s[i].sh_type == SHT_SYMTAB) sym = i; if (!(s[i].sh_flags & SHF_ALLOC)) continue; objsz = (objsz + 31) & ~31u; at[i] = OBJ + objsz; if (s[i].sh_type != SHT_NOBITS) memcpy(obj + objsz, f + s[i].sh_offset, s[i].sh_size); if (s[i].sh_flags & SHF_WRITE) memset(objw + (objsz >> 5), 1, (s[i].sh_size + 31) >> 5); objsz += s[i].sh_size; if (objsz > OBJMAX - 65536) { puts("file too big"); return 0; } }
     Elf32_Sym *y = (void *)(f + s[sym].sh_offset); const char *yn = (char *)f + s[s[sym].sh_link].sh_offset;
     for (int i = 0; i < e->e_shnum; i++) {
         if (s[i].sh_type != SHT_REL || !at[s[i].sh_info]) continue;
         Elf32_Rel *r = (void *)(f + s[i].sh_offset);
         for (u32 k = 0; k < s[i].sh_size / sizeof *r; k++) {
             Elf32_Sym *q = &y[ELF32_R_SYM(r[k].r_info)]; u32 v, p = at[s[i].sh_info] + r[k].r_offset; int t = ELF32_R_TYPE(r[k].r_info);
-            if (q->st_shndx == SHN_COMMON) { objsz = (objsz + 31) & ~31u; q->st_value = objsz; objsz += q->st_size; q->st_shndx = SHN_ABS; q->st_value += OBJ; }
+            if (q->st_shndx == SHN_COMMON) { objsz = (objsz + 31) & ~31u; q->st_value = objsz; memset(objw + (objsz >> 5), 1, (q->st_size + 31) >> 5); objsz += q->st_size; q->st_shndx = SHN_ABS; q->st_value += OBJ; }
             v = q->st_shndx == SHN_UNDEF ? ext(yn + q->st_name) : q->st_shndx == SHN_ABS ? q->st_value : at[q->st_shndx] + q->st_value;
             *(u32 *)(obj + (p - OBJ)) += t == R_386_32 ? v : v - p; if (t != R_386_32 && t != R_386_PC32 && t != R_386_PLT32) { printf("relocation %d\n", t); return 0; }
         }
@@ -163,7 +163,7 @@ static int load(const char *file) {
         struct hook *h = &hk[nhk++]; memset(h, 0, sizeof *h); h->addr = O32(hsec + 12 * i); h->fn = O32(hsec + 12 * i + 4); snprintf(h->name, 80, "%s", OSTR(O32(hsec + 12 * i + 8)));
         for (u32 k = 0; k < sn_; k++) if (O32(ssec + 16 * k) == h->fn) { h->s.fn = h->addr; h->s.conv = O32(ssec + 16 * k + 4); snprintf(h->ret, 24, "%s", OSTR(O32(ssec + 16 * k + 8))); h->s.ret = !strcmp(h->ret, "void") ? 0 : strstr(h->ret, "float") || strstr(h->ret, "double") ? 9 : parse(h->ret); static char b[2000]; snprintf(b, sizeof b, "%s", OSTR(O32(ssec + 16 * k + 12))); parse_args(b, &h->s); }
     }
-    free(f); return nhk;
+    memcpy(obj0, obj, objsz); objd = 0; free(f); return nhk;
 }
 
 /* instructions */
@@ -179,11 +179,11 @@ static int is_own(u32 ip) { return who && ip - OBJ < objsz ? 1 : who ? ip - IMG 
 struct call { u32 fn, a[24], h, esp, site, sn[4][16]; u8 sm[4][16]; int conv, n, wide, sz[24]; u8 out[24], wm[24][32]; };
 static struct call C[MAXC]; static struct hook *F; static int steps, g_say; static u32 depth_, g_eo;
 static struct { u32 site, fn, vo, vc; int i; } soft; static int nsoft;
-static struct diff { char kind[12]; u32 site, fn, vo, vc; int k, i; } D; static int nD;
+static struct diff { char kind[16]; u32 site, fn, vo, vc; int k, i; } D; static int nD;
 static struct { u32 at, a, b; u8 need, lop, sz, cc; } W[128]; static int nW;
 static u32 g_site, ncov; static int done_;
 static void differ(const char *kind, int k, int i, u32 fn, u32 vo, u32 vc, int fatal) {
-    if (!nD++) { snprintf(D.kind, 12, "%s", kind); D.site = g_site; D.fn = fn; D.vo = vo; D.vc = vc; D.k = k; D.i = i; }
+    if (!nD++) { snprintf(D.kind, 14, "%s", kind); D.site = g_site; D.fn = fn; D.vo = vo; D.vc = vc; D.k = k; D.i = i; }
     if (g_say) printf("    DIFF %s at %x: call %d of %x, %d: original %x c %x\n", kind, g_site, k, fn, i, vo, vc);
     if (fatal) stop(E_DIFF, "%s", kind);
 }
@@ -211,6 +211,55 @@ static u32 answer(struct cpu *c, int k) {
     if (C[k].wide) { key += 4; c->r[EDX] = word_of(key); note(key, c->r[EDX], 4); }
     return v;
 }
+/* What a call may change behind its caller's back: globals and fields that it, or anything it calls, writes and the caller
+ * uses. In half the runs some of them get new values, so an old value kept where the original reads it again shows. */
+#define GN (IMGEND - DATA)
+#define ON 0x4000u
+struct refs { u8 g[GN / 8 + 1], o[ON / 8 + 1], r[GN / 8 + 1]; int dense; };   /* bytes at fixed addresses, bytes at some offset, globals read */
+static u32 (*bl)[3]; static int nbl; static int *bhead, *bnext;
+static void mark(u8 *b, u32 n, u32 at, u32 len) { for (; len-- && at < n; at++) b[at >> 3] |= 1 << (at & 7); }
+static void refs_of(u32 f, struct refs *e, int writes, u32 *todo, int *nt, u8 *vis) {
+    int frame = img[f - IMG] == 0x55 && img[f - IMG + 1] == 0x8b && img[f - IMG + 2] == 0xec;
+    for (int i = bhead[f - IMG]; i; i = bnext[i]) for (u32 p = bl[i - 1][0]; p < bl[i - 1][1];) {
+        struct dins d; if (x86_decode(p, &d) || !d.len) break; p += d.len; int op = d.op, sz = op == 0xdd ? 8 : op == 0xd9 || op == 0xdb || op == 0xc7 && d.osz == 4 ? 4 : op == 0x0f ? 1 : op & 1 || op == 0x8f || op == 0xdf ? d.osz : 1;
+        if (vis && (op == 0xe8 || op == 0xe9) && p + d.imm - IMG < TEXT && bhead[p + d.imm - IMG] && !vis[p + d.imm - IMG]) vis[p + d.imm - IMG] = 1, todo[(*nt)++] = p + d.imm;
+        if (op == 0xa4 || op == 0xa5 || op == 0xaa || op == 0xab) { e->dense = 1; continue; }
+        int w = op < 0x38 && (op & 7) < 2 || (op == 0x80 || op == 0x81 || op == 0x83) && d.reg != 7 || op >= 0x86 && op <= 0x89 || op == 0xc6 || op == 0xc7 || op == 0x8f || op == 0xa2 || op == 0xa3 || op == 0xc0 || op == 0xc1 || op >= 0xd0 && op <= 0xd3
+            || (op == 0xf6 || op == 0xf7) && (d.reg == 2 || d.reg == 3) || (op == 0xfe || op == 0xff) && d.reg < 2 || (op == 0xd9 || op == 0xdb || op == 0xdd || op == 0xdf) && (d.reg == 2 || d.reg == 3 || d.reg == 7) || op == 0x0f && (d.op2 >= 0x90 && d.op2 < 0xa0 || d.op2 == 0x7e || d.op2 == 0x7f);
+        if (op >= 0xa0 && op <= 0xa3) { mark(w || !writes ? e->g : e->r, GN, d.imm - DATA, op & 1 ? d.osz : 1); continue; }
+        if (d.mod == 3 || d.mod == 0xff || d.fs || op == 0x8d) continue;
+        if (d.base == 8) mark(w || !writes ? e->g : e->r, GN, d.disp - DATA, d.idx == 8 ? sz : 0x100); else if (d.base != ESP && !(frame && d.base == EBP) && (w || !writes)) mark(e->o, ON, d.disp, d.idx == 8 ? sz : 0x40);
+    }
+}
+static struct eff { u32 fn; int ng, no, nr; u32 *g, *gm, *o, *r; u8 io[0x80], *mg; } E[256]; static int nE; static int g_chg, g_nochg;
+static struct eff *eff_of(u32 fn) {
+    for (int i = 0; i < nE; i++) if (E[i].fn == fn) return &E[i];
+    if (nE == 256 || fn - IMG >= TEXT || !bhead[fn - IMG]) return NULL;
+    static struct refs mine, its; static u32 mfn; if (mfn != F->addr) { memset(&mine, 0, sizeof mine); refs_of(mfn = F->addr, &mine, 0, NULL, NULL, NULL); }
+    static u32 todo[TEXT / 16]; u8 *vis = calloc(1, TEXT); int nt = 0, at = 0; memset(&its, 0, sizeof its); todo[nt++] = fn; vis[fn - IMG] = 1; while (at < nt) refs_of(todo[at++], &its, 1, todo, &nt, vis); free(vis);
+    if (its.dense) mark(its.o, ON, 0, 0x100);
+    struct eff *e = &E[nE++]; memcpy(e->io, its.o, sizeof e->io); e->mg = mine.g; e->fn = fn; e->ng = e->no = e->nr = 0; e->g = malloc(4 * GN / 4); e->gm = malloc(4 * GN / 4); e->o = malloc(4 * ON); e->r = malloc(4 * GN / 4);
+#define HAS(b, i) ((b)[(i) >> 3] >> ((i) & 7) & 1)
+    for (u32 a = 0; a < GN; a += 4) { int m = 0, q = 0; for (int j = 0; j < 4; j++) { m |= (HAS(its.g, a + j) & HAS(mine.g, a + j)) << j; q |= (HAS(its.r, a + j) | HAS(its.g, a + j)) & HAS(mine.g, a + j); } if (m) e->g[e->ng] = a + DATA, e->gm[e->ng++] = m; if (q) e->r[e->nr++] = a + DATA; }
+    for (u32 o = 0; o < ON; o++) if (HAS(its.o, o) & HAS(mine.o, o)) e->o[e->no++] = o;
+    return e;
+}
+static void change_word(int k, u32 a, int m) {
+    if (a - DATA >= GN && (a < 0x10000000 || a >> 31 || a - OBJ < OBJMAX) || on_stack(a) || (mix(KEY(11, k, a) + g_seed) & 3)) return;
+    struct cell *c = find(a); u32 b = (m & 1 ? 255 : 0) | (m & 2 ? 0xff00 : 0) | (m & 4 ? 0xff0000 : 0) | (m & 8 ? 0xff000000 : 0), v = word_of(KEY(M_CHG, k, a));
+#define HH(x) mix((u64)a << 32 | norm(x))
+    hs ^= HH(c->init) ^ HH(c->v); c->v = (c->v & ~b) | (v & b); c->init = (c->init & ~b) | (v & b); hs ^= HH(c->init) ^ HH(c->v); c->wr &= ~m; c->lg = 0; c->ck = k + 1; c->cm = m;
+    if (g_say) printf("      changes %x: %x (bytes %x)\n", a, c->v, m);
+}
+static void side_effects(int k, const u32 *a) {
+    struct eff *e; if (!g_chg || !(e = eff_of(C[k].fn))) return;
+    for (int i = 0; i < e->ng; i++) change_word(k, e->g[i], e->gm[i]);
+    u32 p[64]; int np = 0; for (int i = 0; i < C[k].n; i++) p[np++] = a[i];
+    for (int i = 0; i < e->nr && np < 64; i++) p[np++] = find(e->r[i])->v;
+    for (int i = 0; i < np; i++) { u32 at = 0; int m = 0, seen = p[i] < 0x10000 || on_stack(p[i]); for (int j = 0; j < i; j++) seen |= p[j] == p[i]; if (seen) continue;
+        if (p[i] - DATA < GN) for (u32 j = 0; j < 0x400; j += 4) { u32 x = (p[i] & ~3) + j; int m = 0; for (u32 q = x; q < x + 4; q++) if (q - p[i] < 0x400 && q - DATA < GN && HAS(e->io, q - p[i]) && HAS(e->mg, q - DATA)) m |= 1 << (q & 3); if (m) change_word(k, x, m); }
+        for (int j = 0; j < e->no; j++) { u32 x = p[i] + e->o[j]; if ((x & ~3) != at) { if (m) change_word(k, at, m); at = x & ~3; m = 0; } m |= 1 << (x & 3); } if (m) change_word(k, at, m); }
+}
 static void c_calls(struct cpu *c, u32 fn, int conv, int n, const u32 *a, const int *sz, int wide) {
     if (!on_stack(c->r[ESP])) stop(E_TRAP, "stack too big");
     if (fn - IMG < TEXT && own[fn - IMG] == 2) {   /* a helper: runs for real */
@@ -226,7 +275,7 @@ static void c_calls(struct cpu *c, u32 fn, int conv, int n, const u32 *a, const 
     }
     if (g_say) { printf("  c %d: %x(", nC, fn); for (int i = 0; i < n; i++) printf("%s%x", i ? ", " : "", a[i]); printf(")"); }
     for (int i = 0; i < n; i++) if (on_stack(a[i])) { memset(q->wm[i], 0, 32); leave(nC, i, a[i], q->sz[i]); }
-    if (fn == 0x5c4fb9 || fn == 0x5c7031) { nC++; stop(E_THREW, "throws"); } u32 v = answer(c, nC++); if (g_say) printf(" = %x\n", v);
+    if (fn == 0x5c4fb9 || fn == 0x5c7031) { nC++; stop(E_THREW, "throws"); } u32 v = answer(c, nC++); if (g_say) printf(" = %x\n", v); side_effects(nC - 1, a);
 }
 /* which bits of its arguments and its answer matter to anyone */
 struct need { u32 fn, ret, n, a[24]; }; static struct need *N; static int nN;
@@ -256,7 +305,7 @@ static void o_calls(struct cpu *c, u32 fn) {   /* at its first instruction, the 
     }
     if (hs != q->h && !g_slow) differ("STORED", iC, 0, fn, hs, q->h, 0);
     for (int i = 0; i < q->n; i++) { oa[iC][i] = a[i]; if (on_stack(a[i])) leave(iC, i, a[i], q->sz[i]); }
-    if (fn == 0x5c4fb9 || fn == 0x5c7031) { iC++; stop(E_THREW, "throws"); } answer(c, iC++); c->r[ESP] = sp + 4 + (q->conv == 1 ? 0 : 4 * (q->n - nr)); c->eip = ret;
+    if (fn == 0x5c4fb9 || fn == 0x5c7031) { iC++; stop(E_THREW, "throws"); } answer(c, iC++); side_effects(iC - 1, a); c->r[ESP] = sp + 4 + (q->conv == 1 ? 0 : 4 * (q->n - nr)); c->eip = ret;
 }
 static double fp_out(struct cpu *c) { return c->st[c->top & 7]; }
 static void ext_call(struct cpu *c, u32 at) {
@@ -331,9 +380,9 @@ static struct { u32 a, g, v[NR]; } SM[1 << 14]; static u32 sg;
 static int same(u32 *v, u32 m, const char *kind, int k, int i, u32 fn, u32 site) {   /* 0 and 1 the C version's, the others the original's */
     u32 j = 0; if (m == ~0u) for (int q = 0; q < NR; q++) v[q] = norm(v[q]); for (int q = 3; q < NR; q++) j |= v[2] ^ v[q];
     u32 d = ((v[0] ^ v[2]) | (v[0] ^ v[1])) & ~j & m; if (!d) return 1;
-    nD = 0; g_site = site; char t[12]; snprintf(t, 12, "%s%s", kind, (v[0] ^ v[1]) & ~j & m ? "*" : ""); differ(t, k, i, fn, v[2], v[0], 0); return 0;
+    nD = 0; g_site = site; char t[14]; snprintf(t, 14, "%s%s", kind, (v[0] ^ v[1]) & ~j & m ? "*" : ""); differ(t, k, i, fn, v[2], v[0], 0); return 0;
 }
-static void clean(void) { if (!++gen || gen >> 28) { gen = 1; memset(H2, 0, sizeof H2); memset(ss, 0, sizeof ss); } }
+static void clean(void) { if (objd) memcpy(obj, obj0, objsz), objd = 0; if (!++gen || gen >> 28) { gen = 1; memset(H2, 0, sizeof H2); memset(ss, 0, sizeof ss); } }
 static int slow(void) {   /* E_OK if it was only junk */
     static const u32 G[NR] = { 0, ~0u, 0, ~0u, 0x1111, 0x2222, 0x3333 }; int r = E_DIFF, say = g_say; static u32 site[MAXC]; int calls = -1; struct diff keep = D; g_say = 0; g_slow = 1;
     for (int j = 0; j < NR; j++) {
@@ -366,7 +415,7 @@ static int g_oonly; static struct { u32 at; int ok, no; } CS[512]; static int nC
 static void sites(int e) { if (e != E_OK && !(e == E_TRAP && g_oonly)) return; for (int k = 0; k < iC && k < nC; k++) { u32 a = C[k].site; int i = 0; while (i < nCS && CS[i].at != a) i++; if (i == 512) continue; if (i == nCS) CS[nCS++].at = a; if (e == E_OK) CS[i].ok++; else CS[i].no++; } }
 static int both(u32 garb) { int e = fast(garb); return e == E_DIFF ? slow() : e; }
 static int fast(u32 garb) {   /* E_OK, or E_DIFF with D */
-    clean(); g_seed = g_in.seed; g_mode = g_seed & 3; nD = 0; nL = nW = 0;
+    clean(); g_seed = g_in.seed; g_mode = g_seed & 3; g_chg = g_nochg ? 0 : mix(g_seed ^ 0xca11) & 1; nD = 0; nL = nW = 0;
     int e = one(1, garb); if (g_say) printf("  c ended: %d %s\n", e, e ? g_why : ""); if (e && e != E_TRAP && e != E_LONG) return e;
     char why[200]; if (e) strcpy(why, g_why); int k = one(0, garb); if (g_say) printf("  o ended: %d %s\n", k, k ? g_why : "");
     if (k == E_DIFF) return e ? e : k;   /* a C version that got stuck isn't compared any further */
@@ -413,7 +462,7 @@ static void change(struct in *q) {
 }
 static void tell(const struct in *q) { printf("      -r \"%x 1", q->seed); for (int i = 0; i < q->n; i++) printf(" %llx:%d=%x", (unsigned long long)q->o[i].key, q->o[i].size, q->o[i].v); printf("\"\n"); }
 static double now(void) { struct timespec t; clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
-static u32 (*bl)[3]; static int nbl; static double g_secs = 3; static int g_runs = 20000, g_v; static const char *g_one;
+static double g_secs = 3; static int g_runs = 20000, g_v; static const char *g_one;
 static void helper(u32 a, u32 n) { memset(own + (a - IMG), 2, n); }
 static void prepare(void) {
     memset(own, 0, TEXT); memset(cov, 0, TEXT); memset(da, 0xff, sizeof da); nK = 0; who = 0; gen++;
@@ -462,9 +511,9 @@ static void test(void) {
             if (e == E_DIFF && overlap()) { alias++; continue; }
             sites(e); g_oonly = 0; if (e == E_OK) { ok++; if (g_probe) probe(); } else if (e == E_TRAP) crash++; else if (e == E_LONG) lng++;
             else {
-                struct diff d = D; int k = 0; g_in = now_; int e2 = both(0x5555); struct diff x = D; g_in = now_; int same2 = e2 == E_DIFF && !strcmp(x.kind, d.kind) && x.site == d.site && x.i == d.i && x.vc == d.vc && x.vo == d.vo;
+                struct diff d = D; int k = 0, chg = g_chg; g_in = now_; int e2 = both(0x5555); struct diff x = D; g_in = now_; int same2 = e2 == E_DIFF && !strcmp(x.kind, d.kind) && x.site == d.site && x.i == d.i && x.vc == d.vc && x.vo == d.vo;
                 if (!same2 && !(e2 == E_DIFF && (x.vo == d.vo) && x.vc != d.vc && !strcmp(x.kind, d.kind))) { garb++; continue; }
-                if (!same2) strcat(d.kind, "*");
+                if (!same2) strcat(d.kind, "*"); if (chg) strcat(d.kind, "~");
                 bad++; while (k < nk && (strcmp(kinds[k].d.kind, d.kind) || kinds[k].d.site != d.site || kinds[k].d.i != d.i)) k++; if (k < nk) { kinds[k].n++; continue; } if (nk == 12) continue;
                 kinds[nk].d = d; kinds[nk++].n = 1; if (nk > 1 && !g_v) continue; if (nk == 1) puts(""); printf("    %s at %x: call %d of %x, %d: original %x c %x (seed run)\n", d.kind, d.site, d.k, d.fn, d.i, d.vo, d.vc); tell(&now_);
             }
@@ -491,11 +540,12 @@ static void more_blocks(void) {
         for (u32 a = 0; a <= hi - IMG + 16; a++) if (seen[a] == 1 && lead[a]) { u32 e = a + 1; while (seen[e] && !(seen[e] == 1 && lead[e])) e++; printf("%08x %08x %08x\n", a + IMG, e + IMG, f); }
     }
 }
-int main(int n, char **a) { g_writes = !!getenv("W");
+int main(int n, char **a) { g_writes = !!getenv("W"); g_nochg = !!getenv("STILL");
     int i = 1; for (; i < n && a[i][0] == '-'; i++) { if (a[i][1] == 't') g_secs = atof(a[++i]); else if (a[i][1] == 'n') g_runs = atoi(a[++i]); else if (a[i][1] == 'v') g_v = 1; else if (a[i][1] == 'p') g_probe = fopen(a[++i], "a"); else if (a[i][1] == 'r') g_one = a[++i]; }
-    long sz; u8 *b = slurp(a[i++], &sz); img = calloc(1, IMGEND - IMG + 65536); obj = calloc(1, OBJMAX); own = calloc(1, TEXT + 65536); cov = calloc(1, TEXT + 65536);
+    long sz; u8 *b = slurp(a[i++], &sz); img = calloc(1, IMGEND - IMG + 65536); obj = calloc(1, OBJMAX); obj0 = calloc(1, OBJMAX); own = calloc(1, TEXT + 65536); cov = calloc(1, TEXT + 65536);
     if (b[0] == 'M') { u32 pe = *(u32 *)(b + 60), k = *(uint16_t *)(b + pe + 6), o = pe + 24 + *(uint16_t *)(b + pe + 20); for (u32 q = 0; q < k; q++) { u32 *s = (u32 *)(b + o + 40 * q + 8); u32 va = s[1] + 0x400000, m = s[2] < s[0] || !s[0] ? s[2] : s[0]; if (va >= IMG && va + m <= IMGEND) memcpy(img + (va - IMG), b + s[3], m); } }
     char *t = (char *)slurp(a[i++], &sz); bl = malloc(sizeof *bl * 200000); for (char *p = t; *p && nbl < 200000;) { for (int q = 0; q < 3; q++) bl[nbl][q] = strtoul(p, &p, 16); nbl++; while (*p && *p != '\n') p++; while (*p == '\n') p++; }
+    bhead = calloc(TEXT, sizeof *bhead); bnext = calloc(nbl + 1, sizeof *bnext); for (int q = nbl; q--;) if (bl[q][2] - IMG < TEXT) { bnext[q + 1] = bhead[bl[q][2] - IMG]; bhead[bl[q][2] - IMG] = q + 1; }
     if (getenv("BLOCKS")) { more_blocks(); return 0; }
     if (getenv("CALLS")) {
         u8 *ent = calloc(1, TEXT + 64); for (int q = 0; q < nbl; q++) ent[bl[q][2] - IMG] = 1;
