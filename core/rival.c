@@ -544,6 +544,7 @@ void rival_init(void) {
     if (!g_random) { char p[512]; path(p, sizeof p, "ask.txt"); unlink(p); }
     g_code = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (g_code == MAP_FAILED) yfatal("rival: no memory for code");
+    if (g_interp) interp_patch_area((uint32_t)(uintptr_t)g_code, 0x4000);
     #define FN(f) (void *)f, #f
     uint32_t report = thunk_of(FN(rival_side_checked));
     for (size_t i = 0; i < sizeof g_checks / sizeof *g_checks; i++) {

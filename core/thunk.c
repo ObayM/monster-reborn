@@ -184,7 +184,7 @@ static uint32_t thunk_new_locked(void *fn, const char *name, int hook, uint32_t 
     if (hook ? HOOK_IDX0 + 2 * g_nhooks + 2 > THUNK_MAX : g_nthunks == TRAP_IDX) yfatal("out of thunks");
     int i = hook ? HOOK_IDX0 + 2 * g_nhooks++ : g_nthunks++;
     struct thunk *t = &g_thunks[i];
-    t->fn = fn; t->name = name;
+    t->fn = fn; t->name = name; t->depth = depth;
     if (fn) sig_fill(t);
     uint8_t *p = g_tmem + i * THUNK_SIZE;
     if (g_interp) { interp_patch_thunk(p, i); return THUNK_BASE + i * THUNK_SIZE; }
@@ -253,6 +253,7 @@ uint64_t guest_call64(uint32_t fn, int conv, int n, const uint32_t *args) {
 uint32_t guest_call(uint32_t fn, int conv, int n, const uint32_t *args) { return (uint32_t)guest_call64(fn, conv, n, args); }
 void guest_shift(int by) { if (g_interp) interp_shift(by); else cur_teb()->guest_sp += by; }
 uint32_t guest_frame(void) { return g_interp ? interp_esp() : cur_teb()->guest_sp; }
+uint32_t guest_args(void) { return g_interp ? interp_args() : *(uint32_t *)(uintptr_t)(cur_teb()->host_sp - 4) + 4; }
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top) {
     cur_teb()->guest_sp = stack_top;
     return guest_call(fn, CONV_STD, 1, &arg);

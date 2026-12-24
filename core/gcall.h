@@ -18,6 +18,7 @@ uint64_t guest_call64(uint32_t fn, int conv, int n, const uint32_t *args);   /* 
 uint32_t guest_start(uint32_t fn, uint32_t arg, uint32_t stack_top);   /* thread/process entry */
 void guest_shift(int by);   /* in a hooked C version: moves the esp its later calls start from, for calls after an extra push (-4) or a jmp (+4) */
 uint32_t guest_frame(void);   /* in a hooked C version: where the original's esp would be right after its prologue */
+uint32_t guest_args(void);   /* in a hooked C version: where the original's stack arguments are */
 #define U32_(x) ((uint32_t)(uintptr_t)(x))
 #define NARGS_(_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, N, ...) N
 #define NARGS(...) NARGS_(_0, ##__VA_ARGS__, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)

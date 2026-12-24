@@ -190,7 +190,7 @@ void sample_init(void);
 #define GUEST_STACK_TOP(slot) ((uint8_t *)(slot) + (2u << 20))
 #define HOST_STACK_LO(slot) (GUEST_STACK_TOP(slot) + sizeof(TEB))
 #define RET64 2   /* thunk.isvoid of a function that returns uint64_t */
-struct thunk { void *fn; const char *name; int8_t nargs; uint8_t isvoid, conv; };
+struct thunk { void *fn; const char *name; int8_t nargs; uint8_t isvoid, conv; uint32_t depth; };
 extern struct thunk g_thunks[THUNK_MAX];
 extern int g_nthunks;
 uint32_t thunk_of(void *fn, const char *name);
@@ -203,6 +203,8 @@ void interp_patch_thunk(uint8_t *p, uint32_t idx);
 void interp_init(void);
 void interp_ready(void);   /* after hooks_apply */
 uint32_t interp_esp(void);
+void interp_patch_area(uint32_t lo, uint32_t n);
+uint32_t interp_args(void);
 void interp_shift(int by);
 void interp_profile_dump(void);
 void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv); uint32_t thunk_retmask(const void *fn);

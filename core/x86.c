@@ -9,6 +9,7 @@
 
 int g_interp;
 static _Thread_local struct cpu *t_cpu;
+static _Thread_local uint32_t t_args;   /* where the running host function's stack arguments are */
 
 /* Hot inner loops of game functions not decompiled yet, run natively under the interpreter. Each one
  * must leave registers, memory and flags exactly as the original loop does, and set eip to its exit. */
@@ -62,11 +63,15 @@ static int decode(uint32_t eip, struct dins *d) {
 static struct dins **g_dtext, **g_dthunk;
 static struct dins *g_dpool; static int g_dpool_left;
 static pthread_mutex_t g_dlock = PTHREAD_MUTEX_INITIALIZER;
+static uint32_t g_patch_lo, g_patch_n; static struct dins **g_dpatch;   /* code the rival writes at startup */
+void interp_patch_area(uint32_t lo, uint32_t n) { g_dpatch = (calloc)(n, sizeof *g_dpatch); g_patch_lo = lo; g_patch_n = n; }
 static _Noreturn void bad_at(uint32_t eip, const char *what);
 static __attribute__((noinline)) const struct dins *decode_miss(uint32_t eip) {
     struct dins **slot = eip - TEXT_LO < TEXT_HI - TEXT_LO ? &g_dtext[eip - TEXT_LO]
-                       : eip - THUNK_BASE < THUNK_MAX * THUNK_SIZE ? &g_dthunk[eip - THUNK_BASE] : NULL;
+                       : eip - THUNK_BASE < THUNK_MAX * THUNK_SIZE ? &g_dthunk[eip - THUNK_BASE]
+                       : eip - g_patch_lo < g_patch_n ? &g_dpatch[eip - g_patch_lo] : NULL;
     if (!slot) bad_at(eip, "executing outside the game code");
+    if (*slot) return *slot;
     struct dins d;
     if (decode(eip, &d)) bad_at(eip, "undecodable instruction");
     pthread_mutex_lock(&g_dlock);
@@ -479,8 +484,10 @@ static void host_dispatch(struct cpu *c, uint32_t idx) {
         if (nreg >= 1) args[0] = c->r[ECX];
         if (nreg >= 2) args[1] = c->r[EDX];
         memcpy(args + nreg, stk, ns * 4);
-        c->eip = ret;
+        uint32_t outer = t_args;
+        c->eip = ret; c->r[ESP] = sp - t->depth; t_args = sp + 4;
         rv = host_invoke(t->fn, t->conv, t->isvoid, n, args);
+        t_args = outer;
         popped = t->conv == CONV_CDECL ? 0 : ns * 4;
     }
     c = t_cpu;
@@ -832,11 +839,14 @@ void aot_call(struct cpu *c, uint32_t target, uint32_t ret) {
 void aot_finish(struct cpu *c, uint32_t esp0) {
     while (c->r[ESP] <= esp0 && c->eip != 0xffffffff) step(c);
 }
-/* after hooks are in: decompiled functions win over translated ones */
+/* after hooks are in: decompiled functions win over translated ones, and so does what the rival patched (0xe9 is a jump) */
 void interp_ready(void) {
     if (!g_aot) return;
     int on = 0;
-    for (uint32_t i = 0; i < aot_table.n; i++) on += aot_table.on[i] = !hook_fn(aot_table.addr[i]);
+    for (uint32_t i = 0; i < aot_table.n; i++) {
+        uint32_t a = aot_table.addr[i];
+        on += aot_table.on[i] = !hook_fn(a) && !rival_patches(a) && rd8(a) != 0xe9;
+    }
     ylog("aot: %d translated functions in use", on);
 }
 
@@ -931,6 +941,7 @@ uint64_t interp_call(uint32_t fn, int conv, int n, const uint32_t *a) {
     return rv;
 }
 void interp_shift(int by) { t_cpu->r[ESP] += by; }
+uint32_t interp_args(void) { return t_args; }
 uint32_t interp_esp(void) { return t_cpu ? t_cpu->r[ESP] : 0; }
 /* the thunk region's code under the interpreter: ud2 + index */
 void interp_patch_thunk(uint8_t *p, uint32_t idx) { p[0] = 0x0f; p[1] = 0x0b; memcpy(p + 2, &idx, 4); }
