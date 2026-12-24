@@ -1,0 +1,144 @@
+#include "../decomp.h"
+
+/* Gets the file-name part after the last slash/backslash up to the last dot, replaces the string with it, and returns its start index. */
+GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)) {
+    uint8_t local_str[16];
+    uint32_t len;
+    uint32_t dot, slash, idx;
+    uint32_t sub_ptr, sub_len, limit, min_len;
+    uint32_t end, n, pos, saved_pos;
+
+    len = *(uint32_t *)(uintptr_t)(self + 8);
+    if ((int32_t)len <= 0) {
+        return 0;
+    }
+
+    dot = 0;
+    slash = 0;
+    idx = 0;
+
+    for (;;) {
+        uint8_t c;
+        uint32_t data;
+
+        if (len < idx || (data = *(uint32_t *)(uintptr_t)(self + 4)) == 0) {
+            c = *(uint8_t *)(uintptr_t)0x5da40c;
+        } else {
+            uint8_t ref;
+            ref = *(uint8_t *)(uintptr_t)(data - 1);
+            if (ref != 0 && ref != 0xff) {
+                CALL_THIS(0x402980, self, len, 0);
+            }
+            data = *(uint32_t *)(uintptr_t)(self + 4);
+            if (data != 0) {
+                *(uint8_t *)(uintptr_t)(data - 1) = 0xff;
+            }
+            c = *(uint8_t *)(uintptr_t)(data + idx);
+        }
+
+        if (c == '.') {
+            dot = idx;
+        } else if (c == '/' || c == '\\') {
+            slash = idx;
+        }
+
+        len = *(uint32_t *)(uintptr_t)(self + 8);
+        idx = idx + 1;
+        if ((int32_t)len <= (int32_t)idx) {
+            break;
+        }
+    }
+
+    if (slash == 0) {
+        return 0;
+    }
+
+    if ((int32_t)slash < (int32_t)dot) {
+        end = dot;
+    } else {
+        end = len;
+    }
+    n = end - slash - 1;
+    pos = slash + 1;
+    saved_pos = pos;
+
+    sub_ptr = CALL_THIS(0x421d20, self, (uint32_t)(uintptr_t)local_str, pos, n);
+    sub_len = *(uint32_t *)(uintptr_t)(sub_ptr + 8);
+    limit = GAME_VAR(uint32_t, 0x5da354);
+    min_len = sub_len;
+    if (limit < min_len) {
+        min_len = limit;
+    }
+
+    if (self == sub_ptr) {
+        CALL_THIS(0x412bb0, self, min_len, limit);
+        CALL_THIS(0x412bb0, self, 0, 0);
+    } else {
+        int shallow = 0;
+        if (min_len != 0 && min_len == sub_len) {
+            uint32_t sd = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
+            if (sd == 0) {
+                sd = 0x5da40c;
+            }
+            if (*(uint8_t *)(uintptr_t)(sd - 1) < 0xfe) {
+                uint32_t d;
+                uint32_t sl;
+                uint32_t sc;
+                CALL_THIS(0x402850, self, 1);
+                d = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
+                if (d == 0) {
+                    d = 0x5da40c;
+                }
+                *(uint32_t *)(uintptr_t)(self + 4) = d;
+                sl = *(uint32_t *)(uintptr_t)(sub_ptr + 8);
+                *(uint32_t *)(uintptr_t)(self + 8) = sl;
+                sc = *(uint32_t *)(uintptr_t)(sub_ptr + 0xc);
+                *(uint32_t *)(uintptr_t)(self + 0xc) = sc;
+                *(uint8_t *)(uintptr_t)(d - 1) = (uint8_t)(*(uint8_t *)(uintptr_t)(d - 1) + 1);
+                shallow = 1;
+            }
+        }
+        if (!shallow) {
+            uint32_t res;
+            res = CALL_THIS(0x402980, self, min_len, 1);
+            if ((res & 0xff) != 0) {
+                uint32_t src, dst, cnt, dw, k;
+                src = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
+                if (src == 0) {
+                    src = 0x5da40c;
+                }
+                dst = *(uint32_t *)(uintptr_t)(self + 4);
+                cnt = min_len;
+                dw = cnt >> 2;
+                for (k = 0; k < dw; k++) {
+                    *(uint32_t *)(uintptr_t)(dst + k * 4) = *(uint32_t *)(uintptr_t)(src + k * 4);
+                }
+                for (k = dw * 4; k < cnt; k++) {
+                    *(uint8_t *)(uintptr_t)(dst + k) = *(uint8_t *)(uintptr_t)(src + k);
+                }
+                {
+                    uint32_t dptr;
+                    dptr = *(uint32_t *)(uintptr_t)(self + 4);
+                    *(uint32_t *)(uintptr_t)(self + 8) = min_len;
+                    *(uint8_t *)(uintptr_t)(dptr + min_len) = 0;
+                }
+            }
+        }
+    }
+
+    {
+        uint32_t lp;
+        lp = *(uint32_t *)(uintptr_t)((uint32_t)(uintptr_t)local_str + 4);
+        if (lp != 0) {
+            uint8_t *rp = (uint8_t *)(uintptr_t)(lp - 1);
+            uint8_t r = *rp;
+            if (r != 0 && r != 0xff) {
+                *rp = (uint8_t)(r - 1);
+            } else {
+                CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)rp);
+            }
+        }
+    }
+
+    return saved_pos;
+}
