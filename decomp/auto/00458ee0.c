@@ -34,7 +34,7 @@ GAME_FN(0x458ee0, THISCALL, void, sub_458ee0, (uint8_t *self, uint8_t *arg))
     FIELD(uint32_t, gf, 0x4c) = 600u;
     FIELD(uint32_t, gf, 0x64) = 1u;
 
-    int32_t tri = (int32_t)((uint32_t)counter * 3u);
+    int32_t tri = (int32_t)(FIELD(uint32_t, self, 0xa0) * 3u);
     int32_t rem2 = (tri / 2) % 600;
 
     FIELD(uint32_t, gf, 0x58) = 800u;

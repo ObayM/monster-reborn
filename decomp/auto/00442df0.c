@@ -129,6 +129,6 @@ GAME_FN(0x442df0, THISCALL, uint32_t, sub_442df0, (uint8_t *self, uint8_t *argOb
     callArg = (uint8_t *)(uintptr_t)FIELD(uint32_t, fr, 0x4c);
     argVtP = (uint8_t *)(uintptr_t)FIELD(uint32_t, callArg, 0);
     embVt = (uint8_t *)(uintptr_t)FIELD(uint32_t, emb, 0);
-    objD = CALL_THIS(FIELD(uint32_t, embVt, 8), emb, v1, v0, 0, 0, 0);
-    return CALL_THIS(FIELD(uint32_t, argVtP, 0x4c), callArg, objD);
+    objD = CALL_THIS(FIELD(uint32_t, embVt, 8), emb);
+    return CALL_THIS(FIELD(uint32_t, argVtP, 0x4c), callArg, objD, v1, v0, 0, 0, 0);
 }

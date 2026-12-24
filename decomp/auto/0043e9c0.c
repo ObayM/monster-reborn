@@ -140,7 +140,7 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
             g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
             {
                 uint32_t tbl2 = FIELD(uint32_t, g, 8);
-                uint32_t val = FIELD(uint32_t, (uint8_t *)(uintptr_t)tbl2, (type << 5) + 0x14);
+                uint32_t val = FIELD(uint32_t, (uint8_t *)(uintptr_t)tbl2, (FIELD(uint32_t, sp, 0x30) << 5) + 0x14);
                 obj = Hud_AllocBind(g, id2);
                 x = Hud_PosX(sp, W) + val;
                 y = Hud_PosY(sp, H);
