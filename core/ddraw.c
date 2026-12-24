@@ -18,6 +18,13 @@ void gdi_dc_release(HDC h);
 #define DDERR_NOCLIPPERATTACHED ((HRESULT)0x887600cd)
 
 static int g_mode_w = SCREEN_W, g_mode_h = SCREEN_H, g_mode_bpp = 32;
+int g_555;
+/* YGO_BPP=15|16|24|32: the only fullscreen depth on offer (15 is 16 bit without the sixth green bit), 0: none, so windowed */
+static int mode_ok(int bpp) {
+    static int only = -1;
+    if (only < 0) { const char *e = getenv("YGO_BPP"); only = e ? atoi(e) : 1; g_555 = only == 15; }
+    return only == 1 ? bpp == 16 || bpp == 32 : bpp == (only == 15 ? 16 : only);
+}
 
 struct dds {
     void **vtbl; LONG ref;
@@ -31,7 +38,7 @@ struct ddclip { void **vtbl; LONG ref; HWND hwnd; };
 
 static void fill_pf(DWORD *pf, int bpp) {
     memset(pf, 0, 32); pf[0] = 32; pf[1] = 0x40 /*DDPF_RGB*/; pf[3] = bpp;
-    if (bpp == 16) { pf[4] = 0xf800; pf[5] = 0x7e0; pf[6] = 0x1f; }
+    if (bpp == 16) { pf[4] = g_555 ? 0x7c00 : 0xf800; pf[5] = g_555 ? 0x3e0 : 0x7e0; pf[6] = 0x1f; }
     else if (bpp == 8) { pf[1] |= 0x20; }
     else { pf[4] = 0xff0000; pf[5] = 0xff00; pf[6] = 0xff; }
 }
@@ -45,6 +52,8 @@ static void fill_desc(struct dds *s, DWORD *d) {
     fill_pf(d + SD_PF, s->bpp); d[SD_CAPS] = s->caps;
     if (s->has_ck) { d[SD_FLAGS] |= 0x10000; d[SD_CKSRC] = s->ck_lo; d[SD_CKSRC + 1] = s->ck_hi; }
 }
+static inline DWORD px_get(const uint8_t *p, int bytes) { return bytes == 4 ? *(const uint32_t *)p : bytes == 2 ? *(const uint16_t *)p : bytes == 3 ? *(const uint16_t *)p | (DWORD)p[2] << 16 : *p; }
+static inline void px_put(uint8_t *p, int bytes, DWORD v) { if (bytes == 4) *(uint32_t *)p = v; else if (bytes == 2) *(uint16_t *)p = v; else { *p = v; if (bytes == 3) { p[1] = v >> 8; p[2] = v >> 16; } } }
 static void present(struct dds *s) {
     screen_init();
     if (s->bpp == 32) {
@@ -53,13 +62,15 @@ static void present(struct dds *s) {
         static uint32_t *lut;
         if (!lut) {
             lut = (malloc)(65536 * 4);
-            for (unsigned p = 0; p < 65536; p++) lut[p] = ((p >> 11) * 255 / 31) << 16 | (((p >> 5) & 63) * 255 / 63) << 8 | ((p & 31) * 255 / 31);
+            for (unsigned p = 0; p < 65536; p++) lut[p] = g_555 ? ((p >> 10 & 31) * 255 / 31) << 16 | ((p >> 5 & 31) * 255 / 31) << 8 | ((p & 31) * 255 / 31) : ((p >> 11) * 255 / 31) << 16 | (((p >> 5) & 63) * 255 / 63) << 8 | ((p & 31) * 255 / 31);
         }
         int w = s->w < SCREEN_W ? s->w : SCREEN_W;
         for (int y = 0; y < s->h && y < SCREEN_H; y++) {
             uint16_t *src = (uint16_t *)(s->bits + (size_t)y * s->pitch); uint32_t *dst = g_screen + y * SCREEN_W;
             for (int x = 0; x < w; x++) dst[x] = lut[src[x]];
         }
+    } else if (s->bpp == 24) {
+        for (int y = 0; y < s->h && y < SCREEN_H; y++) for (int x = 0; x < s->w && x < SCREEN_W; x++) g_screen[y * SCREEN_W + x] = px_get(s->bits + (size_t)y * s->pitch + x * 3, 3);
     }
     gdi_present_screen();
 }
@@ -96,8 +107,6 @@ static int clip_rects(struct dds *d, RECT *dr, RECT *sr, struct dds *s) {
     }
     return dr->left < dr->right && dr->top < dr->bottom;
 }
-static inline DWORD px_get(const uint8_t *p, int bytes) { return bytes == 4 ? *(const uint32_t *)p : bytes == 2 ? *(const uint16_t *)p : *p; }
-static inline void px_put(uint8_t *p, int bytes, DWORD v) { if (bytes == 4) *(uint32_t *)p = v; else if (bytes == 2) *(uint16_t *)p = v; else *p = v; }
 static void blit(struct dds *d, RECT dr, struct dds *s, RECT sr, int use_ck, DWORD lo, DWORD hi) {
     int bytes = d->bpp / 8, sbytes = s->bpp / 8;
     DWORD mask = s->bpp == 32 ? 0xffffff : 0xffffffff;
@@ -228,7 +237,7 @@ COMFN(HRESULT, dd_CreateSurface, (struct ddobj *d, DWORD *desc, struct dds **out
     DWORD flags = desc[SD_FLAGS], caps = (flags & 1) ? desc[SD_CAPS] : 0;
     int bpp = g_mode_bpp;
     if ((flags & 0x1000) && desc[SD_PF + 3]) bpp = desc[SD_PF + 3];
-    if (bpp != 16 && bpp != 32 && bpp != 8) { ylog("CreateSurface: unsupported %d bpp", bpp); return DDERR_UNSUPPORTED; }
+    if (bpp != 16 && bpp != 32 && bpp != 8 && bpp != g_mode_bpp) { ylog("CreateSurface: unsupported %d bpp", bpp); return DDERR_UNSUPPORTED; }
     struct dds *s;
     if (caps & 0x200) { /* DDSCAPS_PRIMARYSURFACE */
         s = surf_new(g_mode_w, g_mode_h, g_mode_bpp, caps | 0x8000 /*VISIBLE*/);
@@ -252,9 +261,10 @@ COMFN(HRESULT, dd_CreateSurface, (struct ddobj *d, DWORD *desc, struct dds **out
     *out = s; return DD_OK;
 }
 COMFN(HRESULT, dd_EnumDisplayModes, (struct ddobj *d, DWORD flags, DWORD *filter, void *ctx, void *cb)) {
-    static const int bpps[] = { 16, 32 };
+    static const int bpps[] = { 16, 24, 32 };
     DWORD *desc = malloc(27 * 4);
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
+        if (!mode_ok(bpps[i])) continue;
         memset(desc, 0, 27 * 4); desc[0] = 108;
         desc[SD_FLAGS] = 0x2 | 0x4 | 0x8 | 0x1000 | 0x40000; desc[SD_HEIGHT] = SCREEN_H; desc[SD_WIDTH] = SCREEN_W;
         desc[SD_PITCH] = SCREEN_W * bpps[i] / 8; desc[SD_REFRESH] = 60; fill_pf(desc + SD_PF, bpps[i]);
@@ -289,7 +299,7 @@ COMFN(HRESULT, dd_RestoreDisplayMode, (struct ddobj *d)) { return DD_OK; }
 COMFN(HRESULT, dd_SetCooperativeLevel, (struct ddobj *d, HWND h, DWORD flags)) { d->hwnd = h; d->coop = flags; ylog("DirectDraw: SetCooperativeLevel flags=%08x (%s)", flags, (flags & 1) ? "fullscreen" : "windowed"); return DD_OK; }
 COMFN(HRESULT, dd_SetDisplayMode, (struct ddobj *d, DWORD w, DWORD h, DWORD bpp)) {
     ylog("DirectDraw: SetDisplayMode %ux%u %ubpp", w, h, bpp);
-    if (w > SCREEN_W || h > SCREEN_H || (bpp != 16 && bpp != 32)) return DDERR_UNSUPPORTED;
+    if (w > SCREEN_W || h > SCREEN_H || !mode_ok(bpp)) return DDERR_UNSUPPORTED;
     g_mode_w = w; g_mode_h = h; g_mode_bpp = bpp; return DD_OK;
 }
 COMFN(HRESULT, dd_WaitForVerticalBlank, (struct ddobj *d, DWORD flags, HANDLE ev)) { return DD_OK; }

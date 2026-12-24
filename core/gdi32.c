@@ -68,10 +68,11 @@ static void font_setup(struct font *f) {
 }
 
 /* ---------------- DCs ---------------- */
+extern int g_555;   /* the screen has 5 bits of green */
 HDC gdi_dc_for_memory(uint8_t *bits, int w, int h, int bpp, int stride) {
     struct dc *d = (calloc)(1, sizeof *d);
     d->kind = 2; d->tmpdib.w = w; d->tmpdib.h = h; d->tmpdib.bpp = bpp; d->tmpdib.stride = stride; d->tmpdib.bits = bits; d->tmpdib.topdown = 1;
-    if (bpp == 16) { d->tmpdib.masks[0] = 0xf800; d->tmpdib.masks[1] = 0x7e0; d->tmpdib.masks[2] = 0x1f; }
+    if (bpp == 16) { d->tmpdib.masks[0] = g_555 ? 0x7c00 : 0xf800; d->tmpdib.masks[1] = g_555 ? 0x3e0 : 0x7e0; d->tmpdib.masks[2] = 0x1f; }
     d->dib = &d->tmpdib; d->text = 0; d->bk = 0xffffff; d->bkmode = 2;
     return gobj_new(G_DC, d);
 }
