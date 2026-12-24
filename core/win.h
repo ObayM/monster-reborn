@@ -170,7 +170,9 @@ void det_trace_present(const uint32_t *px, size_t npx);
 void det_trace_flush(void);   /* also writes coverage */
 void hooks_apply(void);
 void rival_init(void);
+void dplay_poll(void);
 void duel_test(void);
+extern RECT g_repaint, g_others[3];
 int rival_patches(uint32_t addr);
 void *hook_fn(uint32_t addr);   /* the decompiled function installed at addr, or NULL */
 void coverage_init(void);

@@ -94,9 +94,46 @@ static void key_event(int vk, int down) {
 static int g_btn_state;
 static uint32_t g_release_at; static int g_release_x, g_release_y; /* scripted click: button-up follows a little later */
 static uint32_t g_btn_down_at[3], g_key_down_at[256];
+/* YGO_WILD=ms:seed: a wilder random player than YGO_MONKEY: keys and both buttons are held long enough to be seen, with
+ * ctrl and shift, things get dragged, and the window has to be drawn again as if something had covered it */
+RECT g_repaint;
+static void wild_input(void) {
+    static uint32_t start = -1, seed, next, up_at; static int key, button, x, y, to_x, to_y, steps, away;
+    if (start == (uint32_t)-1) { start = 0; if (getenv("YGO_WILD")) sscanf(getenv("YGO_WILD"), "%u:%u", &start, &seed); }
+    #define ROLL(n) ((seed = seed * 1664525u + 1013904223u, seed >> 8) % (n))
+    #define BUTTON(on) (g_keystate[button] = (on) ? 0x80 : 0, mouse_msg((button == 1 ? 0x201 : 0x204) + !(on), x, y, (on) ? button : 0))
+    if (!start || now_ms() < start || now_ms() < next) return;
+    next = now_ms() + 60 + ROLL(200);
+    if (steps) { x += (to_x - x) / steps; y += (to_y - y) / steps; steps--; mouse_msg(0x200, x, y, button); return; }
+    if (button) { BUTTON(0); button = 0; return; }
+    if (key) { if (now_ms() < up_at) return; key_event(key, 0); key = 0; return; }
+    if (away) { away = 0; post_message(g_main_hwnd, 0x1c, 1, 0); return; }
+    uint32_t kind = ROLL(16);
+    if (kind < 5) {
+        static const uint8_t keys[] = { 'Z', 'Y', 'Z', 'Y', 'X', 'C', 'V', 'A', 'S', 'D', 'Q', 'W', 'E', 'R', 'F', '1', '2', '3', '4', 0x0d, 0x20, 0x25, 0x26, 0x27, 0x28, 0x21, 0x22, 0x23, 0x24,
+                                        0x2d, 0x2e, 9, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x7a, 0x7b, 0x60, 0x61, 0x62, 0x63, 0x64, 0x66, 0x68 };
+        key = keys[ROLL(sizeof keys)]; up_at = now_ms() + ROLL(400); key_event(key, 1);
+    } else if (kind < 7) { int k = ROLL(2) ? 0x11 : 0x10; key_event(k, !(g_keystate[k] & 0x80) && ROLL(3)); }
+    else if (kind == 7 && !ROLL(3)) { away = ROLL(2); if (away) post_message(g_main_hwnd, 0x1c, 0, 0); else post_message(g_main_hwnd, ROLL(2) ? 0x311 : 0x14, 0, 0); }
+    else if (kind < 9) {
+        for (int i = 0; i < 4; i++) {
+            RECT *r = i < 3 ? &g_others[i] : &g_repaint; int size = i < 3 ? 300 : 800;
+            r->left = ROLL(YGO_W); r->top = ROLL(YGO_H); r->right = r->left + 1 + ROLL(size); r->bottom = r->top + 1 + ROLL(size);
+        }
+        if (!ROLL(3)) g_others[0].right = 0;
+        post_message(g_main_hwnd, 0x0f, 0, 0);
+    } else {
+        x = to_x = ROLL(YGO_W); y = to_y = ROLL(YGO_H); mouse_msg(0x200, x, y, 0);
+        if (kind == 9) return;
+        button = ROLL(4) ? 1 : 2; BUTTON(1);
+        if (kind > 13) { steps = 1 + ROLL(6); to_x = ROLL(YGO_W); to_y = ROLL(YGO_H); }
+    }
+}
 void host_pump_input(void) {
     if (!g_main_hwnd) return;
+    dplay_poll();
     duel_test();
+    wild_input();
     /* events from the frontend */
     while (g_shm->in_head != g_shm->in_tail) {
         struct ygo_event e = g_shm->in[g_shm->in_head % YGO_IN_EVENTS];

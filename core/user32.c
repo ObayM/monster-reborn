@@ -146,7 +146,10 @@ WAPI("user32.dll", BOOL, ShowWindow, (HWND h, int cmd)) {
 WAPI("user32.dll", BOOL, DestroyWindow, (HWND h)) { struct window *w = win_get(h); if (!w) return FALSE; send(h, WM_DESTROY, 0, 0); w->used = 0; return TRUE; }
 WAPI("user32.dll", BOOL, SetWindowPos, (HWND h, HWND after, int x, int y, int cx, int cy, UINT flags)) { return TRUE; }
 WAPI("user32.dll", BOOL, GetClientRect, (HWND h, RECT *r)) { r->left = r->top = 0; r->right = SCREEN_W; r->bottom = SCREEN_H; return TRUE; }
-WAPI("user32.dll", BOOL, GetWindowRect, (HWND h, RECT *r)) { r->left = r->top = 0; r->right = SCREEN_W; r->bottom = SCREEN_H; return TRUE; }
+/* YGO_WILD: three small windows on top of the game's own */
+#define OTHER(h) ((uint32_t)(uintptr_t)(h) - 0x7001)
+RECT g_others[3];
+WAPI("user32.dll", BOOL, GetWindowRect, (HWND h, RECT *r)) { if (OTHER(h) < 3) { *r = g_others[OTHER(h)]; return TRUE; } r->left = r->top = 0; r->right = SCREEN_W; r->bottom = SCREEN_H; return TRUE; }
 WAPI("user32.dll", BOOL, AdjustWindowRect, (RECT *r, DWORD style, BOOL menu)) { return TRUE; }
 WAPI("user32.dll", BOOL, ClientToScreen, (HWND h, POINT *p)) { return TRUE; }
 WAPI("user32.dll", BOOL, ScreenToClient, (HWND h, POINT *p)) { return TRUE; }
@@ -174,8 +177,8 @@ WAPI("user32.dll", int, GetSystemMetrics, (int i)) {
 WAPI("user32.dll", BOOL, SetForegroundWindow, (HWND h)) { return TRUE; }
 WAPI("user32.dll", HWND, SetFocus, (HWND h)) { return g_main_hwnd; }
 WAPI("user32.dll", HWND, GetActiveWindow, (void)) { return g_main_hwnd; }
-WAPI("user32.dll", HWND, GetTopWindow, (HWND h)) { return h ? NULL : g_main_hwnd; }
-WAPI("user32.dll", HWND, GetWindow, (HWND h, UINT cmd)) { return NULL; }
+WAPI("user32.dll", HWND, GetTopWindow, (HWND h)) { return h ? NULL : g_others[0].right ? (HWND)0x7001 : g_main_hwnd; }
+WAPI("user32.dll", HWND, GetWindow, (HWND h, UINT cmd)) { return OTHER(h) > 2 ? NULL : cmd == 4 || OTHER(h) == 2 ? g_main_hwnd : (HWND)((uint8_t *)h + 1); }
 WAPI("user32.dll", DWORD, GetWindowThreadProcessId, (HWND h, DWORD *pid)) { if (pid) *pid = cur_teb()->pid; return cur_teb()->tid; }
 WAPI("user32.dll", BOOL, EnumWindows, (void *proc, LPARAM lp)) {
     for (int i = 0; i < 8; i++) if (g_windows[i].used)

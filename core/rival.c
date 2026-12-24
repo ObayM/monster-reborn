@@ -443,7 +443,7 @@ CDECLCALL uint32_t rival_decide(void) {
     uint32_t r = 0, fields = 0xa577fa;
     g_real.side = CUR_SIDE; g_real.zone = CUR_ZONE; g_real.index = CUR_INDEX; g_real.buttons = BUTTONS;
     uint16_t cpu = DUEL & 6;
-    g_user = DUEL & 1; g_ai = g_random || getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;
+    g_user = DUEL & 1; g_ai = GAME_VAR(uint8_t, 0xa577fa) & 0x10 ? 1 << g_user : g_random || getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;   /* over the LAN, the other side is somebody else's */
     DUEL &= ~6;
     if (PROMPT_SET) g_seat = g_prompt_seat;
     g_in = 1; g_saw = 0;

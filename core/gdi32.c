@@ -85,7 +85,7 @@ static HDC screen_dc(void) {
 }
 WAPI("user32.dll", HDC, GetDC, (HWND h)) { return screen_dc(); }
 WAPI("user32.dll", int, ReleaseDC, (HWND h, HDC dc)) { return 1; }
-WAPI("user32.dll", HDC, BeginPaint, (HWND h, BYTE *ps)) { memset(ps, 0, 64); *(HDC *)ps = screen_dc(); RECT *r = (RECT *)(ps + 8); r->right = SCREEN_W; r->bottom = SCREEN_H; return screen_dc(); }
+WAPI("user32.dll", HDC, BeginPaint, (HWND h, BYTE *ps)) { memset(ps, 0, 64); *(HDC *)ps = screen_dc(); RECT *r = (RECT *)(ps + 8); r->right = SCREEN_W; r->bottom = SCREEN_H; if (g_repaint.right) *r = g_repaint; return screen_dc(); }
 WAPI("user32.dll", BOOL, EndPaint, (HWND h, const BYTE *ps)) { return TRUE; }
 
 WAPI("gdi32.dll", HDC, CreateCompatibleDC, (HDC h)) {

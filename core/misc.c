@@ -92,6 +92,7 @@ WAPI("winmm.dll", UINT, joyGetDevCapsA, (UINT id, void *caps, UINT cb)) { return
 void *ddraw_create(void);
 void *dsound_create(void) __attribute__((weak));
 void *dinput_create(void) __attribute__((weak));
+void *dplay_create(const GUID *clsid);
 WAPI("ole32.dll", HRESULT, CoInitialize, (void *r)) { return S_OK; }
 WAPI("ole32.dll", void, CoUninitialize, (void)) { }
 WAPI("ole32.dll", HRESULT, CoCreateInstance, (const GUID *clsid, void *outer, DWORD ctx, const GUID *iid, void **out)) {
@@ -99,6 +100,7 @@ WAPI("ole32.dll", HRESULT, CoCreateInstance, (const GUID *clsid, void *outer, DW
     switch (clsid->Data1) {
     case 0xD7B70EE0: *out = ddraw_create(); return S_OK;                                   /* CLSID_DirectDraw */
     case 0x47D4D946: if (dsound_create) { *out = dsound_create(); return *out ? S_OK : E_FAIL; } break; /* CLSID_DirectSound */
+    case 0x286F484D: case 0x934A9523: if ((*out = dplay_create(clsid))) return S_OK; break;   /* CLSID_DirectPlay8Peer, CLSID_DirectPlay8Address */
     case 0x25E609E0: if (dinput_create) { *out = dinput_create(); return *out ? S_OK : E_FAIL; } break; /* CLSID_DirectInput */
     }
     ylog("CoCreateInstance: class {%08x-%04x-...} not available", clsid->Data1, clsid->Data2);
