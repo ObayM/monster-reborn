@@ -15,7 +15,7 @@ This isn't Wine. A small 32-bit loader maps the original `Yugi Reborn - Normal.e
 
 - `core/` is the 32-bit game core: PE loader, Win32/DirectX shims, deterministic runtime, and an x86 interpreter for WebAssembly.
 - `frontend/` is the 64-bit SDL2 launcher. It embeds the stripped static 32-bit core so the native build ships as a single executable.
-- `decomp/` is C rewrites of the game's functions, patched over the originals at startup. Currently at **5,443 / 5,472 functions (99.5%)** and **99.4% of game code bytes**.
+- `decomp/` is C rewrites of the game's functions, patched over the originals at startup. Currently at **5,480 / 5,501 functions (99.6%)** and **99.95% of game code bytes**. The other 21 are small pieces of Microsoft's C library that were assembly to begin with (exception handling mostly), listed in `re/not_c.tsv`.
 - `tools/aot/` translates the game's x86 functions ahead of time into C so the WebAssembly build runs at full speed instead of interpreting every instruction.
 - `web/` is the Emscripten browser build (canvas renderer, AudioWorklet output, lazy HTTP range-fetching for `Mege.dat`, IndexedDB save sync with export/import, and touch right-click support).
 
