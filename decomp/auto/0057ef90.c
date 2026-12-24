@@ -11,8 +11,8 @@ _Static_assert(sizeof(Buf_57ef90) == 0x14, "Buf_57ef90 size");
 
 /* builds a 20-byte record from param_1 and checks it against table-driven entries */
 GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t param_2)) {
-    Buf_57ef90 buf;
-    CALL_CDECL(0x5bde10, (uint32_t *)&buf, (uint32_t *)param_1, 0x14);
+    Buf_57ef90 buf = {0};
+    CALL_CDECL(0x5bde10, (uint32_t *)&buf, (uint32_t *)param_1, 0x14u);
 
     uint32_t idx = param_2 & 1u;
     uint16_t oldbit = (uint16_t)(buf.w2 & 1u);
@@ -25,7 +25,7 @@ GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t p
         const uint32_t *ep = (const uint32_t *)(base1 + i * 0x90u);
         uint32_t entry = *ep;
         if ((entry & 0xfffu) != 0) {
-            uint32_t oldw2 = buf.w2;
+            uint16_t oldw2 = buf.w2;
             buf.w2 = (uint16_t)((oldw2 & 0xffc1u) | ((i & 0x1fu) << 1));
             buf.w0 = (uint16_t)(entry & 0xfffu);
             uint32_t comp = ((((entry >> 12) & 1u) + 2u * ((entry >> 24) & 0x7fu)) << 5);

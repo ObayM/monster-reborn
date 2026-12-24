@@ -2,6 +2,7 @@
 
 /* constructs a 0x70-byte object with virtual bases (allocated via 0x54a1d0), initializes a shared singleton at 0x5f6d64 on first use, returns the adjusted virtual-base pointer */
 GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
+    volatile uint32_t stack_pad = 0;
     uint8_t junk = 0;
     uint32_t esi = CALL_CDECL(0x54a1d0, 0x70);
     if (esi == 0) {
@@ -49,6 +50,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
         GAME_VAR(uint32_t, 0x5f6d64) = eax;
         GAME_VAR(uint8_t, 0x5f6d60) = 1;
     }
+    (void)stack_pad;
     eax = GAME_VAR(uint32_t, 0x5f6d64);
     FIELD(uint8_t, esi, 0x16) = 0;
     FIELD(uint32_t, esi, 0x48) = eax;

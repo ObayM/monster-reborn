@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5865c0, CDECLCALL, uint32_t, sub_5865c0_5865c0, (uint8_t *p)) {
+GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0_5865c0, (uint8_t *p)) {
     uint32_t w = (uint32_t)(*(uint16_t *)(p + 2));
     uint32_t esi = 1u - (w & 1u);
     if (*(uint8_t *)(p + 4) & 4u) {

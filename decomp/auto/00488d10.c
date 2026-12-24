@@ -1,54 +1,138 @@
 #include "../decomp.h"
 
-/* UI helper: computes a position from a selector (2/3, 8, 4) and calls 0x47fc80 on the object in global 0x5f33e4 */
-GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10, (uint8_t *self, int32_t p2, int32_t p3)) {
-    int32_t local;
-    int32_t a, b, v, w;
-    uint32_t obj;
-    uint32_t ret = (uint32_t)p2;
+/* UI helper: computes a position from a selector (2/3, 8, 4) and calls 0x47fc80 */
+GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
+        (uint8_t *self, int32_t p2_arg, int32_t p3_arg)) {
+    uint8_t *frame = (uint8_t *)guest_frame();
+    int32_t *local_slot = (int32_t *)(frame + 0x08);
+    int32_t *p2_slot = (int32_t *)(frame + 0x10);
+    int32_t *p3_slot = (int32_t *)(frame + 0x14);
+    uint32_t global = GAME_VAR(uint32_t, 0x5f33e4);
+    int32_t p2;
+
+    *local_slot = (int32_t)(uintptr_t)self;
+    *p2_slot = p2_arg;
+    *p3_slot = p3_arg;
+
+    p2 = *p2_slot;
 
     if (p2 == 2 || p2 == 3) {
-        int32_t idx = (p2 != 2) ? 14 : 7;
-        v = FIELD(int32_t, FIELD(uint8_t *, self, 0x2c), 0xc + idx * 8);
-        obj = CALL_THIS(0x417f40, self + 0x24, idx + 1);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t *, obj, 0), 0x38), obj, &local, &p2);
-        p2 = p2 / 5;
-        return CALL_THIS(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), 400, (uint32_t)((p3 + 1) * p2 + v % 1000 - 1));
+        uint8_t *tbl;
+        int32_t idx;
+        int32_t v;
+        uint32_t obj;
+        uint8_t *vt;
+        int32_t p2div;
+        int32_t p3v;
+        int32_t rem;
+        uint32_t prod;
+
+        tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x2c);
+        idx = (p2 == 2) ? 7 : 14;
+        v = FIELD(int32_t, tbl, (uint32_t)idx * 8u + 0xcu);
+        obj = CALL_THIS(0x417f40, self + 0x24, (uint32_t)(idx + 1));
+        vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)(uintptr_t)obj, 0);
+        CALL_THIS(FIELD(uint32_t, vt, 0x38), (uint8_t *)(uintptr_t)obj, local_slot, p2_slot);
+        p2div = (*p2_slot) / 5;
+        *p2_slot = p2div;
+        p3v = *p3_slot;
+        rem = v % 1000;
+        prod = ((uint32_t)p3v + 1u) * (uint32_t)p2div;
+        return CALL_FAST(0x47fc80, global, (uint32_t)rem, 400u,
+                         prod + (uint32_t)rem - 1u);
     }
+
     if (p2 == 8) {
-        if (p3 >= 2) {
-            v = FIELD(int32_t, FIELD(uint8_t *, self, 0xb8), 4 + (p3 - 1) * 8);
-            obj = CALL_THIS(0x417f40, self + 0xb0, p3 - 1);
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t *, obj, 0), 0x38), obj, &p3, &p2);
-            a = v / 1000 + p3 / 2;
-            b = v % 1000 + p2 / 2;
-            return CALL_THIS(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), (uint32_t)a, (uint32_t)b);
+        uint8_t *tbl;
+        int32_t p3v;
+
+        tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xb8);
+        p3v = *p3_slot;
+        if (p3v >= 2) {
+            uint32_t idx;
+            int32_t v;
+            uint32_t obj;
+            uint8_t *vt;
+            int32_t p3n, p2n;
+            uint32_t first, second, edx_arg;
+
+            idx = (uint32_t)p3v - 1u;
+            v = FIELD(int32_t, tbl, idx * 8u + 4u);
+            obj = CALL_THIS(0x417f40, self + 0xb0, idx);
+            vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)(uintptr_t)obj, 0);
+            CALL_THIS(FIELD(uint32_t, vt, 0x38), (uint8_t *)(uintptr_t)obj, p3_slot, p2_slot);
+            p3n = *p3_slot;
+            p2n = *p2_slot;
+            first = (uint32_t)(v / 1000) + (uint32_t)(p3n / 2);
+            second = (uint32_t)(v % 1000) + (uint32_t)(p2n / 2);
+            edx_arg = (p2n < 0) ? 0xffffffffu : 0u;
+            return CALL_FAST(0x47fc80, global, edx_arg, first, second);
         } else {
-            uint8_t *tbl = FIELD(uint8_t *, self, 0xb8);
-            int32_t base = GAME_VAR(int32_t, 0x5dbda0);
-            v = FIELD(int32_t, tbl, base * 8 + 0x14);
-            w = FIELD(int32_t, tbl, (p3 + base) * 8 + 4);
-            a = w / 1000 + (v / 1000) / 2;
-            b = (v % 1000) / 2 + w % 1000;
-            return CALL_THIS(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), (uint32_t)a, (uint32_t)b);
+            int32_t base;
+            int32_t v, w;
+            uint32_t first, second, edx_arg;
+
+            base = GAME_VAR(int32_t, 0x5dbda0);
+            v = FIELD(int32_t, tbl, (uint32_t)base * 8u + 0x14u);
+            w = FIELD(int32_t, tbl, ((uint32_t)p3v + (uint32_t)base) * 8u + 4u);
+            first = (uint32_t)(w / 1000) + (uint32_t)((v / 1000) / 2);
+            second = (uint32_t)((v % 1000) / 2) + (uint32_t)(w % 1000);
+            edx_arg = (uint32_t)(w % 1000);
+            return CALL_FAST(0x47fc80, global, edx_arg, first, second);
         }
     }
+
     if (p2 == 4) {
-        uint8_t *t;
-        uint32_t o;
-        if (p3 < 0) return (uint32_t)p3;
-        t = FIELD(uint8_t *, self, 0x2c);
-        p3 = p3 + 0x23;
-        v = FIELD(int32_t, t, p3 * 8 + 4) + FIELD(int32_t, t, 0x114);
-        o = FIELD(uint32_t, self, 0x74);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t *, o, 0), 0), o, &p3);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t *, self + 0x24, 0), 8), self + 0x24, (uint32_t)p3, 0xffffffffu);
-        FIELD(uint32_t, FIELD(uint8_t *, self, 0x4c), p3 * 4) = 0;
-        o = FIELD(uint32_t, FIELD(uint8_t *, self, 0x84), p3 * 8 + 4);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t *, o, 0), 0x38), o, &p2, &local);
-        a = v / 1000 + p2 / 2;
-        b = v % 1000 + local / 2;
-        return CALL_THIS(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), (uint32_t)a, (uint32_t)b);
+        int32_t p3v;
+        p3v = *p3_slot;
+        if (p3v < 0) {
+            return (uint32_t)p3v;
+        } else {
+            uint8_t *tbl;
+            uint32_t idx;
+            int32_t v;
+            uint32_t obj1, obj2, fn;
+            uint8_t *vt;
+            int32_t p3a, p3b, p3c;
+            uint8_t *arr;
+            int32_t p2n, lv;
+            uint32_t first, second, edx_arg;
+
+            tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x2c);
+            idx = (uint32_t)p3v + 0x23u;
+            *p3_slot = (int32_t)idx;
+            v = FIELD(int32_t, tbl, idx * 8u + 4u) + FIELD(int32_t, tbl, 0x114u);
+
+            obj1 = FIELD(uint32_t, self, 0x74);
+            vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)(uintptr_t)obj1, 0);
+            fn = FIELD(uint32_t, vt, 0);
+            CALL_THIS(fn, (uint8_t *)(uintptr_t)obj1, p3_slot);
+
+            p3a = *p3_slot;
+            vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, self + 0x24, 0);
+            fn = FIELD(uint32_t, vt, 8);
+            CALL_THIS(fn, self + 0x24, (uint32_t)p3a, 0xffffffffu);
+
+            arr = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x4c);
+            p3b = *p3_slot;
+            FIELD(uint32_t, arr, (uint32_t)p3b * 4u) = 0;
+
+            p3c = *p3_slot;
+            obj2 = FIELD(uint32_t,
+                         (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x84),
+                         (uint32_t)p3c * 8u + 4u);
+            vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)(uintptr_t)obj2, 0);
+            fn = FIELD(uint32_t, vt, 0x38);
+            CALL_THIS(fn, (uint8_t *)(uintptr_t)obj2, p2_slot, local_slot);
+
+            p2n = *p2_slot;
+            lv = *local_slot;
+            first = (uint32_t)(v / 1000) + (uint32_t)(p2n / 2);
+            second = (uint32_t)(v % 1000) + (uint32_t)(lv / 2);
+            edx_arg = (lv < 0) ? 0xffffffffu : 0u;
+            return CALL_FAST(0x47fc80, global, edx_arg, first, second);
+        }
     }
-    return ret;
+
+    return (uint32_t)p2;
 }

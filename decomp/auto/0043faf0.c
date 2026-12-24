@@ -1,0 +1,18 @@
+#include "../decomp.h"
+
+/* checks two conditions on the given object, triggers a transition if either passes, then updates two embedded sub-objects */
+GAME_FN(0x43faf0, THISCALL, uint32_t, sub_43faf0, (uint8_t *self, uint32_t *param)) {
+    uint8_t ok;
+
+    ok = (uint8_t)CALL_THIS(*(uint32_t *)(*(uint32_t *)param + 0x34), param);
+    if (ok == 0) {
+        ok = (uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14);
+    }
+    if (ok != 0) {
+        CALL_THIS(*(uint32_t *)(*(uint32_t *)param + 0x18), param);
+        CALL_THIS(0x43e0a0, self, 0);
+        CALL_CDECL(0x44ef40, 2);
+    }
+    CALL_THIS(*(uint32_t *)(*(uint32_t *)(self + 0xe8) + 0x30), self + 0xe8);
+    return CALL_THIS(*(uint32_t *)(*(uint32_t *)(self + 0x120) + 0x30), self + 0x120);
+}

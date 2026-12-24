@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a cell slot, updates it and posts the corresponding card/move events */
-GAME_FN(0x589200, CDECLCALL, uint32_t, sub_589200, (uint8_t *p)) {
+GAME_FN(0x589200, CDECLCALL, uint16_t, sub_589200, (uint8_t *p)) {
     uint32_t out = 0;
     uint32_t v, lo, hi, card, w, u;
 

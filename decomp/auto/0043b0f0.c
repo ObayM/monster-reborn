@@ -51,12 +51,14 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
         CALL_THIS(0x43abf0, self, FIELD(uint32_t, self, 0x1b8));
     }
 
+    /* the original passes a pointer to its own 8-byte stack local at [esp_after_prologue+4] */
+    uint8_t *out_slot = (uint8_t *)guest_frame() + 4;
+
     uint32_t i;
     for (i = 0; i < 5; i++) {
         uint32_t tgt = FIELD(uint32_t, self, 0x15c + i * 0x10);
         if (tgt != 0) {
-            uint32_t out[2] = {0, 0};
-            uint32_t p = CALL_THIS(0x43aba0, self, out, i);
+            uint32_t p = CALL_THIS(0x43aba0, self, out_slot, i);
             uint32_t v0 = *(uint32_t *)p;
             uint32_t v1 = *(uint32_t *)(p + 4);
             FIELD(uint32_t, (void *)tgt, 0x3c) = v1;

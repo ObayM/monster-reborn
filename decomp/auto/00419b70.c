@@ -15,7 +15,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
     if (((uint8_t)w & 0x3e) < 10) {
         CALL_CDECL(0x56dd30, w & 1, ((w >> 6) & 0xff) + ((w >> 1) & 0x1f), &s[7]);
         {
-            uint32_t v = RD16(s, 0x2a);
+            uint32_t v = (uint32_t)(uint16_t)(s[7] >> 16);
             s[2] = v >> 8;
             s[1] = v & 0xff;
         }

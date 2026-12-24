@@ -1,53 +1,88 @@
 #include "../decomp.h"
 
-/* inline body of a SharedRef release plus vtable resets, as used by the owner's destructor */
-static void SharedRefInlineRelease_41eed0(uint32_t *p) {
-    uint32_t next;
-    p[0] = 0x5da880;
-    next = p[2];
-    if (next != 0) {
-        if (next == (uint32_t)p) {
-            if (p[1] != 0) {
-                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p[1], 0), 0), p[1], 1);
-            }
-        } else {
-            FIELD(uint32_t, next, 0xc) = p[3];
-            FIELD(uint32_t, p[3], 8) = p[2];
-        }
-        p[3] = 0;
-        p[2] = 0;
-    }
-    p[1] = 0;
-    p[0] = 0x5da448;
+static uint32_t LoadU32_41eed0(uint32_t addr) {
+    return *(volatile uint32_t *)(uintptr_t)addr;
 }
 
-/* destructor of an object holding four shared refs plus one released via SharedRef_Release; manages global refcount */
-GAME_FN(0x41eed0, THISCALL, void, Obj_Destroy_41eed0, (uint32_t *self)) {
-    int32_t id = (int32_t)self[1];
-    if (id >= 0) {
-        uint32_t o = GAME_VAR(uint32_t, 0x5f2ff8);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0xc), o, (uint32_t)id);
-        o = GAME_VAR(uint32_t, 0x5f2ff4);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0xc), o, self[1]);
+static void StoreU32_41eed0(uint32_t addr, uint32_t value) {
+    *(volatile uint32_t *)(uintptr_t)addr = value;
+}
+
+/* inline SharedRef release with vtable resets; volatile accesses preserve unaligned overlap semantics */
+static void InlineSharedRefRelease_41eed0(uint32_t p) {
+    StoreU32_41eed0(p, 0x5da880);
+    uint32_t next = LoadU32_41eed0(p + 8);
+
+    if (next != 0) {
+        if (next == p) {
+            uint32_t obj = LoadU32_41eed0(p + 4);
+            if (obj != 0) {
+                uint32_t vtbl = LoadU32_41eed0(obj);
+                uint32_t fn = LoadU32_41eed0(vtbl);
+                CALL_THIS(fn, obj, 1);
+            }
+        } else {
+            uint32_t prev = LoadU32_41eed0(p + 0xc);
+            StoreU32_41eed0(next + 0xc, prev);
+
+            uint32_t prev2 = LoadU32_41eed0(p + 0xc);
+            uint32_t next2 = LoadU32_41eed0(p + 8);
+            StoreU32_41eed0(prev2 + 8, next2);
+        }
+        StoreU32_41eed0(p + 0xc, 0);
+        StoreU32_41eed0(p + 8, 0);
     }
-    SharedRefInlineRelease_41eed0(self + 0x12);
-    SharedRefInlineRelease_41eed0(self + 0xe);
-    SharedRefInlineRelease_41eed0(self + 0xa);
-    SharedRefInlineRelease_41eed0(self + 6);
-    self[2] = 0x5da880;
-    CALL_THIS(0x443050, (uint32_t)(self + 2));
-    self[2] = 0x5da448;
-    self[0] = 0x5da888;
-    GAME_VAR(uint32_t, 0x5f2ff0) = GAME_VAR(uint32_t, 0x5f2ff0) - 1;
-    if (GAME_VAR(uint32_t, 0x5f2ff0) == 0) {
-        uint32_t o = GAME_VAR(uint32_t, 0x5f2ff8);
-        if (o != 0) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x34), o, 1);
+
+    StoreU32_41eed0(p + 4, 0);
+    StoreU32_41eed0(p, 0x5da448);
+}
+
+/* destructor of an object containing four shared refs and one ref released through SharedRef_Release */
+GAME_FN(0x41eed0, THISCALL, void, Obj_Destroy_41eed0, (uint32_t *self)) {
+    uint32_t base = (uint32_t)(uintptr_t)self;
+    uint32_t id = LoadU32_41eed0(base + 4);
+
+    if ((int32_t)id >= 0) {
+        uint32_t obj = GAME_VAR(uint32_t, 0x5f2ff8);
+        uint32_t vtbl = LoadU32_41eed0(obj);
+        uint32_t fn = LoadU32_41eed0(vtbl + 0xc);
+        CALL_THIS(fn, obj, id);
+
+        id = LoadU32_41eed0(base + 4);
+        obj = GAME_VAR(uint32_t, 0x5f2ff4);
+        vtbl = LoadU32_41eed0(obj);
+        fn = LoadU32_41eed0(vtbl + 0xc);
+        CALL_THIS(fn, obj, id);
+    }
+
+    InlineSharedRefRelease_41eed0(base + 0x48);
+    InlineSharedRefRelease_41eed0(base + 0x38);
+    InlineSharedRefRelease_41eed0(base + 0x28);
+    InlineSharedRefRelease_41eed0(base + 0x18);
+
+    StoreU32_41eed0(base + 8, 0x5da880);
+    CALL_THIS(0x443050, base + 8);
+    StoreU32_41eed0(base + 8, 0x5da448);
+
+    StoreU32_41eed0(base, 0x5da888);
+
+    uint32_t count = GAME_VAR(uint32_t, 0x5f2ff0) - 1;
+    GAME_VAR(uint32_t, 0x5f2ff0) = count;
+
+    if (count == 0) {
+        uint32_t obj = GAME_VAR(uint32_t, 0x5f2ff8);
+        if (obj != 0) {
+            uint32_t vtbl = LoadU32_41eed0(obj);
+            uint32_t fn = LoadU32_41eed0(vtbl + 0x34);
+            CALL_THIS(fn, obj, 1);
             GAME_VAR(uint32_t, 0x5f2ff8) = 0;
         }
-        o = GAME_VAR(uint32_t, 0x5f2ff4);
-        if (o != 0) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x34), o, 1);
+
+        obj = GAME_VAR(uint32_t, 0x5f2ff4);
+        if (obj != 0) {
+            uint32_t vtbl = LoadU32_41eed0(obj);
+            uint32_t fn = LoadU32_41eed0(vtbl + 0x34);
+            CALL_THIS(fn, obj, 1);
             GAME_VAR(uint32_t, 0x5f2ff4) = 0;
         }
     }

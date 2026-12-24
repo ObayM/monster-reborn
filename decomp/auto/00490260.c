@@ -6,11 +6,12 @@
 GAME_FN(0x490260, THISCALL, uint32_t, sub_490260, (uint8_t *self)) {
     uint32_t loc[3];
     uint32_t A, B, v, edi, r, r1, r2, r3, r4, ebx, ebp, eax;
-    uint32_t obj, buf;
+    uint32_t obj, buf, vt;
 
     CALL_THIS(0x496670, (uint8_t *)0x5f3458);
     obj = FIELD(uint32_t, self, 0x54);
-    CALL_STD(VT_(obj, 0x10), obj, &loc[0], &loc[1]);
+    vt = FIELD(uint32_t, obj, 0);
+    CALL_THIS(VT_(obj, 0x10), vt, obj, &loc[0], &loc[1]);
     v = FIELD(uint32_t, self, 0x58);
     A = loc[0];
     B = loc[1];
@@ -61,10 +62,10 @@ GAME_FN(0x490260, THISCALL, uint32_t, sub_490260, (uint8_t *self)) {
         uint32_t p = FIELD(uint32_t, self, 0x10);
         uint32_t c = FIELD(uint32_t, p, 0x4);
         uint32_t thisp = c + (uint32_t)self + 0x10;
-        uint32_t vt = *(uint32_t *)thisp;
+        uint32_t vtp = *(uint32_t *)thisp;
         uint32_t res;
         edi &= 0xfffffffc;
-        res = CALL_THIS(((uint32_t *)vt)[0x28 / 4], thisp);
+        res = CALL_THIS(((uint32_t *)vtp)[0x28 / 4], thisp);
         if (edi < (FIELD(uint32_t, res, 0x8) >> 1)) {
             CALL_THIS(0x496680, 0x5f3458);
             CALL_THIS(VT_(self, 0x1c), self, 0x14);

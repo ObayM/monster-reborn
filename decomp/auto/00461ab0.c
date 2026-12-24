@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* per-frame update: tracks the owner object's position/state, advances counters at 0xc0 and 0xcc */
+/* per-frame update: tracks the owner object's position/state and advances counters */
 #define VT(o, off) (((uint32_t *)FIELD(uint32_t, (o), 0))[(off) / 4])
 
 GAME_FN(0x461ab0, THISCALL, void, sub_461ab0, (uint32_t *self)) {
-    int32_t x, y;
+    int32_t x = 0, y = 0;
     uint32_t obj = FIELD(uint32_t, self, 0x9c);
     int32_t oldx, oldy;
 
@@ -12,14 +12,14 @@ GAME_FN(0x461ab0, THISCALL, void, sub_461ab0, (uint32_t *self)) {
     if ((uint8_t)CALL_THIS(VT(self, 0x18), self) &&
         (uint8_t)CALL_THIS(VT(FIELD(uint32_t, self, 0x9c), 0x2c), FIELD(uint32_t, self, 0x9c))) {
         FIELD(int32_t, self, 0xa8) = FIELD(int32_t, self, 0xa0) - x;
-        FIELD(int32_t, self, 0xac) = FIELD(int32_t, self, 0xa4) - y;
         FIELD(uint8_t, self, 0xb8) = 1;
+        FIELD(int32_t, self, 0xac) = FIELD(int32_t, self, 0xa4) - y;
     } else if (FIELD(uint8_t, self, 0xb8) != 0) {
         uint32_t o = FIELD(uint32_t, self, 0x9c);
         if ((uint8_t)CALL_THIS(VT(o, 0x38), o)) {
             FIELD(int32_t, self, 0xa0) = FIELD(int32_t, self, 0xa8) + x;
-            FIELD(int32_t, self, 0xa4) = FIELD(int32_t, self, 0xac) + y;
             FIELD(uint8_t, self, 0xb8) = 0;
+            FIELD(int32_t, self, 0xa4) = FIELD(int32_t, self, 0xac) + y;
         }
     }
 

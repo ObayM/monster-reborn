@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* handles a network/message event: reads a message and updates state fields in the object */
-GAME_FN(0x461370, THISCALL, uint32_t, sub_461370, (uint32_t *self_)) {
+GAME_FN(0x461370, THISCALL, uint8_t, sub_461370, (uint32_t *self_)) {
     uint8_t *self = (uint8_t *)self_;
     uint16_t buf[14];
     uint32_t r, idx, v;

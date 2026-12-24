@@ -3,24 +3,26 @@
 /* constructs the main object and its embedded container, then initializes a global mode */
 GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
 {
+    uint32_t byval[4];
     uint8_t *self = (uint8_t *)self_;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint8_t *tmp = (uint8_t *)byval;
     uint8_t *sub;
-    uint8_t strTitle[16];
-    uint8_t strMege[16];
-    uint32_t tmp[4];
     uint8_t *titleRet;
     uint8_t *megeRet;
-    uint8_t allocTitleByte;
-    uint8_t allocMegeByte;
     uint8_t *vt;
     uint32_t fn;
+    uint32_t a0, a1, a2, a3;
     int32_t n;
     int32_t i;
     uint8_t *gp;
 
+    FIELD(uint32_t, frame, 0x14) = (uint32_t)(uintptr_t)self;
     CALL_THIS(0x45cf80, self, 2);
+
     sub = self + 0x14;
     FIELD(uint32_t, self, 0x10) = 0;
+    FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)sub;
 
     CALL_THIS(0x549520, sub);
     FIELD(uint32_t, sub, 0) = 0x5da504;
@@ -32,25 +34,27 @@ GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
 
-    allocTitleByte = ORIG_STACK(uint8_t, 0x12);
-    FIELD(uint8_t, sub, 0x7c) = allocTitleByte;
+    FIELD(uint8_t, sub, 0x7c) = FIELD(uint8_t, frame, 0x12);
     CALL_THIS(0x402850, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = 0x5da45c;
 
     FIELD(uint32_t, self, 0) = 0x5da858;
-    titleRet = (uint8_t *)CALL_THIS(0x40e960, strTitle, (const char *)0x5eb860, &allocTitleByte);
+    titleRet = (uint8_t *)CALL_THIS(0x40e960, frame + 0x2c, (const char *)0x5eb860, frame + 0x12);
+    megeRet = (uint8_t *)CALL_THIS(0x40e960, frame + 0x1c, (const char *)0x5eb5e0, frame + 0x13);
 
-    allocMegeByte = ORIG_STACK(uint8_t, 0x13);
-    megeRet = (uint8_t *)CALL_THIS(0x40e960, strMege, (const char *)0x5eb5e0, &allocMegeByte);
-
-    CALL_CDECL(0x40eed0, (uint8_t *)tmp, megeRet, titleRet);
+    FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)tmp;
+    CALL_CDECL(0x40eed0, tmp, megeRet, titleRet);
 
     vt = (uint8_t *)FIELD(uint32_t, sub, 0);
     fn = FIELD(uint32_t, vt, 0);
-    CALL_THIS(fn, sub, tmp[0], tmp[1], tmp[2], tmp[3]);
+    a0 = FIELD(uint32_t, tmp, 0);
+    a1 = FIELD(uint32_t, tmp, 4);
+    a2 = FIELD(uint32_t, tmp, 8);
+    a3 = FIELD(uint32_t, tmp, 12);
+    CALL_THIS(fn, sub, a0, a1, a2, a3);
 
-    CALL_THIS(0x402850, strMege, 1);
-    CALL_THIS(0x402850, strTitle, 1);
+    CALL_THIS(0x402850, frame + 0x1c, 1);
+    CALL_THIS(0x402850, frame + 0x2c, 1);
 
     vt = (uint8_t *)FIELD(uint32_t, sub, 0);
     fn = FIELD(uint32_t, vt, 0x24);
@@ -78,5 +82,5 @@ GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
         FIELD(uint32_t, gp, 0x10) = 0x20;
     }
 
-    return (uint32_t)self;
+    return (uint32_t)(uintptr_t)self;
 }

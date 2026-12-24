@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* handles an incoming command: posts events and updates command/state flags based on its fields */
-GAME_FN(0x58d480, CDECLCALL, uint32_t, sub_58d480, (void *p1, void *p2)) {
+GAME_FN(0x58d480, CDECLCALL, uint16_t, sub_58d480, (void *p1, void *p2)) {
     if ((FIELD(uint8_t, p1, 4) & 4) != 0)
         return 0;
 

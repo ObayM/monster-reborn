@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Checks the object's state/table entry, runs the action and posts events (returns 0 in AX) */
-GAME_FN(0x5912f0, CDECLCALL, uint32_t, sub_5912f0, (uint8_t *p)) {
+GAME_FN(0x5912f0, CDECLCALL, uint16_t, sub_5912f0, (uint8_t *p)) {
     if (p[4] & 4) {
         return 0;
     }

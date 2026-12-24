@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks whether a count derived from an internal buffer plus param_3 fits a per-mode table limit */
-GAME_FN(0x4679b0, THISCALL, uint32_t, sub_4679b0, (uint8_t *self, int32_t param_2, int32_t param_3)) {
+GAME_FN(0x4679b0, THISCALL, uint8_t, sub_4679b0, (uint8_t *self, int32_t param_2, int32_t param_3)) {
     if (param_2 == -1) {
         return 0;
     }

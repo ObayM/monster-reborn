@@ -10,7 +10,7 @@ _Static_assert(offsetof(Cmd_585730, id) == 0 &&
                offsetof(Cmd_585730, flags) == 2 &&
                offsetof(Cmd_585730, attr) == 4, "Cmd_585730");
 
-GAME_FN(0x585730, CDECLCALL, uint32_t, sub_585730, (Cmd_585730 *cmd)) {
+GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
     uint32_t state;
     uint32_t idx;
 
@@ -47,10 +47,10 @@ GAME_FN(0x585730, CDECLCALL, uint32_t, sub_585730, (Cmd_585730 *cmd)) {
         int32_t cmp;
         uint32_t field;
 
-        value = CALL_CDECL(0x4022e0, (uint32_t)cmd->id, 0);
+        value = CALL_CDECL(0x4022e0, (uint32_t)cmd->id);
 
         bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
-        cmp = (int32_t)CALL_CDECL(0x599e30, bit, value);
+        cmp = (int32_t)CALL_CDECL(0x599e30, bit, value, 0);
         if (cmp < 1)
             return 100;
 
@@ -78,7 +78,7 @@ GAME_FN(0x585730, CDECLCALL, uint32_t, sub_585730, (Cmd_585730 *cmd)) {
         if (present != 0) {
             uint16_t w = cmd->flags;
             uint32_t table_index = (uint32_t)(w & 1u);
-            uint32_t table_value = GAME_VAR(uint8_t, 0xa55d68 + table_index * 0x6a2u);
+            uint32_t table_value = GAME_VAR(uint8_t, 0xa55d68 + table_index * 0xd44u);
             uint32_t arg = ((uint32_t)w << 15) | 0x1fu;
             uint8_t low;
             uint16_t old_word;

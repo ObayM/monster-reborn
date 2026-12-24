@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Initialises the sound-file table: builds full paths from a base dir and the name list at 0x5f0a30 */
-GAME_FN(0x5c1180, CDECLCALL, uint32_t, Sound_InitPaths_5c1180, (uint32_t baseDir)) {
+GAME_FN(0x5c1180, CDECLCALL, uint8_t, Sound_InitPaths_5c1180, (uint32_t baseDir)) {
     if (GAME_VAR(uint8_t, 0xa538c4) != 0) {
         return 0;
     }

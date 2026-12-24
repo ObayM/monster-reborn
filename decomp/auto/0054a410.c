@@ -8,7 +8,7 @@ GAME_FN(0x54a410, CDECLCALL, void, GlobalCleanup_54a410, (void)) {
     }
     GAME_VAR(uint8_t, 0xa52e68) = (uint8_t)(flags | 1);
 
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() - 4);
+    uint32_t node, *slot = &node;
     *slot = 0xa52e70u;
 
     uint32_t *range_ptr = (uint32_t *)GAME_VAR(uint32_t, 0xa52e74);

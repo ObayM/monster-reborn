@@ -40,7 +40,7 @@ GAME_FN(0x590d80, CDECLCALL, uint32_t, sub_590d80_590d80, (uint8_t *param)) {
     }
 
     uint32_t uVar6 = 0;
-    uint8_t count = *(uint8_t *)(0xa55d68 + sel * 0x6a2);
+    uint8_t count = *(uint8_t *)(0xa55d68 + sel * 0xd44);
     if (count != 0) {
         uint8_t *p = (uint8_t *)0xa56434 + sel * 0xd44;
         uint32_t i = 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks an object's flag, looks up a cell, and triggers its update if active */
-GAME_FN(0x5907d0, CDECLCALL, uint32_t, sub_5907d0, (uint8_t *base)) {
+GAME_FN(0x5907d0, CDECLCALL, uint16_t, sub_5907d0, (uint8_t *base)) {
     if ((*(uint8_t *)(base + 4) & 4) != 0)
         return 0;
 

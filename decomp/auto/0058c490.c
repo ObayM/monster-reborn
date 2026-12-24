@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Processes one step of a two-player item/command state machine and returns the next command opcode. */
-GAME_FN(0x58c490, CDECLCALL, uint32_t, sub_58c490, (uint8_t *p)) {
+GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
     uint32_t op;
 
     if ((FIELD(uint8_t, p, 4) & 4) != 0) {
@@ -52,10 +52,10 @@ GAME_FN(0x58c490, CDECLCALL, uint32_t, sub_58c490, (uint8_t *p)) {
         uint32_t idx = (item >> 12) & 1;
         uint32_t id = item & 0xfff;
         uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
-        uint32_t r = CALL_CDECL(0x567a00, id, 1, 0, 0xd, hi);
+        uint32_t r = CALL_CDECL(0x567a00, id);
         uint8_t sh;
 
-        CALL_CDECL(0x5ada20, idx, 0xa55c90u, r);
+        CALL_CDECL(0x5ada20, idx, 0xa55c90u, r, 1, 0, 0xd, hi);
         sh = (uint8_t)CALL_CDECL(0x56a030, idx);
         {
             uint16_t m = FIELD(uint16_t, p, 0xa + idx * 2);
@@ -80,8 +80,8 @@ GAME_FN(0x58c490, CDECLCALL, uint32_t, sub_58c490, (uint8_t *p)) {
             CALL_CDECL(0x578430, idx, item_id);
             r = CALL_CDECL(0x570be0, idx, item_addr);
             if ((int32_t)r == 0) {
-                uint32_t msg = CALL_CDECL(0x4022e0, item_id, 0xd, 0);
-                CALL_CDECL(0x5b9170, (idx != 0) ? 0x8020u : 0x20u, msg);
+                uint32_t msg = CALL_CDECL(0x4022e0, item_id);
+                CALL_CDECL(0x5b9170, (idx != 0) ? 0x8020u : 0x20u, msg, 0xd, 0);
             }
             CALL_CDECL(0x5b9170, (idx != 0) ? 0x80f1u : 0xf1u, 0x1e, 0, 0);
 

@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* per-frame update/draw for a screen object; takes a fast path when [this+0x410] < 0x100 */
+/* per-frame update/draw for a screen object; takes a fast path while [this+0x410] < 0x100 */
 GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)) {
-    uint32_t r;
-    uint32_t bl;
-    uint32_t owner, edi, ebx, obj, ecx;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t r, bl, a, owner, edi, ebx, n, obj, ecx;
 
     if (FIELD(int32_t, this_, 0x410) < 0x100) {
-        return CALL_THIS(0x47f5c0, this_, arg);
+        return CALL_THIS(0x47f5c0, this_, FIELD(uint32_t, frame, 0x10));
     }
     CALL_THIS(0x47de80, this_);
     CALL_THIS(0x47e280, this_);
@@ -23,11 +22,12 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
             bl = CALL_THIS(0x47f650, this_) & 0xff;
         }
     }
-    CALL_CDECL(0x45d170, arg, 1);
-    CALL_THIS(0x47ebf0, this_, arg);
-    CALL_THIS(0x47ed50, this_, arg);
-    CALL_THIS(0x47e750, this_, arg);
-    CALL_THIS(0x47f240, this_, arg);
+    a = FIELD(uint32_t, frame, 0x10);
+    CALL_CDECL(0x45d170, a, 1);
+    CALL_THIS(0x47ebf0, this_, a);
+    CALL_THIS(0x47ed50, this_, a);
+    CALL_THIS(0x47e750, this_, a);
+    CALL_THIS(0x47f240, this_, a);
     if (bl == 0) {
         owner = FIELD(uint32_t, this_, 0xc);
         r = CALL_THIS(0x5664a0, owner + 0x410, 0x14);
@@ -38,9 +38,11 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
     CALL_CDECL(0x47dce0);
     edi = FIELD(uint32_t, this_, 0xc) + 0x38c;
     if (FIELD(uint32_t, edi, 0x18) == 0) {
-        uint32_t n = CALL_CDECL(0x54d760);
+        n = CALL_CDECL(0x54d760);
         ebx = edi + 0x14;
+        FIELD(uint32_t, frame, 0x10) = n;
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ebx, 0), 4), ebx);
+        n = FIELD(uint32_t, frame, 0x10);
         if (n != 0) {
             FIELD(uint32_t, ebx, 4) = n;
             FIELD(uint32_t, ebx, 0xc) = ebx;
@@ -52,7 +54,7 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
         FIELD(uint8_t, obj, 0x7a) = 1;
     }
     ecx = FIELD(uint32_t, edi, 0x18);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0xc), ecx, arg, 0, 0, 0, 0, 0);
+    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0xc), ecx, a, 0, 0, 0, 0, 0);
     CALL_THIS(0x55d4f0, FIELD(uint32_t, this_, 0xc) + 0x38c, 0x13, 0x10, 0, 0x100);
     ecx = FIELD(uint32_t, this_, 4);
     return CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0), ecx, 2);

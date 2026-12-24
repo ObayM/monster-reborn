@@ -1,17 +1,19 @@
 #include "../decomp.h"
 
 /* Sets up/updates the sub-object at this+0x64 (creating it if absent) and positions it from a grid cell */
-GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, uint32_t a2, int32_t a3, uint32_t a4)) {
-    int32_t out1, out2;
+GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t *obj;
     uint8_t *p;
     uint32_t arg;
     uint32_t r;
-    int32_t x, y;
+    int32_t v1, v2;
+    uint32_t x, y;
 
     if (FIELD(uint32_t, self, 0x64) == 0) {
         uint8_t *esi = (uint8_t *)CALL_CDECL(0x54a1d0, 0x90);
         uint8_t *ebp;
+        /* original also spills the allocation result into the frame slot at esp+0x18 */
+        FIELD(uint32_t, (uint8_t *)guest_frame(), 0x18) = (uint32_t)esi;
         if (esi != NULL) {
             uint16_t cx, dx;
             CALL_THIS(0x45cf80, esi, 1);
@@ -66,30 +68,38 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
 
     obj = FIELD(uint8_t *, self, 0x64);
     FIELD(uint8_t, obj, 0x1e) = (uint8_t)a4;
+
     obj = FIELD(uint8_t *, self, 0x64);
     if (FIELD(int32_t, obj, 0x74) > 0x7f)
         arg = FIELD(uint32_t, obj, 0x14);
     else
         arg = 0;
+
     r = CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
-    CALL_THIS(((uint32_t *)FIELD(uint32_t, r, 0))[0x38 / 4], r, (uint32_t)&out1, (uint32_t)&out2);
+    CALL_THIS(((uint32_t *)FIELD(uint32_t, r, 0))[0x38 / 4], r,
+              (uint32_t)((uint8_t *)guest_frame() + 0x14),
+              (uint32_t)((uint8_t *)guest_frame() + 0x10));
 
     obj = FIELD(uint8_t *, self, 0x64);
     FIELD(uint32_t, obj, 0x18) = a1;
     obj = FIELD(uint8_t *, self, 0x64);
     FIELD(uint32_t, obj, 0x4c) = 1;
 
-    y = a3 * 55 + (GAME_VAR(int32_t, 0x5db694) + out2 / 2);
-    x = out1 / 2 + GAME_VAR(int32_t, 0x5db690);
+    v1 = ORIG_STACK(int32_t, 0x14);
+    v2 = ORIG_STACK(int32_t, 0x10);
+
+    y = (uint32_t)a3 * 55u + GAME_VAR(uint32_t, 0x5db694) + (uint32_t)(v2 / 2);
+    x = (uint32_t)(v1 / 2) + GAME_VAR(uint32_t, 0x5db690);
+
     obj = FIELD(uint8_t *, self, 0x64);
     FIELD(uint32_t, obj, 0x20) = 0;
     FIELD(uint8_t, obj, 0x84) = 1;
-    FIELD(int32_t, obj, 0x5c) = x;
-    FIELD(int32_t, obj, 0x54) = x;
-    FIELD(int32_t, obj, 0x64) = x;
-    FIELD(int32_t, obj, 0x60) = y;
-    FIELD(int32_t, obj, 0x58) = y;
-    FIELD(int32_t, obj, 0x68) = y;
+    FIELD(uint32_t, obj, 0x5c) = x;
+    FIELD(uint32_t, obj, 0x54) = x;
+    FIELD(uint32_t, obj, 0x64) = x;
+    FIELD(uint32_t, obj, 0x60) = y;
+    FIELD(uint32_t, obj, 0x58) = y;
+    FIELD(uint32_t, obj, 0x68) = y;
     FIELD(uint32_t, obj, 0x80) = 0x100;
-    return (uint32_t)x;
+    return x;
 }

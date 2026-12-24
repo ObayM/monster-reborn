@@ -1,6 +1,5 @@
 #include "../decomp.h"
 
-/* Hack Club-unrelated: per-turn calc of two players' point totals from card effects, then clamp at 0 and store */
 static int32_t Repeat5be050_5b7c50(int32_t v, int32_t n) {
     if (n > 0) {
         do {
@@ -94,7 +93,7 @@ GAME_FN(0x5b7c50, CDECLCALL, void, sub_5b7c50, (uint32_t param)) {
         if (id == 0x11f) {
             uint16_t r = (uint16_t)CALL_CDECL(0x56f9e0, p0, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7);
             if (r == 1) {
-                b[p1 * 3 + 1] = (int32_t)CALL_CDECL(0x5be050, b[p1 * 3 + 1]);
+                b[p1 * 3 + 2] = (int32_t)CALL_CDECL(0x5be050, b[p1 * 3 + 2]);
                 if (param != 0) {
                     uint32_t a = (param & 0xffff0000u) | *(uint16_t *)(eaddr1 + 2);
                     CALL_CDECL(0x578390, p1, a, (GAME_VAR(uint32_t, 0xa57840) >> 11) & 7);
@@ -131,9 +130,11 @@ GAME_FN(0x5b7c50, CDECLCALL, void, sub_5b7c50, (uint32_t param)) {
         uint32_t idx = (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7;
         uint32_t soff = side * 0xd44;
         if (*(uint16_t *)(0xa55d7e + idx * 0x90 + soff) != 0) {
+            uint32_t esi_base = side * 0x6a2;
             int32_t j = 0;
+            *(uint32_t *)((uint8_t *)guest_frame() + 0x48) = esi_base;
             do {
-                uint32_t k = side * 0x6a2 + idx * 0x48 + (uint32_t)j;
+                uint32_t k = esi_base + idx * 0x48 + (uint32_t)j;
                 uint16_t w = *(uint16_t *)(0xa55d80 + 2 * k);
                 uint8_t fl = *(uint8_t *)(0xa55dc0 + 2 * k);
                 uint32_t lo = w & 0xff;

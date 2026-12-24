@@ -1,50 +1,67 @@
 #include "../decomp.h"
 
-/* appends an 8-byte header (this[1], this[2]) plus the *len bytes from src[1] into a new buffer, bumps *len by 8, and swaps the buffer into src */
-GAME_FN(0x45cbc0, THISCALL, uint32_t, sub_45cbc0_45cbc0, (uint32_t *self, uint32_t *p2, uint32_t *p3)) {
-    uint32_t loc[4];
+/* builds a shared rep with an 8-byte header (this[1], this[2]) followed by p2's buffer bytes,
+   bumps *p3 by 8, and swaps the rep into p2 (freeing the temporary rep if it was not moved) */
+GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader_45cbc0, (uint32_t *self, uint32_t *p2, uint32_t *p3)) {
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t local_addr = (uint32_t)(frame + 0x10);
+    volatile uint32_t *loc = (volatile uint32_t *)(frame + 0x10);
+    volatile uint32_t *src = (volatile uint32_t *)p2;
+    volatile uint32_t *len = (volatile uint32_t *)p3;
     uint32_t *buf;
-    uint32_t n, i;
+    uint32_t cnt, i, ax, vt, prev;
     uint32_t *s, *d;
     uint8_t *sb, *db;
 
-    buf = (uint32_t *)CALL_CDECL(0x54a1d0, *p3 + 8);
+    buf = (uint32_t *)CALL_CDECL(0x54a1d0, *len + 8);
     loc[1] = (uint32_t)buf;
     loc[0] = 0x5db618;
-    loc[3] = (uint32_t)loc;
-    loc[2] = (uint32_t)loc;
+    loc[3] = local_addr;
+    loc[2] = local_addr;
+
     buf[0] = self[1];
     buf[1] = self[2];
-    n = *p3;
-    s = (uint32_t *)p2[1];
+
+    cnt = *len;
+    s = (uint32_t *)src[1];
     d = buf + 2;
-    for (i = n >> 2; i != 0; i--) {
+    for (i = cnt >> 2; i != 0; i--) {
         *d++ = *s++;
     }
     sb = (uint8_t *)s;
     db = (uint8_t *)d;
-    for (i = n & 3; i != 0; i--) {
+    for (i = cnt & 3; i != 0; i--) {
         *db++ = *sb++;
     }
-    *p3 = *p3 + 8;
-    if (p2 != loc) {
-        CALL_THIS(((uint32_t *)*(uint32_t *)p2)[1], p2);
-        if (loc[2] != 0) {
-            p2[2] = (uint32_t)loc;
-            p2[3] = loc[3];
-            ((uint32_t *)loc[3])[2] = (uint32_t)p2;
+
+    *len = *len + 8;
+
+    if ((uint32_t)p2 != local_addr) {
+        vt = src[0];
+        CALL_THIS(((uint32_t *)vt)[1], p2);
+        ax = loc[2];
+        if (ax != 0) {
+            src[2] = local_addr;
+            prev = loc[3];
+            src[3] = prev;
+            *(volatile uint32_t *)(prev + 8) = (uint32_t)p2;
+            ax = loc[2];
             loc[3] = (uint32_t)p2;
         }
-        p2[1] = loc[1];
+        src[1] = loc[1];
+    } else {
+        ax = loc[2];
     }
+
     loc[0] = 0x5db618;
-    if (loc[2] != 0) {
-        if (loc[2] == (uint32_t)loc) {
+
+    if (ax != 0) {
+        if (ax == local_addr) {
             CALL_CDECL(0x54a2d0, loc[1]);
             return 0;
         }
-        ((uint32_t *)loc[2])[3] = loc[3];
-        ((uint32_t *)loc[3])[2] = loc[2];
+        *(volatile uint32_t *)(ax + 0xc) = loc[3];
+        *(volatile uint32_t *)(loc[3] + 8) = loc[2];
     }
     return 0;
 }

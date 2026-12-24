@@ -5,7 +5,7 @@ GAME_FN(0x565290, CDECLCALL, void, sub_565290, (void)) {
     if (GAME_VAR(uint8_t, 0xa53710) & 1) return;
     GAME_VAR(uint8_t, 0xa53710) |= 1;
 
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() - 4);
+    uint32_t node, *slot = &node;
     *slot = 0xa53718u;
 
     uint32_t p = GAME_VAR(uint32_t, 0xa5371c);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a card action, fires the effect callback; always yields 0 in AX */
-GAME_FN(0x58f2d0, CDECLCALL, uint32_t, sub_58f2d0_58f2d0, (uint8_t *param_1)) {
+GAME_FN(0x58f2d0, CDECLCALL, uint16_t, sub_58f2d0_58f2d0, (uint8_t *param_1)) {
     if (param_1[4] & 0x4) return 0;
     if (CALL_CDECL(0x583470, param_1, 0, 0) == 0) return 0;
 

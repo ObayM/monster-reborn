@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Handles a conditional player action, posting an event or updating state depending on global mode */
-GAME_FN(0x589db0, CDECLCALL, uint32_t, sub_589db0_589db0, (uint8_t *p)) {
+GAME_FN(0x589db0, CDECLCALL, uint16_t, sub_589db0_589db0, (uint8_t *p)) {
     uint32_t player = FIELD(uint8_t, p, 6) & 1;
 
     if ((FIELD(uint8_t, p, 4) & 4) != 0) {

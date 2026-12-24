@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Processes the current card-event state: validates/plays a card, queues a shared reference, or clears a flag. */
+/* Processes the current card-event state: plays a card, queues a shared reference, or clears a flag. */
 typedef struct LocalSharedRef_406f70 {
     uint32_t vtbl; /* 0x00 */
     uint32_t obj;  /* 0x04 */
@@ -10,14 +10,12 @@ typedef struct LocalSharedRef_406f70 {
 _Static_assert(offsetof(LocalSharedRef_406f70, vtbl) == 0x00 &&
                offsetof(LocalSharedRef_406f70, obj) == 0x04 &&
                offsetof(LocalSharedRef_406f70, next) == 0x08 &&
-               offsetof(LocalSharedRef_406f70, prev) == 0x0c &&
-               sizeof(LocalSharedRef_406f70) == 0x10,
+               offsetof(LocalSharedRef_406f70, prev) == 0x0c,
                "LocalSharedRef_406f70");
 
 GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70_406f70, (void)) {
     uint32_t cardArg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t packed = GAME_VAR(uint32_t, 0xa550a0);
-    uint32_t playerBit = (packed & 0xffffu) >> 15;
+    uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, 0xa550a0)) >> 15;
 
     uint32_t cardId = CALL_CDECL(0x402460, cardArg) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
@@ -29,8 +27,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70_406f70, (void)) {
         }
 
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
-        uint32_t t = (v + 1) ^ v;
-        t &= 0x7fu;
+        uint32_t t = ((v + 1) ^ v) & 0x7fu;
         v ^= t;
         GAME_VAR(uint32_t, 0xa558ac) = v;
         return v;
@@ -62,31 +59,32 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70_406f70, (void)) {
         }
 
         uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
-        uint32_t vtable = 0x5da438u;
-        LocalSharedRef_406f70 local;
-        local.obj = 0;
-        local.vtbl = vtable;
         uint32_t vecSelf = base2 + 0x1328;
-        local.prev = 0;
-        local.next = 0;
+        uint8_t *slot = (uint8_t *)guest_frame() + 0xc;
+        volatile uint32_t *s = (volatile uint32_t *)slot;
 
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
+        s[1] = 0;          /* [esp+0x10] obj */
+        s[0] = 0x5da438u;  /* [esp+0x0c] vtbl */
+        s[3] = 0;          /* [esp+0x18] prev */
+        s[2] = 0;          /* [esp+0x14] next */
+
+        uint32_t ctor = GAME_VAR(uint32_t, 0x5da43c);
+        CALL_THIS(ctor, (void *)slot);
 
         if (newObj != 0) {
-            local.obj = newObj;
-            local.prev = (uint32_t)&local;
-            local.next = (uint32_t)&local;
+            s[1] = newObj;
+            s[3] = (uint32_t)slot;
+            s[2] = (uint32_t)slot;
         }
 
         uint32_t pos = *(uint32_t *)(vecSelf + 8);
-        CALL_THIS(0x40c3e0, (void *)vecSelf, pos, (uint32_t)&local);
+        CALL_THIS(0x40c3e0, (void *)vecSelf, pos, (uint32_t)slot);
 
-        local.vtbl = vtable;
-        CALL_THIS(0x443050, &local);
+        s[0] = 0x5da438u;
+        CALL_THIS(0x443050, (void *)slot);
 
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
-        uint32_t t = (v + 1) ^ v;
-        t &= 0x7fu;
+        uint32_t t = ((v + 1) ^ v) & 0x7fu;
         v ^= t;
         GAME_VAR(uint32_t, 0xa558ac) = v;
         return v;

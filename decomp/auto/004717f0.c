@@ -18,18 +18,21 @@ static void Slot_Release_4717f0(uint8_t *slot) {
 static uint32_t Ydc_Load_4717f0(uint8_t *self, int withFlag) {
     uint32_t t1[4] = {0, 0, 0, 0};
     uint32_t t2[4] = {0, 0, 0, 0};
-    uint32_t slot = 0;
+    uint32_t tmp[4] = {0, 0, 0, 0};
     uint32_t r1, r2, r3, ctx, res;
+
     r1 = CALL_CDECL(0x404300, (uint32_t)t1, (uint32_t)(self + 0x288), 0x5ec648);
     r2 = CALL_THIS(0x472050, self + 0x2a8);
     r3 = CALL_CDECL(0x404300, (uint32_t)t2, r1, r2);
-    CALL_CDECL(0x404300, (uint32_t)&slot, r3, 0x5ebc84);
+    CALL_CDECL(0x404300, (uint32_t)tmp, r3, 0x5ebc84);
+
     ctx = CALL_CDECL(0x447870);
     if (withFlag) {
-        res = CALL_THIS(0x44a920, ctx, 0, slot, (uint32_t)t2, r1, r2, 1);
+        res = CALL_THIS(0x44a920, ctx, 0, tmp[0], tmp[1], tmp[2], tmp[3], 1);
     } else {
-        res = CALL_THIS(0x44a830, ctx, 0, slot, (uint32_t)t2, r1, r2);
+        res = CALL_THIS(0x44a830, ctx, 0, tmp[0], tmp[1], tmp[2], tmp[3]);
     }
+
     CALL_THIS(0x402850, (uint32_t)t2, 1);
     CALL_THIS(0x402850, (uint32_t)t1, 1);
     return res;

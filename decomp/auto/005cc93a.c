@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* CRT parse_cmdline: splits a command line into argv/args buffers, counting args and chars */
-GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *argv, uint8_t *args, int32_t *numargs, int32_t *numchars)) {
+/* CRT command-line parser: splits a command line into argv pointers and a character buffer */
+GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *argv, uint8_t *args, uint32_t *numargs, uint32_t *numchars)) {
     uint32_t inquote;
     uint32_t copychar;
     uint32_t bs;
@@ -12,6 +12,7 @@ GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *a
     if (argv) {
         *argv++ = (uint32_t)args;
     }
+
     if (*p == 0x22) {
         for (;;) {
             dl = p[1];
@@ -68,8 +69,9 @@ GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *a
             *argv++ = (uint32_t)args;
         }
         (*numargs)++;
-        copychar = 1;
+
         for (;;) {
+            copychar = 1;
             bs = 0;
             while (*p == 0x5c) {
                 p++;
@@ -114,11 +116,13 @@ GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *a
             }
             p++;
         }
+
         if (args) {
             *args++ = 0;
         }
         (*numchars)++;
     }
+
     if (argv) {
         *argv = 0;
     }

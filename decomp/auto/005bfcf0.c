@@ -11,33 +11,40 @@ _Static_assert(offsetof(GameString, data) == 4 &&
                offsetof(GameString, len) == 8 &&
                offsetof(GameString, cap) == 0xc, "GameString");
 
-static uint32_t rep_strlen(const uint8_t *p) {
+static uint32_t scan_len_fwd(const uint8_t *p) {
+    volatile const uint8_t *q = p;
     uint32_t n = 0;
-    while (p[n] != 0) n++;
+    while (q[n] != 0) {
+        n++;
+    }
     return n;
 }
 
-/* matches rep movsd followed by rep movsb with DF clear */
-static void rep_copy_fwd(uint8_t *dst, const uint8_t *src, uint32_t count) {
+/* forwards copy matching rep movsd followed by rep movsb */
+static void copy_fwd_repmovs(uint8_t *dst, const uint8_t *src, uint32_t count) {
+    volatile const uint8_t *s = src;
+    volatile uint8_t *d = dst;
     uint32_t words = count >> 2;
+
     while (words != 0) {
-        uint32_t v = (uint32_t)src[0]
-                   | ((uint32_t)src[1] << 8)
-                   | ((uint32_t)src[2] << 16)
-                   | ((uint32_t)src[3] << 24);
-        dst[0] = (uint8_t)v;
-        dst[1] = (uint8_t)(v >> 8);
-        dst[2] = (uint8_t)(v >> 16);
-        dst[3] = (uint8_t)(v >> 24);
-        src += 4;
-        dst += 4;
+        uint32_t v = (uint32_t)s[0]
+                   | ((uint32_t)s[1] << 8)
+                   | ((uint32_t)s[2] << 16)
+                   | ((uint32_t)s[3] << 24);
+        d[0] = (uint8_t)v;
+        d[1] = (uint8_t)(v >> 8);
+        d[2] = (uint8_t)(v >> 16);
+        d[3] = (uint8_t)(v >> 24);
+        s += 4;
+        d += 4;
         words--;
     }
+
     uint32_t bytes = count & 3;
     while (bytes != 0) {
-        *dst = *src;
-        dst++;
-        src++;
+        *d = *s;
+        s++;
+        d++;
         bytes--;
     }
 }
@@ -48,14 +55,16 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
         CALL_CDECL(0x5c1d02);
     }
 
-    uint32_t rem = self->len - pos;
+    uint32_t cur_len = self->len;
+    uint32_t rem = cur_len - pos;
     uint32_t n_clamped = n;
     if (rem < n_clamped) {
         n_clamped = rem;
+        *(uint32_t *)((uint8_t *)guest_frame() + 0x1c) = n_clamped;
     }
 
     uint32_t maxsize = GAME_VAR(uint32_t, 0x5da354);
-    if (maxsize - count <= self->len - n_clamped) {
+    if (maxsize - count <= cur_len - n_clamped) {
         CALL_CDECL(0x5c1ad6);
     }
 
@@ -64,9 +73,11 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
         uint8_t h = saved_old[-1];
         if (h != 0 && h != 0xFF) {
             CALL_THIS(0x402850, self, 1);
-            uint32_t old_len = rep_strlen(saved_old);
+            uint32_t old_len = scan_len_fwd(saved_old);
             if ((CALL_THIS(0x402980, self, old_len, 1) & 0xFF) != 0) {
-                rep_copy_fwd(self->data, saved_old, old_len);
+                if (old_len != 0) {
+                    copy_fwd_repmovs(self->data, saved_old, old_len);
+                }
                 uint8_t *nd = self->data;
                 self->len = old_len;
                 nd[old_len] = 0;
@@ -74,21 +85,17 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
         }
     }
 
-    uint32_t len2 = self->len;
-    uint32_t tail = len2 - pos - n_clamped;
-
+    uint32_t tail = self->len - pos - n_clamped;
     if (count < n_clamped) {
         uint32_t base = (uint32_t)self->data + pos;
-        CALL_CDECL(0x5c38c0, base + n_clamped == 0 ? 0 : (uint32_t)self->data + pos + count,
-                   base + n_clamped, tail);
+        CALL_CDECL(0x5c38c0, base + count, base + n_clamped, tail);
     }
 
     if (count == 0 && n_clamped == 0) {
         return (uint32_t)self;
     }
 
-    uint32_t len3 = self->len;
-    uint32_t new_len = (count - n_clamped) + len3;
+    uint32_t new_len = (count - n_clamped) + self->len;
     if (new_len > 0xFFFFFFFDu) {
         CALL_CDECL(0x5c1ad6);
     }
@@ -96,8 +103,8 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
     uint8_t *d = self->data;
     if (d != NULL && d[-1] != 0 && d[-1] != 0xFF) {
         if (new_len == 0) {
-            uint8_t h = d[-1];
-            d[-1] = (uint8_t)(h - 1);
+            uint8_t old_h = d[-1];
+            d[-1] = (uint8_t)(old_h - 1);
             CALL_THIS(0x402850, self, 0);
             return (uint32_t)self;
         }
@@ -121,8 +128,11 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
         CALL_CDECL(0x5c38c0, base + count, base + n_clamped, tail);
     }
 
-    uint8_t *dst = (uint8_t *)((uint32_t)self->data + pos);
-    rep_copy_fwd(dst, src, count);
+    if (count != 0) {
+        uint8_t *dst = (uint8_t *)((uint32_t)self->data + pos);
+        copy_fwd_repmovs(dst, src, count);
+    }
+
     uint8_t *final_data = self->data;
     self->len = new_len;
     final_data[new_len] = 0;

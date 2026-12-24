@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* ref-counted string buffer: ensure capacity / release (CString-style AllocBuffer with shared-count check) */
-GAME_FN(0x402980, THISCALL, uint32_t, StrBuf_Reserve_402980, (uint8_t *self, uint32_t len, uint32_t exact)) {
+GAME_FN(0x402980, THISCALL, uint8_t, StrBuf_Reserve_402980, (uint8_t *self, uint32_t len, uint32_t exact)) {
     uint8_t *p;
     uint8_t c;
     uint8_t flag = (uint8_t)exact;

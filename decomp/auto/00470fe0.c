@@ -1,88 +1,69 @@
 #include "../decomp.h"
 
 /* computes a clamped selector from the embedded object and the 16-byte entry list */
-GAME_FN(0x470fe0, THISCALL, int32_t, sub_470fe0, (uint8_t *self)) {
-    int32_t out[2];
-    uint8_t *obj;
-    uint8_t *edi;
-    uint32_t vtbl;
-    uint32_t fn;
-    uint32_t ebx;
-    uint32_t vret;
-    uint32_t val;
-    uint32_t eax;
-    uint32_t start;
-    int32_t q;
-
-    obj = (uint8_t *)FIELD(uint32_t, self, 0x9c);
-    vtbl = FIELD(uint32_t, obj, 0);
-    fn = FIELD(uint32_t, (uint8_t *)vtbl, 4);
-    CALL_THIS(fn, obj, &out[1], &out[0]);
-
-    start = FIELD(uint32_t, self, 0xdc8);
+static int32_t sub_470fe0_count(uint8_t *self) {
+    uint32_t start = FIELD(uint32_t, self, 0xdc8);
     if (start == 0) {
-        ebx = 0;
+        return 0;
+    }
+    return ((int32_t)(FIELD(uint32_t, self, 0xdcc) - start)) >> 4;
+}
+
+static int32_t sub_470fe0_q(uint8_t *self, uint8_t *frame) {
+    uint32_t coord = *(volatile uint32_t *)(frame + 0x10);
+    uint32_t t = coord - FIELD(uint32_t, self, 0x270) - 0x4c;
+    return (int32_t)t / 17;
+}
+
+GAME_FN(0x470fe0, THISCALL, int32_t, sub_470fe0, (uint8_t *self)) {
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t obj = FIELD(uint32_t, self, 0x9c);
+    uint32_t vtbl = FIELD(uint32_t, (uint8_t *)obj, 0);
+    uint32_t fn = FIELD(uint32_t, (uint8_t *)vtbl, 4);
+
+    CALL_THIS(fn, obj, (void *)(frame + 0x14), (void *)(frame + 0x10));
+
+    int32_t count = sub_470fe0_count(self);
+
+    uint8_t *edi = self + 0xf0;
+    uint32_t v = FIELD(uint32_t, edi, 0);
+    uint32_t vfn = FIELD(uint32_t, (uint8_t *)v, 0x2c);
+    int32_t vret = (int32_t)CALL_THIS(vfn, edi);
+
+    int32_t eax = sub_470fe0_q(self, frame) + vret;
+    int32_t ebx = count - 1;
+
+    if (eax < ebx) {
+        v = FIELD(uint32_t, edi, 0);
+        vfn = FIELD(uint32_t, (uint8_t *)v, 0x2c);
+        vret = (int32_t)CALL_THIS(vfn, edi);
+        eax = sub_470fe0_q(self, frame) + vret;
     } else {
-        ebx = (uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xdcc) - start)) >> 4);
+        eax = sub_470fe0_count(self) - 1;
     }
 
-    edi = self + 0xf0;
-    vtbl = FIELD(uint32_t, edi, 0);
-    fn = FIELD(uint32_t, (uint8_t *)vtbl, 0x2c);
-    vret = CALL_THIS(fn, edi);
-    val = (uint32_t)out[0] - FIELD(uint32_t, self, 0x270) - 0x4cU;
-    q = ((int32_t)val) / 17;
-    eax = (uint32_t)q + vret;
-    ebx = ebx - 1U;
-    if ((int32_t)eax < (int32_t)ebx) {
-        vtbl = FIELD(uint32_t, edi, 0);
-        fn = FIELD(uint32_t, (uint8_t *)vtbl, 0x2c);
-        vret = CALL_THIS(fn, edi);
-        val = (uint32_t)out[0] - FIELD(uint32_t, self, 0x270) - 0x4cU;
-        q = ((int32_t)val) / 17;
-        eax = (uint32_t)q + vret;
-    } else {
-        start = FIELD(uint32_t, self, 0xdc8);
-        if (start == 0) {
-            eax = 0;
-        } else {
-            eax = (uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xdcc) - start)) >> 4);
-        }
-        eax = eax - 1U;
-    }
-
-    if ((int32_t)eax <= 0) {
+    if (eax <= 0) {
         return 0;
     }
 
-    start = FIELD(uint32_t, self, 0xdc8);
-    if (start == 0) {
-        ebx = 0;
-    } else {
-        ebx = (uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xdcc) - start)) >> 4);
+    count = sub_470fe0_count(self);
+
+    v = FIELD(uint32_t, edi, 0);
+    vfn = FIELD(uint32_t, (uint8_t *)v, 0x2c);
+    vret = (int32_t)CALL_THIS(vfn, edi);
+
+    eax = sub_470fe0_q(self, frame) + vret;
+    ebx = count - 1;
+
+    if (eax < ebx) {
+        v = FIELD(uint32_t, edi, 0);
+        vfn = FIELD(uint32_t, (uint8_t *)v, 0x2c);
+        vret = (int32_t)CALL_THIS(vfn, edi);
+        return sub_470fe0_q(self, frame) + vret;
     }
 
-    vtbl = FIELD(uint32_t, edi, 0);
-    fn = FIELD(uint32_t, (uint8_t *)vtbl, 0x2c);
-    vret = CALL_THIS(fn, edi);
-    val = (uint32_t)out[0] - FIELD(uint32_t, self, 0x270) - 0x4cU;
-    q = ((int32_t)val) / 17;
-    eax = (uint32_t)q + vret;
-    ebx = ebx - 1U;
-    if ((int32_t)eax < (int32_t)ebx) {
-        vtbl = FIELD(uint32_t, edi, 0);
-        fn = FIELD(uint32_t, (uint8_t *)vtbl, 0x2c);
-        vret = CALL_THIS(fn, edi);
-        val = (uint32_t)out[0] - FIELD(uint32_t, self, 0x270) - 0x4cU;
-        q = ((int32_t)val) / 17;
-        eax = (uint32_t)q + vret;
-        return (int32_t)eax;
-    }
-
-    start = FIELD(uint32_t, self, 0xdc8);
-    if (start == 0) {
+    if (FIELD(uint32_t, self, 0xdc8) == 0) {
         return -1;
     }
-    ebx = (uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xdcc) - start)) >> 4);
-    return (int32_t)(ebx - 1U);
+    return sub_470fe0_count(self) - 1;
 }

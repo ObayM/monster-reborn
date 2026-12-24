@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks a unit against lookup table flags keyed by two bytes of a looked-up cell and dispatches an action */
-GAME_FN(0x585c80, CDECLCALL, uint32_t, sub_585c80, (uint8_t *self)) {
+GAME_FN(0x585c80, CDECLCALL, uint16_t, sub_585c80, (uint8_t *self)) {
     uint32_t out = (uint32_t)self;
     uint32_t lo, hi, id, v;
 

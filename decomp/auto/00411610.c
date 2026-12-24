@@ -4,63 +4,80 @@ typedef struct RefNode RefNode;
 struct RefNode {
     uint32_t vtbl;   /* 0x00 */
     uint32_t obj;    /* 0x04 */
-    RefNode *next;   /* 0x08 */
-    RefNode *prev;   /* 0x0c */
+    uint32_t next;   /* 0x08 */
+    uint32_t prev;   /* 0x0c */
 };
 _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && offsetof(RefNode, prev) == 0xc, "RefNode");
 
-/* assigns a by-value ref-list node (passed on the stack) into the node at this+0x70, then releases/destroys the passed node */
-GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
-    RefNode *s = (RefNode *)&p1;
-    RefNode *esi = (RefNode *)(self + 0x70);
-    uint32_t eax, ecx;
+/* assigns a by-value ref node from the argument area into this+0x70, then releases the temporary node */
+GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+    RefNode *s = (RefNode *)((uint8_t *)guest_frame() + 0x20);
+    RefNode *dst = (RefNode *)(uintptr_t)(self + 0x70);
+    uint32_t obj;
+    uint32_t nxt;
 
-    if (esi != s) {
-        CALL_THIS(((uint32_t *)esi->vtbl)[1], esi);
-        ecx = (uint32_t)s->next;
-        if (ecx != 0) {
-            esi->next = s;
-            eax = (uint32_t)s->prev;
-            esi->prev = (RefNode *)eax;
-            ((RefNode *)eax)->next = esi;
-            ecx = (uint32_t)s->next;
-            s->prev = esi;
+    if (dst != s) {
+        CALL_THIS(((uint32_t *)(uintptr_t)dst->vtbl)[1], dst);
+        nxt = s->next;
+        if (nxt != 0) {
+            dst->next = (uint32_t)(uintptr_t)s;
+            {
+                uint32_t p = s->prev;
+                dst->prev = p;
+                ((RefNode *)(uintptr_t)p)->next = (uint32_t)(uintptr_t)dst;
+            }
+            nxt = s->next;
+            s->prev = (uint32_t)(uintptr_t)dst;
         }
-        esi->obj = s->obj;
-        eax = s->obj;
+        obj = s->obj;
+        dst->obj = obj;
     } else {
-        eax = s->obj;
-        ecx = (uint32_t)s->next;
+        obj = s->obj;
+        nxt = s->next;
     }
 
     s->vtbl = 0x5da680;
-    if (ecx == 0) {
+
+    if (nxt == 0) {
         return;
     }
-    if (ecx != (uint32_t)s) {
-        RefNode *c = (RefNode *)ecx;
-        c->prev = s->prev;
-        s->prev->next = s->next;
+
+    if (nxt != (uint32_t)(uintptr_t)s) {
+        RefNode *n = (RefNode *)(uintptr_t)nxt;
+        uint32_t p = s->prev;
+        n->prev = p;
+        p = s->prev;
+        {
+            uint32_t q = s->next;
+            ((RefNode *)(uintptr_t)p)->next = q;
+        }
         return;
     }
+
+    if (obj == 0) {
+        return;
+    }
+
     {
-        uint32_t edi = eax;
-        uint32_t node30, node1c, node4;
-        if (edi == 0) {
-            return;
+        uint32_t edi = obj;
+        uint32_t p30 = edi + 0x30;
+        uint32_t p1c;
+        uint32_t p4;
+
+        while (*(uint32_t *)(uintptr_t)(p30 + 0x2c) != 0) {
+            CALL_THIS(0x412830, p30);
         }
-        node30 = edi + 0x30;
-        while (FIELD(uint32_t, node30, 0x2c) != 0) {
-            CALL_THIS(0x412830, node30);
-        }
-        node1c = edi + 0x1c;
-        FIELD(uint32_t, node1c, 0) = 0x5da678;
-        CALL_THIS(0x4123c0, node1c);
-        FIELD(uint32_t, node1c, 0) = 0x5da448;
-        node4 = edi + 4;
-        FIELD(uint32_t, node4, 0) = 0x5da670;
-        CALL_THIS(0x54db00, node4);
-        FIELD(uint32_t, node4, 0) = 0x5da448;
+
+        p1c = edi + 0x1c;
+        *(uint32_t *)(uintptr_t)p1c = 0x5da678;
+        CALL_THIS(0x4123c0, p1c);
+        *(uint32_t *)(uintptr_t)p1c = 0x5da448;
+
+        p4 = edi + 4;
+        *(uint32_t *)(uintptr_t)p4 = 0x5da670;
+        CALL_THIS(0x54db00, p4);
+        *(uint32_t *)(uintptr_t)p4 = 0x5da448;
+
         CALL_CDECL(0x54a2d0, edi);
     }
 }

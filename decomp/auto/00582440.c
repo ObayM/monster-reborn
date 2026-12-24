@@ -10,7 +10,7 @@ GAME_FN(0x582440, CDECLCALL, uint32_t, sub_582440, (uint8_t *param)) {
     uint32_t i = 0;
     side = param[2] & 1;
 
-    if (*(uint8_t *)(0xa55d68 + side * 0x6a2) != 0) {
+    if (*(uint8_t *)(0xa55d68 + side * 0xd44) != 0) {
         do {
             uint32_t entry = *(uint32_t *)(0xa56434 + (i + side * 0x351) * 4);
             uint32_t entry_field = ((entry >> 12) & 1) + (((entry >> 24) & 0x7f) << 1);
@@ -26,7 +26,7 @@ GAME_FN(0x582440, CDECLCALL, uint32_t, sub_582440, (uint8_t *param)) {
             }
 
             i++;
-        } while ((int32_t)i < (int32_t)(uint32_t)*(uint8_t *)(0xa55d68 + side * 0x6a2));
+        } while ((int32_t)i < (int32_t)(uint32_t)*(uint8_t *)(0xa55d68 + side * 0xd44));
     }
 
     return 1;

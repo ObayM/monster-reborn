@@ -8,11 +8,10 @@ GAME_FN(0x46fe30, THISCALL, void, Widget_SetIndex_46fe30, (uint8_t *self, int32_
     }
     if (idx != FIELD(int32_t, self, 0xa8) || FIELD(int32_t, self, 0x9c) != FIELD(int32_t, self, 0x98)) {
         uint32_t vt = FIELD(uint32_t, self, 0x10);
-        uint32_t slot;
+        uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x1c);
         int32_t rect[4];
         uint8_t *mgr;
         int32_t n, size, base, next;
-        uint32_t *mvt;
 
         FIELD(int32_t, self, 0x9c) = FIELD(int32_t, self, 0x98);
         FIELD(int32_t, self, 0xa8) = idx;
@@ -24,22 +23,30 @@ GAME_FN(0x46fe30, THISCALL, void, Widget_SetIndex_46fe30, (uint8_t *self, int32_
         size = FIELD(int32_t, self, 0x90);
         mgr = GAME_VAR(uint8_t *, 0x5f3380);
         base = size * n;
-        next = (n + 1) * size;
+        next = size * (n + 1);
         rect[0] = base;
         rect[1] = 0;
         rect[2] = next;
         rect[3] = FIELD(int32_t, self, 0x94);
-        slot = FIELD(uint32_t, self, 0x98);
+
+        *slot = FIELD(uint32_t, self, 0x98);
 
         {
             uint32_t obj = FIELD(uint32_t, mgr, 0x50);
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, (uint32_t)&slot);
+            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, (uint32_t)slot);
         }
-        mvt = FIELD(uint32_t *, mgr, 0);
-        CALL_THIS(mvt[2], mgr, slot, 0xffffffff);
-        FIELD(uint32_t, FIELD(uint32_t, mgr, 0x28), slot * 4) = 0;
         {
-            uint32_t surf = FIELD(uint32_t, FIELD(uint32_t, mgr, 0x60), slot * 8 + 4);
+            uint32_t *mvt = FIELD(uint32_t *, mgr, 0);
+            CALL_THIS(mvt[2], mgr, *slot, 0xffffffff);
+        }
+        {
+            uint32_t s = *slot;
+            uint32_t arr = FIELD(uint32_t, mgr, 0x28);
+            FIELD(uint32_t, arr, s * 4) = 0;
+        }
+        {
+            uint32_t s = *slot;
+            uint32_t surf = FIELD(uint32_t, FIELD(uint32_t, mgr, 0x60), s * 8 + 4);
             CALL_THIS(0x4ad9c0, self + 0x10, surf, 0, 0, (uint32_t)rect, 0, 0);
         }
         FIELD(uint8_t, self, 0x8a) = 1;

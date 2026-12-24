@@ -2,6 +2,7 @@
 
 /* one-time teardown of a global tree/cache object */
 GAME_FN(0x55ddc0, THISCALL, void, sub_55ddc0, (uint32_t self)) {
+    uint32_t node;
     uint8_t *slot;
     uint32_t p, first, cnt, q;
     uint8_t cl = GAME_VAR(uint8_t, 0xa536f0);
@@ -10,7 +11,7 @@ GAME_FN(0x55ddc0, THISCALL, void, sub_55ddc0, (uint32_t self)) {
         return;
     GAME_VAR(uint8_t, 0xa536f0) = (uint8_t)(cl | 1u);
 
-    slot = (uint8_t *)guest_frame() - 4;
+    slot = (uint8_t *)&node;
     *(uint32_t *)slot = 0xa536f8u;
 
     p = GAME_VAR(uint32_t, 0xa536fc);

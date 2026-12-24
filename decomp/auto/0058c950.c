@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks two table entries for a game object and issues two hardware/render calls when both are set */
-GAME_FN(0x58c950, CDECLCALL, uint32_t, sub_58c950, (uint8_t *param)) {
+GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     uint32_t slot0 = 0;
     uint32_t slot1 = 0;
 

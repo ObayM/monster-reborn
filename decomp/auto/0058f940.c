@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Scans five slot records and forwards set flags to sub_576940, returning zero. */
-GAME_FN(0x58f940, CDECLCALL, uint32_t, sub_58f940, (uint8_t *param)) {
+GAME_FN(0x58f940, CDECLCALL, uint16_t, sub_58f940, (uint8_t *param)) {
     uint32_t mask = 0;
     uint32_t esi = 0;
     uint32_t i = 0;

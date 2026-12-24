@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* wildcard string match where '*' and '?' are honoured in both strings, case-insensitive via 0x5c517f */
-GAME_FN(0x4a5ed0, CDECLCALL, uint32_t, WildcardMatch_4a5ed0, (const char *a, const char *b)) {
+GAME_FN(0x4a5ed0, CDECLCALL, uint8_t, WildcardMatch_4a5ed0, (const char *a, const char *b)) {
     for (;;) {
         if (*a == '*') {
             a++;

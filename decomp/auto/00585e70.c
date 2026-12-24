@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Checks an object flag and generated tile id, then triggers the associated sound/event sequence. */
-GAME_FN(0x585e70, CDECLCALL, uint32_t, sub_585e70, (uint8_t *base)) {
+GAME_FN(0x585e70, CDECLCALL, uint16_t, sub_585e70, (uint8_t *base)) {
     if (*(uint8_t *)(base + 4) & 4u) {
         return 0;
     }

@@ -1,58 +1,62 @@
 #include "../decomp.h"
 
-/* Creates an object with the given arg, hands it to this->vtable[2] through a temporary shared ref, then releases that ref. */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;      /* 0x00 */
-    void **obj;       /* 0x04 */
-    SharedRef *next;  /* 0x08 */
-    SharedRef *prev;  /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &&
-               offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
-GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach_48eb20, (void *self, uint32_t arg)) {
-    SharedRef ref;
+/* Builds a temporary shared reference around a newly created object, passes it to this->vtable[2], then releases it. */
+GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach_48eb20, (uint32_t self, uint32_t arg)) {
+    uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t alloc;
     uint32_t obj;
+    uint32_t ref_addr;
+    uint32_t vtable;
+    uint32_t next;
+    uint32_t prev;
+    uint32_t next2;
+    uint32_t prev2;
+    uint32_t o;
+    uint32_t ovt;
 
     CALL_THIS(0x496670, (uint8_t *)0x5f3418);
 
     alloc = CALL_CDECL(0x54a1d0, 0x18u);
+    FIELD(uint32_t, frame, 0x8) = alloc;
     if (alloc != 0) {
-        obj = CALL_THIS(0x48e700, (void *)alloc, arg);
+        obj = CALL_THIS(0x48e700, (void *)(uintptr_t)alloc, arg);
     } else {
         obj = 0;
     }
+    FIELD(uint32_t, frame, 0x10) = obj;
 
-    ref.obj = (void **)obj;
-    ref.vtbl = (void **)0x5dbdf8u;
-    ref.prev = &ref;
-    ref.next = &ref;
+    ref_addr = (uint32_t)(uintptr_t)(frame + 0xc);
+    FIELD(uint32_t, frame, 0xc) = 0x5dbdf8u;
+    FIELD(uint32_t, frame, 0x18) = ref_addr;
+    FIELD(uint32_t, frame, 0x14) = ref_addr;
 
-    {
-        uint32_t *vt = (uint32_t *)*(uint32_t *)self;
-        CALL_THIS(vt[2], self, &ref);
-    }
+    vtable = FIELD(uint32_t, (void *)(uintptr_t)self, 0);
+    CALL_THIS(((uint32_t *)(uintptr_t)vtable)[2], (void *)(uintptr_t)self,
+              (void *)(uintptr_t)ref_addr);
 
-    ref.vtbl = (void **)0x5dbdf8u;
+    FIELD(uint32_t, frame, 0xc) = 0x5dbdf8u;
 
-    if (ref.next != 0) {
-        if (ref.next == &ref) {
-            if (ref.obj != 0) {
-                uint32_t *ovt = (uint32_t *)*(uint32_t *)ref.obj;
-                CALL_THIS(ovt[0], ref.obj, 1);
+    next = FIELD(uint32_t, frame, 0x14);
+    if (next != 0) {
+        if (next == ref_addr) {
+            o = FIELD(uint32_t, frame, 0x10);
+            if (o != 0) {
+                ovt = FIELD(uint32_t, (void *)(uintptr_t)o, 0);
+                CALL_THIS(((uint32_t *)(uintptr_t)ovt)[0], (void *)(uintptr_t)o, 1u);
             }
         } else {
-            ref.next->prev = ref.prev;
-            ref.prev->next = ref.next;
+            prev = FIELD(uint32_t, frame, 0x18);
+            FIELD(uint32_t, (void *)(uintptr_t)next, 0xc) = prev;
+            prev2 = FIELD(uint32_t, frame, 0x18);
+            next2 = FIELD(uint32_t, frame, 0x14);
+            FIELD(uint32_t, (void *)(uintptr_t)prev2, 0x8) = next2;
         }
-        ref.prev = 0;
-        ref.next = 0;
+        FIELD(uint32_t, frame, 0x18) = 0;
+        FIELD(uint32_t, frame, 0x14) = 0;
     }
 
-    ref.obj = 0;
-    ref.vtbl = (void **)0x5da448u;
+    FIELD(uint32_t, frame, 0x10) = 0;
+    FIELD(uint32_t, frame, 0xc) = 0x5da448u;
 
     return CALL_THIS(0x496680, 0x5f3418u);
 }

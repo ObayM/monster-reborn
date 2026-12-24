@@ -2,7 +2,7 @@
 
 /* evaluates candidates for a slot and fills a 4-byte result record at out; returns whether the record is valid */
 GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90_5b0d90, (uint32_t p1, uint32_t p2, uint32_t p3, uint16_t *out)) {
-    uint32_t buf;
+    uint32_t buf = p1;
     int32_t i;
     uint32_t inv;
 

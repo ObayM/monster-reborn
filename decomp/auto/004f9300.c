@@ -71,7 +71,7 @@ GAME_FN(0x4f9300, CDECLCALL, int32_t, Blit_Blend_4f9300,
          int32_t x, int32_t y, const void *src_rect,
          const void *size, const void *clip_rect))
 {
-    uint8_t setup[0x54];
+    uint8_t setup[0x54] = {0};
     uint32_t rv;
     int32_t dst_stride;
     int32_t src_stride;

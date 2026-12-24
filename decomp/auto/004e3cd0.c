@@ -111,14 +111,18 @@ static int32_t asr3(int32_t v) {
 GAME_FN(0x4e3cd0, CDECLCALL, uint32_t, Blit_Alpha_4e3cd0,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5,
          uint32_t p6, uint32_t p7, uint32_t p8, uint32_t p9, uint32_t p10)) {
-    BlitSetup setup;
+    volatile BlitSetup *setup =
+        (volatile BlitSetup *)((uint8_t *)guest_frame() + 0x48);
     uint32_t rc;
     int32_t src_stride, dst_stride;
+    int32_t f04, f08, f0c, f14, f18, f1c, f20;
+    int32_t f34, f38, f3c, f40, f44, f48, f4c, f50;
+    uint8_t flag;
     int32_t width, height;
     uint32_t src_base, dst_base;
 
     rc = CALL_CDECL(0x547180, p4, p2, p6, p7,
-                    (uint32_t)(uintptr_t)&setup, p8, p9, p10);
+                    (uint32_t)(uintptr_t)(void *)setup, p8, p9, p10);
     if (rc != 0) {
         return 1;
     }
@@ -126,20 +130,36 @@ GAME_FN(0x4e3cd0, CDECLCALL, uint32_t, Blit_Alpha_4e3cd0,
     src_stride = (int32_t)rd32(p2 + 8);
     dst_stride = (int32_t)rd32(p4 + 8);
 
-    width = (int32_t)((uint32_t)setup.f1c - (uint32_t)setup.f14);
-    height = (int32_t)((uint32_t)setup.f20 - (uint32_t)setup.f18);
+    flag = setup->flag;
+    f04 = setup->f04;
+    f08 = setup->f08;
+    f0c = setup->f0c;
+    f14 = setup->f14;
+    f18 = setup->f18;
+    f1c = setup->f1c;
+    f20 = setup->f20;
+    f34 = setup->f34;
+    f38 = setup->f38;
+    f3c = setup->f3c;
+    f40 = setup->f40;
+    f44 = setup->f44;
+    f48 = setup->f48;
+    f4c = setup->f4c;
+    f50 = setup->f50;
+
+    width = (int32_t)((uint32_t)f1c - (uint32_t)f14);
+    height = (int32_t)((uint32_t)f20 - (uint32_t)f18);
 
     src_base = rd32(p2 + 4) +
-               (uint32_t)setup.f08 * (uint32_t)src_stride +
-               ((uint32_t)setup.f04 << 2);
+               (uint32_t)f08 * (uint32_t)src_stride +
+               ((uint32_t)f04 << 2);
     dst_base = rd32(p4 + 4) +
-               (uint32_t)setup.f18 * (uint32_t)dst_stride +
-               ((uint32_t)setup.f14 << 2);
+               (uint32_t)f18 * (uint32_t)dst_stride +
+               ((uint32_t)f14 << 2);
 
-    if (setup.flag == 0) {
-        uint32_t src_inc = (uint32_t)setup.f40 << 2;
-        uint32_t row_src_adv =
-            (uint32_t)src_stride * (uint32_t)setup.f50;
+    if (flag == 0) {
+        uint32_t src_inc = (uint32_t)f40 << 2;
+        uint32_t row_src_adv = (uint32_t)src_stride * (uint32_t)f50;
         uint32_t dst_p1;
         int32_t v_acc;
         int32_t rows;
@@ -149,31 +169,30 @@ GAME_FN(0x4e3cd0, CDECLCALL, uint32_t, Blit_Alpha_4e3cd0,
         }
 
         dst_p1 = dst_base + 1;
-        v_acc = setup.f44;
+        v_acc = f44;
         rows = height;
 
         while (rows != 0) {
             uint32_t s = src_base;
             uint32_t saved_src;
 
-            v_acc = (int32_t)((uint32_t)v_acc + (uint32_t)setup.f48);
+            v_acc = (int32_t)((uint32_t)v_acc + (uint32_t)f48);
             if (v_acc >= 0) {
                 s += (uint32_t)src_stride;
-                v_acc = (int32_t)((uint32_t)v_acc - (uint32_t)setup.f4c);
+                v_acc = (int32_t)((uint32_t)v_acc - (uint32_t)f4c);
             }
             saved_src = s;
 
             if (width > 0) {
-                int32_t h_acc = setup.f34;
+                int32_t h_acc = f34;
                 int32_t cnt = width;
                 uint32_t dp1 = dst_p1;
 
                 while (cnt != 0) {
-                    h_acc = (int32_t)((uint32_t)h_acc + (uint32_t)setup.f38);
+                    h_acc = (int32_t)((uint32_t)h_acc + (uint32_t)f38);
                     if (h_acc >= 0) {
                         s += 4;
-                        h_acc = (int32_t)((uint32_t)h_acc -
-                                          (uint32_t)setup.f3c);
+                        h_acc = (int32_t)((uint32_t)h_acc - (uint32_t)f3c);
                     }
 
                     blend_pixel_tail(dp1 - 1, s);
@@ -198,8 +217,7 @@ GAME_FN(0x4e3cd0, CDECLCALL, uint32_t, Blit_Alpha_4e3cd0,
         int32_t rows;
 
         src_row_adv = (uint32_t)src_stride +
-            ((((uint32_t)setup.f04 - (uint32_t)setup.f0c +
-               (uint32_t)rem) << 2));
+            ((((uint32_t)f04 - (uint32_t)f0c + (uint32_t)rem) << 2));
         dst_row_adv = (uint32_t)dst_stride +
             ((((uint32_t)rem - (uint32_t)width) << 2));
 

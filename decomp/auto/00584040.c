@@ -9,7 +9,7 @@ typedef struct {
 _Static_assert(offsetof(SlotEntry_584040, word1) == 2, "word1");
 _Static_assert(offsetof(SlotEntry_584040, flags) == 4, "flags");
 
-GAME_FN(0x584040, CDECLCALL, uint32_t, sub_584040, (SlotEntry_584040 *e)) {
+GAME_FN(0x584040, CDECLCALL, uint16_t, sub_584040, (SlotEntry_584040 *e)) {
     uint16_t v;
     uint32_t bank, idx, off, eax, b, i;
 

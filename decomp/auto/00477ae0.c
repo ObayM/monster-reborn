@@ -4,7 +4,7 @@ typedef struct SharedRef SharedRef;
 struct SharedRef {
     uint32_t vtbl;      /* 0x00 */
     SharedRef *obj;     /* 0x04  object, whose vtable[0] is the deleting destructor */
-    SharedRef *next;    /* 0x08  NULL when not sharing */
+    SharedRef *next;    /* 0x08 */
     SharedRef *prev;    /* 0x0c */
 };
 _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &&
@@ -15,13 +15,15 @@ GAME_FN(0x477ae0, THISCALL, void, SharedRef_Dtor_477ae0, (SharedRef *self)) {
     uint32_t vt;
 
     self->vtbl = 0x5db7f0;
-    if (self->obj) {
-        if (self->obj == self) {
-            vt = *(uint32_t *)self->obj;
-            CALL_THIS(*(uint32_t *)vt, self->obj, 1);
+    if (self->next) {
+        if (self->next == self) {
+            if (self->obj) {
+                vt = *(uint32_t *)self->obj;
+                CALL_THIS(*(uint32_t *)vt, self->obj, 1);
+            }
         } else {
-            self->obj->prev = self->prev;
-            self->prev->next = self->obj;
+            self->next->prev = self->prev;
+            self->prev->next = self->next;
         }
         self->prev = NULL;
         self->next = NULL;

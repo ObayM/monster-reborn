@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* Checks whether a card id (given as a 16-bit value, plus the count in the same arg) qualifies for player p; returns a boolean */
-GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v)) {
-    uint32_t id = (uint32_t)v & 0xffff;
+/* whether card qualifies for player p at count v */
+GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint32_t card)) {
+    uint32_t id = card & 0xffff;
     uint32_t q;
     int32_t a, b, c;
 

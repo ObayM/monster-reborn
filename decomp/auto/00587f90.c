@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine step: dispatches on the low byte of a 16-bit state word at 0xa55c8a */
-GAME_FN(0x587f90, CDECLCALL, uint32_t, sub_587f90, (uint8_t *param_1)) {
+GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
     uint8_t buf[256];
     uint32_t state = GAME_VAR(uint8_t, 0x00a55c8a);
 
@@ -33,8 +33,8 @@ GAME_FN(0x587f90, CDECLCALL, uint32_t, sub_587f90, (uint8_t *param_1)) {
                 return 0x7e;
             }
 
-            ptr = 0x00a56434u + GAME_VAR(uint32_t, 0x00a5504c)
-                  + (uint32_t)(param_1[2] & 1) * 0x351u;
+            ptr = 0x00a56434u + 4 * (GAME_VAR(uint32_t, 0x00a5504c)
+                  + (uint32_t)(param_1[2] & 1) * 0x351u);
             u1 = *(uint16_t *)(uintptr_t)ptr;
 
             if ((int16_t)CALL_CDECL(0x004025d0, (uint32_t)(u1 & 0xfffu)) != 1) {
@@ -49,7 +49,7 @@ GAME_FN(0x587f90, CDECLCALL, uint32_t, sub_587f90, (uint8_t *param_1)) {
 
             {
                 uint32_t idx = (uint32_t)(param_1[2] & 1);
-                ptr = 0x00a56434u + GAME_VAR(uint32_t, 0x00a5504c) + idx * 0x351u;
+                ptr = 0x00a56434u + 4 * (GAME_VAR(uint32_t, 0x00a5504c) + idx * 0x351u);
                 (void)CALL_CDECL(0x005adb10, idx, ptr, 1u, 0u, 0xbu,
                                  GAME_VAR(uint32_t, 0x00a5504c));
             }

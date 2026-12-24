@@ -1,24 +1,22 @@
 #include "../decomp.h"
 
-/* gather active entries whose flags match the mask, sort them, then call each one's virtual method at slot 2 */
+/* gather active entries whose flags match mask, sort them, then invoke each one's virtual method at slot 2 */
 GAME_FN(0x45d040, CDECLCALL, void, Objects_DispatchByMask_45d040, (uint32_t mask)) {
-    uint32_t zero;
-    uint32_t iter;
-    uint32_t *out;
-    uint32_t *start;
-    int32_t count;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t *iter_slot = (uint32_t *)(frame + 0x8);
+    uint32_t *val_slot = (uint32_t *)(frame + 0xc);
+
     uint32_t begin = GAME_VAR(uint32_t, 0x5f3304);
     uint32_t end = GAME_VAR(uint32_t, 0x5f3308);
     uint32_t cap = GAME_VAR(uint32_t, 0x5f3324);
-    uint32_t size;
+    uint32_t size = begin ? ((uint32_t)((int32_t)(end - begin) >> 2)) : 0;
 
-    size = begin ? ((uint32_t)((int32_t)(end - begin) >> 2)) : 0;
     if (size < cap) {
-        zero = 0;
+        *val_slot = 0;
         size = begin ? ((uint32_t)((int32_t)(end - begin) >> 2)) : 0;
         if (size < cap) {
             uint32_t cur = CALL_THIS(0x44ee10, 0x5f3300);
-            CALL_THIS(0x43c2d0, 0x5f3300, end, cap - cur, &zero);
+            CALL_THIS(0x43c2d0, 0x5f3300, end, cap - cur, val_slot);
         } else {
             uint32_t cur = CALL_THIS(0x44ee10, 0x5f3300);
             if (cap < cur) {
@@ -30,31 +28,35 @@ GAME_FN(0x45d040, CDECLCALL, void, Objects_DispatchByMask_45d040, (uint32_t mask
         begin = GAME_VAR(uint32_t, 0x5f3304);
     }
 
-    start = (uint32_t *)begin;
-    out = start;
-    count = 0;
-    iter = *(uint32_t *)GAME_VAR(uint32_t, 0x5f331c);
-    if (iter != GAME_VAR(uint32_t, 0x5f331c)) {
+    uint32_t start = begin;
+    uint32_t *out = (uint32_t *)start;
+    int32_t count = 0;
+    uint32_t sentinel = GAME_VAR(uint32_t, 0x5f331c);
+
+    *iter_slot = *(uint32_t *)sentinel;
+    if (*iter_slot != sentinel) {
         do {
-            uint32_t node = ((uint32_t *)iter)[3];
+            uint32_t node = ((uint32_t *)*iter_slot)[3];
             if (*(uint8_t *)(node + 4) != 0 && (*(uint32_t *)(node + 8) & mask) != 0) {
                 *out = node;
                 count++;
                 out++;
             }
-            CALL_THIS(0x45e000, &iter);
-        } while (iter != GAME_VAR(uint32_t, 0x5f331c));
+            CALL_THIS(0x45e000, iter_slot);
+        } while (*iter_slot != GAME_VAR(uint32_t, 0x5f331c));
     }
 
-    CALL_CDECL(0x5c3ee9, start, count, 4, 0x45d150);
+    CALL_CDECL(0x5c3ee9, start, (uint32_t)count, 4, 0x45d150);
 
     if (count > 0) {
+        uint32_t *p = (uint32_t *)start;
+        int32_t n = count;
         do {
-            uint32_t obj = *start;
+            uint32_t obj = *p;
             uint32_t *vtbl = *(uint32_t **)obj;
             CALL_THIS(vtbl[2], obj);
-            start++;
-            count--;
-        } while (count != 0);
+            p++;
+            n--;
+        } while (n != 0);
     }
 }

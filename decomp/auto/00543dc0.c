@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* releases an owned object (when flagged) and resets the vtable pointer / fields */
+/* destructor-like cleanup: resets the vtable pointer and releases an owned object via a method on this */
 typedef struct ObjHolder ObjHolder;
 struct ObjHolder {
     uint32_t vtbl;   /* 0x00 */
@@ -13,7 +13,7 @@ GAME_FN(0x543dc0, THISCALL, uint32_t, ObjHolder_Clear_543dc0, (ObjHolder *self))
     uint32_t eax = self->obj;
     self->vtbl = 0x5dc8a8;
     if (eax != 0 && self->owned != 0) {
-        eax = CALL_CDECL(0x54a2d0, eax);
+        eax = CALL_THIS(0x54a2d0, self, eax);
         self->owned = 0;
     }
     self->obj = 0;

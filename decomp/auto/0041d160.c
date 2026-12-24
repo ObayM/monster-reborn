@@ -1,102 +1,139 @@
 #include "../decomp.h"
 
-/* Looks up a slot by packed id, assigns a freshly built object into it via a shared-ref list, then notifies the matching object */
+/* Looks up a slot by packed id, installs a freshly built object into it via a shared-ref list, then notifies the matching record */
 GAME_FN(0x41d160, THISCALL, void, sub_41d160_41d160, (uint32_t self, uint32_t arg2, uint16_t *arg3)) {
-    uint32_t L[4];
-    uint32_t T[4];
-    uint32_t tmp;
-    uint32_t v;
-    uint32_t esi, p, w;
-    uint32_t Lp = (uint32_t)L;
+    uint32_t byval[4];
+    uint8_t *base = (uint8_t *)guest_frame();
+    uint32_t Lp = (uint32_t)(base + 0x14);
+    uint16_t v0 = *arg3;
+    uint32_t p, esi, vtL;
 
-    v = *arg3;
-    L[1] = 0;
-    L[0] = 0x5da440;
-    L[3] = 0;
-    L[2] = 0;
+    FIELD(uint16_t, base, 0x10) = v0;
+    FIELD(uint32_t, base, 0x18) = 0;
+    FIELD(uint32_t, base, 0x14) = 0x5da440;
+    FIELD(uint32_t, base, 0x20) = 0;
+    FIELD(uint32_t, base, 0x1c) = 0;
+
     p = CALL_CDECL(0x54a1d0, 0xb8);
-    tmp = p;
+    FIELD(uint32_t, base, 0x38) = p;
+
     if (p == 0) {
         esi = 0;
     } else {
         esi = CALL_THIS(0x4182e0, p, arg2);
     }
-    CALL_THIS(FIELD(uint32_t, (void *)L[0], 4), Lp);
+
+    vtL = FIELD(uint32_t, base, 0x14);
+    CALL_THIS(FIELD(uint32_t, (void *)vtL, 4), Lp);
+
     if (esi != 0) {
-        L[1] = esi;
-        L[3] = Lp;
-        L[2] = Lp;
+        FIELD(uint32_t, base, 0x18) = esi;
+        FIELD(uint32_t, base, 0x20) = Lp;
+        FIELD(uint32_t, base, 0x1c) = Lp;
     }
 
-    if ((v & 0x3e) == 0x16) {
-        T[0] = 0x5da440;
-        if (L[2] != 0) {
-            T[2] = Lp;
-            T[3] = L[3];
-            FIELD(uint32_t, (void *)L[3], 8) = (uint32_t)T;
-            L[3] = (uint32_t)T;
+    if ((v0 & 0x3e) == 0x16) {
+        uint8_t *T = (uint8_t *)byval;
+        uint32_t Tp = (uint32_t)T;
+        uint32_t lc;
+
+        FIELD(uint32_t, base, 0x38) = Tp;
+        FIELD(uint32_t, T, 0) = 0x5da440;
+
+        if (FIELD(uint32_t, base, 0x1c) != 0) {
+            FIELD(uint32_t, T, 8) = Lp;
+            FIELD(uint32_t, T, 0xc) = FIELD(uint32_t, base, 0x20);
+            lc = FIELD(uint32_t, base, 0x20);
+            FIELD(uint32_t, (void *)lc, 8) = Tp;
+            FIELD(uint32_t, base, 0x20) = Tp;
         } else {
-            T[2] = 0;
-            T[3] = 0;
+            FIELD(uint32_t, T, 8) = 0;
+            FIELD(uint32_t, T, 0xc) = 0;
         }
-        T[1] = L[1];
-        CALL_THIS(0x41e990, self + 0x460 * (v & 1), T[0], T[1], T[2], T[3]);
+
+        FIELD(uint32_t, T, 4) = FIELD(uint32_t, base, 0x18);
+
+        CALL_THIS(0x41e990,
+                  self + ((uint32_t)(FIELD(uint16_t, base, 0x10) & 1) * 0x460u),
+                  FIELD(uint32_t, T, 0),
+                  FIELD(uint32_t, T, 4),
+                  FIELD(uint32_t, T, 8),
+                  FIELD(uint32_t, T, 0xc));
         CALL_THIS(0x41e360, self);
     } else {
-        uint32_t idx, s;
-        w = v & 0xffff;
-        if ((uint16_t)(v & 0x3e) < 0x14) {
-            idx = ((w >> 6) & 0xff) + ((w >> 1) & 0x1f);
+        uint16_t sel = (uint16_t)(v0 & 0x3e);
+        uint32_t idx, parity, s, w, rec;
+
+        if (sel < 0x14) {
+            idx = ((uint32_t)(v0 >> 6) & 0xffu) + ((uint32_t)(v0 >> 1) & 0x1fu);
         } else {
-            idx = (w >> 1) & 0x1f;
+            idx = (uint32_t)(v0 >> 1) & 0x1fu;
         }
-        s = self + (idx + 70 * (w & 1) + 1) * 16;
+
+        parity = (uint32_t)(v0 & 1);
+        s = self + ((idx + 70u * parity + 1u) << 4);
+
         if (s != Lp) {
-            CALL_THIS(FIELD(uint32_t, (void *)FIELD(uint32_t, (void *)s, 0), 4), s);
-            if (L[2] != 0) {
+            uint32_t vts = FIELD(uint32_t, (void *)s, 0);
+            CALL_THIS(FIELD(uint32_t, (void *)vts, 4), s);
+
+            if (FIELD(uint32_t, base, 0x1c) != 0) {
+                uint32_t lc;
                 FIELD(uint32_t, (void *)s, 8) = Lp;
-                FIELD(uint32_t, (void *)s, 0xc) = L[3];
-                FIELD(uint32_t, (void *)L[3], 8) = s;
-                L[3] = s;
+                FIELD(uint32_t, (void *)s, 0xc) = FIELD(uint32_t, base, 0x20);
+                lc = FIELD(uint32_t, base, 0x20);
+                FIELD(uint32_t, (void *)lc, 8) = s;
+                FIELD(uint32_t, base, 0x20) = s;
             }
-            FIELD(uint32_t, (void *)s, 4) = L[1];
-            v = (v & 0xffff0000u) | (v & 0xffff);
+            FIELD(uint32_t, (void *)s, 4) = FIELD(uint32_t, base, 0x18);
         }
-        w = v & 0xffff;
-        esi = CALL_CDECL(0x41cf60, w & 1, (w >> 1) & 0x1f);
-        if (esi != 0) {
-            uint16_t *r;
-            uint32_t vt, b, c, res;
-            r = (uint16_t *)CALL_THIS(0x418b50, esi, (uint32_t)&tmp);
-            v = (v & 0xffff0000u) | *r;
-            CALL_THIS(FIELD(uint32_t, (void *)FIELD(uint32_t, (void *)esi, 0), 0x1c), esi);
-            b = (v >> 1) & 0x1f;
-            if ((int32_t)b >= 0xc && (int32_t)b <= 0xf) {
-                vt = FIELD(uint32_t, (void *)esi, 0);
-                w = v & 0xffff;
-                r = (uint16_t *)CALL_THIS(0x418b50, esi, (uint32_t)&tmp);
-                c = (*r >> 6) & 0xff;
-                res = CALL_CDECL(0x570230, w & 1, (w >> 1) & 0x1f, c);
-                CALL_THIS(FIELD(uint32_t, (void *)vt, 0x10), esi, res & 0xffff);
+
+        w = FIELD(uint16_t, base, 0x10);
+        rec = CALL_CDECL(0x41cf60, w & 1u, (w >> 1) & 0x1fu);
+
+        if (rec != 0) {
+            uint32_t rptr = CALL_THIS(0x418b50, rec, (uint32_t)(base + 0x38));
+            uint32_t vt0, w2, b;
+
+            FIELD(uint16_t, base, 0x10) = FIELD(uint16_t, (void *)rptr, 0);
+
+            vt0 = FIELD(uint32_t, (void *)rec, 0);
+            CALL_THIS(FIELD(uint32_t, (void *)vt0, 0x1c), rec);
+
+            w2 = FIELD(uint16_t, base, 0x10);
+            b = (w2 >> 1) & 0x1fu;
+            if (b >= 0x0cu && b <= 0x0fu) {
+                uint32_t vt = FIELD(uint32_t, (void *)rec, 0);
+                uint32_t rptr2 = CALL_THIS(0x418b50, rec, (uint32_t)(base + 0x38));
+                uint32_t c = ((uint32_t)FIELD(uint16_t, (void *)rptr2, 0) >> 6) & 0xffu;
+                uint32_t res = CALL_CDECL(0x570230, w2 & 1u, (w2 >> 1) & 0x1fu, c);
+                CALL_THIS(FIELD(uint32_t, (void *)vt, 0x10), rec, res & 0xffffu);
             }
         }
     }
 
     {
-        uint32_t ptr = L[1];
+        uint32_t obj = FIELD(uint32_t, base, 0x18);
         uint32_t e;
-        CALL_THIS(0x4189d0, ptr, (uint32_t)&v);
-        CALL_THIS(0x418a80, ptr);
-        L[0] = 0x5da440;
-        e = L[2];
+
+        CALL_THIS(0x4189d0, obj, (uint32_t)(base + 0x10));
+        CALL_THIS(0x418a80, obj);
+
+        FIELD(uint32_t, base, 0x14) = 0x5da440;
+        e = FIELD(uint32_t, base, 0x1c);
+
         if (e != 0) {
             if (e == Lp) {
-                if (L[1] != 0) {
-                    CALL_THIS(FIELD(uint32_t, (void *)FIELD(uint32_t, (void *)L[1], 0), 0), L[1], 1);
+                uint32_t o2 = FIELD(uint32_t, base, 0x18);
+                if (o2 != 0) {
+                    uint32_t vto = FIELD(uint32_t, (void *)o2, 0);
+                    CALL_THIS(FIELD(uint32_t, (void *)vto, 0), o2, 1);
                 }
             } else {
-                FIELD(uint32_t, (void *)e, 0xc) = L[3];
-                FIELD(uint32_t, (void *)L[3], 8) = L[2];
+                uint32_t lc;
+                FIELD(uint32_t, (void *)e, 0xc) = FIELD(uint32_t, base, 0x20);
+                lc = FIELD(uint32_t, base, 0x20);
+                FIELD(uint32_t, (void *)lc, 8) = FIELD(uint32_t, base, 0x1c);
             }
         }
     }

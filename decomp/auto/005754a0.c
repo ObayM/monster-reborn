@@ -16,7 +16,7 @@ GAME_FN(0x5754a0, CDECLCALL, void, sub_5754a0, (uint32_t side, int32_t idx, uint
         uint16_t w = *(uint16_t *)(0xa55d7a + off);
         if (w & 2) {
             if (w & 1) {
-                CALL_CDECL(0x574f70, side, idx);
+                CALL_CDECL(0x574f70, side, idx, 0, param_3);
                 return;
             }
             CALL_CDECL(0x575190, side, idx, 1, 0, param_3);

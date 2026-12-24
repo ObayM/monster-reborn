@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* queries a per-object bit against a global state byte, invoking a state-change callback when the mode table entry is set */
-GAME_FN(0x58ea30, CDECLCALL, uint32_t, sub_58ea30, (uint8_t *param)) {
+GAME_FN(0x58ea30, CDECLCALL, uint16_t, sub_58ea30, (uint8_t *param)) {
     uint32_t u, idx;
 
     if (FIELD(uint8_t, param, 4) & 4)

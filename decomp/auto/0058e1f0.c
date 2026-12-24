@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* handles mode-dependent state updates on the object pointed to by param_1 */
-GAME_FN(0x58e1f0, CDECLCALL, uint32_t, sub_58e1f0, (uint8_t *param_1)) {
+GAME_FN(0x58e1f0, CDECLCALL, uint16_t, sub_58e1f0, (uint8_t *param_1)) {
     if ((param_1[4] & 4) != 0) {
         return 0;
     }

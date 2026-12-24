@@ -17,7 +17,7 @@ static void store32(uint8_t *p, uint32_t v) {
 }
 
 /* state-machine handler for commands 0x64/0x7e/0x7f/0x80 */
-GAME_FN(0x58b400, CDECLCALL, uint32_t, sub_58b400, (uint8_t *param_1)) {
+GAME_FN(0x58b400, CDECLCALL, uint16_t, sub_58b400, (uint8_t *param_1)) {
     uint8_t *base = param_1;
     uint16_t state = GAME_VAR(uint16_t, 0xa55c8a);
     uint32_t idx = ((uint32_t)state >> 8) ^
@@ -53,10 +53,8 @@ GAME_FN(0x58b400, CDECLCALL, uint32_t, sub_58b400, (uint8_t *param_1)) {
             if (r != 0) {
                 int16_t t = (int16_t)CALL_CDECL(0x4022e0, (uint32_t)load16(base));
                 if (t == 0x45c) {
-                    uint32_t r2 = CALL_CDECL(0x567a00,
-                                            load32(slot) & 0xfffu,
-                                            0x20u, 0xeu, idx);
-                    CALL_CDECL(0x5adb10, idx, slot, (r2 != 0) ? 1u : 0u);
+                    uint32_t r2 = CALL_CDECL(0x567a00, load32(slot) & 0xfffu);
+                    CALL_CDECL(0x5adb10, idx, slot, (r2 != 0) ? 1u : 0u, 0x20u, 0xeu, idx);
                 } else if (t == 0x487) {
                     CALL_CDECL(0x5ada20, idx, slot, 0u, 1u, 0x20u, 0xeu, idx);
                     return 0x7eu;

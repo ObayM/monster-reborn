@@ -1,11 +1,24 @@
 #include "../decomp.h"
 
-/* calls vtable hooks on this->[0x50] and this, clears slot arg in table [0x28], returns field at +4 of 8-byte entry arg in table [0x60] */
-GAME_FN(0x480130, THISCALL, uint32_t, sub_480130_480130, (uint32_t self, uint32_t arg)) {
-    uint32_t a = arg;
+/* invokes two virtual hooks on this, updates a table slot, and returns a field from an 8-byte entry */
+GAME_FN(0x480130, THISCALL, uint32_t, sub_480130, (uint32_t self, uint32_t arg)) {
+    volatile uint32_t *slot = (volatile uint32_t *)((uint8_t *)guest_frame() + 8);
+    uint32_t a0 = arg;
+    *slot = a0;
+
     uint32_t obj = FIELD(uint32_t, self, 0x50);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, (uint32_t)(uintptr_t)&a);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 8), self, a, 0xffffffff);
-    FIELD(uint32_t, FIELD(uint32_t, self, 0x28), a * 4) = 0;
-    return FIELD(uint32_t, FIELD(uint32_t, self, 0x60), a * 8 + 4);
+    uint32_t vtbl = FIELD(uint32_t, obj, 0);
+    CALL_THIS(FIELD(uint32_t, vtbl, 0), obj, (uint32_t)(uintptr_t)slot);
+
+    uint32_t v = *slot;
+    uint32_t self_vtbl = FIELD(uint32_t, self, 0);
+    CALL_THIS(FIELD(uint32_t, self_vtbl, 8), self, v, 0xffffffff);
+
+    uint32_t table = FIELD(uint32_t, self, 0x28);
+    uint32_t v2 = *slot;
+    FIELD(uint32_t, table, v2 * 4) = 0;
+
+    uint32_t base = FIELD(uint32_t, self, 0x60);
+    uint32_t v3 = *slot;
+    return FIELD(uint32_t, base, v3 * 8 + 4);
 }

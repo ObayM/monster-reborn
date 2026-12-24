@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine step on a two-channel object; returns the next state byte or 0 */
-GAME_FN(0x58bb10, CDECLCALL, uint32_t, sub_58bb10, (uint8_t *param_1)) {
+GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
     uint32_t uVar7 = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u)
                    ^ (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
 

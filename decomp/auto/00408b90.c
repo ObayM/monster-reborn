@@ -74,8 +74,10 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update_408b90, (void)) {
                 uint32_t obj = *(uint32_t *)(cur + 4);
                 uint32_t vtbl = *(uint32_t *)obj;
                 uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), (void *)obj);
-                if ((uint8_t)r != 0) {
-                    return r;
+                uint32_t al = r & 0xff;
+                if (al != 0) {
+                    /* the bool-returning callee only writes AL; the vector end pointer in EAX survives in the upper bits */
+                    return (end & 0xffffff00u) | al;
                 }
                 end = *(uint32_t *)(base + 0x1330);
                 cur += 0x10;

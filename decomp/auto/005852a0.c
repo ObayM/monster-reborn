@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Checks a flag byte and scans five table entries, invoking 0x574f40 on matching entries. */
-GAME_FN(0x5852a0, CDECLCALL, uint32_t, sub_5852a0, (uint8_t *p)) {
+GAME_FN(0x5852a0, CDECLCALL, uint16_t, sub_5852a0, (uint8_t *p)) {
     uint32_t esi;
     int32_t ebp;
     uint8_t *const table = (uint8_t *)0xa55d74;

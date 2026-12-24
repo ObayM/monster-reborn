@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks object flags and global state, toggles two settings, returns 0 or 0x7f */
-GAME_FN(0x589920, CDECLCALL, uint32_t, sub_589920, (uint8_t *param)) {
+GAME_FN(0x589920, CDECLCALL, uint16_t, sub_589920, (uint8_t *param)) {
     if ((FIELD(uint8_t, param, 4) & 4) != 0) {
         return 0;
     }

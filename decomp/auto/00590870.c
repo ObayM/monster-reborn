@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* mode-dependent selection handler: returns a status code in AX, updating selection state */
-GAME_FN(0x590870, CDECLCALL, uint32_t, sub_590870, (uint8_t *param))
+GAME_FN(0x590870, CDECLCALL, uint16_t, sub_590870, (uint8_t *param))
 {
     uint8_t mode;
     uint32_t sel;

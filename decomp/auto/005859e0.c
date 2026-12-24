@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* looks up a 12-bit table entry for a field and triggers the corresponding game event/flag update */
-GAME_FN(0x5859e0, CDECLCALL, uint32_t, sub_5859e0, (uint32_t base)) {
+GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
     if ((*(uint8_t *)(base + 4) & 4) != 0)
         return 0;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Handles a mode-dependent scripted action, walking per-group slot lists for matching entries. */
-GAME_FN(0x58cfd0, CDECLCALL, uint32_t, sub_58cfd0, (uint8_t *param_1)) {
+GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
     uint32_t uVar7 = CALL_CDECL(0x583440, param_1, 0u) & 0xffu;
     uint32_t uVar4 = (uint32_t)*(const uint16_t *)(param_1 + 8);
 
@@ -64,9 +64,8 @@ GAME_FN(0x58cfd0, CDECLCALL, uint32_t, sub_58cfd0, (uint8_t *param_1)) {
             do {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL_CDECL(0x5674e0, (uint32_t)(v & 0xfffu), uVar4) != 0) {
-                    uint32_t uVar3 = CALL_CDECL(0x5700f0, uVar7, 0xbu, (uint32_t)n,
-                                                (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
-                    CALL_CDECL(0x579310, uVar7, (uint32_t)n, uVar3);
+                    uint32_t uVar3 = CALL_CDECL(0x5700f0, uVar7, 0xbu, (uint32_t)n);
+                    CALL_CDECL(0x579310, uVar7, (uint32_t)n, uVar3, (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
                 p -= 4;

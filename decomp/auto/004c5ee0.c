@@ -1,6 +1,5 @@
 #include "../decomp.h"
 
-/* Blits a clipped rectangle with a transparent color key, using two different source-stepping modes. */
 typedef struct Surface {
     uint32_t unknown; /* 0x00 */
     uint32_t *pixels; /* 0x04 */
@@ -65,123 +64,143 @@ GAME_FN(0x4c5ee0, CDECLCALL, uint32_t, Blit_CopyKeyed_4c5ee0,
   uint32_t key, int32_t x, int32_t y, const void *src_rect, const void *size,
   const void *clip_rect))
 {
-    BlitSetup clip;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    BlitSetup *clip = (BlitSetup *)(frame + 0x1c);
 
-    if (CALL_CDECL(0x547180, dst, src, x, y, &clip, src_rect, size, clip_rect) != 0) {
+    if (CALL_CDECL(0x547180, dst, src, x, y, clip, src_rect, size, clip_rect) != 0) {
         return 1;
     }
 
-    int32_t src_stride = src->stride;
     int32_t dst_stride = dst->stride;
-    int32_t width = (int32_t)((uint32_t)clip.f1c - (uint32_t)clip.f14);
-    int32_t height = (int32_t)((uint32_t)clip.f20 - (uint32_t)clip.f18);
+    int32_t src_stride = src->stride;
+    int32_t clip_f14 = clip->f14;
+    *(int32_t *)(frame + 0x90) = dst_stride;
 
-    uint32_t src_off = (uint32_t)clip.f08 * (uint32_t)src_stride
-                     + (uint32_t)clip.f04 * 4u;
-    uint32_t dst_off = (uint32_t)clip.f18 * (uint32_t)dst_stride
-                     + (uint32_t)clip.f14 * 4u;
+    int32_t clip_f08 = clip->f08;
+    int32_t clip_f18 = clip->f18;
+    int32_t prod_src = clip_f08 * src_stride;
+    int32_t clip_f1c = clip->f1c;
+    int32_t width = clip_f1c - clip_f14;
+    int32_t clip_f20 = clip->f20;
+    int32_t height = clip_f20 - clip_f18;
+    int32_t prod_dst = clip_f18 * dst_stride;
+    *(int32_t *)(frame + 0x94) = prod_src;
+    int32_t clip_f04 = clip->f04;
+    *(int32_t *)(frame + 0x98) = src_stride;
 
-    uint8_t *sp = (uint8_t *)src->pixels + src_off;
-    uint8_t *dp = (uint8_t *)dst->pixels + dst_off;
+    uint32_t src_off = (uint32_t)prod_src + (uint32_t)clip_f04 * 4u;
+    uint32_t dst_off = (uint32_t)prod_dst + (uint32_t)clip_f14 * 4u;
+    uint8_t *src_ptr = (uint8_t *)((uint32_t)src->pixels + src_off);
+    uint8_t *dst_ptr = (uint8_t *)((uint32_t)dst->pixels + dst_off);
 
-    if (clip.flag != 0) {
-        int32_t rem = (int32_t)((uint32_t)width & 7u);
+    if (clip->flag != 0) {
         int32_t blocks = Blit_Sar3_4c5ee0(width);
-
-        int32_t src_adj = (int32_t)((uint32_t)clip.f04 - (uint32_t)clip.f0c
-                                   + (uint32_t)rem);
-        int32_t dst_adj = (int32_t)((uint32_t)rem - (uint32_t)width);
-        int32_t src_advance = (int32_t)((uint32_t)src_stride
-                                      + (uint32_t)src_adj * 4u);
-        int32_t dst_advance = (int32_t)((uint32_t)dst_stride
-                                      + (uint32_t)dst_adj * 4u);
+        int32_t rem = width & 7;
+        *(int32_t *)(frame + 0x94) = blocks;
+        int32_t clip_f0c = clip->f0c;
+        int32_t src_advance = src_stride + (clip_f04 - clip_f0c + rem) * 4;
+        int32_t dst_advance = dst_stride + (rem - width) * 4;
+        *(int32_t *)(frame + 0x8c) = rem;
+        *(int32_t *)(frame + 0x88) = src_advance;
+        *(int32_t *)(frame + 0x90) = dst_advance;
 
         if (height <= 0) {
             return 0;
         }
+        *(int32_t *)(frame + 0x98) = height;
 
         int32_t rows = height;
         do {
             int32_t b = blocks;
             if (b > 0) {
                 do {
-                    int32_t i;
+                    int i;
                     for (i = 0; i < 8; ++i) {
-                        uint32_t v = *(uint32_t *)(sp + (uint32_t)i * 4u);
+                        uint32_t v = *(uint32_t *)(src_ptr + (uint32_t)i * 4u);
                         if (v != key) {
-                            *(uint32_t *)(dp + (uint32_t)i * 4u) = v;
+                            *(uint32_t *)(dst_ptr + (uint32_t)i * 4u) = v;
                         }
                     }
-                    sp += 32;
-                    dp += 32;
+                    src_ptr += 32;
+                    dst_ptr += 32;
                     --b;
                 } while (b != 0);
             }
 
             if (rem > 0) {
-                int32_t i;
+                int i;
                 for (i = 0; i < rem; ++i) {
-                    uint32_t v = *(uint32_t *)(sp + (uint32_t)i * 4u);
+                    uint32_t v = *(uint32_t *)(src_ptr + (uint32_t)i * 4u);
                     if (v != key) {
-                        *(uint32_t *)(dp + (uint32_t)i * 4u) = v;
+                        *(uint32_t *)(dst_ptr + (uint32_t)i * 4u) = v;
                     }
                 }
             }
 
-            dp += dst_advance;
-            sp += src_advance;
+            dst_ptr += dst_advance;
+            src_ptr += src_advance;
             --rows;
+            *(int32_t *)(frame + 0x98) = rows;
         } while (rows != 0);
     } else {
-        int32_t v_acc = clip.f44;
-        int32_t h_base = clip.f34;
-        int32_t h_inc = clip.f38;
-        int32_t h_dec = clip.f3c;
-        uint32_t src_x_step = (uint32_t)clip.f40 * 4u;
-        int32_t v_inc = clip.f48;
-        int32_t v_dec = clip.f4c;
-        int32_t src_y_extra = (int32_t)((uint32_t)src_stride
-                                      * (uint32_t)clip.f50);
+        int32_t clip_f34 = clip->f34;
+        int32_t clip_f38 = clip->f38;
+        int32_t clip_f3c = clip->f3c;
+        int32_t clip_f40 = clip->f40;
+        int32_t clip_f44 = clip->f44;
+        int32_t clip_f48 = clip->f48;
+        int32_t clip_f4c = clip->f4c;
+        int32_t clip_f50 = clip->f50;
+
+        *(int32_t *)(frame + 0x80) = clip_f34;
+        *(int32_t *)(frame + 0x88) = clip_f48;
+        *(int32_t *)(frame + 0x78) = clip_f4c;
+        *(int32_t *)(frame + 0x94) = clip_f44;
 
         if (height <= 0) {
             return 0;
         }
+        *(int32_t *)(frame + 0x8c) = height;
 
+        int32_t src_x_step = clip_f40 * 4;
+        int32_t src_y_extra = src_stride * clip_f50;
         int32_t rows = height;
+        int32_t v_acc = clip_f44;
+
         do {
-            v_acc = (int32_t)((uint32_t)v_acc + (uint32_t)v_inc);
+            v_acc += clip_f48;
+            *(int32_t *)(frame + 0x94) = v_acc;
             if (v_acc >= 0) {
-                sp += src_stride;
-                v_acc = (int32_t)((uint32_t)v_acc - (uint32_t)v_dec);
+                src_ptr += src_stride;
+                v_acc -= clip_f4c;
+                *(int32_t *)(frame + 0x94) = v_acc;
             }
 
-            uint8_t *row_sp = sp;
-
+            uint8_t *row_sp = src_ptr;
             if (width > 0) {
-                uint8_t *d = dp;
-                int32_t h_acc = h_base;
+                uint8_t *d = dst_ptr;
+                int32_t h_acc = clip_f34;
                 int32_t count = width;
                 do {
-                    h_acc = (int32_t)((uint32_t)h_acc + (uint32_t)h_inc);
+                    h_acc += clip_f38;
                     if (h_acc >= 0) {
-                        sp += 4;
-                        h_acc = (int32_t)((uint32_t)h_acc - (uint32_t)h_dec);
+                        src_ptr += 4;
+                        h_acc -= clip_f3c;
                     }
-
-                    uint32_t v = *(uint32_t *)sp;
+                    uint32_t v = *(uint32_t *)src_ptr;
                     if (v != key) {
                         *(uint32_t *)d = v;
                     }
-
                     d += 4;
-                    sp += src_x_step;
+                    src_ptr += src_x_step;
                     --count;
                 } while (count != 0);
             }
 
-            sp = row_sp + src_y_extra;
-            dp += dst_stride;
+            src_ptr = row_sp + src_y_extra;
+            dst_ptr += dst_stride;
             --rows;
+            *(int32_t *)(frame + 0x8c) = rows;
         } while (rows != 0);
     }
 

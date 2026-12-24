@@ -18,28 +18,32 @@ GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
     uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7,
     uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11)) {
 
-    uint32_t dst_obj[4];
-    uint32_t slot;
+    uint8_t *gf = (uint8_t *)guest_frame();
+    uint32_t tmp[4] = {0, 0, 0, 0};
+    uint32_t slot = (uint32_t)tmp;
 
-    slot = (uint32_t)dst_obj;
-    CALL_THIS(0x448b00, (uint32_t)dst_obj, (uint32_t)&arg0);
-    CALL_THIS(0x482440, self, dst_obj[0], dst_obj[1], dst_obj[2], dst_obj[3], (uint32_t)&slot);
+    CALL_THIS(0x448b00, (uint32_t)tmp, (uint32_t)(gf + 0x20));
+    CALL_THIS(0x482440, self, tmp[0], tmp[1], tmp[2], tmp[3], (uint32_t)&slot);
 
-    uint32_t val5 = arg5;
-    uint32_t val9 = arg9;
-    uint32_t lpValueName = (val5 != 0) ? val5 : 0x5da40c;
+    uint32_t val9 = *(uint32_t *)(gf + 0x44);
+    uint32_t val5 = *(uint32_t *)(gf + 0x34);
+    uint32_t val10 = *(uint32_t *)(gf + 0x48);
+
     uint32_t lpData = (val9 != 0) ? val9 : 0x5da40c;
-    uint32_t cbData = arg10;
+    uint32_t lpValueName = (val5 != 0) ? val5 : 0x5da40c;
 
     uint32_t status = CALL_STD(GAME_VAR(uint32_t, 0x5da00c),
-                               slot, lpValueName, 0, 1, lpData, cbData);
+                               slot, lpValueName, 0, 1, lpData, val10);
 
-    ReleaseStringRef(arg1);
-    arg1 = 0;
-    arg2 = 0;
-    arg3 = 0;
-    ReleaseStringRef(val5);
-    ReleaseStringRef(val9);
+    uint32_t p1 = *(uint32_t *)(gf + 0x24);
+    ReleaseStringRef(p1);
+
+    *(uint32_t *)(gf + 0x24) = 0;
+    *(uint32_t *)(gf + 0x28) = 0;
+    *(uint32_t *)(gf + 0x2c) = 0;
+
+    if (val5 != 0) ReleaseStringRef(val5);
+    if (val9 != 0) ReleaseStringRef(val9);
 
     return status;
 }

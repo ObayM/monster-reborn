@@ -20,8 +20,8 @@ GAME_FN(0x588d30, CDECLCALL, uint32_t, Card_TriggerEffect_588d30, (CardEffectSta
         return 0;
     }
     uint32_t id = state->id;
-    uint32_t cardId = CALL_CDECL(0x4022e0, id, 0);
+    uint32_t cardId = CALL_CDECL(0x4022e0, id);
     uint32_t bit2 = state->side & 1;
-    uint32_t r = CALL_CDECL(0x40c940, bit2, 5, cardId & 0xffff);
+    uint32_t r = CALL_CDECL(0x40c940, bit2, 5, cardId & 0xffff, 0);
     return r & 0xffff0000;
 }

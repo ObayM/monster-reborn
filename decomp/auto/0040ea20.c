@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* tears down a shared-reference pointer: unlinks from the sharing ring or deletes the sole object, then switches vtables */
+/* releases a shared reference: unlinks from the ring or deletes the sole object, then switches vtables */
 typedef struct SharedRef SharedRef;
 struct SharedRef {
     void **vtbl;     /* 0x00 */
@@ -10,22 +10,27 @@ struct SharedRef {
 };
 _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
-GAME_FN(0x40ea20, THISCALL, void, SharedRef_Destroy_40ea20, (SharedRef *self)) {
-    SharedRef *puVar1;
-    self->vtbl = (void **)0x5da558;
-    puVar1 = self->next;
-    if (puVar1 != NULL) {
-        if (puVar1 == self) {
-            if (self->obj != NULL) {
-                CALL_THIS(((uint32_t *)*self->obj)[1], self->obj, 1);
+GAME_FN(0x40ea20, THISCALL, void, SharedRef_Release_40ea20, (SharedRef *self)) {
+    uint32_t s = (uint32_t)self;
+    *(volatile uint32_t *)(s + 0x00) = 0x5da558u;
+    uint32_t next = *(volatile uint32_t *)(s + 0x08);
+    if (next != 0) {
+        if (next == s) {
+            uint32_t obj = *(volatile uint32_t *)(s + 0x04);
+            if (obj != 0) {
+                uint32_t vtbl = *(volatile uint32_t *)(obj + 0x00);
+                CALL_THIS(*(volatile uint32_t *)(vtbl + 0x04), obj, 1);
             }
         } else {
-            puVar1->prev = self->prev;
-            self->prev->next = puVar1;
+            uint32_t prev1 = *(volatile uint32_t *)(s + 0x0c);
+            *(volatile uint32_t *)(next + 0x0c) = prev1;
+            uint32_t prev2 = *(volatile uint32_t *)(s + 0x0c);
+            uint32_t next2 = *(volatile uint32_t *)(s + 0x08);
+            *(volatile uint32_t *)(prev2 + 0x08) = next2;
         }
-        self->prev = NULL;
-        self->next = NULL;
+        *(volatile uint32_t *)(s + 0x0c) = 0;
+        *(volatile uint32_t *)(s + 0x08) = 0;
     }
-    self->obj = NULL;
-    self->vtbl = (void **)0x5da448;
+    *(volatile uint32_t *)(s + 0x04) = 0;
+    *(volatile uint32_t *)(s + 0x00) = 0x5da448u;
 }

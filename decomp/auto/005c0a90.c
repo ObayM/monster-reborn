@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* schedules a step/rate for a stream object: stores a count at +0x10 and a per-step delta at +0x14, or calls 0x5c0b10 if the volume is at or below -5000 */
-GAME_FN(0x5c0a90, CDECLCALL, uint32_t, sub_5c0a90, (int32_t *pp, int32_t *pn)) {
+GAME_FN(0x5c0a90, CDECLCALL, uint8_t, sub_5c0a90, (int32_t *pp, int32_t *pn)) {
     uint32_t obj = (uint32_t)*pp;
     int32_t n = *pn;
     if (obj == 0) {

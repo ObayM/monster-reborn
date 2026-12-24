@@ -10,7 +10,7 @@ _Static_assert(offsetof(StateObj_5904b0, value) == 0 && offsetof(StateObj_5904b0
                offsetof(StateObj_5904b0, flags) == 4, "StateObj_5904b0");
 
 /* dispatches on a global state byte, updates game globals, and returns the next state */
-GAME_FN(0x5904b0, CDECLCALL, uint32_t, sub_5904b0, (StateObj_5904b0 *self)) {
+GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
     if ((self->flags & 4) != 0) {
         return 0;
     }
@@ -30,15 +30,15 @@ GAME_FN(0x5904b0, CDECLCALL, uint32_t, sub_5904b0, (StateObj_5904b0 *self)) {
         uint32_t p;
         b = (uint8_t)CALL_CDECL(0x56a030, (uint32_t)(self->flag & 1));
         GAME_VAR(uint8_t, 0xa55c8b) = b;
-        p = CALL_CDECL(0x40cab0, 1, 0, 0xc, (uint32_t)(self->flag & 1));
-        CALL_CDECL(0x5adb10, (uint32_t)(self->flag & 1), p);
+        p = CALL_CDECL(0x40cab0);
+        CALL_CDECL(0x5adb10, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, (uint32_t)(self->flag & 1));
         return 0x7a;
     }
 
     case 0x7d: {
         uint32_t v;
-        v = CALL_CDECL(0x4022e0, (uint32_t)self->value, 0);
-        CALL_CDECL(0x40c940, (uint32_t)(self->flag & 1), 6, v);
+        v = CALL_CDECL(0x4022e0, (uint32_t)self->value);
+        CALL_CDECL(0x40c940, (uint32_t)(self->flag & 1), 6, v, 0);
         return 0x7c;
     }
 
@@ -47,8 +47,8 @@ GAME_FN(0x5904b0, CDECLCALL, uint32_t, sub_5904b0, (StateObj_5904b0 *self)) {
             if (CALL_CDECL(0x56a000, (uint32_t)(self->flag & 1)) != 0) {
                 uint32_t v;
                 uint32_t r;
-                v = CALL_CDECL(0x4022e0, (uint32_t)self->value, 0);
-                r = CALL_CDECL(0x599e30, (uint32_t)(self->flag & 1), v);
+                v = CALL_CDECL(0x4022e0, (uint32_t)self->value);
+                r = CALL_CDECL(0x599e30, (uint32_t)(self->flag & 1), v, 0);
                 if (r != 0) {
                     uint32_t f;
                     uint32_t g;

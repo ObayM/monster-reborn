@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a slot/table entry and triggers an action through 0x574810 */
-GAME_FN(0x588ae0, CDECLCALL, uint32_t, sub_588ae0, (uint8_t *arg)) {
+GAME_FN(0x588ae0, CDECLCALL, uint16_t, sub_588ae0, (uint8_t *arg)) {
     uint8_t *slot;
     uint32_t ebx, ecx, idx, bit, word, res;
 

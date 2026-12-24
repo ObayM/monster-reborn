@@ -1,9 +1,12 @@
 #include "../decomp.h"
 
-/* if enabled, destroy the owned object through its vtable[0] (deleting destructor) */
+/* if the flag byte is set and the owned object pointer is non-null, call its vtable[0] with arg 1 */
 GAME_FN(0x55d560, THISCALL, void, sub_55d560, (char *self)) {
-    if (*self != '\0' && *(void **)(self + 4) != 0) {
-        void *obj = *(void **)(self + 4);
-        CALL_THIS(((uint32_t *)obj)[0], obj, 1);
+    if (*self != '\0') {
+        uint32_t obj = *(uint32_t *)(self + 4);
+        if (obj != 0) {
+            uint32_t vtbl = *(uint32_t *)obj;
+            CALL_THIS(*(uint32_t *)vtbl, obj, 1);
+        }
     }
 }

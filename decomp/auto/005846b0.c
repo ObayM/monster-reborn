@@ -8,7 +8,7 @@ typedef struct {
 } StepArg_5846b0;
 _Static_assert(offsetof(StepArg_5846b0, w0) == 0 && offsetof(StepArg_5846b0, w1) == 2 && offsetof(StepArg_5846b0, b4) == 4, "StepArg_5846b0");
 
-GAME_FN(0x5846b0, CDECLCALL, uint32_t, sub_5846b0, (StepArg_5846b0 *param_1, uint32_t param_2)) {
+GAME_FN(0x5846b0, CDECLCALL, uint16_t, sub_5846b0, (StepArg_5846b0 *param_1, uint32_t param_2)) {
     if ((param_1->b4 & 4) != 0)
         return 0;
 
@@ -26,17 +26,16 @@ GAME_FN(0x5846b0, CDECLCALL, uint32_t, sub_5846b0, (StepArg_5846b0 *param_1, uin
         if (r == 1) {
             r = CALL_CDECL(0x40cab0);
             r = CALL_CDECL(0x56d100, (uint32_t)(param_1->w1 & 1u), r);
-            r = CALL_CDECL(0x40cab0, 1, 1, 0xb, r);
-            CALL_CDECL(0x5adb10, (uint32_t)(param_1->w1 & 1u), r);
+            CALL_CDECL(0x5adb10, (uint32_t)(param_1->w1 & 1u), CALL_CDECL(0x40cab0), 1, 1, 0xb, r);
         } else if (r == 2) {
-            r = CALL_CDECL(0x40cab0, 1, 1, 0xd, (uint32_t)(param_1->w1 & 1u));
-            CALL_CDECL(0x5adb10, (uint32_t)(param_1->w1 & 1u), r);
+            r = CALL_CDECL(0x40cab0);
+            CALL_CDECL(0x5adb10, (uint32_t)(param_1->w1 & 1u), r, 1, 1, 0xd, (uint32_t)(param_1->w1 & 1u));
         }
         return 0x7d;
     }
     case 0x7f: {
-        uint32_t v = CALL_CDECL(0x4022e0, (uint32_t)param_1->w0, 0);
-        CALL_CDECL(0x40c940, (uint32_t)(param_1->w1 & 1u), 6, v & 0xffffu);
+        uint32_t v = CALL_CDECL(0x4022e0, (uint32_t)param_1->w0);
+        CALL_CDECL(0x40c940, (uint32_t)(param_1->w1 & 1u), 6, v & 0xffffu, 0);
         return 0x7e;
     }
     case 0x80:

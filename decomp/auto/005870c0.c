@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks an object's flags/state and either applies its action to the tables or posts an event */
-GAME_FN(0x5870c0, CDECLCALL, uint32_t, sub_5870c0, (uint8_t *p))
+GAME_FN(0x5870c0, CDECLCALL, uint16_t, sub_5870c0, (uint8_t *p))
 {
     uint16_t w;
     uint8_t g;

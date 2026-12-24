@@ -1,14 +1,15 @@
 #include "../decomp.h"
 
-/* string assign from (ptr,len,extra) with refcounted shared buffer (byte at ptr-1 is refcount), clamped to max length */
+/* assigns a refcounted string buffer to *this, sharing the source buffer when possible */
 GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_t a0, uint8_t *src, uint32_t len, uint32_t extra)) {
     uint32_t maxlen = GAME_VAR(uint32_t, 0x5da354);
     uint32_t n = len;
-    uint32_t cnt;
-    if (maxlen < n) n = maxlen;
-    cnt = maxlen;
+    uint32_t cnt = maxlen;
+    (void)a0;
 
-    if ((uint32_t *)self == &a0) {
+    if (maxlen < n) n = maxlen;
+
+    if ((uint32_t *)self == (uint32_t *)((uint8_t *)guest_frame() + 0x20)) {
         if (self[2] < n) {
             CALL_CDECL(0x5c1d02);
         }

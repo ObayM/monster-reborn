@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks a flag and global mode, then calls a handler with a value derived from the object */
-GAME_FN(0x589e60, CDECLCALL, uint32_t, sub_589e60_589e60, (uint8_t *p)) {
+GAME_FN(0x589e60, CDECLCALL, uint16_t, sub_589e60_589e60, (uint8_t *p)) {
     uint16_t w;
     uint32_t ecx;
     uint32_t eax;

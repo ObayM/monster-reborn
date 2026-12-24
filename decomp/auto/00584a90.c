@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a card/side pair and posts card and aura events for the slots involved; returns 0 */
-GAME_FN(0x584a90, CDECLCALL, uint32_t, sub_584a90, (uint16_t *param)) {
+GAME_FN(0x584a90, CDECLCALL, uint16_t, sub_584a90, (uint16_t *param)) {
     const uint8_t *base = (const uint8_t *)0xa55d74;
     uint32_t w0 = *(const uint16_t *)param;
     uint32_t w1 = *(const uint16_t *)((const uint8_t *)param + 2);

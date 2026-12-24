@@ -1,13 +1,29 @@
 #include "../decomp.h"
 
-/* sets flag at slot[idx] from (arg != 0), formats "%2d" into a 16-byte buffer, then calls a method with that buffer + arg */
-GAME_FN(0x46ca60, THISCALL, uint32_t, sub_46ca60_46ca60, (uint8_t *self, int32_t idx, uint32_t val)) {
-    struct { uint32_t w[4]; uint32_t v; } s;
-    uint32_t slot;
-    uint8_t *esi = self + idx * 0xd8;
-    s.v = val;
-    slot = (uint32_t)(uintptr_t)s.w;
-    FIELD(uint8_t, esi, 0x3cec) = (val != 0) ? 1 : 0;
-    CALL_THIS(0x40e960, s.w, 0x5ec404, &slot);
-    return CALL_THIS(0x46fc10, esi + 0x3ce8, s.w[0], s.w[1], s.w[2], s.w[3], s.v);
+/* constructs a 16-byte temporary string in the real outgoing stack slot, then passes it plus val to a method */
+GAME_FN(0x46ca60, THISCALL, uint32_t, sub_46ca60_46ca60, (uint8_t *self, uint32_t idx, uint32_t val)) {
+    uint32_t byval[5];
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint8_t *buf = (uint8_t *)byval;
+    uint8_t *val_slot = ((uint8_t *)byval + 16);
+    uint8_t *arg2_slot = frame + 0x10;
+    uint32_t saved_val = val;
+    uint32_t saved_idx = idx;
+    uint32_t esi_addr;
+
+    *(uint32_t *)val_slot = saved_val;
+
+    esi_addr = (uint32_t)(uintptr_t)self + saved_idx * 0xd8u;
+    *(uint32_t *)arg2_slot = (uint32_t)(uintptr_t)buf;
+    *(uint8_t *)(uintptr_t)(esi_addr + 0x3cecu) = (saved_val != 0) ? 1 : 0;
+
+    CALL_THIS(0x40e960, (uint32_t)(uintptr_t)buf, 0x5ec404, (uint32_t)(uintptr_t)arg2_slot);
+
+    {
+        uint32_t *w = (uint32_t *)buf;
+        uint32_t last = *(uint32_t *)val_slot;
+        return CALL_THIS(0x46fc10,
+                         (uint32_t)(uintptr_t)(esi_addr + 0x3ce8u),
+                         w[0], w[1], w[2], w[3], last);
+    }
 }

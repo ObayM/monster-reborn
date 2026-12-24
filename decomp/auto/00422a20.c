@@ -1,19 +1,20 @@
 #include "../decomp.h"
 
-/* draws a rotated, scaled quad of a surface: builds dest/src quads and calls the blit routine at 0x5203c0 */
+/* draws a rotated, scaled quad: builds dest/src quads and calls the blit routine at 0x5203c0 */
 GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated_422a20, (void *target, void *obj, int32_t x, int32_t y, uint32_t angle, int32_t sw, int32_t sh, uint32_t a8)) {
-    int32_t out0, out1;
+    int32_t out[2] = {0, 0};
     int32_t dst[8];
     int32_t src[8];
-    int32_t w, h, s, c;
+    int32_t w, h, c, s;
     uint32_t vt = FIELD(uint32_t, obj, 0);
 
-    CALL_THIS(FIELD(uint32_t, vt, 0x38), obj, &out0, &out1);
+    CALL_THIS(FIELD(uint32_t, vt, 0x38), obj, &out[0], &out[1]);
     if (sw == 0 || sh == 0) {
         return 0;
     }
-    w = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), out0 - 1, sw, 0x10000);
-    h = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), out1 - 1, sh, 0x10000);
+    w = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), out[0] - 1, sw, 0x10000);
+    h = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), out[1] - 1, sh, 0x10000);
+    *(int32_t *)((uint8_t *)guest_frame() + 0x70) = h;
     if (w == 0 || h == 0) {
         return 0;
     }

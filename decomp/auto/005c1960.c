@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates a countdown/step value from a global object's virtual getters; always returns 1 */
-GAME_FN(0x5c1960, CDECLCALL, uint32_t, sub_5c1960, (int32_t *param_1)) {
+GAME_FN(0x5c1960, CDECLCALL, uint8_t, sub_5c1960, (int32_t *param_1)) {
     int32_t n = *param_1;
     uint32_t *obj = GAME_VAR(uint32_t *, 0xa538ac);
     int32_t v;

@@ -25,7 +25,9 @@ _Static_assert(offsetof(GameObj43f630, field_10) == 0x10 &&
                offsetof(GameObj43f630, field_10e) == 0x10e, "GameObj43f630");
 
 GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
-    uint32_t locals[2] = {0, 0};
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t *p0 = (uint32_t *)(frame + 4);
+    uint32_t *p1 = (uint32_t *)(frame + 8);
     uint32_t vt;
     uint8_t *obj;
 
@@ -40,9 +42,9 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
     if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) != 0 ||
         (uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) != 0) {
         vt = self->vtbl_e8;
-        CALL_THIS(((uint32_t *)vt)[4], obj, &locals[0], &locals[1]);
+        CALL_THIS(((uint32_t *)vt)[4], obj, p0, p1);
         CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), self->field_20,
-                  self->field_1c + locals[0], locals[1] + self->field_20);
+                  self->field_1c + *p0, *p1 + self->field_20);
         CALL_CDECL(0x44ef40, 0);
     }
 

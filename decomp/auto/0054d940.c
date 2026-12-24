@@ -1,76 +1,61 @@
 #include "../decomp.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtbl;       /* 0x00 */
-    uint32_t obj;        /* 0x04 */
-    SharedRef *next;     /* 0x08 */
-    SharedRef *prev;     /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, obj) == 4 &&
-               offsetof(SharedRef, next) == 8 &&
-               offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
-/* constructs a shared-reference node at the supplied storage and links it with the temporary sentinel */
+/* builds a shared-reference node in caller storage and links it with a temporary sentinel */
 GAME_FN(0x54d940, THISCALL, uint32_t, SharedRef_BuildInto_54d940, (uint32_t self, uint32_t outAddr)) {
-    uint32_t a = ORIG_STACK(uint32_t, 0x4);
-    uint32_t b = ORIG_STACK(uint32_t, 0x8);
-    uint32_t flag = 0;
-    SharedRef sentinel;
-    SharedRef *out = (SharedRef *)outAddr;
-    SharedRef *next;
-    uint32_t obj;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t out;
+    uint32_t next, obj, prev, vtbl;
+    uint32_t s8, s4, n2;
 
-    obj = CALL_CDECL(0x54d760);
-    sentinel.obj = obj;
-    sentinel.vtbl = 0x5da700;
-    sentinel.prev = &sentinel;
-    sentinel.next = &sentinel;
+    *(uint32_t *)(frame + 0x0c) = 0;
+    *(uint32_t *)(frame + 0x14) = CALL_CDECL(0x54d760);
+    *(uint32_t *)(frame + 0x10) = 0x5da700;
+    *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x10);
+    *(uint32_t *)(frame + 0x18) = (uint32_t)(frame + 0x10);
 
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)self + 0x38), self, (uint32_t)&b, (uint32_t)&a);
+    vtbl = *(uint32_t *)self;
+    CALL_THIS(*(uint32_t *)(vtbl + 0x38), self, (uint32_t)(frame + 0x8), (uint32_t)(frame + 0x4));
 
-    obj = sentinel.obj;
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x68), obj, b, a, 0);
+    obj = *(uint32_t *)(frame + 0x14);
+    s8 = *(uint32_t *)(frame + 0x8);
+    s4 = *(uint32_t *)(frame + 0x4);
+    CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x68), obj, s8, s4, 0);
 
-    obj = sentinel.obj;
+    obj = *(uint32_t *)(frame + 0x14);
     CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0xc), obj, self, 0, 0, 0, 0, 0);
 
-    next = sentinel.next;
-    out->vtbl = 0x5da700;
-    if (next != (SharedRef *)0) {
-        SharedRef *prev;
-        out->next = &sentinel;
-        prev = sentinel.prev;
-        out->prev = prev;
-        prev->next = out;
-        next = sentinel.next;
-        sentinel.prev = out;
+    out = outAddr;
+    next = *(uint32_t *)(frame + 0x18);
+    *(uint32_t *)(out + 0x0) = 0x5da700;
+    if (next != 0) {
+        *(uint32_t *)(out + 0x8) = (uint32_t)(frame + 0x10);
+        prev = *(uint32_t *)(frame + 0x1c);
+        *(uint32_t *)(out + 0xc) = prev;
+        *(uint32_t *)(prev + 0x8) = out;
+        next = *(uint32_t *)(frame + 0x18);
+        *(uint32_t *)(frame + 0x1c) = out;
     } else {
-        out->next = (SharedRef *)0;
-        out->prev = (SharedRef *)0;
+        *(uint32_t *)(out + 0x8) = 0;
+        *(uint32_t *)(out + 0xc) = 0;
     }
 
-    obj = sentinel.obj;
-    flag = 1;
-    out->obj = obj;
-    sentinel.vtbl = 0x5da700;
+    obj = *(uint32_t *)(frame + 0x14);
+    *(uint32_t *)(frame + 0x0c) = 1;
+    *(uint32_t *)(out + 0x4) = obj;
+    *(uint32_t *)(frame + 0x10) = 0x5da700;
 
-    if (next == (SharedRef *)0) {
-        return (uint32_t)out;
-    }
-    if (next == &sentinel) {
-        if (obj != 0) {
-            CALL_THIS(*(uint32_t *)obj, obj, 1);
+    if (next != 0) {
+        if (next == (uint32_t)(frame + 0x10)) {
+            if (obj != 0) {
+                CALL_THIS(*(uint32_t *)(*(uint32_t *)obj), obj, 1);
+            }
+        } else {
+            prev = *(uint32_t *)(frame + 0x1c);
+            *(uint32_t *)(next + 0xc) = prev;
+            prev = *(uint32_t *)(frame + 0x1c);
+            n2 = *(uint32_t *)(frame + 0x18);
+            *(uint32_t *)(prev + 0x8) = n2;
         }
-        return (uint32_t)out;
     }
-
-    {
-        SharedRef *ecx = sentinel.prev;
-        next->prev = ecx;
-        SharedRef *edx = sentinel.prev;
-        SharedRef *eax = sentinel.next;
-        edx->next = eax;
-    }
-    return (uint32_t)out;
+    return out;
 }

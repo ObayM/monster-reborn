@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Decodes a table entry and conditionally invokes BitFlag_Test_577880; returns zero in the low 16 bits. */
-GAME_FN(0x5885a0, CDECLCALL, uint32_t, sub_5885a0, (uint8_t *base)) {
+GAME_FN(0x5885a0, CDECLCALL, uint16_t, sub_5885a0, (uint8_t *base)) {
     if ((base[4] & 4) != 0) {
         return 0;
     }

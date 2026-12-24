@@ -11,7 +11,7 @@ _Static_assert(offsetof(Ctx591760, word0) == 0 &&
                offsetof(Ctx591760, flag2) == 2 &&
                offsetof(Ctx591760, flags4) == 4, "Ctx591760");
 
-GAME_FN(0x591760, CDECLCALL, uint32_t, sub_591760, (Ctx591760 *ctx, uint32_t param_2)) {
+GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t param_2)) {
     if ((ctx->flags4 & 4) != 0) {
         return 0;
     }
@@ -39,8 +39,8 @@ GAME_FN(0x591760, CDECLCALL, uint32_t, sub_591760, (Ctx591760 *ctx, uint32_t par
         return 0;
     }
     case 0x7e: {
-        uint32_t v = CALL_CDECL(0x4022e0, (uint32_t)ctx->word0, 0) & 0xffffu;
-        CALL_CDECL(0x40c940, (uint32_t)(ctx->flag2 & 1), 9, v);
+        uint32_t v = CALL_CDECL(0x4022e0, (uint32_t)ctx->word0) & 0xffffu;
+        CALL_CDECL(0x40c940, (uint32_t)(ctx->flag2 & 1), 9, v, 0);
         return 0x7d;
     }
     case 0x80: {

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* updates//spawns object positions for the current state value and queues sprite draws */
+/* updates state-driven sprite entries and queues their draw calls */
 typedef struct Obj4514b0 {
     uint8_t pad0[4];                /* 0x00 */
     volatile uint8_t flag;          /* 0x04 */
@@ -27,78 +27,105 @@ _Static_assert(offsetof(Obj4514b0, flag) == 0x04
     && offsetof(Obj4514b0, arr80) == 0x80, "Obj4514b0");
 
 GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)) {
-    int32_t L0 = 0, L1 = 0, L2 = 0;
-
+    uint8_t *gf = (uint8_t *)guest_frame();
+    int32_t *slot10 = (int32_t *)(gf + 0x10);
+    int32_t *slot14 = (int32_t *)(gf + 0x14);
+    int32_t *slot18 = (int32_t *)(gf + 0x18);
     int32_t v = self->state;
+
     if (v >= 0x20 && v < 0x90) {
         int32_t t = v + 0x60;
-        int32_t sc = t << 8;
-        int32_t flag = (t > 0xff) ? 0xff : t;
-        uint32_t *vt70 = *(uint32_t **)self->obj70;
-        L0 = 1;
-        CALL_THIS(vt70[0], self->obj70, &L0);
-        int32_t i0 = L0;
+        uint32_t sc = (uint32_t)t << 8;
+        int32_t flag = t;
+        if (flag > 0xff) flag = 0xff;
+
+        *slot10 = 1;
+        void *obj = self->obj70;
+        uint32_t *vt70 = *(uint32_t **)obj;
+        CALL_THIS(vt70[0], obj, slot10);
+
+        uint32_t idx = (uint32_t)*slot10;
+        uint8_t *base20 = (uint8_t *)self + 0x20;
         uint32_t *vt20 = self->vtbl20;
-        CALL_THIS(vt20[2], (uint8_t *)self + 0x20, (uint32_t)i0, 0xffffffffu);
-        i0 = L0;
-        self->arr48[i0] = 0;
-        uint32_t a2 = *(uint32_t *)(self->arr80 + i0 * 8 + 4);
-        int32_t px = self->x;
-        int32_t py = self->y;
-        CALL_CDECL(0x422c00, param2, a2, px, py, 0, sc, sc, flag);
+        CALL_THIS(vt20[2], base20, idx, 0xffffffffu);
+
+        idx = (uint32_t)*slot10;
+        self->arr48[idx] = 0;
+        int32_t xv = self->x;
+        int32_t yv = self->y;
+        uint8_t *arr80p = self->arr80;
+        uint32_t a2 = *(uint32_t *)(arr80p + idx * 8u + 4u);
+        CALL_CDECL(0x422c00, param2, a2, xv, yv, 0u, sc, sc, flag);
     }
 
     v = self->state;
     if (v >= 0x80 && v < 0xd0) {
         int32_t t5 = v * 5 - 0x280;
-        int32_t idx = ((t5 + ((t5 >> 31) & 0x3f)) >> 6) + 2;
-        if (idx >= 7) return;
-        L0 = idx;
-        uint32_t *vt70 = *(uint32_t **)self->obj70;
-        CALL_THIS(vt70[0], self->obj70, &L0);
-        int32_t i0 = L0;
+        int32_t idx_s = ((t5 + ((t5 >> 31) & 0x3f)) >> 6) + 2;
+        if (idx_s >= 7) return;
+
+        *slot10 = idx_s;
+        void *obj = self->obj70;
+        uint32_t *vt70 = *(uint32_t **)obj;
+        CALL_THIS(vt70[0], obj, slot10);
+
+        uint32_t idx = (uint32_t)*slot10;
+        uint8_t *base20 = (uint8_t *)self + 0x20;
         uint32_t *vt20 = self->vtbl20;
-        CALL_THIS(vt20[2], (uint8_t *)self + 0x20, (uint32_t)i0, 0xffffffffu);
-        i0 = L0;
-        self->arr48[i0] = 0;
-        uint32_t pi = *(uint32_t *)(self->arr80 + i0 * 8 + 4);
+        CALL_THIS(vt20[2], base20, idx, 0xffffffffu);
+
+        idx = (uint32_t)*slot10;
+        self->arr48[idx] = 0;
+        uint8_t *arr80p = self->arr80;
+        uint32_t pi = *(uint32_t *)(arr80p + idx * 8u + 4u);
         uint32_t *pvt = *(uint32_t **)pi;
-        CALL_THIS(pvt[14], pi, &L2, &L1);
-        int32_t l1 = L1;
-        int32_t sy = self->y;
-        int32_t ha = (l1 - (l1 >> 31)) >> 1;
-        int32_t ycenter = sy - ha;
-        int32_t l2 = L2;
-        int32_t sx = self->x;
-        int32_t hb = (l2 - (l2 >> 31)) >> 1;
-        int32_t xcenter = sx - hb;
+        CALL_THIS(pvt[14], pi, slot18, slot14);
+
+        int32_t l1 = *slot14;
+        int32_t yv = self->y;
+        int32_t half_y = (l1 - (l1 >> 31)) >> 1;
+        int32_t ycenter = yv - half_y;
+
+        int32_t l2 = *slot18;
+        int32_t xv = self->x;
+        int32_t half_x = (l2 - (l2 >> 31)) >> 1;
+        int32_t xcenter = xv - half_x;
+
         uint32_t *p2vt = *(uint32_t **)param2;
-        CALL_THIS(p2vt[10], param2, pi, xcenter, ycenter, 0, 0, 0);
+        CALL_THIS(p2vt[10], param2, pi, (uint32_t)xcenter, (uint32_t)ycenter, 0u, 0u, 0u);
     }
 
     v = self->state;
-    L2 = v;
+    *slot18 = v;
     if (v >= 0xd0) {
         self->flag = 0;
     }
     if (v >= 0x80) return;
 
     {
-        int32_t sc = (v + 0x80) << 8;
-        uint32_t tabidx = (uint32_t)(v - 0x40) & 0x1ff;
-        int32_t val = (*(int32_t *)(0xa52ee8 + tabidx * 4)) >> 8;
+        uint32_t sc = ((uint32_t)v + 0x80u) << 8;
+        uint32_t tabidx = (((uint32_t)v) - 0x40u) & 0x1ffu;
+        int32_t val = *(int32_t *)(0xa52ee8u + tabidx * 4u);
+        val = val >> 8;
         if (val > 0xff) val = 0xff;
-        L0 = 0;
-        uint32_t *vt70 = *(uint32_t **)self->obj70;
-        CALL_THIS(vt70[0], self->obj70, &L0);
-        int32_t i0 = L0;
+
+        *slot10 = 0;
+        void *obj = self->obj70;
+        uint32_t *vt70 = *(uint32_t **)obj;
+        CALL_THIS(vt70[0], obj, slot10);
+
+        uint32_t idx = (uint32_t)*slot10;
+        uint8_t *base20 = (uint8_t *)self + 0x20;
         uint32_t *vt20 = self->vtbl20;
-        CALL_THIS(vt20[2], (uint8_t *)self + 0x20, (uint32_t)i0, 0xffffffffu);
-        i0 = L0;
-        self->arr48[i0] = 0;
-        uint32_t a2 = *(uint32_t *)(self->arr80 + i0 * 8 + 4);
-        int32_t px = self->x;
-        int32_t py = self->y;
-        CALL_CDECL(0x422c00, param2, a2, px, py, v, sc, sc, val);
+        CALL_THIS(vt20[2], base20, idx, 0xffffffffu);
+
+        idx = (uint32_t)*slot10;
+        int32_t angle = *slot18;
+        self->arr48[idx] = 0;
+        int32_t xv = self->x;
+        int32_t yv = self->y;
+        uint8_t *arr80p = self->arr80;
+        uint32_t a2 = *(uint32_t *)(arr80p + idx * 8u + 4u);
+        CALL_CDECL(0x422c00, param2, a2, xv, yv, (uint32_t)angle, sc, sc, val);
     }
 }

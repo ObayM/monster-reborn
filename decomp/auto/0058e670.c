@@ -1,0 +1,60 @@
+#include "../decomp.h"
+
+/* Handles mode-dependent player flag updates and returns the masked call result. */
+GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
+    uint32_t side;
+    uint32_t mode;
+    uint32_t r;
+    uint32_t t;
+
+    if ((self[4] & 4) == 0) {
+        mode = *(volatile uint8_t *)&GAME_VAR(uint8_t, 0xa55c8a);
+        if (mode >= 0x7cu && mode <= 0x80u) {
+            if (mode == 0x7cu) {
+                CALL_CDECL(0x579890);
+                goto default_path;
+            }
+
+            if (mode == 0x80u) {
+                side = (*(volatile uint8_t *)(self + 2)) & 1u;
+                r = CALL_CDECL(0x56a000, side);
+                if ((int32_t)r < 4) {
+                    return r & 0xffff0000u;
+                }
+
+                side = (*(volatile uint8_t *)(self + 2)) & 1u;
+                t = CALL_CDECL(0x570b40, side);
+                if (t == 0) {
+                    return 0;
+                }
+
+                side = (*(volatile uint8_t *)(self + 2)) & 1u;
+                if ((*(volatile uint32_t *)&GAME_VAR(uint32_t, 0xa56430u + side * 0xd44u)
+                     & 0x10000u) != 0) {
+                    return 0;
+                }
+
+                CALL_CDECL(0x579810);
+            }
+
+            side = (*(volatile uint8_t *)(self + 2)) & 1u;
+            t = CALL_CDECL(0x56a000, side);
+            if (t != 0) {
+                r = CALL_CDECL(0x402460, 0x782u);
+                side = (*(volatile uint8_t *)(self + 2)) & 1u;
+                *(uint32_t *)((uint8_t *)guest_frame() + 0x8) =
+                    (side << 12) | (r & 0xfffu);
+                CALL_CDECL(0x5ada20, side, (uint8_t *)guest_frame() + 0x8,
+                           1u, 1u, 1u, 0u, 0u);
+                return (uint32_t)(*(volatile uint8_t *)&GAME_VAR(uint8_t, 0xa55c8a)) - 1u;
+            }
+        }
+    }
+
+default_path:
+    side = (*(volatile uint8_t *)(self + 2)) & 1u;
+    CALL_CDECL(0x579930, side, 0x14u, 1u);
+    side = (*(volatile uint8_t *)(self + 2)) & 1u;
+    r = CALL_CDECL(0x579930, side, 0x15u, 1u);
+    return r & 0xffff0000u;
+}

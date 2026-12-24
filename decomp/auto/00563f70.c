@@ -4,7 +4,9 @@
 GAME_FN(0x563f70, THISCALL, int32_t, sub_563f70, (uint8_t *self, int32_t param_2))
 {
     uint8_t *p = self;
-    uint32_t ctx = (uint32_t)self;
+    uint32_t *local_slot = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
+
+    *local_slot = (uint32_t)self;
 
     FIELD(uint32_t, p, 0x80) = FIELD(uint32_t, p, 0x10);
     FIELD(uint32_t, p, 0x84) = FIELD(uint32_t, p, 0x14);
@@ -34,7 +36,7 @@ GAME_FN(0x563f70, THISCALL, int32_t, sub_563f70, (uint8_t *self, int32_t param_2
 
     if ((int32_t)CALL_THIS(0x563120, p + 0x7c) < param_2) {
         for (;;) {
-            if ((int32_t)CALL_THIS(0x5641f0, self, &ctx) == 3)
+            if ((int32_t)CALL_THIS(0x5641f0, self, local_slot) == 3)
                 return 1;
             if (!((int32_t)CALL_THIS(0x563120, p + 0x7c) < param_2))
                 break;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a bitmask from indexed lookups and applies it via sub_576940 when the field at +4 has type 0x6000 */
-GAME_FN(0x588640, CDECLCALL, uint32_t, sub_588640_588640, (uint8_t *base)) {
+GAME_FN(0x588640, CDECLCALL, uint16_t, sub_588640_588640, (uint8_t *base)) {
     uint8_t *p = base;
     uint16_t flags = *(uint16_t *)(p + 4);
     if ((flags & 4) != 0 || (flags & 0xe000) != 0x6000)

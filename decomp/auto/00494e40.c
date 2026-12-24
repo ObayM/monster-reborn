@@ -1,63 +1,66 @@
 #include "../decomp.h"
 
-/* Reassigns a linked node, invokes a virtual handler with a temporary node, then removes a temporary sentinel. */
+/* Copies a list node into self, passes a temporary node by value to a virtual handler, then cleans up. */
 GAME_FN(0x494e40, THISCALL, void, sub_494e40, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
-    uint8_t *D = self + 0xc;
-    volatile uint32_t *S = (volatile uint32_t *)&arg1;
-    uint32_t L[4];
+    uint32_t byval[4];
+    uint8_t *frame = (uint8_t *)guest_frame();
+    volatile uint32_t *param = (volatile uint32_t *)(frame + 0x20);
+    volatile uint32_t *tmp = (volatile uint32_t *)((uint8_t *)byval);
+    uint8_t *node = self + 0xc;
 
-    if (D != (uint8_t *)&arg1) {
-        uint32_t vt = *(uint32_t *)D;
-        CALL_THIS(*(uint32_t *)(vt + 4), D);
+    if (node != (uint8_t *)param) {
+        uint32_t vt = *(uint32_t *)node;
+        CALL_THIS(*(uint32_t *)(vt + 4), node);
 
-        if (S[2] != 0) {
-            uint32_t x;
-            *(uint32_t *)(D + 8) = (uint32_t)S;
-            x = S[3];
-            *(uint32_t *)(D + 0xc) = x;
-            *(uint32_t *)((uint8_t *)x + 8) = (uint32_t)D;
-            S[3] = (uint32_t)D;
+        if (param[2] != 0) {
+            uint32_t p;
+            *(uint32_t *)(node + 8) = (uint32_t)param;
+            p = param[3];
+            *(uint32_t *)(node + 0xc) = p;
+            *(uint32_t *)((uint8_t *)p + 8) = (uint32_t)node;
+            param[3] = (uint32_t)node;
         }
-        *(uint32_t *)(D + 4) = S[1];
+        *(uint32_t *)(node + 4) = param[1];
     }
 
-    L[0] = 0x5dbe40;
-    if (*(uint32_t *)(D + 8) != 0) {
-        uint32_t y, z;
-        L[2] = (uint32_t)D;
-        y = *(uint32_t *)(D + 0xc);
-        L[3] = y;
-        z = *(uint32_t *)(D + 0xc);
-        *(uint32_t *)((uint8_t *)z + 8) = (uint32_t)L;
-        *(uint32_t *)(D + 0xc) = (uint32_t)L;
+    *(volatile uint32_t *)(frame + 0xc) = (uint32_t)tmp;
+    tmp[0] = 0x5dbe40;
+    if (*(uint32_t *)(node + 8) != 0) {
+        uint32_t p;
+        tmp[2] = (uint32_t)node;
+        p = *(uint32_t *)(node + 0xc);
+        tmp[3] = p;
+        *(uint32_t *)((uint8_t *)p + 8) = (uint32_t)tmp;
+        *(uint32_t *)(node + 0xc) = (uint32_t)tmp;
     } else {
-        L[2] = 0;
-        L[3] = 0;
+        tmp[2] = 0;
+        tmp[3] = 0;
     }
-    L[1] = *(uint32_t *)(D + 4);
+    tmp[1] = *(uint32_t *)(node + 4);
 
     {
         uint32_t obj = CALL_THIS(0x477c20, self + 4);
         uint32_t ovt = *(uint32_t *)obj;
-        CALL_THIS(*(uint32_t *)(ovt + 0x34), (uint8_t *)obj, L[0], L[1], L[2], L[3]);
+        CALL_THIS(*(uint32_t *)(ovt + 0x34), (uint8_t *)obj,
+                  (uint32_t)tmp[0], (uint32_t)tmp[1], (uint32_t)tmp[2], (uint32_t)tmp[3]);
     }
 
-    S[0] = 0x5dbe40;
+    param[0] = 0x5dbe40;
     {
-        uint32_t x = S[2];
+        uint32_t x = param[2];
         if (x != 0) {
-            if (x == (uint32_t)S) {
-                uint32_t obj = S[1];
+            if (x == (uint32_t)param) {
+                uint32_t obj = param[1];
                 if (obj != 0) {
                     uint32_t vt = *(uint32_t *)obj;
                     CALL_THIS(*(uint32_t *)vt, (uint8_t *)obj, 1);
                 }
             } else {
-                uint32_t p = S[3];
-                *(uint32_t *)((uint8_t *)x + 0xc) = p;
-                p = S[3];
-                x = S[2];
-                *(uint32_t *)((uint8_t *)p + 8) = x;
+                uint32_t p = param[3];
+                *(uint32_t *)(x + 0xc) = p;
+                p = param[3];
+                x = param[2];
+                *(uint32_t *)(p + 8) = x;
             }
         }
     }

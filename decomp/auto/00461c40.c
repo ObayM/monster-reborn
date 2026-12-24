@@ -1,75 +1,114 @@
 #include "../decomp.h"
 
-/* computes a pair of scaled sizes/offsets and an alpha-like value from a table, based on mode at +0xc4 and counter at +0xc0 */
+static int32_t sub_461c40_sar(int32_t v, unsigned n) {
+    n &= 31u;
+    if (v < 0)
+        return (int32_t)~((~(uint32_t)v) >> n);
+    return (int32_t)((uint32_t)v >> n);
+}
+
+static int32_t sub_461c40_div10(uint32_t v) {
+    return ((int32_t)v) / 10;
+}
+
+/* computes a scaled width/height pair and alpha-like value from a lookup table according to mode */
 GAME_FN(0x461c40, THISCALL, void, sub_461c40, (uint8_t *self, int32_t *out1, int32_t *out2, int32_t *out3, int32_t *out4)) {
-    int32_t local10, local14, local18;
-    int32_t w, h, mode, v, idx, t, d, q1, q2;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    int32_t *slot10 = (int32_t *)(frame + 0x10);
+    int32_t *slot14 = (int32_t *)(frame + 0x14);
+    int32_t *slot18 = (int32_t *)(frame + 0x18);
+    uint8_t *obj;
+    uint32_t *vt;
+    int32_t w, h, mode, c, t, d, q1, q2, cleared;
+    uint32_t idx, sum;
+    int32_t s;
 
     if (FIELD(int32_t, self, 0xc4) == 0)
         return;
 
-    local10 = FIELD(int32_t, self, 0xbc);
+    *(volatile int32_t *)slot10 = FIELD(int32_t, self, 0xbc);
+
+    obj = (uint8_t *)*(uint32_t *)(self + 0x60);
+    vt = (uint32_t *)*(uint32_t *)obj;
+    CALL_THIS(vt[0], obj, slot10);
+
     {
-        uint32_t *obj = FIELD(uint32_t *, self, 0x60);
-        CALL_THIS(((uint32_t *)*obj)[0], obj, &local10);
+        int32_t cur = *(volatile int32_t *)slot10;
+        uint8_t *obj10 = self + 0x10;
+        uint32_t *vt10 = (uint32_t *)*(uint32_t *)obj10;
+        CALL_THIS(vt10[2], obj10, (uint32_t)cur, 0xffffffffu);
     }
+
     {
-        uint32_t *vt = *(uint32_t **)(self + 0x10);
-        CALL_THIS(vt[2], self + 0x10, local10, -1);
+        uint32_t index = (uint32_t)*(volatile int32_t *)slot10;
+        uint32_t *arr = (uint32_t *)*(uint32_t *)(self + 0x38);
+        arr[index] = 0;
     }
-    FIELD(uint32_t *, self, 0x38)[local10] = 0;
+
     {
-        uint8_t *tbl = FIELD(uint8_t *, self, 0x70);
-        uint32_t *obj = *(uint32_t **)(tbl + local10 * 8 + 4);
-        CALL_THIS(((uint32_t *)*obj)[0x38 / 4], obj, &local14, &local18);
+        uint32_t index = (uint32_t)*(volatile int32_t *)slot10;
+        uint8_t *table = (uint8_t *)*(uint32_t *)(self + 0x70);
+        uint8_t *obj3 = (uint8_t *)*(uint32_t *)(table + index * 8u + 4u);
+        uint32_t *vt3 = (uint32_t *)*(uint32_t *)obj3;
+        CALL_THIS(vt3[14], obj3, slot14, slot18);
     }
+
+    w = *(volatile int32_t *)slot14;
+    h = *(volatile int32_t *)slot18;
+
     out2[1] = 0;
     out2[0] = 0;
-    out2[2] = local14;
-    out2[3] = local18;
-    w = local14;
-    h = local18;
+    out2[2] = w;
+    out2[3] = h;
 
     mode = FIELD(int32_t, self, 0xc4);
-    if (mode == 3) {
-        v = FIELD(int32_t, self, 0xc0) + 0x80;
-        if (v >= 0x100) v = 0x100;
-        v -= 0x80;
-        idx = v & 0x1ff;
-        t = (int32_t)GAME_VAR(uint32_t, 0xa52ee8 + idx * 4);
-        d = 0x10000 - t;
-        q1 = (int32_t)((uint32_t)d * (uint32_t)w * 2u) / 10;
-        out3[0] = w - (q1 >> 16);
-        q2 = (int32_t)((uint32_t)d * (uint32_t)h * 2u) / 10;
-        out3[1] = h - (q2 >> 16);
-        out4[0] = (0x100 - d) >> 8;
-        out1[0] = q1 >> 17;
-        out1[1] = q2 >> 17;
-        return;
-    }
     if (mode == 1) {
-        v = FIELD(int32_t, self, 0xc0);
-        if (v >= 0x80) v = 0x80;
-        v += -0x80;
+        c = FIELD(int32_t, self, 0xc0);
+        if (c >= 0x80)
+            c = 0x80;
+        idx = ((uint32_t)c - 0x80u) & 0x1ffu;
+    } else if (mode == 3) {
+        c = FIELD(int32_t, self, 0xc0);
+        sum = (uint32_t)c + 0x80u;
+        s = (int32_t)sum;
+        if (s >= 0x100)
+            s = 0x100;
+        idx = ((uint32_t)s - 0x80u) & 0x1ffu;
     } else if (mode == 5) {
-        v = FIELD(int32_t, self, 0xc0);
-        if (v >= 0x80) v = 0x80;
-        v = -v;
+        c = FIELD(int32_t, self, 0xc0);
+        if (c >= 0x80)
+            c = 0x80;
+        idx = (0u - (uint32_t)c) & 0x1ffu;
     } else {
         return;
     }
-    idx = v & 0x1ff;
-    t = (int32_t)GAME_VAR(uint32_t, 0xa52ee8 + idx * 4);
-    d = 0x10000 - t;
-    q1 = (int32_t)((uint32_t)d * (uint32_t)w * 2u) / 10;
-    out3[0] = (q1 >> 16) + w;
-    q2 = (int32_t)((uint32_t)d * (uint32_t)h * 2u) / 10;
-    out3[1] = (q2 >> 16) + h;
-    if ((int32_t)(t & ~0xff) < 0xff00)
-        t = t >> 8;
+
+    t = (int32_t)GAME_VAR(uint32_t, 0xa52ee8 + idx * 4u);
+    d = (int32_t)(0x10000u - (uint32_t)t);
+
+    if (mode == 3) {
+        q1 = sub_461c40_div10((uint32_t)d * (uint32_t)w * 2u);
+        out3[0] = (int32_t)((uint32_t)w - (uint32_t)sub_461c40_sar(q1, 16));
+        q2 = sub_461c40_div10((uint32_t)d * (uint32_t)h * 2u);
+        out3[1] = (int32_t)((uint32_t)h - (uint32_t)sub_461c40_sar(q2, 16));
+        out4[0] = sub_461c40_sar((int32_t)(0x100u - (uint32_t)d), 8);
+        out1[0] = sub_461c40_sar(q1, 17);
+        out1[1] = sub_461c40_sar(q2, 17);
+        return;
+    }
+
+    q1 = sub_461c40_div10((uint32_t)d * (uint32_t)w * 2u);
+    out3[0] = (int32_t)((uint32_t)w + (uint32_t)sub_461c40_sar(q1, 16));
+    q2 = sub_461c40_div10((uint32_t)d * (uint32_t)h * 2u);
+    out3[1] = (int32_t)((uint32_t)h + (uint32_t)sub_461c40_sar(q2, 16));
+
+    cleared = (int32_t)((uint32_t)t & 0xffffff00u);
+    if (cleared < 0xff00)
+        t = sub_461c40_sar(t, 8);
     else
         t = 0xff;
+
     out4[0] = t;
-    out1[0] = -(q1 >> 17);
-    out1[1] = -(q2 >> 17);
+    out1[0] = (int32_t)(0u - (uint32_t)sub_461c40_sar(q1, 17));
+    out1[1] = (int32_t)(0u - (uint32_t)sub_461c40_sar(q2, 17));
 }

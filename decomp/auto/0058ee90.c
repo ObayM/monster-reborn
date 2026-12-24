@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* dispatches two commands derived from the object's fields and a global, then returns zero in AX */
-GAME_FN(0x58ee90, CDECLCALL, uint32_t, sub_58ee90, (uint8_t *param)) {
+GAME_FN(0x58ee90, CDECLCALL, uint16_t, sub_58ee90, (uint8_t *param)) {
     uint32_t prev;
     uint32_t carry_high;
     int32_t i;

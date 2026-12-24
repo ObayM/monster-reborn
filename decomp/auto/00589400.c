@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks a record flag, resolves a record into the caller's arg slot, and triggers a lookup-guarded side effect */
-GAME_FN(0x589400, CDECLCALL, uint32_t, sub_589400, (uint32_t param_1)) {
+GAME_FN(0x589400, CDECLCALL, uint16_t, sub_589400, (uint32_t param_1)) {
     uint8_t *base = (uint8_t *)param_1;
     if ((*(uint8_t *)(base + 4) & 4) != 0) {
         return 0;

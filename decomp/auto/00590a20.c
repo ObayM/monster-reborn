@@ -11,7 +11,7 @@ _Static_assert(offsetof(StateArg590a20, w0) == 0 &&
                offsetof(StateArg590a20, flags) == 4, "StateArg590a20");
 
 /* advances the global state machine for states 0x7c through 0x80 */
-GAME_FN(0x590a20, CDECLCALL, uint32_t, sub_590a20, (StateArg590a20 *p)) {
+GAME_FN(0x590a20, CDECLCALL, uint16_t, sub_590a20, (StateArg590a20 *p)) {
     if ((p->flags & 4) != 0) {
         return 0;
     }
@@ -29,12 +29,12 @@ GAME_FN(0x590a20, CDECLCALL, uint32_t, sub_590a20, (StateArg590a20 *p)) {
             CALL_CDECL(0x5af5a0, bit, (uint32_t)p->w0, 0);
         }
         uint32_t uVar3 = CALL_CDECL(0x40cab0);
-        CALL_CDECL(0x575d50, p, (uint32_t)p->flags & 1u, uVar3);
+        CALL_CDECL(0x575d50, p, (uint32_t)p->w1 & 1u, uVar3);
         return (uint32_t)(uint16_t)((int32_t)GAME_VAR(uint8_t, 0xa55c8a) - 1);
     }
     case 0x7e: {
-        uint32_t r = CALL_CDECL(0x4022e0, (uint32_t)p->w0, 0);
-        CALL_CDECL(0x40c940, bit, 8, r & 0xffffu);
+        uint32_t r = CALL_CDECL(0x4022e0, (uint32_t)p->w0);
+        CALL_CDECL(0x40c940, bit, 8, r & 0xffffu, 0);
         return 0x7d;
     }
     case 0x7f: {

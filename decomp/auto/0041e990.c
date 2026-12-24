@@ -1,24 +1,26 @@
 #include "../decomp.h"
 
-/* calls helper on this->8 with a stack-local 4-dword object, then relinks the object's neighbours (or destroys it if it points at itself) */
-GAME_FN(0x41e990, THISCALL, void, sub_41e990_41e990, (void *self, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5)) {
-    uint32_t loc[4];
-    loc[0] = p2;
-    loc[1] = p3;
-    loc[2] = p4;
-    loc[3] = p5;
-    CALL_THIS(0x41ea20, self, FIELD(uint32_t, self, 8), 1, (uint32_t)(uintptr_t)loc);
-    loc[0] = 0x5da440;
-    if (loc[2] != 0) {
-        if (loc[2] == (uint32_t)(uintptr_t)loc) {
-            if (loc[1] != 0) {
-                uint32_t vt = FIELD(uint32_t, (void *)(uintptr_t)loc[1], 0);
-                CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 0), (void *)(uintptr_t)loc[1], 1);
+/* inserts a 16-byte temporary built in its argument slots, retags its first word, then destroys or relinks it */
+GAME_FN(0x41e990, THISCALL, void, sub_41e990, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+    volatile uint32_t *slot = (volatile uint32_t *)((uint8_t *)guest_frame() + 0x10);
+
+    CALL_THIS(0x41ea20, self, FIELD(uint32_t, self, 8), 1, (uint32_t)(uintptr_t)slot);
+    slot[0] = 0x5da440;
+
+    uint32_t target = slot[2];
+    if (target != 0) {
+        if (target == (uint32_t)(uintptr_t)slot) {
+            uint32_t obj = slot[1];
+            if (obj != 0) {
+                uint32_t vtbl = *(volatile uint32_t *)(uintptr_t)obj;
+                CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0), (void *)(uintptr_t)obj, 1);
                 return;
             }
         } else {
-            FIELD(uint32_t, (void *)(uintptr_t)loc[2], 0xc) = loc[3];
-            FIELD(uint32_t, (void *)(uintptr_t)loc[3], 8) = loc[2];
+            *(volatile uint32_t *)(uintptr_t)(target + 0xc) = slot[3];
+            uint32_t ptr2 = slot[3];
+            uint32_t val2 = slot[2];
+            *(volatile uint32_t *)(uintptr_t)(ptr2 + 8) = val2;
         }
     }
 }

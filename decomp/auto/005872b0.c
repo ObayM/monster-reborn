@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine handler for global states 0x78..0x80, validating a table entry and dispatching events */
-GAME_FN(0x5872b0, CDECLCALL, uint32_t, sub_5872b0, (uint16_t *param_1)) {
+GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
     if ((((uint8_t *)param_1)[4] & 4u) != 0) {
         return 0;
     }

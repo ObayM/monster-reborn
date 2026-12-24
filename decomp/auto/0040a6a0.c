@@ -7,62 +7,68 @@ struct SharedRefLocal {
     uint32_t next; /* 0x08 */
     uint32_t prev; /* 0x0c */
 };
-_Static_assert(offsetof(SharedRefLocal, vtbl) == 0 && offsetof(SharedRefLocal, obj) == 4 &&
-               offsetof(SharedRefLocal, next) == 8 && offsetof(SharedRefLocal, prev) == 0xc,
+_Static_assert(offsetof(SharedRefLocal, vtbl) == 0 &&
+               offsetof(SharedRefLocal, obj) == 4 &&
+               offsetof(SharedRefLocal, next) == 8 &&
+               offsetof(SharedRefLocal, prev) == 0xc,
                "SharedRefLocal");
 
-/* checks a flag, may insert a shared object reference, then scans the list for a true predicate */
+/* checks a flag, may insert an object reference, then scans the object list for a true predicate */
 GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t flags = GAME_VAR(uint32_t, 0xa558ac);
     uint32_t esi_val = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
 
     if ((flags & 0x7fu) == 0) {
         uint32_t b = (uint32_t)GAME_VAR(uint8_t, 0xa550a4);
-        uint32_t diff = ((flags + 1u) ^ flags) & 0x7fu;
-        flags = flags ^ diff;
-        GAME_VAR(uint32_t, 0xa558ac) = flags;
+        uint32_t ecx = ((flags + 1u) ^ flags) & 0x7fu;
+        uint32_t newflags = flags ^ ecx;
+        GAME_VAR(uint32_t, 0xa558ac) = newflags;
 
-        uint16_t w = (uint16_t)((((0xc000u | (b & 0x1fu)) << 1)) |
-                                ((uint32_t)GAME_VAR(uint16_t, 0xa550a0) >> 15));
-        *(volatile uint16_t *)(frame + 0x8) = w;
+        uint16_t a0 = GAME_VAR(uint16_t, 0xa550a0);
+        uint32_t edx = 0xc000u | (b & 0x1fu);
+        edx <<= 1;
+        uint16_t w = (uint16_t)(edx | ((uint32_t)a0 >> 15));
 
-        uint32_t w_addr = (uint32_t)(frame + 0x8);
+        uint8_t *frame = (uint8_t *)guest_frame();
+        uint16_t *w_slot = (uint16_t *)(frame + 0x8);
+        SharedRefLocal *local = (SharedRefLocal *)(frame + 0xc);
+        *w_slot = w;
+
+        uint32_t res_esi;
         uint32_t alloc = CALL_CDECL(0x54a1d0, 0xacu);
-        uint32_t res;
         if (alloc != 0) {
-            res = CALL_THIS(0x4568c0, alloc, w_addr, esi_val);
+            res_esi = CALL_THIS(0x4568c0, alloc, w_slot, esi_val);
         } else {
-            res = 0;
+            res_esi = 0;
         }
 
         uint32_t gp = GAME_VAR(uint32_t, 0x5f3280);
-        uint32_t ref_addr = (uint32_t)(frame + 0x0c);
-        volatile SharedRefLocal *ref = (volatile SharedRefLocal *)(frame + 0x0c);
+        uint32_t vec = gp + 0x1328u;
 
-        ref->obj = 0;
-        ref->vtbl = 0x5da438u;
-        ref->prev = 0;
-        ref->next = 0;
+        local->obj = 0;
+        local->vtbl = 0x5da438u;
+        local->prev = 0;
+        local->next = 0;
 
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref_addr);
+        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), local);
 
-        if (res != 0) {
-            ref->obj = res;
-            ref->prev = ref_addr;
-            ref->next = ref_addr;
+        if (res_esi != 0) {
+            local->obj = res_esi;
+            local->prev = (uint32_t)local;
+            local->next = (uint32_t)local;
         }
 
-        uint32_t pos = *(uint32_t *)(gp + 0x1330u);
-        CALL_THIS(0x40c3e0, gp + 0x1328u, pos, ref_addr);
+        uint32_t pos = *(uint32_t *)(vec + 8u);
+        CALL_THIS(0x40c3e0, vec, pos, local);
 
-        ref->vtbl = 0x5da438u;
-        CALL_THIS(0x443050, ref_addr);
+        local->vtbl = 0x5da438u;
+        CALL_THIS(0x443050, local);
     }
 
     uint32_t gp2 = GAME_VAR(uint32_t, 0x5f3280);
     uint32_t it = *(uint32_t *)(gp2 + 0x132cu);
-    uint32_t end = *(uint32_t *)(gp2 + 0x1330u);
+    uint32_t end_addr = gp2 + 0x1330u;
+    uint32_t end = *(uint32_t *)end_addr;
     if (it != end) {
         do {
             uint32_t obj = *(uint32_t *)(it + 4u);
@@ -72,7 +78,7 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
             if ((r & 0xffu) != 0) {
                 return r;
             }
-            end = *(uint32_t *)(gp2 + 0x1330u);
+            end = *(uint32_t *)end_addr;
             it += 0x10u;
         } while (it != end);
     }

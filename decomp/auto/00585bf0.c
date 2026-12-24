@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks the object at param against the table at 0xa55d74 and on a match runs two helper checks; low 16 bits of the result are always zero */
-GAME_FN(0x585bf0, CDECLCALL, uint32_t, sub_585bf0, (uint32_t param)) {
+GAME_FN(0x585bf0, CDECLCALL, uint16_t, sub_585bf0, (uint32_t param)) {
     if ((*(uint8_t *)(uintptr_t)(param + 4u) & 4u) != 0)
         return 0;
     {

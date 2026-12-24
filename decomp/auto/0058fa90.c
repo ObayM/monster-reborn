@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x58FA90, CDECLCALL, uint32_t, sub_58fa90, (uint16_t *param_1, uint32_t param_2)) {
+GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t param_2)) {
     uint8_t *pb = (uint8_t *)param_1;
     uint16_t state;
 
@@ -131,7 +131,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint32_t, sub_58fa90, (uint16_t *param_1, uint32_t 
 
         idxval = GAME_VAR(uint32_t, 0xA5504C);
         a = (uint32_t)(pb[2] & 1);
-        item = (uint16_t *)(0xA56434u + 2u * (idxval + a * 0x351u));
+        item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
         r = CALL_CDECL(0x402690, (uint32_t)(*item & 0xFFF));
         if (r != 0) {
             return 0x7B;
@@ -171,7 +171,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint32_t, sub_58fa90, (uint16_t *param_1, uint32_t 
 
         idxval = GAME_VAR(uint32_t, 0xA5504C);
         a = (uint32_t)(pb[2] & 1);
-        item = (uint16_t *)(0xA56434u + 2u * (idxval + a * 0x351u));
+        item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
         r = CALL_CDECL(0x402690, (uint32_t)(*item & 0xFFF));
         if (r != 0) {
             return 0x7D;
@@ -212,7 +212,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint32_t, sub_58fa90, (uint16_t *param_1, uint32_t 
         if (r != 0) {
             idxval = GAME_VAR(uint32_t, 0xA5504C);
             a = (uint32_t)(pb[2] & 1);
-            item = (uint16_t *)(0xA56434u + 2u * (idxval + a * 0x351u));
+            item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
             uv = *item;
 
             r = CALL_CDECL(0x402690, (uint32_t)(uv & 0xFFF));
