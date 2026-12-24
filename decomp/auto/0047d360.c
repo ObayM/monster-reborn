@@ -12,11 +12,11 @@ _Static_assert(offsetof(Str_47d360, ptr) == 4 && offsetof(Str_47d360, len) == 8,
 
 /* builds a "Mege/y/" + "list/" + name path string, passes it to the object at this+0x64, then fills in a time/number breakdown fields */
 GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name)) {
-    Str_47d360 a;
-    uint32_t b[4];
-    uint32_t c[4];
-    uint32_t d[4];
-    uint8_t dummy;
+    Str_47d360 a = {0};
+    uint32_t b[4] = {0};
+    uint32_t c[4] = {0};
+    uint32_t d[4] = {0};
+    uint8_t dummy = 0;
     uint32_t n, m, newlen;
     const char *p;
     uint32_t i;

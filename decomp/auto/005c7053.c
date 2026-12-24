@@ -27,6 +27,5 @@ GAME_FN(0x5c7053, CDECLCALL, uint32_t, CRT_doexit_5c7053, (uint32_t code, int32_
         return CALL_CDECL(0x5c7101);
     }
     GAME_VAR(uint32_t, 0xa539d0) = 1;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da138), code);
-    return 0;
+    return CALL_STD(GAME_VAR(uint32_t, 0x5da138), code);
 }

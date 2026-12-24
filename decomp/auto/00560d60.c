@@ -1,10 +1,11 @@
 #include "../decomp.h"
 
-/* string assign(n, ch): fill the string with n copies of ch, reallocating or releasing shared storage as needed */
+/* std::string::assign(n, ch): fill with n copies of ch, reusing or replacing storage */
 GAME_FN(0x560d60, THISCALL, uint32_t, String_AssignFill_560d60, (uint32_t self, uint32_t n, int32_t chArg)) {
     uint8_t c = (uint8_t)chArg;
     uint8_t *p;
     uint32_t i, w;
+    uint32_t addr, bufAddr;
     int needAlloc = 1;
 
     if (n == 0xffffffff) {
@@ -45,14 +46,19 @@ GAME_FN(0x560d60, THISCALL, uint32_t, String_AssignFill_560d60, (uint32_t self, 
     p = FIELD(uint8_t *, self, 4);
     w = (uint32_t)c | ((uint32_t)c << 8);
     w = w | (w << 16);
+
+    addr = (uint32_t)(uintptr_t)p;
     for (i = n >> 2; i != 0; i--) {
-        *(uint32_t *)p = w;
-        p += 4;
+        *(volatile uint32_t *)(uintptr_t)addr = w;
+        addr += 4;
     }
     for (i = n & 3; i != 0; i--) {
-        *p++ = c;
+        *(volatile uint8_t *)(uintptr_t)addr = c;
+        addr += 1;
     }
+
+    bufAddr = (uint32_t)(uintptr_t)FIELD(uint8_t *, self, 4);
     FIELD(uint32_t, self, 8) = n;
-    FIELD(uint8_t *, self, 4)[n] = 0;
+    *(volatile uint8_t *)(uintptr_t)(bufAddr + n) = 0;
     return self;
 }

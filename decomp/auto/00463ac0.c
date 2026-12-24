@@ -13,11 +13,11 @@ static void ReleaseStringRef_463ac0(uint8_t *p)
     }
 }
 
-/* builds "Mege/y/" + path, passes it to the virtual method of the object at 0x5f3380, then calls 0x46ff50 */
+/* builds "Mege/y/" + path, passes it to a virtual method, then calls sub_46ff50 */
 GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
         (uint32_t this_, uint32_t a1, uint8_t *path, uint32_t a3, uint32_t a4))
 {
-    uint32_t byval[4];
+    uint32_t byval[4] = { 0, 0, 0, 0 };
     uint8_t *base = (uint8_t *)guest_frame();
     const char *s;
     uint32_t obj, r1, r2, vtbl, fn;
@@ -31,13 +31,13 @@ GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
     r1 = CALL_THIS(0x40e960, base + 0x2c, s, base + 0x12);
     r2 = CALL_THIS(0x40e960, base + 0x1c, (const char *)0x5eb5e0, base + 0x13);
 
-    *(uint32_t *)(base + 0x18) = (uint32_t)((uint8_t *)byval);
+    *(uint32_t *)(base + 0x18) = (uint32_t)(base - 0x10);
     CALL_CDECL(0x40eed0, (uint8_t *)byval, r2, r1);
 
-    t0 = *(uint32_t *)((uint8_t *)byval);
-    t1 = *(uint32_t *)(((uint8_t *)byval + 4));
-    t2 = *(uint32_t *)(((uint8_t *)byval + 8));
-    t3 = *(uint32_t *)(((uint8_t *)byval + 12));
+    t0 = byval[0];
+    t1 = byval[1];
+    t2 = byval[2];
+    t3 = byval[3];
 
     vtbl = *(uint32_t *)obj;
     fn = *(uint32_t *)vtbl;

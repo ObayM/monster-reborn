@@ -22,113 +22,159 @@ static void SRef_CopyFrom_41d6c0(SRef *L, SRef *e) {
     }
 }
 
-static SRef *SRef_Slot_41d6c0(uint8_t *self, uint16_t w) {
+static uint32_t SRef_NormalSlot_41d6c0(uint16_t w) {
     uint32_t idx;
     if ((w & 0x3e) < 0x14)
         idx = ((w >> 6) & 0xff) + ((w >> 1) & 0x1f);
     else
         idx = (w >> 1) & 0x1f;
-    return (SRef *)(self + (idx + 1 + (w & 1) * 0x46) * 16);
+    return idx + 1 + (uint32_t)(w & 1) * 0x46;
 }
 
-/* moves/copies a card slot reference between slots according to two packed location words */
+/* moves/copies a slot reference between two packed card-location words */
 GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint16_t *p3)) {
-    SRef L;
-    SRef *e;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    SRef *L = (SRef *)(frame + 0x14);
     uint16_t w;
-    L.vtbl = 0x5da440;
-    L.obj = NULL;
-    L.next = NULL;
-    L.prev = NULL;
+
+    L->obj = NULL;
+    L->vtbl = 0x5da440;
+    L->prev = NULL;
+    L->next = NULL;
 
     w = *p2;
     if ((w & 0x3e) == 0x16) {
-        uint32_t side = w & 1;
-        uint32_t idx = (w >> 6) & 0xff;
-        e = (SRef *)((uint8_t *)FIELD(uint32_t, self, side * 0x460 + 4) + idx * 16);
-        SRef_CopyFrom_41d6c0(&L, e);
+        uint32_t side, idx;
+        SRef *e;
+        uint8_t *vec, *base, *p, *end;
+
+        side = (uint32_t)(w & 1);
+        idx = (uint32_t)((w >> 6) & 0xff);
+        base = (uint8_t *)FIELD(uint32_t, self, side * 0x460 + 4);
+        e = (SRef *)(base + idx * 0x10);
+        SRef_CopyFrom_41d6c0(L, e);
 
         w = *p2;
-        side = w & 1;
-        idx = (w >> 6) & 0xff;
-        {
-            uint8_t *vec = self + side * 0x460;
-            uint8_t *p = (uint8_t *)FIELD(uint32_t, vec, 4) + idx * 16 + 0x10;
-            uint8_t *end = (uint8_t *)FIELD(uint32_t, vec, 8);
-            while (p != end) {
-                CALL_THIS(0x4433f0, p - 0x10, p);
+        side = (uint32_t)(w & 1);
+        idx = (uint32_t)((w >> 6) & 0xff);
+        vec = self + side * 0x460;
+        base = (uint8_t *)FIELD(uint32_t, vec, 4);
+        p = base + idx * 0x10 + 0x10;
+        end = (uint8_t *)FIELD(uint32_t, vec, 8);
+
+        if (p != end) {
+            FIELD(uint32_t, frame, 0x10) = (uint32_t)(p - 0x10);
+            do {
+                uint32_t cur = FIELD(uint32_t, frame, 0x10);
+                CALL_THIS(0x4433f0, (SRef *)cur, (SRef *)p);
                 p += 0x10;
-            }
-            end = (uint8_t *)FIELD(uint32_t, vec, 8);
-            CALL_THIS(0x478450, vec, end - 0x10, end);
-            FIELD(uint32_t, vec, 8) = (uint32_t)(FIELD(uint32_t, vec, 8) - 0x10);
+                cur += 0x10;
+                FIELD(uint32_t, frame, 0x10) = cur;
+            } while (p != end);
         }
+
+        end = (uint8_t *)FIELD(uint32_t, vec, 8);
+        CALL_STD(0x478450, end - 0x10, end);
+        end = (uint8_t *)FIELD(uint32_t, vec, 8);
+        FIELD(uint32_t, vec, 8) = (uint32_t)(end - 0x10);
+
         w = *p2;
         CALL_CDECL(0x45c840, (uint32_t)(w & 1), (uint32_t)((w >> 6) & 0xff));
         CALL_THIS(0x41e360, self);
-    } else if ((w & 0x3e) < 10 && (w & 0x3fc0) >= 0x400) {
-        e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
-        SRef_CopyFrom_41d6c0(&L, e);
+    } else if (((w & 0x3e) < 10) && ((w & 0x3fc0) >= 0x400)) {
+        uint32_t side, idx, slot;
+        SRef *e;
+
+        side = (uint32_t)(w & 1);
+        idx = (uint32_t)((w >> 1) & 0x1f);
+        slot = idx + 0x11 + side * 0x46;
+        e = (SRef *)(self + slot * 0x10);
+        SRef_CopyFrom_41d6c0(L, e);
+
         w = *p2;
-        e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
+        side = (uint32_t)(w & 1);
+        idx = (uint32_t)((w >> 1) & 0x1f);
+        slot = idx + 0x11 + side * 0x46;
+        e = (SRef *)(self + slot * 0x10);
         CALL_THIS(((uint32_t *)e->vtbl)[1], e);
     } else {
-        e = SRef_Slot_41d6c0(self, w);
-        SRef_CopyFrom_41d6c0(&L, e);
-        e = SRef_Slot_41d6c0(self, *p2);
+        uint32_t slot;
+        SRef *e;
+
+        slot = SRef_NormalSlot_41d6c0(w);
+        e = (SRef *)(self + slot * 0x10);
+        SRef_CopyFrom_41d6c0(L, e);
+
+        w = *p2;
+        slot = SRef_NormalSlot_41d6c0(w);
+        e = (SRef *)(self + slot * 0x10);
         CALL_THIS(((uint32_t *)e->vtbl)[1], e);
     }
 
     w = *p3;
     if ((w & 0x3e) == 0x16) {
-        SRef T;
-        T.vtbl = 0x5da440;
-        if (L.next != NULL) {
-            T.next = &L;
-            T.prev = L.prev;
-            L.prev->next = &T;
-            L.prev = &T;
+        SRef *T = (SRef *)(frame - 0x10);
+        uint32_t v0, v1, v2, v3, side;
+
+        FIELD(uint32_t, frame, 0x34) = (uint32_t)T;
+        T->vtbl = 0x5da440;
+        if (L->next != NULL) {
+            T->next = L;
+            T->prev = L->prev;
+            L->prev->next = T;
+            L->prev = T;
         } else {
-            T.next = NULL;
-            T.prev = NULL;
+            T->next = NULL;
+            T->prev = NULL;
         }
-        T.obj = L.obj;
-        CALL_THIS(0x41e990, self + (*(uint8_t *)p3 & 1) * 0x460,
-                  T.vtbl, (uint32_t)T.obj, (uint32_t)T.next, (uint32_t)T.prev);
+        T->obj = L->obj;
+
+        v0 = T->vtbl;
+        v1 = (uint32_t)T->obj;
+        v2 = (uint32_t)T->next;
+        v3 = (uint32_t)T->prev;
+
+        side = (uint32_t)(*(uint8_t *)p3 & 1);
+        CALL_THIS(0x41e990, self + side * 0x460, v0, v1, v2, v3);
         CALL_CDECL(0x45c640, (uint32_t)(*(uint8_t *)p3 & 1));
         CALL_THIS(0x41e360, self);
     } else {
-        int skip = 0;
-        if ((w & 0x3e) < 10 && (w & 0x3fc0) >= 0x400) {
-            e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
+        uint32_t side, idx, slot;
+        SRef *e;
+
+        if (((w & 0x3e) < 10) && ((w & 0x3fc0) >= 0x400)) {
+            side = (uint32_t)(w & 1);
+            idx = (uint32_t)((w >> 1) & 0x1f);
+            slot = idx + 0x11 + side * 0x46;
         } else {
-            e = SRef_Slot_41d6c0(self, w);
+            slot = SRef_NormalSlot_41d6c0(w);
         }
-        if (e == &L) {
-            skip = 1;
-        } else {
+        e = (SRef *)(self + slot * 0x10);
+
+        if (e != L) {
             CALL_THIS(((uint32_t *)e->vtbl)[1], e);
-            if (L.next != NULL) {
-                e->next = &L;
-                e->prev = L.prev;
-                L.prev->next = e;
-                L.prev = e;
+            if (L->next != NULL) {
+                e->next = L;
+                e->prev = L->prev;
+                L->prev->next = e;
+                L->prev = e;
             }
-            e->obj = L.obj;
+            e->obj = L->obj;
         }
-        (void)skip;
     }
 
-    CALL_THIS(0x4189d0, L.obj, p3);
-    L.vtbl = 0x5da440;
-    if (L.next != NULL) {
-        if (L.next == &L) {
-            if (L.obj != NULL) {
-                CALL_THIS(((uint32_t *)*(uint32_t *)L.obj)[0], L.obj, 1);
+    CALL_THIS(0x4189d0, (uint8_t *)L->obj, p3);
+    L->vtbl = 0x5da440;
+    if (L->next != NULL) {
+        if (L->next == L) {
+            if (L->obj != NULL) {
+                uint32_t vtp = *(uint32_t *)L->obj;
+                uint32_t fn = *(uint32_t *)vtp;
+                CALL_THIS(fn, L->obj, 1);
             }
         } else {
-            L.next->prev = L.prev;
-            L.prev->next = L.next;
+            L->next->prev = L->prev;
+            L->prev->next = L->next;
         }
     }
 }

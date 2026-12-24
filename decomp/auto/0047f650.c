@@ -1,54 +1,57 @@
 #include "../decomp.h"
 
 /* handles input/state transitions and selects an entry from the current table */
-GAME_FN(0x47f650, THISCALL, uint32_t, sub_47f650, (uint8_t *self)) {
-    int32_t state;
-    int32_t idx;
+static __attribute__((noinline)) uint32_t ZeroOf_47f650(uint32_t x) {
+    volatile uint32_t t = x;
+    return t - x;
+}
 
-    if (FIELD(uint32_t, self, 0x440) != 0) {
+GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
+    int32_t state;
+
+    if (FIELD(uint32_t, self, 0x440) != 0)
         return 0;
-    }
 
     if (FIELD(uint8_t, self, 0x43c) != 0) {
         if (FIELD(int32_t, self, 0x42c) == -3) {
             CALL_THIS(0x47f610, self, 0xffffffffu, 1u);
-            CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+            (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
         }
-        if (FIELD(uint8_t, self, 0x43c) != 0) {
+        if (FIELD(uint8_t, self, 0x43c) != 0)
             goto check_state;
-        }
     }
 
     if (FIELD(int32_t, self, 0x42c) == -2) {
         CALL_THIS(0x47f610, self, 0xffffffffu, 1u);
-        CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
     }
 
 check_state:
     state = FIELD(int32_t, self, 0x42c);
     if (state == -1) {
-        CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
         return 1;
     }
 
     if (state >= 0 && state < 0x32) {
-        idx = (int32_t)((uint32_t)state +
-                        (uint32_t)FIELD(int32_t, self, 0x424) * 50u);
-        if (idx >= 0 && idx < FIELD(int32_t, self, 0x434)) {
-            uint8_t *table = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x448);
-            uint32_t entry = *(uint32_t *)(table + (uint32_t)idx * 4u);
-            uint8_t *flagAddr = (uint8_t *)0xa53ccc + entry * 2u;
+        uint32_t idx = (uint32_t)state + (uint32_t)FIELD(int32_t, self, 0x424) * 50u;
+        uint32_t entry;
+        uint32_t flagAddr;
 
-            if (*flagAddr != 0) {
-                uint32_t vtable = FIELD(uint32_t, self, 0x14);
-                uint16_t flags;
+        if ((int32_t)idx < 0 || (int32_t)idx >= FIELD(int32_t, self, 0x434))
+            return 0;
 
-                CALL_THIS(((uint32_t *)(uintptr_t)vtable)[9], self + 0x14, entry);
+        entry = *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x448) + idx * 4u);
+        flagAddr = 0xa53cccu + entry * 2u;
+        if (*(volatile uint8_t *)(uintptr_t)flagAddr == 0)
+            return 0;
 
-                flags = *(uint16_t *)flagAddr;
-                if ((flags & 0x4000) == 0) {
-                    *(uint16_t *)flagAddr = (uint16_t)(flags | 0x4000);
-                }
+        CALL_THIS(((uint32_t *)(uintptr_t)FIELD(uint32_t, self, 0x14))[9], self + 0x14, entry);
+        {
+            uint16_t flags = *(volatile uint16_t *)(uintptr_t)flagAddr;
+            if ((flags & 0x4000u) == 0) {
+                flags = (uint16_t)(flags | 0x4000u);
+                *(volatile uint16_t *)(uintptr_t)flagAddr = flags;
             }
         }
         return 0;
@@ -56,22 +59,26 @@ check_state:
 
     if (state == 0x32) {
         int32_t current = FIELD(int32_t, self, 0x424);
-        if (current <= 0) {
+        uint32_t v;
+        if (current <= 0)
             return 0;
-        }
-        CALL_THIS(0x47f610, self, (uint32_t)((uint32_t)current - 1u), 0u);
-        CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        v = (uint32_t)current - 1u;
+        CALL_THIS(0x47f610, self, v, 0u);
+        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        (void)ZeroOf_47f650(v);
         return 0;
     }
 
     if (state == 0x33) {
         int32_t current = FIELD(int32_t, self, 0x424);
-        int32_t limit = (int32_t)((uint32_t)FIELD(int32_t, self, 0x438) - 1u);
-        if (current >= limit) {
+        int32_t limit = (int32_t)(FIELD(uint32_t, self, 0x438) - 1u);
+        uint32_t v;
+        if (current >= limit)
             return 0;
-        }
-        CALL_THIS(0x47f610, self, (uint32_t)((uint32_t)current + 1u), 1u);
-        CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        v = (uint32_t)current + 1u;
+        CALL_THIS(0x47f610, self, v, 1u);
+        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        (void)ZeroOf_47f650(v);
         return 0;
     }
 

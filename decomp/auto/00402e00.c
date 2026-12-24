@@ -1,18 +1,23 @@
 #include "../decomp.h"
 
-/* Creates a bust_up/reaction file-name object for param_1 (e.g. ".txt" suffix) and hands the new object to the manager */
+/* Builds a bust_up/reaction file-name object and hands the resulting object to the manager */
 GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2)) {
     uint32_t obj[4];
     uint32_t tmp20[4];
     uint32_t tmp10[4];
-    uint32_t len, i, r1, r2, mem, res, s, p;
+    uint32_t len, i, r1, r2, mem, res, p, s;
     const char *src;
     char *dst;
-    char c;
+    uint8_t c;
+
+    obj[0] = 0; obj[1] = 0; obj[2] = 0; obj[3] = 0;
+    tmp20[0] = 0; tmp20[1] = 0; tmp20[2] = 0; tmp20[3] = 0;
+    tmp10[0] = 0; tmp10[1] = 0; tmp10[2] = 0; tmp10[3] = 0;
 
     if (param_2 == 0) {
         return;
     }
+
     if (param_1 == 0) {
         mem = CALL_CDECL(0x54a1d0, 0x18);
         if (mem != 0) {
@@ -36,6 +41,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
     while (src[len] != '\0') {
         len++;
     }
+
     if ((uint8_t)CALL_THIS(0x402980, (uint32_t)obj, len, 1) != 0) {
         dst = (char *)obj[1];
         for (i = 0; i < len; i++) {
@@ -51,11 +57,11 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
 
     p = tmp10[1];
     if (p != 0) {
-        c = *(char *)(p - 1);
-        if (c == 0 || (uint8_t)c == 0xff) {
+        c = *(uint8_t *)(p - 1);
+        if (c == 0 || c == 0xff) {
             CALL_CDECL(0x54a2d0, p - 1);
         } else {
-            *(char *)(p - 1) = (char)(c - 1);
+            *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
     }
 
@@ -73,11 +79,11 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
 
     p = obj[1];
     if (p != 0) {
-        c = *(char *)(p - 1);
-        if (c == 0 || (uint8_t)c == 0xff) {
+        c = *(uint8_t *)(p - 1);
+        if (c == 0 || c == 0xff) {
             CALL_CDECL(0x54a2d0, p - 1);
         } else {
-            *(char *)(p - 1) = (char)(c - 1);
+            *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
     }
 }

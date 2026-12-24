@@ -1,22 +1,22 @@
 #include "../decomp.h"
 
+/* constructor: stores vtable, builds a temporary ref-counted string from a C string, passes it to base init */
 typedef struct LocalStr {
-    uint8_t alloc;      /* 0x00 */
-    uint8_t pad[3];
-    uint32_t ptr;       /* 0x04 */
-    uint32_t len;       /* 0x08 */
-    uint32_t cap;       /* 0x0c */
+    uint32_t tag;   /* 0x00  only the low byte is set by the original */
+    uint32_t ptr;   /* 0x04 */
+    uint32_t len;   /* 0x08 */
+    uint32_t cap;   /* 0x0c */
 } LocalStr;
-_Static_assert(offsetof(LocalStr, ptr) == 4 && offsetof(LocalStr, len) == 8 && offsetof(LocalStr, cap) == 0xc, "LocalStr");
+_Static_assert(offsetof(LocalStr, ptr) == 4 && offsetof(LocalStr, len) == 8 &&
+               offsetof(LocalStr, cap) == 0xc && sizeof(LocalStr) == 0x10, "LocalStr");
 
-/* constructor: builds a temporary ref-counted string from a C string and passes it to the base init 0x543170 */
 GAME_FN(0x402340, THISCALL, uint32_t *, sub_402340_402340, (uint32_t *self, const char *src)) {
-    LocalStr s;
+    LocalStr s = {0};
     uint32_t len;
     uint32_t i;
 
     CALL_THIS(0x540e20, self);
-    s.alloc = (uint8_t)(uint32_t)src;
+    s.tag = (uint32_t)(uint8_t)(uint32_t)src;
     self[0] = 0x5da358;
 
     len = 0;

@@ -19,15 +19,16 @@ static int32_t Sar32_489490(int32_t v, uint32_t n) {
     return (int32_t)(u >> n);
 }
 
-static void Setup489490(uint8_t *self, uint8_t *slot) {
+static uint32_t Setup489490(uint8_t *self, uint8_t *slot) {
     uint32_t o = FIELD(uint32_t, self, 0x74);
     CALL_THIS(Vt489490(o, 0), o, (uint32_t)(uintptr_t)slot);
     uint32_t idx = FIELD(uint32_t, slot, 0);
     uint32_t obj = (uint32_t)(uintptr_t)(self + 0x24);
-    CALL_THIS(Vt489490(obj, 2), obj, idx, 0xffffffffu);
+    uint32_t rv = CALL_THIS(Vt489490(obj, 2), obj, idx, 0xffffffffu);
     idx = FIELD(uint32_t, slot, 0);
     uint32_t arr = FIELD(uint32_t, self, 0x4c);
     FIELD(uint32_t, (uint8_t *)(uintptr_t)arr, idx * 4) = 0;
+    return rv;
 }
 
 static uint32_t Bump489490(uint8_t *self) {
@@ -52,8 +53,8 @@ GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, in
     } else if (s0 >= -2 && (s0 % 100) < 10) {
         k = 0xe;
         s0 -= 5;
-        FIELD(uint32_t, F, 0x38) = (uint32_t)s0;
         FIELD(uint32_t, F, 0x18) = k;
+        FIELD(uint32_t, F, 0x38) = (uint32_t)s0;
         normal = 1;
     }
 
@@ -302,12 +303,12 @@ GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, in
             uint32_t entry = Ent489490(self, idx);
 
             int32_t Vs = Sar32_489490(V, 13);
-            int32_t nval = (int32_t)FIELD(uint32_t, F, 0x18);
-            int32_t rem_n = nval % 1000;
-            int32_t arg3 = rem_n - Vs;
-
             int32_t Xv = (int32_t)FIELD(uint32_t, F, 0x10);
             int32_t Xq = Xv / 1000;
+            int32_t Xr = Xv % 1000;
+            int32_t arg3 = Xr - Vs;
+
+            int32_t nval = (int32_t)FIELD(uint32_t, F, 0x18);
             int32_t Yval = (int32_t)FIELD(uint32_t, F, 0x38);
             int32_t arg2 = (int32_t)((uint32_t)Xq + (uint32_t)Yval * (uint32_t)nval);
 
@@ -319,7 +320,7 @@ GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, in
             int32_t Z2 = FIELD(int32_t, T2, 0x10c);
             FIELD(uint32_t, F, 0x10) = (uint32_t)Z2;
             FIELD(uint32_t, F, 0x3c) = 0x21;
-            Setup489490(self, F + 0x3c);
+            uint32_t rv = Setup489490(self, F + 0x3c);
 
             uint32_t idx2 = FIELD(uint32_t, F, 0x3c);
             uint32_t entry2 = Ent489490(self, idx2);
@@ -332,7 +333,7 @@ GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, in
             int32_t zr = Z2 % 1000;
             CALL_THIS(Vt489490(R, 0x12), R, entry2,
                       (uint32_t)((uint32_t)zq + (uint32_t)half),
-                      (uint32_t)zr, s_final, 0, 0, 0);
+                      (uint32_t)zr, rv, 0, 0, 0);
             goto done;
         }
     }

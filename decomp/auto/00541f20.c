@@ -10,11 +10,11 @@ static void RefStr_Dec_541f20(uint32_t p) {
     }
 }
 
-/* walks a list of 0x10-byte entries, building a string for each and testing it with 0x5428d0 until one fails */
+/* opens a normalized path, then walks a list of 0x10-byte entries, rebuilding and testing each */
 GAME_FN(0x541f20, THISCALL, uint32_t, sub_541f20_541f20, (uint32_t self, uint32_t a1, uint32_t a2)) {
-    uint32_t A[4];
-    uint32_t out1[4];
-    uint32_t out2[4];
+    uint32_t A[4] = {0, 0, 0, 0};
+    uint32_t out1[4] = {0, 0, 0, 0};
+    uint32_t out2[4] = {0, 0, 0, 0};
     uint32_t r, ok, e, c, esi, edx, t;
     int more;
 
@@ -42,10 +42,11 @@ GAME_FN(0x541f20, THISCALL, uint32_t, sub_541f20_541f20, (uint32_t self, uint32_
         A[0] = 0x5db478;
         more = (esi != edx);
         t = A[2];
+
         if (t != 0) {
             if (t == (uint32_t)A) {
                 if (A[1] != 0) {
-                    CALL_THIS(0x543fc0, (uint32_t)A, 1);
+                    CALL_THIS(0x543fc0, A[1], 1);
                 }
             } else {
                 FIELD(uint32_t, t, 0xc) = A[3];
