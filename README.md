@@ -83,6 +83,7 @@ Correctness is verified by deterministic replay. Under `YGO_DET=1`, the core run
 GAME=/path/to/game-folder tools/decomp/refs.sh        # record reference traces once
 GAME=/path/to/game-folder tools/decomp/verify.sh ADDR # verify one function against references
 GAME=/path/to/game-folder tools/decomp/gate.sh        # verify all functions together across the suite
+GAME=/path/to/game-folder tools/decomp/newgames.sh 1 20   # 20 random duels nobody recorded, original against C
 ```
 
 Replays only reach the code the game happens to run, so there are two more checks. The first runs a function next to the original in a made-up world, with every call faked, and keeps changing the values until each branch has gone both ways. The second plays the replays on the web build and compares every frame with the original.

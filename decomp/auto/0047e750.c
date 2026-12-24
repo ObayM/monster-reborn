@@ -51,7 +51,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw_47e750, (uint8_t *self, uint8_t *o
                 w = GAME_VAR(int32_t, 0x5f3004);
                 h = GAME_VAR(int32_t, 0x5f3008);
                 halfw = w / 2;
-                cx = xoff1 * 0 + c2 + halfw + FIELD(int32_t, self, 0x41c);
+                cx = c2 + halfw + FIELD(int32_t, self, 0x41c);
                 halfh = h / 2;
                 cy = yoff + halfh + FIELD(int32_t, self, 0x420);
 
@@ -120,15 +120,12 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw_47e750, (uint8_t *self, uint8_t *o
                         a28 = FIELD(uint32_t *, s, 0x28);
                         a28[tmp] = 0;
                         y = yoff + FIELD(int32_t, self, 0x420) - 4;
-                        x = xoff1 + FIELD(int32_t, self, 0x41c) - 4;
+                        x = c2 + FIELD(int32_t, self, 0x41c) - 4;
                         a60 = FIELD(uint32_t *, s, 0x60);
                         CALL_THIS(vfn_47e750(obj, 2), obj, a60[tmp * 2 + 1], x, y, 0, 0, 0);
                     }
                     if ((GAME_VAR(uint8_t, 0xa53ccd + (uint32_t)tile * 2) & 0x40) == 0)
                         CALL_FAST(0x47e490, self, obj, obj, k);
-                }
-                if (m != 0) {
-                    /* non-aligned path does not reach the selection/callback section */
                 }
             }
 

@@ -6,6 +6,7 @@
 447ad0 CALL # one run, a made-up pointer that points into another object
 46cee0 ARG # the made-up string constructor fills more than the 16 bytes
 46fc10 * # stops early when the value is the one already shown, and nobody fills the string
+470010 CALL # the made-up constructor leaves its object empty
 474ca0 MEM # made-up objects that overlap
 47a790 CALL # row number outside the table
 483150 ARG # a size made from an address of the stack

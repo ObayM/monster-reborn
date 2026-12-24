@@ -172,7 +172,8 @@ static int load(const char *file) {
 static struct dins dc[2][DN]; static u32 da[2][DN];
 static const struct dins *fetch(u32 ip) { struct dins *d = &dc[who][ip & (DN - 1)]; if (da[who][ip & (DN - 1)] != ip) { if (x86_decode(ip, d)) bad_at(ip, "undecodable"); da[who][ip & (DN - 1)] = ip; } return d; }
 static u8 near_[TEXT], cov2[TEXT]; static u32 path[4096]; static int npath, closer;   /* how close a comparison that always goes one way got to the other; what runs that ended well went through */
-static u8 *own, *cov;   /* by address in the text: 1 the function's own, 2 a helper; 1 ran, 2 not taken, 4 taken */
+static u8 *own, *cov;   /* by address in the text: 1 the function's own, 2 a helper; 1 ran, 2 not taken, 4 taken, 8 and 16 the same once this run went around a loop, 32 and 64 once it went around eight times, 128 ran after a loop */
+static u8 times[TEXT]; static u32 timed[4096]; static int ntimed, later, round_;   /* how often a comparison came by in this run; some never went both ways after a loop; 0, 1 or 2 for how far around */
 static int is_own(u32 ip) { return who && ip - OBJ < objsz ? 1 : who ? ip - IMG < TEXT && own[ip - IMG] == 2 : ip - IMG < TEXT && own[ip - IMG]; }
 
 /* calls */
@@ -304,7 +305,7 @@ static void o_calls(struct cpu *c, u32 fn) {   /* at its first instruction, the 
         if (g_slow) continue;
         u32 m = arg_mask(fn, q->n, i), kn = known(ret, i); m &= kn;
         if (norm(a[i]) != norm(q->a[i]) && ((a[i] ^ q->a[i]) & m)) differ(((a[i] ^ q->a[i]) & 0xff) == 0 ? "ARG HIGH" : "ARG", iC, i, fn, a[i], q->a[i], 1);
-        if (kn == ~0u && on_stack(a[i]) && !on_stack(q->a[i])) differ("ARG", iC, i, fn, a[i], q->a[i], 1);
+        if (m == ~0u && on_stack(a[i]) && !on_stack(q->a[i])) differ("ARG", iC, i, fn, a[i], q->a[i], 1);
         if (!on_stack(q->a[i]) || q->sz[i] <= 0 || ns == 4) continue;
         for (int w = 0; w < 16; w++) { u32 p = a[i] + 4 * w; if (q->sm[ns][w] != 15 || (p & 3) || smask(p) != 15) continue; u32 *st, v = *sword(p, &st); if (norm(v) != norm(q->sn[ns][w]) && !pure_out(q, i)) { if (!nsoft++) soft = (typeof(soft)){ ret, fn, v, q->sn[ns][w], i << 8 | w }; if (g_say) printf("    in %x: %x %x\n", i << 8 | w, v, q->sn[ns][w]); } }
         ns++;
@@ -329,7 +330,7 @@ static void ext_call(struct cpu *c, u32 at) {
     else if (IS("strlen")) { while (rd8(a + v)) if (++v > 20000) stop(E_LONG, "strlen"); }
     else if (IS("strcmp") || IS("memcmp") || IS("strncmp")) { int st = n[0] == 's'; u32 lim = IS("strcmp") ? 20000 : d; for (u32 i = 0; i < lim; i++) { int x = rd8(a + i), y = rd8(b + i); if (x != y) { v = x < y ? -1 : 1; break; } if (st && !x) break; } }
     else if (IS("strcpy")) { v = a; for (u32 i = 0;; i++) { u8 x = rd8(b + i); wr8(a + i, x); if (!x) break; if (i > 20000) stop(E_LONG, "strcpy"); } }
-    else if (IS("__divdi3") || IS("__moddi3") || IS("__udivdi3") || IS("__umoddi3")) { u64 x = (u64)b << 32 | a, y = (u64)rd32(sp + 16) << 32 | d, r; if (!y || (int64_t)y == -1 && x == 1ull << 63) yfatal("divide"); r = IS("__divdi3") ? (int64_t)x / (int64_t)y : IS("__moddi3") ? (int64_t)x % (int64_t)y : IS("__udivdi3") ? x / y : x % y; c->r[EDX] = r >> 32; v = r; }
+    else if (IS("__divdi3") || IS("__moddi3") || IS("__udivdi3") || IS("__umoddi3")) { u64 x = (u64)b << 32 | a, y = (u64)rd32(sp + 16) << 32 | d, r; if (!y || n[2] != 'u' && (int64_t)y == -1 && x == 1ull << 63) yfatal("divide"); r = IS("__divdi3") ? (int64_t)x / (int64_t)y : IS("__moddi3") ? (int64_t)x % (int64_t)y : IS("__udivdi3") ? x / y : x % y; c->r[EDX] = r >> 32; v = r; }
     else if (IS("floor") || IS("ceil") || IS("sqrt") || IS("sin") || IS("cos") || IS("tan") || IS("atan") || IS("fabs") || IS("exp") || IS("log")) { u64 x = rd64(sp + 4); double y; memcpy(&y, &x, 8); fpush(c, IS("floor") ? floor(y) : IS("ceil") ? ceil(y) : IS("sqrt") ? sqrt(y) : IS("sin") ? sin(y) : IS("cos") ? cos(y) : IS("tan") ? tan(y) : IS("atan") ? atan(y) : IS("fabs") ? fabs(y) : IS("exp") ? exp(y) : log(y)); }
     else if (IS("atan2l")) { double y = ld80(sp + 4); double z = ld80(sp + 16); fpush(c, atan2(y, z)); }
     else if (IS("sqrtl") || IS("floorl") || IS("ceill") || IS("fabsl") || IS("sinl") || IS("cosl")) { double y = ld80(sp + 4); fpush(c, n[0] == 'f' ? n[1] == 'l' ? floor(y) : fabs(y) : n[0] == 'c' ? n[1] == 'e' ? ceil(y) : cos(y) : n[1] == 'q' ? sqrt(y) : sin(y)); }
@@ -359,16 +360,16 @@ static void go(struct cpu *c) {
             continue;
         }
         if (ip == g_at) { g_hit = 1; if (g_say) { printf("  at %x:", ip); for (int i = 0; i < 8; i++) printf(" %x", c->r[i]); puts(""); } }
-        u8 *v = &cov[ip - IMG]; if (!(*v & 1)) *v |= 1, ncov++;
+        u8 *v = &cov[ip - IMG]; if (!(*v & 1)) *v |= 1, ncov++; if (round_ && !(*v & 128)) *v |= 128, ncov++;
         if (j < 0) { int call = d->op == 0xe8 ? 1 : d->op == 0xff && d->reg == 2 ? 2 : 0; exec(c, d); if (call == 2 && is_own(c->eip) || call && c->eip == F->addr) o_calls(c, c->eip); continue; }
-        u8 lop = c->lop, lz = c->lsz; u32 la = c->la, lb = c->lb; exec(c, d); int t = c->eip != ip + d->len || !d->imm; if (!(*v & (t ? 4 : 2))) *v |= t ? 4 : 2, ncov++; if (npath < 4096) path[npath++] = (ip - IMG) << 1 | t;
+        u8 lop = c->lop, lz = c->lsz; u32 la = c->la, lb = c->lb; exec(c, d); int t = c->eip != ip + d->len || !d->imm; if (!(*v & (t ? 4 : 2))) *v |= t ? 4 : 2, ncov++; int nth = times[ip - IMG]; if (nth > 7) round_ = 2; else if (nth && !round_) round_ = 1; int up = 2 * round_, one_ = !(*v & (t ? 2 : 4) << up); if (!nth && ntimed < 4096) timed[ntimed++] = ip - IMG; if (ntimed < 4096 && nth < 255) times[ip - IMG]++; if (up && !(*v & (t ? 4 : 2) << up)) *v |= (t ? 4 : 2) << up, ncov++; if (npath < 4096) path[npath++] = (ip - IMG) << 1 | t;
         if (!(*v & (t ? 2 : 4)) && lop != L_NONE) { u32 x = la, y = lb, z = lop == L_LOGIC ? x & y : (int)(x - y) < 0 ? y - x : x - y; int g = lop == L_LOGIC ? __builtin_popcount(z) : z ? 32 - __builtin_clz(z) : 0; if (g < near_[ip - IMG]) near_[ip - IMG] = g, closer = 1; }
-        int sw = !done_ && (j == 6 || j == 7) && lop == L_SUB && lb < 0x400 && lb > 1 && (*v & 6) == 6; if (nW < 128 && lop != L_NONE && (sw || !(*v & (t ? 2 : 4)))) { int k = 0; while (k < nW && W[k].at != ip) k++; if (k == nW || rnd() % 4 == 0) { if (k == nW) nW++; W[k].at = ip; W[k].a = la; W[k].b = lb; W[k].need = t; W[k].lop = sw ? 0xff : lop; W[k].sz = lz; W[k].cc = j; } }
+        int sw = !done_ && (j == 6 || j == 7) && lop == L_SUB && lb < 0x400 && lb > 1 && (*v & 6) == 6; if (nW < 128 && lop != L_NONE && (sw || !(*v & (t ? 2 : 4)) || one_)) { int k = 0; while (k < nW && W[k].at != ip) k++; if (k == nW || rnd() % 4 == 0) { if (k == nW) nW++; W[k].at = ip; W[k].a = la; W[k].b = lb; W[k].need = t; W[k].lop = sw ? 0xff : lop; W[k].sz = lz; W[k].cc = j; } }
     }
 }
 static u32 g_ret[2][3]; static double g_fp[2];
 static int one(int w, u32 garb) {   /* 0 or how it ended */
-    who = w; g_garb = garb; steps = 0; hs = 0; nl[w] = 0; if (w) nC = 0; else iC = 0; nL = w ? nL : 0; nW = w ? nW : 0; g_site = 0;
+    who = w; g_garb = garb; steps = 0; hs = 0; nl[w] = 0; if (w) nC = 0; else iC = 0; nL = w ? nL : 0; nW = w ? nW : 0; g_site = 0; round_ = 0; while (ntimed) times[timed[--ntimed]] = 0;
     struct cpu *c = &g_cpu; memset(c, 0, sizeof *c); c->fcw = 0x27f; memset(c->tag, 1, 8); c->fs = FS; c->fl = 2;
     for (int i = 0; i < 8; i++) c->r[i] = junk(0x100000 + i);
     u32 top = (w ? SC : SO) + SSZ - 0x1000; int e = setjmp(g_jb); if (e == E_THREW) { memset(g_ret[w], 0, sizeof g_ret[w]); g_fp[w] = 0; return 0; } if (e) return e;
@@ -426,7 +427,8 @@ static int fast(u32 garb) {   /* E_OK, or E_DIFF with D */
     clean(); g_seed = g_in.seed; g_mode = g_seed & 3; g_chg = g_nochg ? 0 : mix(g_seed ^ 0xca11) & 1; nD = 0; nL = nW = 0;
     int e = one(1, garb); if (g_say) printf("  c ended: %d %s\n", e, e ? g_why : ""); if (e && e != E_TRAP && e != E_LONG) return e;
     char why[200]; if (e) strcpy(why, g_why); int k = one(0, garb); if (g_say) printf("  o ended: %d %s\n", k, k ? g_why : "");
-    if (k == E_DIFF) return e ? e : k;   /* a C version that got stuck isn't compared any further */
+    if (e == E_TRAP && !strncmp(why, "stack addr", 10)) return e;
+    if (k == E_DIFF) return e && !strcmp(D.kind, "MORE CALLS") ? e : k;   /* a C version that got stuck isn't compared any further than that */
     if (e == E_TRAP && !strncmp(why, "stack addr", 10) || k == E_TRAP && !strncmp(g_why, "stack addr", 10)) return E_TRAP;
     if (e || k) { if ((e == E_TRAP) != (k == E_TRAP) && e != E_LONG && k != E_LONG) { g_site = g_cpu.ieip; if (!e) { if (g_say) printf("  only the original reads there\n"); g_oonly = 1; return E_TRAP; } differ("CRASH", iC, 0, 0, k, e, 0); return E_DIFF; } if (!nD) return e ? e : k; return E_DIFF; }
     g_site = 0; if (iC < nC) differ("FEWER CALLS", iC, 0, C[iC].fn, 0, C[iC].fn, 0);
@@ -482,10 +484,10 @@ static void prepare(void) {
     depth_ = x86_frame_depth(F->addr);
 }
 static void left(char *o, int max, int *all) {
-    int n = 0; *o = 0; done_ = 1; *all = 0; char *s = o;
+    int n = 0; *o = 0; done_ = 1; later = 0; *all = 0; char *s = o;
     for (int i = 0; i < nbl; i++) if (bl[i][2] == F->addr) for (u32 p = bl[i][0]; p < bl[i][1];) {
         struct dins d; if (x86_decode(p, &d) || !d.len) break; u8 v = cov[p - IMG]; int j = d.op >= 0x70 && d.op <= 0x7f || d.op == 0x0f && d.op2 >= 0x80 && d.op2 <= 0x8f;
-        if (p == bl[i][0] && !(v & 1)) { done_ = 0; n++; if (o - s < max - 20) o += sprintf(o, " %x", p); } if (j) { *all += 2; if (v & 1 && (v & 6) != 6) { done_ = 0; n++; if (o - s < max - 20) o += sprintf(o, " %x%c", p, v & 4 ? '-' : '+'); } }
+        if (p == bl[i][0] && !(v & 1)) { done_ = 0; n++; if (o - s < max - 20) o += sprintf(o, " %x", p); } if (j) { *all += 2; if ((v & 24) && (v & 24) != 24 || (v & 96) && (v & 96) != 96) later++; if (v & 1 && (v & 6) != 6) { done_ = 0; n++; if (o - s < max - 20) o += sprintf(o, " %x%c", p, v & 4 ? '-' : '+'); } }
         p += d.len; }
     *all = n;
 }
@@ -508,12 +510,12 @@ static void test(void) {
     printf("%08x ", F->addr); fflush(stdout);
     while (1) {
         double t = now(); if (t - t0 > g_secs) break;
-        if (!(runs & 63)) { left(lf, sizeof lf, &nleft); if (done_ && ok >= g_runs) break; if (done_ && t - t0 > g_secs / 2) break; if (!done_ && t - tc > g_secs / 2 && ok > g_runs && t - t0 > g_secs * .8) break; }
+        if (!(runs & 63)) { left(lf, sizeof lf, &nleft); if (done_ && ok >= g_runs && (!later || t - tc > g_secs / 8)) break; if (done_ && !later && t - t0 > g_secs / 2) break; if (!done_ && t - tc > g_secs / 2 && ok > g_runs && t - t0 > g_secs * .8) break; }
         struct in base; if (!nc || rnd() % 24 == 0) base = (struct in){ rnd(), 0 }; else base = co[rnd() & 1 ? rnd() % nc : nc - 1 - rnd() % (nc < 8 ? nc : 8)];
         static struct rl L0[1024]; int nL0 = 0; static typeof(W[0]) W0[128]; int nW0 = 0;
         for (int m = 0; m < 14; m++) {
             g_in = base; if (m) { memcpy(L, L0, nL0 * sizeof *L); nL = nL0; memcpy(W, W0, nW0 * sizeof *W); nW = nW0; for (int k = 1 + (rnd() % 3 == 0) + (rnd() % 9 == 0) * 3; k--;) change(&g_in); if (rnd() % 10 == 0) g_in.seed = rnd(); }
-            struct in now_ = g_in; g_trap = 0; g_hit = npath = closer = 0; int e = both(1); if (e == E_OK) for (int q = 0; q < npath; q++) { u8 *z = &cov2[path[q] >> 1], w = 1 << (path[q] & 1); if (!(*z & w)) *z |= w, closer = 1; } runs++; static int shown; if (g_hit && shown < 6) { shown++; printf("    gets there, then %d %s\n", e, e ? g_why : ""); tell(&now_); }
+            struct in now_ = g_in; g_trap = 0; g_hit = npath = closer = 0; int e = both(1); if (e == E_OK) for (int q = 0; q < npath; q++) { u8 *z = &cov2[path[q] >> 1], w = 1 << (path[q] & 1); if (!(*z & w)) *z |= w, closer = 1; } runs++; static int shown; if (g_hit && shown < (getenv("SHOW") ? atoi(getenv("SHOW")) : 6)) { shown++; printf("    gets there, then %d %s\n", e, e ? g_why : ""); tell(&now_); }
             if (!m) { memcpy(L0, L, nL * sizeof *L); nL0 = nL; memcpy(W0, W, nW * sizeof *W); nW0 = nW; g_nopage = e == E_TRAP ? g_trap : 0; }
             static u32 sum; u32 s2 = ncov; if (s2 != sum || closer || !nc) { if (e == E_OK || e == E_DIFF || e == E_LONG || e == E_TRAP) { sum = s2; if (nc < 512) co[nc++] = now_; else co[rnd() % 512] = now_; tc = now(); } }
             if (e == E_SKIP) { printf("SKIP %s\n", g_why); return; }

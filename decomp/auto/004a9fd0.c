@@ -64,7 +64,7 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
     if (self[0x7a]) {
         uint32_t made = 0;
         if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
-            uint8_t box[0x80];
+            uint8_t *box = (uint8_t *)guest_frame() + 0x2c;   /* gets into a list ordered by address */
             CALL_THIS(0x4a9cc0, box);
             uint32_t title = CALL_THIS(VIRTUAL(self, 0x40), self);
             CALL_THIS(0x4abdd0, box, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), title);

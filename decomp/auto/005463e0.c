@@ -4,7 +4,7 @@
 GAME_FN(0x5463e0, THISCALL, uint32_t, Resource_LoadPicture_5463e0, (uint8_t *self, uint8_t *src)) {
     uint32_t src_vtbl = FIELD(uint32_t, src, 0);
     uint32_t hGlobal = CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)src_vtbl, 0x2c), src);
-    uint32_t pStream = 0;
+    uint32_t pStream = (uint32_t)(uintptr_t)src;   /* the original reuses the argument */
 
     uint32_t hr = CALL_STD(GAME_VAR(uint32_t, 0x5da344), hGlobal, 0, &pStream);
     if ((int32_t)hr < 0) {

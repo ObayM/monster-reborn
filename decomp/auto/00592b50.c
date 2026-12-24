@@ -7,8 +7,7 @@ GAME_FN(0x592b50, CDECLCALL, uint32_t, EntryList_Contains_592b50, (uint32_t list
         return 0;
     }
     uint32_t target = ((hi & 0xff) << 8) | (lo & 0xff);
-    int32_t count = (int32_t)(w >> 13);
-    for (int32_t i = 0; i < count; i++) {
+    for (int32_t i = 0; i < *(const uint16_t *)(list + 4) >> 13; i++) {
         if (CALL_CDECL(0x583440, list, (uint32_t)i) == target) {
             return 1;
         }
