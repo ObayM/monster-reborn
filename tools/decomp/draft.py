@@ -141,7 +141,7 @@ def done_set():
     s = set()
     for dp, _, fs in os.walk(f'{ROOT}/decomp'):
         for fn in fs:
-            if fn.endswith('.c'): s |= {int(a, 16) for a in re.findall(r'^GAME_FN\(0x([0-9a-fA-F]+)', open(os.path.join(dp, fn)).read(), re.M)}
+            if fn.endswith('.c'): s |= {int(a, 16) for a in re.findall(r'^(?:GAME_FN|POLY|POLY_MIX)\(0x([0-9a-fA-F]+)', open(os.path.join(dp, fn)).read(), re.M)}
     return s
 def decomp_names():
     """address -> (signature line, name) of every decompiled function"""
