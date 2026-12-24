@@ -1,0 +1,9 @@
+#include "../decomp.h"
+
+/* sets a counter of a card on the table and ends the command */
+GAME_FN(0x571d70, CDECLCALL, uint32_t, Command_571d70, (void))
+{
+    uint8_t *card = (uint8_t *)(0xa55d74 + (GAME_VAR(uint16_t, 0xa550a0) >> 15) * 0xd44 + GAME_VAR(uint16_t, 0xa550a2) * 0x90);
+    if (FIELD(uint32_t, card, 0) & 0xfff) FIELD(uint16_t, card, 6) = (FIELD(uint16_t, card, 6) & 0xffc3) | (GAME_VAR(uint8_t, 0xa550a4) & 0xf) << 2;
+    return GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+}

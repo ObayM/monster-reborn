@@ -1,0 +1,12 @@
+#include "../decomp.h"
+
+/* starts phase 6 and ends the command */
+GAME_FN(0x570e90, CDECLCALL, uint32_t, Command_570e90, (void))
+{
+    uint32_t phase = GAME_VAR(uint8_t, 0xa577fa) | 0x600;
+    uint32_t flag = (~GAME_VAR(uint8_t, 0xa550a2) & 1) ^ (GAME_VAR(uint32_t, 0xa577fc) & 0xff00);
+    GAME_VAR(uint16_t, 0xa577fa) = phase;
+    GAME_VAR(uint16_t, 0xa577fc) = flag;
+    GAME_VAR(uint32_t, 0xa577ec) |= 1;
+    return GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+}

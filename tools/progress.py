@@ -7,7 +7,7 @@ funcs = {r["entry"]: int(r["size"]) for r in csv.DictReader(open(f"{root}/re/ghi
          if r["thunk"] == "0" and r["name"].startswith("FUN_")}
 done = set()
 for path in glob.glob(f"{root}/decomp/**/*.c", recursive=True):
-    done |= {int(a, 16) for a in re.findall(r"^(?:GAME_FN|(?:POLY|BLIT|DRAW)\w*)\(0x([0-9a-fA-F]+)", open(path).read(), re.M)}
+    done |= {int(a, 16) for a in re.findall(r"^(?:GAME_FN|(?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\(0x([0-9a-fA-F]+)", open(path).read(), re.M)}
 done = {f"{a:08x}" for a in done} & funcs.keys()
 n, b = len(done), sum(funcs[a] for a in done)
 print(f"decompiled: {n}/{len(funcs)} functions ({100 * n / len(funcs):.2f}%), "

@@ -1,0 +1,11 @@
+#include "../decomp.h"
+
+/* sets or clears one of the turn's flags and ends the command */
+GAME_FN(0x574020, CDECLCALL, uint32_t, Command_574020, (void))
+{
+    static const uint8_t bits[] = {16, 17, 19, 18, 3, 2, 4};
+    uint32_t which = (GAME_VAR(uint32_t, 0xa550a0) & 0xfff) - 0x15;
+    if (which < 7 && GAME_VAR(uint16_t, 0xa550a2)) GAME_VAR(uint32_t, 0xa577ec) |= 1u << bits[which];
+    else if (which < 7) GAME_VAR(uint32_t, 0xa577ec) &= ~(1u << bits[which]);
+    return GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+}

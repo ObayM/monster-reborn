@@ -1,16 +1,15 @@
 #include "../decomp.h"
 
-/* UI control update: fetch cursor position, validate against window/menu, update offsets and notify owner */
+/* UI control update: fetch cursor, validate against window/menu, update offsets and notify owner */
 GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t param_2))
 {
     uint8_t *gf = (uint8_t *)guest_frame();
     uint32_t idx;
-    int32_t ival;
     uint32_t quo, rem;
     uint32_t r130;
     uint32_t alloc;
     uint32_t objp;
-    uint32_t v[4] = { 0, 0, 0, 0 };
+    uint32_t buf[4] = {0, 0, 0, 0};
 
     CALL_CDECL(0x45d040, 4);
     CALL_CDECL(0x45d170, param_2, 4);
@@ -40,18 +39,14 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
 
     {
         uint8_t *tab = *(uint8_t **)(self + 0x70);
-        ival = *(int32_t *)(tab + idx * 8 + 4);
+        int32_t val = *(int32_t *)(tab + idx * 8 + 4);
+        quo = (uint32_t)(val / 1000);
+        rem = (uint32_t)(val % 1000);
     }
-    quo = (uint32_t)(ival / 1000);
-    rem = (uint32_t)(ival % 1000);
-
-    *(uint32_t *)(gf + 0x18) = (uint32_t)((uintptr_t)gf - 0x18);
-    *(uint32_t *)(gf + 0x18) = (uint32_t)((uintptr_t)gf - 0x18);
 
     r130 = CALL_THIS(0x480130, (uint8_t *)(self + 0x68), idx);
-    CALL_THIS(0x480180, (uint8_t *)v, r130, 0);
-
-    CALL_THIS(0x54b390, self, v[0], v[1], v[2], v[3], quo, rem);
+    CALL_THIS(0x480180, (uint8_t *)buf, r130, 0);
+    CALL_THIS(0x54b390, self, buf[0], buf[1], buf[2], buf[3], quo, rem);
 
     {
         uint8_t *g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33e0);
@@ -60,11 +55,10 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
             GAME_VAR(uint32_t, 0x5f329c) = (uint32_t)(uintptr_t)(self + 0x68);
             if (*(uint8_t *)(self + 0x10d) != 0) {
                 alloc = CALL_CDECL(0x54a1d0, 0x1c);
-                *(uint32_t *)(gf + 0x18) = alloc;
                 if (alloc != 0) {
-                    uint32_t x = *(uint32_t *)(gf + 0x14);
-                    uint32_t y = *(uint32_t *)(gf + 0x10);
-                    objp = CALL_THIS(0x451f70, (uint8_t *)(uintptr_t)alloc, x, y);
+                    objp = CALL_THIS(0x451f70, (uint8_t *)(uintptr_t)alloc,
+                                     *(uint32_t *)(gf + 0x14),
+                                     *(uint32_t *)(gf + 0x10));
                 } else {
                     objp = 0;
                 }
@@ -93,15 +87,15 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
                             uint32_t obj = *(uint32_t *)(gf + 0x20);
                             if (obj != 0) {
                                 uint32_t ovt = *(uint32_t *)(uintptr_t)obj;
-                                uint32_t ofn = *(uint32_t *)(uintptr_t)ovt;
-                                CALL_THIS(ofn, (uint8_t *)(uintptr_t)obj, 1);
+                                CALL_THIS(*(uint32_t *)(uintptr_t)ovt,
+                                          (uint8_t *)(uintptr_t)obj, 1);
                             }
                         } else {
                             uint32_t prev = *(uint32_t *)(gf + 0x28);
                             *(uint32_t *)(uintptr_t)(next + 0xc) = prev;
                             prev = *(uint32_t *)(gf + 0x28);
                             next = *(uint32_t *)(gf + 0x24);
-                            *(uint32_t *)(uintptr_t)(prev + 0x8) = next;
+                            *(uint32_t *)(uintptr_t)(prev + 8) = next;
                         }
                         *(uint32_t *)(gf + 0x28) = 0;
                         *(uint32_t *)(gf + 0x24) = 0;
@@ -153,10 +147,9 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
 
         {
             uint32_t a1 = *(uint32_t *)(self + 0x18);
-            uint32_t *obj = (uint32_t *)(uintptr_t)param_2;
+            uint8_t *obj = (uint8_t *)(uintptr_t)param_2;
             uint32_t vtbl = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x4c),
-                      (uint8_t *)(uintptr_t)param_2,
+            CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x4c), obj,
                       a1, dx, dy, 0, 0, 0);
         }
     }

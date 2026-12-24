@@ -1,39 +1,37 @@
 #include "../decomp.h"
 
-/* updates timing fields at +0x2c/+0x30 and clears per-index state */
-GAME_FN(0x488140, THISCALL, void, sub_488140_488140, (uint8_t *self, uint32_t a1, uint32_t a2)) {
-    uint8_t *gf = (uint8_t *)guest_frame();
-    uint32_t *pA = (uint32_t *)(gf + 0x08);
-    uint32_t *pB = (uint32_t *)(gf + 0x0c);
-    uint32_t *pC = (uint32_t *)(gf + 0x10);
+/* computes timing fields +0x2c/+0x30 from queried values and the second argument */
+GAME_FN(0x488140, THISCALL, uint32_t, sub_488140, (uint8_t *self, uint32_t a1, uint32_t a2)) {
+    uint8_t *fr = (uint8_t *)guest_frame();
     uint8_t *sub = self + 0x5c;
+    uint32_t A;
+    uint32_t *obj, *vt, *tbl, *o, *p64;
 
-    *pA = 0;
+    *(uint32_t *)(fr + 0x8) = 0;
+
+    obj = FIELD(uint32_t *, self, 0xac);
+    CALL_THIS(((uint32_t *)obj[0])[0], obj, fr + 0x8);
+
+    A = *(uint32_t *)(fr + 0x8);
+    vt = FIELD(uint32_t *, sub, 0);
+    CALL_THIS(vt[2], sub, A, 0xffffffff);
+    FIELD(uint32_t *, sub, 0x28)[A] = 0;
+
+    tbl = FIELD(uint32_t *, sub, 0x60);
+    o = (uint32_t *)tbl[A * 2 + 1];
+    CALL_THIS(((uint32_t *)o[0])[0x38 / 4], o, fr + 0xc, fr + 0x10);
+
+    p64 = FIELD(uint32_t *, self, 0x64);
     {
-        uint32_t *obj = FIELD(uint32_t *, self, 0xac);
-        CALL_THIS(((uint32_t *)*obj)[0], obj, pA);
+        uint32_t raw = FIELD(uint32_t, p64, 4);
+        int32_t x2 = (int32_t)(raw << 1);
+        uint32_t l1 = *(uint32_t *)(fr + 0xc);
+        FIELD(uint32_t, self, 0x2c) = l1 - (uint32_t)(x2 / 1000);
     }
     {
-        uint32_t idx = *pA;
-        CALL_THIS(((uint32_t *)FIELD(uint32_t *, sub, 0))[2], sub, idx, 0xffffffffu);
-    }
-    {
-        uint32_t idx = *pA;
-        FIELD(uint32_t *, sub, 0x28)[idx] = 0;
-    }
-    {
-        uint32_t idx = *pA;
-        uint32_t *tbl = FIELD(uint32_t *, sub, 0x60);
-        uint32_t *o = (uint32_t *)tbl[idx * 2 + 1];
-        CALL_THIS(((uint32_t *)*o)[0x38 / 4], o, pB, pC);
-    }
-    {
-        int32_t x2 = (int32_t)((uint32_t)FIELD(int32_t, FIELD(uint8_t *, self, 0x64), 4) << 1);
-        FIELD(uint32_t, self, 0x2c) = *pB - (uint32_t)(x2 / 1000);
-    }
-    {
-        uint32_t mask = (FIELD(uint32_t, self, 0x44) != 0) ? 0x28u : 0u;
-        uint32_t v = mask + a2;
+        uint32_t m = (FIELD(uint32_t, self, 0x44) != 0) ? 0x28u : 0u;
+        uint32_t v = m + a2;
         FIELD(uint32_t, self, 0x30) = (v & 1) + v;
+        return v;
     }
 }

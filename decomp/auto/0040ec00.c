@@ -1,14 +1,16 @@
 #include "../decomp.h"
 
-/* initializes indexed slot: replaces old payload, allocates/constructs a new object, builds stack args, and calls virtuals */
+/* initializes an indexed slot: replaces old payload, allocates/constructs a new object, and invokes virtuals with the constructed stack struct */
 GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init_40ec00, (uint8_t *self, uint32_t index)) {
+    uint32_t idx = index;
     uint32_t table = FIELD(uint32_t, self, 0x60);
-    uint8_t *entry = (uint8_t *)(table + index * 8u);
+    uint8_t *entry = (uint8_t *)(table + idx * 8u);
+    uint32_t *arg_slot = (uint32_t *)((uint8_t *)guest_frame() + 0x20);
     uint32_t alloc_ptr;
     uint32_t ctor_ret;
-    uint32_t *arg_slot = (uint32_t *)((uint8_t *)guest_frame() + 0x20);
-    uint32_t v[4];
-    uint32_t src_table, src;
+    uint32_t argbuf[4];
+    uint32_t src_table;
+    uint32_t src;
     uint32_t array_ret;
     uint8_t *obj;
     uint32_t vtbl;
@@ -38,24 +40,24 @@ GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init_40ec00, (uint8_t *self, uint32_t
     FIELD(uint8_t, entry, 0) = 1;
 
     src_table = FIELD(uint32_t, self, 0x08);
-    src = FIELD(uint32_t, (uint8_t *)(src_table + index * 8u), 0);
+    src = FIELD(uint32_t, (uint8_t *)src_table, idx * 8u);
 
-    v[0] = ORIG_STACK(uint32_t, -0x14);
-    v[1] = ORIG_STACK(uint32_t, -0x10);
-    v[2] = ORIG_STACK(uint32_t, -0x0c);
-    v[3] = ORIG_STACK(uint32_t, -0x08);
+    argbuf[0] = ORIG_STACK(uint32_t, -0x14);
+    argbuf[1] = ORIG_STACK(uint32_t, -0x10);
+    argbuf[2] = ORIG_STACK(uint32_t, -0x0c);
+    argbuf[3] = ORIG_STACK(uint32_t, -0x08);
 
-    CALL_THIS(0x40e960, (uint8_t *)v, (const char *)src, (uint8_t *)arg_slot);
+    CALL_THIS(0x40e960, (uint8_t *)argbuf, (uint8_t *)src, (uint8_t *)arg_slot);
 
-    array_ret = CALL_THIS(0x40f050, self + 0x5c, index);
+    array_ret = CALL_THIS(0x40f050, self + 0x5c, idx);
     obj = (uint8_t *)CALL_THIS(0x477c20, (uint8_t *)array_ret);
     vtbl = FIELD(uint32_t, obj, 0);
     result = CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x54), obj,
-                       v[0], v[1], v[2], v[3], 1u);
+                       argbuf[0], argbuf[1], argbuf[2], argbuf[3], 1u);
 
     if (FIELD(uint8_t, self, 0x6c) != 0) {
         uint32_t table2 = FIELD(uint32_t, self, 0x60);
-        uint32_t entry_obj = FIELD(uint32_t, (uint8_t *)(table2 + index * 8u), 4);
+        uint32_t entry_obj = FIELD(uint32_t, (uint8_t *)(table2 + idx * 8u), 4);
         uint32_t own_vtbl = FIELD(uint32_t, (uint8_t *)entry_obj, 0);
         uint32_t a = FIELD(uint32_t, self, 0x70);
         uint32_t b = FIELD(uint32_t, self, 0x74);

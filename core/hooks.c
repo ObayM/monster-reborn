@@ -128,6 +128,7 @@ void hooks_apply(void) {
         if (spec && !strncmp(spec, "only:", 5) && !listed(spec + 5, h->addr)) continue;
         if (spec && !strncmp(spec, "skip:", 5) && listed(spec + 5, h->addr)) continue;
         if (rival_patches(h->addr)) continue;
+        if (i + 1 < total && order[i + 1]->addr - h->addr < 5) continue;   /* no room for the jump */
         uint32_t depth = frames ? x86_frame_depth(h->addr) : 0;
         if (frames > 1) ylog("frame %08x %x", h->addr, depth);
         uint32_t to = hook_stub(h->fn, h->name, depth);

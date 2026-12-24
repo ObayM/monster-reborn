@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* destructor of a smart-pointer-like holder: releases an owned object (vtable slot 0xe8) if the owned flag is set */
+/* destructor-like reset of a flag-and-payload holder: releases the payload via vtable slot 0xe8 if flagged, resets vtable */
 GAME_FN(0x4969f0, THISCALL, uint8_t, sub_4969f0, (uint32_t *self)) {
     uint8_t flag;
     uint32_t *obj;
@@ -25,5 +25,5 @@ GAME_FN(0x4969f0, THISCALL, uint8_t, sub_4969f0, (uint32_t *self)) {
         }
     }
     FIELD(uint32_t, self, 0) = 0x5dc534;
-    return flag;
+    return 0;
 }

@@ -1,27 +1,25 @@
 #include "../decomp.h"
 
-/* MSVC6 ref-counted std::string layout */
+/* builds a "Mege/y/" + "list/" + name string, passes it to the handler at this+0x64, then fills in a time breakdown */
 typedef struct {
     uint8_t alloc;      /* 0x00 */
-    uint8_t pad[3];
+    uint8_t pad[3];     /* 0x01 */
     char *ptr;          /* 0x04 */
     uint32_t len;       /* 0x08 */
     uint32_t res;       /* 0x0c */
 } Str_47d360;
 _Static_assert(offsetof(Str_47d360, ptr) == 4 && offsetof(Str_47d360, len) == 8, "Str_47d360");
 
-/* builds a "Mege/y/" + "list/" + name path string, passes it to the object at this+0x64, then fills in a time/number breakdown fields */
 GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name)) {
     Str_47d360 a = {0};
     uint32_t b[4] = {0};
     uint32_t c[4] = {0};
     uint32_t d[4] = {0};
-    uint8_t dummy = 0;
-    uint32_t n, m, newlen;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t n, m, newlen, i;
     const char *p;
-    uint32_t i;
 
-    a.alloc = (uint8_t)(uint32_t)(uintptr_t)name;
+    a.alloc = (uint8_t)(uintptr_t)name;
     CALL_THIS(0x402850, &a, 0);
 
     n = 0;
@@ -49,8 +47,8 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
 
     {
         const char *s = a.ptr ? a.ptr : (const char *)0x5da40c;
-        uint32_t rb = CALL_THIS(0x40e960, b, s, &name);
-        uint32_t rc = CALL_THIS(0x40e960, c, (const char *)0x5eb5e0, &dummy);
+        uint32_t rb = CALL_THIS(0x40e960, b, s, frame + 0x58);
+        uint32_t rc = CALL_THIS(0x40e960, c, (const char *)0x5eb5e0, frame + 0x13);
         CALL_CDECL(0x40eed0, d, rc, rb);
     }
     {
@@ -61,7 +59,8 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     CALL_THIS(0x402850, b, 1);
 
     {
-        int32_t v = FIELD(int32_t, FIELD(uint8_t *, self, 0x6c), 4);
+        uint8_t *q = FIELD(uint8_t *, self, 0x6c);
+        int32_t v = FIELD(int32_t, q, 4);
         FIELD(int32_t, self, 0x60) = 0x13;
         FIELD(int32_t, self, 0x40) = v / 10000000;
         FIELD(uint8_t, self, 0x50) = 0;

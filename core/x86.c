@@ -939,7 +939,7 @@ void interp_patch_thunk(uint8_t *p, uint32_t idx) { p[0] = 0x0f; p[1] = 0x0b; me
  * reserves (EH frame, locals, saved registers, _chkstk). A pushed register only counts if the function
  * hasn't written it yet, otherwise it's an argument. Stops at the first call or branch. */
 uint32_t x86_frame_depth(uint32_t a) {
-    uint32_t d = 0, eax_imm = 0; unsigned written = 0; int real = 0, eh = 0, framed = 0;   /* framed: just after the EH frame, where push ecx reserves a local */
+    uint32_t d = 0, args = 0, eax_imm = 0; unsigned written = 0; int real = 0, eh = 0, framed = 0;   /* framed: just after the EH frame, where push ecx reserves a local */
     struct dins i;
     for (int n = 0; n < 48 && !x86_decode(a, &i); n++, a += i.len) {
         uint8_t op = i.op;
@@ -951,7 +951,7 @@ uint32_t x86_frame_depth(uint32_t a) {
             if (r == 1 && real && !framed) break;
             d += 4; eh = 0; continue;
         }
-        if ((op == 0x68 || op == 0x6a) && (!real || eh)) { d += 4; continue; }
+        if ((op == 0x68 || op == 0x6a) && (!real || eh)) { d += 4; if (!real) args += 4; continue; }
         if (i.fs && op == 0xa1 && i.imm == 0) { eh = 1; written |= 1; real = 1; continue; }   /* mov eax, fs:[0] */
         if (i.fs && op == 0x89 && i.mod == 0 && i.reg == 4) { framed = 1; continue; }         /* mov fs:[0], esp */
         if ((op == 0x8b && i.mod == 3 && i.reg == 5 && i.rm == 4) || (op == 0x89 && i.mod == 3 && i.reg == 4 && i.rm == 5)) continue;   /* mov ebp, esp */
@@ -961,8 +961,11 @@ uint32_t x86_frame_depth(uint32_t a) {
         if (op == 0xe8) {
             uint32_t t = a + i.len + i.imm;
             if (eax_imm && rd8(t) == 0x51 && rd8(t + 1) == 0x3d && rd32(t + 2) == 0x1000) { d += eax_imm; eax_imm = 0; continue; }
+            uint8_t next = rd8(a + i.len);
+            if (d == args && (next == 0x59 || (next == 0x83 && rd8(a + i.len + 1) == 0xc4))) d = 0;   /* they were the call's arguments */
             break;
         }
+        if (op == 0xff && i.reg == 2 && d == args) d = 0;
         if (op == 0xc3 || op == 0xc2 || op == 0xe9 || op == 0xeb || (op >= 0x70 && op <= 0x7f) || op == 0xff ||
             (op == 0x0f && i.op2 >= 0x80 && i.op2 <= 0x8f) || (op >= 0x58 && op <= 0x5f) || (i.mod == 3 && i.rm == 4 && op != 0x8b && !bytes))
             break;
