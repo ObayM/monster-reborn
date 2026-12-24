@@ -190,7 +190,7 @@ void sample_init(void);
 #define GUEST_STACK_TOP(slot) ((uint8_t *)(slot) + (2u << 20))
 #define HOST_STACK_LO(slot) (GUEST_STACK_TOP(slot) + sizeof(TEB))
 #define RET64 2   /* thunk.isvoid of a function that returns uint64_t */
-struct thunk { void *fn; const char *name; int8_t nargs; uint8_t isvoid, conv; uint32_t depth; };
+struct thunk { void *fn; const char *name; int8_t nargs; uint8_t isvoid, conv; uint32_t depth; uint64_t narrow; };
 extern struct thunk g_thunks[THUNK_MAX];
 extern int g_nthunks;
 uint32_t thunk_of(void *fn, const char *name);

@@ -27,8 +27,17 @@ static int has_word(const char *s, const char *e, const char *w) {
             !(p[n] == '_' || (p[n] | 32) >= 'a' && (p[n] | 32) <= 'z' || p[n] >= '0' && p[n] <= '9')) return 1;
     return 0;
 }
+/* 0 for a full word, else its bytes, + 4 if signed */
+static int arg_width(const char *s, const char *e) {
+    static const struct { const char *name; int width; } types[] = {
+        {"uint8_t", 1}, {"BYTE", 1}, {"int8_t", 5}, {"char", 5}, {"uint16_t", 2}, {"WORD", 2}, {"WCHAR", 2}, {"ATOM", 2}, {"int16_t", 6}, {"short", 6} };
+    if (memchr(s, '*', e - s) || memchr(s, '[', e - s)) return 0;
+    for (size_t i = 0; i < sizeof types / sizeof *types; i++)
+        if (has_word(s, e, types[i].name)) return has_word(s, e, "unsigned") ? types[i].width & 3 : types[i].width;
+    return 0;
+}
 /* number of 32-bit argument words, or -1 if some argument isn't one word, -2 for varargs */
-static int sig_parse(const char *ret, const char *args, uint8_t *isvoid) {
+static int sig_parse(const char *ret, const char *args, uint8_t *isvoid, uint64_t *narrow) {
     const char *r = skip_ws(ret), *re = r + strlen(r);
     *isvoid = !strcmp(r, "void") ? 1 : has_word(r, re, "uint64_t") ? RET64 : 0;
     if (has_word(r, re, "double") || has_word(r, re, "float") || has_word(r, re, "int64_t")) return -1;
@@ -49,6 +58,7 @@ static int sig_parse(const char *ret, const char *args, uint8_t *isvoid) {
             if (!ptr && (has_word(s, c, "double") || has_word(s, c, "float") || has_word(s, c, "int64_t") || has_word(s, c, "uint64_t") ||
                          has_word(s, c, "struct") || has_word(s, c, "RECT") || has_word(s, c, "POINT") || has_word(s, c, "SIZE") ||
                          has_word(s, c, "GUID") || has_word(s, c, "MSG"))) return -1;
+            if (n < 16) *narrow |= (uint64_t)arg_width(s, c) << 4 * n;
             n++; s = c + 1;
         }
     }
@@ -57,7 +67,7 @@ static int sig_parse(const char *ret, const char *args, uint8_t *isvoid) {
 static void sig_fill(struct thunk *t) {
     t->nargs = -1;
     for (const struct host_sig *s = __start_host_sigs; s < __stop_host_sigs; s++)
-        if (s->fn == t->fn) { t->nargs = sig_parse(s->ret, s->args, &t->isvoid); t->conv = s->conv; return; }
+        if (s->fn == t->fn) { t->nargs = sig_parse(s->ret, s->args, &t->isvoid, &t->narrow); t->conv = s->conv; return; }
 }
 
 void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv) {

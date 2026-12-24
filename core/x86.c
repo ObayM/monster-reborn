@@ -484,6 +484,13 @@ static void host_dispatch(struct cpu *c, uint32_t idx) {
         if (nreg >= 1) args[0] = c->r[ECX];
         if (nreg >= 2) args[1] = c->r[EDX];
         memcpy(args + nreg, stk, ns * 4);
+        /* wasm code trusts its caller to have extended these, the game leaves junk up there */
+        for (int i = 0; i < n && t->narrow >> 4 * i; i++) switch (t->narrow >> 4 * i & 15) {
+            case 1: args[i] = (uint8_t)args[i]; break;
+            case 2: args[i] = (uint16_t)args[i]; break;
+            case 5: args[i] = (int8_t)args[i]; break;
+            case 6: args[i] = (int16_t)args[i]; break;
+        }
         uint32_t outer = t_args;
         c->eip = ret; c->r[ESP] = sp - t->depth; t_args = sp + 4;
         rv = host_invoke(t->fn, t->conv, t->isvoid, n, args);
