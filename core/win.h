@@ -163,7 +163,7 @@ int det_trace_data(int i, const void **p, size_t *n);
 void det_trace_off(void);
 extern int g_checking;         /* YGO_CHECK (check.c) */
 void check_init(void);
-void check_done(void);
+void check_done(void); uint32_t check_wrap(uint32_t thunk); void check_call(uint32_t fn, int pops);
 void det_trace_add_data(const void *p, size_t n);
 void det_trace_present(const uint32_t *px, size_t npx);
 void det_trace_flush(void);   /* also writes coverage */

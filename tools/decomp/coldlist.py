@@ -143,6 +143,12 @@ def patches(f, site):
         for b in good:
             if b not in done: done.add(b); q.append(b)
     return out
+def leaders(f):
+    """where its basic blocks start, with the cases of switches that Ghidra missed"""
+    out = set(blocks.get(f, []))
+    for k, nx in FLOW[f][0].values():
+        if k: out.update(b for b in nx if b)
+    return sorted(b for b in out if b >= f + 5 or b < f)
 callers = collections.defaultdict(list)
 for f in FS:
     if INS[f]:
@@ -179,6 +185,6 @@ for a in want + sorted(set(ways) - set(want)):
     k, fl, g = looks(a)
     for b in {d for _, d in FLOW.get(a, (0, []))[1]}:
         if len(CODE[b]) < 60: k2, f2, g2 = looks(b); g.update(dict.fromkeys(g2, 0)); k.update(dict.fromkeys(k2, 0))
-    print(f'{"" if cold else "d"}{a:08x}', *([] if cold else [f'n{pops(a):x}']), *(f'b{b:x}' for b in sorted(blocks.get(a, [])) if cold and (b >= a + 5 or b < a)), *(f'{"v" if b in vt else "o"}{b:x}' + ''.join(f'/{x & 0xffffffff:x}' for x in p) for b, p in o),
+    print(f'{"" if cold else "d"}{a:08x}', *([] if cold else [f'n{pops(a):x}']), *(f'b{b:x}' for b in leaders(a) if cold), *(f'{"v" if b in vt else "o"}{b:x}' + ''.join(f'/{x & 0xffffffff:x}' for x in p) for b, p in o),
           *(f'c{x:x}' for x, _ in k.most_common(32)), *(f'f{x:x}/{z}' for (x, z), _ in fl.most_common(32) if cold), *(f'g{x:x}/{z}' for (x, z), _ in g.most_common(32) if cold), *ways[a][:250])
 print(len(V), 'vtables;', n, 'of', len(want), 'have a known object,', len(found), 'a way to them', file=sys.stderr)

@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 #include "win.h"
 #include "../decomp/decomp.h"
+#include "solve.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -23,12 +24,12 @@
 
 int g_checking; static uint32_t g_step;   /* YGO_CHECK_ALL=N: every one of the first 3N calls */
 #ifdef __i386__
-struct fn { const struct ygo_hook *h; uint32_t orig, c, calls, next; int nargs, isvoid, checked, bad, eax, conv; struct cold *cold; };
+struct fn { const struct ygo_hook *h; uint32_t orig, c, calls, next; int nargs, isvoid, checked, bad, eax, conv, import; struct cold *cold; };
 static struct fn *g_fn; static int g_nfn, g_max, g_child;
-struct rec { struct fn *f; uint32_t ret, esp, call; pid_t pid; };
+struct rec { struct fn *f; uint32_t ret, esp, call; pid_t pid; int set; uint32_t eax; };
 static __thread struct rec g_rec[512]; static __thread int g_nrec;
 static struct { uint32_t eax, edx, esp; } g_result;   /* the child's, read by the parent */
-static uint8_t *g_code; static uint32_t g_leave;
+static uint8_t *g_code, *g_code0; static uint32_t g_leave;
 
 /* YGO_COLD=FILE: also tests functions the replay never calls. FILE (from tools/decomp/coldlist.py) has a line per function:
  * its address, then bBLOCK.. vVTABLE.. (objects to call it on), cCONSTANT.. fOFFSET/SIZE.. gGLOBAL/SIZE.. (what it looks at, to
@@ -36,10 +37,12 @@ static uint8_t *g_code; static uint32_t g_leave;
  * two children call an untested one with that call's arguments, one the original and one the C version, and are compared.
  * pTARGET:AT+,AT-,AT>TO.. is a way from this function down to an untested one: branches to take, not to take and jumps to
  * redirect. A child goes that way, and TARGET is tested when it gets there, with arguments the game itself made.
- * Lines that start with "d" only have such ways, and nARGS for one that has no C version. */
+ * Lines that start with "d" only have such ways, and nARGS for one that has no C version.
+ * Where that leaves parts of a function unreached, explore() works out what would get it there, see solve.c. */
 struct path { uint32_t target; int n, tries, hit; uint32_t *at; struct cold *to; };
 struct cold {
-    uint32_t addr; struct fn *f; int only, key, nb, left, nv, tries, ntries, nweak, ok, nok, bad, eax, crash, now, hang; uint32_t *b; uint8_t *hit, *b0;
+    uint32_t addr; struct fn *f; int only, key, nb, left, nv, tries, ntries, nweak, nexp, ok, nok, bad, eax, crash, now, hang; uint32_t *b; uint8_t *hit, *b0, *state;
+    int scouted, ptr, nfl; struct flip { uint32_t at; uint8_t call, seen, dead, tried; } *fl;
     struct { uint32_t base; int global, n; uint32_t off[6]; } v[12];
     int nr; struct { uint32_t i, lo, hi; } r[8];
     int nk, nf, ng, np; uint32_t k[32]; struct { uint32_t at, size; } fld[32], g[32]; struct path *p;
@@ -87,9 +90,51 @@ static pid_t split(int ms) {   /* fork, with the child ready to be compared late
     }
     return pid;
 }
+/* what a tested function is called with, and what's changed before or while it runs */
+struct input { uint32_t arg[32], ecx, edx; int n, nm, seq; struct mut m[40]; };
+static uint16_t g_seen[8192]; static int g_nset; static struct mut g_set[40];   /* g_set: calls to interfere with */
+static uint32_t g_calls[600]; static int g_ncalls; static uint32_t g_testesp, g_skipval, g_dummy, g_skipped; static int g_scout;
+static uint32_t dummy(int pops) { return g_dummy + DUMMY_SIZE * (pops < 0 ? 0 : pops > 32 ? 32 : pops); }
+static struct { uint32_t call, arg, w[4]; } g_ptrs[64]; static int g_nptrs;   /* what pointers to local variables pointed to */
+static int peek(pid_t pid, uint32_t at, void *to, size_t n);
+static int on_stack(uint32_t v) { return (v < g_testesp + 128 && v > g_testesp - 0x40000) || v - (uint32_t)(uintptr_t)&v + 0x40000 < 0x80000; }
+static void record(uint32_t what, uint32_t esp, int n) {   /* a call that isn't made */
+    uint32_t v = what; int call = g_ncalls;
+    for (int j = -1; j < n && g_ncalls < 600; j++) {
+        if (j >= 0) v = GAME_VAR(uint32_t, esp + 4 + 4 * j);
+        g_calls[g_ncalls++] = on_stack(v) ? 1 : v; if (j < 0 || !on_stack(v) || g_nptrs == 64) continue;
+        g_ptrs[g_nptrs].call = call; g_ptrs[g_nptrs].arg = j; memset(g_ptrs[g_nptrs].w, 0, 16); if (peek(getpid(), v, g_ptrs[g_nptrs].w, 16)) g_nptrs++;
+    }
+}
+static struct { uint32_t was, to; } *g_pops;   /* shared: an empty function that takes the wrong number of arguments, and the right one */
+void check_call(uint32_t fn, int pops) {   /* the C version is about to call fn */
+    uint32_t i = (fn - g_dummy) / DUMMY_SIZE; if (!g_child || !g_dummy || fn < g_dummy || i >= DUMMIES || pops > 32 || (int)i == pops) return;
+    g_pops->was = fn; g_pops->to = dummy(pops); _exit(77);
+}
+static int g_ndummy; static uint32_t g_lastdummy;
+CDECLCALL uint32_t check_dummy(uint32_t i, uint32_t esp) {
+    record(0xd0000000 | i, esp, i); g_ndummy++; g_lastdummy = dummy(i); if (g_called == -1) g_called = DUMMY_IDX, g_calln = g_ndummy;
+    for (int k = 0; k < g_nset; k++) if (g_set[k].at == DUMMY_IDX && g_set[k].nth == g_ndummy) return g_set[k].to;
+    return 0;
+}
+HOST_SIG(check_dummy, CONV_CDECL, uint32_t, (uint32_t i, uint32_t esp));
+static struct solved *g_sol;
 static uint32_t cold_site(struct fn *f, uint32_t esp), g_goto; static int visit(struct fn *f, uint32_t esp);
 CDECLCALL uint32_t check_enter(uint32_t idx, uint32_t esp) {
     struct fn *f = &g_fn[idx];
+    if (g_child) {
+        uint32_t k = ++g_seen[idx]; if (g_called == -1) { g_called = idx; g_calln = k; if (g_scout) g_sol->in = idx, g_sol->nth = k; }
+        for (int i = 0; i < g_nset; i++) if (g_set[i].at == idx && (g_set[i].nth == k || !g_set[i].nth)) {
+            if (g_set[i].kind == M_SKIP) {
+                int n = f->nargs < 32 ? f->nargs : 32; g_skipval = g_set[i].to;
+                record(idx, esp, n);
+                return g_skipped + 8 * (f->conv == CONV_CDECL ? 0 : n);
+            }
+            if (g_nrec < 512) { g_rec[g_nrec++] = (struct rec){ f, GAME_VAR(uint32_t, esp), esp, 0, 0, 1, g_set[i].to }; GAME_VAR(uint32_t, esp) = g_leave; }
+            return f->orig;
+        }
+    }
+    if (f->import) return f->orig;
     if (g_child && g_nest && f->cold) return visit(f, esp) ? g_goto : f->orig;
     if (g_child || g_nrec == 512) return f->orig;
     if (g_cold) return cold_site(f, esp);
@@ -192,7 +237,6 @@ static uint32_t object_for(struct cold *c) {
     }
     return 0;
 }
-struct poke { uint32_t at, size, to; };
 static const uint16_t g_top[] = { 2, 4, 16, 80, 256, 4096 };
 static uint32_t pick(struct cold *c) {
     uint32_t r = rnd() % 5;
@@ -200,39 +244,47 @@ static uint32_t pick(struct cold *c) {
     return r == 3 ? rnd() & 1 : rnd() % g_top[rnd() % 6];
 }
 /* small numbers in what the function will look at */
-static int vary(struct cold *c, const uint32_t *arg, int n, uint32_t ecx, struct poke *to) {
-    int np = 0;
+static void vary(struct cold *c, struct input *I) {
+    const uint32_t *arg = I->arg; int n = I->n;
     for (int tries = 1 + rnd() % 6; tries--;) {
         uint32_t at, size, now = 0;
         if (c->ng && (!c->nf || (rnd() & 1))) { int i = rnd() % c->ng; at = c->g[i].at; size = c->g[i].size; }
         else if (c->nf) {
-            int i = rnd() % (n + 1), j = rnd() % c->nf; at = i == n ? ecx : arg[i]; if (at < 0x10000) continue;
+            int i = rnd() % (n + 1), j = rnd() % c->nf; at = i == n ? I->ecx : arg[i]; if (at < 0x10000) continue;
             if (!(rnd() % 3)) { uint32_t q; if (peek(getpid(), at + c->fld[j].at, &q, 4) && q > 0x10000) at = q, j = rnd() % c->nf; }
             at += c->fld[j].at; size = c->fld[j].size;
         } else break;
         if (at < 0x5f0000 || (at >= 0x00b00000 && at < 0x00d00000) || !peek(getpid(), at, &now, size)) continue;
         if (now >= 0x10000 && now < 0xffff0000 && rnd() % 8) continue;
-        to[np++] = (struct poke){ at, size, pick(c) };
+        I->m[I->nm++] = (struct mut){ M_MEM, size, 0, at, pick(c), 0 };
     }
-    return np;
 }
 /* the original and the C version of c with these arguments, in two children (returns 1 there, with g_goto set) */
-static int cold_run(struct fn *site, struct cold *c, uint32_t esp, const uint32_t *arg, int n, uint32_t ecx, uint32_t edx, const struct poke *pk, int npk) {
+static void prepare(uint32_t esp, const struct input *I) {
+    memset(g_seen, 0, sizeof g_seen); g_nset = g_ncalls = g_ndummy = g_nptrs = 0; g_testesp = esp; g_called = 0;
+    for (int i = 0; i < I->nm; i++) {
+        const struct mut *m = &I->m[i]; if (m->kind != M_MEM) { g_set[g_nset++] = *m; continue; }
+        float f; double d; memcpy(&f, &m->to, 4); d = f;
+        struct iovec l = { m->size == 8 ? (void *)&d : (void *)&m->to, m->size }, r = { (void *)(uintptr_t)m->at, m->size }; process_vm_writev(getpid(), &l, 1, &r, 1, 0);
+    }
+    for (int i = 0; i < I->n; i++) GAME_VAR(uint32_t, esp + 4 + 4 * i) = I->arg[i];
+    GAME_VAR(uint32_t, esp - 8) = I->ecx; GAME_VAR(uint32_t, esp - 12) = I->edx;
+}
+static int cold_run(struct fn *site, struct cold *c, uint32_t esp, const struct input *I, int nest) {
+    const uint32_t *arg = I->arg, ecx = I->ecx, edx = I->edx; int n = I->n;
     struct fn *f = c->f; uint8_t *hit = g_hit + MAXB * g_nlvl; memset(hit, 0, MAXB); g_tests++;
-    pid_t pid[2];
+    pid_t pid[2]; g_pops->was = 0;
     for (int k = 0; k < 2; k++) {
         pid[k] = split(k ? 2500 : 500);
         if (pid[k] < 0) { if (k) { kill(pid[0], SIGKILL); waitpid(pid[0], NULL, 0); } return 0; }
         if (pid[k]) continue;
-        for (int i = 0; i < npk; i++) { struct iovec l = { (void *)&pk[i].to, pk[i].size }, r = { (void *)(uintptr_t)pk[i].at, pk[i].size }; process_vm_writev(getpid(), &l, 1, &r, 1, 0); }
-        for (int i = 0; i < n; i++) GAME_VAR(uint32_t, esp + 4 + 4 * i) = arg[i];
-        GAME_VAR(uint32_t, esp - 8) = ecx; GAME_VAR(uint32_t, esp - 12) = edx;
+        prepare(esp, I);
         if (!k && c->nb) {
             g_lvl[g_nlvl++] = c;
             struct sigaction sa = {0}; sa.sa_sigaction = block_trap; sa.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER; sigaction(SIGTRAP, &sa, NULL);
             for (int i = 0; i < c->nb; i++) GAME_VAR(uint8_t, c->b[i]) = 0xcc;
         }
-        if (!k && g_nlvl < 3) { g_nest = g_weak = 1; g_tests = 0; g_way = NULL; }
+        if (!k && nest && g_nlvl < 3) { g_nest = g_weak = 1; g_tests = 0; g_way = NULL; }
         g_rec[g_nrec++] = (struct rec){ f, GAME_VAR(uint32_t, esp), esp, c->tries, 0 };
         GAME_VAR(uint32_t, esp) = g_leave;
         g_goto = k ? f->c : f->orig;
@@ -241,7 +293,7 @@ static int cold_run(struct fn *site, struct cold *c, uint32_t esp, const uint32_
     int st[2] = {0};
     for (int k = 0; k < 2; k++) while (waitpid(pid[k], &st[k], WUNTRACED) < 0 && errno == EINTR) {}
     char why[900] = ""; int isbad = 0;
-    if (!WIFSTOPPED(st[0])) { c->crash++; c->hang += !died(st[0]); }   /* these arguments are no good */
+    if (!WIFSTOPPED(st[0]) || (WIFEXITED(st[1]) && WEXITSTATUS(st[1]) == 77)) { c->crash++; c->hang += !died(st[0]); }   /* these arguments are no good */
     else {
         for (int i = 0; i < c->nb; i++) if (hit[i] && !c->hit[i]) { c->hit[i] = 1; c->left--; }
         if (!WIFSTOPPED(st[1])) { isbad = 1; snprintf(why, sizeof why, "%s %d", died(st[1]) ? "CRASH" : "HANG", WIFSIGNALED(st[1]) ? WTERMSIG(st[1]) : WEXITSTATUS(st[1])); }
@@ -249,60 +301,174 @@ static int cold_run(struct fn *site, struct cold *c, uint32_t esp, const uint32_
             uint32_t a[3], b[3];
             if (!peek(pid[0], (uint32_t)(uintptr_t)&g_result, a, sizeof a) || !peek(pid[1], (uint32_t)(uintptr_t)&g_result, b, sizeof b)) yfatal("check: cannot read the child");
             compare_all(pid[0], pid[1], esp + 4 + 4 * f->nargs);
+            static uint32_t ca[600], cb[600]; int na = 0, nb = 0; peek(pid[0], (uint32_t)(uintptr_t)&g_ncalls, &na, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_ncalls, &nb, 4);
+            int calls = na == nb && (!na || (peek(pid[0], (uint32_t)(uintptr_t)g_calls, ca, na * 4) && peek(pid[1], (uint32_t)(uintptr_t)g_calls, cb, na * 4) && !memcmp(ca, cb, na * 4)));
             if (a[2] != b[2]) { isbad = 1; snprintf(why, sizeof why, "STACK popped %d instead of %d", (int)(b[2] - esp - 4), (int)(a[2] - esp - 4)); }
             else if (g_words) { isbad = 1; snprintf(why, sizeof why, "MEM %d words:%s", g_words, g_text); }
             else if (f->isvoid != 1 && (a[0] != b[0] || (f->isvoid == RET64 && a[1] != b[1]))) { if (c->eax++ < 2) snprintf(why, sizeof why, "EAX original %08x c %08x", a[0], b[0]); }
-            else c->ok++;
+            else if (!calls) { if (c->eax++ < 2) { int k = 0; while (k < na && k < nb && ca[k] == cb[k]) k++; snprintf(why, sizeof why, "CALLS word %d of %d original %x c %x", k, na, ca[k], cb[k]); } }
+            else {
+                static typeof(g_ptrs[0]) pa[64], pb[64]; int n = 0, m = 0; peek(pid[0], (uint32_t)(uintptr_t)&g_nptrs, &n, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_nptrs, &m, 4); c->ok++;
+                if (n && n == m && c->ptr < 2 && peek(pid[0], (uint32_t)(uintptr_t)g_ptrs, pa, sizeof pa) && peek(pid[1], (uint32_t)(uintptr_t)g_ptrs, pb, sizeof pb))
+                    for (int i = 0; i < n && !*why; i++) for (int w = 0; w < 4 && !*why; w++) if (pa[i].w[w] && pa[i].w[w] != pb[i].w[w] && !on_stack(pa[i].w[w])) { c->ptr++; snprintf(why, sizeof why, "PTR call of %x, argument %d points to a local, word %d there: original %x c %x", ca[pa[i].call] < 0x8000 ? g_fn[ca[pa[i].call]].h->addr : ca[pa[i].call], pa[i].arg, w, pa[i].w[w], pb[i].w[w]); }
+            }
         }
         if (isbad) c->bad++;
         if (*why && c->bad <= 4) {
             char l[2000]; int m = snprintf(l, sizeof l, "COLD %08x try %d %s | from %08x ecx %08x edx %08x args", c->addr, c->tries, why, site->h->addr, ecx, edx);
             for (int i = 0; i < n; i++) m += snprintf(l + m, sizeof l - m, " %x", arg[i]);
-            for (int i = 0; i < npk; i++) m += snprintf(l + m, sizeof l - m, "%s %x=%x", i ? "" : " with", pk[i].at, pk[i].to);
+            for (int i = 0; i < I->nm && m < 1900; i++) { const struct mut *q = &I->m[i]; m += q->at == DUMMY_IDX ? snprintf(l + m, sizeof l - m, "%s empty#%d=%x", i ? "" : " with", q->nth, q->to) : q->kind == M_MEM ? snprintf(l + m, sizeof l - m, "%s %x=%x", i ? "" : " with", q->at, q->to) : snprintf(l + m, sizeof l - m, "%s %s%s%x#%d=%x", i ? "" : " with", q->kind == M_SKIP ? "!" : "", g_fn[q->at].import && g_fn[q->at].h->name ? g_fn[q->at].h->name : "", g_fn[q->at].h->addr, q->nth, q->to); }
             l[m++] = '\n'; if (write(g_log, l, m) < 0) {}
         }
     }
     for (int k = 0; k < 2; k++) { kill(pid[k], SIGKILL); waitpid(pid[k], NULL, 0); }
     return 0;
 }
+static uint32_t g_fake; static int g_explore, g_why;
 static int limit(struct cold *c, uint32_t *arg, int n, int changed) {
     for (int i = 0; i < c->nr; i++) if (c->r[i].i < 32 && arg[c->r[i].i] - c->r[i].lo >= c->r[i].hi - c->r[i].lo) { if (!changed) return 0; arg[c->r[i].i] = c->r[i].lo + rnd() % (c->r[i].hi - c->r[i].lo); }
     for (int i = 0; i < n; i++) if (arg[i] >= 0x00b00000 && arg[i] < 0x00d00000) arg[i] = 0;   /* leftovers that point into our own stubs */
     return 1;
 }
 /* arguments for a forced call of c, from a call of site */
-static int make_args(struct fn *site, struct cold *c, uint32_t esp, uint32_t *arg, uint32_t *ecx, int change) {
-    struct fn *f = c->f; uint32_t ob = 0; int n = f->nargs < 32 ? f->nargs : 32;
+static void make_args(struct fn *site, struct cold *c, uint32_t esp, struct input *I, int change) {
+    struct fn *f = c->f; uint32_t *arg = I->arg, *ecx = &I->ecx; I->nm = I->seq = 0; I->edx = GAME_VAR(uint32_t, esp - 12); uint32_t ob = 0; int n = f->nargs < 32 ? f->nargs : 32;
     *ecx = GAME_VAR(uint32_t, esp - 8);
     for (int i = 0; i < n; i++) arg[i] = GAME_VAR(uint32_t, esp + 4 + 4 * i);
     if (f->conv == CONV_THIS && (c->key != site->conv * 64 + site->nargs || (rnd() & 1)) && (ob = object_for(c))) *ecx = ob;
     for (int i = site->nargs; i < n; i++) if (rnd() % 4) arg[i] = rnd() % 3 ? pick(c) : esp + 4096 + rnd() % 256 * 4;
     if (change) for (int i = 0; i < n; i++) if (arg[i] < 0x10000 && (rnd() & 1)) arg[i] = pick(c);
-    limit(c, arg, n, 1);
-    return n;
+    limit(c, arg, n, 1); I->n = n;
 }
-static int cold_test(struct fn *site, struct cold *c, uint32_t esp) {
-    uint32_t arg[32], ecx; int change = c->tries++ % 3, n = make_args(site, c, esp, arg, &ecx, change); c->now++;
-    struct poke pk[8]; int npk = change == 2 ? vary(c, arg, n, ecx, pk) : 0;
-    return cold_run(site, c, esp, arg, n, ecx, GAME_VAR(uint32_t, esp - 12), pk, npk);
-}
-static int usable(const struct cold *c) { return c->f && !c->only && c->bad < 4 && (c->hang < 5 || c->ok) && (c->left || c->ok < 16); }
+static int flips(const struct cold *c) { if (!c->scouted) return 1; for (int i = 0; i < c->nfl; i++) if (c->fl[i].seen < 3 && !c->fl[i].dead && c->fl[i].tried < (c->fl[i].call ? 2 : 6)) return 1; return 0; }
+static int usable(const struct cold *c) { return c->f && !c->only && c->bad < 4 && (c->hang < 5 || c->ok) && (c->left || c->ok < 16 || (g_explore && flips(c))) && c->eax < 60 + 4 * c->ok; }
 static int cold_open(const struct cold *c) { return usable(c) && c->now < (g_max + WAVES - 1) / WAVES * (c->crash * 2 > c->tries ? 4 : 2); }
 static int nest_open(const struct cold *c) { return usable(c) && c->ntries < 2 * g_max; }
+
+#define FAKES 40
+#define FAKE_SIZE 0x4000
+static int is_code(uint32_t a) { return (a >= 0x401000 && a < 0x5da000) || (a >= THUNK_BASE && a < THUNK_BASE + THUNK_MAX * THUNK_SIZE) || (a >= (uint32_t)(uintptr_t)g_code0 && a < (uint32_t)(uintptr_t)g_code); }
+static uint32_t addr_of(int i) { return i == DUMMY_IDX ? g_lastdummy : g_fn[i].h->addr; }
+/* runs the original with I, watched: g_sol is what to change to get further (1 in the child) */
+static int scout(struct cold *c, uint32_t esp, const struct input *I) {
+    static uint8_t seen[MAXB]; memcpy(seen, c->hit, c->nb); g_sol->n = g_sol->ended = 0; g_sol->fix.kind = 0;
+    struct solve_job j = { g_sol, c->b, seen, c->nb, c->addr, c->f->orig, esp, I->ecx, I->edx, rnd(), g_fake + I->seq % FAKES * FAKE_SIZE + 0x1000, dummy, is_code, addr_of };
+    pid_t pid = split(400); if (pid < 0) return 0;
+    if (!pid) {
+        for (int l = g_nlvl; l--;) for (int i = 0; i < g_lvl[l]->nb; i++) GAME_VAR(uint8_t, g_lvl[l]->b[i]) = g_lvl[l]->b0[i];
+        prepare(esp, I); g_scout = 1;
+        g_rec[g_nrec++] = (struct rec){ NULL, GAME_VAR(uint32_t, esp), esp }; GAME_VAR(uint32_t, esp) = g_leave;
+        g_goto = solve_begin(&j); return 1;
+    }
+    while (waitpid(pid, NULL, 0) < 0 && errno == EINTR) {}
+    if (!g_sol->ended && g_sol->in >= 0 && addr_of(g_sol->in) == g_sol->to) g_sol->fix = (struct mut){ M_SKIP, 4, g_sol->nth, g_sol->in, rnd() & 1, 0 };
+    return 0;
+}
+static int add(struct input *I, uint32_t esp, const struct mut *m) {
+    if (m->kind == M_POPS) {
+        for (int k = I->nm; k--;) {
+            uint32_t i = (I->m[k].to - g_dummy) / DUMMY_SIZE + m->to; if (I->m[k].to - g_dummy >= DUMMIES * DUMMY_SIZE) continue;
+            if (i > 32) return 0; I->m[k].to = dummy(i); return 1;
+        }
+        return 0;
+    }
+    if (m->kind == M_REG) { uint32_t *r = m->at == 1 ? &I->ecx : &I->edx; if (*r != m->was) return 0; *r = m->to; I->seq++; return 1; }
+    if (m->kind == M_MEM) {
+        uint32_t i = m->at - (esp + 4); int sh = 8 * (i & 3); uint32_t bits = m->size > 3 ? ~0u : (1u << 8 * m->size) - 1;
+        if (i < 4u * I->n) {
+            if (m->size > 4 || (((I->arg[i / 4] >> sh) ^ m->was) & bits)) return 0;
+            I->arg[i / 4] = (I->arg[i / 4] & ~(bits << sh)) | (m->to & bits) << sh; I->seq++; return 1;
+        }
+        if (m->at < 0x5f0000 || (m->at >= 0x00b00000 && m->at < 0x00d00000) || (m->at >= 0x60000000 && m->at < 0x70000000) || is_code(m->at)) return 0;
+        uint8_t now[8]; uint32_t v; if (!peek(getpid(), m->at, now, m->size)) return 0;
+        for (int k = 0; k < I->nm; k++) if (I->m[k].kind == M_MEM && I->m[k].size <= 4) for (int b = 0; b < I->m[k].size; b++) if (I->m[k].at + b - m->at < m->size) now[I->m[k].at + b - m->at] = I->m[k].to >> 8 * b;
+        memcpy(&v, now, 4); if (m->size <= 4 && ((v ^ m->was) & bits)) return 0;   /* it wrote that itself */
+    }
+    I->seq++;
+    for (int k = 0; k < I->nm; k++) if ((I->m[k].kind == M_MEM) == (m->kind == M_MEM) && I->m[k].at == m->at && I->m[k].nth == m->nth && I->m[k].size == m->size) { I->m[k].to = m->to; if (m->kind == M_SKIP) I->m[k].kind = M_SKIP; return 1; }
+    if (m->kind == M_SKIP) for (int k = 0; k < I->nm; k++) if (I->m[k].kind == M_SKIP && I->m[k].at == m->at && I->m[k].nth + 1 == m->nth) { I->m[k].nth = 0; return 1; }   /* every time */
+    if (I->nm == 40) return 0;
+    I->m[I->nm++] = *m; return 1;
+}
+/* c with I, and what stops the original from coming back put right: 1 if it reached something new, -1 in a child */
+static int attempt(struct fn *site, struct cold *c, uint32_t esp, struct input *I, int *runs) {
+    for (int fix = 0; fix < 12; fix++) {
+        int left = c->left, crash = c->crash; c->tries++; ++*runs;
+        if (cold_run(site, c, esp, I, 0)) return -1;
+        if (c->crash == crash) return c->left < left;
+        if (g_pops->was && fix < 8) { int n = 0; for (int k = 0; k < I->nm; k++) if (I->m[k].kind == M_MEM && I->m[k].to == g_pops->was) I->m[k].to = g_pops->to, n++; if (n) continue; }
+        if (scout(c, esp, I)) return -1;
+        struct mut m = g_sol->fix; int no = m.kind && !add(I, esp, &m);
+        if (g_why) { char l[200]; int n = snprintf(l, sizeof l, "%s %08x at %08x ended %d fix %d%s kind %d at %x to %x, %d steps\n", m.kind && !no ? "FIX" : "STUCK", c->addr, g_sol->at, g_sol->ended, fix, no ? " can't change" : "", m.kind, m.at, m.to, g_sol->steps); if (write(g_log, l, n) < 0) {} }
+        if (!m.kind || no) return 0;
+    }
+    return 0;
+}
+/* conditions that aren't branches, and what calls return: the other way too */
+static int flip(struct fn *site, struct cold *c, uint32_t esp, const struct input *from, const struct solved *s) {
+    static struct input I; int runs = 0;
+    for (int i = 0; i < s->nf && usable(c) && runs < g_explore; i++) {
+        int k = 0; while (k < c->nfl && c->fl[k].at != s->f[i].at) k++;
+        if (k == MAXF) break;
+        struct flip *f = &c->fl[k]; if (k == c->nfl) c->nfl++, f->at = s->f[i].at, f->call = s->f[i].call;
+        f->seen |= s->f[i].seen; f->dead |= s->f[i].dead; if (f->seen == 3 || !s->f[i].m.kind || f->tried >= (f->call ? 2 : 6)) continue;
+        f->tried++; I = *from; if (!add(&I, esp, &s->f[i].m)) continue;
+        int was = c->ok + c->bad + c->eax;
+        if (f->call) { c->tries++; runs++; if (cold_run(site, c, esp, &I, 0)) return 1; }
+        else if (attempt(site, c, esp, &I, &runs) < 0) return 1;
+        if (c->ok + c->bad + c->eax > was) f->seen = 3;
+    }
+    return 0;
+}
+/* every other time with empty objects */
+static int explore(struct fn *site, struct cold *c, uint32_t esp, const struct input *seed) {
+    static struct input q[64], I; static struct solved s; static uint8_t tried[MAXB]; memset(tried, 0, c->nb);
+    int nq = 1, runs = 0, empty = !(++c->nexp & 1);
+    do {
+        q[0] = *seed;
+        if (empty) {
+            q[0].nm = 0; if (c->f->conv != CONV_CDECL) q[0].ecx = g_fake + 0x1000;
+            for (int i = 0; i < q[0].n; i++) if (rnd() & 1) q[0].arg[i] = rnd() % 3 ? pick(c) : g_fake + ++q[0].seq * FAKE_SIZE + 0x1000;
+            limit(c, q[0].arg, q[0].n, 1);
+        }
+        if ((!c->ok || empty) && attempt(site, c, esp, &q[0], &runs) < 0) return 1;
+        if (!c->ok) return 0;
+    } while (empty && !c->left && c->ok < 8 && runs < g_explore && usable(c));
+    for (int at = 0; at < nq && runs < g_explore && (c->left || flips(c)) && usable(c); at++) {
+        if (scout(c, esp, &q[at])) return 1;
+        s = *g_sol; c->scouted = 1; if (flip(site, c, esp, &q[at], &s)) return 1; for (int i = 0; i < c->nb; i++) c->state[i] |= s.state[i];
+        for (int i = 0; i < s.n && runs < g_explore && usable(c); i++) {
+            int b = s.l[i].block; if (c->hit[b] || tried[b] >= 6) continue;
+            if (g_why) { char l[200]; int n = snprintf(l, sizeof l, "LEAD %08x to %08x kind %d at %x size %d nth %d was %x now %x, input %d with %d\n", c->addr, c->b[b], s.l[i].m.kind, s.l[i].m.at, s.l[i].m.size, s.l[i].m.nth, s.l[i].m.was, s.l[i].m.to, at, q[at].nm); if (write(g_log, l, n) < 0) {} }
+            I = q[at]; if (!add(&I, esp, &s.l[i].m)) continue;
+            tried[b]++; int r = attempt(site, c, esp, &I, &runs); if (r < 0) return 1;
+            if (r && nq < 64) q[nq++] = I;
+        }
+    }
+    return 0;
+}
+static int explorable(const struct cold *c) { return g_explore && usable(c) && c->nexp < 3 * g_wave && (c->left || c->ok < 8 || flips(c)); }
+static int cold_test(struct fn *site, struct cold *c, uint32_t esp) {
+    static struct input I; int change = c->tries++ % 3, crash = c->crash; make_args(site, c, esp, &I, change); c->now++;
+    if (change == 2) vary(c, &I);
+    if (cold_run(site, c, esp, &I, 1)) return 1;
+    return (c->crash == crash || !c->ok) && explorable(c) ? explore(site, c, esp, &I) : 0;
+}
 /* a call the game made itself, or a child on its way somewhere: tests the function with these arguments */
 static int natural(struct fn *f, uint32_t esp) {
-    struct cold *c = f->cold; uint32_t arg[32]; int n = f->nargs < 32 ? f->nargs : 32;
+    struct cold *c = f->cold; static struct input I; uint32_t *arg = I.arg; int n = I.n = f->nargs < 32 ? f->nargs : 32;
     for (int round = 0; round < 3 && nest_open(c); round++) {
         if (g_weak && (c->nok || round || c->nweak++ >= 8)) return 0;
         if (round && !c->left) return 0;
         for (int i = 0; i < n; i++) arg[i] = GAME_VAR(uint32_t, esp + 4 + 4 * i);
-        uint32_t ecx = GAME_VAR(uint32_t, esp - 8), edx = GAME_VAR(uint32_t, esp - 12);
+        I.ecx = GAME_VAR(uint32_t, esp - 8); I.edx = GAME_VAR(uint32_t, esp - 12); I.nm = I.seq = 0;
         if (round) for (int i = 0; i < n; i++) if (arg[i] < 0x10000 && !(rnd() % 3)) arg[i] = pick(c);
         if (!limit(c, arg, n, round)) continue;
-        struct poke pk[8]; int npk = round ? vary(c, arg, n, ecx, pk) : 0, was = c->ok;
+        int was = c->ok, crash = c->crash; if (round) vary(c, &I);
         c->tries++; c->ntries += !g_weak;
-        if (cold_run(f, c, esp, arg, n, ecx, edx, pk, npk)) return 1;
+        if (cold_run(f, c, esp, &I, 1)) return 1;
         c->nok += c->ok - was;
+        if (!round && !g_weak && c->crash == crash && explorable(c) && explore(f, c, esp, &I)) return 1;
     }
     return 0;
 }
@@ -322,11 +488,11 @@ static int drive(struct fn *site, struct cold *c, uint32_t esp, int forced) {
     for (int i = 0; i < c->np; i++) if (path_open(&c->p[i]) && (!best || c->p[i].tries < best->tries)) best = &c->p[i];
     if (!best) return 0;
     best->tries++; c->now++;
-    uint32_t arg[32], ecx; int n = forced ? make_args(site, c, esp, arg, &ecx, rnd() & 1) : 0;
+    static struct input I; I.n = 0; if (forced) make_args(site, c, esp, &I, rnd() & 1);
     pid_t pid = split(700); if (pid < 0) return 0;
     if (!pid) {
-        for (int i = 0; i < n; i++) GAME_VAR(uint32_t, esp + 4 + 4 * i) = arg[i];
-        if (forced) GAME_VAR(uint32_t, esp - 8) = ecx;
+        for (int i = 0; i < I.n; i++) GAME_VAR(uint32_t, esp + 4 + 4 * i) = I.arg[i];
+        if (forced) GAME_VAR(uint32_t, esp - 8) = I.ecx;
         for (int i = 0; i < best->n; i++) force(best->at[2 * i], best->at[2 * i + 1]);
         g_nest = 1; g_weak = 0; g_tests = 0; g_way = best;
         g_rec[g_nrec++] = (struct rec){ NULL, GAME_VAR(uint32_t, esp), esp, 0, 0 };
@@ -368,6 +534,7 @@ static uint32_t cold_site(struct fn *f, uint32_t esp) {
         for (int i = 0; i < g_ncold; i++) g_cold[i].now = 0;
     }
     if (!g_wave || call < f->next) return f->orig;
+    if (g_explore && !g_fake) { g_fake = (uint32_t)(uintptr_t)ymalloc_aligned(FAKES * FAKE_SIZE, 4096); memset((void *)(uintptr_t)g_fake, 0, FAKES * FAKE_SIZE); }
     if (f->cold && visit(f, esp)) return g_goto;
     f->next = ++f->checked < 6 ? call + 1 : call + (call >> 2 < f->checked * 4u ? call >> 2 : f->checked * 4u);
     static uint32_t swept; int left = 0, key = f->conv * 64 + f->nargs;
@@ -402,7 +569,7 @@ static void cold_load(const char *in) {
     g_skip = getenv("YGO_COLD_SKIP") ? strtoul(getenv("YGO_COLD_SKIP"), NULL, 0) : 40;
     g_arena = mmap(NULL, ARENA, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0); if (g_arena == MAP_FAILED) yfatal("check: no shared memory");
     signal(SIGTERM, on_term);
-    g_cold = shared(MAXC * sizeof *g_cold); g_hit = shared(4 * MAXB); int fd = fcntl(2, F_DUPFD, 300); if (fd > 0) g_log = fd;
+    g_cold = shared(MAXC * sizeof *g_cold); g_hit = shared(4 * MAXB); g_sol = shared(sizeof *g_sol); g_pops = shared(sizeof *g_pops); g_explore = getenv("YGO_EXPLORE") ? atoi(getenv("YGO_EXPLORE")) : 60; g_why = getenv("YGO_STUCK") != NULL; int fd = fcntl(2, F_DUPFD, 300); if (fd > 0) g_log = fd;
     static char line[1 << 20]; static uint32_t b[MAXB], w[1024]; static struct path way[256];
     while (g_ncold < MAXC && fgets(line, sizeof line, f)) {
         struct cold *c = &g_cold[g_ncold++]; char *s = strtok(line, " \n"); if (!s) { g_ncold--; continue; }
@@ -428,7 +595,7 @@ static void cold_load(const char *in) {
                 if (g_nobj < 4096 && (i == g_nobj || g_obj[i].v != a)) { memmove(&g_obj[i + 1], &g_obj[i], (g_nobj - i) * sizeof *g_obj); memset(&g_obj[i], 0, sizeof *g_obj); g_obj[i].v = a; g_nobj++; }
             }
         }
-        c->left = c->nb; c->b = shared(c->nb * 4 + 4); memcpy(c->b, b, c->nb * 4); c->hit = shared(c->nb + 1); c->b0 = shared(c->nb + 1);
+        c->left = c->nb; c->b = shared(c->nb * 4 + 4); memcpy(c->b, b, c->nb * 4); c->hit = shared(c->nb + 1); c->b0 = shared(c->nb + 1); c->state = shared(c->nb + 1); c->fl = shared(MAXF * sizeof *c->fl);
         c->p = shared(c->np * sizeof *way + 4); memcpy(c->p, way, c->np * sizeof *way);
     }
     fclose(f);
@@ -447,6 +614,8 @@ CDECLCALL uint32_t check_leave(uint32_t *regs) {   /* edx, ecx, eax, room for th
         r = g_rec[--g_nrec];
     }
     if (g_child) {
+        if (r.set) { regs[2] = r.eax; return r.ret; }
+        if (g_scout) g_sol->ended = 1;
         if (!r.f) _exit(0);
         g_result.eax = regs[2]; g_result.edx = regs[0]; g_result.esp = esp;
         for (;;) raise(SIGSTOP);
@@ -477,7 +646,9 @@ static void done(void) {
     for (int i = 0; i < g_ncold; i++) {
         struct cold *c = &g_cold[i]; if (c->only) continue;
         fprintf(stderr, "COLDED %08x tries %d ok %d bad %d eax %d crash %d blocks %d/%d missed", c->addr, c->tries, c->ok, c->bad, c->eax, c->crash, c->nb - c->left, c->nb);
-        for (int k = 0; k < c->nb; k++) if (!c->hit[k]) fprintf(stderr, " %x", c->b[k]);
+        for (int k = 0; k < c->nb; k++) if (!c->hit[k]) fprintf(stderr, " %x%s", c->b[k], c->state[k] == 1 ? "~" : c->state[k] ? "+" : "");
+        if (c->ptr) fputs(" !ptr", stderr);
+        for (int k = 0; k < c->nfl; k++) if (!c->fl[k].call && c->fl[k].seen < 3 && !c->fl[k].dead) fprintf(stderr, " ?%x", c->fl[k].at);
         fputc('\n', stderr);
     }
     g_ncold = 0;
@@ -495,11 +666,19 @@ void check_init(void) {
     if (g_code == MAP_FAILED) yfatal("check: no memory for code");
     /* sub esp, 4; push eax, ecx, edx, esp; call check_leave; add esp, 4; mov [esp+12], eax; pop edx, ecx, eax; ret */
     static const uint8_t a[] = { 0x83, 0xec, 4, 0x50, 0x51, 0x52, 0x54, 0xe8 }, b[] = { 0x83, 0xc4, 4, 0x89, 0x44, 0x24, 12, 0x5a, 0x59, 0x58, 0xc3 };
-    uint8_t *p = g_code; g_leave = (uint32_t)(uintptr_t)p;
+    uint8_t *p = g_code0 = g_code; g_leave = (uint32_t)(uintptr_t)p;
     memcpy(p, a, sizeof a); p += sizeof a;
     uint32_t rel = thunk_of(check_leave, "check_leave") - ((uint32_t)(uintptr_t)p + 4); memcpy(p, &rel, 4); p += 4;
     memcpy(p, b, sizeof b); p += sizeof b;
+    /* functions that do nothing: mov eax, [g_skipval]; ret 4N */
+    p = (uint8_t *)(((uintptr_t)p + 15) & ~15u); g_skipped = (uint32_t)(uintptr_t)p; uint32_t v = (uint32_t)(uintptr_t)&g_skipval;
+    for (int i = 0; i < DUMMIES; i++, p += 8) { p[0] = 0xa1; memcpy(p + 1, &v, 4); p[5] = 0xc2; p[6] = 4 * i; p[7] = 0; }
+    /* and that only say they were called: push ecx, edx; lea eax, [esp+8]; push eax; push i; call check_dummy; add esp, 8; pop edx, ecx; ret 4N */
+    p = (uint8_t *)(((uintptr_t)p + 31) & ~31u); g_dummy = (uint32_t)(uintptr_t)p;
+    static const uint8_t e[] = { 0x51, 0x52, 0x8d, 0x44, 0x24, 8, 0x50, 0x6a, 0, 0xe8, 0, 0, 0, 0, 0x83, 0xc4, 8, 0x5a, 0x59, 0xc2, 0, 0 };
+    for (int i = 0; i < DUMMIES; i++, p += DUMMY_SIZE) { memcpy(p, e, sizeof e); p[8] = i; p[20] = i * 4; rel = thunk_of(check_dummy, "check_dummy") - ((uint32_t)(uintptr_t)p + 14); memcpy(p + 10, &rel, 4); }
     g_code = p;
+    if (g_cold) for (uint32_t a = 0x5da000; a < 0x5da800; a += 4) GAME_VAR(uint32_t, a) = check_wrap(GAME_VAR(uint32_t, a));
 }
 /* what the entry of h should jump to, given ways to go on in the original and in the C version */
 uint32_t check_stub(const struct ygo_hook *h, uint32_t orig, uint32_t c) {
@@ -517,7 +696,17 @@ uint32_t check_stub(const struct ygo_hook *h, uint32_t orig, uint32_t c) {
     g_code = p;
     return (uint32_t)(uintptr_t)s;
 }
+/* what the game imports goes through the tester too, for solve.c */
+uint32_t check_wrap(uint32_t a) {
+    uint32_t i = (a - THUNK_BASE) / THUNK_SIZE; static uint32_t to[THUNK_MAX]; if (!g_cold || a < THUNK_BASE || (int)i >= g_nthunks || (a & (THUNK_SIZE - 1)) || !g_thunks[i].fn || g_nfn > 8000) return a;
+    if (!to[i]) {
+        struct ygo_hook *h = (malloc)(sizeof *h); *h = (struct ygo_hook){ 0, g_thunks[i].fn, g_thunks[i].name };
+        h->addr = to[i] = check_stub(h, a, a); g_fn[g_nfn - 1].import = 1;
+    }
+    return to[i];
+}
 #else
+uint32_t check_wrap(uint32_t a) { return a; }
 void check_init(void) {}
 void check_done(void) {}
 #endif

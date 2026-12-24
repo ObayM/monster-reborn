@@ -216,7 +216,7 @@ void **guest_vtbl(void **host, int n) {
     for (int i = 0; i < ncache; i++) if (cache[i].host == host) { pthread_mutex_unlock(&g_tlock); return cache[i].guest; }
     pthread_mutex_unlock(&g_tlock);
     uint32_t *g = ymalloc(n * 4);
-    for (int i = 0; i < n; i++) g[i] = thunk_of(host[i], NULL);
+    for (int i = 0; i < n; i++) g[i] = check_wrap(thunk_of(host[i], NULL));
     pthread_mutex_lock(&g_tlock);
     if (ncache == 32) yfatal("too many vtables");
     cache[ncache].host = host; cache[ncache].guest = (void **)g; ncache++;
@@ -233,6 +233,7 @@ uint64_t guest_call64(uint32_t fn, int conv, int n, const uint32_t *args) {
     int nreg = conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0;
     if (nreg > n) nreg = n;
     uint32_t ecx = nreg > 0 ? args[0] : 0, edx = nreg > 1 ? args[1] : 0;
+    if (g_checking) check_call(fn, conv == CONV_CDECL ? 0 : n - nreg);
     return native_guest_call(fn, ecx, edx, n - nreg, args + nreg);
 #endif
 }
