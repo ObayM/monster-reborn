@@ -24,8 +24,7 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, sub_5c48ae, (int32_t idx, uint32_t arg)) 
     local_c = 0xa53a14 + (uint32_t)idx * 6 * 1;
     CALL_CDECL(0x5c6110, tmp, local_c, 6);
     saved_ec = GAME_VAR(uint32_t, 0xa539ec);
-    CALL_CDECL(0x5c91b0, pv, buf);
-    GAME_VAR(uint32_t, 0x5f0d74 + slot) = pv;
+    GAME_VAR(uint32_t, 0x5f0d74 + slot) = CALL_CDECL(0x5c91b0, pv, buf);
     GAME_VAR(uint32_t, ebx) = (uint32_t)pk[0];
     CALL_CDECL(0x5c6110, local_c, pk, 6);
     if (idx == 2)

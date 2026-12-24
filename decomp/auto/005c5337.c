@@ -60,12 +60,9 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
             } while (k < 4);
             GAME_VAR(uint32_t, 0xa5972c) = 1;
             GAME_VAR(uint32_t, 0xa59714) = cp;
+            GAME_VAR(uint32_t, 0xa59944) = CALL_CDECL(0x5c552e, cp);
             GAME_VAR(uint32_t, 0xa59720) = GAME_VAR(uint32_t, 0x5f0dec + off);
             GAME_VAR(uint32_t, 0xa59724) = GAME_VAR(uint32_t, 0x5f0df0 + off);
-            {
-                uint32_t r = CALL_CDECL(0x5c552e, cp);
-                GAME_VAR(uint32_t, 0xa59944) = r;
-            }
             GAME_VAR(uint32_t, 0xa59728) = GAME_VAR(uint32_t, 0x5f0df4 + off);
             CALL_CDECL(0x5c558a);
             ret = 0;
@@ -114,10 +111,7 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
                     c++;
                 } while (c < 0xff);
             }
-            {
-                uint32_t r = CALL_CDECL(0x5c552e, cp);
-                GAME_VAR(uint32_t, 0xa59944) = r;
-            }
+            GAME_VAR(uint32_t, 0xa59944) = CALL_CDECL(0x5c552e, cp);
             GAME_VAR(uint32_t, 0xa5972c) = 1;
         }
         GAME_VAR(uint32_t, 0xa59720) = 0;

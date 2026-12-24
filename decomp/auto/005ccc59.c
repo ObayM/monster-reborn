@@ -5,11 +5,9 @@
 GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport_5ccc59, (uint32_t code)) {
     uint32_t *p;
     uint32_t idx;
-    uint32_t found;
     uint32_t mode;
     uint32_t len;
     uint32_t handle;
-    uint32_t written;
     char path[260];
     char msg[160];
     char *prog;
@@ -32,8 +30,7 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport_5ccc59, (uint32_t code)) 
         text = *(const char **)(0x5f1f54 + idx * 8);
         len = CALL_CDECL(0x5c6070, (uint32_t)text);
         handle = CALL_STD(GAME_VAR(uint32_t, 0x5da0d4), 0xfffffff4u);
-        written = 0;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da06c), handle, (uint32_t)text, len, (uint32_t)&written, 0);
+        CALL_STD(GAME_VAR(uint32_t, 0x5da06c), handle, (uint32_t)text, len, (uint32_t)&code, 0);
         return;
     }
 
@@ -58,5 +55,4 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport_5ccc59, (uint32_t code)) 
     CALL_CDECL(0x5c91c0, (uint32_t)msg, 0x5de870);
     CALL_CDECL(0x5c91c0, (uint32_t)msg, (uint32_t)*(const char **)(0x5f1f54 + idx * 8));
     CALL_CDECL(0x5ce62f, (uint32_t)msg, 0x5de848, 0x12010);
-    (void)found;
 }

@@ -35,11 +35,9 @@ GAME_FN(0x5c7673, CDECLCALL, char *, FormatFixed_5c7673, (char *out, int32_t fra
         dst++;
         if (p < 0) {
             int32_t np = (int32_t)(0u - (uint32_t)p);
-            if ((uint8_t)flag != 0 || frac >= np) {
-                frac = np;
-                CALL_CDECL(0x5c77fe, (uint32_t)(uintptr_t)dst, (uint32_t)frac);
-                CALL_CDECL(0x5c9b50, (uint32_t)(uintptr_t)dst, 0x30, (uint32_t)frac);
-            }
+            if ((uint8_t)flag != 0 || frac >= np) frac = np;
+            CALL_CDECL(0x5c77fe, (uint32_t)(uintptr_t)dst, (uint32_t)frac);
+            CALL_CDECL(0x5c9b50, (uint32_t)(uintptr_t)dst, 0x30, (uint32_t)frac);
         }
     }
 

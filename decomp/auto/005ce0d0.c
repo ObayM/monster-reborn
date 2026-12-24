@@ -8,7 +8,7 @@ GAME_FN(0x5ce0d0, CDECLCALL, uint32_t, CRT_Commit_5ce0d0, (uint32_t fd)) {
 
     if (fd >= GAME_VAR(uint32_t, 0xa586c0)) goto badfd;
 
-    chunk = (uint32_t *)(0xa585c0 + (fd >> 5) * 4);
+    chunk = (uint32_t *)(0xa585c0 + ((int32_t)fd >> 5) * 4);
     off = (fd & 0x1f) * 0x24;
     if ((*(uint8_t *)(*chunk + off + 4) & 1) == 0) goto badfd;
 
