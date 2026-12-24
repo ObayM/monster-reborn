@@ -71,9 +71,10 @@ GAME_FN(0x41d580, THISCALL, uint32_t, sub_41d580, (uint8_t *self, uint16_t *src)
             return CALL_THIS(((uint32_t *)*(void **)o)[0], o, 1);
         }
         {
-            RefNode *prev = local.prev;
-            next->prev = prev;
-            prev->next = next;
+            next->prev = local.prev;
+            /* both are read again, the store above may have moved them */
+            RefNode *prev = *(RefNode *volatile *)&local.prev;
+            prev->next = *(RefNode *volatile *)&local.next;
             return (uint32_t)(uintptr_t)prev;
         }
     }

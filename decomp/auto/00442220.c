@@ -28,7 +28,7 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
             do_it = 1;
         }
         if (do_it) {
-            uint32_t idx;
+            uint32_t idx, out[2];
             if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 1) idx = 0x13;
@@ -38,9 +38,9 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
                 if (v < 0x13) idx = (uint32_t)(v + 1);
                 else idx = 0;
             } else {
-                idx = ORIG_STACK(uint32_t, 4);
+                idx = out[0];   /* never set */
             }
-            uint32_t pair = CALL_THIS(0x442050, this_, (uint32_t)(uintptr_t)((uint8_t *)guest_frame() + 4), idx);
+            uint32_t pair = CALL_THIS(0x442050, this_, out, idx);
             uint32_t a = *(uint32_t *)(uintptr_t)pair + 0x10;
             uint32_t b = *(uint32_t *)((uintptr_t)pair + 4) + 0x10;
             CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, a, b);
@@ -51,33 +51,33 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
     {
         int32_t v188 = *(int32_t *)(self + 0x188);
         if (v188 >= 0 && v188 != *(int32_t *)(self + 0x18c)) {
-            SharedRef *sr = (SharedRef *)((uint8_t *)guest_frame() + 0xc);
+            SharedRef ref, *sr = &ref;
 
             CALL_CDECL(0x41af00, (uint32_t)(uintptr_t)sr);
 
             uint32_t arg = *(uint32_t *)(self + 0x188) + 1;
-            uint32_t data_ptr = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t data_ptr = *(volatile uint32_t *)&ref.obj;
             uint32_t r = CALL_CDECL(0x402590, arg);
             CALL_THIS(0x563110, data_ptr, r);
 
-            uint32_t dp1 = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t dp1 = *(volatile uint32_t *)&ref.obj;
             uint32_t r2 = CALL_CDECL(0x40f650, 1);
             *(uint32_t *)((uint8_t *)(uintptr_t)dp1 + 0x1c) = r2;
 
-            uint32_t dp2 = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t dp2 = *(volatile uint32_t *)&ref.obj;
             *(uint8_t *)((uint8_t *)(uintptr_t)dp2 + 0x58) = 1;
 
-            uint32_t dp3 = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t dp3 = *(volatile uint32_t *)&ref.obj;
             CALL_THIS(0x5630f0, dp3, 0x12);
 
-            uint32_t dp4 = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t dp4 = *(volatile uint32_t *)&ref.obj;
             *(uint32_t *)((uint8_t *)(uintptr_t)dp4 + 0x24) = 0x80ff80;
 
-            uint32_t dp5 = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t dp5 = *(volatile uint32_t *)&ref.obj;
             *(uint32_t *)((uint8_t *)(uintptr_t)dp5 + 0x4) = *(uint32_t *)(self + 0x2c);
 
             uint32_t sub = (uint32_t)(uintptr_t)(self + 0x174);
-            uint32_t dpC = *(uint32_t *)((uint8_t *)guest_frame() + 0x10);
+            uint32_t dpC = *(volatile uint32_t *)&ref.obj;
             uint32_t vtbl1 = *(uint32_t *)(uintptr_t)sub;
             CALL_THIS(((uint32_t *)(uintptr_t)vtbl1)[1], sub, dpC);
 

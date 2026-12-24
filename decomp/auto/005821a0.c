@@ -7,7 +7,7 @@ GAME_FN(0x5821a0, CDECLCALL, uint32_t, sub_5821a0, (uint8_t *param)) {
         return 0;
     }
 
-    if (CALL_CDECL(0x56a000, idx) < 4) {
+    if ((int32_t)CALL_CDECL(0x56a000, idx) < 4) {
         return 0;
     }
 

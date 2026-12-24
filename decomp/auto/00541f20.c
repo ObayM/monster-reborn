@@ -12,9 +12,9 @@ static void RefStr_Dec_541f20(uint32_t p) {
 
 /* opens a normalized path, then walks a list of 0x10-byte entries, rebuilding and testing each */
 GAME_FN(0x541f20, THISCALL, uint32_t, sub_541f20_541f20, (uint32_t self, uint32_t a1, uint32_t a2)) {
-    uint32_t A[4] = {0, 0, 0, 0};
-    uint32_t out1[4] = {0, 0, 0, 0};
-    uint32_t out2[4] = {0, 0, 0, 0};
+    volatile uint32_t A[4];   /* a list node, read again after each store */
+    uint32_t out1[4];
+    uint32_t out2[4];
     uint32_t r, ok, e, c, esi, edx, t;
     int more;
 

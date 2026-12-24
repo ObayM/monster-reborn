@@ -12,7 +12,7 @@ GAME_FN(0x473000, THISCALL, void, sub_473000_473000, (uint8_t *self, uint32_t a1
 
     r1 = CALL_THIS(0x40e960, s1, sel, (uint32_t)(uintptr_t)((uint8_t *)L + 2));
     r2 = CALL_THIS(0x40e960, s2, 0x5eb5e0, (uint32_t)(uintptr_t)((uint8_t *)L + 3));
-    CALL_THIS(0x40eed0, cat, (uint32_t)(uintptr_t)cat, r2, r1);
+    CALL_CDECL(0x40eed0, cat, r2, r1);
 
     vt = FIELD(uint32_t, esi, 0);
     CALL_THIS(FIELD(uint32_t, vt, 0), esi, cat[0], cat[1], cat[2], cat[3]);

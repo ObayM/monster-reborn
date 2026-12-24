@@ -2,14 +2,14 @@
 
 /* constructor for a card-list/effect object, initializing shared global lists once and local string tables */
 GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)) {
-    uint32_t byval[4];
-    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t byval[4], sa[4], sb[4];
     uint8_t *tmp = (uint8_t *)byval;
-    uint8_t *strB = frame + 0x1c;
-    uint8_t *strA = frame + 0x2c;
-    uint8_t *alloc11 = frame + 0x11;
-    uint8_t *alloc12 = frame + 0x12;
-    uint8_t *alloc13 = frame + 0x13;
+    uint8_t *strB = (uint8_t *)sb;
+    uint8_t *strA = (uint8_t *)sa;
+    uint8_t allocs[3];
+    uint8_t *alloc11 = &allocs[0];
+    uint8_t *alloc12 = &allocs[1];
+    uint8_t *alloc13 = &allocs[2];
 
     CALL_THIS(0x45cf80, self, 2);
 
@@ -40,7 +40,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
         }
         GAME_VAR(uint32_t, 0x5f2ff4) = pb;
 
-        tmp[0] = *(volatile uint8_t *)(frame + 0x4c);
+        tmp[0] = (uint8_t)arg1;
         CALL_THIS(0x402850, tmp, 0);
 
         uint32_t n = 0;
@@ -116,19 +116,12 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
         } while (idx < count);
     }
 
-    uint32_t v1 = *(volatile uint32_t *)(frame + 0x4c);
-    uint32_t v5 = *(volatile uint32_t *)(frame + 0x5c);
-    uint32_t v2 = *(volatile uint32_t *)(frame + 0x50);
-    *(volatile uint32_t *)(self + 0x10) = v1;
-    uint32_t x = (v5 != 0) ? 1u : 0u;
-    x += 2;
-    *(volatile uint32_t *)(self + 0x24) = v2;
-    uint32_t v3 = *(volatile uint32_t *)(frame + 0x54);
-    *(volatile uint32_t *)(self + 0x20) = x;
-    uint32_t v4 = *(volatile uint32_t *)(frame + 0x58);
-    *(volatile uint32_t *)(self + 0x28) = v3;
-    *(volatile uint32_t *)(self + 0x2c) = v4;
-    *(volatile uint32_t *)(self + 0x30) = v5;
+    *(volatile uint32_t *)(self + 0x10) = arg1;
+    *(volatile uint32_t *)(self + 0x24) = arg2;
+    *(volatile uint32_t *)(self + 0x20) = (arg5 != 0) ? 3u : 2u;
+    *(volatile uint32_t *)(self + 0x28) = arg3;
+    *(volatile uint32_t *)(self + 0x2c) = arg4;
+    *(volatile uint32_t *)(self + 0x30) = arg5;
 
     uint32_t g = GAME_VAR(uint32_t, 0x5f3400);
     if (g != 0 && *(uint8_t *)(g + 4) == 0) {

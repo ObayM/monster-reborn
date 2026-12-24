@@ -12,7 +12,7 @@ _Static_assert(offsetof(Obj_4a6920, inner) == 4 && offsetof(Obj_4a6920, flag) ==
 GAME_FN(0x4a6920, THISCALL, uint32_t, sub_4a6920, (Obj_4a6920 *self, uint32_t arg0, uint32_t code, uint32_t flagArg, uint32_t arg3)) {
     if (code == 0x1c && flagArg != 0 && self->flag == 0) {
         uint32_t *inner = self->inner;
-        uint32_t result = CALL_THIS(*(uint32_t *)(*inner + 0x1c), inner, inner);
+        uint32_t result = CALL_STD(*(uint32_t *)(*inner + 0x1c), inner);
         self->flag = (result == 0);
     }
     return 0;

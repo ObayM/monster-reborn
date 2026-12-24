@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* pumps the Windows message queue (blocking or polling per flags), runs the per-frame hook, returns byte at this+9 */
-GAME_FN(0x493d50, THISCALL, uint32_t, MessagePump_493d50, (uint8_t *self)) {
+GAME_FN(0x493d50, THISCALL, uint8_t, MessagePump_493d50, (uint8_t *self)) {
     uint32_t msg[7];
     if (self[0x87] == 0) {
         while (CALL_STD(GAME_VAR(uint32_t, 0x5da258), msg, 0, 0, 0, 1) != 0) {

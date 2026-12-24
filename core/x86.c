@@ -144,7 +144,7 @@ static double ld80(uint32_t a) {
     return se & 0x8000 ? -v : v;
 }
 static void st80(uint32_t a, double v) {
-    uint16_t se = topbit(v) ? 0x8000 : 0; uint64_t m = 0;
+    uint16_t se = signbit(v) ? 0x8000 : 0; uint64_t m = 0;
     if (isnan(v)) { se |= 0x7fff; m = 0xc000000000000000ull; }
     else if (isinf(v)) { se |= 0x7fff; m = 0x8000000000000000ull; }
     else if (v != 0) { int e; double f = frexp(fabs(v), &e); m = (uint64_t)ldexp(f, 64); se |= (uint16_t)(e - 1 + 16383); }
@@ -255,7 +255,7 @@ static void x87(struct cpu *c, const struct dins *d, uint8_t op) {
         case 0x24: fcompare(c, ST(0), 0.0); return;
         case 0x25: {
             double v = ST(0); c->fsw &= ~(C0 | C1 | C2 | C3);
-            if (topbit(v)) c->fsw |= C1;
+            if (signbit(v)) c->fsw |= C1;
             if (c->tag[c->top]) c->fsw |= C3 | C0;
             else if (isnan(v)) c->fsw |= C0;
             else if (isinf(v)) c->fsw |= C2 | C0;

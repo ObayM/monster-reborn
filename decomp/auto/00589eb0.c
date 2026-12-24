@@ -66,7 +66,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
 
     case 127:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = CALL_CDECL(0x004022e0, (uint32_t)FIELD(uint16_t, param_1, 0));
+        v = (uint16_t)CALL_CDECL(0x004022e0, (uint32_t)FIELD(uint16_t, param_1, 0));
         CALL_CDECL(0x0040c940, bit, 0xbu, v, 0u);
         return 126;
 

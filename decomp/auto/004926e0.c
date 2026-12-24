@@ -15,7 +15,7 @@ static void StrRelease_4926e0(uint8_t *ptr) {
 
 #define VT_4926E0(obj, off) (*(uint32_t *)(*(uint32_t *)(obj) + (off)))
 
-GAME_FN(0x4926e0, THISCALL, uint32_t, WavFile_Open_4926e0, (uint8_t *self, const char *name)) {
+GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const char *name)) {
     uint8_t *str = self - 0x50;
     uint8_t *io = self - 0x34;
     uint32_t n = 0;

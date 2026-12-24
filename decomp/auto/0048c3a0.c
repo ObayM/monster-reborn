@@ -17,8 +17,7 @@ GAME_FN(0x48c3a0, THISCALL, void, sub_48c3a0,
         (uint8_t *self, uint32_t param1, uint32_t param2, uint32_t param3,
          uint32_t param4, uint32_t param5))
 {
-    StackSharedRef_48c3a0 ref;
-    uint32_t slot30 = 0;
+    volatile StackSharedRef_48c3a0 ref;   /* a list node, read again after each store */
 
     FIELD(uint8_t, self, 0x11) = (uint8_t)param5;
     FIELD(uint8_t, self, 0x10) = 1;
@@ -31,27 +30,27 @@ GAME_FN(0x48c3a0, THISCALL, void, sub_48c3a0,
         uint32_t vt68;
         uint32_t fn68;
 
-        slot30 = 0;
+        param5 = 0;   /* the argument slot is reused for the index */
         vt68 = *(uint32_t *)o68;
         fn68 = *(uint32_t *)vt68;
-        CALL_THIS(fn68, o68, (uint32_t)&slot30);
+        CALL_THIS(fn68, o68, (uint32_t)&param5);
     }
 
     {
         uint32_t vt18 = FIELD(uint32_t, self, 0x18);
         uint32_t fn18 = *(uint32_t *)(vt18 + 0x8);
 
-        CALL_THIS(fn18, self + 0x18, slot30, 0xffffffffu);
+        CALL_THIS(fn18, self + 0x18, param5, 0xffffffffu);
     }
 
     {
         uint32_t arr40 = FIELD(uint32_t, self, 0x40);
-        *(uint32_t *)(arr40 + slot30 * 4u) = 0;
+        *(uint32_t *)(arr40 + param5 * 4u) = 0;
     }
 
     {
         uint32_t arr = FIELD(uint32_t, self, 0x78);
-        uint32_t obj2 = *(uint32_t *)(arr + slot30 * 8u + 4u);
+        uint32_t obj2 = *(uint32_t *)(arr + param5 * 8u + 4u);
         uint32_t vt2 = *(uint32_t *)obj2;
         uint32_t fn2 = *(uint32_t *)(vt2 + 0x38);
 

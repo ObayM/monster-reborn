@@ -12,7 +12,7 @@ _Static_assert(offsetof(EventSource_591210, value) == 0 &&
                "EventSource_591210");
 
 /* checks a state table and queues an event with derived parameters when active */
-GAME_FN(0x591210, CDECLCALL, uint32_t, sub_591210, (EventSource_591210 *src)) {
+GAME_FN(0x591210, CDECLCALL, uint16_t, sub_591210, (EventSource_591210 *src)) {
     uint32_t r;
     uint32_t idx;
     uint32_t firstArg;

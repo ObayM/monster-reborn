@@ -37,7 +37,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
     }
 
     case 0x7d: {
-        uint32_t flag = GAME_VAR(uint32_t, 0xa558b4);
+        uint16_t flag = GAME_VAR(uint16_t, 0xa558b4);
         return (flag != 0) ? 0x7fu : 100u;
     }
 
@@ -57,7 +57,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
         field = GAME_VAR(uint32_t, 0xa54e5c);
         bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
         if (((((field >> 1) & 3u) >> bit) & 1u) != 0) {
-            GAME_VAR(uint32_t, 0xa558b4) = 1;
+            GAME_VAR(uint16_t, 0xa558b4) = 1;
             return 0x7d;
         }
 

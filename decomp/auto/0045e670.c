@@ -23,9 +23,9 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
     p = FIELD(uint8_t *, self, 0xc);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, p, 0x248), 0x18), p + 0x248);
 
-    CALL_THIS(0x40e960, A, 0x5ebefc, &j1);
-    CALL_THIS(0x40e960, B, 0x5eb5e0, &j2);
-    CALL_CDECL(0x40eed0, C, B, A);
+    uint32_t a = CALL_THIS(0x40e960, A, 0x5ebefc, &j1);
+    uint32_t b = CALL_THIS(0x40e960, B, 0x5eb5e0, &j2);
+    CALL_CDECL(0x40eed0, C, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0x10), 0), self + 0x10, C[0], C[1], C[2], C[3]);
     CALL_THIS(0x402850, B, 1);
     CALL_THIS(0x402850, A, 1);

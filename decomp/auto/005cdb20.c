@@ -44,30 +44,19 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
         locked = 0;
     }
 
-    c = 0xff;
-    res = 0;
-    for (;;) {
-        uint32_t e;
-        uint8_t r1, r2;
-        if (c == 0) {
-            res = 0;
-            break;
-        }
-        c = *s2++;
-        a = *s1++;
-        if (c == a) {
-            continue;
-        }
-        e = CALL_CDECL(0x5c4202, (uint32_t)a);
-        r1 = (uint8_t)e;
-        e = CALL_CDECL(0x5c4202, (uint32_t)c);
-        r2 = (uint8_t)e;
-        if (r1 == r2) {
-            continue;
-        }
-        res = (r1 < r2) ? -1 : 1;
+    /* both keep the upper bytes tolower gave back, like the original's registers */
+    uint32_t w1 = 0, w2 = 0xff;
+    while ((uint8_t)w2 != 0) {
+        w2 = (w2 & ~0xffu) | *s2++;
+        w1 = (w1 & ~0xffu) | *s1++;
+        if ((uint8_t)w1 == (uint8_t)w2) continue;
+        w1 = CALL_CDECL(0x5c4202, w1);
+        w2 = CALL_CDECL(0x5c4202, w2);
+        if ((uint8_t)w1 == (uint8_t)w2) continue;
+        w2 = (uint8_t)w1 < (uint8_t)w2 ? 0xffffffffu : 1;
         break;
     }
+    res = (int32_t)w2;
 
     if (locked == 0) {
         GAME_VAR(int32_t, 0xa5994c) -= 1;

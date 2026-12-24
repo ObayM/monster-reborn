@@ -36,8 +36,8 @@ static void EraseFront_5422c0(Str *a, uint32_t n) {
 
 /* normalizes a path string: resolves drive/current dir prefix, strips leading ../ ./ etc, converts '/' to '\\' */
 GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize_5422c0, (Str *out, Str *p2)) {
-    volatile uint8_t c91 = 0;
-    Str A, T1, T2, T3;
+    uint8_t c91;
+    Str A, T1, T2, T3, *part;
     int32_t r;
     uint32_t pos;
     uint32_t bl;
@@ -45,10 +45,10 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize_5422c0, (Str *out, Str *p2)) 
     uint8_t *end;
     uint32_t skip;
 
-    A.alloc = c91;
+    /* the allocator byte is never written */
+    A.alloc = ORIG_STACK(uint8_t, 0xb);
     CALL_THIS(0x402850, &A, 0);
-    CALL_THIS(0x421d20, p2, &T1, 0, 2);
-    r = (int32_t)CALL_THIS(0x4138f0, &T1, 0x5eca48);
+    r = (int32_t)CALL_THIS(0x4138f0, CALL_THIS(0x421d20, p2, &T1, 0, 2), 0x5eca48);
     CALL_THIS(0x402850, &T1, 1);
     if (r == 0) {
         CALL_THIS(0x403f40, &A, p2, 0, GAME_VAR(uint32_t, 0x5da354));
@@ -67,13 +67,13 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize_5422c0, (Str *out, Str *p2)) 
             CALL_THIS(0x403f40, &A, p2, 0, GAME_VAR(uint32_t, 0x5da354));
 
             for (;;) {
-                CALL_THIS(0x421d20, &A, &T3, 0, 3);
-                r = (int32_t)CALL_THIS(0x4796e0, &T3, 0, T3.len, 0x5eca5c, CStrLen_5422c0(0x5eca5c));
+                part = (Str *)CALL_THIS(0x421d20, &A, &T3, 0, 3);
+                r = (int32_t)CALL_THIS(0x4796e0, part, 0, part->len, 0x5eca5c, CStrLen_5422c0(0x5eca5c));
                 if (r == 0) {
                     bl = 1;
                 } else {
-                    CALL_THIS(0x421d20, &A, &T2, 0, 3);
-                    r = (int32_t)CALL_THIS(0x4796e0, &T2, 0, T2.len, 0x5eca58, CStrLen_5422c0(0x5eca58));
+                    part = (Str *)CALL_THIS(0x421d20, &A, &T2, 0, 3);
+                    r = (int32_t)CALL_THIS(0x4796e0, part, 0, part->len, 0x5eca58, CStrLen_5422c0(0x5eca58));
                     bl = (r == 0);
                     CALL_THIS(0x402850, &T2, 1);
                 }
@@ -84,13 +84,11 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize_5422c0, (Str *out, Str *p2)) 
                     continue;
                 }
 
-                CALL_THIS(0x421d20, &A, &T3, 0, 2);
-                r = (int32_t)CALL_THIS(0x4138f0, &T3, 0x5eca54);
+                r = (int32_t)CALL_THIS(0x4138f0, CALL_THIS(0x421d20, &A, &T3, 0, 2), 0x5eca54);
                 if (r == 0) {
                     bl = 1;
                 } else {
-                    CALL_THIS(0x421d20, &A, &T2, 0, 2);
-                    r = (int32_t)CALL_THIS(0x4138f0, &T2, 0x5eca50);
+                    r = (int32_t)CALL_THIS(0x4138f0, CALL_THIS(0x421d20, &A, &T2, 0, 2), 0x5eca50);
                     bl = (r == 0);
                     CALL_THIS(0x402850, &T2, 1);
                 }
@@ -105,13 +103,12 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize_5422c0, (Str *out, Str *p2)) 
                 }
                 CALL_THIS(0x44ee30, &A);
                 if ((GAME_VAR(uint8_t, 0xa59841 + (uint32_t)A.ptr[0]) & 4) == 0) {
-                    CALL_THIS(0x421d20, &A, &T3, 0, 1);
-                    r = (int32_t)CALL_THIS(0x4138f0, &T3, 0x5ec648);
+                    r = (int32_t)CALL_THIS(0x4138f0, CALL_THIS(0x421d20, &A, &T3, 0, 1), 0x5ec648);
                     if (r == 0) {
                         bl = 1;
                     } else {
-                        CALL_THIS(0x421d20, &A, &T2, 0, 1);
-                        r = (int32_t)CALL_THIS(0x4796e0, &T2, 0, T2.len, 0x5eb634, CStrLen_5422c0(0x5eb634));
+                        part = (Str *)CALL_THIS(0x421d20, &A, &T2, 0, 1);
+                        r = (int32_t)CALL_THIS(0x4796e0, part, 0, part->len, 0x5eb634, CStrLen_5422c0(0x5eb634));
                         bl = (r == 0);
                         CALL_THIS(0x402850, &T2, 1);
                     }

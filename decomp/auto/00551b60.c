@@ -60,13 +60,13 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
     int32_t H = (int32_t)slot5;
     int32_t prod = (int32_t)(a5 * slot5);
     int32_t ytmp = sar32_551b60(prod, 8);
-    int32_t Y = (ytmp <= H) ? ytmp : H;
-    uint32_t Yu = (uint32_t)Y;
+    /* only the first rect is clamped to H, the slices below use the unclamped height */
+    uint32_t Yu = (uint32_t)ytmp;
 
     uint32_t rect[4];
     uint32_t valid = ((uint32_t)a6 <= 3u);
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, 0u, W, Yu);
+    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, 0u, W, (uint32_t)(ytmp <= H ? ytmp : H));
 
     if (valid) {
         SliceCall_551b60(a6, a1, a2, a3, a4, (uint32_t)rect, a7, a8);

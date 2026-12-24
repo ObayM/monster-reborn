@@ -30,7 +30,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
     }
 
     case 0x7b: {
-        uint32_t idx = GAME_VAR(uint32_t, 0xa57822);
+        uint32_t idx = GAME_VAR(uint16_t, 0xa57822);
         uint32_t ch = uVar7 & 1u;
         uint32_t rec_addr = 0xa56434u + (idx + ch * 0x351u) * 4u;
 

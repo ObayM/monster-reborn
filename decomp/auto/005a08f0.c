@@ -13,7 +13,7 @@ static void BuildMsg_5a08f0(uint8_t *buf, uint32_t p1, uint32_t side, int32_t p3
 }
 
 /* per-side/per-slot action handler: sends network message or triggers effects depending on card type */
-GAME_FN(0x5a08f0, CDECLCALL, uint32_t, sub_5a08f0, (uint32_t p1, uint32_t side, int32_t p3)) {
+GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, int32_t p3)) {
     uint32_t result = 0;
     uint8_t *ent = (uint8_t *)(0xa56044 + (uint32_t)p3 * 0x90 + (side & 1) * 0xd44);
     uint32_t v = *(uint32_t *)ent;

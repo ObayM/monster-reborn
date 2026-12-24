@@ -12,7 +12,7 @@ struct Obj58c080 {
 _Static_assert(offsetof(Obj58c080, id) == 0x00 && offsetof(Obj58c080, flags) == 0x02 &&
                offsetof(Obj58c080, mode) == 0x04 && offsetof(Obj58c080, value) == 0x08, "Obj58c080");
 
-GAME_FN(0x58c080, CDECLCALL, uint32_t, sub_58c080, (Obj58c080 *obj)) {
+GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
     if ((obj->mode & 4) != 0) return 0;
     switch (GAME_VAR(uint8_t, 0xa55c8a)) {
     case 0x7a:
@@ -38,21 +38,22 @@ GAME_FN(0x58c080, CDECLCALL, uint32_t, sub_58c080, (Obj58c080 *obj)) {
         return 0x7e;
     }
     case 0x80: {
-        uint32_t out = 0;
-        uint32_t val, id, b, off, esi, ebx;
-        if (CALL_CDECL(0x583470, obj, 0, &out) == 0) return 0;
+        uint32_t val, id, b, off, esi, ebx, out;
+        Obj58c080 *card = obj;
+        if (CALL_CDECL(0x583470, card, 0, &obj) == 0) return 0;   /* the argument's slot gets the result */
+        out = (uint32_t)obj;
         esi = out & 0xff;
         ebx = (out >> 8) & 0xff;
         off = 0xd44u * (esi & 1) + 0x90u * ebx;
         if ((*(uint32_t *)(0xa55d74u + off) & 0xfff) == 0) return 0;
         if ((*(uint8_t *)(0xa55d7au + off) & 2) != 0) return 0;
-        if (CALL_CDECL(0x583510, obj, esi, ebx) == 0) return 0;
+        if (CALL_CDECL(0x583510, card, esi, ebx) == 0) return 0;
         val = *(uint16_t *)(0xa55d74u + off) & 0xfff;
-        obj->value = (uint16_t)val;
-        CALL_CDECL(0x574f40, obj, esi, ebx, 0);
+        card->value = (uint16_t)val;
+        CALL_CDECL(0x574f40, card, esi, ebx, 0);
         CALL_CDECL(0x578430, esi, val);
-        CALL_CDECL(0x577950, obj, esi, ebx, 0);
-        id = CALL_CDECL(0x4022e0, (uint32_t)obj->id) & 0xffff;
+        CALL_CDECL(0x577950, card, esi, ebx, 0);
+        id = CALL_CDECL(0x4022e0, (uint32_t)card->id) & 0xffff;
         if (id == 0x485) {
             b = CALL_CDECL(0x4025d0, val);
             if ((uint16_t)b < 0x15 && CALL_CDECL(0x567620, val, 0xffffffffu) != 0)

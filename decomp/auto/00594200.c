@@ -50,7 +50,7 @@ GAME_FN(0x594200, CDECLCALL, int32_t, sub_594200, (uint16_t *param_1)) {
         GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) + 1);
         return 0;
     case 1:
-        if (GAME_VAR(uint32_t, 0xa558b4) == 0)
+        if (GAME_VAR(uint16_t, 0xa558b4) == 0)
             return -1;
         if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) != 0)
             goto dec_state;
@@ -75,7 +75,7 @@ GAME_FN(0x594200, CDECLCALL, int32_t, sub_594200, (uint16_t *param_1)) {
         GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) + 1);
         return 0;
     case 3:
-        if (GAME_VAR(uint32_t, 0xa558b4) == 0)
+        if (GAME_VAR(uint16_t, 0xa558b4) == 0)
             return 1;
         if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) != 0)
             goto dec_state;

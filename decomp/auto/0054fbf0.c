@@ -29,53 +29,34 @@ GAME_FN(0x54fbf0, CDECLCALL, uint32_t, sub_54fbf0,
         }
     }
 
-    uint8_t *frame = (uint8_t *)guest_frame();
+    /* the size goes into the p5 and p2 slots, which keep their values if it writes nothing */
     uint32_t vt2 = *(uint32_t *)obj2;
-    CALL_THIS(*(uint32_t *)(vt2 + 0x38), obj2,
-              (uint32_t)(frame + 0x30), (uint32_t)(frame + 0x24));
+    CALL_THIS(*(uint32_t *)(vt2 + 0x38), obj2, &p5, &p2);
 
-    int32_t A = (int32_t)*(uint32_t *)(frame + 0x24);
-    int32_t B = (int32_t)*(uint32_t *)(frame + 0x30);
-    int32_t E = (A > B) ? A : B;
-
-    uint32_t prod = (uint32_t)E * (uint32_t)count;
-    int32_t q = sar32_54fbf0((int32_t)prod, 8);
-
-    *(int32_t *)(frame + 0x04) = q;
-    *(int32_t *)(frame + 0x08) = q;
+    int32_t W = (int32_t)p5;
+    int32_t H = (int32_t)p2;
+    int32_t q = sar32_54fbf0((int32_t)((uint32_t)(H > W ? H : W) * (uint32_t)count), 8);
 
     int32_t half_q = sar32_54fbf0(q, 1);
-    int32_t x = (int32_t)((uint32_t)sar32_54fbf0(B, 1) - (uint32_t)half_q);
-    int32_t y = (int32_t)((uint32_t)sar32_54fbf0(A, 1) - (uint32_t)half_q);
+    int32_t x = (int32_t)((uint32_t)sar32_54fbf0(W, 1) - (uint32_t)half_q);
+    int32_t y = (int32_t)((uint32_t)sar32_54fbf0(H, 1) - (uint32_t)half_q);
 
     if (x < 0) x = 0;
     if (y < 0) y = 0;
 
-    int32_t w;
-    if ((int32_t)((uint32_t)x + (uint32_t)q) > B)
-        w = (int32_t)((uint32_t)B - (uint32_t)x);
-    else
-        w = *(int32_t *)(frame + 0x04);
+    int32_t w = (int32_t)((uint32_t)x + (uint32_t)q) > W ? (int32_t)((uint32_t)W - (uint32_t)x) : q;
+    int32_t h = (int32_t)((uint32_t)q + (uint32_t)y) > H ? (int32_t)((uint32_t)H - (uint32_t)y) : q;
 
-    int32_t h;
-    if ((int32_t)((uint32_t)q + (uint32_t)y) > A)
-        h = (int32_t)((uint32_t)A - (uint32_t)y);
-    else
-        h = *(int32_t *)(frame + 0x08);
-
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
-             (uint32_t)(frame + 0x0c),
-             (uint32_t)x,
-             (uint32_t)y,
-             (uint32_t)((uint32_t)x + (uint32_t)w),
-             (uint32_t)((uint32_t)y + (uint32_t)h));
+    uint32_t clip[4];
+    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), clip, (uint32_t)x, (uint32_t)y,
+             (uint32_t)x + (uint32_t)w, (uint32_t)y + (uint32_t)h);
 
     if (p6 > 3u) return 0;
 
     uint32_t vt1 = *(uint32_t *)obj1;
     uint32_t left = (uint32_t)x + p3;
     uint32_t top = (uint32_t)y + p4;
-    uint32_t rect = (uint32_t)(frame + 0x0c);
+    uint32_t rect = (uint32_t)(uintptr_t)clip;
 
     switch (p6) {
     case 0:

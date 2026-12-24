@@ -81,9 +81,9 @@ GAME_FN(0x44f630, THISCALL, uint32_t *, sub_44f630, (uint32_t *self, uint32_t pa
     self[8] = param_2;
     *(uint16_t *)(self + 7) = *param_3;
 
-    CALL_THIS(0x40e960, A, (uint32_t)0x5ebce0, (uint32_t)&param_3);
-    CALL_THIS(0x40e960, B, (uint32_t)0x5eb5e0, (uint32_t)&param_2);
-    CALL_CDECL(0x40eed0, C, B, A);
+    uint32_t a = CALL_THIS(0x40e960, A, (uint32_t)0x5ebce0, (uint32_t)&param_3);
+    uint32_t b = CALL_THIS(0x40e960, B, (uint32_t)0x5eb5e0, (uint32_t)&param_2);
+    CALL_CDECL(0x40eed0, C, b, a);
     CALL_THIS(((uint32_t *)*(uint32_t *)sub)[0], sub, C[0], C[1], C[2], C[3]);
     CALL_THIS(0x402850, B, 1);
     CALL_THIS(0x402850, A, 1);

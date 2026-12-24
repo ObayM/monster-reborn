@@ -27,7 +27,7 @@ GAME_FN(0x597270, CDECLCALL, uint32_t, Card_RunStateAction_597270, (uint16_t *ca
 
     switch (GAME_VAR(uint8_t, 0xa55c8e)) {
     case 0: {
-        uint8_t buf[256] = {0};
+        uint8_t buf[256];
         FIELD(uint16_t, card, 4) &= 0x1fff;
         if (CALL_CDECL(0x583120, card, param_2, 0) == 0)
             return 1;
@@ -65,7 +65,7 @@ GAME_FN(0x597270, CDECLCALL, uint32_t, Card_RunStateAction_597270, (uint16_t *ca
                 sum = GAME_VAR(uint32_t, 0xa5504c) + GAME_VAR(uint32_t, 0xa55048);
                 v = CALL_CDECL(0x583440, card, 0);
                 expected = ((sum & 0xff) << 8) | (u & 0xff);
-                if ((v & 0xffff) != expected) {
+                if (v != expected) {
                     if (CALL_CDECL(0x59dc50, card, u, sum) != 0) {
                         if (CALL_CDECL(0x592b00, card, u, sum) != 0)
                             return 1;

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* constructor-like setup that installs two vtables and releases the shared subobject at offset 0x10 */
-typedef struct Node464450 Node464450;
-struct Node464450 {
+typedef struct Node Node;
+struct Node {
     uint32_t vtbl;      /* 0x00 */
     uint8_t pad04[0x0c];
     uint32_t vtbl2;     /* 0x10 */
@@ -12,14 +12,14 @@ struct Node464450 {
     uint8_t pad20[0x28];
     uint32_t field48;   /* 0x48 */
 };
-_Static_assert(offsetof(Node464450, vtbl) == 0x00 &&
-               offsetof(Node464450, vtbl2) == 0x10 &&
-               offsetof(Node464450, obj) == 0x14 &&
-               offsetof(Node464450, next) == 0x18 &&
-               offsetof(Node464450, prev) == 0x1c &&
-               offsetof(Node464450, field48) == 0x48, "Node464450");
+_Static_assert(offsetof(Node, vtbl) == 0x00 &&
+               offsetof(Node, vtbl2) == 0x10 &&
+               offsetof(Node, obj) == 0x14 &&
+               offsetof(Node, next) == 0x18 &&
+               offsetof(Node, prev) == 0x1c &&
+               offsetof(Node, field48) == 0x48, "Node464450");
 
-GAME_FN(0x464450, THISCALL, void, sub_464450_464450, (Node464450 *self)) {
+GAME_FN(0x464450, THISCALL, void, sub_464450_464450, (Node *self)) {
     self->vtbl = 0x5db810;
     CALL_THIS(0x4a9db0, (uint32_t *)((uint8_t *)self + 0x48));
     self->vtbl2 = 0x5db7e4;

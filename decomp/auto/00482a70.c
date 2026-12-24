@@ -18,44 +18,28 @@ GAME_FN(0x482a70, THISCALL, int32_t, RegKey_QueryValue_482a70,
         (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9))
 {
-    uint8_t *base = (uint8_t *)guest_frame();
-    volatile uint32_t v[4] = {0, 0, 0, 0};
-    uint32_t nameArg;
-    uint32_t dataPtr;
-    uint32_t hKey;
-    uint32_t ref;
-    int32_t status;
+    uint32_t tmp[4];
+    uint32_t size = 4;
+    uint32_t type = 4;
+    uint32_t hkey = (uint32_t)(uintptr_t)tmp;
 
-    *(volatile uint32_t *)(base + 0xc) = 4;
-    *(volatile uint32_t *)(base + 0x8) = 4;
-    *(volatile uint32_t *)(base + 0x10) = (uint32_t)(base - 0x14);
+    CALL_THIS(0x448b00, tmp, &a1);
 
-    CALL_THIS(0x448b00, (uint32_t)v, (uint32_t)(base + 0x24));
+    CALL_THIS(0x482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
-    CALL_THIS(0x482440, self,
-              v[0], v[1], v[2], v[3],
-              (uint32_t)(base + 0x10));
+    uint32_t name = a6;
 
-    nameArg = *(volatile uint32_t *)(base + 0x38);
-    dataPtr = *(volatile uint32_t *)(base + 0x44);
-    hKey = *(volatile uint32_t *)(base + 0x10);
+    int32_t status = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da010),
+                                       hkey, name ? name : 0x5da40c, 0,
+                                       &type, a9, &size);
 
-    status = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da010),
-                               hKey,
-                               nameArg ? nameArg : (uint32_t)0x5da40c,
-                               0,
-                               (uint32_t)(base + 0xc),
-                               dataPtr,
-                               (uint32_t)(base + 0x8));
+    Ref_DecRef_482a70(a2);
 
-    ref = *(volatile uint32_t *)(base + 0x28);
-    if (ref != 0) Ref_DecRef_482a70(ref);
+    a2 = 0;
+    a3 = 0;
+    a4 = 0;
 
-    *(volatile uint32_t *)(base + 0x28) = 0;
-    *(volatile uint32_t *)(base + 0x2c) = 0;
-    *(volatile uint32_t *)(base + 0x30) = 0;
-
-    if (nameArg != 0) Ref_DecRef_482a70(nameArg);
+    Ref_DecRef_482a70(name);
 
     return status;
 }

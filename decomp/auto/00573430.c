@@ -1,0 +1,34 @@
+#include "../decomp.h"
+
+/* takes a card out of a player's list and shows it moving, in three steps kept in the low 7 bits of 0xa558ac */
+GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
+#define STATE GAME_VAR(uint32_t, 0xa558ac)
+#define CARD GAME_VAR(uint32_t, 0xa558b0)
+    uint32_t side = GAME_VAR(uint16_t, 0xa550a0) >> 15, place = GAME_VAR(uint16_t, 0xa550a2), flags = GAME_VAR(uint16_t, 0xa550a6);
+    if (GAME_VAR(uint16_t, 0xa550a4) == 0) return;
+    switch (STATE & 0x7f) {
+    case 0:
+        STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
+        break;
+    case 1: {
+        uint32_t *slot = (uint32_t *)(0xa56434 + side * 0xd44 + place * 4);
+        uint16_t how[2];
+        CALL_CDECL(0x5675c0, 0xa558b0, slot);
+        *slot &= 0xfffff000;
+        how[0] = (CARD >> 12 & 1) | 0x805e;
+        how[1] = (place & 0xff) << 6 | side | 0x8016;
+        CALL_CDECL(0x40cdb0, CARD & 0xfff, &how[1], &how[0]);
+        STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
+        break;
+    }
+    case 2:
+        if (CALL_CDECL(0x44ba10) != 0) return;
+        if (GAME_VAR(uint16_t, 0xa550a4) != 0) CALL_CDECL(0x56d190, side);
+        if (flags & 0x10) CARD = (CARD & 0xffefffff) | 0x80000;
+        if (flags & 0x20) CARD = (CARD & 0xfff7ffff) | 0x100000;
+        if (flags & 1) CARD |= 0x400000;
+        CALL_CDECL(0x56c640, 0xa558b0, 0);
+        STATE &= ~0x4000u;
+        break;
+    }
+}

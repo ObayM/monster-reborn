@@ -1,16 +1,5 @@
 #include "../decomp.h"
 
-static void divmod10_560890(uint32_t lo, uint32_t hi, uint32_t *qlo, uint32_t *qhi) {
-    uint32_t r = hi % 10;
-    uint32_t t, q1, q0;
-    *qhi = hi / 10;
-    t = (r << 16) | (lo >> 16);
-    q1 = t / 10; r = t % 10;
-    t = (r << 16) | (lo & 0xffff);
-    q0 = t / 10;
-    *qlo = (q1 << 16) | q0;
-}
-
 /* appends/assigns the decimal text of a signed 64-bit integer (lo, hi) into a string object */
 GAME_FN(0x560890, CDECLCALL, void, Int64_ToString_560890, (uint32_t lo, uint32_t hi, uint32_t *str)) {
     uint32_t tmp1[4];
@@ -66,12 +55,11 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString_560890, (uint32_t lo, uint32_t
     while ((lo | hi) != 0) {
         uint32_t d = CALL_STD(0x5c5bc0, lo, hi, 10, 0);
         uint32_t r = CALL_CDECL(0x560c30, tmp1, d + 0x30, str);
-        uint32_t nlo, nhi;
         CALL_THIS(0x403f40, str, r, 0, GAME_VAR(uint32_t, 0x5da354));
         CALL_THIS(0x402850, tmp1, 1);
-        divmod10_560890(lo, hi, &nlo, &nhi);
-        lo = nlo;
-        hi = nhi;
+        uint64_t q = GCALL_(guest_call64, CONV_STD, 0x5c5000, lo, hi, 10, 0);
+        lo = (uint32_t)q;
+        hi = (uint32_t)(q >> 32);
     }
 
     if (neg & 0xff) {

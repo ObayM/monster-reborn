@@ -14,8 +14,8 @@ GAME_FN(0x4597d0, THISCALL, void, sub_4597d0_4597d0, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x38c) = 0x5db480;
     CALL_THIS(0x443050, self + 0x38c);
-    CALL_THIS(0x402850, self + 0x364, 1);
     FIELD(uint32_t, self, 0x38c) = 0x5da448;
+    CALL_THIS(0x402850, self + 0x364, 1);
 
     CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x358));
     FIELD(uint32_t, self, 0x358) = 0;

@@ -13,7 +13,7 @@ static inline uint32_t picture(void *list, int *i)
     FIELD(uint32_t *, list, 0x28)[*i] = 0;
     return FIELD(uint32_t *, list, 0x60)[*i * 2 + 1];
 }
-#define PICTURE_SIZE(pic, w, h) CALL_THIS(VIRTUAL(pic, 0x38), pic, w, h)
+#define PICTURE_SIZE(pic, w, h) do { uint32_t pic_ = pic; CALL_THIS(VIRTUAL(pic_, 0x38), pic_, w, h); } while (0)
 #define DRAW_PICTURE(dst, pic, x, y, part) CALL_THIS(VIRTUAL(dst, 8), dst, pic, x, y, part, 0, 0)
 #define DRAW_PART(dst, pic, x, y, part, size) CALL_THIS(VIRTUAL(dst, 0xc), dst, pic, x, y, part, size, 0)
 #define DRAW_FADED(dst, pic, x, y, alpha, part, size) CALL_THIS(VIRTUAL(dst, 0x48), dst, pic, x, y, alpha, part, size, 0)

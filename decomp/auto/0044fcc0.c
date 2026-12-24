@@ -1,0 +1,121 @@
+#include "../decomp.h"
+
+/* constructor for the "sp_summon" effect object: builds sub-objects, strings, and its first animation */
+GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, uint32_t param2, uint32_t param3)) {
+    uint8_t *s = (uint8_t *)(uintptr_t)self;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t tmp[4] = {0, 0, 0, 0};
+
+    CALL_THIS(0x45cf80, self, 1);
+    *(uint32_t *)(s + 0x10) = 0;
+    CALL_THIS(0x418560, (uint32_t)(uintptr_t)(s + 0x24));
+
+    *(uint32_t *)(s + 0x28) = 0xffffffffu;
+    *(uint32_t *)(s + 0x30) = 0;
+    *(uint32_t *)(s + 0x2c) = 0x5da880u;
+    *(uint32_t *)(s + 0x38) = 0;
+    *(uint32_t *)(s + 0x34) = 0;
+
+    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x3c), 0, 0);
+    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x4c), 0, 0);
+    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x5c), 0, 0);
+    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x6c), 0, 0);
+
+    CALL_THIS(0x417f80, (uint32_t)(uintptr_t)(s + 0x7c));
+    CALL_THIS(0x486050, (uint32_t)(uintptr_t)(s + 0xd8), (uint32_t)(uintptr_t)(frame + 0x13));
+
+    *(uint32_t *)(s + 0x7c) = 0x5da4b0u;
+    *(uint8_t  *)(s + 0xe8) = 0;
+    *(uint32_t *)(s + 0xf4) = 0;
+    *(uint32_t *)(s + 0xf0) = 0;
+    *(uint32_t *)(s + 0xec) = 0;
+
+    *(uint8_t  *)(s + 0xf8) = (uint8_t)param3;
+    CALL_THIS(0x402850, (uint32_t)(uintptr_t)(s + 0xf8), 0);
+
+    *(uint32_t *)(s + 0x7c) = 0x5da45cu;
+    CALL_THIS(0x4a9cc0, (uint32_t)(uintptr_t)(s + 0x108));
+
+    *(uint32_t *)(s) = 0x5db2e4u;
+    *(uint32_t *)(s + 0xc) = 0x110;
+
+    {
+        uint32_t v = (uint32_t)*(uint16_t *)(uintptr_t)param3;
+        uint64_t r = CALL_CDECL64(0x45c140, v & 1u, (v >> 1) & 0x1fu, (v >> 6) & 0xffu);
+        *(uint32_t *)(s + 0x14) = (uint32_t)r;
+        *(uint32_t *)(s + 0x18) = (uint32_t)(r >> 32);
+        *(uint16_t *)(s + 0x1c) = (uint16_t)v;
+        *(uint32_t *)(s + 0x20) = (v & 0x8000u) ? param2 : 0;
+    }
+
+    {
+        uint32_t r1 = CALL_THIS(0x40e960, (uint32_t)(uintptr_t)(frame + 0x38), 0x5ebcf8u, (uint32_t)(uintptr_t)(frame + 0x5c));
+        uint32_t r2 = CALL_THIS(0x40e960, (uint32_t)(uintptr_t)(frame + 0x28), 0x5eb5e0u, (uint32_t)(uintptr_t)(frame + 0x58));
+        uint32_t vt;
+
+        CALL_CDECL(0x40eed0, (uint32_t)(uintptr_t)tmp, r2, r1);
+
+        vt = *(uint32_t *)(s + 0x7c);
+        CALL_THIS(*(uint32_t *)(uintptr_t)vt, (uint32_t)(uintptr_t)(s + 0x7c), tmp[0], tmp[1], tmp[2], tmp[3]);
+
+        CALL_THIS(0x402850, (uint32_t)(uintptr_t)(frame + 0x28), 1);
+
+        {
+            uint32_t buf = *(uint32_t *)(frame + 0x3c);
+            if (buf != 0) {
+                uint8_t *p = (uint8_t *)(uintptr_t)(buf - 1);
+                uint8_t c = *p;
+                if (c == 0 || c == 0xff) {
+                    CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)p);
+                } else {
+                    *p = (uint8_t)(c - 1);
+                }
+            }
+        }
+    }
+
+    {
+        uint32_t *counter = (uint32_t *)(frame + 0x5c);
+        *counter = 0;
+        for (;;) {
+            uint32_t f = (uint32_t)*(uint16_t *)(s + 0x1c);
+            uint32_t idx = *counter + (((f >> 14) & 1u) * 4u);
+            uint32_t vt = *(uint32_t *)(s + 0x7c);
+            CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 8u), (uint32_t)(uintptr_t)(s + 0x7c), idx, 0xffffffffu);
+            {
+                uint32_t n = *counter + 1;
+                *counter = n;
+                if ((int32_t)n >= 4) break;
+            }
+        }
+    }
+
+    CALL_THIS(0x41f0c0, (uint32_t)(uintptr_t)(s + 0x24), *(uint32_t *)(s + 0x20));
+
+    {
+        uint8_t d = GAME_VAR(uint8_t, 0xa54e5c);
+        uint32_t f = (uint32_t)*(uint16_t *)(s + 0x1c);
+        uint32_t t = ((f >> 14) & 1u) + ((((~(uint32_t)d) & 1u) ^ ((~f) & 1u)) * 2u);
+        uint32_t id = t * 0x5au;
+        uint32_t res = CALL_THIS(0x41f2e0, (uint32_t)(uintptr_t)(s + 0x24), id);
+        uint32_t vt = *(uint32_t *)(uintptr_t)res;
+        uint32_t *p1c = (uint32_t *)(frame + 0x1c);
+        uint32_t *p18 = (uint32_t *)(frame + 0x18);
+
+        CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x38u), res, (uint32_t)(uintptr_t)p1c, (uint32_t)(uintptr_t)p18);
+
+        {
+            uint32_t a = *p1c;
+            uint32_t b = *p18;
+            uint32_t vt108 = *(uint32_t *)(s + 0x108);
+            CALL_THIS(*(uint32_t *)(uintptr_t)(vt108 + 0x68u), (uint32_t)(uintptr_t)(s + 0x108), a, b, 0);
+            CALL_THIS(0x4ad9c0, (uint32_t)(uintptr_t)(s + 0x108), res, 0, 0, 0, 0, 0);
+            vt108 = *(uint32_t *)(s + 0x108);
+            CALL_THIS(*(uint32_t *)(uintptr_t)(vt108 + 0xacu), (uint32_t)(uintptr_t)(s + 0x108), res, 0, 0, 0x40, 0, 0, 0);
+        }
+    }
+
+    CALL_CDECL(0x5c03d0, 0x1000000eu, 0);
+
+    return self;
+}

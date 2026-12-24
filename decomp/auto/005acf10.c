@@ -65,7 +65,7 @@ GAME_FN(0x5acf10, THISCALL, uint32_t, StateMachine_Step_5acf10, (uint32_t self))
             uint32_t a2 = d80 & 1u;
             uint32_t v2 = *(const uint32_t *)(0xa55d74u + n2 * 0x90u + a2 * 0xd44u);
             uint32_t av = ((((v2 >> 24) & 0x7fu) * 2u) + ((v2 >> 12) & 1u)) & 0xffu;
-            local16 ^= av;
+            local16 = (local16 & 0xff00u) | av;
             {
                 uint32_t w84 = (uint32_t)GAME_VAR(uint16_t, 0xa55084);
                 uint32_t r3 = CALL_CDECL(0x4022e0, w84) & 0xffffu;

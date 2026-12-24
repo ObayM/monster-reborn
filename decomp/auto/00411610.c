@@ -11,7 +11,8 @@ _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && of
 
 /* assigns a by-value ref node from the argument area into this+0x70, then releases the temporary node */
 GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    RefNode *s = (RefNode *)((uint8_t *)guest_frame() + 0x20);
+    /* the four arguments are the source node */
+    RefNode *s = (RefNode *)&a1;
     RefNode *dst = (RefNode *)(uintptr_t)(self + 0x70);
     uint32_t obj;
     uint32_t nxt;
@@ -44,13 +45,10 @@ GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_
 
     if (nxt != (uint32_t)(uintptr_t)s) {
         RefNode *n = (RefNode *)(uintptr_t)nxt;
-        uint32_t p = s->prev;
-        n->prev = p;
-        p = s->prev;
-        {
-            uint32_t q = s->next;
-            ((RefNode *)(uintptr_t)p)->next = q;
-        }
+        /* aligned(1): the links are re-read even if the first store clips them */
+        typedef uint32_t __attribute__((may_alias, aligned(1))) link_t;
+        FIELD(link_t, n, 0xc) = FIELD(link_t, s, 0xc);
+        FIELD(link_t, FIELD(link_t, s, 0xc), 0x8) = FIELD(link_t, s, 0x8);
         return;
     }
 

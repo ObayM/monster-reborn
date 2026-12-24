@@ -17,42 +17,26 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary_482650,
         (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10))
 {
-    uint32_t byval[5];
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *temp = (uint32_t *)((uint8_t *)byval);
-    uint32_t *out = (uint32_t *)(frame + 0x08);
-    uint32_t name_arg;
+    uint32_t temp[4];
+    uint32_t out;
     uint32_t name;
     uint32_t status;
-    uint32_t a2_slot;
 
-    *out = (uint32_t)temp;
-    temp[0] = 0;
-    temp[1] = 0;
-    temp[2] = 0;
-    temp[3] = 0;
+    out = (uint32_t)temp;
+    (void)CALL_THIS(0x448b00, temp, &a1);
+    (void)CALL_THIS(0x482440, self, temp[0], temp[1], temp[2], temp[3], &out);
 
-    (void)CALL_THIS(0x448b00, temp, frame + 0x1c);
-    (void)CALL_THIS(0x482440, self, temp[0], temp[1], temp[2], temp[3], out);
-
-    name_arg = *(uint32_t *)(frame + 0x30);
+    uint32_t name_arg = a6;
     name = (name_arg != 0) ? name_arg : 0x5da40c;
 
-    status = CALL_STD(GAME_VAR(uint32_t, 0x5da00c), *out, name, 0, 3,
-                      *(uint32_t *)(frame + 0x3c), *(uint32_t *)(frame + 0x40));
+    status = CALL_STD(GAME_VAR(uint32_t, 0x5da00c), out, name, 0, 3, a9, a10);
 
-    a2_slot = *(uint32_t *)(frame + 0x20);
-    if (a2_slot != 0) {
-        ReleaseRef_482650(a2_slot);
-    }
+    ReleaseRef_482650(a2);
+    *(volatile uint32_t *)&a2 = 0;
+    *(volatile uint32_t *)&a3 = 0;
+    *(volatile uint32_t *)&a4 = 0;
 
-    *(uint32_t *)(frame + 0x20) = 0;
-    *(uint32_t *)(frame + 0x24) = 0;
-    *(uint32_t *)(frame + 0x28) = 0;
-
-    if (name_arg != 0) {
-        ReleaseRef_482650(name_arg);
-    }
+    ReleaseRef_482650(name_arg);
 
     return status;
 }

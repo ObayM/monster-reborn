@@ -23,7 +23,7 @@ static void AssignPath_466b10(uint8_t *buf, uint32_t b, const char *src) {
 GAME_FN(0x466b10, THISCALL, void, MegeList_Init_466b10, (uint32_t *self, uint32_t param)) {
     uint32_t byval[4];
     uint32_t old;
-    uint8_t *frame = (uint8_t *)guest_frame();
+    uint8_t alloc;
     uint8_t *buf = (uint8_t *)byval;
     uint32_t *p, *q, *obj, *e, *m, *m2, *arr28, *arr60, *g8, *g4;
     uint8_t *pb, *qb;
@@ -48,7 +48,7 @@ GAME_FN(0x466b10, THISCALL, void, MegeList_Init_466b10, (uint32_t *self, uint32_
         *(uint32_t *)(pb + 0x78) = 0;
         *(uint32_t *)(pb + 0x74) = 0;
         *(uint32_t *)(pb + 0x70) = 0;
-        CALL_THIS(0x486050, pb + 0x7c, frame + 0x13);
+        CALL_THIS(0x486050, pb + 0x7c, &alloc);
         *(uint32_t *)(pb + 0x00) = 0x5da45c;
     }
     GAME_VAR(uint32_t *, 0x5f2ff8) = p;
@@ -83,13 +83,13 @@ GAME_FN(0x466b10, THISCALL, void, MegeList_Init_466b10, (uint32_t *self, uint32_
     CALL_THIS(((uint32_t *)*obj)[0x38 / 4], obj, 0x5f2ffc, 0x5f3000);
 
     e = GAME_VAR(uint32_t *, 0x5f2ff4);
-    tmp = (uint32_t *)(frame + 0x14);
-    *tmp = 0;
+    uint32_t slot = 0;
+    tmp = &slot;
     m = (uint32_t *)e[0x50 / 4];
     CALL_THIS(((uint32_t *)*m)[0], m, tmp);
 
+    CALL_THIS(((uint32_t *)*e)[8 / 4], e, *tmp, 0xffffffffu);
     idx = *tmp;
-    CALL_THIS(((uint32_t *)*e)[8 / 4], e, idx, 0xffffffffu);
     arr28 = (uint32_t *)e[0x28 / 4];
     arr28[idx] = 0;
     arr60 = (uint32_t *)e[0x60 / 4];

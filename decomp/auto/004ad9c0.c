@@ -176,6 +176,7 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert_4ad9c0, (uint8_t *self
     t = FIELD(uint32_t, self, 0x74);
 
 #define PX_(f, d) do { kind = 2; fn = (f); ds = (d); } while (0)
+/* where a1/a3 is 0 the original passes an empty by-value tag full of stack junk */
 #define EX_(f, x1, x3) do { kind = 3; fn = (f); a1 = (x1) ? (uint32_t)(uintptr_t)self : 0; a3 = (x3) ? (uint32_t)(uintptr_t)self : 0; } while (0)
 
     switch (s) {

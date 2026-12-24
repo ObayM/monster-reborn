@@ -28,11 +28,12 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor_44efd0, (uint8_t *self, u
 
     FIELD(uint32_t, self, 0) = 0x5db2c4;
     FIELD(uint32_t, self, 0xc) = 0x110;
-    uint32_t v = *param_3;
+    uint16_t *card = param_3;   /* &param_3 goes to 40e960 below, which may write it */
+    uint32_t v = *card;
     uint64_t r = CALL_CDECL64(0x45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
     FIELD(uint32_t, self, 0x14) = (uint32_t)r;
     FIELD(uint32_t, self, 0x18) = (uint32_t)(r >> 32);
-    FIELD(uint16_t, self, 0x1c) = *param_3;
+    FIELD(uint16_t, self, 0x1c) = *card;
     uint32_t t = CALL_CDECL(0x402690, param_2);
     FIELD(uint8_t, self, 0x1e) = (t != 0);
 
@@ -44,7 +45,7 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor_44efd0, (uint8_t *self, u
     CALL_THIS(0x402850, strB, 1);
     CALL_THIS(0x402850, strA, 1);
 
-    uint32_t m = (*param_3 & 0x8000) ? 0xffffffffu : 0;
+    uint32_t m = (*card & 0x8000) ? 0xffffffffu : 0;
     CALL_THIS(0x41f0c0, ebp, m & param_2);
 
     int32_t i = 0;

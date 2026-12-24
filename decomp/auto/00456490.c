@@ -42,7 +42,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
 
             ((uint8_t *)temp)[0] = (uint8_t)(uint32_t)arg4;
             CALL_THIS(0x402850, temp, 0);
-            CALL_THIS(0x412b10, temp, (const uint8_t *)0x5eb89c, 23);
+            CALL_THIS(0x412b10, temp, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
             obj = GAME_VAR(uint8_t *, 0x5f2ff8);
             {
                 uint32_t vtbl = *(uint32_t *)obj;
@@ -52,7 +52,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
 
             ((uint8_t *)temp)[0] = (uint8_t)(uint32_t)arg4;
             CALL_THIS(0x402850, temp, 0);
-            CALL_THIS(0x412b10, temp, (const uint8_t *)0x5eb884, 23);
+            CALL_THIS(0x412b10, temp, 0x5eb884, __builtin_strlen((char *)0x5eb884));
             obj = GAME_VAR(uint8_t *, 0x5f2ff4);
             {
                 uint32_t vtbl = *(uint32_t *)obj;

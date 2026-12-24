@@ -28,7 +28,7 @@ static void SharedRef_ReleaseLocal_43e780(SharedRef_43e780 *r)
 }
 
 /* updates a counter and flag on this using predicates queried from a referenced object */
-GAME_FN(0x43e780, THISCALL, uint32_t, sub_43e780, (uint8_t *self))
+GAME_FN(0x43e780, THISCALL, uint8_t, sub_43e780, (uint8_t *self))
 {
     int32_t n;
     if ((CALL_THIS((*(uint32_t **)self)[0x2c / 4], self) & 0xff) == 0) {
@@ -40,7 +40,7 @@ GAME_FN(0x43e780, THISCALL, uint32_t, sub_43e780, (uint8_t *self))
     }
     *(int32_t *)(self + 0x28) = n;
     if (n == 0) {
-        SharedRef_43e780 *r = (SharedRef_43e780 *)((uint8_t *)guest_frame() + 0x18);
+        SharedRef_43e780 ref, *r = &ref;
         uint32_t tmp = CALL_THIS((*(uint32_t **)self)[0x24 / 4], self, r);
         uint8_t *obj = *(uint8_t **)(tmp + 4);
         uint32_t b = CALL_THIS((*(uint32_t **)obj)[0x0c / 4], obj);
@@ -49,7 +49,7 @@ GAME_FN(0x43e780, THISCALL, uint32_t, sub_43e780, (uint8_t *self))
         return 0;
     }
     {
-        SharedRef_43e780 *r = (SharedRef_43e780 *)((uint8_t *)guest_frame() + 0x08);
+        SharedRef_43e780 ref, *r = &ref;
         uint32_t tmp = CALL_THIS((*(uint32_t **)self)[0x24 / 4], self, r);
         uint8_t *obj = *(uint8_t **)(tmp + 4);
         uint32_t bl = CALL_THIS((*(uint32_t **)obj)[0x2c / 4], obj);

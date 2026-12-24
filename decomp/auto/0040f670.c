@@ -68,8 +68,8 @@ GAME_FN(0x40f670, THISCALL, void *, GameObj_Ctor_40f670, (uint8_t *self)) {
     FIELD(uint8_t, q, 0) = local_19;
     CALL_THIS(0x402850, q, 0);
     CALL_THIS(0x44c710, q + 0x10);
-    CALL_THIS(0x40e960, tmp, 0x5eb64c, &local_19);
     GAME_VAR(uint32_t, 0x5f33f8) = (uint32_t)q;
+    CALL_THIS(0x40e960, tmp, 0x5eb64c, &local_19);
     CALL_THIS(0x40fef0, q, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     p = self + 0xf58;

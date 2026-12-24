@@ -2,8 +2,8 @@
 
 /* checks two table entries for a game object and issues two hardware/render calls when both are set */
 GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
-    uint32_t slot0 = 0;
-    uint32_t slot1 = 0;
+    uint32_t slot0;
+    uint32_t slot1;
 
     if ((param[4] & 4) != 0) {
         return 0;
@@ -36,7 +36,7 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     uint32_t key = (uint32_t)(q / 5) | 0x4000u;
     uint32_t flag = param[2] & 1u;
 
-    (void)CALL_CDECL(0x574810, flag, key, slot0, 0x0cu);
-    uint32_t last = CALL_CDECL(0x574810, flag, key, slot1, 0x10cu);
-    return last & 0xffff0000u;
+    CALL_CDECL(0x574810, flag, key, slot0, 0x0cu);
+    CALL_CDECL(0x574810, param[2] & 1u, key, slot1, 0x10cu);
+    return 0;
 }

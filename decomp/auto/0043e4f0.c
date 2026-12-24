@@ -45,10 +45,10 @@ GAME_FN(0x43e4f0, THISCALL, void, GameObj_Destructor_43e4f0, (GameObj *self)) {
                 CALL_THIS(vt[0x24 / 4], obj, 1);
             }
         } else {
-            SharedRef *next = r->next;
-            SharedRef *prev = r->prev;
-            next->prev = prev;
-            prev->next = next;
+            /* aligned(1): the links are re-read even if the first store clips them */
+            typedef uint32_t __attribute__((may_alias, aligned(1))) link_t;
+            FIELD(link_t, r->next, 0xc) = FIELD(link_t, r, 0xc);
+            FIELD(link_t, FIELD(link_t, r, 0xc), 0x8) = FIELD(link_t, r, 0x8);
         }
         r->prev = NULL;
         r->next = NULL;

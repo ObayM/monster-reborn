@@ -7,7 +7,7 @@ GAME_FN(0x5885a0, CDECLCALL, uint16_t, sub_5885a0, (uint8_t *base)) {
     }
 
     uint8_t *obj = base;
-    uint32_t *out = (uint32_t *)((uint8_t *)guest_frame() + 0x8);
+    uint32_t *out = (uint32_t *)&base;   /* the looked-up value lands in the argument slot */
     int32_t found = (int32_t)CALL_CDECL(0x583470, obj, 0, out);
     if (found == 0) {
         return 0;
@@ -28,13 +28,13 @@ GAME_FN(0x5885a0, CDECLCALL, uint16_t, sub_5885a0, (uint8_t *base)) {
 
     uint32_t result = CALL_CDECL(0x4025d0, field);
     if ((result & 0xffff) != 0x15) {
-        return result & 0xffff0000u;
+        return 0;
     }
 
     if ((table[offset + 6] & 2) == 0) {
-        return result & 0xffff0000u;
+        return 0;
     }
 
-    result = CALL_CDECL(0x577880, obj, low, high);
-    return result & 0xffff0000u;
+    CALL_CDECL(0x577880, obj, low, high);
+    return 0;
 }

@@ -10,9 +10,9 @@ GAME_FN(0x487e70, THISCALL, void, sub_487e70, (uint32_t self, uint32_t arg1, uin
     FIELD(uint32_t, self, 0x1c) = GAME_VAR(uint32_t, 0x5db570);
     FIELD(uint32_t, self, 0x20) = 0x12c;
     edi = self + 0x5c;
-    CALL_THIS(0x40e960, (uint32_t)(uintptr_t)A, (uint32_t)(uintptr_t)"duel/dialog/dialog.txt" * 0 + 0x5ec7bc, (uint32_t)(uintptr_t)&d1);
-    CALL_THIS(0x40e960, (uint32_t)(uintptr_t)B, 0x5eb5e0, (uint32_t)(uintptr_t)&d2);
-    CALL_CDECL(0x40eed0, (uint32_t)(uintptr_t)out, (uint32_t)(uintptr_t)B, (uint32_t)(uintptr_t)A);
+    uint32_t a = CALL_THIS(0x40e960, A, 0x5ec7bc, &d1);
+    uint32_t b = CALL_THIS(0x40e960, B, 0x5eb5e0, &d2);
+    CALL_CDECL(0x40eed0, out, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, edi, 0), 0), edi, out[0], out[1], out[2], out[3]);
     CALL_THIS(0x402850, (uint32_t)(uintptr_t)B, 1);
     CALL_THIS(0x402850, (uint32_t)(uintptr_t)A, 1);
@@ -59,8 +59,10 @@ GAME_FN(0x487e70, THISCALL, void, sub_487e70, (uint32_t self, uint32_t arg1, uin
                 CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, R[1], 0), 0), R[1], 1);
             }
         } else {
-            FIELD(uint32_t, R[2], 0xc) = R[3];
-            FIELD(uint32_t, R[3], 8) = R[2];
+            /* aligned(1): the links are re-read even if the first store clips them */
+            typedef uint32_t __attribute__((may_alias, aligned(1))) link_t;
+            FIELD(link_t, R[2], 0xc) = R[3];
+            FIELD(link_t, R[3], 8) = R[2];
         }
     }
     FIELD(uint32_t, self, 0x14) = 0x100;

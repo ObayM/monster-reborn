@@ -2,17 +2,12 @@
 
 /* Builds a bust_up/reaction file-name object and hands the resulting object to the manager */
 GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2)) {
-    uint32_t obj[4];
-    uint32_t tmp20[4];
-    uint32_t tmp10[4];
+    uint32_t strs[12];   /* three string objects, the callees fill them */
+    uint32_t *obj = strs, *tmp20 = strs + 4, *tmp10 = strs + 8;
     uint32_t len, i, r1, r2, mem, res, p, s;
     const char *src;
     char *dst;
     uint8_t c;
-
-    obj[0] = 0; obj[1] = 0; obj[2] = 0; obj[3] = 0;
-    tmp20[0] = 0; tmp20[1] = 0; tmp20[2] = 0; tmp20[3] = 0;
-    tmp10[0] = 0; tmp10[1] = 0; tmp10[2] = 0; tmp10[3] = 0;
 
     if (param_2 == 0) {
         return;

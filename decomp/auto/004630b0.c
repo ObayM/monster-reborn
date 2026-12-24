@@ -33,16 +33,9 @@ static void ReleaseRef32(uint32_t p) {
 GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
         (MainObj *self, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, int32_t startIndex))
 {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    StringObj *temp1 = (StringObj *)(frame + 0x1c);
-    StringObj *temp2 = (StringObj *)(frame + 0x2c);
-    StringObj *temp3 = (StringObj *)(frame + 0x3c);
-    StringObj *argStr = (StringObj *)(frame + 0x5c);
-
-    int32_t *pCount = (int32_t *)(frame + 0x10);
-    uint32_t *pOffset = (uint32_t *)(frame + 0x14);
-    int32_t *pCur = (int32_t *)(frame + 0x18);
-    int32_t *pStart = (int32_t *)(frame + 0x6c);
+    StringObj t1, t2, t3;
+    StringObj *temp1 = &t1, *temp2 = &t2, *temp3 = &t3;
+    StringObj *argStr = (StringObj *)&arg0;   /* the by-value string */
 
     int32_t count;
     int32_t curIndex;
@@ -78,7 +71,7 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
         }
     }
 
-    *(uint8_t *)temp1 = (uint8_t)(*pStart);
+    *(uint8_t *)temp1 = (uint8_t)startIndex;
     self->field0 = 0;
     CALL_THIS(0x402850, (uint32_t)temp1, 0);
 
@@ -86,24 +79,19 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
         uint32_t begin = *(uint32_t *)(self->field18 + 4);
         if (begin == 0) {
             count = 0;
-            *pCount = 0;
         } else {
             uint32_t end = *(uint32_t *)(self->field18 + 8);
             count = (int32_t)(end - begin) >> 4;
-            *pCount = count;
         }
     }
 
 scan_again:
-    curIndex = *pStart;
-    *pCur = curIndex;
+    curIndex = startIndex;
     if (curIndex >= count) {
         goto exhausted;
     }
 
     offset = (uint32_t)curIndex << 4;
-    *pOffset = offset;
-
     for (;;) {
         uint32_t id;
         uint32_t pStr;
@@ -186,7 +174,7 @@ scan_again:
             CALL_THIS(0x402850, (uint32_t)temp2, 1);
             CALL_THIS(0x402850, (uint32_t)temp1, 1);
             ReleaseRef32(argStr->ptr);
-            return (int32_t)*pCur;
+            return curIndex;
         }
 
         CALL_THIS(0x402850, (uint32_t)temp2, 1);
@@ -195,8 +183,6 @@ scan_again:
             int32_t newCur = (int32_t)((uint32_t)curIndex + 1);
             uint32_t newOff = offset + 0x10;
             int cond = (newCur < count);
-            *pCur = newCur;
-            *pOffset = newOff;
             curIndex = newCur;
             offset = newOff;
             if (!cond) {
@@ -207,11 +193,10 @@ scan_again:
 
 exhausted:
     {
-        int32_t s = *pStart;
+        int32_t s = startIndex;
         if (s != 0) {
             int32_t newCount = (int32_t)((uint32_t)s - 1);
-            *pStart = 0;
-            *pCount = newCount;
+            startIndex = 0;
             count = newCount;
             goto scan_again;
         }

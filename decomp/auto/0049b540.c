@@ -50,16 +50,18 @@ GAME_FN(0x49b540, THISCALL, int32_t, Surface_BlendRect_49b540, (Surface *self, u
     if (self->left >= self->right) return 1;
     if (self->top >= self->bottom) return 1;
 
-    int32_t width = (int32_t)((uint32_t)self->right - (uint32_t)self->left);
-    int32_t height = (int32_t)((uint32_t)self->bottom - (uint32_t)self->top);
+    /* never zero here; counted down like the original, even if the difference overflows */
+    uint32_t width = (uint32_t)self->right - (uint32_t)self->left;
+    uint32_t height = (uint32_t)self->bottom - (uint32_t)self->top;
     uint32_t stride = (uint32_t)self->stride;
     uint8_t *row = (uint8_t *)self->pixels
                  + ((uint32_t)self->stride * (uint32_t)self->top)
                  + (uint32_t)self->left * 4u;
 
-    for (int32_t y = 0; y < height; y++) {
+    do {
         uint32_t *q = (uint32_t *)row;
-        for (int32_t x = 0; x < width; x++) {
+        uint32_t n = width;
+        do {
             uint32_t v = *q;
             uint32_t a = ((v & mask) << 1) + ((v ^ mask) & 0xfefefeu);
             a &= 0x1010100u;
@@ -68,8 +70,8 @@ GAME_FN(0x49b540, THISCALL, int32_t, Surface_BlendRect_49b540, (Surface *self, u
             uint32_t b = a ^ 0x7f7f7fu;
             *q = ((v + mask) - b) | b;
             q++;
-        }
+        } while (--n);
         row += stride;
-    }
+    } while (--height);
     return 0;
 }

@@ -18,8 +18,10 @@ GAME_FN(0x477790, THISCALL, void, SharedRef_ReleaseAndReset_477790, (SharedRefV 
                 CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
             }
         } else {
-            self->next->prev = self->prev;
-            self->prev->next = self->next;
+            /* aligned(1): prev is re-read even if the first store clips it */
+            typedef uint32_t __attribute__((may_alias, aligned(1))) link_t;
+            FIELD(link_t, self->next, 0xc) = FIELD(link_t, self, 0xc);
+            FIELD(link_t, FIELD(link_t, self, 0xc), 0x8) = FIELD(link_t, self, 0x8);
         }
         self->prev = NULL;
         self->next = NULL;

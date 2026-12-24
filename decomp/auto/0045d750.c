@@ -3,7 +3,7 @@
 typedef uint32_t U45d750;
 #define NIL45d750 (GAME_VAR(U45d750, 0x5f3338))
 
-static void rotL_45d750(U45d750 *head, U45d750 *x) {
+static void rotL_45d750(U45d750 *self, U45d750 *x) {
     U45d750 slot;
     U45d750 *y;
     CALL_THIS(0x5c1e2d, &slot);
@@ -11,6 +11,7 @@ static void rotL_45d750(U45d750 *head, U45d750 *x) {
     x[2] = y[0];
     if (y[0] != NIL45d750) ((U45d750 *)y[0])[1] = (U45d750)x;
     y[1] = x[1];
+    U45d750 *head = (U45d750 *)self[1];   /* read after the stores above */
     if (x == (U45d750 *)head[1]) {
         head[1] = (U45d750)y;
     } else {
@@ -23,7 +24,7 @@ static void rotL_45d750(U45d750 *head, U45d750 *x) {
     CALL_CDECL(0x5c1ec9);
 }
 
-static void rotR_45d750(U45d750 *head, U45d750 *x) {
+static void rotR_45d750(U45d750 *self, U45d750 *x) {
     U45d750 slot;
     U45d750 *y;
     CALL_THIS(0x5c1e2d, &slot);
@@ -31,6 +32,7 @@ static void rotR_45d750(U45d750 *head, U45d750 *x) {
     x[0] = y[2];
     if (y[2] != NIL45d750) ((U45d750 *)y[2])[1] = (U45d750)x;
     y[1] = x[1];
+    U45d750 *head = (U45d750 *)self[1];   /* read after the stores above */
     if (x == (U45d750 *)head[1]) {
         head[1] = (U45d750)y;
     } else {
@@ -156,26 +158,25 @@ C:
         if (x != (U45d750 *)head[1]) {
             while (x[4] == 1) {
                 U45d750 *par = (U45d750 *)x[1];
-                head = (U45d750 *)self[1];
                 if (x == (U45d750 *)par[0]) {
                     esi = (U45d750 *)par[2];
                     if (esi[4] == 0) {
                         esi[4] = 1;
                         ((U45d750 *)x[1])[4] = 0;
-                        rotL_45d750(head, (U45d750 *)x[1]);
+                        rotL_45d750(self, (U45d750 *)x[1]);
                         esi = (U45d750 *)((U45d750 *)x[1])[2];
                     }
                     if (!(((U45d750 *)esi[0])[4] == 1 && ((U45d750 *)esi[2])[4] == 1)) {
                         if (((U45d750 *)esi[2])[4] == 1) {
                             ((U45d750 *)esi[0])[4] = 1;
                             esi[4] = 0;
-                            rotR_45d750(head, esi);
+                            rotR_45d750(self, esi);
                             esi = (U45d750 *)((U45d750 *)x[1])[2];
                         }
                         esi[4] = ((U45d750 *)x[1])[4];
                         ((U45d750 *)x[1])[4] = 1;
                         ((U45d750 *)esi[2])[4] = 1;
-                        rotL_45d750(head, (U45d750 *)x[1]);
+                        rotL_45d750(self, (U45d750 *)x[1]);
                         break;
                     }
                 } else {
@@ -183,20 +184,20 @@ C:
                     if (esi[4] == 0) {
                         esi[4] = 1;
                         ((U45d750 *)x[1])[4] = 0;
-                        rotR_45d750(head, (U45d750 *)x[1]);
+                        rotR_45d750(self, (U45d750 *)x[1]);
                         esi = (U45d750 *)((U45d750 *)x[1])[0];
                     }
                     if (!(((U45d750 *)esi[2])[4] == 1 && ((U45d750 *)esi[0])[4] == 1)) {
                         if (((U45d750 *)esi[0])[4] == 1) {
                             ((U45d750 *)esi[2])[4] = 1;
                             esi[4] = 0;
-                            rotL_45d750(head, esi);
+                            rotL_45d750(self, esi);
                             esi = (U45d750 *)((U45d750 *)x[1])[0];
                         }
                         esi[4] = ((U45d750 *)x[1])[4];
                         ((U45d750 *)x[1])[4] = 1;
                         ((U45d750 *)esi[0])[4] = 1;
-                        rotR_45d750(head, (U45d750 *)x[1]);
+                        rotR_45d750(self, (U45d750 *)x[1]);
                         break;
                     }
                 }

@@ -136,18 +136,11 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
     case 10:
     case 11: {
         uint8_t src[4] = {0, 0, 0, 0};
-        uint8_t dst[4] = {0, 0, 0, 0};
-        uint32_t c;
-        if (FIELD(uint32_t, self, 0x74) == 10) {
-            v = FIELD(uint16_t, self, 0x70);
-        } else {
-            v = FIELD(uint16_t, self, 0x70);
-        }
+        uint32_t c;   /* 0x4b1700 copies three bytes, the fourth stays unset */
+        v = FIELD(uint16_t, self, 0x70);
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
-        src[2] = (uint8_t)(v >> 16);
-        CALL_THIS(0x4b1700, dst, src);
-        c = (uint32_t)dst[0] | ((uint32_t)dst[1] << 8) | ((uint32_t)dst[2] << 16);
+        CALL_THIS(0x4b1700, &c, src);
         CALL_CDECL(0x4c2b30, param, self + 0xc, c, param);
         break;
     }

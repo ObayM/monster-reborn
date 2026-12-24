@@ -468,7 +468,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep_59df40, (uint32_t param_1,
         return 0;
 
     case 0x37:
-        if (!Side_Bit_59df40()) {
+        if (Side_Bit_59df40()) {
             D55044 = PLAYER;
             D5504C = CALL_CDECL(0x5bddb0, 5);
         } else if (!CALL_CDECL(0x5aa440, 0xf0)) {

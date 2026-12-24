@@ -44,7 +44,7 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, sub_589610, (uint8_t *p)) {
         return 0x7d;
 
     case 0x7f:
-        t = CALL_CDECL(0x4022e0, Value_589610(p));
+        t = CALL_CDECL(0x4022e0, Value_589610(p)) & 0xffff;
         CALL_CDECL(0x40c940, FlagBit_589610(p), 6, t, 0);
         return 0x7e;
 
@@ -56,7 +56,7 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, sub_589610, (uint8_t *p)) {
                 u = CALL_CDECL(0x4022e0, Value_589610(p));
                 t = CALL_CDECL(0x599e30, FlagBit_589610(p), u, 0);
                 if (t != 0) {
-                    u = CALL_CDECL(0x4022e0, (t & 0xffff0000u) | Value_589610(p));
+                    u = CALL_CDECL(0x4022e0, (t & 0xffff0000u) | Value_589610(p)) & 0xffff;
                     CALL_CDECL(0x5797c0, FlagBit_589610(p), u, 0);
                     if (CheckCond_589610(p))
                         CALL_CDECL(0x5bf800, 0x30);

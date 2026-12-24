@@ -2,7 +2,7 @@
 
 /* advances a global 16-bit mode value based on card and player-state checks */
 GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
-    uint32_t esi, eax, id, hi, low, tmp, ptr, r;
+    uint32_t esi, eax, id, hi, low, tmp, r;
     uint16_t w;
     uint8_t state, a, c;
 
@@ -68,14 +68,13 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
     } else if (hi == 2) {
         id = 0x320;
     } else {
-        id = *(uint32_t *)((uint8_t *)guest_frame() + 8);
+        id = p;
     }
 
     eax = CALL_CDECL(0x402460, id);
-    ptr = (uint32_t)((uint8_t *)guest_frame() + 8);
-    r = CALL_CDECL(0x56cac0, esi, eax, ptr);
+    r = CALL_CDECL(0x56cac0, esi, eax, &p);   /* the argument's slot gets the result */
     if (r != 0) {
-        CALL_CDECL(0x5adb10, esi, ptr, 1, 0x20, 0xe, esi);
+        CALL_CDECL(0x5adb10, esi, &p, 1, 0x20, 0xe, esi);
     }
 
     w = GAME_VAR(uint16_t, 0xa55c8a);

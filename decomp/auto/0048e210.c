@@ -20,8 +20,8 @@ GAME_FN(0x48e210, THISCALL, void, Stage_LoadOrFinish_48e210, (uint32_t self, uin
     r = CALL_THIS(FIELD(uint32_t, vt, 4), self + 0xa8);
     FIELD(uint32_t, self, 0x190) = r & 0xff;
 
-    r = CALL_THIS(0x417f40, self + 0x1c, 0);
     vt = FIELD(uint32_t, param_2, 0);
+    r = CALL_THIS(0x417f40, self + 0x1c, 0);
     CALL_THIS(FIELD(uint32_t, vt, 0xc), param_2, r, 0, 0, 0, 0, 0);
 
     CALL_THIS(0x48e0b0, self, param_2);
@@ -72,7 +72,7 @@ GAME_FN(0x48e210, THISCALL, void, Stage_LoadOrFinish_48e210, (uint32_t self, uin
                 uint32_t ob = FIELD(uint32_t, edi, 0x18);
                 vt = FIELD(uint32_t, ob, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 0x68), ob, 0x320, 0x258, 0);
-                FIELD(uint8_t, ob, 0x7a) = 1;
+                FIELD(uint8_t, FIELD(uint32_t, edi, 0x18), 0x7a) = 1;
             }
         }
 
@@ -109,13 +109,13 @@ GAME_FN(0x48e210, THISCALL, void, Stage_LoadOrFinish_48e210, (uint32_t self, uin
         *(uint8_t *)str_buf = (uint8_t)param_2;
 
         CALL_THIS(0x402850, (uint32_t)str_buf, 0);
-        CALL_THIS(0x412b10, (uint32_t)str_buf, 0x5ec89c, 0x14);
+        CALL_THIS(0x412b10, (uint32_t)str_buf, 0x5ec89c, __builtin_strlen((char *)0x5ec89c));
 
         dl = (uint8_t)(FIELD(uint8_t, self, 0x10) + 0x31);
         ch = (param_2 & 0xffffff00u) | (uint32_t)dl;
         CALL_THIS(0x43c200, (uint32_t)str_buf, 1, ch);
 
-        CALL_THIS(0x4028a0, (uint32_t)str_buf, 0x5ebaf8, 4);
+        CALL_THIS(0x4028a0, (uint32_t)str_buf, 0x5ebaf8, __builtin_strlen((char *)0x5ebaf8));
 
         data = FIELD(uint32_t, (uint32_t)str_buf, 4);
         if (data == 0) {

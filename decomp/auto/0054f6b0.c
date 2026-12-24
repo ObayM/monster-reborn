@@ -5,11 +5,11 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
         (uint32_t arg0, uint32_t arg1, int32_t arg2, int32_t arg3,
          int32_t density, uint32_t mode, uint32_t extra, uint32_t last))
 {
-    uint8_t *frame;
     uint32_t vtbl;
     uint32_t targetObj;
     uint32_t sourceObj;
-    int32_t height;
+    int32_t height, x, y, cw;
+    uint32_t rect[4];
 
     if (density <= 0) {
         return 0;
@@ -37,36 +37,31 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
         }
     }
 
-    frame = (uint8_t *)guest_frame();
     targetObj = arg0;
     sourceObj = arg1;
 
     vtbl = *(uint32_t *)sourceObj;
-    CALL_THIS(((uint32_t *)vtbl)[0x38 / 4], sourceObj,
-              (uint32_t *)(frame + 0x24), (uint32_t *)(frame + 0x04));
+    CALL_THIS(((uint32_t *)vtbl)[0x38 / 4], sourceObj, &arg1, &height);   /* the width goes into arg1's slot */
 
-    height = FIELD(int32_t, frame, 0x04);
-    FIELD(int32_t, frame, 0x00) = 0;
+    y = 0;
     if (height <= 0) {
         return 0;
     }
 
     for (;;) {
-        FIELD(int32_t, frame, 0x20) = 0;
+        x = 0;
 
-        if (FIELD(int32_t, frame, 0x24) > 0) {
+        if ((int32_t)arg1 > 0) {
             for (;;) {
                 uint32_t rnd;
                 int32_t w;
-                int32_t x;
                 int32_t numerator;
                 int32_t quotient;
                 int32_t densityTerm;
                 int32_t threshold;
 
                 rnd = CALL_CDECL(0x5c3c02) & 0xffu;
-                w = FIELD(int32_t, frame, 0x24);
-                x = FIELD(int32_t, frame, 0x20);
+                w = (int32_t)arg1;
 
                 numerator = (int32_t)((((uint32_t)w - (uint32_t)x) - 1u) << 8);
                 quotient = numerator / w;
@@ -74,7 +69,6 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
                 threshold = (int32_t)((uint32_t)quotient + (uint32_t)densityTerm);
 
                 if ((int32_t)rnd <= threshold) {
-                    int32_t y;
                     int32_t left;
                     int32_t top;
                     int32_t h;
@@ -85,8 +79,7 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
                     uint32_t drawLeft;
                     uint32_t drawTop;
 
-                    y = FIELD(int32_t, frame, 0x00);
-                    FIELD(int32_t, frame, 0x08) = 4;
+                    cw = 4;
 
                     left = x;
                     if (left < 0) {
@@ -98,22 +91,21 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
                     }
 
                     if ((int32_t)((uint32_t)left + 4u) > w) {
-                        FIELD(int32_t, frame, 0x08) =
-                            (int32_t)((uint32_t)w - (uint32_t)left);
+                        cw = (int32_t)((uint32_t)w - (uint32_t)left);
                     }
 
-                    h = FIELD(int32_t, frame, 0x04);
+                    h = height;
                     clippedHeight = 2;
                     if ((int32_t)((uint32_t)top + 2u) > h) {
                         clippedHeight = (int32_t)((uint32_t)h - (uint32_t)top);
                     }
 
-                    clippedWidth = FIELD(int32_t, frame, 0x08);
+                    clippedWidth = cw;
                     bottom = (int32_t)((uint32_t)top + (uint32_t)clippedHeight);
                     right = (int32_t)((uint32_t)left + (uint32_t)clippedWidth);
 
                     CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
-                             (uint32_t)(frame + 0x0c),
+                             rect,
                              (uint32_t)left, (uint32_t)top,
                              (uint32_t)right, (uint32_t)bottom);
 
@@ -125,50 +117,43 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
                         uint32_t targetVtbl = *(uint32_t *)targetObj;
                         CALL_THIS(((uint32_t *)targetVtbl)[0x0c / 4], targetObj,
                                   sourceObj, drawLeft, drawTop,
-                                  (uint32_t *)(frame + 0x0c), 0u, last);
+                                  rect, 0u, last);
                         break;
                     }
                     case 1: {
                         uint32_t targetVtbl = *(uint32_t *)targetObj;
                         CALL_THIS(((uint32_t *)targetVtbl)[0x08 / 4], targetObj,
                                   sourceObj, drawLeft, drawTop,
-                                  (uint32_t *)(frame + 0x0c), 0u, last);
+                                  rect, 0u, last);
                         break;
                     }
                     case 2: {
                         uint32_t targetVtbl = *(uint32_t *)targetObj;
                         CALL_THIS(((uint32_t *)targetVtbl)[0x20 / 4], targetObj,
                                   sourceObj, drawLeft, drawTop, extra,
-                                  (uint32_t *)(frame + 0x0c), 0u, last);
+                                  rect, 0u, last);
                         break;
                     }
                     case 3: {
                         uint32_t targetVtbl = *(uint32_t *)targetObj;
                         CALL_THIS(((uint32_t *)targetVtbl)[0x4c / 4], targetObj,
                                   sourceObj, drawLeft, drawTop,
-                                  (uint32_t *)(frame + 0x0c), 0u, last);
+                                  rect, 0u, last);
                         break;
                     }
                     }
                 }
 
-                {
-                    int32_t nextWidth = FIELD(int32_t, frame, 0x24);
-                    int32_t nextX = (int32_t)((uint32_t)FIELD(int32_t, frame, 0x20) + 4u);
-                    FIELD(int32_t, frame, 0x20) = nextX;
-                    if (!(nextX < nextWidth)) {
-                        break;
-                    }
+                x = (int32_t)((uint32_t)x + 4u);
+                if (!(x < (int32_t)arg1)) {
+                    break;
                 }
             }
         }
 
-        {
-            int32_t nextY = (int32_t)((uint32_t)FIELD(int32_t, frame, 0x00) + 2u);
-            FIELD(int32_t, frame, 0x00) = nextY;
-            if (!(nextY < FIELD(int32_t, frame, 0x04))) {
-                break;
-            }
+        y = (int32_t)((uint32_t)y + 2u);
+        if (!(y < height)) {
+            break;
         }
     }
 

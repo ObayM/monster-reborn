@@ -40,14 +40,10 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490_5b5490, (uint8_t *p))
     uint32_t id2 = (*(uint32_t *)entry2) & 0xfff;
     uint32_t bit2 = byte2 & 1;
 
-    uint8_t *frame = (uint8_t *)guest_frame();
-    volatile int32_t *outA = (volatile int32_t *)(frame + 0x14);
-    volatile int32_t *outB = (volatile int32_t *)(frame + 0x0c);
+    /* the original reuses its argument slot for the first output */
+    int32_t va = (int32_t)(uintptr_t)p, vb;
+    CALL_CDECL(0x5aff10, (uint32_t)(1 - bit2), &va, &vb, 1);
 
-    CALL_CDECL(0x5aff10, (uint32_t)(1 - bit2), (uint32_t)outA, (uint32_t)outB, 1);
-
-    int32_t va = *outA;
-    int32_t vb = *outB;
     int32_t edx = (va > vb) ? va : vb;
     int32_t s = (int32_t)esi;
     if (s <= edx) {

@@ -21,10 +21,10 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
         return 100u;
 
     case 1:
-        flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
+        bit = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
         r = CALL_CDECL(0x40cab0u);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL_CDECL(0x5ada20u, flag, r, 1u, 0u, 0u, 0xdu, flag);
+        CALL_CDECL(0x5ada20u, flag, r, 1u, 0u, 0u, 0xdu, bit);
         return 0x7bu;
 
     case 2:
@@ -34,11 +34,11 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
         w0 = FIELD(uint16_t, p, 0);
         r = CALL_CDECL(0x4022e0u, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL_CDECL(0x40c940u, flag, 6u, r, 0u);
+        CALL_CDECL(0x40c940u, flag, 6u, r & 0xffffu, 0u);
         return 0x7du;
 
     case 4:
-        return (GAME_VAR(uint32_t, 0xa558b4) != 0u) ? 0x7eu : 0u;
+        return (GAME_VAR(uint16_t, 0xa558b4) != 0u) ? 0x7eu : 0u;
 
     case 5:
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
@@ -50,7 +50,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
         if (r == 0u) return 0u;
 
         w0 = FIELD(uint16_t, p, 0);
-        obj = (uint32_t)(uint16_t)CALL_CDECL(0x4022e0u, (uint32_t)w0);
+        obj = CALL_CDECL(0x4022e0u, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
         chk = CALL_CDECL(0x599e30u, flag, obj, 0u);
 
@@ -66,8 +66,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
 
             flag = (uint32_t)(FIELD(uint16_t, p, 2) & 1u);
             w0 = FIELD(uint16_t, p, 0);
-            arg = (chk & 0xffff0000u) | (uint32_t)w0;
-            r = CALL_CDECL(0x5af5a0u, flag, arg, 0u);
+            r = CALL_CDECL(0x5af5a0u, flag, (uint32_t)w0, 0u);
             sres = (int32_t)r;
             return (sres < 0) ? 0u : 0x7du;
         } else {

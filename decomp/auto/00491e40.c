@@ -4,7 +4,7 @@
 GAME_FN(0x491e40, THISCALL, uint32_t, sub_491e40, (uint32_t self)) {
     uint32_t base = self - *(uint32_t *)(uintptr_t)(self - 4);
     uint32_t obj = *(uint32_t *)(uintptr_t)(base - 0x20);
-    uint32_t *buf = (uint32_t *)((uint8_t *)guest_frame() + 0x0);
+    uint32_t buf[2];
 
     if (obj == 0) {
         return 0;

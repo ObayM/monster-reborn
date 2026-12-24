@@ -34,7 +34,7 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardList_Init_41a800, (uint8_t *self))
 
         ((uint8_t *)temp1)[0] = stack13;
         CALL_THIS(0x402850, temp1, 0);
-        CALL_THIS(0x412b10, temp1, (uint32_t)0x5eb89c, 23);
+        CALL_THIS(0x412b10, temp1, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
 
         obj = GAME_VAR(uint32_t, 0x5f2ff8);
         vt = FIELD(uint32_t, (void *)obj, 0);

@@ -14,49 +14,39 @@ static uint32_t string_find_pattern_411b50(uint32_t self, uint32_t pat)
     return CALL_THIS(0x4127a0, self, pat, 0, str_len_411b50(pat));
 }
 
+/* an inlined find, which unlike 0x4127a0 reports an empty pattern at 0 */
 static uint32_t find_sub_411b50(uint32_t self, uint32_t pat)
 {
     uint32_t plen = str_len_411b50(pat);
-    uint32_t npos = GAME_VAR(uint32_t, 0x5da354);
-    uint32_t len;
-    uint32_t data;
-    uint32_t max;
-    uint32_t cur;
-    uint32_t first;
-    uint32_t hit;
+    uint32_t len, max, cur, hit;
 
     if (plen == 0) {
-        return npos;
+        return 0;
     }
     len = FIELD(uint32_t, self, 8);
     if (len == 0 || plen > len) {
-        return npos;
+        return GAME_VAR(uint32_t, 0x5da354);
     }
 
-    data = FIELD(uint32_t, self, 4);
     max = len + 1 - plen;
-    cur = data;
-    first = (uint32_t)(int32_t)*(signed char *)pat;
-    hit = CALL_CDECL(0x5c3d10, cur, first, max);
+    cur = FIELD(uint32_t, self, 4);
+    hit = CALL_CDECL(0x5c3d10, cur, (int32_t)*(signed char *)pat, max);
 
     while (hit != 0) {
         uint32_t i = 0;
-        while (i < plen) {
-            if (*(uint8_t *)(hit + i) != *(uint8_t *)(pat + i)) {
-                break;
-            }
+        while (i < plen && *(uint8_t *)(hit + i) == *(uint8_t *)(pat + i)) {
             ++i;
         }
         if (i == plen) {
-            return hit - data;
+            return hit - FIELD(uint32_t, self, 4);
         }
 
         max = max - (hit - cur) - 1;
         cur = hit + 1;
-        hit = CALL_CDECL(0x5c3d10, cur, first, max);
+        hit = CALL_CDECL(0x5c3d10, cur, (int32_t)*(signed char *)pat, max);
     }
 
-    return npos;
+    return GAME_VAR(uint32_t, 0x5da354);
 }
 
 /* Parses command-line/options and initializes sound, video, and language settings. */

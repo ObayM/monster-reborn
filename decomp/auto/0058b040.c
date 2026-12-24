@@ -11,7 +11,7 @@ _Static_assert(offsetof(ActionParam, flags) == 4, "flags");
 
 /* advances the card/action state machine and returns the next state */
 GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
-    uint8_t buffer[256] = {0};
+    uint8_t buffer[256];
     uint8_t state;
 
     if (param->flags & 4) {
@@ -22,7 +22,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
     switch (state) {
     case 0x1a:
     case 0x7e:
-        if (GAME_VAR(uint32_t, 0xa558b4) != 0) {
+        if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
             uint32_t p = (uint32_t)(param->value & 1);
             uint32_t id = (uint32_t)param->id;
             CALL_CDECL(0x568fa0, p, id, 0xa55c90u);
@@ -34,7 +34,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         goto LAB_0058b167;
 
     case 100:
-        CALL_CDECL(0x5b9170, ((uint32_t)param->value << 15) | 0x60u, 1, 0, 0);
+        CALL_CDECL(0x5b9170, (uint16_t)(param->value << 15) | 0x60u, 1, 0, 0);
         /* fallthrough */
     case 99:
         CALL_CDECL(0x579890);
@@ -112,7 +112,7 @@ LAB_0058b167:
         uint32_t x = (GAME_VAR(uint32_t, 0xa54e5c) >> 1) & 3u;
         int idx = (int)(param->value & 1);
         if (((x >> (idx & 31)) & 1u) != 0) {
-            GAME_VAR(uint32_t, 0xa558b4) = 1;
+            GAME_VAR(uint16_t, 0xa558b4) = 1;
             return 0x7e;
         }
         {

@@ -11,6 +11,7 @@ GAME_FN(0x466d80, THISCALL, void, sub_466d80, (uint32_t self)) {
             case 0: idx = 1; break;
             case 1: idx = 2; break;
             case 2: idx = 3; break;
+            case 3: break;
             case 4: idx = 5; break;
             case 5: idx = 6; break;
             default: idx = self; break; /* loads the uninitialized stack local (holds entry ecx = this) */

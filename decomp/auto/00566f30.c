@@ -18,34 +18,34 @@ static int cmpName_566f30(const uint8_t *s, uint32_t n, const char *lit) {
 
 /* checks whether a ref-counted string is a standard window class name (BUTTON/COMBOBOX/EDIT/LISTBOX/MDICLIENT/SCROLLBAR/STATIC), then releases it */
 GAME_FN(0x566f30, STDCALL, uint8_t, WndClass_IsStandard_566f30, (uint32_t a1, uint8_t *str, uint32_t len, uint32_t a4)) {
-    uint32_t obj[4];
-    uint32_t result;
-    obj[0] = a1; obj[1] = (uint32_t)str; obj[2] = len; obj[3] = a4;
+    uint32_t *obj = &a1;   /* the by-value string, which the compares get as this */
+    uint32_t result, r;
 
-    if (CALL_THIS(0x4796e0, obj, 0, len, 0x5ecf04, strlen_566f30((const char *)0x5ecf04)) == 0) {
-        result = 1;
-    } else if (CALL_THIS(0x4796e0, obj, 0, len, 0x5ecef8, strlen_566f30((const char *)0x5ecef8)) == 0) {
-        result = 1;
-    } else if (CALL_THIS(0x4796e0, obj, 0, len, 0x5ecef0, strlen_566f30((const char *)0x5ecef0)) == 0) {
-        result = 1;
-    } else if (CALL_THIS(0x4796e0, obj, 0, len, 0x5ec95c, strlen_566f30((const char *)0x5ec95c)) == 0) {
-        result = 1;
-    } else if (cmpName_566f30(str, len, (const char *)0x5ecee4)) {
-        result = 1;
-    } else if (cmpName_566f30(str, len, (const char *)0x5eced8)) {
-        result = 1;
-    } else if (cmpName_566f30(str, len, (const char *)0x5eced0)) {
+    r = CALL_THIS(0x4796e0, obj, 0, obj[2], 0x5ecf04, strlen_566f30((const char *)0x5ecf04));
+    if (r != 0)
+        r = CALL_THIS(0x4796e0, obj, 0, obj[2], 0x5ecef8, strlen_566f30((const char *)0x5ecef8));
+    if (r != 0)
+        r = CALL_THIS(0x4796e0, obj, 0, obj[2], 0x5ecef0, strlen_566f30((const char *)0x5ecef0));
+    if (r != 0)
+        r = CALL_THIS(0x4796e0, obj, 0, obj[2], 0x5ec95c, strlen_566f30((const char *)0x5ec95c));
+
+    if (r == 0) {
         result = 1;
     } else {
-        result = 0;
+        const uint8_t *s = (const uint8_t *)obj[1];
+        uint32_t n = obj[2];
+        result = cmpName_566f30(s, n, (const char *)0x5ecee4)
+              || cmpName_566f30(s, n, (const char *)0x5eced8)
+              || cmpName_566f30(s, n, (const char *)0x5eced0);
     }
 
-    if (str != 0) {
-        uint8_t b = str[-1];
+    uint8_t *p = (uint8_t *)obj[1];
+    if (p != 0) {
+        uint8_t b = p[-1];
         if (b == 0 || b == 0xff) {
-            CALL_CDECL(0x54a2d0, str - 1);
+            CALL_CDECL(0x54a2d0, p - 1);
         } else {
-            str[-1] = (uint8_t)(b - 1);
+            p[-1] = (uint8_t)(b - 1);
         }
     }
     return result;

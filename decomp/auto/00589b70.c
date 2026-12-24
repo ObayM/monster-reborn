@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks an object flag, queries id 0x47f, retrieves a value, and conditionally calls 0x574f40 based on a table byte; always returns 0 */
-GAME_FN(0x589b70, CDECLCALL, uint32_t, sub_589b70, (uint32_t param_1)) {
+GAME_FN(0x589b70, CDECLCALL, uint16_t, sub_589b70, (uint32_t param_1)) {
     uint32_t obj = param_1;
     uint32_t slot;
     uint32_t v, low, high, idx;

@@ -89,10 +89,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
 
     if (GAME_VAR(uint8_t, 0x5eceb8) != 0) {
         Str16 tmp;
-        tmp.tag = info->strB.tag & 0xffu;
-        tmp.buf = 0;
-        tmp.len = 0;
-        tmp.cap = 0;
+        *(uint8_t *)&tmp = (uint8_t)info->strB.tag;   /* the rest stays unset */
 
         CALL_THIS(0x402850, (uint32_t)(uintptr_t)&tmp, 0);
         lim = GAME_VAR(uint32_t, 0x5da354);
@@ -140,20 +137,20 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
     uint32_t childStyle = (parent != 0) ? 0x40000000u : 0u;
 
     if (self->mode != 0) {
-        int32_t screenW = 0, screenH = 0;
-        CALL_CDECL(0x566c70, (uint32_t)(uintptr_t)&screenW,
-                   (uint32_t)(uintptr_t)&screenH);
+        uint32_t screenW;
+        CALL_CDECL(0x566c70, &screenW, &infoRaw);   /* the height goes into info's slot */
+        uint32_t screenH = (uint32_t)infoRaw;
 
         uint32_t title = (info->strA.buf != 0) ? info->strA.buf : 0x5da40c;
         uint32_t cls = (info->strB.buf != 0) ? info->strB.buf : 0x5da40c;
 
         uint32_t hwnd = CALL_STD(GAME_VAR(uint32_t, 0x5da2e4),
                                  0, cls, title, 0x90000000u,
-                                 0, 0, (uint32_t)screenW, (uint32_t)screenH,
+                                 0, 0, screenW, screenH,
                                  parent, 0, hInstance, 0);
         self->hwnd = hwnd;
     } else {
-        Rect32 rect = {0, 0, 0, 0};
+        Rect32 rect;
         CALL_THIS(0x566e80, (uint32_t)(uintptr_t)self,
                   (uint32_t)(uintptr_t)&rect,
                   (uint32_t)(uintptr_t)info);
@@ -177,14 +174,10 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
 
     if (!(self->mode == 0 && self->width == 0)) {
         if (self->mode == 0 && self->width != 0 && self->height != 0) {
-            int32_t screenW = 0, screenH = 0;
-            CALL_CDECL(0x566c70, (uint32_t)(uintptr_t)&screenW,
-                       (uint32_t)(uintptr_t)&screenH);
+            CALL_CDECL(0x566c70, &parent, &infoRaw);   /* both arguments' slots are reused */
 
-            uint32_t dux = (uint32_t)screenW - (uint32_t)self->width;
-            uint32_t duy = (uint32_t)screenH - (uint32_t)self->height;
-            uint32_t ux = (dux >> 1) | (dux & 0x80000000u);
-            uint32_t uy = (duy >> 1) | (duy & 0x80000000u);
+            int32_t ux = (int32_t)(parent - (uint32_t)self->width) >> 1;
+            int32_t uy = (int32_t)((uint32_t)infoRaw - (uint32_t)self->height) >> 1;
 
             CALL_THIS(0x566c90, (uint32_t)(uintptr_t)self, ux, uy);
         }
@@ -202,7 +195,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
         Str16 tmp;
         Str16 *src = &info->strB;
 
-        tmp.tag = src->tag & 0xffu;
+        *(uint8_t *)&tmp = (uint8_t)src->tag;
         tmp.buf = 0;
         tmp.len = 0;
         tmp.cap = 0;

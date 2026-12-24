@@ -18,8 +18,6 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
 
     origin.x = 0;
     origin.y = 0;
-    cursor.x = 0;
-    cursor.y = 0;
 
     CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)&cursor);
 
@@ -43,8 +41,6 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
         uint32_t limit = 0;
         uint32_t obj;
 
-        cursor2.x = 0;
-        cursor2.y = 0;
         CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)&cursor2);
 
         obj = CALL_CDECL(0x494620);

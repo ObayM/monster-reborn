@@ -22,7 +22,7 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
     }
 
     case 0x7e:
-        if (GAME_VAR(uint32_t, 0x00a558b4) != 0) {
+        if (GAME_VAR(uint16_t, 0x00a558b4) != 0) {
             uint32_t ptr;
             uint16_t u1;
 
@@ -79,7 +79,7 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
             }
             (void)CALL_CDECL(0x005bdf40, (uint32_t)(uintptr_t)buf, 0x24u, 0x1f5u);
             (void)CALL_CDECL(0x005bf800, (uint32_t)(uintptr_t)buf);
-            GAME_VAR(uint32_t, 0x00a558b4) = 1;
+            GAME_VAR(uint16_t, 0x00a558b4) = 1;
             return 0x7e;
         }
         break;

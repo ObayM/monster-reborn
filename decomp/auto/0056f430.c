@@ -31,7 +31,8 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, sub_56f430, (uint32_t a, int32_t b)) {
             if ((int32_t)id < 0x465 || (int32_t)id > 0x46a) continue;
             if (v2 == 0 || (int32_t)v2 >= 7) continue;
             {
-                uint32_t idx = v2 + id * 8 - 0x2328;
+                uint32_t id2 = CALL_CDECL(0x4022e0, c) & 0xffff;
+                uint32_t idx = v2 + id2 * 8 - 0x2328;
                 if (GAME_VAR(uint16_t, 0x5dcf38 + idx * 2) != 0)
                     return i;
             }

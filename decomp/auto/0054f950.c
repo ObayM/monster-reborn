@@ -28,135 +28,64 @@ GAME_FN(0x54f950, CDECLCALL, uint32_t, DrawPatternRects_54f950,
         }
     }
 
-    uint8_t *frame = (uint8_t *)guest_frame();
+    /* the src and dst argument slots become the width and the x counter */
+    uint32_t srcObj = src;
+    uint32_t dstObj = dst;
+    int32_t h, y;
+    uint32_t rect[4];
+    CALL_THIS(*(uint32_t *)(*(uint32_t *)srcObj + 0x38), srcObj, &src, &h);
 
-    *(uint32_t *)(frame + 0x20) = dst;
-    *(uint32_t *)(frame + 0x24) = src;
-    *(uint32_t *)(frame + 0x28) = offX;
-    *(uint32_t *)(frame + 0x2c) = offY;
-    *(int32_t  *)(frame + 0x30) = score;
-    *(uint32_t *)(frame + 0x34) = mode;
-    *(uint32_t *)(frame + 0x38) = extra;
-    *(uint32_t *)(frame + 0x3c) = last;
-    *(int32_t  *)(frame + 0x04) = 0;
-
-    uint32_t srcObj = *(uint32_t *)(frame + 0x24);
-    uint32_t srcVt = *(uint32_t *)srcObj;
-    CALL_THIS(*(uint32_t *)(srcVt + 0x38), srcObj,
-              (uint32_t)(frame + 0x24), (uint32_t)(frame + 0x04));
-
-    int32_t height = *(int32_t *)(frame + 0x04);
-    *(int32_t *)(frame + 0x00) = 0;
-    if (height <= 0) {
+    y = 0;
+    if (h <= 0) {
         return 0;
     }
 
-    uint32_t dstObj = *(uint32_t *)(frame + 0x20);
-
-    for (;;) {
-        *(uint32_t *)(frame + 0x20) = 0;
-        int32_t w = *(int32_t *)(frame + 0x24);
-
+    int32_t w = (int32_t)src;
+    do {
+        dst = 0;
         if (w > 0) {
-            int32_t x = 0;
-
-            for (;;) {
+            do {
                 uint32_t rv = CALL_CDECL(0x5c3c02);
-                int32_t wNow = *(int32_t *)(frame + 0x24);
-                int32_t rbyte = (int32_t)(rv & 0xffu);
-                int32_t num = (int32_t)((uint32_t)x << 8);
-                int32_t q = num / wNow;
-                int32_t scoreNow = *(int32_t *)(frame + 0x30);
-                int32_t limit = (int32_t)((uint32_t)scoreNow * 2u - 0x100u);
-                int32_t thresh = (int32_t)((uint32_t)q + (uint32_t)limit);
+                w = (int32_t)src;
+                int32_t q = (int32_t)(dst << 8) / w;
+                int32_t limit = (int32_t)((uint32_t)score * 2u - 0x100u);
 
-                if (rbyte <= thresh) {
-                    int32_t xSlot = *(int32_t *)(frame + 0x20);
-                    int32_t top = *(int32_t *)(frame + 0x00);
-                    int32_t left = (xSlot < 0) ? 0 : x;
+                if ((int32_t)(rv & 0xffu) <= (int32_t)((uint32_t)q + (uint32_t)limit)) {
+                    int32_t left = (int32_t)dst < 0 ? 0 : (int32_t)dst;
+                    int32_t top = y < 0 ? 0 : y;
+                    int32_t rectW = left + 4 > w ? w - left : 4;
+                    int32_t rectH = top + 2 > h ? h - top : 2;
 
-                    if (top < 0) {
-                        top = 0;
+                    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, left, top, left + rectW, top + rectH);
+
+                    uint32_t x = (uint32_t)left + offX;
+                    uint32_t yy = (uint32_t)top + offY;
+                    switch (mode) {
+                    case 0:
+                        CALL_THIS(*(uint32_t *)(*(uint32_t *)dstObj + 0x0c), dstObj,
+                                  srcObj, x, yy, rect, 0u, last);
+                        break;
+                    case 1:
+                        CALL_THIS(*(uint32_t *)(*(uint32_t *)dstObj + 0x08), dstObj,
+                                  srcObj, x, yy, rect, 0u, last);
+                        break;
+                    case 2:
+                        CALL_THIS(*(uint32_t *)(*(uint32_t *)dstObj + 0x20), dstObj,
+                                  srcObj, x, yy, extra, rect, 0u, last);
+                        break;
+                    case 3:
+                        CALL_THIS(*(uint32_t *)(*(uint32_t *)dstObj + 0x4c), dstObj,
+                                  srcObj, x, yy, rect, 0u, last);
+                        break;
                     }
-
-                    *(uint32_t *)(frame + 0x08) = 4;
-                    int32_t rectW = 4;
-                    int32_t rectH = 2;
-
-                    if (left + 4 > wNow) {
-                        rectW = wNow - left;
-                        *(uint32_t *)(frame + 0x08) = (uint32_t)rectW;
-                    }
-
-                    int32_t heightNow = *(int32_t *)(frame + 0x04);
-                    if (top + 2 > heightNow) {
-                        rectH = heightNow - top;
-                    }
-
-                    int32_t right = left + rectW;
-                    int32_t bottom = top + rectH;
-
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
-                             (uint32_t)(frame + 0x0c),
-                             (uint32_t)left,
-                             (uint32_t)top,
-                             (uint32_t)right,
-                             (uint32_t)bottom);
-
-                    uint32_t m = *(uint32_t *)(frame + 0x34);
-                    if (m <= 3u) {
-                        int32_t offYNow = *(int32_t *)(frame + 0x2c);
-                        int32_t offXNow = *(int32_t *)(frame + 0x28);
-                        uint32_t drawX = (uint32_t)(left + offXNow);
-                        uint32_t drawY = (uint32_t)(top + offYNow);
-                        uint32_t lastNow = *(uint32_t *)(frame + 0x3c);
-                        uint32_t extraNow = *(uint32_t *)(frame + 0x38);
-                        uint32_t dstVt = *(uint32_t *)dstObj;
-
-                        switch (m) {
-                        case 0:
-                            CALL_THIS(*(uint32_t *)(dstVt + 0x0c), dstObj,
-                                      srcObj, drawX, drawY,
-                                      (uint32_t)(frame + 0x0c), 0u, lastNow);
-                            break;
-                        case 1:
-                            CALL_THIS(*(uint32_t *)(dstVt + 0x08), dstObj,
-                                      srcObj, drawX, drawY,
-                                      (uint32_t)(frame + 0x0c), 0u, lastNow);
-                            break;
-                        case 2:
-                            CALL_THIS(*(uint32_t *)(dstVt + 0x20), dstObj,
-                                      srcObj, drawX, drawY, extraNow,
-                                      (uint32_t)(frame + 0x0c), 0u, lastNow);
-                            break;
-                        case 3:
-                            CALL_THIS(*(uint32_t *)(dstVt + 0x4c), dstObj,
-                                      srcObj, drawX, drawY,
-                                      (uint32_t)(frame + 0x0c), 0u, lastNow);
-                            break;
-                        }
-                    }
+                    w = (int32_t)src;
                 }
 
-                x = *(int32_t *)(frame + 0x20);
-                x += 4;
-                *(int32_t *)(frame + 0x20) = x;
-
-                int32_t wEnd = *(int32_t *)(frame + 0x24);
-                if (x >= wEnd) {
-                    break;
-                }
-            }
+                dst += 4;
+            } while ((int32_t)dst < w);
         }
-
-        int32_t y = *(int32_t *)(frame + 0x00);
-        int32_t h = *(int32_t *)(frame + 0x04);
         y += 2;
-        *(int32_t *)(frame + 0x00) = y;
-        if (y >= h) {
-            break;
-        }
-    }
+    } while (y < h);
 
     return 0;
 }

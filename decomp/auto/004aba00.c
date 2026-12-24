@@ -4,8 +4,7 @@
 GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
         (uint8_t *self, int32_t width, int32_t height, int32_t format))
 {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *rect = (uint32_t *)(frame + 0x0c);
+    uint32_t rect[4], header[11];
     uint32_t buf = 0;
     uint32_t pitch = 0;
     int i;
@@ -27,21 +26,20 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
             uint32_t w;
 
             for (i = 0; i < 11; i++) {
-                *((uint32_t *)(frame + 0x1c) + i) = 0;
+                header[i] = 0;
             }
             w = (uint32_t)FIELD(int32_t, self, 0x3c);
-            *((uint32_t *)(frame + 0x1c)) = 0x28;
-            *((uint32_t *)(frame + 0x20)) = w;
-            *((uint16_t *)(frame + 0x28)) = 1;
-            *((uint32_t *)(frame + 0x24)) = 0u - w;
-            *((uint16_t *)(frame + 0x2a)) = 0x10;
-            *((uint32_t *)(frame + 0x2c)) = 0;
+            header[0] = 0x28;
+            header[1] = w;
+            FIELD(uint16_t, header, 0xc) = 1;
+            header[2] = 0u - w;
+            FIELD(uint16_t, header, 0xe) = 0x10;
+            header[4] = 0;
 
             hdc = CALL_STD(GAME_VAR(uint32_t, 0x5da274), 0);
             FIELD(uint32_t, self, 0x34) =
                 CALL_STD(GAME_VAR(uint32_t, 0x5da040),
-                         hdc, (uint32_t *)(frame + 0x1c), 0,
-                         (uint32_t *)(frame + 0x4c), 0, 0);
+                         hdc, header, 0, &width, 0, 0);
             CALL_STD(GAME_VAR(uint32_t, 0x5da270), 0, hdc);
             if (FIELD(uint32_t, self, 0x34) == 0) {
                 return 1;
@@ -51,7 +49,7 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
             CALL_STD(GAME_VAR(uint32_t, 0x5da048), dc,
                      FIELD(uint32_t, self, 0x34));
             pitch = (uint32_t)FIELD(int32_t, self, 0x3c) << 1;
-            buf = *((uint32_t *)(frame + 0x4c));
+            buf = (uint32_t)width;
         }
         break;
 

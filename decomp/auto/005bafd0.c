@@ -290,7 +290,7 @@ L_adv2_ret:
 L_default:
     GAME_VAR(uint32_t, 0xa55c94) = GAME_VAR(uint32_t, 0xa55c94) & 0xffff00ffu;
     GAME_VAR(uint16_t, 0xa55ce8) = (uint16_t)(GAME_VAR(uint16_t, 0xa55ce8) & 0xdfffu);
-    GAME_VAR(uint16_t, 0xa55c86) = (uint16_t)(state0 & 0xfffeu);
+    GAME_VAR(uint16_t, 0xa55c86) = (uint16_t)(GAME_VAR(uint16_t, 0xa55c86) & 0xfffeu);
     tmp = GAME_VAR(uint16_t, 0xa55c80);
     GAME_VAR(uint16_t, 0xa55c88) = 1u;
     GAME_VAR(uint16_t, 0xa55c82) = tmp;

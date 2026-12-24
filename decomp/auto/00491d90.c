@@ -34,9 +34,8 @@ GAME_FN(0x491d90, THISCALL, uint32_t, sub_491d90, (uint32_t self, uint32_t arg1,
     } else if ((int32_t)r >= 0) {
         p10 = *(uint32_t *)(uintptr_t)(self - 0x10);
         vtbl = *(uint32_t *)(uintptr_t)p10;
-        uint8_t *slot = (uint8_t *)guest_frame() + 0x4;
-        CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x10), vtbl, p10, 0, 0, (uint32_t)(uintptr_t)slot);
-        return *(uint32_t *)(uintptr_t)slot;
+        CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x10), vtbl, p10, 0, 0, &arg1);
+        return arg1;
     } else {
         p20 = *(uint32_t *)(uintptr_t)(self - 0x20);
         vtbl = *(uint32_t *)(uintptr_t)p20;

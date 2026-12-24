@@ -43,7 +43,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Object_Ctor_444eb0, (uint8_t *self)) {
         uint32_t temp1[4] = {0, 0, 0, 0};
         ((uint8_t *)temp1)[0] = unk;
         CALL_THIS(0x402850, temp1, 0);
-        CALL_THIS(0x412b10, temp1, (const uint8_t *)0x5eb89c, 23);
+        CALL_THIS(0x412b10, temp1, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
 
         uint8_t *g1 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2ff8);
         uint32_t *vt1 = *(uint32_t **)g1;
@@ -52,7 +52,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Object_Ctor_444eb0, (uint8_t *self)) {
         uint32_t temp2[4] = {0, 0, 0, 0};
         ((uint8_t *)temp2)[0] = unk;
         CALL_THIS(0x402850, temp2, 0);
-        CALL_THIS(0x412b10, temp2, (const uint8_t *)0x5eb884, 23);
+        CALL_THIS(0x412b10, temp2, 0x5eb884, __builtin_strlen((char *)0x5eb884));
 
         uint8_t *g2 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2ff4);
         uint32_t *vt2 = *(uint32_t **)g2;

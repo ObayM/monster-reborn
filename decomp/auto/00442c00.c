@@ -2,8 +2,6 @@
 
 /* updates a UI/selection state and refreshes its shared object */
 GAME_FN(0x442c00, THISCALL, void, sub_442c00_442c00, (uint8_t *self)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-
     CALL_THIS(0x4880e0, (uint32_t)(uintptr_t)self);
 
     if (*(uint32_t *)(self + 0x194) != 0) {
@@ -24,7 +22,7 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00_442c00, (uint8_t *self)) {
 
         if (has) {
             uint32_t idx;
-            uint32_t *outp;
+            uint32_t out[2];
             uint32_t pair;
             uint8_t *pairp;
             uint32_t a, b;
@@ -45,12 +43,11 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00_442c00, (uint8_t *self)) {
                     idx = 0;
                 }
             } else {
-                idx = ORIG_STACK(uint32_t, 4);
+                idx = out[0];   /* never set if neither key answers twice */
             }
 
-            outp = (uint32_t *)(frame + 4);
             pair = CALL_THIS(0x442a10, (uint32_t)(uintptr_t)self,
-                             (uint32_t)(uintptr_t)outp, idx);
+                             (uint32_t)(uintptr_t)out, idx);
             pairp = (uint8_t *)(uintptr_t)pair;
             a = *(uint32_t *)pairp + 0x10u;
             b = *(uint32_t *)(pairp + 4) + 0x10u;
@@ -63,7 +60,8 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00_442c00, (uint8_t *self)) {
 
     if ((*(int32_t *)(self + 0x188) >= 0) &&
         (*(int32_t *)(self + 0x188) != *(int32_t *)(self + 0x18c))) {
-        uint8_t *wrapper;
+        /* a list node: table, object, next, prev */
+        volatile uint32_t w[4];
         uint32_t obj_initial;
         uint32_t idx1;
         uint32_t r;
@@ -78,34 +76,33 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00_442c00, (uint8_t *self)) {
         uint32_t next;
         uint32_t prev;
 
-        wrapper = frame + 0x0c;
-        CALL_CDECL(0x41af00, (uint32_t)(uintptr_t)wrapper);
+        CALL_CDECL(0x41af00, (uint32_t)(uintptr_t)w);
 
-        obj_initial = *(uint32_t *)(frame + 0x10);
+        obj_initial = w[1];
         idx1 = *(uint32_t *)(self + 0x188) + 1u;
         r = CALL_CDECL(0x4025b0, idx1);
         CALL_THIS(0x563110, obj_initial, r);
 
-        obj = *(uint32_t *)(frame + 0x10);
+        obj = w[1];
         r2 = CALL_CDECL(0x40f650, 1);
         *(uint32_t *)(obj + 0x1c) = r2;
 
-        obj2 = *(uint32_t *)(frame + 0x10);
+        obj2 = w[1];
         *(uint8_t *)(obj2 + 0x58) = 1;
 
-        obj3 = *(uint32_t *)(frame + 0x10);
+        obj3 = w[1];
         CALL_THIS(0x5630f0, obj3, 0x12);
 
-        obj4 = *(uint32_t *)(frame + 0x10);
+        obj4 = w[1];
         *(uint32_t *)(obj4 + 0x24) = 0x80ff80;
 
-        obj = *(uint32_t *)(frame + 0x10);
+        obj = w[1];
         *(uint32_t *)(obj + 0x04) = *(uint32_t *)(self + 0x2c);
 
         vec = self + 0x174;
 
         vt = *(uint32_t *)vec;
-        arg = *(uint32_t *)(frame + 0x10);
+        arg = w[1];
         CALL_THIS(((uint32_t *)(uintptr_t)vt)[1], (uint32_t)(uintptr_t)vec, arg);
 
         vt = *(uint32_t *)vec;
@@ -114,22 +111,22 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00_442c00, (uint8_t *self)) {
         vt = *(uint32_t *)vec;
         CALL_THIS(((uint32_t *)(uintptr_t)vt)[4], (uint32_t)(uintptr_t)vec, 0xffffffffu);
 
-        *(uint32_t *)(frame + 0x0c) = 0x5da904u;
-        next = *(uint32_t *)(frame + 0x14);
+        w[0] = 0x5da904u;
+        next = w[2];
 
         if (next != 0) {
-            if (next == (uint32_t)(uintptr_t)(frame + 0x0c)) {
-                obj = *(uint32_t *)(frame + 0x10);
+            if (next == (uint32_t)(uintptr_t)&w[0]) {
+                obj = w[1];
                 if (obj != 0) {
                     vt = *(uint32_t *)(uintptr_t)obj;
                     CALL_THIS(((uint32_t *)(uintptr_t)vt)[0], obj, 1);
                 }
             } else {
-                prev = *(uint32_t *)(frame + 0x18);
+                prev = w[3];
                 *(uint32_t *)(next + 0x0c) = prev;
 
-                prev = *(uint32_t *)(frame + 0x18);
-                next = *(uint32_t *)(frame + 0x14);
+                prev = w[3];
+                next = w[2];
                 *(uint32_t *)(prev + 0x08) = next;
             }
         }

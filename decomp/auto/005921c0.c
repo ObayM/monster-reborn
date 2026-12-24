@@ -45,7 +45,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                     CALL_CDECL(0x5b9170,
                                side | 0x59u,
                                (st & 0x8000u) ? 0xbu : 0u,
-                               (uint32_t)(int32_t)(int8_t)(st & 0xffu),
+                               (uint32_t)(st & 0xffu),
                                0u);
                     k--;
                 } while (k != 0);

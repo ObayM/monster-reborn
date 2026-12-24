@@ -3,8 +3,8 @@
 /* reads a block via two global objects' vtable methods, then calls this->vtbl[1](param, buf, size) and returns its result */
 GAME_FN(0x483150, THISCALL, uint32_t, sub_483150_483150, (uint32_t *self, uint32_t param)) {
     int32_t a;
-    uint32_t b[4];
-    uint32_t c[6];
+    volatile uint32_t b[4];   /* list nodes, read again after each store */
+    volatile uint32_t c[6];
     uint32_t size, buf, res, obj, t;
 
     a = 0x1188;
@@ -37,7 +37,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150_483150, (uint32_t *self, uint32
         if (c[4] == (uint32_t)c) {
             CALL_CDECL(0x54a2d0, c[1]);
         } else {
-            FIELD(uint32_t, c[5], 0x14) = c[5];
+            FIELD(uint32_t, c[4], 0x14) = c[5];
             FIELD(uint32_t, c[5], 0x10) = c[4];
         }
         c[5] = 0;

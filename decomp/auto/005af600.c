@@ -7,11 +7,9 @@ GAME_FN(0x5af600, CDECLCALL, uint32_t, Duel_SelectCard_5af600, (uint32_t param_1
     uint32_t r, id, i, j, cid, v1, v2, val, w;
     uint32_t cand, bestVal, validCount, best2, bestIdx, bit;
     int32_t maxOut1, maxOut2, best, k;
-    uint16_t target;
     int32_t out[3];
 
     if (count == 0) return 0xffffffff;
-    out[0] = out[1] = out[2] = 0;
 
     if (CALL_CDECL(0x5b0540, param_1, 0x14) != 0) {
         id = CALL_CDECL(0x4022e0, param_2) & 0xffff;
@@ -122,12 +120,11 @@ main_filter:
 
 table_scan:
     for (j = 0x5efaf4; j < 0x5efb1c; j += 2) {
-        target = *(uint16_t *)j;
         for (i = 0; i < count; i++) {
             if (CALL_CDECL(0x5afc10, i) == 0) {
                 cid = cards[i] & 0xfff;
                 v1 = CALL_CDECL(0x4022e0, cid) & 0xffff;
-                if ((uint16_t)v1 == target) return i;
+                if ((uint16_t)v1 == *(uint16_t *)j) return i;
             }
         }
     }

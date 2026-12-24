@@ -7,7 +7,7 @@ GAME_FN(0x546820, THISCALL, uint32_t, sub_546820_546820, (uint32_t *self)) {
     self[1] = 0;
     self[3] = 0;
     if (obj != NULL) {
-        uint32_t r = CALL_THIS(((uint32_t *)obj[0])[2], obj);
+        uint32_t r = CALL_STD(((uint32_t *)obj[0])[2], obj);
         self[4] = 0;
         return r != 0 ? 1 : 0;
     }

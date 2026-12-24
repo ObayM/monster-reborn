@@ -7,10 +7,10 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, sub_58a2c0, (uint8_t *param)) {
     switch (GAME_VAR(uint8_t, 0xa55c8a)) {
     case 0x7d:
         CALL_CDECL(0x5796c0, (uint32_t)(FIELD(uint8_t, param, 2) & 1),
-                   (uint32_t)GAME_VAR(uint8_t, 0xa57822), 0);
+                   (uint32_t)GAME_VAR(uint16_t, 0xa57822), 0);
         break;
     case 0x7e:
-        if (GAME_VAR(uint32_t, 0xa558b4) != 0) {
+        if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
             CALL_CDECL(0x5bcee0, (uint32_t)(FIELD(uint8_t, param, 2) & 1),
                        (uint32_t)FIELD(uint16_t, param, 0));
             return 0x7d;
@@ -42,7 +42,7 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, sub_58a2c0, (uint8_t *param)) {
                     CALL_CDECL(0x5bf9a0, 1, 0);
                     return 0x7e;
                 }
-                GAME_VAR(uint32_t, 0xa558b4) = 0;
+                GAME_VAR(uint16_t, 0xa558b4) = 0;
                 return 0x7e;
             }
         }

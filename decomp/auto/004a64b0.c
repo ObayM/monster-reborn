@@ -11,7 +11,7 @@ GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create_4a64b0, (void *self, uint32_
         if (obj == NULL) {
             return 2;
         }
-        if (CALL_THIS(((uint32_t *)*obj)[7], obj, inst, arg) != 0) {
+        if (CALL_STD(((uint32_t *)*obj)[7], obj, inst, arg) != 0) {
             return 3;
         }
     } else {

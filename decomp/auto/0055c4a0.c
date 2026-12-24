@@ -2,7 +2,7 @@
 
 /* constructor: initializes the object, links/unlinks the temp node built from its arguments */
 GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0, uint32_t a1, uint32_t *a2, uint32_t *a3)) {
-    uint32_t *args = (uint32_t *)(uintptr_t)(guest_frame() + 0x20);   /* a list node passed by value, others point at it */
+    volatile uint32_t *args = &a0;   /* a0..a3 are a list node passed by value, others point at it */
     uint32_t *edi = self + 1;
     uint32_t *edx;
     int i;
@@ -23,7 +23,7 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
     self[6] = 0xffffffff;
     self[5] = 0;
 
-    if (edi != args) {
+    if (edi != (uint32_t *)args) {
         CALL_THIS(*(uint32_t *)(edi[0] + 4), edi);
         if (args[2] != 0) {
             edi[2] = (uint32_t)args;
@@ -40,7 +40,7 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
 
     args[0] = 0x5da670;
     if (edx != 0) {
-        if (edx == args) {
+        if (edx == (uint32_t *)args) {
             CALL_CDECL(0x54a2d0, args[1]);
         } else {
             edx[3] = args[3];

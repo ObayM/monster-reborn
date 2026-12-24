@@ -25,8 +25,9 @@ static void release_shared_inline_484090(uint8_t *p) {
         } else {
             uint32_t prev = FIELD(uint32_t, p, 0xc);
             FIELD(uint32_t, (uint8_t *)(uintptr_t)next, 0xc) = prev;
-            uint32_t prev2 = FIELD(uint32_t, p, 0xc);
-            uint32_t next2 = FIELD(uint32_t, p, 0x8);
+            /* both are read again, the store above may have moved them */
+            uint32_t prev2 = *(volatile uint32_t *)(p + 0xc);
+            uint32_t next2 = *(volatile uint32_t *)(p + 0x8);
             FIELD(uint32_t, (uint8_t *)(uintptr_t)prev2, 0x8) = next2;
         }
         FIELD(uint32_t, p, 0xc) = 0;

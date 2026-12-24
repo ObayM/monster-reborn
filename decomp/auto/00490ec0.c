@@ -1,63 +1,40 @@
 #include "../decomp.h"
 
-/* shared-reference assignment: releases old target and re-links circular references */
-GAME_FN(0x490ec0, THISCALL, uint32_t, SharedRef_Assign_490ec0,
+/* moves the by-value reference in the arguments {vtable, object, next, prev} into the member, then destroys it */
+GAME_FN(0x490ec0, THISCALL, void, SharedRef_Assign_490ec0,
         (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t adjusted = (uint32_t)(uintptr_t)self -
-                        *(uint32_t *)((uintptr_t)self - 4);
-    uint32_t node = adjusted - 0x4c;
-    uint8_t *arg1_slot = frame + 4;
-    uint32_t eax;
-    uint32_t ecx;
+    uint32_t *ref = &arg1;
+    uint32_t node = (uint32_t)self - *(uint32_t *)((uint8_t *)self - 4) - 0x4c;
+    uint32_t obj, next;
 
-    if (node != (uint32_t)(uintptr_t)arg1_slot) {
-        uint32_t vtbl = *(uint32_t *)(uintptr_t)node;
-        CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), (void *)(uintptr_t)node);
+    if (node != (uint32_t)ref) {
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, node, 0), 4), node);
 
-        eax = *(uint32_t *)(frame + 0xc);
-        if (eax != 0) {
-            *(uint32_t *)(uintptr_t)(node + 8) = (uint32_t)(uintptr_t)arg1_slot;
-            eax = *(uint32_t *)(frame + 0x10);
-            *(uint32_t *)(uintptr_t)(node + 0xc) = eax;
-            *(uint32_t *)(uintptr_t)(eax + 8) = node;
-            eax = *(uint32_t *)(frame + 0xc);
-            *(uint32_t *)(frame + 0x10) = node;
+        next = ref[2];
+        if (next != 0) {
+            FIELD(uint32_t, node, 8) = (uint32_t)ref;
+            uint32_t prev = ref[3];
+            FIELD(uint32_t, node, 0xc) = prev;
+            FIELD(uint32_t, prev, 8) = node;
+            next = ref[2];
+            ref[3] = node;
         }
-
-        ecx = *(uint32_t *)(frame + 8);
-        *(uint32_t *)(uintptr_t)(node + 4) = ecx;
+        obj = ref[1];
+        FIELD(uint32_t, node, 4) = obj;
     } else {
-        ecx = *(uint32_t *)(frame + 8);
-        eax = *(uint32_t *)(frame + 0xc);
+        obj = ref[1];
+        next = ref[2];
     }
 
-    *(uint32_t *)(frame + 4) = 0x5dbe40u;
-
-    if (eax == 0) {
-        return 0;
+    ref[0] = 0x5dbe40;
+    if (next == 0)
+        return;
+    if (next == (uint32_t)ref) {
+        if (obj != 0)
+            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, 1);
+        return;
     }
-
-    if (eax == (uint32_t)(uintptr_t)arg1_slot) {
-        if (ecx == 0) {
-            return eax;
-        }
-        {
-            uint32_t vtbl = *(uint32_t *)(uintptr_t)ecx;
-            return CALL_THIS(*(uint32_t *)(uintptr_t)vtbl,
-                             (void *)(uintptr_t)ecx, 1);
-        }
-    }
-
-    {
-        uint32_t a4 = *(uint32_t *)(frame + 0x10);
-        ecx = a4;
-        *(uint32_t *)(uintptr_t)(eax + 0xc) = ecx;
-        a4 = *(uint32_t *)(frame + 0x10);
-        eax = *(uint32_t *)(frame + 0xc);
-        *(uint32_t *)(uintptr_t)(a4 + 8) = eax;
-    }
-
-    return eax;
+    FIELD(uint32_t, next, 0xc) = ref[3];
+    FIELD(uint32_t, ref[3], 8) = ref[2];
 }

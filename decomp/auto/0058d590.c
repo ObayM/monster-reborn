@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks a flag, posts an event derived from a word field, then updates state via 0x5778b0 */
-GAME_FN(0x58d590, CDECLCALL, uint32_t, sub_58d590_58d590, (uint8_t *obj)) {
+GAME_FN(0x58d590, CDECLCALL, uint16_t, sub_58d590_58d590, (uint8_t *obj)) {
     if ((FIELD(uint8_t, obj, 0x4) & 4) == 0) {
         uint16_t v = FIELD(uint16_t, obj, 0x10);
         CALL_CDECL(0x5b9170,

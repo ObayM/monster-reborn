@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine step; returns next state (0x7c..0x80) or 0 */
-GAME_FN(0x5914a0, CDECLCALL, uint32_t, sub_5914a0, (void *param_1)) {
+GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
     uint32_t uVar3 = CALL_CDECL(0x583440, param_1, 0);
     uint32_t uVar4 = (uVar3 >> 8) & 0xff;
     uint32_t lo = uVar3 & 0xff;

@@ -5,7 +5,7 @@ static uint32_t sub_5883c0_failcode(void) {
     return ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0u) ? 0x80u : 0x7fu;
 }
 
-GAME_FN(0x5883c0, CDECLCALL, uint32_t, sub_5883c0, (uint8_t *card)) {
+GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
     int32_t best = -1;
     int32_t count = 0;
     uint32_t bestIdx = 0xffffffffu;

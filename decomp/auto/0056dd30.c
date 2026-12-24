@@ -205,7 +205,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
         int32_t a = (int32_t)CALL_CDECL(0x569cd0, player, 0x4e4, 1);
         ebx += a * 500;
         int32_t b = (int32_t)CALL_CDECL(0x569cd0, player, 0x4e4, 1);
-        v28 += b * 500;
+        v18 += b * 500;
     }
 
     fl = out->flags;
@@ -236,7 +236,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
     {
         int32_t e = (int32_t)CALL_CDECL(0x56d520, player, idx) * 500;
         ebx += e;
-        v28 += e;
+        v18 += e;
     }
     v1c = ebx;
 

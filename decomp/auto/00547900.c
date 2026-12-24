@@ -6,5 +6,5 @@ GAME_FN(0x547900, THISCALL, uint32_t, SetValue_547900, (uint8_t *self, uint32_t 
     FIELD(uint32_t, self, 0x208) = value;
     uint32_t *obj = FIELD(uint32_t *, self, 0x214);
     if (!obj) return 0;
-    return CALL_STD(FIELD(uint32_t, *obj, 0x14), obj, value);
+    return CALL_THIS(FIELD(uint32_t, *obj, 0x14), obj, value);
 }

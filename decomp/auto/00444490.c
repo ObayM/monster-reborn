@@ -22,28 +22,15 @@ GAME_FN(0x444490, THISCALL, uint32_t, sub_444490, (uint32_t *self, uint32_t *arg
         return probe;
     }
 
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
-    *slot = (uint32_t)ebx;
-
-    void *obj = (void *)FIELD(uint32_t, self, 0x68);
-    uint32_t *vt = *(uint32_t **)obj;
-    CALL_THIS(vt[0], obj, slot);
-
-    uint32_t localValue = *slot;
+    uint32_t slot = (uint32_t)ebx;
+    uint32_t *obj = (uint32_t *)FIELD(uint32_t, self, 0x68);
+    CALL_THIS((*(uint32_t **)obj)[0], obj, &slot);
 
     uint8_t *obj18 = (uint8_t *)self + 0x18;
-    uint32_t *vt18 = *(uint32_t **)obj18;
-    CALL_THIS(vt18[2], obj18, localValue, 0xffffffffu);
+    CALL_THIS((*(uint32_t **)obj18)[2], obj18, slot, 0xffffffffu);
 
-    uint32_t *arr = (uint32_t *)FIELD(uint32_t, self, 0x40);
-    uint32_t indexBefore = *slot;
-    arr[indexBefore] = 0;
+    ((uint32_t *)FIELD(uint32_t, self, 0x40))[slot] = 0;
 
-    uint32_t obj78 = FIELD(uint32_t, self, 0x78);
-    uint32_t indexAfter = *slot;
-    uint32_t *callArg = *(uint32_t **)((uint8_t *)guest_frame() + 0x14);
-    uint32_t first = *(uint32_t *)(obj78 + indexAfter * 8 + 4);
-
-    uint32_t *callVt = *(uint32_t **)callArg;
-    return CALL_THIS(callVt[0x14], callArg, first, 0x190u, 0x12cu, 0u, edi);
+    uint32_t first = *(uint32_t *)(FIELD(uint32_t, self, 0x78) + slot * 8 + 4);
+    return CALL_THIS((*(uint32_t **)arg)[0x14], arg, first, 0x190u, 0x12cu, 0u, edi);
 }

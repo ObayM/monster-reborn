@@ -24,13 +24,12 @@ static uint32_t Stream_VtblSlot_48fdc0(void *obj, uint32_t byteOffset) {
 }
 
 GAME_FN(0x48fdc0, THISCALL, uint32_t, Stream_Process_48fdc0, (StreamState_48fdc0 *self, uint32_t arg)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *dataOutSlot = (uint32_t *)(frame + 0x0c);
-    uint32_t *bytesOutSlot = (uint32_t *)(frame + 0x14);
+    /* the original reuses its ecx slot and the argument's slot for Lock's two outputs */
+    uint32_t dataOut = (uint32_t)self;
+    uint32_t *dataOutSlot = &dataOut;
+    uint32_t *bytesOutSlot = &arg;
 
-    *dataOutSlot = (uint32_t)self;
-
-    uint32_t edi = *bytesOutSlot;
+    uint32_t edi = arg;
     uint32_t off = self->offset;
     uint32_t eax = self->pending;
     edi += eax;

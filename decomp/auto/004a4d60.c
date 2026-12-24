@@ -16,96 +16,49 @@ _Static_assert(offsetof(Obj4a4d60, f04) == 4 &&
 /* obtains data through a helper stream and returns a status code */
 GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60_4a4d60,
         (Obj4a4d60 *self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t bl;
-    uint32_t esi;
-    uint32_t r;
-    uint32_t a4val;
-    uint32_t g;
-    uint32_t gvt;
+    /* a0..a3 are a string object passed by value, destroyed here */
+    uint32_t stream[12];
+    uint32_t data, size;
 
-    (void)a0; (void)a1; (void)a2; (void)a3; (void)a4;
+    CALL_THIS(0x540e20, stream);
+    CALL_THIS(0x543170, stream, &a0);
 
-    CALL_THIS(0x540e20, (uint32_t)(frame + 0x20));
-    CALL_THIS(0x543170, (uint32_t)(frame + 0x20), (uint32_t)(frame + 0x60));
+    uint32_t g = GAME_VAR(uint32_t, 0x5f6e00);
+    uint32_t dev = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, g, 0), 0), g);
+    int owned = dev != 0;
+    uint32_t code = 0;
 
-    g = GAME_VAR(uint32_t, 0x5f6e00);
-    gvt = *(uint32_t *)g;
-    esi = CALL_THIS(*(uint32_t *)gvt, g);
-
-    bl = (esi != 0) ? 1 : 0;
-    *(uint8_t *)(frame + 0x18) = bl;
-    *(uint32_t *)(frame + 0x1c) = esi;
-
-    r = CALL_THIS(((uint32_t *)*(uint32_t *)esi)[0], esi,
-                  (uint32_t)(frame + 0x20));
-    if (r != 0) {
-        if (bl && esi != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 0x18), esi, 1);
+    if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0), dev, stream) != 0) {
+        code = 1;
+    } else if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 4), dev, &data, &size) != 0) {
+        code = 2;
+    } else if (CALL_THIS(0x4a4c50, self, data, size, a4) != 0) {
+        code = 3;
+    }
+    if (code == 0 &&
+        !(a4 == 0x20 &&
+          CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0xc), dev, self->f04, self->f08 << 2) == 0)) {
+        uint32_t r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 8), dev, self->f18);
+        if (owned) {
+            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0x18), dev, 1);
         }
-        CALL_THIS(0x540e80, (uint32_t)(frame + 0x20));
-        CALL_THIS(0x402850, (uint32_t)(frame + 0x60), 1);
-        return 1;
-    }
-
-    r = CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 4), esi,
-                  (uint32_t)(frame + 0x14), (uint32_t)(frame + 0x10));
-    if (r != 0) {
-        if (bl && esi != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 0x18), esi, 1);
-        }
-        CALL_THIS(0x540e80, (uint32_t)(frame + 0x20));
-        CALL_THIS(0x402850, (uint32_t)(frame + 0x60), 1);
-        return 2;
-    }
-
-    a4val = *(uint32_t *)(frame + 0x70);
-    r = CALL_THIS(0x4a4c50, (uint32_t)self,
-                  *(uint32_t *)(frame + 0x14),
-                  *(uint32_t *)(frame + 0x10),
-                  a4val);
-    if (r != 0) {
-        if (bl && esi != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 0x18), esi, 1);
-        }
-        CALL_THIS(0x540e80, (uint32_t)(frame + 0x20));
-        CALL_THIS(0x402850, (uint32_t)(frame + 0x60), 1);
-        return 3;
-    }
-
-    if (a4val == 0x20) {
-        r = CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 0xc), esi,
-                      self->f04, self->f08 << 2);
-        if (r == 0) {
-            if (bl && esi != 0) {
-                CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 0x18), esi, 1);
-            }
-            CALL_THIS(0x540e80, (uint32_t)(frame + 0x20));
-            CALL_THIS(0x402850, (uint32_t)(frame + 0x60), 1);
-            return 0;
-        }
-    }
-
-    {
-        uint32_t f18 = self->f18;
-        r = CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 8), esi, f18);
-    }
-    if (bl && esi != 0) {
-        CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 0x18), esi, 1);
-    }
-    CALL_THIS(0x540e80, (uint32_t)(frame + 0x20));
-
-    {
-        uint32_t ptr = *(uint32_t *)(frame + 0x64);
-        if (ptr != 0) {
-            uint8_t *rc = (uint8_t *)(ptr - 1);
-            uint8_t al = *rc;
-            if (al == 0 || al == 0xff) {
-                CALL_CDECL(0x54a2d0, ptr - 1);
+        CALL_THIS(0x540e80, stream);
+        if (a1 != 0) {
+            uint8_t *rc = (uint8_t *)(a1 - 1);
+            uint8_t n = *rc;
+            if (n == 0 || n == 0xff) {
+                CALL_CDECL(0x54a2d0, a1 - 1);
             } else {
-                *rc = (uint8_t)(al - 1);
+                *rc = (uint8_t)(n - 1);
             }
         }
+        return r != 0 ? 4 : 0;
     }
-    return (r != 0) ? 4 : 0;
+
+    if (owned) {
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0x18), dev, 1);
+    }
+    CALL_THIS(0x540e80, stream);
+    CALL_THIS(0x402850, &a0, 1);
+    return code;
 }

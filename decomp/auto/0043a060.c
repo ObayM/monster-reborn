@@ -20,7 +20,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct_43a060, (uint32_t self,
     uint8_t *str28 = F + 0x28;
     uint8_t *str38 = F + 0x38;
     uint8_t *str48 = F + 0x48;
-    uint8_t *temp = F - 0x10;
+    uint32_t temp[4];
 
     *(uint32_t *)(F + 0x20) = self;
     CALL_THIS(0x45cf80, o, 1);
@@ -64,14 +64,10 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct_43a060, (uint32_t self,
     uint32_t retA = CALL_THIS(0x40e960, (uint32_t)str38, 0x5eba00, (uint32_t)arg1slot);
     uint32_t retB = CALL_THIS(0x40e960, (uint32_t)str28, 0x5eb5e0, (uint32_t)arg2slot);
 
-    *slot10 = (uint32_t)temp;
-    guest_shift(-16);
-    CALL_CDECL(0x40eed0, (uint32_t)temp, retB, retA);
-    guest_shift(16);
+    CALL_CDECL(0x40eed0, temp, retB, retA);
     uint32_t vt_cc = *(uint32_t *)(o + 0xcc);
     CALL_THIS(((uint32_t *)vt_cc)[0], o + 0xcc,
-              *(uint32_t *)(temp + 0), *(uint32_t *)(temp + 4),
-              *(uint32_t *)(temp + 8), *(uint32_t *)(temp + 12));
+              temp[0], temp[1], temp[2], temp[3]);
 
     CALL_THIS(0x402850, (uint32_t)str28, 1);
     CALL_THIS(0x402850, (uint32_t)str38, 1);
@@ -123,14 +119,10 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct_43a060, (uint32_t self,
     uint32_t ret48 = CALL_THIS(0x40e960, (uint32_t)str48, src_field, (uint32_t)arg1slot);
     uint32_t ret38b = CALL_THIS(0x40e960, (uint32_t)str38, 0x5eb5e0, (uint32_t)arg2slot);
 
-    *slot24 = (uint32_t)temp;
-    guest_shift(-16);
-    CALL_CDECL(0x40eed0, (uint32_t)temp, ret38b, ret48);
-    guest_shift(16);
+    CALL_CDECL(0x40eed0, temp, ret38b, ret48);
     uint32_t vt40 = *(uint32_t *)(o + 0x40);
     CALL_THIS(((uint32_t *)vt40)[0], o + 0x40,
-              *(uint32_t *)(temp + 0), *(uint32_t *)(temp + 4),
-              *(uint32_t *)(temp + 8), *(uint32_t *)(temp + 12));
+              temp[0], temp[1], temp[2], temp[3]);
 
     CALL_THIS(0x402850, (uint32_t)str38, 1);
     CALL_THIS(0x402850, (uint32_t)str48, 1);

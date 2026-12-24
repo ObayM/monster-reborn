@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* processes a packed value from sub_583470 via a table lookup, driving game calls; always returns 0 */
-GAME_FN(0x584160, CDECLCALL, uint32_t, sub_584160, (uint8_t *base)) {
+GAME_FN(0x584160, CDECLCALL, uint16_t, sub_584160, (uint8_t *base)) {
     if ((FIELD(uint8_t, base, 4) & 4) != 0)
         return 0;
 

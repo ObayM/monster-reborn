@@ -6,12 +6,14 @@ typedef struct { uint32_t vtbl; uint32_t ptr; uint8_t flag; } TmpStr_5498b0;
 
 /* reads a text file line by line (skipping blanks and // comments) and builds two parallel tables on this: 8-byte entries at +0x34 and 16-byte string entries at +0x40 */
 GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    uint32_t A[16];
-    char buf1[0x100];
-    char buf2[0x100];
-    TmpStr_5498b0 tmp;
-    uint32_t local244;
-    uint32_t slot;
+    struct {   /* the original's frame order: what a callee writes past one local lands in the next */
+        TmpStr_5498b0 tmp;
+        uint32_t local244;
+        uint32_t slot;
+        uint32_t reader[12];
+        char line[0x100];
+        char counted[0x100];
+    } f;
     uint32_t edi, ebp, r, p, q, res, t, c;
 
     if (FIELD(uint8_t, self, 0x48) == 0 && FIELD(uint32_t, self, 4) != 0) {
@@ -19,32 +21,32 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, 
         return 0;
     }
 
-    CALL_THIS(0x540e20, P5498B0(A));
-    r = CALL_THIS(0x543170, P5498B0(A), P5498B0(&a1));
+    CALL_THIS(0x540e20, P5498B0(f.reader));
+    r = CALL_THIS(0x543170, P5498B0(f.reader), P5498B0(&a1));
     if (r != 0) {
         goto error;
     }
 
     edi = 0;
     for (;;) {
-        r = CALL_THIS(0x543790, P5498B0(A), P5498B0(buf1), 0x100);
+        r = CALL_THIS(0x543790, P5498B0(f.reader), P5498B0(f.counted), 0x100);
         if (r == 1) break;
         if (r != 0) goto error;
-        if (buf1[0] == 0) continue;
-        if (buf1[0] == '/' && buf1[1] == '/') continue;
+        if (f.counted[0] == 0) continue;
+        if (f.counted[0] == '/' && f.counted[1] == '/') continue;
         edi++;
     }
 
     p = CALL_CDECL(0x54a1d0, edi * 8 + 8);
-    tmp.vtbl = 0x5dca4c;
-    tmp.ptr = p;
-    tmp.flag = 1;
-    CALL_THIS(0x5440d0, P5498B0(self + 0x30), P5498B0(&tmp));
-    tmp.vtbl = 0x5dca4c;
-    CALL_THIS(0x477e70, P5498B0(&tmp));
+    f.tmp.vtbl = 0x5dca4c;
+    f.tmp.ptr = p;
+    f.tmp.flag = 1;
+    CALL_THIS(0x5440d0, P5498B0(self + 0x30), P5498B0(&f.tmp));
+    f.tmp.vtbl = 0x5dca4c;
+    CALL_THIS(0x477e70, P5498B0(&f.tmp));
 
     q = CALL_CDECL(0x54a1d0, (edi << 4) + 4);
-    local244 = q;
+    f.local244 = q;
     if (q != 0) {
         res = q + 4;
         *(uint32_t *)q = edi;
@@ -52,29 +54,29 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, 
     } else {
         res = 0;
     }
-    tmp.ptr = res;
-    tmp.vtbl = 0x5dca48;
-    tmp.flag = 1;
-    CALL_THIS(0x549f30, P5498B0(self + 0x3c), P5498B0(&tmp));
-    tmp.vtbl = 0x5dca48;
-    CALL_THIS(0x549f90, P5498B0(&tmp));
+    f.tmp.ptr = res;
+    f.tmp.vtbl = 0x5dca48;
+    f.tmp.flag = 1;
+    CALL_THIS(0x549f30, P5498B0(self + 0x3c), P5498B0(&f.tmp));
+    f.tmp.vtbl = 0x5dca48;
+    CALL_THIS(0x549f90, P5498B0(&f.tmp));
 
-    CALL_THIS(0x543760, P5498B0(A));
+    CALL_THIS(0x543760, P5498B0(f.reader));
     ebp = 0;
     edi = 0;
     for (;;) {
-        r = CALL_THIS(0x543790, P5498B0(A), P5498B0(buf2), 0x100);
+        r = CALL_THIS(0x543790, P5498B0(f.reader), P5498B0(f.line), 0x100);
         if (r == 1) break;
-        if (buf2[0] == 0) continue;
-        if (buf2[0] == '/' && buf2[1] == '/') continue;
+        if (f.line[0] == 0) continue;
+        if (f.line[0] == '/' && f.line[1] == '/') continue;
 
-        slot = P5498B0(buf2);
-        t = CALL_CDECL(0x560700, P5498B0(&tmp), P5498B0(&slot));
+        f.slot = P5498B0(f.line);
+        t = CALL_CDECL(0x560700, P5498B0(&f.tmp), P5498B0(&f.slot));
         CALL_THIS(0x403f40, FIELD(uint32_t, self, 0x40) + edi, t, 0, GAME_VAR(uint32_t, 0x5da354));
-        CALL_THIS(0x402850, P5498B0(&tmp), 1);
-        r = CALL_CDECL(0x5605a0, P5498B0(&slot), P5498B0(&local244));
+        CALL_THIS(0x402850, P5498B0(&f.tmp), 1);
+        r = CALL_CDECL(0x5605a0, P5498B0(&f.slot), P5498B0(&f.local244));
         if (r == 0) {
-            *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 + 4) = local244;
+            *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 + 4) = f.local244;
         } else {
             *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 + 4) = 0;
         }
@@ -91,7 +93,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, 
         uint32_t vt = FIELD(uint32_t, self, 0);
         CALL_THIS(*(uint32_t *)(vt + 4), P5498B0(self), v);
     }
-    CALL_THIS(0x540e80, P5498B0(A));
+    CALL_THIS(0x540e80, P5498B0(f.reader));
 
     if (a2 != 0) {
         c = *(uint8_t *)(a2 - 1);
@@ -104,7 +106,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, 
     return 0;
 
 error:
-    CALL_THIS(0x540e80, P5498B0(A));
+    CALL_THIS(0x540e80, P5498B0(f.reader));
     CALL_THIS(0x402850, P5498B0(&a1), 1);
     return 1;
 }

@@ -11,7 +11,7 @@ GAME_FN(0x490c70, THISCALL, uint32_t, sub_490c70, (uint8_t *self, uint32_t value
 
     if (((value > 99u) && (value < 0x186a1u)) || (value == 0)) {
         uint32_t *vtbl = *(uint32_t **)obj;
-        uint32_t result = CALL_THIS(*(uint32_t *)((uint8_t *)vtbl + 0x44), obj, value);
+        uint32_t result = CALL_STD(*(uint32_t *)((uint8_t *)vtbl + 0x44), obj, value);
         if (result == 0) {
             return 0;
         }

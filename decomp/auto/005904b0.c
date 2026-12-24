@@ -30,15 +30,16 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
         uint32_t p;
         b = (uint8_t)CALL_CDECL(0x56a030, (uint32_t)(self->flag & 1));
         GAME_VAR(uint8_t, 0xa55c8b) = b;
+        uint32_t side = self->flag & 1;
         p = CALL_CDECL(0x40cab0);
-        CALL_CDECL(0x5adb10, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, (uint32_t)(self->flag & 1));
+        CALL_CDECL(0x5adb10, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);
         return 0x7a;
     }
 
     case 0x7d: {
         uint32_t v;
         v = CALL_CDECL(0x4022e0, (uint32_t)self->value);
-        CALL_CDECL(0x40c940, (uint32_t)(self->flag & 1), 6, v, 0);
+        CALL_CDECL(0x40c940, (uint32_t)(self->flag & 1), 6, v & 0xffff, 0);
         return 0x7c;
     }
 
@@ -57,7 +58,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
                     if (((((g >> 1) & 3) >> f) & 1) != 0) {
                         CALL_CDECL(0x5af5a0,
                                    (uint32_t)(self->flag & 1),
-                                   (r & 0xffff0000u) | (uint32_t)self->value,
+                                   (uint32_t)self->value,
                                    0);
                         return 0x7c;
                     }

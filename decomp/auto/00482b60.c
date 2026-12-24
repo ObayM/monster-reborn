@@ -2,7 +2,7 @@
 
 /* inserts a shared-ref value into a vector, then links or releases the stored object */
 GAME_FN(0x482b60, THISCALL, void, sub_482b60, (uint32_t self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
-    volatile uint32_t *o = (volatile uint32_t *)((uint8_t *)guest_frame() + 0x18);
+    volatile uint32_t *o = &a;   /* the by-value argument, filled by the insert */
     CALL_THIS(0x482df0, self, FIELD(uint32_t, self, 8), 1, (uint32_t)o);
     uint32_t v = o[2];
     o[0] = 0x5dbb3c;

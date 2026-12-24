@@ -51,7 +51,7 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
 {
     uint8_t *sp = (uint8_t *)(uintptr_t)self;
     uint8_t *g;
-    uint32_t W = 0, H = 0;
+    uint32_t W, H;
     uint32_t obj, x, y;
     uint32_t type;
 
