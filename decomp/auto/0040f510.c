@@ -2,7 +2,7 @@
 
 /* picks a value from the first byte of Region.dat (or 1 if unavailable) and passes it mod 6 to sub_5be140 */
 GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init_40f510, (void)) {
-    uint32_t obj[8];
+    uint32_t obj[12];
     uint32_t str[4]; /* [1]=ptr [2]=len [3]=cap */
     uint8_t val = 1;
     uint32_t len = 0;

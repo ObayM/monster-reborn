@@ -43,7 +43,7 @@ GAME_FN(0x401970, THISCALL, uint32_t, sub_401970, (uint8_t *self))
 {
     volatile uint32_t iface = 0;
     int32_t hr;
-    uint8_t buf[0x104];
+    uint16_t buf[0x104];
     uint32_t obj, vtbl;
     BufDesc a = {0};
     DataDesc b = {0};

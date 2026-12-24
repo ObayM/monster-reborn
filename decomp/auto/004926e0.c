@@ -21,7 +21,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const 
     uint32_t n = 0;
     uint8_t L[16];
     uint8_t out[16];
-    uint32_t tag, size, ok, temp;
+    uint32_t tag, size, ok, msg[4];
     const char *empty = (const char *)0x5ec944;
     uint32_t en = 0;
 
@@ -46,10 +46,9 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const 
 
     if (ok != 0) {
         uint32_t r;
-        temp = 0;
         r = CALL_CDECL(0x492990, out, 0x5ec930, str);
-        CALL_CDECL(0x404300, &temp, r, 0x5ec910);
-        CALL_THIS(0x492cd0, 0x5f6d6c, temp, out, 0x5ec930, str);
+        CALL_CDECL(0x404300, msg, r, 0x5ec910);
+        CALL_THIS(0x492cd0, 0x5f6d6c, msg[0], msg[1], msg[2], msg[3]);
         StrRelease_4926e0(FIELD(uint8_t *, out, 4));
         return 1;
     }

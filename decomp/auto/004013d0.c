@@ -44,7 +44,7 @@ _Static_assert(offsetof(LocalDesc, buf) == 0x08, "LocalDesc");
 
 /* finds the queued job with the given id, copies its path and locks a buffer through the interface */
 GAME_FN(0x4013d0, THISCALL, int32_t, Queue_StartJob_4013d0, (QueueObj *self, uint32_t param_2, uint32_t param_3)) {
-    char buf[0x104];
+    uint16_t buf[0x104];
     LocalDesc desc;
     JobNode *sent = &self->sentinel;
     JobNode *node;

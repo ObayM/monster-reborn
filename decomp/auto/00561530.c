@@ -6,7 +6,7 @@ GAME_FN(0x561530, THISCALL, uint32_t, Image_Composite_561530, (uint8_t *self)) {
     int32_t v24, v2c;
     uint32_t saved20, saved24, saved28, saved30, saved44;
     uint32_t holder[3];
-    uint32_t obj_words[0x18];
+    uint32_t obj_words[0x19];
     uint8_t *obj = (uint8_t *)obj_words;
     uint32_t vtable;
     uint32_t flag;

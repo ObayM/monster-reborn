@@ -3,7 +3,7 @@
 /* Builds a text sample buffer, renders it, and stores the measured rectangle into arg3. */
 GAME_FN(0x45ac20, THISCALL, uint32_t, sub_45ac20,
         (uint8_t *this_, uint8_t *p1, uint32_t p2, uint32_t *p3)) {
-    uint32_t surf[3], text[22];
+    uint32_t surf[25], *text = surf + 3;
     int32_t w, h;
 
     CALL_THIS(0x560e50, surf);

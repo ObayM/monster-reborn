@@ -5,7 +5,7 @@ GAME_FN(0x564af0, THISCALL, uint32_t, sub_564af0, (uint8_t *self)) {
     uint32_t out4 = ORIG_STACK(uint32_t, 0x04);
     uint32_t out8 = ORIG_STACK(uint32_t, 0x08);
     uint32_t scratch = ORIG_STACK(uint32_t, 0x0c);
-    uint32_t obj[24];
+    uint32_t obj[25];
     uint8_t *ob = (uint8_t *)obj;
     uint32_t vt;
     uint32_t r;

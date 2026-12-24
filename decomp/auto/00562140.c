@@ -7,7 +7,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
     uint32_t o20, o24, o28, o30, o44, o50, o54;
     uint32_t obj1[3];
     uint32_t obj2[3];
-    uint32_t local60w[0x18];
+    uint32_t local60w[0x19];
     uint8_t *local60 = (uint8_t *)local60w;
     uint32_t selfp = (uint32_t)self;
     uint32_t subp = selfp + 12u;

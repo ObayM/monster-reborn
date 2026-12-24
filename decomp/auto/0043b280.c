@@ -25,7 +25,7 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw_43b280, (uint8_t *self, uint32_t d
     uint32_t first = CALL_THIS(VIRTUAL(button, 0x2c), button);
 
     struct { uint32_t vtable, digits; int width; } text;
-    char unused[2];
+    char unused[4];
     text.vtable = 0x5da720;
     if (!GAME_VAR(uint32_t, 0x5f33e8)++) {
         uint8_t *font = (uint8_t *)(uintptr_t)CALL_CDECL(0x54a1d0, 0x8c);
@@ -63,7 +63,7 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw_43b280, (uint8_t *self, uint32_t d
             DRAW_PICTURE(dst, pic, x, -(h / 2) - tall / 2 + at[1] - 8, 0);
             x += w;
         }
-        if (FIELD(uint8_t, CALL_THIS(0x418b50, *slot, &unused[1]), 1) & 0x80 && CALL_CDECL(0x402690, id)) {
+        if (FIELD(uint8_t, CALL_THIS(0x418b50, *slot, &unused[2]), 1) & 0x80 && CALL_CDECL(0x402690, id)) {
             text.digits = CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f33ec), 0);
             int width = FIELD(int, FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33ec), 8), 4);
             text.width = width ? width : 10;

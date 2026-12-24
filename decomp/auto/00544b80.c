@@ -2,7 +2,7 @@
 
 /* Sets up a font on the sub-object at this+0x28 from a font-id (0..5, else default name) */
 GAME_FN(0x544b80, THISCALL, void, Font_SetByIndex_544b80, (uint32_t self, uint32_t idx)) {
-    uint32_t obj[3];
+    uint32_t obj[4];
     uint32_t sub = self + 0x28;
     const char *s;
     uint32_t len;

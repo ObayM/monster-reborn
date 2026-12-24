@@ -2,7 +2,7 @@
 
 /* checks both sides' card slots and the extra slot list for a card whose condition passes; returns 1 on the first hit */
 GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00_597a00, (uint32_t player)) {
-    uint8_t buf[8];
+    uint8_t buf[0x14];
     int32_t side, i;
     uint32_t idx;
 

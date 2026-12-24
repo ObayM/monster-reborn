@@ -135,7 +135,7 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, RenderSurface_561ad0, (uint8_t *self)) {
     CALL_THIS(0x544b60, renderer, saved44);
 
     if (saved28 != 0xffffffffu) {
-        uint32_t objStore[0x18];
+        uint32_t objStore[0x19];
         uint8_t *obj = (uint8_t *)objStore;
 
         CALL_THIS(0x560e50, obj);

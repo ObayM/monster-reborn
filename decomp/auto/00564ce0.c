@@ -23,8 +23,9 @@ typedef struct TempObj564ce0 {
     uint32_t f54;       /* 0x54 */
     uint32_t f58;       /* 0x58 */
     uint32_t f5c;       /* 0x5c */
+    uint8_t  b60;       /* 0x60 */
 } TempObj564ce0;
-_Static_assert(sizeof(TempObj564ce0) == 0x60
+_Static_assert(sizeof(TempObj564ce0) == 0x64
     && offsetof(TempObj564ce0, vtbl) == 0x00
     && offsetof(TempObj564ce0, f0c) == 0x0c
     && offsetof(TempObj564ce0, str1) == 0x10

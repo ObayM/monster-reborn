@@ -5,7 +5,7 @@ GAME_FN(0x55db10, THISCALL, void *, sub_55db10_55db10, (void *self)) {
     char buf[260];
     char buf2[260];
     uint32_t s1[4];
-    uint32_t s2[4];
+    uint32_t s2[7];
     uint8_t pad = 0;
     uint32_t i, len;
 
