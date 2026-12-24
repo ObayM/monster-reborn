@@ -103,6 +103,8 @@ void det_thread_exit(void) {
     pthread_mutex_unlock(&g_lock);
 }
 int det_current(void) { return g_cur; }
+/* in a forked child only the current thread is left */
+void det_forked(void) { for (int i = 0; i < g_nthr; i++) if (i != g_cur) g_thr[i].done = 1; }
 
 void det_init(void) {
     g_det = 1;

@@ -951,7 +951,7 @@ uint32_t x86_frame_depth(uint32_t a) {
             if (r == 1 && real && !framed) break;
             d += 4; eh = 0; continue;
         }
-        if ((op == 0x68 || op == 0x6a) && !real) { d += 4; continue; }
+        if ((op == 0x68 || op == 0x6a) && (!real || eh)) { d += 4; continue; }
         if (i.fs && op == 0xa1 && i.imm == 0) { eh = 1; written |= 1; real = 1; continue; }   /* mov eax, fs:[0] */
         if (i.fs && op == 0x89 && i.mod == 0 && i.reg == 4) { framed = 1; continue; }         /* mov fs:[0], esp */
         if ((op == 0x8b && i.mod == 3 && i.reg == 5 && i.rm == 4) || (op == 0x89 && i.mod == 3 && i.reg == 4 && i.rm == 5)) continue;   /* mov ebp, esp */

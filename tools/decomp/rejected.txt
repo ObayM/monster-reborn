@@ -28,3 +28,6 @@
 005604d0 too small to hook
 004849a0 match trace differs at present 960 of 5345
 00402b20
+005c3301 calls exception handlers with registers of their own
+005c6a35 runs on the registers of the function it belongs to
+00491b60 throws and catches a C++ exception

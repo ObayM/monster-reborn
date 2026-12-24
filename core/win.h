@@ -144,6 +144,7 @@ void ystack_free(void *p);
 /* ---- deterministic mode (det.c) ---- */
 extern int g_det;
 void det_init(void);
+void det_forked(void);
 uint32_t det_now_ms(void);
 int det_wait(int (*ready)(void *), void *arg, DWORD ms);
 void det_sleep(DWORD ms);
