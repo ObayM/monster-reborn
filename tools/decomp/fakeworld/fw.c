@@ -21,6 +21,7 @@ static uint32_t now_ms(void) { return 0; }
 #define IMG 0x401000u
 #define DATA 0x5eb000u
 #define IMGEND 0xa62000u
+#define TEXT 0x1d9000u
 #define OBJ 0x70000000u
 #define SO 0x0b000000u   /* the original's stack, also what the C version's calls would use */
 #define SC 0x0c000000u   /* the C version's own */
@@ -170,8 +171,8 @@ static int load(const char *file) {
 #define DN (1 << 16)
 static struct dins dc[2][DN]; static u32 da[2][DN];
 static const struct dins *fetch(u32 ip) { struct dins *d = &dc[who][ip & (DN - 1)]; if (da[who][ip & (DN - 1)] != ip) { if (x86_decode(ip, d)) bad_at(ip, "undecodable"); da[who][ip & (DN - 1)] = ip; } return d; }
+static u8 near_[TEXT], cov2[TEXT]; static u32 path[4096]; static int npath, closer;   /* how close a comparison that always goes one way got to the other; what runs that ended well went through */
 static u8 *own, *cov;   /* by address in the text: 1 the function's own, 2 a helper; 1 ran, 2 not taken, 4 taken */
-#define TEXT 0x1d9000u
 static int is_own(u32 ip) { return who && ip - OBJ < objsz ? 1 : who ? ip - IMG < TEXT && own[ip - IMG] == 2 : ip - IMG < TEXT && own[ip - IMG]; }
 
 /* calls */
@@ -181,6 +182,7 @@ static struct call C[MAXC]; static struct hook *F; static int steps, g_say; stat
 static struct { u32 site, fn, vo, vc; int i; } soft; static int nsoft;
 static struct diff { char kind[16]; u32 site, fn, vo, vc; int k, i; } D; static int nD;
 static struct { u32 at, a, b; u8 need, lop, sz, cc; } W[128]; static int nW;
+static u32 g_at; static int g_hit;   /* AT=ADDR: shows the first runs that get there */
 static u32 g_site, ncov; static int done_;
 static void differ(const char *kind, int k, int i, u32 fn, u32 vo, u32 vc, int fatal) {
     if (!nD++) { snprintf(D.kind, 14, "%s", kind); D.site = g_site; D.fn = fn; D.vo = vo; D.vc = vc; D.k = k; D.i = i; }
@@ -195,11 +197,12 @@ static int pure_out(const struct call *q, int i) {   /* that argument is only wr
 }
 static u32 oa[MAXC][24];
 #define SELF 0x5e1fu   /* top half of a value that means: this far into what the argument points at */
+static int writes_at(u32 fn, int o);
 static void leave(int k, int i, u32 p, int size) {   /* a call may have written where its argument points: on the stack */
     int mod = (mix(KEY(9, k, i) + g_seed) & 1) || pure_out(&C[k], i), max = size > 0 ? size : 64; if (max > 256) max = 256;
     u32 top = (p - SO < SSZ ? SO : SC) + SSZ - 0x1000;
     for (int o = 0; o < max && p + o < top; o++) {
-        u32 a = p + o; if (who) { if ((smask(a) >> (a & 3) & 1) && !(size > 0 && mod)) continue; C[k].wm[i][o >> 3] |= 1 << (o & 7); } else if (size > 0 ? !(C[k].wm[i][o >> 3] >> (o & 7) & 1) : smask(a) >> (a & 3) & 1) continue;
+        u32 a = p + o; if (size <= 0 && mod && writes_at(C[k].fn, o)) ; else if (who) { if ((smask(a) >> (a & 3) & 1) && !(size > 0 && mod)) continue; C[k].wm[i][o >> 3] |= 1 << (o & 7); } else if (size > 0 ? !(C[k].wm[i][o >> 3] >> (o & 7) & 1) : smask(a) >> (a & 3) & 1) continue;
         u64 key = KEY(M_OUT, k << 4 | (i & 15), o & ~3); u32 w = word_of(key); if (!(o & 3) || !o) note(key, size > 0 && size < 4 ? w & ((1 << 8 * size) - 1) : w, size > 0 && size < 4 ? size : 4);
         wrn(a, (w >> 10 == SELF << 6 ? p + (w & 0xffff) : w) >> 8 * (o & 3) & 255, 1);
         if (g_say > 1 && (o & 3) == 3) printf("      %x: %x (%d)\n", a & ~3, w, size);
@@ -231,19 +234,20 @@ static void refs_of(u32 f, struct refs *e, int writes, u32 *todo, int *nt, u8 *v
         if (d.base == 8) mark(w || !writes ? e->g : e->r, GN, d.disp - DATA, d.idx == 8 ? sz : 0x100); else if (d.base != ESP && !(frame && d.base == EBP) && (w || !writes)) mark(e->o, ON, d.disp, d.idx == 8 ? sz : 0x40);
     }
 }
-static struct eff { u32 fn; int ng, no, nr; u32 *g, *gm, *o, *r; u8 io[0x80], *mg; } E[256]; static int nE; static int g_chg, g_nochg;
+static struct eff { u32 fn; int ng, no, nr; u32 *g, *gm, *o, *r; u8 io[0x80], dio[8], *mg; } E[256]; static int nE; static int g_chg, g_nochg, g_wild;   /* WILD=1: a call may change every field the function uses. Gets further, but a difference may be a false one */
 static struct eff *eff_of(u32 fn) {
     for (int i = 0; i < nE; i++) if (E[i].fn == fn) return &E[i];
     if (nE == 256 || fn - IMG >= TEXT || !bhead[fn - IMG]) return NULL;
     static struct refs mine, its; static u32 mfn; if (mfn != F->addr) { memset(&mine, 0, sizeof mine); refs_of(mfn = F->addr, &mine, 0, NULL, NULL, NULL); }
     static u32 todo[TEXT / 16]; u8 *vis = calloc(1, TEXT); int nt = 0, at = 0; memset(&its, 0, sizeof its); todo[nt++] = fn; vis[fn - IMG] = 1; while (at < nt) refs_of(todo[at++], &its, 1, todo, &nt, vis); free(vis);
     if (its.dense) mark(its.o, ON, 0, 0x100);
-    struct eff *e = &E[nE++]; memcpy(e->io, its.o, sizeof e->io); e->mg = mine.g; e->fn = fn; e->ng = e->no = e->nr = 0; e->g = malloc(4 * GN / 4); e->gm = malloc(4 * GN / 4); e->o = malloc(4 * ON); e->r = malloc(4 * GN / 4);
+    struct eff *e = &E[nE++]; static struct refs direct; memset(&direct, 0, sizeof direct); refs_of(fn, &direct, 1, NULL, NULL, NULL); memcpy(e->dio, direct.o, sizeof e->dio); memcpy(e->io, its.o, sizeof e->io); e->mg = mine.g; e->fn = fn; e->ng = e->no = e->nr = 0; e->g = malloc(4 * GN / 4); e->gm = malloc(4 * GN / 4); e->o = malloc(4 * ON); e->r = malloc(4 * GN / 4);
 #define HAS(b, i) ((b)[(i) >> 3] >> ((i) & 7) & 1)
     for (u32 a = 0; a < GN; a += 4) { int m = 0, q = 0; for (int j = 0; j < 4; j++) { m |= (HAS(its.g, a + j) & HAS(mine.g, a + j)) << j; q |= (HAS(its.r, a + j) | HAS(its.g, a + j)) & HAS(mine.g, a + j); } if (m) e->g[e->ng] = a + DATA, e->gm[e->ng++] = m; if (q) e->r[e->nr++] = a + DATA; }
-    for (u32 o = 0; o < ON; o++) if (HAS(its.o, o) & HAS(mine.o, o)) e->o[e->no++] = o;
+    for (u32 o = 0; o < ON; o++) if ((g_wild || HAS(its.o, o)) & HAS(mine.o, o)) e->o[e->no++] = o;
     return e;
 }
+static int writes_at(u32 fn, int o) { struct eff *e = eff_of(fn); return e && o < 64 && HAS(e->dio, o); }
 static void change_word(int k, u32 a, int m) {
     if (a - DATA >= GN && (a < 0x10000000 || a >> 31 || a - OBJ < OBJMAX) || on_stack(a) || (mix(KEY(11, k, a) + g_seed) & 3)) return;
     struct cell *c = find(a); u32 b = (m & 1 ? 255 : 0) | (m & 2 ? 0xff00 : 0) | (m & 4 ? 0xff0000 : 0) | (m & 8 ? 0xff000000 : 0), v = word_of(KEY(M_CHG, k, a));
@@ -352,9 +356,11 @@ static void go(struct cpu *c) {
             }
             continue;
         }
+        if (ip == g_at) { g_hit = 1; if (g_say) { printf("  at %x:", ip); for (int i = 0; i < 8; i++) printf(" %x", c->r[i]); puts(""); } }
         u8 *v = &cov[ip - IMG]; if (!(*v & 1)) *v |= 1, ncov++;
         if (j < 0) { int call = d->op == 0xe8 ? 1 : d->op == 0xff && d->reg == 2 ? 2 : 0; exec(c, d); if (call == 2 && is_own(c->eip) || call && c->eip == F->addr) o_calls(c, c->eip); continue; }
-        u8 lop = c->lop, lz = c->lsz; u32 la = c->la, lb = c->lb; exec(c, d); int t = c->eip != ip + d->len || !d->imm; if (!(*v & (t ? 4 : 2))) *v |= t ? 4 : 2, ncov++;
+        u8 lop = c->lop, lz = c->lsz; u32 la = c->la, lb = c->lb; exec(c, d); int t = c->eip != ip + d->len || !d->imm; if (!(*v & (t ? 4 : 2))) *v |= t ? 4 : 2, ncov++; if (npath < 4096) path[npath++] = (ip - IMG) << 1 | t;
+        if (!(*v & (t ? 2 : 4)) && lop != L_NONE) { u32 x = la, y = lb, z = lop == L_LOGIC ? x & y : (int)(x - y) < 0 ? y - x : x - y; int g = lop == L_LOGIC ? __builtin_popcount(z) : z ? 32 - __builtin_clz(z) : 0; if (g < near_[ip - IMG]) near_[ip - IMG] = g, closer = 1; }
         int sw = !done_ && (j == 6 || j == 7) && lop == L_SUB && lb < 0x400 && lb > 1 && (*v & 6) == 6; if (nW < 128 && lop != L_NONE && (sw || !(*v & (t ? 2 : 4)))) { int k = 0; while (k < nW && W[k].at != ip) k++; if (k == nW || rnd() % 4 == 0) { if (k == nW) nW++; W[k].at = ip; W[k].a = la; W[k].b = lb; W[k].need = t; W[k].lop = sw ? 0xff : lop; W[k].sz = lz; W[k].cc = j; } }
     }
 }
@@ -458,14 +464,15 @@ static void change(struct in *q) {
             if (n) { int i = rnd() % n; set_in(q, &L[c[i]], nv[i]); return; }
         }
     }
-    const struct rl *l = &L[rnd() % nL]; int r = rnd() % 12; set_in(q, l, r < 2 ? 0 : r < 4 ? 1 + rnd() % 7 : r < 5 ? -1 : r < 7 && nK ? K[rnd() % nK] + rnd() % 3 - 1 : r < 8 ? l->v + rnd() % 3 - 1 : r < 9 ? l->v ^ 1u << rnd() % 32 : r < 10 ? 0x10000000 + rnd() % 0x5f000 * 0x1000 : r < 11 ? rnd() & 255 : rnd());
+    const struct rl *l = &L[rnd() % nL]; int r = rnd() % 12;
+    if (l->size == 4 && rnd() % 8 == 0) for (int i = 0; i < nL; i++) if (L[i].key == l->key - 4 && L[i].v > 0xffff) { set_in(q, l, L[i].v + 4 * (rnd() % 48)); return; } set_in(q, l, r < 2 ? 0 : r < 4 ? 1 + rnd() % 7 : r < 5 ? -1 : r < 7 && nK ? K[rnd() % nK] + rnd() % 3 - 1 : r < 8 ? l->v + rnd() % 3 - 1 : r < 9 ? l->v ^ 1u << rnd() % 32 : r < 10 ? 0x10000000 + rnd() % 0x5f000 * 0x1000 : r < 11 ? rnd() & 255 : rnd());
 }
 static void tell(const struct in *q) { printf("      -r \"%x 1", q->seed); for (int i = 0; i < q->n; i++) printf(" %llx:%d=%x", (unsigned long long)q->o[i].key, q->o[i].size, q->o[i].v); printf("\"\n"); }
 static double now(void) { struct timespec t; clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
 static double g_secs = 3; static int g_runs = 20000, g_v; static const char *g_one;
 static void helper(u32 a, u32 n) { memset(own + (a - IMG), 2, n); }
 static void prepare(void) {
-    memset(own, 0, TEXT); memset(cov, 0, TEXT); memset(da, 0xff, sizeof da); nK = 0; who = 0; gen++;
+    memset(own, 0, TEXT); memset(cov, 0, TEXT); memset(cov2, 0, TEXT); memset(near_, 99, TEXT); memset(da, 0xff, sizeof da); nK = 0; who = 0; gen++;
     static const u32 h[][2] = { {0x5c3e40,39},{0x5c4ed0,104},{0x5c4f40,52},{0x5c5000,170},{0x5c5bc0,178},{0x5ca170,117},{0x5ce560,31}, {0x5c60ec,31} }; for (int i = 0; i < 8; i++) if (h[i][0] != F->addr) helper(h[i][0], h[i][1]);
     static u32 chk; if (!chk) for (u32 a = 0; a < TEXT - 8 && !chk; a++) if (!memcmp(img + a, "\x51\x3d\x00\x10\x00\x00", 6)) chk = IMG + a; if (chk && chk != F->addr) helper(chk, 0x2f);
     for (int i = 0; i < nbl; i++) if (bl[i][2] == F->addr) memset(own + (bl[i][0] - IMG), 1, bl[i][1] - bl[i][0]);
@@ -504,9 +511,9 @@ static void test(void) {
         static struct rl L0[1024]; int nL0 = 0; static typeof(W[0]) W0[128]; int nW0 = 0;
         for (int m = 0; m < 14; m++) {
             g_in = base; if (m) { memcpy(L, L0, nL0 * sizeof *L); nL = nL0; memcpy(W, W0, nW0 * sizeof *W); nW = nW0; for (int k = 1 + (rnd() % 3 == 0) + (rnd() % 9 == 0) * 3; k--;) change(&g_in); if (rnd() % 10 == 0) g_in.seed = rnd(); }
-            struct in now_ = g_in; g_trap = 0; int e = both(1); runs++;
+            struct in now_ = g_in; g_trap = 0; g_hit = npath = closer = 0; int e = both(1); if (e == E_OK) for (int q = 0; q < npath; q++) { u8 *z = &cov2[path[q] >> 1], w = 1 << (path[q] & 1); if (!(*z & w)) *z |= w, closer = 1; } runs++; static int shown; if (g_hit && shown < 6) { shown++; printf("    gets there, then %d %s\n", e, e ? g_why : ""); tell(&now_); }
             if (!m) { memcpy(L0, L, nL * sizeof *L); nL0 = nL; memcpy(W0, W, nW * sizeof *W); nW0 = nW; g_nopage = e == E_TRAP ? g_trap : 0; }
-            static u32 sum; u32 s2 = ncov; if (s2 != sum || !nc) { if (e == E_OK || e == E_DIFF || e == E_LONG || e == E_TRAP) { sum = s2; if (nc < 512) co[nc++] = now_; else co[rnd() % 512] = now_; tc = now(); } }
+            static u32 sum; u32 s2 = ncov; if (s2 != sum || closer || !nc) { if (e == E_OK || e == E_DIFF || e == E_LONG || e == E_TRAP) { sum = s2; if (nc < 512) co[nc++] = now_; else co[rnd() % 512] = now_; tc = now(); } }
             if (e == E_SKIP) { printf("SKIP %s\n", g_why); return; }
             if (e == E_DIFF && overlap()) { alias++; continue; }
             sites(e); g_oonly = 0; if (e == E_OK) { ok++; if (g_probe) probe(); } else if (e == E_TRAP) crash++; else if (e == E_LONG) lng++;
@@ -540,7 +547,7 @@ static void more_blocks(void) {
         for (u32 a = 0; a <= hi - IMG + 16; a++) if (seen[a] == 1 && lead[a]) { u32 e = a + 1; while (seen[e] && !(seen[e] == 1 && lead[e])) e++; printf("%08x %08x %08x\n", a + IMG, e + IMG, f); }
     }
 }
-int main(int n, char **a) { g_writes = !!getenv("W"); g_nochg = !!getenv("STILL");
+int main(int n, char **a) { g_writes = !!getenv("W"); g_nochg = !!getenv("STILL"); g_wild = !!getenv("WILD"); if (getenv("AT")) g_at = strtoul(getenv("AT"), 0, 16);
     int i = 1; for (; i < n && a[i][0] == '-'; i++) { if (a[i][1] == 't') g_secs = atof(a[++i]); else if (a[i][1] == 'n') g_runs = atoi(a[++i]); else if (a[i][1] == 'v') g_v = 1; else if (a[i][1] == 'p') g_probe = fopen(a[++i], "a"); else if (a[i][1] == 'r') g_one = a[++i]; }
     long sz; u8 *b = slurp(a[i++], &sz); img = calloc(1, IMGEND - IMG + 65536); obj = calloc(1, OBJMAX); obj0 = calloc(1, OBJMAX); own = calloc(1, TEXT + 65536); cov = calloc(1, TEXT + 65536);
     if (b[0] == 'M') { u32 pe = *(u32 *)(b + 60), k = *(uint16_t *)(b + pe + 6), o = pe + 24 + *(uint16_t *)(b + pe + 20); for (u32 q = 0; q < k; q++) { u32 *s = (u32 *)(b + o + 40 * q + 8); u32 va = s[1] + 0x400000, m = s[2] < s[0] || !s[0] ? s[2] : s[0]; if (va >= IMG && va + m <= IMGEND) memcpy(img + (va - IMG), b + s[3], m); } }

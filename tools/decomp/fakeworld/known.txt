@@ -52,3 +52,4 @@
 48ab52 2 0 # the length of a string nobody filled
 446105 2 0 # a fourth column, there are three
 44605c 2 0 # same
+410ff2 0 fff # shifts a 16-bit value with junk above it
