@@ -85,6 +85,13 @@ GAME=/path/to/game-folder tools/decomp/verify.sh ADDR # verify one function agai
 GAME=/path/to/game-folder tools/decomp/gate.sh        # verify all functions together across the suite
 ```
 
+Replays only reach the code the game happens to run, so there are two more checks. The first runs a function next to the original in a made-up world, with every call faked, and keeps changing the values until each branch has gone both ways. The second plays the replays on the web build and compares every frame with the original.
+
+```sh
+tools/decomp/fakeworld/judge.sh "/path/to/Yugi Reborn - Normal.exe" 5c7673   # some functions, or all of them without addresses
+make build/node/ygo.js && GAME=/path/to/game-folder tools/test/webreplay.sh   # needs the traces from refs.sh
+```
+
 `YGO_HOOKS=none|only:addr,..|skip:addr,..` controls which decompiled functions are hooked, which makes bisecting regressions straightforward (`tools/decomp/bisect.sh`).
 
 ## Not yet
