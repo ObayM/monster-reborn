@@ -1,0 +1,52 @@
+#include "../decomp.h"
+
+/* Handles a unit event when game mode byte is 0x80; returns 0x7f after queuing events, else 0 */
+GAME_FN(0x58d220, CDECLCALL, uint32_t, sub_58d220, (uint8_t *p, uint32_t arg2)) {
+    uint32_t uVar3 = CALL_CDECL(0x583440, p, 0);
+    if (FIELD(uint8_t, p, 4) & 4) return 0;
+
+    uint32_t mode = GAME_VAR(uint8_t, 0xa55c8a);
+    if (mode == 0x7f) {
+        CALL_CDECL(0x5bd030, 1);
+        return 0;
+    }
+    if (mode != 0x80) return 0;
+
+    if (CALL_CDECL(0x581210, p, arg2, 0) == 0) return 0;
+
+    uint32_t gflags = GAME_VAR(uint8_t, 0xa577ec);
+    if (gflags & 1) return 0;
+    if (!(gflags & 2)) return 0;
+
+    if (CALL_CDECL(0x583470, p, 0, 0) == 0) return 0;
+    if (CALL_CDECL(0x57b0e0, p, uVar3) == 0) return 0;
+
+    uint32_t b2 = FIELD(uint8_t, p, 2);
+    uint32_t f = b2 & 1;
+    uint32_t r = CALL_CDECL(0x56a030, f);
+    uint32_t v = ((r & 0xff) << 8) | f;
+
+    volatile uint32_t *slot = (volatile uint32_t *)((uint8_t *)guest_frame() + 0x10);
+
+    uint32_t fresh = FIELD(uint8_t, p, 2) & 1;
+    *slot = v;
+    uint32_t w0 = FIELD(uint16_t, p, 0);
+
+    CALL_CDECL(0x5747e0, fresh, w0, uVar3, (f << 8) | 3);
+
+    uint32_t v2 = *slot;
+    uint32_t f2 = FIELD(uint8_t, p, 2) & 1;
+    CALL_CDECL(0x575750, f2, uVar3, v2);
+
+    uint32_t b10 = FIELD(uint8_t, p, 0x10);
+    uint32_t b11 = FIELD(uint8_t, p, 0x11);
+    if (CALL_CDECL(0x56b730, b10, b11, 0) == 0) return 0;
+
+    uint32_t f3 = FIELD(uint16_t, p, 2) & 1;
+    uint32_t b = (v2 >> 8) & 0xff;
+    uint32_t b11b = FIELD(uint8_t, p, 0x11);
+    uint32_t p1 = (f3 == 0 ? 0x8000 : 0) | 0x33;
+    CALL_CDECL(0x5b9170, p1, b11b, b, f3 + 1);
+
+    return 0x7f;
+}

@@ -1,0 +1,7 @@
+#include "../decomp.h"
+
+/* forwards an object buffer plus the object's data at +0x14 to the inner routine and returns the buffer */
+GAME_FN(0x5419c0, THISCALL, uint32_t, sub_5419c0, (uint8_t *self, uint32_t buf)) {
+    CALL_CDECL(0x541a20, buf, (uint32_t)(self + 0x14));
+    return buf;
+}

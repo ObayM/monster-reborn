@@ -1,0 +1,11 @@
+#include "../decomp.h"
+
+GAME_FN(0x582680, CDECLCALL, uint32_t, sub_582680, (uint32_t param_1)) {
+    if ((int32_t)CALL_CDECL(0x5699c0, 0x58a) > 0) {
+        return 0;
+    }
+    {
+        uint32_t v = *(uint8_t *)(param_1 + 2) & 1;
+        return CALL_CDECL(0x570b40, v) != 0;
+    }
+}

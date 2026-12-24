@@ -1,0 +1,71 @@
+#include "../decomp.h"
+
+/* per-frame update: counts frames, handles up/down input to change an index, and refreshes five linked objects */
+GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
+    CALL_THIS(0x43e280, self);
+    if (FIELD(uint32_t, self, 0x14) != 0) return;
+
+    uint32_t c = FIELD(uint32_t, self, 0x3c);
+    uint8_t flag = FIELD(uint8_t, self, 0x19);
+    FIELD(uint32_t, self, 0x3c) = c + 1;
+    if (flag != 0) return;
+
+    uint8_t any = 0;
+    if (CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff) any = 1;
+    else if (CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) any = 1;
+    else if (CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff) any = 1;
+    else if (CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) any = 1;
+
+    if (CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) {
+        if (FIELD(uint32_t, self, 0x1b8) == 4) {
+            if (FIELD(uint8_t, self, 0x1fc) != 0) {
+                int32_t a = (int32_t)FIELD(uint32_t, self, 0x214);
+                int32_t b = (int32_t)FIELD(uint32_t, self, 0x21c);
+                FIELD(uint32_t, self, 0x214) = (uint32_t)(a + (a < b ? 1 : 0));
+            }
+            CALL_CDECL(0x44ba90);
+        } else {
+            int32_t idx = (int32_t)FIELD(uint32_t, self, 0x1b8);
+            int32_t lim = (int32_t)CALL_THIS(0x43ab10, self) - 1;
+            if (idx < lim) {
+                FIELD(uint32_t, self, 0x1b8) = (uint32_t)(idx + 1);
+            }
+        }
+    }
+
+    if (CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) {
+        if (FIELD(uint32_t, self, 0x1b8) == 0) {
+            if (FIELD(uint8_t, self, 0x1fc) != 0) {
+                int32_t a = (int32_t)FIELD(uint32_t, self, 0x214);
+                int32_t b = (int32_t)FIELD(uint32_t, self, 0x218);
+                FIELD(uint32_t, self, 0x214) = (uint32_t)(a - (a > b ? 1 : 0));
+            }
+            CALL_CDECL(0x44ba90);
+        } else {
+            uint32_t a = FIELD(uint32_t, self, 0x1b8) - 1;
+            FIELD(uint32_t, self, 0x1b8) = a;
+        }
+    }
+
+    if (any) {
+        CALL_THIS(0x43abf0, self, FIELD(uint32_t, self, 0x1b8));
+    }
+
+    uint32_t i;
+    for (i = 0; i < 5; i++) {
+        uint32_t tgt = FIELD(uint32_t, self, 0x15c + i * 0x10);
+        if (tgt != 0) {
+            uint32_t out[2] = {0, 0};
+            uint32_t p = CALL_THIS(0x43aba0, self, out, i);
+            uint32_t v0 = *(uint32_t *)p;
+            uint32_t v1 = *(uint32_t *)(p + 4);
+            FIELD(uint32_t, (void *)tgt, 0x3c) = v1;
+            FIELD(uint32_t, (void *)tgt, 0x38) = v0;
+            FIELD(uint32_t, (void *)tgt, 0x28) = v0;
+            FIELD(uint32_t, (void *)tgt, 0x30) = v0;
+            FIELD(uint8_t, (void *)tgt, 0x22) = 1;
+            FIELD(uint32_t, (void *)tgt, 0x2c) = v1;
+            FIELD(uint32_t, (void *)tgt, 0x34) = v1;
+        }
+    }
+}

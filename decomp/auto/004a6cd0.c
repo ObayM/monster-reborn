@@ -1,0 +1,8 @@
+#include "../decomp.h"
+
+/* if the event code is 0x1c and its argument is nonzero, check the owning object */
+GAME_FN(0x4a6cd0, THISCALL, uint32_t, sub_4a6cd0, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+    if (a2 == 0x1c && a3 != 0)
+        CALL_THIS(0x4a6cb0, self);
+    return 0;
+}

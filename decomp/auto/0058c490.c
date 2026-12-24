@@ -1,0 +1,191 @@
+#include "../decomp.h"
+
+/* Processes one step of a two-player item/command state machine and returns the next command opcode. */
+GAME_FN(0x58c490, CDECLCALL, uint32_t, sub_58c490, (uint8_t *p)) {
+    uint32_t op;
+
+    if ((FIELD(uint8_t, p, 4) & 4) != 0) {
+        return 0;
+    }
+
+    op = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) & 0xff);
+    switch (op) {
+    case 0x78: {
+        uint32_t i;
+        for (i = 0; i < 2; i++) {
+            uint32_t k = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1) ^ i;
+            uint32_t v = (uint32_t)FIELD(uint16_t, p, 0xa + k * 2);
+            CALL_CDECL(0x576170, k, v);
+        }
+        CALL_CDECL(0x579890);
+        return 0;
+    }
+
+    case 0x7c: {
+        uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
+        uint32_t neq = (uint32_t)(hi != (uint32_t)(FIELD(uint8_t, p, 2) & 1));
+        CALL_CDECL(0x578bb0, hi, 1, neq);
+    }
+    /* fall through */
+
+    case 0x7b: {
+        uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
+        if (FIELD(uint16_t, p, 6 + hi * 2) == 0) {
+            uint16_t oldw = GAME_VAR(uint16_t, 0xa55c8a);
+            uint32_t hi2 = (uint32_t)(oldw >> 8);
+            uint16_t tmp = (uint16_t)(hi2 * 0xffffff00u + 0x100u);
+            uint16_t neww = (uint16_t)(tmp ^ (oldw & 0xff));
+            uint8_t hb = (uint8_t)(tmp >> 8);
+            uint32_t mismatch;
+
+            GAME_VAR(uint16_t, 0xa55c8a) = neww;
+            GAME_VAR(uint8_t, 0xa55c8b) = hb;
+            mismatch = (uint32_t)(hb != (GAME_VAR(uint8_t, 0xa577fa) & 1));
+            GAME_VAR(uint16_t, 0xa55c8a) = neww;
+            return mismatch ? 0x7e : 0x78;
+        }
+        return 0x7e;
+    }
+
+    case 0x7d: {
+        uint32_t item = (uint32_t)GAME_VAR(uint16_t, 0xa55c90);
+        uint32_t idx = (item >> 12) & 1;
+        uint32_t id = item & 0xfff;
+        uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
+        uint32_t r = CALL_CDECL(0x567a00, id, 1, 0, 0xd, hi);
+        uint8_t sh;
+
+        CALL_CDECL(0x5ada20, idx, 0xa55c90u, r);
+        sh = (uint8_t)CALL_CDECL(0x56a030, idx);
+        {
+            uint16_t m = FIELD(uint16_t, p, 0xa + idx * 2);
+            FIELD(uint16_t, p, 0xa + idx * 2) =
+                (uint16_t)(m | (uint16_t)(1u << (sh & 0x1f)));
+        }
+        return 0x7b;
+    }
+
+    case 0x7e: {
+        uint32_t idx = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
+
+        if ((FIELD(uint16_t, (uint8_t *)0xa55d68, (idx & 1u) * 0xd44u) & 0xff00) != 0 &&
+            FIELD(uint16_t, p, 6 + idx * 2) != 0) {
+            uint32_t player = idx & 1u;
+            uint32_t item_addr = 0xa56574u + player * 0xd44u;
+            uint32_t item = FIELD(uint32_t, (uint8_t *)item_addr, 0);
+            uint32_t item_id = item & 0xfffu;
+            uint32_t bit12 = (item >> 12) & 1u;
+            uint32_t r;
+
+            CALL_CDECL(0x578430, idx, item_id);
+            r = CALL_CDECL(0x570be0, idx, item_addr);
+            if ((int32_t)r == 0) {
+                uint32_t msg = CALL_CDECL(0x4022e0, item_id, 0xd, 0);
+                CALL_CDECL(0x5b9170, (idx != 0) ? 0x8020u : 0x20u, msg);
+            }
+            CALL_CDECL(0x5b9170, (idx != 0) ? 0x80f1u : 0xf1u, 0x1e, 0, 0);
+
+            r = CALL_CDECL(0x402690, item_id);
+            if ((int32_t)r != 0) {
+                uint16_t cnt = FIELD(uint16_t, p, 6 + idx * 2);
+                uint16_t u5;
+                FIELD(uint16_t, p, 6 + idx * 2) = (uint16_t)(cnt - 1);
+                u5 = (uint16_t)CALL_CDECL(0x4026c0, item_id);
+
+                if (u5 < 5u &&
+                    (int32_t)CALL_CDECL(0x570b70, idx, item_id) != 0 &&
+                    (int32_t)CALL_CDECL(0x56a000, bit12) > 0 &&
+                    (((GAME_VAR(uint32_t, 0xa55c8c) >> (bit12 & 0x1f)) & 1u) != 0)) {
+                    CALL_CDECL(0x5675c0, 0xa55c90u, item_addr);
+                    return 0x7d;
+                }
+            }
+            return 0x7c;
+        }
+        return 0x7b;
+    }
+
+    case 0x7f: {
+        uint16_t oldw = GAME_VAR(uint16_t, 0xa55c8a);
+        uint8_t fl = GAME_VAR(uint8_t, 0xa577fa);
+        uint8_t b3;
+        uint16_t u5;
+        uint8_t oldbyte;
+        uint16_t oldlow;
+        uint16_t high;
+        uint16_t part;
+        uint16_t low;
+
+        GAME_VAR(uint16_t, 0xa55c8a) =
+            (uint16_t)((((uint32_t)(fl & 1)) << 8) | (uint32_t)(oldw & 0xff));
+        FIELD(uint16_t, p, 0xa) = 0;
+        FIELD(uint16_t, p, 0xc) = 0;
+
+        b3 = (uint8_t)CALL_CDECL(0x570b40, 0);
+        u5 = (uint16_t)CALL_CDECL(0x570b40, 1);
+
+        oldbyte = GAME_VAR(uint8_t, 0xa55c8c);
+        oldlow = GAME_VAR(uint16_t, 0xa55c8c);
+        high = GAME_VAR(uint16_t, 0xa55c8e);
+
+        part = (uint16_t)((uint16_t)b3 ^ (uint16_t)oldbyte);
+        low = (uint16_t)(part ^ oldlow);
+        low = (uint16_t)(low | (uint16_t)(((u5 & 0x7f) << 1)));
+
+        GAME_VAR(uint32_t, 0xa55c8c) = ((uint32_t)high << 16) | (uint32_t)low;
+        CALL_CDECL(0x579810);
+        return 0x7e;
+    }
+
+    case 0x80: {
+        uint32_t pi;
+        uint32_t i;
+
+        FIELD(uint16_t, p, 6) = 0;
+        FIELD(uint16_t, p, 8) = 0;
+
+        for (pi = 0; pi < 2; pi++) {
+            uint32_t base = 0xa55d74u + (pi & 1u) * 0xd44u;
+            uint32_t j;
+            for (j = 0; j < 5; j++) {
+                uint32_t addr = base + j * 0x90u;
+                uint32_t item = FIELD(uint32_t, (uint8_t *)addr, 0);
+                uint32_t id = item & 0xfffu;
+                int32_t c = (int32_t)CALL_CDECL(0x402690, id);
+
+                if (c != 0) {
+                    uint16_t q = (uint16_t)CALL_CDECL(0x4022e0, id);
+                    uint32_t ok;
+
+                    if (q < 0x780u) {
+                        ok = 1;
+                    } else {
+                        q = (uint16_t)CALL_CDECL(0x4022e0, id);
+                        ok = (0x783u < (uint32_t)q);
+                    }
+
+                    if (ok && (int32_t)CALL_CDECL(0x567ad0, id) == 0) {
+                        uint32_t b = (item >> 12) & 1u;
+                        uint16_t cnt = FIELD(uint16_t, p, 6 + b * 2);
+                        FIELD(uint16_t, p, 6 + b * 2) = (uint16_t)(cnt + 1);
+                    }
+                }
+            }
+        }
+
+        CALL_CDECL(0x577aa0, (uint32_t)p, 0x1f001fu);
+
+        for (i = 0; i < 2; i++) {
+            uint32_t k = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1) ^ i;
+            if (FIELD(uint16_t, p, 6 + k * 2) != 0) {
+                uint32_t msg = (k != 0) ? 0x8060u : 0x60u;
+                CALL_CDECL(0x5b9170, msg, 1, 0, 0);
+            }
+        }
+        return 0x7f;
+    }
+
+    default:
+        return 0;
+    }
+}

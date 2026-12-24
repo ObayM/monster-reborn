@@ -1,0 +1,42 @@
+#include "../decomp.h"
+
+/* validates flags/state entries against several lookup tables and returns 0, 1, or 2 */
+GAME_FN(0x57fb70, CDECLCALL, uint32_t, sub_57fb70, (uint8_t *p)) {
+    uint32_t flags = FIELD(uint16_t, p, 0x2);
+
+    if ((flags & 0x3000) != 0x1000) {
+        return 1;
+    }
+
+    uint32_t bit0 = flags & 1;
+    uint32_t bit14 = (flags >> 14) & 1;
+    uint32_t selector = bit14 ^ bit0;
+
+    uint32_t r = CALL_CDECL(0x56fb40, bit0, (flags >> 1) & 0x1f);
+    if ((uint16_t)r == 0xffff) {
+        return 0;
+    }
+
+    uint32_t low = r & 0xff;
+    uint32_t high = (r >> 8) & 0xff;
+
+    if (CALL_CDECL(0x56a140, selector, low, high) == 0) {
+        return 0;
+    }
+
+    if (CALL_CDECL(0x56a000, selector) == 0) {
+        if (low != selector) {
+            return 0;
+        }
+        if (CALL_CDECL(0x569e10, low, high) == 0) {
+            return 0;
+        }
+    }
+
+    if (CALL_CDECL(0x570b40, selector) == 0) {
+        return 0;
+    }
+
+    uint32_t result = CALL_CDECL(0x569300, selector, 0x170);
+    return result != 0 ? 2 : 0;
+}
