@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Clears the indexed table entry and invokes the argument object's slot callback */
-GAME_FN(0x47d280, THISCALL, void, sub_47d280, (uint8_t *self, uint8_t *arg))
+GAME_FN(0x47d280, THISCALL, uint32_t, sub_47d280, (uint8_t *self, uint8_t *arg))
 {
     uint8_t *base = self + 0x1e0;
     uint32_t local = 0;
@@ -12,5 +12,5 @@ GAME_FN(0x47d280, THISCALL, void, sub_47d280, (uint8_t *self, uint8_t *arg))
 
     (*(uint32_t **)(base + 0x28))[local] = 0;
     uint32_t elem = *(uint32_t *)(*(uint8_t **)(base + 0x60) + local * 8 + 4);
-    CALL_THIS((*(uint32_t **)arg)[3], arg, elem, 0, 0, 0, 0, 0);
+    return CALL_THIS((*(uint32_t **)arg)[3], arg, elem, 0, 0, 0, 0, 0);
 }

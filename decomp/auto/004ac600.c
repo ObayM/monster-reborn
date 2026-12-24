@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* red-black tree iterator operator++ (std::set/map style); node: left 0, parent 4, right 8 */
-GAME_FN(0x4ac600, THISCALL, void, TreeIter_Next_4ac600, (uint32_t *self)) {
+GAME_FN(0x4ac600, THISCALL, uint32_t, TreeIter_Next_4ac600, (uint32_t *self)) {
     uint32_t lockA = 0, lockB = 0;
     uint32_t *node, *p;
     CALL_THIS(0x5c1e2d, &lockA);
@@ -33,5 +33,5 @@ GAME_FN(0x4ac600, THISCALL, void, TreeIter_Next_4ac600, (uint32_t *self)) {
         CALL_THIS(0x5c1ec9, &lockB);
         *self = (uint32_t)p;
     }
-    CALL_THIS(0x5c1ec9, &lockA);
+    return CALL_THIS(0x5c1ec9, &lockA);
 }

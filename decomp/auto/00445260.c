@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Releases a referenced object, resets its sub-objects, and runs their cleanup destructors */
-GAME_FN(0x445260, THISCALL, void, CleanupObject_445260, (uint8_t *self)) {
+GAME_FN(0x445260, THISCALL, uint32_t, CleanupObject_445260, (uint8_t *self)) {
     uint8_t *base = self + 0x4d8;
     uint32_t p = FIELD(uint32_t, self, 0x558);
 
@@ -54,5 +54,5 @@ GAME_FN(0x445260, THISCALL, void, CleanupObject_445260, (uint8_t *self)) {
     CALL_STD(0x5c3c2d, (uint32_t)(self + 0x2d4), 0x20, 8, 0x445230);
     CALL_STD(0x5c3c2d, (uint32_t)(self + 0x40), 0xdc, 3, 0x41aad0);
 
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

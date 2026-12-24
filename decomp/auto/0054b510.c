@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: resets vtable, calls sub_54b5c0(0), releases the shared-ref member at +0x14, then calls the base cleanup */
-GAME_FN(0x54b510, THISCALL, void, sub_54b510, (void *self)) {
+GAME_FN(0x54b510, THISCALL, uint32_t, sub_54b510, (void *self)) {
     FIELD(uint32_t, self, 0) = 0x5dcabc;
     CALL_THIS(0x54b5c0, self, 0);
     uint8_t *ref = (uint8_t *)self + 0x14;
@@ -22,5 +22,5 @@ GAME_FN(0x54b510, THISCALL, void, sub_54b510, (void *self)) {
     }
     FIELD(uint32_t, ref, 4) = 0;
     FIELD(uint32_t, ref, 0) = 0x5da448;
-    CALL_THIS(0x549230, self);
+    return CALL_THIS(0x549230, self);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases the refcounted buffer at 0x98, resets the 0x18 sub-object and frees its element array at 0x78 */
-GAME_FN(0x40dee0, THISCALL, void, sub_40dee0_40dee0, (uint8_t *self)) {
+GAME_FN(0x40dee0, THISCALL, uint32_t, sub_40dee0_40dee0, (uint8_t *self)) {
     uint8_t *sub = self + 0x18;
     uint32_t ebp, edi, ebx;
     uint32_t p;
@@ -49,5 +49,5 @@ GAME_FN(0x40dee0, THISCALL, void, sub_40dee0_40dee0, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x68) = 0;
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

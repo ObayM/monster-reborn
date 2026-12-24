@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases a refcounted string buffer, resets a virtual base, clears/frees a vector and calls two teardown helpers */
-GAME_FN(0x456240, THISCALL, void, sub_456240_456240, (uint8_t *self)) {
+GAME_FN(0x456240, THISCALL, uint32_t, sub_456240_456240, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0x98);
     if (p != 0) {
         uint8_t *hdr = (uint8_t *)(p - 1);
@@ -33,5 +33,5 @@ GAME_FN(0x456240, THISCALL, void, sub_456240_456240, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x7c) = 0;
     FIELD(uint32_t, self, 0x80) = 0;
     CALL_THIS(0x549630, self + 0x18);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

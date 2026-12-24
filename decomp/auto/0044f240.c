@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: releases refcounted string at +0xa0, resets vtable at +0x20, destroys the 8-byte element vector at +0x80, then base-destructs */
-GAME_FN(0x44f240, THISCALL, void, sub_44f240_44f240, (uint32_t self)) {
+GAME_FN(0x44f240, THISCALL, uint32_t, sub_44f240_44f240, (uint32_t self)) {
     uint32_t base = self + 0x20;
     uint32_t str, start, end, p;
     uint8_t c;
@@ -42,5 +42,5 @@ GAME_FN(0x44f240, THISCALL, void, sub_44f240_44f240, (uint32_t self)) {
     FIELD(uint32_t, base, 0x68) = 0;
 
     CALL_THIS(0x549630, base);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

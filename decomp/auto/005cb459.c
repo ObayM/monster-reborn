@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT _ioinit: allocates the lowio handle table, inherits handles from STARTUPINFO, sets up stdin/stdout/stderr */
-GAME_FN(0x5cb459, CDECLCALL, void, _ioinit_5cb459, (void)) {
+GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
     uint8_t si[0x44];
     uint32_t p, q, *slot;
     int32_t count, i;
@@ -94,5 +94,5 @@ GAME_FN(0x5cb459, CDECLCALL, void, _ioinit_5cb459, (void)) {
             FIELD(uint8_t, e, 4) |= 0x80;
         }
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da0d8), GAME_VAR(uint32_t, 0xa586c0));
+    return CALL_STD(GAME_VAR(uint32_t, 0x5da0d8), GAME_VAR(uint32_t, 0xa586c0));
 }

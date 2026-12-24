@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: resets vtable pointers, calls a cleanup, releases a global refcounted singleton, then base dtor */
-GAME_FN(0x4a6680, THISCALL, void, sub_4a6680_4a6680, (void *self)) {
+GAME_FN(0x4a6680, THISCALL, uint32_t, sub_4a6680_4a6680, (void *self)) {
     FIELD(uint32_t, self, 0) = 0x5dc6ac;
     FIELD(uint32_t, self, 0x208) = 0x5dc6a8;
     CALL_THIS(0x4a6810, self);
@@ -19,5 +19,5 @@ GAME_FN(0x4a6680, THISCALL, void, sub_4a6680_4a6680, (void *self)) {
             GAME_VAR(void **, 0x5f6d4c) = NULL;
         }
     }
-    CALL_THIS(0x548fb0, self);
+    return CALL_THIS(0x548fb0, self);
 }

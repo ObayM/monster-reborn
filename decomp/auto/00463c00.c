@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* cleanup/destructor: releases a refcounted object, resets the base at +0x18, frees the array at +0x78, then runs two sub-cleanups */
-GAME_FN(0x463c00, THISCALL, void, sub_463c00, (uint8_t *self)) {
+GAME_FN(0x463c00, THISCALL, uint32_t, sub_463c00, (uint8_t *self)) {
     CALL_THIS(0x4a9db0, self + 0xa4);
 
     uint32_t obj = *(uint32_t *)(self + 0x98);
@@ -34,5 +34,5 @@ GAME_FN(0x463c00, THISCALL, void, sub_463c00, (uint8_t *self)) {
     *(uint32_t *)(self + 0x80) = 0;
 
     CALL_THIS(0x549630, self + 0x18);
-    CALL_THIS(0x45cfe0, self + 0x4);
+    return CALL_THIS(0x45cfe0, self + 0x4);
 }

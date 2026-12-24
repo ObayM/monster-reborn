@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: tears down shared-ref at +0x9c, refcounted string at +0x90, vector at +0x70, then base dtors */
-GAME_FN(0x448080, THISCALL, void, sub_448080, (uint8_t *self)) {
+GAME_FN(0x448080, THISCALL, uint32_t, sub_448080, (uint8_t *self)) {
     uint8_t *base = self + 0x10;
     uint8_t *sr = self + 0x9c;
     uint8_t *vec = base + 0x5c;
@@ -56,5 +56,5 @@ GAME_FN(0x448080, THISCALL, void, sub_448080, (uint8_t *self)) {
     FIELD(uint32_t, vec, 8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;
     CALL_THIS(0x549630, base);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

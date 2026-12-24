@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scene list screen init: reset list control, load list/list_scene.txt, clear state fields */
-GAME_FN(0x47daa0, THISCALL, void, Scene_Init_47daa0, (uint8_t *self)) {
+GAME_FN(0x47daa0, THISCALL, uint32_t, Scene_Init_47daa0, (uint8_t *self)) {
     uint8_t *obj = FIELD(uint8_t *, self, 0xc);
     CALL_THIS(0x5664f0, obj + 0x410);
     obj = FIELD(uint8_t *, self, 0xc);
@@ -38,5 +38,5 @@ GAME_FN(0x47daa0, THISCALL, void, Scene_Init_47daa0, (uint8_t *self)) {
     FIELD(uint8_t, self, 0x43d) = (r != 0);
     FIELD(uint8_t, self, 0x43c) = 0;
     CALL_THIS(0x47dbb0, self);
-    CALL_CDECL(0x5c03d0, 0x20000003, 0xf);
+    return CALL_CDECL(0x5c03d0, 0x20000003, 0xf);
 }

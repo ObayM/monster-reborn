@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases the object's string, scalar vector contents, and nested subobject state */
-GAME_FN(0x414bd0, THISCALL, void, Obj_ResetSubobject_414bd0, (uint8_t *self)) {
+GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject_414bd0, (uint8_t *self)) {
     uint8_t *esi = self + 0x18;
     uint32_t p = *(uint32_t *)(self + 0x98);
 
@@ -46,5 +46,5 @@ GAME_FN(0x414bd0, THISCALL, void, Obj_ResetSubobject_414bd0, (uint8_t *self)) {
     *(uint32_t *)(esi + 0x68) = 0;
 
     CALL_THIS(0x549630, esi);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

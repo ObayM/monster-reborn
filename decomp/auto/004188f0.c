@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: resets vtables, releases shared refcounted statics, destroys members and base */
-GAME_FN(0x4188f0, THISCALL, void, sub_4188f0_4188f0, (uint32_t *self)) {
+GAME_FN(0x4188f0, THISCALL, uint32_t, sub_4188f0_4188f0, (uint32_t *self)) {
     uint32_t p;
     uint32_t *obj;
 
@@ -30,5 +30,5 @@ GAME_FN(0x4188f0, THISCALL, void, sub_4188f0_4188f0, (uint32_t *self)) {
         }
     }
     CALL_THIS(0x41eed0, (uint8_t *)self + 0x54);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

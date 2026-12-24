@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: tears down sub-objects at self+0x5c and self+0x4c, then a refcounted buffer at self+0x38 */
-GAME_FN(0x43f2a0, THISCALL, void, sub_43f2a0_43f2a0, (uint8_t *self)) {
+GAME_FN(0x43f2a0, THISCALL, uint32_t, sub_43f2a0_43f2a0, (uint8_t *self)) {
     CALL_THIS(0x402850, self + 0xd8, 1);
     *(uint32_t *)(self + 0x5c) = 0x5da4b0;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x5c, 0x7fffffff);
@@ -32,5 +32,5 @@ GAME_FN(0x43f2a0, THISCALL, void, sub_43f2a0_43f2a0, (uint8_t *self)) {
     *(uint32_t *)(self + 0x3c) = 0;
     *(uint32_t *)(self + 0x40) = 0;
     *(uint32_t *)(self + 0x0) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

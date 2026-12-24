@@ -19,7 +19,7 @@ _Static_assert(offsetof(Node, vtbl) == 0x00 &&
                offsetof(Node, prev) == 0x1c &&
                offsetof(Node, field48) == 0x48, "Node464450");
 
-GAME_FN(0x464450, THISCALL, void, sub_464450_464450, (Node *self)) {
+GAME_FN(0x464450, THISCALL, uint32_t, sub_464450_464450, (Node *self)) {
     self->vtbl = 0x5db810;
     CALL_THIS(0x4a9db0, (uint32_t *)((uint8_t *)self + 0x48));
     self->vtbl2 = 0x5db7e4;
@@ -45,5 +45,5 @@ GAME_FN(0x464450, THISCALL, void, sub_464450_464450, (Node *self)) {
     }
     self->obj = 0;
     self->vtbl2 = 0x5da448;
-    CALL_THIS(0x45cfe0, (uint32_t *)self);
+    return CALL_THIS(0x45cfe0, (uint32_t *)self);
 }

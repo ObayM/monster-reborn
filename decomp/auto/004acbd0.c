@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* recursively erases all nodes of a tree/map; locks a global guard object on the stack */
-GAME_FN(0x4acbd0, THISCALL, void, Tree_Erase_4acbd0, (uint32_t this_, uint32_t *node)) {
+GAME_FN(0x4acbd0, THISCALL, uint32_t, Tree_Erase_4acbd0, (uint32_t this_, uint32_t *node)) {
     uint32_t *lock = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
     uint32_t *next;
     *lock = this_;
@@ -14,5 +14,5 @@ GAME_FN(0x4acbd0, THISCALL, void, Tree_Erase_4acbd0, (uint32_t this_, uint32_t *
             node = next;
         } while (next != GAME_VAR(uint32_t *, 0x5f6d88));
     }
-    CALL_THIS(0x5c1ec9, lock);
+    return CALL_THIS(0x5c1ec9, lock);
 }

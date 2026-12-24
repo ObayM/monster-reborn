@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style iterator increment (in-order successor); self->node is the current tree node */
-GAME_FN(0x496460, THISCALL, void, MapIter_Inc_496460, (uint32_t *self)) {
+GAME_FN(0x496460, THISCALL, uint32_t, MapIter_Inc_496460, (uint32_t *self)) {
     uint32_t guardA, guardB;
     uint32_t esi;
     uint32_t eax;
@@ -31,5 +31,5 @@ GAME_FN(0x496460, THISCALL, void, MapIter_Inc_496460, (uint32_t *self)) {
         CALL_THIS(0x5c1ec9, &guardA);
         *self = esi;
     }
-    CALL_THIS(0x5c1ec9, &guardB);
+    return CALL_THIS(0x5c1ec9, &guardB);
 }

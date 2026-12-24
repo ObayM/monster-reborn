@@ -36,7 +36,7 @@ static void release_shared_inline_484090(uint8_t *p) {
 }
 
 /* destructor-like cleanup for the large game object */
-GAME_FN(0x484090, THISCALL, void, sub_484090, (uint8_t *self)) {
+GAME_FN(0x484090, THISCALL, uint32_t, sub_484090, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x0) = 0x5db7ec;
 
     destroy_array_484090(self + 0xbe0);
@@ -84,5 +84,5 @@ GAME_FN(0x484090, THISCALL, void, sub_484090, (uint8_t *self)) {
     FIELD(uint32_t, p, 0x4) = 0;
     FIELD(uint32_t, p, 0x0) = 0x5da448;
 
-    CALL_STD(0x5c3c2d, (uint32_t)(uintptr_t)(self + 0x20), 0x10, 4, 0x43ffd0);
+    return CALL_STD(0x5c3c2d, (uint32_t)(uintptr_t)(self + 0x20), 0x10, 4, 0x43ffd0);
 }

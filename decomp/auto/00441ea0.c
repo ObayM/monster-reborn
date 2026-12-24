@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down a large game object's subobjects and vtables */
-GAME_FN(0x441ea0, THISCALL, void, Object_Cleanup_441ea0, (uint8_t *self)) {
+GAME_FN(0x441ea0, THISCALL, uint32_t, Object_Cleanup_441ea0, (uint8_t *self)) {
     uint8_t *p = self + 0x178;
     uint32_t e;
 
@@ -66,5 +66,5 @@ GAME_FN(0x441ea0, THISCALL, void, Object_Cleanup_441ea0, (uint8_t *self)) {
     CALL_THIS(0x402850, self + 0x34, 1);
 
     FIELD(uint32_t, self, 0) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes an object and its embedded subobjects, wiring vtables and releasing old storage */
-GAME_FN(0x48d4c0, THISCALL, void, sub_48d4c0, (uint8_t *self)) {
+GAME_FN(0x48d4c0, THISCALL, uint32_t, sub_48d4c0, (uint8_t *self)) {
     uint32_t p;
     uint8_t ref;
 
@@ -54,5 +54,5 @@ GAME_FN(0x48d4c0, THISCALL, void, sub_48d4c0, (uint8_t *self)) {
     CALL_THIS(0x41cdc0, (uint8_t *)(self + 0x7c));
     CALL_THIS(0x41cd70, (uint8_t *)(self + 0x7c));
     CALL_THIS(0x549630, (uint8_t *)(self + 0x20));
-    CALL_THIS(0x45cfe0, (uint32_t *)self);
+    return CALL_THIS(0x45cfe0, (uint32_t *)self);
 }

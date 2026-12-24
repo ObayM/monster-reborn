@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds the sorted list of IDs (1..0x45a) matching a flag mask, counting entries and pages of 50 */
-GAME_FN(0x47dbb0, THISCALL, void, sub_47dbb0, (uint32_t self)) {
+GAME_FN(0x47dbb0, THISCALL, uint32_t, sub_47dbb0, (uint32_t self)) {
     uint32_t mask;
     int32_t i;
     int32_t off = 0;
@@ -31,5 +31,5 @@ GAME_FN(0x47dbb0, THISCALL, void, sub_47dbb0, (uint32_t self)) {
                 (GAME_VAR(uint8_t, 0xa53cce + 2 * (i - 1)) != 0 ? 1 : 0);
         }
     }
-    CALL_CDECL(0x5c3ee9, FIELD(uint32_t, self, 0x448), FIELD(uint32_t, self, 0x434), 4, 0x47dcb0);
+    return CALL_CDECL(0x5c3ee9, FIELD(uint32_t, self, 0x448), FIELD(uint32_t, self, 0x434), 4, 0x47dcb0);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destructor-like cleanup: frees two internal containers, releases a refcounted string, resets vtable */
-GAME_FN(0x448700, THISCALL, void, sub_448700, (uint8_t *self)) {
+GAME_FN(0x448700, THISCALL, uint32_t, sub_448700, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0xe0);
     uint32_t end = FIELD(uint32_t, self, 0xe4);
     if (p != end) {
@@ -53,5 +53,5 @@ GAME_FN(0x448700, THISCALL, void, sub_448700, (uint8_t *self)) {
     FIELD(uint32_t, vec, 0x0c) = 0;
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

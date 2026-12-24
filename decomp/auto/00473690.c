@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: tears down member arrays/vectors, then the base subobject at +0x10, then calls the base dtor */
-GAME_FN(0x473690, THISCALL, void, sub_473690, (uint32_t self)) {
+GAME_FN(0x473690, THISCALL, uint32_t, sub_473690, (uint32_t self)) {
     uint32_t edi, esi, end, p, cur, a, b;
     uint8_t *s;
     uint8_t c;
@@ -51,5 +51,5 @@ GAME_FN(0x473690, THISCALL, void, sub_473690, (uint32_t self)) {
     FIELD(uint32_t, esi, 8) = 0;
     FIELD(uint32_t, esi, 0xc) = 0;
     CALL_THIS(0x549630, edi);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

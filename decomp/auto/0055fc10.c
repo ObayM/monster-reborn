@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style red-black tree iterator: advance to the next node (operator++ on iterator at *self) */
-GAME_FN(0x55fc10, THISCALL, void, MapIter_Next_55fc10, (uint32_t *self)) {
+GAME_FN(0x55fc10, THISCALL, uint32_t, MapIter_Next_55fc10, (uint32_t *self)) {
     uint32_t guard[2];
     uint32_t *node;
     CALL_THIS(0x5c1e2d, &guard[0]);
@@ -31,5 +31,5 @@ GAME_FN(0x55fc10, THISCALL, void, MapIter_Next_55fc10, (uint32_t *self)) {
             *self = c;
         }
     }
-    CALL_THIS(0x5c1ec9, &guard[0]);
+    return CALL_THIS(0x5c1ec9, &guard[0]);
 }

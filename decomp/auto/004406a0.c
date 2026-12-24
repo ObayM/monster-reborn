@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destroys an object: releases its embedded arrays, vectors, shared reference and string, then calls the base destructor. */
-GAME_FN(0x4406a0, THISCALL, void, Destructor_4406a0, (uint8_t *self)) {
+GAME_FN(0x4406a0, THISCALL, uint32_t, Destructor_4406a0, (uint8_t *self)) {
     CALL_STD(0x5c3c2d, self + 0xe8, 0xb8, 2, 0x4188f0);
 
     CALL_THIS(0x402850, self + 0xd8, 1);
@@ -36,5 +36,5 @@ GAME_FN(0x4406a0, THISCALL, void, Destructor_4406a0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x40) = 0;
 
     FIELD(uint32_t, self, 0x00) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

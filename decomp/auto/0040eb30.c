@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: sets vtable, calls virtual slot 5, destroys the 8-byte element vector at +0x60, frees it, then calls base dtor */
-GAME_FN(0x40eb30, THISCALL, void, sub_40eb30, (uint32_t *self)) {
+GAME_FN(0x40eb30, THISCALL, uint32_t, sub_40eb30, (uint32_t *self)) {
     uint32_t end, begin, p, q;
 
     self[0] = 0x5da4b0;
@@ -24,5 +24,5 @@ GAME_FN(0x40eb30, THISCALL, void, sub_40eb30, (uint32_t *self)) {
     self[0x18] = 0;
     self[0x19] = 0;
     self[0x1a] = 0;
-    CALL_THIS(0x549630, self);
+    return CALL_THIS(0x549630, self);
 }

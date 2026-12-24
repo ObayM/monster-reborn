@@ -28,7 +28,7 @@ static void SaveRef_41df00(RefNode_41df00 *dst, RefNode_41df00 *src)
 }
 
 /* rebinds two token-selected shared references and releases the temporary reference */
-GAME_FN(0x41df00, THISCALL, void, sub_41df00_41df00,
+GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00_41df00,
         (uint8_t *self, uint16_t *param_2, uint16_t *param_3))
 {
     RefNode_41df00 local;
@@ -175,5 +175,5 @@ GAME_FN(0x41df00, THISCALL, void, sub_41df00_41df00,
     }
 
     local.vtbl = (void **)0x5da440;
-    CALL_THIS(0x443050, &local);
+    return CALL_THIS(0x443050, &local);
 }

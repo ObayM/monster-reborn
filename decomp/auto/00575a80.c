@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Posts event 0x8e with parameters derived from the caller's flags and state word */
-GAME_FN(0x575a80, CDECLCALL, void, sub_575a80, (uint32_t param_1, uint32_t *param_2, uint32_t param_3)) {
+GAME_FN(0x575a80, CDECLCALL, uint32_t, sub_575a80, (uint32_t param_1, uint32_t *param_2, uint32_t param_3)) {
     uint32_t v = *param_2;
     uint32_t bit12 = (v >> 12) & 1u;
 
@@ -15,5 +15,5 @@ GAME_FN(0x575a80, CDECLCALL, void, sub_575a80, (uint32_t param_1, uint32_t *para
 
     uint32_t p2 = (high << 8) | ((((uint32_t)param_1 & 1u) | 0x16u));
 
-    CALL_CDECL(0x5b9170, 0x8eu, p2, p3, param_3);
+    return CALL_CDECL(0x5b9170, 0x8eu, p2, p3, param_3);
 }

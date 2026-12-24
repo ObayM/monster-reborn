@@ -13,7 +13,7 @@ static void Release_Ref_44d250(uint32_t p) {
 }
 
 /* Destroys the two embedded sub-objects, releasing ref-counted buffers and clearing their vectors. */
-GAME_FN(0x44d250, THISCALL, void, Composite_Destroy_44d250, (uint8_t *self)) {
+GAME_FN(0x44d250, THISCALL, uint32_t, Composite_Destroy_44d250, (uint8_t *self)) {
     uint8_t *base1 = self + 0xb8;
     uint8_t *base2 = self + 0x20;
     uint8_t *vec;
@@ -57,5 +57,5 @@ GAME_FN(0x44d250, THISCALL, void, Composite_Destroy_44d250, (uint8_t *self)) {
 
     CALL_THIS(0x549630, (uint32_t)base2);
     CALL_THIS(0x45cfe0, (uint32_t)(self + 0x10));
-    CALL_THIS(0x45cfe0, (uint32_t)self);
+    return CALL_THIS(0x45cfe0, (uint32_t)self);
 }

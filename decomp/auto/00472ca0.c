@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates several UI/list entries tied to the argument object */
-GAME_FN(0x472ca0, THISCALL, void, sub_472ca0, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x472ca0, THISCALL, uint32_t, sub_472ca0, (uint8_t *self, uint8_t *arg)) {
     uint32_t slot10 = 0;
     uint32_t slot14 = 0;
     uint32_t slot5c = 0;
@@ -173,5 +173,5 @@ GAME_FN(0x472ca0, THISCALL, void, sub_472ca0, (uint8_t *self, uint8_t *arg)) {
 
     uint8_t *memEbc = self + 0xebc;
     vt = *(uint32_t *)memEbc;
-    CALL_THIS(*(uint32_t *)(vt + 0xcu), memEbc, arg);
+    return CALL_THIS(*(uint32_t *)(vt + 0xcu), memEbc, arg);
 }

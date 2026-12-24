@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Tears down the object's owned subobjects, lists, and virtual state. */
-GAME_FN(0x450e80, THISCALL, void, sub_450e80_450e80, (uint8_t *self)) {
+GAME_FN(0x450e80, THISCALL, uint32_t, sub_450e80_450e80, (uint8_t *self)) {
     uint32_t begin;
     uint32_t finish;
     uint32_t cur;
@@ -55,5 +55,5 @@ GAME_FN(0x450e80, THISCALL, void, sub_450e80_450e80, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x88) = 0;
 
     CALL_THIS(0x549630, self + 0x20);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

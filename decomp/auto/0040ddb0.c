@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases refcounted string at +0x80, then destroys the 8-byte element array at +0x60 and calls the base cleanup */
-GAME_FN(0x40ddb0, THISCALL, void, sub_40ddb0, (uint32_t *self)) {
+GAME_FN(0x40ddb0, THISCALL, uint32_t, sub_40ddb0, (uint32_t *self)) {
     uint32_t p = self[0x20];
     if (p != 0) {
         uint8_t *rc = (uint8_t *)(p - 1);
@@ -39,5 +39,5 @@ GAME_FN(0x40ddb0, THISCALL, void, sub_40ddb0, (uint32_t *self)) {
     self[0x18] = 0;
     self[0x19] = 0;
     self[0x1a] = 0;
-    CALL_THIS(0x549630, self);
+    return CALL_THIS(0x549630, self);
 }

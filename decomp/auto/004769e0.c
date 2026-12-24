@@ -21,7 +21,7 @@ static void destroy_shared_sub_4769e0(uint8_t *p)
 }
 
 /* destructor: tears down the two shared sub-objects, an embedded array, a refcounted string and a vector */
-GAME_FN(0x4769e0, THISCALL, void, sub_4769e0_4769e0, (uint8_t *self))
+GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0_4769e0, (uint8_t *self))
 {
     destroy_shared_sub_4769e0(self + 0x308);
     destroy_shared_sub_4769e0(self + 0x230);
@@ -62,5 +62,5 @@ GAME_FN(0x4769e0, THISCALL, void, sub_4769e0_4769e0, (uint8_t *self))
         FIELD(uint32_t, self, 0x78) = 0;
     }
     CALL_THIS(0x549630, self + 0x10);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

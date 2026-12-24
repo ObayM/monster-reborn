@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down the object and its member containers, then calls the base destructor */
-GAME_FN(0x40fd10, THISCALL, void, sub_40fd10, (void *self)) {
+GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     uint8_t *thisp = (uint8_t *)self;
     uint8_t *esi_sub;
     uint32_t arg;
@@ -84,5 +84,5 @@ GAME_FN(0x40fd10, THISCALL, void, sub_40fd10, (void *self)) {
     *(uint32_t *)(esi2 + 0xc) = 0;
 
     CALL_THIS(0x549630, (void *)edi68);
-    CALL_THIS(0x54b510, (void *)thisp);
+    return CALL_THIS(0x54b510, (void *)thisp);
 }

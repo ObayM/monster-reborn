@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: tears down a vector of 8-byte {flag, owned object} entries, then the base part */
-GAME_FN(0x55ff60, THISCALL, void, sub_55ff60, (uint32_t *self)) {
+GAME_FN(0x55ff60, THISCALL, uint32_t, sub_55ff60, (uint32_t *self)) {
     char *end;
     char *p;
     self[0] = 0x5dcd68;
@@ -20,5 +20,5 @@ GAME_FN(0x55ff60, THISCALL, void, sub_55ff60, (uint32_t *self)) {
     self[0x18] = 0;
     self[0x19] = 0;
     self[0x1a] = 0;
-    CALL_THIS(0x549630, self);
+    return CALL_THIS(0x549630, self);
 }

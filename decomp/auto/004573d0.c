@@ -2,7 +2,7 @@
 
 /* destructor: releases refcounted buffer at +0xa8, tears down the subobject at +0x28
    (vtable reset, vector destroy, virtual/member calls) and calls the base destructor */
-GAME_FN(0x4573d0, THISCALL, void, Obj_Dtor_4573d0, (uint8_t *self)) {
+GAME_FN(0x4573d0, THISCALL, uint32_t, Obj_Dtor_4573d0, (uint8_t *self)) {
     uint32_t begin, end, e, p;
 
     CALL_THIS(0x4a9db0, self + 0xb4);
@@ -43,5 +43,5 @@ GAME_FN(0x4573d0, THISCALL, void, Obj_Dtor_4573d0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x90) = 0;
 
     CALL_THIS(0x549630, self + 0x28);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

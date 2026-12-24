@@ -9,7 +9,7 @@ struct TreeNode {
 _Static_assert(offsetof(TreeNode, next) == 0 && offsetof(TreeNode, child) == 8, "TreeNode");
 
 /* recursively destroys a tree node list, stopping at the global sentinel */
-GAME_FN(0x495fc0, THISCALL, void, TreeNode_DestroyRecursive_495fc0, (void *self, TreeNode *node)) {
+GAME_FN(0x495fc0, THISCALL, uint32_t, TreeNode_DestroyRecursive_495fc0, (void *self, TreeNode *node)) {
     uint32_t lock = (uint32_t)self;
 
     CALL_THIS(0x5c1e2d, (uint32_t)&lock);
@@ -26,5 +26,5 @@ GAME_FN(0x495fc0, THISCALL, void, TreeNode_DestroyRecursive_495fc0, (void *self,
         } while (node != (TreeNode *)GAME_VAR(uint32_t, 0x5f3514));
     }
 
-    CALL_THIS(0x5c1ec9, (uint32_t)&lock);
+    return CALL_THIS(0x5c1ec9, (uint32_t)&lock);
 }

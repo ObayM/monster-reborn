@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like cleanup: tears down embedded array members, frees heap ranges */
-GAME_FN(0x473f60, THISCALL, void, sub_473f60_473f60, (uint8_t *self)) {
+GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60_473f60, (uint8_t *self)) {
     uint8_t *sub = self + 0x10;
 
     CALL_STD(0x5c3c2d, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 1, 0x448080);
@@ -57,5 +57,5 @@ GAME_FN(0x473f60, THISCALL, void, sub_473f60_473f60, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x78) = 0;
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

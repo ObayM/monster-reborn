@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases the refcounted string at this+0x9c and tears down the sub-object at this+0x1c */
-GAME_FN(0x4489e0, THISCALL, void, sub_4489e0, (uint32_t *self)) {
+GAME_FN(0x4489e0, THISCALL, uint32_t, sub_4489e0, (uint32_t *self)) {
     uint32_t *sub = (uint32_t *)((uint8_t *)self + 0x1c); /* esi */
     uint32_t p = FIELD(uint32_t, self, 0x9c);
 
@@ -41,5 +41,5 @@ GAME_FN(0x4489e0, THISCALL, void, sub_4489e0, (uint32_t *self)) {
     }
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

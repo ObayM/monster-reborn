@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases a shared buffer, resets an embedded member's vtable and clears its vector, then calls base cleanup */
-GAME_FN(0x458350, THISCALL, void, Obj_Destruct_458350, (uint8_t *self)) {
+GAME_FN(0x458350, THISCALL, uint32_t, Obj_Destruct_458350, (uint8_t *self)) {
     uint32_t begin, end, i, p;
 
     CALL_THIS(0x4a9db0, (uint32_t *)(self + 0xb0));
@@ -40,5 +40,5 @@ GAME_FN(0x458350, THISCALL, void, Obj_Destruct_458350, (uint8_t *self)) {
     *(uint32_t *)(self + 0x8c) = 0;
 
     CALL_THIS(0x549630, self + 0x24);
-    CALL_THIS(0x45cfe0, (uint32_t *)self);
+    return CALL_THIS(0x45cfe0, (uint32_t *)self);
 }

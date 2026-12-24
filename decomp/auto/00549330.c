@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets this object's vtable and removes it from the current thread objects' lists */
-GAME_FN(0x549330, THISCALL, void, Obj_Init_549330, (uint32_t *self)) {
+GAME_FN(0x549330, THISCALL, uint32_t, Obj_Init_549330, (uint32_t *self)) {
     uint32_t obj;
 
     *self = 0x5dc9e0u;
@@ -16,5 +16,5 @@ GAME_FN(0x549330, THISCALL, void, Obj_Init_549330, (uint32_t *self)) {
         CALL_THIS(0x5493f0, (uint32_t *)(obj + 0x54), (uint32_t)self);
     }
 
-    CALL_THIS(0x549050, self);
+    return CALL_THIS(0x549050, self);
 }

@@ -12,7 +12,7 @@ _Static_assert(offsetof(TmpString, header) == 0x00 &&
                offsetof(TmpString, len) == 0x08 &&
                offsetof(TmpString, cap) == 0x0c, "TmpString");
 
-GAME_FN(0x564690, THISCALL, void, ApplyTextAndStyle_564690,
+GAME_FN(0x564690, THISCALL, uint32_t, ApplyTextAndStyle_564690,
         (uint8_t *self, uint8_t *target, uint8_t *src, const char *str)) {
     uint32_t entry_header = ORIG_STACK(uint32_t, 0x14);
     TmpString local;
@@ -78,5 +78,5 @@ GAME_FN(0x564690, THISCALL, void, ApplyTextAndStyle_564690,
         }
     }
 
-    CALL_THIS(0x544ac0, target, 4);
+    return CALL_THIS(0x544ac0, target, 4);
 }

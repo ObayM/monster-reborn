@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down embedded subobjects, releases shared references, and resets vtables */
-GAME_FN(0x442860, THISCALL, void, sub_442860, (uint8_t *self)) {
+GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
     uint32_t eax;
     uint32_t ecx;
     uint8_t *esi;
@@ -72,5 +72,5 @@ GAME_FN(0x442860, THISCALL, void, sub_442860, (uint8_t *self)) {
     CALL_THIS(0x402850, (void *)(self + 0x34), 1);
 
     FIELD(uint32_t, self, 0x0) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

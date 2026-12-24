@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes an object, removes it from per-thread lists, and initializes its vtable */
-GAME_FN(0x549130, THISCALL, void, Obj_Init_549130, (uint32_t *self)) {
+GAME_FN(0x549130, THISCALL, uint32_t, Obj_Init_549130, (uint32_t *self)) {
     uint32_t obj;
 
     *(uint32_t *)self = 0x5dc9b8u;
@@ -16,5 +16,5 @@ GAME_FN(0x549130, THISCALL, void, Obj_Init_549130, (uint32_t *self)) {
         CALL_THIS(0x5493f0, (uint32_t *)(obj + 0x3c), (uint32_t)self);
     }
 
-    CALL_THIS(0x549050, self);
+    return CALL_THIS(0x549050, self);
 }

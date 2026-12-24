@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: sets vtable at +0x14, drops a static refcount and deletes the shared object when it hits zero, then calls the base destructor */
-GAME_FN(0x44cc40, THISCALL, void, sub_44cc40, (uint32_t self)) {
+GAME_FN(0x44cc40, THISCALL, uint32_t, sub_44cc40, (uint32_t self)) {
     FIELD(uint32_t, self, 0x14) = 0x5da720;
     GAME_VAR(int32_t, 0x5f33e8) = GAME_VAR(int32_t, 0x5f33e8) - 1;
     if (GAME_VAR(int32_t, 0x5f33e8) == 0) {
@@ -12,5 +12,5 @@ GAME_FN(0x44cc40, THISCALL, void, sub_44cc40, (uint32_t self)) {
             GAME_VAR(uint32_t, 0x5f33ec) = 0;
         }
     }
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

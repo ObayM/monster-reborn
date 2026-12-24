@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tree iterator operator++ (in-order successor), with a lock object held on the stack */
-GAME_FN(0x412a60, THISCALL, void, TreeIter_Next_412a60, (uint32_t *self)) {
+GAME_FN(0x412a60, THISCALL, uint32_t, TreeIter_Next_412a60, (uint32_t *self)) {
     uint32_t lockA, lockB;
     uint32_t *node, *p, *nil;
     CALL_THIS(0x5c1e2d, &lockB);
@@ -26,5 +26,5 @@ GAME_FN(0x412a60, THISCALL, void, TreeIter_Next_412a60, (uint32_t *self)) {
             *self = (uint32_t)par;
         }
     }
-    CALL_THIS(0x5c1ec9, &lockB);
+    return CALL_THIS(0x5c1ec9, &lockB);
 }

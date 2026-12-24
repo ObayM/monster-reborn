@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: resets vtable, releases a refcounted buffer, clears three fields, and runs base cleanup */
-GAME_FN(0x4100a0, THISCALL, void, sub_4100a0, (uint32_t *self)) {
+GAME_FN(0x4100a0, THISCALL, uint32_t, sub_4100a0, (uint32_t *self)) {
     uint32_t p;
 
     self[0] = 0x5da608;
@@ -21,5 +21,5 @@ GAME_FN(0x4100a0, THISCALL, void, sub_4100a0, (uint32_t *self)) {
     self[0xf] = 0;
     self[0x10] = 0;
 
-    CALL_THIS(0x540e80, self);
+    return CALL_THIS(0x540e80, self);
 }

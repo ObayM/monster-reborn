@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor that resets several vtable pointers and releases refcounted globals */
-GAME_FN(0x43d200, THISCALL, void, Obj_Destructor_43d200, (uint8_t *self)) {
+GAME_FN(0x43d200, THISCALL, uint32_t, Obj_Destructor_43d200, (uint8_t *self)) {
     uint32_t *obj;
 
     FIELD(uint32_t, self, 0x0) = 0x5dac94;
@@ -42,5 +42,5 @@ GAME_FN(0x43d200, THISCALL, void, Obj_Destructor_43d200, (uint8_t *self)) {
     }
 
     CALL_THIS(0x41eed0, self + 0x54);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

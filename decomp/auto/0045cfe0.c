@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets vtable and erases the range matching self from the tree/map at 0x5f3318 */
-GAME_FN(0x45cfe0, THISCALL, void, sub_45cfe0_45cfe0, (uint32_t *self)) {
+GAME_FN(0x45cfe0, THISCALL, uint32_t, sub_45cfe0_45cfe0, (uint32_t *self)) {
     uint32_t local_c;
     uint32_t local_8;
     uint32_t local_4;
@@ -18,5 +18,5 @@ GAME_FN(0x45cfe0, THISCALL, void, sub_45cfe0_45cfe0, (uint32_t *self)) {
             CALL_THIS(0x45e000, &local_8);
         } while (local_8 != end);
     }
-    CALL_THIS(0x45d620, 0x5f3318, &local_4, begin, end);
+    return CALL_THIS(0x45d620, 0x5f3318, &local_4, begin, end);
 }

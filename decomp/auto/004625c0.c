@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Tears down sub-object members: destroys arrays, releases refcounted buffer, frees vectors. */
-GAME_FN(0x4625c0, THISCALL, void, sub_4625c0, (uint8_t *self))
+GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
 {
     CALL_STD(0x5c3c2d, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 7, 0x448080);
 
@@ -54,5 +54,5 @@ GAME_FN(0x4625c0, THISCALL, void, sub_4625c0, (uint8_t *self))
     vec[3] = 0;
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

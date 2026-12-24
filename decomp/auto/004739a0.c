@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-tick update: refresh frame time, advance the state machine, service tracked objects, then run subsystem hooks */
-GAME_FN(0x4739a0, THISCALL, void, Tick_4739a0, (uint8_t *self)) {
+GAME_FN(0x4739a0, THISCALL, uint32_t, Tick_4739a0, (uint8_t *self)) {
     uint32_t outA = 0, outB = 0;
     int32_t state;
 
@@ -71,5 +71,5 @@ GAME_FN(0x4739a0, THISCALL, void, Tick_4739a0, (uint8_t *self)) {
         CALL_THIS(0x461610, self);
     if ((uint8_t)CALL_THIS(0x5664a0, (uint8_t *)GAME_VAR(uint32_t, 0x5f33bc), 3) != 0)
         CALL_THIS(0x461780, self);
-    CALL_THIS(0x461ab0, self);
+    return CALL_THIS(0x461ab0, self);
 }

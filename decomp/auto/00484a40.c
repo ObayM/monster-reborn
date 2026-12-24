@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Releases the object's shared-reference, string, and container members before the final subobject cleanup. */
-GAME_FN(0x484a40, THISCALL, void, sub_484a40_484a40, (uint8_t *self)) {
+GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40_484a40, (uint8_t *self)) {
     uint32_t next;
     uint32_t obj32;
     uint32_t x, y, z;
@@ -77,5 +77,5 @@ GAME_FN(0x484a40, THISCALL, void, sub_484a40_484a40, (uint8_t *self)) {
     FIELD(uint32_t, vec, 0x8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

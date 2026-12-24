@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down a game object: releases a refcounted pointer, clears an 8-byte-element vector, then destroys base subobjects */
-GAME_FN(0x453420, THISCALL, void, sub_453420, (uint8_t *self)) {
+GAME_FN(0x453420, THISCALL, uint32_t, sub_453420, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0x98);
     if (p != 0) {
         uint32_t q = p - 1;
@@ -34,5 +34,5 @@ GAME_FN(0x453420, THISCALL, void, sub_453420, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x80) = 0;
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

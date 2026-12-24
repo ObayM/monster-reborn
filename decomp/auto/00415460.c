@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets a subobject, releasing a reference, clearing a vector and calling cleanup methods */
-GAME_FN(0x415460, THISCALL, void, sub_415460, (uint8_t *self)) {
+GAME_FN(0x415460, THISCALL, uint32_t, sub_415460, (uint8_t *self)) {
     uint8_t *sub = self + 0x18;
     uint32_t ref = *(uint32_t *)(self + 0x98);
 
@@ -44,5 +44,5 @@ GAME_FN(0x415460, THISCALL, void, sub_415460, (uint8_t *self)) {
     *(uint32_t *)(sub + 0x68) = 0;
 
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

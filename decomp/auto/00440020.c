@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destroys the object's owned arrays, subobjects and string references, then resets its vtable and base state. */
-GAME_FN(0x440020, THISCALL, void, Object_Cleanup_440020, (uint8_t *self)) {
+GAME_FN(0x440020, THISCALL, uint32_t, Object_Cleanup_440020, (uint8_t *self)) {
     uint8_t *it = (uint8_t *)FIELD(uint32_t, self, 0xf8);
     uint8_t *end = (uint8_t *)FIELD(uint32_t, self, 0xfc);
 
@@ -47,5 +47,5 @@ GAME_FN(0x440020, THISCALL, void, Object_Cleanup_440020, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x40) = 0;
 
     FIELD(uint32_t, self, 0x00) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

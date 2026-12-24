@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destroys the embedded shared references and owned nested object, then tears down the contained array */
-GAME_FN(0x410470, THISCALL, void, sub_410470, (uint8_t *self)) {
+GAME_FN(0x410470, THISCALL, uint32_t, sub_410470, (uint8_t *self)) {
     uint8_t *edi = self + 0x70;
     uint8_t *next;
 
@@ -57,5 +57,5 @@ GAME_FN(0x410470, THISCALL, void, sub_410470, (uint8_t *self)) {
     FIELD(uint32_t, edi, 0x00) = 0x5da448;
 
     CALL_THIS(0x55c310, self + 0x48);
-    CALL_STD(0x5c3c2d, self + 0x04, 0x10, 4, 0x412260);
+    return CALL_STD(0x5c3c2d, self + 0x04, 0x10, 4, 0x412260);
 }

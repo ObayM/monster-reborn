@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
 /* forwards two arguments to a method on a global object */
-GAME_FN(0x4811f0, CDECLCALL, void, sub_4811f0, (uint32_t param_1, uint32_t param_2)) {
-    CALL_THIS(0x481230, GAME_VAR(uint32_t, 0x5f33f0), param_1, param_2);
+GAME_FN(0x4811f0, CDECLCALL, uint32_t, sub_4811f0, (uint32_t param_1, uint32_t param_2)) {
+    return CALL_THIS(0x481230, GAME_VAR(uint32_t, 0x5f33f0), param_1, param_2);
 }

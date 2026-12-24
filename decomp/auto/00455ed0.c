@@ -2,7 +2,7 @@
 
 /* Releases a refcounted buffer and three members at this+0x94..0x9c, resets and
    tears down the embedded container at this+0x14, then runs its cleanup. */
-GAME_FN(0x455ed0, THISCALL, void, sub_455ed0_455ed0, (uint8_t *self)) {
+GAME_FN(0x455ed0, THISCALL, uint32_t, sub_455ed0_455ed0, (uint8_t *self)) {
     uint8_t *base = self + 0x14;
 
     uint32_t p = FIELD(uint32_t, self, 0x94);
@@ -41,5 +41,5 @@ GAME_FN(0x455ed0, THISCALL, void, sub_455ed0_455ed0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x7c) = 0;
 
     CALL_THIS(0x549630, base);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

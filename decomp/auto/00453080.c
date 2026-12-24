@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like cleanup: release refcounted name, reset vtable/base, destroy and free vector, then call base dtors */
-GAME_FN(0x453080, THISCALL, void, sub_453080_453080, (uint8_t *self)) {
+GAME_FN(0x453080, THISCALL, uint32_t, sub_453080_453080, (uint8_t *self)) {
     uint8_t *base = self + 0x18;
     uint32_t p = FIELD(uint32_t, self, 0x98);
 
@@ -39,5 +39,5 @@ GAME_FN(0x453080, THISCALL, void, sub_453080_453080, (uint8_t *self)) {
     FIELD(uint32_t, base, 0x64) = 0;
     FIELD(uint32_t, base, 0x68) = 0;
     CALL_THIS(0x549630, base);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

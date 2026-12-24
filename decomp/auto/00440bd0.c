@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down the subobjects and resets their vtables */
-GAME_FN(0x440bd0, THISCALL, void, sub_440bd0_440bd0, (uint8_t *self)) {
+GAME_FN(0x440bd0, THISCALL, uint32_t, sub_440bd0_440bd0, (uint8_t *self)) {
     uint32_t v;
     uint32_t p;
     uint8_t c;
@@ -55,5 +55,5 @@ GAME_FN(0x440bd0, THISCALL, void, sub_440bd0_440bd0, (uint8_t *self)) {
     CALL_THIS(0x402850, self + 0x34, 1);
 
     *(uint32_t *)self = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

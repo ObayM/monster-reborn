@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor for a large composite object (sets vtables, tears down members in reverse order) */
-GAME_FN(0x410640, THISCALL, void, sub_410640, (uint8_t *self)) {
+GAME_FN(0x410640, THISCALL, uint32_t, sub_410640, (uint8_t *self)) {
     uint8_t *esi = self;
     uint8_t *edi, *ebx;
     uint32_t local;
@@ -55,5 +55,5 @@ GAME_FN(0x410640, THISCALL, void, sub_410640, (uint8_t *self)) {
     FIELD(uint32_t, esi, 0x240) = 0x5da5f4;
     CALL_CDECL(0x494000, esi + 0x240);
     CALL_THIS(0x4a8800, esi + 0xc);
-    CALL_THIS(0x493f70, esi);
+    return CALL_THIS(0x493f70, esi);
 }

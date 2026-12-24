@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* lays out text for a param_2 object, measures it, and writes the right/bottom extents into the param_4 rect */
-GAME_FN(0x45b400, THISCALL, void, sub_45b400_45b400, (uint32_t self, uint32_t p2, uint32_t p3, uint32_t *p4)) {
+GAME_FN(0x45b400, THISCALL, uint32_t, sub_45b400_45b400, (uint32_t self, uint32_t p2, uint32_t p3, uint32_t *p4)) {
     uint32_t L[32];
     uint32_t A = (uint32_t)&L[5];
     uint32_t B = (uint32_t)&L[8];
@@ -34,5 +34,5 @@ GAME_FN(0x45b400, THISCALL, void, sub_45b400_45b400, (uint32_t self, uint32_t p2
     p4[3] = p4[1] + L[4];
     L[5] = 0x5db48c;
     CALL_THIS(0x544a40, B);
-    CALL_THIS(0x4969f0, A);
+    return CALL_THIS(0x4969f0, A);
 }

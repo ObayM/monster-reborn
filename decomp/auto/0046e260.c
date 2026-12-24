@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Deck-edit screen init: builds the wallpaper path, sets up the buttons, and checks for a saved deck.ydc */
-GAME_FN(0x46e260, THISCALL, void, DeckEdit_Init_46e260, (uint8_t *self)) {
+GAME_FN(0x46e260, THISCALL, uint32_t, DeckEdit_Init_46e260, (uint8_t *self)) {
     uint32_t o1[4], o2[4], tmp[4], bt[4], st[4];
     uint8_t dm[2];
     uint32_t s1, s2, r, vt, len, i;
@@ -65,5 +65,5 @@ GAME_FN(0x46e260, THISCALL, void, DeckEdit_Init_46e260, (uint8_t *self)) {
     CALL_THIS(0x463d60, (uint32_t)(self + 0x536c), 0, 1);
     *(uint32_t *)(self + 0x6b4) = (uint32_t)(self + 0x536c);
     *(uint8_t *)(GAME_VAR(uint32_t, 0x5f2fb8) + 0x389) = 0;
-    CALL_CDECL(0x5c03d0, 0x20000003, 0xf);
+    return CALL_CDECL(0x5c03d0, 0x20000003, 0xf);
 }

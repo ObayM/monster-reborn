@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor of a composite object: resets vtables, releases the shared static objects when the instance count hits zero, tears down members, then calls the base destructor */
-GAME_FN(0x441490, THISCALL, void, sub_441490_441490, (uint32_t self)) {
+GAME_FN(0x441490, THISCALL, uint32_t, sub_441490_441490, (uint32_t self)) {
     uint32_t p, s, b, q;
     uint8_t c;
 
@@ -49,5 +49,5 @@ GAME_FN(0x441490, THISCALL, void, sub_441490_441490, (uint32_t self)) {
     FIELD(uint32_t, self, 0x3c) = 0;
     FIELD(uint32_t, self, 0x40) = 0;
     FIELD(uint32_t, self, 0) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

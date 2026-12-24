@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: tears down the three lists, sub-objects and base parts of an object */
-GAME_FN(0x4a8800, THISCALL, void, sub_4a8800, (uint8_t *self)) {
+GAME_FN(0x4a8800, THISCALL, uint32_t, sub_4a8800, (uint8_t *self)) {
     uint32_t iter, tmp1, tmp2;
     uint32_t head, *p;
     uint8_t *lst;
@@ -63,5 +63,5 @@ GAME_FN(0x4a8800, THISCALL, void, sub_4a8800, (uint8_t *self)) {
     CALL_THIS(0x4a9db0, self + 0x120);
     CALL_THIS(0x4a9db0, self + 0xa0);
     CALL_THIS(0x4a9db0, self + 0x20);
-    CALL_THIS(0x4a6010, self + 4);
+    return CALL_THIS(0x4a6010, self + 4);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs and initializes the game's large global object graph */
-GAME_FN(0x46c5f0, THISCALL, void, sub_46c5f0, (uint8_t *self)) {
+GAME_FN(0x46c5f0, THISCALL, uint32_t, sub_46c5f0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x0000) = 0x5db840u;
 
     GAME_VAR(uint32_t, 0x5f33a8) = 0u;
@@ -109,5 +109,5 @@ GAME_FN(0x46c5f0, THISCALL, void, sub_46c5f0, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x0018) = 0u;
     FIELD(uint32_t, self, 0x0014) = 0x5da448u;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* draws a player's life points: the number that's flying off it, the bar, the digits, and with 44b970 the time that's left */
-GAME_FN(0x47c660, THISCALL, void, DrawLife_47c660, (uint8_t *self, uint32_t dst))
+GAME_FN(0x47c660, THISCALL, uint32_t, DrawLife_47c660, (uint8_t *self, uint32_t dst))
 {
 #define NUMBERS GAME_VAR(uint8_t *, 0x5f33ec)
 #define OFFSET(list, i) FIELD(int, FIELD(uint32_t, list, 8), (i) * 8 + 4)   /* 1000 times how far across, plus how far down */
@@ -62,5 +62,5 @@ GAME_FN(0x47c660, THISCALL, void, DrawLife_47c660, (uint8_t *self, uint32_t dst)
     offset = OFFSET(list, mine + 1);
     i = mine + 1;
     pic = picture(list, &i);
-    CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, offset / 1000, offset % 1000, 0, 0, 0);
+    return CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, offset / 1000, offset % 1000, 0, 0, 0);
 }

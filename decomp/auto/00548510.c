@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like cleanup: resets vtables, releases two cached objects, and restores base vtable */
-GAME_FN(0x548510, THISCALL, void, sub_548510, (uint32_t *self)) {
+GAME_FN(0x548510, THISCALL, uint32_t, sub_548510, (uint32_t *self)) {
     uint32_t arg;
     uint32_t count;
     uint8_t oldFlag;
@@ -47,5 +47,5 @@ GAME_FN(0x548510, THISCALL, void, sub_548510, (uint32_t *self)) {
         }
     }
 
-    CALL_THIS(0x5477c0, self);
+    return CALL_THIS(0x5477c0, self);
 }

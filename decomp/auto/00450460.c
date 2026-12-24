@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases a refcounted block, then tears down an embedded object and its vector of 8-byte elements */
-GAME_FN(0x450460, THISCALL, void, sub_450460, (uint8_t *self)) {
+GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
     uint32_t buf, begin, end, p, q;
     uint8_t *sub;
 
@@ -47,5 +47,5 @@ GAME_FN(0x450460, THISCALL, void, sub_450460, (uint8_t *self)) {
 
     CALL_THIS(0x549630, sub);
 
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

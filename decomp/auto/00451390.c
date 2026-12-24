@@ -22,7 +22,7 @@ _Static_assert(offsetof(Obj451390, vf20) == 0x20 &&
                offsetof(Obj451390, fieldA4) == 0xa4 &&
                offsetof(Obj451390, fieldA8) == 0xa8, "Obj451390");
 
-GAME_FN(0x451390, THISCALL, void, sub_451390, (Obj451390 *self)) {
+GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
     uint32_t p = self->bufA0;
     if (p != 0) {
         uint8_t c = ((uint8_t *)p)[-1];
@@ -61,5 +61,5 @@ GAME_FN(0x451390, THISCALL, void, sub_451390, (Obj451390 *self)) {
         self->vecCap = 0;
     }
     CALL_THIS(0x549630, (uint8_t *)self + 0x20);
-    CALL_THIS(0x45cfe0, (uint32_t *)self);
+    return CALL_THIS(0x45cfe0, (uint32_t *)self);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* card-id event dispatcher: selects an event code and forwards it to sub_402e00 */
-GAME_FN(0x402be0, CDECLCALL, void, sub_402be0_402be0, (uint32_t param_1, int32_t param_2)) {
+GAME_FN(0x402be0, CDECLCALL, uint32_t, sub_402be0_402be0, (uint32_t param_1, int32_t param_2)) {
     uint32_t a = 0;
     uint32_t b = 0;
     if (param_1 == ((~(uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) & 1)) {
@@ -42,5 +42,5 @@ GAME_FN(0x402be0, CDECLCALL, void, sub_402be0_402be0, (uint32_t param_1, int32_t
             }
         }
     }
-    CALL_CDECL(0x402e00, a, b);
+    return CALL_CDECL(0x402e00, a, b);
 }

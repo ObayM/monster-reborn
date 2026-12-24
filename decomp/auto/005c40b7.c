@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* time()-like: gets local/system time, caches DST flag keyed on system time, returns FUN_005c7823(local fields, dst) via *out */
-GAME_FN(0x5c40b7, CDECLCALL, void, Time_GetLocal_5c40b7, (uint32_t *out)) {
+GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal_5c40b7, (uint32_t *out)) {
     uint16_t loc[8];
     uint16_t sys[8];
     uint8_t tz[172];
@@ -38,4 +38,5 @@ GAME_FN(0x5c40b7, CDECLCALL, void, Time_GetLocal_5c40b7, (uint32_t *out)) {
     if (out) {
         *out = r;
     }
+    return r;
 }

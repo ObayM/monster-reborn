@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor body for a multiply-inherited UI object: resets vtables, tears down sub-objects, drops a shared static refcount */
-GAME_FN(0x41b080, THISCALL, void, sub_41b080, (uint8_t *self)) {
+GAME_FN(0x41b080, THISCALL, uint32_t, sub_41b080, (uint8_t *self)) {
     uint8_t *p_dc, *p_c8, *p_b8, *p_1c;
     uint32_t eax;
 
@@ -75,5 +75,5 @@ GAME_FN(0x41b080, THISCALL, void, sub_41b080, (uint8_t *self)) {
         }
     }
 
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

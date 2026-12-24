@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: release refcounted buffer, destroy embedded vector and sub-objects */
-GAME_FN(0x484bb0, THISCALL, void, Obj_Dtor_484bb0, (uint8_t *self)) {
+GAME_FN(0x484bb0, THISCALL, uint32_t, Obj_Dtor_484bb0, (uint8_t *self)) {
     uint8_t *sub = self + 0x28;
     uint32_t p = FIELD(uint32_t, self, 0xa8);
     if (p != 0) {
@@ -36,5 +36,5 @@ GAME_FN(0x484bb0, THISCALL, void, Obj_Dtor_484bb0, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x64) = 0;
     FIELD(uint32_t, sub, 0x68) = 0;
     CALL_THIS(0x549630, sub);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

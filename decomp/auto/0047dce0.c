@@ -18,7 +18,7 @@ typedef struct Obj12 {
 } Obj12;
 _Static_assert(offsetof(Obj12, f8) == 8, "Obj12");
 
-GAME_FN(0x47dce0, CDECLCALL, void, sub_47dce0, (void)) {
+GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
     uint16_t snap[1115];
     uint16_t *g = &GAME_VAR(uint16_t, 0xa53ccc);
     Obj12 obj;
@@ -72,5 +72,5 @@ GAME_FN(0x47dce0, CDECLCALL, void, sub_47dce0, (void)) {
     CALL_CDECL(0x5be090);
 
     CALL_THIS(0x54d660, (uint32_t)&obj);
-    CALL_THIS(0x54d450, (uint32_t)&obj);
+    return CALL_THIS(0x54d450, (uint32_t)&obj);
 }

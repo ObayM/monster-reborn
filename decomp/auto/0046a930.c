@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases the object's members and tears down the subobject at this+0x14 */
-GAME_FN(0x46a930, THISCALL, void, Object_Cleanup_46a930, (uint8_t *self)) {
+GAME_FN(0x46a930, THISCALL, uint32_t, Object_Cleanup_46a930, (uint8_t *self)) {
     uint32_t begin;
     uint32_t end;
 
@@ -39,5 +39,5 @@ GAME_FN(0x46a930, THISCALL, void, Object_Cleanup_46a930, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x7c) = 0;
 
     CALL_THIS(0x549630, (uint8_t *)(self + 0x14));
-    CALL_THIS(0x45cfe0, (uint32_t *)self);
+    return CALL_THIS(0x45cfe0, (uint32_t *)self);
 }

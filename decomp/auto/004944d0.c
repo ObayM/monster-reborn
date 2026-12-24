@@ -8,7 +8,7 @@ typedef struct Slot494 {
 _Static_assert(offsetof(Slot494, ptr) == 4 && sizeof(Slot494) == 8, "Slot494");
 
 /* Removes the entries owned by the given key from a locked global array, shifting later entries down and releasing the vacated tail */
-GAME_FN(0x4944d0, CDECLCALL, void, sub_4944d0, (uint32_t key)) {
+GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
     uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
     CALL_THIS(0x496670, 0x5f34a8);
     Slot494 *b = GAME_VAR(Slot494 *, 0x5f34cc);
@@ -49,5 +49,5 @@ GAME_FN(0x4944d0, CDECLCALL, void, sub_4944d0, (uint32_t key)) {
             }
         } while (b != e);
     }
-    CALL_THIS(0x496680, 0x5f34a8);
+    return CALL_THIS(0x496680, 0x5f34a8);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* where the program starts: sets up the C library, then runs WinMain and exits with its answer */
-GAME_FN(0x5c5e58, CDECLCALL, void, WinMainCRTStartup_5c5e58, (void)) {
+GAME_FN(0x5c5e58, CDECLCALL, uint32_t, WinMainCRTStartup_5c5e58, (void)) {
     uint32_t version = CALL_STD(GAME_VAR(uint32_t, 0x5da13c));
     uint32_t minor = version >> 8 & 0xff, major = version & 0xff;
     GAME_VAR(uint32_t, 0xa539a0) = minor;
@@ -22,5 +22,5 @@ GAME_FN(0x5c5e58, CDECLCALL, void, WinMainCRTStartup_5c5e58, (void)) {
     CALL_STD(GAME_VAR(uint32_t, 0x5da144), &startup);
     uint32_t arguments = CALL_CDECL(0x5cc790);
     int show = startup.flags & 1 ? startup.show : 10;
-    CALL_CDECL(0x5c7031, CALL_STD(0x411b50, CALL_STD(GAME_VAR(uint32_t, 0x5da078), 0), 0, arguments, show));
+    return CALL_CDECL(0x5c7031, CALL_STD(0x411b50, CALL_STD(GAME_VAR(uint32_t, 0x5da078), 0), 0, arguments, show));
 }

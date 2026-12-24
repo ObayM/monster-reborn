@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases refcounted string at +0xa8, resets sub-objects, drops shared globals when the instance count hits zero, then calls base cleanup */
-GAME_FN(0x44f8d0, THISCALL, void, sub_44f8d0, (uint32_t this_)) {
+GAME_FN(0x44f8d0, THISCALL, uint32_t, sub_44f8d0, (uint32_t this_)) {
     uint32_t esi = this_ + 0x28;
     uint32_t edi;
     uint32_t p = FIELD(uint32_t, this_, 0xa8);
@@ -39,5 +39,5 @@ GAME_FN(0x44f8d0, THISCALL, void, sub_44f8d0, (uint32_t this_)) {
             GAME_VAR(uint32_t, 0x5f2ff4) = 0;
         }
     }
-    CALL_THIS(0x45cfe0, this_);
+    return CALL_THIS(0x45cfe0, this_);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor that installs multiple vtables and initializes embedded subobjects */
-GAME_FN(0x43a620, THISCALL, void, sub_43a620, (uint8_t *self)) {
+GAME_FN(0x43a620, THISCALL, uint32_t, sub_43a620, (uint8_t *self)) {
     uint32_t old;
 
     FIELD(uint32_t, self, 0x00) = 0x5dabd8u;
@@ -37,5 +37,5 @@ GAME_FN(0x43a620, THISCALL, void, sub_43a620, (uint8_t *self)) {
     CALL_THIS(0x549630, self + 0x40);
 
     FIELD(uint32_t, self, 0x00) = 0x5dac44u;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

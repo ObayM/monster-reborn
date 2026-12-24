@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases refcounted string at +0x94, destroys 8-byte element vector at +0x74, then base cleanup */
-GAME_FN(0x451830, THISCALL, void, sub_451830_451830, (uint32_t this_)) {
+GAME_FN(0x451830, THISCALL, uint32_t, sub_451830_451830, (uint32_t this_)) {
     uint32_t esi = this_ + 0x14;
     uint32_t p = FIELD(uint32_t, this_, 0x94);
     uint32_t ebp, edi, ebx;
@@ -39,5 +39,5 @@ GAME_FN(0x451830, THISCALL, void, sub_451830_451830, (uint32_t this_)) {
     FIELD(uint32_t, esi, 0x64) = 0;
     FIELD(uint32_t, esi, 0x68) = 0;
     CALL_THIS(0x549630, esi);
-    CALL_THIS(0x45cfe0, this_);
+    return CALL_THIS(0x45cfe0, this_);
 }

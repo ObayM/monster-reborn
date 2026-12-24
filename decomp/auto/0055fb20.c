@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map/set iterator operator++ (in-order successor), with the iterator's lock objects */
-GAME_FN(0x55fb20, THISCALL, void, MapIter_Increment_55fb20, (uint32_t *it)) {
+GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) {
     uint32_t lockA;
     uint32_t lockB;
     uint32_t nil;
@@ -35,5 +35,5 @@ GAME_FN(0x55fb20, THISCALL, void, MapIter_Increment_55fb20, (uint32_t *it)) {
         CALL_THIS(0x5c1ec9, &lockB);
         *it = n;
     }
-    CALL_THIS(0x5c1ec9, &lockA);
+    return CALL_THIS(0x5c1ec9, &lockA);
 }

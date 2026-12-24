@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Releases a refcounted pointer, clears the object's fields, and tears down its subobjects and global singletons. */
-GAME_FN(0x43dab0, THISCALL, void, sub_43dab0_43dab0, (uint8_t *self)) {
+GAME_FN(0x43dab0, THISCALL, uint32_t, sub_43dab0_43dab0, (uint8_t *self)) {
     uint8_t *esi = self + 0x20;
     uint32_t p = FIELD(uint32_t, self, 0xa0);
     if (p != 0) {
@@ -46,5 +46,5 @@ GAME_FN(0x43dab0, THISCALL, void, sub_43dab0_43dab0, (uint8_t *self)) {
             GAME_VAR(uint32_t, 0x5f2ff4) = 0;
         }
     }
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

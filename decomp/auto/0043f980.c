@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down the object's sub-objects: calls cleanup helpers, restores base vtables and releases a refcounted buffer */
-GAME_FN(0x43f980, THISCALL, void, Obj_Teardown_43f980, (uint8_t *self)) {
+GAME_FN(0x43f980, THISCALL, uint32_t, Obj_Teardown_43f980, (uint8_t *self)) {
     uint32_t p;
     uint8_t c;
     uint8_t *hdr;
@@ -33,5 +33,5 @@ GAME_FN(0x43f980, THISCALL, void, Obj_Teardown_43f980, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x3c) = 0;
     FIELD(uint32_t, self, 0x40) = 0;
     FIELD(uint32_t, self, 0x00) = 0x5dac44;
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

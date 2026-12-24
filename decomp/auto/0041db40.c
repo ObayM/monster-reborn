@@ -24,7 +24,7 @@ static void SharedRef_AssignLocal_41db40(SharedRef *dst, SharedRef *src) {
 }
 
 /* Processes two encoded slot ids, moving shared references between dynamic and fixed tables. */
-GAME_FN(0x41db40, THISCALL, void, sub_41db40_41db40, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
+GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
     uint32_t byval[4];
     uint8_t *base = (uint8_t *)guest_frame();
     uint16_t *ids = (uint16_t *)(base + 0x14);
@@ -149,5 +149,5 @@ GAME_FN(0x41db40, THISCALL, void, sub_41db40_41db40, (uint8_t *self, uint16_t *p
         CALL_THIS(0x4189d0, node->obj, pid);
     }
 
-    CALL_STD(0x5c3c2d, nodes, 0x10, 2, 0x40c330);
+    return CALL_STD(0x5c3c2d, nodes, 0x10, 2, 0x40c330);
 }

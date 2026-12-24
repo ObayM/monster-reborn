@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Teardown routine: releases a refcounted buffer, resets embedded containers, tears down sub-objects. */
-GAME_FN(0x44cf70, THISCALL, void, GameObj_Teardown_44cf70, (uint32_t this_ptr)) {
+GAME_FN(0x44cf70, THISCALL, uint32_t, GameObj_Teardown_44cf70, (uint32_t this_ptr)) {
     uint8_t *self = (uint8_t *)this_ptr;
 
     CALL_THIS(0x4a9db0, (uint32_t)(self + 0x964));
@@ -44,5 +44,5 @@ GAME_FN(0x44cf70, THISCALL, void, GameObj_Teardown_44cf70, (uint32_t this_ptr)) 
     CALL_THIS(0x549630, (uint32_t)(self + 0x8d8));
     CALL_THIS(0x45cfe0, (uint32_t)(self + 0x8c0));
 
-    CALL_STD(0x5c3c2d, (uint32_t)self, 0x460, 2, 0x44c9a0);
+    return CALL_STD(0x5c3c2d, (uint32_t)self, 0x460, 2, 0x44c9a0);
 }

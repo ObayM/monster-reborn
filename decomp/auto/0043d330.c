@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets three global object registries and destroys this object's embedded subobjects */
-GAME_FN(0x43d330, THISCALL, void, sub_43d330_43d330, (uint32_t *self)) {
+GAME_FN(0x43d330, THISCALL, uint32_t, sub_43d330_43d330, (uint32_t *self)) {
     uint32_t v;
     uint32_t obj;
     uint32_t *pObj;
@@ -49,5 +49,5 @@ GAME_FN(0x43d330, THISCALL, void, sub_43d330_43d330, (uint32_t *self)) {
     }
 
     CALL_THIS(0x41eed0, (uint32_t *)((uint8_t *)self + 0x54));
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }

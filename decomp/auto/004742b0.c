@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame update: refreshes timestamps, runs the "state 2" slot update pass, and invokes subsystem hooks */
-GAME_FN(0x4742b0, THISCALL, void, sub_4742b0, (uint8_t *self))
+GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
 {
     uint32_t outA = 0, outB = 0;
 
@@ -89,5 +89,5 @@ GAME_FN(0x4742b0, THISCALL, void, sub_4742b0, (uint8_t *self))
         CALL_THIS(0x461610, self);
     if ((CALL_THIS(0x5664a0, (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) != 0)
         CALL_THIS(0x461780, self);
-    CALL_THIS(0x461ab0, self);
+    return CALL_THIS(0x461ab0, self);
 }

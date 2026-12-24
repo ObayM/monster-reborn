@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* map/tree iterator decrement: moves *it to the in-order predecessor node */
-GAME_FN(0x45e0b0, THISCALL, void, TreeIter_Decrement_45e0b0, (uint32_t **it)) {
+GAME_FN(0x45e0b0, THISCALL, uint32_t, TreeIter_Decrement_45e0b0, (uint32_t **it)) {
     uint32_t lock;
     uint32_t *node;
     uint32_t nil;
@@ -37,5 +37,5 @@ GAME_FN(0x45e0b0, THISCALL, void, TreeIter_Decrement_45e0b0, (uint32_t **it)) {
             *it = p;
         }
     }
-    CALL_THIS(0x5c1ec9, &lock);
+    return CALL_THIS(0x5c1ec9, &lock);
 }

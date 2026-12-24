@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style iterator decrement: *it is a tree node pointer, moved to the previous node */
-GAME_FN(0x4acf80, THISCALL, void, MapIter_Decrement_4acf80, (uint32_t *self)) {
+GAME_FN(0x4acf80, THISCALL, uint32_t, MapIter_Decrement_4acf80, (uint32_t *self)) {
     uint32_t lock[2];
     uint32_t *node;
     uint32_t cur;
@@ -34,5 +34,5 @@ GAME_FN(0x4acf80, THISCALL, void, MapIter_Decrement_4acf80, (uint32_t *self)) {
         }
     }
     (void)cur;
-    CALL_THIS(0x5c1ec9, &lock[0]);
+    return CALL_THIS(0x5c1ec9, &lock[0]);
 }

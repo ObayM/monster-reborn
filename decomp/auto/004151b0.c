@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases refcounted string at +0x98, clears the vector at +0x78, then runs base cleanup */
-GAME_FN(0x4151b0, THISCALL, void, sub_4151b0, (uint32_t self)) {
+GAME_FN(0x4151b0, THISCALL, uint32_t, sub_4151b0, (uint32_t self)) {
     uint32_t s = self + 0x18;
     uint32_t p = FIELD(uint32_t, self, 0x98);
     if (p != 0) {
@@ -35,5 +35,5 @@ GAME_FN(0x4151b0, THISCALL, void, sub_4151b0, (uint32_t self)) {
     FIELD(uint32_t, s, 0x64) = 0;
     FIELD(uint32_t, s, 0x68) = 0;
     CALL_THIS(0x549630, s);
-    CALL_THIS(0x45cfe0, self);
+    return CALL_THIS(0x45cfe0, self);
 }
