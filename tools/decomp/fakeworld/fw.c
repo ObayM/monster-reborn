@@ -202,7 +202,7 @@ static void leave(int k, int i, u32 p, int size) {   /* a call may have written 
     int mod = (mix(KEY(9, k, i) + g_seed) & 1) || pure_out(&C[k], i), max = size > 0 ? size : 64; if (max > 256) max = 256;
     u32 top = (p - SO < SSZ ? SO : SC) + SSZ - 0x1000;
     for (int o = 0; o < max && p + o < top; o++) {
-        u32 a = p + o; if (size <= 0 && mod && writes_at(C[k].fn, o)) ; else if (who) { if ((smask(a) >> (a & 3) & 1) && !(size > 0 && mod)) continue; C[k].wm[i][o >> 3] |= 1 << (o & 7); } else if (size > 0 ? !(C[k].wm[i][o >> 3] >> (o & 7) & 1) : smask(a) >> (a & 3) & 1) continue;
+        u32 a = p + o; if (size <= 0 && mod && !i && C[k].conv >= 2 && (a & (SSZ - 1)) < (g_eo & (SSZ - 1)) && writes_at(C[k].fn, o)) ; else if (who) { if ((smask(a) >> (a & 3) & 1) && !(size > 0 && mod)) continue; C[k].wm[i][o >> 3] |= 1 << (o & 7); } else if (size > 0 ? !(C[k].wm[i][o >> 3] >> (o & 7) & 1) : smask(a) >> (a & 3) & 1) continue;
         u64 key = KEY(M_OUT, k << 4 | (i & 15), o & ~3); u32 w = word_of(key); if (!(o & 3) || !o) note(key, size > 0 && size < 4 ? w & ((1 << 8 * size) - 1) : w, size > 0 && size < 4 ? size : 4);
         wrn(a, (w >> 10 == SELF << 6 ? p + (w & 0xffff) : w) >> 8 * (o & 3) & 255, 1);
         if (g_say > 1 && (o & 3) == 3) printf("      %x: %x (%d)\n", a & ~3, w, size);
