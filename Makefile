@@ -8,7 +8,7 @@ AOT_EXE ?= $(GAME)/Yugi Reborn - Normal.exe
 AOT_SRC := $(wildcard build/aot/aot_*.c)
 AOT_O32 := $(AOT_SRC:build/aot/%.c=build/aot32/%.o)
 AOT_OW := $(AOT_SRC:build/aot/%.c=build/aotw/%.o)
-CFLAGS32 := -m32 -O1 -g -static -no-pie -fno-pie -Wl,-Ttext-segment=0x60000000 -msse2 -mfpmath=sse -pthread -mincoming-stack-boundary=2 -fno-strict-aliasing -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -D_FILE_OFFSET_BITS=64 \
+CFLAGS32 := -m32 -O1 -g -static -no-pie -fno-pie -Wl,-Ttext-segment=0x60000000 -msse2 -mfpmath=sse -pthread -mincoming-stack-boundary=2 -fno-strict-aliasing -fwrapv -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -D_FILE_OFFSET_BITS=64 \
             -Wall -Wno-unused -Wno-misleading-indentation -Wno-parentheses -DFONT_DIR='"$(FONT_DIR)"'
 
 all: build/ygocore build/yugioh-legend-reborn
@@ -54,7 +54,7 @@ build/yugioh-legend-reborn: build/ygocore.stripped
 # web build (emscripten): game code runs in the interpreter, guest memory sits below GLOBAL_BASE
 EMCC ?= emcc
 EMFLAGS := -O2 -pthread -sPROXY_TO_PTHREAD -sGLOBAL_BASE=256MB -sINITIAL_MEMORY=512MB -sSTACK_SIZE=8MB -sDEFAULT_PTHREAD_STACK_SIZE=4MB \
-           -sPTHREAD_POOL_SIZE=6 -sEXIT_RUNTIME=1 -fno-strict-aliasing -D_FILE_OFFSET_BITS=64 \
+           -sPTHREAD_POOL_SIZE=6 -sEXIT_RUNTIME=1 -fno-strict-aliasing -fwrapv -D_FILE_OFFSET_BITS=64 \
            -Wall -Wno-unused -Wno-misleading-indentation -Wno-parentheses -Wno-ignored-attributes -Wno-c23-extensions \
            -DFONT_DIR='"$(FONT_DIR)"' -DFONT_REGULAR='"$(FONT_DIR)/LiberationSans-Regular.ttf"' -DFONT_BOLD='"$(FONT_DIR)/LiberationSans-Bold.ttf"'
 web: build/web/ygo.js

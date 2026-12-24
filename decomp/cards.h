@@ -40,7 +40,7 @@ static inline uint32_t send_message(uint16_t what, uint16_t a, uint16_t b, uint3
 #define ASK_STEP(n) (GAME_VAR(uint16_t, 0xa55c8e) = (GAME_VAR(uint16_t, 0xa55c8e) & 0xff00) | ((n) & 0xff))
 #define ANSWER GAME_VAR(uint16_t, 0xa558b4)
 #define CANCELLED (GAME_VAR(uint32_t, 0xa54e54) & 0x102)
-#define COMPUTER(player) ((GAME_VAR(uint8_t, 0xa54e5c) >> 1 & 3) >> ((player) & 1) & 1)
+#define COMPUTER(player) ((GAME_VAR(uint8_t, 0xa54e5c) >> 1 & 3) >> ((player) & 31) & 1)
 #define SHOW(text) CALL_CDECL(0x5bf800, text)   /* a message by number, or a string */
 #define YES_OR_NO(kind, first) CALL_CDECL(0x5bf9a0, kind, first)
 /* message number text with a card's name in it */
