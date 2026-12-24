@@ -117,7 +117,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
 
     int32_t step;
     if (edi_val < 0x28) {
-        step = ((uint32_t)edi_val - 1u) / 4u;
+        step = (edi_val - 1) / 4;
     } else {
         step = 10;
     }
@@ -161,6 +161,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         CALL_THIS(fn10, argp, obj1, *s20, sum, 0x80u, s40, 0, 0);
 
         *s54 = *s18;
+        m2 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
             uint32_t avt2 = *(uint32_t *)alloc;
@@ -215,6 +216,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         CALL_THIS(fn10, argp, obj1, *s20, *s24, 0x80u, s40, 0, 0);
 
         *s54 = *s18;
+        m2 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
             uint32_t avt2 = *(uint32_t *)alloc;

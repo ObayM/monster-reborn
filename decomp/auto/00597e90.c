@@ -5,7 +5,7 @@
 
 /* state machine step driven by the bit field at 0xa55ce8 */
 GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
-    uint8_t buf[0x300];
+    uint8_t buf[0x104];
     uint32_t v, r, t;
 
     v = (ST32 >> 5) & 0x3f;

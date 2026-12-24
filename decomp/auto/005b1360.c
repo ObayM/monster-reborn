@@ -8,7 +8,7 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, sub_5b1360_5b1360, (uint32_t param_1, int3
     uint32_t bestSub = (GAME_VAR(uint8_t, 0xa579aa) >> 3) & 7;
     uint32_t off = (pl & 1) * 0xd44;
     int32_t idx = 0;
-    uint32_t buf[4];
+    uint32_t buf[3];
     uint32_t *pp;
 
     if (GAME_VAR(uint8_t, 0xa55d68 + off) == 0)

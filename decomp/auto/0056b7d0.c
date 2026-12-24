@@ -2,7 +2,7 @@
 
 /* checks whether a card slot may be activated/used by player; signals reason code 0x10/0x13 to the UI on failure */
 GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate_56b7d0, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t buf[4];
+    uint32_t buf[3];
     uint32_t pl = p1 & 1;
     uint32_t idx = pl * 0x351 + p2 * 0x24;
     uint32_t w = GAME_VAR(uint32_t, 0xa55d74 + idx * 4);
