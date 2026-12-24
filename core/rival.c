@@ -486,7 +486,8 @@ HOST_SIG(rival_check_win, CONV_CDECL, uint32_t, (void));
 
 /* ---- test games ---- YGO_CPUS=1: the game's own CPU plays both sides. YGO_CHAOS=seed: nobody runs out of life points,
  * and cards in both hands keep turning into random others. YGO_EFFECTS=seed: nobody runs out either, and whenever the duel
- * is idle, one card's effect after the other goes on the list of those waiting to start */
+ * is idle, one card's effect after the other goes on the list of those waiting to start. YGO_EVENTS=seed: the same with
+ * the steps a duel is shown in (draw, summon, attack..), with values that are only more or less right */
 static uint32_t g_test;
 static uint32_t roll_test(uint32_t n) { g_test = g_test * 1103515245u + 12345; return (g_test >> 8) % n; }
 static uint32_t file_in_memory(uint32_t at) { return GAME_VAR(uint32_t, at + 8) + (GAME_VAR(uint8_t, at + 0x24) ? 4 : 0); }
@@ -515,22 +516,42 @@ static void start_effect(uint32_t which) {
     if (!roll_test(4)) e[2] = roll_test(256) << 5;
     if (CALL_CDECL(0x59dd90, (uint32_t)(uintptr_t)e, 0, 0) || !roll_test(8)) GAME_VAR(uint16_t, 0xa55c84) = 1;
 }
+/* the steps no other test game gets to; the first ones want a place on the table, the others a card, or a place and a card */
+static const uint8_t g_places[] = { 0x7a, 0x58, 0x59, 0x5a, 0xe8, 0xe9, 0xb5, 0x84, 0x38, 0x78, 0x7b, 0x81, 0x82, 0x85, 0x8a, 0x8d, 0xa2, 0x63, 0xd8,
+                                  0xc0, 0xc1, 0xc3, 0xc4, 0xc5, 0xcc, 0xcd, 0xb0, 0xa7, 0x4d, 0x05, 0x06, 0x07 };
+static const uint8_t g_cards[] = { 0x64, 0x65, 0x66, 0x67, 0x68, 0xd0, 0xd1, 0x6a, 0x6b, 0xdc, 0xdd, 0xde, 0xd2, 0xd3, 0xd4, 0xd7, 0xc2, 0xcb, 0x7d, 0x7e, 0x71, 0x77, 0xa6 };
+#define EVENTS (sizeof g_places + sizeof g_cards)
+static void start_event(uint32_t which) {
+    uint32_t code, player = roll_test(2), hand = SIDE0 + player * SIDE_SIZE, n = GAME_VAR(uint8_t, hand + 4);
+    uint32_t card = n && n < 80 && roll_test(2) ? GAME_VAR(uint32_t, hand + 0x6d0 + roll_test(n) * 4) & 0xfff : 1 + roll_test(ALL_CARDS - 1), at = roll_test(3) ? roll_test(5) : roll_test(11), a = at, b = roll_test(4) ? roll_test(2) : roll_test(5), c = roll_test(4) ? 0 : roll_test(3);
+    if (which < sizeof g_places) code = g_places[which];
+    else { code = g_cards[which - sizeof g_places]; if (code == 0x71 || code == 0x77 || code == 0xa6) b = card; else a = card, b = at; }
+    code |= player << 15;
+    ylog("event %04x %x %x %x", code, a, b, c);
+    CALL_CDECL(0x5b9170, code, a, b, c);
+}
 void duel_test(void) {
-    static int cpus = -1, chaos, effects; static uint32_t next, which, began;
+    static int cpus = -1, chaos, effects, events; static uint32_t next, which, began;
     if (cpus < 0) {
-        cpus = getenv("YGO_CPUS") != NULL; chaos = getenv("YGO_CHAOS") != NULL; effects = getenv("YGO_EFFECTS") != NULL;
-        if (chaos || effects) { which = atoi(getenv(effects ? "YGO_EFFECTS" : "YGO_CHAOS")); g_test = which * 2 + 1; which = which * 97 % EFFECTS; }
+        cpus = getenv("YGO_CPUS") != NULL; chaos = getenv("YGO_CHAOS") != NULL; effects = getenv("YGO_EFFECTS") != NULL; events = getenv("YGO_EVENTS") != NULL;
+        if (chaos || effects || events) { which = atoi(getenv(events ? "YGO_EVENTS" : effects ? "YGO_EFFECTS" : "YGO_CHAOS")); g_test = which * 2 + 1; which = which * 97 % (events ? EVENTS : EFFECTS); }
     }
-    if (!(cpus || chaos || effects) || !GAME_VAR(uint16_t, SIDE0) || !GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE)) return;
+    if (!(cpus || chaos || effects || events) || !GAME_VAR(uint16_t, SIDE0) || !GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE)) return;
     if (cpus) DUEL |= 6;
-    if (!(chaos || effects)) return;
+    if (!(chaos || effects || events)) return;
     for (int p = 0; p < 2; p++) if (GAME_VAR(uint16_t, SIDE0 + p * SIDE_SIZE) < 4000) GAME_VAR(uint16_t, SIDE0 + p * SIDE_SIZE) = 8000;
     if (now_ms() < next || !(GAME_VAR(uint8_t, 0x5f24b0) & 1) || !(GAME_VAR(uint8_t, 0x5f2478) & 1)) return;
     if (chaos) for (uint32_t side = 0; side < 2; side++) {
         uint32_t card = 1 + roll_test(ALL_CARDS - 1), race = card_prop(card) >> 20 & 31, fusion = race < 21 && (card_prop(card) >> 18 & 3) == 2;
         if (race && race < 23 && !fusion) set_hand(side, card);
     }
-    if (effects) {
+    if (events) {
+        if (EVENTS_LEFT || PROMPT_SET || GAME_VAR(uint16_t, 0xa5780e) >> 8) {
+            if (now_ms() - began < 15000) return;   /* waits for something that never comes */
+            GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000; EVENTS_LEFT = 0; PROMPT_SET = 0; GAME_VAR(uint16_t, 0xa5780e) &= 0xff;
+        }
+        start_event(which); which = (which + 1) % EVENTS; began = now_ms();
+    } else if (effects) {
         if (GAME_VAR(uint16_t, 0xa55c84) || GAME_VAR(uint8_t, 0xa55c86) & 1 || GAME_VAR(uint8_t, 0xa55c88) & 1) {
             if (now_ms() - began < 20000) return;   /* asks for something that isn't there */
             GAME_VAR(uint16_t, 0xa55c80) = GAME_VAR(uint16_t, 0xa55c84) = 0; GAME_VAR(uint16_t, 0xa55c86) &= ~1; GAME_VAR(uint16_t, 0xa55c88) &= ~1; PROMPT_SET = 0;
@@ -538,7 +559,7 @@ void duel_test(void) {
         if (EVENTS_LEFT || PROMPT_SET) return;
         start_effect(which); which = (which + 1) % EFFECTS; began = now_ms();
     }
-    next = now_ms() + (effects ? 500 : 1500);
+    next = now_ms() + (effects || events ? 500 : 1500);
 }
 
 /* ---- patching ---- (thunk_of, since hook_stub addresses depend on how many functions are hooked) */
@@ -594,6 +615,7 @@ int rival_patches(uint32_t addr) {
     return 0;
 }
 void rival_init(void) {
+    if (getenv("YGO_PROCESSOR")) GAME_VAR(uint32_t, 0x5f351c) = atoi(getenv("YGO_PROCESSOR"));   /* 1..3: from before 1997, with drawing code of its own */
     if (getenv("YGO_RIVAL_RANDOM")) g_random = atoi(getenv("YGO_RIVAL_RANDOM"));
     if (!(g_dir = getenv("YGO_RIVAL")) || !*g_dir) g_dir = g_random ? "random moves" : NULL;
     if (!g_dir) return;
