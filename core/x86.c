@@ -11,34 +11,7 @@ int g_interp;
 static _Thread_local struct cpu *t_cpu;
 static _Thread_local uint32_t t_args;   /* where the running host function's stack arguments are */
 
-/* Hot inner loops of game functions not decompiled yet, run natively under the interpreter. Each one
- * must leave registers, memory and flags exactly as the original loop does, and set eip to its exit. */
-static void loop_4adb27(struct cpu *c) {      /* blitter row copy, 16 bytes per pass */
-    uint32_t s = c->r[EAX], d = c->r[ECX], n = c->r[ESI], v = c->r[EDX];
-    do { for (int i = 0; i < 16; i += 4) { v = rd32(s + i); wr32(d + i, v); } s += 16; d += 16; } while (--n);
-    c->r[EAX] = s; c->r[ECX] = d; c->r[ESI] = 0; c->r[EDX] = v;
-    setlazy(c, L_DEC, 1, 1, 0, 4); c->lcf = d < 16;
-    c->eip = 0x4adb46;
-}
-/* 8 calls per pass to Pixel16_Blend (0x4cbde0); only with that function decompiled, since the
- * register state left behind is the one after a host call */
-static void (__attribute__((thiscall)) *g_blend16)(uint32_t dst, uint32_t src);
-static void loop_4cb904(struct cpu *c) {
-    uint32_t sp = c->r[ESP], n = rd32(sp + 0x14), dst = c->r[EBP], src = c->r[EBX];
-    do { for (int k = 0; k < 8; k++) g_blend16(dst + 2 * k, src + 4 * k); dst += 16; src += 32; } while (--n);
-    wr32(sp - 4, src - 32 + 0x1c); wr32(sp - 8, 0x4cb95c);
-    wr32(sp + 0x14, 0);
-    c->r[EBP] = dst; c->r[ESI] = dst + 4; c->r[EBX] = src; c->r[EDI] = src + 8;
-    c->r[EAX] = c->r[ECX] = c->r[EDX] = 0;
-    setlazy(c, L_DEC, 1, 1, 0, 4); c->lcf = src + 8 < 0x20;
-    c->eip = 0x4cb973;
-}
-static const struct { uint32_t at; void (*fn)(struct cpu *); } g_loops[] = {
-    { 0x4adb27, loop_4adb27 },
-    { 0x4cb904, loop_4cb904 },
-};
-
-/* Ahead-of-time translated game functions (tools/aot, linked in when built). The interpreter enters one
+/* Ahead-of-time translated game functions (tools/aot, linked in with AOT=1). The interpreter enters one
  * through a pseudo-instruction (0xd6) cached at its entry point; the translated code calls back into
  * aot_call/aot_finish/aot_step below for whatever it does not handle itself. */
 __attribute__((weak)) struct aot_table aot_table;
@@ -52,8 +25,6 @@ static int aot_find(uint32_t a) {
 static int decode(uint32_t eip, struct dins *d) {
     int f;
     if (g_aot && (f = aot_find(eip)) >= 0 && aot_table.on[f]) { memset(d, 0, sizeof *d); d->op = 0xd6; d->imm = f; return 0; }
-    for (unsigned i = 0; i < sizeof g_loops / sizeof *g_loops; i++)
-        if (g_loops[i].at == eip && (g_loops[i].fn != loop_4cb904 || (g_blend16 = hook_fn(0x4cbde0)))) { memset(d, 0, sizeof *d); d->op = 0xf1; d->imm = i; return 0; }
     return x86_decode(eip, d);
 }
 
@@ -756,7 +727,6 @@ HOT void exec(struct cpu *c, const struct dins *d) {
     case 0xe8: push(c, c->eip); c->eip += d->imm; break;
     case 0xe9: c->eip += d->imm; break;
     case 0xeb: c->eip += (int8_t)d->imm; break;
-    case 0xf1: g_loops[d->imm].fn(c); break;
     case 0xd6: aot_table.fn[d->imm](c); break;
     case 0xf4: bad(c, "hlt");
     case 0xf5: c->fl = flags(c) ^ CF; break;
@@ -825,7 +795,7 @@ HOT void step(struct cpu *c) { exec(c, fetch(c->eip)); }
 void aot_step(struct cpu *c) {
     const struct dins *d = fetch(c->eip);
     struct dins raw;
-    if (d->op == 0xd6 || d->op == 0xf1) { if (x86_decode(c->eip, &raw)) bad_at(c->eip, "undecodable instruction"); d = &raw; }
+    if (d->op == 0xd6) { if (x86_decode(c->eip, &raw)) bad_at(c->eip, "undecodable instruction"); d = &raw; }
     exec(c, d);
 }
 /* a call from translated code to code that is not (or a function pointer): run it until it returns */
