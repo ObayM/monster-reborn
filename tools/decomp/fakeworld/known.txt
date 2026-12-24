@@ -1,0 +1,54 @@
+48178c 4 ff  # only the low byte of the glow's strength is set
+40b7cf 1 0 # card type past the 9-row table, junk
+40b7cf 2 0 # same
+40b7cf 4 0 # same
+48cbf8 1 0 # a side other than 0 and 1
+49018b 1 ff # a flag byte
+5b5508 1 ffff # a card id in 16 bits
+58194c 0 ffff # 16 bits
+439d12 1 ffff # the rest of a byte's register
+439d2c 1 ffff # same
+4af70d 2 0 # an unused tag
+4af85d 0 0 # an unused tag
+4af8b6 0 0 # an unused tag
+4af91c 0 0 # an unused tag
+4af91c 2 0 # an unused tag
+4af982 0 0 # an unused tag
+4af982 2 0 # an unused tag
+4af9db 0 0 # an unused tag
+4afa34 0 0 # an unused tag
+4afa8d 0 0 # an unused tag
+4afaf9 0 0 # an unused tag
+4afb52 0 0 # an unused tag
+4afbb8 0 0 # an unused tag
+4afbb8 2 0 # an unused tag
+4afc1e 0 0 # an unused tag
+4afc1e 2 0 # an unused tag
+4afc77 0 0 # an unused tag
+4afcd0 0 0 # an unused tag
+4afd29 0 0 # an unused tag
+4afd82 0 0 # an unused tag
+4afe86 2 0 # an unused tag
+4afedf 2 0 # an unused tag
+4b00c7 2 0 # an unused tag
+4b0120 2 0 # an unused tag
+4b0354 2 0 # an unused tag
+4b03ad 2 0 # an unused tag
+4b0679 2 0 # an unused tag
+4b06d2 2 0 # an unused tag
+4b099e 2 0 # an unused tag
+4b09f7 2 0 # an unused tag
+4b0cc3 2 0 # an unused tag
+4b0d1c 2 0 # an unused tag
+598723 3 ffff # 16 bits of a type
+566a1a 6 0 # a width nobody sets
+566a1a 7 0 # leftover stack in a struct
+566ae3 2 0 # same
+57ebbd 0 ffff # 16 bits
+57ebcc 0 ffff # 16 bits
+584807 1 ffff # 16 bits
+58ce73 1 ffff # 16 bits
+4831de 0 ffffffff # a size made from an address of the stack
+48ab52 2 0 # the length of a string nobody filled
+446105 2 0 # a fourth column, there are three
+44605c 2 0 # same
