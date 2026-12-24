@@ -130,7 +130,7 @@ GAME_FN(0x442420, THISCALL, uint32_t, sub_442420, (uint32_t self, uint32_t child
     int32_t half = (int32_t)v48 / 2;
     uint32_t x = xbase - (uint32_t)half;
 
-    uint32_t ret2 = CALL_THIS(Vfn_442420(obj174, 8), obj174, x, ybase, 0, 0, 0);
-    uint32_t ret3 = CALL_THIS(Rd32_442420(p2vt_final + 0x4c), child, ret2);
+    uint32_t ret2 = CALL_THIS(Vfn_442420(obj174, 8), obj174);
+    uint32_t ret3 = CALL_THIS(Rd32_442420(p2vt_final + 0x4c), child, ret2, x, ybase, 0, 0, 0);
     return ret3;
 }

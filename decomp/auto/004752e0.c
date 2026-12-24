@@ -69,9 +69,9 @@ GAME_FN(0x4752e0, THISCALL, uint32_t, sub_4752e0, (uint8_t *self, uint8_t *arg1)
 
     arg1_vt = (uint8_t *)FIELD(uint32_t, arg1, 0);
     c_vt = (uint8_t *)FIELD(uint32_t, c, 0);
-    c_ret = CALL_THIS(FIELD(uint32_t, c_vt, 8), c, (uint32_t)q, (uint32_t)r, arr, 0, 0);
+    c_ret = CALL_THIS(FIELD(uint32_t, c_vt, 8), c);
 
-    CALL_THIS(FIELD(uint32_t, arg1_vt, 0x4c), arg1, c_ret);
+    CALL_THIS(FIELD(uint32_t, arg1_vt, 0x4c), arg1, c_ret, (uint32_t)q, (uint32_t)r, arr, 0, 0);
 
     vt = (uint8_t *)FIELD(uint32_t, d, 0);
     return CALL_THIS(FIELD(uint32_t, vt, 0x14), d, arg1);

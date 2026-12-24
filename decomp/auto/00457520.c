@@ -11,6 +11,7 @@ GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst)
     PICTURE_SIZE(pic, &w, &h);
     w /= FIELD(int, FIELD(uint32_t, self, 0x30), 4);
 
+    guest_shift(-4);
     for (int k = 0; k < FIELD(int, self, 0x14); k++) {
         int t = FIELD(int, self, 0x10) - k * 0x80, side = (FIELD(int, self, 0x18) >> (k & 31)) & 1;
         int ease = t >= 0 && t < 0x100 ? EASE(t - 0x80) >> 7 : 0;
@@ -106,4 +107,5 @@ GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst)
             }
         }
     }
+    guest_shift(4);
 }

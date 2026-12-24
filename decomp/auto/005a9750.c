@@ -14,7 +14,7 @@ GAME_FN(0x5a9750, CDECLCALL, uint32_t, sub_5a9750_5a9750, (uint32_t a1, uint32_t
         }
         {
             uint32_t id = CALL_CDECL(0x4022e0, a2) & 0xffff;
-            CALL_CDECL(0x40c940, a1, 6, id);
+            CALL_CDECL(0x40c940, a1, 6, id, a3 & 0xffff);
         }
     } else {
         uint32_t bits = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3;

@@ -64,8 +64,8 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
     vt = *(uint32_t *)esi;
     p = CALL_THIS(0x496c00, self);
     sz = (*(uint32_t *)(p + 8)) << 2;
-    buf = CALL_THIS(0x497810, self, sz);
-    r = CALL_THIS(((uint32_t *)vt)[3], esi, buf);
+    buf = CALL_THIS(0x497810, self);
+    r = CALL_THIS(((uint32_t *)vt)[3], esi, buf, sz);
     if (r == 0)
         return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 0);
 

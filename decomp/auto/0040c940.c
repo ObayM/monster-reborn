@@ -33,8 +33,8 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
     }
 
     if (param_2 == 6) {
-        uint32_t r = CALL_CDECL(0x00402460, param_3, param_4);
-        CALL_CDECL(0x005af5a0, param_1, r);
+        uint32_t r = CALL_CDECL(0x00402460, param_3);
+        CALL_CDECL(0x005af5a0, param_1, r, param_4);
         return;
     }
 
@@ -47,6 +47,6 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
         shifted = (uint32_t)(param_2 - 0x17);
     }
 
-    uint32_t r = CALL_CDECL(0x00402460, param_3, param_4, shifted);
-    CALL_CDECL(0x005afe10, param_1, r);
+    uint32_t r = CALL_CDECL(0x00402460, param_3);
+    CALL_CDECL(0x005afe10, param_1, r, param_4, shifted);
 }
