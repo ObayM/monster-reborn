@@ -151,8 +151,7 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
     }
 
     uint32_t idx5 = globalPlus5;
-    int32_t scaled1 = Div256Trunc((int32_t)(factor * (uint32_t)out28));
-    int32_t scaled2 = Div256Trunc((int32_t)(factor * (uint32_t)out2c));
+    int32_t scaled[2] = { Div256Trunc((int32_t)(factor * (uint32_t)out28)), Div256Trunc((int32_t)(factor * (uint32_t)out2c)) };
 
     mgr = *(void **)(self + 0x6c);
     CALL_THIS(VFunc(mgr, 0), mgr, &idx5);
@@ -161,12 +160,12 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
     base1 = *(uint8_t **)(self + 0x44);
     *(uint32_t *)(base1 + idx5 * 4u) = 0;
 
-    int32_t yFinal = 300 - Div2Trunc(scaled2);
+    int32_t yFinal = 300 - Div2Trunc(scaled[1]);
     yFinal -= scale;
-    int32_t xFinal = 400 - Div2Trunc(scaled1);
+    int32_t xFinal = 400 - Div2Trunc(scaled[0]);
 
     base2 = *(uint8_t **)(self + 0x7c);
     void *rec5 = *(void **)(base2 + idx5 * 8u + 4u);
     void *vt4 = *(void **)arg1;
-    CALL_THIS(VFuncAt(vt4, 0x48), arg1, rec5, xFinal, yFinal, arg3, 0, &scaled1, 0);
+    CALL_THIS(VFuncAt(vt4, 0x48), arg1, rec5, xFinal, yFinal, arg3, 0, scaled, 0);
 }
