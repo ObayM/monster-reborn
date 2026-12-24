@@ -1,12 +1,11 @@
 /* Software polygon drawing. The original has 67 copies of one routine (a texture mapped onto a convex polygon,
  * clipped to a rectangle), which only differ in the pixel formats and in what's done with each pixel. */
-#include "decomp.h"
+#include "pixels.h"
 
 #define FIX(v) ((uint32_t)(v) << 20)   /* 12.20 fixed point */
 #define INT(v) ((int32_t)(v) >> 20)
 #define HALF 0x80000u
 
-struct surface { int32_t unk0, base, pitch, clip[4]; };
 struct edge { int32_t x0, y0, x1, y1; };
 struct side { struct edge *xy, *uv; int n, i; uint32_t x, u, v, dx, du, dv; };   /* the polygon's left or right side, and where on it we are */
 struct span { uint8_t *d; uint32_t src; int32_t pitch, n; uint32_t u, v, du, dv, key, alpha; };
@@ -132,48 +131,6 @@ static uint32_t draw(int src_size, int dst_size, void (*span)(struct span), cons
         return draw(S, D, span_##addr, src, dst, key, alpha, uv, xy, clip, flag, n); \
     }
 
-#define S16 (*(const uint16_t *)s)
-#define S32 (*(const uint32_t *)s)
-#define D16 (*(uint16_t *)d)
-#define D32 (*(uint32_t *)d)
-#define OPAQUE16 (S16 != (uint16_t)key)
-#define OPAQUE24 ((S32 ^ key) & 0xffffff)
-#define OPAQUE32 (S32 != key)
-
-/* tables: colour differences by opacity, two for 16-bit pixels by 4 bits of opacity, a * b / 256 and its counterpart, and one that adjusts opacity */
-#define DIFF_TABLE   0x60ef03
-#define TABLE_565    0x62ee04
-#define TABLE_555    0x82ee04
-#define MUL_TABLE    0xa2ee04
-#define INV_TABLE    0x5f6e04
-#define ALPHA_TABLE  0xa3ed04
-#define TAB8(t, i) GAME_VAR(uint8_t, (t) + (i))
-
-static inline void rgb(uint8_t *d, const uint8_t *s) { uint8_t r = s[0], g = s[1], b = s[2]; d[0] = r; d[1] = g; d[2] = b; }
-static inline void bgr(uint8_t *d, const uint8_t *s) { uint8_t r = s[0], g = s[1], b = s[2]; d[0] = b; d[1] = g; d[2] = r; }
-
-static inline void mix(uint8_t *d, uint8_t s, uint32_t a) { *d += TAB8(DIFF_TABLE, (a << 9) + s - *d); }
-/* channel c first; from and to in the same order, or swapped */
-static inline void mix_rgb(uint8_t *d, const uint8_t *s, uint32_t a, int c) { mix(d + c, s[c], a); mix(d + 1, s[1], a); mix(d + 2 - c, s[2 - c], a); }
-static inline void mix_bgr(uint8_t *d, const uint8_t *s, uint32_t a, int c) { mix(d + c, s[2 - c], a); mix(d + 1, s[1], a); mix(d + 2 - c, s[c], a); }
-
-static inline uint16_t mix16(uint32_t table, uint16_t s, uint16_t d, uint32_t a) {
-    return GAME_VAR(uint16_t, table + ((a ^ 0xf0000) + d) * 2) + GAME_VAR(uint16_t, table + (a + s) * 2);
-}
-static inline uint8_t mix_part(uint8_t s, uint8_t d, uint8_t a) { return TAB8(MUL_TABLE, s + a) + TAB8(INV_TABLE, d + a); }
-static inline uint16_t mix565(uint16_t s, uint16_t d, uint8_t a) {
-    uint8_t r = mix_part(s >> 8 & 0xf8, d >> 8 & 0xf8, a) & 0xf8, g = mix_part(s >> 3 & 0xfc, d >> 3 & 0xfc, a) & 0xfc, b = mix_part(s << 3, d << 3, a) >> 3;
-    return r << 8 | g << 3 | b;
-}
-static inline uint16_t mix555(uint16_t s, uint16_t d, uint8_t a) {
-    uint8_t r = mix_part(s >> 7 & 0xf8, d >> 7 & 0xf8, a) & 0xf8, g = mix_part(s >> 2 & 0xf8, d >> 2 & 0xf8, a) & 0xf8, b = mix_part(s << 3, d << 3, a) >> 3;
-    return r << 7 | g << 2 | b;
-}
-
-/* how opaque a pixel is: from its own alpha and the polygon's */
-#define ALPHA_OF(own) TAB8(MUL_TABLE, ((own) << 8) + alpha)
-#define ALPHA TAB8(ALPHA_TABLE, alpha)
-
 POLY_MIX(0x424fc0, 4, 2, if (OPAQUE16) D16 = mix16(TABLE_555, S16, D16, (TAB8(MUL_TABLE, (s[2] << 4) + (alpha << 8)) & 0xf0) << 12))
 POLY_MIX(0x425ca0, 4, 3, if (OPAQUE24) mix_rgb(d, s, ALPHA_OF(s[3]), 2))
 POLY_MIX(0x4269c0, 4, 3, if (OPAQUE24) mix_rgb(d, s, ALPHA_OF(s[3]), 0))
@@ -244,10 +201,6 @@ POLY(0x540010, 4, 4, D16 = S16; d[2] = s[2])
 
 /* any surface onto any other: locks both, and picks the routine for their pixel formats. 0 when drawn, 1 if one can't be locked,
  * 2 if there's no routine for the two formats */
-struct object { uint32_t vtable, unk4, unk8; struct surface s; uint8_t unk28[0x4c]; uint32_t format; };
-_Static_assert(offsetof(struct object, s) == 0xc && offsetof(struct object, format) == 0x74, "object");
-
-enum { RGB565 = 3, RGB555, RGB24, BGR24, RGB32, BGR32, ALPHA565 = 10, ALPHA555, RGBA32, BGRA32 };
 struct routine { uint8_t dst, src; uint32_t fn, copy_key; };
 static const struct routine copies[] = {
     { RGB555, ALPHA555, 0x520e00 }, { RGB24, RGBA32, 0x521ae0 }, { BGR24, BGRA32, 0x5227e0 }, { RGB32, RGBA32, 0x5234e0 }, { BGR32, BGRA32, 0x5241e0 },
@@ -271,15 +224,6 @@ static const struct routine *find(const struct routine *r, const struct object *
     while (r->fn && (r->dst != dst->format || r->src != src->format)) r++;
     return r;
 }
-static int lock(struct object *dst, struct object *src) {
-    if (CALL_THIS(0x4ac200, dst)) return 0;
-    if (!CALL_THIS(0x4ac200, src)) return 1;
-    CALL_THIS(0x4ac2b0, dst);
-    return 0;
-}
-static uint32_t unlock(struct object *dst, struct object *src, uint32_t result) { CALL_THIS(0x4ac2b0, src); CALL_THIS(0x4ac2b0, dst); return result; }
-static uint32_t color_key(struct object *src) { return CALL_THIS(GAME_VAR(uint32_t, src->vtable + 0x74), src); }
-
 GAME_FN(0x4cbde0, THISCALL, uint16_t *, Pixel565_Mix, (uint16_t *d, const uint8_t *s)) {
     *d = mix16(TABLE_565, S16, *d, s[2] << 16);
     return d;
