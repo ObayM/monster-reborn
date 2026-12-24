@@ -2,7 +2,7 @@
 
 /* CRT code-page setup (setSBCS-style): rebuilds the single-byte ctype/case tables for the current code page */
 GAME_FN(0x5c8edb, CDECLCALL, uint32_t, SetMbcpTables_5c8edb, (void)) {
-    uint8_t cpinfo[0x12];
+    uint8_t cpinfo[0x14];
     uint32_t ret;
     uint16_t *tab14;   /* ebp-0x10 */
     uint16_t *tab10;   /* ebp-0x0c */

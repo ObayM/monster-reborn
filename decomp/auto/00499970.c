@@ -31,12 +31,11 @@ GAME_FN(0x499970, THISCALL, uint32_t, BlitScaled_499970,
     uint32_t src;
     uint32_t dst;
 
+    arg1p = (uint8_t *)arg1;
+    base = (uint8_t *)FIELD(uint32_t, arg1p, 8);
     if (CALL_THIS(0x4978d0, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
-
-    arg1p = (uint8_t *)arg1;
-    base = (uint8_t *)FIELD(uint32_t, arg1p, 8);
 
     width = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);
     height = FIELD(uint32_t, self, 0x84) - FIELD(uint32_t, self, 0x7c);

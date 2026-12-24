@@ -30,3 +30,10 @@ gfx_fill * # same
 gfx_mmx * # same
 gfx_poly * # same
 wipes * # same
+43fd20 * # output nobody filled in
+4584c0 * # made up vtable that happens to equal a division helper
+494ad0 * # made up vtable that happens to equal a division helper
+46bae0 * # overwrites a constant string
+4762b0 * # both sides are stack addresses
+5c8edb STORED # reads the part of cpinfo the made up call left alone
+5c8edb STORED~ # same

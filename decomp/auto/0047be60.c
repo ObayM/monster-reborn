@@ -35,7 +35,7 @@ GAME_FN(0x47be60, THISCALL, uint32_t, Vec_AssignBlock_47be60, (uint8_t *self)) {
             size_ebx = CALL_THIS(0x44ee10, ebx);
             uint32_t cap = CALL_THIS(0x45bb00, esi);
             if (size_ebx > cap) {
-                CALL_STD(0x45c9d0, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 0xc));
+                CALL_STD(0x45c9d0, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
                 CALL_CDECL(0x54a2d0, FIELD(uint32_t, esi, 4));
                 uint32_t n = CALL_THIS(0x44ee10, ebx);
                 if ((int32_t)n < 0) n = 0;
