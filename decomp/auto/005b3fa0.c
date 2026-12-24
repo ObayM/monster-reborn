@@ -217,7 +217,7 @@ L44ef:
         goto L456a;
     if (CALL_CDECL(0x59dc50, (uint32_t)s, bit, edi) == 0)
         goto L456a;
-    CALL_CDECL(0x592a90, (uint32_t)s, bit, edi);
+    CALL_CDECL(0x592a90, (uint32_t)s, s[2] & 1u, edi);
     return 1;
 
 L4456:
@@ -230,7 +230,7 @@ L4456:
         goto L456a;
     if (CALL_CDECL(0x59dc50, (uint32_t)s, bit, edi) == 0)
         goto L456a;
-    CALL_CDECL(0x592a90, (uint32_t)s, bit, edi);
+    CALL_CDECL(0x592a90, (uint32_t)s, s[2] & 1u, edi);
     return 1;
 
 L456a:
@@ -249,7 +249,7 @@ L4582:
         goto L4316;
     if (CALL_CDECL(0x59dc50, (uint32_t)s, player, edi) == 0)
         goto L4316;
-    CALL_CDECL(0x592a90, (uint32_t)s, player, edi);
+    CALL_CDECL(0x592a90, (uint32_t)s, 1 - (s[2] & 1u), edi);
     return 1;
 
 L460e:

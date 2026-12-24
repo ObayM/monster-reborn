@@ -16,15 +16,12 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
     }
 
     for (i = 0; i < 5; i++) {
-        uint32_t bit = (uint32_t)(FIELD(uint8_t, card, 2) & 1u);
-        uint32_t dir = 1u - bit;
-
-        if (CALL_CDECL(0x59dc50, (uint32_t)card, dir, (uint32_t)i) == 0u) {
+        if (CALL_CDECL(0x59dc50, (uint32_t)card, 1u - (FIELD(uint8_t, card, 2) & 1u), (uint32_t)i) == 0u) {
             continue;
         }
 
         {
-            int32_t v = (int32_t)CALL_CDECL(0x56f690, dir, (uint32_t)i);
+            int32_t v = (int32_t)CALL_CDECL(0x56f690, 1u - (FIELD(uint8_t, card, 2) & 1u), (uint32_t)i);
 
             if (v == best) {
                 count++;

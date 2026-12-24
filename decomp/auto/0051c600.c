@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-static void RemapPixel3(uint8_t *p, uint32_t edx_val, uint8_t *table)
+static void RemapPixel3(uint8_t *p, uint8_t *table)
 {
     uint32_t t0 = table[p[0]];
     uint32_t t1 = table[p[1]];
     uint32_t t2 = table[p[2]];
-    CALL_FAST(0x4d9c90, p, edx_val, t0, t1, t2);
+    CALL_THIS(0x4d9c90, p, t0, t1, t2);
 }
 
 /* Remaps the pixels of the clamped rectangle through a 256-byte table selected by pal_id */
@@ -48,14 +48,14 @@ GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect_51c600,
             int32_t gi = groups;
             uint8_t *q = p;
             do {
-                RemapPixel3(q, (uint32_t)table[q[1]], table);
-                RemapPixel3(q + 3, (uint32_t)q[3], table);
-                RemapPixel3(q + 6, (uint32_t)q[6], table);
-                RemapPixel3(q + 9, (uint32_t)q[9], table);
-                RemapPixel3(q + 12, (uint32_t)q[12], table);
-                RemapPixel3(q + 15, (uint32_t)q[15], table);
-                RemapPixel3(q + 18, (uint32_t)q[18], table);
-                RemapPixel3(q + 21, (uint32_t)q[21], table);
+                RemapPixel3(q, table);
+                RemapPixel3(q + 3, table);
+                RemapPixel3(q + 6, table);
+                RemapPixel3(q + 9, table);
+                RemapPixel3(q + 12, table);
+                RemapPixel3(q + 15, table);
+                RemapPixel3(q + 18, table);
+                RemapPixel3(q + 21, table);
                 q += 24;
             } while (--gi != 0);
             p = q;
