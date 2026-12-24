@@ -4,6 +4,7 @@ address	kind	what
 00589494	part	second half of 00589480
 00597699	part	a switch case of 005975c0
 005a9bbd	part	a switch case of 005a9b50
+005c3ed1	part	the __finally block of 005c3e67
 005c1ee0	data	DirectInput's table of 256 keys
 005c323a	asm	exceptions: jumps to the code after a catch, with that function's stack
 005c326e	asm	exceptions: calls a member function whose address is on the stack

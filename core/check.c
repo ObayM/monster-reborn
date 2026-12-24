@@ -6,6 +6,8 @@
 #include "win.h"
 #include "../decomp/decomp.h"
 #include "solve.h"
+int g_checking; static uint32_t g_step;   /* YGO_CHECK_ALL=N: every one of the first 3N calls */
+#ifdef __i386__
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -16,14 +18,10 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
-#ifdef __i386__
 #include <ucontext.h>
-#endif
 #undef calloc   /* tables stay out of the hashed game heap */
 #define calloc(a, b) mmap(NULL, (a) * (b), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)
 
-int g_checking; static uint32_t g_step;   /* YGO_CHECK_ALL=N: every one of the first 3N calls */
-#ifdef __i386__
 struct fn { const struct ygo_hook *h; uint32_t orig, c, calls, next; int nargs, isvoid, checked, bad, eax, conv, import; uint32_t mask; struct cold *cold; };
 static struct fn *g_fn; static int g_nfn, g_max, g_child;
 struct rec { struct fn *f; uint32_t ret, esp, call; pid_t pid; int set; uint32_t eax; };

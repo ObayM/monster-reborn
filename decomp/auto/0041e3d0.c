@@ -8,13 +8,12 @@ static inline uint8_t Hit_41e3d0(uint32_t obj, uint32_t a, uint32_t b) {
 
 GAME_FN(0x41e3d0, THISCALL, void, sub_41e3d0, (uint32_t self, uint32_t p2, int32_t p3)) {
     int32_t a, thr, x;
-    uint32_t sel, base, obj, i, edx_val;
+    uint32_t sel, base, obj, i, y;
     int32_t n;
 
-    CALL_CDECL(0x45c280, GAME_VAR(uint32_t, 0xa54e5c) & 1, 0xd, 0);
-    __asm__ __volatile__("" : "=d"(edx_val));
+    y = CALL_CDECL64(0x45c280, GAME_VAR(uint32_t, 0xa54e5c) & 1, 0xd, 0) >> 32;
     a = GAME_VAR(int32_t, 0x5f3008);
-    thr = (a / 2) + (int32_t)edx_val;
+    thr = (a / 2) + (int32_t)y;
     if (p3 < 300) {
         sel = (uint32_t)((uint8_t)~GAME_VAR(uint8_t, 0xa54e5c)) & 1;
         x = 600 - p3;
