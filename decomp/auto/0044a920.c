@@ -11,7 +11,7 @@ GAME_FN(0x44a920, THISCALL, uint32_t, sub_44a920_44a920, (uint8_t *self, int32_t
     obj[1] = 0;
     obj[2] = 0;
     obj[3] = 0;
-    CALL_THIS(0x403f40, obj, &p3, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL_THIS(0x403f40, obj, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, 0x5da354));
     res = CALL_THIS(0x55da10, self + 0x14, obj[0], obj[1], obj[2], obj[3]);
     FIELD(uint32_t, self, 0x88) = res;
     if (res == 0) {

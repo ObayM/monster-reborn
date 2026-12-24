@@ -35,7 +35,7 @@ GAME_FN(0x44a830, THISCALL, uint32_t, ParseCtx_Run_44a830,
     tmp[1] = 0;
     tmp[2] = 0;
     tmp[3] = 0;
-    CALL_THIS(0x403f40, tmp, &arg2, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL_THIS(0x403f40, tmp, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, 0x5da354));
 
     ret = CALL_THIS(0x55d970, esi, tmp[0], tmp[1], tmp[2], tmp[3]);
     CALL_THIS(0x55d890, esi);

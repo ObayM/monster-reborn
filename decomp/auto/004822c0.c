@@ -18,7 +18,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
     node[2] = nodeAddr;
     node[3] = nodeAddr;
 
-    CALL_THIS(0x403f40, obj + 4, (uint32_t)(uintptr_t)&p1, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL_THIS(0x403f40, obj + 4, (uint32_t)(uintptr_t)STACK_ARGS(uint32_t, 0), 0, GAME_VAR(uint32_t, 0x5da354));
 
     FIELD(uint32_t, node[1], 0) = p5;
 

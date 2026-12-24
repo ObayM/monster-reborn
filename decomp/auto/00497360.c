@@ -21,7 +21,7 @@ GAME_FN(0x497360, THISCALL, uint32_t, sub_497360, (uint32_t this_, uint32_t a1, 
     uint32_t local;
 
     CALL_THIS(0x540e20, obj);
-    if (CALL_THIS(0x543170, obj, &a1) != 0) {
+    if (CALL_THIS(0x543170, obj, STACK_ARGS(uint32_t, 0)) != 0) {
         CALL_THIS(0x540e80, obj);
         ReleaseStr_497360(a2);
         return 1;

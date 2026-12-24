@@ -9,7 +9,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
     uint32_t vt = FIELD(uint32_t, self, 0);
 
     CALL_THIS(FIELD(uint32_t, vt, 0xd8), self);
-    CALL_THIS(0x448b00, tmp, &a1);
+    CALL_THIS(0x448b00, tmp, STACK_ARGS(uint32_t, 0));
     result = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xdc), self, tmp[0], tmp[1], tmp[2], tmp[3], a5);
 
     if (result == 0) {
@@ -17,7 +17,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
         n = a3;
         if (npos < n) n = npos;
 
-        if ((uint32_t)mem == (uint32_t)&a1) {
+        if ((uint32_t)mem == (uint32_t)STACK_ARGS(uint32_t, 0)) {
             if (FIELD(uint32_t, mem, 8) < n) {
                 CALL_CDECL(0x5c1d02);
             }

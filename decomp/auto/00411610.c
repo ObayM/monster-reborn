@@ -12,7 +12,7 @@ _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && of
 /* assigns a by-value ref node from the argument area into this+0x70, then releases the temporary node */
 GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     /* the four arguments are the source node */
-    RefNode *s = (RefNode *)&a1;
+    RefNode *s = (RefNode *)STACK_ARGS(uint32_t, 0);
     RefNode *dst = (RefNode *)(uintptr_t)(self + 0x70);
     uint32_t obj;
     uint32_t nxt;

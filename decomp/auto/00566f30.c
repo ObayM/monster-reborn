@@ -18,7 +18,7 @@ static int cmpName_566f30(const uint8_t *s, uint32_t n, const char *lit) {
 
 /* checks whether a ref-counted string is a standard window class name (BUTTON/COMBOBOX/EDIT/LISTBOX/MDICLIENT/SCROLLBAR/STATIC), then releases it */
 GAME_FN(0x566f30, STDCALL, uint8_t, WndClass_IsStandard_566f30, (uint32_t a1, uint8_t *str, uint32_t len, uint32_t a4)) {
-    uint32_t *obj = &a1;   /* the by-value string, which the compares get as this */
+    uint32_t *obj = STACK_ARGS(uint32_t, 0);   /* the by-value string, which the compares get as this */
     uint32_t result, r;
 
     r = CALL_THIS(0x4796e0, obj, 0, obj[2], 0x5ecf04, strlen_566f30((const char *)0x5ecf04));

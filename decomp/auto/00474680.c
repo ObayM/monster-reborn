@@ -5,7 +5,7 @@ GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
         (uint8_t *self, uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3,
          uint32_t p4, uint32_t x, uint32_t y))
 {
-    uint32_t *name = &p1;   /* a by-value string: p1..p4 */
+    uint32_t *name = STACK_ARGS(uint32_t, 1);   /* a by-value string: p1..p4 */
     uint32_t byval[4], s30[4], s40[4];
     uint32_t a14, a18;
     int32_t width, height;

@@ -41,7 +41,7 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
     (void)arg4;
 
     CALL_THIS(0x540e20, (uint32_t)local);
-    CALL_THIS(0x543170, (uint32_t)local, (uint32_t)&arg1);
+    CALL_THIS(0x543170, (uint32_t)local, (uint32_t)STACK_ARGS(uint32_t, 0));
 
     obj = GAME_VAR(uint32_t, 0x5f6e00);
     vt = *(uint32_t *)obj;
@@ -50,16 +50,16 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
     vt = *(uint32_t *)esi;
     r = CALL_THIS(((uint32_t *)vt)[0], esi, (uint32_t)local);
     if (r != 0)
-        return abort_497080(local, esi, &arg1, 1);
+        return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 1);
 
     vt = *(uint32_t *)esi;
     r = CALL_THIS(((uint32_t *)vt)[1], esi, (uint32_t)&v14, (uint32_t)&v10);
     if (r != 0)
-        return abort_497080(local, esi, &arg1, 2);
+        return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 2);
 
     r = CALL_THIS(0x496ab0, self, v14, v10);
     if (r != 0)
-        return abort_497080(local, esi, &arg1, 3);
+        return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 3);
 
     vt = *(uint32_t *)esi;
     p = CALL_THIS(0x496c00, self);
@@ -67,7 +67,7 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
     buf = CALL_THIS(0x497810, self, sz);
     r = CALL_THIS(((uint32_t *)vt)[3], esi, buf);
     if (r == 0)
-        return abort_497080(local, esi, &arg1, 0);
+        return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 0);
 
     vt = *(uint32_t *)esi;
     r = CALL_THIS(0x496c90, self);

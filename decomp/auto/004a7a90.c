@@ -2,7 +2,7 @@
 
 /* constructs a temporary in its own argument slots, then either destroys it or links it into a doubly-linked list */
 GAME_FN(0x4a7a90, THISCALL, void, sub_4a7a90, (uint8_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
-    uint32_t *node = &a;
+    uint32_t *node = STACK_ARGS(uint32_t, 0);
 
     CALL_THIS(0x4a7f20, self, FIELD(uint32_t, self, 8), 1, node);
 

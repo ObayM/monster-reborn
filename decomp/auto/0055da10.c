@@ -6,7 +6,7 @@ GAME_FN(0x55da10, THISCALL, uint32_t, sub_55da10_55da10, (uint32_t self, uint32_
     uint32_t r;
     uint8_t c;
     CALL_THIS(0x540e20, (uint32_t)tmp);
-    r = CALL_THIS(0x543be0, (uint32_t)tmp, (uint32_t)&arg1, self + 4);
+    r = CALL_THIS(0x543be0, (uint32_t)tmp, (uint32_t)STACK_ARGS(uint32_t, 0), self + 4);
     CALL_THIS(0x540e80, (uint32_t)tmp);
     if (arg2 != 0) {
         c = arg2[-1];

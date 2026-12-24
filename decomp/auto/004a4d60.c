@@ -21,7 +21,7 @@ GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60_4a4d60,
     uint32_t data, size;
 
     CALL_THIS(0x540e20, stream);
-    CALL_THIS(0x543170, stream, &a0);
+    CALL_THIS(0x543170, stream, STACK_ARGS(uint32_t, 0));
 
     uint32_t g = GAME_VAR(uint32_t, 0x5f6e00);
     uint32_t dev = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, g, 0), 0), g);
@@ -59,6 +59,6 @@ GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60_4a4d60,
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0x18), dev, 1);
     }
     CALL_THIS(0x540e80, stream);
-    CALL_THIS(0x402850, &a0, 1);
+    CALL_THIS(0x402850, STACK_ARGS(uint32_t, 0), 1);
     return code;
 }

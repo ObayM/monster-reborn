@@ -17,13 +17,14 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary_482650,
         (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10))
 {
+    uint32_t *str = STACK_ARGS(uint32_t, 0);
     uint32_t temp[4];
     uint32_t out;
     uint32_t name;
     uint32_t status;
 
     out = (uint32_t)temp;
-    (void)CALL_THIS(0x448b00, temp, &a1);
+    (void)CALL_THIS(0x448b00, temp, str);
     (void)CALL_THIS(0x482440, self, temp[0], temp[1], temp[2], temp[3], &out);
 
     uint32_t name_arg = a6;
@@ -32,9 +33,7 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary_482650,
     status = CALL_STD(GAME_VAR(uint32_t, 0x5da00c), out, name, 0, 3, a9, a10);
 
     ReleaseRef_482650(a2);
-    *(volatile uint32_t *)&a2 = 0;
-    *(volatile uint32_t *)&a3 = 0;
-    *(volatile uint32_t *)&a4 = 0;
+    str[1] = str[2] = str[3] = 0;
 
     ReleaseRef_482650(name_arg);
 

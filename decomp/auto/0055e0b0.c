@@ -4,7 +4,7 @@
 GAME_FN(0x55e0b0, THISCALL, uint32_t, SharedRef_Assign_55e0b0,
         (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
     /* arg1..arg4 are a list node passed by value: table, object, next, prev */
-    volatile uint32_t *tmp = &arg1;
+    volatile uint32_t *tmp = STACK_ARGS(uint32_t, 0);
     volatile uint32_t *node = (uint32_t *)((uint8_t *)self + 0x28);
     uint32_t next;
     uint32_t obj;

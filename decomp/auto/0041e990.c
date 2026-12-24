@@ -2,7 +2,7 @@
 
 /* inserts a 16-byte temporary built in its argument slots, retags its first word, then destroys or relinks it */
 GAME_FN(0x41e990, THISCALL, void, sub_41e990, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    volatile uint32_t *slot = &a1;
+    volatile uint32_t *slot = STACK_ARGS(uint32_t, 0);
 
     CALL_THIS(0x41ea20, self, FIELD(uint32_t, self, 8), 1, (uint32_t)(uintptr_t)slot);
     slot[0] = 0x5da440;

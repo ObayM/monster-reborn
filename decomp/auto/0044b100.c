@@ -4,7 +4,7 @@
 GAME_FN(0x44b100, THISCALL, uint32_t, sub_44b100,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5))
 {
-    uint32_t *str = &arg1;   /* the by-value string */
+    uint32_t *str = STACK_ARGS(uint32_t, 0);   /* the by-value string */
     uint32_t copy[4];
     uint32_t edi;
 

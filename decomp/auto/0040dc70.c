@@ -10,7 +10,7 @@ struct SRef40dc70 {
 
 /* assigns a by-value shared ref argument into the ref at this+0x4c and drops the argument */
 GAME_FN(0x40dc70, THISCALL, void, sub_40dc70, (uint8_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
-    SRef40dc70 *tmp = (SRef40dc70 *)&a;   /* the by-value argument */
+    SRef40dc70 *tmp = (SRef40dc70 *)STACK_ARGS(uint32_t, 0);   /* the by-value argument */
     SRef40dc70 *dst = (SRef40dc70 *)(self + 0x4c);
     SRef40dc70 *next;
     uint32_t *obj;

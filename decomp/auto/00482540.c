@@ -18,10 +18,11 @@ GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
     uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7,
     uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11)) {
 
+    uint32_t *str = STACK_ARGS(uint32_t, 0);
     uint32_t tmp[4];
     uint32_t slot = (uint32_t)(uintptr_t)tmp;
 
-    CALL_THIS(0x448b00, tmp, &arg0);
+    CALL_THIS(0x448b00, tmp, str);
     CALL_THIS(0x482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &slot);
 
     uint32_t name = arg5;
@@ -33,9 +34,7 @@ GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
 
     ReleaseStringRef(arg1);
 
-    arg1 = 0;
-    arg2 = 0;
-    arg3 = 0;
+    str[1] = str[2] = str[3] = 0;
 
     ReleaseStringRef(name);
     ReleaseStringRef(data);

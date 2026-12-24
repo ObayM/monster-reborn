@@ -15,12 +15,12 @@ _Static_assert(offsetof(VecState, alloc) == 0x00 && offsetof(VecState, begin) ==
                offsetof(VecState, end) == 0x08 && offsetof(VecState, cap) == 0x0c &&
                offsetof(VecState, f10) == 0x10 && offsetof(VecState, f14) == 0x14, "VecState");
 
-GAME_FN(0x462d80, THISCALL, void, VecState_Assign_462d80,
+GAME_FN(0x462d80, THISCALL, uint32_t, VecState_Assign_462d80,
         (VecState *self, uint32_t alloc, char *first, char *last, uint32_t cap,
          uint32_t f10, uint32_t f14))
 {
     /* the six arguments are the source object, and callees may write to it */
-    VecState *src = (VecState *)&alloc;
+    VecState *src = (VecState *)STACK_ARGS(uint32_t, 0);
 
     if (self != src) {
         char *from = src->begin;
@@ -70,5 +70,5 @@ GAME_FN(0x462d80, THISCALL, void, VecState_Assign_462d80,
             CALL_CDECL(0x54a2d0, *(uint32_t *)(it + 4));
         }
     }
-    CALL_CDECL(0x54a2d0, src->begin);
+    return CALL_CDECL(0x54a2d0, src->begin);
 }

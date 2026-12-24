@@ -36,7 +36,7 @@ static uint32_t MulDiv1000_55e340(uint32_t n, uint32_t d) {
 /* CSound::Load - creates a DirectSound buffer for the sound and fills it */
 GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5)) {
     uint32_t sbase = self + 8;
-    uint32_t pstr = (uint32_t)&p2;
+    uint32_t pstr = (uint32_t)STACK_ARGS(uint32_t, 0);
     volatile uint32_t local_54 = 0;
     volatile uint32_t node;
     volatile uint32_t ptr1 = 0;

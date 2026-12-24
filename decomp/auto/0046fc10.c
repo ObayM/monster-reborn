@@ -3,7 +3,7 @@
 /* draws a string of digit glyphs (space = blank glyph, unknown = glyph 10) onto a surface; caches the value at +0xa8 and releases the refcounted string arg */
 GAME_FN(0x46fc10, THISCALL, void, sub_46fc10, (uint32_t self, uint32_t a1, uint32_t str, int32_t flag, uint32_t a4, int32_t val)) {
     if (val == FIELD(int32_t, self, 0xa8)) {
-        CALL_THIS(0x402850, (uint32_t)&a1, 1);
+        CALL_THIS(0x402850, (uint32_t)STACK_ARGS(uint32_t, 0), 1);
         return;
     }
     if (flag != 0) {

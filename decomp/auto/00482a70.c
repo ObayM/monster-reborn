@@ -18,12 +18,13 @@ GAME_FN(0x482a70, THISCALL, int32_t, RegKey_QueryValue_482a70,
         (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9))
 {
+    uint32_t *str = STACK_ARGS(uint32_t, 0);
     uint32_t tmp[4];
     uint32_t size = 4;
     uint32_t type = 4;
     uint32_t hkey = (uint32_t)(uintptr_t)tmp;
 
-    CALL_THIS(0x448b00, tmp, &a1);
+    CALL_THIS(0x448b00, tmp, str);
 
     CALL_THIS(0x482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
@@ -35,9 +36,7 @@ GAME_FN(0x482a70, THISCALL, int32_t, RegKey_QueryValue_482a70,
 
     Ref_DecRef_482a70(a2);
 
-    a2 = 0;
-    a3 = 0;
-    a4 = 0;
+    str[1] = str[2] = str[3] = 0;
 
     Ref_DecRef_482a70(name);
 

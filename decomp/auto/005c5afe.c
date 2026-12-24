@@ -18,5 +18,5 @@ GAME_FN(0x5c5afe, CDECLCALL, uint32_t, sub_5c5afe, (char *param_1, uint32_t para
     desc.end = param_1;
     desc.begin = param_1;
     desc.length = CALL_CDECL(0x5c6070, param_1);
-    return CALL_CDECL(0x5cbb67, &desc, param_2, &param_3);
+    return CALL_CDECL(0x5cbb67, &desc, param_2, STACK_ARGS(uint32_t, 2));
 }

@@ -16,7 +16,7 @@ GAME_FN(0x5450c0, CDECLCALL, void, Str_Format_5450c0, (uint32_t p1, const char *
     TmpStr s;
     uint32_t n, i;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da26c), buf, fmt, (uint32_t)((uint32_t *)&fmt + 1));
+    CALL_STD(GAME_VAR(uint32_t, 0x5da26c), buf, fmt, STACK_ARGS(uint32_t, 2));
     s.alloc = 0;
     n = 0;
     while (buf[n] != '\0') n++;

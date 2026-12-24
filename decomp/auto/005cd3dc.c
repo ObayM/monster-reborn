@@ -31,7 +31,7 @@ GAME_FN(0x5cd3dc, CDECLCALL, uint32_t, sub_5cd3dc,
     uint32_t result;
     uint32_t dst;
 
-    CALL_CDECL(0x5cd438, (uint32_t)inbuf, (uint32_t)&param1);
+    CALL_CDECL(0x5cd438, (uint32_t)inbuf, (uint32_t)STACK_ARGS(uint32_t, 0));
 
     d0 = (uint32_t)inbuf[0] | ((uint32_t)inbuf[1] << 8) |
          ((uint32_t)inbuf[2] << 16) | ((uint32_t)inbuf[3] << 24);

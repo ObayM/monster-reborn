@@ -17,7 +17,7 @@ static inline void frame_size(uint8_t *self, int *w, int *h, int *x, int *y)
 {
     int all_w = *w, all_h = *h, film_w = FIELD(int, self, 0x178), film_h = FIELD(int, self, 0x17c);
     if (self[0x12a]) {
-        long double wide = (long double)film_w / film_h * all_h;
+        x87 wide = (x87)film_w / film_h * all_h;
         if (wide > all_w) *h = film_h * all_w / film_w; else *w = (int)(int64_t)wide;
     }
     if (self[0x189]) *x = (all_w - *w) / 2, *y = (all_h - *h) / 2;

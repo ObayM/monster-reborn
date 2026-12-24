@@ -36,6 +36,7 @@ static void place(uint8_t *self, uint8_t *label)
 GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t kind, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3,
                                                        uint32_t b0, uint32_t b1, uint32_t b2, uint32_t b3, int x, int y))
 {
+    uint32_t *head_text = STACK_ARGS(uint32_t, 5);   /* the by-value string b0..b3 */
     uint8_t alloc[2];
     uint32_t frame[4], yes[4], no[4], sound[4];
     BEGIN_STRING(frame, alloc[1]);
@@ -127,8 +128,8 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     }
 
     uint8_t *heading = self + 0x288;
-    if (CALL_THIS(0x4796e0, &b0, 0, FIELD(uint32_t, &b0, 8), 0x5ebb00, __builtin_strlen((char *)0x5ebb00))) {
-        COPY(heading, &b0);
+    if (CALL_THIS(0x4796e0, head_text, 0, FIELD(uint32_t, head_text, 8), 0x5ebb00, __builtin_strlen((char *)0x5ebb00))) {
+        COPY(heading, head_text);
     } else {
         uint32_t found[4], key[4], section[4];
         BEGIN_STRING(found, alloc[0]);
@@ -245,5 +246,5 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     release((uint8_t *)yes[1]);
     release((uint8_t *)frame[1]);
     release((uint8_t *)a1);
-    release(FIELD(uint8_t *, &b0, 4));
+    release(FIELD(uint8_t *, head_text, 4));
 }

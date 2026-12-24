@@ -2,7 +2,7 @@
 
 /* constructor: initializes the object, links/unlinks the temp node built from its arguments */
 GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0, uint32_t a1, uint32_t *a2, uint32_t *a3)) {
-    volatile uint32_t *args = &a0;   /* a0..a3 are a list node passed by value, others point at it */
+    volatile uint32_t *args = STACK_ARGS(uint32_t, 0);   /* a0..a3 are a list node passed by value, others point at it */
     uint32_t *edi = self + 1;
     uint32_t *edx;
     int i;

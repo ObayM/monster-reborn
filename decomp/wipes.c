@@ -65,14 +65,14 @@ static int distance(int dx, int dy) { return TRUNC(sqrtl(dx * dx + dy * dy)); }
 WIPE(0x54de30, Wipe_Mirror) { for (int i = 0; i < w; i++) piece(p, i, 0, 1, h, w - 1 - i, 0, NULL); }
 
 /* a wave runs through the rows (or the columns) and makes them wider and narrower */
-#define WAVE(i, count, k) (COS((i) * 256 / (count) - 0x80) * 2 * (long double)(k) * 1.52587890625e-05 + 1.0)
+#define WAVE(i, count, k) (COS((i) * 256 / (count) - 0x80) * 2 * (x87)(k) * 1.52587890625e-05 + 1.0)
 
 WIPE(0x54e230, Wipe_WavyRows)
 {
     make_cosines(0xa52ed3, 0xa52ed2, 0x54e550);
     double k = (0x100 - t) * 0.00390625;
     for (int i = 0; i < h; i++) {
-        long double f = WAVE(i, h, k);
+        x87 f = WAVE(i, h, k);
         struct size size = { TRUNC(w * f), 1 };
         piece(p, 0, i, w, 1, -TRUNC((f - 1.0) * (w >> 1)), i, &size);
     }
@@ -83,7 +83,7 @@ WIPE(0x54e560, Wipe_WavyColumns)
     make_cosines(0xa52ed1, 0xa52ed0, 0x54e880);
     double k = (0x100 - t) * 0.00390625;
     for (int i = 0; i < w; i++) {
-        long double f = WAVE(i, w, k);
+        x87 f = WAVE(i, w, k);
         struct size size = { 1, TRUNC(h * f) };
         piece(p, i, 0, 1, h, i, -TRUNC((f - 1.0) * (h >> 1)), &size);
     }
@@ -341,7 +341,7 @@ GAME_FN(0x557b00, CDECLCALL, uint32_t, Wipe_WholeAndMark, (uint32_t dst, uint32_
 GAME_FN(0x55dcf0, THISCALL, uint32_t, Cosines_Init, (uint32_t self))
 {
     if (GAME_VAR(uint8_t, 0xa536e8)) return self;
-    for (int i = 0; i < 512; i++) COS(i) = TRUNC(cosl(i * 3.141592653589793L * 0.00390625L) * 65536.0L);
+    for (int i = 0; i < 512; i++) COS(i) = TRUNC(cosl((x87)i * 3.141592653589793 * 0.00390625) * 65536.0);
     GAME_VAR(uint8_t, 0xa536e8) = 1;
     return self;
 }

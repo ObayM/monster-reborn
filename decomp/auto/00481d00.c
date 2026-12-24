@@ -20,7 +20,7 @@ static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
 
 GAME_FN(0x481d00, THISCALL, uint32_t, sub_481d00, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t *s = self + 0x7c;
-    uint32_t *str = &a1;   /* the by-value string */
+    uint32_t *str = STACK_ARGS(uint32_t, 0);   /* the by-value string */
     uint32_t tmp[4];
     uint8_t ch;
     uint32_t pos, ret;

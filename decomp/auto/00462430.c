@@ -3,7 +3,7 @@
 /* builds a string, updates two timers, and passes a shared ref to a virtual method */
 GAME_FN(0x462430, THISCALL, void, sub_462430_462430, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
     /* a2..a5 are a list node passed by value: table, object, next, prev */
-    volatile uint32_t *node = &a2;
+    volatile uint32_t *node = STACK_ARGS(uint32_t, 1);
     uint32_t s1[4], s2[4], v[4];
     volatile uint32_t ref[4];
     uint8_t alloc;

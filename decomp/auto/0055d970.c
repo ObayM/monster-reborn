@@ -11,12 +11,12 @@ GAME_FN(0x55d970, THISCALL, uint32_t, Ref_AssignAndRelease_55d970,
     CALL_THIS(0x540e20, (uint32_t)guard);
 
     result = CALL_THIS(0x543ca0, (uint32_t)guard,
-                       (uint32_t)&arg1,
+                       (uint32_t)STACK_ARGS(uint32_t, 0),
                        self + 4);
 
     CALL_THIS(0x540e80, (uint32_t)guard);
 
-    release_ptr = ((volatile uint32_t *)&arg1)[1];
+    release_ptr = ((volatile uint32_t *)STACK_ARGS(uint32_t, 0))[1];
     if (release_ptr != 0) {
         uint8_t refcount = *(volatile uint8_t *)(release_ptr - 1);
 

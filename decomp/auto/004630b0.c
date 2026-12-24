@@ -35,7 +35,7 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
 {
     StringObj t1, t2, t3;
     StringObj *temp1 = &t1, *temp2 = &t2, *temp3 = &t3;
-    StringObj *argStr = (StringObj *)&arg0;   /* the by-value string */
+    StringObj *argStr = (StringObj *)STACK_ARGS(uint32_t, 0);   /* the by-value string */
 
     int32_t count;
     int32_t curIndex;

@@ -3,7 +3,18 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include <math.h>
 #include "../core/gcall.h"
+
+/* the FPU's own numbers. The game keeps it at double precision, so without one a double gives the same results */
+#ifdef __i386__
+typedef long double x87;
+#else
+typedef double x87;
+#define cosl cos
+#define sqrtl sqrt
+#define atan2l atan2
+#endif
 
 #define THISCALL __attribute__((thiscall))
 #define STDCALL  __attribute__((stdcall))
@@ -21,6 +32,8 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
 /* a slot of the original's own stack frame, off bytes above its esp right after the prologue. For code that
  * reads a slot it never wrote (MSVC's empty std::allocator byte): the value is whatever earlier calls left there */
 #define ORIG_STACK(type, off) (*(volatile type *)(uintptr_t)(guest_frame() + (off)))
+/* the stack arguments from number i on, in place, for structs passed by value */
+#define STACK_ARGS(type, i) ((type *)(uintptr_t)(guest_args() + 4 * (i)))
 /* a global of the original program, by address */
 #define GAME_VAR(type, addr) (*(type *)(uintptr_t)(addr))
 /* calls to game code (original or through function pointers) must go through these, so they also

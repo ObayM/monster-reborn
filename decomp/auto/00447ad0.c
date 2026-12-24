@@ -4,7 +4,7 @@
 GAME_FN(0x447ad0, THISCALL, void, SharedRef_Replace_447ad0,
         (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
-    uint32_t *ref = &arg1;
+    uint32_t *ref = STACK_ARGS(uint32_t, 0);
     uint32_t node = (uint32_t)self + 0x9c;
     uint32_t obj, next;
 

@@ -23,7 +23,7 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
     uint32_t n = (limit < len) ? limit : len;
     uint8_t *obj = self + 0x364;
 
-    if ((void *)obj == (void *)&stackArg0) {
+    if ((void *)obj == (void *)STACK_ARGS(uint32_t, 0)) {
         uint32_t rem;
         uint32_t cut;
 

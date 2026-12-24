@@ -17,12 +17,12 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, 
     uint32_t edi, ebp, r, p, q, res, t, c;
 
     if (FIELD(uint8_t, self, 0x48) == 0 && FIELD(uint32_t, self, 4) != 0) {
-        CALL_THIS(0x402850, P5498B0(&a1), 1);
+        CALL_THIS(0x402850, P5498B0(STACK_ARGS(uint32_t, 0)), 1);
         return 0;
     }
 
     CALL_THIS(0x540e20, P5498B0(f.reader));
-    r = CALL_THIS(0x543170, P5498B0(f.reader), P5498B0(&a1));
+    r = CALL_THIS(0x543170, P5498B0(f.reader), P5498B0(STACK_ARGS(uint32_t, 0)));
     if (r != 0) {
         goto error;
     }
@@ -107,6 +107,6 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile_5498b0, (uint8_t *self, 
 
 error:
     CALL_THIS(0x540e80, P5498B0(f.reader));
-    CALL_THIS(0x402850, P5498B0(&a1), 1);
+    CALL_THIS(0x402850, P5498B0(STACK_ARGS(uint32_t, 0)), 1);
     return 1;
 }
