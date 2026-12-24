@@ -26,9 +26,10 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
     if (edi != (uint32_t *)args) {
         CALL_THIS(*(uint32_t *)(edi[0] + 4), edi);
         if (args[2] != 0) {
+            uint32_t *p = (uint32_t *)args[3];
             edi[2] = (uint32_t)args;
-            edi[3] = args[3];
-            ((uint32_t *)args[3])[2] = (uint32_t)edi;
+            edi[3] = (uint32_t)p;
+            p[2] = (uint32_t)edi;
             args[3] = (uint32_t)edi;
         }
         edi[1] = args[1];
@@ -44,7 +45,7 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
             CALL_CDECL(0x54a2d0, args[1]);
         } else {
             edx[3] = args[3];
-            ((uint32_t *)args[3])[2] = (uint32_t)edx;
+            ((uint32_t *)args[3])[2] = args[2];
         }
     }
     return self;
