@@ -7,7 +7,7 @@ typedef struct { int x, dx, u, du, v, dv; } Edge_49f760;
 static inline int per_line_49f760(int v, int lines)
 {
     int64_t big = (uint64_t)(uint32_t)(v >> 31) << 32 | (uint32_t)((uint32_t)v << 20);
-    return (int)(int64_t)((long double)big / lines);
+    return (int)(int64_t)((x87)big / lines);
 }
 
 static void scale_49f760(Edge_49f760 *e, int lines)
@@ -123,8 +123,8 @@ GAME_FN(0x49f760, THISCALL, uint32_t, DrawQuad_49f760, (uint8_t *self, uint8_t *
             if (width < 0 || !n || row < top || row >= bottom) continue;
             uint32_t p = row + (start >> 18);
             if (n > 1) {
-                du = (int)(int64_t)((long double)(left.u - right.u) * 0x100000 / (width - less));
-                dv = (int)(int64_t)((long double)(left.v - right.v) * 0x100000 / (width - less));
+                du = (int)(int64_t)((x87)(left.u - right.u) * 0x100000 / (width - less));
+                dv = (int)(int64_t)((x87)(left.v - right.v) * 0x100000 / (width - less));
             }
             uint32_t end = p + n * 4;
             if (end > to) {

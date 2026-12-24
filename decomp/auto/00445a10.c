@@ -80,7 +80,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         if (t2 < 0x100) {
             int gw = CELL_W, gh = CELL_H, alpha = (t2 - 0x80) * 2;
             uint32_t pic = picture_445a10(WORDS, 0);
-            CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, cx - gw / 2, cy - gh / 2, alpha, 0, 0);
+            CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, cx - gw / 2, cy - gh / 2, alpha, 0, 0, 0);
         } else if (t1 <= 0x180) {
             int gw = CELL_W, gh = CELL_H;
             uint32_t pic = picture_445a10(WORDS, 0);

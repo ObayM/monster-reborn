@@ -51,7 +51,7 @@ GAME_FN(0x46b090, THISCALL, uint32_t, MoveCard_46b090, (uint8_t *self))
         int time = TIME += 8;
         if (time == 0x100) { X = TO_X; Y = TO_Y; FIELD(int, self, 0x7c) = FIELD(int, self, 0x38); MODE = 0; }
         else {
-            long double turn = FIELD(double, self, 0x30) * 256.0L / 3.141592653589793 + time * 2;
+            x87 turn = FIELD(double, self, 0x30) * 256.0 / 3.141592653589793 + time * 2;
             int far = COS(time / 2) * FIELD(int, self, 0x28) >> 16, c = COS(time / 2 - 0x80);
             FIELD(int, self, 0x28) = far;
             X = TO_X - (COS((int)(int64_t)turn) * far >> 16);

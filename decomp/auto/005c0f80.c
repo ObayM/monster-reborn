@@ -26,7 +26,7 @@ GAME_FN(0x5c0f80, CDECLCALL, uint8_t, SoundLength_5c0f80, (uint32_t *sound))
     while (*p != 0x20746d66) p = (const uint32_t *)((const uint8_t *)p + p[1] + 8);   /* fmt */
     int rate = p[4];
     while (*p != 0x61746164) p = (const uint32_t *)((const uint8_t *)p + p[1] + 8);   /* data */
-    GAME_VAR(uint32_t *, 0xa53894)[*sound] = (int)(int64_t)((long double)(int)p[1] / rate * GAME_VAR(float, 0x5dda98));
+    GAME_VAR(uint32_t *, 0xa53894)[*sound] = (int)(int64_t)((x87)(int)p[1] / rate * GAME_VAR(float, 0x5dda98));
     CALL_THIS(0x540e80, file);
     return 1;
 }
