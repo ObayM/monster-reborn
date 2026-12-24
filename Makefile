@@ -2,8 +2,8 @@ FONT_DIR ?= $(firstword $(wildcard /usr/share/fonts/truetype/liberation /usr/sha
 CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c) $(wildcard decomp/auto/*.c)
 GAME ?= /root/yugioh/lr2
 AOT_EXE ?= $(GAME)/Yugi Reborn - Normal.exe
-# translated game code (make aot), compiled per file so it can go in parallel
-AOT_SRC := $(wildcard build/aot/aot_*.c)
+# translated game code (make aot), only for running the original functions fast under the interpreter: build with AOT=1
+AOT_SRC := $(if $(AOT),$(wildcard build/aot/aot_*.c))
 AOT_O32 := $(AOT_SRC:build/aot/%.c=build/aot32/%.o)
 AOT_OW := $(AOT_SRC:build/aot/%.c=build/aotw/%.o)
 CFLAGS32 := -m32 -O1 -g -static -no-pie -fno-pie -Wl,-Ttext-segment=0x60000000 -msse2 -mfpmath=sse -pthread -mincoming-stack-boundary=2 -fno-strict-aliasing -fwrapv -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -D_FILE_OFFSET_BITS=64 \
