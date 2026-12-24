@@ -24,7 +24,7 @@
 
 int g_checking; static uint32_t g_step;   /* YGO_CHECK_ALL=N: every one of the first 3N calls */
 #ifdef __i386__
-struct fn { const struct ygo_hook *h; uint32_t orig, c, calls, next; int nargs, isvoid, checked, bad, eax, conv, import; struct cold *cold; };
+struct fn { const struct ygo_hook *h; uint32_t orig, c, calls, next; int nargs, isvoid, checked, bad, eax, conv, import; uint32_t mask; struct cold *cold; };
 static struct fn *g_fn; static int g_nfn, g_max, g_child;
 struct rec { struct fn *f; uint32_t ret, esp, call; pid_t pid; int set; uint32_t eax; };
 static __thread struct rec g_rec[512]; static __thread int g_nrec;
@@ -41,10 +41,13 @@ static uint8_t *g_code, *g_code0; static uint32_t g_leave;
  * Where that leaves parts of a function unreached, explore() works out what would get it there, see solve.c. */
 struct path { uint32_t target; int n, tries, hit; uint32_t *at; struct cold *to; };
 struct cold {
-    uint32_t addr; struct fn *f; int only, key, nb, left, nv, tries, ntries, nweak, nexp, ok, nok, bad, eax, crash, now, hang; uint32_t *b; uint8_t *hit, *b0, *state;
+    uint32_t addr; struct fn *f; int only, key, nb, left, nv, tries, ntries, nweak, nexp, ok, nok, bad, eax, crash, now, hang; uint32_t *b; uint8_t *hit, *b0, *state, *chit, *why;   /* .chit: ran in both before both died the same way */
     int scouted, ptr, nfl; struct flip { uint32_t at; uint8_t call, seen, dead, tried; } *fl;
+    int nrd, vok, vbad, vruns; struct rd { uint32_t by; uint8_t ok, tried; } *rd;   /* the instructions that read memory, and runs with something else there */
     struct { uint32_t base; int global, n; uint32_t off[6]; } v[12];
     int nr; struct { uint32_t i, lo, hi; } r[8];
+    uint32_t end; int nargs;   /* .nargs: runs in which it passed something else to a call */
+    int nold, nnew; struct input *old;   /* what got it somewhere new, and how often something did */
     int nk, nf, ng, np; uint32_t k[32]; struct { uint32_t at, size; } fld[32], g[32]; struct path *p;
 };
 #define MAXC 8192
@@ -53,9 +56,9 @@ static struct cold *g_cold; static int g_ncold; static uint32_t g_skip, g_events
 #define EVENT_POST 0x5b9170
 #define MAXB 4096
 static uint8_t *g_hit; static struct cold *g_lvl[4]; static int g_nlvl;   /* originals running with their blocks trapped, in this child and the ones it came from */
-static int g_nest, g_weak, g_tests, g_log = 2; static struct path *g_way; static struct { uint32_t at; uint8_t b[7]; } g_undo[512]; static int g_nundo;
+static int g_nest, g_weak, g_tests, g_vary, g_log = 2; static struct path *g_way; static struct { uint32_t at; uint8_t b[7]; } g_undo[512]; static int g_nundo;
 static uint8_t *g_arena; static uint32_t g_used;   /* shared with the children */
-#define ARENA (48u << 20)
+#define ARENA (160u << 20)
 static void *shared(uint32_t n) { n = (n + 7) & ~7u; if (g_used + n > ARENA) yfatal("check: list too long"); g_used += n; return g_arena + g_used - n; }
 struct obj { uint32_t v, n, at[16]; };
 static struct obj g_obj[4096]; static int g_nobj;
@@ -91,14 +94,27 @@ static pid_t split(int ms) {   /* fork, with the child ready to be compared late
     return pid;
 }
 /* what a tested function is called with, and what's changed before or while it runs */
-struct input { uint32_t arg[32], ecx, edx; int n, nm, seq; struct mut m[40]; };
+struct input { uint32_t arg[32], ecx, edx, esp; int n, nm, seq; struct mut m[40]; };
+#define OLD 24
+static void keep(struct cold *c, uint32_t esp, const struct input *I) {
+    c->nnew++; if (!c->old || g_vary) return;
+    struct input *o = &c->old[c->nold < OLD ? c->nold++ : rnd() % OLD]; *o = *I; o->esp = esp;
+}
+static uint32_t moved(uint32_t v, uint32_t from, uint32_t to) { return v - from + 0x1000 < 0x2000 ? v - from + to : v; }
+static void recall(struct input *I, const struct input *o, uint32_t esp) {   /* I = o, for a stack that's at esp now */
+    *I = *o; I->esp = esp; I->ecx = moved(I->ecx, o->esp, esp); I->edx = moved(I->edx, o->esp, esp);
+    for (int i = 0; i < I->n; i++) I->arg[i] = moved(I->arg[i], o->esp, esp);
+    for (int i = 0; i < I->nm; i++) { if (I->m[i].kind == M_MEM) I->m[i].at = moved(I->m[i].at, o->esp, esp); I->m[i].to = moved(I->m[i].to, o->esp, esp); }
+}
 static uint16_t g_seen[8192]; static int g_nset; static struct mut g_set[40];   /* g_set: calls to interfere with */
+static int g_unfilled;   /* calls it left out that may have had to fill in one of its variables */
 static uint32_t g_calls[600]; static int g_ncalls; static uint32_t g_testesp, g_skipval, g_dummy, g_skipped; static int g_scout;
 static uint32_t dummy(int pops) { return g_dummy + DUMMY_SIZE * (pops < 0 ? 0 : pops > 32 ? 32 : pops); }
 static struct { uint32_t call, arg, w[4]; } g_ptrs[64]; static int g_nptrs;   /* what pointers to local variables pointed to */
 static int peek(pid_t pid, uint32_t at, void *to, size_t n);
 static int on_stack(uint32_t v) { return (v < g_testesp + 128 && v > g_testesp - 0x40000) || v - (uint32_t)(uintptr_t)&v + 0x40000 < 0x80000; }
 static void record(uint32_t what, uint32_t esp, int n) {   /* a call that isn't made */
+    for (int j = 0; j < n; j++) g_unfilled |= GAME_VAR(uint32_t, esp + 4 + 4 * j) - esp < g_testesp - esp;
     uint32_t v = what; int call = g_ncalls;
     for (int j = -1; j < n && g_ncalls < 600; j++) {
         if (j >= 0) v = GAME_VAR(uint32_t, esp + 4 + 4 * j);
@@ -106,14 +122,39 @@ static void record(uint32_t what, uint32_t esp, int n) {   /* a call that isn't 
         g_ptrs[g_nptrs].call = call; g_ptrs[g_nptrs].arg = j; memset(g_ptrs[g_nptrs].w, 0, 16); if (peek(getpid(), v, g_ptrs[g_nptrs].w, 16)) g_nptrs++;
     }
 }
+static struct poke { int rec; uint32_t at, to; uint8_t size; } g_poke[64]; static int g_npoke;   /* what calls leave in memory, once they return */
+static int outs(uint32_t idx, uint32_t nth, uint32_t esp, int later) {
+    int n = 0;
+    for (int i = 0; i < g_nset; i++) if (g_set[i].kind == M_OUT && (g_set[i].at & 0x7fff) == idx && g_set[i].nth == nth) {
+        uint32_t arg = g_set[i].at >> 15 & 15, to = GAME_VAR(uint32_t, arg == OUT_ECX ? esp - 8 : esp + 4 + 4 * arg) + (g_set[i].at >> 19 & 0xfff); n++;
+        if (later) { if (g_npoke < 64) g_poke[g_npoke++] = (struct poke){ g_nrec, to, g_set[i].to, g_set[i].size }; }
+        else { struct iovec l = { &g_set[i].to, g_set[i].size }, r = { (void *)(uintptr_t)to, l.iov_len }; process_vm_writev(getpid(), &l, 1, &r, 1, 0); }
+    }
+    return n;
+}
+/* what the tested function itself passed to each call that was made: only told about, as unused bits may differ */
+#define TRAP_ADDR 0xb0fff0   /* see thunk.c */
+static uint32_t g_args[1200]; static int g_nargs; static uint32_t g_direct, g_directend;   /* where such calls return to */
+static void pass(uint32_t idx, uint32_t esp) {
+    const struct fn *f = &g_fn[idx]; int n = f->nargs < 32 ? f->nargs : 32, ecx = f->conv == CONV_THIS || f->conv == CONV_FAST; if (GAME_VAR(uint32_t, esp) - g_direct >= g_directend - g_direct || g_nargs + n + 3 > 1200) return;
+    g_args[g_nargs++] = idx; g_args[g_nargs++] = n + 1; uint32_t v = ecx ? GAME_VAR(uint32_t, esp - 8) : 0; g_args[g_nargs++] = on_stack(v) ? 1 : v;
+    for (int j = 0; j < n; j++) { v = GAME_VAR(uint32_t, esp + 4 + 4 * j); g_args[g_nargs++] = on_stack(v) ? 1 : v; }
+}
 static struct { uint32_t was, to; } *g_pops;   /* shared: an empty function that takes the wrong number of arguments, and the right one */
+static struct death { uint32_t sig, at, addr, esp, n, fn[4]; } *g_deaths, *g_death, *g_mine;   /* shared: where the original and the C version died, and the last calls of that one, in each test within a test */
+static void death(int sig, siginfo_t *si, void *uc) {
+    const greg_t *r = ((ucontext_t *)uc)->uc_mcontext.gregs; struct death *d = g_mine; d->at = r[REG_EIP]; d->addr = (uint32_t)(uintptr_t)si->si_addr; d->esp = r[REG_ESP]; d->sig = sig;
+    for (;;) raise(SIGSTOP);
+}
 void check_call(uint32_t fn, int pops) {   /* the C version is about to call fn */
+    if (g_child && g_mine) g_mine->fn[g_mine->n++ & 3] = fn;
     uint32_t i = (fn - g_dummy) / DUMMY_SIZE; if (!g_child || !g_dummy || fn < g_dummy || i >= DUMMIES || pops > 32 || (int)i == pops) return;
     g_pops->was = fn; g_pops->to = dummy(pops); _exit(77);
 }
 static int g_ndummy; static uint32_t g_lastdummy;
 CDECLCALL uint32_t check_dummy(uint32_t i, uint32_t esp) {
     record(0xd0000000 | i, esp, i); g_ndummy++; g_lastdummy = dummy(i); if (g_called == -1) g_called = DUMMY_IDX, g_calln = g_ndummy;
+    outs(DUMMY_IDX, g_ndummy, esp, 0);
     for (int k = 0; k < g_nset; k++) if (g_set[k].at == DUMMY_IDX && g_set[k].nth == g_ndummy) return g_set[k].to;
     return 0;
 }
@@ -123,16 +164,18 @@ static uint32_t cold_site(struct fn *f, uint32_t esp), g_goto; static int visit(
 CDECLCALL uint32_t check_enter(uint32_t idx, uint32_t esp) {
     struct fn *f = &g_fn[idx];
     if (g_child) {
+        if (g_directend && !g_scout) pass(idx, esp);
         uint32_t k = ++g_seen[idx]; if (g_called == -1) { g_called = idx; g_calln = k; if (g_scout) g_sol->in = idx, g_sol->nth = k; }
         for (int i = 0; i < g_nset; i++) if (g_set[i].at == idx && (g_set[i].nth == k || !g_set[i].nth)) {
             if (g_set[i].kind == M_SKIP) {
                 int n = f->nargs < 32 ? f->nargs : 32; g_skipval = g_set[i].to;
-                record(idx, esp, n);
+                record(idx, esp, n); g_unfilled |= f->conv != CONV_CDECL && GAME_VAR(uint32_t, esp - 8) - esp < g_testesp - esp; outs(idx, k, esp, 0);
                 return g_skipped + 8 * (f->conv == CONV_CDECL ? 0 : n);
             }
-            if (g_nrec < 512) { g_rec[g_nrec++] = (struct rec){ f, GAME_VAR(uint32_t, esp), esp, 0, 0, 1, g_set[i].to }; GAME_VAR(uint32_t, esp) = g_leave; }
+            if (g_nrec < 512) { outs(idx, k, esp, 1); g_rec[g_nrec++] = (struct rec){ f, GAME_VAR(uint32_t, esp), esp, 0, 0, 1, g_set[i].to }; GAME_VAR(uint32_t, esp) = g_leave; }
             return f->orig;
         }
+        if (g_nset && g_nrec < 512 && outs(idx, k, esp, 1)) { g_rec[g_nrec++] = (struct rec){ f, GAME_VAR(uint32_t, esp), esp, 0, 0, 2 }; GAME_VAR(uint32_t, esp) = g_leave; return f->orig; }
     }
     if (f->import) return f->orig;
     if (g_child && g_nest && f->cold) return visit(f, esp) ? g_goto : f->orig;
@@ -149,12 +192,21 @@ CDECLCALL uint32_t check_enter(uint32_t idx, uint32_t esp) {
 }
 HOST_SIG(check_enter, CONV_CDECL, uint32_t, (uint32_t idx, uint32_t esp));
 
+/* what the original never wrote on its stack is full of these in tests, and then it doesn't matter what the C version has there */
+#define UNSET 0xa5
+extern uint32_t g_clean_fill;
+static uint32_t differ(uint32_t orig, uint32_t c) {
+    if (orig != c && on_stack(orig) && on_stack(c)) return 0;   /* where its own variables are */
+    uint32_t d = orig ^ c; for (int i = 0; d && i < 32; i += 8) if ((orig >> i & 0xff) == UNSET) d &= ~(0xffu << i);
+    return d;
+}
+static int calls_differ(const uint32_t *a, const uint32_t *b, int n) { for (int i = 0; i < n; i++) if (differ(a[i], b[i]) && (a[i] & 0xff) != UNSET) return i + 1; return 0; }
 static uint8_t g_buf[4096], g_buf0[4096];
 static int peek(pid_t pid, uint32_t at, void *to, size_t n) {
     struct iovec l = { to, n }, r = { (void *)(uintptr_t)at, n };
     return process_vm_readv(pid, &l, 1, &r, 1, 0) == (ssize_t)n;
 }
-static int g_shown, g_words; static char g_text[600];
+static int g_shown, g_words; static char g_text[700];
 static int pages(pid_t pid, uint32_t lo, uint32_t n, uint64_t *to) {
     char p[40]; snprintf(p, sizeof p, "/proc/%d/pagemap", (int)pid);
     int fd = open(p, O_RDONLY); if (fd < 0) return 0;
@@ -178,9 +230,9 @@ static void compare(pid_t orig, pid_t pid, uint32_t lo, uint32_t hi) {
         if (!memcmp(o, g_buf, z - a)) continue;
         for (uint32_t i = 0; i + 4 <= z - a; i += 4) {
             uint32_t x, c; memcpy(&x, o + i, 4); memcpy(&c, g_buf + i, 4);
-            if (x == c) continue;
+            if (!(orig ? differ(x, c) : x ^ c)) continue;
             g_words++;
-            if (g_shown++ < 5) snprintf(g_text + strlen(g_text), sizeof g_text - strlen(g_text), " %08x original %08x c %08x,", a + i, x, c);
+            if (g_shown++ < 5) { uint32_t was = 0; if (orig) peek(getpid(), a + i, &was, 4); snprintf(g_text + strlen(g_text), sizeof g_text - strlen(g_text), orig ? " %08x original %08x c %08x before %08x," : " %08x original %08x c %08x,", a + i, x, c, was); }
         }
     }
 }
@@ -201,7 +253,7 @@ static void block_trap(int sig, siginfo_t *si, void *uc_) {
         if (l == g_nlvl - 1) g_hit[MAXB * l + i] = 1;
         *(uint8_t *)(uintptr_t)a = g_lvl[l]->b0[i]; uc->uc_mcontext.gregs[REG_EIP] = a; return;
     }
-    signal(SIGTRAP, SIG_DFL);
+    death(sig, si, uc_);
 }
 static void find_objects(void) {
     static int at = 0; if (at++ % 400) return;
@@ -261,7 +313,7 @@ static void vary(struct cold *c, struct input *I) {
 }
 /* the original and the C version of c with these arguments, in two children (returns 1 there, with g_goto set) */
 static void prepare(uint32_t esp, const struct input *I) {
-    memset(g_seen, 0, sizeof g_seen); g_nset = g_ncalls = g_ndummy = g_nptrs = 0; g_testesp = esp; g_called = 0;
+    g_clean_fill = UNSET * 0x01010101u; memset(g_seen, 0, sizeof g_seen); g_nset = g_ncalls = g_ndummy = g_nptrs = g_npoke = g_unfilled = g_nargs = g_directend = 0; g_testesp = esp; g_called = 0;
     for (int i = 0; i < I->nm; i++) {
         const struct mut *m = &I->m[i]; if (m->kind != M_MEM) { g_set[g_nset++] = *m; continue; }
         float f; double d; memcpy(&f, &m->to, 4); d = f;
@@ -270,15 +322,48 @@ static void prepare(uint32_t esp, const struct input *I) {
     for (int i = 0; i < I->n; i++) GAME_VAR(uint32_t, esp + 4 + 4 * i) = I->arg[i];
     GAME_VAR(uint32_t, esp - 8) = I->ecx; GAME_VAR(uint32_t, esp - 12) = I->edx;
 }
+static int noskip(uint32_t a) {   /* YGO_NOSKIP=ADDR,..: calls that fill in something the caller goes on to use */
+    static uint32_t l[32]; static int n = -1;
+    if (n < 0) { n = 0; const char *e = getenv("YGO_NOSKIP"); while (e && *e && n < 32) { l[n++] = strtoul(e, NULL, 16); if ((e = strchr(e, ','))) e++; } }
+    for (int i = 0; i < n; i++) if (l[i] == a) return 1;
+    return 0;
+}
+/* both versions died: if it was at the same place with the same memory, the blocks before that one did the same too */
+static void both_died(struct cold *c, uint32_t esp, const struct input *I, const pid_t *pid, const uint8_t *hit) {
+    const struct death *o = &g_death[0], *n = &g_death[1]; int new = 0;
+    for (int i = 0; i < c->nb; i++) new += hit[i] && !c->hit[i] && !c->chit[i];
+    if (!new || o->sig != n->sig || o->addr != n->addr) return;
+    uint32_t end = c->end, pc = 0;
+    if (o->at >= c->addr && o->at < end) { if (n->at >= 0x401000 && n->at < 0x5da000) return; pc = o->at; }
+    else {
+        if (o->at != n->at) return;
+        static uint32_t w[1 << 14]; uint32_t lo = esp - o->esp > sizeof w ? esp - sizeof w : o->esp & ~3u; if (!peek(pid[0], lo, w, esp - lo)) return;
+        for (int i = (esp - lo) / 4; i-- && !pc;) if (w[i] > c->addr + 5 && w[i] < end) { const uint8_t *p = (const uint8_t *)(uintptr_t)w[i]; if (p[-5] == 0xe8 || (p[-2] == 0xff && (p[-1] & 0x38) == 0x10) || (p[-3] == 0xff && (p[-2] & 0x38) == 0x10) || (p[-6] == 0xff && (p[-5] & 0x38) == 0x10)) pc = w[i] - 1; }
+        if (!pc) return;
+    }
+    static uint32_t ca[600], cb[600]; int na = 0, nb = 0; peek(pid[0], (uint32_t)(uintptr_t)&g_ncalls, &na, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_ncalls, &nb, 4);
+    if (na != nb || (na && !(peek(pid[0], (uint32_t)(uintptr_t)g_calls, ca, na * 4) && peek(pid[1], (uint32_t)(uintptr_t)g_calls, cb, na * 4) && !calls_differ(ca, cb, na)))) return;
+    compare_all(pid[0], pid[1], esp + 4 + 4 * c->f->nargs); if (g_words) return;
+    int x = c->nb; while (x-- && c->b[x] > pc) {}
+    if (x >= 0 && pc == o->at && pc - c->b[x] < 10 && o->addr < 0x1000) { const uint8_t *p = (const uint8_t *)(uintptr_t)c->b[x]; if ((*p == 0x31 || *p == 0x33) && p[1] >= 0xc0 && (p[1] >> 3 & 7) == (p[1] & 7)) x = -1; }   /* that's all it can do */
+    keep(c, esp, I);
+    for (int i = 0; i < c->nb; i++) if (hit[i] && i != x) c->chit[i] = 1;
+}
 static int cold_run(struct fn *site, struct cold *c, uint32_t esp, const struct input *I, int nest) {
+    for (int i = 0; i < I->nm; i++) if (I->m[i].kind == M_SKIP && I->m[i].at != DUMMY_IDX && noskip(g_fn[I->m[i].at].h->addr)) return 0;
+    if (!c->end) {
+        uint32_t last = c->addr; for (int i = 0; i < c->nb; i++) if (c->b[i] > last) last = c->b[i];
+        c->end = last + 4096; for (int i = 0; i < g_nfn; i++) if (g_fn[i].h->addr > last && g_fn[i].h->addr < c->end) c->end = g_fn[i].h->addr;
+    }
     const uint32_t *arg = I->arg, ecx = I->ecx, edx = I->edx; int n = I->n;
     struct fn *f = c->f; uint8_t *hit = g_hit + MAXB * g_nlvl; memset(hit, 0, MAXB); g_tests++;
-    pid_t pid[2]; g_pops->was = 0;
+    pid_t pid[2]; g_pops->was = 0; g_death = g_deaths + 2 * g_nlvl; memset(g_death, 0, 2 * sizeof *g_death);
     for (int k = 0; k < 2; k++) {
         pid[k] = split(k ? 2500 : 500);
         if (pid[k] < 0) { if (k) { kill(pid[0], SIGKILL); waitpid(pid[0], NULL, 0); } return 0; }
         if (pid[k]) continue;
         prepare(esp, I);
+        g_direct = k ? TRAP_ADDR : c->addr; g_directend = k ? TRAP_ADDR + 1 : c->end; g_mine = &g_death[k]; struct sigaction sa = {0}; sa.sa_sigaction = death; sa.sa_flags = SA_SIGINFO | SA_ONSTACK; static const int bad[] = { SIGSEGV, SIGTRAP, SIGBUS, SIGFPE, SIGILL }; for (int i = 0; i < 5; i++) sigaction(bad[i], &sa, NULL);
         if (!k && c->nb) {
             g_lvl[g_nlvl++] = c;
             struct sigaction sa = {0}; sa.sa_sigaction = block_trap; sa.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER; sigaction(SIGTRAP, &sa, NULL);
@@ -292,32 +377,49 @@ static int cold_run(struct fn *site, struct cold *c, uint32_t esp, const struct 
     }
     int st[2] = {0};
     for (int k = 0; k < 2; k++) while (waitpid(pid[k], &st[k], WUNTRACED) < 0 && errno == EINTR) {}
-    char why[900] = ""; int isbad = 0;
-    if (!WIFSTOPPED(st[0]) || (WIFEXITED(st[1]) && WEXITSTATUS(st[1]) == 77)) { c->crash++; c->hang += !died(st[0]); }   /* these arguments are no good */
+    char why[900] = ""; int isbad = 0, unfilled = 0;   /* 1 really different, 2 only what it returned or called, 3 maybe, in a variable */
+    g_testesp = esp; int dead0 = WIFSTOPPED(st[0]) && g_death[0].sig, dead1 = WIFSTOPPED(st[1]) && g_death[1].sig;
+    if (!WIFSTOPPED(st[0]) || dead0 || (WIFEXITED(st[1]) && WEXITSTATUS(st[1]) == 77)) { c->crash++; c->hang += !died(st[0]); if (dead0 && dead1) both_died(c, esp, I, pid, hit); }   /* these arguments are no good */
     else {
-        for (int i = 0; i < c->nb; i++) if (hit[i] && !c->hit[i]) { c->hit[i] = 1; c->left--; }
-        if (!WIFSTOPPED(st[1])) { isbad = 1; snprintf(why, sizeof why, "%s %d", died(st[1]) ? "CRASH" : "HANG", WIFSIGNALED(st[1]) ? WTERMSIG(st[1]) : WEXITSTATUS(st[1])); }
+        int left = c->left; for (int i = 0; i < c->nb; i++) if (hit[i] && !c->hit[i]) { c->hit[i] = 1; c->left--; }
+        if (c->left < left || !c->nold) keep(c, esp, I);
+        if (!WIFSTOPPED(st[1]) || dead1) { const struct death *d = &g_death[1]; isbad = 1; snprintf(why, sizeof why, "%s %d", died(st[1]) ? "CRASH" : "HANG", dead1 ? (int)d->sig : WIFSIGNALED(st[1]) ? WTERMSIG(st[1]) : WEXITSTATUS(st[1]));
+            int m = strlen(why); if (d->at) m += snprintf(why + m, sizeof why - m, " at %x on %x", d->at, d->addr);
+            for (uint32_t i = d->n > 4 ? d->n - 4 : 0; i < d->n; i++) m += snprintf(why + m, sizeof why - m, "%s%x", i + 4 == d->n || !i ? " after calls " : " ", d->fn[i & 3]); }
         else {
             uint32_t a[3], b[3];
             if (!peek(pid[0], (uint32_t)(uintptr_t)&g_result, a, sizeof a) || !peek(pid[1], (uint32_t)(uintptr_t)&g_result, b, sizeof b)) yfatal("check: cannot read the child");
             compare_all(pid[0], pid[1], esp + 4 + 4 * f->nargs);
             static uint32_t ca[600], cb[600]; int na = 0, nb = 0; peek(pid[0], (uint32_t)(uintptr_t)&g_ncalls, &na, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_ncalls, &nb, 4);
-            int calls = na == nb && (!na || (peek(pid[0], (uint32_t)(uintptr_t)g_calls, ca, na * 4) && peek(pid[1], (uint32_t)(uintptr_t)g_calls, cb, na * 4) && !memcmp(ca, cb, na * 4)));
+            int calls = na == nb && (!na || (peek(pid[0], (uint32_t)(uintptr_t)g_calls, ca, na * 4) && peek(pid[1], (uint32_t)(uintptr_t)g_calls, cb, na * 4) && !calls_differ(ca, cb, na)));
             if (a[2] != b[2]) { isbad = 1; snprintf(why, sizeof why, "STACK popped %d instead of %d", (int)(b[2] - esp - 4), (int)(a[2] - esp - 4)); }
             else if (g_words) { isbad = 1; snprintf(why, sizeof why, "MEM %d words:%s", g_words, g_text); }
-            else if (f->isvoid != 1 && (a[0] != b[0] || (f->isvoid == RET64 && a[1] != b[1]))) { if (c->eax++ < 2) snprintf(why, sizeof why, "EAX original %08x c %08x", a[0], b[0]); }
-            else if (!calls) { if (c->eax++ < 2) { int k = 0; while (k < na && k < nb && ca[k] == cb[k]) k++; snprintf(why, sizeof why, "CALLS word %d of %d original %x c %x", k, na, ca[k], cb[k]); } }
+            else if (f->isvoid != 1 && (differ(a[0], b[0]) & f->mask || (f->isvoid == RET64 && differ(a[1], b[1])))) { isbad = 2; snprintf(why, sizeof why, "EAX original %08x c %08x", a[0], b[0]); }
+            else if (!calls) { int k = 0; while (k < na && k < nb && (!differ(ca[k], cb[k]) || (ca[k] & 0xff) == UNSET)) k++; isbad = 2; snprintf(why, sizeof why, "CALLS word %d of %d original %x c %x", k, na, ca[k], cb[k]); }
             else {
-                static typeof(g_ptrs[0]) pa[64], pb[64]; int n = 0, m = 0; peek(pid[0], (uint32_t)(uintptr_t)&g_nptrs, &n, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_nptrs, &m, 4); c->ok++;
-                if (n && n == m && c->ptr < 2 && peek(pid[0], (uint32_t)(uintptr_t)g_ptrs, pa, sizeof pa) && peek(pid[1], (uint32_t)(uintptr_t)g_ptrs, pb, sizeof pb))
-                    for (int i = 0; i < n && !*why; i++) for (int w = 0; w < 4 && !*why; w++) if (pa[i].w[w] && pa[i].w[w] != pb[i].w[w] && !on_stack(pa[i].w[w])) { c->ptr++; snprintf(why, sizeof why, "PTR call of %x, argument %d points to a local, word %d there: original %x c %x", ca[pa[i].call] < 0x8000 ? g_fn[ca[pa[i].call]].h->addr : ca[pa[i].call], pa[i].arg, w, pa[i].w[w], pb[i].w[w]); }
+                static typeof(g_ptrs[0]) pa[64], pb[64]; int n = 0, m = 0; peek(pid[0], (uint32_t)(uintptr_t)&g_nptrs, &n, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_nptrs, &m, 4); c->ok += !g_vary;
+                if (n && n == m && c->ptr < 2 && !g_vary && peek(pid[0], (uint32_t)(uintptr_t)g_ptrs, pa, sizeof pa) && peek(pid[1], (uint32_t)(uintptr_t)g_ptrs, pb, sizeof pb))
+                    for (int i = 0; i < n && !*why; i++) for (int w = 0; w < 4 && !*why; w++) if (pa[i].w[w] && differ(pa[i].w[w], pb[i].w[w]) && !on_stack(pa[i].w[w])) { isbad = 3; snprintf(why, sizeof why, "PTR call of %x, argument %d points to a local, word %d there: original %x c %x", ca[pa[i].call] < 0x8000 ? g_fn[ca[pa[i].call]].h->addr : ca[pa[i].call], pa[i].arg, w, pa[i].w[w], pb[i].w[w]); }
             }
         }
-        if (isbad) c->bad++;
-        if (*why && c->bad <= 4) {
-            char l[2000]; int m = snprintf(l, sizeof l, "COLD %08x try %d %s | from %08x ecx %08x edx %08x args", c->addr, c->tries, why, site->h->addr, ecx, edx);
+        if (isbad) peek(pid[0], (uint32_t)(uintptr_t)&g_unfilled, &unfilled, 4);
+        if (!isbad && !g_vary && c->nargs < 40) {
+            static uint32_t pa[1200], pb[1200]; int n = 0, m = 0, i = 0, j; peek(pid[0], (uint32_t)(uintptr_t)&g_nargs, &n, 4); peek(pid[1], (uint32_t)(uintptr_t)&g_nargs, &m, 4); peek(pid[0], (uint32_t)(uintptr_t)&g_unfilled, &unfilled, 4);
+            if (!unfilled && n && m && peek(pid[0], (uint32_t)(uintptr_t)g_args, pa, n * 4) && peek(pid[1], (uint32_t)(uintptr_t)g_args, pb, m * 4)) for (; i < n; i += 2 + pa[i + 1]) {
+                if (i >= m || pa[i] != pb[i]) { snprintf(why, sizeof why, "ARGS calls %x, c %x", g_fn[pa[i]].h->addr, i < m ? g_fn[pb[i]].h->addr : 0); break; }
+                for (j = 0; j < (int)pa[i + 1]; j++) if (differ(pa[i + 2 + j], pb[i + 2 + j]) && (pa[i + 2 + j] & 0xff) != UNSET) break;
+                if (j < (int)pa[i + 1]) { snprintf(why, sizeof why, "ARGS call of %x, %s %d original %x c %x", g_fn[pa[i]].h->addr, j ? "argument" : "ecx", j - 1, pa[i + 2 + j], pb[i + 2 + j]); break; }
+            }
+            if (*why && ++c->nargs <= 3) { char l[1200]; int k = snprintf(l, sizeof l, "%08x try %d %s\n", c->addr, c->tries, why); if (write(g_log, l, k) < 0) {} }
+            *why = 0;
+        }
+        int nth = 1; if (isbad && unfilled) c->crash++;
+        else if (g_vary) nth = isbad ? ++c->vbad : (c->vok++, 0);
+        else if (isbad) nth = isbad == 1 ? ++c->bad : isbad == 2 ? ++c->eax : ++c->ptr;
+        if (isbad && !unfilled && nth <= (isbad == 1 ? 4 : 2)) {
+            char l[2000]; int m = snprintf(l, sizeof l, "%s %08x try %d %s | from %08x ecx %08x edx %08x args", g_vary ? "VARIED" : "COLD", c->addr, c->tries, why, site->h->addr, ecx, edx);
             for (int i = 0; i < n; i++) m += snprintf(l + m, sizeof l - m, " %x", arg[i]);
-            for (int i = 0; i < I->nm && m < 1900; i++) { const struct mut *q = &I->m[i]; m += q->at == DUMMY_IDX ? snprintf(l + m, sizeof l - m, "%s empty#%d=%x", i ? "" : " with", q->nth, q->to) : q->kind == M_MEM ? snprintf(l + m, sizeof l - m, "%s %x=%x", i ? "" : " with", q->at, q->to) : snprintf(l + m, sizeof l - m, "%s %s%s%x#%d=%x", i ? "" : " with", q->kind == M_SKIP ? "!" : "", g_fn[q->at].import && g_fn[q->at].h->name ? g_fn[q->at].h->name : "", g_fn[q->at].h->addr, q->nth, q->to); }
+            for (int i = 0; i < I->nm && m < 1900; i++) { const struct mut *q = &I->m[i]; m += q->kind == M_OUT ? snprintf(l + m, sizeof l - m, "%s %x#%d.%d+%x=%x", i ? "" : " with", (q->at & 0x7fff) == DUMMY_IDX ? 0 : g_fn[q->at & 0x7fff].h->addr, q->nth, q->at >> 15 & 15, q->at >> 19 & 0xfff, q->to) : q->at == DUMMY_IDX ? snprintf(l + m, sizeof l - m, "%s empty#%d=%x", i ? "" : " with", q->nth, q->to) : q->kind == M_MEM ? snprintf(l + m, sizeof l - m, "%s %x=%x", i ? "" : " with", q->at, q->to) : snprintf(l + m, sizeof l - m, "%s %s%s%x#%d=%x", i ? "" : " with", q->kind == M_SKIP ? "!" : "", g_fn[q->at].import && g_fn[q->at].h->name ? g_fn[q->at].h->name : "", g_fn[q->at].h->addr, q->nth, q->to); }
             l[m++] = '\n'; if (write(g_log, l, m) < 0) {}
         }
     }
@@ -340,9 +442,11 @@ static void make_args(struct fn *site, struct cold *c, uint32_t esp, struct inpu
     if (change) for (int i = 0; i < n; i++) if (arg[i] < 0x10000 && (rnd() & 1)) arg[i] = pick(c);
     limit(c, arg, n, 1); I->n = n;
 }
+static int g_varied;   /* YGO_VARY=N: up to N runs of each with other values where the original reads */
 static int flips(const struct cold *c) { if (!c->scouted) return 1; for (int i = 0; i < c->nfl; i++) if (c->fl[i].seen < 3 && !c->fl[i].dead && c->fl[i].tried < (c->fl[i].call ? 2 : 6)) return 1; return 0; }
-static int usable(const struct cold *c) { return c->f && !c->only && c->bad < 4 && (c->hang < 5 || c->ok) && (c->left || c->ok < 16 || (g_explore && flips(c))) && c->eax < 60 + 4 * c->ok; }
-static int cold_open(const struct cold *c) { return usable(c) && c->now < (g_max + WAVES - 1) / WAVES * (c->crash * 2 > c->tries ? 4 : 2); }
+static int varies(const struct cold *c) { if (!g_varied || c->vruns >= g_varied) return 0; if (!c->scouted) return 1; for (int i = 0; i < c->nrd; i++) if (c->rd[i].ok < 3 && c->rd[i].tried < 12) return 1; return 0; }
+static int usable(const struct cold *c) { return c->f && !c->only && c->bad < 4 && (c->hang < 5 || c->ok) && (c->left || c->ok < 16 || (g_explore && (flips(c) || varies(c)))) && c->eax < 60 + 4 * c->ok; }
+static int cold_open(const struct cold *c) { return usable(c) && c->now < (g_max + WAVES - 1) / WAVES * (c->crash * 2 > c->tries ? 4 : 2) + (c->left ? c->nnew < 8 ? c->nnew : 8 : 0); }
 static int nest_open(const struct cold *c) { return usable(c) && c->ntries < 2 * g_max; }
 
 #define FAKES 40
@@ -420,6 +524,37 @@ static int flip(struct fn *site, struct cold *c, uint32_t esp, const struct inpu
     }
     return 0;
 }
+/* other values in the memory it reads, so that a C version that reads the wrong place gets caught */
+static uint32_t nudge(uint32_t v, int size) {
+    switch (rnd() % 5) {
+    case 0: return v ^ 1u << rnd() % (8 * size);
+    case 1: return v ^ 1u << rnd() % 4;
+    case 2: return v + 1;
+    case 3: return v ? v - 1 : 1;
+    default: return rnd() % 24;
+    }
+}
+static int nudged(struct fn *site, struct cold *c, uint32_t esp, const struct input *from, const struct solved *s, struct input *q, int *nq) {
+    static struct input I; static uint8_t in[MAXR], used[MAXR];
+    for (int i = 0; i < s->nr; i++) { int k = 0; while (k < c->nrd && c->rd[k].by != s->r[i].by) k++; if (k == c->nrd && k < MAXR) c->rd[c->nrd++].by = s->r[i].by; in[i] = k; }
+    if (s->nr) for (int round = 0, few = 0; round < 6 && varies(c) && usable(c); round++) {
+        I = *from; memset(used, 0, sizeof used); int n = 0, one = -1;
+        if (round & 1) { int s0 = rnd() % s->nr; for (int j = 0; j < s->nr; j++) { int i = (s0 + j) % s->nr; if (in[i] < MAXR && !(s->r[i].size == 4 && readable(s->r[i].v)) && (one < 0 || c->rd[in[i]].ok < c->rd[in[one]].ok)) one = i; } }
+        for (int i = 0; i < s->nr; i++) {
+            uint32_t v = s->r[i].v; int size = s->r[i].size, k = in[i]; if (k == MAXR || (size == 4 && readable(v))) { if (k < MAXR) c->rd[k].tried += round == 0; continue; }
+            if (one >= 0 ? i != one : rnd() % (c->rd[k].ok < 3 ? few ? 4 : 2 : 6)) continue;
+            uint32_t bits = size > 3 ? ~0u : (1u << 8 * size) - 1; struct mut m = { M_MEM, size, 0, s->r[i].at, nudge(v, size) & bits, v };
+            if (add(&I, esp, &m)) used[k] = 1, n++;
+        }
+        if (!n) continue;
+        limit(c, I.arg, I.n, 1);
+        int ok = c->vok, crash = c->crash, hang = c->hang; c->tries++; c->vruns++; g_vary = 1; int child = cold_run(site, c, esp, &I, 0); g_vary = 0; if (child) return 1;
+        if (c->vok > ok && *nq < 40) q[(*nq)++] = I;
+        few = c->crash > crash; c->hang = hang; if (few) c->crash = crash, c->tries--;
+        for (int k = 0; k < c->nrd; k++) if (used[k]) { if (c->rd[k].tried < 255) c->rd[k].tried++; if (c->vok > ok && c->rd[k].ok < 255) c->rd[k].ok++; }
+    }
+    return 0;
+}
 /* every other time with empty objects */
 static int explore(struct fn *site, struct cold *c, uint32_t esp, const struct input *seed) {
     static struct input q[64], I; static struct solved s; static uint8_t tried[MAXB]; memset(tried, 0, c->nb);
@@ -434,20 +569,22 @@ static int explore(struct fn *site, struct cold *c, uint32_t esp, const struct i
         if ((!c->ok || empty) && attempt(site, c, esp, &q[0], &runs) < 0) return 1;
         if (!c->ok) return 0;
     } while (empty && !c->left && c->ok < 8 && runs < g_explore && usable(c));
-    for (int at = 0; at < nq && runs < g_explore && (c->left || flips(c)) && usable(c); at++) {
+    if (c->left) for (int i = 0, k = rnd(); i < c->nold; i++) recall(&q[nq++], &c->old[(i + (unsigned)k) % c->nold], esp);
+    for (int at = 0; at < nq && runs < g_explore && (c->left || flips(c) || varies(c)) && usable(c); at++) {
         if (scout(c, esp, &q[at])) return 1;
-        s = *g_sol; c->scouted = 1; if (flip(site, c, esp, &q[at], &s)) return 1; for (int i = 0; i < c->nb; i++) c->state[i] |= s.state[i];
+        s = *g_sol; c->scouted = 1; if (nudged(site, c, esp, &q[at], &s, q, &nq)) return 1; if (flip(site, c, esp, &q[at], &s)) return 1; for (int i = 0; i < c->nb; i++) c->state[i] |= s.state[i];
         for (int i = 0; i < s.n && runs < g_explore && usable(c); i++) {
             int b = s.l[i].block; if (c->hit[b] || tried[b] >= 6) continue;
             if (g_why) { char l[200]; int n = snprintf(l, sizeof l, "LEAD %08x to %08x kind %d at %x size %d nth %d was %x now %x, input %d with %d\n", c->addr, c->b[b], s.l[i].m.kind, s.l[i].m.at, s.l[i].m.size, s.l[i].m.nth, s.l[i].m.was, s.l[i].m.to, at, q[at].nm); if (write(g_log, l, n) < 0) {} }
-            I = q[at]; if (!add(&I, esp, &s.l[i].m)) continue;
-            tried[b]++; int r = attempt(site, c, esp, &I, &runs); if (r < 0) return 1;
+            I = q[at]; if (!add(&I, esp, &s.l[i].m)) { c->why[b] |= 1; continue; }
+            tried[b]++; int crash = c->crash, r = attempt(site, c, esp, &I, &runs); if (r < 0) return 1;
+            c->why[b] |= c->crash > crash ? 2 : 4;
             if (r && nq < 64) q[nq++] = I;
         }
     }
     return 0;
 }
-static int explorable(const struct cold *c) { return g_explore && usable(c) && c->nexp < 3 * g_wave && (c->left || c->ok < 8 || flips(c)); }
+static int explorable(const struct cold *c) { return g_explore && usable(c) && c->nexp < 3 * g_wave + c->nnew && (c->left || c->ok < 8 || flips(c)); }
 static int cold_test(struct fn *site, struct cold *c, uint32_t esp) {
     static struct input I; int change = c->tries++ % 3, crash = c->crash; make_args(site, c, esp, &I, change); c->now++;
     if (change == 2) vary(c, &I);
@@ -502,6 +639,7 @@ static int drive(struct fn *site, struct cold *c, uint32_t esp, int forced) {
     while (waitpid(pid, NULL, 0) < 0 && errno == EINTR) {}
     return 0;
 }
+static int paths(const struct cold *c) { for (int k = 0; k < c->np; k++) if (path_open(&c->p[k])) return 1; return 0; }
 static int visit(struct fn *f, uint32_t esp) {
     struct cold *c = f->cold;
     if (g_child) {
@@ -521,6 +659,12 @@ static int visit(struct fn *f, uint32_t esp) {
 }
 static void done(void);
 static volatile sig_atomic_t g_stop; static void on_term(int s) { g_stop = 1; }
+/* the game has more threads, which would go on between one fork and the next: everything is tested in a copy that only has this one */
+static int freeze(void) {
+    fflush(NULL); static uint32_t n; pid_t pid = fork(); g_x ^= 0x9e3779b9u * ++n; if (!g_x) g_x = 1;
+    if (pid > 0) while (waitpid(pid, NULL, 0) < 0 && errno == EINTR) {}
+    return !pid;
+}
 static uint32_t cold_site(struct fn *f, uint32_t esp) {
     if (g_stop) { ylog("cold: stopped in wave %d", g_wave); det_trace_flush(); done(); fflush(NULL); _exit(0); }
     uint32_t call = ++f->calls; static int ready;
@@ -535,33 +679,31 @@ static uint32_t cold_site(struct fn *f, uint32_t esp) {
     }
     if (!g_wave || call < f->next) return f->orig;
     if (g_explore && !g_fake) { g_fake = (uint32_t)(uintptr_t)ymalloc_aligned(FAKES * FAKE_SIZE, 4096); memset((void *)(uintptr_t)g_fake, 0, FAKES * FAKE_SIZE); }
-    if (f->cold && visit(f, esp)) return g_goto;
     f->next = ++f->checked < 6 ? call + 1 : call + (call >> 2 < f->checked * 4u ? call >> 2 : f->checked * 4u);
-    static uint32_t swept; int left = 0, key = f->conv * 64 + f->nargs;
+    int key = f->conv * 64 + f->nargs, left = 0, here = f->cold && (nest_open(f->cold) || paths(f->cold)); static uint32_t swept;
+    for (int i = 0; i < g_ncold; i++) left += cold_open(&g_cold[i]) || (g_cold[i].f && !g_cold[i].f->calls && paths(&g_cold[i]));
+    if (!left && g_wave == WAVES) { ylog("cold: all done after %u tests", swept); det_trace_flush(); fflush(NULL); _exit(0); }
+    if (!(left || here) || !freeze()) { swept += left > 0; return f->orig; }
+    if (here && visit(f, esp)) return g_goto;
     for (int round = 0; round < 2; round++) {   /* one that takes the same arguments, then any that fits */
         struct cold *best = NULL;
         for (int i = 0; i < g_ncold; i++) {
             struct cold *c = &g_cold[i]; if (!cold_open(c)) continue;
-            left++;
             if (!round && c->key != key) continue;
             if (!best || c->now < best->now) best = c;
         }
         if (!best) continue;
         if (cold_test(f, best, esp)) return g_goto;
-        swept++;
     }
     for (int round = 0; round < 2; round++) {   /* ways that start at a function nobody calls */
         struct cold *best = NULL;
         for (int i = 0; i < g_ncold; i++) {
             struct cold *c = &g_cold[i]; if (!c->np || !c->f || c->f->calls) continue;
-            int any = 0; for (int k = 0; k < c->np && !any; k++) any = path_open(&c->p[k]);
-            if (!any) continue;
-            left++; if (!best || c->now < best->now) best = c;
+            if (paths(c) && (!best || c->now < best->now)) best = c;
         }
         if (best && drive(f, best, esp, 1)) return g_goto;
     }
-    if (!left && g_wave == WAVES) { ylog("cold: all done after %u tests", swept); det_trace_flush(); fflush(NULL); _exit(0); }
-    return f->orig;
+    _exit(0);
 }
 static struct cold *cold_at(uint32_t a) { for (int i = 0; i < g_ncold; i++) if (g_cold[i].addr == a) return &g_cold[i]; return NULL; }
 static void cold_load(const char *in) {
@@ -569,7 +711,7 @@ static void cold_load(const char *in) {
     g_skip = getenv("YGO_COLD_SKIP") ? strtoul(getenv("YGO_COLD_SKIP"), NULL, 0) : 40;
     g_arena = mmap(NULL, ARENA, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0); if (g_arena == MAP_FAILED) yfatal("check: no shared memory");
     signal(SIGTERM, on_term);
-    g_cold = shared(MAXC * sizeof *g_cold); g_hit = shared(4 * MAXB); g_sol = shared(sizeof *g_sol); g_pops = shared(sizeof *g_pops); g_explore = getenv("YGO_EXPLORE") ? atoi(getenv("YGO_EXPLORE")) : 60; g_why = getenv("YGO_STUCK") != NULL; int fd = fcntl(2, F_DUPFD, 300); if (fd > 0) g_log = fd;
+    g_cold = shared(MAXC * sizeof *g_cold); g_hit = shared(4 * MAXB); g_sol = shared(sizeof *g_sol); g_pops = shared(sizeof *g_pops); g_deaths = shared(8 * sizeof *g_deaths); g_varied = getenv("YGO_VARY") ? atoi(getenv("YGO_VARY")) : 0; g_explore = getenv("YGO_EXPLORE") ? atoi(getenv("YGO_EXPLORE")) : 60; g_why = getenv("YGO_STUCK") != NULL; int fd = fcntl(2, F_DUPFD, 300); if (fd > 0) g_log = fd;
     static char line[1 << 20]; static uint32_t b[MAXB], w[1024]; static struct path way[256];
     while (g_ncold < MAXC && fgets(line, sizeof line, f)) {
         struct cold *c = &g_cold[g_ncold++]; char *s = strtok(line, " \n"); if (!s) { g_ncold--; continue; }
@@ -595,7 +737,7 @@ static void cold_load(const char *in) {
                 if (g_nobj < 4096 && (i == g_nobj || g_obj[i].v != a)) { memmove(&g_obj[i + 1], &g_obj[i], (g_nobj - i) * sizeof *g_obj); memset(&g_obj[i], 0, sizeof *g_obj); g_obj[i].v = a; g_nobj++; }
             }
         }
-        c->left = c->nb; c->b = shared(c->nb * 4 + 4); memcpy(c->b, b, c->nb * 4); c->hit = shared(c->nb + 1); c->b0 = shared(c->nb + 1); c->state = shared(c->nb + 1); c->fl = shared(MAXF * sizeof *c->fl);
+        c->left = c->nb; c->b = shared(c->nb * 4 + 4); memcpy(c->b, b, c->nb * 4); c->hit = shared(c->nb + 1); c->b0 = shared(c->nb + 1); c->state = shared(c->nb + 1); c->chit = shared(c->nb + 1); c->why = shared(c->nb + 1); if (!c->only) c->old = shared(OLD * sizeof *c->old); c->fl = shared(MAXF * sizeof *c->fl); c->rd = shared(MAXR * sizeof *c->rd);
         c->p = shared(c->np * sizeof *way + 4); memcpy(c->p, way, c->np * sizeof *way);
     }
     fclose(f);
@@ -614,7 +756,10 @@ CDECLCALL uint32_t check_leave(uint32_t *regs) {   /* edx, ecx, eax, room for th
         r = g_rec[--g_nrec];
     }
     if (g_child) {
-        if (r.set) { regs[2] = r.eax; return r.ret; }
+        while (g_npoke && g_poke[g_npoke - 1].rec >= g_nrec) {
+            struct poke *p = &g_poke[--g_npoke]; struct iovec l = { &p->to, p->size }, w = { (void *)(uintptr_t)p->at, p->size }; if (p->rec == g_nrec) process_vm_writev(getpid(), &l, 1, &w, 1, 0);
+        }
+        if (r.set) { if (r.set == 1) regs[2] = r.eax; return r.ret; }
         if (g_scout) g_sol->ended = 1;
         if (!r.f) _exit(0);
         g_result.eax = regs[2]; g_result.edx = regs[0]; g_result.esp = esp;
@@ -633,7 +778,7 @@ CDECLCALL uint32_t check_leave(uint32_t *regs) {   /* edx, ecx, eax, room for th
     if (res[2] != esp) { f->bad++; fprintf(stderr, "CHECK %08x call %u STACK popped %d instead of %d\n", f->h->addr, r.call, (int)(res[2] - r.esp - 4), (int)(esp - r.esp - 4)); }
     compare_all(0, r.pid, r.esp + 4 + 4 * f->nargs);
     if (g_words) { f->bad++; fprintf(stderr, "CHECK %08x call %u MEM %d words:%s\n", f->h->addr, r.call, g_words, g_text); }
-    if (f->isvoid != 1 && (res[0] != regs[2] || (f->isvoid == RET64 && res[1] != regs[0]))) {
+    if (f->isvoid != 1 && ((res[0] ^ regs[2]) & f->mask || (f->isvoid == RET64 && res[1] != regs[0]))) {
         if (f->eax++ < 2) fprintf(stderr, "CHECK %08x call %u EAX original %08x c %08x to %08x\n", f->h->addr, r.call, regs[2], res[0], r.ret);
     }
     kill(r.pid, SIGKILL); waitpid(r.pid, NULL, 0);
@@ -646,10 +791,12 @@ static void done(void) {
     for (int i = 0; i < g_ncold; i++) {
         struct cold *c = &g_cold[i]; if (c->only) continue;
         fprintf(stderr, "COLDED %08x tries %d ok %d bad %d eax %d crash %d blocks %d/%d missed", c->addr, c->tries, c->ok, c->bad, c->eax, c->crash, c->nb - c->left, c->nb);
-        for (int k = 0; k < c->nb; k++) if (!c->hit[k]) fprintf(stderr, " %x%s", c->b[k], c->state[k] == 1 ? "~" : c->state[k] ? "+" : "");
+        for (int k = 0; k < c->nb; k++) if (!c->hit[k] && !c->chit[k]) fprintf(stderr, " %x%s", c->b[k], c->state[k] == 1 ? "~" : c->state[k] ? "+" : "");
         if (c->ptr) fputs(" !ptr", stderr);
+        if (c->vruns) { int n = 0; for (int k = 0; k < c->nrd; k++) n += c->rd[k].ok > 0; fprintf(stderr, " =%d/%d/%d/%d", c->vok, c->vbad, n, c->nrd); }
         for (int k = 0; k < c->nfl; k++) if (!c->fl[k].call && c->fl[k].seen < 3 && !c->fl[k].dead) fprintf(stderr, " ?%x", c->fl[k].at);
         fputc('\n', stderr);
+        if (g_why) { fprintf(stderr, "WHY %08x", c->addr); for (int k = 0; k < c->nb; k++) if (!c->hit[k]) fprintf(stderr, " %x:%d%s", c->b[k], c->state[k] | c->why[k] << 2, c->chit[k] ? "!" : ""); fputc('\n', stderr); }   /* 1 can't be, 2 might, 4 leads that couldn't be used, 8 crashed, 16 went elsewhere */
     }
     g_ncold = 0;
     for (int i = 0; i < g_nfn; i++)
@@ -684,7 +831,7 @@ void check_init(void) {
 uint32_t check_stub(const struct ygo_hook *h, uint32_t orig, uint32_t c) {
     struct fn *f = &g_fn[g_nfn]; memset(f, 0, sizeof *f);
     f->h = h; f->orig = orig; f->c = c; f->next = 1;
-    int conv; thunk_sig(h->fn, &f->nargs, &f->isvoid, &conv); f->conv = conv;
+    int conv; thunk_sig(h->fn, &f->nargs, &f->isvoid, &conv); f->conv = conv; f->mask = thunk_retmask(h->fn);
     f->nargs -= conv == CONV_THIS ? 1 : conv == CONV_FAST ? 2 : 0; if (f->nargs < 0) f->nargs = 0;
     for (int i = 0; i < g_ncold; i++) if (g_cold[i].addr == h->addr) { f->cold = &g_cold[i]; g_cold[i].f = f; g_cold[i].key = conv * 64 + f->nargs; }
     /* push eax, ecx, edx; lea eax, [esp+12]; push eax; push idx; call check_enter; add esp, 8; xchg eax, [esp+8]; pop edx, ecx; ret */

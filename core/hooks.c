@@ -37,7 +37,7 @@ void *hook_fn(uint32_t addr) {
  * on, every listed function, original or C, starts with the stack below it zeroed (and ecx, if it isn't an argument) */
 #ifdef __i386__
 #define CLEAN_EXTRA 64   /* pushes past the prologue */
-static uint8_t *g_clean; static uint32_t g_clean_used;
+static uint8_t *g_clean; static uint32_t g_clean_used; uint32_t g_clean_fill;   /* check.c has it filled with something else */
 #define CLEAN_MAX (2 * 5400 * 96)   /* up to 0x00d00000, see check.c */
 /* where addr's entry should jump: a stub that clears the stack and goes on at target, or if that's 0 in the original */
 static uint32_t clean_stub(uint32_t addr, int ecx_free, uint32_t depth, uint32_t target) {
@@ -54,7 +54,7 @@ static uint32_t clean_stub(uint32_t addr, int ecx_free, uint32_t depth, uint32_t
     if (ecx_free) B(0x31, 0xc9);                                 /* xor ecx, ecx */
     B(0x81, 0xec); D(bytes);                                     /* sub esp, bytes */
     B(0x50, 0x51, 0x57, 0x8d, 0x7c, 0x24, 0x0c, 0xb9); D(words); /* push eax, ecx, edi; lea edi, [esp+12]; mov ecx, words */
-    B(0x31, 0xc0, 0xf3, 0xab, 0x5f, 0x59, 0x58, 0x81, 0xc4); D(bytes);   /* xor eax, eax; rep stosd; pop edi, ecx, eax; add esp, bytes */
+    B(0xa1); D((uint32_t)&g_clean_fill); B(0xf3, 0xab, 0x5f, 0x59, 0x58, 0x81, 0xc4); D(bytes);   /* mov eax, [g_clean_fill]; rep stosd; pop edi, ecx, eax; add esp, bytes */
     if (target) {   /* a leading push ecx leaves ecx in the slot it reserves */
         for (uint32_t i = 0; rd8(addr + i) == 0x51; i++) { B(0x89, 0x4c, 0x24); *p++ = (uint8_t)(-4 * (int)(i + 1)); }
         *p++ = 0xe9; REL(target);

@@ -13,11 +13,12 @@
 #include <unistd.h>
 
 struct op { uint8_t k; uint32_t v; };
-enum { T_NONE, T_MEM, T_REG, T_RET, T_COND, T_FPU };   /* the last two: .at is a comparison in g_fl */
+enum { T_NONE, T_MEM, T_REG, T_RET, T_OUT, T_COND, T_FPU };   /* the last two: .at is a comparison in g_fl */
 struct tag { uint8_t kind, size, nop, fp, sure; uint16_t nth; uint32_t at, was; struct op op[6]; double mul, add; };   /* .sure: nothing else that could be different went into it */
 struct flags { uint8_t on, fpu, size; struct tag a, b; uint32_t va, vb; double fa, fb; };
 static struct tag T[8], g_ft[8]; static struct flags g_fl[256]; static int g_nfl;   /* the newest is the state of the flags */
 static struct { uint32_t at, v; struct tag t; } g_slot[2048];
+static struct { uint32_t to, idx, nth, arg; } g_given[16], g_out[64]; static int g_ngiven, g_nout;   /* pointers to its own variables that the call it's in and those before got */
 static struct { struct flags f; uint8_t cc, was; } g_past[256]; static int g_npast; static const struct tag K = { .sure = 1 };
 static struct solve_job J; static int g_in, g_push, g_again; static uint32_t g_ret, g_retesp, g_to, g_seed; static uint8_t g_retbyte;
 int g_called; uint32_t g_calln;
@@ -67,11 +68,12 @@ static int holds(int cc, uint32_t a, uint32_t b, int size) {
 }
 static uint32_t rough(void) { static const uint16_t top[] = { 2, 4, 16, 80, 256, 4096 }; return rnd() % top[rnd() % 6]; }
 static int put(const struct tag *t, uint32_t x, struct mut *out) {
-    *out = (struct mut){ t->kind == T_MEM ? M_MEM : t->kind == T_REG ? M_REG : M_RET, t->size, t->nth, t->at, x, t->was };
+    if (x < J.esp && x > J.esp - 0x20000) return 0;   /* a variable of its own: elsewhere in the C version */
+    *out = (struct mut){ t->kind == T_MEM ? M_MEM : t->kind == T_REG ? M_REG : t->kind == T_OUT ? M_OUT : M_RET, t->size, t->nth, t->at, x, t->was };
     return 1;
 }
 static uint32_t fstat_(double a, double b) { return a < b ? 0x100 : a == b ? 0x4000 : a > b ? 0 : 0x4500; }
-static int same(const struct tag *a, const struct tag *b) { return a->kind == b->kind && a->at == b->at && a->nth == b->nth && a->size == b->size && a->kind >= T_MEM && a->kind <= T_RET; }
+static int same(const struct tag *a, const struct tag *b) { return a->kind == b->kind && a->at == b->at && a->nth == b->nth && a->size == b->size && a->kind >= T_MEM && a->kind <= T_OUT; }
 /* does f with x for t's value go the way it should */
 static int goes(const struct flags *f, const struct tag *t, uint32_t x, int cc, int way) {
     return holds(cc, same(&f->a, t) ? apply(&f->a, x) : f->va, same(&f->b, t) ? apply(&f->b, x) : f->vb, f->size) == way;
@@ -135,11 +137,11 @@ static void flip(uint32_t at, int call, int was, int r, const struct mut *m) {
 static void flip_cond(uint32_t at, int cc, int was) { struct mut m = {0}; int r = solve(&g_fl[g_nfl], cc, !was, &m, 0); flip(at, 0, was, r, &m); }
 /* t should be v, to go on */
 static void want(const struct tag *t, uint32_t v) {
-    if (t->kind < T_MEM || t->kind > T_RET) return;
+    if (t->kind < T_MEM || t->kind > T_OUT) return;
     uint32_t x = undo(t, v) & bits_of(t->size); if (apply(t, x) == v) put(t, x, &J.out->fix);
 }
 static void want_small(const struct tag *t) {
-    if (t->kind < T_MEM || t->kind > T_RET) return;
+    if (t->kind < T_MEM || t->kind > T_OUT) return;
     for (int i = 0; i < 4 && !J.out->fix.kind; i++) { uint32_t x = undo(t, rnd() % 64 >> 2 * i) & bits_of(t->size); if (apply(t, x) < 64) put(t, x, &J.out->fix); }
 }
 
@@ -149,8 +151,18 @@ static struct tag load(uint32_t a, int size) {
     if (g_slot[s].at == (a & ~3u)) {
         uint32_t w; if (get(a & ~3u, &w, 4) && w == g_slot[s].v) { t = g_slot[s].t; if (a & 3) op(&t, '>', 8 * (a & 3)); if (size < 4) op(&t, size == 1 ? 'b' : 'w', 0); return t; }
     }
-    if (constant(a) || (a < J.esp + 4 && a > J.esp - 0x20000)) { t.sure = constant(a); return t; }
-    t.sure = 1; t.kind = T_MEM; t.size = size; t.at = a; t.was = v; return t;
+    if (constant(a) || (a < J.esp + 4 && a > J.esp - 0x20000)) {
+        t.sure = constant(a); if (t.sure) return t;
+        for (int i = g_nout, best = 256; i-- && i > g_nout - 64;) {   /* what a call left there */
+            int off = a - g_out[i & 63].to; if (off < 0 || off >= best) continue;
+            best = off; t.kind = T_OUT; t.size = size; t.nth = g_out[i & 63].nth; t.was = v; t.at = OUT_AT(g_out[i & 63].idx, g_out[i & 63].arg, off);
+        }
+        return t;
+    }
+    t.sure = 1; t.kind = T_MEM; t.size = size; t.at = a; t.was = v;
+    int i = 0; while (i < J.out->nr && (J.out->r[i].at != a || J.out->r[i].size != size)) i++;
+    if (i == J.out->nr && i < MAXR) { J.out->nr++; J.out->r[i].by = J.out->at; J.out->r[i].at = a; J.out->r[i].v = v; J.out->r[i].size = size; }
+    return t;
 }
 static void store(uint32_t a, int size, const struct tag *t, uint32_t v) {
     int s = (a >> 2) & 2047;
@@ -185,7 +197,7 @@ static void fpu(ucontext_t *uc, const struct dins *d, uint32_t a) {
         if (get(a, b, size)) {
             float f; int32_t w; memcpy(&f, b, 4); memcpy(&w, b, 4); if (fp == 2) memcpy(&v, b, 8); else v = fp == 1 ? f : size == 2 ? (int16_t)w : w;
             if (size <= 4) t = load(a, size); else if (!constant(a) && !(a < J.esp + 4 && a > J.esp - 0x20000)) { t.kind = T_MEM; t.size = 8; t.at = a; }
-            if (t.kind != T_MEM || t.nop) t.kind = T_NONE;
+            if ((t.kind != T_MEM && t.kind != T_OUT) || t.nop) t.kind = T_NONE;
             t.fp = fp; t.mul = 1; t.add = 0;
         }
     } else if (o == 0xd8 || o == 0xdc || o == 0xde || o == 0xda || o == 0xdd) t = ST(i), v = VAL(i);
@@ -229,7 +241,10 @@ static void watch(greg_t *g, uint32_t next, uint32_t to, uint32_t esp) {
 }
 static void call(greg_t *g, uint32_t next, uint32_t to, const struct tag *t) {
     if (!J.is_code(to)) { want(t, J.dummy(rnd() % 5 < 3 ? g_push : (int)(rnd() % (g_push + 2)))); finish(2); }
-    watch(g, next, to, g[REG_ESP]);
+    uint32_t esp = g[REG_ESP], v; g_ngiven = 0;
+    for (int i = 0; i < g_push && i < 8; i++) if (get(esp + 4 * i, &v, 4) && v >= esp && v < J.esp) g_given[g_ngiven].to = v, g_given[g_ngiven++].arg = i;
+    v = g[REG_ECX]; if (v >= esp && v < J.esp) g_given[g_ngiven].to = v, g_given[g_ngiven++].arg = OUT_ECX;
+    watch(g, next, to, esp);
 }
 /* the instruction it is about to run */
 static void step(ucontext_t *uc) {
@@ -352,7 +367,7 @@ static void step(ucontext_t *uc) {
         else if (d.reg == 6) { struct tag t = GETE(4); store(r[4] - 4, 4, &t, VALE(4)); g_push++; }
         else if (d.reg == 2) { struct tag t = GETE(4); call(g, next, VALE(4), &t); }
         else if (d.reg == 4 && mem && d.base == 8 && d.idx < 8 && d.scale == 2 && constant(d.disp)) {
-            struct tag t = T[d.idx]; if (!t.kind || t.kind > T_RET || apply(&t, t.was) != r[d.idx]) break;
+            struct tag t = T[d.idx]; if (!t.kind || t.kind > T_OUT || apply(&t, t.was) != r[d.idx]) break;
             for (int k = 0; k < J.nb && J.out->n < 256; k++) if (!J.hit[k]) for (uint32_t i = 0, no = 0; i < 1024 && !no; i++) {
                 uint32_t to = rd32(d.disp + 4 * i); no = to < 0x401000 || to >= 0x5da000; if (to != J.b[k]) continue;
                 uint32_t x = undo(&t, i) & bits_of(t.size); if (apply(&t, x) != i) continue;
@@ -378,6 +393,7 @@ static void trap(int sig, siginfo_t *si, void *uc_) {
         if (g_in != 1 || eip - 1 != g_ret) finish(3);
         *PTR(g_ret) = g_retbyte; g[REG_EIP] = g_ret;
         if ((uint32_t)g[REG_ESP] < g_retesp) { g_again = 1; g[REG_EFL] |= 0x100; return; }   /* it called itself, further down */
+        for (int i = 0; i < g_ngiven; i++) if (g_called >= 0 && J.addr_of(g_called) == g_to && (g_called != DUMMY_IDX || g_given[i].arg != OUT_ECX)) { g_given[i].idx = g_called; g_given[i].nth = g_calln; g_out[g_nout++ & 63] = g_given[i]; }
         g_in = 0; J.out->in = -1; g_push = 0; T[0] = T[1] = T[2] = (struct tag){0}; memset(g_ft, 0, sizeof g_ft); newflags();
         if (g_called >= 0 && J.addr_of(g_called) == g_to) { T[0].kind = T_RET; T[0].sure = 1; T[0].size = 4; T[0].at = g_called; T[0].nth = g_calln; T[0].was = g[REG_EAX]; flip(g_ret, 1, g[REG_EAX] != 0, 1, &(struct mut){ M_RET, 4, g_calln, g_called, !g[REG_EAX], g[REG_EAX] }); }
         step(uc); return;
@@ -395,7 +411,7 @@ static void crash(int sig, siginfo_t *si, void *uc_) {
     finish(sig == SIGALRM ? 4 : 2);
 }
 uint32_t solve_begin(const struct solve_job *j) {
-    J = *j; g_seed = j->seed | 1; g_npast = 0; memset(J.out, 0, offsetof(struct solved, l)); memset(J.out->state, 0, J.nb); J.out->nf = 0; memset(T, 0, sizeof T); T[4] = K; memset(g_ft, 0, sizeof g_ft); memset(g_slot, 0, sizeof g_slot); newflags(); g_in = g_push = g_again = 0; J.out->in = -1;
+    J = *j; g_seed = j->seed | 1; g_npast = 0; memset(J.out, 0, offsetof(struct solved, l)); memset(J.out->state, 0, J.nb); J.out->nf = J.out->nr = 0; memset(T, 0, sizeof T); T[4] = K; memset(g_ft, 0, sizeof g_ft); memset(g_slot, 0, sizeof g_slot); newflags(); g_in = g_push = g_again = g_nout = g_ngiven = 0; J.out->in = -1;
     T[1] = (struct tag){ .kind = T_REG, .sure = 1, .size = 4, .at = 1, .was = J.ecx }; T[2] = (struct tag){ .kind = T_REG, .sure = 1, .size = 4, .at = 2, .was = J.edx };
     static const int bad[] = { SIGSEGV, SIGILL, SIGFPE, SIGBUS, SIGABRT, SIGALRM }; struct sigaction sa = {0};
     sa.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER; sa.sa_sigaction = crash; for (int i = 0; i < 6; i++) sigaction(bad[i], &sa, NULL);
