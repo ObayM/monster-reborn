@@ -1,0 +1,274 @@
+#include "../decomp.h"
+
+static void AdvanceW8c_57ce80(void)
+{
+    uint16_t w = GAME_VAR(uint16_t, 0xa55c8c);
+    uint32_t v = ((((uint32_t)(w >> 8) + 1u) & 0xffu) << 8) | ((uint32_t)w & 0xffu);
+    GAME_VAR(uint16_t, 0xa55c8c) = (uint16_t)v;
+}
+
+static void AdvanceW8e_57ce80(void)
+{
+    uint16_t w = GAME_VAR(uint16_t, 0xa55c8e);
+    uint32_t v = ((((uint32_t)(w >> 8) + 1u) & 0xffu) << 8) | ((uint32_t)w & 0xffu);
+    GAME_VAR(uint16_t, 0xa55c8e) = (uint16_t)v;
+}
+
+/* state machine for card activation/battle handling */
+GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, uint32_t param_2))
+{
+    uint32_t state = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8c) >> 8) & 0xffu;
+
+    if (state == 0) {
+        if ((param_1[1] & 0x3000u) == 0x1000u) {
+            GAME_VAR(uint16_t, 0xa558b4) = 1;
+        } else {
+            uint32_t r = CALL_CDECL(0x583240, param_1, param_2, 0);
+            if (r == 2) {
+                uint32_t side = (uint32_t)(param_1[1] & 1u);
+                uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u) >> side) & 1u;
+                if (bit == 0) {
+                    CALL_CDECL(0x5bf800, 0x10e);
+                    CALL_CDECL(0x5bf9a0, 1, 0);
+                } else {
+                    GAME_VAR(uint16_t, 0xa558b4) = 1;
+                }
+            } else {
+                GAME_VAR(uint16_t, 0xa558b4) = 0;
+            }
+        }
+        AdvanceW8c_57ce80();
+        return 0;
+    }
+
+    if (state == 1) {
+        param_1[3] = GAME_VAR(uint16_t, 0xa558b4);
+        if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
+            AdvanceW8c_57ce80();
+            return 0;
+        }
+        return 1;
+    }
+
+    if (CALL_CDECL(0x5709d0, (uint32_t)(param_1[1] & 1u), 0x60f) == 0) {
+        state = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8c) >> 8) & 0xffu;
+
+        switch (state) {
+        case 2: {
+            uint32_t side = (uint32_t)(param_1[1] & 1u);
+            uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u) >> side) & 1u;
+            int32_t edi;
+            int32_t esi;
+
+            if (bit == 0) {
+                CALL_CDECL(0x5bf800, 0xa4);
+                AdvanceW8c_57ce80();
+                return 0;
+            }
+
+            edi = (int32_t)CALL_CDECL(0x56cdc0, (uint32_t)(param_1[1] & 1u));
+            if (edi <= 12) {
+                edi = (int32_t)CALL_CDECL(0x56cdc0, (uint32_t)(param_1[1] & 1u));
+            } else {
+                edi = 12;
+            }
+
+            esi = edi;
+            if (edi > 0) {
+                do {
+                    param_1[4] = (uint16_t)esi;
+                    if (CALL_CDECL(0x59dd20, param_1, (uint32_t)(1 - (int)(param_1[1] & 1u))) != 0) {
+                        break;
+                    }
+                    esi--;
+                } while (esi > 0);
+            }
+
+            if (esi == 0) {
+                esi = 1;
+                if (edi >= esi) {
+                    do {
+                        param_1[4] = (uint16_t)esi;
+                        if (CALL_CDECL(0x59dd20, param_1, (uint32_t)(param_1[1] & 1u)) != 0) {
+                            break;
+                        }
+                        esi++;
+                    } while (esi <= edi);
+                }
+            }
+
+            GAME_VAR(uint16_t, 0xa558b4) = (uint16_t)esi;
+            GAME_VAR(uint16_t, 0xa55c8e) =
+                (uint16_t)(GAME_VAR(uint16_t, 0xa55c8e) & 0x00ffu);
+            GAME_VAR(uint16_t, 0xa55c8c) =
+                (uint16_t)((GAME_VAR(uint16_t, 0xa55c8c) & 0x00ffu) | 0x0500u);
+            return 0;
+        }
+
+        case 3:
+            CALL_CDECL(0x40c940, (uint32_t)(param_1[1] & 1u), 0x23, 0x5fc, 0);
+            AdvanceW8c_57ce80();
+            return 0;
+
+        case 4:
+            param_1[4] = GAME_VAR(uint16_t, 0xa558b4);
+            if (CALL_CDECL(0x59dca0, param_1) != 0) {
+                GAME_VAR(uint16_t, 0xa55c8e) =
+                    (uint16_t)(GAME_VAR(uint16_t, 0xa55c8e) & 0x00ffu);
+                AdvanceW8c_57ce80();
+            } else {
+                GAME_VAR(uint16_t, 0xa55c8c) =
+                    (uint16_t)(GAME_VAR(uint16_t, 0xa55c8c) - 0x100u);
+            }
+            return 0;
+
+        case 5: {
+            uint16_t counter = (uint16_t)(GAME_VAR(uint16_t, 0xa55c8e) >> 8);
+
+            if (counter < GAME_VAR(uint16_t, 0xa558b4)) {
+                uint32_t side = (uint32_t)(param_1[1] & 1u);
+                uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u) >> side) & 1u;
+
+                if (bit != 0) {
+                    uint32_t card0 = (uint32_t)param_1[0];
+                    uint32_t side2 = (uint32_t)(param_1[1] & 1u);
+                    CALL_CDECL(0x5af5a0, side2, card0, 0);
+                } else {
+                    uint32_t next = ((uint32_t)(GAME_VAR(uint16_t, 0xa55c8e) >> 8) & 0xffu) + 1u;
+                    CALL_CDECL(0x40ccb0, next);
+                }
+
+                {
+                    uint32_t entry = CALL_CDECL(0x40cab0, 0);
+                    uint32_t side2 = (uint32_t)(param_1[1] & 1u);
+                    CALL_CDECL(0x575fe0, side2, entry, 0);
+                }
+
+                AdvanceW8e_57ce80();
+                return 0;
+            }
+            return 1;
+        }
+
+        default:
+            return 1;
+        }
+    } else {
+        state = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8c) >> 8) & 0xffu;
+
+        if (state == 2) {
+            CALL_CDECL(0x5bf800, 0xa4);
+            GAME_VAR(uint16_t, 0xa55c8e) =
+                (uint16_t)(GAME_VAR(uint16_t, 0xa55c8e) & 0x00ffu);
+            AdvanceW8c_57ce80();
+            return 0;
+        }
+
+        if (state == 3) {
+            uint32_t count = CALL_CDECL(0x569d50, (uint32_t)(param_1[1] & 1u));
+            if (count == 0) {
+                AdvanceW8c_57ce80();
+                return 0;
+            }
+
+            {
+                uint32_t base = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8e) >> 8) & 0xffu;
+                uint32_t count2 = CALL_CDECL(0x569d50, (uint32_t)(param_1[1] & 1u));
+                uint32_t sum = base + count2;
+                uint32_t found = 0;
+                uint32_t outer;
+
+                for (outer = 0; outer < 2u; outer++) {
+                    uint32_t bank = outer & 1u;
+                    uint32_t inner;
+
+                    for (inner = 0; inner < 5u; inner++) {
+                        uint32_t offset = bank * 0xd44u + inner * 0x90u;
+                        uint32_t raw = *(uint32_t *)(0xa55d74u + offset);
+                        uint32_t value = raw & 0xfffu;
+                        uint32_t r1;
+                        uint32_t r2;
+
+                        if (value == 0) {
+                            continue;
+                        }
+
+                        r1 = CALL_CDECL(0x4026c0, value) & 0xffffu;
+                        if ((int32_t)r1 <= (int32_t)base) {
+                            continue;
+                        }
+
+                        r2 = CALL_CDECL(0x4026c0, value) & 0xffffu;
+                        if ((int32_t)r2 <= (int32_t)sum) {
+                            found = 1;
+                            break;
+                        }
+                    }
+                }
+
+                if (found == 0) {
+                    AdvanceW8c_57ce80();
+                    return 0;
+                }
+
+                if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0) {
+                    uint32_t counter = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8e) >> 8) & 0xffu;
+
+                    if (counter == 0) {
+                        GAME_VAR(uint16_t, 0xa55c8c) =
+                            (uint16_t)(GAME_VAR(uint16_t, 0xa55c8c) & 0x00ffu);
+                        return 0;
+                    }
+
+                    param_1[4] = (uint16_t)counter;
+                    if (CALL_CDECL(0x59dca0, param_1) != 0) {
+                        AdvanceW8c_57ce80();
+                    }
+                    return 0;
+                } else {
+                    uint32_t r;
+                    uint32_t bank;
+                    uint32_t row;
+                    uint32_t offset;
+                    uint32_t raw;
+
+                    CALL_CDECL(0x5929d0);
+                    r = CALL_CDECL(0x5aa440, 0xf0);
+                    if (r == 0) {
+                        return 0;
+                    }
+
+                    bank = GAME_VAR(uint32_t, 0xa55044) & 1u;
+                    row = GAME_VAR(uint32_t, 0xa5504c);
+                    offset = bank * 0xd44u + row * 0x90u;
+                    raw = *(uint32_t *)(0xa55d74u + offset);
+                    if ((raw & 0xfffu) == 0) {
+                        return 0;
+                    }
+
+                    if (CALL_CDECL(0x5aa480) == 0) {
+                        return 0;
+                    }
+
+                    {
+                        uint32_t a44 = GAME_VAR(uint32_t, 0xa55044);
+                        uint32_t a4c = GAME_VAR(uint32_t, 0xa5504c);
+                        CALL_CDECL(0x577950, param_1, a44, a4c, 0);
+                    }
+
+                    AdvanceW8e_57ce80();
+                    return 0;
+                }
+            }
+        }
+
+        if (state == 4) {
+            uint32_t counter = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8e) >> 8) & 0xffu;
+            param_1[4] = (uint16_t)counter;
+            AdvanceW8c_57ce80();
+            return 0;
+        }
+
+        return 1;
+    }
+}

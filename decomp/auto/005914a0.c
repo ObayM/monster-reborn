@@ -1,0 +1,72 @@
+#include "../decomp.h"
+
+/* state-machine step; returns next state (0x7c..0x80) or 0 */
+GAME_FN(0x5914a0, CDECLCALL, uint32_t, sub_5914a0, (void *param_1)) {
+    uint32_t uVar3 = CALL_CDECL(0x583440, param_1, 0);
+    uint32_t uVar4 = (uVar3 >> 8) & 0xff;
+    uint32_t lo = uVar3 & 0xff;
+
+    if ((FIELD(uint8_t, param_1, 4) & 4) != 0) {
+        return 0;
+    }
+    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    case 0x7c:
+        CALL_CDECL(0x579890);
+        return 0;
+    case 0x7d: {
+        int32_t iVar5 = (int32_t)CALL_CDECL(0x5919b0, (uint32_t)FIELD(uint16_t, param_1, 8));
+        uint32_t bit = FIELD(uint8_t, param_1, 2) & 1;
+        uint32_t hi = (uint32_t)GAME_VAR(uint16_t, 0xa55c8a) >> 8;
+        CALL_CDECL(0x5adb10, bit, 0xa582a4u + hi * 4u, 1, 0x20, 0xe, bit);
+        uint32_t w = (uint32_t)GAME_VAR(uint16_t, 0xa55c8a);
+        uint32_t l = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a) & 0xff;
+        uint32_t nv = ((w & 0xff00u) + 0x100u) ^ l;
+        GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)nv;
+        uint32_t newhi = (nv & 0xffffu) >> 8;
+        return 0x7c + ((int32_t)newhi < iVar5 ? 1u : 0u);
+    }
+    case 0x7e:
+        if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
+            GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)(GAME_VAR(uint16_t, 0xa55c8a) & 0xff);
+            CALL_CDECL(0x579810);
+            return 0x7d;
+        }
+        return 0;
+    case 0x7f: {
+        int32_t iVar5 = (int32_t)CALL_CDECL(0x5919b0, (uint32_t)FIELD(uint16_t, param_1, 8));
+        uint32_t bit = FIELD(uint8_t, param_1, 2) & 1;
+        if (CALL_CDECL(0x570b40, bit) == 0) return 0;
+        bit = FIELD(uint8_t, param_1, 2) & 1;
+        int32_t iVar6 = (int32_t)CALL_CDECL(0x56a000, bit);
+        if (iVar6 < iVar5) return 0;
+        bit = FIELD(uint8_t, param_1, 2) & 1;
+        uint32_t word2 = (uint32_t)FIELD(uint16_t, param_1, 8);
+        if ((int32_t)CALL_CDECL(0x599e30, bit, 0x60a, word2) != iVar5) return 0;
+        uint32_t b = (uint32_t)GAME_VAR(uint8_t, 0xa54e5c) & 0xff;
+        uint32_t sh = FIELD(uint8_t, param_1, 2) & 1;
+        uint32_t v = ((b >> 1) & 3) >> (sh & 31);
+        if ((v & 1) != 0) {
+            GAME_VAR(uint16_t, 0xa558b4) = 1;
+            return 0x7e;
+        }
+        CALL_CDECL(0x5bf800, 0x59);
+        CALL_CDECL(0x5bf9a0, 1, 0);
+        return 0x7e;
+    }
+    case 0x80: {
+        if (CALL_CDECL(0x583470, param_1, 0, 0) == 0) return 0;
+        if (CALL_CDECL(0x57c3b0, param_1, uVar3) == 0) return 0;
+        uint32_t addr = 0xa55d74u + uVar4 * 0x90u + (lo & 1) * 0xd44u;
+        uint16_t w = (uint16_t)(FIELD(uint16_t, (void *)addr, 0) & 0xfff);
+        FIELD(uint16_t, param_1, 8) = w;
+        CALL_CDECL(0x577a60, param_1, lo, uVar4);
+        uint32_t edx = FIELD(uint8_t, param_1, 2) & 1;
+        uint32_t eax = (FIELD(uint32_t, (void *)addr, 0) >> 12) & 1;
+        if (edx != eax) return 0;
+        uint32_t r = CALL_CDECL(0x568bd0, addr);
+        return (r != 0) ? 0x7f : 0;
+    }
+    default:
+        return 0;
+    }
+}
