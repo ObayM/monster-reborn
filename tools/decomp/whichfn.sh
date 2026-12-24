@@ -8,7 +8,7 @@ export ROOT D L k GAME=${GAME:-/root/yugioh/lr2} BIN=${BIN:-$ROOT/build/ygocore}
 t=$(sed -n ${L}p $D/none.trace | grep -oE 't=[0-9]+' | cut -c3-)
 { grep -v quit $ROOT/tests/scripts/${SCRIPT:-duel_long.script}; echo "$((t + 200)) quit"; } > $W/script
 one() {
-    local d=$W/$1 v; v=(YGO_MONKEY=60000:$((k + 10)) DECKS=$k); [ -n "${YGO_CPUS:-}" ] || v+=(YGO_RIVAL_RANDOM=$k); [ -n "${CHAOS:-}" ] && v+=(YGO_CHAOS=$k)
+    local d=$W/$1 v; v=(YGO_MONKEY=60000:$((k + 10)) DECKS=$k); [ -n "${YGO_CPUS:-}" ] || v+=(YGO_RIVAL_RANDOM=$k); [ -n "${CHAOS:-}" ] && v+=(YGO_CHAOS=$k); [ -n "${EFFECTS:-}" ] && v+=(YGO_EFFECTS=$k)
     "$ROOT/tools/mkgamedir.sh" $GAME $d/g "${v[@]}" > /dev/null
     (cd $d/g; env YGO_HOOKS=skip:$(paste -sd, $W/$1.txt) YGO_DET=1 YGO_CLEAN_STACK=$ROOT/build/dc/clean.txt YGO_SCRIPT=$W/script YGO_STATE_TRACE=$d/t.trace "${v[@]}" timeout 900 $BIN . > $d/log 2>&1)
     cmp -s <(head -$L $d/t.trace) <(head -$L $D/none.trace) && echo $1

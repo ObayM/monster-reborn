@@ -4,13 +4,13 @@
 # Every call makes its own folder in build/dc/new, the results are in all.txt there.
 # newgames.sh again FOLDER: after a fix, plays its games that differed once more with the C only, results in again.txt.
 # BIN is the build to test (default build/ygocore), YGO_CPUS=1 lets the game's own CPU play both sides, CHAOS=1 keeps the
-# life points up and swaps cards in the hands for random others.
+# life points up and swaps cards in the hands for random others, EFFECTS=1 starts one card's effect after the other.
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); export ROOT GAME=${GAME:-/root/yugioh/lr2} BIN=${BIN:-$ROOT/build/ygocore} N R=all.txt HOW="none all"
 if [ $1 = again ]; then N=$(realpath $2); R=again.txt HOW=all; list=$(grep -h DIFF $N/all.txt | cut -d' ' -f2); : > $N/$R
 else N=$ROOT/build/dc/new/$(date +%m%d_%H%M%S); mkdir -p $N; list=$(seq $1 $2); fi
 one() {
-    local k=$1 d=$N/$1 v h; mkdir -p $d; v=(YGO_MONKEY=60000:$((k + 10)) DECKS=$k); [ -n "${YGO_CPUS:-}" ] || v+=(YGO_RIVAL_RANDOM=$k); [ -n "${CHAOS:-}" ] && v+=(YGO_CHAOS=$k)
+    local k=$1 d=$N/$1 v h; mkdir -p $d; v=(YGO_MONKEY=60000:$((k + 10)) DECKS=$k); [ -n "${YGO_CPUS:-}" ] || v+=(YGO_RIVAL_RANDOM=$k); [ -n "${CHAOS:-}" ] && v+=(YGO_CHAOS=$k); [ -n "${EFFECTS:-}" ] && v+=(YGO_EFFECTS=$k)
     for h in $HOW; do
         "$ROOT/tools/mkgamedir.sh" $GAME $d/$h "${v[@]}" > /dev/null
         (cd $d/$h; [ $h = none ] && export YGO_HOOKS=none; env YGO_DET=1 YGO_CLEAN_STACK=$ROOT/build/dc/clean.txt YGO_SCRIPT=$ROOT/tests/scripts/${SCRIPT:-duel_long.script} YGO_STATE_TRACE=$d/$h.trace "${v[@]}" timeout 1500 $BIN . > $d/$h.log 2>&1; echo $? > $d/$h.exit)
