@@ -91,7 +91,8 @@ typedef struct teb {
     DWORD last_error;     /* 0x34 */
     BYTE pad[0xe10 - 0x38];
     void *tls_slots[64];  /* 0xe10 */
-    BYTE pad2[0x1fec - 0xf10];
+    BYTE pad2[0x1fe8 - 0xf10];
+    uint32_t unwound;     /* 0x1fe8 where the last caught exception unwound to: host frames below it are dead */
     uint32_t hook_depth;  /* 0x1fec set by a hook thunk: how far below the entry esp the original's callees ran */
     uint32_t host_sp;     /* 0x1ff0 where host code runs when the game calls in (native) */
     uint32_t guest_sp;    /* 0x1ff4 where callbacks into the game push their frames (native) */
@@ -204,7 +205,7 @@ void interp_ready(void);   /* after hooks_apply */
 uint32_t interp_esp(void);
 void interp_shift(int by);
 void interp_profile_dump(void);
-void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv);
+void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv); uint32_t thunk_retmask(const void *fn);
 uint32_t hook_stub(void *fn, const char *name, uint32_t depth);
 uint32_t x86_frame_depth(uint32_t addr);
 

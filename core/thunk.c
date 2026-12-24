@@ -65,6 +65,14 @@ void thunk_sig(void *fn, int *nargs, int *isvoid, int *conv) {
     *nargs = t.nargs; *isvoid = t.isvoid; *conv = t.conv;
 }
 
+uint32_t thunk_retmask(const void *fn) {   /* the bits of eax that mean something */
+    for (const struct host_sig *s = __start_host_sigs; s < __stop_host_sigs; s++) if (s->fn == fn) {
+        const char *r = s->ret, *e = r + strlen(r); if (strchr(r, '*')) return ~0u;
+        return has_word(r, e, "uint8_t") || has_word(r, e, "int8_t") ? 0xff : has_word(r, e, "uint16_t") || has_word(r, e, "int16_t") ? 0xffff : ~0u;
+    }
+    return ~0u;
+}
+
 /* ---- native trampolines ---- */
 #ifdef __i386__
 /* game -> host: eax = host fn. Copies 32 argument words to the host stack, calls, then returns to
@@ -133,8 +141,13 @@ __asm__(".text\n.globl native_guest_call\nnative_guest_call:\n"
         "xor %ebx, %ebx\n xor %esi, %esi\n xor %edi, %edi\n xor %ebp, %ebp\n"
         "jmp *%eax\n"
         ".globl guest_ret\nguest_ret:\n"
+        "mov %esp, %ecx\n"
         "mov %fs:0x1ff0, %esp\n"
-        "popl %fs:0x1ff4\n popl %fs:0x1ff0\n"
+        "cmpl $0, %fs:0x1fe8\n je 2f\n"                         /* after a catch inside fn, skip the host frames the throw went through */
+        "cmp %ecx, %fs:0x1fe8\n jae 2f\n"
+        "1: cmp %ecx, (%esp)\n jae 2f\n"
+        "mov 4(%esp), %esp\n jmp 1b\n"
+        "2: popl %fs:0x1ff4\n popl %fs:0x1ff0\n"
         "pop %edi\n pop %esi\n pop %ebx\n pop %ebp\n ret\n");
 void host_tramp(void), host_tramp_hook(void), host_tramp_hook64(void), guest_ret(void);
 _Static_assert(TRAP_ADDR == 0xb0fff0, "trap address is hardcoded in native_guest_call");

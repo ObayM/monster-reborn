@@ -758,6 +758,7 @@ WAPI("ntdll.dll", void, RtlUnwind, (EXREG *target, void *ip, EXCEPTION_RECORD *r
         r = r->next;
         cur_teb()->seh = r;
     }
+    cur_teb()->unwound = U32_(target);
 }
 /* kernel32 also exports RtlUnwind (forwarded to ntdll) */
 static const struct win_export __exp_k32_RtlUnwind __attribute__((used, section("win_exports"), aligned(4))) = { "kernel32.dll", "RtlUnwind", (void *)w_RtlUnwind };
