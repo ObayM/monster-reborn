@@ -1,0 +1,23 @@
+#include "../decomp.h"
+
+/* clears a mode-indexed slot, notifies a subsystem, and updates two state bitfields */
+GAME_FN(0x408410, CDECLCALL, uint32_t, sub_408410, (void)) {
+    uint32_t v = GAME_VAR(uint32_t, 0xa550a0);
+    v &= 0xffffu;
+    v >>= 15;
+    uint32_t sel = v & 1u;
+    uint32_t off = sel * 3u;
+    off *= 9u;
+    off <<= 1;
+    off -= sel;
+    off <<= 4;
+    off += sel;
+    void *obj = (void *)(GAME_VAR(uint32_t, 0x5f3280) + (v << 6) + 0xe68u);
+    *(uint16_t *)(0xa55d64u + off * 4u) = 0;
+    uint32_t r = CALL_THIS(0x47c4d0, obj, 0);
+    uint32_t g = GAME_VAR(uint32_t, 0xa558ac);
+    GAME_VAR(uint16_t, 0xa54e5c) |= 0x240;
+    g &= ~0x4000u;
+    GAME_VAR(uint32_t, 0xa558ac) = g;
+    return r;
+}

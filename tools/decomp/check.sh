@@ -9,5 +9,5 @@ read -ra e < <(awk -v c="$C" '$1 == c {$1 = ""; print}' "$S")
 D=$ROOT/build/dc/chk; mkdir -p $D; d=$(mktemp -d /dev/shm/chk.XXXX); trap "rm -rf $d" EXIT
 "$ROOT/tools/mkgamedir.sh" $GAME $d/g "${e[@]:1}" >/dev/null
 (cd $d/g && env YGO_DET=1 YGO_CHECK=${3:-12} YGO_HOOKS=${2:-all} YGO_CLEAN_STACK=$ROOT/build/dc/clean.txt YGO_SCRIPT=$ROOT/tests/scripts/${e[0]} "${e[@]:1}" \
-    timeout ${LIM:-3000} ${BIN:-$ROOT/build/ygocore} . > $D/$C.log 2>&1); rc=$?
+    "$ROOT/tools/decomp/sandbox.sh" . timeout ${LIM:-3000} ${BIN:-$ROOT/build/ygocore} . > $D/$C.log 2>&1); rc=$?
 echo "$C exit $rc: $(grep -c ^CHECKED $D/$C.log) functions, $(grep -h '^CHECK ' $D/$C.log | grep -v ' EAX ' | cut -d' ' -f2 | sort -u | wc -l) wrong, $(grep -h ' EAX ' $D/$C.log | cut -d' ' -f2 | sort -u | wc -l) differ in eax"

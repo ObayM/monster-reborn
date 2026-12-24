@@ -1,0 +1,52 @@
+#include "../decomp.h"
+
+/* XORs the 24-bit color words in a clamped rectangle of a strided surface with 0xFFFFFF. */
+GAME_FN(0x4e6ae0, CDECLCALL, uint32_t, Surface_XorRect_4e6ae0,
+        (uint32_t unused0, uint8_t *self, uint32_t unused2, int32_t *inRect)) {
+    int32_t local_rect[4];
+    uint32_t ret = CALL_THIS(0x496c10, self, local_rect, inRect);
+    int32_t *r = (int32_t *)ret;
+
+    int32_t x0 = r[0];
+    uint32_t stride = FIELD(uint32_t, self, 0x8);
+    uint32_t base = FIELD(uint32_t, self, 0x4);
+    int32_t y0 = r[1];
+    int32_t x1 = r[2];
+    int32_t width = (int32_t)((uint32_t)x1 - (uint32_t)x0);
+    int32_t y1 = r[3];
+
+    int32_t blocks = width >> 3;
+    int32_t remainder = width & 7;
+
+    if (y0 >= y1) {
+        return 0;
+    }
+
+    uint32_t rows = (uint32_t)y1 - (uint32_t)y0;
+    uint32_t addr = base + (uint32_t)y0 * stride + ((uint32_t)x0 << 2);
+
+    do {
+        uint32_t *p = (uint32_t *)addr;
+
+        for (int32_t b = blocks; b > 0; --b) {
+            p[0] ^= 0x00ffffffu;
+            p[1] ^= 0x00ffffffu;
+            p[2] ^= 0x00ffffffu;
+            p[3] ^= 0x00ffffffu;
+            p[4] ^= 0x00ffffffu;
+            p[5] ^= 0x00ffffffu;
+            p[6] ^= 0x00ffffffu;
+            p[7] ^= 0x00ffffffu;
+            p += 8;
+        }
+
+        for (int32_t i = remainder; i > 0; --i) {
+            *p ^= 0x00ffffffu;
+            ++p;
+        }
+
+        addr += stride;
+    } while (--rows != 0);
+
+    return 0;
+}

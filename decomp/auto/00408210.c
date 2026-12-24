@@ -1,0 +1,28 @@
+#include "../decomp.h"
+
+/* Initializes three 16-bit card IDs from data words and clears bit 14 of a status flag. */
+GAME_FN(0x408210, CDECLCALL, uint32_t, InitCardIDs_408210, (void)) {
+    uint32_t r;
+    uint16_t w;
+
+    w = GAME_VAR(uint16_t, 0x00a550a2);
+    r = CALL_CDECL(0x402460, (uint32_t)w);
+
+    w = GAME_VAR(uint16_t, 0x00a550a4);
+    r &= 0xffffu;
+    GAME_VAR(uint32_t, 0x005f25d8) = r;
+    r = CALL_CDECL(0x402460, (uint32_t)w);
+
+    w = GAME_VAR(uint16_t, 0x00a550a6);
+    r &= 0xffffu;
+    GAME_VAR(uint32_t, 0x005f25dc) = r;
+    r = CALL_CDECL(0x402460, (uint32_t)w);
+
+    r &= 0xffffu;
+    GAME_VAR(uint32_t, 0x005f25e0) = r;
+
+    r = GAME_VAR(uint32_t, 0x00a558ac);
+    r &= 0xffffbfffu;
+    GAME_VAR(uint32_t, 0x00a558ac) = r;
+    return r;
+}

@@ -1,0 +1,6 @@
+#include "../decomp.h"
+
+/* installs the class vtable pointer at offset 0 */
+GAME_FN(0x540f00, THISCALL, void, sub_540f00, (uint32_t *self)) {
+    self[0] = 0x5dc838;
+}
