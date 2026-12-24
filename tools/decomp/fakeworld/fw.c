@@ -179,7 +179,9 @@ static int is_own(u32 ip) { return who && ip - OBJ < objsz ? 1 : who ? ip - IMG 
 /* calls */
 #define MAXC 600
 struct call { u32 fn, a[24], h, esp, site, sn[4][16]; u8 sm[4][16]; int conv, n, wide, sz[24]; u8 out[24], wm[24][32]; };
-static struct call C[MAXC]; static struct hook *F; static int steps, g_say; static u32 depth_, g_eo;
+static struct call C[MAXC]; static struct hook *F; static int steps, g_say; static u32 depth_, g_eo; static int g_moved;   /* guest_shift so far */
+/* DEPTH=1: lists the calls where the callee's stack starts somewhere else than in the original */
+static struct { u32 site, fn; int o, c; } DP[256]; static int nDP;
 static struct { u32 site, fn, vo, vc; int i; } soft; static int nsoft;
 static struct diff { char kind[16]; u32 site, fn, vo, vc; int k, i; } D; static int nD;
 static struct { u32 at, a, b; u8 need, lop, sz, cc; } W[128]; static int nW;
@@ -274,7 +276,7 @@ static void c_calls(struct cpu *c, u32 fn, int conv, int n, const u32 *a, const 
         for (int i = 0; i < nr; i++) c->r[i ? EDX : ECX] = a[i]; for (int i = n; i-- > nr;) push(c, a[i]); push(c, c->eip); c->eip = fn; return; }
     if (nC == MAXC) stop(E_LONG, "too many calls");
     if (n > 24) n = 24;
-    struct call *q = &C[nC]; q->fn = fn; q->conv = conv; q->n = n; q->wide = wide; q->h = hs; int ns = 0;
+    struct call *q = &C[nC]; q->esp = depth_ - g_moved + 4 * (n - (conv == 2 ? n > 0 : conv == 3 ? n < 2 ? n : 2 : 0)) + 4; q->fn = fn; q->conv = conv; q->n = n; q->wide = wide; q->h = hs; int ns = 0;
     for (int i = 0; i < n; i++) {
         q->a[i] = a[i]; q->sz[i] = sz ? sz[i] : -1; q->out[i] = 0; if (on_stack(a[i]) && q->sz[i] > 0) { q->out[i] = 1; for (int o = 0; o < q->sz[i] && o < 64; o++) if (smask(a[i] + o) >> (a[i] + o & 3) & 1) q->out[i] = 0; } if (!on_stack(a[i]) || q->sz[i] <= 0 || ns == 4) continue;
         for (int w = 0; w < 16; w++) { u32 p = a[i] + 4 * w; q->sm[ns][w] = 0; if (4 * w + 4 <= q->sz[i] && !(p & 3) && (p & (SSZ - 1)) < SSZ - 4) { q->sm[ns][w] = smask(p); u32 *st; q->sn[ns][w] = *sword(p, &st); } }
@@ -299,6 +301,7 @@ static void o_calls(struct cpu *c, u32 fn) {   /* at its first instruction, the 
     int nr = q->conv == 2 ? 1 : q->conv == 3 ? 2 : 0; if (nr > q->n) nr = q->n;
     for (int i = 0; i < q->n; i++) a[i] = i < nr ? c->r[i ? EDX : ECX] : rd32(sp + 4 + 4 * (i - nr));
     if (g_say) { for (int i = 0; i < q->n; i++) printf("%s%x", i ? ", " : "", a[i]); printf(") from %x\n", ret); }
+    if (fn == q->fn && g_eo - sp != q->esp && (ret == SENT || ret - F->addr < 0x8000)) { int d = 0; while (d < nDP && (DP[d].site != ret || DP[d].c != (int)q->esp || DP[d].o != (int)(g_eo - sp))) d++; if (d == nDP && d < 256) DP[nDP++] = (typeof(DP[0])){ ret, fn, g_eo - sp, q->esp }; }
     q->site = ret; if (fn != q->fn) differ("CALL", iC, 0, fn, fn, q->fn, 1);
     int ns = 0; if (g_slow) memcpy(SA[g_log][iC], a, sizeof a);
     for (int i = 0; i < q->n; i++) {
@@ -324,7 +327,7 @@ static void ext_call(struct cpu *c, u32 at) {
         c->r[ESP] = sp + 4; c->eip = ret; c_calls(c, a, b, d, x, s, n[10] != 0); return;
     } else if (IS("guest_frame")) v = g_eo - depth_;
     else if (IS("guest_args")) v = g_eo + 4;
-    else if (IS("guest_shift")) ;
+    else if (IS("guest_shift")) g_moved += (int)a;
     else if (IS("memcpy") || IS("memmove")) { if (d > 20000) stop(E_LONG, "copies %u", d); v = a; if (a <= b || a >= b + d) for (u32 i = 0; i < d; i++) wr8(a + i, rd8(b + i)); else for (u32 i = d; i--;) wr8(a + i, rd8(b + i)); }
     else if (IS("memset")) { if (d > 100000) stop(E_LONG, "fills %u", d); v = a; for (u32 i = 0; i < d; i++) wr8(a + i, b); }
     else if (IS("strlen")) { while (rd8(a + v)) if (++v > 20000) stop(E_LONG, "strlen"); }
@@ -375,7 +378,7 @@ static int one(int w, u32 garb) {   /* 0 or how it ended */
     u32 top = (w ? SC : SO) + SSZ - 0x1000; int e = setjmp(g_jb); if (e == E_THREW) { memset(g_ret[w], 0, sizeof g_ret[w]); g_fp[w] = 0; return 0; } if (e) return e;
     struct sig *s = &F->s; int nr = s->conv == 2 ? 1 : s->conv == 3 ? 2 : 0; if (nr > s->n) nr = s->n;
     for (int i = s->n; i-- > 0;) { u64 key = KEY(M_ARG, 0, i * 4); u32 v = word_of(key); if (s->w[i] == 1) v &= 255; if (s->w[i] == 2) v &= 65535; note(key, v, s->w[i]); if (!who && P.what == 1 && P.k == i) v ^= P.x; if (i < nr) c->r[i ? EDX : ECX] = v; else { wr32(top - 4 * (s->n - i), v); if (w) wr32(SO + SSZ - 0x1000 - 4 * (s->n - i), v); } }
-    c->r[ESP] = top - 4 * (s->n - nr) - 4; if (!w) g_eo = c->r[ESP]; else g_eo = SO + SSZ - 0x1000 - 4 * (s->n - nr) - 4; wr32(c->r[ESP], SENT); c->eip = w ? F->fn : F->addr;
+    g_moved = 0; c->r[ESP] = top - 4 * (s->n - nr) - 4; if (!w) g_eo = c->r[ESP]; else g_eo = SO + SSZ - 0x1000 - 4 * (s->n - nr) - 4; wr32(c->r[ESP], SENT); c->eip = w ? F->fn : F->addr;
     go(c); g_ret[w][0] = c->r[EAX]; g_ret[w][1] = c->r[EDX]; g_ret[w][2] = c->r[ESP] - (top - 4 * (s->n - nr) - 4); g_fp[w] = fp_out(c); return 0;
 }
 static int cells(int a) {   /* what a wrote and the other one has different */
@@ -533,6 +536,7 @@ static void test(void) {
     left(lf, sizeof lf, &nleft);
     for (int i = 0; i < nCS; i++) if (!CS[i].ok && CS[i].no >= 8) printf("    NEVER PAST %x x%d\n", CS[i].at, CS[i].no);
     printf("%s%s ok %d crash %d long %d garbage %d alias %d bad %d left %d%s |", nk ? "  = " : "", nk ? "BAD" : ok < 50 ? "FEW" : done_ ? "GOOD" : "PART", ok, crash, lng, garb, alias, bad, nleft, nleft ? "" : ""); for (int i = 0; i < nk; i++) printf(" %s@%x x%d", kinds[i].d.kind, kinds[i].d.site, kinds[i].n); if (nsoft) printf(" | IN x%d %x at %x: %d original %x c %x", nsoft, soft.fn, soft.site, soft.i, soft.vo, soft.vc); printf(" |%s\n", lf);
+    if (getenv("DEPTH")) for (int d = 0; d < nDP; d++) printf("DEPTH %08x at %x calls %x: original %x c %x\n", F->addr, DP[d].site, DP[d].fn, DP[d].o, DP[d].c);
 }
 
 /* follows every function's code from its start, tables of jumps too; prints whole block lists, better than the ones it got */

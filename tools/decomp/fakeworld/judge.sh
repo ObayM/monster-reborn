@@ -3,6 +3,7 @@
 # without playing the game. A function in a shared file (gfx_*) is judged with the rest of its file.
 # GOOD: every branch agreed both ways, PART: some branches were never reached, FEW: too few runs got to the end,
 # BAD: they did something different. Details per file in build/fakeworld/res.
+# DEPTH=1 also lists calls that start at another stack depth than in the original (only visible as junk in the heap).
 # Some BADs are the tester's fault, false.txt says which and why. Judging everything lists only the others.
 set -e
 F=$(cd $(dirname $0); pwd); P=$(cd $F/../../..; pwd); W=$P/build/fakeworld; EXE=$(realpath "$1"); shift; T=5
