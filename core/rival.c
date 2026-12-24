@@ -484,6 +484,26 @@ CDECLCALL uint32_t rival_check_win(void) {
 }
 HOST_SIG(rival_check_win, CONV_CDECL, uint32_t, (void));
 
+/* ---- test games ---- YGO_CPUS=1: the game's own CPU plays both sides. YGO_CHAOS=seed: nobody runs out of life points,
+ * and cards in both hands keep turning into random others, so a few duels get to use most cards */
+void duel_test(void) {
+    static int cpus = -1; static uint32_t seed, next;
+    if (cpus < 0) { cpus = getenv("YGO_CPUS") != NULL; if (getenv("YGO_CHAOS")) seed = atoi(getenv("YGO_CHAOS")) * 2 + 1; }
+    if (!(cpus || seed) || !GAME_VAR(uint16_t, SIDE0) || !GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE)) return;
+    if (cpus) DUEL |= 6;
+    if (!seed || now_ms() < next || !(GAME_VAR(uint8_t, 0x5f24b0) & 1)) return;
+    next = now_ms() + 1500;
+    uint32_t props = GAME_VAR(uint32_t, 0x5f2488) + (GAME_VAR(uint8_t, 0x5f24a4) ? 4 : 0);
+    for (uint32_t s = SIDE0; s <= SIDE0 + SIDE_SIZE; s += SIDE_SIZE) {
+        if (GAME_VAR(uint16_t, s) < 3000) GAME_VAR(uint16_t, s) = 8000;
+        #define R(n) ((seed = seed * 1103515245u + 12345) >> 8) % (n)
+        uint32_t n = GAME_VAR(uint8_t, s + 4), at = n ? R(n) : 0, card = 1 + R(0x45b), prop = GAME_VAR(uint32_t, props + card * 4);
+        uint32_t race = prop >> 20 & 31, fusion = race < 21 && (prop >> 18 & 3) == 2;
+        if (n && n < 80 && race && race < 23 && !fusion) GAME_VAR(uint32_t, s + 0x6d0 + at * 4) = (GAME_VAR(uint32_t, s + 0x6d0 + at * 4) & ~0xfff) | card;
+        #undef R
+    }
+}
+
 /* ---- patching ---- (thunk_of, since hook_stub addresses depend on how many functions are hooked) */
 static uint8_t *g_code;
 static void jump(uint8_t *at, uint32_t to) { uint32_t rel = to - ((uint32_t)(uintptr_t)at + 5); *at = 0xe9; memcpy(at + 1, &rel, 4); }

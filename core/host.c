@@ -96,6 +96,7 @@ static uint32_t g_release_at; static int g_release_x, g_release_y; /* scripted c
 static uint32_t g_btn_down_at[3], g_key_down_at[256];
 void host_pump_input(void) {
     if (!g_main_hwnd) return;
+    duel_test();
     /* events from the frontend */
     while (g_shm->in_head != g_shm->in_tail) {
         struct ygo_event e = g_shm->in[g_shm->in_head % YGO_IN_EVENTS];
