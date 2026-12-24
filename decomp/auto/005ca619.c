@@ -44,7 +44,8 @@ GAME_FN(0x5ca619, CDECLCALL, uint32_t, SbhAllocBlock_5ca619, (uint32_t n)) {
                             return 0;
                     }
                 }
-                *(uint32_t *)p[4] = CALL_CDECL(0x5ca9d3, p);
+                v = CALL_CDECL(0x5ca9d3, p);
+                *(uint32_t *)p[4] = v;
                 if (*(int32_t *)p[4] == -1)
                     return 0;
             }

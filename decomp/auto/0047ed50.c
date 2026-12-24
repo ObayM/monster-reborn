@@ -83,7 +83,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50_47ed50, (uint8_t *self, uint8_t
         CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, s[0], 0xffffffff);
         FIELD(int32_t *, sub, 0x28)[s[0]] = 0;
         rem = ev % 1000;
-        quot = ev / 1000;
+        quot = s[1] / 1000;
         vt = *(uint32_t *)arg;
         s[1] = (int32_t)vt;
         CALL_THIS(((uint32_t *)vt)[2], arg,
@@ -102,7 +102,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50_47ed50, (uint8_t *self, uint8_t
         CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, s[0], 0xffffffff);
         FIELD(int32_t *, sub, 0x28)[s[0]] = 0;
         rem = ev % 1000;
-        quot = ev / 1000;
+        quot = s[1] / 1000;
         vt = *(uint32_t *)arg;
         s[1] = (int32_t)vt;
         CALL_THIS(((uint32_t *)vt)[2], arg,

@@ -26,8 +26,8 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)
     if (CALL_CDECL(0x5c5e20, s, 0x5efd40, 2) == 0)
         s += 2;
 
-    CALL_THIS(0x402850, &loc, 0);
     loc.c = (uint8_t)arg;
+    CALL_THIS(0x402850, &loc, 0);
     n = slen_5bf590(s);
     if ((uint8_t)CALL_THIS(0x402980, &loc, n, 1) != 0) {
         char *d = loc.ptr;
