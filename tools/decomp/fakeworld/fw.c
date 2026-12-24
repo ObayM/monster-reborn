@@ -290,7 +290,7 @@ static u32 SA[NR][MAXC][24], SR[NR][4]; static int g_slow;
 /* KNOWN=FILE: "SITE ARG MASK" lines, bits of an argument at one call that the original leaves to chance */
 static struct { u32 site, arg, mask; } KN[500]; static int nKN = -1;
 static u32 known(u32 site, int i) { if (nKN < 0) { nKN = 0; FILE *f = getenv("KNOWN") ? fopen(getenv("KNOWN"), "r") : NULL; char l[300]; while (f && nKN < 500 && fgets(l, sizeof l, f)) if (sscanf(l, "%x %u %x", &KN[nKN].site, &KN[nKN].arg, &KN[nKN].mask) == 3) nKN++; if (f) fclose(f); } for (int q = 0; q < nKN; q++) if (KN[q].site == site && (int)KN[q].arg == i) return KN[q].mask; return ~0u; }
-static u32 arg_mask(u32 fn, int n, int i) { struct need *d = need_of(fn); if (d && (int)d->n == n) return d->a[i]; struct sig *g = sig_of(fn); return g && g->n == n ? g->w[i] == 1 ? 0xff : g->w[i] == 2 ? 0xffff : ~0u : ~0u; }
+static u32 arg_mask(u32 fn, int n, int i) { struct need *d = need_of(fn); if (d && (int)d->n == n) return d->a[i]; if (d && (int)d->n == n - 1 && i) return i == 1 ? 0 : d->a[i - 1]; /* a method called with junk in edx */ struct sig *g = sig_of(fn); return g && g->n == n ? g->w[i] == 1 ? 0xff : g->w[i] == 2 ? 0xffff : ~0u : ~0u; }
 static void o_calls(struct cpu *c, u32 fn) {   /* at its first instruction, the return address on the stack */
     u32 sp = c->r[ESP], ret = rd32(sp); g_site = ret; if (!on_stack(sp)) stop(E_TRAP, "stack too big");
     if (iC >= nC) { if (g_say) printf("  o %d: %x\n", iC, fn); differ("MORE CALLS", iC, 0, fn, fn, 0, 1); }

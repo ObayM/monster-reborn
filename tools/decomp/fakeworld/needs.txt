@@ -68,7 +68,7 @@
 4026c0 ffffffff 1 ffff
 402700 ffffffff 1 ffffffff
 402740 ffffffff 1 ffffffff
-4027b0 ffffffff 1 ffffffff
+4027b0 ffffffff 1 ffff
 402800 ffffffff 1 ffff
 402850 0 2 ffffffff ff
 4028a0 ffffffff 3 ffffffff ffffffff ffffffff

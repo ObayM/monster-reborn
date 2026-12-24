@@ -3,8 +3,7 @@
 # without playing the game. A function in a shared file (gfx_*) is judged with the rest of its file.
 # GOOD: every branch agreed both ways, PART: some branches were never reached, FEW: too few runs got to the end,
 # BAD: they did something different. Details per file in build/fakeworld/res.
-# Some BADs are the tester's fault: code that shares helpers without calling them (gfx_*), overlapping made-up
-# buffers, answers a real callee can't give.
+# Some BADs are the tester's fault, false.txt says which and why. Judging everything lists only the others.
 set -e
 F=$(cd $(dirname $0); pwd); P=$(cd $F/../../..; pwd); W=$P/build/fakeworld; EXE=$(realpath "$1"); shift; T=5
 [ "$1" = -t ] && { T=$2; shift 2; }
@@ -14,4 +13,4 @@ xargs -P $(nproc) -I{} sh -c 'b=$(basename {} .c); sed -E "s,#include \"[^\"]*/(
 export KNOWN=$F/known.txt NEEDS=$F/needs.txt EXE T
 sed 's,.*/,,; s,\.c$,,' src.txt | xargs -P $(nproc) -I{} sh -c './fw -t $T "$EXE" blocks.txt sigs.txt o/{}.o > res/{}.txt 2>&1'
 if [ $# -gt 0 ]; then sed 's,.*/,,; s,\.c$,,' src.txt | while read b; do cat res/$b.txt; done
-else cat res/*.txt | grep -aoE '(GOOD|PART|FEW|BAD) ok' | sort | uniq -c; grep -alE 'BAD ok|NEVER PAST' res/*.txt; fi
+else cat res/*.txt | grep -aoE '(GOOD|PART|FEW|BAD) ok' | sort | uniq -c; python3 $F/new.py $F/false.txt res/*.txt; fi
