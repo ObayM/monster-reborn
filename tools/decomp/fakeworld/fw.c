@@ -204,13 +204,15 @@ static void leave(int k, int i, u32 p, int size) {   /* a call may have written 
     for (int o = 0; o < max && p + o < top; o++) {
         u32 a = p + o; if (size <= 0 && mod && !i && C[k].conv >= 2 && (a & (SSZ - 1)) < (g_eo & (SSZ - 1)) && writes_at(C[k].fn, o)) ; else if (who) { if ((smask(a) >> (a & 3) & 1) && !(size > 0 && mod)) continue; C[k].wm[i][o >> 3] |= 1 << (o & 7); } else if (size > 0 ? !(C[k].wm[i][o >> 3] >> (o & 7) & 1) : smask(a) >> (a & 3) & 1) continue;
         u64 key = KEY(M_OUT, k << 4 | (i & 15), o & ~3); u32 w = word_of(key); if (!(o & 3) || !o) note(key, size > 0 && size < 4 ? w & ((1 << 8 * size) - 1) : w, size > 0 && size < 4 ? size : 4);
-        wrn(a, (w >> 10 == SELF << 6 ? p + (w & 0xffff) : w) >> 8 * (o & 3) & 255, 1);
+        wrn(a, (w >> 10 == SELF << 6 ? p + ((w & 0x3fc) < (size > 0 ? size : 64) ? w & 0x3fc : 0) : w) >> 8 * (o & 3) & 255, 1);
         if (g_say > 1 && (o & 3) == 3) printf("      %x: %x (%d)\n", a & ~3, w, size);
     }
 }
 static struct { int what, k; u32 x; } P;   /* bits to flip for the original alone: 1 an argument of its own, 2 a call's answer */
 static u32 answer(struct cpu *c, int k) {
-    u64 key = KEY(M_RET, k, 0); u32 v = word_of(key); note(key, v, 4); if ((C[k].fn == 0x5cc5c3 || C[k].fn == 0x5cc5f4) && v > 255) v = v >> 16 & 7 ? v >> 8 & 255 : ~0u; /* reads a character */ c->r[EAX] = !who && P.what == 2 && P.k == k ? v ^ P.x : v; c->r[ECX] = junk(k * 8 + 1); c->r[EDX] = junk(k * 8 + 2);
+    u64 key = KEY(M_RET, k, 0); u32 v = word_of(key); note(key, v, 4); if ((C[k].fn == 0x5cc5c3 || C[k].fn == 0x5cc5f4) && v > 255) v = v >> 16 & 7 ? v >> 8 & 255 : ~0u; /* reads a character */ if (C[k].fn == 0x5c4202) v &= 255;   /* lower case */
+    if (C[k].fn == 0x5bddb0 && C[k].a[0]) v %= C[k].a[0];   /* random, below its argument */
+    c->r[EAX] = !who && P.what == 2 && P.k == k ? v ^ P.x : v; c->r[ECX] = junk(k * 8 + 1); c->r[EDX] = junk(k * 8 + 2);
     if (C[k].wide) { key += 4; c->r[EDX] = word_of(key); note(key, c->r[EDX], 4); }
     return v;
 }
