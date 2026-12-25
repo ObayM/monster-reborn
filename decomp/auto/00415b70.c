@@ -26,6 +26,7 @@ GAME_FN(0x415b70, THISCALL, uint32_t, Obj_Destroy_415b70, (void *self)) {
         CALL_CDECL(0x417fa0, p);
     }
     FIELD(uint32_t, sub, 0x64) = first;
+    for (uint32_t p = FIELD(uint32_t, sub, 0x60); p != first; p += 8) CALL_THIS(0x40f0a0, p, 0);
     CALL_CDECL(0x54a2d0, FIELD(uint32_t, sub, 0x60));
     FIELD(uint32_t, sub, 0x60) = 0;
     FIELD(uint32_t, sub, 0x64) = 0;

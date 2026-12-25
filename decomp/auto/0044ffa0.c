@@ -25,17 +25,14 @@ GAME_FN(0x44ffa0, THISCALL, uint32_t, Obj_Cleanup_44ffa0, (uint8_t *self)) {
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x7c, 0x7fffffff);
 
     /* the original's first loop (call 0x40f0d0) is unreachable: cmp edi,edi always sets ZF */
-    end = FIELD(uint32_t, self, 0xe0);
     begin = FIELD(uint32_t, self, 0xdc);
     end = FIELD(uint32_t, self, 0xe0);
     for (p = begin; p != end; p += 8) {
         CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
     }
     FIELD(uint32_t, self, 0xe0) = begin;
-
-    /* the original's second loop is a no-op: counter starts equal to [self+0xdc] == begin */
-    begin = FIELD(uint32_t, self, 0xdc);
-    CALL_CDECL(0x54a2d0, (uint8_t *)begin);
+    for (p = FIELD(uint32_t, self, 0xdc); p != begin; p += 8) CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
+    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0xdc));
     FIELD(uint32_t, self, 0xdc) = 0;
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;

@@ -63,7 +63,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t newStore = CALL_CDECL(0x54a1d0, allocCount << 4);
 
         uint32_t dest = newStore;
-        uint32_t src = beginAddr;
+        uint32_t src = (uint32_t)self->begin;
         while (src != posAddr) {
             CALL_CDECL(0x4433a0, (RefElem *)dest, (RefElem *)src);
             src += 16;
@@ -75,20 +75,21 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             dest += 16;
             cnt--;
         }
-        uint32_t src2 = posAddr;
-        while (src2 != endAddr) {
+        uint32_t src2 = posAddr, tailEnd = (uint32_t)self->end;
+        while (src2 != tailEnd) {
             CALL_CDECL(0x4433a0, (RefElem *)dest, (RefElem *)src2);
             src2 += 16;
             dest += 16;
         }
         uint32_t endNow = (uint32_t)self->end;
-        uint32_t p = beginAddr;
+        uint32_t p = (uint32_t)self->begin;
         while (p != endNow) {
             RefElem *e = (RefElem *)p;
             CALL_THIS(e->vtbl[0], e, 0);
             p += 16;
         }
-        CALL_CDECL(0x54a2d0, (RefElem *)beginAddr);
+        CALL_CDECL(0x54a2d0, self->begin);
+        beginAddr = (uint32_t)self->begin;
 
         uint32_t newEnd;
         self->capEnd = (RefElem *)(newStore + (total << 4));
@@ -99,7 +100,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             return newEnd;
         } else {
             self->begin = (RefElem *)newStore;
-            uint32_t oc = (uint32_t)((int32_t)(endAddr - beginAddr) >> 4);
+            uint32_t oc = (uint32_t)((int32_t)((uint32_t)self->end - beginAddr) >> 4);
             newEnd = newStore + ((oc + n) << 4);
             self->end = (RefElem *)newEnd;
             return newEnd;
@@ -135,7 +136,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             }
             cur += 16;
         }
-        uint32_t newEnd = oldEnd + bytes;
+        uint32_t newEnd = (uint32_t)self->end + bytes;
         self->end = (RefElem *)newEnd;
         return newEnd;
     } else {
@@ -159,11 +160,12 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             rem--;
         }
         uint32_t cur = posAddr;
+        oldEnd = (uint32_t)self->end;
         while (cur != oldEnd) {
             CALL_THIS(0x4433f0, (RefElem *)cur, val);
             cur += 16;
         }
-        uint32_t newEnd = oldEnd + bytes;
+        uint32_t newEnd = (uint32_t)self->end + bytes;
         self->end = (RefElem *)newEnd;
         return bytes;
     }

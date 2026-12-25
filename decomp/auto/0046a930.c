@@ -32,8 +32,9 @@ GAME_FN(0x46a930, THISCALL, uint32_t, Object_Cleanup_46a930, (uint8_t *self)) {
         CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
     }
     FIELD(uint32_t, self, 0x78) = begin;
+    for (uint32_t p = FIELD(uint32_t, self, 0x74); p != begin; p += 8) CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
 
-    CALL_CDECL(0x54a2d0, begin);
+    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x74));
     FIELD(uint32_t, self, 0x74) = 0;
     FIELD(uint32_t, self, 0x78) = 0;
     FIELD(uint32_t, self, 0x7c) = 0;
