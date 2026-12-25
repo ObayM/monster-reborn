@@ -47,7 +47,7 @@ static void enter_48a150(uint8_t *self, uint32_t state, uint32_t after)
 
 static void sound_48a150(uint32_t id)
 {
-    CALL(sub_5c03d0, id, 0);
+    CALL(Sound_Play, id, 0);
 }
 
 static int pressed_48a150(uint8_t *self, uint32_t button)
@@ -355,7 +355,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
                 GAME_VAR(uint16_t, 0xa53cc6) = 1;
                 CALL_THIS(AT_sub_4109b0, APP);
                 CALL(sub_5c0390, 0);
-                CALL(sub_547ce0, 0x80000100);
+                CALL(Duel_CanViewAll, 0x80000100);
                 sound_48a150(0x20000001);
             }
             uint32_t volume = CALL_THIS(VIRTUAL(slider, 0x2c), slider);
@@ -417,7 +417,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         }
         case 5:
         case 6: {
-            uint32_t which = choice != 5 || CALL(sub_547ce0);
+            uint32_t which = choice != 5 || CALL(Duel_CanViewAll);
             keep_48a150(self, dst);
             fade_48a150(self, 0x20);
             if (saved_48a150(which)) {

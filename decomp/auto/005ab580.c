@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans a small set of card slots and reports whether special card IDs 0x582 or 0x584 occur */
-GAME_FN(0x5ab580, CDECLCALL, uint32_t, sub_5ab580, (uint32_t param_1)) {
+GAME_FN(0x5ab580, CDECLCALL, uint32_t, Summon_CheckDesGardius, (uint32_t param_1)) {
     if ((int32_t)CALL(Field_CountActiveBoth, 0x58a) > 0)
         return 0;
 

@@ -49,7 +49,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
     char unused[2] = { 0 };
     switch (STATE) {
     case 0:
-        STATE = CALL(sub_5bdac0) ? 7 : 1;
+        STATE = CALL(Net_IsLost) ? 7 : 1;
         TIME = 0;
         break;
     case 1:

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Checks what action is available for a card in a duel (returns flag bits: 8, 4, 0x20, 2, ...) */
-GAME_FN(0x5a0530, CDECLCALL, uint32_t, Duel_GetCardActionFlags, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+/* 2 flip summon, 4 attack, 8 use its effect, 0x20 to defense position, 0x40 to attack position */
+GAME_FN(0x5a0530, CDECLCALL, uint32_t, Monster_GetActions, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t ret = 0;
     uint32_t side = param_2 & 1;
     uint32_t off = param_3 * 0x90 + side * 0xd44;
@@ -19,13 +19,13 @@ GAME_FN(0x5a0530, CDECLCALL, uint32_t, Duel_GetCardActionFlags, (uint32_t param_
         v = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
         buf[1] = (uint16_t)((param_2 & 1) | ((0x2800 | (param_3 & 0x1f)) << 1));
         buf[2] = (uint16_t)((v << 5) & 0x1fe0);
-        CALL(sub_45e240, 4);
-        r = CALL(sub_57e490, buf, 0);
+        CALL(Hint_Set, 4);
+        r = CALL(Effect_CanUseFaceUp, buf, 0);
         if (r != 0) return 8;
         return 0;
     }
 
-    switch ((GAME_VAR(uint8_t, 0xa577fa) >> 1) & 7) {
+    switch ((GAME_VAR(uint8_t, Duel_Phase) >> 1) & 7) {
     case 1: {
         uint32_t id;
         if ((FIELD(uint8_t, Place_Flags, off) & 2) == 0) return 0;
@@ -40,7 +40,7 @@ GAME_FN(0x5a0530, CDECLCALL, uint32_t, Duel_GetCardActionFlags, (uint32_t param_
         uint32_t v = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
         if (CALL(Card_IsProhibited, param_1 & 0xffff, v) != 0) {
             if (param_2 == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-                CALL(sub_45e240, 0x10);
+                CALL(Hint_Set, 0x10);
             }
         } else if (CALL(Monster_CanChangePosition, param_2, param_3) != 0) {
             uint32_t w = FIELD(uint16_t, Place_Flags, off);
@@ -59,19 +59,19 @@ GAME_FN(0x5a0530, CDECLCALL, uint32_t, Duel_GetCardActionFlags, (uint32_t param_
             }
         }
         if ((FIELD(uint8_t, Place_Flags, off) & 2) != 0) {
-            if (CALL(sub_5a0800, param_1, param_2, param_3) != 0) {
+            if (CALL(Monster_CanUseEffect, param_1, param_2, param_3) != 0) {
                 return ret | 8;
             }
         }
         return ret;
     }
     case 3: {
-        uint32_t mask = FIELD(uint16_t, 0xa55d70, side * 0xd44);
+        uint32_t mask = FIELD(uint16_t, Player_Attacked, side * 0xd44);
         if (((1u << (param_3 & 31)) & mask) == 0) {
-            CALL(sub_45e240, 7);
+            CALL(Hint_Set, 7);
             if (CALL(Monster_CanAttack, param_2, param_3, 1) != 0) return 4;
         } else {
-            CALL(sub_45e240, 8);
+            CALL(Hint_Set, 8);
         }
         return 0;
     }

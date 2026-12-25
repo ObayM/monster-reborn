@@ -7,7 +7,7 @@ GAME_FN(0x44dbc0, THISCALL, void, sub_44dbc0, (uint32_t self)) {
     uint32_t obj, edi, cnt;
     uint16_t val, b;
 
-    GAME_VAR(uint32_t, 0x5f2fdc) = 0;
+    GAME_VAR(uint32_t, Cursor_CardObject) = 0;
     GAME_VAR(uint8_t, 0x5f2fe0) = 0;
 
     obj = FIELD(uint32_t, self, 0xc);
@@ -22,7 +22,7 @@ GAME_FN(0x44dbc0, THISCALL, void, sub_44dbc0, (uint32_t self)) {
     CALL(sub_41e3d0, self + 0x47c,
               *(uint32_t *)(frame + 4), *(uint32_t *)(frame + 8));
 after:
-    edi = GAME_VAR(uint32_t, 0x5f2fdc);
+    edi = GAME_VAR(uint32_t, Cursor_CardObject);
     if (edi == 0) return;
 
     if (*(uint32_t *)(frame + 4) == FIELD(uint32_t, self, 0x1318) &&

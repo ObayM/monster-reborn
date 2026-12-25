@@ -16,7 +16,7 @@ GAME_FN(0x402be0, CDECLCALL, uint32_t, sub_402be0, (uint32_t param_1, int32_t pa
             uint32_t id = CALL(Card_FromKind, (uint32_t)param_2);
             uint32_t bits = CALL(Card_Type, id) & 0xffff;
             if (bits == 0x15) {
-                uint8_t f = GAME_VAR(uint8_t, 0xa577fa);
+                uint8_t f = GAME_VAR(uint8_t, Duel_Phase);
                 uint32_t one = (((f & 1) != param_1) && ((f & 0xe) == 6)) ? 1 : 0;
                 uint32_t mod = one * 3 + 3;
                 uint32_t rem = 0;

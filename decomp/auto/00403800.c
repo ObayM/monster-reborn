@@ -34,7 +34,7 @@ GAME_FN(0x403800, CDECLCALL, void, sub_403800, (uint32_t param_1, uint32_t param
                 FIELD(uint32_t, obj, 0x10) = 0x10000036;
                 FIELD(uint32_t, obj, 0x14) = 0;
                 FIELD(uint32_t, obj, 0x00) = 0x5da3fc;
-                CALL(sub_5c03d0, 0x10000036, 0);
+                CALL(Sound_Play, 0x10000036, 0);
                 CALL(sub_44bad0, obj);
             } else {
                 CALL(sub_44bad0, 0);

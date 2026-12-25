@@ -6,7 +6,7 @@ GAME_FN(0x5897e0, CDECLCALL, uint16_t, sub_5897e0, (uint8_t *p)) {
         uint32_t b = (*(volatile uint8_t *)(p + 2)) & 1;
         if (CALL(Field_CountTributes, 1u - b, 0xffffffffu) != 0) {
             uint32_t b2 = (*(volatile uint8_t *)(p + 2)) & 1;
-            (void)CALL(sub_5bcf00, 1u - b2, 0xffffu, 1u);
+            (void)CALL(Question_Tribute, 1u - b2, 0xffffu, 1u);
         }
     }
     return 0;

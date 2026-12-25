@@ -1,19 +1,19 @@
 #include "../decomp.h"
 
-/* advances the global phase word at 0xa577fe and dispatches the per-phase game actions */
+/* advances the global phase word at Duel_TurnStep and dispatches the per-phase game actions */
 static void State_Advance_5a41c0(void)
 {
-    uint16_t w = GAME_VAR(uint16_t, 0xa577fe);
+    uint16_t w = GAME_VAR(uint16_t, Duel_TurnStep);
     uint32_t hi = (uint32_t)(w & 0xff00);
     uint32_t lo = (uint32_t)(w & 0xff);
     uint32_t nw = (hi + 0x100u) ^ lo;
-    GAME_VAR(uint16_t, 0xa577fe) = (uint16_t)nw;
+    GAME_VAR(uint16_t, Duel_TurnStep) = (uint16_t)nw;
 }
 
-GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
+GAME_FN(0x5a41c0, CDECLCALL, uint32_t, DrawPhase_Run, (void))
 {
-    uint32_t a = GAME_VAR(uint32_t, 0xa577fa) & 1u;
-    uint32_t state = (uint32_t)GAME_VAR(uint16_t, 0xa577fe);
+    uint32_t a = GAME_VAR(uint32_t, Duel_Phase) & 1u;
+    uint32_t state = (uint32_t)GAME_VAR(uint16_t, Duel_TurnStep);
     uint32_t phase = state >> 8;
 
     if (phase > 3u)
@@ -23,12 +23,12 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
     case 0: {
         uint32_t val = *(uint32_t *)(Player_State + (a & 1u) * 0xd44u);
         if ((val & 2u) != 0 || (val & 0x800000u) != 0) {
-            CALL(Player_SetFlagBit_579930, a, 1u, 0u);
+            CALL(Player_ChangeFlag, a, 1u, 0u);
             return 1u;
         }
         {
             uint32_t mask = (a != 0 ? 0x8000u : 0u) | 0x50u;
-            CALL(Event_Post_5b9170, mask, 0u, 0u, 0u);
+            CALL(Event_Post, mask, 0u, 0u, 0u);
         }
         State_Advance_5a41c0();
         return 0u;
@@ -46,13 +46,13 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
             State_Advance_5a41c0();
             return 0u;
         }
-        cnt = (uint32_t)GAME_VAR(uint16_t, 0xa577f8);
+        cnt = (uint32_t)GAME_VAR(uint16_t, Duel_Turn);
         if ((int32_t)cnt < (int32_t)(b >> 1)) {
             State_Advance_5a41c0();
             return 0u;
         }
-        (void)CALL(sub_5797c0, 0u, 0x520u, 0u);
-        (void)CALL(sub_5797c0, 1u, 0x520u, 0u);
+        (void)CALL(Player_DropMark, 0u, 0x520u, 0u);
+        (void)CALL(Player_DropMark, 1u, 0x520u, 0u);
         return 0u;
     }
     case 2:
@@ -60,7 +60,7 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
         State_Advance_5a41c0();
         return 0u;
     case 3:
-        (void)CALL(sub_598590, a, 1u, 0u);
+        (void)CALL(Trigger_Post, a, 1u, 0u);
         State_Advance_5a41c0();
         return 0u;
     }

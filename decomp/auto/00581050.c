@@ -10,7 +10,7 @@ GAME_FN(0x581050, CDECLCALL, uint32_t, Card_ValidateEntry, (void *param_1, int32
     if (param_2 != 0)
         return 0;
 
-    if ((((uint8_t)flags ^ GAME_VAR(uint8_t, 0xa577fa)) & 1u) != 0)
+    if ((((uint8_t)flags ^ GAME_VAR(uint8_t, Duel_Phase)) & 1u) != 0)
         return 0;
 
     if ((GAME_VAR(uint8_t, Duel_Flags) & 1u) != 0)

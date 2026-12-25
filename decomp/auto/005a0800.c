@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a 20-byte request record from (id, flag, index) and a table lookup, then submits it */
-GAME_FN(0x5a0800, CDECLCALL, uint32_t, sub_5a0800, (uint32_t p1, uint32_t p2, int32_t p3)) {
+GAME_FN(0x5a0800, CDECLCALL, uint32_t, Monster_CanUseEffect, (uint32_t p1, uint32_t p2, int32_t p3)) {
     uint16_t rec[10];
     uint32_t v;
     int i;
@@ -14,6 +13,6 @@ GAME_FN(0x5a0800, CDECLCALL, uint32_t, sub_5a0800, (uint32_t p1, uint32_t p2, in
     rec[1] = (uint16_t)((p2 & 1) | ((((uint32_t)p3 & 0x1f) | 0x800) << 1));
     v = GAME_VAR(uint32_t, Place_Card + (uint32_t)(p3 * 0x24 + (int32_t)(p2 & 1) * 0x351) * 4);
     rec[2] = (uint16_t)((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5) & 0x1fe0;
-    CALL(sub_45e240, 4);
-    return CALL(sub_57e490, (uint32_t)rec, 0);
+    CALL(Hint_Set, 4);
+    return CALL(Effect_CanUseFaceUp, (uint32_t)rec, 0);
 }

@@ -2,12 +2,12 @@
 
 /* Handles a unit event when game mode byte is 0x80; returns 0x7f after queuing events, else 0 */
 GAME_FN(0x58d220, CDECLCALL, uint16_t, sub_58d220, (uint8_t *p, uint32_t arg2)) {
-    uint32_t uVar3 = CALL(sub_583440, p, 0);
+    uint32_t uVar3 = CALL(Effect_GetTarget, p, 0);
     if (FIELD(uint8_t, p, 4) & 4) return 0;
 
-    uint32_t mode = GAME_VAR(uint8_t, 0xa55c8a);
+    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
     if (mode == 0x7f) {
-        CALL(PostE_5bd030, 1);
+        CALL(Question_FinishFight, 1);
         return 0;
     }
     if (mode != 0x80) return 0;
@@ -46,7 +46,7 @@ GAME_FN(0x58d220, CDECLCALL, uint16_t, sub_58d220, (uint8_t *p, uint32_t arg2)) 
     uint32_t b = (v2 >> 8) & 0xff;
     uint32_t b11b = FIELD(uint8_t, p, 0x11);
     uint32_t p1 = (f3 == 0 ? 0x8000 : 0) | 0x33;
-    CALL(Event_Post_5b9170, p1, b11b, b, f3 + 1);
+    CALL(Event_Post, p1, b11b, b, f3 + 1);
 
     return 0x7f;
 }

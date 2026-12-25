@@ -8,7 +8,7 @@ GAME_FN(0x595310, CDECLCALL, uint32_t, sub_595310, (uint32_t a, uint32_t b)) {
 
     dl = (dl >> (cl & 31)) & 0xffff;
     if (dl & 1) {
-        return CALL(sub_5b3fa0, a, b, 0x413);
+        return CALL(Cpu_AskTarget, a, b, 0x413);
     }
     return CALL(sub_593440, a, b);
 }

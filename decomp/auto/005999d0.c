@@ -14,10 +14,10 @@ _Static_assert(offsetof(Sub_5999d0_Arg, id) == 0 &&
 GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
     if (self->unk4 & 4) return 0;
 
-    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 99: {
         uint32_t player = self->unk2 & 1;
-        CALL(sub_5adb10, player, 0xa55c90u, 1u, 1u, 0xbu,
+        CALL(Summon_SpecialAsk, player, 0xa55c90u, 1u, 1u, 0xbu,
                    (uint32_t)GAME_VAR(uint32_t, 0xa53750));
         return 0x62;
     }
@@ -79,11 +79,11 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
             uint32_t u = CALL(Card_Level, card_found) & 0xffff;
             uint32_t diff = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b) - u;
             uint32_t clamp = ((int32_t)diff < 0) ? 0 : diff;
-            uint32_t c_low = GAME_VAR(uint8_t, 0xa55c8c);
+            uint32_t c_low = GAME_VAR(uint8_t, Ask_CostStep);
             uint32_t minv = ((int32_t)u < (int32_t)c_low) ? u : c_low;
             uint32_t res;
             GAME_VAR(uint8_t, 0xa55c8b) = (uint8_t)clamp;
-            GAME_VAR(uint8_t, 0xa55c8c) = (uint8_t)minv;
+            GAME_VAR(uint8_t, Ask_CostStep) = (uint8_t)minv;
             p = self->unk2 & 1;
             res = CALL(Card_At, p, 0xbu, found_i);
             CALL(sub_575af0, self->unk2 & 1u, res, 0u);
@@ -100,11 +100,11 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
                     uint32_t u = CALL(Card_Level, card2) & 0xffff;
                     uint32_t diff = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b) - u;
                     uint32_t clamp = ((int32_t)diff < 0) ? 0 : diff;
-                    uint32_t c_low = GAME_VAR(uint8_t, 0xa55c8c);
+                    uint32_t c_low = GAME_VAR(uint8_t, Ask_CostStep);
                     uint32_t minv = ((int32_t)u < (int32_t)c_low) ? u : c_low;
                     GAME_VAR(uint8_t, 0xa55c8b) = (uint8_t)clamp;
-                    GAME_VAR(uint8_t, 0xa55c8c) = (uint8_t)minv;
-                    CALL(CheckFlag_577b30, self->unk2 & 1u, k);
+                    GAME_VAR(uint8_t, Ask_CostStep) = (uint8_t)minv;
+                    CALL(Place_Tribute, self->unk2 & 1u, k);
                     return 0x78;
                 }
             }
@@ -128,7 +128,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
 
         cd = ((uint32_t *)0x5ed060u)[idx];
         cl = (uint8_t)((cd >> 26) & 0x3f);
-        GAME_VAR(uint8_t, 0xa55c8c) = 0xff;
+        GAME_VAR(uint8_t, Ask_CostStep) = 0xff;
         GAME_VAR(uint8_t, 0xa55c8b) = cl;
 
         a = GAME_VAR(uint8_t, Duel_Seats);
@@ -136,12 +136,12 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         bit = (v >> (self->unk2 & 1u)) & 1u;
         if (bit) return 0x78;
 
-        CALL(sub_5bf800, 0xcfu);
-        CALL(SetGlobalPair_5bf9a0, 9u, (uint32_t)GAME_VAR(uint8_t, 0xa55c8b));
+        CALL(Dialog_SetText, 0xcfu);
+        CALL(Dialog_SetKind, 9u, (uint32_t)GAME_VAR(uint8_t, 0xa55c8b));
         return 0x64;
     }
     default:
-        GAME_VAR(uint8_t, 0xa55c8a) = 0;
+        GAME_VAR(uint8_t, Ask_RunStep) = 0;
         return 0;
     }
 }

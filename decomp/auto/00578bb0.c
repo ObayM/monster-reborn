@@ -15,7 +15,7 @@ GAME_FN(0x578bb0, CDECLCALL, void, sub_578bb0, (uint32_t param_1, uint32_t param
         return;
     }
     uint32_t flags = ((param_1 != 0) ? 0x8000u : 0u) | 0x62u;
-    CALL(Event_Post_5b9170, flags, (uint32_t)cnt, 0, param_3);
+    CALL(Event_Post, flags, (uint32_t)cnt, 0, param_3);
     int32_t moved = 0;
     if (cnt > 0) {
         uint32_t *p = (uint32_t *)((uint8_t *)Player_Deck + off);
@@ -38,7 +38,7 @@ GAME_FN(0x578bb0, CDECLCALL, void, sub_578bb0, (uint32_t param_1, uint32_t param
                 uint32_t w = *p;
                 uint32_t a1 = (w & 0xfff) | (param_1 << 31) | 0x3a4e0000u;
                 uint32_t a2 = ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2;
-                CALL(sub_5ba490, a1, a2, 0);
+                CALL(Effect_Queue, a1, a2, 0);
             }
             p++;
             n--;
@@ -47,5 +47,5 @@ GAME_FN(0x578bb0, CDECLCALL, void, sub_578bb0, (uint32_t param_1, uint32_t param
     cnt -= moved;
     CALL(sub_59d6e0, param_1, (uint32_t)cnt);
     CALL(sub_59d6e0, 1 - param_1, (uint32_t)moved);
-    CALL(sub_598590, (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1), 0x1d, 0);
+    CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1), 0x1d, 0);
 }

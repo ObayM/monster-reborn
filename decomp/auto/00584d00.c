@@ -33,7 +33,7 @@ GAME_FN(0x584d00, CDECLCALL, uint16_t, sub_584d00, (CardInfo *p)) {
             case 4: val = 1000; break;
             }
         }
-        eax = CALL(sub_5787f0, bit, val);
+        eax = CALL(Player_GainLife, bit, val);
     } else {
         eax = (uint32_t)(uintptr_t)p;
     }

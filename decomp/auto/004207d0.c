@@ -153,7 +153,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             FIELD(uint32_t, self, 0x9c) = 2;
             FIELD(uint32_t, self, 0xa0) = 0;
             FIELD(uint32_t, self, 0xa4) = 0;
-            CALL(sub_5c03d0, 0x10000001, 0);
+            CALL(Sound_Play, 0x10000001, 0);
         }
 
         {
@@ -161,7 +161,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
                 (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
                 FIELD(uint32_t, self, 0xd8) = 2;
-                CALL(sub_5c03d0, 0x10000002, 0);
+                CALL(Sound_Play, 0x10000002, 0);
             }
         }
         break;
@@ -220,11 +220,11 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
         if (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) {
             CALL(sub_420590, self, 2);
-            CALL(sub_5c03d0, 0x10000000, 0);
+            CALL(Sound_Play, 0x10000000, 0);
         }
         else if (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) {
             CALL(sub_420590, self, 3);
-            CALL(sub_5c03d0, 0x10000000, 0);
+            CALL(Sound_Play, 0x10000000, 0);
         }
 
         FIELD(uint32_t, self, 0xd4) = 0xffffffff;
@@ -267,7 +267,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     FIELD(uint32_t, self, 0x9c) = 4;
                     FIELD(uint32_t, self, 0xa0) = 0;
                     FIELD(uint32_t, self, 0xa4) = 0;
-                    CALL(sub_5c03d0, 0x10000001, 0);
+                    CALL(Sound_Play, 0x10000001, 0);
                 }
             }
 
@@ -280,7 +280,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
                 (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
                 FIELD(uint32_t, self, 0xd8) = 2;
-                CALL(sub_5c03d0, 0x10000002, 0);
+                CALL(Sound_Play, 0x10000002, 0);
             }
         }
         break;
@@ -477,7 +477,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 FIELD(uint32_t, self, 0x9c) = 4;
                 FIELD(uint32_t, self, 0xa0) = 0xffffffff;
                 FIELD(uint32_t, self, 0xa4) = 0;
-                CALL(sub_5c03d0, 0x10000002, 0);
+                CALL(Sound_Play, 0x10000002, 0);
                 return;
             }
         }
@@ -557,12 +557,12 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if (((uint32_t)(d0 + 1) < total) &&
                 (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff)) {
                 CALL(sub_420590, self, d0 + 5);
-                CALL(sub_5c03d0, 0x10000000, 0);
+                CALL(Sound_Play, 0x10000000, 0);
             }
             else if ((d0 - 1) >= 0 &&
                      (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff)) {
                 CALL(sub_420590, self, d0 + 3);
-                CALL(sub_5c03d0, 0x10000000, 0);
+                CALL(Sound_Play, 0x10000000, 0);
             }
 
             if (d0 >= 0) {
@@ -584,7 +584,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                         FIELD(uint32_t, self, 0x9c) = 7;
                         FIELD(uint32_t, self, 0xa0) = 0;
                         FIELD(uint32_t, self, 0xa4) = 0;
-                        CALL(sub_5c03d0, 0x10000001, 0);
+                        CALL(Sound_Play, 0x10000001, 0);
                     }
                 }
             }
@@ -595,7 +595,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
     case 7: {
         switch (FIELD(uint32_t, self, 0xa4)) {
         case 0:
-            CALL(Reset_5bdb20);
+            CALL(Net_Reset);
             FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             break;
 
@@ -607,7 +607,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 FIELD(uint32_t, self, 0x9c) = 4;
                 FIELD(uint32_t, self, 0xa0) = 0xffffffff;
                 FIELD(uint32_t, self, 0xa4) = 0;
-                CALL(sub_5c03d0, 0x10000002, 0);
+                CALL(Sound_Play, 0x10000002, 0);
                 return;
             }
             if (CALL(sub_444220) != 0) {
@@ -760,10 +760,10 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         }
 
         case 3:
-            if (CALL(sub_5bdb40) != 0) {
+            if (CALL(Net_ExchangeDecks) != 0) {
                 FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             }
-            if (CALL(sub_5bdac0) != 0) {
+            if (CALL(Net_IsLost) != 0) {
                 CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
                 FIELD(uint32_t, self, 0x9c) = 8;
                 FIELD(uint32_t, self, 0xa0) = 0;

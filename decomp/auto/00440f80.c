@@ -22,7 +22,7 @@ GAME_FN(0x440f80, THISCALL, void, sub_440f80, (uint8_t *self)) {
         int32_t h = *(int32_t *)(self + 0x30);
         uint32_t off20 = *(uint32_t *)(self + 0x20);
         uint32_t y = (uint32_t)(h / 2) + off20 - 0x19;
-        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), off20, x, y);
-        CALL(Event_Dispatch, 0);
+        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), off20, x, y);
+        CALL(Sound_PlayMenu, 0);
     }
 }

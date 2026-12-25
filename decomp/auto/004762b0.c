@@ -129,12 +129,12 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
             g4 = GAME_VAR(uint32_t, 0x5f2fb8);
             *(uint8_t *)(uintptr_t)(g4 + 0x389) = 1;
 
-            CALL(sub_5c03d0, 0x10000001, 0);
+            CALL(Sound_Play, 0x10000001, 0);
             return;
         }
 
         CALL(sub_4757c0, (uint32_t)(uintptr_t)(self + 0x1124),
                   4, 0x190, 0x12c);
-        CALL(sub_5c03d0, 0x10000003, 0);
+        CALL(Sound_Play, 0x10000003, 0);
     }
 }

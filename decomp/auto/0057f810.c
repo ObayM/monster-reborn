@@ -11,7 +11,7 @@ GAME_FN(0x57f810, CDECLCALL, uint32_t, sub_57f810,
 
     if (param_3 != 0) return 0;
 
-    cl = GAME_VAR(uint8_t, 0xa577fa);
+    cl = GAME_VAR(uint8_t, Duel_Phase);
     ax = *(uint16_t *)((uint8_t *)param_1 + 2);
     if ((((uint8_t)(ax & 0xff) ^ cl) & 1) != 0) return 0;
     if ((cl & 0xe) != 2) return 0;

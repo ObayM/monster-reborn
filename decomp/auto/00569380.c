@@ -8,14 +8,14 @@ GAME_FN(0x569380, CDECLCALL, void, sub_569380, (uint32_t p)) {
     uint32_t pm, esi, edi, i;
     uint32_t src, dst;
 
-    CALL(MemZero_5bddf0, Player_Deck + ebx, 0x140);
+    CALL(MemZero, Player_Deck + ebx, 0x140);
     pm = p & 1u;
     esi = pm * 0xd44u;
     edi = flag * 0xe2u;
     GAME_VAR(uint16_t, Player_HandCount + esi) = (uint16_t)(GAME_VAR(uint16_t, Player_HandCount + esi) & 0xff);
 
-    if (GAME_VAR(uint16_t, 0xa54f3cu + edi) != 0) {
-        src = 0xa54e60u + edi;
+    if (GAME_VAR(uint16_t, Deck_MainCount + edi) != 0) {
+        src = Deck_Main + edi;
         dst = Player_Deck + esi;
         i = 0;
         do {
@@ -33,13 +33,13 @@ GAME_FN(0x569380, CDECLCALL, void, sub_569380, (uint32_t p)) {
             }
             i++;
             dst += 4;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint16_t, 0xa54f3cu + edi));
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint16_t, Deck_MainCount + edi));
     }
 
     GAME_VAR(uint16_t, Player_GraveCount + esi) = (uint16_t)(GAME_VAR(uint16_t, Player_GraveCount + esi) & 0xff);
 
-    if (GAME_VAR(uint16_t, 0xa54f40u + edi) != 0) {
-        src = 0xa54f1eu + edi;
+    if (GAME_VAR(uint16_t, Deck_FusionCount + edi) != 0) {
+        src = Deck_Fusion + edi;
         dst = Player_Fusion + esi;
         i = 0;
         do {
@@ -58,7 +58,7 @@ GAME_FN(0x569380, CDECLCALL, void, sub_569380, (uint32_t p)) {
                 dst += 4;
                 GAME_VAR(uint16_t, Player_GraveCount + esi) = (uint16_t)nw;
             }
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint16_t, 0xa54f40u + edi));
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint16_t, Deck_FusionCount + edi));
     }
 
     GAME_VAR(uint16_t, 0xa55d66u + ebx) = (uint16_t)counter;

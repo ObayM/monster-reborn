@@ -2,7 +2,7 @@
 
 /* checks whether the current side/state allows the queried unit type and passes a lookup check */
 GAME_FN(0x582ae0, CDECLCALL, uint32_t, sub_582ae0, (void *param)) {
-    uint32_t flags = GAME_VAR(uint32_t, 0xa57840);
+    uint32_t flags = GAME_VAR(uint32_t, Battle_State);
     uint32_t side = flags & 1u;
     uint32_t group = (flags >> 8) & 7u;
     uint32_t type = ((uint32_t)FIELD(uint16_t, param, 2) >> 6) & 0x3fu;

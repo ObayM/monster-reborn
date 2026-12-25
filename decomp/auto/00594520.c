@@ -3,7 +3,7 @@
 /* switch-dispatched state handler operating on a per-object context */
 GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
 {
-    uint32_t state = GAME_VAR(uint8_t, 0xa55c8e);
+    uint32_t state = GAME_VAR(uint8_t, Ask_TargetStep);
 
     switch (state) {
     case 0: {
@@ -13,7 +13,7 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
         FIELD(uint16_t, param_1, 4) =
             (uint16_t)(FIELD(uint16_t, param_1, 4) & 0x1fffu);
 
-        iVar3 = (int32_t)CALL(sub_59dca0, param_1);
+        iVar3 = (int32_t)CALL(Effect_CountTargets, param_1);
 
         if ((FIELD(uint16_t, param_1, 2) & 0x0fc0u) == 0x0480u) {
             uint8_t bVar6 = FIELD(uint8_t, param_1, 0x10);
@@ -39,7 +39,7 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
 
         if (iVar3 < 1) {
             if (bVar1 != 0) {
-                GAME_VAR(uint16_t, 0xa558b4) = 0;
+                GAME_VAR(uint16_t, Dialog_Answer) = 0;
             }
         } else if (bVar1 != 0) {
             uint32_t shiftCount =
@@ -49,21 +49,21 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
             sel = (sel >> (shiftCount & 31u)) & 1u;
 
             if (sel == 0) {
-                CALL(sub_5bf800, 0x103u);
-                CALL(SetGlobalPair_5bf9a0, 3u, 0xffffffffu);
+                CALL(Dialog_SetText, 0x103u);
+                CALL(Dialog_SetKind, 3u, 0xffffffffu);
             } else {
-                GAME_VAR(uint16_t, 0xa558b4) = 2;
+                GAME_VAR(uint16_t, Dialog_Answer) = 2;
             }
         } else {
-            GAME_VAR(uint16_t, 0xa558b4) = 1;
+            GAME_VAR(uint16_t, Dialog_Answer) = 1;
         }
         break;
     }
 
     case 1:
         FIELD(uint16_t, param_1, 10) =
-            (uint16_t)(GAME_VAR(uint16_t, 0xa558b4) + 1u);
-        if (GAME_VAR(uint16_t, 0xa558b4) == 0) {
+            (uint16_t)(GAME_VAR(uint16_t, Dialog_Answer) + 1u);
+        if (GAME_VAR(uint16_t, Dialog_Answer) == 0) {
             return 1;
         }
         break;
@@ -76,13 +76,13 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
 
         if ((sel & 1u) != 0) {
             uint32_t uVar2 =
-                CALL(SelectCard_5b0150, param_1, bit, 0xffffffffu, 1u);
+                CALL(Cpu_PickEquipTarget, param_1, bit, 0xffffffffu, 1u);
             uint32_t bitAfter =
                 (uint32_t)FIELD(uint8_t, param_1, 2) & 1u;
-            CALL(sub_592a90, param_1, bitAfter, uVar2);
+            CALL(Effect_AddTarget, param_1, bitAfter, uVar2);
             return 1;
         }
-        CALL(sub_5bf800, 0x79u);
+        CALL(Dialog_SetText, 0x79u);
         break;
     }
 
@@ -90,25 +90,25 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
         uint32_t iVar3;
         uint32_t uVar2;
 
-        if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0) {
-            GAME_VAR(uint8_t, 0xa55c8e)--;
+        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0) {
+            GAME_VAR(uint8_t, Ask_TargetStep)--;
             return 0;
         }
 
-        CALL(sub_5929d0);
-        iVar3 = CALL(sub_5aa440, 0xe0u);
-        uVar2 = GAME_VAR(uint32_t, 0xa55044);
+        CALL(Hint_WrongTarget);
+        iVar3 = CALL(Pick_ClickedOn, 0xe0u);
+        uVar2 = GAME_VAR(uint32_t, Cursor_Player);
 
         if (iVar3 != 0) {
             uint32_t iVar4;
-            iVar3 = GAME_VAR(uint32_t, 0xa5504c)
-                    + GAME_VAR(uint32_t, 0xa55048);
-            iVar4 = CALL(Card_DispatchHandler, param_1,
-                               GAME_VAR(uint32_t, 0xa55044), iVar3);
+            iVar3 = GAME_VAR(uint32_t, Cursor_Index)
+                    + GAME_VAR(uint32_t, Cursor_Place);
+            iVar4 = CALL(Effect_IsTarget, param_1,
+                               GAME_VAR(uint32_t, Cursor_Player), iVar3);
             if (iVar4 != 0) {
                 uint32_t r = CALL(sub_592b00, param_1, uVar2, iVar3);
                 if (r != 0) {
-                    GAME_VAR(uint8_t, 0xa55c8e)++;
+                    GAME_VAR(uint8_t, Ask_TargetStep)++;
                     return 1;
                 }
             }
@@ -120,6 +120,6 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
         return 0;
     }
 
-    GAME_VAR(uint8_t, 0xa55c8e)++;
+    GAME_VAR(uint8_t, Ask_TargetStep)++;
     return 0;
 }

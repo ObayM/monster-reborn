@@ -129,7 +129,7 @@ GAME_FN(0x416050, THISCALL, uint32_t, sub_416050, (uint8_t *self))
                   val2, q2, rem2, 0, 0, 0);
 
         sum14_18 = FIELD(uint32_t, self, 0x14) + FIELD(uint32_t, self, 0x18);
-        CALL(sub_5c03d0, sum14_18, 0);
+        CALL(Sound_Play, sum14_18, 0);
     }
 
     v10 = FIELD(uint32_t, self, 0x10);

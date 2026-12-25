@@ -9,7 +9,7 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
     int32_t sh;
 
     for (side = 0; (int32_t)side < 2; side++) {
-        uint32_t s = (GAME_VAR(uint8_t, 0xa577fa) & 1) ^ side;
+        uint32_t s = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ side;
         sh = (int32_t)(s << 4);
         for (slot = 0; (int32_t)slot <= 10; slot++, sh++) {
             if (mask & (1u << (sh & 31))) {
@@ -23,10 +23,10 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
         if (CALL(Field_CountActiveBoth, 0x453) != 0) {
             p4 |= 0x10000;
         }
-        CALL(sub_579810);
+        CALL(Trigger_Hold);
         GAME_VAR(uint32_t, 0xa577f0) = mask | old;
         for (side = 0; (int32_t)side < 2; side++) {
-            uint32_t s = (GAME_VAR(uint8_t, 0xa577fa) & 1) ^ side;
+            uint32_t s = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ side;
             int32_t off = 0;
             sh = (int32_t)(s << 4);
             slot = 0;
@@ -52,7 +52,7 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
                 if (off > 0x5a0) break;
             }
         }
-        CALL(sub_579890);
+        CALL(Trigger_Release);
     }
     return GAME_VAR(uint32_t, 0xa577f0) ^ old;
 }

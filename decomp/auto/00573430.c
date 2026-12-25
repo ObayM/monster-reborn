@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* takes a card out of a player's list and shows it moving, in three steps kept in the low 7 bits of 0xa558ac */
+/* takes a card out of a player's list and shows it moving, in three steps kept in the low 7 bits of Command_State */
 GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
-#define STATE GAME_VAR(uint32_t, 0xa558ac)
+#define STATE GAME_VAR(uint32_t, Command_State)
 #define CARD GAME_VAR(uint32_t, 0xa558b0)
-    uint32_t side = GAME_VAR(uint16_t, 0xa550a0) >> 15, place = GAME_VAR(uint16_t, 0xa550a2), flags = GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t side = GAME_VAR(uint16_t, Event_Current) >> 15, place = GAME_VAR(uint16_t, 0xa550a2), flags = GAME_VAR(uint16_t, 0xa550a6);
     if (GAME_VAR(uint16_t, 0xa550a4) == 0) return;
     switch (STATE & 0x7f) {
     case 0:
@@ -17,7 +17,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
         *slot &= 0xfffff000;
         how[0] = (CARD >> 12 & 1) | 0x805e;
         how[1] = (place & 0xff) << 6 | side | 0x8016;
-        CALL(sub_40cdb0, CARD & 0xfff, &how[1], &how[0]);
+        CALL(Command_ShowCardMove, CARD & 0xfff, &how[1], &how[0]);
         STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
         break;
     }

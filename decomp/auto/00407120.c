@@ -7,7 +7,7 @@ GAME_FN(0x407120, CDECLCALL, uint32_t, sub_407120, (void)) {
     uint32_t vtbl = *(uint32_t *)(sub);
     uint32_t fn = *(uint32_t *)(vtbl + 0x24);
     CALL_THIS(fn, (void *)sub, id & 0xffffu);
-    uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
-    GAME_VAR(uint32_t, 0xa558ac) = v;
+    uint32_t v = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
+    GAME_VAR(uint32_t, Command_State) = v;
     return v;
 }

@@ -32,7 +32,7 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
                 break;
             }
             case 3:
-                CALL(sub_5c03d0, 0x10000058, 0);
+                CALL(Sound_Play, 0x10000058, 0);
                 break;
             case 4:
                 ebx = 1;
@@ -132,7 +132,7 @@ L383:
                 param3 = 0x10000065;
                 local_34 = 0;
             }
-            CALL(sub_5c03d0, 0x2000000c, 0);
+            CALL(Sound_Play, 0x2000000c, 0);
             ((uint8_t *)obj1)[0] = (uint8_t)param3;
             CALL(RefString_Release, (uint32_t)obj1, 0);
 

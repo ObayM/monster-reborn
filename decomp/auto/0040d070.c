@@ -78,7 +78,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
             }
 
             if (bad) {
-                CALL(Event_Dispatch, 7);
+                CALL(Sound_PlayMenu, 7);
                 e = GAME_VAR(uint32_t, 0x00a55070) & 0xffffu;
                 a = e & 1u;
                 kind = (e >> 1) & 0x1fu;
@@ -177,7 +177,7 @@ state_10:
         }
     }
 
-    CALL(Event_Dispatch, 7);
+    CALL(Sound_PlayMenu, 7);
     {
         uint16_t g72w = GAME_VAR(uint16_t, 0x00a55072);
         uint16_t mix1 = FrameTransform_40d070(&w[6], g72w, 0);

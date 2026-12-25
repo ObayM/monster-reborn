@@ -33,7 +33,7 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
             if (id != 0x609u)
                 return 0;
 
-            res = CALL(sub_583440, (uint32_t)(uintptr_t)param2, 0);
+            res = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)param2, 0);
             low = res & 0xffu;
             high = (res >> 8) & 0xffu;
             entry = Table_GetEntry_57fc70(low & 1u, high);
@@ -85,7 +85,7 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
         return 0;
 
 common_single:
-    res = CALL(sub_583440, (uint32_t)(uintptr_t)param2, 0);
+    res = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)param2, 0);
     low = res & 0xffu;
     high = (res >> 8) & 0xffu;
     entry = Table_GetEntry_57fc70(low & 1u, high);
@@ -121,7 +121,7 @@ loop_249:
     {
         uint32_t i;
         for (i = 0; i < 2; ++i) {
-            res = CALL(sub_583440, (uint32_t)(uintptr_t)param2, i);
+            res = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)param2, i);
             low = res & 0xffu;
             high = (res >> 8) & 0xffu;
             entry = Table_GetEntry_57fc70(low & 1u, high);

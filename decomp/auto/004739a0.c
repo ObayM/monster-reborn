@@ -21,10 +21,10 @@ GAME_FN(0x4739a0, THISCALL, uint32_t, Tick_4739a0, (uint8_t *self)) {
                 (uint8_t)CALL_THIS((*(uint32_t **)self)[1], self) == 0) {
                 FIELD(uint32_t, self, 0xc0) = 0;
                 FIELD(uint32_t, self, 0xc4) = 5;
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4),
+                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object),
                           FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
             }
-            CALL(sub_5c03d0, 0x10000002, 0);
+            CALL(Sound_Play, 0x10000002, 0);
         }
 
         {
@@ -59,9 +59,9 @@ GAME_FN(0x4739a0, THISCALL, uint32_t, Tick_4739a0, (uint8_t *self)) {
                     FIELD(uint32_t, self, 0x280 + idx * 4) = (uint32_t)k;
                     FIELD(uint32_t, self, 0xc0) = 0;
                     FIELD(uint32_t, self, 0xc4) = 3;
-                    CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4),
+                    CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object),
                               FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
-                    CALL(sub_5c03d0, 0x10000001, 0);
+                    CALL(Sound_Play, 0x10000001, 0);
                 }
             }
         }

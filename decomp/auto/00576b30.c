@@ -62,11 +62,11 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
     if ((param_4 & 0x1000u) != 0u) {
         uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x95u;
         uint32_t p3arg = (bVar3 == 0u) ? 1u : 0u;
-        CALL(Event_Post_5b9170, p1, param_2, p3arg, 0u);
+        CALL(Event_Post, p1, param_2, p3arg, 0u);
     } else if (p4_bit1 != 0u) {
         uint32_t p3arg = (bVar3 != 0u) ? 1u : 0x10u;
         uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x79u;
-        CALL(Event_Post_5b9170, p1, param_2, p3arg, param_4);
+        CALL(Event_Post, p1, param_2, p3arg, param_4);
     } else if ((int32_t)p3 <= 10) {
         uint32_t hi = (param_1 != 0u) ? 0x8000u : 0u;
         uint32_t bit17;
@@ -74,13 +74,13 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
         uint32_t arg2;
         uint32_t arg3;
 
-        CALL(Event_Post_5b9170, hi | 0x8du, param_2, 1u, 0u);
+        CALL(Event_Post, hi | 0x8du, param_2, 1u, 0u);
 
         bit17 = ((param_4 & 0x20000u) != 0u) ? 1u : 0u;
         low_p1 = param_1 & 0xffu;
         arg2 = ((param_2 & 0xffu) << 8) | low_p1;
         arg3 = ((p3 & 0xffu) << 8) | ((bit17 ^ low_p1) & 0xffu);
-        CALL(Event_Post_5b9170, hi | 0x83u, arg2, arg3, 0u);
+        CALL(Event_Post, hi | 0x83u, arg2, arg3, 0u);
     } else {
         uint16_t idv = (uint16_t)CALL(Card_Kind, card_id);
         uint32_t in_range = 0u;
@@ -94,7 +94,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
 
         if (in_range) {
             uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x79u;
-            CALL(Event_Post_5b9170, p1, param_2, 1u, 0u);
+            CALL(Event_Post, p1, param_2, 1u, 0u);
         } else {
             uint32_t bit17 = ((param_4 & 0x20000u) != 0u) ? 1u : 0u;
             uint32_t card_bit = (FIELD(uint32_t, card, 0) >> 12) & 1u;
@@ -129,7 +129,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
             arg3 = (ecx1 << 1) | (x & 1u);
             arg2 = (((dx_upper | (param_2 & 0x7fu)) << 1) |
                     (arg3 & 0xffff0000u) | (param_1 & 1u));
-            CALL(Event_Post_5b9170, 0x8fu, arg2, arg3, param_4);
+            CALL(Event_Post, 0x8fu, arg2, arg3, param_4);
         }
     }
 
@@ -145,13 +145,13 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
 
         idv = (uint16_t)CALL(Card_Kind, card_id);
         if (idv < 0x780u) {
-            uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u);
-            CALL(sub_598590, sel, 0x1cu, edi);
+            uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+            CALL(Trigger_Post, sel, 0x1cu, edi);
         } else {
             idv = (uint16_t)CALL(Card_Kind, card_id);
             if (idv > 0x783u) {
-                uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u);
-                CALL(sub_598590, sel, 0x1cu, edi);
+                uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+                CALL(Trigger_Post, sel, 0x1cu, edi);
             }
         }
     }

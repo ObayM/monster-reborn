@@ -9,10 +9,10 @@ _Static_assert(offsetof(EvalOut_5b3d80, f0) == 0, "f0");
 _Static_assert(offsetof(EvalOut_5b3d80, f1) == 4, "f1");
 _Static_assert(offsetof(EvalOut_5b3d80, f2) == 8, "f2");
 
-/* scans five candidate slots and returns the best matching slot index */
-GAME_FN(0x5b3d80, CDECLCALL, int32_t, sub_5b3d80,
+/* highest or lowest attack/defense, by the sign */
+GAME_FN(0x5b3d80, CDECLCALL, int32_t, Cpu_PickTarget,
         (uint16_t *param_1, uint32_t param_2, int32_t param_3, int32_t param_4, int32_t param_5)) {
-    int32_t cardIdx = (int32_t)CALL(Card_FindIndex, (uint32_t)(*param_1));
+    int32_t cardIdx = (int32_t)CALL(Effect_Find, (uint32_t)(*param_1));
     int32_t bestVal = -1;
     int32_t bestIndex = -1;
     int32_t off = 0;
@@ -20,7 +20,7 @@ GAME_FN(0x5b3d80, CDECLCALL, int32_t, sub_5b3d80,
     EvalOut_5b3d80 out;
     uint32_t bankWords = (param_2 & 1u) * 849u; /* 0xd44 / 4 */
     uint32_t *chk = &GAME_VAR(uint32_t, Place_Card);
-    uint32_t *tbl = &GAME_VAR(uint32_t, 0x5ed0b0);
+    uint32_t *tbl = &GAME_VAR(uint32_t, Effect_TargetFn);
 
     for (; off < 0x2d0; off += 0x90, idx++) {
         uint32_t mask;

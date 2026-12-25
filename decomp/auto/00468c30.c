@@ -14,7 +14,7 @@ static int find(uint8_t *self, int which, struct str *start, int from)
 }
 GAME_FN(0x468c30, THISCALL, void, TypeAhead_468c30, (uint8_t *self))
 {
-#define POINTER GAME_VAR(uint32_t, 0x5f33e4)
+#define POINTER GAME_VAR(uint32_t, Pointer_Object)
     struct str start;
     const char *typed = (const char *)0x5f3298;
     int which, at, w, h, i;

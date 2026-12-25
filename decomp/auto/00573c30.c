@@ -2,7 +2,7 @@
 
 /* Marks a pending slot as handled: sets flags in the per-side/per-slot tables, calls the update routine, and clears the pending bit. */
 GAME_FN(0x573c30, CDECLCALL, void, sub_573c30, (void)) {
-    uint32_t edi = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
+    uint32_t edi = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
     uint32_t ebx = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t side = edi & 1;
     uint32_t esi = side * 0xd44;
@@ -25,11 +25,11 @@ GAME_FN(0x573c30, CDECLCALL, void, sub_573c30, (void)) {
     CALL(Place_SetFlag, edi, ebx, 1, 0);
 
     {
-        uint32_t al = GAME_VAR(uint8_t, 0xa577fa);
+        uint32_t al = GAME_VAR(uint8_t, Duel_Phase);
         if ((al & 0xe) == 6 && edi == (al & 1)) {
             uint16_t m = (uint16_t)~(1u << (ebx & 31));
-            FIELD(uint16_t, (void *)0xa55d70, esi) &= m;
+            FIELD(uint16_t, (void *)Player_Attacked, esi) &= m;
         }
     }
-    GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfffu;
+    GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
 }

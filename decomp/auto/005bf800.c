@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* assigns a string (result of 0x5bf590 on param) into global string at 0xa53760, sharing the buffer when possible */
-GAME_FN(0x5bf800, CDECLCALL, void, sub_5bf800, (uint32_t param_1)) {
+GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
     uint32_t local[4];
     uint32_t *r;
     uint32_t esi, ebp;
 
-    GAME_VAR(uint16_t, 0xa558b4) = 0;
-    GAME_VAR(uint32_t, 0xa53770) = 0;
-    r = (uint32_t *)CALL(sub_5bf590, (uint32_t)local, param_1);
+    GAME_VAR(uint16_t, Dialog_Answer) = 0;
+    GAME_VAR(uint32_t, Dialog_Kind) = 0;
+    r = (uint32_t *)CALL(Dialog_FormatText, (uint32_t)local, param_1);
     esi = GAME_VAR(uint32_t, 0x5da354);
     ebp = r[2];
     if (esi < ebp) ebp = esi;
@@ -68,10 +67,10 @@ GAME_FN(0x5bf800, CDECLCALL, void, sub_5bf800, (uint32_t param_1)) {
         uint8_t c = *cp;
         if (c != 0 && c != 0xff) {
             *cp = (uint8_t)(c - 1);
-            GAME_VAR(uint8_t, 0xa53774) = 1;
+            GAME_VAR(uint8_t, Dialog_IsWaiting) = 1;
             return;
         }
         CALL(sub_54a2d0, (uint32_t)cp);
     }
-    GAME_VAR(uint8_t, 0xa53774) = 1;
+    GAME_VAR(uint8_t, Dialog_IsWaiting) = 1;
 }

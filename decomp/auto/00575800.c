@@ -12,7 +12,7 @@ GAME_FN(0x575800, CDECLCALL, uint32_t, Event_PostValidatedPair,
     if ((*(uint16_t *)(Place_Card + idx3 * 4u) & 0xfffu) == 0)
         return ((param_3 >> 8) & 0xffu) * 0x90u;
 
-    CALL(Event_Post_5b9170,
+    CALL(Event_Post,
                0x85u | (param_1 != 0 ? 0x8000u : 0u),
                param_2, param_3, 0);
     CALL(sub_575570, param_2, param_3);

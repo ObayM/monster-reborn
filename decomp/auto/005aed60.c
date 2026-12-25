@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* picks a card/zoneslot code with the lowest computed value, skipping param_2, else returns -1 */
-GAME_FN(0x5aed60, CDECLCALL, uint32_t, sub_5aed60, (uint32_t param_1, uint32_t param_2, uint32_t param_3))
+GAME_FN(0x5aed60, CDECLCALL, uint32_t, Cpu_PickTribute, (uint32_t param_1, uint32_t param_2, uint32_t param_3))
 {
     uint32_t best = 0xffffffffu;
-    uint32_t result = CALL(sub_5ae9c0, param_1, param_2, param_3);
+    uint32_t result = CALL(Cpu_PickCheapTribute, param_1, param_2, param_3);
     if (result == 0xffffffffu) {
         const uint16_t *cur = (const uint16_t *)(Place_Card + (param_1 & 1u) * 0xd44u);
         for (uint32_t i = 0; i < 5; i++) {
@@ -12,7 +11,7 @@ GAME_FN(0x5aed60, CDECLCALL, uint32_t, sub_5aed60, (uint32_t param_1, uint32_t p
             if (v != 0) {
                 uint32_t code = ((i & 0xffu) << 8) | (param_1 & 0xffu);
                 if (code != param_2) {
-                    if (CALL(sub_5aecb0, param_1, param_1, i, param_3) != 0) {
+                    if (CALL(Cpu_CanTribute, param_1, param_1, i, param_3) != 0) {
                         uint32_t out[3];
                         CALL(Monster_CalcStats, param_1, i, out);
                         uint32_t edx = out[1];

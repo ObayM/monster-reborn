@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* writes a marker word, then stores the 16-bit two's-complement checksum of the 0x8c2-word block at 0xa53cc0 */
-GAME_FN(0x5be100, CDECLCALL, uint32_t, Checksum_Fix, (void)) {
-    uint16_t *p = (uint16_t *)0xa53cc0;
+GAME_FN(0x5be100, CDECLCALL, uint32_t, Save_UpdateChecksum, (void)) {
+    uint16_t *p = (uint16_t *)Save_Data;
     uint16_t sum = 0;
     int n = 0x8c2;
     GAME_VAR(uint16_t, 0xa54e42) = 0xfba5;

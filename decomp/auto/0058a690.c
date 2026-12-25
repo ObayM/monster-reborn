@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
-/* advances a small state machine keyed off byte 0xa55c8a; returns the next state code in ax */
+/* advances a small state machine keyed off byte Ask_RunStep; returns the next state code in ax */
 GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
 {
     if ((p[4] & 4) != 0)
         return 0;
 
-    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7d: {
         uint32_t idx = 1;
         uint32_t mask = 0;
-        uint32_t g = (uint32_t)GAME_VAR(uint16_t, 0xa57822);
+        uint32_t g = (uint32_t)GAME_VAR(uint16_t, Question_Result);
         if ((g & 1) == 0) {
             uint32_t b = 0;
             do {
@@ -49,7 +49,7 @@ GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
         uint32_t x = ((d >> 1) & 3) >> (uint32_t)(p[2] & 1);
         if ((~x & 1) != 0) {
             uint32_t idx = 1;
-            uint32_t g = (uint32_t)GAME_VAR(uint16_t, 0xa57822);
+            uint32_t g = (uint32_t)GAME_VAR(uint16_t, Question_Result);
             if ((g & 1) == 0) {
                 uint32_t b = 0;
                 do {
@@ -60,16 +60,16 @@ GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
             uint32_t v = CALL(Card_AttributeText, idx);
             uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0xc);
             CALL(Format_ExpandString, buf, 0x108, v);
-            CALL(sub_5bf800, buf);
+            CALL(Dialog_SetText, buf);
         }
         return 0x7d;
     }
     case 0x7f:
-        CALL(sub_5bcf80, 1 - (uint32_t)(p[2] & 1), 1,
-                   (uint32_t)GAME_VAR(uint16_t, 0xa57822));
+        CALL(Question_Attribute, 1 - (uint32_t)(p[2] & 1), 1,
+                   (uint32_t)GAME_VAR(uint16_t, Question_Result));
         return 0x7e;
     case 0x80:
-        CALL(sub_5bcf80, (uint32_t)(p[2] & 1), 2, 0xff);
+        CALL(Question_Attribute, (uint32_t)(p[2] & 1), 2, 0xff);
         return 0x7f;
     default:
         return 0;

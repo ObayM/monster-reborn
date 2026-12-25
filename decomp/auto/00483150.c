@@ -8,7 +8,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150, (uint32_t *self, uint32_t para
     uint32_t size, buf, res, obj, t;
 
     a = 0x1188;
-    b[1] = 0xa53cc0;
+    b[1] = Save_Data;
     b[0] = 0x5db618;
     b[3] = 0;
     b[2] = 0;

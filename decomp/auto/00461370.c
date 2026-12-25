@@ -16,7 +16,7 @@ GAME_FN(0x461370, THISCALL, uint8_t, sub_461370, (uint32_t *self_)) {
     r = CALL(sub_444220);
     if (r == 0) {
         CALL(sub_444230);
-        r = CALL(SetFlagBit20_5bdab0);
+        r = CALL(Net_SetLost);
         return r & 0xffffff00u;
     }
     r = CALL(Buffer_GetCopy, buf);

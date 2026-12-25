@@ -2,27 +2,27 @@
 
 static void AdvanceState_5a3af0(void)
 {
-    uint32_t s = (uint32_t)GAME_VAR(uint8_t, 0x00a577fcu);
+    uint32_t s = (uint32_t)GAME_VAR(uint8_t, Duel_PhaseStep);
     uint16_t t = (uint16_t)((((s + 1u) & 0xffu) ^ s) & 0xffu);
-    GAME_VAR(uint16_t, 0x00a577fcu) ^= t;
+    GAME_VAR(uint16_t, Duel_PhaseStep) ^= t;
 }
 
-/* processes the current state-machine step and advances it on normal completion */
-GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
+/* closes the battle phase */
+GAME_FN(0x5a3af0, CDECLCALL, uint32_t, BattleStep_End, (uint32_t arg))
 {
-    uint32_t state = (uint32_t)GAME_VAR(uint8_t, 0x00a577fcu);
+    uint32_t state = (uint32_t)GAME_VAR(uint8_t, Duel_PhaseStep);
 
     switch (state) {
     case 0: {
-        uint32_t side = (uint32_t)GAME_VAR(uint8_t, 0x00a577fau) & 1u;
-        CALL(sub_598590, side, 0x16u, 0u);
+        uint32_t side = (uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        CALL(Trigger_Post, side, 0x16u, 0u);
         AdvanceState_5a3af0();
         return 0;
     }
 
     case 1: {
         for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, 0x00a577fau) & 1u) ^ (uint32_t)outer;
+            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ (uint32_t)outer;
 
             for (int j = 0; j < 5; ++j) {
                 uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
@@ -32,9 +32,9 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
                     uint16_t flags = GAME_VAR(uint16_t, Place_Flags + off);
                     if ((flags & 0x200u) == 0 && (flags & 1u) == 0) {
                         uint32_t packed = (((uint32_t)j & 0xffu) << 8) | (side & 0xffu);
-                        CALL(sub_578390, side, cardid, (uint32_t)j);
-                        CALL(sub_575190, side, (uint32_t)j, 0u, 0u, 0u);
-                        CALL(sub_574900, side, (uint32_t)j, 0x540u, 1u);
+                        CALL(Event_ShowEffect, side, cardid, (uint32_t)j);
+                        CALL(Monster_SwitchPositionBy, side, (uint32_t)j, 0u, 0u, 0u);
+                        CALL(Place_PostMarkDrop, side, (uint32_t)j, 0x540u, 1u);
                         CALL(Event_Post_Flag, side, cardid, packed, 0x2cu);
                     }
                 }
@@ -46,14 +46,14 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
 
     case 2: {
         for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, 0x00a577fau) & 1u) ^ (uint32_t)outer;
+            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ (uint32_t)outer;
 
             for (int j = 0; j < 5; ++j) {
                 if (CALL(Place_HasMark, side, (uint32_t)j, 0x49eu) != 0) {
                     uint32_t v7 = CALL(Card_FromKind, 0x49eu);
-                    CALL(sub_578400, side, v7);
+                    CALL(Event_ShowCard, side, v7);
                     uint32_t v4 = CALL(Card_FromKind, 0x49eu);
-                    CALL(sub_577840, side, (uint32_t)j, 1u, v4 & 0xffffu);
+                    CALL(Place_Destroy, side, (uint32_t)j, 1u, v4 & 0xffffu);
                 }
             }
         }
@@ -86,10 +86,10 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
                                 uint32_t packed2 = (((uint32_t)a & 0xffu) << 8) | var6;
                                 uint32_t packed3 = (((uint32_t)j & 0xffu) << 8) | ((uint32_t)outer & 0xffu);
 
-                                CALL(sub_578390, (uint32_t)outer, cardid, (uint32_t)j);
+                                CALL(Event_ShowEffect, (uint32_t)outer, cardid, (uint32_t)j);
                                 CALL(sub_576110, b & 0xffu, 0x0eu, var2, var6, (uint32_t)a, 1u, 0u);
                                 CALL(sub_5749b0, var6, packed2, packed3, 4u);
-                                CALL(sub_574900, (uint32_t)outer, (uint32_t)j, 0x52fu, 0u);
+                                CALL(Place_PostMarkDrop, (uint32_t)outer, (uint32_t)j, 0x52fu, 0u);
                                 return 0;
                             }
                         }
@@ -106,12 +106,12 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
             if (CALL(Player_HasMark, (uint32_t)i, 0x53cu) != 0) {
                 uint32_t id = CALL(Card_FromKind, 0x53cu);
                 uint32_t packed = (id & 0xffffu) | ((uint32_t)i << 31) | 0x005f0000u;
-                uint32_t r = CALL(sub_5ba490, packed, 0u, 0u);
+                uint32_t r = CALL(Effect_Queue, packed, 0u, 0u);
 
                 if (r != 0)
                     return 0;
 
-                CALL(sub_5797c0, (uint32_t)i, 0x53cu, 0u);
+                CALL(Player_DropMark, (uint32_t)i, 0x53cu, 0u);
                 return 0;
             }
         }
@@ -121,12 +121,12 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
 
     case 5: {
         for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, 0x00a577fau) & 1u) ^ (uint32_t)outer;
+            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ (uint32_t)outer;
 
             for (int j = 0; j < 5; ++j) {
                 uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
                 if ((GAME_VAR(uint32_t, Place_Card + off) & 0xfffu) != 0) {
-                    CALL(sub_574900, side, (uint32_t)j, 0x3deu, 1u);
+                    CALL(Place_PostMarkDrop, side, (uint32_t)j, 0x3deu, 1u);
                 }
             }
         }
@@ -138,7 +138,7 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
         uint32_t mask = 0;
 
         for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, 0x00a577fau) & 1u) ^ (uint32_t)outer;
+            uint32_t side = ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ (uint32_t)outer;
 
             for (int j = 0; j < 5; ++j) {
                 uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
@@ -151,21 +151,21 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, sub_5a3af0, (uint32_t arg))
             }
         }
 
-        CALL(sub_5777f0, 1u - arg, 0u, mask);
+        CALL(Field_Destroy, 1u - arg, 0u, mask);
         AdvanceState_5a3af0();
         return 0;
     }
 
     default: {
         uint32_t a = arg;
-        CALL(sub_5797c0, a, 0x602u, 1u);
+        CALL(Player_DropMark, a, 0x602u, 1u);
 
         if (CALL(Player_HasMark, a, 0x246u) != 0) {
-            CALL(sub_5797c0, a, 0x246u, 1u);
-            GAME_VAR(uint16_t, 0x00a577fau) =
-                (uint16_t)(GAME_VAR(uint16_t, 0x00a577fau) & 0x00ffu);
-            GAME_VAR(uint16_t, 0x00a577fcu) =
-                (uint16_t)(GAME_VAR(uint16_t, 0x00a577fcu) & 0xff00u);
+            CALL(Player_DropMark, a, 0x246u, 1u);
+            GAME_VAR(uint16_t, Duel_Phase) =
+                (uint16_t)(GAME_VAR(uint16_t, Duel_Phase) & 0x00ffu);
+            GAME_VAR(uint16_t, Duel_PhaseStep) =
+                (uint16_t)(GAME_VAR(uint16_t, Duel_PhaseStep) & 0xff00u);
             return 0;
         }
 

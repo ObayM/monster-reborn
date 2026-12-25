@@ -2,7 +2,7 @@
 
 /* Updates player state and builds a duel bitmask from candidate card slots */
 GAME_FN(0x58e850, CDECLCALL, uint32_t, sub_58e850, (uint8_t *self)) {
-    uint32_t r = CALL(Player_SetFlagBit_579930, (uint32_t)FIELD(uint8_t, self, 2) & 1u, 0x12, 1);
+    uint32_t r = CALL(Player_ChangeFlag, (uint32_t)FIELD(uint8_t, self, 2) & 1u, 0x12, 1);
     if ((FIELD(uint8_t, self, 4) & 4u) != 0)
         return r & 0xffff0000u;
 

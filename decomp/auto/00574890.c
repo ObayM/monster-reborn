@@ -8,6 +8,6 @@ GAME_FN(0x574890, CDECLCALL, void, sub_574890, (uint32_t param_1, uint32_t param
         uint32_t p2 = param_3;
         uint32_t p3 = ((param_2 & 0xffu) << 8) | (param_1 & 0xffu);
         uint32_t p4 = ((param_4 == 0 ? 1u : 0u) << 8) | 1u;
-        CALL(Event_Post_5b9170, p1, p2, p3, p4);
+        CALL(Event_Post, p1, p2, p3, p4);
     }
 }

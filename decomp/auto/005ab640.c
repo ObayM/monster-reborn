@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether a card matches a required count of active slots */
-GAME_FN(0x5ab640, CDECLCALL, uint32_t, sub_5ab640, (uint32_t param_1, uint32_t param_2)) {
+/* the ones that banish monsters from the graveyard, like Dark Necrofear */
+GAME_FN(0x5ab640, CDECLCALL, uint32_t, Summon_CheckBanishing, (uint32_t param_1, uint32_t param_2)) {
     uint32_t flag = CALL(Player_HasMark, param_1, 0x60f);
     if (CALL(Player_CanSpecialSummon, param_1) == 0)
         return 0;

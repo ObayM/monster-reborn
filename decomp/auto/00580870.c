@@ -14,7 +14,7 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, Card_CheckPlayable_580870,
     }
 
     field = *(uint16_t *)(card + 2);
-    state = GAME_VAR(uint16_t, 0xa577fa);
+    state = GAME_VAR(uint16_t, Duel_Phase);
 
     if ((field ^ state) & 1) {
         if ((state & 0x0e) != 6) {
@@ -35,7 +35,7 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, Card_CheckPlayable_580870,
             uint16_t entry = *(uint16_t *)(Player_Hand + (index * 0x351 + i) * 4);
             uint32_t arg2 = entry & 0xfff;
 
-            if (CALL(Card_CheckPlayable_5aab90, index, arg2) != 0) {
+            if (CALL(Summon_CheckNormal, index, arg2) != 0) {
                 return 2;
             }
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns 0x1000 or 0 depending on a mode code (12..15) and a flag; high bits of EAX are kept as the original leaves them */
-GAME_FN(0x5a0010, CDECLCALL, uint32_t, sub_5a0010, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x5a0010, CDECLCALL, uint32_t, Menu_CanViewPile, (uint32_t param_1, uint32_t param_2)) {
     uint32_t idx = param_2 - 12;
     uint32_t r;
     if (idx > 3) {
@@ -11,7 +10,7 @@ GAME_FN(0x5a0010, CDECLCALL, uint32_t, sub_5a0010, (uint32_t param_1, uint32_t p
         return 0x1000;
     }
     if (idx == 1) {
-        r = CALL(sub_547ce0);
+        r = CALL(Duel_CanViewAll);
         if (r == 0) {
             return 0;
         }
@@ -20,7 +19,7 @@ GAME_FN(0x5a0010, CDECLCALL, uint32_t, sub_5a0010, (uint32_t param_1, uint32_t p
         uint32_t flag = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1;
         r = param_1;
         if (param_1 == flag) {
-            r = CALL(sub_547ce0);
+            r = CALL(Duel_CanViewAll);
             if (r == 0) {
                 return 0;
             }

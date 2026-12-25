@@ -34,9 +34,9 @@ GAME_FN(0x47daa0, THISCALL, uint32_t, Scene_Init, (uint8_t *self)) {
 
     CALL(sub_4834a0);
     GAME_VAR(uint8_t, 0xa53ccd) |= 0x40;
-    uint32_t r = CALL(sub_5bedd0);
+    uint32_t r = CALL(Trunk_HasOlderCards);
     FIELD(uint8_t, self, 0x43d) = (r != 0);
     FIELD(uint8_t, self, 0x43c) = 0;
     CALL(sub_47dbb0, self);
-    return CALL(sub_5c03d0, 0x20000003, 0xf);
+    return CALL(Sound_Play, 0x20000003, 0xf);
 }

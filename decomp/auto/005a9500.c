@@ -10,8 +10,8 @@ static uint16_t state_backward_5a9500(uint16_t w) {
     return (uint16_t)(inv ^ hi);
 }
 
-GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint16_t w = GAME_VAR(uint16_t, 0xa57810);
+GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+    uint16_t w = GAME_VAR(uint16_t, Question_State);
     uint32_t state = ((uint32_t)w) >> 9;
 
     switch (state) {
@@ -20,11 +20,11 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
             return 1;
         }
         {
-            uint32_t old = GAME_VAR(uint32_t, 0xa55d3c);
-            GAME_VAR(uint32_t, 0xa55d3c) = old ^ ((old ^ param_3) & 0xffu);
+            uint32_t old = GAME_VAR(uint32_t, Discard_Left);
+            GAME_VAR(uint32_t, Discard_Left) = old ^ ((old ^ param_3) & 0xffu);
         }
-        w = GAME_VAR(uint16_t, 0xa57810);
-        GAME_VAR(uint16_t, 0xa57810) = state_advance_5a9500(w);
+        w = GAME_VAR(uint16_t, Question_State);
+        GAME_VAR(uint16_t, Question_State) = state_advance_5a9500(w);
         return 0;
 
     case 1:
@@ -32,11 +32,11 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
             uint32_t v = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats)) >> 1) & 3u;
             uint32_t shifted = v >> (param_1 & 0x1fu);
             if ((shifted & 1u) == 0) {
-                CALL(sub_5bf800, 0xecu);
+                CALL(Dialog_SetText, 0xecu);
             }
         }
-        w = GAME_VAR(uint16_t, 0xa57810);
-        GAME_VAR(uint16_t, 0xa57810) = state_advance_5a9500(w);
+        w = GAME_VAR(uint16_t, Question_State);
+        GAME_VAR(uint16_t, Question_State) = state_advance_5a9500(w);
         return 0;
 
     case 2:
@@ -44,53 +44,53 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
             uint32_t v = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats)) >> 1) & 3u;
             uint32_t shifted = v >> (param_1 & 0x1fu);
             if (shifted & 1u) {
-                uint32_t r = CALL(sub_5aed60, param_1, param_2, 0);
-                GAME_VAR(uint16_t, 0xa57822) = (uint16_t)r;
-                w = GAME_VAR(uint16_t, 0xa57810);
-                GAME_VAR(uint16_t, 0xa57810) = state_advance_5a9500(w);
+                uint32_t r = CALL(Cpu_PickTribute, param_1, param_2, 0);
+                GAME_VAR(uint16_t, Question_Result) = (uint16_t)r;
+                w = GAME_VAR(uint16_t, Question_State);
+                GAME_VAR(uint16_t, Question_State) = state_advance_5a9500(w);
                 return 0;
             }
         }
-        CALL(sub_5929d0);
-        if (CALL(sub_5aa440, 0xf000f0u) != 0) {
-            uint32_t b = GAME_VAR(uint32_t, 0xa55048);
-            uint32_t c = GAME_VAR(uint32_t, 0xa5504c);
-            uint32_t a = GAME_VAR(uint32_t, 0xa55044);
+        CALL(Hint_WrongTarget);
+        if (CALL(Pick_ClickedOn, 0xf000f0u) != 0) {
+            uint32_t b = GAME_VAR(uint32_t, Cursor_Place);
+            uint32_t c = GAME_VAR(uint32_t, Cursor_Index);
+            uint32_t a = GAME_VAR(uint32_t, Cursor_Player);
             uint32_t sum = c + b;
             uint32_t r = CALL(Place_CanTribute, param_1, a, sum);
             if (r != 0) {
                 uint32_t lowb = sum & 0xffu;
                 uint32_t combined = (lowb << 8) | (a & 0xffu);
                 if (combined != param_2) {
-                    if (CALL(sub_5aa480) != 0) {
-                        GAME_VAR(uint16_t, 0xa57822) = (uint16_t)combined;
-                        w = GAME_VAR(uint16_t, 0xa57810);
-                        GAME_VAR(uint16_t, 0xa57810) = state_advance_5a9500(w);
+                    if (CALL(Pick_IsConfirmed) != 0) {
+                        GAME_VAR(uint16_t, Question_Result) = (uint16_t)combined;
+                        w = GAME_VAR(uint16_t, Question_State);
+                        GAME_VAR(uint16_t, Question_State) = state_advance_5a9500(w);
                     }
                 }
             }
         }
-        if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0) {
-            w = GAME_VAR(uint16_t, 0xa57810);
-            GAME_VAR(uint16_t, 0xa57810) = state_backward_5a9500(w);
+        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0) {
+            w = GAME_VAR(uint16_t, Question_State);
+            GAME_VAR(uint16_t, Question_State) = state_backward_5a9500(w);
         }
         return 0;
 
     case 3:
         if (param_3 != 0) {
-            uint32_t lo = GAME_VAR(uint8_t, 0xa57822);
+            uint32_t lo = GAME_VAR(uint8_t, Question_Result);
             uint32_t hi = GAME_VAR(uint8_t, 0xa57823);
-            CALL(CheckFlag_577b30, lo, hi);
+            CALL(Place_Tribute, lo, hi);
         }
         {
-            uint32_t old = GAME_VAR(uint32_t, 0xa55d3c);
+            uint32_t old = GAME_VAR(uint32_t, Discard_Left);
             if ((old & 0xffu) <= 1u) {
                 return 1;
             }
-            GAME_VAR(uint32_t, 0xa55d3c) = old ^ (((old - 1u) ^ old) & 0xffu);
+            GAME_VAR(uint32_t, Discard_Left) = old ^ (((old - 1u) ^ old) & 0xffu);
         }
-        w = GAME_VAR(uint16_t, 0xa57810);
-        GAME_VAR(uint16_t, 0xa57810) = state_backward_5a9500(w);
+        w = GAME_VAR(uint16_t, Question_State);
+        GAME_VAR(uint16_t, Question_State) = state_backward_5a9500(w);
         return 0;
 
     default:

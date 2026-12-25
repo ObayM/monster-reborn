@@ -28,7 +28,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         CALL(sub_544b40, e, 0xffffffff);
         v = CALL(sub_40f650, 0);
         CALL(Font_SetByIndex, e, v);
-        v = (uint16_t)CALL(sub_5be130);
+        v = (uint16_t)CALL(Language_Get);
         v = (7 - (v == 0 ? 1 : 0)) * 2;
         CALL(sub_544b20, e, v);
         CALL(sub_544b70, e, 0x2bc);

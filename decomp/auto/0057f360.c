@@ -38,7 +38,7 @@ GAME_FN(0x57f360, CDECLCALL, uint32_t, sub_57f360, (volatile uint16_t *param_1, 
 
     intid = CALL(Card_FromKind, lookup) & 0xffff;
     if (CALL(Card_IsProhibited, intid, 0xffffffff) != 0) return 0;
-    if (CALL(sub_569300, sel, lookup) == 0) return 0;
+    if (CALL(Deck_CountKind, sel, lookup) == 0) return 0;
     if (CALL(Field_CountFreeZones, sel) != 0) return 1;
 
     w = param_1[1];

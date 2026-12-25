@@ -66,7 +66,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x12ec) = 0x5db228;
     GAME_VAR(uint32_t, 0x5f3018) = (uint32_t)(self + 0x12ec);
 
-    CALL(sub_5bfeb0, self + 0x1300,
+    CALL(Duel_Init, self + 0x1300,
               GAME_VAR(uint32_t, 0x5f3288),
               GAME_VAR(uint32_t, 0x5f328c),
               GAME_VAR(uint32_t, 0x5f3290));

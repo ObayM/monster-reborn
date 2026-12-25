@@ -1,20 +1,19 @@
 #include "../decomp.h"
 
-/* scans the global per-slot table for a side-mismatched, flagged entry whose card passes the checks */
-GAME_FN(0x5b2310, CDECLCALL, uint32_t, sub_5b2310, (uint8_t *param_1)) {
+GAME_FN(0x5b2310, CDECLCALL, uint32_t, Cpu_WantsChainDestruction, (uint8_t *param_1)) {
     uint32_t i;
 
-    if ((GAME_VAR(uint32_t, 0xa55c94) & 0x7f00) == 0)
+    if ((GAME_VAR(uint32_t, Trigger_State) & 0x7f00) == 0)
         return 0;
 
-    for (i = 0; i < ((GAME_VAR(uint32_t, 0xa55c94) >> 8) & 0x7f); i++) {
-        uint8_t b = *(uint8_t *)(0xa55c96 + i);
+    for (i = 0; i < ((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f); i++) {
+        uint8_t b = *(uint8_t *)(Trigger_Kinds + i);
         uint32_t w, side, idx, off, id;
 
         if (b < 5 || b > 7)
             continue;
 
-        w = *(uint16_t *)(0xa55ca8 + i * 4);
+        w = *(uint16_t *)(Trigger_Places + i * 4);
         if (((w >> 8) & 1) == (uint32_t)(param_1[2] & 1))
             continue;
 
@@ -32,7 +31,7 @@ GAME_FN(0x5b2310, CDECLCALL, uint32_t, sub_5b2310, (uint8_t *param_1)) {
             continue;
 
         id = CALL(Card_Kind, *(uint16_t *)(Place_Card + off) & 0xfff);
-        if (CALL(sub_569300, side, id) != 0)
+        if (CALL(Deck_CountKind, side, id) != 0)
             return 1;
     }
     return 0;

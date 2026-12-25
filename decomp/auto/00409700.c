@@ -19,7 +19,7 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
     uint32_t E = w6 & 0xff;
     uint32_t F = (w6 >> 8) & 0xff;
 
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
+    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7f;
 
     if (state == 0) {
         uint32_t gate = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
@@ -70,14 +70,14 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
                        0xa558b0);
 
             uint32_t rec = GAME_VAR(uint32_t, 0xa558b0) & 0xfff;
-            CALL(sub_40cdb0, rec, (uint32_t)&H, (uint32_t)&B);
+            CALL(Command_ShowCardMove, rec, (uint32_t)&H, (uint32_t)&B);
 
-            uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t old = GAME_VAR(uint32_t, Command_State);
             uint32_t flip = ((old + 1) ^ old) & 0x7f;
-            GAME_VAR(uint32_t, 0xa558ac) = old ^ flip;
+            GAME_VAR(uint32_t, Command_State) = old ^ flip;
         }
     } else if (state == 1) {
-        uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = old & 0xffffbfff;
+        uint32_t old = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = old & 0xffffbfff;
     }
 }

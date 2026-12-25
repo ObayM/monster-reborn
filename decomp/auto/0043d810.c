@@ -107,7 +107,7 @@ GAME_FN(0x43d810, THISCALL, uint32_t, sub_43d810, (uint8_t *self, uint32_t param
     CALL(RefString_Release, (uint8_t *)str1, 1);
 
     FIELD(uint32_t, self, 0x0c) = 0x120;
-    CALL(sub_5c03d0, 0x10000024u, 0);
+    CALL(Sound_Play, 0x10000024u, 0);
 
     return (uint32_t)self;
 }

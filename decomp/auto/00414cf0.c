@@ -21,7 +21,7 @@ _Static_assert(offsetof(GenCtx, state) == 0x10 && offsetof(GenCtx, counter) == 0
 
 GAME_FN(0x414cf0, THISCALL, uint32_t, sub_414cf0, (GenCtx *self)) {
     if (self->counter == 0) {
-        CALL(sub_5c03d0, 0x1000000b, 0);
+        CALL(Sound_Play, 0x1000000b, 0);
     }
     self->counter = self->counter + 4;
 
@@ -48,7 +48,7 @@ GAME_FN(0x414cf0, THISCALL, uint32_t, sub_414cf0, (GenCtx *self)) {
     uint32_t handle = 0x1000002d + (self->state != 0 ? 0x37 : 0);
     uint32_t cur = self->counter;
     if (cur == 0x60) {
-        CALL(sub_5c03d0, handle, 0);
+        CALL(Sound_Play, handle, 0);
     }
     cur = self->counter;
     if ((int32_t)cur > 0x160 && (int32_t)cur < 0x10000) {

@@ -28,7 +28,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
     MsgRef local;
 
     cardid = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, 0xa550a6)) & 0xffffu;
-    g = GAME_VAR(uint32_t, 0xa558ac);
+    g = GAME_VAR(uint32_t, Command_State);
     if ((g & 0x7fu) != 0) {
         heap = GAME_VAR(uint32_t, 0x5f3280);
         p = FIELD(uint32_t, (void *)heap, 0x132c);
@@ -51,13 +51,13 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
                    (uint32_t)GAME_VAR(uint16_t, 0xa550a4),
                    (uint32_t)GAME_VAR(uint16_t, 0xa550a2),
                    1);
-        g = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = g;
+        g = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) = g;
         return g;
     }
 
     g = g ^ (((g + 1) ^ g) & 0x7fu);
-    GAME_VAR(uint32_t, 0xa558ac) = g;
+    GAME_VAR(uint32_t, Command_State) = g;
 
     v2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     v4 = GAME_VAR(uint32_t, 0xa550a4);

@@ -8,9 +8,9 @@ GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_5718c0, (void))
     switch (STEP) {
     case 0: {
         if (!ID(a) || !ID(b)) return END_COMMAND();
-        CALL(MemCopy_5bde10, keep, b, 0x90);
-        CALL(MemCopy_5bde10, b, a, 0x90);
-        CALL(MemCopy_5bde10, a, keep, 0x90);
+        CALL(MemCopy, keep, b, 0x90);
+        CALL(MemCopy, b, a, 0x90);
+        CALL(MemCopy, a, keep, 0x90);
         FIELD(uint32_t, a, 0x8c) &= ~0x20000u;
         FIELD(uint32_t, b, 0x8c) &= ~0x20000u;
         uint32_t at = i << 8 | player, at2 = i2 << 8 | player2, spare = i2 << 8 | ((player2 + 2) & 0xff);

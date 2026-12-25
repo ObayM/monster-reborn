@@ -20,7 +20,7 @@ GAME_FN(0x57f6f0, CDECLCALL, uint32_t, sub_57f6f0, (uint8_t *param)) {
         return 0;
     }
 
-    dat = GAME_VAR(uint32_t, 0xa57840);
+    dat = GAME_VAR(uint32_t, Battle_State);
 
     if ((dat & 1) != 1 - side) {
         return 0;

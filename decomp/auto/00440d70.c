@@ -122,7 +122,7 @@ GAME_FN(0x440d70, THISCALL, void, sub_440d70, (uint8_t *self, uint8_t *param2)) 
 
                             vt = FIELD(uint32_t, param2, 0x00);
                             CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x18), param2);
-                            CALL(Event_Dispatch, 1);
+                            CALL(Sound_PlayMenu, 1);
                         }
                     }
                 }

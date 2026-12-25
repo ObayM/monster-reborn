@@ -61,7 +61,7 @@ GAME_FN(0x472260, THISCALL, void, sub_472260, (uint32_t self, uint32_t param_2, 
             {
                 uint32_t a1 = param_2 - (uint32_t)((int32_t)param_3 / 2) + 0x3c;
                 uint32_t a2 = y + 0xd0;
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), a1, a2);
+                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), a1, a2);
             }
             FIELD(uint8_t, self, 0x2bc) = 1;
         }
@@ -77,7 +77,7 @@ GAME_FN(0x472260, THISCALL, void, sub_472260, (uint32_t self, uint32_t param_2, 
             CALL_THIS(FIELD(uint32_t, vt, 0x38), o, &param_3, &param_2);
             a1 = FIELD(uint32_t, self, 0xea0) + (uint32_t)((int32_t)param_3 / 2);
             a2 = FIELD(uint32_t, self, 0xea8) + (uint32_t)((int32_t)param_2 / 2);
-            CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), a1, a2);
+            CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), a1, a2);
             FIELD(uint8_t, self, 0x2bc) = 0;
             FIELD(uint32_t, self, 0xfe8) = 2;
         }
@@ -93,7 +93,7 @@ GAME_FN(0x472260, THISCALL, void, sub_472260, (uint32_t self, uint32_t param_2, 
             CALL_THIS(FIELD(uint32_t, vt, 0x38), o, &x, &y);
             a1 = FIELD(uint32_t, self, 0xf68) + (uint32_t)((int32_t)x / 2);
             a2 = FIELD(uint32_t, self, 0xf70) + (uint32_t)((int32_t)y / 2);
-            CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), a1, a2);
+            CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), a1, a2);
             FIELD(uint8_t, self, 0x2bc) = 0;
             FIELD(uint32_t, self, 0xfe8) = 3;
         }

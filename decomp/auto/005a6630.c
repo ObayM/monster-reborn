@@ -1,15 +1,14 @@
 #include "../decomp.h"
 
-/* attempts a slot from a side's table using a packed global counter, applies the selection and advances the counter */
-GAME_FN(0x5A6630, CDECLCALL, uint32_t, sub_5a6630, (uint32_t param_1)) {
+GAME_FN(0x5A6630, CDECLCALL, uint32_t, Standby_GraverobbersRetribution, (uint32_t param_1)) {
     uint32_t g, ebx, ebp, esi, edi, r, scaled, gg, cx;
     uint16_t oldw;
     uint32_t *argslot;
 
-    g = GAME_VAR(uint32_t, 0x00A57800);
+    g = GAME_VAR(uint32_t, Duel_ListState);
     if ((g & 0x7f00u) == 0u) {
-        GAME_VAR(uint16_t, 0x00A57800) = (uint16_t)((g & 0x85ffu) | 0x0500u);
-        g = GAME_VAR(uint32_t, 0x00A57800);
+        GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)((g & 0x85ffu) | 0x0500u);
+        g = GAME_VAR(uint32_t, Duel_ListState);
     }
     if ((g & 0x7f00u) >= 0x0a00u) {
         return 1u;
@@ -26,27 +25,27 @@ GAME_FN(0x5A6630, CDECLCALL, uint32_t, sub_5a6630, (uint32_t param_1)) {
 
         r = CALL(Place_HasActive, ebx, esi, 0x5fdu);
         if (r != 0u) {
-            ebp = CALL(sub_56ce40, 1u - ebx, 1u);
+            ebp = CALL(Banished_CountMonsters, 1u - ebx, 1u);
             if (ebp != 0u) {
-                CALL(sub_578390, ebx, edi, esi);
+                CALL(Event_ShowEffect, ebx, edi, esi);
                 scaled = ebp * 100u;
-                CALL(sub_5784e0, 1u - ebx, scaled);
+                CALL(Player_TakeDamage, 1u - ebx, scaled);
 
-                gg = GAME_VAR(uint32_t, 0x00A57800);
+                gg = GAME_VAR(uint32_t, Duel_ListState);
                 cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);
-                oldw = GAME_VAR(uint16_t, 0x00A57800);
-                GAME_VAR(uint16_t, 0x00A57800) = (uint16_t)(oldw ^ (uint16_t)cx);
+                oldw = GAME_VAR(uint16_t, Duel_ListState);
+                GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)(oldw ^ (uint16_t)cx);
                 return 0u;
             }
             ebp = *argslot;
         }
 
-        gg = GAME_VAR(uint32_t, 0x00A57800);
+        gg = GAME_VAR(uint32_t, Duel_ListState);
         cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);
-        oldw = GAME_VAR(uint16_t, 0x00A57800);
-        GAME_VAR(uint16_t, 0x00A57800) = (uint16_t)(oldw ^ (uint16_t)cx);
+        oldw = GAME_VAR(uint16_t, Duel_ListState);
+        GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)(oldw ^ (uint16_t)cx);
 
-        g = GAME_VAR(uint32_t, 0x00A57800);
+        g = GAME_VAR(uint32_t, Duel_ListState);
         if ((g & 0x7f00u) < 0x0a00u) {
             continue;
         }

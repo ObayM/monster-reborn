@@ -17,15 +17,15 @@ GAME_FN(0x58e2f0, CDECLCALL, uint16_t, sub_58e2f0, (uint8_t *param))
         return 0;
     }
 
-    state = GAME_VAR(uint8_t, 0xa55c8a);
+    state = GAME_VAR(uint8_t, Ask_RunStep);
     if (state == 0x7e) {
-        CALL(sub_579890);
+        CALL(Trigger_Release);
         return 0;
     }
 
     if (state != 0x7f) {
         if (state == 0x80) {
-            CALL(sub_579810);
+            CALL(Trigger_Hold);
             return 0x7f;
         }
         return 0;
@@ -38,6 +38,6 @@ GAME_FN(0x58e2f0, CDECLCALL, uint16_t, sub_58e2f0, (uint8_t *param))
     id = CALL(Card_FromKind, 0x781);
     slot = (bit << 12) | (id & 0xfff);
 
-    CALL(sub_5ada20, bit, (uint32_t)&slot, 1, 1, 1, 0, 0, 0x781);
+    CALL(Summon_Special, bit, (uint32_t)&slot, 1, 1, 1, 0, 0, 0x781);
     return 0x7f;
 }

@@ -11,7 +11,7 @@ GAME_FN(0x58a200, CDECLCALL, uint16_t, sub_58a200, (uint8_t *param)) {
     uint32_t total = count1 + count0;
 
     if ((int32_t)total > 0) {
-        CALL(sub_5787f0,
+        CALL(Player_GainLife,
                    (uint32_t)(param[2] & 0x01),
                    total * 300u);
     }

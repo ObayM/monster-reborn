@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* for each player slot in both sides, if effect 0xa5 check passes, run the 0x578390/0x5787f0 follow-up (skipping the caller's own slot) */
-GAME_FN(0x59cb10, CDECLCALL, void, sub_59cb10, (uint32_t side, int32_t idx)) {
+/* 500 life for each one out when a monster is summoned */
+GAME_FN(0x59cb10, CDECLCALL, void, Field_RunJenis, (uint32_t side, int32_t idx)) {
     int32_t pass;
     for (pass = 0; pass < 2; pass++) {
         uint32_t s = side;
@@ -14,8 +14,8 @@ GAME_FN(0x59cb10, CDECLCALL, void, sub_59cb10, (uint32_t side, int32_t idx)) {
             if ((s != side || i != idx) &&
                 CALL(Place_HasActive, s, i, 0xa5) != 0) {
                 uint32_t v = GAME_VAR(uint16_t, Place_Card + (s & 1) * 0xd44 + off) & 0xfff;
-                CALL(sub_578390, s, v, i);
-                CALL(sub_5787f0, s, 500);
+                CALL(Event_ShowEffect, s, v, i);
+                CALL(Player_GainLife, s, 500);
             }
             off += 0x90;
             i++;

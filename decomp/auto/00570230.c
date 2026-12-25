@@ -15,12 +15,12 @@ GAME_FN(0x570230, CDECLCALL, uint32_t, sub_570230, (uint32_t param_1, uint32_t p
     if (s < 0xb) {
         return ((uint32_t *)0xa55d74)[(uint32_t)s * 0x24 + p * 0x351] & 0xfff;
     }
-    uint32_t v = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
+    uint32_t v = GAME_VAR(uint32_t, Battle_State) & 0xffff;
     uint32_t *ptr;
     if (param_1 != (v & 1) || param_2 != ((v >> 8) & 7)) {
-        ptr = (uint32_t *)0xa578f4;
+        ptr = (uint32_t *)Battle_TargetCard;
     } else {
-        ptr = (uint32_t *)0xa57864;
+        ptr = (uint32_t *)Battle_AttackerCard;
     }
     return *ptr & 0xfff;
 }

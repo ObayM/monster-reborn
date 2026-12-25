@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
-/* checks the five monster zones of player p for card effects that should trigger; returns 1 if one fired */
-GAME_FN(0x5b6690, CDECLCALL, uint32_t, sub_5b6690, (uint32_t p)) {
+/* monster effects and flips */
+GAME_FN(0x5b6690, CDECLCALL, uint32_t, Cpu_UseMonsters, (uint32_t p)) {
     uint32_t a;
     uint32_t i;
     uint32_t off;
     uint16_t *ptr;
 
-    for (a = 0x5dd858; (int32_t)a < 0x5dd8d0; a += 8) {
-        if (CALL(sub_5b5e00, p, a) != 0) {
+    for (a = Cpu_MonsterEffects; (int32_t)a < Cpu_PlayLast; a += 8) {
+        if (CALL(Cpu_TryPlay, p, a) != 0) {
             return 1;
         }
     }
@@ -33,7 +33,7 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, sub_5b6690, (uint32_t p)) {
                     } else if (id == 0x21c) mode = 1;
                     else if (id == 0x53 || id == 0xdf) {
                         uint32_t o = 1 - p;
-                        int32_t x = (int32_t)CALL(sub_56aa50, o, 0);
+                        int32_t x = (int32_t)CALL(Field_CountSetReady, o, 0);
                         int32_t y = (int32_t)CALL(Field_CountFaceUpSpells, o);
                         b = ((int32_t)(x + y) > 0);
                     } else if (id == 0x1f4) mode = 1;
@@ -59,14 +59,14 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, sub_5b6690, (uint32_t p)) {
                 if (mode == 1) {
                     b = ((int32_t)CALL(Field_CountMonsters, 1 - p) > 0);
                 } else if (mode == 2) {
-                    b = ((int32_t)CALL(sub_5afe90, p) < 0);
+                    b = ((int32_t)CALL(Cpu_CompareFields, p) < 0);
                 } else if (mode == 3) {
                     b = ((int32_t)CALL(Field_CountSpells, 1 - p, 0, 0, 1) > 1);
                 } else if (mode == 4) {
                     b = 1;
                 }
                 if (b) {
-                    CALL(sub_5ad960, p, i);
+                    CALL(Summon_Flip, p, i);
                     return 1;
                 }
             }
@@ -75,7 +75,7 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, sub_5b6690, (uint32_t p)) {
                 if ((f & 2) && (f & 1)) {
                     uint32_t r = CALL(Card_Kind, cid);
                     if ((uint16_t)r == 0x5e && CALL(Field_CountMonsters, 1 - p) != 0) {
-                        CALL(sub_575210, p, i, 0, 0, 1);
+                        CALL(Monster_SwitchPosition, p, i, 0, 0, 1);
                         return 1;
                     }
                 }
@@ -85,7 +85,7 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, sub_5b6690, (uint32_t p)) {
                 if ((f & 2) && !(f & 1)) {
                     uint32_t r = CALL(Card_Kind, cid);
                     if ((uint16_t)r == 0x77 && CALL(Field_CountMonsters, 1 - p) != 0) {
-                        CALL(sub_575210, p, i, 0, 0, 1);
+                        CALL(Monster_SwitchPosition, p, i, 0, 0, 1);
                         return 1;
                     }
                 }

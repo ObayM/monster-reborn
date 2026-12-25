@@ -7,6 +7,6 @@ GAME_FN(0x442a40, THISCALL, uint32_t, sub_442a40, (uint32_t self)) {
     uint32_t *p = (uint32_t *)pair;
     uint32_t a = p[0] + 0x10;
     uint32_t b = p[1] + 0x10;
-    uint32_t manager = GAME_VAR(uint32_t, 0x5f33e4);
+    uint32_t manager = GAME_VAR(uint32_t, Pointer_Object);
     return CALL(sub_47fcb0, manager, a, b);
 }

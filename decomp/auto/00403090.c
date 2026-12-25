@@ -18,7 +18,7 @@ GAME_FN(0x403090, THISCALL, void, sub_403090, (Obj403090 *self)) {
         if (next != 0) {
             self->next = 0;
             self->cur = next;
-            CALL(sub_5c03d0, next, 0);
+            CALL(Sound_Play, next, 0);
         } else {
             self->flag = 0;
         }

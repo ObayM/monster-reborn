@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* picks the index of the best card slot to use for player `player`, or -1 */
-GAME_FN(0x5b16c0, CDECLCALL, int32_t, sub_5b16c0, (uint32_t player)) {
+GAME_FN(0x5b16c0, CDECLCALL, int32_t, Cpu_PickSummon, (uint32_t player)) {
     uint32_t esi = player;
     int32_t r;
-    int32_t hasPrev = ((int32_t)CALL(sub_5ae9c0, esi, 0xffffffff, 1) != -1);
+    int32_t hasPrev = ((int32_t)CALL(Cpu_PickCheapTribute, esi, 0xffffffff, 1) != -1);
     uint32_t p, off, cnt, i;
     int32_t maxv, best, bestIdx;
     uint32_t edi, k;
@@ -41,13 +40,13 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, sub_5b16c0, (uint32_t player)) {
         if ((int32_t)CALL(Field_CountSpells, edi, 0, 0, 1) > 1) {
             r = (int32_t)CALL(Hand_FindKind, esi, 0x109); if (r > -1) return r;
         }
-        if ((int32_t)CALL(sub_56aa50, edi, 0) > 1) {
+        if ((int32_t)CALL(Field_CountSetReady, edi, 0) > 1) {
             r = (int32_t)CALL(Hand_FindKind, esi, 0x249); if (r > -1) return r;
         }
-        if ((int32_t)CALL(sub_56aa50, edi, 0) > 0) {
+        if ((int32_t)CALL(Field_CountSetReady, edi, 0) > 0) {
             r = (int32_t)CALL(Hand_FindKind, esi, 0xdf); if (r > -1) return r;
         }
-        if ((int32_t)CALL(sub_5afe90, esi) < 0) {
+        if ((int32_t)CALL(Cpu_CompareFields, esi) < 0) {
             r = (int32_t)CALL(Hand_FindKind, esi, 0x48b); if (r > -1) return r;
             r = (int32_t)CALL(Hand_FindKind, esi, 0x452); if (r > -1) return r;
         }
@@ -58,7 +57,7 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, sub_5b16c0, (uint32_t player)) {
         int32_t v = (int32_t)CALL(Monster_Attack, 1 - esi, k);
         if (maxv < v) maxv = v;
     }
-    best = (int32_t)CALL(sub_5affd0, esi, esi, 0xffffffff, 1, 0);
+    best = (int32_t)CALL(Cpu_GetBestStat, esi, esi, 0xffffffff, 1, 0);
     p = esi & 1;
     off = p * 0xd44;
     bestIdx = -1;
@@ -75,15 +74,15 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, sub_5b16c0, (uint32_t player)) {
             if (b > a) m = (uint16_t)CALL(Card_Attack, id);
             else m = (uint16_t)CALL(Card_Defense, id);
             v = (int32_t)(uint32_t)m;
-            if (CALL(Card_CheckPlayable_5aab90, esi, id) != 0) {
+            if (CALL(Summon_CheckNormal, esi, id) != 0) {
                 uint32_t cid = CALL(Card_Kind, id);
-                if (CALL(sub_5ae3e0, esi, 2, cid) == 0) {
+                if (CALL(Cpu_ShouldKeep, esi, 2, cid) == 0) {
                     int ok = 0;
                     if ((best < v && maxv <= v) ||
                         (hasPrev && (uint16_t)CALL(Card_Level, id) > 4)) {
                         if ((uint16_t)CALL(Card_Level, id) > 4 ||
                             CALL(Field_CountFreeZones, esi) != 0) {
-                            if (CALL(sub_5aee70, esi, id, 0) != 0) ok = 1;
+                            if (CALL(Cpu_HasTributesFor, esi, id, 0) != 0) ok = 1;
                         }
                     }
                     if (ok) {
@@ -99,7 +98,7 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, sub_5b16c0, (uint32_t player)) {
     }
 
     if (CALL(Field_CountFreeZones, esi) != 0) {
-        uint32_t t = CALL(sub_5b3d30, esi);
+        uint32_t t = CALL(Cpu_WouldLoseNextTurn, esi);
         uint32_t lvl = (t != 0) ? 1 : 2;
         cnt = GAME_VAR(uint8_t, Player_HandCount + off);
         if ((uint16_t)cnt != 0) {
@@ -108,9 +107,9 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, sub_5b16c0, (uint32_t player)) {
             do {
                 uint32_t id = GAME_VAR(uint16_t, ptr) & 0xfff;
                 if ((uint16_t)CALL(Card_Level, id) <= 4 &&
-                    CALL(Card_CheckPlayable_5aab90, esi, id) != 0) {
+                    CALL(Summon_CheckNormal, esi, id) != 0) {
                     uint32_t cid = CALL(Card_Kind, id);
-                    if (CALL(sub_5ae3e0, esi, lvl, cid) == 0) return (int32_t)i;
+                    if (CALL(Cpu_ShouldKeep, esi, lvl, cid) == 0) return (int32_t)i;
                 }
                 ptr += 4;
                 i++;

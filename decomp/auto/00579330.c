@@ -32,7 +32,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
         uint32_t e1 = ((side != 0) ? 0x8000u : 0u) | 0x79u;
         uint32_t e2 = ((a2 & 0xffu) << 8) | (a3 & 0xffu);
         uint32_t e3 = bVar1 ? 0x10u : 1u;
-        CALL(Event_Post_5b9170, e1, e2, e3, p4);
+        CALL(Event_Post, e1, e2, e3, p4);
     }
 
     if (bVar2) {
@@ -60,7 +60,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
             uint16_t w2lo = *(volatile uint16_t *)pcard;
             uint32_t lo = (uint32_t)w2lo & 0xfffu;
             uint32_t val2 = ((w2 >> 12) & 1u) + ((w2 >> 24) & 0x7fu) * 2u;
-            CALL(Event_PostCardEvent, side, 0xeu, lo, val2);
+            CALL(Event_ShowEffectAt, side, 0xeu, lo, val2);
         }
         {
             uint32_t w3 = *(volatile uint32_t *)pcard;
@@ -102,7 +102,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
                         uint32_t cw32 = *(volatile uint32_t *)(uintptr_t)word_addr;
                         uint32_t val = ((cw32 >> 12) & 1u) + ((cw32 >> 24) & 0x7fu) * 2u;
                         if (CALL(Card_IsProhibited, cid, val) == 0) {
-                            CALL(sub_577840, u, (uint32_t)j, a5, 0u);
+                            CALL(Place_Destroy, u, (uint32_t)j, a5, 0u);
                         }
                     }
                 }
@@ -123,15 +123,15 @@ emit_word:
         uint32_t w = *(volatile uint32_t *)pcard;
         uint32_t arg1 = ((w & 0xfffff7c9u) << 19) | (id0 & 0xffffu) | 0x3e4e0000u;
         uint32_t arg2 = ((w >> 12) & 1u) + ((w >> 24) & 0x7fu) * 2u;
-        CALL(sub_5ba490, arg1, arg2, 0u);
+        CALL(Effect_Queue, arg1, arg2, 0u);
     }
 
 done:
     {
         uint32_t w = *(volatile uint32_t *)pcard;
         uint32_t val = (((w >> 12) & 1u) + ((w >> 24) & 0x7fu) * 2u) & 0xffffu;
-        uint32_t c = (uint32_t)GAME_VAR(uint8_t, 0x00a577fa) & 1u;
+        uint32_t c = (uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u;
         uint32_t hi = ((int32_t)a5 > 0) ? 1u : 0u;
-        return (uint32_t)CALL(sub_598590, c, 0x1fu, val | (hi << 16));
+        return (uint32_t)CALL(Trigger_Post, c, 0x1fu, val | (hi << 16));
     }
 }

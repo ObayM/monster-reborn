@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Selects an active encoding entry for the packet and dispatches the transformed packet. */
-GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, sub_5ba4d0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, Effect_QueueInResponse, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint16_t buf[10];
     uint32_t eax, ecx, edx, esi, g, i, count;
     uint32_t arr_low, arr_post, w0, w1, b;
@@ -27,9 +26,9 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, sub_5ba4d0, (uint32_t param_1, uint32_t p
     buf[8] = 0;
     buf[9] = 0;
 
-    g = GAME_VAR(uint32_t, 0xa55c94);
+    g = GAME_VAR(uint32_t, Trigger_State);
     if ((g & 0x7f00u) == 0) {
-        if (CALL(sub_59dd90, buf, 0u, param_3) == 0)
+        if (CALL(Effect_CanActivate, buf, 0u, param_3) == 0)
             return 0;
 
         w1 = (uint32_t)buf[1];
@@ -47,7 +46,7 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, sub_5ba4d0, (uint32_t param_1, uint32_t p
         ecx <<= 9;
         ecx |= w0;
 
-        return CALL(sub_5ba310, 0u, ecx, param_2, 0u);
+        return CALL(Chain_Add, 0u, ecx, param_2, 0u);
     }
 
     i = 0;
@@ -61,7 +60,7 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, sub_5ba4d0, (uint32_t param_1, uint32_t p
         buf[8] = (uint16_t)arr_low;
         buf[9] = (uint16_t)(arr_post >> 16);
 
-        if (CALL(sub_59dd90, buf, 0u, param_3) != 0) {
+        if (CALL(Effect_CanActivate, buf, 0u, param_3) != 0) {
             w1 = (uint32_t)buf[1];
             arr_post = ((uint32_t *)0xa55ca8)[i];
             w0 = (uint32_t)buf[0];
@@ -81,10 +80,10 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, sub_5ba4d0, (uint32_t param_1, uint32_t p
             edx <<= 9;
             edx |= w0;
 
-            return CALL(sub_5ba310, 0u, edx, param_2, arr_post);
+            return CALL(Chain_Add, 0u, edx, param_2, arr_post);
         }
 
-        g = GAME_VAR(uint32_t, 0xa55c94);
+        g = GAME_VAR(uint32_t, Trigger_State);
         i++;
         count = (g >> 8) & 0x7f;
         if ((int32_t)i >= (int32_t)count)

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Queue a game event record (opcode + 3 words) into the 0x100-entry log and dispatch it via 0x449d50 */
-GAME_FN(0x5b9170, CDECLCALL, void, Event_Post_5b9170, (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
+GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
     uint16_t rec[4];
     uint16_t a, b, c, d;
     uint32_t t, r;
@@ -40,12 +39,12 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post_5b9170, (uint32_t p1, uint32_t p2,
         break;
     }
 
-    if (GAME_VAR(uint16_t, 0xa558a8) < 0x100) {
-        GAME_VAR(uint16_t, 0xa550a8 + (GAME_VAR(uint32_t, 0xa558a8) & 0xffff) * 8) = a;
-        GAME_VAR(uint16_t, 0xa550aa + (GAME_VAR(uint32_t, 0xa558a8) & 0xffff) * 8) = b;
-        GAME_VAR(uint16_t, 0xa550ac + (GAME_VAR(uint32_t, 0xa558a8) & 0xffff) * 8) = c;
-        GAME_VAR(uint16_t, 0xa550ae + (GAME_VAR(uint32_t, 0xa558a8) & 0xffff) * 8) = d;
-        GAME_VAR(uint16_t, 0xa558a8) = GAME_VAR(uint16_t, 0xa558a8) + 1;
+    if (GAME_VAR(uint16_t, Event_Count) < 0x100) {
+        GAME_VAR(uint16_t, Event_List + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = a;
+        GAME_VAR(uint16_t, 0xa550aa + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = b;
+        GAME_VAR(uint16_t, 0xa550ac + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = c;
+        GAME_VAR(uint16_t, 0xa550ae + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = d;
+        GAME_VAR(uint16_t, Event_Count) = GAME_VAR(uint16_t, Event_Count) + 1;
     }
 
     rec[3] = d;

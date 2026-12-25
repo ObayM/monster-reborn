@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* evaluates candidates for a slot and fills a 4-byte result record at out; returns whether the record is valid */
-GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90, (uint32_t p1, uint32_t p2, uint32_t p3, uint16_t *out)) {
+GAME_FN(0x5b0d90, CDECLCALL, uint32_t, Cpu_PickAttackTarget, (uint32_t p1, uint32_t p2, uint32_t p3, uint16_t *out)) {
     uint32_t buf = p1;
     int32_t i;
     uint32_t inv;
 
     if (CALL(Monster_CanHitPlayer, p1, p2) != 0 || CALL(Monster_AttacksDirectly, p1, p2) != 0) {
         uint16_t r;
-        if (CALL(Card_CheckCondition_5b05a0, p1, p2, 5, p3) == 0) {
+        if (CALL(Cpu_DaresAttack, p1, p2, 5, p3) == 0) {
             return 0;
         }
         *(uint8_t *)out |= 2;
@@ -26,8 +25,8 @@ GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90, (uint32_t p1, uint32_t p2, ui
         int doCopy;
 
         if (CALL(Monster_CanFight, p1, p2, inv, i) == 0) continue;
-        if (CALL(Card_CheckCondition_5b05a0, p1, p2, i, p3) == 0) continue;
-        CALL(sub_5b0f40, p1, p2, i, &buf);
+        if (CALL(Cpu_DaresAttack, p1, p2, i, p3) == 0) continue;
+        CALL(Cpu_ForecastBattle, p1, p2, i, &buf);
         if ((buf & 8) == 0) continue;
 
         cur = out[0];
@@ -54,7 +53,7 @@ GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90, (uint32_t p1, uint32_t p2, ui
             }
         }
         if (doCopy) {
-            CALL(MemCopy_5bde10, out, &buf, 4);
+            CALL(MemCopy, out, &buf, 4);
         }
     }
     return (*(uint8_t *)out >> 3) & 1;

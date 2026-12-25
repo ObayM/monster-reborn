@@ -13,7 +13,7 @@ _Static_assert(offsetof(CardCheckArg_58b5e0, word0) == 0 &&
 GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param)) {
     if (param->flags & 4) return 0;
 
-    uint8_t mode = GAME_VAR(uint8_t, 0xa55c8a);
+    uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
 
     if (mode == 0x7f) {
         uint32_t id = CALL(Card_Kind, (uint32_t)param->word0) & 0xffff;
@@ -25,7 +25,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
             else if (t == 2) ev = 0x18;
             else ev = 0x17;
             uint32_t p1 = (((uint32_t)(param->word1 & 1)) << 15) | ev;
-            CALL(Event_Post_5b9170, p1, 1u, 0u, 0u);
+            CALL(Event_Post, p1, 1u, 0u, 0u);
         }
         return 0;
     }
@@ -74,7 +74,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
             if (match) {
                 uint32_t p1 = (player != 0) ? 0x8000u : 0u;
                 p1 |= 0xb1u;
-                CALL(Event_Post_5b9170, p1, slot, 1u, 0u);
+                CALL(Event_Post, p1, slot, 1u, 0u);
             }
         }
     }

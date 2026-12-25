@@ -1,17 +1,16 @@
 #include "../decomp.h"
 
-/* Counts nonzero results from 2x11 callbacks in the selected card table entry. */
-GAME_FN(0x59dca0, CDECLCALL, int32_t, sub_59dca0, (uint32_t ptr)) {
+GAME_FN(0x59dca0, CDECLCALL, int32_t, Effect_CountTargets, (uint32_t ptr)) {
     int32_t tableIndex;
     uint32_t callback;
     int32_t count;
 
-    tableIndex = (int32_t)CALL(Card_FindIndex, (uint32_t)*(uint16_t *)ptr);
+    tableIndex = (int32_t)CALL(Effect_Find, (uint32_t)*(uint16_t *)ptr);
     if (tableIndex < 0) {
         return 0;
     }
 
-    callback = *(uint32_t *)(uintptr_t)(0x5ed0b0 + (uint32_t)tableIndex * 0x18);
+    callback = *(uint32_t *)(uintptr_t)(Effect_TargetFn + (uint32_t)tableIndex * 0x18);
     if (callback == 0) {
         return 0;
     }

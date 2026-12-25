@@ -16,7 +16,7 @@ GAME_FN(0x5842e0, CDECLCALL, uint32_t, sub_5842e0, (uint16_t *param_1)) {
     {
         uint32_t flags = param_1[1];
         if ((flags & 0x3000) == 0x1000) {
-            uint32_t r2 = CALL(sub_5bce50, 1 - (flags & 1), 1, 1);
+            uint32_t r2 = CALL(Question_DiscardRandom, 1 - (flags & 1), 1, 1);
             return r2 & 0xffff0000u;
         }
     }

@@ -11,7 +11,7 @@ GAME_FN(0x586fb0, CDECLCALL, uint16_t, sub_586fb0, (uint32_t p))
         return 0;
 
     w0 = FIELD(uint16_t, (void *)p, 2);
-    (void)CALL(Event_Post_5b9170, ((uint32_t)w0 << 15) | 0x94, (w0 >> 1) & 0x1f, 0, 0);
+    (void)CALL(Event_Post, ((uint32_t)w0 << 15) | 0x94, (w0 >> 1) & 0x1f, 0, 0);
 
     if (CALL(sub_583470, p, 0, &out) == 0)
         return 0;

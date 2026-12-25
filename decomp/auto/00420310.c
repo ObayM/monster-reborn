@@ -95,5 +95,5 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
     FIELD(uint32_t, self, 0xec) = 0xff;
 
     CALL(sub_44e420, self + 0xdc, self + 0xa8);
-    return CALL(sub_5c03d0, 0x20000003, 0xf);
+    return CALL(Sound_Play, 0x20000003, 0xf);
 }

@@ -39,7 +39,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70, (CardActionParam *param)) {
     uint32_t evArg1 = ((((eax_cmp & 0xffff0000u) | (uint32_t)param->word2) << 15) | edi);
     uint32_t evArg2 = uVar3;
     uint32_t evArg3 = ((uint32_t)param->word2 >> 1) & 0x1fu;
-    CALL(Event_Post_5b9170, evArg1, evArg2, evArg3, 0);
+    CALL(Event_Post, evArg1, evArg2, evArg3, 0);
 
     uint32_t idx = ebx & 1u;
     uint32_t eax_state = idx;

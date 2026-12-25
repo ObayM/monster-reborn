@@ -2,12 +2,12 @@
 
 static void Notify_5aae00(uint32_t p, uint32_t code) {
     if (p == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-        CALL(sub_45e240, code);
+        CALL(Hint_Set, code);
     }
 }
 
-/* checks whether a card can be activated by a player; returns 0xc00 if so, else 0 */
-GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_t p2)) {
+/* 0xc00 when the card can special summon itself from the hand */
+GAME_FN(0x5aae00, CDECLCALL, uint32_t, Summon_CheckSpecial, (uint32_t p1, uint32_t p2)) {
     uint32_t id;
     uint32_t v;
 
@@ -36,7 +36,7 @@ GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_
                 if (CALL(Field_CountFreeZones, p1) == 0) return 0;
                 return 0xc00;
             }
-            if (CALL(sub_5ab640, p1, p2) == 0) return 0;
+            if (CALL(Summon_CheckBanishing, p1, p2) == 0) return 0;
             return 0xc00;
         }
         if (id == 0x546) {
@@ -48,23 +48,23 @@ GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_
             return 0xc00;
         }
         if (id == 0x34d) {
-            if (CALL(sub_5ab3f0, p1) == 0) return 0;
+            if (CALL(Summon_CheckValkyrion, p1) == 0) return 0;
             return 0xc00;
         }
         if (id != 0x4e9) return 0;
-        if (CALL(sub_5ab580, p1) == 0) return 0;
+        if (CALL(Summon_CheckDesGardius, p1) == 0) return 0;
         return 0xc00;
     }
 
     if (id != 0x2fe) {
         if (id == 0x175) {
-            if (CALL(sub_5ab280, p1) == 0) return 0;
+            if (CALL(Summon_CheckKnightOfDestiny, p1) == 0) return 0;
             return 0xc00;
         }
         if (id < 0x175) {
             if (id < 0x37) return 0;
             if (id > 0x38 && id != 0x42) return 0;
-            if (CALL(sub_5ab1a0, p1, p2 & 0xffff) == 0) return 0;
+            if (CALL(Summon_CheckGreatMoth, p1, p2 & 0xffff) == 0) return 0;
             return 0xc00;
         }
         if (id == 0x17a) {
@@ -86,13 +86,13 @@ GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_
             Notify_5aae00(p1, 0);
             return 0;
         }
-        if (CALL(sub_5aab30, p1, 1) != 0) return 0xc00;
+        if (CALL(Summon_HasRoom, p1, 1) != 0) return 0xc00;
     } else {
         if ((int32_t)CALL(Field_CountTributes, p1, 0xffffffff) < 2) {
             Notify_5aae00(p1, 0);
             return 0;
         }
-        if (CALL(sub_5aab30, p1, 1) != 0) return 0xc00;
+        if (CALL(Summon_HasRoom, p1, 1) != 0) return 0xc00;
     }
     Notify_5aae00(p1, 0xb);
     return 0;

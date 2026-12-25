@@ -16,7 +16,7 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
         return 0;
     }
 
-    switch (GAME_VAR(uint8_t, 0xA55C8A)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7d: {
         int i = 0;
         do {
@@ -34,13 +34,13 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
                                          (int)((data >> 12) & 1))) << 8) |
                    flag | 0x1eu;
             arg3 = (addr & 0xffff0000u) | flag | 0x11cu;
-            CALL(Event_Post_5b9170, 0x8e, arg2, arg3, 0);
+            CALL(Event_Post, 0x8e, arg2, arg3, 0);
         } while (i < 3);
         return 0;
     }
     case 0x7e: {
         uint32_t v = CALL(Card_Kind, (uint32_t)ctx->word0) & 0xffffu;
-        CALL(sub_40c940, (uint32_t)(ctx->flag2 & 1), 9, v, 0);
+        CALL(Selection_Open, (uint32_t)(ctx->flag2 & 1), 9, v, 0);
         return 0x7d;
     }
     case 0x80: {
@@ -49,16 +49,16 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
             return 0;
         }
         {
-            uint16_t w = GAME_VAR(uint16_t, 0xA55C8A);
-            uint8_t b = GAME_VAR(uint8_t, 0xA55C8A);
-            GAME_VAR(uint16_t, 0xA55C8A) =
+            uint16_t w = GAME_VAR(uint16_t, Ask_RunStep);
+            uint8_t b = GAME_VAR(uint8_t, Ask_RunStep);
+            GAME_VAR(uint16_t, Ask_RunStep) =
                 (uint16_t)(w ^ (uint16_t)(uint8_t)((b - 1) ^ b));
         }
     }
     case 0x7f: {
         uint32_t r = CALL(Selection_Build, (uint32_t)(ctx->flag2 & 1), 0x60d, 0);
         if (r != 0) {
-            CALL(sub_5bf800, 0x5a);
+            CALL(Dialog_SetText, 0x5a);
             return 0x7e;
         }
         break;

@@ -20,6 +20,6 @@ GAME_FN(0x576170, CDECLCALL, void, sub_576170, (uint32_t param_1, uint32_t param
 
     if (valid > 1) {
         uint32_t id = (param_1 != 0) ? (0x8000u | 0xaeu) : 0xaeu;
-        CALL(Event_Post_5b9170, id, r, r >> 16, mask);
+        CALL(Event_Post, id, r, r >> 16, mask);
     }
 }

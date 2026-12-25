@@ -12,7 +12,7 @@ GAME_FN(0x59da10, CDECLCALL, void, sub_59da10, (uint32_t param_1)) {
             uint32_t cnt = ((word >> 12) & 1) + ((word >> 24) & 0x7f) * 2;
             if (CALL(Card_IsProhibited, idx, cnt) == 0) {
                 uint32_t ev = (param_1 != 0) ? 0x8088 : 0x88;
-                CALL(Event_Post_5b9170, ev, i, 1, 1);
+                CALL(Event_Post, ev, i, 1, 1);
             }
         }
     }

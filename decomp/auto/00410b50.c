@@ -63,11 +63,11 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
         }
         CALL(RefString_Release, &name, 1);
 
-        if (FIELD(uint8_t, GAME_VAR(uint32_t, 0x5f33fc), 0x30) || !CALL(CheckSave_5be0c0)) {
+        if (FIELD(uint8_t, GAME_VAR(uint32_t, 0x5f33fc), 0x30) || !CALL(Save_IsValid)) {
             CALL_STD(GAME_VAR(uint32_t, 0x5da1e4), dir.ptr ? dir.ptr : (char *)0x5da40c, 0);
-            CALL(Reset_5be160);
-            CALL(sub_5bdc50);
-            CALL(sub_5bea80);
+            CALL(Save_Reset);
+            CALL(Deck_MakeStarter);
+            CALL(Deck_RemoveForbidden);
             uint32_t file[4];
             *(uint8_t *)file = byte12;
             CALL(RefString_Release, file, 0);
@@ -85,7 +85,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     CALL(RefString_Release, &dir, 1);
     CALL(Region_Init);
     int language = GAME_VAR(int, 0x5eb614);
-    if (language < 0) language = (uint16_t)CALL(sub_5be130);
+    if (language < 0) language = (uint16_t)CALL(Language_Get);
     CALL(SetLanguage_47b520, language);
 
     uint32_t cursor[4];
@@ -103,7 +103,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
         CALL(sub_566d00, CALL(ThreadTable_FindCurrent_494680) + 0x14, 1);
     }
     CALL(sub_5c0390, GAME_VAR(uint16_t, 0xa53cc6) >> 4);
-    CALL(sub_547ce0, 0x80000100);
+    CALL(Duel_CanViewAll, 0x80000100);
     int full = GAME_VAR(int, 0x5eb610);
     if (full < 0) {
         full = GAME_VAR(uint32_t, 0xa53cc8) & 0xffff;

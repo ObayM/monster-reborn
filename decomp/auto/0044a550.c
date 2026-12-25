@@ -47,7 +47,7 @@ GAME_FN(0x44a550, THISCALL, uint32_t, sub_44a550, (uint8_t *self, uint32_t skip)
     }
     CALL(Stream_XferRecord, (uint32_t)(self + 0x14), 0xa54e60);
     if (FIELD(uint8_t, self, 0x28) == 0) {
-        if (CALL(sub_5bea80) != 0) {
+        if (CALL(Deck_RemoveForbidden) != 0) {
             return 0xb;
         }
     }

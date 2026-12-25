@@ -54,9 +54,9 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
             CALL(Buffer_Reset, edi);
             return self->field_88;
         } else {
-            GAME_VAR(uint16_t, 0xa54f3c) = 0;
-            GAME_VAR(uint16_t, 0xa54f40) = 0;
-            GAME_VAR(uint16_t, 0xa54f3e) = 0;
+            GAME_VAR(uint16_t, Deck_MainCount) = 0;
+            GAME_VAR(uint16_t, Deck_FusionCount) = 0;
+            GAME_VAR(uint16_t, Deck_SideCount) = 0;
         }
     }
 

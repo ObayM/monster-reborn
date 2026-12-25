@@ -14,10 +14,10 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
     if (FIELD(uint8_t, param_1, 4) & 4)
         return 0;
 
-    switch (GAME_VAR(uint8_t, 0x00a55c8au)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 100:
         w1 = FIELD(uint16_t, param_1, 2);
-        CALL(Event_Post_5b9170, 0x60u | (((uint32_t)w1 << 15) & 0xffffu), 1u, 0u, 0u);
+        CALL(Event_Post, 0x60u | (((uint32_t)w1 << 15) & 0xffffu), 1u, 0u, 0u);
         return 99;
 
     case 122:
@@ -27,11 +27,11 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
 
     case 123:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
+        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, Question_Result));
         CALL(CardBank_FindAndPost, bit, v);
-        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
+        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, Question_Result));
         w1 = FIELD(uint16_t, param_1, 2);
-        CALL(Event_Post_5b9170,
+        CALL(Event_Post,
                    (v & 0xffff0000u) | (((uint32_t)w1 << 15) & 0xffffu) | 0x1fu,
                    v, (uint32_t)GAME_VAR(uint8_t, Player_HandCount + bit * 0xd44u), 0u);
         return 122;
@@ -40,9 +40,9 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
         bit = FIELD(uint8_t, param_1, 2) & 1u;
         t = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
         if (((t >> bit) & 1u) == 0u) {
-            v = CALL(Card_Name, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
+            v = CALL(Card_Name, (uint32_t)GAME_VAR(uint16_t, Question_Result));
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x108u, v);
-            CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
+            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
         }
         return 123;
 
@@ -52,7 +52,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
         for (i = 0; i < 6; ++i) {
             arr[i] = (uint16_t)(GAME_VAR(uint16_t, base + (uint32_t)i * 4u) & 0x0fffu);
         }
-        CALL(BuildWordBuffer_5bcfe0,
+        CALL(Question_PickFromList,
                    1u - bit,
                    (uint32_t)FIELD(uint16_t, param_1, 0),
                    (uint32_t)(uintptr_t)arr,
@@ -67,7 +67,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
     case 127:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
         v = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param_1, 0));
-        CALL(sub_40c940, bit, 0xbu, v, 0u);
+        CALL(Selection_Open, bit, 0xbu, v, 0u);
         return 126;
 
     case 128:
@@ -76,7 +76,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
             bit = FIELD(uint8_t, param_1, 2) & 1u;
             t = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
             if (((t >> bit) & 1u) == 0u) {
-                CALL(sub_5bf800, 0x2bu);
+                CALL(Dialog_SetText, 0x2bu);
             }
             return 127;
         }

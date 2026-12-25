@@ -18,17 +18,17 @@ GAME_FN(0x58dec0, CDECLCALL, uint16_t, sub_58dec0, (Msg_58dec0 *msg)) {
     uint32_t result;
 
     if ((msg->field4 & 4u) == 0) {
-        mode = (uint32_t)GAME_VAR(uint8_t, 0x00a55c8a);
+        mode = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
 
         if (mode == 0x7e) {
             uint32_t ev = (((uint32_t)(msg->flags & 1u)) << 15) | 0x60u;
-            CALL(Event_Post_5b9170, ev, 0u, 0u, 0u);
+            CALL(Event_Post, ev, 0u, 0u, 0u);
             return 0x7du;
         }
 
         if (mode == 0x7f) {
             side = msg->flags & 1u;
-            CALL(sub_5adb10, side, 0x00a582a4u, 1u, 0u, 0x0du, side);
+            CALL(Summon_SpecialAsk, side, 0x00a582a4u, 1u, 0u, 0x0du, side);
             return 0x7eu;
         }
 
@@ -56,8 +56,8 @@ GAME_FN(0x58dec0, CDECLCALL, uint16_t, sub_58dec0, (Msg_58dec0 *msg)) {
     }
 
     side = msg->flags & 1u;
-    CALL(Player_SetFlagBit_579930, side, 0x14u, 1u);
+    CALL(Player_ChangeFlag, side, 0x14u, 1u);
     side = msg->flags & 1u;
-    CALL(Player_SetFlagBit_579930, side, 0x15u, 1u);
+    CALL(Player_ChangeFlag, side, 0x15u, 1u);
     return 0;
 }

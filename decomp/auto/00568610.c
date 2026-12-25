@@ -10,7 +10,7 @@ GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint
     uint16_t w;
     uint32_t t;
 
-    CALL(MemZero_5bddf0, slot, 0x90);
+    CALL(MemZero, slot, 0x90);
     CALL(CopyWord_5675c0, slot, src);
 
     FIELD(uint16_t, slot, 4) = GAME_VAR(uint16_t, 0xa55d60);
@@ -25,5 +25,5 @@ GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint
     cmp = (side != ((*src >> 12) & 1)) ? 1 : 0;
     CALL(Place_SetFlag, side, idx, 0, cmp);
 
-    GAME_VAR(uint16_t, 0xa55d70 + sideOff) &= (uint16_t)~(1u << ((uint32_t)idx & 31));
+    GAME_VAR(uint16_t, Player_Attacked + sideOff) &= (uint16_t)~(1u << ((uint32_t)idx & 31));
 }

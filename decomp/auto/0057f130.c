@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Scans one side's candidate slot table, filters entries, and counts free ones against a remaining budget */
-GAME_FN(0x57f130, CDECLCALL, uint32_t, sub_57f130,
+/* that many cards besides one, to discard */
+GAME_FN(0x57f130, CDECLCALL, uint32_t, Hand_HasEnough,
         (uint32_t side, int32_t remaining, uint32_t target, uint32_t filterA, uint32_t filterB))
 {
     int32_t probe = (int32_t)CALL(Field_CountActiveBoth, 0x49cu);
@@ -28,7 +28,7 @@ GAME_FN(0x57f130, CDECLCALL, uint32_t, sub_57f130,
             if (positive != 0) {
                 if ((uint16_t)CALL(Card_Type, v) == 0x16) keep = 0;
             }
-            if (CALL(Field_FindSlot, side, (uint32_t)entry) == 0 && keep != 0) {
+            if (CALL(Hand_IsParasite, side, (uint32_t)entry) == 0 && keep != 0) {
                 remaining = remaining - 1;
             }
             idx++;

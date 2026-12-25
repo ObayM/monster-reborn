@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* checks a banner's resource gate and advances the global 0xa55c8a cursor; returns 0x7f on success */
+/* checks a banner's resource gate and advances the global Ask_RunStep cursor; returns 0x7f on success */
 typedef struct Banner588830 Banner588830;
 struct Banner588830 {
     uint8_t pad0[2];    /* 0x00 */
@@ -20,13 +20,13 @@ GAME_FN(0x588830, CDECLCALL, uint16_t, sub_588830, (Banner588830 *p)) {
     if (CALL(sub_570bb0, (uint32_t)(p->flags & 1)) == 0) return 0;
 
     uint16_t cursor;
-    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7f:
-        cursor = GAME_VAR(uint16_t, 0xa55c8a);
+        cursor = GAME_VAR(uint16_t, Ask_RunStep);
         break;
     case 0x80:
-        cursor = GAME_VAR(uint16_t, 0xa55c8a) & 0xffu;
-        GAME_VAR(uint16_t, 0xa55c8a) = cursor;
+        cursor = GAME_VAR(uint16_t, Ask_RunStep) & 0xffu;
+        GAME_VAR(uint16_t, Ask_RunStep) = cursor;
         break;
     default:
         return 0;
@@ -49,7 +49,7 @@ GAME_FN(0x588830, CDECLCALL, uint16_t, sub_588830, (Banner588830 *p)) {
         }
     }
 
-    uint16_t g = GAME_VAR(uint16_t, 0xa55c8a);
-    GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)(((g & 0xff00u) + 0x100u) ^ (g & 0xffu));
+    uint16_t g = GAME_VAR(uint16_t, Ask_RunStep);
+    GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)(((g & 0xff00u) + 0x100u) ^ (g & 0xffu));
     return 0x7f;
 }

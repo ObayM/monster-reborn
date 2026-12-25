@@ -13,7 +13,7 @@ GAME_FN(0x40cfa0, CDECLCALL, uint32_t, sub_40cfa0, (void)) {
     if (((w0 >> 8) & 0xff) == 0) {         /* byte 0xa5506b */
         uint32_t byte6a = w0 & 0xff;
         GAME_VAR(uint16_t, 0xa5506a) = (uint16_t)((byte6a & 0xff) ^ 0x100);
-        CALL(Event_Dispatch, 6);
+        CALL(Sound_PlayMenu, 6);
 
         uint32_t ebx = b6e & 1;
         ebx |= b6f * 2;

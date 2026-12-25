@@ -2,7 +2,7 @@
 
 /* Advances the low-bit state counter and dispatches an animation/palette update call */
 GAME_FN(0x40b6c0, CDECLCALL, uint32_t, sub_40b6c0, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t flags = GAME_VAR(uint32_t, Command_State);
     if ((flags & 0x7fu) != 0) {
         uint8_t *base = GAME_VAR(uint8_t *, 0x5f3280);
         uint8_t *obj = *(uint8_t **)(base + 0x133c);
@@ -11,12 +11,12 @@ GAME_FN(0x40b6c0, CDECLCALL, uint32_t, sub_40b6c0, (void)) {
         if ((uint8_t)res != 0) {
             return res;
         }
-        uint32_t cleared = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
-        GAME_VAR(uint32_t, 0xa558ac) = cleared;
+        uint32_t cleared = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
+        GAME_VAR(uint32_t, Command_State) = cleared;
         return cleared;
     }
 
-    GAME_VAR(uint32_t, 0xa558ac) = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
+    GAME_VAR(uint32_t, Command_State) = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
 
     uint32_t arg = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t sel = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;

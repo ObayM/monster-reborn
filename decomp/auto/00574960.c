@@ -4,5 +4,5 @@
 GAME_FN(0x574960, CDECLCALL, uint32_t, Event_PostFlag, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t id = (p1 != 0) ? 0x804d : 0x4d;
     uint32_t w = ((p3 & 0xff) << 8) | (p2 & 0xff);
-    return CALL(Event_Post_5b9170, id, w, 0, 0);
+    return CALL(Event_Post, id, w, 0, 0);
 }

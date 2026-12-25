@@ -55,7 +55,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
                     esi = 1;
                     for (;;) {
                         uint16_t a = (uint16_t)CALL(CardPack_GetEntry, esi);
-                        uint16_t b = (uint16_t)CALL(sub_5bea40);
+                        uint16_t b = (uint16_t)CALL(CardPack_GetMask);
                         if ((uint16_t)(a & b) != 0) {
                             uint32_t oldr = r;
                             r = r - 1;
@@ -79,7 +79,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
                             continue;
                     }
                     {
-                        uint8_t bl = *(uint8_t *)(0xa53cccu + pick[i] * 2u);
+                        uint8_t bl = *(uint8_t *)(Trunk_Cards + pick[i] * 2u);
                         uint32_t f = (bl == 0) ? 1u : 0u;
                         flagv[i] = f;
                         anyflag |= f;

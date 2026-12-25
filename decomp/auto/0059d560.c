@@ -11,7 +11,7 @@ GAME_FN(0x59d560, CDECLCALL, void, sub_59d560, (uint32_t side)) {
             uint32_t b = FIELD(uint8_t, p, -0x86);
             if ((((b >> 1) & ~(v >> 5) & ~(v >> 1)) & 1) != 0) {
                 uint32_t arg = (side != 0 ? 0x8000u : 0u) | 0x88u;
-                CALL(Event_Post_5b9170, arg, (uint32_t)i, 1, 1);
+                CALL(Event_Post, arg, (uint32_t)i, 1, 1);
             }
         }
         p += 0x90;

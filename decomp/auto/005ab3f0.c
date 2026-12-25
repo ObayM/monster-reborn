@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* examines three card IDs against two per-player slot tables and returns whether any active slot matched */
-GAME_FN(0x5ab3f0, CDECLCALL, uint32_t, sub_5ab3f0, (uint32_t player)) {
+GAME_FN(0x5ab3f0, CDECLCALL, uint32_t, Summon_CheckValkyrion, (uint32_t player)) {
     static const uint32_t ids[3] = { 0x2e1, 0x2f4, 0x320 };
     int32_t count;
     uint32_t k;
@@ -39,7 +38,7 @@ GAME_FN(0x5ab3f0, CDECLCALL, uint32_t, sub_5ab3f0, (uint32_t player)) {
                 }
             }
         }
-        if (CALL(Player_CountCardsWithId_56d2c0, player, id) == 0 && flag == 0)
+        if (CALL(Hand_CountKind, player, id) == 0 && flag == 0)
             return 0;
     }
     return count != 0 ? 1u : 0u;

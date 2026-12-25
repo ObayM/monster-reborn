@@ -2,7 +2,7 @@
 
 GAME_FN(0x58f7e0, CDECLCALL, uint32_t, sub_58f7e0, (uint8_t *base)) {
     if (CALL(sub_583470, base, 0, 0) != 0) {
-        uint32_t v = CALL(sub_583440, base, 0);
+        uint32_t v = CALL(Effect_GetTarget, base, 0);
         uint32_t lo = v & 0xff;
         uint32_t hi = (v >> 8) & 0xff;
         uint32_t ret = CALL(sub_5751e0, base, lo, hi, 0, 0);

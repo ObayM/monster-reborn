@@ -15,10 +15,10 @@ _Static_assert(offsetof(LocalSharedRef_406f70, vtbl) == 0x00 &&
 
 GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
     uint32_t cardArg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, 0xa550a0)) >> 15;
+    uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, Event_Current)) >> 15;
 
     uint32_t cardId = CALL(Card_FromKind, cardArg) & 0xffffu;
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
+    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 
     if (state == 0) {
         if (CALL(Card_IsMonster, cardId) != 0) {
@@ -26,10 +26,10 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
             CALL(sub_403bf0, playerBit, playedId, cardId);
         }
 
-        uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t v = GAME_VAR(uint32_t, Command_State);
         uint32_t t = ((v + 1) ^ v) & 0x7fu;
         v ^= t;
-        GAME_VAR(uint32_t, 0xa558ac) = v;
+        GAME_VAR(uint32_t, Command_State) = v;
         return v;
     }
 
@@ -83,10 +83,10 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
         s[0] = 0x5da438u;
         CALL(SharedRef_Release, (void *)slot);
 
-        uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t v = GAME_VAR(uint32_t, Command_State);
         uint32_t t = ((v + 1) ^ v) & 0x7fu;
         v ^= t;
-        GAME_VAR(uint32_t, 0xa558ac) = v;
+        GAME_VAR(uint32_t, Command_State) = v;
         return v;
     }
 
@@ -107,8 +107,8 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
             it += 0x10;
         }
 
-        uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = v;
+        uint32_t v = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) = v;
         return v;
     }
 

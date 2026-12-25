@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* returns 1 only when both subordinate checks succeed */
-GAME_FN(0x5b5ab0, CDECLCALL, uint32_t, sub_5b5ab0, (uint32_t a, uint32_t b)) {
-    if (CALL(sub_5b4890, a, b) != 0) {
-        if (CALL(sub_5b5a20, a, b) != 0) {
+/* not a second copy of it */
+GAME_FN(0x5b5ab0, CDECLCALL, uint32_t, Cpu_WantsOneEquip, (uint32_t a, uint32_t b)) {
+    if (CALL(Cpu_HasNoCopyOut, a, b) != 0) {
+        if (CALL(Cpu_WantsEquip, a, b) != 0) {
             return 1;
         }
     }

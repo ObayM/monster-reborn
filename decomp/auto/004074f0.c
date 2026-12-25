@@ -2,14 +2,14 @@
 
 /* state-machine step: dispatch on mode, scan pending objects or resolve a card zone record */
 GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac);
-    uint32_t local8 = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
+    uint32_t state = GAME_VAR(uint32_t, Command_State);
+    uint32_t local8 = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
     uint32_t u7 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t u11 = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     uint32_t mode = state & 0x7fu;
 
     if (mode > 3u) {
-        GAME_VAR(uint32_t, 0xa558ac) = state & 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) = state & 0xffffbfffu;
         return;
     }
 
@@ -29,11 +29,11 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
                 end = *(uint32_t *)(uintptr_t)(base + 0x0c);
                 cur += 0x10;
             } while (cur != end);
-            st = GAME_VAR(uint32_t, 0xa558ac);
+            st = GAME_VAR(uint32_t, Command_State);
         }
 
         st = st ^ (((st + 1) ^ st) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = st;
+        GAME_VAR(uint32_t, Command_State) = st;
         return;
     }
 
@@ -46,9 +46,9 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         w = (((byte << 8) | (u7 & 0xffu)) << 6) | (local8 & 1u);
         (void)w;
         (void)CALL(sub_486cc0, local8, u7);
-        st = GAME_VAR(uint32_t, 0xa558ac);
+        st = GAME_VAR(uint32_t, Command_State);
         st = (st ^ (((st + 1) ^ st) & 0x7fu)) & 0xffffc07fu;
-        GAME_VAR(uint32_t, 0xa558ac) = st;
+        GAME_VAR(uint32_t, Command_State) = st;
         return;
     }
 
@@ -114,8 +114,8 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         (void)CALL(sub_40ce10, GAME_VAR(uint32_t, 0xa558b0) & 0xfffu,
                          &local4_slot, &lc);
 
-        st = GAME_VAR(uint32_t, 0xa558ac);
+        st = GAME_VAR(uint32_t, Command_State);
         st = st ^ (((st + 1) ^ st) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = st;
+        GAME_VAR(uint32_t, Command_State) = st;
     }
 }

@@ -14,7 +14,7 @@ GAME_FN(0x57f9f0, CDECLCALL, uint32_t, CheckStateBit_57f9f0,
     if (param_3 != 0)
         return 0;
 
-    global_byte = GAME_VAR(uint8_t, 0xa577fa);
+    global_byte = GAME_VAR(uint8_t, Duel_Phase);
     value = *(uint16_t *)((uint8_t *)param_1 + 2);
 
     if ((((uint8_t)value ^ global_byte) & 0x01) != 0)

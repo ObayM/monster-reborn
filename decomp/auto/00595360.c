@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* tries to place/play a card depending on the counter byte at 0xa55c8e, card flags and a slot lookup */
+/* tries to place/play a card depending on the counter byte at Ask_TargetStep, card flags and a slot lookup */
 typedef struct CardSlot CardSlot;
 struct CardSlot {
     uint16_t id;    /* 0x00 */
@@ -10,18 +10,18 @@ struct CardSlot {
 _Static_assert(offsetof(CardSlot, id) == 0 && offsetof(CardSlot, flags) == 2 && offsetof(CardSlot, bits) == 4, "CardSlot");
 
 GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
-    if (GAME_VAR(uint8_t, 0xa55c8e) == 0) {
+    if (GAME_VAR(uint8_t, Ask_TargetStep) == 0) {
         a->bits &= 0x1fff;
         uint32_t bit = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1);
         if ((bit & 1) == 0) {
             uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0x14);
             uint32_t id = CALL(Card_Name, (uint32_t)b->id);
             CALL(Format_ExpandString, buf, 0x8a, id);
-            CALL(sub_5bf800, buf);
+            CALL(Dialog_SetText, buf);
         }
-        uint32_t al = GAME_VAR(uint8_t, 0xa55c8e);
+        uint32_t al = GAME_VAR(uint8_t, Ask_TargetStep);
         uint32_t val = ((al + 1) & 0xff) ^ al;
-        GAME_VAR(uint16_t, 0xa55c8e) ^= (uint16_t)val;
+        GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)val;
         return 0;
     }
 
@@ -41,7 +41,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
             uint32_t edi = (uint32_t)(((uint32_t)a->flags & 1) ^ ebx);
             for (uint32_t i = 0; i < 5; i++) {
                 if (CALL(Check_582520, (uint32_t)b, edi, i) != 0) {
-                    CALL(sub_592a90, (uint32_t)a, edi, i);
+                    CALL(Effect_AddTarget, (uint32_t)a, edi, i);
                     return 1;
                 }
             }
@@ -52,11 +52,11 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         return 1;
     }
 
-    CALL(sub_5929d0);
-    if (CALL(sub_5aa440, esi_val) != 0) {
-        uint32_t t0 = GAME_VAR(uint32_t, 0xa55048);
-        uint32_t t1 = GAME_VAR(uint32_t, 0xa5504c);
-        uint32_t t2 = GAME_VAR(uint32_t, 0xa55044);
+    CALL(Hint_WrongTarget);
+    if (CALL(Pick_ClickedOn, esi_val) != 0) {
+        uint32_t t0 = GAME_VAR(uint32_t, Cursor_Place);
+        uint32_t t1 = GAME_VAR(uint32_t, Cursor_Index);
+        uint32_t t2 = GAME_VAR(uint32_t, Cursor_Player);
         uint32_t sum = t1 + t0;
         if (CALL(Check_582520, (uint32_t)b, t2, sum) != 0) {
             if (CALL(sub_592b00, (uint32_t)a, t2, sum) != 0) {
@@ -64,10 +64,10 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
             }
         }
     }
-    if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) != 0) {
-        uint32_t al = GAME_VAR(uint8_t, 0xa55c8e);
+    if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
+        uint32_t al = GAME_VAR(uint8_t, Ask_TargetStep);
         uint32_t val = ((al - 1) & 0xff) ^ al;
-        GAME_VAR(uint16_t, 0xa55c8e) ^= (uint16_t)val;
+        GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)val;
     }
     return 0;
 }

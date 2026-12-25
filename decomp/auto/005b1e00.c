@@ -1,9 +1,8 @@
 #include "../decomp.h"
 
-/* returns whether the object is not eligible for the special low-value condition */
-GAME_FN(0x5b1e00, CDECLCALL, uint32_t, sub_5b1e00, (uint8_t *param_1)) {
+GAME_FN(0x5b1e00, CDECLCALL, uint32_t, Cpu_WantsSebeksBlessing, (uint8_t *param_1)) {
     uint32_t bit = param_1[0x2] & 1;
-    int32_t state = (int32_t)CALL(Check_5aef10, bit);
+    int32_t state = (int32_t)CALL(Cpu_CheckRapidFireMagician, bit);
 
     if (state < 2) {
         bit = param_1[0x2] & 1;

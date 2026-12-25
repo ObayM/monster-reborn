@@ -120,9 +120,9 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
         CALL(RefString_Release, tmp, 1);
         if (r != 0) return r;
         src = (uint32_t *)0xa54f42;
-        dst = (uint32_t *)0xa54e60;
+        dst = (uint32_t *)Deck_Main;
         for (i = 0; i < 0x38; i++) dst[i] = src[i];
-        *(uint16_t *)(0xa54e60 + 0xe0) = *(uint16_t *)(0xa54f42 + 0xe0);
+        *(uint16_t *)(Deck_Main + 0xe0) = *(uint16_t *)(0xa54f42 + 0xe0);
         CALL(String_Construct, s, arg, &dummy);
         result = CALL(sub_44a920, self, 1, s[0], s[1], s[2], s[3], 0);
         if (result != 0) return result;

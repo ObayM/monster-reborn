@@ -17,7 +17,7 @@ GAME_FN(0x43a930, THISCALL, void, FilterCardPackEntries_43a930, (uint8_t *self))
     int32_t field = FIELD(int32_t, self, 0x38);
     if (field < 0x2a || field > 0x2e) return;
 
-    uint32_t mask = CALL(sub_5bea60);
+    uint32_t mask = CALL(CardPack_GetMaskUpTo);
     uint32_t count = 0;
     for (int32_t i = 1; i < 0x45b; i++) {
         uint32_t v = CALL(CardPack_GetEntry, i);

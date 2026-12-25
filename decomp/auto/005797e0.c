@@ -7,5 +7,5 @@ GAME_FN(0x5797e0, CDECLCALL, uint32_t, sub_5797e0, (uint32_t param_1)) {
 
     rnd = CALL(rand_5c3c02);
     id = (param_1 != 0) ? 0x80c6u : 0x00c6u;
-    return CALL(Event_Post_5b9170, id, rnd, rnd >> 16, 0);
+    return CALL(Event_Post, id, rnd, rnd >> 16, 0);
 }

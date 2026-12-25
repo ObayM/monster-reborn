@@ -31,7 +31,7 @@ GAME_FN(0x589480, CDECLCALL, uint32_t, sub_589480, (uint8_t *param_1)) {
                  && ((*(const uint8_t *)(uintptr_t)(0x00A55D7Au + baseOff) & 2u) == 0u) ) {
                 *elem = 1;
                 CALL(sub_575160, side, idx, 1u);
-                CALL(Event_Post_5b9170, (side != 0u) ? 0x80F1u : 0x00F1u, 0x0Fu, 0u, 0u);
+                CALL(Event_Post, (side != 0u) ? 0x80F1u : 0x00F1u, 0x0Fu, 0u, 0u);
             }
             off += 0x90u;
             idx++;
@@ -43,7 +43,7 @@ GAME_FN(0x589480, CDECLCALL, uint32_t, sub_589480, (uint8_t *param_1)) {
     {
         uint16_t w1 = FIELD(uint16_t, param_1, 2);
         uint32_t arg = (((uint32_t)w1 << 15) & 0xFFFFu) | 0x00F1u;
-        CALL(Event_Post_5b9170, arg, 0x3Cu, 0u, 0u);
+        CALL(Event_Post, arg, 0x3Cu, 0u, 0u);
     }
 
     outer = 0;

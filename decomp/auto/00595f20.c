@@ -8,7 +8,7 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_595f20, (uint8_t *card))
         if (COMPUTER(OWNER(card))) {
             uint32_t other = -1 - OWNER(card) & 1, count = COUNT(other, 4) & 0xff;
             ANSWER = count ? GAME_VAR(uint16_t, Player_Hand + other * SIDE + CALL(Rand_Range, count) * 4) & 0xfff : CALL(Card_FromKind, 0x3f0);
-            GAME_VAR(uint16_t, 0xa55c8e) = (GAME_VAR(uint16_t, 0xa55c8e) & 0xff05) | 5;
+            GAME_VAR(uint16_t, Ask_TargetStep) = (GAME_VAR(uint16_t, Ask_TargetStep) & 0xff05) | 5;
             return 0;
         }
         FIELD(uint16_t, card, 4) &= 0x1fff;
@@ -30,14 +30,14 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_595f20, (uint8_t *card))
         if (ANSWER == 2) FIELD(uint16_t, card, 6) = 0x2c;
         break;
     case 4:
-        CALL(sub_40c940, OWNER(card), FIELD(uint16_t, card, 6), KIND(EFFECT_ID(card)), 0);
+        CALL(Selection_Open, OWNER(card), FIELD(uint16_t, card, 6), KIND(EFFECT_ID(card)), 0);
         break;
     case 5:
         FIELD(uint16_t, card, 4) &= 0x1fff;
         CALL(sub_592a50, card, ANSWER);
         CALL(Event_Post_Flag, OWNER(card), FIELD(uint16_t, card, 6), (EFFECT_AT(card) >> 1 & 0x1f) << 8 | OWNER(card), 9);
         break;
-    case 6: CALL(sub_5bcf60, 1 - OWNER(card), 0x48a, ANSWER);
+    case 6: CALL(Question_YesNoAbout, 1 - OWNER(card), 0x48a, ANSWER);
     default: return 1;
     }
     ASK_STEP(ASKED + 1);

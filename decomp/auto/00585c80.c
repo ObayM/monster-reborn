@@ -18,6 +18,6 @@ GAME_FN(0x585c80, CDECLCALL, uint16_t, sub_585c80, (uint8_t *self)) {
         if (CALL(sub_583510, (uint32_t)self, lo, hi) == 0)
             return 0;
     }
-    v = CALL(BitFlag_Test, (uint32_t)self, lo, hi);
+    v = CALL(Place_DestroyBy, (uint32_t)self, lo, hi);
     return v & 0xffff0000;
 }

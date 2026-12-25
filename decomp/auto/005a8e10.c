@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* scans the current side's list for a usable entry, then acts on the entry at the selected index */
-GAME_FN(0x5a8e10, CDECLCALL, uint32_t, sub_5a8e10, (uint32_t flags)) {
+/* 1 when a card was discarded or none fits. Flags: 1 monsters, 4 no spells, 8 spells only, 0x10 as a cost */
+GAME_FN(0x5a8e10, CDECLCALL, uint32_t, Discard_PickCard, (uint32_t flags)) {
     uint32_t side = GAME_VAR(uint32_t, Duel_Seats) & 1;
     uint32_t f2 = flags & 2;
     uint32_t f4 = flags & 4;
@@ -23,11 +23,11 @@ GAME_FN(0x5a8e10, CDECLCALL, uint32_t, sub_5a8e10, (uint32_t flags)) {
             && (f1 == 0 || CALL(Card_IsMonster, v) != 0)
             && (f8 == 0 || (uint16_t)CALL(Card_Type, v) == 0x16)
             && (f4 == 0 || (uint16_t)CALL(Card_Type, v) != 0x16)
-            && CALL(Field_FindSlot, side, p) == 0) {
-            if (CALL(sub_5aa440, 1) == 0)
+            && CALL(Hand_IsParasite, side, p) == 0) {
+            if (CALL(Pick_ClickedOn, 1) == 0)
                 return 0;
             int ok = 1;
-            uint32_t idx = GAME_VAR(uint32_t, 0xa5504c);
+            uint32_t idx = GAME_VAR(uint32_t, Cursor_Index);
             uint32_t addr = Player_Hand + (idx + base) * 4;
             uint32_t w = GAME_VAR(uint16_t, addr) & 0xfff;
             if (f1 != 0 && CALL(Card_IsMonster, w) == 0)
@@ -36,12 +36,12 @@ GAME_FN(0x5a8e10, CDECLCALL, uint32_t, sub_5a8e10, (uint32_t flags)) {
                 ok = 0;
             if (f4 != 0 && (uint16_t)CALL(Card_Type, w) == 0x16)
                 ok = 0;
-            if (CALL(Field_FindSlot, side, addr) == 0 && ok && CALL(sub_5aa480) != 0) {
+            if (CALL(Hand_IsParasite, side, addr) == 0 && ok && CALL(Pick_IsConfirmed) != 0) {
                 if (f10 != 0) {
-                    CALL(sub_575a10, side, GAME_VAR(uint32_t, 0xa5504c));
+                    CALL(Hand_Use, side, GAME_VAR(uint32_t, Cursor_Index));
                     return 1;
                 }
-                CALL(sub_575970, side, GAME_VAR(uint32_t, 0xa5504c), f2);
+                CALL(Hand_Discard, side, GAME_VAR(uint32_t, Cursor_Index), f2);
                 return 1;
             }
             return 0;

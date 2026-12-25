@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a played card/effect: picks target slots via helpers, then commits the action */
-GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, Cpu_Summon, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t a = p1 & 1;
     uint32_t v = FIELD(uint16_t, (void *)Player_Hand, (p2 + a * 849) * 4) & 0xfff;
     uint32_t r, A, B, idx, val, t, u;
@@ -15,19 +14,19 @@ GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, ui
     }
     if (r <= 4) {
         idx = CALL(Field_FindFreeZone, p1);
-        CALL(sub_5ad740, p1, p2, idx, 0, (uint32_t)(p3 == 0));
-        CALL(Player_SetFlagBit_579930, p1, 0x11, 1);
+        CALL(Summon_FromHand, p1, p2, idx, 0, (uint32_t)(p3 == 0));
+        CALL(Player_ChangeFlag, p1, 0x11, 1);
         return 1;
     }
     if (r <= 6) {
         uint32_t lo, hi;
-        A = CALL(sub_5aece0, p1, 0xffffffff, v, 0);
+        A = CALL(Cpu_PickTributeFor, p1, 0xffffffff, v, 0);
         if (A == 0xffffffff) return 1;
         lo = A & 0xff;
         hi = (A >> 8) & 0xff;
         if (lo == p1) {
-            if (CALL(CardEvaluate_5b6e40, hi) != 0) {
-                CALL(sub_5ad960, p1, hi);
+            if (CALL(Cpu_WantsFlip, hi) != 0) {
+                CALL(Summon_Flip, p1, hi);
                 return 0;
             }
             if (CALL(Zone_IsUsable, p1, hi) != 0) {
@@ -40,13 +39,13 @@ GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, ui
         }
         if ((int32_t)idx < 0) return 1;
         val = (hi | (lo << 4)) | 0x80;
-        CALL(sub_5ad740, p1, p2, idx, val, (uint32_t)(p3 == 0));
-        CALL(Player_SetFlagBit_579930, p1, 0x11, 1);
+        CALL(Summon_FromHand, p1, p2, idx, val, (uint32_t)(p3 == 0));
+        CALL(Player_ChangeFlag, p1, 0x11, 1);
         return 1;
     }
 
-    A = CALL(sub_5aece0, p1, 0xffffffff, v, 0);
-    B = CALL(sub_5aece0, p1, A, v, 0);
+    A = CALL(Cpu_PickTributeFor, p1, 0xffffffff, v, 0);
+    B = CALL(Cpu_PickTributeFor, p1, A, v, 0);
     if (A == 0xffffffff) return 1;
     if (B == 0xffffffff) return 1;
     {
@@ -55,14 +54,14 @@ GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, ui
         int done = 0;
         idx = aLo;
         if (p1 == aLo) {
-            if (CALL(CardEvaluate_5b6e40, aHi) != 0) {
-                CALL(sub_5ad960, aLo, aHi);
+            if (CALL(Cpu_WantsFlip, aHi) != 0) {
+                CALL(Summon_Flip, aLo, aHi);
                 return 0;
             }
         }
         if (p1 == bLo) {
-            if (CALL(CardEvaluate_5b6e40, bHi) != 0) {
-                CALL(sub_5ad960, bLo, bHi);
+            if (CALL(Cpu_WantsFlip, bHi) != 0) {
+                CALL(Summon_Flip, bLo, bHi);
                 return 0;
             }
         }
@@ -83,8 +82,8 @@ GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, ui
         t = (uint8_t)(((uint8_t)(bLo | 0xf8) << 4) | bHi);
         u = (uint8_t)((uint8_t)(aLo | 0xf8) << 4);
         val = (t << 8) | u | aHi;
-        CALL(sub_5ad740, p1, p2, idx, val, (uint32_t)(p3 == 0));
-        CALL(Player_SetFlagBit_579930, p1, 0x11, 1);
+        CALL(Summon_FromHand, p1, p2, idx, val, (uint32_t)(p3 == 0));
+        CALL(Player_ChangeFlag, p1, 0x11, 1);
     }
     return 1;
 }

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* checks selection/mask state against game tables selected by a byte at 0xa55c8a */
+/* checks selection/mask state against game tables selected by a byte at Ask_RunStep */
 typedef struct Obj590ba0 Obj590ba0;
 struct Obj590ba0 {
     uint8_t  pad00[4]; /* 0x00 */
@@ -33,24 +33,24 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *c
     if ((obj->flags04 & 4) != 0) return 0;
     if (CALL(sub_583470, obj, 0, 0) == 0) return 0;
 
-    uVar4 = CALL(sub_583440, obj, 0);
+    uVar4 = CALL(Effect_GetTarget, obj, 0);
     b1 = (uVar4 >> 8) & 0xff;
-    selector = GAME_VAR(uint8_t, 0xa55c8a);
+    selector = GAME_VAR(uint8_t, Ask_RunStep);
 
     if (selector == 0x7e) {
         uint32_t combined = ((uint32_t)obj->mask[1] << 16) | (uint32_t)obj->mask[0];
         CALL(sub_576940, obj, combined);
-        CALL(sub_579890);
+        CALL(Trigger_Release);
         return 0;
     }
     if (selector == 0x7f) {
         for (outer = 0; outer < 2; outer++) {
-            uint32_t uVar6 = ((uint32_t)GAME_VAR(uint8_t, 0xa577fa) & 1u) ^ outer;
+            uint32_t uVar6 = ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ outer;
             uint8_t *rec = (uint8_t *)SpellPlace_Card + uVar6 * 0xd44u;
             for (j = 5; j < 10; j++, rec += 0x90) {
                 uint32_t v = (uint32_t)(*(uint16_t *)(void *)rec) & 0xfffu;
                 if (v == 0) continue;
-                if (CALL(sub_598b50, uVar6, j, v) == 0) continue;
+                if (CALL(Card_IsLasting, uVar6, j, v) == 0) continue;
                 if ((int32_t)CALL(Place_FindLink, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
                 if (CALL(sub_56fc50, uVar6, j, uVar4 & 0xff, b1) == 0) {
                     obj->mask[uVar6] = (uint16_t)(obj->mask[uVar6] | (uint16_t)(1u << (j & 31)));
@@ -68,7 +68,7 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *c
     if (selector == 0x80) {
         obj->mask[0] = 0;
         obj->mask[1] = 0;
-        CALL(sub_579810);
+        CALL(Trigger_Hold);
         return 0x7f;
     }
     return 0;

@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* dispatches on the global mode at 0xa55048 and calls the matching handler */
-GAME_FN(0x5a0150, CDECLCALL, uint32_t, sub_5a0150, (uint32_t param_1)) {
-    uint32_t mode = GAME_VAR(uint32_t, 0xa55048);
+GAME_FN(0x5a0150, CDECLCALL, uint32_t, Menu_ActionsForCard, (uint32_t param_1)) {
+    uint32_t mode = GAME_VAR(uint32_t, Cursor_Place);
     uint32_t esi = 0;
     uint32_t eax = mode;
 
@@ -12,29 +11,29 @@ GAME_FN(0x5a0150, CDECLCALL, uint32_t, sub_5a0150, (uint32_t param_1)) {
     switch (mode) {
     case 0:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL(Duel_GetCardActionFlags, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
+        return CALL(Monster_GetActions, param_1, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index));
     case 5:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL(sub_5a08f0, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
+        return CALL(Spell_GetActions, param_1, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index));
     case 10:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL(sub_5a08f0, param_1, GAME_VAR(uint32_t, 0xa55044), 5);
+        return CALL(Spell_GetActions, param_1, GAME_VAR(uint32_t, Cursor_Player), 5);
     case 0xb:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL(sub_5a02a0, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
+        return CALL(Hand_GetActions, param_1, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index));
     case 0xc:
     case 0xd:
     case 0xe:
     case 0xf: {
-        esi = CALL(sub_5a0010, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa55048));
-        eax = CALL(sub_5a0070, 0, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa55048));
+        esi = CALL(Menu_CanViewPile, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Place));
+        eax = CALL(Menu_CanUsePile, 0, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Place));
         esi |= eax;
         eax = GAME_VAR(uint32_t, Duel_Seats) & 1;
-        if (GAME_VAR(uint32_t, 0xa55044) == eax && GAME_VAR(uint32_t, 0xa55048) == 0xd) {
+        if (GAME_VAR(uint32_t, Cursor_Player) == eax && GAME_VAR(uint32_t, Cursor_Place) == 0xd) {
             if ((uint16_t)esi != 0) {
                 esi |= 0x100;
             } else {
-                eax = CALL(sub_5aa480);
+                eax = CALL(Pick_IsConfirmed);
                 if (eax != 0) {
                     esi |= 0x100;
                 }

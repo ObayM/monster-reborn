@@ -26,7 +26,7 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, sub_584040, (SlotEntry_584040 *e)) {
     if ((*(uint8_t *)(uintptr_t)(Place_Flags + off) & 2u) == 0)
         return 0;
 
-    CALL(Event_Post_5b9170, ((uint32_t)v << 15) | 0x94u, ((uint32_t)v >> 1) & 0x1fu, 0u, 0u);
+    CALL(Event_Post, ((uint32_t)v << 15) | 0x94u, ((uint32_t)v >> 1) & 0x1fu, 0u, 0u);
 
     eax = 0;
     for (b = 0; b < 2; b++) {

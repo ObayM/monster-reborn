@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a slot/card condition and submits a card entry to 0x5adb10; returns only the upper 16 bits of the final EAX */
+/* Checks a slot/card condition and submits a card entry to Summon_SpecialAsk; returns only the upper 16 bits of the final EAX */
 GAME_FN(0x58f9f0, CDECLCALL, uint32_t, sub_58f9f0, (uint8_t *param_1)) {
     uint32_t eax;
     uint32_t edx;
@@ -28,7 +28,7 @@ GAME_FN(0x58f9f0, CDECLCALL, uint32_t, sub_58f9f0, (uint8_t *param_1)) {
         uint32_t ptr = Player_Grave + index * 4u;
         uint32_t reloaded_bit = (uint32_t)(FIELD(uint8_t, param_1, 2) & 1);
 
-        eax = CALL(sub_5adb10, reloaded_bit, ptr, 1u, 0x20u, 0xeu, low);
+        eax = CALL(Summon_SpecialAsk, reloaded_bit, ptr, 1u, 0x20u, 0xeu, low);
     }
 
 done:

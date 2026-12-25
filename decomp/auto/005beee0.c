@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* Updates timing fields and input bitmask globals from the input objects */
-GAME_FN(0x5beee0, CDECLCALL, void, Input_UpdateState, (void)) {
+GAME_FN(0x5beee0, CDECLCALL, void, Input_Update, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t objptr = GAME_VAR(uint32_t, 0xa53754);
     uint32_t base = GAME_VAR(uint32_t, 0x5f2fb8);
     uint32_t esi_obj = base + 0x248;
     uint32_t ebp_obj = base + 0x410;
-    uint32_t edi = GAME_VAR(uint32_t, 0x5f2fdc);
+    uint32_t edi = GAME_VAR(uint32_t, Cursor_CardObject);
     uint32_t ebx = 0;
 
     *(volatile uint32_t *)(frame + 0x1c) = objptr;
@@ -28,9 +27,9 @@ GAME_FN(0x5beee0, CDECLCALL, void, Input_UpdateState, (void)) {
         uint32_t v;
         *(volatile uint16_t *)(frame + 0x14) = w;
         v = *(volatile uint32_t *)(frame + 0x14) & 0xffffu;
-        GAME_VAR(uint32_t, 0xa55044) = v & 1u;
-        GAME_VAR(uint32_t, 0xa5504c) = (v >> 6) & 0xffu;
-        GAME_VAR(uint32_t, 0xa55048) = (v >> 1) & 0x1fu;
+        GAME_VAR(uint32_t, Cursor_Player) = v & 1u;
+        GAME_VAR(uint32_t, Cursor_Index) = (v >> 6) & 0xffu;
+        GAME_VAR(uint32_t, Cursor_Place) = (v >> 1) & 0x1fu;
         ((volatile uint8_t *)objptr)[4] = 1;
     } else {
         uint32_t vtbl = *(volatile uint32_t *)esi_obj;
@@ -43,16 +42,16 @@ GAME_FN(0x5beee0, CDECLCALL, void, Input_UpdateState, (void)) {
         if ((int32_t)r >= 0) {
             uint32_t bl;
             uint16_t bx;
-            GAME_VAR(uint32_t, 0xa55044) = r & 0xffu;
+            GAME_VAR(uint32_t, Cursor_Player) = r & 0xffu;
             bx = (uint16_t)r;
             bx >>= 8;
             bl = (uint32_t)(bx & 0xffu);
             if (bl < 10u) {
-                GAME_VAR(uint32_t, 0xa55048) = (bl / 5u) * 5u;
-                GAME_VAR(uint32_t, 0xa5504c) = bl % 5u;
+                GAME_VAR(uint32_t, Cursor_Place) = (bl / 5u) * 5u;
+                GAME_VAR(uint32_t, Cursor_Index) = bl % 5u;
             } else {
-                GAME_VAR(uint32_t, 0xa55048) = bl;
-                GAME_VAR(uint32_t, 0xa5504c) = 0;
+                GAME_VAR(uint32_t, Cursor_Place) = bl;
+                GAME_VAR(uint32_t, Cursor_Index) = 0;
             }
             ebx = *(volatile uint32_t *)(frame + 0x14);
         }
@@ -89,7 +88,7 @@ GAME_FN(0x5beee0, CDECLCALL, void, Input_UpdateState, (void)) {
     if ((uint8_t)CALL(sub_5664a0, ebp_obj, 0x13)) ebx |= 0x400u;
     if ((uint8_t)CALL(sub_5664a0, ebp_obj, 0x14)) ebx |= 0x100u;
 
-    GAME_VAR(uint32_t, 0xa54e54) = ebx;
+    GAME_VAR(uint32_t, Input_Pressed) = ebx;
 
     if ((uint8_t)CALL(sub_566450, ebp_obj, 0)) {
         *(volatile uint32_t *)(frame + 0x18) = 2;

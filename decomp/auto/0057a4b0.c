@@ -27,6 +27,6 @@ GAME_FN(0x57a4b0, CDECLCALL, uint32_t, sub_57a4b0, (uint32_t param_1, uint32_t p
         return 0;
     }
 
-    uint32_t r = CALL(Table_Lookup_56d560, param_2 & 0xff, uVar3);
+    uint32_t r = CALL(Place_FindAbsorbed, param_2 & 0xff, uVar3);
     return ((r & 0xffff) == 0xffff) ? 1u : 0u;
 }

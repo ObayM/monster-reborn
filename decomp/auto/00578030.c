@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
-/* processes one entry of the per-side card table at 0xa57864 + idx*0x90, posting events and updating state */
+/* processes one entry of the per-side card table at Battle_AttackerCard + idx*0x90, posting events and updating state */
 GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
     uint32_t g, side, u7, base, cardid, pos, bFlag, dword, u9, word6, state, t, u11, p1, p2, p3, b, d2;
     int32_t r;
     int doSound;
     uint16_t x, y, z, z2;
 
-    g = GAME_VAR(uint32_t, 0xa57840);
+    g = GAME_VAR(uint32_t, Battle_State);
     if (idx == 0) {
         g &= 0xffff;
         side = g & 1;
@@ -18,7 +18,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
         u7 = (g >> 11) & 7;
     }
 
-    base = 0xa57864u + (uint32_t)idx * 0x90u;
+    base = Battle_AttackerCard + (uint32_t)idx * 0x90u;
     cardid = (*(uint16_t *)base) & 0xfff;
 
     if ((uint16_t)CALL(Card_Type, (uint32_t)*(uint16_t *)card) == 0x16) {
@@ -63,7 +63,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
     p1 = (side != 0) ? 0x8079u : 0x79u;
     p2 = (u7 << 8) | 0xffu;
     p3 = (pos != 0) ? 0x10u : 1u;
-    CALL(Event_Post_5b9170, p1, p2, p3, state);
+    CALL(Event_Post, p1, p2, p3, state);
 
     if (bFlag != 0) {
         d2 = *(uint32_t *)base;
@@ -81,8 +81,8 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
         doSound = (z2 > 0x783) ? 1 : 0;
     }
     if (doSound) {
-        b = GAME_VAR(uint8_t, 0xa577fa) & 1;
-        CALL(sub_598590, b, 0x1c, u11);
+        b = GAME_VAR(uint8_t, Duel_Phase) & 1;
+        CALL(Trigger_Post, b, 0x1c, u11);
     }
 
     CALL(sub_577280, base, side, u7, state);

@@ -26,7 +26,7 @@ GAME_FN(0x403e10, CDECLCALL, void, sub_403e10, (uint32_t param1, uint32_t param2
     FIELD(uint32_t, obj, 0x00) = 0x5da3fc;
 
     if (id != 0) {
-        CALL(sub_5c03d0, id, 0);
+        CALL(Sound_Play, id, 0);
     } else {
         FIELD(uint8_t, obj, 0x04) = 0;
     }

@@ -74,36 +74,36 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 CALL(sub_46cab0, self, 0xffffffffu, 1u);
                 GAME_VAR(uint8_t, 0x005f33ad) = 1;
                 GAME_VAR(uint8_t, 0x005f33ae) = 1;
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x3b8) != 0) {
                 CALL(sub_46cab0, self, 0u, 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x480) != 0) {
                 CALL(sub_46cab0, self, 1u, 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x548) != 0) {
                 CALL(sub_46cab0, self, 2u, 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x610) != 0) {
                 CALL(sub_46cab0, self, 7u, 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x6d8) != 0) {
                 CALL(sub_46cab0, self, 8u, 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x7a0) != 0) {
                 CALL(sub_46cab0, self, 3u, 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x3ccc) != 0 &&
                 FIELD(uint8_t, self, 0x3ccf) != 0) {
                 CALL(sub_46cab0, self, FIELD(uint32_t, self, 0x114), 1u);
-                CALL(sub_5c03d0, 0x10000001u, 0u);
+                CALL(Sound_Play, 0x10000001u, 0u);
             }
         }
     }
@@ -362,7 +362,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 entryPtr = FIELD(uint32_t, (void *)(begin + entryIndex * 16u), 4);
                 cardId = FIELD(uint32_t, (void *)entryPtr, 0);
 
-                lookup = CALL(Card_LookupTable, cardId);
+                lookup = CALL(Card_GetLimit, cardId);
                 value = (lookup == 0) ? 0xf4u : 0x47daffu;
                 baseObj = FIELD(uint32_t, frame, 0x14);
                 CALL(Obj_SetField18, (void *)baseObj, value);

@@ -7,9 +7,9 @@ GAME_FN(0x47dbb0, THISCALL, uint32_t, sub_47dbb0, (uint32_t self)) {
     int32_t off = 0;
 
     if (FIELD(uint8_t, self, 0x43c) == 0) {
-        mask = CALL(sub_5bea40);
+        mask = CALL(CardPack_GetMask);
     } else {
-        mask = CALL(sub_5bea60);
+        mask = CALL(CardPack_GetMaskUpTo);
     }
     FIELD(int32_t, self, 0x434) = 0;
     for (i = 1; i < 0x45b; i++) {

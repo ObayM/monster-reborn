@@ -398,6 +398,6 @@ GAME_FN(0x456b90, THISCALL, void, sub_456b90, (uint8_t *self, uint32_t arg)) {
 
     cur = (int32_t)Load32(self_addr + 0x10);
     if (cur == 0x100 || cur == 0x180) {
-        CALL(sub_5c03d0, 0x1000001c, 0);
+        CALL(Sound_Play, 0x1000001c, 0);
     }
 }

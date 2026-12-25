@@ -7,7 +7,7 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
     uint32_t ctx;
     uint32_t list;
 
-    if ((GAME_VAR(uint8_t, 0xa558ac) & 0x7f) == 0) {
+    if ((GAME_VAR(uint8_t, Command_State) & 0x7f) == 0) {
         obj = CALL(new_54a1d0, 0xa0);
         if (obj != 0) obj = CALL(sub_4516a0, obj);
         ctx = GAME_VAR(uint32_t, 0x5f3280);
@@ -58,8 +58,8 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
         }
 
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
-            GAME_VAR(uint32_t, 0xa558ac) = v ^ (((v + 1) ^ v) & 0x7f);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
+            GAME_VAR(uint32_t, Command_State) = v ^ (((v + 1) ^ v) & 0x7f);
         }
         return;
     }
@@ -76,6 +76,6 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
                 it += 0x10;
             } while (it != FIELD(uint32_t, endp, 0));
         }
-        GAME_VAR(uint32_t, 0xa558ac) = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfff;
+        GAME_VAR(uint32_t, Command_State) = GAME_VAR(uint32_t, Command_State) & 0xffffbfff;
     }
 }

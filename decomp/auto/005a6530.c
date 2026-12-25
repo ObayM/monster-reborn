@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether card 0x5a6 is on the field for the player; for each matching slot where Card_IsProhibited returns 0, runs the follow-up calls */
-GAME_FN(0x5a6530, CDECLCALL, uint32_t, sub_5a6530, (uint32_t player)) {
+GAME_FN(0x5a6530, CDECLCALL, uint32_t, Standby_MarieTheFallenOne, (uint32_t player)) {
     if (CALL(Grave_CountKind, player, 0x5a6) == 0) {
         return 1;
     }
@@ -20,8 +19,8 @@ GAME_FN(0x5a6530, CDECLCALL, uint32_t, sub_5a6530, (uint32_t player)) {
             if (r == 0) {
                 uint32_t w = *p;
                 uint32_t g = CALL(Card_FromKind, 0x5a6);
-                CALL(Event_PostCardEvent, player, 0xe, g, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2);
-                CALL(sub_5787f0, player, 200);
+                CALL(Event_ShowEffectAt, player, 0xe, g, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2);
+                CALL(Player_GainLife, player, 200);
             }
         }
         i++;

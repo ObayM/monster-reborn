@@ -13,12 +13,12 @@ GAME_FN(0x59ca20, CDECLCALL, void, sub_59ca20, (uint32_t param_1)) {
             if ((uint16_t)(FIELD(uint32_t, slot, 0) & 0xfff) == id &&
                 (FIELD(uint16_t, slot, 6) & 2) != 0) {
                 if ((FIELD(uint16_t, slot, 6) & 0x200) != 0) {
-                    CALL(sub_578390, p, (uint32_t)(FIELD(uint16_t, slot, 0) & 0xfff), (uint32_t)i);
-                    CALL(Event_Post_5b9170, ev | 0x94, (uint32_t)i, 0, 0);
+                    CALL(Event_ShowEffect, p, (uint32_t)(FIELD(uint16_t, slot, 0) & 0xfff), (uint32_t)i);
+                    CALL(Event_Post, ev | 0x94, (uint32_t)i, 0, 0);
                 }
                 if (p == param_1 && (uint8_t)(FIELD(uint8_t, slot, 6) & 0x3c) < 0x10) {
-                    CALL(sub_578390, p, (uint32_t)(FIELD(uint16_t, slot, 0) & 0xfff), (uint32_t)i);
-                    CALL(Event_Post_5b9170, ev | 0x8b, (uint32_t)i, 1, 0);
+                    CALL(Event_ShowEffect, p, (uint32_t)(FIELD(uint16_t, slot, 0) & 0xfff), (uint32_t)i);
+                    CALL(Event_Post, ev | 0x8b, (uint32_t)i, 1, 0);
                 }
             }
         }

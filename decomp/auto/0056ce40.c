@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts active entries in one of two 3396-byte game tables */
-GAME_FN(0x56ce40, CDECLCALL, uint32_t, sub_56ce40, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56ce40, CDECLCALL, uint32_t, Banished_CountMonsters, (uint32_t param_1, uint32_t param_2)) {
     uint32_t sel = param_1 & 1;
     uint32_t off = sel * 3396u;
     uint32_t result = 0;

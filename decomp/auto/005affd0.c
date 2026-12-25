@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans 5 slots of a player's table, calls a per-slot query, returns the max of the selected result fields (-1 if none) */
-GAME_FN(0x5affd0, CDECLCALL, int32_t, sub_5affd0, (uint32_t p1, uint32_t p2, int32_t p3, int32_t p4, int32_t p5)) {
+GAME_FN(0x5affd0, CDECLCALL, int32_t, Cpu_GetBestStat, (uint32_t p1, uint32_t p2, int32_t p3, int32_t p4, int32_t p5)) {
     int32_t out[3];
     int32_t best = -1;
     int32_t i = 0;
@@ -11,9 +10,9 @@ GAME_FN(0x5affd0, CDECLCALL, int32_t, sub_5affd0, (uint32_t p1, uint32_t p2, int
             (GAME_VAR(uint32_t, Place_Card + (p2 & 1) * 0xd44 + off) & 0xfff) != 0) {
             int32_t v = 0;
             if (p1 == p2) {
-                CALL(Slot_CallGuarded, p2, (uint32_t)i, (uint32_t)out);
+                CALL(Monster_CalcStatsTurnedUp, p2, (uint32_t)i, (uint32_t)out);
             } else {
-                CALL(sub_5addc0, p2, (uint32_t)i, (uint32_t)out);
+                CALL(Cpu_GuessStats, p2, (uint32_t)i, (uint32_t)out);
             }
             if (p4 != 0 && out[1] >= 0) {
                 v = out[1];

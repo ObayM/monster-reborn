@@ -44,9 +44,9 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, sub_599850, (CardQuery *q)) {
             if ((GAME_VAR(uint32_t, Place_Card + s * 0xd44u + (uint32_t)i * 0x90u) & 0xfff) != 0) {
                 uint8_t lo;
                 entry = GAME_VAR(uint32_t, 0x5ed060 + (uint32_t)idx * 4);
-                GAME_VAR(uint8_t, 0xa55c8c) = 0xff;
-                lo = GAME_VAR(uint8_t, 0xa55c8a);
-                GAME_VAR(uint16_t, 0xa55c8a) =
+                GAME_VAR(uint8_t, Ask_CostStep) = 0xff;
+                lo = GAME_VAR(uint8_t, Ask_RunStep);
+                GAME_VAR(uint16_t, Ask_RunStep) =
                     (uint16_t)(lo | (((entry >> 26) & 0x3fu) << 8));
                 if (CALL(sub_599140, (uint32_t)q, (uint32_t)(q->flags & 1), 0, (uint32_t)i) != 0) {
                     if (CALL(Zone_IsUsable, (uint32_t)(q->flags & 1), (uint32_t)i) != 0)

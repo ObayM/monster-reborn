@@ -24,7 +24,7 @@ _Static_assert(offsetof(Buf57e2b0, f00) == 0x00 &&
                offsetof(Buf57e2b0, f12) == 0x12 &&
                sizeof(Buf57e2b0) == 20, "Buf57e2b0");
 
-GAME_FN(0x57e2b0, CDECLCALL, uint32_t, sub_57e2b0,
+GAME_FN(0x57e2b0, CDECLCALL, uint32_t, Chain_CanUseAt,
         (uint32_t param1, uint32_t param2, uint32_t param3, uint32_t param4))
 {
     Buf57e2b0 st;
@@ -59,7 +59,7 @@ GAME_FN(0x57e2b0, CDECLCALL, uint32_t, sub_57e2b0,
     st.f12 = *(const uint16_t *)(param1 + 0x12u);
 
     if (*(const uint8_t *)(tbl + 6) & 2u) {
-        return CALL(sub_57e490, (uint32_t)&st, param1);
+        return CALL(Effect_CanUseFaceUp, (uint32_t)&st, param1);
     }
-    return CALL(sub_57e650, (uint32_t)&st, param1);
+    return CALL(Effect_CanUseSet, (uint32_t)&st, param1);
 }

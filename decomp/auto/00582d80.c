@@ -15,7 +15,7 @@ GAME_FN(0x582d80, CDECLCALL, uint32_t, sub_582d80, (const Pair16 *param_1, int32
         if (param_2 != 0) {
             return 0;
         }
-        if ((((uint8_t)w1 ^ GAME_VAR(uint8_t, 0xa577fa)) & 1u) != 0) {
+        if ((((uint8_t)w1 ^ GAME_VAR(uint8_t, Duel_Phase)) & 1u) != 0) {
             return 0;
         }
         if ((GAME_VAR(uint8_t, Duel_Flags) & 1u) != 0) {

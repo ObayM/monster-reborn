@@ -8,7 +8,7 @@ GAME_FN(0x5907d0, CDECLCALL, uint16_t, sub_5907d0, (uint8_t *base)) {
     if (CALL(sub_583470, base, 0, 0) == 0)
         return 0;
 
-    uint32_t v = CALL(sub_583440, base, 0);
+    uint32_t v = CALL(Effect_GetTarget, base, 0);
     uint32_t side = v & 0xff;
     uint32_t slot = (v >> 8) & 0xff;
     uint32_t offset = slot * 0x90 + (v & 1) * 0xd44;
@@ -18,7 +18,7 @@ GAME_FN(0x5907d0, CDECLCALL, uint16_t, sub_5907d0, (uint8_t *base)) {
     if ((*(uint8_t *)(Place_Flags + offset) & 2) == 0)
         return 0;
 
-    CALL(Flags_CheckAndUpdate, side, slot, 0x11, 1);
+    CALL(Place_ChangeFlag, side, slot, 0x11, 1);
     CALL(sub_5751e0, base, side, slot, 0, 0);
     return 0;
 }

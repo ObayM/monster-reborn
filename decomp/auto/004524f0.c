@@ -12,7 +12,7 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
     int t = SELF(0x14);
     uint32_t screen = whole_screen(board + 0x3b0);
     DRAW_PART(dst, screen, 0, 0, 0, 0);
-    if (SELF(0x14) == 4) CALL(sub_5c03d0, 0x10000020, 0);
+    if (SELF(0x14) == 4) CALL(Sound_Play, 0x10000020, 0);
 
     int size, alpha;
     if (t < 0x80) {
@@ -37,7 +37,7 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
     int i = 1;
     uint32_t pic = picture(list, &i);
     BLIT(pic, SELF(0x18), size, size, alpha);
-    if (SELF(0x14) == 0x180) CALL(sub_5c03d0, 0x10000021, 0);
+    if (SELF(0x14) == 0x180) CALL(Sound_Play, 0x10000021, 0);
 
     if (t >= 0x180 && t < 0x1c0) {
         i = 2;

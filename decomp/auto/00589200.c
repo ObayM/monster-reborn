@@ -17,7 +17,7 @@ GAME_FN(0x589200, CDECLCALL, uint16_t, sub_589200, (uint8_t *p)) {
     if (CALL(sub_583510, p, lo, hi) == 0) return 0;
 
     card = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
-    CALL(sub_574900, lo, hi, card, 1u);
+    CALL(Place_PostMarkDrop, lo, hi, card, 1u);
 
     u = ((uint32_t)(FIELD(uint8_t, p, 2) & 1u) << 8) | 3u;
     w = (uint32_t)FIELD(uint16_t, p, 0);

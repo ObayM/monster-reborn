@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* per-frame state machine: builds card/UI data and advances a 7-bit step counter in 0xa558ac */
+/* per-frame state machine: builds card/UI data and advances a 7-bit step counter in Command_State */
 GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
     uint32_t w_a2 = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t local_4 = w_a2 & 0xff;
@@ -8,7 +8,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
     uint32_t local_8 = (b3 >> 1) & 1;
     uint32_t uVar6 = b3 & 1;
 
-    uint32_t side = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
+    uint32_t side = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
 
     uint32_t local_c = ((uint32_t)GAME_VAR(uint16_t, 0xa550a6) << 16) |
                        (GAME_VAR(uint32_t, 0xa550a4) & 0xffff);
@@ -16,13 +16,13 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
     uint32_t id = CALL(Card_FromKind, local_c & 0xfff);
     local_c = (local_c & 0xfffff000) | (id & 0xfff);
 
-    uint32_t stateword = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t stateword = GAME_VAR(uint32_t, Command_State);
     uint32_t st = stateword & 0x7f;
 
     if (st != 0) {
         if (st == 1) {
             uint32_t d = ((stateword + 1) ^ stateword) & 0x7f;
-            GAME_VAR(uint32_t, 0xa558ac) = stateword ^ d;
+            GAME_VAR(uint32_t, Command_State) = stateword ^ d;
             return;
         }
         if (st == 2) {
@@ -40,12 +40,12 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
                     itr += 0x10;
                 } while (itr != FIELD(uint32_t, (void *)base, 0x1330));
             }
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             uint32_t d = ((v + 1) ^ v) & 0x7f;
-            GAME_VAR(uint32_t, 0xa558ac) = v ^ d;
+            GAME_VAR(uint32_t, Command_State) = v ^ d;
             return;
         }
-        GAME_VAR(uint32_t, 0xa558ac) = stateword & 0xffffbfff;
+        GAME_VAR(uint32_t, Command_State) = stateword & 0xffffbfff;
         return;
     }
 
@@ -60,7 +60,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
 
     CALL(sub_41d160, GAME_VAR(uint32_t, 0x5f300c), local_c & 0xfff, &local_e);
 
-    uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t v = GAME_VAR(uint32_t, Command_State);
     uint32_t d = ((v + 1) ^ v) & 0x7f;
-    GAME_VAR(uint32_t, 0xa558ac) = v ^ d;
+    GAME_VAR(uint32_t, Command_State) = v ^ d;
 }

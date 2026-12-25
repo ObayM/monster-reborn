@@ -7,7 +7,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10,
     int32_t *local_slot = (int32_t *)(frame + 0x08);
     int32_t *p2_slot = (int32_t *)(frame + 0x10);
     int32_t *p3_slot = (int32_t *)(frame + 0x14);
-    uint32_t global = GAME_VAR(uint32_t, 0x5f33e4);
+    uint32_t global = GAME_VAR(uint32_t, Pointer_Object);
     int32_t p2;
 
     *local_slot = (int32_t)(uintptr_t)self;

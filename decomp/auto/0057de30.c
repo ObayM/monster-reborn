@@ -17,12 +17,12 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
     uint32_t r;
 
     edi = CALL(Player_HasMark, p->flags & 1, 0x60f);
-    d = GAME_VAR(uint32_t, 0xa55c8c);
+    d = GAME_VAR(uint32_t, Ask_CostStep);
     if (((d & 0xffffu) >> 8) == 0) {
         uint32_t eax = (d & 0xffff0000u) | (uint32_t)p->flags;
         uint32_t ecx = ((uint32_t)(p->flags & 0xffu) >> 1) & 0x1fu;
         eax = (eax << 15) | 0x94u;
-        CALL(Event_Post_5b9170, eax, ecx, 0, 0);
+        CALL(Event_Post, eax, ecx, 0, 0);
         p->count = 0;
         r = CALL(sub_570bb0, p->flags & 1);
         if (r == 0) return 0xffffffffu;
@@ -37,27 +37,27 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
     if (edi == 0) goto dispatch_b;
 
 dispatch_a:
-    state = (GAME_VAR(uint32_t, 0xa55c8c) & 0xffffu) >> 8;
+    state = (GAME_VAR(uint32_t, Ask_CostStep) & 0xffffu) >> 8;
     if (state == 0) {
         uint32_t cid = CALL(Card_FromKind, 0x60f);
-        CALL(sub_578400, p->flags & 1, cid);
-        CALL(sub_5bf800, 0x50);
+        CALL(Event_ShowCard, p->flags & 1, cid);
+        CALL(Dialog_SetText, 0x50);
         goto update_state;
     }
     if (state == 1) {
         uint32_t a, b, idx, v;
         if (CALL(Field_CountMonsters, p->flags & 1) == 0) return 1;
-        if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0 && p->count != 0) return 1;
-        CALL(sub_5929d0);
-        if (CALL(sub_5aa440, 0xf0) == 0) return 0;
-        a = GAME_VAR(uint32_t, 0xa55044) & 1u;
-        b = GAME_VAR(uint32_t, 0xa5504c);
+        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0 && p->count != 0) return 1;
+        CALL(Hint_WrongTarget);
+        if (CALL(Pick_ClickedOn, 0xf0) == 0) return 0;
+        a = GAME_VAR(uint32_t, Cursor_Player) & 1u;
+        b = GAME_VAR(uint32_t, Cursor_Index);
         idx = a * 0x351u + b * 0x24u;
         v = *(uint32_t *)(uintptr_t)(Place_Card + idx * 4u);
         if ((v & 0xfffu) == 0) return 0;
-        if (CALL(sub_5aa480) == 0) return 0;
+        if (CALL(Pick_IsConfirmed) == 0) return 0;
         CALL(sub_577950, (uint32_t)(uintptr_t)p,
-                   GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c), 0);
+                   GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index), 0);
         p->count = (uint16_t)(p->count + 1);
         if (p->count != 3) return 0;
         return 1;
@@ -65,19 +65,19 @@ dispatch_a:
     return 1;
 
 dispatch_b:
-    state = (GAME_VAR(uint32_t, 0xa55c8c) & 0xffffu) >> 8;
+    state = (GAME_VAR(uint32_t, Ask_CostStep) & 0xffffu) >> 8;
     if (state == 0) {
-        CALL(sub_5bf800, 0x56);
+        CALL(Dialog_SetText, 0x56);
         goto update_state;
     }
     if (state == 1) {
         uint32_t id = CALL(Card_Kind, (uint32_t)p->id);
         id &= 0xffffu;
-        CALL(sub_40c940, p->flags & 1, 0x1a, id, 0);
+        CALL(Selection_Open, p->flags & 1, 0x1a, id, 0);
         goto update_state;
     }
     if (state == 2) {
-        uint16_t cnt = GAME_VAR(uint16_t, 0xa558b4);
+        uint16_t cnt = GAME_VAR(uint16_t, Dialog_Answer);
         if (cnt != 0) {
             uint32_t i = 0;
             do {
@@ -85,7 +85,7 @@ dispatch_b:
                 i = i + 1;
                 v = CALL(sub_40cd00, i);
                 CALL(sub_575fe0, p->flags & 1, v, 0);
-                cnt = GAME_VAR(uint16_t, 0xa558b4);
+                cnt = GAME_VAR(uint16_t, Dialog_Answer);
                 if (!((int32_t)i < (int32_t)(uint32_t)cnt)) break;
             } while (1);
         }
@@ -96,9 +96,9 @@ dispatch_b:
 
 update_state:
     {
-        uint32_t dd = GAME_VAR(uint32_t, 0xa55c8c);
+        uint32_t dd = GAME_VAR(uint32_t, Ask_CostStep);
         uint32_t nl = (((dd & 0xff00u) + 0x100u) ^ (dd & 0xffu)) & 0xffffu;
-        GAME_VAR(uint16_t, 0xa55c8c) = (uint16_t)nl;
+        GAME_VAR(uint16_t, Ask_CostStep) = (uint16_t)nl;
     }
     return 0;
 }

@@ -28,7 +28,7 @@ GAME_FN(0x440820, THISCALL, void, sub_440820, (uint32_t self_arg, uint32_t param
             uint32_t b = *(uint32_t *)slot_arg;
 
             if ((uint8_t)CALL_THIS(GetVfunc(obj, 0x14), obj, a, b) != 0) {
-                GAME_VAR(uint32_t, 0x5f2fdc) = obj;
+                GAME_VAR(uint32_t, Cursor_CardObject) = obj;
                 CALL(SetFlag_4182d0);
 
                 if ((uint8_t)CALL_THIS(GetVfunc(param_2, 0x2c), param_2) != 0 ||
@@ -38,7 +38,7 @@ GAME_FN(0x440820, THISCALL, void, sub_440820, (uint32_t self_arg, uint32_t param
                     *(uint8_t *)(self + 0x19) = 1;
                     *(uint32_t *)(self + 0x10) = i;
                     CALL_THIS(GetVfunc(param_2, 0x18), param_2);
-                    CALL(Event_Dispatch, 1);
+                    CALL(Sound_PlayMenu, 1);
                 }
             }
         }

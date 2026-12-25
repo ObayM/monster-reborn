@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* classifies a card against a slot/field state, returning 0 or 1 */
-GAME_FN(0x5b32a0, CDECLCALL, uint32_t, sub_5b32a0, (const uint8_t *param_1, const uint8_t *param_2))
+GAME_FN(0x5b32a0, CDECLCALL, uint32_t, Cpu_WantsToNegate, (const uint8_t *param_1, const uint8_t *param_2))
 {
     uint32_t v;
     uint32_t idx;
@@ -70,7 +69,7 @@ state1:
     return 0;
 
 state2:
-    r = CALL(sub_583440, (uint32_t)param_2, 0);
+    r = CALL(Effect_GetTarget, (uint32_t)param_2, 0);
     w = *(const uint16_t *)(Place_Card + 144u * ((r >> 8) & 0xff) + 3396u * (r & 1));
     id = CALL(Card_Kind, w & 0xfff) & 0xffff;
     if (id == 0x136 || id == 0x405) {

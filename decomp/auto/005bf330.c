@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* selects the track sample closest to a reference value */
-GAME_FN(0x5bf330, THISCALL, int32_t, sub_5bf330,
+GAME_FN(0x5bf330, THISCALL, int32_t, Pointer_FindNearest,
         (void *self, int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4, int32_t arg5))
 {
     uint32_t buf[2];
@@ -18,7 +17,7 @@ GAME_FN(0x5bf330, THISCALL, int32_t, sub_5bf330,
     base = CALL(sub_45c140, arg1, arg2, arg3);
 
     if (arg2 == 0xb) {
-        uint32_t p = CALL_THIS(AT_sub_5bf1c0, self, buf, arg1);
+        uint32_t p = CALL_THIS(AT_Cursor_GetHandOffset, self, buf, arg1);
         base += *(uint32_t *)p;
         (void)*(uint32_t *)(p + 4);
     }
@@ -45,7 +44,7 @@ GAME_FN(0x5bf330, THISCALL, int32_t, sub_5bf330,
         }
 
         {
-            uint32_t p = CALL_THIS(AT_sub_5bf1c0, self, buf, arg4);
+            uint32_t p = CALL_THIS(AT_Cursor_GetHandOffset, self, buf, arg4);
             local10 = *(uint32_t *)p;
             (void)*(uint32_t *)(p + 4);
         }

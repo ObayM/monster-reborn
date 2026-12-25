@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a response string into param_1 according to the selector state at 0xa55c94. */
+/* Builds a response string into param_1 according to the selector state at Trigger_State. */
 GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
 {
     uint8_t buf[256];
@@ -20,7 +20,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
     int code;
 
     *param_1 = 0;
-    sel = GAME_VAR(uint32_t, 0xa55c94);
+    sel = GAME_VAR(uint32_t, Trigger_State);
     if ((sel & 0x7f00u) == 0)
         goto done;
 
@@ -56,7 +56,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
         code = 0xb4;
         break;
     case 0x0d:
-        h = GAME_VAR(uint32_t, 0xa57840);
+        h = GAME_VAR(uint32_t, Battle_State);
         if ((h & 0x3800u) < 0x2001u) {
             CALL(Format_PercentD, buf, 0x10a, value & 0xffffu);
             CALL(Format_PercentD, param_1, buf, value >> 16);
@@ -69,10 +69,10 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
         code = (int)(0xbdu + (((((value >> 16) & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
         break;
     case 0x12:
-        code = (int)(0xb6u + ((GAME_VAR(uint32_t, Duel_Seats) & 1u) ^ (GAME_VAR(uint32_t, 0xa57840) & 1u)));
+        code = (int)(0xb6u + ((GAME_VAR(uint32_t, Duel_Seats) & 1u) ^ (GAME_VAR(uint32_t, Battle_State) & 1u)));
         break;
     case 0x13:
-        h = GAME_VAR(uint32_t, 0xa57840);
+        h = GAME_VAR(uint32_t, Battle_State);
         if ((h & 0x3800u) < 0x2001u) {
             u = h & 0xffffu;
             sel4 = (u >> 1) & 1u;
@@ -129,9 +129,9 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
         goto br;
     }
 
-    CALL(Str_CopyResolveIndex, param_1, code);
+    CALL(Text_Copy, param_1, code);
 br:
-    CALL(StrCat_5bde70, param_1, (const char *)0x5eb5d8);
+    CALL(Text_Append, param_1, (const char *)0x5eb5d8);
 done:
-    return CALL(StrCat_5bde70, param_1, 0x10du);
+    return CALL(Text_Append, param_1, 0x10du);
 }

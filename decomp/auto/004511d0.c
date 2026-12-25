@@ -84,7 +84,7 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct,
     FIELD(uint32_t, (uint8_t *)str2, 12) = 0;
     ReleaseStringRef_4511d0(ptr1);
 
-    CALL(sub_5c03d0, 0x10000007, 0);
+    CALL(Sound_Play, 0x10000007, 0);
 
     return self;
 }

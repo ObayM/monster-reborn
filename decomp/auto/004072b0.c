@@ -2,26 +2,26 @@
 
 /* state-machine tick updating the game's scenario/event counters */
 GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
-    uint32_t ab = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t ab = GAME_VAR(uint32_t, Event_Current);
     uint32_t side = (ab & 0xffffu) >> 15;
     uint32_t id = CALL(Card_FromKind, (ab >> 16) & 0xffffu) & 0xffffu;
 
     uint32_t a4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t local_4 = a4 & 0xffu;
     uint32_t v5 = (a4 >> 8) & 0xffu;
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
+    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 
     if (state == 0) {
         uint32_t rec = CALL(Record_GetSubBlock, side, 0xe);
         if (*(uint32_t *)(rec + 0x10u) != id) {
             CALL(sub_56c910, side, id);
-            CALL(Event_Dispatch, 7);
+            CALL(Sound_PlayMenu, 7);
             rec = CALL(Record_GetSubBlock, side, 0xe);
             CALL(sub_43c730, rec, id);
         }
-        uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t v = GAME_VAR(uint32_t, Command_State);
         uint32_t d = ((v + 1u) ^ v) & 0x7fu;
-        GAME_VAR(uint32_t, 0xa558ac) = v ^ d;
+        GAME_VAR(uint32_t, Command_State) = v ^ d;
         return;
     }
 
@@ -39,17 +39,17 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
             uint16_t local_6 = (uint16_t)((side & 1u) | 0x805cu);
             uint16_t local_8 = (uint16_t)(((rem & 0xffu) << 6) | (local_4 & 1u) | 0x800au);
 
-            CALL(sub_40cdb0, a5, (uint32_t)&local_6, (uint32_t)&local_8);
+            CALL(Command_ShowCardMove, a5, (uint32_t)&local_6, (uint32_t)&local_8);
 
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             uint32_t d = ((v + 1u) ^ v) & 0x7fu;
-            GAME_VAR(uint32_t, 0xa558ac) = v ^ d;
+            GAME_VAR(uint32_t, Command_State) = v ^ d;
         }
         return;
     }
 
     if (state == 2) {
         CALL(sub_5686e0, local_4, v5, 0xa558b0u, 1);
-        GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
     }
 }

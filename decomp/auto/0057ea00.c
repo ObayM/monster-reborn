@@ -9,7 +9,7 @@ GAME_FN(0x57ea00, CDECLCALL, uint32_t, CheckEntry_57ea00, (uint32_t param1, int3
 
     flag = (param2 >= 5 && param2 <= 10) ? 1 : 0;
 
-    count = (int32_t)(GAME_VAR(uint32_t, 0xa55c80) & 0xffff);
+    count = (int32_t)(GAME_VAR(uint32_t, Chain_Count) & 0xffff);
     if (count > 0) {
         for (i = 0; i < count; i++) {
             v = *(uint16_t *)(0xa55b42 + i * 0x14);
@@ -22,7 +22,7 @@ GAME_FN(0x57ea00, CDECLCALL, uint32_t, CheckEntry_57ea00, (uint32_t param1, int3
         }
     }
 
-    count = (int32_t)(GAME_VAR(uint32_t, 0xa55c84) & 0xffff);
+    count = (int32_t)(GAME_VAR(uint32_t, Waiting_Count) & 0xffff);
     if (count > 0) {
         for (i = 0; i < count; i++) {
             v = *(uint16_t *)(0xa558c2 + i * 0x14);

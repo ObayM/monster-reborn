@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks card/object flags and card IDs to decide whether it should be skipped */
-GAME_FN(0x5bbda0, CDECLCALL, uint32_t, sub_5bbda0, (uint8_t *param_1)) {
+GAME_FN(0x5bbda0, CDECLCALL, uint32_t, Chain_GoesToGrave, (uint8_t *param_1)) {
     uint32_t value;
 
     value = (uint32_t)*(volatile uint16_t *)(param_1 + 2);

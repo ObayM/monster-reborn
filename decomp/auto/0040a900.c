@@ -22,7 +22,7 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
 
     flag = (GAME_VAR(uint16_t, 0xa550a2) == 0) ? 1u : 0u;
     notw = ~(GAME_VAR(uint32_t, 0xa550a4) & 0xffffu);
-    cur = GAME_VAR(uint32_t, 0xa558ac);
+    cur = GAME_VAR(uint32_t, Command_State);
 
     if ((cur & 0x7fu) == 0) {
         uint32_t newv, w0, b2, edx, alloc, res, base, vfn, vec, pos;
@@ -30,9 +30,9 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         volatile SharedRef *s;
 
         newv = cur ^ (((cur + 1) ^ cur) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = newv;
+        GAME_VAR(uint32_t, Command_State) = newv;
 
-        w0 = GAME_VAR(uint16_t, 0xa550a0);
+        w0 = GAME_VAR(uint16_t, Event_Current);
         b2 = GAME_VAR(uint8_t, 0xa550a6) & 0x1fu;
         edx = (0xc000u | b2) << 1;
         edx |= w0 >> 15;
@@ -85,6 +85,6 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
             if (e == endp) break;
         }
     }
-    out = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
-    GAME_VAR(uint32_t, 0xa558ac) = out;
+    out = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
+    GAME_VAR(uint32_t, Command_State) = out;
 }

@@ -14,7 +14,7 @@ GAME_FN(0x593970, CDECLCALL, uint32_t, sub_593970, (uint8_t *param_1, uint32_t p
     uint32_t flags = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3;
     uint32_t shift = param_1[2] & 1;
     if (((flags >> shift) & 1) != 0)
-        return CALL(sub_5b3fa0, param_1, param_2, 0x5e);
+        return CALL(Cpu_AskTarget, param_1, param_2, 0x5e);
 
     return CALL(sub_593440, param_1, param_2);
 }

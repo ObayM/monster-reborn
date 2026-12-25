@@ -33,7 +33,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         slide = 0x100;
         if ((t - limit) * 4 <= 0x100) slide = (t - limit) * 4;
     }
-    if (t == 8) CALL(sub_5c03d0, 0x2000000d, 0);
+    if (t == 8) CALL(Sound_Play, 0x2000000d, 0);
 
     uint8_t *list = self + 0x4d8, *title = self + 0x3d8;
     int w, h;
@@ -117,7 +117,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
             uint32_t pic = picture_445a10(WORDS, id);
             int rise = -(gh / 2) - slide * 90 / 256, top = cy + rise;
             PLAIN(pic, cx - gw / 2, top);
-            if ((uint16_t)CALL(sub_5be130) != 1)
+            if ((uint16_t)CALL(Language_Get) != 1)
                 CALL_THIS(VIRTUAL(dst, 0x50), dst, self + 0x40 + k * 0xdc, cx, top - 16, 0, 0x100);
         }
     }
@@ -175,7 +175,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     if (FIELD(int, self, 0x10) == limit
         && ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x2c), INPUT) || (uint8_t)CALL(sub_5664a0, PAD, 6))) {
         if (self[0x3c]) {
-            CALL(sub_5c03d0, 0x10000001, 0);
+            CALL(Sound_Play, 0x10000001, 0);
             FIELD(int, self, 0x10) += 8;
         } else {
             CALL(sub_445840, self);

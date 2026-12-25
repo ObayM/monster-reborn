@@ -1,16 +1,15 @@
 #include "../decomp.h"
 
-/* scans the per-slot flag table; returns 1 if some active slot matches the first mask but not the second */
-GAME_FN(0x5bedd0, CDECLCALL, uint32_t, sub_5bedd0, (void)) {
+GAME_FN(0x5bedd0, CDECLCALL, uint32_t, Trunk_HasOlderCards, (void)) {
     uint32_t i = 1;
     uint32_t p = 0xa53cce;
     do {
         if (GAME_VAR(uint8_t, p) != 0) {
             uint32_t a = CALL(CardPack_GetEntry, i);
-            uint32_t b = CALL(sub_5bea60);
+            uint32_t b = CALL(CardPack_GetMaskUpTo);
             if (((a & b) & 0xffff) != 0) {
                 uint32_t c = CALL(CardPack_GetEntry, i);
-                uint32_t d = CALL(sub_5bea40);
+                uint32_t d = CALL(CardPack_GetMask);
                 if (((c & d) & 0xffff) == 0) {
                     return 1;
                 }

@@ -21,26 +21,26 @@ GAME_FN(0x598d70, CDECLCALL, uint32_t, sub_598d70, (void)) {
         }
     }
 
-    CALL(sub_5798f0, 3, local_4);
-    CALL(sub_5798f0, 2, b6);
-    CALL(sub_5798f0, 4, b7);
-    CALL(sub_5798f0, 5, uVar5);
+    CALL(Duel_ChangeFlag, 3, local_4);
+    CALL(Duel_ChangeFlag, 2, b6);
+    CALL(Duel_ChangeFlag, 4, b7);
+    CALL(Duel_ChangeFlag, 5, uVar5);
 
     for (int32_t side = 0; side < 2; side++) {
         uint32_t base = Place_Card + (uint32_t)(side & 1) * 0x351 * 4;
         for (int32_t i = 0; i <= 10; i++, base += 0x90) {
             uint32_t v = GAME_VAR(uint32_t, base) & 0xfff;
             if (v != 0 && (GAME_VAR(uint8_t, base + 6) & 2) != 0) {
-                uint32_t r = CALL(sub_598c40, side, i, v);
+                uint32_t r = CALL(Card_IsNegated, side, i, v);
                 uint8_t al = GAME_VAR(uint8_t, base + 0x8c);
                 if (r == 0) {
                     if (al & 0x20) {
-                        CALL(Flags_CheckAndUpdate, side, i, 5, 0);
+                        CALL(Place_ChangeFlag, side, i, 5, 0);
                         local_8 = 1;
                         CALL(Card_DispatchEvent, side, i);
                     }
                 } else if (!(al & 0x20)) {
-                    CALL(Flags_CheckAndUpdate, side, i, 5, 1);
+                    CALL(Place_ChangeFlag, side, i, 5, 1);
                     local_8 = 1;
                 }
             }

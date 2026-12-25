@@ -1,16 +1,15 @@
 #include "../decomp.h"
 
-/* Finds a free/valid slot on a field side, trying random candidate slots and filtering by type */
-GAME_FN(0x5af450, CDECLCALL, int32_t, Field_FindFirstValid,
+GAME_FN(0x5af450, CDECLCALL, int32_t, Cpu_PickDiscardOf,
         (uint32_t side, int32_t useFilter1, int32_t excludeType16, int32_t requireType16))
 {
     int32_t slot;
     uint32_t a;
 
-    if (CALL(sub_57f130, side, 1, 0, useFilter1, requireType16) == 0)
+    if (CALL(Hand_HasEnough, side, 1, 0, useFilter1, requireType16) == 0)
         return -1;
 
-    slot = (int32_t)CALL(sub_5af370, side);
+    slot = (int32_t)CALL(Cpu_PickDiscard, side);
     a = side & 1;
     if (slot < 0)
         slot = (int32_t)CALL(Rand_Range, (uint32_t)((uint8_t *)0xa55d68)[3396u * a]);
@@ -33,7 +32,7 @@ GAME_FN(0x5af450, CDECLCALL, int32_t, Field_FindFirstValid,
             if ((uint16_t)CALL(Card_Type, value) == 0x16)
                 flag = 0;
         }
-        if (CALL(Field_FindSlot, side, key) == 0 && flag != 0)
+        if (CALL(Hand_IsParasite, side, key) == 0 && flag != 0)
             break;
 
         slot = (int32_t)CALL(Rand_Range, (uint32_t)((uint8_t *)0xa55d68)[3396u * a]);

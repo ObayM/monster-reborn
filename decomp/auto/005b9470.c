@@ -3,9 +3,8 @@
 /* the original jumps to most handlers instead of calling them */
 static uint32_t jump_5b9470(uint32_t fn) { guest_shift(4); return CALL_CDECL(fn); }
 
-/* Runs the handler of the current duel event (low 12 bits of 0xa550a0). */
-GAME_FN(0x5b9470, CDECLCALL, uint32_t, Dispatch_5b9470, (void)) {
-    uint32_t event = GAME_VAR(uint32_t, 0xa550a0) & 0xfff;
+GAME_FN(0x5b9470, CDECLCALL, uint32_t, Event_RunHandler, (void)) {
+    uint32_t event = GAME_VAR(uint32_t, Event_Current) & 0xfff;
     GAME_VAR(uint16_t, 0xa55040) &= 0xfffe;
     switch (event) {
     case 0x1: return jump_5b9470(AT_Command_5740e0);
@@ -166,5 +165,5 @@ GAME_FN(0x5b9470, CDECLCALL, uint32_t, Dispatch_5b9470, (void)) {
     case 0xff: return jump_5b9470(0x40c1b0);
     case 0x100: return jump_5b9470(0x40c060);
     }
-    return GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+    return GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
 }

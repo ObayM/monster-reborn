@@ -2,13 +2,13 @@
 
 /* advances a small packet/state machine and returns the next state code */
 GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
-    uint32_t uVar2 = CALL(sub_583440, param_1, 0);
-    uint32_t state = GAME_VAR(uint8_t, 0xa55c8a);
+    uint32_t uVar2 = CALL(Effect_GetTarget, param_1, 0);
+    uint32_t state = GAME_VAR(uint8_t, Ask_RunStep);
 
     switch (state) {
     case 1: {
         uint32_t arg = ((uint32_t)(uint16_t)(((uint32_t)*(uint16_t *)(param_1 + 2)) << 15)) | 0x60u;
-        uint32_t r = CALL(Event_Post_5b9170, arg, 1u, 0u, 0u);
+        uint32_t r = CALL(Event_Post, arg, 1u, 0u, 0u);
         return r & 0xffff0000u;
     }
     case 0x78: {
@@ -28,13 +28,13 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
     case 0x7f: {
         uint32_t v = CALL(Field_FindFreeSpellZone, (uint32_t)(param_1[2] & 1));
         uint8_t uVar1 = (uint8_t)v;
-        uint32_t oldWord = GAME_VAR(uint16_t, 0xa55c8a);
-        GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)((oldWord & 0xffu) | ((uint32_t)uVar1 << 8));
+        uint32_t oldWord = GAME_VAR(uint16_t, Ask_RunStep);
+        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((oldWord & 0xffu) | ((uint32_t)uVar1 << 8));
         uint32_t r = CALL(sub_5791d0, (uint32_t)(param_1[2] & 1), 0x4eau, (uint32_t)uVar1);
         return (r & 0xffff0000u) | 0x7eu;
     }
     case 0x80: {
-        uint32_t r = CALL(sub_569300, (uint32_t)(param_1[2] & 1), 0x4eau);
+        uint32_t r = CALL(Deck_CountKind, (uint32_t)(param_1[2] & 1), 0x4eau);
         if (r != 0) {
             uint32_t uVar4 = CALL(Card_FromKind, 0x4eau);
             r = CALL(Field_HasRoomForSpell, (uint32_t)(param_1[2] & 1), uVar4);

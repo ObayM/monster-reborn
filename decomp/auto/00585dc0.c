@@ -6,7 +6,7 @@ GAME_FN(0x585dc0, CDECLCALL, uint32_t, Card_ProcessField, (uint8_t *p)) {
     uint32_t w1 = *(uint16_t *)(p + 2);
 
     uint32_t id = CALL(Card_Kind, w0, 1);
-    CALL(sub_574900, w1 & 1, (w1 >> 1) & 0x1f, id & 0xffff, 1);
+    CALL(Place_PostMarkDrop, w1 & 1, (w1 >> 1) & 0x1f, id & 0xffff, 1);
 
     uint8_t b = *(uint8_t *)(p + 2);
     uint32_t bit0 = b & 1;

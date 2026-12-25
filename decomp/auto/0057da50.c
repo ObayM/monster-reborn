@@ -2,63 +2,63 @@
 
 /* advances a global phase counter and dispatches per phase */
 GAME_FN(0x57da50, CDECLCALL, uint32_t, sub_57da50, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t sel = ((uint32_t)GAME_VAR(volatile uint16_t, 0xa55c8c) >> 8) & 0xffu;
+    uint32_t sel = ((uint32_t)GAME_VAR(volatile uint16_t, Ask_CostStep) >> 8) & 0xffu;
 
     if (sel == 0) {
         if ((FIELD(volatile uint16_t, (void *)param_1, 2) & 0x3000u) == 0x1000u) {
-            GAME_VAR(volatile uint16_t, 0xa558b4) = 1;
+            GAME_VAR(volatile uint16_t, Dialog_Answer) = 1;
         } else {
             uint32_t r = CALL(Check_5826d0, param_1, param_2, 0);
             if (r == 2 &&
                 (((((((uint32_t)GAME_VAR(volatile uint8_t, Duel_Seats)) >> 1) & 3u) >>
                    (FIELD(volatile uint8_t, (void *)param_1, 2) & 1u)) & 1u) == 0)) {
-                CALL(sub_5bf800, 0x10e);
-                CALL(SetGlobalPair_5bf9a0, 1, 0);
+                CALL(Dialog_SetText, 0x10e);
+                CALL(Dialog_SetKind, 1, 0);
             } else {
-                GAME_VAR(volatile uint16_t, 0xa558b4) = 0;
+                GAME_VAR(volatile uint16_t, Dialog_Answer) = 0;
             }
         }
         {
-            uint32_t cur = GAME_VAR(volatile uint16_t, 0xa55c8c);
+            uint32_t cur = GAME_VAR(volatile uint16_t, Ask_CostStep);
             uint32_t nxt = ((cur & 0xff00u) + 0x100u) ^ (cur & 0xffu);
-            GAME_VAR(volatile uint16_t, 0xa55c8c) = (uint16_t)nxt;
+            GAME_VAR(volatile uint16_t, Ask_CostStep) = (uint16_t)nxt;
         }
         return 0;
     }
 
     if (sel == 1) {
-        uint16_t v = GAME_VAR(volatile uint16_t, 0xa558b4);
+        uint16_t v = GAME_VAR(volatile uint16_t, Dialog_Answer);
         FIELD(volatile uint16_t, (void *)param_1, 6) = v;
-        if (GAME_VAR(volatile uint16_t, 0xa558b4) == 0)
+        if (GAME_VAR(volatile uint16_t, Dialog_Answer) == 0)
             return 1;
-        CALL(sub_5bf800, 0x14);
+        CALL(Dialog_SetText, 0x14);
         {
-            uint32_t cur = GAME_VAR(volatile uint16_t, 0xa55c8c);
+            uint32_t cur = GAME_VAR(volatile uint16_t, Ask_CostStep);
             uint32_t nxt = ((cur & 0xff00u) + 0x100u) ^ (cur & 0xffu);
-            GAME_VAR(volatile uint16_t, 0xa55c8c) = (uint16_t)nxt;
+            GAME_VAR(volatile uint16_t, Ask_CostStep) = (uint16_t)nxt;
         }
         return 0;
     }
 
     if (sel == 2) {
-        CALL(sub_5929d0);
-        if (CALL(sub_5aa440, 1) != 0) {
-            uint32_t esi = GAME_VAR(volatile uint32_t, 0xa55044);
-            uint32_t edi = GAME_VAR(volatile uint32_t, 0xa5504c);
+        CALL(Hint_WrongTarget);
+        if (CALL(Pick_ClickedOn, 1) != 0) {
+            uint32_t esi = GAME_VAR(volatile uint32_t, Cursor_Player);
+            uint32_t edi = GAME_VAR(volatile uint32_t, Cursor_Index);
             uint32_t bit = esi & 1u;
             uint32_t idx = edi + 849u * bit;
             uint16_t raw = FIELD(volatile uint16_t, (void *)Player_Hand, 4u * idx);
             uint32_t b = CALL(Card_Type, ((uint32_t)raw) & 0xfffu);
-            if ((uint16_t)b == 0x16 && CALL(sub_5aa480) != 0) {
-                CALL(sub_575a10, esi, edi);
+            if ((uint16_t)b == 0x16 && CALL(Pick_IsConfirmed) != 0) {
+                CALL(Hand_Use, esi, edi);
                 return 1;
             }
         }
-        if ((GAME_VAR(volatile uint32_t, 0xa54e54) & 0x102u) != 0) {
-            uint32_t cur = GAME_VAR(volatile uint16_t, 0xa55c8c);
+        if ((GAME_VAR(volatile uint32_t, Input_Pressed) & 0x102u) != 0) {
+            uint32_t cur = GAME_VAR(volatile uint16_t, Ask_CostStep);
             uint32_t ecx = (~cur) & 0xffu;
             uint32_t edx = (cur & 0xff00u) - 1u;
-            GAME_VAR(volatile uint16_t, 0xa55c8c) = (uint16_t)(ecx ^ edx);
+            GAME_VAR(volatile uint16_t, Ask_CostStep) = (uint16_t)(ecx ^ edx);
         }
         return 0;
     }

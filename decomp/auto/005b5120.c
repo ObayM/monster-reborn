@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans the entries of one of two side-tables; returns 1 if an entry satisfies a set of filter checks */
-GAME_FN(0x5b5120, CDECLCALL, uint32_t, sub_5b5120, (uint8_t *param_1)) {
+GAME_FN(0x5b5120, CDECLCALL, uint32_t, Cpu_WantsChangeOfHeart, (uint8_t *param_1)) {
     uint32_t bit = param_1[2] & 1;
     if ((int32_t)CALL(Field_CountTributesForSummon, 1 - bit, 0xffffffffu) <= 0)
         return 0;

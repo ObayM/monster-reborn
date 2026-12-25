@@ -19,7 +19,7 @@ GAME_FN(0x575d50, CDECLCALL, uint32_t, sub_575d50, (uint8_t *param_1, uint32_t p
     uint32_t p2    = (hi << 8) | (side | 0x1cu);
     uint32_t p3    = (((((r1 != 0 ? 1u : 0u) + 0xbu) & 0x7fu) | ((uint32_t)tbl1 << 7)) << 1) | side;
 
-    CALL(Event_Post_5b9170, 0x8eu, p2, p3, flag);
+    CALL(Event_Post, 0x8eu, p2, p3, flag);
 
     uint32_t card2 = *(uint16_t *)param_3 & 0xfffu;
     uint32_t r2    = CALL(Card_IsFusion, card2);
@@ -30,7 +30,7 @@ GAME_FN(0x575d50, CDECLCALL, uint32_t, sub_575d50, (uint8_t *param_1, uint32_t p
         uint32_t id    = CALL(Card_Kind, card3);
         uint16_t w2    = *(uint16_t *)(param_1 + 2);
         uint32_t p1b   = ((uint32_t)(w2 & 1) << 15) | 0x1fu;
-        CALL(Event_Post_5b9170, p1b, id, (uint32_t)tbl2, 0u);
+        CALL(Event_Post, p1b, id, (uint32_t)tbl2, 0u);
     }
     return 1;
 }

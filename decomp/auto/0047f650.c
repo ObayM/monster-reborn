@@ -15,7 +15,7 @@ GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
     if (FIELD(uint8_t, self, 0x43c) != 0) {
         if (FIELD(int32_t, self, 0x42c) == -3) {
             CALL(sub_47f610, self, 0xffffffffu, 1u);
-            (void)CALL(sub_5c03d0, 0x10000001u, 0);
+            (void)CALL(Sound_Play, 0x10000001u, 0);
         }
         if (FIELD(uint8_t, self, 0x43c) != 0)
             goto check_state;
@@ -23,13 +23,13 @@ GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
 
     if (FIELD(int32_t, self, 0x42c) == -2) {
         CALL(sub_47f610, self, 0xffffffffu, 1u);
-        (void)CALL(sub_5c03d0, 0x10000001u, 0);
+        (void)CALL(Sound_Play, 0x10000001u, 0);
     }
 
 check_state:
     state = FIELD(int32_t, self, 0x42c);
     if (state == -1) {
-        (void)CALL(sub_5c03d0, 0x10000001u, 0);
+        (void)CALL(Sound_Play, 0x10000001u, 0);
         return 1;
     }
 
@@ -42,7 +42,7 @@ check_state:
             return 0;
 
         entry = *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x448) + idx * 4u);
-        flagAddr = 0xa53cccu + entry * 2u;
+        flagAddr = Trunk_Cards + entry * 2u;
         if (*(volatile uint8_t *)(uintptr_t)flagAddr == 0)
             return 0;
 
@@ -64,7 +64,7 @@ check_state:
             return 0;
         v = (uint32_t)current - 1u;
         CALL(sub_47f610, self, v, 0u);
-        (void)CALL(sub_5c03d0, 0x10000001u, 0);
+        (void)CALL(Sound_Play, 0x10000001u, 0);
         (void)ZeroOf_47f650(v);
         return 0;
     }
@@ -77,7 +77,7 @@ check_state:
             return 0;
         v = (uint32_t)current + 1u;
         CALL(sub_47f610, self, v, 1u);
-        (void)CALL(sub_5c03d0, 0x10000001u, 0);
+        (void)CALL(Sound_Play, 0x10000001u, 0);
         (void)ZeroOf_47f650(v);
         return 0;
     }

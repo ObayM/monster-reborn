@@ -183,14 +183,14 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
     }
 
     if (FIELD(int, self, 0x10) == 8) {
-        CALL(sub_5c03d0, FIELD(uint32_t, self, 0x14), 0);
+        CALL(Sound_Play, FIELD(uint32_t, self, 0x14), 0);
         return;
     }
     if (FIELD(uint32_t, self, 0x18) && (uint8_t)CALL(Handle_Dispatch, FIELD(uint32_t, self, 0x14))) {
         uint32_t next = FIELD(uint32_t, self, 0x18);
         FIELD(uint32_t, self, 0x14) = next;
         FIELD(uint32_t, self, 0x18) = 0;
-        CALL(sub_5c03d0, next, 0);
+        CALL(Sound_Play, next, 0);
         return;
     }
     if (FIELD(int, self, 0x10) >= 0x100 && (uint8_t)CALL(Handle_Dispatch, FIELD(uint32_t, self, 0x14))) {

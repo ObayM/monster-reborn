@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Queries two id lookups for the struct and tests the resulting values against table thresholds */
-GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
+GAME_FN(0x5b5490, CDECLCALL, uint32_t, Cpu_WantsShallowGrave, (uint8_t *p))
 {
     uint32_t esi;
 
@@ -10,7 +9,7 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
     uint32_t bit0 = byte0 & 1;
 
     esi = 0;
-    int32_t r = (int32_t)CALL(sub_5af5a0, (uint32_t)(1 - bit0), (uint32_t)word0, 0);
+    int32_t r = (int32_t)CALL(Cpu_PickCard, (uint32_t)(1 - bit0), (uint32_t)word0, 0);
     if (r >= 0) {
         uint32_t entry = CALL(Table_GetEntry);
         uint32_t id = (*(uint32_t *)entry) & 0xfff;
@@ -30,7 +29,7 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
     uint8_t byte1 = *((volatile uint8_t *)p + 2);
     uint16_t word1 = *(volatile uint16_t *)p;
     uint32_t bit1 = byte1 & 1;
-    r = (int32_t)CALL(sub_5af5a0, bit1, (uint32_t)word1, 0);
+    r = (int32_t)CALL(Cpu_PickCard, bit1, (uint32_t)word1, 0);
     if (r < 0) {
         return 0;
     }
@@ -42,7 +41,7 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
 
     /* the original reuses its argument slot for the first output */
     int32_t va = (int32_t)(uintptr_t)p, vb;
-    CALL(sub_5aff10, (uint32_t)(1 - bit2), &va, &vb, 1);
+    CALL(Field_GetBestStats, (uint32_t)(1 - bit2), &va, &vb, 1);
 
     int32_t edx = (va > vb) ? va : vb;
     int32_t s = (int32_t)esi;

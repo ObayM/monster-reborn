@@ -18,8 +18,8 @@ GAME_FN(0x56b730, CDECLCALL, uint32_t, Monster_CanAttack, (uint32_t side, int32_
             return 0;
         }
     }
-    if (((1u << ((uint32_t)idx & 31)) & (uint32_t)GAME_VAR(uint16_t, 0xa55d70 + off)) != 0) {
+    if (((1u << ((uint32_t)idx & 31)) & (uint32_t)GAME_VAR(uint16_t, Player_Attacked + off)) != 0) {
         return 0;
     }
-    return CALL(Card_CanActivate, side, idx, arg);
+    return CALL(Monster_MayAttack, side, idx, arg);
 }

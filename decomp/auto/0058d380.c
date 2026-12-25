@@ -39,7 +39,7 @@ GAME_FN(0x58d380, CDECLCALL, uint16_t, sub_58d380, (CardRec *card)) {
     if (id == 0x2a8u) {
         int32_t v = (int32_t)CALL(Monster_Defense, player, slot);
         if (v <= 0x1f4) {
-            uint32_t res = CALL(BitFlag_Test, card, player, slot);
+            uint32_t res = CALL(Place_DestroyBy, card, player, slot);
             return res & 0xffff0000u;
         }
         return 0;
@@ -47,7 +47,7 @@ GAME_FN(0x58d380, CDECLCALL, uint16_t, sub_58d380, (CardRec *card)) {
     if (id == 0x2a9u) {
         int32_t v = (int32_t)CALL(Monster_Attack, player, slot);
         if (v <= 0x1f4) {
-            uint32_t res = CALL(BitFlag_Test, card, player, slot);
+            uint32_t res = CALL(Place_DestroyBy, card, player, slot);
             return res & 0xffff0000u;
         }
         return 0;
@@ -55,13 +55,13 @@ GAME_FN(0x58d380, CDECLCALL, uint16_t, sub_58d380, (CardRec *card)) {
     if (id == 0x3eau) {
         int32_t v = (int32_t)CALL(Monster_Attack, player, slot);
         if (v >= 0x3e8) {
-            uint32_t res = CALL(BitFlag_Test, card, player, slot);
+            uint32_t res = CALL(Place_DestroyBy, card, player, slot);
             return res & 0xffff0000u;
         }
         return 0;
     }
     {
-        uint32_t res = CALL(BitFlag_Test, card, player, slot);
+        uint32_t res = CALL(Place_DestroyBy, card, player, slot);
         return res & 0xffff0000u;
     }
 }

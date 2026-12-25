@@ -15,7 +15,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
     FIELD(uint32_t, fr, 0x14) = bA7;
     FIELD(uint32_t, fr, 0x24) = bA3;
 
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t state = GAME_VAR(uint32_t, Command_State);
     uint32_t sw = state & 0x7fu;
 
     switch (sw) {
@@ -79,10 +79,10 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint32_t fn3 = FIELD(uint32_t, (void *)vtbl3, 0x24);
         CALL_THIS(fn3, (void *)(base3 + 0x3c), locres);
 
-        uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t st = GAME_VAR(uint32_t, Command_State);
         st &= 0xffffc07fu;
         st ^= ((st + 1u) ^ st) & 0x7fu;
-        GAME_VAR(uint32_t, 0xa558ac) = st;
+        GAME_VAR(uint32_t, Command_State) = st;
         return st;
     }
 
@@ -90,7 +90,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint32_t t = (state & 0xffffff80u) + 0x80u;
         t = (t ^ state) & 0x3f80u;
         uint32_t st0 = state ^ t;
-        GAME_VAR(uint32_t, 0xa558ac) = st0;
+        GAME_VAR(uint32_t, Command_State) = st0;
 
         uint32_t ret_eax = st0 & 0x3f80u;
         if (ret_eax < 0x400u) {
@@ -99,7 +99,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
 
         uint32_t st1 = st0 & 0xffffc07fu;
         st1 ^= ((st1 + 1u) ^ st1) & 0x7fu;
-        GAME_VAR(uint32_t, 0xa558ac) = st1;
+        GAME_VAR(uint32_t, Command_State) = st1;
         return ret_eax;
     }
 
@@ -163,9 +163,9 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint32_t fA3d = FIELD(uint32_t, fr, 0x24);
         CALL(Place_SetFlag, fA2, fA3d, 1u, 1u);
 
-        uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t st = GAME_VAR(uint32_t, Command_State);
         st ^= ((st + 1u) ^ st) & 0x7fu;
-        GAME_VAR(uint32_t, 0xa558ac) = st;
+        GAME_VAR(uint32_t, Command_State) = st;
         return st;
     }
 
@@ -186,9 +186,9 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
             idx += 0x10u;
         }
 
-        uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t st = GAME_VAR(uint32_t, Command_State);
         st &= 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = st;
+        GAME_VAR(uint32_t, Command_State) = st;
         return endv;
     }
 

@@ -2,8 +2,8 @@
 
 /* periodic state update: asks a listener using the current 7-bit state, or bumps the counter and updates state */
 GAME_FN(0x40c090, CDECLCALL, uint32_t, sub_40c090, (void)) {
-    uint32_t v0 = GAME_VAR(uint32_t, 0xa550a0);
-    uint32_t edx = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
+    uint32_t edx = GAME_VAR(uint32_t, Command_State);
     uint32_t v1 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t ecx = (v0 & 0xffffu) >> 15;
     uint32_t esi = (v0 >> 16) & 0xffffu;
@@ -20,17 +20,17 @@ GAME_FN(0x40c090, CDECLCALL, uint32_t, sub_40c090, (void)) {
             if ((r & 0xffu) != 0)
                 return r;
             eax = r;
-            edx = GAME_VAR(uint32_t, 0xa558ac);
+            edx = GAME_VAR(uint32_t, Command_State);
         }
         edx &= ~0x4000u;
-        GAME_VAR(uint16_t, 0xa558b4) = GAME_VAR(uint16_t, 0xa582a2);
-        GAME_VAR(uint32_t, 0xa558ac) = edx;
+        GAME_VAR(uint16_t, Dialog_Answer) = GAME_VAR(uint16_t, Selection_Picked);
+        GAME_VAR(uint32_t, Command_State) = edx;
         return eax;
     }
 
     edx ^= (((edx + 1u) ^ edx) & 0x7fu);
-    GAME_VAR(uint32_t, 0xa558ac) = edx;
+    GAME_VAR(uint32_t, Command_State) = edx;
     if (eax == 0)
         eax = (esi != 0xaau) ? 6u : 11u;
-    return CALL(sub_40c940, ecx, eax, esi, edi);
+    return CALL(Selection_Open, ecx, eax, esi, edi);
 }

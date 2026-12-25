@@ -18,7 +18,7 @@ GAME_FN(0x576050, CDECLCALL, uint32_t, CardBank_FindAndPost, (uint32_t param_1, 
             uint32_t mid = (e >> 12) & 1;
             uint32_t cl = (hi << 1) + mid;
             uint32_t arg2 = (cl << 8) | (bank | 0x1a);
-            CALL(Event_Post_5b9170, 0x8e, arg2, arg3, 0);
+            CALL(Event_Post, 0x8e, arg2, arg3, 0);
             return 1;
         }
     }

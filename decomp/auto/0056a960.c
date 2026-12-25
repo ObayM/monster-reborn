@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts active entries in one side's 11-slot table, optionally only those whose card id matches */
-GAME_FN(0x56a960, CDECLCALL, int32_t, Field_CountMatching, (uint32_t unused, uint32_t side, int32_t want)) {
+GAME_FN(0x56a960, CDECLCALL, int32_t, Field_CountSetReadyIn, (uint32_t unused, uint32_t side, int32_t want)) {
     int32_t count = 0;
     int32_t n = 11;
     uint8_t *p = (uint8_t *)(Place_Flags + (side & 1) * 0xd44);

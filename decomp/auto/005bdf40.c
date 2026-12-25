@@ -18,8 +18,8 @@ GAME_FN(0x5bdf40, CDECLCALL, void, Format_ExpandString, (char *dst, uint32_t fmt
         while (c != '\0') {
             if (c == '%' && *(char *)(s + 1) == 's') {
                 dst[0] = '\0';
-                CALL(StrCat_5bde70, dst, a);
-                CALL(StrCat_5bde70, dst, s + 2);
+                CALL(Text_Append, dst, a);
+                CALL(Text_Append, dst, s + 2);
                 return;
             }
             dst[0] = c;

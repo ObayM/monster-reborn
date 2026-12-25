@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* computes the max of two values (the second and third dwords) returned by FUN_0056dd30 across 5 active slots of the table at 0xa55d70 */
-GAME_FN(0x5aff10, CDECLCALL, void, sub_5aff10, (uint32_t idx, int32_t *outA, int32_t *outB, int32_t skipBusy)) {
+GAME_FN(0x5aff10, CDECLCALL, void, Field_GetBestStats, (uint32_t idx, int32_t *outA, int32_t *outB, int32_t skipBusy)) {
     int32_t buf[3];
     int32_t i;
     uint8_t *p;

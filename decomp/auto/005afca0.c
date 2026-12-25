@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Finds an unused or matching table slot for a card ID. */
-GAME_FN(0x5afca0, CDECLCALL, int32_t, sub_5afca0, (uint32_t param_1)) {
+GAME_FN(0x5afca0, CDECLCALL, int32_t, Selection_FindOther, (uint32_t param_1)) {
     uint32_t id;
     uint32_t g;
     uint32_t i;
@@ -11,18 +10,18 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, sub_5afca0, (uint32_t param_1)) {
 
     id = CALL(Card_FromKind, param_1) & 0xffff;
     eligible = 0;
-    g = GAME_VAR(uint32_t, 0xa585a4);
+    g = GAME_VAR(uint32_t, Selection_Count);
 
     if ((uint16_t)g != 0) {
         i = 0;
-        entry = &GAME_VAR(uint32_t, 0xa582a4);
+        entry = &GAME_VAR(uint32_t, Selection_Cards);
         for (;;) {
-            if (CALL(sub_5afc10, i) == 0) {
+            if (CALL(Selection_IsTaken, i) == 0) {
                 if ((*entry & 0xfff) != id) {
                     eligible++;
                 }
             }
-            g = GAME_VAR(uint32_t, 0xa585a4);
+            g = GAME_VAR(uint32_t, Selection_Count);
             i++;
             entry++;
             if (!((int32_t)i < (int32_t)(g & 0xffff))) break;
@@ -33,8 +32,8 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, sub_5afca0, (uint32_t param_1)) {
     i = 0;
     if ((uint16_t)g == 0) return -1;
     for (;;) {
-        if (CALL(sub_5afc10, i) == 0) return (int32_t)i;
-        g = GAME_VAR(uint32_t, 0xa585a4);
+        if (CALL(Selection_IsTaken, i) == 0) return (int32_t)i;
+        g = GAME_VAR(uint32_t, Selection_Count);
         i++;
         if (!((int32_t)i < (int32_t)(g & 0xffff))) break;
     }
@@ -43,14 +42,14 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, sub_5afca0, (uint32_t param_1)) {
 select_eligible:
     r = CALL(Rand_Range, eligible);
     i = 0;
-    if ((uint16_t)GAME_VAR(uint32_t, 0xa585a4) == 0) return -1;
-    entry = &GAME_VAR(uint32_t, 0xa582a4);
+    if ((uint16_t)GAME_VAR(uint32_t, Selection_Count) == 0) return -1;
+    entry = &GAME_VAR(uint32_t, Selection_Cards);
     for (;;) {
-        if (CALL(sub_5afc10, i) == 0 && (*entry & 0xfff) != id) {
+        if (CALL(Selection_IsTaken, i) == 0 && (*entry & 0xfff) != id) {
             if (r == 0) return (int32_t)i;
             r--;
         }
-        g = GAME_VAR(uint32_t, 0xa585a4);
+        g = GAME_VAR(uint32_t, Selection_Count);
         i++;
         entry++;
         if (!((int32_t)i < (int32_t)(g & 0xffff))) break;

@@ -7,10 +7,10 @@ GAME_FN(0x592b00, CDECLCALL, uint32_t, sub_592b00, (uint32_t param_1, uint32_t p
     uint32_t shift = FIELD(uint8_t, param_1, 2) & 1;
 
     if (((bits >> shift) & 1) == 0) {
-        if (CALL(sub_5aa480) == 0) {
+        if (CALL(Pick_IsConfirmed) == 0) {
             return 0;
         }
     }
-    CALL(sub_592a90, param_1, param_2, param_3);
+    CALL(Effect_AddTarget, param_1, param_2, param_3);
     return 1;
 }

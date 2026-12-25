@@ -36,7 +36,7 @@ GAME_FN(0x574b80, CDECLCALL, void, sub_574b80, (uint32_t arg1, uint32_t arg2))
                     uint32_t ev2 = (((uint32_t)idx & 0xffu) << 8) | (arg2 & 0xffu);
                     uint32_t ev3 = (uint32_t)(*(const uint16_t *)(uintptr_t)(Place_Card + edi) & 0xfffu);
                     uint32_t ev4 = ((value & 0xffu) << 8) | 0x0du;
-                    CALL(Event_Post_5b9170, ev1, ev2, ev3, ev4);
+                    CALL(Event_Post, ev1, ev2, ev3, ev4);
                 }
                 return;
             }

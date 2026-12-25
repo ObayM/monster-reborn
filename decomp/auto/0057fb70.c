@@ -37,6 +37,6 @@ GAME_FN(0x57fb70, CDECLCALL, uint32_t, sub_57fb70, (uint8_t *p)) {
         return 0;
     }
 
-    uint32_t result = CALL(sub_569300, selector, 0x170);
+    uint32_t result = CALL(Deck_CountKind, selector, 0x170);
     return result != 0 ? 2 : 0;
 }

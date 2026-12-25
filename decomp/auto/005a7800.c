@@ -1,11 +1,10 @@
 #include "../decomp.h"
 
-/* searches the slot table for a usable slot of the given side, marks it, and advances the global scan index */
-GAME_FN(0x5a7800, CDECLCALL, uint32_t, sub_5a7800, (uint32_t param_1)) {
+GAME_FN(0x5a7800, CDECLCALL, uint32_t, Standby_JamBreedingMachine, (uint32_t param_1)) {
     uint32_t dat, c, side, side_off, field, idx, val, id, card;
     uint32_t *slotptr;
 
-    dat = GAME_VAR(uint32_t, 0xa57800);
+    dat = GAME_VAR(uint32_t, Duel_ListState);
     if ((dat & 0x7f00u) >= 0x500u)
         return 1;
 
@@ -15,7 +14,7 @@ GAME_FN(0x5a7800, CDECLCALL, uint32_t, sub_5a7800, (uint32_t param_1)) {
     *slotptr = side_off;
 
     for (;;) {
-        field = (GAME_VAR(uint32_t, 0xa57800) >> 8) & 0x7fu;
+        field = (GAME_VAR(uint32_t, Duel_ListState) >> 8) & 0x7fu;
         idx = field + 5u;
         val = FIELD(uint32_t, (uint8_t *)Place_Card, side_off + idx * 0x90u) & 0xfffu;
 
@@ -25,19 +24,19 @@ GAME_FN(0x5a7800, CDECLCALL, uint32_t, sub_5a7800, (uint32_t param_1)) {
             id = CALL(Card_FromKind, 0x783) & 0xfffu;
             card = id | (side << 12);
             *slotptr = card;
-            CALL(sub_578390, param_1, val, idx);
-            CALL(sub_5ada20, param_1, (uint32_t)slotptr, 1, 0, 1, 0, 0);
+            CALL(Event_ShowEffect, param_1, val, idx);
+            CALL(Summon_Special, param_1, (uint32_t)slotptr, 1, 0, 1, 0, 0);
 
-            dat = GAME_VAR(uint32_t, 0xa57800);
+            dat = GAME_VAR(uint32_t, Duel_ListState);
             c = (((dat & 0xff00u) + 0x100u) ^ dat) & 0x7f00u;
-            GAME_VAR(uint32_t, 0xa57800) = dat ^ c;
+            GAME_VAR(uint32_t, Duel_ListState) = dat ^ c;
             return 0;
         }
 
-        dat = GAME_VAR(uint32_t, 0xa57800);
+        dat = GAME_VAR(uint32_t, Duel_ListState);
         c = (((dat & 0xff00u) + 0x100u) ^ dat) & 0x7f00u;
-        GAME_VAR(uint32_t, 0xa57800) = dat ^ c;
-        if ((GAME_VAR(uint32_t, 0xa57800) & 0x7f00u) >= 0x500u)
+        GAME_VAR(uint32_t, Duel_ListState) = dat ^ c;
+        if ((GAME_VAR(uint32_t, Duel_ListState) & 0x7f00u) >= 0x500u)
             return 1;
     }
 }

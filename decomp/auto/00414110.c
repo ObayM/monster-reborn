@@ -70,7 +70,7 @@ GAME_FN(0x414110, THISCALL, void, sub_414110, (uint8_t *self)) {
                 }
             }
             if (flag) {
-                CALL(sub_5c03d0, 0x10000009, 0);
+                CALL(Sound_Play, 0x10000009, 0);
             }
         }
         {

@@ -2,7 +2,7 @@
 
 /* advances the per-player slot state machine based on the current input flags */
 GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
-    uint32_t a0 = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t a0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t uVar7 = (a0 & 0xffffu) >> 15;
     uint32_t uVar2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t w6 = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
@@ -13,20 +13,20 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
     uint8_t *slot = (uint8_t *)(Place_Card + uVar2 * 0x90u + uVar7 * 0xd44u);
 
     if ((FIELD(uint32_t, slot, 0) & 0xfffu) == 0) {
-        uint32_t f = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = f;
+        uint32_t f = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) = f;
         return f;
     }
 
-    uint32_t mode = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
+    uint32_t mode = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 
     if (mode == 0) {
         if (bit0 != 0) {
             CALL(sub_403dd0, uVar7);
         }
-        uint32_t f = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t f = GAME_VAR(uint32_t, Command_State);
         uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = nf;
+        GAME_VAR(uint32_t, Command_State) = nf;
         return nf;
     }
 
@@ -46,16 +46,16 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
         if (flagbit != 0) {
             CALL(Place_SetFlag, uVar7, uVar2, 1u, 1u);
         }
-        uint32_t f = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t f = GAME_VAR(uint32_t, Command_State);
         uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = nf;
+        GAME_VAR(uint32_t, Command_State) = nf;
         return nf;
     }
 
     if (mode == 2) {
         if (a7 != 0) {
-            uint32_t f = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-            GAME_VAR(uint32_t, 0xa558ac) = f;
+            uint32_t f = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+            GAME_VAR(uint32_t, Command_State) = f;
             return f;
         }
 
@@ -71,8 +71,8 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
             CALL(sub_56af90, uVar7, uVar2);
         }
 
-        uint32_t f = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = f;
+        uint32_t f = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) = f;
         return f;
     }
 

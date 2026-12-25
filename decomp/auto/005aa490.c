@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 static void NavMv_5aa490(uint32_t s, uint32_t t, uint32_t i) {
-    CALL(sub_5bdbd0, s, t, i);
-    CALL(Event_Dispatch, 0);
+    CALL(Cursor_Set, s, t, i);
+    CALL(Sound_PlayMenu, 0);
 }
 
 static uint32_t NavCount_5aa490(uint32_t s) {
@@ -60,20 +60,20 @@ static void NavA_5aa490(uint32_t s, uint32_t cur, uint32_t idx) {
     switch (cur) {
     case 0: NavMv_5aa490(s, 5, idx); break;
     case 5:
-        r = CALL(sub_5bf300, s, 5, idx, s, 0xb);
+        r = CALL(Cursor_FindNearest, s, 5, idx, s, 0xb);
         NavMv_5aa490(s, 0xb, r);
         break;
     case 10: NavMv_5aa490(s, 0xc, 0); break;
     case 0xb:
-        r = CALL(sub_5bf300, s, 0xb, idx, 1 - s, 0xb);
+        r = CALL(Cursor_FindNearest, s, 0xb, idx, 1 - s, 0xb);
         NavMv_5aa490(1 - s, 0xb, r);
         break;
     case 0xc:
-        r = CALL(sub_5bf300, s, 0xc, idx, s, 0xb);
+        r = CALL(Cursor_FindNearest, s, 0xc, idx, s, 0xb);
         NavMv_5aa490(s, 0xb, r);
         break;
     case 0xd:
-        r = CALL(sub_5bf300, s, 0xd, idx, s, 0xb);
+        r = CALL(Cursor_FindNearest, s, 0xd, idx, s, 0xb);
         NavMv_5aa490(s, 0xb, r);
         break;
     case 0xe: NavMv_5aa490(s, 0xd, 0); break;
@@ -89,7 +89,7 @@ static void NavB_5aa490(uint32_t s, uint32_t cur, uint32_t idx) {
     case 5: NavMv_5aa490(s, 0, idx); break;
     case 10: NavMv_5aa490(1 - s, 0xf, 0); break;
     case 0xb:
-        r = CALL(sub_5bf300, s, 0xb, idx, s, 5);
+        r = CALL(Cursor_FindNearest, s, 0xb, idx, s, 5);
         NavMv_5aa490(s, 5, r);
         break;
     case 0xc: NavMv_5aa490(s, 10, 0); break;
@@ -100,12 +100,11 @@ static void NavB_5aa490(uint32_t s, uint32_t cur, uint32_t idx) {
     }
 }
 
-/* menu cursor navigation / input handler */
-GAME_FN(0x5aa490, CDECLCALL, uint32_t, sub_5aa490, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, 0xa54e54);
-    uint32_t cur = GAME_VAR(uint32_t, 0xa55048);
-    uint32_t side = GAME_VAR(uint32_t, 0xa55044);
-    uint32_t idx = GAME_VAR(uint32_t, 0xa5504c);
+GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
+    uint32_t flags = GAME_VAR(uint32_t, Input_Pressed);
+    uint32_t cur = GAME_VAR(uint32_t, Cursor_Place);
+    uint32_t side = GAME_VAR(uint32_t, Cursor_Player);
+    uint32_t idx = GAME_VAR(uint32_t, Cursor_Index);
     uint32_t lc4;
     uint32_t local_8;
 
@@ -120,22 +119,22 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, sub_5aa490, (void)) {
     if (CALL(sub_44b980) == 0) {
         if (flags & 0x10000) {
             if (cur == 0xd) side ^= 1;
-            CALL(sub_5bdbd0, side, 0xd, 0);
+            CALL(Cursor_Set, side, 0xd, 0);
             return 0;
         }
         if (flags & 0x20000) {
             if (cur == 0xe) side ^= 1;
-            CALL(sub_5bdbd0, side, 0xe, 0);
+            CALL(Cursor_Set, side, 0xe, 0);
             return 0;
         }
         if (flags & 0x40000) {
             if (cur == 0xc) side ^= 1;
-            CALL(sub_5bdbd0, side, 0xc, 0);
+            CALL(Cursor_Set, side, 0xc, 0);
             return 0;
         }
         if (flags & 0x80000) {
             if (cur == 0xf) side ^= 1;
-            CALL(sub_5bdbd0, side, 0xf, 0);
+            CALL(Cursor_Set, side, 0xf, 0);
             return 0;
         }
     } else {
@@ -152,7 +151,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, sub_5aa490, (void)) {
             if (CALL(sub_479b30) != 0) local_8 += 0xc;
             r = CALL(Dialog_Text, (local_8 & 0xffff) + 0x9c4);
             CALL(sub_48dd00, 0, r);
-            CALL(sub_5bd090, 0xf006, (uint32_t)&local_8, 2);
+            CALL(Net_Send, 0xf006, (uint32_t)&local_8, 2);
         }
     }
 

@@ -53,7 +53,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xcc) = 0xffffffff;
     FIELD(uint32_t, self, 0xd8) = 0xffffffff;
     FIELD(uint8_t, self, 0xdc) = 0;
-    CALL(sub_5c03d0, 0x20000002, 0xf);
+    CALL(Sound_Play, 0x20000002, 0xf);
 
     {
         int ok = 0;

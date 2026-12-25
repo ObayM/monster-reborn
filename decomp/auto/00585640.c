@@ -15,7 +15,7 @@ GAME_FN(0x585640, CDECLCALL, uint16_t, sub_585640, (Item_585640 *item)) {
 
     if (item->flags & 4) return 0;
 
-    mode = GAME_VAR(uint8_t, 0xa55c8a);
+    mode = GAME_VAR(uint8_t, Ask_RunStep);
     if (mode == 0x7e) {
         uint32_t entry = CALL(Table_GetEntry);
         uint32_t idx = (uint32_t)(*(uint16_t *)entry) & 0xfff;
@@ -27,7 +27,7 @@ GAME_FN(0x585640, CDECLCALL, uint16_t, sub_585640, (Item_585640 *item)) {
     if (mode == 0x7f) {
         id = CALL(Card_Kind, (uint32_t)item->w0) & 0xffff;
         bit = item->w2 & 1;
-        CALL(sub_40c940, bit, 6, id, 0);
+        CALL(Selection_Open, bit, 6, id, 0);
         return 0x7e;
     }
     if (mode == 0x80) {
@@ -38,10 +38,10 @@ GAME_FN(0x585640, CDECLCALL, uint16_t, sub_585640, (Item_585640 *item)) {
         if (tbl == 0) return 0;
         b = GAME_VAR(uint8_t, Duel_Seats);
         if (((((uint32_t)(b >> 1) & 3) >> bit) & 1) != 0) {
-            CALL(sub_5af5a0, bit, (uint32_t)item->w0, 0);
+            CALL(Cpu_PickCard, bit, (uint32_t)item->w0, 0);
             return 0x7e;
         }
-        CALL(sub_5bf800, 0x1b);
+        CALL(Dialog_SetText, 0x1b);
         return 0x7f;
     }
     return 0;

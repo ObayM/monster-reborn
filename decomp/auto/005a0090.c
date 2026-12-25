@@ -1,11 +1,10 @@
 #include "../decomp.h"
 
-/* if helper returns 0, clear flag bit in 0xa57804, low byte of 0xa57808, and word at 0xa57806 */
-GAME_FN(0x5a0090, CDECLCALL, void, sub_5a0090, (void)) {
-    uint32_t r = CALL(sub_5a00c0);
+GAME_FN(0x5a0090, CDECLCALL, void, Menu_Refresh, (void)) {
+    uint32_t r = CALL(Menu_FillForCursor);
     if (r == 0) {
-        GAME_VAR(uint16_t, 0xa57804) &= 0xfffe;
-        GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
-        GAME_VAR(uint16_t, 0xa57806) = 0;
+        GAME_VAR(uint16_t, Menu_State) &= 0xfffe;
+        GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
+        GAME_VAR(uint16_t, Menu_Actions) = 0;
     }
 }

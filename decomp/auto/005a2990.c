@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
-/* advances the card-event phase state machine and dispatches its current state */
-GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
+/* takes the life points, asks about Kuriboh in the hand first */
+GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
 {
-    uint32_t flags40 = GAME_VAR(uint32_t, 0xa57840);
+    uint32_t flags40 = GAME_VAR(uint32_t, Battle_State);
     uint32_t off = p << 4;
-    uint8_t *recP = (uint8_t *)(0x00a57844u + off);
+    uint8_t *recP = (uint8_t *)(Battle_Fighters + off);
     uint8_t *recOpp = (uint8_t *)(0x00a57854u - off);
     uint32_t bit1 = (flags40 >> 1) & 1u;
-    uint32_t st = (uint32_t)GAME_VAR(uint16_t, 0xa577fc) & 0xffu;
+    uint32_t st = (uint32_t)GAME_VAR(uint16_t, Duel_PhaseStep) & 0xffu;
 
     if (st > 0x0bu) {
         return 1;
@@ -81,8 +81,8 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                                        0x340u);
 
                         if (CALL(Card_TryPlay, (uint32_t)pkt, 0) != 0) {
-                            uint16_t old = GAME_VAR(uint16_t, 0xa577fc);
-                            GAME_VAR(uint16_t, 0xa577fc) =
+                            uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
+                            GAME_VAR(uint16_t, Duel_PhaseStep) =
                                 (uint16_t)(((uint32_t)old & 0xff0au) | 0x0au);
                             return 0;
                         }
@@ -101,30 +101,30 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
     case 1: {
         uint32_t a1, a2;
 
-        CALL(sub_579810);
+        CALL(Trigger_Hold);
 
         a1 = (((uint32_t)FIELD(uint8_t, recP, 0) >> 6) & 1u) ^ p;
         a2 = FIELD(uint32_t, recP, 0x0c);
-        CALL(sub_578540, a1, a2, (uint32_t)recOpp, (uint32_t)recP);
+        CALL(Battle_DealDamage, a1, a2, (uint32_t)recOpp, (uint32_t)recP);
 
         a1 = (((uint32_t)FIELD(uint8_t, recOpp, 0) >> 6) & 1u) ^ bit1;
         a2 = FIELD(uint32_t, recOpp, 0x0c);
-        CALL(sub_578540, a1, a2, (uint32_t)recP, (uint32_t)recOpp);
+        CALL(Battle_DealDamage, a1, a2, (uint32_t)recP, (uint32_t)recOpp);
 
-        CALL(sub_579890);
+        CALL(Trigger_Release);
         break;
     }
 
     case 2:
-        CALL(sub_59d090);
+        CALL(Field_RunOrichalcosShunoros);
         break;
 
     case 10:
-        CALL(sub_5bcf40, bit1, 0x39u);
+        CALL(Question_YesNo, bit1, 0x39u);
         break;
 
     case 11: {
-        if (GAME_VAR(uint16_t, 0xa57822) != 0) {
+        if (GAME_VAR(uint16_t, Question_Result) != 0) {
             uint32_t row = bit1 & 1u;
             uint32_t rowOff = row * 0xd44u;
             uint8_t *countPtr = (uint8_t *)(Player_HandCount + rowOff);
@@ -154,11 +154,11 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                         uint32_t value = bit12 + top * 2u;
                         uint32_t ev = bit1 ? 0x80eau : 0x00eau;
 
-                        CALL(Event_PostCardEvent, bit1, 0x0bu, id, value);
+                        CALL(Event_ShowEffectAt, bit1, 0x0bu, id, value);
                         FIELD(uint32_t, recOpp, 0x0c) = 0;
-                        CALL(Event_Post_5b9170, ev, 0, 0, 0);
-                        CALL(sub_575a10, bit1, i);
-                        CALL(sub_59d040, bit1);
+                        CALL(Event_Post, ev, 0, 0, 0);
+                        CALL(Hand_Use, bit1, i);
+                        CALL(Player_PayChainEnergy, bit1);
                         break;
                     }
 
@@ -171,8 +171,8 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
             }
         }
         {
-            uint16_t old = GAME_VAR(uint16_t, 0xa577fc);
-            GAME_VAR(uint16_t, 0xa577fc) =
+            uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
+            GAME_VAR(uint16_t, Duel_PhaseStep) =
                 (uint16_t)(((uint32_t)old & 0xff01u) | 1u);
         }
         return 0;
@@ -183,8 +183,8 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
     }
 
     {
-        uint16_t old = GAME_VAR(uint16_t, 0xa577fc);
-        GAME_VAR(uint16_t, 0xa577fc) =
+        uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
+        GAME_VAR(uint16_t, Duel_PhaseStep) =
             (uint16_t)(((uint32_t)old & 0xff00u) |
                        ((((uint32_t)old) + 1u) & 0xffu));
         return 0;

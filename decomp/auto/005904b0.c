@@ -15,7 +15,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
         return 0;
     }
 
-    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7a:
         CALL(Event_Post_Flag,
                    (uint32_t)(self->flag & 1),
@@ -32,14 +32,14 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
         GAME_VAR(uint8_t, 0xa55c8b) = b;
         uint32_t side = self->flag & 1;
         p = CALL(Table_GetEntry);
-        CALL(sub_5adb10, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);
+        CALL(Summon_SpecialAsk, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);
         return 0x7a;
     }
 
     case 0x7d: {
         uint32_t v;
         v = CALL(Card_Kind, (uint32_t)self->value);
-        CALL(sub_40c940, (uint32_t)(self->flag & 1), 6, v & 0xffff, 0);
+        CALL(Selection_Open, (uint32_t)(self->flag & 1), 6, v & 0xffff, 0);
         return 0x7c;
     }
 
@@ -56,13 +56,13 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
                     f = (uint32_t)(self->flag & 1);
                     g = GAME_VAR(uint32_t, Duel_Seats);
                     if (((((g >> 1) & 3) >> f) & 1) != 0) {
-                        CALL(sub_5af5a0,
+                        CALL(Cpu_PickCard,
                                    (uint32_t)(self->flag & 1),
                                    (uint32_t)self->value,
                                    0);
                         return 0x7c;
                     }
-                    CALL(sub_5bf800, 0x1a);
+                    CALL(Dialog_SetText, 0x1a);
                     return 0x7d;
                 }
             }

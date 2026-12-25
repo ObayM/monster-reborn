@@ -64,7 +64,7 @@ GAME_FN(0x577280, CDECLCALL, void, sub_577280, (uint32_t *param_1, uint32_t para
             uint32_t f8c = *(uint32_t *)(e + 0x8c);
             uint32_t f6 = *(uint8_t *)(e + 6);
             if ((((f6 >> 1) & ~(f8c >> 5) & ~(f8c >> 1)) & 1u) != 0) {
-                uint32_t r = CALL(sub_56b250, p, sl);
+                uint32_t r = CALL(Place_FindEquipped, p, sl);
                 if ((r & 0xffffu) != 0xffffu) {
                     uint32_t rp = r & 0xffu;
                     uint32_t rs = (r >> 8) & 0xffu;
@@ -91,7 +91,7 @@ LAB_57755e:
                 doEvent = (GAME_VAR(uint32_t, 0x00a577f0) & bit) != 0;
             }
             if (doEvent) {
-                CALL(Event_Post_5b9170, (param_2 != 0 ? 0x8000u : 0u) | 0x11u, 0, 0, 0);
+                CALL(Event_Post, (param_2 != 0 ? 0x8000u : 0u) | 0x11u, 0, 0, 0);
                 if ((CALL(Card_Kind, id) & 0xffffu) == 0x14du) {
                     uint32_t p, i;
                     for (p = 0; p < 2; p++) {

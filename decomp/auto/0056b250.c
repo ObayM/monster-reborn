@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Searches two 5-slot banks for an entry matching the encoded pair, returning (slot << 8) | bank or 0xffff. */
-GAME_FN(0x56b250, CDECLCALL, uint32_t, sub_56b250, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56b250, CDECLCALL, uint32_t, Place_FindEquipped, (uint32_t param_1, uint32_t param_2)) {
     uint32_t gate = Place_Card + param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
     if ((*(volatile uint32_t *)gate & 0xfffu) == 0) {
         return (param_2 & 0xffff0000u) | 0xffffu;

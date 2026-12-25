@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* builds a 20-byte zeroed record with a 16-bit value and a 1-bit flag, then passes it to sub_576960 */
-GAME_FN(0x5777f0, CDECLCALL, uint32_t, sub_5777f0, (uint32_t flag, uint32_t value, uint32_t arg)) {
+/* the cards in the places of the mask (16 bits per player), destroyed by this player's card */
+GAME_FN(0x5777f0, CDECLCALL, uint32_t, Field_Destroy, (uint32_t flag, uint32_t value, uint32_t arg)) {
     volatile uint8_t buf[0x14];
     FIELD(uint32_t, buf, 4) = 0;
     FIELD(uint16_t, buf, 0) = (uint16_t)value;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts entries in one player slot whose Bits lookup result is below 0x15 */
-GAME_FN(0x56cdc0, CDECLCALL, int32_t, sub_56cdc0, (uint32_t param_1)) {
+GAME_FN(0x56cdc0, CDECLCALL, int32_t, Grave_CountMonsters, (uint32_t param_1)) {
     uint32_t idx = param_1 & 1;
     uint32_t stride = idx * 3396u; /* 0xd44 */
     uint32_t count = *(volatile uint8_t *)(Player_GraveCount + stride);

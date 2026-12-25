@@ -11,7 +11,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
     if ((FIELD(uint8_t, param, 4) & 4) != 0)
         return 0;
 
-    mode = GAME_VAR(uint8_t, 0xa55c8a);
+    mode = GAME_VAR(uint8_t, Ask_RunStep);
     table = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
 
     if (mode == 0x7f) {
@@ -35,7 +35,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
 
         if (count > 0) {
             uint32_t side = 1u - (FIELD(uint8_t, param, 2) & 1u);
-            CALL(sub_5784e0, side, (int32_t)(count * 500u));
+            CALL(Player_TakeDamage, side, (int32_t)(count * 500u));
         }
         return 0;
     }

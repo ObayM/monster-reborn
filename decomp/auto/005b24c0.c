@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether some stat threshold is beaten by any of 5 entries of the other table */
-GAME_FN(0x5b24c0, CDECLCALL, uint32_t, sub_5b24c0, (uint32_t param_1)) {
+GAME_FN(0x5b24c0, CDECLCALL, uint32_t, Cpu_WantsTwoProngedAttack, (uint32_t param_1)) {
     uint32_t best = 0;
     uint32_t i;
 

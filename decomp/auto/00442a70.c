@@ -122,5 +122,5 @@ success:
     fn = *(uint32_t *)(uintptr_t)(vtbl + 0x18u);
     CALL_THIS(fn, arg2);
 
-    CALL(Event_Dispatch, 1);
+    CALL(Sound_PlayMenu, 1);
 }

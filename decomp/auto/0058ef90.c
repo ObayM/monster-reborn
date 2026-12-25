@@ -4,27 +4,27 @@
 GAME_FN(0x58ef90, CDECLCALL, uint16_t, Effect_58ef90, (uint8_t *card)) {
 #define PLAYER (card[2] & 1)
     if (card[4] & 4) return 0;
-    uint32_t state = GAME_VAR(uint16_t, 0xa55c8a);
+    uint32_t state = GAME_VAR(uint16_t, Ask_RunStep);
     switch (state & 0xff) {
     case 0x80: {
         if (CALL(sub_583470, card, 0, 0) == 0) return 0;
-        uint32_t target = CALL(sub_583440, card, 0), player = target & 0xff, place = target >> 8 & 0xff;
+        uint32_t target = CALL(Effect_GetTarget, card, 0), player = target & 0xff, place = target >> 8 & 0xff;
         if (CALL(sub_583510, card, player, place) == 0 || CALL(sub_577a60, card, player, place) == 0) return 0;
-        GAME_VAR(uint16_t, 0xa55c8c) &= 0xff00;
-        GAME_VAR(uint16_t, 0xa55c8a) = GAME_VAR(uint8_t, Player_HandCount + PLAYER * 0xd44) << 8 | GAME_VAR(uint8_t, 0xa55c8a);
+        GAME_VAR(uint16_t, Ask_CostStep) &= 0xff00;
+        GAME_VAR(uint16_t, Ask_RunStep) = GAME_VAR(uint8_t, Player_HandCount + PLAYER * 0xd44) << 8 | GAME_VAR(uint8_t, Ask_RunStep);
         return 0x7f;
     }
     case 0x7f: {
         uint32_t player = PLAYER;
         if (GAME_VAR(uint8_t, Player_HandCount + player * 0xd44) == 0) return 0x7e;
         if ((GAME_VAR(uint32_t, Player_Hand + player * 0xd44) >> 12 & 1) != player)
-            GAME_VAR(uint16_t, 0xa55c8c) = (GAME_VAR(uint16_t, 0xa55c8c) & 0xff01) | 1;
+            GAME_VAR(uint16_t, Ask_CostStep) = (GAME_VAR(uint16_t, Ask_CostStep) & 0xff01) | 1;
         CALL(sub_5758a0, PLAYER, 0, 1);
         return 0x7f;
     }
     case 0x7e:
-        CALL(Event_Post_5b9170, (FIELD(uint16_t, card, 2) & 1) << 15 | 0x60, 1, 0, 0);
-        if (GAME_VAR(uint8_t, 0xa55c8c) != 0) CALL(Event_Post_5b9170, (PLAYER ^ 1) << 15 | 0x60, 1, 0, 0);
+        CALL(Event_Post, (FIELD(uint16_t, card, 2) & 1) << 15 | 0x60, 1, 0, 0);
+        if (GAME_VAR(uint8_t, Ask_CostStep) != 0) CALL(Event_Post, (PLAYER ^ 1) << 15 | 0x60, 1, 0, 0);
         return 0x7d;
     case 0x7d:
         CALL(sub_578b60, PLAYER, state >> 8);

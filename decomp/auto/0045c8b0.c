@@ -17,8 +17,8 @@ GAME_FN(0x45c8b0, CDECLCALL, void, sub_45c8b0, (void)) {
     uint32_t countPtr = 0x5f32c8u;
     uint32_t arrPtr = 0x5f32acu;
 
-    if (GAME_VAR(uint32_t, 0x5f2fdc) != 0) {
-        uint16_t *p = (uint16_t *)CALL(GetField24_418b50, GAME_VAR(uint32_t, 0x5f2fdc), frame);
+    if (GAME_VAR(uint32_t, Cursor_CardObject) != 0) {
+        uint16_t *p = (uint16_t *)CALL(GetField24_418b50, GAME_VAR(uint32_t, Cursor_CardObject), frame);
         uint16_t v = *p;
         if ((v & 0x3e) == 0x16) {
             sel = (uint32_t)v & 1u;

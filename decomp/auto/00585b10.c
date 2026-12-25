@@ -15,30 +15,30 @@ GAME_FN(0x585b10, CDECLCALL, uint16_t, sub_585b10, (uint32_t param_1)) {
         return 0;
     }
 
-    v = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
+    v = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
     if (v == 0x7e) {
-        if (GAME_VAR(uint16_t, 0xa558b4) == 0) {
+        if (GAME_VAR(uint16_t, Dialog_Answer) == 0) {
             return 0;
         }
-        if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) != 0) {
+        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
             return 0x80;
         }
-        if (CALL(sub_5aa440, 1) == 0) {
+        if (CALL(Pick_ClickedOn, 1) == 0) {
             return 0x7e;
         }
-        if (CALL(sub_5aa480) == 0) {
+        if (CALL(Pick_IsConfirmed) == 0) {
             return 0x7e;
         }
         CALL(sub_5758a0, ((uint32_t)*(uint8_t *)(param_1 + 2) & 1),
-                   GAME_VAR(uint32_t, 0xa5504c), 0);
+                   GAME_VAR(uint32_t, Cursor_Index), 0);
         return 0x80;
     }
     if (v == 0x80) {
         if (*(uint8_t *)(Player_HandCount + bit * 0xd44) == 0) {
             return 0;
         }
-        CALL(sub_5bf800, 0x1e);
-        CALL(SetGlobalPair_5bf9a0, 1, 0);
+        CALL(Dialog_SetText, 0x1e);
+        CALL(Dialog_SetKind, 1, 0);
         return 0x7e;
     }
     return 0;

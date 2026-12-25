@@ -55,7 +55,7 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     while ((int32_t)i < n) {
         uint16_t w = *(const uint16_t *)((const uint8_t *)self + 0x20 + i * 4);
         uint32_t arg = ((uint32_t)n & 0xffff0000u) | (uint32_t)w;
-        CALL(sub_5be830, arg);
+        CALL(Trunk_AddCard, arg);
         n = self->count;
         i++;
     }

@@ -2,20 +2,20 @@
 
 /* advances a 7-bit frame counter and feeds either display-restraint or centered geometry to the renderer sub-object */
 GAME_FN(0x40b850, CDECLCALL, void, sub_40b850, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t flags = GAME_VAR(uint32_t, Command_State);
     if (flags & 0x7f) {
         uint32_t obj = *(uint32_t *)(GAME_VAR(uint32_t, 0x5f3280) + 0x133c);
         uint32_t vtbl = *(uint32_t *)obj;
         uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), obj);
         if ((r & 0xff) == 0) {
-            uint32_t f = GAME_VAR(uint32_t, 0xa558ac);
-            GAME_VAR(uint32_t, 0xa558ac) = f & 0xffffbfff;
+            uint32_t f = GAME_VAR(uint32_t, Command_State);
+            GAME_VAR(uint32_t, Command_State) = f & 0xffffbfff;
         }
         return;
     }
-    GAME_VAR(uint32_t, 0xa558ac) = flags ^ (((flags + 1) ^ flags) & 0x7f);
+    GAME_VAR(uint32_t, Command_State) = flags ^ (((flags + 1) ^ flags) & 0x7f);
 
-    uint32_t g = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t g = GAME_VAR(uint32_t, Event_Current);
     uint32_t h = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t sub = *(uint32_t *)(GAME_VAR(uint32_t, 0x5f3280) + 0x133c) + 0x224;
     uint8_t *sp = (uint8_t *)guest_frame();

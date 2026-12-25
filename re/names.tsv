@@ -62,9 +62,14 @@ fn	0040c850	UninitCopy16_40c850
 fn	0040c890	Array_ForEach16	
 fn	0040c8c0	ListNode_Link_40c8c0	
 fn	0040c910	InitFlag_40c910	
+fn	0040c940	Selection_Open	
 fn	0040ca70	Game_CheckObj1308	
+fn	0040caa0	Selection_Pick	
 fn	0040cab0	Table_GetEntry	
+fn	0040cc60	Selection_SetNumber	
+fn	0040cc90	Selection_GetNumber	
 fn	0040ccb0	FindEntryByHighByte_40ccb0	
+fn	0040cdb0	Command_ShowCardMove	
 fn	0040dd30	Node_Link	
 fn	0040dd80	SetByte_48	
 fn	0040dd90	Obj_DeletingDtor_40dd90	
@@ -296,6 +301,7 @@ fn	00443970	StrEntry_CopyFromSlot
 fn	00443aa0	NetworkMessage_443aa0	
 fn	00443e10	Object_SetVtable_443e10	
 fn	00443e20	Object_ResetOrFree	
+fn	00443e40	Net_SendPacket	
 fn	00443e60	SendPacket_443e60	
 fn	00443f80	SharedRef_PopAndCopy	
 fn	00444140	Buffer_GetCopy	
@@ -384,7 +390,7 @@ fn	0044ee10	Vector_Size
 fn	0044eeb0	DwordRangeCopy_44eeb0	
 fn	0044eee0	FillDwords_44eee0	
 fn	0044ef10	StaticInit_44ef10	
-fn	0044ef40	Event_Dispatch	
+fn	0044ef40	Sound_PlayMenu	
 fn	0044efd0	DuelEffect_Ctor	
 fn	0044f220	Obj_ScalarDeletingDtor_44f220	
 fn	0044fcc0	EffectSummonCtor_44fcc0	
@@ -477,6 +483,7 @@ fn	0045e0b0	TreeIter_Decrement
 fn	0045e170	Map_LowerBound_45e170	
 fn	0045e1c0	Map_UpperBound_45e1c0	
 fn	0045e210	Register_45e210	
+fn	0045e240	Hint_Set	
 fn	0045e640	RegisterCallback_45e640	
 fn	0045e670	Janken_Init	
 fn	0045f0f0	Scene_DrawStrip	
@@ -1162,6 +1169,7 @@ fn	00547900	SetValue_547900
 fn	005479a0	Object_ForwardVirtual3	
 fn	00547bb0	Get_Field210	
 fn	00547ca0	SetValue_547ca0	
+fn	00547ce0	Duel_CanViewAll	
 fn	00547cf0	Joystick_Init	
 fn	00547e60	Joystick_Poll	
 fn	005480c0	Cleanup_5480c0	
@@ -1394,7 +1402,7 @@ fn	005674e0	Card_SameName	Harpie Lady and Cyber Harpie Lady count as one, and so
 fn	005675c0	CopyWord_5675c0	
 fn	005675d0	SwapDwords_5675d0	
 fn	005675f0	Card_IsToon	
-fn	00567620	Card_IsSpecial_567620	
+fn	00567620	Card_HasFlipEffect	
 fn	00567990	Card_IsEffectMonster	
 fn	00567a00	Card_IsSpecialSummonOnly	
 fn	00567ad0	Card_IsFusion	
@@ -1406,6 +1414,7 @@ fn	005682d0	Card_IsSpecialId_5682d0
 fn	00568310	Card_IsInSet	
 fn	005683f0	Card_CheckIdSet	
 fn	00568580	Card_IsSpecialId_568580	
+fn	005685c0	Card_IsUnplayable	
 fn	005687d0	Card_FindLocation	
 fn	00568b90	Card_GetMappedValue	
 fn	00568c00	Stack_Push	
@@ -1415,6 +1424,7 @@ fn	00568fa0	Table_FindAndCopy
 fn	00569010	List_RemoveAt	
 fn	005690d0	Table_FindAndRemove	
 fn	00569200	Array_RemoveMatch	
+fn	00569300	Deck_CountKind	
 fn	005695e0	Place_RemoveLink	
 fn	00569660	Terrain_FromKind	1 to 14, which terrain a field spell makes
 fn	00569720	Field_FindFaceUpSpell	
@@ -1456,14 +1466,17 @@ fn	0056a780	Field_HasActiveToon
 fn	0056a810	Field_LetsDrillagoPass	
 fn	0056a880	Field_CountFaceUpSpells	
 fn	0056a8e0	Grave_CountType	
-fn	0056a960	Field_CountMatching	
+fn	0056a960	Field_CountSetReadyIn	
+fn	0056a9e0	Field_FindSetReady	
+fn	0056aa50	Field_CountSetReady	face-down spells and traps that may be used, of one kind or all
 fn	0056aa70	Field_CountSameName	
 fn	0056b220	Terrain_Is	
+fn	0056b250	Place_FindEquipped	
 fn	0056b360	UnitTable_ReplaceId	
 fn	0056b440	Card_IsProhibited	named by Prohibition
 fn	0056b5a0	Monster_CanChangePosition	
 fn	0056b730	Monster_CanAttack	
-fn	0056b7d0	Card_CanActivate	
+fn	0056b7d0	Monster_MayAttack	nothing on the field holds it back
 fn	0056bce0	Race_IsForbidden	by The Regulation of Tribe
 fn	0056bd80	Monster_CanFight	whether the first one may attack the second one
 fn	0056bf20	Monster_CanHitPlayer	
@@ -1478,14 +1491,16 @@ fn	0056c7c0	Table_RemoveAt
 fn	0056cbd0	Grave_CountKind	
 fn	0056cc50	Array_RemoveAt	
 fn	0056cd20	Table_Lookup_56cd20	
+fn	0056cdc0	Grave_CountMonsters	
+fn	0056ce40	Banished_CountMonsters	
 fn	0056d010	EntryList_RemoveMatch	
 fn	0056d100	Table_FindMatch	
 fn	0056d190	List_RemoveEmpty	
-fn	0056d2c0	Player_CountCardsWithId_56d2c0	
+fn	0056d2c0	Hand_CountKind	
 fn	0056d340	Hand_FindKind	
 fn	0056d3c0	Player_GetFlagBit3	
 fn	0056d460	Player_ShuffleWords	
-fn	0056d560	Table_Lookup_56d560	
+fn	0056d560	Place_FindAbsorbed	what Relinquished holds
 fn	0056d740	Place_CountAffecting	
 fn	0056d790	Place_CountAttached	how many cards of this kind on the table work on this one
 fn	0056d8d0	Place_CountAttachedBy	
@@ -1517,7 +1532,8 @@ fn	00570a70	Player_CanNormalSummon
 fn	00570ac0	Player_CanSetMonster	
 fn	00570af0	Player_CanSpecialSummonTokens	
 fn	00570b40	Player_CanSpecialSummon	
-fn	00570be0	Field_FindSlot	
+fn	00570be0	Hand_IsParasite	put there by Parasite Paracide, can't be discarded
+fn	00570c70	Player_FindStolenCard	taken with Graverobber
 fn	00570cf0	Command_570cf0	
 fn	00570dd0	Command_570dd0	
 fn	00570df0	Command_570df0	
@@ -1578,25 +1594,45 @@ fn	005740e0	Command_5740e0
 fn	00574230	Command_574230	
 fn	005747e0	Event_Post_Flag	
 fn	00574810	Message6_574810	
+fn	00574900	Place_PostMarkDrop	
 fn	00574960	Event_PostFlag	
 fn	00574ac0	Send_574ac0	
+fn	00575190	Monster_SwitchPositionBy	
+fn	00575210	Monster_SwitchPosition	
 fn	00575800	Event_PostValidatedPair	
+fn	00575970	Hand_Discard	
+fn	005759a0	Hand_Remove	
+fn	00575a10	Hand_Use	costs 2000 when the card was taken with Graverobber
+fn	00575a80	Card_Banish	
 fn	00575e80	HandToDeck_575e80	
 fn	00576050	CardBank_FindAndPost	
 fn	00576200	Card_CanPlay	
-fn	00577880	BitFlag_Test	
+fn	005777f0	Field_Destroy	the cards in the places of the mask (16 bits per player), destroyed by this player's card
+fn	00577840	Place_Destroy	
+fn	00577880	Place_DestroyBy	
 fn	00577ac0	Check_577ac0	
-fn	00577b30	CheckFlag_577b30	
+fn	00577b30	Place_Tribute	
 fn	00577b90	BitTest_577b90	
 fn	00577c60	Flag_HasBit	
 fn	00577ca0	Check_577ca0	
 fn	00578250	DestroyFighter_578250	
-fn	005783c0	Event_PostCardEvent	
-fn	005784a0	Message43_5784a0	
+fn	00578390	Event_ShowEffect	
+fn	005783c0	Event_ShowEffectAt	
+fn	00578400	Event_ShowCard	
+fn	00578430	Event_ShowFlip	
+fn	00578460	Player_PayLife	
+fn	005784a0	Player_LoseLife	
+fn	005784e0	Player_TakeDamage	
+fn	00578540	Battle_DealDamage	
+fn	005787f0	Player_GainLife	
 fn	00578b80	Event_Post_578b80	
 fn	00579790	Dispatch_579790	
-fn	00579930	Player_SetFlagBit_579930	
-fn	00579990	Flags_CheckAndUpdate	
+fn	005797c0	Player_DropMark	
+fn	00579810	Trigger_Hold	
+fn	00579890	Trigger_Release	
+fn	005798f0	Duel_ChangeFlag	
+fn	00579930	Player_ChangeFlag	
+fn	00579990	Place_ChangeFlag	
 fn	00579a00	Unit_CheckAttack	
 fn	0057a470	Pair_Check	
 fn	0057a6e0	CheckCardCondition_57a6e0	
@@ -1612,9 +1648,19 @@ fn	0057c6a0	Effect_57c6a0
 fn	0057cb50	Effect_57cb50	
 fn	0057ce80	StateMachine_57ce80	
 fn	0057d560	Card_TestState	
+fn	0057e0c0	Card_SpellSpeed	
+fn	0057e160	Effect_CanUseAt	
+fn	0057e220	Effect_CanUseInHand	
+fn	0057e2b0	Chain_CanUseAt	
+fn	0057e3c0	Chain_CanUseInHand	
+fn	0057e490	Effect_CanUseFaceUp	
+fn	0057e650	Effect_CanUseSet	from the hand or a face-down place
 fn	0057e880	Card_CheckUsable	
 fn	0057ea00	CheckEntry_57ea00	
 fn	0057eac0	Card_TryPlay	
+fn	0057ee80	Effect_CanQueue	
+fn	0057ef90	Player_HasChainable	
+fn	0057f130	Hand_HasEnough	that many cards besides one, to discard
 fn	0057f240	Check_57f240	
 fn	0057f610	IsFlagSet_57f610	
 fn	0057f7b0	Card_IsSelectable	
@@ -1653,6 +1699,7 @@ fn	00582990	Check_582990
 fn	00582e60	Check_582e60	
 fn	005830b0	CardSel_Check	
 fn	00583240	CheckState_583240	
+fn	00583440	Effect_GetTarget	
 fn	005835f0	Effect_5835f0	
 fn	00583be0	Effect_583be0	
 fn	00583d20	ScriptCmd_Exec	
@@ -1704,6 +1751,8 @@ fn	00590b60	Effect_590b60
 fn	00592040	CardIdMatchesList_592040	
 fn	005920d0	ZoneList_Remove	
 fn	005921c0	ScriptOpcode_5921c0	
+fn	005929d0	Hint_WrongTarget	
+fn	00592a90	Effect_AddTarget	
 fn	00592b50	EntryList_Contains	
 fn	00592bb0	Card_ShowMessage	
 fn	005938d0	StateStep_5938d0	
@@ -1718,7 +1767,10 @@ fn	00596be0	Card_ProcessState
 fn	00597030	Ask_597030	
 fn	00597270	Card_RunStateAction	
 fn	00597e90	StateMachine_Step_597e90	
-fn	005986a0	PickTarget_5986a0	
+fn	00598590	Trigger_Post	something happened that cards may answer to
+fn	005986a0	Chain_Ask	asks whether to chain a card to the one just played, lets the player pick it and puts it on the chain. 1 when it's over
+fn	00598b50	Card_IsLasting	continuous and equip cards, they only work while they're out
+fn	00598c40	Card_IsNegated	
 fn	00598ed0	Card_FindSlotById	
 fn	00598f30	Side_HasMatchingCard	
 fn	00598ff0	Table_SumLookup	
@@ -1726,128 +1778,433 @@ fn	00599570	SubsetSum_Check
 fn	00599840	GetHighByte_a55c8a	
 fn	00599e30	Selection_Build	
 fn	0059c8d0	Tile_Setup	
+fn	0059cb10	Field_RunJenis	500 life for each one out when a monster is summoned
 fn	0059ccf0	CheckFlags_PostEvent	
+fn	0059ce90	Field_RunMagicThorn	
+fn	0059d040	Player_PayChainEnergy	
+fn	0059d090	Field_RunOrichalcosShunoros	
+fn	0059d240	Field_RunForcedRequisition	
 fn	0059d370	Card_DispatchEvent	
-fn	0059dbe0	Card_FindIndex	
-fn	0059dc50	Card_DispatchHandler	
-fn	0059dd20	Card_TestCallbacks	
-fn	0059de30	Card_InvokeHandler	
-fn	0059de70	Card_Dispatch_59de70	
-fn	0059deb0	Card_Dispatch_59deb0	
-fn	0059def0	Card_GetCategory	
+fn	0059dbe0	Effect_Find	
+fn	0059dc50	Effect_IsTarget	
+fn	0059dca0	Effect_CountTargets	
+fn	0059dd20	Effect_CountTargetsOf	
+fn	0059dd90	Effect_CanActivate	
+fn	0059de30	Effect_AskCost	
+fn	0059de70	Effect_AskTarget	
+fn	0059deb0	Effect_Run	
+fn	0059def0	Card_GraveSummonCost	how many monsters from the graveyard this one takes to be summoned
 fn	0059df40	Duel_StateStep	
-fn	0059ff90	Table_FindKey	
-fn	005a0530	Duel_GetCardActionFlags	
-fn	005a1e50	AfterFight_5a1e50	
-fn	005a2990	CardEventStep_5a2990	
-fn	005a41c0	StateMachine_Step_5a41c0	
-fn	005a4560	Board_ScanActivated	
-fn	005a59b0	State_Process	
-fn	005a5a40	StateMachine_5a5a40	
-fn	005a5ce0	Dice_5a5ce0	
-fn	005a6760	sub_5A6760	
-fn	005a7100	AskReturn_5a7100	
-fn	005a7e50	AskEach_5a7e50	
-fn	005a8090	Upkeep_5a8090	
-fn	005a8b00	Ask_5a8b00	
-fn	005a8be0	Ask_5a8be0	
-fn	005a8c90	Ask_5a8c90	
-fn	005a8d70	Update_5a8d70	
-fn	005aab90	Card_CheckPlayable_5aab90	
-fn	005aae00	CanActivate_5aae00	
-fn	005ab7a0	Card_IsSpecialId_5ab7a0	
-fn	005ab820	RunAction_5ab820	
-fn	005acf10	StateMachine_Step_5acf10	
-fn	005ad210	StateStep_5ad210	
-fn	005ad350	Duel_StepState	
-fn	005add60	Slot_CallGuarded	
-fn	005ae8f0	InList_5ae8f0	
-fn	005aef10	Check_5aef10	
-fn	005af1d0	SelectBestEntry_5af1d0	
-fn	005af450	Field_FindFirstValid	
-fn	005af600	Duel_SelectCard	
-fn	005afc30	Card_FindByIntID	
-fn	005afd90	Card_FindSlot	
-fn	005afe10	NumberMatchingCards_5afe10	
-fn	005b0090	Slot_PickBest	
-fn	005b0150	SelectCard_5b0150	
-fn	005b0380	Card_CheckSlots	
-fn	005b0420	Slot_CardScan	
-fn	005b0540	Player_CheckCardConditions	
-fn	005b05a0	Card_CheckCondition_5b05a0	
+fn	0059ff90	EndPhase_FindSearchCard	
+fn	005a0010	Menu_CanViewPile	
+fn	005a0070	Menu_CanUsePile	
+fn	005a0090	Menu_Refresh	
+fn	005a00c0	Menu_FillForCursor	
+fn	005a0140	Menu_ActionsAtCursor	
+fn	005a0150	Menu_ActionsForCard	
+fn	005a02a0	Hand_GetActions	what may be done with a hand card: 8 activate, 0x10 set, the others as in Monster_CheckSummon
+fn	005a0530	Monster_GetActions	2 flip summon, 4 attack, 8 use its effect, 0x20 to defense position, 0x40 to attack position
+fn	005a0800	Monster_CanUseEffect	
+fn	005a08f0	Spell_GetActions	
+fn	005a0d60	Player_UpdateAttackers	
+fn	005a0dd0	Player_CanBattle	
+fn	005a0e30	Battle_RememberTargets	
+fn	005a0f00	Battle_CheckTargets	1 if the attack was called off or has to pick another target
+fn	005a1200	BattleStep_Start	
+fn	005a1240	BattleStep_PickAttacker	
+fn	005a1580	BattleStep_PickTarget	
+fn	005a1e50	BattleStep_AttackCosts	Gravekeeper's Servant and Archfiend Interceptor, once per attack
+fn	005a1f30	BattleStep_Declare	
+fn	005a22c0	BattleStep_FlipTarget	
+fn	005a2990	BattleStep_Damage	takes the life points, asks about Kuriboh in the hand first
+fn	005a2d60	BattleStep_FlipEffects	what the two fighters do right after the damage
+fn	005a31a0	BattleStep_Destroy	the beaten ones go to the graveyard
+fn	005a3a10	BattleStep_Next	
+fn	005a3af0	BattleStep_End	closes the battle phase
+fn	005a4010	BattleStep_Close	
+fn	005a4090	Battle_Run	
+fn	005a40f0	Battle_FinishFight	runs the battle on from the damage step
+fn	005a41c0	DrawPhase_Run	
+fn	005a4480	EndPhase_SusaSoldier	
+fn	005a4560	EndPhase_InfiniteDismissal	
+fn	005a46b0	EndPhase_FangOfCritias	
+fn	005a4860	EndPhase_DestinyBoard	
+fn	005a4990	EndPhase_Tempest	
+fn	005a4ab0	EndPhase_InsectQueen	
+fn	005a4c00	EndPhase_MonsterReincarnation	
+fn	005a4c60	EndPhase_Graverobber	
+fn	005a4e00	EndPhase_DarkNecrofear	
+fn	005a4f00	EndPhase_AskSearchCards	Last Will, Lady Panther, Crimson Sentry, Emperor Sem and The Forgiving Maiden
+fn	005a5120	EndPhase_Run	
+fn	005a59b0	TurnStart_Run	
+fn	005a5a40	MainPhase_Run	main phases and battle of a player who isn't the computer
+fn	005a5ce0	Standby_BlindDestruction	
+fn	005a5ea0	Standby_InterdimensionalMatter	
+fn	005a6030	Standby_SkullArchfiend	
+fn	005a6120	Standby_AxeDragonute	
+fn	005a6240	Standby_Granadora	
+fn	005a6340	Standby_DancingFairy	
+fn	005a6440	Standby_WhiteMagicianPikeru	
+fn	005a6530	Standby_MarieTheFallenOne	
+fn	005a6630	Standby_GraverobbersRetribution	
+fn	005a6760	Standby_BurningLand	
+fn	005a6870	Standby_MaskOfDispel	
+fn	005a6990	Standby_NightmareWheel	
+fn	005a6ab0	Standby_SnatchSteal	
+fn	005a6bb0	Standby_EyeOfTruth	
+fn	005a6cc0	Standby_MinorGoblinOfficial	
+fn	005a6dc0	Standby_BlastSphere	
+fn	005a6f90	Standby_Kiseitai	
+fn	005a7100	Standby_AskSinisterSerpent	
+fn	005a7350	Standby_RevivalJam	
+fn	005a7440	Standby_LightforceSword	
+fn	005a7550	Standby_Inspection	
+fn	005a76e0	Standby_Tidal	
+fn	005a7800	Standby_JamBreedingMachine	
+fn	005a7940	Standby_JigenBakudan	
+fn	005a7a50	Standby_AskCurseOfFiend	
+fn	005a7c50	Standby_AskMilla	
+fn	005a7e50	Standby_AskBlastJuggler	
+fn	005a8040	Card_UpkeepCost	
+fn	005a8090	StandbyPhase_Run	what the cards on the table cost or do at the start of a turn, one step at a time. 1 when it's over
+fn	005a8a50	TurnEnd_Run	
+fn	005a8b00	Pending_AskCost	
+fn	005a8be0	Pending_AskTarget	
+fn	005a8c90	Pending_RunEffect	
+fn	005a8d70	Pending_RunNext	
+fn	005a8e00	Pending_Run	
+fn	005a8e10	Discard_PickCard	1 when a card was discarded or none fits. Flags: 1 monsters, 4 no spells, 8 spells only, 0x10 as a cost
+fn	005a9050	Discard_GetLeft	
+fn	005a9060	Discard_Step	
+fn	005a90e0	Ask_Discard	
+fn	005a91f0	Ask_DiscardCost	
+fn	005a92d0	Ask_DiscardRandom	
+fn	005a93c0	Ask_RandomHandCard	
+fn	005a9500	Ask_Tribute	
+fn	005a9750	Ask_SummonFromGrave	The Shallow Grave, Spear Cretin and Gilasaurus
+fn	005a9870	Ask_MonsterType	
+fn	005a99c0	Ask_Attribute	
+fn	005a9b50	Ask_OpponentsHandCard	
+fn	005a9d20	Ask_HandCard	The Forceful Sentry, Dust Tornado and Major Riot
+fn	005a9f50	Ask_ViewOpponentsDeck	
+fn	005aa020	Ask_PickFromList	Painful Choice and Chosen One
+fn	005aa180	Place_MatchesMask	1 hand, 2 face-down spells and traps, 4 face-up spells, 8 face-up traps, 0x10 face-down, 0x20 face-up monsters, 0x40 attack, 0x80 defense position, the other player's 16 bits higher
+fn	005aa440	Pick_ClickedOn	whether the player clicked a card the mask allows
+fn	005aa480	Pick_IsConfirmed	
+fn	005aa490	Cursor_MoveByKeys	
+fn	005aab30	Summon_HasRoom	a free place, or a tribute that makes one
+fn	005aab90	Summon_CheckNormal	1 may be summoned, 0x10 may be set
+fn	005aae00	Summon_CheckSpecial	0xc00 when the card can special summon itself from the hand
+fn	005ab1a0	Summon_CheckGreatMoth	
+fn	005ab280	Summon_CheckKnightOfDestiny	
+fn	005ab3f0	Summon_CheckValkyrion	
+fn	005ab580	Summon_CheckDesGardius	
+fn	005ab640	Summon_CheckBanishing	the ones that banish monsters from the graveyard, like Dark Necrofear
+fn	005ab7a0	Card_CanSummonItself	
+fn	005ab820	Summon_Run	one step of the summon that's going on, 0 when it's done
+fn	005abd00	Summon_StepNormal	
+fn	005ac310	Summon_AskNegate	Solemn Judgment and Horn of Heaven
+fn	005ac870	Summon_StepNormalAsk	asks for the position first
+fn	005ac990	Summon_StepFlip	
+fn	005acf10	Summon_StepSpecial	
+fn	005ad210	Summon_StepSpecialAsk	asks for the position first
+fn	005ad350	Summon_StepItself	
+fn	005ad710	Summon_StartReceived	the other computer started it
+fn	005ad740	Summon_FromHand	
+fn	005ad8c0	Summon_Start	
+fn	005ad960	Summon_Flip	
+fn	005ada20	Summon_Special	
+fn	005adb10	Summon_SpecialAsk	
+fn	005adbf0	Summon_Itself	
+fn	005add60	Monster_CalcStatsTurnedUp	
+fn	005addc0	Cpu_GuessStats	a face-down monster counts as 1000, or 1900 above level 4
+fn	005ade40	Cpu_GetBestAttack	
+fn	005adec0	Cpu_PickPosition	1 defense, 0 attack, -1 doesn't matter
+fn	005ae0a0	Cpu_JudgePosition	
+fn	005ae220	Cpu_LikesFaceDown	
+fn	005ae270	Cpu_PickSummonPosition	
+fn	005ae390	Cpu_CanAffordChainEnergy	
+fn	005ae3e0	Cpu_ShouldKeep	
+fn	005ae8f0	Cpu_IsWorthLosing	cards that do something when they go to the graveyard
+fn	005ae9c0	Cpu_PickCheapTribute	the other player's monsters and ones it wants to lose
+fn	005aecb0	Cpu_CanTribute	
+fn	005aece0	Cpu_PickTributeFor	only one weaker than the card it's for
+fn	005aed60	Cpu_PickTribute	
+fn	005aee70	Cpu_HasTributesFor	
+fn	005aef10	Cpu_CheckRapidFireMagician	2 on the field, 1 nowhere, 0 may still come
+fn	005aef60	Cpu_PickWeakestInHand	
+fn	005af1d0	Cpu_PickStrongestInHand	
+fn	005af370	Cpu_PickDiscard	
+fn	005af450	Cpu_PickDiscardOf	
+fn	005af5a0	Cpu_PickCard	
+fn	005af600	Cpu_ChooseFromSelection	
+fn	005afc10	Selection_IsTaken	
+fn	005afc30	Selection_FindKind	
+fn	005afca0	Selection_FindOther	
+fn	005afd90	Selection_FindKindOf	
+fn	005afe10	Cpu_PickCards	
+fn	005afe90	Cpu_CompareFields	2 when its best attack wins, -2 when it's behind, else 0
+fn	005aff10	Field_GetBestStats	
+fn	005affd0	Cpu_GetBestStat	
+fn	005b0090	Cpu_PickBestMonster	
+fn	005b0150	Cpu_PickEquipTarget	
+fn	005b0330	Cpu_SumAttack	
+fn	005b0380	Cpu_HasRoomForSpell	
+fn	005b0420	Cpu_FindGoodCard	in a player's hand, limited cards first
+fn	005b04f0	Cpu_PickOpponentsHandCard	
+fn	005b0540	Player_HasKindAnywhere	
+fn	005b05a0	Cpu_DaresAttack	
+fn	005b08b0	Cpu_ForecastBattles	
+fn	005b08e0	Cpu_SaveField	
+fn	005b0950	Cpu_RestoreField	
+fn	005b09c0	Cpu_TurnToAttack	
+fn	005b0a50	Cpu_PlayOutBattles	on the real field, that's why it's saved before
+fn	005b0b90	Cpu_PickAttack	
+fn	005b0d90	Cpu_PickAttackTarget	
+fn	005b0f40	Cpu_ForecastBattle	
+fn	005b1310	Cpu_PickAttacker	
 fn	005b1320	Check_SetFlagBit2	
-fn	005b1610	Slot_Update	
-fn	005b1bb0	Check_5b1bb0	
-fn	005b1d30	CheckSideCount_5b1d30	
-fn	005b1eb0	CompareActiveSlots_5b1eb0	
-fn	005b35a0	Card_TestAndApply	
-fn	005b3b50	Table_MatchAny	
-fn	005b3c30	CardProbe_Check	
-fn	005b4860	Card_TestCallbacksWrapped	
-fn	005b4b30	Card_TestFlag	
-fn	005b4b90	Duel_CheckRange	
-fn	005b4e30	TwoOrMore_5b4e30	
-fn	005b4f70	Check_5b4f70	
-fn	005b4fb0	Selection_Check	
-fn	005b4fe0	Flag_GetBit24	
-fn	005b5060	CheckFlagCondition_5b5060	
-fn	005b5230	CompareSideActiveSlots_5b5230	
-fn	005b5300	WorthTaking_5b5300	
-fn	005b5650	CardCondition_FindMatch	
-fn	005b5a00	CheckStatus_5b5a00	
-fn	005b5b80	Card_HasNoCallbacks	
-fn	005b5ba0	CheckSideThreshold_5b5ba0	
-fn	005b5bf0	Slot_IsDifferentActiveCard	
-fn	005b5c60	CheckBoardValueRange_5b5c60	
-fn	005b6e10	PostFlagEvent_5b6e10	
-fn	005b6e40	CardEvaluate_5b6e40	
-fn	005b7960	Step_5b7960	
-fn	005b7bd0	RunStep_5b7bd0	
-fn	005b8c00	Update_5b8c00	
-fn	005b8c60	DoPicked_5b8c60	
-fn	005b9170	Event_Post_5b9170	
-fn	005b9470	Dispatch_5b9470	
-fn	005baab0	StateStep_5baab0	
-fn	005bb720	StateUpdate_5bb720	
-fn	005bc5d0	RunStep_5bc5d0	
-fn	005bc700	StateDispatch_5bc700	
-fn	005bc9b0	RunQuestion_5bc9b0	
-fn	005bcea0	Post4_5bcea0	
-fn	005bcfe0	BuildWordBuffer_5bcfe0	
-fn	005bd030	PostE_5bd030	
-fn	005bd210	Packet_Build	
+fn	005b1360	Cpu_PickSummonToAttack	the card in hand whose summon makes the battles go best
+fn	005b1610	Cpu_TrySummon	puts it on the field for the forecast, the field is restored after
+fn	005b16c0	Cpu_PickSummon	
+fn	005b1b50	Cpu_IsOpponentsTurn	
+fn	005b1b70	Cpu_WantsLegendaryKnight	
+fn	005b1bb0	Cpu_WantsCollectedPower	
+fn	005b1c30	Cpu_WantsTimeMachine	
+fn	005b1d30	Cpu_WantsMichizure	
+fn	005b1d60	Cpu_WantsEarthshaker	
+fn	005b1e00	Cpu_WantsSebeksBlessing	
+fn	005b1e50	Cpu_WantsRegulationOfTribe	
+fn	005b1eb0	Cpu_WantsBlindDestruction	
+fn	005b1ef0	Cpu_WantsGraverobbersRetribution	
+fn	005b1f10	Cpu_WantsToHitNewCards	Mystical Space Typhoon and Dust Tornado on cards set this turn, in the end phase
+fn	005b1f70	Cpu_WantsRingOfDestruction	
+fn	005b2090	Cpu_WantsJustDesserts	
+fn	005b2110	Cpu_WantsGiftOfMysticalElf	
+fn	005b2160	Cpu_WantsCeasefire	
+fn	005b22a0	Cpu_WantsAquaChorus	
+fn	005b2310	Cpu_WantsChainDestruction	
+fn	005b2450	Cpu_WantsTorrentialTribute	
+fn	005b24c0	Cpu_WantsTwoProngedAttack	
+fn	005b2580	Cpu_WantsSkullLair	
+fn	005b2620	Cpu_IsOwnTurn	
+fn	005b2640	Cpu_WantsAttackTrap	everything it can answer an attack with
+fn	005b2e60	Cpu_WantsBattleBoost	cards that change attack or defense, only when that turns the battle around
+fn	005b3210	Cpu_WantsToHitPlayedSpell	field, equip and continuous spells
+fn	005b3250	Cpu_WantsGraverobberFirst	takes the spell Magician of Faith is after
+fn	005b32a0	Cpu_WantsToNegate	
+fn	005b3400	Cpu_WantsToNegateSpell	
+fn	005b3440	Cpu_WantsToNegateTrap	
+fn	005b3480	Cpu_IsAboutToLose	the card being played hits this one, so it may as well be used now
+fn	005b35a0	Cpu_UseBeforeLost	on its own monsters
+fn	005b35e0	Cpu_UseBeforeLostOnOpponent	
+fn	005b3620	Cpu_TryResponse	
+fn	005b3b50	Cpu_PickTriggered	
+fn	005b3b90	Cpu_PickChain	
+fn	005b3c30	Cpu_HasUsable	
+fn	005b3d30	Cpu_WouldLoseNextTurn	the other side's attack minus its own is more than its life points
+fn	005b3d80	Cpu_PickTarget	highest or lowest attack/defense, by the sign
+fn	005b3ef0	Cpu_PickRandomTarget	
+fn	005b3fa0	Cpu_AskTarget	
+fn	005b4860	Cpu_HasOpponentsTarget	
+fn	005b4890	Cpu_HasNoCopyOut	
+fn	005b48d0	Cpu_WantsLifeChange	
+fn	005b48f0	Cpu_WantsColdWave	
+fn	005b4910	Cpu_WantsTremendousFire	
+fn	005b4970	Cpu_WantsFeatherDuster	
+fn	005b49a0	Cpu_WantsSpaceTyphoon	
+fn	005b49d0	Cpu_WantsGiantTrunade	
+fn	005b4ae0	Cpu_WantsHeavyStorm	
+fn	005b4b30	Cpu_WantsLimiterRemoval	
+fn	005b4b50	Cpu_WantsSoulRelease	
+fn	005b4b90	Cpu_WantsWindstormOfEtaqua	
+fn	005b4c90	Cpu_WantsToonWorld	
+fn	005b4d40	Cpu_WantsMesmericControl	
+fn	005b4df0	Cpu_WantsDarkDoor	
+fn	005b4e30	Cpu_WantsGroundCollapse	
+fn	005b4e60	Cpu_WantsBurningLand	
+fn	005b4ec0	Cpu_WantsInfiniteCards	
+fn	005b4f10	Cpu_WantsRevealingLight	and Nightmare's Steelcage
+fn	005b4f70	Cpu_WantsInsectBarrier	
+fn	005b4fb0	Cpu_WantsMonsterReincarnation	
+fn	005b4fe0	Cpu_WantsLastWill	
+fn	005b5010	Cpu_WantsTerrain	
+fn	005b5040	Cpu_WantsFusionGate	
+fn	005b5060	Cpu_WantsDarkHole	
+fn	005b50a0	Cpu_WantsRaigeki	
+fn	005b5100	Cpu_WantsFinalDestiny	
+fn	005b5120	Cpu_WantsChangeOfHeart	
+fn	005b5230	Cpu_WantsShareThePain	
+fn	005b5270	Cpu_WantsMysticBox	
+fn	005b5290	Cpu_WantsMrVolcano	
+fn	005b5300	Cpu_WantsMonsterReborn	
+fn	005b53e0	Cpu_WantsPrematureBurial	
+fn	005b5490	Cpu_WantsShallowGrave	
+fn	005b55a0	Cpu_WantsCallOfTheHaunted	
+fn	005b5650	Cpu_WantsGraverobber	
+fn	005b5720	Cpu_WantsEnemyController	
+fn	005b5830	Cpu_WantsShieldAndSword	
+fn	005b58b0	Cpu_WantsCardDestruction	
+fn	005b5920	Cpu_WantsExchange	
+fn	005b5950	Cpu_WantsMegamorph	
+fn	005b5a00	Cpu_WantsMetalmorph	
+fn	005b5a20	Cpu_WantsEquip	
+fn	005b5a60	Cpu_WantsBadEquip	the ones that go on the other player's monsters
+fn	005b5ab0	Cpu_WantsOneEquip	not a second copy of it
+fn	005b5af0	Cpu_WantsCannonSoldier	
+fn	005b5b60	Cpu_WantsTimeWizard	
+fn	005b5b80	Cpu_WantsRaceKiller	Warrior Elimination and the like
+fn	005b5ba0	Cpu_WantsSuperConductorTyranno	
+fn	005b5bf0	Cpu_WantsCrimsonSentry	
+fn	005b5c60	Cpu_WantsEyeOfTimaeus	
+fn	005b5d60	Cpu_WantsValkyrion	
+fn	005b5da0	Cpu_WantsCyberStein	
+fn	005b5e00	Cpu_TryPlay	
+fn	005b62f0	Cpu_StepPlayFirst	
+fn	005b6630	Cpu_PlayBeforeBattle	
+fn	005b6660	Cpu_PlayLimiterRemoval	
+fn	005b6690	Cpu_UseMonsters	monster effects and flips
+fn	005b69d0	Cpu_StepSetCards	
+fn	005b6e10	Cpu_StepShowMain	
+fn	005b6e40	Cpu_WantsFlip	
+fn	005b6ff0	Cpu_Summon	
+fn	005b75a0	Cpu_StepSummon	
+fn	005b76c0	Cpu_StepPrepareBattle	
+fn	005b77f0	Cpu_SetPosition	
+fn	005b7960	Cpu_StepPositions	
+fn	005b7a50	Cpu_StepBattle	
+fn	005b7b50	Cpu_RunMainPhase	
+fn	005b7bd0	Cpu_RunTurn	
+fn	005b7c50	Battle_CalcStats	
+fn	005b8210	Battle_CalcResult	
+fn	005b88a0	Cursor_Remember	
+fn	005b88d0	Cursor_HasMoved	
+fn	005b8910	Menu_Step	
+fn	005b8c00	Menu_Run	
+fn	005b8c60	Menu_DoPicked	
+fn	005b9170	Event_Post	
+fn	005b9370	Event_Append	
+fn	005b93f0	Event_Receive	
+fn	005b9470	Event_RunHandler	
+fn	005b9bf0	Event_RunReceived	
+fn	005b9ca0	Event_RunNext	
+fn	005b9e50	Duel_Reset	
+fn	005b9f50	Duel_Begin	
+fn	005ba060	Field_Settle	what happens by itself after cards moved, 1 while there was something
+fn	005ba230	Chain_ShowLinks	
+fn	005ba2c0	Windows_AreIdle	
+fn	005ba2d0	Chain_IsTheirs	
+fn	005ba310	Chain_Add	to the chain, or to the effects that wait to start one
+fn	005ba490	Effect_Queue	
+fn	005ba4d0	Effect_QueueInResponse	
+fn	005ba6b0	Chain_AddInResponse	
+fn	005ba860	Effect_QueueAlways	
+fn	005ba880	Chain_SendAnswer	
+fn	005ba960	Chain_Receive	
+fn	005baa00	Chain_GetActions	
+fn	005baab0	Chain_AskPlayer	
+fn	005bafd0	Chain_Build	
+fn	005bb720	Chain_Resolve	
+fn	005bbda0	Chain_GoesToGrave	
+fn	005bbe40	Chain_Run	
+fn	005bbf60	Duel_GetResult	1 won, 2 lost, 3 draw
+fn	005bbf70	Player_HasExodia	
+fn	005bbfd0	Player_HasDestinyBoard	
+fn	005bc050	Duel_CheckWin	
+fn	005bc3c0	Duel_Finish	
+fn	005bc580	Event_ReadReplay	
+fn	005bc5d0	Player_RunTurn	
+fn	005bc620	Duel_RunTurn	
+fn	005bc700	Duel_Step	
+fn	005bc7d0	Ask_YesNo	
+fn	005bc9b0	Question_Run	
+fn	005bcc70	Question_Ask	
+fn	005bccc0	Question_Start	
+fn	005bcd60	Question_AskWith	
+fn	005bcdc0	Question_Discard	
+fn	005bce00	Question_DiscardCost	
+fn	005bce50	Question_DiscardRandom	
+fn	005bcea0	Question_RandomHandCard	
+fn	005bcec0	Question_OpponentsHandCard	
+fn	005bcee0	Question_HandCard	
+fn	005bcf00	Question_Tribute	
+fn	005bcf20	Question_ViewOpponentsDeck	
+fn	005bcf40	Question_YesNo	
+fn	005bcf60	Question_YesNoAbout	
+fn	005bcf80	Question_Attribute	
+fn	005bcfa0	Question_MonsterType	
+fn	005bcfc0	Question_SummonFromGrave	
+fn	005bcfe0	Question_PickFromList	
+fn	005bd030	Question_FinishFight	
+fn	005bd050	Net_SendWords	
+fn	005bd090	Net_Send	
+fn	005bd0f0	Net_CountUnanswered	
+fn	005bd210	Net_SendDeck	
 fn	005bd2a0	Net_SendCmd_f005	
-fn	005bdab0	SetFlagBit20_5bdab0	
-fn	005bdad0	CheckCondition_5bdad0	
-fn	005bdb20	Reset_5bdb20	
-fn	005bdd50	CountEntryMatches_5bdd50	
+fn	005bd2d0	Net_Receive	takes one message from the other player
+fn	005bdab0	Net_SetLost	
+fn	005bdac0	Net_IsLost	
+fn	005bdad0	Net_IsWaiting	
+fn	005bdb20	Net_Reset	
+fn	005bdb40	Net_ExchangeDecks	
+fn	005bdbd0	Cursor_Set	
+fn	005bdc50	Deck_MakeStarter	
+fn	005bdd50	Deck_CountCard	
 fn	005bddb0	Rand_Range	
-fn	005bddf0	MemZero_5bddf0	
-fn	005bde10	MemCopy_5bde10	
-fn	005bde30	Str_CopyResolveIndex	
-fn	005bde70	StrCat_5bde70	
-fn	005bdec0	FormatInt_5bdec0	
+fn	005bddf0	MemZero	
+fn	005bde10	MemCopy	
+fn	005bde30	Text_Copy	
+fn	005bde70	Text_Append	
+fn	005bdec0	Text_AppendNumber	
 fn	005bdf40	Format_ExpandString	
 fn	005bdfc0	Format_PercentD	
-fn	005be070	ScaledParam_5be070	
-fn	005be0a0	Copy8_5be0a0	
-fn	005be0c0	CheckSave_5be0c0	
-fn	005be100	Checksum_Fix	
-fn	005be160	Reset_5be160	
-fn	005be190	Card_LookupTable	
-fn	005be1f0	Card_LinkedCheck	
-fn	005be950	Card_UpdateState	
-fn	005bed60	Packed_IncField	
-fn	005beda0	Table_Advance	
-fn	005beee0	Input_UpdateState	
-fn	005bf180	Flags_TestBit0or9	
-fn	005bf1a0	Flags_HasAny	
-fn	005bf540	GlobalString_Release	
-fn	005bf9a0	SetGlobalPair_5bf9a0	
+fn	005be050	Half_RoundUp	
+fn	005be070	Half_RoundDown	
+fn	005be0a0	Save_SetDefaultName	
+fn	005be0c0	Save_IsValid	
+fn	005be100	Save_UpdateChecksum	
+fn	005be130	Language_Get	
+fn	005be140	Language_Set	
+fn	005be160	Save_Reset	
+fn	005be190	Card_GetLimit	how many copies a deck may have
+fn	005be1f0	Deck_HasRoomForCopy	counts the other pictures of the card too
+fn	005be830	Trunk_AddCard	
+fn	005be880	Trunk_AddUpTo	
+fn	005be8e0	Deck_AddCard	
+fn	005be950	SideDeck_AddCard	
+fn	005be9c0	FusionDeck_AddCard	
+fn	005bea40	CardPack_GetMask	
+fn	005bea60	CardPack_GetMaskUpTo	
+fn	005bea80	Deck_RemoveForbidden	
+fn	005bed00	Deck_Clear	
+fn	005bed30	Record_AddWin	
+fn	005bed60	Record_AddLoss	
+fn	005beda0	Record_AddDraw	
+fn	005bedd0	Trunk_HasOlderCards	
+fn	005bee80	Cursor_MovePointer	
+fn	005beeb0	Cursor_GetCard	
+fn	005beed0	Cursor_IsOnCard	
+fn	005beee0	Input_Update	
+fn	005bf180	Input_HasConfirm	
+fn	005bf1a0	Input_HasCancel	
+fn	005bf1c0	Cursor_GetHandOffset	
+fn	005bf230	Pointer_MoveTo	
+fn	005bf300	Cursor_FindNearest	
+fn	005bf330	Pointer_FindNearest	
+fn	005bf490	Pointer_ShowAction	
+fn	005bf4b0	Pointer_HideAction	
+fn	005bf540	Dialog_FreeText	
+fn	005bf590	Dialog_FormatText	
+fn	005bf800	Dialog_SetText	
+fn	005bf9a0	Dialog_SetKind	
+fn	005bf9c0	Dialog_Run	opens the waiting window, 1 while one is open
+fn	005bfcc0	Dialog_SetAnswer	
 fn	005bfcf0	String_Replace	
+fn	005bfeb0	Duel_Init	
 fn	005c0070	Identity_5c0070	
 fn	005c0080	FileSystem_Init	
 fn	005c0340	StopIfRunning_5c0340	
+fn	005c03d0	Sound_Play	
 fn	005c0490	Handle_Dispatch	
 fn	005c0510	InitFlag_Set	
 fn	005c0540	MemFill32_5c0540	
@@ -2100,13 +2457,93 @@ fn	005cfca2	Array_ConvertCopy
 fn	005cfd6a	StrChrMb_5cfd6a	
 fn	005cfe01	Str_Duplicate	
 fn	005cfe40	strchr_5cfe40	
+var	005dd010	EndPhase_List	
+var	005dd038	StandbyPhase_List	
+var	005dd0a4	Summon_Negators	
+var	005dd0a8	Cpu_Responses	
+var	005dd3c8	Cpu_PlayFirst	
+var	005dd4c0	Cpu_PlayMain	
+var	005dd850	Cpu_PlayInBattle	
+var	005dd858	Cpu_MonsterEffects	
+var	005dd8d0	Cpu_PlayLast	
+var	005dd980	Menu_ActionOrder	
+var	005ed0a8	Effect_Kind	
+var	005ed0ac	Effect_RunFn	
+var	005ed0b0	Effect_TargetFn	
+var	005ed0b4	Effect_ConditionFn	
+var	005ed0b8	Effect_CostFn	
+var	005ed0bc	Effect_AskFn	
+var	005efa44	EndPhase_SearchCards	
+var	005efa64	EndPhase_SearchCardCount	
+var	005efa68	Battle_Steps	
+var	005efb1c	Cpu_GoodCards	
+var	005efb50	Cpu_MainSteps	
+var	005efb78	Cpu_TurnSteps	
+var	005efb94	Player_TurnSteps	
+var	005efbb0	Duel_Steps	
+var	005efbc8	Language_Current	
+var	005efbcc	Card_Limits	
+var	005f2fdc	Cursor_CardObject	
+var	005f33e4	Pointer_Object	
+var	00a53758	Dialog_Param	
+var	00a53760	Dialog_NextText	
+var	00a53770	Dialog_Kind	
+var	00a53774	Dialog_IsWaiting	
+var	00a53cc0	Save_Data	
+var	00a53ccc	Trunk_Cards	
+var	00a54db8	Record_Results	
+var	00a54e54	Input_Pressed	
 var	00a54e5c	Duel_Seats	bit 0 the player on the screen, bits 1 and 2 which players the computer plays
+var	00a54e60	Deck_Main	
+var	00a54f00	Deck_Side	
+var	00a54f1e	Deck_Fusion	
+var	00a54f3c	Deck_MainCount	
+var	00a54f3e	Deck_SideCount	
+var	00a54f40	Deck_FusionCount	
+var	00a55044	Cursor_Player	
+var	00a55048	Cursor_Place	
+var	00a5504c	Cursor_Index	
+var	00a5505c	Cursor_OldPlayer	
+var	00a55060	Cursor_OldPlace	
+var	00a55064	Cursor_OldIndex	
+var	00a55080	Summon_Target	player, place in bits 1 to 5, where it came from, then face-down and defense
+var	00a55084	Summon_Card	
+var	00a55088	Summon_CardCopy	
+var	00a5508c	Summon_How	
+var	00a5508e	Summon_State	1 going on, 2 played over the network, bits 2 to 4 which kind, then the step
+var	00a55090	Summon_NegateStep	
+var	00a55092	Summon_WasDefense	
+var	00a550a0	Event_Current	
+var	00a550a8	Event_List	
+var	00a558a8	Event_Count	
+var	00a558ac	Command_State	
+var	00a558b4	Dialog_Answer	
+var	00a558c0	Waiting_Effects	
+var	00a55b40	Chain_Links	
+var	00a55c80	Chain_Count	
+var	00a55c82	Chain_Length	
+var	00a55c84	Waiting_Count	
+var	00a55c86	Chain_BuildState	
+var	00a55c88	Chain_ResolveState	
+var	00a55c8a	Ask_RunStep	
+var	00a55c8c	Ask_CostStep	
+var	00a55c8e	Ask_TargetStep	
+var	00a55c94	Trigger_State	
+var	00a55c96	Trigger_Kinds	
+var	00a55ca8	Trigger_Places	
+var	00a55ce8	Chain_AskState	
+var	00a55cea	Chain_AskStep	
+var	00a55d14	Chain_AnswerCard	
+var	00a55d28	Chain_AnsweredCard	
+var	00a55d3c	Discard_Left	
 var	00a55d64	Player_LifePoints	
 var	00a55d68	Player_HandCount	
 var	00a55d69	Player_DeckCount	
 var	00a55d6a	Player_GraveCount	
 var	00a55d6b	Player_FusionCount	
 var	00a55d6c	Player_BanishedCount	
+var	00a55d6e	Player_Attackers	bit n: the monster in place n can attack
+var	00a55d70	Player_Attacked	bit n: the monster in place n has attacked
 var	00a55d74	Place_Card	low 12 bits the card, bit 12 its owner, 24 to 30 which copy
 var	00a55d7a	Place_Flags	bit 0 defense position, bit 1 face up, bits 2 to 5 turns counted
 var	00a55d7c	Place_Value	
@@ -2130,3 +2567,50 @@ var	00a5686c	Player_Banished
 var	00a569e8	Player_BanishedHow	
 var	00a577ec	Duel_Flags	
 var	00a577f4	Duel_Terrain	
+var	00a577f8	Duel_Turn	
+var	00a577fa	Duel_Phase	bit 0 whose turn, bits 1 to 3: 1 standby, 2 main 1, 3 battle, 4 main 2, 5 end; high byte the battle step
+var	00a577fb	Duel_BattleStep	
+var	00a577fc	Duel_PhaseStep	
+var	00a577fe	Duel_TurnStep	which phase of the turn, high byte how far that one is
+var	00a57800	Duel_ListState	0x8000 skip main phase 2, low byte which entry of the phase's list, bits 8 to 14 how far that one got
+var	00a57802	Menu_Card	
+var	00a57804	Menu_State	
+var	00a57806	Menu_Actions	
+var	00a57808	Menu_Cursor	
+var	00a5780a	Menu_Place	
+var	00a5780c	Menu_Index	
+var	00a5780e	Menu_Serial	
+var	00a57810	Question_State	1 asked over the net, 2 going on, 4 which player, bits 3 to 8 which question, then the step
+var	00a57812	Question_Arg	
+var	00a57814	Question_Arg2	
+var	00a57822	Question_Result	
+var	00a57824	Question_Result2	
+var	00a57840	Battle_State	bit 0 the attacker's player, bit 1 the other side, 4 a direct attack, bits 8 to 10 the attacker's place, 11 to 13 the target's
+var	00a57841	Battle_Places	
+var	00a57842	Battle_FlippedCard	
+var	00a57844	Battle_Fighters	
+var	00a57864	Battle_AttackerCard	
+var	00a578f4	Battle_TargetCard	
+var	00a57984	Battle_TargetCount	
+var	00a57986	Battle_AttackerSerial	
+var	00a57988	Battle_TargetSerial	
+var	00a579a0	Cpu_MainStep	
+var	00a579a2	Cpu_SubStep	
+var	00a579a4	Cpu_GraverobberPick	
+var	00a579a6	Cpu_Attack	2 direct, 4 found, 8 worth it, attacker, target, then who gets beaten
+var	00a579a8	Cpu_AttackGain	
+var	00a579aa	Cpu_BattleLosses	
+var	00a57f60	Net_Message	
+var	00a58160	Net_Outgoing	
+var	00a58260	Pending_Questions	which of the four questions below are still open, for the player who gets asked over the network
+var	00a58264	Pending_Card	
+var	00a58278	Pending_Cause	
+var	00a5828c	Net_Event	
+var	00a58294	Net_EventStep	
+var	00a58295	Pending_CostStep	
+var	00a58296	Pending_TargetStep	
+var	00a58297	Pending_RunStep	
+var	00a58298	Pending_HasCause	
+var	00a582a2	Selection_Picked	
+var	00a582a4	Selection_Cards	
+var	00a585a4	Selection_Count	

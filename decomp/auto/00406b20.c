@@ -13,16 +13,16 @@ _Static_assert(offsetof(SharedRef406b20, vtbl) == 0 && offsetof(SharedRef406b20,
 
 static void StateStep_406b20(void)
 {
-    uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t x = GAME_VAR(uint32_t, Command_State);
     x = x ^ (((x + 1) ^ x) & 0x7f);
-    GAME_VAR(uint32_t, 0xa558ac) = x;
+    GAME_VAR(uint32_t, Command_State) = x;
 }
 
 GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
 {
     uint8_t *fr = (uint8_t *)guest_frame();
 
-    uint32_t v0 = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t esi = (v0 >> 15) & 1;
     uint32_t ebp = CALL(Card_FromKind, v0 >> 16) & 0xffff;
 
@@ -44,7 +44,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
             edi = 0xffffffff;
     }
 
-    uint32_t st = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
+    uint32_t st = GAME_VAR(uint32_t, Command_State) & 0x7f;
 
     if (st == 0) {
         if (ebx == 0xe) {
@@ -72,7 +72,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
                 }
                 CALL(sub_56c910, esi, ebp);
             }
-            CALL(Event_Dispatch, 7);
+            CALL(Sound_PlayMenu, 7);
             uint32_t sb2 = CALL(Record_GetSubBlock, esi, 0xe);
             CALL(sub_43c730, (void *)(uintptr_t)sb2, ebp);
         }
@@ -186,10 +186,10 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
         }
 
         {
-            uint32_t sx = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t sx = GAME_VAR(uint32_t, Command_State);
             refA->vtbl = 0x5da440;
             sx = sx ^ (((sx + 1) ^ sx) & 0x7f);
-            GAME_VAR(uint32_t, 0xa558ac) = sx;
+            GAME_VAR(uint32_t, Command_State) = sx;
         }
 
         {
@@ -223,7 +223,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
             p += 0x10;
             end = *(uint32_t *)(uintptr_t)(base + 0x1330);
         }
-        GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+        GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
         return;
     }
     return;

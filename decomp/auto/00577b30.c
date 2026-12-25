@@ -16,7 +16,7 @@ _Static_assert(offsetof(Local_577b30, a) == 0x00 &&
                offsetof(Local_577b30, e) == 0x0c &&
                offsetof(Local_577b30, f) == 0x10, "Local_577b30");
 
-GAME_FN(0x577b30, CDECLCALL, uint32_t, CheckFlag_577b30, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x577b30, CDECLCALL, uint32_t, Place_Tribute, (uint32_t param_1, uint32_t param_2)) {
     Local_577b30 local;
     uint32_t mask;
     uint32_t result;

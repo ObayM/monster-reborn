@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* validates a rotating candidate slot and, on success, commits a constructed card value */
-GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, sub_5a4ab0, (uint32_t param_1)) {
-    uint32_t g = GAME_VAR(uint32_t, 0x00A57800);
+GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, EndPhase_InsectQueen, (uint32_t param_1)) {
+    uint32_t g = GAME_VAR(uint32_t, Duel_ListState);
     if ((g & 0x7F00u) >= 0xA00u) {
         return 1;
     }
@@ -37,17 +36,17 @@ GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, sub_5a4ab0, (uint32_t param_1)) {
             uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x14);
             *slot = slotval;
 
-            CALL(sub_578390, x, candidate, r);
-            CALL(sub_5ada20, x, slot, 1u, 0u, 1u, 0u, 0u);
-            CALL(sub_574900, x, r, 0x2F9u, 0u);
+            CALL(Event_ShowEffect, x, candidate, r);
+            CALL(Summon_Special, x, slot, 1u, 0u, 1u, 0u, 0u);
+            CALL(Place_PostMarkDrop, x, r, 0x2F9u, 0u);
             return 0;
         }
 
-        uint32_t gg = GAME_VAR(uint32_t, 0x00A57800);
+        uint32_t gg = GAME_VAR(uint32_t, Duel_ListState);
         uint32_t mask = ((((gg & 0xFF00u) + 0x100u) ^ gg) & 0x7F00u);
-        GAME_VAR(uint16_t, 0x00A57800) = (uint16_t)((uint16_t)gg ^ (uint16_t)mask);
+        GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)((uint16_t)gg ^ (uint16_t)mask);
 
-        g = GAME_VAR(uint32_t, 0x00A57800);
+        g = GAME_VAR(uint32_t, Duel_ListState);
         if ((g & 0x7F00u) >= 0xA00u) {
             return 1;
         }

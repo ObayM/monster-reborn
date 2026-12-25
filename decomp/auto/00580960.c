@@ -37,7 +37,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
             uint32_t combo1 = ((uint32_t)(p1flags >> 14) & 1) ^ ((uint32_t)p1flags & 1);
             uint16_t p2f;
 
-            if ((uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1) != 1 - combo1)
+            if ((uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1) != 1 - combo1)
                 return 0;
 
             p2f = FIELD(uint16_t, param2, 2);
@@ -113,7 +113,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
     case 0xa:
         if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
             return 0;
-        return CALL(sub_57f130, (uint32_t)(FIELD(uint8_t, param1, 2) & 1), 1, 0, 0, 0) != 0;
+        return CALL(Hand_HasEnough, (uint32_t)(FIELD(uint8_t, param1, 2) & 1), 1, 0, 0, 0) != 0;
     case 0xb:
         if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x15)
             return 0;

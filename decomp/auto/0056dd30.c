@@ -62,8 +62,8 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                         break;
                     }
                 }
-                out->atk = (int32_t)CALL(sub_5be050, CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
-                out->def = (int32_t)CALL(sub_5be050, CALL(Card_Defense, (uint32_t)out->id) & 0xffff);
+                out->atk = (int32_t)CALL(Half_RoundUp, CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
+                out->def = (int32_t)CALL(Half_RoundUp, CALL(Card_Defense, (uint32_t)out->id) & 0xffff);
             }
             break;
         case 0x181: {
@@ -379,7 +379,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                             out->atk = (int32_t)((CALL(Card_Attack, (uint32_t)out->id) & 0xffff) << 1);
                         }
                         if (DM16(Player_LifePoints + sdo) > DM16(Player_LifePoints + oo)) {
-                            out->atk = (int32_t)CALL(sub_5be050, CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
+                            out->atk = (int32_t)CALL(Half_RoundUp, CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
                         }
                     } else if (id > 0x147) {
                         if (id == 0x28a || id == 0x28d) dc = 1;
@@ -501,7 +501,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                     } else if (id == 0x1ac) {
                         if (bp == 0) {
                             int32_t sum = out->atk + v1c + v10 + v14;
-                            out->atk = (int32_t)CALL(sub_5be050, (uint32_t)sum);
+                            out->atk = (int32_t)CALL(Half_RoundUp, (uint32_t)sum);
                             v10 = 0;
                             v14 = 0;
                             v1c = 0;
@@ -593,7 +593,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         int32_t n = (int32_t)CALL(Place_CountAffecting, player, idx, 0x44b);
         if (n - 1 >= 0) {
             do {
-                out->atk = (int32_t)CALL(sub_5be050, (uint32_t)out->atk);
+                out->atk = (int32_t)CALL(Half_RoundUp, (uint32_t)out->atk);
                 n--;
             } while (n != 0);
         }

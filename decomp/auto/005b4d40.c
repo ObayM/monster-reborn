@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* Checks a computed baseline against qualifying entries in the slot table selected by bit 2 of the parameter. */
-GAME_FN(0x5b4d40, CDECLCALL, uint32_t, sub_5b4d40, (uint8_t *param)) {
+GAME_FN(0x5b4d40, CDECLCALL, uint32_t, Cpu_WantsMesmericControl, (uint8_t *param)) {
     uint32_t b = (*(volatile uint8_t *)(param + 2)) & 1u;
     if (CALL(Player_HasMark, 1u - b, 0x3ca) != 0) {
         return 0;
     }
 
     b = (*(volatile uint8_t *)(param + 2)) & 1u;
-    uint32_t threshold = CALL(sub_5affd0, b, b, 0xffffffffu, 1, 0);
+    uint32_t threshold = CALL(Cpu_GetBestStat, b, b, 0xffffffffu, 1, 0);
 
     uint32_t esi = 0;
     uint32_t idx = 0;

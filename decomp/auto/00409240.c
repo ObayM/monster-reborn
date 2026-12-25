@@ -20,11 +20,11 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     }
     uint32_t wAhigh = wA >> 8;
 
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t state = GAME_VAR(uint32_t, Command_State);
     uint32_t mode = state & 0x7fu;
     if (mode != 0u) {
         if (mode == 1u) {
-            GAME_VAR(uint32_t, 0xa558ac) = state & 0xffffbfffu;
+            GAME_VAR(uint32_t, Command_State) = state & 0xffffbfffu;
         }
         return;
     }
@@ -124,9 +124,9 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0x7fffu) | (r << 15));
 
-    CALL(sub_40cdb0, GAME_VAR(uint32_t, 0xa558b0) & 0xfffu, &L1, &L2);
+    CALL(Command_ShowCardMove, GAME_VAR(uint32_t, 0xa558b0) & 0xfffu, &L1, &L2);
 
-    uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t st = GAME_VAR(uint32_t, Command_State);
     st = st ^ (((st + 1u) ^ st) & 0x7fu);
-    GAME_VAR(uint32_t, 0xa558ac) = st;
+    GAME_VAR(uint32_t, Command_State) = st;
 }

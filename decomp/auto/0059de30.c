@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* dispatch a card command to its handler from a table, returning 1 if unknown or missing */
-GAME_FN(0x59de30, CDECLCALL, uint32_t, Card_InvokeHandler, (void *param_1, uint32_t param_2)) {
-    int32_t idx = CALL(Card_FindIndex, (uint32_t)*(uint16_t *)param_1);
+GAME_FN(0x59de30, CDECLCALL, uint32_t, Effect_AskCost, (void *param_1, uint32_t param_2)) {
+    int32_t idx = CALL(Effect_Find, (uint32_t)*(uint16_t *)param_1);
 
     if (idx < 0) {
         return 1;
     }
-    uint32_t fn = *(uint32_t *)(0x5ed0b8 + (uint32_t)idx * 0x18);
+    uint32_t fn = *(uint32_t *)(Effect_CostFn + (uint32_t)idx * 0x18);
     if (fn == 0) {
         return 1;
     }

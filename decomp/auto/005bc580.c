@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* pulls 16-bit values from a stream and feeds them to a handler until a wait/exit condition or flag is set */
-GAME_FN(0x5bc580, CDECLCALL, void, sub_5bc580, (uint32_t param_1)) {
+GAME_FN(0x5bc580, CDECLCALL, void, Event_ReadReplay, (uint32_t param_1)) {
     uint32_t iVar1 = CALL(sub_449e20);
     uint8_t *puVar2;
     uint16_t w0, w1, w2, w3;
@@ -16,7 +15,7 @@ GAME_FN(0x5bc580, CDECLCALL, void, sub_5bc580, (uint32_t param_1)) {
         w1 = *(uint16_t *)(puVar2 + 0x2);
         w2 = *(uint16_t *)(puVar2 + 0x4);
         w3 = *(uint16_t *)(puVar2 + 0x6);
-        CALL(sub_5b9370, (uint32_t)w0, (uint32_t)w1, (uint32_t)w2, (uint32_t)w3);
+        CALL(Event_Append, (uint32_t)w0, (uint32_t)w1, (uint32_t)w2, (uint32_t)w3);
         CALL(sub_449e00);
         if (param_1 == 0) {
             return;

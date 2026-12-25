@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Decides whether a card effect/action can be used; returns 1/0 or the result of sub_5ae0a0 */
-GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0, (uint32_t p, uint32_t slot)) {
+/* 1 defense, 0 attack, -1 doesn't matter */
+GAME_FN(0x5adec0, CDECLCALL, uint32_t, Cpu_PickPosition, (uint32_t p, uint32_t slot)) {
     uint32_t side = p & 1;
     uint32_t off = slot * 0x90 + side * 0xd44;
     uint32_t id = FIELD(uint32_t, (uint8_t *)Place_Card, off) & 0xfff;
@@ -47,7 +47,7 @@ GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0, (uint32_t p, uint32_t slot)) 
     }
     (void)common;
 
-    if (CALL(Card_IsSpecial_567620, id, 0xffffffff) != 0 && (*(uint8_t *)flags & 2) == 0)
+    if (CALL(Card_HasFlipEffect, id, 0xffffffff) != 0 && (*(uint8_t *)flags & 2) == 0)
         return 1;
 
     {
@@ -60,5 +60,5 @@ GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0, (uint32_t p, uint32_t slot)) 
             *flags &= 0xfffd;
         }
     }
-    return CALL(sub_5ae0a0, p, loc[1], loc[2]);
+    return CALL(Cpu_JudgePosition, p, loc[1], loc[2]);
 }

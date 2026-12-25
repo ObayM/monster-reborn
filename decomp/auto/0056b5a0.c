@@ -14,7 +14,7 @@ GAME_FN(0x56b5a0, CDECLCALL, uint32_t, Monster_CanChangePosition, (uint32_t play
         if (player != (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
             return 0;
         }
-        CALL(sub_45e240, 3);
+        CALL(Hint_Set, 3);
         return 0;
     }
     if (CALL(Player_HasMark, player, 0x3ca) != 0) goto fail;
@@ -38,12 +38,12 @@ GAME_FN(0x56b5a0, CDECLCALL, uint32_t, Monster_CanChangePosition, (uint32_t play
     if (player != (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
         return 0;
     }
-    CALL(sub_45e240, 0x10);
+    CALL(Hint_Set, 0x10);
     return 0;
 
 fail:
     if (player == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-        CALL(sub_45e240, 0x12);
+        CALL(Hint_Set, 0x12);
     }
     return 0;
 }

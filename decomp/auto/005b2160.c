@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts active entries and checks whether a limit is met and whether any special card is present */
-GAME_FN(0x5b2160, CDECLCALL, uint32_t, sub_5b2160, (uint8_t *param_1)) {
+GAME_FN(0x5b2160, CDECLCALL, uint32_t, Cpu_WantsCeasefire, (uint8_t *param_1)) {
     uint32_t count = 0;
 
     for (uint32_t i = 0; i < 2; i++) {
@@ -40,7 +39,7 @@ GAME_FN(0x5b2160, CDECLCALL, uint32_t, sub_5b2160, (uint8_t *param_1)) {
         if ((*(const uint32_t *)(Place_Card + off2) & 0xfffu) != 0 &&
             (*(const uint8_t *)(Place_Flags + off2) & 2u) == 0) {
             uint32_t card = *(const uint16_t *)(Place_Card + off2) & 0xfffu;
-            if (CALL(Card_IsSpecial_567620, card, 0xffffffffu) != 0) {
+            if (CALL(Card_HasFlipEffect, card, 0xffffffffu) != 0) {
                 return 0;
             }
         }

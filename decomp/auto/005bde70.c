@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Appends a (possibly ID-resolved) source string to a destination string. */
-GAME_FN(0x5bde70, CDECLCALL, uint32_t, StrCat_5bde70, (uint32_t dst, uint32_t src)) {
+GAME_FN(0x5bde70, CDECLCALL, uint32_t, Text_Append, (uint32_t dst, uint32_t src)) {
     uint32_t s = src;
     if ((s & 0xfffe0000u) == 0) {
         s = CALL(Dialog_Text, s);

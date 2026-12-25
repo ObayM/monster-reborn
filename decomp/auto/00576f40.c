@@ -90,7 +90,7 @@ L_4d9: {
     p2 = *param_2;
     a1 = (uVar7 << 31) | idx | 0x385f0000u;
     a2 = ((p2 >> 12) & 1) + ((p2 >> 24) & 0x7f) * 2;
-    return CALL(sub_5ba490, a1, a2, P1);
+    return CALL(Effect_Queue, a1, a2, P1);
 }
 
 L_5ea: {
@@ -109,7 +109,7 @@ L_5ea: {
     p2 = *param_2;
     bit12 = (p2 >> 12) & 1;
     cnt = bit12 + ((p2 >> 24) & 0x7f) * 2;
-    CALL(Event_PostCardEvent, bit12, 0xe, idx, cnt);
+    CALL(Event_ShowEffectAt, bit12, 0xe, idx, cnt);
     p2 = *param_2;
     {
         uint32_t v = ((((p2 >> 24) & 0x7f) << 1) + ((p2 >> 12) & 1)) & 0xff;
@@ -122,6 +122,6 @@ L_77211: {
     uint32_t p2 = *param_2;
     uint32_t a1 = (((p2 & 0xfffff709u) << 19) | (idx & 0xffff) | 0x384e0000u);
     uint32_t a2 = ((p2 >> 12) & 1) + ((p2 >> 24) & 0x7f) * 2;
-    return CALL(sub_5ba490, a1, a2, P1);
+    return CALL(Effect_Queue, a1, a2, P1);
 }
 }

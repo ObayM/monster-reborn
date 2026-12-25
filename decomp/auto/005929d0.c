@@ -1,9 +1,8 @@
 #include "../decomp.h"
 
-/* if a global index is in [0, 0xc), invoke game callback with 9 */
-GAME_FN(0x5929d0, CDECLCALL, void, sub_5929d0, (void)) {
-    int32_t v = GAME_VAR(int32_t, 0xa55048);
+GAME_FN(0x5929d0, CDECLCALL, void, Hint_WrongTarget, (void)) {
+    int32_t v = GAME_VAR(int32_t, Cursor_Place);
     if (v >= 0 && v < 0xc) {
-        CALL(sub_45e240, 9);
+        CALL(Hint_Set, 9);
     }
 }

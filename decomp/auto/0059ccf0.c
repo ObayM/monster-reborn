@@ -23,7 +23,7 @@ GAME_FN(0x59ccf0, CDECLCALL, void, CheckFlags_PostEvent, (void)) {
             if (value != 0 && (*ptr & 2u) != 0) {
                 if ((uint16_t)CALL(Card_Type, value) == 0x15) {
                     uint32_t arg1 = (group != 0) ? 0x80b1u : 0xb1u;
-                    CALL(Event_Post_5b9170, arg1, index, 1, 0);
+                    CALL(Event_Post, arg1, index, 1, 0);
                 }
             }
 

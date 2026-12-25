@@ -43,9 +43,9 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
         (uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) != 0) {
         vt = self->vtbl_e8;
         CALL_THIS(((uint32_t *)vt)[4], obj, p0, p1);
-        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), self->field_20,
+        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), self->field_20,
                   self->field_1c + *p0, *p1 + self->field_20);
-        CALL(Event_Dispatch, 0);
+        CALL(Sound_PlayMenu, 0);
     }
 
     if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
@@ -55,6 +55,6 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
     if (self->field_10e != 0) {
         self->field_19 = 1;
         self->field_10 = 1;
-        CALL(Event_Dispatch, 1);
+        CALL(Sound_PlayMenu, 1);
     }
 }

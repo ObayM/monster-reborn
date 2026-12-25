@@ -43,8 +43,8 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
             uint32_t pair = CALL(Grid_ComputePos, this_, out, idx);
             uint32_t a = *(uint32_t *)(uintptr_t)pair + 0x10;
             uint32_t b = *(uint32_t *)((uintptr_t)pair + 4) + 0x10;
-            CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, a, b);
-            CALL(Event_Dispatch, 0);
+            CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), 0, a, b);
+            CALL(Sound_PlayMenu, 0);
         }
     }
 

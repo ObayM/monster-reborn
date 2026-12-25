@@ -76,5 +76,5 @@ GAME_FN(0x4760a0, THISCALL, uint32_t, sub_4760a0, (void *self))
     tmp = GAME_VAR(uint32_t, 0x5f2fb8);
     FIELD(uint8_t, (void *)tmp, 0x389) = 0;
 
-    return CALL(sub_5c03d0, 0x20000003u, 0xf);
+    return CALL(Sound_Play, 0x20000003u, 0xf);
 }

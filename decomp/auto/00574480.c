@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* checks each entry in a monster slot's list and calls the handler (0x577840) for those that qualify */
+/* checks each entry in a monster slot's list and calls the handler (Place_Destroy) for those that qualify */
 static int Match_574480(uint32_t id) {
     switch (id) {
     case 0x29b: case 0x13e:
@@ -38,7 +38,7 @@ GAME_FN(0x574480, CDECLCALL, uint32_t, sub_574480, (uint32_t p1, uint32_t p2)) {
                 goto_58c = 0;
                 if (a == 1 || (a > 3 && a <= 5)) {
                     uint32_t d2 = GAME_VAR(uint32_t, Place_Card + off);
-                    CALL(sub_577840, bl, bh, (uint32_t)(bl != p1), d2 & 0xfff);
+                    CALL(Place_Destroy, bl, bh, (uint32_t)(bl != p1), d2 & 0xfff);
                 }
             }
         }
@@ -58,7 +58,7 @@ GAME_FN(0x574480, CDECLCALL, uint32_t, sub_574480, (uint32_t p1, uint32_t p2)) {
                     loc[4] = 0; loc[5] = 0; loc[6] = 0; loc[7] = 0; loc[8] = 0; loc[9] = 0;
                     r = CALL(sub_579ce0, (uint32_t)loc, ((p2 & 0xff) << 8) | (p1 & 0xff));
                     if (r == 0) {
-                        CALL(sub_577840, bl, bh, 0, (uint32_t)cid);
+                        CALL(Place_Destroy, bl, bh, 0, (uint32_t)cid);
                     }
                 }
             }

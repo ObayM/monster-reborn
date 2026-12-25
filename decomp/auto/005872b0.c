@@ -23,7 +23,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
         return 0;
     }
 
-    uint32_t state = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
+    uint32_t state = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
 
     switch (state - 0x78u) {
     case 0: {
@@ -33,26 +33,26 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
             if (id == 0x482u) {
                 uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
                 uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x1au;
-                CALL(Event_Post_5b9170, code, 1u, 0u, 0u);
+                CALL(Event_Post, code, 1u, 0u, 0u);
                 return 0;
             }
             if (id == 0x2efu || id == 0x409u) {
                 uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
                 uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x19u;
-                CALL(Event_Post_5b9170, code, 1u, 0u, 0u);
+                CALL(Event_Post, code, 1u, 0u, 0u);
                 return 0;
             }
         } else if (id == 0x601u) {
             uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
             uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x1bu;
-            CALL(Event_Post_5b9170, code, 1u, 0u, 0u);
+            CALL(Event_Post, code, 1u, 0u, 0u);
         }
         return 0;
     }
 
     case 5: {
-        uint8_t counter = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8c) + 1u);
-        GAME_VAR(uint8_t, 0xa55c8c) = counter;
+        uint8_t counter = (uint8_t)(GAME_VAR(uint8_t, Ask_CostStep) + 1u);
+        GAME_VAR(uint8_t, Ask_CostStep) = counter;
 
         if (counter < 0x0bu) {
             return 0x7eu;
@@ -71,7 +71,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
         }
 
         uint32_t col = chosen & 1u;
-        uint32_t row = (uint32_t)GAME_VAR(uint8_t, 0xa55c8c);
+        uint32_t row = (uint32_t)GAME_VAR(uint8_t, Ask_CostStep);
         uint32_t raw = *(volatile uint32_t *)(uintptr_t)(
             Place_Card + row * 0x90u + col * 0xd44u);
         uint32_t key = raw & 0xfffu;
@@ -96,7 +96,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
                         result = (r == 0x15u);
                     }
                 } else if (id == 0x601u) {
-                    result = CALL(sub_598b50, chosen, row, key);
+                    result = CALL(Card_IsLasting, chosen, row, key);
                 }
 
                 uint32_t raw2 = *(volatile uint32_t *)(uintptr_t)(
@@ -107,7 +107,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
 
                 if (id2 != 0x603u && result != 0u) {
                     uint32_t code = (chosen << 15) | 0xb1u;
-                    CALL(Event_Post_5b9170, code, row, 1u, 0u);
+                    CALL(Event_Post, code, row, 1u, 0u);
                 }
             }
         }
@@ -115,7 +115,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
     }
 
     case 7:
-        GAME_VAR(uint8_t, 0xa55c8c) = 5;
+        GAME_VAR(uint8_t, Ask_CostStep) = 5;
         return 0x7eu;
 
     case 8:

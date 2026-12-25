@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks that a game object can be handled for the number of steps its type needs; 0 if any step fails */
-GAME_FN(0x5aee70, CDECLCALL, uint32_t, sub_5aee70, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x5aee70, CDECLCALL, uint32_t, Cpu_HasTributesFor, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
     uint32_t t = CALL(Card_Level, param_2) & 0xffff;
     int32_t count;
     int32_t idx;
@@ -17,7 +16,7 @@ GAME_FN(0x5aee70, CDECLCALL, uint32_t, sub_5aee70, (uint32_t param_1, uint32_t p
     idx = 0;
     if (count > 0) {
         do {
-            r = (int32_t)CALL(sub_5aece0, param_1, (uint32_t)r, param_2 & 0xffff, (uint32_t)(param_3 == 0));
+            r = (int32_t)CALL(Cpu_PickTributeFor, param_1, (uint32_t)r, param_2 & 0xffff, (uint32_t)(param_3 == 0));
             if (r == -1) {
                 return 0;
             }

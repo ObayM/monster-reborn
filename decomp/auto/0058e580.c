@@ -21,7 +21,7 @@ GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
     lo = (uint32_t)(uintptr_t)self & 0xff;
     hi = ((uint32_t)(uintptr_t)self >> 8) & 0xff;
 
-    if (CALL(Card_DispatchHandler, card, lo, hi) == 0)
+    if (CALL(Effect_IsTarget, card, lo, hi) == 0)
         return 0;
 
     bit = FIELD(uint8_t, card, 2) & 1;

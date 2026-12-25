@@ -8,6 +8,6 @@ GAME_FN(0x449740, THISCALL, void, sub_449740, (uint32_t self, uint32_t value)) {
         FIELD(uint32_t, self, 0x154) = value;
         FIELD(uint32_t, self, 0x150) = 0;
         FIELD(uint8_t, self, 0x144) = 1;
-        CALL(sub_5c03d0, 0x10000012, 0);
+        CALL(Sound_Play, 0x10000012, 0);
     }
 }

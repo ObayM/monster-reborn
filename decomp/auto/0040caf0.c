@@ -2,7 +2,7 @@
 
 /* looks up an entry's low bits and may validate its flag via Card_IsFaceUp */
 GAME_FN(0x40caf0, CDECLCALL, uint32_t, sub_40caf0, (uint32_t index)) {
-    uint32_t flag = (&GAME_VAR(uint32_t, 0xa582a4))[index];
+    uint32_t flag = (&GAME_VAR(uint32_t, Selection_Cards))[index];
     flag = (flag >> 12) & 1u;
 
     if (((GAME_VAR(uint32_t, 0xa582a0) & 0xfffeu) == 8u) &&
@@ -12,5 +12,5 @@ GAME_FN(0x40caf0, CDECLCALL, uint32_t, sub_40caf0, (uint32_t index)) {
         }
     }
 
-    return (&GAME_VAR(uint32_t, 0xa582a4))[index] & 0xfffu;
+    return (&GAME_VAR(uint32_t, Selection_Cards))[index] & 0xfffu;
 }

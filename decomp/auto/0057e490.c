@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-/* checks whether a card slot entry can be used, trying each candidate stored in the global table */
-GAME_FN(0x57e490, CDECLCALL, uint32_t, sub_57e490, (uint16_t *p, uint32_t arg2)) {
+GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32_t arg2)) {
     uint32_t r, id, g, i;
     uint16_t fl;
 
     if (((GAME_VAR(uint8_t, Duel_Seats) ^ FIELD(uint8_t, p, 2)) & 1) == 0) {
-        CALL(sub_45e240, 4);
+        CALL(Hint_Set, 4);
     }
     id = p[0];
     if (id == 0) return 0;
@@ -32,11 +31,11 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, sub_57e490, (uint16_t *p, uint32_t arg2))
             uint16_t f = p[1];
             uint16_t v = (uint16_t)(((f >> 14) & 1) ^ (f & 1));
             if (v == (uint16_t)(GAME_VAR(uint8_t, Duel_Seats) & 1)) {
-                CALL(sub_45e240, 0x14);
+                CALL(Hint_Set, 0x14);
             }
         }
     }
-    g = GAME_VAR(uint32_t, 0xa55c94);
+    g = GAME_VAR(uint32_t, Trigger_State);
     if ((g & 0x7f00) == 0) {
         if (CALL(Card_CheckUsable, p, arg2) == 0) return 0;
         if (CALL(Card_TryPlay, p, arg2) == 0) return 0;
@@ -44,15 +43,15 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, sub_57e490, (uint16_t *p, uint32_t arg2))
     }
     i = 0;
     do {
-        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, 0xa55c96 + i) & 0x3f);
-        uint32_t src = GAME_VAR(uint32_t, 0xa55ca8 + i * 4);
+        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, Trigger_Kinds + i) & 0x3f);
+        uint32_t src = GAME_VAR(uint32_t, Trigger_Places + i * 4);
         p[1] = (uint16_t)(((uint32_t)al << 6) | (p[1] & 0xf03f));
         p[8] = (uint16_t)src;
-        p[9] = (uint16_t)(GAME_VAR(uint32_t, 0xa55ca8 + i * 4) >> 16);
+        p[9] = (uint16_t)(GAME_VAR(uint32_t, Trigger_Places + i * 4) >> 16);
         if (CALL(Card_CheckUsable, p, arg2) != 0) {
             if (CALL(Card_TryPlay, p, arg2) != 0) return 1;
         }
         i++;
-    } while ((int32_t)i < (int32_t)((GAME_VAR(uint32_t, 0xa55c94) >> 8) & 0x7f));
+    } while ((int32_t)i < (int32_t)((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f));
     return 0;
 }

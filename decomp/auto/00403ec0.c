@@ -6,7 +6,7 @@ GAME_FN(0x403ec0, CDECLCALL, void, sub_403ec0, (uint32_t param_1)) {
         if (CALL(sub_44b980) == 0) {
             uint8_t b = GAME_VAR(uint8_t, Duel_Seats);
             if (param_1 == (uint32_t)((uint8_t)~b & 1)) {
-                CALL(sub_5c03d0, 0x10000042, 0);
+                CALL(Sound_Play, 0x10000042, 0);
             }
         }
     }

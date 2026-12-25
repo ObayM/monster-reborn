@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* scan a per-slot card list: first for an entry whose lookup value is < 3, then for one matching the short table at 0x5efb1c */
-GAME_FN(0x5b0420, CDECLCALL, int32_t, Slot_CardScan, (uint32_t slot))
+/* in a player's hand, limited cards first */
+GAME_FN(0x5b0420, CDECLCALL, int32_t, Cpu_FindGoodCard, (uint32_t slot))
 {
     uint32_t sel = slot & 1u;
     uint32_t base = sel * 0xd44u;
@@ -16,14 +16,14 @@ GAME_FN(0x5b0420, CDECLCALL, int32_t, Slot_CardScan, (uint32_t slot))
         i = 0;
         do {
             w = ep[i * 2];
-            r = (int32_t)CALL(Card_LookupTable, (uint32_t)(w & 0xfffu));
+            r = (int32_t)CALL(Card_GetLimit, (uint32_t)(w & 0xfffu));
             if (r < 3)
                 return i;
             i++;
         } while (i < (int32_t)(uint32_t)*cntp);
     }
 
-    tp = (const uint16_t *)0x5efb1c;
+    tp = (const uint16_t *)Cpu_GoodCards;
     do {
         i = 0;
         if (*cntp != 0) {

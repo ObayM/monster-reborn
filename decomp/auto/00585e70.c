@@ -28,8 +28,8 @@ GAME_FN(0x585e70, CDECLCALL, uint16_t, sub_585e70, (uint8_t *base)) {
     }
 
     CALL(sub_575160, low, mid, 1);
-    CALL(sub_578430, low, word);
-    CALL(Event_Post_5b9170, (low != 0) ? 0x80f1u : 0x00f1u, 0xfu, 0, 0);
+    CALL(Event_ShowFlip, low, word);
+    CALL(Event_Post, (low != 0) ? 0x80f1u : 0x00f1u, 0xfu, 0, 0);
     uint32_t r4 = CALL(sub_575160, low, mid, 0);
 
     uint32_t field = (uint32_t)*(uint16_t *)(card + 2);
@@ -37,6 +37,6 @@ GAME_FN(0x585e70, CDECLCALL, uint16_t, sub_585e70, (uint8_t *base)) {
     uint32_t eax = (r4 & 0xffff0000u) | field;
     uint32_t event_arg = (eax << 15) | 0x94u;
 
-    uint32_t r5 = CALL(Event_Post_5b9170, event_arg, ecx, 0, 0);
+    uint32_t r5 = CALL(Event_Post, event_arg, ecx, 0, 0);
     return r5 & 0xffff0000u;
 }

@@ -14,20 +14,20 @@ GAME_FN(0x577cf0, CDECLCALL, uint32_t, sub_577cf0, (uint32_t param_1, int32_t pa
         id = (uint16_t)CALL(Card_Kind, (*param_3) & 0xfffu);
         if (id <= 0x783u) {
             uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
-            CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
+            CALL(Event_Post, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
             goto L_f98;
         }
     }
 
     if (CALL(Field_CountActiveBoth, 0x453u) != 0) {
         uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
-        CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 1u, (uint32_t)(param_4 != 0));
+        CALL(Event_Post, p1, (uint32_t)param_2, 1u, (uint32_t)(param_4 != 0));
         goto L_f98;
     }
 
     {
         uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
-        CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
+        CALL(Event_Post, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
     }
     CALL(sub_59d6e0, ((*param_3) >> 12) & 1u, 1u);
     id = (uint16_t)CALL(Card_Kind, (*param_3) & 0xfffu);
@@ -94,7 +94,7 @@ L_f0a:
         if (CALL(Card_IsProhibited, val & 0xfffu, cnt) != 0) goto L_f98;
         val = *param_3;
         cnt = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
-        CALL(Event_PostCardEvent, param_1, 0xeu, val & 0xfffu, cnt);
+        CALL(Event_ShowEffectAt, param_1, 0xeu, val & 0xfffu, cnt);
         val = *param_3;
         clval = ((((val >> 24) & 0x7fu) * 2u) + ((val >> 12) & 1u)) & 0xffu;
         CALL(Dispatch_579790, param_1, val & 0xfffu, (clval << 8) | 3u);
@@ -111,7 +111,7 @@ L_ec9:
         val = *param_3;
         arg1 = ((val & 0xfffff549u) << 19) | (val & 0xfffu) | 0x2a4e0000u;
         arg2 = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
-        CALL(sub_5ba490, arg1, arg2, param_5);
+        CALL(Effect_Queue, arg1, arg2, param_5);
     }
     goto L_f98;
 
@@ -122,8 +122,8 @@ L_f98:
         val = *param_3;
         arg1 = (val & 0xfffu) | (param_1 << 31) | 0x2a5f0000u;
         arg2 = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
-        CALL(sub_5ba490, arg1, arg2, param_5);
+        CALL(Effect_Queue, arg1, arg2, param_5);
     }
-    CALL(sub_598590, (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u), 0x15u, param_5);
+    CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u), 0x15u, param_5);
     return CALL(sub_577280, param_3, param_1, (uint32_t)param_2, (uint32_t)(param_4 != 0) + 6u);
 }

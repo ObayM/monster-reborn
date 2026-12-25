@@ -9,42 +9,41 @@ static uint16_t inc_index_word(uint16_t v) {
     return (uint16_t)((uint32_t)v ^ x);
 }
 
-/* Advances one phase of the card-battle state machine. */
-GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
-    uint32_t side = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u);
-    uint32_t state = ((uint32_t)GAME_VAR(uint16_t, 0xa577fe)) >> 8;
+GAME_FN(0x5a5120, CDECLCALL, uint32_t, EndPhase_Run, (void)) {
+    uint32_t side = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+    uint32_t state = ((uint32_t)GAME_VAR(uint16_t, Duel_TurnStep)) >> 8;
     uint32_t flag23 = (FIELD(uint32_t, (void *)Player_State, side * 0xd44u) >> 23) & 1u;
 
     switch (state) {
     case 0:
         if (flag23 == 0u) {
-            CALL(Event_Post_5b9170, (side ? 0x8000u : 0u) | 0x55u, 0u, 0u, 0u);
-            CALL(sub_598590, (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u), 3u, 0u);
+            CALL(Event_Post, (side ? 0x8000u : 0u) | 0x55u, 0u, 0u, 0u);
+            CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u), 3u, 0u);
         }
-        GAME_VAR(uint16_t, 0xa57800) =
-            (uint16_t)(GAME_VAR(uint16_t, 0xa57800) & 0x8000u);
-        GAME_VAR(uint16_t, 0xa577fe) =
-            (uint16_t)((GAME_VAR(uint16_t, 0xa577fe) & 0x00ffu) | 0x0200u);
+        GAME_VAR(uint16_t, Duel_ListState) =
+            (uint16_t)(GAME_VAR(uint16_t, Duel_ListState) & 0x8000u);
+        GAME_VAR(uint16_t, Duel_TurnStep) =
+            (uint16_t)((GAME_VAR(uint16_t, Duel_TurnStep) & 0x00ffu) | 0x0200u);
         return 0u;
 
     case 2:
-        if (CALL(sub_5a46b0, side) == 0u) {
+        if (CALL(EndPhase_FangOfCritias, side) == 0u) {
             return 0u;
         }
         {
-            uint16_t sw = GAME_VAR(uint16_t, 0xa577fe);
-            uint16_t ow = GAME_VAR(uint16_t, 0xa57800);
+            uint16_t sw = GAME_VAR(uint16_t, Duel_TurnStep);
+            uint16_t ow = GAME_VAR(uint16_t, Duel_ListState);
             uint16_t ns = inc_state_word(sw);
             uint16_t nw = (uint16_t)((ow & 0x85ffu) | 0x0500u);
-            GAME_VAR(uint16_t, 0xa577fe) = ns;
-            GAME_VAR(uint16_t, 0xa57800) = nw;
+            GAME_VAR(uint16_t, Duel_TurnStep) = ns;
+            GAME_VAR(uint16_t, Duel_ListState) = nw;
         }
         goto L_case3;
 
     case 3:
     L_case3:
         for (;;) {
-            uint16_t cur = GAME_VAR(uint16_t, 0xa57800);
+            uint16_t cur = GAME_VAR(uint16_t, Duel_ListState);
             if ((cur & 0x7f00u) >= 0x0a00u) {
                 break;
             }
@@ -61,36 +60,36 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                         if ((FIELD(uint8_t, (void *)Place_State, off) & 0x20u) == 0u) {
                             uint32_t flags = GAME_VAR(uint32_t, Duel_Flags);
                             if ((flags & 0x10000u) == 0u && (flags & 0x10u) == 0u) {
-                                CALL(Event_Post_5b9170,
+                                CALL(Event_Post,
                                     (side ? 0x8000u : 0u) | 0x8bu,
                                     idx, 1u, 0u
                                 );
-                                GAME_VAR(uint16_t, 0xa57800) =
-                                    inc_index_word(GAME_VAR(uint16_t, 0xa57800));
+                                GAME_VAR(uint16_t, Duel_ListState) =
+                                    inc_index_word(GAME_VAR(uint16_t, Duel_ListState));
                                 return 0u;
                             }
                         }
                     }
                 }
 
-                GAME_VAR(uint16_t, 0xa57800) =
-                    inc_index_word(GAME_VAR(uint16_t, 0xa57800));
+                GAME_VAR(uint16_t, Duel_ListState) =
+                    inc_index_word(GAME_VAR(uint16_t, Duel_ListState));
             }
         }
         {
-            uint16_t sw = GAME_VAR(uint16_t, 0xa577fe);
-            uint16_t ow = GAME_VAR(uint16_t, 0xa57800);
+            uint16_t sw = GAME_VAR(uint16_t, Duel_TurnStep);
+            uint16_t ow = GAME_VAR(uint16_t, Duel_ListState);
             uint16_t ns = inc_state_word(sw);
             uint16_t nw = (uint16_t)((ow & 0x85ffu) | 0x0500u);
-            GAME_VAR(uint16_t, 0xa577fe) = ns;
-            GAME_VAR(uint16_t, 0xa57800) = nw;
+            GAME_VAR(uint16_t, Duel_TurnStep) = ns;
+            GAME_VAR(uint16_t, Duel_ListState) = nw;
         }
         goto L_case4;
 
     case 4:
     L_case4:
         for (;;) {
-            uint16_t cur = GAME_VAR(uint16_t, 0xa57800);
+            uint16_t cur = GAME_VAR(uint16_t, Duel_ListState);
             if ((cur & 0x7f00u) >= 0x0a00u) {
                 break;
             }
@@ -107,40 +106,40 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                     uint16_t id16 = (uint16_t)id;
 
                     if (id16 == 0x015bu) {
-                        CALL(Event_Post_5b9170,
+                        CALL(Event_Post,
                             (other ? 0x8000u : 0u) | 0x8bu,
                             idx, 1u, 0u
                         );
                         if (flag23 == 0u &&
                             (FIELD(uint8_t, (void *)Place_Flags, off) & 0x3cu) == 0x08u) {
-                            CALL(sub_577840, other, idx, 0u, 0u);
+                            CALL(Place_Destroy, other, idx, 0u, 0u);
                         }
-                        GAME_VAR(uint16_t, 0xa57800) =
-                            inc_index_word(GAME_VAR(uint16_t, 0xa57800));
+                        GAME_VAR(uint16_t, Duel_ListState) =
+                            inc_index_word(GAME_VAR(uint16_t, Duel_ListState));
                         return 0u;
                     }
 
                     if (id16 == 0x04ceu) {
-                        CALL(Event_Post_5b9170,
+                        CALL(Event_Post,
                             (other ? 0x8000u : 0u) | 0x8bu,
                             idx, 1u, 0u
                         );
                         if (flag23 == 0u &&
                             (FIELD(uint8_t, (void *)Place_Flags, off) & 0x3cu) == 0x04u) {
-                            CALL(sub_577840, other, idx, 0u, 0u);
+                            CALL(Place_Destroy, other, idx, 0u, 0u);
                         }
-                        GAME_VAR(uint16_t, 0xa57800) =
-                            inc_index_word(GAME_VAR(uint16_t, 0xa57800));
+                        GAME_VAR(uint16_t, Duel_ListState) =
+                            inc_index_word(GAME_VAR(uint16_t, Duel_ListState));
                         return 0u;
                     }
                 }
 
-                GAME_VAR(uint16_t, 0xa57800) =
-                    inc_index_word(GAME_VAR(uint16_t, 0xa57800));
+                GAME_VAR(uint16_t, Duel_ListState) =
+                    inc_index_word(GAME_VAR(uint16_t, Duel_ListState));
             }
         }
-        GAME_VAR(uint16_t, 0xa577fe) =
-            inc_state_word(GAME_VAR(uint16_t, 0xa577fe));
+        GAME_VAR(uint16_t, Duel_TurnStep) =
+            inc_state_word(GAME_VAR(uint16_t, Duel_TurnStep));
         return 0u;
 
     case 5:
@@ -160,7 +159,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                     uint32_t low = res & 0xffu;
 
                     if (low == side) {
-                        CALL(Event_Post_5b9170,
+                        CALL(Event_Post,
                             (u ? 0x8000u : 0u) | 0x8bu,
                             j, 1u, 0u
                         );
@@ -171,7 +170,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                             uint32_t cardId =
                                 FIELD(uint32_t, (void *)SpellPlace_Card, off) & 0x0fffu;
 
-                            CALL(sub_578390, u, cardId, j);
+                            CALL(Event_ShowEffect, u, cardId, j);
                             FIELD(uint32_t, (void *)SpellPlace_Card, off) =
                                 FIELD(uint32_t, (void *)SpellPlace_Card, off) & 0xfffff000u;
 
@@ -181,7 +180,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                                 uint32_t arg3 = (u != low) ? 1u : 0u;
                                 uint32_t arg4 = ci2 & 0xffffu;
                                 uint32_t handled =
-                                    CALL(sub_577840, low, arg2, arg3, arg4);
+                                    CALL(Place_Destroy, low, arg2, arg3, arg4);
                                 uint32_t ci3 = CALL(Card_FromKind, 0x60cu);
                                 uint32_t oldCard =
                                     FIELD(uint32_t, (void *)SpellPlace_Card, off);
@@ -198,8 +197,8 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                 }
             }
         }
-        GAME_VAR(uint16_t, 0xa577fe) =
-            inc_state_word(GAME_VAR(uint16_t, 0xa577fe));
+        GAME_VAR(uint16_t, Duel_TurnStep) =
+            inc_state_word(GAME_VAR(uint16_t, Duel_TurnStep));
         return 0u;
 
     case 6:
@@ -220,7 +219,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                             ((uint32_t)FIELD(uint16_t, (void *)Place_Flags, off) >> 6) & 7u;
 
                         if (count != 0u) {
-                            CALL(Event_Post_5b9170,
+                            CALL(Event_Post,
                                 (u ? 0x8000u : 0u) | 0x97u,
                                 idx, count - 1u, 0u
                             );
@@ -248,14 +247,14 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                     {
                         uint32_t r5e8 = CALL(Place_HasMark, u, idx, 0x5e8u);
                         if (r5e8 != 0u || bVar != 0u) {
-                            CALL(sub_577840, u, idx, uStack, 0u);
+                            CALL(Place_Destroy, u, idx, uStack, 0u);
                         }
                     }
                 }
             }
         }
-        GAME_VAR(uint16_t, 0xa577fe) =
-            inc_state_word(GAME_VAR(uint16_t, 0xa577fe));
+        GAME_VAR(uint16_t, Duel_TurnStep) =
+            inc_state_word(GAME_VAR(uint16_t, Duel_TurnStep));
         return 0u;
 
     case 7:
@@ -263,8 +262,8 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
             return 1u;
         }
         {
-            uint16_t sw = GAME_VAR(uint16_t, 0xa577fe);
-            GAME_VAR(uint16_t, 0xa577fe) =
+            uint16_t sw = GAME_VAR(uint16_t, Duel_TurnStep);
+            GAME_VAR(uint16_t, Duel_TurnStep) =
                 (uint16_t)((sw & 0x00ffu) | 0x0a00u);
         }
         goto L_case10;
@@ -272,28 +271,28 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
     case 10:
     L_case10:
         {
-            uint16_t sw = GAME_VAR(uint16_t, 0xa577fe);
+            uint16_t sw = GAME_VAR(uint16_t, Duel_TurnStep);
             uint16_t ns = inc_state_word(sw);
-            GAME_VAR(uint16_t, 0xa57800) =
-                (uint16_t)(GAME_VAR(uint16_t, 0xa57800) & 0x8000u);
-            GAME_VAR(uint16_t, 0xa577fe) = ns;
+            GAME_VAR(uint16_t, Duel_ListState) =
+                (uint16_t)(GAME_VAR(uint16_t, Duel_ListState) & 0x8000u);
+            GAME_VAR(uint16_t, Duel_TurnStep) = ns;
         }
         goto L_case11;
 
     case 11:
     L_case11:
         for (;;) {
-            uint32_t idx = (uint32_t)GAME_VAR(uint16_t, 0xa57800) & 0xffu;
+            uint32_t idx = (uint32_t)GAME_VAR(uint16_t, Duel_ListState) & 0xffu;
 
             if (idx >= 10u) {
-                uint16_t sw = GAME_VAR(uint16_t, 0xa577fe);
-                GAME_VAR(uint16_t, 0xa577fe) =
+                uint16_t sw = GAME_VAR(uint16_t, Duel_TurnStep);
+                GAME_VAR(uint16_t, Duel_TurnStep) =
                     (uint16_t)((sw & 0x00ffu) | 0x6400u);
                 return 0u;
             }
 
             {
-                uint32_t fn = FIELD(uint32_t, (void *)0x5dd010, idx * 4u);
+                uint32_t fn = FIELD(uint32_t, (void *)EndPhase_List, idx * 4u);
                 uint32_t done = CALL_CDECL(fn, side);
 
                 if (done == 0u) {
@@ -301,13 +300,13 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                 }
             }
 
-            GAME_VAR(uint16_t, 0xa57800) =
-                (uint16_t)(GAME_VAR(uint16_t, 0xa57800) & 0x80ffu);
+            GAME_VAR(uint16_t, Duel_ListState) =
+                (uint16_t)(GAME_VAR(uint16_t, Duel_ListState) & 0x80ffu);
             {
-                uint32_t low = (uint32_t)(GAME_VAR(uint16_t, 0xa57800) & 0x00ffu);
+                uint32_t low = (uint32_t)(GAME_VAR(uint16_t, Duel_ListState) & 0x00ffu);
                 uint32_t delta = ((low + 1u) & 0xffu) ^ low;
-                GAME_VAR(uint16_t, 0xa57800) =
-                    (uint16_t)(GAME_VAR(uint16_t, 0xa57800) ^ (uint16_t)delta);
+                GAME_VAR(uint16_t, Duel_ListState) =
+                    (uint16_t)(GAME_VAR(uint16_t, Duel_ListState) ^ (uint16_t)delta);
             }
         }
 
@@ -316,8 +315,8 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
             uint32_t r = CALL(Field_CountActiveBoth, 0x593u);
 
             if (r != 0u) {
-                GAME_VAR(uint16_t, 0xa577fe) =
-                    inc_state_word(GAME_VAR(uint16_t, 0xa577fe));
+                GAME_VAR(uint16_t, Duel_TurnStep) =
+                    inc_state_word(GAME_VAR(uint16_t, Duel_TurnStep));
                 return 0u;
             }
 
@@ -326,12 +325,12 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                     (uint32_t)FIELD(uint8_t, (void *)Player_HandCount, side * 0xd44u);
 
                 if (v <= 6u) {
-                    GAME_VAR(uint16_t, 0xa577fe) =
-                        inc_state_word(GAME_VAR(uint16_t, 0xa577fe));
+                    GAME_VAR(uint16_t, Duel_TurnStep) =
+                        inc_state_word(GAME_VAR(uint16_t, Duel_TurnStep));
                     return 0u;
                 }
 
-                CALL(sub_5bcdc0, side, v - 6u, 0u, 0u);
+                CALL(Question_Discard, side, v - 6u, 0u, 0u);
                 return 0u;
             }
         }

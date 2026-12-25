@@ -4,8 +4,7 @@ static uint16_t LookupLimit_5b1f70(uint32_t side) {
     return *(volatile uint16_t *)(Player_LifePoints + side * 0xd44u);
 }
 
-/* validates an index against one side's table, retrying with the alternate side */
-GAME_FN(0x5b1f70, CDECLCALL, uint32_t, sub_5b1f70, (uint32_t arg))
+GAME_FN(0x5b1f70, CDECLCALL, uint32_t, Cpu_WantsRingOfDestruction, (uint32_t arg))
 {
     uint8_t *obj = (uint8_t *)(uintptr_t)arg;
     int32_t value;   /* comes back in the argument slot */
@@ -14,7 +13,7 @@ GAME_FN(0x5b1f70, CDECLCALL, uint32_t, sub_5b1f70, (uint32_t arg))
     uint32_t limit_a;
     uint32_t limit_b;
 
-    CALL(sub_5aff10,
+    CALL(Field_GetBestStats,
                1u - (((volatile uint8_t *)obj)[2] & 1u),
                &arg,
                &other,
@@ -37,7 +36,7 @@ GAME_FN(0x5b1f70, CDECLCALL, uint32_t, sub_5b1f70, (uint32_t arg))
     }
 
     side = ((volatile uint8_t *)obj)[2] & 1u;
-    CALL(sub_5aff10,
+    CALL(Field_GetBestStats,
                side,
                &arg,
                &other,

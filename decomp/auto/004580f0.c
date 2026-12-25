@@ -134,7 +134,7 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init,
 
     FIELD(uint8_t, self, 0x12a) = 1;
 
-    CALL(sub_5c03d0, 0x10000022u + (bl != 0 ? 1u : 0u), 0);
+    CALL(Sound_Play, 0x10000022u + (bl != 0 ? 1u : 0u), 0);
 
     return self;
 }

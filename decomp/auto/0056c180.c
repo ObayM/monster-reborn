@@ -12,5 +12,5 @@ GAME_FN(0x56c180, CDECLCALL, void, Monster_MarkAttacked, (uint32_t side, int32_t
         GAME_VAR(uint16_t, Place_Flags + off) = (uint16_t)(GAME_VAR(uint16_t, Place_Flags + off) & 0xfdff);
         return;
     }
-    GAME_VAR(uint16_t, 0xa55d70 + sideOff) |= (uint16_t)(1u << ((uint32_t)slot & 31));
+    GAME_VAR(uint16_t, Player_Attacked + sideOff) |= (uint16_t)(1u << ((uint32_t)slot & 31));
 }

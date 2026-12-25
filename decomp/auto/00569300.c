@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts entries in one of two card-id tables whose id matches the low 16 bits of param_2 */
-GAME_FN(0x569300, CDECLCALL, uint32_t, sub_569300, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x569300, CDECLCALL, uint32_t, Deck_CountKind, (uint32_t param_1, uint32_t param_2)) {
     uint32_t a = param_1 & 0x1;
     uint32_t off = a * 0xd44;
     uint16_t hdr = *(uint16_t *)(Player_HandCount + off);

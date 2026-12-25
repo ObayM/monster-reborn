@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns whether the card id of the given card is in a special set (id 0x280 depends on param_2 != 1) */
-GAME_FN(0x567620, CDECLCALL, uint32_t, Card_IsSpecial_567620, (uint32_t card, int32_t param_2)) {
+GAME_FN(0x567620, CDECLCALL, uint32_t, Card_HasFlipEffect, (uint32_t card, int32_t param_2)) {
     uint32_t id = CALL(Card_Kind, card) & 0xffff;
 
     if (id > 0x262) {

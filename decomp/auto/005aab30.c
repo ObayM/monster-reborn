@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* tries slots 0..4 until a helper accepts one; returns 1 if already valid or one is accepted, else 0 */
-GAME_FN(0x5aab30, CDECLCALL, uint32_t, sub_5aab30, (uint32_t a, int32_t flag)) {
+/* a free place, or a tribute that makes one */
+GAME_FN(0x5aab30, CDECLCALL, uint32_t, Summon_HasRoom, (uint32_t a, int32_t flag)) {
     int32_t i;
     if ((int32_t)CALL(Field_FindFreeZone, a) >= 0) {
         return 1;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* copies a null-terminated string after resolving small source values as game indices */
-GAME_FN(0x5bde30, CDECLCALL, uint32_t, Str_CopyResolveIndex, (char *dst, char *src)) {
+GAME_FN(0x5bde30, CDECLCALL, uint32_t, Text_Copy, (char *dst, char *src)) {
     uint32_t s = (uint32_t)src;
     if ((s & 0xfffe0000u) == 0) {
         s = CALL(Dialog_Text, s);

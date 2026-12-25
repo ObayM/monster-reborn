@@ -14,7 +14,7 @@ GAME_FN(0x585bf0, CDECLCALL, uint16_t, sub_585bf0, (uint32_t param)) {
             if ((*(const uint32_t *)(uintptr_t)(Place_Card + off) & 0xfffu) != 0 &&
                 (*(const uint8_t *)(uintptr_t)(Place_Flags + off) & 2u) != 0) {
                 if ((uint16_t)CALL(Monster_Race, lo, hi) == 1u)
-                    CALL(BitFlag_Test, obj, lo, hi);
+                    CALL(Place_DestroyBy, obj, lo, hi);
             }
         }
     }

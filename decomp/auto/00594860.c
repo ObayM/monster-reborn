@@ -7,7 +7,7 @@ GAME_FN(0x594860, CDECLCALL, uint32_t, sub_594860, (uint32_t obj, uint32_t arg))
     uint32_t bit = *(uint8_t *)(obj + 2) & 1;
 
     if ((flag >> (bit & 31)) & 1) {
-        return CALL(sub_5b3fa0, obj, arg, 0x4de);
+        return CALL(Cpu_AskTarget, obj, arg, 0x4de);
     }
     return CALL(sub_593440, obj, arg);
 }

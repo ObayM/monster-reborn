@@ -20,7 +20,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
             FIELD(uint32_t, mem, 0x10) = (uint32_t)param_2;
             FIELD(uint32_t, mem, 0x14) = 0;
             FIELD(uint32_t, mem, 0) = 0x5da3fc;
-            CALL(sub_5c03d0, (uint32_t)param_2, 0);
+            CALL(Sound_Play, (uint32_t)param_2, 0);
             CALL(sub_44bad0, mem);
             return;
         }

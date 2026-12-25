@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans five entries of a two-bank game table and reports whether two distinct low IDs (< 7) occur */
-GAME_FN(0x5B1D60, CDECLCALL, uint32_t, sub_5b1d60, (uint8_t *param)) {
+GAME_FN(0x5B1D60, CDECLCALL, uint32_t, Cpu_WantsEarthshaker, (uint8_t *param)) {
     uint32_t found = 0;
     uint32_t off = 0;
     uint8_t *base = (uint8_t *)&GAME_VAR(uint32_t, Place_Card);

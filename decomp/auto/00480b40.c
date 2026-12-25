@@ -18,7 +18,7 @@ GAME_FN(0x480b40, THISCALL, void, sub_480b40, (uint8_t *self, uint32_t a, int32_
             CALL_THIS(fn, obj, eq * 7u + (uint32_t)i + 0xcu, 0xffffffffu);
             i += 2;
         } while (i < 7);
-        CALL(sub_5c03d0, 0x10000011, 0);
+        CALL(Sound_Play, 0x10000011, 0);
         pad[0] = 0;
         pad[1] = 0;
     }

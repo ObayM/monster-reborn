@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* checks a card reference: validates it, and either passes a range test or the busy/flag check */
-GAME_FN(0x5b55a0, CDECLCALL, uint32_t, sub_5b55a0, (uint8_t *param)) {
+GAME_FN(0x5b55a0, CDECLCALL, uint32_t, Cpu_WantsCallOfTheHaunted, (uint8_t *param)) {
     uint32_t bit1 = *(uint8_t *)(param + 2) & 1;
     uint32_t id = *(uint16_t *)param;
-    if ((int32_t)CALL(sub_5af5a0, bit1, id, 0) < 0)
+    if ((int32_t)CALL(Cpu_PickCard, bit1, id, 0) < 0)
         return 0;
 
     uint32_t tbl = CALL(Table_GetEntry);
@@ -13,7 +12,7 @@ GAME_FN(0x5b55a0, CDECLCALL, uint32_t, sub_5b55a0, (uint8_t *param)) {
 
     int32_t *outA = (int32_t *)((uint8_t *)guest_frame() + 0x10);
     int32_t *outB = (int32_t *)((uint8_t *)guest_frame() + 0x8);
-    CALL(sub_5aff10, 1 - bit2, (uint32_t)outA, (uint32_t)outB, 1);
+    CALL(Field_GetBestStats, 1 - bit2, (uint32_t)outA, (uint32_t)outB, 1);
 
     uint32_t r = CALL(Card_Attack, idx);
     if ((uint16_t)r > 0x6a4) {
@@ -29,7 +28,7 @@ GAME_FN(0x5b55a0, CDECLCALL, uint32_t, sub_5b55a0, (uint8_t *param)) {
     if ((uint16_t)r3 != 1)
         return 0;
 
-    uint32_t r4 = CALL(Card_IsSpecial_567620, idx, 0xffffffff);
+    uint32_t r4 = CALL(Card_HasFlipEffect, idx, 0xffffffff);
     if (r4 != 0)
         return 0;
 

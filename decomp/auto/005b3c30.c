@@ -26,8 +26,7 @@ _Static_assert(offsetof(CardProbe_5b3c30, id) == 0x00 &&
                offsetof(CardProbe_5b3c30, zero12) == 0x12 &&
                sizeof(CardProbe_5b3c30) == 20, "CardProbe_5b3c30");
 
-/* scans five 0x90-byte entries for a live card and tests/commits it */
-GAME_FN(0x5b3c30, CDECLCALL, uint32_t, CardProbe_Check, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x5b3c30, CDECLCALL, uint32_t, Cpu_HasUsable, (uint32_t param_1, uint32_t param_2)) {
     uint8_t *p = (uint8_t *)SpellPlace_Card + (param_1 & 1u) * 0xd44u;
     int level;
     for (level = 5; level < 10; level++, p += 0x90) {
@@ -46,7 +45,7 @@ GAME_FN(0x5b3c30, CDECLCALL, uint32_t, CardProbe_Check, (uint32_t param_1, uint3
         probe.bits = (uint16_t)(((((val >> 12) & 1u) + (((val >> 24) & 0x7fu) << 1)) << 5) & 0x1fe0u);
         probe.side = (uint8_t)(param_1 & 1u);
         if ((uint16_t)CALL(Card_Kind, (uint32_t)probe.id) == (uint16_t)param_2) {
-            if (CALL(sub_57e160, &probe, param_1, param_1, (uint32_t)level) != 0)
+            if (CALL(Effect_CanUseAt, &probe, param_1, param_1, (uint32_t)level) != 0)
                 return 1;
         }
     }

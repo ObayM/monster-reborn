@@ -8,7 +8,7 @@ GAME_FN(0x586850, CDECLCALL, uint16_t, sub_586850, (uint8_t *param)) {
     if ((param[4] & 4) != 0)
         return 0;
 
-    if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80)
+    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80)
         return 0;
 
     shift = (0x10u - ((uint32_t)(param[2] & 1) << 4)) & 31u;

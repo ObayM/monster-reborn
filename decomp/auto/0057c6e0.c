@@ -13,22 +13,22 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
         return 1;
     }
 
-    uint16_t state = GAME_VAR(uint16_t, 0xa55c8c);
+    uint16_t state = GAME_VAR(uint16_t, Ask_CostStep);
     uint32_t phase = (uint32_t)state >> 8;
 
     if (phase == 1) {
-        if (GAME_VAR(uint16_t, 0xa558b4) == 0) {
+        if (GAME_VAR(uint16_t, Dialog_Answer) == 0) {
             return -1;
         }
-        GAME_VAR(uint16_t, 0xa55c8c) =
-            AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, 0xa55c8c));
+        GAME_VAR(uint16_t, Ask_CostStep) =
+            AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, Ask_CostStep));
         return 0;
     }
 
     if (phase == 2) {
-        CALL(sub_5bcf00, (uint32_t)(flags & 1), 0xffffu, 1u);
-        GAME_VAR(uint16_t, 0xa55c8c) =
-            AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, 0xa55c8c));
+        CALL(Question_Tribute, (uint32_t)(flags & 1), 0xffffu, 1u);
+        GAME_VAR(uint16_t, Ask_CostStep) =
+            AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, Ask_CostStep));
         return 0;
     }
 
@@ -40,9 +40,9 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
         return -1;
     }
 
-    uint8_t *gbase = (uint8_t *)&GAME_VAR(uint32_t, 0xa55c94);
+    uint8_t *gbase = (uint8_t *)&GAME_VAR(uint32_t, Trigger_State);
     int found = 0;
-    uint32_t ctl = GAME_VAR(uint32_t, 0xa55c94);
+    uint32_t ctl = GAME_VAR(uint32_t, Trigger_State);
 
     if ((ctl & 0x7f00u) != 0) {
         int32_t i = 0;
@@ -61,7 +61,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
                 }
             }
 
-            uint32_t ctl2 = GAME_VAR(uint32_t, 0xa55c94);
+            uint32_t ctl2 = GAME_VAR(uint32_t, Trigger_State);
             i++;
             if (!(i < (int32_t)((ctl2 >> 8) & 0x7fu))) {
                 break;
@@ -73,7 +73,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
         uint32_t g = GAME_VAR(uint8_t, Duel_Seats);
         uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
         if (((~bit) & 1u) != 0) {
-            CALL(sub_5bf800, 0x107u);
+            CALL(Dialog_SetText, 0x107u);
         }
         return -1;
     }
@@ -85,14 +85,14 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
         uint32_t expanded = CALL(Card_Name, id);
         uint8_t *buf = (uint8_t *)guest_frame() + 0xc;
         CALL(Format_ExpandString, buf, 0x17u, expanded);
-        CALL(sub_5bf800, buf);
-        CALL(SetGlobalPair_5bf9a0, 1u, 0u);
+        CALL(Dialog_SetText, buf);
+        CALL(Dialog_SetKind, 1u, 0u);
     } else {
         uint32_t count = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
-        GAME_VAR(uint16_t, 0xa558b4) = ((int32_t)count > 1) ? 1 : 0;
+        GAME_VAR(uint16_t, Dialog_Answer) = ((int32_t)count > 1) ? 1 : 0;
     }
 
-    GAME_VAR(uint16_t, 0xa55c8c) =
-        AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, 0xa55c8c));
+    GAME_VAR(uint16_t, Ask_CostStep) =
+        AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, Ask_CostStep));
     return 0;
 }

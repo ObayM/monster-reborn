@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* state-machine step driven by the low 7 bits of 0xa558ac: copies or initialises a 0x90-byte record and updates masks */
+/* state-machine step driven by the low 7 bits of Command_State: copies or initialises a 0x90-byte record and updates masks */
 GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
-    uint32_t a = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
+    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
+    uint32_t a = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
     uint32_t edi = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     uint32_t ebx = GAME_VAR(uint16_t, 0xa550a2);
 
@@ -29,9 +29,9 @@ GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
         CALL(sub_40ce10, arg1, slot4, slot8);
 
         {
-            uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t s = GAME_VAR(uint32_t, Command_State);
             s ^= ((s + 1u) ^ s) & 0x7fu;
-            GAME_VAR(uint32_t, 0xa558ac) = s;
+            GAME_VAR(uint32_t, Command_State) = s;
         }
     } else if (state == 1) {
         uint32_t idx, src, dst;
@@ -39,12 +39,12 @@ GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
 
         idx = ebx * 0x90u + a * 0xd44u;
         src = Place_Card + idx;
-        dst = 0xa57864u + edi * 0x90u;
+        dst = Battle_AttackerCard + edi * 0x90u;
 
-        CALL(MemCopy_5bde10, dst, src, 0x90);
-        CALL(MemZero_5bddf0, src, 0x90);
+        CALL(MemCopy, dst, src, 0x90);
+        CALL(MemZero, src, 0x90);
 
         GAME_VAR(uint32_t, 0xa577f0) &= ~(1u << (((a << 4) + ebx) & 31u));
-        GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+        GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
     }
 }

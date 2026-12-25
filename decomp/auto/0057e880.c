@@ -8,16 +8,16 @@ GAME_FN(0x57e880, CDECLCALL, uint32_t, Card_CheckUsable, (uint16_t *p, uint16_t 
     uint32_t id, v;
 
     if (q != NULL) {
-        a = (int32_t)CALL(sub_57e0c0, (uint32_t)p[0]);
-        b = (int32_t)CALL(sub_57e0c0, (uint32_t)q[0]);
+        a = (int32_t)CALL(Card_SpellSpeed, (uint32_t)p[0]);
+        b = (int32_t)CALL(Card_SpellSpeed, (uint32_t)q[0]);
         if (a < b) return 0;
-        a = (int32_t)CALL(sub_57e0c0, (uint32_t)p[0]);
+        a = (int32_t)CALL(Card_SpellSpeed, (uint32_t)p[0]);
         if (a < 2) return 0;
         if (CALL(CheckEntry_57ea00, w1 & 1, (w1 >> 1) & 0x1f) != 0) return 0;
         goto lab_9a5;
     }
 
-    a = (int32_t)CALL(sub_57e0c0, (uint32_t)p[0]);
+    a = (int32_t)CALL(Card_SpellSpeed, (uint32_t)p[0]);
     if (a >= 2) goto lab_9a5;
 
     if ((p[1] & 0xfc0) != 0) {
@@ -32,21 +32,21 @@ GAME_FN(0x57e880, CDECLCALL, uint32_t, Card_CheckUsable, (uint16_t *p, uint16_t 
         if (id == 0x428 || id == 0x1a0 || id == 0x243) goto lab_9a5;
     }
 
-    v = GAME_VAR(uint16_t, 0xa577fa);
+    v = GAME_VAR(uint16_t, Duel_Phase);
     if ((v & 1) != esi) goto lab_988;
     v &= 0xe;
     if (v == 4 || v == 8) goto lab_9a5;
 
 lab_988:
     if (esi != (GAME_VAR(uint32_t, Duel_Seats) & 1)) return 0;
-    CALL(sub_45e240, 0x16);
+    CALL(Hint_Set, 0x16);
     return 0;
 
 lab_9a5:
     if ((GAME_VAR(uint8_t, Duel_Flags) & 1) != 0) {
         if (CALL(Card_CheckIdSet, (uint32_t)p[0], (w1 >> 6) & 0x3f) == 0) {
             if (esi == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-                CALL(sub_45e240, 0x15);
+                CALL(Hint_Set, 0x15);
             }
             return 0;
         }

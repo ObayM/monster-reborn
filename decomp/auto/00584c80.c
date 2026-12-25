@@ -7,7 +7,7 @@ GAME_FN(0x584c80, CDECLCALL, uint32_t, sub_584c80, (uint8_t *p1)) {
     if ((p1[4] & 0x04) != 0)
         return ((uint32_t)(uintptr_t)p1) & 0xFFFF0000u;
 
-    if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80)
+    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80)
         return ((uint32_t)(uintptr_t)p1) & 0xFFFF0000u;
 
     ret = CALL(sub_576940, p1, 0x1f001f);

@@ -15,14 +15,14 @@ _Static_assert(offsetof(LocalSharedRef_40a230, vtbl) == 0x00 &&
 
 /* Advances the state timer and either registers a new shared object or polls existing ones. */
 GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t flags = GAME_VAR(uint32_t, Command_State);
     uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t bit = w2 & 1u;
     uint32_t hi = w2 >> 8;
 
     if ((flags & 0x7fu) == 0u) {
         uint32_t newFlags = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = newFlags;
+        GAME_VAR(uint32_t, Command_State) = newFlags;
 
         uint32_t idx = 0x90u * hi + 0xd44u * bit;
         uint32_t tblDw = *(uint32_t *)(uintptr_t)(Place_Card + idx);
@@ -90,7 +90,7 @@ GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
 
         (void)CALL(sub_56ab60, (uint32_t)wa4, (uint32_t)wa2, arg3);
 
-        uint32_t cur = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = cur & 0xffffbfffu;
+        uint32_t cur = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = cur & 0xffffbfffu;
     }
 }

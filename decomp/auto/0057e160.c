@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* fills a 3-halfword record from a table entry indexed by (param_3&1, param_4), then dispatches on a flag in that entry */
-GAME_FN(0x57e160, CDECLCALL, uint32_t, sub_57e160, (uint16_t *p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
+GAME_FN(0x57e160, CDECLCALL, uint32_t, Effect_CanUseAt, (uint16_t *p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
     uint32_t u = p3 & 1;
     uint32_t ent = Place_Card + u * 0xd44 + p4 * 0x90;
     uint16_t old1 = p1[1];
@@ -20,7 +19,7 @@ GAME_FN(0x57e160, CDECLCALL, uint32_t, sub_57e160, (uint16_t *p1, uint32_t p2, u
     p1[2] = (uint16_t)((((v ^ old2) & 0x1fe0) ^ old2));
 
     if (GAME_VAR(uint8_t, ent + 6) & 2) {
-        return CALL(sub_57e490, p1, 0);
+        return CALL(Effect_CanUseFaceUp, p1, 0);
     }
-    return CALL(sub_57e650, p1, 0);
+    return CALL(Effect_CanUseSet, p1, 0);
 }

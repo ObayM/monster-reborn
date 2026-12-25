@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* for each slot 5..10 of a player, if the card there is id 0x476 and its flag bits match, fire the effect calls */
-GAME_FN(0x59d240, CDECLCALL, void, sub_59d240, (uint32_t player)) {
+GAME_FN(0x59d240, CDECLCALL, void, Field_RunForcedRequisition, (uint32_t player)) {
     if (!CALL(Field_CountActive, player, 0x476))
         return;
     uint32_t base = SpellPlace_State + (player & 1) * 0x351 * 4;
@@ -18,14 +17,14 @@ GAME_FN(0x59d240, CDECLCALL, void, sub_59d240, (uint32_t player)) {
             continue;
         uint32_t mask = player ? 0x8000u : 0u;
         if ((f & 0x10) == 0) {
-            CALL(Flags_CheckAndUpdate, player, slot, 4, 1);
-            CALL(Event_Post_5b9170, mask | 0x88, slot, 0, 0);
+            CALL(Place_ChangeFlag, player, slot, 4, 1);
+            CALL(Event_Post, mask | 0x88, slot, 0, 0);
             uint32_t v2 = GAME_VAR(uint32_t, base - 0x8c);
             uint32_t a2 = ((v2 >> 12) & 1) + ((v2 >> 24) & 0x7f) * 2;
             uint32_t a1 = (((slot & 0x1f) | (player << 15) | 0x3c20) << 16) | id;
-            CALL(sub_5ba490, a1, a2, player & 0xff);
+            CALL(Effect_Queue, a1, a2, player & 0xff);
         } else {
-            CALL(Event_Post_5b9170, mask | 0x88, slot, 1, 1);
+            CALL(Event_Post, mask | 0x88, slot, 1, 1);
         }
     }
 }

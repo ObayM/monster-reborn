@@ -95,7 +95,7 @@ GAME_FN(0x4420d0, THISCALL, uint32_t, Grid_SelectCell, (uint8_t *self, uint8_t *
         *(volatile uint32_t *)(self + 0x10) = (uint32_t)i;
         vt = *(uint32_t **)param_2;
         CALL_THIS(vt[6], param_2);
-        return CALL(Event_Dispatch, 1);
+        return CALL(Sound_PlayMenu, 1);
     }
     return eax_val;
 }

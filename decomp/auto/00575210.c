@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a table-driven card/event action with several side-effect callbacks */
-GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
+GAME_FN(0x575210, CDECLCALL, uint32_t, Monster_SwitchPosition, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
     uint8_t *tbl = &GAME_VAR(uint8_t, Place_Card);
     uint32_t idx = param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
     uint16_t word0 = FIELD(uint16_t, tbl, idx);
@@ -31,14 +30,14 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
 
     uint16_t final_word = (uint16_t)(uvar8 ^ (uint16_t)calc);
 
-    CALL(Event_Post_5b9170,
+    CALL(Event_Post,
                ((param_1 != 0) ? 0x8000u : 0u) | 0x7fu,
                param_2,
                param_3,
                param_5);
 
     if (param_5 != 0) {
-        CALL(Flags_CheckAndUpdate, param_1, param_2, 0x11u, 1u);
+        CALL(Place_ChangeFlag, param_1, param_2, 0x11u, 1u);
     }
 
     if ((param_3 == 0 && B != 0) || (param_3 != 0 && B == 0)) {
@@ -58,7 +57,7 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
 
         if (do_call) {
             uint32_t arg1 = ((((param_2 & 0x1fu) | (param_1 << 15)) | 0x1420u) << 16) | cardid;
-            CALL(sub_5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
+            CALL(Effect_Queue, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
         }
     }
 
@@ -67,18 +66,18 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
             return 1;
         }
         if (B == 0) {
-            if (CALL(Card_IsSpecial_567620, cardid, 0) != 0) {
+            if (CALL(Card_HasFlipEffect, cardid, 0) != 0) {
                 if (CALL(Field_CountActiveBoth, 0x5fau) == 0) {
                     uint32_t arg1 = ((((param_2 & 0x1fu) | (param_1 << 15)) | 0x1420u) << 16) | cardid;
-                    CALL(sub_5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
+                    CALL(Effect_Queue, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
                 }
             }
         }
     }
 
     if (param_3 != 0 && B != 0) {
-        uint32_t flag = (uint32_t)(GAME_VAR(uint8_t, 0x00a577fa) & 1u);
-        CALL(sub_598590, flag, 8u, (uint32_t)final_word);
+        uint32_t flag = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+        CALL(Trigger_Post, flag, 8u, (uint32_t)final_word);
     }
 
     return 1;

@@ -10,13 +10,12 @@ _Static_assert(offsetof(DuelEvalOut3_5b4b90, f0) == 0x00 &&
                offsetof(DuelEvalOut3_5b4b90, f2) == 0x08,
                "DuelEvalOut3_5b4b90");
 
-/* Returns 1 when the coordinate from sub_5aff10 lies inside an active evaluated card range. */
-GAME_FN(0x5b4b90, CDECLCALL, int32_t, Duel_CheckRange, (uint8_t *obj)) {
+GAME_FN(0x5b4b90, CDECLCALL, int32_t, Cpu_WantsWindstormOfEtaqua, (uint8_t *obj)) {
     int32_t coord = (int32_t)(uintptr_t)obj;
     int32_t outB;
     DuelEvalOut3_5b4b90 eval;
 
-    CALL(sub_5aff10, (uint32_t)(obj[2] & 1u),
+    CALL(Field_GetBestStats, (uint32_t)(obj[2] & 1u),
                (uint32_t)(uintptr_t)&coord,
                (uint32_t)(uintptr_t)&outB, 1u);
 

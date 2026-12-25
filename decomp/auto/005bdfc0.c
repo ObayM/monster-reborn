@@ -35,8 +35,8 @@ GAME_FN(0x5bdfc0, CDECLCALL, void, Format_PercentD, (uint8_t *dst, uint32_t src,
     if (CALL(sub_5be150) != 0) {
         CALL(sub_5bdf20, dst, value);
     } else {
-        CALL(FormatInt_5bdec0, dst, value);
+        CALL(Text_AppendNumber, dst, value);
     }
 
-    CALL(StrCat_5bde70, dst, s);
+    CALL(Text_Append, dst, s);
 }

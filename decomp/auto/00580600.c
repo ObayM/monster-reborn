@@ -18,7 +18,7 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, sub_580600, (uint32_t param_1)) {
     }
 
     if (flag == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-        CALL(sub_45e240, 0xe);
+        CALL(Hint_Set, 0xe);
     }
 
     count_word = &GAME_VAR(uint16_t, Player_GraveCount) + flag * 0x6a2;

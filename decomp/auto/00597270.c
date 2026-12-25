@@ -14,7 +14,7 @@ GAME_FN(0x597270, CDECLCALL, uint32_t, Card_RunStateAction, (uint16_t *card, uin
             else
                 sel = FIELD(uint8_t, card, 2) & 1;
             for (inner = 5; inner <= 10; inner++) {
-                if (CALL(Card_DispatchHandler, card, sel, (uint32_t)inner) != 0) {
+                if (CALL(Effect_IsTarget, card, sel, (uint32_t)inner) != 0) {
                     CALL(sub_592b00, card, sel, (uint32_t)inner);
                     done++;
                     if (done == 2)
@@ -25,48 +25,48 @@ GAME_FN(0x597270, CDECLCALL, uint32_t, Card_RunStateAction, (uint16_t *card, uin
         return 1;
     }
 
-    switch (GAME_VAR(uint8_t, 0xa55c8e)) {
+    switch (GAME_VAR(uint8_t, Ask_TargetStep)) {
     case 0: {
         uint8_t buf[256];
         FIELD(uint16_t, card, 4) &= 0x1fff;
         if (CALL(sub_583120, card, param_2, 0) == 0)
             return 1;
         CALL(Format_PercentD, buf, 0xa1, 2);
-        CALL(sub_5bf800, buf);
-        GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) + 1);
+        CALL(Dialog_SetText, buf);
+        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
         return 0;
     }
     case 1:
-        if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) == 0) {
-            CALL(sub_5929d0);
-            r = CALL(sub_5aa440, 0xe000e);
-            u = GAME_VAR(uint32_t, 0xa55044);
+        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) == 0) {
+            CALL(Hint_WrongTarget);
+            r = CALL(Pick_ClickedOn, 0xe000e);
+            u = GAME_VAR(uint32_t, Cursor_Player);
             if (r == 0)
                 return 0;
-            sum = GAME_VAR(uint32_t, 0xa5504c) + GAME_VAR(uint32_t, 0xa55048);
-            if (CALL(Card_DispatchHandler, card, GAME_VAR(uint32_t, 0xa55044), sum) == 0)
+            sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+            if (CALL(Effect_IsTarget, card, GAME_VAR(uint32_t, Cursor_Player), sum) == 0)
                 return 0;
             if (CALL(sub_592b00, card, u, sum) == 0)
                 return 0;
-            GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) + 1);
+            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
         } else {
-            GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) - 1);
+            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) - 1);
         }
         return 0;
     case 2:
-        GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) + 1);
+        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
         return 0;
     case 3:
-        if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) == 0) {
-            CALL(sub_5929d0);
-            r = CALL(sub_5aa440, 0xe000e);
-            u = GAME_VAR(uint32_t, 0xa55044);
+        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) == 0) {
+            CALL(Hint_WrongTarget);
+            r = CALL(Pick_ClickedOn, 0xe000e);
+            u = GAME_VAR(uint32_t, Cursor_Player);
             if (r != 0) {
-                sum = GAME_VAR(uint32_t, 0xa5504c) + GAME_VAR(uint32_t, 0xa55048);
-                v = CALL(sub_583440, card, 0);
+                sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+                v = CALL(Effect_GetTarget, card, 0);
                 expected = ((sum & 0xff) << 8) | (u & 0xff);
                 if (v != expected) {
-                    if (CALL(Card_DispatchHandler, card, u, sum) != 0) {
+                    if (CALL(Effect_IsTarget, card, u, sum) != 0) {
                         if (CALL(sub_592b00, card, u, sum) != 0)
                             return 1;
                     }

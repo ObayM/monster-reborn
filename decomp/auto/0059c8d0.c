@@ -15,13 +15,13 @@ GAME_FN(0x59c8d0, CDECLCALL, void, Tile_Setup, (uint32_t param_1, uint32_t param
     uint32_t code = ((param_1 != 0) ? 0x8000 : 0) | 0x8b;
 
     if ((*(const uint8_t *)(base0 + (Place_State - 0xa55d7a) + idx) & 0x20) != 0) {
-        CALL(Event_Post_5b9170, code, param_2, 1, 0);
+        CALL(Event_Post, code, param_2, 1, 0);
         return;
     }
 
     uint32_t m = *(const uint16_t *)(base0 + (Place_Card - 0xa55d7a) + idx) & 0xfff;
-    CALL(sub_578390, param_1, m, param_2);
-    CALL(Event_Post_5b9170, code, param_2, 1, 0);
+    CALL(Event_ShowEffect, param_1, m, param_2);
+    CALL(Event_Post, code, param_2, 1, 0);
 
     for (uint32_t outer = 0; outer < 2; outer++) {
         for (uint32_t inner = 0; inner < 5; inner++) {

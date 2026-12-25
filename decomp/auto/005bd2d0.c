@@ -1,32 +1,32 @@
 #include "../decomp.h"
 
-/* processes a command block and updates the sync state flags */
-GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
+/* takes one message from the other player */
+GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
     uint32_t cmd0;
     uint32_t saved_esi;
     uint32_t cmd;
 
-    if ((GAME_VAR(uint8_t, 0xa58260) & 0x20u) != 0u) {
+    if ((GAME_VAR(uint8_t, Pending_Questions) & 0x20u) != 0u) {
         CALL(sub_444230);
         return 1u;
     }
 
-    GAME_VAR(uint16_t, 0xa57f60) = 0xf000u;
+    GAME_VAR(uint16_t, Net_Message) = 0xf000u;
     saved_esi = CALL(Buffer_GetCopy, 0xa57f60u);
 
     if (saved_esi == 0u) {
         if (CALL(sub_444220) == 0u) {
             goto fail;
         }
-        if (CALL(sub_5bdac0) != 0u) {
+        if (CALL(Net_IsLost) != 0u) {
             goto fail;
         }
         return 1u;
     }
 
-    cmd0 = GAME_VAR(uint32_t, 0xa57f60) & 0xffffu;
-    CALL(sub_5bd0f0, cmd0, 0u);
-    cmd = GAME_VAR(uint32_t, 0xa57f60) & 0xffffu;
+    cmd0 = GAME_VAR(uint32_t, Net_Message) & 0xffffu;
+    CALL(Net_CountUnanswered, cmd0, 0u);
+    cmd = GAME_VAR(uint32_t, Net_Message) & 0xffffu;
 
     if (cmd > 0xf056u) {
         switch (cmd) {
@@ -36,24 +36,24 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
             w64 = (uint32_t)GAME_VAR(uint16_t, 0xa57f64);
             w66 = (uint32_t)GAME_VAR(uint16_t, 0xa57f66);
             w68 = (uint32_t)GAME_VAR(uint16_t, 0xa57f68);
-            CALL(sub_598590, w62, w64, (w68 << 16) | w66);
+            CALL(Trigger_Post, w62, w64, (w68 << 16) | w66);
             return 1u;
         }
         case 0xf058u: {
             uint16_t v;
             v = GAME_VAR(uint16_t, 0xa57f62);
             if (v == 0u) {
-                CALL(sub_579890);
+                CALL(Trigger_Release);
             } else if (v == 1u) {
-                CALL(sub_579810);
+                CALL(Trigger_Hold);
             }
             return 1u;
         }
         case 0xf059u: {
             uint32_t count, oldv, i;
             count = (uint32_t)GAME_VAR(uint8_t, 0xa57f62);
-            oldv = GAME_VAR(uint32_t, 0xa55c94) & 0x80ffu;
-            GAME_VAR(uint16_t, 0xa55c94) =
+            oldv = GAME_VAR(uint32_t, Trigger_State) & 0x80ffu;
+            GAME_VAR(uint16_t, Trigger_State) =
                 (uint16_t)(oldv | ((count & 0x7fu) << 8));
             for (i = 0u; i < count; ++i) {
                 uint8_t bv;
@@ -61,33 +61,33 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
                 rec = 0xa57f63u + i * 5u;
                 bv = FIELD(uint8_t, (uint8_t *)rec, 0u);
                 dv = FIELD(uint32_t, (uint8_t *)rec, 1u);
-                FIELD(uint8_t, (uint8_t *)0xa55c96u, i) = bv;
-                FIELD(uint32_t, (uint8_t *)0xa55ca8u, i * 4u) = dv;
+                FIELD(uint8_t, (uint8_t *)Trigger_Kinds, i) = bv;
+                FIELD(uint32_t, (uint8_t *)Trigger_Places, i * 4u) = dv;
             }
             return 1u;
         }
         case 0xf05au:
-            CALL(MemCopy_5bde10, 0xa55080u, 0xa57f62u, 0x14u);
-            CALL(sub_5ad710);
+            CALL(MemCopy, 0xa55080u, 0xa57f62u, 0x14u);
+            CALL(Summon_StartReceived);
             return 1u;
         case 0xf05bu:
-            GAME_VAR(uint32_t, 0xa58260) |= 0x40u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x40u;
             return 1u;
         case 0xf071u: {
             uint32_t count, oldv, shifted, tmp, cond;
             uint16_t w1, w2;
             count = (uint32_t)GAME_VAR(uint8_t, 0xa57f62);
             shifted = (count & 0x7fu) << 1;
-            oldv = GAME_VAR(uint32_t, 0xa58298) & 0xff01u;
+            oldv = GAME_VAR(uint32_t, Pending_HasCause) & 0xff01u;
             w1 = (uint16_t)(oldv | shifted);
-            GAME_VAR(uint16_t, 0xa58298) = w1;
+            GAME_VAR(uint16_t, Pending_HasCause) = w1;
             tmp = (uint32_t)w1 & 0xfeu;
             cond = (2u < tmp) ? 1u : 0u;
             w2 = (uint16_t)(w1 ^ (uint16_t)((cond ^ ((uint32_t)w1 & 1u)) & 1u));
-            GAME_VAR(uint16_t, 0xa58298) = w2;
-            CALL(MemCopy_5bde10, 0xa58264u, 0xa57f64u, 0x28u);
-            GAME_VAR(uint16_t, 0xa58296) &= 0x00ffu;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x80000u;
+            GAME_VAR(uint16_t, Pending_HasCause) = w2;
+            CALL(MemCopy, 0xa58264u, 0xa57f64u, 0x28u);
+            GAME_VAR(uint16_t, Pending_TargetStep) &= 0x00ffu;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x80000u;
             return 1u;
         }
         case 0xf072u: {
@@ -96,95 +96,95 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
             d64 = GAME_VAR(uint32_t, 0xa57f64);
             w6c = (uint32_t)GAME_VAR(uint16_t, 0xa57f6c);
             d68 = GAME_VAR(uint32_t, 0xa57f68);
-            CALL(sub_5ba310, w62, d64, w6c, d68);
+            CALL(Chain_Add, w62, d64, w6c, d68);
             return 1u;
         }
         case 0xf073u: {
             uint16_t idx1, idx2, check;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x100000u;
-            idx1 = (uint16_t)GAME_VAR(uint32_t, 0xa55c80);
-            CALL(MemCopy_5bde10, 0xa55b2cu + (uint32_t)idx1 * 20u,
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x100000u;
+            idx1 = (uint16_t)GAME_VAR(uint32_t, Chain_Count);
+            CALL(MemCopy, 0xa55b2cu + (uint32_t)idx1 * 20u,
                        0xa57f62u, 0x14u);
-            check = GAME_VAR(uint16_t, 0xa55c80);
+            check = GAME_VAR(uint16_t, Chain_Count);
             if (check > 1u) {
-                idx2 = (uint16_t)GAME_VAR(uint32_t, 0xa55c80);
-                CALL(MemCopy_5bde10, 0xa55b18u + (uint32_t)idx2 * 20u,
+                idx2 = (uint16_t)GAME_VAR(uint32_t, Chain_Count);
+                CALL(MemCopy, 0xa55b18u + (uint32_t)idx2 * 20u,
                            0xa57f76u, 0x14u);
             }
             return 1u;
         }
         case 0xf081u: {
-            GAME_VAR(uint16_t, 0xa58278) = 0u;
-            CALL(MemCopy_5bde10, 0xa58264u, 0xa57f62u, saved_esi);
-            GAME_VAR(uint16_t, 0xa58296) &= 0xff00u;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x8000u;
+            GAME_VAR(uint16_t, Pending_Cause) = 0u;
+            CALL(MemCopy, 0xa58264u, 0xa57f62u, saved_esi);
+            GAME_VAR(uint16_t, Pending_TargetStep) &= 0xff00u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x8000u;
             return 1u;
         }
         case 0xf082u: {
             uint32_t idx;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x10000u;
-            idx = (uint32_t)GAME_VAR(uint16_t, 0xa55c86) >> 8;
-            CALL(MemCopy_5bde10, 0xa55b40u + idx * 20u, 0xa57f62u, 0x14u);
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x10000u;
+            idx = (uint32_t)GAME_VAR(uint16_t, Chain_BuildState) >> 8;
+            CALL(MemCopy, Chain_Links + idx * 20u, 0xa57f62u, 0x14u);
             return 1u;
         }
         case 0xf091u: {
-            GAME_VAR(uint16_t, 0xa58278) = 0u;
-            CALL(MemCopy_5bde10, 0xa58264u, 0xa57f62u, saved_esi);
-            GAME_VAR(uint16_t, 0xa58294) &= 0xffu;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x20000u;
+            GAME_VAR(uint16_t, Pending_Cause) = 0u;
+            CALL(MemCopy, 0xa58264u, 0xa57f62u, saved_esi);
+            GAME_VAR(uint16_t, Net_EventStep) &= 0xffu;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x20000u;
             return 1u;
         }
         case 0xf092u: {
             uint32_t idx;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x40000u;
-            idx = (uint32_t)GAME_VAR(uint16_t, 0xa55c86) >> 8;
-            CALL(MemCopy_5bde10, 0xa55b40u + idx * 20u, 0xa57f62u, 0x14u);
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x40000u;
+            idx = (uint32_t)GAME_VAR(uint16_t, Chain_BuildState) >> 8;
+            CALL(MemCopy, Chain_Links + idx * 20u, 0xa57f62u, 0x14u);
             return 1u;
         }
         case 0xf0a1u: {
             uint32_t flag, w62;
             flag = GAME_VAR(uint32_t, Duel_Seats) & 1u;
             w62 = (uint32_t)GAME_VAR(uint16_t, 0xa57f62);
-            CALL(sub_5bcd60, flag, w62, 0xa57f64u, 8u);
-            GAME_VAR(uint8_t, 0xa57810) |= 0x01u;
+            CALL(Question_AskWith, flag, w62, 0xa57f64u, 8u);
+            GAME_VAR(uint8_t, Question_State) |= 0x01u;
             return 1u;
         }
         case 0xf0a2u:
-            CALL(MemCopy_5bde10, 0xa57822u, 0xa57f62u, 0x10u);
-            GAME_VAR(uint32_t, 0xa58260) |= 0x4000u;
+            CALL(MemCopy, 0xa57822u, 0xa57f62u, 0x10u);
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x4000u;
             return 1u;
         default:
             goto dispatch_fail;
         }
     } else if (cmd == 0xf056u) {
-        CALL(sub_5ba960, 1u, 0xa57f62u);
+        CALL(Chain_Receive, 1u, 0xa57f62u);
         GAME_VAR(uint8_t, 0xa55ce9) |= 0x40u;
-        GAME_VAR(uint32_t, 0xa58260) |= 0x400u;
+        GAME_VAR(uint32_t, Pending_Questions) |= 0x400u;
         return 1u;
     } else if (cmd > 0xf041u) {
         switch (cmd) {
         case 0xf042u:
-            GAME_VAR(uint32_t, 0xa58260) |= 0x100u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x100u;
             return 1u;
         case 0xf051u:
-            GAME_VAR(uint16_t, 0xa55cea) &= 0xff00u;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x200u;
+            GAME_VAR(uint16_t, Chain_AskStep) &= 0xff00u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x200u;
             return 1u;
         case 0xf052u:
         case 0xf055u:
-            GAME_VAR(uint32_t, 0xa58260) |= 0x400u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x400u;
             return 1u;
         case 0xf053u:
-            CALL(sub_5ba960, 0u, 0xa57f62u);
+            CALL(Chain_Receive, 0u, 0xa57f62u);
             GAME_VAR(uint8_t, 0xa55ce9) |= 0x40u;
-            GAME_VAR(uint32_t, 0xa58260) |= 0x400u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x400u;
             return 1u;
         case 0xf054u: {
             uint16_t w;
-            CALL(MemCopy_5bde10, 0xa55d28u, 0xa57f62u, 0x14u);
-            w = GAME_VAR(uint16_t, 0xa55cea);
-            GAME_VAR(uint16_t, 0xa55cea) = (uint16_t)((w & 0xff80u) | 0x80u);
-            GAME_VAR(uint32_t, 0xa58260) |= 0x200u;
+            CALL(MemCopy, 0xa55d28u, 0xa57f62u, 0x14u);
+            w = GAME_VAR(uint16_t, Chain_AskStep);
+            GAME_VAR(uint16_t, Chain_AskStep) = (uint16_t)((w & 0xff80u) | 0x80u);
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x200u;
             return 1u;
         }
         default:
@@ -196,7 +196,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
         w64 = (uint32_t)GAME_VAR(uint16_t, 0xa57f64);
         w66 = (uint32_t)GAME_VAR(uint16_t, 0xa57f66);
         w68 = (uint32_t)GAME_VAR(uint16_t, 0xa57f68);
-        CALL(sub_5b93f0, w62, w64, w66, w68);
+        CALL(Event_Receive, w62, w64, w66, w68);
         return 1u;
     } else if (cmd > 0xf003u) {
         if (cmd == 0xf004u) {
@@ -251,7 +251,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
                 } while (1);
             }
 
-            GAME_VAR(uint32_t, 0xa58260) |= 0x08u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x08u;
             return 1u;
         }
         if (cmd == 0xf005u) {
@@ -259,7 +259,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
             packed = ((GAME_VAR(uint32_t, 0xa57f64) & 0xffffu) << 16) |
                      (uint32_t)GAME_VAR(uint16_t, 0xa57f62);
             CALL(SetGlobal_44b9d0, packed);
-            GAME_VAR(uint32_t, 0xa58260) |= 0x10u;
+            GAME_VAR(uint32_t, Pending_Questions) |= 0x10u;
             return 1u;
         }
         if (cmd == 0xf006u) {
@@ -272,7 +272,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
         }
         goto dispatch_fail;
     } else if (cmd == 0xf003u) {
-        GAME_VAR(uint32_t, 0xa58260) |= 0x20u;
+        GAME_VAR(uint32_t, Pending_Questions) |= 0x20u;
         return 1u;
     } else if (cmd == 0xef00u) {
         goto fail;
@@ -282,25 +282,25 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
         uint16_t ax, oldw, neww;
         uint32_t v;
         ax = GAME_VAR(uint16_t, 0xa57f62);
-        GAME_VAR(uint32_t, 0xa58260) |= 0x20u;
+        GAME_VAR(uint32_t, Pending_Questions) |= 0x20u;
         if (ax < 3u) {
             v = 3u - (uint32_t)ax;
         } else {
             v = 3u;
         }
-        oldw = GAME_VAR(uint16_t, 0xa577fa);
+        oldw = GAME_VAR(uint16_t, Duel_Phase);
         neww = (uint16_t)((oldw & 0xff3fu) | ((v & 3u) << 6));
-        GAME_VAR(uint16_t, 0xa577fa) = neww;
+        GAME_VAR(uint16_t, Duel_Phase) = neww;
         CALL(sub_44b9e0, ((uint32_t)neww >> 6) & 3u);
-        CALL(sub_5bd050, 0xf003u, 0u, 0u, 0u);
+        CALL(Net_SendWords, 0xf003u, 0u, 0u, 0u);
         return 1u;
     } else {
         goto dispatch_fail;
     }
 
 dispatch_fail:
-    CALL(sub_5bd050, 0xef00u, 0u, 0u, 0u);
+    CALL(Net_SendWords, 0xef00u, 0u, 0u, 0u);
 fail:
-    GAME_VAR(uint16_t, 0xa577fa) |= 0x20u;
+    GAME_VAR(uint16_t, Duel_Phase) |= 0x20u;
     return 0u;
 }

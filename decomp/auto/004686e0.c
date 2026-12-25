@@ -12,11 +12,11 @@ GAME_FN(0x4686e0, THISCALL, void, sub_4686e0, (uint8_t *self, uint32_t arg1, uin
         if (FIELD(uint32_t, (void *)obj, 0x44) != 0 ||
             GAME_VAR(uint32_t, 0x5f3398) == obj) {
             uint32_t card = FIELD(uint32_t, (void *)obj, 0x50);
-            if (CALL(Card_LookupTable, card) == 0) {
+            if (CALL(Card_GetLimit, card) == 0) {
                 CALL(sub_4757c0, GAME_VAR(uint32_t, 0x5f3384) + 0x61d4,
                           0xa, 0x190, 0x12c);
-                CALL(sub_5c03d0, 0x10000001u, 0);
-                uint32_t g = GAME_VAR(uint32_t, 0x5f33e4);
+                CALL(Sound_Play, 0x10000001u, 0);
+                uint32_t g = GAME_VAR(uint32_t, Pointer_Object);
                 FIELD(uint32_t, (void *)g, 0x108) = 0;
                 FIELD(uint8_t, (void *)g, 0x10c) = 1;
             }
@@ -136,7 +136,7 @@ GAME_FN(0x4686e0, THISCALL, void, sub_4686e0, (uint8_t *self, uint32_t arg1, uin
         }
 
         GAME_VAR(uint8_t, 0x5f33ac) = 1;
-        CALL(sub_5c03d0, 0x1000000fu, 0);
+        CALL(Sound_Play, 0x1000000fu, 0);
     }
 
     {

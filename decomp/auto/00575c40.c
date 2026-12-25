@@ -22,7 +22,7 @@ GAME_FN(0x575c40, CDECLCALL, uint32_t, sub_575c40, (uint32_t param_1, uint32_t *
     uint32_t cl = (param_1 & 1u) | 0x1cu;
     uint32_t arg2 = (al << 8) | cl;
 
-    CALL(Event_Post_5b9170, 0x8eu, arg2, arg3, 0u);
+    CALL(Event_Post, 0x8eu, arg2, arg3, 0u);
 
     uint32_t id2 = (uint32_t)(*pw) & 0xfffu;
     uint32_t r2 = CALL(Card_IsFusion, id2);
@@ -34,6 +34,6 @@ GAME_FN(0x575c40, CDECLCALL, uint32_t, sub_575c40, (uint32_t param_1, uint32_t *
     uint32_t cardId = CALL(Card_Kind, id3);
 
     uint32_t flags = ((param_1 != 0) ? 0x8000u : 0u) | 0x1fu;
-    CALL(Event_Post_5b9170, flags, cardId, b2, 0u);
+    CALL(Event_Post, flags, cardId, b2, 0u);
     return 1;
 }

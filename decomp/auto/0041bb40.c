@@ -18,7 +18,7 @@ GAME_FN(0x41bb40, THISCALL, uint32_t, sub_41bb40, (uint32_t self, uint32_t p)) {
         sub = self + 0xdc;
         CALL_THIS(VTS(sub, 0x38), sub, (uint32_t)&s[1], (uint32_t)&s[3]);
         CALL_THIS(VTS(self, 0x20), self, p, U32(self + 0x1c8) - U32(self + 0x1b8) - 1);
-        r = (uint16_t)CALL(sub_5be130);
+        r = (uint16_t)CALL(Language_Get);
         eax2 = (uint32_t)(r == 0) - U32(self + 0x1b8) + U32(self + 0x1c8);
         CALL_THIS(VTS(p, 8), p, sub, U32(self + 0x1c4) - s[1], eax2, 0, 0, 0);
 

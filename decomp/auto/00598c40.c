@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card passes the condition flags in global Duel_Flags; returns 0 or 1 */
-GAME_FN(0x598c40, CDECLCALL, uint32_t, sub_598c40, (uint32_t param_1, int32_t param_2, uint32_t param_3)) {
+GAME_FN(0x598c40, CDECLCALL, uint32_t, Card_IsNegated, (uint32_t param_1, int32_t param_2, uint32_t param_3)) {
     uint32_t res = 0;
     uint32_t flags;
 
@@ -9,7 +8,7 @@ GAME_FN(0x598c40, CDECLCALL, uint32_t, sub_598c40, (uint32_t param_1, int32_t pa
         if (GAME_VAR(uint32_t, Duel_Flags) & 8) res = 1;
     } else {
         if (param_2 <= 4) {
-            if (CALL(Card_IsSpecial_567620, param_3, 0xffffffff) != 0 && (GAME_VAR(uint32_t, Duel_Flags) & 0x20)) {
+            if (CALL(Card_HasFlipEffect, param_3, 0xffffffff) != 0 && (GAME_VAR(uint32_t, Duel_Flags) & 0x20)) {
                 return 1;
             }
             return 0;
@@ -18,7 +17,7 @@ GAME_FN(0x598c40, CDECLCALL, uint32_t, sub_598c40, (uint32_t param_1, int32_t pa
     }
 
     if ((uint16_t)CALL(Card_SpellIcon, param_3) == 3 ||
-        CALL(sub_598b50, param_1, param_2, param_3) != 0) {
+        CALL(Card_IsLasting, param_1, param_2, param_3) != 0) {
         flags = GAME_VAR(uint32_t, Duel_Flags);
         if ((flags & 0x10) || (flags & 0x10000)) res = 1;
     }

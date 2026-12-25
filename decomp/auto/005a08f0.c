@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* builds the 20-byte message sent via 0x57e490 */
+/* builds the 20-byte message sent via Effect_CanUseFaceUp */
 static void BuildMsg_5a08f0(uint8_t *buf, uint32_t p1, uint32_t side, int32_t p3, uint32_t v, int first) {
     uint32_t i;
     uint16_t f12;
@@ -12,19 +12,18 @@ static void BuildMsg_5a08f0(uint8_t *buf, uint32_t p1, uint32_t side, int32_t p3
     FIELD(uint16_t, buf, 4) = (uint16_t)((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5);
 }
 
-/* per-side/per-slot action handler: sends network message or triggers effects depending on card type */
-GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, int32_t p3)) {
+GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t side, int32_t p3)) {
     uint32_t result = 0;
     uint8_t *ent = (uint8_t *)(SpellPlace_Card + (uint32_t)p3 * 0x90 + (side & 1) * 0xd44);
     uint32_t v = *(uint32_t *)ent;
     uint8_t buf[20];
     uint32_t r;
 
-    if (GAME_VAR(int32_t, 0xa55048) <= 10) {
+    if (GAME_VAR(int32_t, Cursor_Place) <= 10) {
         r = CALL(Card_IsProhibited, p1 & 0xffff, ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2);
         if (r != 0) {
             if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-                CALL(sub_45e240, 0x10);
+                CALL(Hint_Set, 0x10);
             }
             return 0;
         }
@@ -34,8 +33,8 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, 
         if (CALL(Card_IsMonster, p1) == 0 && (ent[6] & 2) != 0 &&
             CALL(Card_IsInSet, p1 & 0xffff) != 0) {
             BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 1);
-            CALL(sub_45e240, 4);
-            if (CALL(sub_57e490, buf, 0) != 0) return 8;
+            CALL(Hint_Set, 4);
+            if (CALL(Effect_CanUseFaceUp, buf, 0) != 0) return 8;
             return 0;
         }
         return 0;
@@ -44,9 +43,9 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, 
     r = CALL(Card_Type, p1) & 0xffff;
     if (r == 0x15) {
         if ((ent[6] & 2) == 0) {
-            CALL(sub_45e240, 4);
+            CALL(Hint_Set, 4);
             if ((ent[7] & 4) == 0) {
-                CALL(sub_45e240, 1);
+                CALL(Hint_Set, 1);
                 goto end;
             }
             goto send_ed20;
@@ -54,29 +53,29 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, 
         if (CALL(Card_IsMonster, p1) != 0) goto end;
         if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) goto end;
         BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 0);
-        CALL(sub_45e240, 4);
-        if (CALL(sub_57e490, buf, 0) != 0) result = 8;
+        CALL(Hint_Set, 4);
+        if (CALL(Effect_CanUseFaceUp, buf, 0) != 0) result = 8;
     } else if (r == 0x16) {
         uint32_t esi;
         uint16_t cx, ax;
         if ((ent[6] & 2) != 0) {
             if (CALL(Card_IsMonster, p1) != 0) goto end;
             if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) goto end;
-            CALL(sub_45e240, 4);
+            CALL(Hint_Set, 4);
             if (CALL(sub_57ec70, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
             goto end;
         }
-        CALL(sub_45e240, 4);
+        CALL(Hint_Set, 4);
         if ((ent[7] & 4) == 0) goto end;
         esi = ((CALL(Card_SpellIcon, p1) & 0xffff) == 5) ? 1 : 0;
-        cx = GAME_VAR(uint16_t, 0xa577fa);
+        cx = GAME_VAR(uint16_t, Duel_Phase);
         ax = cx & 0xe;
         if ((ax == 4 || ax == 8) && (((uint8_t)cx ^ GAME_VAR(uint8_t, Duel_Seats)) & 1) == 0) {
             esi = 1;
         }
         if (ax == 2) {
             if ((CALL(Card_Kind, p1) & 0xffff) != 0x428) {
-                cx = GAME_VAR(uint16_t, 0xa577fa);
+                cx = GAME_VAR(uint16_t, Duel_Phase);
                 goto check_esi;
             }
             goto do_send;
@@ -84,13 +83,13 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, 
     check_esi:
         if (esi == 0) {
             if ((cx & 0xe) == 6) {
-                CALL(sub_45e240, 5);
+                CALL(Hint_Set, 5);
             }
             goto end;
         }
     do_send:
         if ((CALL(Card_SpellIcon, p1) & 0xffff) == 3) {
-            CALL(sub_45e240, 10);
+            CALL(Hint_Set, 10);
         }
     send_ed20:
         if (CALL(sub_57ed20, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;

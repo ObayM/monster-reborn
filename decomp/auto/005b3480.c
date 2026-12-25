@@ -8,7 +8,8 @@ static int sub_5b3480_matches(const uint8_t *param_1, uint32_t packed)
            (uint8_t)(packed >> 8) == (uint8_t)((v >> 1) & 0x1f);
 }
 
-GAME_FN(0x5b3480, CDECLCALL, uint32_t, sub_5b3480, (const uint8_t *param_1, const uint8_t *param_2)) {
+/* the card being played hits this one, so it may as well be used now */
+GAME_FN(0x5b3480, CDECLCALL, uint32_t, Cpu_IsAboutToLose, (const uint8_t *param_1, const uint8_t *param_2)) {
     uint32_t id;
     uint32_t packed;
     int i;
@@ -41,7 +42,7 @@ GAME_FN(0x5b3480, CDECLCALL, uint32_t, sub_5b3480, (const uint8_t *param_1, cons
                 return 0;
         } else if (id == 0x249) {
             for (i = 0; i < 2; i++) {
-                packed = CALL(sub_583440, param_2, (uint32_t)i);
+                packed = CALL(Effect_GetTarget, param_2, (uint32_t)i);
                 if (sub_5b3480_matches(param_1, packed))
                     return 1;
             }
@@ -53,6 +54,6 @@ GAME_FN(0x5b3480, CDECLCALL, uint32_t, sub_5b3480, (const uint8_t *param_1, cons
     }
 
 check_zero:
-    packed = CALL(sub_583440, param_2, 0);
+    packed = CALL(Effect_GetTarget, param_2, 0);
     return sub_5b3480_matches(param_1, packed) ? 1 : 0;
 }

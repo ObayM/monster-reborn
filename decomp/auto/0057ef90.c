@@ -9,10 +9,9 @@ typedef struct {
 _Static_assert(offsetof(Buf_57ef90, w0) == 0 && offsetof(Buf_57ef90, w2) == 2 && offsetof(Buf_57ef90, w4) == 4, "Buf_57ef90");
 _Static_assert(sizeof(Buf_57ef90) == 0x14, "Buf_57ef90 size");
 
-/* builds a 20-byte record from param_1 and checks it against table-driven entries */
-GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57ef90, CDECLCALL, uint32_t, Player_HasChainable, (uint32_t param_1, uint32_t param_2)) {
     Buf_57ef90 buf = {0};
-    CALL(MemCopy_5bde10, (uint32_t *)&buf, (uint32_t *)param_1, 0x14u);
+    CALL(MemCopy, (uint32_t *)&buf, (uint32_t *)param_1, 0x14u);
 
     uint32_t idx = param_2 & 1u;
     uint16_t oldbit = (uint16_t)(buf.w2 & 1u);
@@ -35,15 +34,15 @@ GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t p
 
             uint32_t r;
             if ((flag & 2u) != 0) {
-                r = CALL(sub_57e490, (uint16_t *)&buf, param_1);
+                r = CALL(Effect_CanUseFaceUp, (uint16_t *)&buf, param_1);
             } else {
-                r = CALL(sub_57e650, (uint16_t *)&buf, param_1);
+                r = CALL(Effect_CanUseSet, (uint16_t *)&buf, param_1);
             }
             if (r != 0) return 1;
         }
     }
 
-    if (param_2 != (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u)) return 0;
+    if (param_2 != (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u)) return 0;
 
     const uint8_t *countp = (const uint8_t *)(Player_HandCount + edi);
     uint32_t count = (uint32_t)*countp;
@@ -60,7 +59,7 @@ GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t p
         uint16_t oldw4 = buf.w4;
         buf.w4 = (uint16_t)(oldw4 ^ ((comp ^ (uint32_t)oldw4) & 0x1fe0u));
 
-        uint32_t r = CALL(sub_57e650, (uint16_t *)&buf, param_1);
+        uint32_t r = CALL(Effect_CanUseSet, (uint16_t *)&buf, param_1);
         if (r != 0) return 1;
 
         j++;

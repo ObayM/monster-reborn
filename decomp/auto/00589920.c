@@ -5,12 +5,12 @@ GAME_FN(0x589920, CDECLCALL, uint16_t, sub_589920, (uint8_t *param)) {
     if ((FIELD(uint8_t, param, 4) & 4) != 0) {
         return 0;
     }
-    if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80) {
+    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) {
         return 0;
     }
     uint32_t bit = FIELD(uint8_t, param, 2) & 1;
     CALL(sub_578b60, bit, 1u);
     uint32_t bit2 = FIELD(uint8_t, param, 2) & 1;
-    CALL(sub_5787f0, 1u - bit2, 1000u);
+    CALL(Player_GainLife, 1u - bit2, 1000u);
     return 0x7fu;
 }

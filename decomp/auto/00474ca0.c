@@ -177,7 +177,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     posX = *(uint32_t *)(self + 0x294) + (uint32_t)halfW;
     posY = *(uint32_t *)(self + 0x29c) + (uint32_t)halfH;
 
-    CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), posX, posY);
+    CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), posX, posY);
 
     ref.vtbl = 0x5da904;
     nextRef = ref.next;

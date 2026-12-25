@@ -49,7 +49,7 @@ GAME_FN(0x44a690, THISCALL, uint32_t, sub_44a690, (uint8_t *self)) {
         if (GAME_VAR(uint16_t, 0xa5501e) != 0) {
             uint16_t *p = (uint16_t *)0xa54f42;
             do {
-                if (CALL(Card_LookupTable, (uint32_t)*p) == 0) {
+                if (CALL(Card_GetLimit, (uint32_t)*p) == 0) {
                     uint16_t c = (uint16_t)(GAME_VAR(uint16_t, 0xa5501e) - 1);
                     GAME_VAR(uint16_t, 0xa5501e) = c;
                     *p = ((uint16_t *)0xa54f42)[c];
@@ -62,7 +62,7 @@ GAME_FN(0x44a690, THISCALL, uint32_t, sub_44a690, (uint8_t *self)) {
         if (GAME_VAR(uint16_t, 0xa55022) != 0) {
             uint16_t *p = (uint16_t *)0xa55000;
             do {
-                if (CALL(Card_LookupTable, (uint32_t)*p) == 0) {
+                if (CALL(Card_GetLimit, (uint32_t)*p) == 0) {
                     uint16_t c = (uint16_t)(GAME_VAR(uint16_t, 0xa55022) - 1);
                     GAME_VAR(uint16_t, 0xa55022) = c;
                     *p = ((uint16_t *)0xa55000)[c];

@@ -2,8 +2,8 @@
 
 /* clears a bit and notifies a handler with two bytes of state */
 GAME_FN(0x59fd30, THISCALL, void, sub_59fd30, (void *self)) {
-    uint32_t hi = ((uint32_t)GAME_VAR(uint16_t, 0xa5780a) >> 8) & 1;
-    uint32_t lo = GAME_VAR(uint32_t, 0xa5780c) & 0xff;
-    CALL(sub_5ad960, hi, lo);
-    GAME_VAR(uint16_t, 0xa57804) &= 0xfffd;
+    uint32_t hi = ((uint32_t)GAME_VAR(uint16_t, Menu_Place) >> 8) & 1;
+    uint32_t lo = GAME_VAR(uint32_t, Menu_Index) & 0xff;
+    CALL(Summon_Flip, hi, lo);
+    GAME_VAR(uint16_t, Menu_State) &= 0xfffd;
 }

@@ -5,7 +5,7 @@
 #define PRESSED(n) (uint8_t)CALL(sub_5664a0, BOARD + 0x410, n)
 #define CLICKED(n) ((uint8_t)CALL_THIS(VIRTUAL(BOARD + 0x248, 0x2c), BOARD + 0x248) || PRESSED(n))
 #define PLAY(sound) CALL(sub_461210, self, sound)
-#define MOVE_TO(x, y) CALL_THIS(AT_sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), x, y)
+#define MOVE_TO(x, y) CALL_THIS(AT_sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), x, y)
 
 static void draw_row(uint8_t *self, uint32_t dst)
 {
@@ -95,7 +95,7 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
                 SELF(0xc0) = 0;
                 SELF(0xb0) = target << 8;
                 PLAY(0xfc65);
-                CALL(sub_5c03d0, 0x10000000, 0);
+                CALL(Sound_Play, 0x10000000, 0);
             }
         }
         int round = SELF(0xe0) * 0x300;
@@ -184,7 +184,7 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
             PLAY(0xfc66);
         }
         next_state(self);
-        CALL(sub_5c03d0, 0x10000001, 0);
+        CALL(Sound_Play, 0x10000001, 0);
         break;
     case 7:
         SELF(0xa8) += 8;

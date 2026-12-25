@@ -1,11 +1,10 @@
 #include "../decomp.h"
 
-/* counts how many of 11 registered per-value callbacks accept a card and selector byte */
-GAME_FN(0x59dd20, CDECLCALL, int32_t, Card_TestCallbacks, (uint16_t *card, uint32_t sel)) {
-    int32_t idx = (int32_t)CALL(Card_FindIndex, (uint32_t)(*card));
+GAME_FN(0x59dd20, CDECLCALL, int32_t, Effect_CountTargetsOf, (uint16_t *card, uint32_t sel)) {
+    int32_t idx = (int32_t)CALL(Effect_Find, (uint32_t)(*card));
     if (idx < 0)
         return 0;
-    uint32_t fn = *(uint32_t *)(0x5ed0b0 + idx * 0x18);
+    uint32_t fn = *(uint32_t *)(Effect_TargetFn + idx * 0x18);
     if (fn == 0)
         return 0;
 

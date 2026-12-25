@@ -141,7 +141,7 @@ GAME_FN(0x415580, THISCALL, uint32_t, sub_415580, (uint8_t *self)) {
         CALL_THIS(ReadVtMethod(obj18, 0x0c), obj18, keyArg);
 
         uint32_t handle = FIELD(uint32_t, self, 0x10) + 0x10000025;
-        CALL(sub_5c03d0, handle, 0);
+        CALL(Sound_Play, handle, 0);
     }
 
     int32_t state = (int32_t)FIELD(uint32_t, self, 0x14);

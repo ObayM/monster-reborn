@@ -7,8 +7,8 @@ typedef struct CardRef {
 _Static_assert(offsetof(CardRef, value) == 0 && offsetof(CardRef, side) == 2, "CardRef");
 
 GAME_FN(0x599140, CDECLCALL, uint32_t, sub_599140, (CardRef *p, uint32_t a, uint32_t b, uint32_t c)) {
-    uint32_t local_b0 = GAME_VAR(uint32_t, 0xa55c8c) & 0xff;
-    uint32_t uVar10 = (uint32_t)GAME_VAR(uint16_t, 0xa55c8a) >> 8;
+    uint32_t local_b0 = GAME_VAR(uint32_t, Ask_CostStep) & 0xff;
+    uint32_t uVar10 = (uint32_t)GAME_VAR(uint16_t, Ask_RunStep) >> 8;
     uint32_t card = 0;
     uint32_t idx;
 
@@ -51,7 +51,7 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, sub_599140, (CardRef *p, uint32_t a, uint
         uint32_t id = CALL(Card_Kind, card);
         if ((id & 0xffff) == named) {
             uint32_t id2 = CALL(Card_Kind, card);
-            if ((int32_t)CALL(Player_CountCardsWithId_56d2c0, a, id2) < 2) {
+            if ((int32_t)CALL(Hand_CountKind, a, id2) < 2) {
                 return 0;
             }
         }

@@ -85,13 +85,13 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
         FIELD(uint8_t, *slot, 0x20) = 0;
         if ((int)CALL(sub_43ab10, self) <= 1) continue;
         int kind = FIELD(int, self, 0x38);
-        if (kind <= 6 || kind >= 0x28 || !CALL(sub_40cc90, card)) continue;
+        if (kind <= 6 || kind >= 0x28 || !CALL(Selection_GetNumber, card)) continue;
         mark = 7;
         text.digits = picture((void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33ec), &mark);
         int width = FIELD(int, FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33ec), 8), 0x3c);
         text.width = width ? width : 10;
         guest_shift(-8);
-        uint32_t order = CALL(sub_40cc90, card);
+        uint32_t order = CALL(Selection_GetNumber, card);
         guest_shift(8);
         CALL(sub_480690, &text, dst, at[0], at[1], order, 0, 0);
     }

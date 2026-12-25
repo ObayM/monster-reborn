@@ -10,21 +10,21 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
 
     if (FIELD(uint8_t, p, 4) & 4u) return 0u;
 
-    idx = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a) - 0x7bu;
+    idx = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep) - 0x7bu;
     if (idx > 5u) return 0u;
 
     switch (idx) {
     case 0:
         w2 = FIELD(uint16_t, p, 2);
         arg = (((uint32_t)w2 << 15) & 0xffffu) | 0x60u;
-        CALL(Event_Post_5b9170, arg, 0u, 0u, 0u);
+        CALL(Event_Post, arg, 0u, 0u, 0u);
         return 100u;
 
     case 1:
         bit = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
         r = CALL(Table_GetEntry);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL(sub_5ada20, flag, r, 1u, 0u, 0u, 0xdu, bit);
+        CALL(Summon_Special, flag, r, 1u, 0u, 0u, 0xdu, bit);
         return 0x7bu;
 
     case 2:
@@ -34,11 +34,11 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
         w0 = FIELD(uint16_t, p, 0);
         r = CALL(Card_Kind, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL(sub_40c940, flag, 6u, r & 0xffffu, 0u);
+        CALL(Selection_Open, flag, 6u, r & 0xffffu, 0u);
         return 0x7du;
 
     case 4:
-        return (GAME_VAR(uint16_t, 0xa558b4) != 0u) ? 0x7eu : 0u;
+        return (GAME_VAR(uint16_t, Dialog_Answer) != 0u) ? 0x7eu : 0u;
 
     case 5:
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
@@ -59,21 +59,21 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
             uvar4 = (chk & 0xffff0000u) | (uint32_t)(w2 & 1u);
             bit = (((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> (uvar4 & 31u)) & 1u;
             if (bit == 0u) {
-                CALL(sub_5bf800, 0x2fu);
-                CALL(SetGlobalPair_5bf9a0, 1u, 0u);
+                CALL(Dialog_SetText, 0x2fu);
+                CALL(Dialog_SetKind, 1u, 0u);
                 return 0x7fu;
             }
 
             flag = (uint32_t)(FIELD(uint16_t, p, 2) & 1u);
             w0 = FIELD(uint16_t, p, 0);
-            r = CALL(sub_5af5a0, flag, (uint32_t)w0, 0u);
+            r = CALL(Cpu_PickCard, flag, (uint32_t)w0, 0u);
             sres = (int32_t)r;
             return (sres < 0) ? 0u : 0x7du;
         } else {
             flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
             bit = (((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> flag) & 1u;
             if (bit == 0u) {
-                CALL(sub_5bf800, 0x15u);
+                CALL(Dialog_SetText, 0x15u);
             }
             return 1u;
         }

@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
-/* evaluates a card effect condition for the card described at *p */
-GAME_FN(0x5b2640, CDECLCALL, uint32_t, sub_5b2640, (uint8_t *p)) {
+/* everything it can answer an attack with */
+GAME_FN(0x5b2640, CDECLCALL, uint32_t, Cpu_WantsAttackTrap, (uint8_t *p)) {
     uint16_t w1 = *(uint16_t *)(p + 2);
     if ((w1 & 0xfc0) != 0x480) return 0;
 
     uint32_t uVar8 = w1 & 1;
-    uint32_t v = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
+    uint32_t v = GAME_VAR(uint32_t, Battle_State) & 0xffff;
     uint32_t uVar9 = v & 1;
     uint32_t uVar7 = (v >> 8) & 7;
     uint32_t uVar3 = (v >> 1) & 1;
@@ -29,7 +29,7 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, sub_5b2640, (uint8_t *p)) {
 
     if ((int32_t)id > 0x44a) goto L_gt44a;
     if (id == 0x44a) {
-        if (CALL(Check_5aef10, uVar8) == 0) return 0;
+        if (CALL(Cpu_CheckRapidFireMagician, uVar8) == 0) return 0;
         goto L_15c;
     }
     if ((int32_t)id > 0x3c0) goto L_gt3c0;
@@ -52,7 +52,7 @@ L_gt2ad:
         if (bVar1) return 0;
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
         uint32_t card = *(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff;
-        uint32_t r = CALL(Card_IsSpecial_567620, card, 0xffffffff);
+        uint32_t r = CALL(Card_HasFlipEffect, card, 0xffffffff);
         if (r != 0) {
             return (uint32_t)((*(uint8_t *)((uint8_t *)Place_Flags + idx) >> 1) & 1);
         }
@@ -114,7 +114,7 @@ L_15c:
             return 1;
         } else {
             uint32_t attack = (uint32_t)p, place = uStack_4;
-            CALL(sub_5aff10, opp, &attack, &place, 1);
+            CALL(Field_GetBestStats, opp, &attack, &place, 1);
             if (puVar4 != attack) return 0;
             return 1;
         }
@@ -130,7 +130,7 @@ L_41f:
         return 1;
     } else {
         if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
-        if (CALL(sub_5b3d30, uVar8) != 0) return 1;
+        if (CALL(Cpu_WouldLoseNextTurn, uVar8) != 0) return 1;
         return 0;
     }
 

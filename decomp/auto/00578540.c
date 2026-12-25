@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a packed event word from two card records and fires the follow-up handlers */
-GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16_t *p3, uint16_t *p4)) {
+GAME_FN(0x578540, CDECLCALL, void, Battle_DealDamage, (uint32_t p1, uint32_t p2, uint16_t *p3, uint16_t *p4)) {
     uint32_t n = p2;
     uint32_t a, s, flags, t, u, v;
 
@@ -38,7 +37,7 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
         s = (s << 16) | (a & 0xffff);
     }
 
-    CALL(Event_Post_5b9170, ((p1 != 0) ? 0x8000u : 0u) | 0x43u, n, 0, 1);
+    CALL(Event_Post, ((p1 != 0) ? 0x8000u : 0u) | 0x43u, n, 0, 1);
 
     if (((s >> 8) & 0xf0000) != (s & 0xf0000)) {
         uint32_t id = CALL(Card_Kind, (uint32_t)p3[1]) & 0xffff;
@@ -50,7 +49,7 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
         }
         if (hit) {
             uint32_t x = (((s & 0xffff3840u) | 0x3840u) << 15) | ((s >> 4) & 0xf0000) | (uint32_t)p3[1];
-            CALL(sub_5ba490, x, (uint32_t)((uint8_t *)p3)[1], s);
+            CALL(Effect_Queue, x, (uint32_t)((uint8_t *)p3)[1], s);
         }
         if (((s >> 16) & 0xf) != p1) {
             uint32_t i;
@@ -67,7 +66,7 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
                         uint32_t c = ((i & 0x1f) | 0x1c20) << 16;
                         uint32_t m = ((0u - (p1 + 1)) << 31) & 0x9c200000u;
                         uint32_t cnt = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
-                        CALL(sub_5ba490, c | m | (e & 0xffff), cnt, s);
+                        CALL(Effect_Queue, c | m | (e & 0xffff), cnt, s);
                     }
                 }
             }
@@ -79,13 +78,13 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
         if (id2 == 0x2da && (*(uint8_t *)p4 & 0xc0) == 0) {
             uint32_t hi = (s >> 24) & 0xf;
             uint32_t sh = s >> 28;
-            uint16_t r = (uint16_t)CALL(Table_Lookup_56d560, hi, sh);
+            uint16_t r = (uint16_t)CALL(Place_FindAbsorbed, hi, sh);
             if (r != 0xffff) {
-                CALL(sub_578390, hi, (uint32_t)p4[1], sh);
-                CALL(sub_5784e0, 1 - hi, s & 0xffff);
+                CALL(Event_ShowEffect, hi, (uint32_t)p4[1], sh);
+                CALL(Player_TakeDamage, 1 - hi, s & 0xffff);
             }
         }
     }
 
-    CALL(sub_598590, (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1), 0xe, s);
+    CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1), 0xe, s);
 }

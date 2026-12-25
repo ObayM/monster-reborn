@@ -49,7 +49,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
                             baseY = ReadU32_461780(chosen + 0xb4);
                             y = baseY + (uint32_t)((int32_t)o2 / 2);
 
-                            CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), x, y);
+                            CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), x, y);
                             return;
                         } else {
                             uint32_t p, chosen, ret, vt, method;
@@ -69,7 +69,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
                             baseY = ReadU32_461780(chosen + 0xb4);
                             y = baseY + (uint32_t)((int32_t)o2 / 2);
 
-                            CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), x, y);
+                            CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), x, y);
                             return;
                         }
                     }
@@ -118,7 +118,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
                 o2 = local8;
                 y = baseY + (uint32_t)((int32_t)o2 / 2);
 
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), x, y);
+                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), x, y);
             }
         }
     }

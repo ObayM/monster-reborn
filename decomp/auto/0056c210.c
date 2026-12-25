@@ -45,7 +45,7 @@ GAME_FN(0x56c210, CDECLCALL, uint32_t, sub_56c210, (uint32_t a, uint32_t b)) {
                     if ((uint16_t)CALL(Card_Type, bx) == 0x16)
                         goto next;
                 }
-                if (CALL(Card_IsSpecial_567620, bx, 0xffffffff) != 0) {
+                if (CALL(Card_HasFlipEffect, bx, 0xffffffff) != 0) {
                     if (CALL(Field_CountFaceUpBoth, 0x5fa) != 0)
                         goto next;
                 }

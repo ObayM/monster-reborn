@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* creates the pending game object chosen by the mode in 0xa53770 and installs it on the manager at 0x5f3280 */
-GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
+/* opens the waiting window, 1 while one is open */
+GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, Dialog_Run, (void)) {
     uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
     uint32_t cur = FIELD(uint32_t, g, 0x1308);
     uint32_t obj, name, v, flag;
@@ -9,10 +9,10 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
     if (cur != 0 && FIELD(uint8_t, cur, 4) != 0) {
         return 1;
     }
-    if (GAME_VAR(uint8_t, 0xa53774) == 0) {
+    if (GAME_VAR(uint8_t, Dialog_IsWaiting) == 0) {
         return 0;
     }
-    switch (GAME_VAR(uint32_t, 0xa53770)) {
+    switch (GAME_VAR(uint32_t, Dialog_Kind)) {
     case 0:
         obj = CALL(new_54a1d0, 0x120);
         if (obj) {
@@ -34,7 +34,7 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
             if (!name) name = 0x5da40c;
-            v = GAME_VAR(uint32_t, 0xa53758);
+            v = GAME_VAR(uint32_t, Dialog_Param);
             obj = CALL(sub_43fd20, obj, name, 3, v);
         }
         break;
@@ -51,7 +51,7 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
             if (!name) name = 0x5da40c;
-            v = GAME_VAR(uint32_t, 0xa53758);
+            v = GAME_VAR(uint32_t, Dialog_Param);
             obj = CALL(sub_442640, obj, name, v & 0xff, (v >> 8) & 0xff);
         }
         break;
@@ -60,7 +60,7 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
             if (!name) name = 0x5da40c;
-            v = GAME_VAR(uint32_t, 0xa53758);
+            v = GAME_VAR(uint32_t, Dialog_Param);
             flag = (v & 0xffff0000) == 0;
             v = CALL(Card_FromKind, v) & 0xffff;
             obj = CALL(sub_4404e0, obj, name, v, flag);
@@ -87,7 +87,7 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
             if (!name) name = 0x5da40c;
-            v = GAME_VAR(uint32_t, 0xa53758);
+            v = GAME_VAR(uint32_t, Dialog_Param);
             obj = CALL(RitualDlg_Construct, obj, name, v);
         }
         break;
@@ -113,6 +113,6 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
             FIELD(uint32_t, holder, 8) = holder;
         }
     }
-    GAME_VAR(uint8_t, 0xa53774) = 0;
+    GAME_VAR(uint8_t, Dialog_IsWaiting) = 0;
     return 1;
 }

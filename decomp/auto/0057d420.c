@@ -14,19 +14,19 @@ GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420, (uint32_t param_1)) {
         }
         return 1;
     }
-    uint32_t state = (*(volatile uint32_t *)0xa55c8c & 0xffffu) >> 8;
+    uint32_t state = (*(volatile uint32_t *)Ask_CostStep & 0xffffu) >> 8;
     if (state == 0) {
-        CALL(sub_5bf800, 0x1d);
-        CALL(SetGlobalPair_5bf9a0, 1, 0);
-        uint32_t d = *(volatile uint32_t *)0xa55c8c;
+        CALL(Dialog_SetText, 0x1d);
+        CALL(Dialog_SetKind, 1, 0);
+        uint32_t d = *(volatile uint32_t *)Ask_CostStep;
         uint32_t hi = (d & 0xff00u) + 0x100u;
         uint32_t lo = d & 0xffu;
-        *(volatile uint16_t *)0xa55c8c = (uint16_t)(hi ^ lo);
+        *(volatile uint16_t *)Ask_CostStep = (uint16_t)(hi ^ lo);
         return 0;
     }
     if (state == 1) {
-        if (*(volatile uint16_t *)0xa558b4 != 0) {
-            CALL(sub_578460, bit, 2000);
+        if (*(volatile uint16_t *)Dialog_Answer != 0) {
+            CALL(Player_PayLife, bit, 2000);
             return 1;
         }
         return -1;

@@ -10,7 +10,7 @@ GAME_FN(0x47da30, CDECLCALL, uint32_t, CardPack_CountFlagged, (uint32_t *outFlag
 
     do {
         uint32_t entry = CALL(CardPack_GetEntry, index);
-        uint32_t mask = CALL(sub_5bea40);
+        uint32_t mask = CALL(CardPack_GetMask);
 
         if ((uint16_t)(entry & mask) != 0) {
             uint8_t flag = *(const uint8_t *)(uintptr_t)addr;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* searches one side's 2-byte slot list for a type-0xd entry whose card id is 0x2fa and whose second byte matches the key built from *param_2; returns the 1-based slot index or 0 */
-GAME_FN(0x570be0, CDECLCALL, int32_t, Field_FindSlot, (uint32_t side, uint32_t *key)) {
+/* put there by Parasite Paracide, can't be discarded */
+GAME_FN(0x570be0, CDECLCALL, int32_t, Hand_IsParasite, (uint32_t side, uint32_t *key)) {
     uint32_t v = *key;
     int32_t i = 0;
     uint32_t want = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;

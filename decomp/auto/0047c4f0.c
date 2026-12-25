@@ -12,6 +12,6 @@ GAME_FN(0x47c4f0, THISCALL, void, sub_47c4f0, (uint8_t *self, int32_t a, uint32_
     FIELD(uint8_t, self, 0x30) = (uint8_t)c;
     {
         uint32_t m = (uint32_t)((a >= 0 ? 1 : 0) - 1);
-        CALL(sub_5c03d0, (m & 0xffffffeau) + 0x1000001fu, 0);
+        CALL(Sound_Play, (m & 0xffffffeau) + 0x1000001fu, 0);
     }
 }

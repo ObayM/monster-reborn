@@ -9,7 +9,7 @@ GAME_FN(0x5912f0, CDECLCALL, uint16_t, sub_5912f0, (uint8_t *p)) {
         return 0;
     }
 
-    uint32_t t = CALL(sub_583440, (uint32_t)p, 0);
+    uint32_t t = CALL(Effect_GetTarget, (uint32_t)p, 0);
     uint32_t b7 = t & 0xff;
     uint32_t b5 = (t >> 8) & 0xff;
     uint32_t b4 = b7 & 1;
@@ -20,24 +20,24 @@ GAME_FN(0x5912f0, CDECLCALL, uint16_t, sub_5912f0, (uint8_t *p)) {
     uint32_t bx = (uint32_t)*(uint16_t *)(uintptr_t)(Place_Card + idx) & 0xfffu;
     if (bx != 0 && (*(uint8_t *)(uintptr_t)(Place_Flags + idx) & 2) == 0) {
         CALL(sub_574f40, (uint32_t)p, b7, b5, 0);
-        CALL(sub_578430, b7, bx);
+        CALL(Event_ShowFlip, b7, bx);
 
         uint32_t w2 = (uint32_t)*(uint16_t *)(p + 2);
         uint32_t ev1 = (uint32_t)((uint16_t)(w2 << 15) | 0xf1u);
-        CALL(Event_Post_5b9170, ev1, 0xf, 0, 0);
+        CALL(Event_Post, ev1, 0xf, 0, 0);
 
         uint32_t v = CALL(Card_Type, bx);
         if ((uint16_t)v == 0x15 && (p[4] & 0x10) == 0) {
             uint32_t bx16 = bx & 0xffff;
             *(uint32_t *)((uint8_t *)guest_frame() + 4) = bx16;
             if (CALL(sub_57ed20, b7, b5, bx16) == 0) {
-                CALL(BitFlag_Test, (uint32_t)p, b7, b5);
+                CALL(Place_DestroyBy, (uint32_t)p, b7, b5);
             } else {
-                CALL(sub_578390, b7, bx, b5);
+                CALL(Event_ShowEffect, b7, bx, b5);
                 uint32_t d = *(uint32_t *)(uintptr_t)(Place_Card + idx);
                 uint32_t B = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
                 uint32_t A = (((b5 & 0x1f) | (b7 << 15)) << 16) | bx16;
-                CALL(sub_5ba860, A, B);
+                CALL(Effect_QueueAlways, A, B);
             }
         } else {
             CALL(sub_574f40, (uint32_t)p, b7, b5, 0);
@@ -52,7 +52,7 @@ GAME_FN(0x5912f0, CDECLCALL, uint16_t, sub_5912f0, (uint8_t *p)) {
     if ((e & 0xfff) != 0) {
         CALL(sub_577a60, (uint32_t)p, row, col);
         uint32_t ev2 = ((((e >> 12) & 1) != 0) ? 0x8000u : 0u) | 0x60u;
-        CALL(Event_Post_5b9170, ev2, 1, 0, 0);
+        CALL(Event_Post, ev2, 1, 0, 0);
     }
     return 0;
 }

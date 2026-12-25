@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a packed 20-byte record from three packed args, returns 0 if the table flag at Place_State blocks it, else calls Card_TryPlay on it */
-GAME_FN(0x57ee80, CDECLCALL, uint32_t, sub_57ee80, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x57ee80, CDECLCALL, uint32_t, Effect_CanQueue, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint16_t s[10];
     uint16_t v;
     uint32_t idx, bit;

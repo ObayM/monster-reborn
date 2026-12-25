@@ -2,8 +2,8 @@
 
 /* card 0x1da's kind of effect: both players draw a card, see it, and may use it at once */
 #define SIDE_BIT(side) ((side) ? 0x8000 : 0)
-#define WAIT GAME_VAR(uint16_t, 0xa55c8c)
-#define ASKING GAME_VAR(uint16_t, 0xa55c8a)    /* the step, and the player in the upper half */
+#define WAIT GAME_VAR(uint16_t, Ask_CostStep)
+#define ASKING GAME_VAR(uint16_t, Ask_RunStep)    /* the step, and the player in the upper half */
 GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
 {
     if (effect[4] & 4) return 0;
@@ -25,19 +25,19 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
         FIELD(uint16_t, effect, 6) = 0;
         FIELD(uint16_t, effect, 10) = CALL(Player_CanSpecialSummon, 0);
         FIELD(uint16_t, effect, 12) = CALL(Player_CanSpecialSummon, 1, 0);
-        CALL(Event_Post_5b9170, SIDE_BIT(ASKING & 0xff00) | 0xf1, 0x1e, 0, 0, 1, 0);
-        CALL(sub_579810);
+        CALL(Event_Post, SIDE_BIT(ASKING & 0xff00) | 0xf1, 0x1e, 0, 0, 1, 0);
+        CALL(Trigger_Hold);
         return 0x7e;
     case 0x7e: {
         if (!(COUNT(side, 4) & 0xff00)) return 0x7a;
         uint32_t *card = (uint32_t *)(Player_Deck + (side & 1) * SIDE);
         id = *card & 0xfff, owner = *card >> 12 & 1;
-        CALL(sub_578430, side, id);
-        if (!CALL(Field_FindSlot, side, card, side, id)) {
+        CALL(Event_ShowFlip, side, id);
+        if (!CALL(Hand_IsParasite, side, card, side, id)) {
             uint32_t kind = CALL(Card_Kind, id, 0xd, 0);
-            CALL(Event_Post_5b9170, SIDE_BIT(side) | 0x20, kind, 0xd, 0);
+            CALL(Event_Post, SIDE_BIT(side) | 0x20, kind, 0xd, 0);
         }
-        CALL(Event_Post_5b9170, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0);
+        CALL(Event_Post, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0);
         if (!CALL(Card_IsMonster, id, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0) || (uint16_t)CALL(Card_Level, id) >= 5 || CALL(Card_IsSpecialSummonOnly, id)) return 0x7c;
         if ((int)CALL(Field_CountFreeZones, owner) > 0 && FIELD(uint16_t, effect, 10 + owner * 2)) {
             CALL(CopyWord_5675c0, 0xa55c90, card);
@@ -48,11 +48,11 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
     }
     case 0x7d:
         owner = GAME_VAR(uint32_t, 0xa55c90) >> 12 & 1;
-        CALL(sub_5adb10, owner, 0xa55c90, 0, 0, 0xd, side);
+        CALL(Summon_SpecialAsk, owner, 0xa55c90, 0, 0, 0xd, side);
         FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, 0xa55c90, 0, 0, 0xd, side) & 31);
         return 0x7a;
     case 0x7c:
-        CALL(Event_Post_5b9170, SIDE_BIT(side) | 0x61, 1, 1, 0);
+        CALL(Event_Post, SIDE_BIT(side) | 0x61, 1, 1, 0);
         return 0x7a;
     case 0x7a:
         WAIT = (WAIT & 0xff00) | ((WAIT - 1) & 0xff);
@@ -63,7 +63,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
     case 0x78:
         for (int i = 0; i < 2; i++) { side = TURN_OF ^ i; CALL(sub_576170, side, FIELD(uint16_t, effect, 6 + side * 2)); }
         for (int i = 0; i < 2; i++) CALL(sub_5797e0, TURN_OF ^ i);
-        CALL(sub_579890);
+        CALL(Trigger_Release);
     }
     return 0;
 }

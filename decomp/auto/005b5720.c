@@ -11,8 +11,7 @@ static int Slot_IsUsable_5b5720(uint32_t side, uint32_t idx)
     return 1;
 }
 
-/* scans both sides' slots for a value that falls between the computed bounds */
-GAME_FN(0x5b5720, CDECLCALL, uint32_t, sub_5b5720, (uint8_t *param))
+GAME_FN(0x5b5720, CDECLCALL, uint32_t, Cpu_WantsEnemyController, (uint8_t *param))
 {
     uint32_t side = param[2] & 1u;
     int32_t count = (int32_t)CALL(Field_CountMonsters, 1u - side);

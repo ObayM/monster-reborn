@@ -34,11 +34,11 @@ GAME_FN(0x58b9a0, CDECLCALL, uint16_t, Unit_CheckAndDispatch, (UnitState *p)) {
         if (n >= lim) {
             n = lim;
         }
-        r = CALL(sub_5bcdc0, other, n, 0, 1);
+        r = CALL(Question_Discard, other, n, 0, 1);
         return r & 0xffff0000u;
     }
     case 0x80:
-        r = CALL(Flags_CheckAndUpdate, side, idx, 4, 0);
+        r = CALL(Place_ChangeFlag, side, idx, 4, 0);
         return (r & 0xffff0000u) | 0x7fu;
     default:
         return 0;

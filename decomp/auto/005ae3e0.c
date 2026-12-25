@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* whether card qualifies for player p at count v */
-GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint32_t card)) {
+GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, Cpu_ShouldKeep, (uint32_t p, int32_t v, uint32_t card)) {
     uint32_t id = card & 0xffff;
     uint32_t q;
     int32_t a, b, c;
@@ -15,7 +14,7 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
             case 0x420: case 0x425: case 0x42c:
                 return 1;
             case 0x452:
-                c = (int32_t)CALL(sub_5afe90, p);
+                c = (int32_t)CALL(Cpu_CompareFields, p);
                 if (c > 0) return 1;
                 break;
             default:
@@ -45,7 +44,7 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
         if (id > 0xdf) {
             switch (id) {
             case 0x109:
-                return CALL(sub_56aa50, 1 - p, 0) == 0;
+                return CALL(Field_CountSetReady, 1 - p, 0) == 0;
             case 0x182: case 0x18c: case 0x18d: case 0x1a5:
                 return CALL(Field_CountActiveBoth, 0x52b) == 0;
             default:
@@ -53,16 +52,16 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
             }
         }
         if (id == 0xdf) {
-            return CALL(sub_56aa50, 1 - p, 0) == 0;
+            return CALL(Field_CountSetReady, 1 - p, 0) == 0;
         }
         switch (id) {
         case 0xf:
-            c = (int32_t)CALL(sub_5afe90, p);
+            c = (int32_t)CALL(Cpu_CompareFields, p);
             return c > 0;
         case 0x27:
             q = 1 - p;
             if (CALL(Field_CountActive, q, 0x148) != 0) return 0;
-            a = (int32_t)CALL(Player_CountCardsWithId_56d2c0, q, 0x148);
+            a = (int32_t)CALL(Hand_CountKind, q, 0x148);
             b = (int32_t)CALL(Grave_CountKind, q, 0x148);
             return (a + b) > 0;
         case 0x39:
@@ -79,7 +78,7 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
                 return 0;
             }
             if (CALL(Terrain_Is, 0x14d) != 0) return 0;
-            a = (int32_t)CALL(Player_CountCardsWithId_56d2c0, p, 0x14d);
+            a = (int32_t)CALL(Hand_CountKind, p, 0x14d);
             b = (int32_t)CALL(Grave_CountKind, p, 0x14d);
             if (a + b < 1) return 0;
             return 1;
@@ -93,11 +92,11 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
         case 0x246:
             q = 1 - p;
             if (CALL(Field_CountActive, q, 0x15b) != 0) return 0;
-            a = (int32_t)CALL(Player_CountCardsWithId_56d2c0, q, 0x15b);
+            a = (int32_t)CALL(Hand_CountKind, q, 0x15b);
             b = (int32_t)CALL(Grave_CountKind, q, 0x15b);
             return (a + b) > 0;
         case 0x249:
-            return CALL(sub_56aa50, 1 - p, 0) == 0;
+            return CALL(Field_CountSetReady, 1 - p, 0) == 0;
         default:
             return 0;
         }

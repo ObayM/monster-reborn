@@ -35,7 +35,7 @@ GAME_FN(0x456360, THISCALL, uint32_t, sub_456360, (uint8_t *self, uint8_t *arg0)
     uint32_t *vtA;
 
     flag = 0;
-    if (CALL(CheckCondition_5bdad0) != 0) {
+    if (CALL(Net_IsWaiting) != 0) {
         if (CALL(List_AnyPredicateTrue_44ba10) == 0) {
             flag = 1;
         }

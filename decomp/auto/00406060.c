@@ -3,11 +3,11 @@
 /* periodic tick step: in state 0 runs registered callbacks, probes the current slot and clears a slot flag,
    then advances the low 7-bit state counter; in state 1 clears bit 0x4000 if a check returns false */
 GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
-    uint32_t v0 = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t v4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t esi = (v0 & 0xffff) >> 15;                          /* 0 or 1 */
     uint32_t edi = ((v4 & 0xffff) << 16) | (v0 >> 16);
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
+    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7f;
 
     if (state == 0) {
         uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
@@ -42,13 +42,13 @@ GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
             *p &= ~0x10u;
         }
         {
-            uint32_t eax = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t eax = GAME_VAR(uint32_t, Command_State);
             uint32_t edx = ((eax + 1) ^ eax) & 0x7f;
-            GAME_VAR(uint32_t, 0xa558ac) = eax ^ edx;
+            GAME_VAR(uint32_t, Command_State) = eax ^ edx;
         }
     } else if (state == 1) {
         if ((CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) & 0xff) == 0) {
-            GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
+            GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
         }
     }
 }

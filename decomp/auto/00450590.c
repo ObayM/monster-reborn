@@ -14,7 +14,7 @@ GAME_FN(0x450590, THISCALL, uint32_t, sub_450590, (TimerCtx *self)) {
     uint8_t al;
 
     if (self->value == 0) {
-        CALL(sub_5c03d0, 0x1000000d, 0);
+        CALL(Sound_Play, 0x1000000d, 0);
     }
     v = self->value + 0x10;
     self->value = v;

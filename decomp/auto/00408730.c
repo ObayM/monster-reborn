@@ -2,16 +2,16 @@
 
 /* polls active object list, updates tile state and queues a shared ref object */
 static uint32_t sub_408730_inc7(void) {
-    uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t v = GAME_VAR(uint32_t, Command_State);
     v ^= (((v + 1u) ^ v) & 0x7fu);
-    GAME_VAR(uint32_t, 0xa558ac) = v;
+    GAME_VAR(uint32_t, Command_State) = v;
     return v;
 }
 
 static uint32_t sub_408730_clr14(void) {
-    uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t v = GAME_VAR(uint32_t, Command_State);
     v &= 0xffffbfffu;
-    GAME_VAR(uint32_t, 0xa558ac) = v;
+    GAME_VAR(uint32_t, Command_State) = v;
     return v;
 }
 
@@ -25,7 +25,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
 
     base = (uint8_t *)guest_frame();
 
-    a0 = GAME_VAR(uint32_t, 0xa550a0);
+    a0 = GAME_VAR(uint32_t, Event_Current);
     side = (a0 & 0xffffu) >> 15;
     slot = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     hi = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
@@ -45,7 +45,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
         } while (p != FIELD(uint32_t, P, 0x1330));
     }
 
-    if ((GAME_VAR(uint32_t, 0xa558ac) & 0x7fu) != 0 ||
+    if ((GAME_VAR(uint32_t, Command_State) & 0x7fu) != 0 ||
         (int32_t)slot > 10) {
         return sub_408730_clr14();
     }

@@ -12,7 +12,7 @@ GAME_FN(0x586040, CDECLCALL, uint16_t, Card_BuildMask, (uint8_t *obj)) {
                 if (CALL(sub_583470, obj, i, &out) != 0) {
                     uint32_t lo = out & 0xff;
                     uint32_t hi = (out >> 8) & 0xff;
-                    if (CALL(Card_DispatchHandler, (uint16_t *)obj, lo, hi) != 0) {
+                    if (CALL(Effect_IsTarget, (uint16_t *)obj, lo, hi) != 0) {
                         acc |= 1u << (((lo << 4) + hi) & 31);
                     }
                 }

@@ -6,7 +6,7 @@ GAME_FN(0x584a90, CDECLCALL, uint16_t, FieldCard_584a90, (uint8_t *effect)) {
 #define FACE_UP(p) ((p)[6] & 2)
     uint32_t owner = OWNER(effect), other = ID(PLACE(1 - owner, 10));
     if (ID(PLACE(owner, EFFECT_AT(effect) >> 1 & 0x1f)) != EFFECT_ID(effect)) return 0;
-    if (other && FACE_UP(PLACE(1 - owner, 10))) CALL(BitFlag_Test, effect, 1 - owner, 10);
+    if (other && FACE_UP(PLACE(1 - owner, 10))) CALL(Place_DestroyBy, effect, 1 - owner, 10);
 
     for (uint32_t player = 0; player < 2; player++)
         for (uint32_t i = 0; i < 5; i++) {
@@ -18,7 +18,7 @@ GAME_FN(0x584a90, CDECLCALL, uint16_t, FieldCard_584a90, (uint8_t *effect)) {
 
     if (EFFECT_ID(effect) == other) return 0;
     uint32_t card = CALL(Terrain_FromKind, KIND(EFFECT_ID(effect)));
-    CALL(Event_Post_5b9170, (uint16_t)(EFFECT_AT(effect) << 15) | 0x11, card, 1, 0);
+    CALL(Event_Post, (uint16_t)(EFFECT_AT(effect) << 15) | 0x11, card, 1, 0);
     if (KIND(other) != 0x14d) return 0;
 
     uint32_t places = 0;

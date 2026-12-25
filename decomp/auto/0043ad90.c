@@ -93,7 +93,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
     }
 
     obj = self->entries[idx].obj;
-    GAME_VAR(uint32_t, 0x5f2fdc) = obj;
+    GAME_VAR(uint32_t, Cursor_CardObject) = obj;
     self->field1b8 = (uint32_t)idx;
     emb = (void *)((uint8_t *)self + 0x1c0);
     pos = CALL_THIS(VtableFn((uint32_t)self + 0x1c0, 0x2c), emb) + (uint32_t)idx;
@@ -105,7 +105,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
     }
     if (mode >= 0x28) goto pathC;
 
-    if ((int32_t)CALL(sub_40cc90, pos) == 0) {
+    if ((int32_t)CALL(Selection_GetNumber, pos) == 0) {
         CALL(SetFlag_4182d0);
         if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
             (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
@@ -117,7 +117,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
             *(uint32_t *)(obj2 + 0x1c) = 0x100;
             v = self->field1bc + 1u;
             self->field1bc = v;
-            CALL(sub_40cc60, pos, v);
+            CALL(Selection_SetNumber, pos, v);
             t = (int32_t)CALL(sub_40cae0);
             if (ebx2 < t) minv = ebx2;
             else minv = (int32_t)CALL(sub_40cae0);
@@ -133,16 +133,16 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
 
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
         (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
-        oldv = (int32_t)CALL(sub_40cc90, pos);
-        CALL(sub_40cc60, pos, 0);
+        oldv = (int32_t)CALL(Selection_GetNumber, pos);
+        CALL(Selection_SetNumber, pos, 0);
         j = 0;
         n = (int32_t)CALL(sub_43ab10, self);
         if (n > 0) {
             do {
-                vv = (int32_t)CALL(sub_40cc90, (uint32_t)j);
+                vv = (int32_t)CALL(Selection_GetNumber, (uint32_t)j);
                 if (vv > oldv) {
-                    vv2 = (int32_t)CALL(sub_40cc90, (uint32_t)j);
-                    CALL(sub_40cc60, (uint32_t)j, (uint32_t)vv2 - 1u);
+                    vv2 = (int32_t)CALL(Selection_GetNumber, (uint32_t)j);
+                    CALL(Selection_SetNumber, (uint32_t)j, (uint32_t)vv2 - 1u);
                 }
                 j++;
                 n = (int32_t)CALL(sub_43ab10, self);
@@ -162,10 +162,10 @@ pathC:
         *(uint32_t *)(obj2 + 0x18) = 1;
         *(uint32_t *)(obj2 + 0x1c) = 0x100;
         CALL_THIS(VtableFn((uint32_t)self, 0x30), self, pos);
-        CALL(sub_40caa0, pos);
+        CALL(Selection_Pick, pos);
         v = self->field1bc + 1u;
         self->field1bc = v;
-        CALL(sub_40cc60, pos, v);
+        CALL(Selection_SetNumber, pos, v);
         CALL_THIS(VtableFn((uint32_t)param2, 0x18), param2);
         return;
     }

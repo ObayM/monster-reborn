@@ -27,7 +27,7 @@ GAME_FN(0x591210, CDECLCALL, uint16_t, sub_591210, (EventSource_591210 *src)) {
         return 0;
     }
 
-    r = CALL(sub_583440, src, 0);
+    r = CALL(Effect_GetTarget, src, 0);
     idx = (r & 1u) * 0xd44u + ((r >> 8) & 0xffu) * 0x90u;
 
     if ((FIELD(uint8_t, (void *)Place_Flags, idx) & 2) == 0) {
@@ -38,7 +38,7 @@ GAME_FN(0x591210, CDECLCALL, uint16_t, sub_591210, (EventSource_591210 *src)) {
     }
 
     firstArg = (uint32_t)src->mode & 1u;
-    ret = CALL(sub_56cdc0, firstArg);
+    ret = CALL(Grave_CountMonsters, firstArg);
 
     p2 = (ret & 0xffff0000u) | (uint32_t)src->value;
     p4 = ((ret & 0xffu) << 8) | 0xcu;

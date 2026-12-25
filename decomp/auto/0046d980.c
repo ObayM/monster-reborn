@@ -26,7 +26,7 @@ GAME_FN(0x46d980, THISCALL, void, sub_46d980, (uint8_t *self, int32_t idx)) {
 
     obj = FIELD(uint8_t *, self, 0x228);
     entry = FIELD(uint8_t *, FIELD(uint8_t *, obj, 0xe4) + off, 4);
-    int32_t r = (int32_t)CALL(Card_LookupTable, FIELD(uint32_t, entry, 0));
+    int32_t r = (int32_t)CALL(Card_GetLimit, FIELD(uint32_t, entry, 0));
     if (r == 3) {
         FIELD(uint8_t, self, idx * 0xd8 + 0x455c) = 0;
         return;

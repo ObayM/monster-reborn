@@ -21,7 +21,7 @@ GAME_FN(0x4673b0, THISCALL, uint32_t, CheckCardCounts_4673b0, (void *self, uint3
     sum += CALL(sub_4672f0, self, 1, arg1);
     sum += CALL(sub_4672f0, self, 0, arg1);
 
-    limit = CALL(Card_LookupTable, arg1);
+    limit = CALL(Card_GetLimit, arg1);
     id = CALL(Card_Kind, arg1) & 0xffffu;
 
     switch (id) {

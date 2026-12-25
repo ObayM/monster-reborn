@@ -9,7 +9,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
         return 0;
     }
 
-    uint32_t mode = GAME_VAR(uint8_t, 0x00a55c8a);
+    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
     if (mode != 0x7f) {
         if (mode != 0x80) {
             return 0;
@@ -34,7 +34,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
         return 0;
     }
 
-    uint32_t v = CALL(sub_583440, (uint32_t)(uintptr_t)obj, 0u);
+    uint32_t v = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)obj, 0u);
     uint32_t lo = v & 0xffu;
     uint32_t hi = (v >> 8) & 0xffu;
     uint32_t idx = hi * 0x90u + (lo & 1u) * 0xd44u;

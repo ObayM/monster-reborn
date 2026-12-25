@@ -7,8 +7,7 @@ typedef struct SlotInfo {
 } SlotInfo;
 _Static_assert(offsetof(SlotInfo, id) == 0 && offsetof(SlotInfo, v1) == 4 && offsetof(SlotInfo, v2) == 8, "SlotInfo");
 
-/* updates a packed card/battle word and stat differences */
-GAME_FN(0x5b0f40, CDECLCALL, void, sub_5b0f40, (uint32_t side, uint32_t slot, uint32_t field, uint16_t *out))
+GAME_FN(0x5b0f40, CDECLCALL, void, Cpu_ForecastBattle, (uint32_t side, uint32_t slot, uint32_t field, uint16_t *out))
 {
     SlotInfo infoA;
     SlotInfo infoB;
@@ -20,8 +19,8 @@ GAME_FN(0x5b0f40, CDECLCALL, void, sub_5b0f40, (uint32_t side, uint32_t slot, ui
     uint8_t bVar1 = *((uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + (field * 0x90u + sideOppOff));
     uint32_t flag = bVar1 & 1u;
 
-    CALL(Slot_CallGuarded, side, slot, (uint32_t)&infoA);
-    CALL(sub_5addc0, other, field, (uint32_t)&infoB);
+    CALL(Monster_CalcStatsTurnedUp, side, slot, (uint32_t)&infoA);
+    CALL(Cpu_GuessStats, other, field, (uint32_t)&infoB);
 
     uint32_t idA = CALL(Card_Kind, infoA.id) & 0xffffu;
     if (idA == 0x1ddu) {
@@ -38,7 +37,7 @@ GAME_FN(0x5b0f40, CDECLCALL, void, sub_5b0f40, (uint32_t side, uint32_t slot, ui
     uint32_t idB = CALL(Card_Kind, infoB.id) & 0xffffu;
     if (idB == 0x11fu) {
         if ((uint8_t)(infoA.id >> 16) == 0x01u) {
-            infoB.v2 = (int32_t)CALL(sub_5be050, (uint32_t)infoB.v2);
+            infoB.v2 = (int32_t)CALL(Half_RoundUp, (uint32_t)infoB.v2);
         }
     } else if (idB == 0x4e5u) {
         if ((uint8_t)(infoA.id >> 16) == 0x0fu) {
@@ -48,7 +47,7 @@ GAME_FN(0x5b0f40, CDECLCALL, void, sub_5b0f40, (uint32_t side, uint32_t slot, ui
     }
 
     int32_t m = (int32_t)CALL(Place_CountAttached, side, slot, 0x291u);
-    int32_t k = (int32_t)CALL(sub_5be050, (uint32_t)infoB.v1);
+    int32_t k = (int32_t)CALL(Half_RoundUp, (uint32_t)infoB.v1);
     int32_t newV1 = (int32_t)((uint32_t)infoA.v1 + (uint32_t)m * (uint32_t)k);
 
     uint32_t base = ((((field & 7u) << 3) | (slot & 7u)) << 4);

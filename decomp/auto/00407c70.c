@@ -2,7 +2,7 @@
 
 /* Processes a per-state machine step for an indexed game state entry */
 GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
-    uint32_t d0 = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t d0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
 
     uint32_t b      = (d0 & 0xffff) >> 15;  /* esi: 0 or 1 */
@@ -20,21 +20,21 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
     uint32_t edi = Place_Card + eax + edx * 4;
 
     if ((*(uint16_t *)edi & 0xfff) == 0) {
-        uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = s & 0xffffbfff;
+        uint32_t s = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = s & 0xffffbfff;
         return;
     }
 
-    uint32_t st  = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t st  = GAME_VAR(uint32_t, Command_State);
     uint32_t sel = st & 0x7f;
 
     if (sel == 0) {
         if (uVar5 != 0 && uVar7 == 0) {
             uint32_t byte6 = *(uint8_t *)(edi + 6);
             CALL(sub_403e10, b, 1 - (byte6 & 1));
-            st = GAME_VAR(uint32_t, 0xa558ac);
+            st = GAME_VAR(uint32_t, Command_State);
         }
-        GAME_VAR(uint32_t, 0xa558ac) = st ^ (((st + 1) ^ st) & 0x7f);
+        GAME_VAR(uint32_t, Command_State) = st ^ (((st + 1) ^ st) & 0x7f);
         return;
     }
 
@@ -59,8 +59,8 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         if (uVar5 != 0 && uVar7 != 0) {
             CALL(Place_SetFlag, b, ebxVal, 1, 1);
         }
-        st = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = st ^ (((st + 1) ^ st) & 0x7f);
+        st = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = st ^ (((st + 1) ^ st) & 0x7f);
         return;
     }
 
@@ -73,8 +73,8 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         if ((nw & 2) == 0 && uVar7 != 0) {
             CALL(sub_56af90, b, ebxVal);
         }
-        uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = s & 0xffffbfff;
+        uint32_t s = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = s & 0xffffbfff;
         return;
     }
 }

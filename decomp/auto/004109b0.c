@@ -31,7 +31,7 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
     CALL(RefString_Release, (uint32_t)str, 0);
     i = 0;
     for (;;) {
-        int32_t v = (int32_t)(((uint32_t)CALL(sub_5be130) & 0xffff) + (uint32_t)i);
+        int32_t v = (int32_t)(((uint32_t)CALL(Language_Get) & 0xffff) + (uint32_t)i);
         uint32_t tmp = CALL(sub_40f300, (uint32_t)t1, (uint32_t)(v % 6));
         CALL(String_AssignSub, (uint32_t)str, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
         StrRelease_4109b0(FIELD(uint32_t, t1, 4));

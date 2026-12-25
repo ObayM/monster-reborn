@@ -9,7 +9,7 @@ GAME_FN(0x420590, THISCALL, void, sub_420590, (uint8_t *self, uint32_t param)) {
     if (param == 0) {
         d = FIELD(uint32_t, self, 0x18);
         int32_t sum = (int32_t)(FIELD(uint32_t, d, 0x2c) + FIELD(uint32_t, d, 0x24));
-        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), sum / 1000, sum / 1000, sum % 1000);
+        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), sum / 1000, sum / 1000, sum % 1000);
         return;
     }
 
@@ -57,5 +57,5 @@ GAME_FN(0x420590, THISCALL, void, sub_420590, (uint8_t *self, uint32_t param)) {
         half = (uint32_t)(left >> 31);
     }
 
-    CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), half, x, y);
+    CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), half, x, y);
 }

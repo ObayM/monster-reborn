@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether a card slot / field state matches a position-mask in param_4 for the given side and kind */
-GAME_FN(0x5aa180, CDECLCALL, uint32_t, sub_5aa180, (uint32_t param_1, int32_t param_2, int32_t param_3, uint32_t param_4)) {
+/* 1 hand, 2 face-down spells and traps, 4 face-up spells, 8 face-up traps, 0x10 face-down, 0x20 face-up monsters, 0x40 attack, 0x80 defense position, the other player's 16 bits higher */
+GAME_FN(0x5aa180, CDECLCALL, uint32_t, Place_MatchesMask, (uint32_t param_1, int32_t param_2, int32_t param_3, uint32_t param_4)) {
     uint8_t *p = (uint8_t *)param_4;
     uint32_t t = param_4;
     uint32_t a = param_1 & 1;

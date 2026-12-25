@@ -17,7 +17,7 @@ GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst)
         int ease = t >= 0 && t < 0x100 ? EASE(t - 0x80) >> 7 : 0;
         int scale = ease / 2 + 0x100, x, y;
 
-        if (t == 0) CALL(sub_5c03d0, 0x1000001d, 0);
+        if (t == 0) CALL(Sound_Play, 0x1000001d, 0);
         if (t < 0) {
             y = FIELD(int, self, 0x24);
             x = FIELD(int, self, 0x20);

@@ -25,7 +25,7 @@ GAME_FN(0x59d370, CDECLCALL, void, Card_DispatchEvent, (uint32_t param_1, uint32
         } while ((int32_t)i < (int32_t)cnt);
     }
 
-    CALL(sub_574900, param_1, param_2, intid, 1u);
+    CALL(Place_PostMarkDrop, param_1, param_2, intid, 1u);
 
     for (uint32_t b = 0; b < 2; b++) {
         uint32_t base = Place_Card + b * 0xd44u;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card slot can be targeted/used given the field state; returns 1 or 0 */
-GAME_FN(0x5b05a0, CDECLCALL, uint32_t, Card_CheckCondition_5b05a0, (uint32_t me, int32_t p2, int32_t p3, int32_t p4)) {
+GAME_FN(0x5b05a0, CDECLCALL, uint32_t, Cpu_DaresAttack, (uint32_t me, int32_t p2, int32_t p3, int32_t p4)) {
     uint32_t opp = 1 - me;
     uint32_t mside = (me & 1) * 0xd44;
     uint32_t oside = (opp & 1) * 0xd44;
@@ -79,7 +78,7 @@ L768:
     }
     if (CALL(Monster_CanChangePosition, me, p2) == 0) return 1;
     v = (int32_t)CALL(Monster_Attack, me, p2) + 0x3e8;
-    r = (int32_t)CALL(sub_5ade40, opp, p3);
+    r = (int32_t)CALL(Cpu_GetBestAttack, opp, p3);
     return v > r ? 1 : 0;
 
 L829:
@@ -89,6 +88,6 @@ L829:
     v = (int32_t)CALL(Monster_Attack, me, p2);
     if (v < 0x12c) return 0;
     v = (int32_t)CALL(Monster_Attack, me, p2) + 0x3e8;
-    r = (int32_t)CALL(sub_5ade40, opp, (uint32_t)-1);
+    r = (int32_t)CALL(Cpu_GetBestAttack, opp, (uint32_t)-1);
     return v > r ? 1 : 0;
 }

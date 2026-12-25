@@ -16,9 +16,9 @@ GAME_FN(0x571670, CDECLCALL, uint32_t, Command_571670, (void))
         show_move(MOVING, from, there);
         return NEXT_STEP();
     }
-    CALL(MemCopy_5bde10, new, old, 0x90);
+    CALL(MemCopy, new, old, 0x90);
     CALL(CopyWord_5675c0, new, &MOVING);
-    CALL(MemZero_5bddf0, old, 0x90);
+    CALL(MemZero, old, 0x90);
     GAME_VAR(uint32_t, 0xa577f0) &= ~(1u << (player * 16 + i & 31));
     FIELD(uint32_t, new, 0x8c) &= ~0x20000u;
     if (to >= 5) FIELD(uint16_t, new, 6) &= ~1;

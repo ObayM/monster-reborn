@@ -32,7 +32,7 @@ GAME_FN(0x488f50, THISCALL, void, sub_488f50, (uint32_t self)) {
         if (Key_Check_488f50(self, 1) || Key_Check_488f50(self, 3)) {
             v -= (v > 0);
             if (v == 7) {
-                if ((int32_t)CALL(sub_5bedd0) == 0) {
+                if ((int32_t)CALL(Trunk_HasOlderCards) == 0) {
                     CALL(sub_488d10, self, FIELD(uint32_t, self, 0x10), 6);
                     return;
                 }
@@ -43,7 +43,7 @@ GAME_FN(0x488f50, THISCALL, void, sub_488f50, (uint32_t self)) {
             if (Key_Check_488f50(self, 2) || Key_Check_488f50(self, 4)) {
                 v += (v < 9);
                 if (v == 7) {
-                    if ((int32_t)CALL(sub_5bedd0) == 0) v++;
+                    if ((int32_t)CALL(Trunk_HasOlderCards) == 0) v++;
                 }
             }
         }

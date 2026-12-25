@@ -23,9 +23,9 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
     if ((tableVal & 0xfff) != self->cardId)
         return 0;
 
-    mode = GAME_VAR(uint8_t, 0xa55c8a);
+    mode = GAME_VAR(uint8_t, Ask_RunStep);
     if (mode == 0x64) {
-        CALL(sub_579890);
+        CALL(Trigger_Release);
         return 0;
     }
     if (mode == 0x7f) {
@@ -33,13 +33,13 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
         if (id == 0x447) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
-            uint32_t g = (((GAME_VAR(uint32_t, 0xa55080) >> 1) & 0x1f) << 8) | b;
+            uint32_t g = (((GAME_VAR(uint32_t, Summon_Target) >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
             CALL(Event_Post_Flag, b, l, g, 6);
         } else if (id == 0x488) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
-            uint32_t g = (((GAME_VAR(uint32_t, 0xa55080) >> 1) & 0x1f) << 8) | b;
+            uint32_t g = (((GAME_VAR(uint32_t, Summon_Target) >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
             CALL(sub_574990, b, l, g);
         }
@@ -55,9 +55,9 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
                 if (CALL(Field_CountFreeZones, (uint32_t)(self->flags & 1)) != 0) {
                     if (CALL(Player_CanSpecialSummon, (uint32_t)(self->flags & 1)) != 0) {
                         uint32_t b;
-                        CALL(sub_579810);
+                        CALL(Trigger_Hold);
                         b = self->flags & 1;
-                        CALL(sub_5ada20, b, (uint32_t)slot, 1, 0, 0x20, 0xe, b);
+                        CALL(Summon_Special, b, (uint32_t)slot, 1, 0, 0x20, 0xe, b);
                         return 0x7f;
                     }
                 }

@@ -13,7 +13,7 @@ GAME_FN(0x4401c0, THISCALL, uint32_t, sub_4401c0, (uint8_t *self, uint8_t *arg))
             CALL_THIS(*(uint32_t *)(vt + 0x18), arg);
             uint32_t value = FIELD(uint32_t, self, 0xf0);
             CALL(sub_43e0a0, self, value);
-            return CALL(Event_Dispatch, 2);
+            return CALL(Sound_PlayMenu, 2);
         }
     }
 

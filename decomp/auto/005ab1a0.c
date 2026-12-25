@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks slot availability across five states and performs a transition based on the low byte of the parameter. */
-GAME_FN(0x5ab1a0, CDECLCALL, uint32_t, sub_5ab1a0, (uint32_t param1, uint32_t param2)) {
+GAME_FN(0x5ab1a0, CDECLCALL, uint32_t, Summon_CheckGreatMoth, (uint32_t param1, uint32_t param2)) {
     uint8_t local[0x14];
 
     FIELD(uint16_t, local, 0x00) = (uint16_t)param2;

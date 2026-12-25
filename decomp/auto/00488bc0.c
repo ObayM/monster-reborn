@@ -5,7 +5,7 @@ GAME_FN(0x488bc0, THISCALL, int32_t, sub_488bc0, (uint8_t *self)) {
     int32_t x, y;
     int32_t idx, width, height, top, left;
     int32_t i;
-    uint8_t *g = GAME_VAR(uint8_t *, 0x5f33e4);
+    uint8_t *g = GAME_VAR(uint8_t *, Pointer_Object);
 
     if (FIELD(uint8_t, g, 0x40) != 0) {
         x = FIELD(int32_t, g, 0x4c) + FIELD(int32_t, g, 0x44);
@@ -44,7 +44,7 @@ GAME_FN(0x488bc0, THISCALL, int32_t, sub_488bc0, (uint8_t *self)) {
         vt = *(uint32_t **)o;
         CALL_THIS(vt[0x38 / 4], o, &width, &height);
 
-        if (!((i == 5 && CALL(sub_5bedd0) == 0) ||
+        if (!((i == 5 && CALL(Trunk_HasOlderCards) == 0) ||
               x < left || x >= left + width ||
               y < top || y >= top + height)) {
             return i + 2;

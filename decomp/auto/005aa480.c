@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* refreshes some state then returns two flag bits from a global */
-GAME_FN(0x5aa480, CDECLCALL, uint32_t, sub_5aa480, (void)) {
+GAME_FN(0x5aa480, CDECLCALL, uint32_t, Pick_IsConfirmed, (void)) {
     CALL(SetFlag_4182d0);
-    return GAME_VAR(uint32_t, 0xa54e54) & 0x201;
+    return GAME_VAR(uint32_t, Input_Pressed) & 0x201;
 }

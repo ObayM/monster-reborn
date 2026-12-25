@@ -61,11 +61,11 @@ GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
     }
 
     {
-        uint32_t *p = (uint32_t *)0xa57864;
+        uint32_t *p = (uint32_t *)Battle_AttackerCard;
         uint32_t idx = 0;
         while ((int32_t)(uintptr_t)p < 0xa57984) {
             if (Key_5687d0(*p) == k) {
-                uint32_t s = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
+                uint32_t s = GAME_VAR(uint32_t, Battle_State) & 0xffff;
                 uint32_t lo, hi;
                 if (idx == 0) {
                     lo = s & 1;

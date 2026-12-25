@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans active slots for the parameter bit and returns whether any lookup is positive */
-GAME_FN(0x5b22a0, CDECLCALL, uint32_t, sub_5b22a0, (uint8_t *param_1)) {
+GAME_FN(0x5b22a0, CDECLCALL, uint32_t, Cpu_WantsAquaChorus, (uint8_t *param_1)) {
     uint32_t offset = 0;
     uint32_t i = 0;
 

@@ -21,8 +21,8 @@ GAME_FN(0x408210, CDECLCALL, uint32_t, InitCardIDs_408210, (void)) {
     r &= 0xffffu;
     GAME_VAR(uint32_t, 0x005f25e0) = r;
 
-    r = GAME_VAR(uint32_t, 0x00a558ac);
+    r = GAME_VAR(uint32_t, Command_State);
     r &= 0xffffbfffu;
-    GAME_VAR(uint32_t, 0x00a558ac) = r;
+    GAME_VAR(uint32_t, Command_State) = r;
     return r;
 }

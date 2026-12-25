@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* scans the 0x5dd4c0 condition table and runs the first matching entry's predicate
-   against a copy of the 20-byte input record; stores the matched code on success */
-GAME_FN(0x5b5650, CDECLCALL, uint32_t, CardCondition_FindMatch, (uint8_t *in)) {
+GAME_FN(0x5b5650, CDECLCALL, uint32_t, Cpu_WantsGraverobber, (uint8_t *in)) {
     uint32_t sel = (uint32_t)(in[2] & 1);
 
     uint8_t *buf = (uint8_t *)guest_frame() + 0xc;
@@ -11,10 +9,10 @@ GAME_FN(0x5b5650, CDECLCALL, uint32_t, CardCondition_FindMatch, (uint8_t *in)) {
 
     if ((sel ? GAME_VAR(uint16_t, 0xa56aa8) : GAME_VAR(uint16_t, Player_LifePoints)) <= 0x7d0u)
         return 0;
-    if (*(uint16_t *)0x5dd4c0u == 0x443u)
+    if (*(uint16_t *)Cpu_PlayMain == 0x443u)
         return 0;
 
-    uint8_t *entry = (uint8_t *)0x5dd4c0u;
+    uint8_t *entry = (uint8_t *)Cpu_PlayMain;
     for (;;) {
         uint16_t id = *(uint16_t *)entry;
         uint32_t v = CALL(Card_FromKind, (uint32_t)id);
@@ -28,7 +26,7 @@ GAME_FN(0x5b5650, CDECLCALL, uint32_t, CardCondition_FindMatch, (uint8_t *in)) {
                 uint32_t fn = *(uint32_t *)(entry + 4);
                 uint32_t ok = CALL_CDECL(fn, buf, 0u);
                 if (ok != 0) {
-                    GAME_VAR(uint16_t, 0xa579a4) = *(uint16_t *)buf;
+                    GAME_VAR(uint16_t, Cpu_GraverobberPick) = *(uint16_t *)buf;
                     return 1;
                 }
             }

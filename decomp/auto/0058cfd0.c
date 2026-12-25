@@ -2,14 +2,14 @@
 
 /* Handles a mode-dependent scripted action, walking per-group slot lists for matching entries. */
 GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
-    uint32_t uVar7 = CALL(sub_583440, param_1, 0u) & 0xffu;
+    uint32_t uVar7 = CALL(Effect_GetTarget, param_1, 0u) & 0xffu;
     uint32_t uVar4 = (uint32_t)*(const uint16_t *)(param_1 + 8);
 
     if ((param_1[4] & 4u) != 0) {
         return 0;
     }
 
-    uint32_t mode = GAME_VAR(uint8_t, 0xa55c8a);
+    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
     uint32_t sel = mode - 0x7du;
     if (sel > 3u) {
         return 0;
@@ -20,8 +20,8 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
         uint32_t r = CALL(Card_IsFusion, uVar4);
         if (r == 0) {
             uint32_t t = (uVar7 != 0) ? 0x8000u : 0u;
-            CALL(Event_Post_5b9170, (t & 0xffffff00u) | 0xf1u, 10u, 0u, 0u);
-            CALL(Event_Post_5b9170, t | 0x60u, 0u, 0u, 0u);
+            CALL(Event_Post, (t & 0xffffff00u) | 0xf1u, 10u, 0u, 0u);
+            CALL(Event_Post, t | 0x60u, 0u, 0u, 0u);
         }
         return 0x78u;
     }

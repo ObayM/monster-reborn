@@ -36,9 +36,9 @@ GAME_FN(0x58d660, CDECLCALL, uint32_t, sub_58d660, (uint8_t *param_1)) {
             return 0;
         if ((tbl[off + 6] & 2) == 0)
             return 0;
-        CALL(Event_Post_5b9170, (uint32_t)(esi != 0 ? 0x803b : 0x3b), edi, 0, 0);
+        CALL(Event_Post, (uint32_t)(esi != 0 ? 0x803b : 0x3b), edi, 0, 0);
         r = CALL(Monster_Attack, esi, edi);
-        r = CALL(sub_5784e0, esi, r);
+        r = CALL(Player_TakeDamage, esi, r);
         return r & 0xffff0000;
     }
 
@@ -67,7 +67,7 @@ GAME_FN(0x58d660, CDECLCALL, uint32_t, sub_58d660, (uint8_t *param_1)) {
         if ((tbl[off + 6] & 2) == 0)
             return 0;
         r = CALL(Monster_Attack, esi, edi);
-        r = CALL(sub_5787f0, (uint32_t)(param_1[2] & 1), r);
+        r = CALL(Player_GainLife, (uint32_t)(param_1[2] & 1), r);
         return r & 0xffff0000;
     }
 

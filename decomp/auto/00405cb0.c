@@ -9,8 +9,8 @@ struct SRef_405cb0 {
 };
 
 static void Advance_405cb0(void) {
-    uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
-    GAME_VAR(uint32_t, 0xa558ac) = v ^ (((v + 1) ^ v) & 0x7f);
+    uint32_t v = GAME_VAR(uint32_t, Command_State);
+    GAME_VAR(uint32_t, Command_State) = v ^ (((v + 1) ^ v) & 0x7f);
 }
 
 static int RunObjs_405cb0(void) {
@@ -29,10 +29,10 @@ static int RunObjs_405cb0(void) {
     return 0;
 }
 
-/* state machine step for a pending card/summon action driven by globals 0xa550a0/0xa550a4 and 0xa558ac */
+/* state machine step for a pending card/summon action driven by globals Event_Current/0xa550a4 and Command_State */
 GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
-    uint32_t l28 = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
-    uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, 0xa550a0) >> 16));
+    uint32_t l28 = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
+    uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, Event_Current) >> 16));
     uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t uVar12 = d4 & 0xff;
     uint32_t l24 = (d4 >> 8) & 0xff;
@@ -45,7 +45,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         l20 = 10;
         l24 = 0;
     }
-    uint32_t st = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
+    uint32_t st = GAME_VAR(uint32_t, Command_State) & 0x7f;
     if (st > 3) return;
     if (st == 0) {
         if (l14 == 0) {
@@ -62,7 +62,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     }
     if (st == 3) {
         if (RunObjs_405cb0()) return;
-        GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfff;
+        GAME_VAR(uint32_t, Command_State) &= 0xffffbfff;
         return;
     }
     if (st == 2) {
@@ -113,7 +113,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         CALL(Card_TakeAway, w1 & 1, (w1 >> 1) & 0x1f, (w1 >> 6) & 0xff);
         sum = l20 + l24;
         CALL(sub_5686e0, l28, sum, 0xa558b0, uVar11);
-        CALL(sub_40cdb0, pa, (uint32_t)&uStack1c, (uint32_t)&uStack2a);
+        CALL(Command_ShowCardMove, pa, (uint32_t)&uStack1c, (uint32_t)&uStack2a);
         if (l14 == 0 && uVar11 != 0) {
             CALL(Place_SetFlag, l28, sum, 1, 1);
         }

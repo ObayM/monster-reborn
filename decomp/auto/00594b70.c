@@ -6,7 +6,7 @@ GAME_FN(0x594b70, CDECLCALL, uint32_t, sub_594b70, (uint32_t param_1, uint32_t p
     uint8_t dl = (uint8_t)((d >> 1) & 3);
     uint8_t cl = (uint8_t)(*(uint8_t *)(param_1 + 2) & 1);
     if (((dl >> cl) & 1) != 0) {
-        return CALL(sub_5b3fa0, param_1, param_2, 0);
+        return CALL(Cpu_AskTarget, param_1, param_2, 0);
     }
     return CALL(sub_593440, param_1, param_2);
 }

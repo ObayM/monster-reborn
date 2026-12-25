@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* computes a 64-bit value from (p1,p2,p3), adds an offset when p2==0xb, and passes it to the 0x47fc80 method on the global's cached value */
-GAME_FN(0x5bf230, THISCALL, uint32_t, sub_5bf230, (uint32_t self, uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t loc[7];
     uint32_t obj = GAME_VAR(uint32_t, 0x5f33e0);
     uint32_t fn = *(uint32_t *)(*(uint32_t *)obj + 4);
     uint64_t r;
     uint32_t lo, hi;
 
-    loc[0] = GAME_VAR(uint32_t, 0x5f33e4);
+    loc[0] = GAME_VAR(uint32_t, Pointer_Object);
     CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&loc[2], (uint32_t)(uintptr_t)&loc[1]);
 
     if (p2 - 0xb > 3) {
@@ -19,7 +18,7 @@ GAME_FN(0x5bf230, THISCALL, uint32_t, sub_5bf230, (uint32_t self, uint32_t p1, u
         lo = (uint32_t)r;
         hi = (uint32_t)(r >> 32);
         loc[3] = lo;
-        q = (uint32_t *)(uintptr_t)CALL_THIS(AT_sub_5bf1c0, self, (uint32_t)(uintptr_t)&loc[5], p1);
+        q = (uint32_t *)(uintptr_t)CALL_THIS(AT_Cursor_GetHandOffset, self, (uint32_t)(uintptr_t)&loc[5], p1);
         return CALL_THIS(AT_sub_47fc80, loc[0], q[0] + lo, hi + q[1]);
     } else if (p2 == 0xd) {
         r = CALL64(sub_45c140, p1, p2, 0);

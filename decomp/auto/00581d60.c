@@ -12,7 +12,7 @@ GAME_FN(0x581d60, CDECLCALL, uint32_t, sub_581d60, (uint8_t *param_1)) {
         return 0;
     }
 
-    global = GAME_VAR(uint32_t, 0xa57840);
+    global = GAME_VAR(uint32_t, Battle_State);
 
     if ((((uint8_t)flags ^ (uint8_t)global) & 1) != 0) {
         return 0;

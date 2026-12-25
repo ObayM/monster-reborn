@@ -21,7 +21,7 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, sub_5886c0, (State_5886c0 *p, uint32_t ar
         return 0;
     }
 
-    v = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
+    v = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
     v -= 0x7fu;
     if (v == 0) {
         uint32_t side = (uint32_t)(self->b2 & 1u);
@@ -39,7 +39,7 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, sub_5886c0, (State_5886c0 *p, uint32_t ar
         return v & 0xffff0000u;
     }
 
-    v = CALL(sub_59dd90, (uint16_t *)self, arg2, 0u);
+    v = CALL(Effect_CanActivate, (uint16_t *)self, arg2, 0u);
     if (v == 0) {
         return 0;
     }
@@ -63,13 +63,13 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, sub_5886c0, (State_5886c0 *p, uint32_t ar
 
         cur = *slot;
         combo = ((r56a & 0xffu) << 8) |
-                (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
+                (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
         bit12 = (cur >> 12) & 1u;
-        GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)combo;
+        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)combo;
 
         r56cb = CALL(sub_56cb40, bit12, slot);
         if (r56cb != 0) {
-            uint32_t r5 = CALL(sub_5adb10,
+            uint32_t r5 = CALL(Summon_SpecialAsk,
                                      (uint32_t)(self->b2 & 1u),
                                      slot,
                                      1u,

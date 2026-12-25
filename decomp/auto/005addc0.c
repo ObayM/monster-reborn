@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* fills a card's evaluation output: falls back to a default 1000/1900 value for cards without a special flag */
-GAME_FN(0x5addc0, CDECLCALL, void, sub_5addc0, (uint32_t player, int32_t idx, uint8_t *out)) {
+/* a face-down monster counts as 1000, or 1900 above level 4 */
+GAME_FN(0x5addc0, CDECLCALL, void, Cpu_GuessStats, (uint32_t player, int32_t idx, uint8_t *out)) {
     uint32_t sel = player & 1u;
     uint32_t off = (uint32_t)idx * 0x90u + sel * 0xd44u;
 

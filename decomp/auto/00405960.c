@@ -2,7 +2,7 @@
 
 /* unpacks the bytes at 0xa550a4 into nibble/bit fields, then invokes 0x4059c0 */
 GAME_FN(0x405960, CDECLCALL, uint32_t, sub_405960, (void)) {
-    if ((GAME_VAR(uint8_t, 0xa558ac) & 0x7f) == 0) {
+    if ((GAME_VAR(uint8_t, Command_State) & 0x7f) == 0) {
         uint8_t b0 = GAME_VAR(uint8_t, 0xa550a4);
         uint8_t b1 = GAME_VAR(uint8_t, 0xa550a5);
         uint16_t w0 = (uint16_t)((uint16_t)(b0 >> 4) | ((uint16_t)(b0 & 0x0f) << 8));

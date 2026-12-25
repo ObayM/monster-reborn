@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* snapshots the 0xa53ccc flag table, builds a title string object and runs setup calls,
+/* snapshots the Trunk_Cards flag table, builds a title string object and runs setup calls,
    then propagates 0x4000 flag bits back into the table */
 typedef struct StrTmp16 {
     uint8_t  al;      /* 0x00 */
@@ -20,7 +20,7 @@ _Static_assert(offsetof(Obj12, f8) == 8, "Obj12");
 
 GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
     uint16_t snap[1115];
-    uint16_t *g = &GAME_VAR(uint16_t, 0xa53ccc);
+    uint16_t *g = &GAME_VAR(uint16_t, Trunk_Cards);
     Obj12 obj;
     StrTmp16 tmp;
     uint32_t len;

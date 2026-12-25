@@ -18,7 +18,7 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t p
         return 0;
 
     {
-        uint32_t state = GAME_VAR(uint32_t, 0xa55c94);
+        uint32_t state = GAME_VAR(uint32_t, Trigger_State);
         int32_t count = (int32_t)((state >> 8) & 0x7f);
         int32_t hits = 0;
         int32_t i;
@@ -29,10 +29,10 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t p
         for (i = 0; i < count; ++i) {
             uint32_t entry;
 
-            if ((&GAME_VAR(uint8_t, 0xa55c96))[i] != 0x15)
+            if ((&GAME_VAR(uint8_t, Trigger_Kinds))[i] != 0x15)
                 continue;
 
-            entry = (&GAME_VAR(uint32_t, 0xa55ca8))[i];
+            entry = (&GAME_VAR(uint32_t, Trigger_Places))[i];
             if ((entry & 0x8000) != 0 &&
                 (entry & 0x4000) != 0 &&
                 (entry & 0x3c0000) == 0x380000) {

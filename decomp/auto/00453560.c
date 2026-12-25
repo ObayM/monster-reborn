@@ -66,7 +66,7 @@ GAME_FN(0x453560, THISCALL, uint32_t, sub_453560, (uint8_t *self, uint8_t *argOb
 
         if (state >= 0x40 && state <= 0x100) {
             if ((state & 0x3f) == 0) {
-                CALL(sub_5c03d0, 0x1000000fu, 0);
+                CALL(Sound_Play, 0x1000000fu, 0);
             }
 
             FIELD(uint32_t, S, 0x10) = 0;

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5a8040, CDECLCALL, uint32_t, sub_5a8040, (uint32_t param)) {
+GAME_FN(0x5a8040, CDECLCALL, uint32_t, Card_UpkeepCost, (uint32_t param)) {
     uint32_t v = param & 0xffff;
     if ((int32_t)v > 0x482) {
         if (v == 0x58c) return 1000;

@@ -7,11 +7,11 @@ GAME_FN(0x403d70, CDECLCALL, void, sub_403d70, (uint32_t a, int32_t b)) {
             uint8_t inverted = (uint8_t)~GAME_VAR(uint8_t, Duel_Seats);
             if (a == (uint32_t)(inverted & 1)) {
                 if (b == 0x40) {
-                    CALL(sub_5c03d0, 0x10000031u, 0);
+                    CALL(Sound_Play, 0x10000031u, 0);
                     return;
                 }
             } else if (b == 0x80) {
-                CALL(sub_5c03d0, 0x10000056u, 0);
+                CALL(Sound_Play, 0x10000056u, 0);
             }
         }
     }

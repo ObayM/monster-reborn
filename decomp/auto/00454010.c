@@ -4,7 +4,7 @@
 /* where picture n of the animation goes, as x * 1000 + y */
 #define SPOT(n) FIELD(int, FIELD(uint32_t, self, 0x20), (n) * 8 + 4)
 #define PUT(dst, pic, x, y, part, size, clip) CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, part, size, clip)
-#define SOUND(n) CALL(sub_5c03d0, n, 0)
+#define SOUND(n) CALL(Sound_Play, n, 0)
 
 static uint32_t picture_at(uint8_t *list, int n) { return picture(list, &n); }
 

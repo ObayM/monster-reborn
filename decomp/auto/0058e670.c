@@ -8,10 +8,10 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
     uint32_t t;
 
     if ((self[4] & 4) == 0) {
-        mode = *(volatile uint8_t *)&GAME_VAR(uint8_t, 0xa55c8a);
+        mode = *(volatile uint8_t *)&GAME_VAR(uint8_t, Ask_RunStep);
         if (mode >= 0x7cu && mode <= 0x80u) {
             if (mode == 0x7cu) {
-                CALL(sub_579890);
+                CALL(Trigger_Release);
                 goto default_path;
             }
 
@@ -34,7 +34,7 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
                     return 0;
                 }
 
-                CALL(sub_579810);
+                CALL(Trigger_Hold);
             }
 
             side = (*(volatile uint8_t *)(self + 2)) & 1u;
@@ -44,17 +44,17 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
                 side = (*(volatile uint8_t *)(self + 2)) & 1u;
                 *(uint32_t *)((uint8_t *)guest_frame() + 0x8) =
                     (side << 12) | (r & 0xfffu);
-                CALL(sub_5ada20, side, (uint8_t *)guest_frame() + 0x8,
+                CALL(Summon_Special, side, (uint8_t *)guest_frame() + 0x8,
                            1u, 1u, 1u, 0u, 0u);
-                return (uint32_t)(*(volatile uint8_t *)&GAME_VAR(uint8_t, 0xa55c8a)) - 1u;
+                return (uint32_t)(*(volatile uint8_t *)&GAME_VAR(uint8_t, Ask_RunStep)) - 1u;
             }
         }
     }
 
 default_path:
     side = (*(volatile uint8_t *)(self + 2)) & 1u;
-    CALL(Player_SetFlagBit_579930, side, 0x14u, 1u);
+    CALL(Player_ChangeFlag, side, 0x14u, 1u);
     side = (*(volatile uint8_t *)(self + 2)) & 1u;
-    r = CALL(Player_SetFlagBit_579930, side, 0x15u, 1u);
+    r = CALL(Player_ChangeFlag, side, 0x15u, 1u);
     return r & 0xffff0000u;
 }

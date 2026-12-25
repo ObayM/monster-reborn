@@ -9,7 +9,7 @@ GAME_FN(0x585170, CDECLCALL, uint16_t, sub_585170, (uint8_t *param_1)) {
     if ((FIELD(uint8_t, param_1, 4) & 0x4) != 0) {
         return 0;
     }
-    if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80) {
+    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) {
         return 0;
     }
 

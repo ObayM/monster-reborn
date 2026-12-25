@@ -2,7 +2,7 @@
 
 /* scans five card slots, selects a special card by signed rank, and posts an event when required */
 static uint32_t sub_5883c0_failcode(void) {
-    return ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0u) ? 0x80u : 0x7fu;
+    return ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0u) ? 0x80u : 0x7fu;
 }
 
 GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
@@ -16,7 +16,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
     }
 
     for (i = 0; i < 5; i++) {
-        if (CALL(Card_DispatchHandler, (uint32_t)card, 1u - (FIELD(uint8_t, card, 2) & 1u), (uint32_t)i) == 0u) {
+        if (CALL(Effect_IsTarget, (uint32_t)card, 1u - (FIELD(uint8_t, card, 2) & 1u), (uint32_t)i) == 0u) {
             continue;
         }
 
@@ -51,22 +51,22 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
     }
 
     if (count > 1) {
-        uint32_t g = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
+        uint32_t g = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
 
         if (g == 0x7fu) {
-            CALL(sub_5929d0);
+            CALL(Hint_WrongTarget);
 
-            if (CALL(sub_5aa440, 0xe00000u) == 0u) {
+            if (CALL(Pick_ClickedOn, 0xe00000u) == 0u) {
                 return sub_5883c0_failcode();
             }
 
             {
-                uint32_t a48 = GAME_VAR(uint32_t, 0xa55048);
-                uint32_t a4c = GAME_VAR(uint32_t, 0xa5504c);
-                uint32_t a44 = GAME_VAR(uint32_t, 0xa55044);
+                uint32_t a48 = GAME_VAR(uint32_t, Cursor_Place);
+                uint32_t a4c = GAME_VAR(uint32_t, Cursor_Index);
+                uint32_t a44 = GAME_VAR(uint32_t, Cursor_Player);
                 uint32_t sum = a4c + a48;
 
-                if (CALL(Card_DispatchHandler, (uint32_t)card, a44, sum) == 0u) {
+                if (CALL(Effect_IsTarget, (uint32_t)card, a44, sum) == 0u) {
                     return sub_5883c0_failcode();
                 }
 
@@ -75,16 +75,16 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
                 }
 
                 {
-                    uint32_t r = CALL(sub_5aa480);
+                    uint32_t r = CALL(Pick_IsConfirmed);
 
                     if (r == 0u) {
                         return sub_5883c0_failcode();
                     }
 
                     {
-                        uint32_t b48 = (uint32_t)GAME_VAR(uint8_t, 0xa55048);
-                        uint32_t w44 = (uint32_t)GAME_VAR(uint16_t, 0xa55044);
-                        uint32_t b4c = (uint32_t)GAME_VAR(uint8_t, 0xa5504c);
+                        uint32_t b48 = (uint32_t)GAME_VAR(uint8_t, Cursor_Place);
+                        uint32_t w44 = (uint32_t)GAME_VAR(uint16_t, Cursor_Player);
+                        uint32_t b4c = (uint32_t)GAME_VAR(uint8_t, Cursor_Index);
                         uint32_t high = r & 0xffff0000u;
                         uint32_t p3 = high | (b4c << 8) | b48;
                         uint32_t p2 = w44;
@@ -93,7 +93,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
                             ((((uint32_t)FIELD(uint16_t, card, 2)) & 1u) << 15) |
                             8u;
 
-                        CALL(Event_Post_5b9170, p1, p2, p3, 0u);
+                        CALL(Event_Post, p1, p2, p3, 0u);
                     }
 
                     bestIdx = sum;
@@ -104,7 +104,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
             uint32_t v = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
 
             if (((((v >> 1) & 3u) >> bit) & 1u) == 0u) {
-                CALL(sub_5bf800, 0x62u);
+                CALL(Dialog_SetText, 0x62u);
                 return 0x7fu;
             }
         }
@@ -112,7 +112,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
 
     {
         uint32_t dir = 1u - (uint32_t)(FIELD(uint8_t, card, 2) & 1u);
-        CALL(BitFlag_Test, (uint32_t)card, dir, bestIdx);
+        CALL(Place_DestroyBy, (uint32_t)card, dir, bestIdx);
     }
 
     return 0;

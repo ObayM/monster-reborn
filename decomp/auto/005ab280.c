@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans three card ids against two per-side tables and returns whether the running active count is nonzero */
-GAME_FN(0x5ab280, CDECLCALL, uint32_t, sub_5ab280, (uint32_t arg)) {
+GAME_FN(0x5ab280, CDECLCALL, uint32_t, Summon_CheckKnightOfDestiny, (uint32_t arg)) {
     int32_t count = (int32_t)CALL(Field_CountFreeZones, arg);
     uint32_t ids[3] = {0x172u, 0x173u, 0x174u};
     int32_t n;

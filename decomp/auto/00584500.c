@@ -58,7 +58,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         uint32_t a1 = ((uint32_t)w2c << 15) | 0x88u;
         uint32_t a2 = ((uint32_t)w2c >> 1) & 0x1f;
         uint32_t a3 = (uint32_t)obj->field08;
-        uint32_t r = CALL(Event_Post_5b9170, a1, a2, a3, 0);
+        uint32_t r = CALL(Event_Post, a1, a2, a3, 0);
         return r & 0xffff0000u;
     }
 }

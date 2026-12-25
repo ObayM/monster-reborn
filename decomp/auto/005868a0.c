@@ -13,13 +13,13 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
     if (FIELD(uint8_t, param_1, 4) & 4)
         return 0;
 
-    uVar2 = CALL(sub_583440, param_1, 0);
+    uVar2 = CALL(Effect_GetTarget, param_1, 0);
     uVar8 = uVar2 & 0xffu;
     uVar6 = (uVar2 >> 8) & 0xffu;
     uVar3 = uVar2 & 1u;
     idx = uVar6 * 0x90u + uVar3 * 0xd44u;
 
-    mode = GAME_VAR(uint8_t, 0xa55c8a);
+    mode = GAME_VAR(uint8_t, Ask_RunStep);
     uVar9 = (uint32_t)FIELD(uint16_t, (uint8_t *)Place_Card, idx) & 0xfffu;
 
     if (mode == 0x7eu) {
@@ -27,16 +27,16 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
         if ((int32_t)v > 2000) {
             CALL(sub_574f40, param_1, uVar8, uVar6, 0);
         } else {
-            CALL(BitFlag_Test, param_1, uVar8, uVar6);
+            CALL(Place_DestroyBy, param_1, uVar8, uVar6);
         }
         return 1;
     }
 
     if (mode == 0x7fu) {
         uint32_t evt;
-        CALL(sub_578430, uVar8, uVar9);
+        CALL(Event_ShowFlip, uVar8, uVar9);
         evt = (uVar8 != 0) ? 0x80f1u : 0x00f1u;
-        CALL(Event_Post_5b9170, evt, 0xf, 0, 0);
+        CALL(Event_Post, evt, 0xf, 0, 0);
         CALL(sub_59ca20, 0xffffffffu);
         return 0x7eu;
     }
@@ -87,10 +87,10 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
         FIELD(uint16_t, pkt, 0x10) = (uint16_t)i4;
         FIELD(uint16_t, pkt, 0x12) = (uint16_t)v;
 
-        CALL(sub_578390, uVar8, uVar9, uVar6);
-        CALL(Card_InvokeHandler, pkt, 0);
-        CALL(Card_Dispatch_59de70, pkt, 0);
-        CALL(Card_Dispatch_59deb0, pkt, 0);
+        CALL(Event_ShowEffect, uVar8, uVar9, uVar6);
+        CALL(Effect_AskCost, pkt, 0);
+        CALL(Effect_AskTarget, pkt, 0);
+        CALL(Effect_Run, pkt, 0);
         return 0x7fu;
     }
 

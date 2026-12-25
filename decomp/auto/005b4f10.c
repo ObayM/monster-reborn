@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether a unit/state structure passes a time/turn availability test */
-GAME_FN(0x5b4f10, CDECLCALL, uint32_t, sub_5b4f10, (uint8_t *param_1)) {
+/* and Nightmare's Steelcage */
+GAME_FN(0x5b4f10, CDECLCALL, uint32_t, Cpu_WantsRevealingLight, (uint8_t *param_1)) {
     uint32_t first, second;
     int32_t sum, diff;
     uint16_t w;
@@ -21,6 +21,6 @@ GAME_FN(0x5b4f10, CDECLCALL, uint32_t, sub_5b4f10, (uint8_t *param_1)) {
         return 0;
     }
 
-    r = CALL(sub_5afe90, (uint32_t)(w & 1));
+    r = CALL(Cpu_CompareFields, (uint32_t)(w & 1));
     return ((int32_t)r < 0) ? 1u : 0u;
 }

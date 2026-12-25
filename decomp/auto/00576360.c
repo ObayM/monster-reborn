@@ -79,7 +79,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
         if (param_3 != 0) {
             CardSlot *own = cslot_at(param_1, param_2);
             if (cslot_bitcond(own)) {
-                uint16_t r = (uint16_t)CALL(sub_56b250, param_1, param_2);
+                uint16_t r = (uint16_t)CALL(Place_FindEquipped, param_1, param_2);
                 if (r != 0xffff) {
                     uint32_t lo = r & 0xff;
                     uint32_t hi = (r >> 8) & 0xff;
@@ -107,7 +107,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
     } else if (uVar5 == 0x447) {
         CardSlot *own = cslot_at(param_1, param_2);
         if (cslot_bitcond(own)) {
-            uint16_t r = (uint16_t)CALL(sub_56b250, param_1, param_2);
+            uint16_t r = (uint16_t)CALL(Place_FindEquipped, param_1, param_2);
             if (r != 0xffff)
                 CALL(sub_576360, r & 0xff, (r >> 8) & 0xff, 1, uVar7 & 0xffff);
         }

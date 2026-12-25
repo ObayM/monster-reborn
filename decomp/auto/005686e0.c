@@ -7,7 +7,7 @@ GAME_FN(0x5686e0, CDECLCALL, void, sub_5686e0, (uint32_t side, int32_t idx, uint
     uint16_t t;
     uint16_t v;
 
-    CALL(MemZero_5bddf0, e, 0x90);
+    CALL(MemZero, e, 0x90);
     CALL(CopyWord_5675c0, e, src);
     FIELD(uint16_t, e, 4) = GAME_VAR(uint16_t, 0xa55d60);
     GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(GAME_VAR(uint16_t, 0xa55d60) + 1);

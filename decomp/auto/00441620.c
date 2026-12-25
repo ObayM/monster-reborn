@@ -20,7 +20,7 @@ GAME_FN(0x441620, THISCALL, void, sub_441620, (uint32_t self, uint32_t arg)) {
     int32_t halfW = W / 2;
     int32_t halfH = H / 2;
     int32_t step = halfH;
-    int32_t count = (int32_t)CALL(sub_5a9050);
+    int32_t count = (int32_t)CALL(Discard_GetLeft);
 
     {
         uint32_t twoW = (uint32_t)W + (uint32_t)W;

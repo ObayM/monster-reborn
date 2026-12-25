@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a leading word plus count words into a stack buffer and passes it to 0x5bcd60 */
-GAME_FN(0x5bcfe0, CDECLCALL, uint32_t, BuildWordBuffer_5bcfe0,
+GAME_FN(0x5bcfe0, CDECLCALL, uint32_t, Question_PickFromList,
         (uint32_t param1, uint32_t param2, uint32_t param3, int32_t count))
 {
     uint16_t local[8];
@@ -15,5 +14,5 @@ GAME_FN(0x5bcfe0, CDECLCALL, uint32_t, BuildWordBuffer_5bcfe0,
                                       ((uint16_t)src[i * 2 + 1] << 8));
         }
     }
-    return CALL(sub_5bcd60, param1, 0xb, local, (uint32_t)count + 1u);
+    return CALL(Question_AskWith, param1, 0xb, local, (uint32_t)count + 1u);
 }

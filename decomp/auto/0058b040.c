@@ -18,11 +18,11 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         return 0;
     }
 
-    state = GAME_VAR(uint8_t, 0xa55c8a);
+    state = GAME_VAR(uint8_t, Ask_RunStep);
     switch (state) {
     case 0x1a:
     case 0x7e:
-        if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
+        if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
             uint32_t p = (uint32_t)(param->value & 1);
             uint32_t id = (uint32_t)param->id;
             CALL(Table_FindAndCopy, p, id, 0xa55c90u);
@@ -34,10 +34,10 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         goto LAB_0058b167;
 
     case 100:
-        CALL(Event_Post_5b9170, (uint16_t)(param->value << 15) | 0x60u, 1, 0, 0);
+        CALL(Event_Post, (uint16_t)(param->value << 15) | 0x60u, 1, 0, 0);
         /* fallthrough */
     case 99:
-        CALL(sub_579890);
+        CALL(Trigger_Release);
         return 0;
 
     case 0x7d: {
@@ -45,17 +45,17 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         int16_t s = (int16_t)r;
         if (s == 0x45a) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(sub_5ada20, p, 0xa55c90u, 1, 0, 0, 0xd, p);
+            CALL(Summon_Special, p, 0xa55c90u, 1, 0, 0, 0xd, p);
             return 0x1b;
         }
         if (s == 0x45b) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(sub_5ada20, p, 0xa55c90u, 0, 1, 0, 0xd, p);
+            CALL(Summon_Special, p, 0xa55c90u, 0, 1, 0, 0xd, p);
             return 0x1b;
         }
         if (s == 0x51b) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(sub_5ada20, p, 0xa55c90u, 0, 1, 0, 0xd, p);
+            CALL(Summon_Special, p, 0xa55c90u, 0, 1, 0, 0xd, p);
             return 100;
         }
         return 0x1b;
@@ -66,10 +66,10 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         int16_t s = (int16_t)r;
         if (s == 0x45a) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(sub_5784e0, 1u - p, 500);
+            CALL(Player_TakeDamage, 1u - p, 500);
         } else if (s == 0x45b) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(sub_5787f0, p, 1000);
+            CALL(Player_GainLife, p, 1000);
         }
         return 0x7f;
     }
@@ -93,12 +93,12 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         if (((x >> (idx & 31)) & 1u) == 0) {
             uint32_t r = CALL(Card_Kind, (uint32_t)param->id);
             if (CALL(Selection_Build, (uint32_t)(param->value & 1), r, 0) == 0) {
-                CALL(sub_5bf800, 0x15);
+                CALL(Dialog_SetText, 0x15);
                 return 1;
             }
         }
     }
-    CALL(sub_579810);
+    CALL(Trigger_Hold);
 
 LAB_0058b167:
     if (CALL(Field_CountFreeZones, (uint32_t)(param->value & 1)) == 0) {
@@ -112,7 +112,7 @@ LAB_0058b167:
         uint32_t x = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
         int idx = (int)(param->value & 1);
         if (((x >> (idx & 31)) & 1u) != 0) {
-            GAME_VAR(uint16_t, 0xa558b4) = 1;
+            GAME_VAR(uint16_t, Dialog_Answer) = 1;
             return 0x7e;
         }
         {
@@ -133,10 +133,10 @@ LAB_0058b167:
     }
 
 LAB_0058b21f:
-    CALL(sub_5bf800, (uint32_t)(uintptr_t)buffer);
-    CALL(SetGlobalPair_5bf9a0, 1, 0);
-    return (uint32_t)GAME_VAR(uint8_t, 0xa55c8a) - 1;
+    CALL(Dialog_SetText, (uint32_t)(uintptr_t)buffer);
+    CALL(Dialog_SetKind, 1, 0);
+    return (uint32_t)GAME_VAR(uint8_t, Ask_RunStep) - 1;
 
 LAB_0058b25a:
-    return (uint32_t)((GAME_VAR(uint8_t, 0xa55c8a) < 100) + 99);
+    return (uint32_t)((GAME_VAR(uint8_t, Ask_RunStep) < 100) + 99);
 }

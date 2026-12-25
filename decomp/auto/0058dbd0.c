@@ -2,10 +2,10 @@
 
 /* Validates a record and, when eligible, posts event 0x33 and returns 0x7f */
 GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
-    uint32_t mode = GAME_VAR(uint8_t, 0xa55c8a);
+    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
 
     if (mode == 0x7f) {
-        CALL(PostE_5bd030, 1);
+        CALL(Question_FinishFight, 1);
         return 0;
     }
     if (mode != 0x80)
@@ -28,7 +28,7 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
     if (CALL(sub_583470, param, 0, 0) == 0)
         return 0;
 
-    uint32_t v2 = CALL(sub_583440, param, 0);
+    uint32_t v2 = CALL(Effect_GetTarget, param, 0);
     uint64_t v3 = CALL64(sub_57c100, param, v2);
     if ((uint32_t)v3 == 0)
         return 0;
@@ -41,6 +41,6 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
     uint32_t arg2 = FIELD(uint8_t, param, 0x11);
     uint32_t arg1 = (FIELD(uint8_t, param, 0x10) != 0 ? 0x8000u : 0u) | 0x33u;
 
-    CALL(Event_Post_5b9170, arg1, arg2, arg3, arg4);
+    CALL(Event_Post, arg1, arg2, arg3, arg4);
     return 0x7f;
 }

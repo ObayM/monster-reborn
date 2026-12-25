@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether a card slot may be activated/used by player; signals reason code 0x10/0x13 to the UI on failure */
-GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+/* nothing on the field holds it back */
+GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Monster_MayAttack, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t buf[3];
     uint32_t pl = p1 & 1;
     uint32_t idx = pl * 0x351 + p2 * 0x24;
@@ -20,7 +20,7 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate, (uint32_t p1, uint32_t 
     if (CALL(Card_IsProhibited, uVar5, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2) != 0) {
         if (p1 != (GAME_VAR(uint32_t, Duel_Seats) & 1))
             return 0;
-        CALL(sub_45e240, 0x10);
+        CALL(Hint_Set, 0x10);
         return 0;
     }
 
@@ -106,6 +106,6 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate, (uint32_t p1, uint32_t 
 
 fail:
     if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
-        CALL(sub_45e240, 0x13);
+        CALL(Hint_Set, 0x13);
     return 0;
 }

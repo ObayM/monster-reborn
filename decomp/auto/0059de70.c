@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-/* Dispatches a card-related call through a 24-byte-entry handler table */
-GAME_FN(0x59de70, CDECLCALL, uint32_t, Card_Dispatch_59de70, (uint16_t *param_1, uint32_t param_2)) {
-    int32_t idx = (int32_t)CALL(Card_FindIndex, (uint32_t)*param_1);
+GAME_FN(0x59de70, CDECLCALL, uint32_t, Effect_AskTarget, (uint16_t *param_1, uint32_t param_2)) {
+    int32_t idx = (int32_t)CALL(Effect_Find, (uint32_t)*param_1);
     if (idx < 0)
         return 1;
 
-    uint32_t fn = *(uint32_t *)(0x5ed0bc + (uint32_t)idx * 0x18);
+    uint32_t fn = *(uint32_t *)(Effect_AskFn + (uint32_t)idx * 0x18);
     if (fn == 0)
         return 1;
 

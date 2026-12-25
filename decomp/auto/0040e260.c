@@ -8,7 +8,7 @@ static void StorePair64At(uint8_t *gf, uint32_t off, uint64_t v) {
 /* Rebuilds and appends card/action entries for the currently selected field state */
 GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) {
     uint8_t *gf = (uint8_t *)guest_frame();
-    uint32_t g = GAME_VAR(uint32_t, 0x5f2fdc);
+    uint32_t g = GAME_VAR(uint32_t, Cursor_CardObject);
 
     *(volatile uint32_t *)(gf + 0x18) = (uint32_t)self;
     if (g == 0) return;

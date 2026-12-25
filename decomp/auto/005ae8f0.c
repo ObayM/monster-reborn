@@ -1,7 +1,7 @@
 #include "../cards.h"
 
-/* is this one of a list of cards? */
-GAME_FN(0x5ae8f0, CDECLCALL, uint32_t, InList_5ae8f0, (uint32_t id))
+/* cards that do something when they go to the graveyard */
+GAME_FN(0x5ae8f0, CDECLCALL, uint32_t, Cpu_IsWorthLosing, (uint32_t id))
 {
     switch (KIND(id)) {
     case 0x2f: case 0x12f: case 0x136: case 0x138: case 0x139: case 0x140: case 0x1cd: case 0x1de: case 0x23d: case 0x412: case 0x414: case 0x454: case 0x456: case 0x45a ... 0x45d: case 0x45f: case 0x460: case 0x463: case 0x4da: case 0x4e9: case 0x57d:

@@ -52,9 +52,9 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00, (uint8_t *self)) {
             a = *(uint32_t *)pairp + 0x10u;
             b = *(uint32_t *)(pairp + 4) + 0x10u;
 
-            ctx = GAME_VAR(uint32_t, 0x5f33e4);
+            ctx = GAME_VAR(uint32_t, Pointer_Object);
             CALL(sub_47fc80, ctx, 0, a, b);
-            CALL(Event_Dispatch, 0);
+            CALL(Sound_PlayMenu, 0);
         }
     }
 

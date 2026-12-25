@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns 1, 2 or 3 depending on card type/attribute fields and card id */
-GAME_FN(0x57e0c0, CDECLCALL, uint32_t, sub_57e0c0, (uint32_t param_1)) {
+GAME_FN(0x57e0c0, CDECLCALL, uint32_t, Card_SpellSpeed, (uint32_t param_1)) {
     uint32_t t, v, id;
     CALL(Card_Kind, param_1);
     t = CALL(Card_Type, param_1) & 0xffff;

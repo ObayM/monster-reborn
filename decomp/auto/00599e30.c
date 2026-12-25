@@ -14,11 +14,11 @@ static uint32_t get_list_entry(uint32_t tbl_base, uint32_t side, uint32_t idx) {
 }
 
 static void push_entry(uint32_t val, uint16_t type) {
-    uint32_t cnt = GAME_VAR(uint16_t, 0xa585a4);
+    uint32_t cnt = GAME_VAR(uint16_t, Selection_Count);
     ((uint32_t *)0xa582a4)[cnt] = val;
     ((uint16_t *)0xa584a4)[cnt] = type;
     if (cnt < 0x7fu) cnt++;
-    GAME_VAR(uint16_t, 0xa585a4) = (uint16_t)cnt;
+    GAME_VAR(uint16_t, Selection_Count) = (uint16_t)cnt;
 }
 
 GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
@@ -28,7 +28,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
     int flag2 = 0;
     uint32_t local_8[2];
 
-    GAME_VAR(uint16_t, 0xa585a4) = 0;
+    GAME_VAR(uint16_t, Selection_Count) = 0;
 
     if (sel == 0xffffu) {
         uint32_t side = param1 & 1u;
@@ -61,15 +61,15 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             return 0;
         }
 
-        GAME_VAR(uint16_t, 0xa585a4) = (uint16_t)src_count;
+        GAME_VAR(uint16_t, Selection_Count) = (uint16_t)src_count;
         /* the callees can change the count, so it is re-read everywhere */
-        for (uint32_t i = 0; i < GAME_VAR(uint16_t, 0xa585a4); i++) {
-            uint32_t dst = (uint32_t)(uintptr_t)((uint32_t *)0xa582a4 + i);
+        for (uint32_t i = 0; i < GAME_VAR(uint16_t, Selection_Count); i++) {
+            uint32_t dst = (uint32_t)(uintptr_t)((uint32_t *)Selection_Cards + i);
             uint32_t src = (uint32_t)(uintptr_t)((uint32_t *)(src_base + side_off(side)) + i);
             CALL(CopyWord_5675c0, dst, src);
             ((uint16_t *)0xa584a4)[i] = (uint16_t)type;
         }
-        return GAME_VAR(uint16_t, 0xa585a4);
+        return GAME_VAR(uint16_t, Selection_Count);
     }
 
     switch (sel) {
@@ -286,7 +286,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t s = (~param1) & 1u;
             uint32_t cnt = get_list_count(0xa55d69, s);
             for (uint32_t k = 0; k < 5u; k++) {
-                uint32_t word = *(uint16_t *)(0xa57814u + k * 2u);
+                uint32_t word = *(uint16_t *)(Question_Arg2 + k * 2u);
                 uint32_t idx = 0;
                 if (cnt != 0) {
                     for (; idx < cnt; idx++) {
@@ -467,7 +467,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t id = e & 0xfffu;
             if ((uint16_t)CALL(Card_Kind, id) == 0x2fau) {
                 uint32_t ptr = (uint32_t)(uintptr_t)((uint32_t *)(Player_Deck + side_off(s)) + i);
-                if (CALL(Field_FindSlot, param1, ptr) == 0)
+                if (CALL(Hand_IsParasite, param1, ptr) == 0)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
         }
@@ -477,7 +477,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         flag1 = 1;
         uint32_t s = (~param1) & 1u;
         for (uint32_t k = 0; k < 3u; k++) {
-            uint32_t idx = *(uint16_t *)(0xa57814u + k * 2u);
+            uint32_t idx = *(uint16_t *)(Question_Arg2 + k * 2u);
             push_entry(get_list_entry(0xa56434, s, idx), 1);
         }
         break;
@@ -589,10 +589,10 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                             (get_list_entry(0xa566f0, s, i) & 0x180000u) != 0) {
                             uint32_t tmp = CALL(sub_5918c0, param3, (uint32_t)k);
                             if (CALL(Card_SameName, id, tmp) != 0) {
-                                uint32_t total = GAME_VAR(uint16_t, 0xa585a4);
+                                uint32_t total = GAME_VAR(uint16_t, Selection_Count);
                                 uint32_t j = 0;
                                 if (total != 0) {
-                                    uint32_t *ids = (uint32_t *)0xa582a4;
+                                    uint32_t *ids = (uint32_t *)Selection_Cards;
                                     for (; j < total; j++) {
                                         if (ids[j] == get_list_entry(0xa566f0, s, i)) break;
                                     }
@@ -644,11 +644,11 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
     }
 
     {
-        volatile uint16_t *count = (volatile uint16_t *)0xa585a4;
+        volatile uint16_t *count = (volatile uint16_t *)Selection_Count;
         if (*count == 0)
             return 0;
 
-        uint32_t *ids = (uint32_t *)0xa582a4;
+        uint32_t *ids = (uint32_t *)Selection_Cards;
         uint16_t *types = (uint16_t *)0xa584a4;
 
         if (!flag1) {
@@ -672,7 +672,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t i = 0;
             while (i < *count) {
                 if (types[i] == 2 &&
-                    CALL(Field_FindSlot, param1,
+                    CALL(Hand_IsParasite, param1,
                                (uint32_t)(uintptr_t)(ids + i)) != 0) {
                     for (uint32_t j = i; j < *count; j++) {
                         ids[j] = ids[j + 1];

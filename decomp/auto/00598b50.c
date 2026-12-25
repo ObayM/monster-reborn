@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether card param_3 qualifies for zone param_2 on side param_1 (flag test on per-side zone table) */
-GAME_FN(0x598b50, CDECLCALL, uint32_t, sub_598b50, (uint32_t param_1, int32_t param_2, int32_t param_3)) {
+/* continuous and equip cards, they only work while they're out */
+GAME_FN(0x598b50, CDECLCALL, uint32_t, Card_IsLasting, (uint32_t param_1, int32_t param_2, int32_t param_3)) {
     uint32_t id;
     uint32_t off;
     if (param_3 == 0) return 0;

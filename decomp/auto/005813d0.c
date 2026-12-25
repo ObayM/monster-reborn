@@ -7,7 +7,7 @@ GAME_FN(0x5813d0, CDECLCALL, uint32_t, sub_5813d0, (uint16_t *param_1, uint32_t 
     int ebp, edi, eax;
     uint32_t *p;
 
-    if (CALL(sub_57f130, side, 5, target, 0, 0) == 0)
+    if (CALL(Hand_HasEnough, side, 5, target, 0, 0) == 0)
         return 0;
 
     for (ebp = 0; ebp < 2; ebp++) {

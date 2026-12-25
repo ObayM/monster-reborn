@@ -18,7 +18,7 @@ GAME_FN(0x574d10, CDECLCALL, uint32_t, sub_574d10, (uint32_t param1, int32_t par
             if (type == 1u || type == 4u || type == 5u) {
                 uint32_t idx2 = uVar6 * 0x90u + (uVar7 & 1u) * 0xd44u;
                 if ((*(const volatile uint32_t *)(uintptr_t)(Place_Card + idx2) & 0xfffu) != 0u) {
-                    CALL(sub_577840, uVar7, uVar6, 0, 0);
+                    CALL(Place_Destroy, uVar7, uVar6, 0, 0);
                 }
             } else if (type == 2u || type == 6u || type == 7u || type == 8u) {
                 uint32_t idx2 = uVar6 * 0x90u + (uVar7 & 1u) * 0xd44u;
@@ -28,12 +28,12 @@ GAME_FN(0x574d10, CDECLCALL, uint32_t, sub_574d10, (uint32_t param1, int32_t par
 
                 if (card_id == 0x4dcu || card_id == 0x589u) {
                     if ((*(const volatile uint8_t *)(uintptr_t)(Place_State + idx2) & 0x20u) == 0u) {
-                        CALL(sub_577840, uVar7, uVar6, 0, 0);
+                        CALL(Place_Destroy, uVar7, uVar6, 0, 0);
                     }
                 } else if (card_id == 0x15cu || card_id == 0x447u) {
                     if ((*(const volatile uint8_t *)(uintptr_t)(Place_State + idx2) & 0x20u) == 0u &&
                         param3 != 0u) {
-                        CALL(sub_577840, uVar7, uVar6, 0, 0);
+                        CALL(Place_Destroy, uVar7, uVar6, 0, 0);
                     }
                 }
             }

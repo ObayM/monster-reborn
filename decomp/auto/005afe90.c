@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
-/* compares values from two helper calls; returns 2, 0 or -2 (0xfffffffe) */
-GAME_FN(0x5afe90, CDECLCALL, uint32_t, sub_5afe90, (int32_t param_1)) {
+/* 2 when its best attack wins, -2 when it's behind, else 0 */
+GAME_FN(0x5afe90, CDECLCALL, uint32_t, Cpu_CompareFields, (int32_t param_1)) {
     int32_t orig = param_1;
     int32_t local_c, local_8, local_4;
     int32_t m;
-    CALL(sub_5aff10, 1 - orig, &param_1, &local_c, 1);
-    CALL(sub_5aff10, orig, &local_8, &local_4, 0);
+    CALL(Field_GetBestStats, 1 - orig, &param_1, &local_c, 1);
+    CALL(Field_GetBestStats, orig, &local_8, &local_4, 0);
     if (local_c < param_1) {
         local_c = param_1;
     }

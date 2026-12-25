@@ -9,7 +9,7 @@ GAME_FN(0x58f5d0, CDECLCALL, uint32_t, sub_58f5d0, (uint8_t *p)) {
         uint32_t entry = ((uint32_t *)&GAME_VAR(uint32_t, Place_Card))[index * 0x24 + bit * 0x351];
         entry &= 0xfff;
         if ((uint16_t)entry == *(uint16_t *)p && *(uint16_t *)(p + 6) != 0) {
-            uint32_t r = CALL(sub_5784e0, 1 - bit, 500);
+            uint32_t r = CALL(Player_TakeDamage, 1 - bit, 500);
             return r & 0xffff0000u;
         }
     }

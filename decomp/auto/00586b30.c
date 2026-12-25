@@ -61,9 +61,9 @@ loop2:
         if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
             CALL(sub_575160, lowbyte, highbyte, 1);
-            r = CALL(sub_578430, (uint32_t)v & 1u, word);
+            r = CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
             ev = (r & 0xffff0000u) | ((((uint32_t)v << 15) & 0xffffu) | 0xf1u);
-            CALL(Event_Post_5b9170, ev, 0xf, 0, 0);
+            CALL(Event_Post, ev, 0xf, 0, 0);
             CALL(sub_575160, lowbyte, highbyte, 0);
         }
         cnt = FIELD(uint32_t, frame, 0x1c) + 1u;
@@ -80,9 +80,9 @@ loop6:
         if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
             CALL(sub_575160, (uint32_t)v & 1u, row, 1);
-            CALL(sub_578430, (uint32_t)v & 1u, word);
+            CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
             ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
-            CALL(Event_Post_5b9170, ev, 0xf, 0, 0);
+            CALL(Event_Post, ev, 0xf, 0, 0);
             CALL(sub_575160, (uint32_t)v & 1u, row, 0);
         }
     }
@@ -103,12 +103,12 @@ single:
     if ((CALL(Card_Type, word) & 0xffffu) != 0x15u) goto single_setflag;
     if ((FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
         CALL(sub_575160, lowbyte, highbyte, 1);
-        CALL(sub_578430, (uint32_t)v & 1u, word);
+        CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
         ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
-        CALL(Event_Post_5b9170, ev, 0xf, 0, 0);
+        CALL(Event_Post, ev, 0xf, 0, 0);
         CALL(sub_575160, lowbyte, highbyte, 0);
     }
-    CALL(BitFlag_Test, (uint32_t)(uintptr_t)p1, (uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
+    CALL(Place_DestroyBy, (uint32_t)(uintptr_t)p1, (uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
 single_setflag:
     FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
     return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;

@@ -5,7 +5,7 @@ GAME_FN(0x58f2d0, CDECLCALL, uint16_t, sub_58f2d0, (uint8_t *param_1)) {
     if (param_1[4] & 0x4) return 0;
     if (CALL(sub_583470, param_1, 0, 0) == 0) return 0;
 
-    uint32_t v = CALL(sub_583440, param_1, 0);
+    uint32_t v = CALL(Effect_GetTarget, param_1, 0);
     uint32_t esi = v & 0xff;
     uint32_t edi = (v >> 8) & 0xff;
     if (CALL(sub_583510, param_1, esi, edi) == 0) return 0;

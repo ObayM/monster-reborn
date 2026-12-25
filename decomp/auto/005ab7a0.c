@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns nonzero when a card ID is one of several special IDs or ranges */
-GAME_FN(0x5ab7a0, CDECLCALL, uint32_t, Card_IsSpecialId_5ab7a0, (uint32_t idx)) {
+GAME_FN(0x5ab7a0, CDECLCALL, uint32_t, Card_CanSummonItself, (uint32_t idx)) {
     uint32_t id = CALL(Card_Kind, idx) & 0xffff;
 
     if (id <= 0x34d) {

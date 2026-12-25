@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* thunk: forwards its single argument to 0x5b0b90 and passes its return value through */
-GAME_FN(0x5b1310, CDECLCALL, uint32_t, sub_5b1310, (uint32_t a))
+GAME_FN(0x5b1310, CDECLCALL, uint32_t, Cpu_PickAttacker, (uint32_t a))
 {
-    return CALL(sub_5b0b90, a);
+    return CALL(Cpu_PickAttack, a);
 }

@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* scans slots for the given side, applies the slot effect on success and advances a rotating global index */
-GAME_FN(0x5a6990, CDECLCALL, uint32_t, sub_5a6990, (uint32_t param_1)) {
-    uint32_t g = GAME_VAR(uint32_t, 0xa57800);
+GAME_FN(0x5a6990, CDECLCALL, uint32_t, Standby_NightmareWheel, (uint32_t param_1)) {
+    uint32_t g = GAME_VAR(uint32_t, Duel_ListState);
     if ((g & 0x7f00) >= 0x500)
         return 1;
     for (;;) {
@@ -12,18 +11,18 @@ GAME_FN(0x5a6990, CDECLCALL, uint32_t, sub_5a6990, (uint32_t param_1)) {
         if (CALL(Place_HasActive, param_1, slot, 0x58b) != 0) {
             uint32_t u = CALL(Place_AttachedTo, param_1, slot) & 0xffff;
             if (u != 0xffff) {
-                CALL(sub_578390, param_1, val, slot);
-                CALL(sub_5784e0, u & 0xff, 0x1f4);
-                uint32_t gp = GAME_VAR(uint32_t, 0xa57800);
+                CALL(Event_ShowEffect, param_1, val, slot);
+                CALL(Player_TakeDamage, u & 0xff, 0x1f4);
+                uint32_t gp = GAME_VAR(uint32_t, Duel_ListState);
                 uint32_t m = (((gp & 0xff00) + 0x100) ^ gp) & 0x7f00;
-                GAME_VAR(uint32_t, 0xa57800) = gp ^ m;
+                GAME_VAR(uint32_t, Duel_ListState) = gp ^ m;
                 return 0;
             }
         }
-        uint32_t gp = GAME_VAR(uint32_t, 0xa57800);
+        uint32_t gp = GAME_VAR(uint32_t, Duel_ListState);
         uint32_t m = (((gp & 0xff00) + 0x100) ^ gp) & 0x7f00;
-        GAME_VAR(uint32_t, 0xa57800) = gp ^ m;
-        g = GAME_VAR(uint32_t, 0xa57800);
+        GAME_VAR(uint32_t, Duel_ListState) = gp ^ m;
+        g = GAME_VAR(uint32_t, Duel_ListState);
         if ((g & 0x7f00) >= 0x500)
             return 1;
     }

@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-#define ST32 GAME_VAR(uint32_t, 0xa55ce8)
-#define ST16 GAME_VAR(uint16_t, 0xa55ce8)
+#define ST32 GAME_VAR(uint32_t, Chain_AskState)
+#define ST16 GAME_VAR(uint16_t, Chain_AskState)
 
-/* state machine step driven by the bit field at 0xa55ce8 */
+/* state machine step driven by the bit field at Chain_AskState */
 GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
     uint8_t buf[0x104];
     uint32_t v, r, t;
@@ -11,9 +11,9 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
     v = (ST32 >> 5) & 0x3f;
     switch (v) {
     case 0:
-        if (CALL(sub_5bc050) != 0) return 1;
+        if (CALL(Duel_CheckWin) != 0) return 1;
         ST16 &= 0xbfff;
-        CALL(MemZero_5bddf0, 0xa55d00, 0x14);
+        CALL(MemZero, 0xa55d00, 0x14);
         t = (uint32_t)(GAME_VAR(uint16_t, 0xa55d02) & 0xfffe);
         GAME_VAR(uint16_t, 0xa55d02) = (uint16_t)(((ST32 >> 0xb) & 1u) | t);
         r = CALL(sub_597a00, (ST32 >> 0xb) & 1u);
@@ -28,7 +28,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
         uint32_t a54e5c = GAME_VAR(uint32_t, Duel_Seats);
         uint16_t bx = (uint16_t)(((a54e5c & 0xffu) >> 1) & 3u);
         if (((bx >> (esi & 15u)) & 1u) != 0) {
-            r = CALL(Table_MatchAny, (ST32 >> 0xb) & 1u);
+            r = CALL(Cpu_PickTriggered, (ST32 >> 0xb) & 1u);
             if (r != 0) {
                 ST16 = (uint16_t)((ST32 & 0xf97fu) | 0x160u);
                 return 0;
@@ -36,42 +36,42 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             ST16 = (uint16_t)((ST32 & 0xfe5fu) | 0x640u);
             return 0;
         }
-        if ((GAME_VAR(uint8_t, 0xa577fa) & 0x10u) != 0 &&
+        if ((GAME_VAR(uint8_t, Duel_Phase) & 0x10u) != 0 &&
             (uint16_t)esi == (uint16_t)((~a54e5c) & 1u)) {
             ST16 = (uint16_t)((edx & 0xfa9fu) | 0x280u);
             return 0;
         }
         CALL(sub_597b50, (uint32_t)(uintptr_t)buf);
-        CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
-        CALL(SetGlobalPair_5bf9a0, 1, 0);
+        CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
+        CALL(Dialog_SetKind, 1, 0);
         t = ST32;
         ST16 ^= (uint16_t)((((t & 0xffe0u) + 0x20u) ^ t) & 0x7e0u);
         return 0;
     }
     case 2:
-        if (GAME_VAR(uint16_t, 0xa558b4) == 0) goto set640;
-        GAME_VAR(uint16_t, 0xa57804) &= 0xfffc;
+        if (GAME_VAR(uint16_t, Dialog_Answer) == 0) goto set640;
+        GAME_VAR(uint16_t, Menu_State) &= 0xfffc;
         ST16 = (uint16_t)((ST32 & 0xf95fu) | 0x140u);
         return 0;
     case 10:
-        r = CALL(sub_5beed0);
-        if (r == 0 || (GAME_VAR(uint8_t, 0xa54e54) & 2u) != 0) {
-            GAME_VAR(uint16_t, 0xa57804) &= 0xfffe;
-            GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
-            CALL(sub_5bf4b0);
-            if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) == 0) return 0;
+        r = CALL(Cursor_IsOnCard);
+        if (r == 0 || (GAME_VAR(uint8_t, Input_Pressed) & 2u) != 0) {
+            GAME_VAR(uint16_t, Menu_State) &= 0xfffe;
+            GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
+            CALL(Pointer_HideAction);
+            if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) == 0) return 0;
             ST16 = (uint16_t)((ST32 & 0xf83fu) | 0x20u);
             return 0;
         }
-        r = CALL(sub_5b88d0);
-        if (r != 0 || (GAME_VAR(uint8_t, 0xa57804) & 1u) == 0) {
-            uint32_t esi = GAME_VAR(uint32_t, 0xa55048);
-            uint32_t edi = GAME_VAR(uint32_t, 0xa55044);
-            uint32_t ebp = GAME_VAR(uint32_t, 0xa5504c);
+        r = CALL(Cursor_HasMoved);
+        if (r != 0 || (GAME_VAR(uint8_t, Menu_State) & 1u) == 0) {
+            uint32_t esi = GAME_VAR(uint32_t, Cursor_Place);
+            uint32_t edi = GAME_VAR(uint32_t, Cursor_Player);
+            uint32_t ebp = GAME_VAR(uint32_t, Cursor_Index);
             int body = 0;
             switch (esi) {
             case 0: case 5: case 10: case 0xb:
-                if ((uint16_t)CALL(sub_5beeb0) != 0 && CALL(sub_5beed0) != 0) body = 1;
+                if ((uint16_t)CALL(Cursor_GetCard) != 0 && CALL(Cursor_IsOnCard) != 0) body = 1;
                 break;
             case 0xc: case 0xd: case 0xe: case 0xf:
                 body = 1;
@@ -81,64 +81,64 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             }
             if (body) {
                 uint16_t ax;
-                GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
+                GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
                 ax = (uint16_t)CALL(sub_5975c0, 0xa55d00, edi, esi, ebp);
-                GAME_VAR(uint16_t, 0xa57806) = ax;
-                t = (((ax != 0) ? 1u : 0u) ^ (uint32_t)GAME_VAR(uint8_t, 0xa57804)) & 1u;
-                GAME_VAR(uint16_t, 0xa57804) ^= (uint16_t)t;
+                GAME_VAR(uint16_t, Menu_Actions) = ax;
+                t = (((ax != 0) ? 1u : 0u) ^ (uint32_t)GAME_VAR(uint8_t, Menu_State)) & 1u;
+                GAME_VAR(uint16_t, Menu_State) ^= (uint16_t)t;
             }
-            CALL(sub_5b88a0);
-            if ((GAME_VAR(uint8_t, 0xa57804) & 1u) == 0) {
-                GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
-                CALL(sub_5bf4b0);
+            CALL(Cursor_Remember);
+            if ((GAME_VAR(uint8_t, Menu_State) & 1u) == 0) {
+                GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
+                CALL(Pointer_HideAction);
             } else {
-                CALL(sub_5b8910);
+                CALL(Menu_Step);
             }
         } else {
-            CALL(sub_5b8910);
+            CALL(Menu_Step);
         }
-        if ((GAME_VAR(uint8_t, 0xa57804) & 2u) == 0) return 0;
+        if ((GAME_VAR(uint8_t, Menu_State) & 2u) == 0) return 0;
         t = ST32;
         ST16 ^= (uint16_t)((((t & 0xffe0u) + 0x20u) ^ t) & 0x7e0u);
         return 0;
     case 0xb: {
         uint32_t bp, edi;
-        if ((GAME_VAR(uint8_t, 0xa57804) & 0x78u) == 0x60u) {
-            uint32_t ax = GAME_VAR(uint16_t, 0xa5780a);
+        if ((GAME_VAR(uint8_t, Menu_State) & 0x78u) == 0x60u) {
+            uint32_t ax = GAME_VAR(uint16_t, Menu_Place);
             CALL(sub_41cea0, (ax >> 8) & 1u, ax >> 9);
-            ax = GAME_VAR(uint16_t, 0xa5780a);
-            CALL(sub_40c940, (ax >> 8) & 1u, (ax >> 9) - 0xbu, 0xffffffffu, ax >> 9);
-            GAME_VAR(uint16_t, 0xa57804) &= 0xfffd;
+            ax = GAME_VAR(uint16_t, Menu_Place);
+            CALL(Selection_Open, (ax >> 8) & 1u, (ax >> 9) - 0xbu, 0xffffffffu, ax >> 9);
+            GAME_VAR(uint16_t, Menu_State) &= 0xfffd;
             t = ST32;
             ST16 ^= (uint16_t)(((((t & 0xffe0u) - 1u)) ^ t) & 0x7e0u);
             return 0;
         }
-        bp = GAME_VAR(uint16_t, 0xa5780a);
+        bp = GAME_VAR(uint16_t, Menu_Place);
         edi = bp >> 9;
         if (edi == 0 || edi == 5) {
-            uint32_t edx = GAME_VAR(uint32_t, 0xa5780c);
+            uint32_t edx = GAME_VAR(uint32_t, Menu_Index);
             uint32_t side, idx, flag, a1, a2, tv;
-            GAME_VAR(uint16_t, 0xa57804) &= 0xfffd;
+            GAME_VAR(uint16_t, Menu_State) &= 0xfffd;
             side = (bp >> 8) & 1u;
             idx = (edx & 0xffu) + edi;
             flag = (GAME_VAR(uint8_t, Place_Flags + idx * 0x90 + side * 0xd44) & 2u) ? 1u : 0u;
             if (!flag) {
-                CALL(Event_Post_5b9170, ((bp & 0xff01u) << 7) | 0x91u,
+                CALL(Event_Post, ((bp & 0xff01u) << 7) | 0x91u,
                            (edx & 0xffu) + (bp >> 9), 0, 0);
-                edx = GAME_VAR(uint32_t, 0xa5780c);
-                bp = GAME_VAR(uint16_t, 0xa5780a);
+                edx = GAME_VAR(uint32_t, Menu_Index);
+                bp = GAME_VAR(uint16_t, Menu_Place);
             }
             idx = (edx & 0xffu) + (bp >> 9);
             side = (bp >> 8) & 1u;
             a1 = ((((bp & 0xff00u) << 2) | flag) << 0x15) |
                  ((idx << 16) & 0x1f0000u) |
-                 (uint32_t)GAME_VAR(uint16_t, 0xa57802);
+                 (uint32_t)GAME_VAR(uint16_t, Menu_Card);
             tv = GAME_VAR(uint32_t, Place_Card + idx * 0x90 + side * 0xd44);
             a2 = ((tv >> 0xcu) & 1u) + ((tv >> 0x18) & 0x7fu) * 2u;
-            CALL(sub_5ba4d0, a1, a2, 0);
+            CALL(Effect_QueueInResponse, a1, a2, 0);
         } else if (edi == 0xb) {
             CALL(sub_59fd60, 1, 0, 0xa55d00);
-            if ((GAME_VAR(uint8_t, 0xa57804) & 2u) != 0) return 0;
+            if ((GAME_VAR(uint8_t, Menu_State) & 2u) != 0) return 0;
         } else if (edi == 0xdu || edi == 0xeu) {
             CALL(sub_59ff50, 0, (bp >> 8) & 1u, edi);
         }
@@ -148,24 +148,24 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
     case 0x14: {
         uint32_t n, i, p;
         buf[0] = (uint8_t)(GAME_VAR(uint8_t, 0xa55c95) & 0x7fu);
-        n = (GAME_VAR(uint32_t, 0xa55c94) >> 8) & 0x7fu;
+        n = (GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7fu;
         p = 1;
         for (i = 0; i < n; i++) {
-            buf[p] = GAME_VAR(uint8_t, 0xa55c96 + i);
+            buf[p] = GAME_VAR(uint8_t, Trigger_Kinds + i);
             p++;
-            *(uint32_t *)(buf + p) = GAME_VAR(uint32_t, 0xa55ca8 + i * 4);
+            *(uint32_t *)(buf + p) = GAME_VAR(uint32_t, Trigger_Places + i * 4);
             p += 4;
         }
-        CALL(sub_5bd090, 0xf059, (uint32_t)(uintptr_t)buf, p);
-        CALL(sub_5bd090, 0xf051, 0, 0);
+        CALL(Net_Send, 0xf059, (uint32_t)(uintptr_t)buf, p);
+        CALL(Net_Send, 0xf051, 0, 0);
         ST16 &= 0xbfff;
-        GAME_VAR(uint32_t, 0xa58260) &= 0xfffffbffu;
+        GAME_VAR(uint32_t, Pending_Questions) &= 0xfffffbffu;
         t = ST32;
         ST16 ^= (uint16_t)((((t & 0xffe0u) + 0x20u) ^ t) & 0x7e0u);
         return 0;
     }
     case 0x15:
-        if ((GAME_VAR(uint32_t, 0xa58260) & 0x400u) == 0) return 0;
+        if ((GAME_VAR(uint32_t, Pending_Questions) & 0x400u) == 0) return 0;
         if ((ST32 & 0x4000u) != 0) goto ret1_dfff;
         goto set640;
     case 0x32: {
@@ -178,7 +178,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             ST16 &= 0xf81f;
             return 0;
         }
-        GAME_VAR(uint16_t, 0xa55c94) &= 0x80ff;
+        GAME_VAR(uint16_t, Trigger_State) &= 0x80ff;
         goto ret1_dfff;
     }
     default:

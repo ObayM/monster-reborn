@@ -5,7 +5,7 @@ GAME_FN(0x481230, THISCALL, void, sub_481230, (uint32_t self, uint32_t id, uint3
     if (FIELD(uint32_t, self, 0x144) != id) {
         FIELD(uint32_t, self, 0x150) = 0;
         CALL(sub_480bc0, self + 0x10, id);
-        CALL(sub_5c03d0, 0x10000005, 0);
+        CALL(Sound_Play, 0x10000005, 0);
         FIELD(uint32_t, self, 0x144) = id;
         FIELD(uint32_t, self, 0x148) = param;
         return;

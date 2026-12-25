@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* checks both players' five slots; if any satisfies Monster_Race()==1, calls Event_Post_5b9170 and then 0x575190 on each such slot */
+/* checks both players' five slots; if any satisfies Monster_Race()==1, calls Event_Post and then Monster_SwitchPositionBy on each such slot */
 GAME_FN(0x59cbb0, CDECLCALL, uint32_t, sub_59cbb0, (void)) {
-    uint32_t bit = GAME_VAR(uint8_t, 0xa577fa) & 1;
+    uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1;
     uint32_t flag = 0;
     int32_t r = (int32_t)CALL(Field_CountActiveBoth, 0x148);
     uint32_t p, i;
@@ -22,7 +22,7 @@ GAME_FN(0x59cbb0, CDECLCALL, uint32_t, sub_59cbb0, (void)) {
     {
         uint32_t a = (1 - bit) ? 0xffffffffu : 0;
         a = (a & 0x8000) | 0x1e;
-        CALL(Event_Post_5b9170, a, 0x148, 1, 0);
+        CALL(Event_Post, a, 0x148, 1, 0);
     }
     for (p = 0; (int32_t)p < 2; p++) {
         uint32_t addr = Place_Flags + (p & 1) * 0xd44;
@@ -34,7 +34,7 @@ GAME_FN(0x59cbb0, CDECLCALL, uint32_t, sub_59cbb0, (void)) {
             if (w & 1) continue;
             if ((uint16_t)CALL(Monster_Race, p, i) == 1) {
                 uint32_t id = CALL(Card_FromKind, 0x148) & 0xffff;
-                CALL(sub_575190, p, i, 0, 0, id);
+                CALL(Monster_SwitchPositionBy, p, i, 0, 0, id);
             }
         }
     }

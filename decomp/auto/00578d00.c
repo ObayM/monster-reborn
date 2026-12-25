@@ -55,7 +55,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                         uint32_t ev_p3 = t | 0x11cu;
                         uint32_t card_low = p2 & 0xffffu;
 
-                        CALL(Event_Post_5b9170, 0x8eu, ev_p2, ev_p3, arg4);
+                        CALL(Event_Post, 0x8eu, ev_p2, ev_p3, arg4);
 
                         if (card_low == 0x412u ||
                             card_low == 0x1deu ||
@@ -69,7 +69,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                                            | (p1 << 31)
                                            | 0x3a4e0000u;
 
-                            CALL(sub_5ba490, value, index, 0);
+                            CALL(Effect_Queue, value, index, 0);
                         }
                     }
                 }
@@ -119,7 +119,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                     uint32_t ev_p3 = (p4 & 0xffff0000u) | t | 0x11cu;
                     uint32_t card_low = p2 & 0xffffu;
 
-                    CALL(Event_Post_5b9170, 0x8eu, ev_p2, ev_p3, arg4);
+                    CALL(Event_Post, 0x8eu, ev_p2, ev_p3, arg4);
 
                     if (card_low == 0x412u ||
                         card_low == 0x1deu ||
@@ -133,7 +133,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                                        | (p1 << 31)
                                        | 0x3a4e0000u;
 
-                        CALL(sub_5ba490, value, index, 0);
+                        CALL(Effect_Queue, value, index, 0);
                     }
                 }
             }
@@ -152,7 +152,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
 
     CALL(sub_59d6e0, p1, count);
     {
-        uint32_t flag = GAME_VAR(uint8_t, 0xa577fau) & 1u;
-        CALL(sub_598590, flag, 0x1du, 0, p1, count);
+        uint32_t flag = GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        CALL(Trigger_Post, flag, 0x1du, 0, p1, count);
     }
 }

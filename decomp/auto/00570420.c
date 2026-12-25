@@ -12,7 +12,7 @@ GAME_FN(0x570420, CDECLCALL, uint32_t, Card_IsFaceUp, (uint32_t p1, uint32_t p2,
         return 0;
     case 0xd: {
         uint32_t a = p1 & 1;
-        return CALL(Field_FindSlot, p1, Player_Deck + ((uint32_t)p3 + a * 849) * 4);
+        return CALL(Hand_IsParasite, p1, Player_Deck + ((uint32_t)p3 + a * 849) * 4);
     }
     case 0xe:
         return 1;
@@ -29,12 +29,12 @@ GAME_FN(0x570420, CDECLCALL, uint32_t, Card_IsFaceUp, (uint32_t p1, uint32_t p2,
     default: {
         int32_t s = (int32_t)(p2 + (uint32_t)p3);
         if (s > 10) {
-            uint32_t v = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
+            uint32_t v = GAME_VAR(uint32_t, Battle_State) & 0xffff;
             uint32_t ptr;
             if (p1 == (v & 1) && p2 == ((v >> 8) & 7))
-                ptr = 0xa57864;
+                ptr = Battle_AttackerCard;
             else
-                ptr = 0xa578f4;
+                ptr = Battle_TargetCard;
             return (uint32_t)(*(volatile uint8_t *)(ptr + 6) >> 1) & 1;
         } else {
             uint32_t a = p1 & 1;

@@ -1,11 +1,10 @@
 #include "../decomp.h"
 
-/* scans a table for an active entry whose lookup value is <= a threshold */
-GAME_FN(0x5b2580, CDECLCALL, uint32_t, sub_5b2580, (uint8_t *param_1)) {
+GAME_FN(0x5b2580, CDECLCALL, uint32_t, Cpu_WantsSkullLair, (uint8_t *param_1)) {
     uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
     int32_t *threshold_slot = (int32_t *)((uint8_t *)guest_frame() + 0x10);
 
-    int32_t threshold = (int32_t)CALL(sub_56cdc0, (uint32_t)(param_1[2] & 1));
+    int32_t threshold = (int32_t)CALL(Grave_CountMonsters, (uint32_t)(param_1[2] & 1));
     *threshold_slot = threshold;
     if (threshold == 0) {
         return 0;

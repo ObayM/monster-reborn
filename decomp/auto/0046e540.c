@@ -2,7 +2,7 @@
 
 /* draws the main menu and moves it on: a film when nobody touches the mouse for a while, the buttons, and what was picked */
 #define GAME GAME_VAR(uint8_t *, 0x5f3390)
-#define LATER(what) CALL(sub_5c03d0, what, 0)
+#define LATER(what) CALL(Sound_Play, what, 0)
 #define ASK(what) CALL(sub_4757c0, self + 0x61d4, what, 400, 300)
 GAME_FN(0x46e540, THISCALL, void, DrawMenu_46e540, (uint8_t *self, uint32_t dst))
 {

@@ -69,7 +69,7 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
 
     uint32_t cur = *(uint32_t *)(self + 0x10);
     if (cur == 0xc0u) {
-        uint32_t r = CALL(sub_5c03d0, 0x1000000au, 0);
+        uint32_t r = CALL(Sound_Play, 0x1000000au, 0);
         *(uint8_t *)(self + 4) = 0;
         return r;
     }

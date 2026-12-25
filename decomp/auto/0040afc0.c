@@ -11,8 +11,8 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
     callParam = ((GAME_VAR(uint32_t, 0xa550a4) & 0xffffu) << 16) |
                 (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     flags = GAME_VAR(uint16_t, 0xa550a6);
-    v = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
+    v = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
+    state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 
     if (state == 0) {
         uint32_t A[5];
@@ -45,8 +45,8 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
         }
 
         if (count < 2) {
-            g = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-            GAME_VAR(uint32_t, 0xa558ac) = g;
+            g = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+            GAME_VAR(uint32_t, Command_State) = g;
             return g;
         }
 
@@ -71,7 +71,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
 
         for (j = 0; j < count; j++) {
             off = B[j] * 0x90u;
-            CALL(MemCopy_5bde10,
+            CALL(MemCopy,
                        (uint32_t *)(localC + off),
                        (uint32_t *)(Place_Card + base + off),
                        0x90u);
@@ -79,7 +79,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
 
         for (i = 0; i < count; i++) {
             off = A[i] * 0x90u;
-            CALL(MemCopy_5bde10,
+            CALL(MemCopy,
                        (uint32_t *)(Place_Card + base + off),
                        (uint32_t *)(localC + B[i] * 0x90u),
                        0x90u);
@@ -105,9 +105,9 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             }
         }
 
-        g = GAME_VAR(uint32_t, 0xa558ac);
+        g = GAME_VAR(uint32_t, Command_State);
         nx = g ^ (((g + 1u) ^ g) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = nx;
+        GAME_VAR(uint32_t, Command_State) = nx;
         return nx;
     } else if (state == 1) {
         uint32_t g;
@@ -117,8 +117,8 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             return r;
         }
 
-        g = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = g;
+        g = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+        GAME_VAR(uint32_t, Command_State) = g;
         return g;
     }
 

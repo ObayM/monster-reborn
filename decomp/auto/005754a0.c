@@ -19,12 +19,12 @@ GAME_FN(0x5754a0, CDECLCALL, void, sub_5754a0, (uint32_t side, int32_t idx, uint
                 CALL(sub_574f70, side, idx, 0, param_3);
                 return;
             }
-            CALL(sub_575190, side, idx, 1, 0, param_3);
+            CALL(Monster_SwitchPositionBy, side, idx, 1, 0, param_3);
             return;
         }
     }
 
     if ((*(uint8_t *)(Place_Flags + off) & 1) == 0) {
-        CALL(sub_575190, side, idx, 0, 0, param_3);
+        CALL(Monster_SwitchPositionBy, side, idx, 0, 0, param_3);
     }
 }

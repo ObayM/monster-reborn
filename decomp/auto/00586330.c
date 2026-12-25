@@ -48,11 +48,11 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
 
     uint32_t card = FIELD(uint16_t, param_1, 0);
     uint32_t cid1 = CALL(Card_Kind, card) & 0xffffu;
-    CALL(sub_574900, oldflag, u5, cid1, 1u);
+    CALL(Place_PostMarkDrop, oldflag, u5, cid1, 1u);
 
     card = FIELD(uint16_t, param_1, 0);
     uint32_t cid2 = CALL(Card_Kind, card) & 0xffffu;
-    uint32_t ret2 = CALL(sub_574900, outlow, outhigh, cid2, 1u);
+    uint32_t ret2 = CALL(Place_PostMarkDrop, outlow, outhigh, cid2, 1u);
 
     *(uint16_t *)(frame + 0x10) = (uint16_t)outlow;
 

@@ -21,6 +21,6 @@ GAME_FN(0x57c5f0, CDECLCALL, uint32_t, sub_57c5f0, (uint8_t *card)) {
     if (index != expected)
         return 1;
 
-    CALL(Event_Post_5b9170, (word << 15) | 0x94, index, 0, location >> 16);
+    CALL(Event_Post, (word << 15) | 0x94, index, 0, location >> 16);
     return 1;
 }

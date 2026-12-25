@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 &&
 
 GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
     uint8_t *f = (uint8_t *)guest_frame();
-    uint32_t v0 = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t p = (v0 & 0xffffu) >> 15;
     uint32_t b = (v0 >> 16) & 0xffu;
     uint32_t a = (v0 >> 24) & 0xffu;
@@ -21,7 +21,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
     uint32_t w6 = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
     uint32_t c8 = w6 & 8u;
     uint32_t esi_bit = w6 & 1u;
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t state = GAME_VAR(uint32_t, Command_State);
     uint32_t op = state & 0x7fu;
 
     *(uint32_t *)(f + 0x1c) = a;
@@ -30,15 +30,15 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
 
     switch (op) {
     case 0: {
-        uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = s ^ (((s + 1u) ^ s) & 0x7fu);
+        uint32_t s = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = s ^ (((s + 1u) ^ s) & 0x7fu);
         return;
     }
 
     case 1: {
         uint32_t s16 = CALL(sub_570230, p, a, b) & 0xffffu;
         if (s16 == 0u) {
-            GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfffu;
+            GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
         } else {
             uint32_t r420 = CALL(Card_IsFaceUp, p, a, b);
             uint32_t r3a0 = CALL(sub_5703a0, p, a, b);
@@ -107,8 +107,8 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
         }
 
         {
-            uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
-            GAME_VAR(uint32_t, 0xa558ac) = s ^ (((s + 1u) ^ s) & 0x7fu);
+            uint32_t s = GAME_VAR(uint32_t, Command_State);
+            GAME_VAR(uint32_t, Command_State) = s ^ (((s + 1u) ^ s) & 0x7fu);
         }
         return;
     }
@@ -223,8 +223,8 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
         }
 
         {
-            uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
-            GAME_VAR(uint32_t, 0xa558ac) = s ^ (((s + 1u) ^ s) & 0x7fu);
+            uint32_t s = GAME_VAR(uint32_t, Command_State);
+            GAME_VAR(uint32_t, Command_State) = s ^ (((s + 1u) ^ s) & 0x7fu);
         }
         return;
     }
@@ -238,8 +238,8 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
         }
 
         {
-            uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
-            GAME_VAR(uint32_t, 0xa558ac) = s ^ (((s + 1u) ^ s) & 0x7fu);
+            uint32_t s = GAME_VAR(uint32_t, Command_State);
+            GAME_VAR(uint32_t, Command_State) = s ^ (((s + 1u) ^ s) & 0x7fu);
         }
         return;
     }
@@ -259,11 +259,11 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
                 cur += 0x10u;
             } while (cur != *(uint32_t *)(mgr + 0x1330u));
 
-            state = GAME_VAR(uint32_t, 0xa558ac);
+            state = GAME_VAR(uint32_t, Command_State);
         }
 
         state &= 0xffffbfffu;
-        GAME_VAR(uint32_t, 0xa558ac) = state;
+        GAME_VAR(uint32_t, Command_State) = state;
         return;
     }
 

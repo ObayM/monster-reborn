@@ -11,7 +11,7 @@ GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00, (uint32_t player)) {
         for (i = 0; i < 10; i++) {
             uint32_t v = *(uint16_t *)p & 0xfff;
             if ((uint16_t)v != 0) {
-                if (CALL(sub_57e160, buf, player, side, i) != 0) {
+                if (CALL(Effect_CanUseAt, buf, player, side, i) != 0) {
                     uint32_t w = (FIELD(uint32_t, buf, 2) >> 6) & 0x3f;
                     if (CALL(sub_5976f0, player, v, w) != 0)
                         return 1;
@@ -21,7 +21,7 @@ GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00, (uint32_t player)) {
         }
     }
 
-    if ((GAME_VAR(uint8_t, 0xa577fa) & 1) == player) {
+    if ((GAME_VAR(uint8_t, Duel_Phase) & 1) == player) {
         uint32_t base = (player & 1) * 0xd44;
         int32_t k = 0;
         if ((uint16_t)GAME_VAR(uint8_t, Player_HandCount + base) != 0) {
@@ -29,7 +29,7 @@ GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00, (uint32_t player)) {
             do {
                 uint32_t v = *(uint16_t *)p & 0xfff;
                 if ((uint16_t)v != 0) {
-                    if (CALL(sub_57e220, buf, player, k) != 0) {
+                    if (CALL(Effect_CanUseInHand, buf, player, k) != 0) {
                         uint32_t w = (FIELD(uint32_t, buf, 2) >> 6) & 0x3f;
                         if (CALL(sub_5976f0, player, v, w) != 0)
                             return 1;

@@ -70,7 +70,7 @@ GAME_FN(0x41f5c0, THISCALL, uint32_t *, Chain_Construct, (uint32_t *self, uint32
     }
 
     *(uint32_t *)((uint8_t *)self + 0xc) = (uint32_t)param3 + 0x120;
-    CALL(sub_5c03d0, 0x1000001e, 0);
+    CALL(Sound_Play, 0x1000001e, 0);
 
     return self;
 }

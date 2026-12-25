@@ -2,7 +2,7 @@
 
 /* sets or clears a bit in a coordinate-indexed dword grid and clears a flag bit in the global state */
 GAME_FN(0x40b560, CDECLCALL, uint32_t, sub_40b560, (void)) {
-    uint32_t lo = GAME_VAR(uint32_t, 0xa550a0) & 0xffffu;
+    uint32_t lo = GAME_VAR(uint32_t, Event_Current) & 0xffffu;
     uint32_t coord = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t shift = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     uint32_t i = (lo >> 15) & 1u;
@@ -15,6 +15,6 @@ GAME_FN(0x40b560, CDECLCALL, uint32_t, sub_40b560, (void)) {
         *p &= ~bit;
     }
 
-    GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfffu;
-    return GAME_VAR(uint32_t, 0xa558ac);
+    GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
+    return GAME_VAR(uint32_t, Command_State);
 }

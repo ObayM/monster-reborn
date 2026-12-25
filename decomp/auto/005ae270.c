@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* picks a value for a card id; some ids are blocked unless a flag is set, others get a lookup */
-GAME_FN(0x5ae270, CDECLCALL, int32_t, sub_5ae270, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
+GAME_FN(0x5ae270, CDECLCALL, int32_t, Cpu_PickSummonPosition, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
     int32_t flag = 1;
     uint32_t id;
     int32_t r;
@@ -22,14 +21,14 @@ GAME_FN(0x5ae270, CDECLCALL, int32_t, sub_5ae270, (uint32_t param_1, uint32_t pa
             if (CALL(Terrain_Is, 0x14d) != 0) {
                 return 0;
             }
-            if (CALL(sub_5ae220, param_2) != 0) {
+            if (CALL(Cpu_LikesFaceDown, param_2) != 0) {
                 return 1;
             }
         }
         break;
     default:
         if (flag == 0) {
-            if (CALL(sub_5ae220, param_2) != 0) {
+            if (CALL(Cpu_LikesFaceDown, param_2) != 0) {
                 return 1;
             }
         }
@@ -38,7 +37,7 @@ GAME_FN(0x5ae270, CDECLCALL, int32_t, sub_5ae270, (uint32_t param_1, uint32_t pa
     {
         uint32_t a = CALL(Card_Defense, param_2) & 0xffff;
         uint32_t b = CALL(Card_Attack, param_2) & 0xffff;
-        r = (int32_t)CALL(sub_5ae0a0, param_1, b, a);
+        r = (int32_t)CALL(Cpu_JudgePosition, param_1, b, a);
     }
     if (r == -1) {
         r = param_4;

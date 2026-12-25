@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* checks both players' monster zones for card 0x464 and, if it fires, builds a bitmask of other targets and notifies */
-GAME_FN(0x59d090, CDECLCALL, uint32_t, sub_59d090, (void)) {
+GAME_FN(0x59d090, CDECLCALL, uint32_t, Field_RunOrichalcosShunoros, (void)) {
     uint32_t n;
     for (n = 0; n < 2; n++) {
-        uint32_t player = (GAME_VAR(uint8_t, 0xa577fa) & 1) ^ n;
+        uint32_t player = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ n;
         uint32_t base = Place_Card + (player & 1) * 0xd44;
         int32_t slot;
         for (slot = 0; slot < 5; slot++) {
@@ -35,12 +34,12 @@ GAME_FN(0x59d090, CDECLCALL, uint32_t, sub_59d090, (void)) {
                 }
                 if (mask == 0) return 0;
                 {
-                    uint32_t r = CALL(Field_CountActive, GAME_VAR(uint8_t, 0xa577fa) & 1, 0x464);
-                    uint32_t b = GAME_VAR(uint8_t, 0xa577fa) & 1;
+                    uint32_t r = CALL(Field_CountActive, GAME_VAR(uint8_t, Duel_Phase) & 1, 0x464);
+                    uint32_t b = GAME_VAR(uint8_t, Duel_Phase) & 1;
                     uint32_t arg;
-                    CALL(Event_Post_5b9170, 0x1e, 0x464, 1, 0);
+                    CALL(Event_Post, 0x1e, 0x464, 1, 0);
                     arg = CALL(Card_FromKind, 0x464) & 0xffff;
-                    CALL(sub_5777f0, (uint32_t)(r == 0) ^ b, arg, mask);
+                    CALL(Field_Destroy, (uint32_t)(r == 0) ^ b, arg, mask);
                 }
                 return 1;
             }

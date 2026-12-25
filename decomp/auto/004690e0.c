@@ -359,7 +359,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     }
 
     if (state == 1 || state == 2) {
-        uint32_t shown = GAME_VAR(uint32_t, 0x5f33e4);
+        uint32_t shown = GAME_VAR(uint32_t, Pointer_Object);
         FIELD(uint32_t, shown, 0x108) = state == 2 ? 0xd : 0;
         FIELD(uint8_t, shown, 0x10c) = 1;
     }
@@ -374,7 +374,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     for (int k = 0; k < count_4690e0(ROW(3)); k++) {
         if (k < count_4690e0((Row_4690e0 *)(self + 0xe0))) {
             uint32_t card = ROW(3)->first[k].obj;
-            if (FIELD(uint8_t, card, 4) && !(GAME_VAR(uint16_t, 0xa53ccc + FIELD(int, card, 0x50) * 2) & 0x4000))
+            if (FIELD(uint8_t, card, 4) && !(GAME_VAR(uint16_t, Trunk_Cards + FIELD(int, card, 0x50) * 2) & 0x4000))
                 CALL(Slot_InitObject, self, k);
             else CALL(sub_464500, self, k);
         } else CALL(sub_464500, self, k);

@@ -11,8 +11,8 @@ _Static_assert(offsetof(SharedRef16, f0) == 0 && offsetof(SharedRef16, f4) == 4 
                offsetof(SharedRef16, f8) == 8 && offsetof(SharedRef16, fc) == 12, "SharedRef16");
 
 GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
-    uint32_t ecx0 = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    uint32_t state7 = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
+    uint32_t ecx0 = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
+    uint32_t state7 = GAME_VAR(uint32_t, Command_State) & 0x7fu;
     uint32_t eax0 = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     uint32_t esi0 = GAME_VAR(uint16_t, 0xa550a2);
 
@@ -57,9 +57,9 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
         ref.f0 = 0x5da438;
         CALL(SharedRef_Release, &ref);
 
-        uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t old = GAME_VAR(uint32_t, Command_State);
         uint32_t t = ((old + 1) ^ old) & 0x7fu;
-        GAME_VAR(uint32_t, 0xa558ac) = old ^ t;
+        GAME_VAR(uint32_t, Command_State) = old ^ t;
         return;
     }
 
@@ -77,8 +77,8 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
                 it += 0x10;
             } while (it != end);
         }
-        uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
-        GAME_VAR(uint32_t, 0xa558ac) = old & 0xffffbfffu;
+        uint32_t old = GAME_VAR(uint32_t, Command_State);
+        GAME_VAR(uint32_t, Command_State) = old & 0xffffbfffu;
         return;
     }
 }

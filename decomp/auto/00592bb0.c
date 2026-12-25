@@ -2,7 +2,7 @@
 
 /* maps a 16-bit card code to a message id (or formatted message) and displays it */
 static uint32_t ShowCardMsg_592bb0(uint32_t id) {
-    return CALL(sub_5bf800, id);
+    return CALL(Dialog_SetText, id);
 }
 
 GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code)) {
@@ -27,7 +27,7 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code))
     case 0x3f1: return ShowCardMsg_592bb0(0x6b);
     case 0x1f3:
         CALL(Format_ExpandString, (uint32_t)buf1, 0x6c, 0x1f5);
-        return CALL(sub_5bf800, (uint32_t)buf1);
+        return CALL(Dialog_SetText, (uint32_t)buf1);
     case 0x1f4:
     case 0x3ff:
     case 0x4bb:
@@ -65,10 +65,10 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code))
         v = CALL(Card_Name, v);
         CALL(Format_ExpandString, (uint32_t)buf2, 0x97, v);
         CALL(Format_ExpandString, (uint32_t)buf1, (uint32_t)buf2, 0x207);
-        return CALL(sub_5bf800, (uint32_t)buf1);
+        return CALL(Dialog_SetText, (uint32_t)buf1);
     case 0x4e7:
         CALL(Format_ExpandString, (uint32_t)buf1, 0x98, 0x1fb);
-        return CALL(sub_5bf800, (uint32_t)buf1);
+        return CALL(Dialog_SetText, (uint32_t)buf1);
     case 0x524: return ShowCardMsg_592bb0(0x7d);
     case 0x527: return ShowCardMsg_592bb0(0x7e);
     case 0x539: return ShowCardMsg_592bb0(0x9d);
@@ -77,7 +77,7 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code))
         v = CALL(Card_FromKind, 0x57d);
         v = CALL(Card_Name, v);
         CALL(Format_ExpandString, (uint32_t)buf1, 0x99, v);
-        return CALL(sub_5bf800, (uint32_t)buf1);
+        return CALL(Dialog_SetText, (uint32_t)buf1);
     case 0x5ed:
     case 0x5ef: return ShowCardMsg_592bb0(0x57);
     case 0x5f9: return ShowCardMsg_592bb0(0xa3);

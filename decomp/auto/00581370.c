@@ -9,7 +9,7 @@ GAME_FN(0x581370, CDECLCALL, uint32_t, sub_581370, (uint8_t *param1, uint32_t pa
     if (param3 != 0) {
         return 0;
     }
-    if ((GAME_VAR(uint8_t, 0xa577fa) & 0x0e) != 2) {
+    if ((GAME_VAR(uint8_t, Duel_Phase) & 0x0e) != 2) {
         return 0;
     }
 

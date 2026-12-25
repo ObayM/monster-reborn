@@ -43,10 +43,10 @@ _Static_assert(sizeof(Obj18) == 0x18 && offsetof(Obj18, vtbl) == 0 && offsetof(O
 _Static_assert(sizeof(RefNode16) == 0x10 && offsetof(RefNode16, vtbl) == 0 && offsetof(RefNode16, obj) == 4 &&
                offsetof(RefNode16, next) == 8 && offsetof(RefNode16, prev) == 0xc, "RefNode16");
 
-/* state-machine step driven by the encoded state word at 0xa558ac */
+/* state-machine step driven by the encoded state word at Command_State */
 GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
-    uint32_t g = GAME_VAR(uint32_t, 0xa558ac);
-    uint32_t idx = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
+    uint32_t g = GAME_VAR(uint32_t, Command_State);
+    uint32_t idx = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
 
     switch (g & 0x7fu) {
     case 0:
@@ -54,9 +54,9 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             CALL(sub_403f00, idx);
         }
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             v ^= ((v + 1) ^ v) & 0x7fu;
-            GAME_VAR(uint32_t, 0xa558ac) = v;
+            GAME_VAR(uint32_t, Command_State) = v;
         }
         return;
 
@@ -64,9 +64,9 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
         uint32_t r = CALL(Container_AnyVirtualTrue, (uint8_t *)m + 0x1324);
         if ((uint8_t)r != 0) return;
-        uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t v = GAME_VAR(uint32_t, Command_State);
         v ^= ((v + 1) ^ v) & 0x7fu;
-        GAME_VAR(uint32_t, 0xa558ac) = v;
+        GAME_VAR(uint32_t, Command_State) = v;
         return;
     }
 
@@ -86,7 +86,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
                 for (i = 0; i < count; i++) {
                     uint32_t ent = CALL(Slot_GetEntry, idx, 0xbu, (uint32_t)i);
                     SlotEntry *se = (SlotEntry *)ent;
-                    uint32_t gs = GAME_VAR(uint32_t, 0xa558ac);
+                    uint32_t gs = GAME_VAR(uint32_t, Command_State);
                     uint32_t sel = (gs >> 11) & 7u;
                     uint16_t word = *(uint16_t *)(0x5da424u + sel * 4u);
                     uint32_t saved = se->field10;
@@ -114,12 +114,12 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             }
         }
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             v ^= (((v & 0xffffff80u) + 0x80u) ^ v) & 0x3f80u;
-            GAME_VAR(uint32_t, 0xa558ac) = v;
+            GAME_VAR(uint32_t, Command_State) = v;
             if ((v & 0x3f80u) >= 0x2800u) {
                 v ^= ((v + 1) ^ v) & 0x7fu;
-                GAME_VAR(uint32_t, 0xa558ac) = v;
+                GAME_VAR(uint32_t, Command_State) = v;
             }
         }
         return;
@@ -163,9 +163,9 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             CALL(SharedRef_Dtor_40c240, &local);
         }
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             v ^= ((v + 1) ^ v) & 0x7fu;
-            GAME_VAR(uint32_t, 0xa558ac) = v;
+            GAME_VAR(uint32_t, Command_State) = v;
         }
         return;
     }
@@ -186,9 +186,9 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             }
         }
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             v ^= ((v + 1) ^ v) & 0x7fu;
-            GAME_VAR(uint32_t, 0xa558ac) = v;
+            GAME_VAR(uint32_t, Command_State) = v;
         }
         return;
     }
@@ -212,9 +212,9 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
         CALL(SharedRef_Dtor_40c240, &local);
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             v ^= ((v + 1) ^ v) & 0x7fu;
-            GAME_VAR(uint32_t, 0xa558ac) = v;
+            GAME_VAR(uint32_t, Command_State) = v;
         }
         return;
     }
@@ -235,9 +235,9 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             }
         }
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             v &= 0xffffbfffu;
-            GAME_VAR(uint32_t, 0xa558ac) = v;
+            GAME_VAR(uint32_t, Command_State) = v;
         }
         return;
     }

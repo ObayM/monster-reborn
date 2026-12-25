@@ -64,5 +64,5 @@ GAME_FN(0x473800, THISCALL, uint32_t, sub_473800, (uint8_t *self, uint32_t mode)
     uint32_t px = FIELD(uint32_t, self, 0x19c) + (uint32_t)(w / 2);
     uint32_t py = FIELD(uint32_t, self, 0x1a4) + (uint32_t)(h / 2);
 
-    return CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), px, py);
+    return CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), px, py);
 }

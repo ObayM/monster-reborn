@@ -20,5 +20,5 @@ GAME_FN(0x575900, CDECLCALL, void, sub_575900, (uint32_t arg1, uint32_t arg2, ui
     t = ((arg3 & 0xffff0000u) | (arg3 == 0 ? 1u : 0u)) << 7;
     p3 = ((t | base) << 1) | (arg1 & 1u);
     p2 = (uint32_t)(uint8_t)((arg1 & 1u) | 0x1cu) | ((arg2 & 0xffu) << 8);
-    CALL(Event_Post_5b9170, 0x8eu, p2, p3, 0u);
+    CALL(Event_Post, 0x8eu, p2, p3, 0u);
 }

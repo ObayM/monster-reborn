@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* increments the low byte of the 16-bit table entry indexed by param & 0xffff */
-GAME_FN(0x5be830, CDECLCALL, uint32_t, sub_5be830, (uint32_t param)) {
-    uint16_t *table = &GAME_VAR(uint16_t, 0xa53ccc);
+GAME_FN(0x5be830, CDECLCALL, uint32_t, Trunk_AddCard, (uint32_t param)) {
+    uint16_t *table = &GAME_VAR(uint16_t, Trunk_Cards);
     uint32_t idx;
     uint16_t w;
 

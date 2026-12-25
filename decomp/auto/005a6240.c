@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* scans cyclic 7-bit slot indices until a usable slot is found and activated */
-GAME_FN(0x5a6240, CDECLCALL, uint32_t, sub_5a6240, (uint32_t param_1)) {
-    uint32_t g = GAME_VAR(uint32_t, 0x00a57800);
+GAME_FN(0x5a6240, CDECLCALL, uint32_t, Standby_Granadora, (uint32_t param_1)) {
+    uint32_t g = GAME_VAR(uint32_t, Duel_ListState);
     uint32_t side_offset;
     uint32_t slot;
     uint32_t ebx;
@@ -22,20 +21,20 @@ GAME_FN(0x5a6240, CDECLCALL, uint32_t, sub_5a6240, (uint32_t param_1)) {
 
         r = CALL(Place_HasActive, param_1, slot, 0x59d);
         if (r != 0 && ((*(uint8_t *)(Place_Flags + ebx)) & 1) == 0) {
-            CALL(sub_578390, param_1, edi, slot);
-            CALL(sub_5787f0, param_1, 1000);
+            CALL(Event_ShowEffect, param_1, edi, slot);
+            CALL(Player_GainLife, param_1, 1000);
 
-            g = GAME_VAR(uint32_t, 0x00a57800);
+            g = GAME_VAR(uint32_t, Duel_ListState);
             ecx = (((g & 0xff00) + 0x100) ^ g) & 0x7f00;
-            GAME_VAR(uint16_t, 0x00a57800) ^= (uint16_t)ecx;
+            GAME_VAR(uint16_t, Duel_ListState) ^= (uint16_t)ecx;
             return 0;
         }
 
-        g = GAME_VAR(uint32_t, 0x00a57800);
+        g = GAME_VAR(uint32_t, Duel_ListState);
         ecx = (((g & 0xff00) + 0x100) ^ g) & 0x7f00;
-        GAME_VAR(uint16_t, 0x00a57800) ^= (uint16_t)ecx;
+        GAME_VAR(uint16_t, Duel_ListState) ^= (uint16_t)ecx;
 
-        g = GAME_VAR(uint32_t, 0x00a57800);
+        g = GAME_VAR(uint32_t, Duel_ListState);
         if ((g & 0x7f00) > 0x400)
             return 1;
     }

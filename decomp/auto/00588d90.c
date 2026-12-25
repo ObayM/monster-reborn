@@ -15,7 +15,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
 
     if ((param_1[2] & 4) != 0) return 0;
     if (param_2 == 0) return 0;
-    if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80) return 0;
+    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) return 0;
 
     r = CALL(Card_Kind, (uint32_t)param_1[0]);
     id = r & 0xffffu;
@@ -33,7 +33,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         slot = (w >> 1) & 0x1fu;
         tv = *(const uint32_t *)(uintptr_t)(Place_Card + slot * 0x90u + bit * 0xd44u);
         if ((tv & 0xfffu) != (uint32_t)param_1[0]) return 0;
-        r = CALL(Card_IsSpecial_567620, (uint32_t)param_2[0], 0xffffffffu);
+        r = CALL(Card_HasFlipEffect, (uint32_t)param_2[0], 0xffffffffu);
         if (r == 0) return 0;
         *(uint8_t *)((uint8_t *)param_2 + 4) |= 0x0eu;
         return r & 0xffff0000u;
@@ -69,7 +69,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         param_2[2] |= 4;
         eax = (sub & 0xffff0000u) | w;
         eax = (eax << 15) | 0xb1u;
-        r = CALL(Event_Post_5b9170, eax, (w >> 1) & 0x1fu, 1u, 0u);
+        r = CALL(Event_Post, eax, (w >> 1) & 0x1fu, 1u, 0u);
         return r & 0xffff0000u;
     }
     if (id == 0x3feu) {
@@ -91,7 +91,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
 
 case_405:
     w = param_2[1];
-    CALL(Event_Post_5b9170, (w << 15) | 0xb1u, (w >> 1) & 0x1fu, 1u, 0u);
+    CALL(Event_Post, (w << 15) | 0xb1u, (w >> 1) & 0x1fu, 1u, 0u);
     *(uint8_t *)((uint8_t *)param_2 + 4) |= 0x0eu;
     r = CALL(sub_5778b0, (uint32_t)(uintptr_t)param_1, w & 1u, (w >> 1) & 0x1fu);
     return r & 0xffff0000u;

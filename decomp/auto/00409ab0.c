@@ -12,8 +12,8 @@ _Static_assert(offsetof(RefNode16, vtbl) == 0 && offsetof(RefNode16, obj) == 4 &
                offsetof(RefNode16, next) == 8 && offsetof(RefNode16, prev) == 0xc, "RefNode16");
 
 GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
-    uint32_t bit = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t bit = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
+    uint32_t st = GAME_VAR(uint32_t, Command_State);
     uint32_t sel = st & 0x7fu;
 
     if (sel == 0) {
@@ -39,9 +39,9 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
         uint32_t end = *(uint32_t *)(vec + 8);
         CALL(Vec16_Insert_40c3e0, vec, end, (uint32_t)(uintptr_t)&ref);
         CALL(SharedRef_Dtor_40c240, &ref);
-        uint32_t s2 = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t s2 = GAME_VAR(uint32_t, Command_State);
         uint32_t ns = s2 ^ (((s2 + 1) ^ s2) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = ns;
+        GAME_VAR(uint32_t, Command_State) = ns;
         return ns;
     }
 
@@ -61,9 +61,9 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
                 p += 0x10;
             } while (p != *endp);
         }
-        uint32_t s2 = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t s2 = GAME_VAR(uint32_t, Command_State);
         uint32_t ns = s2 & ~0x4000u;
-        GAME_VAR(uint32_t, 0xa558ac) = ns;
+        GAME_VAR(uint32_t, Command_State) = ns;
         return ns;
     }
 
@@ -117,9 +117,9 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
                 CALL(SharedRef_Dtor_40c240, &ref);
             }
         }
-        uint32_t s2 = GAME_VAR(uint32_t, 0xa558ac);
+        uint32_t s2 = GAME_VAR(uint32_t, Command_State);
         uint32_t ns = s2 ^ (((s2 + 1) ^ s2) & 0x7fu);
-        GAME_VAR(uint32_t, 0xa558ac) = ns;
+        GAME_VAR(uint32_t, Command_State) = ns;
         return ns;
     }
 }

@@ -22,9 +22,9 @@ GAME_FN(0x40bff0, CDECLCALL, uint32_t, sub_40bff0, (void)) {
     CALL(sub_449e10);
 
 done: {
-    uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t v = GAME_VAR(uint32_t, Command_State);
     v &= 0xffffbfffu;
-    GAME_VAR(uint32_t, 0xa558ac) = v;
+    GAME_VAR(uint32_t, Command_State) = v;
     return v;
 }
 }

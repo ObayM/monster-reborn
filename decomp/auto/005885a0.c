@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Decodes a table entry and conditionally invokes BitFlag_Test; returns zero in the low 16 bits. */
+/* Decodes a table entry and conditionally invokes Place_DestroyBy; returns zero in the low 16 bits. */
 GAME_FN(0x5885a0, CDECLCALL, uint16_t, sub_5885a0, (uint8_t *base)) {
     if ((base[4] & 4) != 0) {
         return 0;
@@ -35,6 +35,6 @@ GAME_FN(0x5885a0, CDECLCALL, uint16_t, sub_5885a0, (uint8_t *base)) {
         return 0;
     }
 
-    CALL(BitFlag_Test, obj, low, high);
+    CALL(Place_DestroyBy, obj, low, high);
     return 0;
 }

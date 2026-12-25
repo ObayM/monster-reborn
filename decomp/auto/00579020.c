@@ -20,7 +20,7 @@ GAME_FN(0x579020, CDECLCALL, void, sub_579020,
                 uint32_t b12 = (v >> 12) & 1;
                 uint32_t hi = ((v >> 24) & 0x7f) * 2 + b12;
                 uint32_t a2 = ((hi & 0xff) << 8) | ((param_1 & 1) | 0x1a);
-                CALL(Event_Post_5b9170, 0x8e, a2, b12 | 0x11e, (uint32_t)(param_4 != 0));
+                CALL(Event_Post, 0x8e, a2, b12 | 0x11e, (uint32_t)(param_4 != 0));
             }
         }
     }
@@ -37,7 +37,7 @@ GAME_FN(0x579020, CDECLCALL, void, sub_579020,
                 uint32_t b12 = (v >> 12) & 1;
                 uint32_t hi = ((v >> 24) & 0x7f) * 2 + b12;
                 uint32_t a2 = ((hi & 0xff) << 8) | ((param_1 & 1) | 0x18);
-                CALL(Event_Post_5b9170, 0x8e, a2, b12 | 0x11e, (uint32_t)(param_4 != 0));
+                CALL(Event_Post, 0x8e, a2, b12 | 0x11e, (uint32_t)(param_4 != 0));
             }
         }
     }

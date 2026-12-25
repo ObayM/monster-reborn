@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x56a9e0, CDECLCALL, int32_t, sub_56a9e0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56a9e0, CDECLCALL, int32_t, Field_FindSetReady, (uint32_t param_1, uint32_t param_2)) {
     int32_t i = 5;
     uint8_t *entry = (uint8_t *)SpellPlace_Flags + (param_1 & 1) * 0xd44u;
 

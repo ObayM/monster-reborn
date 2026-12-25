@@ -10,11 +10,10 @@ struct PEnt {
 };
 _Static_assert(sizeof(PEnt) == 0x10 && offsetof(PEnt, card) == 2 && offsetof(PEnt, a) == 4 && offsetof(PEnt, b) == 8 && offsetof(PEnt, c) == 0xc, "PEnt");
 
-/* resolves the per-side attack/damage state for the two players and fires follow-up card effects */
-GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
-    PEnt *E = (PEnt *)0xa57844;
-    uint32_t side = GAME_VAR(uint32_t, 0xa57840) & 1;
-    uint32_t other = (GAME_VAR(uint32_t, 0xa57840) & 0xffff) >> 1 & 1;
+GAME_FN(0x5b8210, CDECLCALL, void, Battle_CalcResult, (int32_t param_1)) {
+    PEnt *E = (PEnt *)Battle_Fighters;
+    uint32_t side = GAME_VAR(uint32_t, Battle_State) & 1;
+    uint32_t other = (GAME_VAR(uint32_t, Battle_State) & 0xffff) >> 1 & 1;
     PEnt *me = &E[side];
     PEnt *op = &E[1 - side];
     uint32_t r5, local8, diff = 0, ebpv;
@@ -22,21 +21,21 @@ GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
     uint32_t id;
 
     r5 = CALL(Card_IsProhibited, (uint32_t)me->card, (uint32_t)(me->flags >> 8));
-    if ((GAME_VAR(uint32_t, 0xa57840) & 4) == 0) {
+    if ((GAME_VAR(uint32_t, Battle_State) & 4) == 0) {
         local8 = CALL(Card_IsProhibited, (uint32_t)op->card, (uint32_t)(op->flags >> 8));
     } else {
         local8 = 0;
     }
-    if (GAME_VAR(uint32_t, 0xa57840) & 0x20) me->a = 0;
+    if (GAME_VAR(uint32_t, Battle_State) & 0x20) me->a = 0;
     {
         uint32_t p;
-        for (p = 0xa57844; (int32_t)p < 0xa57864; p += 0x10) {
+        for (p = Battle_Fighters; (int32_t)p < Battle_AttackerCard; p += 0x10) {
             *(uint16_t *)p = *(uint16_t *)p & 0xff2f;
             *(uint32_t *)(p + 0xc) = 0;
         }
     }
     ia = me->a;
-    if (GAME_VAR(uint32_t, 0xa57840) & 4) {
+    if (GAME_VAR(uint32_t, Battle_State) & 4) {
         op->c = (uint32_t)ia;
     } else {
         uint16_t dx = op->flags & 0x20;
@@ -55,9 +54,9 @@ GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
                 int set = 0;
                 if (r5 == 0 && (uint16_t)CALL(Card_Kind, (uint32_t)me->card) == 0x53d) {
                     set = 1;
-                } else if (CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7, 0x521, side) != 0) {
+                } else if (CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7, 0x521, side) != 0) {
                     set = 1;
-                } else if (CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7, 0x604, side) != 0) {
+                } else if (CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7, 0x604, side) != 0) {
                     set = 1;
                 }
                 if (set) {
@@ -65,8 +64,8 @@ GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
                     op->c = diff;
                     op->flags = (uint16_t)(((side == other) << 6) | (f & 0xffbf));
                 }
-                if (CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7, 0x521, 1 - side) != 0 ||
-                    CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7, 0x604, 1 - side) != 0) {
+                if (CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7, 0x521, 1 - side) != 0 ||
+                    CALL(Place_CountAttachedBy, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7, 0x604, 1 - side) != 0) {
                     me->flags |= 0x80;
                     me->c = diff;
                 }
@@ -100,7 +99,7 @@ GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
                 me->c = 0;
         }
     }
-    if (GAME_VAR(uint32_t, 0xa57840) & 4) return;
+    if (GAME_VAR(uint32_t, Battle_State) & 4) return;
 
     if (r5 == 0) {
         id = CALL(Card_Kind, (uint32_t)me->card) & 0xffff;
@@ -114,21 +113,21 @@ GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
             goto after1;
         }
         if (id == 0x4cf) {
-            uint8_t al = GAME_VAR(uint8_t, 0xa577fa);
+            uint8_t al = GAME_VAR(uint8_t, Duel_Phase);
             if ((uint32_t)(al & 1) == side && (al & 0xe) == 6) {
                 me->flags &= 0xffef;
                 if ((me->flags & 0xc0) == 0) me->c = 0;
                 if (param_1 != 0) {
-                    CALL(sub_578390, side, (uint32_t)me->card, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7);
+                    CALL(Event_ShowEffect, side, (uint32_t)me->card, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7);
                     CALL(Event_Post_Flag, side, (uint32_t)me->card,
-                               (((GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7) << 8) | other, 0xc);
+                               (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other, 0xc);
                 }
             }
         } else if (id == 0x199) {
-            uint16_t r = (uint16_t)CALL(Monster_Attribute, other, (GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7);
+            uint16_t r = (uint16_t)CALL(Monster_Attribute, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7);
             if (r == 2 && param_1 != 0) {
                 CALL(Event_Post_Flag, other, (uint32_t)me->card,
-                           (((GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7) << 8) | other, 3);
+                           (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other, 3);
             }
         } else if (id == 0x2da) {
             goto l8652;
@@ -136,11 +135,11 @@ GAME_FN(0x5b8210, CDECLCALL, void, sub_5b8210, (int32_t param_1)) {
         goto after1;
     l8652:
         if (me->flags & 0x10) {
-            uint16_t r = (uint16_t)CALL(Table_Lookup_56d560, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7);
+            uint16_t r = (uint16_t)CALL(Place_FindAbsorbed, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7);
             if (r != 0xffff) {
                 me->flags &= 0xffef;
                 if (param_1 != 0) {
-                    uint32_t v = (((GAME_VAR(uint32_t, 0xa57840) >> 8) & 7) << 8) | (side & 0xff);
+                    uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 8) & 7) << 8) | (side & 0xff);
                     uint32_t g = CALL(Card_FromKind, 0x2da);
                     CALL(Event_Post_Flag, side, g, v, 3);
                 }
@@ -157,7 +156,7 @@ after1:
             goto l87b0;
         } else if (id != 0x2da) {
             if (id == 0x4cf) {
-                uint8_t al = GAME_VAR(uint8_t, 0xa577fa);
+                uint8_t al = GAME_VAR(uint8_t, Duel_Phase);
                 if ((uint32_t)(al & 1) == other && (al & 0xe) == 6) {
                     op->flags &= 0xffef;
                     if ((op->flags & 0xc0) == 0) op->c = 0;
@@ -166,12 +165,12 @@ after1:
             goto l87b0;
         }
         if (op->flags & 0x10) {
-            uint16_t r = (uint16_t)CALL(Table_Lookup_56d560, other, (GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7);
+            uint16_t r = (uint16_t)CALL(Place_FindAbsorbed, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7);
             if (r != 0xffff) {
                 op->flags &= 0xffef;
                 if (param_1 == 0) return;
                 {
-                    uint32_t v = (((GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7) << 8) | other;
+                    uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other;
                     uint32_t g = CALL(Card_FromKind, 0x2da);
                     CALL(Event_Post_Flag, other, g, v, 3);
                 }
@@ -180,15 +179,15 @@ after1:
     }
 l87b0:
     if (param_1 != 0) {
-        if (CALL(Place_CountAttached, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7, 0x49e) != 0 &&
-            (uint16_t)CALL(Monster_Race, other, (GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7) == 1) {
-            uint32_t v = (((GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7) << 8) | other;
+        if (CALL(Place_CountAttached, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7, 0x49e) != 0 &&
+            (uint16_t)CALL(Monster_Race, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) == 1) {
+            uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other;
             uint32_t g = CALL(Card_FromKind, 0x49e);
             CALL(Event_Post_Flag, other, g, v, 3);
         }
-        if (CALL(Place_CountAttached, other, (GAME_VAR(uint32_t, 0xa57840) >> 0xb) & 7, 0x49e) != 0 &&
-            (uint16_t)CALL(Monster_Race, side, (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7) == 1) {
-            uint32_t v = (((GAME_VAR(uint32_t, 0xa57840) >> 8) & 7) << 8) | (side & 0xff);
+        if (CALL(Place_CountAttached, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7, 0x49e) != 0 &&
+            (uint16_t)CALL(Monster_Race, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7) == 1) {
+            uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 8) & 7) << 8) | (side & 0xff);
             uint32_t g = CALL(Card_FromKind, 0x49e);
             CALL(Event_Post_Flag, side, g, v, 3);
         }

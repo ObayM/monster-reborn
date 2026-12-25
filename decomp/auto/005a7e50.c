@@ -1,14 +1,13 @@
 #include "../cards.h"
 
-/* asks about every monster 0x1a0 that 57ec70 allows; the ones answered yes go to 5ba860. Steps 5 to 9 are the answers */
-GAME_FN(0x5a7e50, CDECLCALL, uint32_t, AskEach_5a7e50, (uint32_t player))
+GAME_FN(0x5a7e50, CDECLCALL, uint32_t, Standby_AskBlastJuggler, (uint32_t player))
 {
     if (COMPUTER(player)) return 1;
     if (ENDING > 4) {
         uint32_t i = ENDING - 5;
         if (ANSWER) {
             uint32_t card = CARD(PLACE(player, i));
-            CALL(sub_5ba860, ((i & 0x1f) | player << 15 | 0x20) << 16 | (card & 0xfff), SERIAL(card));
+            CALL(Effect_QueueAlways, ((i & 0x1f) | player << 15 | 0x20) << 16 | (card & 0xfff), SERIAL(card));
         }
         ENDING_STEP(ENDING - 4);
         return 0;

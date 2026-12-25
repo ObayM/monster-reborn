@@ -10,12 +10,12 @@ struct SharedRef {
 
 /* per-frame tick: every 128 ticks queue a new object on the game's list, otherwise poll list entries */
 GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
-    if ((GAME_VAR(uint32_t, 0xa558ac) & 0x7f) == 0) {
+    if ((GAME_VAR(uint32_t, Command_State) & 0x7f) == 0) {
         uint16_t w = GAME_VAR(uint16_t, 0xa550a2);
         if (w < 3) {
             int32_t s = w;
             uint8_t a = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1;
-            uint8_t c = (uint8_t)(GAME_VAR(uint16_t, 0xa550a0) >> 15);
+            uint8_t c = (uint8_t)(GAME_VAR(uint16_t, Event_Current) >> 15);
             if (c == a) {
                 if (s < 2) s = (s == 0);
                 else s = 2;
@@ -42,9 +42,9 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
             CALL(SharedRef_Release, &local);
         }
         {
-            uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
+            uint32_t v = GAME_VAR(uint32_t, Command_State);
             uint32_t d = ((v + 1) ^ v) & 0x7f;
-            GAME_VAR(uint32_t, 0xa558ac) = v ^ d;
+            GAME_VAR(uint32_t, Command_State) = v ^ d;
         }
         return;
     } else {
@@ -60,6 +60,6 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
             end = FIELD(uint32_t, endp, 0);
             it += 0x10;
         }
-        GAME_VAR(uint32_t, 0xa558ac) = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfff;
+        GAME_VAR(uint32_t, Command_State) = GAME_VAR(uint32_t, Command_State) & 0xffffbfff;
     }
 }

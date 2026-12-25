@@ -4,7 +4,7 @@
 GAME_FN(0x582400, CDECLCALL, uint32_t, sub_582400, (const uint8_t *param_1)) {
     uint32_t idx;
 
-    if ((GAME_VAR(uint8_t, 0xa577fa) & 0xe) != 4) {
+    if ((GAME_VAR(uint8_t, Duel_Phase) & 0xe) != 4) {
         return 0;
     }
 

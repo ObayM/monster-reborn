@@ -14,18 +14,18 @@ _Static_assert(offsetof(Obj58c080, id) == 0x00 && offsetof(Obj58c080, flags) == 
 
 GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
     if ((obj->mode & 4) != 0) return 0;
-    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7a:
-        CALL(Event_Post_5b9170, 0x60 | (((obj->flags & 1) == 0) ? 0x8000 : 0), 1, 0, 0);
+        CALL(Event_Post, 0x60 | (((obj->flags & 1) == 0) ? 0x8000 : 0), 1, 0, 0);
         return 1;
     case 0x7b:
-        CALL(Event_Post_5b9170, 0x60 | ((uint32_t)(obj->flags & 1) << 15), 1, 0, 0);
+        CALL(Event_Post, 0x60 | ((uint32_t)(obj->flags & 1) << 15), 1, 0, 0);
         return 0x7a;
     case 0x7c:
-        CALL(sub_5bcf20, 1 - (uint32_t)(obj->flags & 1));
+        CALL(Question_ViewOpponentsDeck, 1 - (uint32_t)(obj->flags & 1));
         return 0x7b;
     case 0x7d:
-        CALL(sub_5bcf20, (uint32_t)(obj->flags & 1));
+        CALL(Question_ViewOpponentsDeck, (uint32_t)(obj->flags & 1));
         return 0x7c;
     case 0x7e: {
         uint32_t r = CALL(Card_Kind, (uint32_t)obj->value);
@@ -51,12 +51,12 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
         val = *(uint16_t *)(Place_Card + off) & 0xfff;
         card->value = (uint16_t)val;
         CALL(sub_574f40, card, esi, ebx, 0);
-        CALL(sub_578430, esi, val);
+        CALL(Event_ShowFlip, esi, val);
         CALL(sub_577950, card, esi, ebx, 0);
         id = CALL(Card_Kind, (uint32_t)card->id) & 0xffff;
         if (id == 0x485) {
             b = CALL(Card_Type, val);
-            if ((uint16_t)b < 0x15 && CALL(Card_IsSpecial_567620, val, 0xffffffffu) != 0)
+            if ((uint16_t)b < 0x15 && CALL(Card_HasFlipEffect, val, 0xffffffffu) != 0)
                 return 0x7f;
             return 0;
         }

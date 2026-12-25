@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Compares card lookup results against a threshold derived from the card's flags */
-GAME_FN(0x5b4890, CDECLCALL, int32_t, sub_5b4890, (uint8_t *param)) {
+GAME_FN(0x5b4890, CDECLCALL, int32_t, Cpu_HasNoCopyOut, (uint8_t *param)) {
     uint32_t cardIndex = (uint32_t)(*(volatile uint16_t *)param);
     uint32_t cardId = CALL(Card_Kind, cardIndex);
     uint32_t flag = (uint32_t)(*((volatile uint8_t *)param + 2) & 1);

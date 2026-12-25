@@ -17,7 +17,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
     if ((cmd->attr & 4) != 0)
         return 0;
 
-    state = GAME_VAR(uint8_t, 0xa55c8a);
+    state = GAME_VAR(uint8_t, Ask_RunStep);
     idx = state - 100u;
     if (idx > 0x1cu)
         return 0;
@@ -26,18 +26,18 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
     case 100: {
         uint16_t w = cmd->flags;
         uint32_t arg = (uint32_t)(uint16_t)((w << 15) | 0x60u);
-        CALL(Event_Post_5b9170, arg, 0, 0, 0);
+        CALL(Event_Post, arg, 0, 0, 0);
         return 10;
     }
 
     case 0x6f: {
         uint32_t bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
-        CALL(sub_5bcf20, 1u - bit);
+        CALL(Question_ViewOpponentsDeck, 1u - bit);
         return 100;
     }
 
     case 0x7d: {
-        uint16_t flag = GAME_VAR(uint16_t, 0xa558b4);
+        uint16_t flag = GAME_VAR(uint16_t, Dialog_Answer);
         return (flag != 0) ? 0x7fu : 100u;
     }
 
@@ -57,7 +57,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
         field = GAME_VAR(uint32_t, Duel_Seats);
         bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
         if (((((field >> 1) & 3u) >> bit) & 1u) != 0) {
-            GAME_VAR(uint16_t, 0xa558b4) = 1;
+            GAME_VAR(uint16_t, Dialog_Answer) = 1;
             return 0x7d;
         }
 
@@ -66,8 +66,8 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
 
         uint8_t buf[0x100];
         CALL(Format_ExpandString, (uint32_t)buf, 0x1c, value);
-        CALL(sub_5bf800, (uint32_t)buf);
-        CALL(SetGlobalPair_5bf9a0, 1, 0);
+        CALL(Dialog_SetText, (uint32_t)buf);
+        CALL(Dialog_SetKind, 1, 0);
         return 0x7d;
     }
 
@@ -84,13 +84,13 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
             uint16_t old_word;
             uint16_t new_word;
 
-            CALL(Event_Post_5b9170, arg, 0x1a8, table_value, 0);
+            CALL(Event_Post, arg, 0x1a8, table_value, 0);
 
-            low = GAME_VAR(uint8_t, 0xa55c8a);
-            old_word = GAME_VAR(uint16_t, 0xa55c8a);
+            low = GAME_VAR(uint8_t, Ask_RunStep);
+            old_word = GAME_VAR(uint16_t, Ask_RunStep);
             new_word = (uint16_t)((uint16_t)(uint8_t)(~low) ^
                                   (uint16_t)((old_word & 0xff00u) - 1u));
-            GAME_VAR(uint16_t, 0xa55c8a) = new_word;
+            GAME_VAR(uint16_t, Ask_RunStep) = new_word;
 
             return ((new_word & 0xff00u) != 0) ? 0x7eu : 100u;
         }
@@ -98,8 +98,8 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
     }
 
     case 0x80: {
-        uint8_t current = GAME_VAR(uint8_t, 0xa55c8a);
-        GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)((2u << 8) | current);
+        uint8_t current = GAME_VAR(uint8_t, Ask_RunStep);
+        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((2u << 8) | current);
         return 0x7f;
     }
 

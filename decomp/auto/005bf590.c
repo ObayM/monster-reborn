@@ -14,8 +14,7 @@ static uint32_t slen_5bf590(const char *s) {
     return n;
 }
 
-/* converts a string, replacing digit-escape sequences and newlines (<BR>) via the string replace helper; result built into out */
-GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)) {
+GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32_t arg)) {
     TmpStr loc;
     char *s = (char *)arg;
     uint32_t n, pos, i;
@@ -60,7 +59,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)
         if (pos == GAME_VAR(uint32_t, 0x5da354)) break;
         {
             int doRep = 1;
-            uint16_t r16 = (uint16_t)CALL(sub_5be130);
+            uint16_t r16 = (uint16_t)CALL(Language_Get);
             if (r16 == 0) {
                 const char *q;
                 const char *a;

@@ -12,18 +12,18 @@ _Static_assert(offsetof(SharedRef16, obj) == 0x04 && offsetof(SharedRef16, next)
 
 /* three-phase state machine: phase 0 does card setup, phase 1 spawns an object into the shared-ref vector, later phases poll it */
 GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
-    uint32_t v = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t v = GAME_VAR(uint32_t, Event_Current);
     uint32_t uVar5 = (v & 0xffff) >> 15;
     uint32_t uVar4 = CALL(Card_FromKind, (v >> 16) & 0xffff) & 0xffff;
-    uint32_t st = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
+    uint32_t st = GAME_VAR(uint32_t, Command_State) & 0x7f;
     uint32_t vp, i, o, vt, r, p, newobj, s, vecbase, ptr2, endv;
 
     if (st == 0) {
         uint32_t id = CALL(Card_Kind, uVar4) & 0xffff;
         CALL(sub_403d40, uVar5, id);
-        s = GAME_VAR(uint32_t, 0xa558ac);
+        s = GAME_VAR(uint32_t, Command_State);
         s ^= ((s + 1) ^ s) & 0x7f;
-        GAME_VAR(uint32_t, 0xa558ac) = s;
+        GAME_VAR(uint32_t, Command_State) = s;
         return s;
     }
 
@@ -40,8 +40,8 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
                 i += 0x10;
             } while (i != *(uint32_t *)(vp + 0x1330));
         }
-        s = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
-        GAME_VAR(uint32_t, 0xa558ac) = s;
+        s = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
+        GAME_VAR(uint32_t, Command_State) = s;
         return s;
     }
 
@@ -91,8 +91,8 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
         CALL(SharedRef_Release, (uint32_t)&local);
     }
 
-    s = GAME_VAR(uint32_t, 0xa558ac);
+    s = GAME_VAR(uint32_t, Command_State);
     s ^= ((s + 1) ^ s) & 0x7f;
-    GAME_VAR(uint32_t, 0xa558ac) = s;
+    GAME_VAR(uint32_t, Command_State) = s;
     return s;
 }

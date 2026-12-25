@@ -12,7 +12,7 @@ GAME_FN(0x597030, CDECLCALL, int, Ask_597030, (uint8_t *card))
     uint32_t which = GAME_VAR(uint8_t, 0xa563f1 + OWNER(card) * SIDE + k * 2), at = CALL(Card_FindLocation, which);
     uint32_t id = *(uint32_t *)CALL(Card_At, at & 0xff, at >> 8 & 0xff, at >> 16) & 0xfff;
     CALL(sub_592a50, card, which);
-    CALL(sub_5797c0, OWNER(card), KIND(EFFECT_ID(card)), 0);
+    CALL(Player_DropMark, OWNER(card), KIND(EFFECT_ID(card)), 0);
     if (COMPUTER(OWNER(card))) ANSWER = 1;
     else { SHOW_NAME(0x100, 0xd, id); YES_OR_NO(1, 0); }
     ASK_STEP(ASKED + 1);

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Releases the global reference-counted string/buffer and clears the three related globals. */
-GAME_FN(0x5bf540, CDECLCALL, void, GlobalString_Release, (void)) {
+GAME_FN(0x5bf540, CDECLCALL, void, Dialog_FreeText, (void)) {
     uint32_t p = GAME_VAR(uint32_t, 0xa53764);
 
     if (p != 0) {

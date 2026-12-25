@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
-/* looks up a value by two params, with a fallback path validated against a third param */
-GAME_FN(0x5aece0, CDECLCALL, uint32_t, sub_5aece0, (uint32_t param1, uint32_t param2, uint32_t param3, int32_t param4)) {
+/* only one weaker than the card it's for */
+GAME_FN(0x5aece0, CDECLCALL, uint32_t, Cpu_PickTributeFor, (uint32_t param1, uint32_t param2, uint32_t param3, int32_t param4)) {
     uint32_t flag = (param4 == 0) ? 1u : 0u;
-    uint32_t uVar1 = CALL(sub_5ae9c0, param1, param2, flag);
+    uint32_t uVar1 = CALL(Cpu_PickCheapTribute, param1, param2, flag);
     if (uVar1 != 0xffffffff) {
         return uVar1;
     }
 
-    uint32_t uVar2 = CALL(sub_5aed60, param1, param2, flag);
+    uint32_t uVar2 = CALL(Cpu_PickTribute, param1, param2, flag);
     if (uVar2 != 0xffffffff) {
         uint32_t lo = uVar2 & 0xff;
         uint32_t hi = (uVar2 >> 8) & 0xff;

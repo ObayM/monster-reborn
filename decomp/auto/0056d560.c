@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Looks up the first 16-bit value in a per-row table whose flag low nibble is 5; returns 0xffff if none. */
-GAME_FN(0x56d560, CDECLCALL, uint32_t, Table_Lookup_56d560, (uint32_t param1, uint32_t param2)) {
+/* what Relinquished holds */
+GAME_FN(0x56d560, CDECLCALL, uint32_t, Place_FindAbsorbed, (uint32_t param1, uint32_t param2)) {
     uint32_t b = param1 & 1u;
     uint32_t t = param2 * 0x90u + b * 0xd44u;
     int32_t count = (int32_t)*(volatile uint16_t *)(t + 0x00a55d7eu);

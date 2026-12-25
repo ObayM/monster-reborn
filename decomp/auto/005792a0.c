@@ -21,7 +21,7 @@ GAME_FN(0x5792a0, CDECLCALL, void, sub_5792a0, (uint32_t param_1)) {
         uint32_t hi = (v1 >> 24) & 0x7f;
         uint32_t v2 = *(uint32_t *)CALL(sub_40cd00, (uint32_t)esi);
         uint32_t arg3 = ((v2 >> 12) & 1) + hi * 2;
-        CALL(Event_Post_5b9170, id, 0xd, arg3, 0);
+        CALL(Event_Post, id, 0xd, arg3, 0);
         esi--;
         ebx--;
     } while (ebx != 0);

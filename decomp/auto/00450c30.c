@@ -74,6 +74,6 @@ GAME_FN(0x450c30, THISCALL, uint32_t, DuelEffect_Init, (uint32_t self, uint32_t 
     w = *(uint16_t *)arg2;
     flag = ((w & 0x8000) != 0) ? arg1 : 0;
     CALL(sub_41f0c0, self + 0xac, flag);
-    CALL(sub_5c03d0, 0x10000008, 0);
+    CALL(Sound_Play, 0x10000008, 0);
     return self;
 }

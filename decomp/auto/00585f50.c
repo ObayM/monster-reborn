@@ -37,7 +37,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
 
     if (mask != 0u) {
         uint16_t w1 = self->v1;
-        uint8_t g = GAME_VAR(uint8_t, 0xa577fa);
+        uint8_t g = GAME_VAR(uint8_t, Duel_Phase);
         uint32_t val = (uint32_t)(g & 1u) ^ (uint32_t)(w1 & 1u);
 
         if (((((uint8_t)w1) ^ g) & 1u) == 0u && (g & 0x0eu) == 0x08u) {

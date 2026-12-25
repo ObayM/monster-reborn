@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a state action based on byte 0xa55c8a, posting an event and updating a table entry. */
+/* Handles a state action based on byte Ask_RunStep, posting an event and updating a table entry. */
 typedef struct StateParam StateParam;
 struct StateParam {
     uint16_t w0; /* 0x00 */
@@ -15,17 +15,17 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
         return 0;
     }
 
-    uint32_t state = GAME_VAR(uint8_t, 0xa55c8a);
+    uint32_t state = GAME_VAR(uint8_t, Ask_RunStep);
     if (state == 0x7f) {
         uint32_t r = CALL(Rand_Range, 2);
         uint32_t raw = (r & 0xffff0000u) | (uint32_t)p->w2;
         uint32_t ev1 = (raw << 15) | 0xe0u;
-        uint32_t ev2 = GAME_VAR(uint16_t, 0xa558b4);
+        uint32_t ev2 = GAME_VAR(uint16_t, Dialog_Answer);
         uint32_t cnt = (((uint32_t)p->w2 & 0xffu) >> 1) & 0x1fu;
 
-        CALL(Event_Post_5b9170, ev1, ev2, r, cnt);
+        CALL(Event_Post, ev1, ev2, r, cnt);
 
-        uint32_t stored = GAME_VAR(uint16_t, 0xa558b4);
+        uint32_t stored = GAME_VAR(uint16_t, Dialog_Answer);
         if (r == stored) {
             uint32_t b = (uint32_t)p->w2 & 1u;
             uint16_t val = *(uint16_t *)(uintptr_t)(Player_HandCount + b * 0xd44u);
@@ -50,11 +50,11 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
     uint32_t sh = (uint32_t)p->w2 & 1u;
     if (((v >> (sh & 31u)) & 1u) != 0) {
         uint32_t r = CALL(Rand_Range, 2);
-        GAME_VAR(uint16_t, 0xa558b4) = (uint16_t)r;
+        GAME_VAR(uint16_t, Dialog_Answer) = (uint16_t)r;
         return 0x7f;
     }
 
-    CALL(sub_5bf800, 0x38);
-    CALL(SetGlobalPair_5bf9a0, 7, 0);
+    CALL(Dialog_SetText, 0x38);
+    CALL(Dialog_SetKind, 7, 0);
     return 0x7f;
 }

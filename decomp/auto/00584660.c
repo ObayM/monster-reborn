@@ -8,6 +8,6 @@ GAME_FN(0x584660, CDECLCALL, uint32_t, sub_584660, (uint8_t *param_1, uint32_t p
         return CALL(sub_584500, param_1, param_2);
     }
 
-    uint32_t result = CALL(sub_5784e0, 1 - (status & 1), 500);
+    uint32_t result = CALL(Player_TakeDamage, 1 - (status & 1), 500);
     return result & 0xffff0000u;
 }

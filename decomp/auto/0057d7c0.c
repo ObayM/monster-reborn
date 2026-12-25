@@ -22,6 +22,6 @@ GAME_FN(0x57d7c0, CDECLCALL, uint32_t, sub_57d7c0, (uint8_t *param)) {
     default:
         return 1;
     }
-    CALL(sub_5bce00, (uint32_t)(param[2] & 1), effect, 0, 0);
+    CALL(Question_DiscardCost, (uint32_t)(param[2] & 1), effect, 0, 0);
     return 1;
 }

@@ -10,11 +10,11 @@ GAME_FN(0x5703a0, CDECLCALL, uint32_t, sub_5703a0, (uint32_t side, int32_t pos, 
     }
     sum = pos + off;
     if (sum > 10) {
-        v = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
+        v = GAME_VAR(uint32_t, Battle_State) & 0xffff;
         if (side == (v & 1) && (uint32_t)pos == ((v >> 8) & 7)) {
-            base = 0xa57864;
+            base = Battle_AttackerCard;
         } else {
-            base = 0xa578f4;
+            base = Battle_TargetCard;
         }
         return (uint32_t)(GAME_VAR(uint8_t, base + 6) & 1);
     }

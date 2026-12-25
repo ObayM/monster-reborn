@@ -19,18 +19,18 @@ GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process, (CardAction *p))
     if ((p->flags & 4) != 0)
         return 0;
 
-    mode = GAME_VAR(uint8_t, 0xa55c8a);
+    mode = GAME_VAR(uint8_t, Ask_RunStep);
     sel = p->field2 & 1;
 
     if (mode == 0x7e) {
         uint32_t entry = CALL(Table_GetEntry, 1, 0, 0, 0xc, sel);
-        CALL(sub_5ada20, sel, entry, 1, 0, 0, 0xc, sel);
+        CALL(Summon_Special, sel, entry, 1, 0, 0, 0xc, sel);
         return 0;
     }
     if (mode == 0x7f) {
         uint32_t id = CALL(Card_Kind, (uint32_t)p->id, 0);
         id &= 0xffff;
-        CALL(sub_40c940, sel, 6, id, 0);
+        CALL(Selection_Open, sel, 6, id, 0);
         return 0x7e;
     }
     if (mode == 0x80) {
@@ -41,10 +41,10 @@ GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process, (CardAction *p))
         if (CALL(Player_CanSpecialSummon, sel) == 0)
             return 0;
         if ((((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> sel) & 1) {
-            CALL(sub_5af5a0, sel, (uint32_t)p->id, 0);
+            CALL(Cpu_PickCard, sel, (uint32_t)p->id, 0);
             return 0x7e;
         }
-        CALL(sub_5bf800, 0x1a);
+        CALL(Dialog_SetText, 0x1a);
         return 0x7f;
     }
     return 0;

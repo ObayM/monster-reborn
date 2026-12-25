@@ -37,17 +37,17 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40, (int32_t param_1, uint32_t pa
         return 0;
     }
 
-    count = (int32_t)((GAME_VAR(uint32_t, 0xa55c94) >> 8) & 0x7f);
+    count = (int32_t)((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f);
     if (count <= 0) {
         return 0;
     }
 
     for (i = 0; i < count; i++) {
-        t = *(uint8_t *)(0xa55c96u + (uint32_t)i);
+        t = *(uint8_t *)(Trigger_Kinds + (uint32_t)i);
         if (t != 8 && t != 7) {
             continue;
         }
-        w = *(uint16_t *)(0xa55ca8u + (uint32_t)i * 4);
+        w = *(uint16_t *)(Trigger_Places + (uint32_t)i * 4);
         if (side != ((w >> 8) & 1)) {
             continue;
         }

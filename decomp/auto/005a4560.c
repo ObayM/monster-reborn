@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* scans two groups of five board slots for active flagged cards and posts event 0x52a when any qualify */
-GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated, (uint32_t param_1)) {
+GAME_FN(0x5a4560, CDECLCALL, uint32_t, EndPhase_InfiniteDismissal, (uint32_t param_1)) {
     uint32_t accum;
     uint32_t outer;
     uint32_t bitBase;
     int i;
 
-    if ((GAME_VAR(uint32_t, 0xa57800) & 0x7f00) != 0)
+    if ((GAME_VAR(uint32_t, Duel_ListState) & 0x7f00) != 0)
         return 1;
     if (CALL(Field_CountActiveBoth, 0x52a) == 0)
         return 1;
@@ -43,13 +42,13 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated, (uint32_t param_1)) 
         if (CALL(Field_CountActive, esi, 0x52a) == 0)
             esi = param_1;
         eventArg = (esi != 0) ? 0x801e : 0x1e;
-        CALL(Event_Post_5b9170, eventArg, 0x52a, 1, 0);
+        CALL(Event_Post, eventArg, 0x52a, 1, 0);
         id = CALL(Card_FromKind, 0x52a) & 0xffff;
         /* accum was left on the stack by the previous call's push pair and is the third argument here */
-        CALL(sub_5777f0, esi, id, accum);
-        d = GAME_VAR(uint32_t, 0xa57800);
+        CALL(Field_Destroy, esi, id, accum);
+        d = GAME_VAR(uint32_t, Duel_ListState);
         cx = (((d & 0xff00) + 0x100) ^ d) & 0x7f00;
-        GAME_VAR(uint16_t, 0xa57800) ^= (uint16_t)cx;
+        GAME_VAR(uint16_t, Duel_ListState) ^= (uint16_t)cx;
     }
     return 0;
 }

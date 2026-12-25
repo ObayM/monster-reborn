@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-/* resets board state buffers and dispatches setup for the selected card/state index */
-GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_2, uint32_t param_3, uint32_t param_4)) {
+GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t param_2, uint32_t param_3, uint32_t param_4)) {
     GAME_VAR(uint16_t, 0x00a582a0) = (uint16_t)(((uint32_t)param_2 << 1) | (param_1 & 1u));
-    GAME_VAR(uint16_t, 0x00a582a2) = 0;
+    GAME_VAR(uint16_t, Selection_Picked) = 0;
 
-    CALL(MemZero_5bddf0, 0x00a582a4u, 0x200u);
-    CALL(MemZero_5bddf0, 0x00a584a4u, 0x100u);
+    CALL(MemZero, 0x00a582a4u, 0x200u);
+    CALL(MemZero, 0x00a584a4u, 0x100u);
 
     uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u) >> (param_1 & 31u)) & 1u;
     if (param_2 < 6 || bit == 0) {
@@ -34,7 +33,7 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
 
     if (param_2 == 6) {
         uint32_t r = CALL(Card_FromKind, param_3);
-        CALL(sub_5af5a0, param_1, r, param_4);
+        CALL(Cpu_PickCard, param_1, r, param_4);
         return;
     }
 
@@ -48,5 +47,5 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
     }
 
     uint32_t r = CALL(Card_FromKind, param_3);
-    CALL(NumberMatchingCards_5afe10, param_1, r, param_4, shifted);
+    CALL(Cpu_PickCards, param_1, r, param_4, shifted);
 }

@@ -41,15 +41,15 @@ GAME_FN(0x461210, THISCALL, void, sub_461210, (uint32_t self, int32_t msg)) {
     switch ((uint32_t)(msg - 0xfc64)) {
     case 0:
     case 3:
-        CALL(sub_443e40, (uint32_t)buf, 2);
+        CALL(Net_SendPacket, (uint32_t)buf, 2);
         break;
     case 1:
         buf[1] = (uint16_t)(FIELD(int32_t, self, 0xc4) % 3);
-        CALL(sub_443e40, (uint32_t)buf, 4);
+        CALL(Net_SendPacket, (uint32_t)buf, 4);
         break;
     case 2:
         buf[1] = FIELD(uint16_t, self, 0xd8);
-        CALL(sub_443e40, (uint32_t)buf, 4);
+        CALL(Net_SendPacket, (uint32_t)buf, 4);
         break;
     default:
         break;

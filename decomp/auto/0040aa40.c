@@ -2,15 +2,15 @@
 
 /* 128-state tick handler: validates the current card id, spawns shared refs for matching slots, or drains the shared-ref vector */
 static uint32_t BumpTickState_40aa40(void) {
-    uint32_t a = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t a = GAME_VAR(uint32_t, Command_State);
     uint32_t n = a ^ (((a + 1u) ^ a) & 0x7fu);
-    GAME_VAR(uint32_t, 0xa558ac) = n;
+    GAME_VAR(uint32_t, Command_State) = n;
     return n;
 }
 
 GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t word0 = GAME_VAR(uint32_t, 0xa550a0);
+    uint32_t word0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t bit15 = (word0 & 0x8000u) >> 15;
     FIELD(uint32_t, frame, 0x2c) = bit15;
 
@@ -19,7 +19,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     FIELD(uint32_t, frame, 0x28) = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     FIELD(uint32_t, frame, 0x14) = id;
 
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
+    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 
     if (state == 0) {
         if (CALL(Card_IsMonster, id) != 0) {
@@ -163,8 +163,8 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
             } while (esi != *(uint32_t *)(root + 0x1330));
         }
 
-        uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
-        GAME_VAR(uint32_t, 0xa558ac) = v;
+        uint32_t v = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
+        GAME_VAR(uint32_t, Command_State) = v;
         return v;
     }
 

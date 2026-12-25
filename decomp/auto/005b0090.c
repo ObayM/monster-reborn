@@ -9,8 +9,7 @@ struct SlotInfo {
 };
 _Static_assert(sizeof(SlotInfo) == 12, "SlotInfo");
 
-/* scan 5 entries of the param_2-parity table and return the index with the best clamped field */
-GAME_FN(0x5b0090, CDECLCALL, int32_t, Slot_PickBest, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4, int32_t param_5)) {
+GAME_FN(0x5b0090, CDECLCALL, int32_t, Cpu_PickBestMonster, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4, int32_t param_5)) {
     int32_t bestIdx = -1;
     int32_t bestScore = -1;
     uint32_t tableBase = Place_Card + (param_2 & 1u) * 0xd44u;
@@ -22,9 +21,9 @@ GAME_FN(0x5b0090, CDECLCALL, int32_t, Slot_PickBest, (uint32_t param_1, uint32_t
         if (i == param_3) continue;
         if ((slot & 0xfffu) == 0) continue;
         if (param_1 == param_2) {
-            CALL(Slot_CallGuarded, param_2, (uint32_t)i, (uint32_t)(uintptr_t)&info);
+            CALL(Monster_CalcStatsTurnedUp, param_2, (uint32_t)i, (uint32_t)(uintptr_t)&info);
         } else {
-            CALL(sub_5addc0, param_2, (uint32_t)i, (uint32_t)(uintptr_t)&info);
+            CALL(Cpu_GuessStats, param_2, (uint32_t)i, (uint32_t)(uintptr_t)&info);
         }
         score = 0;
         if (param_4 != 0 && info.f1 >= 0) {

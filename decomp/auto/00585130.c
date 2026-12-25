@@ -6,9 +6,9 @@ GAME_FN(0x585130, CDECLCALL, uint16_t, sub_585130, (uint32_t param)) {
 
     if ((p[4] & 4) == 0) {
         uint32_t bit = p[2] & 1;
-        CALL(sub_5784e0, 1 - bit, 1000);
+        CALL(Player_TakeDamage, 1 - bit, 1000);
         bit = p[2] & 1;
-        CALL(sub_5784e0, bit, 500);
+        CALL(Player_TakeDamage, bit, 500);
     }
     return 0;
 }

@@ -36,16 +36,16 @@ GAME_FN(0x446df0, CDECLCALL, void, sub_446df0, (void)) {
         goto done;
     }
 
-    r = CALL(sub_5bbf60);
+    r = CALL(Duel_GetResult);
     if (r == 1) {
-        CALL(sub_5bed30, CALL(sub_40f2d0));
+        CALL(Record_AddWin, CALL(sub_40f2d0));
     } else if (r == 2) {
-        CALL(Packed_IncField, CALL(sub_40f2d0));
+        CALL(Record_AddLoss, CALL(sub_40f2d0));
     } else if (r == 3) {
-        CALL(Table_Advance, CALL(sub_40f2d0));
+        CALL(Record_AddDraw, CALL(sub_40f2d0));
     }
 
-    r = CALL(sub_5bbf60);
+    r = CALL(Duel_GetResult);
     if ((GAME_VAR(uint8_t, 0xa54daf) == 1) == (r == 1)) {
         uint8_t a = GAME_VAR(uint8_t, 0xa54db0);
         GAME_VAR(uint8_t, 0xa54db0) = (uint8_t)(a + (a != 0xff));
@@ -53,7 +53,7 @@ GAME_FN(0x446df0, CDECLCALL, void, sub_446df0, (void)) {
         GAME_VAR(uint8_t, 0xa54db0) = 1;
     }
 
-    r = CALL(sub_5bbf60);
+    r = CALL(Duel_GetResult);
     GAME_VAR(uint8_t, 0xa54daf) = (uint8_t)((r != 1) + 1);
     if (GAME_VAR(uint32_t, 0x5f3254) == 0) goto done;
 

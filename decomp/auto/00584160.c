@@ -21,17 +21,17 @@ GAME_FN(0x584160, CDECLCALL, uint16_t, sub_584160, (uint8_t *base)) {
         uint32_t r = CALL(Card_Type, val);
         if ((uint16_t)r != 0x15)
             return 0;
-        CALL(BitFlag_Test, base, low, high);
+        CALL(Place_DestroyBy, base, low, high);
         return 0;
     }
 
     CALL(sub_575160, low, high, 1);
-    CALL(sub_578430, low, val);
-    CALL(Event_Post_5b9170, low != 0 ? 0x80f1u : 0xf1u, 0xf, 0, 0);
+    CALL(Event_ShowFlip, low, val);
+    CALL(Event_Post, low != 0 ? 0x80f1u : 0xf1u, 0xf, 0, 0);
 
     uint32_t r = CALL(Card_Type, val);
     if ((uint16_t)r == 0x15 && (FIELD(uint8_t, base, 4) & 0x10) == 0) {
-        CALL(BitFlag_Test, base, low, high);
+        CALL(Place_DestroyBy, base, low, high);
         return 0;
     }
     CALL(sub_575160, low, high, 0);

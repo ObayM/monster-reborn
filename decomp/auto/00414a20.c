@@ -84,7 +84,7 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, ui
     }
 
     CALL(sub_5c0460, 0);
-    CALL(sub_5c03d0, 0x2000000bu, 0);
+    CALL(Sound_Play, 0x2000000bu, 0);
 
     return (uint32_t)self;
 }

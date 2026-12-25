@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans 5 card slots, picks the highest-scoring valid one (or first valid as fallback) */
-GAME_FN(0x5b0150, CDECLCALL, int32_t, SelectCard_5b0150, (uint16_t *param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
+GAME_FN(0x5b0150, CDECLCALL, int32_t, Cpu_PickEquipTarget, (uint16_t *param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
     uint8_t *base = (uint8_t *)Place_Card;
     int32_t best_score = -1;
     int32_t best_idx = -1;
@@ -26,7 +25,7 @@ GAME_FN(0x5b0150, CDECLCALL, int32_t, SelectCard_5b0150, (uint16_t *param_1, uin
         score = (int32_t)CALL(Monster_Attack, param_2, (uint32_t)i);
         if (CALL(Place_HasMark, param_2, (uint32_t)i, 0x403) != 0)
             continue;
-        if (CALL(Card_CanActivate, param_2, (uint32_t)i, 1) == 0)
+        if (CALL(Monster_MayAttack, param_2, (uint32_t)i, 1) == 0)
             continue;
         id = CALL(Card_Kind, (uint32_t)(FIELD(uint16_t, base, idx) & 0xfff)) & 0xffff;
         if ((int32_t)id > 0x1ec) {

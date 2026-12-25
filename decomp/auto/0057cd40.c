@@ -14,7 +14,7 @@ GAME_FN(0x57cd40, THISCALL, uint32_t, sub_57cd40, (uint32_t self))
         return 1;
 
     {
-        uint32_t hi = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8c) >> 8) & 0xffu;
+        uint32_t hi = ((uint32_t)GAME_VAR(uint16_t, Ask_CostStep) >> 8) & 0xffu;
 
         if (hi == 0) {
             uint8_t *buf = (uint8_t *)guest_frame();
@@ -22,18 +22,18 @@ GAME_FN(0x57cd40, THISCALL, uint32_t, sub_57cd40, (uint32_t self))
             uint32_t r = CALL(Card_Name, id);
 
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0xfa, r);
-            CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
-            CALL(SetGlobalPair_5bf9a0, 1, 0);
+            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
+            CALL(Dialog_SetKind, 1, 0);
             {
-                uint32_t w = (uint32_t)GAME_VAR(uint16_t, 0xa55c8c);
-                GAME_VAR(uint16_t, 0xa55c8c) =
+                uint32_t w = (uint32_t)GAME_VAR(uint16_t, Ask_CostStep);
+                GAME_VAR(uint16_t, Ask_CostStep) =
                     (uint16_t)((((w & 0xff00u) + 0x100u) ^ (w & 0xffu)) & 0xffffu);
             }
             return 0;
         }
 
         if (hi == 1)
-            return (GAME_VAR(uint16_t, 0xa558b4) != 0) ? 1u : 0xffffffffu;
+            return (GAME_VAR(uint16_t, Dialog_Answer) != 0) ? 1u : 0xffffffffu;
     }
 
     return 1;

@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* picks and sorts candidate slots, then tries each until one succeeds; stores the result at 0xa579a6 */
-GAME_FN(0x5b0b90, CDECLCALL, uint32_t, sub_5b0b90, (uint32_t param_1)) {
+GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
     int32_t arr[5];
     int32_t n = 0;
     int32_t i, j, k;
     uint32_t p;
 
-    GAME_VAR(uint16_t, 0xa579a6) = (uint16_t)(GAME_VAR(uint16_t, 0xa579a6) & 0xf3f9);
-    GAME_VAR(uint16_t, 0xa579a8) = 0;
+    GAME_VAR(uint16_t, Cpu_Attack) = (uint16_t)(GAME_VAR(uint16_t, Cpu_Attack) & 0xf3f9);
+    GAME_VAR(uint16_t, Cpu_AttackGain) = 0;
 
     for (i = 0; i < 5; i++) {
         if (CALL(Monster_CanAttack, param_1, i, 1)) {
@@ -59,9 +58,9 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, sub_5b0b90, (uint32_t param_1)) {
     for (k = 0; k < n; k++) {
         int32_t c = arr[k];
         CALL(Monster_Attack, p, c);
-        if (CALL(sub_5b0d90, p, c, 1, &param_1)) {
-            CALL(MemCopy_5bde10, 0xa579a6, &param_1, 4);
-            GAME_VAR(uint8_t, 0xa579a6) |= 4;
+        if (CALL(Cpu_PickAttackTarget, p, c, 1, &param_1)) {
+            CALL(MemCopy, 0xa579a6, &param_1, 4);
+            GAME_VAR(uint8_t, Cpu_Attack) |= 4;
             return 1;
         }
     }

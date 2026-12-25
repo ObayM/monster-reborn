@@ -16,7 +16,7 @@ GAME_FN(0x45e3d0, THISCALL, uint32_t, sub_45e3d0, (State_45e3d0 *self)) {
     int32_t old14 = self->f14;
     self->f14 = (int32_t)((uint32_t)old14 + (old14 < 0x100 ? 4u : 0u));
 
-    uint32_t src = GAME_VAR(uint32_t, 0x5f2fdc);
+    uint32_t src = GAME_VAR(uint32_t, Cursor_CardObject);
     if (src == 0 || GAME_VAR(uint8_t, 0x5f2fe0) != 0) {
         self->f10 = -1;
         GAME_VAR(int32_t, 0x5ebee4) = -1;

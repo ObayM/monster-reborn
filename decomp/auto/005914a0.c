@@ -2,33 +2,33 @@
 
 /* state-machine step; returns next state (0x7c..0x80) or 0 */
 GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
-    uint32_t uVar3 = CALL(sub_583440, param_1, 0);
+    uint32_t uVar3 = CALL(Effect_GetTarget, param_1, 0);
     uint32_t uVar4 = (uVar3 >> 8) & 0xff;
     uint32_t lo = uVar3 & 0xff;
 
     if ((FIELD(uint8_t, param_1, 4) & 4) != 0) {
         return 0;
     }
-    switch (GAME_VAR(uint8_t, 0xa55c8a)) {
+    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7c:
-        CALL(sub_579890);
+        CALL(Trigger_Release);
         return 0;
     case 0x7d: {
         int32_t iVar5 = (int32_t)CALL(sub_5919b0, (uint32_t)FIELD(uint16_t, param_1, 8));
         uint32_t bit = FIELD(uint8_t, param_1, 2) & 1;
-        uint32_t hi = (uint32_t)GAME_VAR(uint16_t, 0xa55c8a) >> 8;
-        CALL(sub_5adb10, bit, 0xa582a4u + hi * 4u, 1, 0x20, 0xe, bit);
-        uint32_t w = (uint32_t)GAME_VAR(uint16_t, 0xa55c8a);
-        uint32_t l = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a) & 0xff;
+        uint32_t hi = (uint32_t)GAME_VAR(uint16_t, Ask_RunStep) >> 8;
+        CALL(Summon_SpecialAsk, bit, Selection_Cards + hi * 4u, 1, 0x20, 0xe, bit);
+        uint32_t w = (uint32_t)GAME_VAR(uint16_t, Ask_RunStep);
+        uint32_t l = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep) & 0xff;
         uint32_t nv = ((w & 0xff00u) + 0x100u) ^ l;
-        GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)nv;
+        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)nv;
         uint32_t newhi = (nv & 0xffffu) >> 8;
         return 0x7c + ((int32_t)newhi < iVar5 ? 1u : 0u);
     }
     case 0x7e:
-        if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
-            GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)(GAME_VAR(uint16_t, 0xa55c8a) & 0xff);
-            CALL(sub_579810);
+        if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
+            GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) & 0xff);
+            CALL(Trigger_Hold);
             return 0x7d;
         }
         return 0;
@@ -46,11 +46,11 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
         uint32_t sh = FIELD(uint8_t, param_1, 2) & 1;
         uint32_t v = ((b >> 1) & 3) >> (sh & 31);
         if ((v & 1) != 0) {
-            GAME_VAR(uint16_t, 0xa558b4) = 1;
+            GAME_VAR(uint16_t, Dialog_Answer) = 1;
             return 0x7e;
         }
-        CALL(sub_5bf800, 0x59);
-        CALL(SetGlobalPair_5bf9a0, 1, 0);
+        CALL(Dialog_SetText, 0x59);
+        CALL(Dialog_SetKind, 1, 0);
         return 0x7e;
     }
     case 0x80: {

@@ -16,7 +16,7 @@ GAME_FN(0x589860, CDECLCALL, uint16_t, Board_ValidateSlots, (uint8_t *state)) {
                 uint16_t w = *(uint16_t *)p;
                 uint32_t flag = ((w & 1) != 0 && (w & 2) == 0) ? 1u : 0u;
                 if (CALL(sub_5751e0, state, side, (uint32_t)slot, flag, 1) != 0) {
-                    CALL(Flags_CheckAndUpdate, side, (uint32_t)slot, 0x11, 1);
+                    CALL(Place_ChangeFlag, side, (uint32_t)slot, 0x11, 1);
                 }
             }
         }

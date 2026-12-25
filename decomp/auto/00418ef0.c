@@ -141,7 +141,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             al = 0;
         }
 
-        if (GAME_VAR(uint32_t, 0x5f2fdc) == (uint32_t)self || al != 0) {
+        if (GAME_VAR(uint32_t, Cursor_CardObject) == (uint32_t)self || al != 0) {
             if (GAME_VAR(uint8_t, 0x5f2fe0) != 0 || al != 0) {
                 CALL_THIS(vfn_418ef0(edi, 0xac), edi, obj,
                           (uint32_t)(x - (L[1] / 2)), (uint32_t)(y - (L[0] / 2)), 0x40, 0, 0, 0);

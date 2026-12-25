@@ -18,9 +18,9 @@ GAME_FN(0x5700f0, CDECLCALL, uint32_t, Card_At, (uint32_t player, uint32_t zone,
     if (sum <= 0xa) {
         return Place_Card + (uint32_t)sum * 0x90 + 0x351 * p * 4;
     }
-    uint32_t v = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
+    uint32_t v = GAME_VAR(uint32_t, Battle_State) & 0xffff;
     if (player == (v & 1) && zone == ((v >> 8) & 7)) {
-        return 0xa57864;
+        return Battle_AttackerCard;
     }
-    return 0xa578f4;
+    return Battle_TargetCard;
 }

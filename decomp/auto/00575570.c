@@ -28,7 +28,7 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
                 uint32_t cid = *(uint16_t *)(Place_Card + idx) & 0xfff;
                 if ((CALL(Card_Kind, cid) & 0xffff) == 0x60c) {
                     uint32_t ev = 0x8a | ((lo != 0) ? 0x8000 : 0);
-                    CALL(Event_Post_5b9170, ev, hi, 0, 0);
+                    CALL(Event_Post, ev, hi, 0, 0);
                 }
             }
             i++;
@@ -45,19 +45,19 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
             if (hi2 >= 5) return;
             if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
             cid2 = *(uint16_t *)(Place_Card + base) & 0xfff;
-            CALL(sub_578390, lo2, cid2, hi2);
-            CALL(sub_5784e0, lo2, 2000);
+            CALL(Event_ShowEffect, lo2, cid2, hi2);
+            CALL(Player_TakeDamage, lo2, 2000);
             ev = 0x94 | ((lo2 != 0) ? 0x8000 : 0);
-            CALL(Event_Post_5b9170, ev, hi2, 0, 0);
+            CALL(Event_Post, ev, hi2, 0, 0);
         } else if (id == 0x222) {
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
             if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
             cid2 = *(uint16_t *)(Place_Card + base) & 0xfff;
-            CALL(sub_578390, lo2, cid2, hi2);
-            CALL(sub_5787f0, lo1, 3000);
+            CALL(Event_ShowEffect, lo2, cid2, hi2);
+            CALL(Player_GainLife, lo1, 3000);
             ev = 0x94 | ((lo2 != 0) ? 0x8000 : 0);
-            CALL(Event_Post_5b9170, ev, hi2, 0, 0);
+            CALL(Event_Post, ev, hi2, 0, 0);
         }
     }
 }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks card/slot state and an encoded card table entry */
-GAME_FN(0x5b49d0, CDECLCALL, uint32_t, sub_5b49d0, (uint8_t *p)) {
+GAME_FN(0x5b49d0, CDECLCALL, uint32_t, Cpu_WantsGiantTrunade, (uint8_t *p)) {
     volatile uint8_t *vp = (volatile uint8_t *)p;
     int32_t ret;
     uint32_t found;
@@ -27,7 +26,7 @@ GAME_FN(0x5b49d0, CDECLCALL, uint32_t, sub_5b49d0, (uint8_t *p)) {
     if ((int32_t)found >= 0) {
         uint32_t side = ((uint32_t)vp[2]) & 1u;
 
-        r = CALL(sub_56b250, side, found);
+        r = CALL(Place_FindEquipped, side, found);
         if ((uint16_t)r == 0xffffu)
             return 1;
 

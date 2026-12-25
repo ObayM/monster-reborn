@@ -5,7 +5,7 @@ GAME_FN(0x58ba80, CDECLCALL, uint16_t, sub_58ba80, (uint8_t *p)) {
     uint16_t flags = *(uint16_t *)(p + 4);
     if ((flags & 4) != 0)
         return 0;
-    if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80)
+    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80)
         return 0;
     if ((flags & 0xe000) == 0)
         return 0;

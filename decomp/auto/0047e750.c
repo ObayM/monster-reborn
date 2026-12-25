@@ -46,7 +46,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
                 int32_t tile = ((int32_t *)FIELD(uint32_t, self, 0x448))[idx];
                 int32_t w, h, halfw, halfh, cx, cy, k;
                 uint32_t m;
-                if (GAME_VAR(uint8_t, 0xa53ccc + (uint32_t)tile * 2) == 0)
+                if (GAME_VAR(uint8_t, Trunk_Cards + (uint32_t)tile * 2) == 0)
                     tile = 0;
                 w = GAME_VAR(int32_t, 0x5f3004);
                 h = GAME_VAR(int32_t, 0x5f3008);

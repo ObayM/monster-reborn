@@ -115,7 +115,7 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
         }
     }
 
-    CALL(sub_5c03d0, 0x1000000eu, 0);
+    CALL(Sound_Play, 0x1000000eu, 0);
 
     return self;
 }

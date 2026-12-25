@@ -6,8 +6,8 @@ GAME_FN(0x58cc00, CDECLCALL, uint32_t, sub_58cc00, (uint32_t param_1)) {
     uint32_t i;
 
     for (i = 0; i < 2; i++) {
-        uint32_t index = ((GAME_VAR(uint8_t, 0xa577fa) & 1) ^ i) << 4;
-        uint16_t entry = *(uint16_t *)(0xa57844 + index);
+        uint32_t index = ((GAME_VAR(uint8_t, Duel_Phase) & 1) ^ i) << 4;
+        uint16_t entry = *(uint16_t *)(Battle_Fighters + index);
 
         if (entry & 0x10) {
             result = CALL(DestroyFighter_578250, param_1, i, 0);

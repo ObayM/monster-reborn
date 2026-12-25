@@ -13,7 +13,7 @@ GAME_FN(0x58ee90, CDECLCALL, uint16_t, sub_58ee90, (uint8_t *param)) {
     prev = 0;
     carry_high = 0;
     for (i = 0; i < 2; i++) {
-        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, 0xa577f8) + 2);
+        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, Duel_Turn) + 2);
         uint8_t cl = (uint8_t)(param[2] & 1);
         uint32_t cmd;
         uint32_t word_arg;

@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* checks a condition for the given object, then scans the selected table for a special card */
-GAME_FN(0x5b4c90, CDECLCALL, uint32_t, sub_5b4c90, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x5b4c90, CDECLCALL, uint32_t, Cpu_WantsToonWorld, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t a;
     int32_t i;
     uint32_t count;
     uint32_t idx;
 
-    if (CALL(sub_5b4890, param_1, param_2) == 0) {
+    if (CALL(Cpu_HasNoCopyOut, param_1, param_2) == 0) {
         return 0;
     }
 

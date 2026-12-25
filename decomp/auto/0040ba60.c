@@ -7,7 +7,7 @@ GAME_FN(0x40ba60, THISCALL, uint32_t, sub_40ba60, (uint32_t param)) {
 
     uint32_t b4 = (uint32_t)GAME_VAR(uint8_t, 0xa550a4) & 0x1f;
     uint32_t b6 = (uint32_t)GAME_VAR(uint8_t, 0xa550a6);
-    uint32_t w0 = (uint32_t)GAME_VAR(uint16_t, 0xa550a0);
+    uint32_t w0 = (uint32_t)GAME_VAR(uint16_t, Event_Current);
     uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
 
     uint32_t ecx_val = (b6 << 5) | b4;
@@ -19,8 +19,8 @@ GAME_FN(0x40ba60, THISCALL, uint32_t, sub_40ba60, (uint32_t param)) {
     ecx_val <<= 1;
     *(uint16_t *)(object + 0x10) = (uint16_t)(ecx_val | edx_val);
 
-    uint32_t state = GAME_VAR(uint32_t, 0xa558ac);
+    uint32_t state = GAME_VAR(uint32_t, Command_State);
     state &= 0xffffbfff;
-    GAME_VAR(uint32_t, 0xa558ac) = state;
+    GAME_VAR(uint32_t, Command_State) = state;
     return state;
 }

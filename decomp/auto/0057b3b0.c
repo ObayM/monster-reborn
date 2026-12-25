@@ -19,7 +19,7 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, sub_57b3b0, (uint32_t unused_arg1, uint32
         return 0;
     }
 
-    if (CALL(sub_598b50, uVar6, uVar4, (int32_t)tableVal) == 0) {
+    if (CALL(Card_IsLasting, uVar6, uVar4, (int32_t)tableVal) == 0) {
         return 0;
     }
 

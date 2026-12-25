@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* constructor: sets up a duel-end effect object, loads "duel/effect/duelend.txt" with "Mege/y/", then calls 0x5c03d0 */
+/* constructor: sets up a duel-end effect object, loads "duel/effect/duelend.txt" with "Mege/y/", then calls Sound_Play */
 GAME_FN(0x451b80, THISCALL, uint32_t, sub_451b80, (uint8_t *self, uint32_t a, uint32_t b)) {
     uint8_t *esi;
     uint32_t slot;
@@ -48,6 +48,6 @@ GAME_FN(0x451b80, THISCALL, uint32_t, sub_451b80, (uint8_t *self, uint32_t a, ui
         FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3400), 8) = 0;
         FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3400), 0x10) = 0x20;
     }
-    CALL(sub_5c03d0, (a == 0) ? 0x20000009 : 0x2000000a, 0xf);
+    CALL(Sound_Play, (a == 0) ? 0x20000009 : 0x2000000a, 0xf);
     return (uint32_t)self;
 }

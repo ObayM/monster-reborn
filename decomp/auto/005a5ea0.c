@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Searches a per-player card list for card 0x527 and triggers activation events when found. */
-GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, sub_5a5ea0, (uint32_t param_1)) {
+GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, Standby_InterdimensionalMatter, (uint32_t param_1)) {
     uint8_t *area;
     uint16_t count;
     uint32_t i;
@@ -42,14 +41,14 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, sub_5a5ea0, (uint32_t param_1)) {
         uint32_t high = (uint32_t)(b2 >> 4);
         uint32_t tmp = CALL(Card_FromKind, 0x527);
 
-        CALL(sub_578400, param_1, tmp);
+        CALL(Event_ShowCard, param_1, tmp);
         CALL(sub_576110, low, 0x0f, (uint32_t)b1, bit, high,
                    ((uint32_t)b2 >> 1) & 1, ((uint32_t)b2 >> 2) & 1);
 
         if (bit != low) {
-            CALL(Event_Post_5b9170, bit ? 0x800eu : 0x0eu, high, 0, 0);
+            CALL(Event_Post, bit ? 0x800eu : 0x0eu, high, 0, 0);
         }
-        CALL(Event_Post_5b9170, bit ? 0x800eu : 0x0eu, high, 0x11, 0);
+        CALL(Event_Post, bit ? 0x800eu : 0x0eu, high, 0x11, 0);
         return 0;
     }
 

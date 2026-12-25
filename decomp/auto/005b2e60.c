@@ -13,15 +13,15 @@ static uint32_t PositiveSelf_5b2e60(uint32_t x) {
     return (x & 0x80000000u) ? 0u : x;
 }
 
-/* checks whether a card can be used under the current duel state */
-GAME_FN(0x5b2e60, CDECLCALL, uint32_t, sub_5b2e60, (uint8_t *param)) {
+/* cards that change attack or defense, only when that turns the battle around */
+GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
     uint16_t flags = FIELD(uint16_t, param, 2);
     if ((flags & 0x0fc0) != 0x04c0) {
         return 0;
     }
 
     uint32_t cardFlag = flags & 1u;
-    uint32_t g = GAME_VAR(uint32_t, 0x00a57840) & 0xffffu;
+    uint32_t g = GAME_VAR(uint32_t, Battle_State) & 0xffffu;
     uint32_t bit0 = g & 1u;
     uint32_t bit1 = (g >> 1) & 1u;
     uint32_t bits8 = (g >> 8) & 7u;
@@ -46,7 +46,7 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, sub_5b2e60, (uint8_t *param)) {
     if (id > 0x43a) {
         if (id > 0x587) {
             if (id == 0x5fe) {
-                uVar9 = CALL(sub_56cdc0, cardFlag);
+                uVar9 = CALL(Grave_CountMonsters, cardFlag);
             }
         } else if (id == 0x587) {
             uVar9 = 0xfffffd44u;

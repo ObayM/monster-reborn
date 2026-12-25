@@ -1,16 +1,15 @@
 #include "../decomp.h"
 
-/* returns 1 when a gameplay condition (flag bit, mode check, and a shifted global counter) is active */
-GAME_FN(0x5bdad0, CDECLCALL, uint32_t, CheckCondition_5bdad0, (void)) {
+GAME_FN(0x5bdad0, CDECLCALL, uint32_t, Net_IsWaiting, (void)) {
     int32_t eax;
     int32_t edx;
 
-    if ((GAME_VAR(uint32_t, 0xa558ac) & 0x4000) != 0) {
+    if ((GAME_VAR(uint32_t, Command_State) & 0x4000) != 0) {
         return 0;
     }
 
     {
-        uint8_t al = GAME_VAR(uint8_t, 0xa577fa);
+        uint8_t al = GAME_VAR(uint8_t, Duel_Phase);
         if ((al & 0x10) == 0) {
             eax = 0;
         } else {
@@ -24,7 +23,7 @@ GAME_FN(0x5bdad0, CDECLCALL, uint32_t, CheckCondition_5bdad0, (void)) {
         }
     }
 
-    edx = (int32_t)GAME_VAR(uint32_t, 0xa58260);
+    edx = (int32_t)GAME_VAR(uint32_t, Pending_Questions);
     edx = (int32_t)((uint32_t)edx << 7);
     edx >>= 28;
     edx += eax;

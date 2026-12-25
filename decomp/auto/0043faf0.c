@@ -11,7 +11,7 @@ GAME_FN(0x43faf0, THISCALL, uint32_t, sub_43faf0, (uint8_t *self, uint32_t *para
     if (ok != 0) {
         CALL_THIS(*(uint32_t *)(*(uint32_t *)param + 0x18), param);
         CALL(sub_43e0a0, self, 0);
-        CALL(Event_Dispatch, 2);
+        CALL(Sound_PlayMenu, 2);
     }
     CALL_THIS(*(uint32_t *)(*(uint32_t *)(self + 0xe8) + 0x30), self + 0xe8);
     return CALL_THIS(*(uint32_t *)(*(uint32_t *)(self + 0x120) + 0x30), self + 0x120);
