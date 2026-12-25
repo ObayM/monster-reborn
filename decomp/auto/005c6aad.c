@@ -1,72 +1,95 @@
 #include "../decomp.h"
 
-/* Writes or merges a record into a buffer selected by param3/param2 using the descriptor in param4. */
-GAME_FN(0x5c6aad, CDECLCALL, void, Exception_BuildCatchObject, (uint8_t *param1, uint32_t param2, uint8_t *param3, uint8_t *param4)) {
-    uint32_t obj;
-    uint32_t base;
-    uint32_t *target;
+typedef struct ExceptionRecord {
+    uint32_t unknown_00[6];     /* 0x00 */
+    uint32_t object;            /* 0x18  what was thrown */
+} ExceptionRecord;
 
-    obj = FIELD(uint32_t, param3, 4);
-    if (obj == 0) return;
-    if (*(uint8_t *)(obj + 8) == 0) return;
+typedef struct TypeDescriptor {
+    uint32_t unknown_00[2];     /* 0x00 */
+    uint8_t name;               /* 0x08  first byte of the type's name */
+} TypeDescriptor;
 
-    base = FIELD(uint32_t, param3, 8);
-    if (base == 0) return;
+typedef struct CatchHandler {
+    uint32_t adjectives;        /* 0x00  8 catches by reference */
+    TypeDescriptor *type;       /* 0x04 */
+    uint32_t object_offset;     /* 0x08  of the catch object in the frame */
+} CatchHandler;
 
-    target = (uint32_t *)(base + param2 + 0xc);
+typedef struct CatchableType {
+    uint32_t properties;        /* 0x00  1 is a plain value, 4 has a virtual base */
+    uint32_t type;              /* 0x04 */
+    int32_t cast[3];            /* 0x08  how to adjust the pointer */
+    uint32_t size;              /* 0x14 */
+    uint32_t copy_function;     /* 0x18 */
+} CatchableType;
 
-    if ((*(uint8_t *)param3 & 8) != 0) {
-        if (CALL(Memory_IsReadable, FIELD(uint32_t, param1, 0x18), 1) != 0 &&
-            CALL(Mem_IsWritable, target, 1) != 0) {
-            uint32_t x = FIELD(uint32_t, param1, 0x18);
-            *target = x;
-            *target = CALL(Exception_AdjustPointer, x, param4 + 8);
+/* Puts the thrown object into the catch clause's variable: a reference, a byte copy or a copy constructor. */
+GAME_FN(0x5c6aad, CDECLCALL, void, Exception_BuildCatchObject,
+        (ExceptionRecord *record, uint32_t frame, CatchHandler *handler, CatchableType *caught)) {
+    TypeDescriptor *type = handler->type;
+    if (type == 0 || type->name == 0) {
+        return;
+    }
+    uint32_t offset = handler->object_offset;
+    if (offset == 0) {
+        return;
+    }
+    uint32_t *target = (uint32_t *)(offset + frame + 0xc);
+
+    if (*(uint8_t *)&handler->adjectives & 8) {
+        if (CALL(Memory_IsReadable, record->object, 1) != 0 && CALL(Mem_IsWritable, target, 1) != 0) {
+            uint32_t object = record->object;
+            *target = object;
+            *target = CALL(Exception_AdjustPointer, object, caught->cast);
             return;
         }
         CALL(Crt_Inconsistency);
         return;
     }
 
-    if ((*(uint8_t *)param4 & 1) != 0) {
-        if (CALL(Memory_IsReadable, FIELD(uint32_t, param1, 0x18), 1) != 0 &&
-            CALL(Mem_IsWritable, target, 1) != 0) {
-            uint32_t count = FIELD(uint32_t, param4, 0x14);
-            uint32_t x = FIELD(uint32_t, param1, 0x18);
-            CALL(Mem_MoveBytes, target, x, count);
-            if (FIELD(uint32_t, param4, 0x14) != 4) return;
-            uint32_t v = *target;
-            if (v == 0) return;
-            *target = CALL(Exception_AdjustPointer, v, param4 + 8);
+    if (*(uint8_t *)&caught->properties & 1) {
+        if (CALL(Memory_IsReadable, record->object, 1) != 0 && CALL(Mem_IsWritable, target, 1) != 0) {
+            uint32_t size = caught->size;
+            uint32_t object = record->object;
+            CALL(Mem_MoveBytes, target, object, size);
+            if (caught->size != 4) {
+                return;
+            }
+            uint32_t pointer = *target;
+            if (pointer == 0) {
+                return;
+            }
+            *target = CALL(Exception_AdjustPointer, pointer, caught->cast);
             return;
         }
         CALL(Crt_Inconsistency);
         return;
     }
 
-    if (FIELD(uint32_t, param4, 0x18) == 0) {
-        if (CALL(Memory_IsReadable, FIELD(uint32_t, param1, 0x18), 1) != 0 &&
-            CALL(Mem_IsWritable, target, 1) != 0) {
-            uint32_t count = FIELD(uint32_t, param4, 0x14);
-            uint32_t x = FIELD(uint32_t, param1, 0x18);
-            uint32_t v = CALL(Exception_AdjustPointer, x, param4 + 8);
-            CALL(Mem_MoveBytes, target, v, count);
+    if (caught->copy_function == 0) {
+        if (CALL(Memory_IsReadable, record->object, 1) != 0 && CALL(Mem_IsWritable, target, 1) != 0) {
+            uint32_t size = caught->size;
+            uint32_t object = record->object;
+            uint32_t adjusted = CALL(Exception_AdjustPointer, object, caught->cast);
+            CALL(Mem_MoveBytes, target, adjusted, size);
             return;
         }
         CALL(Crt_Inconsistency);
         return;
     }
 
-    if (CALL(Memory_IsReadable, FIELD(uint32_t, param1, 0x18), 1) != 0 &&
+    if (CALL(Memory_IsReadable, record->object, 1) != 0 &&
         CALL(Mem_IsWritable, target, 1) != 0 &&
-        CALL(Memory_IsValidCodePointer, FIELD(uint32_t, param4, 0x18)) != 0) {
-        if ((*(uint8_t *)param4 & 4) != 0) {
-            uint32_t x = FIELD(uint32_t, param1, 0x18);
-            uint32_t v = CALL(Exception_AdjustPointer, x, param4 + 8);
-            CALL_CDECL(0x5c3275, target, FIELD(uint32_t, param4, 0x18), v, 1);
+        CALL(Memory_IsValidCodePointer, caught->copy_function) != 0) {
+        if (*(uint8_t *)&caught->properties & 4) {
+            uint32_t object = record->object;
+            uint32_t adjusted = CALL(Exception_AdjustPointer, object, caught->cast);
+            CALL_CDECL(0x5c3275, target, caught->copy_function, adjusted, 1);
         } else {
-            uint32_t x = FIELD(uint32_t, param1, 0x18);
-            uint32_t v = CALL(Exception_AdjustPointer, x, param4 + 8);
-            CALL_CDECL(0x5c326e, target, FIELD(uint32_t, param4, 0x18), v);
+            uint32_t object = record->object;
+            uint32_t adjusted = CALL(Exception_AdjustPointer, object, caught->cast);
+            CALL_CDECL(0x5c326e, target, caught->copy_function, adjusted);
         }
         return;
     }

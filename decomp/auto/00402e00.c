@@ -1,84 +1,69 @@
-#include "../decomp.h"
+#include "../types/std.h"
+
+/* Text_Release, keeping the user count in a local the way this function does */
+static void release(uint32_t text)
+{
+    if (text == 0) return;
+    uint8_t *users = (uint8_t *)(text - 1);
+    uint8_t count = *users;
+    if (count == 0 || count == 0xff) CALL(Mem_Free, users);
+    else *users = count - 1;
+}
 
 /* Plays a voice line, with its bust-up animation if it has one. */
-GAME_FN(0x402e00, CDECLCALL, void, BustUp_Play, (int32_t param_1, int32_t param_2)) {
-    uint32_t strs[12];   /* three string objects, the callees fill them */
-    uint32_t *obj = strs, *tmp20 = strs + 4, *tmp10 = strs + 8;
-    uint32_t len, i, r1, r2, mem, res, p, s;
-    const char *src;
-    char *dst;
-    uint8_t c;
+GAME_FN(0x402e00, CDECLCALL, void, BustUp_Play, (int32_t reaction, int32_t sound))
+{
+    String strings[3];
+    String *name = &strings[0];
+    String *ending = &strings[1];
+    String *number = &strings[2];
 
-    if (param_2 == 0) {
-        return;
-    }
+    if (sound == 0) return;
 
-    if (param_1 == 0) {
-        mem = CALL(Mem_Alloc, 0x18);
-        if (mem != 0) {
-            CALL(ScreenObject_Construct, mem, 1);
-            FIELD(uint32_t, mem, 0x10) = (uint32_t)param_2;
-            FIELD(uint32_t, mem, 0x14) = 0;
-            FIELD(uint32_t, mem, 0) = ADDR(SoundCue_Vtable);
-            CALL(Sound_Play, (uint32_t)param_2, 0);
-            CALL(DuelField_AddOverlay, mem);
+    if (reaction == 0) {
+        uint32_t cue = CALL(Mem_Alloc, 0x18);
+        if (cue != 0) {
+            CALL(ScreenObject_Construct, cue, 1);
+            FIELD(uint32_t, cue, 0x10) = sound;
+            FIELD(uint32_t, cue, 0x14) = 0;
+            FIELD(uint32_t, cue, 0) = ADDR(SoundCue_Vtable);
+            CALL(Sound_Play, sound, 0);
+            CALL(DuelField_AddOverlay, cue);
             return;
         }
         CALL(DuelField_AddOverlay, 0);
         return;
     }
 
-    *(uint8_t *)&obj[0] = (uint8_t)param_2;
-    CALL(String_Tidy, (uint32_t)obj, 0);
+    FIELD(uint8_t, name, 0) = sound;
+    CALL(String_Tidy, name, 0);
 
-    src = (const char *)STR(0x5eb564, "bust_up/reaction");
-    len = 0;
-    while (src[len] != '\0') {
-        len++;
+    const char *prefix;
+    uint32_t length, i;
+    prefix = (const char *)STR(0x5eb564, "bust_up/reaction");
+    length = 0;
+    while (prefix[length] != '\0') length++;
+    if ((uint8_t)CALL(String_Reserve, name, length, 1)) {
+        char *text = (char *)FIELD(uint32_t, name, 4);
+        for (i = 0; i < length; i++) text[i] = prefix[i];
+        CALL(String_SetLength, name, length);
     }
 
-    if ((uint8_t)CALL(String_Reserve, (uint32_t)obj, len, 1) != 0) {
-        dst = (char *)obj[1];
-        for (i = 0; i < len; i++) {
-            dst[i] = src[i];
-        }
-        CALL(String_SetLength, (uint32_t)obj, len);
-    }
+    uint32_t digits = CALL(String_FromInt64, number, reaction, reaction >> 31, 2);
+    uint32_t file = CALL(String_ConcatCStr, ending, digits, ADDR(Text_TxtSuffix));
+    CALL(String_AppendSub, name, file, 0, String_NoPosition);
+    CALL(String_Tidy, ending, 1);
+    release(FIELD(uint32_t, number, 4));
 
-    r1 = CALL(String_FromInt64, (uint32_t)tmp10, (uint32_t)param_1, (uint32_t)(param_1 >> 31), 2);
-    r2 = CALL(String_ConcatCStr, (uint32_t)tmp20, r1, ADDR(Text_TxtSuffix));
-    CALL(String_AppendSub, (uint32_t)obj, r2, 0, String_NoPosition);
-    CALL(String_Tidy, (uint32_t)tmp20, 1);
-
-    p = tmp10[1];
-    if (p != 0) {
-        c = *(uint8_t *)(p - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
-        } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
-        }
-    }
-
-    mem = CALL(Mem_Alloc, 0xbc);
-    if (mem != 0) {
-        s = obj[1];
-        if (s == 0) {
-            s = ADDR(String_Empty);
-        }
-        res = CALL(BustUpReaction_Construct, mem, s, (uint32_t)param_2, 1);
+    uint32_t memory = CALL(Mem_Alloc, 0xbc);
+    uint32_t overlay;
+    if (memory != 0) {
+        const char *path = String_Text(name);
+        overlay = CALL(BustUpReaction_Construct, memory, path, sound, 1);
     } else {
-        res = 0;
+        overlay = 0;
     }
-    CALL(DuelField_AddOverlay, res);
+    CALL(DuelField_AddOverlay, overlay);
 
-    p = obj[1];
-    if (p != 0) {
-        c = *(uint8_t *)(p - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
-        } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
-        }
-    }
+    release(FIELD(uint32_t, name, 4));
 }

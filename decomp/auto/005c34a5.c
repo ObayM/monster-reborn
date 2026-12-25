@@ -1,47 +1,59 @@
 #include "../decomp.h"
 
-/* scans backward through 0x14-byte records for signed-range matches, returning a record pointer and bounds */
-GAME_FN(0x5c34a5, CDECLCALL, uint32_t, Exception_GetTryRange,
-        (uint8_t *param_1, int32_t param_2, int32_t param_3,
-         uint32_t *param_4, uint32_t *param_5)) {
-    uint32_t count = *(uint32_t *)(param_1 + 0x0c);
-    uint32_t base = *(uint32_t *)(param_1 + 0x10);
-    uint32_t esi = count;
-    uint32_t last = count;
-    uint32_t prev = count;
+typedef struct TryBlock {
+    int32_t low_state;          /* 0x00 */
+    int32_t high_state;         /* 0x04 */
+    int32_t catch_high_state;   /* 0x08 */
+    int32_t handler_count;      /* 0x0c */
+    uint32_t handlers;          /* 0x10 */
+} TryBlock;
 
-    if (param_2 >= 0) {
-        for (;;) {
-            if (esi == 0xffffffffu) {
+typedef struct FunctionInfo {
+    uint32_t magic;             /* 0x00 */
+    int32_t state_count;        /* 0x04 */
+    uint32_t unwind_map;        /* 0x08 */
+    uint32_t try_count;         /* 0x0c */
+    TryBlock *tries;            /* 0x10 */
+} FunctionInfo;
+
+/* Finds the range of try blocks to search for a catch at this depth and state. */
+GAME_FN(0x5c34a5, CDECLCALL, uint32_t, Exception_GetTryRange,
+        (FunctionInfo *info, int32_t depth, int32_t state, uint32_t *start, uint32_t *end)) {
+    uint32_t count = info->try_count;
+    TryBlock *tries = info->tries;
+    uint32_t index = count;
+    uint32_t last = count;
+    uint32_t range_end = count;
+
+    if (depth >= 0) {
+        do {
+            if (index == 0xffffffff) {
                 CALL(Crt_Inconsistency);
             }
-            esi = esi - 1u;
-            uint32_t off = esi * 0x14u;
-            int match = 0;
-            if (*(int32_t *)(base + off + 4u) < param_3) {
-                if (param_3 <= *(int32_t *)(base + off + 8u)) {
-                    match = 1;
+            index--;
+            TryBlock *block = (TryBlock *)((uint32_t)tries + index * 0x14u);
+            int found = 0;
+            if (block->high_state < state) {
+                if (state <= block->catch_high_state) {
+                    found = 1;
                 }
             }
-            if (!match && esi == 0xffffffffu) {
-                match = 1;
+            if (!found && index == 0xffffffff) {
+                found = 1;
             }
-            if (match) {
-                prev = last;
-                param_2 = param_2 - 1;
-                last = esi;
+            if (found) {
+                range_end = last;
+                depth--;
+                last = index;
             }
-            if (param_2 < 0) {
-                break;
-            }
-        }
+        } while (depth >= 0);
     }
 
-    esi = esi + 1u;
-    *param_4 = esi;
-    *param_5 = prev;
-    if (prev > count || esi > prev) {
+    index++;
+    *start = index;
+    *end = range_end;
+    if (range_end > count || index > range_end) {
         CALL(Crt_Inconsistency);
     }
-    return base + esi * 0x14u;
+    return (uint32_t)tries + index * 0x14u;
 }

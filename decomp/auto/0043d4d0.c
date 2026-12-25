@@ -1,96 +1,50 @@
-#include "../decomp.h"
+#include "../types/card_pile.h"
+#include "../pictures.h"
+#include "../types/surface.h"
 
-/* adjusts a movement position using a timestamp-like value and dispatches through the manager */
-GAME_FN(0x43d4d0, THISCALL, uint32_t, BanishedPile_PointAt, (uint8_t *self, uint32_t param_2, uint32_t param_3)) {
-    uint16_t flags;
-    uint64_t stamp;
-    uint32_t stamp_lo, stamp_hi;
-    uint32_t global_bit;
-    uint16_t flags_now;
-    uint32_t key;
-    uint8_t *mgr;
-    int32_t a = 0;
-    int32_t b = 0;
+static void *BanishedPile_Picture(Layout *pictures, uint32_t number, uint32_t *slot)
+{
+    void *shared = pictures->list.ref.obj;
+    uint32_t *table = FIELD(uint32_t *, shared, 0);
+    *slot = number;
+    CALL_THIS(table[0], shared, slot);
+    uint32_t index = *slot;
+    VCALL(pictures, 0x08, index, 0xffffffff);
+    FIELD(uint32_t *, pictures, 0x28)[index] = 0;
+    return ((OwnedPtr *)pictures->list.images.first)[index].ptr;
+}
+
+/* is the point on an opaque pixel of the banished pile's picture? */
+GAME_FN(0x43d4d0, THISCALL, uint32_t, BanishedPile_PointAt, (Pile *self, uint32_t x, uint32_t y)) {
+    int32_t width = 0;
+    int32_t height = 0;
     uint32_t slot;
-    uint8_t *entries;
-    int32_t raw;
-    uint32_t mapped;
-    uint8_t *obj50;
-    uint8_t *arr60;
-    uint8_t *obj;
-    uint32_t *vt;
-    uint32_t *arr28;
-    uint32_t *ovt;
-    uint32_t new_x, new_y;
-    uint32_t result;
-
-    if (*(uint32_t *)(self + 0xb8) == 0) {
+    if (self->count == 0) {
         return 0;
     }
 
-    flags = *(uint16_t *)(self + 0x24);
-    stamp = CALL64(Place_GetZonePos,
-                         (uint32_t)(flags & 1),
-                         (uint32_t)((flags >> 1) & 0x1f),
-                         0);
-    stamp_lo = (uint32_t)stamp;
-    stamp_hi = (uint32_t)(stamp >> 32);
+    uint16_t spot = self->spot;
+    uint64_t middle = CALL64(Place_GetZonePos, spot & 1, (spot >> 1) & 0x1f, 0);
+    uint32_t middle_x = (uint32_t)middle;
+    uint32_t middle_y = (uint32_t)(middle >> 32);
+    uint32_t number = (((~Duel_Seats) & 1 ^ (~self->spot & 1)) + 1) * 3;
 
-    global_bit = (~(uint32_t)Duel_Seats) & 1;
-    flags_now = *(uint16_t *)(self + 0x24);
-    key = ((global_bit ^ ((~(uint32_t)flags_now) & 1)) + 1) * 3;
-
-    mgr = (uint8_t *)(uint32_t)Pile_Pictures;
-
-    entries = *(uint8_t **)(mgr + 0x8);
-    raw = *(int32_t *)(entries + key * 8 + 4);
-
-    if (raw == 0) {
-        obj50 = *(uint8_t **)(mgr + 0x50);
-        vt = *(uint32_t **)obj50;
-        slot = key;
-        CALL_THIS(vt[0], obj50, (uint32_t)&slot);
-        mapped = slot;
-
-        vt = *(uint32_t **)mgr;
-        CALL_THIS(vt[2], mgr, mapped, 0xffffffffu);
-
-        arr28 = *(uint32_t **)(mgr + 0x28);
-        arr28[mapped] = 0;
-
-        arr60 = *(uint8_t **)(mgr + 0x60);
-        obj = *(uint8_t **)(arr60 + mapped * 8 + 4);
-        ovt = *(uint32_t **)obj;
-        CALL_THIS(ovt[14], obj, (uint32_t)&a, (uint32_t)&b);
-
-        mgr = (uint8_t *)(uint32_t)Pile_Pictures;
-        a = a / 2;
-        b = b / 2;
-    }
-    else {
-        a = raw / 1000;
-        b = raw % 1000;
+    Layout *pictures = Pile_Pictures;
+    /* the size is stored as width * 1000 + height, 0 means ask the picture */
+    int32_t size = FIELD(int32_t, pictures->list.names, number * 8 + 4);
+    if (size == 0) {
+        void *picture = BanishedPile_Picture(pictures, number, &slot);
+        VCALL(picture, SURFACE_GET_SIZE, &width, &height);
+        pictures = Pile_Pictures;
+        width /= 2;
+        height /= 2;
+    } else {
+        width = size / 1000;
+        height = size % 1000;
     }
 
-    new_x = param_2 + ((uint32_t)a - stamp_lo);
-    new_y = param_3 + ((uint32_t)b - stamp_hi);
-
-    obj50 = *(uint8_t **)(mgr + 0x50);
-    vt = *(uint32_t **)obj50;
-    slot = key;
-    CALL_THIS(vt[0], obj50, (uint32_t)&slot);
-    mapped = slot;
-
-    vt = *(uint32_t **)mgr;
-    CALL_THIS(vt[2], mgr, mapped, 0xffffffffu);
-
-    arr28 = *(uint32_t **)(mgr + 0x28);
-    arr28[mapped] = 0;
-
-    arr60 = *(uint8_t **)(mgr + 0x60);
-    obj = *(uint8_t **)(arr60 + mapped * 8 + 4);
-    ovt = *(uint32_t **)obj;
-    result = CALL_THIS(ovt[27], obj, new_x, new_y);
-
-    return result != 0;
+    uint32_t picture_x = x + (width - middle_x);
+    uint32_t picture_y = y + (height - middle_y);
+    void *picture = BanishedPile_Picture(pictures, number, &slot);
+    return VCALL(picture, SURFACE_GET_PIXEL_OPACITY, picture_x, picture_y) != 0;
 }

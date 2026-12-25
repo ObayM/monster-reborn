@@ -1,45 +1,40 @@
-#include "../decomp.h"
+#include "../types/net.h"
 
-GAME_FN(0x5bc620, THISCALL, uint32_t, Duel_RunTurn, (uint32_t this_val)) {
-    uint8_t cl = Duel_Phase;
-    uint32_t bVar1 = cl & 1u;
-    uint32_t v = GAME_VAR(uint32_t, ADDR(Duel_Seats));
+/* one step of the turn: first whatever is still going on, then the player's or the computer's own step */
+GAME_FN(0x5bc620, THISCALL, uint32_t, Duel_RunTurn, (uint32_t self)) {
+    uint32_t player = DUEL.phase.player;
+    uint32_t seats = GAME_VAR(uint32_t, ADDR(Duel_Seats));
 
-    if ((v & 0x180u) == 0x80u) {
-        return (v >> 9) & 1u;
-    }
+    if ((seats & 0x180) == 0x80)        /* a replay */
+        return (seats >> 9) & 1;
 
-    if (((cl & 0x10u) != 0 &&
-         (GAME_VAR(uint8_t, ADDR(Pending_Questions)) & 0x20u) != 0) ||
-        (Duel_Terrain & 0x10u) != 0) {
+    if ((DUEL.phase.over_net && NET.other_finished) || DUEL.is_over)
         return 1;
-    }
 
-    if (CALL(Dialog_Run) != 0) return 0;
-    if (CALL(Question_Run) != 0) return 0;
-    if (CALL(Summon_Run) != 0) return 0;
-    if (CALL(Menu_Run) != 0) return 0;
-    if (CALL(Chain_Run) != 0) return 0;
-    if (CALL(Field_Settle) != 0) return 0;
-    if (CALL(Duel_CheckWin) != 0) return 1;
+    if (CALL(Dialog_Run))
+        return 0;
+    if (CALL(Question_Run))
+        return 0;
+    if (CALL(Summon_Run))
+        return 0;
+    if (CALL(Menu_Run))
+        return 0;
+    if (CALL(Chain_Run))
+        return 0;
+    if (CALL(Field_Settle))
+        return 0;
+    if (CALL(Duel_CheckWin))
+        return 1;
 
-    v = GAME_VAR(uint32_t, ADDR(Duel_Seats));
-
-    uint32_t shifted = ((((v & 0xffu) >> 1) & 3u) >> (bVar1 & 31u));
-
-    if ((shifted & 1u) != 0) {
+    seats = GAME_VAR(uint32_t, ADDR(Duel_Seats));
+    if (((seats & 0xff) >> 1 & 3) >> (player & 31) & 1) {
         CALL(Cpu_RunTurn);
         return 0;
     }
-
-    if ((Duel_Phase & 0x10u) != 0) {
-        uint32_t inverted = (~v) & 1u;
-        if (bVar1 == inverted) {
-            CALL_CDECL(AT_Pending_Run);
-            return 0;
-        }
+    if (DUEL.phase.over_net && player == (~seats & 1)) {
+        CALL_CDECL(AT_Pending_Run);
+        return 0;
     }
-
     CALL(Player_RunTurn);
     return 0;
 }

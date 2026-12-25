@@ -1,90 +1,79 @@
 #include "../decomp.h"
 
-/* MSVC CRT qsort core: quicksort with explicit stack, insertion/short sort for <= 8 elements */
-GAME_FN(0x5c3ee9, CDECLCALL, void, Qsort_Sort, (uint32_t base, uint32_t num, uint32_t width, uint32_t comp)) {
-    uint32_t lostk_arr[30];
-    uint32_t histk_arr[30];
-    uint32_t *lostk, *histk;
-    int32_t stkptr;
-    uint32_t lo, hi, loguy, higuy, size;
+/* The C library's qsort: quicksort with an explicit stack, short ranges go to the short sort. */
+GAME_FN(0x5c3ee9, CDECLCALL, void, Qsort_Sort, (uint32_t base, uint32_t count, uint32_t width, uint32_t compare)) {
+    uint32_t low_stack[30];
+    uint32_t high_stack[30];
+    uint32_t *low_top, *high_top;
+    int32_t depth;
+    uint32_t low, high, up, down, size;
 
-    if (num < 2 || width == 0) return;
-    stkptr = 0;
-    hi = base + (num - 1) * width;
-    lo = base;
-    histk = histk_arr;
-    lostk = lostk_arr;
-top:
-    size = (hi - lo) / width + 1;
+    if (count < 2 || width == 0) {
+        return;
+    }
+    depth = 0;
+    high = base + (count - 1) * width;
+    low = base;
+    high_top = high_stack;
+    low_top = low_stack;
+sort_range:
+    size = (high - low) / width + 1;
     if (size > 8) {
-        CALL(Mem_SwapBytes, (size >> 1) * width + lo, lo, width);
-        loguy = lo;
-        higuy = hi + width;
-        for (;;) {
-            loguy += width;
-            if (loguy > hi) break;
-            if ((int32_t)CALL_CDECL(comp, loguy, lo) <= 0) continue;
-            break;
+        CALL(Mem_SwapBytes, (size >> 1) * width + low, low, width);
+        up = low;
+        down = high + width;
+        do {
+            up += width;
+        } while (up <= high && (int32_t)CALL_CDECL(compare, up, low) <= 0);
+        do {
+            down -= width;
+        } while (down > low && (int32_t)CALL_CDECL(compare, down, low) >= 0);
+        while (down >= up) {
+            CALL(Mem_SwapBytes, up, down, width);
+            do {
+                up += width;
+            } while (up <= high && (int32_t)CALL_CDECL(compare, up, low) <= 0);
+            do {
+                down -= width;
+            } while (down > low && (int32_t)CALL_CDECL(compare, down, low) >= 0);
         }
-        for (;;) {
-            higuy -= width;
-            if (higuy <= lo) break;
-            if ((int32_t)CALL_CDECL(comp, higuy, lo) >= 0) continue;
-            break;
-        }
-        for (;;) {
-            if (higuy >= loguy) {
-                CALL(Mem_SwapBytes, loguy, higuy, width);
-                for (;;) {
-                    loguy += width;
-                    if (loguy > hi) break;
-                    if ((int32_t)CALL_CDECL(comp, loguy, lo) <= 0) continue;
-                    break;
-                }
-                for (;;) {
-                    higuy -= width;
-                    if (higuy <= lo) break;
-                    if ((int32_t)CALL_CDECL(comp, higuy, lo) >= 0) continue;
-                    break;
-                }
-                continue;
+        CALL(Mem_SwapBytes, low, down, width);
+
+        if ((int32_t)((down - low) - 1) >= (int32_t)(high - up)) {
+            if (low + width < down) {
+                depth++;
+                *low_top = low;
+                *high_top = down - width;
+                high_top++;
+                low_top++;
             }
-            break;
-        }
-        CALL(Mem_SwapBytes, lo, higuy, width);
-        if ((int32_t)((higuy - lo) - 1) >= (int32_t)(hi - loguy)) {
-            if (lo + width < higuy) {
-                stkptr++;
-                *lostk = lo;
-                *histk = higuy - width;
-                histk++;
-                lostk++;
-            }
-            if (loguy < hi) {
-                lo = loguy;
-                goto top;
+            if (up < high) {
+                low = up;
+                goto sort_range;
             }
         } else {
-            if (loguy < hi) {
-                stkptr++;
-                *lostk = loguy;
-                *histk = hi;
-                histk++;
-                lostk++;
+            if (up < high) {
+                depth++;
+                *low_top = up;
+                *high_top = high;
+                high_top++;
+                low_top++;
             }
-            if (lo + width < higuy) {
-                hi = higuy - width;
-                goto top;
+            if (low + width < down) {
+                high = down - width;
+                goto sort_range;
             }
         }
     } else {
-        CALL(Qsort_ShortSort, lo, hi, width, comp);
+        CALL(Qsort_ShortSort, low, high, width, compare);
     }
-    stkptr--;
-    lostk--;
-    histk--;
-    if (stkptr < 0) return;
-    lo = *lostk;
-    hi = *histk;
-    goto top;
+    depth--;
+    low_top--;
+    high_top--;
+    if (depth < 0) {
+        return;
+    }
+    low = *low_top;
+    high = *high_top;
+    goto sort_range;
 }

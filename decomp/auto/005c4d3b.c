@@ -1,22 +1,21 @@
 #include "../decomp.h"
 
-/* mbstowcs-style internal: converts a multibyte string to wide chars (or counts the length when dest is NULL) */
+/* The C library's mbstowcs: converts to wide characters, or only counts them when dest is NULL. */
 GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, String_Mbstowcs, (uint16_t *dest, const uint8_t *src, uint32_t count)) {
-    uint32_t i = 0;
-    uint32_t r;
     if (dest == NULL) {
         if (Locale_CtypeId == 0) {
             return CALL(Crt_StrLen, src);
         }
-        r = WIN32(MultiByteToWideChar, Locale_CodePage, 9, src, -1, 0, 0);
-        if (r != 0) {
-            return r - 1;
+        uint32_t written = WIN32(MultiByteToWideChar, Locale_CodePage, 9, src, -1, 0, 0);
+        if (written != 0) {
+            return written - 1;
         }
     } else {
         if (count == 0) {
             return 0;
         }
         if (Locale_CtypeId == 0) {
+            uint32_t i = 0;
             do {
                 *dest = (uint16_t)src[i];
                 if (src[i] == 0) {
@@ -27,40 +26,30 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, String_Mbstowcs, (uint16_t *dest, const u
             } while (i < count);
             return i;
         }
-        r = WIN32(MultiByteToWideChar, Locale_CodePage, 9, src, -1, dest, count);
-        if (r != 0) {
-            return r - 1;
+        uint32_t written = WIN32(MultiByteToWideChar, Locale_CodePage, 9, src, -1, dest, count);
+        if (written != 0) {
+            return written - 1;
         }
-        r = WIN32(GetLastError);
-        if (r == 0x7a) {
-            const uint8_t *p = src;
-            uint32_t counter = count - 1;
-            for (;;) {
-                uint8_t c = *p;
-                uint32_t prev;
-                if (c == 0) {
-                    break;
+        /* the buffer is too small: find how many bytes fit and convert only those */
+        if (WIN32(GetLastError) == 0x7a) {
+            const uint8_t *end = src;
+            uint32_t room = count - 1;
+            while (*end != 0) {
+                if (((uint8_t *)Ctype_Table)[(uint32_t)*end * 2 + 1] & 0x80) {
+                    end++;
                 }
-                if (GAME_VAR(uint8_t *, ADDR(Ctype_Table))[(uint32_t)c * 2 + 1] & 0x80) {
-                    p++;
-                }
-                prev = counter;
-                p++;
-                counter--;
-                if (prev == 0) {
+                end++;
+                if (room-- == 0) {
                     break;
                 }
             }
-            r = WIN32(MultiByteToWideChar, Locale_CodePage, 1, src,
-                         (uint32_t)((uintptr_t)p - (uintptr_t)src), dest, count);
-            if (r != 0) {
-                return r;
+            written = WIN32(MultiByteToWideChar, Locale_CodePage, 1, src, (uint32_t)(end - src), dest, count);
+            if (written != 0) {
+                return written;
             }
         }
     }
-    {
-        uint32_t *e = (uint32_t *)CALL(Crt_GetErrnoPtr);
-        *e = 0x2a;
-    }
+    uint32_t *error = (uint32_t *)CALL(Crt_GetErrnoPtr);
+    *error = 0x2a;
     return 0xffffffff;
 }

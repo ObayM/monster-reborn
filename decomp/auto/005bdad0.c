@@ -1,35 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* still waiting for the other player: messages of ours are unanswered, or it's their turn over the network */
 GAME_FN(0x5bdad0, CDECLCALL, uint32_t, Net_IsWaiting, (void)) {
-    int32_t eax;
-    int32_t edx;
-
-    if ((Command_State & 0x4000) != 0) {
+    if (Command_State & 0x4000)
         return 0;
-    }
-
-    {
-        uint8_t al = Duel_Phase;
-        if ((al & 0x10) == 0) {
-            eax = 0;
-        } else {
-            uint8_t cl = (uint8_t)~Duel_Seats;
-            cl ^= al;
-            if ((cl & 0x01) != 0) {
-                eax = 0;
-            } else {
-                eax = 1;
-            }
-        }
-    }
-
-    edx = (int32_t)Pending_Questions;
-    edx = (int32_t)((uint32_t)edx << 7);
-    edx >>= 28;
-    edx += eax;
-
-    if (edx > 0) {
-        return 1;
-    }
-    return 0;
+    int32_t their_turn = DUEL.phase.over_net && DUEL.phase.player != SEATS.viewer;
+    int32_t unanswered = (int32_t)(Pending_Questions << 7) >> 28;   /* NET.unanswered, read with a sign here */
+    return unanswered + their_turn > 0;
 }

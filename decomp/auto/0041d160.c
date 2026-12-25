@@ -1,139 +1,140 @@
 #include "../decomp.h"
 
-/* Looks up a slot by packed id, installs a freshly built object into it via a shared-ref list, then notifies the matching record */
-GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t arg2, uint16_t *arg3)) {
-    uint32_t byval[4];
-    uint8_t *base = (uint8_t *)guest_frame();
-    uint32_t Lp = (uint32_t)(base + 0x14);
-    uint16_t v0 = *arg3;
-    uint32_t p, esi, vtL;
+/* Builds the card view for a newly filled spot and links its shared reference into the hand or table,
+ * then updates the pile's own view when the spot belongs to a pile. */
+GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t card_id, uint16_t *spot)) {
+    uint32_t node_words[4];
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t ref_addr = (uint32_t)(frame + 0x14);
+    uint16_t spot_word = *spot;
+    uint32_t allocation, view, vtbl;
 
-    FIELD(uint16_t, base, 0x10) = v0;
-    FIELD(uint32_t, base, 0x18) = 0;
-    FIELD(uint32_t, base, 0x14) = ADDR(CardViewRef_Vtable);
-    FIELD(uint32_t, base, 0x20) = 0;
-    FIELD(uint32_t, base, 0x1c) = 0;
+    FIELD(uint16_t, frame, 0x10) = spot_word;
+    FIELD(uint32_t, frame, 0x18) = 0;
+    FIELD(uint32_t, frame, 0x14) = ADDR(CardViewRef_Vtable);
+    FIELD(uint32_t, frame, 0x20) = 0;
+    FIELD(uint32_t, frame, 0x1c) = 0;
 
-    p = CALL(Mem_Alloc, 0xb8);
-    FIELD(uint32_t, base, 0x38) = p;
+    allocation = CALL(Mem_Alloc, 0xb8);
+    FIELD(uint32_t, frame, 0x38) = allocation;
 
-    if (p == 0) {
-        esi = 0;
+    if (allocation == 0) {
+        view = 0;
     } else {
-        esi = CALL(CardView_Construct, p, arg2);
+        view = CALL(CardView_Construct, allocation, card_id);
     }
 
-    vtL = FIELD(uint32_t, base, 0x14);
-    CALL_THIS(FIELD(uint32_t, (void *)vtL, 4), Lp);
+    vtbl = FIELD(uint32_t, frame, 0x14);
+    CALL_THIS(FIELD(uint32_t, (void *)vtbl, 4), ref_addr);
 
-    if (esi != 0) {
-        FIELD(uint32_t, base, 0x18) = esi;
-        FIELD(uint32_t, base, 0x20) = Lp;
-        FIELD(uint32_t, base, 0x1c) = Lp;
+    if (view != 0) {
+        FIELD(uint32_t, frame, 0x18) = view;
+        FIELD(uint32_t, frame, 0x20) = ref_addr;
+        FIELD(uint32_t, frame, 0x1c) = ref_addr;
     }
 
-    if ((v0 & 0x3e) == 0x16) {
-        uint8_t *T = (uint8_t *)byval;
-        uint32_t Tp = (uint32_t)T;
-        uint32_t lc;
+    if ((spot_word & 0x3e) == 0x16) {
+        uint8_t *node_bytes = (uint8_t *)node_words;
+        uint32_t node_addr = (uint32_t)node_bytes;
+        uint32_t last_ref;
 
-        FIELD(uint32_t, base, 0x38) = Tp;
-        FIELD(uint32_t, T, 0) = ADDR(CardViewRef_Vtable);
+        FIELD(uint32_t, frame, 0x38) = node_addr;
+        FIELD(uint32_t, node_bytes, 0) = ADDR(CardViewRef_Vtable);
 
-        if (FIELD(uint32_t, base, 0x1c) != 0) {
-            FIELD(uint32_t, T, 8) = Lp;
-            FIELD(uint32_t, T, 0xc) = FIELD(uint32_t, base, 0x20);
-            lc = FIELD(uint32_t, base, 0x20);
-            FIELD(uint32_t, (void *)lc, 8) = Tp;
-            FIELD(uint32_t, base, 0x20) = Tp;
+        if (FIELD(uint32_t, frame, 0x1c) != 0) {
+            FIELD(uint32_t, node_bytes, 8) = ref_addr;
+            FIELD(uint32_t, node_bytes, 0xc) = FIELD(uint32_t, frame, 0x20);
+            last_ref = FIELD(uint32_t, frame, 0x20);
+            FIELD(uint32_t, (void *)last_ref, 8) = node_addr;
+            FIELD(uint32_t, frame, 0x20) = node_addr;
         } else {
-            FIELD(uint32_t, T, 8) = 0;
-            FIELD(uint32_t, T, 0xc) = 0;
+            FIELD(uint32_t, node_bytes, 8) = 0;
+            FIELD(uint32_t, node_bytes, 0xc) = 0;
         }
 
-        FIELD(uint32_t, T, 4) = FIELD(uint32_t, base, 0x18);
+        FIELD(uint32_t, node_bytes, 4) = FIELD(uint32_t, frame, 0x18);
 
         CALL(Vector_PushCardView,
-                  self + ((uint32_t)(FIELD(uint16_t, base, 0x10) & 1) * 0x460u),
-                  FIELD(uint32_t, T, 0),
-                  FIELD(uint32_t, T, 4),
-                  FIELD(uint32_t, T, 8),
-                  FIELD(uint32_t, T, 0xc));
+             self + ((uint32_t)(FIELD(uint16_t, frame, 0x10) & 1) * 0x460u),
+             FIELD(uint32_t, node_bytes, 0),
+             FIELD(uint32_t, node_bytes, 4),
+             FIELD(uint32_t, node_bytes, 8),
+             FIELD(uint32_t, node_bytes, 0xc));
         CALL(CardViews_RenumberHands, self);
     } else {
-        uint16_t sel = (uint16_t)(v0 & 0x3e);
-        uint32_t idx, parity, s, w, rec;
+        uint16_t place_bits = (uint16_t)(spot_word & 0x3e);
+        uint32_t slot_index, player, slot_addr, packed_spot, pile;
 
-        if (sel < 0x14) {
-            idx = ((uint32_t)(v0 >> 6) & 0xffu) + ((uint32_t)(v0 >> 1) & 0x1fu);
+        if (place_bits < 0x14) {
+            slot_index = ((uint32_t)(spot_word >> 6) & 0xffu) + ((uint32_t)(spot_word >> 1) & 0x1fu);
         } else {
-            idx = (uint32_t)(v0 >> 1) & 0x1fu;
+            slot_index = (uint32_t)(spot_word >> 1) & 0x1fu;
         }
 
-        parity = (uint32_t)(v0 & 1);
-        s = self + ((idx + 70u * parity + 1u) << 4);
+        player = (uint32_t)(spot_word & 1);
+        slot_addr = self + ((slot_index + 70u * player + 1u) << 4);
 
-        if (s != Lp) {
-            uint32_t vts = FIELD(uint32_t, (void *)s, 0);
-            CALL_THIS(FIELD(uint32_t, (void *)vts, 4), s);
+        if (slot_addr != ref_addr) {
+            uint32_t slot_vtbl = FIELD(uint32_t, (void *)slot_addr, 0);
+            CALL_THIS(FIELD(uint32_t, (void *)slot_vtbl, 4), slot_addr);
 
-            if (FIELD(uint32_t, base, 0x1c) != 0) {
-                uint32_t lc;
-                FIELD(uint32_t, (void *)s, 8) = Lp;
-                FIELD(uint32_t, (void *)s, 0xc) = FIELD(uint32_t, base, 0x20);
-                lc = FIELD(uint32_t, base, 0x20);
-                FIELD(uint32_t, (void *)lc, 8) = s;
-                FIELD(uint32_t, base, 0x20) = s;
+            if (FIELD(uint32_t, frame, 0x1c) != 0) {
+                uint32_t last_ref;
+                FIELD(uint32_t, (void *)slot_addr, 8) = ref_addr;
+                FIELD(uint32_t, (void *)slot_addr, 0xc) = FIELD(uint32_t, frame, 0x20);
+                last_ref = FIELD(uint32_t, frame, 0x20);
+                FIELD(uint32_t, (void *)last_ref, 8) = slot_addr;
+                FIELD(uint32_t, frame, 0x20) = slot_addr;
             }
-            FIELD(uint32_t, (void *)s, 4) = FIELD(uint32_t, base, 0x18);
+            FIELD(uint32_t, (void *)slot_addr, 4) = FIELD(uint32_t, frame, 0x18);
         }
 
-        w = FIELD(uint16_t, base, 0x10);
-        rec = CALL(CardViews_GetPile, w & 1u, (w >> 1) & 0x1fu);
+        packed_spot = FIELD(uint16_t, frame, 0x10);
+        pile = CALL(CardViews_GetPile, packed_spot & 1u, (packed_spot >> 1) & 0x1fu);
 
-        if (rec != 0) {
-            uint32_t rptr = CALL(CardView_GetSpot, rec, (uint32_t)(base + 0x38));
-            uint32_t vt0, w2, b;
+        if (pile != 0) {
+            uint32_t pile_spot = CALL(CardView_GetSpot, pile, (uint32_t)(frame + 0x38));
+            uint32_t pile_vtbl, pile_spot_word, pile_place;
 
-            FIELD(uint16_t, base, 0x10) = FIELD(uint16_t, (void *)rptr, 0);
+            FIELD(uint16_t, frame, 0x10) = FIELD(uint16_t, (void *)pile_spot, 0);
 
-            vt0 = FIELD(uint32_t, (void *)rec, 0);
-            CALL_THIS(FIELD(uint32_t, (void *)vt0, 0x1c), rec);
+            pile_vtbl = FIELD(uint32_t, (void *)pile, 0);
+            CALL_THIS(FIELD(uint32_t, (void *)pile_vtbl, 0x1c), pile);
 
-            w2 = FIELD(uint16_t, base, 0x10);
-            b = (w2 >> 1) & 0x1fu;
-            if (b >= 0x0cu && b <= 0x0fu) {
-                uint32_t vt = FIELD(uint32_t, (void *)rec, 0);
-                uint32_t rptr2 = CALL(CardView_GetSpot, rec, (uint32_t)(base + 0x38));
-                uint32_t c = ((uint32_t)FIELD(uint16_t, (void *)rptr2, 0) >> 6) & 0xffu;
-                uint32_t res = CALL(Card_IdAt, w2 & 1u, (w2 >> 1) & 0x1fu, c);
-                CALL_THIS(FIELD(uint32_t, (void *)vt, 0x10), rec, res & 0xffffu);
+            pile_spot_word = FIELD(uint16_t, frame, 0x10);
+            pile_place = (pile_spot_word >> 1) & 0x1fu;
+            if (pile_place >= 0x0cu && pile_place <= 0x0fu) {
+                uint32_t pile_vtbl_again = FIELD(uint32_t, (void *)pile, 0);
+                uint32_t top_spot = CALL(CardView_GetSpot, pile, (uint32_t)(frame + 0x38));
+                uint32_t top_index = ((uint32_t)FIELD(uint16_t, (void *)top_spot, 0) >> 6) & 0xffu;
+                uint32_t top_card = CALL(Card_IdAt, pile_spot_word & 1u, (pile_spot_word >> 1) & 0x1fu, top_index);
+                CALL_THIS(FIELD(uint32_t, (void *)pile_vtbl_again, 0x10), pile, top_card & 0xffffu);
             }
         }
     }
 
     {
-        uint32_t obj = FIELD(uint32_t, base, 0x18);
-        uint32_t e;
+        uint32_t made_view = FIELD(uint32_t, frame, 0x18);
+        uint32_t next_ref;
 
-        CALL(CardView_MoveTo, obj, (uint32_t)(base + 0x10));
-        CALL(CardView_SnapToSpot, obj);
+        CALL(CardView_MoveTo, made_view, (uint32_t)(frame + 0x10));
+        CALL(CardView_SnapToSpot, made_view);
 
-        FIELD(uint32_t, base, 0x14) = ADDR(CardViewRef_Vtable);
-        e = FIELD(uint32_t, base, 0x1c);
+        FIELD(uint32_t, frame, 0x14) = ADDR(CardViewRef_Vtable);
+        next_ref = FIELD(uint32_t, frame, 0x1c);
 
-        if (e != 0) {
-            if (e == Lp) {
-                uint32_t o2 = FIELD(uint32_t, base, 0x18);
-                if (o2 != 0) {
-                    uint32_t vto = FIELD(uint32_t, (void *)o2, 0);
-                    CALL_THIS(FIELD(uint32_t, (void *)vto, 0), o2, 1);
+        if (next_ref != 0) {
+            if (next_ref == ref_addr) {
+                uint32_t owned_view = FIELD(uint32_t, frame, 0x18);
+                if (owned_view != 0) {
+                    uint32_t view_vtbl = FIELD(uint32_t, (void *)owned_view, 0);
+                    CALL_THIS(FIELD(uint32_t, (void *)view_vtbl, 0), owned_view, 1);
                 }
             } else {
-                uint32_t lc;
-                FIELD(uint32_t, (void *)e, 0xc) = FIELD(uint32_t, base, 0x20);
-                lc = FIELD(uint32_t, base, 0x20);
-                FIELD(uint32_t, (void *)lc, 8) = FIELD(uint32_t, base, 0x1c);
+                uint32_t last_ref;
+                FIELD(uint32_t, (void *)next_ref, 0xc) = FIELD(uint32_t, frame, 0x20);
+                last_ref = FIELD(uint32_t, frame, 0x20);
+                FIELD(uint32_t, (void *)last_ref, 8) = FIELD(uint32_t, frame, 0x1c);
             }
         }
     }

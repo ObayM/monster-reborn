@@ -1,67 +1,44 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
-/* Checks a member string length, conditionally validates and releases an object, copies the member string, and invokes a virtual method with the copy */
-typedef struct Obj55e9b0 Obj55e9b0;
-struct Obj55e9b0 {
-    uint32_t *vtbl;      /* 0x00 */
-    uint32_t field4;     /* 0x04 */
-    uint8_t  str_alloc;  /* 0x08 */
-    uint8_t  pad[3];     /* 0x09 */
-    uint32_t str_ptr;    /* 0x0c */
-    uint32_t str_len;    /* 0x10 */
-    uint32_t str_res;    /* 0x14 */
-};
-_Static_assert(offsetof(Obj55e9b0, vtbl) == 0x00, "vtbl");
-_Static_assert(offsetof(Obj55e9b0, field4) == 0x04, "field4");
-_Static_assert(offsetof(Obj55e9b0, str_len) == 0x10, "str_len");
-
-GAME_FN(0x55e9b0, THISCALL, uint32_t, Sound_ReloadIfLost, (Obj55e9b0 *self)) {
-    if (self->str_len != 0) {
-        uint32_t obj = self->field4;
-        if (obj == 0) return 1;
-        uint32_t flag = 0;
-        uint32_t vtbl = *(uint32_t *)obj;
-        uint32_t fn = *(uint32_t *)(vtbl + 0x24);
-        CALL_STD(fn, obj, (uint32_t)&flag);
-        if ((flag & 2) == 0) return 0;
+/* If the sound buffer is gone or lost, releases it and loads the sound again from its name */
+GAME_FN(0x55e9b0, THISCALL, uint32_t, Sound_ReloadIfLost, (Sound *self)) {
+    if (self->name.length != 0) {
+        uint32_t buffer = self->buffer;
+        if (buffer == 0) return 1;
+        uint32_t status = 0;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x24), buffer, (uint32_t)&status);
+        if ((status & 2) == 0) return 0;
     }
 
-    if (self->field4 != 0) {
-        uint32_t obj = self->field4;
-        uint32_t vtbl = *(uint32_t *)obj;
-        uint32_t fn = *(uint32_t *)(vtbl + 8);
-        CALL_STD(fn, obj);
-        self->field4 = 0;
+    if (self->buffer != 0) {
+        uint32_t buffer = self->buffer;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 8), buffer);
+        self->buffer = 0;
     }
 
-    uint8_t alloc = ORIG_STACK(uint8_t, 0xb);
-    uint32_t A[4];
-    A[1] = 0;
-    A[0] = (uint32_t)alloc;
-    A[2] = 0;
-    A[3] = 0;
-    CALL(String_AssignSub, (uint32_t)A, (uint32_t)self + 8, 0, String_NoPosition);
+    /* two strings as four words each, the second one is passed to Load by value */
+    uint32_t name[4];
+    uint32_t argument[4];
+    uint8_t allocator = ORIG_STACK(uint8_t, 0xb);
+    name[1] = 0;
+    name[0] = allocator;
+    name[2] = 0;
+    name[3] = 0;
+    CALL(String_AssignSub, name, (uint32_t)self + 8, 0, String_NoPosition);
 
-    uint8_t a0 = ((uint8_t *)A)[0];
-    uint32_t B[4];
-    B[0] = (uint32_t)a0;
-    B[1] = 0;
-    B[2] = 0;
-    B[3] = 0;
-    CALL(String_AssignSub, (uint32_t)B, (uint32_t)A, 0, String_NoPosition);
+    argument[0] = *(uint8_t *)name;
+    argument[1] = 0;
+    argument[2] = 0;
+    argument[3] = 0;
+    CALL(String_AssignSub, argument, name, 0, String_NoPosition);
 
-    uint32_t fn44 = self->vtbl[0x44 / 4];
-    uint32_t ret = CALL_THIS(fn44, (uint32_t)self, B[0], B[1], B[2], B[3]);
-
-    uint32_t ptr = A[1];
-    if (ptr != 0) {
-        uint8_t *refp = (uint8_t *)(ptr - 1);
-        uint8_t ref = *refp;
-        if (ref != 0 && ref != 0xff) {
-            *refp = (uint8_t)(ref - 1);
-        } else {
-            CALL(Mem_Free, ptr - 1);
-        }
+    uint32_t result = VCALL(self, SOUND_LOAD, argument[0], argument[1], argument[2], argument[3]);
+    if (name[1]) {
+        uint8_t *users = (uint8_t *)name[1] - 1;
+        if (*users != 0 && *users != 0xff)
+            --*users;
+        else
+            CALL(Mem_Free, users);
     }
-    return ret;
+    return result;
 }

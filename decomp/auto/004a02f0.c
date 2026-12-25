@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-static uint32_t asr1_4a02f0(uint32_t x) {
-    return (x >> 1) | (x & 0x80000000u);
+static uint32_t asr1(uint32_t value) {
+    return (value >> 1) | (value & 0x80000000u);
 }
 
-static uint32_t asr16_4a02f0(uint32_t x) {
-    return (x >> 16) | ((x & 0x80000000u) ? 0xffff0000u : 0u);
+static uint32_t asr16(uint32_t value) {
+    return (value >> 16) | ((value & 0x80000000u) ? 0xffff0000u : 0u);
 }
 
 /* Scaled and turned around an anchor. */
@@ -61,8 +61,8 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
             yoff = scaledH;
             break;
         case 4:
-            xoff = asr1_4a02f0(scaledW);
-            yoff = asr1_4a02f0(scaledH);
+            xoff = asr1(scaledW);
+            yoff = asr1(scaledH);
             break;
         default:
             xoff = FIELD(uint32_t, fr, 0x44);
@@ -83,7 +83,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
             x2 = scaledW + baseX;
             FIELD(uint32_t, fr, 0x2c) = baseX;
 
-            initFlag = Canvas_CosinesBReady;
+            initFlag = GAME_VAR(uint8_t, 0x5f3533);
             FIELD(uint32_t, fr, 0x30) = y2;
             FIELD(uint32_t, fr, 0x38) = y2;
             centerY = yoff + baseY;
@@ -93,7 +93,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
             FIELD(uint32_t, fr, 0x34) = x2;
 
             if ((initFlag & 1u) == 0) {
-                Canvas_CosinesBReady = (uint8_t)(initFlag | 1u);
+                GAME_VAR(uint8_t, 0x5f3533) = (uint8_t)(initFlag | 1u);
                 CALL(Cosines_Init, 0x5f3532);
                 CALL(Exit_Register, AT_Canvas_DoNothing1);
             }
@@ -132,7 +132,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
 
                         rx = cosv * dx - sinCur * dy;
                         sinv = FIELD(uint32_t, fr, 0x48);
-                        rx = asr16_4a02f0(rx);
+                        rx = asr16(rx);
                         rx += centerX;
                         p[-1] = rx;
 
@@ -140,7 +140,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
                         p += 2;
                         ry += sinv * dx;
                         cnt = FIELD(uint32_t, fr, 0x58);
-                        ry = asr16_4a02f0(ry);
+                        ry = asr16(ry);
                         ry += centerY;
                         cnt--;
                         p[-2] = ry;

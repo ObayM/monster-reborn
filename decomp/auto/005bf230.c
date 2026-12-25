@@ -1,31 +1,28 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t loc[7];
-    uint32_t obj = (uint32_t)Mouse_Object;
-    uint32_t fn = *(uint32_t *)(*(uint32_t *)obj + 4);
-    uint64_t r;
-    uint32_t lo, hi;
+/* moves the pointer to where a place on the table is drawn */
+GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t player, uint32_t place, uint32_t index)) {
+    uint32_t slots[7];      /* the glide object, the mouse's position, a zone's position, the hand's offset */
+    uint32_t mouse = (uint32_t)Mouse_Object;
+    uint32_t get_position = FIELD(uint32_t, FIELD(uint32_t, mouse, 0), 4);
+    uint64_t pos;
 
-    loc[0] = Pointer_Object;
-    CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&loc[2], (uint32_t)(uintptr_t)&loc[1]);
+    slots[0] = Pointer_Object;
+    CALL_THIS(get_position, mouse, &slots[2], &slots[1]);
 
-    if (p2 - 0xb > 3) {
-        r = CALL64(Place_GetScreenPos, p1, p2, p3);
-    } else if (p2 == 0xb) {
-        uint32_t *q;
-        r = CALL64(Place_GetZonePos, p1, p2, p3);
-        lo = (uint32_t)r;
-        hi = (uint32_t)(r >> 32);
-        loc[3] = lo;
-        q = (uint32_t *)(uintptr_t)CALL_THIS(AT_Cursor_GetHandOffset, self, (uint32_t)(uintptr_t)&loc[5], p1);
-        return CALL_THIS(AT_PointerGlide_StartIfKeysUsed, loc[0], q[0] + lo, hi + q[1]);
-    } else if (p2 == 0xd) {
-        r = CALL64(Place_GetScreenPos, p1, p2, 0);
+    if (place - PLACE_HAND > 3) {
+        pos = CALL64(Place_GetScreenPos, player, place, index);
+    } else if (place == PLACE_HAND) {
+        pos = CALL64(Place_GetZonePos, player, place, index);
+        uint32_t x = (uint32_t)pos;
+        uint32_t y = (uint32_t)(pos >> 32);
+        slots[3] = x;
+        uint32_t *offset = (uint32_t *)CALL_THIS(AT_Cursor_GetHandOffset, self, &slots[5], player);
+        return CALL_THIS(AT_PointerGlide_StartIfKeysUsed, slots[0], offset[0] + x, y + offset[1]);
+    } else if (place == PLACE_DECK) {
+        pos = CALL64(Place_GetScreenPos, player, place, 0);
     } else {
-        r = CALL64(Place_GetScreenPos, p1, p2, 1);
+        pos = CALL64(Place_GetScreenPos, player, place, 1);
     }
-    lo = (uint32_t)r;
-    hi = (uint32_t)(r >> 32);
-    return CALL_THIS(AT_PointerGlide_StartIfKeysUsed, loc[0], lo, hi);
+    return CALL_THIS(AT_PointerGlide_StartIfKeysUsed, slots[0], (uint32_t)pos, (uint32_t)(pos >> 32));
 }

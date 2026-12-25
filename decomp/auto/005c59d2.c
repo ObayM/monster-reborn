@@ -1,60 +1,48 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
-/* fread: read count*size bytes from a FILE stream into a buffer (MSVC CRT _fread_lk) */
-GAME_FN(0x5c59d2, CDECLCALL, uint32_t, Crt_FReadLocked, (uint8_t *buf, uint32_t size, uint32_t count, uint32_t *stream)) {
+/* The C library's fread without the stream lock. */
+GAME_FN(0x5c59d2, CDECLCALL, uint32_t, Crt_FReadLocked,
+        (uint8_t *dest, uint32_t size, uint32_t count, CrtFile *file)) {
     uint32_t total = size * count;
-    uint32_t remaining;
-    uint32_t bufsize;
-    uint8_t *dst = buf;
-    uint32_t *s = stream;
-
     if (total == 0) {
         return 0;
     }
-    remaining = total;
-    if (*(uint16_t *)&s[3] & 0x10c) {
-        bufsize = s[6];
-    } else {
-        bufsize = 0x1000;
-    }
+    uint32_t remaining = total;
+    uint32_t buffer_size = (*(uint16_t *)&file->flags & 0x10c) ? file->buffer_size : 0x1000;
     do {
-        uint32_t cnt;
-        if ((*(uint16_t *)&s[3] & 0x10c) && (cnt = s[1]) != 0) {
-            uint32_t n = remaining;
-            if (!(remaining < cnt)) {
-                n = cnt;
-            }
-            CALL(Memory_MoveBlock, dst, s[0], n);
+        uint32_t left;
+        if ((*(uint16_t *)&file->flags & 0x10c) && (left = file->count) != 0) {
+            uint32_t n = remaining < left ? remaining : left;
+            CALL(Memory_MoveBlock, dest, file->next, n);
             remaining -= n;
-            s[1] -= n;
-            s[0] += n;
-            dst += n;
-        } else if (remaining < bufsize) {
-            int32_t c = (int32_t)CALL(Crt_Filbuf, s);
+            file->count -= n;
+            file->next += n;
+            dest += n;
+        } else if (remaining < buffer_size) {
+            int32_t c = (int32_t)CALL(Crt_Filbuf, file);
             if (c == -1) {
                 return (total - remaining) / size;
             }
-            *dst = (uint8_t)c;
-            bufsize = s[6];
-            dst++;
+            *dest = (uint8_t)c;
+            buffer_size = file->buffer_size;
+            dest++;
             remaining--;
         } else {
             uint32_t n = remaining;
-            int32_t r;
-            if (bufsize != 0) {
-                n = remaining - (remaining % bufsize);
+            if (buffer_size != 0) {
+                n = remaining - (remaining % buffer_size);
             }
-            r = (int32_t)CALL(Crt_ReadLocked, s[4], dst, n);
-            if (r == 0) {
-                s[3] |= 0x10;
+            int32_t got = (int32_t)CALL(Crt_ReadLocked, file->fd, dest, n);
+            if (got == 0) {
+                file->flags |= 0x10;
                 return (total - remaining) / size;
             }
-            if (r == -1) {
-                s[3] |= 0x20;
+            if (got == -1) {
+                file->flags |= 0x20;
                 return (total - remaining) / size;
             }
-            remaining -= (uint32_t)r;
-            dst += r;
+            remaining -= (uint32_t)got;
+            dest += got;
         }
     } while (remaining != 0);
     return count;

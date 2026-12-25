@@ -1,7 +1,16 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* Loads a resource/stream through this+0x34 helper, creates a player-like object via vtable calls, stores it at +0x30 and initialises state; returns 0 ok, 2 on load failure, 3 if no object */
-GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
+/* length of a NUL terminated text */
+static uint32_t Text_Length(const char *text)
+{
+    uint32_t len = 0;
+    while (text[len] != 0) len++;
+    return len;
+}
+
+/* closes the old reader and opens self->path through the music factory; 0 ok, 2 for an empty path,
+ * 3 when the factory returns no reader */
+GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (Music *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *ref = (uint32_t *)(frame + 0x14);
     uint32_t *str = (uint32_t *)(frame + 0x24);
@@ -11,25 +20,21 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
     uint32_t len, r, sub, vt, obj, ptr;
 
     p = (const char *)ADDR(String_Blank);
-    len = 0;
-    while (p[len]) len++;
-    r = CALL(String_CompareSub, self + 0x34, 0, FIELD(uint32_t, self, 0x3c), ADDR(String_Blank), len);
-    if (r == 0 || FIELD(uint32_t, self, 0x3c) == 0) {
+    len = Text_Length(p);
+    r = CALL(String_CompareSub, &self->path, 0, self->path.length, ADDR(String_Blank), len);
+    if (r == 0 || self->path.length == 0) {
         return 2;
     }
 
-    sub = FIELD(uint32_t, FIELD(uint32_t, self, 0x10), 4) + self + 0x10;
+    sub = FIELD(uint32_t, self->vbtable, 4) + (uint32_t)self + 0x10;
     vt = FIELD(uint32_t, sub, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0x30), sub);
+    CALL_THIS(FIELD(uint32_t, vt, MUSIC_CLOSE), sub);
 
-    p = (const char *)FIELD(uint32_t, self, 0x38);
-    if (p == 0) p = (const char *)ADDR(String_Empty);
-
+    p = String_Text(&self->path);
     frame[0x24] = ORIG_STACK(uint8_t, 0x13);
     CALL(String_Tidy, str_addr, 0);
 
-    len = 0;
-    while (p[len]) len++;
+    len = Text_Length(p);
     if ((uint8_t)CALL(String_Reserve, str_addr, len, 1) != 0) {
         uint8_t *d = (uint8_t *)str[1];
         uint32_t i;
@@ -38,12 +43,12 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
         ((uint8_t *)str[1])[len] = 0;
     }
 
-    sub = FIELD(uint32_t, FIELD(uint32_t, self, 0x10), 4) + self + 0x10;
+    sub = FIELD(uint32_t, self->vbtable, 4) + (uint32_t)self + 0x10;
     vt = FIELD(uint32_t, sub, 0);
-    r = CALL_THIS(FIELD(uint32_t, vt, 0x38), sub, ref_addr);
+    r = CALL_THIS(FIELD(uint32_t, vt, MUSIC_GET_FACTORY), sub, ref_addr);
     obj = FIELD(uint32_t, r, 4);
     vt = FIELD(uint32_t, obj, 0);
-    FIELD(uint32_t, self, 0x30) = CALL_THIS(FIELD(uint32_t, vt, 4), obj, str_addr);
+    self->reader = CALL_THIS(FIELD(uint32_t, vt, 4), obj, str_addr);
 
     ref[0] = ADDR(AudioFactoryRef_Vtable);
     if (ref[2] != 0) {
@@ -71,7 +76,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
         }
     }
 
-    obj = FIELD(uint32_t, self, 0x30);
+    obj = self->reader;
     str[1] = 0;
     str[2] = 0;
     str[3] = 0;
@@ -80,15 +85,15 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
     }
 
     vt = FIELD(uint32_t, obj, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0x1c), obj, (uint32_t)FIELD(uint8_t, self, 0x15));
-    obj = FIELD(uint32_t, self, 0x30);
+    CALL_THIS(FIELD(uint32_t, vt, 0x1c), obj, (uint32_t)self->looping);
+    obj = self->reader;
     vt = FIELD(uint32_t, obj, 0);
     r = CALL_THIS(FIELD(uint32_t, vt, 0x24), obj);
-    FIELD(uint32_t, self, 0x64) = r;
+    self->total_size = r;
     if (r == 0) {
-        FIELD(uint32_t, self, 0x64) = 0xfffffffe;
+        self->total_size = 0xfffffffe;
     }
-    FIELD(uint32_t, self, 0x5c) = 0;
-    FIELD(uint8_t, self, 0x16) = 1;
+    self->bytes_played = 0;
+    self->opened = 1;
     return 0;
 }

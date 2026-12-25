@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
 /* Clipped rectangle fill/blit dispatcher for the surface's current pixel mode. */
-GAME_FN(0x4cc3d0, THISCALL, uint32_t, Surface_Mosaic, (uint8_t *self, int32_t param_2, int32_t param_3)) {
-    if (param_2 == 0) {
+GAME_FN(0x4cc3d0, THISCALL, uint32_t, Surface_Mosaic, (Surface *self, int32_t step, int32_t *rect)) {
+    if (step == 0) {
         return 1;
     }
     if (CALL(Surface_Lock, self) != 0) {
@@ -11,71 +11,70 @@ GAME_FN(0x4cc3d0, THISCALL, uint32_t, Surface_Mosaic, (uint8_t *self, int32_t pa
 
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    switch (*(int32_t *)(self + 0x74)) {
-    case 3:
-    case 4: {
-        int32_t *rectOut = (int32_t *)(frame + 0x5c);
-        uint32_t rp = CALL(Canvas_ClipRect, self + 0x0c, rectOut,
-                                (void *)(uintptr_t)(uint32_t)param_3);
-        int32_t *r = (int32_t *)(uintptr_t)rp;
-        int32_t x1 = r[0];
-        int32_t y1 = r[1];
-        int32_t x2 = r[2];
-        int32_t y2 = r[3];
-        int32_t stride = *(int32_t *)(self + 0x14);
-        uint32_t base = *(uint32_t *)(self + 0x10);
+    switch (self->format) {
+    case PIXELS_565:
+    case PIXELS_555: {
+        int32_t *out_rect = (int32_t *)(frame + 0x5c);
+        int32_t *bounds = (int32_t *)(uintptr_t)CALL(Canvas_ClipRect, (uint8_t *)self + 0x0c,
+                                                    out_rect, rect);
+        int32_t left = bounds[0];
+        int32_t top = bounds[1];
+        int32_t right = bounds[2];
+        int32_t bottom = bounds[3];
+        int32_t pitch = self->pitch;
+        uint8_t *pixels = self->pixels;
 
-        if (y1 < y2) {
-            uint32_t rowOff = (uint32_t)y1 * (uint32_t)stride;
-            uint32_t rowAdv = (uint32_t)stride * (uint32_t)param_2;
-            int32_t negStep = (int32_t)(0u - (uint32_t)param_2);
-            int32_t remH = (int32_t)((uint32_t)y2 - (uint32_t)y1);
-            int32_t curY = y1;
-            uint32_t step2 = (uint32_t)param_2 * 2u;
+        if (top < bottom) {
+            uint32_t row_off = (uint32_t)top * (uint32_t)pitch;
+            uint32_t row_adv = (uint32_t)pitch * (uint32_t)step;
+            int32_t neg_step = (int32_t)(0u - (uint32_t)step);
+            int32_t rem_h = (int32_t)((uint32_t)bottom - (uint32_t)top);
+            int32_t y = top;
+            uint32_t step2 = (uint32_t)step * 2u;
 
             for (;;) {
-                int32_t yNext = (int32_t)((uint32_t)curY + (uint32_t)param_2);
-                int32_t h = (yNext > y2) ? remH : param_2;
+                int32_t y_next = (int32_t)((uint32_t)y + (uint32_t)step);
+                int32_t block_h = (y_next > bottom) ? rem_h : step;
 
-                if (x1 < x2) {
-                    int32_t remW = (int32_t)((uint32_t)x2 - (uint32_t)x1);
-                    uint32_t ptr = base + rowOff + (uint32_t)x1 * 2u;
-                    int32_t curX = x1;
+                if (left < right) {
+                    int32_t rem_w = (int32_t)((uint32_t)right - (uint32_t)left);
+                    uint32_t ptr = (uintptr_t)pixels + row_off + (uint32_t)left * 2u;
+                    int32_t x = left;
 
                     for (;;) {
-                        int32_t xNext = (int32_t)((uint32_t)curX + (uint32_t)param_2);
-                        int32_t w = (xNext > x2) ? remW : param_2;
-                        uint16_t val = *(volatile uint16_t *)(uintptr_t)ptr;
+                        int32_t x_next = (int32_t)((uint32_t)x + (uint32_t)step);
+                        int32_t block_w = (x_next > right) ? rem_w : step;
+                        uint16_t value = *(volatile uint16_t *)(uintptr_t)ptr;
 
-                        if (h > 0) {
-                            uint32_t rowPtr = ptr;
-                            int32_t rcnt = h;
+                        if (block_h > 0) {
+                            uint32_t row_ptr = ptr;
+                            int32_t rows = block_h;
                             do {
-                                uint32_t p = rowPtr;
-                                if (w > 0) {
-                                    int32_t ccnt = w;
+                                uint32_t p = row_ptr;
+                                if (block_w > 0) {
+                                    int32_t cols = block_w;
                                     do {
-                                        *(volatile uint16_t *)(uintptr_t)p = val;
+                                        *(volatile uint16_t *)(uintptr_t)p = value;
                                         p += 2u;
-                                    } while (--ccnt != 0);
+                                    } while (--cols != 0);
                                 }
-                                rowPtr = (uint32_t)((uint32_t)rowPtr + (uint32_t)stride);
-                            } while (--rcnt != 0);
+                                row_ptr = (uint32_t)((uint32_t)row_ptr + (uint32_t)pitch);
+                            } while (--rows != 0);
                         }
 
-                        curX = xNext;
-                        remW = (int32_t)((uint32_t)remW + (uint32_t)negStep);
+                        x = x_next;
+                        rem_w = (int32_t)((uint32_t)rem_w + (uint32_t)neg_step);
                         ptr = (uint32_t)((uint32_t)ptr + step2);
-                        if (!(curX < x2)) {
+                        if (!(x < right)) {
                             break;
                         }
                     }
                 }
 
-                curY = yNext;
-                remH = (int32_t)((uint32_t)remH + (uint32_t)negStep);
-                rowOff = (uint32_t)((uint32_t)rowOff + rowAdv);
-                if (!(curY < y2)) {
+                y = y_next;
+                rem_h = (int32_t)((uint32_t)rem_h + (uint32_t)neg_step);
+                row_off = (uint32_t)((uint32_t)row_off + row_adv);
+                if (!(y < bottom)) {
                     break;
                 }
             }
@@ -83,71 +82,70 @@ GAME_FN(0x4cc3d0, THISCALL, uint32_t, Surface_Mosaic, (uint8_t *self, int32_t pa
         break;
     }
 
-    case 5: {
-        int32_t *rectOut = (int32_t *)(frame + 0x5c);
-        uint32_t rp = CALL(Canvas_ClipRect, self + 0x0c, rectOut,
-                                (void *)(uintptr_t)(uint32_t)param_3);
-        int32_t *r = (int32_t *)(uintptr_t)rp;
-        int32_t x1 = r[0];
-        int32_t y1 = r[1];
-        int32_t x2 = r[2];
-        int32_t y2 = r[3];
-        int32_t stride = *(int32_t *)(self + 0x14);
-        uint32_t base = *(uint32_t *)(self + 0x10);
+    case PIXELS_RGB24: {
+        int32_t *out_rect = (int32_t *)(frame + 0x5c);
+        int32_t *bounds = (int32_t *)(uintptr_t)CALL(Canvas_ClipRect, (uint8_t *)self + 0x0c,
+                                                    out_rect, rect);
+        int32_t left = bounds[0];
+        int32_t top = bounds[1];
+        int32_t right = bounds[2];
+        int32_t bottom = bounds[3];
+        int32_t pitch = self->pitch;
+        uint8_t *pixels = self->pixels;
 
-        if (y1 < y2) {
-            uint32_t rowOff = (uint32_t)y1 * (uint32_t)stride;
-            uint32_t rowAdv = (uint32_t)stride * (uint32_t)param_2;
-            int32_t negStep = (int32_t)(0u - (uint32_t)param_2);
-            int32_t remH = (int32_t)((uint32_t)y2 - (uint32_t)y1);
-            int32_t curY = y1;
-            uint32_t step3 = (uint32_t)param_2 * 3u;
+        if (top < bottom) {
+            uint32_t row_off = (uint32_t)top * (uint32_t)pitch;
+            uint32_t row_adv = (uint32_t)pitch * (uint32_t)step;
+            int32_t neg_step = (int32_t)(0u - (uint32_t)step);
+            int32_t rem_h = (int32_t)((uint32_t)bottom - (uint32_t)top);
+            int32_t y = top;
+            uint32_t step3 = (uint32_t)step * 3u;
             uint8_t *triple = frame + 0x3c;
 
             for (;;) {
-                int32_t yNext = (int32_t)((uint32_t)curY + (uint32_t)param_2);
-                int32_t h = (yNext > y2) ? remH : param_2;
+                int32_t y_next = (int32_t)((uint32_t)y + (uint32_t)step);
+                int32_t block_h = (y_next > bottom) ? rem_h : step;
 
-                if (x1 < x2) {
-                    int32_t remW = (int32_t)((uint32_t)x2 - (uint32_t)x1);
-                    uint32_t ptr = base + rowOff + (uint32_t)x1 * 3u;
-                    int32_t curX = x1;
+                if (left < right) {
+                    int32_t rem_w = (int32_t)((uint32_t)right - (uint32_t)left);
+                    uint32_t ptr = (uintptr_t)pixels + row_off + (uint32_t)left * 3u;
+                    int32_t x = left;
 
                     for (;;) {
-                        int32_t xNext = (int32_t)((uint32_t)curX + (uint32_t)param_2);
-                        int32_t w = (xNext > x2) ? remW : param_2;
+                        int32_t x_next = (int32_t)((uint32_t)x + (uint32_t)step);
+                        int32_t block_w = (x_next > right) ? rem_w : step;
 
                         CALL(Pixel24_Copy, triple, (void *)(uintptr_t)ptr);
 
-                        if (h > 0) {
-                            uint32_t rowPtr = ptr;
-                            int32_t rcnt = h;
+                        if (block_h > 0) {
+                            uint32_t row_ptr = ptr;
+                            int32_t rows = block_h;
                             do {
-                                if (w > 0) {
-                                    uint32_t dest = rowPtr;
-                                    int32_t ccnt = w;
+                                if (block_w > 0) {
+                                    uint32_t dest = row_ptr;
+                                    int32_t cols = block_w;
                                     do {
                                         CALL(Pixel24_Copy, (void *)(uintptr_t)dest, triple);
                                         dest += 3u;
-                                    } while (--ccnt != 0);
+                                    } while (--cols != 0);
                                 }
-                                rowPtr = (uint32_t)((uint32_t)rowPtr + (uint32_t)stride);
-                            } while (--rcnt != 0);
+                                row_ptr = (uint32_t)((uint32_t)row_ptr + (uint32_t)pitch);
+                            } while (--rows != 0);
                         }
 
-                        curX = xNext;
-                        remW = (int32_t)((uint32_t)remW + (uint32_t)negStep);
+                        x = x_next;
+                        rem_w = (int32_t)((uint32_t)rem_w + (uint32_t)neg_step);
                         ptr = (uint32_t)((uint32_t)ptr + step3);
-                        if (!(curX < x2)) {
+                        if (!(x < right)) {
                             break;
                         }
                     }
                 }
 
-                curY = yNext;
-                remH = (int32_t)((uint32_t)remH + (uint32_t)negStep);
-                rowOff = (uint32_t)((uint32_t)rowOff + rowAdv);
-                if (!(curY < y2)) {
+                y = y_next;
+                rem_h = (int32_t)((uint32_t)rem_h + (uint32_t)neg_step);
+                row_off = (uint32_t)((uint32_t)row_off + row_adv);
+                if (!(y < bottom)) {
                     break;
                 }
             }
@@ -155,24 +153,22 @@ GAME_FN(0x4cc3d0, THISCALL, uint32_t, Surface_Mosaic, (uint8_t *self, int32_t pa
         break;
     }
 
-    case 6: {
-        uint32_t packed = (uint32_t)param_3 & 0x00FFFFFFu;
-        CALL(Surface_MosaicRect24, packed, self + 0x0c, (uint32_t)param_2, (uint32_t)param_3);
+    case PIXELS_BGR24: {
+        uint32_t packed = (uint32_t)(uintptr_t)rect & 0x00ffffff;
+        CALL(Surface_MosaicRect24, packed, (uint8_t *)self + 0x0c, step, rect);
         break;
     }
 
-    case 7:
-    case 8:
-    case 12:
-    case 13:
-        CALL(Surface_MosaicRect32, (uint32_t)param_3, self + 0x0c,
-                   (uint32_t)param_2, (uint32_t)param_3);
+    case PIXELS_RGB32:
+    case PIXELS_BGR32:
+    case PIXELS_RGBA32:
+    case PIXELS_BGRA32:
+        CALL(Surface_MosaicRect32, rect, (uint8_t *)self + 0x0c, step, rect);
         break;
 
-    case 10:
-    case 11:
-        CALL(Surface_MosaicRect24In32, (uint32_t)param_3, self + 0x0c,
-                   (uint32_t)param_2, (uint32_t)param_3);
+    case PIXELS_ALPHA565:
+    case PIXELS_ALPHA555:
+        CALL(Surface_MosaicRect24In32, rect, (uint8_t *)self + 0x0c, step, rect);
         break;
 
     default:

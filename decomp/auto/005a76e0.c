@@ -1,35 +1,31 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* advances through a cursor in DAT_00a57800 (bits 8-14), calling Place_HasActive for each slot until one succeeds, then fires Effect_Queue */
-static void AdvanceCursor_5a76e0(void) {
-    uint32_t w = Duel_ListState;
-    uint16_t dx = (uint16_t)((((w & 0xff00) + 0x100) ^ w) & 0x7f00);
-    GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= dx;
+/* moves the phase list's cursor (list_step) on by one */
+static void AdvanceListStep(void) {
+    uint32_t state = Duel_ListState;
+    GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)((((state & 0xff00) + 0x100) ^ state) & 0x7f00);
 }
 
-GAME_FN(0x5a76e0, CDECLCALL, uint32_t, Standby_Tidal, (int32_t param)) {
-    uint32_t st = Duel_ListState;
-    if ((st & 0x7f00) > 0x400)
+/* queues Tidal Dragon's effect for the next of the other side's places that has one ready */
+GAME_FN(0x5a76e0, CDECLCALL, uint32_t, Standby_Tidal, (int32_t player)) {
+    uint32_t state = Duel_ListState;
+    if ((state & 0x7f00) > 0x400)
         return 1;
-    uint32_t side = 1 - (uint32_t)param;
-    uint32_t base = ADDR(Place_Card) + (side & 1) * 3396;
+    uint32_t other = 1 - (uint32_t)player;
+    Player *side = PLAYER_OF(other);
     for (;;) {
-        uint32_t idx = (st >> 8) & 0x7f;
-        uint32_t addr = base + idx * 0x90;
-        uint32_t lo = GAME_VAR(uint32_t, addr) & 0xfff;
-        uint32_t r = CALL(Place_HasActive, side, idx, 0x5ed);
-        if (r != 0) {
-            uint32_t v = GAME_VAR(uint32_t, addr);
-            uint32_t a = ((idx & 0x1f) | (side << 15)) | 0x20;
-            a = (a << 16) | (lo & 0xffff);
-            uint32_t b = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
-            CALL(Effect_Queue, a, b, 0);
-            AdvanceCursor_5a76e0();
+        uint32_t place = (state >> 8) & 0x7f;
+        Place *spot = &side->places[place];
+        uint32_t id = spot->card.id;
+        if (CALL(Place_HasActive, other, place, KIND_TIDAL_DRAGON_RULER_OF_WATERFALLS)) {
+            uint32_t from = (place & 0x1f) | (other << 15) | 0x20;
+            CALL(Effect_Queue, from << 16 | (id & 0xffff), Card_Serial(spot->card.word), 0);
+            AdvanceListStep();
             return 0;
         }
-        AdvanceCursor_5a76e0();
-        st = Duel_ListState;
-        if ((st & 0x7f00) > 0x400)
+        AdvanceListStep();
+        state = Duel_ListState;
+        if ((state & 0x7f00) > 0x400)
             return 1;
     }
 }

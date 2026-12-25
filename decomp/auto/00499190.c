@@ -1,150 +1,154 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-static uint32_t ror8_499190(uint32_t x) { return (x >> 8) | (x << 24); }
+static uint32_t ror8(uint32_t value) { return (value >> 8) | (value << 24); }
 
-static uint32_t load32_499190(uint32_t addr) { return *(uint32_t *)(uintptr_t)addr; }
-static uint8_t load8_499190(uint32_t addr) { return *(uint8_t *)(uintptr_t)addr; }
-static void store32_499190(uint32_t addr, uint32_t val) { *(uint32_t *)(uintptr_t)addr = val; }
+/* The surface code uses wrapping 32-bit address arithmetic, so keep its loads and stores explicit. */
+static uint32_t load32(uint32_t address) { return *(uint32_t *)(uintptr_t)address; }
+static uint8_t load8(uint32_t address) { return *(uint8_t *)(uintptr_t)address; }
+static void store32(uint32_t address, uint32_t value) { *(uint32_t *)(uintptr_t)address = value; }
 
-static uint32_t blend_pixel_499190(uint32_t src, uint32_t dst, uint32_t cA, uint32_t cB, uint32_t cComb)
+/* weights the channels of src and dst by their coefficients and adds them, one byte per channel */
+static uint32_t blend_pixel(uint32_t src, uint32_t dst, uint32_t src_coef, uint32_t dst_coef, uint32_t red_coef)
 {
-    uint64_t prod;
-    uint32_t v1, v3, p, r;
-    uint32_t eax, ebx, ecx, edx;
+    uint64_t product;
+    uint32_t src_channels, dst_channels, src_parts, dst_parts;
+    uint32_t low, combined, carry, high;
 
-    ebx = ((src & 0x00ff0000u) >> 16) | ((dst & 0x00ff0000u) << 8);
-    eax = ror8_499190(src) & 0xff0000ffu;
-    prod = (uint64_t)eax * (uint64_t)cA;
-    eax = (uint32_t)prod;
-    edx = (uint32_t)(prod >> 32);
-    edx >>= 24;
-    eax &= 0x0000ff00u;
-    v1 = eax | edx;
+    combined = ((src & 0x00ff0000u) >> 16) | ((dst & 0x00ff0000u) << 8);
+    low = ror8(src) & 0xff0000ffu;
+    product = (uint64_t)low * (uint64_t)src_coef;
+    low = (uint32_t)product;
+    high = (uint32_t)(product >> 32);
+    high >>= 24;
+    low &= 0x0000ff00u;
+    src_channels = low | high;
 
-    eax = ebx;
-    prod = (uint64_t)eax * (uint64_t)cComb;
-    eax = (uint32_t)prod;
-    edx = (uint32_t)(prod >> 32);
-    eax &= 0x0000ff00u;
-    eax <<= 8;
-    edx &= 0xff000000u;
-    p = eax | v1;
-    edx >>= 8;
-    ecx = edx;
+    low = combined;
+    product = (uint64_t)low * (uint64_t)red_coef;
+    low = (uint32_t)product;
+    high = (uint32_t)(product >> 32);
+    low &= 0x0000ff00u;
+    low <<= 8;
+    high &= 0xff000000u;
+    src_parts = low | src_channels;
+    high >>= 8;
+    carry = high;
 
-    eax = ror8_499190(dst) & 0xff0000ffu;
-    prod = (uint64_t)eax * (uint64_t)cB;
-    eax = (uint32_t)prod;
-    edx = (uint32_t)(prod >> 32);
-    edx >>= 24;
-    eax &= 0x0000ff00u;
-    v3 = eax | edx;
-    r = v3 | ecx;
+    low = ror8(dst) & 0xff0000ffu;
+    product = (uint64_t)low * (uint64_t)dst_coef;
+    low = (uint32_t)product;
+    high = (uint32_t)(product >> 32);
+    high >>= 24;
+    low &= 0x0000ff00u;
+    dst_channels = low | high;
+    dst_parts = dst_channels | carry;
 
-    eax = r & p;
-    eax <<= 1;
-    ecx = (r ^ p) & 0x00fefefeu;
-    eax += ecx;
-    eax &= 0x01010100u;
-    eax >>= 8;
-    eax += 0x007f7f7fu;
-    eax ^= 0x007f7f7fu;
-    ebx = p + r;
-    ebx -= eax;
-    ebx |= eax;
-    return ebx;
+    low = dst_parts & src_parts;
+    low <<= 1;
+    carry = (dst_parts ^ src_parts) & 0x00fefefeu;
+    low += carry;
+    low &= 0x01010100u;
+    low >>= 8;
+    low += 0x007f7f7fu;
+    low ^= 0x007f7f7fu;
+    combined = src_parts + dst_parts;
+    combined -= low;
+    combined |= low;
+    return combined;
 }
 
 /* draws/blends a clipped rectangular region into the target surface */
-GAME_FN(0x499190, THISCALL, uint32_t, Canvas_DrawMix, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
+GAME_FN(0x499190, THISCALL, uint32_t, Canvas_DrawMix,
+    (Canvas *self, uint32_t source_addr, uint32_t dst_x, uint32_t dst_y, uint32_t dst_color,
+     uint32_t src_color, uint32_t src_rect, uint32_t dst_size, uint32_t clip_rect)) {
     uint32_t self_addr = (uint32_t)(uintptr_t)self;
-    uint32_t child = load32_499190(arg1 + 8);
+    uint32_t source_canvas = load32(source_addr + 8);
 
-    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
+    if (CALL(Canvas_ClipBlit, self, source_addr, dst_x, dst_y, src_rect, dst_size, clip_rect) != 0)
         return 0;
 
-    uint32_t width = load32_499190(self_addr + 0x80) - load32_499190(self_addr + 0x78);
-    uint32_t height = load32_499190(self_addr + 0x84) - load32_499190(self_addr + 0x7c);
-    uint32_t src_stride = load32_499190(child + 0x28);
-    uint32_t dst_stride = load32_499190(self_addr + 0x28);
-    uint32_t x68_4 = load32_499190(self_addr + 0x68) << 2;
+    uint32_t width = load32(self_addr + 0x80) - load32(self_addr + 0x78);
+    uint32_t height = load32(self_addr + 0x84) - load32(self_addr + 0x7c);
+    uint32_t src_stride = load32(source_canvas + 0x28);
+    uint32_t dst_stride = load32(self_addr + 0x28);
+    uint32_t src_left_bytes = load32(self_addr + 0x68) << 2;
 
-    uint32_t src_step = (src_stride - (load32_499190(self_addr + 0x70) << 2)) + x68_4;
-    uint32_t row_adjust = dst_stride - (width << 2);
-    uint32_t src_addr = load32_499190(self_addr + 0x6c) * src_stride + load32_499190(child + 8) + x68_4;
-    uint32_t dst_addr = dst_stride * load32_499190(self_addr + 0x7c) +
-                        (load32_499190(self_addr + 0x78) << 2) +
-                        load32_499190(self_addr + 8);
+    uint32_t src_row_step = (src_stride - (load32(self_addr + 0x70) << 2)) + src_left_bytes;
+    uint32_t dst_row_step = dst_stride - (width << 2);
+    uint32_t src_addr = load32(self_addr + 0x6c) * src_stride + load32(source_canvas + 8) + src_left_bytes;
+    uint32_t dst_addr = dst_stride * load32(self_addr + 0x7c) +
+                        (load32(self_addr + 0x78) << 2) +
+                        load32(self_addr + 8);
 
-    uint32_t cA = ror8_499190(arg5) & 0xff0000ffu;
-    uint32_t cB = ror8_499190(arg4) & 0xff0000ffu;
-    uint32_t cComb = ((arg5 & 0x00ff0000u) >> 16) | ((arg4 & 0x00ff0000u) << 8);
+    uint32_t src_coef = ror8(src_color) & 0xff0000ffu;
+    uint32_t dst_coef = ror8(dst_color) & 0xff0000ffu;
+    uint32_t red_coef = ((src_color & 0x00ff0000u) >> 16) | ((dst_color & 0x00ff0000u) << 8);
 
-    if (load8_499190(self_addr + 0x89) == 1) {
+    if (load8(self_addr + 0x89) == 1) {
         uint32_t src_ptr = src_addr;
         uint32_t dst_ptr = dst_addr;
-        uint32_t outer = height;
+        uint32_t rows = height;
 
         do {
-            uint32_t inner = width;
+            uint32_t columns = width;
             do {
-                uint32_t s = load32_499190(src_ptr);
+                uint32_t source_pixel = load32(src_ptr);
                 src_ptr += 4;
-                uint32_t d = load32_499190(dst_ptr);
-                store32_499190(dst_ptr, blend_pixel_499190(s, d, cA, cB, cComb));
+                uint32_t dest_pixel = load32(dst_ptr);
+                store32(dst_ptr, blend_pixel(source_pixel, dest_pixel, src_coef, dst_coef, red_coef));
                 dst_ptr += 4;
-            } while (--inner != 0);
+            } while (--columns != 0);
 
-            dst_ptr += row_adjust;
-            src_ptr += src_step;
-        } while (--outer != 0);
+            dst_ptr += dst_row_step;
+            src_ptr += src_row_step;
+        } while (--rows != 0);
     } else {
-        uint32_t a8 = load32_499190(self_addr + 0xa8);
-        uint32_t a4 = load32_499190(self_addr + 0xa4);
-        uint32_t a0 = load32_499190(self_addr + 0xa0);
-        uint32_t a9c = load32_499190(self_addr + 0x9c);
-        uint32_t a98 = load32_499190(self_addr + 0x98);
-        uint32_t a94 = load32_499190(self_addr + 0x94);
-        uint32_t a90 = load32_499190(self_addr + 0x90);
-        uint32_t a8c = load32_499190(self_addr + 0x8c);
+        uint32_t y_step = load32(self_addr + 0xa8);
+        uint32_t y_wrap = load32(self_addr + 0xa4);
+        uint32_t y_add = load32(self_addr + 0xa0);
+        uint32_t y_error = load32(self_addr + 0x9c);
+        uint32_t x_step = load32(self_addr + 0x98);
+        uint32_t x_wrap = load32(self_addr + 0x94);
+        uint32_t x_add = load32(self_addr + 0x90);
+        uint32_t x_error_start = load32(self_addr + 0x8c);
 
-        uint32_t inner_step = a98 << 2;
-        uint32_t outer_src_step = a8 * src_stride;
-        uint32_t accumY = a9c;
+        uint32_t x_advance = x_step << 2;
+        uint32_t y_advance = y_step * src_stride;
+        uint32_t y_accum = y_error;
         uint32_t saved_src = src_addr;
         uint32_t dst_ptr = dst_addr;
-        uint32_t outer = height;
+        uint32_t rows = height;
 
         do {
-            uint32_t accumX = a8c;
+            uint32_t x_accum = x_error_start;
             uint32_t src_ptr = saved_src;
-            uint32_t inner = width;
+            uint32_t columns = width;
 
             do {
-                uint32_t s = load32_499190(src_ptr);
-                src_ptr += inner_step;
-                uint32_t d = load32_499190(dst_ptr);
-                store32_499190(dst_ptr, blend_pixel_499190(s, d, cA, cB, cComb));
+                uint32_t source_pixel = load32(src_ptr);
+                src_ptr += x_advance;
+                uint32_t dest_pixel = load32(dst_ptr);
+                store32(dst_ptr, blend_pixel(source_pixel, dest_pixel, src_coef, dst_coef, red_coef));
                 dst_ptr += 4;
 
-                uint32_t oldX = accumX;
-                accumX += a90;
-                if (accumX < oldX) {
+                uint32_t previous_x = x_accum;
+                x_accum += x_add;
+                if (x_accum < previous_x) {
                     src_ptr += 4;
-                    accumX -= a94;
+                    x_accum -= x_wrap;
                 }
-            } while (--inner != 0);
+            } while (--columns != 0);
 
-            dst_ptr += row_adjust;
-            saved_src += outer_src_step;
+            dst_ptr += dst_row_step;
+            saved_src += y_advance;
 
-            uint32_t oldY = accumY;
-            accumY += a0;
-            if (accumY < oldY) {
+            uint32_t previous_y = y_accum;
+            y_accum += y_add;
+            if (y_accum < previous_y) {
                 saved_src += src_stride;
-                accumY -= a4;
+                y_accum -= y_wrap;
             }
-        } while (--outer != 0);
+        } while (--rows != 0);
     }
 
     return 0;

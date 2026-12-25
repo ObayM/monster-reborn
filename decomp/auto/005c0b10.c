@@ -1,13 +1,14 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
 /* Stops the sound and drops its fade. */
-GAME_FN(0x5c0b10, CDECLCALL, uint8_t, Sfx_StopEntry, (uint32_t **slot))
-{
-    uint32_t *node = *slot;
-    if (!node) return 0;
-    uint32_t *obj = (uint32_t *)node[1];
-    uint32_t busy = CALL_THIS(FIELD(uint32_t, *obj, 0x14), obj);
-    uint32_t *copy = node;
-    CALL(Sfx_ClearTimers, &copy);
+GAME_FN(0x5c0b10, CDECLCALL, uint8_t, Sfx_StopEntry, (uint32_t **slot)) {
+    uint32_t *entry = *slot;
+    if (!entry) {
+        return 0;
+    }
+    Sound *sound = (Sound *)entry[1];
+    uint32_t busy = VCALL(sound, SOUND_FADE_OUT);
+    uint32_t *fading = entry;
+    CALL(Sfx_ClearTimers, &fading);
     return !busy;
 }

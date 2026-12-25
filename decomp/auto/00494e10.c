@@ -1,12 +1,7 @@
-#include "../decomp.h"
+#include "../types/music_player.h"
 
-/* sets a field then forwards the value to the object stored at offset 0x08 via its vtable method 8 */
-GAME_FN(0x494e10, THISCALL, uint32_t, MusicPlayer_SetVolume, (uint8_t *self, uint32_t value)) {
-    uint8_t *inner;
-    uint32_t *vtbl;
-
-    *(uint32_t *)(self + 0x3c) = value;
-    inner = *(uint8_t **)(self + 0x08);
-    vtbl = *(uint32_t **)inner;
-    return CALL_THIS(vtbl[8], inner, value);
+/* stores the volume and passes it on to the Music object */
+GAME_FN(0x494e10, THISCALL, uint32_t, MusicPlayer_SetVolume, (MusicPlayer *player, uint32_t volume)) {
+    player->volume = volume;
+    return VCALL(player->music.ptr, 0x20, volume);
 }

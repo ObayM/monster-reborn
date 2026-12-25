@@ -1,95 +1,92 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
+#include "../types/surface.h"
 
-#define S32(off) FIELD(int32_t, self, off)
-
-/* (v - min) scaled into the track of width w, rounded; or the dragged position */
-static int32_t Knob_43bde0(uint8_t *self, int32_t w) {
-    if (S32(0x2c) == 3) {
-        return S32(0x30);
+/* where the knob sits on a track of this width: the dragged spot, or the value scaled and rounded */
+static int32_t ScrollBar_KnobPosition(ScrollBar *self, int32_t width)
+{
+    if (self->drag_mode == 3) {
+        return self->drag_position;
     }
-    int32_t span = (int32_t)(FIELD(uint32_t, self, 0x5c) - FIELD(uint32_t, self, 0x58));
-    int32_t prod = (int32_t)((FIELD(uint32_t, self, 0x54) - FIELD(uint32_t, self, 0x58)) * (uint32_t)w);
-    return (int32_t)((uint32_t)(span / 2) + (uint32_t)prod) / span;
+    int32_t range = self->maximum - self->minimum;
+    return (range / 2 + (self->value - self->minimum) * width) / range;
 }
 
-static uint32_t Image_43bde0(uint8_t *self, uint32_t index) {
-    return FIELD(uint32_t, FIELD(uint32_t, self, 0xc4), index * 8 + 4);
+/* the picture's offset, x * 1000 + y */
+static int32_t ScrollBar_PictureOffset(ScrollBar *self, uint32_t index)
+{
+    return FIELD(int32_t, self->pictures.list.names, index * 8 + 4);
 }
 
-static uint32_t Select_43bde0(uint8_t *self, uint32_t *index) {
-    uint32_t dir = FIELD(uint32_t, self, 0xb4);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dir, 0), 0), dir, index);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0x64), 8), self + 0x64, *index, 0xffffffffu);
-    return FIELD(uint32_t, self, 0x8c);
+/* index is read again after each call, those calls may change it */
+static void *ScrollBar_Picture(ScrollBar *self, uint32_t *index)
+{
+    void *shared = self->pictures.list.ref.obj;
+    VCALL(shared, 0x00, index);
+    VCALL(&self->pictures, 0x08, *index, 0xffffffff);
+    FIELD(uint32_t *, self, 0x8c)[*index] = 0;
+    return ((OwnedPtr *)self->pictures.list.images.first)[*index].ptr;
 }
 
 /* draws a slider: the bar, its knob (a turning one in style 1) and the two arrow buttons */
-GAME_FN(0x43bde0, THISCALL, uint32_t, ScrollBar_Draw, (uint8_t *self, uint32_t ctx))
+GAME_FN(0x43bde0, THISCALL, uint32_t, ScrollBar_Draw, (ScrollBar *self, uint32_t target))
 {
-    if (FIELD(uint8_t, self, 0x3c) == 0) return 0;
+    if (!self->shown) {
+        return 0;
+    }
 
-    uint32_t list = (uint32_t)(uintptr_t)(self + 0x64);
-    uint32_t left = FIELD(uint32_t, self, 0x18) + FIELD(uint32_t, self, 0x14);
-    uint32_t y = FIELD(uint32_t, self, 0x20) + FIELD(uint32_t, self, 0x1c);
+    uint32_t left = self->control.x + self->control.origin_x;
+    uint32_t top = self->control.y + self->control.origin_y;
 
     int32_t width, height;
-    uint32_t image = CALL(ImageList_Get, list, 0);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, image, 0), 0x38), image, &width, &height);
-    image = CALL(ImageList_Get, list, 0);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ctx, 0), 0x4c), ctx, image,
-              FIELD(uint32_t, self, 0x14) - (uint32_t)(width / 2), y, 0, 0, 0);
+    uint32_t bar = CALL(ImageList_Get, &self->pictures, 0);
+    VCALL(bar, SURFACE_GET_SIZE, &width, &height);
+    bar = CALL(ImageList_Get, &self->pictures, 0);
+    VCALL(target, 0x4c, bar, self->control.origin_x - width / 2, top, 0, 0, 0);
 
-    uint32_t style = FIELD(uint32_t, self, 0xf0);
+    uint32_t style = self->style;
     if (style == 1) {
-        uint32_t w2, h2;
-        image = CALL(ImageList_Get, list, 1);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, image, 0), 0x38), image, &w2, &h2);
+        int32_t knob_width, knob_height;
+        uint32_t knob = CALL(ImageList_Get, &self->pictures, 1);
+        VCALL(knob, SURFACE_GET_SIZE, &knob_width, &knob_height);
 
-        int32_t track = (int32_t)(FIELD(uint32_t, self, 0x4c) - FIELD(uint32_t, self, 0x48));
+        int32_t track = self->track_width - self->knob_width;
         int32_t half = track / 2;
-        int32_t val = (int32_t)((uint32_t)Knob_43bde0(self, track) - (uint32_t)half);
-        int32_t turn = (int32_t)((uint32_t)val << 7) / half;
-        int32_t bob = (int32_t)((uint32_t)GAME_VAR(int32_t, ADDR(Math_Cosines) + (turn & 0x1ff) * 4) << 3) >> 16;
-        uint32_t knob = (uint32_t)Knob_43bde0(self, track);
+        int32_t from_middle = ScrollBar_KnobPosition(self, track) - half;
+        int32_t turn = (from_middle << 7) / half;
+        int32_t bob = (Math_Cosines[turn & 0x1ff] << 3) >> 16;
+        int32_t position = ScrollBar_KnobPosition(self, track);
 
-        image = CALL(ImageList_Get, list, 1);
-        uint32_t x = (uint32_t)(S32(0x48) / 2) + knob + left + FIELD(uint32_t, self, 0x44);
-        CALL(Sprite_DrawRotScaled, ctx, image, x, (uint32_t)bob + y + 0x3d, val / -14, 0x10000, 0x10000, 0);
+        knob = CALL(ImageList_Get, &self->pictures, 1);
+        uint32_t x = self->knob_width / 2 + position + left + self->arrow_width;
+        CALL(Sprite_DrawRotScaled, target, knob, x, bob + top + 0x3d, from_middle / -14, 0x10000, 0x10000, 0);
     } else {
         uint32_t clip[4];
-        clip[3] = 600;
         clip[0] = 0;
         clip[1] = 0;
-        clip[2] = FIELD(uint32_t, self, 0x4c) + left + FIELD(uint32_t, self, 0x44);
-        uint32_t *rect = style == 6 ? clip : 0;
+        clip[2] = self->track_width + left + self->arrow_width;
+        clip[3] = 600;
+        uint32_t *rect = style == 6 ? clip : NULL;
 
-        int32_t res = FIELD(int32_t, FIELD(uint32_t, self, 0x6c), 0xc);
-        uint32_t knob = (uint32_t)Knob_43bde0(self, (int32_t)(FIELD(uint32_t, self, 0x4c) - FIELD(uint32_t, self, 0x48)));
-
+        int32_t offset = ScrollBar_PictureOffset(self, 1);
+        int32_t position = ScrollBar_KnobPosition(self, self->track_width - self->knob_width);
         uint32_t index = 1;
-        uint32_t used = Select_43bde0(self, &index);
-        FIELD(uint32_t, used, index * 4) = 0;
+        void *knob = ScrollBar_Picture(self, &index);
 
-        uint32_t x = knob - (uint32_t)(res / 1000) + left + FIELD(uint32_t, self, 0x44);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ctx, 0), 0x4c), ctx, Image_43bde0(self, index),
-                  x, y - (uint32_t)(res % 1000), 0, 0, rect);
+        uint32_t x = position - offset / 1000 + left + self->arrow_width;
+        VCALL(target, 0x4c, knob, x, top - offset % 1000, 0, 0, rect);
     }
 
     /* the left arrow, lit while hovered or held */
-    uint32_t index = ((S32(0x28) == -1) + (S32(0x24) == -1)) * 2 + 2;
-    int32_t res = FIELD(int32_t, FIELD(uint32_t, self, 0x6c), index * 8 + 4);
-    uint32_t used = Select_43bde0(self, &index);
-    FIELD(uint32_t, used, index * 4) = 0;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ctx, 0), 0x4c), ctx, Image_43bde0(self, index),
-              left - (uint32_t)(res / 1000), y - (uint32_t)(res % 1000), 0, 0, 0);
+    uint32_t index = ((self->reported_part == -1) + (self->pointed_part == -1)) * 2 + 2;
+    int32_t offset = ScrollBar_PictureOffset(self, index);
+    void *arrow = ScrollBar_Picture(self, &index);
+    VCALL(target, 0x4c, arrow, left - offset / 1000, top - offset % 1000, 0, 0, 0);
 
-    index = ((S32(0x28) == 1) + (S32(0x24) == 1)) * 2 + 3;
-    res = FIELD(int32_t, FIELD(uint32_t, self, 0x6c), index * 8 + 4);
-    used = Select_43bde0(self, &index);
-    FIELD(uint32_t, used, index * 4) = 0;
-    uint32_t x = left - (uint32_t)(res / 1000) + FIELD(uint32_t, self, 0x4c) + FIELD(uint32_t, self, 0x44);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ctx, 0), 0x4c), ctx, Image_43bde0(self, index),
-              x, y - (uint32_t)(res % 1000), 0, 0, 0);
+    index = ((self->reported_part == 1) + (self->pointed_part == 1)) * 2 + 3;
+    offset = ScrollBar_PictureOffset(self, index);
+    arrow = ScrollBar_Picture(self, &index);
+    uint32_t x = left - offset / 1000 + self->track_width + self->arrow_width;
+    VCALL(target, 0x4c, arrow, x, top - offset % 1000, 0, 0, 0);
 
     return 0;
 }

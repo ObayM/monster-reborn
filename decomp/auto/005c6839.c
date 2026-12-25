@@ -1,23 +1,36 @@
 #include "../decomp.h"
 
-/* walks an index table calling per-node callbacks and stores the reached index in state+8 */
-GAME_FN(0x5c6839, CDECLCALL, void, Exception_UnwindToState, (uint8_t *state, uint32_t unused, uint8_t *table, uint32_t target)) {
-    uint32_t idx = FIELD(uint32_t, state, 8);
+typedef struct UnwindEntry {
+    int32_t to_state;           /* 0x00 */
+    uint32_t action;            /* 0x04 */
+} UnwindEntry;
 
-    while (idx != target) {
-        if ((int32_t)idx <= -1 || (int32_t)idx >= FIELD(int32_t, table, 4)) {
+typedef struct FunctionInfo {
+    uint32_t magic;             /* 0x00 */
+    int32_t state_count;        /* 0x04 */
+    UnwindEntry *unwind_map;    /* 0x08 */
+} FunctionInfo;
+
+typedef struct FrameNode {
+    uint32_t next;              /* 0x00 */
+    uint32_t handler;           /* 0x04 */
+    int32_t state;              /* 0x08 */
+} FrameNode;
+
+/* Runs the frame's unwind actions until it is back at the target state. */
+GAME_FN(0x5c6839, CDECLCALL, void, Exception_UnwindToState,
+        (FrameNode *frame, uint32_t unused, FunctionInfo *info, int32_t target)) {
+    int32_t state = frame->state;
+
+    while (state != target) {
+        if (state <= -1 || state >= info->state_count) {
             CALL(Crt_Inconsistency);
         }
-
-        uint8_t *base = (uint8_t *)FIELD(uint32_t, table, 8);
-        uint32_t callback = *(uint32_t *)(base + idx * 8u + 4u);
-        if (callback != 0) {
-            CALL_STD(0x5c6d00, callback, (uint32_t)state, 0x103);
+        if (info->unwind_map[state].action != 0) {
+            CALL_STD(0x5c6d00, info->unwind_map[state].action, frame, 0x103);
         }
-
-        base = (uint8_t *)FIELD(uint32_t, table, 8);
-        idx = *(uint32_t *)(base + idx * 8u);
+        state = info->unwind_map[state].to_state;
     }
 
-    FIELD(uint32_t, state, 8) = idx;
+    frame->state = state;
 }
