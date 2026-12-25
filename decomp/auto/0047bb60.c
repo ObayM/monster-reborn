@@ -56,7 +56,7 @@ GAME_FN(0x47bb60, THISCALL, uint32_t, Struct_CopyAssign, (uint8_t *self, uint8_t
                 uint32_t df = *(uint32_t *)(dstVec + 4);
                 uint32_t sf2 = *(uint32_t *)(srcVec + 4);
                 uint32_t mid = sf1 + dsz * 4;
-                CALL(CopyDwords_564800, sf2, mid, df);
+                CALL(CopyDwords, sf2, mid, df);
                 uint32_t dlast = *(uint32_t *)(dstVec + 8);
                 uint32_t slast = *(uint32_t *)(srcVec + 8);
                 CALL_THIS(AT_DwordRangeCopy_44eeb0, dstVec, mid, slast, dlast);
@@ -66,7 +66,7 @@ GAME_FN(0x47bb60, THISCALL, uint32_t, Struct_CopyAssign, (uint8_t *self, uint8_t
         } else {
             uint32_t sl = *(uint32_t *)(srcVec + 8);
             uint32_t sf = *(uint32_t *)(srcVec + 4);
-            uint32_t copyend = (uint32_t)CALL(CopyDwords_564800, sf, sl, df0);
+            uint32_t copyend = (uint32_t)CALL(CopyDwords, sf, sl, df0);
             uint32_t dlast = *(uint32_t *)(dstVec + 8);
             CALL_THIS(AT_sub_45c9d0, dstVec, copyend, dlast);
             uint32_t sc2 = (uint32_t)CALL(Vector_Size, srcVec);

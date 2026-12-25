@@ -86,7 +86,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
             GAME_VAR(uint8_t, Ask_CostStep) = (uint8_t)minv;
             p = self->unk2 & 1;
             res = CALL(Card_At, p, 0xbu, found_i);
-            CALL(sub_575af0, self->unk2 & 1u, res, 0u);
+            CALL(Hand_SendToGrave, self->unk2 & 1u, res, 0u);
             return 0x78;
         }
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Initialises a 0x90-byte entry in the per-side table at Place_Card from a source record, stamps it with a running counter, and sets a flag on some cards */
-GAME_FN(0x5686e0, CDECLCALL, void, sub_5686e0, (uint32_t side, int32_t idx, uint32_t *src, int32_t flag)) {
+GAME_FN(0x5686e0, CDECLCALL, void, Place_PutSpell, (uint32_t side, int32_t idx, uint32_t *src, int32_t flag)) {
     uint8_t *e = (uint8_t *)Place_Card + (uint32_t)idx * 0x90 + (side & 1) * 0xd44;
     uint32_t id = (uint16_t)(FIELD(uint16_t, src, 0) & 0xfff);
     uint16_t t;
@@ -9,8 +8,8 @@ GAME_FN(0x5686e0, CDECLCALL, void, sub_5686e0, (uint32_t side, int32_t idx, uint
 
     CALL(MemZero, e, 0x90);
     CALL(Card_Copy, e, src);
-    FIELD(uint16_t, e, 4) = GAME_VAR(uint16_t, 0xa55d60);
-    GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(GAME_VAR(uint16_t, 0xa55d60) + 1);
+    FIELD(uint16_t, e, 4) = GAME_VAR(uint16_t, Place_NextStamp);
+    GAME_VAR(uint16_t, Place_NextStamp) = (uint16_t)(GAME_VAR(uint16_t, Place_NextStamp) + 1);
     t = FIELD(uint16_t, e, 6);
     v = (uint16_t)((((uint32_t)flag & 1) << 1) | (t & 0xfbc0));
     FIELD(uint16_t, e, 8) = 0;

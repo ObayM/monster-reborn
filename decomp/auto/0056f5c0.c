@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card slot can be used against another slot, scanning the 6-entry table at 0x5dcf98 */
-GAME_FN(0x56f5c0, CDECLCALL, uint32_t, sub_56f5c0, (uint32_t p1, int32_t p2, uint32_t p3, int32_t p4)) {
+GAME_FN(0x56f5c0, CDECLCALL, uint32_t, Monster_IsBoostedBy, (uint32_t p1, int32_t p2, uint32_t p3, int32_t p4)) {
     uint32_t idx = CALL(Monster_Attribute, p1, p2) & 0xffff;
     if (idx == 0 || (int32_t)idx >= 7)
         return 0;

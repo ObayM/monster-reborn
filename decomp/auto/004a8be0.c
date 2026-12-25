@@ -21,7 +21,7 @@ GAME_FN(0x4a8be0, THISCALL, uint32_t, sub_4a8be0, (uint8_t *self)) {
         uint32_t o = CALL(ThreadTable_FindCurrent_494680);
         uint32_t a = FIELD(uint32_t, self, 0x10);
         uint32_t b = FIELD(uint32_t, self, 0x14);
-        CALL(SetPairDirty_566cd0, o + 0x14, a, b);
+        CALL(Window_SetSize, o + 0x14, a, b);
     }
     CALL(ThreadTable_FindCurrent_494680);
     GAME_VAR(uint8_t, 0xa5374c) = FIELD(uint8_t, self, 0xc);

@@ -20,17 +20,17 @@ GAME_FN(0x47c560, THISCALL, void, sub_47c560, (uint8_t *self)) {
             absv -= 100;
             amt = neg ? -100 : 100;
             FIELD(int32_t, self, 0x24) = FIELD(int32_t, self, 0x24) + amt;
-            CALL(Player_AddClamped16, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
+            CALL(Player_ChangeLife, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
         } else if (absv >= 10) {
             absv -= 10;
             amt = neg ? -10 : 10;
             FIELD(int32_t, self, 0x24) = FIELD(int32_t, self, 0x24) + amt;
-            CALL(Player_AddClamped16, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
+            CALL(Player_ChangeLife, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
         } else if (absv >= 1) {
             absv -= 1;
             amt = neg ? -1 : 1;
             FIELD(int32_t, self, 0x24) = FIELD(int32_t, self, 0x24) + amt;
-            CALL(Player_AddClamped16, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
+            CALL(Player_ChangeLife, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
         }
     }
 

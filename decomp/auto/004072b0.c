@@ -14,7 +14,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
     if (state == 0) {
         uint32_t rec = CALL(Record_GetSubBlock, side, 0xe);
         if (*(uint32_t *)(rec + 0x10u) != id) {
-            CALL(sub_56c910, side, id);
+            CALL(Grave_BringToTop, side, id);
             CALL(Sound_PlayMenu, 7);
             rec = CALL(Record_GetSubBlock, side, 0xe);
             CALL(sub_43c730, rec, id);
@@ -31,7 +31,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
             uint32_t a = side & 1u;
             uint32_t bval = *(uint8_t *)(Player_GraveCount + a * 0xd44u);
 
-            CALL(Table_RemoveAt, side, bval - 1u, 0xa558b0u);
+            CALL(Grave_TakeAt, side, bval - 1u, 0xa558b0u);
 
             uint32_t rem = (uint32_t)((int32_t)v5 % 5);
             uint32_t a5 = GAME_VAR(uint32_t, Card_Moving) & 0xfffu;
@@ -49,7 +49,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
     }
 
     if (state == 2) {
-        CALL(sub_5686e0, local_4, v5, 0xa558b0u, 1);
+        CALL(Place_PutSpell, local_4, v5, 0xa558b0u, 1);
         GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
     }
 }

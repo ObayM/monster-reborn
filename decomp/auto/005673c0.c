@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* window message dispatcher: runs each registered handler under a lock, falls back to CallWindowProcA/DefWindowProcA */
-GAME_FN(0x5673c0, THISCALL, uint32_t, WndProcDispatch_5673c0, (uint8_t *self, uint32_t hwnd, uint32_t msg, uint32_t wparam, uint32_t lparam, uint32_t prevProc)) {
+GAME_FN(0x5673c0, THISCALL, uint32_t, WindowHandlers_Dispatch, (uint8_t *self, uint32_t hwnd, uint32_t msg, uint32_t wparam, uint32_t lparam, uint32_t prevProc)) {
     uint8_t *cs = self + 0xc;
     uint32_t *node;
     uint32_t ret;

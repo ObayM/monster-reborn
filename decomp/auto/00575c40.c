@@ -4,7 +4,7 @@ GAME_FN(0x575c40, CDECLCALL, uint32_t, Grave_ToHand, (uint32_t param_1, uint32_t
     volatile uint16_t *pw = (volatile uint16_t *)param_2;
     volatile uint8_t *row = (volatile uint8_t *)(Player_HandCount + (param_1 & 1u) * 0xd44u);
 
-    if ((int32_t)CALL(sub_56cb40, param_1, (uint32_t)param_2) < 0)
+    if ((int32_t)CALL(Grave_FindCard, param_1, (uint32_t)param_2) < 0)
         return 0;
 
     uint32_t id = (uint32_t)(*pw) & 0xfffu;

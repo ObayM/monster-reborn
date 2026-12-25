@@ -31,7 +31,7 @@ GAME_FN(0x583f40, CDECLCALL, uint32_t, sub_583f40, (uint8_t *self)) {
     if (mode == 0x7fu) {
         uint32_t uVar4 = CALL(Card_FromKind, target);
         uint32_t r;
-        (void)CALL(Table_FindAndCopy, uVar5, uVar4, 0xa55c90u);
+        (void)CALL(Deck_GetCard, uVar5, uVar4, 0xa55c90u);
         r = CALL(Summon_SpecialAsk, uVar5, 0xa55c90u, 1u, 1u, 0xdu, uVar5);
         return (r & 0xffff0000u) | 0x7eu;
     }

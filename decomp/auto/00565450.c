@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* constructor for a map/set-like container: stores two bytes, then allocates a sentinel head node (creating the shared global head node on first use) */
-GAME_FN(0x565450, THISCALL, uint8_t *, sub_565450, (uint8_t *self, uint8_t *a, uint8_t *b)) {
+GAME_FN(0x565450, THISCALL, uint8_t *, TimerSet_Init, (uint8_t *self, uint8_t *a, uint8_t *b)) {
     uint32_t guard[2];
     uint32_t *head;
     uint32_t *node;

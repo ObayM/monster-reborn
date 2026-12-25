@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* resolves a card identifier plus per-card bitfield into a result code, with several special cases */
-GAME_FN(0x576f40, CDECLCALL, uint32_t, sub_576f40, (uint32_t param_1, uint32_t *param_2)) {
+/* Witch of the Black Forest, Black Pendant and the others that do something then */
+GAME_FN(0x576f40, CDECLCALL, uint32_t, Card_QueueLeftField, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t P1 = param_1;
     uint32_t idx = *param_2 & 0xfff;
     uint32_t uVar7 = (P1 >> 8) & 1;

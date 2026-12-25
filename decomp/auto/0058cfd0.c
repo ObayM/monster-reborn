@@ -33,7 +33,7 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
             do {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL(Card_SameName, (uint32_t)(v & 0xfffu), uVar4) != 0) {
-                    CALL(sub_579660, uVar7, (uint32_t)n,
+                    CALL(Deck_DestroyCard, uVar7, (uint32_t)n,
                                (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
@@ -47,7 +47,7 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
             do {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL(Card_SameName, (uint32_t)(v & 0xfffu), uVar4) != 0) {
-                    CALL(sub_579690, uVar7, (uint32_t)n,
+                    CALL(Fusion_DestroyCard, uVar7, (uint32_t)n,
                                (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
@@ -65,7 +65,7 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL(Card_SameName, (uint32_t)(v & 0xfffu), uVar4) != 0) {
                     uint32_t uVar3 = CALL(Card_At, uVar7, 0xbu, (uint32_t)n);
-                    CALL(sub_579310, uVar7, (uint32_t)n, uVar3, (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
+                    CALL(Hand_DestroyCard, uVar7, (uint32_t)n, uVar3, (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
                 p -= 4;

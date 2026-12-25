@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a 20-byte descriptor from a table entry and dispatches it to one of two handlers depending on a helper's result */
-GAME_FN(0x56fc50, CDECLCALL, uint32_t, sub_56fc50, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+GAME_FN(0x56fc50, CDECLCALL, uint32_t, Place_EquipFits, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint32_t local[5];
     uint32_t idx = param_2 * 0x24u + (param_1 & 1u) * 0x351u;
     uint32_t val = FIELD(uint32_t, (void *)Place_Card, idx * 4u);
@@ -19,7 +18,7 @@ GAME_FN(0x56fc50, CDECLCALL, uint32_t, sub_56fc50, (uint32_t param_1, uint32_t p
     uint32_t f4 = ((((val >> 12) & 1u) + 2u * ((val >> 24) & 0x7fu)) << 5) & 0x1fe0u;
     FIELD(uint16_t, local, 0x04) = (uint16_t)(FIELD(uint16_t, local, 0x04) ^ (uint16_t)f4);
 
-    uint32_t r = CALL(sub_56fbc0, param_1, param_2);
+    uint32_t r = CALL(Place_KindOfOwnLink, param_1, param_2);
     uint32_t w = ((param_4 & 0xffu) << 8) | (param_3 & 0xffu);
     if ((uint16_t)r != 5u) {
         return CALL(Equip_FitsMonster, (void *)local, w);

@@ -87,7 +87,7 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardList_Init_41a800, (uint8_t *self))
 
     CALL(SharedRef_Assign, self + 0xcc, ret);
     CALL(SharedRef_Dtor_41cc90, localObj);
-    CALL(sub_564860, self + 0xdc);
+    CALL(TextSprite_Init, self + 0xdc);
 
     FIELD(uint32_t, self, 0x00) = 0x5da88c;
     FIELD(uint32_t, self, 0x0c) = 0xffffff00;

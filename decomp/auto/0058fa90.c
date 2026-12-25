@@ -23,7 +23,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
             CALL(Summon_SpecialAsk, (uint32_t)(pb[2] & 1), (uint32_t)p, 1, 0, 0xB, v);
             return 0;
         }
-        CALL(sub_575af0, (uint32_t)(pb[2] & 1), (uint32_t)p, 0);
+        CALL(Hand_SendToGrave, (uint32_t)(pb[2] & 1), (uint32_t)p, 0);
         break;
     }
 
@@ -38,7 +38,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
             if (i != (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8)) {
                 v = (uint32_t)*pu;
                 u = CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
-                CALL(sub_575af0, (uint32_t)(pb[2] & 1), u, 0);
+                CALL(Hand_SendToGrave, (uint32_t)(pb[2] & 1), u, 0);
 
                 idx = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
                 cur = param_1[idx + 3];
@@ -217,7 +217,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
 
             r = CALL(Card_IsMonster, (uint32_t)(uv & 0xFFF));
             if (r != 0) {
-                r = CALL(sub_570b70, (uint32_t)(pb[2] & 1),
+                r = CALL(Player_CanSummonSpecially, (uint32_t)(pb[2] & 1),
                                (uint32_t)(uv & 0xFFF));
                 if (r != 0) {
                     r = CALL(Pick_IsConfirmed);

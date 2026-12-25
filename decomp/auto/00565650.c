@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* std::map/set-style erase(first, last): clears the whole tree when the range is everything, else erases one element at a time */
-GAME_FN(0x565650, THISCALL, uint32_t *, Tree_EraseRange_565650, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
+GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
     uint32_t lock1, retbuf;
 
     if (self[3] != 0) {
@@ -15,7 +14,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, Tree_EraseRange_565650, (uint32_t *self,
             CALL(CritSec_Enter, &last);
             if (node != GAME_VAR(uint32_t *, 0xa53744)) {
                 do {
-                    CALL(Tree_Erase_565ca0, self, node[2]);
+                    CALL(TimerSet_FreeSubtree, self, node[2]);
                     next = (uint32_t *)node[0];
                     CALL(sub_54a2d0, node);
                     node = next;
@@ -40,7 +39,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, Tree_EraseRange_565650, (uint32_t *self,
         uint32_t cur = first;
         while (cur != last) {
             uint32_t prev = cur;
-            CALL(MapIter_Increment_566030, &first);
+            CALL(TimerSet_Next, &first);
             CALL(Erase_0x565780, self, &retbuf, prev);
             cur = first;
         }

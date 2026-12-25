@@ -15,8 +15,7 @@ typedef struct ClearListObj {
 _Static_assert(offsetof(ClearListObj, sentinel) == 0x04 && offsetof(ClearListObj, count) == 0x08 &&
                offsetof(ClearListObj, sub_0c) == 0x0c, "ClearListObj");
 
-/* Clears a circular doubly linked list and frees its sentinel and nodes */
-GAME_FN(0x5667c0, THISCALL, void, List_Clear_5667c0, (ClearListObj *self)) {
+GAME_FN(0x5667c0, THISCALL, void, WindowHandlers_Clear, (ClearListObj *self)) {
     ListNode *sentinel;
     ListNode *node;
 

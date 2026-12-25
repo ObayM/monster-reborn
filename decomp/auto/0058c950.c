@@ -36,7 +36,7 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     uint32_t key = (uint32_t)(q / 5) | 0x4000u;
     uint32_t flag = param[2] & 1u;
 
-    CALL(Message6_574810, flag, key, slot0, 0x0cu);
-    CALL(Message6_574810, param[2] & 1u, key, slot1, 0x10cu);
+    CALL(Place_AddLinkFrom, flag, key, slot0, 0x0cu);
+    CALL(Place_AddLinkFrom, param[2] & 1u, key, slot1, 0x10cu);
     return 0;
 }

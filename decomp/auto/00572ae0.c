@@ -1,16 +1,15 @@
 #include "../cards.h"
 
-/* returns a card from the grave to the deck (cards of kind 2 go to the fusion deck) */
-GAME_FN(0x572ae0, CDECLCALL, uint32_t, Command_572ae0, (void))
+GAME_FN(0x572ae0, CDECLCALL, uint32_t, Command_GraveToHand, (void))
 {
     uint32_t card = card_arg(1), player = PLAYER, step = STEP;
     if (step > 1) {
-        CALL(MaskFlags_5674a0, &card);
-        CALL_CDECL((uint16_t)CALL(Card_Frame, MOVING & 0xfff) == 2 ? AT_Fusion_AddCard : 0x56cef0, player, &card);
+        CALL(Card_ForgetHistory, &card);
+        CALL_CDECL((uint16_t)CALL(Card_Frame, MOVING & 0xfff) == 2 ? AT_Fusion_AddCard : AT_Hand_AddCard, player, &card);
         return END_COMMAND();
     }
     if (!step) NEXT_STEP();
-    CALL(sub_56c870, player, &card);
+    CALL(Grave_RemoveCard, player, &card);
     CALL(Card_Copy, &MOVING, &card);
     uint32_t owner = MOVING >> 12 & 1;
     uint16_t to = PILE_SPOT(owner, 0xb, COUNT(player, 4));

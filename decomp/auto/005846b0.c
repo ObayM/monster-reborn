@@ -25,7 +25,7 @@ GAME_FN(0x5846b0, CDECLCALL, uint16_t, sub_5846b0, (StepArg_5846b0 *param_1, uin
         r = CALL(sub_40cac0);
         if (r == 1) {
             r = CALL(Table_GetEntry);
-            r = CALL(Table_FindMatch, (uint32_t)(param_1->w1 & 1u), r);
+            r = CALL(Hand_FindCard, (uint32_t)(param_1->w1 & 1u), r);
             CALL(Summon_SpecialAsk, (uint32_t)(param_1->w1 & 1u), CALL(Table_GetEntry), 1, 1, 0xb, r);
         } else if (r == 2) {
             r = CALL(Table_GetEntry);

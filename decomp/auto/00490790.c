@@ -92,5 +92,5 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
     }
     edi[1] = 0;
     edi[0] = 0x5da448;
-    return CALL(Ctor_564fa0, self);
+    return CALL(Thread_Destroy, self);
 }

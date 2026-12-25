@@ -63,7 +63,7 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
         uint32_t edx = FIELD(uint8_t, param_1, 2) & 1;
         uint32_t eax = (FIELD(uint32_t, (void *)addr, 0) >> 12) & 1;
         if (edx != eax) return 0;
-        uint32_t r = CALL(sub_568bd0, addr);
+        uint32_t r = CALL(Card_CanBeRevived, addr);
         return (r != 0) ? 0x7f : 0;
     }
     default:

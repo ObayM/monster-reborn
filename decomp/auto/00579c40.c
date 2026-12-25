@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks side/target validity for some list entry and returns whether a table slot flag is set */
-GAME_FN(0x579c40, CDECLCALL, uint32_t, sub_579c40, (uint8_t *param_1, uint32_t param_2))
+GAME_FN(0x579c40, CDECLCALL, uint32_t, Target_OpponentsMonster, (uint8_t *param_1, uint32_t param_2))
 {
     uint32_t low = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;

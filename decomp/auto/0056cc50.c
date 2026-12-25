@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* decrements the entry count for bank param1&1 and shifts its parallel arrays down from index param2 */
-GAME_FN(0x56cc50, CDECLCALL, uint32_t, Array_RemoveAt, (uint32_t param1, int32_t param2)) {
+GAME_FN(0x56cc50, CDECLCALL, uint32_t, Banished_RemoveAt, (uint32_t param1, int32_t param2)) {
     uint32_t idx = param1 & 1u;
     uint32_t off = idx * 0xd44u;
     uint16_t *countPtr = (uint16_t *)(Player_BanishedCount + off);

@@ -19,6 +19,6 @@ GAME_FN(0x5907d0, CDECLCALL, uint16_t, sub_5907d0, (uint8_t *base)) {
         return 0;
 
     CALL(Place_ChangeFlag, side, slot, 0x11, 1);
-    CALL(sub_5751e0, base, side, slot, 0, 0);
+    CALL(Effect_SwitchPosition, base, side, slot, 0, 0);
     return 0;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a card/player slot pair and posts a chain/counter event when the slot matches a special card id */
-GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param_2)) {
+/* Ameba, Griggle and Ekibyo Drakmord */
+GAME_FN(0x575570, CDECLCALL, void, Monster_ControlChanged, (uint32_t param_1, uint32_t param_2)) {
     uint32_t lo1 = param_1 & 0xff;
     uint32_t hi1 = (param_1 >> 8) & 0xff;
     uint32_t lo2 = param_2 & 0xff;
@@ -43,7 +43,7 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
         if (id == 0x1e3) {
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
-            if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
+            if ((*(uint8_t *)(Place_FlagsHigh + base) & 2) == 0) return;
             cid2 = *(uint16_t *)(Place_Card + base) & 0xfff;
             CALL(Event_ShowEffect, lo2, cid2, hi2);
             CALL(Player_TakeDamage, lo2, 2000);
@@ -52,7 +52,7 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
         } else if (id == 0x222) {
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
-            if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
+            if ((*(uint8_t *)(Place_FlagsHigh + base) & 2) == 0) return;
             cid2 = *(uint16_t *)(Place_Card + base) & 0xfff;
             CALL(Event_ShowEffect, lo2, cid2, hi2);
             CALL(Player_GainLife, lo1, 3000);

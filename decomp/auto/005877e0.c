@@ -72,7 +72,7 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
     }
 
     eax = CALL(Card_FromKind, id);
-    r = CALL(sub_56cac0, esi, eax, &p);   /* the argument's slot gets the result */
+    r = CALL(Grave_GetCard, esi, eax, &p);   /* the argument's slot gets the result */
     if (r != 0) {
         CALL(Summon_SpecialAsk, esi, &p, 1, 0x20, 0xe, esi);
     }

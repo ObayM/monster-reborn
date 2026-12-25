@@ -44,8 +44,7 @@ static void RbRotR_565d30(uint32_t this_, RbNode *x) {
     CALL_THIS(AT_sub_5c1ec9, g);
 }
 
-/* red-black tree (std::map) node insert + rebalance; returns out iterator */
-GAME_FN(0x565d30, THISCALL, uint32_t *, RbTree_Insert_565d30, (uint32_t this_, uint32_t *out, uint32_t flag, RbNode *parent, uint32_t *key)) {
+GAME_FN(0x565d30, THISCALL, uint32_t *, TimerSet_InsertNode, (uint32_t this_, uint32_t *out, uint32_t flag, RbNode *parent, uint32_t *key)) {
     uint32_t g0[2];
     RbNode *head;
     RbNode *n;

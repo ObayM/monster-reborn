@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* removes the first entry matching the key from the selected array and shifts the rest down */
-GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x569200, CDECLCALL, uint32_t, Fusion_RemoveCard, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t idx = param_1 & 1;
     uint32_t off = idx * 0xd44;
     uint32_t i = 0;

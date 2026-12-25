@@ -1352,68 +1352,117 @@ fn	0055fdd0	Time_SplitMs
 fn	0055fe60	Time_DaysToMs	
 fn	00560000	Vec_Resize	
 fn	005602f0	SlotArray_Clear	
+fn	00560330	StaticInit_560330	
 fn	00560360	Array_GetElem	
-fn	005603a0	RegisterInitCallback_5603a0	
-fn	00560460	StrMatchAdvance_560460	
-fn	005604d0	SkipSpace_5604d0	
-fn	00560500	ParseQuotedInt_560500	
-fn	005605a0	ParseInt_5605a0	
-fn	00560620	ParseQuotedHexColor_560620	
+fn	00560370	StaticInit_560370	
+fn	005603a0	StaticInit_5603a0	
+fn	005603d0	StaticInit_5603d0	
+fn	00560400	StaticInit_560400	
+fn	00560430	StaticInit_560430	
+fn	00560460	Parse_Match	
+fn	005604d0	Parse_SkipSpace	
+fn	00560500	Parse_QuotedInt	
+fn	005605a0	Parse_Int	
+fn	00560620	Parse_QuotedColor	
 fn	00560700	Token_Read	
 fn	00560890	Int64_ToString	
-fn	00560aa0	StrFormatPad_560aa0	
+fn	00560aa0	Int64_ToStringPadded	
+fn	00560c30	String_Prepend	
 fn	00560d60	String_AssignFill	
-fn	00561530	Image_Composite	
-fn	00561ad0	RenderSurface_561ad0	
-fn	00562810	RenderImage_562810	
+fn	00560e20	StaticInit_560e20	
+fn	00560e50	TextImage_Init	
+fn	00560ec0	TextImage_SetVertical	
+fn	00560ed0	TextImage_Draw	
+fn	00561250	TextImage_Draw2x	drawn at twice the size and shrunk, for smooth edges
+fn	005613c0	TextImage_Draw4x	
+fn	00561530	TextImage_DrawAcross2x	
+fn	00561ad0	TextImage_DrawAcross4x	
+fn	00562140	TextImage_DrawDown2x	
+fn	00562810	TextImage_DrawDown4x	
+fn	00562fc0	StaticInit_562fc0	
+fn	00562ff0	TextState_Init	
+fn	00563090	TextState_Destroy	
 fn	00563130	Obj_AddToValue	
+fn	00563140	Text_Init	
+fn	005632d0	Text_Delete	
+fn	005632f0	Text_Destroy	
 fn	005634c0	Text_Set	
 fn	00563c60	String_ContainsToken	
 fn	005641f0	TextParser_NextToken	
+fn	00564680	Text_AtEnd	
 fn	00564690	ApplyTextAndStyle_564690	
-fn	00564800	CopyDwords_564800	
-fn	00564f00	Init_RegisterCallback_564f00	
-fn	00564f30	SetInitFlag_564f30	
-fn	00564f80	Destroyer_564f80	
-fn	00564fa0	Ctor_564fa0	
+fn	00564800	CopyDwords	
+fn	00564830	StaticInit_564830	
+fn	00564860	TextSprite_Init	
+fn	005648d0	TextSprite_Redraw	
+fn	00564900	TextSprite_Draw	
+fn	00564af0	TextSprite_Draw2x	
+fn	00564ce0	TextSprite_Draw4x	
+fn	00564ed0	StaticInit_564ed0	
+fn	00564f00	StaticInit_564f00	
+fn	00564f30	StaticInit_564f30	
+fn	00564f60	Thread_Init	
+fn	00564f80	Thread_Delete	
+fn	00564fa0	Thread_Destroy	
+fn	00564fb0	Thread_Start	
 fn	00564fe0	Thread_Join	
-fn	00565080	Event_Init	
+fn	00565050	Thread_Main	
+fn	00565080	Thread_InitEvent	
 fn	005650b0	Handle_Close	
 fn	005650d0	SyncObj_Wait	
-fn	00565160	InitTimerCaps_565160	
+fn	00565100	StaticInit_565100	
+fn	00565140	StaticInit_565140	
+fn	00565160	StaticInit_565160	
 fn	00565170	TimerCaps_Init	
 fn	005651b0	Timer_Init	
 fn	00565220	Timer_EndPeriod	
-fn	00565360	ScalarDeletingDtor_565360	
+fn	00565250	TimerList_StaticInit	
+fn	00565260	TimerList_Construct	
+fn	00565280	TimerList_DestroyAtExit	
+fn	00565290	TimerList_Destroy	
+fn	00565320	Timer_Construct	
+fn	00565360	Timer_Delete	
+fn	00565380	Timer_Destroy	
 fn	005653e0	Timer_GetElapsed	
-fn	00565420	Timer_Reset_565420	
-fn	00565520	Map_InsertUnique_565520	
-fn	00565650	Tree_EraseRange_565650	
-fn	00565ca0	Tree_Erase_565ca0	
-fn	00565d30	RbTree_Insert_565d30	
-fn	00566030	MapIter_Increment_566030	
-fn	005661a0	Map_LowerBound_5661a0	
-fn	005661f0	Tree_LowerBound	
+fn	00565420	Timer_Reset	
+fn	00565450	TimerSet_Init	
+fn	00565520	TimerSet_Insert	
+fn	00565650	TimerSet_EraseRange	
+fn	00565ca0	TimerSet_FreeSubtree	
+fn	00565d30	TimerSet_InsertNode	
+fn	00566030	TimerSet_Next	
+fn	005661a0	TimerSet_LowerBound	
+fn	005661f0	TimerSet_UpperBound	
+fn	00566240	StaticInit_566240	
 fn	005662e0	ScalarDeletingDestructor_5662e0	
 fn	00566330	PtrArray_Push	
 fn	00566350	Array_Get	
 fn	00566450	Keys_IsHeld	one of the keys set for this action is down
 fn	005664a0	Keys_IsPressed	one of the keys set for this action went down
-fn	005667c0	List_Clear_5667c0	
+fn	00566570	StaticInit_566570	
+fn	005665a0	StaticInit_5665a0	
+fn	005665d0	Window_Construct	
+fn	00566690	Window_Delete	
+fn	005666b0	Window_Destroy	
+fn	005667c0	WindowHandlers_Clear	
 fn	00566850	Window_Create	
-fn	00566c70	GetScreenResolution_566c70	
+fn	00566c70	Screen_GetSize	
 fn	00566c90	Window_SetPos	
-fn	00566cd0	SetPairDirty_566cd0	
+fn	00566cd0	Window_SetSize	
 fn	00566d50	Window_UpdateMode	
 fn	00566e80	Window_AdjustRect	
 fn	00566f00	Cursor_SetVisible	
 fn	00566f30	WndClass_IsStandard	
 fn	00567110	WndProc_Dispatch	
+fn	00567160	Window_OnMessage	
 fn	00567290	List_RemoveNode	
-fn	00567300	List_PushBack_567300	
+fn	005672d0	StaticInit_5672d0	
+fn	00567300	WindowHandlers_Add	
 fn	00567360	List_RemoveByValue	
-fn	005673c0	WndProcDispatch_5673c0	
-fn	005674a0	MaskFlags_5674a0	
+fn	005673c0	WindowHandlers_Dispatch	
+fn	00567470	StaticInit_567470	
+fn	005674a0	Card_ForgetHistory	forgets how the card got where it is
+fn	005674b0	Place_ForgetHistory	
 fn	005674e0	Card_SameName	Harpie Lady and Cyber Harpie Lady count as one, and so on
 fn	005675c0	Card_Copy	
 fn	005675d0	Card_Swap	
@@ -1422,26 +1471,32 @@ fn	00567620	Card_HasFlipEffect
 fn	00567990	Card_IsEffectMonster	
 fn	00567a00	Card_IsSpecialSummonOnly	
 fn	00567ad0	Card_IsFusion	
-fn	00567b00	InList_567b00	
-fn	00567c90	InList_567c90	
-fn	00567f80	InList_567f80	
+fn	00567b00	Card_StaysOnMonster	equip cards and the traps that work like one
+fn	00567c90	Effect_TargetsMonster	
+fn	00567f80	Card_TargetsPlayer	spells that change one player's life, hand or deck
 fn	00568030	Card_HasFieldEffect	the player can use its effect while it lies face up
 fn	005682d0	Card_HasHandEffect	the player can use its effect from the hand
 fn	00568310	Card_IsInSet	
 fn	005683f0	Card_CheckIdSet	
-fn	00568580	Card_IsSpecialId_568580	
+fn	00568580	Card_IsFusionSubstitute	
 fn	005685c0	Card_IsUnplayable	
+fn	00568610	Place_PutMonster	
+fn	005686e0	Place_PutSpell	
 fn	005687d0	Card_FindLocation	
 fn	00568ad0	Grave_FindCopy	finds a card by its number among the cards of the duel
-fn	00568b90	Card_GetMappedValue	
-fn	00568c00	Stack_Push	
-fn	00568ca0	CopyWordAndAdvance_568ca0	
+fn	00568b30	Hand_FindSerial	
+fn	00568b90	Card_IdFromSerial	
+fn	00568bd0	Card_CanBeRevived	cards that can only be special summoned need to have been once
+fn	00568c00	Deck_AddOnTop	
+fn	00568ca0	Deck_AddAtBottom	
 fn	00568d10	Fusion_AddCard	
 fn	00568d80	Deck_Shuffle	
-fn	00568fa0	Table_FindAndCopy	
-fn	00569010	List_RemoveAt	
-fn	005690d0	Table_FindAndRemove	
-fn	00569200	Array_RemoveMatch	
+fn	00568ed0	Deck_PutNearTop	swaps the first card of this kind with one of the first limit cards
+fn	00568fa0	Deck_GetCard	
+fn	00569010	Deck_TakeAt	
+fn	005690d0	Deck_RemoveCard	
+fn	005691d0	Deck_DrawToHand	
+fn	00569200	Fusion_RemoveCard	
 fn	00569300	Deck_CountKind	
 fn	00569380	Deck_PutAllCards	fills the deck and the fusion deck at the start of a duel
 fn	005695e0	Place_RemoveLink	
@@ -1490,9 +1545,15 @@ fn	0056a9e0	Field_FindSetReady
 fn	0056aa50	Field_CountSetReady	face-down spells and traps that may be used, of one kind or all
 fn	0056aa70	Field_CountSameName	
 fn	0056ab60	Place_AddLink	
+fn	0056abe0	Place_RemoveLinksFrom	
+fn	0056aca0	Place_RemoveMarksFrom	
+fn	0056ad50	Prohibition_ForgetCard	
+fn	0056aea0	Field_CountDownMarks	
+fn	0056af90	Monster_ResetFaceDown	
+fn	0056b1c0	Place_SetLink	
 fn	0056b220	Terrain_Is	
 fn	0056b250	Place_FindEquipped	
-fn	0056b360	UnitTable_ReplaceId	
+fn	0056b360	Field_RepointLinks	
 fn	0056b440	Card_IsProhibited	named by Prohibition
 fn	0056b5a0	Monster_CanChangePosition	
 fn	0056b730	Monster_CanAttack	
@@ -1507,23 +1568,32 @@ fn	0056c460	Monster_IgnoresSpells	The Legendary Fisherman and Aquabizarre under 
 fn	0056c510	Place_CanBeTargeted	
 fn	0056c590	Grave_AddCard	
 fn	0056c640	Banished_AddCard	
-fn	0056c720	Bank_RemoveIndex	
-fn	0056c7c0	Table_RemoveAt	
+fn	0056c720	Grave_RemoveAt	
+fn	0056c7c0	Grave_TakeAt	
+fn	0056c870	Grave_RemoveCard	
+fn	0056c910	Grave_BringToTop	
+fn	0056c9e0	Grave_BringSerialToTop	
+fn	0056cac0	Grave_GetCard	
+fn	0056cb40	Grave_FindCard	counts from 1, 0 if it isn't there
 fn	0056cbd0	Grave_CountKind	
-fn	0056cc50	Array_RemoveAt	
-fn	0056cd20	Table_Lookup_56cd20	
+fn	0056cc50	Banished_RemoveAt	
+fn	0056cd20	Banished_RemoveCard	
 fn	0056cdc0	Grave_CountMonsters	
 fn	0056ce40	Banished_CountMonsters	
-fn	0056d010	EntryList_RemoveMatch	
-fn	0056d100	Table_FindMatch	
-fn	0056d190	List_RemoveEmpty	
+fn	0056cef0	Hand_AddCard	
+fn	0056cfc0	Hand_EmptySlot	leaves a gap, Hand_CloseGaps comes later
+fn	0056d010	Hand_RemoveCard	
+fn	0056d100	Hand_FindCard	
+fn	0056d190	Hand_CloseGaps	
 fn	0056d240	Hand_FindSpell	
 fn	0056d2c0	Hand_CountKind	
 fn	0056d340	Hand_FindKind	
 fn	0056d3c0	Player_GetFlagBit3	
 fn	0056d3f0	Player_HandIsShown	Eye of Truth, Ceremonial Bell and Respect Play
-fn	0056d460	Player_ShuffleWords	
+fn	0056d460	Hand_Shuffle	
+fn	0056d520	Monster_CountAquaChorus	
 fn	0056d560	Place_FindAbsorbed	what Relinquished holds
+fn	0056d5c0	Monster_CountEquips	
 fn	0056d660	Place_CountLinkedKind	
 fn	0056d740	Place_CountAffecting	
 fn	0056d790	Place_CountAttached	how many cards of this kind on the table work on this one
@@ -1536,14 +1606,20 @@ fn	0056dbe0	Place_HasMarkTag
 fn	0056dc10	Place_FindLink	
 fn	0056dcc0	Field_CountAffected	
 fn	0056dd30	Monster_CalcStats	
+fn	0056f430	Monster_FindFieldSpell	the player whose field spell changes this monster, -1 if none
+fn	0056f5c0	Monster_IsBoostedBy	
 fn	0056f690	Monster_Attack	
 fn	0056f6b0	Monster_Defense	
 fn	0056f6d0	Monster_Race	
+fn	0056f6f0	Monster_RaceWithout	its race if the card put down as number param_3 weren't there
 fn	0056f9e0	Monster_Attribute	
 fn	0056fb40	Place_AttachedTo	the place this card is equipped to or works on, 0xffff if none
-fn	0056fd40	CardAdjustOutcome_56fd40	
+fn	0056fbc0	Place_KindOfOwnLink	
+fn	0056fc50	Place_EquipFits	
+fn	0056fd40	Equip_AddBonus	
 fn	005700f0	Card_At	
 fn	00570230	Card_IdAt	
+fn	005703a0	Card_IsInDefense	
 fn	00570420	Card_IsFaceUp	
 fn	00570560	Place_CountCards	
 fn	00570670	Duel_SetFlag	
@@ -1558,77 +1634,80 @@ fn	00570a70	Player_CanNormalSummon
 fn	00570ac0	Player_CanSetMonster	
 fn	00570af0	Player_CanSpecialSummonTokens	
 fn	00570b40	Player_CanSpecialSummon	
+fn	00570b70	Player_CanSummonSpecially	
 fn	00570bb0	Player_CanBanishGrave	Kycoo of the other player forbids it
 fn	00570be0	Hand_IsParasite	put there by Parasite Paracide, can't be discarded
 fn	00570c70	Player_FindStolenCard	taken with Graverobber
-fn	00570cf0	Command_570cf0	
-fn	00570dd0	Command_570dd0	
-fn	00570df0	Command_570df0	
-fn	00570e90	Command_570e90	
-fn	00570ee0	Command_570ee0	
-fn	00570f20	Command_570f20	
-fn	00570f40	Command_570f40	
-fn	00570fb0	Command_570fb0	
-fn	00571010	Command_571010	
-fn	00571080	Command_571080	
-fn	005710f0	Command_5710f0	
-fn	00571250	Command_571250	
-fn	00571490	Command_571490	
-fn	00571670	Command_571670	
-fn	005718c0	Command_5718c0	
+fn	00570cf0	Command_EndTurn	
+fn	00570da0	Command_MarkAttacked	
+fn	00570dd0	Command_CalcBattle	
+fn	00570df0	Command_EndBattle	
+fn	00570e90	Command_StartDamage	
+fn	00570ee0	Command_FlipEffects	
+fn	00570f20	Command_SetBattleFlag	
+fn	00570f40	Command_NextAttack	
+fn	00570fb0	Command_ClearPlace	
+fn	00571010	Command_AddToGrave	
+fn	00571080	Command_AddToBanished	
+fn	005710f0	Command_PlaceToBanished	
+fn	00571250	Command_PlaceToHand	
+fn	00571490	Command_PlaceToDeck	
+fn	00571670	Command_MoveToPlace	
+fn	005718c0	Command_SwapPlaces	
 fn	00571bc0	Command_AddLink	
-fn	00571bf0	Command_571bf0	
-fn	00571c40	Command_571c40	
-fn	00571cd0	Command_571cd0	
-fn	00571d70	Command_571d70	
-fn	00571de0	Command_571de0	
-fn	00571e30	Command_571e30	
-fn	00571fc0	Command_571fc0	
-fn	00572140	Command_572140	
-fn	00572270	Command_572270	
-fn	00572410	Command_572410	
-fn	00572480	Command_572480	
-fn	005725f0	Command_5725f0	
-fn	00572770	Command_572770	
-fn	00572780	Command_572780	
-fn	00572900	Command_572900	
-fn	00572980	Command_572980	
-fn	005729e0	Command_5729e0	
-fn	00572a70	Command_572a70	
-fn	00572ae0	Command_572ae0	
-fn	00572cd0	Command_572cd0	
-fn	00572db0	Command_572db0	
-fn	00572e90	Command_572e90	
-fn	00572fb0	Command_572fb0	
-fn	00573010	Command_573010	
-fn	00573170	Command_573170	
-fn	00573270	Command_573270	
-fn	005732d0	Command_5732d0	
-fn	00573430	Command_573430	
-fn	005735d0	Command_5735d0	
-fn	00573720	Command_573720	
-fn	00573790	Command_573790	
-fn	00573800	Command_573800	
-fn	00573bb0	Command_573bb0	
-fn	00573bc0	Command_573bc0	
-fn	00573bd0	Command_573bd0	
-fn	00573cf0	Command_573cf0	
-fn	00573da0	Command_573da0	
-fn	00573e30	Command_573e30	
-fn	00573fb0	Player_AddClamped16	
-fn	00574020	Command_574020	
-fn	005740e0	Command_5740e0	
-fn	00574230	Command_574230	
+fn	00571bf0	Command_SetLink	
+fn	00571c40	Command_RemoveLinks	
+fn	00571cd0	Command_SetValue	
+fn	00571d70	Command_SetCounter	
+fn	00571de0	Command_ClearLinks	
+fn	00571e30	Command_Draw	
+fn	00571fc0	Command_DiscardDeck	
+fn	00572140	Command_BanishDeck	
+fn	00572270	Command_DeckToHand	
+fn	00572410	Command_RemoveFromDeck	
+fn	00572480	Command_DeckToPlace	
+fn	005725f0	Command_DeckToGrave	
+fn	00572770	Command_DeckToBanished	
+fn	00572780	Command_FusionToGrave	
+fn	00572900	Command_AddOnDeck	
+fn	00572980	Command_AddUnderDeck	
+fn	005729e0	Command_BringToDeckTop	
+fn	00572a70	Command_RemoveFromFusion	
+fn	00572ae0	Command_GraveToHand	
+fn	00572cd0	Command_GraveToDeckTop	
+fn	00572db0	Command_GraveToDeckBottom	
+fn	00572e90	Command_GraveToBanished	
+fn	00572fb0	Command_RemoveFromGrave	
+fn	00573010	Command_GraveIntoDeck	
+fn	00573170	Command_BanishedToGrave	
+fn	00573270	Command_PutInGrave	
+fn	005732d0	Command_HandToGrave	
+fn	00573430	Command_HandToBanished	
+fn	005735d0	Command_HandToDeck	
+fn	00573720	Command_RemoveFromHand	
+fn	00573790	Command_AddToHand	
+fn	00573800	Command_SwapHandCards	
+fn	00573bb0	Command_HandMaterialToGrave	
+fn	00573bc0	Command_HandMaterialToBanished	
+fn	00573bd0	Command_NegateLastChainLink	
+fn	00573c30	Command_MarkSummoned	
+fn	00573cf0	Command_SetEffectReady	
+fn	00573da0	Command_SetCard	
+fn	00573e30	Command_PlaceToGrave	
+fn	00573fb0	Player_ChangeLife	
+fn	00574020	Command_SetDuelFlag	
+fn	005740e0	Command_ReadyCards	
+fn	00574230	Command_ClearTurnFlags	
 fn	005743f0	Monster_SettleController	gives the monster to the player who should have it, or destroys it when there's no room
 fn	00574480	Monster_SettleEquips	destroys the equips that don't fit any more
 fn	005747e0	Event_AddLink	
-fn	00574810	Message6_574810	
+fn	00574810	Place_AddLinkFrom	unless the monster there ignores this spell
 fn	00574890	Place_DropLink	
 fn	00574900	Place_PostMarkDrop	
 fn	00574960	Event_PostFlag	
 fn	00574990	Place_LinkEquip	
 fn	005749b0	Place_LinkCard	
-fn	00574ac0	Send_574ac0	
+fn	00574ac0	Place_MoveLinkTo	
 fn	00574b50	Field_DropLinksTo	
 fn	00574b80	Monster_KeepController	a stolen monster that is turned face down stays with its new player
 fn	00574d10	Monster_DestroyAttached	
@@ -1636,23 +1715,34 @@ fn	00574eb0	Monster_DestroyAbsorbed
 fn	00574f40	Place_TurnOverBy	
 fn	00574f70	Place_TurnOver	
 fn	00575190	Monster_SwitchPositionBy	
+fn	005751e0	Effect_SwitchPosition	
 fn	00575210	Monster_SwitchPosition	
+fn	005754a0	Monster_TurnFaceDownBy	to defense position only while Light of Intervention is there
+fn	00575570	Monster_ControlChanged	Ameba, Griggle and Ekibyo Drakmord
 fn	00575750	Place_MoveTo	
-fn	00575800	Event_PostValidatedPair	
+fn	00575800	Field_SwapPlaces	
+fn	005758a0	Hand_ToDeck	
+fn	00575900	Grave_ToDeck	
 fn	00575970	Hand_Discard	
 fn	005759a0	Hand_Remove	
 fn	00575a10	Hand_Use	costs 2000 when the card was taken with Graverobber
 fn	00575a80	Card_Banish	
+fn	00575af0	Hand_SendToGrave	
 fn	00575c40	Grave_ToHand	
-fn	00575e80	HandToDeck_575e80	
+fn	00575d50	Grave_ToHandBy	
+fn	00575e80	Grave_ToOpponentsHand	
+fn	00575fe0	Grave_Banish	
 fn	00576050	CardBank_FindAndPost	
 fn	00576110	Event_PutOnField	
+fn	00576170	Field_ShuffleSetMonsters	
 fn	00576200	Card_CanPlay	
 fn	00576300	Field_KeepAffected	leaves only the places this card can do something to
 fn	00576360	Place_MarkLeaving	also marks what goes together with it, like the letters of Destiny Board
 fn	00576940	Field_DestroyBy	
 fn	00576960	Field_SendCards	moves the cards in the places of the mask to the hand, the deck, the graveyard or out of play, returns which ones went
 fn	00576b30	Place_SendCard	
+fn	00576f40	Card_QueueLeftField	Witch of the Black Forest, Black Pendant and the others that do something then
+fn	00577280	Place_DestroyDependents	what was tied to a card that leaves: its equips, Toon monsters, Destiny Board
 fn	005777f0	Field_Destroy	the cards in the places of the mask (16 bits per player), destroyed by this player's card
 fn	00577840	Place_Destroy	
 fn	00577880	Place_DestroyBy	
@@ -1671,7 +1761,8 @@ fn	00577bf0	Place_SendToGrave
 fn	00577c60	Place_SendToGraveBy	
 fn	00577ca0	Place_SendBy	
 fn	00577cf0	Monster_DestroyInBattle	
-fn	00578250	DestroyFighter_578250	
+fn	00578030	Fighter_DestroyBy	
+fn	00578250	Fighter_BanishBy	
 fn	00578390	Event_ShowEffect	
 fn	005783c0	Event_ShowEffectAt	
 fn	00578400	Event_ShowCard	
@@ -1683,8 +1774,16 @@ fn	00578540	Battle_DealDamage
 fn	005787f0	Player_GainLife	
 fn	00578860	Player_DrawCards	
 fn	00578b60	Player_Draw	
-fn	00578b80	Event_Post_578b80	
+fn	00578b80	Deck_BanishTop	
 fn	00578bb0	Deck_DiscardTop	
+fn	00578d00	Deck_SendKindToGrave	
+fn	00579020	Deck_BanishKind	
+fn	005791d0	Deck_SummonKind	
+fn	005792a0	Deck_PutPickedOnTop	
+fn	00579310	Hand_DestroyCard	
+fn	00579330	Pile_DestroyCard	
+fn	00579660	Deck_DestroyCard	
+fn	00579690	Fusion_DestroyCard	
 fn	005796c0	Hand_ActivateSpell	puts it on the field and pays Chain Energy
 fn	00579790	Player_AddMark	
 fn	005797c0	Player_DropMark	
@@ -1695,6 +1794,8 @@ fn	005798f0	Duel_ChangeFlag
 fn	00579930	Player_ChangeFlag	
 fn	00579990	Place_ChangeFlag	
 fn	00579a00	Unit_CheckAttack	
+fn	00579bc0	Target_SpellOrFaceUpTrap	
+fn	00579c40	Target_OpponentsMonster	
 fn	00579ce0	Equip_FitsMonster	
 fn	0057a470	Pair_Check	
 fn	0057a6e0	CheckCardCondition_57a6e0	
@@ -2625,6 +2726,7 @@ var	00a55cea	Chain_AskStep
 var	00a55d14	Chain_AnswerCard	
 var	00a55d28	Chain_AnsweredCard	
 var	00a55d3c	Discard_Left	
+var	00a55d60	Place_NextStamp	counts the cards put down, so the later one of two can be told
 var	00a55d64	Player_LifePoints	
 var	00a55d68	Player_HandCount	
 var	00a55d69	Player_DeckCount	
@@ -2635,6 +2737,7 @@ var	00a55d6e	Player_Attackers	bit n: the monster in place n can attack
 var	00a55d70	Player_Attacked	bit n: the monster in place n has attacked
 var	00a55d74	Place_Card	low 12 bits the card, bit 12 its owner, 24 to 30 which copy
 var	00a55d7a	Place_Flags	bit 0 defense position, bit 1 face up, bits 2 to 5 turns counted
+var	00a55d7b	Place_FlagsHigh	
 var	00a55d7c	Place_Value	
 var	00a55d7e	Place_LinkCount	
 var	00a55d80	Place_LinkFrom	

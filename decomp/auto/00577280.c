@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* iterates over entry stacks, matches card types, and posts selection/event calls to the board */
-GAME_FN(0x577280, CDECLCALL, void, sub_577280, (uint32_t *param_1, uint32_t param_2, int32_t param_3, uint32_t param_4)) {
+/* what was tied to a card that leaves: its equips, Toon monsters, Destiny Board */
+GAME_FN(0x577280, CDECLCALL, void, Place_DestroyDependents, (uint32_t *param_1, uint32_t param_2, int32_t param_3, uint32_t param_4)) {
     uint8_t *base = (uint8_t *)Place_Card;
     uint32_t id = *param_1 & 0xfffu;
     uint32_t uVar12 = (param_4 >> 1) & 1u;

@@ -58,7 +58,7 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Effect_5835f0, (uint8_t *effect))
     case 0x63:
         if (CALL(sub_40cac0) == 1) {
             id = CALL(Table_GetEntry);
-            extra = CALL(Table_FindMatch, OWNER(effect), id);
+            extra = CALL(Hand_FindCard, OWNER(effect), id);
             id = CALL(Table_GetEntry, 1, 1, 0xb, extra);
             CALL(Summon_SpecialAsk, OWNER(effect), id, 1, 1, 0xb, extra);
         } else if (CALL(sub_40cac0) == 2) {

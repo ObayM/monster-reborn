@@ -110,7 +110,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             break;
         }
         case 0x1ec:
-            ebx = (int32_t)CALL(sub_56d5c0, player, idx) * 500;
+            ebx = (int32_t)CALL(Monster_CountEquips, player, idx) * 500;
             break;
         case 0x203:
             ebx = (int32_t)DM8(Player_HandCount + sd) * 300;
@@ -233,7 +233,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
     }
 
     {
-        int32_t e = (int32_t)CALL(sub_56d520, player, idx) * 500;
+        int32_t e = (int32_t)CALL(Monster_CountAquaChorus, player, idx) * 500;
         ebx += e;
         v18 += e;
     }
@@ -333,7 +333,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                                 dc = 1;
                                 break;
                             case 0x60e: {
-                                uint32_t q = CALL(sub_56f6f0, player, idx, (uint32_t)DM16(pp + 4));
+                                uint32_t q = CALL(Monster_RaceWithout, player, idx, (uint32_t)DM16(pp + 4));
                                 if ((uint16_t)q == 0xf) {
                                     v14 += 500;
                                     v28 += 500;
@@ -387,7 +387,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                         if (id >= 0x140 || (id >= 0x12c && (id <= 0x13c || id == 0x13e))) dc = 1;
                     }
                     if (dc) {
-                        CALL(CardAdjustOutcome_56fd40, (uint32_t)(uintptr_t)out, DM32(pp) & 0xfff,
+                        CALL(Equip_AddBonus, (uint32_t)(uintptr_t)out, DM32(pp) & 0xfff,
                                    (uint32_t)(uintptr_t)&v14, (uint32_t)(uintptr_t)&v28);
                     }
                 }

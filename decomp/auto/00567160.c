@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* handles a small set of window/state notifications for a dialog-like helper */
-GAME_FN(0x567160, THISCALL, uint32_t, sub_567160,
+GAME_FN(0x567160, THISCALL, uint32_t, Window_OnMessage,
         (uint8_t *self, uint32_t hwndArg, uint32_t sel, uint32_t val, uint32_t unused4)) {
     if (sel == 2) {
         CALL_STD(GAME_VAR(uint32_t, 0x5da308), FIELD(uint32_t, self, 0x08), 0);

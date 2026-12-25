@@ -20,8 +20,8 @@ GAME_FN(0x55eb70, THISCALL, uint32_t, sub_55eb70, (uint32_t *self))
 
     timer = (uint8_t *)guest_frame() + 4;
 
-    CALL(sub_565320, timer);
-    CALL(Timer_Reset_565420, timer);
+    CALL(Timer_Construct, timer);
+    CALL(Timer_Reset, timer);
 
     elapsed = 0;
     do {
@@ -42,6 +42,6 @@ GAME_FN(0x55eb70, THISCALL, uint32_t, sub_55eb70, (uint32_t *self))
     other_vt = *(uint32_t *)other;
     CALL_STD(*(uint32_t *)(other_vt + 0x34), other, 0);
 
-    CALL(sub_565380, timer);
+    CALL(Timer_Destroy, timer);
     return 0;
 }

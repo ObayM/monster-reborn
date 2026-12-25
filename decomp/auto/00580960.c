@@ -29,7 +29,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
                 return 0;
             if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
                 return 0;
-            return CALL(InList_567c90, (uint32_t)param2) != 0;
+            return CALL(Effect_TargetsMonster, (uint32_t)param2) != 0;
         }
 
         if (id == 0x5f5) {
@@ -56,7 +56,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
         }
 
         if (id == 0x4df) {
-            if (CALL(InList_567f80, (uint32_t)FIELD(uint16_t, param2, 0)) == 0)
+            if (CALL(Card_TargetsPlayer, (uint32_t)FIELD(uint16_t, param2, 0)) == 0)
                 return 0;
 
             id = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0));

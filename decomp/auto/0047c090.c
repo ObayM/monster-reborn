@@ -5,5 +5,5 @@ GAME_FN(0x47c090, THISCALL, uint32_t, Destroy_47c090, (uint8_t *self))
 {
     *(volatile uint32_t *)(self ? self + 0x3c4 : 0) = 0x5da8dc;
     guest_shift(4);   /* a jmp */
-    return CALL(sub_5632f0, self);
+    return CALL(Text_Destroy, self);
 }

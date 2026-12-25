@@ -29,12 +29,12 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
         return 0x7c;
     case 0x7e: {
         uint32_t r = CALL(Card_Kind, (uint32_t)obj->value);
-        CALL(sub_579020, 1 - (uint32_t)(obj->flags & 1), r, 1, 1);
+        CALL(Deck_BanishKind, 1 - (uint32_t)(obj->flags & 1), r, 1, 1);
         return 0x7d;
     }
     case 0x7f: {
         uint32_t r = CALL(Card_Kind, (uint32_t)obj->value);
-        CALL(sub_579020, (uint32_t)(obj->flags & 1), r, 1, 0);
+        CALL(Deck_BanishKind, (uint32_t)(obj->flags & 1), r, 1, 0);
         return 0x7e;
     }
     case 0x80: {

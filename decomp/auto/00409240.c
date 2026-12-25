@@ -89,7 +89,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t base1 = (((Z & 0xffu) << 5) | (C & 0x1fu)) << 1;
     uint16_t L1 = (uint16_t)(base1 | ecx0);
 
-    uint32_t r = CALL(sub_5703a0, L1 & 1u, (L1 >> 1) & 0x1fu,
+    uint32_t r = CALL(Card_IsInDefense, L1 & 1u, (L1 >> 1) & 0x1fu,
                             (L1 >> 6) & 0xffu);
     L1 = (uint16_t)((L1 & 0xbfffu) | ((r & 1u) << 14));
 
@@ -116,7 +116,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     CALL(Card_PutAt, L2 & 1u, (L2 >> 1) & 0x1fu, cval,
                (uint32_t *)0x00a558b0);
 
-    r = CALL(sub_5703a0, L2 & 1u, (L2 >> 1) & 0x1fu,
+    r = CALL(Card_IsInDefense, L2 & 1u, (L2 >> 1) & 0x1fu,
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0xbfffu) | ((r & 1u) << 14));
 

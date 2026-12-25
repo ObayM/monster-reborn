@@ -9,7 +9,7 @@ GAME_FN(0x58c890, CDECLCALL, uint16_t, Effect_58c890, (uint8_t *card))
         uint32_t other = 1 - OWNER(card);
         uint8_t *there = PLACE(other, i);
         if (!ID(there) || !(there[6] & 2) || spared && there[6] & 1 && (uint16_t)CALL(Monster_Race, other, i) == 1) continue;
-        CALL(sub_5751e0, card, 1 - OWNER(card), i, 0, 0);
+        CALL(Effect_SwitchPosition, card, 1 - OWNER(card), i, 0, 0);
     }
     return 0;
 }

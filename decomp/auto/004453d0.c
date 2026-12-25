@@ -42,6 +42,6 @@ GAME_FN(0x4453d0, THISCALL, void, InitCardList_4453d0, (uint8_t *self))
             uint8_t *users = (uint8_t *)text.text - 1;
             if (*users && *users != 0xff) --*users; else CALL(sub_54a2d0, users);
         }
-        CALL(sub_564900, line - 0x80);
+        CALL(TextSprite_Draw, line - 0x80);
     }
 }

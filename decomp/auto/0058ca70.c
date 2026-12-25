@@ -51,7 +51,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70, (CardActionParam *param)) {
             uint32_t arg2 = (uint32_t)param->id;
             uint32_t arg3 = (((uint32_t)i & 0xffu) << 8) | (ebx & 0xffu);
             uint32_t arg4 = ((uVar3 & 0xffu) << 8) | 0x0cu;
-            eax_state = CALL(Message6_574810, arg1, arg2, arg3, arg4);
+            eax_state = CALL(Place_AddLinkFrom, arg1, arg2, arg3, arg4);
         }
     }
 

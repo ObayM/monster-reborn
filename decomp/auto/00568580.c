@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* true if a card id is one of a small set of special ids */
-GAME_FN(0x568580, CDECLCALL, uint32_t, Card_IsSpecialId_568580, (uint32_t idx)) {
+GAME_FN(0x568580, CDECLCALL, uint32_t, Card_IsFusionSubstitute, (uint32_t idx)) {
     uint32_t id = CALL(Card_Kind, idx) & 0xffff;
     if ((int32_t)id <= 0x10c) {
         if (id == 0x10c || id == 0x6c || id == 0x101)

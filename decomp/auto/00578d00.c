@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans two per-team tables for matching cards, posts events, and triggers card effects */
-GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
+GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
     uint32_t p1 = param_1;
@@ -14,7 +13,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
     uint32_t *arg1_slot;
 
     if (CALL(Field_CountActiveBoth, 0x453u) != 0) {
-        CALL(sub_579020, p1, p2, p3, p4);
+        CALL(Deck_BanishKind, p1, p2, p3, p4);
         return;
     }
 

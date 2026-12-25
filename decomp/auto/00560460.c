@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* case-insensitive match of str against the text at *pp (after a skip helper); on full match advances *pp, returns 1 */
-GAME_FN(0x560460, CDECLCALL, uint8_t, StrMatchAdvance_560460, (char **pp, const char *str)) {
+GAME_FN(0x560460, CDECLCALL, uint8_t, Parse_Match, (char **pp, const char *str)) {
     char *cur;
     if (str == 0) {
         return 0;
     }
     cur = *pp;
-    CALL(SkipSpace_5604d0, &cur);
+    CALL(Parse_SkipSpace, &cur);
     for (;;) {
         char c1 = *str;
         char c2;

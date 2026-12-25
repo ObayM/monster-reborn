@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans two per-player card tables, matches each entry against a card id, and posts an event for every hit */
-GAME_FN(0x579020, CDECLCALL, void, sub_579020,
+GAME_FN(0x579020, CDECLCALL, void, Deck_BanishKind,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint32_t off = (param_1 & 1) * 0xd44;
     uint8_t *base = (uint8_t *)Player_HandCount;

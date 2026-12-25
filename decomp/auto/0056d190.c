@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* removes entries whose low 12 bits are zero from a per-side (param&1) list, compacting it and decrementing the count byte */
-GAME_FN(0x56d190, CDECLCALL, void, List_RemoveEmpty, (uint32_t side)) {
+GAME_FN(0x56d190, CDECLCALL, void, Hand_CloseGaps, (uint32_t side)) {
     uint32_t idx = side & 1;
     uint32_t off = idx * 0xd44;
     uint16_t *cntp = (uint16_t *)(Player_HandCount + off);

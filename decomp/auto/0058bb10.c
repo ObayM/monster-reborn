@@ -10,7 +10,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
         uint32_t i;
         for (i = 0; i < 2; i++) {
             uint32_t idx = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ i;
-            CALL(sub_576170, idx, (uint32_t)FIELD(uint16_t, param_1, (idx + 5u) * 2u));
+            CALL(Field_ShuffleSetMonsters, idx, (uint32_t)FIELD(uint16_t, param_1, (idx + 5u) * 2u));
         }
         CALL(Trigger_Release);
         break;

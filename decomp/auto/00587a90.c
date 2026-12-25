@@ -29,7 +29,7 @@ GAME_FN(0x587a90, CDECLCALL, uint16_t, Script_Run, (ScriptObj *p, uint32_t p2)) 
 
     case 1: {
         uint32_t m = (1u << (pb[0x0b] & 31)) | (1u << (pb[0x09] & 31)) | (1u << (pb[0x07] & 31));
-        CALL(sub_576170, (uint32_t)(p->flags & 1), m);
+        CALL(Field_ShuffleSetMonsters, (uint32_t)(p->flags & 1), m);
         return 0x78;
     }
 
@@ -73,7 +73,7 @@ GAME_FN(0x587a90, CDECLCALL, uint16_t, Script_Run, (ScriptObj *p, uint32_t p2)) 
 
     case 4:
         CALL(Trigger_Hold);
-        CALL(sub_5754a0, (uint32_t)pb[6], (uint32_t)pb[7], (uint32_t)p->cmd);
+        CALL(Monster_TurnFaceDownBy, (uint32_t)pb[6], (uint32_t)pb[7], (uint32_t)p->cmd);
         GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) & 0xff);
         return 0x7b;
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* adds card-ID-specific and card-field-specific deltas to two outcome accumulators */
-GAME_FN(0x56fd40, CDECLCALL, uint32_t, CardAdjustOutcome_56fd40,
+GAME_FN(0x56fd40, CDECLCALL, uint32_t, Equip_AddBonus,
         (uint8_t *card, uint32_t cardIndex, uint32_t *outA, uint32_t *outB))
 {
     uint32_t d1 = 0;

@@ -138,7 +138,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
 
     if (self->mode != 0) {
         uint32_t screenW;
-        CALL(GetScreenResolution_566c70, &screenW, &infoRaw);   /* the height goes into info's slot */
+        CALL(Screen_GetSize, &screenW, &infoRaw);   /* the height goes into info's slot */
         uint32_t screenH = (uint32_t)infoRaw;
 
         uint32_t title = (info->strA.buf != 0) ? info->strA.buf : 0x5da40c;
@@ -174,7 +174,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
 
     if (!(self->mode == 0 && self->width == 0)) {
         if (self->mode == 0 && self->width != 0 && self->height != 0) {
-            CALL(GetScreenResolution_566c70, &parent, &infoRaw);   /* both arguments' slots are reused */
+            CALL(Screen_GetSize, &parent, &infoRaw);   /* both arguments' slots are reused */
 
             int32_t ux = (int32_t)(parent - (uint32_t)self->width) >> 1;
             int32_t uy = (int32_t)((uint32_t)infoRaw - (uint32_t)self->height) >> 1;
@@ -274,7 +274,7 @@ temp_assigned:
         }
     }
 
-    CALL(List_PushBack_567300, (uint32_t)(uintptr_t)&self->list,
+    CALL(WindowHandlers_Add, (uint32_t)(uintptr_t)&self->list,
               (uint32_t)(uintptr_t)self);
     return 0;
 }

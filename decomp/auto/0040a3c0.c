@@ -34,7 +34,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
         uint32_t a0c = *(volatile uint32_t *)(fr + 0x0c);
         uint32_t a18 = *(volatile uint32_t *)(fr + 0x18);
         uint32_t a14 = *(volatile uint32_t *)(fr + 0x14);
-        CALL(sub_568610, ebx, a0c, (uint32_t *)(fr + 0x10), a18, a14);
+        CALL(Place_PutMonster, ebx, a0c, (uint32_t *)(fr + 0x10), a18, a14);
 
         uint32_t cur0c = *(volatile uint32_t *)(fr + 0x0c);
         uint32_t tbl_addr = Place_State + 0x90u * cur0c + 0xd44u * (ebx & 1u);

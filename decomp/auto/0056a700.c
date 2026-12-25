@@ -6,7 +6,7 @@ GAME_FN(0x56a700, CDECLCALL, uint32_t, Place_MoveToDeck, (uint32_t a, int32_t b)
     uint32_t id = *(uint16_t *)slot & 0xfffu;
     uint32_t r = CALL(Card_IsFusion, id);
     if (r == 0) {
-        CALL(Stack_Push, (*slot >> 12) & 1, slot);
+        CALL(Deck_AddOnTop, (*slot >> 12) & 1, slot);
     } else {
         CALL(Fusion_AddCard, (*slot >> 12) & 1, slot);
     }

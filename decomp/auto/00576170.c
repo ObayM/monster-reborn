@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a 5-bit mask from five 0x90-byte records and posts an event if more than one record is valid */
-GAME_FN(0x576170, CDECLCALL, void, sub_576170, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x576170, CDECLCALL, void, Field_ShuffleSetMonsters, (uint32_t param_1, uint32_t param_2)) {
     uint32_t r = CALL(rand_5c3c02); /* _rand */
     uint32_t mask = param_2;
     int valid = 0;

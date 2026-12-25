@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* marks the last entry of the chain and ends the command */
-GAME_FN(0x573bd0, CDECLCALL, uint32_t, Command_573bd0, (void))
+GAME_FN(0x573bd0, CDECLCALL, uint32_t, Command_NegateLastChainLink, (void))
 {
     uint8_t turn = GAME_VAR(uint8_t, Duel_Phase);
     uint32_t n = GAME_VAR(uint16_t, Chain_Count);

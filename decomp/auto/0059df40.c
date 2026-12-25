@@ -464,7 +464,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
             if ((int32_t)CALL(Cpu_PickCard, PLAYER, (uint32_t)W802, 0) < 0) goto L_clr0;
         }
         r = CALL(Table_GetEntry, 0);
-        CALL(sub_575fe0, PLAYER, r, 0);
+        CALL(Grave_Banish, PLAYER, r, 0);
         return 0;
 
     case 0x37:
@@ -597,7 +597,7 @@ L_59f2e9:
 L_59f2f2:
     if ((int32_t)idx < (int32_t)(uint32_t)B80C) B80C = (uint8_t)(B80C - 1);
     r = CALL(Card_At, side, 0xb, idx, 0);
-    CALL(sub_575af0, side, r, 0);
+    CALL(Hand_SendToGrave, side, r, 0);
 L_59f342:
     B80A = (uint8_t)(B80A + 1);
     if (B80A >= 3) goto L_adv0;

@@ -64,11 +64,11 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
         FIELD(uint16_t, slot, 6) = nw;
 
         if ((nw & 2u) != 0) {
-            uint16_t seq = GAME_VAR(uint16_t, 0xa55d60);
+            uint16_t seq = GAME_VAR(uint16_t, Place_NextStamp);
             FIELD(uint16_t, slot, 4) = seq;
-            GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(seq + 1u);
+            GAME_VAR(uint16_t, Place_NextStamp) = (uint16_t)(seq + 1u);
         } else {
-            CALL(sub_56af90, uVar7, uVar2);
+            CALL(Monster_ResetFaceDown, uVar7, uVar2);
         }
 
         uint32_t f = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;

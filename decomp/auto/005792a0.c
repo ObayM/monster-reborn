@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* posts a sequence of events for slots derived from a random/time-based count */
-GAME_FN(0x5792a0, CDECLCALL, void, sub_5792a0, (uint32_t param_1)) {
+GAME_FN(0x5792a0, CDECLCALL, void, Deck_PutPickedOnTop, (uint32_t param_1)) {
     int32_t first = (int32_t)CALL(sub_40cae0);
     int32_t count;
     if (first > 5) {

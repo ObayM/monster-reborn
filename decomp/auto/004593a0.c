@@ -43,7 +43,7 @@ GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *
                 src_begin = FIELD(uint32_t, other, 0x2c);
                 src_mid = src_begin + (dst_size << 2);
                 tmp = FIELD(uint32_t, self, 0x38);
-                CALL(CopyDwords_564800, src_begin, src_mid, tmp);
+                CALL(CopyDwords, src_begin, src_mid, tmp);
                 old_end = FIELD(uint32_t, self, 0x3c);
                 src_end = FIELD(uint32_t, other, 0x30);
                 CALL(DwordRangeCopy_44eeb0, src_mid, src_end, old_end);
@@ -52,7 +52,7 @@ GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *
             }
         } else {
             src_end = FIELD(uint32_t, other, 0x30);
-            copy_end = CALL(CopyDwords_564800, FIELD(uint32_t, other, 0x2c), src_end, dst_begin);
+            copy_end = CALL(CopyDwords, FIELD(uint32_t, other, 0x2c), src_end, dst_begin);
             old_end = FIELD(uint32_t, self, 0x3c);
             CALL(sub_45c9d0, copy_end, old_end);
             n = CALL(Vector_Size, other + 0x28);

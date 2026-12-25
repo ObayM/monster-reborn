@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* std::map/set iterator operator++ (red-black tree in-order successor), with lock guard objects around the work */
-GAME_FN(0x566030, THISCALL, uint32_t, MapIter_Increment_566030, (uint32_t *self)) {
+GAME_FN(0x566030, THISCALL, uint32_t, TimerSet_Next, (uint32_t *self)) {
     uint32_t g1, g2;
     uint32_t nil;
     uint32_t node, esi, p;

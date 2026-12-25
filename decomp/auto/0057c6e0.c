@@ -55,7 +55,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
             uint8_t kind2 = FIELD(uint8_t, gbase, 2 + i);
             if (kind2 == 0x15 || kind2 == 0x1c) {
                 uint32_t key = FIELD(uint32_t, gbase, 0x14 + ((uint32_t)i << 2)) & 0xffu;
-                uint32_t mapped = CALL(Card_GetMappedValue, key);
+                uint32_t mapped = CALL(Card_IdFromSerial, key);
                 if ((uint32_t)param_1[0] == mapped) {
                     found = 1;
                 }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* removes the last array entry whose packed key matches param_2&0xffff, shifting later entries left */
-GAME_FN(0x56c9e0, CDECLCALL, void, sub_56c9e0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56c9e0, CDECLCALL, void, Grave_BringSerialToTop, (uint32_t param_1, uint32_t param_2)) {
     uint32_t a = param_1 & 1;
     uint32_t baseIdx = a * 0x351;
     uint8_t *countp = (uint8_t *)(Player_GraveCount + baseIdx * 4);

@@ -67,7 +67,7 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, sub_5886c0, (State_5886c0 *p, uint32_t ar
         bit12 = (cur >> 12) & 1u;
         GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)combo;
 
-        r56cb = CALL(sub_56cb40, bit12, slot);
+        r56cb = CALL(Grave_FindCard, bit12, slot);
         if (r56cb != 0) {
             uint32_t r5 = CALL(Summon_SpecialAsk,
                                      (uint32_t)(self->b2 & 1u),

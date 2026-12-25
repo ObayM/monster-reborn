@@ -22,7 +22,7 @@ GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
             it += 0x10;
         }
         CALL(sub_5c3bf5, edi);
-        if (CALL(Player_ShuffleWords, esi) != 0) {
+        if (CALL(Hand_Shuffle, esi) != 0) {
             uint32_t off = (esi & 1) * 0xd44;
             if (*(uint8_t *)(Player_HandCount + off) != 0) {
                 uint32_t i = 0;

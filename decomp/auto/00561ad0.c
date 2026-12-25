@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Renders and composites scene layers into target surfaces, then restores renderer state. */
-GAME_FN(0x561ad0, THISCALL, uint32_t, RenderSurface_561ad0, (uint8_t *self)) {
+GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
     uint32_t holderStore[3];
     uint8_t *holder = (uint8_t *)holderStore;
     uint8_t *renderer = self + 0x0c;
@@ -138,7 +137,7 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, RenderSurface_561ad0, (uint8_t *self)) {
         uint32_t objStore[0x19];
         uint8_t *obj = (uint8_t *)objStore;
 
-        CALL(sub_560e50, obj);
+        CALL(TextImage_Init, obj);
 
         uint32_t n1 = GAME_VAR(uint32_t, 0x5da354);
         CALL(String_AssignSub, obj + 0x10, (uint32_t)(self + 0x10), 0u, n1);
@@ -166,7 +165,7 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, RenderSurface_561ad0, (uint8_t *self)) {
         FIELD(uint32_t, obj, 0x58) = FIELD(uint32_t, obj, 0x50);
         FIELD(uint32_t, obj, 0x5c) = FIELD(uint32_t, obj, 0x54);
 
-        CALL(sub_5613c0, obj);
+        CALL(TextImage_Draw4x, obj);
 
         if (clipH > 0) {
             int32_t row;

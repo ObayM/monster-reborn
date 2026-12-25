@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* sends card ARG(1) of the deck to the grave, with the flags ARG(3) asks for */
-GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_5732d0, (void))
+GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_HandToGrave, (void))
 {
     uint32_t player = PLAYER, i = ARG(1), how = ARG(3), step = STEP, state = STATE;
     if (!ARG(2)) return player;
@@ -14,7 +13,7 @@ GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_5732d0, (void))
         return NEXT_STEP();
     }
     if (step > 2) { END_COMMAND(); return player; }
-    CALL(List_RemoveEmpty, player);
+    CALL(Hand_CloseGaps, player);
     if (how & 0x20) MOVING = (MOVING & ~0x80000u) | 0x100000;
     if (how & 1) MOVING |= 0x400000;
     uint32_t r = CALL(Grave_AddCard, &MOVING);

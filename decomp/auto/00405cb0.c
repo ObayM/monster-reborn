@@ -112,7 +112,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         uStack2a = (uint16_t)w2;
         CALL(Card_TakeAway, w1 & 1, (w1 >> 1) & 0x1f, (w1 >> 6) & 0xff);
         sum = l20 + l24;
-        CALL(sub_5686e0, l28, sum, 0xa558b0, uVar11);
+        CALL(Place_PutSpell, l28, sum, 0xa558b0, uVar11);
         CALL(Command_ShowCardMove, pa, (uint32_t)&uStack1c, (uint32_t)&uStack2a);
         if (l14 == 0 && uVar11 != 0) {
             CALL(Place_SetFlag, l28, sum, 1, 1);

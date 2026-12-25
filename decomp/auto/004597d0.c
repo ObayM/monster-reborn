@@ -35,8 +35,8 @@ GAME_FN(0x4597d0, THISCALL, void, sub_4597d0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xf4) = 0;
     FIELD(uint32_t, self, 0xf8) = 0;
 
-    CALL(sub_563090, self + 0x7c);
-    CALL(sub_563090, self + 0xc);
+    CALL(TextState_Destroy, self + 0x7c);
+    CALL(TextState_Destroy, self + 0xc);
 
     FIELD(uint32_t, self, 0x00) = 0x5da8dc;
 }

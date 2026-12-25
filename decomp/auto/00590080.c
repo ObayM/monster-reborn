@@ -22,7 +22,7 @@ GAME_FN(0x590080, CDECLCALL, uint16_t, sub_590080, (MenuParam_590080 *p)) {
     mode = GAME_VAR(uint8_t, Ask_RunStep);
     if (mode == 0x7e) {
         uint32_t u = CALL(Table_GetEntry);
-        CALL(sub_575d50, p, p->word2 & 1, u);
+        CALL(Grave_ToHandBy, p, p->word2 & 1, u);
         return 0x78;
     }
     if (mode == 0x7f) {

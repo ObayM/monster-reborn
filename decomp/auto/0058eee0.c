@@ -29,7 +29,7 @@ GAME_FN(0x58eee0, CDECLCALL, uint16_t, sub_58eee0, (void *param)) {
                 uint32_t s2 = FIELD(uint8_t, p, 2) & 1;
                 uint32_t arg3 = (((uint32_t)i & 0xffu) << 8) | s2;
                 uint32_t s3 = FIELD(uint8_t, p, 2) & 1;
-                last_eax = CALL(Message6_574810, s3, arg2, arg3, 0xc);
+                last_eax = CALL(Place_AddLinkFrom, s3, arg2, arg3, 0xc);
             }
         }
     }

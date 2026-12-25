@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* looks up a card location from a bitfield and posts a card event */
-GAME_FN(0x575fe0, CDECLCALL, uint32_t, sub_575fe0, (uint32_t param_1, uint32_t *param_2, uint32_t param_3)) {
+GAME_FN(0x575fe0, CDECLCALL, uint32_t, Grave_Banish, (uint32_t param_1, uint32_t *param_2, uint32_t param_3)) {
     uint32_t v0 = *param_2;
     CALL(Card_FindLocation, ((v0 >> 12) & 1) + ((v0 >> 24) & 0x7f) * 2);
 

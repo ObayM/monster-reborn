@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* destructor-like teardown: destroys the window, clears the list at +0x3c, releases two refcounted strings */
-GAME_FN(0x5666b0, THISCALL, void, sub_5666b0, (uint32_t *self)) {
+GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     uint8_t *base = (uint8_t *)self;
     uint32_t *list = (uint32_t *)(base + 0x3c);
     uint32_t local_10;

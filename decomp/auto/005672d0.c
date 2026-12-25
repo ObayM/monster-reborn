@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5672d0, CDECLCALL, uint32_t, sub_5672d0, (void)) {
+GAME_FN(0x5672d0, CDECLCALL, uint32_t, StaticInit_5672d0, (void)) {
     uint8_t v = GAME_VAR(uint8_t, 0xa585a8);
     if ((v & 1) == 0) {
         GAME_VAR(uint8_t, 0xa585a8) = (uint8_t)(v | 1);

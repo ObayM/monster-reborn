@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Card event handler: calls Card_Banish when Field_CountActiveBoth(0x453) is nonzero, otherwise logs the event and fires follow-up calls */
-GAME_FN(0x575af0, CDECLCALL, void, sub_575af0, (uint32_t p1, uint32_t *p2, uint32_t p3)) {
+GAME_FN(0x575af0, CDECLCALL, void, Hand_SendToGrave, (uint32_t p1, uint32_t *p2, uint32_t p3)) {
     uint32_t odd = p3 & 1;
     uint32_t v, bit, idx, id, a2;
 

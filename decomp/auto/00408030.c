@@ -67,9 +67,9 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     if (state == 2u) {
         FIELD(uint8_t, entry, 6) |= 0x02u;
 
-        uint16_t counter = GAME_VAR(uint16_t, 0xa55d60);
+        uint16_t counter = GAME_VAR(uint16_t, Place_NextStamp);
         FIELD(uint16_t, entry, 4) = counter;
-        GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(counter + 1u);
+        GAME_VAR(uint16_t, Place_NextStamp) = (uint16_t)(counter + 1u);
 
         CALL(Place_SetFlag, side, row, 1u, 1u);
 

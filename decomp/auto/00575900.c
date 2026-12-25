@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* looks up a state and posts an event with packed argument bits when the lookup succeeds */
-GAME_FN(0x575900, CDECLCALL, void, sub_575900, (uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
+GAME_FN(0x575900, CDECLCALL, void, Grave_ToDeck, (uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
     uint32_t r0;
     uint32_t u;
     uint32_t r;
@@ -14,7 +13,7 @@ GAME_FN(0x575900, CDECLCALL, void, sub_575900, (uint32_t arg1, uint32_t arg2, ui
     if ((int32_t)r0 < 0) {
         return;
     }
-    u = CALL(Card_GetMappedValue, arg2);
+    u = CALL(Card_IdFromSerial, arg2);
     r = CALL(Card_IsFusion, u);
     base = (r != 0) ? 0xcu : 0xdu;
     t = ((arg3 & 0xffff0000u) | (arg3 == 0 ? 1u : 0u)) << 7;

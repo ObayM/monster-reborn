@@ -35,7 +35,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
         dl = (b3 & 1) | ((b2 << 1) & 0xff);
         l26 = (uint16_t)((((dl << 8) | b1) << 6) | aa);
         CALL(Card_TakeAway, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
-        CALL(sub_568610, a, b1, 0xa558b0, b3, b2);
+        CALL(Place_PutMonster, a, b1, 0xa558b0, b3, b2);
         CALL(Command_ShowCardMove, v, (uint32_t)&l18, (uint32_t)&l26);
         if (b2 != 0) {
             CALL(Place_SetFlag, a, b1, 1, 1);

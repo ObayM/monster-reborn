@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* Parses a quoted signed integer from *param_1, advancing the cursor and storing the value in *param_2. */
-GAME_FN(0x560500, CDECLCALL, uint32_t, ParseQuotedInt_560500, (uint32_t *param_1, uint32_t *param_2)) {
+GAME_FN(0x560500, CDECLCALL, uint32_t, Parse_QuotedInt, (uint32_t *param_1, uint32_t *param_2)) {
     uint32_t r;
     uint32_t v;
     int32_t sign;
     uint8_t c;
 
-    r = CALL(SkipSpace_5604d0, param_1);
+    r = CALL(Parse_SkipSpace, param_1);
     if (r != 0) {
         return 0xffffffffu;
     }

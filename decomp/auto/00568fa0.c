@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* Searches the table selected by param_1&1 for an entry whose low 12 bits equal param_2&0xffff;
-   on a match, copies that entry to param_3 and returns 1, otherwise returns 0 */
-GAME_FN(0x568fa0, CDECLCALL, uint32_t, Table_FindAndCopy, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x568fa0, CDECLCALL, uint32_t, Deck_GetCard, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t sel = param_1 & 1;
     uint32_t off = sel * 0xD44u;
     uint32_t count = (uint32_t)(*(uint16_t *)(0xA55D68u + off)) >> 8;

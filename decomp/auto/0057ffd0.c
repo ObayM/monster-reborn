@@ -28,7 +28,7 @@ GAME_FN(0x57ffd0, CDECLCALL, uint32_t, sub_57ffd0, (uint8_t *param_1, uint32_t p
     sel = word & 1;
     idx = (word >> 1) & 0x1f;
     table_index = sel * 0xd44 + idx * 0x90;
-    table = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d7b);
+    table = (uint8_t *)&GAME_VAR(uint8_t, Place_FlagsHigh);
 
     if ((table[table_index] & 2) != 0) {
         return 0;

@@ -49,7 +49,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
         return;
     }
 
-    CALL(sub_568610, side, local_4, &local_c, local_8, uVar6);
+    CALL(Place_PutMonster, side, local_4, &local_c, local_8, uVar6);
 
     uint32_t eax = (local_8 & 1) | (uVar6 * 2);
     eax <<= 13;

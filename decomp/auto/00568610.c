@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* sets up a slot in the per-side table: zeroes it, copies the data in, tags it, then clears its bit in the side's mask */
-GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint32_t *src, uint32_t p4, uint32_t p5)) {
+GAME_FN(0x568610, CDECLCALL, void, Place_PutMonster, (uint32_t side, int32_t idx, uint32_t *src, uint32_t p4, uint32_t p5)) {
     uint32_t a = side & 1;
     uint32_t sideOff = a * 0xd44;
     uint32_t off = (uint32_t)idx * 0x90 + sideOff;
@@ -13,8 +12,8 @@ GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint
     CALL(MemZero, slot, 0x90);
     CALL(Card_Copy, slot, src);
 
-    FIELD(uint16_t, slot, 4) = GAME_VAR(uint16_t, 0xa55d60);
-    GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(GAME_VAR(uint16_t, 0xa55d60) + 1);
+    FIELD(uint16_t, slot, 4) = GAME_VAR(uint16_t, Place_NextStamp);
+    GAME_VAR(uint16_t, Place_NextStamp) = (uint16_t)(GAME_VAR(uint16_t, Place_NextStamp) + 1);
 
     w = FIELD(uint16_t, slot, 6);
     t = ((p5 & 1) | 0x100) << 1;

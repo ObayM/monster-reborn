@@ -19,7 +19,7 @@ GAME_FN(0x58ef90, CDECLCALL, uint16_t, Effect_58ef90, (uint8_t *card)) {
         if (GAME_VAR(uint8_t, Player_HandCount + player * 0xd44) == 0) return 0x7e;
         if ((GAME_VAR(uint32_t, Player_Hand + player * 0xd44) >> 12 & 1) != player)
             GAME_VAR(uint16_t, Ask_CostStep) = (GAME_VAR(uint16_t, Ask_CostStep) & 0xff01) | 1;
-        CALL(sub_5758a0, PLAYER, 0, 1);
+        CALL(Hand_ToDeck, PLAYER, 0, 1);
         return 0x7f;
     }
     case 0x7e:

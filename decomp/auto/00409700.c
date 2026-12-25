@@ -37,7 +37,7 @@ GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
             t &= 0xc001;
             uint16_t H = (uint16_t)(temp | t);
 
-            uint32_t r3 = CALL(sub_5703a0,
+            uint32_t r3 = CALL(Card_IsInDefense,
                                      (uint32_t)(H & 1),
                                      (uint32_t)((H >> 1) & 0x1f),
                                      (uint32_t)((H >> 6) & 0xff));

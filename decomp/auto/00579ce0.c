@@ -18,7 +18,7 @@ GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (uint8_t *param_1, uin
         extra = 0;
     }
 
-    uint16_t s3 = (uint16_t)CALL(sub_56f6f0, low, mid, extra);
+    uint16_t s3 = (uint16_t)CALL(Monster_RaceWithout, low, mid, extra);
     uint16_t s4 = (uint16_t)CALL(Monster_Attribute, low, mid);
 
     if (mid >= 5u) return 0;

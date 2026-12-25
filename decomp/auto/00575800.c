@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks both parameter table entries and, when valid, posts a paired event and notifies each partner */
-GAME_FN(0x575800, CDECLCALL, uint32_t, Event_PostValidatedPair,
+GAME_FN(0x575800, CDECLCALL, uint32_t, Field_SwapPlaces,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3))
 {
     uint32_t idx2 = (param_2 & 1u) * 0x351u + ((param_2 >> 8) & 0xffu) * 0x24u;
@@ -15,6 +14,6 @@ GAME_FN(0x575800, CDECLCALL, uint32_t, Event_PostValidatedPair,
     CALL(Event_Post,
                0x85u | (param_1 != 0 ? 0x8000u : 0u),
                param_2, param_3, 0);
-    CALL(sub_575570, param_2, param_3);
-    return CALL(sub_575570, param_3, param_2);
+    CALL(Monster_ControlChanged, param_2, param_3);
+    return CALL(Monster_ControlChanged, param_3, param_2);
 }

@@ -124,5 +124,5 @@ L_f98:
         CALL(Effect_Queue, arg1, arg2, param_5);
     }
     CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u), 0x15u, param_5);
-    return CALL(sub_577280, param_3, param_1, (uint32_t)param_2, (uint32_t)(param_4 != 0) + 6u);
+    return CALL(Place_DestroyDependents, param_3, param_1, (uint32_t)param_2, (uint32_t)(param_4 != 0) + 6u);
 }

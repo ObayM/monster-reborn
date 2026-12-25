@@ -29,7 +29,7 @@ GAME_FN(0x590a20, CDECLCALL, uint16_t, sub_590a20, (StateArg590a20 *p)) {
             CALL(Cpu_PickCard, bit, (uint32_t)p->w0, 0);
         }
         uint32_t uVar3 = CALL(Table_GetEntry);
-        CALL(sub_575d50, p, (uint32_t)p->w1 & 1u, uVar3);
+        CALL(Grave_ToHandBy, p, (uint32_t)p->w1 & 1u, uVar3);
         return (uint32_t)(uint16_t)((int32_t)GAME_VAR(uint8_t, Ask_RunStep) - 1);
     }
     case 0x7e: {

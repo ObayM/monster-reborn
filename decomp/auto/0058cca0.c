@@ -23,7 +23,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
             if (((FIELD(uint32_t, (uint8_t *)Place_Card, idx) & 0xfffu) != 0) &&
                 ((FIELD(uint8_t, (uint8_t *)Place_Flags, idx) & 1u) == 0) &&
                 ((uint32_t)(FIELD(uint8_t, obj, 0x02) & 1u) != b1)) {
-                CALL(sub_5751e0, (uint32_t)(uintptr_t)obj, b1, b2, 0u, 0u);
+                CALL(Effect_SwitchPosition, (uint32_t)(uintptr_t)obj, b1, b2, 0u, 0u);
             }
         }
         return 0x7f;

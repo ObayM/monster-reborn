@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* removes the first entry in per-set list matching a key (low-12-bit compare when counter <= 1000), shifting later entries down */
-GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x56d010, CDECLCALL, uint32_t, Hand_RemoveCard, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t sel = param_1 & 1;
     uint32_t stride = sel * 0xd44;
     uint8_t *countp = (uint8_t *)&GAME_VAR(uint8_t, Player_HandCount) + stride;

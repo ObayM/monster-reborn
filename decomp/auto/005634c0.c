@@ -106,7 +106,7 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
                 CALL_THIS(VIRTUAL(self, 0xc), self, w, h);
                 copy_style(self);
                 uint8_t *kept = self + 0x1fc;
-                uint32_t last = CALL(CopyDwords_564800, FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 4));
+                uint32_t last = CALL(CopyDwords, FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 4));
                 CALL_THIS(AT_sub_45c9d0, kept, last, FIELD(uint32_t, kept, 8));
                 FIELD(uint32_t, kept, 8) = last;
                 for (struct rect **place = FIELD(struct rect **, self, 0xf0) + 1;;) {

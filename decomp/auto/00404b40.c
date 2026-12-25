@@ -41,7 +41,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
             GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
         } else {
             uint32_t r420 = CALL(Card_IsFaceUp, p, a, b);
-            uint32_t r3a0 = CALL(sub_5703a0, p, a, b);
+            uint32_t r3a0 = CALL(Card_IsInDefense, p, a, b);
             uint32_t dval;
 
             if (a == 0xdu) {
@@ -161,7 +161,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
         }
 
         {
-            uint32_t r3 = CALL(sub_5703a0, p, a, b);
+            uint32_t r3 = CALL(Card_IsInDefense, p, a, b);
             uint32_t old14 = *(volatile uint32_t *)(f + 0x14);
             *(uint16_t *)(f + 0x14) =
                 (uint16_t)((old14 & 0xbfffu) | ((r3 & 1u) << 14));
@@ -197,7 +197,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
 
         {
             uint32_t s10b = *(volatile uint32_t *)(f + 0x10) & 0xffffu;
-            uint32_t rr3 = CALL(sub_5703a0,
+            uint32_t rr3 = CALL(Card_IsInDefense,
                                       s10b & 1u,
                                       (s10b >> 1) & 0x1fu,
                                       (s10b >> 6) & 0xffu);

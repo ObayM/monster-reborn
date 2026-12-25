@@ -12,8 +12,8 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
     case 0x80:
         CALL(Field_DestroyBy, effect, 0x1f001f);
         if ((EFFECT_AT(effect) & 0xfc0) == 0x500) {
-            CALL(sub_578030, effect, 0);
-            CALL(sub_578030, effect, 1);
+            CALL(Fighter_DestroyBy, effect, 0);
+            CALL(Fighter_DestroyBy, effect, 1);
         }
         return 0x7f;
     case 0x7f:
@@ -61,7 +61,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
         ASKING = ((1 - side) & 0xff) << 8 | (ASKING & 0xff);
         return (uint8_t)(ASKING >> 8) != TURN_OF ? 0x7e : 0x78;
     case 0x78:
-        for (int i = 0; i < 2; i++) { side = TURN_OF ^ i; CALL(sub_576170, side, FIELD(uint16_t, effect, 6 + side * 2)); }
+        for (int i = 0; i < 2; i++) { side = TURN_OF ^ i; CALL(Field_ShuffleSetMonsters, side, FIELD(uint16_t, effect, 6 + side * 2)); }
         for (int i = 0; i < 2; i++) CALL(Hand_PostShuffle, TURN_OF ^ i);
         CALL(Trigger_Release);
     }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* removes an entry from one of two 4-byte-word banks, shifting later entries down */
-GAME_FN(0x56c720, CDECLCALL, uint32_t, Bank_RemoveIndex, (uint32_t selector, int32_t index)) {
+GAME_FN(0x56c720, CDECLCALL, uint32_t, Grave_RemoveAt, (uint32_t selector, int32_t index)) {
     uint32_t sel = selector & 1u;
     uint16_t *countp = &GAME_VAR(uint16_t, Player_GraveCount) + sel * 0x6a2u;
     uint32_t count = (uint32_t)*countp;

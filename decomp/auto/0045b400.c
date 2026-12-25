@@ -10,7 +10,7 @@ GAME_FN(0x45b400, THISCALL, uint32_t, sub_45b400, (uint32_t self, uint32_t p2, u
     uint32_t str;
     int32_t esi;
 
-    CALL(sub_560e50, A);
+    CALL(TextImage_Init, A);
     str = FIELD(uint32_t, p3, 4);
     if (str == 0) str = 0x5da40c;
     CALL(sub_45aab0, self, B, p2, str);
@@ -26,8 +26,8 @@ GAME_FN(0x45b400, THISCALL, uint32_t, sub_45b400, (uint32_t self, uint32_t p2, u
         CALL(sub_544b20, B, esi);
         CALL(Font_Measure, B, pw, ph);
     }
-    CALL(sub_560ec0, A, (uint32_t)FIELD(uint8_t, self, 0x3b0));
-    CALL(sub_560ed0, A);
+    CALL(TextImage_SetVertical, A, (uint32_t)FIELD(uint8_t, self, 0x3b0));
+    CALL(TextImage_Draw, A);
     CALL(Blit_DispatchByMode, self + 0x3cc, A, p4[0], p4[1], 0, 0, 0);
     CALL(sub_4977d0, L[7], pw, ph);
     p4[2] = p4[0] + L[3];

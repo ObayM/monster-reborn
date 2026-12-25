@@ -10,7 +10,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Object_Ctor_444eb0, (uint8_t *self)) {
     FIELD(uint8_t, self, 0x18) = 1;
     FIELD(uint8_t, self, 0x3c) = 0;
 
-    CALL(Array_ForEachStride, self + 0x40, 0xdc, 3, 0x564860, 0x41aad0);
+    CALL(Array_ForEachStride, self + 0x40, 0xdc, 3, AT_TextSprite_Init, 0x41aad0);
     CALL(Array_ForEachStride, self + 0x2d4, 0x20, 8, 0x445140, 0x445230);
     FIELD(uint32_t, self, 0x3d4) = 0x5da888;
 

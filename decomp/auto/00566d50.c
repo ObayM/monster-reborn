@@ -12,7 +12,7 @@ GAME_FN(0x566d50, THISCALL, void, Window_UpdateMode, (uint8_t *self)) {
             int32_t x, y;
             int32_t cw = FIELD(int32_t, self, 0x30);
             int32_t ch = FIELD(int32_t, self, 0x34);
-            CALL(GetScreenResolution_566c70, &w, &h);
+            CALL(Screen_GetSize, &w, &h);
             x = (w - cw) >> 1;
             y = (h - ch) >> 1;
             rect[2] = cw + x;

@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* turns the top card of the fusion deck over to the hand (or to pile 0xc for the cards 567ad0 knows) */
-GAME_FN(0x573010, CDECLCALL, uint32_t, Command_573010, (void))
+GAME_FN(0x573010, CDECLCALL, uint32_t, Command_GraveIntoDeck, (void))
 {
     uint32_t player = PLAYER;
     if (STEP) return STATE & 0xff;

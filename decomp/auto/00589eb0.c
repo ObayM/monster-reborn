@@ -61,7 +61,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
 
     case 126:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        CALL(sub_5792a0, bit);
+        CALL(Deck_PutPickedOnTop, bit);
         return 125;
 
     case 127:

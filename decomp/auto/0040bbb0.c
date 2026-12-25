@@ -36,7 +36,7 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
 
         uint32_t r2 = CALL(Card_FromKind, ebp) & 0xffffu;
         CALL(sub_41d160, thisPtr, r2, (uint32_t)&slotB);
-        CALL(sub_568610, side, (uint32_t)((int32_t)esi % 5),
+        CALL(Place_PutMonster, side, (uint32_t)((int32_t)esi % 5),
                    (uint32_t)&slotA, slotC, slot4);
         ptr = CALL(Card_At, side, esi, 0);
         do_tail = 1;
@@ -60,7 +60,7 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
 
         uint32_t r2 = CALL(Card_FromKind, ebp) & 0xffffu;
         CALL(sub_41d160, thisPtr, r2, (uint32_t)&slot4);
-        CALL(sub_5686e0, side, esi, (uint32_t)&slotA, flag);
+        CALL(Place_PutSpell, side, esi, (uint32_t)&slotA, flag);
         ptr = CALL(Card_At, side, esi, 0);
         do_tail = 1;
     }

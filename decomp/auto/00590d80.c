@@ -33,7 +33,7 @@ GAME_FN(0x590d80, CDECLCALL, uint32_t, sub_590d80, (uint8_t *param)) {
     uint32_t r = CALL(Deck_CountKind, sel, sVar3);
     if (r != 0) {
         CALL(Event_Post, flag | 0x8bu, idx, 1, 0);
-        CALL(sub_5791d0, sel, sVar3, res);
+        CALL(Deck_SummonKind, sel, sVar3, res);
         CALL(Event_Post, flag | 0xe5u, kind + 1, res, 0);
         uint32_t rr = CALL(Event_Post, flag | 0x60u, 0, 0, 0);
         return rr & 0xffff0000u;

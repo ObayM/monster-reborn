@@ -27,7 +27,7 @@ GAME_FN(0x47be60, THISCALL, uint32_t, Vec_AssignBlock, (uint8_t *self)) {
         else size_esi = (uint32_t)((int32_t)(FIELD(uint32_t, esi, 8) - s4) >> 2);
 
         if (!(size_ebx > size_esi)) {
-            uint32_t r = CALL(CopyDwords_564800, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 4));
+            uint32_t r = CALL(CopyDwords, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 4));
             CALL(sub_45c9d0, r, FIELD(uint32_t, esi, 8));
             size_ebx = CALL(Vector_Size, ebx);
             FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + size_ebx * 4;
@@ -48,7 +48,7 @@ GAME_FN(0x47be60, THISCALL, uint32_t, Vec_AssignBlock, (uint8_t *self)) {
                 uint32_t bbegin = FIELD(uint32_t, ebx, 4);
                 uint32_t sz = CALL(Vector_Size, esi);
                 uint32_t mid = bbegin + sz * 4;
-                CALL(CopyDwords_564800, FIELD(uint32_t, ebx, 4), mid, FIELD(uint32_t, esi, 4));
+                CALL(CopyDwords, FIELD(uint32_t, ebx, 4), mid, FIELD(uint32_t, esi, 4));
                 CALL(DwordRangeCopy_44eeb0, mid, FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 8));
                 size_ebx = CALL(Vector_Size, ebx);
                 FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + size_ebx * 4;

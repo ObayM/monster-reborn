@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* takes ARG(1) cards off the top of the deck, one at a time, and gives each to 56c640 */
-GAME_FN(0x572140, CDECLCALL, uint32_t, Command_572140, (void))
+GAME_FN(0x572140, CDECLCALL, uint32_t, Command_BanishDeck, (void))
 {
     uint32_t player = PLAYER, step = STEP, state;
     if (step == 0) {
@@ -9,7 +8,7 @@ GAME_FN(0x572140, CDECLCALL, uint32_t, Command_572140, (void))
         return STATE & 0x3f80 ? NEXT_STEP() : END_COMMAND();
     }
     if (step == 1) {
-        if (!CALL(List_RemoveAt, player, 0, &MOVING)) return END_COMMAND();
+        if (!CALL(Deck_TakeAt, player, 0, &MOVING)) return END_COMMAND();
         show_move(MOVING, player | 0x801a, player | 0x805e);
         return NEXT_STEP();
     }

@@ -1,9 +1,8 @@
 #include "../cards.h"
 
-/* puts a card from the hand back into a deck, if it's still there */
-GAME_FN(0x575e80, CDECLCALL, uint32_t, HandToDeck_575e80, (uint8_t *card, uint32_t player, uint32_t *which))
+GAME_FN(0x575e80, CDECLCALL, uint32_t, Grave_ToOpponentsHand, (uint8_t *card, uint32_t player, uint32_t *which))
 {
-    if ((int)CALL(sub_56cb40, player, which) < 0) return 0;
+    if ((int)CALL(Grave_FindCard, player, which) < 0) return 0;
     uint32_t secret = OWNER(card) != 1 - player, other = -1 - player & 1, count = COUNT(other, 4) & 0xff, moved = *which;
     uint32_t place = CALL(Card_IsFusion, moved & 0xfff) ? 0xc : 0xb;
     moved = *which;

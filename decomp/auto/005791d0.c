@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans one side's card table for a matching card and raises event 0xd when found */
-GAME_FN(0x5791d0, CDECLCALL, uint32_t, sub_5791d0, (uint32_t param1, uint32_t param2, uint32_t param3))
+GAME_FN(0x5791d0, CDECLCALL, uint32_t, Deck_SummonKind, (uint32_t param1, uint32_t param2, uint32_t param3))
 {
     uint32_t side = param1 & 1;
     uint32_t off = side * 0xd44;

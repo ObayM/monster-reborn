@@ -6,7 +6,7 @@ GAME_FN(0x56a680, CDECLCALL, uint32_t, Place_MoveToHand, (uint32_t param_1, uint
 
     if (CALL(Card_IsFusion, field) == 0) {
         uint32_t side = (*entry >> 12) & 1;
-        CALL(sub_56cef0, side, entry);
+        CALL(Hand_AddCard, side, entry);
     } else {
         uint32_t side = (*entry >> 12) & 1;
         CALL(Fusion_AddCard, side, entry);

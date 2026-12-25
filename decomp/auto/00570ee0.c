@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* moves the turn state on and ends the command */
-GAME_FN(0x570ee0, CDECLCALL, uint32_t, Command_570ee0, (void))
+GAME_FN(0x570ee0, CDECLCALL, uint32_t, Command_FlipEffects, (void))
 {
     CALL(Battle_CalcStats, 0);
     GAME_VAR(uint16_t, Duel_PhaseStep) &= 0xff00;

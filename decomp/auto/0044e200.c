@@ -26,7 +26,7 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
     FIELD(uint32_t, esi, 0x08) = 0;
     FIELD(uint32_t, esi, 0x0c) = 0;
 
-    CALL(sub_564860, self + 0x40);
+    CALL(TextSprite_Init, self + 0x40);
     CALL(sub_479b70, self + 0x11c);
 
     FIELD(uint32_t, self, 0x00) = 0;

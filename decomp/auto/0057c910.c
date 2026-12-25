@@ -33,7 +33,7 @@ GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
                 uint8_t c = GAME_VAR(uint8_t, Trigger_Kinds + i);
                 if (c == 0x15 || c == 0x1c) {
                     uint32_t key = GAME_VAR(uint32_t, Trigger_Places + i * 4u) & 0xffu;
-                    uint32_t mv = CALL(Card_GetMappedValue, key);
+                    uint32_t mv = CALL(Card_IdFromSerial, key);
                     if (mv == (uint32_t)param_1[0])
                         found = 1;
                 }

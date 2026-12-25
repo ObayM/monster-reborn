@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* moves a card to another place on the table */
-GAME_FN(0x571670, CDECLCALL, uint32_t, Command_571670, (void))
+GAME_FN(0x571670, CDECLCALL, uint32_t, Command_MoveToPlace, (void))
 {
     uint32_t player = ARG(1) & 0xff, i = ARG(1) >> 8, to_player = ARG(2) & 0xff, to = ARG(2) >> 8, step = STEP;
     uint8_t *old = PLACE(player, i), *new = PLACE(to_player, to);
@@ -22,6 +21,6 @@ GAME_FN(0x571670, CDECLCALL, uint32_t, Command_571670, (void))
     GAME_VAR(uint32_t, Place_Leaving) &= ~(1u << (player * 16 + i & 31));
     FIELD(uint32_t, new, 0x8c) &= ~0x20000u;
     if (to >= 5) FIELD(uint16_t, new, 6) &= ~1;
-    CALL(UnitTable_ReplaceId, i << 8 | player, to << 8 | to_player);
+    CALL(Field_RepointLinks, i << 8 | player, to << 8 | to_player);
     return END_COMMAND();
 }

@@ -5,9 +5,9 @@ GAME_FN(0x47c0d0, THISCALL, uint32_t, sub_47c0d0, (uint8_t *self, uint32_t param
     uint32_t localObj[0x64 / 4];
     uint8_t *localBytes = (uint8_t *)localObj;
 
-    CALL(sub_560e50, localObj);
+    CALL(TextImage_Init, localObj);
     CALL(ApplyTextAndStyle_564690, self, localBytes + 0xc, param1, &param2);
-    CALL(sub_560ed0, localObj);
+    CALL(TextImage_Draw, localObj);
 
     uint32_t v0 = param3[0];
     uint32_t v1 = param3[1];

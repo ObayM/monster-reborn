@@ -101,7 +101,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         p3 = (u11 != 0) ? 0u : ((lc >> 6) & 0xffu);
         (void)CALL(Card_PutAt, lc16 & 1u, (lc16 >> 1) & 0x1fu, p3, (uint32_t *)0xa558b0);
 
-        r1 = CALL(sub_5703a0, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
+        r1 = CALL(Card_IsInDefense, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
         lc = (lc & 0xffff0000u) | ((lc & 0xbfffu) | ((r1 & 1u) << 14));
 
         lc16 = lc & 0xffffu;

@@ -71,7 +71,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         uint16_t nw  = (uint16_t)((w & 0xfffc) | nb0 | (nb1 << 1));
         *(uint16_t *)(edi + 6) = nw;
         if ((nw & 2) == 0 && uVar7 != 0) {
-            CALL(sub_56af90, b, ebxVal);
+            CALL(Monster_ResetFaceDown, b, ebxVal);
         }
         uint32_t s = GAME_VAR(uint32_t, Command_State);
         GAME_VAR(uint32_t, Command_State) = s & 0xffffbfff;

@@ -6,11 +6,11 @@ GAME_FN(0x4591d0, THISCALL, uint32_t, sub_4591d0, (uint8_t *self)) {
     uint32_t i;
 
     FIELD(uint32_t, self, 0x00) = 0x5da8dc;
-    CALL(sub_562ff0, self + 0x0c);
+    CALL(TextState_Init, self + 0x0c);
     FIELD(uint32_t, self, 0x0c) = 0x5db488;
     FIELD(uint32_t, self, 0x1c) = 0;
 
-    CALL(sub_562ff0, self + 0x7c);
+    CALL(TextState_Init, self + 0x7c);
     FIELD(uint32_t, self, 0x7c) = 0x5db488;
     FIELD(uint32_t, self, 0x8c) = 0;
 

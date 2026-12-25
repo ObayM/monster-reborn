@@ -40,9 +40,9 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
         if (out[1] == 0xffffu) return 0;
 
         t = CALL(sub_591ca0, side, r2);
-        if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) {
+        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
             t = CALL(sub_591ca0, side, (uint32_t)out[1]);
-            if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) return 0;
+            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
         if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
         if ((out[0] & 0x4000u) != 0) {
@@ -74,19 +74,19 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
         if (out[0] == 0xffffu || out[1] == 0xffffu || out[2] == 0xffffu) return 0;
 
         t = CALL(sub_591ca0, side, r3);
-        if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) {
+        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
             t = CALL(sub_591ca0, side, (uint32_t)out[1]);
-            if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) return 0;
+            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
         t = CALL(sub_591ca0, side, (uint32_t)out[0]);
-        if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) {
+        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
             t = CALL(sub_591ca0, side, (uint32_t)out[2]);
-            if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) return 0;
+            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
         t = CALL(sub_591ca0, side, (uint32_t)out[1]);
-        if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) {
+        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
             t = CALL(sub_591ca0, side, (uint32_t)out[2]);
-            if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) return 0;
+            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
         if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
         if ((out[0] & 0x4000u) != 0) {

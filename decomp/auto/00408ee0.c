@@ -40,7 +40,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             }
             {
                 uint32_t a = l18 & 0xffff;
-                r = CALL(sub_5703a0, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(Card_IsInDefense, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = ((r & 1) << 14) | (l18 & 0xbfff);
                 l18 = (l18 & 0xffff0000) | (t & 0xffff);
             }
@@ -73,7 +73,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             }
             {
                 uint32_t a = l1c & 0xffff;
-                r = CALL(sub_5703a0, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(Card_IsInDefense, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = ((r & 1) << 14) | (l1c & 0xbfff);
                 l1c = (l1c & 0xffff0000) | (t & 0xffff);
             }

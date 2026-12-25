@@ -14,7 +14,7 @@ GAME_FN(0x589db0, CDECLCALL, uint16_t, sub_589db0, (uint8_t *p)) {
         uint32_t result = CALL(Card_At, player, 0xb, idx);
         uint32_t value = *(uint32_t *)result;
 
-        CALL(sub_5758a0, player, idx, 1);
+        CALL(Hand_ToDeck, player, idx, 1);
 
         uint32_t bit = (value >> 12) & 1;
         uint32_t eventCode = ((0u - bit) & 0x8000u) | 0x60u;

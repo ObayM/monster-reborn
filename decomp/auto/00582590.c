@@ -3,7 +3,7 @@
 /* checks a word-array object against an orientation/state record; returns 0, 1, or 2 */
 GAME_FN(0x582590, CDECLCALL, uint32_t, sub_582590, (uint32_t param_1, uint32_t param_2)) {
     if (param_2 != 0) {
-        uint32_t r = CALL(InList_567c90, param_2);
+        uint32_t r = CALL(Effect_TargetsMonster, param_2);
         if (r != 0) {
             uint16_t w2 = *(const uint16_t *)(param_2 + 2);
             uint16_t side = (uint16_t)(*(const uint8_t *)(param_1 + 2) & 1);

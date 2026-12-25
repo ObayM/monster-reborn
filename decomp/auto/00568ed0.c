@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* looks up a card id in one of two per-player tables and swaps that slot with a random slot */
-GAME_FN(0x568ed0, CDECLCALL, void, sub_568ed0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+/* swaps the first card of this kind with one of the first limit cards */
+GAME_FN(0x568ed0, CDECLCALL, void, Deck_PutNearTop, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t idx = param_1 & 1u;
     uint32_t base = 0xd44u * idx; /* 849 entries * 4 bytes */
     uint16_t *hdr = (uint16_t *)(Player_HandCount + base);

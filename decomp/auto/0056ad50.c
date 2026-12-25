@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans two card/ID tables for matching entries and invokes FUN_5695e0 for each hit */
-GAME_FN(0x56ad50, CDECLCALL, void, sub_56ad50, (const uint32_t *param)) {
+GAME_FN(0x56ad50, CDECLCALL, void, Prohibition_ForgetCard, (const uint32_t *param)) {
     uint32_t value = *param;
     uint32_t derived = ((value >> 12) & 1) + (((value >> 24) & 0x7f) << 1);
 

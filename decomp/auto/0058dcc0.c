@@ -41,7 +41,7 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, sub_58dcc0, (uint8_t *param)) {
     CALL(Duel_ChangeFlag, 1u, 0u);
 
     if ((FIELD(uint8_t, (uint8_t *)Place_Flags, off) & 1) != 0)
-        CALL(sub_5751e0, param, esi, edi, 0u, 0u);
+        CALL(Effect_SwitchPosition, param, esi, edi, 0u, 0u);
 
     w = FIELD(uint16_t, param, 0x12);
     b1 = (uint8_t)(w >> 8);

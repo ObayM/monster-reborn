@@ -9,7 +9,7 @@ GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
 
     r = CALL(Card_IsMonster, *entry & 0xfff);
     if (r != 0 && (type == 0x10 || type == 4)) {
-        r = CALL(sub_568bd0, entry);
+        r = CALL(Card_CanBeRevived, entry);
         if (r == 0)
             flags |= 0x40;
         r = (*entry >> 0x13) & 3;

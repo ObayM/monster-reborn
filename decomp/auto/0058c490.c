@@ -15,7 +15,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
         for (i = 0; i < 2; i++) {
             uint32_t k = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1) ^ i;
             uint32_t v = (uint32_t)FIELD(uint16_t, p, 0xa + k * 2);
-            CALL(sub_576170, k, v);
+            CALL(Field_ShuffleSetMonsters, k, v);
         }
         CALL(Trigger_Release);
         return 0;
@@ -93,7 +93,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
                 u5 = (uint16_t)CALL(Card_Level, item_id);
 
                 if (u5 < 5u &&
-                    (int32_t)CALL(sub_570b70, idx, item_id) != 0 &&
+                    (int32_t)CALL(Player_CanSummonSpecially, idx, item_id) != 0 &&
                     (int32_t)CALL(Field_CountFreeZones, bit12) > 0 &&
                     (((GAME_VAR(uint32_t, Ask_CostStep) >> (bit12 & 0x1f)) & 1u) != 0)) {
                     CALL(Card_Copy, 0xa55c90u, item_addr);

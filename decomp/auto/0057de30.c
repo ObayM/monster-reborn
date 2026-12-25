@@ -84,7 +84,7 @@ dispatch_b:
                 uint32_t v;
                 i = i + 1;
                 v = CALL(sub_40cd00, i);
-                CALL(sub_575fe0, p->flags & 1, v, 0);
+                CALL(Grave_Banish, p->flags & 1, v, 0);
                 cnt = GAME_VAR(uint16_t, Dialog_Answer);
                 if (!((int32_t)i < (int32_t)(uint32_t)cnt)) break;
             } while (1);

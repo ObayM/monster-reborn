@@ -45,7 +45,7 @@ GAME_FN(0x588830, CDECLCALL, uint16_t, sub_588830, (Banner588830 *p)) {
         if (((found >> 8) & 0xffu) == 0x0eu) {
             uint32_t ptr = CALL(Card_At, found & 0xffu, 0x0eu, found >> 16);
             uint32_t bit = (*(uint32_t *)ptr >> 12) & 1u;
-            CALL(sub_575fe0, bit, ptr, (uint32_t)((uint32_t)(p->flags & 1) != bit));
+            CALL(Grave_Banish, bit, ptr, (uint32_t)((uint32_t)(p->flags & 1) != bit));
         }
     }
 

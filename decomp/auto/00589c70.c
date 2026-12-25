@@ -38,7 +38,7 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     if (r == 0)
         return 0;
 
-    r = CALL(sub_56fc50, esi_v, edi_v, ebx_v, ebp_v);
+    r = CALL(Place_EquipFits, esi_v, edi_v, ebx_v, ebp_v);
     if (r == 0)
         return 0;
 
@@ -64,6 +64,6 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     return 0;
 
 call_fail:
-    CALL(Send_574ac0, local0, local1);
+    CALL(Place_MoveLinkTo, local0, local1);
     return 0;
 }

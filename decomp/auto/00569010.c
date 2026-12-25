@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* remove entry idx from one of two 16-bit-count lists (side = a&1), shifting later entries down */
-GAME_FN(0x569010, CDECLCALL, uint32_t, List_RemoveAt, (uint32_t side, int32_t idx, uint32_t out)) {
+GAME_FN(0x569010, CDECLCALL, uint32_t, Deck_TakeAt, (uint32_t side, int32_t idx, uint32_t out)) {
     uint32_t s = side & 1;
     uint16_t *hdr = (uint16_t *)(Player_HandCount + s * 0xd44);
     uint32_t *p;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* combines two temporary rendered surfaces and copies the result back into the object's surface */
-GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
+GAME_FN(0x562140, THISCALL, uint32_t, TextImage_DrawDown2x, (uint8_t *self))
 {
     uint32_t v10, v14, v1c, v24, v28, v2c;
     uint32_t o20, o24, o28, o30, o44, o50, o54;
@@ -119,7 +118,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
     CALL(SetField38_544b60, subp, o44);
 
     if (o28 != 0xffffffffu) {
-        CALL(sub_560e50, (uint32_t)local60);
+        CALL(TextImage_Init, (uint32_t)local60);
         CALL(String_AssignSub, (uint32_t)(local60 + 0x10), selfp + 0x10u, 0u,
                   GAME_VAR(uint32_t, 0x5da354));
 
@@ -146,7 +145,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         FIELD(uint32_t, local60, 0x5c) = FIELD(uint32_t, local60, 0x54);
         FIELD(uint32_t, local60, 0x58) = FIELD(uint32_t, local60, 0x50);
 
-        CALL(sub_561250, (uint32_t)local60);
+        CALL(TextImage_Draw2x, (uint32_t)local60);
 
         {
             int32_t row = 0;

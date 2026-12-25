@@ -25,7 +25,7 @@ GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0, (uint16_t *param_1, uint32_t 
             if (id == 0x296) return s == 6;
             switch (id) {
             case 0x28c: return s == 0xf;
-            case 0x28f: return (int32_t)CALL(sub_56d5c0, lo, hi) > 0;
+            case 0x28f: return (int32_t)CALL(Monster_CountEquips, lo, hi) > 0;
             case 0x293: return s == 7;
             case 0x295: return s == 10;
             default: return 0;

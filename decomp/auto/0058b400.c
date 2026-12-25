@@ -49,7 +49,7 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, sub_58b400, (uint8_t *param_1)) {
             uint32_t off = idx * 4u + 6u;
             store32(slot, load32(base + off));
 
-            r = CALL(sub_56cb40, idx, slot);
+            r = CALL(Grave_FindCard, idx, slot);
             if (r != 0) {
                 int16_t t = (int16_t)CALL(Card_Kind, (uint32_t)load16(base));
                 if (t == 0x45c) {

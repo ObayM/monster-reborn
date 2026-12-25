@@ -89,7 +89,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         if (obj != 0) {
             CALL(sub_4847e0, obj);
             CALL(sub_41ae80, obj + 0x10);
-            CALL(Array_ForEachStride, obj + 0x104, 0xdc, 2, 0x564860, 0x41aad0);
+            CALL(Array_ForEachStride, obj + 0x104, 0xdc, 2, AT_TextSprite_Init, 0x41aad0);
             *(uint32_t *)obj = 0x5dbb88;
             result = obj;
         }

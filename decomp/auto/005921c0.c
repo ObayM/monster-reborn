@@ -105,7 +105,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                 CALL(Card_Banish, sel, r, 0x10u);
             } else {
                 uint32_t r = CALL(Card_At, sel, 0xbu, item);
-                CALL(sub_575af0, sel, r, 0x20u);
+                CALL(Hand_SendToGrave, sel, r, 0x20u);
             }
             return 0x64;
         }
@@ -154,7 +154,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         r = (int32_t)CALL(CardIdMatchesList_592040, item);
         b = (r != 0);
 
-        r = (int32_t)CALL(Card_IsSpecialId_568580, item);
+        r = (int32_t)CALL(Card_IsFusionSubstitute, item);
         if (r != 0)
             b = ((GAME_VAR(uint32_t, Discard_Left) & 0xf0000000u) == 0u);
 
@@ -211,7 +211,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
 
         CALL(ZoneList_Remove, item);
 
-        r = (int32_t)CALL(Card_IsSpecialId_568580, item);
+        r = (int32_t)CALL(Card_IsFusionSubstitute, item);
         if (r != 0) {
             uint32_t f2 = GAME_VAR(uint32_t, Discard_Left);
             GAME_VAR(uint32_t, Discard_Left) =

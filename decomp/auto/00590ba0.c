@@ -52,10 +52,10 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *c
                 if (v == 0) continue;
                 if (CALL(Card_IsLasting, uVar6, j, v) == 0) continue;
                 if ((int32_t)CALL(Place_FindLink, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
-                if (CALL(sub_56fc50, uVar6, j, uVar4 & 0xff, b1) == 0) {
+                if (CALL(Place_EquipFits, uVar6, j, uVar4 & 0xff, b1) == 0) {
                     obj->mask[uVar6] = (uint16_t)(obj->mask[uVar6] | (uint16_t)(1u << (j & 31)));
                 } else if ((rec[0x8c] & 2) == 0) {
-                    CALL(Send_574ac0, (j << 8) | uVar6, uVar4);
+                    CALL(Place_MoveLinkTo, (j << 8) | uVar6, uVar4);
                     return 0x7f;
                 } else if (uVar6 == (uint32_t)(ctx->w02 & 1) &&
                            j == (uint32_t)((ctx->w02 >> 1) & 0x1f)) {

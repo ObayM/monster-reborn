@@ -14,7 +14,8 @@ _Static_assert(offsetof(TempString, allocator) == 0 &&
                offsetof(TempString, len) == 8 &&
                sizeof(TempString) == 16, "TempString");
 
-GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
+/* drawn at twice the size and shrunk, for smooth edges */
+GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
 {
     TempString tmp1;
     TempString tmp2;
@@ -29,7 +30,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
     uint8_t *p;
 
     if (*(uint8_t *)(self + 0x60) == 0) {
-        return CALL(Image_Composite, self);
+        return CALL(TextImage_DrawAcross2x, self);
     }
 
     src = *(uint8_t **)(self + 0x38);
@@ -68,7 +69,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
     }
 
     if (!skip) {
-        outRet = CALL(sub_560c30, &tmp2, 0x40, &tmp1);
+        outRet = CALL(String_Prepend, &tmp2, 0x40, &tmp1);
         (void)CALL(Str_Assign_544e00, self + 0xc, outRet);
 
         p = tmp2.data;
@@ -82,7 +83,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
         }
     }
 
-    result = CALL(sub_562140, self);
+    result = CALL(TextImage_DrawDown2x, self);
     (void)CALL(Str_Assign_544e00, self + 0xc, &tmp1);
 
     p = tmp1.data;

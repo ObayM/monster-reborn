@@ -16,7 +16,7 @@ GAME_FN(0x58e4e0, CDECLCALL, uint16_t, sub_58e4e0, (uint8_t *param_1, uint32_t p
     uint32_t bit = (packed >> 12) & 1u;
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 8);
     *slot = packed;
-    if (CALL(sub_56cb40, bit, (uint32_t)slot) != 0) {
+    if (CALL(Grave_FindCard, bit, (uint32_t)slot) != 0) {
         uint32_t rr = CALL(Summon_SpecialAsk, (uint32_t)(*(uint8_t *)(p + 2) & 1), (uint32_t)slot, 1, 0x20, 0xe, bit);
         return (rr & 0xffff0000u) | 0x7f;
     }

@@ -47,7 +47,7 @@ _Static_assert(sizeof(TempObj564ce0) == 0x64
     && offsetof(TempObj564ce0, f5c) == 0x5c,
     "TempObj564ce0 layout");
 
-GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
+GAME_FN(0x564ce0, THISCALL, uint32_t, TextSprite_Draw4x, (uint8_t *self)) {
     uint32_t vt = FIELD(uint32_t, self, 0x00);
     if ((CALL_THIS(*(const uint32_t *)(vt + 0x3c), self) & 0xffu) == 0) {
         uint32_t s4, s8;
@@ -69,7 +69,7 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
 
     TempObj564ce0 obj;
 
-    CALL(sub_560e50, &obj);
+    CALL(TextImage_Init, &obj);
 
     CALL(String_AssignSub, obj.str1, self + 0x84, 0, GAME_VAR(uint32_t, 0x5da354));
 
@@ -93,8 +93,8 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
 
     uint32_t val = (ORIG_STACK(uint32_t, 0x0c) & 0xffffff00u) | (uint32_t)FIELD(uint8_t, self, 0xd4);
 
-    CALL(sub_560ec0, &obj, val);
-    CALL(sub_5613c0, &obj);
+    CALL(TextImage_SetVertical, &obj, val);
+    CALL(TextImage_Draw4x, &obj);
     CALL(Blit_DispatchByMode, self, &obj, 0, 0, 0, 0, 0);
 
     FIELD(uint32_t, self, 0xd8) = 3;

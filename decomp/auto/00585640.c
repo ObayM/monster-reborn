@@ -21,7 +21,7 @@ GAME_FN(0x585640, CDECLCALL, uint16_t, sub_585640, (Item_585640 *item)) {
         uint32_t idx = (uint32_t)(*(uint16_t *)entry) & 0xfff;
         id = CALL(Card_Kind, idx) & 0xffff;
         bit = item->w2 & 1;
-        CALL(sub_578d00, bit, id, 0, 0);
+        CALL(Deck_SendKindToGrave, bit, id, 0, 0);
         return 0;
     }
     if (mode == 0x7f) {

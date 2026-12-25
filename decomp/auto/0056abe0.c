@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans a per-index entry table and invokes the handler when a matching entry type is found. */
-GAME_FN(0x56abe0, CDECLCALL, void, sub_56abe0,
+GAME_FN(0x56abe0, CDECLCALL, void, Place_RemoveLinksFrom,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t lo = param_1 & 0xff;
     uint32_t hi = (param_1 >> 8) & 0xff;

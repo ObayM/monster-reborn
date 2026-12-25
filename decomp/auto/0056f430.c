@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether an opponent's card can respond to the given slot's card; returns the player index (0/1) or -1 */
-GAME_FN(0x56f430, CDECLCALL, uint32_t, sub_56f430, (uint32_t a, int32_t b)) {
+/* the player whose field spell changes this monster, -1 if none */
+GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t a, int32_t b)) {
     uint32_t off = (uint32_t)b * 0x90 + (a & 1) * 0xd44;
     uint32_t v1, v2, i;
 

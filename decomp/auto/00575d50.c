@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* validates a card packet, posts opcode 0x8e, and conditionally posts a follow-up event */
-GAME_FN(0x575d50, CDECLCALL, uint32_t, sub_575d50, (uint8_t *param_1, uint32_t param_2, uint32_t *param_3)) {
-    int32_t r = (int32_t)CALL(sub_56cb40, param_2, (uint32_t)param_3);
+GAME_FN(0x575d50, CDECLCALL, uint32_t, Grave_ToHandBy, (uint8_t *param_1, uint32_t param_2, uint32_t *param_3)) {
+    int32_t r = (int32_t)CALL(Grave_FindCard, param_2, (uint32_t)param_3);
     if (r < 0) {
         return 0;
     }

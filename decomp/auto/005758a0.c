@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* reads a player-zone state value, extracts flags, and posts event 0x8e */
-GAME_FN(0x5758a0, CDECLCALL, uint32_t, sub_5758a0, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x5758a0, CDECLCALL, uint32_t, Hand_ToDeck, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     uint32_t state = *(uint32_t *)CALL(Card_At, param1, 0xb, param2);
 
     uint32_t bit12 = (state >> 12) & 1;

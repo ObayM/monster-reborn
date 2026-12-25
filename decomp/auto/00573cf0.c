@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* sets flag 0x200 of a card on the table or in battle and ends the command */
-GAME_FN(0x573cf0, CDECLCALL, uint32_t, Command_573cf0, (void))
+GAME_FN(0x573cf0, CDECLCALL, uint32_t, Command_SetEffectReady, (void))
 {
     uint32_t player = GAME_VAR(uint16_t, Event_Current) >> 15, a = GAME_VAR(uint16_t, Event_Arg1), i = a + GAME_VAR(uint16_t, Event_Arg3), chosen = GAME_VAR(uint16_t, Battle_State);
     uint8_t *card = (uint8_t *)(Place_Card + player * 0xd44 + i * 0x90);

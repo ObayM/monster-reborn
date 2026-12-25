@@ -48,7 +48,7 @@ GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32
                 type = *(volatile uint8_t *)(Trigger_Kinds + i);
                 if (type == 0x15 || type == 0x1cu) {
                     uint32_t key = (*(volatile uint32_t *)(Trigger_Places + i * 4u)) & 0xffu;
-                    uint32_t mapped = CALL(Card_GetMappedValue, key);
+                    uint32_t mapped = CALL(Card_IdFromSerial, key);
                     if ((uint32_t)p[0] == mapped) {
                         found = 1;
                     }

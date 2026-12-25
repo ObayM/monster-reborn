@@ -36,7 +36,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         r800 = CALL(Card_Defense, card) & 0xffff;
         r7b0 = CALL(Card_Attack, card) & 0xffff;
         CALL(Str_Format, e, (const char *)0x5eb914, r7b0, r800);
-        CALL(sub_564900, me + 0xdc);
+        CALL(TextSprite_Draw, me + 0xdc);
     }
 
     StrInit_41b3e0(s1);

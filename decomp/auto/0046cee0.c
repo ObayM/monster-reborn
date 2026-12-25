@@ -393,7 +393,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 CALL(Str_Assign_544f80, (void *)baseObj, (void *)(frame + 0x30));
                 CALL(RefString_Release, (void *)(frame + 0x30), 1u);
 
-                CALL(sub_564900, (void *)(baseObj - 0x80u));
+                CALL(TextSprite_Draw, (void *)(baseObj - 0x80u));
 
                 val1 = CALL(Card_Attack, cardId) & 0xffffu;
                 tmp = frame - 0x14;

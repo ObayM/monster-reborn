@@ -54,7 +54,7 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, ui
 
     while ((lo | hi) != 0) {
         uint32_t d = CALL(allrem_5c5bc0, lo, hi, 10, 0);
-        uint32_t r = CALL(sub_560c30, tmp1, d + 0x30, str);
+        uint32_t r = CALL(String_Prepend, tmp1, d + 0x30, str);
         CALL(String_AssignSub, str, r, 0, GAME_VAR(uint32_t, 0x5da354));
         CALL(RefString_Release, tmp1, 1);
         uint64_t q = GCALL_(guest_call64, CONV_STD, AT_alldiv_5c5000, lo, hi, 10, 0);
@@ -63,7 +63,7 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, ui
     }
 
     if (neg & 0xff) {
-        uint32_t r = CALL(sub_560c30, tmp2, 0x2d, str);
+        uint32_t r = CALL(String_Prepend, tmp2, 0x2d, str);
         uint8_t *q;
         CALL(String_AssignSub, str, r, 0, GAME_VAR(uint32_t, 0x5da354));
         q = (uint8_t *)tmp2[1];

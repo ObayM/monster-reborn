@@ -12,7 +12,7 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
         return r & 0xffff0000u;
     }
     case 0x78: {
-        uint32_t r = CALL(sub_578d00, (uint32_t)(param_1[2] & 1), 0x4eau, 0u, 0u);
+        uint32_t r = CALL(Deck_SendKindToGrave, (uint32_t)(param_1[2] & 1), 0x4eau, 0u, 0u);
         return (r & 0xffff0000u) | 1u;
     }
     case 0x7d: {
@@ -30,7 +30,7 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
         uint8_t uVar1 = (uint8_t)v;
         uint32_t oldWord = GAME_VAR(uint16_t, Ask_RunStep);
         GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((oldWord & 0xffu) | ((uint32_t)uVar1 << 8));
-        uint32_t r = CALL(sub_5791d0, (uint32_t)(param_1[2] & 1), 0x4eau, (uint32_t)uVar1);
+        uint32_t r = CALL(Deck_SummonKind, (uint32_t)(param_1[2] & 1), 0x4eau, (uint32_t)uVar1);
         return (r & 0xffff0000u) | 0x7eu;
     }
     case 0x80: {

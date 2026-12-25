@@ -6,7 +6,7 @@ GAME_FN(0x58a170, CDECLCALL, uint16_t, sub_58a170, (uint8_t *p)) {
     if ((flags & 4) == 0 && (flags & 0xe000) == 0x4000) {
         uint32_t value = ((uint32_t)FIELD(uint16_t, p, 8) << 16) | (uint32_t)FIELD(uint16_t, p, 6);
         uint32_t b2 = FIELD(uint8_t, p, 2) & 1;
-        if (CALL(HandToDeck_575e80, (uint32_t)p, 1 - b2, (uint32_t)&value) != 0) {
+        if (CALL(Grave_ToOpponentsHand, (uint32_t)p, 1 - b2, (uint32_t)&value) != 0) {
             uint32_t v = value;
             uint32_t t = ((((v >> 24) & 0x7f) << 1) + ((v >> 12) & 1)) & 0xff;
             uint32_t c = (t << 8) | 3;

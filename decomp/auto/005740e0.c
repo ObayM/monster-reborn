@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* gets the cards on the table ready for a new turn: some monsters and most spells and traps get a flag */
-GAME_FN(0x5740e0, CDECLCALL, uint32_t, Command_5740e0, (void))
+GAME_FN(0x5740e0, CDECLCALL, uint32_t, Command_ReadyCards, (void))
 {
     uint32_t player = PLAYER, busy = CALL(sub_481210);
     if (busy) return busy;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a composited image surface and alpha-blends it into the target image. */
-GAME_FN(0x561530, THISCALL, uint32_t, Image_Composite, (uint8_t *self)) {
+GAME_FN(0x561530, THISCALL, uint32_t, TextImage_DrawAcross2x, (uint8_t *self)) {
     int32_t v10, v14;
     int32_t v24, v2c;
     uint32_t saved20, saved24, saved28, saved30, saved44;
@@ -120,7 +119,7 @@ GAME_FN(0x561530, THISCALL, uint32_t, Image_Composite, (uint8_t *self)) {
         uint32_t t44, t48, t50, t54;
         uint8_t b4c, b4d, b4e;
 
-        CALL(sub_560e50, obj);
+        CALL(TextImage_Init, obj);
 
         g = GAME_VAR(uint32_t, 0x5da354);
         CALL(String_AssignSub, obj + 0x10, self + 0x10, 0, g);
@@ -161,7 +160,7 @@ GAME_FN(0x561530, THISCALL, uint32_t, Image_Composite, (uint8_t *self)) {
         FIELD(uint32_t, obj, 0x58) = t50;
         FIELD(uint32_t, obj, 0x5c) = t54;
 
-        CALL(sub_561250, obj);
+        CALL(TextImage_Draw2x, obj);
 
         if (v14 > 0) {
             int32_t row;

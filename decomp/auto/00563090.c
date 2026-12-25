@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* destructor-like reset: sets vtable and frees three buffers at +0x2c, +0x3c, +0x4c, zeroing their triples */
-GAME_FN(0x563090, THISCALL, void, sub_563090, (uint32_t *self)) {
+GAME_FN(0x563090, THISCALL, void, TextState_Destroy, (uint32_t *self)) {
     self[0] = 0x5dccb8;
     CALL(sub_54a2d0, self[0x13]);
     self[0x13] = 0;

@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* swaps two cards on the table */
-GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_5718c0, (void))
+GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_SwapPlaces, (void))
 {
     uint32_t player = ARG(1) & 0xff, i = ARG(1) >> 8, player2 = ARG(2) & 0xff, i2 = ARG(2) >> 8;
     uint8_t *a = PLACE(player, i), *b = PLACE(player2, i2), keep[0x90];
@@ -14,9 +13,9 @@ GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_5718c0, (void))
         FIELD(uint32_t, a, 0x8c) &= ~0x20000u;
         FIELD(uint32_t, b, 0x8c) &= ~0x20000u;
         uint32_t at = i << 8 | player, at2 = i2 << 8 | player2, spare = i2 << 8 | ((player2 + 2) & 0xff);
-        CALL(UnitTable_ReplaceId, at, spare);
-        CALL(UnitTable_ReplaceId, at2, at);
-        CALL(UnitTable_ReplaceId, spare, at2);
+        CALL(Field_RepointLinks, at, spare);
+        CALL(Field_RepointLinks, at2, at);
+        CALL(Field_RepointLinks, spare, at2);
         /* both places stay empty while the cards fly: their ids wait in the command */
         MOVING = (MOVING & ~0xfffu) | ID(b);
         ARG(3) = ID(a);

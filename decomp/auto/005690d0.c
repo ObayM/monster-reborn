@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* searches a per-slot entry table for a value matching param_2; on a hit removes the entry, compacts the table, and returns 1 */
-GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x5690d0, CDECLCALL, uint32_t, Deck_RemoveCard, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t sel;
     uint32_t esi;
     uint16_t *hdr;

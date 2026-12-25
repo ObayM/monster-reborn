@@ -15,7 +15,7 @@ GAME_FN(0x57f6f0, CDECLCALL, uint32_t, sub_57f6f0, (uint8_t *param)) {
     side = w & 1;
     idx = (w >> 1) & 0x1f;
 
-    tbl = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d7b);
+    tbl = (uint8_t *)&GAME_VAR(uint8_t, Place_FlagsHigh);
     if ((tbl[idx * 0x90 + side * 0xd44] & 2) == 0) {
         return 0;
     }

@@ -140,7 +140,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
     if ((int32_t)p3 > 10) {
         uint16_t idv;
 
-        CALL(sub_576f40, edi, card);
+        CALL(Card_QueueLeftField, edi, card);
 
         idv = (uint16_t)CALL(Card_Kind, card_id);
         if (idv < 0x780u) {
@@ -155,6 +155,6 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
         }
     }
 
-    CALL(sub_577280, card, param_1, param_2, param_4);
+    CALL(Place_DestroyDependents, card, param_1, param_2, param_4);
     return 1u;
 }

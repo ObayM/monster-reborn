@@ -78,7 +78,7 @@ GAME_FN(0x563f70, THISCALL, int32_t, sub_563f70, (uint8_t *self, int32_t param_2
                 int32_t ds = (int32_t)CALL(Vector_Size, p + 0x34);
                 uint32_t split = bf1 + (uint32_t)ds * 4u;
                 uint32_t bf2 = FIELD(uint32_t, p, 0xa8);
-                CALL(CopyDwords_564800, bf2, split, FIELD(uint32_t, p, 0x38));
+                CALL(CopyDwords, bf2, split, FIELD(uint32_t, p, 0x38));
                 uint32_t dlast = FIELD(uint32_t, p, 0x3c);
                 uint32_t blast = FIELD(uint32_t, p, 0xac);
                 CALL(DwordRangeCopy_44eeb0, split, blast, dlast);
@@ -86,7 +86,7 @@ GAME_FN(0x563f70, THISCALL, int32_t, sub_563f70, (uint8_t *self, int32_t param_2
                 FIELD(uint32_t, p, 0x3c) = FIELD(uint32_t, p, 0x38) + (uint32_t)s * 4u;
             }
         } else {
-            uint32_t endp = CALL(CopyDwords_564800, FIELD(uint32_t, p, 0xa8), FIELD(uint32_t, p, 0xac), FIELD(uint32_t, p, 0x38));
+            uint32_t endp = CALL(CopyDwords, FIELD(uint32_t, p, 0xa8), FIELD(uint32_t, p, 0xac), FIELD(uint32_t, p, 0x38));
             uint32_t dlast = FIELD(uint32_t, p, 0x3c);
             CALL_THIS(AT_sub_45c9d0, p + 0x34, endp, dlast);
             int32_t s = (int32_t)CALL(Vector_Size, p + 0xa4);

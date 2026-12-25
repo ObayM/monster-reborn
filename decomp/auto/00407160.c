@@ -14,7 +14,7 @@ GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
             uint32_t v = *(uint32_t *)(0xa566ecu + 4u * (uint32_t)b + 0xd44u * x);
             uint32_t expect = ((v >> 12) & 1u) + ((v >> 24) & 0x7fu) * 2u;
             if (expect != cur) {
-                CALL(sub_56c9e0, esi, cur);
+                CALL(Grave_BringSerialToTop, esi, cur);
                 CALL(Sound_PlayMenu, 7);
                 uint32_t r = CALL(Record_GetSubBlock, esi, 0xe);
                 CALL(sub_43c730, r, edi);
@@ -25,7 +25,7 @@ GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
         } else {
             uint32_t r = CALL(Record_GetSubBlock, esi, 0xe);
             if (*(uint32_t *)(r + 0x10) != edi) {
-                CALL(sub_56c910, esi, edi);
+                CALL(Grave_BringToTop, esi, edi);
                 CALL(Sound_PlayMenu, 7);
                 uint32_t r2 = CALL(Record_GetSubBlock, esi, 0xe);
                 CALL(sub_43c730, r2, edi);

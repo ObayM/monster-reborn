@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* constructor: sets up a derived object with a circular list header */
-GAME_FN(0x5665d0, THISCALL, uint32_t *, sub_5665d0, (uint32_t *self)) {
+GAME_FN(0x5665d0, THISCALL, uint32_t *, Window_Construct, (uint32_t *self)) {
     uint8_t u = 0;   /* the original copies an uninitialized stack byte (an empty std::allocator) */
     uint8_t *base = (uint8_t *)self;
     uint8_t *sub = base + 0x3c;

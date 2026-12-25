@@ -8,21 +8,21 @@ GAME_FN(0x570790, CDECLCALL, void, Card_TakeAway, (uint32_t p1, uint32_t p2, int
 
     switch (p2) {
     case 0xb:
-        CALL(sub_56cfc0, p1, p3);
-        CALL(List_RemoveEmpty, p1);
+        CALL(Hand_EmptySlot, p1, p3);
+        CALL(Hand_CloseGaps, p1);
         return;
     case 0xc:
-        CALL(Array_RemoveMatch, p1, r);
+        CALL(Fusion_RemoveCard, p1, r);
         return;
     case 0xd:
-        CALL(Table_FindAndRemove, p1, r);
+        CALL(Deck_RemoveCard, p1, r);
         return;
     case 0xe:
-        CALL(sub_56c870, p1, r);
-        CALL(sub_56ad50, r);
+        CALL(Grave_RemoveCard, p1, r);
+        CALL(Prohibition_ForgetCard, r);
         return;
     case 0xf:
-        CALL(Table_Lookup_56cd20, p1, r);
+        CALL(Banished_RemoveCard, p1, r);
         return;
     default:
         break;

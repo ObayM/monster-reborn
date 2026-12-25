@@ -141,7 +141,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
                 {
                     uint32_t entry = CALL(Table_GetEntry, 0);
                     uint32_t side2 = (uint32_t)(param_1[1] & 1u);
-                    CALL(sub_575fe0, side2, entry, 0);
+                    CALL(Grave_Banish, side2, entry, 0);
                 }
 
                 AdvanceW8e_57ce80();

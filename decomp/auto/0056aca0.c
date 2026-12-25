@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans a per-byte table and calls Place_RemoveLink for entries matching param_2 */
-GAME_FN(0x56aca0, CDECLCALL, uint32_t, sub_56aca0, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x56aca0, CDECLCALL, uint32_t, Place_RemoveMarksFrom, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
     uint32_t esi = param_1 & 0xffu;
     uint32_t edi = (param_1 >> 8) & 0xffu;
     uint32_t bit = param_1 & 1u;

@@ -74,7 +74,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
         t = CALL(Token_Read, P5498B0(&f.tmp), P5498B0(&f.slot));
         CALL(String_AssignSub, FIELD(uint32_t, self, 0x40) + edi, t, 0, GAME_VAR(uint32_t, 0x5da354));
         CALL(RefString_Release, P5498B0(&f.tmp), 1);
-        r = CALL(ParseInt_5605a0, P5498B0(&f.slot), P5498B0(&f.local244));
+        r = CALL(Parse_Int, P5498B0(&f.slot), P5498B0(&f.local244));
         if (r == 0) {
             *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 + 4) = f.local244;
         } else {

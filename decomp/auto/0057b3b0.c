@@ -30,7 +30,7 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, sub_57b3b0, (uint32_t unused_arg1, uint32
         uint32_t count = 0;
         for (uint32_t outer = 0; outer < 2; outer++) {
             for (uint32_t inner = 0; inner < 5; inner++) {
-                if (CALL(sub_56fc50, uVar6, uVar4, outer, inner) != 0) {
+                if (CALL(Place_EquipFits, uVar6, uVar4, outer, inner) != 0) {
                     count++;
                 }
             }
@@ -42,7 +42,7 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, sub_57b3b0, (uint32_t unused_arg1, uint32
         for (uint32_t inner = 0; inner < 5; inner++) {
             uint16_t combo = (uint16_t)((inner << 8) | outer);
             if ((uint16_t)uVar1 != combo) {
-                if (CALL(sub_56fc50, uVar6, uVar4, outer, inner) != 0) {
+                if (CALL(Place_EquipFits, uVar6, uVar4, outer, inner) != 0) {
                     return 1;
                 }
             }

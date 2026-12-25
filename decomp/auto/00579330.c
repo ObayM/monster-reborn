@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* card-effect handler: posts an event, then dispatches on the card id to update board/table state */
-GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
+GAME_FN(0x579330, CDECLCALL, uint32_t, Pile_DestroyCard,
         (uint32_t side, uint32_t a2, uint32_t a3, uint32_t *pcard, uint32_t a5))
 {
     uint32_t id0;

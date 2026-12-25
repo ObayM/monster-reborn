@@ -5,7 +5,7 @@ static uint32_t vslot_560ed0(uint8_t *obj, uint32_t off) {
     return FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, obj, 0), off);
 }
 
-GAME_FN(0x560ed0, THISCALL, uint32_t, sub_560ed0, (uint8_t *self)) {
+GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (uint8_t *self)) {
     uint8_t *sub = self + 0xc;
     uint32_t wa, hb, w2, h2;
     uint32_t strA[4];
@@ -60,7 +60,7 @@ GAME_FN(0x560ed0, THISCALL, uint32_t, sub_560ed0, (uint8_t *self)) {
                 convert = 0;
         }
         if (convert) {
-            uint32_t r = CALL(sub_560c30, strB, 0x40, strA);
+            uint32_t r = CALL(String_Prepend, strB, 0x40, strA);
             uint8_t *ptr;
             CALL(Str_Assign_544e00, sub, r);
             ptr = (uint8_t *)strB[1];

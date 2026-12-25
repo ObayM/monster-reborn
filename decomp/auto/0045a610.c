@@ -54,7 +54,7 @@ GAME_FN(0x45a610, THISCALL, uint32_t, Text_NextChar, (uint8_t *self, uint32_t *o
                 CALL(Vector_InsertN_43c2d0, self + 0xc4, FIELD(uint32_t, self, 0xcc), 1, self + 0xa0);
 
                 for (;;) {
-                    if (CALL_THIS(AT_sub_564680, self, cur)) return 3;
+                    if (CALL_THIS(AT_Text_AtEnd, self, cur)) return 3;
 
                     if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe70)) {
                         if (CALL_THIS(AT_sub_45aa70, self, cur, (uint32_t)&local_8)) return 3;

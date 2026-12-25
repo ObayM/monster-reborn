@@ -42,7 +42,7 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
                 uint32_t mid = FIELD(uint32_t, edi, 4);
                 eax = CALL(Vector_Size, esi);
                 mid = mid + eax * 4;
-                CALL(CopyDwords_564800, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
+                CALL(CopyDwords, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
                 CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, mid, FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 8));
                 eax = CALL(Vector_Size, edi);
                 FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + eax * 4;
@@ -84,10 +84,10 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
             uint32_t mid = FIELD(uint32_t, edi, 4);
             eax = CALL(Vector_Size, esi);
             mid = mid + eax * 4;
-            CALL(CopyDwords_564800, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
+            CALL(CopyDwords, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
             CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, mid, FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 8));
         } else {
-            eax = CALL(CopyDwords_564800, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 4));
+            eax = CALL(CopyDwords, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 4));
             CALL_THIS(AT_sub_45c9d0, esi, eax, FIELD(uint32_t, esi, 8));
         }
         eax = CALL(Vector_Size, edi);

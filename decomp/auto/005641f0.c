@@ -60,7 +60,7 @@ main_loop:
         CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xc4), (uint32_t *)FIELD(uint32_t, self, 0xcc), 1u, (uint32_t *)(self + 0xa0));
 
         for (;;) {
-            if (CALL(sub_564680, pcursor) != 0)
+            if (CALL(Text_AtEnd, pcursor) != 0)
                 return 3;
             if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe70) & 0xffu) != 0) {
                 uint32_t sz, u;

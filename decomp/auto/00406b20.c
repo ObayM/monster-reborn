@@ -58,7 +58,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
                     StateStep_406b20();
                     return;
                 }
-                CALL(sub_56c9e0, esi, loc);
+                CALL(Grave_BringSerialToTop, esi, loc);
             } else {
                 uint32_t id = CALL(Card_Kind, ebp);
                 if (CALL(Grave_CountKind, esi, id) == 0) {
@@ -70,7 +70,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
                     StateStep_406b20();
                     return;
                 }
-                CALL(sub_56c910, esi, ebp);
+                CALL(Grave_BringToTop, esi, ebp);
             }
             CALL(Sound_PlayMenu, 7);
             uint32_t sb2 = CALL(Record_GetSubBlock, esi, 0xe);

@@ -34,7 +34,7 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
 
         if (src_count <= dst_count) {
             uint32_t src_end = FIELD(uint32_t, src, 0x08);
-            uint32_t new_end = CALL(CopyDwords_564800, src_begin, src_end, dst_begin);
+            uint32_t new_end = CALL(CopyDwords, src_begin, src_end, dst_begin);
             uint32_t old_end = FIELD(uint32_t, dst, 0x08);
             CALL(sub_45c9d0, new_end, old_end);
 
@@ -52,7 +52,7 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
                 uint32_t copy_src = FIELD(uint32_t, src, 0x04);
                 uint32_t midpoint = first_begin + dst_size * 4;
 
-                CALL(CopyDwords_564800, copy_src, midpoint, copy_dst);
+                CALL(CopyDwords, copy_src, midpoint, copy_dst);
 
                 uint32_t old_dst_end = FIELD(uint32_t, dst, 0x08);
                 uint32_t src_end = FIELD(uint32_t, src, 0x08);

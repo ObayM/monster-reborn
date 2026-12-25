@@ -9,8 +9,8 @@ GAME_FN(0x494c10, THISCALL, uint32_t, sub_494c10, (void *self)) {
 
     base = CALL_THIS(((uint32_t *)*(void **)self)[0x38 / 4], self);
     step = (uint32_t)((int32_t)(base + 10000u) / 25);
-    CALL(sub_565320, timer);
-    CALL(Timer_Reset_565420, timer);
+    CALL(Timer_Construct, timer);
+    CALL(Timer_Reset, timer);
     i = 0;
     do {
         obj = FIELD(void **, self, 8);
@@ -27,6 +27,6 @@ GAME_FN(0x494c10, THISCALL, uint32_t, sub_494c10, (void *self)) {
     FIELD(uint8_t, self, 0x35) = 0;
     obj = FIELD(void **, self, 8);
     CALL_THIS(((uint32_t *)*obj)[0x3c / 4], obj, 0);
-    CALL(sub_565380, timer);
+    CALL(Timer_Destroy, timer);
     return res;
 }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* list push_back under critical section: appends a node holding value to a circular list with sentinel at self+4, bumps count */
-GAME_FN(0x567300, THISCALL, uint32_t, List_PushBack_567300, (uint32_t self, uint32_t value)) {
+GAME_FN(0x567300, THISCALL, uint32_t, WindowHandlers_Add, (uint32_t self, uint32_t value)) {
     uint32_t cs = self + 0xc;
     CALL(CriticalSection_Enter, cs);
     uint32_t *head = FIELD(uint32_t *, self, 4);

@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* parses a quoted hex color string like "#RRGGBB" and stores it as a byte-swapped (BGR) value */
-GAME_FN(0x560620, CDECLCALL, int32_t, ParseQuotedHexColor_560620, (char **pp, uint32_t *out)) {
+GAME_FN(0x560620, CDECLCALL, int32_t, Parse_QuotedColor, (char **pp, uint32_t *out)) {
     uint32_t v;
     uint32_t ret;
-    if (CALL(SkipSpace_5604d0, pp) != 0) {
+    if (CALL(Parse_SkipSpace, pp) != 0) {
         return -1;
     }
     if (**pp != '"') {

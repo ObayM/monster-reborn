@@ -4,7 +4,7 @@
 GAME_FN(0x47b5c0, STDCALL, void, sub_47b5c0, (uint32_t *self)) {
     uint32_t *p = (uint32_t *)CALL(new_54a1d0, 0x70);
     if (p) {
-        CALL_FAST(AT_sub_562ff0, (uint32_t)p, 0);
+        CALL_FAST(AT_TextState_Init, (uint32_t)p, 0);
         p[0] = 0x5db488;
         p[4] = 0;
     }

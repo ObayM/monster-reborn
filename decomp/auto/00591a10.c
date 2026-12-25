@@ -50,7 +50,7 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t p
         entry = *(uint32_t *)(tblA + i * 0x90);
         code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
         if (CALL(Card_IsProhibited, id, code) != 0) continue;
-        if (CALL(Card_IsSpecialId_568580, id) == 0) continue;
+        if (CALL(Card_IsFusionSubstitute, id) == 0) continue;
         res = i + 0x4000;
         if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
     }
@@ -63,7 +63,7 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t p
             if (id != 0) {
                 code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
                 if (CALL(Card_IsProhibited, id, code) == 0) {
-                    if (CALL(Card_IsSpecialId_568580, id) != 0) {
+                    if (CALL(Card_IsFusionSubstitute, id) != 0) {
                         res = i + 0x8000;
                         if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
                     }

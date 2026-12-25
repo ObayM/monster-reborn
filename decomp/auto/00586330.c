@@ -67,6 +67,6 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     uint32_t p4_ev2 = (oldflag << 8) | 0x0du;
     CALL(Event_AddLink, p1_ev2, p2_ev2, p3_ev2, p4_ev2);
 
-    CALL(Event_PostValidatedPair, oldflag, p3_ev1, p3_ev2);
+    CALL(Field_SwapPlaces, oldflag, p3_ev1, p3_ev2);
     return 0;
 }

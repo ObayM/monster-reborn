@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* starts phase 0xb, 56c180 for a card on the table, and ends the command */
-GAME_FN(0x570f40, CDECLCALL, uint32_t, Command_570f40, (void))
+GAME_FN(0x570f40, CDECLCALL, uint32_t, Command_NextAttack, (void))
 {
     uint32_t player = GAME_VAR(uint16_t, Event_Current) >> 15, place = GAME_VAR(uint16_t, Event_Arg1);
     uint8_t turn = GAME_VAR(uint8_t, Duel_Phase);

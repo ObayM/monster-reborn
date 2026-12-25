@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* sets or clears one of the turn's flags and ends the command */
-GAME_FN(0x574020, CDECLCALL, uint32_t, Command_574020, (void))
+GAME_FN(0x574020, CDECLCALL, uint32_t, Command_SetDuelFlag, (void))
 {
     static const uint8_t bits[] = {16, 17, 19, 18, 3, 2, 4};
     uint32_t which = (GAME_VAR(uint32_t, Event_Current) & 0xfff) - 0x15;

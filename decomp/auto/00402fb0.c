@@ -10,7 +10,7 @@ GAME_FN(0x402fb0, CDECLCALL, uint8_t *, sub_402fb0, (uint8_t *out, uint32_t a2, 
     FIELD(uint32_t, tmp, 4) = 0;
     FIELD(uint32_t, tmp, 8) = 0;
     FIELD(uint32_t, tmp, 12) = 0;
-    CALL(StrFormatPad_560aa0, a2, a3, tmp, a4);
+    CALL(Int64_ToStringPadded, a2, a3, tmp, a4);
     out[0] = tmp[0];
     FIELD(uint32_t, out, 4) = 0;
     FIELD(uint32_t, out, 8) = 0;

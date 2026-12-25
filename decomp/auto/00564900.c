@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* rebuilds an object from its saved fields; returns 1 if the virtual resize (+0x68) succeeded, else 0 */
-GAME_FN(0x564900, THISCALL, uint32_t, sub_564900, (uint32_t self)) {
+GAME_FN(0x564900, THISCALL, uint32_t, TextSprite_Draw, (uint32_t self)) {
     uint32_t buf[0x20];
     uint32_t w, h;
     uint32_t vt;
@@ -28,7 +27,7 @@ GAME_FN(0x564900, THISCALL, uint32_t, sub_564900, (uint32_t self)) {
             return 1;
         }
     }
-    CALL(sub_560e50, (uint32_t)&FIELD(uint32_t, buf, 0x10));
+    CALL(TextImage_Init, (uint32_t)&FIELD(uint32_t, buf, 0x10));
     CALL(String_AssignSub, (uint32_t)&FIELD(uint32_t, buf, 0x20), self + 0x84, 0, GAME_VAR(uint32_t, 0x5da354));
     FIELD(uint32_t, buf, 0x30) = FIELD(uint32_t, self, 0x94);
     FIELD(uint32_t, buf, 0x38) = FIELD(uint32_t, self, 0x9c);
@@ -46,8 +45,8 @@ GAME_FN(0x564900, THISCALL, uint32_t, sub_564900, (uint32_t self)) {
     FIELD(uint8_t, buf, 0xc) = FIELD(uint8_t, self, 0xd4);
     FIELD(uint32_t, buf, 0x64) = FIELD(uint32_t, self, 0xc8);
     FIELD(uint32_t, buf, 0x6c) = FIELD(uint32_t, self, 0xd0);
-    CALL(sub_560ec0, (uint32_t)&FIELD(uint32_t, buf, 0x10), FIELD(uint8_t, buf, 0xc));
-    CALL(sub_560ed0, (uint32_t)&FIELD(uint32_t, buf, 0x10));
+    CALL(TextImage_SetVertical, (uint32_t)&FIELD(uint32_t, buf, 0x10), FIELD(uint8_t, buf, 0xc));
+    CALL(TextImage_Draw, (uint32_t)&FIELD(uint32_t, buf, 0x10));
     CALL(Blit_DispatchByMode, self, (uint32_t)&FIELD(uint32_t, buf, 0x10), 0, 0, 0, 0, 0);
     FIELD(uint32_t, self, 0xd8) = 1;
     FIELD(uint32_t, buf, 0x10) = 0x5db48c;

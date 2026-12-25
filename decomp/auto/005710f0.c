@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* turns a card's flag 0x100000 or 0x80000 on (and the other off), sends it from the table to where 56a600 puts it */
-GAME_FN(0x5710f0, CDECLCALL, uint32_t, Command_5710f0, (void))
+GAME_FN(0x5710f0, CDECLCALL, uint32_t, Command_PlaceToBanished, (void))
 {
     uint32_t player = PLAYER, i = ARG(1), kind = ARG(2), step = STEP;
     if (step > 1) return step - 1;

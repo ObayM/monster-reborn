@@ -97,7 +97,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
             }
         }
         if (add) {
-            r = CALL(sub_560c30, &str2, 0x40, &str1);
+            r = CALL(String_Prepend, &str2, 0x40, &str1);
             CALL(Str_Assign_544e00, &pair, r);
 
             tmp = str2.buf;

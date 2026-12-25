@@ -36,7 +36,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
             idx += 0x10u;
         }
 
-        uint32_t locres = CALL(Card_GetMappedValue, wA4);
+        uint32_t locres = CALL(Card_IdFromSerial, wA4);
 
         uint32_t packed = ((bA6 * 2u) | (bA7 & 1u));
         packed <<= 13;
@@ -121,7 +121,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
                                   (l30_old & 0xc000u));
         FIELD(uint16_t, fr, 0x10) = l30;
 
-        uint32_t rv1 = CALL(sub_5703a0, l30 & 1u,
+        uint32_t rv1 = CALL(Card_IsInDefense, l30 & 1u,
                                   (l30 >> 1) & 0x1fu,
                                   (l30 >> 6) & 0xffu);
         l30 = (uint16_t)((l30 & 0xbfffu) | ((rv1 & 1u) << 14));

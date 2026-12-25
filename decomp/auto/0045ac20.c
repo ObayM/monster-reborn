@@ -6,7 +6,7 @@ GAME_FN(0x45ac20, THISCALL, uint32_t, sub_45ac20,
     uint32_t surf[25], *text = surf + 3;
     int32_t w, h;
 
-    CALL(sub_560e50, surf);
+    CALL(TextImage_Init, surf);
     CALL(sub_45aab0, this_, text, p1, &p2);
 
     uint32_t n = FIELD(uint32_t, p1, 0x20);
@@ -19,8 +19,8 @@ GAME_FN(0x45ac20, THISCALL, uint32_t, sub_45ac20,
         n--;
     } while (w >= FIELD(int32_t, p1, 4));
 
-    CALL(sub_560ec0, surf, *(uint8_t *)(this_ + 0x3b0));
-    CALL(sub_560ed0, surf);
+    CALL(TextImage_SetVertical, surf, *(uint8_t *)(this_ + 0x3b0));
+    CALL(TextImage_Draw, surf);
 
     CALL(Blit_DispatchByMode, this_ + 0x3cc, surf, p3[0], p3[1], 0, 0, 0);
     CALL(sub_4977d0, surf[2], &w, &h);

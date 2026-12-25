@@ -15,6 +15,6 @@ GAME_FN(0x575750, CDECLCALL, void, Place_MoveTo, (uint32_t param_1, uint32_t par
     {
         uint32_t arg = (param_2 & 0xff) != 0 ? 0x8083 : 0x83;
         CALL(Event_Post, arg, param_2, param_3, 0);
-        CALL(sub_575570, param_2, param_3);
+        CALL(Monster_ControlChanged, param_2, param_3);
     }
 }

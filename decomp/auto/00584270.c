@@ -23,7 +23,7 @@ GAME_FN(0x584270, CDECLCALL, uint16_t, sub_584270, (uint8_t *p)) {
         }
 
         uint32_t bit2 = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
-        uint32_t r2 = CALL(sub_575d50, p, bit2, slot);
+        uint32_t r2 = CALL(Grave_ToHandBy, p, bit2, slot);
         return r2 & 0xffff0000u;
     }
 

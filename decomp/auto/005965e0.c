@@ -25,7 +25,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, sub_5965e0, (uint16_t *param_1)) {
                 PW16(param_1, 2, (uint16_t)((old & 0xf03f) | ((uint16_t)(b1 & 0x3f) << 6)));
                 uint8_t b = VR8(Trigger_Kinds + (uint32_t)i);
                 if (b == 0x15 || b == 0x1c) {
-                    uint32_t v = CALL(Card_GetMappedValue,
+                    uint32_t v = CALL(Card_IdFromSerial,
                                             (uint32_t)VR8(Trigger_Places + 4u * (uint32_t)i));
                     if ((uint32_t)PR16(param_1, 0) == v) matched = 1;
                 } else if (b == 0x1d || b == 0x1e || b == 0x1f) {

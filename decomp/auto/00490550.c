@@ -13,7 +13,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
 
     FIELD(uint32_t, esi, 0x10) = 0x5dbf1c;
     FIELD(uint32_t, esi, 0x6c) = 0x5dbed0;
-    CALL(sub_564f60, esi);
+    CALL(Thread_Init, esi);
     edi = esi + 0x20;
     FIELD(uint32_t, edi, 0x4) = 0;
     FIELD(uint32_t, edi, 0) = 0x5dbe40;

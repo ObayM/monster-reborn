@@ -64,7 +64,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             eax = (prevEax & 0xffff0000u) | (B[j] & 0xffu);
             eax <<= 8;
             arg2 = eax | (v + 2u);
-            prevEax = CALL(UnitTable_ReplaceId, eax | v, arg2);
+            prevEax = CALL(Field_RepointLinks, eax | v, arg2);
         }
 
         base = v * 0xd44u;
@@ -86,7 +86,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
         }
 
         for (i = 0; i < count; i++) {
-            CALL(UnitTable_ReplaceId,
+            CALL(Field_RepointLinks,
                        (B[i] << 8) | (v + 2u),
                        (A[i] << 8) | v);
         }

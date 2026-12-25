@@ -1,15 +1,14 @@
 #include "../decomp.h"
 
-/* dispatches to a handler based on the state at offset 0xd8 */
-GAME_FN(0x5648d0, THISCALL, uint32_t, sub_5648d0, (void *self)) {
+GAME_FN(0x5648d0, THISCALL, uint32_t, TextSprite_Redraw, (void *self)) {
     uint32_t state = *(uint32_t *)((uint8_t *)self + 0xd8);
     switch (state) {
     case 1:
-        return CALL(sub_564900, self);
+        return CALL(TextSprite_Draw, self);
     case 2:
-        return CALL(sub_564af0, self);
+        return CALL(TextSprite_Draw2x, self);
     case 3:
-        return CALL(sub_564ce0, self);
+        return CALL(TextSprite_Draw4x, self);
     default:
         return 0;
     }

@@ -66,7 +66,7 @@ GAME_FN(0x5995e0, THISCALL, uint32_t, sub_5995e0, (uint32_t self))
         if (CALL(Pick_IsConfirmed) == 0) goto done;
         sub_5995e0_apply(CALL(Card_Level, edi) & 0xffffu);
         res = CALL(Card_At, *(uint8_t *)(base + 2) & 1u, 0xb, GAME_VAR(uint32_t, Cursor_Index), 0);
-        CALL(sub_575af0, *(uint8_t *)(base + 2) & 1u, res, 0);
+        CALL(Hand_SendToGrave, *(uint8_t *)(base + 2) & 1u, res, 0);
     }
 done:
     return ((uint32_t)(*(uint16_t *)0xa55c8a) & 0xff00u) == 0;

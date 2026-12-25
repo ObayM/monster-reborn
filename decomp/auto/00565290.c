@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* one-time cleanup of the global tree object at 0xa53718: erase range, free root, drop lock and refcount */
-GAME_FN(0x565290, CDECLCALL, void, sub_565290, (void)) {
+GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
     if (GAME_VAR(uint8_t, 0xa53710) & 1) return;
     GAME_VAR(uint8_t, 0xa53710) |= 1;
 
@@ -11,7 +10,7 @@ GAME_FN(0x565290, CDECLCALL, void, sub_565290, (void)) {
     uint32_t p = GAME_VAR(uint32_t, 0xa5371c);
     uint32_t first = *(uint32_t *)p;
 
-    CALL(Tree_EraseRange_565650, 0xa53718u, (uint32_t)slot, first, p);
+    CALL(TimerSet_EraseRange, 0xa53718u, (uint32_t)slot, first, p);
 
     uint32_t p2 = GAME_VAR(uint32_t, 0xa5371c);
     CALL(sub_54a2d0, p2);

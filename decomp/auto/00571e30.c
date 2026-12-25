@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* draws ARG(2) cards, one at a time. With no cards left it marks the player's loss instead */
-GAME_FN(0x571e30, CDECLCALL, uint32_t, Command_571e30, (void))
+GAME_FN(0x571e30, CDECLCALL, uint32_t, Command_Draw, (void))
 {
     uint32_t player = PLAYER, step = STEP, state;
     if (step == 0) {
@@ -11,7 +10,7 @@ GAME_FN(0x571e30, CDECLCALL, uint32_t, Command_571e30, (void))
     }
     if (step == 1) {
         CALL(Card_Copy, &MOVING, Player_Deck + player * SIDE);
-        CALL(sub_5691d0, player, ARG(1));
+        CALL(Deck_DrawToHand, player, ARG(1));
         show_move(MOVING, player | 0x1a, PILE_SPOT(player, 0xb, COUNT(player, 4) - 1));
         return NEXT_STEP();
     }

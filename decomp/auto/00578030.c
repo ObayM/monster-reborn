@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* processes one entry of the per-side card table at Battle_AttackerCard + idx*0x90, posting events and updating state */
-GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
+GAME_FN(0x578030, CDECLCALL, uint32_t, Fighter_DestroyBy, (void *card, int32_t idx)) {
     uint32_t g, side, u7, base, cardid, pos, bFlag, dword, u9, word6, state, t, u11, p1, p2, p3, b, d2;
     int32_t r;
     int doSound;
@@ -70,7 +69,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
         CALL(sub_59d6e0, (d2 >> 12) & 1, 1);
     }
 
-    CALL(sub_576f40, u11, base);
+    CALL(Card_QueueLeftField, u11, base);
 
     doSound = 0;
     z = (uint16_t)CALL(Card_Kind, cardid);
@@ -85,6 +84,6 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
         CALL(Trigger_Post, b, 0x1c, u11);
     }
 
-    CALL(sub_577280, base, side, u7, state);
+    CALL(Place_DestroyDependents, base, side, u7, state);
     return 1;
 }

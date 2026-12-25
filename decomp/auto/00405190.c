@@ -231,7 +231,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
                    (uint32_t *)0xa558b0);
 
         acur = read32_405190(slotA) & 0xffff;
-        uint32_t r3 = CALL(sub_5703a0,
+        uint32_t r3 = CALL(Card_IsInDefense,
                                  acur & 1,
                                  (acur >> 1) & 0x1f,
                                  (acur >> 6) & 0xff);

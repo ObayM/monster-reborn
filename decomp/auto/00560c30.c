@@ -8,8 +8,7 @@ typedef struct LocalStr_560c30 {
 } LocalStr_560c30;
 _Static_assert(offsetof(LocalStr_560c30, ptr) == 4 && offsetof(LocalStr_560c30, len) == 8 && offsetof(LocalStr_560c30, cap) == 0xc, "LocalStr_560c30");
 
-/* builds a temporary string from a string object's contents, then assigns it into the output string */
-GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, sub_560c30, (LocalStr_560c30 *out, uint32_t arg2, uint8_t *src)) {
+GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, String_Prepend, (LocalStr_560c30 *out, uint32_t arg2, uint8_t *src)) {
     LocalStr_560c30 tmp;
     uint32_t n, newlen;
     tmp.ch = (uint8_t)arg2;

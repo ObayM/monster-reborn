@@ -7,7 +7,7 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
     uint32_t s[4];
 
     if (obj != (uint8_t *)0) {
-        CALL(sub_563140, obj);
+        CALL(Text_Init, obj);
 
         inner = obj + 0x3c4;
         FIELD(uint32_t, obj, 0x3c4) = 0x5da8dc;

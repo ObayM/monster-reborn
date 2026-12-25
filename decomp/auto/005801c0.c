@@ -71,7 +71,7 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t p
         if (CALL(Card_IsMonster, (uint32_t)(*card & 0xfff)) == 0)
             return 0;
 
-        if (CALL(sub_568bd0, card) == 0)
+        if (CALL(Card_CanBeRevived, card) == 0)
             return 0;
 
         if (CALL(Card_IsToon, (uint32_t)(*card & 0xfff)) != 0) {

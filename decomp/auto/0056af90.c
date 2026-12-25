@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* Scans the two board groups indexed by (a & 1, b), calls Place_RemoveLink for matching entries,
-   then masks a flag word and conditionally sets a card-id-dependent bit. */
-GAME_FN(0x56af90, CDECLCALL, void, sub_56af90, (uint32_t a, uint32_t b)) {
+GAME_FN(0x56af90, CDECLCALL, void, Monster_ResetFaceDown, (uint32_t a, uint32_t b)) {
     uint32_t bit = a & 1u;
     uint32_t idx = b * 0x90u + bit * 0xd44u;
     uint32_t off, ptr;
@@ -53,6 +51,6 @@ GAME_FN(0x56af90, CDECLCALL, void, sub_56af90, (uint32_t a, uint32_t b)) {
             r == 0x1acu || r == 0x1cdu || r == 0x243u || r == 0x2dau ||
             r == 0x2e6u || r == 0x458u || r == 0x45cu || r == 0x4e6u ||
             r == 0x536u || r == 0x540u || r == 0x5e9u)
-            *(uint8_t *)(uintptr_t)(0xa55d7bu + idx) |= 2u;
+            *(uint8_t *)(uintptr_t)(Place_FlagsHigh + idx) |= 2u;
     }
 }

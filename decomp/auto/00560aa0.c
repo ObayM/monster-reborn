@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* formats into string param3 then pads/truncates it to param4 characters */
-GAME_FN(0x560aa0, CDECLCALL, void, StrFormatPad_560aa0, (uint32_t param1, uint32_t param2, uint32_t param3, int32_t param4)) {
+GAME_FN(0x560aa0, CDECLCALL, void, Int64_ToStringPadded, (uint32_t param1, uint32_t param2, uint32_t param3, int32_t param4)) {
     uint32_t *s = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
     uint32_t *t = (uint32_t *)((uint8_t *)guest_frame() + 0x1c);
     int32_t len;

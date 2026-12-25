@@ -40,7 +40,7 @@ GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count,
                     CALL(Event_Post, hi | 0x1f, g, cnt, 0);
                     if (iv != 0 && CALL(Card_IsMonster, id) != 0 &&
                         (uint16_t)CALL(Card_Attack, id) >= 0x5dc) {
-                        CALL(sub_579310, p, cnt, cp, 1);
+                        CALL(Hand_DestroyCard, p, cnt, cp, 1);
                         skip_inc = 1;
                     } else if (flag != 0 && (uint16_t)CALL(Card_Type, id) == 0x16) {
                         CALL(Hand_Remove, p, cnt, cp, 1);

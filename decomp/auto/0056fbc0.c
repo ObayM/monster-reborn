@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans a 2x11 table for a helper match and returns a masked 4-bit table value */
-GAME_FN(0x56fbc0, CDECLCALL, uint32_t, sub_56fbc0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56fbc0, CDECLCALL, uint32_t, Place_KindOfOwnLink, (uint32_t param_1, uint32_t param_2)) {
     uint32_t outer;
     uint32_t inner;
     uint32_t last = 0;

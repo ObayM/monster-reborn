@@ -1,12 +1,11 @@
 #include "../cards.h"
 
-/* takes a card in the grave out of the game */
-GAME_FN(0x572e90, CDECLCALL, uint32_t, Command_572e90, (void))
+GAME_FN(0x572e90, CDECLCALL, uint32_t, Command_GraveToBanished, (void))
 {
     uint32_t card = card_arg(1), player = PLAYER, step = STEP;
     if (step == 0) { NEXT_STEP(); return 0; }
     if (step == 1) {
-        CALL(sub_56c870, player, &card);
+        CALL(Grave_RemoveCard, player, &card);
         CALL(Card_Copy, &MOVING, &card);
         show_move(MOVING, player | 0x805c, player | 0x805e);
         return NEXT_STEP();

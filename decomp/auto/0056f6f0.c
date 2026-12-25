@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Scans the field for effects that override an effect value for slot (param_1, param_2), returning the chosen value */
-GAME_FN(0x56f6f0, CDECLCALL, uint32_t, sub_56f6f0, (uint32_t param_1, int32_t param_2, uint32_t param_3)) {
+/* its race if the card put down as number param_3 weren't there */
+GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t param_1, int32_t param_2, uint32_t param_3)) {
     uint8_t *base = (uint8_t *)Place_Card;
     uint32_t p = param_1 & 1;
     uint32_t local_10 = 0;

@@ -9,7 +9,7 @@ GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t 
         cnt = limit;
     }
     if (CALL(Field_CountActiveBoth, 0x453) != 0) {
-        CALL(Event_Post_578b80, param_1, (uint32_t)cnt);
+        CALL(Deck_BanishTop, param_1, (uint32_t)cnt);
         return;
     }
     uint32_t flags = ((param_1 != 0) ? 0x8000u : 0u) | 0x62u;

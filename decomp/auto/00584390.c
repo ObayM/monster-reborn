@@ -7,7 +7,7 @@ GAME_FN(0x584390, CDECLCALL, uint16_t, sub_584390, (uint32_t param_1)) {
 
     if (mode == 0x7e) {
         uint32_t a = p[2] & 1;
-        CALL(sub_5792a0, a);
+        CALL(Deck_PutPickedOnTop, a);
         return 0;
     }
     if (mode == 0x7f) {

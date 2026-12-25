@@ -21,14 +21,14 @@ static void StrObj_Release_5613c0(char *p) {
     }
 }
 
-GAME_FN(0x5613c0, THISCALL, uint32_t, sub_5613c0, (uint8_t *self)) {
+GAME_FN(0x5613c0, THISCALL, uint32_t, TextImage_Draw4x, (uint8_t *self)) {
     char *src;
     StrObj a, b;
     uint32_t len, ok, alen, r, res;
     int skip;
 
     if (FIELD(uint8_t, self, 0x60) == 0)
-        return CALL(RenderSurface_561ad0, self);
+        return CALL(TextImage_DrawAcross4x, self);
 
     src = (char *)FIELD(uint32_t, self, 0x38);
     if (src == 0)
@@ -62,12 +62,12 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, sub_5613c0, (uint8_t *self)) {
     }
 
     if (!skip) {
-        r = CALL(sub_560c30, &b, 0x40, &a);
+        r = CALL(String_Prepend, &b, 0x40, &a);
         CALL(Str_Assign_544e00, self + 0xc, r);
         StrObj_Release_5613c0(b.ptr);
     }
 
-    res = CALL(RenderImage_562810, self);
+    res = CALL(TextImage_DrawDown4x, self);
     CALL(Str_Assign_544e00, self + 0xc, &a);
     StrObj_Release_5613c0(a.ptr);
     return res;

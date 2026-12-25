@@ -27,7 +27,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
             uint32_t v2 = FIELD(uint32_t, (uint8_t *)CALL(Table_GetEntry), 0);
             uint32_t val = ((v2 >> 12) & 1u) + ((v1 >> 24) & 0x7fu) * 2u;
             uint32_t flag = (uint32_t)(FIELD(uint16_t, param, 2) & 1u);
-            CALL(sub_575900, flag, val, 1);
+            CALL(Grave_ToDeck, flag, val, 1);
             return 0;
         }
         case 0x599:
@@ -36,13 +36,13 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
             uint32_t v2 = FIELD(uint32_t, (uint8_t *)CALL(Table_GetEntry), 0);
             uint32_t val = ((v2 >> 12) & 1u) + ((v1 >> 24) & 0x7fu) * 2u;
             uint32_t flag = (uint32_t)(FIELD(uint16_t, param, 2) & 1u);
-            CALL(sub_575900, flag, val, 0);
+            CALL(Grave_ToDeck, flag, val, 0);
             return 0;
         }
         case 0x5a4: {
             uint32_t u = CALL(Table_GetEntry);
             uint32_t flag = (uint32_t)(FIELD(uint16_t, param, 2) & 1u);
-            CALL(sub_575d50, (uint32_t)param, flag, u);
+            CALL(Grave_ToHandBy, (uint32_t)param, flag, u);
             return 0;
         }
         default:

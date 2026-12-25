@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* destructor-like routine: releases three shared-ref members, frees buffers, destroys vectors */
-GAME_FN(0x5632f0, THISCALL, uint32_t, sub_5632f0, (uint8_t *self)) {
+GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
     uint8_t *p;
     uint32_t next, prev, obj, vt;
 
@@ -92,6 +91,6 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, sub_5632f0, (uint8_t *self)) {
         }
     }
 
-    CALL(sub_563090, self + 0x7c);
-    return CALL(sub_563090, self + 0xc);
+    CALL(TextState_Destroy, self + 0x7c);
+    return CALL(TextState_Destroy, self + 0xc);
 }

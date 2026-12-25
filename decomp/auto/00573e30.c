@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* sends a card from the table to the grave, or with ARG(2) out of the game */
-GAME_FN(0x573e30, CDECLCALL, uint32_t, Command_573e30, (void))
+GAME_FN(0x573e30, CDECLCALL, uint32_t, Command_PlaceToGrave, (void))
 {
     uint32_t player = PLAYER, i = ARG(1), away = ARG(2);
     if (STEP) return END_COMMAND();

@@ -36,7 +36,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
     if (u10 == 0) {
         for (outer = 0; outer < 2; outer++) {
             for (inner = 0; inner < 5; inner++) {
-                if (CALL(sub_56f5c0, B, A, outer, inner) != 0) {
+                if (CALL(Monster_IsBoostedBy, B, A, outer, inner) != 0) {
                     uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                     StorePair64At(gf, 0x30, v);
                     CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 5);
@@ -82,7 +82,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
         }
 
         {
-            int32_t idx = (int32_t)CALL(sub_56f430, B, A);
+            int32_t idx = (int32_t)CALL(Monster_FindFieldSpell, B, A);
             if (idx >= 0) {
                 uint64_t v = CALL64(Place_GetScreenPos, (uint32_t)idx, 10, 0);
                 StorePair64At(gf, 0x30, v);
@@ -96,7 +96,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                                             inner * 0x90u);
                 if ((*(uint32_t *)base & 0xfffu) != 0 &&
                     (*(uint8_t *)(base + 6) & 2) != 0) {
-                    int32_t idx = (int32_t)CALL(sub_56f430, outer, inner);
+                    int32_t idx = (int32_t)CALL(Monster_FindFieldSpell, outer, inner);
                     if (idx >= 0) {
                         uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                         StorePair64At(gf, 0x30, v);
@@ -232,7 +232,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     }
                 }
 
-                if (CALL(sub_56f5c0, outer, col, B, A) != 0) {
+                if (CALL(Monster_IsBoostedBy, outer, col, B, A) != 0) {
                     uint64_t v = CALL64(Place_GetScreenPos, outer, col, 0);
                     StorePair64At(gf, 0x40, v);
                     CALL(sub_40e1f0, self, param2,

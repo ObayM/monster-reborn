@@ -119,7 +119,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
                     X.ptr = 0;
                     X.len = 0;
                     X.cap = 0;
-                    CALL(sub_564900, b - 0x80);
+                    CALL(TextSprite_Draw, b - 0x80);
                     q += 4;
                     b += 0xdc;
                 } while ((int32_t)(uintptr_t)q < 0x5f3284);

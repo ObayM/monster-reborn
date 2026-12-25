@@ -75,7 +75,7 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, DeckCtor_46bae0, (uint32_t self)) {
     CALL(sub_4a9cc0, self + 0x1a8);
 
     CALL(Array_ForEachStride, self + 0x22c, 0xc8, 8, 0x447960, 0x448080);
-    CALL(Array_ForEachStride, self + 0x86c, 0xdc, 0xa, 0x564860, 0x41aad0);
+    CALL(Array_ForEachStride, self + 0x86c, 0xdc, 0xa, AT_TextSprite_Init, 0x41aad0);
     CALL(Array_ForEachStride, self + 0x1104, 0xd8, 0xa, 0x4638e0, AT_Obj_Destroy_463a40);
     CALL(Array_ForEachStride, self + 0x1974, 0xd8, 0xa, 0x4638e0, AT_Obj_Destroy_463a40);
     CALL(Array_ForEachStride, self + 0x21e4, 0xd8, 0xa, 0x4638e0, AT_Obj_Destroy_463a40);

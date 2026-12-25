@@ -25,7 +25,7 @@ GAME_FN(0x582fa0, CDECLCALL, uint32_t, sub_582fa0, (FlagEntry *entry, uint32_t u
 
     word = entry->flags;
     side = word & 1u;
-    if ((*(const uint8_t *)(0xa55d7b + side * 0xd44u + ((word >> 1) & 0x1fu) * 0x90u) & 2u) == 0) {
+    if ((*(const uint8_t *)(Place_FlagsHigh + side * 0xd44u + ((word >> 1) & 0x1fu) * 0x90u) & 2u) == 0) {
         return 0;
     }
 

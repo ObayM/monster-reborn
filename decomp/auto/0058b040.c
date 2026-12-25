@@ -25,7 +25,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
             uint32_t p = (uint32_t)(param->value & 1);
             uint32_t id = (uint32_t)param->id;
-            CALL(Table_FindAndCopy, p, id, 0xa55c90u);
+            CALL(Deck_GetCard, p, id, 0xa55c90u);
             return 0x7d;
         }
         goto LAB_0058b25a;

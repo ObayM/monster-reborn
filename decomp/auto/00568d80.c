@@ -17,11 +17,11 @@ GAME_FN(0x568d80, CDECLCALL, void, Deck_Shuffle, (uint32_t param_1, int32_t para
             cnt--;
         }
         if (((((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (param_1 & 31)) & 1) != 0) {
-            CALL(sub_568ed0, 1, 0x10, 0x14);
-            CALL(sub_568ed0, 1, 0x11, 0x14);
-            CALL(sub_568ed0, 1, 0x12, 0x14);
-            CALL(sub_568ed0, 1, 0x13, 0x14);
-            CALL(sub_568ed0, 1, 0x14, 0x14);
+            CALL(Deck_PutNearTop, 1, 0x10, 0x14);
+            CALL(Deck_PutNearTop, 1, 0x11, 0x14);
+            CALL(Deck_PutNearTop, 1, 0x12, 0x14);
+            CALL(Deck_PutNearTop, 1, 0x13, 0x14);
+            CALL(Deck_PutNearTop, 1, 0x14, 0x14);
         }
     } else {
         uint32_t n = (uint32_t)(GAME_VAR(uint16_t, pbase) >> 8);

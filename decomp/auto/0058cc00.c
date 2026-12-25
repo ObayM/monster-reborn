@@ -10,7 +10,7 @@ GAME_FN(0x58cc00, CDECLCALL, uint32_t, sub_58cc00, (uint32_t param_1)) {
         uint16_t entry = *(uint16_t *)(Battle_Fighters + index);
 
         if (entry & 0x10) {
-            result = CALL(DestroyFighter_578250, param_1, i, 0);
+            result = CALL(Fighter_BanishBy, param_1, i, 0);
         } else {
             uint32_t bit = entry & 1;
             uint32_t kind = (entry >> 1) & 7;

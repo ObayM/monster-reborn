@@ -22,8 +22,7 @@ static uint32_t SumLowBytes16_562810(uint32_t a, uint32_t b, uint32_t c, uint32_
     return s;
 }
 
-/* renders a filtered image through temporary surfaces and blends it into the target */
-GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
+GAME_FN(0x562810, THISCALL, uint32_t, TextImage_DrawDown4x, (uint8_t *self))
 {
     uint32_t local10, local14, local28, local2c;
     uint32_t var18, var1c, var20;
@@ -168,7 +167,7 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
     CALL(SetField38_544b60, self + 0xc, saved44);
 
     if (saved28 != 0xffffffffu) {
-        CALL(sub_560e50, ctxp);
+        CALL(TextImage_Init, ctxp);
         CALL(String_AssignSub, ctxp + 0x10, self + 0x10, 0,
                   GAME_VAR(uint32_t, 0x5da354));
 
@@ -195,7 +194,7 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         FIELD(uint32_t, ctxp, 0x58) = FIELD(uint32_t, ctxp, 0x50);
         FIELD(uint32_t, ctxp, 0x5c) = FIELD(uint32_t, ctxp, 0x54);
 
-        CALL(sub_5613c0, ctxp);
+        CALL(TextImage_Draw4x, ctxp);
 
         var20 = 0;
         if ((int32_t)local14 > 0) {

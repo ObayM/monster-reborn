@@ -29,7 +29,7 @@ GAME_FN(0x585b10, CDECLCALL, uint16_t, sub_585b10, (uint32_t param_1)) {
         if (CALL(Pick_IsConfirmed) == 0) {
             return 0x7e;
         }
-        CALL(sub_5758a0, ((uint32_t)*(uint8_t *)(param_1 + 2) & 1),
+        CALL(Hand_ToDeck, ((uint32_t)*(uint8_t *)(param_1 + 2) & 1),
                    GAME_VAR(uint32_t, Cursor_Index), 0);
         return 0x80;
     }

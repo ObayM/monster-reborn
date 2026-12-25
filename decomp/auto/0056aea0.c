@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* walks two 0x6a2-ushort tables, calling sub_5695e0 for empty cells and decrementing the 4-bit counter of cells with type 3 or 0xc */
-GAME_FN(0x56aea0, CDECLCALL, void, sub_56aea0, (void)) {
+GAME_FN(0x56aea0, CDECLCALL, void, Field_CountDownMarks, (void)) {
     uint32_t c;
     for (c = 0; c < 2; c++) {
         uint32_t b = c & 1;

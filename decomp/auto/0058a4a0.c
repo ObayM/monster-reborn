@@ -51,7 +51,7 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
         uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
         *slot = combined;
         if ((w4 & 4) == 0 && (w4 & 0xe000) == 0x4000) {
-            if (CALL(sub_56cb40, bit0, (uint32_t)slot) != 0) {
+            if (CALL(Grave_FindCard, bit0, (uint32_t)slot) != 0) {
                 if (CALL(Field_CountFreeZones, (uint32_t)(self->flags & 1)) != 0) {
                     if (CALL(Player_CanSpecialSummon, (uint32_t)(self->flags & 1)) != 0) {
                         uint32_t b;

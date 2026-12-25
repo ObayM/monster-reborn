@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* Fisher-Yates shuffles one block of 32-bit words for the slot selected by bit 0 of the argument;
-   returns 0 if the player flag is set or the block count is too small, otherwise 1. */
-GAME_FN(0x56d460, CDECLCALL, uint32_t, Player_ShuffleWords, (uint32_t param)) {
+GAME_FN(0x56d460, CDECLCALL, uint32_t, Hand_Shuffle, (uint32_t param)) {
     if (CALL(Player_GetFlagBit3, param) != 0)
         return 0;
 

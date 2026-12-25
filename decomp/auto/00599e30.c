@@ -271,7 +271,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t id = e & 0xfffu;
             if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
                 (uint16_t)CALL(Card_Attack, id) <= 0x5dcu &&
-                CALL(sub_570b70, param1, id) != 0)
+                CALL(Player_CanSummonSpecially, param1, id) != 0)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -344,7 +344,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                 case 0x0460: ok = (r == 6); break;
                 case 0x0463: ok = (r == 2); break;
                 }
-                if (CALL(sub_570b70, param1, id) != 0 && ok)
+                if (CALL(Player_CanSummonSpecially, param1, id) != 0 && ok)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
         }
@@ -454,7 +454,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t id = e & 0xfffu;
             if ((uint16_t)CALL(Card_Type, id) == 10u) {
                 uint32_t r = (uint32_t)(uint16_t)CALL(Card_Level, id);
-                if (r == param3 && CALL(sub_570b70, param1, id) != 0)
+                if (r == param3 && CALL(Player_CanSummonSpecially, param1, id) != 0)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
         }
@@ -611,7 +611,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                             uint32_t id2 = e2 & 0xfffu;
                             if (CALL(sub_599e00, param1, i2) != 0 &&
                                 (get_list_entry(0xa566f0, s, i2) & 0x180000u) != 0) {
-                                if (CALL(Card_IsSpecialId_568580, id2) != 0) {
+                                if (CALL(Card_IsFusionSubstitute, id2) != 0) {
                                     local_flag = 1;
                                     push_entry(get_list_entry(0xa566f0, s, i2), 4);
                                     break;

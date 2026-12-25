@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts entries in a per-parameter table whose low nibble is 1/4/5 and whose paired word indexes a nonzero 12-bit flag */
-GAME_FN(0x56d5c0, CDECLCALL, uint32_t, sub_56d5c0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56d5c0, CDECLCALL, uint32_t, Monster_CountEquips, (uint32_t param_1, uint32_t param_2)) {
     uint32_t result = 0;
     uint32_t table_off = (param_1 & 1u) * 0xd44u + param_2 * 0x90u;
     uint32_t count = GAME_VAR(uint16_t, Place_LinkCount + table_off);

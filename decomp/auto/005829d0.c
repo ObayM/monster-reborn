@@ -23,7 +23,7 @@ GAME_FN(0x5829d0, CDECLCALL, uint32_t, sub_5829d0, (uint8_t *self, uint32_t unus
                 missing++;
             } else {
                 uint32_t s = self[2] & 1;
-                if (CALL(sub_570b70, s, val) != 0) {
+                if (CALL(Player_CanSummonSpecially, s, val) != 0) {
                     present++;
                 }
             }

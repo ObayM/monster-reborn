@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* one of the handlers for a 2D grid entry; dispatches based on game mode and flags */
-GAME_FN(0x5754a0, CDECLCALL, void, sub_5754a0, (uint32_t side, int32_t idx, uint32_t param_3)) {
+/* to defense position only while Light of Intervention is there */
+GAME_FN(0x5754a0, CDECLCALL, void, Monster_TurnFaceDownBy, (uint32_t side, int32_t idx, uint32_t param_3)) {
     uint32_t r = CALL(Field_CountActiveBoth, 0x47f);
     uint32_t bits = CALL(Card_Type, param_3);
     int32_t rIsZero = (r == 0);

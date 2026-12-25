@@ -24,7 +24,7 @@ GAME_FN(0x595690, CDECLCALL, uint32_t, sub_595690, (uint32_t param_1, uint32_t p
         if (r5 == mask) {
             return 0;
         }
-        if (CALL(sub_56fc50, b0, b1, low, high) != 0) {
+        if (CALL(Place_EquipFits, b0, b1, low, high) != 0) {
             return 1;
         }
         return 0;
@@ -33,7 +33,7 @@ GAME_FN(0x595690, CDECLCALL, uint32_t, sub_595690, (uint32_t param_1, uint32_t p
         if (ebp_val == mask) {
             return 0;
         }
-        if (CALL(sub_56fc50, b0, b1, low, high) != 0) {
+        if (CALL(Place_EquipFits, b0, b1, low, high) != 0) {
             return 1;
         }
         return 0;

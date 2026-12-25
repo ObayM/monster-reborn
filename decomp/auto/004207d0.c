@@ -398,7 +398,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                         if (obj != 0) {
                             *(uint32_t *)obj = 0;
                             CALL(sub_486050, obj + 4, (uint32_t)(g + 0x27));
-                            CALL(sub_564860, obj + 0x14);
+                            CALL(TextSprite_Init, obj + 0x14);
                         }
                         else {
                             obj = 0;
@@ -452,7 +452,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                                     CALL(sub_544b70, entry + 0x94, 700);
                                     CALL(sub_544b20, entry + 0x94, 0x12);
                                     CALL(Str_Assign_544f80, entry + 0x94, entry + 4);
-                                    CALL(sub_564900, entry + 0x14);
+                                    CALL(TextSprite_Draw, entry + 0x14);
                                 }
                             }
                         }

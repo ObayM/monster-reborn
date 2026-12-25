@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* appends a card entry to a per-side buffer, skipping ids 0x780-0x783; type 2 entries go to Fusion_AddCard instead */
-GAME_FN(0x56cef0, CDECLCALL, void, sub_56cef0, (uint32_t side, uint32_t *entry)) {
+GAME_FN(0x56cef0, CDECLCALL, void, Hand_AddCard, (uint32_t side, uint32_t *entry)) {
     uint32_t idx = side & 1;
     uint16_t *counter = (uint16_t *)(Player_HandCount + idx * 0x351 * 4);
     uint32_t cnt = *(uint8_t *)counter;

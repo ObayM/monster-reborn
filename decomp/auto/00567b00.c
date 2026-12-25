@@ -1,7 +1,7 @@
 #include "../cards.h"
 
-/* is this one of a list of cards? */
-GAME_FN(0x567b00, CDECLCALL, uint32_t, InList_567b00, (uint32_t id))
+/* equip cards and the traps that work like one */
+GAME_FN(0x567b00, CDECLCALL, uint32_t, Card_StaysOnMonster, (uint32_t id))
 {
     switch (KIND(id)) {
     case 0x12c ... 0x13c: case 0x13e: case 0x140 ... 0x147: case 0x28a: case 0x28b: case 0x28d: case 0x290: case 0x291: case 0x29b: case 0x3c2: case 0x3f4: case 0x3f5: case 0x412: case 0x416: case 0x417: case 0x422: case 0x424: case 0x42c: case 0x49e: case 0x521: case 0x58b: case 0x58c: case 0x58e: case 0x5a8 ... 0x5aa: case 0x604: case 0x60c: case 0x60e:

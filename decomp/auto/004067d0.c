@@ -167,8 +167,8 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
                 if (it == end) break;
             }
         }
-        CALL(List_RemoveEmpty, uVar10);
-        CALL(sub_568610, uVar10, *slot_14, (uint32_t)slot_18, *slot_1c, *slot_20, uVar10);
+        CALL(Hand_CloseGaps, uVar10);
+        CALL(Place_PutMonster, uVar10, *slot_14, (uint32_t)slot_18, *slot_1c, *slot_20, uVar10);
         uint32_t dat = GAME_VAR(uint32_t, Command_State);
         dat &= 0xffffbfffu;
         GAME_VAR(uint32_t, Command_State) = dat;

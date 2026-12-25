@@ -50,7 +50,7 @@ GAME_FN(0x582890, CDECLCALL, uint32_t, sub_582890, (uint8_t *param_1)) {
         }
     }
 
-    if (CALL(sub_568bd0, cardPtr) == 0) {
+    if (CALL(Card_CanBeRevived, cardPtr) == 0) {
         return 0;
     }
 

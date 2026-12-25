@@ -23,14 +23,14 @@ GAME_FN(0x5920d0, CDECLCALL, void, ZoneList_Remove, (uint32_t param)) {
             slot++;
         } while (i < (int32_t)count);
     }
-    if (CALL(Card_IsSpecialId_568580, param & 0xffff) == 0) return;
+    if (CALL(Card_IsFusionSubstitute, param & 0xffff) == 0) return;
     count = (GAME_VAR(uint32_t, Discard_Left) >> 24) & 3;
     if ((int8_t)count <= 0) return;
     int32_t j = 0;
     uint16_t *slot2 = (uint16_t *)0xa55d40;
     do {
         uint16_t v = *slot2;
-        if (v != 0 && CALL(Card_IsSpecialId_568580, (uint32_t)v) != 0) {
+        if (v != 0 && CALL(Card_IsFusionSubstitute, (uint32_t)v) != 0) {
             ((uint16_t *)0xa55d40)[j] = 0;
             return;
         }

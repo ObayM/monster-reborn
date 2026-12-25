@@ -39,7 +39,7 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
                 uint32_t idx2 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
                 uint32_t r = CALL(Card_At, esi, 0xbu, idx2);
                 uint32_t idx3 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
-                CALL(sub_579310, esi, idx3, r, 1u);
+                CALL(Hand_DestroyCard, esi, idx3, r, 1u);
                 return 0x7fu;
             }
         }
