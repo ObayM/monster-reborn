@@ -47,7 +47,7 @@ GAME_FN(0x5574a0, CDECLCALL, uint32_t, Surface_BlitRows,
             flags |= 1u;
             GAME_VAR(uint8_t, 0x00a52ec9) = flags;
             CALL(Cosines_Init, (void *)(uintptr_t)0x00a52ec8);
-            CALL(sub_5c387c, 0x00557750u);
+            CALL(sub_5c387c, AT_Nothing_557750);
         }
     }
 

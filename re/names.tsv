@@ -144,6 +144,7 @@ fn	00413a00	Range_DestroyObjects
 fn	00413a30	Iter_CountDistance	
 fn	00413bc0	DuelObj_Construct	
 fn	00413f50	Obj_Dtor_413f50	
+fn	004142c0	Attack_Draw	
 fn	00414a20	BustUpSummon_Construct	
 fn	00414bb0	ScalarDeletingDestructor_414bb0	
 fn	00414bd0	Obj_ResetSubobject	
@@ -553,6 +554,7 @@ fn	0046fe30	Widget_SetIndex
 fn	00470010	OpenMessage_470010	
 fn	004712a0	Str_ExtractFilename	
 fn	004717f0	ScreenState_Update	
+fn	00472560	ListScreen_Update	
 fn	00472fe0	ThreePart_MaybeDraw	
 fn	004734c0	UiObject_Init	
 fn	00473670	Obj_ScalarDeletingDtor_473670	
@@ -948,6 +950,7 @@ fn	004a9d90	Obj_ScalarDeletingDtor_4a9d90
 fn	004a9fb0	GetPair_4a9fb0	
 fn	004aa660	Surface_GetPixel	
 fn	004aa8d0	Color_ConvertToPixelFormat	
+fn	004aabc0	Surface_Load	
 fn	004ab380	Surface_ClearAlphaRect	
 fn	004ab950	Color_Pack_4ab950	
 fn	004aba00	Surface_Create_4aba00	
@@ -995,6 +998,7 @@ fn	004cc9c0	Invert_4cc9c0
 fn	004ccd40	Surface_AlphaFromBlue	
 fn	004cd6b0	BuildColorRamp_4cd6b0	
 fn	004cd770	Surface_CopyColor	
+fn	004cdb70	Surface_MixNothing	
 fn	004ce7e0	Triple_Set	
 fn	004d1f10	State_Update3	
 fn	004d3420	PackRGB565_4d3420	
@@ -1286,9 +1290,12 @@ fn	0054f6b0	Surface_DrawTiledRandom
 fn	0054f950	DrawPatternRects_54f950	
 fn	00556720	Tile_DrawPattern	
 fn	00556f10	Nothing_556f10	
+fn	005571e0	Nothing_5571e0	
 fn	005571f0	DrawShadedScanlines_5571f0	
 fn	00557490	Nothing_557490	
 fn	005574a0	Surface_BlitRows	
+fn	00557750	Nothing_557750	
+fn	00557900	Wipe_Mosaic	
 fn	00557b00	Wipe_WholeAndMark	
 fn	00558b10	ClearFlags_558b10	
 fn	00558b70	ClearState_558b70	
@@ -2057,6 +2064,7 @@ fn	00584a90	Run_FieldCard
 fn	00584c80	Run_DestroyAllMonsters	
 fn	00584cb0	Run_Raigeki	
 fn	00584d00	Run_GainLife	
+fn	00584de0	Run_GainThousand	
 fn	00584e60	Run_DealDamage	
 fn	00585130	Run_TremendousFire	
 fn	00585170	Run_SwordsOfRevealingLight	
@@ -2100,9 +2108,11 @@ fn	00586fb0	Run_Relinquished
 fn	005870c0	Run_JigenBakudan	
 fn	005871a0	Run_BarrelDragon	
 fn	005872b0	Run_NegateOnTable	negates what already lies there: traps, spells or lasting cards
+fn	005875a0	Run_ParasiteParacide	
 fn	005877e0	Run_Valkyrion	
 fn	00587950	Run_DestroyFaceUp	Ring of Destruction and Offerings to the Doomed, each with its price
 fn	00587a90	Run_MagicalHats	
+fn	00587e80	Run_LightforceSword	
 fn	00587f90	Run_FluteOfSummoningDragon	
 fn	005881d0	Run_ShieldAndSword	
 fn	00588260	Run_GracefulCharity	
@@ -2119,6 +2129,7 @@ fn	00588b70	Run_UltimateOffering
 fn	00588d30	Run_AncientTelescope	
 fn	00588d90	Run_NegateAndDestroy	
 fn	00589030	Run_CheerfulCoffin	
+fn	00589160	Run_CallOfTheDark	
 fn	00589200	Run_ChangeOfHeart	
 fn	005892d0	Run_FusionSage	
 fn	00589400	Run_EnemyController	
@@ -2150,6 +2161,7 @@ fn	0058a690	Run_Earthshaker
 fn	0058a880	Run_CyberJar	
 fn	0058ac10	Run_SummonFromDeck	
 fn	0058add0	Run_SearchDeck	
+fn	0058afe0	Run_PowerUpSelf	
 fn	0058b040	Run_SummonCopies	a small bonus first, then more of the same card from the deck
 fn	0058b3d0	Run_SpearCretin	
 fn	0058b400	Run_ReviveForBoth	
@@ -2198,16 +2210,19 @@ fn	0058e3a0	Run_Berfomet
 fn	0058e4e0	Run_Chimera	
 fn	0058e580	Run_BeastOfGilfer	
 fn	0058e670	Run_Scapegoat	
+fn	0058e790	Run_Copycat	
 fn	0058e830	Run_MysticalRefpanel	
 fn	0058e850	Run_Makiu	
 fn	0058e950	Run_DarkJeroid	
 fn	0058ea30	Run_RigrasLeever	
 fn	0058eae0	Run_DesGardius	
+fn	0058ecd0	Run_MaskOfRemnants	
 fn	0058ed20	Run_Gamble	
 fn	0058ee30	Run_BurningLand	
 fn	0058ee90	Run_ColdWave	
 fn	0058eee0	Run_LimiterRemoval	
 fn	0058ef90	Run_MonsterRecovery	
+fn	0058f140	Run_Shift	
 fn	0058f1a0	Run_InsectImitation	
 fn	0058f2d0	Run_MatterTransporter	
 fn	0058f3d0	Run_GroundCollapse	
@@ -2239,6 +2254,7 @@ fn	00591210	Run_DealOfPhantom
 fn	005912b0	Run_Spiritualism	
 fn	005912f0	Run_BaitDoll	
 fn	005914a0	Run_DeFusion	
+fn	005916e0	Run_FusionGate	
 fn	00591760	Run_BurialFromDifferentDimension	
 fn	00591890	Run_SpiritElimination	
 fn	005918c0	Fusion_GetMaterial	material number index a fusion monster is made from
@@ -2275,9 +2291,11 @@ fn	00594780	Ask_LevelUp
 fn	00594810	Ask_RingOfDestruction	
 fn	00594860	Ask_Copycat	
 fn	005948b0	Ask_SevenCompleted	
+fn	00594a10	Ask_SummonedMonster	
 fn	00594b70	Ask_AnyTarget	the computer takes a random one of the opponent's
 fn	00594bb0	Ask_RemoveTrap	
 fn	00594c00	Ask_TwoProngedAttack	
+fn	00594f00	Ask_BanishFromGrave	
 fn	005952c0	Ask_TargetStats	
 fn	00595310	Ask_EnemyController	
 fn	00595360	Ask_FairysHandMirror	
@@ -2290,6 +2308,7 @@ fn	00595ce0	Ask_DeclareType
 fn	00595d60	Ask_BackupSoldier	
 fn	00595f20	Ask_Prohibition	
 fn	005961c0	Ask_Riryoku	
+fn	005963e0	Ask_MysticBox	
 fn	005965e0	Ask_BeastOfGilfer	
 fn	00596910	Ask_NewAttackTarget	
 fn	00596ba0	Ask_DesGardius	
@@ -2375,9 +2394,11 @@ fn	005a0f00	Battle_CheckTargets	1 if the attack was called off or has to pick an
 fn	005a1200	BattleStep_Start	
 fn	005a1240	BattleStep_PickAttacker	
 fn	005a1580	BattleStep_PickTarget	
+fn	005a1a00	BattleStep_AttackerPays	
 fn	005a1e50	BattleStep_AttackCosts	Gravekeeper's Servant and Archfiend Interceptor, once per attack
 fn	005a1f30	BattleStep_Declare	
 fn	005a22c0	BattleStep_FlipTarget	
+fn	005a2740	BattleStep_Calculate	
 fn	005a2990	BattleStep_Damage	takes the life points, asks about Kuriboh in the hand first
 fn	005a2d60	BattleStep_FlipEffects	what the two fighters do right after the damage
 fn	005a31a0	BattleStep_Destroy	the beaten ones go to the graveyard
@@ -2387,6 +2408,7 @@ fn	005a4010	BattleStep_Close
 fn	005a4090	Battle_Run	
 fn	005a40f0	Battle_FinishFight	runs the battle on from the damage step
 fn	005a41c0	DrawPhase_Run	
+fn	005a4370	EndPhase_SkullArchfiend	
 fn	005a4480	EndPhase_SusaSoldier	
 fn	005a4560	EndPhase_InfiniteDismissal	
 fn	005a46b0	EndPhase_FangOfCritias	
@@ -2630,6 +2652,7 @@ fn	005b69d0	Cpu_StepSetCards
 fn	005b6e10	Cpu_StepShowMain	
 fn	005b6e40	Cpu_WantsFlip	
 fn	005b6ff0	Cpu_Summon	
+fn	005b72a0	Cpu_StepMain	
 fn	005b75a0	Cpu_StepSummon	
 fn	005b76c0	Cpu_StepPrepareBattle	
 fn	005b77f0	Cpu_SetPosition	
@@ -2798,6 +2821,7 @@ fn	005c1db6	ScalarDeletingDestructor_5c1db6
 fn	005c1dd2	Ctor_5c1dd2	
 fn	005c1dea	InitLocks_5c1dea	
 fn	005c1e2d	CritSec_Enter	
+fn	005c1eab	DeleteLock_5c1eab	
 fn	005c31a0	Mbsncpy_5c31a0	
 fn	005c3540	UnwindHandler_5c3540	
 fn	005c360e	StrLenW_5c360e	
@@ -2883,6 +2907,7 @@ fn	005c725c	Msize_5c725c
 fn	005c7396	HasDivideBug_5c7396	
 fn	005c73d4	CRT_IsProcessorFeaturePresent	
 fn	005c7457	CropZeros_5c7457	
+fn	005c74a5	IsPositive_5c74a5	
 fn	005c74bd	fassign_5c74bd	
 fn	005c74fb	Cftoe_5c74fb	
 fn	005c755c	FormatFloatStr_5c755c	
@@ -2902,6 +2927,7 @@ fn	005c84a0	DosMapErr_5c84a0
 fn	005c8525	InitMonetary_5c8525	
 fn	005c8904	Struct_FreeFields_5c8904	
 fn	005c8a94	InitNumeric_5c8a94	
+fn	005c8c69	InitMonetary_5c8c69	
 fn	005c8e56	Str_DigitsToValuesStripSemicolon	
 fn	005c8e8d	Struct_FreeFields_5c8e8d	
 fn	005c8edb	SetMbcpTables_5c8edb	
@@ -2928,6 +2954,7 @@ fn	005ca02a	Calendar_SetTime
 fn	005ca170	aullrem_5ca170	
 fn	005ca1e5	CxxUnhandledExceptionFilter_5ca1e5	
 fn	005ca22b	SetExceptionFilter_5ca22b	
+fn	005ca23c	RestoreExceptionFilter_5ca23c	
 fn	005ca249	CrtHeapInit_5ca249	
 fn	005ca2c3	Table_FindRegion	
 fn	005ca2ee	Pool_FreeBlock	
@@ -2936,6 +2963,7 @@ fn	005ca922	sbh_AllocNewRegion
 fn	005ca9d3	sbh_AllocNewGroup	
 fn	005caace	Sbh_ResizeBlock	
 fn	005caddf	InitStdio_5caddf	
+fn	005cae87	EndStdio_5cae87	
 fn	005cae9b	CRT_LockFile	
 fn	005caeca	Crt_LockEntry	
 fn	005caeed	CRT_UnlockFile	
@@ -2944,6 +2972,7 @@ fn	005caf3f	CRT_Close
 fn	005caf9c	Crt_CloseFd	
 fn	005cb01f	freebuf_5cb01f	
 fn	005cb078	Crt_Flush	
+fn	005cb0d4	FlushAllFiles_5cb0d4	
 fn	005cb0dd	FlushAll_5cb0dd	
 fn	005cb181	GetStringTypeA_5cb181	
 fn	005cb2ca	Stream_Init	
