@@ -29,8 +29,8 @@ GAME_FN(0x41be80, THISCALL, uint8_t *, DuelDetail_Ctor, (uint8_t *self)) {
     CALL(sub_41c1e0, sub2);
     FIELD(uint32_t, sub2, 0) = 0x5daa20;
     FIELD(uint32_t, self, 0) = 0x5da9f8;
-    r1 = CALL(String_Construct, str1, (const char *)0x5eb928, &dummy1);
-    r2 = CALL(String_Construct, str2, (const char *)0x5eb5e0, &dummy2);
+    r1 = CALL(String_Construct, str1, (const char *)STR(0x5eb928, "duel/detail/detail.txt"), &dummy1);
+    r2 = CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), &dummy2);
     CALL(StrCopyAppend_40eed0, tmp, r2, r1);
     CALL_THIS(((uint32_t *)FIELD(uint32_t, sub, 0))[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
     CALL(RefString_Release, str2, 1);

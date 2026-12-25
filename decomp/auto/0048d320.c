@@ -46,8 +46,8 @@ GAME_FN(0x48d320, THISCALL, uint32_t, Ctor_48d320, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;
 
-    r1 = CALL(String_Construct, str1, 0x5ec84c, (uint32_t)&orig12);
-    r2 = CALL(String_Construct, str2, 0x5eb5e0, (uint32_t)&orig13);
+    r1 = CALL(String_Construct, str1, STR(0x5ec84c, "tutorial/back.txt"), (uint32_t)&orig12);
+    r2 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&orig13);
 
     CALL(StrCopyAppend_40eed0, (uint32_t)tmp, r2, r1);
 

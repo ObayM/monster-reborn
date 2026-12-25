@@ -49,8 +49,8 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
     }
 
     {
-        uint32_t r1 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x38), 0x5ebcf8u, (uint32_t)(uintptr_t)(frame + 0x5c));
-        uint32_t r2 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x28), 0x5eb5e0u, (uint32_t)(uintptr_t)(frame + 0x58));
+        uint32_t r1 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x38), STR(0x5ebcf8, "duel/effect/sp_summon.txt"), (uint32_t)(uintptr_t)(frame + 0x5c));
+        uint32_t r2 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x28), STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)(frame + 0x58));
         uint32_t vt;
 
         CALL(StrCopyAppend_40eed0, (uint32_t)(uintptr_t)tmp, r2, r1);

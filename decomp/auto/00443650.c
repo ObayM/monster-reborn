@@ -42,7 +42,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
 
     CALL(sub_443960, self);
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1dc), (uint32_t)&self->counter44, 0u);
+    WIN32(InterlockedExchange, (uint32_t)&self->counter44, 0u);
     flag = self->flag40;
     self->field4c = 0;
     self->field48 = 0;
@@ -50,7 +50,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
         return 0x80004005u;
     }
 
-    hr = CALL_STD(GAME_VAR(uint32_t, 0x5da338),
+    hr = WIN32(CoCreateInstance,
                   0x5ddb00u, 0u, 1u, 0x5ddaf0u, (uint32_t)&self->comObject);
     if ((int32_t)hr < 0) {
         return hr;

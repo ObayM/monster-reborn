@@ -59,7 +59,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
         face = (const char *)0x5da40c;
     }
 
-    hfont = CALL_STD(GAME_VAR(uint32_t, 0x5da028), 
+    hfont = WIN32(CreateFontA, 
         self->height, 0, 0, 0, self->weight,
         (uint32_t)self->italic, (uint32_t)self->underline, (uint32_t)self->strikeout,
         1u, 0u, 0u, self->quality, 0u, face);
@@ -68,7 +68,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
         return;
     }
 
-    oldobj = CALL_STD(GAME_VAR(uint32_t, 0x5da048), hdc, hfont);
+    oldobj = WIN32(SelectObject, hdc, hfont);
     first_pending = 1;
 
     if (self->color1 != 0xffffffffu) {
@@ -78,13 +78,13 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
         int32_t draw_y;
         int32_t draw_x;
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da030), hdc, color);
+        WIN32(SetTextColor, hdc, color);
 
         if (self->bgcolor == 0xffffffffu) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da02c), hdc, 1u);
+            WIN32(SetBkMode, hdc, 1u);
         } else {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da02c), hdc, 2u);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da050), hdc, self->bgcolor);
+            WIN32(SetBkMode, hdc, 2u);
+            WIN32(SetBkColor, hdc, self->bgcolor);
         }
 
         first_pending = 0;
@@ -98,19 +98,19 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
 
         if (first_pending) {
             if (bgcolor == 0xffffffffu) {
-                CALL_STD(GAME_VAR(uint32_t, 0x5da02c), hdc, 1u);
+                WIN32(SetBkMode, hdc, 1u);
             } else {
-                CALL_STD(GAME_VAR(uint32_t, 0x5da02c), hdc, 2u);
-                CALL_STD(GAME_VAR(uint32_t, 0x5da050), hdc, bgcolor);
+                WIN32(SetBkMode, hdc, 2u);
+                WIN32(SetBkColor, hdc, bgcolor);
             }
         } else if (bgcolor != 0xffffffffu) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da02c), hdc, 1u);
+            WIN32(SetBkMode, hdc, 1u);
         }
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da030), hdc, self->color2);
+        WIN32(SetTextColor, hdc, self->color2);
         CALL(Text_DrawLines, self, hdc, x, y, (uint32_t)&self->unk04);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da048), hdc, oldobj);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da03c), hfont);
+    WIN32(SelectObject, hdc, oldobj);
+    WIN32(DeleteObject, hfont);
 }

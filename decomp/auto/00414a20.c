@@ -37,13 +37,13 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, ui
     FIELD(uint32_t, esi, 0x00) = 0x5da45c;
     FIELD(uint32_t, self, 0x00) = 0x5da7f0;
 
-    path = (mode == 0) ? (const char *)0x5eb7ec : (const char *)0x5eb800;
+    path = (mode == 0) ? (const char *)STR(0x5eb7ec, "bust_up/summon.txt") : (const char *)STR(0x5eb800, "bust_up/summon2.txt");
 
     alloc1 = ORIG_STACK(uint8_t, 0x12);
     alloc2 = ORIG_STACK(uint8_t, 0x13);
 
     uVar2 = CALL(String_Construct, strPath, path, &alloc1);
-    uVar3 = CALL(String_Construct, strMege, (const char *)0x5eb5e0, &alloc2);
+    uVar3 = CALL(String_Construct, strMege, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
     CALL(StrCopyAppend_40eed0, tmp, (uint8_t *)uVar3, (uint32_t *)uVar2);
 

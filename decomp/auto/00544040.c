@@ -11,7 +11,7 @@ _Static_assert(offsetof(SelfObj, vtbl) == 0 && offsetof(SelfObj, ptr) == 4 && of
 /* releases the optional owned pointer and optionally deletes the object itself */
 GAME_FN(0x544040, THISCALL, void *, SelfObj_Destroy, (SelfObj *self, uint32_t flags)) {
     void *p = self->ptr;
-    self->vtbl = (void *)0x5dc8a8;
+    self->vtbl = (void *)STR(0x5dc8a8, "@@T");
     if (p != NULL && self->flag != 0) {
         CALL(sub_54a2d0, p);
         self->flag = 0;

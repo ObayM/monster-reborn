@@ -35,8 +35,8 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
         FIELD(uint32_t, (uint8_t *)GAME_VAR(uint32_t, 0x5f3400), 0x10) = 0x20;
     }
 
-    a = CALL(String_Construct, &buf[4], (const char *)0x5ebd64, &dummy1);
-    b = CALL(String_Construct, &buf[0], (const char *)0x5eb5e0, &dummy2);
+    a = CALL(String_Construct, &buf[4], (const char *)STR(0x5ebd64, "duel/effect/duelstart.txt"), &dummy1);
+    b = CALL(String_Construct, &buf[0], (const char *)STR(0x5eb5e0, "Mege/y/"), &dummy2);
     CALL(StrCopyAppend_40eed0, tmp, b, a);
 
     vt = FIELD(uint32_t, sub, 0);

@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, vtable) == 0x00 && offsetof(SharedRef, obj) =
                offsetof(SharedRef, next) == 0x08 && offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
 GAME_FN(0x495190, THISCALL, void, SharedRef_Dtor_495190, (SharedRef *self)) {
-    self->vtable = 0x5dc180;
+    self->vtable = STR(0x5dc180, "`RI");
     if (self->next != NULL) {
         if (self->next == self) {
             if (self->obj != NULL) {

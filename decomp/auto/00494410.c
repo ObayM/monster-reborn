@@ -2,7 +2,7 @@
 
 /* clears the owner field of entries in the global list that belong to the current thread and match the given value */
 GAME_FN(0x494410, CDECLCALL, uint32_t, ClearThreadEntries_494410, (uint32_t key)) {
-    uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    uint32_t tid = WIN32(GetCurrentThreadId);
     CALL(CriticalSection_Enter, 0x5f34a8);
     uint32_t cur = GAME_VAR(uint32_t, 0x5f34cc);
     if (cur != GAME_VAR(uint32_t, 0x5f34d0)) {

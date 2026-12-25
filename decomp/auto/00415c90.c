@@ -27,24 +27,24 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
 
     r = CALL(sub_44b9f0);
     if (r == 2) {
-        name = (const char *)0x5eb828;
+        name = (const char *)STR(0x5eb828, "bust_up/lose.txt");
         nameAlloc = &al13;
         megeAlloc = &al12;
         val = 0x10000059;
     } else if (r == 3) {
-        name = (const char *)0x5eb83c;
+        name = (const char *)STR(0x5eb83c, "bust_up/draw.txt");
         nameAlloc = &al13;
         megeAlloc = &al12;
         val = 0x1000005c;
     } else {
-        name = (const char *)0x5eb850;
+        name = (const char *)STR(0x5eb850, "bust_up/win.txt");
         nameAlloc = &al12;
         megeAlloc = &al13;
         val = 0x1000005d;
     }
 
     a = CALL(String_Construct, bufA, name, nameAlloc);
-    b = CALL(String_Construct, bufB, (const char *)0x5eb5e0, megeAlloc);
+    b = CALL(String_Construct, bufB, (const char *)STR(0x5eb5e0, "Mege/y/"), megeAlloc);
     CALL(StrCopyAppend_40eed0, tmp, b, a);
     CALL_THIS(((uint32_t *)sub[0])[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
     CALL(RefString_Release, bufB, 1);

@@ -24,10 +24,10 @@ GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0,
 
     *(uint32_t *)(self + 0x00) = 0x5db404;
 
-    uint32_t ret1 = CALL(String_Construct, frame + 0x38, 0x5eba6c, frame + 0x12);
+    uint32_t ret1 = CALL(String_Construct, frame + 0x38, STR(0x5eba6c, "duel/effect/coin.txt"), frame + 0x12);
     *(uint32_t *)(frame + 0x18) = ret1;
 
-    uint32_t ret2 = CALL(String_Construct, frame + 0x28, 0x5eb5e0, frame + 0x13);
+    uint32_t ret2 = CALL(String_Construct, frame + 0x28, STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
 
     uint32_t first_ptr = *(uint32_t *)(frame + 0x18);
     uint32_t tmp[4];

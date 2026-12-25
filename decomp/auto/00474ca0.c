@@ -109,7 +109,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     while (*(uint8_t *)(0x5ebe8c + len) != 0) {
         len++;
     }
-    CALL(String_AppendN, (uint32_t)strObj, 0x5ebe8c, len);
+    CALL(String_AppendN, (uint32_t)strObj, STR(0x5ebe8c, "<HR>"), len);
 
     CALL(sub_41af00, (uint32_t)&ref);
 

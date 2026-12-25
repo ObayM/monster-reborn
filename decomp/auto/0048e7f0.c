@@ -28,7 +28,7 @@ GAME_FN(0x48e7f0, THISCALL, uint32_t, Module_LoadFromPath, (uint32_t self, uint3
     if (libname == 0) {
         libname = 0x5da40c;
     }
-    hmodule = CALL_STD(GAME_VAR(uint32_t, 0x5da1d0), libname);
+    hmodule = WIN32(LoadLibraryA, libname);
     FIELD(uint32_t, (void *)self, 4) = hmodule;
     return hmodule;
 }

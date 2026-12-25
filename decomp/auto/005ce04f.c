@@ -8,10 +8,10 @@ GAME_FN(0x5ce04f, CDECLCALL, uint32_t, CRT_LockIndexed, (int32_t idx)) {
     if (FIELD(int32_t, ent, 8) == 0) {
         CALL(CrtLock_5c646e, 0x11);
         if (FIELD(int32_t, ent, 8) == 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1b8), (uint32_t)(ent + 0xc));
+            WIN32(InitializeCriticalSection, (uint32_t)(ent + 0xc));
             FIELD(int32_t, ent, 8) = FIELD(int32_t, ent, 8) + 1;
         }
         CALL(LeaveCriticalSectionByIndex_5c64cf, 0x11);
     }
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), GAME_VAR(uint32_t, 0xa585c0 + slot * 4) + off + 0xc);
+    return WIN32(EnterCriticalSection, GAME_VAR(uint32_t, 0xa585c0 + slot * 4) + off + 0xc);
 }

@@ -6,7 +6,7 @@ GAME_FN(0x55c660, THISCALL, void, sub_55c660, (uint8_t *self))
     while (FIELD(uint32_t, self, 0x2c) != 0) {
         uint8_t *cur = (uint8_t *)FIELD(uint32_t, self, 0x0c);
         FIELD(uint32_t, self, 0x0c) = (uint32_t)(cur + 0x14);
-        FIELD(uint32_t, cur, 0x00) = 0x5da678;
+        FIELD(uint32_t, cur, 0x00) = STR(0x5da678, "@'A");
 
         uint32_t link = FIELD(uint32_t, cur, 0x08);
         if (link != 0) {

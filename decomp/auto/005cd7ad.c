@@ -10,7 +10,7 @@ GAME_FN(0x5cd7ad, CDECLCALL, int, wctomb_5cd7ad, (char *out, uint16_t ch)) {
         }
     } else {
         uint32_t unknown = 0;
-        int size = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), GAME_VAR(uint32_t, 0xa539ec), 0x220, &ch, 1,
+        int size = WIN32(WideCharToMultiByte, GAME_VAR(uint32_t, 0xa539ec), 0x220, &ch, 1,
                             out, GAME_VAR(uint32_t, 0x5f11f4), 0, &unknown);
         if (size && !unknown) return size;
     }

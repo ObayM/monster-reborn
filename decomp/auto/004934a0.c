@@ -8,7 +8,7 @@ GAME_FN(0x4934a0, THISCALL, uint32_t, HandleSlot_Close, (void *self)) {
     if (p[-0x38] == 0) {
         return 0;
     }
-    r = CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), *(uint32_t *)(p - 0x34));
+    r = WIN32(CloseHandle, *(uint32_t *)(p - 0x34));
     p[-0x38] = 0;
     return (r & ~0xffu) | 1u;
 }

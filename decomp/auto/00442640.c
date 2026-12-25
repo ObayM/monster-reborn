@@ -50,11 +50,11 @@ GAME_FN(0x442640, THISCALL, uint32_t, sub_442640, (uint8_t *self, uint32_t arg1,
 
     uint32_t a2 = FIELD(uint32_t, self, 0x30) + 0x40;
     uint32_t a1 = FIELD(uint32_t, self, 0x2c);
-    FIELD(uint32_t, self, 0) = 0x5daef8;
+    FIELD(uint32_t, self, 0) = STR(0x5daef8, "@(D");
     CALL(sub_488140, self, a1, a2);
 
-    uint32_t r1 = CALL(String_Construct, str1, 0x5eb8b4, &arg1);
-    uint32_t r2 = CALL(String_Construct, str2, 0x5eb5e0, &alloc);
+    uint32_t r1 = CALL(String_Construct, str1, STR(0x5eb8b4, "duel/card/icon.txt"), &arg1);
+    uint32_t r2 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), &alloc);
     CALL(StrCopyAppend_40eed0, path, r2, r1);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, list, 0), 0), list, path[0], path[1], path[2], path[3]);
 

@@ -13,7 +13,7 @@ GAME_FN(0x5c4bbf, CDECLCALL, int32_t, sub_5c4bbf, (char *dst, char *src)) {
     }
     idx = 0;
     for (;;) {
-        int32_t count = (int32_t)CALL(strcspn_5c9130, src, 0x5ddd40);
+        int32_t count = (int32_t)CALL(strcspn_5c9130, src, STR(0x5ddd40, "_.,"));
         char c;
         char *p;
         char *d;

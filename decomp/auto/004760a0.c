@@ -20,8 +20,8 @@ GAME_FN(0x4760a0, THISCALL, uint32_t, sub_4760a0, (void *self))
     vtbl = FIELD(uint32_t, (void *)(obj_c + 0x248), 0);
     CALL_THIS(FIELD(uint32_t, (void *)vtbl, 0x18), obj_c + 0x248);
 
-    ebp1 = CALL(String_Construct, (uint32_t)str1, 0x5ec3d8u, (uint32_t)&alloc1);
-    eax1 = CALL(String_Construct, (uint32_t)str2, 0x5eb5e0u, (uint32_t)&alloc2);
+    ebp1 = CALL(String_Construct, (uint32_t)str1, STR(0x5ec3d8, "deck_c/kabegami.txt"), (uint32_t)&alloc1);
+    eax1 = CALL(String_Construct, (uint32_t)str2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&alloc2);
 
     CALL(StrCopyAppend_40eed0, (uint32_t)v, eax1, ebp1);
 
@@ -40,7 +40,7 @@ GAME_FN(0x4760a0, THISCALL, uint32_t, sub_4760a0, (void *self))
     v2[1] = eax1;
     v2[2] = 0;
     v2[3] = 0;
-    CALL(sub_462430, (uint32_t)self + 0x1148, 0x5ec44cu,
+    CALL(sub_462430, (uint32_t)self + 0x1148, STR(0x5ec44c, "deck_c/btn_back.txt"),
               v2[0], v2[1], v2[2], v2[3]);
 
     tmp = FIELD(uint32_t, self, 0x60);

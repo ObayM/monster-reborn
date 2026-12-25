@@ -62,12 +62,12 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     if (srcPtr == 0) {
         srcPtr = 0x5da40c;
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da074), charBuf, (const char *)(uintptr_t)srcPtr);
+    WIN32(lstrcpyA, charBuf, (const char *)(uintptr_t)srcPtr);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
         wideBuf[i] = 0;
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), 0, 0, charBuf, 0xffffffffu, wideBuf, 0x104);
+    WIN32(MultiByteToWideChar, 0, 0, charBuf, 0xffffffffu, wideBuf, 0x104);
 
     uint32_t limit = GAME_VAR(uint32_t, 0x5dcc8c);
     CALL(WideStr_DetachCOW, self + 0x160);

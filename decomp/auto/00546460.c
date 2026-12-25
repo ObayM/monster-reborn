@@ -44,8 +44,8 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init, (uint8_t *self, uint8_
     A.byte0 = low;
     (void)CALL(RefString_Release, (uint32_t)&A, 0u);
 
-    v2 = CALL(String_ConcatCStr_492990, (uint32_t)&D, (uint32_t)0x5ecb40, (uint32_t)&B);
-    v3 = CALL(String_ConcatCStr_404300, (uint32_t)&C, v2, (uint32_t)0x5ecb38);
+    v2 = CALL(String_ConcatCStr_492990, (uint32_t)&D, (uint32_t)STR(0x5ecb40, "spi/if"), (uint32_t)&B);
+    v3 = CALL(String_ConcatCStr_404300, (uint32_t)&C, v2, (uint32_t)STR(0x5ecb38, ".spi"));
     (void)CALL(String_AssignSub, (uint32_t)&A, v3, 0u, GAME_VAR(uint32_t, 0x5da354));
 
     (void)CALL(RefString_Release, (uint32_t)&C, 1u);
@@ -54,7 +54,7 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init, (uint8_t *self, uint8_
     (void)CALL(RefString_Release, (uint32_t)&D, 1u);
 
     filename = (A.ptr != 0) ? A.ptr : 0x5da40c;
-    hmod = CALL_STD(GAME_VAR(uint32_t, 0x5da1d0), filename);
+    hmod = WIN32(LoadLibraryA, filename);
     FIELD(uint32_t, self, 0x14) = hmod;
 
     if (hmod == 0) {
@@ -64,11 +64,11 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init, (uint8_t *self, uint8_
     }
 
     FIELD(uint32_t, self, 0x18) =
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hmod, (uint32_t)0x5ecb2c);
+        WIN32(GetProcAddress, hmod, (uint32_t)STR(0x5ecb2c, "IsSupported"));
     FIELD(uint32_t, self, 0x1c) =
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hmod, (uint32_t)0x5ecb1c);
+        WIN32(GetProcAddress, hmod, (uint32_t)STR(0x5ecb1c, "GetPictureInfo"));
     FIELD(uint32_t, self, 0x20) =
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hmod, (uint32_t)0x5ecb10);
+        WIN32(GetProcAddress, hmod, (uint32_t)STR(0x5ecb10, "GetPicture"));
     FIELD(uint32_t, self, 0x24) = (uint32_t)param2;
 
     vt = FIELD(uint32_t, param2, 0x00);

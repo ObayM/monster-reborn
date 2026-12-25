@@ -8,10 +8,10 @@ GAME_FN(0x4a5500, STDCALL, uint32_t, File_CanOpen, (uint32_t *param)) {
     if (lpFileName == NULL) {
         lpFileName = (const char *)0x5da40c;
     }
-    h = CALL_STD(GAME_VAR(uint32_t, 0x5da190), lpFileName, 0x80000000, 1, 0, 3, 0x80, 0);
+    h = WIN32(CreateFileA, lpFileName, 0x80000000, 1, 0, 3, 0x80, 0);
     if (h == 0xffffffff) {
         return 0xffffff00;
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h);
+    WIN32(CloseHandle, h);
     return 1;
 }

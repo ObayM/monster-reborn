@@ -6,10 +6,10 @@ GAME_FN(0x5c98ea, CDECLCALL, uint32_t, sub_5c98ea, (char *s)) {
     uint32_t type;
     uint32_t r;
 
-    if (s == NULL || *s == '\0' || CALL(strcmp_5c6f80, s, (const char *)0x5de568) == 0) {
+    if (s == NULL || *s == '\0' || CALL(strcmp_5c6f80, s, (const char *)STR(0x5de568, "ACP")) == 0) {
         type = 0x1004;
     } else {
-        if (CALL(strcmp_5c6f80, s, (const char *)0x5de564) != 0) {
+        if (CALL(strcmp_5c6f80, s, (const char *)STR(0x5de564, "OCP")) != 0) {
             return CALL(atoi_5c4345, s);
         }
         type = 0xb;

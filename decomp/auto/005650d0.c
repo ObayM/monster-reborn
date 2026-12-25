@@ -7,6 +7,6 @@ GAME_FN(0x5650d0, THISCALL, uint32_t, SyncObj_Wait, (uint32_t *self, uint32_t ti
     if (handle == 0) {
         return 0xffffffff;
     }
-    uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da1bc), handle, timeout);
+    uint32_t r = WIN32(WaitForSingleObject, handle, timeout);
     return (uint32_t)(r != 0x102);
 }

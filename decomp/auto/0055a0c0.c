@@ -109,7 +109,7 @@ GAME_FN(0x55a0c0, CDECLCALL, uint32_t, DrawTiledTransformed_55a0c0,
                             uint32_t right = left + *(uint32_t *)(frame + 0x10);
                             uint32_t bottom = top + rectHeight;
 
-                            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+                            WIN32(SetRect,
                                      (uint32_t)(frame + 0x24),
                                      left, top, right, bottom);
 
@@ -118,11 +118,11 @@ GAME_FN(0x55a0c0, CDECLCALL, uint32_t, DrawTiledTransformed_55a0c0,
                                 *(uint32_t *)(frame + 0x10) = vt;
 
                                 uint32_t nNum = *(uint32_t *)(frame + 0x48);
-                                uint32_t mulY = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0),
+                                uint32_t mulY = WIN32(MulDiv,
                                                          nNum, prodY, 0x1000000u);
                                 uint32_t drawY = mulY + yc + yArg;
 
-                                uint32_t mulX = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0),
+                                uint32_t mulX = WIN32(MulDiv,
                                                          nNum, prodX, 0x1000000u);
                                 uint32_t drawX = mulX + xc + xArg;
                                 uint32_t rectPtr = (uint32_t)(frame + 0x24);

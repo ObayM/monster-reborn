@@ -32,7 +32,7 @@ GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1,
         dx = (uint16_t)((dx & 0x3fc0) | 0x8014);
         ax = (uint16_t)((ax & 0x3ffe) | 0x8000);
         FIELD(uint8_t, p, 0x1c) = 0;
-        FIELD(uint32_t, p, 0) = 0x5db820;
+        FIELD(uint32_t, p, 0) = STR(0x5db820, "0KF");
         FIELD(uint32_t, p, 0x54) = 0;
         FIELD(uint32_t, p, 0x58) = 0;
         FIELD(uint32_t, p, 0x78) = 0x10000;

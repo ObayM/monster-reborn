@@ -30,7 +30,7 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary,
     uint32_t name_arg = a6;
     name = (name_arg != 0) ? name_arg : 0x5da40c;
 
-    status = CALL_STD(GAME_VAR(uint32_t, 0x5da00c), out, name, 0, 3, a9, a10);
+    status = WIN32(RegSetValueExA, out, name, 0, 3, a9, a10);
 
     ReleaseRef_482650(a2);
     str[1] = str[2] = str[3] = 0;

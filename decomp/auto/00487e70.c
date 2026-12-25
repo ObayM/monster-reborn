@@ -10,8 +10,8 @@ GAME_FN(0x487e70, THISCALL, void, sub_487e70, (uint32_t self, uint32_t arg1, uin
     FIELD(uint32_t, self, 0x1c) = GAME_VAR(uint32_t, 0x5db570);
     FIELD(uint32_t, self, 0x20) = 0x12c;
     edi = self + 0x5c;
-    uint32_t a = CALL(String_Construct, A, 0x5ec7bc, &d1);
-    uint32_t b = CALL(String_Construct, B, 0x5eb5e0, &d2);
+    uint32_t a = CALL(String_Construct, A, STR(0x5ec7bc, "duel/dialog/dialog.txt"), &d1);
+    uint32_t b = CALL(String_Construct, B, STR(0x5eb5e0, "Mege/y/"), &d2);
     CALL(StrCopyAppend_40eed0, out, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, edi, 0), 0), edi, out[0], out[1], out[2], out[3]);
     CALL(RefString_Release, (uint32_t)(uintptr_t)B, 1);
@@ -30,9 +30,9 @@ GAME_FN(0x487e70, THISCALL, void, sub_487e70, (uint32_t self, uint32_t arg1, uin
     CALL(String_AssignN, self + 0x34, s, len);
 
     len = 0;
-    p = (const char *)0x5ebe8c;
+    p = (const char *)STR(0x5ebe8c, "<HR>");
     while (p[len] != 0) len++;
-    CALL(String_AppendN, self + 0x34, 0x5ebe8c, len);
+    CALL(String_AppendN, self + 0x34, STR(0x5ebe8c, "<HR>"), len);
 
     CALL(sub_41af00, (uint32_t)(uintptr_t)R);
     ebp = FIELD(uint32_t, self + 0x34, 4);

@@ -31,8 +31,8 @@ GAME_FN(0x422c00, CDECLCALL, uint32_t, sub_422c00,
     CALL_THIS(((uint32_t *)*a2)[0x38 / 4], a2, wh, wh + 1);
     if (scx == 0 || scy == 0) return 0;
 
-    sx = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), (int32_t)((uint32_t)wh[0] - 1u), scx, 0x10000);
-    sy = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), (int32_t)((uint32_t)wh[1] - 1u), scy, 0x10000);
+    sx = (int32_t)WIN32(MulDiv, (int32_t)((uint32_t)wh[0] - 1u), scx, 0x10000);
+    sy = (int32_t)WIN32(MulDiv, (int32_t)((uint32_t)wh[1] - 1u), scy, 0x10000);
     *(volatile int32_t *)(frame + 0x70) = sy;
     if (sx == 0 || sy == 0) return 0;
 

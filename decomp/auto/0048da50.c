@@ -45,11 +45,11 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     b.flag = (uint8_t)index;
     CALL(RefString_Release, &b, 0);
 
-    n = cstr_len((const char *)0x5ec870);
+    n = cstr_len((const char *)STR(0x5ec870, "<FONT color=\"#0000FF\">"));
     if ((CALL(StrBuf_Reserve, &b, n, 1u) & 0xffu) != 0) {
         char *dst = b.data;
         char *dp;
-        copy_bytes(dst, (const void *)0x5ec870, n);
+        copy_bytes(dst, (const void *)STR(0x5ec870, "<FONT color=\"#0000FF\">"), n);
         dp = b.data;
         b.len = n;
         dp[n] = '\0';
@@ -75,7 +75,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
         }
     }
 
-    n = cstr_len((const char *)0x5ec860);
+    n = cstr_len((const char *)STR(0x5ec860, "</FONT><BR> "));
     old = b.len;
     if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
         CALL(Xlen_5c1ad6);
@@ -87,7 +87,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
             char *dst;
             old = b.len;
             dst = b.data + old;
-            copy_bytes(dst, (const void *)0x5ec860, n);
+            copy_bytes(dst, (const void *)STR(0x5ec860, "</FONT><BR> "), n);
             CALL(sub_402960, &b, total);
         }
     }

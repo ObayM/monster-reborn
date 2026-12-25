@@ -22,7 +22,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
     uint8_t L[16];
     uint8_t out[16];
     uint32_t tag, size, ok, msg[4];
-    const char *empty = (const char *)0x5ec944;
+    const char *empty = (const char *)STR(0x5ec944, "rb");
     uint32_t en = 0;
 
     while (name[n]) n++;
@@ -39,14 +39,14 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
     FIELD(uint32_t, L, 4) = 0;
     FIELD(uint32_t, L, 8) = 0;
     FIELD(uint32_t, L, 0xc) = 0;
-    CALL(String_AssignN, L, 0x5ec944, en);
+    CALL(String_AssignN, L, STR(0x5ec944, "rb"), en);
 
     ok = CALL_THIS(VT_4926E0(io, 0), io, str, L);
     StrRelease_4926e0(FIELD(uint8_t *, L, 4));
 
     if (ok != 0) {
         uint32_t r;
-        r = CALL(String_ConcatCStr_492990, out, 0x5ec930, str);
+        r = CALL(String_ConcatCStr_492990, out, STR(0x5ec930, "kmMmioFile::open "), str);
         CALL(String_ConcatCStr_404300, msg, r, 0x5ec910);
         CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, msg[0], msg[1], msg[2], msg[3]);
         StrRelease_4926e0(FIELD(uint8_t *, out, 4));

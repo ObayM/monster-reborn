@@ -56,7 +56,7 @@ GAME_FN(0x54f950, CDECLCALL, uint32_t, DrawPatternRects_54f950,
                     int32_t rectW = left + 4 > w ? w - left : 4;
                     int32_t rectH = top + 2 > h ? h - top : 2;
 
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, left, top, left + rectW, top + rectH);
+                    WIN32(SetRect, rect, left, top, left + rectW, top + rectH);
 
                     uint32_t x = (uint32_t)left + offX;
                     uint32_t yy = (uint32_t)top + offY;

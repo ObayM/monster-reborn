@@ -66,7 +66,7 @@ GAME_FN(0x556f20, CDECLCALL, uint32_t, sub_556f20,
         uint32_t bottom = FIELD(uint32_t, frame, 0x2c) + current;
         int32_t right = FIELD(int32_t, frame, 8);
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), frame + 0xc, 0u,
+        WIN32(SetRect, frame + 0xc, 0u,
                  top, (uint32_t)right, bottom);
 
         if (arg6 <= 3u) {

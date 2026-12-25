@@ -8,9 +8,9 @@ GAME_FN(0x4a6580, THISCALL, void *, sub_4a6580, (void *self)) {
     uint32_t res;
 
     CALL(ZeroedObj_Ctor, self);
-    FIELD(uint32_t, self, 0x208) = 0x5da5fc;
-    FIELD(uint32_t, self, 0) = 0x5dc6ac;
-    FIELD(uint32_t, self, 0x208) = 0x5dc6a8;
+    FIELD(uint32_t, self, 0x208) = STR(0x5da5fc, "$<\\");
+    FIELD(uint32_t, self, 0) = STR(0x5dc6ac, "`fJ");
+    FIELD(uint32_t, self, 0x208) = STR(0x5dc6a8, " iJ");
 
     old = GAME_VAR(uint32_t, 0x5f6d50);
     GAME_VAR(uint32_t, 0x5f6d50) = old + 1;

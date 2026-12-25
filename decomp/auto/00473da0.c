@@ -13,14 +13,14 @@ GAME_FN(0x473da0, THISCALL, uint8_t *, sub_473da0,
     CALL(sub_461480, self);
     CALL(Array_ForEachStride, self + 0xf0, 0xc8u, 1u, 0x447960u, 0x448080u);
 
-    FIELD(uint32_t, self, 0x00) = 0x5db910u;
+    FIELD(uint32_t, self, 0x00) = STR(0x5db910, "@?G");
     FIELD(uint32_t, self, 0x9c) = arg1;
     FIELD(uint32_t, self, 0x1bc) = arg2;
 
     r1 = CALL(String_Construct, base + 0x40,
                    (const char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x5ebf88u + (arg2 << 4)),
                    base + 0x60);
-    r2 = CALL(String_Construct, base + 0x30, (const char *)0x5eb5e0u, base + 0x64);
+    r2 = CALL(String_Construct, base + 0x30, (const char *)STR(0x5eb5e0, "Mege/y/"), base + 0x64);
 
     CALL(StrCopyAppend_40eed0, tmp, r2, r1);
 

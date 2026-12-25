@@ -39,10 +39,10 @@ GAME_FN(0x41f5c0, THISCALL, uint32_t *, Chain_Construct, (uint32_t *self, uint32
         uint32_t str2[4]; /* stack string object, "Mege/y/" */
         uint32_t tmp[4];  /* 16-byte temporary passed by value below */
 
-        uint32_t ret1 = CALL(String_Construct, str1, 0x5eb940, (uint32_t)&allocslot);
+        uint32_t ret1 = CALL(String_Construct, str1, STR(0x5eb940, "duel/chain/chain.txt"), (uint32_t)&allocslot);
 
         uint8_t dummy = ORIG_STACK(uint8_t, 0x13);
-        uint32_t ret2 = CALL(String_Construct, str2, 0x5eb5e0, (uint32_t)&dummy);
+        uint32_t ret2 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&dummy);
 
         CALL(StrCopyAppend_40eed0, (uint32_t)tmp, ret2, ret1);
 

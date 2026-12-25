@@ -6,11 +6,11 @@ GAME_FN(0x564fe0, THISCALL, uint32_t, Thread_Join, (void *self)) {
     if (FIELD(uint32_t, self, 8) == 0xffffffff) {
         return 0;
     }
-    uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    uint32_t tid = WIN32(GetCurrentThreadId);
     if (FIELD(uint32_t, self, 8) == tid) {
         return 2;
     }
-    uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da1bc), FIELD(uint32_t, self, 8), 0xffffffff);
+    uint32_t r = WIN32(WaitForSingleObject, FIELD(uint32_t, self, 8), 0xffffffff);
     FIELD(uint32_t, self, 8) = 0xffffffff;
     return r != 0;
 }

@@ -8,9 +8,9 @@ GAME_FN(0x544750, THISCALL, uint32_t, Window_ActivateIfTitleMatches, (uint32_t *
         if (s == NULL) {
             s = (const char *)0x5da40c;
         }
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da070), (uint32_t)s, (uint32_t)buf) == 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da308), hwnd, 1);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da30c), hwnd);
+        if (WIN32(lstrcmpA, (uint32_t)s, (uint32_t)buf) == 0) {
+            WIN32(ShowWindow, hwnd, 1);
+            WIN32(SetForegroundWindow, hwnd);
             return 0;
         }
     }

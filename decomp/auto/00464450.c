@@ -20,9 +20,9 @@ _Static_assert(offsetof(Node, vtbl) == 0x00 &&
                offsetof(Node, field48) == 0x48, "Node464450");
 
 GAME_FN(0x464450, THISCALL, uint32_t, sub_464450, (Node *self)) {
-    self->vtbl = 0x5db810;
+    self->vtbl = STR(0x5db810, "0DF");
     CALL(sub_4a9db0, (uint32_t *)((uint8_t *)self + 0x48));
-    self->vtbl2 = 0x5db7e4;
+    self->vtbl2 = STR(0x5db7e4, "0}G");
 
     uint32_t n = self->next;
     if (n != 0) {

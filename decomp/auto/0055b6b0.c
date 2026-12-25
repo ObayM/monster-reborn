@@ -112,7 +112,7 @@ GAME_FN(0x55b6b0, CDECLCALL, uint32_t, sub_55b6b0,
 
                     right = (int32_t)((uint32_t)wslice + (uint32_t)x);
 
-                    CALL_STD(GAME_VAR(uint32_t, 0x005da2ac),
+                    WIN32(SetRect,
                              (uint32_t)(g + 0x18),
                              (uint32_t)x,
                              (uint32_t)top,

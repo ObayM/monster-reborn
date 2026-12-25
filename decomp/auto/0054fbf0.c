@@ -48,7 +48,7 @@ GAME_FN(0x54fbf0, CDECLCALL, uint32_t, sub_54fbf0,
     int32_t h = (int32_t)((uint32_t)q + (uint32_t)y) > H ? (int32_t)((uint32_t)H - (uint32_t)y) : q;
 
     uint32_t clip[4];
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), clip, (uint32_t)x, (uint32_t)y,
+    WIN32(SetRect, clip, (uint32_t)x, (uint32_t)y,
              (uint32_t)x + (uint32_t)w, (uint32_t)y + (uint32_t)h);
 
     if (p6 > 3u) return 0;

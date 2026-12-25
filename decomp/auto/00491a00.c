@@ -12,7 +12,7 @@ GAME_FN(0x491a00, THISCALL, uint32_t, NetConn_Setup, (uint8_t *self, const char 
         ret = CALL(sub_491990, base);
         if ((uint8_t)ret == 0)
             return ret;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), 0, 0, server, 0xffffffffu, wbuf, 0x104);
+        WIN32(MultiByteToWideChar, 0, 0, server, 0xffffffffu, wbuf, 0x104);
         p = FIELD(uint32_t, base, 0x18);
         hr = CALL_STD((*(uint32_t **)p)[0x40 / 4], p, wbuf, 0xc);
         if ((int32_t)hr < 0)
@@ -34,7 +34,7 @@ GAME_FN(0x491a00, THISCALL, uint32_t, NetConn_Setup, (uint8_t *self, const char 
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 
-    hr = CALL_STD(GAME_VAR(uint32_t, 0x5da338), 0x5deaf0u, 0, 1, 0x5deaa0u, base + 0x2c);
+    hr = WIN32(CoCreateInstance, 0x5deaf0u, 0, 1, 0x5deaa0u, base + 0x2c);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 

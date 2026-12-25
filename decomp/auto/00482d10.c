@@ -9,7 +9,7 @@ _Static_assert(offsetof(StrmObj, vtbl) == 0 && offsetof(StrmObj, ptr) == 4 && of
 
 GAME_FN(0x482d10, THISCALL, void, StrmObj_Dtor, (StrmObj *self)) {
     uint32_t p = self->ptr;
-    self->vtbl = (void *)0x5dbb44;
+    self->vtbl = (void *)STR(0x5dbb44, "`-H");
     if (p != 0 && self->owns != 0) {
         CALL(sub_54a2d0, p);
         self->owns = 0;

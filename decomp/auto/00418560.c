@@ -82,11 +82,11 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit, (uint8_t *self)) {
         ((uint8_t *)sbuf)[0] = alloc8;
         CALL(RefString_Release, (uint8_t *)sbuf, 0);
 
-        len = Str_Length_418560((const char *)0x5eb89c);
+        len = Str_Length_418560((const char *)STR(0x5eb89c, "Mege/card/list_card.txt"));
         ok = CALL(StrBuf_Reserve, (uint8_t *)sbuf, len, 1);
         if ((uint8_t)ok != 0) {
             dst = (uint8_t *)sbuf[1];
-            CopyBytes_418560(dst, (const uint8_t *)0x5eb89c, len);
+            CopyBytes_418560(dst, (const uint8_t *)STR(0x5eb89c, "Mege/card/list_card.txt"), len);
             dst[len] = 0;
             sbuf[2] = len;
         }
@@ -100,11 +100,11 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit, (uint8_t *self)) {
         ((uint8_t *)sbuf)[0] = alloc8;
         CALL(RefString_Release, (uint8_t *)sbuf, 0);
 
-        len = Str_Length_418560((const char *)0x5eb884);
+        len = Str_Length_418560((const char *)STR(0x5eb884, "Mege/mini/list_card.txt"));
         ok = CALL(StrBuf_Reserve, (uint8_t *)sbuf, len, 1);
         if ((uint8_t)ok != 0) {
             dst = (uint8_t *)sbuf[1];
-            CopyBytes_418560(dst, (const uint8_t *)0x5eb884, len);
+            CopyBytes_418560(dst, (const uint8_t *)STR(0x5eb884, "Mege/mini/list_card.txt"), len);
             dst[len] = 0;
             sbuf[2] = len;
         }

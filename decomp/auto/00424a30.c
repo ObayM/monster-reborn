@@ -9,9 +9,9 @@ GAME_FN(0x424a30, CDECLCALL, uint32_t, DrawCircle_424a30, (uint32_t dst, uint32_
     for (int row = cy - across / 2; row <= cy; row++) {
         struct rect clip;
         int w = (int)(int64_t)(2 * sqrtl(square - (row - cy) * (row - cy))), left = cx - w / 2;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), &clip, left, row, left + w, row + 1);
+        WIN32(SetRect, &clip, left, row, left + w, row + 1);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dst, 0), 0xc), dst, src, 0, 0, 0, 0, &clip);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), &clip, left, 2 * cy - row, left + w, 2 * cy - row + 1);
+        WIN32(SetRect, &clip, left, 2 * cy - row, left + w, 2 * cy - row + 1);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dst, 0), 0xc), dst, src, 0, 0, 0, 0, &clip);
     }
     return 0;

@@ -4,24 +4,24 @@
 GAME_FN(0x493d50, THISCALL, uint8_t, MessagePump_493d50, (uint8_t *self)) {
     uint32_t msg[7];
     if (self[0x87] == 0) {
-        while (CALL_STD(GAME_VAR(uint32_t, 0x5da258), msg, 0, 0, 0, 1) != 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da260), msg);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da25c), msg);
+        while (WIN32(PeekMessageA, msg, 0, 0, 0, 1) != 0) {
+            WIN32(TranslateMessage, msg);
+            WIN32(DispatchMessageA, msg);
         }
     } else {
-        uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da254), msg, 0, 0, 0);
+        uint32_t r = WIN32(GetMessageA, msg, 0, 0, 0);
         if (r != 0 && r != 0xffffffffu) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da260), msg);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da25c), msg);
+            WIN32(TranslateMessage, msg);
+            WIN32(DispatchMessageA, msg);
         }
     }
     CALL(sub_4940d0);
     if (self[0x85] != 0) {
         while (self[0x80] != 0) {
-            uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da254), msg, 0, 0, 0);
+            uint32_t r = WIN32(GetMessageA, msg, 0, 0, 0);
             if (r == 0 || r == 0xffffffffu) break;
-            CALL_STD(GAME_VAR(uint32_t, 0x5da260), msg);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da25c), msg);
+            WIN32(TranslateMessage, msg);
+            WIN32(DispatchMessageA, msg);
         }
     }
     return self[9];

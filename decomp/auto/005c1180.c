@@ -43,8 +43,8 @@ GAME_FN(0x5c1180, CDECLCALL, uint8_t, Sound_InitPaths, (uint32_t baseDir)) {
         uint32_t off = 0;
         uint32_t src = 0x5f0a30;
         while (i < GAME_VAR(int32_t, 0xa538a0)) {
-            CALL_CDECL(GAME_VAR(uint32_t, 0x5da2b4), GAME_VAR(uint32_t, 0xa538c0) + off,
-                       0x5f0a0c, GAME_VAR(uint32_t, 0xa538c8), *(uint32_t *)src);
+            WIN32_CDECL(wsprintfA, GAME_VAR(uint32_t, 0xa538c0) + off,
+                       STR(0x5f0a0c, "%s%s"), GAME_VAR(uint32_t, 0xa538c8), *(uint32_t *)src);
             i++;
             src += 0x10;
             off += 0x100;

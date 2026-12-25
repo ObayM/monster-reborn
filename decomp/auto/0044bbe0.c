@@ -24,12 +24,12 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
         CALL(RefString_Release, local, 0);
 
-        p = (const char *)0x5ebc8c;
+        p = (const char *)STR(0x5ebc8c, "Mege/y/file/FUL_");
         for (len = 0; p[len] != 0; len++) {
         }
-        CALL(String_AssignN, local, 0x5ebc8c, len);
+        CALL(String_AssignN, local, STR(0x5ebc8c, "Mege/y/file/FUL_"), len);
 
-        cnt = ((uint32_t *)0x5db080)[idx];
+        cnt = ((uint32_t *)STR(0x5db080, "YGR"))[idx];
         if (cnt == 0) {
             edx = 0;
         } else {
@@ -42,10 +42,10 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         }
         CALL(String_AppendN, local, s, len);
 
-        p = (const char *)0x5ebc84;
+        p = (const char *)STR(0x5ebc84, ".ydc");
         for (len = 0; p[len] != 0; len++) {
         }
-        CALL(String_AppendN, local, 0x5ebc84, len);
+        CALL(String_AppendN, local, STR(0x5ebc84, ".ydc"), len);
 
         out[0] = FIELD(uint8_t, local, 0);
         CALL(RefString_Release, out, 0);
@@ -73,7 +73,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
         CALL(RefString_Release, local, 0);
 
-        p = (const char *)0x5ebc70;
+        p = (const char *)STR(0x5ebc70, "Mege/y/file/CPU_");
         for (len = 0; p[len] != 0; len++) {
         }
         if ((uint8_t)CALL(StrBuf_Reserve, local, len, 1)) {
@@ -93,7 +93,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         CALL(String_AppendSub, local, t, 0, GAME_VAR(uint32_t, 0x5da354));
         CALL(RefString_Release, tmp, 1);
 
-        p = (const char *)0x5ebc84;
+        p = (const char *)STR(0x5ebc84, ".ydc");
         for (add = 0; p[add] != 0; add++) {
         }
 

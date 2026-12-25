@@ -9,7 +9,7 @@ GAME_FN(0x40f670, THISCALL, void *, GameObj_Ctor, (uint8_t *self)) {
     uint32_t tmp[4];
 
     CALL(Object_Init_493f30, self);
-    FIELD(uint32_t, ebp, 0) = 0x5da5fc;
+    FIELD(uint32_t, ebp, 0) = STR(0x5da5fc, "$<\\");
     CALL(sub_4a8370, self + 0xc);
 
     p = self + 0x240;
@@ -69,7 +69,7 @@ GAME_FN(0x40f670, THISCALL, void *, GameObj_Ctor, (uint8_t *self)) {
     CALL(RefString_Release, q, 0);
     CALL(sub_44c710, q + 0x10);
     GAME_VAR(uint32_t, 0x5f33f8) = (uint32_t)q;
-    CALL(String_Construct, tmp, 0x5eb64c, &local_19);
+    CALL(String_Construct, tmp, STR(0x5eb64c, "SOFTWARE\\KONAMI\\Yu-Gi-Oh! Power Of Chaos"), &local_19);
     CALL(Str_AssignRef, q, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     p = self + 0xf58;

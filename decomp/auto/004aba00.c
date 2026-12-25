@@ -11,7 +11,7 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
 
     FIELD(int32_t, self, 0x3c) = width;
     FIELD(int32_t, self, 0x40) = height;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0, 0, width, height);
+    WIN32(SetRect, rect, 0, 0, width, height);
 
     switch (format) {
     case 4:
@@ -36,17 +36,17 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
             FIELD(uint16_t, header, 0xe) = 0x10;
             header[4] = 0;
 
-            hdc = CALL_STD(GAME_VAR(uint32_t, 0x5da274), 0);
+            hdc = WIN32(GetDC, 0);
             FIELD(uint32_t, self, 0x34) =
-                CALL_STD(GAME_VAR(uint32_t, 0x5da040),
+                WIN32(CreateDIBSection,
                          hdc, header, 0, &width, 0, 0);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da270), 0, hdc);
+            WIN32(ReleaseDC, 0, hdc);
             if (FIELD(uint32_t, self, 0x34) == 0) {
                 return 1;
             }
-            dc = CALL_STD(GAME_VAR(uint32_t, 0x5da044), 0);
+            dc = WIN32(CreateCompatibleDC, 0);
             FIELD(uint32_t, self, 0x38) = dc;
-            CALL_STD(GAME_VAR(uint32_t, 0x5da048), dc,
+            WIN32(SelectObject, dc,
                      FIELD(uint32_t, self, 0x34));
             pitch = (uint32_t)FIELD(int32_t, self, 0x3c) << 1;
             buf = (uint32_t)width;

@@ -7,12 +7,12 @@ GAME_FN(0x5ccaee, CDECLCALL, char *, GetEnvironmentStringsA_Copy, (void)) {
     char *n = 0;
 
     if (state == 0) {
-        w = (uint16_t *)CALL_STD(GAME_VAR(uint32_t, 0x5da0bc));
+        w = (uint16_t *)WIN32(GetEnvironmentStringsW);
         if (w != 0) {
             GAME_VAR(uint32_t, 0xa53c64) = 1;
             goto wide;
         }
-        n = (char *)CALL_STD(GAME_VAR(uint32_t, 0x5da0c0));
+        n = (char *)WIN32(GetEnvironmentStrings);
         if (n == 0) return 0;
         GAME_VAR(uint32_t, 0xa53c64) = 2;
         goto narrow;
@@ -28,7 +28,7 @@ wide:
         uint32_t size;
         char *res;
         if (w == 0) {
-            w = (uint16_t *)CALL_STD(GAME_VAR(uint32_t, 0x5da0bc));
+            w = (uint16_t *)WIN32(GetEnvironmentStringsW);
             if (w == 0) return 0;
         }
         p = w;
@@ -42,12 +42,12 @@ wide:
             }
         }
         len = (int32_t)(((int32_t)((char *)p - (char *)w)) >> 1) + 1;
-        size = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), 0, 0, w, len, 0, 0, 0, 0);
+        size = WIN32(WideCharToMultiByte, 0, 0, w, len, 0, 0, 0, 0);
         res = 0;
         if (size != 0) {
             char *buf = (char *)CALL(malloc_5c5b32, size);
             if (buf != 0) {
-                uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), 0, 0, w, len, buf, size, 0, 0);
+                uint32_t r = WIN32(WideCharToMultiByte, 0, 0, w, len, buf, size, 0, 0);
                 res = buf;
                 if (r == 0) {
                     CALL(CrtFree_5c50aa, buf);
@@ -55,7 +55,7 @@ wide:
                 }
             }
         }
-        CALL_STD(GAME_VAR(uint32_t, 0x5da0c4), w);
+        WIN32(FreeEnvironmentStringsW, w);
         return res;
     }
 
@@ -65,7 +65,7 @@ narrow:
         uint32_t size;
         char *res;
         if (n == 0) {
-            n = (char *)CALL_STD(GAME_VAR(uint32_t, 0x5da0c0));
+            n = (char *)WIN32(GetEnvironmentStrings);
             if (n == 0) return 0;
         }
         p = n;
@@ -83,7 +83,7 @@ narrow:
         if (res != 0) {
             CALL(memmove_5c6110, res, n, size);
         }
-        CALL_STD(GAME_VAR(uint32_t, 0x5da0c8), n);
+        WIN32(FreeEnvironmentStringsA, n);
         return res;
     }
 }

@@ -45,8 +45,8 @@ GAME_FN(0x46dfa0, THISCALL, void *, sub_46dfa0, (void *self)) {
     FIELD(uint32_t, edi, 0) = 0x5da45c;
     FIELD(uint32_t, esi, 0) = 0x5db850;
 
-    a = CALL(String_Construct, str_a, (const char *)0x5ec40c, &alloc1);
-    b = CALL(String_Construct, str_b, (const char *)0x5eb5e0, &alloc2);
+    a = CALL(String_Construct, str_a, (const char *)STR(0x5ec40c, "deck_c/kaban_bar.txt"), &alloc1);
+    b = CALL(String_Construct, str_b, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
     CALL(StrCopyAppend_40eed0, tmp2, b, a);
     CALL_THIS(FIELD(uint32_t *, edi, 0)[0], edi, tmp2[0], tmp2[1], tmp2[2], tmp2[3]);
     CALL(RefString_Release, str_b, 1);

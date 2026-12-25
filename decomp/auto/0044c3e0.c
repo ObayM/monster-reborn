@@ -47,8 +47,8 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor, (uint8_t *self)) {
     ebp = edi + 0x80;
     CALL(sub_41ae80, ebp);
     CALL(sub_41ae80, edi + 0x10c);
-    CALL(sub_413db0, ebp, 0x5ebcb4);
-    CALL(sub_413db0, edi + 0x10c, 0x5ebca0);
+    CALL(sub_413db0, ebp, STR(0x5ebcb4, "duel/life/lifepoint.txt"));
+    CALL(sub_413db0, edi + 0x10c, STR(0x5ebca0, "duel/life/match.txt"));
     FIELD(uint32_t, edi, 0x20) = 0;
     FIELD(uint32_t, edi, 0x10) = (uint32_t)edi;
     FIELD(uint32_t, edi, 0x60) = 1;

@@ -79,7 +79,7 @@ GAME_FN(0x484090, THISCALL, uint32_t, sub_484090, (uint8_t *self)) {
     CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0x70), 0x10, 4, AT_Vector_DestroyAll);
 
     p = self + 0x60;
-    FIELD(uint32_t, p, 0x0) = 0x5db7f8;
+    FIELD(uint32_t, p, 0x0) = STR(0x5db7f8, "p}G");
     release_shared_inline_484090(p);
     FIELD(uint32_t, p, 0x4) = 0;
     FIELD(uint32_t, p, 0x0) = 0x5da448;

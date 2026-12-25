@@ -9,7 +9,7 @@ GAME_FN(0x4010f0, THISCALL, void, Object_Destruct_4010f0, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0) = 0x5da350;
     CALL(List_Clear_401b10, self);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da200), (uint32_t)(self + 8));
+    WIN32(DeleteCriticalSection, (uint32_t)(self + 8));
 
     p = FIELD(uint32_t, self, 0x254);
     if (p != 0) {

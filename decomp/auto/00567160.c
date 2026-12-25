@@ -3,9 +3,9 @@
 GAME_FN(0x567160, THISCALL, uint32_t, Window_OnMessage,
         (uint8_t *self, uint32_t hwndArg, uint32_t sel, uint32_t val, uint32_t unused4)) {
     if (sel == 2) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da308), FIELD(uint32_t, self, 0x08), 0);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2e8), FIELD(uint32_t, self, 0x08), 0xfffffff0u, 0x80000000u);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2f0), hwndArg, 0xfffffffeu, 0, 0, 0, 0, 3);
+        WIN32(ShowWindow, FIELD(uint32_t, self, 0x08), 0);
+        WIN32(SetWindowLongA, FIELD(uint32_t, self, 0x08), 0xfffffff0u, 0x80000000u);
+        WIN32(SetWindowPos, hwndArg, 0xfffffffeu, 0, 0, 0, 0, 3);
         return 0;
     }
     if (sel == 5) {

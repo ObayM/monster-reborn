@@ -6,7 +6,7 @@ GAME_FN(0x446df0, CDECLCALL, void, sub_446df0, (void)) {
     uint8_t sb = 0;
     uint32_t sptr = 0, slen = 0, scap = 0;
     uint32_t r, len, i;
-    const char *src = (const char *)0x5ebac4;
+    const char *src = (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!");
     uint32_t eax;
     int32_t limit;
 

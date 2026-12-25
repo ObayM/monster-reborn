@@ -13,7 +13,7 @@ GAME_FN(0x4a6ae0, THISCALL, uint32_t, Sound_Init, (uint8_t *self)) {
     if (FIELD(uint8_t, self, 0x14) == 0) {
         return 1;
     }
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da338), 0x5ddb40, 0, 7, 0x5ddb30, self + 4) != 0) {
+    if (WIN32(CoCreateInstance, 0x5ddb40, 0, 7, 0x5ddb30, self + 4) != 0) {
         return 2;
     }
     obj = FIELD(uint32_t, self, 4);

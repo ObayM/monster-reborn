@@ -37,24 +37,24 @@ main_loop:
     if (*(uint8_t *)(*pcursor) == 0)
         return 2;
 
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5eb5d8) & 0xffu) != 0)
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5eb5d8, "<BR>")) & 0xffu) != 0)
         return 1;
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe94) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe94, "</P>")) & 0xffu) != 0) {
         FIELD(uint32_t, self, 0xd8) = 0;
         return 1;
     }
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe8c) & 0xffu) != 0)
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe8c, "<HR>")) & 0xffu) != 0)
         return 2;
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe88) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe88, "<B>")) & 0xffu) != 0) {
         FIELD(uint8_t, self, 0xd4) = 1;
         goto main_loop;
     }
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe80) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe80, "</B>")) & 0xffu) != 0) {
         FIELD(uint8_t, self, 0xd4) = 0;
         goto main_loop;
     }
 
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe78) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe78, "<FONT")) & 0xffu) != 0) {
         CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xa4), (uint32_t *)FIELD(uint32_t, self, 0xac), 1u, (uint32_t *)(self + 0x98));
         CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xb4), (uint32_t *)FIELD(uint32_t, self, 0xbc), 1u, (uint32_t *)(self + 0x9c));
         CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xc4), (uint32_t *)FIELD(uint32_t, self, 0xcc), 1u, (uint32_t *)(self + 0xa0));
@@ -62,7 +62,7 @@ main_loop:
         for (;;) {
             if (CALL(Text_AtEnd, pcursor) != 0)
                 return 3;
-            if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe70) & 0xffu) != 0) {
+            if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe70, "size=")) & 0xffu) != 0) {
                 uint32_t sz, u;
                 int32_t v;
                 if (CALL(sub_45aa70, pcursor, &local) != 0)
@@ -88,7 +88,7 @@ main_loop:
                 FIELD(uint32_t, self, 0x9c) = u;
                 continue;
             }
-            if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe68) & 0xffu) != 0) {
+            if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe68, "color=")) & 0xffu) != 0) {
                 if (CALL(sub_45aa90, pcursor, (uint32_t *)(self + 0xa0)) != 0)
                     return 3;
                 continue;
@@ -99,7 +99,7 @@ main_loop:
         goto main_loop;
     }
 
-    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe5c) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)STR(0x5ebe5c, "</FONT>")) & 0xffu) != 0) {
         uint32_t first = FIELD(uint32_t, self, 0xa8);
         if (first != 0) {
             uint32_t last = FIELD(uint32_t, self, 0xac);

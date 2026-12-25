@@ -14,7 +14,7 @@ GAME_FN(0x479550, CDECLCALL, SharedRef *, SharedRef_CopyCtor, (SharedRef *self, 
     if (self == NULL) {
         return self;
     }
-    self->vtbl = (void **)0x5db7e4;
+    self->vtbl = (void **)STR(0x5db7e4, "0}G");
     if (src->next != NULL) {
         self->next = src;
         self->prev = src->prev;

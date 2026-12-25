@@ -30,5 +30,5 @@ GAME_FN(0x4a9a90, THISCALL, void, Obj_ResetLinks, (Obj_4a9a90 *self)) {
     }
     self->f04 = 0;
     self->f0c = 0;
-    self->vtbl = (void *)0x5daf3c;
+    self->vtbl = (void *)STR(0x5daf3c, " >D");
 }

@@ -14,7 +14,7 @@ GAME_FN(0x4887b0, THISCALL, uint32_t, Video_StartTestAvi, (uint8_t *self)) {
     uint8_t *obj = self + 0x10;
 
     vptr = *(uint32_t *)obj;
-    CALL_THIS(*(uint32_t *)(vptr + 4), (void *)obj, (uint32_t)0x5ec7e4);
+    CALL_THIS(*(uint32_t *)(vptr + 4), (void *)obj, (uint32_t)STR(0x5ec7e4, "test.avi"));
 
     vptr = *(uint32_t *)obj;
     CALL_THIS(*(uint32_t *)(vptr + 0x54), (void *)obj, 800, 600, 1);

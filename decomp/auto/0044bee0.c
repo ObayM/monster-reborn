@@ -8,7 +8,7 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
     uint32_t tmp[4];
     uint32_t dummy = 0;
     uint32_t r, len;
-    const char *name = (const char *)0x5eb6dc;
+    const char *name = (const char *)STR(0x5eb6dc, "deck.ydc");
 
     GAME_VAR(uint32_t, Duel_Mode) = mode;
     GAME_VAR(uint32_t, Duel_Version) = CALL(sub_40f2e0);

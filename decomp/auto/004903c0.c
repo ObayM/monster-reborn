@@ -9,7 +9,7 @@ GAME_FN(0x4903c0, THISCALL, void, sub_4903c0, (uint8_t *self)) {
     uint8_t cond;
 
     if (FIELD(uint8_t, self, 0x16) == 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c4), FIELD(uint32_t, self, 0x1c));
+        WIN32(SetEvent, FIELD(uint32_t, self, 0x1c));
         return;
     }
 
@@ -17,7 +17,7 @@ GAME_FN(0x4903c0, THISCALL, void, sub_4903c0, (uint8_t *self)) {
         if (CALL(sub_4901e0, self) != 0) {
             arg18 = FIELD(uint32_t, self, 0x1c);
             FIELD(uint8_t, self, 0x16) = 0;
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1c4), arg18);
+            WIN32(SetEvent, arg18);
             return;
         }
 
@@ -62,7 +62,7 @@ GAME_FN(0x4903c0, THISCALL, void, sub_4903c0, (uint8_t *self)) {
         }
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1c4), FIELD(uint32_t, self, 0x1c));
+    WIN32(SetEvent, FIELD(uint32_t, self, 0x1c));
 
     p54 = FIELD(uint32_t, self, 0x54);
     vtable = *(uint32_t *)p54;

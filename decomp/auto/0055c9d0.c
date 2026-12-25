@@ -37,7 +37,7 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, sub_55c9d0, (uint8_t *self, uint32_t param
                 uint32_t vself = *(uint32_t *)self;
                 CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
 
-                *(volatile uint32_t *)(gf + 0x20) = 0x5da678u;
+                *(volatile uint32_t *)(gf + 0x20) = STR(0x5da678, "@'A");
                 CALL(SharedRef_Release_4123c0, (void *)(gf + 0x20));
                 *(volatile uint32_t *)(gf + 0x20) = 0x5da448u;
                 break;

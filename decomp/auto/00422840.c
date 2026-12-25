@@ -41,7 +41,7 @@ GAME_FN(0x422840, CDECLCALL, uint32_t, Sprite_DrawRotScaled, (uint32_t ctx, uint
     if (sx == 0 || sy == 0)
         return 0;
 
-    muldiv = GAME_VAR(uint32_t, 0x5da1e0);
+    muldiv = IMPORT(MulDiv);
     w = (int32_t)CALL_STD(muldiv, (uint32_t)Frame_Read32_422840(frame, 0x10) - 1u, (uint32_t)sx, 0x10000u);
     h = (int32_t)CALL_STD(muldiv, (uint32_t)Frame_Read32_422840(frame, 0x14) - 1u, (uint32_t)sy, 0x10000u);
     Frame_Write32_422840(frame, 0x70, h);

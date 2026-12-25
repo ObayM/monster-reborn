@@ -46,13 +46,13 @@ GAME_FN(0x43d810, THISCALL, uint32_t, sub_43d810, (uint8_t *self, uint32_t param
 
         GAME_VAR(uint32_t, 0x5f2ff4) = obj2;
 
-        CALL(String_Construct, (uint8_t *)tmp, (const char *)0x5eb89c, (uint8_t *)&alloc_bytes[2]);
+        CALL(String_Construct, (uint8_t *)tmp, (const char *)STR(0x5eb89c, "Mege/card/list_card.txt"), (uint8_t *)&alloc_bytes[2]);
         obj1 = GAME_VAR(uint32_t, 0x5f2ff8);
         vtable = FIELD(uint32_t, (void *)obj1, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0);
         CALL_THIS(fn, (void *)obj1, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        CALL(String_Construct, (uint8_t *)tmp, (const char *)0x5eb884, (uint8_t *)&alloc_bytes[3]);
+        CALL(String_Construct, (uint8_t *)tmp, (const char *)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint8_t *)&alloc_bytes[3]);
         obj2 = GAME_VAR(uint32_t, 0x5f2ff4);
         vtable = FIELD(uint32_t, (void *)obj2, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0);
@@ -94,8 +94,8 @@ GAME_FN(0x43d810, THISCALL, uint32_t, sub_43d810, (uint8_t *self, uint32_t param
     }
     FIELD(uint32_t, self, 0x10) = 0x40;
 
-    ret1 = CALL(String_Construct, (uint8_t *)str1, (const char *)0x5eba34, (void *)&dummy3);
-    ret2 = CALL(String_Construct, (uint8_t *)str2, (const char *)0x5eb5e0, (void *)&dummy2);
+    ret1 = CALL(String_Construct, (uint8_t *)str1, (const char *)STR(0x5eba34, "duel/effect/exclusion.txt"), (void *)&dummy3);
+    ret2 = CALL(String_Construct, (uint8_t *)str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (void *)&dummy2);
 
     CALL(StrCopyAppend_40eed0, (uint8_t *)tmp, (void *)ret2, (void *)ret1);
 

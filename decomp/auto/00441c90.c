@@ -63,10 +63,10 @@ GAME_FN(0x441c90, THISCALL, uint8_t *, DuelCardIcon_Ctor, (uint8_t *self, uint32
     CALL(sub_488140, self, f2c, v);
 
     arg_shadow = (uint32_t)(self + 0x174);
-    s1 = CALL(String_Construct, str1, (const char *)0x5eb8b4, &arg_shadow);
+    s1 = CALL(String_Construct, str1, (const char *)STR(0x5eb8b4, "duel/card/icon.txt"), &arg_shadow);
 
     alloc2 = ORIG_STACK(uint8_t, 0x13);
-    s2 = CALL(String_Construct, str2, (const char *)0x5eb5e0, &alloc2);
+    s2 = CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
     CALL(StrCopyAppend_40eed0, temp, s2, s1);
 

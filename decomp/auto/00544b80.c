@@ -14,12 +14,12 @@ GAME_FN(0x544b80, THISCALL, void, Font_SetByIndex, (uint32_t self, uint32_t idx)
     CALL(RefString_Release, (uint32_t)obj, 0);
 
     switch (idx) {
-    case 0: s = (const char *)0x5ecb04; break;
-    case 1: s = (const char *)0x5ecafc; break;
+    case 0: s = (const char *)STR(0x5ecb04, "Courier New"); break;
+    case 1: s = (const char *)STR(0x5ecafc, "Arial"); break;
     case 2: s = (const char *)0x5ecaec; break;
     case 3: s = (const char *)0x5ecadc; break;
-    case 4: s = (const char *)0x5ecad0; break;
-    case 5: s = (const char *)0x5ecac4; break;
+    case 4: s = (const char *)STR(0x5ecad0, "MS Mincho"); break;
+    case 5: s = (const char *)STR(0x5ecac4, "MS PMincho"); break;
     default: s = (const char *)0x5f23d4; break;
     }
     len = 0;

@@ -36,8 +36,8 @@ GAME_FN(0x4809a0, THISCALL, uint32_t, DuelPhaseName_Ctor, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa4) = 0;
     FIELD(uint32_t, self, 0) = 0x5dbb1c;
     FIELD(uint32_t, self, 0xc) = 0x700;
-    r1 = CALL(String_Construct, s1, (uint32_t)0x5ec768, (uint32_t)&dummy[0]);
-    r2 = CALL(String_Construct, s2, (uint32_t)0x5eb5e0, (uint32_t)&dummy[1]);
+    r1 = CALL(String_Construct, s1, (uint32_t)STR(0x5ec768, "duel/phase_name/phase_name.txt"), (uint32_t)&dummy[0]);
+    r2 = CALL(String_Construct, s2, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&dummy[1]);
     CALL(StrCopyAppend_40eed0, (uint32_t)tmp, r2, r1);
     CALL_THIS(((uint32_t *)FIELD(uint32_t, sub, 0))[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
 

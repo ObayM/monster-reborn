@@ -32,7 +32,7 @@ GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
                 buf[cch - 1] = '\0';
                 return 1;
             }
-            return (int)CALL_STD(GAME_VAR(uint32_t, 0x5da108), lcid, lctype, buf, (uint32_t)cch);
+            return (int)WIN32(GetLocaleInfoA, lcid, lctype, buf, (uint32_t)cch);
         }
 
         if (lcid < key)
@@ -41,5 +41,5 @@ GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
             lo = mid + 1;
     }
 
-    return (int)CALL_STD(GAME_VAR(uint32_t, 0x5da108), lcid, lctype, buf, (uint32_t)cch);
+    return (int)WIN32(GetLocaleInfoA, lcid, lctype, buf, (uint32_t)cch);
 }

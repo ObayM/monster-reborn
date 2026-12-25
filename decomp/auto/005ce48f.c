@@ -20,7 +20,7 @@ GAME_FN(0x5ce48f, CDECLCALL, uint32_t, ConvertCharToWide_5ce48f, (uint16_t *out,
 
     tbl = GAME_VAR(uint32_t, 0x5f0fe8);
     if ((*(uint8_t *)(tbl + (uint32_t)b * 2u + 1u) & 0x80u) == 0) {
-        rc = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4),
+        rc = WIN32(MultiByteToWideChar,
                       GAME_VAR(uint32_t, 0xa539ec), 9u,
                       in, 1, out, (out != NULL) ? 1u : 0u);
         if (rc != 0) return 1;
@@ -30,7 +30,7 @@ GAME_FN(0x5ce48f, CDECLCALL, uint32_t, ConvertCharToWide_5ce48f, (uint16_t *out,
     v = GAME_VAR(uint32_t, 0x5f11f4);
     if ((int32_t)v > 1) {
         if ((int32_t)inLen < (int32_t)v) goto fail;
-        rc = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4),
+        rc = WIN32(MultiByteToWideChar,
                       GAME_VAR(uint32_t, 0xa539ec), 9u,
                       in, v, out, (out != NULL) ? 1u : 0u);
         v = GAME_VAR(uint32_t, 0x5f11f4);

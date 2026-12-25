@@ -29,8 +29,8 @@ GAME_FN(0x455d90, THISCALL, uint32_t, EffectLayer_Construct, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x00) = 0x5da45c;
     FIELD(uint32_t, self, 0x00) = 0x5db3c4;
 
-    s1 = CALL(String_Construct, frame + 0x2c, 0x5ebdf8u, (uint32_t)(frame + 0x12));
-    s2 = CALL(String_Construct, frame + 0x1c, 0x5eb5e0u, (uint32_t)(frame + 0x13));
+    s1 = CALL(String_Construct, frame + 0x2c, STR(0x5ebdf8, "duel/effect/layerfont.txt"), (uint32_t)(frame + 0x12));
+    s2 = CALL(String_Construct, frame + 0x1c, STR(0x5eb5e0, "Mege/y/"), (uint32_t)(frame + 0x13));
 
     CALL(StrCopyAppend_40eed0, (uint32_t)v, s2, s1);
 

@@ -11,7 +11,7 @@ static void BuildFontTemp402850(uint32_t tmp, uint8_t alloc, int use_402960) {
     CALL(RefString_Release, tmp, 0);
     if ((uint8_t)CALL(StrBuf_Reserve, tmp, 15, 1) != 0) {
         uint32_t dst = *(uint32_t *)(uintptr_t)(tmp + 4);
-        CopyFontString(dst, 0x5ec3c8, 15);
+        CopyFontString(dst, STR(0x5ec3c8, "deck_c/font.txt"), 15);
         if (use_402960) {
             CALL(sub_402960, tmp, 15);
         } else {
@@ -29,7 +29,7 @@ static void BuildFontTempDirect(uint32_t tmp, uint8_t alloc) {
     *(uint32_t *)(uintptr_t)(tmp + 12) = 0;
     if ((uint8_t)CALL(StrBuf_Reserve, tmp, 15, 1) != 0) {
         uint32_t dst = *(uint32_t *)(uintptr_t)(tmp + 4);
-        CopyFontString(dst, 0x5ec3c8, 15);
+        CopyFontString(dst, STR(0x5ec3c8, "deck_c/font.txt"), 15);
         CALL(sub_402960, tmp, 15);
     }
 }
@@ -39,7 +39,7 @@ static void BuildFontTempAssignN(uint32_t tmp, uint8_t alloc) {
     *(uint32_t *)(uintptr_t)(tmp + 4) = 0;
     *(uint32_t *)(uintptr_t)(tmp + 8) = 0;
     *(uint32_t *)(uintptr_t)(tmp + 12) = 0;
-    CALL(String_AssignN, tmp, 0x5ec3c8, 15);
+    CALL(String_AssignN, tmp, STR(0x5ec3c8, "deck_c/font.txt"), 15);
 }
 
 /* constructs the deck screen object and its widgets */
@@ -170,8 +170,8 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, DeckCtor_46bae0, (uint32_t self)) {
     GAME_VAR(uint8_t, 0x5f33ae) = 0;
     GAME_VAR(uint8_t, 0x5f33ad) = 0;
 
-    resA = CALL(String_Construct, (uint32_t)(uintptr_t)objA, 0x5ec3ec, (uint32_t)(uintptr_t)&alloc12);
-    resB = CALL(String_Construct, (uint32_t)(uintptr_t)objB, 0x5eb5e0, (uint32_t)(uintptr_t)&alloc13);
+    resA = CALL(String_Construct, (uint32_t)(uintptr_t)objA, STR(0x5ec3ec, "deck_c/kaban_list.txt"), (uint32_t)(uintptr_t)&alloc12);
+    resB = CALL(String_Construct, (uint32_t)(uintptr_t)objB, STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)&alloc13);
     CALL(StrCopyAppend_40eed0, (uint32_t)(uintptr_t)outbuf, resB, resA);
     vptr = FIELD(uint32_t, base, 0x11c);
     CALL_THIS(*(uint32_t *)(uintptr_t)vptr, self + 0x11c, outbuf[0], outbuf[1], outbuf[2], outbuf[3]);

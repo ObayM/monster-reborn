@@ -34,19 +34,19 @@ GAME_FN(0x544820, THISCALL, uint32_t, FindWindowProcessName_544820,
     PROCESSENTRY32 pe;
     uint32_t snapshot;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da304), hwnd, &pid); /* GetWindowThreadProcessId */
+    WIN32(GetWindowThreadProcessId, hwnd, &pid); /* GetWindowThreadProcessId */
     snapshot = CALL_STD(self->fnCreateSnapshot, 2u, 0u);
     if (snapshot == 0xffffffffu) {
         return result;
     }
     pe.dwSize = 0x128;
     if (CALL_STD(self->fnProcessFirst, snapshot, &pe) == 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), snapshot); /* CloseHandle */
+        WIN32(CloseHandle, snapshot); /* CloseHandle */
         return result;
     }
     for (;;) {
         if (pe.th32ProcessID == pid) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da07c), outName, pe.szExeFile, maxLen); /* lstrcpynA */
+            WIN32(lstrcpynA, outName, pe.szExeFile, maxLen); /* lstrcpynA */
             result = 0;
             break;
         }
@@ -54,6 +54,6 @@ GAME_FN(0x544820, THISCALL, uint32_t, FindWindowProcessName_544820,
             break;
         }
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), snapshot); /* CloseHandle */
+    WIN32(CloseHandle, snapshot); /* CloseHandle */
     return result;
 }

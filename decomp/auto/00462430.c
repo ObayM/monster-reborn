@@ -9,7 +9,7 @@ GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint3
     uint8_t alloc;
 
     uint32_t r1 = CALL(String_Construct, s1, a1, &a1);
-    uint32_t r2 = CALL(String_Construct, s2, 0x5eb5e0, &alloc);
+    uint32_t r2 = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), &alloc);
     CALL(StrCopyAppend_40eed0, v, r2, r1);
 
     {

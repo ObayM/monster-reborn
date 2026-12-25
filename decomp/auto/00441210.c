@@ -76,14 +76,14 @@ GAME_FN(0x441210, THISCALL, uint32_t, Ctor_441210, (uint32_t self, uint32_t arg)
         while (*((const uint8_t *)(0x5eb89c + len)) != 0) {
             len++;
         }
-        CALL(String_AssignN, (uint32_t)tmp, 0x5eb89c, len);
+        CALL(String_AssignN, (uint32_t)tmp, STR(0x5eb89c, "Mege/card/list_card.txt"), len);
 
         obj = GAME_VAR(uint32_t, 0x5f2ff8);
         vtbl = Frd32(obj);
         fn = Frd32(vtbl);
         CALL_THIS(fn, obj, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        CALL(String_Construct, (uint32_t)tmp, 0x5eb884, (uint32_t)(frame + 0x13));
+        CALL(String_Construct, (uint32_t)tmp, STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)(frame + 0x13));
 
         obj = GAME_VAR(uint32_t, 0x5f2ff4);
         vtbl = Frd32(obj);

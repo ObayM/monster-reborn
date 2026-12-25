@@ -49,18 +49,18 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client
     uint32_t tmpSystem[4] = {0, 0, 0, 0};
     uint32_t tmpPort[4] = {0, 0, 0, 0};
 
-    CALL(String_Construct, tmpName, (uint32_t)0x5eb978, (uint32_t)&allocDummy);
-    CALL(String_Construct, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpName, (uint32_t)STR(0x5eb978, "PlayerName"), (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
 
     if (CALL(Registry_QueryString, registry,
                   tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
                   tmpName[0], tmpName[1], tmpName[2], tmpName[3],
                   (uint32_t)&client->playerRes, 0x100) != 0) {
         uint32_t size = 0x100;
-        uint32_t userNameOk = CALL_STD(GAME_VAR(uint32_t, 0x5da000),
+        uint32_t userNameOk = WIN32(GetUserNameA,
                                        (uint32_t)nameBuf, (uint32_t)&size);
         if (userNameOk == 0) {
-            Identity_CopyCStrIncludingNull(nameBuf, (const uint8_t *)0x5eb96c);
+            Identity_CopyCStrIncludingNull(nameBuf, (const uint8_t *)STR(0x5eb96c, "Nameless"));
         }
 
         uint32_t len = Identity_StrLen(nameBuf);
@@ -73,8 +73,8 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client
         }
     }
 
-    CALL(String_Construct, tmpName, (uint32_t)0x5eb960, (uint32_t)&allocDummy);
-    CALL(String_Construct, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpName, (uint32_t)STR(0x5eb960, "HostName"), (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
 
     if (CALL(Registry_QueryString, registry,
                   tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
@@ -91,8 +91,8 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client
         }
     }
 
-    CALL(String_Construct, tmpPort, (uint32_t)0x5eb958, (uint32_t)&allocDummy);
-    CALL(String_Construct, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpPort, (uint32_t)STR(0x5eb958, "PortNo"), (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
 
     uint32_t portResult = CALL(RegKey_QueryValue, registry,
                                     tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],

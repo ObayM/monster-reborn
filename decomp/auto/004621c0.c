@@ -23,8 +23,8 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
         uint32_t str1Ptr;
         uint32_t str2Ptr;
 
-        str1Ptr = CALL(String_Construct, (uint32_t)strA, 0x5ec3acu, (uint32_t)&slot54);
-        str2Ptr = CALL(String_Construct, (uint32_t)strB, 0x5eb5e0u, (uint32_t)&emptyAlloc);
+        str1Ptr = CALL(String_Construct, (uint32_t)strA, STR(0x5ec3ac, "deck_c/filter.txt"), (uint32_t)&slot54);
+        str2Ptr = CALL(String_Construct, (uint32_t)strB, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&emptyAlloc);
 
         CALL(StrCopyAppend_40eed0, (uint32_t)buf, str2Ptr, str1Ptr);
 

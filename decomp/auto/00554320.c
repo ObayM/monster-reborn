@@ -62,7 +62,7 @@ GAME_FN(0x554320, CDECLCALL, uint32_t, sub_554320,
                 }
 
                 uint32_t rect[4];
-                CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, x0, y0, x0 + clip_w, y0 + clip_h);
+                WIN32(SetRect, rect, x0, y0, x0 + clip_w, y0 + clip_h);
 
                 uint32_t call_x = (uint32_t)x0 + a3;
                 uint32_t call_y = (uint32_t)y0 + a4;

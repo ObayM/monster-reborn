@@ -10,7 +10,7 @@ GAME_FN(0x4955f0, CDECLCALL, uint32_t, Com_InitThread, (void)) {
     int32_t node;
     uint32_t prev;
 
-    tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    tid = WIN32(GetCurrentThreadId);
     CALL(CriticalSection_Enter, 0x5f34f8);
     p = (int32_t *)CALL(Tree_LowerBoundCheck, 0x5f34e0, (uint32_t)it, (uint32_t)&tid);
     node = *p;
@@ -25,7 +25,7 @@ GAME_FN(0x4955f0, CDECLCALL, uint32_t, Com_InitThread, (void)) {
     }
     CALL(CriticalSection_Leave, 0x5f34f8);
     if (prev == 0) {
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da33c), 0) != 0) {
+        if (WIN32(CoInitialize, 0) != 0) {
             return 1;
         }
     }

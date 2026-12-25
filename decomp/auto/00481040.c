@@ -53,8 +53,8 @@ GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor, (uint32_t *self, uint32_
     alloc2[2] = (uint8_t)((uint32_t)self >> 8);
     alloc2[3] = (uint8_t)((uint32_t)self >> 16);
 
-    retA = CALL(String_Construct, strA, (uint32_t)0x5ec788, (uint32_t)&alloc1);
-    retB = CALL(String_Construct, strB, (uint32_t)0x5eb5e0, (uint32_t)&alloc2);
+    retA = CALL(String_Construct, strA, (uint32_t)STR(0x5ec788, "duel/phase/phase.txt"), (uint32_t)&alloc1);
+    retB = CALL(String_Construct, strB, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&alloc2);
 
     CALL(StrCopyAppend_40eed0, (uint32_t)tmp, retB, retA);
 

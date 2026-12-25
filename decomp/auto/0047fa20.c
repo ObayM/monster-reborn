@@ -7,9 +7,9 @@ GAME_FN(0x47fa20, THISCALL, uint32_t, WindowProc_47fa20, (void *self, uint32_t h
         if (id - 0x9c41 <= 0x13) {
             switch (id) {
             case 0x9c41: {
-                uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da2b8),
+                uint32_t r = WIN32(MessageBoxA,
                                       CALL(sub_494020),
-                                      (uint32_t)0x5ec74c, (uint32_t)0x5ec75c, 0x40104);
+                                      (uint32_t)STR(0x5ec74c, "Quit Yu-Gi-Oh!?"), (uint32_t)STR(0x5ec75c, "Quit Game"), 0x40104);
                 if (r == 6) {
                     uint32_t a = FIELD(uint32_t, self, 4);
                     uint32_t obj = FIELD(uint32_t, a, 4);
@@ -32,24 +32,24 @@ GAME_FN(0x47fa20, THISCALL, uint32_t, WindowProc_47fa20, (void *self, uint32_t h
                 CALL(sub_4108c0, (void *)FIELD(uint32_t, self, 4), 0x20);
                 return 0;
             case 0x9c54: {
-                uint32_t hMenu = CALL_STD(GAME_VAR(uint32_t, 0x5da240), hwnd);
-                uint32_t state = CALL_STD(GAME_VAR(uint32_t, 0x5da244), hMenu, 0x9c54, 0);
+                uint32_t hMenu = WIN32(GetMenu, hwnd);
+                uint32_t state = WIN32(GetMenuState, hMenu, 0x9c54, 0);
                 uint32_t check = (state & 8) ? 2 : 8;
-                hMenu = CALL_STD(GAME_VAR(uint32_t, 0x5da240), hwnd);
-                CALL_STD(GAME_VAR(uint32_t, 0x5da23c), hMenu, 0x9c54, check);
+                hMenu = WIN32(GetMenu, hwnd);
+                WIN32(CheckMenuItem, hMenu, 0x9c54, check);
                 return 0;
             }
             case 0x9c49:
-                CALL_STD(GAME_VAR(uint32_t, 0x5da2b8),
+                WIN32(MessageBoxA,
                          CALL(sub_494020),
-                         (uint32_t)0x5ec714, (uint32_t)0x5ec744, 0x40000);
+                         (uint32_t)STR(0x5ec714, "Yu-Gi-Oh!\n    Power Of Chaos\n\nVersion 1.00.000\n"), (uint32_t)STR(0x5ec744, "Version"), 0x40000);
                 return 0;
             }
         }
     } else if (msg == 0x211) {
         uint32_t child = FIELD(uint32_t, self, 4);
         if (CALL(sub_4a8d40, (uint8_t *)child + 0xc) & 0xff) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da248), hwnd);
+            WIN32(DrawMenuBar, hwnd);
         }
         uint32_t t = CALL(ThreadTable_FindCurrent_494680);
         CALL(Window_HideCursor, (uint8_t *)t + 0x14, 0);

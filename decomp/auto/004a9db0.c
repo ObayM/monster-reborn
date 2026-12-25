@@ -32,5 +32,5 @@ GAME_FN(0x4a9db0, THISCALL, void, sub_4a9db0, (uint32_t *self)) {
     self[0x12] = 0;
     self[0x13] = 0;
     self[0x14] = 0;
-    self[0] = 0x5dc534;
+    self[0] = STR(0x5dc534, "`iI");
 }

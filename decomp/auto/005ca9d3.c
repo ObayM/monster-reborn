@@ -17,7 +17,7 @@ GAME_FN(0x5ca9d3, CDECLCALL, int32_t, sbh_AllocNewGroup, (uint32_t region)) {
         p += 8;
     }
     uint32_t edi = (ebx << 15) + FIELD(uint32_t, region, 0xc);
-    uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da204), edi, 0x8000, 0x1000, 4);
+    uint32_t r = WIN32(VirtualAlloc, edi, 0x8000, 0x1000, 4);
     if (r == 0) {
         return -1;
     }

@@ -50,7 +50,7 @@ GAME_FN(0x401970, THISCALL, uint32_t, sub_401970, (uint8_t *self))
 
     FIELD(uint32_t, self, 0x278) = 1;
 
-    hr = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da338),
+    hr = (int32_t)WIN32(CoCreateInstance,
                            (uint32_t)0x5ddb20, (uint32_t)0, (uint32_t)7,
                            (uint32_t)0x5ddb10, (uint32_t)&iface);
     if (hr < 0) goto cleanup;

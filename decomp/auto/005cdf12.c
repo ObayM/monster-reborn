@@ -8,11 +8,11 @@ GAME_FN(0x5cdf12, CDECLCALL, uint32_t, SetOsfHandle_5cdf12, (uint32_t fd, uint32
         if (FIELD(int32_t, *slot, off) == -1) {
             if (GAME_VAR(int32_t, 0x5f0ee4) == 1) {
                 if (fd == 0) {
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da0b0), 0xfffffff6, handle);
+                    WIN32(SetStdHandle, 0xfffffff6, handle);
                 } else if (fd == 1) {
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da0b0), 0xfffffff5, handle);
+                    WIN32(SetStdHandle, 0xfffffff5, handle);
                 } else if (fd == 2) {
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da0b0), 0xfffffff4, handle);
+                    WIN32(SetStdHandle, 0xfffffff4, handle);
                 }
             }
             FIELD(uint32_t, GAME_VAR(uint32_t, (uint32_t)slot), off) = handle;

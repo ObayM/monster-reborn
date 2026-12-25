@@ -9,7 +9,7 @@ struct ComInitTarget {
 _Static_assert(offsetof(ComInitTarget, iface) == 0x18 && offsetof(ComInitTarget, out_1c) == 0x1c, "ComInitTarget");
 
 GAME_FN(0x491990, THISCALL, uint32_t, sub_491990, (ComInitTarget *self)) {
-    uint32_t hr = CALL_STD(GAME_VAR(uint32_t, 0x5da338),
+    uint32_t hr = WIN32(CoCreateInstance,
                            0x5deac0, 0, 1, 0x5dead0, (uint32_t)&self->iface);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;

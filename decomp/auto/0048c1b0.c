@@ -41,8 +41,8 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, sub_48c1b0, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x00) = 0x5dbda4;
     FIELD(uint32_t, self, 0x0c) = 0x701;
-    uint32_t firstStr = CALL(String_Construct, firstString, 0x5ec808, (uint32_t)&stack12);
-    uint32_t secondStr = CALL(String_Construct, secondString, 0x5eb5e0, (uint32_t)&stack13);
+    uint32_t firstStr = CALL(String_Construct, firstString, STR(0x5ec808, "tutorial/popup.txt"), (uint32_t)&stack12);
+    uint32_t secondStr = CALL(String_Construct, secondString, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&stack13);
 
     CALL(StrCopyAppend_40eed0, (uint32_t)argsBuf, secondStr, firstStr);
 

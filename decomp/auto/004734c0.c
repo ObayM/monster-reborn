@@ -21,7 +21,7 @@ GAME_FN(0x4734c0, THISCALL, uint32_t, UiObject_Init, (uint8_t *self, uint32_t a1
     arg1 = *(uint32_t *)(frame + 0x4c);
     arg2 = *(uint32_t *)(frame + 0x50);
     *(uint32_t *)(self + 0x284) = arg1;
-    *(uint32_t *)(self + 0x000) = 0x5db8f0;
+    *(uint32_t *)(self + 0x000) = STR(0x5db8f0, "p6G");
     *(uint32_t *)(self + 0x09c) = arg2;
 
     src = *(uint32_t *)(uintptr_t)(0x5f334c + (arg1 << 4));
@@ -30,7 +30,7 @@ GAME_FN(0x4734c0, THISCALL, uint32_t, UiObject_Init, (uint8_t *self, uint32_t a1
     }
 
     p1 = CALL(String_Construct, frame + 0x2c, (const char *)(uintptr_t)src, frame + 0x4c);
-    p2 = CALL(String_Construct, frame + 0x1c, (const char *)(uintptr_t)0x5eb5e0, frame + 0x50);
+    p2 = CALL(String_Construct, frame + 0x1c, (const char *)(uintptr_t)STR(0x5eb5e0, "Mege/y/"), frame + 0x50);
 
     *(uint32_t *)(frame + 0x18) = (uint32_t)(uintptr_t)((uint8_t *)byval);
     CALL(StrCopyAppend_40eed0, (uint8_t *)byval, p2, p1);

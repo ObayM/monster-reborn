@@ -7,7 +7,7 @@ GAME_FN(0x47a010, THISCALL, uint32_t, Keyboard_UpdateState,
     if (arg2 == 0x100) {
         FIELD(uint32_t, self, 0x0c) = 0x100;
         FIELD(uint32_t, self, 0x10) = arg3;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2a8), (uint8_t *)self + 0x14);
+        WIN32(GetKeyboardState, (uint8_t *)self + 0x14);
     }
     return 0;
 }

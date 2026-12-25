@@ -35,7 +35,7 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
             FIELD(uint32_t, font, 0) = 0x5da45c;
         }
         GAME_VAR(uint8_t *, 0x5f33ec) = font;
-        CALL(sub_413db0, font, 0x5eb7d4);
+        CALL(sub_413db0, font, STR(0x5eb7d4, "duel/font/number.txt"));
     }
     text.digits = 0;
     text.width = 10;

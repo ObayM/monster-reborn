@@ -59,14 +59,14 @@ GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
     CALL(sub_488140, s, a1, a2);
 
     first_ret = CALL(String_Construct, (void *)(f + 0x2c),
-                          (const char *)0x5eba6c, (void *)(f + 0x4c));
+                          (const char *)STR(0x5eba6c, "duel/effect/coin.txt"), (void *)(f + 0x4c));
     second_ret = CALL(String_Construct, (void *)(f + 0x1c),
-                           (const char *)0x5eb5e0, (void *)(f + 0x13));
+                           (const char *)STR(0x5eb5e0, "Mege/y/"), (void *)(f + 0x13));
 
     stale = f - 0x10;
     v[0] = FIELD(uint32_t, stale, 0x0);
     v[1] = 0x440b2eu;
-    v[2] = 0x5eb5e0u;
+    v[2] = STR(0x5eb5e0, "Mege/y/");
     v[3] = (uint32_t)(uintptr_t)(f + 0x13);
 
     FIELD(uint32_t, f, 0x18) = (uint32_t)(uintptr_t)stale;

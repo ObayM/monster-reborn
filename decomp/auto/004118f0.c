@@ -38,7 +38,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
         }
     }
 
-    FIELD(uint32_t, self, 0x1c) = 0x005da678;
+    FIELD(uint32_t, self, 0x1c) = STR(0x5da678, "@'A");
     uint32_t a = FIELD(uint32_t, self, 0x24);
     if (a != 0) {
         if (a == self + 0x1c) {
@@ -60,7 +60,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
     FIELD(uint32_t, self, 0x1c) = 0x005da448;
 
     uint32_t c = FIELD(uint32_t, self, 0x0c);
-    FIELD(uint32_t, self, 0x04) = 0x005da670;
+    FIELD(uint32_t, self, 0x04) = STR(0x5da670, " 'A");
     if (c != 0) {
         if (c == self + 0x04) {
             CALL(sub_54a2d0, FIELD(uint32_t, self, 0x08));

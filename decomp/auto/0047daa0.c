@@ -8,7 +8,7 @@ GAME_FN(0x47daa0, THISCALL, uint32_t, Scene_Init, (uint8_t *self)) {
     CALL_THIS(FIELD(uint32_t *, FIELD(uint8_t *, obj, 0x248), 0x18), obj + 0x248);
 
     uint8_t *list = self + 0x37c;
-    CALL(sub_413db0, list, 0x5ec700);
+    CALL(sub_413db0, list, STR(0x5ec700, "list/list_scene.txt"));
 
     int32_t i = 0;
     int32_t n = (int32_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t *, list, 0), 0x24), list);

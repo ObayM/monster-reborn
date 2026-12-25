@@ -19,7 +19,7 @@ GAME_FN(0x485a70, THISCALL, void, sub_485a70, (uint8_t *self)) {
     CALL(SharedRef_Release, self + 0x1124);
     FIELD(uint32_t, self, 0x1124) = 0x5da448;
 
-    FIELD(uint32_t, self, 0x1114) = 0x5dbc78;
+    FIELD(uint32_t, self, 0x1114) = STR(0x5dbc78, " bH");
     CALL(SharedRef_Release, self + 0x1114);
     FIELD(uint32_t, self, 0x1114) = 0x5da448;
 

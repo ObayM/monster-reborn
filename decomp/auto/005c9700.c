@@ -10,7 +10,7 @@ GAME_FN(0x5c9700, CDECLCALL, void, sub_5c9700, (void)) {
         uint32_t r = CALL(StrCountLeadingAlpha_5c9b26, GAME_VAR(uint32_t, 0xa53a48));
         GAME_VAR(uint32_t, 0xa53a40) = r;
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da104), 0x5c9756, 1);
+    WIN32(EnumSystemLocalesA, 0x5c9756, 1);
     if ((GAME_VAR(uint8_t, 0xa53a50) & 4) == 0) {
         GAME_VAR(uint32_t, 0xa53a50) = 0;
     }

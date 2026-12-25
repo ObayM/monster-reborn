@@ -109,24 +109,24 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
             wc.cbWndExtra = 0;
             wc.hInstance = hInstance;
 
-            uint32_t icon1 = CALL_STD(GAME_VAR(uint32_t, 0x5da2d8), hInstance, 0x5ecec8);
-            uint32_t icon2 = CALL_STD(GAME_VAR(uint32_t, 0x5da2d8), hInstance, 0x5ecec8);
+            uint32_t icon1 = WIN32(LoadIconA, hInstance, STR(0x5ecec8, "MAIN"));
+            uint32_t icon2 = WIN32(LoadIconA, hInstance, STR(0x5ecec8, "MAIN"));
             wc.hIcon = icon1;
             wc.hIconSm = icon2;
-            wc.hCursor = CALL_STD(GAME_VAR(uint32_t, 0x5da2dc), 0, 0x7f00);
+            wc.hCursor = WIN32(LoadCursorA, 0, 0x7f00);
 
             uint32_t stock = (self->field04 == 0) ? 4u : 0u;
-            wc.hbrBackground = CALL_STD(GAME_VAR(uint32_t, 0x5da020), stock);
-            wc.lpszMenuName = 0x5ecebc;
+            wc.hbrBackground = WIN32(GetStockObject, stock);
+            wc.lpszMenuName = STR(0x5ecebc, "IDR_MENU");
 
-            uint32_t res = CALL_STD(GAME_VAR(uint32_t, 0x5da098), 0, 0x5ecebc, 4);
+            uint32_t res = WIN32(FindResourceA, 0, STR(0x5ecebc, "IDR_MENU"), 4);
             if (res != 0) {
                 self->hasMenu = 1;
             }
 
             wc.lpszClassName = (info->strB.buf != 0) ? info->strB.buf : 0x5da40c;
 
-            uint32_t atom = CALL_STD(GAME_VAR(uint32_t, 0x5da2e0),
+            uint32_t atom = WIN32(RegisterClassExA,
                                      (uint32_t)(uintptr_t)&wc);
             if ((uint16_t)atom == 0) {
                 return 1;
@@ -144,7 +144,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         uint32_t title = (info->strA.buf != 0) ? info->strA.buf : 0x5da40c;
         uint32_t cls = (info->strB.buf != 0) ? info->strB.buf : 0x5da40c;
 
-        uint32_t hwnd = CALL_STD(GAME_VAR(uint32_t, 0x5da2e4),
+        uint32_t hwnd = WIN32(CreateWindowExA,
                                  0, cls, title, 0x90000000u,
                                  0, 0, screenW, screenH,
                                  parent, 0, hInstance, 0);
@@ -161,7 +161,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         int32_t h = rect.bottom - rect.top;
         uint32_t style = ((uint32_t)info->style28) | childStyle;
 
-        uint32_t hwnd = CALL_STD(GAME_VAR(uint32_t, 0x5da2e4),
+        uint32_t hwnd = WIN32(CreateWindowExA,
                                  0, cls, title, style,
                                  0x80000000u, 0x80000000u, (uint32_t)w, (uint32_t)h,
                                  parent, 0, hInstance, 0);
@@ -183,12 +183,12 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         }
 
         if (self->width != 0 && self->height != 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da308), self->hwnd, 5);
+            WIN32(ShowWindow, self->hwnd, 5);
         }
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2d4), self->hwnd);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2e8), self->hwnd, 0xffffffebu,
+    WIN32(SetFocus, self->hwnd);
+    WIN32(SetWindowLongA, self->hwnd, 0xffffffebu,
              (uint32_t)(uintptr_t)self);
 
     {
@@ -266,7 +266,7 @@ temp_assigned:
         uint32_t standard2 = CALL_THIS(AT_WndClass_IsStandard, (uint32_t)(uintptr_t)self,
                                        tmp.tag, tmp.buf, tmp.len, tmp.cap);
         if ((uint8_t)standard2 != 0) {
-            uint32_t old = CALL_STD(GAME_VAR(uint32_t, 0x5da2e8),
+            uint32_t old = WIN32(SetWindowLongA,
                                     self->hwnd, 0xfffffffcu, AT_WndProc_Dispatch);
             self->oldProc = old;
         } else {

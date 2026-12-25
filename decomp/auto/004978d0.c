@@ -50,7 +50,7 @@ GAME_FN(0x4978d0, THISCALL, uint32_t, Rect_AdjustSource,
         uint32_t height = FIELD(uint32_t, self, 0x74) - FIELD(uint32_t, self, 0x6c);
 
         FIELD(uint8_t, self, 0x89) = 1;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+        WIN32(SetRect,
                  (uint32_t)(self + 0x78), arg2, arg3,
                  arg2 + width, arg3 + height);
 
@@ -88,7 +88,7 @@ GAME_FN(0x4978d0, THISCALL, uint32_t, Rect_AdjustSource,
         uint32_t right = arg2 + FIELD(uint32_t, arg5, 0x0);
 
         FIELD(uint8_t, self, 0x89) = 0;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+        WIN32(SetRect,
                  (uint32_t)(self + 0x78), arg2, arg3, right, bottom);
 
         uint32_t rectLeft0 = FIELD(uint32_t, self, 0x78);

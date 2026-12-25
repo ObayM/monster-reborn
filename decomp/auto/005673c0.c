@@ -21,7 +21,7 @@ GAME_FN(0x5673c0, THISCALL, uint32_t, WindowHandlers_Dispatch, (uint8_t *self, u
     }
     CALL(CriticalSection_Leave, cs);
     if (prevProc != 0) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da2b0), prevProc, hwnd, msg, wparam, lparam);
+        return WIN32(CallWindowProcA, prevProc, hwnd, msg, wparam, lparam);
     }
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da2c4), hwnd, msg, wparam, lparam);
+    return WIN32(DefWindowProcA, hwnd, msg, wparam, lparam);
 }

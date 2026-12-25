@@ -12,8 +12,8 @@ GAME_FN(0x5c5d7c, CDECLCALL, uint32_t, CRT_EndThread, (void)) {
     }
     uint32_t h = FIELD(uint32_t, p, 4);
     if (h != 0xffffffff) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h);
+        WIN32(CloseHandle, h);
     }
     CALL(CrtFreeThreadData_5c6e1a, p);
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da148), 0);
+    return WIN32(ExitThread, 0);
 }

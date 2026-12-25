@@ -23,8 +23,8 @@ GAME_FN(0x5cd55c, CDECLCALL, int32_t, CRT_write, (uint32_t fd, char *buf, uint32
     {
         uint32_t entry = *(uint32_t *)tblSlot + off;
         if (!(*(uint8_t *)(entry + 4) & 0x80)) {
-            if (!CALL_STD(GAME_VAR(uint32_t, 0x5da06c), *(uint32_t *)entry, buf, count, &written, 0)) {
-                err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+            if (!WIN32(WriteFile, *(uint32_t *)entry, buf, count, &written, 0)) {
+                err = WIN32(GetLastError);
             } else {
                 err = 0;
                 writtenTotal = written;
@@ -48,8 +48,8 @@ GAME_FN(0x5cd55c, CDECLCALL, int32_t, CRT_write, (uint32_t fd, char *buf, uint32
                 }
                 len = (uint32_t)(p - outbuf);
                 handle = *(uint32_t *)(*(uint32_t *)tblSlot + off);
-                if (!CALL_STD(GAME_VAR(uint32_t, 0x5da06c), handle, outbuf, len, &written, 0)) {
-                    err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+                if (!WIN32(WriteFile, handle, outbuf, len, &written, 0)) {
+                    err = WIN32(GetLastError);
                     break;
                 }
                 writtenTotal += written;

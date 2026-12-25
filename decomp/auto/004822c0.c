@@ -13,7 +13,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
         CALL(RefString_Release, obj + 4, 0);
     }
 
-    node[0] = 0x5dbb3c;
+    node[0] = STR(0x5dbb3c, "@-H");
     node[1] = obj;
     node[2] = nodeAddr;
     node[3] = nodeAddr;
@@ -22,7 +22,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
 
     FIELD(uint32_t, node[1], 0) = p5;
 
-    t[0] = 0x5dbb3c;
+    t[0] = STR(0x5dbb3c, "@-H");
     p5 = (uint32_t)(uintptr_t)t;
     if (node[2] != 0) {
         t[2] = nodeAddr;
@@ -36,7 +36,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
     t[1] = node[1];
     CALL(sub_482b60, self + 0x10, t[0], t[1], t[2], t[3]);
 
-    node[0] = 0x5dbb3c;
+    node[0] = STR(0x5dbb3c, "@-H");
     if (node[2] != 0) {
         if (node[2] == nodeAddr) {
             uint32_t o = node[1];

@@ -7,12 +7,12 @@ GAME_FN(0x5cc618, CDECLCALL, int32_t, ExceptHandler_5cc618, (uint32_t param_1, u
                                            FIELD(uint32_t, ptd, 0x50));
 
     if (ctx == NULL) {
-        return (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da0cc), param_2);
+        return (int32_t)WIN32(UnhandledExceptionFilter, param_2);
     }
 
     uint32_t handler = ctx[2];
     if (handler == 0) {
-        return (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da0cc), param_2);
+        return (int32_t)WIN32(UnhandledExceptionFilter, param_2);
     }
 
     if (handler == 5) {

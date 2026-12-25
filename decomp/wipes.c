@@ -30,7 +30,7 @@ static uint32_t draw(const struct wipe *p, int x, int y, const struct rect *part
 static void piece(const struct wipe *p, int left, int top, int w, int h, int x, int y, const struct size *size)
 {
     struct rect r;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), &r, left, top, left + w, top + h);
+    WIN32(SetRect, &r, left, top, left + w, top + h);
     draw(p, p->x + x, p->y + y, &r, size);
 }
 
@@ -410,10 +410,10 @@ GAME_FN(0x557900, CDECLCALL, uint32_t, Wipe_Mosaic, (uint32_t dst, uint32_t src,
     CALL_THIS(METHOD(src, 0x38), src, &w, &h);
     draw(&p, x, y, NULL, NULL);
     struct rect all, seen;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), &all, x, y, x + w, y + h);
+    WIN32(SetRect, &all, x, y, x + w, y + h);
     int size = (0xff - t >> 2) + 1;
     if (!clip) return CALL_THIS(METHOD(dst, 0x30), dst, size, &all);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2f4), &seen, &all, clip);
+    WIN32(IntersectRect, &seen, &all, clip);
     return CALL_THIS(METHOD(dst, 0x30), dst, size, &seen);
 }
 
@@ -428,7 +428,7 @@ GAME_FN(0x557b00, CDECLCALL, uint32_t, Wipe_WholeAndMark, (uint32_t dst, uint32_
     draw(&p, x, y, NULL, NULL);
     struct rect all = { x, y, x + w, y + h }, seen;
     if (!clip) return CALL_THIS(METHOD(dst, 0x34), dst, &all);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2f4), &seen, &all, clip);
+    WIN32(IntersectRect, &seen, &all, clip);
     return CALL_THIS(METHOD(dst, 0x34), dst, &seen);
 }
 

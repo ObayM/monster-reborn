@@ -18,5 +18,5 @@ GAME_FN(0x540e80, THISCALL, void, sub_540e80, (uint32_t *self)) {
     self[6] = 0;
     self[7] = 0;
     self[8] = 0;
-    self[0] = 0x5dc838;
+    self[0] = STR(0x5dc838, "$<\\");
 }

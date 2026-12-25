@@ -10,7 +10,7 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
 
     FIELD(uint32_t, base, 0) = 0x5dbea4;
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
-    FIELD(uint32_t, base + off, 0x10) = 0x5dbe58;
+    FIELD(uint32_t, base + off, 0x10) = STR(0x5dbe58, " \nI");
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
     FIELD(uint32_t, base + off, 0xc) = (uint32_t)(off - 0x5c);
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);

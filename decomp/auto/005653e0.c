@@ -6,11 +6,11 @@ GAME_FN(0x5653e0, THISCALL, int32_t, Timer_GetElapsed, (uint8_t *self)) {
         return FIELD(int32_t, self, 8) - FIELD(int32_t, self, 4);
     }
     if (GAME_VAR(uint8_t, Timer_UsesWinmm) != 0) {
-        uint32_t t = CALL_STD(GAME_VAR(uint32_t, 0x5da330));
+        uint32_t t = WIN32(timeGetTime);
         return (int32_t)(t - FIELD(uint32_t, self, 4));
     }
     {
-        uint32_t t = CALL_STD(GAME_VAR(uint32_t, 0x5da1e8));
+        uint32_t t = WIN32(GetTickCount);
         return (int32_t)(t - FIELD(uint32_t, self, 4));
     }
 }

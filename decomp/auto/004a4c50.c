@@ -47,14 +47,14 @@ GAME_FN(0x4a4c50, THISCALL, uint32_t, Surface_CreateDIB, (GdiSurface *self, int3
     bmi.biBitCount = (uint16_t)bitCount;
     bmi.biCompression = 0;
 
-    hdc = CALL_STD(GAME_VAR(uint32_t, 0x5da274), 0);
+    hdc = WIN32(GetDC, 0);
     if (hdc == 0) {
         return 1;
     }
 
-    hbmp = CALL_STD(GAME_VAR(uint32_t, 0x5da040), hdc, (uint32_t)&bmi, 0, (uint32_t)&self->bits, 0, 0);
+    hbmp = WIN32(CreateDIBSection, hdc, (uint32_t)&bmi, 0, (uint32_t)&self->bits, 0, 0);
     self->bitmap = (void *)hbmp;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da270), 0, hdc);
+    WIN32(ReleaseDC, 0, hdc);
     if (self->bitmap == NULL) {
         return 1;
     }
@@ -62,8 +62,8 @@ GAME_FN(0x4a4c50, THISCALL, uint32_t, Surface_CreateDIB, (GdiSurface *self, int3
     self->width = width;
     self->height = height;
     self->bitCount = bitCount;
-    memdc = CALL_STD(GAME_VAR(uint32_t, 0x5da044), 0);
+    memdc = WIN32(CreateCompatibleDC, 0);
     self->memDC = (void *)memdc;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da048), memdc, (uint32_t)self->bitmap);
+    WIN32(SelectObject, memdc, (uint32_t)self->bitmap);
     return 0;
 }

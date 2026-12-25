@@ -28,7 +28,7 @@ GAME_FN(0x45e250, THISCALL, uint8_t *, sub_45e250, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xc) = 0xf00;
 
     a = CALL(String_Construct, s1, (const char *)0x5ebee8, &pad1);
-    b = CALL(String_Construct, s2, (const char *)0x5eb5e0, &pad2);
+    b = CALL(String_Construct, s2, (const char *)STR(0x5eb5e0, "Mege/y/"), &pad2);
     CALL(StrCopyAppend_40eed0, buf, b, a);
     CALL_THIS(((uint32_t *)FIELD(uint32_t, sub, 0))[0], sub, buf[0], buf[1], buf[2], buf[3]);
 

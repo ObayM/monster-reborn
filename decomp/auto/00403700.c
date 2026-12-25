@@ -12,7 +12,7 @@ GAME_FN(0x403700, CDECLCALL, void, sub_403700, (uint32_t param_1)) {
         GAME_VAR(uint32_t, 0x5eb558) = v;
         obj = CALL(new_54a1d0, 0xbc);
         if (obj != 0) {
-            uint32_t r = CALL(sub_4166f0, obj, (uint32_t)0x5eb578, 0x10000041, 1);
+            uint32_t r = CALL(sub_4166f0, obj, (uint32_t)STR(0x5eb578, "bust_up/reaction05.txt"), 0x10000041, 1);
             CALL(sub_44bad0, r);
             return;
         }

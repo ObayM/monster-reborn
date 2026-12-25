@@ -5,7 +5,7 @@ GAME_FN(0x401c70, CDECLCALL, uint32_t, AnsiToWide_401c70, (uint16_t *dst, const 
         return 0x80070057u;
     }
 
-    uint32_t result = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4),
+    uint32_t result = WIN32(MultiByteToWideChar,
                                0u, 0u, src, 0xffffffffu, dst, (uint32_t)dstCount);
 
     dst[dstCount - 1] = 0;

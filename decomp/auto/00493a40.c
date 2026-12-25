@@ -16,7 +16,7 @@ GAME_FN(0x493a40, THISCALL, uint32_t, sub_493a40, (uint8_t *self)) {
         return 1;
     }
     while (*(volatile uint8_t *)(self + 0x84) == 0 && *(volatile int32_t *)(self + 0x88) < 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1ec), 100);
+        WIN32(Sleep, 100);
     }
     return 0;
 }

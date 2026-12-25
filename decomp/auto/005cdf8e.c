@@ -14,7 +14,7 @@ GAME_FN(0x5cdf8e, CDECLCALL, int32_t, CRT_FreeOsfhnd, (uint32_t fh)) {
                 else if (fh == 1) h = 0xfffffff5;
                 else if (fh == 2) h = 0xfffffff4;
                 else doit = 0;
-                if (doit) CALL_STD(GAME_VAR(uint32_t, 0x5da0b0), h, 0);
+                if (doit) WIN32(SetStdHandle, h, 0);
             }
             base = GAME_VAR(uint32_t, 0xa585c0 + idx * 4);
             FIELD(uint32_t, base + off, 0) = 0xffffffff;

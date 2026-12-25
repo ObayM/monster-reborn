@@ -22,7 +22,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) 
         name = 0x5da40c;
     }
 
-    deleted = CALL_STD(GAME_VAR(uint32_t, 0x5da0e8), name);
+    deleted = WIN32(DeleteFileA, name);
 
     str = *(uint32_t *)(frame + 4);
     if (str != 0) {

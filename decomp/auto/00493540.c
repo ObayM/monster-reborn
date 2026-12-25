@@ -7,8 +7,8 @@ GAME_FN(0x493540, THISCALL, uint32_t, Stream_Read_493540, (uint8_t *self, void *
     uint32_t n = (avail < requested) ? avail : requested;
     uint32_t handle = FIELD(uint32_t, self, -0x34);
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da198), handle, buffer, n, &requested, 0) == 0) {
-        (void)CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+    if (WIN32(ReadFile, handle, buffer, n, &requested, 0) == 0) {
+        (void)WIN32(GetLastError);
         return 0;
     }
     {

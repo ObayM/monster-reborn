@@ -7,7 +7,7 @@ GAME_FN(0x5cc8a1, CDECLCALL, uint32_t, _setargv_5cc8a1, (void)) {
     if (GAME_VAR(uint32_t, 0xa59704) == 0) {
         CALL(sub_5c570f);
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da094), 0, 0xa53b60, 0x104);
+    WIN32(GetModuleFileNameA, 0, 0xa53b60, 0x104);
     str = GAME_VAR(uint32_t, 0xa59710);
     GAME_VAR(uint32_t, 0xa539c0) = 0xa53b60;
     if (*(char *)str == 0) {

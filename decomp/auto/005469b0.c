@@ -8,7 +8,7 @@ GAME_FN(0x5469b0, THISCALL, uint32_t, DrawFile_5469b0, (uint8_t *self, uint32_t 
     uint32_t bitmap = FIELD(uint32_t, self, 8), pic = FIELD(uint32_t, self, 0x10);
     if (bitmap) {
         uint32_t tall = FIELD(uint32_t, bitmap, 8), wide = FIELD(uint32_t, bitmap, 4);
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da01c), dc, 0, 0, wide, tall, 0, 0, 0, tall, FIELD(uint32_t, self, 0xc), bitmap, 0) == 0;
+        return WIN32(SetDIBitsToDevice, dc, 0, 0, wide, tall, 0, 0, 0, tall, FIELD(uint32_t, self, 0xc), bitmap, 0) == 0;
     }
     if (pic) {
         int wide, tall;
@@ -27,11 +27,11 @@ GAME_FN(0x5469b0, THISCALL, uint32_t, DrawFile_5469b0, (uint8_t *self, uint32_t 
     uint32_t data = CALL_THIS(VIRTUAL(file, 0x2c), file);
     guest_shift(24);
     if (CALL_STD(FIELD(uint32_t, self, 0x20), data, size, 1, info, bits, 0, 0)) { CALL_THIS(VIRTUAL(self, 0x10), self); return 1; }
-    uint32_t lock = GAME_VAR(uint32_t, 0x5da088);
+    uint32_t lock = IMPORT(LocalLock);
     uint32_t header = CALL_STD(lock, *info), pixels = CALL_STD(lock, *bits);
-    uint32_t drawn = CALL_STD(GAME_VAR(uint32_t, 0x5da01c), dc, 0, 0, w, h, 0, 0, 0, h, pixels, header, 0);
+    uint32_t drawn = WIN32(SetDIBitsToDevice, dc, 0, 0, w, h, 0, 0, 0, h, pixels, header, 0);
     if (!drawn) CALL_THIS(VIRTUAL(self, 0x10), self);
-    uint32_t unlock = GAME_VAR(uint32_t, 0x5da084);
+    uint32_t unlock = IMPORT(LocalUnlock);
     CALL_STD(unlock, *info);
     CALL_STD(unlock, *bits);
     CALL_THIS(VIRTUAL(self, 0x28), self);

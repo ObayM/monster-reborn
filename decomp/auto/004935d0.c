@@ -10,5 +10,5 @@ GAME_FN(0x4935d0, THISCALL, uint32_t, Stream_Seek, (uint8_t *self, uint32_t dist
         return 0xffffffff;
     }
     *(uint32_t *)(self - 0x10) = *(uint32_t *)(self - 0x10) - distance;
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da19c), *(uint32_t *)(self - 0x34), distance, 0, 1);
+    return WIN32(SetFilePointer, *(uint32_t *)(self - 0x34), distance, 0, 1);
 }

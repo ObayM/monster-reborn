@@ -7,7 +7,7 @@ GAME_FN(0x5c9813, CDECLCALL, uint32_t, InitLocaleInfo_5c9813, (void)) {
 
     GAME_VAR(uint32_t, 0xa53a3c) = (len == 3);
 
-    result = CALL_STD(GAME_VAR(uint32_t, 0x5da104), (uint32_t)0x5c984a, 1u);
+    result = WIN32(EnumSystemLocalesA, (uint32_t)0x5c984a, 1u);
 
     if ((GAME_VAR(uint8_t, 0xa53a50) & 4u) == 0) {
         GAME_VAR(uint32_t, 0xa53a50) = 0;

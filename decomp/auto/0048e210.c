@@ -109,13 +109,13 @@ GAME_FN(0x48e210, THISCALL, void, Stage_LoadOrFinish, (uint32_t self, uint32_t p
         *(uint8_t *)str_buf = (uint8_t)param_2;
 
         CALL(RefString_Release, (uint32_t)str_buf, 0);
-        CALL(String_AssignN, (uint32_t)str_buf, 0x5ec89c, __builtin_strlen((char *)0x5ec89c));
+        CALL(String_AssignN, (uint32_t)str_buf, STR(0x5ec89c, "Mege/y/file/tutorial"), __builtin_strlen((char *)STR(0x5ec89c, "Mege/y/file/tutorial")));
 
         dl = (uint8_t)(FIELD(uint8_t, self, 0x10) + 0x31);
         ch = (param_2 & 0xffffff00u) | (uint32_t)dl;
         CALL(StdString_AppendFill, (uint32_t)str_buf, 1, ch);
 
-        CALL(String_AppendN, (uint32_t)str_buf, 0x5ebaf8, __builtin_strlen((char *)0x5ebaf8));
+        CALL(String_AppendN, (uint32_t)str_buf, STR(0x5ebaf8, ".ydr"), __builtin_strlen((char *)STR(0x5ebaf8, ".ydr")));
 
         data = FIELD(uint32_t, (uint32_t)str_buf, 4);
         if (data == 0) {

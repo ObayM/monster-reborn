@@ -63,7 +63,7 @@ GAME_FN(0x466b10, THISCALL, void, MegeList_Init, (uint32_t *self, uint32_t param
     }
     GAME_VAR(uint32_t *, 0x5f2ff4) = q;
 
-    AssignPath_466b10(buf, param, (const char *)0x5eb89c);
+    AssignPath_466b10(buf, param, (const char *)STR(0x5eb89c, "Mege/card/list_card.txt"));
     g8 = GAME_VAR(uint32_t *, 0x5f2ff8);
     v0 = *(uint32_t *)(buf + 0);
     v1 = *(uint32_t *)(buf + 4);
@@ -71,7 +71,7 @@ GAME_FN(0x466b10, THISCALL, void, MegeList_Init, (uint32_t *self, uint32_t param
     v3 = *(uint32_t *)(buf + 12);
     CALL_THIS(((uint32_t *)*g8)[0], g8, v0, v1, v2, v3);
 
-    AssignPath_466b10(buf, param, (const char *)0x5eb884);
+    AssignPath_466b10(buf, param, (const char *)STR(0x5eb884, "Mege/mini/list_card.txt"));
     g4 = GAME_VAR(uint32_t *, 0x5f2ff4);
     v0 = *(uint32_t *)(buf + 0);
     v1 = *(uint32_t *)(buf + 4);

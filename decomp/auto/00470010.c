@@ -46,12 +46,12 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
 
 #define NAMES(a, b, c, d) do { ASSIGN(frame, a); ASSIGN(yes, b); ASSIGN(no, c); ASSIGN(sound, d); } while (0)
     switch (kind) {
-    case 0: NAMES(0x5ebea4, 0x5ec62c, 0x5ec60c, 0x5ec5f4); break;
-    case 1: NAMES(0x5ebeb8, 0x5ec5d8, 0x5ec5b8, 0x5ec4c0); break;
-    case 2: NAMES(0x5ebecc, 0x5ec5a0, 0x5ec584, 0x5ec568); break;
+    case 0: NAMES(STR(0x5ebea4, "deck_c/import.txt"), STR(0x5ec62c, "deck_c/dlg_import_Ok_?.txt"), STR(0x5ec60c, "deck_c/dlg_import_Cancel_?.txt"), STR(0x5ec5f4, "deck_c/bar_import.txt")); break;
+    case 1: NAMES(STR(0x5ebeb8, "deck_c/export.txt"), STR(0x5ec5d8, "deck_c/dlg_export_Ok_?.txt"), STR(0x5ec5b8, "deck_c/dlg_export_Cancel_?.txt"), STR(0x5ec4c0, "deck_c/bar_export.txt")); break;
+    case 2: NAMES(STR(0x5ebecc, "deck_c/overwrite.txt"), STR(0x5ec5a0, "deck_c/dlg_ow_Ok.txt"), STR(0x5ec584, "deck_c/dlg_ow_Cancel.txt"), STR(0x5ec568, "deck_c/bar_overwrite.txt")); break;
     case 3:
-    case 5: NAMES(0x5ec550, 0x5ec530, 0x5ec510, 0x5ec5f4); break;
-    case 4: NAMES(0x5ec4f8, 0x5ec4d8, 0x5ec510, 0x5ec4c0); break;
+    case 5: NAMES(STR(0x5ec550, "deck_c/replay_load.txt"), STR(0x5ec530, "deck_c/dlg_replay_load_?.txt"), STR(0x5ec510, "deck_c/dlg_replay_cancel_?.txt"), STR(0x5ec5f4, "deck_c/bar_import.txt")); break;
+    case 4: NAMES(STR(0x5ec4f8, "deck_c/replay_save.txt"), STR(0x5ec4d8, "deck_c/dlg_replay_save_?.txt"), STR(0x5ec510, "deck_c/dlg_replay_cancel_?.txt"), STR(0x5ec4c0, "deck_c/bar_export.txt")); break;
     }
 
     FIELD(uint32_t, self, 0x260) = kind;
@@ -59,7 +59,7 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     {
         uint32_t name[4], folder[4], path[4];
         uint32_t tail = CALL(String_Construct, name, TEXT(frame[1]), &alloc[1]);
-        uint32_t head = CALL(String_Construct, folder, 0x5eb5e0, &alloc[0]);
+        uint32_t head = CALL(String_Construct, folder, STR(0x5eb5e0, "Mege/y/"), &alloc[0]);
         CALL(StrCopyAppend_40eed0, path, head, tail);
         CALL_THIS(VIRTUAL(back, 0), back, path[0], path[1], path[2], path[3]);
         TIDY(folder, 1);
@@ -133,8 +133,8 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     } else {
         uint32_t found[4], key[4], section[4];
         BEGIN_STRING(found, alloc[0]);
-        CALL(String_Construct, key, 0x5eb728, &alloc[0]);
-        CALL(String_Construct, section, 0x5eb720, &alloc[1]);
+        CALL(String_Construct, key, STR(0x5eb728, "CommonDir"), &alloc[0]);
+        CALL(String_Construct, section, STR(0x5eb720, "system"), &alloc[1]);
         uint32_t config = CALL(sub_470e30);
         CALL(Registry_QueryString, config, section[0], section[1], section[2], section[3], key[0], key[1], key[2], key[3], found, 0x100);
         COPY(heading, found);
@@ -166,7 +166,7 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     uint32_t line[4], all[4];
     BEGIN_STRING(line, alloc[0]);
     BEGIN_STRING(all, alloc[0]);
-    fill(all, (const char *)0x5ec4a8);
+    fill(all, (const char *)STR(0x5ec4a8, "<FONT color=\"#ffc600\">"));
     FIELD(uint32_t, self, 0x2b8) = 0x101010;
     while (!CALL(sub_4a5540, reader, line)) {
         uint32_t cur[4];
@@ -205,7 +205,7 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
             COPY(copy, cur);
             uint32_t made = CALL(sub_470e40, self, copy[0], copy[1], copy[2], copy[3]);
             CALL(Vector_InsertN_43c2d0, self + 0x274, FIELD(uint32_t, self, 0x27c), 1, &made);
-            uint32_t sum = CALL(String_ConcatCStr_404300, joined, cur, 0x5eb5d8);
+            uint32_t sum = CALL(String_ConcatCStr_404300, joined, cur, STR(0x5eb5d8, "<BR>"));
             CALL(String_AppendSub, all, sum, 0, GAME_VAR(uint32_t, 0x5da354));
             TIDY(joined, 1);
         }
@@ -213,7 +213,7 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     }
 
     {
-        const char *end = (const char *)0x5ebe8c;
+        const char *end = (const char *)STR(0x5ebe8c, "<HR>");
         uint32_t n = __builtin_strlen(end);
         if (GAME_VAR(uint32_t, 0x5da354) - all[2] <= n) CALL(Xlen_5c1ad6);
         if (n) {

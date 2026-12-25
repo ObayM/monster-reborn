@@ -56,7 +56,7 @@ static uint32_t decode(uint8_t *self, uint32_t decoder, uint32_t *file)
 GAME_FN(0x4aabc0, THISCALL, uint32_t, Surface_Load, (uint8_t *self, uint32_t name0, uint32_t name1, uint32_t name2, uint32_t name3, uint32_t unused))
 {
     uint32_t name[4] = { name0, name1, name2, name3 }, ending[4] = { 0 }, made[4], error;
-    if (!CALL(String_CompareCStr, name, 0x5eca34)) {
+    if (!CALL(String_CompareCStr, name, STR(0x5eca34, "#notdefined#"))) {
         CALL(RefString_Release, name, 1);
         return 0;
     }

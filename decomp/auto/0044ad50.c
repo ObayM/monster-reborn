@@ -47,7 +47,7 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
         } else {
             stream_decode_44ad50(self, buf4, 4);
         }
-        if (!magic_equal_44ad50((const uint8_t *)0x5db080, buf4)) {
+        if (!magic_equal_44ad50((const uint8_t *)STR(0x5db080, "YGR"), buf4)) {
             return 1;
         }
         buf8.b[0] = 1;
@@ -65,9 +65,9 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
         }
     } else {
         if (FIELD(uint8_t, self, 0x28) == 0) {
-            stream_direct_44ad50(self, (uint8_t *)0x5db080, 4);
+            stream_direct_44ad50(self, (uint8_t *)STR(0x5db080, "YGR"), 4);
         } else {
-            stream_decode_44ad50(self, (uint8_t *)0x5db080, 4);
+            stream_decode_44ad50(self, (uint8_t *)STR(0x5db080, "YGR"), 4);
         }
         key = GAME_VAR(uint32_t, 0x5f32f0);
         if (FIELD(uint8_t, self, 0x28) == 0) {

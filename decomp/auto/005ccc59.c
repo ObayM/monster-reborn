@@ -29,8 +29,8 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport, (uint32_t code)) {
     if (mode == 1 || (mode == 0 && GAME_VAR(uint32_t, 0x5f0ee4) == 1)) {
         text = *(const char **)(0x5f1f54 + idx * 8);
         len = CALL(strlen_5c6070, (uint32_t)text);
-        handle = CALL_STD(GAME_VAR(uint32_t, 0x5da0d4), 0xfffffff4u);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da06c), handle, (uint32_t)text, len, (uint32_t)&code, 0);
+        handle = WIN32(GetStdHandle, 0xfffffff4u);
+        WIN32(WriteFile, handle, (uint32_t)text, len, (uint32_t)&code, 0);
         return;
     }
 
@@ -38,8 +38,8 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport, (uint32_t code)) {
         return;
     }
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da094), 0, (uint32_t)path, 0x104) == 0) {
-        CALL(strcpy_5c91b0, (uint32_t)path, 0x5de894);
+    if (WIN32(GetModuleFileNameA, 0, (uint32_t)path, 0x104) == 0) {
+        CALL(strcpy_5c91b0, (uint32_t)path, STR(0x5de894, "<program name unknown>"));
     }
 
     prog = path;
@@ -47,12 +47,12 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport, (uint32_t code)) {
     if (len + 1 > 0x3c) {
         len = CALL(strlen_5c6070, (uint32_t)path);
         prog = path + len - 0x3b;
-        CALL(strncpy_5c3700, (uint32_t)prog, 0x5de890, 3);
+        CALL(strncpy_5c3700, (uint32_t)prog, STR(0x5de890, "..."), 3);
     }
 
-    CALL(strcpy_5c91b0, (uint32_t)msg, 0x5de874);
+    CALL(strcpy_5c91b0, (uint32_t)msg, STR(0x5de874, "Runtime Error!\n\nProgram: "));
     CALL(strcat_5c91c0, (uint32_t)msg, (uint32_t)prog);
     CALL(strcat_5c91c0, (uint32_t)msg, 0x5de870);
     CALL(strcat_5c91c0, (uint32_t)msg, (uint32_t)*(const char **)(0x5f1f54 + idx * 8));
-    CALL(ShowMessageBox_5ce62f, (uint32_t)msg, 0x5de848, 0x12010);
+    CALL(ShowMessageBox_5ce62f, (uint32_t)msg, STR(0x5de848, "Microsoft Visual C++ Runtime Library"), 0x12010);
 }

@@ -13,13 +13,13 @@ static int is_first_half_5cf81b(const uint8_t *ranges, const uint8_t *text)
 GAME_FN(0x5cf81b, CDECLCALL, int, crtCompareStringA_5cf81b, (uint32_t locale, uint32_t flags, const uint8_t *a, int a_length, const uint8_t *b, int b_length, uint32_t codepage)) {
     int *mode = &GAME_VAR(int, 0xa53cac);
     if (*mode == 0) {
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da09c), 0, 0, 0x5dde70, 1, 0x5dde70, 1)) *mode = 1;
-        else if (CALL_STD(GAME_VAR(uint32_t, 0x5da0a0), 0, 0, 0x5f3298, 1, 0x5f3298, 1)) *mode = 2;
+        if (WIN32(CompareStringW, 0, 0, 0x5dde70, 1, 0x5dde70, 1)) *mode = 1;
+        else if (WIN32(CompareStringA, 0, 0, 0x5f3298, 1, 0x5f3298, 1)) *mode = 2;
         else return 0;
     }
     if (a_length > 0) a_length = CALL(strnlen_5cfa98, a, a_length);
     if (b_length > 0) b_length = CALL(strnlen_5cfa98, b, b_length);
-    if (*mode == 2) return CALL_STD(GAME_VAR(uint32_t, 0x5da0a0), locale, flags, a, a_length, b, b_length);
+    if (*mode == 2) return WIN32(CompareStringA, locale, flags, a, a_length, b, b_length);
     if (*mode != 1) return 0;
     if (codepage == 0) codepage = GAME_VAR(uint32_t, 0xa539ec);
 
@@ -29,7 +29,7 @@ GAME_FN(0x5cf81b, CDECLCALL, int, crtCompareStringA_5cf81b, (uint32_t locale, ui
         if (a_length > 1) return 3;
         /* one single byte against nothing: half a character counts as nothing */
         struct { uint32_t max_size; uint8_t unknown[2], ranges[12]; } info;
-        if (!CALL_STD(GAME_VAR(uint32_t, 0x5da160), codepage, &info)) return 0;
+        if (!WIN32(GetCPInfo, codepage, &info)) return 0;
         if (a_length > 0) return info.max_size >= 2 && is_first_half_5cf81b(info.ranges, a) ? 2 : 3;
         if (b_length > 0) return info.max_size >= 2 && is_first_half_5cf81b(info.ranges, b) ? 2 : 1;
     }
@@ -43,5 +43,5 @@ GAME_FN(0x5cf81b, CDECLCALL, int, crtCompareStringA_5cf81b, (uint32_t locale, ui
     if (!b_wide) return 0;
     uint16_t *wide_b = __builtin_alloca((b_wide * 2 + 3) & ~3);
     if (!CALL_STD(GAME_VAR(uint32_t, to_wide), codepage, 1, b, b_length, wide_b, b_wide)) return 0;
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da09c), locale, flags, wide_a, a_wide, wide_b, b_wide);
+    return WIN32(CompareStringW, locale, flags, wide_a, a_wide, wide_b, b_wide);
 }

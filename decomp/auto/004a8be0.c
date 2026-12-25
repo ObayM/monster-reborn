@@ -9,7 +9,7 @@ GAME_FN(0x4a8be0, THISCALL, uint32_t, sub_4a8be0, (uint8_t *self)) {
         return 1;
     }
     if (FIELD(uint8_t, self, 0x1d) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1ec), 0x1f4);
+        WIN32(Sleep, 0x1f4);
     }
     CALL(Display_CachePixelDepth);
     {

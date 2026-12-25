@@ -47,8 +47,8 @@ static void StrAssign_4120c0(uint32_t s, const char *src) {
 }
 
 GAME_FN(0x4120c0, STDCALL, uint32_t, AppInit_SetWindowStrings, (uint32_t self)) {
-    StrAssign_4120c0(self, (const char *)0x5eb6a4);
-    StrAssign_4120c0(self + 0x10, (const char *)0x5eb7a8);
+    StrAssign_4120c0(self, (const char *)STR(0x5eb6a4, "Yu-Gi-Oh! Yugi Chaos Reborn"));
+    StrAssign_4120c0(self + 0x10, (const char *)STR(0x5eb7a8, "YUGIOHAPPLICATION"));
     FIELD(uint32_t, self, 0x20) = 800;
     FIELD(uint32_t, self, 0x24) = 600;
     FIELD(uint32_t, self, 0x28) = 0xca0000;

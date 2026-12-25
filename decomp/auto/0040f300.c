@@ -33,7 +33,7 @@ GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
     DStr_40f300 o;
     uint32_t i;
     uint32_t n = 0;
-    const char *base = (const char *)0x5eb638;
+    const char *base = (const char *)STR(0x5eb638, "Audio/");
     uint8_t rc;
 
     o.c = (char)idx;

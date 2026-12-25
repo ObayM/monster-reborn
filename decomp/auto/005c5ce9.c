@@ -2,7 +2,7 @@
 
 /* CRT thread start routine: stores the thread data in TLS, runs the user thread function, then exits the thread */
 GAME_FN(0x5c5ce9, STDCALL, uint32_t, CrtThreadStart_5c5ce9, (void *ptd)) {
-    if (!CALL_STD(GAME_VAR(uint32_t, 0x5da14c), GAME_VAR(uint32_t, 0x5f0fc0), ptd)) {
+    if (!WIN32(TlsSetValue, GAME_VAR(uint32_t, 0x5f0fc0), ptd)) {
         CALL(amsg_exit, 0x10);
     }
     if (GAME_VAR(uint32_t, 0x5f0c5c) != 0) {

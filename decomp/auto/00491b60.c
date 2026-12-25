@@ -35,7 +35,7 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)
         {
             /* original passes &[ebp-0x18] on the guest stack; esp after prologue is ebp-0x28 */
             uint8_t *slot = (uint8_t *)guest_frame() + 0x10;
-            *(volatile uint32_t *)slot = 0x5ec8f8u;
+            *(volatile uint32_t *)slot = STR(0x5ec8f8, "InitDirectShow Failed");
             outptr = CALL(CxxThrowException_5c4fb9, (uint32_t)slot, 0x5e6b98u);
         }
     }

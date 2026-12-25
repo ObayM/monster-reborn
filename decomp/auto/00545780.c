@@ -16,7 +16,7 @@ GAME_FN(0x545780, THISCALL, void, Wait_545780, (struct pace *self))
         self->slept += passed;
         self->waited[self->n & 31] = passed;
         self->late = 0;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1ec), due - passed);
+        WIN32(Sleep, due - passed);
         self->last += due;
         return;
     }

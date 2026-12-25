@@ -9,9 +9,9 @@ GAME_FN(0x5cb3e6, CDECLCALL, int32_t, CRT_lseek, (uint32_t fd, int32_t offset, u
         FIELD(uint32_t, CALL(sub_5c8513), 0) = 9;
         return -1;
     }
-    pos = CALL_STD(GAME_VAR(uint32_t, 0x5da19c), h, offset, 0, origin);
+    pos = WIN32(SetFilePointer, h, offset, 0, origin);
     if (pos == 0xffffffff) {
-        err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        err = WIN32(GetLastError);
     } else {
         err = 0;
     }

@@ -100,7 +100,7 @@ GAME_FN(0x558c20, CDECLCALL, uint32_t, DrawPattern_558c20, (void *dstObj, void *
                         right = (int32_t)((uint32_t)tileWidth + (uint32_t)xc);
                         bottom = (int32_t)((uint32_t)ch + (uint32_t)yc);
 
-                        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+                        WIN32(SetRect,
                                  (void *)(frame + 0x18), xc, yc, right, bottom);
 
                         if (mode <= 3u) {

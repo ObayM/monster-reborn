@@ -13,12 +13,12 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
     GAME_VAR(int32_t, 0x5f1b98) = -1;
     GAME_VAR(int32_t, 0x5f1b88) = -1;
     GAME_VAR(int32_t, 0xa53a60) = 0;
-    str = (char *)CALL(Getenv_5cdcf1, 0x5de5ac);
+    str = (char *)CALL(Getenv_5cdcf1, STR(0x5de5ac, "TZ"));
 
     if (str == NULL) {
         int32_t v, bias;
         CALL(LeaveCriticalSectionByIndex_5c64cf, 0xc);
-        r = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da178), 0xa53a68);
+        r = (int32_t)WIN32(GetTimeZoneInformation, 0xa53a68);
         if (r == -1)
             return;
         v = GAME_VAR(int32_t, 0xa53a68) * 0x3c;
@@ -36,14 +36,14 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
             GAME_VAR(int32_t, 0x5f1af4) = 0;
             GAME_VAR(int32_t, 0x5f1af8) = 0;
         }
-        r = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), GAME_VAR(uint32_t, 0xa539ec), 0x220,
+        r = (int32_t)WIN32(WideCharToMultiByte, GAME_VAR(uint32_t, 0xa539ec), 0x220,
                               0xa53a6c, 0xffffffff, GAME_VAR(uint32_t, 0x5f1b7c), 0x3f, 0, &wflag);
         if (r != 0 && wflag == 0) {
             GAME_VAR(char *, 0x5f1b7c)[0x3f] = 0;
         } else {
             GAME_VAR(char *, 0x5f1b7c)[0] = 0;
         }
-        r = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), GAME_VAR(uint32_t, 0xa539ec), 0x220,
+        r = (int32_t)WIN32(WideCharToMultiByte, GAME_VAR(uint32_t, 0xa539ec), 0x220,
                               0xa53ac0, 0xffffffff, GAME_VAR(uint32_t, 0x5f1b80), 0x3f, 0, &wflag);
         if (r != 0 && wflag == 0) {
             GAME_VAR(char *, 0x5f1b80)[0x3f] = 0;

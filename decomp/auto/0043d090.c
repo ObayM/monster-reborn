@@ -36,8 +36,8 @@ GAME_FN(0x43d090, THISCALL, uint32_t *, sub_43d090, (uint32_t *self)) {
         }
         GAME_VAR(uint32_t *, 0x5f3024) = obj;
 
-        r1 = CALL(String_Construct, strA, (const char *)0x5eba20, empty1);
-        r2 = CALL(String_Construct, strB, (const char *)0x5eb5e0, empty2);
+        r1 = CALL(String_Construct, strA, (const char *)STR(0x5eba20, "duel/card/deck.txt"), empty1);
+        r2 = CALL(String_Construct, strB, (const char *)STR(0x5eb5e0, "Mege/y/"), empty2);
         CALL(StrCopyAppend_40eed0, arg, r2, r1);
         CALL_THIS(((uint32_t *)obj[0])[0], obj, arg[0], arg[1], arg[2], arg[3]);
         CALL(RefString_Release, strB, 1);

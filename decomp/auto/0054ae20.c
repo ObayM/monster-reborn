@@ -13,19 +13,19 @@ GAME_FN(0x54ae20, THISCALL, uint32_t, Mouse_GetClientPos, (uint8_t *self, int32_
 
     org[0] = 0;
     org[1] = 0;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)(void *)cur);
+    WIN32(GetCursorPos, (uint32_t)(void *)cur);
     if ((CALL(sub_494030) & 0xff) != 0) {
         *voutX = cur[0];
         *voutY = cur[1];
         return 0;
     }
     hwnd = CALL(sub_494020);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da28c), hwnd, (uint32_t)(void *)org);
+    WIN32(ClientToScreen, hwnd, (uint32_t)(void *)org);
     *voutX = cur[0] - org[0];
     *voutY = cur[1] - org[1];
     if (vself[8] == 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da29c), hwnd, (uint32_t)(void *)cur);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2fc), hwnd, (uint32_t)(void *)rc);
+        WIN32(ScreenToClient, hwnd, (uint32_t)(void *)cur);
+        WIN32(GetClientRect, hwnd, (uint32_t)(void *)rc);
         if (cur[0] < 0 || rc[2] <= cur[0] || cur[1] < 0 || rc[3] <= cur[1]) {
             vself[5] = 0;
             vself[4] = 0;

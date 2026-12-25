@@ -27,7 +27,7 @@ GAME_FN(0x4874c0, THISCALL, uint32_t, FusionEffect_Ctor, (uint8_t *self, uint16_
     FIELD(uint8_t, edi, 0x7c) = (uint8_t)(uintptr_t)edi;
     CALL(RefString_Release, edi + 0x7c, 0);
     FIELD(uint32_t, edi, 0x00) = 0x5da45c;
-    FIELD(uint32_t, self, 0x00) = 0x5dbd54;
+    FIELD(uint32_t, self, 0x00) = STR(0x5dbd54, "`vH");
 
     w = FIELD(uint16_t, card, 0);
     if ((w & 0x3e) == 0x16)
@@ -40,8 +40,8 @@ GAME_FN(0x4874c0, THISCALL, uint32_t, FusionEffect_Ctor, (uint8_t *self, uint16_
     FIELD(uint32_t, self, 0x20) = CALL(Slot_GetEntry, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
 
     slot2 = (uint32_t)(uintptr_t)card;
-    str1p = CALL(String_Construct, str1, (const char *)0x5ebd98, &slot1);
-    str2p = CALL(String_Construct, str2, (const char *)0x5eb5e0, &slot2);
+    str1p = CALL(String_Construct, str1, (const char *)STR(0x5ebd98, "duel/effect/fusion.txt"), &slot1);
+    str2p = CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), &slot2);
     CALL(StrCopyAppend_40eed0, tmp, str2p, str1p);
     {
         uint32_t *vt = (uint32_t *)(uintptr_t)FIELD(uint32_t, edi, 0x00);

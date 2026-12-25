@@ -42,8 +42,8 @@ GAME_FN(0x47c310, THISCALL, uint32_t *, sub_47c310, (uint32_t *self)) {
         }
         GAME_VAR(uint32_t *, 0x5f33ec) = p;
 
-        a = CALL(String_Construct, s1, (const char *)0x5eb7d4, alloc2);
-        b = CALL(String_Construct, s2, (const char *)0x5eb5e0, alloc3);
+        a = CALL(String_Construct, s1, (const char *)STR(0x5eb7d4, "duel/font/number.txt"), alloc2);
+        b = CALL(String_Construct, s2, (const char *)STR(0x5eb5e0, "Mege/y/"), alloc3);
         CALL(StrCopyAppend_40eed0, tmp, b, a);
 
         w0 = load_le32(tmp + 0);

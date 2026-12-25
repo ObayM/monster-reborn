@@ -16,8 +16,8 @@ GAME_FN(0x4a04c0, THISCALL, uint32_t, TransformRect_4a04c0,
         height = rect[3] - rect[1];
     }
 
-    uint32_t wScaled = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), width, arg6, 0x10000u);
-    uint32_t hScaled = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), height, arg6, 0x10000u);
+    uint32_t wScaled = WIN32(MulDiv, width, arg6, 0x10000u);
+    uint32_t hScaled = WIN32(MulDiv, height, arg6, 0x10000u);
 
     uint32_t offX;
     uint32_t offY;

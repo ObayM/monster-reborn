@@ -23,7 +23,7 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     CALL(RefString_Release, &a, 0);
 
     n = 0;
-    p = (const char *)0x5ec6f8;
+    p = (const char *)STR(0x5ec6f8, "list/");
     while (p[n] != 0) n++;
     if ((uint8_t)CALL(StrBuf_Reserve, &a, n, 1)) {
         for (i = 0; i < n; i++) a.ptr[i] = p[i];
@@ -48,7 +48,7 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     {
         const char *s = a.ptr ? a.ptr : (const char *)0x5da40c;
         uint32_t rb = CALL(String_Construct, b, s, frame + 0x58);
-        uint32_t rc = CALL(String_Construct, c, (const char *)0x5eb5e0, frame + 0x13);
+        uint32_t rc = CALL(String_Construct, c, (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
         CALL(StrCopyAppend_40eed0, d, rc, rb);
     }
     {

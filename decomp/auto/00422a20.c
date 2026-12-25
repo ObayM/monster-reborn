@@ -12,8 +12,8 @@ GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated, (void *target, void 
     if (sw == 0 || sh == 0) {
         return 0;
     }
-    w = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), out[0] - 1, sw, 0x10000);
-    h = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), out[1] - 1, sh, 0x10000);
+    w = (int32_t)WIN32(MulDiv, out[0] - 1, sw, 0x10000);
+    h = (int32_t)WIN32(MulDiv, out[1] - 1, sh, 0x10000);
     *(int32_t *)((uint8_t *)guest_frame() + 0x70) = h;
     if (w == 0 || h == 0) {
         return 0;

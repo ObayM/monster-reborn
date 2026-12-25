@@ -8,7 +8,7 @@ GAME_FN(0x492570, CDECLCALL, uint32_t, sub_492570, (void)) {
         return 0;
     }
     FIELD(uint32_t, p, 0x0) = 0x5dc058;
-    FIELD(uint32_t, p, 0x54) = 0x5dc034;
+    FIELD(uint32_t, p, 0x54) = STR(0x5dc034, "$<\\");
     FIELD(uint8_t, p, 0x4) = flag;
     FIELD(uint32_t, p, 0x8) = 0;
     FIELD(uint32_t, p, 0xc) = 0;

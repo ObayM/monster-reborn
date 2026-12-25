@@ -15,7 +15,7 @@ static void StrRelease_4a5160(uint32_t *f) {
 
 /* destructor: sets vtable, calls base cleanup, releases three ref-counted strings */
 GAME_FN(0x4a5160, THISCALL, void, sub_4a5160, (uint32_t *self)) {
-    self[0] = 0x5dc698;
+    self[0] = STR(0x5dc698, "@QJ");
     CALL(sub_4a54b0, self);
 
     StrRelease_4a5160(&self[0x11]);

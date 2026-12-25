@@ -40,12 +40,12 @@ GAME_FN(0x44f630, THISCALL, uint32_t *, sub_44f630, (uint32_t *self, uint32_t pa
 
         {
             uint32_t *o = GAME_VAR(uint32_t *, 0x5f2ff8);
-            CALL(String_Construct, s, (uint32_t)0x5eb89c, (uint32_t)&t2);
+            CALL(String_Construct, s, (uint32_t)STR(0x5eb89c, "Mege/card/list_card.txt"), (uint32_t)&t2);
             CALL_THIS(((uint32_t *)o[0])[0], o, s[0], s[1], s[2], s[3]);
         }
         {
             uint32_t *o = GAME_VAR(uint32_t *, 0x5f2ff4);
-            CALL(String_Construct, s, (uint32_t)0x5eb884, (uint32_t)&t2);
+            CALL(String_Construct, s, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)&t2);
             CALL_THIS(((uint32_t *)o[0])[0], o, s[0], s[1], s[2], s[3]);
         }
         {
@@ -81,8 +81,8 @@ GAME_FN(0x44f630, THISCALL, uint32_t *, sub_44f630, (uint32_t *self, uint32_t pa
     self[8] = param_2;
     *(uint16_t *)(self + 7) = *param_3;
 
-    uint32_t a = CALL(String_Construct, A, (uint32_t)0x5ebce0, (uint32_t)&param_3);
-    uint32_t b = CALL(String_Construct, B, (uint32_t)0x5eb5e0, (uint32_t)&param_2);
+    uint32_t a = CALL(String_Construct, A, (uint32_t)STR(0x5ebce0, "duel/effect/summon.txt"), (uint32_t)&param_3);
+    uint32_t b = CALL(String_Construct, B, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&param_2);
     CALL(StrCopyAppend_40eed0, C, b, a);
     CALL_THIS(((uint32_t *)*(uint32_t *)sub)[0], sub, C[0], C[1], C[2], C[3]);
     CALL(RefString_Release, B, 1);

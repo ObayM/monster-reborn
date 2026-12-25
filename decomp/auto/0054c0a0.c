@@ -39,7 +39,7 @@ GAME_FN(0x54c0a0, THISCALL, uint32_t, sub_54c0a0, (uint8_t *self))
     FIELD(uint32_t, self, 0x180) = val_ecx;
 
     volatile LocalRect rect;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)&rect, 0, 0, val_eax, val_ecx);
+    WIN32(SetRect, (uint32_t)&rect, 0, 0, val_eax, val_ecx);
 
     CALL(sub_4ac100, (uint32_t)(self + 0x14), 1);
 

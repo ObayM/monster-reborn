@@ -17,7 +17,7 @@ GAME_FN(0x482980, THISCALL, uint32_t, Registry_QueryValue,
     CALL(Str_CopyCtor, copy, STACK_ARGS(uint32_t, 0));
     CALL(sub_482440, self, copy[0], copy[1], copy[2], copy[3], &hkey);
 
-    uint32_t status = CALL_STD(GAME_VAR(uint32_t, 0x5da010), hkey, a5 ? a5 : 0x5da40c, 0,
+    uint32_t status = WIN32(RegQueryValueExA, hkey, a5 ? a5 : 0x5da40c, 0,
                                &type, data, &size);
 
     release(a1);

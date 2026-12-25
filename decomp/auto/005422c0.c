@@ -48,7 +48,7 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
     /* the allocator byte is never written */
     A.alloc = ORIG_STACK(uint8_t, 0xb);
     CALL(RefString_Release, &A, 0);
-    r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, p2, &T1, 0, 2), 0x5eca48);
+    r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, p2, &T1, 0, 2), STR(0x5eca48, "\\\\"));
     CALL(RefString_Release, &T1, 1);
     if (r == 0) {
         CALL(String_AssignSub, &A, p2, 0, GAME_VAR(uint32_t, 0x5da354));
@@ -68,12 +68,12 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
 
             for (;;) {
                 part = (Str *)CALL(String_Substr, &A, &T3, 0, 3);
-                r = (int32_t)CALL(String_CompareSub, part, 0, part->len, 0x5eca5c, CStrLen_5422c0(0x5eca5c));
+                r = (int32_t)CALL(String_CompareSub, part, 0, part->len, STR(0x5eca5c, "..\\"), CStrLen_5422c0(STR(0x5eca5c, "..\\")));
                 if (r == 0) {
                     bl = 1;
                 } else {
                     part = (Str *)CALL(String_Substr, &A, &T2, 0, 3);
-                    r = (int32_t)CALL(String_CompareSub, part, 0, part->len, 0x5eca58, CStrLen_5422c0(0x5eca58));
+                    r = (int32_t)CALL(String_CompareSub, part, 0, part->len, STR(0x5eca58, "../"), CStrLen_5422c0(STR(0x5eca58, "../")));
                     bl = (r == 0);
                     CALL(RefString_Release, &T2, 1);
                 }
@@ -84,11 +84,11 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
                     continue;
                 }
 
-                r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T3, 0, 2), 0x5eca54);
+                r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T3, 0, 2), STR(0x5eca54, ".\\"));
                 if (r == 0) {
                     bl = 1;
                 } else {
-                    r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T2, 0, 2), 0x5eca50);
+                    r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T2, 0, 2), STR(0x5eca50, "./"));
                     bl = (r == 0);
                     CALL(RefString_Release, &T2, 1);
                 }

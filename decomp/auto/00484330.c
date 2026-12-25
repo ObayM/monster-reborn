@@ -60,12 +60,12 @@ GAME_FN(0x484330, THISCALL, uint32_t *, CardListCtor_484330, (uint8_t *self)) {
         }
         GAME_VAR(uint32_t, 0x5f2ff4) = res;
 
-        CALL(String_Construct, tmp.b, 0x5eb89c, &slotE);
+        CALL(String_Construct, tmp.b, STR(0x5eb89c, "Mege/card/list_card.txt"), &slotE);
         o1 = (uint8_t *)(uint32_t)GAME_VAR(uint32_t, 0x5f2ff8);
         vt = *(uint32_t **)o1;
         CALL_THIS(vt[0], o1, tmp.w[0], tmp.w[1], tmp.w[2], tmp.w[3]);
 
-        CALL(String_Construct, tmp.b, 0x5eb884, &slotF);
+        CALL(String_Construct, tmp.b, STR(0x5eb884, "Mege/mini/list_card.txt"), &slotF);
         o2 = (uint8_t *)(uint32_t)GAME_VAR(uint32_t, 0x5f2ff4);
         vt = *(uint32_t **)o2;
         CALL_THIS(vt[0], o2, tmp.w[0], tmp.w[1], tmp.w[2], tmp.w[3]);
@@ -86,7 +86,7 @@ GAME_FN(0x484330, THISCALL, uint32_t *, CardListCtor_484330, (uint8_t *self)) {
     CALL(DeckScreen_Ctor, self + 0x518);
 
     FIELD(uint32_t, self, 0x1118) = 0;
-    FIELD(uint32_t, self, 0x1114) = 0x5dbc78;
+    FIELD(uint32_t, self, 0x1114) = STR(0x5dbc78, " bH");
     FIELD(uint32_t, self, 0x1120) = 0;
     FIELD(uint32_t, self, 0x111c) = 0;
 

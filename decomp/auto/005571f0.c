@@ -63,7 +63,7 @@ GAME_FN(0x5571f0, CDECLCALL, uint32_t, DrawShadedScanlines_5571f0,
             uint32_t ycoord = (uint32_t)y + p4;
             uint32_t bottom = FIELD(uint32_t, frame, 0x04) + ycoord;
 
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+            WIN32(SetRect,
                      (uint32_t)(uintptr_t)(frame + 0x0c),
                      0u, (uint32_t)y, width, bottom);
 

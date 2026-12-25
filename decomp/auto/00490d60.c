@@ -47,7 +47,7 @@ GAME_FN(0x490d60, THISCALL, int32_t, sub_490d60, (uint8_t *self)) {
             uint8_t *o = (uint8_t *)CALL_THIS(vt[0xa], c);
 
             if (o != NULL && FIELD(uint32_t, o, 8) != 0) {
-                uint32_t res = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), r, 1000, FIELD(uint32_t, o, 8));
+                uint32_t res = WIN32(MulDiv, r, 1000, FIELD(uint32_t, o, 8));
                 return (int32_t)res;
             }
         }

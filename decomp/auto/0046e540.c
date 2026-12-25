@@ -62,7 +62,7 @@ GAME_FN(0x46e540, THISCALL, void, DrawMenu_46e540, (uint8_t *self, uint32_t dst)
             if (!CALL(sub_4834c0)) {
                 CALL(sub_47dce0);
                 uint32_t *name = (uint32_t *)(guest_frame() - 16);   /* a string passed by value */
-                const char *text = (const char *)0x5eb6dc;
+                const char *text = (const char *)STR(0x5eb6dc, "deck.ydc");
                 int n = 0;
                 while (text[n]) n++;
                 guest_shift(-16);

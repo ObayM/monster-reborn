@@ -9,9 +9,9 @@ GAME_FN(0x54d460, THISCALL, uint32_t, Mutex_Create, (uint32_t self, uint32_t a2,
 
     CALL(Mutex_Release, self);
     lpName = name ? name : (char *)0x5da40c;
-    h = CALL_STD(GAME_VAR(uint32_t, 0x5da08c), 0, 1, lpName);
+    h = WIN32(CreateMutexA, 0, 1, lpName);
     FIELD(uint32_t, self, 4) = h;
-    err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+    err = WIN32(GetLastError);
     if (err == 0xb7) {
         if (name) {
             c = name[-1];

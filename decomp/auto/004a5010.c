@@ -19,7 +19,7 @@ GAME_FN(0x4a5010, THISCALL, uint32_t, sub_4a5010, (uint32_t self)) {
     FIELD(uint8_t, self, 0x40) = junk;
     FIELD(uint32_t, self, 0x48) = 0;
     FIELD(uint32_t, self, 0x4c) = 0;
-    FIELD(uint32_t, self, 0) = 0x5dc698;
+    FIELD(uint32_t, self, 0) = STR(0x5dc698, "@QJ");
     FIELD(uint32_t, self, 0x24) = 0xffffffff;
     FIELD(uint32_t, self, 0x34) = 0xffffffff;
     FIELD(uint32_t, self, 0x2c) = 0;

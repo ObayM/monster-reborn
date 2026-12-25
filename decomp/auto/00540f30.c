@@ -16,7 +16,7 @@ GAME_FN(0x540f30, THISCALL, uint32_t, sub_540f30, (uint32_t *self)) {
         b[0x27] = 0;
     }
     if (self[2] != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1a0), self[2]);
+        WIN32(GlobalFree, self[2]);
         self[2] = 0;
         self[3] = 0;
         self[4] = 0;

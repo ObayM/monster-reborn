@@ -23,8 +23,8 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
     p = FIELD(uint8_t *, self, 0xc);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, p, 0x248), 0x18), p + 0x248);
 
-    uint32_t a = CALL(String_Construct, A, 0x5ebefc, &j1);
-    uint32_t b = CALL(String_Construct, B, 0x5eb5e0, &j2);
+    uint32_t a = CALL(String_Construct, A, STR(0x5ebefc, "janken/janken.txt"), &j1);
+    uint32_t b = CALL(String_Construct, B, STR(0x5eb5e0, "Mege/y/"), &j2);
     CALL(StrCopyAppend_40eed0, C, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0x10), 0), self + 0x10, C[0], C[1], C[2], C[3]);
     CALL(RefString_Release, B, 1);

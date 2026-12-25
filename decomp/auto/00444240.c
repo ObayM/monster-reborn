@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0x00
 
 /* clears the shared-reference link and switches the object's vtable */
 GAME_FN(0x444240, THISCALL, void, SharedRef_Clear, (SharedRef *self)) {
-    self->vtbl = (uint32_t *)0x5daf34;
+    self->vtbl = (uint32_t *)STR(0x5daf34, "pCD");
 
     SharedRef *next = self->next;
     if (next != NULL) {

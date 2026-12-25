@@ -11,7 +11,7 @@ GAME_FN(0x413db0, THISCALL, uint32_t, sub_413db0, (uint32_t *self, uint32_t arg)
     uint8_t c;
 
     a = CALL(String_Construct, t1, arg, (uint32_t)&arg);
-    b = CALL(String_Construct, t2, 0x5eb5e0u, (uint32_t)&alloc2);
+    b = CALL(String_Construct, t2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&alloc2);
     CALL(StrCopyAppend_40eed0, (uint32_t)buf, b, a);
     r = CALL_THIS(*(uint32_t *)(*self), self, buf[0], buf[1], buf[2], buf[3]);
 

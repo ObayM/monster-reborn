@@ -36,9 +36,9 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, sub_4a02f0, (uint32_t self, uint32_t arg1,
 
     {
         uint32_t scale = FIELD(uint32_t, fr, 0x54);
-        uint32_t scaledW = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), widthVal, scale, 0x10000);
+        uint32_t scaledW = WIN32(MulDiv, widthVal, scale, 0x10000);
         uint32_t heightIn = FIELD(uint32_t, fr, 0x14);
-        uint32_t scaledH = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), heightIn, scale, 0x10000);
+        uint32_t scaledH = WIN32(MulDiv, heightIn, scale, 0x10000);
         uint32_t mode = FIELD(uint32_t, fr, 0x58);
         uint32_t xoff;
         uint32_t yoff;

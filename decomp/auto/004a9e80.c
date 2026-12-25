@@ -9,11 +9,11 @@ GAME_FN(0x4a9e80, THISCALL, uint32_t, sub_4a9e80, (uint8_t *self)) {
     if (FIELD(uint32_t, self, 0x34) != 0) {
         FIELD(uint8_t, self, 0x7b) = 0;
         if (FIELD(uint32_t, self, 0x38) != 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da038), FIELD(uint32_t, self, 0x38));
+            WIN32(DeleteDC, FIELD(uint32_t, self, 0x38));
             FIELD(uint32_t, self, 0x38) = 0;
         }
         if (FIELD(uint32_t, self, 0x34) != 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da03c), FIELD(uint32_t, self, 0x34));
+            WIN32(DeleteObject, FIELD(uint32_t, self, 0x34));
             FIELD(uint32_t, self, 0x34) = 0;
         }
     }

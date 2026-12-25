@@ -90,7 +90,7 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
     {
         uint32_t data = *(uint32_t *)(fr + 0x20);
         uint32_t key = (data != 0) ? data : 0x5da40c;
-        status = CALL_STD(GAME_VAR(uint32_t, 0x5da008),
+        status = WIN32(RegCreateKeyExA,
                           0x80000002u, key, 0u, 0u, 0u, 0xf003fu,
                           (uint32_t)(fr + 0x10), arg5, (uint32_t)(fr + 0x0c));
     }

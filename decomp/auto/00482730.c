@@ -35,7 +35,7 @@ GAME_FN(0x482730, THISCALL, int32_t, Reg_SetValue,
 
     uint32_t name = arg6;
 
-    int32_t status = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da00c),
+    int32_t status = (int32_t)WIN32(RegSetValueExA,
                                        hkey, name ? name : 0x5da40c, 0, 4, arg9, 4);
 
     ReleaseRefHandle_482730(arg2);

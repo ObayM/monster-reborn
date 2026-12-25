@@ -21,22 +21,22 @@ GAME_FN(0x566f30, STDCALL, uint8_t, WndClass_IsStandard, (uint32_t a1, uint8_t *
     uint32_t *obj = STACK_ARGS(uint32_t, 0);   /* the by-value string, which the compares get as this */
     uint32_t result, r;
 
-    r = CALL(String_CompareSub, obj, 0, obj[2], 0x5ecf04, strlen_566f30((const char *)0x5ecf04));
+    r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ecf04, "BUTTON"), strlen_566f30((const char *)STR(0x5ecf04, "BUTTON")));
     if (r != 0)
-        r = CALL(String_CompareSub, obj, 0, obj[2], 0x5ecef8, strlen_566f30((const char *)0x5ecef8));
+        r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ecef8, "COMBOBOX"), strlen_566f30((const char *)STR(0x5ecef8, "COMBOBOX")));
     if (r != 0)
-        r = CALL(String_CompareSub, obj, 0, obj[2], 0x5ecef0, strlen_566f30((const char *)0x5ecef0));
+        r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ecef0, "EDIT"), strlen_566f30((const char *)STR(0x5ecef0, "EDIT")));
     if (r != 0)
-        r = CALL(String_CompareSub, obj, 0, obj[2], 0x5ec95c, strlen_566f30((const char *)0x5ec95c));
+        r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ec95c, "LISTBOX"), strlen_566f30((const char *)STR(0x5ec95c, "LISTBOX")));
 
     if (r == 0) {
         result = 1;
     } else {
         const uint8_t *s = (const uint8_t *)obj[1];
         uint32_t n = obj[2];
-        result = cmpName_566f30(s, n, (const char *)0x5ecee4)
-              || cmpName_566f30(s, n, (const char *)0x5eced8)
-              || cmpName_566f30(s, n, (const char *)0x5eced0);
+        result = cmpName_566f30(s, n, (const char *)STR(0x5ecee4, "MDICLIENT"))
+              || cmpName_566f30(s, n, (const char *)STR(0x5eced8, "SCROLLBAR"))
+              || cmpName_566f30(s, n, (const char *)STR(0x5eced0, "STATIC"));
     }
 
     uint8_t *p = (uint8_t *)obj[1];

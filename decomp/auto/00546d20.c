@@ -4,7 +4,7 @@
 GAME_FN(0x546d20, CDECLCALL, uint32_t, PcT_Alloc, (void)) {
     uint32_t p = CALL(new_54a1d0, 0x30);
     if (p != 0) {
-        *(uint32_t *)(p + 0x00) = 0x5dc8b4;
+        *(uint32_t *)(p + 0x00) = STR(0x5dc8b4, "PcT");
         *(uint32_t *)(p + 0x08) = 0;
         *(uint32_t *)(p + 0x04) = 0;
         *(uint32_t *)(p + 0x0c) = 0;

@@ -8,7 +8,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
         if (GAME_VAR(uint32_t, 0xa539dc) == 0) {
             return CALL(strlen_5c6070, src);
         }
-        r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, 0, 0);
+        r = WIN32(MultiByteToWideChar, GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, 0, 0);
         if (r != 0) {
             return r - 1;
         }
@@ -27,11 +27,11 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
             } while (i < count);
             return i;
         }
-        r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, dest, count);
+        r = WIN32(MultiByteToWideChar, GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, dest, count);
         if (r != 0) {
             return r - 1;
         }
-        r = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        r = WIN32(GetLastError);
         if (r == 0x7a) {
             const uint8_t *p = src;
             uint32_t counter = count - 1;
@@ -51,7 +51,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
                     break;
                 }
             }
-            r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), GAME_VAR(uint32_t, 0xa539ec), 1, src,
+            r = WIN32(MultiByteToWideChar, GAME_VAR(uint32_t, 0xa539ec), 1, src,
                          (uint32_t)((uintptr_t)p - (uintptr_t)src), dest, count);
             if (r != 0) {
                 return r;

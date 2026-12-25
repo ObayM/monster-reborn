@@ -14,7 +14,7 @@ GAME_FN(0x479450, CDECLCALL, ListNode_479450 *, ListNode_CopyLink, (ListNode_479
     if (self == NULL) {
         return self;
     }
-    self->vtbl = 0x5db7f8;
+    self->vtbl = STR(0x5db7f8, "p}G");
     if (src->next != NULL) {
         self->next = src;
         self->prev = src->prev;

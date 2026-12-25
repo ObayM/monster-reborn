@@ -4,8 +4,8 @@
 GAME_FN(0x5c7053, CDECLCALL, uint32_t, CRT_doexit, (uint32_t code, int32_t quick, int32_t retcaller)) {
     CALL(sub_5c70f8);
     if (GAME_VAR(uint32_t, 0xa539d0) == 1) {
-        uint32_t proc = CALL_STD(GAME_VAR(uint32_t, 0x5da124));
-        CALL_STD(GAME_VAR(uint32_t, 0x5da128), proc, code);
+        uint32_t proc = WIN32(GetCurrentProcess);
+        WIN32(TerminateProcess, proc, code);
     }
     GAME_VAR(uint32_t, 0xa539cc) = 1;
     GAME_VAR(uint8_t, 0xa539c8) = (uint8_t)retcaller;
@@ -27,5 +27,5 @@ GAME_FN(0x5c7053, CDECLCALL, uint32_t, CRT_doexit, (uint32_t code, int32_t quick
         return CALL(sub_5c7101);
     }
     GAME_VAR(uint32_t, 0xa539d0) = 1;
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da138), code);
+    return WIN32(ExitProcess, code);
 }

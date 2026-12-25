@@ -15,9 +15,9 @@ GAME_FN(0x5caf9c, CDECLCALL, int32_t, Crt_CloseFd, (uint32_t fd)) {
         }
         {
             uint32_t hh = CALL(osfhandle_5ce00d, fd);
-            uint32_t ok = CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), hh);
+            uint32_t ok = WIN32(CloseHandle, hh);
             if (ok == 0) {
-                err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+                err = WIN32(GetLastError);
             } else {
                 err = 0;
             }

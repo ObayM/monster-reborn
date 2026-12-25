@@ -257,7 +257,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
                 uint32_t file[5];
                 Arg_48a150 name;
                 CALL(Object_Ctor_54d420, file);
-                text_48a150(&name.s, ORIG_STACK(uint8_t, 0x13), (const char *)0x5ebac4);
+                text_48a150(&name.s, ORIG_STACK(uint8_t, 0x13), (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"));
                 CALL(sub_54d580, file, WORDS(name));
                 CALL(sub_4834a0);
                 GAME_VAR(uint8_t, 0xa54db2) = GAME_VAR(uint8_t, 0xa54db3);
@@ -367,12 +367,12 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             GAME_VAR(uint16_t, 0xa53cc6) = CALL_THIS(VIRTUAL(slider, 0x2c), slider) << 4;
             GAME_VAR(uint16_t, 0xa53cc8) = GAME_VAR(uint16_t, 0x5eb610);
             CALL(Object_Ctor_54d420, file);
-            text_48a150(&name.s, moved, (const char *)0x5ebac4);
+            text_48a150(&name.s, moved, (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"));
             CALL(sub_54d580, file, WORDS(name));
             CALL_CDECL(0x5be090);
             CALL_THIS(0x54d660, file);
             if (!GAME_VAR(uint16_t, 0xa53cc6)) CALL(sub_5c0310);
-            text_48a150(&name.s, moved, (const char *)0x5eb6dc);
+            text_48a150(&name.s, moved, (const char *)STR(0x5eb6dc, "deck.ydc"));
             uint32_t config = CALL(sub_447870);
             if (CALL(sub_44aa00, config, WORDS(name))) {
                 keep_48a150(self, dst);
@@ -441,7 +441,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             Arg_48a150 title, body;
             extra.alloc = a3;
             tidy_48a150(&extra, 0);
-            const char *line = (const char *)0x5ebb04;
+            const char *line = (const char *)STR(0x5ebb04, "*.ydr");
             uint32_t n = length_48a150(line);
             if ((uint8_t)CALL(StrBuf_Reserve, &extra, n, 1)) {
                 for (uint32_t i = 0; i < n; i++) extra.ptr[i] = line[i];
@@ -476,7 +476,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             name.s.alloc = ORIG_STACK(uint8_t, 0x19);
             name.s.ptr = 0;
             name.s.len = name.s.res = 0;
-            CALL(String_AssignN, &name.s, 0x5eb6dc, length_48a150((const char *)0x5eb6dc));
+            CALL(String_AssignN, &name.s, STR(0x5eb6dc, "deck.ydc"), length_48a150((const char *)STR(0x5eb6dc, "deck.ydc")));
             uint32_t config = CALL(sub_447870);
             if (CALL(sub_44aa00, config, WORDS(name))) {
                 GAME_VAR(uint32_t, 0x5f33b8) = 0xb;
@@ -515,7 +515,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             }
             Str_48a150 typed, file;
             uint32_t got = CALL(BuildString_448220, box, &typed);
-            CALL(String_ConcatCStr_404300, &file, got, 0x5ebaf8);
+            CALL(String_ConcatCStr_404300, &file, got, STR(0x5ebaf8, ".ydr"));
             tidy_48a150(&typed, 1);
             int found = CALL(Deck_ModeDispatch, 4, file.ptr ? file.ptr : (char *)0x5da40c);
             if (!found) {

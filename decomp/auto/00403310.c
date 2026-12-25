@@ -113,7 +113,7 @@ L383:
         r = CALL(Card_Attack, r);
         if ((uint16_t)r >= 0x73a) {
             uint32_t rr, len, i;
-            const char *src = (const char *)0x5eb564;
+            const char *src = (const char *)STR(0x5eb564, "bust_up/reaction");
             uint32_t newp3;
             uint32_t a, b;
 

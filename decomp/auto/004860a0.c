@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef, vtable) == 0x00 &&
                offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
 GAME_FN(0x4860a0, THISCALL, void, SharedRef_Release_4860a0, (SharedRef *self)) {
-    self->vtable = 0x5dbc78;
+    self->vtable = STR(0x5dbc78, " bH");
 
     if (self->next != NULL) {
         if (self->next == self) {

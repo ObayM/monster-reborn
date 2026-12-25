@@ -28,8 +28,8 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read, (int32_t fh, char *buf, uint32_t
         pre = 1;
         FIELD(uint8_t, *pi, off + 5) = 10;
     }
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, *pi, off), (uint32_t)rd, count, (uint32_t)&nread, 0) == 0) {
-        err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+    if (WIN32(ReadFile, FIELD(uint32_t, *pi, off), (uint32_t)rd, count, (uint32_t)&nread, 0) == 0) {
+        err = WIN32(GetLastError);
         if (err == 5) {
             FIELD(uint32_t, CALL(sub_5c8513), 0) = 9;
             FIELD(uint32_t, CALL(sub_5c851c), 0) = 5;
@@ -67,8 +67,8 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read, (int32_t fh, char *buf, uint32_t
                 } else {
                     char c2;
                     p++;
-                    if ((CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, *pi, off), (uint32_t)&c2, 1, (uint32_t)&nread, 0) == 0
-                         && CALL_STD(GAME_VAR(uint32_t, 0x5da1b0)) != 0) || nread == 0) {
+                    if ((WIN32(ReadFile, FIELD(uint32_t, *pi, off), (uint32_t)&c2, 1, (uint32_t)&nread, 0) == 0
+                         && WIN32(GetLastError) != 0) || nread == 0) {
                         *dst++ = '\r';
                     } else if ((FIELD(uint8_t, *pi, off + 4) & 0x48) == 0) {
                         if (dst == buf && c2 == '\n') {

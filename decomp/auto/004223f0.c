@@ -24,8 +24,8 @@ GAME_FN(0x4223f0, CDECLCALL, uint32_t, Sprite_DrawSkewed, (uint32_t dev, uint32_
     c = (int32_t)p;
     W = (int32_t)((uint32_t)c + (((uint32_t)(c >> 31)) & 0xffffu)) >> 16;
 
-    r1 = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), B, 0x10000, t + 0x10000);
-    r2 = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), B, 0x10000, 0x10000 - t);
+    r1 = (int32_t)WIN32(MulDiv, B, 0x10000, t + 0x10000);
+    r2 = (int32_t)WIN32(MulDiv, B, 0x10000, 0x10000 - t);
 
     x1 = x + (W - W / 2) - 1;
 

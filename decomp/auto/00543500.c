@@ -29,22 +29,22 @@ GAME_FN(0x543500, STDCALL, uint32_t, File_SaveData, (uint32_t param1, uint32_t p
     ret = (StrRef *)CALL(Path_Normalize, str, param1);
     path = ret->data;
     if (path == 0) path = (char *)0x5da40c;
-    hFile = CALL_STD(GAME_VAR(uint32_t, 0x5da190), path, 0x40000000, 0, 0, 5, 0x80, 0);
+    hFile = WIN32(CreateFileA, path, 0x40000000, 0, 0, 5, 0x80, 0);
     Str_ReleaseRef_543500(str->data);
 
     if (hFile == 0xffffffff) {
         ret = (StrRef *)CALL(Path_Normalize, str, param1);
         path = ret->data;
         if (path == 0) path = (char *)0x5da40c;
-        hFile = CALL_STD(GAME_VAR(uint32_t, 0x5da190), path, 0x40000000, 0, 0, 1, 0x80, 0);
+        hFile = WIN32(CreateFileA, path, 0x40000000, 0, 0, 1, 0x80, 0);
         Str_ReleaseRef_543500(str->data);
         if (hFile == 0xffffffff) return 1;
     }
 
     *(uint32_t *)(frame + 0x20) = 0;
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da06c), hFile, param2, param3, (uint32_t *)(frame + 0x20), 0) == 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), hFile);
+    if (WIN32(WriteFile, hFile, param2, param3, (uint32_t *)(frame + 0x20), 0) == 0) {
+        WIN32(CloseHandle, hFile);
         return 2;
     }
-    return (CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), hFile) != 0) ? 0 : 3;
+    return (WIN32(CloseHandle, hFile) != 0) ? 0 : 3;
 }

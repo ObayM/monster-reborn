@@ -31,7 +31,7 @@ GAME_FN(0x4a6d20, THISCALL, void, RectList_AddMerge,
     rectStride = FIELD(uint32_t, self, 0x0c);
     rectBase = (uint8_t *)FIELD(uint32_t, self, 0x08);
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+    WIN32(SetRect,
              rectBase + rectStride * (uint32_t)count,
              p2, p3, p4, p5);
 
@@ -107,7 +107,7 @@ GAME_FN(0x4a6d20, THISCALL, void, RectList_AddMerge,
 
         *(uint32_t *)(finalAreaBase + finalAreaStride * bestI) = bestArea;
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+        WIN32(SetRect,
                  finalRectBase + finalRectStride * bestI,
                  (int32_t)bestLeft, (int32_t)bestTop,
                  (int32_t)bestRight, (int32_t)bestBottom);

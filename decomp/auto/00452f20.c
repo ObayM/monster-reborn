@@ -39,12 +39,12 @@ GAME_FN(0x452f20, THISCALL, uint32_t, Ctor_452f20, (uint8_t *self, uint8_t *para
     CALL(RefString_Release, esi + 0x7c, 0);
 
     FIELD(uint32_t, esi, 0x00) = 0x5da45c;
-    FIELD(uint32_t, self, 0x00) = 0x5db374;
+    FIELD(uint32_t, self, 0x00) = STR(0x5db374, "`0E");
 
-    res1 = CALL(String_Construct, tmp1, (const char *)0x5ebdb0, &slot_4c);
+    res1 = CALL(String_Construct, tmp1, (const char *)STR(0x5ebdb0, "duel/chain/disable.txt"), &slot_4c);
 
     alloc2 = ORIG_STACK(uint8_t, 0x13);
-    res2 = CALL(String_Construct, tmp2, (const char *)0x5eb5e0, &alloc2);
+    res2 = CALL(String_Construct, tmp2, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
     CALL(StrCopyAppend_40eed0, temp, res2, res1);
 

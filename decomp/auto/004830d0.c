@@ -14,7 +14,7 @@ GAME_FN(0x4830d0, CDECLCALL, ShRef *, ShRef_CopyConstruct, (ShRef *self, ShRef *
     if (self == NULL) {
         return self;
     }
-    self->vtbl = 0x5dbb3c;
+    self->vtbl = STR(0x5dbb3c, "@-H");
     if (src->next != NULL) {
         self->next = src;
         self->prev = src->prev;

@@ -17,8 +17,8 @@ GAME_FN(0x5ce0d0, CDECLCALL, uint32_t, CRT_Commit, (uint32_t fd)) {
 
     {
         uint32_t h = CALL(osfhandle_5ce00d, fd);
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da0ac), h) == 0)
-            esi = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        if (WIN32(FlushFileBuffers, h) == 0)
+            esi = WIN32(GetLastError);
         else
             esi = 0;
         if (esi != 0) {

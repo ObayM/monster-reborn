@@ -31,7 +31,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
     *(uint8_t *)&obj[0] = (uint8_t)param_2;
     CALL(RefString_Release, (uint32_t)obj, 0);
 
-    src = (const char *)0x5eb564;
+    src = (const char *)STR(0x5eb564, "bust_up/reaction");
     len = 0;
     while (src[len] != '\0') {
         len++;

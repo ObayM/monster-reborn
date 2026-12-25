@@ -4,7 +4,7 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
     uint8_t *p;
     uint32_t next, prev, obj, vt;
 
-    FIELD(uint32_t, self, 0x0) = 0x5dcdb4;
+    FIELD(uint32_t, self, 0x0) = STR(0x5dcdb4, "$<\\");
 
     p = self + 0x3b4;
     FIELD(uint32_t, p, 0x0) = 0x5db470;

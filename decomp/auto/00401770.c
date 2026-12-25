@@ -92,7 +92,7 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
     }
 
     critAddr = (uint32_t)(uintptr_t)&self->critical;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), critAddr);
+    WIN32(EnterCriticalSection, critAddr);
 
     sentinel = &self->sentinel;
     head = sentinel->next;
@@ -222,10 +222,10 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
         CALL(WideStrCpy_5c36da, destStr, srcStr);
     }
 
-    t = CALL_STD(GAME_VAR(uint32_t, 0x5da330));
+    t = WIN32(timeGetTime);
     node->timestamp = t;
     node->active = 1;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1f8), critAddr);
+    WIN32(LeaveCriticalSection, critAddr);
 
     return 0;
 }

@@ -42,17 +42,17 @@ GAME_FN(0x4914b0, THISCALL, uint32_t, AcmStream_Convert,
     hdr.cbDstLength = cbDstLength;
 
     if (CALL_STD(0x5cff1e, FIELD(uint32_t, self, 0x1c), &hdr, 0) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        WIN32(GetLastError);
         return 0;
     }
 
     if (CALL_STD(0x5cff18, FIELD(uint32_t, self, 0x1c), &hdr, 4) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        WIN32(GetLastError);
         return 0;
     }
 
     if (CALL_STD(0x5cff12, FIELD(uint32_t, self, 0x1c), &hdr, 0) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        WIN32(GetLastError);
         return 0;
     }
 

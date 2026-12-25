@@ -22,14 +22,14 @@ GAME_FN(0x47a790, THISCALL, void, TypeKey_47a790, (uint8_t *self))
     if (message != 0x100) { FIELD(uint32_t, self, 0x11c) = 0; goto done; }
     FIELD(uint32_t, self, 0x11c) = 1;
     FIELD(uint32_t, self, 0x124) = key;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da238), key, FIELD(uint32_t, self, 0x10) >> 16, self + 0x14, out, 0);
+    WIN32(ToAscii, key, FIELD(uint32_t, self, 0x10) >> 16, self + 0x14, out, 0);
     out[0] &= 0xff;
     uint16_t special = CALL(Accented_47a370, self, out, self[0x10], 0);
     if (special) out[0] = special;
     if (out[0] < 0x20) goto done;
 
     uint32_t accents = 0, accent = 0;
-    switch (CALL_STD(GAME_VAR(uint32_t, 0x5da2a4), 0) & 0xff) {
+    switch (WIN32(GetKeyboardLayout, 0) & 0xff) {
     case 7: accents = 7; break;
     case 10: accents = 0x1f; break;
     case 12: accents = 0x1b; break;

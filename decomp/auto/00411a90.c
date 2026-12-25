@@ -17,7 +17,7 @@ GAME_FN(0x411a90, THISCALL, void, SharedRef_Release_411a90, (SharedRef *self)) {
     uint32_t prev;
     uint32_t obj;
 
-    self->vtbl = 0x5da678u;
+    self->vtbl = STR(0x5da678, "@'A");
     next = self->next;
     if (next != 0) {
         if (next == (uint32_t)self) {

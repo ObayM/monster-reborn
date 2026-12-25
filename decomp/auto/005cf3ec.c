@@ -9,7 +9,7 @@ GAME_FN(0x5cf3ec, CDECLCALL, uint32_t, ConvWideListToMb_5cf3ec, (void)) {
         return 0;
     }
     for (;;) {
-        uint32_t n = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), 1u, 0u, wstr, 0xffffffffu, 0u, 0u, 0u, 0u);
+        uint32_t n = WIN32(WideCharToMultiByte, 1u, 0u, wstr, 0xffffffffu, 0u, 0u, 0u, 0u);
         if (n == 0) {
             return 0xffffffffu;
         }
@@ -17,7 +17,7 @@ GAME_FN(0x5cf3ec, CDECLCALL, uint32_t, ConvWideListToMb_5cf3ec, (void)) {
         if (buf == 0) {
             return 0xffffffffu;
         }
-        uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), 1u, 0u, pList[0], 0xffffffffu, buf, n, 0u, 0u);
+        uint32_t r = WIN32(WideCharToMultiByte, 1u, 0u, pList[0], 0xffffffffu, buf, n, 0u, 0u);
         if (r == 0) {
             return 0xffffffffu;
         }

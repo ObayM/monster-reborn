@@ -35,7 +35,7 @@ GAME_FN(0x5c8edb, CDECLCALL, uint32_t, SetMbcpTables_5c8edb, (void)) {
         int32_t i;
         for (i = 0; i < 0x100; i++) bytes[i] = (uint8_t)i;
     }
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da160), GAME_VAR(uint32_t, 0xa539ec), (uint32_t)cpinfo) == 0) goto fail;
+    if (WIN32(GetCPInfo, GAME_VAR(uint32_t, 0xa539ec), (uint32_t)cpinfo) == 0) goto fail;
     if (*(uint32_t *)cpinfo > 2) goto fail;  /* MaxCharSize: (uint16_t) at +0 per movzx, upper half zero */
     GAME_VAR(int32_t, 0x5f11f4) = (int32_t)*(uint16_t *)cpinfo;
     if (GAME_VAR(int32_t, 0x5f11f4) > 1 && cpinfo[6] != 0) {

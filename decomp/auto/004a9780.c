@@ -59,14 +59,14 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 PaintStruct32 ps = {0};
                 Rect32 rc;
 
-                CALL_STD(GAME_VAR(uint32_t, 0x5da284), FIELD(uint32_t, self, 0x1b4), &ps);
+                WIN32(BeginPaint, FIELD(uint32_t, self, 0x1b4), &ps);
 
                 rc.left = ps.rcPaint.left;
                 rc.top = ps.rcPaint.top;
                 rc.right = ps.rcPaint.right;
                 rc.bottom = ps.rcPaint.bottom;
 
-                CALL_STD(GAME_VAR(uint32_t, 0x5da280), FIELD(uint32_t, self, 0x1b4), &ps);
+                WIN32(EndPaint, FIELD(uint32_t, self, 0x1b4), &ps);
 
                 if (FIELD(uint8_t, self, 0x1e0) != 0) {
                     uint32_t thread = CALL(ThreadTable_FindCurrent_494680);
@@ -128,7 +128,7 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                         pt.x = FIELD(uint32_t, entries, off + 0x00);
                         pt.y = FIELD(uint32_t, entries, off + 0x04);
 
-                        CALL_STD(GAME_VAR(uint32_t, 0x5da29c), hwnd, &pt);
+                        WIN32(ScreenToClient, hwnd, &pt);
 
                         if (FIELD(uint8_t, self, 0x230) != 0) {
                             pt.y += FIELD(uint32_t, self, 0x1b8);

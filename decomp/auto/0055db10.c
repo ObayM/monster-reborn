@@ -10,8 +10,8 @@ GAME_FN(0x55db10, THISCALL, void *, sub_55db10, (void *self)) {
     uint32_t i, len;
 
     CALL(Object_Ctor_54d420, self);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da094), GAME_VAR(uint32_t, 0x5f3484), buf, 0x104);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da074), buf2, buf);
+    WIN32(GetModuleFileNameA, GAME_VAR(uint32_t, 0x5f3484), buf, 0x104);
+    WIN32(lstrcpyA, buf2, buf);
 
     i = 0;
     do {

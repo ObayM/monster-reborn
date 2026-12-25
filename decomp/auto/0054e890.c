@@ -60,7 +60,7 @@ GAME_FN(0x54e890, CDECLCALL, uint32_t, sub_54e890,
         int32_t bottom = (int32_t)((uint32_t)(*(int32_t *)(frame + 0x34)) + (uint32_t)y);
         int32_t right = *(int32_t *)(frame + 0x10);
         int32_t top = *(int32_t *)(frame + 0x38);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)(frame + 0x14),
+        WIN32(SetRect, (uint32_t)(frame + 0x14),
                  0u, (uint32_t)top, (uint32_t)right, (uint32_t)bottom);
 
         int32_t m = *(int32_t *)(frame + 0x3c);

@@ -78,7 +78,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
             struct string name;
             FIELD(uint8_t, &name, 0) = (uint8_t)dst;
             CALL(RefString_Release, &name, 0);
-            CALL(String_AssignN, &name, 0x5ebb04, __builtin_strlen((char *)0x5ebb04));
+            CALL(String_AssignN, &name, STR(0x5ebb04, "*.ydr"), __builtin_strlen((char *)STR(0x5ebb04, "*.ydr")));
             guest_shift(-0x18);
             CALL(String_Construct, base - 0x18, 0x5ebb00, &unused[0]);
             guest_shift(-0x10);
@@ -103,7 +103,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
             guest_shift(4);
             p = CALL(BuildString_448220, p, &text);
             guest_shift(-0x10);
-            CALL(String_ConcatCStr_404300, base - 0x10, p, 0x5ebaf8);
+            CALL(String_ConcatCStr_404300, base - 0x10, p, STR(0x5ebaf8, ".ydr"));
             p = CALL(sub_447870);
             guest_shift(0x10);
             struct string a = FIELD(struct string, base, -0x10);
@@ -148,7 +148,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
                 FIELD(uint8_t, p, 0x18) = 1;
                 CALL(sub_41ae80, p + 0x1c);
                 FIELD(uint32_t, p, 0) = 0x5dafac;
-                CALL(sub_413db0, p + 0x1c, 0x5ebae0);
+                CALL(sub_413db0, p + 0x1c, STR(0x5ebae0, "duel/match/match.txt"));
                 FIELD(uint32_t, p, 0xc) = 0x700;
             }
             CALL(sub_448c50, self + 0x1c, p);

@@ -55,7 +55,7 @@ GAME_FN(0x424ca0, CDECLCALL, uint32_t, DrawThickLine_424ca0,
         x2 = x0 + (uint32_t)half;
         yHigh = y0 + 1u;
         do {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+            WIN32(SetRect,
                 (uint32_t)rect, x0 - (uint32_t)half, y0, x2, yHigh);
 
             vtbl = pObj[0];
@@ -91,7 +91,7 @@ GAME_FN(0x424ca0, CDECLCALL, uint32_t, DrawThickLine_424ca0,
         xHigh = x0 + (uint32_t)half;
         yBottom = y0 + 1u;
         do {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+            WIN32(SetRect,
                 (uint32_t)rect, x0 - (uint32_t)half, y0, xHigh, yBottom);
 
             vtbl = pObj[0];

@@ -12,6 +12,6 @@ GAME_FN(0x5c50aa, CDECLCALL, void, CrtFree_5c50aa, (void *p)) {
             return;
         }
         CALL(LeaveCriticalSectionByIndex_5c64cf, 9);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da168), GAME_VAR(uint32_t, 0xa596fc), 0, (uint32_t)p);
+        WIN32(HeapFree, GAME_VAR(uint32_t, 0xa596fc), 0, (uint32_t)p);
     }
 }

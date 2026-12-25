@@ -11,7 +11,7 @@ GAME_FN(0x544940, THISCALL, uint32_t, sub_544940, (uint32_t self)) {
     FIELD(uint32_t, self, 0x2c) = 0;
     FIELD(uint32_t, self, 0x30) = 0;
     FIELD(uint32_t, self, 0x34) = 0;
-    FIELD(uint32_t, self, 0) = 0x5dc8b0;
+    FIELD(uint32_t, self, 0) = STR(0x5dc8b0, " JT");
     CALL(sub_544b20, self, 0x10);
     CALL(SetField38_544b60, self, 0x14);
     CALL(Font_SetByIndex, self, 0);

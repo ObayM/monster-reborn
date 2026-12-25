@@ -20,22 +20,22 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int
         bmi[2] = (uint32_t)(-height);
         bmi[3] = 0x00200001;
         bmi[4] = 0;
-        hdc = CALL_STD(GAME_VAR(uint32_t, 0x5da274), 0);
-        FIELD(uint32_t, self, 0x5c) = CALL_STD(GAME_VAR(uint32_t, 0x5da040), hdc, (uint32_t)bmi, 0, (uint32_t)(self + 8), 0, 0);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da270), 0, hdc);
+        hdc = WIN32(GetDC, 0);
+        FIELD(uint32_t, self, 0x5c) = WIN32(CreateDIBSection, hdc, (uint32_t)bmi, 0, (uint32_t)(self + 8), 0, 0);
+        WIN32(ReleaseDC, 0, hdc);
         if (FIELD(uint32_t, self, 0x5c) == 0) {
             return 1;
         }
-        dc = CALL_STD(GAME_VAR(uint32_t, 0x5da044), 0);
+        dc = WIN32(CreateCompatibleDC, 0);
         FIELD(uint32_t, self, 0x60) = dc;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da048), dc, FIELD(uint32_t, self, 0x5c));
+        WIN32(SelectObject, dc, FIELD(uint32_t, self, 0x5c));
     } else {
         p = CALL(new_54a1d0, (uint32_t)(width * height * 4 + 7));
         FIELD(uint32_t, self, 4) = p;
         FIELD(uint32_t, self, 8) = (p + 7) & 0xfffffff8u;
     }
     rect = self + 0xc;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0, 0, (uint32_t)width, (uint32_t)height);
+    WIN32(SetRect, (uint32_t)rect, 0, 0, (uint32_t)width, (uint32_t)height);
     FIELD(uint32_t, self, 0x28) = FIELD(uint32_t, self, 0x14) << 2;
     CALL(Buffer_Realloc, self + 0x1c, (uint32_t)height);
     p = FIELD(uint32_t, self, 8);

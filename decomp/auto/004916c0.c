@@ -25,7 +25,7 @@ GAME_FN(0x4916c0, THISCALL, uint32_t, sub_4916c0, (uint32_t self, uint32_t flags
     }
 
     uint32_t mem30 = *(uint32_t *)(p + 0x30u);
-    uint32_t globalFree = GAME_VAR(uint32_t, 0x5da1a0);
+    uint32_t globalFree = IMPORT(GlobalFree);
     if (mem30 != 0u) {
         CALL_STD(globalFree, mem30);
     }

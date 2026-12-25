@@ -18,7 +18,7 @@ GAME_FN(0x541400, CDECLCALL, void, Path_InitFromCurrentDir, (void)) {
     uint32_t i;
 
     obj.flag = 0;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da060), 0x104, buf);
+    WIN32(GetCurrentDirectoryA, 0x104, buf);
     n = 0;
     while (buf[n] != '\0') n++;
     obj.data = NULL;

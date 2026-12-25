@@ -22,7 +22,7 @@ GAME_FN(0x5c50f2, CDECLCALL, void *, calloc_5c50f2, (int count, int size)) {
                     return (void *)p;
                 }
             }
-            p = CALL_STD(GAME_VAR(uint32_t, 0x5da164), GAME_VAR(uint32_t, 0xa596fc), 8, rounded);
+            p = WIN32(HeapAlloc, GAME_VAR(uint32_t, 0xa596fc), 8, rounded);
             if (p != 0) return (void *)p;
         }
         if (GAME_VAR(uint32_t, 0xa53b4c) == 0) return (void *)p;

@@ -80,7 +80,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
                     doRep = 0;
             }
             if (doRep)
-                CALL(String_Replace, &loc, pos, 1, 0x5eb5d8, slen_5bf590((const char *)0x5eb5d8));
+                CALL(String_Replace, &loc, pos, 1, STR(0x5eb5d8, "<BR>"), slen_5bf590((const char *)STR(0x5eb5d8, "<BR>")));
         }
         pos = pos - (pos != 0);
     }

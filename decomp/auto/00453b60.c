@@ -60,7 +60,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, GameResource_Init, (uint8_t *self))
         GAME_VAR(uint32_t, 0x5f2ff4) = ptr2;
 
         *(uint32_t *)(gf + 0x14) = (uint32_t)((uint8_t *)byval);
-        CALL(String_Construct, (uint8_t *)((uint8_t *)byval), (const char *)0x5eb89c, gf + 0x11);
+        CALL(String_Construct, (uint8_t *)((uint8_t *)byval), (const char *)STR(0x5eb89c, "Mege/card/list_card.txt"), gf + 0x11);
         obj = GAME_VAR(uint32_t, 0x5f2ff8);
         vt = *(uint32_t *)obj;
         a0 = *(uint32_t *)((uint8_t *)byval);
@@ -70,7 +70,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, GameResource_Init, (uint8_t *self))
         CALL_THIS(*(uint32_t *)vt, (uint8_t *)obj, a0, a1, a2, a3);
 
         *(uint32_t *)(gf + 0x14) = (uint32_t)((uint8_t *)byval);
-        CALL(String_Construct, (uint8_t *)((uint8_t *)byval), (const char *)0x5eb884, gf + 0x12);
+        CALL(String_Construct, (uint8_t *)((uint8_t *)byval), (const char *)STR(0x5eb884, "Mege/mini/list_card.txt"), gf + 0x12);
         obj = GAME_VAR(uint32_t, 0x5f2ff4);
         vt = *(uint32_t *)obj;
         a0 = *(uint32_t *)((uint8_t *)byval);
@@ -100,7 +100,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, GameResource_Init, (uint8_t *self))
     *(uint32_t *)(gf + 0x24) = *(uint32_t *)(node + 4);
     CALL(Struct_Set, gf + 0x30, (uint32_t *)(gf + 0x20), (uint32_t *)(gf + 0x24));
 
-    *(uint32_t *)self = 0x5db3b4;
+    *(uint32_t *)self = STR(0x5db3b4, " >E");
 
     ga = GAME_VAR(uint32_t, 0x5f3400);
     if (ga != 0 && *(uint8_t *)(ga + 4) == 0) {
@@ -109,8 +109,8 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, GameResource_Init, (uint8_t *self))
         *(uint32_t *)(ga + 0x10) = 0x20;
     }
 
-    ret1 = CALL(String_Construct, (uint8_t *)(gf + 0x48), (const char *)0x5ebde0, gf + 0x12);
-    ret2 = CALL(String_Construct, (uint8_t *)(gf + 0x38), (const char *)0x5eb5e0, gf + 0x11);
+    ret1 = CALL(String_Construct, (uint8_t *)(gf + 0x48), (const char *)STR(0x5ebde0, "duel/exodia/exodia.txt"), gf + 0x12);
+    ret2 = CALL(String_Construct, (uint8_t *)(gf + 0x38), (const char *)STR(0x5eb5e0, "Mege/y/"), gf + 0x11);
 
     *(uint32_t *)(gf + 0x1c) = (uint32_t)((uint8_t *)byval);
     CALL(StrCopyAppend_40eed0, (uint8_t *)((uint8_t *)byval), ret2, ret1);

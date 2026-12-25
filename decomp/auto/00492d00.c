@@ -30,29 +30,29 @@ GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load, (uint8_t *self, const char *pa
     uint8_t b3;
     int32_t blockSize;
 
-    h = CALL_STD(GAME_VAR(uint32_t, 0x5da190), (uint32_t)path, 0x80000000u, 1u, 0u, 3u, 0x80u, 0u);
+    h = WIN32(CreateFileA, (uint32_t)path, 0x80000000u, 1u, 0u, 3u, 0x80u, 0u);
     *(uint32_t *)(self - 0x34) = h;
     if (h == 0xffffffffu) {
         return 0xffffff00u;
     }
 
-    fileSize = CALL_STD(GAME_VAR(uint32_t, 0x5da194), h, 0u);
+    fileSize = WIN32(GetFileSize, h, 0u);
     *(uint32_t *)(self - 0x10) = fileSize;
     *(uint32_t *)(self - 0x8) = 0u;
     if (*(uint32_t *)(self - 0x10) <= 0x80u) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+        return WIN32(CloseHandle, h) & ~0xffu;
     }
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da198), h,
+    if (WIN32(ReadFile, h,
                  (uint32_t)((uint8_t *)guest_frame() + 0x14), 10u,
                  (uint32_t)((uint8_t *)guest_frame() + 0x24), 0u) == 0u) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+        return WIN32(CloseHandle, h) & ~0xffu;
     }
 
     if (((uint8_t *)guest_frame())[0x14] == 0x49u) {
         if (((uint8_t *)guest_frame())[0x15] != 0x44u ||
             ((uint8_t *)guest_frame())[0x16] != 0x33u) {
-            return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+            return WIN32(CloseHandle, h) & ~0xffu;
         }
 
         sz = ((uint8_t *)guest_frame())[0x1a];
@@ -70,11 +70,11 @@ GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load, (uint8_t *self, const char *pa
             return (fileSize & ~0xffu) | 1u;
         }
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da19c), h, sz, 0u, 0u);
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da198), h,
+        WIN32(SetFilePointer, h, sz, 0u, 0u);
+        if (WIN32(ReadFile, h,
                      (uint32_t)((uint8_t *)guest_frame() + 0x14), 4u,
                      (uint32_t)((uint8_t *)guest_frame() + 0x24), 0u) == 0u) {
-            return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+            return WIN32(CloseHandle, h) & ~0xffu;
         }
 
         *(uint32_t *)(self - 0x10) = *(uint32_t *)(self - 0x10) - sz;
@@ -82,17 +82,17 @@ GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load, (uint8_t *self, const char *pa
     }
 
     if (((uint8_t *)guest_frame())[0x14] != 0xffu) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+        return WIN32(CloseHandle, h) & ~0xffu;
     }
 
     b1 = ((uint8_t *)guest_frame())[0x15];
     if ((b1 & 0xf8u) == 0u) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+        return WIN32(CloseHandle, h) & ~0xffu;
     }
 
     iv = 4u - (((uint32_t)(b1 >> 1)) & 3u);
     if (iv == 4u) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+        return WIN32(CloseHandle, h) & ~0xffu;
     }
 
     u = ((uint32_t)(uint8_t)(~b1) >> 3) & 1u;
@@ -128,11 +128,11 @@ GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load, (uint8_t *self, const char *pa
     *(uint16_t *)(self - 0x16) = 1u;
     *(uint16_t *)(self - 0x14) = 0x0571u;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da19c), h, 0xffffff80u, 0u, 2u);
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da198), h,
+    WIN32(SetFilePointer, h, 0xffffff80u, 0u, 2u);
+    if (WIN32(ReadFile, h,
                  (uint32_t)((uint8_t *)guest_frame() + 0x10), 3u,
                  (uint32_t)((uint8_t *)guest_frame() + 0x24), 0u) == 0u) {
-        return CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), h) & ~0xffu;
+        return WIN32(CloseHandle, h) & ~0xffu;
     }
 
     if (((uint8_t *)guest_frame())[0x10] == 0x54u &&
@@ -146,7 +146,7 @@ GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load, (uint8_t *self, const char *pa
     *(uint32_t *)(self - 0x8) = *(uint32_t *)(self - 0x8) + 4u;
     *(uint32_t *)(self - 0xc) = *(uint32_t *)(self - 0x10);
 
-    r = CALL_STD(GAME_VAR(uint32_t, 0x5da19c), h, *(uint32_t *)(self - 0x8), 0u, 0u);
+    r = WIN32(SetFilePointer, h, *(uint32_t *)(self - 0x8), 0u, 0u);
     *(uint8_t *)(self - 0x38) = 1u;
     return (r & ~0xffu) | 1u;
 }

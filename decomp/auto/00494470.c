@@ -3,7 +3,7 @@
 /* looks up the entry for the current thread id in a locked table and returns its field at +4, or 0 if not found */
 GAME_FN(0x494470, CDECLCALL, uint32_t, ThreadTable_FindCurrent_494470, (void)) {
     uint32_t esi = GAME_VAR(uint32_t, 0x5f34cc);
-    uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    uint32_t tid = WIN32(GetCurrentThreadId);
     uint32_t result = 0;
     uint32_t end;
     CALL(CriticalSection_Enter, 0x5f34a8);

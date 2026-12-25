@@ -38,7 +38,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, sub_4182e0, (uint8_t *self, int32_t arg)) 
             ecx = NULL;
         }
         GAME_VAR(uint32_t, 0x5f33ec) = (uint32_t)ecx;
-        CALL(sub_413db0, ecx, 0x5eb7d4);
+        CALL(sub_413db0, ecx, STR(0x5eb7d4, "duel/font/number.txt"));
     }
     FIELD(uint32_t, edi, 0xb0) = 0;
     FIELD(uint32_t, edi, 0xb4) = 10;
@@ -76,7 +76,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, sub_4182e0, (uint8_t *self, int32_t arg)) 
             ecx = NULL;
         }
         GAME_VAR(uint32_t, 0x5f2fd8) = (uint32_t)ecx;
-        CALL(sub_413db0, ecx, 0x5eb870);
+        CALL(sub_413db0, ecx, STR(0x5eb870, "duel/card/card.txt"));
     }
 
     FIELD(uint32_t, edi, 0x30) = 0;

@@ -85,7 +85,7 @@ GAME_FN(0x55a7d0, CDECLCALL, uint32_t, sub_55a7d0, (uint32_t arg1, uint32_t arg2
                     height = dimB - yTop;
                 }
 
-                CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+                WIN32(SetRect,
                          rect, xLeft, yTop, xLeft + width, yTop + height);
 
                 x = (uint32_t)xLeft - (uint32_t)innerDelta + (uint32_t)v2 + arg3;

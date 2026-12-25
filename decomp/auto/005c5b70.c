@@ -14,5 +14,5 @@ GAME_FN(0x5c5b70, CDECLCALL, uint32_t, Malloc_5c5b70, (uint32_t size)) {
         size = 1;
     }
     size = (size + 0xf) & 0xfffffff0u;
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da164), GAME_VAR(uint32_t, 0xa596fc), 0, size);
+    return WIN32(HeapAlloc, GAME_VAR(uint32_t, 0xa596fc), 0, size);
 }

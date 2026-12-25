@@ -20,7 +20,7 @@ GAME_FN(0x5c0080, CDECLCALL, uint8_t, FileSystem_Init, (const char *path)) {
         CALL(sub_55e1e0, guard);
         return 0;
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da074), base, path);
+    WIN32(lstrcpyA, base, path);
     n = 1;
     c = base[0];
     while (c != 0) {
@@ -41,13 +41,13 @@ GAME_FN(0x5c0080, CDECLCALL, uint8_t, FileSystem_Init, (const char *path)) {
         CALL(sub_55e1e0, guard);
         return 0;
     }
-    CALL_CDECL(GAME_VAR(uint32_t, 0x5da2b4), buf, (const char *)0x5f0a0c, base, (const char *)0x5f0a14);
+    WIN32_CDECL(wsprintfA, buf, (const char *)STR(0x5f0a0c, "%s%s"), base, (const char *)STR(0x5f0a14, "/Internal/"));
     if ((uint8_t)CALL(sub_5c05a0, buf) == 0) {
         CALL(sub_5c0310);
         CALL(sub_55e1e0, guard);
         return 0;
     }
-    CALL_CDECL(GAME_VAR(uint32_t, 0x5da2b4), buf, (const char *)0x5f0a0c, base, (const char *)0x5f0a00);
+    WIN32_CDECL(wsprintfA, buf, (const char *)STR(0x5f0a0c, "%s%s"), base, (const char *)STR(0x5f0a00, "/Stream/"));
     if ((uint8_t)CALL(Sound_InitPaths, buf) == 0) {
         CALL(sub_5c0310);
         CALL(sub_55e1e0, guard);

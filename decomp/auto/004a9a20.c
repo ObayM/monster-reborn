@@ -30,5 +30,5 @@ GAME_FN(0x4a9a20, THISCALL, void, SharedRefNode_Destroy, (SharedRefNode *self)) 
     }
     self->obj = 0;
     self->field_0c = 0;
-    self->vtbl = 0x5daf3c;
+    self->vtbl = STR(0x5daf3c, " >D");
 }

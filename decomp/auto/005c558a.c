@@ -13,7 +13,7 @@ GAME_FN(0x5c558a, CDECLCALL, void, CrtSetCtypeTables_5c558a, (void)) {
     uint16_t ctype[256];
     uint32_t i;
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da160), GAME_VAR(uint32_t, 0xa59714), (uint32_t)(uintptr_t)&cpinfo) == 1) {
+    if (WIN32(GetCPInfo, GAME_VAR(uint32_t, 0xa59714), (uint32_t)(uintptr_t)&cpinfo) == 1) {
         for (i = 0; i < 0x100; i++) buf[i] = (uint8_t)i;
         buf[0] = 0x20;
         {

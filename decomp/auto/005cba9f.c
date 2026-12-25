@@ -19,9 +19,9 @@ GAME_FN(0x5cba9f, CDECLCALL, uint32_t, GetStream_5cba9f, (void)) {
                 p = FIELD(uint32_t, GAME_VAR(uint32_t, 0xa586c4), off);
                 if (p == 0)
                     break;
-                CALL_STD(GAME_VAR(uint32_t, 0x5da1b8), p + 0x20);
+                WIN32(InitializeCriticalSection, p + 0x20);
                 p = FIELD(uint32_t, GAME_VAR(uint32_t, 0xa586c4), off);
-                CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), p + 0x20);
+                WIN32(EnterCriticalSection, p + 0x20);
                 edi = FIELD(uint32_t, GAME_VAR(uint32_t, 0xa586c4), off);
                 goto init;
             }

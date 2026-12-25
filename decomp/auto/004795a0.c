@@ -14,7 +14,7 @@ GAME_FN(0x4795a0, CDECLCALL, LNode *, LNode_Init, (LNode *node, LNode *list)) {
     if (node == NULL) {
         return node;
     }
-    node->vtbl = (void *)0x5db9a8;
+    node->vtbl = (void *)STR(0x5db9a8, "P}G");
     if (list->next != NULL) {
         node->next = list;
         node->prev = list->prev;

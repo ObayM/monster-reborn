@@ -22,7 +22,7 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
     }
     surf2 = CALL(sub_4ac0f0, src);
     if (surf2 == 0) return 0;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), R, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
+    WIN32(SetRect, R, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
     if (rc != 0) {
         if ((rc[3] | rc[2] | rc[1] | rc[0]) == 0) return (uint32_t)rc[0];
     }
@@ -35,19 +35,19 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
             return CALL_STD(VT(7), dstobj, R[0], R[1], surf2, R, 0x10);
         }
         P[0] = 0; P[1] = 0;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da28c), FIELD(uint32_t, self, 0x1b4), P);
+        WIN32(ClientToScreen, FIELD(uint32_t, self, 0x1b4), P);
         if (rc != 0) {
             R[0] = rc[0]; R[2] = rc[2]; R[3] = rc[3];
             R[1] = rc[1];
             if (rc[1] < bias) R[1] = bias;
         }
         D[0] = R[0]; D[1] = R[1]; D[2] = R[2]; D[3] = R[3];
-        CALL_STD(GAME_VAR(uint32_t, 0x5da288), D, P[0], P[1]);
+        WIN32(OffsetRect, D, P[0], P[1]);
         return CALL_STD(VT(5), dstobj, D, surf2, R, 0x1000000, 0);
     }
     if (rc == 0) {
         int32_t v;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), D, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
+        WIN32(SetRect, D, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
         v = FIELD(int32_t, self, 0x1ac);
         if (v > 0) {
             R[2] = R[2] - v;
@@ -69,10 +69,10 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
         for (i = 0; i < 25; i++) fx[i] = 0;
         fx[0] = 100;
         fx[20] = CALL(sub_4ac1f0, src);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), A, 0, bias, FIELD(int32_t, self, 0x10), t);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), B, 0, D[1], D[0], D[3]);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), C, D[2], D[1], FIELD(int32_t, self, 0x10), D[3]);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), E, 0, D[3], FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
+        WIN32(SetRect, A, 0, bias, FIELD(int32_t, self, 0x10), t);
+        WIN32(SetRect, B, 0, D[1], D[0], D[3]);
+        WIN32(SetRect, C, D[2], D[1], FIELD(int32_t, self, 0x10), D[3]);
+        WIN32(SetRect, E, 0, D[3], FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
         if ((uint8_t)CALL(sub_494030) != 0) {
             CALL_STD(VT(5), dstobj, A, 0, 0, 0x1000400, fx);
             CALL_STD(VT(7), dstobj, D[0], D[1], surf2, R, 0x10);
@@ -81,17 +81,17 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
             return CALL_STD(VT(5), dstobj, E, 0, 0, 0x1000400, fx);
         }
         P[0] = 0; P[1] = 0;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da28c), FIELD(uint32_t, self, 0x1b4), P);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da288), A, P[0], P[1]);
+        WIN32(ClientToScreen, FIELD(uint32_t, self, 0x1b4), P);
+        WIN32(OffsetRect, A, P[0], P[1]);
         CALL_STD(VT(5), dstobj, A, 0, 0, 0x1000400, fx);
         Q[0] = D[0]; Q[1] = D[1]; Q[2] = D[2]; Q[3] = D[3];
-        CALL_STD(GAME_VAR(uint32_t, 0x5da288), Q, P[0], P[1]);
+        WIN32(OffsetRect, Q, P[0], P[1]);
         CALL_STD(VT(5), dstobj, Q, surf2, R, 0x1000000, 0);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da288), B, P[0], P[1]);
+        WIN32(OffsetRect, B, P[0], P[1]);
         CALL_STD(VT(5), dstobj, B, 0, 0, 0x1000400, fx);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da288), C, P[0], P[1]);
+        WIN32(OffsetRect, C, P[0], P[1]);
         CALL_STD(VT(5), dstobj, C, 0, 0, 0x1000400, fx);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da288), E, P[0], P[1]);
+        WIN32(OffsetRect, E, P[0], P[1]);
         return CALL_STD(VT(5), dstobj, E, 0, 0, 0x1000400, fx);
     }
     R[0] = rc[0]; R[1] = rc[1]; R[2] = rc[2]; R[3] = rc[3];
@@ -100,7 +100,7 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
         int32_t x = FIELD(int32_t, self, 0x1ac);
         int32_t y = FIELD(int32_t, self, 0x1b0);
         int32_t ex, ey, d;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), Q, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
+        WIN32(SetRect, Q, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
         ex = x - R[0] + R[2];
         ey = y - R[1] + R[3];
         if (ex < Q[0]) return (uint32_t)ex;
@@ -119,7 +119,7 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
         if (R[3] <= R[1]) return (uint32_t)R[3];
         return CALL_STD(VT(7), dstobj, x, y, surf2, R, 0x10);
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da288), D, FIELD(int32_t, self, 0x1ac), FIELD(int32_t, self, 0x1b0));
+    WIN32(OffsetRect, D, FIELD(int32_t, self, 0x1ac), FIELD(int32_t, self, 0x1b0));
     if (bias != 0) {
         int32_t top = D[1];
         if (bias > top) {
@@ -128,8 +128,8 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
         }
     }
     P[0] = 0; P[1] = 0;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da28c), FIELD(uint32_t, self, 0x1b4), P);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da288), D, P[0], P[1]);
+    WIN32(ClientToScreen, FIELD(uint32_t, self, 0x1b4), P);
+    WIN32(OffsetRect, D, P[0], P[1]);
     return CALL_STD(VT(5), dstobj, D, surf2, R, 0x1000000, 0);
 #undef VT
 }

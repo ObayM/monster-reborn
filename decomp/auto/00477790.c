@@ -11,7 +11,7 @@ struct SharedRefV {
 _Static_assert(offsetof(SharedRefV, obj) == 4 && offsetof(SharedRefV, next) == 8 && offsetof(SharedRefV, prev) == 0xc, "SharedRefV");
 
 GAME_FN(0x477790, THISCALL, void, SharedRef_ReleaseAndReset, (SharedRefV *self)) {
-    self->vtbl = (void **)0x5db7e4;
+    self->vtbl = (void **)STR(0x5db7e4, "0}G");
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {

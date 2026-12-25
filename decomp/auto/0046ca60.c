@@ -17,7 +17,7 @@ GAME_FN(0x46ca60, THISCALL, uint32_t, sub_46ca60, (uint8_t *self, uint32_t idx, 
     *(uint32_t *)arg2_slot = (uint32_t)(uintptr_t)buf;
     *(uint8_t *)(uintptr_t)(esi_addr + 0x3cecu) = (saved_val != 0) ? 1 : 0;
 
-    CALL(String_Construct, (uint32_t)(uintptr_t)buf, 0x5ec404, (uint32_t)(uintptr_t)arg2_slot);
+    CALL(String_Construct, (uint32_t)(uintptr_t)buf, STR(0x5ec404, "%2d"), (uint32_t)(uintptr_t)arg2_slot);
 
     {
         uint32_t *w = (uint32_t *)buf;

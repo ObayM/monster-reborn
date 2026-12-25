@@ -14,7 +14,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
     CALL(CrtLock_5c646e, 0x13);
     GAME_VAR(uint32_t, 0xa59948) += 1;
     while (GAME_VAR(uint32_t, 0xa5994c) != 0)
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1ec), 1);
+        WIN32(Sleep, 1);
     guest_shift(-4);
 
     if (idx != 0) {

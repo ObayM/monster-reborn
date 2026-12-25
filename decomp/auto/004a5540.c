@@ -62,27 +62,27 @@ top:
         while (k != 0) {
             uint32_t mode = FIELD(uint32_t, t, 0x3c);
             if (mode == 0) {
-                r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), buf1, 0x28, &nread, 0);
+                r = WIN32(ReadFile, FIELD(uint32_t, t, 0x34), buf1, 0x28, &nread, 0);
                 if (r == 0) {
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), FIELD(uint32_t, t, 0x34));
+                    WIN32(CloseHandle, FIELD(uint32_t, t, 0x34));
                     FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
                     goto top;
                 }
                 len = sl_4a5540(buf1);
                 CALL(String_AssignN, s, buf1, len);
             } else if (mode == 1) {
-                r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), buf2, 0x2c, &nread, 0);
+                r = WIN32(ReadFile, FIELD(uint32_t, t, 0x34), buf2, 0x2c, &nread, 0);
                 if (r == 0) {
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), FIELD(uint32_t, t, 0x34));
+                    WIN32(CloseHandle, FIELD(uint32_t, t, 0x34));
                     FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
                     goto top;
                 }
                 len = sl_4a5540(buf2);
                 CALL(String_AssignN, s, buf2, len);
             } else if (mode == 2) {
-                r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), buf3, 0x10c, &nread, 0);
+                r = WIN32(ReadFile, FIELD(uint32_t, t, 0x34), buf3, 0x10c, &nread, 0);
                 if (r == 0) {
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), FIELD(uint32_t, t, 0x34));
+                    WIN32(CloseHandle, FIELD(uint32_t, t, 0x34));
                     FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
                     goto top;
                 }
@@ -106,20 +106,20 @@ top:
             k = FIELD(uint32_t, t, 0x38);
             FIELD(uint32_t, t, 0x38) = k - 1;
         }
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), FIELD(uint32_t, t, 0x34));
+        WIN32(CloseHandle, FIELD(uint32_t, t, 0x34));
         FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
     }
 
     h = FIELD(uint32_t, t, 0x24);
     if (h == 0xFFFFFFFF) {
-        tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5eca00);
+        tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, STR(0x5eca00, "\\*.*"));
         p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
-        h = CALL_STD(GAME_VAR(uint32_t, 0x5da180), p, fd);
+        h = WIN32(FindFirstFileA, p, fd);
         FIELD(uint32_t, t, 0x24) = h;
         CALL(RefString_Release, tA, 1);
         if (FIELD(uint32_t, t, 0x24) == 0xFFFFFFFF) goto done;
     } else {
-        r = CALL_STD(GAME_VAR(uint32_t, 0x5da184), h, fd);
+        r = WIN32(FindNextFileA, h, fd);
         if (r == 0) goto done;
     }
     len = sl_4a5540(fd + 0x2c);
@@ -132,8 +132,8 @@ top:
         len = sl_4a5540((const uint8_t *)0x5ebb00);
         r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), 0x5ebb00, len);
         if (r == 0) goto top;
-        len = sl_4a5540((const uint8_t *)0x5ec9fc);
-        r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), 0x5ec9fc, len);
+        len = sl_4a5540((const uint8_t *)STR(0x5ec9fc, ".."));
+        r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), STR(0x5ec9fc, ".."), len);
         if (r == 0) goto top;
         if (FIELD(uint8_t, t, 0x28) == 0) goto top;
         p = CALL(new_54a1d0, 0x54);
@@ -152,11 +152,11 @@ top:
 
     if ((int32_t)FIELD(uint32_t, t, 0x3c) >= 1 && FIELD(uint8_t, t, 0x28) != 0) {
         p = dflt_4a5540(FIELD(uint32_t, s, 4));
-        if (CALL(WildcardMatch_4a5ed0, p, 0x5ec9f4) & 0xff) {
+        if (CALL(WildcardMatch_4a5ed0, p, STR(0x5ec9f4, "*.dat")) & 0xff) {
             tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
             tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
             p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
-            h = CALL_STD(GAME_VAR(uint32_t, 0x5da190), p, 0x80000000, 1, 0, 3, 0x80, 0);
+            h = WIN32(CreateFileA, p, 0x80000000, 1, 0, 3, 0x80, 0);
             FIELD(uint32_t, t, 0x34) = h;
             CALL(RefString_Release, tB, 1);
             CALL(RefString_Release, tA, 1);
@@ -165,13 +165,13 @@ top:
 
     if (FIELD(uint32_t, t, 0x34) != 0xFFFFFFFF) {
         hdr[8] = 0;
-        r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), hdr, 8, &nread, 0);
+        r = WIN32(ReadFile, FIELD(uint32_t, t, 0x34), hdr, 8, &nread, 0);
         if (r == 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), FIELD(uint32_t, t, 0x34));
+            WIN32(CloseHandle, FIELD(uint32_t, t, 0x34));
             FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
         } else {
             const uint8_t *a = hdr;
-            const uint8_t *b = (const uint8_t *)0x5ec9e8;
+            const uint8_t *b = (const uint8_t *)STR(0x5ec9e8, "KCEJYUGI");
             int diff = 0;
             for (;;) {
                 if (*a != *b) { diff = 1; break; }
@@ -180,7 +180,7 @@ top:
             }
             if (!diff) {
                 FIELD(uint32_t, t, 0x3c) = 2;
-                r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), t + 0x38, 4, &nread, 0);
+                r = WIN32(ReadFile, FIELD(uint32_t, t, 0x34), t + 0x38, 4, &nread, 0);
                 if (r != 0) {
                     uint8_t ch = 0x2e;
                     uint32_t dat;
@@ -214,7 +214,7 @@ top:
                     goto top;
                 }
             }
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), FIELD(uint32_t, t, 0x34));
+            WIN32(CloseHandle, FIELD(uint32_t, t, 0x34));
             FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
         }
     }

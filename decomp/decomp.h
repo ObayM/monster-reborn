@@ -6,6 +6,7 @@
 #include <math.h>
 #include "../core/gcall.h"
 #include "names.h"
+#include "imports.h"
 
 /* the FPU's own numbers. The game keeps it at double precision, so without one a double gives the same results */
 #ifdef __i386__
@@ -47,3 +48,9 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
 #define CALL_CDECL(fn, ...) GCALL(CONV_CDECL, fn, __VA_ARGS__)
 #define CALL_CDECL64(fn, ...) GCALL_(guest_call64, CONV_CDECL, fn, ##__VA_ARGS__)
 #define CALL_FAST(fn, ...) GCALL(CONV_FAST, fn, __VA_ARGS__)
+/* a Windows function the game imports, called by name */
+#define IMPORT(name) GAME_VAR(uint32_t, IMP_##name)
+#define WIN32(name, ...) CALL_STD(IMPORT(name), ##__VA_ARGS__)
+#define WIN32_CDECL(name, ...) CALL_CDECL(IMPORT(name), ##__VA_ARGS__)
+/* a piece of text in the original program. The game gets its address, what it says is only there for the reader */
+#define STR(addr, text) (addr)

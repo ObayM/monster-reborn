@@ -3,7 +3,7 @@
 /* shared-ref destructor: resets vtable, releases object if last reference on circular list */
 GAME_FN(0x4778e0, THISCALL, void, SharedRef_Dtor_4778e0, (uint32_t *self)) {
     uint32_t *next = (uint32_t *)self[2];
-    self[0] = 0x5db9a8;
+    self[0] = STR(0x5db9a8, "P}G");
     if (next != NULL) {
         if (next == self) {
             CALL(sub_54a2d0, self[1]);

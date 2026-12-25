@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &
 
 GAME_FN(0x4122e0, THISCALL, void, SharedRef_Reset, (SharedRef *self)) {
     SharedRef *next = self->next;
-    self->vtbl = (void **)0x5da670;
+    self->vtbl = (void **)STR(0x5da670, " 'A");
     if (next != NULL) {
         if (next == self) {
             CALL(sub_54a2d0, self->obj);

@@ -31,8 +31,8 @@ static void SubObjDtor_484e50(uint32_t esi) {
 }
 
 GAME_FN(0x484e50, THISCALL, void, sub_484e50, (uint32_t self)) {
-    SharedRefDtor_484e50((uint32_t *)(self + 0x1b4), 0x5dbd18);
-    SharedRefDtor_484e50((uint32_t *)(self + 0x1a4), 0x5dbc78);
+    SharedRefDtor_484e50((uint32_t *)(self + 0x1b4), STR(0x5dbd18, "@bH"));
+    SharedRefDtor_484e50((uint32_t *)(self + 0x1a4), STR(0x5dbc78, " bH"));
     FIELD(uint32_t, self, 0x13c) = 0x5daa98;
     FIELD(uint32_t, self, 0x140) = 0x5daa58;
     CALL(SharedRef_Release_448db0, self + 0x140);

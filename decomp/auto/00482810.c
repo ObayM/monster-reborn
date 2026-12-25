@@ -21,7 +21,7 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
     CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
     name = valueName ? valueName : (const char *)0x5da40c;
-    result = CALL_STD(GAME_VAR(uint32_t, 0x5da010), hkey, name, 0, &type, data, &cbData);
+    result = WIN32(RegQueryValueExA, hkey, name, 0, &type, data, &cbData);
 
     if (result == 0) {
         len = 0;

@@ -11,11 +11,11 @@ _Static_assert(offsetof(Rect32, left) == 0 && offsetof(Rect32, top) == 4 &&
 
 /* walks top-level windows, feeds small-enough qualifying rects to a collector, then checks the collected count */
 GAME_FN(0x4a9670, THISCALL, uint32_t, ScanWindows_4a9670, (uint8_t *self, uint8_t *arg)) {
-    uint32_t hWnd = CALL_STD(GAME_VAR(uint32_t, 0x5da298), 0u); /* GetTopWindow(NULL) */
+    uint32_t hWnd = WIN32(GetTopWindow, 0u); /* GetTopWindow(NULL) */
     while (hWnd != 0) {
         if ((uint8_t)CALL(Window_FindInChain, self, hWnd) != 0) {
             Rect32 rc;
-            CALL_STD(GAME_VAR(uint32_t, 0x5da294), hWnd, &rc); /* GetWindowRect */
+            WIN32(GetWindowRect, hWnd, &rc); /* GetWindowRect */
             if (rc.right > 0 && rc.bottom > 0) {
                 int32_t maxW = FIELD(int32_t, self, 0x10);
                 int32_t maxH = FIELD(int32_t, self, 0x14);
@@ -28,7 +28,7 @@ GAME_FN(0x4a9670, THISCALL, uint32_t, ScanWindows_4a9670, (uint8_t *self, uint8_
                 }
             }
         }
-        hWnd = CALL_STD(GAME_VAR(uint32_t, 0x5da290), hWnd, 2u); /* GetWindow(hWnd, GW_HWNDNEXT) */
+        hWnd = WIN32(GetWindow, hWnd, 2u); /* GetWindow(hWnd, GW_HWNDNEXT) */
         if (hWnd == FIELD(uint32_t, self, 0x1b4)) break;
     }
     if (FIELD(uint32_t, arg, 4) == 0) return 1u;

@@ -10,7 +10,7 @@ GAME_FN(0x5cdd6e, CDECLCALL, int, FcloseAll_5cdd6e, (void)) {
         if (file == 0) continue;
         if (FIELD(uint8_t, file, 0xc) & 0x83 && CALL(fclose_5c52ba, file) != 0xffffffff) closed++;
         if (i >= 20) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da200), FILES[i] + 0x20);
+            WIN32(DeleteCriticalSection, FILES[i] + 0x20);
             CALL(CrtFree_5c50aa, FILES[i]);
             FILES[i] = 0;
         }

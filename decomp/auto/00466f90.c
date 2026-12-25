@@ -34,7 +34,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
         w6c = *(volatile uint16_t *)(obj + 0x6c);
 
         *(volatile uint8_t *)(obj + 0x1c) = 0;
-        *(volatile uint32_t *)(obj + 0x00) = 0x5db820u;
+        *(volatile uint32_t *)(obj + 0x00) = STR(0x5db820, "0KF");
         *(volatile uint32_t *)(obj + 0x54) = 0;
         *(volatile uint32_t *)(obj + 0x58) = 0;
         *(volatile uint32_t *)(obj + 0x68) = 0;
@@ -71,7 +71,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
     *(volatile uint32_t *)(obj + 0x80) = 0;
 
     local.obj = (void *)0;
-    local.vtbl = (void **)0x5db7f8u;
+    local.vtbl = (void **)STR(0x5db7f8, "p}G");
     local.prev = (SharedRef *)0;
     local.next = (SharedRef *)0;
 
@@ -85,6 +85,6 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
 
     CALL(Vector_InsertCopies, self, *(uint32_t *)(self + 0x8), 1, &local);
 
-    local.vtbl = (void **)0x5db7f8u;
+    local.vtbl = (void **)STR(0x5db7f8, "p}G");
     return CALL(SharedRef_Release, &local);
 }

@@ -11,7 +11,7 @@ GAME_FN(0x473000, THISCALL, void, sub_473000, (uint8_t *self, uint32_t a1, char 
     uint32_t sel = name ? (uint32_t)(uintptr_t)name : 0x5da40c;
 
     r1 = CALL(String_Construct, s1, sel, (uint32_t)(uintptr_t)((uint8_t *)L + 2));
-    r2 = CALL(String_Construct, s2, 0x5eb5e0, (uint32_t)(uintptr_t)((uint8_t *)L + 3));
+    r2 = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)((uint8_t *)L + 3));
     CALL(StrCopyAppend_40eed0, cat, r2, r1);
 
     vt = FIELD(uint32_t, esi, 0);

@@ -54,7 +54,7 @@ GAME_FN(0x5c0b60, CDECLCALL, uint32_t, SoundTable_Init, (void)) {
             uint32_t buf = (uint32_t)i * 0x100 + GAME_VAR(uint32_t, 0xa53890);
             uint32_t pre = GAME_VAR(uint32_t, 0xa5389c);
             uint32_t nm = *(uint32_t *)(0x5efd48 + (uint32_t)i * 0x10);
-            CALL_CDECL(GAME_VAR(uint32_t, 0x5da2b4), buf, 0x5f0a0c, pre, nm);
+            WIN32_CDECL(wsprintfA, buf, STR(0x5f0a0c, "%s%s"), pre, nm);
             edi[1] = 0x10;
             edi[0] = (uint32_t)i * 0x100 + GAME_VAR(uint32_t, 0xa53890);
             edi += 2;

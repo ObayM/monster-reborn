@@ -13,7 +13,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckScreen_Ctor, (uint8_t *self)) {
     int k;
 
     CALL(Array_ForEachStride, self + 0x20, 0x10, 4, 0x44c710, AT_Vector_DestroyAll);
-    FIELD(uint32_t, self, 0x60) = 0x5db7f8;
+    FIELD(uint32_t, self, 0x60) = STR(0x5db7f8, "p}G");
     FIELD(uint32_t, self, 0x64) = 0;
     FIELD(uint32_t, self, 0x6c) = 0;
     FIELD(uint32_t, self, 0x68) = 0;
@@ -79,8 +79,8 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckScreen_Ctor, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x100 + 4 * k) = 0;
     }
 
-    r1 = CALL(String_Construct, str1, 0x5ec3d8, alloc12);
-    r2 = CALL(String_Construct, str2, 0x5eb5e0, alloc13);
+    r1 = CALL(String_Construct, str1, STR(0x5ec3d8, "deck_c/kabegami.txt"), alloc12);
+    r2 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), alloc13);
     CALL(StrCopyAppend_40eed0, (uint32_t)&stk[1], r2, r1);
     CALL_THIS(*(uint32_t *)FIELD(uint32_t, edi, 0), edi, stk[1], stk[2], stk[3], stk[4]);
     CALL(RefString_Release, str2, 1);
@@ -98,7 +98,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckScreen_Ctor, (uint8_t *self)) {
 
         do {
             uint32_t len, i, val, a, b;
-            const uint8_t *src = (const uint8_t *)0x5ec3c8;
+            const uint8_t *src = (const uint8_t *)STR(0x5ec3c8, "deck_c/font.txt");
 
             ((uint8_t *)&stk[1])[0] = *alloc13;
             CALL(RefString_Release, &stk[1], 0);
@@ -123,7 +123,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckScreen_Ctor, (uint8_t *self)) {
 
             val = slot[0];
             stk[4] = val;
-            CALL(String_Construct, &stk[0], 0x5ec3c0, alloc13);
+            CALL(String_Construct, &stk[0], STR(0x5ec3c0, "%02d"), alloc13);
             CALL(sub_46fc10, elem, stk[0], stk[1], stk[2], stk[3], stk[4]);
 
             tbl += 2;
@@ -137,7 +137,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckScreen_Ctor, (uint8_t *self)) {
         uint32_t next, obj, vtable, fn;
 
         FIELD(uint32_t, objp, 4) = 0;
-        FIELD(uint32_t, objp, 0) = 0x5db7e4;
+        FIELD(uint32_t, objp, 0) = STR(0x5db7e4, "0}G");
         FIELD(uint32_t, objp, 0xc) = 0;
         FIELD(uint32_t, objp, 8) = 0;
 
@@ -170,7 +170,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckScreen_Ctor, (uint8_t *self)) {
         }
 
         next = FIELD(uint32_t, objp, 8);
-        FIELD(uint32_t, objp, 0) = 0x5db7e4;
+        FIELD(uint32_t, objp, 0) = STR(0x5db7e4, "0}G");
         if (next != 0) {
             if (next == (uint32_t)objp) {
                 obj = FIELD(uint32_t, objp, 4);

@@ -7,7 +7,7 @@ GAME_FN(0x5c92a0, CDECLCALL, uint32_t, GetQualifiedLocale_5c92a0, (char *param_1
 
     if (GAME_VAR(uint32_t, 0xa53a58) == 0) {
         if (CALL(IsWinNT_5c99d1) != 0) {
-            GAME_VAR(uint32_t, 0xa53a58) = GAME_VAR(uint32_t, 0x5da108);
+            GAME_VAR(uint32_t, 0xa53a58) = IMPORT(GetLocaleInfoA);
         } else {
             GAME_VAR(uint32_t, 0xa53a58) = AT_Locale_GetTableString;
         }
@@ -45,8 +45,8 @@ done:
     if (GAME_VAR(uint32_t, 0xa53a50) == 0) return 0;
     cp = CALL(sub_5c98ea, param_1 + 0x80);
     if (cp == 0) return 0;
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da10c), cp & 0xffff) == 0) return 0;
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da110), GAME_VAR(uint32_t, 0xa53a38), 1) == 0) return 0;
+    if (WIN32(IsValidCodePage, cp & 0xffff) == 0) return 0;
+    if (WIN32(IsValidLocale, GAME_VAR(uint32_t, 0xa53a38), 1) == 0) return 0;
     if (param_2 != NULL) {
         param_2[0] = GAME_VAR(uint16_t, 0xa53a38);
         param_2[1] = GAME_VAR(uint16_t, 0xa53a54);

@@ -56,8 +56,8 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
     FIELD(uint32_t, self, 0x00) = 0x5dae88;
     FIELD(uint32_t, self, 0x174) = arg2;
 
-    ret1 = CALL(String_Construct, gf + 0x28, (const char *)0x5eba84, gf + 0x48);
-    ret2 = CALL(String_Construct, gf + 0x18, (const char *)0x5eb5e0, gf + 0x4c);
+    ret1 = CALL(String_Construct, gf + 0x28, (const char *)STR(0x5eba84, "duel/dialog/ritualdlg.txt"), gf + 0x48);
+    ret2 = CALL(String_Construct, gf + 0x18, (const char *)STR(0x5eb5e0, "Mege/y/"), gf + 0x4c);
 
     local[0] = FIELD(uint32_t, (uint8_t *)byval, 0);
     local[1] = FIELD(uint32_t, (uint8_t *)byval, 4);

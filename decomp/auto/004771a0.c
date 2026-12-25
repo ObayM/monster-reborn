@@ -33,16 +33,16 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x130) = 0;
     FIELD(uint8_t, self, 0x148) = 1;
-    FIELD(uint32_t, self, 0x00) = 0x5db998u;
+    FIELD(uint32_t, self, 0x00) = STR(0x5db998, "0sG");
     FIELD(uint32_t, self, 0x10) = (uint32_t)self;
 
     {
-        uint32_t res1 = CALL(String_Construct, (uint8_t *)(S + 0x30), (const char *)0x5ec67c, (uint8_t *)(S + 0x12));
+        uint32_t res1 = CALL(String_Construct, (uint8_t *)(S + 0x30), (const char *)STR(0x5ec67c, "deck_c/line.txt"), (uint8_t *)(S + 0x12));
         FIELD(uint32_t, S, 0x14) = res1;
     }
 
     {
-        uint32_t res2 = CALL(String_Construct, (uint8_t *)(S + 0x20), (const char *)0x5eb5e0, (uint8_t *)(S + 0x13));
+        uint32_t res2 = CALL(String_Construct, (uint8_t *)(S + 0x20), (const char *)STR(0x5eb5e0, "Mege/y/"), (uint8_t *)(S + 0x13));
         uint8_t *tmp = (uint8_t *)byval;
         uint32_t src1;
 

@@ -6,5 +6,5 @@ GAME_FN(0x5cae9b, CDECLCALL, void, CRT_LockFile, (uint32_t p)) {
         CALL(CrtLock_5c646e, ((int32_t)(p - 0x5f1c18) >> 5) + 0x1c);
         return;
     }
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), p + 0x20);
+    WIN32(EnterCriticalSection, p + 0x20);
 }

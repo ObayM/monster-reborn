@@ -71,7 +71,7 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
     }
 
     {
-        uint32_t ok = CALL_STD(GAME_VAR(uint32_t, 0x5da160), cp, &info);
+        uint32_t ok = WIN32(GetCPInfo, cp, &info);
         if (ok != 1) {
             if (GAME_VAR(uint32_t, 0xa5391c) == 0) {
                 ret = -1;

@@ -24,6 +24,6 @@ GAME_FN(0x4969f0, THISCALL, uint8_t, sub_4969f0, (uint32_t *self)) {
             CALL_THIS(FIELD(uint32_t, (uint32_t *)obj[0], 0xe8), obj, 1);
         }
     }
-    FIELD(uint32_t, self, 0) = 0x5dc534;
+    FIELD(uint32_t, self, 0) = STR(0x5dc534, "`iI");
     return 0;
 }

@@ -37,7 +37,7 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, DuelObj_Construct, (uint8_t *self)) {
             FIELD(uint32_t, obj, 0) = 0x5da45c;
         }
         GAME_VAR(uint32_t, 0x5f33ec) = (uint32_t)obj;
-        CALL(sub_413db0, obj, (const char *)0x5eb7d4);
+        CALL(sub_413db0, obj, (const char *)STR(0x5eb7d4, "duel/font/number.txt"));
     }
 
     FIELD(uint32_t, self, 0xc8) = 0;
@@ -46,8 +46,8 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, DuelObj_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xc) = 0x108;
     GAME_VAR(uint32_t, 0x5f2fc4) = (uint32_t)self;
 
-    b = CALL(String_Construct, strAttack, (const char *)0x5eb7bc, &alloc_12);
-    a = CALL(String_Construct, strMege, (const char *)0x5eb5e0, &alloc_13);
+    b = CALL(String_Construct, strAttack, (const char *)STR(0x5eb7bc, "duel/effect/attack.txt"), &alloc_12);
+    a = CALL(String_Construct, strMege, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc_13);
     CALL(StrCopyAppend_40eed0, arg, a, b);
 
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, esi, 0), 0), esi, arg[0], arg[1], arg[2], arg[3]);

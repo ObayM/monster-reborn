@@ -13,7 +13,7 @@ GAME_FN(0x492080, CDECLCALL, uint32_t, sub_492080, (void)) {
     FIELD(uint32_t, p, 0) = 0x5dc004;
     {
         uint32_t d = FIELD(uint32_t, FIELD(uint32_t *, p, 4), 4);
-        FIELD(uint32_t, p, d + 4) = 0x5dbfd0;
+        FIELD(uint32_t, p, d + 4) = STR(0x5dbfd0, " !I");
     }
     {
         uint32_t d = FIELD(uint32_t, FIELD(uint32_t *, p, 4), 4);

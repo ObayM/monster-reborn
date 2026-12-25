@@ -20,7 +20,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, PlayMusic_5c1630, (uint32_t *what))
         o[0x1c] = (uint8_t)(uintptr_t)what;
         CALL(RefString_Release, o + 0x1c, 0);
         FIELD(uint32_t, o, 0x44) = 0;
-        FIELD(uint32_t, o, 0x40) = 0x5dc180;
+        FIELD(uint32_t, o, 0x40) = STR(0x5dc180, "`RI");
         FIELD(uint32_t, o, 0x4c) = 0;
         FIELD(uint32_t, o, 0x48) = 0;
         FIELD(uint32_t, o, 0) = 0x5dc0ec;

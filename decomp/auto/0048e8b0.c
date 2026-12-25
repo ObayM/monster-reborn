@@ -8,11 +8,11 @@ GAME_FN(0x48e8b0, THISCALL, uint32_t, Plugin_CreateAudioReader, (uint8_t *self))
     if (hmodule == 0) {
         return 0;
     }
-    uint32_t createInstance = CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hmodule, (uint32_t)0x5ec8c8);
+    uint32_t createInstance = WIN32(GetProcAddress, hmodule, (uint32_t)STR(0x5ec8c8, "CreateInstance"));
     if (createInstance == 0) {
         return 0;
     }
     *slot = 0;
-    CALL_STD(createInstance, (uint32_t)slot, (uint32_t)0x5ec8b4);
+    CALL_STD(createInstance, (uint32_t)slot, (uint32_t)STR(0x5ec8b4, "AudioReaderPlugin"));
     return *slot;
 }

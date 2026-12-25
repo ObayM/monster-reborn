@@ -10,12 +10,12 @@ GAME_FN(0x5c646e, CDECLCALL, uint32_t, CrtLock_5c646e, (int32_t n)) {
         }
         CALL(CrtLock_5c646e, 0x11);
         if (*slot == 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1b8), cs);
+            WIN32(InitializeCriticalSection, cs);
             *slot = cs;
         } else {
             CALL(CrtFree_5c50aa, cs);
         }
         CALL(LeaveCriticalSectionByIndex_5c64cf, 0x11);
     }
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), *slot);
+    return WIN32(EnterCriticalSection, *slot);
 }

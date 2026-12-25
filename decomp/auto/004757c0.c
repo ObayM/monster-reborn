@@ -93,8 +93,8 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         len = CStrLen_4757c0((const uint8_t *)0x5ec678);
         CALL(String_AssignN, fr + 0x18, (const uint8_t *)0x5ec678, len);
 
-        len = CStrLen_4757c0((const uint8_t *)0x5ebc84);
-        CALL(String_AppendN, fr + 0x18, (const uint8_t *)0x5ebc84, len);
+        len = CStrLen_4757c0((const uint8_t *)STR(0x5ebc84, ".ydc"));
+        CALL(String_AppendN, fr + 0x18, (const uint8_t *)STR(0x5ebc84, ".ydc"), len);
 
         r = CALL(sub_4834c0);
         if (r == 0) {

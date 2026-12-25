@@ -67,9 +67,9 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct,
     FIELD(uint16_t, self, 0x1c) = *arg2;
 
     ret1 = CALL(String_Construct, (uint8_t *)str1,
-                     (const char *)0x5ebd48, (uint8_t *)&arg2);
+                     (const char *)STR(0x5ebd48, "duel/effect/explosion.txt"), (uint8_t *)&arg2);
     ret2 = CALL(String_Construct, (uint8_t *)str2,
-                     (const char *)0x5eb5e0,
+                     (const char *)STR(0x5eb5e0, "Mege/y/"),
                      (uint8_t *)&ORIG_STACK(uint8_t, 0x13));
 
     CALL(StrCopyAppend_40eed0, (uint32_t)(void *)block, ret2, ret1);

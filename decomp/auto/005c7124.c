@@ -22,7 +22,7 @@ GAME_FN(0x5c7124, CDECLCALL, void *, crt_realloc, (void *ptr, uint32_t size)) {
                 CALL(LeaveCriticalSectionByIndex_5c64cf, 9);
                 if (size == 0) size = 1;
                 size = (size + 0xf) & 0xfffffff0;
-                edi = CALL_STD(GAME_VAR(uint32_t, 0x5da120), GAME_VAR(uint32_t, 0xa596fc), 0, (uint32_t)ptr, size);
+                edi = WIN32(HeapReAlloc, GAME_VAR(uint32_t, 0xa596fc), 0, (uint32_t)ptr, size);
             } else {
                 if (size <= GAME_VAR(uint32_t, 0x5f1c14)) {
                     if (CALL(Sbh_ResizeBlock, hdr, (uint32_t)ptr, size) != 0) {
@@ -40,7 +40,7 @@ GAME_FN(0x5c7124, CDECLCALL, void *, crt_realloc, (void *ptr, uint32_t size)) {
                 if (edi == 0) {
                     if (size == 0) size = 1;
                     size = (size + 0xf) & 0xfffffff0;
-                    edi = CALL_STD(GAME_VAR(uint32_t, 0x5da164), GAME_VAR(uint32_t, 0xa596fc), 0, size);
+                    edi = WIN32(HeapAlloc, GAME_VAR(uint32_t, 0xa596fc), 0, size);
                     if (edi != 0) {
                         n = FIELD(uint32_t, ptr, -4) - 1;
                         if (n >= size) n = size;

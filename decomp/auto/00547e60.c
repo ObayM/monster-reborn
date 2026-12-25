@@ -45,7 +45,7 @@ GAME_FN(0x547e60, THISCALL, uint32_t, Joystick_Poll, (uint8_t *self)) {
         JoyPollInfo info = {0};
         uint32_t joy_id = FIELD(uint32_t, self, 0x20c);
 
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da32c), joy_id,
+        if (WIN32(joyGetPos, joy_id,
                      (uint32_t)(uintptr_t)&info) != 0) {
             return 2;
         }
@@ -86,7 +86,7 @@ GAME_FN(0x547e60, THISCALL, uint32_t, Joystick_Poll, (uint8_t *self)) {
         info_ex.dwFlags = 0xff;
 
         uint32_t joy_id = FIELD(uint32_t, self, 0x20c);
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da320), joy_id,
+        if (WIN32(joyGetPosEx, joy_id,
                      (uint32_t)(uintptr_t)&info_ex) != 0) {
             return 2;
         }

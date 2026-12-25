@@ -6,7 +6,7 @@ GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create, (void *self, uint32_t *ppOu
     if (FIELD(uint8_t, self, 0xc) == 0) {
         return 1;
     }
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da338), 0x5ddc10, 0, 1, 0x5ddc00, ppOut) == 0) {
+    if (WIN32(CoCreateInstance, 0x5ddc10, 0, 1, 0x5ddc00, ppOut) == 0) {
         uint32_t *obj = (uint32_t *)*ppOut;
         if (obj == NULL) {
             return 2;
@@ -17,12 +17,12 @@ GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create, (void *self, uint32_t *ppOu
     } else {
         uint32_t fn;
         if (GAME_VAR(uint32_t, 0x5f6d54) == 0) {
-            GAME_VAR(uint32_t, 0x5f6d54) = CALL_STD(GAME_VAR(uint32_t, 0x5da1d0), 0x5eca20);
+            GAME_VAR(uint32_t, 0x5f6d54) = WIN32(LoadLibraryA, STR(0x5eca20, "dinput.dll"));
             if (GAME_VAR(uint32_t, 0x5f6d54) == 0) {
                 return 4;
             }
         }
-        fn = CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), GAME_VAR(uint32_t, 0x5f6d54), 0x5eca0c);
+        fn = WIN32(GetProcAddress, GAME_VAR(uint32_t, 0x5f6d54), 0x5eca0c);
         if (fn == 0) {
             return 5;
         }

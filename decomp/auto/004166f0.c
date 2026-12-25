@@ -31,10 +31,10 @@ GAME_FN(0x4166f0, THISCALL, uint32_t, sub_4166f0, (uint8_t *self, uint32_t a1, u
     FIELD(uint32_t, self, 0xac) = 0x5da850;
     FIELD(uint32_t, self, 0xb8) = 0;
     FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0) = 0x5da840;
+    FIELD(uint32_t, self, 0) = STR(0x5da840, "phA");
 
     ra = CALL(String_Construct, s1, a1, &a3);
-    rb = CALL(String_Construct, s2, 0x5eb5e0, &a2);
+    rb = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), &a2);
     CALL(StrCopyAppend_40eed0, byval, rb, ra);
     CALL_THIS(*(uint32_t *)(uintptr_t)FIELD(uint32_t, sub, 0), sub, byval[0], byval[1], byval[2], byval[3]);
 

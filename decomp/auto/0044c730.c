@@ -22,7 +22,7 @@ static void DeckInit_helper_44c730(uint8_t *edi, uint8_t alloc_byte) {
                 ecx = NULL;
             }
             GAME_VAR(uint32_t, 0x5f3024) = (uint32_t)ecx;
-            CALL(sub_413db0, ecx, (const char *)0x5eba20);
+            CALL(sub_413db0, ecx, (const char *)STR(0x5eba20, "duel/card/deck.txt"));
         }
     }
 }

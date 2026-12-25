@@ -22,7 +22,7 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
         uint32_t n = 0;
         uint32_t r;
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da060), 0x104, buf);
+        WIN32(GetCurrentDirectoryA, 0x104, buf);
         s.alloc = ORIG_STACK(uint8_t, 0x0b);
         while (buf[n] != 0) n++;
 

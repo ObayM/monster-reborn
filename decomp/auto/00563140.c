@@ -39,7 +39,7 @@ GAME_FN(0x563140, THISCALL, uint8_t *, Text_Init, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x3b4) = 0x5db470u;
     FIELD(uint32_t, self, 0x3c0) = 0;
     FIELD(uint32_t, self, 0x3bc) = 0;
-    FIELD(uint32_t, self, 0x000) = 0x5dcdb4u;
+    FIELD(uint32_t, self, 0x000) = STR(0x5dcdb4, "$<\\");
     FIELD(uint8_t, self, 0x20c) = 0;
     FIELD(uint8_t, self, 0x30c) = 1;
     FIELD(uint32_t, self, 0x374) = 0;

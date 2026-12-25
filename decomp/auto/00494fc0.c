@@ -45,7 +45,7 @@ GAME_FN(0x494fc0, THISCALL, void, sub_494fc0, (uint8_t *self)) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x30), o);
     }
 
-    FIELD(uint32_t, self + 0x40, 0) = 0x5dc180;
+    FIELD(uint32_t, self + 0x40, 0) = STR(0x5dc180, "`RI");
     SharedRef_Release_inl(self + 0x40);
     FIELD(uint32_t, self + 0x40, 0) = 0x5da448;
 

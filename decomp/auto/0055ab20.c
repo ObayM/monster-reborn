@@ -89,7 +89,7 @@ GAME_FN(0x55ab20, CDECLCALL, uint32_t, DrawRotated_55ab20,
             }
 
             uint8_t *rect = frame + 0x28;
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, u, v,
+            WIN32(SetRect, rect, u, v,
                      (int32_t)((uint32_t)u + (uint32_t)width),
                      (int32_t)((uint32_t)v + (uint32_t)height));
 

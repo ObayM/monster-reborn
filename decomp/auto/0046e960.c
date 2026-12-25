@@ -49,8 +49,8 @@ GAME_FN(0x46e960, THISCALL, uint32_t, DeckDetailBar_Ctor, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x00) = 0x5da45c;
     FIELD(uint32_t, self, 0x00) = 0x5db888;
 
-    r1 = CALL(String_Construct, (uint32_t)obj1, 0x5ec460, (uint32_t)&b2);
-    r2 = CALL(String_Construct, (uint32_t)obj2, 0x5eb5e0, (uint32_t)&b3);
+    r1 = CALL(String_Construct, (uint32_t)obj1, STR(0x5ec460, "deck_c/detail_bar.txt"), (uint32_t)&b2);
+    r2 = CALL(String_Construct, (uint32_t)obj2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&b3);
     CALL(StrCopyAppend_40eed0, (uint32_t)tmp2, r2, r1);
 
     vt = (uint32_t *)FIELD(uint32_t, sub, 0x00);

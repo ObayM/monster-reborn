@@ -2,7 +2,7 @@
 
 /* clears the 0xc field of every registered entry's object that matches the given value, under the lock */
 GAME_FN(0x4945d0, CDECLCALL, uint32_t, sub_4945d0, (uint32_t value)) {
-    CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    WIN32(GetCurrentThreadId);
     CALL(CriticalSection_Enter, (void *)0x5f34a8);
     uint32_t *p = GAME_VAR(uint32_t *, 0x5f34cc);
     if (p != GAME_VAR(uint32_t *, 0x5f34d0)) {

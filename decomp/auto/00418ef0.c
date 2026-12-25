@@ -106,7 +106,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
                     return;
                 }
                 {
-                    uint32_t mul = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), e44,
+                    uint32_t mul = WIN32(MulDiv, e44,
                                             (uint32_t)tbl_418ef0((uint32_t)u6 & 0x1ff), 0x10000);
                     CALL(Surface_DrawRotated, param_2, obj, (uint32_t)x, (uint32_t)y,
                                FIELD(uint32_t, self, 0x40), mul, e44, 0);

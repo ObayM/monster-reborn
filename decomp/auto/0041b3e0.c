@@ -35,17 +35,17 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         CALL(Obj_SetField18, e, FIELD(uint32_t, me, 0x1d8));
         r800 = CALL(Card_Defense, card) & 0xffff;
         r7b0 = CALL(Card_Attack, card) & 0xffff;
-        CALL(Str_Format, e, (const char *)0x5eb914, r7b0, r800);
+        CALL(Str_Format, e, (const char *)STR(0x5eb914, "ATK/%4d DEF/%4d"), r7b0, r800);
         CALL(TextSprite_Draw, me + 0xdc);
     }
 
     StrInit_41b3e0(s1);
-    StrAssign_41b3e0(s1, (const char *)0x5eb90c);
+    StrAssign_41b3e0(s1, (const char *)STR(0x5eb90c, "\"><B>"));
     p = (const char *)CALL(sub_41bb00, FIELD(uint32_t, me, 0x1cc));
     StrInit_41b3e0(s2);
     StrAssign_41b3e0(s2, p);
     StrInit_41b3e0(s3);
-    StrAssign_41b3e0(s3, (const char *)0x5eb8fc);
+    StrAssign_41b3e0(s3, (const char *)STR(0x5eb8fc, "<FONT color=\"#"));
     n = CALL(StrCopyAppend_40eed0, r1, s3, s2);
     n = CALL(StrCopyAppend_40eed0, r2, n, s1);
     CALL(String_AssignSub, str, n, 0, GAME_VAR(uint32_t, 0x5da354));
@@ -57,16 +57,16 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
 
     p = (const char *)CALL(Card_Name, card);
     StrAppendC_41b3e0(str, p);
-    StrAppendC_41b3e0(str, (const char *)0x5eb8ec);
+    StrAppendC_41b3e0(str, (const char *)STR(0x5eb8ec, "</B></FONT><BR>"));
 
     if (CALL(Card_IsMonster, card) != 0) {
         StrInit_41b3e0(s1);
-        StrAssign_41b3e0(s1, (const char *)0x5eb8e8);
+        StrAssign_41b3e0(s1, (const char *)STR(0x5eb8e8, "\">["));
         p = (const char *)CALL(sub_41bb00, FIELD(uint32_t, me, 0x1d0));
         StrInit_41b3e0(s2);
         StrAssign_41b3e0(s2, p);
         StrInit_41b3e0(s3);
-        StrAssign_41b3e0(s3, (const char *)0x5eb8fc);
+        StrAssign_41b3e0(s3, (const char *)STR(0x5eb8fc, "<FONT color=\"#"));
         n = CALL(StrCopyAppend_40eed0, r1, s3, s2);
         n = CALL(StrCopyAppend_40eed0, r2, n, s1);
         CALL(String_AppendSub, str, n, 0, GAME_VAR(uint32_t, 0x5da354));
@@ -78,7 +78,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         n = CALL(Card_Type, card) & 0xffff;
         p = (const char *)CALL(Card_TypeText, n);
         StrAppendC_41b3e0(str, p);
-        StrAppendC_41b3e0(str, (const char *)0x5eb8d8);
+        StrAppendC_41b3e0(str, (const char *)STR(0x5eb8d8, "]</FONT><BR>"));
     }
 
     StrInit_41b3e0(s1);
@@ -87,7 +87,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     StrInit_41b3e0(s2);
     StrAssign_41b3e0(s2, p);
     StrInit_41b3e0(s3);
-    StrAssign_41b3e0(s3, (const char *)0x5eb8fc);
+    StrAssign_41b3e0(s3, (const char *)STR(0x5eb8fc, "<FONT color=\"#"));
     n = CALL(StrCopyAppend_40eed0, r1, s3, s2);
     n = CALL(StrCopyAppend_40eed0, r2, n, s1);
     CALL(String_AppendSub, str, n, 0, GAME_VAR(uint32_t, 0x5da354));
@@ -100,7 +100,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     p = (const char *)CALL(Card_Text, card);
     StrAppendC_41b3e0(str, p);
 
-    n = CLen_41b3e0((const char *)0x5eb8c8);
+    n = CLen_41b3e0((const char *)STR(0x5eb8c8, "</FONT><HR>"));
     cur = FIELD(uint32_t, str, 8);
     if (!((GAME_VAR(uint32_t, 0x5da354) - cur) > n)) {
         CALL(Xlen_5c1ad6);
@@ -109,7 +109,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         uint32_t newlen = FIELD(uint32_t, str, 8) + n;
         if ((uint8_t)CALL(StrBuf_Reserve, str, newlen, 0) != 0) {
             char *dst = FIELD(char *, str, 4) + FIELD(uint32_t, str, 8);
-            const char *src = (const char *)0x5eb8c8;
+            const char *src = (const char *)STR(0x5eb8c8, "</FONT><HR>");
             uint32_t i;
             for (i = 0; i < n; i++) dst[i] = src[i];
             CALL(sub_402960, str, newlen);

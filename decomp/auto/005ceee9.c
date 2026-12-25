@@ -30,23 +30,23 @@ GAME_FN(0x5ceee9, CDECLCALL, uint32_t, FloatToDecimal_5ceee9, (uint32_t p1, uint
         if ((p2 == 0x80000000u && p1 == 0) || (p2 & 0x40000000u) != 0) {
             if (sign != 0 && p2 == 0xc0000000u) {
                 if (p1 != 0) {
-                    s = (const uint8_t *)0x5dea24; /* "1#QNAN" */
+                    s = (const uint8_t *)STR(0x5dea24, "1#QNAN"); /* "1#QNAN" */
                     len = 6;
                 } else {
-                    s = (const uint8_t *)0x5dea34; /* "1#IND" */
+                    s = (const uint8_t *)STR(0x5dea34, "1#IND"); /* "1#IND" */
                     len = 5;
                 }
             } else {
                 if (p2 == 0x80000000u && p1 == 0) {
-                    s = (const uint8_t *)0x5dea2c; /* "1#INF" */
+                    s = (const uint8_t *)STR(0x5dea2c, "1#INF"); /* "1#INF" */
                     len = 5;
                 } else {
-                    s = (const uint8_t *)0x5dea24; /* "1#QNAN" */
+                    s = (const uint8_t *)STR(0x5dea24, "1#QNAN"); /* "1#QNAN" */
                     len = 6;
                 }
             }
         } else {
-            s = (const uint8_t *)0x5dea3c; /* "1#SNAN" */
+            s = (const uint8_t *)STR(0x5dea3c, "1#SNAN"); /* "1#SNAN" */
             len = 6;
         }
 

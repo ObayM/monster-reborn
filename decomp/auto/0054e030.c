@@ -46,7 +46,7 @@ GAME_FN(0x54e030, CDECLCALL, uint32_t, BlitDispatch_54e030,
 
             uint32_t *rect = (uint32_t *)(frame + 0x00);
             int32_t width = *(int32_t *)(frame + 0x24);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+            WIN32(SetRect,
                      rect, 0, y, width, (int32_t)nextY);
 
             uint32_t mode = *(uint32_t *)(frame + 0x28);

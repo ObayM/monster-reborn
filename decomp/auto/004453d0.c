@@ -7,7 +7,7 @@ GAME_FN(0x4453d0, THISCALL, void, InitCardList_4453d0, (uint8_t *self))
     uint8_t *lists = self + 0x4d8, *unset = (uint8_t *)guest_frame() + 0x12;
     int w, h;
     FIELD(uint32_t, self, 0x10) = 0;
-    uint32_t a = CALL(String_Construct, &folder, 0x5ebab0, unset), b = CALL(String_Construct, &buttons, 0x5eb5e0, unset + 1);
+    uint32_t a = CALL(String_Construct, &folder, 0x5ebab0, unset), b = CALL(String_Construct, &buttons, STR(0x5eb5e0, "Mege/y/"), unset + 1);
     uint32_t *path = (uint32_t *)(guest_frame() - 16);   /* a string passed by value */
     guest_shift(-16);
     CALL(StrCopyAppend_40eed0, path, b, a);

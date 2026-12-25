@@ -66,13 +66,13 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
     uint32_t rect[4];
     uint32_t valid = ((uint32_t)a6 <= 3u);
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, 0u, W, (uint32_t)(ytmp <= H ? ytmp : H));
+    WIN32(SetRect, (uint32_t)rect, 0u, 0u, W, (uint32_t)(ytmp <= H ? ytmp : H));
 
     if (valid) {
         SliceCall_551b60(a6, a1, a2, a3, a4, (uint32_t)rect, a7, a8);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, Yu, W, Yu + 1u);
+    WIN32(SetRect, (uint32_t)rect, 0u, Yu, W, Yu + 1u);
     if (valid) {
         int32_t ws = (int32_t)W;
         int32_t q9 = ws / 9;
@@ -81,7 +81,7 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
                          (uint32_t)rect, a7, a8);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, Yu + 1u, W, Yu + 2u);
+    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 1u, W, Yu + 2u);
     if (valid) {
         int32_t ws = (int32_t)W;
         int32_t q9 = ws / 9;
@@ -90,7 +90,7 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
                          (uint32_t)rect, a7, a8);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, Yu + 2u, W, Yu + 3u);
+    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 2u, W, Yu + 3u);
     if (valid) {
         int32_t ws = (int32_t)W;
         int32_t twice = (int32_t)((uint32_t)ws * 2u);
@@ -100,7 +100,7 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
                          (uint32_t)rect, a7, a8);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, Yu + 3u, W, Yu + 4u);
+    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 3u, W, Yu + 4u);
     if (valid) {
         int32_t ws = (int32_t)W;
         int32_t twice = (int32_t)((uint32_t)ws * 2u);
@@ -110,7 +110,7 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
                          (uint32_t)rect, a7, a8);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, Yu + 4u, W, Yu + 5u);
+    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 4u, W, Yu + 5u);
     if (valid) {
         int32_t ws = (int32_t)W;
         int32_t q = ws / 3;
@@ -119,7 +119,7 @@ GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
                          (uint32_t)rect, a7, a8);
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0u, Yu + 5u, W, Yu + 6u);
+    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 5u, W, Yu + 6u);
     if (valid) {
         int32_t ws = (int32_t)W;
         int32_t q = ws / 3;

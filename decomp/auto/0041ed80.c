@@ -20,8 +20,8 @@ GAME_FN(0x41ed80, THISCALL, uint32_t, sub_41ed80, (uint32_t *self)) {
             CALL_THIS(((uint32_t *)*item)[0x38 / 4], item, &w, &h);
         }
         if (FIELD(uint32_t, s, 0x84) != 0) {
-            w = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), w, FIELD(uint32_t, s, 0x84), 0x10000);
-            hh = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), h, FIELD(uint32_t, s, 0x84), 0x10000);
+            w = WIN32(MulDiv, w, FIELD(uint32_t, s, 0x84), 0x10000);
+            hh = WIN32(MulDiv, h, FIELD(uint32_t, s, 0x84), 0x10000);
             h = hh;
         } else {
             hh = h;

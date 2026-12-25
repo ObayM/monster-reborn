@@ -55,8 +55,8 @@ GAME_FN(0x450260, THISCALL, uint8_t *, DuelEffect_Construct_450260, (uint8_t *se
     r = CALL(Card_IsMonster, arg1);
     FIELD(uint8_t, self, 0x1c) = (uint8_t)(r != 0);
 
-    ret1 = (uint8_t *)(uintptr_t)CALL(String_Construct, str1, (const char *)0x5ebd14, (uint8_t *)&arg2);
-    ret2 = (uint8_t *)(uintptr_t)CALL(String_Construct, str2, (const char *)0x5eb5e0, (uint8_t *)&arg1);
+    ret1 = (uint8_t *)(uintptr_t)CALL(String_Construct, str1, (const char *)STR(0x5ebd14, "duel/effect/activate.txt"), (uint8_t *)&arg2);
+    ret2 = (uint8_t *)(uintptr_t)CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (uint8_t *)&arg1);
 
     CALL(StrCopyAppend_40eed0, (uint8_t *)tmp, ret2, ret1);
 

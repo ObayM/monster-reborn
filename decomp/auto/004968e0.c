@@ -2,5 +2,5 @@
 
 /* sets the object's vtable pointer */
 GAME_FN(0x4968e0, THISCALL, void, SetVtable_4968e0, (void *self)) {
-    FIELD(uint32_t, self, 0) = 0x5dc534;
+    FIELD(uint32_t, self, 0) = STR(0x5dc534, "`iI");
 }

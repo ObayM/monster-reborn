@@ -25,7 +25,7 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, 
             *dst = 0;
             CALL(sub_5c4cde, wbuf, buf, 0x100);
             len = (int32_t)CALL(StrLenW_5c360e, wbuf);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da04c), hdc, x, y, wbuf, len);
+            WIN32(TextOutW, hdc, x, y, wbuf, len);
             y += FIELD(int32_t, self, 0x38);
             dst = buf;
         } else if (c == 0) {
@@ -36,5 +36,5 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, 
     }
     CALL(sub_5c4cde, wbuf, buf, 0x100);
     len = (int32_t)CALL(StrLenW_5c360e, wbuf);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da04c), hdc, x, y, wbuf, len);
+    WIN32(TextOutW, hdc, x, y, wbuf, len);
 }

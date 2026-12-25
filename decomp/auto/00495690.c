@@ -10,7 +10,7 @@ GAME_FN(0x495690, CDECLCALL, void, ComThread_Release, (void)) {
     uint32_t node;
     int32_t cnt;
 
-    tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    tid = WIN32(GetCurrentThreadId);
     CALL(CriticalSection_Enter, 0x5f34f8);
     local_8 = CALL(Map_LowerBound_496350, 0x5f34e0, &tid);
     end = GAME_VAR(uint32_t, 0x5f34e4);
@@ -25,7 +25,7 @@ GAME_FN(0x495690, CDECLCALL, void, ComThread_Release, (void)) {
         cnt = FIELD(int32_t, node, 0x10) - 1;
         FIELD(int32_t, node, 0x10) = cnt;
         if (cnt == 0) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da340));
+            WIN32(CoUninitialize);
             CALL(Map_Erase_495920, 0x5f34e0, &local_4, node);
         }
         CALL(CriticalSection_Leave, 0x5f34f8);

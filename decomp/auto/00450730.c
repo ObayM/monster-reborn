@@ -40,7 +40,7 @@ GAME_FN(0x450730, THISCALL, uint32_t, CardListMgr_Ctor, (uint8_t *self, uint32_t
         GAME_VAR(uint32_t, 0x5f2ff4) = obj2;
 
         /* first list: "Mege/card/list_card.txt" */
-        CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, 0x5eb89c,
+        CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, STR(0x5eb89c, "Mege/card/list_card.txt"),
                   (uint32_t)(uintptr_t)(frame + 0x10));
         {
             uint32_t o = GAME_VAR(uint32_t, 0x5f2ff8);
@@ -50,7 +50,7 @@ GAME_FN(0x450730, THISCALL, uint32_t, CardListMgr_Ctor, (uint8_t *self, uint32_t
         }
 
         /* second list: "Mege/mini/list_card.txt" */
-        CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, 0x5eb884,
+        CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, STR(0x5eb884, "Mege/mini/list_card.txt"),
                   (uint32_t)(uintptr_t)(frame + 0x11));
         {
             uint32_t o = GAME_VAR(uint32_t, 0x5f2ff4);

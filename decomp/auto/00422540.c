@@ -31,8 +31,8 @@ GAME_FN(0x422540, CDECLCALL, uint32_t, sub_422540,
 
     H = h1;
     if (scale != 0) {
-        W = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), W, scale, 0x10000);
-        obj = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), h1, scale, 0x10000);
+        W = WIN32(MulDiv, W, scale, 0x10000);
+        obj = WIN32(MulDiv, h1, scale, 0x10000);
         H = obj;
     }
 

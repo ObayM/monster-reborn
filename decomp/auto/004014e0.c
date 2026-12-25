@@ -15,7 +15,7 @@ GAME_FN(0x4014e0, THISCALL, int32_t, sub_4014e0, (uint8_t *self, uint32_t arg))
 
     *(uint32_t *)(self + 0x270) = 1;
 
-    hr = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da338),
+    hr = (int32_t)WIN32(CoCreateInstance,
                            0x5ddb20, 0, 7, 0x5ddb10, &objFirst);
     if (hr < 0) goto cleanup;
 
@@ -23,7 +23,7 @@ GAME_FN(0x4014e0, THISCALL, int32_t, sub_4014e0, (uint8_t *self, uint32_t arg))
                            objFirst, guid);
     if (hr < 0) goto cleanup;
 
-    hr = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da338),
+    hr = (int32_t)WIN32(CoCreateInstance,
                            0x5ddb20, 0, 7, 0x5ddb10, &objSecond);
     if (hr < 0) goto cleanup;
 

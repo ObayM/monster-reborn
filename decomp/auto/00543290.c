@@ -11,7 +11,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
 
     CALL(RefString_Release, (uint32_t)(uintptr_t)s, 0);
 
-    src = (const uint8_t *)0x5ec944;
+    src = (const uint8_t *)STR(0x5ec944, "rb");
     len = 0;
     while (src[len] != 0) len++;
 
@@ -27,7 +27,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
     if (res != 0) return res;
 
     if (FIELD(uint8_t, self, 0x27) == 0) {
-        uint32_t mem = CALL_STD(GAME_VAR(uint32_t, 0x5da1a4), 0x10, FIELD(uint32_t, self, 0xc) + 1);
+        uint32_t mem = WIN32(GlobalAlloc, 0x10, FIELD(uint32_t, self, 0xc) + 1);
         uint32_t esi;
         FIELD(uint32_t, self, 8) = mem;
         if (mem == 0) {
@@ -65,7 +65,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
             }
             o[1] = 0;
             o[3] = 0;
-            o[0] = 0x5daf3c;
+            o[0] = STR(0x5daf3c, " >D");
         }
     }
 

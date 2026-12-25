@@ -8,10 +8,10 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     uint8_t *p;
     uint8_t c;
 
-    FIELD(uint32_t, base, 0) = 0x5dcdfc;
+    FIELD(uint32_t, base, 0) = STR(0x5dcdfc, "`qV");
     CALL(List_RemoveByValue, list, base);
     if (FIELD(uint32_t, base, 8) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ec), FIELD(uint32_t, base, 8));
+        WIN32(DestroyWindow, FIELD(uint32_t, base, 8));
         FIELD(uint32_t, base, 8) = 0;
     }
     local_10 = (uint32_t)list;

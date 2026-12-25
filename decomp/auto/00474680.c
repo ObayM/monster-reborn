@@ -34,11 +34,11 @@ GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
 
     CALL(sub_4a9cc0, self + 0x2c8);
 
-    FIELD(uint32_t, self, 0) = 0x5db930;
+    FIELD(uint32_t, self, 0) = STR(0x5db930, "PIG");
     FIELD(uint32_t, self, 0x9c) = p0;
 
-    uint32_t second = CALL(String_Construct, s40, 0x5ec664, &p0);
-    uint32_t first = CALL(String_Construct, s30, 0x5eb5e0, &alloc);
+    uint32_t second = CALL(String_Construct, s40, STR(0x5ec664, "deck_c/warning.txt"), &p0);
+    uint32_t first = CALL(String_Construct, s30, STR(0x5eb5e0, "Mege/y/"), &alloc);
     CALL(StrCopyAppend_40eed0, byval, first, second);
 
     uint8_t *view = self + 0x10;

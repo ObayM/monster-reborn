@@ -24,7 +24,7 @@ _Static_assert(offsetof(StrBuf16, ptr) == 4 && offsetof(StrBuf16, len) == 8 &&
 GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     uint32_t obj[2];
     StrBuf16 sb;
-    const uint8_t *src = (const uint8_t *)0x5ebac4;
+    const uint8_t *src = (const uint8_t *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!");
     uint32_t len = 0;
     uint32_t i;
     int32_t n;

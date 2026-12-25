@@ -3,7 +3,7 @@
 #define SYSTEM_LOCALE GAME_VAR(uint32_t, 0xa539dc)
 #define CODE_PAGE GAME_VAR(uint32_t, 0xa539ec)
 #define MAX_CHAR_BYTES GAME_VAR(uint32_t, 0x5f11f4)
-#define WideCharToMultiByte GAME_VAR(uint32_t, 0x5da1f0)
+#define WideCharToMultiByte IMPORT(WideCharToMultiByte)
 
 /* the C library's wcstombs */
 GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint16_t *src, uint32_t count)) {
@@ -36,7 +36,7 @@ GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint1
     len = CALL_STD(WideCharToMultiByte, CODE_PAGE, 0x220, src, -1, dest, count, 0, &unknown);
     if (unknown) goto fail;
     if (len) return len - 1;
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da1b0)) != 0x7a) goto fail;
+    if (WIN32(GetLastError) != 0x7a) goto fail;
 
     /* it doesn't all fit: as many whole characters as there's room for */
     while (n < count) {

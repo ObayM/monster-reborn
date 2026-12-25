@@ -8,8 +8,8 @@ GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
     uint32_t dst;
     uint32_t r;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da170), loc);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da174), sys);
+    WIN32(GetLocalTime, loc);
+    WIN32(GetSystemTime, sys);
 
     if (sys[5] == GAME_VAR(uint16_t, 0xa5390a) &&
         sys[4] == GAME_VAR(uint16_t, 0xa53908) &&
@@ -18,7 +18,7 @@ GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
         sys[0] == GAME_VAR(uint16_t, 0xa53900)) {
         dst = GAME_VAR(uint32_t, 0xa538f8);
     } else {
-        uint32_t t = CALL_STD(GAME_VAR(uint32_t, 0x5da178), tz);
+        uint32_t t = WIN32(GetTimeZoneInformation, tz);
         if (t == 0xffffffff) {
             dst = 0xffffffff;
         } else if (t == 2 && FIELD(uint16_t, tz, 0x9a) != 0 && FIELD(uint32_t, tz, 0xa8) != 0) {

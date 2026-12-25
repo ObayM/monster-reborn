@@ -70,7 +70,7 @@ GAME_FN(0x556720, CDECLCALL, uint32_t, Tile_DrawPattern,
                     tp8 = (int32_t)((uint32_t)top + 8u);
                     bottom = (tp8 <= height) ? tp8 : height;
 
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, left, top, right, bottom);
+                    WIN32(SetRect, rect, left, top, right, bottom);
 
                     draw_x = (uint32_t)left + offx;
                     draw_y = (uint32_t)top + offy;

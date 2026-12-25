@@ -14,9 +14,9 @@ GAME_FN(0x4117e0, THISCALL, void, FPS_Draw, (uint8_t *self, uint32_t param_2)) {
         uint32_t fps2 = CALL(sub_5458c0, FIELD(uint32_t, self, 0x5c));
         int32_t shown = ((int32_t)fps2 < (int32_t)fps1) ? (int32_t)fps2 : (int32_t)fps1;
 
-        CALL_CDECL(GAME_VAR(uint32_t, 0x5da2b4),
+        WIN32_CDECL(wsprintfA,
                    (uint32_t)text,
-                   (uint32_t)0x5eb734,
+                   (uint32_t)STR(0x5eb734, "FPS:%d/%d"),
                    (uint32_t)shown,
                    fps1);
 

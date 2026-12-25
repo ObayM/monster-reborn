@@ -39,7 +39,7 @@ GAME_FN(0x5c755c, CDECLCALL, uint8_t*, FormatFloatStr_5c755c,
     uint32_t extra = (compact == 0) ? 1u : 0u;
     uint8_t *dst = (uint8_t *)((uint32_t)(uintptr_t)q + (uint32_t)count + extra);
 
-    uint8_t *ret = (uint8_t *)(uintptr_t)CALL(strcpy_5c91b0, dst, (const uint8_t *)0x5dde68);
+    uint8_t *ret = (uint8_t *)(uintptr_t)CALL(strcpy_5c91b0, dst, (const uint8_t *)STR(0x5dde68, "e+000"));
 
     if (upper != 0)
         ret[0] = 0x45;

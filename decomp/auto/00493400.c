@@ -7,7 +7,7 @@ GAME_FN(0x493400, CDECLCALL, uint32_t, AllocObject_493400, (void)) {
         return 0;
     }
     *(uint32_t *)(obj + 0x00) = 0x5dc084;
-    *(uint32_t *)(obj + 0x3c) = 0x5dc034;
+    *(uint32_t *)(obj + 0x3c) = STR(0x5dc034, "$<\\");
     uint32_t vt = *(uint32_t *)(obj + 0x00);
     uint32_t off = *(uint32_t *)(vt + 0x04);
     *(uint32_t *)(obj + off) = 0x5dc060;

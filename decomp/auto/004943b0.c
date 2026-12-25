@@ -2,7 +2,7 @@
 
 /* sets field at +4 of the per-thread record matching the current thread id, under a lock */
 GAME_FN(0x4943b0, CDECLCALL, void, ThreadRecord_SetField, (uint32_t value)) {
-    uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    uint32_t tid = WIN32(GetCurrentThreadId);
     CALL(CriticalSection_Enter, 0x5f34a8);
     uint32_t cur = GAME_VAR(uint32_t, 0x5f34cc);
     uint32_t end = GAME_VAR(uint32_t, 0x5f34d0);

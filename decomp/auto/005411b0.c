@@ -15,9 +15,9 @@ GAME_FN(0x5411b0, CDECLCALL, uint32_t, TempName_Assign, (TempNameStr *self))
     char path[260];
     char name[260];
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da05c), 0x104u, path) == 0)
+    if (WIN32(GetTempPathA, 0x104u, path) == 0)
         return 2;
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da058), path, 0x5eca44u, 0u, name) == 0)
+    if (WIN32(GetTempFileNameA, path, STR(0x5eca44, "YNE"), 0u, name) == 0)
         return 2;
 
     uint32_t n = 0;

@@ -37,10 +37,10 @@ GAME_FN(0x520b90, THISCALL, uint32_t, Sprite_DrawRotatedScaled,
 
     if (scale == 0) return 0;
 
-    int32_t sw = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), (uint32_t)w, (uint32_t)scale, 0x10000);
+    int32_t sw = (int32_t)WIN32(MulDiv, (uint32_t)w, (uint32_t)scale, 0x10000);
     *(int32_t *)(frame + 0x74) = sw;
 
-    int32_t sh = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), (uint32_t)h, (uint32_t)scale, 0x10000);
+    int32_t sh = (int32_t)WIN32(MulDiv, (uint32_t)h, (uint32_t)scale, 0x10000);
     *(int32_t *)(frame + 0x18) = sh;
 
     if (sw == 0 || sh == 0) return 0;

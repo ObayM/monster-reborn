@@ -7,21 +7,21 @@ GAME_FN(0x5ce62f, CDECLCALL, uint32_t, ShowMessageBox_5ce62f, (uint32_t param_1,
     uint32_t hwnd = 0;
 
     if (GAME_VAR(uint32_t, 0xa53c80) == 0) {
-        hModule = CALL_STD(GAME_VAR(uint32_t, 0x5da1d0), 0x5dea18u);
+        hModule = WIN32(LoadLibraryA, STR(0x5dea18, "user32.dll"));
         if (hModule == 0) {
             return 0;
         }
 
-        proc = CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hModule, 0x5dea0cu);
+        proc = WIN32(GetProcAddress, hModule, STR(0x5dea0c, "MessageBoxA"));
         GAME_VAR(uint32_t, 0xa53c80) = proc;
         if (proc == 0) {
             return 0;
         }
 
         GAME_VAR(uint32_t, 0xa53c84) =
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hModule, 0x5de9fcu);
+            WIN32(GetProcAddress, hModule, STR(0x5de9fc, "GetActiveWindow"));
         GAME_VAR(uint32_t, 0xa53c88) =
-            CALL_STD(GAME_VAR(uint32_t, 0x5da1c8), hModule, 0x5de9e8u);
+            WIN32(GetProcAddress, hModule, STR(0x5de9e8, "GetLastActivePopup"));
     }
 
     if (GAME_VAR(uint32_t, 0xa53c84) != 0) {

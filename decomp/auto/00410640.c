@@ -34,7 +34,7 @@ GAME_FN(0x410640, THISCALL, uint32_t, sub_410640, (uint8_t *self)) {
     edi = esi + 0x38c;
     FIELD(uint32_t, edi, 0) = 0x5da688;
     ebx = edi + 0x70;
-    FIELD(uint32_t, ebx, 0) = 0x5da680;
+    FIELD(uint32_t, ebx, 0) = STR(0x5da680, "`'A");
     CALL(SharedRef_Release_412530, ebx);
     FIELD(uint32_t, ebx, 0) = 0x5da448;
     CALL(sub_55c310, edi + 0x48);

@@ -45,7 +45,7 @@ GAME_FN(0x483da0, THISCALL, uint32_t, MainState_Ctor, (uint8_t *self)) {
         *(uint8_t *)tmp = alloc_storage[0];
         CALL(RefString_Release, (uint8_t *)tmp, 0);
 
-        const uint8_t *path1 = (const uint8_t *)0x5eb89c;
+        const uint8_t *path1 = (const uint8_t *)STR(0x5eb89c, "Mege/card/list_card.txt");
         uint32_t len = 0;
         while (path1[len] != 0) {
             len++;
@@ -57,7 +57,7 @@ GAME_FN(0x483da0, THISCALL, uint32_t, MainState_Ctor, (uint8_t *self)) {
         uint32_t fn1 = *(uint32_t *)vt1;
         CALL_THIS(fn1, obj1, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        CALL(String_Construct, (uint8_t *)tmp, (const uint8_t *)0x5eb884, &alloc_storage[1]);
+        CALL(String_Construct, (uint8_t *)tmp, (const uint8_t *)STR(0x5eb884, "Mege/mini/list_card.txt"), &alloc_storage[1]);
 
         uint32_t obj2 = GAME_VAR(uint32_t, 0x5f2ff4);
         uint32_t vt2 = *(uint32_t *)obj2;
@@ -82,7 +82,7 @@ GAME_FN(0x483da0, THISCALL, uint32_t, MainState_Ctor, (uint8_t *self)) {
     CALL(DeckScreen_Ctor, self + 0x536c);
 
     FIELD(uint32_t, self, 0x5f6c) = 0;
-    FIELD(uint32_t, self, 0x5f68) = 0x5dbc78;
+    FIELD(uint32_t, self, 0x5f68) = STR(0x5dbc78, " bH");
     FIELD(uint32_t, self, 0x5f74) = 0;
     FIELD(uint32_t, self, 0x5f70) = 0;
 

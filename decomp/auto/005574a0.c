@@ -64,7 +64,7 @@ GAME_FN(0x5574a0, CDECLCALL, uint32_t, Surface_BlitRows,
             uint32_t right = *(uint32_t *)(frame + 0x08);
             uint32_t bottom = *(uint32_t *)(frame + 0x2c) + y;
 
-            CALL_STD(GAME_VAR(uint32_t, 0x005da2ac), frame + 0x0c, 0u, top, right, bottom);
+            WIN32(SetRect, frame + 0x0c, 0u, top, right, bottom);
 
             if (arg6 <= 3u) {
                 uint32_t entry = (&GAME_VAR(uint32_t, 0x00a52ee8))[ebx & 0x1ffu];

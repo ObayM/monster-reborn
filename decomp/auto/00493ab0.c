@@ -70,7 +70,7 @@ GAME_FN(0x493ab0, THISCALL, void, Window_Setup, (uint8_t *self))
     vt = *(uint32_t **)ctx;
     CALL_THIS(vt[7], ctx);
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da250), *(uint32_t *)(self + 0x18), 2, 0, 0);
+    WIN32(SendMessageA, *(uint32_t *)(self + 0x18), 2, 0, 0);
 
     CALL(sub_494000, ctx);
     CALL(sub_4944d0, ctx);

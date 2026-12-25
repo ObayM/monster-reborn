@@ -4,7 +4,7 @@
 GAME_FN(0x546cb0, THISCALL, uint32_t, sub_546cb0, (uint32_t *self)) {
     uint32_t *obj = (uint32_t *)CALL(new_54a1d0, 4);
     if (obj) {
-        *obj = 0x5dc8e4;
+        *obj = STR(0x5dc8e4, " mT");
     } else {
         obj = NULL;
     }

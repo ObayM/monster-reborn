@@ -16,7 +16,7 @@ _Static_assert(sizeof(PathStr) == 0x10, "PathStr");
 
 GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr *src)) {
     PathStr local;
-    const char *suffix = (const char *)0x5ebb3c; /* "/trunk.ydt" */
+    const char *suffix = (const char *)STR(0x5ebb3c, "/trunk.ydt"); /* "/trunk.ydt" */
     uint32_t i;
     uint32_t suflen = 0;
     int32_t handle;

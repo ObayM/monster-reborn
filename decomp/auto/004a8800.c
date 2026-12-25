@@ -17,10 +17,10 @@ GAME_FN(0x4a8800, THISCALL, uint32_t, sub_4a8800, (uint8_t *self)) {
     CALL(Vector_DestroyAll, sub + 0x3c);
     FIELD(uint32_t, sub + 0x1c, 0) = 0x5dc6e8;
     CALL(SharedHandle_Release, sub + 0x1c);
-    FIELD(uint32_t, sub + 0x1c, 0) = 0x5daf3c;
+    FIELD(uint32_t, sub + 0x1c, 0) = STR(0x5daf3c, " >D");
     FIELD(uint32_t, sub + 4, 0) = 0x5dc6e4;
     CALL(SharedHandle_Release, sub + 4);
-    FIELD(uint32_t, sub + 4, 0) = 0x5daf3c;
+    FIELD(uint32_t, sub + 4, 0) = STR(0x5daf3c, " >D");
 
     /* list at 0x1d4 */
     head = FIELD(uint32_t, self, 0x1d8);

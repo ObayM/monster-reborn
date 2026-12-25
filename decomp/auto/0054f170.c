@@ -67,7 +67,7 @@ GAME_FN(0x54f170, CDECLCALL, uint32_t, sub_54f170,
                 sub_height = (int32_t)((uint32_t)height - (uint32_t)y);
             }
 
-            (void)CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, x, y,
+            (void)WIN32(SetRect, rect, x, y,
                            (uint32_t)x + (uint32_t)sub_width,
                            (uint32_t)y + (uint32_t)sub_height);
 

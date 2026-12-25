@@ -52,7 +52,7 @@ GAME_FN(0x5428d0, THISCALL, uint32_t, GameFile_Open, (uint32_t self, uint32_t na
     q = p ? p : 0x5da40c;
     if (*(volatile char *)q == '!') {
         s = p ? p : 0x5da40c;
-        if ((int32_t)CALL(sub_5c5afe, s, 0x5eca64, self + 8, self + 0xc) != 2) return 6;
+        if ((int32_t)CALL(sub_5c5afe, s, STR(0x5eca64, "!%x,%x"), self + 8, self + 0xc) != 2) return 6;
         F32_(self, 0x28) = F32_(self, 0xc);
         F32_(self, 0x10) = F32_(self, 8);
         F8_(self, 0x27) = 1;
@@ -126,8 +126,8 @@ L:
         wp = A.ptr + esi;
     }
     *(volatile uint8_t *)wp = 0x2e;
-    n = strlen_5428d0(0x5eca60);
-    CALL(String_AppendN, (uint32_t)&A, 0x5eca60, n);
+    n = strlen_5428d0(STR(0x5eca60, "dat"));
+    CALL(String_AppendN, (uint32_t)&A, STR(0x5eca60, "dat"), n);
     p = F32_(mode, 4);
     if (p == 0) p = 0x5da40c;
     q = A.ptr;
@@ -159,7 +159,7 @@ L:
         CALL(Buffer_Free_5428b0, self);
         goto L;
     }
-    if (cmpz_5428d0((uint32_t)fbuf, 0x5ec9e8) == 0) {
+    if (cmpz_5428d0((uint32_t)fbuf, STR(0x5ec9e8, "KCEJYUGI")) == 0) {
         md = 3;
     } else if (md == 0) {
         CALL(Buffer_Free_5428b0, self);
@@ -174,7 +174,7 @@ L:
     if (obj != 0) {
         F8_(obj, 0) = ubv;
         CALL(RefString_Release, obj, 0);
-        F32_(obj, 0x14) = 0x5dc8a8;
+        F32_(obj, 0x14) = STR(0x5dc8a8, "@@T");
         F32_(obj, 0x18) = 0;
         F8_(obj, 0x1c) = 0;
     } else {
@@ -183,16 +183,16 @@ L:
     CALL(String_AssignSub, obj, (uint32_t)&A, 0, npos);
     F32_(obj, 0x10) = cnt;
     r = CALL(new_54a1d0, cnt * 0x10c);
-    AP[0] = 0x5dc8a8;
+    AP[0] = STR(0x5dc8a8, "@@T");
     AP[1] = r;
     *(volatile uint8_t *)&AP[2] = 1;
     CALL(OwnPtr_MoveAssign, obj + 0x14, (uint32_t)AP);
-    AP[0] = 0x5dc8a8;
+    AP[0] = STR(0x5dc8a8, "@@T");
     CALL(Resource_Release, (uint32_t)AP);
     r = CALL(sub_5c59a3, F32_(obj, 0x18), cnt * 0x10c, 1, F32_(self, 4));
     if (r == 0) {
         if (obj != 0) {
-            F32_(obj, 0x14) = 0x5dc8a8;
+            F32_(obj, 0x14) = STR(0x5dc8a8, "@@T");
             CALL(Resource_Release, obj + 0x14);
             CALL(RefString_Release, obj, 1);
             CALL(sub_54a2d0, obj);

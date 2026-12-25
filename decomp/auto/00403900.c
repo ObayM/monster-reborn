@@ -39,7 +39,7 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
 
     FIELD(uint8_t, &a, 0) = (uint8_t)player;
     CALL(RefString_Release, &a, 0);
-    src = (const char *)0x5eb564;
+    src = (const char *)STR(0x5eb564, "bust_up/reaction");
     len = 0;
     while (src[len] != 0) len++;
     if ((uint8_t)CALL(StrBuf_Reserve, &a, len, 1) != 0) {

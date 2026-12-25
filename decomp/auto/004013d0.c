@@ -53,7 +53,7 @@ GAME_FN(0x4013d0, THISCALL, int32_t, Queue_StartJob, (QueueObj *self, uint32_t p
 
     (void)param_2;
     self->f278 = 0;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), (uint32_t)&self->crit);
+    WIN32(EnterCriticalSection, (uint32_t)&self->crit);
 
     node = sent->next;
     while (node != sent && !(node->f10 != 0 && node->f14 == param_3))
@@ -83,6 +83,6 @@ GAME_FN(0x4013d0, THISCALL, int32_t, Queue_StartJob, (QueueObj *self, uint32_t p
         }
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da1f8), (uint32_t)&self->crit);
+    WIN32(LeaveCriticalSection, (uint32_t)&self->crit);
     return hr;
 }

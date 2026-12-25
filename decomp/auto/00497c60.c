@@ -102,7 +102,7 @@ GAME_FN(0x497c60, THISCALL, uint32_t, Rect_UpdateClipped,
         FIELD(uint8_t, self, 0x89) = 1;
         int32_t bottomArg = add32_497c60(srcH, param4);
         int32_t rightArg = add32_497c60(param3, srcW);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+        WIN32(SetRect,
                  (uint32_t)(self + 0x78), param3, param4, rightArg, bottomArg);
 
         int32_t deltaL = sub32_497c60(clip[0], param3);
@@ -149,7 +149,7 @@ GAME_FN(0x497c60, THISCALL, uint32_t, Rect_UpdateClipped,
         FIELD(uint8_t, self, 0x89) = 0;
         int32_t bottomArg = add32_497c60(param6[1], param4);
         int32_t rightArg = add32_497c60(param6[0], param3);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+        WIN32(SetRect,
                  (uint32_t)(self + 0x78), param3, param4, rightArg, bottomArg);
 
         int32_t rectLeft = FIELD(int32_t, self, 0x78);

@@ -29,8 +29,8 @@ GAME_FN(0x451b80, THISCALL, uint32_t, sub_451b80, (uint8_t *self, uint32_t a, ui
     CALL(RefString_Release, esi + 0x7c, 0);
     FIELD(uint32_t, esi, 0) = 0x5da45c;
     FIELD(uint32_t, self, 0) = 0x5db344;
-    rA = CALL(String_Construct, objA, (uint32_t)(const char *)0x5ebd80, (uint32_t)&slot);
-    rB = CALL(String_Construct, objB, (uint32_t)(const char *)0x5eb5e0, (uint32_t)&dummy);
+    rA = CALL(String_Construct, objA, (uint32_t)(const char *)STR(0x5ebd80, "duel/effect/duelend.txt"), (uint32_t)&slot);
+    rB = CALL(String_Construct, objB, (uint32_t)(const char *)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&dummy);
     CALL(StrCopyAppend_40eed0, tmp, rB, rA);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, esi, 0), 0), esi, tmp[0], tmp[1], tmp[2], tmp[3]);
     CALL(RefString_Release, objB, 1);

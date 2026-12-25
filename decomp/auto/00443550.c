@@ -7,7 +7,7 @@ GAME_FN(0x443550, THISCALL, void, sub_443550, (uint32_t *self)) {
     uint32_t *head;
     uint32_t *node;
 
-    self[0] = 0x5daf30;
+    self[0] = STR(0x5daf30, "05D");
     CALL(sub_443960, self);
     CALL(ComThread_Release);
     CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x14), 0x10, 2, AT_RefStr_Release);
@@ -24,7 +24,7 @@ GAME_FN(0x443550, THISCALL, void, sub_443550, (uint32_t *self)) {
     self[7] = 0;
     self[8] = 0;
 
-    sub[0] = 0x5daf34;
+    sub[0] = STR(0x5daf34, "pCD");
     if (sub[2] != 0) {
         if ((uint32_t *)sub[2] == sub) {
             uint32_t *obj = (uint32_t *)sub[1];

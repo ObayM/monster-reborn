@@ -131,7 +131,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
 
     CALL(Text_Copy, param_1, code);
 br:
-    CALL(Text_Append, param_1, (const char *)0x5eb5d8);
+    CALL(Text_Append, param_1, (const char *)STR(0x5eb5d8, "<BR>"));
 done:
     return CALL(Text_Append, param_1, 0x10du);
 }

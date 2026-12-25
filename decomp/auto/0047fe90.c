@@ -112,7 +112,7 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90, (uint8_t *self, uint32_t param_2))
             CALL(Flag_Set, self, 1);
             return;
         }
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da24c)) != *(uint32_t *)(self + 0x24)) {
+        if (WIN32(GetActiveWindow) != *(uint32_t *)(self + 0x24)) {
             CALL(Flag_Set, self, 1);
             return;
         }

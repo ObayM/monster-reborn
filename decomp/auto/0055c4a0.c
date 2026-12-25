@@ -8,11 +8,11 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
     int i;
 
     edi[1] = 0;
-    edi[0] = 0x5da670;
+    edi[0] = STR(0x5da670, " 'A");
     edi[3] = 0;
     edi[2] = 0;
     self[8] = 0;
-    self[7] = 0x5da678;
+    self[7] = STR(0x5da678, "@'A");
     self[10] = 0;
     self[9] = 0;
     self[11] = 0xffffffff;
@@ -39,7 +39,7 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
     for (i = 0; i < 0x10; i++)
         self[0x18 + i] = 0;
 
-    args[0] = 0x5da670;
+    args[0] = STR(0x5da670, " 'A");
     if (edx != 0) {
         if (edx == (uint32_t *)args) {
             CALL(sub_54a2d0, args[1]);

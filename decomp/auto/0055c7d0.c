@@ -31,7 +31,7 @@ GAME_FN(0x55c7d0, THISCALL, uint32_t, StateMachine_Step_55c7d0, (uint8_t *self, 
                 CALL(Deque20_PushBack, self + 0x30, local20);
                 uint32_t arg = FIELD(uint32_t, self, 0x18);
                 CALL_THIS(VtEntry(self, 0x34), self, arg);
-                FIELD(uint32_t, local20, 0) = 0x5da678;
+                FIELD(uint32_t, local20, 0) = STR(0x5da678, "@'A");
                 CALL(SharedRef_Release_4123c0, local20);
                 FIELD(uint32_t, local20, 0) = 0x5da448;
                 break;

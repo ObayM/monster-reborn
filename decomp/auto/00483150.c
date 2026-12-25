@@ -46,7 +46,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150, (uint32_t *self, uint32_t para
 
     c[1] = 0;
     c[3] = 0;
-    c[0] = 0x5daf3c;
+    c[0] = STR(0x5daf3c, " >D");
     b[0] = 0x5db618;
     if (b[2] != 0) {
         if (b[2] == (uint32_t)b) {

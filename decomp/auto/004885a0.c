@@ -8,6 +8,6 @@ GAME_FN(0x4885a0, THISCALL, uint32_t, sub_4885a0, (uint8_t *self)) {
     CALL_THIS(FIELD(uint32_t, vt, 0x18), p + 0x248);
     FIELD(uint32_t, self, 0x14) = 0xfffffffc;
     FIELD(uint32_t, self, 0x10) = 0;
-    CALL(sub_413db0, self + 0x18, 0x5ec7d4);
+    CALL(sub_413db0, self + 0x18, STR(0x5ec7d4, "title/title.txt"));
     return CALL(sub_5c0460, 0x10);
 }

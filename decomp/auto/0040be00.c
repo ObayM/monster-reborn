@@ -14,7 +14,7 @@ GAME_FN(0x40be00, CDECLCALL, uint32_t, sub_40be00, (void)) {
 
         if ((int32_t)code >= 0xa9 && (int32_t)code <= 0xcb) {
             CALL(Text_Copy, (uint32_t)(uintptr_t)buf, code);
-            CALL(Text_Append, (uint32_t)(uintptr_t)buf, 0x5eb5d8);
+            CALL(Text_Append, (uint32_t)(uintptr_t)buf, STR(0x5eb5d8, "<BR>"));
             CALL(Text_Append, (uint32_t)(uintptr_t)buf, 0xcc);
             CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
         } else if (code == 0x8cu) {

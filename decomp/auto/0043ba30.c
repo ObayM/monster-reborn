@@ -60,10 +60,10 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
     mainObj.alloc = (uint8_t)(uint32_t)param1;
     CALL(RefString_Release, &mainObj, 0);
 
-    prefixLen = StrLen_43ba30((const uint8_t *)0x5eb9f4);
+    prefixLen = StrLen_43ba30((const uint8_t *)STR(0x5eb9f4, "duel/list/"));
     if ((CALL(StrBuf_Reserve, &mainObj, prefixLen, 1) & 0xff) != 0) {
         uint8_t *data = (uint8_t *)(uint32_t)mainObj.data;
-        RepCopy_43ba30(data, (const uint8_t *)0x5eb9f4, prefixLen);
+        RepCopy_43ba30(data, (const uint8_t *)STR(0x5eb9f4, "duel/list/"), prefixLen);
         mainObj.len = prefixLen;
         data[prefixLen] = 0;
     }
@@ -90,7 +90,7 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
         }
 
         r1 = CALL(String_Construct, &temp1, src, (uint8_t *)guest_frame() + 0x58);
-        r2 = CALL(String_Construct, &temp2, (const uint8_t *)0x5eb5e0,
+        r2 = CALL(String_Construct, &temp2, (const uint8_t *)STR(0x5eb5e0, "Mege/y/"),
                        (uint8_t *)guest_frame() + 0x13);
 
         CALL(StrCopyAppend_40eed0, buf, r2, r1);

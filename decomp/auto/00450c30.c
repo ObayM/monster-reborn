@@ -51,9 +51,9 @@ GAME_FN(0x450c30, THISCALL, uint32_t, DuelEffect_Init, (uint32_t self, uint32_t 
 
     w = *(uint16_t *)arg2;
     *(uint16_t *)(self + 0x1c) = (uint16_t)w;
-    eax1 = CALL(String_Construct, frame + 0x30, 0x5ebd30, frame + 0x54);
+    eax1 = CALL(String_Construct, frame + 0x30, STR(0x5ebd30, "duel/effect/break.txt"), frame + 0x54);
     *(uint32_t *)(frame + 0x14) = eax1;
-    eax2 = CALL(String_Construct, frame + 0x20, 0x5eb5e0, frame + 0x13);
+    eax2 = CALL(String_Construct, frame + 0x20, STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
 
     CALL(StrCopyAppend_40eed0, v, eax2, eax1);
     vtbl = *(uint32_t *)(esi);

@@ -30,7 +30,7 @@ GAME_FN(0x4a6fd0, THISCALL, void, sub_4a6fd0,
     A->prev = A_addr;
     A->next = A_addr;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), obj, p1, p2, p3, p4);
+    WIN32(SetRect, obj, p1, p2, p3, p4);
 
     *(volatile uint32_t *)(frame + 0x30) = B_addr;
     B->vtbl = 0x5dc6c8u;

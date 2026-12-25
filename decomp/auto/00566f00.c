@@ -8,6 +8,6 @@ GAME_FN(0x566f00, THISCALL, void, Cursor_SetVisible, (uint8_t *self, uint32_t ar
     }
     if (self[0x64] != v) {
         self[0x64] = v;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2c8), (uint32_t)v);
+        WIN32(ShowCursor, (uint32_t)v);
     }
 }

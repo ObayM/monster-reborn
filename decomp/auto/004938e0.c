@@ -68,8 +68,8 @@ copy_direct:
 /* initializes caption/classname strings and fixed dimensions of a configuration object */
 GAME_FN(0x4938e0, STDCALL, uint32_t, Config_Init, (uint8_t *obj))
 {
-    AssignLiteral_4938e0(obj, (const char *)0x5ec954);
-    AssignLiteral_4938e0(obj + 0x10, (const char *)0x5ec948);
+    AssignLiteral_4938e0(obj, (const char *)STR(0x5ec954, "CAPTION"));
+    AssignLiteral_4938e0(obj + 0x10, (const char *)STR(0x5ec948, "CLASSNAME"));
     FIELD(uint32_t, obj, 0x20) = 0x280;
     FIELD(uint32_t, obj, 0x24) = 0x1e0;
     FIELD(uint32_t, obj, 0x28) = 0xca0000;

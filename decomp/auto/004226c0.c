@@ -27,8 +27,8 @@ GAME_FN(0x4226c0, CDECLCALL, uint32_t, Sprite_DrawRotated, (uint32_t self, uint3
     int32_t w = w0;
     int32_t h = h0;
     if (scale != 0) {
-        w = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), w0, scale, 0x10000);
-        h = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), h0, scale, 0x10000);
+        w = (int32_t)WIN32(MulDiv, w0, scale, 0x10000);
+        h = (int32_t)WIN32(MulDiv, h0, scale, 0x10000);
         *dimBslot = h;
     }
 

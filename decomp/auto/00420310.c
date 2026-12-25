@@ -16,8 +16,8 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
     uint8_t alloc1 = ORIG_STACK(uint8_t, 0x12);
     uint8_t alloc2 = ORIG_STACK(uint8_t, 0x13);
 
-    uint32_t resA = CALL(String_Construct, A_obj, (const char *)0x5eb984, &alloc1);
-    uint32_t resB = CALL(String_Construct, B_obj, (const char *)0x5eb5e0, &alloc2);
+    uint32_t resA = CALL(String_Construct, A_obj, (const char *)STR(0x5eb984, "lan_duel/connect.txt"), &alloc1);
+    uint32_t resB = CALL(String_Construct, B_obj, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
     CALL(StrCopyAppend_40eed0, temp, resB, resA);
 

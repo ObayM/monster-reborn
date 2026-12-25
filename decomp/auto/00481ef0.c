@@ -7,7 +7,7 @@ GAME_FN(0x481ef0, THISCALL, void, RegKeyList_Clear, (uint8_t *self)) {
     if (edi != FIELD(uint8_t *, self, 0x18)) {
         do {
             uint32_t *p = FIELD(uint32_t *, edi, 4);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da004), p[0]);
+            WIN32(RegCloseKey, p[0]);
             edi += 0x10;
         } while (edi != FIELD(uint8_t *, self, 0x18));
     }

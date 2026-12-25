@@ -3,11 +3,11 @@
 /* releases GDI DC/bitmap and owned buffers, then clears the state fields */
 GAME_FN(0x497550, THISCALL, void, sub_497550, (uint8_t *self)) {
     if (FIELD(uint32_t, self, 0x60) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da038), FIELD(uint32_t, self, 0x60));
+        WIN32(DeleteDC, FIELD(uint32_t, self, 0x60));
         FIELD(uint32_t, self, 0x60) = 0;
     }
     if (FIELD(uint32_t, self, 0x5c) != 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da03c), FIELD(uint32_t, self, 0x5c));
+        WIN32(DeleteObject, FIELD(uint32_t, self, 0x5c));
         FIELD(uint32_t, self, 0x5c) = 0;
         FIELD(uint32_t, self, 0x4) = 0;
     } else if (FIELD(uint32_t, self, 0x4) != 0) {

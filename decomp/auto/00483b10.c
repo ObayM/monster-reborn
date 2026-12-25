@@ -24,9 +24,9 @@ GAME_FN(0x483b10, THISCALL, uint32_t, DuelEffect_Construct_483b10, (uint8_t *sel
     FIELD(uint8_t, esi, 0x7c) = a12;
     CALL(RefString_Release, esi + 0x7c, 0);
     FIELD(uint32_t, esi, 0) = 0x5da45c;
-    FIELD(uint32_t, self, 0) = 0x5dbc48;
-    s1 = CALL(String_Construct, (uint32_t)(uintptr_t)str1, (const char *)0x5ebd80, (uint32_t)(uintptr_t)&a12);
-    s2 = CALL(String_Construct, (uint32_t)(uintptr_t)str2, (const char *)0x5eb5e0, (uint32_t)(uintptr_t)&a13);
+    FIELD(uint32_t, self, 0) = STR(0x5dbc48, "`<H");
+    s1 = CALL(String_Construct, (uint32_t)(uintptr_t)str1, (const char *)STR(0x5ebd80, "duel/effect/duelend.txt"), (uint32_t)(uintptr_t)&a12);
+    s2 = CALL(String_Construct, (uint32_t)(uintptr_t)str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)&a13);
     CALL(StrCopyAppend_40eed0, (uint32_t)(uintptr_t)t3, s2, s1);
     vt = FIELD(uint32_t, esi, 0);
     CALL_THIS(FIELD(uint32_t, vt, 0), esi, t3[0], t3[1], t3[2], t3[3]);

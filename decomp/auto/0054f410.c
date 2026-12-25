@@ -96,7 +96,7 @@ GAME_FN(0x54f410, CDECLCALL, uint32_t, DrawSparseRects_54f410,
                     uint32_t right = (uint32_t)left + (uint32_t)spanW;
                     uint32_t bottom = (uint32_t)top + (uint32_t)spanH;
 
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+                    WIN32(SetRect,
                              (uint32_t)(gf + 0x10),
                              (uint32_t)left, (uint32_t)top,
                              right, bottom);

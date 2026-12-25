@@ -6,7 +6,7 @@ GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init, (void)) {
     uint32_t str[4]; /* [1]=ptr [2]=len [3]=cap */
     uint8_t val = 1;
     uint32_t len = 0;
-    const char *src = (const char *)0x5eb640;
+    const char *src = (const char *)STR(0x5eb640, "Region.dat");
     uint32_t ret;
     uint8_t flag;
 

@@ -37,7 +37,7 @@ GAME_FN(0x411610, THISCALL, void, RefNode_Assign, (uint32_t self, uint32_t a1, u
         nxt = s->next;
     }
 
-    s->vtbl = 0x5da680;
+    s->vtbl = STR(0x5da680, "`'A");
 
     if (nxt == 0) {
         return;
@@ -67,12 +67,12 @@ GAME_FN(0x411610, THISCALL, void, RefNode_Assign, (uint32_t self, uint32_t a1, u
         }
 
         p1c = edi + 0x1c;
-        *(uint32_t *)(uintptr_t)p1c = 0x5da678;
+        *(uint32_t *)(uintptr_t)p1c = STR(0x5da678, "@'A");
         CALL(SharedRef_Release_4123c0, p1c);
         *(uint32_t *)(uintptr_t)p1c = 0x5da448;
 
         p4 = edi + 4;
-        *(uint32_t *)(uintptr_t)p4 = 0x5da670;
+        *(uint32_t *)(uintptr_t)p4 = STR(0x5da670, " 'A");
         CALL(SharedRef_Release_54db00, p4);
         *(uint32_t *)(uintptr_t)p4 = 0x5da448;
 

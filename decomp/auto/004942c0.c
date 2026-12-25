@@ -2,7 +2,7 @@
 
 /* records the current thread id for an object keyed by param in a registry list, creating the entry if it is missing */
 GAME_FN(0x4942c0, CDECLCALL, void, sub_4942c0, (uint32_t key)) {
-    uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
+    uint32_t tid = WIN32(GetCurrentThreadId);
     CALL(CriticalSection_Enter, 0x5f34a8);
     uint32_t cur = GAME_VAR(uint32_t, 0x5f34cc);
     uint32_t end = GAME_VAR(uint32_t, 0x5f34d0);

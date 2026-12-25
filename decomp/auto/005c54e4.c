@@ -5,11 +5,11 @@ GAME_FN(0x5c54e4, CDECLCALL, int32_t, CRT_GetCodePage, (int32_t cp)) {
     GAME_VAR(uint32_t, 0xa5391c) = 0;
     if (cp == -2) {
         GAME_VAR(uint32_t, 0xa5391c) = 1;
-        return (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da158));
+        return (int32_t)WIN32(GetOEMCP);
     }
     if (cp == -3) {
         GAME_VAR(uint32_t, 0xa5391c) = 1;
-        return (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da15c));
+        return (int32_t)WIN32(GetACP);
     }
     if (cp == -4) {
         cp = GAME_VAR(int32_t, 0xa539ec);

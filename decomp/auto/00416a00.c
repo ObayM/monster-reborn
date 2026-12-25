@@ -40,10 +40,10 @@ GAME_FN(0x416a00, THISCALL, uint32_t, Obj_Construct_416a00,
     FIELD(uint32_t, self, 0xac) = 0x5da850u;
     FIELD(uint32_t, self, 0xb8) = 0;
     FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0x00) = 0x5da840u;
+    FIELD(uint32_t, self, 0x00) = STR(0x5da840, "phA");
 
     u1 = CALL(String_Construct, str1, arg1, (uint32_t)&slot_arg4);
-    u3 = CALL(String_Construct, str2, 0x5eb5e0u, (uint32_t)&slot_arg2);
+    u3 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&slot_arg2);
 
     CALL(StrCopyAppend_40eed0, (uint32_t)str3, u3, u1);
 

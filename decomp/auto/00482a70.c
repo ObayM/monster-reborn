@@ -30,7 +30,7 @@ GAME_FN(0x482a70, THISCALL, int32_t, RegKey_QueryValue,
 
     uint32_t name = a6;
 
-    int32_t status = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da010),
+    int32_t status = (int32_t)WIN32(RegQueryValueExA,
                                        hkey, name ? name : 0x5da40c, 0,
                                        &type, a9, &size);
 

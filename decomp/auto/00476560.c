@@ -115,8 +115,8 @@ GAME_FN(0x476560, THISCALL, uint8_t *, Ctor_476560, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x3f4) = 0;
     FIELD(uint32_t, self, 0x0) = 0x5db988;
 
-    s1 = CALL(String_Construct, frame + 0x28, (const uint8_t *)0x5ec478, frame + 2);
-    s2 = CALL(String_Construct, frame + 0x18, (const uint8_t *)0x5eb5e0, frame + 3);
+    s1 = CALL(String_Construct, frame + 0x28, (const uint8_t *)STR(0x5ec478, "deck_c/kaban_swap.txt"), frame + 2);
+    s2 = CALL(String_Construct, frame + 0x18, (const uint8_t *)STR(0x5eb5e0, "Mege/y/"), frame + 3);
 
     FIELD(uint32_t, frame, 0x14) = (uint32_t)tmp;
     CALL(StrCopyAppend_40eed0, tmp, s2, s1);
@@ -158,7 +158,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, Ctor_476560, (uint8_t *self)) {
     while (*(const uint8_t *)(0x5ec3c8u + len) != 0) {
         len++;
     }
-    CALL(String_AssignN, tmp, (const uint8_t *)0x5ec3c8, len);
+    CALL(String_AssignN, tmp, (const uint8_t *)STR(0x5ec3c8, "deck_c/font.txt"), len);
     CALL(sub_463ac0, self + 0x230, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     val14 = FIELD(uint32_t, frame, 0x04);
@@ -178,7 +178,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, Ctor_476560, (uint8_t *self)) {
     while (*(const uint8_t *)(0x5ec3c8u + len) != 0) {
         len++;
     }
-    CALL(String_AssignN, tmp, (const uint8_t *)0x5ec3c8, len);
+    CALL(String_AssignN, tmp, (const uint8_t *)STR(0x5ec3c8, "deck_c/font.txt"), len);
     CALL(sub_463ac0, self + 0x308, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     val14 = FIELD(uint32_t, frame, 0x04);

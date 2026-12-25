@@ -24,14 +24,14 @@ GAME_FN(0x546720, THISCALL, uint32_t, GetSizeHimetric_546720, (uint8_t *self, ui
         vtbl = FIELD(uint32_t, (void *)obj, 0x00);
         fn = FIELD(uint32_t, (void *)vtbl, 0x1c);
         CALL_STD(fn, obj, (uint32_t)out2);
-        hdc = CALL_STD(GAME_VAR(uint32_t, 0x5da274), 0);
-        dpi = CALL_STD(GAME_VAR(uint32_t, 0x5da034), hdc, 0x58);
+        hdc = WIN32(GetDC, 0);
+        dpi = WIN32(GetDeviceCaps, hdc, 0x58);
         v = *out1;
-        *out1 = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), v, dpi, 0x9ec);
-        dpi = CALL_STD(GAME_VAR(uint32_t, 0x5da034), hdc, 0x5a);
+        *out1 = WIN32(MulDiv, v, dpi, 0x9ec);
+        dpi = WIN32(GetDeviceCaps, hdc, 0x5a);
         v = *out2;
-        *out2 = CALL_STD(GAME_VAR(uint32_t, 0x5da1e0), v, dpi, 0x9ec);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da270), 0, hdc);
+        *out2 = WIN32(MulDiv, v, dpi, 0x9ec);
+        WIN32(ReleaseDC, 0, hdc);
         return 0;
     }
     p = FIELD(uint32_t, self, 0x14);

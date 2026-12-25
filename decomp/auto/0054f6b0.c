@@ -104,7 +104,7 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom,
                     bottom = (int32_t)((uint32_t)top + (uint32_t)clippedHeight);
                     right = (int32_t)((uint32_t)left + (uint32_t)clippedWidth);
 
-                    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac),
+                    WIN32(SetRect,
                              rect,
                              (uint32_t)left, (uint32_t)top,
                              (uint32_t)right, (uint32_t)bottom);

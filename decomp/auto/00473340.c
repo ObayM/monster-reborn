@@ -7,8 +7,8 @@ static void copy_bytes_473340(char *dst, const char *src, uint32_t n) {
 /* builds the two global strings deck_c/overwrite.txt and deck_c/replay_quest.txt (ref-counted string objects) */
 GAME_FN(0x473340, THISCALL, void, sub_473340, (uint32_t self)) {
     uint8_t hi = (uint8_t)(self >> 24);
-    const char *s1 = (const char *)0x5ebecc;
-    const char *s2 = (const char *)0x5ec64c;
+    const char *s1 = (const char *)STR(0x5ebecc, "deck_c/overwrite.txt");
+    const char *s2 = (const char *)STR(0x5ec64c, "deck_c/replay_quest.txt");
     uint32_t len1 = 0, len2 = 0, cap;
     char *p;
     uint32_t r;

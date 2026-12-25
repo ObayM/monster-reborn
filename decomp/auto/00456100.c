@@ -35,10 +35,10 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = 0;
     FIELD(uint32_t, self, 0x18) = 0x5da45c;
 
-    FIELD(uint32_t, self, 0x00) = 0x5db3d4;
+    FIELD(uint32_t, self, 0x00) = STR(0x5db3d4, " bE");
 
-    retA = CALL(String_Construct, strA, (uint8_t *)0x5ebdf8, &allocs[0]);
-    retB = CALL(String_Construct, strB, (uint8_t *)0x5eb5e0, &allocs[1]);
+    retA = CALL(String_Construct, strA, (uint8_t *)STR(0x5ebdf8, "duel/effect/layerfont.txt"), &allocs[0]);
+    retB = CALL(String_Construct, strB, (uint8_t *)STR(0x5eb5e0, "Mege/y/"), &allocs[1]);
 
     CALL(StrCopyAppend_40eed0, (uint8_t *)temp, retB, retA);
 

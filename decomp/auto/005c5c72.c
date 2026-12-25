@@ -9,14 +9,14 @@ GAME_FN(0x5c5c72, CDECLCALL, uint32_t, Thread_Begin, (uint32_t arg1, uint32_t st
         CALL(sub_5c6da0, blk);
         FIELD(uint32_t, blk, 0x48) = arg1;
         FIELD(uint32_t, blk, 0x4c) = arg3;
-        h = CALL_STD(GAME_VAR(uint32_t, 0x5da150), 0, stackSize, AT_CrtThreadStart_5c5ce9, blk, 4, blk);
+        h = WIN32(CreateThread, 0, stackSize, AT_CrtThreadStart_5c5ce9, blk, 4, blk);
         FIELD(uint32_t, blk, 0x4) = h;
         if (h != 0) {
-            if (CALL_STD(GAME_VAR(uint32_t, 0x5da154), h) != 0xffffffff) {
+            if (WIN32(ResumeThread, h) != 0xffffffff) {
                 return h;
             }
         }
-        err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        err = WIN32(GetLastError);
     }
     CALL(CrtFree_5c50aa, blk);
     if (err != 0) {

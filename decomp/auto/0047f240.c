@@ -56,7 +56,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
         r = CALL_FAST(AT_sub_4803c0, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
                       FIELD(uint32_t, self, 0x434), 0, 0);
         v10 = r - v1c;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0, 0, v1c, v18);
+        WIN32(SetRect, (uint32_t)rect, 0, 0, v1c, v18);
         v14 = 0xc;
         {
             uint32_t o = FIELD(uint32_t, (uint8_t *)esi, 0x50);
@@ -76,7 +76,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
         right = v20 + v28 + v1c;
         v2c = (uint32_t)q;
         v30 = left;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, left, 0, right, v18);
+        WIN32(SetRect, (uint32_t)rect, left, 0, right, v18);
         v14 = 0xc;
         {
             uint32_t o = FIELD(uint32_t, (uint8_t *)esi, 0x50);
@@ -90,7 +90,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
         r = CALL_FAST(AT_sub_4803c0, (uint32_t)ebx, v10, p, v10, (uint32_t)ebp,
                       (uint32_t)(q % 10), 0, 0);
         v10 = r - v28;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, v1c, 0, v30, v18);
+        WIN32(SetRect, (uint32_t)rect, v1c, 0, v30, v18);
         arg = 0xc;
         {
             uint32_t o = FIELD(uint32_t, (uint8_t *)esi, 0x50);

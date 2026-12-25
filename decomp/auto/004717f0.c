@@ -24,7 +24,7 @@ static uint32_t Ydc_Load_4717f0(uint8_t *self, int withFlag) {
     r1 = CALL(String_ConcatCStr_404300, (uint32_t)t1, (uint32_t)(self + 0x288), 0x5ec648);
     r2 = CALL(sub_472050, self + 0x2a8);
     r3 = CALL(String_ConcatCStr_404300, (uint32_t)t2, r1, r2);
-    CALL(String_ConcatCStr_404300, (uint32_t)tmp, r3, 0x5ebc84);
+    CALL(String_ConcatCStr_404300, (uint32_t)tmp, r3, STR(0x5ebc84, ".ydc"));
 
     ctx = CALL(sub_447870);
     if (withFlag) {

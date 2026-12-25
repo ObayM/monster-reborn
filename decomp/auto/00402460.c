@@ -7,7 +7,7 @@ GAME_FN(0x402460, CDECLCALL, uint32_t, Card_FromKind, (uint32_t param)) {
     uint32_t base;
     if ((GAME_VAR(uint8_t, 0x5f2440) & 1) == 0) {
         GAME_VAR(uint8_t, 0x5f2440) = GAME_VAR(uint8_t, 0x5f2440) | 1;
-        CALL(DataFile_Init, 0x5f2410, (const char *)0x5eb50c);
+        CALL(DataFile_Init, 0x5f2410, (const char *)STR(0x5eb50c, "Mege/bin#/CARD_IntID.bin"));
         ret = CALL(sub_5c387c, 0x4024d0);
     }
     p = param & 0xffff;

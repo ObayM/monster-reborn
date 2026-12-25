@@ -15,8 +15,8 @@ GAME_FN(0x46e260, THISCALL, uint32_t, DeckEdit_Init, (uint8_t *self)) {
         CALL_THIS(*(uint32_t *)(v + 0x18), obj);
     }
 
-    s1 = CALL(String_Construct, (uint32_t)o1, (uint32_t)0x5ec3d8, (uint32_t)&dm[0]);
-    s2 = CALL(String_Construct, (uint32_t)o2, (uint32_t)0x5eb5e0, (uint32_t)&dm[1]);
+    s1 = CALL(String_Construct, (uint32_t)o1, (uint32_t)STR(0x5ec3d8, "deck_c/kabegami.txt"), (uint32_t)&dm[0]);
+    s2 = CALL(String_Construct, (uint32_t)o2, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&dm[1]);
     CALL(StrCopyAppend_40eed0, (uint32_t)tmp, s2, s1);
     vt = *(uint32_t *)(self + 0x10);
     CALL_THIS(*(uint32_t *)vt, (uint32_t)(self + 0x10), tmp[0], tmp[1], tmp[2], tmp[3]);
@@ -27,15 +27,15 @@ GAME_FN(0x46e260, THISCALL, uint32_t, DeckEdit_Init, (uint8_t *self)) {
 
     r = CALL(sub_41c370);
     bt[0] = 0x5db008; bt[1] = r; bt[2] = 0; bt[3] = 0;
-    CALL(sub_462430, (uint32_t)(self + 0x5f78), (uint32_t)0x5ec44c, bt[0], bt[1], bt[2], bt[3]);
+    CALL(sub_462430, (uint32_t)(self + 0x5f78), (uint32_t)STR(0x5ec44c, "deck_c/btn_back.txt"), bt[0], bt[1], bt[2], bt[3]);
 
     r = CALL(sub_41c370);
     bt[0] = 0x5db008; bt[1] = r; bt[2] = 0; bt[3] = 0;
-    CALL(sub_462430, (uint32_t)(self + 0x6040), (uint32_t)0x5ec438, bt[0], bt[1], bt[2], bt[3]);
+    CALL(sub_462430, (uint32_t)(self + 0x6040), (uint32_t)STR(0x5ec438, "deck_c/btn_Save.txt"), bt[0], bt[1], bt[2], bt[3]);
 
     r = CALL(sub_41c370);
     bt[0] = 0x5db008; bt[1] = r; bt[2] = 0; bt[3] = 0;
-    CALL(sub_462430, (uint32_t)(self + 0x6108), (uint32_t)0x5ec424, bt[0], bt[1], bt[2], bt[3]);
+    CALL(sub_462430, (uint32_t)(self + 0x6108), (uint32_t)STR(0x5ec424, "deck_c/btn_Load.txt"), bt[0], bt[1], bt[2], bt[3]);
 
     vt = *(uint32_t *)(self + 0x5254);
     *(uint32_t *)(self + 0x535c) = 0;
@@ -47,7 +47,7 @@ GAME_FN(0x46e260, THISCALL, uint32_t, DeckEdit_Init, (uint8_t *self)) {
         CALL(sub_4834a0);
         ((uint8_t *)st)[0] = dm[1];
         CALL(RefString_Release, (uint32_t)st, 0);
-        src = (uint8_t *)0x5eb6dc;
+        src = (uint8_t *)STR(0x5eb6dc, "deck.ydc");
         len = 0;
         while (src[len] != 0) len++;
         if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)st, len, 1) != 0) {

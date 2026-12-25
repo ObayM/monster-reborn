@@ -39,8 +39,8 @@ GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct, (void *self_))
     FIELD(uint32_t, sub, 0) = 0x5da45c;
 
     FIELD(uint32_t, self, 0) = 0x5da858;
-    titleRet = (uint8_t *)CALL(String_Construct, frame + 0x2c, (const char *)0x5eb860, frame + 0x12);
-    megeRet = (uint8_t *)CALL(String_Construct, frame + 0x1c, (const char *)0x5eb5e0, frame + 0x13);
+    titleRet = (uint8_t *)CALL(String_Construct, frame + 0x2c, (const char *)STR(0x5eb860, "title/trial.txt"), frame + 0x12);
+    megeRet = (uint8_t *)CALL(String_Construct, frame + 0x1c, (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
 
     FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)tmp;
     CALL(StrCopyAppend_40eed0, tmp, megeRet, titleRet);

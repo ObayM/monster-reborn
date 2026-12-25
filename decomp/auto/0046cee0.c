@@ -399,7 +399,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 tmp = frame - 0x14;
                 FIELD(uint32_t, frame - 4, 0) = val1;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
-                CALL(String_Construct, (void *)tmp, 0x005ec408u, (void *)(frame + 0x12));
+                CALL(String_Construct, (void *)tmp, STR(0x5ec408, "%4d"), (void *)(frame + 0x12));
                 CALL(sub_46fc10, (void *)(outerPtr - 0x870u),
                           FIELD(uint32_t, tmp, 0),
                           FIELD(uint32_t, tmp, 4),
@@ -411,7 +411,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 tmp = frame - 0x14;
                 FIELD(uint32_t, frame - 4, 0) = val2;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
-                CALL(String_Construct, (void *)tmp, 0x005ec408u, (void *)(frame + 0x13));
+                CALL(String_Construct, (void *)tmp, STR(0x5ec408, "%4d"), (void *)(frame + 0x13));
                 CALL(sub_46fc10, (void *)outerPtr,
                           FIELD(uint32_t, tmp, 0),
                           FIELD(uint32_t, tmp, 4),

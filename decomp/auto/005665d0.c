@@ -6,7 +6,7 @@ GAME_FN(0x5665d0, THISCALL, uint32_t *, Window_Construct, (uint32_t *self)) {
     uint8_t *sub = base + 0x3c;
     uint32_t *node;
 
-    FIELD(uint32_t, base, 0x00) = 0x5da5fc;
+    FIELD(uint32_t, base, 0x00) = STR(0x5da5fc, "$<\\");
     FIELD(uint8_t, base, 0x10) = u;
     FIELD(uint32_t, base, 0x14) = 0;
     FIELD(uint32_t, base, 0x18) = 0;
@@ -23,7 +23,7 @@ GAME_FN(0x5665d0, THISCALL, uint32_t *, Window_Construct, (uint32_t *self)) {
     FIELD(uint32_t, sub, 4) = (uint32_t)node;
     FIELD(uint32_t, sub, 8) = 0;
     CALL(Object_Ctor_496610, sub + 0xc);
-    FIELD(uint32_t, base, 0x00) = 0x5dcdfc;
+    FIELD(uint32_t, base, 0x00) = STR(0x5dcdfc, "`qV");
     FIELD(uint32_t, base, 0x04) = 0;
     FIELD(uint32_t, base, 0x08) = 0;
     FIELD(uint8_t, base, 0x64) = 1;

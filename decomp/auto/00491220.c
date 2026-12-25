@@ -75,16 +75,16 @@ GAME_FN(0x491220, THISCALL, uint32_t, Stream_Read_491220, (uint8_t *self, uint8_
                 uint32_t res1;
 
                 if (buf1 == 0) {
-                    res1 = CALL_STD(GAME_VAR(uint32_t, 0x5da1a4), 0, desired1);
+                    res1 = WIN32(GlobalAlloc, 0, desired1);
                 } else {
-                    uint32_t gs = CALL_STD(GAME_VAR(uint32_t, 0x5da1a8), s491220_rd32(thisp - 0x10));
+                    uint32_t gs = WIN32(GlobalSize, s491220_rd32(thisp - 0x10));
                     if (gs < desired1)
-                        res1 = CALL_STD(GAME_VAR(uint32_t, 0x5da1ac), buf1, desired1, 2);
+                        res1 = WIN32(GlobalReAlloc, buf1, desired1, 2);
                     else
                         res1 = buf1;
                 }
                 if (res1 == 0)
-                    (void)CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+                    (void)WIN32(GetLastError);
 
                 uint32_t desired2 = local[0];
                 s491220_wr32(thisp - 0x20, res1);
@@ -92,16 +92,16 @@ GAME_FN(0x491220, THISCALL, uint32_t, Stream_Read_491220, (uint8_t *self, uint8_
                 uint32_t buf2 = s491220_rd32(thisp - 0x10);
                 uint32_t res2;
                 if (buf2 == 0) {
-                    res2 = CALL_STD(GAME_VAR(uint32_t, 0x5da1a4), 0, desired2);
+                    res2 = WIN32(GlobalAlloc, 0, desired2);
                 } else {
-                    uint32_t gs = CALL_STD(GAME_VAR(uint32_t, 0x5da1a8), buf2);
+                    uint32_t gs = WIN32(GlobalSize, buf2);
                     if (gs < desired2)
-                        res2 = CALL_STD(GAME_VAR(uint32_t, 0x5da1ac), buf2, desired2, 2);
+                        res2 = WIN32(GlobalReAlloc, buf2, desired2, 2);
                     else
                         res2 = buf2;
                 }
                 if (res2 == 0)
-                    (void)CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+                    (void)WIN32(GetLastError);
                 s491220_wr32(thisp - 0x10, res2);
 
                 uint32_t stream = s491220_rd32(thisp - 0xc);
@@ -156,16 +156,16 @@ GAME_FN(0x491220, THISCALL, uint32_t, Stream_Read_491220, (uint8_t *self, uint8_
                 uint32_t res2;
 
                 if (buf2 == 0) {
-                    res2 = CALL_STD(GAME_VAR(uint32_t, 0x5da1a4), 0, desired);
+                    res2 = WIN32(GlobalAlloc, 0, desired);
                 } else {
-                    uint32_t gs = CALL_STD(GAME_VAR(uint32_t, 0x5da1a8), buf2);
+                    uint32_t gs = WIN32(GlobalSize, buf2);
                     if (gs < desired)
-                        res2 = CALL_STD(GAME_VAR(uint32_t, 0x5da1ac), buf2, desired, 2);
+                        res2 = WIN32(GlobalReAlloc, buf2, desired, 2);
                     else
                         res2 = buf2;
                 }
                 if (res2 == 0)
-                    (void)CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+                    (void)WIN32(GetLastError);
                 s491220_wr32(thisp - 0x10, res2);
 
                 uint32_t stream = s491220_rd32(thisp - 0xc);

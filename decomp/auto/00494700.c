@@ -22,7 +22,7 @@ GAME_FN(0x494700, CDECLCALL, void, sub_494700, (void)) {
         int32_t n = (int32_t)CALL(sub_4942a0);
         if (n <= (int32_t)((held != 0) + 1))
             break;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1ec), 100);
+        WIN32(Sleep, 100);
     }
     cur = GAME_VAR(uint32_t, 0x5f352c);
     if (cur != 0) {

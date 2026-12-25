@@ -12,7 +12,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
     uint32_t ecx, eax, edx;
 
     FIELD(uint32_t, esi, 0x10) = 0x5dbf1c;
-    FIELD(uint32_t, esi, 0x6c) = 0x5dbed0;
+    FIELD(uint32_t, esi, 0x6c) = STR(0x5dbed0, "$<\\");
     CALL(Thread_Init, esi);
     edi = esi + 0x20;
     FIELD(uint32_t, edi, 0x4) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
     ecx = FIELD(uint32_t, esi, 0x10);
     FIELD(uint32_t, esi, 0) = 0x5dbea4;
     edx = FIELD(uint32_t, ecx, 0x4);
-    FIELD(uint32_t, edx + esi, 0x10) = 0x5dbe58;
+    FIELD(uint32_t, edx + esi, 0x10) = STR(0x5dbe58, " \nI");
     eax = FIELD(uint32_t, FIELD(uint32_t, esi, 0x10), 0x4);
     FIELD(uint32_t, eax + esi, 0xc) = eax - 0x5c;
 

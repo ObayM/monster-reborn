@@ -23,7 +23,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
         p += 0x24;
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da144), (uint32_t)si);
+    WIN32(GetStartupInfoA, (uint32_t)si);
 
     if (FIELD(uint16_t, si, 0x32) != 0 && FIELD(uint32_t, si, 0x34) != 0) {
         uint32_t res = FIELD(uint32_t, si, 0x34);
@@ -57,7 +57,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
             do {
                 uint32_t h = FIELD(uint32_t, hptr, 0);
                 if (h != 0xffffffff && (*flags & 1) &&
-                    ((*flags & 8) || CALL_STD(GAME_VAR(uint32_t, 0x5da0d0), h) != 0)) {
+                    ((*flags & 8) || WIN32(GetFileType, h) != 0)) {
                     uint32_t base = GAME_VAR(uint32_t, 0xa585c0 + ((idx >> 5) * 4));
                     uint32_t e = base + (idx & 0x1f) * 0x24;
                     FIELD(uint32_t, e, 0) = FIELD(uint32_t, hptr, 0);
@@ -77,9 +77,9 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
             FIELD(uint8_t, e, 4) = 0x81;
             if (i == 0) which = 0xfffffff6;
             else which = (i != 1) ? 0xfffffff4 : 0xfffffff5;
-            h = CALL_STD(GAME_VAR(uint32_t, 0x5da0d4), which);
+            h = WIN32(GetStdHandle, which);
             if (h != 0xffffffff) {
-                t = CALL_STD(GAME_VAR(uint32_t, 0x5da0d0), h);
+                t = WIN32(GetFileType, h);
                 if (t != 0) {
                     t &= 0xff;
                     FIELD(uint32_t, e, 0) = h;
@@ -94,5 +94,5 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
             FIELD(uint8_t, e, 4) |= 0x80;
         }
     }
-    return CALL_STD(GAME_VAR(uint32_t, 0x5da0d8), GAME_VAR(uint32_t, 0xa586c0));
+    return WIN32(SetHandleCount, GAME_VAR(uint32_t, 0xa586c0));
 }

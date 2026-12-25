@@ -18,10 +18,10 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
     p = FIELD(uint8_t *, selfp, 4);
     {
         uint32_t t = CALL(String_Substr, selfp, buf, 0, 2);
-        const uint8_t *s = (const uint8_t *)0x5eca48;
+        const uint8_t *s = (const uint8_t *)STR(0x5eca48, "\\\\");
         uint32_t n = 0;
         while (s[n] != 0) n++;
-        r = CALL(String_CompareSub, t, 0, FIELD(uint32_t, t, 8), 0x5eca48, n);
+        r = CALL(String_CompareSub, t, 0, FIELD(uint32_t, t, 8), STR(0x5eca48, "\\\\"), n);
     }
     CALL(RefString_Release, buf, 1);
     if (r == 0) {

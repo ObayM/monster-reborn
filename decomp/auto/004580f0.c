@@ -55,8 +55,8 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init,
                          (uint32_t *)(base + 0x20));
     }
 
-    s1ret = CALL(String_Construct, str1, (const char *)0x5ebe2c, &ORIG_STACK(uint8_t, 0x12));
-    s2ret = CALL(String_Construct, str2, (const char *)0x5eb5e0, &ORIG_STACK(uint8_t, 0x13));
+    s1ret = CALL(String_Construct, str1, (const char *)STR(0x5ebe2c, "duel/effect/vija.txt"), &ORIG_STACK(uint8_t, 0x12));
+    s2ret = CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), &ORIG_STACK(uint8_t, 0x13));
 
     CALL(StrCopyAppend_40eed0, tmp, s2ret, s1ret);
 

@@ -24,9 +24,9 @@ GAME_FN(0x401f20, CDECLCALL, void, SetFontNames_401f20, (uint32_t language))
         CALL(RefString_Release, &s, 0);
         int n = len(name);
         if ((uint8_t)CALL(StrBuf_Reserve, &s, n, 1)) { __builtin_memcpy(s.text, name, n); CALL(sub_402960, &s, n); }
-        if (language == 0) CALL(String_AppendN, &s, 0x5eb4f0, len((char *)0x5eb4f0));
-        else if (language <= 5) append(&s, (char *)(0x5eb4f0 - language * 4), 0);
-        append(&s, (char *)0x5eb4d4, 1);
+        if (language == 0) CALL(String_AppendN, &s, STR(0x5eb4f0, "JPN"), len((char *)STR(0x5eb4f0, "JPN")));
+        else if (language <= 5) append(&s, (char *)(STR(0x5eb4f0, "JPN") - language * 4), 0);
+        append(&s, (char *)STR(0x5eb4d4, ".bin"), 1);
         CALL_THIS(FIELD(uint32_t, GAME_VAR(uint32_t, fonts[i]), 0x1c), fonts[i], &s);
         if (s.text) {
             uint8_t *users = (uint8_t *)s.text - 1;

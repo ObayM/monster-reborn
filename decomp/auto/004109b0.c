@@ -38,7 +38,7 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
         FIELD(uint32_t, t1, 4) = 0;
         FIELD(uint32_t, t1, 8) = 0;
         FIELD(uint32_t, t1, 12) = 0;
-        r = CALL(String_ConcatCStr_404300, (uint32_t)t2, (uint32_t)str, 0x5eb678);
+        r = CALL(String_ConcatCStr_404300, (uint32_t)t2, (uint32_t)str, STR(0x5eb678, "/dummy.txt"));
         flag = (uint8_t)(CALL(sub_543170, (uint32_t)obj, r) == 0);
         StrRelease_4109b0(FIELD(uint32_t, t2, 4));
         FIELD(uint32_t, t2, 4) = 0;

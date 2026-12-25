@@ -44,10 +44,10 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
         CALL(RefString_Release, tmp, 0);
 
         uint32_t n = 0;
-        while (((const uint8_t *)0x5eb89c)[n] != 0) {
+        while (((const uint8_t *)STR(0x5eb89c, "Mege/card/list_card.txt"))[n] != 0) {
             n++;
         }
-        CALL(String_AssignN, tmp, (uint32_t)0x5eb89c, n);
+        CALL(String_AssignN, tmp, (uint32_t)STR(0x5eb89c, "Mege/card/list_card.txt"), n);
 
         uint32_t oa = GAME_VAR(uint32_t, 0x5f2ff8);
         uint32_t vta = *(uint32_t *)oa;
@@ -57,7 +57,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
         uint32_t t3 = ((uint32_t *)tmp)[3];
         CALL_THIS(*(uint32_t *)vta, (uint8_t *)oa, t0, t1, t2, t3);
 
-        CALL(String_Construct, tmp, (uint32_t)0x5eb884, (uint32_t)alloc12);
+        CALL(String_Construct, tmp, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)alloc12);
 
         uint32_t ob = GAME_VAR(uint32_t, 0x5f2ff4);
         uint32_t vtb = *(uint32_t *)ob;
@@ -88,8 +88,8 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
     *(uint32_t *)esi = 0x5da45c;
 
     *(uint32_t *)self = 0x5db364;
-    uint32_t retA = CALL(String_Construct, strA, (uint32_t)0x5ebd98, (uint32_t)alloc11);
-    uint32_t retB = CALL(String_Construct, strB, (uint32_t)0x5eb5e0, (uint32_t)alloc13);
+    uint32_t retA = CALL(String_Construct, strA, (uint32_t)STR(0x5ebd98, "duel/effect/fusion.txt"), (uint32_t)alloc11);
+    uint32_t retB = CALL(String_Construct, strB, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)alloc13);
 
     CALL(StrCopyAppend_40eed0, (uint32_t)tmp, retB, retA);
 

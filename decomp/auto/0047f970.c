@@ -22,13 +22,13 @@ GAME_FN(0x47f970, STDCALL, void, Menu_CheckSelectedItem, (int32_t sel)) {
         }
     }
 
-    hMenu = CALL_STD(GAME_VAR(uint32_t, 0x5da240), CALL(sub_494020));
+    hMenu = WIN32(GetMenu, CALL(sub_494020));
     if (hMenu != 0) {
         for (i = 0; i < 4; i++) {
             if (i == sel) {
-                CALL_STD(GAME_VAR(uint32_t, 0x5da23c), hMenu, ids[i], 8);
+                WIN32(CheckMenuItem, hMenu, ids[i], 8);
             } else {
-                CALL_STD(GAME_VAR(uint32_t, 0x5da23c), hMenu, ids[i], 0);
+                WIN32(CheckMenuItem, hMenu, ids[i], 0);
             }
         }
     }

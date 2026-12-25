@@ -90,7 +90,7 @@ GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t param_1, uint32_t para
             atEq = nameBuf - param_1 + (uint32_t)eqp;
             *(uint8_t *)atEq = 0;
             val = (bVar6 != 0) ? 0u : (atEq + 1);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da208), nameBuf, val);
+            WIN32(SetEnvironmentVariableA, nameBuf, val);
             CALL(CrtFree_5c50aa, nameBuf);
         }
     }

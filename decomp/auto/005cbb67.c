@@ -220,7 +220,7 @@ GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *f
             case '{':
                 s.wide_out = s.wide > 0;
                 if (kind == 's') {
-                    if (!text_5cbb67(&s, kind, (uint8_t *)0x5f1ebc, 0xff)) goto end;
+                    if (!text_5cbb67(&s, kind, (uint8_t *)STR(0x5f1ebc, " \t-\r]"), 0xff)) goto end;
                 } else {
                     set = ++format;
                     set = *set == '^' ? text_5cbb67(&s, kind, set + 1, 0xff) : text_5cbb67(&s, kind, set, 0);

@@ -25,7 +25,7 @@ _Static_assert(offsetof(Obj_548390, vtbl) == 0x00 &&
 GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor, (Obj_548390 *self, uint32_t arg1, uint32_t arg2)) {
     CALL(Obj_Init_547780, self);
 
-    self->vtbl_208 = (void *)0x5da5fc;
+    self->vtbl_208 = (void *)STR(0x5da5fc, "$<\\");
     self->vtbl = (void *)0x5dc968;
     self->vtbl_208 = (void *)0x5dc964;
     self->f_228 = arg1;

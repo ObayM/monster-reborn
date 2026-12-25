@@ -27,7 +27,7 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
         faceAddr = 0x5da40c;
     }
 
-    font = CALL_STD(GAME_VAR(uint32_t, 0x5da028), 
+    font = WIN32(CreateFontA, 
         FIELD(int32_t, self, 0x24),
         0, 0, 0,
         FIELD(int32_t, self, 0x3c),
@@ -42,8 +42,8 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
         return 1;
     }
 
-    hdc = CALL_STD(GAME_VAR(uint32_t, 0x5da044), 0);
-    oldObj = CALL_STD(GAME_VAR(uint32_t, 0x5da048), hdc, font);
+    hdc = WIN32(CreateCompatibleDC, 0);
+    oldObj = WIN32(SelectObject, hdc, font);
 
     textAddr = FIELD(uint32_t, self, 0x08);
     src = (const uint8_t *)(textAddr != 0 ? textAddr : 0x5da40c);
@@ -58,7 +58,7 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
             *dst = 0;
             CALL(sub_5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
             len = CALL(StrLenW_5c360e, (uint32_t)wide);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da024), hdc, (uint32_t)wide, len, (uint32_t)extent);
+            WIN32(GetTextExtentPoint32W, hdc, (uint32_t)wide, len, (uint32_t)extent);
 
             totalHeight += FIELD(uint32_t, self, 0x38);
             if (FIELD(uint8_t, self, 0x40) != 0) {
@@ -78,7 +78,7 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
 
     CALL(sub_5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
     len = CALL(StrLenW_5c360e, (uint32_t)wide);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da024), hdc, (uint32_t)wide, len, (uint32_t)extent);
+    WIN32(GetTextExtentPoint32W, hdc, (uint32_t)wide, len, (uint32_t)extent);
 
     totalHeight += (uint32_t)extent[1];
     if (FIELD(uint8_t, self, 0x40) != 0) {
@@ -92,9 +92,9 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
     *outWidth = (uint32_t)maxWidth + 4u;
     *outHeight = totalHeight + 3u;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da048), hdc, oldObj);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da03c), font);
-    CALL_STD(GAME_VAR(uint32_t, 0x5da038), hdc);
+    WIN32(SelectObject, hdc, oldObj);
+    WIN32(DeleteObject, font);
+    WIN32(DeleteDC, hdc);
 
     return 0;
 }

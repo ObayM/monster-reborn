@@ -34,14 +34,14 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardList_Init_41a800, (uint8_t *self))
 
         ((uint8_t *)temp1)[0] = stack13;
         CALL(RefString_Release, temp1, 0);
-        CALL(String_AssignN, temp1, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
+        CALL(String_AssignN, temp1, STR(0x5eb89c, "Mege/card/list_card.txt"), __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
 
         obj = GAME_VAR(uint32_t, 0x5f2ff8);
         vt = FIELD(uint32_t, (void *)obj, 0);
         fn = FIELD(uint32_t, (void *)vt, 0);
         CALL_THIS(fn, obj, temp1[0], temp1[1], temp1[2], temp1[3]);
 
-        CALL(String_Construct, temp2, (uint32_t)0x5eb884, (uint32_t)&stack13);
+        CALL(String_Construct, temp2, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)&stack13);
 
         obj = GAME_VAR(uint32_t, 0x5f2ff4);
         vt = FIELD(uint32_t, (void *)obj, 0);
@@ -113,7 +113,7 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardList_Init_41a800, (uint8_t *self))
 
     localObj[0] = 0x5da904;
     CALL(SharedRef_Release, localObj);
-    CALL(sub_413db0, self + 0x1c, (uint32_t)0x5eb8b4);
+    CALL(sub_413db0, self + 0x1c, (uint32_t)STR(0x5eb8b4, "duel/card/icon.txt"));
 
     FIELD(uint32_t, self, 0x1cc) = 0xffff;
     FIELD(uint32_t, self, 0x1d8) = 0xffff;

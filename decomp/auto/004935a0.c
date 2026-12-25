@@ -4,7 +4,7 @@
 GAME_FN(0x4935a0, THISCALL, int32_t, Stream_SyncPosition, (uint8_t *self)) {
     if (*(uint8_t *)(self - 0x38) == 0)
         return -1;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da19c),
+    WIN32(SetFilePointer,
              *(uint32_t *)(self - 0x34),   /* hFile */
              *(uint32_t *)(self - 0x8),    /* lDistanceToMove */
              0,                            /* lpDistanceToMoveHigh */

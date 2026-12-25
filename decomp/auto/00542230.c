@@ -24,7 +24,7 @@ GAME_FN(0x542230, THISCALL, uint32_t, Encoded_Ensure, (EncodedOwner *self)) {
 
     uint32_t len = self->len;
     uint32_t total = len + 4u;
-    uint32_t *raw = (uint32_t *)CALL_STD(GAME_VAR(uint32_t, 0x5da1a4), 0x10, total + 1u);
+    uint32_t *raw = (uint32_t *)WIN32(GlobalAlloc, 0x10, total + 1u);
     uint8_t *bytes = (uint8_t *)raw;
 
     bytes[total] = 0;

@@ -37,7 +37,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
     s.flag = 1;
     s.prev = (uint32_t)&s;
     s.ref = (uint32_t)&s;
-    CALL_STD(GAME_VAR(uint32_t, 0x5da074), out, (const char *)0x5f23d4);
+    WIN32(lstrcpyA, out, (const char *)0x5f23d4);
 
     vtbl = *(uint32_t *)self;
     if (CALL_THIS(*(uint32_t *)(vtbl + 0x38), self, s.data, 0x100) != 0) {
@@ -45,13 +45,13 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
         CALL(SharedHandle_Release, &s);
         return 1;
     }
-    if (CALL_STD(GAME_VAR(uint32_t, 0x5da070), s.data, (const char *)0x5eca6c) == 0) {
+    if (WIN32(lstrcmpA, s.data, (const char *)STR(0x5eca6c, "\"END\"")) == 0) {
         s.type = 0x5dc8ac;
         CALL(SharedHandle_Release, &s);
         return 1;
     }
 
-    fn = GAME_VAR(uint32_t, 0x5da074);   /* lstrcpyA */
+    fn = IMPORT(lstrcpyA);   /* lstrcpyA */
     arg = s.data + 1;
 
     for (;;) {
@@ -65,7 +65,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
         ch = *(uint8_t *)((uint32_t)out + len - 1);
 
         if (ch == 0x22) {
-            uint32_t l = CALL_STD(GAME_VAR(uint32_t, 0x5da068), out); /* lstrlenA */
+            uint32_t l = WIN32(lstrlenA, out); /* lstrlenA */
             ((uint8_t *)out)[l - 1] = 0;
 
             {
@@ -107,7 +107,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
             return 1;
         }
 
-        fn = GAME_VAR(uint32_t, 0x5da064);  /* lstrcatA */
+        fn = IMPORT(lstrcatA);  /* lstrcatA */
         CALL_STD(fn, out, (const char *)0x5ec804);
         arg = s.data;
     }

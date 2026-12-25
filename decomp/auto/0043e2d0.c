@@ -58,9 +58,9 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor,
         uint32_t vtbl;
         uint32_t fn;
 
-        r1 = CALL(String_Construct, str1, (const char *)0x5eba50,
+        r1 = CALL(String_Construct, str1, (const char *)STR(0x5eba50, "duel/dialog/button_?.txt"),
                        (void *)&argslots[0]);
-        r2 = CALL(String_Construct, str2, (const char *)0x5eb5e0,
+        r2 = CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"),
                        (void *)&argslots[1]);
 
         CALL(StrCopyAppend_40eed0, (void *)local16, (void *)(uintptr_t)r2,

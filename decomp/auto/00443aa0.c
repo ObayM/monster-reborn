@@ -69,10 +69,10 @@ GAME_FN(0x443aa0, STDCALL, uint32_t, NetworkMessage_443aa0, (uint8_t *self, uint
     switch (kind) {
     case 0xffff0007:
         player_joined_443aa0(self, FIELD(uint32_t, message, 4));
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1d4), self + 0x44);
+        WIN32(InterlockedIncrement, self + 0x44);
         break;
     case 0xffff0009:
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1d8), self + 0x44);
+        WIN32(InterlockedDecrement, self + 0x44);
         break;
     case 0xffff000d:
         GAME_VAR(uint32_t, 0x5f323c) = FIELD(uint32_t, message, 4);

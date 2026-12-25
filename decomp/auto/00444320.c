@@ -36,5 +36,5 @@ GAME_FN(0x444320, THISCALL, void, SharedRefNode_Reset, (SharedRefNode *self)) {
     }
     self->obj = 0;
     self->pad0c = 0;
-    self->vtable = 0x5daf3c;
+    self->vtable = STR(0x5daf3c, " >D");
 }

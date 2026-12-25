@@ -73,18 +73,18 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile_5ce163, (const char *path, u
         return 0xffffffff;
     }
 
-    handle = CALL_STD(GAME_VAR(uint32_t, 0x5da190), path, access, share, &sa, disp, attrs, 0);
+    handle = WIN32(CreateFileA, path, access, share, &sa, disp, attrs, 0);
     if (handle == 0xffffffff) {
-        uint32_t err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        uint32_t err = WIN32(GetLastError);
         CALL(DosMapErr_5c84a0, err);
         result = 0xffffffff;
         goto done;
     }
-    ftype = CALL_STD(GAME_VAR(uint32_t, 0x5da0d0), handle);
+    ftype = WIN32(GetFileType, handle);
     if (ftype == 0) {
         uint32_t err;
-        CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), handle);
-        err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
+        WIN32(CloseHandle, handle);
+        err = WIN32(GetLastError);
         CALL(DosMapErr_5c84a0, err);
         result = 0xffffffff;
         goto done;

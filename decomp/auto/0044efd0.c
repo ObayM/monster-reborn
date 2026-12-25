@@ -38,8 +38,8 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor, (uint8_t *self, uint32_t
     FIELD(uint8_t, self, 0x1e) = (t != 0);
 
     uint8_t strA[16], strB[16];
-    uint32_t a = CALL(String_Construct, strA, (const char *)0x5ebccc, &param_3);
-    uint32_t b = CALL(String_Construct, strB, (const char *)0x5eb5e0, &tmp);
+    uint32_t a = CALL(String_Construct, strA, (const char *)STR(0x5ebccc, "duel/effect/set.txt"), &param_3);
+    uint32_t b = CALL(String_Construct, strB, (const char *)STR(0x5eb5e0, "Mege/y/"), &tmp);
     CALL(StrCopyAppend_40eed0, C, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, edi, 0), 0), edi, C[0], C[1], C[2], C[3]);
     CALL(RefString_Release, strB, 1);

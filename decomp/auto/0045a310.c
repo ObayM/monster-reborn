@@ -75,7 +75,7 @@ GAME_FN(0x45a310, THISCALL, int32_t, sub_45a310, (uint8_t *self, uint32_t *rect)
         esi--;
         if (esi == 1 || w < FIELD(int32_t, edi, 4)) {
             char *q;
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0, 0, w, loc[2]);
+            WIN32(SetRect, rect, 0, 0, w, loc[2]);
             if (S.len == 1) {
                 q = S.ptr;
                 if (q) {

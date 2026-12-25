@@ -43,7 +43,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Object_Ctor_444eb0, (uint8_t *self)) {
         uint32_t temp1[4] = {0, 0, 0, 0};
         ((uint8_t *)temp1)[0] = unk;
         CALL(RefString_Release, temp1, 0);
-        CALL(String_AssignN, temp1, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
+        CALL(String_AssignN, temp1, STR(0x5eb89c, "Mege/card/list_card.txt"), __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
 
         uint8_t *g1 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2ff8);
         uint32_t *vt1 = *(uint32_t **)g1;
@@ -52,7 +52,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Object_Ctor_444eb0, (uint8_t *self)) {
         uint32_t temp2[4] = {0, 0, 0, 0};
         ((uint8_t *)temp2)[0] = unk;
         CALL(RefString_Release, temp2, 0);
-        CALL(String_AssignN, temp2, 0x5eb884, __builtin_strlen((char *)0x5eb884));
+        CALL(String_AssignN, temp2, STR(0x5eb884, "Mege/mini/list_card.txt"), __builtin_strlen((char *)STR(0x5eb884, "Mege/mini/list_card.txt")));
 
         uint8_t *g2 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2ff4);
         uint32_t *vt2 = *(uint32_t **)g2;
@@ -83,7 +83,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Object_Ctor_444eb0, (uint8_t *self)) {
     CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = 0x5da45c;
 
-    FIELD(uint32_t, self, 0) = 0x5daf8c;
+    FIELD(uint32_t, self, 0) = STR(0x5daf8c, "@RD");
     CALL(PickState_Update, self);
     CALL(InitCardList_4453d0, self);
 

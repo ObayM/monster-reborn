@@ -28,7 +28,7 @@ static void WriteU32(uint32_t addr, uint32_t value) {
 }
 
 static void MakeRect(Rect *r, int32_t left, int32_t top, int32_t right, int32_t bottom) {
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), r, left, top, right, bottom);
+    WIN32(SetRect, r, left, top, right, bottom);
 }
 
 static void VecAppend(Vec16 *v, void *elem) {

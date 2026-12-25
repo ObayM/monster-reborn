@@ -19,11 +19,11 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
     origin.x = 0;
     origin.y = 0;
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)&cursor);
+    WIN32(GetCursorPos, (uint32_t)&cursor);
 
     if ((uint8_t)CALL(sub_494030) == 0) {
         uint32_t hwnd = FIELD(uint32_t, self, 0x24);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da28c), hwnd, (uint32_t)&origin);
+        WIN32(ClientToScreen, hwnd, (uint32_t)&origin);
 
         {
             uint32_t diff = (uint32_t)cursor.y - (uint32_t)origin.y;
@@ -33,7 +33,7 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
             }
         }
 
-        if (CALL_STD(GAME_VAR(uint32_t, 0x5da24c)) != FIELD(uint32_t, self, 0x24)) {
+        if (WIN32(GetActiveWindow) != FIELD(uint32_t, self, 0x24)) {
             (void)CALL(Flag_Set, self, 1);
             return;
         }
@@ -41,7 +41,7 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
         uint32_t limit = 0;
         uint32_t obj;
 
-        CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)&cursor2);
+        WIN32(GetCursorPos, (uint32_t)&cursor2);
 
         obj = CALL(ThreadTable_FindCurrent_494620);
         if (obj != 0) {

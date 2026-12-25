@@ -368,7 +368,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     uint8_t *piece = self + 0x20c;
     for (int k = 0; k < 8; k++, piece += 0xd8) {
         uint32_t value = FIELD(uint32_t, self, 0x8cc + k * 4), text[4];
-        CALL(String_Construct, text, 0x5ec3c0, &key14);
+        CALL(String_Construct, text, STR(0x5ec3c0, "%02d"), &key14);
         CALL(sub_46fc10, piece, text[0], text[1], text[2], text[3], value);
     }
     for (int k = 0; k < count_4690e0(ROW(3)); k++) {

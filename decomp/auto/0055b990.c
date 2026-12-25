@@ -95,7 +95,7 @@ GAME_FN(0x55b990, CDECLCALL, uint32_t, DrawDitherTiles_55b990,
 
                 cropW = *(int32_t *)(gf + 0x14);
 
-                CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (void *)pRect,
+                WIN32(SetRect, (void *)pRect,
                          (uint32_t)left, (uint32_t)top,
                          (uint32_t)(left + cropW),
                          (uint32_t)(top + cropH));

@@ -30,8 +30,8 @@ GAME_FN(0x40dac0, THISCALL, uint32_t, sub_40dac0, (uint8_t *edi)) {
     FIELD(uint32_t, edi, 0) = 0x5da44c;
     FIELD(uint32_t, edi, 0xc) = 0x101;
 
-    r1 = CALL(String_Construct, tmp1, (const char *)0x5eb5e8, &b12);
-    r2 = CALL(String_Construct, tmp2, (const char *)0x5eb5e0, &b13);
+    r1 = CALL(String_Construct, tmp1, (const char *)STR(0x5eb5e8, "duel/effect/affect.txt"), &b12);
+    r2 = CALL(String_Construct, tmp2, (const char *)STR(0x5eb5e0, "Mege/y/"), &b13);
     CALL(StrCopyAppend_40eed0, buf, r2, r1);
     CALL_THIS(FIELD(uint32_t *, esi, 0)[0], esi, buf[0], buf[1], buf[2], buf[3]);
     CALL(RefString_Release, tmp2, 1);

@@ -134,7 +134,7 @@ GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock, (uint32_t arena, uint32_t
     uint32_t p = GAME_VAR(uint32_t, 0xa596f0);
     if (p != 0) {
         uint32_t e8 = GAME_VAR(uint32_t, 0xa596e8);
-        CALL_STD(GAME_VAR(uint32_t, 0x5da0ec), (e8 << 15) + ld32(p + 0xcu), 0x8000u, 0x4000u);
+        WIN32(VirtualFree, (e8 << 15) + ld32(p + 0xcu), 0x8000u, 0x4000u);
 
         e8 = GAME_VAR(uint32_t, 0xa596e8);
         p = GAME_VAR(uint32_t, 0xa596f0);
@@ -156,10 +156,10 @@ GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock, (uint32_t arena, uint32_t
         }
 
         if (ld32(p + 8u) == 0xffffffffu) {
-            CALL_STD(GAME_VAR(uint32_t, 0x5da0ec), ld32(p + 0xcu), 0u, 0x8000u);
+            WIN32(VirtualFree, ld32(p + 0xcu), 0u, 0x8000u);
 
             p = GAME_VAR(uint32_t, 0xa596f0);
-            CALL_STD(GAME_VAR(uint32_t, 0x5da168), GAME_VAR(uint32_t, 0xa596fc),
+            WIN32(HeapFree, GAME_VAR(uint32_t, 0xa596fc),
                      0u, ld32(p + 0x10u));
 
             uint32_t f4 = GAME_VAR(uint32_t, 0xa596f4);

@@ -11,7 +11,7 @@ GAME_FN(0x5be190, CDECLCALL, uint32_t, Card_GetLimit, (uint32_t idx)) {
         }
         p += 4;
         i++;
-        if (!((int32_t)p < 0x5efc64)) {
+        if (!((int32_t)p < STR(0x5efc64, "<FONT color=\"#808080\">"))) {
             return 3;
         }
     }

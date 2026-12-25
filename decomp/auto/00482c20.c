@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedStrObj, obj) == 4 && offsetof(SharedStrObj, next) 
 
 GAME_FN(0x482c20, THISCALL, void, SharedStr_Dtor, (SharedStrObj *self)) {
     SharedStrObj *n = self->next;
-    FIELD(uint32_t, self, 0) = 0x5dbb3c;
+    FIELD(uint32_t, self, 0) = STR(0x5dbb3c, "@-H");
     if (n == NULL) {
         self->obj = NULL;
         FIELD(uint32_t, self, 0) = 0x5da448;

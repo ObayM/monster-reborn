@@ -28,7 +28,7 @@ _Static_assert(offsetof(SlotArrayOwner, begin) == 0x48 &&
 /* Inserts a shared-reference slot into the owner's circular slot storage. */
 GAME_FN(0x55cbb0, THISCALL, void, List_Emplace, (SlotArrayOwner *self, uint32_t value)) {
     SharedSlotRef temp;
-    temp.vtbl = (uint32_t *)0x5da678;
+    temp.vtbl = (uint32_t *)STR(0x5da678, "@'A");
     temp.obj = NULL;
     temp.next = NULL;
     temp.prev = NULL;
@@ -68,7 +68,7 @@ GAME_FN(0x55cbb0, THISCALL, void, List_Emplace, (SlotArrayOwner *self, uint32_t 
 
 common:
     self->count = self->count + 1;
-    temp.vtbl = (uint32_t *)0x5da678;
+    temp.vtbl = (uint32_t *)STR(0x5da678, "@'A");
     if (temp.next != NULL) {
         if (temp.next == &temp) {
             if (temp.obj != NULL) {

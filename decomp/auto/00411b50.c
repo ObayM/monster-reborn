@@ -74,44 +74,44 @@ GAME_FN(0x411b50, STDCALL, uint32_t, InitOptions_411b50,
         if (string_find_pattern_411b50(str, 0x5eb7a0) != GAME_VAR(uint32_t, 0x5da354)) {
             CALL(sub_4a8360, 0);
         }
-        if (string_find_pattern_411b50(str, 0x5eb794) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb794, "-nosound")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint8_t, 0x5f2fbc) = 1;
         }
-        if (string_find_pattern_411b50(str, 0x5eb78c) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb78c, "-fps")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint8_t, 0x5f2fbe) = 1;
         }
-        if (string_find_pattern_411b50(str, 0x5eb784) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb784, "-speedy")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb618) = 0x3c;
         }
-        if (string_find_pattern_411b50(str, 0x5eb77c) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb77c, "-win")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb610) = 0;
         }
-        if (string_find_pattern_411b50(str, 0x5eb778) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb778, "-16")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb610) = 0x10;
         }
-        if (string_find_pattern_411b50(str, 0x5eb774) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb774, "-24")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb610) = 0x18;
         }
-        if (string_find_pattern_411b50(str, 0x5eb770) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb770, "-32")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb610) = 0x20;
         }
-        if (string_find_pattern_411b50(str, 0x5eb768) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb768, "-Ljpn")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb614) = 0;
         }
-        if (string_find_pattern_411b50(str, 0x5eb760) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb760, "-Leng")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb614) = 1;
         }
-        if (string_find_pattern_411b50(str, 0x5eb758) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (string_find_pattern_411b50(str, STR(0x5eb758, "-Lger")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb614) = 2;
         }
 
-        if (find_sub_411b50(str, 0x5eb750) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (find_sub_411b50(str, STR(0x5eb750, "-Lfra")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb614) = 3;
         }
-        if (find_sub_411b50(str, 0x5eb748) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (find_sub_411b50(str, STR(0x5eb748, "-Lita")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb614) = 4;
         }
-        if (find_sub_411b50(str, 0x5eb740) != GAME_VAR(uint32_t, 0x5da354)) {
+        if (find_sub_411b50(str, STR(0x5eb740, "-Lspa")) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint32_t, 0x5eb614) = 5;
         }
 

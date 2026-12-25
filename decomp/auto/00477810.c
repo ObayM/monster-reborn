@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef477810, obj) == 4 && offsetof(SharedRef477810, 
 GAME_FN(0x477810, THISCALL, void, sub_477810, (uint32_t self, uint32_t param)) {
     SharedRef477810 ref;
     ref.obj = 0;
-    ref.vtbl = (void *)0x5db9a8;
+    ref.vtbl = (void *)STR(0x5db9a8, "P}G");
     ref.prev = NULL;
     ref.next = NULL;
     CALL_THIS(GAME_VAR(uint32_t, 0x5db9ac), &ref);
@@ -23,7 +23,7 @@ GAME_FN(0x477810, THISCALL, void, sub_477810, (uint32_t self, uint32_t param)) {
         ref.next = &ref;
     }
     CALL(sub_478c70, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&ref);
-    ref.vtbl = (void *)0x5db9a8;
+    ref.vtbl = (void *)STR(0x5db9a8, "P}G");
     if (ref.next != NULL) {
         if (ref.next == &ref) {
             CALL(sub_54a2d0, ref.obj);

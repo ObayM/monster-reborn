@@ -29,7 +29,7 @@ GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
     obj = GAME_VAR(uint32_t, 0x5f3380);
 
     r1 = CALL(String_Construct, base + 0x2c, s, base + 0x12);
-    r2 = CALL(String_Construct, base + 0x1c, (const char *)0x5eb5e0, base + 0x13);
+    r2 = CALL(String_Construct, base + 0x1c, (const char *)STR(0x5eb5e0, "Mege/y/"), base + 0x13);
 
     *(uint32_t *)(base + 0x18) = (uint32_t)(base - 0x10);
     CALL(StrCopyAppend_40eed0, (uint8_t *)byval, r2, r1);

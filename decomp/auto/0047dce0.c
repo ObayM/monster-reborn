@@ -43,14 +43,14 @@ GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
     obj.f8 = (uint32_t)&tmp;
 
     len = 0;
-    while (((const char *)0x5ebac4)[len] != '\0') {
+    while (((const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"))[len] != '\0') {
         len++;
     }
 
     ok = CALL(StrBuf_Reserve, (uint32_t)&tmp, len, 1u);
     if ((ok & 0xffu) != 0) {
         uint8_t *dst = (uint8_t *)tmp.ptr;
-        const char *src = (const char *)0x5ebac4;
+        const char *src = (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!");
         uint32_t i;
         for (i = 0; i < len; i++) {
             dst[i] = (uint8_t)src[i];

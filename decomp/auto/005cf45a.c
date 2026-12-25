@@ -21,13 +21,13 @@ GAME_FN(0x5cf45a, CDECLCALL, int32_t, File_SetLength, (uint32_t fd, int32_t leng
         uint32_t h, ok;
         CALL(CRT_lseek, fd, length, 0); /* SEEK_SET */
         h = CALL(osfhandle_5ce00d, fd);
-        ok = CALL_STD(GAME_VAR(uint32_t, 0x5da0a4), h); /* SetEndOfFile */
+        ok = WIN32(SetEndOfFile, h); /* SetEndOfFile */
         result = (ok != 0) ? 0 : -1;
         if (result == -1) {
             uint32_t *p1 = (uint32_t *)CALL(sub_5c8513);
             *p1 = 0xd;
             {
-                uint32_t last = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0)); /* GetLastError */
+                uint32_t last = WIN32(GetLastError); /* GetLastError */
                 uint32_t *p2 = (uint32_t *)CALL(sub_5c851c);
                 *p2 = last;
             }

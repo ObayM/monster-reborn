@@ -25,7 +25,7 @@ GAME_FN(0x4ac000, THISCALL, uint32_t, sub_4ac000, (uint8_t *self)) {
         return 1;
     }
 
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)(uintptr_t)rect, 0, 0,
+    WIN32(SetRect, (uint32_t)(uintptr_t)rect, 0, 0,
              FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40));
 
     FIELD(uint32_t, self, 0x10) = desc[9];

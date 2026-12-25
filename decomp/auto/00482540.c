@@ -28,7 +28,7 @@ GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
     uint32_t name = arg5;
     uint32_t data = arg9;
 
-    uint32_t status = CALL_STD(GAME_VAR(uint32_t, 0x5da00c),
+    uint32_t status = WIN32(RegSetValueExA,
                                slot, name ? name : 0x5da40c, 0, 1,
                                data ? data : 0x5da40c, arg10);
 

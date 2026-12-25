@@ -40,7 +40,7 @@ GAME_FN(0x54fe40, CDECLCALL, uint32_t, sub_54fe40,
     int32_t bottom = v > height ? height : v;
 
     uint32_t rect[4];
-    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0u, 0u, (uint32_t)right, (uint32_t)bottom);
+    WIN32(SetRect, rect, 0u, 0u, (uint32_t)right, (uint32_t)bottom);
 
     if (p6 > 3u) {
         return 0;

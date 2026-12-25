@@ -50,7 +50,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
             right = FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0xc) -
                     FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0x4) + 2u;
 
-            CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0, 0, right, bottom);
+            WIN32(SetRect, rect, 0, 0, right, bottom);
             FIELD(uint8_t, self, 0x4) = 1;
             return 0;
         }
@@ -117,7 +117,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
 
     r = CALL(Font_Measure, &pair, &local_7c, &local_80);
     if (r == 0) {
-        CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0, 0, local_7c, local_80);
+        WIN32(SetRect, rect, 0, 0, local_7c, local_80);
         CALL(Str_Assign_544e00, &pair, &str1);
 
         tmp = str1.buf;

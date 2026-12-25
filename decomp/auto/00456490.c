@@ -42,7 +42,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
 
             ((uint8_t *)temp)[0] = (uint8_t)(uint32_t)arg4;
             CALL(RefString_Release, temp, 0);
-            CALL(String_AssignN, temp, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
+            CALL(String_AssignN, temp, STR(0x5eb89c, "Mege/card/list_card.txt"), __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
             obj = GAME_VAR(uint8_t *, 0x5f2ff8);
             {
                 uint32_t vtbl = *(uint32_t *)obj;
@@ -52,7 +52,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
 
             ((uint8_t *)temp)[0] = (uint8_t)(uint32_t)arg4;
             CALL(RefString_Release, temp, 0);
-            CALL(String_AssignN, temp, 0x5eb884, __builtin_strlen((char *)0x5eb884));
+            CALL(String_AssignN, temp, STR(0x5eb884, "Mege/mini/list_card.txt"), __builtin_strlen((char *)STR(0x5eb884, "Mege/mini/list_card.txt")));
             obj = GAME_VAR(uint8_t *, 0x5f2ff4);
             {
                 uint32_t vtbl = *(uint32_t *)obj;
