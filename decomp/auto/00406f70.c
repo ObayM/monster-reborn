@@ -14,7 +14,7 @@ _Static_assert(offsetof(LocalSharedRef_406f70, vtbl) == 0x00 &&
                "LocalSharedRef_406f70");
 
 GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
-    uint32_t cardArg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t cardArg = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
     uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, Event_Current)) >> 15;
 
     uint32_t cardId = CALL(Card_FromKind, cardArg) & 0xffffu;

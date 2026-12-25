@@ -27,8 +27,8 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
 
     a0 = GAME_VAR(uint32_t, Event_Current);
     side = (a0 & 0xffffu) >> 15;
-    slot = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    hi = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
+    slot = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    hi = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
     FIELD(uint32_t, base, 0x14) = hi;
 
     P = GAME_VAR(uint32_t, 0x5f3280);
@@ -55,10 +55,10 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
         return sub_408730_clr14();
     }
 
-    setv = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
+    setv = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
     CALL(Place_SetFlag, side, slot, 5, setv);
 
-    if ((uint16_t)GAME_VAR(uint32_t, 0xa550a4) == 0) {
+    if ((uint16_t)GAME_VAR(uint32_t, Event_Arg2) == 0) {
         return sub_408730_inc7();
     }
     if (FIELD(uint32_t, base, 0x14) != 0) {

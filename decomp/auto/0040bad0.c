@@ -6,9 +6,9 @@ GAME_FN(0x40bad0, THISCALL, void, sub_40bad0, (uint32_t entry_ecx)) {
     *(uint32_t *)slot = entry_ecx;
 
     uint32_t bit = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
-    uint32_t low = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    uint32_t hi0 = GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t hi1 = GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t low = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t hi0 = GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t hi1 = GAME_VAR(uint16_t, Event_Arg3);
     uint32_t self = GAME_VAR(uint32_t, Cursor_CardObject);
 
     if (self != 0) {

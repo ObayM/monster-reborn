@@ -15,7 +15,7 @@ GAME_FN(0x44c320, CDECLCALL, uint32_t, sub_44c320, (void)) {
     if (diff <= -3000) {
         return CALL(Sound_Play, 0x20000007, 0xf);
     }
-    mode = GAME_VAR(uint32_t, 0x5f3294);
+    mode = GAME_VAR(uint32_t, Duel_Mode);
     if (mode == 3) {
         return CALL(Sound_Play, 0x20000006, 0xf);
     }

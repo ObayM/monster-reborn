@@ -3,11 +3,11 @@
 /* gains life when gain isn't 0, loses it otherwise */
 GAME_FN(0x408470, CDECLCALL, void, Command_ChangeLife, (int32_t param)) {
     uint32_t side = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
-    uint32_t amt = GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t amt = GAME_VAR(uint16_t, Event_Arg1);
     int flag;
     uint32_t v, g;
     if (param == 0) amt = (uint32_t)(-(int32_t)amt);
-    flag = GAME_VAR(uint16_t, 0xa550a6) != 0;
+    flag = GAME_VAR(uint16_t, Event_Arg3) != 0;
     v = GAME_VAR(uint32_t, Command_State);
     switch (v & 0x7f) {
     case 0:

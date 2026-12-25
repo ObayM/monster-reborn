@@ -45,7 +45,7 @@ GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor, (uint32_t *self, uint32_
     FIELD(uint32_t, self, 0x154) = 0xffffffff;
     FIELD(uint32_t, self, 0x00) = 0x5dbb2c;
 
-    GAME_VAR(uint32_t, 0x5f33f0) = (uint32_t)self;
+    GAME_VAR(uint32_t, Phase_Buttons) = (uint32_t)self;
     FIELD(uint32_t, self, 0x0c) = 0xf0;
 
     alloc2[0] = ORIG_STACK(uint8_t, 0x13);

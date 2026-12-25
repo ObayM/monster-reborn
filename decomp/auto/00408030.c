@@ -4,7 +4,7 @@
 GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     uint32_t raw = GAME_VAR(uint32_t, Event_Current);
     uint32_t side = ((raw & 0xffffu) >> 15) & 1u;
-    uint32_t row = GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t row = GAME_VAR(uint16_t, Event_Arg1);
     uint8_t *entry = (uint8_t *)(Place_Card + row * 0x90u + side * 0xd44u);
 
     uint32_t stateReg = GAME_VAR(uint32_t, Command_State);

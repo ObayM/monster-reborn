@@ -74,28 +74,28 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
         }
     }
 
-    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), 4) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, Keys_Object), 4) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t a = (int32_t)((uint32_t)FIELD(int32_t, self, 0x144) + (uint32_t)FIELD(int32_t, self, 0x150));
         int32_t hi = FIELD(int32_t, self, 0x14c);
         if (a >= hi) a = hi;
         FIELD(int32_t, self, 0x144) = a;
     }
-    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), 3) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, Keys_Object), 3) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t d = (int32_t)((uint32_t)FIELD(int32_t, self, 0x144) - (uint32_t)FIELD(int32_t, self, 0x150));
         int32_t lo = FIELD(int32_t, self, 0x148);
         if (d <= lo) d = lo;
         FIELD(int32_t, self, 0x144) = d;
     }
-    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), 1) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, Keys_Object), 1) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t cur = FIELD(int32_t, self, 0x144);
         if (cur > FIELD(int32_t, self, 0x148))
             cur = (int32_t)((uint32_t)cur - 1u);
         FIELD(int32_t, self, 0x144) = cur;
     }
-    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), 2) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, Keys_Object), 2) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t cur = FIELD(int32_t, self, 0x144);
         if (cur < FIELD(int32_t, self, 0x14c))

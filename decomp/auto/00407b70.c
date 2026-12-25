@@ -5,9 +5,9 @@ GAME_FN(0x407b70, CDECLCALL, uint32_t, sub_407b70, (void)) {
     uint32_t result;
 
     if ((GAME_VAR(uint32_t, Command_State) & 0x7fu) == 0) {
-        uint32_t a4 = GAME_VAR(uint32_t, 0xa550a4);
+        uint32_t a4 = GAME_VAR(uint32_t, Event_Arg2);
         uint32_t a0 = GAME_VAR(uint32_t, Event_Current);
-        uint32_t a2 = GAME_VAR(uint16_t, 0xa550a2);
+        uint32_t a2 = GAME_VAR(uint16_t, Event_Arg1);
 
         CALL(sub_486d00, (a0 & 0xffffu) >> 0xf, a2, a4 & 0xffffu);
 

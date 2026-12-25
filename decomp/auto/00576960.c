@@ -2,7 +2,7 @@
 
 /* moves the cards in the places of the mask to the hand, the deck, the graveyard or out of play, returns which ones went */
 GAME_FN(0x576960, CDECLCALL, uint32_t, Field_SendCards, (uint16_t *p1, uint32_t p2, int32_t p3, uint32_t p4)) {
-    uint32_t old = GAME_VAR(uint32_t, 0xa577f0);
+    uint32_t old = GAME_VAR(uint32_t, Place_Leaving);
     uint32_t bit = (p4 >> 1) & 1;
     uint32_t mask = CALL(Field_KeepAffected, p1, p2, bit);
     uint32_t side, slot;
@@ -18,13 +18,13 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, Field_SendCards, (uint16_t *p1, uint32_t 
         }
     }
 
-    if (GAME_VAR(uint32_t, 0xa577f0) != 0) {
+    if (GAME_VAR(uint32_t, Place_Leaving) != 0) {
         CALL(Field_UpdateNegation);
         if (CALL(Field_CountActiveBoth, 0x453) != 0) {
             p4 |= 0x10000;
         }
         CALL(Trigger_Hold);
-        GAME_VAR(uint32_t, 0xa577f0) = mask | old;
+        GAME_VAR(uint32_t, Place_Leaving) = mask | old;
         for (side = 0; (int32_t)side < 2; side++) {
             uint32_t s = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ side;
             int32_t off = 0;
@@ -40,7 +40,7 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, Field_SendCards, (uint16_t *p1, uint32_t 
                     if (r != 0 && (p3 == 0xb || p3 == 0xd)) {
                         t = 0xc;
                     }
-                    GAME_VAR(uint32_t, 0xa577f0) = GAME_VAR(uint32_t, 0xa577f0) & ~b;
+                    GAME_VAR(uint32_t, Place_Leaving) = GAME_VAR(uint32_t, Place_Leaving) & ~b;
                     v = p1[1];
                     CALL(Place_SendCard, s, slot, t,
                                (uint32_t)((((v >> 14) & 1) ^ (v & 1)) != s) + p4,
@@ -54,5 +54,5 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, Field_SendCards, (uint16_t *p1, uint32_t 
         }
         CALL(Trigger_Release);
     }
-    return GAME_VAR(uint32_t, 0xa577f0) ^ old;
+    return GAME_VAR(uint32_t, Place_Leaving) ^ old;
 }

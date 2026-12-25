@@ -26,7 +26,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
     uint32_t esi = (v0 >> 15) & 1;
     uint32_t ebp = CALL(Card_FromKind, v0 >> 16) & 0xffff;
 
-    uint32_t v4 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t v4 = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t ebx = v4 & 0xff;
     uint32_t loc = (v4 >> 8) & 0xff;
     uint32_t edi = (v4 >> 16) & 0xffff;

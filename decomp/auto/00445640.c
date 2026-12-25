@@ -31,7 +31,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
     pick[1] = ORIG_STACK(uint32_t, 0x2c);
     pick[2] = ORIG_STACK(uint32_t, 0x30);
 
-    self->count = (CALL(sub_44b970) != 0) ? 3 : 1;
+    self->count = (CALL(Duel_IsMatch) != 0) ? 3 : 1;
 
     CALL(CardPack_CountFlagged, &num, &den);
 
@@ -106,7 +106,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
         return;
     }
 
-    if (CALL(sub_44b970) != 0) {
+    if (CALL(Duel_IsMatch) != 0) {
         uint32_t rnd = CALL(MT_Next, (void *)0x5f25e8);
         self->timer = self->timer + (rnd & 7u) + 3u;
     } else {

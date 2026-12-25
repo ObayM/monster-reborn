@@ -41,10 +41,10 @@ GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
 
     uint32_t shifted = param_1 << 4;
     uint32_t bit = 1u << ((shifted + param_2) & 31u);
-    uint32_t cur = GAME_VAR(uint32_t, 0xa577f0);
+    uint32_t cur = GAME_VAR(uint32_t, Place_Leaving);
     if (cur & bit)
         return;
-    GAME_VAR(uint32_t, 0xa577f0) = cur | bit;
+    GAME_VAR(uint32_t, Place_Leaving) = cur | bit;
 
     uint16_t uVar5 = (uint16_t)CALL(Card_Kind, uVar7);
 
@@ -120,7 +120,7 @@ GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
             CardSlot *s10b = cslot_at(side2, 10);
             if ((s10b->data & 0xfff) == 0 ||
                 (s10b->flags & 2) == 0 ||
-                (GAME_VAR(uint32_t, 0xa577f0) &
+                (GAME_VAR(uint32_t, Place_Leaving) &
                  (1u << ((0x1a - shifted) & 31u))) != 0) {
                 if ((uint16_t)CALL(Card_Kind, uVar7) == 0x14d) {
                     for (uint32_t s = 0; s < 2; s++) {

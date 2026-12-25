@@ -4,10 +4,10 @@
 GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
     uint8_t *fr = (uint8_t *)guest_frame();
 
-    uint32_t bA2 = GAME_VAR(uint8_t, 0xa550a2);
+    uint32_t bA2 = GAME_VAR(uint8_t, Event_Arg1);
     uint32_t bA3 = GAME_VAR(uint8_t, 0xa550a3);
-    uint32_t wA4 = GAME_VAR(uint16_t, 0xa550a4);
-    uint32_t bA6 = GAME_VAR(uint8_t, 0xa550a6);
+    uint32_t wA4 = GAME_VAR(uint16_t, Event_Arg2);
+    uint32_t bA6 = GAME_VAR(uint8_t, Event_Arg3);
     uint32_t bA7 = GAME_VAR(uint8_t, 0xa550a7);
 
     FIELD(uint32_t, fr, 0x1c) = bA2;
@@ -156,7 +156,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         CALL(Card_PutAt, l20 & 1u, (l20 >> 1) & 0x1fu,
                    packedAB, 0xa558b0u);
 
-        uint32_t rec = GAME_VAR(uint32_t, 0xa558b0) & 0xfffu;
+        uint32_t rec = GAME_VAR(uint32_t, Card_Moving) & 0xfffu;
         CALL(sub_40ce10, rec, (uint32_t)(fr + 0x10),
                    (uint32_t)(fr + 0x20));
 

@@ -3,7 +3,7 @@
 /* updates per-side field state and stamps a side's rolling byte into a card's high byte, clearing a global pending bit */
 GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
     uint32_t d0 = GAME_VAR(uint32_t, Event_Current);
-    uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t side = (d0 & 0xffffu) >> 15;
     uint32_t esi = (d0 >> 16) & 0xffffu;
     uint32_t ebp = d4 & 0xffffu;

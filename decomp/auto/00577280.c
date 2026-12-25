@@ -88,7 +88,7 @@ LAB_57755e:
                 doEvent = 1;
             } else {
                 uint32_t bit = 1u << ((0x1au - (param_2 << 4)) & 31u);
-                doEvent = (GAME_VAR(uint32_t, 0x00a577f0) & bit) != 0;
+                doEvent = (GAME_VAR(uint32_t, Place_Leaving) & bit) != 0;
             }
             if (doEvent) {
                 CALL(Event_Post, (param_2 != 0 ? 0x8000u : 0u) | 0x11u, 0, 0, 0);

@@ -12,8 +12,8 @@ typedef struct { uint32_t pad; Item_4690e0 *first, *end, *cap; } Row_4690e0;
 #define LAST GAME_VAR(uint8_t *, 0x5f3398)
 #define CHOSEN GAME_VAR(uint8_t, 0x5f3395)
 #define BUSY GAME_VAR(uint8_t, 0x5f3394)
-#define KEY(k) CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), k)
-#define PRESSED(b) CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), b)
+#define KEY(k) CALL(Keys_IsHeld, GAME_VAR(uint32_t, Keys_Object), k)
+#define PRESSED(b) CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), b)
 
 static int count_4690e0(Row_4690e0 *row)
 {
@@ -49,12 +49,12 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     if (!HELD) LAST = 0;
 
     if (!BUSY && (uint8_t)KEY(0x16)) {
-        uint32_t pad = CALL(Array_Get, GAME_VAR(uint32_t, 0x5f33bc), 0);
+        uint32_t pad = CALL(Array_Get, GAME_VAR(uint32_t, Keys_Object), 0);
         if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x2c)) {
             uint32_t way = KEY(0x15);
             CALL(sub_4689c0, self, way);
         } else {
-            pad = CALL(Array_Get, GAME_VAR(uint32_t, 0x5f33bc), 0);
+            pad = CALL(Array_Get, GAME_VAR(uint32_t, Keys_Object), 0);
             if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x15))
                 CALL(sub_4689c0, self, 1);
         }
@@ -333,7 +333,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
 
     if (!cancel && !click && !other) {
         if (!second && !BUSY && !FIELD(uint32_t, self, 0x1ac) && HELD && key16) {
-            uint32_t pad = CALL(Array_Get, GAME_VAR(uint32_t, 0x5f33bc), 0);
+            uint32_t pad = CALL(Array_Get, GAME_VAR(uint32_t, Keys_Object), 0);
             if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x1e)) {
                 Row_4690e0 *r = ROW(FIELD(uint32_t, self, 0x1a8));
                 for (int k = 0; k < count_4690e0(r); k++) FIELD(uint32_t, r->first[k].obj, 0x44) = 1;

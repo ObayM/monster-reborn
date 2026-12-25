@@ -11,7 +11,7 @@ struct SharedRef {
 /* per-frame tick: every 128 ticks queue a new object on the game's list, otherwise poll list entries */
 GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
     if ((GAME_VAR(uint32_t, Command_State) & 0x7f) == 0) {
-        uint16_t w = GAME_VAR(uint16_t, 0xa550a2);
+        uint16_t w = GAME_VAR(uint16_t, Event_Arg1);
         if (w < 3) {
             int32_t s = w;
             uint8_t a = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1;

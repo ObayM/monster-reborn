@@ -4,8 +4,8 @@
 GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
     uint32_t a = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
-    uint32_t edi = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    uint32_t ebx = GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t edi = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t ebx = GAME_VAR(uint16_t, Event_Arg1);
 
     if (state == 0) {
         uint32_t idx = ebx * 0x90u + a * 0xd44u;
@@ -44,7 +44,7 @@ GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
         CALL(MemCopy, dst, src, 0x90);
         CALL(MemZero, src, 0x90);
 
-        GAME_VAR(uint32_t, 0xa577f0) &= ~(1u << (((a << 4) + ebx) & 31u));
+        GAME_VAR(uint32_t, Place_Leaving) &= ~(1u << (((a << 4) + ebx) & 31u));
         GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
     }
 }

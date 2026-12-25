@@ -19,7 +19,7 @@ GAME_FN(0x569820, CDECLCALL, int32_t, Field_CountActiveExcept, (uint32_t player,
                     uint32_t d = *(uint32_t *)(p + 0x8c);
                     uint32_t b = p[6];
                     if ((((b >> 1) & ~(d >> 5) & ~(d >> 1)) & 1) != 0) {
-                        uint32_t mask = GAME_VAR(uint32_t, 0xa577f0);
+                        uint32_t mask = GAME_VAR(uint32_t, Place_Leaving);
                         if (((1u << (((player << 4) + (uint32_t)i) & 31)) & mask) == 0) {
                             uint32_t w = *(uint32_t *)p;
                             uint32_t arg = ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2;

@@ -16,7 +16,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
     }
 
     uint32_t mask = 1u << (((param_1 << 4) + param_2) & 31u);
-    if ((GAME_VAR(uint32_t, 0xa577f0) & mask) != 0u) {
+    if ((GAME_VAR(uint32_t, Place_Leaving) & mask) != 0u) {
         return 0u;
     }
 
@@ -56,7 +56,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
     built <<= 8;
     edi = (edi & 0xff8080ffu) | built;
 
-    GAME_VAR(uint32_t, 0xa577f0) = GAME_VAR(uint32_t, 0xa577f0) | mask;
+    GAME_VAR(uint32_t, Place_Leaving) = GAME_VAR(uint32_t, Place_Leaving) | mask;
 
     if ((param_4 & 0x1000u) != 0u) {
         uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x95u;

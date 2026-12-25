@@ -17,11 +17,11 @@ GAME_FN(0x404920, CDECLCALL, void, Command_ShowPhase, (uint32_t param)) {
             uint16_t w = (uint16_t)(((param & 7) << 1) | (GAME_VAR(uint16_t, Duel_Phase) & 0xfff1));
             GAME_VAR(uint16_t, Duel_Phase) = w;
         }
-        CALL(sub_481230, GAME_VAR(uint32_t, 0x5f33f0), v, param);
+        CALL(sub_481230, GAME_VAR(uint32_t, Phase_Buttons), v, param);
         return;
     }
     {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f33f0);
+        uint32_t obj = GAME_VAR(uint32_t, Phase_Buttons);
         uint32_t *vtbl = (uint32_t *)GAME_VAR(uint32_t, obj);
         uint32_t r = CALL_THIS(vtbl[1], obj);
         if ((r & 0xff) == 0) {

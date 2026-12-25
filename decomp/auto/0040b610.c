@@ -20,7 +20,7 @@ GAME_FN(0x40b610, CDECLCALL, uint32_t, sub_40b610, (void)) {
 
     uint32_t eax = v;
     uint32_t ecx = (eax + 1) ^ eax;
-    uint32_t edx = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t edx = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
     ecx &= 0x7f;
     eax ^= ecx;
     GAME_VAR(uint32_t, Command_State) = eax;

@@ -32,7 +32,7 @@ GAME_FN(0x440820, THISCALL, void, sub_440820, (uint32_t self_arg, uint32_t param
                 CALL(SetFlag_4182d0);
 
                 if ((uint8_t)CALL_THIS(GetVfunc(param_2, 0x2c), param_2) != 0 ||
-                    (uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+                    (uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 6) != 0) {
                     *(uint32_t *)(obj + 0x18) = 1;
                     *(uint32_t *)(obj + 0x1c) = 0x100;
                     *(uint8_t *)(self + 0x19) = 1;

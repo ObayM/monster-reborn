@@ -2,7 +2,7 @@
 
 /* Handles directional key presses to move the selection index stored at +0x42c */
 GAME_FN(0x47e280, THISCALL, void, sub_47e280, (uint32_t self)) {
-#define KEY(n) ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), (n)))
+#define KEY(n) ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), (n)))
 #define SETSEL(v) CALL(sub_47e1a0, self, (uint32_t)(v))
     int32_t sel = FIELD(int32_t, self, 0x42c);
     if (sel == -3) {

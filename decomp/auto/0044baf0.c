@@ -10,7 +10,7 @@ GAME_FN(0x44baf0, CDECLCALL, void, sub_44baf0, (uint32_t param_1)) {
         return;
     }
     FIELD(uint8_t, (uint8_t *)0x5f3257, GAME_VAR(uint8_t, 0x5f325b)) = (uint8_t)param_1;
-    if ((int32_t)CALL(sub_44b970) == 0) {
+    if ((int32_t)CALL(Duel_IsMatch) == 0) {
         GAME_VAR(uint32_t, 0x5f3254) = param_1;
         return;
     }

@@ -83,7 +83,7 @@ GAME_FN(0x4420d0, THISCALL, uint32_t, Grid_SelectCell, (uint8_t *self, uint8_t *
             uint32_t r1 = CALL_THIS(vt[11], param_2);
             if ((r1 & 0xffu) == 0) {
                 uint32_t r2 = CALL(Keys_IsPressed,
-                        (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33bc), 6);
+                        (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, Keys_Object), 6);
                 if ((r2 & 0xffu) == 0) {
                     eax_val = r2;
                     continue;

@@ -16,7 +16,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
 
     uint32_t id = CALL(Card_FromKind, word0 >> 16) & 0xffffu;
 
-    FIELD(uint32_t, frame, 0x28) = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
+    FIELD(uint32_t, frame, 0x28) = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
     FIELD(uint32_t, frame, 0x14) = id;
 
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;

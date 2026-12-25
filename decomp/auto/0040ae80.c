@@ -2,12 +2,12 @@
 
 /* periodic state-machine update: converts a card id and advances a 7-bit state counter */
 GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
-    uint32_t arg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t arg = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
     uint32_t idx = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
     CALL(Card_FromKind, arg);
 
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
-    uint32_t kind = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
+    uint32_t kind = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
 
     if (state == 0) {
         uint32_t rec = CALL(Record_GetSubBlock, idx, kind);

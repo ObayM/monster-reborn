@@ -5,7 +5,7 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
     uint32_t v = GAME_VAR(uint32_t, Event_Current);
     uint32_t row = (v & 0xffff) >> 15;   /* 0 or 1 */
     uint32_t col = (v >> 16) & 0xffff;
-    uint32_t cnt = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
+    uint32_t cnt = GAME_VAR(uint32_t, Event_Arg2) & 0xffff;
     uint32_t idx = row * 0xd44 + col * 0x90;
 
     if ((*(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff) == 0) {

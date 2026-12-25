@@ -3,12 +3,12 @@
 /* state-machine tick: waits for pending list entries, builds and appends an entry for the queued card, then advances the state */
 GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t hi = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t hi = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
     uint32_t arg0 = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
     uint32_t local14 = CALL(Card_FromKind, hi) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
-    uint32_t a4 = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    uint32_t kind = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t a4 = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t kind = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
     uint32_t buf16p = (uint32_t)(uintptr_t)(frame + 0x16);
     uint32_t ptr10 = (uint32_t)(uintptr_t)(frame + 0x10);
     uint32_t node = (uint32_t)(uintptr_t)(frame + 0x1c);

@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* clears flag bit 14 of Command_State; if selector at 0xa550a2 == 1, looks up entry matching low16(0xa550a4) and stores its card id */
+/* clears flag bit 14 of Command_State; if selector at Event_Arg1 == 1, looks up entry matching low16(Event_Arg2) and stores its card id */
 GAME_FN(0x40c140, CDECLCALL, uint32_t, sub_40c140, (void)) {
-    uint32_t edi = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
-    uint32_t sel = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t edi = GAME_VAR(uint32_t, Event_Arg2) & 0xffff;
+    uint32_t sel = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
 
     if (sel - 1 == 0) {
         int esi = 0;

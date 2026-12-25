@@ -3,11 +3,11 @@
 /* periodic per-cell state machine: promotes a cell's stage counter and drives the slot entry update */
 GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
     uint32_t bit15 = (GAME_VAR(uint32_t, Event_Current) & 0x8000u) >> 15;
-    uint32_t hi = *(uint16_t *)0xa550a2;
+    uint32_t hi = *(uint16_t *)Event_Arg1;
     uint32_t edi = hi * 0x90u + bit15 * 0xd44u;
 
     uint32_t stage = (uint32_t)(*(uint16_t *)(Place_Flags + edi) >> 6) & 7u;
-    uint32_t ebx = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t ebx = GAME_VAR(uint32_t, Event_Arg2);
     if (stage == 0 || (int32_t)stage > (int32_t)(ebx & 0xffffu)) {
         ebx &= 0xffffu;
     } else {

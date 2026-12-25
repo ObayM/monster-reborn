@@ -8,9 +8,9 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
     uint32_t state;
     uint32_t r;
 
-    callParam = ((GAME_VAR(uint32_t, 0xa550a4) & 0xffffu) << 16) |
-                (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    flags = GAME_VAR(uint16_t, 0xa550a6);
+    callParam = ((GAME_VAR(uint32_t, Event_Arg2) & 0xffffu) << 16) |
+                (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    flags = GAME_VAR(uint16_t, Event_Arg3);
     v = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
     state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 

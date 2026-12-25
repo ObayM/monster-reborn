@@ -16,12 +16,12 @@ GAME_FN(0x5bfeb0, THISCALL, uint32_t, Duel_Init, (uint32_t self, uint32_t a, uin
     d = (1u << ((1 - (t & 1)) & 31)) & 3;
     v = (uint16_t)(((t & 0xfff9) | (d << 1)));
     GAME_VAR(uint16_t, Duel_Seats) = v;
-    if (GAME_VAR(int32_t, 0x5f3284) < 0x3e8) {
+    if (GAME_VAR(int32_t, Duel_Version) < 0x3e8) {
         t = GAME_VAR(uint32_t, Duel_Seats);
         v = (uint16_t)(((t & 0xfffd) | 4));
         GAME_VAR(uint16_t, Duel_Seats) = v;
     }
-    switch (GAME_VAR(uint32_t, 0x5f3294)) {
+    switch (GAME_VAR(uint32_t, Duel_Mode)) {
     case 0:
     case 1:
         v &= 0xfe7f;
@@ -45,7 +45,7 @@ GAME_FN(0x5bfeb0, THISCALL, uint32_t, Duel_Init, (uint32_t self, uint32_t a, uin
         break;
     }
     CALL(Duel_Reset);
-    if (GAME_VAR(uint32_t, 0x5f3294) == 4) {
+    if (GAME_VAR(uint32_t, Duel_Mode) == 4) {
         if (CALL(sub_479b30) != 0) {
             GAME_VAR(uint16_t, Duel_Seats) ^= 1;
         }

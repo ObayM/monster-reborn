@@ -6,7 +6,7 @@ GAME_FN(0x40ad90, CDECLCALL, void, Slot_StateStep, (void)) {
     uint32_t bit = (id & 0xffff) >> 15;
     uint32_t hi = (id >> 16) & 0xffff;
     CALL(Card_FromKind, hi);
-    uint32_t idx = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
+    uint32_t idx = GAME_VAR(uint32_t, Event_Arg2) & 0xffff;
     uint32_t entry = CALL(Slot_GetEntry, bit, 0xb, idx);
     uint32_t st = GAME_VAR(uint32_t, Command_State);
     uint32_t kind = st & 0x7f;

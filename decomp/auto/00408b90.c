@@ -13,8 +13,8 @@ _Static_assert(offsetof(Ref408b90, vtbl) == 0 && offsetof(Ref408b90, obj) == 4 &
 
 GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
     uint32_t esi = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
-    uint32_t a2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t edi = ((GAME_VAR(uint32_t, 0xa550a4) & 0xffff) << 16) | a2;
+    uint32_t a2 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t edi = ((GAME_VAR(uint32_t, Event_Arg2) & 0xffff) << 16) | a2;
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7f;
 
     if (state == 0) {

@@ -3,7 +3,7 @@
 /* 56c590 with the command's card */
 GAME_FN(0x573270, CDECLCALL, uint32_t, Command_573270, (void))
 {
-    uint32_t card = GAME_VAR(uint16_t, 0xa550a4) << 16 | GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t card = GAME_VAR(uint16_t, Event_Arg2) << 16 | GAME_VAR(uint16_t, Event_Arg1);
     card = (card & 0xfffff000) | (CALL(Card_FromKind, card & 0xfff) & 0xfff);
     CALL(Grave_AddCard, &card);
     return GAME_VAR(uint32_t, Command_State) &= ~0x4000u;

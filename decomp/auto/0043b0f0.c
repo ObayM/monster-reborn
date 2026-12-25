@@ -11,12 +11,12 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
     if (flag != 0) return;
 
     uint8_t any = 0;
-    if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff) any = 1;
-    else if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) any = 1;
-    else if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff) any = 1;
-    else if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) any = 1;
+    if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 1) & 0xff) any = 1;
+    else if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 3) & 0xff) any = 1;
+    else if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 2) & 0xff) any = 1;
+    else if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 4) & 0xff) any = 1;
 
-    if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) {
+    if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 4) & 0xff) {
         if (FIELD(uint32_t, self, 0x1b8) == 4) {
             if (FIELD(uint8_t, self, 0x1fc) != 0) {
                 int32_t a = (int32_t)FIELD(uint32_t, self, 0x214);
@@ -33,7 +33,7 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
         }
     }
 
-    if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) {
+    if (CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 3) & 0xff) {
         if (FIELD(uint32_t, self, 0x1b8) == 0) {
             if (FIELD(uint8_t, self, 0x1fc) != 0) {
                 int32_t a = (int32_t)FIELD(uint32_t, self, 0x214);

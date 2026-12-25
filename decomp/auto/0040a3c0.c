@@ -12,8 +12,8 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
     *(volatile uint32_t *)(fr + 0x18) = var_18;
     *(volatile uint32_t *)(fr + 0x14) = var_14;
 
-    uint32_t var_10 = ((uint32_t)GAME_VAR(uint16_t, 0xa550a6) << 16)
-                    | (GAME_VAR(uint32_t, 0xa550a4) & 0xffffu);
+    uint32_t var_10 = ((uint32_t)GAME_VAR(uint16_t, Event_Arg3) << 16)
+                    | (GAME_VAR(uint32_t, Event_Arg2) & 0xffffu);
     *(volatile uint32_t *)(fr + 0x10) = var_10;
 
     ebx >>= 15;

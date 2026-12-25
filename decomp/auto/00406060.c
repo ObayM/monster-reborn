@@ -4,7 +4,7 @@
    then advances the low 7-bit state counter; in state 1 clears bit 0x4000 if a check returns false */
 GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
     uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
-    uint32_t v4 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t v4 = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t esi = (v0 & 0xffff) >> 15;                          /* 0 or 1 */
     uint32_t edi = ((v4 & 0xffff) << 16) | (v0 >> 16);
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7f;

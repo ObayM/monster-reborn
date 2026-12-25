@@ -7,8 +7,8 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
     uint8_t *color = F + 8;
     uint8_t *ref = F + 0x0c;
 
-    uint32_t flag_a2 = (GAME_VAR(uint16_t, 0xa550a2) == 0) ? 1u : 0u;
-    uint32_t flag_a4 = (GAME_VAR(uint16_t, 0xa550a4) == 0) ? 1u : 0u;
+    uint32_t flag_a2 = (GAME_VAR(uint16_t, Event_Arg1) == 0) ? 1u : 0u;
+    uint32_t flag_a4 = (GAME_VAR(uint16_t, Event_Arg2) == 0) ? 1u : 0u;
     uint32_t g = GAME_VAR(uint32_t, Command_State);
 
     if ((g & 0x7f) == 0) {
@@ -17,7 +17,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
         uint32_t newg = g ^ tmp;
         GAME_VAR(uint32_t, Command_State) = newg;
 
-        uint32_t v = (uint32_t)GAME_VAR(uint8_t, 0xa550a6) & 0x1f;
+        uint32_t v = (uint32_t)GAME_VAR(uint8_t, Event_Arg3) & 0x1f;
         v |= 0xc000;
         v <<= 1;
         v |= (uint32_t)(GAME_VAR(uint16_t, Event_Current) >> 15);

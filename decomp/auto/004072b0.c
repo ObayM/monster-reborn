@@ -6,7 +6,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
     uint32_t side = (ab & 0xffffu) >> 15;
     uint32_t id = CALL(Card_FromKind, (ab >> 16) & 0xffffu) & 0xffffu;
 
-    uint32_t a4 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t a4 = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t local_4 = a4 & 0xffu;
     uint32_t v5 = (a4 >> 8) & 0xffu;
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
@@ -34,7 +34,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
             CALL(Table_RemoveAt, side, bval - 1u, 0xa558b0u);
 
             uint32_t rem = (uint32_t)((int32_t)v5 % 5);
-            uint32_t a5 = GAME_VAR(uint32_t, 0xa558b0) & 0xfffu;
+            uint32_t a5 = GAME_VAR(uint32_t, Card_Moving) & 0xfffu;
 
             uint16_t local_6 = (uint16_t)((side & 1u) | 0x805cu);
             uint16_t local_8 = (uint16_t)(((rem & 0xffu) << 6) | (local_4 & 1u) | 0x800au);

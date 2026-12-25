@@ -10,7 +10,7 @@ GAME_FN(0x4797e0, THISCALL, uint32_t, sub_4797e0, (uint32_t *self)) {
     CALL(sub_4a6580, a);
     CALL(sub_547810, b);
     FIELD(uint32_t, self, 0) = 0x5db9b0;
-    GAME_VAR(uint32_t, 0x5f33bc) = this_;
+    GAME_VAR(uint32_t, Keys_Object) = this_;
     FIELD(uint32_t, self, 0x9f8) = 0;
     CALL(PtrArray_Push, this_, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, b, 0), 0x18), b, 0xf);

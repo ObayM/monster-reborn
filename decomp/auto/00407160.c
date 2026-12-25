@@ -3,8 +3,8 @@
 /* validates the active card/record against state Event_Current..a550a4 and dispatches error notifications */
 GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
     uint32_t esi = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
-    uint32_t edi = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, 0xa550a2)) & 0xffffu;
-    uint32_t cur = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
+    uint32_t edi = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, Event_Arg1)) & 0xffffu;
+    uint32_t cur = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
 
     if (state == 0) {

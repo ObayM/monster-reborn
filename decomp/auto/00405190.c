@@ -34,9 +34,9 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
 
     uint32_t d_a57840 = GAME_VAR(uint32_t, Battle_State);
     uint32_t d_a550a0 = GAME_VAR(uint32_t, Event_Current);
-    uint32_t d_a550a4 = GAME_VAR(uint32_t, 0xa550a4);
-    uint32_t eax_bit = (uint32_t)(GAME_VAR(uint8_t, 0xa550a6) & 1);
-    uint32_t word_a2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t d_a550a4 = GAME_VAR(uint32_t, Event_Arg2);
+    uint32_t eax_bit = (uint32_t)(GAME_VAR(uint8_t, Event_Arg3) & 1);
+    uint32_t word_a2 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
     uint32_t ebx_u = (d_a550a0 & 0xffff) >> 15;
     uint32_t edi_u = d_a550a4 & 1;
     uint32_t edx_low = d_a57840 & 0xffff;
@@ -199,7 +199,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         c = (c << 1) | (ebx_u & 1);
 
         uint8_t bl_a = slotA[0];
-        uint32_t dst = GAME_VAR(uint32_t, 0xa558b0);
+        uint32_t dst = GAME_VAR(uint32_t, Card_Moving);
         uint32_t edx = dst >> 12;
         edx ^= (uint32_t)bl_a;
         edx &= 1;
@@ -250,7 +250,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         uint32_t v4 = ((r4 & 1) << 15) | (a_before4 & 0x7fff);
         write16_405190(slotA, (uint16_t)v4);
 
-        uint32_t cardid = GAME_VAR(uint32_t, 0xa558b0) & 0xfff;
+        uint32_t cardid = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
         CALL(sub_40ce10, cardid, slotB, slotA);
 
         uint32_t s = GAME_VAR(uint32_t, Command_State);
@@ -262,7 +262,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
     }
 
     case 3: {
-        uint32_t id = GAME_VAR(uint32_t, 0xa558b0) & 0xfff;
+        uint32_t id = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
         uint32_t cardid = CALL(Card_Kind, id) & 0xffff;
         CALL(sub_403cb0, ebx_u, cardid);
 

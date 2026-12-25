@@ -9,7 +9,7 @@ GAME_FN(0x407440, CDECLCALL, void, sub_407440, (void)) {
     esi = ((lo & 0xffffu) >> 15);
     r = CALL(Card_FromKind, lo >> 16) & 0xffffu;
 
-    ecx_v = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
+    ecx_v = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
     dl = (uint8_t)GAME_VAR(uint32_t, Command_State);
 
     if ((dl & 0x7f) == 0) {

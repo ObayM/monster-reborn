@@ -18,9 +18,9 @@ GAME_FN(0x40b6c0, CDECLCALL, uint32_t, sub_40b6c0, (void)) {
 
     GAME_VAR(uint32_t, Command_State) = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
 
-    uint32_t arg = GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t sel = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    uint32_t param = GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t arg = GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t sel = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t param = GAME_VAR(uint16_t, Event_Arg3);
 
     uint32_t table[27];
     table[2] = 0xffffffffu;

@@ -15,7 +15,7 @@ GAME_FN(0x576200, CDECLCALL, uint32_t, Card_CanPlay,
     if (val == 0) return 0;
 
     uint32_t bit = 1u << (((side << 4) + (uint32_t)idx) & 31u);
-    if (GAME_VAR(uint32_t, 0xa577f0) & bit) return 0;
+    if (GAME_VAR(uint32_t, Place_Leaving) & bit) return 0;
 
     uint32_t v1 = (((uint32_t)idx * 0x90u) & 0xffff0000u) | (uint32_t)card->id;
     uint32_t r1 = CALL(Card_Type, v1);

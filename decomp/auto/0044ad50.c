@@ -80,7 +80,7 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
     esi = self + 0x14;
     CALL(Buffer_Read4_55d910, esi, 0x5f3284u);
     r = (int32_t)CALL(sub_40f2e0);
-    v = (int32_t)GAME_VAR(uint32_t, 0x5f3284);
+    v = (int32_t)GAME_VAR(uint32_t, Duel_Version);
     if (v > r) {
         return 2;
     }

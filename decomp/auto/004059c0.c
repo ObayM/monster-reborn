@@ -13,8 +13,8 @@ _Static_assert(offsetof(SRef_4059c0, vtbl) == 0 && offsetof(SRef_4059c0, obj) ==
 /* per-frame state machine step driven by the low 7 bits of the state word at Command_State */
 GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
     uint32_t a = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
-    uint32_t v = CALL(Card_FromKind, (a << 16) | (uint32_t)GAME_VAR(uint16_t, 0xa550a2));
-    uint32_t dw = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t v = CALL(Card_FromKind, (a << 16) | (uint32_t)GAME_VAR(uint16_t, Event_Arg1));
+    uint32_t dw = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t b0 = dw & 0xff;
     uint32_t b1 = (dw >> 8) & 0xff;
     uint32_t b2 = (dw >> 16) & 0xff;

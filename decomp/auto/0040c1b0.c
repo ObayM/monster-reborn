@@ -6,7 +6,7 @@ GAME_FN(0x40c1b0, CDECLCALL, uint32_t, sub_40c1b0, (void)) {
     uint32_t sel = (cfg & 0xffff) >> 15;
     uint32_t b2 = (cfg >> 16) & 0xff;
     uint32_t b3 = (cfg >> 24) & 0xff;
-    uint32_t raw = GAME_VAR(uint16_t, 0xa550a4);
+    uint32_t raw = GAME_VAR(uint16_t, Event_Arg2);
     uint32_t cardId = (uint16_t)CALL(Card_FromKind, raw);
     uint32_t *entry = (uint32_t *)CALL(Slot_GetEntry, sel, b2, b3);
 

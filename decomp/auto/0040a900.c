@@ -20,8 +20,8 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
     uint32_t cur;
     uint32_t base2, e, endp, out;
 
-    flag = (GAME_VAR(uint16_t, 0xa550a2) == 0) ? 1u : 0u;
-    notw = ~(GAME_VAR(uint32_t, 0xa550a4) & 0xffffu);
+    flag = (GAME_VAR(uint16_t, Event_Arg1) == 0) ? 1u : 0u;
+    notw = ~(GAME_VAR(uint32_t, Event_Arg2) & 0xffffu);
     cur = GAME_VAR(uint32_t, Command_State);
 
     if ((cur & 0x7fu) == 0) {
@@ -33,7 +33,7 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         GAME_VAR(uint32_t, Command_State) = newv;
 
         w0 = GAME_VAR(uint16_t, Event_Current);
-        b2 = GAME_VAR(uint8_t, 0xa550a6) & 0x1fu;
+        b2 = GAME_VAR(uint8_t, Event_Arg3) & 0x1fu;
         edx = (0xc000u | b2) << 1;
         edx |= w0 >> 15;
         *(volatile uint16_t *)(frame + 0x8) = (uint16_t)edx;

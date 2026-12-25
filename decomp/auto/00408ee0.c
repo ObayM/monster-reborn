@@ -2,15 +2,15 @@
 
 /* per-frame state step: builds packed words from globals, updates a table entry and calls the writer */
 GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
-    uint32_t w = GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t w = GAME_VAR(uint16_t, Event_Arg1);
     uint32_t l18 = (w >> 1) & 0x7f;
     uint32_t ebx = w & 1;
     uint32_t l1c = CALL(Card_FindLocation, w >> 8);
     uint32_t l10 = l1c >> 16;
-    uint32_t d = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
+    uint32_t d = GAME_VAR(uint32_t, Event_Arg2) & 0xffff;
     uint32_t l8 = d & 1;
     uint32_t lc = d >> 8;
-    uint32_t l4 = GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t l4 = GAME_VAR(uint16_t, Event_Arg3);
     uint32_t l14 = (d >> 1) & 0x7f;
     uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7f;
 
@@ -83,7 +83,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
                 uint32_t t = (r << 15) | (l1c & 0x7fff);
                 l1c = (l1c & 0xffff0000) | (t & 0xffff);
             }
-            CALL(Command_ShowCardMove, GAME_VAR(uint32_t, 0xa558b0) & 0xfff, &l18, &l1c);
+            CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Card_Moving) & 0xfff, &l18, &l1c);
             {
                 uint32_t s = GAME_VAR(uint32_t, Command_State);
                 GAME_VAR(uint32_t, Command_State) = s ^ (((s + 1) ^ s) & 0x7f);

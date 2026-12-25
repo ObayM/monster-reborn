@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
-/* processes a 16-bit code word from the 0xa550a4/0xa550a2/0xa550a6 globals, updating message buffers and Command_State flags */
+/* processes a 16-bit code word from the Event_Arg2/Event_Arg1/Event_Arg3 globals, updating message buffers and Command_State flags */
 GAME_FN(0x40be00, CDECLCALL, uint32_t, sub_40be00, (void)) {
     uint8_t buf[256];
     uint32_t flags = GAME_VAR(uint32_t, Command_State);
-    uint32_t code = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    uint32_t di = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t si = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t code = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t di = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t si = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
 
     if ((flags & 0x7fu) == 0) {
         flags = flags ^ (((flags + 1u) ^ flags) & 0x7fu);

@@ -4,12 +4,12 @@
 GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
     uint32_t a0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t uVar7 = (a0 & 0xffffu) >> 15;
-    uint32_t uVar2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t w6 = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t uVar2 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t w6 = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
     uint32_t bit0 = w6 & 1u;
     uint32_t flagbit = w6 & 2u;
     uint32_t a7 = (uint32_t)GAME_VAR(uint8_t, 0xa550a7);
-    uint32_t a4_low = GAME_VAR(uint32_t, 0xa550a4) & 0xffu;
+    uint32_t a4_low = GAME_VAR(uint32_t, Event_Arg2) & 0xffu;
     uint8_t *slot = (uint8_t *)(Place_Card + uVar2 * 0x90u + uVar7 * 0xd44u);
 
     if ((FIELD(uint32_t, slot, 0) & 0xfffu) == 0) {

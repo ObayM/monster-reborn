@@ -3,7 +3,7 @@
 /* updates flag bits in Battle_State from Event_Current and advances the 7-bit counter at Command_State */
 GAME_FN(0x407960, CDECLCALL, void, sub_407960, (void)) {
     uint32_t b = GAME_VAR(uint32_t, Event_Current);
-    uint32_t hi = GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t hi = GAME_VAR(uint16_t, Event_Arg1);
     uint32_t bit = (b & 0xffff) >> 15;
     if ((GAME_VAR(uint8_t, Command_State) & 0x7f) == 0) {
         GAME_VAR(uint8_t, Battle_State) |= 4;

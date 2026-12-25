@@ -4,7 +4,7 @@
 GAME_FN(0x40c090, CDECLCALL, uint32_t, sub_40c090, (void)) {
     uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t edx = GAME_VAR(uint32_t, Command_State);
-    uint32_t v1 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t v1 = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t ecx = (v0 & 0xffffu) >> 15;
     uint32_t esi = (v0 >> 16) & 0xffffu;
     uint32_t edi = v1 & 0xffffu;

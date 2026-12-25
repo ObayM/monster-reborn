@@ -74,7 +74,7 @@ static void fade_48a150(uint8_t *self, uint32_t speed)
 
 static uint32_t idle_48a150(void)
 {
-    uint32_t a = FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33bc), 0x9f8);
+    uint32_t a = FIELD(uint32_t, GAME_VAR(uint32_t, Keys_Object), 0x9f8);
     uint32_t b = FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33e0), 0x30);
     return a < b ? a : b;
 }

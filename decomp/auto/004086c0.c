@@ -3,7 +3,7 @@
 /* adjusts a global 16-bit value, updates a 32-bit state, then calls either a helper or a virtual method */
 GAME_FN(0x4086c0, THISCALL, uint32_t, sub_4086c0, (void *self)) {
     uint16_t oldWord = GAME_VAR(uint16_t, Duel_Terrain);
-    uint16_t cx = GAME_VAR(uint16_t, 0xa550a2);
+    uint16_t cx = GAME_VAR(uint16_t, Event_Arg1);
     uint32_t ax = ((uint32_t)(uint8_t)oldWord ^ (uint32_t)(uint8_t)cx) & 0xf;
     GAME_VAR(uint16_t, Duel_Terrain) = (uint16_t)(oldWord ^ (uint16_t)ax);
 

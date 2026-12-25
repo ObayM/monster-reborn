@@ -3,12 +3,12 @@
 /* Processes a per-state machine step for an indexed game state entry */
 GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
     uint32_t d0 = GAME_VAR(uint32_t, Event_Current);
-    uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
 
     uint32_t b      = (d0 & 0xffff) >> 15;  /* esi: 0 or 1 */
-    uint32_t ebxVal = d0 >> 16;             /* word at 0xa550a2 */
-    uint32_t uVar7  = d4 & 0xffff;          /* word at 0xa550a4 (ecx) */
-    uint32_t uVar5  = d4 >> 16;             /* word at 0xa550a6 (ebp) */
+    uint32_t ebxVal = d0 >> 16;             /* word at Event_Arg1 */
+    uint32_t uVar7  = d4 & 0xffff;          /* word at Event_Arg2 (ecx) */
+    uint32_t uVar5  = d4 >> 16;             /* word at Event_Arg3 (ebp) */
 
     uint32_t edx = b * 3;
     edx = edx * 9;

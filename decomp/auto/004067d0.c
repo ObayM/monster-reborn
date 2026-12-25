@@ -19,10 +19,10 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
     uint32_t *slot_14 = (uint32_t *)(F + 0x28);
     uint8_t *ref = F + 0x2c;
 
-    uint16_t w2 = GAME_VAR(uint16_t, 0xa550a2);
+    uint16_t w2 = GAME_VAR(uint16_t, Event_Arg1);
     uint32_t d0 = GAME_VAR(uint32_t, Event_Current);
-    uint16_t w6 = GAME_VAR(uint16_t, 0xa550a6);
-    uint32_t d4raw = GAME_VAR(uint32_t, 0xa550a4);
+    uint16_t w6 = GAME_VAR(uint16_t, Event_Arg3);
+    uint32_t d4raw = GAME_VAR(uint32_t, Event_Arg2);
 
     uint8_t b2 = (uint8_t)w2;
     uint8_t b3 = (uint8_t)(w2 >> 8);

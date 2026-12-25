@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
-    uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
     uint32_t A = (w2 >> 1) & 0x7f;
     uint32_t key = w2 >> 8;
     uint32_t b0 = w2 & 1;
@@ -9,12 +9,12 @@ GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
     uint32_t findret = CALL(Card_FindLocation, key);
     uint16_t B = (uint16_t)(findret >> 16);
 
-    uint32_t w4 = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
+    uint32_t w4 = GAME_VAR(uint32_t, Event_Arg2) & 0xffff;
     uint32_t C = w4 & 1;
     uint32_t edi = w4 >> 8;
     uint32_t esi = (w4 >> 1) & 0x7f;
 
-    uint16_t w6 = (uint16_t)GAME_VAR(uint16_t, 0xa550a6);
+    uint16_t w6 = (uint16_t)GAME_VAR(uint16_t, Event_Arg3);
     uint32_t E = w6 & 0xff;
     uint32_t F = (w6 >> 8) & 0xff;
 
@@ -68,7 +68,7 @@ GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
                        (F << 8) | E,
                        0xa558b0);
 
-            uint32_t rec = GAME_VAR(uint32_t, 0xa558b0) & 0xfff;
+            uint32_t rec = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
             CALL(Command_ShowCardMove, rec, (uint32_t)&H, (uint32_t)&B);
 
             uint32_t old = GAME_VAR(uint32_t, Command_State);

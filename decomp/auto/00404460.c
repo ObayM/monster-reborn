@@ -2,11 +2,11 @@
 
 /* Looks up the record for the currently signaled event index/kind, arms it (or runs its check) and updates the 7-bit tag counter at Command_State */
 GAME_FN(0x404460, CDECLCALL, void, sub_404460, (void)) {
-    uint32_t dword = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t dword = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t idx = (dword >> 8) & 0xff;
     uint32_t kind = dword & 0xff;
-    uint32_t a = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t flag = (uint32_t)GAME_VAR(uint8_t, 0xa550a6) & 1;
+    uint32_t a = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t flag = (uint32_t)GAME_VAR(uint8_t, Event_Arg3) & 1;
 
     if (flag) {
         uint32_t v = GAME_VAR(uint32_t, Command_State);

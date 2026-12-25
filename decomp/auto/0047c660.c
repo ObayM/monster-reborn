@@ -40,7 +40,7 @@ GAME_FN(0x47c660, THISCALL, uint32_t, DrawLife_47c660, (uint8_t *self, uint32_t 
     FIELD(uint32_t, number, 4) = pic;
     CALL(sub_4803c0, number, dst, offset / 1000000, (mine ? offset / 1000 : offset) % 1000, FIELD(int, self, 0x24), 0, 0);
 
-    if (CALL(sub_44b970)) {
+    if (CALL(Duel_IsMatch)) {
         const uint8_t *digits = (const uint8_t *)0x5f3258;
         uint8_t *table = FIELD(uint8_t *, self, 0x10) + 0x10c;
         int places = OFFSET(table, 0), rows = OFFSET(table, 1), n = digits[3];

@@ -3,9 +3,9 @@
 /* updates a packed game record and advances the low 7-bit state counter */
 GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t orig0c = ORIG_STACK(uint32_t, 0x0c);
-    uint32_t wA = (uint32_t)GAME_VAR(uint16_t, 0xa550a4);
-    uint32_t pWord = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
-    uint32_t q = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
+    uint32_t wA = (uint32_t)GAME_VAR(uint16_t, Event_Arg2);
+    uint32_t pWord = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t q = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
 
     uint32_t pPlayer = wA & 1u;
     uint32_t field = (wA >> 1) & 0x7fu;
@@ -124,7 +124,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0x7fffu) | (r << 15));
 
-    CALL(Command_ShowCardMove, GAME_VAR(uint32_t, 0xa558b0) & 0xfffu, &L1, &L2);
+    CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Card_Moving) & 0xfffu, &L1, &L2);
 
     uint32_t st = GAME_VAR(uint32_t, Command_State);
     st = st ^ (((st + 1u) ^ st) & 0x7fu);

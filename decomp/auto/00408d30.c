@@ -2,8 +2,8 @@
 
 /* advances a small state machine and initializes/updates a table entry from packed globals */
 GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
-    uint16_t ax = GAME_VAR(uint16_t, 0x00a550a2);
-    uint32_t d = GAME_VAR(uint32_t, 0x00a550a4);
+    uint16_t ax = GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t d = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t A = (uint32_t)(ax & 0xff);
     uint32_t B = (uint32_t)((ax >> 8) & 0xff);
     uint32_t C = (uint32_t)((d >> 8) & 0xff);
@@ -50,7 +50,7 @@ GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
             m1 = (uint16_t)((m1 & 0xc07f) | 0x8040);
         }
 
-        uint32_t a = GAME_VAR(uint32_t, 0x00a558b0) & 0xfff;
+        uint32_t a = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
         CALL(Command_ShowCardMove, a, &w8, &m1);
 
         state = GAME_VAR(uint32_t, Command_State);

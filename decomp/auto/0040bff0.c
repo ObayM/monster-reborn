@@ -2,7 +2,7 @@
 
 /* Scans an input queue for an event matching the configured code, then clears a status flag */
 GAME_FN(0x40bff0, CDECLCALL, uint32_t, sub_40bff0, (void)) {
-    uint16_t target = GAME_VAR(uint16_t, 0xa550a2);
+    uint16_t target = GAME_VAR(uint16_t, Event_Arg1);
     uint32_t i;
 
     CALL(sub_449e10);

@@ -16,7 +16,7 @@ GAME_FN(0x40b850, CDECLCALL, void, sub_40b850, (void)) {
     GAME_VAR(uint32_t, Command_State) = flags ^ (((flags + 1) ^ flags) & 0x7f);
 
     uint32_t g = GAME_VAR(uint32_t, Event_Current);
-    uint32_t h = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t h = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t sub = *(uint32_t *)(GAME_VAR(uint32_t, 0x5f3280) + 0x133c) + 0x224;
     uint8_t *sp = (uint8_t *)guest_frame();
 

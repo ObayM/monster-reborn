@@ -13,8 +13,8 @@ _Static_assert(offsetof(SharedRef16, f0) == 0 && offsetof(SharedRef16, f4) == 4 
 GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
     uint32_t ecx0 = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
     uint32_t state7 = GAME_VAR(uint32_t, Command_State) & 0x7fu;
-    uint32_t eax0 = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    uint32_t esi0 = GAME_VAR(uint16_t, 0xa550a2);
+    uint32_t eax0 = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t esi0 = GAME_VAR(uint16_t, Event_Arg1);
 
     if (state7 == 0) {
         uint32_t orig = ORIG_STACK(uint32_t, 0x8);

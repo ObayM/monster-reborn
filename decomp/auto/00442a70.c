@@ -77,7 +77,7 @@ GAME_FN(0x442a70, THISCALL, void, sub_442a70, (uint8_t *self, uint8_t *arg2)) {
                             fn = *(uint32_t *)(uintptr_t)(vtbl + 0x2cu);
                             ret = CALL_THIS(fn, arg2);
                             if ((uint8_t)ret == 0) {
-                                global_ctx = GAME_VAR(uint32_t, 0x5f33bc);
+                                global_ctx = GAME_VAR(uint32_t, Keys_Object);
                                 ret = CALL(Keys_IsPressed,
                                                 (uint8_t *)(uintptr_t)global_ctx,
                                                 6);

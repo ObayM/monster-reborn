@@ -2,7 +2,7 @@
 
 GAME_FN(0x5beee0, CDECLCALL, void, Input_Update, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t objptr = GAME_VAR(uint32_t, 0xa53754);
+    uint32_t objptr = GAME_VAR(uint32_t, Duel_Pointer);
     uint32_t base = GAME_VAR(uint32_t, 0x5f2fb8);
     uint32_t esi_obj = base + 0x248;
     uint32_t ebp_obj = base + 0x410;

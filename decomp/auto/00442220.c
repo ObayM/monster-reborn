@@ -22,18 +22,18 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
 
     if (*(uint32_t *)(self + 0x14) == 0) {
         int do_it = 0;
-        if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
+        if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 3)) {
             do_it = 1;
-        } else if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 4)) {
+        } else if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 4)) {
             do_it = 1;
         }
         if (do_it) {
             uint32_t idx, out[2];
-            if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
+            if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 3)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 1) idx = 0x13;
                 else idx = (uint32_t)(v - 1);
-            } else if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 4)) {
+            } else if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 4)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 0x13) idx = (uint32_t)(v + 1);
                 else idx = 0;

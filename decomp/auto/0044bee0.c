@@ -10,8 +10,8 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
     uint32_t r, len;
     const char *name = (const char *)0x5eb6dc;
 
-    GAME_VAR(uint32_t, 0x5f3294) = mode;
-    GAME_VAR(uint32_t, 0x5f3284) = CALL(sub_40f2e0);
+    GAME_VAR(uint32_t, Duel_Mode) = mode;
+    GAME_VAR(uint32_t, Duel_Version) = CALL(sub_40f2e0);
     if (mode > 7) return result;
 
     switch (mode) {
@@ -46,7 +46,7 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
     case 2: {
         uint32_t v;
         GAME_VAR(uint8_t, 0x5f325b) = (uint8_t)(GAME_VAR(uint8_t, 0x5f325b) + 1);
-        GAME_VAR(uint32_t, 0x5f3294) = 1;
+        GAME_VAR(uint32_t, Duel_Mode) = 1;
         GAME_VAR(uint32_t, 0x5f3288) = 1;
         GAME_VAR(uint32_t, 0x5f3290) = CALL(Time_GetLocal, 0);
         FIELD(uint32_t, self, 0x88) = 0;

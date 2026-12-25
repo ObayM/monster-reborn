@@ -3,9 +3,9 @@
 /* takes a card out of a player's list and shows it moving, in three steps kept in the low 7 bits of Command_State */
 GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
 #define STATE GAME_VAR(uint32_t, Command_State)
-#define CARD GAME_VAR(uint32_t, 0xa558b0)
-    uint32_t side = GAME_VAR(uint16_t, Event_Current) >> 15, place = GAME_VAR(uint16_t, 0xa550a2), flags = GAME_VAR(uint16_t, 0xa550a6);
-    if (GAME_VAR(uint16_t, 0xa550a4) == 0) return;
+#define CARD GAME_VAR(uint32_t, Card_Moving)
+    uint32_t side = GAME_VAR(uint16_t, Event_Current) >> 15, place = GAME_VAR(uint16_t, Event_Arg1), flags = GAME_VAR(uint16_t, Event_Arg3);
+    if (GAME_VAR(uint16_t, Event_Arg2) == 0) return;
     switch (STATE & 0x7f) {
     case 0:
         STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
@@ -23,7 +23,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
     }
     case 2:
         if (CALL(List_AnyPredicateTrue_44ba10) != 0) return;
-        if (GAME_VAR(uint16_t, 0xa550a4) != 0) CALL(List_RemoveEmpty, side);
+        if (GAME_VAR(uint16_t, Event_Arg2) != 0) CALL(List_RemoveEmpty, side);
         if (flags & 0x10) CARD = (CARD & 0xffefffff) | 0x80000;
         if (flags & 0x20) CARD = (CARD & 0xfff7ffff) | 0x100000;
         if (flags & 1) CARD |= 0x400000;

@@ -29,11 +29,11 @@ static int RunObjs_405cb0(void) {
     return 0;
 }
 
-/* state machine step for a pending card/summon action driven by globals Event_Current/0xa550a4 and Command_State */
+/* state machine step for a pending card/summon action driven by globals Event_Current/Event_Arg2 and Command_State */
 GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     uint32_t l28 = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
     uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, Event_Current) >> 16));
-    uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
+    uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
     uint32_t uVar12 = d4 & 0xff;
     uint32_t l24 = (d4 >> 8) & 0xff;
     uint32_t uVar11 = (d4 >> 16) & 0xff;

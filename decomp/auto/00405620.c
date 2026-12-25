@@ -7,7 +7,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
     uint32_t w0 = GAME_VAR(uint32_t, Event_Current);
     uint32_t ebx = (w0 & 0xffff) >> 15;
     uint32_t eax = (w0 >> 16) & 0xffff;
-    uint32_t esi = GAME_VAR(uint32_t, 0xa550a4) & 1;
+    uint32_t esi = GAME_VAR(uint32_t, Event_Arg2) & 1;
 
     *(uint32_t *)(frame + 0x10) = eax;
 
@@ -111,7 +111,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         edx1 += ecx1;
         uint32_t edi1 = a + edx1 * 4;
         CALL(Card_Copy, 0xa558b0, Place_Card + edi1);
-        uint32_t cp = GAME_VAR(uint32_t, 0xa558b0);
+        uint32_t cp = GAME_VAR(uint32_t, Card_Moving);
         uint32_t d = ((uint32_t)*(uint8_t *)(Place_Flags + edi1)) << 8;
         ebx &= 1;
         d |= (uint32_t)*(uint8_t *)(frame + 0x10);

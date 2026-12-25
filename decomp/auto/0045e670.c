@@ -59,7 +59,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
         int ok = 0;
         uint32_t cnt = 0;
         uint32_t m = 0;
-        if (CALL(sub_44b970) != 0) {
+        if (CALL(Duel_IsMatch) != 0) {
             cnt = GAME_VAR(uint8_t, 0x5f325b);
             if (cnt > 1) {
                 m = GAME_VAR(uint8_t, 0x5f3256 + cnt);

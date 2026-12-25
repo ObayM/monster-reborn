@@ -29,7 +29,7 @@ GAME_FN(0x44dd00, THISCALL, uint32_t, sub_44dd00, (uint32_t self, uint32_t arg))
     CALL(Transition_Update, ebp, edi);
 
     if (ebx != 0) {
-        m = GAME_VAR(uint32_t, 0x5f3294);
+        m = GAME_VAR(uint32_t, Duel_Mode);
         if (m - 3 <= 4) {
             if (m == 4 || m == 5 || m == 7 || m == 6) {
                 owner = FIELD(uint32_t, (void *)self, 0xc);
@@ -65,14 +65,14 @@ GAME_FN(0x44dd00, THISCALL, uint32_t, sub_44dd00, (uint32_t self, uint32_t arg))
         return CALL_THIS(vt_44dd00(p, 0), p, 4);
     }
 
-    if (GAME_VAR(uint32_t, 0x5f3294) == 4 &&
-        (CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 0) & 0xff) != 0) {
+    if (GAME_VAR(uint32_t, Duel_Mode) == 4 &&
+        (CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 0) & 0xff) != 0) {
         owner = FIELD(uint32_t, (void *)self, 0xc);
         obj = CALL(sub_411750, owner + 0x38c, 1);
         CALL_THIS(vt_44dd00(obj, 3), obj, edi, 0, 0, 0, 0, 0);
     } else {
         if (CALL(GameMode_Is5Or7) == 0) return 0;
-        if (FIELD(uint32_t, (void *)GAME_VAR(uint32_t, 0x5f33bc), 0x9f8) != 0) {
+        if (FIELD(uint32_t, (void *)GAME_VAR(uint32_t, Keys_Object), 0x9f8) != 0) {
             uint32_t o = GAME_VAR(uint32_t, 0x5f33e0);
             if ((CALL_THIS(vt_44dd00(o, 0xb), o) & 0xff) == 0) {
                 uint32_t r2;

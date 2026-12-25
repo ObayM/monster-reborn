@@ -68,7 +68,7 @@ GAME_FN(0x45e3d0, THISCALL, uint32_t, sub_45e3d0, (State_45e3d0 *self)) {
         uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
         uint8_t ok = (uint8_t)CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x2c), obj);
         if (ok == 0) {
-            uint32_t self2 = GAME_VAR(uint32_t, 0x5f33bc);
+            uint32_t self2 = GAME_VAR(uint32_t, Keys_Object);
             uint32_t r2 = CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)self2, 6);
             if ((uint8_t)r2 == 0) {
                 GAME_VAR(int32_t, 0x5ebee4) = -1;

@@ -33,7 +33,7 @@ GAME_FN(0x570790, CDECLCALL, void, Card_TakeAway, (uint32_t p1, uint32_t p2, int
         CALL(Place_DropLinks, p1, idx);
         addr = Place_Card + (uint32_t)idx * 0x90 + (p1 & 1) * 0xd44;
         CALL(MemZero, addr, 0x90);
-        GAME_VAR(uint32_t, 0xa577f0) = GAME_VAR(uint32_t, 0xa577f0) &
+        GAME_VAR(uint32_t, Place_Leaving) = GAME_VAR(uint32_t, Place_Leaving) &
             ~(1u << (((p1 << 4) + p2 + (uint32_t)p3) & 31));
         return;
     }

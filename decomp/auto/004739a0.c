@@ -67,9 +67,9 @@ GAME_FN(0x4739a0, THISCALL, uint32_t, Tick_4739a0, (uint8_t *self)) {
         }
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)GAME_VAR(uint32_t, 0x5f33bc), 4) != 0)
+    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 4) != 0)
         CALL(sub_461610, self);
-    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)GAME_VAR(uint32_t, 0x5f33bc), 3) != 0)
+    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 3) != 0)
         CALL(sub_461780, self);
     return CALL(sub_461ab0, self);
 }
