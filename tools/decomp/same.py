@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """same.py OLD NEW [ADDR|FILE ..]: proves that a rewrite of decompiled functions changed nothing. OLD and NEW are two copies
 of the repo. Each function is compiled in both (gcc and clang, several optimization levels) until one of them makes the
-same machine code of both versions, and then they must do the same thing. Where a function lives, what it's called, which
+same machine code of both versions, and then they must do the same thing (except where C itself leaves it open, like index -1
+of an array in a struct, fakeworld/judge.sh sees those). Where a function lives, what it's called, which
 helpers and types it uses doesn't matter. Prints per function: SAME how, DIFF (with -d the difference), or ERROR.
 Without addresses it does every function whose file differs. -j prints JSON lines. CLANG=path if it's not in PATH."""
 import collections, difflib, glob, hashlib, json, os, re, struct, subprocess, sys, tempfile
