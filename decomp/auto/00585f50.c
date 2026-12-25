@@ -7,7 +7,7 @@ typedef struct State_585f50 {
 } State_585f50;
 _Static_assert(offsetof(State_585f50, v0) == 0 && offsetof(State_585f50, v1) == 2, "State_585f50");
 
-GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
+GAME_FN(0x585f50, CDECLCALL, uint32_t, Run_WeatherReport, (State_585f50 *self)) {
     uint32_t mask = 0;
     int32_t off = 0x2d0;
     int32_t slot = 5;

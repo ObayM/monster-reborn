@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
+GAME_FN(0x586330, CDECLCALL, uint16_t, Run_MutantMindmaster, (uint8_t *param_1)) {
     if (FIELD(uint8_t, param_1, 4) & 0x04u) {
         return 0;
     }
@@ -18,7 +18,7 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     }
 
     uint8_t *frame = (uint8_t *)guest_frame();
-    int32_t r = (int32_t)CALL(sub_583470, param_1, 0, (void *)(frame + 0x0c));
+    int32_t r = (int32_t)CALL(Effect_TargetIsThere, param_1, 0, (void *)(frame + 0x0c));
     if (r == 0) {
         return 0;
     }

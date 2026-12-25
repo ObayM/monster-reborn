@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a per-entity/state table and returns a derived flag */
-GAME_FN(0x57aa30, CDECLCALL, uint32_t, sub_57aa30, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57aa30, CDECLCALL, uint32_t, Target_Milla, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xffu;
     if (low == (param_1[2] & 1u)) {
         return 0;

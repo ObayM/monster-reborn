@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks packet/command flags and validates the resulting indices */
-GAME_FN(0x583050, CDECLCALL, uint32_t, sub_583050, (uint32_t param_1)) {
+GAME_FN(0x583050, CDECLCALL, uint32_t, CanUse_DarkNecrofear, (uint32_t param_1)) {
     uint16_t flags = *(uint16_t *)(param_1 + 2);
     int32_t result;
 

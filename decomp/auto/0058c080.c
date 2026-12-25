@@ -40,14 +40,14 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
     case 0x80: {
         uint32_t val, id, b, off, esi, ebx, out;
         Obj58c080 *card = obj;
-        if (CALL(sub_583470, card, 0, &obj) == 0) return 0;   /* the argument's slot gets the result */
+        if (CALL(Effect_TargetIsThere, card, 0, &obj) == 0) return 0;   /* the argument's slot gets the result */
         out = (uint32_t)obj;
         esi = out & 0xff;
         ebx = (out >> 8) & 0xff;
         off = 0xd44u * (esi & 1) + 0x90u * ebx;
         if ((*(uint32_t *)(Place_Card + off) & 0xfff) == 0) return 0;
         if ((*(uint8_t *)(Place_Flags + off) & 2) != 0) return 0;
-        if (CALL(sub_583510, card, esi, ebx) == 0) return 0;
+        if (CALL(Effect_GetsPastBigShieldGardna, card, esi, ebx) == 0) return 0;
         val = *(uint16_t *)(Place_Card + off) & 0xfff;
         card->value = (uint16_t)val;
         CALL(Place_TurnOverBy, card, esi, ebx, 0);

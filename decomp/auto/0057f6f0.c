@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a packed descriptor word against the current selection state and calls Place_CanBeTargeted */
-GAME_FN(0x57f6f0, CDECLCALL, uint32_t, sub_57f6f0, (uint8_t *param)) {
+GAME_FN(0x57f6f0, CDECLCALL, uint32_t, CanUse_LegendaryKnight, (uint8_t *param)) {
     uint16_t w = *(uint16_t *)(param + 2);
     uint32_t side;
     uint32_t idx;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Card-match check: matches two card descriptors by id/flag and posts an event / sets flags on success; always returns 0 in the 16-bit result */
-GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t *param_2))
+GAME_FN(0x588d90, CDECLCALL, uint32_t, Run_NegateAndDestroy, (uint16_t *param_1, uint16_t *param_2))
 {
     uint32_t r;
     uint32_t id;

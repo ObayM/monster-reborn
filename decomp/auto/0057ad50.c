@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Looks up a flag word by command byte and channel, returning its low bit unless bit 1 is set */
-GAME_FN(0x57ad50, CDECLCALL, uint32_t, sub_57ad50, (uint32_t unused, uint32_t param_2)) {
+GAME_FN(0x57ad50, CDECLCALL, uint32_t, Target_AcidTrapHole, (uint32_t unused, uint32_t param_2)) {
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t channel = param_2 & 1;
     uint16_t flags;

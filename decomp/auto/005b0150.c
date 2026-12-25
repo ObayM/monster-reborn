@@ -19,7 +19,7 @@ GAME_FN(0x5b0150, CDECLCALL, int32_t, Cpu_PickEquipTarget, (uint16_t *param_1, u
             continue;
         if ((FIELD(uint8_t, base, idx + 6) & 2) == 0)
             continue;
-        if (CALL(Pair_Check, (uint32_t)(uintptr_t)param_1,
+        if (CALL(Target_Equip, (uint32_t)(uintptr_t)param_1,
                        (((uint32_t)i & 0xff) << 8) | (param_2 & 0xff)) == 0)
             continue;
         score = (int32_t)CALL(Monster_Attack, param_2, (uint32_t)i);
@@ -54,7 +54,7 @@ GAME_FN(0x5b0150, CDECLCALL, int32_t, Cpu_PickEquipTarget, (uint16_t *param_1, u
                 continue;
             if ((FIELD(uint8_t, base, idx + 6) & 2) == 0)
                 continue;
-            if (CALL(Pair_Check, (uint32_t)(uintptr_t)param_1,
+            if (CALL(Target_Equip, (uint32_t)(uintptr_t)param_1,
                            (((uint32_t)i & 0xff) << 8) | (param_2 & 0xff)) != 0)
                 return i;
         }

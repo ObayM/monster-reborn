@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x582210, CDECLCALL, uint32_t, sub_582210, (uint32_t param_1)) {
+GAME_FN(0x582210, CDECLCALL, uint32_t, CanUse_Makiu, (uint32_t param_1)) {
     uint8_t b;
     int32_t r;
     if ((FIELD(uint8_t, (void *)Duel_Turn, 2) & 0xe) != 4) {

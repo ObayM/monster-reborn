@@ -1,11 +1,10 @@
 #include "../decomp.h"
 #include "../cards.h"
 
-/* a card effect with three coin tosses: on two or more tails something happens to the target, then the card itself goes away */
-GAME_FN(0x5871a0, CDECLCALL, uint16_t, CoinToss3_5871a0, (uint8_t *link)) {
+GAME_FN(0x5871a0, CDECLCALL, uint16_t, Run_BarrelDragon, (uint8_t *link)) {
     uint32_t target, heads = 0;
     int tails = 0;
-    if (link[4] & 4 || !CALL(sub_583470, link, 0, &target)) return 0;
+    if (link[4] & 4 || !CALL(Effect_TargetIsThere, link, 0, &target)) return 0;
 
     for (int i = 0; i < 3; i++) {
         if (CALL(Rand_Range, 2)) heads |= 1u << i;

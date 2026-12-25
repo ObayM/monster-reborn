@@ -8,7 +8,7 @@ typedef struct {
 } StepArg_5846b0;
 _Static_assert(offsetof(StepArg_5846b0, w0) == 0 && offsetof(StepArg_5846b0, w1) == 2 && offsetof(StepArg_5846b0, b4) == 4, "StepArg_5846b0");
 
-GAME_FN(0x5846b0, CDECLCALL, uint16_t, sub_5846b0, (StepArg_5846b0 *param_1, uint32_t param_2)) {
+GAME_FN(0x5846b0, CDECLCALL, uint16_t, Run_ElegantEgotist, (StepArg_5846b0 *param_1, uint32_t param_2)) {
     if ((param_1->b4 & 4) != 0)
         return 0;
 
@@ -39,7 +39,7 @@ GAME_FN(0x5846b0, CDECLCALL, uint16_t, sub_5846b0, (StepArg_5846b0 *param_1, uin
         return 0x7e;
     }
     case 0x80:
-        if (CALL(sub_57f640, (uint32_t)param_1, param_2, 0) != 0) {
+        if (CALL(CanUse_ElegantEgotist, (uint32_t)param_1, param_2, 0) != 0) {
             if (CALL(Selection_Build, (uint32_t)(param_1->w1 & 1u), 0x13d, 0) != 0) {
                 uint32_t g = GAME_VAR(uint32_t, Duel_Seats);
                 int32_t n, i;

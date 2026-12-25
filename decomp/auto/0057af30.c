@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x57af30, CDECLCALL, uint32_t, sub_57af30, (uint16_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57af30, CDECLCALL, uint32_t, Target_DarknessApproaches, (uint16_t *param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t off = idx * 0x90 + (param_2 & 1) * 0xd44;

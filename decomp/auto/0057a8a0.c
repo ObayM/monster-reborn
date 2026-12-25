@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks side/bitfield eligibility, returning 0 or 1 */
-GAME_FN(0x57a8a0, CDECLCALL, uint32_t, sub_57a8a0, (uint8_t *p1, uint32_t param2)) {
+GAME_FN(0x57a8a0, CDECLCALL, uint32_t, Target_Raigeki, (uint8_t *p1, uint32_t param2)) {
     uint32_t low = param2 & 0xffu;
     uint32_t idx = (param2 >> 8) & 0xffu;
 

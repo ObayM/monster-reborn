@@ -53,7 +53,7 @@ GAME_FN(0x591040, CDECLCALL, uint16_t, sub_591040, (Ctx_591040 *ctx)) {
         sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
         ebx = GAME_VAR(uint32_t, Cursor_Player);
         ecx = ((sum & 0xff) << 8) | (ebx & 0xff);
-        if (CALL(sub_57c1c0, (uint32_t)ctx, ecx) == 0) return 0x7f;
+        if (CALL(Target_SkullLair, (uint32_t)ctx, ecx) == 0) return 0x7f;
         if (CALL(Pick_IsConfirmed) == 0) return 0x7f;
         arg3 = ((uint32_t)GAME_VAR(uint8_t, Cursor_Index) << 8) | (uint32_t)GAME_VAR(uint8_t, Cursor_Place);
         arg2 = (uint32_t)GAME_VAR(uint16_t, Cursor_Player);

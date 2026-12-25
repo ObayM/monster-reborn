@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* derives event flags from a 4-byte structure and returns the upper 16 bits of the post result */
-GAME_FN(0x5844c0, CDECLCALL, uint32_t, sub_5844c0, (uint8_t *param)) {
+GAME_FN(0x5844c0, CDECLCALL, uint32_t, Run_JurracTyrannus, (uint8_t *param)) {
     uint16_t w2 = *(uint16_t *)(param + 2);
     uint16_t w0 = *(uint16_t *)(param + 0);
     uint8_t al = (uint8_t)w2;

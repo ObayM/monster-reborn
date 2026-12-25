@@ -15,6 +15,6 @@ GAME_FN(0x593a20, CDECLCALL, uint32_t, Ask_593a20, (uint8_t *card, uint32_t b))
     CALL(Hint_WrongTarget);
     if (!CALL(Pick_ClickedOn, 0xe000e0)) return 0;
     uint32_t i = GAME_VAR(uint32_t, Cursor_Place) + GAME_VAR(uint32_t, Cursor_Index), player = GAME_VAR(uint32_t, Cursor_Player);
-    if (!CALL(Pair_Check, card, (i & 0xff) << 8 | (player & 0xff))) return 0;
+    if (!CALL(Target_Equip, card, (i & 0xff) << 8 | (player & 0xff))) return 0;
     return CALL(sub_592b00, card, player, i) != 0;
 }

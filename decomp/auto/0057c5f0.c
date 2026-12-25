@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks card location bits and posts an event when the position matches */
-GAME_FN(0x57c5f0, CDECLCALL, uint32_t, sub_57c5f0, (uint8_t *card)) {
+GAME_FN(0x57c5f0, CDECLCALL, uint32_t, Cost_OncePerTurn, (uint8_t *card)) {
     uint32_t location;
     uint32_t word;
     uint32_t index;

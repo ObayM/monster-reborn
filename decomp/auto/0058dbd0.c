@@ -25,11 +25,11 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
     if ((flags & 1u) != 0 || (flags & 2u) == 0)
         return 0;
 
-    if (CALL(sub_583470, param, 0, 0) == 0)
+    if (CALL(Effect_TargetIsThere, param, 0, 0) == 0)
         return 0;
 
     uint32_t v2 = CALL(Effect_GetTarget, param, 0);
-    uint64_t v3 = CALL64(sub_57c100, param, v2);
+    uint64_t v3 = CALL64(Target_JamDefender, param, v2);
     if ((uint32_t)v3 == 0)
         return 0;
 

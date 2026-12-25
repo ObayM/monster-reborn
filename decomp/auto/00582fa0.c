@@ -7,8 +7,7 @@ struct FlagEntry {
 };
 _Static_assert(offsetof(FlagEntry, value) == 0 && offsetof(FlagEntry, flags) == 2, "FlagEntry");
 
-/* validates an entry's side/flags and checks a side-dependent condition */
-GAME_FN(0x582fa0, CDECLCALL, uint32_t, sub_582fa0, (FlagEntry *entry, uint32_t unused, int32_t param3)) {
+GAME_FN(0x582fa0, CDECLCALL, uint32_t, CanUse_Bazoo, (FlagEntry *entry, uint32_t unused, int32_t param3)) {
     uint32_t word;
     uint32_t side;
     uint32_t r;

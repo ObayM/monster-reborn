@@ -13,7 +13,7 @@ GAME_FN(0x5899a0, CDECLCALL, uint16_t, sub_5899a0, (uint8_t *base))
 
     uint8_t *obj = base;
     uint32_t *out = (uint32_t *)&base;   /* the looked-up value lands in the argument slot */
-    if (CALL(sub_583470, obj, 0, out) == 0)
+    if (CALL(Effect_TargetIsThere, obj, 0, out) == 0)
         return 0;
 
     w2 = FIELD(uint16_t, obj, 2);

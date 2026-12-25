@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a per-type flag and a game condition, returning whether the condition count is non-positive */
-GAME_FN(0x582ed0, CDECLCALL, uint32_t, sub_582ed0, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x582ed0, CDECLCALL, uint32_t, CanUse_VanitysFiend, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
     uint32_t idx;
     uint32_t offset;
     (void)param2;

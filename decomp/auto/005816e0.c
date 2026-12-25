@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether the entry at p is valid and its card is currently selected */
-GAME_FN(0x5816e0, CDECLCALL, uint32_t, sub_5816e0, (uint8_t *p)) {
+GAME_FN(0x5816e0, CDECLCALL, uint32_t, CanUse_CallOfTheHaunted, (uint8_t *p)) {
     uint32_t t;
     uint32_t id;
     uint32_t r;

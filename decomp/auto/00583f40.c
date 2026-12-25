@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Reads a card's state and per-mode trigger, dispatching the corresponding game event and returning its status code. */
-GAME_FN(0x583f40, CDECLCALL, uint32_t, sub_583f40, (uint8_t *self)) {
+GAME_FN(0x583f40, CDECLCALL, uint32_t, Run_SummonNextForm, (uint8_t *self)) {
     uint32_t w1 = (uint32_t)FIELD(uint16_t, self, 2);
     uint32_t uVar5 = ((w1 >> 14) & 1u) ^ (w1 & 1u);
     uint32_t card = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, self, 0)) & 0xffffu;

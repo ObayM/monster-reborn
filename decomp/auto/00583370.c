@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks item flags and counters against a global toggle; returns 1 when all conditions hold. */
-GAME_FN(0x583370, CDECLCALL, uint32_t, sub_583370, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x583370, CDECLCALL, uint32_t, CanUse_DestructionPunch, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
     uint16_t flags;
     uint32_t toggle;
 

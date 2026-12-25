@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a state mask and a 16-bit flag pair, then either expands a string and advances the 16-bit state word or reports status */
-GAME_FN(0x57cd40, THISCALL, uint32_t, sub_57cd40, (uint32_t self))
+GAME_FN(0x57cd40, THISCALL, uint32_t, Cost_AskIfWanted, (uint32_t self))
 {
     uint16_t *param = (uint16_t *)(uintptr_t)ORIG_STACK(uint32_t, 0x104);
     uint32_t v;

@@ -26,7 +26,7 @@ GAME_FN(0x588b70, CDECLCALL, uint16_t, Duel_CheckAction, (uint8_t *self, uint32_
     if (mode == 0x7e)
         goto mode_7e;
     if (mode == 0x80) {
-        if (CALL(Card_CheckPlayable_580870, (uint32_t)(uintptr_t)self, param_2, 0) != 2)
+        if (CALL(CanUse_UltimateOffering, (uint32_t)(uintptr_t)self, param_2, 0) != 2)
             return 0;
         CALL(Dialog_SetText, 0x27);
         GAME_VAR(uint16_t, Menu_State) &= 0xfffc;

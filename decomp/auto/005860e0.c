@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances the current phase based on the phase byte and a player slot */
-GAME_FN(0x5860e0, CDECLCALL, uint16_t, sub_5860e0, (uint8_t *param_1)) {
+GAME_FN(0x5860e0, CDECLCALL, uint16_t, Run_MorphingJar, (uint8_t *param_1)) {
     uint8_t phase;
     uint32_t u;
     uint8_t *players;

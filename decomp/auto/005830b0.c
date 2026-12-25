@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether the card selected by id/flags on the given side has an available usable slot */
-GAME_FN(0x5830b0, CDECLCALL, uint32_t, CardSel_Check, (uint8_t *p)) {
+GAME_FN(0x5830b0, CDECLCALL, uint32_t, CanUse_Gilasaurus, (uint8_t *p)) {
     uint32_t id = *(uint16_t *)p;
     uint32_t side = 1u - (p[2] & 1u);
     uint32_t v = CALL(Card_Kind, id);

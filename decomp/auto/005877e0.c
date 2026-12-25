@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances a global 16-bit mode value based on card and player-state checks */
-GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
+GAME_FN(0x5877e0, CDECLCALL, uint16_t, Run_Valkyrion, (uint32_t p)) {
     uint32_t esi, eax, id, hi, low, tmp, r;
     uint16_t w;
     uint8_t state, a, c;

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5829d0, CDECLCALL, uint32_t, sub_5829d0, (uint8_t *self, uint32_t unused, uint32_t flag)) {
+GAME_FN(0x5829d0, CDECLCALL, uint32_t, CanUse_ChosenOne, (uint8_t *self, uint32_t unused, uint32_t flag)) {
     uint32_t slot;
     uint32_t count;
     uint32_t i;

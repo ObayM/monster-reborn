@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks whether a card/reference matches a location lookup and is valid */
-GAME_FN(0x582270, CDECLCALL, uint32_t, sub_582270, (uint8_t *p)) {
+GAME_FN(0x582270, CDECLCALL, uint32_t, CanUse_Michizure, (uint8_t *p)) {
     uint32_t value = ((uint32_t)FIELD(uint16_t, p, 0x12) << 16) |
                      (uint32_t)FIELD(uint16_t, p, 0x10);
     uint32_t type = ((uint32_t)FIELD(uint16_t, p, 0x2) >> 6) & 0x3f;

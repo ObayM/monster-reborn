@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a card against a lookup table and conditionally triggers a stage action */
-GAME_FN(0x5842e0, CDECLCALL, uint32_t, sub_5842e0, (uint16_t *param_1)) {
+GAME_FN(0x5842e0, CDECLCALL, uint32_t, Run_DiscardRandom, (uint16_t *param_1)) {
     uint32_t id = param_1[0];
     uint32_t r = CALL(Card_Kind, id);
     if ((uint16_t)r == 0x415) {

@@ -1,13 +1,12 @@
 #include "../decomp.h"
 
-/* Checks an object flag and generated tile id, then triggers the associated sound/event sequence. */
-GAME_FN(0x585e70, CDECLCALL, uint16_t, sub_585e70, (uint8_t *base)) {
+GAME_FN(0x585e70, CDECLCALL, uint16_t, Run_Milla, (uint8_t *base)) {
     if (*(uint8_t *)(base + 4) & 4u) {
         return 0;
     }
 
     uint8_t *card = base;
-    if (CALL(sub_583470, card, 0, &base) == 0) {   /* the argument's slot gets the result */
+    if (CALL(Effect_TargetIsThere, card, 0, &base) == 0) {   /* the argument's slot gets the result */
         return 0;
     }
 
@@ -27,10 +26,10 @@ GAME_FN(0x585e70, CDECLCALL, uint16_t, sub_585e70, (uint8_t *base)) {
         return 0;
     }
 
-    CALL(sub_575160, low, mid, 1);
+    CALL(Place_Reveal, low, mid, 1);
     CALL(Event_ShowFlip, low, word);
     CALL(Event_Post, (low != 0) ? 0x80f1u : 0x00f1u, 0xfu, 0, 0);
-    uint32_t r4 = CALL(sub_575160, low, mid, 0);
+    uint32_t r4 = CALL(Place_Reveal, low, mid, 0);
 
     uint32_t field = (uint32_t)*(uint16_t *)(card + 2);
     uint32_t ecx = ((field & 0xffu) >> 1) & 0x1fu;

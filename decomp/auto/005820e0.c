@@ -7,8 +7,7 @@ struct SelectArg {
 };
 _Static_assert(offsetof(SelectArg, id) == 0 && offsetof(SelectArg, flags) == 2, "SelectArg");
 
-/* checks slot availability, then whether selecting the given card builds more than zero entries */
-GAME_FN(0x5820e0, CDECLCALL, uint32_t, CheckSelection_5820e0, (SelectArg *arg)) {
+GAME_FN(0x5820e0, CDECLCALL, uint32_t, CanUse_Chimera, (SelectArg *arg)) {
     uint32_t flag = arg->flags & 1;
     if (CALL(Field_CountFreeZones, flag) == 0) return 0;
     flag = arg->flags & 1;

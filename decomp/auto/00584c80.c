@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a flag and stored value, then calls the handler and returns 0x7f */
-GAME_FN(0x584c80, CDECLCALL, uint32_t, sub_584c80, (uint8_t *p1)) {
+GAME_FN(0x584c80, CDECLCALL, uint32_t, Run_DestroyAllMonsters, (uint8_t *p1)) {
     uint32_t ret;
 
     if ((p1[4] & 0x04) != 0)

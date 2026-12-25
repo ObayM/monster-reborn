@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a flag byte and queries game state when the third argument is zero */
-GAME_FN(0x57f490, CDECLCALL, uint32_t, sub_57f490, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x57f490, CDECLCALL, uint32_t, CanUse_ByTributing, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
     int32_t result;
 
     if (param3 != 0) {

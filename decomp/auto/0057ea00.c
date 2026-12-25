@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans two tables of 16-bit entries for one matching the given class bits, with an extra filter when param2 is 5..10 */
-GAME_FN(0x57ea00, CDECLCALL, uint32_t, CheckEntry_57ea00, (uint32_t param1, int32_t param2)) {
+GAME_FN(0x57ea00, CDECLCALL, uint32_t, Place_IsInChain, (uint32_t param1, int32_t param2)) {
     int32_t flag;
     int32_t count;
     int32_t i;

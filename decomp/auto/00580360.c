@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a slot's active-entry table contains an invalid entry */
-GAME_FN(0x580360, CDECLCALL, uint32_t, CheckSlotEntries_580360, (uint32_t param)) {
+GAME_FN(0x580360, CDECLCALL, uint32_t, CanUse_FluteOfSummoningDragon, (uint32_t param)) {
     uint32_t a;
     uint32_t i;
     uint32_t count;

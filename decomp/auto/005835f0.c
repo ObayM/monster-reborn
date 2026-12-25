@@ -4,7 +4,7 @@
 #define OWN(card) (EFFECT_AT(card) << 15)
 #define PICKED_PLAYER GAME_VAR(uint32_t, Cursor_Player)
 #define PICKED_PLACE (GAME_VAR(uint32_t, Cursor_Place) + GAME_VAR(uint32_t, Cursor_Index))
-GAME_FN(0x5835f0, CDECLCALL, uint16_t, Effect_5835f0, (uint8_t *effect))
+GAME_FN(0x5835f0, CDECLCALL, uint16_t, Run_TimeWizard, (uint8_t *effect))
 {
     if (effect[4] & 4) return 0;
     char with[0x100], line[0x100];

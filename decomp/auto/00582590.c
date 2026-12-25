@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a word-array object against an orientation/state record; returns 0, 1, or 2 */
-GAME_FN(0x582590, CDECLCALL, uint32_t, sub_582590, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x582590, CDECLCALL, uint32_t, CanUse_Shift, (uint32_t param_1, uint32_t param_2)) {
     if (param_2 != 0) {
         uint32_t r = CALL(Effect_TargetsMonster, param_2);
         if (r != 0) {
@@ -22,7 +21,7 @@ GAME_FN(0x582590, CDECLCALL, uint32_t, sub_582590, (uint32_t param_1, uint32_t p
                                 uint32_t s = *(const uint8_t *)(param_1 + 2) & 1u;
                                 if (CALL(Place_CanBeTargeted, s, (uint32_t)i) != 0) {
                                     s = *(const uint8_t *)(param_1 + 2) & 1u;
-                                    if (CALL(Check_582520, param_2, s, (uint32_t)i) != 0) {
+                                    if (CALL(Effect_CanRetarget, param_2, s, (uint32_t)i) != 0) {
                                         return 2;
                                     }
                                 }

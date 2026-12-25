@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a firing/target request against the per-side/index tables and the active list */
-GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40, (int32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57be40, CDECLCALL, uint32_t, Target_ShadowOfEyes, (int32_t param_1, uint32_t param_2)) {
     uint32_t side;
     uint32_t idx;
     uint32_t off;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* posts a card-related event depending on the global mode at Ask_RunStep and the low bit of the word at param+2 */
-GAME_FN(0x5892d0, CDECLCALL, uint16_t, sub_5892d0, (uint8_t *param)) {
+GAME_FN(0x5892d0, CDECLCALL, uint16_t, Run_FusionSage, (uint8_t *param)) {
     uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
 
     if (mode == 0x64) {

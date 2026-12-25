@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a side/index pair and checks whether it differs from the state stored in param1. */
-GAME_FN(0x57b7d0, CDECLCALL, uint32_t, sub_57b7d0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57b7d0, CDECLCALL, uint32_t, Target_AncientLamp, (uint32_t param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t table_index;

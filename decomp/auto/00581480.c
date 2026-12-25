@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Returns whether the selection/check succeeds, failing early if game state 0x47f is active */
-GAME_FN(0x581480, CDECLCALL, uint32_t, sub_581480, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x581480, CDECLCALL, uint32_t, CanUse_DarknessApproaches, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
     (void)param_2;
     if (CALL(Field_CountActiveBoth, 0x47f) != 0) {
         return 0;

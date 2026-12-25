@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks two conditions on a paired value; returns whether the low/high bytes pass a lookup */
-GAME_FN(0x57a470, CDECLCALL, uint32_t, Pair_Check, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57a470, CDECLCALL, uint32_t, Target_Equip, (uint32_t param_1, uint32_t param_2)) {
     if (CALL(Equip_FitsMonster, param_1, param_2) == 0) {
         return 0;
     }

@@ -7,13 +7,13 @@ GAME_FN(0x58e850, CDECLCALL, uint32_t, sub_58e850, (uint8_t *self)) {
         return r & 0xffff0000u;
 
     uint32_t uStack_8 = 0;
-    if ((int32_t)CALL(sub_583470, (uint32_t)self, 0, (uint32_t)&uStack_8) == 0)
+    if ((int32_t)CALL(Effect_TargetIsThere, (uint32_t)self, 0, (uint32_t)&uStack_8) == 0)
         return 0;
 
     uint32_t uVar5 = uStack_8 & 0xffu;
     uint32_t byte1 = (uStack_8 >> 8) & 0xffu;
 
-    if (CALL(sub_57b860, (uint32_t)self, uStack_8) == 0)
+    if (CALL(Target_Makiu, (uint32_t)self, uStack_8) == 0)
         return 0;
 
     uint32_t slotB = CALL(Monster_Attack, uVar5, byte1);

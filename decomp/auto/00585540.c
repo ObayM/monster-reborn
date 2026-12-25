@@ -10,8 +10,8 @@ _Static_assert(offsetof(EventSlot, word0) == 0 &&
                offsetof(EventSlot, word1) == 2 &&
                offsetof(EventSlot, flags) == 4, "EventSlot");
 
-/* Handles one control slot, posting events or returning a state code according to the current mode. */
-GAME_FN(0x585540, CDECLCALL, uint16_t, Event_HandleSlot, (EventSlot *slot)) {
+/* a coin toss */
+GAME_FN(0x585540, CDECLCALL, uint16_t, Run_ClawOfHermos, (EventSlot *slot)) {
     uint32_t mode;
     uint32_t rand_val;
     uint16_t w1;

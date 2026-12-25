@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a flag word, unpacks a 32-bit field, and invokes two checks. */
-GAME_FN(0x584270, CDECLCALL, uint16_t, sub_584270, (uint8_t *p)) {
+GAME_FN(0x584270, CDECLCALL, uint16_t, Run_GraveToHand, (uint8_t *p)) {
     uint16_t flags = FIELD(uint16_t, p, 4);
 
     if ((flags & 0x0004u) == 0 && (flags & 0xe000u) == 0x4000u) {

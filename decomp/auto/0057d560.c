@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* selects card handler parameters from a global mode and updates the mode state machine */
-GAME_FN(0x57d560, CDECLCALL, uint32_t, Card_TestState, (uint16_t *card)) {
+GAME_FN(0x57d560, CDECLCALL, uint32_t, Cost_CrushCard, (uint16_t *card)) {
     uint32_t d = *(volatile uint8_t *)&GAME_VAR(uint8_t, Duel_Seats);
     uint32_t cl = *(volatile uint8_t *)((uint8_t *)card + 2) & 1;
 

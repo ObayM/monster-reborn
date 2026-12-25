@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a state entry using its slot index and 16-bit identifier */
-GAME_FN(0x57f2f0, CDECLCALL, uint32_t, sub_57f2f0, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x57f2f0, CDECLCALL, uint32_t, CanUse_CocoonOfEvolution, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
     uint32_t slot;
     uint32_t id;
     (void)param_2;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a 6-byte record with type tag 0x540 and runs a two-stage challenge/response against a global state counter */
-GAME_FN(0x57dc40, CDECLCALL, uint32_t, sub_57dc40, (uint16_t *p))
+GAME_FN(0x57dc40, CDECLCALL, uint32_t, Cost_RevivalJam, (uint16_t *p))
 {
     uint16_t v = *(uint16_t *)((uint8_t *)p + 2);
     uint32_t st;

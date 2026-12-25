@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks whether a unit's flags match the current side and queries its availability */
-GAME_FN(0x5811b0, CDECLCALL, uint32_t, sub_5811b0, (uint32_t param_1)) {
+GAME_FN(0x5811b0, CDECLCALL, uint32_t, CanUse_WhenAttacked, (uint32_t param_1)) {
     uint16_t flags = *(const uint16_t *)(param_1 + 2);
 
     if ((flags & 0xfc0) == 0x480) {

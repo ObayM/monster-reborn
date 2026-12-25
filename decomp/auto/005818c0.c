@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Checks an ID-dependent card condition using its flags and an optional referenced card. */
-GAME_FN(0x5818c0, CDECLCALL, uint32_t, Card_CheckCondition_5818c0,
+/* World Suppression, Numinous Healer and other traps that wait for one thing */
+GAME_FN(0x5818c0, CDECLCALL, uint32_t, CanUse_OnTrigger,
         (uint8_t *param_1, uint8_t *param_2, uint32_t param_3))
 {
     uint8_t bVar1;

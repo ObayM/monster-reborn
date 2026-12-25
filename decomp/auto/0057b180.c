@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x57b180, CDECLCALL, uint32_t, sub_57b180, (int param_1, uint32_t param_2)) {
+GAME_FN(0x57b180, CDECLCALL, uint32_t, Target_Fissure, (int param_1, uint32_t param_2)) {
     uint32_t uVar1 = (param_2 >> 8) & 0xff;
     uint32_t low = param_2 & 0xff;
     if ((int)uVar1 >= 5) {

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a card/parameter condition and queries the player's card state */
-GAME_FN(0x582c70, CDECLCALL, int32_t, sub_582c70, (uint8_t *param1, uint8_t *param2, int32_t param3)) {
+GAME_FN(0x582c70, CDECLCALL, int32_t, CanUse_JamDefender, (uint8_t *param1, uint8_t *param2, int32_t param3)) {
     uint16_t cx;
     uint32_t uVar2;
     uint32_t uVar3;

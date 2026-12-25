@@ -11,7 +11,7 @@ struct CardCmd {
 _Static_assert(offsetof(CardCmd, id) == 0 && offsetof(CardCmd, flags) == 2 &&
                offsetof(CardCmd, flags2) == 4 && offsetof(CardCmd, val) == 6, "CardCmd");
 
-GAME_FN(0x584e60, CDECLCALL, uint16_t, sub_584e60, (CardCmd *cmd)) {
+GAME_FN(0x584e60, CDECLCALL, uint16_t, Run_DealDamage, (CardCmd *cmd)) {
     const uint8_t *b = (const uint8_t *)cmd;
     uint32_t side = 1u - (uint32_t)(b[2] & 1u);
     uint32_t v;

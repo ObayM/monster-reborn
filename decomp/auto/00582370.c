@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a pair of state records selected by bit 1 of a byte field. */
-GAME_FN(0x582370, CDECLCALL, uint32_t, sub_582370, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x582370, CDECLCALL, uint32_t, CanUse_Gamble, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     if (param3 != 0)
         return 0;
 

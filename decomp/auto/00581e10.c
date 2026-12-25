@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a per-mode counter and scans up to 11 entries for an active unflagged slot */
-GAME_FN(0x581e10, CDECLCALL, uint32_t, sub_581e10, (uint8_t *arg))
+GAME_FN(0x581e10, CDECLCALL, uint32_t, CanUse_SealOfTheAncients, (uint8_t *arg))
 {
     uint32_t sel = (uint32_t)(arg[2] & 1u);
 

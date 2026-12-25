@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks whether a low byte and mode byte disagree with the indexed table entry or the object's packed field */
-GAME_FN(0x57b530, CDECLCALL, uint32_t, sub_57b530, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57b530, CDECLCALL, uint32_t, Target_OtherSpellOrTrap, (uint32_t param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t mode = (param_2 >> 8) & 0xff;
 

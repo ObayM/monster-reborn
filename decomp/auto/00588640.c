@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a bitmask from indexed lookups and applies it via Field_DestroyBy when the field at +4 has type 0x6000 */
-GAME_FN(0x588640, CDECLCALL, uint16_t, sub_588640, (uint8_t *base)) {
+GAME_FN(0x588640, CDECLCALL, uint16_t, Run_TwoProngedAttack, (uint8_t *base)) {
     uint8_t *p = base;
     uint16_t flags = *(uint16_t *)(p + 4);
     if ((flags & 4) != 0 || (flags & 0xe000) != 0x6000)
@@ -11,7 +10,7 @@ GAME_FN(0x588640, CDECLCALL, uint16_t, sub_588640, (uint8_t *base)) {
     if ((flags & 0xe000) != 0) {
         int32_t i = 0;
         do {
-            if (CALL(sub_583470, p, i, &base) == 0)   /* the argument's slot gets the result */
+            if (CALL(Effect_TargetIsThere, p, i, &base) == 0)   /* the argument's slot gets the result */
                 return 0;
             uint32_t v = (uint32_t)base;
             uint32_t sh = ((v >> 8) & 0xff) + (v << 4);

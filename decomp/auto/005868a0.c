@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a duel/card effect mode dispatch and returns a status code. */
-GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
+GAME_FN(0x5868a0, CDECLCALL, uint16_t, Run_AcidTrapHole, (uint8_t *param_1)) {
     uint32_t uVar2;
     uint32_t uVar8;
     uint32_t uVar6;
@@ -52,7 +51,7 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
         uint32_t flags;
         uint8_t pkt[0x14];
 
-        if (CALL(sub_583470, param_1, 0, 0) == 0)
+        if (CALL(Effect_TargetIsThere, param_1, 0, 0) == 0)
             return 0;
 
         condw = FIELD(uint16_t, (uint8_t *)Place_Card, idx + 6);

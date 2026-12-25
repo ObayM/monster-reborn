@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a side/index-specific condition and returns whether a flag bit is set. */
-GAME_FN(0x57b0e0, CDECLCALL, uint32_t, sub_57b0e0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57b0e0, CDECLCALL, uint32_t, Target_OtherAttacker, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xffu;
     uint32_t index = (param_2 >> 8) & 0xffu;
     uint32_t byte_offset;

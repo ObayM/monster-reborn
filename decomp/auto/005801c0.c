@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a card/state combination against the current global state table */
-GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x5801c0, CDECLCALL, uint32_t, CanUse_TimeMachine, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
     uint8_t *self = param_1;
     uint16_t flags;
 

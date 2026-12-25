@@ -10,7 +10,7 @@ typedef struct TaskSlot {
 _Static_assert(offsetof(TaskSlot, id) == 0 && offsetof(TaskSlot, flags) == 2 &&
                offsetof(TaskSlot, f4) == 4 && offsetof(TaskSlot, count) == 6, "TaskSlot");
 
-GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
+GAME_FN(0x57de30, CDECLCALL, uint32_t, Cost_Bazoo, (TaskSlot *p)) {
     uint32_t edi;
     uint32_t d;
     uint32_t state;

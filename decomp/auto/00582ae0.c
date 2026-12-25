@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether the current side/state allows the queried unit type and passes a lookup check */
-GAME_FN(0x582ae0, CDECLCALL, uint32_t, sub_582ae0, (void *param)) {
+GAME_FN(0x582ae0, CDECLCALL, uint32_t, CanUse_MaskOfWeakness, (void *param)) {
     uint32_t flags = GAME_VAR(uint32_t, Battle_State);
     uint32_t side = flags & 1u;
     uint32_t group = (flags >> 8) & 7u;

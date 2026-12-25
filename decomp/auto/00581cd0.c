@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a unit/state record against two game-state tables and returns 1 if it passes the filter */
-GAME_FN(0x581cd0, CDECLCALL, uint32_t, sub_581cd0, (uint8_t *param)) {
+GAME_FN(0x581cd0, CDECLCALL, uint32_t, CanUse_Inspection, (uint8_t *param)) {
     uint16_t v = *(uint16_t *)(param + 2);
 
     if ((v & 0x3000) != 0x1000) {

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Returns whether the selected side is active for the required game state. */
-GAME_FN(0x581370, CDECLCALL, uint32_t, sub_581370, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x581370, CDECLCALL, uint32_t, CanUse_CurseOfFiend, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
     uint32_t side;
     uint32_t count;
 

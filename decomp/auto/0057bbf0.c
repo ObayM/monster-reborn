@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a card/parameter pair against side, table and card ID ranges */
-GAME_FN(0x57bbf0, CDECLCALL, uint32_t, sub_57bbf0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57bbf0, CDECLCALL, uint32_t, Target_MagicalHats, (uint32_t param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t bit = side & 1;

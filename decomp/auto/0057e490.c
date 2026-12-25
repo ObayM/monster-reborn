@@ -37,8 +37,8 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
     }
     g = GAME_VAR(uint32_t, Trigger_State);
     if ((g & 0x7f00) == 0) {
-        if (CALL(Card_CheckUsable, p, arg2) == 0) return 0;
-        if (CALL(Card_TryPlay, p, arg2) == 0) return 0;
+        if (CALL(Effect_IsRightTime, p, arg2) == 0) return 0;
+        if (CALL(Effect_CanUse, p, arg2) == 0) return 0;
         return 1;
     }
     i = 0;
@@ -48,8 +48,8 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
         p[1] = (uint16_t)(((uint32_t)al << 6) | (p[1] & 0xf03f));
         p[8] = (uint16_t)src;
         p[9] = (uint16_t)(GAME_VAR(uint32_t, Trigger_Places + i * 4) >> 16);
-        if (CALL(Card_CheckUsable, p, arg2) != 0) {
-            if (CALL(Card_TryPlay, p, arg2) != 0) return 1;
+        if (CALL(Effect_IsRightTime, p, arg2) != 0) {
+            if (CALL(Effect_CanUse, p, arg2) != 0) return 1;
         }
         i++;
     } while ((int32_t)i < (int32_t)((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f));

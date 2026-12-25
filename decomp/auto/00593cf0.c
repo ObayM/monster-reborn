@@ -28,7 +28,7 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
 
             for (inner = 0; inner < 5; inner++) {
                 uint32_t arg = ((uint32_t)inner << 8) | bv;
-                if (CALL(sub_57a630, self, arg) != 0) {
+                if (CALL(Target_BlastJuggler, self, arg) != 0) {
                     CALL(Effect_AddTarget, self, bv, (uint32_t)inner);
                     count++;
                     if (count == 2)
@@ -62,7 +62,7 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
         v44 = GAME_VAR(uint32_t, Cursor_Player);
         sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
         arg = ((sum & 0xff) << 8) | (v44 & 0xff);
-        if (CALL(sub_57a630, self, arg) == 0)
+        if (CALL(Target_BlastJuggler, self, arg) == 0)
             return 0;
         if (CALL(sub_592b00, self, v44, sum) == 0)
             return 0;
@@ -92,7 +92,7 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
         arg = ((sum & 0xff) << 8) | (v44 & 0xff);
         if (CALL(Effect_GetTarget, self, 0) == arg)
             return 0;
-        if (CALL(sub_57a630, self, arg) == 0)
+        if (CALL(Target_BlastJuggler, self, arg) == 0)
             return 0;
         if (CALL(sub_592b00, self, v44, sum) == 0)
             return 0;

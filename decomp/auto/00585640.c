@@ -8,7 +8,7 @@ typedef struct {
 } Item_585640;
 _Static_assert(offsetof(Item_585640, w0) == 0 && offsetof(Item_585640, w2) == 2 && offsetof(Item_585640, flags) == 4, "Item_585640");
 
-GAME_FN(0x585640, CDECLCALL, uint16_t, sub_585640, (Item_585640 *item)) {
+GAME_FN(0x585640, CDECLCALL, uint16_t, Run_GaleDogra, (Item_585640 *item)) {
     uint8_t mode;
     uint32_t bit;
     uint32_t id;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a packed row/column selector and checks the resulting grid entries */
-GAME_FN(0x57b3b0, CDECLCALL, uint32_t, sub_57b3b0, (uint32_t unused_arg1, uint32_t arg2)) {
+GAME_FN(0x57b3b0, CDECLCALL, uint32_t, Target_TailorOfTheFickle, (uint32_t unused_arg1, uint32_t arg2)) {
     uint32_t uVar4 = (arg2 >> 8) & 0xffu;
     uint32_t uVar6 = arg2 & 0xffu;
     uint32_t idx;

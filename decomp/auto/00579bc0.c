@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x579bc0, CDECLCALL, uint32_t, Target_SpellOrFaceUpTrap, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x579bc0, CDECLCALL, uint32_t, Target_TrapOrFaceDown, (uint32_t param_1, uint32_t param_2)) {
     uint32_t a = param_2 & 1;
     uint32_t u = (param_2 >> 8) & 0xff;
     uint32_t base = 3396 * a + 144 * u;

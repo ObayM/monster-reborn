@@ -18,11 +18,11 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
 
     frame = (uint8_t *)guest_frame();
 
-    r = CALL(sub_583470, param_1, 0, frame + 0x10);
+    r = CALL(Effect_TargetIsThere, param_1, 0, frame + 0x10);
     if (r == 0)
         return 0;
 
-    r = CALL(sub_583470, param_1, 1, frame + 0x14);
+    r = CALL(Effect_TargetIsThere, param_1, 1, frame + 0x14);
     if (r == 0)
         return 0;
 
@@ -34,7 +34,7 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     ebx_v = local1 & 0xffu;
     ebp_v = (local1 >> 8) & 0xffu;
 
-    r = CALL(sub_57b3b0, param_1, local0);
+    r = CALL(Target_TailorOfTheFickle, param_1, local0);
     if (r == 0)
         return 0;
 

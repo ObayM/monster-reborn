@@ -19,8 +19,7 @@ static int CheckCond_589610(uint8_t *p) {
     return (((uint8_t)(~ax)) & 1u) != 0;
 }
 
-/* dispatches a state-driven command according to the packed flags and current mode */
-GAME_FN(0x589610, CDECLCALL, uint16_t, sub_589610, (uint8_t *p)) {
+GAME_FN(0x589610, CDECLCALL, uint16_t, Run_LastWill, (uint8_t *p)) {
     uint16_t flags = *(volatile uint16_t *)(p + 2);
     uint32_t t;
     uint32_t u;

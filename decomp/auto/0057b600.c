@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a table entry and compares a packed state identifier against the selected entry. */
-GAME_FN(0x57b600, CDECLCALL, uint32_t, sub_57b600, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57b600, CDECLCALL, uint32_t, Target_NoblemanOfExtermination, (uint32_t param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t high = (param_2 >> 8) & 0xff;
 

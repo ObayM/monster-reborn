@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a side/seat against three game queries, with global-flag fallback */
-GAME_FN(0x580d60, CDECLCALL, uint32_t, sub_580d60, (uint8_t *param_1)) {
+GAME_FN(0x580d60, CDECLCALL, uint32_t, CanUse_SoulRelease, (uint8_t *param_1)) {
     uint32_t side;
     uint32_t result;
 

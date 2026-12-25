@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a 2x5 grid of positions on an object, packs the hits into a bitmask, and feeds it back */
-GAME_FN(0x586540, CDECLCALL, uint32_t, sub_586540, (uint32_t param_1)) {
+/* everything the card's own target check accepts */
+GAME_FN(0x586540, CDECLCALL, uint32_t, Run_DestroyAllOfKind, (uint32_t param_1)) {
     uint32_t mask = 0;
     uint32_t shift = 0;
     uint32_t row = 0;
@@ -15,7 +15,7 @@ GAME_FN(0x586540, CDECLCALL, uint32_t, sub_586540, (uint32_t param_1)) {
         uint8_t row_byte = (uint8_t)row;
         for (col = 0; col < 5; col++) {
             uint32_t arg2 = ((col & 0xffu) << 8) | (uint32_t)row_byte;
-            if (CALL(sub_57aaa0, param_1, arg2) != 0) {
+            if (CALL(Target_KindToDestroy, param_1, arg2) != 0) {
                 mask |= 1u << ((shift + col) & 31u);
             }
         }

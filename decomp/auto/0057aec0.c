@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* is there a monster face up that passes 56c510 */
-GAME_FN(0x57aec0, CDECLCALL, uint32_t, Check_57aec0, (uint32_t a, uint32_t place))
+GAME_FN(0x57aec0, CDECLCALL, uint32_t, Target_Riryoku, (uint32_t a, uint32_t place))
 {
     uint32_t player = place & 0xff, i = place >> 8 & 0xff;
     if (i >= 5) return 0;

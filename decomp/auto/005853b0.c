@@ -1,15 +1,14 @@
 #include "../decomp.h"
 
-/* computes a 16-bit bitmask via two probes and reports it to a callback; returns short 0 */
-GAME_FN(0x5853b0, CDECLCALL, uint32_t, sub_5853b0, (uint8_t *self)) {
+GAME_FN(0x5853b0, CDECLCALL, uint32_t, Run_BlastJuggler, (uint8_t *self)) {
     if (FIELD(uint8_t, self, 4) & 4) {
         return 0;
     }
     uint32_t mask = 0;
     uint32_t out = (uint32_t)self;
     for (uint32_t i = 0; i < 2; i++) {
-        if (CALL(sub_583470, (uint32_t)self, i, (uint32_t)&out) != 0) {
-            if (CALL(sub_57a630, (uint32_t)self, out) != 0) {
+        if (CALL(Effect_TargetIsThere, (uint32_t)self, i, (uint32_t)&out) != 0) {
+            if (CALL(Target_BlastJuggler, (uint32_t)self, out) != 0) {
                 uint32_t sh = ((out << 4) + ((out >> 8) & 0xffu)) & 31u;
                 mask |= 1u << sh;
             }

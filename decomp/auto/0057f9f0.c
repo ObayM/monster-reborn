@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a 16-bit field against global mode/mask bits and returns a state bit from a lookup table */
-GAME_FN(0x57f9f0, CDECLCALL, uint32_t, CheckStateBit_57f9f0,
+GAME_FN(0x57f9f0, CDECLCALL, uint32_t, CanUse_Milla,
         (void *param_1, uint32_t param_2, uint32_t param_3))
 {
     uint8_t global_byte;

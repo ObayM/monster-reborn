@@ -29,7 +29,7 @@ GAME_FN(0x597270, CDECLCALL, uint32_t, Card_RunStateAction, (uint16_t *card, uin
     case 0: {
         uint8_t buf[256];
         FIELD(uint16_t, card, 4) &= 0x1fff;
-        if (CALL(sub_583120, card, param_2, 0) == 0)
+        if (CALL(CanUse_TornadoBird, card, param_2, 0) == 0)
             return 1;
         CALL(Format_PercentD, buf, 0xa1, 2);
         CALL(Dialog_SetText, buf);

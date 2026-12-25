@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates whether a card entry at param_1 is allowed/active */
-GAME_FN(0x581050, CDECLCALL, uint32_t, Card_ValidateEntry, (void *param_1, int32_t param_2)) {
+GAME_FN(0x581050, CDECLCALL, uint32_t, CanUse_LastWill, (void *param_1, int32_t param_2)) {
     uint32_t flags = *(uint16_t *)((uint8_t *)param_1 + 2);
 
     if ((flags & 0x3000u) != 0x2000u)

@@ -8,10 +8,10 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     if ((param[4] & 4) != 0) {
         return 0;
     }
-    if (CALL(sub_583470, param, 0, &slot0) == 0) {
+    if (CALL(Effect_TargetIsThere, param, 0, &slot0) == 0) {
         return 0;
     }
-    if (CALL(sub_583470, param, 1, &slot1) == 0) {
+    if (CALL(Effect_TargetIsThere, param, 1, &slot1) == 0) {
         return 0;
     }
 

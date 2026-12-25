@@ -31,7 +31,7 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *c
     uint32_t j;
 
     if ((obj->flags04 & 4) != 0) return 0;
-    if (CALL(sub_583470, obj, 0, 0) == 0) return 0;
+    if (CALL(Effect_TargetIsThere, obj, 0, 0) == 0) return 0;
 
     uVar4 = CALL(Effect_GetTarget, obj, 0);
     b1 = (uVar4 >> 8) & 0xff;

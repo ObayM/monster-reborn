@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a byte value and high-byte index satisfy table and state conditions */
-GAME_FN(0x57b910, CDECLCALL, uint32_t, sub_57b910, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57b910, CDECLCALL, uint32_t, Target_DarkJeroid, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t high = (param_2 >> 8) & 0xff;
 

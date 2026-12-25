@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card can be used/played in the duel */
-GAME_FN(0x57aca0, CDECLCALL, int32_t, Duel_CheckCardEligible, (uint8_t *card, uint32_t param)) {
+GAME_FN(0x57aca0, CDECLCALL, int32_t, Target_CrushCard, (uint8_t *card, uint32_t param)) {
     uint32_t hi = (param >> 8) & 0xff;
     uint32_t lo = param & 0xff;
     uint32_t flag = card[2] & 1;

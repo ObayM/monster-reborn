@@ -11,7 +11,7 @@ _Static_assert(offsetof(ScanCfg_5881d0, value) == 0x00, "value");
 _Static_assert(offsetof(ScanCfg_5881d0, id) == 0x02, "id");
 _Static_assert(offsetof(ScanCfg_5881d0, flags) == 0x04, "flags");
 
-GAME_FN(0x5881d0, CDECLCALL, uint16_t, ScanCfg_Scan, (ScanCfg_5881d0 *cfg)) {
+GAME_FN(0x5881d0, CDECLCALL, uint16_t, Run_ShieldAndSword, (ScanCfg_5881d0 *cfg)) {
     if ((cfg->flags & 4) != 0) {
         return 0;
     }

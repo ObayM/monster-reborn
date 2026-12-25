@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a global mode byte and posts an event derived from the argument's word at +2, returning a response code */
-GAME_FN(0x584440, CDECLCALL, uint32_t, sub_584440, (void *param)) {
+GAME_FN(0x584440, CDECLCALL, uint32_t, Run_GraveIntoDeck, (void *param)) {
     uint32_t eax = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
     eax = (eax & 0xFFu) - 0x7Eu;
     if (eax == 0) {

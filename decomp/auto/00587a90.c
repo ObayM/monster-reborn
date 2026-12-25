@@ -13,7 +13,7 @@ struct ScriptObj {
 _Static_assert(offsetof(ScriptObj, flags) == 0x02 && offsetof(ScriptObj, ctrl) == 0x04 &&
                offsetof(ScriptObj, field06) == 0x06 && offsetof(ScriptObj, slots) == 0x08, "ScriptObj");
 
-GAME_FN(0x587a90, CDECLCALL, uint16_t, Script_Run, (ScriptObj *p, uint32_t p2)) {
+GAME_FN(0x587a90, CDECLCALL, uint16_t, Run_MagicalHats, (ScriptObj *p, uint32_t p2)) {
     if (p->ctrl & 4) return 0;
 
     uint16_t st = GAME_VAR(uint16_t, Ask_RunStep);

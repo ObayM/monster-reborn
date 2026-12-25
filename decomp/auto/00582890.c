@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a slot's card state and card properties
-, returning whether the conditions pass */
-GAME_FN(0x582890, CDECLCALL, uint32_t, sub_582890, (uint8_t *param_1)) {
+GAME_FN(0x582890, CDECLCALL, uint32_t, CanUse_BrainCrusher, (uint8_t *param_1)) {
     uint32_t a;
     uint32_t cardPtr;
     uint32_t value;

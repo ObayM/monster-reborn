@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a 16-bit code against a card/side table entry and returns a flag bit */
-GAME_FN(0x57c100, CDECLCALL, uint32_t, sub_57c100, (uint32_t arg1, uint32_t arg2)) {
+GAME_FN(0x57c100, CDECLCALL, uint32_t, Target_JamDefender, (uint32_t arg1, uint32_t arg2)) {
     uint32_t lo = arg2 & 0xff;
     uint32_t hi = (arg2 >> 8) & 0xff;
 

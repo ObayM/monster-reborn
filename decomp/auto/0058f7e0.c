@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x58f7e0, CDECLCALL, uint32_t, sub_58f7e0, (uint8_t *base)) {
-    if (CALL(sub_583470, base, 0, 0) != 0) {
+    if (CALL(Effect_TargetIsThere, base, 0, 0) != 0) {
         uint32_t v = CALL(Effect_GetTarget, base, 0);
         uint32_t lo = v & 0xff;
         uint32_t hi = (v >> 8) & 0xff;

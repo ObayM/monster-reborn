@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a flag on an object and may invoke Deck_DiscardTop with a derived 1-bit argument */
-GAME_FN(0x585e40, CDECLCALL, uint32_t, sub_585e40, (uint8_t *obj)) {
+GAME_FN(0x585e40, CDECLCALL, uint32_t, Run_NeedleWorm, (uint8_t *obj)) {
     uint32_t result = (uint32_t)obj;
 
     if ((obj[4] & 4) == 0) {

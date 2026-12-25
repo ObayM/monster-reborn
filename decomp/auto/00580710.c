@@ -7,7 +7,7 @@ typedef struct CardCheckInput_580710 {
 } CardCheckInput_580710;
 _Static_assert(offsetof(CardCheckInput_580710, id) == 0 && offsetof(CardCheckInput_580710, flag) == 2, "CardCheckInput_580710");
 
-GAME_FN(0x580710, CDECLCALL, uint32_t, sub_580710, (CardCheckInput_580710 *input)) {
+GAME_FN(0x580710, CDECLCALL, uint32_t, CanUse_MonsterReborn, (CardCheckInput_580710 *input)) {
     uint32_t mode = input->flag & 1;
     uint32_t cardId;
     int32_t result;

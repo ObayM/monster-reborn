@@ -14,8 +14,7 @@ static void AdvanceW8e_57ce80(void)
     GAME_VAR(uint16_t, Ask_TargetStep) = (uint16_t)v;
 }
 
-/* state machine for card activation/battle handling */
-GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, uint32_t param_2))
+GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint32_t param_2))
 {
     uint32_t state = ((uint32_t)GAME_VAR(uint16_t, Ask_CostStep) >> 8) & 0xffu;
 
@@ -23,7 +22,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
         if ((param_1[1] & 0x3000u) == 0x1000u) {
             GAME_VAR(uint16_t, Dialog_Answer) = 1;
         } else {
-            uint32_t r = CALL(CheckState_583240, param_1, param_2, 0);
+            uint32_t r = CALL(CanUse_SkullLair, param_1, param_2, 0);
             if (r == 2) {
                 uint32_t side = (uint32_t)(param_1[1] & 1u);
                 uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u) >> side) & 1u;

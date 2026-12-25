@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a per-unit flag/status word and advances a global 2-byte state machine */
-GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420, (uint32_t param_1)) {
+GAME_FN(0x57d420, CDECLCALL, int32_t, Cost_NeedleBall, (uint32_t param_1)) {
     uint16_t unit = *(const volatile uint16_t *)(param_1 + 2);
     uint32_t bit = (uint32_t)unit & 1u;
     uint32_t flags = ((uint32_t)*(volatile uint8_t *)Duel_Seats >> 1) & 3u;

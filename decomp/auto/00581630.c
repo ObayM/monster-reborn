@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans one selected table output entry and reports whether any value decodes to type 0x16 */
-GAME_FN(0x581630, CDECLCALL, uint32_t, sub_581630, (uint8_t *obj)) {
+GAME_FN(0x581630, CDECLCALL, uint32_t, CanUse_Graverobber, (uint8_t *obj)) {
     uint8_t *table8 = (uint8_t *)&GAME_VAR(uint8_t, Player_GraveCount);
     uint8_t *table16 = (uint8_t *)&GAME_VAR(uint16_t, Player_Grave);
 

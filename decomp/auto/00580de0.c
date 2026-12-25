@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans a flag-selected table of 4-byte entries; returns 1 if any entry's masked 12-bit field yields a value < 0x15 from Card_Type */
-GAME_FN(0x580de0, CDECLCALL, uint32_t, sub_580de0, (uint8_t *param)) {
+GAME_FN(0x580de0, CDECLCALL, uint32_t, CanUse_CheerfulCoffin, (uint8_t *param)) {
     uint32_t flag;
     uint32_t count;
     uint32_t i;

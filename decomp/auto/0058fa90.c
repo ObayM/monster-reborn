@@ -240,7 +240,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
 
     case 0x80: {
         uint32_t r;
-        r = CALL(sub_5829d0, (uint32_t)param_1, param_2, 0);
+        r = CALL(CanUse_ChosenOne, (uint32_t)param_1, param_2, 0);
         if (r != 0) {
             CALL(Dialog_SetText, 0x49);
             return 0x7F;

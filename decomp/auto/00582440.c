@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks player slot table entries against a zone/state field, returning 0 on mismatch */
-GAME_FN(0x582440, CDECLCALL, uint32_t, sub_582440, (uint8_t *param)) {
+GAME_FN(0x582440, CDECLCALL, uint32_t, CanUse_MonsterRecovery, (uint8_t *param)) {
     uint32_t side = param[2] & 1;
     if (CALL(Field_CountMonsters, side) == 0) {
         return 0;

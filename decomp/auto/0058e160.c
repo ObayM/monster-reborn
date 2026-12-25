@@ -8,14 +8,14 @@ GAME_FN(0x58e160, CDECLCALL, uint32_t, Event_Trigger, (uint8_t *base)) {
     uint8_t *argslot = (uint8_t *)guest_frame() + 0xc; /* original spills lo over its stack argument */
     *(uint32_t *)argslot = lo;
 
-    if (CALL(sub_583510, (uint32_t)base, lo, hi) == 0)
+    if (CALL(Effect_GetsPastBigShieldGardna, (uint32_t)base, lo, hi) == 0)
         return 0;
 
     uint32_t r1 = CALL(Player_ChangeFlag, (uint32_t)base[2] & 1, 0x12, 1);
     if (base[4] & 4)
         return r1 & 0xffff0000u;
 
-    if (CALL(sub_583470, (uint32_t)base, 0, 0) == 0)
+    if (CALL(Effect_TargetIsThere, (uint32_t)base, 0, 0) == 0)
         return 0;
 
     uint32_t side = (uint32_t)base[2] & 1;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether a card can be played/summoned (cost and limit checks), then calls the action routine at Effect_CanActivate */
-GAME_FN(0x57eac0, CDECLCALL, uint32_t, Card_TryPlay, (uint16_t *p2, uint16_t *p3)) {
+/* nothing forbids it, its price can be paid and its own condition holds */
+GAME_FN(0x57eac0, CDECLCALL, uint32_t, Effect_CanUse, (uint16_t *p2, uint16_t *p3)) {
     uint32_t v = p2[1];
     uint32_t side = ((v >> 14) & 1) ^ (v & 1);
     uint32_t flag = (((v & 0xff) & 0x3e) == 0x16) ? 1 : 0;
@@ -36,7 +36,7 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Card_TryPlay, (uint16_t *p2, uint16_t *p3
         if (a < b) return 0;
     }
     {
-        int32_t cost = (int32_t)CALL(Card_GetValue, side, (uint32_t)p2[0]);
+        int32_t cost = (int32_t)CALL(Card_LifeCost, side, (uint32_t)p2[0]);
         if (flag) {
             int32_t m = (int32_t)CALL(Field_CountActiveBoth, 0x436);
             cost = cost + m * 500;

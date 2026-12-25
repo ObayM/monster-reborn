@@ -10,8 +10,7 @@ typedef struct Obj584500 {
 _Static_assert(offsetof(Obj584500, bits) == 2 && offsetof(Obj584500, flags) == 4 &&
                offsetof(Obj584500, field08) == 8, "Obj584500");
 
-/* validates an object against its bitmask table and card data, posting an event on success */
-GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
+GAME_FN(0x584500, CDECLCALL, uint32_t, Run_Equip, (Obj584500 *obj)) {
     uint16_t w2 = obj->bits;
     uint32_t b = ((uint32_t)w2 >> 1) & 0x1f;
     uint32_t bit0 = (uint32_t)w2 & 1;
@@ -22,11 +21,11 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         return 0;
 
     slot = (uint32_t)(uintptr_t)obj;
-    if (CALL(sub_583470, obj, 0, &slot) == 0) {
+    if (CALL(Effect_TargetIsThere, obj, 0, &slot) == 0) {
         FIELD(uint8_t, obj, 0x04) |= 8;
         return 0;
     }
-    if (CALL(Pair_Check, obj, slot) == 0) {
+    if (CALL(Target_Equip, obj, slot) == 0) {
         FIELD(uint8_t, obj, 0x04) |= 8;
         return 0;
     }

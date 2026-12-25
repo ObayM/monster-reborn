@@ -13,7 +13,7 @@ GAME_FN(0x58D970, CDECLCALL, uint32_t, sub_58d970, (uint8_t *base)) {
         if ((base[0x04] & 0x04u) != 0) {
             return 0;
         }
-        if (CALL(sub_583470, base, 0, 0) == 0) {
+        if (CALL(Effect_TargetIsThere, base, 0, 0) == 0) {
             return 0;
         }
 

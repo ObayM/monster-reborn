@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* does the owner have more than 1000 life points */
-GAME_FN(0x582990, CDECLCALL, uint32_t, Check_582990, (uint8_t *card))
+GAME_FN(0x582990, CDECLCALL, uint32_t, CanUse_RevivalJam, (uint8_t *card))
 {
     uint32_t place = FIELD(uint16_t, card, 2);
     if ((place & 0xfc0) != 0x540) return 0;

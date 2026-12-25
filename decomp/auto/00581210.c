@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks whether a card/state can be used based on its fields, card ID, and per-side slot state. */
-GAME_FN(0x581210, CDECLCALL, uint32_t, Card_CanUse_581210,
+GAME_FN(0x581210, CDECLCALL, uint32_t, CanUse_MirrorForce,
         (uint8_t *state, uint32_t unused, uint32_t arg3))
 {
     uint16_t wordFlags;

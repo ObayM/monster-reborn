@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a candidate key against an object's state and returns a derived code */
-GAME_FN(0x57bca0, CDECLCALL, uint32_t, sub_57bca0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57bca0, CDECLCALL, uint32_t, Target_Shift, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t hi = (param_2 >> 8) & 0xff;
     uint32_t lo = param_2 & 0xff;
     if (hi > 4) {

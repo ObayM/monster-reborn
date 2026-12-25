@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a flag and a global, then configures a parameter with a shifted value */
-GAME_FN(0x586850, CDECLCALL, uint16_t, sub_586850, (uint8_t *param)) {
+GAME_FN(0x586850, CDECLCALL, uint16_t, Run_HarpiesFeatherDuster, (uint8_t *param)) {
     uint32_t shift;
     uint32_t value;
 

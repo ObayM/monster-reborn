@@ -15,7 +15,7 @@ GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
     if (CALL(Field_FindFreeSpellZone, bit) == 0xffffffffu)
         return 0;
 
-    if (CALL(sub_583470, card, 0, &self) == 0)
+    if (CALL(Effect_TargetIsThere, card, 0, &self) == 0)
         return 0;
 
     lo = (uint32_t)(uintptr_t)self & 0xff;

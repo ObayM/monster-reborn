@@ -7,7 +7,7 @@ static uint16_t AdvancePhaseState_57c6e0(uint16_t state) {
     return (uint16_t)(high ^ ((uint32_t)state & 0x00ffu));
 }
 
-GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
+GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
     uint16_t flags = param_1[1];
     if ((flags & 0x3000) != 0x2000) {
         return 1;

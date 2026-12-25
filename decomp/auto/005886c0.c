@@ -12,8 +12,7 @@ _Static_assert(offsetof(State_5886c0, w0) == 0 && offsetof(State_5886c0, b2) == 
                offsetof(State_5886c0, flags) == 4 && offsetof(State_5886c0, w6) == 6 &&
                offsetof(State_5886c0, w8) == 8, "State_5886c0");
 
-/* Dispatches the current input/state mode and updates the shared mode word. */
-GAME_FN(0x5886c0, CDECLCALL, uint16_t, sub_5886c0, (State_5886c0 *p, uint32_t arg2)) {
+GAME_FN(0x5886c0, CDECLCALL, uint16_t, Run_MonsterReborn, (State_5886c0 *p, uint32_t arg2)) {
     State_5886c0 *self = p;
     uint32_t v;
 

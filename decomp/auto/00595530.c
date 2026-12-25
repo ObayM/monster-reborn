@@ -28,7 +28,7 @@ GAME_FN(0x595530, CDECLCALL, uint32_t, sub_595530, (uint32_t param_1, uint32_t p
             GAME_VAR(uint16_t, Ask_TargetStep) &= 0xff00;
         }
     } else {
-        uint32_t r = CALL(sub_582590, param_1, param_2, 0);
+        uint32_t r = CALL(CanUse_Shift, param_1, param_2, 0);
         uint32_t r_is2 = (r == 2) ? 1 : 0;
         uint16_t w2 = *(uint16_t *)((uint8_t *)param_1 + 2);
         uint32_t flag = 0;

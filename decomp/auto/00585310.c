@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Posts two encoded events derived from the 16-bit value at p+2. */
-GAME_FN(0x585310, CDECLCALL, uint64_t, Event_PostEncodedPair, (const uint8_t *p)) {
+GAME_FN(0x585310, CDECLCALL, uint64_t, Run_LegendaryKnights, (const uint8_t *p)) {
     uint32_t w = (uint32_t)*(const uint16_t *)(p + 2);
 
     uint32_t a1 = (w << 15) | 0x94u;

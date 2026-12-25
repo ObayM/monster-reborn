@@ -48,7 +48,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
             return 0;
         }
         iVar3 = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
-        iVar4 = CALL(sub_57b3b0, param_1,
+        iVar4 = CALL(Target_TailorOfTheFickle, param_1,
                            ((uint32_t)(uint8_t)GAME_VAR(uint32_t, Cursor_Player)) |
                            ((iVar3 & 0xffu) << 8));
         break;

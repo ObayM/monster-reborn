@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks state bits on an object and calls one of two handlers, returning only the upper half of EAX */
-GAME_FN(0x585970, CDECLCALL, uint32_t, sub_585970, (uint32_t param_1)) {
+GAME_FN(0x585970, CDECLCALL, uint32_t, Run_TheImmortalOfThunder, (uint32_t param_1)) {
     uint32_t eax;
 
     if ((FIELD(uint8_t, (void *)param_1, 4) & 4) != 0) {

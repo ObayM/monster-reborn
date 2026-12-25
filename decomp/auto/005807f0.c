@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card/selection is valid on the current side using several game state queries */
-GAME_FN(0x5807f0, CDECLCALL, uint32_t, sub_5807f0, (uint8_t *param_1)) {
+GAME_FN(0x5807f0, CDECLCALL, uint32_t, CanUse_BanishFromGrave, (uint8_t *param_1)) {
     if (CALL(Player_CanBanishGrave, param_1[2] & 1) == 0)
         return 0;
 

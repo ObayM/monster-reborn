@@ -80,7 +80,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
                             (uint16_t)((FIELD(uint32_t, pkt, 0x02) & 0xc37fu) |
                                        0x340u);
 
-                        if (CALL(Card_TryPlay, (uint32_t)pkt, 0) != 0) {
+                        if (CALL(Effect_CanUse, (uint32_t)pkt, 0) != 0) {
                             uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
                             GAME_VAR(uint16_t, Duel_PhaseStep) =
                                 (uint16_t)(((uint32_t)old & 0xff0au) | 0x0au);

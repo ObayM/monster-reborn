@@ -49,7 +49,7 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, sub_58a2c0, (uint8_t *param)) {
         break;
     case 0x80: {
         uint32_t slot = (uint32_t)param;
-        if ((int32_t)CALL(sub_583470, (uint32_t)param, 0, (uint32_t)&slot) != 0) {
+        if ((int32_t)CALL(Effect_TargetIsThere, (uint32_t)param, 0, (uint32_t)&slot) != 0) {
             CALL(Place_DestroyBy, (uint32_t)param, slot & 0xff, (slot >> 8) & 0xff);
         }
         return 0x7f;

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x584cb0, CDECLCALL, uint32_t, sub_584cb0, (uint32_t p)) {
+GAME_FN(0x584cb0, CDECLCALL, uint32_t, Run_Raigeki, (uint32_t p)) {
     if ((FIELD(uint8_t, p, 4) & 4u) != 0) {
         return p & 0xffff0000u;
     }

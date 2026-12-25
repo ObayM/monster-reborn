@@ -13,8 +13,7 @@ struct CardInfo {
 _Static_assert(offsetof(CardInfo, id) == 0 && offsetof(CardInfo, flags04) == 4 &&
                offsetof(CardInfo, flags06) == 6, "CardInfo");
 
-/* prepares/updates something for a card (side effect only; returns 0 in the low word) */
-GAME_FN(0x584d00, CDECLCALL, uint16_t, sub_584d00, (CardInfo *p)) {
+GAME_FN(0x584d00, CDECLCALL, uint16_t, Run_GainLife, (CardInfo *p)) {
     uint32_t eax;
     uint32_t bit = (uint32_t)(p->flags06 & 1);
 

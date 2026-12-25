@@ -10,7 +10,7 @@ _Static_assert(offsetof(Cmd_585730, id) == 0 &&
                offsetof(Cmd_585730, flags) == 2 &&
                offsetof(Cmd_585730, attr) == 4, "Cmd_585730");
 
-GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
+GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
     uint32_t state;
     uint32_t idx;
 

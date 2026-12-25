@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* looks up one bit in a table indexed by bits 0..5 of the word at param1+2, unless param3 is nonzero */
-GAME_FN(0x580050, CDECLCALL, uint32_t, sub_580050, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x580050, CDECLCALL, uint32_t, CanUse_OncePerTurn, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     if (param3 != 0) {
         return 0;
     }

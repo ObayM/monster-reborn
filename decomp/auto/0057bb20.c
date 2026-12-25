@@ -6,8 +6,7 @@ typedef struct UnitSel_57bb20 {
 } UnitSel_57bb20;
 _Static_assert(offsetof(UnitSel_57bb20, id) == 0 && offsetof(UnitSel_57bb20, flags) == 2, "UnitSel_57bb20");
 
-/* validates a side/index pair against a global placement table and the selection's flags */
-GAME_FN(0x57bb20, CDECLCALL, uint32_t, UnitSel_Check, (UnitSel_57bb20 *sel, uint32_t param)) {
+GAME_FN(0x57bb20, CDECLCALL, uint32_t, Target_MonsterRecovery, (UnitSel_57bb20 *sel, uint32_t param)) {
     uint32_t side = param & 0xffu;
     uint32_t idx = (param >> 8) & 0xffu;
     uint32_t parity = param & 1u;

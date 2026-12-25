@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a bitmask from card lookups and reports it via Field_DestroyBy; always returns 0 */
-GAME_FN(0x586040, CDECLCALL, uint16_t, Card_BuildMask, (uint8_t *obj)) {
+GAME_FN(0x586040, CDECLCALL, uint16_t, Run_TigerDragon, (uint8_t *obj)) {
     uint16_t flags = FIELD(uint16_t, obj, 4);
     if ((flags & 4) == 0) {
         uint32_t acc = 0;
@@ -9,7 +8,7 @@ GAME_FN(0x586040, CDECLCALL, uint16_t, Card_BuildMask, (uint8_t *obj)) {
             int32_t i = 0;
             uint32_t out;
             do {
-                if (CALL(sub_583470, obj, i, &out) != 0) {
+                if (CALL(Effect_TargetIsThere, obj, i, &out) != 0) {
                     uint32_t lo = out & 0xff;
                     uint32_t hi = (out >> 8) & 0xff;
                     if (CALL(Effect_IsTarget, (uint16_t *)obj, lo, hi) != 0) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* validates an encoded ID and checks a nonzero flag in the per-side table */
-GAME_FN(0x57a820, CDECLCALL, uint32_t, sub_57a820, (const uint16_t *param_1, uint32_t param_2)) {
+/* what Dark Hole hits, protection from being chosen doesn't help */
+GAME_FN(0x57a820, CDECLCALL, uint32_t, Target_AllMonsters, (const uint16_t *param_1, uint32_t param_2)) {
     uint32_t side = (param_2 >> 8) & 0xffu;
     uint32_t low = param_2 & 0xffu;
     uint32_t packed;

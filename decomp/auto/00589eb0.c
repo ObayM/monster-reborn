@@ -71,7 +71,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
         return 126;
 
     case 128:
-        v = CALL(sub_581600, (uint32_t)(uintptr_t)param_1, param_2, 0u);
+        v = CALL(CanUse_PainfulChoice, (uint32_t)(uintptr_t)param_1, param_2, 0u);
         if (v != 0u) {
             bit = FIELD(uint8_t, param_1, 2) & 1u;
             t = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a card/attribute combination against several table lookups and global state, returning 1 or 0 */
-GAME_FN(0x57f360, CDECLCALL, uint32_t, sub_57f360, (volatile uint16_t *param_1, uint32_t param_2, uint32_t param_3)) {
+/* Red-Eyes B. Dragon and Zoa with Metalmorph on them */
+GAME_FN(0x57f360, CDECLCALL, uint32_t, CanUse_TurnToMetal, (volatile uint16_t *param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t w;
     uint32_t bit0;
     uint32_t sel;

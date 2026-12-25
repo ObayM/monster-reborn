@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks per-side indexed flags and toggles state via game helpers */
-GAME_FN(0x589480, CDECLCALL, uint32_t, sub_589480, (uint8_t *param_1)) {
+GAME_FN(0x589480, CDECLCALL, uint32_t, Run_PeekAtFaceDown, (uint8_t *param_1)) {
     if ((FIELD(uint8_t, param_1, 4) & 4) != 0) {
         return (uint32_t)(uintptr_t)param_1 & 0xFFFF0000u;
     }
@@ -30,7 +29,7 @@ GAME_FN(0x589480, CDECLCALL, uint32_t, sub_589480, (uint8_t *param_1)) {
                  && ((*(const uint32_t *)(uintptr_t)(0x00A55D74u + baseOff) & 0xFFFu) != 0u)
                  && ((*(const uint8_t *)(uintptr_t)(0x00A55D7Au + baseOff) & 2u) == 0u) ) {
                 *elem = 1;
-                CALL(sub_575160, side, idx, 1u);
+                CALL(Place_Reveal, side, idx, 1u);
                 CALL(Event_Post, (side != 0u) ? 0x80F1u : 0x00F1u, 0x0Fu, 0u, 0u);
             }
             off += 0x90u;
@@ -58,7 +57,7 @@ GAME_FN(0x589480, CDECLCALL, uint32_t, sub_589480, (uint8_t *param_1)) {
         int32_t *elem = &tmp[side * 11u + 10u];
         do {
             if (*elem != 0) {
-                CALL(sub_575160, side, (uint32_t)i, 0u);
+                CALL(Place_Reveal, side, (uint32_t)i, 0u);
             }
             i--;
             elem--;

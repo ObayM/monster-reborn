@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-/* looks up a 12-bit table entry for a field and triggers the corresponding game event/flag update */
-GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
+GAME_FN(0x5859e0, CDECLCALL, uint16_t, Run_DestroySpell, (uint32_t base)) {
     if ((*(uint8_t *)(base + 4) & 4) != 0)
         return 0;
 
     uint32_t out = base;
-    if (CALL(sub_583470, base, 0, &out) == 0)
+    if (CALL(Effect_TargetIsThere, base, 0, &out) == 0)
         return 0;
 
     uint32_t lo = out & 0xff;
@@ -26,7 +25,7 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
         return 0;
     }
 
-    CALL(sub_575160, lo, hi, 1);
+    CALL(Place_Reveal, lo, hi, 1);
     CALL(Event_ShowFlip, lo, val);
     CALL(Event_Post, (lo != 0) ? 0x80f1 : 0x00f1, 0xf, 0, 0);
     uint32_t r = CALL(Card_Type, val);
@@ -34,6 +33,6 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
         CALL(Place_DestroyBy, base, lo, hi);
         return 0;
     }
-    CALL(sub_575160, lo, hi, 0);
+    CALL(Place_Reveal, lo, hi, 0);
     return 0;
 }

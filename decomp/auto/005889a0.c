@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a device/state descriptor and posts hardware events when the global state is 0x7f */
-GAME_FN(0x5889a0, CDECLCALL, uint16_t, sub_5889a0, (uint8_t *param)) {
+GAME_FN(0x5889a0, CDECLCALL, uint16_t, Run_InexperiencedSpy, (uint8_t *param)) {
     if (param[4] & 4)
         return 0;
     uint16_t w2 = *(const uint16_t *)(param + 2);

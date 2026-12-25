@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a card/field's flags, table data, side ownership, and ID-dependent value thresholds. */
-GAME_FN(0x5804f0, CDECLCALL, uint32_t, sub_5804f0, (uint8_t *p))
+GAME_FN(0x5804f0, CDECLCALL, uint32_t, CanUse_TrapHole, (uint8_t *p))
 {
     uint32_t w10 = FIELD(uint16_t, p, 0x10);
     uint32_t idx = (w10 >> 9) & 0xf;

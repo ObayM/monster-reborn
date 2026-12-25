@@ -23,5 +23,5 @@ GAME_FN(0x56fc50, CDECLCALL, uint32_t, Place_EquipFits, (uint32_t param_1, uint3
     if ((uint16_t)r != 5u) {
         return CALL(Equip_FitsMonster, (void *)local, w);
     }
-    return CALL(sub_57a4b0, (void *)local, w);
+    return CALL(Target_FreeRelinquished, (void *)local, w);
 }

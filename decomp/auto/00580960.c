@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card pair satisfies a duel/activation condition */
-GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, uint8_t *param2, uint32_t param3))
+GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (uint8_t *param1, uint8_t *param2, uint32_t param3))
 {
     uint16_t p2flags;
     uint16_t id;

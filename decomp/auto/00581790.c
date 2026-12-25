@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a card-related structure against its type code, id and a couple of bitfields */
-GAME_FN(0x581790, CDECLCALL, uint32_t, sub_581790, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x581790, CDECLCALL, uint32_t, CanUse_WhenCardLost, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
     uint32_t flags = *(uint32_t *)(param_1 + 0x10);
     (void)param_2;
     if (param_3 != 0) {

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a player flag and scans a per-flag table, calling 0x591d10 on each entry until one matches */
-GAME_FN(0x580600, CDECLCALL, uint32_t, sub_580600, (uint32_t param_1)) {
+GAME_FN(0x580600, CDECLCALL, uint32_t, CanUse_Polymerization, (uint32_t param_1)) {
     uint16_t flags;
     uint32_t flag;
     volatile uint16_t *count_word;

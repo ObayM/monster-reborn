@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns a status bit for an entry selected by fields of param1 */
-GAME_FN(0x57ff50, CDECLCALL, uint32_t, sub_57ff50, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x57ff50, CDECLCALL, uint32_t, CanUse_Relinquished, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
     uint32_t raw = FIELD(uint16_t, param1, 2);
     uint32_t selector = raw & 1u;
     uint32_t index = (raw >> 1) & 0x1fu;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a per-state table and card id to see if the condition matching the encoded state byte param_2 holds for card *param_1 */
-GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0, (uint16_t *param_1, uint32_t param_2)) {
+/* Warrior Elimination, Eternal Rest and the others against one type */
+GAME_FN(0x57aaa0, CDECLCALL, uint32_t, Target_KindToDestroy, (uint16_t *param_1, uint32_t param_2)) {
     uint16_t card = *param_1;
     uint32_t lo = param_2 & 0xff;
     uint32_t hi = (param_2 >> 8) & 0xff;

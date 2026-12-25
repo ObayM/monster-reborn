@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates flags/state entries against several lookup tables and returns 0, 1, or 2 */
-GAME_FN(0x57fb70, CDECLCALL, uint32_t, sub_57fb70, (uint8_t *p)) {
+GAME_FN(0x57fb70, CDECLCALL, uint32_t, CanUse_LevelUp, (uint8_t *p)) {
     uint32_t flags = FIELD(uint16_t, p, 0x2);
 
     if ((flags & 0x3000) != 0x1000) {

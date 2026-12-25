@@ -241,7 +241,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
     }
 
     case 0x80: {
-        int32_t r = (int32_t)CALL(sub_580600,
+        int32_t r = (int32_t)CALL(CanUse_Polymerization,
                                         (uint32_t)(uintptr_t)param_1,
                                         param_2, 0u);
         if (r == 0)

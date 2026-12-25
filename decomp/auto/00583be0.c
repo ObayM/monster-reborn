@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* destroys every monster that's face up and of kind 1, then every face-up card 0x148 */
-GAME_FN(0x583be0, CDECLCALL, uint16_t, Effect_583be0, (uint8_t *card))
+GAME_FN(0x583be0, CDECLCALL, uint16_t, Run_DragonPiper, (uint8_t *card))
 {
     if (card[4] & 4) return 0;
     switch (GAME_VAR(uint8_t, Ask_RunStep)) {

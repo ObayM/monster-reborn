@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a card/unit state table entry and card id; returns 1 when valid */
-GAME_FN(0x57b730, CDECLCALL, uint32_t, sub_57b730, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57b730, CDECLCALL, uint32_t, Target_Multiply, (uint32_t param_1, uint32_t param_2)) {
     uint32_t hi = (param_2 >> 8) & 0xff;
     uint32_t lo = param_2 & 0xff;
     uint32_t sel = (uint32_t)*(uint8_t *)(param_1 + 2) & 1;

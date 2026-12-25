@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether a card slot can be used/summoned; returns 1 if allowed, 0 otherwise (and may emit a message code) */
-GAME_FN(0x57e880, CDECLCALL, uint32_t, Card_CheckUsable, (uint16_t *p, uint16_t *q)) {
+/* by spell speed and phase */
+GAME_FN(0x57e880, CDECLCALL, uint32_t, Effect_IsRightTime, (uint16_t *p, uint16_t *q)) {
     uint32_t w1 = p[1];
     uint32_t esi = ((w1 >> 14) & 1) ^ (w1 & 1);
     int32_t a, b;
@@ -13,7 +13,7 @@ GAME_FN(0x57e880, CDECLCALL, uint32_t, Card_CheckUsable, (uint16_t *p, uint16_t 
         if (a < b) return 0;
         a = (int32_t)CALL(Card_SpellSpeed, (uint32_t)p[0]);
         if (a < 2) return 0;
-        if (CALL(CheckEntry_57ea00, w1 & 1, (w1 >> 1) & 0x1f) != 0) return 0;
+        if (CALL(Place_IsInChain, w1 & 1, (w1 >> 1) & 0x1f) != 0) return 0;
         goto lab_9a5;
     }
 

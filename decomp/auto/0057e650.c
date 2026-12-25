@@ -38,9 +38,9 @@ GAME_FN(0x57e650, CDECLCALL, uint32_t, Effect_CanUseSet, (uint16_t *p, uint32_t 
         }
     }
     if ((GAME_VAR(uint32_t, Trigger_State) & 0x7f00) == 0) {
-        r = CALL(Card_CheckUsable, (uint32_t)p, arg2);
+        r = CALL(Effect_IsRightTime, (uint32_t)p, arg2);
         if (r == 0) return 0;
-        r = CALL(Card_TryPlay, (uint32_t)p, arg2);
+        r = CALL(Effect_CanUse, (uint32_t)p, arg2);
         if (r == 0) return 0;
         return 1;
     } else {
@@ -53,8 +53,8 @@ GAME_FN(0x57e650, CDECLCALL, uint32_t, Effect_CanUseSet, (uint16_t *p, uint32_t 
             p[8] = GAME_VAR(uint16_t, src);
             d = GAME_VAR(uint32_t, src);
             p[9] = (uint16_t)(d >> 16);
-            if (CALL(Card_CheckUsable, (uint32_t)p, arg2) != 0) {
-                if (CALL(Card_TryPlay, (uint32_t)p, arg2) != 0) return 1;
+            if (CALL(Effect_IsRightTime, (uint32_t)p, arg2) != 0) {
+                if (CALL(Effect_CanUse, (uint32_t)p, arg2) != 0) return 1;
             }
             i++;
             src += 4;

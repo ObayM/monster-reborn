@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a descriptor and rule-table entry, then returns 2 if the helper lookup succeeds, else 0 */
-GAME_FN(0x582790, CDECLCALL, uint32_t, sub_582790, (uint8_t *desc, uint32_t unused, uint32_t third)) {
+GAME_FN(0x582790, CDECLCALL, uint32_t, CanUse_ShadowOfEyes, (uint8_t *desc, uint32_t unused, uint32_t third)) {
     uint16_t sel;
     uint16_t kind;
     uint16_t ctrl;

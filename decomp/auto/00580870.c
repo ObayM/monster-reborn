@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card can be played under the current global state */
-GAME_FN(0x580870, CDECLCALL, uint32_t, Card_CheckPlayable_580870,
+GAME_FN(0x580870, CDECLCALL, uint32_t, CanUse_UltimateOffering,
         (uint32_t card, uint32_t unused, uint32_t flag)) {
     uint16_t field;
     uint16_t state;

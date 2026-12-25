@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns a 16-bit status code (0, 0x7e or 0x80) based on global mode flags */
-GAME_FN(0x585b10, CDECLCALL, uint16_t, sub_585b10, (uint32_t param_1)) {
+GAME_FN(0x585b10, CDECLCALL, uint16_t, Run_YadoKaru, (uint32_t param_1)) {
     uint32_t bit;
     uint32_t v;
 

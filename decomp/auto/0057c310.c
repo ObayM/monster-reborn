@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks an indexed table entry and compares a packed field against param_2 fields */
-GAME_FN(0x57c310, CDECLCALL, uint32_t, sub_57c310, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57c310, CDECLCALL, uint32_t, Target_BaitDoll, (uint32_t param_1, uint32_t param_2)) {
     uint32_t esi = (param_2 >> 8) & 0xff;
     uint32_t edi = param_2 & 0xff;
     uint32_t idx, val, w;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a 16-bit entry against a signature table and optionally returns its decoded nibble pair */
-GAME_FN(0x583470, CDECLCALL, int32_t, sub_583470, (uint8_t *base, int32_t index, uint32_t *out)) {
+/* also gives the place of target number index */
+GAME_FN(0x583470, CDECLCALL, int32_t, Effect_TargetIsThere, (uint8_t *base, int32_t index, uint32_t *out)) {
     uint32_t off = 6u + (uint32_t)index * 2u;
     uint16_t w = FIELD(uint16_t, base, off);
     uint8_t low = (uint8_t)w;

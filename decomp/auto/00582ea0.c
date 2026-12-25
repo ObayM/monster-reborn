@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a per-variant flag byte indexed by bit 0 of the byte at param+2; returns byte >= 2. */
-GAME_FN(0x582EA0, CDECLCALL, uint32_t, sub_582ea0, (uint8_t *param_1)) {
+GAME_FN(0x582EA0, CDECLCALL, uint32_t, CanUse_FireSorcerer, (uint8_t *param_1)) {
     uint32_t a = *(uint8_t *)(param_1 + 2) & 1u;
     uint32_t ecx = a;
 

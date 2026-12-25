@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* tests a table flag and returns an inverted status bit */
-GAME_FN(0x57ac40, CDECLCALL, uint32_t, sub_57ac40, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57ac40, CDECLCALL, uint32_t, Target_TigerDragon, (uint32_t param_1, uint32_t param_2)) {
     uint32_t v = (param_2 >> 8) & 0xffu;
     if (v < 5u || v > 10u) {
         return 0;

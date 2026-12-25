@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks slot/selection validity for a card entry before building its selection */
-GAME_FN(0x581fc0, CDECLCALL, uint32_t, Selection_CheckSlot, (uint8_t *entry)) {
+GAME_FN(0x581fc0, CDECLCALL, uint32_t, CanUse_DarkMagicCurtain, (uint8_t *entry)) {
     uint32_t slot = entry[2] & 1;
 
     if (CALL(Field_CountFreeZones, slot) == 0)

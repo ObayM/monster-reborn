@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
+GAME_FN(0x5865c0, CDECLCALL, uint16_t, Run_CrushCard, (uint8_t *p)) {
     uint32_t w = (uint32_t)(*(uint16_t *)(p + 2));
     uint32_t esi = 1u - (w & 1u);
     if (*(uint8_t *)(p + 4) & 4u) {
@@ -62,13 +62,13 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
                 uint32_t p1 = ((ww & 1u) << 15) | 8u;
                 CALL(Event_Post, p1, esi, i << 8, 0u);
                 if (b2 == 0) {
-                    CALL(sub_575160, esi, i, 1u);
+                    CALL(Place_Reveal, esi, i, 1u);
                     CALL(Event_ShowFlip, esi, entry);
                     uint32_t ev = (esi ? 0x8000u : 0u) | 0xf1u;
                     CALL(Event_Post, ev, 0x1eu, 0u, 0u);
                     uint32_t v = CALL(Card_Attack, entry);
                     if ((uint16_t)v < 0x5dcu) {
-                        CALL(sub_575160, esi, i, 0u);
+                        CALL(Place_Reveal, esi, i, 0u);
                     } else {
                         CALL(Place_DestroyBy, (uint32_t)p, esi, i);
                     }

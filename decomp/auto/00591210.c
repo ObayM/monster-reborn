@@ -23,7 +23,7 @@ GAME_FN(0x591210, CDECLCALL, uint16_t, sub_591210, (EventSource_591210 *src)) {
     if ((src->flags & 4) != 0) {
         return 0;
     }
-    if (CALL(sub_583470, src, 0, 0) == 0) {
+    if (CALL(Effect_TargetIsThere, src, 0, 0) == 0) {
         return 0;
     }
 

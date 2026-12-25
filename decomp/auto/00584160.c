@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-/* processes a packed value from sub_583470 via a table lookup, driving game calls; always returns 0 */
-GAME_FN(0x584160, CDECLCALL, uint16_t, sub_584160, (uint8_t *base)) {
+GAME_FN(0x584160, CDECLCALL, uint16_t, Run_DestroyTrap, (uint8_t *base)) {
     if ((FIELD(uint8_t, base, 4) & 4) != 0)
         return 0;
 
     uint32_t out = (uint32_t)base;
-    if (CALL(sub_583470, base, 0, &out) == 0)
+    if (CALL(Effect_TargetIsThere, base, 0, &out) == 0)
         return 0;
 
     uint32_t low = out & 0xff;
@@ -25,7 +24,7 @@ GAME_FN(0x584160, CDECLCALL, uint16_t, sub_584160, (uint8_t *base)) {
         return 0;
     }
 
-    CALL(sub_575160, low, high, 1);
+    CALL(Place_Reveal, low, high, 1);
     CALL(Event_ShowFlip, low, val);
     CALL(Event_Post, low != 0 ? 0x80f1u : 0xf1u, 0xf, 0, 0);
 
@@ -34,6 +33,6 @@ GAME_FN(0x584160, CDECLCALL, uint16_t, sub_584160, (uint8_t *base)) {
         CALL(Place_DestroyBy, base, low, high);
         return 0;
     }
-    CALL(sub_575160, low, high, 0);
+    CALL(Place_Reveal, low, high, 0);
     return 0;
 }

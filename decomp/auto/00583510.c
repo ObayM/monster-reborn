@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a card play against the board state and, on success, updates it and posts an event */
-GAME_FN(0x583510, CDECLCALL, uint32_t, sub_583510, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x583510, CDECLCALL, uint32_t, Effect_GetsPastBigShieldGardna, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t sel = param_2 & 1;
     uint32_t off = sel * 0xd44u + param_3 * 0x90u;
     uint32_t card = *(uint32_t *)(Place_Card + off);

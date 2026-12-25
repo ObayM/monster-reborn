@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a tile/event record and posts a flag when the matching slot is found */
-GAME_FN(0x57ccc0, CDECLCALL, uint32_t, sub_57ccc0, (uint8_t *param)) {
+GAME_FN(0x57ccc0, CDECLCALL, uint32_t, Cost_ParasiteParacide, (uint8_t *param)) {
     uint32_t flags = FIELD(uint16_t, param, 2);
 
     if ((flags & 0x3000u) == 0x2000u) {

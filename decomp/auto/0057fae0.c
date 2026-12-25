@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* classify a card/entity against a side/index table and a helper lookup */
-GAME_FN(0x57fae0, CDECLCALL, uint32_t, sub_57fae0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x57fae0, CDECLCALL, uint32_t, CanUse_KunaiWithChain, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     const uint8_t *p = (const uint8_t *)param_1;
     uint32_t uVar2, uVar3, side, off;
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks an indexed table flag and record fields for a given sub-index. */
-GAME_FN(0x57bd90, CDECLCALL, uint32_t, sub_57bd90, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57bd90, CDECLCALL, uint32_t, Target_MatterTransporter, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t high = (param_2 >> 8) & 0xff;
     uint32_t table_word = *(const uint16_t *)(Place_Card + high * 0x90u + (param_2 & 1u) * 0xd44u);

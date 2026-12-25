@@ -21,7 +21,7 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, sub_58dcc0, (uint8_t *param)) {
     if ((r & 1) != 0 || (r & 2) == 0)
         return 0;
 
-    if (CALL(sub_583470, param, 0, 0) == 0)
+    if (CALL(Effect_TargetIsThere, param, 0, 0) == 0)
         return 0;
 
     v = CALL(Effect_GetTarget, param, 0);

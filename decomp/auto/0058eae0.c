@@ -39,9 +39,9 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
             uint32_t uVar4 = CALL(Card_FromKind, 0x4eau);
             r = CALL(Field_HasRoomForSpell, (uint32_t)(param_1[2] & 1), uVar4);
             if (r != 0) {
-                r = CALL(sub_583470, param_1, 0u, 0u);
+                r = CALL(Effect_TargetIsThere, param_1, 0u, 0u);
                 if (r != 0) {
-                    r = CALL(Pair_Check, param_1, uVar2);
+                    r = CALL(Target_Equip, param_1, uVar2);
                     if (r != 0)
                         return (r & 0xffff0000u) | 0x7fu;
                 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns a card-id-based value (1000, 500, 5000, ...) or a call result for some ids */
-GAME_FN(0x57c450, CDECLCALL, uint32_t, Card_GetValue, (uint32_t player, uint32_t idx)) {
+/* what using this card costs in life points */
+GAME_FN(0x57c450, CDECLCALL, uint32_t, Card_LifeCost, (uint32_t player, uint32_t idx)) {
     uint32_t id = CALL(Card_Kind, idx) & 0xffff;
     switch (id) {
     case 0x191:

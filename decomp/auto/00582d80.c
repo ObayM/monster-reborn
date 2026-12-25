@@ -8,7 +8,7 @@ struct Pair16 {
 };
 _Static_assert(offsetof(Pair16, w0) == 0 && offsetof(Pair16, w1) == 2, "Pair16");
 
-GAME_FN(0x582d80, CDECLCALL, uint32_t, sub_582d80, (const Pair16 *param_1, int32_t param_2)) {
+GAME_FN(0x582d80, CDECLCALL, uint32_t, CanUse_LadyPanther, (const Pair16 *param_1, int32_t param_2)) {
     uint16_t w1 = param_1->w1;
 
     if ((w1 & 0x3000u) == 0x2000u) {

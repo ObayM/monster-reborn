@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* Decodes a table entry and conditionally invokes Place_DestroyBy; returns zero in the low 16 bits. */
-GAME_FN(0x5885a0, CDECLCALL, uint16_t, sub_5885a0, (uint8_t *base)) {
+GAME_FN(0x5885a0, CDECLCALL, uint16_t, Run_RemoveTrap, (uint8_t *base)) {
     if ((base[4] & 4) != 0) {
         return 0;
     }
 
     uint8_t *obj = base;
     uint32_t *out = (uint32_t *)&base;   /* the looked-up value lands in the argument slot */
-    int32_t found = (int32_t)CALL(sub_583470, obj, 0, out);
+    int32_t found = (int32_t)CALL(Effect_TargetIsThere, obj, 0, out);
     if (found == 0) {
         return 0;
     }

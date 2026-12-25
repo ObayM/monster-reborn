@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns true when the mode's counter is above 0x1388, its flag is set, and both mode checks succeed */
-GAME_FN(0x57f8d0, CDECLCALL, int32_t, sub_57f8d0, (uint8_t *param)) {
+GAME_FN(0x57f8d0, CDECLCALL, int32_t, CanUse_CyberStein, (uint8_t *param)) {
     uint32_t mode = param[2] & 1;
     uint32_t offset = mode * 0xd44;
 

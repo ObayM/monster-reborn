@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks whether a card/side combination satisfies an attack/condition test */
-GAME_FN(0x57b860, CDECLCALL, uint32_t, sub_57b860, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57b860, CDECLCALL, uint32_t, Target_Makiu, (uint32_t param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t side = (param_2 >> 8) & 0xff;
     uint32_t bit = param_2 & 1;

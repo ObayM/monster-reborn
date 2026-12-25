@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* classifies a game state: returns 0/2/3 depending on slot table and flags */
-GAME_FN(0x583240, CDECLCALL, uint32_t, CheckState_583240, (uint32_t a1, uint32_t a2, uint32_t a3)) {
+GAME_FN(0x583240, CDECLCALL, uint32_t, CanUse_SkullLair, (uint32_t a1, uint32_t a2, uint32_t a3)) {
     uint8_t *p = (uint8_t *)a1;
     (void)a2;
     if (a3 != 0) {

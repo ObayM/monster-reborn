@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a flag word against global state and conditionally calls Place_Tribute */
-GAME_FN(0x57cc80, CDECLCALL, uint32_t, sub_57cc80, (uint32_t param)) {
+GAME_FN(0x57cc80, CDECLCALL, uint32_t, Cost_JigenBakudan, (uint32_t param)) {
     uint16_t value = *(uint16_t *)(param + 2);
     uint8_t flags = GAME_VAR(uint8_t, Duel_Phase);
 

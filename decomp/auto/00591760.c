@@ -44,7 +44,7 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
         return 0x7d;
     }
     case 0x80: {
-        uint32_t r = CALL(sub_583400, ctx, param_2, 0);
+        uint32_t r = CALL(CanUse_BurialFromDifferentDimension, ctx, param_2, 0);
         if (r == 0) {
             return 0;
         }

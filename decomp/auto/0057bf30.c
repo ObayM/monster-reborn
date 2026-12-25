@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a two-field selector against an object flag and a lookup table, returning a table bit. */
-GAME_FN(0x57bf30, CDECLCALL, uint32_t, sub_57bf30, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57bf30, CDECLCALL, uint32_t, Target_FireFistBear, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xffu;
     uint32_t u = (param_2 >> 8) & 0xffu;
     uint32_t p;

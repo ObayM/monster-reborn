@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a card byte pair against the indexed condition table. */
-GAME_FN(0x57a6e0, CDECLCALL, uint32_t, CheckCardCondition_57a6e0,
+GAME_FN(0x57a6e0, CDECLCALL, uint32_t, Target_SpellOrFaceDown,
         (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t hi = (param_2 >> 8) & 0xff;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks tile flags and a condition value, returning 2 or 0 */
-GAME_FN(0x580450, CDECLCALL, uint32_t, sub_580450, (void *param)) {
+GAME_FN(0x580450, CDECLCALL, uint32_t, CanUse_ChainDestruction, (void *param)) {
     uint32_t type = (FIELD(uint16_t, param, 2) >> 6) & 0x3f;
     if (type < 5 || type > 7) {
         return 0;

@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* validates a slot/table entry and triggers an action through Place_AddLinkFrom */
-GAME_FN(0x588ae0, CDECLCALL, uint16_t, sub_588ae0, (uint8_t *arg)) {
+GAME_FN(0x588ae0, CDECLCALL, uint16_t, Run_ChangeTargetStats, (uint8_t *arg)) {
     uint8_t *card = arg;
     uint32_t ebx, idx, bit, word;
 
     if (FIELD(uint8_t, card, 4) & 4) {
         return 0;
     }
-    if (CALL(sub_583470, card, 0, &arg) == 0) {
+    if (CALL(Effect_TargetIsThere, card, 0, &arg) == 0) {
         return 0;
     }
     ebx = (uint32_t)(uintptr_t)arg;

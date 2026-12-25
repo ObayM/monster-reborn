@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Resolves a card action using global state and card flags, dispatching handlers */
-GAME_FN(0x57d8f0, CDECLCALL, uint32_t, sub_57d8f0, (uint16_t *card)) {
+GAME_FN(0x57d8f0, CDECLCALL, uint32_t, Cost_Multiply, (uint16_t *card)) {
     uint32_t state = (uint32_t)GAME_VAR(uint16_t, Ask_CostStep) >> 8;
 
     if (state == 0) {

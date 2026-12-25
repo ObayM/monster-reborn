@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* 5751e0 on every monster that is face up in attack position and of kind 1 */
-GAME_FN(0x5849d0, CDECLCALL, uint16_t, Effect_5849d0, (uint8_t *card))
+GAME_FN(0x5849d0, CDECLCALL, uint16_t, Run_DragonCaptureJar, (uint8_t *card))
 {
     uint32_t place = FIELD(uint16_t, card, 2);
     if (card[4] & 4 || (GAME_VAR(uint32_t, Place_Card + (place & 1) * 0xd44 + (place >> 1 & 0x1f) * 0x90) & 0xfff) != FIELD(uint16_t, card, 0)) return 0;

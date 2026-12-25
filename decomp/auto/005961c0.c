@@ -9,7 +9,7 @@ GAME_FN(0x5961c0, CDECLCALL, uint32_t, Effect_5961c0, (uint8_t *card)) {
     switch (GAME_VAR(uint8_t, Ask_TargetStep)) {
     case 0: {
         FIELD(uint16_t, card, 4) &= 0x1fff;
-        if (CALL(SumTwoCountsGE2_581de0, card, 0, 0) == 0) return 1;
+        if (CALL(CanUse_Riryoku, card, 0, 0) == 0) return 1;
         uint32_t me = FIELD(uint16_t, card, 2) & 1;
         if (GAME_VAR(uint8_t, Duel_Seats) >> 1 & 3 & 1 << me) {
             uint32_t picked = 0;

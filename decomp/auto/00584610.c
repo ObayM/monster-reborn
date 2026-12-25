@@ -1,11 +1,10 @@
 #include "../decomp.h"
 
-/* dispatches based on a flag field; either forwards to 0x584500 or invokes Grave_ToDeck with extracted fields */
-GAME_FN(0x584610, CDECLCALL, uint32_t, sub_584610, (void *param_1, uint32_t param_2)) {
+GAME_FN(0x584610, CDECLCALL, uint32_t, Run_EquipOrToDeckTop, (void *param_1, uint32_t param_2)) {
     uint16_t flags = *(uint16_t *)((uint8_t *)param_1 + 2);
 
     if ((flags & 0x3000) != 0x2000) {
-        return CALL(sub_584500, param_1, param_2);
+        return CALL(Run_Equip, param_1, param_2);
     }
 
     uint16_t field4 = *(uint16_t *)((uint8_t *)param_1 + 4);

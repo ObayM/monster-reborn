@@ -1,8 +1,6 @@
 #include "../cards.h"
 
-/* a new field card arrives: the other player's goes, face-up monsters on both sides get looked at again, and if it
- * replaces Umi (0x14d) every Tornado Wall (0x58f) goes too */
-GAME_FN(0x584a90, CDECLCALL, uint16_t, FieldCard_584a90, (uint8_t *effect)) {
+GAME_FN(0x584a90, CDECLCALL, uint16_t, Run_FieldCard, (uint8_t *effect)) {
 #define FACE_UP(p) ((p)[6] & 2)
     uint32_t owner = OWNER(effect), other = ID(PLACE(1 - owner, 10));
     if (ID(PLACE(owner, EFFECT_AT(effect) >> 1 & 0x1f)) != EFFECT_ID(effect)) return 0;

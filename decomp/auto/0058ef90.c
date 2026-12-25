@@ -7,9 +7,9 @@ GAME_FN(0x58ef90, CDECLCALL, uint16_t, Effect_58ef90, (uint8_t *card)) {
     uint32_t state = GAME_VAR(uint16_t, Ask_RunStep);
     switch (state & 0xff) {
     case 0x80: {
-        if (CALL(sub_583470, card, 0, 0) == 0) return 0;
+        if (CALL(Effect_TargetIsThere, card, 0, 0) == 0) return 0;
         uint32_t target = CALL(Effect_GetTarget, card, 0), player = target & 0xff, place = target >> 8 & 0xff;
-        if (CALL(sub_583510, card, player, place) == 0 || CALL(Place_ReturnToDeckBy, card, player, place) == 0) return 0;
+        if (CALL(Effect_GetsPastBigShieldGardna, card, player, place) == 0 || CALL(Place_ReturnToDeckBy, card, player, place) == 0) return 0;
         GAME_VAR(uint16_t, Ask_CostStep) &= 0xff00;
         GAME_VAR(uint16_t, Ask_RunStep) = GAME_VAR(uint8_t, Player_HandCount + PLAYER * 0xd44) << 8 | GAME_VAR(uint8_t, Ask_RunStep);
         return 0x7f;

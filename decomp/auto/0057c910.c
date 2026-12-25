@@ -7,7 +7,8 @@ static void sub_57c910_advance_state(uint32_t old)
     GAME_VAR(uint16_t, Ask_CostStep) = (uint16_t)t;
 }
 
-GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
+/* Horn of Light and Malevolent Nuzzler, 500 to go back on top of the deck */
+GAME_FN(0x57c910, CDECLCALL, uint32_t, Cost_PayForDeckTop, (uint16_t *param_1))
 {
     uint32_t w2 = (uint32_t)param_1[1];
     if ((w2 & 0x3000u) != 0x2000u)

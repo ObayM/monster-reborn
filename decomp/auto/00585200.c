@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* validates a card slot against a lookup table, then posts an event for the card */
-GAME_FN(0x585200, CDECLCALL, uint16_t, Card_CheckAndPost, (uint8_t *base))
+/* Spellbinding Circle and Shadow Spell */
+GAME_FN(0x585200, CDECLCALL, uint16_t, Run_BindTarget, (uint8_t *base))
 {
     uint8_t *card = base;
     uint16_t flags = *(uint16_t *)(card + 2);
@@ -12,7 +12,7 @@ GAME_FN(0x585200, CDECLCALL, uint16_t, Card_CheckAndPost, (uint8_t *base))
     if ((uint16_t)(table & 0xfff) != *(uint16_t *)card)
         return 0;
 
-    if (CALL(sub_583470, card, 0, &base) == 0)
+    if (CALL(Effect_TargetIsThere, card, 0, &base) == 0)
         return 0;
 
     uint16_t kind = (uint16_t)CALL(Card_Kind, (uint32_t)*(uint16_t *)card);

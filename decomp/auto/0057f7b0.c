@@ -6,8 +6,7 @@ typedef struct CardRef {
 } CardRef;
 _Static_assert(offsetof(CardRef, id) == 0 && offsetof(CardRef, flags) == 2, "CardRef");
 
-/* checks whether the selected card passes the threshold and produces a positive selection result */
-GAME_FN(0x57f7b0, CDECLCALL, uint32_t, Card_IsSelectable, (CardRef *card)) {
+GAME_FN(0x57f7b0, CDECLCALL, uint32_t, CanUse_MonsterEye, (CardRef *card)) {
     uint32_t index = card->flags & 1;
 
     if (FIELD(uint16_t, (uint8_t *)Player_LifePoints, index * 0xd44) < 1000) {

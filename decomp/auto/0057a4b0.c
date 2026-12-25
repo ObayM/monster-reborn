@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks card/state tables and card id, returning whether a lookup for the low bytes is absent */
-GAME_FN(0x57a4b0, CDECLCALL, uint32_t, sub_57a4b0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57a4b0, CDECLCALL, uint32_t, Target_FreeRelinquished, (uint32_t param_1, uint32_t param_2)) {
     uint32_t uVar3 = (param_2 >> 8) & 0xff;
     if (uVar3 > 4) {
         return 0;

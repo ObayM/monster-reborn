@@ -54,8 +54,8 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
         return 0x7e;
     }
     case 0x80: {
-        if (CALL(sub_583470, param_1, 0, 0) == 0) return 0;
-        if (CALL(sub_57c3b0, param_1, uVar3) == 0) return 0;
+        if (CALL(Effect_TargetIsThere, param_1, 0, 0) == 0) return 0;
+        if (CALL(Target_DeFusion, param_1, uVar3) == 0) return 0;
         uint32_t addr = Place_Card + uVar4 * 0x90u + (lo & 1) * 0xd44u;
         uint16_t w = (uint16_t)(FIELD(uint16_t, (void *)addr, 0) & 0xfff);
         FIELD(uint16_t, param_1, 8) = w;

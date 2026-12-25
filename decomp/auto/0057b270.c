@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks whether the slot indexed by parameter bytes has a valid nonzero ID of type 0x15 */
-GAME_FN(0x57b270, CDECLCALL, uint32_t, Tile_CheckType15, (uint32_t unused, uint32_t param_2)) {
+GAME_FN(0x57b270, CDECLCALL, uint32_t, Target_RemoveTrap, (uint32_t unused, uint32_t param_2)) {
     uint32_t low = param_2 & 1;
     uint32_t high = (param_2 >> 8) & 0xff;
     uint32_t offset = high * 0x90 + low * 0xd44;

@@ -13,7 +13,7 @@ GAME_FN(0x589b70, CDECLCALL, uint16_t, sub_589b70, (uint32_t param_1)) {
         return 0;
 
     slot = obj;
-    if (CALL(sub_583470, obj, 0, &slot) == 0)
+    if (CALL(Effect_TargetIsThere, obj, 0, &slot) == 0)
         return 0;
 
     v = slot;

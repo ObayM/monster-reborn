@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks whether a side/index pair is a legal candidate against the global record table */
-GAME_FN(0x57a630, CDECLCALL, uint32_t, sub_57a630, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57a630, CDECLCALL, uint32_t, Target_BlastJuggler, (uint32_t param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t bit = side & 1;

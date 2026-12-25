@@ -7,8 +7,7 @@ typedef struct Cmd583d20 {
 } Cmd583d20;
 _Static_assert(offsetof(Cmd583d20, w0) == 0 && offsetof(Cmd583d20, w1) == 2 && offsetof(Cmd583d20, flags) == 4, "Cmd583d20");
 
-/* dispatch a script/AI command byte and return the next command byte */
-GAME_FN(0x583d20, CDECLCALL, uint16_t, ScriptCmd_Exec, (Cmd583d20 *cmd)) {
+GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
     uint32_t op, b, w1b, m;
 
     if ((cmd->flags & 4) != 0)

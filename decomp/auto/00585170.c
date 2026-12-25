@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans five slots in one of two banks and triggers the callback for active, unflagged slots */
-GAME_FN(0x585170, CDECLCALL, uint16_t, sub_585170, (uint8_t *param_1)) {
+GAME_FN(0x585170, CDECLCALL, uint16_t, Run_SwordsOfRevealingLight, (uint8_t *param_1)) {
     uint8_t *base;
     uint32_t offset;
     uint32_t index;

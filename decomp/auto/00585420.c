@@ -11,7 +11,7 @@ _Static_assert(offsetof(CardAction, id) == 0 &&
                offsetof(CardAction, field2) == 2 &&
                offsetof(CardAction, flags) == 4, "CardAction");
 
-GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process, (CardAction *p))
+GAME_FN(0x585420, CDECLCALL, uint16_t, Run_CyberStein, (CardAction *p))
 {
     uint32_t sel;
     uint32_t mode;

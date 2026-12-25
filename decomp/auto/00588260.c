@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances the per-side state machine and trims its table-backed count */
-GAME_FN(0x588260, CDECLCALL, uint32_t, sub_588260, (uint8_t *p))
+GAME_FN(0x588260, CDECLCALL, uint32_t, Run_GracefulCharity, (uint8_t *p))
 {
     uint32_t side = (uint32_t)(p[6] & 1u);
     uint16_t w;

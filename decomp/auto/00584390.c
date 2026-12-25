@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* mode-dependent handler: returns a 16-bit status (0, 0x7e, 0x7f) and triggers side effects */
-GAME_FN(0x584390, CDECLCALL, uint16_t, sub_584390, (uint32_t param_1)) {
+GAME_FN(0x584390, CDECLCALL, uint16_t, Run_BigEye, (uint32_t param_1)) {
     uint8_t *p = (uint8_t *)param_1;
     uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
 

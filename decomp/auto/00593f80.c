@@ -47,7 +47,7 @@ GAME_FN(0x593f80, CDECLCALL, uint32_t, sub_593f80, (Card593f80 *card, uint32_t p
         if (state == 0) {
             uint32_t r;
             card->flags = (uint16_t)(card->flags & 0x1fffu);
-            r = CALL(sub_57fa90, card, param, 0);
+            r = CALL(CanUse_TigerDragon, card, param, 0);
             if (r == 0)
                 return 1;
             {

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a side/index entry in a table and checks two unit-type predicates */
-GAME_FN(0x57c3b0, CDECLCALL, uint32_t, sub_57c3b0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57c3b0, CDECLCALL, uint32_t, Target_DeFusion, (uint32_t param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 1u;
     uint32_t idx = (param_2 >> 8) & 0xffu;
     uint32_t low = param_2 & 0xffu;

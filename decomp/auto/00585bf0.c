@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-/* checks the object at param against the table at Place_Card and on a match runs two helper checks; low 16 bits of the result are always zero */
-GAME_FN(0x585bf0, CDECLCALL, uint16_t, sub_585bf0, (uint32_t param)) {
+GAME_FN(0x585bf0, CDECLCALL, uint16_t, Run_DarkMagicianKnight, (uint32_t param)) {
     if ((*(uint8_t *)(uintptr_t)(param + 4u) & 4u) != 0)
         return 0;
     {
         uint32_t obj = param;
-        if (CALL(sub_583470, obj, 0, &param) != 0) {
+        if (CALL(Effect_TargetIsThere, obj, 0, &param) != 0) {
             uint32_t v = param;
             uint32_t lo = v & 0xffu;
             uint32_t hi = (v >> 8) & 0xffu;

@@ -12,14 +12,14 @@ GAME_FN(0x58d220, CDECLCALL, uint16_t, sub_58d220, (uint8_t *p, uint32_t arg2)) 
     }
     if (mode != 0x80) return 0;
 
-    if (CALL(Card_CanUse_581210, p, arg2, 0) == 0) return 0;
+    if (CALL(CanUse_MirrorForce, p, arg2, 0) == 0) return 0;
 
     uint32_t gflags = GAME_VAR(uint8_t, Duel_Flags);
     if (gflags & 1) return 0;
     if (!(gflags & 2)) return 0;
 
-    if (CALL(sub_583470, p, 0, 0) == 0) return 0;
-    if (CALL(sub_57b0e0, p, uVar3) == 0) return 0;
+    if (CALL(Effect_TargetIsThere, p, 0, 0) == 0) return 0;
+    if (CALL(Target_OtherAttacker, p, uVar3) == 0) return 0;
 
     uint32_t b2 = FIELD(uint8_t, p, 2);
     uint32_t f = b2 & 1;

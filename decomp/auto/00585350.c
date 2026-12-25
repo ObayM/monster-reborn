@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* probes flags and invokes the matching handler; preserves only the high half of the handler result */
-GAME_FN(0x585350, CDECLCALL, uint32_t, sub_585350, (uint32_t object))
+GAME_FN(0x585350, CDECLCALL, uint32_t, Run_MonsterEye, (uint32_t object))
 {
     uint8_t *slot = (uint8_t *)guest_frame() + 8;
     uint32_t cond;

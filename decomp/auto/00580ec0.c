@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks state flags and a card lookup to decide whether the condition holds */
-GAME_FN(0x580ec0, CDECLCALL, uint32_t, sub_580ec0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x580ec0, CDECLCALL, uint32_t, CanUse_SolemnJudgment, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t eax;
     uint32_t ecx;
     uint32_t edx;

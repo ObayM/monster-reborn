@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5821a0, CDECLCALL, uint32_t, sub_5821a0, (uint8_t *param)) {
+GAME_FN(0x5821a0, CDECLCALL, uint32_t, CanUse_Scapegoat, (uint8_t *param)) {
     uint32_t idx = param[2] & 1;
 
     if ((FIELD(uint32_t, (void *)Player_State, idx * 0xd44u) & 0x10000u) != 0) {

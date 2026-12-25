@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a side/index pair and checks a per-side table entry. */
-GAME_FN(0x57a9a0, CDECLCALL, uint32_t, sub_57a9a0, (uint16_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57a9a0, CDECLCALL, uint32_t, Target_TributeToTheDoomed, (uint16_t *param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xffu;
     uint32_t idx = (param_2 >> 8) & 0xffu;
     uint32_t r;

@@ -28,8 +28,8 @@ GAME_FN(0x58dfe0, CDECLCALL, uint16_t, sub_58dfe0, (uint8_t *obj)) {
                 }
             }
         } else if (mode == 0x80) {
-            if (CALL(sub_583470, (uint32_t)(uintptr_t)obj, 0, 0) != 0) {
-                if (CALL(sub_583470, (uint32_t)(uintptr_t)obj, 1, 0) != 0) {
+            if (CALL(Effect_TargetIsThere, (uint32_t)(uintptr_t)obj, 0, 0) != 0) {
+                if (CALL(Effect_TargetIsThere, (uint32_t)(uintptr_t)obj, 1, 0) != 0) {
                     uint32_t s = FIELD(uint8_t, obj, 2) & 1;
                     if (c != s && u2lo == s) {
                         CALL(Place_DestroyBy, (uint32_t)(uintptr_t)obj, c, row);

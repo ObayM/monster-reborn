@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Tests a table entry for the given type and returns the inverted second bit of its flag byte. */
-GAME_FN(0x57b5a0, CDECLCALL, uint32_t, sub_57b5a0, (uint32_t param_1, uint32_t param_2))
+GAME_FN(0x57b5a0, CDECLCALL, uint32_t, Target_NoblemanOfCrossout, (uint32_t param_1, uint32_t param_2))
 {
     uint32_t hi = (param_2 >> 8) & 0xff;
     uint32_t offset;

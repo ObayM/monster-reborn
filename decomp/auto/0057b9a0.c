@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a selection/unit entry against runtime slot and selection tables */
-GAME_FN(0x57b9a0, CDECLCALL, uint32_t, sub_57b9a0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57b9a0, CDECLCALL, uint32_t, Target_InsectImitation, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t mid = (param_2 >> 8) & 0xff;
     uint32_t sel = low & 1;

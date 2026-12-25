@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* runs three state checks derived from the object's flag byte and reports whether all succeed */
-GAME_FN(0x582f20, CDECLCALL, uint32_t, sub_582f20, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x582f20, CDECLCALL, uint32_t, CanUse_SummonerOfIllusions, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     uint16_t flags;
 
     (void)param2;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a flagged object's state against a table and delegates to Field_CountTributes */
-GAME_FN(0x580f70, CDECLCALL, int32_t, sub_580f70, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x580f70, CDECLCALL, int32_t, CanUse_HornOfHeaven, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t flags;
     uint32_t uVar4;
     uint32_t uVar1;

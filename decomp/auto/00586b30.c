@@ -6,7 +6,7 @@ static uint32_t cell_off_586b30(uint32_t bit, uint32_t row)
     return row * 0x90u + bit * 0xd44u;
 }
 
-GAME_FN(0x586b30, CDECLCALL, uint16_t, sub_586b30, (uint8_t *p1, uint8_t *p2)) {
+GAME_FN(0x586b30, CDECLCALL, uint16_t, Run_FakeTrap, (uint8_t *p1, uint8_t *p2)) {
     uint8_t *frame;
     uint8_t *tbl;
     uint16_t v;
@@ -50,7 +50,7 @@ loop2:
     FIELD(uint32_t, frame, 0x1c) = 0;
     for (;;) {
         cnt = FIELD(uint32_t, frame, 0x1c);
-        CALL(sub_583470, (uint32_t)(uintptr_t)p2, cnt, (uint32_t)(uintptr_t)(frame + 0x10));
+        CALL(Effect_TargetIsThere, (uint32_t)(uintptr_t)p2, cnt, (uint32_t)(uintptr_t)(frame + 0x10));
         out = FIELD(uint32_t, frame, 0x10);
         lowbyte = out & 0xffu;
         highbyte = (out >> 8) & 0xffu;
@@ -60,11 +60,11 @@ loop2:
         word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
         if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-            CALL(sub_575160, lowbyte, highbyte, 1);
+            CALL(Place_Reveal, lowbyte, highbyte, 1);
             r = CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
             ev = (r & 0xffff0000u) | ((((uint32_t)v << 15) & 0xffffu) | 0xf1u);
             CALL(Event_Post, ev, 0xf, 0, 0);
-            CALL(sub_575160, lowbyte, highbyte, 0);
+            CALL(Place_Reveal, lowbyte, highbyte, 0);
         }
         cnt = FIELD(uint32_t, frame, 0x1c) + 1u;
         FIELD(uint32_t, frame, 0x1c) = cnt;
@@ -79,18 +79,18 @@ loop6:
         word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
         if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-            CALL(sub_575160, (uint32_t)v & 1u, row, 1);
+            CALL(Place_Reveal, (uint32_t)v & 1u, row, 1);
             CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
             ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
             CALL(Event_Post, ev, 0xf, 0, 0);
-            CALL(sub_575160, (uint32_t)v & 1u, row, 0);
+            CALL(Place_Reveal, (uint32_t)v & 1u, row, 0);
         }
     }
     FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
     return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;
 
 single:
-    CALL(sub_583470, (uint32_t)(uintptr_t)p2, 0, (uint32_t)(uintptr_t)(frame + 0x10));
+    CALL(Effect_TargetIsThere, (uint32_t)(uintptr_t)p2, 0, (uint32_t)(uintptr_t)(frame + 0x10));
     out = FIELD(uint32_t, frame, 0x10);
     lowbyte = out & 0xffu;
     highbyte = (out >> 8) & 0xffu;
@@ -102,11 +102,11 @@ single:
     if (lowbyte == ((uint32_t)v & 1u) && highbyte == (((uint32_t)v >> 1) & 0x1fu)) return 0;
     if ((CALL(Card_Type, word) & 0xffffu) != 0x15u) goto single_setflag;
     if ((FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-        CALL(sub_575160, lowbyte, highbyte, 1);
+        CALL(Place_Reveal, lowbyte, highbyte, 1);
         CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
         ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
         CALL(Event_Post, ev, 0xf, 0, 0);
-        CALL(sub_575160, lowbyte, highbyte, 0);
+        CALL(Place_Reveal, lowbyte, highbyte, 0);
     }
     CALL(Place_DestroyBy, (uint32_t)(uintptr_t)p1, (uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
 single_setflag:

@@ -38,7 +38,7 @@ GAME_FN(0x5948b0, CDECLCALL, uint32_t, sub_5948b0, (uint8_t *param_1, uint32_t p
         }
         uint32_t sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
         uint32_t word = ((uint32_t)(uint8_t)sum << 8) | (uint8_t)u;
-        if (CALL(Pair_Check, param_1, word) == 0) {
+        if (CALL(Target_Equip, param_1, word) == 0) {
             return 0;
         }
         if (CALL(sub_592b00, param_1, u, sum) == 0) {

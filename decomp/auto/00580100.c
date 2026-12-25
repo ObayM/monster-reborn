@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a player/state selector and required card counts; returns 2 when the final card is present */
-GAME_FN(0x580100, CDECLCALL, int32_t, sub_580100, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x580100, CDECLCALL, int32_t, CanUse_Valkyrion, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     (void)param_2;
     uint32_t flags = (uint32_t)FIELD(uint16_t, (uint8_t *)param_1, 2);
     uint32_t bit0 = flags & 1u;

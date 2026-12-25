@@ -40,7 +40,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         for (uint32_t ebx = 0; ebx < 2; ebx++) {
             uint32_t edi = (uint32_t)(((uint32_t)a->flags & 1) ^ ebx);
             for (uint32_t i = 0; i < 5; i++) {
-                if (CALL(Check_582520, (uint32_t)b, edi, i) != 0) {
+                if (CALL(Effect_CanRetarget, (uint32_t)b, edi, i) != 0) {
                     CALL(Effect_AddTarget, (uint32_t)a, edi, i);
                     return 1;
                 }
@@ -58,7 +58,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         uint32_t t1 = GAME_VAR(uint32_t, Cursor_Index);
         uint32_t t2 = GAME_VAR(uint32_t, Cursor_Player);
         uint32_t sum = t1 + t0;
-        if (CALL(Check_582520, (uint32_t)b, t2, sum) != 0) {
+        if (CALL(Effect_CanRetarget, (uint32_t)b, t2, sum) != 0) {
             if (CALL(sub_592b00, (uint32_t)a, t2, sum) != 0) {
                 return 1;
             }

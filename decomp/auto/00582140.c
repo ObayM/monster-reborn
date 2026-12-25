@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a record's type, two differing bytes, and a bit in a lookup table */
-GAME_FN(0x582140, CDECLCALL, uint32_t, sub_582140, (uint8_t *obj)) {
+GAME_FN(0x582140, CDECLCALL, uint32_t, CanUse_WhenSetAttacked, (uint8_t *obj)) {
     uint16_t u = *(uint16_t *)(obj + 2);
 
     if ((u & 0xfc0) != 0x4c0)

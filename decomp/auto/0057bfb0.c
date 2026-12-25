@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a side/indexed table entry, its flags, and whether its type resolves to 4 */
-GAME_FN(0x57bfb0, CDECLCALL, uint32_t, sub_57bfb0, (uint8_t *param1, uint32_t param2)) {
+GAME_FN(0x57bfb0, CDECLCALL, uint32_t, Target_FourStarredLadybug, (uint8_t *param1, uint32_t param2)) {
     const uint8_t *table = (const uint8_t *)&GAME_VAR(uint8_t, Place_Card);
     uint32_t side = param2 & 0xffu;
     uint32_t idx = (param2 >> 8) & 0xffu;

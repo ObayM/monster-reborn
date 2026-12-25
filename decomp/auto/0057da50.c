@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* advances a global phase counter and dispatches per phase */
-GAME_FN(0x57da50, CDECLCALL, uint32_t, sub_57da50, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57da50, CDECLCALL, uint32_t, Cost_TypeZeroMagicCrusher, (uint32_t param_1, uint32_t param_2)) {
     uint32_t sel = ((uint32_t)GAME_VAR(volatile uint16_t, Ask_CostStep) >> 8) & 0xffu;
 
     if (sel == 0) {
         if ((FIELD(volatile uint16_t, (void *)param_1, 2) & 0x3000u) == 0x1000u) {
             GAME_VAR(volatile uint16_t, Dialog_Answer) = 1;
         } else {
-            uint32_t r = CALL(Check_5826d0, param_1, param_2, 0);
+            uint32_t r = CALL(CanUse_TypeZeroMagicCrusher, param_1, param_2, 0);
             if (r == 2 &&
                 (((((((uint32_t)GAME_VAR(volatile uint8_t, Duel_Seats)) >> 1) & 3u) >>
                    (FIELD(volatile uint8_t, (void *)param_1, 2) & 1u)) & 1u) == 0)) {

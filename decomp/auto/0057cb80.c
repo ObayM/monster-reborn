@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* state handler driven by bits 8-15 of global Ask_CostStep; on step 0 either raises a flag or displays a formatted message */
-GAME_FN(0x57cb80, CDECLCALL, uint32_t, sub_57cb80, (uint32_t param_1)) {
+GAME_FN(0x57cb80, CDECLCALL, uint32_t, Cost_SkullArchfiend, (uint32_t param_1)) {
     uint32_t edx = GAME_VAR(uint32_t, Ask_CostStep);
     uint32_t state = (edx & 0xffffu) >> 8;
 

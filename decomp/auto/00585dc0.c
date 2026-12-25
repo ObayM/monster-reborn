@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* processes a 4-byte field record: looks up the card, registers a field/flag, then posts an event */
-GAME_FN(0x585dc0, CDECLCALL, uint32_t, Card_ProcessField, (uint8_t *p)) {
+GAME_FN(0x585dc0, CDECLCALL, uint32_t, Run_SkullArchfiendOfLightning, (uint8_t *p)) {
     uint32_t w0 = *(uint16_t *)(p + 0);
     uint32_t w1 = *(uint16_t *)(p + 2);
 

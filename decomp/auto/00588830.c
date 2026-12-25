@@ -13,7 +13,7 @@ _Static_assert(offsetof(Banner588830, flags) == 0x02, "flags");
 _Static_assert(offsetof(Banner588830, count) == 0x04, "count");
 _Static_assert(offsetof(Banner588830, list) == 0x06, "list");
 
-GAME_FN(0x588830, CDECLCALL, uint16_t, sub_588830, (Banner588830 *p)) {
+GAME_FN(0x588830, CDECLCALL, uint16_t, Run_BanishFromGrave, (Banner588830 *p)) {
     uint32_t gate = CALL(Player_HasMark, (uint32_t)(p->flags & 1), 0x60fu);
     if (p->count & 4u) return 0;
 
@@ -37,7 +37,7 @@ GAME_FN(0x588830, CDECLCALL, uint16_t, sub_588830, (Banner588830 *p)) {
     if (gate != 0) {
         /* the original reuses its argument slot for the output */
         uint32_t out = (uint32_t)(uintptr_t)p;
-        if (CALL(sub_583470, p, (uint32_t)(cursor >> 8), &out) != 0)
+        if (CALL(Effect_TargetIsThere, p, (uint32_t)(cursor >> 8), &out) != 0)
             CALL(Place_BanishBy, p, out & 0xffu, (out >> 8) & 0xffu, 0u);
     } else {
         uint32_t idx = ((uint32_t)p->count >> 13) - (uint32_t)(cursor >> 8) - 1u;

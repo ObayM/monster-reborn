@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x57b1f0, CDECLCALL, uint32_t, sub_57b1f0, (void *param_1, uint32_t param_2)) {
+GAME_FN(0x57b1f0, CDECLCALL, uint32_t, Target_OpponentsFaceUp, (void *param_1, uint32_t param_2)) {
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t side = param_2 & 0xff;
     uint32_t off;
