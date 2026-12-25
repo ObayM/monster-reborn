@@ -6,7 +6,7 @@ GAME_FN(0x543f00, THISCALL, void, sub_543f00, (uint8_t *self)) {
     {
         uint32_t p = FIELD(uint32_t, self, 0x18);
         if (p != 0 && self[0x1c] != 0) {
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
             self[0x1c] = 0;
         }
     }
@@ -23,7 +23,7 @@ GAME_FN(0x543f00, THISCALL, void, sub_543f00, (uint8_t *self)) {
                 FIELD(uint32_t, self, 0xc) = 0;
                 return;
             }
-            CALL(sub_54a2d0, ref);
+            CALL(Mem_Free, ref);
         }
     }
     FIELD(uint32_t, self, 0x4) = 0;

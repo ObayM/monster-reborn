@@ -75,11 +75,11 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
 
     self->mode = GAME_VAR(uint8_t, Window_Fullscreen);
 
-    lim = GAME_VAR(uint32_t, 0x5da354);
+    lim = GAME_VAR(uint32_t, String_NoPosition);
     CALL(String_AssignSub, (uint32_t)(uintptr_t)&self->strA,
               (uint32_t)(uintptr_t)&info->strA, 0, lim);
 
-    lim = GAME_VAR(uint32_t, 0x5da354);
+    lim = GAME_VAR(uint32_t, String_NoPosition);
     CALL(String_AssignSub, (uint32_t)(uintptr_t)&self->strB,
               (uint32_t)(uintptr_t)&info->strB, 0, lim);
 
@@ -92,7 +92,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         *(uint8_t *)&tmp = (uint8_t)info->strB.tag;   /* the rest stays unset */
 
         CALL(RefString_Release, (uint32_t)(uintptr_t)&tmp, 0);
-        lim = GAME_VAR(uint32_t, 0x5da354);
+        lim = GAME_VAR(uint32_t, String_NoPosition);
         CALL(String_AssignSub, (uint32_t)(uintptr_t)&tmp,
                   (uint32_t)(uintptr_t)&info->strB, 0, lim);
 
@@ -124,7 +124,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
                 self->hasMenu = 1;
             }
 
-            wc.lpszClassName = (info->strB.buf != 0) ? info->strB.buf : 0x5da40c;
+            wc.lpszClassName = (info->strB.buf != 0) ? info->strB.buf : String_Empty;
 
             uint32_t atom = WIN32(RegisterClassExA,
                                      (uint32_t)(uintptr_t)&wc);
@@ -141,8 +141,8 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         CALL(Screen_GetSize, &screenW, &infoRaw);   /* the height goes into info's slot */
         uint32_t screenH = (uint32_t)infoRaw;
 
-        uint32_t title = (info->strA.buf != 0) ? info->strA.buf : 0x5da40c;
-        uint32_t cls = (info->strB.buf != 0) ? info->strB.buf : 0x5da40c;
+        uint32_t title = (info->strA.buf != 0) ? info->strA.buf : String_Empty;
+        uint32_t cls = (info->strB.buf != 0) ? info->strB.buf : String_Empty;
 
         uint32_t hwnd = WIN32(CreateWindowExA,
                                  0, cls, title, 0x90000000u,
@@ -155,8 +155,8 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
                   (uint32_t)(uintptr_t)&rect,
                   (uint32_t)(uintptr_t)info);
 
-        uint32_t title = (info->strA.buf != 0) ? info->strA.buf : 0x5da40c;
-        uint32_t cls = (info->strB.buf != 0) ? info->strB.buf : 0x5da40c;
+        uint32_t title = (info->strA.buf != 0) ? info->strA.buf : String_Empty;
+        uint32_t cls = (info->strB.buf != 0) ? info->strB.buf : String_Empty;
         int32_t w = rect.right - rect.left;
         int32_t h = rect.bottom - rect.top;
         uint32_t style = ((uint32_t)info->style28) | childStyle;
@@ -200,7 +200,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         tmp.len = 0;
         tmp.cap = 0;
 
-        uint32_t limit = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t limit = GAME_VAR(uint32_t, String_NoPosition);
         uint32_t srcLen = src->len;
         uint32_t n = srcLen;
         uint32_t saved = srcLen;
@@ -235,11 +235,11 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
             CALL(String_Erase, (uint32_t)(uintptr_t)&tmp, 0, 0);
         } else {
             if (n != 0 && n == srcLen) {
-                uint32_t data = (src->buf != 0) ? src->buf : 0x5da40c;
+                uint32_t data = (src->buf != 0) ? src->buf : String_Empty;
                 if (*(uint8_t *)(uintptr_t)(data - 1) < 0xfe) {
                     CALL(RefString_Release, (uint32_t)(uintptr_t)&tmp, 1);
 
-                    data = (src->buf != 0) ? src->buf : 0x5da40c;
+                    data = (src->buf != 0) ? src->buf : String_Empty;
                     tmp.buf = data;
                     tmp.len = src->len;
                     tmp.cap = src->cap;
@@ -249,7 +249,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
             }
 
             if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)(uintptr_t)&tmp, n, 1) != 0) {
-                uint32_t data = (src->buf != 0) ? src->buf : 0x5da40c;
+                uint32_t data = (src->buf != 0) ? src->buf : String_Empty;
                 uint8_t *dstp = (uint8_t *)(uintptr_t)tmp.buf;
                 uint8_t *srcp = (uint8_t *)(uintptr_t)data;
                 uint32_t i;

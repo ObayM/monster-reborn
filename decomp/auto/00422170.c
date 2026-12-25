@@ -54,7 +54,7 @@ GAME_FN(0x422170, THISCALL, void *, Vec16_Insert_422170, (Vec16_422170 *self, ui
     uint32_t total = oldCount + grow;
     uint32_t allocTotal = (total & 0x80000000u) ? 0u : total;
 
-    uint8_t *newBase = (uint8_t *)CALL(new_54a1d0, allocTotal << 4);
+    uint8_t *newBase = (uint8_t *)CALL(Mem_Alloc, allocTotal << 4);
     uint8_t *cursor = newBase;
     uint32_t p = (uint32_t)self->begin;
     while (p != (uint32_t)pos) {
@@ -67,7 +67,7 @@ GAME_FN(0x422170, THISCALL, void *, Vec16_Insert_422170, (Vec16_422170 *self, ui
 
     CALL(CopyRange_422300, pos, self->end, cursor);
     CALL(Array_DestroyRange, self->begin, self->end);
-    CALL(sub_54a2d0, self->begin);
+    CALL(Mem_Free, self->begin);
 
     self->capEnd = (uint8_t *)((total << 4) + (uint32_t)newBase);
     uint32_t r = CALL(sub_544320, self);

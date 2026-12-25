@@ -6,11 +6,11 @@ static void sub_4a85b0_init_4a85b0(uint8_t *s, uint32_t bytes, uint32_t count, u
     uint32_t cur;
     FIELD(uint32_t, s, 0x14) = 0;
     FIELD(uint32_t, s, 0x10) = 0;
-    p = CALL(new_54a1d0, bytes);
+    p = CALL(Mem_Alloc, bytes);
     cur = FIELD(uint32_t, s, 0x10);
     if (cur != 0) {
         if (cur == (uint32_t)s) {
-            CALL(sub_54a2d0, FIELD(uint32_t, s, 4));
+            CALL(Mem_Free, FIELD(uint32_t, s, 4));
         } else {
             FIELD(uint32_t, cur, 0x14) = FIELD(uint32_t, s, 0x14);
             FIELD(uint32_t, FIELD(uint32_t, s, 0x14), 0x10) = FIELD(uint32_t, s, 0x10);

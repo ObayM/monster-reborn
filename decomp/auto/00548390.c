@@ -49,7 +49,7 @@ GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor, (Obj_548390 *self, uint32_t 
                     CALL_THIS(((uint32_t *)*old)[0], old, 1);
                 }
             }
-            uint32_t mem = CALL(new_54a1d0, 0x10);
+            uint32_t mem = CALL(Mem_Alloc, 0x10);
             if (mem != 0) {
                 mem = CALL(sub_4a63c0, (void *)mem);
             }
@@ -73,7 +73,7 @@ GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor, (Obj_548390 *self, uint32_t 
                     CALL_THIS(((uint32_t *)*old)[0], old, 1);
                 }
             }
-            uint32_t mem = CALL(new_54a1d0, 8);
+            uint32_t mem = CALL(Mem_Alloc, 8);
             if (mem != 0) {
                 mem = CALL(sub_5481c0, (void *)mem);
             }

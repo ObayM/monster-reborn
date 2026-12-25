@@ -36,10 +36,10 @@ GAME_FN(0x47be60, THISCALL, uint32_t, Vec_AssignBlock, (uint8_t *self)) {
             uint32_t cap = CALL(PtrArray_GetCount, esi);
             if (size_ebx > cap) {
                 CALL(sub_45c9d0, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
-                CALL(sub_54a2d0, FIELD(uint32_t, esi, 4));
+                CALL(Mem_Free, FIELD(uint32_t, esi, 4));
                 uint32_t n = CALL(Vector_Size, ebx);
                 if ((int32_t)n < 0) n = 0;
-                uint32_t buf = CALL(new_54a1d0, n * 4);
+                uint32_t buf = CALL(Mem_Alloc, n * 4);
                 FIELD(uint32_t, esi, 4) = buf;
                 uint32_t end = CALL(DwordRangeCopy_44eeb0, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), buf);
                 FIELD(uint32_t, esi, 8) = end;

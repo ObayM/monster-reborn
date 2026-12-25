@@ -19,7 +19,7 @@ GAME_FN(0x46fc10, THISCALL, void, sub_46fc10, (uint32_t self, uint32_t a1, uint3
 
         FIELD(int32_t, self, 0xa8) = val;
         src = str;
-        if (src == 0) src = 0x5da40c;
+        if (src == 0) src = String_Empty;
         CALL(sprintf_5c43db, (uint32_t)b, src, (uint32_t)val);
         n = 0;
         if (b[0] != 0) {
@@ -68,7 +68,7 @@ GAME_FN(0x46fc10, THISCALL, void, sub_46fc10, (uint32_t self, uint32_t a1, uint3
     if (str != 0) {
         uint8_t c = FIELD(uint8_t, str, -1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, str - 1);
+            CALL(Mem_Free, str - 1);
         } else {
             FIELD(uint8_t, str, -1) = (uint8_t)(c - 1);
         }

@@ -10,7 +10,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
     uint32_t x, y;
 
     if (FIELD(uint32_t, self, 0x64) == 0) {
-        uint8_t *esi = (uint8_t *)CALL(new_54a1d0, 0x90);
+        uint8_t *esi = (uint8_t *)CALL(Mem_Alloc, 0x90);
         uint8_t *ebp;
         /* original also spills the allocation result into the frame slot at esp+0x18 */
         FIELD(uint32_t, (uint8_t *)guest_frame(), 0x18) = (uint32_t)esi;

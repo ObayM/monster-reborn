@@ -41,12 +41,12 @@ GAME_FN(0x466010, THISCALL, void, sub_466010, (uint8_t *self, int32_t idx, uint3
                 else add = CALL(sub_544320, vec);
                 tot = CALL(sub_544320, vec) + add;
                 sz = ((int32_t)tot < 0) ? 0 : tot;
-                nbuf = CALL(new_54a1d0, sz << 4);
+                nbuf = CALL(Mem_Alloc, sz << 4);
                 rr = CALL_THIS(AT_Range_Copy16, vec, FIELD(uint32_t, vec, 4), last, nbuf);
                 CALL_THIS(AT_sub_479230, vec, rr, 1, elem);
                 CALL_THIS(AT_Range_Copy16, vec, last, FIELD(uint32_t, vec, 8), rr + 0x10);
                 CALL_THIS(AT_Array_DestroyRange, vec, FIELD(uint32_t, vec, 4), FIELD(uint32_t, vec, 8));
-                CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
+                CALL(Mem_Free, FIELD(uint32_t, vec, 4));
                 FIELD(uint32_t, vec, 0xc) = (tot << 4) + nbuf;
                 a = CALL(sub_544320, vec);
                 FIELD(uint32_t, vec, 4) = nbuf;

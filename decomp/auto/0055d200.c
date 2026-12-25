@@ -7,7 +7,7 @@ GAME_FN(0x55d200, THISCALL, uint32_t, Buffer_ResizeCopy, (void *self, uint32_t p
     if ((int32_t)size < 0) {
         size = 0;
     }
-    uint32_t base = CALL(new_54a1d0, size);
+    uint32_t base = CALL(Mem_Alloc, size);
     uint32_t result = base + ((param >> 2) << 2);
 
     uint32_t src = FIELD(uint32_t, self, 0x10);
@@ -20,7 +20,7 @@ GAME_FN(0x55d200, THISCALL, uint32_t, Buffer_ResizeCopy, (void *self, uint32_t p
         dst += 4;
     }
 
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x24));
+    CALL(Mem_Free, FIELD(uint32_t, self, 0x24));
     FIELD(uint32_t, self, 0x24) = base;
     FIELD(uint32_t, self, 0x28) = param;
 

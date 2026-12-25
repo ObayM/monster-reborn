@@ -12,7 +12,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
         if (n == 0 || FIELD(uint32_t, self, 0x3c) == FIELD(uint32_t, self, 0x38)) {
             uint32_t p = FIELD(uint32_t, self, 0x40);
             FIELD(uint32_t, self, 0x40) = p + 4;
-            CALL(sub_54a2d0, FIELD(uint32_t, p, 0));
+            CALL(Mem_Free, FIELD(uint32_t, p, 0));
 
             if (FIELD(uint32_t, self, 0x5c) == 0) {
                 uint32_t tmp[4];
@@ -25,7 +25,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
                 FIELD(uint32_t, self, 0x48) = tmp[1];
                 FIELD(uint32_t, self, 0x4c) = tmp[2];
                 FIELD(uint32_t, self, 0x50) = tmp[3];
-                CALL(sub_54a2d0, FIELD(uint32_t, self, 0x54));
+                CALL(Mem_Free, FIELD(uint32_t, self, 0x54));
             } else {
                 uint32_t q = FIELD(uint32_t, self, 0x40);
                 uint32_t tmp[4];
@@ -63,7 +63,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
     FIELD(uint32_t, self, 0x04) = STR(0x5da670, " 'A");
     if (c != 0) {
         if (c == self + 0x04) {
-            CALL(sub_54a2d0, FIELD(uint32_t, self, 0x08));
+            CALL(Mem_Free, FIELD(uint32_t, self, 0x08));
         } else {
             FIELD(uint32_t, c, 0x0c) = FIELD(uint32_t, self, 0x10);
             uint32_t d2 = FIELD(uint32_t, self, 0x10);

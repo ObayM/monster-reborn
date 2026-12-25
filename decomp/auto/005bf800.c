@@ -8,7 +8,7 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
     GAME_VAR(uint16_t, Dialog_Answer) = 0;
     GAME_VAR(uint32_t, Dialog_Kind) = 0;
     r = (uint32_t *)CALL(Dialog_FormatText, (uint32_t)local, param_1);
-    esi = GAME_VAR(uint32_t, 0x5da354);
+    esi = GAME_VAR(uint32_t, String_NoPosition);
     ebp = r[2];
     if (esi < ebp) ebp = esi;
 
@@ -36,12 +36,12 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
         int done = 0;
         if (ebp != 0 && ebp == r[2]) {
             uint32_t p = r[1];
-            if (p == 0) p = 0x5da40c;
+            if (p == 0) p = String_Empty;
             if (*(uint8_t *)(p - 1) < 0xfe) {
                 uint32_t q;
                 CALL(RefString_Release, 0xa53760, 1);
                 q = r[1];
-                if (q == 0) q = 0x5da40c;
+                if (q == 0) q = String_Empty;
                 GAME_VAR(uint32_t, 0xa53764) = q;
                 GAME_VAR(uint32_t, 0xa53768) = r[2];
                 GAME_VAR(uint32_t, 0xa5376c) = r[3];
@@ -54,7 +54,7 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
                 uint8_t *src = (uint8_t *)r[1];
                 uint8_t *dst;
                 uint32_t i;
-                if (src == 0) src = (uint8_t *)0x5da40c;
+                if (src == 0) src = (uint8_t *)String_Empty;
                 dst = (uint8_t *)GAME_VAR(uint32_t, 0xa53764);
                 for (i = 0; i < ebp; i++) dst[i] = src[i];
                 CALL(sub_402960, 0xa53760, ebp);
@@ -70,7 +70,7 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
             GAME_VAR(uint8_t, Dialog_IsWaiting) = 1;
             return;
         }
-        CALL(sub_54a2d0, (uint32_t)cp);
+        CALL(Mem_Free, (uint32_t)cp);
     }
     GAME_VAR(uint8_t, Dialog_IsWaiting) = 1;
 }

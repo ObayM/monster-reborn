@@ -67,14 +67,14 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
                 CALL(sub_45c9d0, old_begin, old_end);
 
                 uint32_t old_begin2 = FIELD(uint32_t, dst, 0x04);
-                CALL(sub_54a2d0, old_begin2);
+                CALL(Mem_Free, old_begin2);
 
                 int32_t count = (int32_t)CALL(Vector_Size, src);
                 if (count < 0) {
                     count = 0;
                 }
                 uint32_t alloc_size = (uint32_t)count * 4;
-                uint32_t alloc = CALL(new_54a1d0, alloc_size);
+                uint32_t alloc = CALL(Mem_Alloc, alloc_size);
                 FIELD(uint32_t, dst, 0x04) = alloc;
 
                 uint32_t src_end = FIELD(uint32_t, src, 0x08);

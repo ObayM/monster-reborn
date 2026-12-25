@@ -164,7 +164,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
         }
 
         SharedRef *newbuf =
-            (SharedRef *)CALL(new_54a1d0, alloc_count << 4);
+            (SharedRef *)CALL(Mem_Alloc, alloc_count << 4);
 
         SharedRef *dst = newbuf;
         SharedRef *copy_src = orig_begin;
@@ -204,7 +204,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
             d = (SharedRef *)((uint32_t)d + 16);
         }
 
-        CALL(sub_54a2d0, orig_begin);
+        CALL(Mem_Free, orig_begin);
 
         self->cap = (SharedRef *)((uint32_t)newbuf + (alloc_count << 4));
 

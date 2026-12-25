@@ -63,7 +63,7 @@ GAME_FN(0x55e1e0, THISCALL, void, sub_55e1e0, (void *self)) {
     if (cur != 0) {
         uint8_t c = FIELD(uint8_t, cur - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, cur - 1);
+            CALL(Mem_Free, cur - 1);
         } else {
             FIELD(uint8_t, cur - 1, 0) = (uint8_t)(c - 1);
         }

@@ -46,7 +46,7 @@ GAME_FN(0x478950, THISCALL, uint32_t, Vec16_Insert_478950, (uint8_t *self, uint3
     }
 
     uint32_t allocCount = (rawNewCount & 0x80000000u) ? 0u : rawNewCount;
-    uint32_t newBase = CALL(new_54a1d0, allocCount << 4);
+    uint32_t newBase = CALL(Mem_Alloc, allocCount << 4);
 
     uint32_t src = FIELD(uint32_t, self, 0x04);
     uint32_t dst = newBase;
@@ -67,7 +67,7 @@ GAME_FN(0x478950, THISCALL, uint32_t, Vec16_Insert_478950, (uint8_t *self, uint3
     CALL(Array_DestroyRange, oldBegin, oldEnd);
 
     uint32_t beginToFree = FIELD(uint32_t, self, 0x04);
-    CALL(sub_54a2d0, beginToFree);
+    CALL(Mem_Free, beginToFree);
 
     FIELD(uint32_t, self, 0x0c) = newBase + (rawNewCount << 4);
 

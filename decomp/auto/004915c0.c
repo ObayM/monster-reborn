@@ -2,7 +2,7 @@
 
 /* allocates and initializes a 0x44-byte polymorphic object with embedded base at offset 0, returns base pointer */
 GAME_FN(0x4915c0, CDECLCALL, uint32_t, Alloc_4915c0, (void)) {
-    uint32_t p = CALL(new_54a1d0, 0x44);
+    uint32_t p = CALL(Mem_Alloc, 0x44);
     if (p == 0) {
         return 0;
     }

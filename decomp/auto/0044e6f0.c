@@ -20,7 +20,7 @@ GAME_FN(0x44e6f0, THISCALL, void, String_InsertChar, (uint8_t *self, uint32_t ch
     }
 
     len = FIELD(uint32_t, self, 0x20);
-    if ((uint32_t)(GAME_VAR(uint32_t, 0x5da354) - len) <= 1u) {
+    if ((uint32_t)(GAME_VAR(uint32_t, String_NoPosition) - len) <= 1u) {
         CALL(Xlen_5c1ad6);
     }
 

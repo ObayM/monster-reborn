@@ -60,14 +60,14 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
 
     {
         uint32_t v = FIELD(uint32_t, self, 0x358);
-        CALL(sub_54a2d0, v);
+        CALL(Mem_Free, v);
         FIELD(uint32_t, self, 0x358) = 0;
         FIELD(uint32_t, self, 0x35c) = 0;
         FIELD(uint32_t, self, 0x360) = 0;
     }
     {
         uint32_t v = FIELD(uint32_t, self, 0x200);
-        CALL(sub_54a2d0, v);
+        CALL(Mem_Free, v);
         FIELD(uint32_t, self, 0x200) = 0;
         FIELD(uint32_t, self, 0x204) = 0;
         FIELD(uint32_t, self, 0x208) = 0;
@@ -84,7 +84,7 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         }
         {
             uint32_t v = FIELD(uint32_t, self, 0xf0);
-            CALL(sub_54a2d0, v);
+            CALL(Mem_Free, v);
             FIELD(uint32_t, self, 0xf0) = 0;
             FIELD(uint32_t, self, 0xf4) = 0;
             FIELD(uint32_t, self, 0xf8) = 0;

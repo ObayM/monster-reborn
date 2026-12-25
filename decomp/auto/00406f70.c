@@ -50,7 +50,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
             it += 0x10;
         }
 
-        uint32_t allocated = CALL(new_54a1d0, 0x134);
+        uint32_t allocated = CALL(Mem_Alloc, 0x134);
         uint32_t newObj;
         if (allocated == 0) {
             newObj = 0;

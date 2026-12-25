@@ -9,7 +9,7 @@ GAME_FN(0x403b70, CDECLCALL, uint32_t, sub_403b70, (uint32_t param_1)) {
         return expected;
     }
 
-    obj = CALL(new_54a1d0, 0xbc);
+    obj = CALL(Mem_Alloc, 0xbc);
     if (obj != 0) {
         uint32_t v = CALL(sub_4166f0, obj, STR(0x5eb5c0, "bust_up/reaction08.txt"), 0x10000030, 1);
         return CALL(sub_44bad0, v);

@@ -17,7 +17,7 @@ GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1,
         count = ((int32_t)(FIELD(uint32_t, slot, 8) - FIELD(uint32_t, slot, 4))) >> 4;
     }
 
-    p = CALL(new_54a1d0, 0x90);
+    p = CALL(Mem_Alloc, 0x90);
     if (p != 0) {
         uint16_t dx, ax;
         CALL(sub_45cf80, p, 1);

@@ -31,7 +31,7 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor,
     GAME_VAR(uint32_t, 0x5f3028) = old + 1;
 
     if (old == 0) {
-        uint8_t *obj = (uint8_t *)(uintptr_t)CALL(new_54a1d0, 0x8c);
+        uint8_t *obj = (uint8_t *)(uintptr_t)CALL(Mem_Alloc, 0x8c);
         argslots[1] = (uint32_t)(uintptr_t)obj;
 
         if (obj != 0) {

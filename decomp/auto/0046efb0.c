@@ -21,7 +21,7 @@ GAME_FN(0x46efb0, THISCALL, uint32_t, sub_46efb0, (uint8_t *self)) {
             uint8_t *p = (uint8_t *)(ref - 1);
             uint8_t v = *p;
             if (v == 0 || v == 0xff) {
-                CALL(sub_54a2d0, p);
+                CALL(Mem_Free, p);
             } else {
                 *p = (uint8_t)(v - 1);
             }

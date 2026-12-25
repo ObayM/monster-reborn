@@ -13,7 +13,7 @@ GAME_FN(0x422030, THISCALL, void, Obj_Free, (uint32_t *self)) {
             char *ref = (char *)(p - 1);
             char c = *ref;
             if (c == 0 || c == (char)0xff) {
-                CALL(sub_54a2d0, ref);
+                CALL(Mem_Free, ref);
             } else {
                 *ref = (char)(c - 1);
             }

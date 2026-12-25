@@ -38,7 +38,7 @@ GAME_FN(0x402980, THISCALL, uint8_t, StrBuf_Reserve, (uint8_t *self, uint32_t le
                 FIELD(uint32_t, self, 0xc) = 0;
                 return 0;
             }
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         }
         FIELD(uint32_t, self, 4) = 0;
         FIELD(uint32_t, self, 8) = 0;
@@ -60,7 +60,7 @@ GAME_FN(0x402980, THISCALL, uint8_t, StrBuf_Reserve, (uint8_t *self, uint32_t le
                 CALL(String_Copy, self, len);
                 return 1;
             }
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         }
         FIELD(uint32_t, self, 4) = 0;
         FIELD(uint32_t, self, 8) = 0;

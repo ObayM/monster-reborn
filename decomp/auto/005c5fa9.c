@@ -4,7 +4,7 @@
 GAME_FN(0x5c5fa9, THISCALL, uint32_t, Exception_DeletingDtor, (void *self, uint32_t flag)) {
     CALL(exception_destructor, self);
     if (flag & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return (uint32_t)self;
 }

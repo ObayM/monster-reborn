@@ -66,7 +66,7 @@ GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
 
     *(uint8_t *)byval = (uint8_t)p1;
     CALL(RefString_Release, byval, 0);
-    CALL(String_AssignSub, byval, name, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, byval, name, 0, GAME_VAR(uint32_t, String_NoPosition));
     CALL(sub_474ca0, self, byval[0], byval[1], byval[2], byval[3]);
 
     uint8_t *str = (uint8_t *)name[1];
@@ -76,7 +76,7 @@ GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
     if (str != 0) {
         uint8_t c = str[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, str - 1);
+            CALL(Mem_Free, str - 1);
         } else {
             str[-1] = (uint8_t)(c - 1);
         }

@@ -4,7 +4,7 @@
 GAME_FN(0x47b7b0, CDECLCALL, void, SetTextStyle_47b7b0, (int32_t language))
 {
     if (language < 0 || language > 5) return;
-    uint32_t *style = (uint32_t *)CALL(new_54a1d0, 4);
+    uint32_t *style = (uint32_t *)CALL(Mem_Alloc, 4);
     if (style) *style = language ? 0x5db9d4 : 0x5dba18;
     CALL_THIS(FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33d0), 4), 0x5f33d0);
     if (!style) return;

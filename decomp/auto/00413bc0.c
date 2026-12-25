@@ -30,7 +30,7 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, DuelObj_Construct, (uint8_t *self)) {
     cnt = GAME_VAR(uint32_t, 0x5f33e8);
     GAME_VAR(uint32_t, 0x5f33e8) = cnt + 1;
     if (cnt == 0) {
-        uint8_t *obj = (uint8_t *)CALL(new_54a1d0, 0x8c);
+        uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (obj != NULL) {
             CALL(Ctor_413890, obj);
             CALL(sub_486050, obj + 0x7c, &alloc_11);
@@ -56,7 +56,7 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, DuelObj_Construct, (uint8_t *self)) {
     if (p != 0) {
         c = FIELD(uint8_t, p - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
         }
@@ -68,7 +68,7 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, DuelObj_Construct, (uint8_t *self)) {
     if (p != 0) {
         c = FIELD(uint8_t, p - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
         }

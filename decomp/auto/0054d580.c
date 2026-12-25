@@ -12,7 +12,7 @@ GAME_FN(0x54d580, THISCALL, void, sub_54d580, (uint32_t self, uint32_t a0, uint3
     t[0] = (uint8_t)a0;
     t[1] = 0; t[2] = 0; t[3] = 0;
 
-    CALL(String_AssignSub, (uint32_t)t, (uint32_t)s, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, (uint32_t)t, (uint32_t)s, 0, GAME_VAR(uint32_t, String_NoPosition));
     r = CALL(Mutex_Create, self, t[0], t[1], t[2], t[3]);
     if (r == 0 || r == 1) {
         if (r == 1) {
@@ -26,6 +26,6 @@ GAME_FN(0x54d580, THISCALL, void, sub_54d580, (uint32_t self, uint32_t a0, uint3
             FIELD(uint8_t, p, (uint32_t)-1) = (uint8_t)(c - 1);
             return;
         }
-        CALL(sub_54a2d0, p - 1);
+        CALL(Mem_Free, p - 1);
     }
 }

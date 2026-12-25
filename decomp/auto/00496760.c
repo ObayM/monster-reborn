@@ -9,7 +9,7 @@ typedef struct OwnerHolder {
 _Static_assert(offsetof(OwnerHolder, owns) == 4 && offsetof(OwnerHolder, obj) == 8, "OwnerHolder");
 
 static void OwnerHolder_Make_496760(OwnerHolder *self, uint32_t vt) {
-    uint32_t *p = (uint32_t *)CALL(new_54a1d0, 0xb0);
+    uint32_t *p = (uint32_t *)CALL(Mem_Alloc, 0xb0);
     uint8_t old;
     uint32_t *prev;
     if (p) {

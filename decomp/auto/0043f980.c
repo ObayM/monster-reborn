@@ -24,7 +24,7 @@ GAME_FN(0x43f980, THISCALL, uint32_t, Obj_Teardown, (uint8_t *self)) {
         hdr = (uint8_t *)(p - 1);
         c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, hdr);
+            CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }

@@ -16,7 +16,7 @@ GAME_FN(0x412830, THISCALL, uint32_t, Cursor_Advance, (uint8_t *self)) {
     uint32_t *slot = (uint32_t *)FIELD(uint32_t, self, 0x10);
     FIELD(uint32_t, self, 0x10) = (uint32_t)(slot + 1);
     uint32_t value = *slot;
-    CALL(sub_54a2d0, value);
+    CALL(Mem_Free, value);
 
     if (FIELD(uint32_t, self, 0x2c) != 0) {
         uint32_t *next_slot = (uint32_t *)FIELD(uint32_t, self, 0x10);
@@ -37,5 +37,5 @@ GAME_FN(0x412830, THISCALL, uint32_t, Cursor_Advance, (uint8_t *self)) {
     uint32_t cleanup = FIELD(uint32_t, self, 0x24);
     FIELD(uint32_t, self, 0x1c) = 0;
     FIELD(uint32_t, self, 0x20) = 0;
-    return CALL(sub_54a2d0, cleanup);
+    return CALL(Mem_Free, cleanup);
 }

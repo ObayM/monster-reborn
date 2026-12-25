@@ -32,7 +32,7 @@ GAME_FN(0x5c1180, CDECLCALL, uint8_t, Sound_InitPaths, (uint32_t baseDir)) {
             CALL(sub_5c1280);
             return 0;
         }
-        GAME_VAR(uint32_t, 0xa538c0) = CALL(new_54a1d0, (uint32_t)n << 8);
+        GAME_VAR(uint32_t, 0xa538c0) = CALL(Mem_Alloc, (uint32_t)n << 8);
         if (GAME_VAR(uint32_t, 0xa538c0) == 0) {
             CALL(sub_5c1280);
             return 0;

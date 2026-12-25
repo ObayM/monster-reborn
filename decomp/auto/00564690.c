@@ -43,7 +43,7 @@ GAME_FN(0x564690, THISCALL, uint32_t, ApplyTextAndStyle_564690,
         uint8_t *b = (uint8_t *)local.buf;
         uint8_t c = b[-1];
         if (c == 0 || c == 0xff)
-            CALL(sub_54a2d0, (uint32_t)(uintptr_t)(b - 1));
+            CALL(Mem_Free, (uint32_t)(uintptr_t)(b - 1));
         else
             b[-1] = (uint8_t)(c - 1);
     }

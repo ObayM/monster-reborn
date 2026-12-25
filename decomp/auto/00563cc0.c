@@ -62,7 +62,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
 
     srcAddr = pair.field2c;
     if (srcAddr == 0) {
-        srcAddr = 0x5da40cu;
+        srcAddr = String_Empty;
     }
     src = (uint8_t *)(uint32_t)srcAddr;
 
@@ -90,7 +90,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         if (str1.len != 0) {
             p = (uint8_t *)(uint32_t)str1.buf;
             if (p == 0) {
-                p = (uint8_t *)0x5da40c;
+                p = (uint8_t *)String_Empty;
             }
             if (*p == 0x40) {
                 add = 0;
@@ -106,7 +106,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
                 if (c != 0 && c != 0xff) {
                     *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
                 } else {
-                    CALL(sub_54a2d0, tmp - 1u);
+                    CALL(Mem_Free, tmp - 1u);
                 }
             }
             str2.buf = 0;
@@ -126,7 +126,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
             if (c != 0 && c != 0xff) {
                 *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
             } else {
-                CALL(sub_54a2d0, tmp - 1u);
+                CALL(Mem_Free, tmp - 1u);
             }
         }
         str1.buf = 0;
@@ -143,7 +143,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         if (c != 0 && c != 0xff) {
             *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
         } else {
-            CALL(sub_54a2d0, tmp - 1u);
+            CALL(Mem_Free, tmp - 1u);
         }
     }
     str1.buf = 0;

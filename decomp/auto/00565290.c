@@ -13,7 +13,7 @@ GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
     CALL(TimerSet_EraseRange, 0xa53718u, (uint32_t)slot, first, p);
 
     uint32_t p2 = GAME_VAR(uint32_t, 0xa5371c);
-    CALL(sub_54a2d0, p2);
+    CALL(Mem_Free, p2);
 
     GAME_VAR(uint32_t, 0xa5371c) = 0;
     GAME_VAR(uint32_t, 0xa53724) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
     GAME_VAR(uint32_t, TimerSet_NilRefs) = rc;
     if (rc == 0) {
         uint32_t q = GAME_VAR(uint32_t, TimerSet_Nil);
-        CALL(sub_54a2d0, q);
+        CALL(Mem_Free, q);
         GAME_VAR(uint32_t, TimerSet_Nil) = 0;
     }
 

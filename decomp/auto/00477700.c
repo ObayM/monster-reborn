@@ -16,7 +16,7 @@ GAME_FN(0x477700, THISCALL, uint32_t, sub_477700, (Obj_477700 *self)) {
 
     if (resource != 0) {
         if (self->owned != 0) {
-            result = CALL(sub_54a2d0, resource);
+            result = CALL(Mem_Free, resource);
             self->owned = 0;
         }
     }

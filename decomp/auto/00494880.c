@@ -10,7 +10,7 @@ _Static_assert(offsetof(Obj494880, vtbl) == 0, "Obj494880");
 GAME_FN(0x494880, THISCALL, Obj494880 *, Obj_ScalarDeletingDtor_494880, (Obj494880 *self, uint32_t flags)) {
     self->vtbl = (uint32_t *)0x5dc13c;
     if (flags & 1) {
-        CALL(sub_54a2d0, (uint32_t)self);
+        CALL(Mem_Free, (uint32_t)self);
     }
     return self;
 }

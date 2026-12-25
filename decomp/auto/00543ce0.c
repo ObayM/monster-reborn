@@ -13,7 +13,7 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
 
     uint32_t name = FIELD(uint32_t, param_1, 4);
     if (name == 0) {
-        name = 0x5da40c;
+        name = String_Empty;
     }
 
     uint32_t handle = CALL(sub_5c5aeb, name, 0x5eca74);
@@ -27,7 +27,7 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
         do {
             uint32_t entry_name = FIELD(uint32_t, (uint8_t *)(begin + offset), 4);
             if (entry_name == 0) {
-                entry_name = 0x5da40c;
+                entry_name = String_Empty;
             }
 
             int32_t result = (int32_t)CALL(Output_Printf, handle, entry_name);

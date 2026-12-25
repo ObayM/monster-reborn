@@ -94,7 +94,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
                     uint32_t r = CALL(Card_FromKind, arg) & 0xffffu;
                     if (saved == r) {
                         se->field20 = 0;
-                        uint32_t p = CALL(new_54a1d0, 0x24u);
+                        uint32_t p = CALL(Mem_Alloc, 0x24u);
                         uint32_t obj;
                         if (p != 0) {
                             obj = CALL(Ctor_453830, (void *)p, ent);
@@ -140,7 +140,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
                 if (cur == end) break;
             }
         }
-        uint32_t p = CALL(new_54a1d0, 0x18u);
+        uint32_t p = CALL(Mem_Alloc, 0x18u);
         uint32_t obj2;
         if (p != 0) {
             CALL(sub_45cf80, (void *)p, 1);
@@ -194,7 +194,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
     }
 
     case 5: {
-        uint32_t p = CALL(new_54a1d0, 0xbcu);
+        uint32_t p = CALL(Mem_Alloc, 0xbcu);
         uint32_t obj;
         if (p != 0) {
             obj = CALL(GameResource_Init, (void *)p);

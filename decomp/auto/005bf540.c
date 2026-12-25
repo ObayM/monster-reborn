@@ -6,7 +6,7 @@ GAME_FN(0x5bf540, CDECLCALL, void, Dialog_FreeText, (void)) {
     if (p != 0) {
         uint8_t ref = *(uint8_t *)(p - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(ref - 1);
         }

@@ -14,7 +14,7 @@ static void StrObj_Release_5613c0(char *p) {
         uint8_t *hdr = (uint8_t *)p - 1;
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, hdr);
+            CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -32,7 +32,7 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, TextImage_Draw4x, (uint8_t *self)) {
 
     src = (char *)FIELD(uint32_t, self, 0x38);
     if (src == 0)
-        src = (char *)0x5da40c;
+        src = (char *)String_Empty;
 
     a.alloc = ORIG_STACK(uint8_t, 0xb);
     CALL(RefString_Release, &a, 0);
@@ -56,7 +56,7 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, TextImage_Draw4x, (uint8_t *self)) {
     if (alen != 0) {
         uint8_t *p = (uint8_t *)a.ptr;
         if (p == 0)
-            p = (uint8_t *)0x5da40c;
+            p = (uint8_t *)String_Empty;
         if (*p == '@')
             skip = 1;
     }

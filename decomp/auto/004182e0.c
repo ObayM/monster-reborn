@@ -27,7 +27,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, sub_4182e0, (uint8_t *self, int32_t arg)) 
     old = GAME_VAR(uint32_t, 0x5f33e8);
     GAME_VAR(uint32_t, 0x5f33e8) = old + 1;
     if (old == 0) {
-        p = (uint8_t *)CALL(new_54a1d0, 0x8c);
+        p = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (p != NULL) {
             CALL(Ctor_413890, p);
             tmp16 = ORIG_STACK(uint8_t, 0xe);
@@ -47,7 +47,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, sub_4182e0, (uint8_t *self, int32_t arg)) 
     old = GAME_VAR(uint32_t, 0x5f2fd0);
     GAME_VAR(uint32_t, 0x5f2fd0) = old + 1;
     if (old == 0) {
-        p = (uint8_t *)CALL(new_54a1d0, 0x58);
+        p = (uint8_t *)CALL(Mem_Alloc, 0x58);
         if (p != NULL) {
             CALL(CardList_EnsureInit, p);
             FIELD(uint32_t, p, 4) = 0;
@@ -59,7 +59,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, sub_4182e0, (uint8_t *self, int32_t arg)) 
         }
         GAME_VAR(uint32_t, 0x5f2fd4) = (uint32_t)p;
 
-        p = (uint8_t *)CALL(new_54a1d0, 0x8c);
+        p = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (p != NULL) {
             CALL(sub_417f80, p);
             CALL(sub_44c710, p + 0x5c);

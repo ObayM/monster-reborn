@@ -12,7 +12,7 @@ GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
         uint8_t *prefix = (uint8_t *)(buf - 1);
         uint8_t refs = *prefix;
         if (refs == 0 || refs == 0xff) {
-            CALL(sub_54a2d0, prefix);
+            CALL(Mem_Free, prefix);
         } else {
             *prefix = (uint8_t)(refs - 1);
         }
@@ -40,7 +40,7 @@ GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
         CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
 
     buf = FIELD(uint32_t, sub, 0x60);
-    CALL(sub_54a2d0, buf);
+    CALL(Mem_Free, buf);
     FIELD(uint32_t, sub, 0x60) = 0;
     FIELD(uint32_t, sub, 0x64) = 0;
     FIELD(uint32_t, sub, 0x68) = 0;

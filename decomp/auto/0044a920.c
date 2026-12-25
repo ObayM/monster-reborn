@@ -11,7 +11,7 @@ GAME_FN(0x44a920, THISCALL, uint32_t, sub_44a920, (uint8_t *self, int32_t mode, 
     obj[1] = 0;
     obj[2] = 0;
     obj[3] = 0;
-    CALL(String_AssignSub, obj, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, obj, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, String_NoPosition));
     res = CALL(sub_55da10, self + 0x14, obj[0], obj[1], obj[2], obj[3]);
     FIELD(uint32_t, self, 0x88) = res;
     if (res == 0) {
@@ -30,7 +30,7 @@ GAME_FN(0x44a920, THISCALL, uint32_t, sub_44a920, (uint8_t *self, int32_t mode, 
     if (buf != 0) {
         cnt = buf[-1];
         if (cnt == 0 || cnt == 0xff) {
-            CALL(sub_54a2d0, buf - 1);
+            CALL(Mem_Free, buf - 1);
         } else {
             buf[-1] = (uint8_t)(cnt - 1);
         }

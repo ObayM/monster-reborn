@@ -14,13 +14,13 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
 
     src[0] = p1; src[1] = p2; src[2] = p3; src[3] = p4;
 
-    data = (uint8_t *)CALL(new_54a1d0, cbData);
+    data = (uint8_t *)CALL(Mem_Alloc, cbData);
     *data = 0;
 
     CALL(Str_CopyCtor, tmp, src);
     CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
-    name = valueName ? valueName : (const char *)0x5da40c;
+    name = valueName ? valueName : (const char *)String_Empty;
     result = WIN32(RegQueryValueExA, hkey, name, 0, &type, data, &cbData);
 
     if (result == 0) {
@@ -35,7 +35,7 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
     }
 
     if (data != 0) {
-        CALL(sub_54a2d0, data);
+        CALL(Mem_Free, data);
     }
 
     {
@@ -43,7 +43,7 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
         if (s != 0) {
             uint8_t c = s[-1];
             if (c == 0 || c == 0xff) {
-                CALL(sub_54a2d0, s - 1);
+                CALL(Mem_Free, s - 1);
             } else {
                 s[-1] = (uint8_t)(c - 1);
             }
@@ -57,7 +57,7 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
         uint8_t *s = (uint8_t *)valueName;
         uint8_t c = s[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, s - 1);
+            CALL(Mem_Free, s - 1);
         } else {
             s[-1] = (uint8_t)(c - 1);
         }

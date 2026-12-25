@@ -8,7 +8,7 @@ GAME_FN(0x448220, THISCALL, uint32_t, BuildString_448220, (uint8_t *self, uint32
     third = FIELD(uint32_t, self, 0x2c4);
     FIELD(uint32_t, frame, 4) = 0;
     if (third == 0) {
-        third = 0x5da40c;
+        third = String_Empty;
     }
 
     uint32_t tmp = CALL(String_ConcatCStr_404300,
@@ -27,7 +27,7 @@ GAME_FN(0x448220, THISCALL, uint32_t, BuildString_448220, (uint8_t *self, uint32
             *ref = (uint8_t)(count - 1);
             return dst;
         }
-        CALL(sub_54a2d0, (uint32_t)ref);
+        CALL(Mem_Free, (uint32_t)ref);
     }
 
     return dst;

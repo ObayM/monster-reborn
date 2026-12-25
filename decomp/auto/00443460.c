@@ -11,7 +11,7 @@ GAME_FN(0x443460, THISCALL, uint32_t *, sub_443460, (uint32_t *self)) {
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint8_t, self, 0x18) = local_11;
-    node = (uint32_t *)CALL(new_54a1d0, 0x20);
+    node = (uint32_t *)CALL(Mem_Alloc, 0x20);
     node[0] = (uint32_t)node;
     node[1] = (uint32_t)node;
     FIELD(uint32_t, self, 0x1c) = (uint32_t)node;

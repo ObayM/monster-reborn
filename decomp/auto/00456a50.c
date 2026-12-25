@@ -7,7 +7,7 @@ GAME_FN(0x456a50, THISCALL, uint32_t, Obj_Destroy_456a50, (uint8_t *self)) {
         uint8_t *p = (uint8_t *)(v - 1);
         uint8_t c = *p;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(v - 1));
+            CALL(Mem_Free, (uint32_t)(v - 1));
         } else {
             *p = (uint8_t)(c - 1);
         }
@@ -30,7 +30,7 @@ GAME_FN(0x456a50, THISCALL, uint32_t, Obj_Destroy_456a50, (uint8_t *self)) {
         CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)cur, 0);
     }
 
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x80));
+    CALL(Mem_Free, FIELD(uint32_t, self, 0x80));
     FIELD(uint32_t, self, 0x80) = 0;
     FIELD(uint32_t, self, 0x84) = 0;
     FIELD(uint32_t, self, 0x88) = 0;

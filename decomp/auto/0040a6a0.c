@@ -35,7 +35,7 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
         *w_slot = w;
 
         uint32_t res_esi;
-        uint32_t alloc = CALL(new_54a1d0, 0xacu);
+        uint32_t alloc = CALL(Mem_Alloc, 0xacu);
         if (alloc != 0) {
             res_esi = CALL(DiceEffect_Ctor, alloc, w_slot, esi_val);
         } else {

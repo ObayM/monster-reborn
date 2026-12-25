@@ -138,7 +138,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
         SharedRef406b20 *refB = (SharedRef406b20 *)(fr + 0x2c);
 
         if (edi != 0xffffffff && o != 0 && *(uint32_t *)(uintptr_t)(o + 0x10) == ebp) {
-            uint32_t a = CALL(new_54a1d0, 0x12c);
+            uint32_t a = CALL(Mem_Alloc, 0x12c);
             uint32_t v = 0;
             if (a != 0) {
                 uint32_t r = CALL(GetField24_418b50, (void *)(uintptr_t)o,
@@ -160,7 +160,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
                       (uint32_t)(uintptr_t)refB);
             CALL(SharedRef_Dtor_40c240, refB);
         } else {
-            uint32_t a = CALL(new_54a1d0, 0x134);
+            uint32_t a = CALL(Mem_Alloc, 0x134);
             uint32_t v = 0;
             if (a != 0)
                 v = CALL(CardListMgr_Ctor, (void *)(uintptr_t)a, ebp);

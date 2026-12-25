@@ -2,7 +2,7 @@
 
 /* initializes an object with a vtable and an allocated 0x44c-byte member object */
 GAME_FN(0x47b640, STDCALL, uint32_t, Ctor_47b640, (uint32_t *param_1)) {
-    uint32_t obj = (uint32_t)CALL(new_54a1d0, 0x44c);
+    uint32_t obj = (uint32_t)CALL(Mem_Alloc, 0x44c);
     if (obj != 0) {
         CALL(sub_4591d0, (void *)obj);
         CALL(sub_4a9cc0, (void *)(obj + 0x3cc));

@@ -4,7 +4,7 @@
 GAME_FN(0x54b8f0, THISCALL, void *, ScalarDeletingDestructor_54b8f0, (void *self, uint32_t flags)) {
     CALL(sub_54b910, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return self;
 }

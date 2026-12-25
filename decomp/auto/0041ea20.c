@@ -87,7 +87,7 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, 
         total = m + sz;
         t = (int32_t)total;
         if (t < 0) t = 0;
-        alloc = CALL(new_54a1d0, (uint32_t)t << 4);
+        alloc = CALL(Mem_Alloc, (uint32_t)t << 4);
         nb = alloc;
         d = alloc;
         for (p = FIELD(uint32_t, this_, 4); p != pos; p += 16) {
@@ -113,7 +113,7 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, 
         for (p = FIELD(uint32_t, this_, 4); p != e; p += 16) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, this_, 4));
+        CALL(Mem_Free, FIELD(uint32_t, this_, 4));
         begin = FIELD(uint32_t, this_, 4);
         FIELD(uint32_t, this_, 0xc) = total * 16 + nb;
         if (begin != 0) {

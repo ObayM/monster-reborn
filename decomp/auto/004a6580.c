@@ -26,7 +26,7 @@ GAME_FN(0x4a6580, THISCALL, void *, sub_4a6580, (void *self)) {
         } else {
             GAME_VAR(uint32_t, 0x5f6d4c) = 0;
         }
-        obj = CALL(new_54a1d0, 0x10);
+        obj = CALL(Mem_Alloc, 0x10);
         if (obj != 0) {
             res = CALL(sub_4a63c0, obj);
         } else {

@@ -30,10 +30,10 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
             b = CALL(PtrArray_GetCount, esi);
             if (a > b) {
                 CALL_THIS(AT_sub_45c9d0, esi, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
-                CALL(sub_54a2d0, FIELD(uint32_t, esi, 4));
+                CALL(Mem_Free, FIELD(uint32_t, esi, 4));
                 int32_t n = (int32_t)CALL(Vector_Size, edi);
                 if (n < 0) n = 0;
-                eax = CALL(new_54a1d0, (uint32_t)n << 2);
+                eax = CALL(Mem_Alloc, (uint32_t)n << 2);
                 FIELD(uint32_t, esi, 4) = eax;
                 eax = CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), eax);
                 FIELD(uint32_t, esi, 8) = eax;
@@ -71,10 +71,10 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
             b = CALL(PtrArray_GetCount, esi);
             if (a > b) {
                 CALL_THIS(AT_sub_45c9d0, esi, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
-                CALL(sub_54a2d0, FIELD(uint32_t, esi, 4));
+                CALL(Mem_Free, FIELD(uint32_t, esi, 4));
                 int32_t n = (int32_t)CALL(Vector_Size, edi);
                 if (n < 0) n = 0;
-                eax = CALL(new_54a1d0, (uint32_t)n << 2);
+                eax = CALL(Mem_Alloc, (uint32_t)n << 2);
                 FIELD(uint32_t, esi, 4) = eax;
                 eax = CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), eax);
                 FIELD(uint32_t, esi, 8) = eax;

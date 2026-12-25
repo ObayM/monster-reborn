@@ -40,7 +40,7 @@ static uint32_t Ydc_Load_4717f0(uint8_t *self, int withFlag) {
 
 /* creates a 0x348 dialog object with string id and installs it in the slot at 0xfd4 */
 static void Dlg348_Make_4717f0(uint8_t *self, uint32_t id) {
-    uint32_t obj = CALL(new_54a1d0, 0x348);
+    uint32_t obj = CALL(Mem_Alloc, 0x348);
     uint32_t res = 0;
     if (obj) {
         uint32_t o16[4] = {0, 0, 0, 0};
@@ -56,7 +56,7 @@ static void Dlg348_Make_4717f0(uint8_t *self, uint32_t id) {
 
 /* creates a 0x1c0 object and installs it in the slot at off */
 static void Obj1c0_Make_4717f0(uint8_t *self, uint32_t off) {
-    uint32_t obj = CALL(new_54a1d0, 0x1c0);
+    uint32_t obj = CALL(Mem_Alloc, 0x1c0);
     uint32_t res = 0;
     if (obj) {
         res = CALL(sub_473da0, obj, FIELD(uint32_t, self, 0x9c), 0, 0x190, 0x12c);
@@ -66,7 +66,7 @@ static void Obj1c0_Make_4717f0(uint8_t *self, uint32_t off) {
 
 /* creates a 0x288 object and installs it in the slot at 0xfb4 */
 static void Obj288_Make_4717f0(uint8_t *self, uint32_t vx, uint32_t vy) {
-    uint32_t obj = CALL(new_54a1d0, 0x288);
+    uint32_t obj = CALL(Mem_Alloc, 0x288);
     uint32_t res = 0;
     if (obj) {
         res = CALL(UiObject_Init, obj, 0, FIELD(uint32_t, self, 0x9c), vx, vy);

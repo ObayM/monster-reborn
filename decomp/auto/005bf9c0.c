@@ -14,52 +14,52 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, Dialog_Run, (void)) {
     }
     switch (GAME_VAR(uint32_t, Dialog_Kind)) {
     case 0:
-        obj = CALL(new_54a1d0, 0x120);
+        obj = CALL(Mem_Alloc, 0x120);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             obj = CALL(Object_Construct, obj, name);
         }
         break;
     case 2:
-        obj = CALL(new_54a1d0, 0x104);
+        obj = CALL(Mem_Alloc, 0x104);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             obj = CALL(sub_43fd20, obj, name, 2, 0xffffffff);
         }
         break;
     case 3:
-        obj = CALL(new_54a1d0, 0x104);
+        obj = CALL(Mem_Alloc, 0x104);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             v = GAME_VAR(uint32_t, Dialog_Param);
             obj = CALL(sub_43fd20, obj, name, 3, v);
         }
         break;
     case 4:
-        obj = CALL(new_54a1d0, 0x194);
+        obj = CALL(Mem_Alloc, 0x194);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             obj = CALL(DuelCardIcon_Ctor, obj, name);
         }
         break;
     case 5:
-        obj = CALL(new_54a1d0, 0x1a0);
+        obj = CALL(Mem_Alloc, 0x1a0);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             v = GAME_VAR(uint32_t, Dialog_Param);
             obj = CALL(sub_442640, obj, name, v & 0xff, (v >> 8) & 0xff);
         }
         break;
     case 6:
-        obj = CALL(new_54a1d0, 0x25c);
+        obj = CALL(Mem_Alloc, 0x25c);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             v = GAME_VAR(uint32_t, Dialog_Param);
             flag = (v & 0xffff0000) == 0;
             v = CALL(Card_FromKind, v) & 0xffff;
@@ -67,36 +67,36 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, Dialog_Run, (void)) {
         }
         break;
     case 7:
-        obj = CALL(new_54a1d0, 0x17c);
+        obj = CALL(Mem_Alloc, 0x17c);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             obj = CALL(sub_4409f0, obj, name);
         }
         break;
     case 8:
-        obj = CALL(new_54a1d0, 0xec);
+        obj = CALL(Mem_Alloc, 0xec);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             obj = CALL(Ctor_441210, obj, name);
         }
         break;
     case 9:
-        obj = CALL(new_54a1d0, 0x178);
+        obj = CALL(Mem_Alloc, 0x178);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             v = GAME_VAR(uint32_t, Dialog_Param);
             obj = CALL(RitualDlg_Construct, obj, name, v);
         }
         break;
     case 1:
     default:
-        obj = CALL(new_54a1d0, 0x158);
+        obj = CALL(Mem_Alloc, 0x158);
         if (obj) {
             name = GAME_VAR(uint32_t, 0xa53764);
-            if (!name) name = 0x5da40c;
+            if (!name) name = String_Empty;
             obj = CALL(Ctor_43f740, obj, name);
         }
         break;

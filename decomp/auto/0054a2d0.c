@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* frees a pointer outside the 64K block range or records its block index under the lock */
-GAME_FN(0x54a2d0, CDECLCALL, void, sub_54a2d0, (uint32_t param_1)) {
+/* operator delete */
+GAME_FN(0x54a2d0, CDECLCALL, void, Mem_Free, (uint32_t param_1)) {
     uint32_t esi = param_1 - GAME_VAR(uint32_t, 0xa52e5c);
     uint32_t ecx = GAME_VAR(uint32_t, 0xa52e64);
     if (ecx != 0) {

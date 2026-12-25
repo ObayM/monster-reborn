@@ -23,7 +23,7 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
         CALL(List_RemoveNode, list, &local_10, node);
         node = next;
     }
-    CALL(sub_54a2d0, list[1]);
+    CALL(Mem_Free, list[1]);
     list[1] = 0;
     list[2] = 0;
 
@@ -31,7 +31,7 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
         p = (uint8_t *)FIELD(uint32_t, base, 0x24) - 1;
         c = *p;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
         } else {
             *p = (uint8_t)(c - 1);
         }
@@ -44,7 +44,7 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
         p = (uint8_t *)FIELD(uint32_t, base, 0x14) - 1;
         c = *p;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
         } else {
             *p = (uint8_t)(c - 1);
         }

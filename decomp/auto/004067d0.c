@@ -91,7 +91,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         v = (v << 6) | (uVar10 & 1u);
         *(uint16_t *)slot_14 = (uint16_t)v;
 
-        uint32_t alloc = CALL(new_54a1d0, 0x188);
+        uint32_t alloc = CALL(Mem_Alloc, 0x188);
         uint32_t result;
         if (alloc != 0) {
             result = CALL(EffectSummonCtor_44fcc0, alloc, uVar3, (uint32_t)slot_14);

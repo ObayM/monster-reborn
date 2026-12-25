@@ -48,7 +48,7 @@ GAME_FN(0x4568c0, THISCALL, uint32_t, DiceEffect_Ctor, (uint8_t *self, uint16_t 
     if (p != 0) {
         ref = *(uint8_t *)(p - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, (uint8_t *)(p - 1));
+            CALL(Mem_Free, (uint8_t *)(p - 1));
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(ref - 1);
         }

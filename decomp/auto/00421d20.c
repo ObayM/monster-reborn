@@ -16,7 +16,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
     if (n < cnt) cnt = n;
 
     if (dest == self) {
-        lim = GAME_VAR(uint32_t, 0x5da354);
+        lim = GAME_VAR(uint32_t, String_NoPosition);
         cnt += pos;
         if (FIELD(uint32_t, dest, 8) < cnt) {
             CALL(Xran_5c1d02);
@@ -49,11 +49,11 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
 
     if (cnt != 0 && cnt == FIELD(uint32_t, self, 8)) {
         p = FIELD(uint8_t *, self, 4);
-        if (p == 0) p = (uint8_t *)0x5da40c;
+        if (p == 0) p = (uint8_t *)String_Empty;
         if (p[-1] < 0xfe) {
             CALL(RefString_Release, dest, 1);
             p = FIELD(uint8_t *, self, 4);
-            if (p == 0) p = (uint8_t *)0x5da40c;
+            if (p == 0) p = (uint8_t *)String_Empty;
             FIELD(uint8_t *, dest, 4) = p;
             FIELD(uint32_t, dest, 8) = FIELD(uint32_t, self, 8);
             FIELD(uint32_t, dest, 0xc) = FIELD(uint32_t, self, 0xc);
@@ -65,7 +65,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
         uint8_t *s, *d;
         uint32_t i;
         p = FIELD(uint8_t *, self, 4);
-        if (p == 0) p = (uint8_t *)0x5da40c;
+        if (p == 0) p = (uint8_t *)String_Empty;
         s = p + pos;
         d = FIELD(uint8_t *, dest, 4);
         for (i = 0; i < cnt; i++) d[i] = s[i];

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* destructor of a shared-reference object: sets vtable, releases its object (deleting via 0x54a2d0 if last on the circular list), then resets vtable to base */
+/* destructor of a shared-reference object: sets vtable, releases its object (deleting via Mem_Free if last on the circular list), then resets vtable to base */
 typedef struct SharedRefB SharedRefB;
 struct SharedRefB {
     uint32_t vtbl;      /* 0x00 */
@@ -15,7 +15,7 @@ GAME_FN(0x47c240, THISCALL, void, SharedRef_Destroy_47c240, (SharedRefB *self)) 
     self->vtbl = 0x5db9cc;
     if (n != NULL) {
         if (n == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;

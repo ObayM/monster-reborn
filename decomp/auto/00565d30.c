@@ -50,7 +50,7 @@ GAME_FN(0x565d30, THISCALL, uint32_t *, TimerSet_InsertNode, (uint32_t this_, ui
     RbNode *n;
     RbNode *s;
     CALL(CritSec_Enter, g0);
-    n = (RbNode *)CALL(new_54a1d0, 0x14);
+    n = (RbNode *)CALL(Mem_Alloc, 0x14);
     n->parent = parent;
     n->color = 0;
     n->left = GAME_VAR(RbNode *, TimerSet_Nil);

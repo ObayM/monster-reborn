@@ -22,7 +22,7 @@ GAME_FN(0x54bf10, THISCALL, uint32_t, sub_54bf10, (uint8_t *self)) {
     if (ptr != NULL) {
         count = *(uint8_t *)(ptr - 1);
         if (count == 0 || count == 0xff) {
-            CALL(sub_54a2d0, (void *)(ptr - 2));
+            CALL(Mem_Free, (void *)(ptr - 2));
         } else {
             *(uint8_t *)(ptr - 1) = (uint8_t)(count - 1);
         }

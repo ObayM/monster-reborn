@@ -60,7 +60,7 @@ GAME_FN(0x449e40, CDECLCALL, uint32_t, StrBuf_BuildAndForward, (char *str)) {
             ((uint8_t *)local.data)[-1] = (uint8_t)(ref - 1);
             return result;
         }
-        CALL(sub_54a2d0, (uint8_t *)local.data - 1);
+        CALL(Mem_Free, (uint8_t *)local.data - 1);
     }
 
     return result;

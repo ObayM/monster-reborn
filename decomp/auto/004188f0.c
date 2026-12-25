@@ -11,7 +11,7 @@ GAME_FN(0x4188f0, THISCALL, uint32_t, sub_4188f0, (uint32_t *self)) {
         p = GAME_VAR(uint32_t, 0x5f2fd4);
         if (p != 0) {
             CALL(Obj_Destroy_41eed0, p);
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
             GAME_VAR(uint32_t, 0x5f2fd4) = 0;
         }
         obj = GAME_VAR(uint32_t *, 0x5f2fd8);

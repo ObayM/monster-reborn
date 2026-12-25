@@ -5,7 +5,7 @@ static void destroy_array_484090(uint8_t *p) {
     uint32_t last = FIELD(uint32_t, p, 0x8);
     CALL_THIS(AT_Array_DestroyRange, p, first, last);
     uint32_t begin = FIELD(uint32_t, p, 0x4);
-    CALL(sub_54a2d0, begin);
+    CALL(Mem_Free, begin);
     FIELD(uint32_t, p, 0x4) = 0;
     FIELD(uint32_t, p, 0x8) = 0;
     FIELD(uint32_t, p, 0xc) = 0;

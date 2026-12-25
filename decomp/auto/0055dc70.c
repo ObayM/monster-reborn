@@ -7,7 +7,7 @@ GAME_FN(0x55dc70, THISCALL, void, RefStr_Release, (uint8_t *self)) {
         uint8_t *hdr = data - 1;
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, hdr);
+            CALL(Mem_Free, hdr);
         } else {
             c = c - 1;
             *hdr = c;

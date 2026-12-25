@@ -18,14 +18,14 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardList_Init_41a800, (uint8_t *self))
     old = GAME_VAR(uint32_t, 0x5f2ff0);
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
     if (old == 0) {
-        a = CALL(new_54a1d0, 0x8c);
+        a = CALL(Mem_Alloc, 0x8c);
         r = 0;
         if (a != 0) {
             r = CALL(sub_41ae80, a);
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = r;
 
-        b = CALL(new_54a1d0, 0x8c);
+        b = CALL(Mem_Alloc, 0x8c);
         s = 0;
         if (b != 0) {
             s = CALL(sub_41ae80, b);

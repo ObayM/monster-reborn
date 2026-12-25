@@ -20,7 +20,7 @@ GAME_FN(0x43d200, THISCALL, uint32_t, Obj_Destructor_43d200, (uint8_t *self)) {
         obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f2fd4);
         if (obj != 0) {
             CALL(Obj_Destroy_41eed0, obj);
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
             GAME_VAR(uint32_t, 0x5f2fd4) = 0;
         }
 

@@ -77,7 +77,7 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, u
     else cur = ((int32_t)end - (int32_t)base) >> 3;
     int32_t total = (int32_t)m + cur;
     int32_t alloc = total < 0 ? 0 : total;
-    char *buf = (char *)CALL(new_54a1d0, alloc * 8);
+    char *buf = (char *)CALL(Mem_Alloc, alloc * 8);
     char *d = buf;
     char *s;
     for (s = (char *)self[1]; s != pos; s += 8) {
@@ -103,7 +103,7 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, u
     for (s = (char *)self[1]; s != oe; s += 8) {
         CALL(sub_55d560, s);
     }
-    CALL(sub_54a2d0, self[1]);
+    CALL(Mem_Free, self[1]);
     self[3] = (uint32_t)(buf + total * 8);
     uint32_t b = self[1];
     if (b != 0) {

@@ -56,7 +56,7 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
         } while (i != *(uint32_t *)(vp + 0x1330));
     }
 
-    p = CALL(new_54a1d0, 0xc4);
+    p = CALL(Mem_Alloc, 0xc4);
     if (p == 0) {
         newobj = 0;
     } else {

@@ -45,7 +45,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         packed |= (bA2 & 1u);
         FIELD(uint16_t, fr, 0x24) = (uint16_t)packed;
 
-        uint32_t mem = CALL(new_54a1d0, 0x188u);
+        uint32_t mem = CALL(Mem_Alloc, 0x188u);
         uint32_t obj2;
         if (mem == 0u) {
             obj2 = 0u;

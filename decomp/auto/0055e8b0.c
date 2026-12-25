@@ -18,7 +18,7 @@ GAME_FN(0x55e8b0, THISCALL, uint32_t, sub_55e8b0, (uint32_t *self)) {
         self[1] = 0;
     }
     buf = self[3];
-    n = GAME_VAR(uint32_t, 0x5da354);
+    n = GAME_VAR(uint32_t, String_NoPosition);
     if (buf != 0 && (c = FIELD(uint8_t, buf, -1)) != 0 && c != 0xff) {
         const char *p = (const char *)buf;
         uint32_t l = 0;

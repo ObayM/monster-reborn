@@ -27,7 +27,7 @@ GAME_FN(0x468c30, THISCALL, void, TypeAhead_468c30, (uint8_t *self))
     } else CALL(String_AssignN, &start, typed, len(typed));
     if (start.text) CALL(sub_44ee30, &start);
     uint8_t *card;
-    if (CALL(sub_5c431d, start.text ? *start.text : GAME_VAR(char, 0x5da40c)) || !(card = (uint8_t *)CALL(sub_469080, self, &which, &at))) {
+    if (CALL(sub_5c431d, start.text ? *start.text : GAME_VAR(char, String_Empty)) || !(card = (uint8_t *)CALL(sub_469080, self, &which, &at))) {
         CALL(RefString_Release, &start, 1);
         return;
     }
@@ -60,6 +60,6 @@ GAME_FN(0x468c30, THISCALL, void, TypeAhead_468c30, (uint8_t *self))
 done:
     if (start.text) {
         uint8_t *users = (uint8_t *)start.text - 1;
-        if (*users && *users != 0xff) --*users; else CALL(sub_54a2d0, users);
+        if (*users && *users != 0xff) --*users; else CALL(Mem_Free, users);
     }
 }

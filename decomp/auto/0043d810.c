@@ -29,7 +29,7 @@ GAME_FN(0x43d810, THISCALL, uint32_t, sub_43d810, (uint8_t *self, uint32_t param
     old = GAME_VAR(uint32_t, 0x5f2ff0);
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
     if (old == 0) {
-        obj1 = CALL(new_54a1d0, 0x8c);
+        obj1 = CALL(Mem_Alloc, 0x8c);
         if (obj1 != 0) {
             CALL(Ctor_413890, (void *)obj1);
             CALL(sub_486050, (uint8_t *)obj1 + 0x7c, (void *)&alloc_bytes[0]);
@@ -37,7 +37,7 @@ GAME_FN(0x43d810, THISCALL, uint32_t, sub_43d810, (uint8_t *self, uint32_t param
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = obj1;
 
-        obj2 = CALL(new_54a1d0, 0x8c);
+        obj2 = CALL(Mem_Alloc, 0x8c);
         if (obj2 != 0) {
             CALL(Ctor_413890, (void *)obj2);
             CALL(sub_486050, (uint8_t *)obj2 + 0x7c, (void *)&alloc_bytes[1]);

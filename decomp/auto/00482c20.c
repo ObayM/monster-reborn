@@ -26,7 +26,7 @@ GAME_FN(0x482c20, THISCALL, void, SharedStr_Dtor, (SharedStrObj *self)) {
                 uint8_t *p = (uint8_t *)(buf - 1);
                 uint8_t c = *p;
                 if (c == 0 || c == 0xff) {
-                    CALL(sub_54a2d0, p);
+                    CALL(Mem_Free, p);
                 } else {
                     *p = (uint8_t)(c - 1);
                 }
@@ -34,7 +34,7 @@ GAME_FN(0x482c20, THISCALL, void, SharedStr_Dtor, (SharedStrObj *self)) {
             o[2] = 0;
             o[3] = 0;
             o[4] = 0;
-            CALL(sub_54a2d0, o);
+            CALL(Mem_Free, o);
         }
     } else {
         n->prev = self->prev;

@@ -47,7 +47,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
     case 2:
         if (b2 == 0) {
             uint32_t l14 = (uint16_t)(((((b3 & 1) << 8) | b1) << 6) | aa);
-            uint32_t r = CALL(new_54a1d0, 0x144);
+            uint32_t r = CALL(Mem_Alloc, 0x144);
             uint32_t esi;
             uint32_t g;
             SRef_4059c0 o;

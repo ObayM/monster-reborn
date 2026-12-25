@@ -119,7 +119,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     ax ^= (uint16_t)e;
     FIELD(uint16_t, base, 0x14) = ax;
 
-    mem = CALL(new_54a1d0, 0xa4);
+    mem = CALL(Mem_Alloc, 0xa4);
     if (mem == 0) {
         objref = 0;
     } else {

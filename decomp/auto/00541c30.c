@@ -45,7 +45,7 @@ GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_
         uint32_t cl;
         tmp.alloc = (uint8_t)(uint32_t)ret;
         CALL(RefString_Release, &tmp, 0);
-        CALL(String_AssignSub, &tmp, src, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, &tmp, src, 0, GAME_VAR(uint32_t, String_NoPosition));
         edi = Unshare_541c30(&tmp, tmp.ptr);
 
         last = 0;
@@ -82,7 +82,7 @@ GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_
         ret->ptr = 0;
         ret->len = 0;
         ret->cap = 0;
-        CALL(String_AssignSub, ret, &tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, ret, &tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
         {
             uint8_t *q = tmp.ptr;
             if (q != 0) {
@@ -91,7 +91,7 @@ GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_
                     q[-1] = b - 1;
                     return ret;
                 }
-                CALL(sub_54a2d0, q - 1);
+                CALL(Mem_Free, q - 1);
             }
         }
         return ret;

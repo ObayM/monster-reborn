@@ -24,7 +24,7 @@ GAME_FN(0x41cd70, THISCALL, void, OwnVec_Clear, (OwnVec *self)) {
             CALL_THIS(((uint32_t *)*p->obj)[0], p->obj, 1);
         }
     }
-    CALL(sub_54a2d0, self->begin);
+    CALL(Mem_Free, self->begin);
     self->begin = NULL;
     self->end = NULL;
     self->cap = 0;

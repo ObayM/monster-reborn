@@ -4,7 +4,7 @@
 GAME_FN(0x472050, THISCALL, uint8_t*, sub_472050, (uint8_t *self)) {
     uint8_t *p = FIELD(uint8_t *, self, 0x1c);
     if (p == NULL) {
-        p = (uint8_t *)0x5da40c;
+        p = (uint8_t *)String_Empty;
     }
     return p;
 }

@@ -35,7 +35,7 @@ GAME_FN(0x462f00, THISCALL, CopyList *, CopyList_Clone, (CopyList *self, CopyLis
         count = 0;
     }
     size = (uint32_t)count * 8u;
-    dp = (uintptr_t)CALL(new_54a1d0, size);
+    dp = (uintptr_t)CALL(Mem_Alloc, size);
     self->begin = (CopyEntry *)dp;
     ep = (uintptr_t)src->end;
     sp = (uintptr_t)src->begin;

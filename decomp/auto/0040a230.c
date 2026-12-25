@@ -34,7 +34,7 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
         uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
         uint16_t local14 = (uint16_t)(((d4 >> 7) & 0x3eu) | (d4 & 1u));
 
-        uint32_t pool = CALL(new_54a1d0, 0x20u);
+        uint32_t pool = CALL(Mem_Alloc, 0x20u);
         uint32_t objval = 0;
         if (pool != 0u) {
             objval = CALL(CardList_Init_456490, pool, uVar2,

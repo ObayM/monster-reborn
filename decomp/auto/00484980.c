@@ -4,7 +4,7 @@
 GAME_FN(0x484980, THISCALL, void *, DeletingDtor_484980, (void *self, uint32_t flags)) {
     CALL(sub_485020, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return self;
 }

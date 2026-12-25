@@ -19,7 +19,7 @@ GAME_FN(0x4a9c30, THISCALL, void, sub_4a9c30, (uint32_t self)) {
     CALL(Tree_EraseRange_4ac4d0, (void *)0x005f6d78, slot, first, p);
 
     p = GAME_VAR(uint32_t, 0x5f6d7c);
-    CALL(sub_54a2d0, p);
+    CALL(Mem_Free, p);
 
     GAME_VAR(uint32_t, 0x5f6d7c) = 0;
     GAME_VAR(uint32_t, 0x5f6d84) = 0;
@@ -31,7 +31,7 @@ GAME_FN(0x4a9c30, THISCALL, void, sub_4a9c30, (uint32_t self)) {
         GAME_VAR(uint32_t, 0x5f6d8c) = count;
         if (count == 0) {
             uint32_t q = GAME_VAR(uint32_t, 0x5f6d88);
-            CALL(sub_54a2d0, q);
+            CALL(Mem_Free, q);
             GAME_VAR(uint32_t, 0x5f6d88) = 0;
         }
     }

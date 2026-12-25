@@ -3,7 +3,7 @@
 GAME_FN(0x453e20, THISCALL, uint32_t, sub_453e20, (void *self, uint32_t flags)) {
     CALL(sub_453e40, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return (uint32_t)self;
 }

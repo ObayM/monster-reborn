@@ -19,7 +19,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) 
     path = *(uint32_t *)(frame + 4);
     name = path;
     if (name == 0) {
-        name = 0x5da40c;
+        name = String_Empty;
     }
 
     deleted = WIN32(DeleteFileA, name);
@@ -31,7 +31,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) 
             *(uint8_t *)(str - 1) = (uint8_t)(ref - 1);
             return (deleted == 0) ? 1u : 0u;
         }
-        CALL(sub_54a2d0, str - 1);
+        CALL(Mem_Free, str - 1);
     }
 
     return (deleted == 0) ? 1u : 0u;

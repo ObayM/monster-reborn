@@ -29,7 +29,7 @@ GAME_FN(0x417bd0, THISCALL, uint32_t, sub_417bd0, (Obj417bd0 *self))
         uint32_t e = p - 1;
         uint8_t c = *(uint8_t *)e;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, e);
+            CALL(Mem_Free, e);
         } else {
             *(uint8_t *)e = (uint8_t)(c - 1);
         }
@@ -50,7 +50,7 @@ GAME_FN(0x417bd0, THISCALL, uint32_t, sub_417bd0, (Obj417bd0 *self))
         } while (i != end);
     }
     self->vec_end = begin;
-    CALL(sub_54a2d0, self->vec_begin);
+    CALL(Mem_Free, self->vec_begin);
     self->vec_begin = 0;
     self->vec_end = 0;
     self->vec_cap = 0;

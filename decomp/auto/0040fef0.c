@@ -2,7 +2,7 @@
 
 /* assigns a refcounted string buffer to *this, sharing the source buffer when possible */
 GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef, (uint32_t *self, uint32_t a0, uint8_t *src, uint32_t len, uint32_t extra)) {
-    uint32_t maxlen = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t maxlen = GAME_VAR(uint32_t, String_NoPosition);
     uint32_t n = len;
     uint32_t cnt = maxlen;
     (void)a0;
@@ -31,10 +31,10 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef, (uint32_t *self, uint32_t a0, u
     } else {
         int do_copy = 1;
         if (n != 0 && n == len) {
-            uint8_t *p = src ? src : (uint8_t *)0x5da40c;
+            uint8_t *p = src ? src : (uint8_t *)String_Empty;
             if (p[-1] < 0xfe) {
                 CALL(RefString_Release, self, 1);
-                p = src ? src : (uint8_t *)0x5da40c;
+                p = src ? src : (uint8_t *)String_Empty;
                 self[1] = (uint32_t)p;
                 self[2] = len;
                 self[3] = extra;
@@ -47,7 +47,7 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef, (uint32_t *self, uint32_t a0, u
                 uint8_t *s = src;
                 uint8_t *d;
                 uint32_t i;
-                if (s == 0) s = (uint8_t *)0x5da40c;
+                if (s == 0) s = (uint8_t *)String_Empty;
                 d = (uint8_t *)self[1];
                 for (i = n >> 2; i != 0; i--) {
                     *(uint32_t *)d = *(uint32_t *)s;
@@ -65,7 +65,7 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef, (uint32_t *self, uint32_t a0, u
     if (src != 0) {
         uint8_t c = src[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(src - 1));
+            CALL(Mem_Free, (uint32_t)(src - 1));
         } else {
             src[-1] = (uint8_t)(c - 1);
         }

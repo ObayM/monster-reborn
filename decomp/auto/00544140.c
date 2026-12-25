@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* releases a shared-ref style handle on a circular list; last holder frees the object via 0x54a2d0 */
+/* releases a shared-ref style handle on a circular list; last holder frees the object via Mem_Free */
 typedef struct SharedHandle SharedHandle;
 struct SharedHandle {
     uint32_t pad0;          /* 0x00 */
@@ -15,7 +15,7 @@ _Static_assert(offsetof(SharedHandle, obj) == 4 && offsetof(SharedHandle, field_
 GAME_FN(0x544140, THISCALL, void, SharedHandle_Release, (SharedHandle *self)) {
     if (self->next) {
         if (self->next == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = NULL;

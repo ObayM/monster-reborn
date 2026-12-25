@@ -12,7 +12,7 @@ _Static_assert(offsetof(StdString, field0) == 0x0 && offsetof(StdString, buf) ==
                offsetof(StdString, len) == 0x8 && offsetof(StdString, cap) == 0xc, "StdString");
 
 GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill, (StdString *self, uint32_t count, uint32_t ch)) {
-    if (GAME_VAR(uint32_t, 0x5da354) - self->len <= count)
+    if (GAME_VAR(uint32_t, String_NoPosition) - self->len <= count)
         CALL(Xlen_5c1ad6);
     if (count == 0)
         return self;

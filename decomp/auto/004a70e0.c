@@ -283,13 +283,13 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process, (uint8_t *self)) {
                                 uint32_t newend;
 
                                 CALL_THIS(AT_sub_45c9d0, &B, B.begin, B.end);
-                                CALL(sub_54a2d0, B.begin);
+                                CALL(Mem_Free, B.begin);
 
                                 sz = (int32_t)CALL(sub_544320, &A);
                                 if (sz < 0)
                                     sz = 0;
 
-                                newbuf = CALL(new_54a1d0, (uint32_t)sz << 4);
+                                newbuf = CALL(Mem_Alloc, (uint32_t)sz << 4);
                                 B.begin = newbuf;
 
                                 newend = CALL_THIS(AT_Mem_Copy16, &B, A.begin, A.end, newbuf);
@@ -330,7 +330,7 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process, (uint8_t *self)) {
                         }
                     }
 
-                    CALL(sub_54a2d0, A.begin);
+                    CALL(Mem_Free, A.begin);
                     A.begin = 0;
                     A.end = 0;
                     A.cap = 0;
@@ -372,7 +372,7 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process, (uint8_t *self)) {
                         FIELD(uint32_t, self, 0x18) = 0;
                         FIELD(uint32_t, self, 0x14) = 0;
 
-                        buf1 = CALL(new_54a1d0, (uint32_t)allocCount << 4);
+                        buf1 = CALL(Mem_Alloc, (uint32_t)allocCount << 4);
                         CALL(SharedHandle_Release, self + 0x04);
 
                         if (buf1 != 0) {
@@ -386,7 +386,7 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process, (uint8_t *self)) {
                         FIELD(uint32_t, self, 0x30) = 0;
                         FIELD(uint32_t, self, 0x2c) = 0;
 
-                        buf2 = CALL(new_54a1d0, (uint32_t)allocCount << 2);
+                        buf2 = CALL(Mem_Alloc, (uint32_t)allocCount << 2);
                         CALL(SharedHandle_Release, self + 0x1c);
 
                         if (buf2 != 0) {
@@ -418,7 +418,7 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process, (uint8_t *self)) {
                         } while (cnt != 0);
                     }
 
-                    CALL(sub_54a2d0, B.begin);
+                    CALL(Mem_Free, B.begin);
                 }
             }
         }

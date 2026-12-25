@@ -14,7 +14,7 @@ GAME_FN(0x45d2c0, CDECLCALL, void, Global_Teardown, (void)) {
     CALL(Tree_EraseRange_412cd0, 0x5f3328u, slot, first, obj);
 
     obj = GAME_VAR(uint32_t, 0x5f332c);
-    CALL(sub_54a2d0, obj);
+    CALL(Mem_Free, obj);
 
     GAME_VAR(uint32_t, 0x5f332c) = 0;
     GAME_VAR(uint32_t, 0x5f3334) = 0;
@@ -25,7 +25,7 @@ GAME_FN(0x45d2c0, CDECLCALL, void, Global_Teardown, (void)) {
     GAME_VAR(uint32_t, 0x5f3340) = count;
     if (count == 0) {
         uint32_t p = GAME_VAR(uint32_t, 0x5f2fc0);
-        CALL(sub_54a2d0, p);
+        CALL(Mem_Free, p);
         GAME_VAR(uint32_t, 0x5f2fc0) = 0;
     }
 

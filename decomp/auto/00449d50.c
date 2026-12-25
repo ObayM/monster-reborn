@@ -11,7 +11,7 @@ _Static_assert(offsetof(TmpRef_449d50, obj) == 4 && offsetof(TmpRef_449d50, next
 
 GAME_FN(0x449d50, CDECLCALL, void, Replay_AddEvent, (uint32_t *param_1)) {
     TmpRef_449d50 ref;
-    uint32_t *p = (uint32_t *)CALL(new_54a1d0, 8);
+    uint32_t *p = (uint32_t *)CALL(Mem_Alloc, 8);
     if (p) {
         p[0] = param_1[0];
         p[1] = param_1[1];
@@ -28,7 +28,7 @@ GAME_FN(0x449d50, CDECLCALL, void, Replay_AddEvent, (uint32_t *param_1)) {
     if (ref.next) {
         if (ref.next == &ref) {
             if (ref.obj) {
-                CALL(sub_54a2d0, ref.obj);
+                CALL(Mem_Free, ref.obj);
                 return;
             }
         } else {

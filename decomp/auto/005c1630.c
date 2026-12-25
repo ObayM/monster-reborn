@@ -9,7 +9,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, PlayMusic_5c1630, (uint32_t *what))
     if ((n & 0xf0000000) != 0x20000000) return 0;
     n &= 0xfffffff;
     if (n > CALL(sub_5c15b0)) return 0;
-    uint8_t *entry = (uint8_t *)0x5f0a30 + n * 16, *o = (uint8_t *)CALL(new_54a1d0, 0x50);
+    uint8_t *entry = (uint8_t *)0x5f0a30 + n * 16, *o = (uint8_t *)CALL(Mem_Alloc, 0x50);
     if (o) {
         FIELD(uint32_t, o, 0) = 0x5dc13c;
         uint8_t *stream = o + 4;
@@ -32,7 +32,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, PlayMusic_5c1630, (uint32_t *what))
         if (made) { FIELD(uint32_t, stream, 4) = made; stream[0] = 1; }
         o[0x2c] = 0;
         CALL_THIS(VIRTUAL(file, 4), file);
-        uint32_t *reader = (uint32_t *)CALL(new_54a1d0, 4);
+        uint32_t *reader = (uint32_t *)CALL(Mem_Alloc, 4);
         if (reader) *reader = 0x5dbe48;
         file->held = (uint32_t)(uintptr_t)reader;
         file->prev = file->next = file;

@@ -6,7 +6,7 @@ static void release_497080(uint32_t s)
     if (s != 0) {
         uint8_t ref = *(uint8_t *)(s - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, s - 1);
+            CALL(Mem_Free, s - 1);
         } else {
             *(uint8_t *)(s - 1) = (uint8_t)(ref - 1);
         }

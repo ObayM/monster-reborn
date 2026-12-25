@@ -20,7 +20,7 @@ GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read, (uint8_t *out, uint8_t **pp))
     for (;;) {
         c = **pp;
         if (esc) {
-            if ((uint32_t)(GAME_VAR(uint32_t, 0x5da354) - s.len) < 2)
+            if ((uint32_t)(GAME_VAR(uint32_t, String_NoPosition) - s.len) < 2)
                 CALL(Xlen_5c1ad6);
             n = s.len + 1;
             if ((uint8_t)CALL(StrBuf_Reserve, &s, n, 0)) {
@@ -36,7 +36,7 @@ GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read, (uint8_t *out, uint8_t **pp))
             break;
         if (GAME_VAR(uint8_t, 0xa59841 + c) & 4)
             esc = 1;
-        if ((uint32_t)(GAME_VAR(uint32_t, 0x5da354) - s.len) < 2)
+        if ((uint32_t)(GAME_VAR(uint32_t, String_NoPosition) - s.len) < 2)
             CALL(Xlen_5c1ad6);
         n = s.len + 1;
         if ((uint8_t)CALL(StrBuf_Reserve, &s, n, 0)) {
@@ -51,12 +51,12 @@ GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read, (uint8_t *out, uint8_t **pp))
     FIELD(uint32_t, out, 4) = 0;
     FIELD(uint32_t, out, 8) = 0;
     FIELD(uint32_t, out, 0xc) = 0;
-    CALL(String_AssignSub, out, &s, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, &s, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     if (s.ptr != 0) {
         uint8_t r = s.ptr[-1];
         if (r == 0 || r == 0xff) {
-            CALL(sub_54a2d0, s.ptr - 1);
+            CALL(Mem_Free, s.ptr - 1);
         } else {
             s.ptr[-1] = (uint8_t)(r - 1);
         }

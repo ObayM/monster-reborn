@@ -32,7 +32,7 @@ GAME_FN(0x5450c0, CDECLCALL, void, Str_Format, (uint32_t p1, const char *fmt)) {
     if (s.ptr != 0) {
         uint8_t c = s.ptr[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, s.ptr - 1);
+            CALL(Mem_Free, s.ptr - 1);
         } else {
             s.ptr[-1] = (uint8_t)(c - 1);
         }

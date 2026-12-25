@@ -17,7 +17,7 @@ GAME_FN(0x4942c0, CDECLCALL, void, sub_4942c0, (uint32_t key)) {
         }
         cur += 8;
     }
-    uint32_t n = CALL(new_54a1d0, 0x14);
+    uint32_t n = CALL(Mem_Alloc, 0x14);
     FIELD(uint32_t, n, 4) = 0;
     FIELD(uint32_t, n, 8) = 0;
     FIELD(uint32_t, n, 0xc) = 0;

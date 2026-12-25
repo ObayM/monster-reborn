@@ -147,7 +147,7 @@ static uint8_t *window_48a150(uint8_t *w, uint8_t *a1, uint8_t first, uint8_t *a
 /* a message box showing the game's text number id */
 static uint32_t message_48a150(uint32_t id, uint8_t alloc)
 {
-    uint8_t *mem = (uint8_t *)CALL(new_54a1d0, 0x348);
+    uint8_t *mem = (uint8_t *)CALL(Mem_Alloc, 0x348);
     if (!mem) return 0;
     Arg_48a150 text;
     uint32_t words = CALL(Dialog_Text, id);
@@ -433,7 +433,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         case 8: {
             uint8_t a1 = ORIG_STACK(uint8_t, 0x13), a2 = ORIG_STACK(uint8_t, 0x1b), a3 = ORIG_STACK(uint8_t, 0x1a);
             uint8_t t_alloc = ORIG_STACK(uint8_t, 0x2c);
-            uint8_t *win = (uint8_t *)CALL(new_54a1d0, 0xfec);
+            uint8_t *win = (uint8_t *)CALL(Mem_Alloc, 0xfec);
             if (win) win = window_48a150(win, &a1, 0, &a2, &a3);
             hold_48a150(DIALOG, (uint32_t)win);
             FIELD(uint32_t, FIELD(uint8_t *, DIALOG, 4), 0xc) = 0xbba;
@@ -489,7 +489,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         case 11: {
             uint8_t first = ORIG_STACK(uint8_t, 0x19), a2 = ORIG_STACK(uint8_t, 0x1a), a3 = ORIG_STACK(uint8_t, 0x1b);
             uint8_t t_alloc = ORIG_STACK(uint8_t, 0x2e), b_alloc = ORIG_STACK(uint8_t, 0x2f);
-            uint8_t *win = (uint8_t *)CALL(new_54a1d0, 0xfec);
+            uint8_t *win = (uint8_t *)CALL(Mem_Alloc, 0xfec);
             if (win) win = window_48a150(win, 0, first, &a2, &a3);
             hold_48a150(DIALOG, (uint32_t)win);
             FIELD(uint32_t, FIELD(uint8_t *, DIALOG, 4), 0xc) = 0xbba;
@@ -558,7 +558,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             if (typed.ptr) {
                 uint8_t shared = typed.ptr[-1];
                 if (shared && shared != 0xff) typed.ptr[-1] = shared - 1;
-                else CALL(sub_54a2d0, typed.ptr - 1);
+                else CALL(Mem_Free, typed.ptr - 1);
             }
             drop_48a150(DIALOG);
             break;

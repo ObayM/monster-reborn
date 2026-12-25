@@ -51,7 +51,7 @@ GAME_FN(0x45c640, CDECLCALL, void, Vec8_PushSlot, (uint32_t idx)) {
     unclamped += n;
     FIELD(uint32_t, frame, 0xc) = unclamped;
     n = ((int32_t)unclamped < 0) ? 0 : unclamped;
-    nw = CALL(new_54a1d0, n * 8);
+    nw = CALL(Mem_Alloc, n * 8);
     ebx = nw;
     ebp = FIELD(uint32_t, v, 4);
     while (ebp != edi) {
@@ -63,7 +63,7 @@ GAME_FN(0x45c640, CDECLCALL, void, Vec8_PushSlot, (uint32_t idx)) {
     ebx += 8;
     CALL_THIS(AT_CopyRange8_45c9e0, v, edi, FIELD(uint32_t, v, 8), ebx);
     CALL_THIS(AT_sub_45c9d0, v, FIELD(uint32_t, v, 4), FIELD(uint32_t, v, 8));
-    CALL(sub_54a2d0, FIELD(uint32_t, v, 4));
+    CALL(Mem_Free, FIELD(uint32_t, v, 4));
     oldbegin = FIELD(uint32_t, v, 4);
     FIELD(uint32_t, v, 0xc) = nw + FIELD(uint32_t, frame, 0xc) * 8;
     if (oldbegin == 0) {

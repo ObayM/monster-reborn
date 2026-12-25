@@ -28,7 +28,7 @@ GAME_FN(0x4638e0, THISCALL, uint32_t *, sub_4638e0, (uint32_t *self)) {
         int32_t old = GAME_VAR(int32_t, 0x5f33a4);
         GAME_VAR(int32_t, 0x5f33a4) = old + 1;
         if (old == 0) {
-            uint32_t p = CALL(new_54a1d0, 0x8c);
+            uint32_t p = CALL(Mem_Alloc, 0x8c);
             if (p != 0) {
                 CALL(sub_549520, p);
                 uint8_t b = ORIG_STACK(uint8_t, 0xb);

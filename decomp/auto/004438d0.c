@@ -27,7 +27,7 @@ GAME_FN(0x4438d0, THISCALL, uint32_t, sub_4438d0, (uint8_t *self)) {
         ((uint32_t *)node[0])[1] = node[1];
         uint32_t *inner = node + 2;
         CALL_THIS(((uint32_t *)inner[0])[0], inner, 0);
-        CALL(sub_54a2d0, node);
+        CALL(Mem_Free, node);
         FIELD(int32_t, self, 0x20) = FIELD(int32_t, self, 0x20) - 1;
     }
 

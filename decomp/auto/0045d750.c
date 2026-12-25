@@ -208,7 +208,7 @@ C:
         }
         x[4] = 1;
     }
-    CALL(sub_54a2d0, local1c);
+    CALL(Mem_Free, local1c);
     self[3] = self[3] - 1;
     *ret = (U45d750)it;
     CALL(sub_5c1ec9);

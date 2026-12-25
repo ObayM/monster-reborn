@@ -15,7 +15,7 @@ GAME_FN(0x41f5c0, THISCALL, uint32_t *, Chain_Construct, (uint32_t *self, uint32
     GAME_VAR(uint32_t, 0x5f3010) = old + 1;
 
     if (old == 0) {
-        uint8_t *esi = (uint8_t *)CALL(new_54a1d0, 0x8c);
+        uint8_t *esi = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (esi != 0) {
             CALL(sub_549520, esi);
             *(uint32_t *)esi = 0x5da504;

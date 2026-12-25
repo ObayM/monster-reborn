@@ -30,7 +30,7 @@ GAME_FN(0x416890, THISCALL, uint32_t, sub_416890, (uint8_t *self)) {
     if (cur != 0) {
         cnt = FIELD(uint8_t, cur - 1, 0);
         if (cnt == 0 || cnt == 0xff) {
-            CALL(sub_54a2d0, cur - 1);
+            CALL(Mem_Free, cur - 1);
         } else {
             FIELD(uint8_t, cur - 1, 0) = (uint8_t)(cnt - 1);
         }
@@ -53,7 +53,7 @@ GAME_FN(0x416890, THISCALL, uint32_t, sub_416890, (uint8_t *self)) {
         CALL(Obj_ScalarDelete_40f0a0, p, 0);
         p += 8;
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
+    CALL(Mem_Free, FIELD(uint32_t, vec, 4));
     FIELD(uint32_t, vec, 4) = 0;
     FIELD(uint32_t, vec, 8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;

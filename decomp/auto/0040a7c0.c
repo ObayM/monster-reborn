@@ -24,7 +24,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
         *(uint16_t *)color = (uint16_t)v;
 
         uint32_t res;
-        uint32_t alloc = CALL(new_54a1d0, 0x134);
+        uint32_t alloc = CALL(Mem_Alloc, 0x134);
         if (alloc != 0) {
             res = CALL(sub_4571d0, alloc, (uint32_t)color, flag_a4, flag_a2, 1u);
         } else {

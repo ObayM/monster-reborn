@@ -19,7 +19,7 @@ GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy, (StringArray *self, u
         if (str != 0) {
             uint8_t *refcount = (uint8_t *)(str - 1);
             if (*refcount == 0 || *refcount == 0xff) {
-                CALL(sub_54a2d0, (uint32_t)refcount);
+                CALL(Mem_Free, (uint32_t)refcount);
             } else {
                 *refcount = (uint8_t)(*refcount - 1);
             }
@@ -30,13 +30,13 @@ GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy, (StringArray *self, u
         p += 0x10;
     }
 
-    CALL(sub_54a2d0, self->begin);
+    CALL(Mem_Free, self->begin);
     self->begin = 0;
     self->end = 0;
     self->cap = 0;
 
     if ((flags & 1) != 0) {
-        CALL(sub_54a2d0, (uint32_t)self);
+        CALL(Mem_Free, (uint32_t)self);
     }
 
     return (uint32_t)self;

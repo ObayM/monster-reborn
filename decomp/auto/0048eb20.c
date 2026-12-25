@@ -16,7 +16,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach, (uint32_t self, ui
 
     CALL(CriticalSection_Enter, (uint8_t *)0x5f3418);
 
-    alloc = CALL(new_54a1d0, 0x18u);
+    alloc = CALL(Mem_Alloc, 0x18u);
     FIELD(uint32_t, frame, 0x8) = alloc;
     if (alloc != 0) {
         obj = CALL(Create_48e700, (void *)(uintptr_t)alloc, arg);

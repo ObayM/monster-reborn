@@ -10,7 +10,7 @@ GAME_FN(0x43ffd0, THISCALL, void, Vector_DestroyAll, (uint32_t *self)) {
             p += 4;
         } while (p != end);
     }
-    CALL(sub_54a2d0, self[1]);
+    CALL(Mem_Free, self[1]);
     self[1] = 0;
     self[2] = 0;
     self[3] = 0;

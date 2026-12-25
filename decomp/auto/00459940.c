@@ -108,7 +108,7 @@ recheck:
     }
     if (rowH < FIELD(int32_t, self, 0x88)) rowH = FIELD(int32_t, self, 0x88);
     {
-        int32_t *nobj = (int32_t *)CALL(new_54a1d0, 0x10);
+        int32_t *nobj = (int32_t *)CALL(Mem_Alloc, 0x10);
         uint32_t flag = (nobj != 0) ? 1 : 0;
         nobj[0] = rect[0];
         nobj[1] = rect[1];
@@ -133,8 +133,8 @@ finish:
         FIELD(uint32_t, self, 0x204) = FIELD(uint32_t, self, 0x200);
         FIELD(uint32_t, self, 0x3c8) = FIELD(uint32_t, self, 0xf0);
         FIELD(uint8_t, self, 0x3c4) = 1;
-        CALL(sub_54a2d0, vec1.first);
-        CALL(sub_54a2d0, vec2.first);
+        CALL(Mem_Free, vec1.first);
+        CALL(Mem_Free, vec2.first);
     } else {
         uint32_t endp = FIELD(uint32_t, self, 0xf4);
         uint32_t beg = FIELD(uint32_t, self, 0xf0);
@@ -144,7 +144,7 @@ finish:
         }
         FIELD(uint32_t, self, 0xf4) = beg;
         CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, 1, 1);
-        CALL(sub_54a2d0, vec1.first);
-        CALL(sub_54a2d0, vec2.first);
+        CALL(Mem_Free, vec1.first);
+        CALL(Mem_Free, vec2.first);
     }
 }

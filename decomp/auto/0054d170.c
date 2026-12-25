@@ -16,7 +16,7 @@ GAME_FN(0x54d170, THISCALL, void, RefHolder_Release, (RefHolder54d170 *self, uin
         uint32_t obj = (uint32_t)self->ptr4;
         uint8_t count = *(uint8_t *)(obj - 1);
         if (count == 0 || count == 0xff) {
-            CALL(sub_54a2d0, obj - 2);
+            CALL(Mem_Free, obj - 2);
         } else {
             *(uint8_t *)(obj - 1) = (uint8_t)(count - 1);
         }

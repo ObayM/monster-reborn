@@ -71,7 +71,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
             uint32_t obj, base;
             SRef_405cb0 s;
             l14 = (l14 & 0xffff0000u) | (w & 0xffff);
-            obj = CALL(new_54a1d0, 0x144);
+            obj = CALL(Mem_Alloc, 0x144);
             if (obj != 0) {
                 obj = CALL(DuelEffect_Ctor, obj, pa & 0xffff, (uint32_t)&l14);
             }

@@ -12,7 +12,7 @@ GAME_FN(0x403e10, CDECLCALL, void, sub_403e10, (uint32_t param1, uint32_t param2
         return;
     }
 
-    uint8_t *obj = (uint8_t *)CALL(new_54a1d0, 0x18u);
+    uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x18u);
     if (obj == NULL) {
         CALL(sub_44bad0, 0u);
         return;

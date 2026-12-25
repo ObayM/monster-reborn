@@ -13,7 +13,7 @@ GAME_FN(0x543dc0, THISCALL, uint32_t, ObjHolder_Clear, (ObjHolder *self)) {
     uint32_t eax = self->obj;
     self->vtbl = STR(0x5dc8a8, "@@T");
     if (eax != 0 && self->owned != 0) {
-        eax = CALL_THIS(AT_sub_54a2d0, self, eax);
+        eax = CALL_THIS(AT_Mem_Free, self, eax);
         self->owned = 0;
     }
     self->obj = 0;

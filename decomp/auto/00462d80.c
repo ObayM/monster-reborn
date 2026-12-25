@@ -32,11 +32,11 @@ GAME_FN(0x462d80, THISCALL, uint32_t, VecState_Assign,
             uint32_t capacity = CALL(Vec_Size, self);
             if (CALL(Vector8_GetCount, src) > capacity) {
                 CALL_THIS(AT_Range_CleanupEntries, self, self->begin, self->end);
-                CALL(sub_54a2d0, self->begin);
+                CALL(Mem_Free, self->begin);
                 int32_t n = (int32_t)CALL(Vector8_GetCount, src);
                 if (n < 0)
                     n = 0;
-                char *nb = (char *)CALL(new_54a1d0, (uint32_t)n << 3);
+                char *nb = (char *)CALL(Mem_Alloc, (uint32_t)n << 3);
                 char *l = src->end;
                 self->begin = nb;
                 char *ne = (char *)CALL_THIS(AT_CopyRange_477f60, self, src->begin, l, nb);
@@ -67,8 +67,8 @@ GAME_FN(0x462d80, THISCALL, uint32_t, VecState_Assign,
 
     for (char *it = src->begin; it != end; it += 8) {
         if (*(uint8_t *)it != 0) {
-            CALL(sub_54a2d0, *(uint32_t *)(it + 4));
+            CALL(Mem_Free, *(uint32_t *)(it + 4));
         }
     }
-    return CALL(sub_54a2d0, src->begin);
+    return CALL(Mem_Free, src->begin);
 }

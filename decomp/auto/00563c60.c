@@ -8,7 +8,7 @@ GAME_FN(0x563c60, THISCALL, uint32_t, String_ContainsToken, (void *self, uint32_
     if (eax != 0) {
         p = (uint8_t *)FIELD(uint32_t, self, 0x368);
         if (p == NULL) {
-            p = (uint8_t *)0x5da40c;
+            p = (uint8_t *)String_Empty;
         }
 
         eax = (eax & 0xffffff00u) | (uint32_t)*p;

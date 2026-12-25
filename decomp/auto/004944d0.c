@@ -28,7 +28,7 @@ GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
                         d->flag = 0;
                     } else {
                         if (s->flag != 0) {
-                            CALL(sub_54a2d0, s->ptr);
+                            CALL(Mem_Free, s->ptr);
                         }
                         s->flag = d->flag;
                         d->flag = 0;
@@ -38,7 +38,7 @@ GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
                 e = GAME_VAR(Slot494 *, 0x5f34d0);
                 for (Slot494 *s = e - 1; s != e; s++) {
                     if (s->flag != 0) {
-                        CALL(sub_54a2d0, s->ptr);
+                        CALL(Mem_Free, s->ptr);
                     }
                 }
                 e = GAME_VAR(Slot494 *, 0x5f34d0);

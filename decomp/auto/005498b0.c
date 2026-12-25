@@ -37,7 +37,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
         edi++;
     }
 
-    p = CALL(new_54a1d0, edi * 8 + 8);
+    p = CALL(Mem_Alloc, edi * 8 + 8);
     f.tmp.vtbl = 0x5dca4c;
     f.tmp.ptr = p;
     f.tmp.flag = 1;
@@ -45,7 +45,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
     f.tmp.vtbl = 0x5dca4c;
     CALL(Resource_Release, P5498B0(&f.tmp));
 
-    q = CALL(new_54a1d0, (edi << 4) + 4);
+    q = CALL(Mem_Alloc, (edi << 4) + 4);
     f.local244 = q;
     if (q != 0) {
         res = q + 4;
@@ -72,7 +72,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
 
         f.slot = P5498B0(f.line);
         t = CALL(Token_Read, P5498B0(&f.tmp), P5498B0(&f.slot));
-        CALL(String_AssignSub, FIELD(uint32_t, self, 0x40) + edi, t, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, FIELD(uint32_t, self, 0x40) + edi, t, 0, GAME_VAR(uint32_t, String_NoPosition));
         CALL(RefString_Release, P5498B0(&f.tmp), 1);
         r = CALL(Parse_Int, P5498B0(&f.slot), P5498B0(&f.local244));
         if (r == 0) {
@@ -81,7 +81,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
             *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 + 4) = 0;
         }
         p = *(uint32_t *)(FIELD(uint32_t, self, 0x40) + edi + 4);
-        if (p == 0) p = 0x5da40c;
+        if (p == 0) p = String_Empty;
         ebp++;
         edi += 0x10;
         *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 - 8) = p;
@@ -98,7 +98,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
     if (a2 != 0) {
         c = *(uint8_t *)(a2 - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, a2 - 1);
+            CALL(Mem_Free, a2 - 1);
         } else {
             *(uint8_t *)(a2 - 1) = (uint8_t)(c - 1);
         }

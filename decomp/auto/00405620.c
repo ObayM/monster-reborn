@@ -63,7 +63,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         a ^= d;
         *(uint16_t *)(frame + 0x10) = (uint16_t)a;
 
-        uint32_t pool = CALL(new_54a1d0, 0xac);
+        uint32_t pool = CALL(Mem_Alloc, 0xac);
         uint32_t edi1 = 0;
         if (pool != 0) {
             edi1 = CALL(ExplosionEffect_Construct, pool, GAME_VAR(uint32_t, 0x5f25d8), frame + 0x10);

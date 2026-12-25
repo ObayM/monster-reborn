@@ -58,7 +58,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
         cx = (cx << 6) | (ebx & 1u);
         *(volatile uint16_t *)(fr + 0x18) = (uint16_t)cx;
 
-        uint32_t obj = CALL(new_54a1d0, 0x188);
+        uint32_t obj = CALL(Mem_Alloc, 0x188);
         uint32_t res;
         if (obj == 0) {
             res = 0;

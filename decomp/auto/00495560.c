@@ -19,7 +19,7 @@ GAME_FN(0x495560, CDECLCALL, void, Cleanup_495560, (void)) {
 
     CALL(Tree_EraseRange_495e40, 0x5f34e0, &local, first, node);
 
-    CALL(sub_54a2d0, GAME_VAR(uint32_t, 0x5f34e4));
+    CALL(Mem_Free, GAME_VAR(uint32_t, 0x5f34e4));
 
     GAME_VAR(uint32_t, 0x5f34e4) = 0;
     GAME_VAR(uint32_t, 0x5f34ec) = 0;
@@ -29,7 +29,7 @@ GAME_FN(0x495560, CDECLCALL, void, Cleanup_495560, (void)) {
     ref = GAME_VAR(uint32_t, 0x5f3518) - 1;
     GAME_VAR(uint32_t, 0x5f3518) = ref;
     if (ref == 0) {
-        CALL(sub_54a2d0, GAME_VAR(uint32_t, 0x5f3514));
+        CALL(Mem_Free, GAME_VAR(uint32_t, 0x5f3514));
         GAME_VAR(uint32_t, 0x5f3514) = 0;
     }
 

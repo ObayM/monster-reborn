@@ -45,7 +45,7 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
     CALL(Client_InitIdentity, self);
 
     if (CALL(sub_4834c0) != 0) {
-        const char *path = (const char *)0x5da40c;
+        const char *path = (const char *)String_Empty;
         uint32_t g = GAME_VAR(uint32_t, 0x5f3248);
         uint32_t p2 = FIELD(uint32_t, (void *)g, 0x7c);
         if (p2 != 0) path = (const char *)p2;
@@ -64,14 +64,14 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
             CALL(sub_402960, C_obj, len);
         }
 
-        uint32_t dat1 = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t dat1 = GAME_VAR(uint32_t, String_NoPosition);
         uint8_t slash = 0x2f;
         uint32_t idx = CALL(String_RFind, C_obj, &slash, dat1, 1);
-        uint32_t dat2 = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t dat2 = GAME_VAR(uint32_t, String_NoPosition);
         if (idx != dat2) {
             uint32_t D_obj[4] = {0, 0, 0, 0};
             uint32_t subres = CALL(String_Substr, C_obj, D_obj, idx + 1, dat2);
-            uint32_t dat3 = GAME_VAR(uint32_t, 0x5da354);
+            uint32_t dat3 = GAME_VAR(uint32_t, String_NoPosition);
             CALL(String_AssignSub, self + 0xa8, subres, 0, dat3);
             CALL(RefString_Release, D_obj, 1);
         }

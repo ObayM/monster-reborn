@@ -3,7 +3,7 @@
 static void Str_Release_44aff0(uint32_t text) {
     if (text == 0) return;
     uint8_t *shared = (uint8_t *)text - 1;
-    if (*shared == 0 || *shared == 0xff) CALL(sub_54a2d0, shared);
+    if (*shared == 0 || *shared == 0xff) CALL(Mem_Free, shared);
     else --*shared;
 }
 
@@ -25,7 +25,7 @@ GAME_FN(0x44aff0, THISCALL, uint32_t, sub_44aff0,
     }
 
     *(uint8_t *)copy = (uint8_t)path[0];
-    CALL(String_AssignSub, copy, path, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, copy, path, 0, GAME_VAR(uint32_t, String_NoPosition));
     uint32_t failed = CALL(Ref_AssignAndRelease, buffer, copy[0], copy[1], copy[2], copy[3]);
     CALL(Buffer_Reset, buffer);
     Str_Release_44aff0(path[1]);

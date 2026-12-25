@@ -6,7 +6,7 @@ GAME_FN(0x4a5500, STDCALL, uint32_t, File_CanOpen, (uint32_t *param)) {
     uint32_t h;
 
     if (lpFileName == NULL) {
-        lpFileName = (const char *)0x5da40c;
+        lpFileName = (const char *)String_Empty;
     }
     h = WIN32(CreateFileA, lpFileName, 0x80000000, 1, 0, 3, 0x80, 0);
     if (h == 0xffffffff) {

@@ -7,7 +7,7 @@ GAME_FN(0x402850, THISCALL, void, RefString_Release, (uint32_t *self, uint8_t re
         if (buf != NULL) {
             uint8_t ref = buf[-1];
             if (ref == 0 || ref == 0xff) {
-                CALL(sub_54a2d0, buf - 1);
+                CALL(Mem_Free, buf - 1);
             } else {
                 buf[-1] = (uint8_t)(ref - 1);
             }

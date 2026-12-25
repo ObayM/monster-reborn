@@ -64,7 +64,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
     v2 = (v2 & 1u) | ((v2 >> 7) & 0x3eu);
     v4 = (v4 & 1u) | ((v4 >> 7) & 0x3eu);
 
-    obj = CALL(new_54a1d0, 0x20);
+    obj = CALL(Mem_Alloc, 0x20);
     if (obj != 0) {
         payload = CALL(CardList_Init_456490, obj, cardid, (uint32_t)&v4, (uint32_t)&v2);
     } else {

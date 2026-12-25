@@ -9,7 +9,7 @@ GAME_FN(0x558b30, THISCALL, void, sub_558b30, (void *self)) {
 
         GAME_VAR(uint8_t, 0xa52eb8) = (uint8_t)(flag | 1);
         if (enabled != 0) {
-            (void)CALL(sub_54a2d0, GAME_VAR(uint32_t, 0xa52ec4));
+            (void)CALL(Mem_Free, GAME_VAR(uint32_t, 0xa52ec4));
         }
     }
 }

@@ -110,7 +110,7 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
 
                 if ((uint8_t)CALL(ScanWindows_4a9670, self, &ctx) != 0) {
                     CALL(Display_Present, self, &rc);
-                    CALL(sub_54a2d0, ctx.begin);
+                    CALL(Mem_Free, ctx.begin);
                     return 0;
                 }
 
@@ -153,7 +153,7 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 uint8_t *vtbl = (uint8_t *)FIELD(uint32_t, self, 0);
                 CALL_THIS(FIELD(uint32_t, vtbl, 8), self, sub, 1);
 
-                CALL(sub_54a2d0, ctx.begin);
+                CALL(Mem_Free, ctx.begin);
             }
         }
         else if (msg == 0x14) {

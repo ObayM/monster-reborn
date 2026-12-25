@@ -11,7 +11,7 @@ _Static_assert(offsetof(StringLike, buf) == 4 && offsetof(StringLike, len) == 8 
 
 static uint32_t String_GetElemPtr_47a060(StringLike *s, uint32_t i, uint32_t len) {
     if (len < i || s->buf == 0) {
-        return 0x5da40c;
+        return String_Empty;
     }
 
     uint8_t ref = *(uint8_t *)(s->buf - 1);

@@ -5,7 +5,7 @@ static void ReleaseData_48e4c0(uint32_t p) {
         uint8_t *q = (uint8_t *)(uintptr_t)(p - 1);
         uint8_t c = *q;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(uintptr_t)q);
+            CALL(Mem_Free, (uint32_t)(uintptr_t)q);
         } else {
             *q = (uint8_t)(c - 1);
         }
@@ -21,7 +21,7 @@ GAME_FN(0x48e4c0, CDECLCALL, uint8_t, StringLess_48e4c0, (void *a, void *b)) {
 
     uint32_t len1 = FIELD(uint32_t, (void *)(uintptr_t)r1, 8);
     uint32_t data1 = FIELD(uint32_t, (void *)(uintptr_t)r1, 4);
-    if (data1 == 0) data1 = 0x5da40c;
+    if (data1 == 0) data1 = String_Empty;
     uint32_t len2 = FIELD(uint32_t, (void *)(uintptr_t)r2, 8);
     uint32_t data2 = FIELD(uint32_t, (void *)(uintptr_t)r2, 4);
 

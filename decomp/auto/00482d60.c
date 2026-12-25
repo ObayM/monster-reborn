@@ -7,14 +7,14 @@ GAME_FN(0x482d60, THISCALL, uint32_t *, Managed_Destroy, (uint32_t *self, uint32
     FIELD(uint32_t, self, 0x00) = STR(0x5dbb44, "`-H");
 
     if (owned != 0 && FIELD(uint8_t, self, 0x08) != 0) {
-        CALL(sub_54a2d0, owned);
+        CALL(Mem_Free, owned);
         FIELD(uint8_t, self, 0x08) = 0;
     }
 
     FIELD(uint32_t, self, 0x04) = 0;
 
     if ((flags & 1) != 0) {
-        CALL(sub_54a2d0, (uint32_t)self);
+        CALL(Mem_Free, (uint32_t)self);
     }
 
     return self;

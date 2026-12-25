@@ -32,7 +32,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
             GAME_VAR(uint32_t, Command_State) = v;
             return v;
         }
-        uint32_t p = CALL(new_54a1d0, 0xa4);
+        uint32_t p = CALL(Mem_Alloc, 0xa4);
         uint32_t ebx;
         if (p == 0) {
             ebx = 0;

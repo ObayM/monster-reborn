@@ -38,7 +38,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit, (uint8_t *self)) {
     GAME_VAR(uint32_t, 0x5f2ff0) = old_count + 1;
 
     if (old_count == 0) {
-        objA = (uint8_t *)CALL(new_54a1d0, 0x8c);
+        objA = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (objA != 0) {
             CALL(sub_417f80, objA);
             CALL(sub_44c710, objA + 0x5c);
@@ -56,7 +56,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit, (uint8_t *self)) {
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = (uint32_t)objA;
 
-        objB = (uint8_t *)CALL(new_54a1d0, 0x8c);
+        objB = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (objB != 0) {
             CALL(sub_417f80, objB);
             CALL(sub_44c710, objB + 0x5c);

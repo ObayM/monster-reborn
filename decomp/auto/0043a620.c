@@ -15,7 +15,7 @@ GAME_FN(0x43a620, THISCALL, uint32_t, sub_43a620, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x1c4) = 0x5da448u;
 
     old = FIELD(uint32_t, self, 0x1ac);
-    CALL(sub_54a2d0, old);
+    CALL(Mem_Free, old);
     FIELD(uint32_t, self, 0x1ac) = 0;
     FIELD(uint32_t, self, 0x1b0) = 0;
     FIELD(uint32_t, self, 0x1b4) = 0;

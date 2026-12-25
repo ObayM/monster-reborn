@@ -43,7 +43,7 @@ GAME_FN(0x484330, THISCALL, uint32_t *, CardListCtor_484330, (uint8_t *self)) {
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
 
     if (old == 0) {
-        obj1 = (uint8_t *)(uint32_t)CALL(new_54a1d0, 0x8c);
+        obj1 = (uint8_t *)(uint32_t)CALL(Mem_Alloc, 0x8c);
         if (obj1 != 0) {
             CALL(Ctor_413890, obj1);
             CALL(sub_486050, obj1 + 0x7c, &slotD);
@@ -52,7 +52,7 @@ GAME_FN(0x484330, THISCALL, uint32_t *, CardListCtor_484330, (uint8_t *self)) {
 
         GAME_VAR(uint32_t, 0x5f2ff8) = (uint32_t)obj1;
 
-        obj2 = (uint8_t *)(uint32_t)CALL(new_54a1d0, 0x8c);
+        obj2 = (uint8_t *)(uint32_t)CALL(Mem_Alloc, 0x8c);
         if (obj2 != 0) {
             res = CALL(sub_41ae80, obj2);
         } else {

@@ -20,7 +20,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
     FIELD(uint32_t, b, 0x8ec) = mode;
 
     if (mode == 1) {
-        uint32_t obj = CALL(new_54a1d0, 0x3f8);
+        uint32_t obj = CALL(Mem_Alloc, 0x3f8);
         *p_argslot = obj;
         uint32_t newp;
         if (obj != 0) newp = CALL(Ctor_476560, obj);

@@ -15,7 +15,7 @@ GAME_FN(0x4a7b20, THISCALL, void, RefNode_Destroy_4a7b20, (RefNode *self)) {
     self->vtbl = (uint32_t)0x5dc6c8;
     if (n != 0) {
         if (n == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
             self->prev = 0;
             self->next = 0;
             self->obj = 0;

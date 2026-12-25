@@ -17,7 +17,7 @@ GAME_FN(0x5c0f80, CDECLCALL, uint8_t, SoundLength_5c0f80, (uint32_t *sound))
     uint32_t failed = CALL(sub_543170, file, &name);
     if (name.text) {
         uint8_t *users = (uint8_t *)name.text - 1;
-        if (*users && *users != 0xff) --*users; else CALL(sub_54a2d0, users);
+        if (*users && *users != 0xff) --*users; else CALL(Mem_Free, users);
     }
     guest_shift(16);
     const uint32_t *p;

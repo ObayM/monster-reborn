@@ -16,7 +16,7 @@ GAME_FN(0x5601d0, THISCALL, uint32_t, sub_5601d0, (uint8_t *self, int32_t idx)) 
     } else {
         FIELD(uint32_t, slots, off + 4) = 0;
     }
-    uint32_t mem = CALL(new_54a1d0, 0x38);
+    uint32_t mem = CALL(Mem_Alloc, 0x38);
     uint32_t created;
     if (mem != 0) {
         created = CALL(sub_55de50, mem);

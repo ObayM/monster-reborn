@@ -47,7 +47,7 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
         p += 0x10;
     }
 
-    CALL(sub_54a2d0, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(base + 4));
+    CALL(Mem_Free, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(base + 4));
     *(uint32_t *)(uintptr_t)(base + 4) = 0;
     *(uint32_t *)(uintptr_t)(base + 8) = 0;
     *(uint32_t *)(uintptr_t)(base + 0xc) = 0;
@@ -57,7 +57,7 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     if (ptr != 0) {
         uint8_t b = *(uint8_t *)(uintptr_t)(ptr - 1);
         if (b == 0 || b == 0xff) {
-            CALL(sub_54a2d0, (void *)(uintptr_t)(ptr - 1));
+            CALL(Mem_Free, (void *)(uintptr_t)(ptr - 1));
         } else {
             *(uint8_t *)(uintptr_t)(ptr - 1) = (uint8_t)(b - 1);
         }
@@ -78,7 +78,7 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     last = *(uint32_t *)(esi2 + 8);
     CALL_THIS(AT_Range_DestroyObjects, (void *)esi2, first, last);
 
-    CALL(sub_54a2d0, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(esi2 + 4));
+    CALL(Mem_Free, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(esi2 + 4));
     *(uint32_t *)(esi2 + 4) = 0;
     *(uint32_t *)(esi2 + 8) = 0;
     *(uint32_t *)(esi2 + 0xc) = 0;

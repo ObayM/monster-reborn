@@ -23,7 +23,7 @@ GAME_FN(0x5c0b60, CDECLCALL, uint32_t, SoundTable_Init, (void)) {
         return 0;
     }
 
-    p = CALL(new_54a1d0, 0x6c);
+    p = CALL(Mem_Alloc, 0x6c);
     if (p != 0) {
         p = CALL(sub_55ff10, p);
     }
@@ -33,7 +33,7 @@ GAME_FN(0x5c0b60, CDECLCALL, uint32_t, SoundTable_Init, (void)) {
         return 0;
     }
 
-    p = CALL(new_54a1d0, (uint32_t)(n * 8 + 8));
+    p = CALL(Mem_Alloc, (uint32_t)(n * 8 + 8));
     GAME_VAR(uint32_t, 0xa53888) = p;
     edi = (uint32_t *)p;
     if (p == 0) {
@@ -41,7 +41,7 @@ GAME_FN(0x5c0b60, CDECLCALL, uint32_t, SoundTable_Init, (void)) {
         return 0;
     }
 
-    p = CALL(new_54a1d0, (uint32_t)n << 8);
+    p = CALL(Mem_Alloc, (uint32_t)n << 8);
     GAME_VAR(uint32_t, 0xa53890) = p;
     if (p == 0) {
         CALL(sub_5c0e00);
@@ -66,7 +66,7 @@ GAME_FN(0x5c0b60, CDECLCALL, uint32_t, SoundTable_Init, (void)) {
     obj = (uint32_t *)GAME_VAR(uint32_t, 0xa53884);
     CALL_THIS(((uint32_t *)*obj)[1], obj, GAME_VAR(uint32_t, 0xa53888));
 
-    p = CALL(new_54a1d0, (uint32_t)(n * 0x18));
+    p = CALL(Mem_Alloc, (uint32_t)(n * 0x18));
     GAME_VAR(uint32_t, 0xa5388c) = p;
     if (p == 0) {
         CALL(sub_5c0e00);
@@ -93,7 +93,7 @@ GAME_FN(0x5c0b60, CDECLCALL, uint32_t, SoundTable_Init, (void)) {
         } while (i < n);
     }
 
-    p = CALL(new_54a1d0, (uint32_t)n * 4);
+    p = CALL(Mem_Alloc, (uint32_t)n * 4);
     GAME_VAR(uint32_t, 0xa53894) = p;
     if (p == 0) {
         CALL(sub_5c0e00);

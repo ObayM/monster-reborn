@@ -14,7 +14,7 @@ GAME_FN(0x567360, THISCALL, uint32_t, List_RemoveByValue, (uint8_t *self, uint32
                 uint32_t *next = (uint32_t *)node[0];
                 *(uint32_t *)node[1] = (uint32_t)next;
                 FIELD(uint32_t, (uint8_t *)node[0], 4) = node[1];
-                CALL(sub_54a2d0, node);
+                CALL(Mem_Free, node);
                 FIELD(int32_t, self, 8) = FIELD(int32_t, self, 8) - 1;
                 node = next;
             } else {

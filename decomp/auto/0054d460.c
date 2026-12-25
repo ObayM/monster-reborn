@@ -8,7 +8,7 @@ GAME_FN(0x54d460, THISCALL, uint32_t, Mutex_Create, (uint32_t self, uint32_t a2,
     char c;
 
     CALL(Mutex_Release, self);
-    lpName = name ? name : (char *)0x5da40c;
+    lpName = name ? name : (char *)String_Empty;
     h = WIN32(CreateMutexA, 0, 1, lpName);
     FIELD(uint32_t, self, 4) = h;
     err = WIN32(GetLastError);
@@ -19,7 +19,7 @@ GAME_FN(0x54d460, THISCALL, uint32_t, Mutex_Create, (uint32_t self, uint32_t a2,
                 name[-1] = (char)(c - 1);
                 return 1;
             }
-            CALL(sub_54a2d0, name - 1);
+            CALL(Mem_Free, name - 1);
         }
         return 1;
     }
@@ -28,7 +28,7 @@ GAME_FN(0x54d460, THISCALL, uint32_t, Mutex_Create, (uint32_t self, uint32_t a2,
         if (c != 0 && (unsigned char)c != 0xff) {
             name[-1] = (char)(c - 1);
         } else {
-            CALL(sub_54a2d0, name - 1);
+            CALL(Mem_Free, name - 1);
         }
     }
     return 0;

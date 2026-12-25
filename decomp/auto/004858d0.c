@@ -8,7 +8,7 @@ GAME_FN(0x4858d0, THISCALL, uint32_t, Class_Init, (uint8_t *self))
         uint8_t *ref = (uint8_t *)(p - 1);
         uint8_t c = *ref;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, ref);
+            CALL(Mem_Free, ref);
         } else {
             *ref = (uint8_t)(c - 1);
         }

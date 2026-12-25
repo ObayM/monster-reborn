@@ -14,7 +14,7 @@ GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60, (uint8_t *self)) {
             CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0), p, 0);
         }
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 0xe0));
+    CALL(Mem_Free, FIELD(uint32_t, self, 0xe0));
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;
@@ -25,7 +25,7 @@ GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60, (uint8_t *self)) {
             uint8_t *c = (uint8_t *)(uintptr_t)(rc - 1);
             uint8_t v = *c;
             if (v == 0 || v == 0xff) {
-                CALL(sub_54a2d0, c);
+                CALL(Mem_Free, c);
             } else {
                 *c = (uint8_t)(v - 1);
             }
@@ -51,7 +51,7 @@ GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60, (uint8_t *self)) {
             CALL(Obj_ScalarDelete_40f0a0, q, 0);
         }
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x70));
+    CALL(Mem_Free, FIELD(uint32_t, self, 0x70));
     FIELD(uint32_t, self, 0x70) = 0;
     FIELD(uint32_t, self, 0x74) = 0;
     FIELD(uint32_t, self, 0x78) = 0;

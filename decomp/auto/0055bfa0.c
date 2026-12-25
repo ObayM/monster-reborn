@@ -8,11 +8,11 @@ GAME_FN(0x55bfa0, THISCALL, void, sub_55bfa0, (uint8_t *self)) {
     if (had != 0) {
         uint32_t old = FIELD(uint32_t, self, 4);
         FIELD(uint32_t, self, 4) = 0;
-        CALL(sub_54a2d0, old);
+        CALL(Mem_Free, old);
     } else {
         FIELD(uint32_t, self, 4) = 0;
     }
-    obj = CALL(new_54a1d0, 1);
+    obj = CALL(Mem_Alloc, 1);
     if (obj != 0) {
         obj = CALL(Cosines_Init, obj);
     }

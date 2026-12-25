@@ -28,7 +28,7 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
     char unused[4];
     text.vtable = 0x5da720;
     if (!GAME_VAR(uint32_t, 0x5f33e8)++) {
-        uint8_t *font = (uint8_t *)(uintptr_t)CALL(new_54a1d0, 0x8c);
+        uint8_t *font = (uint8_t *)(uintptr_t)CALL(Mem_Alloc, 0x8c);
         if (font) {
             CALL(Ctor_413890, font);
             CALL(sub_486050, font + 0x7c, &unused[0]);

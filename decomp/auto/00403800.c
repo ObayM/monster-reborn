@@ -14,7 +14,7 @@ GAME_FN(0x403800, CDECLCALL, void, sub_403800, (uint32_t param_1, uint32_t param
         if (v <= 4) return;
 
         {
-            uint32_t obj = CALL(new_54a1d0, 0xbc);
+            uint32_t obj = CALL(Mem_Alloc, 0xbc);
             if (obj != 0) {
                 uint32_t res = CALL(sub_4166f0, (uint8_t *)obj, STR(0x5eb590, "bust_up/reaction04.txt"), 0x10000058, 1);
                 CALL(sub_44bad0, res);
@@ -28,7 +28,7 @@ GAME_FN(0x403800, CDECLCALL, void, sub_403800, (uint32_t param_1, uint32_t param
         if (v < 0x960) return;
 
         {
-            uint32_t obj = CALL(new_54a1d0, 0x18);
+            uint32_t obj = CALL(Mem_Alloc, 0x18);
             if (obj != 0) {
                 CALL(sub_45cf80, (void *)obj, 1);
                 FIELD(uint32_t, obj, 0x10) = 0x10000036;

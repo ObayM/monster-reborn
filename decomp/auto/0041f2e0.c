@@ -3,7 +3,7 @@
 /* handles a message id (0x5a, 0xb4, 0x10e): lazily creates the matching 0x94-byte object into its slot, then notifies; other ids go to a global's handler */
 static void Slot_Create_41f2e0(uint32_t self, uint32_t off, uint32_t id) {
     if (FIELD(uint32_t, self, off + 4) == 0) {
-        uint32_t p = CALL(new_54a1d0, 0x94);
+        uint32_t p = CALL(Mem_Alloc, 0x94);
         if (p != 0) {
             uint32_t a = FIELD(uint32_t, self, 4);
             uint32_t g = GAME_VAR(uint32_t, 0x5f2ff4);

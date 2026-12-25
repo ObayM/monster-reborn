@@ -8,7 +8,7 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
     uint32_t list;
 
     if ((GAME_VAR(uint8_t, Command_State) & 0x7f) == 0) {
-        obj = CALL(new_54a1d0, 0xa0);
+        obj = CALL(Mem_Alloc, 0xa0);
         if (obj != 0) obj = CALL(sub_4516a0, obj);
         ctx = GAME_VAR(uint32_t, 0x5f3280);
         list = ctx + 0x1328;
@@ -23,7 +23,7 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
         CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
 
         if (CALL(GameMode_Is5Or7) != 0) {
-            obj = CALL(new_54a1d0, 0xa0);
+            obj = CALL(Mem_Alloc, 0xa0);
             if (obj != 0) obj = CALL(EffectLayer_Construct, obj);
             ctx = GAME_VAR(uint32_t, 0x5f3280);
             list = ctx + 0x1328;
@@ -39,7 +39,7 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
         }
 
         if (CALL(Duel_IsNetGame) != 0) {
-            obj = CALL(new_54a1d0, 0xa4);
+            obj = CALL(Mem_Alloc, 0xa4);
             if (obj != 0) obj = CALL(sub_456100, obj);
             ctx = GAME_VAR(uint32_t, 0x5f3280);
             loc[1] = 0;

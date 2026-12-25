@@ -13,7 +13,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
     result = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xdc), self, tmp[0], tmp[1], tmp[2], tmp[3], a5);
 
     if (result == 0) {
-        npos = GAME_VAR(uint32_t, 0x5da354);
+        npos = GAME_VAR(uint32_t, String_NoPosition);
         n = a3;
         if (npos < n) n = npos;
 
@@ -36,11 +36,11 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
         } else {
             if (n != 0 && n == a3) {
                 uint32_t p = a2;
-                if (p == 0) p = 0x5da40c;
+                if (p == 0) p = String_Empty;
                 if (FIELD(uint8_t, p, -1) < 0xfe) {
                     CALL(RefString_Release, mem, 1);
                     p = a2;
-                    if (p == 0) p = 0x5da40c;
+                    if (p == 0) p = String_Empty;
                     FIELD(uint32_t, mem, 4) = p;
                     FIELD(uint32_t, mem, 8) = a3;
                     FIELD(uint32_t, mem, 0xc) = a4;
@@ -52,7 +52,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
                 uint8_t *src = (uint8_t *)a2;
                 uint8_t *dst;
                 uint32_t i;
-                if (src == 0) src = (uint8_t *)0x5da40c;
+                if (src == 0) src = (uint8_t *)String_Empty;
                 dst = (uint8_t *)FIELD(uint32_t, mem, 4);
                 for (i = 0; i < n; i++) dst[i] = src[i];
                 CALL(sub_402960, mem, n);
@@ -65,7 +65,7 @@ done:
     if (a2 != 0) {
         uint8_t c = FIELD(uint8_t, a2, -1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, a2 - 1);
+            CALL(Mem_Free, a2 - 1);
         } else {
             FIELD(uint8_t, a2, -1) = (uint8_t)(c - 1);
         }

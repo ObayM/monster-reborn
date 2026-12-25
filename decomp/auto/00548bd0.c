@@ -39,7 +39,7 @@ GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN,
 
         uint32_t raw_cap = size + maxcnt;
         uint32_t alloc_cap = ((int32_t)raw_cap < 0) ? 0u : raw_cap;
-        uint32_t newbuf = CALL(new_54a1d0, alloc_cap * 20u);
+        uint32_t newbuf = CALL(Mem_Alloc, alloc_cap * 20u);
 
         uint32_t src = begin0;
         uint32_t dst = newbuf;
@@ -72,7 +72,7 @@ GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN,
             }
         }
 
-        CALL(sub_54a2d0, begin0);
+        CALL(Mem_Free, begin0);
         self->cap = newbuf + raw_cap * 20u;
 
         if (begin0 == 0) {

@@ -5,6 +5,6 @@ GAME_FN(0x45b990, THISCALL, void, sub_45b990, (uint32_t self, uint32_t flag, uin
     uint32_t *owner = STACK_ARGS(uint32_t, 0);
     CALL(Vec8_InsertN, self, FIELD(uint32_t, self, 8), 1, owner);
     if ((uint8_t)owner[0] != 0) {
-        CALL(sub_54a2d0, owner[1]);
+        CALL(Mem_Free, owner[1]);
     }
 }

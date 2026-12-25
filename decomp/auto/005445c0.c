@@ -6,7 +6,7 @@ static void ReleaseRef(uint32_t ptr) {
         uint8_t *base = (uint8_t *)(ptr - 1);
         uint8_t ref = *base;
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, base);
+            CALL(Mem_Free, base);
         } else {
             *base = (uint8_t)(ref - 1);
         }
@@ -49,7 +49,7 @@ GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param))
     }
 
     path = CALL(Path_StripDir, obj2, obj1);
-    CALL(String_AssignSub, self, path, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, self, path, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     ReleaseRef(FIELD(uint32_t, obj2, 4));
     data1 = FIELD(uint32_t, obj1, 4);

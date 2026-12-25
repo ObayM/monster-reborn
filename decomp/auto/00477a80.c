@@ -15,7 +15,7 @@ GAME_FN(0x477a80, THISCALL, void, SharedRef_Dtor_477a80, (SharedRef2 *self)) {
     self->vtbl = (void *)0x5db830;
     if (n) {
         if (n == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = NULL;

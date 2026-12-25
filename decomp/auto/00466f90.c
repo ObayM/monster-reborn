@@ -20,7 +20,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
     uint16_t w6c;
     SharedRef local;
 
-    obj = (uint8_t *)CALL(new_54a1d0, 0x90);
+    obj = (uint8_t *)CALL(Mem_Alloc, 0x90);
     if (obj != 0) {
         CALL(sub_45cf80, obj, 1);
         CALL(CardList_EnsureInit, obj + 0x10);

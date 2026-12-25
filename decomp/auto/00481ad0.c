@@ -13,7 +13,7 @@ GAME_FN(0x481ad0, THISCALL, uint32_t, sub_481ad0, (uint8_t *self, int32_t idx)) 
     uint32_t cp = (uint32_t)(uintptr_t)&ORIG_STACK(uint8_t, 0x34);
 
     CALL(OwnedPtr_Release, ent);
-    obj = CALL(new_54a1d0, 0x80);
+    obj = CALL(Mem_Alloc, 0x80);
     ORIG_STACK(uint32_t, 0x34) = obj;
     if (obj != 0) {
         obj = CALL(sub_4a9cc0, obj);
@@ -28,9 +28,9 @@ GAME_FN(0x481ad0, THISCALL, uint32_t, sub_481ad0, (uint8_t *self, int32_t idx)) 
 
     ORIG_STACK(uint8_t, 0x34) = 0x3f;
     pos = CALL(String_Find, local, cp, 0, 1);
-    if (pos != GAME_VAR(uint32_t, 0x5da354)) {
+    if (pos != GAME_VAR(uint32_t, String_NoPosition)) {
         if (local[2] < pos || local[1] == 0) {
-            p = (uint8_t *)0x5da40c;
+            p = (uint8_t *)String_Empty;
         } else {
             CALL(sub_44ee30, local);
             p = (uint8_t *)local[1] + pos;
@@ -44,10 +44,10 @@ GAME_FN(0x481ad0, THISCALL, uint32_t, sub_481ad0, (uint8_t *self, int32_t idx)) 
     o2 = CALL(sub_477c20, o1);
     res = CALL_THIS(((uint32_t *)*(uint32_t *)o2)[0x54 / 4], o2, t[0], t[1], t[2], t[3], 1);
 
-    if (pos != GAME_VAR(uint32_t, 0x5da354)) {
+    if (pos != GAME_VAR(uint32_t, String_NoPosition)) {
         if (res == 0) goto done;
         if (local[2] < pos || local[1] == 0) {
-            p = (uint8_t *)0x5da40c;
+            p = (uint8_t *)String_Empty;
         } else {
             CALL(sub_44ee30, local);
             p = (uint8_t *)local[1] + pos;
@@ -79,7 +79,7 @@ done:
         uint8_t *sp = (uint8_t *)local[1];
         uint8_t cv = sp[-1];
         if (cv == 0 || cv == 0xff) {
-            CALL(sub_54a2d0, sp - 1);
+            CALL(Mem_Free, sp - 1);
         } else {
             sp[-1] = cv - 1;
         }

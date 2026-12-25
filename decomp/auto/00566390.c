@@ -10,7 +10,7 @@ GAME_FN(0x566390, THISCALL, void, sub_566390, (uint32_t self)) {
         uint32_t cur;
         for (cur = begin; cur != end; cur += 8) {
             if (FIELD(uint8_t, cur, 0) != 0) {
-                CALL(sub_54a2d0, FIELD(uint32_t, cur, 4));
+                CALL(Mem_Free, FIELD(uint32_t, cur, 4));
             }
         }
         FIELD(uint32_t, p, 0) = begin;

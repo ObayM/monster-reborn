@@ -4,7 +4,7 @@
 GAME_FN(0x55c440, THISCALL, uint32_t *, Object_Delete_55c440, (uint32_t *self, uint8_t flags)) {
     CALL(TextState_Destroy, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return self;
 }

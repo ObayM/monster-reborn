@@ -6,7 +6,7 @@ static void StrRelease_4926e0(uint8_t *ptr) {
         uint8_t *rc = ptr - 1;
         uint8_t c = *rc;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, rc);
+            CALL(Mem_Free, rc);
         } else {
             *rc = (uint8_t)(c - 1);
         }

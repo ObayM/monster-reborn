@@ -14,7 +14,7 @@ GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
         hdr = (uint8_t *)p - 1;
         v = *hdr;
         if (v == 0 || v == 0xff) {
-            (void)CALL(sub_54a2d0, hdr);
+            (void)CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(v - 1);
         }
@@ -32,7 +32,7 @@ GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
         hdr = (uint8_t *)p - 1;
         v = *hdr;
         if (v == 0 || v == 0xff) {
-            (void)CALL(sub_54a2d0, hdr);
+            (void)CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(v - 1);
         }
@@ -44,7 +44,7 @@ GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x14) = 0x5da600;
 
-    (void)CALL(sub_54a2d0, FIELD(uint32_t, self, 0x1c));
+    (void)CALL(Mem_Free, FIELD(uint32_t, self, 0x1c));
     FIELD(uint32_t, self, 0x1c) = 0;
     FIELD(uint32_t, self, 0x20) = 0;
     FIELD(uint32_t, self, 0x24) = 0;
@@ -57,7 +57,7 @@ GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
         it += 0x10;
     }
 
-    (void)CALL(sub_54a2d0, FIELD(uint32_t, self, 0x08));
+    (void)CALL(Mem_Free, FIELD(uint32_t, self, 0x08));
     FIELD(uint32_t, self, 0x08) = 0;
     FIELD(uint32_t, self, 0x0c) = 0;
     FIELD(uint32_t, self, 0x10) = 0;

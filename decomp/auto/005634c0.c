@@ -90,7 +90,7 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
         int tall = self[4] ? box.bottom + 2 : box.bottom;
         if (line_h < tall) line_h = tall;
         if (line_h < FIELD(int, style, 0xc)) line_h = FIELD(int, style, 0xc);
-        at = (struct rect *)(uintptr_t)CALL(new_54a1d0, 0x10);
+        at = (struct rect *)(uintptr_t)CALL(Mem_Alloc, 0x10);
         *at = box;
         CALL(sub_45b990, self + 0xec, at != 0, at);
         CALL(Vector_InsertN_45bc20, &bold, bold.last, 1, self + 4);
@@ -141,9 +141,9 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
             }
         }
     }
-    CALL(sub_54a2d0, raised.first);
+    CALL(Mem_Free, raised.first);
     guest_shift(-4);
-    CALL(sub_54a2d0, bold.first);
+    CALL(Mem_Free, bold.first);
     guest_shift(4);
     return code;
 }

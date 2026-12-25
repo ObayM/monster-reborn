@@ -22,7 +22,7 @@ GAME_FN(0x567290, THISCALL, uint32_t, List_RemoveNode, (CountedList *self, uint3
     node->prev->next = node->next;
     node->next->prev = node->prev;
 
-    CALL(sub_54a2d0, node);
+    CALL(Mem_Free, node);
 
     self->count = self->count - 1;
     *out_next = saved_next;

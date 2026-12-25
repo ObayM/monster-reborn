@@ -21,7 +21,7 @@ GAME_FN(0x444320, THISCALL, void, SharedRefNode_Reset, (SharedRefNode *self)) {
     self->vtable = 0x5daf40;
     if (next != NULL) {
         if (next == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
         } else {
             uint32_t prev = (uint32_t)self->prev;
             next->prev = (SharedRefNode *)prev;

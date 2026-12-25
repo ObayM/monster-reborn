@@ -34,12 +34,12 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
         CALL(sub_402960, &loc, n);
     }
 
-    pos = GAME_VAR(uint32_t, 0x5da354);
+    pos = GAME_VAR(uint32_t, String_NoPosition);
     for (;;) {
         pos = CALL(String_RFind, &loc, 0x5efd3c, pos, slen_5bf590((const char *)0x5efd3c));
-        if (pos == GAME_VAR(uint32_t, 0x5da354)) break;
+        if (pos == GAME_VAR(uint32_t, String_NoPosition)) break;
         if (loc.len < pos + 1 || loc.ptr == 0) {
-            p = (const char *)0x5da40c;
+            p = (const char *)String_Empty;
         } else {
             CALL(sub_44ee30, &loc);
             p = loc.ptr + pos + 1;
@@ -56,7 +56,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
 
     for (;;) {
         pos = CALL(String_RFind, &loc, 0x5ec804, pos, slen_5bf590((const char *)0x5ec804));
-        if (pos == GAME_VAR(uint32_t, 0x5da354)) break;
+        if (pos == GAME_VAR(uint32_t, String_NoPosition)) break;
         {
             int doRep = 1;
             uint16_t r16 = (uint16_t)CALL(Language_Get);
@@ -65,7 +65,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
                 const char *a;
                 uint32_t l = loc.len;
                 if (l < pos || loc.ptr == 0) {
-                    q = (const char *)0x5da40c;
+                    q = (const char *)String_Empty;
                 } else {
                     uint8_t cl = (uint8_t)loc.ptr[-1];
                     if (cl != 0 && cl != 0xff)
@@ -75,7 +75,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
                     q = loc.ptr + pos;
                 }
                 a = loc.ptr;
-                if (a == 0) a = (const char *)0x5da40c;
+                if (a == 0) a = (const char *)String_Empty;
                 if (CALL(sub_5c5dbb, a, q) != 0)
                     doRep = 0;
             }
@@ -89,14 +89,14 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
     FIELD(uint32_t, out, 4) = 0;
     FIELD(uint32_t, out, 8) = 0;
     FIELD(uint32_t, out, 0xc) = 0;
-    CALL(String_AssignSub, out, &loc, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, &loc, 0, GAME_VAR(uint32_t, String_NoPosition));
     if (loc.ptr != 0) {
         uint8_t cl = (uint8_t)loc.ptr[-1];
         if (cl != 0 && cl != 0xff) {
             loc.ptr[-1] = (char)(cl - 1);
             return out;
         }
-        CALL(sub_54a2d0, loc.ptr - 1);
+        CALL(Mem_Free, loc.ptr - 1);
     }
     return out;
 }

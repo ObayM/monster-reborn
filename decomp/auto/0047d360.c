@@ -33,7 +33,7 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
 
     m = 0;
     while (name[m] != 0) m++;
-    if (!(GAME_VAR(uint32_t, 0x5da354) - a.len > m)) {
+    if (!(GAME_VAR(uint32_t, String_NoPosition) - a.len > m)) {
         CALL(Xlen_5c1ad6);
     }
     if (m != 0) {
@@ -46,7 +46,7 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     }
 
     {
-        const char *s = a.ptr ? a.ptr : (const char *)0x5da40c;
+        const char *s = a.ptr ? a.ptr : (const char *)String_Empty;
         uint32_t rb = CALL(String_Construct, b, s, frame + 0x58);
         uint32_t rc = CALL(String_Construct, c, (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
         CALL(StrCopyAppend_40eed0, d, rc, rb);
@@ -72,7 +72,7 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     if (a.ptr != NULL) {
         char cl = a.ptr[-1];
         if (cl == 0 || cl == (char)0xff) {
-            CALL(sub_54a2d0, a.ptr - 1);
+            CALL(Mem_Free, a.ptr - 1);
         } else {
             a.ptr[-1] = (char)(cl - 1);
         }

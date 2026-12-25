@@ -23,7 +23,7 @@ GAME_FN(0x4934d0, THISCALL, uint32_t, sub_4934d0, (uint32_t self, uint32_t param
 
     *(uint32_t *)(esi + 0x3c) = STR(0x5dc034, "$<\\");
     if ((param_2 & 1) != 0) {
-        CALL(sub_54a2d0, esi);
+        CALL(Mem_Free, esi);
     }
     return esi;
 }

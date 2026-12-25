@@ -4,7 +4,7 @@
 GAME_FN(0x441e80, THISCALL, uint32_t, sub_441e80, (uint32_t self, uint32_t flags)) {
     CALL(Object_Cleanup_441ea0, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return self;
 }

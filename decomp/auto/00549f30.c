@@ -16,7 +16,7 @@ GAME_FN(0x549f30, THISCALL, OwnedArr *, OwnedArr_MoveAssign, (OwnedArr *self, Ow
             if (p != NULL) {
                 uint32_t cnt = *(uint32_t *)(p - 4);
                 CALL(VectorDtorIterator_5c3c2d, p, 0x10, cnt, AT_RefStr_Release);
-                CALL(sub_54a2d0, p - 4);
+                CALL(Mem_Free, p - 4);
             }
             self->owns = 0;
         }

@@ -169,7 +169,7 @@ GAME_FN(0x495920, THISCALL, uint32_t *, Map_Erase_495920, (uint32_t *self, uint3
         x[5] = 1;
     }
 
-    CALL(sub_54a2d0, z);
+    CALL(Mem_Free, z);
     self[3] = self[3] - 1;
     *out = it;
     CALL_THIS(AT_sub_5c1ec9, &lk0);

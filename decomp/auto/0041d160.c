@@ -14,7 +14,7 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
     FIELD(uint32_t, base, 0x20) = 0;
     FIELD(uint32_t, base, 0x1c) = 0;
 
-    p = CALL(new_54a1d0, 0xb8);
+    p = CALL(Mem_Alloc, 0xb8);
     FIELD(uint32_t, base, 0x38) = p;
 
     if (p == 0) {

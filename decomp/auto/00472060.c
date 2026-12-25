@@ -44,7 +44,7 @@ GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
-                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, String_NoPosition));
                 CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             } else {
                 uint32_t tmp[4];
@@ -53,7 +53,7 @@ GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
-                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, String_NoPosition));
                 CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             }
         }
@@ -63,7 +63,7 @@ GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
         if (local.next == &local) {
             if (local.obj != 0) {
                 CALL(RefString_Release, local.obj, 1);
-                CALL(sub_54a2d0, local.obj);
+                CALL(Mem_Free, local.obj);
                 return;
             }
         } else {

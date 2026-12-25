@@ -13,14 +13,14 @@ GAME_FN(0x477ce0, THISCALL, uint32_t, RefObj_Destroy, (RefObj *self, uint32_t fl
     void *p = self->ptr;
     self->vtbl = 0x5db83c;
     if (p != NULL && self->owned != 0) {
-        CALL(sub_54a2d0, p);
+        CALL(Mem_Free, p);
         self->owned = 0;
     }
     {
         uint8_t f = (uint8_t)flags;
         self->ptr = NULL;
         if ((f & 1) != 0) {
-            CALL(sub_54a2d0, self);
+            CALL(Mem_Free, self);
         }
     }
     return (uint32_t)self;

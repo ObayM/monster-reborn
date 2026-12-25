@@ -9,7 +9,7 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
         uint8_t *cnt = (uint8_t *)(p - 1);
         uint8_t c = *cnt;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, cnt);
+            CALL(Mem_Free, cnt);
         } else {
             *cnt = (uint8_t)(c - 1);
         }
@@ -39,7 +39,7 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
         i += 8;
     }
 
-    CALL(sub_54a2d0, *(uint32_t *)(esi + 0x60));
+    CALL(Mem_Free, *(uint32_t *)(esi + 0x60));
 
     *(uint32_t *)(esi + 0x60) = 0;
     *(uint32_t *)(esi + 0x64) = 0;

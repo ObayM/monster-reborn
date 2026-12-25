@@ -7,7 +7,7 @@ GAME_FN(0x417ec0, THISCALL, uint32_t, sub_417ec0, (uint32_t *self)) {
 
     CALL_THIS(vtbl[1], self);
 
-    obj = CALL(new_54a1d0, 0x80);
+    obj = CALL(Mem_Alloc, 0x80);
     if (obj != 0) {
         obj = CALL(sub_4a9cc0, (void *)obj);
     } else {

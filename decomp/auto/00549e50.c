@@ -17,13 +17,13 @@ GAME_FN(0x549e50, THISCALL, void *, C54_Destroy, (C54_Obj *self, uint32_t flags)
             uint32_t count = *(uint32_t *)(p - 4);
             uint32_t base = p - 4;
             CALL(VectorDtorIterator_5c3c2d, p, 0x10, count, AT_RefStr_Release);
-            CALL(sub_54a2d0, base);
+            CALL(Mem_Free, base);
         }
         self->flag = 0;
     }
     self->ptr = 0;
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return self;
 }

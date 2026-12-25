@@ -36,7 +36,7 @@ GAME_FN(0x4879a0, THISCALL, void, ItemList_Add, (ListOwner *self, uint32_t param
     uint32_t w = (((v | 0xfffeu) << 13) | (u & 0x1f)) << 1 | a;
     uint32_t p4 = (param_4 & 0xffff0000u) | (w & 0xffffu);
 
-    uint32_t alloc = CALL(new_54a1d0, 0xf4);
+    uint32_t alloc = CALL(Mem_Alloc, 0xf4);
     uint32_t obj = 0;
     if (alloc != 0)
         obj = CALL(EffectCtor_486d80, alloc, &p4, 0);

@@ -32,11 +32,11 @@ GAME_FN(0x45b830, THISCALL, void, SharedVecRef_Release, (uint8_t *self)) {
                 FIELD(uint32_t, e, 0xc) = 0;
                 e += 0x10;
             }
-            CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
+            CALL(Mem_Free, FIELD(uint32_t, vec, 4));
             FIELD(uint32_t, vec, 4) = 0;
             FIELD(uint32_t, vec, 8) = 0;
             FIELD(uint32_t, vec, 0xc) = 0;
-            CALL(sub_54a2d0, (uint32_t)vec);
+            CALL(Mem_Free, (uint32_t)vec);
             FIELD(uint32_t, self, 0xc) = 0;
             FIELD(uint32_t, self, 8) = 0;
             FIELD(uint32_t, self, 4) = 0;

@@ -8,6 +8,6 @@ GAME_FN(0x558b90, THISCALL, void, Init_Once, (void *self)) {
     cl |= 2;
     GAME_VAR(uint8_t, 0xa52eb8) = cl;
     if (GAME_VAR(uint8_t, 0xa52eb0) != 0) {
-        CALL(sub_54a2d0, GAME_VAR(uint32_t, 0xa52eb4));
+        CALL(Mem_Free, GAME_VAR(uint32_t, 0xa52eb4));
     }
 }

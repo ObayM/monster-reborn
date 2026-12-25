@@ -18,7 +18,7 @@ GAME_FN(0x495e40, THISCALL, uint32_t *, Tree_EraseRange_495e40, (uint8_t *self, 
             do {
                 CALL(TreeNode_DestroyRecursive, self, FIELD(uint32_t, q, 8));
                 nxt = FIELD(uint32_t, q, 0);
-                CALL(sub_54a2d0, p);
+                CALL(Mem_Free, p);
                 p = nxt;
                 q = nxt;
             } while (nxt != GAME_VAR(uint32_t, 0x5f3514));

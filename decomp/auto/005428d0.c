@@ -23,7 +23,7 @@ static void relref_5428d0(uint32_t p) {
     if (p) {
         uint8_t c = *(volatile uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(volatile uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -45,13 +45,13 @@ GAME_FN(0x5428d0, THISCALL, uint32_t, GameFile_Open, (uint32_t self, uint32_t na
     if (F32_(name, 8) == 0) return 0xffffffff;
     md = 0;
     cnt = 0;
-    npos = GAME_VAR(uint32_t, 0x5da354);
+    npos = GAME_VAR(uint32_t, String_NoPosition);
     CALL(String_AssignSub, self + 0x14, name, 0, npos);
     CALL_THIS(F32_(F32_(self, 0), 0xc), self);
     p = F32_(name, 4);
-    q = p ? p : 0x5da40c;
+    q = p ? p : String_Empty;
     if (*(volatile char *)q == '!') {
-        s = p ? p : 0x5da40c;
+        s = p ? p : String_Empty;
         if ((int32_t)CALL(sub_5c5afe, s, STR(0x5eca64, "!%x,%x"), self + 8, self + 0xc) != 2) return 6;
         F32_(self, 0x28) = F32_(self, 0xc);
         F32_(self, 0x10) = F32_(self, 8);
@@ -64,14 +64,14 @@ GAME_FN(0x5428d0, THISCALL, uint32_t, GameFile_Open, (uint32_t self, uint32_t na
     CALL(RefString_Release, (uint32_t)&C, 0);
     r = CALL(Path_Normalize, (uint32_t)&T, name);
     q = F32_(r, 4);
-    if (q == 0) q = 0x5da40c;
+    if (q == 0) q = String_Empty;
     n = strlen_5428d0(q);
     CALL(String_AssignN, (uint32_t)&C, q, n);
     CALL(RefString_Release, (uint32_t)&T, 1);
     p = F32_(mode, 4);
-    if (p == 0) p = 0x5da40c;
+    if (p == 0) p = String_Empty;
     q = F32_(name, 4);
-    if (q == 0) q = 0x5da40c;
+    if (q == 0) q = String_Empty;
     fp = CALL(sub_5c5aeb, q, p);
     F32_(self, 4) = fp;
     if (fp != 0) {
@@ -105,7 +105,7 @@ L:
     CALL(String_AssignSub, (uint32_t)&D, (uint32_t)&A, 0, npos);
     CALL(Path_StripFileName, (uint32_t)&D);
     p = A.ptr;
-    if (p == 0) p = 0x5da40c;
+    if (p == 0) p = String_Empty;
     r = CALL(String_CompareSub, (uint32_t)&D, 0, D.len, p, A.len);
     if (r == 0) {
         CALL(RefString_Release, (uint32_t)&D, 1);
@@ -120,7 +120,7 @@ L:
     CALL(RefString_Release, (uint32_t)&Tmp, 1);
     esi = A.len - 1;
     if (A.len < esi || A.ptr == 0) {
-        wp = 0x5da40c;
+        wp = String_Empty;
     } else {
         CALL(sub_44ee30, (uint32_t)&A);
         wp = A.ptr + esi;
@@ -129,9 +129,9 @@ L:
     n = strlen_5428d0(STR(0x5eca60, "dat"));
     CALL(String_AppendN, (uint32_t)&A, STR(0x5eca60, "dat"), n);
     p = F32_(mode, 4);
-    if (p == 0) p = 0x5da40c;
+    if (p == 0) p = String_Empty;
     q = A.ptr;
-    if (q == 0) q = 0x5da40c;
+    if (q == 0) q = String_Empty;
     fp = CALL(sub_5c5aeb, q, p);
     F32_(self, 4) = fp;
     if (fp == 0) goto L;
@@ -142,7 +142,7 @@ L:
         do {
             uint32_t o = F32_(esi, 4);
             p = A.ptr;
-            if (p == 0) p = 0x5da40c;
+            if (p == 0) p = String_Empty;
             r = CALL(String_CompareSub, o, 0, F32_(o, 8), p, A.len);
             if (r == 0) {
                 obj = F32_(esi, 4);
@@ -170,7 +170,7 @@ L:
         CALL(Buffer_Free_5428b0, self);
         goto L;
     }
-    obj = CALL(new_54a1d0, 0x20);
+    obj = CALL(Mem_Alloc, 0x20);
     if (obj != 0) {
         F8_(obj, 0) = ubv;
         CALL(RefString_Release, obj, 0);
@@ -182,7 +182,7 @@ L:
     }
     CALL(String_AssignSub, obj, (uint32_t)&A, 0, npos);
     F32_(obj, 0x10) = cnt;
-    r = CALL(new_54a1d0, cnt * 0x10c);
+    r = CALL(Mem_Alloc, cnt * 0x10c);
     AP[0] = STR(0x5dc8a8, "@@T");
     AP[1] = r;
     *(volatile uint8_t *)&AP[2] = 1;
@@ -195,7 +195,7 @@ L:
             F32_(obj, 0x14) = STR(0x5dc8a8, "@@T");
             CALL(Resource_Release, obj + 0x14);
             CALL(RefString_Release, obj, 1);
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
         }
         CALL(Buffer_Free_5428b0, self);
         goto L;
@@ -226,7 +226,7 @@ search:
         do {
             mid = (hi + lo) / 2;
             sp = B.ptr;
-            if (sp == 0) sp = 0x5da40c;
+            if (sp == 0) sp = String_Empty;
             c = cmpz_5428d0(arr + (uint32_t)mid * 0x10c, sp);
             if (c < 0) {
                 lo = mid + 1;
@@ -239,7 +239,7 @@ search:
         } while (lo < hi);
     }
     sp = B.ptr;
-    if (sp == 0) sp = 0x5da40c;
+    if (sp == 0) sp = String_Empty;
     rec = F32_(obj, 0x18) + (uint32_t)lo * 0x10c;
     if (cmpz_5428d0(rec, sp) != 0) {
         CALL(Buffer_Free_5428b0, self);

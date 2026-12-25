@@ -197,7 +197,7 @@ fixup:
         }
         x[4] = 1;
     }
-    CALL(sub_54a2d0, lc);
+    CALL(Mem_Free, lc);
     self[3] = self[3] - 1;
     *out = (U_413100)param_3;
     CALL_THIS(AT_sub_5c1ec9, &l20);

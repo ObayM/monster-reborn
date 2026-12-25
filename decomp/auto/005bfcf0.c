@@ -63,7 +63,7 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace, (GameString *self, uint32_
         *(uint32_t *)((uint8_t *)guest_frame() + 0x1c) = n_clamped;
     }
 
-    uint32_t maxsize = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t maxsize = GAME_VAR(uint32_t, String_NoPosition);
     if (maxsize - count <= cur_len - n_clamped) {
         CALL(Xlen_5c1ad6);
     }

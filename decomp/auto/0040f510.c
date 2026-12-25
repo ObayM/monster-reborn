@@ -31,7 +31,7 @@ GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init, (void)) {
         char *p = (char *)str[1];
         uint8_t c = (uint8_t)p[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             p[-1] = (char)(c - 1);
         }

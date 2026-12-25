@@ -29,7 +29,7 @@ GAME_FN(0x45aab0, THISCALL, uint32_t, sub_45aab0, (uint8_t *self, uint8_t *obj, 
         uint8_t *c = (uint8_t *)s.ptr - 1;
         uint8_t v = *c;
         if (v == 0 || v == 0xff) {
-            CALL(sub_54a2d0, c);
+            CALL(Mem_Free, c);
         } else {
             *c = (uint8_t)(v - 1);
         }

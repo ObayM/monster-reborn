@@ -60,7 +60,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t total = maxn + oldCount;
         uint32_t allocCount = total;
         if ((int32_t)allocCount < 0) allocCount = 0;
-        uint32_t newStore = CALL(new_54a1d0, allocCount << 4);
+        uint32_t newStore = CALL(Mem_Alloc, allocCount << 4);
 
         uint32_t dest = newStore;
         uint32_t src = (uint32_t)self->begin;
@@ -88,7 +88,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             CALL_THIS(e->vtbl[0], e, 0);
             p += 16;
         }
-        CALL(sub_54a2d0, self->begin);
+        CALL(Mem_Free, self->begin);
         beginAddr = (uint32_t)self->begin;
 
         uint32_t newEnd;

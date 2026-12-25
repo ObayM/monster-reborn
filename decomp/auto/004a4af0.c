@@ -23,11 +23,11 @@ GAME_FN(0x4a4af0, THISCALL, uint32_t, ClearList_Clear, (ClearList *self)) {
         Node *next = node->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        CALL(sub_54a2d0, node);
+        CALL(Mem_Free, node);
         self->count = self->count - 1;
         node = next;
     }
-    CALL(sub_54a2d0, self->head);
+    CALL(Mem_Free, self->head);
     self->head = NULL;
     self->count = 0;
     return 0;

@@ -2,7 +2,7 @@
 
 /* allocates and initializes an inner game object, then fills the small wrapper structure */
 GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
-    uint8_t *obj = (uint8_t *)CALL(new_54a1d0, 0x454);
+    uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x454);
     uint8_t *inner = (uint8_t *)0;
     uint32_t s[4];
 

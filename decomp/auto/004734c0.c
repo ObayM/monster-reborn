@@ -26,7 +26,7 @@ GAME_FN(0x4734c0, THISCALL, uint32_t, UiObject_Init, (uint8_t *self, uint32_t a1
 
     src = *(uint32_t *)(uintptr_t)(0x5f334c + (arg1 << 4));
     if (src == 0) {
-        src = 0x5da40c;
+        src = String_Empty;
     }
 
     p1 = CALL(String_Construct, frame + 0x2c, (const char *)(uintptr_t)src, frame + 0x4c);

@@ -7,7 +7,7 @@ GAME_FN(0x549f90, THISCALL, void, Array_Release, (uint32_t *self)) {
         if (p != 0) {
             uint32_t cnt = FIELD(uint32_t, p, -4);
             CALL(VectorDtorIterator_5c3c2d, p, 0x10, cnt, AT_RefStr_Release);
-            CALL(sub_54a2d0, p - 4);
+            CALL(Mem_Free, p - 4);
         }
         FIELD(uint8_t, self, 8) = 0;
     }

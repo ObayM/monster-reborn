@@ -21,7 +21,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
 
     str = *(volatile uint32_t *)(frame + 0x70);
     if (str == 0) {
-        str = 0x5da40cu;
+        str = String_Empty;
     }
 
     obj = *(uint32_t *)(self + 0xdd8u);
@@ -43,7 +43,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
 
             if (afterSpace != 0) {
                 if ((uint32_t)edx < index || eax == 0) {
-                    ecx = 0x5da40cu;
+                    ecx = String_Empty;
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
@@ -65,7 +65,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
                 }
             } else {
                 if ((uint32_t)edx < index || eax == 0) {
-                    ecx = 0x5da40cu;
+                    ecx = String_Empty;
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
@@ -101,7 +101,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
         uint8_t ref = *(volatile uint8_t *)(ecx - 1u);
         if (ref == 0 || ref == 0xffu) {
             ecx = ecx - 1u;
-            CALL(sub_54a2d0, ecx);
+            CALL(Mem_Free, ecx);
         } else {
             *(volatile uint8_t *)(ecx - 1u) = (uint8_t)(ref - 1u);
         }

@@ -62,11 +62,11 @@ GAME_FN(0x563f70, THISCALL, int32_t, sub_563f70, (uint8_t *self, int32_t param_2
             if (sz_b > cap) {
                 CALL_THIS(AT_sub_45c9d0, p + 0x34, FIELD(uint32_t, p, 0x38), FIELD(uint32_t, p, 0x3c));
                 uint32_t buf = FIELD(uint32_t, p, 0x38);
-                CALL(sub_54a2d0, buf);
+                CALL(Mem_Free, buf);
                 int32_t sz = (int32_t)CALL(Vector_Size, p + 0xa4);
                 if (sz < 0)
                     sz = 0;
-                uint32_t newbuf = CALL(new_54a1d0, (uint32_t)sz * 4u);
+                uint32_t newbuf = CALL(Mem_Alloc, (uint32_t)sz * 4u);
                 FIELD(uint32_t, p, 0x38) = newbuf;
                 uint32_t blast = FIELD(uint32_t, p, 0xac);
                 uint32_t bfirst = FIELD(uint32_t, p, 0xa8);

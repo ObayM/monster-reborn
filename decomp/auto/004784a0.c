@@ -32,7 +32,7 @@ GAME_FN(0x4784a0, THISCALL, uint32_t, Vec16_Insert_4784a0, (uint8_t *self, uint3
     int32_t n = cur + c;
     int32_t m = n;
     if (m < 0) m = 0;
-    uint32_t buf = CALL(new_54a1d0, (uint32_t)(m << 4));
+    uint32_t buf = CALL(Mem_Alloc, (uint32_t)(m << 4));
     uint32_t dst = buf;
     uint32_t src = FIELD(uint32_t, self, 4);
     while (src != pos) {
@@ -44,7 +44,7 @@ GAME_FN(0x4784a0, THISCALL, uint32_t, Vec16_Insert_4784a0, (uint8_t *self, uint3
     dst += 0x10;
     CALL_THIS(AT_Range16_Copy, self, pos, FIELD(uint32_t, self, 8), dst);
     CALL_THIS(AT_Array_DestroyRange, self, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+    CALL(Mem_Free, FIELD(uint32_t, self, 4));
     FIELD(uint32_t, self, 0xc) = (uint32_t)(n << 4) + buf;
     uint32_t r = CALL(sub_544320, self);
     FIELD(uint32_t, self, 4) = buf;

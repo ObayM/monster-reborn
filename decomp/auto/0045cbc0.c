@@ -13,7 +13,7 @@ GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader, (uint32_t *self, uint32
     uint32_t *s, *d;
     uint8_t *sb, *db;
 
-    buf = (uint32_t *)CALL(new_54a1d0, *len + 8);
+    buf = (uint32_t *)CALL(Mem_Alloc, *len + 8);
     loc[1] = (uint32_t)buf;
     loc[0] = 0x5db618;
     loc[3] = local_addr;
@@ -57,7 +57,7 @@ GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader, (uint32_t *self, uint32
 
     if (ax != 0) {
         if (ax == local_addr) {
-            CALL(sub_54a2d0, loc[1]);
+            CALL(Mem_Free, loc[1]);
             return 0;
         }
         *(volatile uint32_t *)(ax + 0xc) = loc[3];

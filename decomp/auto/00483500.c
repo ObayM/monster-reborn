@@ -7,7 +7,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
 
     switch (typeIdx) {
     case 0:
-        obj = CALL(new_54a1d0, 0xa4);
+        obj = CALL(Mem_Alloc, 0xa4);
         if (obj != 0) {
             *(uint8_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
@@ -18,7 +18,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 1:
-        obj = CALL(new_54a1d0, 0x1c);
+        obj = CALL(Mem_Alloc, 0x1c);
         if (obj != 0) {
             *(uint8_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
@@ -29,7 +29,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 2:
-        obj = CALL(new_54a1d0, 0x1c4);
+        obj = CALL(Mem_Alloc, 0x1c4);
         if (obj != 0) {
             *(uint8_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
@@ -44,13 +44,13 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 3:
-        obj = CALL(new_54a1d0, 0x1348);
+        obj = CALL(Mem_Alloc, 0x1348);
         if (obj != 0) {
             result = CALL(DuelSubsystem_Ctor, obj);
         }
         break;
     case 4:
-        obj = CALL(new_54a1d0, 0x100);
+        obj = CALL(Mem_Alloc, 0x100);
         if (obj != 0) {
             CALL(sub_4847e0, obj);
             CALL(sub_40fbb0, obj + 0x18);
@@ -63,7 +63,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 5:
-        obj = CALL(new_54a1d0, 0x450);
+        obj = CALL(Mem_Alloc, 0x450);
         if (obj != 0) {
             CALL(sub_4847e0, obj);
             CALL(CardList_EnsureInit, obj + 0x10);
@@ -76,7 +76,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 6:
-        obj = CALL(new_54a1d0, 0x24);
+        obj = CALL(Mem_Alloc, 0x24);
         if (obj != 0) {
             CALL(sub_4847e0, obj);
             CALL(sub_40fbb0, obj + 0x10);
@@ -85,7 +85,7 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 7:
-        obj = CALL(new_54a1d0, 0x2bc);
+        obj = CALL(Mem_Alloc, 0x2bc);
         if (obj != 0) {
             CALL(sub_4847e0, obj);
             CALL(sub_41ae80, obj + 0x10);
@@ -95,13 +95,13 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 8:
-        obj = CALL(new_54a1d0, 0x61f4);
+        obj = CALL(Mem_Alloc, 0x61f4);
         if (obj != 0) {
             result = CALL(MainState_Ctor, obj);
         }
         break;
     case 9:
-        obj = CALL(new_54a1d0, 0x230);
+        obj = CALL(Mem_Alloc, 0x230);
         if (obj != 0) {
             uint32_t src[4];
             CALL(sub_4847e0, obj);
@@ -118,19 +118,19 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         }
         break;
     case 10:
-        obj = CALL(new_54a1d0, 0x1210);
+        obj = CALL(Mem_Alloc, 0x1210);
         if (obj != 0) {
             result = CALL(CardListCtor_484330, obj);
         }
         break;
     case 11:
-        obj = CALL(new_54a1d0, 0xc08);
+        obj = CALL(Mem_Alloc, 0xc08);
         if (obj != 0) {
             result = CALL(sub_484620, obj);
         }
         break;
     case 12:
-        obj = CALL(new_54a1d0, 0xa4);
+        obj = CALL(Mem_Alloc, 0xa4);
         if (obj != 0) {
             result = CALL(Obj_Construct_484720, obj);
         }

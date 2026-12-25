@@ -6,7 +6,7 @@ GAME_FN(0x5c1280, CDECLCALL, uint32_t, sub_5c1280, (void)) {
     CALL(sub_5c1a00);
     eax = GAME_VAR(uint32_t, 0xa538c0);
     if (eax != 0) {
-        eax = CALL(sub_54a2d0, eax);
+        eax = CALL(Mem_Free, eax);
         GAME_VAR(uint32_t, 0xa538c0) = 0;
     }
     GAME_VAR(uint8_t, 0xa538c4) = 0;

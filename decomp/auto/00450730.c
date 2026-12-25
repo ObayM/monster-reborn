@@ -19,7 +19,7 @@ GAME_FN(0x450730, THISCALL, uint32_t, CardListMgr_Ctor, (uint8_t *self, uint32_t
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
 
     if (old == 0) {
-        obj1 = CALL(new_54a1d0, 0x8c);
+        obj1 = CALL(Mem_Alloc, 0x8c);
         if (obj1 != 0) {
             uint8_t *p = (uint8_t *)(uintptr_t)obj1;
             CALL(Ctor_413890, p);
@@ -29,7 +29,7 @@ GAME_FN(0x450730, THISCALL, uint32_t, CardListMgr_Ctor, (uint8_t *self, uint32_t
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = obj1;
 
-        obj2 = CALL(new_54a1d0, 0x8c);
+        obj2 = CALL(Mem_Alloc, 0x8c);
         if (obj2 != 0) {
             uint8_t *p = (uint8_t *)(uintptr_t)obj2;
             CALL(Ctor_413890, p);

@@ -18,7 +18,7 @@ GAME_FN(0x5c6002, THISCALL, StrObj *, StrObj_Construct, (StrObj *self, StrObj *s
         self->data = src->data;
     } else {
         n = CALL(strlen_5c6070, src->data) + 1;
-        self->data = (char *)CALL(new_54a1d0, n);
+        self->data = (char *)CALL(Mem_Alloc, n);
         if (self->data != NULL) {
             CALL(strcpy_5c91b0, self->data, src->data);
         }

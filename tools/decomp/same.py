@@ -5,16 +5,48 @@ same machine code of both versions, and then they must do the same thing. Where 
 helpers and types it uses doesn't matter. Prints per function: SAME how, DIFF (with -d the difference), or ERROR.
 Without addresses it does every function whose file differs. -j prints JSON lines. CLANG=path if it's not in PATH."""
 import collections, difflib, glob, hashlib, json, os, re, struct, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import irform
 
 CLANG = os.environ.get("CLANG", "clang")
 BASE = ("-m32 -g0 -w -fno-pie -fno-pic -msse2 -mfpmath=sse -fno-strict-aliasing -fwrapv -fno-stack-protector -U_FORTIFY_SOURCE "
         "-D_FORTIFY_SOURCE=0 -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections").split()
 LEVELS = [("gcc -O1", ["gcc", "-O1", "-mincoming-stack-boundary=2"]), ("clang -O2", [CLANG, "-O2", "-mstack-alignment=4"]),
           ("gcc -O2", ["gcc", "-O2", "-mincoming-stack-boundary=2", "-finline-limit=2000"]), ("clang -O3", [CLANG, "-O3", "-mstack-alignment=4", "-mllvm", "-inline-threshold=5000"]),
-          ("clang -Os", [CLANG, "-Os", "-mstack-alignment=4", "-mllvm", "-inline-threshold=5000"])]
+          ("llvm", None), ("clang -Os", [CLANG, "-Os", "-mstack-alignment=4", "-mllvm", "-inline-threshold=5000"])]
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,\s*", re.M)
+LLVM = os.environ.get("LLVM", "clang-19 opt-19 llc-19").split()
 CACHE = os.path.join(tempfile.gettempdir(), "same-cache-" + str(os.getuid()))
+
+
+def llvm(root, rel, out):
+    """the function as optimized LLVM IR, with address arithmetic turned into plain sums first, for irform.py to compare"""
+    run = lambda cmd, **k: subprocess.run(cmd, cwd=root, capture_output=True, text=True, **k)
+    r = run([LLVM[0], "-O1", "-Xclang", "-disable-llvm-passes", "-S", "-emit-llvm", "-mstack-alignment=4", *BASE, "-o", "-", rel])
+    if r.returncode: return r
+    r = run([LLVM[1], "-S", "-passes=function(sroa)"], input=r.stdout)
+    if r.returncode: return r
+    lines, local, types, k = [], set(), irform.Layout(r.stdout), 0
+    for l in r.stdout.split("\n"):
+        if l.startswith("define"): local = set()
+        if m := re.match(r"  (%\S+) = alloca", l): local.add(m[1])
+        if m := re.match(r"  (%\S+) = getelementptr (?:(?:inbounds|nuw|nusw) )*(.+)$", l):
+            name, (ty, base, *index) = m[1], irform.split(m[2]); base = base[4:]
+            if base in local: local.add(name)
+            else:
+                k += 1; lines.append(f"  %p.{k}.0 = ptrtoint ptr {base} to i32"); const, terms = types.address(ty, index)
+                for n, (x, size) in enumerate(terms): lines += [f"  %m.{k}.{n} = mul i32 {x}, {size}", f"  %p.{k}.{n + 1} = add i32 %p.{k}.{n}, %m.{k}.{n}"]
+                lines.append(f"  %p.{k}.c = add i32 %p.{k}.{len(terms)}, {const}"); l = f"  {name} = inttoptr i32 %p.{k}.c to ptr"
+        lines.append(l)
+    return run([LLVM[1], "-S", "-passes=default<O2>,function(reassociate,gvn,instcombine,simplifycfg)", "-inline-threshold=5000",
+                "-vectorize-loops=false", "-vectorize-slp=false", "-unroll-threshold=0", "-o", out], input="\n".join(lines))
+
+
+class Form:
+    """like Obj, for the forms of irform.py"""
+    def __init__(self, path): self.m = irform.Module(open(path).read())
+    def fn(self, name): return self.m.symbol("@" + name)
 
 
 def scan(root):
@@ -57,11 +89,11 @@ def headers_hash(root):
 def compile_(root, hh, rel, level):
     name, cmd = LEVELS[level]
     src = open(f"{root}/{rel}", "rb").read()
-    key = hashlib.sha1(b"3" + src + hh.encode() + name.encode() + rel.encode()).hexdigest()
+    key = hashlib.sha1(b"8" + src + hh.encode() + name.encode() + rel.encode()).hexdigest()
     obj = f"{CACHE}/{key}.o"
     if not os.path.exists(obj):
         os.makedirs(CACHE, exist_ok=True); tmp = f"{obj}.{os.getpid()}.{id(src)}"
-        r = subprocess.run(cmd + BASE + ["-c", "-o", tmp, rel], cwd=root, capture_output=True, text=True)
+        r = subprocess.run(cmd + BASE + ["-c", "-o", tmp, rel], cwd=root, capture_output=True, text=True) if cmd else llvm(root, rel, tmp)
         if r.returncode: return None, "\n".join(l for l in r.stderr.split("\n") if "error" in l or "undefined" in l)[:1500] or r.stderr[:1500]
         os.replace(tmp, obj)
     return obj, ""
@@ -141,15 +173,17 @@ def files_job(a):
     old, new, hho, hhn, addrs, A, B, level = a
     rel = B[addrs[0]][0]; nobj, err = compile_(new, hhn, rel, level)
     if not nobj: return {x: ("ERROR", err) for x in addrs}
-    N = Obj(nobj); out = {}; cache = {}
+    kind = Form if LEVELS[level][1] is None else Obj; N = kind(nobj); out = {}; cache = {}
     for x in addrs:
         orel, oname = A[x][0], A[x][1]
         if orel not in cache:
-            p, err = compile_(old, hho, orel, level); cache[orel] = (Obj(p) if p else None, p)
+            p, err = compile_(old, hho, orel, level); cache[orel] = (kind(p) if p else None, p)
         O, p = cache[orel]
         if not O: out[x] = ("ERROR", "the old version does not compile: " + err); continue
         try: same = O.fn(oname) == N.fn(B[x][1])
-        except KeyError as e: out[x] = ("ERROR", f"no code for {e}"); continue
+        except (KeyError, RecursionError, ValueError, IndexError, TypeError, AttributeError) as e:
+            if LEVELS[level][1] is None: out[x] = ("DIFF", (p, oname, nobj, B[x][1])); continue
+            out[x] = ("ERROR", f"no code for {e}"); continue
         out[x] = ("SAME" if same else "DIFF", (p, oname, nobj, B[x][1]))
     return out
 

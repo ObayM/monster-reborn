@@ -22,7 +22,7 @@ GAME_FN(0x43f2a0, THISCALL, uint32_t, sub_43f2a0, (uint8_t *self)) {
             uint8_t *q = (uint8_t *)(p - 1);
             uint8_t ref = *q;
             if (ref == 0 || ref == 0xff) {
-                CALL(sub_54a2d0, q);
+                CALL(Mem_Free, q);
             } else {
                 *q = (uint8_t)(ref - 1);
             }

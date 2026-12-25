@@ -38,7 +38,7 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
         else size = ((int32_t)((char *)end - (char *)begin)) >> 4;
         total = (int32_t)grow + size;
         alloc = total < 0 ? 0 : total;
-        buf = (ShElem *)CALL(new_54a1d0, (uint32_t)alloc << 4);
+        buf = (ShElem *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
         d = buf;
         for (s = (ShElem *)self[1]; s != pos; s++) {
             CALL(ListNode_Link_479500, d, s);
@@ -65,7 +65,7 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
         for (s = (ShElem *)self[1]; s != e; s++) {
             CALL_THIS(((uint32_t *)s->vtbl)[0], s, 0);
         }
-        CALL(sub_54a2d0, self[1]);
+        CALL(Mem_Free, self[1]);
         {
             uint32_t old = self[1];
             self[3] = ((uint32_t)total << 4) + (uint32_t)buf;

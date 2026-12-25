@@ -107,7 +107,7 @@ GAME_FN(0x46aa80, THISCALL, uint32_t, sub_46aa80, (uint8_t *self)) {
                     it += 0x10;
                 }
             }
-            CALL(sub_54a2d0, vec[1]);
+            CALL(Mem_Free, vec[1]);
         }
     }
 

@@ -49,7 +49,7 @@ GAME_FN(0x441210, THISCALL, uint32_t, Ctor_441210, (uint32_t self, uint32_t arg)
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
 
     if (old == 0) {
-        edi = CALL(new_54a1d0, 0x8c);
+        edi = CALL(Mem_Alloc, 0x8c);
         if (edi != 0) {
             CALL(Ctor_413890, edi);
             CALL(sub_486050, edi + 0x7c, (uint32_t)(frame + 0x3c));
@@ -59,7 +59,7 @@ GAME_FN(0x441210, THISCALL, uint32_t, Ctor_441210, (uint32_t self, uint32_t arg)
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = edi;
 
-        edi = CALL(new_54a1d0, 0x8c);
+        edi = CALL(Mem_Alloc, 0x8c);
         if (edi != 0) {
             CALL(Ctor_413890, edi);
             CALL(sub_486050, edi + 0x7c, (uint32_t)(frame + 0x12));

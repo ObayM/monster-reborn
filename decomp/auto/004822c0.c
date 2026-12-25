@@ -7,7 +7,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
     uint32_t obj;
     uint32_t nodeAddr = (uint32_t)(uintptr_t)node;
 
-    obj = CALL(new_54a1d0, 0x14);
+    obj = CALL(Mem_Alloc, 0x14);
     if (obj != 0) {
         FIELD(uint8_t, obj, 4) = (uint8_t)p5;
         CALL(RefString_Release, obj + 4, 0);
@@ -18,7 +18,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
     node[2] = nodeAddr;
     node[3] = nodeAddr;
 
-    CALL(String_AssignSub, obj + 4, (uint32_t)(uintptr_t)STACK_ARGS(uint32_t, 0), 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, obj + 4, (uint32_t)(uintptr_t)STACK_ARGS(uint32_t, 0), 0, GAME_VAR(uint32_t, String_NoPosition));
 
     FIELD(uint32_t, node[1], 0) = p5;
 
@@ -42,7 +42,7 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
             uint32_t o = node[1];
             if (o != 0) {
                 CALL(RefString_Release, o + 4, 1);
-                CALL(sub_54a2d0, o);
+                CALL(Mem_Free, o);
             }
         } else {
             FIELD(uint32_t, node[2], 0xc) = node[3];
@@ -60,6 +60,6 @@ GAME_FN(0x4822c0, THISCALL, void, sub_4822c0, (uint32_t self, uint32_t p1, uint3
             FIELD(uint8_t, str, -1) = (uint8_t)(c - 1);
             return;
         }
-        CALL(sub_54a2d0, str - 1);
+        CALL(Mem_Free, str - 1);
     }
 }

@@ -16,7 +16,7 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
         else size = ((int32_t)end - (int32_t)begin) >> 3;
         total = (int32_t)grow + size;
         alloc = total < 0 ? 0 : total;
-        nb = (char *)CALL(new_54a1d0, alloc * 8);
+        nb = (char *)CALL(Mem_Alloc, alloc * 8);
         d = nb;
         for (s = FIELD(char *, self, 4); s != pos; s += 8) {
             CALL(sub_479430, d, s);
@@ -43,7 +43,7 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
             for (s = FIELD(char *, self, 4); s != e; s += 8)
                 CALL(sub_494810, s);
         }
-        CALL(sub_54a2d0, FIELD(char *, self, 4));
+        CALL(Mem_Free, FIELD(char *, self, 4));
         FIELD(char *, self, 0xc) = nb + total * 8;
         begin = FIELD(char *, self, 4);
         if (begin == 0) {
@@ -104,7 +104,7 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
                     FIELD(uint8_t, val, 0) = 0;
                 } else {
                     if (FIELD(uint8_t, s, 0) != 0)
-                        CALL(sub_54a2d0, p1);
+                        CALL(Mem_Free, p1);
                     FIELD(uint8_t, s, 0) = FIELD(uint8_t, val, 0);
                     p2 = FIELD(uint32_t, val, 4);
                     FIELD(uint8_t, val, 0) = 0;

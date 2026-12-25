@@ -12,7 +12,7 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, 
     if (FIELD(uint32_t, self, 0xc) == 0) {
         return;
     }
-    src = (const char *)0x5da40c;
+    src = (const char *)String_Empty;
     if (FIELD(uint32_t, arg, 4) != 0) {
         src = (const char *)FIELD(uint32_t, arg, 4);
     }

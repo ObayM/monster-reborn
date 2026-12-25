@@ -34,7 +34,7 @@ GAME_FN(0x44cd60, THISCALL, void, Object_Dtor, (uint32_t *self)) {
         CALL_THIS(fn, (void *)elem, 0);
         elem += 0x10;
     }
-    CALL(sub_54a2d0, *(uint32_t *)(base + 4));
+    CALL(Mem_Free, *(uint32_t *)(base + 4));
     *(uint32_t *)(base + 4) = 0;
     *(uint32_t *)(base + 8) = 0;
     *(uint32_t *)(base + 0xc) = 0;

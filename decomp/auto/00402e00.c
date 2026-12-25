@@ -14,7 +14,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
     }
 
     if (param_1 == 0) {
-        mem = CALL(new_54a1d0, 0x18);
+        mem = CALL(Mem_Alloc, 0x18);
         if (mem != 0) {
             CALL(sub_45cf80, mem, 1);
             FIELD(uint32_t, mem, 0x10) = (uint32_t)param_2;
@@ -47,24 +47,24 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
 
     r1 = CALL(sub_402fb0, (uint32_t)tmp10, (uint32_t)param_1, (uint32_t)(param_1 >> 31), 2);
     r2 = CALL(String_ConcatCStr_404300, (uint32_t)tmp20, r1, 0x5eb55c);
-    CALL(String_AppendSub, (uint32_t)obj, r2, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AppendSub, (uint32_t)obj, r2, 0, GAME_VAR(uint32_t, String_NoPosition));
     CALL(RefString_Release, (uint32_t)tmp20, 1);
 
     p = tmp10[1];
     if (p != 0) {
         c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
     }
 
-    mem = CALL(new_54a1d0, 0xbc);
+    mem = CALL(Mem_Alloc, 0xbc);
     if (mem != 0) {
         s = obj[1];
         if (s == 0) {
-            s = 0x5da40c;
+            s = String_Empty;
         }
         res = CALL(sub_4166f0, mem, s, (uint32_t)param_2, 1);
     } else {
@@ -76,7 +76,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
     if (p != 0) {
         c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }

@@ -51,7 +51,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
         else count = (int32_t)(*(uint32_t *)(vecp + 8) - beg) >> 4;
     }
 
-    alloc = (uint32_t)CALL(new_54a1d0, (uint32_t)count * 12u);
+    alloc = (uint32_t)CALL(Mem_Alloc, (uint32_t)count * 12u);
     if (alloc == 0) {
         tmp = 0;
     } else {
@@ -133,7 +133,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
         uint32_t b = A.ptr;
         A.tag = 0x5db838;
         if (b != 0 && A.owned != 0) {
-            CALL(sub_54a2d0, b);
+            CALL(Mem_Free, b);
         }
     }
     return pos;

@@ -20,7 +20,7 @@ GAME_FN(0x4a9a90, THISCALL, void, Obj_ResetLinks, (Obj_4a9a90 *self)) {
     self->vtbl = (void *)0x5dc6e8;
     if (self->f10 != NULL) {
         if (self->f10 == self) {
-            CALL(sub_54a2d0, self->f04);
+            CALL(Mem_Free, self->f04);
         } else {
             self->f10->f14 = self->f14;
             self->f14->f10 = self->f10;

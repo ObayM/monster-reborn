@@ -4,7 +4,7 @@ static void ReleaseStringRef(uint32_t p) {
     if (p != 0) {
         uint8_t b = *(uint8_t *)(p - 1);
         if (b == 0 || b == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(b - 1);
         }

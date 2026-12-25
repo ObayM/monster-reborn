@@ -7,7 +7,7 @@ static void ReleaseRefStr_485d60(uint32_t p)
         uint8_t *hdr = (uint8_t *)(p - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -22,7 +22,7 @@ GAME_FN(0x485d60, THISCALL, void, Obj_Shutdown, (uint8_t *self)) {
         CALL_THIS(*(uint32_t *)vtbl, p, 0);
         p += 0x10;
     }
-    CALL(sub_54a2d0, *(uint32_t *)(self + 0xbfc));
+    CALL(Mem_Free, *(uint32_t *)(self + 0xbfc));
     *(uint32_t *)(self + 0xbfc) = 0;
     *(uint32_t *)(self + 0xc00) = 0;
     *(uint32_t *)(self + 0xc04) = 0;

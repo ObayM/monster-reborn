@@ -8,7 +8,7 @@ GAME_FN(0x492cd0, STDCALL, uint32_t, String_ReleaseRef, (uint32_t a1, uint8_t *p
             *(uint8_t *)(p - 1) = (uint8_t)(v - 1);
             return 0;
         }
-        CALL(sub_54a2d0, p - 1);
+        CALL(Mem_Free, p - 1);
     }
     return 0;
 }

@@ -91,7 +91,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         ax ^= (uint16_t)edx;
         write16_405190(slotA, ax);
 
-        uint32_t pool = CALL(new_54a1d0, 0xac);
+        uint32_t pool = CALL(Mem_Alloc, 0xac);
         uint32_t edi_res = 0;
         if (pool != 0) {
             uint32_t pval = read32_405190(ptr) & 0xfff;

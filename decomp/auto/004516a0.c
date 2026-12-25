@@ -46,7 +46,7 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
     if (p != 0) {
         c = p[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             p[-1] = (uint8_t)(c - 1);
         }
@@ -59,7 +59,7 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
     if (p != 0) {
         c = p[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             p[-1] = (uint8_t)(c - 1);
         }

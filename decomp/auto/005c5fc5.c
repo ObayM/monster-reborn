@@ -15,7 +15,7 @@ GAME_FN(0x5c5fc5, THISCALL, RefStr *, RefStr_Construct, (RefStr *self, const cha
 
     self->vtbl = (void *)0x5ddd90;
     len = CALL(strlen_5c6070, *src);
-    buf = (char *)CALL(new_54a1d0, len + 1);
+    buf = (char *)CALL(Mem_Alloc, len + 1);
     self->str = buf;
     if (buf != NULL) {
         const char *s = *src;

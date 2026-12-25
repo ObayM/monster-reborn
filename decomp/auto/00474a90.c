@@ -56,7 +56,7 @@ GAME_FN(0x474a90, THISCALL, uint32_t, Object_Destroy_474a90, (uint8_t *self)) {
     }
 
     begin = FIELD(uint32_t, self, 0xe0);
-    CALL(sub_54a2d0, begin);
+    CALL(Mem_Free, begin);
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;

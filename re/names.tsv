@@ -1222,7 +1222,8 @@ fn	00549e50	C54_Destroy
 fn	00549f30	OwnedArr_MoveAssign	
 fn	00549f90	Array_Release	
 fn	0054a000	Lzss_Decompress	
-fn	0054a1d0	new_54a1d0	
+fn	0054a1d0	Mem_Alloc	operator new
+fn	0054a2d0	Mem_Free	operator delete
 fn	0054a340	RegisterCallback_54a340	
 fn	0054a410	GlobalCleanup_54a410	
 fn	0054a570	Tree_EraseRange_54a570	
@@ -3048,6 +3049,8 @@ fn	005cfca2	Array_ConvertCopy
 fn	005cfd6a	StrChrMb_5cfd6a	
 fn	005cfe01	Str_Duplicate	
 fn	005cfe40	strchr_5cfe40	
+var	005da354	String_NoPosition	std::string::npos, 0xffffffff
+var	005da40c	String_Empty	an empty text
 var	005dd010	EndPhase_List	
 var	005dd038	StandbyPhase_List	
 var	005dd0a4	Summon_Negators	

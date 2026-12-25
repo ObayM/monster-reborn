@@ -27,7 +27,7 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
         uint32_t wordv = (ecx1 & 0xc00bu) | (((uint32_t)rem & 0xffu) << 6) | 0xau;
         uint32_t local_s = (orig & 0xffff0000u) | (wordv & 0xffffu);
 
-        uint32_t obj = CALL(new_54a1d0, 0x130);
+        uint32_t obj = CALL(Mem_Alloc, 0x130);
         uint32_t edi2;
         if (obj != 0) {
             edi2 = CALL(Effect_Init, obj, esi0, &local_s, 0);

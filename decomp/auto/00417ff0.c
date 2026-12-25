@@ -76,7 +76,7 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
         FIELD(uint32_t, frame, 0x14) = 0x5da438;
         CALL(SharedRef_Release, slot);
     } else if (sel == 2) {
-        alloc = CALL(new_54a1d0, 0xa0);
+        alloc = CALL(Mem_Alloc, 0xa0);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         if (alloc != 0) {

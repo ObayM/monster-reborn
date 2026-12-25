@@ -38,12 +38,12 @@ GAME_FN(0x47bb60, THISCALL, uint32_t, Struct_CopyAssign, (uint8_t *self, uint8_t
                 uint32_t dlast = *(uint32_t *)(dstVec + 8);
                 uint32_t dfirst = *(uint32_t *)(dstVec + 4);
                 CALL_THIS(AT_sub_45c9d0, dstVec, dfirst, dlast);
-                CALL(sub_54a2d0, *(uint32_t *)(dstVec + 4));
+                CALL(Mem_Free, *(uint32_t *)(dstVec + 4));
                 int32_t n = (int32_t)CALL(Vector_Size, srcVec);
                 if (n < 0) {
                     n = 0;
                 }
-                uint32_t newbuf = (uint32_t)CALL(new_54a1d0, (uint32_t)n * 4);
+                uint32_t newbuf = (uint32_t)CALL(Mem_Alloc, (uint32_t)n * 4);
                 *(uint32_t *)(dstVec + 4) = newbuf;
                 uint32_t sl = *(uint32_t *)(srcVec + 8);
                 uint32_t sf = *(uint32_t *)(srcVec + 4);

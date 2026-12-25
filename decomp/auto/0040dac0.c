@@ -41,7 +41,7 @@ GAME_FN(0x40dac0, THISCALL, uint32_t, sub_40dac0, (uint8_t *edi)) {
         uint8_t *c = p - 1;
         uint8_t al = *c;
         if (al == 0 || al == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(uintptr_t)c);
+            CALL(Mem_Free, (uint32_t)(uintptr_t)c);
         } else {
             *c = (uint8_t)(al - 1);
         }

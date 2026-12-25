@@ -12,7 +12,7 @@ struct string { uint32_t made, text, length, room; };
 static uint32_t new_room(uint32_t mouse)
 {
     char unused[3] = { 0 };
-    uint8_t *p = (uint8_t *)(uintptr_t)CALL(new_54a1d0, 0xfec);
+    uint8_t *p = (uint8_t *)(uintptr_t)CALL(Mem_Alloc, 0xfec);
     if (!p) return 0;
     CALL(sub_461480, p);
     CALL(Ctor_4482d0, p + 0xf0);
@@ -60,7 +60,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
     case 2:
         window = self + 0xd0;
         if (!TIME++) {
-            p = CALL(new_54a1d0, 0x288);
+            p = CALL(Mem_Alloc, 0x288);
             made = p ? CALL(UiObject_Init, p, 1, GAME_VAR(uint32_t, 0x5f33e0), 0x190, 0x1cc) : 0;
             HOLD(window, made);
         }
@@ -119,7 +119,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
     case 4:
         window = self + 0xe0;
         if (!TIME++) {
-            p = CALL(new_54a1d0, 0x348);
+            p = CALL(Mem_Alloc, 0x348);
             made = 0;
             if (p) {
                 guest_shift(-0x18);
@@ -140,7 +140,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
     case 5:
         if (!TIME++ && CALL(Duel_IsMatch)) {
             self[0x40] = 1;
-            p = CALL(new_54a1d0, 0xa8);
+            p = CALL(Mem_Alloc, 0xa8);
             if (p) {
                 CALL(sub_45cf80, p, 1);
                 FIELD(uint32_t, p, 0x10) = 0;
@@ -167,7 +167,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
             if (TIME == 1) {
                 uint32_t held[4];
                 TIME = 2;
-                p = CALL(new_54a1d0, 0x564);
+                p = CALL(Mem_Alloc, 0x564);
                 made = p ? CALL(Object_Ctor_444eb0, p) : 0;
                 CALL(ListNode_Init_40c3b0, held, 0, 0);
                 CALL(SharedRef_Set, held, made);

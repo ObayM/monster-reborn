@@ -47,7 +47,7 @@ GAME_FN(0x45dd00, THISCALL, uint32_t *, RBTree_Insert_45dd00, (uint32_t *self, u
     uint32_t guard = 0;
     uint32_t *p, *x, *head, *parent, *gp, *y;
     CALL(CritSec_Enter, &guard);
-    p = (uint32_t *)CALL(new_54a1d0, 0x14);
+    p = (uint32_t *)CALL(Mem_Alloc, 0x14);
     p[1] = (uint32_t)par;
     p[4] = 0;
     p[0] = GAME_VAR(uint32_t, 0x5f3338);

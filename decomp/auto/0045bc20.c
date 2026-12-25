@@ -53,7 +53,7 @@ GAME_FN(0x45bc20, THISCALL, void, Vector_InsertN_45bc20, (uint8_t *self, uint8_t
         else len = (int32_t)(last - oldfirst);
         total = (oldfirst == 0 ? 0 : (int32_t)(last - oldfirst)) + len;
         alloc = total < 0 ? 0 : total;
-        nb = (uint8_t *)CALL(new_54a1d0, alloc);
+        nb = (uint8_t *)CALL(Mem_Alloc, alloc);
         d = nb;
         for (s = FIELD(uint8_t *, self, 4); s != pos; s++) {
             if (d) *d = *s;
@@ -74,7 +74,7 @@ GAME_FN(0x45bc20, THISCALL, void, Vector_InsertN_45bc20, (uint8_t *self, uint8_t
                 } while (s != lst);
             }
         }
-        CALL(sub_54a2d0, FIELD(uint8_t *, self, 4));
+        CALL(Mem_Free, FIELD(uint8_t *, self, 4));
         FIELD(uint8_t *, self, 0xc) = nb + total;
         oldfirst = FIELD(uint8_t *, self, 4);
         if (oldfirst != 0) {

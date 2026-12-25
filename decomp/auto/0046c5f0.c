@@ -59,7 +59,7 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, sub_46c5f0, (uint8_t *self)) {
             uint8_t *meta = (uint8_t *)(uintptr_t)(p - 1u);
             uint8_t c = *meta;
             if (c == 0u || c == 0xffu) {
-                CALL(sub_54a2d0, meta);
+                CALL(Mem_Free, meta);
             } else {
                 *meta = (uint8_t)(c - 1u);
             }

@@ -20,7 +20,7 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
                 if (s < 2) s = (s == 0);
                 else s = 2;
             }
-            uint32_t mem = CALL(new_54a1d0, 0xa8);
+            uint32_t mem = CALL(Mem_Alloc, 0xa8);
             uint32_t obj;
             if (mem != 0) obj = CALL(sub_451b80, mem, (uint32_t)s, 0);
             else obj = 0;

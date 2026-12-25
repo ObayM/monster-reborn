@@ -53,7 +53,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
     *(volatile uint16_t *)(frame + 0x10) = *(volatile uint16_t *)(uintptr_t)e;
 
     if (kind == 2) {
-        o = CALL(new_54a1d0, 0x188);
+        o = CALL(Mem_Alloc, 0x188);
         if (o != 0) {
             v = CALL(EffectSummonCtor_44fcc0, o, local14, ptr10);
         } else {
@@ -67,7 +67,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
         *(volatile uint32_t *)(frame + 0x1c) = 0x5da438;
         CALL(SharedRef_Release, node);
     } else {
-        o = CALL(new_54a1d0, 0xb4);
+        o = CALL(Mem_Alloc, 0xb4);
         if (o != 0) {
             v = CALL(sub_44f630, o, local14, ptr10);
         } else {

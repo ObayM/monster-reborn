@@ -83,7 +83,7 @@ GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
         uint8_t *ref = (uint8_t *)(uintptr_t)(p - 1);
         c = *ref;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, ref);
+            CALL(Mem_Free, ref);
         } else {
             *ref = (uint8_t)(c - 1);
         }

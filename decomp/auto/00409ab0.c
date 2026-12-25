@@ -17,7 +17,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
     uint32_t sel = st & 0x7fu;
 
     if (sel == 0) {
-        uint32_t alloc = CALL(new_54a1d0, 0x10);
+        uint32_t alloc = CALL(Mem_Alloc, 0x10);
         uint32_t obj;
         if (alloc != 0) {
             obj = CALL(sub_458d00, (void *)(uintptr_t)alloc);
@@ -90,7 +90,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
             if (matched) {
                 uint16_t word2 = (uint16_t)(((j & 0xffu) << 6) | (word1 & 0xc03fu));
                 uint32_t slot = (g & 0xffff0000u) | (uint32_t)word2;
-                uint32_t alloc = CALL(new_54a1d0, 0x130);
+                uint32_t alloc = CALL(Mem_Alloc, 0x130);
                 uint32_t obj;
                 if (alloc != 0) {
                     obj = CALL(Effect_Init, (void *)(uintptr_t)alloc, i,

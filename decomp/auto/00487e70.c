@@ -36,7 +36,7 @@ GAME_FN(0x487e70, THISCALL, void, sub_487e70, (uint32_t self, uint32_t arg1, uin
 
     CALL(sub_41af00, (uint32_t)(uintptr_t)R);
     ebp = FIELD(uint32_t, self + 0x34, 4);
-    if (ebp == 0) ebp = 0x5da40c;
+    if (ebp == 0) ebp = String_Empty;
     CALL(sub_563110, R[1], ebp);
     obj = R[1];
     r = CALL(sub_40f650, 1);

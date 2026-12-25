@@ -191,7 +191,7 @@ fix:
         }
         W(edi, 4) = 1;
     }
-    CALL(sub_54a2d0, x);
+    CALL(Mem_Free, x);
     W(this_, 3) = W(this_, 3) - 1;
     *ret = node;
     CALL_THIS(AT_sub_5c1ec9, &lk0);

@@ -21,7 +21,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
 
     if (old == 0) {
-        uint32_t pa = CALL(new_54a1d0, 0x8c);
+        uint32_t pa = CALL(Mem_Alloc, 0x8c);
         if (pa != 0) {
             CALL(Ctor_413890, (uint8_t *)pa);
             CALL(sub_486050, (uint8_t *)(pa + 0x7c), (uint32_t)alloc11);
@@ -31,7 +31,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, sub_4520e0, (uint8_t *self, uint32_t arg1,
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = pa;
 
-        uint32_t pbraw = CALL(new_54a1d0, 0x8c);
+        uint32_t pbraw = CALL(Mem_Alloc, 0x8c);
         uint32_t pb;
         if (pbraw != 0) {
             pb = CALL(sub_41ae80, (uint8_t *)pbraw);

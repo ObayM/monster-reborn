@@ -12,7 +12,7 @@ struct span { uint8_t *d; uint32_t src; int32_t pitch, n; uint32_t u, v, du, dv,
 
 static int step(int i, int dir, int n) { i += dir; return i == n ? 0 : i == -1 ? n - 1 : i; }
 
-static struct edge *edges(int n) { return (struct edge *)(uintptr_t)CALL(new_54a1d0, (uint32_t)(n + 1) * sizeof(struct edge)); }
+static struct edge *edges(int n) { return (struct edge *)(uintptr_t)CALL(Mem_Alloc, (uint32_t)(n + 1) * sizeof(struct edge)); }
 
 static void collect(struct side *s, const int32_t *xy, const int32_t *uv, int from, int to, int dir, int n) {
     for (int i = from, k = 0; i != to; k++) {
@@ -106,7 +106,7 @@ static uint32_t draw(int src_size, int dst_size, void (*span)(struct span), cons
             if (s.n > 0) span(s);
         }
     }
-    CALL(sub_54a2d0, l.xy); CALL(sub_54a2d0, r.xy); CALL(sub_54a2d0, l.uv); CALL(sub_54a2d0, r.uv);
+    CALL(Mem_Free, l.xy); CALL(Mem_Free, r.xy); CALL(Mem_Free, l.uv); CALL(Mem_Free, r.uv);
     return 0;
 }
 

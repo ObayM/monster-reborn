@@ -43,7 +43,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
             o[0] = 0x5daf40;
             o[2] = 0; o[4] = 0; o[5] = 0;
             o[1] = 0; o[3] = 0;
-            buf = CALL(new_54a1d0, esi);
+            buf = CALL(Mem_Alloc, esi);
             o[4] = (uint32_t)(uintptr_t)&o[0];
             o[5] = (uint32_t)(uintptr_t)&o[0];
             o[1] = buf;
@@ -55,7 +55,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
             o[0] = 0x5daf40;
             if (p != 0) {
                 if (p == (uint32_t)(uintptr_t)&o[0]) {
-                    CALL(sub_54a2d0, o[1]);
+                    CALL(Mem_Free, o[1]);
                 } else {
                     FIELD(uint32_t, p, 0x14) = o[5];
                     FIELD(uint32_t, o[5], 0x10) = o[4];

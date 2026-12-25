@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* shared-pointer style ref release: last owner on the circular list frees the object via 0x54a2d0 */
+/* shared-pointer style ref release: last owner on the circular list frees the object via Mem_Free */
 typedef struct SharedRef2 SharedRef2;
 struct SharedRef2 {
     void *vtbl;         /* 0x00 */
@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef2, obj) == 4 && offsetof(SharedRef2, next) == 8
 GAME_FN(0x54db00, THISCALL, void, SharedRef_Release_54db00, (SharedRef2 *self)) {
     if (self->next) {
         if (self->next == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
             self->prev = NULL; self->next = NULL; self->obj = NULL;
             return;
         }

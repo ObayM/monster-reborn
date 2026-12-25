@@ -14,7 +14,7 @@ GAME_FN(0x4443b0, THISCALL, uint32_t, sub_4443b0, (uint8_t *self, uint32_t *out,
     node->prev->next = node->next;
     node->next->prev = node->prev;
     CALL_THIS((uint32_t)(*node->vtbl), &node->vtbl, 0);
-    CALL(sub_54a2d0, node);
+    CALL(Mem_Free, node);
     *(uint32_t *)(self + 8) = *(uint32_t *)(self + 8) - 1;
     *out = (uint32_t)next;
     return (uint32_t)out;

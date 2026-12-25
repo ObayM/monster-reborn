@@ -5,7 +5,7 @@ GAME_FN(0x567300, THISCALL, uint32_t, WindowHandlers_Add, (uint32_t self, uint32
     CALL(CriticalSection_Enter, cs);
     uint32_t *head = FIELD(uint32_t *, self, 4);
     uint32_t *tail = (uint32_t *)head[1];
-    uint32_t *node = (uint32_t *)CALL(new_54a1d0, 0xc);
+    uint32_t *node = (uint32_t *)CALL(Mem_Alloc, 0xc);
     uint32_t *a = head;
     if (head == 0) a = node;
     node[0] = (uint32_t)a;

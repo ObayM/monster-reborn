@@ -107,7 +107,7 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, DeckCtor_46bae0, (uint32_t self)) {
     old = GAME_VAR(uint32_t, 0x5f33a4);
     GAME_VAR(uint32_t, 0x5f33a4) = old + 1;
     if (old == 0) {
-        p = CALL(new_54a1d0, 0x8c);
+        p = CALL(Mem_Alloc, 0x8c);
         if (p == 0) {
             GAME_VAR(uint32_t, 0x5f3380) = 0;
         } else {
@@ -146,7 +146,7 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, DeckCtor_46bae0, (uint32_t self)) {
     old = GAME_VAR(uint32_t, 0x5f33a4);
     GAME_VAR(uint32_t, 0x5f33a4) = old + 1;
     if (old == 0) {
-        p = CALL(new_54a1d0, 0x8c);
+        p = CALL(Mem_Alloc, 0x8c);
         if (p == 0) {
             GAME_VAR(uint32_t, 0x5f3380) = 0;
         } else {

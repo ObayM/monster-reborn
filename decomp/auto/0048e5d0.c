@@ -5,7 +5,7 @@ typedef struct GameStr GameStr;
 struct GameStr {
     uint8_t flag;      /* 0x00 */
     uint8_t pad[3];    /* 0x01 */
-    uint8_t *buf;      /* 0x04  NUL-terminated; buf[-1] is refcount, NULL means static empty 0x5da40c */
+    uint8_t *buf;      /* 0x04  NUL-terminated; buf[-1] is refcount, NULL means static empty String_Empty */
     uint32_t len;      /* 0x08 */
     uint32_t cap;      /* 0x0c */
 };
@@ -14,7 +14,7 @@ _Static_assert(offsetof(GameStr, flag) == 0 && offsetof(GameStr, buf) == 4 &&
 
 GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *self, GameStr *out)) {
     GameStr *src = (GameStr *)(self + 8);
-    uint32_t lim = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t lim = GAME_VAR(uint32_t, String_NoPosition);
     uint32_t srcLen;
     uint32_t n;
 
@@ -55,11 +55,11 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
     }
 
     if (n != 0 && n == srcLen) {
-        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)0x5da40c;
+        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)String_Empty;
         if (sbuf[-1] < 0xfe) {
             uint8_t *sbuf2;
             CALL(RefString_Release, out, 1);
-            sbuf2 = src->buf ? src->buf : (uint8_t *)0x5da40c;
+            sbuf2 = src->buf ? src->buf : (uint8_t *)String_Empty;
             out->buf = sbuf2;
             out->len = src->len;
             out->cap = src->cap;
@@ -69,7 +69,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
     }
 
     if ((CALL(StrBuf_Reserve, out, n, 1) & 0xff) != 0) {
-        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)0x5da40c;
+        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)String_Empty;
         uint8_t *dbuf = out->buf;
         uint32_t i;
         for (i = 0; i < n; i++) {

@@ -33,7 +33,7 @@ GAME_FN(0x487b00, THISCALL, void, sub_487b00, (uint32_t self, uint32_t p1, uint3
     w = (w << 1) | (p1 & 1u);
     uint32_t slot = (p3 & 0xffff0000u) | (w & 0xffffu);
 
-    uint32_t alloc = CALL(new_54a1d0, 0xf4u);
+    uint32_t alloc = CALL(Mem_Alloc, 0xf4u);
     void *obj = 0;
     if (alloc != 0) {
         obj = (void *)CALL(EffectCtor_486d80, alloc, (uint32_t)&slot, 1u);

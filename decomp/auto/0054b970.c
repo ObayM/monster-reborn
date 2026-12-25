@@ -15,7 +15,7 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
     uint32_t mem;
 
     if (state == 0) {
-        mem = CALL(new_54a1d0, 8);
+        mem = CALL(Mem_Alloc, 8);
         if (mem != 0) {
             *(uint32_t *)mem = 0x5dcb38;
             *(uint8_t *)(mem + 4) = 0;
@@ -42,7 +42,7 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
 
     if (state != 1) return;
 
-    mem = CALL(new_54a1d0, 0x1d0);
+    mem = CALL(Mem_Alloc, 0x1d0);
     if (mem != 0) {
         obj = CALL(BigObj_Ctor, (void *)mem);
     } else {
@@ -64,7 +64,7 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
     }
     if (GAME_VAR(uint8_t, 0xa52e90) != 0) return;
 
-    mem = CALL(new_54a1d0, 8);
+    mem = CALL(Mem_Alloc, 8);
     if (mem != 0) {
         *(uint32_t *)mem = 0x5dcb38;
         *(uint8_t *)(mem + 4) = 0;

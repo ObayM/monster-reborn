@@ -45,7 +45,7 @@ GAME_FN(0x455d90, THISCALL, uint32_t, EffectLayer_Construct, (uint8_t *self)) {
             uint8_t *q = (uint8_t *)(p - 1);
             uint8_t al = *q;
             if (al == 0 || al == 0xff) {
-                CALL(sub_54a2d0, (uint32_t)q);
+                CALL(Mem_Free, (uint32_t)q);
             } else {
                 *q = (uint8_t)(al - 1);
             }

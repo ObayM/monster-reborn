@@ -35,7 +35,7 @@ GAME_FN(0x40c3e0, THISCALL, uint32_t, Vec16_Insert_40c3e0, (uint8_t *self, uint3
         total = cnt + c;
         n = total;
         if (n < 0) n = 0;
-        mem = CALL(new_54a1d0, (uint32_t)n << 4);
+        mem = CALL(Mem_Alloc, (uint32_t)n << 4);
         dst = mem;
         for (p = FIELD(uint32_t, self, 4); p != pos; p += 0x10) {
             CALL(ListNode_Link_40c8c0, dst, p);
@@ -45,7 +45,7 @@ GAME_FN(0x40c3e0, THISCALL, uint32_t, Vec16_Insert_40c3e0, (uint8_t *self, uint3
         dst += 0x10;
         CALL_THIS(AT_UninitCopy16_40c850, self, pos, FIELD(uint32_t, self, 8), dst);
         CALL_THIS(AT_Array_DestroyRange, self, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
-        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+        CALL(Mem_Free, FIELD(uint32_t, self, 4));
         FIELD(uint32_t, self, 0xc) = (uint32_t)total * 16 + mem;
         {
             int32_t r = (int32_t)CALL(sub_544320, self);

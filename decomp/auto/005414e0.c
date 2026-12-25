@@ -10,11 +10,11 @@ GAME_FN(0x5414e0, CDECLCALL, void, Path_NormalizeGlobal, (uint32_t param)) {
     if (FIELD(uint32_t, param, 8) == 0) {
         return;
     }
-    CALL(String_AssignSub, S, param, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, S, param, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     p = GAME_VAR(char *, 0x5f6db4);
     if (p == 0) {
-        e = (char *)0x5da40c;
+        e = (char *)String_Empty;
     } else {
         if (p[-1] != 0 && (uint8_t)p[-1] != 0xff) {
             CALL(StrBuf_Reserve, S, GAME_VAR(uint32_t, 0x5f6db8), 0);
@@ -52,10 +52,10 @@ GAME_FN(0x5414e0, CDECLCALL, void, Path_NormalizeGlobal, (uint32_t param)) {
             found = CALL(String_Find, S, &buf, 0, 1);
         }
     } else {
-        found = GAME_VAR(uint32_t, 0x5da354);
+        found = GAME_VAR(uint32_t, String_NoPosition);
     }
 
-    if (found != GAME_VAR(uint32_t, 0x5da354)) {
+    if (found != GAME_VAR(uint32_t, String_NoPosition)) {
         CALL(Path_StripFileName, S);
         return;
     }
@@ -79,7 +79,7 @@ GAME_FN(0x5414e0, CDECLCALL, void, Path_NormalizeGlobal, (uint32_t param)) {
         if (c == '\\' || c == '/') {
             return;
         }
-        if (GAME_VAR(uint32_t, 0x5da354) - len < 2) {
+        if (GAME_VAR(uint32_t, String_NoPosition) - len < 2) {
             CALL(Xlen_5c1ad6);
             len = GAME_VAR(uint32_t, 0x5f6db8);
         }

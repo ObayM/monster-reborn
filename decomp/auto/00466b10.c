@@ -38,7 +38,7 @@ GAME_FN(0x466b10, THISCALL, void, MegeList_Init, (uint32_t *self, uint32_t param
         return;
     }
 
-    p = (uint32_t *)CALL(new_54a1d0, 0x8c);
+    p = (uint32_t *)CALL(Mem_Alloc, 0x8c);
     if (p != 0) {
         pb = (uint8_t *)p;
         CALL(sub_417f80, p);
@@ -53,7 +53,7 @@ GAME_FN(0x466b10, THISCALL, void, MegeList_Init, (uint32_t *self, uint32_t param
     }
     GAME_VAR(uint32_t *, 0x5f2ff8) = p;
 
-    q = (uint32_t *)CALL(new_54a1d0, 0x8c);
+    q = (uint32_t *)CALL(Mem_Alloc, 0x8c);
     if (q != 0) {
         qb = (uint8_t *)q;
         CALL(Ctor_413890, q);

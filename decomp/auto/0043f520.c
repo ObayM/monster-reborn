@@ -22,7 +22,7 @@ GAME_FN(0x43f520, THISCALL, uint32_t, Obj_Construct_43f520, (uint8_t *self)) {
         base = (uint8_t *)(p - 1);
         rc = *base;
         if (rc == 0 || rc == 0xff) {
-            CALL(sub_54a2d0, base);
+            CALL(Mem_Free, base);
         } else {
             *base = (uint8_t)(rc - 1);
         }

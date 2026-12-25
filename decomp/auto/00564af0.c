@@ -61,12 +61,12 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
 
     CALL(TextImage_Init, ob);
 
-    n1 = GAME_VAR(uint32_t, 0x5da354);
+    n1 = GAME_VAR(uint32_t, String_NoPosition);
     CALL(String_AssignSub, ob + 0x10, self + 0x84, 0, n1);
 
     FIELD(uint32_t, ob, 0x20) = FIELD(uint32_t, self, 0x94);
     FIELD(uint32_t, ob, 0x28) = FIELD(uint32_t, self, 0x9c);
-    n2 = GAME_VAR(uint32_t, 0x5da354);
+    n2 = GAME_VAR(uint32_t, String_NoPosition);
     FIELD(uint32_t, ob, 0x2c) = FIELD(uint32_t, self, 0xa0);
     FIELD(uint32_t, ob, 0x24) = FIELD(uint32_t, self, 0x98);
     FIELD(uint32_t, ob, 0x30) = FIELD(uint32_t, self, 0xa4);

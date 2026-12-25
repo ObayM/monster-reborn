@@ -59,7 +59,7 @@ GAME_FN(0x496050, THISCALL, RBNode **, RBTree_Insert_496050, (RBTree *t, RBNode 
     RBNode *x;
     RBNode *s;
     CALL(CritSec_Enter, fg);
-    x = (RBNode *)CALL(new_54a1d0, 0x18);
+    x = (RBNode *)CALL(Mem_Alloc, 0x18);
     x->parent = y;
     x->color = 0;
     x->left = GAME_VAR(RBNode *, 0x5f3514);

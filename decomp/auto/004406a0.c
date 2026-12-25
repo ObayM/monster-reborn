@@ -24,7 +24,7 @@ GAME_FN(0x4406a0, THISCALL, uint32_t, Destructor_4406a0, (uint8_t *self)) {
             uint8_t *ref = (uint8_t *)(str - 1);
             uint8_t count = *ref;
             if (count == 0 || count == 0xff) {
-                CALL(sub_54a2d0, ref);
+                CALL(Mem_Free, ref);
             } else {
                 *ref = (uint8_t)(count - 1);
             }

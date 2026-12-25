@@ -16,7 +16,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
                 do {
                     CALL(TimerSet_FreeSubtree, self, node[2]);
                     next = (uint32_t *)node[0];
-                    CALL(sub_54a2d0, node);
+                    CALL(Mem_Free, node);
                     node = next;
                 } while (node != GAME_VAR(uint32_t *, TimerSet_Nil));
             }

@@ -19,11 +19,11 @@ GAME_FN(0x45b760, THISCALL, void, SharedRef_Dtor_45b760, (uint32_t *self)) {
                 CALL(RefString_Release, p, 1);
                 p += 0x10;
             }
-            CALL(sub_54a2d0, FIELD(uint32_t, obj, 4));
+            CALL(Mem_Free, FIELD(uint32_t, obj, 4));
             FIELD(uint32_t, obj, 4) = 0;
             FIELD(uint32_t, obj, 8) = 0;
             FIELD(uint32_t, obj, 0xc) = 0;
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
         }
     } else {
         next[3] = self[3];

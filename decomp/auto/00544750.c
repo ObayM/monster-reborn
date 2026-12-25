@@ -6,7 +6,7 @@ GAME_FN(0x544750, THISCALL, uint32_t, Window_ActivateIfTitleMatches, (uint32_t *
     if (CALL(FindWindowProcessName_544820, self, hwnd, (uint32_t)buf, 0x104) == 0) {
         const char *s = (const char *)FIELD(uint32_t, self, 4);
         if (s == NULL) {
-            s = (const char *)0x5da40c;
+            s = (const char *)String_Empty;
         }
         if (WIN32(lstrcmpA, (uint32_t)s, (uint32_t)buf) == 0) {
             WIN32(ShowWindow, hwnd, 1);

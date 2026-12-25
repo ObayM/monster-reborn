@@ -13,7 +13,7 @@ GAME_FN(0x45d620, THISCALL, uint32_t *, Tree_EraseRange_45d620, (uint32_t *self,
             do {
                 CALL(Tree_Erase_45dc70, self, *(uint32_t *)(next + 8));
                 next = *(uint32_t *)next;
-                CALL(sub_54a2d0, node);
+                CALL(Mem_Free, node);
                 node = next;
             } while (next != GAME_VAR(uint32_t, 0x5f3338));
         }

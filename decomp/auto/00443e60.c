@@ -12,7 +12,7 @@ GAME_FN(0x443e60, THISCALL, uint8_t, SendPacket_443e60, (uint8_t *self, const ui
 
     hold->table = 0x5daf40;
     hold->next = hold->prev = &packet.hold;
-    uint8_t *data = (uint8_t *)(uintptr_t)CALL(new_54a1d0, size);
+    uint8_t *data = (uint8_t *)(uintptr_t)CALL(Mem_Alloc, size);
     hold->data = (uint32_t)(uintptr_t)data;
     hold->owned = 1;
     hold->size = size;
@@ -31,7 +31,7 @@ GAME_FN(0x443e60, THISCALL, uint8_t, SendPacket_443e60, (uint8_t *self, const ui
 
     struct shared *next = hold->next;
     hold->table = 0x5daf40;
-    if (next == &packet.hold) CALL(sub_54a2d0, hold->data);
+    if (next == &packet.hold) CALL(Mem_Free, hold->data);
     else if (next) {
         next->prev = hold->prev;
         hold->prev->next = hold->next;

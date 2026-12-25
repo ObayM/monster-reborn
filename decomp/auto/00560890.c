@@ -4,7 +4,7 @@
 GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, uint32_t *str)) {
     uint32_t tmp1[4];
     uint32_t tmp2[4];
-    uint32_t npos = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t npos = GAME_VAR(uint32_t, String_NoPosition);
     uint32_t neg;
     uint32_t len, n;
     uint8_t *p;
@@ -55,7 +55,7 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, ui
     while ((lo | hi) != 0) {
         uint32_t d = CALL(allrem_5c5bc0, lo, hi, 10, 0);
         uint32_t r = CALL(String_Prepend, tmp1, d + 0x30, str);
-        CALL(String_AssignSub, str, r, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, str, r, 0, GAME_VAR(uint32_t, String_NoPosition));
         CALL(RefString_Release, tmp1, 1);
         uint64_t q = GCALL_(guest_call64, CONV_STD, AT_alldiv_5c5000, lo, hi, 10, 0);
         lo = (uint32_t)q;
@@ -65,7 +65,7 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, ui
     if (neg & 0xff) {
         uint32_t r = CALL(String_Prepend, tmp2, 0x2d, str);
         uint8_t *q;
-        CALL(String_AssignSub, str, r, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, str, r, 0, GAME_VAR(uint32_t, String_NoPosition));
         q = (uint8_t *)tmp2[1];
         if (q != 0) {
             uint8_t *h = q - 1;
@@ -74,7 +74,7 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, ui
                 *h = (uint8_t)(c - 1);
                 return;
             }
-            CALL(sub_54a2d0, h);
+            CALL(Mem_Free, h);
         }
     }
 }

@@ -56,7 +56,7 @@ GAME_FN(0x43fd20, THISCALL, uint32_t, sub_43fd20, (void *self, int32_t p1, int32
 
     if ((int32_t)FIELD(uint32_t, self, 0xe8) > 0) {
         do {
-            uint32_t mem = CALL(new_54a1d0, 0x38);
+            uint32_t mem = CALL(Mem_Alloc, 0x38);
             uint32_t edi;
             uint32_t vt;
             uint32_t vt2;

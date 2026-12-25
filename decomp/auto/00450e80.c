@@ -17,7 +17,7 @@ GAME_FN(0x450e80, THISCALL, uint32_t, sub_450e80, (uint8_t *self)) {
         refp = (uint8_t *)(ref - 1);
         refcount = *refp;
         if (refcount == 0 || refcount == 0xff) {
-            CALL(sub_54a2d0, refp);
+            CALL(Mem_Free, refp);
         } else {
             *refp = (uint8_t)(refcount - 1);
         }
@@ -48,7 +48,7 @@ GAME_FN(0x450e80, THISCALL, uint32_t, sub_450e80, (uint8_t *self)) {
     }
 
     block = FIELD(uint32_t, self, 0x80);
-    CALL(sub_54a2d0, (uint8_t *)block);
+    CALL(Mem_Free, (uint8_t *)block);
 
     FIELD(uint32_t, self, 0x80) = 0;
     FIELD(uint32_t, self, 0x84) = 0;

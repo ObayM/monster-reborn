@@ -20,7 +20,7 @@ GAME_FN(0x4a9a20, THISCALL, void, SharedRefNode_Destroy, (SharedRefNode *self)) 
     self->vtbl = 0x5dc6e4;
     if (self->next != 0) {
         if (self->next == self) {
-            CALL(sub_54a2d0, self->obj);
+            CALL(Mem_Free, self->obj);
         } else {
             self->next->prev = self->prev;
             self->prev->next = self->next;

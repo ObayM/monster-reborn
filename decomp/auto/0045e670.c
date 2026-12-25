@@ -93,7 +93,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
                     CALL(sub_544b40, b, 0xffffffff);
                     CALL(sub_544b70, b, 700);
                     CALL(sub_544b20, b, 0x12);
-                    s = 0x5da40c;
+                    s = String_Empty;
                     if (*q != 0) s = *q;
                     X.alloc = j2;
                     X.ptr = 0;
@@ -111,7 +111,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
                         uint8_t *rc = (uint8_t *)X.ptr - 1;
                         uint8_t c = *rc;
                         if (c == 0 || c == 0xff) {
-                            CALL(sub_54a2d0, rc);
+                            CALL(Mem_Free, rc);
                         } else {
                             *rc = (uint8_t)(c - 1);
                         }

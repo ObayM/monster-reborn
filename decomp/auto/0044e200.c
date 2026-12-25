@@ -81,7 +81,7 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
         sum = sz2 + c18;
         amt = ((int32_t)sum < 0) ? 0u : sum;
         amt <<= 2;
-        newbuf = (uint32_t *)CALL(new_54a1d0, amt);
+        newbuf = (uint32_t *)CALL(Mem_Alloc, amt);
 
         vf = FIELD(uint32_t *, esi, 0x04);
         ptr = (uint32_t *)CALL(DwordRangeCopy_44eeb0, vf, insert, newbuf);
@@ -95,7 +95,7 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
         CALL(sub_45c9d0, vf, vl);
 
         vf = FIELD(uint32_t *, esi, 0x04);
-        CALL(sub_54a2d0, vf);
+        CALL(Mem_Free, vf);
 
         FIELD(uint32_t *, esi, 0x0c) = (uint32_t *)((uint32_t)newbuf + sum * 4);
         sz2 = CALL(Vector_Size, esi);

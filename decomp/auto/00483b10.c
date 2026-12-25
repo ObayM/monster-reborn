@@ -35,7 +35,7 @@ GAME_FN(0x483b10, THISCALL, uint32_t, DuelEffect_Construct_483b10, (uint8_t *sel
     if (p != 0) {
         uint8_t c = FIELD(uint8_t, p, -1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             FIELD(uint8_t, p, -1) = (uint8_t)(c - 1);
         }

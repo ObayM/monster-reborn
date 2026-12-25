@@ -56,7 +56,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, Ctor_476560, (uint8_t *self)) {
     old = GAME_VAR(uint32_t, 0x5f33a4);
     GAME_VAR(uint32_t, 0x5f33a4) = old + 1;
     if (old == 0) {
-        alloc = CALL(new_54a1d0, 0x8c);
+        alloc = CALL(Mem_Alloc, 0x8c);
         FIELD(uint32_t, frame, 0x14) = alloc;
         if (alloc != 0) {
             r = CALL(sub_41ae80, (uint8_t *)alloc);
@@ -97,7 +97,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, Ctor_476560, (uint8_t *self)) {
     old = GAME_VAR(uint32_t, 0x5f33a4);
     GAME_VAR(uint32_t, 0x5f33a4) = old + 1;
     if (old == 0) {
-        alloc = CALL(new_54a1d0, 0x8c);
+        alloc = CALL(Mem_Alloc, 0x8c);
         FIELD(uint32_t, frame, 0x0c) = alloc;
         if (alloc != 0) {
             r = CALL(sub_41ae80, (uint8_t *)alloc);

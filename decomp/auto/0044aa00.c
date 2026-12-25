@@ -4,7 +4,7 @@ static void Release_44aa00_helper(uint8_t *p) {
     if (p) {
         uint8_t c = p[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(p - 1));
+            CALL(Mem_Free, (uint32_t)(p - 1));
         } else {
             p[-1] = (uint8_t)(c - 1);
         }
@@ -35,7 +35,7 @@ GAME_FN(0x44aa00, THISCALL, uint32_t, sub_44aa00, (void *self, uint32_t a1, uint
         CALL(Deck_RemoveForbidden);
         t[0] = src[0] & 0xff;
         t[1] = 0; t[2] = 0; t[3] = 0;
-        CALL(String_AssignSub, t, src, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, t, src, 0, GAME_VAR(uint32_t, String_NoPosition));
         CALL(ParseCtx_Run, self, 0, t[0], t[1], t[2], t[3]);
     }
 

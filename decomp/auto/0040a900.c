@@ -39,7 +39,7 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         *(volatile uint16_t *)(frame + 0x8) = (uint16_t)edx;
 
         key_addr = (uint32_t)(uintptr_t)(frame + 0x8);
-        alloc = CALL(new_54a1d0, 0x134u);
+        alloc = CALL(Mem_Alloc, 0x134u);
         if (alloc != 0) {
             res = CALL(sub_4571d0, alloc, key_addr, notw, flag, 3u);
         } else {

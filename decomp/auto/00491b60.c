@@ -2,7 +2,7 @@
 
 /* constructs a DirectShow wrapper object, optionally binding to a caller-supplied interface */
 GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)) {
-    uint32_t obj = CALL(new_54a1d0, 0x40);
+    uint32_t obj = CALL(Mem_Alloc, 0x40);
     if (obj == 0) {
         return 0;
     }

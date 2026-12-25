@@ -49,7 +49,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
 
         out[0] = FIELD(uint8_t, local, 0);
         CALL(RefString_Release, out, 0);
-        CALL(String_AssignSub, out, local, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, out, local, 0, GAME_VAR(uint32_t, String_NoPosition));
         CALL(RefString_Release, local, 1);
         return out;
     } else {
@@ -90,14 +90,14 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         val = ((int32_t *)0x5db158)[k * 5 + (int32_t)rem];
         t = CALL(sub_402fb0, tmp, (uint32_t)val,
                        (val < 0) ? 0xffffffffu : 0u, 3);
-        CALL(String_AppendSub, local, t, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AppendSub, local, t, 0, GAME_VAR(uint32_t, String_NoPosition));
         CALL(RefString_Release, tmp, 1);
 
         p = (const char *)STR(0x5ebc84, ".ydc");
         for (add = 0; p[add] != 0; add++) {
         }
 
-        room = GAME_VAR(uint32_t, 0x5da354) - FIELD(uint32_t, local, 8);
+        room = GAME_VAR(uint32_t, String_NoPosition) - FIELD(uint32_t, local, 8);
         if (!(room > add)) {
             CALL(Xlen_5c1ad6);
         }
@@ -120,7 +120,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         FIELD(uint32_t, out, 4) = 0;
         FIELD(uint32_t, out, 8) = 0;
         FIELD(uint32_t, out, 0xc) = 0;
-        CALL(String_AssignSub, out, local, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, out, local, 0, GAME_VAR(uint32_t, String_NoPosition));
 
         ptr = FIELD(uint8_t *, local, 4);
         if (ptr != 0) {
@@ -129,7 +129,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
                 ptr[-1] = (uint8_t)(c - 1);
                 return out;
             }
-            CALL(sub_54a2d0, ptr - 1);
+            CALL(Mem_Free, ptr - 1);
         }
         return out;
     }

@@ -6,7 +6,7 @@ static void ReleaseStringRef_463ac0(uint8_t *p)
         uint8_t *hdr = p - 1;
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, hdr);
+            CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -25,7 +25,7 @@ GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
     uint32_t d2, d1;
 
     *(uint32_t *)(base + 0x14) = this_;
-    s = path ? (const char *)path : (const char *)0x5da40c;
+    s = path ? (const char *)path : (const char *)String_Empty;
     obj = GAME_VAR(uint32_t, 0x5f3380);
 
     r1 = CALL(String_Construct, base + 0x2c, s, base + 0x12);

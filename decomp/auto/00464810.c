@@ -12,7 +12,7 @@ GAME_FN(0x464810, THISCALL, void, Vec16_Reserve, (uint32_t self, int32_t idx, ui
     if (cap < n) {
         uint32_t cnt = n;
         if ((int32_t)cnt < 0) cnt = 0;
-        uint32_t nb = CALL(new_54a1d0, cnt << 4);
+        uint32_t nb = CALL(Mem_Alloc, cnt << 4);
         uint32_t end = FIELD(uint32_t, v, 8);
         uint32_t src = FIELD(uint32_t, v, 4);
         uint32_t dst = nb;
@@ -27,7 +27,7 @@ GAME_FN(0x464810, THISCALL, void, Vec16_Reserve, (uint32_t self, int32_t idx, ui
             CALL_THIS(FIELD(uint32_t, src, 0) ? *(uint32_t *)FIELD(uint32_t, src, 0) : 0, src, 0);
             src += 0x10;
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, v, 4));
+        CALL(Mem_Free, FIELD(uint32_t, v, 4));
         uint32_t old = FIELD(uint32_t, v, 4);
         FIELD(uint32_t, v, 0xc) = (n << 4) + nb;
         if (old == 0) {

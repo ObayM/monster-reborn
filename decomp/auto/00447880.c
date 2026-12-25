@@ -12,7 +12,7 @@ GAME_FN(0x447880, THISCALL, void, sub_447880, (uint8_t *self)) {
 
     {
         uint32_t value = *(uint32_t *)(self + 0x34);
-        CALL(sub_54a2d0, value);
+        CALL(Mem_Free, value);
     }
     *(uint32_t *)(self + 0x34) = 0;
     *(uint32_t *)(self + 0x38) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x447880, THISCALL, void, sub_447880, (uint8_t *self)) {
             uint8_t *header = (uint8_t *)(ptr - 1);
             uint8_t refcount = *header;
             if (refcount == 0 || refcount == 0xff) {
-                CALL(sub_54a2d0, (uint32_t)header);
+                CALL(Mem_Free, (uint32_t)header);
             } else {
                 *header = (uint8_t)(refcount - 1);
             }

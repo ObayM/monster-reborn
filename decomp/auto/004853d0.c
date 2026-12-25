@@ -9,7 +9,7 @@ GAME_FN(0x4853d0, THISCALL, void, sub_4853d0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x444) = 0x5dbd20;
     eax = FIELD(uint32_t, self, 0x448);
     if (eax != 0 && FIELD(uint8_t, self, 0x44c) != 0) {
-        CALL(sub_54a2d0, eax);
+        CALL(Mem_Free, eax);
         FIELD(uint8_t, self, 0x44c) = 0;
     }
     FIELD(uint32_t, self, 0x448) = 0;

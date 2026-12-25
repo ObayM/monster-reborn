@@ -12,7 +12,7 @@ GAME_FN(0x44b100, THISCALL, uint32_t, sub_44b100,
     copy[1] = 0;
     copy[2] = 0;
     copy[3] = 0;
-    CALL(String_AssignSub, copy, str, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, copy, str, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     edi = CALL(sub_55da10, self + 0x14, copy[0], copy[1], copy[2], copy[3]);
 
@@ -33,7 +33,7 @@ GAME_FN(0x44b100, THISCALL, uint32_t, sub_44b100,
     if (refptr != 0) {
         uint8_t c = *(uint8_t *)(refptr - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, refptr - 1);
+            CALL(Mem_Free, refptr - 1);
         } else {
             *(uint8_t *)(refptr - 1) = (uint8_t)(c - 1);
         }

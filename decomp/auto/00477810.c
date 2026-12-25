@@ -26,7 +26,7 @@ GAME_FN(0x477810, THISCALL, void, sub_477810, (uint32_t self, uint32_t param)) {
     ref.vtbl = (void *)STR(0x5db9a8, "P}G");
     if (ref.next != NULL) {
         if (ref.next == &ref) {
-            CALL(sub_54a2d0, ref.obj);
+            CALL(Mem_Free, ref.obj);
             return;
         }
         ref.next->prev = ref.prev;

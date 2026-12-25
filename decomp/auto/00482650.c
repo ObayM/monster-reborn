@@ -5,7 +5,7 @@ static void ReleaseRef_482650(uint32_t p) {
         uint8_t *hdr = (uint8_t *)(p - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xFF) {
-            (void)CALL(sub_54a2d0, p - 1);
+            (void)CALL(Mem_Free, p - 1);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -28,7 +28,7 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary,
     (void)CALL(sub_482440, self, temp[0], temp[1], temp[2], temp[3], &out);
 
     uint32_t name_arg = a6;
-    name = (name_arg != 0) ? name_arg : 0x5da40c;
+    name = (name_arg != 0) ? name_arg : String_Empty;
 
     status = WIN32(RegSetValueExA, out, name, 0, 3, a9, a10);
 

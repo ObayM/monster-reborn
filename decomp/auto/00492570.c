@@ -3,7 +3,7 @@
 /* allocates a 0x58-byte stream-like object with a virtual base, constructs it and returns the virtual-base pointer */
 GAME_FN(0x492570, CDECLCALL, uint32_t, sub_492570, (void)) {
     uint8_t flag = 0;
-    uint8_t *p = (uint8_t *)CALL(new_54a1d0, 0x58);
+    uint8_t *p = (uint8_t *)CALL(Mem_Alloc, 0x58);
     if (p == NULL) {
         return 0;
     }

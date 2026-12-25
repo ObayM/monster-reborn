@@ -8,7 +8,7 @@ static void Ref_DecRef_482a70(uint32_t p) {
     pc = (volatile uint8_t *)(p - 1);
     ch = *pc;
     if (ch == 0 || ch == 0xff) {
-        CALL(sub_54a2d0, (uint32_t)pc);
+        CALL(Mem_Free, (uint32_t)pc);
     } else {
         *pc = (uint8_t)(ch - 1);
     }

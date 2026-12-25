@@ -84,7 +84,7 @@ GAME_FN(0x40c570, THISCALL, void, Vector_InsertN_40c570, (uint32_t self, VSRef *
         }
         int32_t total = (int32_t)(grow + size);
         int32_t alloc = total < 0 ? 0 : total;
-        uint32_t nb = CALL(new_54a1d0, (uint32_t)alloc << 4);
+        uint32_t nb = CALL(Mem_Alloc, (uint32_t)alloc << 4);
         VSRef *dst = (VSRef *)nb;
         VSRef *p;
         for (p = FIELD(VSRef *, self, 4); p != pos; p++) {
@@ -107,7 +107,7 @@ GAME_FN(0x40c570, THISCALL, void, Vector_InsertN_40c570, (uint32_t self, VSRef *
         for (p = FIELD(VSRef *, self, 4); p != e; p++) {
             CALL_THIS(((uint32_t *)p->vtbl)[0], p, 0);
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+        CALL(Mem_Free, FIELD(uint32_t, self, 4));
         uint32_t ob = FIELD(uint32_t, self, 4);
         FIELD(uint32_t, self, 0xc) = (uint32_t)total * 16 + nb;
         if (ob == 0) {

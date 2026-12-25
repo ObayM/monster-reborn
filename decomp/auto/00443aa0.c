@@ -14,7 +14,7 @@ static void player_joined_443aa0(uint8_t *self, uint32_t player)
     } while (result == 0x80158150);
     if (result != 0x80158100) return;
 
-    PlayerInfo_443aa0 *info = (PlayerInfo_443aa0 *)CALL(new_54a1d0, size);
+    PlayerInfo_443aa0 *info = (PlayerInfo_443aa0 *)CALL(Mem_Alloc, size);
     __builtin_memset(info, 0, size);
     info->size = 0x18;
     uint32_t peer = FIELD(uint32_t, self, 4);
@@ -33,21 +33,21 @@ static void player_joined_443aa0(uint8_t *self, uint32_t player)
         if (info->player_flags & 2) GAME_VAR(uint32_t, 0x5f3238) = player;
         if (info->player_flags & 4) GAME_VAR(uint32_t, 0x5f323c) = player;
     }
-    if (info) CALL(sub_54a2d0, info);
+    if (info) CALL(Mem_Free, info);
 }
 
 static void data_came_443aa0(uint8_t *self, const uint8_t *data)
 {
     uint32_t size = FIELD(uint16_t, data, 5);
     Packet_443aa0 packet = { .vtable = 0x5daf40, .next = &packet, .prev = &packet };
-    packet.data = CALL(new_54a1d0, size);
+    packet.data = CALL(Mem_Alloc, size);
     packet.owned = 1;
     packet.size = size;
     __builtin_memcpy((void *)packet.data, data + 7, size);
 
     CALL(CriticalSection_Enter, self + 0x24);
     uint32_t *list = FIELD(uint32_t *, self, 0x1c), last = list[1];
-    uint32_t *node = (uint32_t *)CALL(new_54a1d0, 0x20);
+    uint32_t *node = (uint32_t *)CALL(Mem_Alloc, 0x20);
     node[0] = list ? (uint32_t)list : (uint32_t)node;
     node[1] = last ? last : (uint32_t)node;
     list[1] = (uint32_t)node;
@@ -57,7 +57,7 @@ static void data_came_443aa0(uint8_t *self, const uint8_t *data)
     CALL(CriticalSection_Leave, self + 0x24);
 
     if (packet.next == &packet) {
-        CALL(sub_54a2d0, packet.data);
+        CALL(Mem_Free, packet.data);
     } else if (packet.next) {
         packet.next->prev = packet.prev;
         packet.prev->next = packet.next;

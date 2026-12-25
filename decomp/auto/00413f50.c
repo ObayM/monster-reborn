@@ -23,7 +23,7 @@ GAME_FN(0x413f50, THISCALL, uint32_t, Obj_Dtor_413f50, (uint8_t *self)) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -47,7 +47,7 @@ GAME_FN(0x413f50, THISCALL, uint32_t, Obj_Dtor_413f50, (uint8_t *self)) {
         p += 8;
     }
 
-    CALL(sub_54a2d0, *(uint32_t *)(self + 0x98));
+    CALL(Mem_Free, *(uint32_t *)(self + 0x98));
     *(uint32_t *)(self + 0x98) = 0;
     *(uint32_t *)(self + 0x9c) = 0;
     *(uint32_t *)(self + 0xa0) = 0;

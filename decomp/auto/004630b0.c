@@ -25,7 +25,7 @@ static void ReleaseRef32(uint32_t p) {
         if (b != 0 && b != 0xff) {
             *(uint8_t *)(p - 1) = (uint8_t)(b - 1);
         } else {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         }
     }
 }
@@ -42,7 +42,7 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
     uint32_t offset;
 
     if (self->str.len == 0) {
-        CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, String_NoPosition));
     } else {
         uint32_t thisEnd;
         uint32_t argEnd;
@@ -65,9 +65,9 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
         c2 = *(uint8_t *)(argEnd - 1);
 
         if (c1 == c2 || self->field0 >= 15) {
-            CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, String_NoPosition));
         } else {
-            CALL(String_AppendSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AppendSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, String_NoPosition));
         }
     }
 
@@ -131,7 +131,7 @@ scan_again:
                 uint8_t *dst;
 
                 if (eaxLen < i || ecx == 0) {
-                    src = (uint8_t *)0x5da40c;
+                    src = (uint8_t *)String_Empty;
                 } else {
                     CALL(sub_44ee30, (uint32_t)temp1);
                     ecx = temp1->ptr;
@@ -140,7 +140,7 @@ scan_again:
                 }
 
                 if (eaxLen < i || ecx == 0) {
-                    dst = (uint8_t *)0x5da40c;
+                    dst = (uint8_t *)String_Empty;
                 } else {
                     CALL(sub_44ee30, (uint32_t)temp1);
                     dst = (uint8_t *)(temp1->ptr + i);
@@ -163,7 +163,7 @@ scan_again:
         tlen = *(uint32_t *)(retPtr + 8);
         tptr = *(uint32_t *)(retPtr + 4);
         if (tptr == 0) {
-            tptr = 0x5da40c;
+            tptr = String_Empty;
         }
 
         cmpResult = CALL(String_CompareSub, (uint32_t)&self->str, 0, self->str.len, tptr, tlen);

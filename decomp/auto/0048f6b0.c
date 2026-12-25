@@ -37,7 +37,7 @@ GAME_FN(0x48f6b0, THISCALL, void *, Tree_Insert,
 
     CALL(CritSec_Enter, &lock0);
 
-    Node *node = (Node *)(uintptr_t)CALL(new_54a1d0, 0x20);
+    Node *node = (Node *)(uintptr_t)CALL(Mem_Alloc, 0x20);
     node->parent = arg3;
     node->color = 0;
     node->left = Tree_GetNil_48f6b0();

@@ -27,12 +27,12 @@ GAME_FN(0x5667c0, THISCALL, void, WindowHandlers_Clear, (ClearListObj *self)) {
         ListNode *next = node->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        CALL(sub_54a2d0, node);
+        CALL(Mem_Free, node);
         self->count = self->count - 1;
         node = next;
     }
 
-    CALL(sub_54a2d0, self->sentinel);
+    CALL(Mem_Free, self->sentinel);
     self->sentinel = NULL;
     self->count = 0;
 }

@@ -66,7 +66,7 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
         uint8_t *q = (uint8_t *)(p - 1);
         c = *q;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, q);
+            CALL(Mem_Free, q);
         } else {
             *q = (uint8_t)(c - 1);
         }

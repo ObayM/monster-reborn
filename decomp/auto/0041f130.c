@@ -10,7 +10,7 @@ GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130, (uint8_t *self, int32_t id)) {
     if (id == 0xb4) {
         cur = FIELD(uint32_t, self, 0x4c);
         if (cur == 0) {
-            obj = (uint8_t *)CALL(new_54a1d0, 0x94);
+            obj = (uint8_t *)CALL(Mem_Alloc, 0x94);
             if (obj != NULL) {
                 uint32_t owner = FIELD(uint32_t, self, 0x4);
                 uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);
@@ -35,7 +35,7 @@ GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130, (uint8_t *self, int32_t id)) {
     } else {
         cur = FIELD(uint32_t, self, 0x3c);
         if (cur == 0) {
-            obj = (uint8_t *)CALL(new_54a1d0, 0x94);
+            obj = (uint8_t *)CALL(Mem_Alloc, 0x94);
             if (obj != NULL) {
                 uint32_t owner = FIELD(uint32_t, self, 0x4);
                 uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);

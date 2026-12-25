@@ -19,7 +19,7 @@ static void ReleaseRef_45a0b0(uint8_t *ptr) {
     if (ptr != 0) {
         uint8_t ref = *(ptr - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(ptr - 1));
+            CALL(Mem_Free, (uint32_t)(ptr - 1));
         } else {
             *(ptr - 1) = (uint8_t)(ref - 1);
         }
@@ -66,7 +66,7 @@ GAME_FN(0x45a0b0, THISCALL, void, Text_ParseEntries, (uint8_t *self, uint32_t co
         if (r != 1) {
             do {
                 uint32_t addlen = StrLen_45a0b0((const uint8_t *)&f.ch);
-                uint32_t cap = GAME_VAR(uint32_t, 0x5da354);
+                uint32_t cap = GAME_VAR(uint32_t, String_NoPosition);
 
                 if (cap - f.str[2] <= addlen) {
                     CALL(Xlen_5c1ad6);

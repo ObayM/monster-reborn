@@ -40,7 +40,7 @@ GAME_FN(0x464c80, THISCALL, uint32_t, sub_464c80, (uint32_t self, int32_t type, 
     else n = ((int32_t)(FIELD(uint32_t, vec, 8) - begin)) >> 4;
 
     if (i == n) {
-        uint32_t p = CALL(new_54a1d0, 0xc);
+        uint32_t p = CALL(Mem_Alloc, 0xc);
         if (p != 0) {
             FIELD(uint32_t, p, 4) = 1;
             FIELD(int32_t, p, 0) = key;

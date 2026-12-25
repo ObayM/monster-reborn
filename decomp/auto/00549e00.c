@@ -13,14 +13,14 @@ GAME_FN(0x549e00, THISCALL, BufOwner *, BufOwner_Destructor, (BufOwner *self, ui
     self->vtbl = (uint32_t *)0x5dca4c;
 
     if (self->buf != NULL && self->ownsBuf != 0) {
-        CALL(sub_54a2d0, self->buf);
+        CALL(Mem_Free, self->buf);
         self->ownsBuf = 0;
     }
 
     self->buf = NULL;
 
     if ((flags & 1) != 0) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
 
     return self;

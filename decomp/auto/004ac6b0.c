@@ -184,7 +184,7 @@ fixup:
         x->color = 1;
     }
 
-    CALL(sub_54a2d0, z);
+    CALL(Mem_Free, z);
     FIELD(int, self, 0xc) = FIELD(int, self, 0xc) - 1;
     *out = (uint32_t)iter;
     CALL_THIS(AT_sub_5c1ec9, &lk0);

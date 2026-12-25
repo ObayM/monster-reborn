@@ -12,6 +12,6 @@ GAME_FN(0x492120, THISCALL, uint8_t *, Delete_492120, (uint8_t *self, uint32_t f
     if (held) CALL_THIS(FIELD(uint32_t, *held, 8), held, 1);
     FIELD(uint32_t, obj, 0xc) = 0;
     FIELD(uint32_t, obj, 0x18) = 0x5dbf58;
-    if (flags & 1) CALL(sub_54a2d0, obj);
+    if (flags & 1) CALL(Mem_Free, obj);
     return obj;
 }

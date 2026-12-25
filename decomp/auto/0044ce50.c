@@ -40,7 +40,7 @@ GAME_FN(0x44ce50, THISCALL, uint32_t, Obj_Destructor_44ce50, (uint32_t *self)) {
     }
 
     begin = vec->begin;
-    ret = CALL(sub_54a2d0, begin);
+    ret = CALL(Mem_Free, begin);
     vec->begin = 0;
     vec->end = 0;
     vec->cap = 0;

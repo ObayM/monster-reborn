@@ -34,7 +34,7 @@ GAME_FN(0x541400, CDECLCALL, void, Path_InitFromCurrentDir, (void)) {
     if (obj.data != NULL) {
         uint8_t c = (uint8_t)obj.data[-1];
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, obj.data - 1);
+            CALL(Mem_Free, obj.data - 1);
         } else {
             obj.data[-1] = (char)(c - 1);
         }

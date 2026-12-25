@@ -11,7 +11,7 @@ GAME_FN(0x540d70, CDECLCALL, void, Global_Release, (void)) {
         if (ptr != 0) {
             uint8_t ref = *(uint8_t *)(ptr - 1);
             if (ref == 0 || ref == 0xff) {
-                CALL(sub_54a2d0, ptr - 1);
+                CALL(Mem_Free, ptr - 1);
             } else {
                 *(uint8_t *)(ptr - 1) = (uint8_t)(ref - 1);
             }

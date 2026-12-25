@@ -19,7 +19,7 @@ GAME_FN(0x48ea40, STDCALL, uint32_t, FindOrCreateNamed_48ea40, (uint32_t param))
     uint32_t *slot;
 
     if (name == 0)
-        name = 0x5da40c;
+        name = String_Empty;
 
     sentinel = GAME_VAR(uint32_t, 0x5f343c);
     cur = FIELD(uint32_t, (void *)sentinel, 0);

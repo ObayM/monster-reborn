@@ -9,7 +9,7 @@ GAME_FN(0x415b70, THISCALL, uint32_t, Obj_Destroy_415b70, (void *self)) {
         uint8_t *hdr = (uint8_t *)(str - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, hdr);
+            CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -27,7 +27,7 @@ GAME_FN(0x415b70, THISCALL, uint32_t, Obj_Destroy_415b70, (void *self)) {
     }
     FIELD(uint32_t, sub, 0x64) = first;
     for (uint32_t p = FIELD(uint32_t, sub, 0x60); p != first; p += 8) CALL(Obj_ScalarDelete_40f0a0, p, 0);
-    CALL(sub_54a2d0, FIELD(uint32_t, sub, 0x60));
+    CALL(Mem_Free, FIELD(uint32_t, sub, 0x60));
     FIELD(uint32_t, sub, 0x60) = 0;
     FIELD(uint32_t, sub, 0x64) = 0;
     FIELD(uint32_t, sub, 0x68) = 0;

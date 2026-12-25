@@ -13,7 +13,7 @@ GAME_FN(0x477cb0, THISCALL, void, Obj477cb0_Cleanup, (Obj477cb0 *self)) {
     uint32_t obj = self->obj;
     self->vtbl = 0x5db838;
     if (obj != 0 && self->owns != 0) {
-        CALL(sub_54a2d0, obj);
+        CALL(Mem_Free, obj);
         self->owns = 0;
     }
     self->obj = 0;

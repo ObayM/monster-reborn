@@ -43,7 +43,7 @@ GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
         ref = (uint8_t *)(uintptr_t)(eax - 1);
         al = *ref;
         if (al == 0 || al == 0xff) {
-            CALL(sub_54a2d0, ref);
+            CALL(Mem_Free, ref);
         } else {
             *ref = (uint8_t)(al - 1);
         }

@@ -35,7 +35,7 @@ GAME_FN(0x441ea0, THISCALL, uint32_t, Object_Cleanup_441ea0, (uint8_t *self)) {
         uint8_t *b = (uint8_t *)(uintptr_t)(q80 - 1);
         uint8_t c = *b;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, b);
+            CALL(Mem_Free, b);
         } else {
             *b = (uint8_t)(c - 1);
         }

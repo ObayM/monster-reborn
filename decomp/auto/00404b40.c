@@ -58,7 +58,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
             word = (((word << 5) | (a & 0x1fu)) << 1) | (p & 1u);
             *(uint16_t *)(f + 0x10) = (uint16_t)word;
 
-            uint32_t alloc = CALL(new_54a1d0, 0x104u);
+            uint32_t alloc = CALL(Mem_Alloc, 0x104u);
             uint32_t objptr = 0u;
             if (alloc != 0u) {
                 objptr = CALL(DuelEffect_Init, alloc, s16, (uint32_t *)(f + 0x10));

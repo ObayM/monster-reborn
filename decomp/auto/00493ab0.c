@@ -31,7 +31,7 @@ GAME_FN(0x493ab0, THISCALL, void, Window_Setup, (uint8_t *self))
             q = (uint8_t *)(p - 1);
             v = *q;
             if (v == 0 || v == 0xff)
-                CALL(sub_54a2d0, q);
+                CALL(Mem_Free, q);
             else
                 *q = (uint8_t)(v - 1);
         }
@@ -52,7 +52,7 @@ GAME_FN(0x493ab0, THISCALL, void, Window_Setup, (uint8_t *self))
             q = (uint8_t *)(p - 1);
             v = *q;
             if (v == 0 || v == 0xff)
-                CALL(sub_54a2d0, q);
+                CALL(Mem_Free, q);
             else
                 *q = (uint8_t)(v - 1);
         }
@@ -81,7 +81,7 @@ GAME_FN(0x493ab0, THISCALL, void, Window_Setup, (uint8_t *self))
         q = (uint8_t *)(p - 1);
         v = *q;
         if (v == 0 || v == 0xff)
-            CALL(sub_54a2d0, q);
+            CALL(Mem_Free, q);
         else
             *q = (uint8_t)(v - 1);
     }
@@ -95,7 +95,7 @@ GAME_FN(0x493ab0, THISCALL, void, Window_Setup, (uint8_t *self))
         q = (uint8_t *)(p14 - 1);
         v = *q;
         if (v == 0 || v == 0xff)
-            CALL(sub_54a2d0, q);
+            CALL(Mem_Free, q);
         else
             *q = (uint8_t)(v - 1);
     }

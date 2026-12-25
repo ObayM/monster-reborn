@@ -15,7 +15,7 @@ GAME_FN(0x4832c0, THISCALL, uint32_t, sub_4832c0, (uint32_t *self, uint32_t arg1
         return r;
     }
     size = 0x1190;
-    buf = CALL(new_54a1d0, 0x1190);
+    buf = CALL(Mem_Alloc, 0x1190);
     mgr = GAME_VAR(uint32_t *, 0x5f301c);
     mgrvt = (uint32_t *)mgr[0];
     name = CALL_THIS(((uint32_t *)self[0])[0x2c / 4], self);
@@ -32,10 +32,10 @@ GAME_FN(0x4832c0, THISCALL, uint32_t, sub_4832c0, (uint32_t *self, uint32_t arg1
             for (i = 0; i < 0x462; i++) {
                 dst[i] = src[i];
             }
-            CALL(sub_54a2d0, buf);
+            CALL(Mem_Free, buf);
             return r;
         }
     }
-    CALL(sub_54a2d0, buf);
+    CALL(Mem_Free, buf);
     return 1;
 }

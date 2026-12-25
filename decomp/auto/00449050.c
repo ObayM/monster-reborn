@@ -4,7 +4,7 @@
 GAME_FN(0x449050, THISCALL, uint32_t, Destroy_449050, (uint32_t *self, uint32_t flags)) {
     CALL(SharedRef_Destroy_448e60, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, (uint32_t)self);
+        CALL(Mem_Free, (uint32_t)self);
     }
     return (uint32_t)self;
 }

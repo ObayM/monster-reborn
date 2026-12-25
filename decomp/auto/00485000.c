@@ -4,7 +4,7 @@
 GAME_FN(0x485000, THISCALL, uint32_t, ScalarDeletingDtor_485000, (void *self, uint32_t flags)) {
     CALL(SharedRefHolder_Release, self);
     if ((flags & 1) != 0) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return (uint32_t)self;
 }

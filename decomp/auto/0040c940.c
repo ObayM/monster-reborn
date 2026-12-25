@@ -11,7 +11,7 @@ GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t pa
     if (param_2 < 6 || bit == 0) {
         CALL(Selection_Build, param_1, param_3, param_4);
 
-        uint32_t alloc = CALL(new_54a1d0, 0x2b4u);
+        uint32_t alloc = CALL(Mem_Alloc, 0x2b4u);
         uint32_t item = 0;
         if (alloc != 0) {
             item = CALL(DuelList_Construct, alloc, param_1, (uint32_t)param_2);

@@ -7,7 +7,7 @@ static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 static void append(struct str *s, const char *more, int last)
 {
     int n = len(more), all = s->len + n;
-    if ((uint32_t)(GAME_VAR(int, 0x5da354) - s->len) <= (uint32_t)n) CALL(Xlen_5c1ad6);
+    if ((uint32_t)(GAME_VAR(int, String_NoPosition) - s->len) <= (uint32_t)n) CALL(Xlen_5c1ad6);
     if (!n || !(uint8_t)CALL(StrBuf_Reserve, s, all, 0)) return;
     __builtin_memcpy(s->text + s->len, more, n);
     if (last) { s->len = all; s->text[all] = 0; }
@@ -30,7 +30,7 @@ GAME_FN(0x401f20, CDECLCALL, void, SetFontNames_401f20, (uint32_t language))
         CALL_THIS(FIELD(uint32_t, GAME_VAR(uint32_t, fonts[i]), 0x1c), fonts[i], &s);
         if (s.text) {
             uint8_t *users = (uint8_t *)s.text - 1;
-            if (*users && *users != 0xff) --*users; else CALL(sub_54a2d0, users);
+            if (*users && *users != 0xff) --*users; else CALL(Mem_Free, users);
         }
     }
 }

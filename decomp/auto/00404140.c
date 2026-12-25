@@ -10,7 +10,7 @@ GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub, (uint8_t *self, uint8_t 
     }
     rem = FIELD(uint32_t, str, 8) - pos;
     if (rem < n) n = rem;
-    if (GAME_VAR(uint32_t, 0x5da354) - FIELD(uint32_t, self, 8) <= n) {
+    if (GAME_VAR(uint32_t, String_NoPosition) - FIELD(uint32_t, self, 8) <= n) {
         CALL(Xlen_5c1ad6);
     }
     if (n == 0) return (uint32_t)self;
@@ -38,7 +38,7 @@ GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub, (uint8_t *self, uint8_t 
         CALL(String_Copy, self, newlen);
     }
     src = FIELD(uint8_t *, str, 4);
-    if (src == 0) src = (uint8_t *)0x5da40c;
+    if (src == 0) src = (uint8_t *)String_Empty;
     src += pos;
     dst = FIELD(uint8_t *, self, 4) + FIELD(uint32_t, self, 8);
     cnt = n >> 2;

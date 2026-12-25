@@ -59,7 +59,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
         const char *s2 = (const char *)CALL(sub_44bab0, index);
         n = cstr_len(s2);
         old = b.len;
-        if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
+        if (GAME_VAR(uint32_t, String_NoPosition) - old <= n) {
             CALL(Xlen_5c1ad6);
         }
         if (n != 0) {
@@ -77,7 +77,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
 
     n = cstr_len((const char *)STR(0x5ec860, "</FONT><BR> "));
     old = b.len;
-    if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
+    if (GAME_VAR(uint32_t, String_NoPosition) - old <= n) {
         CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
@@ -94,7 +94,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
 
     n = cstr_len(text);
     old = b.len;
-    if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
+    if (GAME_VAR(uint32_t, String_NoPosition) - old <= n) {
         CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
@@ -110,11 +110,11 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     }
 
     destAddr = self + 0x198u + (index << 4);
-    CALL(String_AssignSub, destAddr, &b, 0u, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, destAddr, &b, 0u, GAME_VAR(uint32_t, String_NoPosition));
 
     p = *(uint32_t *)(destAddr + 4u);
     if (p == 0u) {
-        p = 0x5da40cu;
+        p = String_Empty;
     }
 
     edx = index + index * 2u;
@@ -134,7 +134,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
         if (ref != 0u && ref != 0xffu) {
             *(dataPtr - 1) = (uint8_t)(ref - 1u);
         } else {
-            CALL(sub_54a2d0, (uint32_t)(dataPtr - 1));
+            CALL(Mem_Free, (uint32_t)(dataPtr - 1));
         }
     }
 }

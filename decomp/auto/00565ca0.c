@@ -9,7 +9,7 @@ GAME_FN(0x565ca0, THISCALL, uint32_t, TimerSet_FreeSubtree, (void *self, uint32_
         do {
             CALL(TimerSet_FreeSubtree, self, cur[2]);
             next = (uint32_t *)cur[0];
-            CALL(sub_54a2d0, cur);
+            CALL(Mem_Free, cur);
             cur = next;
         } while (cur != GAME_VAR(uint32_t *, TimerSet_Nil));
     }

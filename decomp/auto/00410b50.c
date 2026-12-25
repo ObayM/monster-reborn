@@ -35,7 +35,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
             if (CALL(Registry_QueryString, CALL(sub_4117c0, self), W(section2), W(key2), &dir, 0x100)) {
                 Str_410b50 found;
                 uint32_t got = CALL(sub_5412d0, &found);
-                CALL(String_AssignSub, &dir, got, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL(String_AssignSub, &dir, got, 0, GAME_VAR(uint32_t, String_NoPosition));
                 CALL(RefString_Release, &found, 1);
             }
             CALL(Path_StripFileName, &dir);
@@ -43,7 +43,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
             uint32_t value[4], key3[4], section3[4];
             *(uint8_t *)value = dir.alloc;
             CALL(RefString_Release, value, 0);
-            CALL(String_AssignSub, value, &dir, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AssignSub, value, &dir, 0, GAME_VAR(uint32_t, String_NoPosition));
             TEXT(key3, STR(0x5eb728, "CommonDir"), &byte12);
             TEXT(section3, STR(0x5eb720, "system"), &byte13);
             CALL(RegSetValue_482540, CALL(sub_4117c0, self), W(section3), W(key3), W(value));
@@ -52,13 +52,13 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     {
         Str_410b50 path, name;
         CALL(String_ConcatCStr_404300, &path, &dir, STR(0x5eb6e8, "\\system.dat"));
-        const char *text = path.ptr ? path.ptr : (char *)0x5da40c;
+        const char *text = path.ptr ? path.ptr : (char *)String_Empty;
         name.alloc = byte12;
         CALL(RefString_Release, &name, 0);
         CALL(String_AssignN, &name, text, __builtin_strlen(text));
         uint8_t *config = (uint8_t *)GAME_VAR(uint32_t, 0x5f33fc);
         if (CALL(String_CompareCStr, &name, 0x5f23d4)) {
-            CALL(String_AssignSub, config + 0x34, &name, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AssignSub, config + 0x34, &name, 0, GAME_VAR(uint32_t, String_NoPosition));
             if (CALL(sub_483440, config)) config[0x30] = 1;
         }
         CALL(RefString_Release, &name, 1);
@@ -114,7 +114,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     CALL_THIS(AT_Menu_CheckSelectedItem, self + 0x240, GAME_VAR(uint32_t, 0x5eb610));
     FIELD(uint8_t, FIELD(uint32_t, self, 4), 0x85) = 1;
     CALL(Mt_Seed, 0x5f25e8, WIN32(GetTickCount));
-    uint32_t *link = (uint32_t *)CALL(new_54a1d0, 8);
+    uint32_t *link = (uint32_t *)CALL(Mem_Alloc, 8);
     if (link) {
         link[1] = (uint32_t)self;
         link[0] = 0x5da6a8;
@@ -138,7 +138,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     held->prev = 0;
     held->next = 0;
     if (GAME_VAR(uint8_t, 0x5f2fbe)) {
-        uint8_t *shown = (uint8_t *)CALL(new_54a1d0, 0x60);
+        uint8_t *shown = (uint8_t *)CALL(Mem_Alloc, 0x60);
         if (shown) {
             CALL(sub_5492a0, shown);
             uint8_t *label = shown + 0x10;
@@ -220,13 +220,13 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
         if (--FIELD(uint32_t, stage, 0x5c) && head->next != head->last) continue;
         uint32_t *slot = (uint32_t *)head->map;
         head->map += 4;
-        CALL(sub_54a2d0, *slot);
+        CALL(Mem_Free, *slot);
         Iter_410b50 it;
         if (!FIELD(uint32_t, stage, 0x5c)) {
             CALL(Obj_ZeroInit, &it);
             *head = it;
             *tail = it;
-            CALL(sub_54a2d0, FIELD(uint32_t, stage, 0x54));
+            CALL(Mem_Free, FIELD(uint32_t, stage, 0x54));
         } else {
             CALL(Obj_4137c0_Init, &it, *(uint32_t *)head->map, head->map);
             *head = it;
@@ -246,7 +246,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     items->vt = 0x5da448;
     own->vt = STR(0x5da670, " 'A");
     if (ring) {
-        if (ring == own) CALL(sub_54a2d0, own->obj);
+        if (ring == own) CALL(Mem_Free, own->obj);
         else unlink_410b50(own);
     }
 }

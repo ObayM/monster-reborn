@@ -20,7 +20,7 @@ GAME_FN(0x4a9e80, THISCALL, uint32_t, sub_4a9e80, (uint8_t *self)) {
     if (FIELD(uint8_t, self, 0x7b) != 0) {
         uint32_t t = FIELD(uint32_t, self, 0x74);
         if (t == 4 || t == 0xa || t == 0xb || t == 0xc || t == 0xd) {
-            CALL(sub_54a2d0, FIELD(uint32_t, self, 0x10));
+            CALL(Mem_Free, FIELD(uint32_t, self, 0x10));
         }
         FIELD(uint8_t, self, 0x7b) = 0;
     }
@@ -37,7 +37,7 @@ GAME_FN(0x4a9e80, THISCALL, uint32_t, sub_4a9e80, (uint8_t *self)) {
     }
 
     str = (uint8_t *)FIELD(uint32_t, self, 0x48);
-    limit = GAME_VAR(uint32_t, 0x5da354);
+    limit = GAME_VAR(uint32_t, String_NoPosition);
     if (str != 0 && str[-1] != 0 && str[-1] != 0xff) {
         const uint8_t *p = str;
         CALL(RefString_Release, self + 0x44, 1);

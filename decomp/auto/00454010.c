@@ -49,7 +49,7 @@ static void draw_set(uint8_t *self, uint32_t dst, int set, int *w, int *h)
 
 static void spawn_sparkle(uint8_t *list, int width, int x, int y, void **made)
 {
-    void *room = (void *)CALL(new_54a1d0, 0x20);
+    void *room = (void *)CALL(Mem_Alloc, 0x20);
     *made = 0;
     if (room) {
         uint32_t r = width ? CALL(MT_Next, 0x5f25e8) % (uint32_t)width : 0;

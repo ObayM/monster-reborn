@@ -38,7 +38,7 @@ GAME_FN(0x451b80, THISCALL, uint32_t, sub_451b80, (uint8_t *self, uint32_t a, ui
     if (ptr != 0) {
         uint8_t c = FIELD(uint8_t, ptr - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, ptr - 1);
+            CALL(Mem_Free, ptr - 1);
         } else {
             FIELD(uint8_t, ptr - 1, 0) = (uint8_t)(c - 1);
         }

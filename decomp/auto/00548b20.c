@@ -25,7 +25,7 @@ GAME_FN(0x548b20, THISCALL, uint32_t, LazyRef_Reset, (LazyRef *self)) {
         self->obj = 0;
     }
 
-    uint32_t mem = CALL(new_54a1d0, 0x10);
+    uint32_t mem = CALL(Mem_Alloc, 0x10);
     uint32_t obj = 0;
     if (mem != 0) {
         obj = CALL(sub_4a63c0, mem);

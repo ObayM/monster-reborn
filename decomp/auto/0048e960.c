@@ -15,7 +15,7 @@ GAME_FN(0x48e960, THISCALL, void, GlobalTree_Cleanup, (uint32_t self)) {
     CALL(Tree_Erase_48ef30, (void *)0x5f3438, &slot, (void *)first, head);
 
     head = (uint32_t *)GAME_VAR(uint32_t, 0x5f343c);
-    CALL(sub_54a2d0, head);
+    CALL(Mem_Free, head);
 
     GAME_VAR(uint32_t, 0x5f343c) = 0;
     GAME_VAR(uint32_t, 0x5f3444) = 0;
@@ -25,7 +25,7 @@ GAME_FN(0x48e960, THISCALL, void, GlobalTree_Cleanup, (uint32_t self)) {
     GAME_VAR(uint32_t, 0x5f344c) = count;
     if (count == 0) {
         uint32_t *ptr = (uint32_t *)GAME_VAR(uint32_t, 0x5f3448);
-        CALL(sub_54a2d0, ptr);
+        CALL(Mem_Free, ptr);
         GAME_VAR(uint32_t, 0x5f3448) = 0;
     }
 

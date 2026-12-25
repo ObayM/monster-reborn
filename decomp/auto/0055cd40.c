@@ -61,10 +61,10 @@ GAME_FN(0x55cd40, THISCALL, uint32_t, Deque20_PushBack, (Deque20 *p, uint32_t pa
     }
 
 alloc_plain:
-    block = CALL(new_54a1d0, 0xff0);
+    block = CALL(Mem_Alloc, 0xff0);
     if (p->size == 0) {
         p->map_cap = 2;
-        map = CALL(new_54a1d0, 8);
+        map = CALL(Mem_Alloc, 8);
         p->map = map;
         *(uint32_t *)(uintptr_t)(map + 4) = block;
         CALL(Obj_4137c0_Init, local, block + 0x7f8, map + 4);
@@ -111,10 +111,10 @@ alloc_plain:
     }
 
 alloc_after_flush:
-    block = CALL(new_54a1d0, 0xff0);
+    block = CALL(Mem_Alloc, 0xff0);
     if (p->size == 0) {
         p->map_cap = 2;
-        map = CALL(new_54a1d0, 8);
+        map = CALL(Mem_Alloc, 8);
         p->map = map;
         *(uint32_t *)(uintptr_t)(map + 4) = block;
         CALL(Obj_4137c0_Init, local, block + 0x7f8, map + 4);

@@ -17,7 +17,7 @@ static void ReleaseStringRef_546460(uint32_t p) {
         uint8_t *rc = (uint8_t *)(uint32_t)(p - 1);
         uint8_t c = *rc;
         if (c == 0 || c == 0xff) {
-            (void)CALL(sub_54a2d0, p - 1);
+            (void)CALL(Mem_Free, p - 1);
         } else {
             *rc = (uint8_t)(c - 1);
         }
@@ -38,7 +38,7 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init, (uint8_t *self, uint8_
 
     vt = FIELD(uint32_t, param2, 0x00);
     v1 = CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0x28), (uint32_t)param2, (uint32_t)&C);
-    (void)CALL(String_AssignSub, (uint32_t)&B, v1, 0u, GAME_VAR(uint32_t, 0x5da354));
+    (void)CALL(String_AssignSub, (uint32_t)&B, v1, 0u, GAME_VAR(uint32_t, String_NoPosition));
     (void)CALL(RefString_Release, (uint32_t)&C, 1u);
 
     A.byte0 = low;
@@ -46,14 +46,14 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init, (uint8_t *self, uint8_
 
     v2 = CALL(String_ConcatCStr_492990, (uint32_t)&D, (uint32_t)STR(0x5ecb40, "spi/if"), (uint32_t)&B);
     v3 = CALL(String_ConcatCStr_404300, (uint32_t)&C, v2, (uint32_t)STR(0x5ecb38, ".spi"));
-    (void)CALL(String_AssignSub, (uint32_t)&A, v3, 0u, GAME_VAR(uint32_t, 0x5da354));
+    (void)CALL(String_AssignSub, (uint32_t)&A, v3, 0u, GAME_VAR(uint32_t, String_NoPosition));
 
     (void)CALL(RefString_Release, (uint32_t)&C, 1u);
     (void)CALL(RefString_Release, (uint32_t)&D, 1u);
     (void)CALL(Path_Normalize, (uint32_t)&D, (uint32_t)&A);
     (void)CALL(RefString_Release, (uint32_t)&D, 1u);
 
-    filename = (A.ptr != 0) ? A.ptr : 0x5da40c;
+    filename = (A.ptr != 0) ? A.ptr : String_Empty;
     hmod = WIN32(LoadLibraryA, filename);
     FIELD(uint32_t, self, 0x14) = hmod;
 

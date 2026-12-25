@@ -4,7 +4,7 @@ static void release(uint32_t text)
 {
     if (!text) return;
     uint8_t *users = (uint8_t *)(uintptr_t)(text - 1);
-    if (*users == 0 || *users == 0xff) CALL(sub_54a2d0, text - 1);
+    if (*users == 0 || *users == 0xff) CALL(Mem_Free, text - 1);
     else --*users;
 }
 

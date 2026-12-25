@@ -2,7 +2,7 @@
 
 /* allocates and initializes a 0x30-byte PcT object */
 GAME_FN(0x546d20, CDECLCALL, uint32_t, PcT_Alloc, (void)) {
-    uint32_t p = CALL(new_54a1d0, 0x30);
+    uint32_t p = CALL(Mem_Alloc, 0x30);
     if (p != 0) {
         *(uint32_t *)(p + 0x00) = STR(0x5dc8b4, "PcT");
         *(uint32_t *)(p + 0x08) = 0;

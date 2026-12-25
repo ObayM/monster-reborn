@@ -20,7 +20,7 @@ GAME_FN(0x443550, THISCALL, void, sub_443550, (uint32_t *self)) {
         CALL(sub_4443b0, self + 6, &tmp, node);
         node = next;
     }
-    CALL(sub_54a2d0, self[7]);
+    CALL(Mem_Free, self[7]);
     self[7] = 0;
     self[8] = 0;
 

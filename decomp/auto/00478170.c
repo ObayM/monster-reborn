@@ -89,7 +89,7 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos
         else oldsize = (int32_t)(end - begin) >> 4;
         newcap = (int32_t)big + oldsize;
         alloc = newcap < 0 ? 0 : newcap;
-        mem = (uint8_t *)CALL(new_54a1d0, (uint32_t)alloc << 4);
+        mem = (uint8_t *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
         d = mem;
         for (p = FIELD(uint8_t *, self, 4); p != pos; p += 16) {
             CALL(SharedRef_CopyCtor, d, p);
@@ -112,7 +112,7 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos
         for (p = FIELD(uint8_t *, self, 4); p != e; p += 16) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, p, 0), 0), p, 0);
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+        CALL(Mem_Free, FIELD(uint32_t, self, 4));
         begin = FIELD(uint8_t *, self, 4);
         FIELD(uint8_t *, self, 0xc) = mem + ((uint32_t)newcap << 4);
         if (begin != 0) {

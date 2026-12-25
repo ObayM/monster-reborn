@@ -4,7 +4,7 @@
 GAME_FN(0x43a8d0, THISCALL, uint32_t, Class_Delete, (void *self, uint32_t flags)) {
     CALL(sub_43a7b0, self);
     if ((flags & 1) != 0) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return (uint32_t)self;
 }

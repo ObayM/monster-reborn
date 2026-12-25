@@ -52,7 +52,7 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
             obj->ref04.vtbl = STR(0x5da670, " 'A");
             if (next != NULL) {
                 if (next == &obj->ref04) {
-                    CALL(sub_54a2d0, obj->ref04.obj);
+                    CALL(Mem_Free, obj->ref04.obj);
                 } else {
                     next->prev = obj->ref04.prev;
                     obj->ref04.prev->next = obj->ref04.next;
@@ -62,7 +62,7 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
             }
             obj->ref04.obj = NULL;
             obj->ref04.vtbl = 0x5da448;
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
         }
     }
     self->prev = NULL;

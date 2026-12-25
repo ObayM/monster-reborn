@@ -3,7 +3,7 @@
 static void Str_Release_403310(uint8_t *p) {
     uint8_t c = p[-1];
     if (c == 0 || c == 0xff) {
-        CALL(sub_54a2d0, (uint32_t)(p - 1));
+        CALL(Mem_Free, (uint32_t)(p - 1));
     } else {
         p[-1] = (uint8_t)(c - 1);
     }
@@ -91,7 +91,7 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
     goto L4035ae;
 
 L4034ef: {
-        uint32_t p = CALL(new_54a1d0, 0xa4);
+        uint32_t p = CALL(Mem_Alloc, 0xa4);
         if (p == ebx) {
             CALL(sub_44bad0, 0);
             return;
@@ -148,7 +148,7 @@ L383:
 
             a = CALL(sub_402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
             b = CALL(String_ConcatCStr_404300, (uint32_t)obj2, a, 0x5eb55c);
-            CALL(String_AppendSub, (uint32_t)obj1, b, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AppendSub, (uint32_t)obj1, b, 0, GAME_VAR(uint32_t, String_NoPosition));
 
             if (obj2[1] != 0) Str_Release_403310((uint8_t *)obj2[1]);
             obj2[1] = 0;
@@ -157,11 +157,11 @@ L383:
             if (obj3[1] != 0) Str_Release_403310((uint8_t *)obj3[1]);
 
             {
-                uint32_t p = CALL(new_54a1d0, 0xbc);
+                uint32_t p = CALL(Mem_Alloc, 0xbc);
                 uint32_t res;
                 if (p != 0) {
                     uint32_t name = obj1[1];
-                    if (name == 0) name = 0x5da40c;
+                    if (name == 0) name = String_Empty;
                     res = CALL(Obj_Construct_416a00, p, name, (uint32_t)param3, local_34, 1);
                 } else {
                     res = 0;

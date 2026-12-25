@@ -2,7 +2,7 @@
 
 /* constructor: allocates a 4-byte object (vtable 0x5dc8e4) and stores it with an ownership flag */
 GAME_FN(0x546cb0, THISCALL, uint32_t, sub_546cb0, (uint32_t *self)) {
-    uint32_t *obj = (uint32_t *)CALL(new_54a1d0, 4);
+    uint32_t *obj = (uint32_t *)CALL(Mem_Alloc, 4);
     if (obj) {
         *obj = STR(0x5dc8e4, " mT");
     } else {

@@ -35,7 +35,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
 
     src = *(uint8_t **)(self + 0x38);
     if (src == 0) {
-        src = (uint8_t *)0x5da40c;
+        src = (uint8_t *)String_Empty;
     }
 
     tmp1.allocator = (uint8_t)ORIG_STACK(uint8_t, 0xb);
@@ -61,7 +61,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
     if (tmp1.len != 0) {
         p = tmp1.data;
         if (p == 0) {
-            p = (uint8_t *)0x5da40c;
+            p = (uint8_t *)String_Empty;
         }
         if (*p == '@') {
             skip = 1;
@@ -76,7 +76,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
         if (p != 0) {
             uint8_t rc = *(p - 1);
             if (rc == 0 || rc == 0xff) {
-                (void)CALL(sub_54a2d0, p - 1);
+                (void)CALL(Mem_Free, p - 1);
             } else {
                 *(p - 1) = (uint8_t)(rc - 1);
             }
@@ -90,7 +90,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
     if (p != 0) {
         uint8_t rc = *(p - 1);
         if (rc == 0 || rc == 0xff) {
-            (void)CALL(sub_54a2d0, p - 1);
+            (void)CALL(Mem_Free, p - 1);
         } else {
             *(p - 1) = (uint8_t)(rc - 1);
         }

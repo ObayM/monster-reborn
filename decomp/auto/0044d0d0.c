@@ -11,7 +11,7 @@ static void ReleaseRef_44d0d0(uint32_t p)
     base = (uint8_t *)(p - 1);
     c = *base;
     if (c == 0 || c == 0xff) {
-        CALL(sub_54a2d0, base);
+        CALL(Mem_Free, base);
     } else {
         *base = (uint8_t)(c - 1);
     }
@@ -47,7 +47,7 @@ GAME_FN(0x44d0d0, THISCALL, uint32_t, sub_44d0d0, (uint8_t *self)) {
     CALL(Range_DestroyObjects,
              *(uint32_t *)(self + 0xe0),
              *(uint32_t *)(self + 0xe4));
-    CALL(sub_54a2d0, *(uint32_t *)(self + 0xe0));
+    CALL(Mem_Free, *(uint32_t *)(self + 0xe0));
     *(uint32_t *)(self + 0xe0) = 0;
     *(uint32_t *)(self + 0xe4) = 0;
     *(uint32_t *)(self + 0xe8) = 0;

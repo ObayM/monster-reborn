@@ -33,7 +33,7 @@ GAME_FN(0x549520, THISCALL, uint32_t *, sub_549520, (uint32_t *self)) {
     FIELD(uint32_t, self, 0x04) = 0;
     FIELD(uint8_t,  self, 0x48) = 1;
 
-    alloc = CALL(new_54a1d0, 4);
+    alloc = CALL(Mem_Alloc, 4);
     if (alloc != 0) {
         FIELD(uint32_t, (void *)alloc, 0) = 0x5dc9f4;
     }

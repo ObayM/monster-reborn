@@ -24,7 +24,7 @@ GAME_FN(0x477c30, THISCALL, void, SharedRef_Release_477c30, (SharedRef *self)) {
                 uint8_t *rc = (uint8_t *)(ref - 1);
                 uint8_t c = *rc;
                 if (c == 0 || c == 0xff) {
-                    CALL(sub_54a2d0, rc);
+                    CALL(Mem_Free, rc);
                 } else {
                     *rc = (uint8_t)(c - 1);
                 }
@@ -32,7 +32,7 @@ GAME_FN(0x477c30, THISCALL, void, SharedRef_Release_477c30, (SharedRef *self)) {
             *(uint32_t *)(obj + 4) = 0;
             *(uint32_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;

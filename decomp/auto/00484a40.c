@@ -46,7 +46,7 @@ GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40, (uint8_t *self)) {
         hdr = s - 1;
         c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, hdr);
+            CALL(Mem_Free, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -72,7 +72,7 @@ GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40, (uint8_t *self)) {
         cur += 8;
     }
     p = FIELD(uint32_t, vec, 0x4);
-    CALL(sub_54a2d0, p);
+    CALL(Mem_Free, p);
     FIELD(uint32_t, vec, 0x4) = 0;
     FIELD(uint32_t, vec, 0x8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;

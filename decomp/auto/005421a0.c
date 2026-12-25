@@ -11,7 +11,7 @@ GAME_FN(0x5421a0, THISCALL, uint32_t, sub_5421a0, (uint32_t self, uint32_t param
     }
     str = FIELD(uint32_t, param, 0x4);
     if (str == 0) {
-        str = 0x5da40c;
+        str = String_Empty;
     }
     r = (int32_t)CALL(Output_Printf, ctx, (uint32_t)STR(0x5eca4c, "%s"), str);
     return (uint32_t)(r < 0);

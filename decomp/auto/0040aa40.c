@@ -72,7 +72,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                             if ((((b >> 1) & ~(a >> 5) & ~(a >> 1)) & 1u) != 0) {
                                 uint32_t slot = CALL(Slot_GetEntry, (uint32_t)ii, (uint32_t)k, 0);
                                 if (slot != 0) {
-                                    uint32_t pobj = CALL(new_54a1d0, 0x12cu);
+                                    uint32_t pobj = CALL(Mem_Alloc, 0x12cu);
                                     uint32_t obj;
                                     if (pobj != 0) {
                                         uint32_t field = CALL(GetField24_418b50, slot,
@@ -118,7 +118,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
         }
 
         if (FIELD(uint32_t, frame, 0x20) == 0) {
-            uint32_t pobj = CALL(new_54a1d0, 0x134u);
+            uint32_t pobj = CALL(Mem_Alloc, 0x134u);
             uint32_t obj;
             if (pobj != 0) {
                 obj = CALL(CardListMgr_Ctor, pobj, id);

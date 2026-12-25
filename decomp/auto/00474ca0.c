@@ -115,7 +115,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
 
     eax = strObj[1];
     if (eax == 0) {
-        eax = 0x5da40c;
+        eax = String_Empty;
     }
     CALL(sub_563110, ref.obj, eax);
 
@@ -205,7 +205,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     if (strPtr != 0) {
         uint8_t c = *(uint8_t *)(strPtr - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, strPtr - 1);
+            CALL(Mem_Free, strPtr - 1);
         } else {
             *(uint8_t *)(strPtr - 1) = (uint8_t)(c - 1);
         }

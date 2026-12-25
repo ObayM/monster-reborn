@@ -16,7 +16,7 @@ GAME_FN(0x402aa0, THISCALL, void, String_Copy, (StdString *self, uint32_t size))
     if (capacity > 0xfffffffd)
         capacity = size;
     int32_t bytes = (int32_t)(capacity + 2);
-    uint8_t *buffer = (uint8_t *)CALL(new_54a1d0, bytes < 0 ? 0 : bytes);
+    uint8_t *buffer = (uint8_t *)CALL(Mem_Alloc, bytes < 0 ? 0 : bytes);
 
     uint32_t length = self->length;
     if (length > capacity)
@@ -28,7 +28,7 @@ GAME_FN(0x402aa0, THISCALL, void, String_Copy, (StdString *self, uint32_t size))
     if (self->text) {
         uint8_t shared = self->text[-1];
         if (shared == 0 || shared == 0xff)
-            CALL(sub_54a2d0, self->text - 1);
+            CALL(Mem_Free, self->text - 1);
         else
             self->text[-1] = shared - 1;
     }

@@ -7,7 +7,7 @@ GAME_FN(0x46c940, THISCALL, void, sub_46c940, (uint8_t *self)) {
         uint8_t *count = (uint8_t *)(ref - 1);
         uint8_t c = *count;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)count);
+            CALL(Mem_Free, (uint32_t)count);
         } else {
             *count = (uint8_t)(c - 1);
         }

@@ -38,7 +38,7 @@ GAME_FN(0x485200, THISCALL, uint32_t, sub_485200, (uint32_t *self)) {
     for (p = (uint32_t *)vec[1]; p != end; p += 4) {
         CALL_THIS(*(uint32_t *)*p, p, 0);
     }
-    r = CALL(sub_54a2d0, vec[1]);
+    r = CALL(Mem_Free, vec[1]);
     vec[1] = 0;
     vec[2] = 0;
     vec[3] = 0;

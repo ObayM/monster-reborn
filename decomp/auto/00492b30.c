@@ -26,7 +26,7 @@ GAME_FN(0x492b30, THISCALL, void, sub_492b30, (uint8_t *self)) {
             uint8_t *hdr = p - 1;
             uint8_t c = *hdr;
             if (c == 0 || c == 0xff) {
-                CALL(sub_54a2d0, hdr);
+                CALL(Mem_Free, hdr);
             } else {
                 *hdr = (uint8_t)(c - 1);
             }

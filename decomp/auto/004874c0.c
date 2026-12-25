@@ -55,7 +55,7 @@ GAME_FN(0x4874c0, THISCALL, uint32_t, FusionEffect_Ctor, (uint8_t *self, uint16_
             uint8_t *rc = (uint8_t *)(uintptr_t)(p - 1);
             uint8_t c = *rc;
             if (c == 0 || c == 0xff)
-                CALL(sub_54a2d0, rc);
+                CALL(Mem_Free, rc);
             else
                 *rc = (uint8_t)(c - 1);
         }

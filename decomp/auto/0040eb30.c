@@ -20,7 +20,7 @@ GAME_FN(0x40eb30, THISCALL, uint32_t, sub_40eb30, (uint32_t *self)) {
         CALL(sub_55d560, q);
         q += 8;
     }
-    CALL(sub_54a2d0, self[0x18]);
+    CALL(Mem_Free, self[0x18]);
     self[0x18] = 0;
     self[0x19] = 0;
     self[0x1a] = 0;

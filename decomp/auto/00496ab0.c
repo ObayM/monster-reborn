@@ -30,7 +30,7 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int
         FIELD(uint32_t, self, 0x60) = dc;
         WIN32(SelectObject, dc, FIELD(uint32_t, self, 0x5c));
     } else {
-        p = CALL(new_54a1d0, (uint32_t)(width * height * 4 + 7));
+        p = CALL(Mem_Alloc, (uint32_t)(width * height * 4 + 7));
         FIELD(uint32_t, self, 4) = p;
         FIELD(uint32_t, self, 8) = (p + 7) & 0xfffffff8u;
     }

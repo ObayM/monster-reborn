@@ -3298,9 +3298,9 @@ F(sub_54a130, 0x54a130, THIS)
 F(sub_54a160, 0x54a160, CDECL)
 F(sub_54a190, 0x54a190, THIS)
 F(sub_54a1c0, 0x54a1c0, CDECL)
-F(new_54a1d0, 0x54a1d0, CDECL)
+F(Mem_Alloc, 0x54a1d0, CDECL)
 F(sub_54a2c0, 0x54a2c0, CDECL)
-F(sub_54a2d0, 0x54a2d0, CDECL)
+F(Mem_Free, 0x54a2d0, CDECL)
 F(RegisterCallback_54a340, 0x54a340, CDECL)
 F(sub_54a370, 0x54a370, CDECL)
 F(sub_54a3a0, 0x54a3a0, THIS)
@@ -5533,6 +5533,8 @@ F(Str_Duplicate, 0x5cfe01, CDECL)
 F(strchr_5cfe40, 0x5cfe40, CDECL)
 };
 enum {
+V(String_NoPosition, 0x5da354)   /* std::string::npos, 0xffffffff */
+V(String_Empty, 0x5da40c)   /* an empty text */
 V(EndPhase_List, 0x5dd010)
 V(StandbyPhase_List, 0x5dd038)
 V(Summon_Negators, 0x5dd0a4)

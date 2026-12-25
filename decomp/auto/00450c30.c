@@ -66,7 +66,7 @@ GAME_FN(0x450c30, THISCALL, uint32_t, DuelEffect_Init, (uint32_t self, uint32_t 
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff)
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         else
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
     }

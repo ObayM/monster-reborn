@@ -15,7 +15,7 @@ GAME_FN(0x44b1d0, THISCALL, void, Ref_Release, (Ref *self)) {
     if (next != NULL) {
         if (next == self) {
             if (self->obj != NULL) {
-                CALL(sub_54a2d0, (uint32_t)self->obj);
+                CALL(Mem_Free, (uint32_t)self->obj);
                 self->prev = NULL;
                 self->next = NULL;
                 self->obj = NULL;

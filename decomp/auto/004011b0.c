@@ -6,13 +6,13 @@ GAME_FN(0x4011b0, THISCALL, void, sub_4011b0, (uint32_t *self)) {
     if (obj != 0) {
         uint32_t inner = *(uint32_t *)(obj + 0x30);
         if (inner != 0) {
-            CALL(sub_54a2d0, inner);
+            CALL(Mem_Free, inner);
             obj = self[0];
             *(uint32_t *)(obj + 0x30) = 0;
         }
         obj = self[0];
         if (obj != 0) {
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
             self[0] = 0;
         }
     }

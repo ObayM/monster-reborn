@@ -30,7 +30,7 @@ GAME_FN(0x4a8800, THISCALL, uint32_t, sub_4a8800, (uint8_t *self)) {
         p = (uint32_t *)CALL(List_PopHead, &iter, &tmp1, 0);
         CALL(List_RemoveNode, lst, &tmp2, *p);
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, lst, 4));
+    CALL(Mem_Free, FIELD(uint32_t, lst, 4));
     FIELD(uint32_t, lst, 4) = 0;
     FIELD(uint32_t, lst, 8) = 0;
 
@@ -42,7 +42,7 @@ GAME_FN(0x4a8800, THISCALL, uint32_t, sub_4a8800, (uint8_t *self)) {
         p = (uint32_t *)CALL(List_PopHead, &iter, &tmp1, 0);
         CALL(List_RemoveNode, lst, &tmp2, *p);
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, lst, 4));
+    CALL(Mem_Free, FIELD(uint32_t, lst, 4));
     FIELD(uint32_t, lst, 4) = 0;
     FIELD(uint32_t, lst, 8) = 0;
 
@@ -55,7 +55,7 @@ GAME_FN(0x4a8800, THISCALL, uint32_t, sub_4a8800, (uint8_t *self)) {
         iter = FIELD(uint32_t, (uint8_t *)cur, 0);
         CALL(List_RemoveNode, lst, &tmp1, cur);
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, lst, 4));
+    CALL(Mem_Free, FIELD(uint32_t, lst, 4));
     FIELD(uint32_t, lst, 4) = 0;
     FIELD(uint32_t, lst, 8) = 0;
 

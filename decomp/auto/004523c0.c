@@ -6,7 +6,7 @@ GAME_FN(0x4523c0, THISCALL, uint32_t, sub_4523c0, (void *self)) {
     if (block != 0) {
         uint8_t ref = block[-1];
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, block - 1);
+            CALL(Mem_Free, block - 1);
         } else {
             block[-1] = (uint8_t)(ref - 1);
         }

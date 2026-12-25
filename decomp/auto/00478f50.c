@@ -147,7 +147,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
         int32_t totalSigned = (int32_t)rawTotal;
         uint32_t allocCount = (totalSigned < 0) ? 0 : (uint32_t)totalSigned;
 
-        Elem *newBuf = (Elem *)CALL(new_54a1d0, allocCount << 4);
+        Elem *newBuf = (Elem *)CALL(Mem_Alloc, allocCount << 4);
 
         Elem *dst = newBuf;
         Elem *src = self->begin;
@@ -189,7 +189,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
         }
 
         oldBegin = self->begin;
-        CALL(sub_54a2d0, oldBegin);
+        CALL(Mem_Free, oldBegin);
 
         self->endcap = (Elem *)((uint32_t)newBuf + (rawTotal << 4));
 

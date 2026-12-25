@@ -6,7 +6,7 @@ GAME_FN(0x44bab0, CDECLCALL, uint32_t, sub_44bab0, (int32_t index)) {
     p += 0x5f3260;
     p = FIELD(uint32_t, p, 0x4);
     if (p == 0) {
-        p = 0x5da40c;
+        p = String_Empty;
     }
     return p;
 }

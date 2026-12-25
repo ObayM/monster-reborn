@@ -4,7 +4,7 @@ static void StrRelease_4109b0(uint32_t p) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -33,7 +33,7 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
     for (;;) {
         int32_t v = (int32_t)(((uint32_t)CALL(Language_Get) & 0xffff) + (uint32_t)i);
         uint32_t tmp = CALL(sub_40f300, (uint32_t)t1, (uint32_t)(v % 6));
-        CALL(String_AssignSub, (uint32_t)str, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, (uint32_t)str, tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
         StrRelease_4109b0(FIELD(uint32_t, t1, 4));
         FIELD(uint32_t, t1, 4) = 0;
         FIELD(uint32_t, t1, 8) = 0;
@@ -50,7 +50,7 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
     }
 
     p = FIELD(uint32_t, str, 4);
-    if (p == 0) p = 0x5da40c;
+    if (p == 0) p = String_Empty;
     r = CALL(FileSystem_Init, p) & 0xff;
     StrRelease_4109b0(FIELD(uint32_t, str, 4));
     FIELD(uint32_t, str, 4) = 0;

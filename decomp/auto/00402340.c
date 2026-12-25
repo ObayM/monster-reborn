@@ -39,7 +39,7 @@ GAME_FN(0x402340, THISCALL, uint32_t *, DataFile_Init, (uint32_t *self, const ch
         uint8_t *p = (uint8_t *)s.ptr - 1;
         uint8_t c = *p;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
         } else {
             *p = (uint8_t)(c - 1);
         }

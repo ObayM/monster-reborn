@@ -3,7 +3,7 @@
 /* initializes this (forwarding two args), allocates a 0xac-byte child record and links it up */
 GAME_FN(0x43d440, THISCALL, uint32_t, Init_43d440, (uint8_t *self, uint32_t p1, uint32_t p2)) {
     CALL(sub_43c5a0, self, p1, p2);
-    uint32_t alloc = CALL(new_54a1d0, 0xac);
+    uint32_t alloc = CALL(Mem_Alloc, 0xac);
     *(uint32_t *)((uint8_t *)guest_frame() + 0x1c) = alloc;
     uint32_t res = 0;
     if (alloc != 0) {

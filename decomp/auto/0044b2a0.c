@@ -30,7 +30,7 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos
             count = (int32_t)(grow + (uint32_t)(((int32_t)(end - begin)) >> 4));
         allocn = count;
         if (allocn < 0) allocn = 0;
-        nb = CALL(new_54a1d0, (uint32_t)allocn << 4);
+        nb = CALL(Mem_Alloc, (uint32_t)allocn << 4);
         cur = nb;
         for (p = FIELD(uint32_t, self, 4); p != pos; p += 0x10) {
             CALL(SharedRef_CopyConstruct, cur, p);
@@ -51,7 +51,7 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos
         for (p = FIELD(uint32_t, self, 4); p != e2; p += 0x10) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+        CALL(Mem_Free, FIELD(uint32_t, self, 4));
         b2 = FIELD(uint32_t, self, 4);
         FIELD(uint32_t, self, 0xc) = ((uint32_t)count << 4) + nb;
         if (b2 != 0) {

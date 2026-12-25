@@ -48,7 +48,7 @@ GAME_FN(0x54bc70, THISCALL, void *, BigObj_Ctor, (uint8_t *self)) {
         }
     }
 
-    alloc = CALL(new_54a1d0, 8);
+    alloc = CALL(Mem_Alloc, 8);
     if (alloc == 0) {
         res = 0;
     } else {

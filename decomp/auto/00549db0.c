@@ -17,7 +17,7 @@ GAME_FN(0x549db0, THISCALL, void, VecHolder_Destroy, (VecHolder *self)) {
             uint32_t count = FIELD(uint32_t, (void *)(data - 4), 0);
             uint32_t base = data - 4;
             CALL(VectorDtorIterator_5c3c2d, data, 0x10, count, AT_RefStr_Release);
-            CALL(sub_54a2d0, base);
+            CALL(Mem_Free, base);
         }
         self->owned = 0;
     }

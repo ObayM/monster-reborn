@@ -6,7 +6,7 @@ static void ReleaseStringBuffer_481040(uint32_t p)
         uint8_t *base = (uint8_t *)(p - 1);
         uint8_t c = *base;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)base);
+            CALL(Mem_Free, (uint32_t)base);
         } else {
             *base = (uint8_t)(c - 1);
         }

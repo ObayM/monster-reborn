@@ -33,7 +33,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
     CALL(SharedHandle_Release, &s);
 
     s.size = size;
-    s.data = CALL(new_54a1d0, size);
+    s.data = CALL(Mem_Alloc, size);
     s.flag = 1;
     s.prev = (uint32_t)&s;
     s.ref = (uint32_t)&s;
@@ -73,7 +73,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
                 s.type = 0x5dc8ac;
                 if (ref != 0) {
                     if (ref == (uint32_t)&s) {
-                        CALL(sub_54a2d0, s.data);
+                        CALL(Mem_Free, s.data);
                     } else {
                         uint32_t p, a, b;
                         p = s.prev;
@@ -93,7 +93,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
             s.type = 0x5dc8ac;
             if (ref != 0) {
                 if (ref == (uint32_t)&s) {
-                    CALL(sub_54a2d0, s.data);
+                    CALL(Mem_Free, s.data);
                     return 1;
                 } else {
                     uint32_t p, a, b;

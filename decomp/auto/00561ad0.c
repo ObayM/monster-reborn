@@ -139,7 +139,7 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
 
         CALL(TextImage_Init, obj);
 
-        uint32_t n1 = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t n1 = GAME_VAR(uint32_t, String_NoPosition);
         CALL(String_AssignSub, obj + 0x10, (uint32_t)(self + 0x10), 0u, n1);
 
         FIELD(uint32_t, obj, 0x20) = FIELD(uint32_t, self, 0x20);
@@ -148,7 +148,7 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         FIELD(uint32_t, obj, 0x2c) = FIELD(uint32_t, self, 0x2c);
         FIELD(uint32_t, obj, 0x30) = FIELD(uint32_t, self, 0x30);
 
-        uint32_t n2 = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t n2 = GAME_VAR(uint32_t, String_NoPosition);
         CALL(String_AssignSub, obj + 0x34, (uint32_t)(self + 0x34), 0u, n2);
 
         FIELD(uint32_t, obj, 0x44) = FIELD(uint32_t, self, 0x44);

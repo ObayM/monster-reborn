@@ -13,6 +13,6 @@ GAME_FN(0x471460, THISCALL, void, sub_471460, (uint8_t *self, uint32_t a1, uint3
             p[-1] = c - 1;
             return;
         }
-        CALL(sub_54a2d0, p - 1);
+        CALL(Mem_Free, p - 1);
     }
 }

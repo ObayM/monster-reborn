@@ -5,7 +5,7 @@ static void Release_Ref_44d250(uint32_t p) {
         uint8_t *b = (uint8_t *)(p - 1);
         uint8_t c = *b;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, b);
+            CALL(Mem_Free, b);
         } else {
             *b = (uint8_t)(c - 1);
         }
@@ -50,7 +50,7 @@ GAME_FN(0x44d250, THISCALL, uint32_t, Composite_Destroy, (uint8_t *self)) {
     CALL(Range_DestroyObjects, first, last);
 
     ptr = FIELD(uint32_t, vec, 0x04);
-    CALL(sub_54a2d0, ptr);
+    CALL(Mem_Free, ptr);
     FIELD(uint32_t, vec, 0x04) = 0;
     FIELD(uint32_t, vec, 0x08) = 0;
     FIELD(uint32_t, vec, 0x0c) = 0;

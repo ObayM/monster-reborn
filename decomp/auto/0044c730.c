@@ -10,7 +10,7 @@ static void DeckInit_helper_44c730(uint8_t *edi, uint8_t alloc_byte) {
         uint32_t old = GAME_VAR(uint32_t, 0x5f3020);
         GAME_VAR(uint32_t, 0x5f3020) = old + 1;
         if (old == 0) {
-            uint8_t *p = (uint8_t *)CALL(new_54a1d0, 0x8c);
+            uint8_t *p = (uint8_t *)CALL(Mem_Alloc, 0x8c);
             uint8_t *ecx;
             if (p != NULL) {
                 CALL(Ctor_413890, p);

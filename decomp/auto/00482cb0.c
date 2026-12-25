@@ -22,7 +22,7 @@ GAME_FN(0x482cb0, THISCALL, void, SharedRef_Release_482cb0, (SharedRef *self)) {
         uint32_t obj = self->obj;
         if (obj != 0) {
             CALL(Holder_ReleaseData, (void *)obj);
-            CALL(sub_54a2d0, obj);
+            CALL(Mem_Free, obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;

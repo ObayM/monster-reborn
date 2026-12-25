@@ -22,7 +22,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150, (uint32_t *self, uint32_t para
     c[0] = 0x5daf40;
     c[5] = (uint32_t)c;
     c[4] = (uint32_t)c;
-    buf = CALL(new_54a1d0, size);
+    buf = CALL(Mem_Alloc, size);
     c[1] = buf;
     c[2] = 1;
     c[3] = size;
@@ -35,7 +35,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150, (uint32_t *self, uint32_t para
     c[0] = 0x5daf40;
     if (c[4] != 0) {
         if (c[4] == (uint32_t)c) {
-            CALL(sub_54a2d0, c[1]);
+            CALL(Mem_Free, c[1]);
         } else {
             FIELD(uint32_t, c[4], 0x14) = c[5];
             FIELD(uint32_t, c[5], 0x10) = c[4];
@@ -50,7 +50,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150, (uint32_t *self, uint32_t para
     b[0] = 0x5db618;
     if (b[2] != 0) {
         if (b[2] == (uint32_t)b) {
-            CALL(sub_54a2d0, b[1]);
+            CALL(Mem_Free, b[1]);
         } else {
             FIELD(uint32_t, b[2], 0xc) = b[3];
             FIELD(uint32_t, b[3], 0x8) = b[2];

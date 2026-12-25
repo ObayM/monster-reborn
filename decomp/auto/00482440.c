@@ -11,7 +11,7 @@ static void DStr_Release_482440(uint32_t p) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -27,7 +27,7 @@ GAME_FN(0x482440, THISCALL, uint32_t, sub_482440, (uint32_t self, uint32_t p1, u
 
     s.a = p1 & 0xff;
     s.ptr = 0; s.len = 0; s.cap = 0;
-    CALL(String_AssignSub, &s, (uint32_t)&arg, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, &s, (uint32_t)&arg, 0, GAME_VAR(uint32_t, String_NoPosition));
     r = CALL(StringTable_Find, self, s.a, s.ptr, s.len, s.cap);
     *out = (int32_t)r;
     if (r == 0) {

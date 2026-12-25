@@ -68,7 +68,7 @@ GAME_FN(0x44c9a0, THISCALL, void, sub_44c9a0, (uint8_t *self)) {
             cur += 0x10;
         }
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+    CALL(Mem_Free, FIELD(uint32_t, self, 4));
     FIELD(uint32_t, self, 4) = 0;
     FIELD(uint32_t, self, 8) = 0;
     FIELD(uint32_t, self, 0xc) = 0;

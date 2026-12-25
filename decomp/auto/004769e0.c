@@ -32,7 +32,7 @@ GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0, (uint8_t *self))
             uint8_t *q = (uint8_t *)(p - 1);
             uint8_t c = *q;
             if (c == 0 || c == 0xff) {
-                CALL(sub_54a2d0, q);
+                CALL(Mem_Free, q);
             } else {
                 *q = (uint8_t)(c - 1);
             }
@@ -56,7 +56,7 @@ GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0, (uint8_t *self))
                 p += 8;
             }
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, self, 0x70));
+        CALL(Mem_Free, FIELD(uint32_t, self, 0x70));
         FIELD(uint32_t, self, 0x70) = 0;
         FIELD(uint32_t, self, 0x74) = 0;
         FIELD(uint32_t, self, 0x78) = 0;

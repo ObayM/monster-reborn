@@ -3,11 +3,11 @@
 /* assigns a value from FUN_0054a1d0(arg) into this->[4], releasing the old one with FUN_0054a2d0 if flagged */
 GAME_FN(0x549cf0, THISCALL, void, sub_549cf0, (uint8_t *self, uint32_t arg)) {
     uint8_t local_c[12];
-    uint32_t v = CALL(new_54a1d0, arg);
+    uint32_t v = CALL(Mem_Alloc, arg);
     int own = 1;
     if (self != local_c) {
         if (FIELD(uint32_t, self, 4) != 0 && FIELD(uint8_t, self, 8) != 0) {
-            CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+            CALL(Mem_Free, FIELD(uint32_t, self, 4));
             FIELD(uint8_t, self, 8) = 0;
         }
         FIELD(uint32_t, self, 4) = v;
@@ -15,6 +15,6 @@ GAME_FN(0x549cf0, THISCALL, void, sub_549cf0, (uint8_t *self, uint32_t arg)) {
         own = 0;
     }
     if (v != 0 && own) {
-        CALL(sub_54a2d0, v);
+        CALL(Mem_Free, v);
     }
 }

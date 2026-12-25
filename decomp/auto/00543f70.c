@@ -20,7 +20,7 @@ GAME_FN(0x543f70, THISCALL, void, Node_ResetAndDetach, (Node_543f70 *self)) {
     self->vtbl = 0x5dc8ac;
     if (next != 0) {
         if (next == (uint32_t)self) {
-            CALL(sub_54a2d0, self->field_04);
+            CALL(Mem_Free, self->field_04);
         } else {
             uint32_t prev = self->field_14;
             FIELD(uint32_t, next, 0x14) = prev;

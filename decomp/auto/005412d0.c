@@ -45,7 +45,7 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
             uint8_t *rc = (uint8_t *)s.ptr - 1;
             uint8_t c = *rc;
             if (c == 0 || c == 0xff) {
-                CALL(sub_54a2d0, rc);
+                CALL(Mem_Free, rc);
             } else {
                 *rc = (uint8_t)(c - 1);
             }
@@ -60,6 +60,6 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
     FIELD(uint32_t, param_1, 4) = 0;
     FIELD(uint32_t, param_1, 8) = 0;
     FIELD(uint32_t, param_1, 0xc) = 0;
-    CALL(String_AssignSub, param_1, 0x5f6db0, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, param_1, 0x5f6db0, 0, GAME_VAR(uint32_t, String_NoPosition));
     return param_1;
 }

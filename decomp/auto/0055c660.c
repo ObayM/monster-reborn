@@ -40,7 +40,7 @@ GAME_FN(0x55c660, THISCALL, void, sub_55c660, (uint8_t *self))
             FIELD(uint32_t, self, 0x10) = slot + 4;
 
             uint32_t block = FIELD(uint32_t, (uint8_t *)slot, 0x00);
-            CALL(sub_54a2d0, block);
+            CALL(Mem_Free, block);
 
             if (FIELD(uint32_t, self, 0x2c) == 0) {
                 FIELD(uint32_t, self, 0x04) = 0;
@@ -53,7 +53,7 @@ GAME_FN(0x55c660, THISCALL, void, sub_55c660, (uint8_t *self))
                 FIELD(uint32_t, self, 0x20) = 0;
 
                 uint32_t p24 = FIELD(uint32_t, self, 0x24);
-                CALL(sub_54a2d0, p24);
+                CALL(Mem_Free, p24);
             } else {
                 uint32_t nextSlot = FIELD(uint32_t, self, 0x10);
                 uint32_t nextBlock = FIELD(uint32_t, (uint8_t *)nextSlot, 0x00);

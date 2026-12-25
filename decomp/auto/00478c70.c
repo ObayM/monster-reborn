@@ -28,7 +28,7 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uin
             size = (uint32_t)((int32_t)((uint32_t)end - begin) >> 4);
         total = grow + size;
         alloc = ((int32_t)total < 0) ? 0 : total;
-        buf = (uint8_t *)CALL(new_54a1d0, alloc << 4);
+        buf = (uint8_t *)CALL(Mem_Alloc, alloc << 4);
         dst = buf;
         for (p = (uint8_t *)self[1]; p != pos; p += 0x10) {
             CALL(LNode_Init, dst, p);
@@ -53,7 +53,7 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uin
             for (p = (uint8_t *)self[1]; p != e; p += 0x10)
                 CALL_THIS(((uint32_t *)*(uint32_t *)p)[0], p, 0);
         }
-        CALL(sub_54a2d0, self[1]);
+        CALL(Mem_Free, self[1]);
         begin = self[1];
         self[3] = total * 0x10 + (uint32_t)buf;
         if (begin == 0) {

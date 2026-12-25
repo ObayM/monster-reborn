@@ -42,7 +42,7 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
 
     CALL(CritSec_Enter, &lock_outer);
 
-    new_node = (TreeNode *)CALL(new_54a1d0, 0x14);
+    new_node = (TreeNode *)CALL(Mem_Alloc, 0x14);
     new_node->parent = hint;
     new_node->color = 0;
     new_node->left = Tree_GetNil_4acc60();

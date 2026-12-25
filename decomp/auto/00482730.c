@@ -13,7 +13,7 @@ static void ReleaseRefHandle_482730(uint32_t p) {
         uint8_t *hdr = (uint8_t *)(p - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(p - 1));
+            CALL(Mem_Free, (uint32_t)(p - 1));
         } else {
             *hdr = (uint8_t)(c - 1);
         }

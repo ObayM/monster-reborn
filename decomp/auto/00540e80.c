@@ -10,7 +10,7 @@ GAME_FN(0x540e80, THISCALL, void, sub_540e80, (uint32_t *self)) {
         p = (char *)(self[6] - 1);
         c = *p;
         if (c == 0 || c == (char)-1) {
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
         } else {
             *p = (char)(c - 1);
         }

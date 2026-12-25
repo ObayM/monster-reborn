@@ -14,7 +14,7 @@ GAME_FN(0x55da10, THISCALL, uint32_t, sub_55da10, (uint32_t self, uint32_t arg1,
             arg2[-1] = (uint8_t)(c - 1);
             return r;
         }
-        CALL(sub_54a2d0, (uint32_t)(arg2 - 1));
+        CALL(Mem_Free, (uint32_t)(arg2 - 1));
     }
     return r;
 }

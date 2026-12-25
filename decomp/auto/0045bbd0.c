@@ -4,7 +4,7 @@
 GAME_FN(0x45bbd0, STDCALL, void, Range_CleanupEntries, (char *begin, char *end)) {
     for (; begin != end; begin += 8) {
         if (*begin != '\0') {
-            CALL(sub_54a2d0, FIELD(uint32_t, begin, 4));
+            CALL(Mem_Free, FIELD(uint32_t, begin, 4));
         }
     }
 }

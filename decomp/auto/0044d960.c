@@ -28,7 +28,7 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
         uint32_t mfn = FIELD(uint32_t, (void *)(uintptr_t)mvtbl, 4);
         CALL_THIS(mfn, member);
 
-        uint32_t alloc = CALL(new_54a1d0, 0x238u);
+        uint32_t alloc = CALL(Mem_Alloc, 0x238u);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         uint32_t built = 0;
@@ -44,7 +44,7 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
     if (GAME_VAR(uint32_t, Duel_Mode) == 3) {
         uint8_t *vec = self + 0x1328;
 
-        uint32_t alloc = CALL(new_54a1d0, 0x1c0u);
+        uint32_t alloc = CALL(Mem_Alloc, 0x1c0u);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         uint32_t obj3 = 0;

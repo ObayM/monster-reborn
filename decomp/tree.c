@@ -146,7 +146,7 @@ INLINE struct node **erase(struct tree *t, struct node **out, struct node *at, s
         COLOR(n) = BLACK;
     }
     if (destroy) CALL_THIS(FIELD(uint32_t, gone->pair[0], 0), gone->pair, 0);
-    CALL(sub_54a2d0, gone);
+    CALL(Mem_Free, gone);
     t->size--;
     *out = at;
     UNLOCK;
@@ -161,7 +161,7 @@ INLINE void erase_all(struct tree *t, struct node *n, struct node *const *nil, u
         CALL_THIS(self, t, n->right);
         left = n->left;
         if (destroy) CALL_THIS(FIELD(uint32_t, n->pair[0], 0), n->pair, 0);
-        CALL(sub_54a2d0, n);
+        CALL(Mem_Free, n);
         n = left;
     }
     UNLOCK;

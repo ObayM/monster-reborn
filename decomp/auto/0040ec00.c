@@ -27,7 +27,7 @@ GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init, (uint8_t *self, uint32_t index)
         FIELD(uint32_t, entry, 4) = 0;
     }
 
-    alloc_ptr = CALL(new_54a1d0, 0x80u);
+    alloc_ptr = CALL(Mem_Alloc, 0x80u);
     *arg_slot = alloc_ptr;
 
     if (alloc_ptr != 0) {

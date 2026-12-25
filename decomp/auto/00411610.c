@@ -76,6 +76,6 @@ GAME_FN(0x411610, THISCALL, void, RefNode_Assign, (uint32_t self, uint32_t a1, u
         CALL(SharedRef_Release_54db00, p4);
         *(uint32_t *)(uintptr_t)p4 = 0x5da448;
 
-        CALL(sub_54a2d0, edi);
+        CALL(Mem_Free, edi);
     }
 }

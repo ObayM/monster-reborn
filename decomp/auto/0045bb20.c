@@ -17,7 +17,7 @@ GAME_FN(0x45bb20, THISCALL, char *, Vec8_EraseMove, (uint32_t this_, char *dst, 
                 *s = 0;
             } else {
                 if (*d != 0) {
-                    CALL(sub_54a2d0, a);
+                    CALL(Mem_Free, a);
                 }
                 *d = *s;
                 b = FIELD(uint32_t, s, 4);
@@ -32,7 +32,7 @@ GAME_FN(0x45bb20, THISCALL, char *, Vec8_EraseMove, (uint32_t this_, char *dst, 
     tail = d;
     while (tail != end) {
         if (*tail != 0) {
-            CALL(sub_54a2d0, FIELD(uint32_t, tail, 4));
+            CALL(Mem_Free, FIELD(uint32_t, tail, 4));
         }
         tail += 8;
     }

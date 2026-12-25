@@ -4,7 +4,7 @@ static void RefDec_496ca0(uint32_t p) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -31,7 +31,7 @@ GAME_FN(0x496ca0, THISCALL, uint32_t, sub_496ca0, (uint8_t *self, uint32_t a0, u
     *(uint8_t *)&A[0] = (uint8_t)flag;
     CALL(RefString_Release, A, 0);
     r = CALL(sub_541a20, buf, P);
-    CALL(String_AssignSub, A, r, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, A, r, 0, GAME_VAR(uint32_t, String_NoPosition));
     CALL(RefString_Release, buf, 1);
     CALL(String_MakeLower, A);
 
@@ -44,7 +44,7 @@ GAME_FN(0x496ca0, THISCALL, uint32_t, sub_496ca0, (uint8_t *self, uint32_t a0, u
     if (r == 0) {
         T[0] = (uint8_t)P[0]; T[1] = 0; T[2] = 0; T[3] = 0;
         CALL(RefString_Release, T, 0);
-        CALL(String_AssignSub, T, (uint32_t)P, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, T, (uint32_t)P, 0, GAME_VAR(uint32_t, String_NoPosition));
         esi = CALL(sub_497360, self, T[0], T[1], T[2], T[3]);
         if (esi == 0) {
             CALL(Rect_SetColorAt, self, 0, 0);
@@ -57,7 +57,7 @@ GAME_FN(0x496ca0, THISCALL, uint32_t, sub_496ca0, (uint8_t *self, uint32_t a0, u
     if (FIELD(uint8_t, self, 0x58) != 0) {
         T[0] = (uint8_t)P[0]; T[1] = 0; T[2] = 0; T[3] = 0;
         CALL(RefString_Release, T, 0);
-        CALL(String_AssignSub, T, (uint32_t)P, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, T, (uint32_t)P, 0, GAME_VAR(uint32_t, String_NoPosition));
         esi = CALL(sub_497080, self, T[0], T[1], T[2], T[3]);
         if (esi == 0) {
             CALL(Rect_SetColorAt, self, 0, 0);

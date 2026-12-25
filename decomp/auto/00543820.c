@@ -70,7 +70,7 @@ GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine, (ReadLineCtx_543820 *self
         count++;
     }
 
-    uint32_t alloc = CALL(new_54a1d0, count + 1);
+    uint32_t alloc = CALL(Mem_Alloc, count + 1);
     uint32_t src = self->ptr - count;
     ReadLine_CopyForward_543820(alloc, src, count);
     *(uint8_t *)(uintptr_t)(alloc + count) = 0;
@@ -123,7 +123,7 @@ do_copy:
     }
 
 cleanup:
-    CALL(sub_54a2d0, alloc);
+    CALL(Mem_Free, alloc);
     self->ptr = self->ptr + 2;
     return 0;
 }

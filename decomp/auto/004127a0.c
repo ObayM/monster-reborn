@@ -35,5 +35,5 @@ GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find, (uint8_t *self, const char *s
             p = found + 1;
         }
     }
-    return GAME_VAR(uint32_t, 0x5da354);
+    return GAME_VAR(uint32_t, String_NoPosition);
 }

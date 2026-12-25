@@ -40,7 +40,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, GameResource_Init, (uint8_t *self))
     GAME_VAR(uint32_t, 0x5f2ff0) = old + 1;
 
     if (old == 0) {
-        r1 = CALL(new_54a1d0, 0x8c);
+        r1 = CALL(Mem_Alloc, 0x8c);
         *(uint32_t *)(gf + 0x14) = r1;
         ptr1 = 0;
         if (r1 != 0) {
@@ -51,7 +51,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, GameResource_Init, (uint8_t *self))
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = ptr1;
 
-        r2 = CALL(new_54a1d0, 0x8c);
+        r2 = CALL(Mem_Alloc, 0x8c);
         *(uint32_t *)(gf + 0x14) = r2;
         ptr2 = 0;
         if (r2 != 0) {

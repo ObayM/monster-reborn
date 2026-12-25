@@ -26,7 +26,7 @@ GAME_FN(0x481ef0, THISCALL, void, RegKeyList_Clear, (uint8_t *self)) {
         CALL_THIS(vt[0], edi, 0);
         edi += 0x10;
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x14));
+    CALL(Mem_Free, FIELD(uint32_t, self, 0x14));
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;
@@ -35,7 +35,7 @@ GAME_FN(0x481ef0, THISCALL, void, RegKeyList_Clear, (uint8_t *self)) {
         if (s != 0) {
             uint8_t c = s[-1];
             if (c == 0 || c == 0xff) {
-                CALL(sub_54a2d0, (uint32_t)(s - 1));
+                CALL(Mem_Free, (uint32_t)(s - 1));
             } else {
                 s[-1] = (uint8_t)(c - 1);
             }

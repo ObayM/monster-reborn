@@ -124,7 +124,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
     } else if (last == NULL) {
         uint32_t len = FIELD(uint32_t, selfp, 8);
         uint32_t nl;
-        if (GAME_VAR(uint32_t, 0x5da354) - len <= 1) {
+        if (GAME_VAR(uint32_t, String_NoPosition) - len <= 1) {
             CALL(Xlen_5c1ad6);
         }
         nl = FIELD(uint32_t, selfp, 8) + 1;

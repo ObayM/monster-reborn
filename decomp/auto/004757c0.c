@@ -46,7 +46,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         }
         FIELD(uint32_t, fr, 0x68) = mapped;
 
-        alloc = CALL(new_54a1d0, 0xfec);
+        alloc = CALL(Mem_Alloc, 0xfec);
         obj = (uint8_t *)alloc;
         FIELD(uint32_t, fr, 0x14) = alloc;
 
@@ -105,7 +105,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
             if (eax2 != 0) {
                 chosen = eax2;
             } else {
-                chosen = 0x5da40c;
+                chosen = String_Empty;
             }
         }
         FIELD(uint32_t, fr, 0x70) = chosen;
@@ -156,7 +156,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
             n = 3;
         }
 
-        alloc = CALL(new_54a1d0, 0x1c0);
+        alloc = CALL(Mem_Alloc, 0x1c0);
         FIELD(uint32_t, fr, 0x68) = alloc;
 
         if (alloc != 0) {
@@ -178,7 +178,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         uint32_t edi = 0;
         uint32_t p;
 
-        alloc = CALL(new_54a1d0, 0x670);
+        alloc = CALL(Mem_Alloc, 0x670);
         FIELD(uint32_t, fr, 0x68) = alloc;
 
         if (alloc != 0) {
@@ -205,14 +205,14 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         uint32_t p;
 
         if (selector == 9) {
-            alloc = CALL(new_54a1d0, 0x288);
+            alloc = CALL(Mem_Alloc, 0x288);
             FIELD(uint32_t, fr, 0x68) = alloc;
             if (alloc != 0) {
                 edi = CALL(UiObject_Init, (uint8_t *)alloc,
                                 1, GAME_VAR(uint32_t, 0x5f33e0), arg2, arg3);
             }
         } else {
-            alloc = CALL(new_54a1d0, 0x1c0);
+            alloc = CALL(Mem_Alloc, 0x1c0);
             FIELD(uint32_t, fr, 0x68) = alloc;
             if (alloc != 0) {
                 edi = CALL(sub_473da0, (uint8_t *)alloc,
@@ -244,7 +244,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         uint32_t ctor = 0;
         uint32_t p;
 
-        alloc = CALL(new_54a1d0, 0x1c0);
+        alloc = CALL(Mem_Alloc, 0x1c0);
         FIELD(uint32_t, fr, 0x68) = alloc;
 
         if (alloc != 0) {

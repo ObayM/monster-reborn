@@ -32,7 +32,7 @@ GAME_FN(0x40fc20, THISCALL, void, Obj_Dtor_40fc20, (uint32_t *self)) {
         CALL_THIS(*(uint32_t *)vtbl, p, 0);
         p = (uint32_t *)((uint8_t *)p + 0x10);
     }
-    CALL(sub_54a2d0, *(uint32_t *)(base + 4));
+    CALL(Mem_Free, *(uint32_t *)(base + 4));
     *(uint32_t *)(base + 4) = 0;
     *(uint32_t *)(base + 8) = 0;
     *(uint32_t *)(base + 0xc) = 0;

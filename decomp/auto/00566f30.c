@@ -43,7 +43,7 @@ GAME_FN(0x566f30, STDCALL, uint8_t, WndClass_IsStandard, (uint32_t a1, uint8_t *
     if (p != 0) {
         uint8_t b = p[-1];
         if (b == 0 || b == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             p[-1] = (uint8_t)(b - 1);
         }

@@ -9,7 +9,7 @@ GAME_FN(0x54a000, THISCALL, uint32_t, Lzss_Decompress, (uint8_t *self, uint8_t *
         return 1;
     }
     if ((uint8_t)flag != 0) {
-        *pdst = (uint8_t *)CALL(new_54a1d0, size);
+        *pdst = (uint8_t *)CALL(Mem_Alloc, size);
     }
     dst = *pdst;
     for (k = 0; k < 0x404; k++) {

@@ -11,7 +11,7 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject, (void *self, int32_t para
     if (existing != 0)
         return existing;
 
-    char *obj = (char *)CALL(new_54a1d0, 0xe0);
+    char *obj = (char *)CALL(Mem_Alloc, 0xe0);
     if (obj != 0) {
         CALL(sub_45cf80, obj, 1);
         CALL(Node477760_Init, obj + 0x10, 0, 0);

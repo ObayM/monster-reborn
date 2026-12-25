@@ -6,10 +6,10 @@ GAME_FN(0x4941c0, THISCALL, void, Vector_FreeEntries, (uint8_t *self)) {
     uint8_t *cur;
     for (cur = FIELD(uint8_t *, self, 4); cur != end; cur += 8) {
         if (*cur != 0) {
-            CALL(sub_54a2d0, FIELD(uint32_t, cur, 4));
+            CALL(Mem_Free, FIELD(uint32_t, cur, 4));
         }
     }
-    CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
+    CALL(Mem_Free, FIELD(uint32_t, self, 4));
     FIELD(uint32_t, self, 4) = 0;
     FIELD(uint32_t, self, 8) = 0;
     FIELD(uint32_t, self, 0xc) = 0;

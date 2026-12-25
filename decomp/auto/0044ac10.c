@@ -26,11 +26,11 @@ GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr 
     local.len = 0;
     local.cap = 0;
 
-    CALL(String_AssignSub, &local, src, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, &local, src, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     while (suffix[suflen] != '\0') suflen++;
 
-    if ((uint32_t)(GAME_VAR(uint32_t, 0x5da354) - (uint32_t)local.len) <= suflen) {
+    if ((uint32_t)(GAME_VAR(uint32_t, String_NoPosition) - (uint32_t)local.len) <= suflen) {
         CALL(Xlen_5c1ad6);
     }
 
@@ -45,7 +45,7 @@ GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr 
 
     handle = (int32_t)CALL(sub_483460, (void *)GAME_VAR(uint32_t, 0x5f33fc), &local);
     if (handle == 0) {
-        CALL(String_AssignSub, self + 0x78, src, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, self + 0x78, src, 0, GAME_VAR(uint32_t, String_NoPosition));
         CALL_FAST(AT_sub_44ab40, (void *)GAME_VAR(uint32_t, 0x5f3248), 0, &local);
     }
 
@@ -53,7 +53,7 @@ GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr 
         uint8_t *p = (uint8_t *)local.data;
         uint8_t ref = *(p - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(p - 1));
+            CALL(Mem_Free, (uint32_t)(p - 1));
         } else {
             *(p - 1) = (uint8_t)(ref - 1);
         }

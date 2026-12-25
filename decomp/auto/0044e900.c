@@ -15,7 +15,7 @@ static uint32_t strlen_44e900(const char *s) {
 }
 
 static char *StrAt_44e900(Str_44e900 *s, uint32_t i) {
-    if (s->len < i || s->ptr == 0) return (char *)0x5da40c;
+    if (s->len < i || s->ptr == 0) return (char *)String_Empty;
     CALL(sub_44ee30, s);
     return s->ptr + i;
 }

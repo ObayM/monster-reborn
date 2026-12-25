@@ -15,13 +15,13 @@ GAME_FN(0x4010f0, THISCALL, void, Object_Destruct_4010f0, (uint8_t *self)) {
     if (p != 0) {
         q = FIELD(uint32_t, (uint32_t *)p, 0x30);
         if (q != 0) {
-            CALL(sub_54a2d0, q);
+            CALL(Mem_Free, q);
             p = FIELD(uint32_t, self, 0x254);
             FIELD(uint32_t, (uint32_t *)p, 0x30) = 0;
         }
         p = FIELD(uint32_t, self, 0x254);
         if (p != 0) {
-            CALL(sub_54a2d0, p);
+            CALL(Mem_Free, p);
             FIELD(uint32_t, self, 0x254) = 0;
         }
     }

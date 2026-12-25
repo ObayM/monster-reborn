@@ -35,7 +35,7 @@ GAME_FN(0x44a830, THISCALL, uint32_t, ParseCtx_Run,
     tmp[1] = 0;
     tmp[2] = 0;
     tmp[3] = 0;
-    CALL(String_AssignSub, tmp, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, tmp, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, String_NoPosition));
 
     ret = CALL(Ref_AssignAndRelease, esi, tmp[0], tmp[1], tmp[2], tmp[3]);
     CALL(Buffer_Reset, esi);
@@ -44,7 +44,7 @@ GAME_FN(0x44a830, THISCALL, uint32_t, ParseCtx_Run,
         uint8_t *p = (uint8_t *)ref;
         uint8_t v = p[-1];
         if (v == 0 || v == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             p[-1] = (uint8_t)(v - 1);
         }

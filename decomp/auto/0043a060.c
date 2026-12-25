@@ -115,7 +115,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     CALL(String_AppendN, (uint32_t)str28, 0x5eb55c, txt_len);
 
     uint32_t src_field = *(uint32_t *)(str28 + 4);
-    if (src_field == 0) src_field = 0x5da40c;
+    if (src_field == 0) src_field = String_Empty;
     uint32_t ret48 = CALL(String_Construct, (uint32_t)str48, src_field, (uint32_t)arg1slot);
     uint32_t ret38b = CALL(String_Construct, (uint32_t)str38, STR(0x5eb5e0, "Mege/y/"), (uint32_t)arg2slot);
 
@@ -198,7 +198,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
         uint32_t val = CALL(sub_43ab40, o, idx);
         *slot10 = val;
 
-        uint32_t alloc = CALL(new_54a1d0, 0xb8);
+        uint32_t alloc = CALL(Mem_Alloc, 0xb8);
         *slot24 = alloc;
 
         uint32_t obj;

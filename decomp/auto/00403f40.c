@@ -11,7 +11,7 @@ GAME_FN(0x403f40, THISCALL, uint32_t, String_AssignSub, (uint32_t self, uint32_t
 
     if (self == str) {
         uint32_t end, tail, k, p, nl;
-        uint32_t lim = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t lim = GAME_VAR(uint32_t, String_NoPosition);
         end = cnt + pos;
         if (FIELD(uint32_t, self, 8) < end) {
             CALL(Xran_5c1d02);
@@ -46,13 +46,13 @@ GAME_FN(0x403f40, THISCALL, uint32_t, String_AssignSub, (uint32_t self, uint32_t
     if (cnt != 0 && cnt == FIELD(uint32_t, str, 8)) {
         uint32_t sp = FIELD(uint32_t, str, 4);
         uint32_t tp;
-        if (sp == 0) sp = 0x5da40c;
+        if (sp == 0) sp = String_Empty;
         if (FIELD(uint8_t, sp, (uint32_t)-1) < 0xfe) {
             tp = FIELD(uint32_t, self, 4);
             if (tp != 0) {
                 uint8_t c = FIELD(uint8_t, tp, (uint32_t)-1);
                 if (c == 0 || c == 0xff) {
-                    CALL(sub_54a2d0, tp - 1);
+                    CALL(Mem_Free, tp - 1);
                 } else {
                     FIELD(uint8_t, tp, (uint32_t)-1) = (uint8_t)(c - 1);
                 }
@@ -61,7 +61,7 @@ GAME_FN(0x403f40, THISCALL, uint32_t, String_AssignSub, (uint32_t self, uint32_t
             FIELD(uint32_t, self, 8) = 0;
             FIELD(uint32_t, self, 0xc) = 0;
             sp = FIELD(uint32_t, str, 4);
-            if (sp == 0) sp = 0x5da40c;
+            if (sp == 0) sp = String_Empty;
             FIELD(uint32_t, self, 4) = sp;
             FIELD(uint32_t, self, 8) = FIELD(uint32_t, str, 8);
             FIELD(uint32_t, self, 0xc) = FIELD(uint32_t, str, 0xc);
@@ -101,7 +101,7 @@ GAME_FN(0x403f40, THISCALL, uint32_t, String_AssignSub, (uint32_t self, uint32_t
     {
         uint32_t sp = FIELD(uint32_t, str, 4);
         uint32_t dp, i;
-        if (sp == 0) sp = 0x5da40c;
+        if (sp == 0) sp = String_Empty;
         sp += pos;
         dp = FIELD(uint32_t, self, 4);
         for (i = 0; i < cnt; i++) {

@@ -21,7 +21,7 @@ GAME_FN(0x43d090, THISCALL, uint32_t *, sub_43d090, (uint32_t *self)) {
         uint8_t *empty2 = (uint8_t *)guest_frame() + 0x13;
         uint8_t emptyByte = ORIG_STACK(uint8_t, 0x12);
 
-        obj = (uint32_t *)CALL(new_54a1d0, 0x8c);
+        obj = (uint32_t *)CALL(Mem_Alloc, 0x8c);
         if (obj != NULL) {
             CALL(sub_417f80, obj);
             CALL(sub_44c710, (uint8_t *)obj + 0x5c);

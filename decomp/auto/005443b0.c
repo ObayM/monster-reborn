@@ -25,7 +25,7 @@ GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar,
     LocalStr_5443b0 local;
     Str16_5443b0 *s = &local.str;
     Str16_5443b0 *out = (Str16_5443b0 *)param1;
-    uint32_t npos = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t npos = GAME_VAR(uint32_t, String_NoPosition);
     uint8_t first = *param2;
 
     s->first = first;
@@ -36,7 +36,7 @@ GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar,
 
     CALL(String_AssignSub, s, param2, 0, npos);
 
-    uint32_t max_len = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t max_len = GAME_VAR(uint32_t, String_NoPosition);
     if ((uint32_t)(max_len - s->len) <= 1)
         CALL(Xlen_5c1ad6);
 
@@ -57,14 +57,14 @@ GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar,
     out->len = 0;
     out->cap = 0;
 
-    CALL(String_AssignSub, out, s, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, s, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     uint32_t data = s->data;
     if (data != 0) {
         uint8_t *ref = (uint8_t *)(data - 1);
         uint8_t value = *ref;
         if (value == 0 || value == 0xff) {
-            CALL(sub_54a2d0, ref);
+            CALL(Mem_Free, ref);
         } else {
             *ref = (uint8_t)(value - 1);
         }

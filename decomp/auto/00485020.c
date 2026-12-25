@@ -53,7 +53,7 @@ GAME_FN(0x485020, THISCALL, void, sub_485020, (uint32_t *self)) {
         esi = 0;
     }
     CALL_THIS(AT_Array_DestroyRange, (uint32_t)esi, esi[1], esi[2]);
-    CALL(sub_54a2d0, esi[1]);
+    CALL(Mem_Free, esi[1]);
     esi[1] = 0;
     esi[2] = 0;
     esi[3] = 0;

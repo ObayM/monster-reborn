@@ -19,7 +19,7 @@ GAME_FN(0x464e20, THISCALL, void, sub_464e20, (uint8_t *self, uint32_t idx, uint
     uint32_t *n;
     uint8_t *obj;
 
-    n = (uint32_t *)CALL(new_54a1d0, 0xc);
+    n = (uint32_t *)CALL(Mem_Alloc, 0xc);
     if (n) {
         n[0] = a;
         n[1] = b;
@@ -40,7 +40,7 @@ GAME_FN(0x464e20, THISCALL, void, sub_464e20, (uint8_t *self, uint32_t idx, uint
     l1->vtbl = 0x5db830u;
     CALL(SharedRef_Release_54db00, l1);
 
-    n = (uint32_t *)CALL(new_54a1d0, 0xc);
+    n = (uint32_t *)CALL(Mem_Alloc, 0xc);
     if (n) {
         n[0] = a;
         n[1] = b;
@@ -62,7 +62,7 @@ GAME_FN(0x464e20, THISCALL, void, sub_464e20, (uint8_t *self, uint32_t idx, uint
     l2->vtbl = 0x5db830u;
     if (next) {
         if (next == l2) {
-            CALL(sub_54a2d0, l2->node);
+            CALL(Mem_Free, l2->node);
             return;
         }
         next->prev = l2->prev;

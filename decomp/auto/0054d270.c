@@ -20,7 +20,7 @@ GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc, (WideStr54d270 *self, uint3
     if ((int32_t)count < 0) {
         count = 0;
     }
-    uint32_t buf = CALL(new_54a1d0, count * 2);
+    uint32_t buf = CALL(Mem_Alloc, count * 2);
 
     uint32_t oldlen = self->len;
     uint32_t n = oldlen;
@@ -44,7 +44,7 @@ GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc, (WideStr54d270 *self, uint3
     if (oldptr != 0) {
         uint8_t ref = *(uint8_t *)(uintptr_t)(oldptr - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, oldptr - 2);
+            CALL(Mem_Free, oldptr - 2);
         } else {
             *(uint8_t *)(uintptr_t)(oldptr - 1) = (uint8_t)(ref - 1);
         }

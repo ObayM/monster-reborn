@@ -21,7 +21,7 @@ GAME_FN(0x495fc0, THISCALL, uint32_t, TreeNode_DestroyRecursive, (void *self, Tr
 
             CALL(TreeNode_DestroyRecursive, (uint32_t)self, (uint32_t)current->child);
             next = current->next;
-            CALL(sub_54a2d0, (uint32_t)current);
+            CALL(Mem_Free, (uint32_t)current);
             node = next;
         } while (node != (TreeNode *)GAME_VAR(uint32_t, 0x5f3514));
     }

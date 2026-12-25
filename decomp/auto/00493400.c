@@ -2,7 +2,7 @@
 
 /* allocates a 0x40-byte object, installs its vtables and returns a pointer to its embedded subobject */
 GAME_FN(0x493400, CDECLCALL, uint32_t, AllocObject_493400, (void)) {
-    uint32_t obj = CALL(new_54a1d0, 0x40);
+    uint32_t obj = CALL(Mem_Alloc, 0x40);
     if (obj == 0) {
         return 0;
     }

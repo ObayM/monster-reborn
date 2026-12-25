@@ -39,7 +39,7 @@ GAME_FN(0x45a310, THISCALL, int32_t, sub_45a310, (uint8_t *self, uint32_t *rect)
         return (int32_t)r;
     }
     for (;;) {
-        uint32_t lim = GAME_VAR(uint32_t, 0x5da354);
+        uint32_t lim = GAME_VAR(uint32_t, String_NoPosition);
         n = 0;
         while (((char *)loc)[n] != 0) n++;
         if (!(lim - S.len > n)) CALL(Xlen_5c1ad6);
@@ -65,7 +65,7 @@ GAME_FN(0x45a310, THISCALL, int32_t, sub_45a310, (uint8_t *self, uint32_t *rect)
 
     edi = self + 0x7c;
     CALL(sub_544940, T);
-    p = S.ptr ? (uint32_t)S.ptr : 0x5da40c;
+    p = S.ptr ? (uint32_t)S.ptr : String_Empty;
     CALL(sub_45aab0, self, T, edi, p);
     esi = FIELD(int32_t, edi, 0x20);
     CALL(sub_544b20, T, esi);
@@ -89,7 +89,7 @@ GAME_FN(0x45a310, THISCALL, int32_t, sub_45a310, (uint8_t *self, uint32_t *rect)
                         q = S.ptr;
                     }
                 } else {
-                    q = (char *)0x5da40c;
+                    q = (char *)String_Empty;
                 }
                 FIELD(int32_t, self, 0x37c) = (int32_t)*q;
             }
@@ -101,7 +101,7 @@ GAME_FN(0x45a310, THISCALL, int32_t, sub_45a310, (uint8_t *self, uint32_t *rect)
                 if (c != 0 && c != 0xff) {
                     q[-1] = (char)(c - 1);
                 } else {
-                    CALL(sub_54a2d0, q - 1);
+                    CALL(Mem_Free, q - 1);
                 }
             }
             return esi;
@@ -117,7 +117,7 @@ GAME_FN(0x45a310, THISCALL, int32_t, sub_45a310, (uint8_t *self, uint32_t *rect)
             q[-1] = (char)(c - 1);
             return 3;
         }
-        CALL(sub_54a2d0, q - 1);
+        CALL(Mem_Free, q - 1);
     }
     return 3;
 }

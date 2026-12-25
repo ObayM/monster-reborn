@@ -145,7 +145,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             uint32_t src = FIELD(uint32_t, self, 0xf8);
             uint32_t len;
             if (src == 0) {
-                src = 0x5da40c;
+                src = String_Empty;
             }
             len = StrLen_4207d0((const uint8_t *)(uint32_t)src);
             CALL(String_AssignN, (uint32_t)(self + 0xa8), src, len);
@@ -332,7 +332,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         if (FIELD(uint32_t, self, 0xd4) == 0) {
             uint32_t ptr = FIELD(uint32_t, self, 0xc0);
             if (ptr == 0) {
-                ptr = 0x5da40c;
+                ptr = String_Empty;
             }
             ret = CALL(sub_4437f0, GAME_VAR(uint32_t, 0x5f3234),
                             ptr, FIELD(uint32_t, self, 0xb8));
@@ -346,7 +346,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         else {
             uint32_t ptr = FIELD(uint32_t, self, 0xac);
             if (ptr == 0) {
-                ptr = 0x5da40c;
+                ptr = String_Empty;
             }
             ret = CALL(sub_443790, GAME_VAR(uint32_t, 0x5f3234),
                             ptr, FIELD(uint32_t, self, 0xb8));
@@ -393,7 +393,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     if ((int32_t)FIELD(uint32_t, g, 0x2c) == (int32_t)count) {
                         uint32_t obj;
                         CALL(SharedRef_Init_422140, (uint32_t)(g + 0x48), 0, 0);
-                        obj = CALL(new_54a1d0, 0xf0);
+                        obj = CALL(Mem_Alloc, 0xf0);
                         FIELD(uint32_t, g, 0x10) = obj;
                         if (obj != 0) {
                             *(uint32_t *)obj = 0;
@@ -435,7 +435,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                             }
                             existing = *(uint32_t *)(entry + 8);
                             if (existing == 0) {
-                                existing = 0x5da40c;
+                                existing = String_Empty;
                             }
                             if (StrDiff_4207d0((const uint8_t *)(uint32_t)existing, strbuf) != 0) {
                                 uint32_t len = StrLen_4207d0(strbuf);
@@ -574,7 +574,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     uint32_t val;
                     uint32_t ret;
                     if (ptr == 0) {
-                        ptr = 0x5da40c;
+                        ptr = String_Empty;
                     }
                     begin = FIELD(uint32_t, self, 0xbfc);
                     eptr = *(uint32_t *)(begin + ((uint32_t)d0 << 4) + 4);
@@ -618,7 +618,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
         case 2: {
             uint32_t len_orig = FIELD(uint32_t, self, 0xb0);
-            uint32_t maxlen = GAME_VAR(uint32_t, 0x5da354);
+            uint32_t maxlen = GAME_VAR(uint32_t, String_NoPosition);
             uint32_t ebx = len_orig;
             if (maxlen < ebx) {
                 ebx = maxlen;
@@ -658,7 +658,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 if (ebx != 0 && ebx == len_orig) {
                     srcptr = FIELD(uint32_t, self, 0xac);
                     if (srcptr == 0) {
-                        srcptr = 0x5da40c;
+                        srcptr = String_Empty;
                     }
                     if (*(uint8_t *)(srcptr - 1) < 0xfe) {
                         optimized = 1;
@@ -670,7 +670,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     CALL(RefString_Release, (uint32_t)0x5f3260, 1);
                     ptr = FIELD(uint32_t, self, 0xac);
                     if (ptr == 0) {
-                        ptr = 0x5da40c;
+                        ptr = String_Empty;
                     }
                     GAME_VAR(uint32_t, 0x5f3264) = ptr;
                     GAME_VAR(uint32_t, 0x5f3268) = FIELD(uint32_t, self, 0xb0);
@@ -682,7 +682,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                         uint32_t src = FIELD(uint32_t, self, 0xac);
                         uint32_t dst = GAME_VAR(uint32_t, 0x5f3264);
                         if (src == 0) {
-                            src = 0x5da40c;
+                            src = String_Empty;
                         }
                         CopyBytes_4207d0(dst, src, ebx);
                         GAME_VAR(uint32_t, 0x5f3268) = ebx;
@@ -696,7 +696,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
             {
                 uint32_t len2 = FIELD(uint32_t, g, 0x38);
-                uint32_t max2 = GAME_VAR(uint32_t, 0x5da354);
+                uint32_t max2 = GAME_VAR(uint32_t, String_NoPosition);
                 uint32_t ebx2 = len2;
                 int optimized2 = 0;
                 uint32_t srcptr = 0;
@@ -706,7 +706,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 if (ebx2 != 0 && ebx2 == len2) {
                     srcptr = FIELD(uint32_t, g, 0x34);
                     if (srcptr == 0) {
-                        srcptr = 0x5da40c;
+                        srcptr = String_Empty;
                     }
                     if (*(uint8_t *)(srcptr - 1) < 0xfe) {
                         optimized2 = 1;
@@ -718,7 +718,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     CALL(RefString_Release, (uint32_t)0x5f3270, 1);
                     ptr = FIELD(uint32_t, g, 0x34);
                     if (ptr == 0) {
-                        ptr = 0x5da40c;
+                        ptr = String_Empty;
                     }
                     GAME_VAR(uint32_t, 0x5f3274) = ptr;
                     GAME_VAR(uint32_t, 0x5f3278) = FIELD(uint32_t, g, 0x38);
@@ -730,7 +730,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                         uint32_t src = FIELD(uint32_t, g, 0x34);
                         uint32_t dst = GAME_VAR(uint32_t, 0x5f3274);
                         if (src == 0) {
-                            src = 0x5da40c;
+                            src = String_Empty;
                         }
                         CopyBytes_4207d0(dst, src, ebx2);
                         GAME_VAR(uint32_t, 0x5f3278) = ebx2;
@@ -744,7 +744,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 if (p != 0) {
                     uint8_t ref = *(uint8_t *)(p - 1);
                     if (ref == 0 || ref == 0xff) {
-                        CALL(sub_54a2d0, p - 1);
+                        CALL(Mem_Free, p - 1);
                     }
                     else {
                         *(uint8_t *)(p - 1) = (uint8_t)(ref - 1);

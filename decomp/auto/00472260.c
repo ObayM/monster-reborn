@@ -25,7 +25,7 @@ GAME_FN(0x472260, THISCALL, void, sub_472260, (uint32_t self, uint32_t param_2, 
 
             FIELD(uint8_t, q, 0) = *(uint8_t *)p;
             CALL(RefString_Release, (uint32_t)q, 0);
-            CALL(String_AssignSub, (uint32_t)q, p, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AssignSub, (uint32_t)q, p, 0, GAME_VAR(uint32_t, String_NoPosition));
             CALL(sub_471460, self,
                       FIELD(uint32_t, q, 0),
                       FIELD(uint32_t, q, 4),

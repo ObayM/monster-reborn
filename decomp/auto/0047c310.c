@@ -26,7 +26,7 @@ GAME_FN(0x47c310, THISCALL, uint32_t *, sub_47c310, (uint32_t *self)) {
     GAME_VAR(uint32_t, 0x5f33e8) = oldcnt + 1;
 
     if (oldcnt == 0) {
-        p = (uint32_t *)CALL(new_54a1d0, 0x8c);
+        p = (uint32_t *)CALL(Mem_Alloc, 0x8c);
         if (p != NULL) {
             CALL(sub_417f80, p);
             CALL(sub_44c710, (uint8_t *)p + 0x5c);

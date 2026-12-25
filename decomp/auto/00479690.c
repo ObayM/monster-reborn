@@ -12,7 +12,7 @@ GAME_FN(0x479690, THISCALL, ResourceRef *, ResourceRef_Transfer, (ResourceRef *s
     if (self != other) {
         if (self->value != other->value) {
             if (self->flag != 0) {
-                CALL(sub_54a2d0, self->value);
+                CALL(Mem_Free, self->value);
             }
             self->flag = other->flag;
             other->flag = 0;

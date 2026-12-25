@@ -62,7 +62,7 @@ GAME_FN(0x448400, THISCALL, uint32_t, sub_448400, (uint8_t *self)) {
     CALL(RefString_Release, self + 0x288, 1);
 
     v = FIELD(uint32_t, self, 0x278);
-    CALL(sub_54a2d0, v);
+    CALL(Mem_Free, v);
     FIELD(uint32_t, self, 0x278) = 0;
     FIELD(uint32_t, self, 0x27c) = 0;
     FIELD(uint32_t, self, 0x280) = 0;

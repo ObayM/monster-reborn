@@ -9,7 +9,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
     (void)nil;
 
     CALL(CritSec_Enter, lk);
-    node = (uint32_t *)CALL(new_54a1d0, 0x14);
+    node = (uint32_t *)CALL(Mem_Alloc, 0x14);
     node[1] = (uint32_t)y;
     node[4] = 0;
     node[0] = GAME_VAR(uint32_t, 0x5f2fc0);

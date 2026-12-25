@@ -60,7 +60,7 @@ GAME_FN(0x465610, THISCALL, void, sub_465610, (uint32_t self, int32_t a2, uint32
     if (FIELD(uint32_t, list, 4) != 0) {
         uint32_t n = (uint32_t)((int)(FIELD(uint32_t, list, 8) - FIELD(uint32_t, list, 4)) >> 4);
         if (n > 1) {
-            uint32_t p = CALL(new_54a1d0, n * 12);
+            uint32_t p = CALL(Mem_Alloc, n * 12);
             if (p != 0) {
                 CALL(ArrayForEach_477e40, p, 0xc, n, 0x465c20);
             } else {
@@ -195,6 +195,6 @@ GAME_FN(0x465610, THISCALL, void, sub_465610, (uint32_t self, int32_t a2, uint32
     FIELD(uint32_t, self, 0x100 + a2 * 4) = a3;
     o1.vtbl = 0x5db838;
     if (o1.ptr != 0 && o1.flag != 0) {
-        CALL(sub_54a2d0, o1.ptr);
+        CALL(Mem_Free, o1.ptr);
     }
 }

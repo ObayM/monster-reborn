@@ -16,7 +16,7 @@ static void ReleaseSharedChar_54c1f0(uint32_t ptr) {
         uint8_t *hdr = (uint8_t *)(uintptr_t)(ptr - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(uintptr_t)hdr);
+            CALL(Mem_Free, (uint32_t)(uintptr_t)hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -51,7 +51,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     CALL(String_AssignN, &B, param_2, nameLen);
 
     uint32_t normalized = CALL(Path_Normalize, &C, &B);
-    CALL(String_AssignSub, &A, normalized, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, &A, normalized, 0, GAME_VAR(uint32_t, String_NoPosition));
     CALL(RefString_Release, &C, 1);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
@@ -60,7 +60,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
 
     uint32_t srcPtr = A.ptr;
     if (srcPtr == 0) {
-        srcPtr = 0x5da40c;
+        srcPtr = String_Empty;
     }
     WIN32(lstrcpyA, charBuf, (const char *)(uintptr_t)srcPtr);
 

@@ -10,12 +10,12 @@ GAME_FN(0x54d760, CDECLCALL, uint32_t, sub_54d760, (void)) {
     }
     kind = CALL(sub_4946e0);
     if (kind == 2) {
-        mem = CALL(new_54a1d0, 0xc);
+        mem = CALL(Mem_Alloc, 0xc);
         if (mem != 0) {
             return CALL(OwnerHolder_Ctor, mem);
         }
     } else if (kind == 3) {
-        mem = CALL(new_54a1d0, 0x80);
+        mem = CALL(Mem_Alloc, 0x80);
         if (mem != 0) {
             return CALL(sub_4a9cc0, mem);
         }

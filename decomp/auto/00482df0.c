@@ -96,7 +96,7 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos
         newcap = (int32_t)len + oldlen;
         alloc = newcap;
         if (alloc < 0) alloc = 0;
-        mem = (SVElem *)CALL(new_54a1d0, (uint32_t)alloc << 4);
+        mem = (SVElem *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
         d = mem;
         for (s = self->begin; s != pos; s++) {
             CALL(ShRef_CopyConstruct, d, s);
@@ -115,7 +115,7 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos
         for (s = self->begin; s != e; s++) {
             CALL_THIS(((uint32_t *)s->vtbl)[0], s, 0);
         }
-        CALL(sub_54a2d0, self->begin);
+        CALL(Mem_Free, self->begin);
         {
             SVElem *ob = self->begin;
             self->cap = (SVElem *)((char *)mem + (uint32_t)newcap * 16);

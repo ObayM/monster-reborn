@@ -25,7 +25,7 @@ GAME_FN(0x410320, THISCALL, uint32_t, sub_410320, (uint8_t *self)) {
                 FIELD(uint32_t, edi, 0x04) = STR(0x5da670, " 'A");
                 CALL(SharedRef_Release_54db00, edi + 0x04);
                 FIELD(uint32_t, edi, 0x04) = 0x5da448;
-                CALL(sub_54a2d0, edi);
+                CALL(Mem_Free, edi);
             }
         } else {
             prev = (uint8_t *)FIELD(uint32_t, esi, 0x0c);

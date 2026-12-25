@@ -24,7 +24,7 @@ GAME_FN(0x477960, THISCALL, Vec16 *, Vec16_Copy, (Vec16 *self, Vec16 *src)) {
     if (n < 0) {
         n = 0;
     }
-    dst = (uint8_t *)CALL(new_54a1d0, (uint32_t)(n << 4));
+    dst = (uint8_t *)CALL(Mem_Alloc, (uint32_t)(n << 4));
     self->first = dst;
     e = src->last;
     p = src->first;

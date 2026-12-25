@@ -5,7 +5,7 @@ GAME_FN(0x549d50, THISCALL, uint32_t, Obj_Destroy_549d50, (uint8_t *self)) {
     uint32_t eax = FIELD(uint32_t, self, 0x4);
     FIELD(uint32_t, self, 0x0) = 0x5dbd20;
     if (eax != 0 && FIELD(uint8_t, self, 0x8) != 0) {
-        eax = CALL(sub_54a2d0, eax);
+        eax = CALL(Mem_Free, eax);
         FIELD(uint8_t, self, 0x8) = 0;
     }
     FIELD(uint32_t, self, 0x4) = 0;

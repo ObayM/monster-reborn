@@ -8,7 +8,7 @@ GAME_FN(0x473000, THISCALL, void, sub_473000, (uint8_t *self, uint32_t a1, char 
     uint32_t *s1 = &L[10]; /* S+0x38 */
     uint32_t *s2 = &L[6];  /* S+0x28 */
     uint32_t r1, r2, vt, idx;
-    uint32_t sel = name ? (uint32_t)(uintptr_t)name : 0x5da40c;
+    uint32_t sel = name ? (uint32_t)(uintptr_t)name : String_Empty;
 
     r1 = CALL(String_Construct, s1, sel, (uint32_t)(uintptr_t)((uint8_t *)L + 2));
     r2 = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)((uint8_t *)L + 3));
@@ -64,7 +64,7 @@ GAME_FN(0x473000, THISCALL, void, sub_473000, (uint8_t *self, uint32_t a1, char 
     if (name) {
         uint8_t c = FIELD(uint8_t, name, -1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, (uint32_t)(uintptr_t)(name - 1));
+            CALL(Mem_Free, (uint32_t)(uintptr_t)(name - 1));
         } else {
             FIELD(uint8_t, name, -1) = (uint8_t)(c - 1);
         }

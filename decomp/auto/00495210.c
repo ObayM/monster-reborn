@@ -13,12 +13,12 @@ GAME_FN(0x495210, THISCALL, void *, Obj_Dtor_495210, (Obj495210 *self, uint32_t 
     void *p = self->owned;
     self->vtbl = (void *)0x5dc0e8;
     if (p != NULL && self->owns_owned != 0) {
-        CALL(sub_54a2d0, (uint32_t)p);
+        CALL(Mem_Free, (uint32_t)p);
         self->owns_owned = 0;
     }
     self->owned = NULL;
     if (flags & 1) {
-        CALL(sub_54a2d0, (uint32_t)self);
+        CALL(Mem_Free, (uint32_t)self);
     }
     return self;
 }

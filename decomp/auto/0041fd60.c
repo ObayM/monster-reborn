@@ -39,7 +39,7 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing,
     uint32_t packed16 = ((((param_3 & 0x1Fu) | 0xC000u) << 1) | (param_2 & 1u)) & 0xFFFFu;
     FIELD(uint16_t, frame, 0x34) = (uint16_t)packed16;
 
-    uint32_t alloc = CALL(new_54a1d0, 0x1c);
+    uint32_t alloc = CALL(Mem_Alloc, 0x1c);
     FIELD(uint32_t, frame, 0x30) = alloc;
 
     uint32_t new_obj = 0;

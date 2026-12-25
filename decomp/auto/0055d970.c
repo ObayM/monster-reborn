@@ -24,7 +24,7 @@ GAME_FN(0x55d970, THISCALL, uint32_t, Ref_AssignAndRelease,
             *(volatile uint8_t *)(release_ptr - 1) = (uint8_t)(refcount - 1);
             return result;
         }
-        CALL(sub_54a2d0, release_ptr - 1);
+        CALL(Mem_Free, release_ptr - 1);
     }
 
     return result;

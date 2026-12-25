@@ -86,7 +86,7 @@ GAME_FN(0x4686e0, THISCALL, void, sub_4686e0, (uint8_t *self, uint32_t arg1, uin
                 FIELD(uint32_t, (void *)obj2, 0x44) = 0;
             }
 
-            uint32_t p = CALL(new_54a1d0, 4);
+            uint32_t p = CALL(Mem_Alloc, 4);
             if (p != 0) {
                 uint32_t obj3 = FIELD(uint32_t, rec, 4);
                 *(uint32_t *)p = FIELD(uint32_t, (void *)obj3, 0x50);
@@ -100,7 +100,7 @@ GAME_FN(0x4686e0, THISCALL, void, sub_4686e0, (uint8_t *self, uint32_t arg1, uin
             uint32_t pos = FIELD(uint32_t, vec, 8);
             CALL(Vec8_InsertN, vec, pos, 1, elem);
 
-            if (elem[0] != 0) CALL(sub_54a2d0, FIELD(uint32_t, elem, 4));
+            if (elem[0] != 0) CALL(Mem_Free, FIELD(uint32_t, elem, 4));
 
             uint32_t idxCall = FIELD(uint32_t, self, 0x204);
             CALL(sub_466e80, self, idxCall, rec, arg1, *(uint8_t *)arg2);
@@ -146,10 +146,10 @@ GAME_FN(0x4686e0, THISCALL, void, sub_4686e0, (uint8_t *self, uint32_t arg1, uin
         while (p != last) {
             if (*p != 0) {
                 uint32_t q = FIELD(uint32_t, p, 4);
-                CALL(sub_54a2d0, q);
+                CALL(Mem_Free, q);
             }
             p += 8;
         }
-        CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
+        CALL(Mem_Free, FIELD(uint32_t, vec, 4));
     }
 }

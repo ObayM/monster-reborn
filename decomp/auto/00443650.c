@@ -63,7 +63,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
         return hr;
     }
 
-    newObj = (void *)CALL(new_54a1d0, 0x2a0u);
+    newObj = (void *)CALL(Mem_Alloc, 0x2a0u);
     iVar5 = 0;
     if (newObj != NULL) {
         uVar1 = GAME_VAR(uint32_t, 0x5f3484);

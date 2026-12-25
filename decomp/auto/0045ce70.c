@@ -16,7 +16,7 @@ GAME_FN(0x45ce70, CDECLCALL, void, CleanupTreeGlobal_45ce70, (void)) {
     CALL(Tree_EraseRange_45d620, (uint32_t *)0x005f3318, slot, value, p);
 
     p = GAME_VAR(uint32_t, 0x5f331c);
-    CALL(sub_54a2d0, p);
+    CALL(Mem_Free, p);
 
     GAME_VAR(uint32_t, 0x5f331c) = 0;
     GAME_VAR(uint32_t, 0x5f3324) = 0;
@@ -26,7 +26,7 @@ GAME_FN(0x45ce70, CDECLCALL, void, CleanupTreeGlobal_45ce70, (void)) {
     GAME_VAR(uint32_t, 0x5f333c) = count;
     if (count == 0) {
         uint32_t resource = GAME_VAR(uint32_t, 0x5f3338);
-        CALL(sub_54a2d0, resource);
+        CALL(Mem_Free, resource);
         GAME_VAR(uint32_t, 0x5f3338) = 0;
     }
 

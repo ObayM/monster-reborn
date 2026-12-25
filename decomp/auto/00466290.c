@@ -121,7 +121,7 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
         int32_t n = 0;
         if (FIELD(int32_t, v48, 4) != 0)
             n = (FIELD(int32_t, v48, 8) - FIELD(int32_t, v48, 4)) >> 4;
-        uint32_t mem = CALL(new_54a1d0, (uint32_t)(n * 8));
+        uint32_t mem = CALL(Mem_Alloc, (uint32_t)(n * 8));
         Buf_466290 buf28;
         buf28.vtbl = 0x5db83c;
         buf28.ptr = mem;
@@ -229,5 +229,5 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
 
     buf34.vtbl = 0x5db83c;
     if (buf34.ptr != 0 && buf34.owns != 0)
-        CALL(sub_54a2d0, buf34.ptr);
+        CALL(Mem_Free, buf34.ptr);
 }

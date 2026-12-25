@@ -15,7 +15,7 @@ GAME_FN(0x54a410, CDECLCALL, void, GlobalCleanup_54a410, (void)) {
     uint32_t first = *range_ptr;
     CALL(Tree_EraseRange_54a570, 0xa52e70u, slot, first, (uint32_t)range_ptr);
 
-    CALL(sub_54a2d0, GAME_VAR(uint32_t, 0xa52e74));
+    CALL(Mem_Free, GAME_VAR(uint32_t, 0xa52e74));
 
     GAME_VAR(uint32_t, 0xa52e74) = 0;
     GAME_VAR(uint32_t, 0xa52e7c) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x54a410, CDECLCALL, void, GlobalCleanup_54a410, (void)) {
     uint32_t count = GAME_VAR(uint32_t, 0xa52e8c) - 1;
     GAME_VAR(uint32_t, 0xa52e8c) = count;
     if (count == 0) {
-        CALL(sub_54a2d0, GAME_VAR(uint32_t, 0xa52e88));
+        CALL(Mem_Free, GAME_VAR(uint32_t, 0xa52e88));
         GAME_VAR(uint32_t, 0xa52e88) = 0;
     }
 

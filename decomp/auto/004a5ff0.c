@@ -4,7 +4,7 @@
 GAME_FN(0x4a5ff0, THISCALL, uint32_t, Array_DeletingDtor, (uint32_t *self, uint32_t flags)) {
     CALL(sub_4a6010, self);
     if (flags & 1) {
-        CALL(sub_54a2d0, self);
+        CALL(Mem_Free, self);
     }
     return (uint32_t)self;
 }

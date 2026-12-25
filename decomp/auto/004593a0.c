@@ -28,12 +28,12 @@ GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *
             dst_cap = CALL(PtrArray_GetCount, self + 0x34);
             if (n > dst_cap) {
                 CALL(sub_45c9d0, FIELD(uint32_t, self, 0x38), FIELD(uint32_t, self, 0x3c));
-                CALL(sub_54a2d0, FIELD(uint32_t, self, 0x38));
+                CALL(Mem_Free, FIELD(uint32_t, self, 0x38));
                 n = CALL(Vector_Size, other + 0x28);
                 if ((int32_t)n < 0) {
                     n = 0;
                 }
-                tmp = CALL(new_54a1d0, n << 2);
+                tmp = CALL(Mem_Alloc, n << 2);
                 FIELD(uint32_t, self, 0x38) = tmp;
                 copy_end = CALL(DwordRangeCopy_44eeb0, FIELD(uint32_t, other, 0x2c), FIELD(uint32_t, other, 0x30), tmp);
                 FIELD(uint32_t, self, 0x3c) = copy_end;

@@ -53,7 +53,7 @@ GAME_FN(0x5c0080, CDECLCALL, uint8_t, FileSystem_Init, (const char *path)) {
         CALL(sub_55e1e0, guard);
         return 0;
     }
-    r = CALL(new_54a1d0, 0x38);
+    r = CALL(Mem_Alloc, 0x38);
     if (r != 0) {
         r = CALL(sub_55de50, r);
     }

@@ -23,12 +23,12 @@ GAME_FN(0x4a7a10, THISCALL, void, Array_Reset, (ArrayObj *self, uint32_t count))
 
     self->prev = 0;
     self->next = 0;
-    raw = CALL(new_54a1d0, count * 4);
+    raw = CALL(Mem_Alloc, count * 4);
 
     oldNext = self->next;
     if (oldNext != 0) {
         if (oldNext == self) {
-            CALL(sub_54a2d0, self->data);
+            CALL(Mem_Free, self->data);
         } else {
             oldPrev = self->prev;
             oldNext->prev = oldPrev;

@@ -23,7 +23,7 @@ GAME_FN(0x4a6fd0, THISCALL, void, sub_4a6fd0,
     uint32_t B_addr = (uint32_t)(uintptr_t)(frame - 0x10);
     uint32_t obj;
 
-    obj = CALL(new_54a1d0, 0x10);
+    obj = CALL(Mem_Alloc, 0x10);
 
     A->obj = obj;
     A->vtbl = 0x5dc6c8u;
@@ -54,7 +54,7 @@ GAME_FN(0x4a6fd0, THISCALL, void, sub_4a6fd0,
         A->vtbl = 0x5dc6c8u;
         if (next != 0) {
             if (next == A_addr) {
-                CALL(sub_54a2d0, A->obj);
+                CALL(Mem_Free, A->obj);
                 return;
             }
             {

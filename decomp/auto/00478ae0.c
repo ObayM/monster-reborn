@@ -60,7 +60,7 @@ GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t
         if (eax < 0) eax = 0;
         size = (uint32_t)eax << 4;
 
-        newbuf = (uint8_t *)CALL(new_54a1d0, size);
+        newbuf = (uint8_t *)CALL(Mem_Alloc, size);
         dst = newbuf;
         it = self->begin;
         while (it != pos) {
@@ -72,7 +72,7 @@ GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t
         dst += 0x10;
         CALL_THIS(AT_sub_479300, self, pos, self->end, dst);
         CALL_THIS(AT_Array_DestroyRange, self, self->begin, self->end);
-        CALL(sub_54a2d0, self->begin);
+        CALL(Mem_Free, self->begin);
         self->cap = newbuf + ((uint32_t)newcap << 4);
         oldsize = (int32_t)CALL(sub_544320, self);
         self->begin = newbuf;

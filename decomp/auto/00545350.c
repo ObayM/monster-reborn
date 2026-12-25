@@ -24,7 +24,7 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
 
     faceAddr = FIELD(uint32_t, self, 0x2c);
     if (faceAddr == 0) {
-        faceAddr = 0x5da40c;
+        faceAddr = String_Empty;
     }
 
     font = WIN32(CreateFontA, 

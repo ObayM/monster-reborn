@@ -16,7 +16,7 @@ GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
     CALL(sub_4a9cc0, self + 0x120);
     CALL(sub_4a62e0, self + 0x1a0);
     FIELD(uint8_t, self, 0x1bc) = g;
-    p = CALL(new_54a1d0, 0xc);
+    p = CALL(Mem_Alloc, 0xc);
     FIELD(uint32_t, (uint8_t *)p, 0) = p;
     FIELD(uint32_t, (uint8_t *)p, 4) = p;
     FIELD(uint32_t, self, 0x1c0) = p;
@@ -26,7 +26,7 @@ GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
     FIELD(uint32_t, q, 4) = CALL_THIS(AT_Node_Create, q, 0, 0);
     FIELD(uint32_t, q, 8) = 0;
     FIELD(uint8_t, self, 0x1d4) = g;
-    p = CALL(new_54a1d0, 0xc);
+    p = CALL(Mem_Alloc, 0xc);
     FIELD(uint32_t, (uint8_t *)p, 0) = p;
     FIELD(uint32_t, (uint8_t *)p, 4) = p;
     FIELD(uint32_t, self, 0x1d8) = p;

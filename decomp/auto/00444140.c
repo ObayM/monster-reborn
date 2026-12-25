@@ -28,7 +28,7 @@ GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy, (uint32_t *dst)) {
         local.vtbl = 0x5daf40;
         if (next != NULL) {
             if (next == &local) {
-                CALL(sub_54a2d0, local.data);
+                CALL(Mem_Free, local.data);
                 return 0;
             }
             next->prev = local.prev;
@@ -55,7 +55,7 @@ GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy, (uint32_t *dst)) {
         local.vtbl = 0x5daf40;
         if (next != NULL) {
             if (next == &local) {
-                CALL(sub_54a2d0, local.data);
+                CALL(Mem_Free, local.data);
                 return ret;
             }
             next->prev = local.prev;

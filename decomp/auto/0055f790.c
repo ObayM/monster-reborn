@@ -9,7 +9,7 @@ GAME_FN(0x55f790, THISCALL, uint32_t, Tree_EraseSubtree, (void *self, uint32_t *
         do {
             CALL(Tree_EraseSubtree, self, node[2]);
             next = (uint32_t *)node[0];
-            CALL(sub_54a2d0, node);
+            CALL(Mem_Free, node);
             node = next;
         } while (node != GAME_VAR(uint32_t *, 0xa53708));
     }

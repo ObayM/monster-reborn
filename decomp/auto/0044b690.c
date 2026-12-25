@@ -62,7 +62,7 @@ GAME_FN(0x44b690, THISCALL, uint8_t *, CharVec_Insert, (CharVec *self, uint8_t *
         uint32_t base = (begin0 != 0) ? sz : 0;
         uint32_t rawcap = base + add;
         uint32_t allocsize = ((int32_t)rawcap >= 0) ? rawcap : 0;
-        uint8_t *newbuf = (uint8_t *)CALL(new_54a1d0, allocsize);
+        uint8_t *newbuf = (uint8_t *)CALL(Mem_Alloc, allocsize);
 
         uint32_t src = (uint32_t)self->begin;
         uint32_t dst = (uint32_t)newbuf;
@@ -87,7 +87,7 @@ GAME_FN(0x44b690, THISCALL, uint8_t *, CharVec_Insert, (CharVec *self, uint8_t *
         }
 
         uint32_t oldbegin = (uint32_t)self->begin;
-        CALL(sub_54a2d0, oldbegin);
+        CALL(Mem_Free, oldbegin);
 
         self->cap = (uint8_t *)((uint32_t)newbuf + rawcap);
         uint32_t ob = (uint32_t)self->begin;

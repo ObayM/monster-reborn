@@ -66,7 +66,7 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
                 uint8_t *p = (uint8_t *)(uintptr_t)(buf - 1);
                 uint8_t c = *p;
                 if (c == 0 || c == 0xff) {
-                    CALL(sub_54a2d0, (uint32_t)(uintptr_t)p);
+                    CALL(Mem_Free, (uint32_t)(uintptr_t)p);
                 } else {
                     *p = (uint8_t)(c - 1);
                 }

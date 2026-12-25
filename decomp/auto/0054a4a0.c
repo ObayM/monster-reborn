@@ -11,7 +11,7 @@ GAME_FN(0x54a4a0, THISCALL, uint8_t *, sub_54a4a0, (uint8_t *self, uint8_t *a, u
     self[8] = 0;
     CALL(CritSec_Enter, &lock);
     if (GAME_VAR(uint32_t *, 0xa52e88) == NULL) {
-        uint32_t *p = (uint32_t *)CALL(new_54a1d0, 0x14);
+        uint32_t *p = (uint32_t *)CALL(Mem_Alloc, 0x14);
         p[1] = 0;
         p[4] = 1;
         GAME_VAR(uint32_t *, 0xa52e88) = p;
@@ -20,7 +20,7 @@ GAME_FN(0x54a4a0, THISCALL, uint8_t *, sub_54a4a0, (uint8_t *self, uint8_t *a, u
     }
     GAME_VAR(uint32_t, 0xa52e8c) = GAME_VAR(uint32_t, 0xa52e8c) + 1;
     head = GAME_VAR(uint32_t *, 0xa52e88);
-    node = (uint32_t *)CALL(new_54a1d0, 0x14);
+    node = (uint32_t *)CALL(Mem_Alloc, 0x14);
     node[1] = (uint32_t)head;
     node[4] = 0;
     FIELD(uint32_t *, self, 4) = node;

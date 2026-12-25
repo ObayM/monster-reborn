@@ -42,11 +42,11 @@ GAME_FN(0x462ca0, THISCALL, uint32_t, History_Push,
             uint8_t *entry = (uint8_t *)(uintptr_t)it;
             if (*entry != 0) {
                 uint32_t ptr = *(uint32_t *)(entry + 4);
-                CALL(sub_54a2d0, ptr);
+                CALL(Mem_Free, ptr);
             }
             it += 8u;
         } while (it != p3);
     }
 
-    return CALL(sub_54a2d0, p2);
+    return CALL(Mem_Free, p2);
 }

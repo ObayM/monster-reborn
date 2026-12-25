@@ -56,7 +56,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
 
     face = self->face;
     if (face == (const char *)0) {
-        face = (const char *)0x5da40c;
+        face = (const char *)String_Empty;
     }
 
     hfont = WIN32(CreateFontA, 

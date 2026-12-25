@@ -4,7 +4,7 @@
 static void RefStr_Dec_541f20(uint32_t p) {
     uint8_t c = FIELD(uint8_t, p - 1, 0);
     if (c == 0 || c == 0xff) {
-        CALL(sub_54a2d0, p - 1);
+        CALL(Mem_Free, p - 1);
     } else {
         FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
     }

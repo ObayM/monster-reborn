@@ -19,7 +19,7 @@ static void Str_RepCopy_47ba00(uint8_t *dst, uint8_t *src, uint32_t count) {
 /* assigns a counted shared string buffer to the string object at self+0x364 */
 GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
         (uint8_t *self, uint32_t stackArg0, uint8_t *src, uint32_t len, uint32_t extra)) {
-    uint32_t limit = GAME_VAR(uint32_t, 0x5da354);
+    uint32_t limit = GAME_VAR(uint32_t, String_NoPosition);
     uint32_t n = (limit < len) ? limit : len;
     uint8_t *obj = self + 0x364;
 
@@ -55,13 +55,13 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
         CALL(String_Erase, obj, 0, 0);
     } else {
         if (n != 0 && n == len) {
-            uint8_t *p = src != 0 ? src : (uint8_t *)0x5da40c;
+            uint8_t *p = src != 0 ? src : (uint8_t *)String_Empty;
             if (*(p - 1) < 0xfe) {
                 uint8_t *p2;
 
                 CALL(RefString_Release, obj, 1);
 
-                p2 = src != 0 ? src : (uint8_t *)0x5da40c;
+                p2 = src != 0 ? src : (uint8_t *)String_Empty;
                 FIELD(uint8_t *, obj, 4) = p2;
                 FIELD(uint32_t, obj, 8) = len;
                 FIELD(uint32_t, obj, 12) = extra;
@@ -71,7 +71,7 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
         }
 
         if ((uint8_t)CALL(StrBuf_Reserve, obj, n, 1) != 0) {
-            uint8_t *s = src != 0 ? src : (uint8_t *)0x5da40c;
+            uint8_t *s = src != 0 ? src : (uint8_t *)String_Empty;
             uint8_t *d = FIELD(uint8_t *, obj, 4);
 
             Str_RepCopy_47ba00(d, s, n);
@@ -83,7 +83,7 @@ cleanup:
     if (src != 0) {
         uint8_t ref = *(src - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL(sub_54a2d0, src - 1);
+            CALL(Mem_Free, src - 1);
         } else {
             *(src - 1) = (uint8_t)(ref - 1);
         }

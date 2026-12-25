@@ -11,7 +11,7 @@ GAME_FN(0x4a7a90, THISCALL, void, sub_4a7a90, (uint8_t *self, uint32_t a, uint32
     if (prev == 0)
         return;
     if (prev == (uint32_t)node) {
-        CALL(sub_54a2d0, node[1]);
+        CALL(Mem_Free, node[1]);
         return;
     }
     FIELD(uint32_t, prev, 0xc) = node[3];

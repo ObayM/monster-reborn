@@ -13,7 +13,7 @@ _Static_assert(offsetof(DStr_40f300, ptr) == 4 && offsetof(DStr_40f300, len) == 
 static void DStr_Append_40f300(DStr_40f300 *o, const char *s) {
     uint32_t n = 0;
     while (s[n] != 0) n++;
-    if (GAME_VAR(uint32_t, 0x5da354) - o->len <= n) {
+    if (GAME_VAR(uint32_t, String_NoPosition) - o->len <= n) {
         CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
@@ -50,7 +50,7 @@ GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
 
     *out = o.c;
     CALL(RefString_Release, out, 0);
-    CALL(String_AssignSub, out, &o, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, &o, 0, GAME_VAR(uint32_t, String_NoPosition));
 
     if (o.ptr != 0) {
         rc = (uint8_t)o.ptr[-1];
@@ -58,7 +58,7 @@ GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
             o.ptr[-1] = (char)(rc - 1);
             return out;
         }
-        CALL(sub_54a2d0, o.ptr - 1);
+        CALL(Mem_Free, o.ptr - 1);
     }
     return out;
 }

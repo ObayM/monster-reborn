@@ -18,7 +18,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
         if (old == 0) {
             uint8_t *p;
 
-            p = (uint8_t *)CALL(new_54a1d0, 0x8c);
+            p = (uint8_t *)CALL(Mem_Alloc, 0x8c);
             if (p == 0) {
                 GAME_VAR(uint8_t *, 0x5f2ff8) = 0;
             } else {
@@ -29,7 +29,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
                 GAME_VAR(uint8_t *, 0x5f2ff8) = p;
             }
 
-            p = (uint8_t *)CALL(new_54a1d0, 0x8c);
+            p = (uint8_t *)CALL(Mem_Alloc, 0x8c);
             if (p == 0) {
                 p = 0;
             } else {

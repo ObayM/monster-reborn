@@ -55,7 +55,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
                 SharedNode *n = tmp.node.next;
                 SharedNode *p = tmp.node.prev;
                 if (n == &tmp.node) {
-                    CALL(sub_54a2d0, tmp.node.field04);
+                    CALL(Mem_Free, tmp.node.field04);
                 } else {
                     n->prev = p;
                     p = tmp.node.prev;
@@ -94,7 +94,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
 
         vt = *(uint32_t **)(removed + 8);
         CALL_THIS(vt[0], removed + 8, 0);
-        CALL(sub_54a2d0, removed);
+        CALL(Mem_Free, removed);
 
         *(uint32_t *)(self + 0x20) = *(uint32_t *)(self + 0x20) - 1;
         CALL(CriticalSection_Leave, self + 0x24);
@@ -131,7 +131,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
 
         if (ecx_cleanup != 0) {
             if (ecx_cleanup == (uint32_t)&tmp.node) {
-                CALL(sub_54a2d0, v4);
+                CALL(Mem_Free, v4);
             } else {
                 SharedNode *n = (SharedNode *)ecx_cleanup;
                 SharedNode *tp;

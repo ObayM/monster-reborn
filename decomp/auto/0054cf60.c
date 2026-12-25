@@ -54,7 +54,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
 
         cl = *(uint8_t *)(eax - 1);
         if (cl == 0 || cl == 0xff) {
-            eax = CALL(sub_54a2d0, eax - 2);
+            eax = CALL(Mem_Free, eax - 2);
             goto zero_fields_n0;
         }
 
@@ -87,7 +87,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
                 ret = CALL(WideStr_Alloc, self, n);
                 return (ret & 0xffffff00u) | 1u;
             }
-            eax = CALL(sub_54a2d0, eax - 2);
+            eax = CALL(Mem_Free, eax - 2);
         }
 
         self->data = 0;

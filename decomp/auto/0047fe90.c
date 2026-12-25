@@ -54,7 +54,7 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90, (uint8_t *self, uint32_t param_2))
         if ((uint8_t)r != 0) {
             GAME_VAR(uint32_t, 0x5f329c) = (uint32_t)(uintptr_t)(self + 0x68);
             if (*(uint8_t *)(self + 0x10d) != 0) {
-                alloc = CALL(new_54a1d0, 0x1c);
+                alloc = CALL(Mem_Alloc, 0x1c);
                 if (alloc != 0) {
                     objp = CALL(sub_451f70, (uint8_t *)(uintptr_t)alloc,
                                      *(uint32_t *)(gf + 0x14),

@@ -6,7 +6,7 @@ static void StrRelease_4a5160(uint32_t *f) {
     if (p != 0) {
         uint8_t c = FIELD(uint8_t, (void *)p, -1);
         if (c == 0 || c == 0xff) {
-            CALL(sub_54a2d0, p - 1);
+            CALL(Mem_Free, p - 1);
         } else {
             FIELD(uint8_t, (void *)p, -1) = (uint8_t)(c - 1);
         }

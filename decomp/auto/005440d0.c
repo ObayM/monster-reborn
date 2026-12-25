@@ -11,7 +11,7 @@ _Static_assert(offsetof(OwnPtr, ptr) == 4 && offsetof(OwnPtr, owned) == 8, "OwnP
 GAME_FN(0x5440d0, THISCALL, OwnPtr *, OwnPtr_MoveAssign, (OwnPtr *self, OwnPtr *other)) {
     if (self != other) {
         if (self->ptr != NULL && self->owned != 0) {
-            CALL(sub_54a2d0, self->ptr);
+            CALL(Mem_Free, self->ptr);
             self->owned = 0;
         }
         self->ptr = NULL;
