@@ -224,7 +224,8 @@ static const struct routine *find(const struct routine *r, const struct object *
     while (r->fn && (r->dst != dst->format || r->src != src->format)) r++;
     return r;
 }
-GAME_FN(0x4cbde0, THISCALL, uint16_t *, Pixel565_Mix, (uint16_t *d, const uint8_t *s)) {
+/* Cross-fades two 16-bit pixels: dst = T[15 - a](dst) + T[a](src), with the level a in src[1]. */
+GAME_FN(0x4cbde0, THISCALL, uint16_t *, Pixel16_Blend, (uint16_t *d, const uint8_t *s)) {
     *d = mix16(TABLE_565, S16, *d, s[2] << 16);
     return d;
 }
