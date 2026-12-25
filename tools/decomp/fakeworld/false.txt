@@ -1,16 +1,21 @@
 4011b0 MORE CALLS # one run in a million, a made-up pointer that points into another object
 404230 MEM # copies onto itself
 4207d0 CALL # one run, a made-up pointer that points into another object
+43fd20 * # output nobody filled in
 444140 MORE CALLS # same
 447000 ARG # the made-up callee writes past its real output
 447ad0 CALL # one run, a made-up pointer that points into another object
-46cee0 ARG # the made-up string constructor fills more than the 16 bytes
+4584c0 * # made up vtable that happens to equal a division helper
+46bae0 * # overwrites a constant string
+46cee0 * # the made-up string constructor fills more than the 16 bytes
 46fc10 * # stops early when the value is the one already shown, and nobody fills the string
 470010 CALL # the made-up constructor leaves its object empty
 474ca0 MEM # made-up objects that overlap
+4762b0 * # both sides are stack addresses
 47a790 CALL # row number outside the table
 483150 ARG # a size made from an address of the stack
 4924e0 MORE CALLS # one run, a made-up pointer that points into another object
+494ad0 * # made up vtable that happens to equal a division helper
 547e60 MEM # joystick position nobody filled
 5582e0 * # the made-up callee writes past its real output
 597e90 * # name longer than the buffer
@@ -20,6 +25,7 @@
 5c3e67 MORE CALLS # same
 5c448a * # block sizes that don't fit the block
 5c657f CRASH # starts from what the stack held before
+5c8edb STORED # reads the part of cpinfo the made up call left alone
 5c9bd6 STORED # made-up lengths
 5ca619 MEM # list nodes that overlap each other at odd addresses
 5ccc59 ARG # made-up lengths
@@ -30,10 +36,3 @@ gfx_fill * # same
 gfx_mmx * # same
 gfx_poly * # same
 wipes * # same
-43fd20 * # output nobody filled in
-4584c0 * # made up vtable that happens to equal a division helper
-494ad0 * # made up vtable that happens to equal a division helper
-46bae0 * # overwrites a constant string
-4762b0 * # both sides are stack addresses
-5c8edb STORED # reads the part of cpinfo the made up call left alone
-5c8edb STORED~ # same
