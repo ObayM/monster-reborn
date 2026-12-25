@@ -260,7 +260,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         for (i = 0; i < 24; i++) sb[i] = 0;
         FIELD(uint16_t, sb, 0) = W802;
         FIELD(uint16_t, sb, 2) = (uint16_t)(B80B & 1);
-        r = CALL(Unit_CheckAttack, sb,
+        r = CALL(Target_GreatMoth, sb,
                        ((uint32_t)GAME_VAR(uint8_t, Cursor_Index) << 8) | (uint32_t)GAME_VAR(uint8_t, Cursor_Player));
         goto L_59ebe9;
 

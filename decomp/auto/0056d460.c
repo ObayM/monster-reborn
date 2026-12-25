@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x56d460, CDECLCALL, uint32_t, Hand_Shuffle, (uint32_t param)) {
-    if (CALL(Player_GetFlagBit3, param) != 0)
+    if (CALL(Player_HandIsOpen, param) != 0)
         return 0;
 
     uint32_t idx = param & 1u;

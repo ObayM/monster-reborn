@@ -1589,7 +1589,7 @@ fn	0056d190	Hand_CloseGaps
 fn	0056d240	Hand_FindSpell	
 fn	0056d2c0	Hand_CountKind	
 fn	0056d340	Hand_FindKind	
-fn	0056d3c0	Player_GetFlagBit3	
+fn	0056d3c0	Player_HandIsOpen	
 fn	0056d3f0	Player_HandIsShown	Eye of Truth, Ceremonial Bell and Respect Play
 fn	0056d460	Hand_Shuffle	
 fn	0056d520	Monster_CountAquaChorus	
@@ -1795,7 +1795,7 @@ fn	00579890	Trigger_Release
 fn	005798f0	Duel_ChangeFlag	
 fn	00579930	Player_ChangeFlag	
 fn	00579990	Place_ChangeFlag	
-fn	00579a00	Unit_CheckAttack	
+fn	00579a00	Target_GreatMoth	the Petit Moth to give up, if its cocoon is old enough
 fn	00579bc0	Target_TrapOrFaceDown	
 fn	00579c40	Target_OpponentsMonster	
 fn	00579ce0	Equip_FitsMonster	

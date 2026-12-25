@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether the unit at param_1 can attack the target described by param_2 */
-GAME_FN(0x579a00, CDECLCALL, uint32_t, Unit_CheckAttack, (void *param_1, uint32_t param_2)) {
+/* the Petit Moth to give up, if its cocoon is old enough */
+GAME_FN(0x579a00, CDECLCALL, uint32_t, Target_GreatMoth, (void *param_1, uint32_t param_2)) {
     uint32_t edi = param_2 & 0xffu;
     uint32_t h = (param_2 >> 8) & 0xffu;
     uint32_t e = param_2 & 1u;

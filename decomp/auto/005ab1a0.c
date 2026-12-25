@@ -14,7 +14,7 @@ GAME_FN(0x5ab1a0, CDECLCALL, uint32_t, Summon_CheckGreatMoth, (uint32_t param1, 
     uint32_t i;
     for (i = 0; i <= 4; i++) {
         uint32_t packed = ((i & 0xffu) << 8) | (param1 & 0xffu);
-        if (CALL(Unit_CheckAttack, local, packed) != 0) {
+        if (CALL(Target_GreatMoth, local, packed) != 0) {
             if (CALL(Field_CountFreeZones, param1) != 0) {
                 return 1;
             }
@@ -28,7 +28,7 @@ GAME_FN(0x5ab1a0, CDECLCALL, uint32_t, Summon_CheckGreatMoth, (uint32_t param1, 
         uint32_t t = (1u - (param1 & 0xffu)) & 0xffu;
         for (i = 0; i <= 4; i++) {
             uint32_t packed = ((i & 0xffu) << 8) | (t & 0xffu);
-            if (CALL(Unit_CheckAttack, local, packed) != 0) {
+            if (CALL(Target_GreatMoth, local, packed) != 0) {
                 return 1;
             }
         }

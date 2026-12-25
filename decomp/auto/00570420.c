@@ -4,7 +4,7 @@ GAME_FN(0x570420, CDECLCALL, uint32_t, Card_IsFaceUp, (uint32_t p1, uint32_t p2,
     switch (p2) {
     case 0xb:
         if (p1 != (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
-            if (CALL(Player_GetFlagBit3, p1) == 0)
+            if (CALL(Player_HandIsOpen, p1) == 0)
                 return 0;
         }
         return 1;

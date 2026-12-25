@@ -76,7 +76,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
                 if (player == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
                     cond = 1;
                 } else {
-                    uint32_t rr = CALL(Player_GetFlagBit3, player);
+                    uint32_t rr = CALL(Player_HandIsOpen, player);
                     cond = (rr != 0) ? 1 : 0;
                 }
                 if ((uint32_t)(val >> 15) != cond) {
