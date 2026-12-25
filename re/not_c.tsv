@@ -4,8 +4,7 @@ address	kind	what
 00589494	part	second half of 00589480
 00597699	part	a switch case of 005975c0
 005a9bbd	part	a switch case of 005a9b50
-005c3c95	part	the __finally block of 005c3c2d
-005c3ed1	part	the __finally block of 005c3e67
+005c1e2c	asm	a lone ret with the next function right behind it, no room to put a jump
 005c1ee0	data	DirectInput's table of 256 keys
 005c323a	asm	exceptions: jumps to the code after a catch, with that function's stack
 005c326e	asm	exceptions: calls a member function whose address is on the stack
@@ -19,13 +18,16 @@ address	kind	what
 005c35ca	asm	exceptions: __abnormal_termination, looks at who is on the handler list
 005c35ed	asm	exceptions: __NLG_Notify1, leaves notes for a debugger
 005c35f6	asm	exceptions: __NLG_Notify
+005c3c95	part	the __finally block of 005c3c2d
 005c3dc0	asm	_chkstk: makes room on its caller's stack
 005c3def	asm	_fpinit: clears the FPU's error flags
 005c3e40	asm	_ftol: takes its number from the FPU
+005c3ed1	part	the __finally block of 005c3e67
 005c60ec	asm	_EH_prolog: sets up its caller's frame
 005c6a35	asm	exceptions: the end of a catch, works in its caller's frame
 005c6cd0	asm	exceptions: the except block of the one above
 005c6d00	asm	exceptions: __CallSettingFrame, calls a function with another one's frame
+005c72ac	asm	exceptions: __except_handler3, runs filters and handlers with another function's ebp
 005c7369	asm	exceptions: unwinds one frame using that frame's own ebp
 005cce13	asm	_control87: reads and sets the FPU's mode
 005ce560	asm	__allshl: takes its number in edx:eax and cl

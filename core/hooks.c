@@ -38,7 +38,7 @@ void *hook_fn(uint32_t addr) {
 #ifdef __i386__
 #define CLEAN_EXTRA 64   /* pushes past the prologue */
 static uint8_t *g_clean; static uint32_t g_clean_used; uint32_t g_clean_fill;   /* check.c has it filled with something else */
-#define CLEAN_MAX (2 * 5400 * 96)   /* up to 0x00d00000, see check.c */
+#define CLEAN_MAX (2 * 5460 * 96)   /* up to 0x00d00000, see check.c */
 /* where addr's entry should jump: a stub that clears the stack and goes on at target, or if that's 0 in the original */
 static uint32_t clean_stub(uint32_t addr, int ecx_free, uint32_t depth, uint32_t target) {
     if (!g_clean) {
