@@ -456,13 +456,13 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, Ask_BlastJuggler, (Effect *effect)) {
 }
 
 /* Handles mode-driven card/hand selection and advances a small state machine; returns 1 when blocked/looped or 0 after state progress */
-typedef struct Card593f80 {
+typedef struct TigerDragonCard {
     uint16_t field_00; /* 0x00 */
     uint8_t  field_02; /* 0x02 */
     uint8_t  field_03; /* 0x03 */
     uint16_t flags;    /* 0x04 */
-} Card593f80;
-_Static_assert(offsetof(Card593f80, field_02) == 2 && offsetof(Card593f80, flags) == 4, "Card593f80");
+} TigerDragonCard;
+_Static_assert(offsetof(TigerDragonCard, field_02) == 2 && offsetof(TigerDragonCard, flags) == 4, "TigerDragonCard");
 
 static void state_inc(void) {
     uint8_t a = Ask_TargetStep;
@@ -470,7 +470,7 @@ static void state_inc(void) {
     Ask_TargetStep = (uint8_t)(a ^ d);
 }
 
-GAME_FN(0x593f80, CDECLCALL, uint32_t, Ask_TigerDragon, (Card593f80 *card, uint32_t param)) {
+GAME_FN(0x593f80, CDECLCALL, uint32_t, Ask_TigerDragon, (TigerDragonCard *card, uint32_t param)) {
     uint32_t v = ((uint32_t)Duel_Seats >> 1) & 3u;
     if ((v >> (card->field_02 & 1u)) & 1u) {
         uint32_t count = 0;
@@ -558,38 +558,38 @@ GAME_FN(0x593f80, CDECLCALL, uint32_t, Ask_TigerDragon, (Card593f80 *card, uint3
     }
 }
 
-GAME_FN(0x594200, CDECLCALL, int32_t, Ask_PenguinSoldier, (uint16_t *param_1)) {
-    uint32_t sel = param_1[1] & 1;
+GAME_FN(0x594200, CDECLCALL, int32_t, Ask_PenguinSoldier, (uint16_t *card)) {
+    uint32_t sel = card[1] & 1;
     uint32_t v = Duel_Seats;
 
     if (((((v >> 1) & 3) >> sel) & 1) != 0) {
-        uint32_t uVar4, uVar2, ebx;
+        uint32_t own_player, own_place, ebx;
         uint32_t tab;
         int32_t edi;
         uint32_t count;
 
-        param_1[2] &= 0x1fff;
-        if (CALL(Effect_CountTargetsOf, param_1, 1 - sel) == 0)
+        card[2] &= 0x1fff;
+        if (CALL(Effect_CountTargetsOf, card, 1 - sel) == 0)
             return -1;
 
-        uVar4 = param_1[1] & 1;
-        uVar2 = (param_1[1] >> 1) & 0x1f;
-        tab = *(uint32_t *)((uint8_t *)ADDR(Place_Card) + uVar2 * 144 + uVar4 * 3396);
+        own_player = card[1] & 1;
+        own_place = (card[1] >> 1) & 0x1f;
+        tab = *(uint32_t *)((uint8_t *)ADDR(Place_Card) + own_place * 144 + own_player * 3396);
         ebx = 0;
-        if ((tab & 0xfff) == param_1[0]) {
-            CALL(Effect_AddTarget, param_1, uVar4, uVar2);
+        if ((tab & 0xfff) == card[0]) {
+            CALL(Effect_AddTarget, card, own_player, own_place);
             ebx = 1;
         }
         edi = -1;
         count = 2 - ebx;
         do {
-            uint32_t b = param_1[1] & 1;
+            uint32_t b = card[1] & 1;
             edi = (int32_t)CALL(Cpu_PickBestMonster, b, 1 - b, (uint32_t)edi, 1, 1);
             if (edi > -1) {
-                uint32_t b2 = param_1[1] & 1;
-                if (CALL(Effect_IsTarget, param_1, 1 - b2, (uint32_t)edi) != 0) {
-                    uint32_t b3 = param_1[1] & 1;
-                    CALL(Effect_AddTarget, param_1, 1 - b3, (uint32_t)edi);
+                uint32_t b2 = card[1] & 1;
+                if (CALL(Effect_IsTarget, card, 1 - b2, (uint32_t)edi) != 0) {
+                    uint32_t b3 = card[1] & 1;
+                    CALL(Effect_AddTarget, card, 1 - b3, (uint32_t)edi);
                 }
             }
             count--;
@@ -599,8 +599,8 @@ GAME_FN(0x594200, CDECLCALL, int32_t, Ask_PenguinSoldier, (uint16_t *param_1)) {
 
     switch (Ask_TargetStep) {
     case 0:
-        param_1[2] &= 0x1fff;
-        if (CALL(Effect_CountTargets, param_1) == 0)
+        card[2] &= 0x1fff;
+        if (CALL(Effect_CountTargets, card) == 0)
             return -1;
         CALL(Dialog_SetText, 0x73);
         CALL(Dialog_SetKind, 1, 0);
@@ -617,12 +617,12 @@ GAME_FN(0x594200, CDECLCALL, int32_t, Ask_PenguinSoldier, (uint16_t *param_1)) {
         {
             uint32_t u8 = Cursor_Player;
             uint32_t iv = Cursor_Index + Cursor_Place;
-            if (CALL(Effect_IsTarget, param_1, u8, iv) == 0)
+            if (CALL(Effect_IsTarget, card, u8, iv) == 0)
                 return 0;
-            if (CALL(Ask_ConfirmTarget, param_1, u8, iv) == 0)
+            if (CALL(Ask_ConfirmTarget, card, u8, iv) == 0)
                 return 0;
         }
-        if (CALL(Effect_CountTargets, param_1) == 1)
+        if (CALL(Effect_CountTargets, card) == 1)
             return 1;
         Ask_TargetStep = (uint8_t)(Ask_TargetStep + 1);
         return 0;
@@ -642,12 +642,12 @@ GAME_FN(0x594200, CDECLCALL, int32_t, Ask_PenguinSoldier, (uint16_t *param_1)) {
         {
             uint32_t u8 = Cursor_Player;
             uint32_t iv = Cursor_Index + Cursor_Place;
-            uint32_t r = CALL(Effect_GetTarget, param_1, 0);
+            uint32_t r = CALL(Effect_GetTarget, card, 0);
             if (r == (((iv & 0xff) << 8) | (u8 & 0xff)))
                 return 0;
-            if (CALL(Effect_IsTarget, param_1, u8, iv) == 0)
+            if (CALL(Effect_IsTarget, card, u8, iv) == 0)
                 return 0;
-            if (CALL(Ask_ConfirmTarget, param_1, u8, iv) == 0)
+            if (CALL(Ask_ConfirmTarget, card, u8, iv) == 0)
                 return 0;
         }
         return 1;

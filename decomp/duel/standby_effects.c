@@ -290,13 +290,13 @@ GAME_FN(0x5A6760, CDECLCALL, uint32_t, Standby_BurningLand, (uint32_t player)) {
     return 1;
 }
 
-GAME_FN(0x5a6870, CDECLCALL, uint32_t, Standby_MaskOfDispel, (uint32_t param_1))
+GAME_FN(0x5a6870, CDECLCALL, uint32_t, Standby_MaskOfDispel, (uint32_t player))
 {
     uint32_t g = Duel_ListState;
 
     if ((g & 0x7f00) < 0x500) {
-        uint32_t side = param_1 & 1;
-        uint32_t edi = param_1;
+        uint32_t side = player & 1;
+        uint32_t edi = player;
 
         do {
             uint32_t esi = ((g >> 8) & 0x7f) + 5;
@@ -306,7 +306,7 @@ GAME_FN(0x5a6870, CDECLCALL, uint32_t, Standby_MaskOfDispel, (uint32_t param_1))
                 edi = CALL(Place_AttachedTo, edi, esi) & 0xffff;
 
                 if (edi != 0xffff) {
-                    CALL(Event_ShowEffect, param_1, ebx, esi);
+                    CALL(Event_ShowEffect, player, ebx, esi);
                     CALL(Player_TakeDamage, edi & 0xff, 500);
 
                     g = Duel_ListState;
@@ -317,7 +317,7 @@ GAME_FN(0x5a6870, CDECLCALL, uint32_t, Standby_MaskOfDispel, (uint32_t param_1))
                     return 0;
                 }
 
-                edi = param_1;
+                edi = player;
             }
 
             g = Duel_ListState;
@@ -332,18 +332,18 @@ GAME_FN(0x5a6870, CDECLCALL, uint32_t, Standby_MaskOfDispel, (uint32_t param_1))
     return 1;
 }
 
-GAME_FN(0x5a6990, CDECLCALL, uint32_t, Standby_NightmareWheel, (uint32_t param_1)) {
+GAME_FN(0x5a6990, CDECLCALL, uint32_t, Standby_NightmareWheel, (uint32_t player)) {
     uint32_t g = Duel_ListState;
     if ((g & 0x7f00) >= 0x500)
         return 1;
     for (;;) {
         uint32_t slot = ((g >> 8) & 0x7f) + 5;
-        uint32_t side = param_1 & 1;
+        uint32_t side = player & 1;
         uint32_t val = *(uint32_t *)(ADDR(Place_Card) + slot * 0x90 + side * 0xD44) & 0xfff;
-        if (CALL(Place_HasActive, param_1, slot, 0x58b) != 0) {
-            uint32_t u = CALL(Place_AttachedTo, param_1, slot) & 0xffff;
+        if (CALL(Place_HasActive, player, slot, 0x58b) != 0) {
+            uint32_t u = CALL(Place_AttachedTo, player, slot) & 0xffff;
             if (u != 0xffff) {
-                CALL(Event_ShowEffect, param_1, val, slot);
+                CALL(Event_ShowEffect, player, val, slot);
                 CALL(Player_TakeDamage, u & 0xff, 0x1f4);
                 uint32_t gp = Duel_ListState;
                 uint32_t m = (((gp & 0xff00) + 0x100) ^ gp) & 0x7f00;
@@ -386,12 +386,12 @@ GAME_FN(0x5A6AB0, CDECLCALL, uint32_t, Standby_SnatchSteal, (uint32_t player)) {
     }
 }
 
-GAME_FN(0x5a6bb0, CDECLCALL, uint32_t, Standby_EyeOfTruth, (uint32_t param_1)) {
+GAME_FN(0x5a6bb0, CDECLCALL, uint32_t, Standby_EyeOfTruth, (uint32_t player)) {
     uint32_t ebx, ebp, slot, edi, g, mask;
     g = Duel_ListState;
     if ((g & 0x7f00) >= 0x500)
         return 1;
-    ebx = 1 - param_1;
+    ebx = 1 - player;
     ebp = (ebx & 1) * 0xd44;
     for (;;) {
         g = Duel_ListState;

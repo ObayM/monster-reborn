@@ -271,27 +271,27 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, EndPhase_Graverobber, (uint32_t first_pla
     }
 }
 
-GAME_FN(0x5a4e00, CDECLCALL, uint32_t, EndPhase_DarkNecrofear, (uint32_t param_1)) {
+GAME_FN(0x5a4e00, CDECLCALL, uint32_t, EndPhase_DarkNecrofear, (uint32_t player)) {
     uint32_t g = Duel_ListState;
     if ((g & 0x7f00u) >= 0x200u)
         return 1;
 
     for (;;) {
-        uint32_t esi = ((g >> 8) & 0x7fu) ^ param_1;
+        uint32_t esi = ((g >> 8) & 0x7fu) ^ player;
         int32_t slot = (int32_t)CALL(Place_FindMark, esi, 0xbu, 0x5eau);
 
         if (slot >= 0) {
-            uint32_t uVar1 = *(const uint8_t *)(ADDR(Player_MarkValue)
+            uint32_t marked_card = *(const uint8_t *)(ADDR(Player_MarkValue)
                                                 + (uint32_t)slot * 2u
                                                 + (esi & 1u) * 0xd44u);
-            uint32_t r = CALL(Card_FindLocation, uVar1);
+            uint32_t r = CALL(Card_FindLocation, marked_card);
 
             if (((r >> 8) & 0xffu) == 0xeu) {
                 uint32_t id = CALL(Card_FromKind, 0x5eau);
                 uint32_t composed = (id & 0xffffu)
                                   | ((esi & 1u) << 31)
                                   | 0x084e0000u;
-                CALL(Effect_Queue, composed, uVar1, 0u);
+                CALL(Effect_Queue, composed, marked_card, 0u);
             }
 
             CALL(Player_DropMark, esi, 0x5eau, 0u);

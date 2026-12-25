@@ -1,3 +1,4 @@
+/* A plain block of memory */
 #include "../types/deck_store.h"
 
 /* constructor: zeroes the buffer fields, sets the vtable, then opens it for writing */

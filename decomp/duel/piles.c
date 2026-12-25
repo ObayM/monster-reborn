@@ -676,8 +676,8 @@ GAME_FN(0x56cd20, CDECLCALL, uint32_t, Banished_RemoveCard, (uint32_t player, co
     return 0;
 }
 
-GAME_FN(0x56cdc0, CDECLCALL, int32_t, Grave_CountMonsters, (uint32_t param_1)) {
-    uint32_t idx = param_1 & 1;
+GAME_FN(0x56cdc0, CDECLCALL, int32_t, Grave_CountMonsters, (uint32_t player)) {
+    uint32_t idx = player & 1;
     uint32_t stride = idx * 3396u; /* 0xd44 */
     uint32_t count = *(volatile uint8_t *)(ADDR(Player_GraveCount) + stride);
     int32_t result = 0;

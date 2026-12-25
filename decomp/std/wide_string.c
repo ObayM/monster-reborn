@@ -68,17 +68,17 @@ GAME_FN(0x54cf20, THISCALL, void, WideString_Free, (WideString *self)) {
 }
 
 /* shared wide string buffer: releases or detaches the old text, or makes room for size characters */
-typedef struct WideStr54d270 {
+typedef struct SharedWideText {
     uint32_t reserved; /* 0x00 */
     uint32_t text;     /* 0x04  wide text, users byte at text-1 */
     uint32_t length;   /* 0x08 */
     uint32_t capacity; /* 0x0c */
-} WideStr54d270;
+} SharedWideText;
 
 /* the wide cousin of Text_Release and String_Free: counts the users byte in front of the text
  * down, or frees the block, which starts one wide char before the text; empties the string and
  * returns the address the caller passes on */
-static uint32_t WideText_Free(WideStr54d270 *self)
+static uint32_t WideText_Free(SharedWideText *self)
 {
     uint32_t text = self->text;
     uint32_t report = text;
@@ -96,7 +96,7 @@ static uint32_t WideText_Free(WideStr54d270 *self)
 }
 
 GAME_FN(0x54cf60, THISCALL, uint32_t, WideString_Reserve,
-        (WideStr54d270 *self, uint32_t size, uint32_t flag))
+        (SharedWideText *self, uint32_t size, uint32_t flag))
 {
     uint8_t discard = (uint8_t)flag;
 
@@ -209,18 +209,18 @@ copy:
 }
 
 /* lets go of the wide string's buffer if asked to, then empties the string. The buffer starts one byte before the text */
-typedef struct WideHolder54d170 WideHolder54d170;
+typedef struct TidiedText TidiedText;
 
-struct WideHolder54d170 {
+struct TidiedText {
     uint32_t field0;  /* 0x00 */
     void *text;       /* 0x04 */
     uint32_t field8;  /* 0x08 */
     uint32_t fieldc;  /* 0x0c */
 };
-_Static_assert(offsetof(WideHolder54d170, text) == 4 && offsetof(WideHolder54d170, field8) == 8 &&
-               offsetof(WideHolder54d170, fieldc) == 0xc, "WideHolder54d170");
+_Static_assert(offsetof(TidiedText, text) == 4 && offsetof(TidiedText, field8) == 8 &&
+               offsetof(TidiedText, fieldc) == 0xc, "TidiedText");
 
-GAME_FN(0x54d170, THISCALL, void, WideString_Tidy, (WideHolder54d170 *self, uint8_t release)) {
+GAME_FN(0x54d170, THISCALL, void, WideString_Tidy, (TidiedText *self, uint8_t release)) {
     if (release != 0 && self->text != NULL) {
         uint8_t *text = (uint8_t *)self->text;
         uint8_t users = text[-1];
@@ -235,18 +235,18 @@ GAME_FN(0x54d170, THISCALL, void, WideString_Tidy, (WideHolder54d170 *self, uint
 }
 
 /* assigns a counted UTF-16 string from a source buffer, replacing the buffer when it is shared */
-typedef struct WideStr54d1c0 WideStr54d1c0;
+typedef struct AssignedText AssignedText;
 
-struct WideStr54d1c0 {
+struct AssignedText {
     uint8_t alloc;      /* 0x00 */
     uint16_t *text;     /* 0x04  the byte in front of the text counts who else uses the buffer */
     uint32_t length;    /* 0x08 */
     uint32_t room;      /* 0x0c */
 };
-_Static_assert(offsetof(WideStr54d1c0, text) == 4 && offsetof(WideStr54d1c0, length) == 8 &&
-               offsetof(WideStr54d1c0, room) == 0xc, "WideStr54d1c0");
+_Static_assert(offsetof(AssignedText, text) == 4 && offsetof(AssignedText, length) == 8 &&
+               offsetof(AssignedText, room) == 0xc, "AssignedText");
 
-GAME_FN(0x54d1c0, THISCALL, uint32_t, WideString_Assign, (WideStr54d1c0 *self, const uint16_t *src, uint32_t len)) {
+GAME_FN(0x54d1c0, THISCALL, uint32_t, WideString_Assign, (AssignedText *self, const uint16_t *src, uint32_t len)) {
     if (len > 0x7ffffffd) {
         CALL(String_ThrowLengthError);
     }
@@ -290,18 +290,18 @@ Copy:
 }
 
 /* grows a wide-char string: allocates a buffer with room for at least size units, copies the old text over and releases the old buffer */
-typedef struct Grow_WideStr54d270 Grow_WideStr54d270;
+typedef struct GrownText GrownText;
 
-struct Grow_WideStr54d270 {
+struct GrownText {
     uint32_t reserved; /* 0x00 */
     uint16_t *data;    /* 0x04 */
     uint32_t len;      /* 0x08 */
     uint32_t cap;      /* 0x0c */
 };
-_Static_assert(offsetof(Grow_WideStr54d270, data) == 4 && offsetof(Grow_WideStr54d270, len) == 8 &&
-               offsetof(Grow_WideStr54d270, cap) == 0xc, "WideStr54d270");
+_Static_assert(offsetof(GrownText, data) == 4 && offsetof(GrownText, len) == 8 &&
+               offsetof(GrownText, cap) == 0xc, "SharedWideText");
 
-GAME_FN(0x54d270, THISCALL, uint32_t, WideString_Grow, (Grow_WideStr54d270 *self, uint32_t size)) {
+GAME_FN(0x54d270, THISCALL, uint32_t, WideString_Grow, (GrownText *self, uint32_t size)) {
     uint32_t room = size | 0x1f;
     if (room > 0x7ffffffdu) {
         room = size;

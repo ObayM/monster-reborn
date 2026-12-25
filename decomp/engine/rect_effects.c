@@ -811,18 +811,18 @@ GAME_FN(0x4e6ae0, CDECLCALL, uint32_t, Surface_InvertRect24In32,
     return 0;
 }
 
-typedef struct Surface4e6b80 Surface4e6b80;
+typedef struct RectSurface RectSurface;
 
-struct Surface4e6b80 {
+struct RectSurface {
     uint32_t unknown_00; /* 0x00 */
     uint8_t *base;       /* 0x04 */
     int32_t stride;      /* 0x08 */
 };
-_Static_assert(offsetof(Surface4e6b80, base) == 4 && offsetof(Surface4e6b80, stride) == 8, "Surface4e6b80");
+_Static_assert(offsetof(RectSurface, base) == 4 && offsetof(RectSurface, stride) == 8, "RectSurface");
 
 /* Inverts each pixel's low 16-bit word and sets its third byte to 0x0f over the clipped rectangle. */
 GAME_FN(0x4e6b80, CDECLCALL, uint32_t, Surface_InvertRect16A,
-        (uint32_t unused1, Surface4e6b80 *surface, uint32_t unused3, int32_t *in_rect)) {
+        (uint32_t unused1, RectSurface *surface, uint32_t unused3, int32_t *in_rect)) {
     int32_t rect[4];
     int32_t *r;
     int32_t x0, y0, y1, width, groups, rem;

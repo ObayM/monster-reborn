@@ -199,7 +199,7 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
 }
 
 /* The sprite this draws from: its own Font, a vertical flag and some draw state */
-typedef struct TextSprite564ce0 {
+typedef struct DrawnSprite {
     uint32_t vtbl;              /* 0x00 */
     uint8_t unknown_04[0x7c];   /* 0x04 */
     Font font;                  /* 0x80 */
@@ -207,25 +207,25 @@ typedef struct TextSprite564ce0 {
     uint32_t unknown_d0;        /* 0xd0 */
     uint8_t vertical;           /* 0xd4 */
     uint32_t unknown_d8;        /* 0xd8 */
-} TextSprite564ce0;
-_Static_assert(offsetof(TextSprite564ce0, font) == 0x80
-    && offsetof(TextSprite564ce0, vertical) == 0xd4,
-    "TextSprite564ce0 layout");
+} DrawnSprite;
+_Static_assert(offsetof(DrawnSprite, font) == 0x80
+    && offsetof(DrawnSprite, vertical) == 0xd4,
+    "DrawnSprite layout");
 
 /* A temporary TextImage built on the stack: CanvasRef part, its Font, two more fields */
-typedef struct TempObj564ce0 {
+typedef struct TempTextImage {
     CanvasRef ref;      /* 0x00 */
     Font font;          /* 0x0c */
     uint32_t f58;       /* 0x58 */
     uint32_t f5c;       /* 0x5c */
     uint8_t b60;        /* 0x60 */
-} TempObj564ce0;
-_Static_assert(sizeof(TempObj564ce0) == 0x64
-    && offsetof(TempObj564ce0, font) == 0x0c,
-    "TempObj564ce0 layout");
+} TempTextImage;
+_Static_assert(sizeof(TempTextImage) == 0x64
+    && offsetof(TempTextImage, font) == 0x0c,
+    "TempTextImage layout");
 
 /* Draws the sprite's text through a temporary TextImage that carries a copy of its font */
-GAME_FN(0x564ce0, THISCALL, uint32_t, TextSprite_Draw4x, (TextSprite564ce0 *self)) {
+GAME_FN(0x564ce0, THISCALL, uint32_t, TextSprite_Draw4x, (DrawnSprite *self)) {
     Font *sprite_font = &self->font;
 
     uint32_t vtbl = self->vtbl;
@@ -247,7 +247,7 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, TextSprite_Draw4x, (TextSprite564ce0 *self
         }
     }
 
-    TempObj564ce0 obj;
+    TempTextImage obj;
     CALL(TextImage_Init, &obj);
 
     CALL(String_AssignSub, &obj.font.text, &sprite_font->text, 0, String_NoPosition);

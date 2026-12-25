@@ -1,3 +1,4 @@
+/* Lists of pictures and layouts, made and filled */
 #include "../types/asset_list.h"
 #include "../types/image_list.h"
 

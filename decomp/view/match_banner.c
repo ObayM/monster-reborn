@@ -117,9 +117,9 @@ GAME_FN(0x444540, THISCALL, uint32_t, Match_DrawMark,
 }
 
 /* draws the win/draw marks of the finished duels of a match, according to Match_DuelResults */
-typedef struct Inner4446d0 Inner4446d0;
+typedef struct MarkPlaces MarkPlaces;
 
-struct Inner4446d0 {
+struct MarkPlaces {
     uint8_t pad00[0x0c];
     int32_t x_base;     /* 0x0c */
     uint32_t pad10;     /* 0x10 */
@@ -129,23 +129,23 @@ struct Inner4446d0 {
     uint32_t pad20[3];  /* 0x20 */
     int32_t step2;      /* 0x2c */
 };
-_Static_assert(offsetof(Inner4446d0, x_base) == 0x0c &&
-               offsetof(Inner4446d0, y_base) == 0x14 &&
-               offsetof(Inner4446d0, step) == 0x1c &&
-               offsetof(Inner4446d0, step2) == 0x2c, "Inner4446d0");
+_Static_assert(offsetof(MarkPlaces, x_base) == 0x0c &&
+               offsetof(MarkPlaces, y_base) == 0x14 &&
+               offsetof(MarkPlaces, step) == 0x1c &&
+               offsetof(MarkPlaces, step2) == 0x2c, "MarkPlaces");
 
-typedef struct Outer4446d0 Outer4446d0;
+typedef struct MarkHolder MarkHolder;
 
-struct Outer4446d0 {
+struct MarkHolder {
     uint32_t pad00[9];  /* 0x00 */
-    Inner4446d0 *inner; /* 0x24 */
+    MarkPlaces *inner; /* 0x24 */
 };
-_Static_assert(offsetof(Outer4446d0, inner) == 0x24, "Outer4446d0");
+_Static_assert(offsetof(MarkHolder, inner) == 0x24, "MarkHolder");
 
 GAME_FN(0x4446d0, THISCALL, uint32_t, Match_DrawResultMarks,
-        (Outer4446d0 *self, uint32_t draw, uint32_t result, uint32_t base_x, uint32_t base_y, uint32_t extra))
+        (MarkHolder *self, uint32_t draw, uint32_t result, uint32_t base_x, uint32_t base_y, uint32_t extra))
 {
-    Inner4446d0 *in = self->inner;
+    MarkPlaces *in = self->inner;
 
     uint8_t kind = *(const uint8_t *)(ADDR(Match_DuelResults) + result);
 

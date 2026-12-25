@@ -1,3 +1,4 @@
+/* Arrays that free themselves */
 #include "../decomp.h"
 
 /* resets the vtable and releases a flagged resource held by the object */
@@ -24,16 +25,16 @@ GAME_FN(0x477700, THISCALL, uint32_t, AutoArray_DestructBase, (Obj *self)) {
 }
 
 /* releases the owned object (when flagged) and resets this object's vtable */
-typedef struct Obj477cb0 Obj477cb0;
+typedef struct ArrayRef ArrayRef;
 
-struct Obj477cb0 {
+struct ArrayRef {
     uint32_t vtbl;     /* 0x00 */
     uint32_t obj;      /* 0x04 */
     uint8_t  owns;     /* 0x08 */
 };
-_Static_assert(offsetof(Obj477cb0, obj) == 4 && offsetof(Obj477cb0, owns) == 8, "Obj477cb0");
+_Static_assert(offsetof(ArrayRef, obj) == 4 && offsetof(ArrayRef, owns) == 8, "ArrayRef");
 
-GAME_FN(0x477cb0, THISCALL, void, AutoArray_Destruct, (Obj477cb0 *self)) {
+GAME_FN(0x477cb0, THISCALL, void, AutoArray_Destruct, (ArrayRef *self)) {
     uint32_t obj = self->obj;
     self->vtbl = ADDR(AutoArray_Vtable);
     if (obj != 0 && self->owns != 0) {

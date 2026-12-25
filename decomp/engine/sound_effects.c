@@ -159,14 +159,14 @@ GAME_FN(0x5c0730, CDECLCALL, uint32_t, Sfx_Play, (uint32_t handle)) {
 }
 
 /* checks that the object is set up, then runs two validation/step calls on it */
-GAME_FN(0x5c08d0, CDECLCALL, uint32_t, Sfx_FadeOutEntry, (uint32_t *param_1, uint32_t param_2)) {
-    if (*param_1 == 0) {
+GAME_FN(0x5c08d0, CDECLCALL, uint32_t, Sfx_FadeOutEntry, (uint32_t *entry, uint32_t time)) {
+    if (*entry == 0) {
         return 0;
     }
-    if ((CALL(Sfx_IsEntryValid, param_1) & 0xff) == 0) {
+    if ((CALL(Sfx_IsEntryValid, entry) & 0xff) == 0) {
         return 0;
     }
-    return (CALL(Sfx_StartFade, param_1, param_2) & 0xff) != 0;
+    return (CALL(Sfx_StartFade, entry, time) & 0xff) != 0;
 }
 
 /* Checks all active entries of a global list against a key via callback Sfx_StartFade */

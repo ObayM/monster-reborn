@@ -211,7 +211,7 @@ GAME_FN(0x5b2110, CDECLCALL, uint32_t, Cpu_WantsGiftOfMysticalElf, (Effect *effe
     return 0;
 }
 
-GAME_FN(0x5b2160, CDECLCALL, uint32_t, Cpu_WantsCeasefire, (uint8_t *param_1)) {
+GAME_FN(0x5b2160, CDECLCALL, uint32_t, Cpu_WantsCeasefire, (uint8_t *effect)) {
     uint32_t count = 0;
 
     for (uint32_t i = 0; i < 2; i++) {
@@ -227,7 +227,7 @@ GAME_FN(0x5b2160, CDECLCALL, uint32_t, Cpu_WantsCeasefire, (uint8_t *param_1)) {
         }
     }
 
-    uint32_t sel = (uint32_t)(param_1[2] & 1u);
+    uint32_t sel = (uint32_t)(effect[2] & 1u);
     uint32_t other = (-1u - sel) & 1u;
     uint32_t limit = *(const uint16_t *)(ADDR(Player_LifePoints) + other * 0xd44u);
 
@@ -237,7 +237,7 @@ GAME_FN(0x5b2160, CDECLCALL, uint32_t, Cpu_WantsCeasefire, (uint8_t *param_1)) {
 
     uint32_t count2 = 0;
     for (uint32_t esi = 0; esi < 0x2d0u; esi += 0x90u) {
-        uint32_t b = (uint32_t)(param_1[2] & 1u);
+        uint32_t b = (uint32_t)(effect[2] & 1u);
         uint32_t o = (-1u - b) & 1u;
 
         uint32_t off1 = esi + o * 0xd44u;
@@ -352,18 +352,18 @@ GAME_FN(0x5b24c0, CDECLCALL, uint32_t, Cpu_WantsTwoProngedAttack, (uint32_t plan
     return 0;
 }
 
-GAME_FN(0x5b2580, CDECLCALL, uint32_t, Cpu_WantsSkullLair, (uint8_t *param_1)) {
+GAME_FN(0x5b2580, CDECLCALL, uint32_t, Cpu_WantsSkullLair, (uint8_t *card)) {
     uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
     int32_t *threshold_slot = (int32_t *)((uint8_t *)guest_frame() + 0x10);
 
-    int32_t threshold = (int32_t)CALL(Grave_CountMonsters, (uint32_t)(param_1[2] & 1));
+    int32_t threshold = (int32_t)CALL(Grave_CountMonsters, (uint32_t)(card[2] & 1));
     *threshold_slot = threshold;
     if (threshold == 0) {
         return 0;
     }
 
     for (int32_t i = 0; i < 0x2d0; i += 0x90) {
-        uint32_t c = param_1[2] & 1;
+        uint32_t c = card[2] & 1;
         uint32_t index = (uint32_t)i + (1u - c) * 0xd44u;
 
         uint16_t code = *(uint16_t *)(tbl + index) & 0x0fffu;
@@ -595,7 +595,7 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
     uint32_t slot = (g >> 11) & 7u;
 
     uint32_t stack10 = 0;
-    uint32_t uVar9 = 0;
+    uint32_t boost = 0;
 
     CALL(Monster_Attack, bit0, bits8);
 
@@ -613,25 +613,25 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
     if (id > 0x43a) {
         if (id > 0x587) {
             if (id == 0x5fe) {
-                uVar9 = CALL(Grave_CountMonsters, cardFlag);
+                boost = CALL(Grave_CountMonsters, cardFlag);
             }
         } else if (id == 0x587) {
-            uVar9 = 0xfffffd44u;
+            boost = 0xfffffd44u;
         } else if (id == 0x4b3) {
-            uVar9 = 400u;
+            boost = 400u;
             stack10 = 400u;
         } else if (id == 0x4b4) {
-            uVar9 = 0xfffffe70u;
+            boost = 0xfffffe70u;
             stack10 = 0xfffffe70u;
         }
     } else if (id == 0x43a) {
         stack10 = 0xfffffe0cu;
     } else if (id == 0x3f7) {
-        uVar9 = 500u;
+        boost = 500u;
     } else if (id == 0x3f8) {
         stack10 = 500u;
     } else if (id == 0x433) {
-        uVar9 = 700u;
+        boost = 700u;
     } else if (id == 0x434) {
         stack10 = 700u;
     }
@@ -658,7 +658,7 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
     if (bit0 == bit1) {
         return 0;
     }
-    if ((stack10 | uVar9) == 0) {
+    if ((stack10 | boost) == 0) {
         return 0;
     }
 
@@ -670,10 +670,10 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
 
         if (lk & 1) {
             second = (int32_t)CALL(Monster_Defense, cardFlag, slot);
-            extra = PositiveNeg(uVar9) + PositiveSelf(stack10);
+            extra = PositiveNeg(boost) + PositiveSelf(stack10);
         } else {
             second = (int32_t)CALL(Monster_Attack, cardFlag, slot);
-            extra = PositiveNeg(uVar9) + PositiveSelf(uVar9);
+            extra = PositiveNeg(boost) + PositiveSelf(boost);
         }
 
         uint32_t limit = (uint32_t)second + extra;
@@ -689,10 +689,10 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
 
         if (lk & 1) {
             second = (int32_t)CALL(Monster_Defense, 1u - cardFlag, slot);
-            extra = PositiveNeg(stack10) + PositiveSelf(uVar9);
+            extra = PositiveNeg(stack10) + PositiveSelf(boost);
         } else {
             second = (int32_t)CALL(Monster_Attack, 1u - cardFlag, slot);
-            extra = PositiveNeg(uVar9) + PositiveSelf(uVar9);
+            extra = PositiveNeg(boost) + PositiveSelf(boost);
         }
 
         uint32_t limit = (uint32_t)second + extra;

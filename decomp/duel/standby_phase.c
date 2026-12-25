@@ -61,11 +61,11 @@ GAME_FN(0x5a6dc0, CDECLCALL, uint32_t, Standby_BlastSphere, (uint32_t player)) {
     }
 }
 
-GAME_FN(0x5a6f90, CDECLCALL, uint32_t, Standby_Kiseitai, (uint32_t param_1)) {
+GAME_FN(0x5a6f90, CDECLCALL, uint32_t, Standby_Kiseitai, (uint32_t player)) {
     uint32_t g = Duel_ListState;
     if ((g & 0x7f00u) >= 0x500u) return 1u;
 
-    uint32_t side = 1u - param_1;
+    uint32_t side = 1u - player;
     uint32_t off = (side & 1u) * 0xd44u;
 
     for (;;) {
@@ -283,7 +283,7 @@ GAME_FN(0x5a76e0, CDECLCALL, uint32_t, Standby_Tidal, (int32_t player)) {
     }
 }
 
-GAME_FN(0x5a7800, CDECLCALL, uint32_t, Standby_JamBreedingMachine, (uint32_t param_1)) {
+GAME_FN(0x5a7800, CDECLCALL, uint32_t, Standby_JamBreedingMachine, (uint32_t player)) {
     uint32_t dat, c, side, side_off, field, idx, val, id, card;
     uint32_t *slotptr;
 
@@ -291,7 +291,7 @@ GAME_FN(0x5a7800, CDECLCALL, uint32_t, Standby_JamBreedingMachine, (uint32_t par
     if ((dat & 0x7f00u) >= 0x500u)
         return 1;
 
-    side = param_1 & 1u;
+    side = player & 1u;
     side_off = side * 0xd44u;
     slotptr = (uint32_t *)((uint8_t *)guest_frame() + 0x14);
     *slotptr = side_off;
@@ -301,14 +301,14 @@ GAME_FN(0x5a7800, CDECLCALL, uint32_t, Standby_JamBreedingMachine, (uint32_t par
         idx = field + 5u;
         val = FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), side_off + idx * 0x90u) & 0xfffu;
 
-        if (CALL(Place_HasActive, param_1, idx, 0x592) != 0 &&
-            CALL(Player_CanSpecialSummonTokens, param_1) != 0 &&
-            CALL(Field_CountFreeZones, param_1) != 0) {
+        if (CALL(Place_HasActive, player, idx, 0x592) != 0 &&
+            CALL(Player_CanSpecialSummonTokens, player) != 0 &&
+            CALL(Field_CountFreeZones, player) != 0) {
             id = CALL(Card_FromKind, 0x783) & 0xfffu;
             card = id | (side << 12);
             *slotptr = card;
-            CALL(Event_ShowEffect, param_1, val, idx);
-            CALL(Summon_Special, param_1, (uint32_t)slotptr, 1, 0, 1, 0, 0);
+            CALL(Event_ShowEffect, player, val, idx);
+            CALL(Summon_Special, player, (uint32_t)slotptr, 1, 0, 1, 0, 0);
 
             dat = Duel_ListState;
             c = (((dat & 0xff00u) + 0x100u) ^ dat) & 0x7f00u;

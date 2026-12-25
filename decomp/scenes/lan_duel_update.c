@@ -1,3 +1,4 @@
+/* One frame of the screen that connects two players */
 #include "../types/asset_list.h"
 #include "../types/game_mouse.h"
 #include "../types/lan_screen.h"

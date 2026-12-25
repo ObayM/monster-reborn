@@ -191,20 +191,20 @@ GAME_FN(0x5ae390, CDECLCALL, uint32_t, Cpu_CanAffordChainEnergy, (uint32_t side)
 }
 
 /* 2 when its best attack wins, -2 when it's behind, else 0 */
-GAME_FN(0x5afe90, CDECLCALL, uint32_t, Cpu_CompareFields, (int32_t param_1)) {
-    int32_t orig = param_1;
-    int32_t local_c, local_8, local_4;
+GAME_FN(0x5afe90, CDECLCALL, uint32_t, Cpu_CompareFields, (int32_t best_attack)) {
+    int32_t player = best_attack;
+    int32_t their_defense, own_attack, own_defense;
     int32_t m;
-    CALL(Field_GetBestStats, 1 - orig, &param_1, &local_c, 1);
-    CALL(Field_GetBestStats, orig, &local_8, &local_4, 0);
-    if (local_c < param_1) {
-        local_c = param_1;
+    CALL(Field_GetBestStats, 1 - player, &best_attack, &their_defense, 1);
+    CALL(Field_GetBestStats, player, &own_attack, &own_defense, 0);
+    if (their_defense < best_attack) {
+        their_defense = best_attack;
     }
-    if (local_8 > local_c) {
+    if (own_attack > their_defense) {
         return 2;
     }
-    m = (local_8 > local_4) ? local_8 : local_4;
-    return (uint32_t)(((param_1 <= m) ? 1 : 0) - 1) & 0xfffffffeu;
+    m = (own_attack > own_defense) ? own_attack : own_defense;
+    return (uint32_t)(((best_attack <= m) ? 1 : 0) - 1) & 0xfffffffeu;
 }
 
 /* the best attack and defense among the player's monsters; face-down ones too when skipBusy is 0 */
@@ -419,14 +419,14 @@ GAME_FN(0x5b0420, CDECLCALL, int32_t, Cpu_FindGoodCard, (uint32_t player))
     return -1;
 }
 
-GAME_FN(0x5b04f0, CDECLCALL, int32_t, Cpu_PickOpponentsHandCard, (uint32_t param_1)) {
-    uint32_t r = CALL(Cpu_FindGoodCard, 0x1u - param_1);
-    if (r == 0xffffffffu) {
-        uint32_t idx = (0xffffffffu - param_1) & 1u;
-        uint32_t n = *(uint8_t *)(ADDR(Player_HandCount) + idx * 0x0d44u);
+GAME_FN(0x5b04f0, CDECLCALL, int32_t, Cpu_PickOpponentsHandCard, (uint32_t player)) {
+    uint32_t wanted = CALL(Cpu_FindGoodCard, 0x1u - player);
+    if (wanted == 0xffffffffu) {
+        uint32_t opponent = (0xffffffffu - player) & 1u;
+        uint32_t n = *(uint8_t *)(ADDR(Player_HandCount) + opponent * 0x0d44u);
         return (int32_t)CALL(Rand_Range, n);
     }
-    return (int32_t)r;
+    return (int32_t)wanted;
 }
 
 /* whether the player has a card of this kind in the deck, hand or graveyard */

@@ -250,7 +250,7 @@ typedef struct CursorRowSlot {
 } CursorRowSlot;
 _Static_assert(sizeof(CursorRowSlot) == 0x10, "CursorRowSlot");
 
-typedef struct Unk469080 {
+typedef struct TypeAheadRows {
     uint8_t  pad00[4];
     uint32_t mode;         /* 0x04  1: take the row the cursor is on, 2: always the trunk */
     uint8_t  pad08[4];
@@ -260,14 +260,14 @@ typedef struct Unk469080 {
     int32_t  row;          /* 0x1c  the row the cursor is on */
     uint8_t  pad20[4];
     CursorRowSlot rows[4]; /* 0x24  main, side, fusion and trunk */
-} Unk469080;
-_Static_assert(offsetof(Unk469080, mode) == 0x04 && offsetof(Unk469080, index) == 0x0c &&
-               offsetof(Unk469080, trunk_index) == 0x10 && offsetof(Unk469080, row) == 0x1c &&
-               offsetof(Unk469080, rows) == 0x24, "Unk469080");
+} TypeAheadRows;
+_Static_assert(offsetof(TypeAheadRows, mode) == 0x04 && offsetof(TypeAheadRows, index) == 0x0c &&
+               offsetof(TypeAheadRows, trunk_index) == 0x10 && offsetof(TypeAheadRows, row) == 0x1c &&
+               offsetof(TypeAheadRows, rows) == 0x24, "TypeAheadRows");
 
 /* the card number under the cursor, reporting the row and the entry in it */
 GAME_FN(0x469080, THISCALL, uint32_t, DeckTable_GetCursorCard,
-        (Unk469080 *self, uint32_t *out_row, uint32_t *out_index)) {
+        (TypeAheadRows *self, uint32_t *out_row, uint32_t *out_index)) {
     int32_t row = self->row;
     if (row < 0)
         return 0;

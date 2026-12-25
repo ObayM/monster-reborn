@@ -199,18 +199,19 @@ static uint16_t state_backward(uint16_t w) {
     return (uint16_t)(inv ^ hi);
 }
 
-GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+/* has the player pick monsters to tribute, count of them (0: only picks one), never the one at skip_spot */
+GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t player, uint32_t skip_spot, uint32_t count)) {
     uint16_t w = Question_State;
     uint32_t state = ((uint32_t)w) >> 9;
 
     switch (state) {
     case 0:
-        if (CALL(Field_CountTributes, param_1, param_2) == 0) {
+        if (CALL(Field_CountTributes, player, skip_spot) == 0) {
             return 1;
         }
         {
             uint32_t old = Discard_Left;
-            Discard_Left = old ^ ((old ^ param_3) & 0xffu);
+            Discard_Left = old ^ ((old ^ count) & 0xffu);
         }
         w = Question_State;
         Question_State = state_advance(w);
@@ -219,7 +220,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t 
     case 1:
         {
             uint32_t v = (((uint32_t)Duel_Seats) >> 1) & 3u;
-            uint32_t shifted = v >> (param_1 & 0x1fu);
+            uint32_t shifted = v >> (player & 0x1fu);
             if ((shifted & 1u) == 0) {
                 CALL(Dialog_SetText, 0xecu);
             }
@@ -231,9 +232,9 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t 
     case 2:
         {
             uint32_t v = (((uint32_t)Duel_Seats) >> 1) & 3u;
-            uint32_t shifted = v >> (param_1 & 0x1fu);
+            uint32_t shifted = v >> (player & 0x1fu);
             if (shifted & 1u) {
-                uint32_t r = CALL(Cpu_PickTribute, param_1, param_2, 0);
+                uint32_t r = CALL(Cpu_PickTribute, player, skip_spot, 0);
                 Question_Result = (uint16_t)r;
                 w = Question_State;
                 Question_State = state_advance(w);
@@ -246,11 +247,11 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t 
             uint32_t c = Cursor_Index;
             uint32_t a = Cursor_Player;
             uint32_t sum = c + b;
-            uint32_t r = CALL(Place_CanTribute, param_1, a, sum);
+            uint32_t r = CALL(Place_CanTribute, player, a, sum);
             if (r != 0) {
                 uint32_t lowb = sum & 0xffu;
                 uint32_t combined = (lowb << 8) | (a & 0xffu);
-                if (combined != param_2) {
+                if (combined != skip_spot) {
                     if (CALL(Pick_IsConfirmed) != 0) {
                         Question_Result = (uint16_t)combined;
                         w = Question_State;
@@ -266,7 +267,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t 
         return 0;
 
     case 3:
-        if (param_3 != 0) {
+        if (count != 0) {
             uint32_t lo = GAME_VAR(uint8_t, ADDR(Question_Result));
             uint32_t hi = Question_ResultHigh;
             CALL(Place_Tribute, lo, hi);
@@ -437,13 +438,13 @@ static void AdvanceStateSpecial(void) {
     Question_State = (uint16_t)v;
 }
 
-GAME_FN(0x5a9b50, CDECLCALL, uint32_t, Ask_OpponentsHandCard, (uint32_t param_1)) {
+GAME_FN(0x5a9b50, CDECLCALL, uint32_t, Ask_OpponentsHandCard, (uint32_t player)) {
     uint32_t state = Question_State;
 
     switch (state >> 9) {
     case 0: {
         uint32_t b = Duel_Seats;
-        uint32_t bit = (((b >> 1) & 3u) >> (param_1 & 31u)) & 1u;
+        uint32_t bit = (((b >> 1) & 3u) >> (player & 31u)) & 1u;
         if (bit == 0u) {
             CALL(Dialog_SetText, 0xf4u);
         }
@@ -451,14 +452,14 @@ GAME_FN(0x5a9b50, CDECLCALL, uint32_t, Ask_OpponentsHandCard, (uint32_t param_1)
         return 0;
     }
     case 1: {
-        CALL(Player_ChangeFlag, 1u - param_1, 3u, 1u);
-        CALL(Player_ChangeFlag, 1u - param_1, 4u, 1u);
+        CALL(Player_ChangeFlag, 1u - player, 3u, 1u);
+        CALL(Player_ChangeFlag, 1u - player, 4u, 1u);
         CALL(Hint_WrongTarget);
 
         uint32_t b = Duel_Seats;
-        uint32_t bit = (((b >> 1) & 3u) >> (param_1 & 31u)) & 1u;
+        uint32_t bit = (((b >> 1) & 3u) >> (player & 31u)) & 1u;
         if (bit != 0u) {
-            uint32_t r = CALL(Cpu_PickOpponentsHandCard, param_1);
+            uint32_t r = CALL(Cpu_PickOpponentsHandCard, player);
             Question_Result = (uint16_t)r;
             AdvanceState();
             return 0;
@@ -482,16 +483,16 @@ GAME_FN(0x5a9b50, CDECLCALL, uint32_t, Ask_OpponentsHandCard, (uint32_t param_1)
         return 0;
     }
     case 2: {
-        uint32_t a1 = (param_1 != 0u) ? 0x8008u : 0x0008u;
-        uint32_t a2 = 1u - param_1;
+        uint32_t a1 = (player != 0u) ? 0x8008u : 0x0008u;
+        uint32_t a2 = 1u - player;
         uint32_t a3 = ((uint32_t)GAME_VAR(uint8_t, ADDR(Question_Result)) << 8) | 0x0bu;
         CALL(Event_Post, a1, a2, a3, 0u);
         AdvanceState();
         return 0;
     }
     case 3: {
-        uint32_t r = CALL(Player_HandIsShown, param_1);
-        CALL(Player_ChangeFlag, 1u - param_1, 3u, r);
+        uint32_t r = CALL(Player_HandIsShown, player);
+        CALL(Player_ChangeFlag, 1u - player, 3u, r);
         return 1;
     }
     default:

@@ -307,19 +307,19 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (Effect *effect)) {
 }
 
 /* advances a small state machine (states 0x7a..0x80) and returns the next state code */
-typedef struct Obj58c080 Obj58c080;
+typedef struct NoblemanCard NoblemanCard;
 
-struct Obj58c080 {
+struct NoblemanCard {
     uint16_t id;         /* 0x00 */
     uint16_t flags;      /* 0x02 */
     uint8_t mode;        /* 0x04 */
     uint8_t reserved[3]; /* 0x05 */
     uint16_t value;      /* 0x08 */
 };
-_Static_assert(offsetof(Obj58c080, id) == 0x00 && offsetof(Obj58c080, flags) == 0x02 &&
-               offsetof(Obj58c080, mode) == 0x04 && offsetof(Obj58c080, value) == 0x08, "Obj58c080");
+_Static_assert(offsetof(NoblemanCard, id) == 0x00 && offsetof(NoblemanCard, flags) == 0x02 &&
+               offsetof(NoblemanCard, mode) == 0x04 && offsetof(NoblemanCard, value) == 0x08, "NoblemanCard");
 
-GAME_FN(0x58c080, CDECLCALL, uint16_t, Run_Nobleman, (Obj58c080 *obj)) {
+GAME_FN(0x58c080, CDECLCALL, uint16_t, Run_Nobleman, (NoblemanCard *obj)) {
     if ((obj->mode & 4) != 0) return 0;
     switch (Ask_RunStep) {
     case 0x7a:
@@ -346,7 +346,7 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, Run_Nobleman, (Obj58c080 *obj)) {
     }
     case 0x80: {
         uint32_t val, id, b, off, esi, ebx, out;
-        Obj58c080 *card = obj;
+        NoblemanCard *card = obj;
         if (CALL(Effect_TargetIsThere, card, 0, &obj) == 0) return 0;   /* the argument's slot gets the result */
         out = (uint32_t)obj;
         esi = out & 0xff;

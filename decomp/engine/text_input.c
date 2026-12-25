@@ -1,3 +1,4 @@
+/* The text a text field holds */
 #include "../types/text_input.h"
 
 /* returns the text of the input box, or the shared empty text when there is none */

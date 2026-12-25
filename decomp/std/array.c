@@ -1,3 +1,4 @@
+/* Arrays the game deletes by a shared vtable */
 #include "../decomp.h"
 
 typedef struct StrmObj {

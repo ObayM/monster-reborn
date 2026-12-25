@@ -184,7 +184,7 @@ GAME_FN(0x5b0a50, CDECLCALL, int32_t, Cpu_PlayOutBattles, (uint32_t player)) {
     return total;
 }
 
-GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
+GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t player)) {
     int32_t arr[5];
     int32_t n = 0;
     int32_t i, j, k;
@@ -194,7 +194,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
     GAME_VAR(uint16_t, ADDR(Cpu_AttackGain)) = 0;
 
     for (i = 0; i < 5; i++) {
-        if (CALL(Monster_CanAttack, param_1, i, 1)) {
+        if (CALL(Monster_CanAttack, player, i, 1)) {
             arr[n] = i;
             n++;
         }
@@ -202,7 +202,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
     if (n == 0)
         return 0;
 
-    p = param_1;
+    p = player;
     if (n - 1 > 0) {
         int32_t o = 0;
         do {
@@ -242,8 +242,8 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
     for (k = 0; k < n; k++) {
         int32_t c = arr[k];
         CALL(Monster_Attack, p, c);
-        if (CALL(Cpu_PickAttackTarget, p, c, 1, &param_1)) {
-            CALL(MemCopy, ADDR(Cpu_Attack), &param_1, 4);
+        if (CALL(Cpu_PickAttackTarget, p, c, 1, &player)) {
+            CALL(MemCopy, ADDR(Cpu_Attack), &player, 4);
             GAME_VAR(uint8_t, ADDR(Cpu_Attack)) |= 4;
             return 1;
         }

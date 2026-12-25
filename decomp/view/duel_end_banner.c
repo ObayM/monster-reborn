@@ -1,3 +1,4 @@
+/* The banner at the end of a duel */
 #include "../types/image_list.h"
 #include "../types/screen_object.h"
 

@@ -561,17 +561,17 @@ GAME_FN(0x597030, CDECLCALL, int, Ask_BrainCrusher, (Effect *effect)) {
     return 0;
 }
 
-GAME_FN(0x5971a0, CDECLCALL, uint32_t, Ask_ScrollOfBewitchment, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x5971a0, CDECLCALL, uint32_t, Ask_ScrollOfBewitchment, (uint8_t *card, uint32_t cause)) {
     uint32_t state = (uint32_t)Ask_TargetStep;
     if (state <= 1) {
-        if (CALL(Ask_EquipTarget, (uint32_t)param_1, param_2) == 0)
+        if (CALL(Ask_EquipTarget, (uint32_t)card, cause) == 0)
             return 0;
     } else if (state == 2) {
-        uint32_t r = CALL(Effect_GetTarget, (uint32_t)param_1, 0);
+        uint32_t r = CALL(Effect_GetTarget, (uint32_t)card, 0);
         uint32_t sel = CALL(Monster_Attribute, r & 0xff, (r >> 8) & 0xff);
         uint32_t sh = (((sel & 0xff) - 1u) & 31u);
         uint32_t mask = (1u << sh) ^ 0xffu;
-        uint32_t bit = (uint32_t)(param_1[2] & 1);
+        uint32_t bit = (uint32_t)(card[2] & 1);
         CALL(Question_Attribute, bit, 1, mask);
     } else {
         uint32_t v = (uint32_t)Question_Result;
@@ -583,7 +583,7 @@ GAME_FN(0x5971a0, CDECLCALL, uint32_t, Ask_ScrollOfBewitchment, (uint8_t *param_
                 ecx++;
             } while ((v & (1u << (ecx & 31))) == 0);
         }
-        CALL(Effect_PushTarget, (uint32_t)param_1, idx);
+        CALL(Effect_PushTarget, (uint32_t)card, idx);
         return 1;
     }
     {
@@ -594,7 +594,7 @@ GAME_FN(0x5971a0, CDECLCALL, uint32_t, Ask_ScrollOfBewitchment, (uint8_t *param_
     return 0;
 }
 
-GAME_FN(0x597270, CDECLCALL, uint32_t, Ask_TornadoBird, (uint16_t *card, uint32_t param_2)) {
+GAME_FN(0x597270, CDECLCALL, uint32_t, Ask_TornadoBird, (uint16_t *card, uint32_t cause)) {
     int32_t outer, inner;
     uint32_t done, sel, r, u, sum, v, expected;
 
@@ -622,7 +622,7 @@ GAME_FN(0x597270, CDECLCALL, uint32_t, Ask_TornadoBird, (uint16_t *card, uint32_
     case 0: {
         uint8_t buf[256];
         FIELD(uint16_t, card, 4) &= 0x1fff;
-        if (CALL(CanUse_TornadoBird, card, param_2, 0) == 0)
+        if (CALL(CanUse_TornadoBird, card, cause, 0) == 0)
             return 1;
         CALL(Format_PercentD, buf, 0xa1, 2);
         CALL(Dialog_SetText, buf);

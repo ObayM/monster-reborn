@@ -458,7 +458,7 @@ GAME_FN(0x57ff50, CDECLCALL, uint32_t, CanUse_Relinquished, (Effect *effect, uin
     return PLACE_OF(player, place)->ready;
 }
 
-GAME_FN(0x57ffd0, CDECLCALL, uint32_t, CanUse_JigenBakudan, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x57ffd0, CDECLCALL, uint32_t, CanUse_JigenBakudan, (uint8_t *card, uint32_t cause, int32_t part)) {
     uint8_t flag;
     uint32_t word;
     uint32_t sel;
@@ -466,14 +466,14 @@ GAME_FN(0x57ffd0, CDECLCALL, uint32_t, CanUse_JigenBakudan, (uint8_t *param_1, u
     uint32_t table_index;
     uint8_t *table;
 
-    (void)param_2;
+    (void)cause;
 
-    if (param_3 != 0) {
+    if (part != 0) {
         return 0;
     }
 
     flag = Duel_Phase;
-    word = *(uint16_t *)(param_1 + 2);
+    word = *(uint16_t *)(card + 2);
 
     if ((((uint8_t)word ^ flag) & 1) != 0) {
         return 1;

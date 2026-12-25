@@ -1,3 +1,4 @@
+/* The volume sliders of the options */
 #include "../types/asset_list.h"
 #include "../pictures.h"
 #include "../types/popup.h"

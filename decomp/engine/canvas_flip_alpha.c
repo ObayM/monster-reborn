@@ -89,11 +89,11 @@ GAME_FN(0x4a1770, THISCALL, uint32_t, Canvas_FlipRgbKeyed, (
     return 0;
 }
 
-static uint32_t Sub4a1920_Load32(uint32_t addr) {
+static uint32_t FlipAlpha_Load32(uint32_t addr) {
     return *(const uint32_t *)(uintptr_t)addr;
 }
 
-static void Sub4a1920_Store32(uint32_t addr, uint32_t val) {
+static void FlipAlpha_Store32(uint32_t addr, uint32_t val) {
     *(uint32_t *)(uintptr_t)addr = val;
 }
 
@@ -124,9 +124,9 @@ GAME_FN(0x4a1920, THISCALL, uint32_t, Canvas_FlipRgb, (Canvas *self, CanvasRef *
         do {
             uint32_t cols_left = cols;
             do {
-                uint32_t pixel = Sub4a1920_Load32(src - 4);
+                uint32_t pixel = FlipAlpha_Load32(src - 4);
                 src -= 4;
-                Sub4a1920_Store32(dst, pixel & 0xffffff);
+                FlipAlpha_Store32(dst, pixel & 0xffffff);
                 dst += 4;
                 cols_left--;
             } while (cols_left != 0);
@@ -152,10 +152,10 @@ GAME_FN(0x4a1920, THISCALL, uint32_t, Canvas_FlipRgb, (Canvas *self, CanvasRef *
             uint32_t x_acc = x_error;
             uint32_t cols_left = cols;
             do {
-                uint32_t pixel = Sub4a1920_Load32(src - 4);
+                uint32_t pixel = FlipAlpha_Load32(src - 4);
                 src += src_back;
                 pixel &= 0xffffff;
-                Sub4a1920_Store32(dst, pixel);
+                FlipAlpha_Store32(dst, pixel);
                 dst += 4;
                 uint32_t x_sum = x_acc + x_add;
                 uint32_t x_carry = (x_sum < x_acc);

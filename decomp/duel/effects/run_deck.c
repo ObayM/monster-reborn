@@ -4,15 +4,15 @@
 #include "../../types/cursor.h"
 
 /* the arguments of the command that asks which monster to take from the Deck */
-typedef struct Cmd583d20 {
+typedef struct SearchCommand {
     uint16_t card;    /* 0x00  the monster to look for */
     uint16_t player;  /* 0x02  bit 0: whose turn it is to pick */
     uint8_t  flags;   /* 0x04 */
-} Cmd583d20;
-_Static_assert(offsetof(Cmd583d20, card) == 0 && offsetof(Cmd583d20, player) == 2 && offsetof(Cmd583d20, flags) == 4, "Cmd583d20");
+} SearchCommand;
+_Static_assert(offsetof(SearchCommand, card) == 0 && offsetof(SearchCommand, player) == 2 && offsetof(SearchCommand, flags) == 4, "SearchCommand");
 
 /* carries the "add a monster from the Deck" question one step further */
-GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
+GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (SearchCommand *cmd)) {
     uint32_t step, player, seats;
 
     if ((cmd->flags & 4) != 0)

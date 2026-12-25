@@ -142,17 +142,17 @@ GAME_FN(0x5b4b90, CDECLCALL, int32_t, Cpu_WantsWindstormOfEtaqua, (Effect *effec
     return 0;
 }
 
-GAME_FN(0x5b4c90, CDECLCALL, uint32_t, Cpu_WantsToonWorld, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x5b4c90, CDECLCALL, uint32_t, Cpu_WantsToonWorld, (uint8_t *card, uint32_t cause)) {
     uint32_t a;
     int32_t i;
     uint32_t count;
     uint32_t idx;
 
-    if (CALL(Cpu_HasNoCopyOut, param_1, param_2) == 0) {
+    if (CALL(Cpu_HasNoCopyOut, card, cause) == 0) {
         return 0;
     }
 
-    a = FIELD(uint8_t, param_1, 2) & 1u;
+    a = FIELD(uint8_t, card, 2) & 1u;
     i = 0;
     count = FIELD(uint8_t, (uint8_t *)ADDR(Player_HandCount), a * 0xd44u);
     if (count == 0) {
@@ -165,7 +165,7 @@ GAME_FN(0x5b4c90, CDECLCALL, uint32_t, Cpu_WantsToonWorld, (uint8_t *param_1, ui
         if (CALL(Card_IsToon, idx) != 0) {
             return 1;
         }
-        a = FIELD(uint8_t, param_1, 2) & 1u;
+        a = FIELD(uint8_t, card, 2) & 1u;
         i = i + 1;
         count = FIELD(uint8_t, (uint8_t *)ADDR(Player_HandCount), a * 0xd44u);
     } while (i < (int32_t)count);
@@ -235,18 +235,18 @@ GAME_FN(0x5b4ec0, CDECLCALL, uint32_t, Cpu_WantsInfiniteCards, (Effect *effect, 
 }
 
 /* and Nightmare's Steelcage */
-GAME_FN(0x5b4f10, CDECLCALL, uint32_t, Cpu_WantsRevealingLight, (uint8_t *param_1)) {
+GAME_FN(0x5b4f10, CDECLCALL, uint32_t, Cpu_WantsRevealingLight, (uint8_t *card)) {
     uint32_t first, second;
     int32_t sum, diff;
     uint16_t w;
     uint32_t dl, uvar1;
     uint32_t r;
 
-    first = CALL(Field_CountKind, (uint32_t)(param_1[2] & 1), 0x4ce);
-    second = CALL(Field_CountKind, (uint32_t)(param_1[2] & 1), 0x15b);
+    first = CALL(Field_CountKind, (uint32_t)(card[2] & 1), 0x4ce);
+    second = CALL(Field_CountKind, (uint32_t)(card[2] & 1), 0x15b);
     sum = (int32_t)(first + second);
 
-    w = *(uint16_t *)(param_1 + 2);
+    w = *(uint16_t *)(card + 2);
     dl = (uint32_t)((uint8_t)w & 0x3e);
     uvar1 = (dl < 0x15) ? 1u : 0u;
 
