@@ -1,23 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* gives the monster to the player who should have it, or destroys it when there's no room */
-GAME_FN(0x5743f0, CDECLCALL, uint32_t, Monster_SettleController, (uint32_t p1, int32_t p2)) {
-    uint32_t a = p1 & 1;
-    uint32_t flags = FIELD(uint32_t, ADDR(Place_Card), ((uint32_t)p2 * 0x24 + a * 0x351) * 4);
-    if ((flags & 0xfff) == 0) {
+GAME_FN(0x5743f0, CDECLCALL, uint32_t, Monster_SettleController, (uint32_t player, int32_t place)) {
+    if (PLACE_OF(player, place)->card.id == 0)
         return 0;
-    }
-    uint32_t r = CALL(Monster_GetController, p1, p2);
-    if (r == p1) {
+    uint32_t owner = CALL(Monster_GetController, player, place);
+    if (owner == player)
         return 0;
-    }
-    uint32_t idx = CALL(Field_FindFreeZone, r);
-    if (idx == 0xffffffffu) {
-        CALL(Place_Destroy, p1, p2, 1, 0);
+    uint32_t zone = CALL(Field_FindFreeZone, owner);
+    if (zone == 0xffffffff) {
+        CALL(Place_Destroy, player, place, 1, 0);
         return 1;
     }
-    uint32_t a2 = (((uint32_t)p2 & 0xff) << 8) | (p1 & 0xff);
-    uint32_t a3 = ((idx & 0xff) << 8) | (r & 0xff);
-    CALL(Place_MoveTo, p1, a2, a3);
+    CALL(Place_MoveTo, player, TABLE_SPOT(player & 0xff, place & 0xff), TABLE_SPOT(owner & 0xff, zone & 0xff));
     return 1;
 }

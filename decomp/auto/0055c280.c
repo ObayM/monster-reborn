@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* sets bit 0 of a global init flag and registers callback Static_DoNothing */
+/* marks the one-time setup flag and registers the empty exit callback */
 GAME_FN(0x55c280, CDECLCALL, uint32_t, Slide_StaticInit2, (void)) {
     uint8_t flags = StaticInit_Guard;
     if ((flags & 1) == 0) {

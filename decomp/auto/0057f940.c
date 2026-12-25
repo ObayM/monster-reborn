@@ -1,7 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f940, CDECLCALL, uint32_t, CanUse_NeedleBall, (const uint8_t *param)) {
-    uint32_t bit = *(const uint8_t *)(param + 2) & 1u;
-    uint16_t value = (&Player_LifePoints)[bit * 1698u];
-    return (uint32_t)value > 2000u;
+/* only with more than 2000 life points */
+GAME_FN(0x57f940, CDECLCALL, uint32_t, CanUse_NeedleBall, (Effect *effect)) {
+    return PLAYER_OF(effect->player)->life > 2000;
 }

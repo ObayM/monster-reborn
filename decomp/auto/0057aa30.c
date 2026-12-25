@@ -1,20 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57aa30, CDECLCALL, uint32_t, Target_Milla, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t low = param_2 & 0xffu;
-    if (low == (param_1[2] & 1u)) {
+GAME_FN(0x57aa30, CDECLCALL, uint32_t, Target_Milla, (const Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    if (player == effect->player)
         return 0;
-    }
 
-    uint32_t index = ((param_2 >> 8) & 0xffu) * 0x90u
-                   + (low & 1u) * 0xd44u;
-
-    uint32_t *table = (uint32_t *)((uint8_t *)&Place_Card + index);
-    if ((*table & 0xfffu) == 0) {
+    Place *target = PLACE_OF(player, (spot >> 8) & 0xff);
+    if (target->card.id == 0)
         return 0;
-    }
-
-    uint32_t value = *(uint8_t *)((uint8_t *)&Place_Flags + index);
-    value = (~value) & 0xffu;
-    return (value >> 1) & 1u;
+    return !target->face_up;
 }

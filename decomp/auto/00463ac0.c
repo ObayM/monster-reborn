@@ -15,41 +15,41 @@ static void ReleaseStringRef_463ac0(uint8_t *p)
 
 /* builds "Mege/y/" + path, passes it to a virtual method, then calls Label_SetPicture */
 GAME_FN(0x463ac0, THISCALL, void, Label_LoadLayout,
-        (uint32_t this_, uint32_t a1, uint8_t *path, uint32_t a3, uint32_t a4))
+        (uint32_t self, uint32_t path_alloc, uint8_t *path, uint32_t path_length, uint32_t path_room))
 {
-    uint32_t byval[4] = { 0, 0, 0, 0 };
+    uint32_t full_path[4] = { 0, 0, 0, 0 };
     uint8_t *base = (uint8_t *)guest_frame();
-    const char *s;
-    uint32_t obj, r1, r2, vtbl, fn;
-    uint32_t t0, t1, t2, t3;
-    uint32_t d2, d1;
+    const char *text;
+    uint32_t pictures, path_copy, prefix, vtbl, fn;
+    uint32_t full_alloc, full_text, full_length, full_room;
+    uint32_t old_prefix_text, old_path_text;
 
-    *(uint32_t *)(base + 0x14) = this_;
-    s = path ? (const char *)path : (const char *)ADDR(String_Empty);
-    obj = Label_Pictures;
+    *(uint32_t *)(base + 0x14) = self;
+    text = path ? (const char *)path : (const char *)ADDR(String_Empty);
+    pictures = Label_Pictures;
 
-    r1 = CALL(String_Construct, base + 0x2c, s, base + 0x12);
-    r2 = CALL(String_Construct, base + 0x1c, (const char *)STR(0x5eb5e0, "Mege/y/"), base + 0x13);
+    path_copy = CALL(String_Construct, base + 0x2c, text, base + 0x12);
+    prefix = CALL(String_Construct, base + 0x1c, (const char *)STR(0x5eb5e0, "Mege/y/"), base + 0x13);
 
     *(uint32_t *)(base + 0x18) = (uint32_t)(base - 0x10);
-    CALL(String_Concat, (uint8_t *)byval, r2, r1);
+    CALL(String_Concat, (uint8_t *)full_path, prefix, path_copy);
 
-    t0 = byval[0];
-    t1 = byval[1];
-    t2 = byval[2];
-    t3 = byval[3];
+    full_alloc = full_path[0];
+    full_text = full_path[1];
+    full_length = full_path[2];
+    full_room = full_path[3];
 
-    vtbl = *(uint32_t *)obj;
+    vtbl = *(uint32_t *)pictures;
     fn = *(uint32_t *)vtbl;
-    CALL_THIS(fn, obj, t0, t1, t2, t3);
+    CALL_THIS(fn, pictures, full_alloc, full_text, full_length, full_room);
 
-    d2 = *(uint32_t *)(base + 0x20);
-    ReleaseStringRef_463ac0((uint8_t *)d2);
-    d1 = *(uint32_t *)(base + 0x30);
+    old_prefix_text = *(uint32_t *)(base + 0x20);
+    ReleaseStringRef_463ac0((uint8_t *)old_prefix_text);
+    old_path_text = *(uint32_t *)(base + 0x30);
     *(uint32_t *)(base + 0x20) = 0;
     *(uint32_t *)(base + 0x24) = 0;
     *(uint32_t *)(base + 0x28) = 0;
-    ReleaseStringRef_463ac0((uint8_t *)d1);
+    ReleaseStringRef_463ac0((uint8_t *)old_path_text);
 
     CALL(Label_SetPicture, *(uint32_t *)(base + 0x14), 0, 0);
     ReleaseStringRef_463ac0(path);

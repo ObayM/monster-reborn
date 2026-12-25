@@ -1,9 +1,8 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
-/* calls a virtual method on the object at offset 0x3cc, then marks state 1 at 0x446 */
-GAME_FN(0x47b6e0, THISCALL, uint32_t, TextBox_CreateSurface, (uint8_t *self, uint32_t arg1, uint32_t arg2)) {
-    uint32_t *vtable = *(uint32_t **)(self + 0x3cc);
-    uint32_t r = CALL_THIS(vtable[0x68 / 4], self + 0x3cc, arg1, arg2, 0);
-    *(uint8_t *)(self + 0x446) = 1;
-    return r;
+/* creates the box's drawing surface, whose pixels are kept for restoring */
+GAME_FN(0x47b6e0, THISCALL, uint32_t, TextBox_CreateSurface, (TextBox *self, uint32_t width, uint32_t height)) {
+    uint32_t result = VCALL(&self->surface, SURFACE_CREATE_CLEARED, width, height, 0);
+    self->surface.keep_pixels = 1;
+    return result;
 }

@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/attack_display.h"
 
-/* sets a field of a global object to 3 */
+/* puts the attack display into target picking mode */
 GAME_FN(0x413b20, CDECLCALL, void, AttackDisplay_AwaitTarget, (void)) {
-    FIELD(uint32_t, (uint32_t)AttackDisplay_Instance, 0x10) = 3;
+    AttackDisplay_Instance->state = ATTACK_PICK_TARGET;
 }

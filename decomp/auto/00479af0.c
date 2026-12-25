@@ -1,13 +1,12 @@
-#include "../decomp.h"
+#include "../types/keys.h"
 
-/* per-frame counter at +0x9f8: increments, resets to 0 once any of the 0x58 entries reports nonzero */
-GAME_FN(0x479af0, THISCALL, void, GameKeys_Update, (uint32_t self)) {
-    int32_t i;
+/* per-frame counter: increments, resets to 0 once any of the 88 actions reports a held key */
+GAME_FN(0x479af0, THISCALL, void, GameKeys_Update, (GameKeys *self)) {
     CALL(KeyBindings_Update, self);
-    FIELD(uint32_t, self, 0x9f8) = FIELD(uint32_t, self, 0x9f8) + 1;
-    for (i = 0; i < 0x58; i++) {
+    self->idle_frames = self->idle_frames + 1;
+    for (int32_t i = 0; i < 88; i++) {
         if ((uint8_t)CALL(Keys_IsHeld, self, i) != 0) {
-            FIELD(uint32_t, self, 0x9f8) = 0;
+            self->idle_frames = 0;
             return;
         }
     }

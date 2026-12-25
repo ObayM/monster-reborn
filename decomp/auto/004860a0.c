@@ -1,25 +1,13 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* releases the shared-object link and resets the object's vtable to the base class */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtable;       /* 0x00 */
-    void **obj;            /* 0x04 */
-    SharedRef *next;       /* 0x08 */
-    SharedRef *prev;       /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtable) == 0x00 &&
-               offsetof(SharedRef, obj) == 0x04 &&
-               offsetof(SharedRef, next) == 0x08 &&
-               offsetof(SharedRef, prev) == 0x0c, "SharedRef");
-
+/* releases the shared-object link and resets the ref's vtable to the base class */
 GAME_FN(0x4860a0, THISCALL, void, SharedRef_DestructFileWindow, (SharedRef *self)) {
-    self->vtable = ADDR(FileWindowRef_Vtable);
+    self->vtbl = ADDR(FileWindowRef_Vtable);
 
     if (self->next != NULL) {
         if (self->next == self) {
             if (self->obj != NULL) {
-                CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
+                VCALL(self->obj, 0, 1);
             }
         } else {
             self->next->prev = self->prev;
@@ -30,5 +18,5 @@ GAME_FN(0x4860a0, THISCALL, void, SharedRef_DestructFileWindow, (SharedRef *self
     }
 
     self->obj = NULL;
-    self->vtable = ADDR(BaseRef_Vtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

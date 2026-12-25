@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/surface.h"
 
-/* byte getter at offset 0x78 */
-GAME_FN(0x41ad10, THISCALL, uint8_t, Surface_HasAlpha, (uint8_t *self)) {
-    return *(uint8_t *)(self + 0x78);
+GAME_FN(0x41ad10, THISCALL, uint8_t, Surface_HasAlpha, (Surface *self)) {
+    return self->has_alpha;
 }

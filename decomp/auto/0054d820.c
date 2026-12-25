@@ -1,48 +1,39 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/surface.h"
 
 /* Draws a picture centered or by one of its corners. */
 GAME_FN(0x54d820, THISCALL, uint32_t, Surface_DrawAt,
-        (void *self, void *obj, uint32_t a2, uint32_t a3, uint32_t mode, uint32_t a5))
+        (void *self, void *image, uint32_t x, uint32_t y, uint32_t mode, uint32_t alpha))
 {
-    if (obj == (void *)0) {
+    if (image == NULL) {
         return 0xffffffffu;
     }
 
-    /* slots the original passes to vtable[0x38]: initial contents are this and obj */
-    uint32_t A = (uint32_t)self;
-    uint32_t B = (uint32_t)obj;
+    /* the size call fills these in; they start out as this and the image, as in the original */
+    uint32_t width = (uint32_t)self;
+    uint32_t height = (uint32_t)image;
+    VCALL(image, SURFACE_GET_SIZE, &width, &height);
 
-    uint32_t vtbl_obj = FIELD(uint32_t, obj, 0);
-    uint32_t fn38 = FIELD(uint32_t, (void *)vtbl_obj, 0x38);
-    CALL_THIS(fn38, obj, &A, &B);
-
-    uint32_t p2, p3;
     switch (mode) {
     case 0:
-        p2 = a2 - (uint32_t)((int32_t)A >> 1);
-        p3 = a3 - (uint32_t)((int32_t)B >> 1);
+        x -= (uint32_t)((int32_t)width >> 1);
+        y -= (uint32_t)((int32_t)height >> 1);
         break;
     case 1:
-        p2 = a2;
-        p3 = a3;
         break;
     case 2:
-        p2 = a2 - A;
-        p3 = a3;
+        x -= width;
         break;
     case 3:
-        p2 = a2;
-        p3 = a3 - B;
+        y -= height;
         break;
     case 4:
-        p2 = a2 - A;
-        p3 = a3 - B;
+        x -= width;
+        y -= height;
         break;
     default:
         return 0xfffffffeu;
     }
 
-    uint32_t vtbl_self = FIELD(uint32_t, self, 0);
-    uint32_t fn48 = FIELD(uint32_t, (void *)vtbl_self, 0x48);
-    return CALL_THIS(fn48, self, obj, p2, p3, a5, 0, 0, 0);
+    return DRAW_FADED(self, image, x, y, alpha, 0, 0);
 }

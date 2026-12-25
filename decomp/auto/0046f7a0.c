@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
-/* calls three virtual methods on this: slot 0x14(), then slot 0x1c(arg), then slot 0x18(arg) */
-GAME_FN(0x46f7a0, THISCALL, uint32_t, CardInfo_DrawParts, (void **self, uint32_t arg)) {
-    CALL_THIS(((uint32_t *)*self)[0x14 / 4], self);
-    CALL_THIS(((uint32_t *)*self)[0x1c / 4], self, arg);
-    return CALL_THIS(((uint32_t *)*self)[0x18 / 4], self, arg);
+/* refreshes the panel, runs the step at slot 0x1c, then draws the text */
+GAME_FN(0x46f7a0, THISCALL, uint32_t, CardInfo_DrawParts, (CardInfo *self, uint32_t arg)) {
+    VCALL(self, CARDINFO_REFRESH);
+    VCALL(self, 0x1c, arg);
+    return VCALL(self, CARDINFO_DRAW_TEXT, arg);
 }

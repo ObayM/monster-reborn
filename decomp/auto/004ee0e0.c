@@ -1,36 +1,36 @@
 #include "../decomp.h"
 
 /* Adds signed delta bytes from a 512-entry table at 0x60ef03 to bytes 0-2 of an RGBA-like 4-byte value. */
-GAME_FN(0x4ee0e0, THISCALL, uint32_t, Pixel32_MixSourceAlpha, (uint8_t *param_1, uint8_t *param_2)) {
-    volatile uint8_t *p1 = param_1;
-    const volatile uint8_t *p2 = param_2;
+GAME_FN(0x4ee0e0, THISCALL, uint32_t, Pixel32_MixSourceAlpha, (uint8_t *pixel, uint8_t *source)) {
+    volatile uint8_t *out = pixel;
+    const volatile uint8_t *in = source;
 
-    uint32_t d = p2[2];
-    uint32_t hi = p2[3];
-    uint8_t cl2 = p1[2];
-    uint32_t esi = hi << 9;
-    uint32_t idx = d - (uint32_t)cl2;
-    uint8_t v2 = *(volatile uint8_t *)(0x60ef03u + esi + idx);
-    uint8_t sum2 = (uint8_t)(v2 + cl2);
+    uint32_t source_byte = in[2];
+    uint32_t alpha = in[3];
+    uint8_t dest_byte = out[2];
+    uint32_t table_row = alpha << 9;
+    uint32_t table_index = source_byte - (uint32_t)dest_byte;
+    uint8_t delta = *(volatile uint8_t *)(0x60ef03u + table_row + table_index);
+    uint8_t mixed = delta + dest_byte;
 
-    uint8_t cl1 = p1[1];
-    p1[2] = sum2;
+    dest_byte = out[1];
+    out[2] = mixed;
 
-    d = p2[1];
-    idx = d - (uint32_t)cl1;
-    uint8_t v1 = *(volatile uint8_t *)(0x60ef03u + esi + idx);
-    uint8_t sum1 = (uint8_t)(v1 + cl1);
+    source_byte = in[1];
+    table_index = source_byte - (uint32_t)dest_byte;
+    delta = *(volatile uint8_t *)(0x60ef03u + table_row + table_index);
+    mixed = delta + dest_byte;
 
-    uint8_t cl0 = p1[0];
-    p1[1] = sum1;
+    dest_byte = out[0];
+    out[1] = mixed;
 
-    d = p2[0];
-    idx = d - (uint32_t)cl0;
-    uint8_t v0 = *(volatile uint8_t *)(0x60ef03u + esi + idx);
-    uint8_t sum0 = (uint8_t)(v0 + cl0);
+    source_byte = in[0];
+    table_index = source_byte - (uint32_t)dest_byte;
+    delta = *(volatile uint8_t *)(0x60ef03u + table_row + table_index);
+    mixed = delta + dest_byte;
 
-    p1[3] = 0;
-    p1[0] = sum0;
+    out[3] = 0;
+    out[0] = mixed;
 
-    return (uint32_t)(uintptr_t)param_1;
+    return (uint32_t)(uintptr_t)pixel;
 }

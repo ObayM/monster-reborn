@@ -1,14 +1,14 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* destructor: releases a ref-counted string, tears down embedded sub-objects and resets vtables */
 GAME_FN(0x46eb80, THISCALL, void, DetailBar_Destruct, (uint8_t *self)) {
-    uint32_t p = FIELD(uint32_t, self, 0xe4);
-    if (p != 0) {
-        uint8_t c = *(uint8_t *)(p - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
+    uint32_t text = FIELD(uint32_t, self, 0xe4);
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
+            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
         }
     }
     FIELD(uint32_t, self, 0xe4) = 0;
@@ -19,9 +19,9 @@ GAME_FN(0x46eb80, THISCALL, void, DetailBar_Destruct, (uint8_t *self)) {
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x64, 0x7fffffff);
 
     {
-        uint32_t end = FIELD(uint32_t, self, 0xc8);
-        uint32_t begin = FIELD(uint32_t, self, 0xc4);
-        CALL(OwnVec_Erase, self + 0xc0, begin, end);
+        uint32_t last = FIELD(uint32_t, self, 0xc8);
+        uint32_t first = FIELD(uint32_t, self, 0xc4);
+        CALL(OwnVec_Erase, self + 0xc0, first, last);
     }
     CALL(OwnVec_Clear, self + 0xc0);
     CALL(AssetList_Destruct, self + 0x64);
@@ -29,26 +29,21 @@ GAME_FN(0x46eb80, THISCALL, void, DetailBar_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x00) = ADDR(Control_Vtable);
     FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
 
-    {
-        uint32_t q = FIELD(uint32_t, self, 0x0c);
-        if (q != 0) {
-            if (q == (uint32_t)(self + 4)) {
-                uint32_t obj = FIELD(uint32_t, self, 0x08);
-                if (obj != 0) {
-                    uint32_t vt = *(uint32_t *)obj;
-                    CALL_THIS(*(uint32_t *)(vt + 0x24), obj, 1);
-                }
-            } else {
-                uint32_t prev1 = FIELD(uint32_t, self, 0x10);
-                FIELD(uint32_t, (uint8_t *)q, 0x0c) = prev1;
-                uint32_t prev2 = FIELD(uint32_t, self, 0x10);
-                uint32_t q2 = FIELD(uint32_t, self, 0x0c);
-                FIELD(uint32_t, (uint8_t *)prev2, 0x08) = q2;
+    SharedRef *ref = &FIELD(SharedRef, self, 0x04);
+    if (ref->next != NULL) {
+        if (ref->next == ref) {
+            void *obj = ref->obj;
+            if (obj != 0) {
+                uint32_t vtable = *(uint32_t *)obj;
+                CALL_THIS(*(uint32_t *)(vtable + 0x24), obj, 1);
             }
-            FIELD(uint32_t, self, 0x10) = 0;
-            FIELD(uint32_t, self, 0x0c) = 0;
+        } else {
+            ref->next->prev = ref->prev;
+            ref->prev->next = ref->next;
         }
+        ref->prev = NULL;
+        ref->next = NULL;
     }
-    FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(BaseRef_Vtable);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(BaseRef_Vtable);
 }

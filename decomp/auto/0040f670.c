@@ -1,99 +1,95 @@
-#include "../decomp.h"
+#include "../types/direct_input.h"
+#include "../types/game.h"
+#include "../types/registry.h"
 
-/* constructor for a large game object (vtables at 0x0 and 0x8, many embedded sub-objects, registers several global pointers) */
+/* builds the one Game object: screen, input, cursor, keys, saves, and the globals that point at them */
 GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
-    uint8_t local_19 = 0;
-    uint8_t *p;
-    uint8_t *q;
-    uint8_t *ebp = self + 8;
-    uint32_t tmp[4];
+    Game *game = (Game *)self;
+    uint8_t string_alloc = 0;
+    uint32_t temp_string[4];
 
     CALL(ThreadObject_Construct, self);
-    FIELD(uint32_t, ebp, 0) = ADDR(MessageHandler_Vtable);
-    CALL(Display_Construct, self + 0xc);
+    game->vtbl2 = ADDR(MessageHandler_Vtable);
+    CALL(Display_Construct, &game->display);
 
-    p = self + 0x240;
-    FIELD(uint32_t, p, 0) = ADDR(MainWindow_Vtable);
-    FIELD(uint32_t, p, 4) = (uint32_t)self;
-    CALL(WindowHandlers_AddForCurrentThread, p);
+    game->main_window[0] = ADDR(MainWindow_Vtable);
+    game->main_window[1] = (uint32_t)self;
+    CALL(WindowHandlers_AddForCurrentThread, game->main_window);
 
-    q = self + 0x248;
-    CALL(MouseState_Construct, q);
-    FIELD(uint8_t, q, 0x20) = 0;
-    FIELD(uint32_t, q, 0x24) = 0;
-    FIELD(uint32_t, q, 0x28) = 0;
-    FIELD(uint32_t, q, 0x2c) = 0;
-    FIELD(uint32_t, q, 0x30) = 0;
-    FIELD(uint32_t, q, 0) = ADDR(GameMouse_Vtable);
-    Mouse_Object = (GameMouse *)((uint32_t)q);
-    CALL(Mouse_SetNoClip, q, 1);
+    GameMouse *mouse = &game->mouse;
+    CALL(MouseState_Construct, mouse);
+    mouse->consumed = 0;
+    mouse->wheel = 0;
+    mouse->last_wheel = 0;
+    mouse->next_wheel = 0;
+    mouse->still_frames = 0;
+    mouse->vtbl = ADDR(GameMouse_Vtable);
+    Mouse_Object = mouse;
+    CALL(Mouse_SetNoClip, mouse, 1);
 
-    q = self + 0x27c;
-    CALL(SoftCursor_Construct, q);
-    CALL(Tween_Clear, q + 0x54);
-    p = q + 0x68;
-    CALL(ImageList_Construct, p);
-    CALL(Vector_ConstructWithAlloc, p + 0x7c, &local_19);
-    FIELD(uint32_t, p, 0) = ADDR(Layout_Vtable);
-    CALL(ObjectList_Construct, q + 0xf4);
-    FIELD(uint8_t, q, 0x10d) = 1;
-    FIELD(uint32_t, q, 0) = ADDR(Pointer_Vtable);
-    Pointer_Object = (uint32_t)q;
-    FIELD(uint8_t, q, 0x40) = 0;
-    FIELD(uint8_t, q, 0x41) = 1;
-    FIELD(uint32_t, q, 0x108) = 0;
-    FIELD(uint8_t, q, 0x10c) = 0;
-    CALL(SoftCursor_SetActive, q, 1);
+    uint8_t *pointer = game->pointer;
+    CALL(SoftCursor_Construct, pointer);
+    CALL(Tween_Clear, pointer + 0x54);
+    uint8_t *layout = pointer + 0x68;
+    CALL(ImageList_Construct, layout);
+    CALL(Vector_ConstructWithAlloc, layout + 0x7c, &string_alloc);
+    FIELD(uint32_t, layout, 0) = ADDR(Layout_Vtable);
+    CALL(ObjectList_Construct, pointer + 0xf4);
+    FIELD(uint8_t, pointer, 0x10d) = 1;
+    FIELD(uint32_t, pointer, 0) = ADDR(Pointer_Vtable);
+    Pointer_Object = (uint32_t)pointer;
+    FIELD(uint8_t, pointer, 0x40) = 0;
+    FIELD(uint8_t, pointer, 0x41) = 1;
+    FIELD(uint32_t, pointer, 0x108) = 0;
+    FIELD(uint8_t, pointer, 0x10c) = 0;
+    CALL(SoftCursor_SetActive, pointer, 1);
 
-    q = self + 0x38c;
-    CALL(Transition_Construct, q);
-    FIELD(uint32_t, q, 0) = 0x5da590;
-    CALL(GameKeys_Construct, self + 0x410);
+    CALL(Transition_Construct, &game->stage);
+    game->stage.vtbl = 0x5da590;
+    CALL(GameKeys_Construct, game->keys);
 
-    p = self + 0xe0c;
-    FIELD(uint32_t, p, 0x118) = 0;
-    FIELD(uint8_t, p, 0x120) = 0;
-    FIELD(uint8_t, p, 0x121) = 0;
-    FIELD(uint8_t, p, 0x122) = 0;
-    FIELD(uint32_t, p, 0x124) = 0;
-    FIELD(uint32_t, p, 0) = ADDR(Keyboard_Vtable);
-    Keyboard_Object = (DirectKeyboard *)((uint32_t)p);
-    FIELD(uint8_t, p, 0x114) = 0;
-    FIELD(uint32_t, p, 0xc) = 0;
-    FIELD(uint32_t, p, 0x11c) = 0;
-    CALL(WindowHandlers_AddForCurrentThread, p);
+    FIELD(uint32_t, game->keyboard, 0x118) = 0;
+    FIELD(uint8_t, game->keyboard, 0x120) = 0;
+    FIELD(uint8_t, game->keyboard, 0x121) = 0;
+    FIELD(uint8_t, game->keyboard, 0x122) = 0;
+    FIELD(uint32_t, game->keyboard, 0x124) = 0;
+    FIELD(uint32_t, game->keyboard, 0) = ADDR(Keyboard_Vtable);
+    Keyboard_Object = (DirectKeyboard *)game->keyboard;
+    FIELD(uint8_t, game->keyboard, 0x114) = 0;
+    FIELD(uint32_t, game->keyboard, 0xc) = 0;
+    FIELD(uint32_t, game->keyboard, 0x11c) = 0;
+    CALL(WindowHandlers_AddForCurrentThread, game->keyboard);
 
-    CALL(GameObj_GetSelf, self + 0xf34);
-    q = self + 0xf38;
-    FIELD(uint8_t, q, 0) = local_19;
-    CALL(String_Tidy, q, 0);
-    CALL(Vector_Construct, q + 0x10);
-    Registry_Instance = (Registry *)((uint32_t)q);
-    CALL(String_Construct, tmp, STR(0x5eb64c, "SOFTWARE\\KONAMI\\Yu-Gi-Oh! Power Of Chaos"), &local_19);
-    CALL(String_AssignValue, q, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL(GameObj_GetSelf, &game->unknown_f34);
 
-    p = self + 0xf58;
-    FIELD(uint32_t, p, 0) = ADDR(Codec_Vtable);
-    Cipher_Object = (uint32_t)p;
-    p = self + 0xf5c;
-    FIELD(uint8_t, p, 4) = 1;
-    FIELD(uint32_t, p, 8) = 0;
-    FIELD(uint32_t, p, 0) = ADDR(RunStamp_Vtable);
-    RunStamp_Instance = (uint32_t)p;
+    uint8_t *registry = game->registry;
+    FIELD(uint8_t, registry, 0) = string_alloc;
+    CALL(String_Tidy, registry, 0);
+    CALL(Vector_Construct, registry + 0x10);
+    Registry_Instance = (Registry *)registry;
+    CALL(String_Construct, temp_string, STR(0x5eb64c, "SOFTWARE\\KONAMI\\Yu-Gi-Oh! Power Of Chaos"), &string_alloc);
+    CALL(String_AssignValue, registry, temp_string[0], temp_string[1], temp_string[2], temp_string[3]);
 
-    q = self + 0xf68;
-    CALL(Vector_Construct, q + 4);
-    CALL(Buffer_Construct, q + 0x14);
-    CALL(SaveFile_Construct, q + 0x34);
-    CALL(Vector_ConstructWithAlloc, q + 0x78, &local_19);
-    DeckStore_Instance = (DeckStore *)((uint32_t)q);
-    CALL(DeckStore_Reset, q);
+    game->codec = ADDR(Codec_Vtable);
+    Cipher_Object = (uint32_t)&game->codec;
+    FIELD(uint8_t, game->run_stamp, 4) = 1;
+    game->run_stamp[2] = 0;
+    game->run_stamp[0] = ADDR(RunStamp_Vtable);
+    RunStamp_Instance = (uint32_t)game->run_stamp;
 
-    CALL(NetPeer_Construct, self + 0xff8);
-    FIELD(uint32_t, self, 0) = ADDR(Game_Vtable);
-    FIELD(uint32_t, ebp, 0) = 0x5da570;
-    Game_Instance = (Game *)((uint32_t)self);
-    FIELD(uint8_t, self, 0x1068) = 1;
-    CALL(WindowHandlers_AddForCurrentThread, self ? (uint32_t)ebp : 0);
+    DeckStore *deck_store = &game->deck_store;
+    CALL(Vector_Construct, &deck_store->entries);
+    CALL(Buffer_Construct, &deck_store->buffer);
+    CALL(SaveFile_Construct, &deck_store->save);
+    CALL(Vector_ConstructWithAlloc, (uint8_t *)&deck_store->name, &string_alloc);
+    DeckStore_Instance = deck_store;
+    CALL(DeckStore_Reset, deck_store);
+
+    CALL(NetPeer_Construct, game->session_manager);
+    game->vtbl = ADDR(Game_Vtable);
+    game->vtbl2 = 0x5da570;
+    Game_Instance = game;
+    game->unknown_1068 = 1;
+    CALL(WindowHandlers_AddForCurrentThread, self ? (uint32_t)&game->vtbl2 : 0);
     return self;
 }

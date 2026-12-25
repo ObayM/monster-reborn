@@ -1,18 +1,19 @@
-#include "../decomp.h"
+#include "../types/list_screen.h"
 
-/* moves a 16-byte temporary into this+0x2a8, then releases its refcounted buffer */
-GAME_FN(0x471460, THISCALL, void, ListScreen_SetName, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    uint32_t *str = STACK_ARGS(uint32_t, 0);   /* the by-value argument, which both calls fill in place */
-    CALL(ListScreen_CutToBaseName, str);
-    CALL(TextInput_SetText, self + 0x2a8, str);
+/* the name arrives as a std::string by value: cut it to its base name, show it in the name box,
+ * then release its refcounted buffer */
+GAME_FN(0x471460, THISCALL, void, ListScreen_SetName, (ListScreen *self, uint32_t name_0, uint32_t name_1, uint32_t name_2, uint32_t name_3)) {
+    String *name = STACK_ARGS(String, 0);
+    CALL(ListScreen_CutToBaseName, name);
+    CALL(TextInput_SetText, &self->name, name);
 
-    uint8_t *p = (uint8_t *)str[1];
-    if (p != 0) {
-        uint8_t c = p[-1];
-        if (c != 0 && c != 0xff) {
-            p[-1] = c - 1;
+    uint8_t *text = name->text;
+    if (text != NULL) {
+        uint8_t users = text[-1];
+        if (users != 0 && users != 0xff) {
+            text[-1] = users - 1;
             return;
         }
-        CALL(Mem_Free, p - 1);
+        CALL(Mem_Free, text - 1);
     }
 }

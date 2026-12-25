@@ -1,19 +1,6 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* releases a ref-counted string buffer (refcount byte stored just before the data) and clears the string fields */
-GAME_FN(0x55dc70, THISCALL, void, RefString_Tidy, (uint8_t *self)) {
-    uint8_t *data = FIELD(uint8_t *, self, 4);
-    if (data != NULL) {
-        uint8_t *hdr = data - 1;
-        uint8_t c = *hdr;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, hdr);
-        } else {
-            c = c - 1;
-            *hdr = c;
-        }
-    }
-    FIELD(uint32_t, self, 4) = 0;
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
+/* the string destructor: releases the shared text buffer and clears the fields */
+GAME_FN(0x55dc70, THISCALL, void, RefString_Tidy, (String *self)) {
+    String_Free(self);
 }

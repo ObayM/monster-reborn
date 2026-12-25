@@ -1,19 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c2b0, CDECLCALL, uint32_t, Target_VanitysFiend, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t high = (param_2 >> 8) & 0xff;
-    uint32_t low = param_2 & 1;
-    uint32_t index;
+/* Targets a monster that was special summoned */
+GAME_FN(0x57c2b0, CDECLCALL, uint32_t, Target_VanitysFiend, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 1;
+    uint32_t place = (target >> 8) & 0xff;
 
-    if (high >= 5) {
-        return 0;
-    }
+    if (place >= 5) return 0;
 
-    index = high * 0x90 + low * 0xd44;
-
-    if ((GAME_VAR(uint16_t, ADDR(Place_Card) + index) & 0xfff) == 0) {
-        return 0;
-    }
-
-    return (GAME_VAR(uint32_t, ADDR(Place_State) + index) >> 3) & 1;
+    Place *spot = PLACE_OF(player, place);
+    if (spot->card.id == 0) return 0;
+    return spot->special_summoned;
 }

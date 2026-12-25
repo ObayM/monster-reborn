@@ -2,17 +2,14 @@
 
 /* splits a non-negative millisecond count into hours, minutes, seconds and milliseconds */
 GAME_FN(0x55fdd0, STDCALL, int32_t, Time_SplitMs, (int32_t ms, int32_t *hours, int32_t *minutes, int32_t *seconds, int32_t *millis)) {
-    int32_t totalSeconds;
-    int32_t totalMinutes;
-
     if (ms < 0) {
         return -1;
     }
 
+    int32_t totalSeconds = ms / 1000;
+    int32_t totalMinutes = totalSeconds / 60;
     *millis = ms % 1000;
-    totalSeconds = ms / 1000;
     *seconds = totalSeconds % 60;
-    totalMinutes = totalSeconds / 60;
     *minutes = totalMinutes % 60;
     *hours = totalMinutes / 60;
     return 0;

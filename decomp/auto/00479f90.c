@@ -1,24 +1,19 @@
-#include "../decomp.h"
+#include "../types/keys.h"
 
 /* per-frame counter at +0x9fc: reset to 0 if any of 0x34 inputs is active, else increments saturating at 0xff */
 GAME_FN(0x479f90, THISCALL, uint32_t, TextKeys_Update, (uint8_t *self)) {
-    uint32_t r;
-    int32_t i;
-    uint32_t v;
     CALL(KeyBindings_Update, self);
-    i = 0;
-    do {
-        r = CALL(Keys_IsPressed, self, i);
-        if ((uint8_t)r != 0) {
-            FIELD(uint32_t, self, 0x9fc) = 0;
-            return r;
+    for (int32_t action = 0; action < 0x34; action++) {
+        uint32_t pressed = CALL(Keys_IsPressed, self, action);
+        if ((uint8_t)pressed != 0) {
+            ((TextKeys *)self)->idle_frames = 0;
+            return pressed;
         }
-        i++;
-    } while (i < 0x34);
-    v = FIELD(uint32_t, self, 0x9fc) + 1;
-    if (v >= 0xff) {
-        v = 0xff;
     }
-    FIELD(uint32_t, self, 0x9fc) = v;
-    return v;
+    uint32_t idle = ((TextKeys *)self)->idle_frames + 1;
+    if (idle >= 0xff) {
+        idle = 0xff;
+    }
+    ((TextKeys *)self)->idle_frames = idle;
+    return idle;
 }

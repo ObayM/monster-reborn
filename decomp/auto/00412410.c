@@ -1,35 +1,25 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct Ref412 Ref412;
 typedef struct Obj412 Obj412;
-
-struct Ref412 {
-    uint32_t vtbl;   /* 0x00 */
-    void *obj;       /* 0x04 */
-    Ref412 *next;    /* 0x08 */
-    Ref412 *prev;    /* 0x0c */
-};
 
 struct Obj412 {
     uint32_t pad_00;      /* 0x00 */
-    Ref412 ref04;         /* 0x04 */
+    SharedRef ref04;      /* 0x04 */
     uint32_t pad_14[2];   /* 0x14 */
-    Ref412 ref1c;         /* 0x1c */
+    SharedRef ref1c;      /* 0x1c */
     uint32_t pad_2c;      /* 0x2c */
     uint8_t pad_30[0x2c]; /* 0x30 */
     uint32_t field_5c;    /* 0x5c */
 };
 
-_Static_assert(offsetof(Ref412, obj) == 4 && offsetof(Ref412, next) == 8 && offsetof(Ref412, prev) == 0xc, "Ref412");
 _Static_assert(offsetof(Obj412, ref04) == 4 && offsetof(Obj412, ref1c) == 0x1c && offsetof(Obj412, field_5c) == 0x5c, "Obj412");
 
 /* releases one holder of a shared object; the last holder destroys the owned object and its subobjects */
-GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (Ref412 *self))
+GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (SharedRef *self))
 {
-    Ref412 *next;
+    SharedRef *next = self->next;
 
     self->vtbl = ADDR(SceneStackRef_Vtable);
-    next = self->next;
     if (next == NULL) {
         self->obj = NULL;
         self->vtbl = ADDR(BaseRef_Vtable);
@@ -48,7 +38,7 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (Ref412 *self))
             CALL(SharedRef_ReleaseScene, &obj->ref1c);
             obj->ref1c.vtbl = ADDR(BaseRef_Vtable);
 
-            next = (Ref412 *)obj->ref04.next;
+            next = (SharedRef *)obj->ref04.next;
             obj->ref04.vtbl = ADDR(SceneFactoryRef_Vtable);
             if (next != NULL) {
                 if (next == &obj->ref04) {

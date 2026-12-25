@@ -1,21 +1,22 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* constructor: calls base ctor, zeroes fields, sets vtable Layout_Vtable; bytes at 0x5c/0x7c get the high byte of `this` (stack garbage in the original) */
-GAME_FN(0x41ae80, THISCALL, uint32_t, Layout_Construct, (uint32_t self)) {
-    uint8_t hi = (uint8_t)(self >> 24);
+/* constructor: calls base ctor, zeroes the vector and load options and the name string, sets vtable Layout_Vtable;
+ * the strings' first bytes get the high byte of `this` (stack garbage in the original) */
+GAME_FN(0x41ae80, THISCALL, uint32_t, Layout_Construct, (Layout *self)) {
+    uint8_t hi = (uint8_t)((uint32_t)self >> 24);
     CALL(AssetList_Construct, self);
-    FIELD(uint8_t, self, 0x5c) = hi;
-    FIELD(uint32_t, self, 0x60) = 0;
-    FIELD(uint32_t, self, 0x64) = 0;
-    FIELD(uint32_t, self, 0x68) = 0;
-    FIELD(uint8_t, self, 0x6c) = 0;
-    FIELD(uint32_t, self, 0x78) = 0;
-    FIELD(uint32_t, self, 0x74) = 0;
-    FIELD(uint32_t, self, 0x70) = 0;
-    FIELD(uint8_t, self, 0x7c) = hi;
-    FIELD(uint32_t, self, 0x80) = 0;
-    FIELD(uint32_t, self, 0x84) = 0;
-    FIELD(uint32_t, self, 0x88) = 0;
-    FIELD(uint32_t, self, 0) = ADDR(Layout_Vtable);
-    return self;
+    self->list.images.alloc = hi;
+    self->list.images.first = NULL;
+    self->list.images.last = NULL;
+    self->list.images.end = NULL;
+    self->list.has_load_options = 0;
+    self->list.load_option_c = 0;
+    self->list.load_option_b = 0;
+    self->list.load_option_a = 0;
+    self->name.alloc = hi;
+    self->name.text = NULL;
+    self->name.length = 0;
+    self->name.room = 0;
+    self->list.vtbl = ADDR(Layout_Vtable);
+    return (uint32_t)self;
 }

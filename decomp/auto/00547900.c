@@ -1,10 +1,9 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* keeps the value and passes it to the object at 0x214, if there is one */
-GAME_FN(0x547900, THISCALL, uint32_t, Pad_SetButtonCount, (uint8_t *self, uint32_t value))
-{
-    FIELD(uint32_t, self, 0x208) = value;
-    uint32_t *obj = FIELD(uint32_t *, self, 0x214);
-    if (!obj) return 0;
-    return CALL_THIS(FIELD(uint32_t, *obj, 0x14), obj, value);
+/* keeps the count and passes it on to the impl, if there is one */
+GAME_FN(0x547900, THISCALL, uint32_t, Pad_SetButtonCount, (Pad *self, uint32_t value)) {
+    self->button_count = value;
+    if (self->impl == NULL)
+        return 0;
+    return VCALL(self->impl, PAD_SET_BUTTON_COUNT, value);
 }

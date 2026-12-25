@@ -1,45 +1,25 @@
-#include "../decomp.h"
+#include "../types/number_font.h"
 
-/* handles a block/limit path, updating a local rectangle before invoking a virtual method */
+/* like NumberFont_DrawDigit, but blends the digit with a fade level below 0x100 */
 GAME_FN(0x480300, THISCALL, int32_t, NumberFont_DrawDigitFaded,
-        (uint8_t *self, uint32_t obj, uint32_t arg2, uint32_t arg3,
-         uint32_t arg4, uint32_t arg5, uint32_t arg6))
+        (NumberFont *self, Surface *target, uint32_t x, uint32_t y, uint32_t digit, uint32_t fade, uint32_t width))
 {
-    uint32_t local[4];
-    uint32_t base;
-    uint32_t eax;
-    uint32_t ecxVal;
-    uint32_t esi;
-    uint32_t product;
-    uint32_t callBase;
-    uint32_t *vtable;
-    uint32_t fn;
-
-    if ((int32_t)arg5 >= 0x100) {
-        return (int32_t)CALL(NumberFont_DrawDigit, self, obj, arg2, arg3, arg4, arg6);
+    if ((int32_t)fade >= 0x100) {
+        return (int32_t)CALL(NumberFont_DrawDigit, self, target, x, y, digit, width);
     }
 
-    base = *(uint32_t *)(self + 4);
-    local[0] = *(uint32_t *)(base + 0x18);
-    local[1] = *(uint32_t *)(base + 0x1c);
-    local[2] = *(uint32_t *)(base + 0x20);
-    local[3] = *(uint32_t *)(base + 0x24);
+    Surface *glyphs = self->glyphs;
+    uint32_t rect[4] = { glyphs->clip_left, glyphs->clip_top, glyphs->clip_right, glyphs->clip_bottom };
 
-    eax = CALL(NumberFont_GetDigitWidth, self);
-    ecxVal = arg6;
-    if (ecxVal == 0) {
-        ecxVal = eax;
-    }
+    uint32_t glyph_width = CALL(NumberFont_GetDigitWidth, self);
+    uint32_t used = width ? width : glyph_width;
+    uint32_t left = x - used;
 
-    esi = arg2 - ecxVal;
-    product = eax * arg4;
-    local[0] = product;
-    local[2] = product + eax;
+    uint32_t cell = glyph_width * digit;
+    rect[0] = cell;
+    rect[2] = cell + glyph_width;
 
-    callBase = *(uint32_t *)(self + 4);
-    vtable = *(uint32_t **)obj;
-    fn = *(uint32_t *)((uint8_t *)vtable + 0x80);
-
-    CALL_THIS(fn, obj, callBase, esi, arg3, arg5, 0, (uint32_t)local, 0, 0);
-    return (int32_t)esi;
+    glyphs = self->glyphs;
+    VCALL(target, SURFACE_MIX2_KEYED, glyphs, left, y, fade, 0, rect, 0, 0);
+    return (int32_t)left;
 }

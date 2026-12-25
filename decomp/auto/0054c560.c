@@ -1,58 +1,34 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
-/* resets a few flags and releases up to five owned sub-objects */
-GAME_FN(0x54c560, THISCALL, uint32_t, Movie_Close, (uint8_t *self)) {
-    uint32_t vtable = *(uint32_t *)self;
-    CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
-
-    vtable = *(uint32_t *)self;
-    uint8_t *pbyte = (uint8_t *)CALL_THIS(*(uint32_t *)(vtable + 0x48), self);
-    *pbyte = 0;
-
-    uint8_t *p = *(uint8_t **)(self + 0x1b8);
-    self[0x12d] = 0;
-    self[0x194] = 0;
-    self[0x195] = 0;
-
-    if (p != 0) {
-        uint32_t vt = *(uint32_t *)p;
-        CALL_STD(*(uint32_t *)(vt + 0x1c), p, 7u, 0xffffffffu);
+/* releases a COM object held in a field and clears the field */
+static void Com_LetGo(uint32_t *field) {
+    uint32_t com = *field;
+    if (com != 0) {
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, com, 0), 8), com);
+        *field = 0;
     }
+}
 
-    p = *(uint8_t **)(self + 0x1b8);
-    if (p != 0) {
-        uint32_t vt = *(uint32_t *)p;
-        CALL_STD(*(uint32_t *)(vt + 8), p);
-        *(uint32_t *)(self + 0x1b8) = 0;
-    }
+/* stops the movie, resets its flags and releases up to five owned sub-objects */
+GAME_FN(0x54c560, THISCALL, uint32_t, Movie_Close, (Movie *self)) {
+    VCALL(self, MOVIE_PLAY);
 
-    p = *(uint8_t **)(self + 0x1b4);
-    if (p != 0) {
-        uint32_t vt = *(uint32_t *)p;
-        CALL_STD(*(uint32_t *)(vt + 8), p);
-        *(uint32_t *)(self + 0x1b4) = 0;
-    }
+    uint8_t *active_flag = (uint8_t *)VCALL(self, 0x48);
+    *active_flag = 0;
 
-    p = *(uint8_t **)(self + 0x1bc);
-    if (p != 0) {
-        uint32_t vt = *(uint32_t *)p;
-        CALL_STD(*(uint32_t *)(vt + 8), p);
-        *(uint32_t *)(self + 0x1bc) = 0;
-    }
+    uint32_t sample = self->sample;
+    self->opened = 0;
+    self->ready = 0;
+    self->has_audio = 0;
 
-    p = *(uint8_t **)(self + 0x1b0);
-    if (p != 0) {
-        uint32_t vt = *(uint32_t *)p;
-        CALL_STD(*(uint32_t *)(vt + 8), p);
-        *(uint32_t *)(self + 0x1b0) = 0;
-    }
+    if (sample != 0)
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, sample, 0), 0x1c), sample, 7, 0xffffffff);
 
-    p = *(uint8_t **)(self + 0x1ac);
-    if (p != 0) {
-        uint32_t vt = *(uint32_t *)p;
-        CALL_STD(*(uint32_t *)(vt + 8), p);
-        *(uint32_t *)(self + 0x1ac) = 0;
-    }
+    Com_LetGo(&self->sample);
+    Com_LetGo(&self->ddraw_video);
+    Com_LetGo(&self->audio);
+    Com_LetGo(&self->video);
+    Com_LetGo(&self->stream);
 
     return 0;
 }

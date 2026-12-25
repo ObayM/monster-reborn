@@ -1,90 +1,81 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct DStr {
-    uint8_t c;          /* 0x00 */
-    uint8_t pad[3];
-    uint8_t *ptr;       /* 0x04 */
-    uint32_t len;       /* 0x08 */
-    uint32_t cap;       /* 0x0c */
-} DStr;
-_Static_assert(offsetof(DStr, c) == 0 && offsetof(DStr, ptr) == 4 &&
-               offsetof(DStr, len) == 8 && offsetof(DStr, cap) == 0xc, "DStr");
+/* copies the extension of src's file name, everything after the last '.', into the string out and returns out */
+GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (String *out, uint32_t src)) {
+    String work = {0};
+    String file = {0};
+    uint32_t stripped, dot_pos, cut, rest, length;
+    uint8_t *text, *scan;
+    uint8_t users;
 
-/* takes a string derived from param_2, strips everything up to and including the last '.', and stores the result into the output string; returns the output */
-GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (uint8_t *out, uint32_t param_2)) {
-    DStr a = {0};
-    DStr t = {0};
-    uint32_t r, pos, n, e, len;
-    uint8_t *p, *q;
-    uint8_t cc;
-
-    a.c = (uint8_t)param_2;
-    CALL(String_Tidy, &a, 0);
-    r = CALL(Path_StripDir, &t, param_2);
-    CALL(String_AssignSub, &a, r, 0, String_NoPosition);
-    p = t.ptr;
-    if (p != 0) {
-        cc = p[-1];
-        if (cc == 0 || cc == 0xff) {
-            CALL(Mem_Free, p - 1);
+    work.alloc = (uint8_t)src;
+    CALL(String_Tidy, &work, 0);
+    stripped = CALL(Path_StripDir, &file, src);
+    CALL(String_AssignSub, &work, stripped, 0, String_NoPosition);
+    text = file.text;
+    if (text != 0) {
+        users = text[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            p[-1] = (uint8_t)(cc - 1);
+            text[-1] = (uint8_t)(users - 1);
         }
     }
 
+    /* the searched character sits on the original's stack frame */
     {
         uint8_t *dot = (uint8_t *)guest_frame() + 0x38;
-        *dot = 0x2e;
-        pos = CALL(String_RFind, &a, dot, String_NoPosition, 1);
+        *dot = '.';
+        dot_pos = CALL(String_RFind, &work, dot, String_NoPosition, 1);
     }
 
-    n = String_NoPosition;
-    if (pos == n) {
-        p = a.ptr;
-        if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
-            CALL(String_Tidy, &a, 1);
-            q = p;
-            len = 0;
-            while (*q++ != 0) len++;
-            CALL(String_AssignN, &a, p, len);
-            p = a.ptr;
+    cut = String_NoPosition;
+    if (dot_pos == cut) {
+        text = work.text;
+        if (text != 0 && text[-1] != 0 && text[-1] != 0xff) {
+            CALL(String_Tidy, &work, 1);
+            scan = text;
+            length = 0;
+            while (*scan++ != 0) length++;
+            CALL(String_AssignN, &work, text, length);
+            text = work.text;
         }
-        len = a.len;
-        if (len < n) n = len;
-        if (n != 0) {
-            CALL(Mem_MoveBytes, p, p + n, len - n);
-            e = a.len - n;
-            if ((uint8_t)CALL(String_Reserve, &a, e, 0) != 0) {
-                p = a.ptr;
-                a.len = e;
-                p[e] = 0;
+        length = work.length;
+        if (length < cut) cut = length;
+        if (cut != 0) {
+            CALL(Mem_MoveBytes, text, text + cut, length - cut);
+            rest = work.length - cut;
+            if ((uint8_t)CALL(String_Reserve, &work, rest, 0) != 0) {
+                text = work.text;
+                work.length = rest;
+                text[rest] = 0;
             }
         }
     } else {
-        p = a.ptr;
-        n = pos + 1;
-        if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
-            CALL(String_Tidy, &a, 1);
-            q = p;
-            len = 0;
-            while (*q++ != 0) len++;
-            CALL(String_AssignN, &a, p, len);
-            p = a.ptr;
+        text = work.text;
+        cut = dot_pos + 1;
+        if (text != 0 && text[-1] != 0 && text[-1] != 0xff) {
+            CALL(String_Tidy, &work, 1);
+            scan = text;
+            length = 0;
+            while (*scan++ != 0) length++;
+            CALL(String_AssignN, &work, text, length);
+            text = work.text;
         }
-        len = a.len;
-        if (len < n) n = len;
-        if (n != 0) {
-            CALL(Mem_MoveBytes, p, p + n, len - n);
-            e = a.len - n;
-            if ((uint8_t)CALL(String_Reserve, &a, e, 0) != 0) {
-                CALL(String_SetLength, &a, e);
+        length = work.length;
+        if (length < cut) cut = length;
+        if (cut != 0) {
+            CALL(Mem_MoveBytes, text, text + cut, length - cut);
+            rest = work.length - cut;
+            if ((uint8_t)CALL(String_Reserve, &work, rest, 0) != 0) {
+                CALL(String_SetLength, &work, rest);
             }
         }
     }
 
-    *out = a.c;
+    out->alloc = work.alloc;
     CALL(String_Tidy, out, 0);
-    CALL(String_AssignSub, out, &a, 0, String_NoPosition);
-    CALL(String_Tidy, &a, 1);
-    return out;
+    CALL(String_AssignSub, out, &work, 0, String_NoPosition);
+    CALL(String_Tidy, &work, 1);
+    return (uint8_t *)out;
 }

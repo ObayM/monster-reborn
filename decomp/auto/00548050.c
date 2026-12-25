@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* marks global state once and registers a callback/function pointer */
+/* the one-time initialisation guard for the pad module, plus the exit registration */
 GAME_FN(0x548050, CDECLCALL, uint32_t, Pad_StaticInit1, (void)) {
     uint8_t flags = StaticInit_Guard;
     if ((flags & 1) == 0) {

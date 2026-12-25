@@ -1,85 +1,86 @@
-#include "../decomp.h"
+#include "../types/attack_display.h"
+#include "../types/card_view.h"
 
-/* state machine step: advances the phase at +0x10 and counter at +0x14, and at phase 7 fires effects for both sides */
-GAME_FN(0x414110, THISCALL, void, AttackDisplay_Update, (uint8_t *self)) {
-    int32_t state = FIELD(int32_t, self, 0x10);
+/* state machine step: advances state and timer, and when the attack lands fires the hit effects and the life point changes */
+GAME_FN(0x414110, THISCALL, void, AttackDisplay_Update, (AttackDisplay *self)) {
+    int32_t state = self->state;
     switch (state) {
-    case 3:
-        if (FIELD(int32_t, self, 0x14) >= 0x80) return;
-        FIELD(int32_t, self, 0x14) = FIELD(int32_t, self, 0x14) + 0x10;
+    case ATTACK_PICK_TARGET:
+        if (self->timer >= 0x80) return;
+        self->timer += 0x10;
         return;
-    case 4: {
-        int32_t v = FIELD(int32_t, self, 0x14) + 0x10;
-        FIELD(int32_t, self, 0x14) = v;
-        if (v < 0x200) return;
-        FIELD(int32_t, self, 0x10) = state + 1;
-        return;
-    }
-    case 6: {
-        int32_t v = FIELD(int32_t, self, 0x14) + 0x10;
-        FIELD(int32_t, self, 0x14) = v;
-        if (v != 0x200) return;
-        FIELD(int32_t, self, 0x14) = 0;
-        FIELD(int32_t, self, 0x10) = state + 1;
+    case ATTACK_FLYING: {
+        int32_t time = self->timer + 0x10;
+        self->timer = time;
+        if (time < 0x200) return;
+        self->state = state + 1;
         return;
     }
-    case 7: {
-        if (FIELD(int32_t, self, 0x14) == 0) {
-            uint8_t flag = 0;
-            if (FIELD(int32_t, self, 0x24) != -1) {
-                uint32_t f = FIELD(uint32_t, self, 0x30 + (uint32_t)(FIELD(int32_t, self, 0x18) == 0) * 4);
-                if ((f & 2) != 0 || (uint8_t)(f & 0x1c) == 4) {
-                    uint8_t *r = (uint8_t *)CALL(CardViews_Get, FIELD(uint32_t, self, 0x20), 0, FIELD(uint32_t, self, 0x24));
-                    if (r) {
-                        FIELD(uint32_t, r, 0x18) = 2;
-                        FIELD(uint32_t, r, 0x1c) = 0x100;
+    case ATTACK_PAUSE: {
+        int32_t time = self->timer + 0x10;
+        self->timer = time;
+        if (time != 0x200) return;
+        self->timer = 0;
+        self->state = state + 1;
+        return;
+    }
+    case ATTACK_RESULT: {
+        if (self->timer == 0) {
+            uint8_t hit = 0;
+            if (self->target_place != -1) {
+                uint32_t flags = self->flags[self->player == 0];
+                if ((flags & 2) != 0 || (uint8_t)(flags & 0x1c) == 4) {
+                    CardView *view = (CardView *)CALL(CardViews_Get, self->target_player, 0, self->target_place);
+                    if (view) {
+                        view->effect = 2;
+                        view->effect_timer = 0x100;
                     }
-                    flag = 1;
+                    hit = 1;
                 }
             }
             {
-                int32_t side = FIELD(int32_t, self, 0x18);
-                uint32_t f = FIELD(uint32_t, self, 0x30 + side * 4);
-                if ((f & 2) != 0 || (uint8_t)(f & 0x1c) == 4) {
-                    uint8_t *r = (uint8_t *)CALL(CardViews_Get, (uint32_t)side, 0, FIELD(uint32_t, self, 0x1c));
-                    if (r) {
-                        FIELD(uint32_t, r, 0x18) = 2;
-                        FIELD(uint32_t, r, 0x1c) = 0x100;
+                int32_t side = self->player;
+                uint32_t flags = self->flags[side];
+                if ((flags & 2) != 0 || (uint8_t)(flags & 0x1c) == 4) {
+                    CardView *view = (CardView *)CALL(CardViews_Get, (uint32_t)side, 0, self->place);
+                    if (view) {
+                        view->effect = 2;
+                        view->effect_timer = 0x100;
                     }
-                    flag = 1;
+                    hit = 1;
                 }
             }
             for (int32_t i = 0; i < 2; i++) {
-                int32_t amt = FIELD(int32_t, self, 0x28 + i * 4);
-                if (amt != 0) {
-                    uint32_t side = FIELD(uint32_t, self, 0x18);
-                    uint32_t a = side;
-                    uint32_t b;
-                    if ((uint32_t)i != side) a = FIELD(uint32_t, self, 0x20);
-                    if ((uint32_t)i == side) b = FIELD(uint32_t, self, 0x1c);
-                    else b = FIELD(uint32_t, self, 0x24);
-                    if (FIELD(int32_t, self, 0x24) == -1) b = 0xffffffff;
-                    uint32_t f = FIELD(uint32_t, self, 0x30 + i * 4);
-                    if (f & 8) {
-                        a ^= 1;
-                        b = 0xffffffff;
+                int32_t amount = self->damage[i];
+                if (amount != 0) {
+                    uint32_t side = self->player;
+                    uint32_t who = side;
+                    uint32_t where;
+                    if ((uint32_t)i != side) who = self->target_player;
+                    if ((uint32_t)i == side) where = self->place;
+                    else where = self->target_place;
+                    if (self->target_place == -1) where = 0xffffffff;
+                    uint32_t flags = self->flags[i];
+                    if (flags & 8) {
+                        who ^= 1;
+                        where = 0xffffffff;
                     }
-                    if (f & 0x10) b = 0xffffffff;
-                    CALL(LifeDisplay_Change, (a << 6) + (uint32_t)DuelField_Instance + 0xe68, (uint32_t)(-amt), b, 1);
-                    flag = 0;
+                    if (flags & 0x10) where = 0xffffffff;
+                    CALL(LifeDisplay_Change, (who << 6) + (uint32_t)DuelField_Instance + 0xe68, (uint32_t)(-amount), where, 1);
+                    hit = 0;
                 }
             }
-            if (flag) {
+            if (hit) {
                 CALL(Sound_Play, 0x10000009, 0);
             }
         }
         {
-            int32_t v = FIELD(int32_t, self, 0x14) + 8;
-            FIELD(int32_t, self, 0x14) = v;
-            if (v == 0x100) {
-                int32_t s = FIELD(int32_t, self, 0x10);
-                FIELD(int32_t, self, 0x14) = 0;
-                FIELD(int32_t, self, 0x10) = s + 1;
+            int32_t time = self->timer + 8;
+            self->timer = time;
+            if (time == 0x100) {
+                int32_t next = self->state;
+                self->timer = 0;
+                self->state = next + 1;
             }
         }
         return;

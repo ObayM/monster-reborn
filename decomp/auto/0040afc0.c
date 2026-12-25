@@ -1,126 +1,107 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* Advances the table-permutation state machine and updates the affected slot entries. */
+/* Shuffles the event's flagged set monsters: the seed picks their new order, and links and card views follow */
 GAME_FN(0x40afc0, CDECLCALL, uint32_t, Command_ShuffleFlaggedPlaces, (void)) {
-    uint32_t v;
-    uint32_t callParam;
+    uint32_t player;
+    uint32_t seed;
     uint16_t flags;
-    uint32_t state;
-    uint32_t r;
+    uint32_t step;
+    uint32_t moving;
 
-    callParam = ((Event_Arg2 & 0xffffu) << 16) |
-                (uint32_t)Event_Arg1;
+    seed = ((Event_Arg2 & 0xffffu) << 16) | (uint32_t)Event_Arg1;
     flags = Event_Arg3;
-    v = (Event_Current & 0xffffu) >> 15;
-    state = Command_State & 0x7fu;
+    player = (Event_Current & 0xffffu) >> 15;
+    step = Command_State & 0x7fu;
 
-    if (state == 0) {
-        uint32_t A[5];
-        uint32_t B[5];
-        uint8_t localC[0x2d0];
-        int32_t count;
-        int32_t i;
-        int32_t j;
-        int32_t rnd;
-        uint32_t tmp;
-        uint32_t prevEax;
-        uint32_t eax;
-        uint32_t arg2;
+    if (step == 0) {
+        uint32_t target[5];
+        uint32_t source[5];
+        uint8_t saved[0x2d0];       /* room for five places of 0x90 bytes */
+        int count;
+        int i;
+        int j;
+        int pick;
+        uint32_t swap;
+        uint32_t carried;
+        uint32_t old_spot;
+        uint32_t new_spot;
         uint32_t base;
-        uint32_t off;
-        uint32_t entryAddr;
+        uint32_t offset;
+        uint32_t view;
         uint32_t *entry;
         uint32_t *vtbl;
-        uint32_t val;
-        uint32_t g;
-        uint32_t nx;
+        uint32_t card_id;
+        uint32_t state;
+        uint32_t next;
 
         count = 0;
         for (i = 0; i < 5; i++) {
-            if ((((uint32_t)flags >> i) & 1u) != 0) {
-                A[count] = (uint32_t)i;
-                B[count] = (uint32_t)i;
+            if (((flags >> i) & 1) != 0) {
+                target[count] = i;
+                source[count] = i;
                 count++;
             }
         }
+        if (count < 2)
+            return END_COMMAND();
 
-        if (count < 2) {
-            g = Command_State & 0xffffbfffu;
-            Command_State = g;
-            return g;
-        }
-
-        CALL(Rand_SetSeed, callParam);
+        CALL(Rand_SetSeed, seed);
 
         for (i = count - 1; i > 0; i--) {
-            rnd = (int32_t)CALL(Rand_Range, (uint32_t)(i + 1));
-            tmp = A[i];
-            A[i] = A[rnd];
-            A[rnd] = tmp;
+            pick = (int32_t)CALL(Rand_Range, i + 1);
+            swap = target[i];
+            target[i] = target[pick];
+            target[pick] = swap;
         }
 
-        prevEax = 0;
+        /* the cards first move to scratch places of player + 2, so the places can be refilled in the new order */
+        carried = 0;
         for (j = 0; j < count; j++) {
-            eax = (prevEax & 0xffff0000u) | (B[j] & 0xffu);
-            eax <<= 8;
-            arg2 = eax | (v + 2u);
-            prevEax = CALL(Field_RepointLinks, eax | v, arg2);
+            old_spot = (carried & 0xffff0000u) | (source[j] & 0xff);
+            old_spot <<= 8;
+            new_spot = old_spot | (player + 2);
+            carried = CALL(Field_RepointLinks, old_spot | player, new_spot);
         }
 
-        base = v * 0xd44u;
+        base = player * 0xd44u;     /* bytes per player */
 
         for (j = 0; j < count; j++) {
-            off = B[j] * 0x90u;
-            CALL(MemCopy,
-                       (uint32_t *)(localC + off),
-                       (uint32_t *)(ADDR(Place_Card) + base + off),
-                       0x90u);
+            offset = source[j] * 0x90u;
+            CALL(MemCopy, (uint32_t *)(saved + offset), (uint32_t *)(ADDR(Place_Card) + base + offset), 0x90u);
+        }
+        for (i = 0; i < count; i++) {
+            offset = target[i] * 0x90u;
+            CALL(MemCopy, (uint32_t *)(ADDR(Place_Card) + base + offset), (uint32_t *)(saved + source[i] * 0x90u), 0x90u);
         }
 
-        for (i = 0; i < count; i++) {
-            off = A[i] * 0x90u;
-            CALL(MemCopy,
-                       (uint32_t *)(ADDR(Place_Card) + base + off),
-                       (uint32_t *)(localC + B[i] * 0x90u),
-                       0x90u);
-        }
-
-        for (i = 0; i < count; i++) {
-            CALL(Field_RepointLinks,
-                       (B[i] << 8) | (v + 2u),
-                       (A[i] << 8) | v);
-        }
+        for (i = 0; i < count; i++)
+            CALL(Field_RepointLinks, (source[i] << 8) | (player + 2), (target[i] << 8) | player);
 
         for (i = 0; i < 5; i++) {
-            if ((((uint32_t)flags >> i) & 1u) != 0) {
-                entryAddr = CALL(CardViews_Get, v, 0u, (uint32_t)i);
-                if (entryAddr != 0) {
-                    entry = (uint32_t *)entryAddr;
-                    vtbl = (uint32_t *)entry[0];
-                    val = *(uint32_t *)(ADDR(Place_Card) + base + (uint32_t)i * 0x90u) & 0xfffu;
-                    CALL_THIS(vtbl[4], entry, val);
-                    entry[6] = 5;
-                    entry[7] = 0x200;
-                }
-            }
+            if (((flags >> i) & 1) == 0)
+                continue;
+            view = CALL(CardViews_Get, player, PLACE_MONSTER, i);
+            if (view == 0)
+                continue;
+            entry = (uint32_t *)view;
+            vtbl = (uint32_t *)entry[0];
+            card_id = *(uint32_t *)(ADDR(Place_Card) + base + i * 0x90u) & 0xfff;
+            CALL_THIS(vtbl[4], entry, card_id);
+            entry[6] = 5;
+            entry[7] = 0x200;
         }
 
-        g = Command_State;
-        nx = g ^ (((g + 1u) ^ g) & 0x7fu);
-        Command_State = nx;
-        return nx;
-    } else if (state == 1) {
-        uint32_t g;
+        state = Command_State;
+        next = state ^ (((state + 1u) ^ state) & 0x7f);
+        Command_State = next;
+        return next;
+    } else if (step == 1) {
+        moving = CALL(CardViews_AnyMoving, Duel_CardViews);
+        if ((moving & 0xffu) != 0)
+            return moving;
 
-        r = CALL(CardViews_AnyMoving, Duel_CardViews);
-        if ((r & 0xffu) != 0) {
-            return r;
-        }
-
-        g = Command_State & 0xffffbfffu;
-        Command_State = g;
-        return g;
+        return END_COMMAND();
     }
 
-    return state - 1u;
+    return step - 1u;
 }

@@ -1,30 +1,23 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x584390, CDECLCALL, uint16_t, Run_BigEye, (uint32_t param_1)) {
-    uint8_t *p = (uint8_t *)param_1;
-    uint8_t mode = Ask_RunStep;
+/* Big Eye's effect: pick a card of the deck and put it on top of it */
+GAME_FN(0x584390, CDECLCALL, uint16_t, Run_BigEye, (Effect *effect)) {
+    uint8_t step = Ask_RunStep;
 
-    if (mode == 0x7e) {
-        uint32_t a = p[2] & 1;
-        CALL(Deck_PutPickedOnTop, a);
+    if (step == 0x7e) {
+        CALL(Deck_PutPickedOnTop, effect->player);
         return 0;
     }
-    if (mode == 0x7f) {
-        uint32_t a = p[2] & 1;
-        CALL(Selection_Open, a, 0xb, 0xaa, 0);
+    if (step == 0x7f) {
+        CALL(Selection_Open, effect->player, 0xb, KIND_BIG_EYE, 0);
         return 0x7e;
     }
-    if (mode == 0x80) {
-        uint32_t a = (*(uint16_t *)(p + 2)) & 1;
-        uint8_t flag = a ? Player1_DeckCount : Player_DeckCount;
-        if (flag != 0) {
-            uint32_t t = ((uint32_t)Duel_Seats >> 1) & 3;
-            t = (t >> (a & 31)) & 1;
-            if (t == 0) {
-                CALL(Dialog_SetText, 0xf5);
-                CALL(Dialog_SetKind, 0, 0);
-                return 0x7f;
-            }
+    if (step == 0x80) {
+        uint32_t player = effect->player;
+        if (PLAYER_OF(player)->deck_count != 0 && !IS_COMPUTER(player)) {
+            CALL(Dialog_SetText, 0xf5);     /* "Switch the order of your cards." */
+            CALL(Dialog_SetKind, DIALOG_MESSAGE, 0);
+            return 0x7f;
         }
     }
     return 0;

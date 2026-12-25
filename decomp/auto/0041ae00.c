@@ -1,9 +1,8 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* forwards six arguments to virtual method at vtable offset 0x8c */
+/* forwards six arguments to the mix with the surface's own alpha */
 GAME_FN(0x41ae00, THISCALL, uint32_t, Surface_DrawOwnAlpha,
-        (void *self, uint32_t a1, uint32_t a2, uint32_t a3,
+        (Surface *self, uint32_t a1, uint32_t a2, uint32_t a3,
          uint32_t a4, uint32_t a5, uint32_t a6)) {
-    uint32_t fn = *(uint32_t *)(*(uint32_t *)self + 0x8c);
-    return CALL_THIS(fn, self, a1, a2, a3, a4, a5, a6);
+    return VCALL(self, SURFACE_MIX_OWN_ALPHA, a1, a2, a3, a4, a5, a6);
 }

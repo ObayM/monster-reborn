@@ -7,13 +7,13 @@ GAME_FN(0x479750, CDECLCALL, char *, Vector8_MoveObjects, (char *first, char *la
     }
     do {
         if (dest != first) {
-            uint32_t *p = FIELD(uint32_t *, dest, 4);
-            if (p == FIELD(uint32_t *, first, 4)) {
+            uint32_t *owner = FIELD(uint32_t *, dest, 4);
+            if (owner == FIELD(uint32_t *, first, 4)) {
                 *dest = *first;
                 *first = 0;
             } else {
-                if (*dest != 0 && p != 0) {
-                    CALL_THIS(((uint32_t *)*p)[0], p, 1);
+                if (*dest != 0 && owner != 0) {
+                    CALL_THIS(((uint32_t *)*owner)[0], owner, 1);
                 }
                 *dest = *first;
                 *first = 0;

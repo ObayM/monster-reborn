@@ -1,31 +1,21 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct BitQuery {
-    uint16_t f0;  /* 0x00 */
-    uint16_t f2;  /* 0x02 */
-    uint32_t f4;  /* 0x04 */
-    uint32_t f8;  /* 0x08 */
-    uint32_t fc;  /* 0x0c */
-    uint32_t f10; /* 0x10 */
-} BitQuery;
-_Static_assert(sizeof(BitQuery) == 0x14 &&
-               offsetof(BitQuery, f0) == 0x00 && offsetof(BitQuery, f2) == 0x02 &&
-               offsetof(BitQuery, f4) == 0x04 && offsetof(BitQuery, f8) == 0x08 &&
-               offsetof(BitQuery, fc) == 0x0c && offsetof(BitQuery, f10) == 0x10,
-               "BitQuery");
+/* the Effect-shaped argument Field_SendCards takes, built on the stack */
+typedef struct SendArgs {
+    uint16_t id;        /* 0x00 */
+    uint16_t from;      /* 0x02  Effect: who sends, in the lowest bit */
+    uint32_t zeros[3];  /* 0x04  Effect.flags and Effect.targets, all zero here */
+    uint32_t value;     /* 0x10 */
+} SendArgs;
 
-GAME_FN(0x577bf0, CDECLCALL, uint32_t, Place_SendToGrave, (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    BitQuery st;
-    uint32_t bit = 1u << (((a1 << 4) + a2) & 31);
-    uint32_t res;
-
-    st.f4 = 0;
-    st.f8 = 0;
-    st.fc = 0;
-    st.f0 = (uint16_t)a4;
-    st.f2 = (uint16_t)((a3 ^ a1) & 1);
-    st.f10 = 0;
-
-    res = CALL(Field_SendCards, (uint32_t)&st, bit, 0xe, 0);
-    return ((res & bit) != 0) ? 1u : 0u;
+GAME_FN(0x577bf0, CDECLCALL, uint32_t, Place_SendToGrave, (uint32_t player, uint32_t place, uint32_t by_other, uint32_t card_id)) {
+    SendArgs args;
+    uint32_t bit = 1u << ((player * 16 + place) & 31);
+    args.zeros[0] = 0;
+    args.zeros[1] = 0;
+    args.zeros[2] = 0;
+    args.id = (uint16_t)card_id;
+    args.from = (uint16_t)((by_other ^ player) & 1);
+    args.value = 0;
+    return (CALL(Field_SendCards, &args, bit, PLACE_GRAVE, 0) & bit) != 0;
 }

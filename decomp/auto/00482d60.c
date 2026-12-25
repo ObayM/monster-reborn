@@ -1,21 +1,23 @@
 #include "../decomp.h"
 
-/* releases an owned resource if marked owned, then optionally frees this object */
-GAME_FN(0x482d60, THISCALL, uint32_t *, ByteArray_Delete, (uint32_t *self, uint32_t flags)) {
-    uint32_t owned = FIELD(uint32_t, self, 0x04);
+typedef struct StrmObj {
+    void *vtbl;        /* 0x00 */
+    uint32_t ptr;      /* 0x04 */
+    uint8_t owns;      /* 0x08 */
+} StrmObj;
+_Static_assert(offsetof(StrmObj, vtbl) == 0 && offsetof(StrmObj, ptr) == 4 && offsetof(StrmObj, owns) == 8, "StrmObj");
 
-    FIELD(uint32_t, self, 0x00) = ADDR(ByteArray_Vtable);
-
-    if (owned != 0 && FIELD(uint8_t, self, 0x08) != 0) {
-        CALL(Mem_Free, owned);
-        FIELD(uint8_t, self, 0x08) = 0;
+/* releasing destructor: lets go of the buffer, then frees the object if flag bit 0 is set */
+GAME_FN(0x482d60, THISCALL, uint32_t *, ByteArray_Delete, (StrmObj *self, uint32_t flags)) {
+    uint32_t p = self->ptr;
+    self->vtbl = (void *)ADDR(ByteArray_Vtable);
+    if (p != 0 && self->owns != 0) {
+        CALL(Mem_Free, p);
+        self->owns = 0;
     }
-
-    FIELD(uint32_t, self, 0x04) = 0;
-
+    self->ptr = 0;
     if ((flags & 1) != 0) {
         CALL(Mem_Free, (uint32_t)self);
     }
-
-    return self;
+    return (uint32_t *)self;
 }

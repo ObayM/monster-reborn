@@ -1,19 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581fc0, CDECLCALL, uint32_t, CanUse_DarkMagicCurtain, (uint8_t *entry)) {
-    uint32_t slot = entry[2] & 1;
+GAME_FN(0x581fc0, CDECLCALL, uint32_t, CanUse_DarkMagicCurtain, (Effect *effect)) {
+    uint32_t player = effect->player;
 
-    if (CALL(Field_CountFreeZones, slot) == 0)
+    if (CALL(Field_CountFreeZones, player) == 0)
         return 0;
-    if (CALL(Player_CanSpecialSummon, slot) == 0)
+    if (CALL(Player_CanSpecialSummon, player) == 0)
         return 0;
-
-    uint8_t *table = (uint8_t *)&Player_State + slot * 0xd44;
-    if ((*(uint32_t *)table & 0x10000) != 0)
+    if ((PLAYER_OF(player)->places[PLACE_ITSELF].state & 1 << PLAYER_FLAG_SUMMONED) != 0)
         return 0;
 
-    uint32_t id = CALL(Card_Kind, (uint32_t)*(uint16_t *)entry);
-    slot = entry[2] & 1;
-    uint32_t res = CALL(Selection_Build, slot, id, 0);
-    return ((int32_t)res > 0) ? 1 : 0;
+    uint32_t kind = CALL(Card_Kind, effect->id);
+    return (int32_t)CALL(Selection_Build, effect->player, kind, 0) > 0;
 }

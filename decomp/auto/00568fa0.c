@@ -1,21 +1,21 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x568fa0, CDECLCALL, uint32_t, Deck_GetCard, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t sel = param_1 & 1;
-    uint32_t off = sel * 0xD44u;
-    uint32_t count = (uint32_t)(*(uint16_t *)(0xA55D68u + off)) >> 8;
-    uint32_t *entry = (uint32_t *)(0xA56574u + off);
+/* copies the first card of the player's deck with this id into a card */
+GAME_FN(0x568fa0, CDECLCALL, uint32_t, Deck_GetCard, (uint32_t player, uint32_t id, Card *into)) {
     uint32_t i = 0;
+    uint32_t off = (player & 1) ? sizeof(Player) : 0;       /* the second player's data begins 0xd44 bytes further */
+    uint32_t count = *(uint16_t *)(0xa55d68u + off) >> 8;   /* the player's deck_count */
+    Card *card = (Card *)(0xa56574u + off);                 /* the player's deck */
 
     if (count != 0) {
-        uint32_t target = param_2 & 0xffff;
+        uint32_t target = id & 0xffff;
         do {
-            if ((*entry & 0xfff) == target) {
-                CALL(Card_Copy, param_3, (uint32_t)entry);
+            if (card->id == target) {
+                CALL(Card_Copy, into, card);
                 return 1;
             }
             i++;
-            entry++;
+            card++;
         } while ((int32_t)i < (int32_t)count);
     }
     return 0;

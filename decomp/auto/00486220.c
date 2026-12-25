@@ -1,10 +1,9 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* scalar deleting destructor: runs destructor body, frees object if flag bit 0 set, returns this */
-GAME_FN(0x486220, THISCALL, uint32_t, SharedRef_DeleteFileWindow, (uint32_t thisPtr, uint32_t flags)) {
-    CALL(SharedRef_DestructFileWindow, thisPtr);
+GAME_FN(0x486220, THISCALL, uint32_t, SharedRef_DeleteFileWindow, (SharedRef *self, uint32_t flags)) {
+    CALL(SharedRef_DestructFileWindow, self);
     if (flags & 1) {
-        CALL(Mem_Free, thisPtr);
+        CALL(Mem_Free, self);
     }
-    return thisPtr;
+    return (uint32_t)self;
 }

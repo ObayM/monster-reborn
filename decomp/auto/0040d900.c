@@ -1,76 +1,60 @@
 #include "../decomp.h"
 
-/* validates two encoded slots, transforms their 16-bit state, and forwards both to the device */
+/* Steps the swap animation: while its high byte is set, wait until no card view is moving; then swap the two spots. */
 GAME_FN(0x40d900, CDECLCALL, uint32_t, CardAnim_StepSwap, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, ADDR(CardAnim_State));
+    uint32_t state = GAME_VAR(uint32_t, ADDR(CardAnim_State));
     void *self = (void *)Duel_CardViews;
 
-    if ((flags & 0xff00U) != 0) {
-        uint32_t r = CALL(CardViews_AnyCardMoving, self);
-        if ((uint8_t)r == 0)
-            CardAnim_State &= 0xfffeU;
-        return r;
+    if ((state & 0xff00) != 0) {
+        uint32_t moving = CALL(CardViews_AnyCardMoving, self);
+        if ((uint8_t)moving == 0)
+            CardAnim_State &= 0xfffe;
+        return moving;
     }
 
-    CardAnim_State = (uint16_t)((flags & 0xffU) ^ 0x100U);
+    CardAnim_State = (uint16_t)((state & 0xff) ^ 0x100);
 
-    uint32_t w1_first = CardAnim_From & 0xffffU;
-    uint32_t r1 = CALL(CardViews_Get, w1_first & 1U, (w1_first >> 1) & 0x1fU, (w1_first >> 6) & 0xffU);
-    if (r1 == 0)
+    uint32_t from = CardAnim_From & 0xffff;
+    if (CALL(CardViews_Get, from & 1, (from >> 1) & 0x1f, (from >> 6) & 0xff) == 0)
         return 0;
 
-    uint32_t w2 = (uint32_t)CardAnim_To;
-    uint32_t r2 = CALL(CardViews_Get, w2 & 1U, (w2 >> 1) & 0x1fU, (w2 >> 6) & 0xffU);
-    if (r2 == 0)
+    uint32_t to = CardAnim_To;
+    if (CALL(CardViews_Get, to & 1, (to >> 1) & 0x1f, (to >> 6) & 0xff) == 0)
         return 0;
 
+    /* CardViews_Swap picks the two spots up as 16-bit words in the frame. Every bit field of both words is
+     * written in place, one after another, and the first word starts from whatever the frame slot holds. */
     uint8_t *frame = (uint8_t *)guest_frame();
-    volatile uint16_t *pA = (volatile uint16_t *)(frame + 8);
-    volatile uint16_t *pB = (volatile uint16_t *)(frame + 6);
+    volatile uint16_t *from_slot = (volatile uint16_t *)(frame + 8);
+    volatile uint16_t *to_slot = (volatile uint16_t *)(frame + 6);
 
-    uint16_t uninit = ORIG_STACK(uint16_t, 8);
-    uint16_t w2w = (uint16_t)w2;
+    uint16_t leftover = ORIG_STACK(uint16_t, 8);
+    uint16_t to_word = (uint16_t)to;
 
-    uint16_t ax = (uint16_t)(((((uint32_t)(uint16_t)(w2w ^ uninit)) & 0x7fffU) ^ (uint32_t)w2w) & 0xffffU);
-    *pA = ax;
+    uint16_t word = (uint16_t)(((((uint32_t)(uint16_t)(to_word ^ leftover)) & 0x7fff) ^ (uint32_t)to_word) & 0xffff);
+    *from_slot = word;
+    word ^= (uint16_t)(((uint32_t)(uint8_t)to_word ^ (uint32_t)(uint8_t)word) & 1);
+    word ^= (uint16_t)(((uint32_t)to_word ^ (uint32_t)word) & 0x4000);
+    word ^= (uint16_t)(((uint32_t)to_word ^ (uint32_t)word) & 0x3fc0);
+    *from_slot = word;
+    uint16_t to_view = word;
 
-    uint32_t bit = ((uint32_t)(uint8_t)w2w ^ (uint32_t)(uint8_t)ax) & 1U;
-    ax ^= (uint16_t)bit;
+    uint32_t from_raw = CardAnim_From;
+    uint16_t from_word = (uint16_t)(from_raw & 0xffff);
 
-    uint16_t di = (uint16_t)(((uint32_t)w2w ^ (uint32_t)ax) & 0x4000U);
-    ax ^= di;
+    uint16_t out_to = (uint16_t)((((uint32_t)(uint8_t)to_word ^ (uint32_t)(uint8_t)to_view) & 0x3e) ^ (uint32_t)to_view);
+    *to_slot = out_to;
 
-    uint16_t cxmask = (uint16_t)(((uint32_t)w2w ^ (uint32_t)ax) & 0x3fc0U);
-    ax ^= cxmask;
-
-    *pA = ax;
-    uint16_t x1 = ax;
-
-    uint32_t ecx = CardAnim_From;
-    uint16_t w1 = (uint16_t)(ecx & 0xffffU);
-
-    uint16_t out2 = (uint16_t)((((uint32_t)(uint8_t)w2w ^ (uint32_t)(uint8_t)x1) & 0x3eU) ^ (uint32_t)x1);
-    *pB = out2;
-
-    uint32_t eax = ecx ^ (uint32_t)x1;
-    eax = (eax & 0x7fffU) ^ ecx;
-    uint16_t ax2 = (uint16_t)eax;
-    *pA = ax2;
-
-    uint32_t bit2 = ((uint32_t)(uint8_t)w1 ^ (uint32_t)(uint8_t)ax2) & 1U;
-    ax2 ^= (uint16_t)bit2;
-    *pA = ax2;
-
-    uint16_t di2 = (uint16_t)(((uint32_t)w1 ^ (uint32_t)ax2) & 0x4000U);
-    ax2 ^= di2;
-    *pA = ax2;
-
-    uint16_t cx2 = (uint16_t)(((uint32_t)w1 ^ (uint32_t)ax2) & 0x3fc0U);
-    ax2 ^= cx2;
-    *pA = ax2;
-
-    uint16_t out1 = (uint16_t)((((uint32_t)(uint8_t)w1 ^ (uint32_t)(uint8_t)ax2) & 0x3eU) ^ (uint32_t)ax2);
-    *pA = out1;
+    word = (uint16_t)(((from_raw ^ (uint32_t)to_view) & 0x7fff) ^ from_raw);
+    *from_slot = word;
+    word ^= (uint16_t)(((uint32_t)(uint8_t)from_word ^ (uint32_t)(uint8_t)word) & 1);
+    *from_slot = word;
+    word ^= (uint16_t)(((uint32_t)from_word ^ (uint32_t)word) & 0x4000);
+    *from_slot = word;
+    word ^= (uint16_t)(((uint32_t)from_word ^ (uint32_t)word) & 0x3fc0);
+    *from_slot = word;
+    word = (uint16_t)((((uint32_t)(uint8_t)from_word ^ (uint32_t)(uint8_t)word) & 0x3e) ^ (uint32_t)word);
+    *from_slot = word;
 
     return CALL(CardViews_Swap, self, (void *)(frame + 8), (void *)(frame + 6));
 }

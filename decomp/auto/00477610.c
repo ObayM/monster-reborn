@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/dash_rect.h"
 
-/* calls DashRect_DrawSide four times with different permutations of four dwords */
-GAME_FN(0x477610, THISCALL, uint32_t, DashRect_DrawOutline, (void *self, uint32_t a, volatile uint32_t *p)) {
-    CALL(DashRect_DrawSide, self, a, p[0], p[1], p[2], p[1], 0x270f);
-    CALL(DashRect_DrawSide, self, a, p[2], p[1], p[2], p[3], 0x270f);
-    CALL(DashRect_DrawSide, self, a, p[0], p[3], p[2], p[3], 0x270f);
-    return CALL(DashRect_DrawSide, self, a, p[0], p[1], p[0], p[3], 0x270f);
+/* draws the four sides of the rectangle whose corners are the four dwords */
+GAME_FN(0x477610, THISCALL, uint32_t, DashRect_DrawOutline, (DashRect *self, uint32_t dst, volatile uint32_t *corners)) {
+    CALL(DashRect_DrawSide, self, dst, corners[0], corners[1], corners[2], corners[1], 9999);
+    CALL(DashRect_DrawSide, self, dst, corners[2], corners[1], corners[2], corners[3], 9999);
+    CALL(DashRect_DrawSide, self, dst, corners[0], corners[3], corners[2], corners[3], 9999);
+    return CALL(DashRect_DrawSide, self, dst, corners[0], corners[1], corners[0], corners[3], 9999);
 }

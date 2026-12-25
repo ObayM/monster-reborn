@@ -1,57 +1,42 @@
-#include "../decomp.h"
+#include "../types/janken.h"
 
 /* Acts on the message itself when not playing over the network. */
-GAME_FN(0x461210, THISCALL, void, Janken_Send, (uint32_t self, int32_t msg)) {
-    uint16_t buf[2];
-    int32_t r;
-    int32_t t;
-    uint32_t u;
-
+GAME_FN(0x461210, THISCALL, void, Janken_Send, (Janken *self, int32_t msg)) {
     if (CALL(Duel_IsNetGame) == 0) {
-        if (msg == 0xfc64) {
-            FIELD(uint32_t, self, 0xa4) = 1;
-            return;
-        }
-        if (msg == 0xfc65) {
-            u = CALL(Random_Next, 0x5f25e8) % 3u;
-            t = FIELD(int32_t, self, 0xc4);
-            FIELD(uint32_t, self, 0xcc) = u;
-            if ((int32_t)u > t) {
-                r = (int32_t)u - t;
-            } else {
-                r = 3 - ((t - (int32_t)u) % 3);
+        if (msg == JANKEN_MSG_READY) {
+            self->net_stage = 1;
+        } else if (msg == JANKEN_MSG_HAND) {
+            int32_t other = CALL(Random_Next, 0x5f25e8) % 3;
+            int32_t mine = self->pick;
+            int32_t diff;
+            self->other_requested = other;
+            if (other > mine) diff = other - mine;
+            else diff = 3 - ((mine - other) % 3);
+            if (self->rounds != 0 && diff % 3 == 0) {
+                self->other_requested = CALL(Random_Next, 0x5f25e8) % 3;
             }
-            if (FIELD(int32_t, self, 0xd4) != 0 && (r % 3) == 0) {
-                u = CALL(Random_Next, 0x5f25e8) % 3u;
-                FIELD(uint32_t, self, 0xcc) = u;
-            }
-            FIELD(int32_t, self, 0xd4) = FIELD(int32_t, self, 0xd4) + 1;
-            u = CALL(Random_Next, 0x5f25e8);
-            FIELD(uint32_t, self, 0xd8) = u & 1;
-            return;
-        }
-        if (msg == 0xfc67) {
-            FIELD(uint32_t, self, 0xa4) = 7;
-            return;
+            self->rounds++;
+            self->turn_choice = CALL(Random_Next, 0x5f25e8) & 1;
+        } else if (msg == JANKEN_MSG_DONE) {
+            self->net_stage = 7;
         }
         return;
     }
 
+    uint16_t buf[2];
     buf[0] = (uint16_t)msg;
-    switch ((uint32_t)(msg - 0xfc64)) {
-    case 0:
-    case 3:
-        CALL(Net_SendPacket, (uint32_t)buf, 2);
+    switch (msg) {
+    case JANKEN_MSG_READY:
+    case JANKEN_MSG_DONE:
+        CALL(Net_SendPacket, buf, 2);
         break;
-    case 1:
-        buf[1] = (uint16_t)(FIELD(int32_t, self, 0xc4) % 3);
-        CALL(Net_SendPacket, (uint32_t)buf, 4);
+    case JANKEN_MSG_HAND:
+        buf[1] = (uint16_t)(self->pick % 3);
+        CALL(Net_SendPacket, buf, 4);
         break;
-    case 2:
-        buf[1] = FIELD(uint16_t, self, 0xd8);
-        CALL(Net_SendPacket, (uint32_t)buf, 4);
-        break;
-    default:
+    case JANKEN_MSG_TURN:
+        buf[1] = (uint16_t)self->turn_choice;
+        CALL(Net_SendPacket, buf, 4);
         break;
     }
 }

@@ -1,49 +1,50 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* std::string-style assign(const char *src, size_t n) on a ref-counted string */
 GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN, (uint32_t self, const uint8_t *src, uint32_t n)) {
-    uint8_t *buf;
-    uint8_t rc;
-    uint32_t cnt;
-    uint32_t *d32;
-    const uint32_t *s32;
-    uint8_t *d8;
-    const uint8_t *s8;
+    String *s = (String *)(uintptr_t)self;
+    uint8_t *text;
+    uint8_t users;
+    uint32_t *dst32;
+    const uint32_t *src32;
+    uint8_t *dst8;
+    const uint8_t *src8;
+    uint32_t words, rest;
 
-    if (n > 0xfffffffdu) {
+    if (n > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
-    buf = FIELD(uint8_t *, self, 4);
-    if (buf == 0 || (rc = buf[-1]) == 0 || rc == 0xff) {
+    text = s->text;
+    if (text == NULL || (users = text[-1]) == 0 || users == 0xff) {
         if (n == 0) {
             CALL(String_Tidy, self, 1);
             return self;
         }
-        if (!(FIELD(uint32_t, self, 0xc) <= 0x1f && n <= FIELD(uint32_t, self, 0xc))) {
+        if (!(s->room <= 0x1f && n <= s->room)) {
             CALL(String_Tidy, self, 1);
             CALL(String_Grow, self, n);
         }
     } else {
         if (n == 0) {
-            buf[-1] = (uint8_t)(rc - 1);
-            FIELD(uint32_t, self, 4) = 0;
-            FIELD(uint32_t, self, 8) = 0;
-            FIELD(uint32_t, self, 0xc) = 0;
+            text[-1] = (uint8_t)(users - 1);
+            s->text = NULL;
+            s->length = 0;
+            s->room = 0;
             return self;
         }
         CALL(String_Grow, self, n);
     }
-    d32 = FIELD(uint32_t *, self, 4);
-    s32 = (const uint32_t *)src;
-    for (cnt = n >> 2; cnt != 0; cnt--) {
-        *d32++ = *s32++;
+    dst32 = (uint32_t *)s->text;
+    src32 = (const uint32_t *)src;
+    for (words = n >> 2; words != 0; words--) {
+        *dst32++ = *src32++;
     }
-    d8 = (uint8_t *)d32;
-    s8 = (const uint8_t *)s32;
-    for (cnt = n & 3; cnt != 0; cnt--) {
-        *d8++ = *s8++;
+    dst8 = (uint8_t *)dst32;
+    src8 = (const uint8_t *)src32;
+    for (rest = n & 3; rest != 0; rest--) {
+        *dst8++ = *src8++;
     }
-    FIELD(uint32_t, self, 8) = n;
-    FIELD(uint8_t *, self, 4)[n] = 0;
+    s->length = n;
+    s->text[n] = 0;
     return self;
 }

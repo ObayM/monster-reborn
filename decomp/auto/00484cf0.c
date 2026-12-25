@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* destructor-like teardown, then frees `self` when flag bit 0 is set; returns `self` */
-GAME_FN(0x484cf0, THISCALL, uint32_t, LanScreen_Delete, (uint32_t self, uint32_t flag)) {
+/* scalar deleting destructor: runs the destructor and frees the object when asked to */
+GAME_FN(0x484cf0, THISCALL, uint32_t, LanScreen_Delete, (void *self, uint32_t flags)) {
     CALL(LanScreen_Destruct, self);
-    if (flag & 1) {
+    if (flags & 1)
         CALL(Mem_Free, self);
-    }
-    return self;
+    return (uint32_t)self;
 }

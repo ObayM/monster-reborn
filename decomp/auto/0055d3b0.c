@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* base constructor wrapper; optionally frees self via Mem_Free when flags bit 0 is set */
+/* base destructor wrapper; frees the object itself when the flags say so */
 GAME_FN(0x55d3b0, THISCALL, uint32_t, SceneRef_Delete, (uint32_t self, uint32_t flags)) {
     CALL(SharedRef_PopScene, self);
     if (flags & 1) {

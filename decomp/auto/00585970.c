@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
 /* Flipped up it gives 3000 life points, once it leaves the field it takes 5000 */
 GAME_FN(0x585970, CDECLCALL, uint32_t, Run_TheImmortalOfThunder, (Effect *effect)) {

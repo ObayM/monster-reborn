@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/keys.h"
 
-/* clears a flag at global+0x5c8, calls Keys_IsHeld(0x15), then restores the flag */
+/* clears the disabled flag, asks about shift, then restores the flag */
 GAME_FN(0x479b30, CDECLCALL, uint32_t, GameKeys_IsShiftHeld, (void)) {
-    uint8_t *esi = (uint8_t *)(uint32_t)Keys_Object;
-    uint8_t old = esi[0x5c8];
-    esi[0x5c8] = 0;
-    uint32_t r = CALL(Keys_IsHeld, esi, 0x15);
-    esi[0x5c8] = old;
-    return r & 0xff;
+    GameKeys *keys = Keys_Object;
+    uint8_t old_disabled = keys->disabled;
+    keys->disabled = 0;
+    uint32_t held = CALL(Keys_IsHeld, keys, KEY_SHIFT);
+    keys->disabled = old_disabled;
+    return held & 0xff;
 }

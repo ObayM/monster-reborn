@@ -1,39 +1,31 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x57cd40, THISCALL, uint32_t, Cost_AskIfWanted, (uint32_t self))
-{
-    uint16_t *param = (uint16_t *)(uintptr_t)ORIG_STACK(uint32_t, 0x104);
-    uint32_t v;
+/* Asks the player on the screen whether to pay the cost; the answer arrives on the next call */
+GAME_FN(0x57cd40, THISCALL, uint32_t, Cost_AskIfWanted, (uint32_t self)) {
+    Effect *effect = (Effect *)(uintptr_t)ORIG_STACK(uint32_t, 0x104);
 
-    if ((param[1] & 0x3000u) != 0x1000u)
+    if (effect->part != 1)
         return 1;
 
-    v = ((uint32_t)Duel_Seats >> 1) & 3u;
-    if (((v >> (param[1] & 1u)) & 1u) != 0)
+    uint32_t seats = ((uint32_t)Duel_Seats >> 1) & 3;
+    if (((seats >> (effect->player & 1)) & 1) != 0)
         return 1;
 
-    {
-        uint32_t hi = ((uint32_t)Ask_CostStep >> 8) & 0xffu;
+    uint32_t step = ((uint32_t)Ask_CostStep >> 8) & 0xff;
+    if (step == 0) {
+        uint8_t *buf = (uint8_t *)guest_frame();
+        uint32_t name = CALL(Card_Name, (self & 0xffff0000u) | effect->id);
 
-        if (hi == 0) {
-            uint8_t *buf = (uint8_t *)guest_frame();
-            uint32_t id = (self & 0xffff0000u) | (uint32_t)(uint16_t)param[0];
-            uint32_t r = CALL(Card_Name, id);
+        CALL(Format_ExpandString, buf, KIND_ENCHANTING_MERMAID, name);
+        CALL(Dialog_SetText, buf);
+        CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
 
-            CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0xfa, r);
-            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
-            CALL(Dialog_SetKind, 1, 0);
-            {
-                uint32_t w = (uint32_t)Ask_CostStep;
-                Ask_CostStep =
-                    (uint16_t)((((w & 0xff00u) + 0x100u) ^ (w & 0xffu)) & 0xffffu);
-            }
-            return 0;
-        }
-
-        if (hi == 1)
-            return (Dialog_Answer != 0) ? 1u : 0xffffffffu;
+        uint32_t word = Ask_CostStep;
+        Ask_CostStep = (uint16_t)((((word & 0xff00u) + 0x100u) ^ (word & 0xffu)) & 0xffffu);
+        return 0;
     }
+    if (step == 1)
+        return Dialog_Answer != 0 ? 1 : 0xffffffff;
 
     return 1;
 }

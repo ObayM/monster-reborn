@@ -1,43 +1,30 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* Splices a range of circular-list nodes backwards from one list into another, invoking a virtual cleanup on overlapping slots */
-typedef struct Node Node;
-struct Node {
-    uint32_t *vtbl;   /* 0x00 */
-    uint32_t field4;  /* 0x04 */
-    Node *field8;     /* 0x08 */
-    Node *fieldc;     /* 0x0c */
-};
-_Static_assert(offsetof(Node, vtbl) == 0 && offsetof(Node, field4) == 4 &&
-               offsetof(Node, field8) == 8 && offsetof(Node, fieldc) == 0xc, "Node");
+/* assigns a range of shared-ref elements backwards: each destination node is destroyed in place,
+ * then becomes a copy of the matching source node, sharing its ring and object */
+GAME_FN(0x4794a0, CDECLCALL, SharedRef *, Vector_AssignRefsBackward, (SharedRef *src_first, SharedRef *src_last, SharedRef *dst_last)) {
+    SharedRef *src = src_last;
+    SharedRef *dst = dst_last;
 
-GAME_FN(0x4794a0, CDECLCALL, Node *, Vector_AssignRefsBackward, (Node *a1, Node *a2, Node *a3)) {
-    Node *edi;
-    Node *esi;
-
-    if (a1 == a2) {
-        return a3;
+    if (src_first == src_last) {
+        return dst_last;
     }
 
-    edi = a2;
-    esi = a3;
-
     do {
-        edi = (Node *)((char *)edi - 0x10);
-        esi = (Node *)((char *)esi - 0x10);
-
-        if (esi != edi) {
-            CALL_THIS(esi->vtbl[1], esi);
-
-            if (edi->field8 != NULL) {
-                esi->field8 = edi;
-                esi->fieldc = edi->fieldc;
-                edi->fieldc->field8 = esi;
-                edi->fieldc = esi;
-            }
-            esi->field4 = edi->field4;
+        --src;
+        --dst;
+        if (src == dst) {
+            continue;
         }
-    } while (edi != a1);
+        VCALL(dst, 4);
+        if (src->next != NULL) {
+            dst->next = src;
+            dst->prev = src->prev;
+            src->prev->next = dst;
+            src->prev = dst;
+        }
+        dst->obj = src->obj;
+    } while (src != src_first);
 
-    return esi;
+    return dst;
 }

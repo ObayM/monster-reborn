@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* reads a byte field at offset 8 of the object */
+/* reads the running flag byte */
 GAME_FN(0x55dcb0, THISCALL, uint8_t, SingleInstance_IsRunning, (void *self)) {
-    return *(uint8_t *)((char *)self + 8);
+    return FIELD(uint8_t, self, 8);
 }

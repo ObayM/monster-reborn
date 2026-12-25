@@ -1,24 +1,11 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5787f0, CDECLCALL, void, Player_GainLife, (uint32_t param_1, uint32_t param_2)) {
-    if (param_2 == 0) {
-        return;
-    }
+/* The player gains life. */
+GAME_FN(0x5787f0, CDECLCALL, void, Player_GainLife, (uint32_t player, uint32_t amount)) {
+    if (amount == 0) return;
+    if ((int32_t)amount > 0xffff) amount = 0xffff;
 
-    if ((int32_t)param_2 > 0xffff) {
-        param_2 = 0xffff;
-    }
-
-    CALL(Event_Post,
-               (param_1 != 0 ? 0x8000u : 0u) | 0x42u,
-               param_2,
-               0u,
-               1u);
-
-    CALL(Trigger_Post,
-               (uint32_t)(Duel_Phase & 1u),
-               0x11u,
-               ((param_1 & 0xffffu) << 16) | (param_2 & 0xffffu));
-
-    CALL(Field_CountRapidFireMagician, param_1);
+    CALL(Event_Post, EVENT_OF(player, EVENT_GAIN_LIFE), amount, 0, 1);
+    CALL(Trigger_Post, Duel_Phase & 1, 0x11, ((player & 0xffff) << 16) | (amount & 0xffff));
+    CALL(Field_CountRapidFireMagician, player);
 }

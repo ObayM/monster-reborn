@@ -1,22 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a200, CDECLCALL, int32_t, Field_CountTributesForSummon, (uint32_t param_1, uint32_t param_2)) {
-    int32_t total = 0;
-    int32_t r = (int32_t)CALL(Field_CountActiveBoth, 0x58a);
-    if (0 < r) {
+/* the tributes the summon can use; with Mask of Restrict on the table there are none */
+GAME_FN(0x56a200, CDECLCALL, int32_t, Field_CountTributesForSummon, (uint32_t player, uint32_t except_spot)) {
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) > 0) {
         return 0;
     }
-    for (uint32_t side = 0; (int32_t)side < 2; side++) {
-        uint32_t base = ADDR(Place_Card) + (side & 1) * 0x351 * 4;
-        for (int32_t slot = 0; slot < 5; slot++) {
-            uint32_t addr = base + (uint32_t)slot * 0x90;
-            if ((GAME_VAR(uint32_t, addr) & 0xfff) != 0) {
-                uint32_t key = (((uint32_t)slot & 0xff) << 8) | (side & 0xff);
-                if (key != param_2) {
-                    total += (int32_t)CALL(Place_CanTributeForSummon, param_1, side, (uint32_t)slot);
-                }
+    int32_t tributes = 0;
+    for (uint32_t side = 0; side < 2; side++) {
+        for (uint32_t place = 0; place < 5; place++) {
+            if (PLACE_OF(side, place)->card.id != 0 && TABLE_SPOT(side, place) != except_spot) {
+                tributes += (int32_t)CALL(Place_CanTributeForSummon, player, side, place);
             }
         }
     }
-    return total;
+    return tributes;
 }

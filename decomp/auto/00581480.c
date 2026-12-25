@@ -1,17 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581480, CDECLCALL, uint32_t, CanUse_DarknessApproaches, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
-    (void)param_2;
-    if (CALL(Field_CountActiveBoth, 0x47f) != 0) {
+/* Light of Intervention stops it, and two cards have to be discarded */
+GAME_FN(0x581480, CDECLCALL, uint32_t, CanUse_DarknessApproaches, (Effect *effect, uint32_t cause, uint32_t has_target)) {
+    if (CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) != 0)
         return 0;
-    }
 
-    uint32_t target = 0;
-    if (param_3 != 0) {
-        target = *(uint16_t *)param_1;
-    }
-
-    uint32_t side = param_1[2] & 1;
-    uint32_t result = CALL(Hand_HasEnough, side, 2, target, 0, 0);
-    return result != 0;
+    uint32_t target = has_target != 0 ? effect->id : 0;
+    return CALL(Hand_HasEnough, effect->player, 2, target, 0, 0) != 0;
 }

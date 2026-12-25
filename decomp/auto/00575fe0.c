@@ -1,17 +1,11 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x575fe0, CDECLCALL, uint32_t, Grave_Banish, (uint32_t param_1, uint32_t *param_2, uint32_t param_3)) {
-    uint32_t v0 = *param_2;
-    CALL(Card_FindLocation, ((v0 >> 12) & 1) + ((v0 >> 24) & 0x7f) * 2);
+GAME_FN(0x575fe0, CDECLCALL, uint32_t, Grave_Banish, (uint32_t player, uint32_t *card, uint32_t how)) {
+    CALL(Card_FindLocation, Card_Serial(*card));
 
-    uint8_t p1 = (uint8_t)param_1 & 1;
-    uint32_t a4 = (param_3 != 0) ? 1u : 0u;
-    uint32_t a3 = (param_3 & 0xffff0000u) | (uint32_t)p1 | 0x11eu;
+    uint32_t owner = player & 1;
+    uint32_t to = (how & 0xffff0000u) | owner | 0x11eu;
+    uint32_t from = Card_Serial(*card) << 8 | owner | 0x1cu;
 
-    uint32_t v1 = *param_2;
-    uint32_t hi = (((v1 >> 24) & 0x7f) << 1) + ((v1 >> 12) & 1);
-    uint8_t al = p1 | 0x1c;
-    uint32_t a2 = ((hi & 0xff) << 8) | (uint32_t)al;
-
-    return CALL(Event_Post, 0x8e, a2, a3, a4);
+    return CALL(Event_Post, EVENT_MOVE_CARD, from, to, how != 0);
 }

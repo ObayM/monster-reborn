@@ -1,24 +1,21 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b7d0, CDECLCALL, uint32_t, Target_AncientLamp, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 0xff;
-    uint32_t idx = (param_2 >> 8) & 0xff;
-    uint32_t table_index;
-    uint32_t table_value;
+/* Ancient Lamp: a monster of the other player that can be targeted and isn't the one already held */
+GAME_FN(0x57b7d0, CDECLCALL, uint32_t, Target_AncientLamp, (Effect *effect, uint32_t spot)) {
+    uint32_t side = spot & 0xff;
+    uint32_t place = (spot >> 8) & 0xff;
 
-    if (idx >= 5)
+    if (place >= 5)
+        return 0;
+    if ((FIELD(uint8_t, effect, 0x2) & 1) == side)
         return 0;
 
-    if (((*(uint8_t *)(param_1 + 2)) & 1) == side)
+    uint32_t table_index = place * 0x24 + (side & 1) * 0x351;
+    uint32_t card = (&Place_Card)[table_index];
+    if ((card & 0xfff) == 0)
+        return 0;
+    if (CALL(Place_CanBeTargeted, side, place) == 0)
         return 0;
 
-    table_index = idx * 0x24 + (side & 1) * 0x351;
-    table_value = (&Place_Card)[table_index];
-    if ((table_value & 0xfff) == 0)
-        return 0;
-
-    if (CALL(Place_CanBeTargeted, side, idx) == 0)
-        return 0;
-
-    return ((uint16_t)param_2 != *(uint16_t *)(param_1 + 0x10)) ? 1 : 0;
+    return (uint16_t)spot != FIELD(uint16_t, effect, 0x10);
 }

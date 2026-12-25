@@ -1,31 +1,31 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57a6e0, CDECLCALL, uint32_t, Target_SpellOrFaceDown,
-        (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t low = param_2 & 0xff;
-    uint32_t hi = (param_2 >> 8) & 0xff;
-    uint32_t sel = low & 1;
-    uint32_t off = hi * 0x90 + sel * 0xd44;
-    uint8_t *table = (uint8_t *)ADDR(Place_Card);
-    uint32_t v = FIELD(uint16_t, table, off) & 0xfff;
+/* whether the target is a spell or set card; D.D. Designator may not pick its own card */
+GAME_FN(0x57a6e0, CDECLCALL, uint32_t, Target_SpellOrFaceDown, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    uint32_t owner = player & 1;
+    uint32_t offset = place * 0x90 + owner * 0xd44;
+    uint8_t *places = (uint8_t *)ADDR(Place_Card);
+    uint32_t id = FIELD(uint16_t, places, offset) & 0xfff;
 
-    if (v == 0)
+    if (id == 0)
         return 0;
-    if (hi < 5 || hi > 10)
+    if (place < 5 || place > 10)
         return 0;
 
-    if ((table[off + 6] & 2) != 0) {
-        if ((CALL(Card_Type, v) & 0xffff) == 0x15)
+    if ((places[offset + 6] & 2) != 0) {
+        if ((CALL(Card_Type, id) & 0xffff) == TYPE_TRAP)
             return 0;
     }
 
-    if ((CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param_1, 0)) & 0xffff) != 0x3f1)
+    if ((CALL(Card_Kind, effect->id) & 0xffff) != KIND_DE_SPELL)
         return 1;
 
-    uint32_t w = FIELD(uint16_t, param_1, 2);
-    if (low != (w & 1))
+    uint32_t from = effect->from;
+    if (player != (from & 1))
         return 1;
-    if (hi != ((w >> 1) & 0x1f))
+    if (place != ((from >> 1) & 0x1f))
         return 1;
 
     return 0;

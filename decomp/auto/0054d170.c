@@ -1,27 +1,26 @@
 #include "../decomp.h"
 
-/* releases the referenced object if requested, then clears the three pointer fields */
-typedef struct RefHolder54d170 RefHolder54d170;
-struct RefHolder54d170 {
+/* lets go of the wide string's buffer if asked to, then empties the string. The buffer starts one byte before the text */
+typedef struct WideHolder54d170 WideHolder54d170;
+struct WideHolder54d170 {
     uint32_t field0;  /* 0x00 */
-    void *ptr4;       /* 0x04 */
+    void *text;       /* 0x04 */
     uint32_t field8;  /* 0x08 */
     uint32_t fieldc;  /* 0x0c */
 };
-_Static_assert(offsetof(RefHolder54d170, ptr4) == 4 && offsetof(RefHolder54d170, field8) == 8 &&
-               offsetof(RefHolder54d170, fieldc) == 0xc, "RefHolder54d170");
+_Static_assert(offsetof(WideHolder54d170, text) == 4 && offsetof(WideHolder54d170, field8) == 8 &&
+               offsetof(WideHolder54d170, fieldc) == 0xc, "WideHolder54d170");
 
-GAME_FN(0x54d170, THISCALL, void, WideString_Tidy, (RefHolder54d170 *self, uint8_t release)) {
-    if (release != 0 && self->ptr4 != NULL) {
-        uint32_t obj = (uint32_t)self->ptr4;
-        uint8_t count = *(uint8_t *)(obj - 1);
-        if (count == 0 || count == 0xff) {
-            CALL(Mem_Free, obj - 2);
-        } else {
-            *(uint8_t *)(obj - 1) = (uint8_t)(count - 1);
-        }
+GAME_FN(0x54d170, THISCALL, void, WideString_Tidy, (WideHolder54d170 *self, uint8_t release)) {
+    if (release != 0 && self->text != NULL) {
+        uint8_t *text = (uint8_t *)self->text;
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 2);
+        else
+            text[-1] = users - 1;
     }
-    self->ptr4 = NULL;
+    self->text = NULL;
     self->field8 = 0;
     self->fieldc = 0;
 }

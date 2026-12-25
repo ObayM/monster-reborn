@@ -1,11 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57a470, CDECLCALL, uint32_t, Target_Equip, (uint32_t param_1, uint32_t param_2)) {
-    if (CALL(Equip_FitsMonster, param_1, param_2) == 0) {
+/* whether the equip card can be used on that monster */
+GAME_FN(0x57a470, CDECLCALL, uint32_t, Target_Equip, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+
+    if (CALL(Equip_FitsMonster, effect, target) == 0) {
         return 0;
     }
-    uint32_t low = param_2 & 0xff;
-    uint32_t high = (param_2 >> 8) & 0xff;
-    uint32_t result = CALL(Place_CanBeTargeted, low, high);
-    return result != 0;
+    return CALL(Place_CanBeTargeted, player, place) != 0;
 }

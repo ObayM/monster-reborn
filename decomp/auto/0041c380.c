@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-/* returns the 32-bit value at +0x54 when the flag at +0x3c is set, else 0 */
-GAME_FN(0x41c380, THISCALL, uint32_t, ScrollBar_GetValue, (void *self)) {
-    if (FIELD(uint8_t, self, 0x3c) != 0) {
-        return FIELD(uint32_t, self, 0x54);
+/* the scroll position, or 0 while the bar is hidden */
+GAME_FN(0x41c380, THISCALL, uint32_t, ScrollBar_GetValue, (ScrollBar *self)) {
+    if (!self->shown) {
+        return 0;
     }
-    return 0;
+    return (uint32_t)self->value;
 }

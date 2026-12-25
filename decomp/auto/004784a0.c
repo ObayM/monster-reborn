@@ -2,52 +2,52 @@
 
 /* vector<16-byte element>::insert(pos, const value&): returns pointer to inserted element */
 GAME_FN(0x4784a0, THISCALL, uint32_t, Vector_InsertTileRef, (uint8_t *self, uint32_t pos, uint32_t val)) {
-    uint32_t start = FIELD(uint32_t, self, 4);
-    uint32_t finish = FIELD(uint32_t, self, 8);
-    int32_t idx = ((int32_t)(pos - start)) >> 4;
+    uint32_t first = FIELD(uint32_t, self, 4);
+    uint32_t last = FIELD(uint32_t, self, 8);
+    int32_t index = ((int32_t)(pos - first)) >> 4;
 
-    if ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xc) - finish)) >> 4) >= 1) {
-        if ((uint32_t)(((int32_t)(finish - pos)) >> 4) >= 1) {
-            CALL_THIS(AT_Vector_CopyTileRefs, self, finish - 0x10, finish, finish);
+    if ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xc) - last)) >> 4) >= 1) {
+        if ((uint32_t)(((int32_t)(last - pos)) >> 4) >= 1) {
+            CALL_THIS(AT_Vector_CopyTileRefs, self, last - 0x10, last, last);
             CALL(Vector_AssignRefsBackward, pos, FIELD(uint32_t, self, 8) - 0x10, FIELD(uint32_t, self, 8));
             CALL(SharedRef_FillRange, pos, pos + 0x10, val);
         } else {
-            CALL_THIS(AT_Vector_CopyTileRefs, self, pos, finish, pos + 0x10);
-            uint32_t f = FIELD(uint32_t, self, 8);
-            int32_t c = 1 - (((int32_t)(f - pos)) >> 4);
-            CALL_THIS(AT_Vector_FillTileRefs, self, f, (uint32_t)c, val);
+            CALL_THIS(AT_Vector_CopyTileRefs, self, pos, last, pos + 0x10);
+            uint32_t grown_last = FIELD(uint32_t, self, 8);
+            int32_t fill_count = 1 - (((int32_t)(grown_last - pos)) >> 4);
+            CALL_THIS(AT_Vector_FillTileRefs, self, grown_last, (uint32_t)fill_count, val);
             CALL(SharedRef_FillRange, pos, FIELD(uint32_t, self, 8), val);
         }
         FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 0x10;
-        return (uint32_t)(idx * 0x10) + FIELD(uint32_t, self, 4);
+        return (uint32_t)(index * 0x10) + FIELD(uint32_t, self, 4);
     }
 
-    int32_t c;
-    if (start == 0 || (c = ((int32_t)(finish - start)) >> 4, (uint32_t)c <= 1)) {
-        c = 1;
+    int32_t growth;
+    if (first == 0 || (growth = ((int32_t)(last - first)) >> 4, (uint32_t)growth <= 1)) {
+        growth = 1;
     }
-    int32_t cur;
-    if (start == 0) cur = 0;
-    else cur = ((int32_t)(finish - start)) >> 4;
-    int32_t n = cur + c;
-    int32_t m = n;
-    if (m < 0) m = 0;
-    uint32_t buf = CALL(Mem_Alloc, (uint32_t)(m << 4));
-    uint32_t dst = buf;
+    int32_t count;
+    if (first == 0) count = 0;
+    else count = ((int32_t)(last - first)) >> 4;
+    int32_t total = count + growth;
+    int32_t alloc_count = total;
+    if (alloc_count < 0) alloc_count = 0;
+    uint32_t buffer = CALL(Mem_Alloc, (uint32_t)(alloc_count << 4));
+    uint32_t dest = buffer;
     uint32_t src = FIELD(uint32_t, self, 4);
     while (src != pos) {
-        CALL(SharedRef_CopyTile, dst, src);
+        CALL(SharedRef_CopyTile, dest, src);
         src += 0x10;
-        dst += 0x10;
+        dest += 0x10;
     }
-    CALL(SharedRef_CopyTile, dst, val);
-    dst += 0x10;
-    CALL_THIS(AT_Vector_CopyTileRefs, self, pos, FIELD(uint32_t, self, 8), dst);
+    CALL(SharedRef_CopyTile, dest, val);
+    dest += 0x10;
+    CALL_THIS(AT_Vector_CopyTileRefs, self, pos, FIELD(uint32_t, self, 8), dest);
     CALL_THIS(AT_Vector_DestroyRefs, self, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
     CALL(Mem_Free, FIELD(uint32_t, self, 4));
-    FIELD(uint32_t, self, 0xc) = (uint32_t)(n << 4) + buf;
-    uint32_t r = CALL(Vector_CountRefs, self);
-    FIELD(uint32_t, self, 4) = buf;
-    FIELD(uint32_t, self, 8) = (r + 1) * 0x10 + buf;
-    return (uint32_t)(idx * 0x10) + buf;
+    FIELD(uint32_t, self, 0xc) = (uint32_t)(total << 4) + buffer;
+    uint32_t kept = CALL(Vector_CountRefs, self);
+    FIELD(uint32_t, self, 4) = buffer;
+    FIELD(uint32_t, self, 8) = (kept + 1) * 0x10 + buffer;
+    return (uint32_t)(index * 0x10) + buffer;
 }

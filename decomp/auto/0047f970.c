@@ -1,35 +1,23 @@
 #include "../decomp.h"
 
 /* Updates the checkmarks on the main window's menu items based on the selected mode */
-GAME_FN(0x47f970, STDCALL, void, MainWindow_CheckDisplayMenu, (int32_t sel)) {
-    int32_t vals[4];
-    uint32_t ids[4];
-    int32_t i;
-    uint32_t hMenu;
+GAME_FN(0x47f970, STDCALL, void, MainWindow_CheckDisplayMenu, (int32_t mode)) {
+    static const uint32_t ids[4] = { 0x9c42, 0x9c43, 0x9c44, 0x9c48 };
+    static const int32_t modes[4] = { 0, 0x10, 0x18, 0x20 };
 
-    ids[0] = 0x9c42;
-    ids[1] = 0x9c43;
-    ids[2] = 0x9c44;
-    ids[3] = 0x9c48;
-    vals[0] = 0;
-    vals[1] = 0x10;
-    vals[2] = 0x18;
-    vals[3] = 0x20;
-
-    for (i = 0; i < 4; i++) {
-        if (vals[i] == sel) {
-            sel = i;
-        }
+    /* an unknown mode stays as it is, so it then matches no item unless it is 0 to 3 */
+    for (int i = 0; i < 4; i++) {
+        if (modes[i] == mode)
+            mode = i;
     }
 
-    hMenu = WIN32(GetMenu, CALL(WinApp_GetCurrentWindow));
-    if (hMenu != 0) {
-        for (i = 0; i < 4; i++) {
-            if (i == sel) {
-                WIN32(CheckMenuItem, hMenu, ids[i], 8);
-            } else {
-                WIN32(CheckMenuItem, hMenu, ids[i], 0);
-            }
+    uint32_t menu = WIN32(GetMenu, CALL(WinApp_GetCurrentWindow));
+    if (menu != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i == mode)
+                WIN32(CheckMenuItem, menu, ids[i], 8);
+            else
+                WIN32(CheckMenuItem, menu, ids[i], 0);
         }
     }
 }

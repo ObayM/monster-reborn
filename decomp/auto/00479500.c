@@ -1,30 +1,20 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* construct a node and link it into the circular list of the owner (param_2), copying owner's field 4 */
-typedef struct ListNode ListNode;
-struct ListNode {
-    void *vtbl;         /* 0x00 */
-    uint32_t f4;        /* 0x04 */
-    ListNode *next;     /* 0x08 */
-    ListNode *prev;     /* 0x0c */
-};
-_Static_assert(offsetof(ListNode, f4) == 4 && offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
-
-GAME_FN(0x479500, CDECLCALL, ListNode *, SharedRef_CopyArray, (ListNode *node, ListNode *owner)) {
-    if (node == NULL) {
-        return node;
+/* copy-constructs a shared-ref array node: joins the owner's share ring if it has one */
+GAME_FN(0x479500, CDECLCALL, SharedRef *, SharedRef_CopyArray, (SharedRef *self, SharedRef *owner)) {
+    if (self == NULL) {
+        return self;
     }
-    node->vtbl = (void *)ADDR(ArrayRef_Vtable);
+    self->vtbl = ADDR(ArrayRef_Vtable);
     if (owner->next != NULL) {
-        node->next = owner;
-        node->prev = owner->prev;
-        owner->prev->next = node;
-        owner->prev = node;
-        node->f4 = owner->f4;
-        return node;
+        self->next = owner;
+        self->prev = owner->prev;
+        owner->prev->next = self;
+        owner->prev = self;
+    } else {
+        self->next = NULL;
+        self->prev = NULL;
     }
-    node->next = NULL;
-    node->prev = NULL;
-    node->f4 = owner->f4;
-    return node;
+    self->obj = owner->obj;
+    return self;
 }

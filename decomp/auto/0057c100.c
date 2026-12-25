@@ -1,32 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c100, CDECLCALL, uint32_t, Target_JamDefender, (uint32_t arg1, uint32_t arg2)) {
-    uint32_t lo = arg2 & 0xff;
-    uint32_t hi = (arg2 >> 8) & 0xff;
+/* Jam Defender: the attack may be redirected to a face-up Revival Jam */
+GAME_FN(0x57c100, CDECLCALL, uint32_t, Target_JamDefender, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
 
-    if (hi >= 5) {
-        return 0;
-    }
-    if ((*(uint8_t *)(arg1 + 2) & 1) != lo) {
-        return 0;
-    }
+    if (place >= 5) return 0;
+    if (effect->player != player) return 0;
 
-    uint32_t bit = lo & 1;
-    uint32_t off = hi * 0x90 + bit * 0xd44;
-
-    uint32_t id = CALL(Card_FromKind, 0x57d);
-    uint32_t entry = *(uint32_t *)(ADDR(Place_Card) + off);
-    if ((entry & 0xfff) != (id & 0xffff)) {
-        return 0;
-    }
-
-    if (CALL(Place_CanBeTargeted, lo, (int32_t)hi) == 0) {
-        return 0;
-    }
-
-    if ((uint16_t)arg2 == *(uint16_t *)(arg1 + 0x12)) {
-        return 0;
-    }
-
-    return (*(uint8_t *)(ADDR(Place_Flags) + off) >> 1) & 1;
+    Place *spot = PLACE_OF(player, place);
+    uint32_t revival_jam = CALL(Card_FromKind, KIND_REVIVAL_JAM);
+    if (spot->card.id != (revival_jam & 0xffff)) return 0;
+    if (CALL(Place_CanBeTargeted, player, place) == 0) return 0;
+    if ((uint16_t)target == FIELD(uint16_t, effect, 0x12)) return 0;
+    return spot->face_up;
 }

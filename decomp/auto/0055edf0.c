@@ -1,22 +1,13 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
-/* Calls an interface method to obtain an object, returning -1 if absent or -2 if the call fails. */
-GAME_FN(0x55edf0, THISCALL, uint32_t, Sound_GetFrequency, (uint8_t *self)) {
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0);
-    uint32_t *obj;
-    uint32_t *vtable;
-    uint32_t result;
+/* reads the frequency of the sound's buffer, -1 without a buffer and -2 if the call fails */
+GAME_FN(0x55edf0, THISCALL, uint32_t, Sound_GetFrequency, (Sound *self)) {
+    uint32_t *out = (uint32_t *)((uint8_t *)guest_frame() + 0);
+    *out = (uint32_t)self;
+    void *buffer = (void *)self->buffer;
+    if (!buffer) return 0xffffffff;
 
-    *slot = (uint32_t)(uintptr_t)self;
-    obj = *(uint32_t **)(self + 4);
-    if (obj == NULL) {
-        return 0xffffffffu;
-    }
-
-    vtable = (uint32_t *)(*obj);
-    result = CALL_STD(vtable[8], obj, slot);
-    if (result != 0) {
-        return 0xfffffffeu;
-    }
-    return *slot;
+    void *vtbl = *(void **)buffer;
+    if (CALL_STD(FIELD(uint32_t, vtbl, 0x20), buffer, out)) return 0xfffffffe;
+    return *out;
 }

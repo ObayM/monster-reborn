@@ -1,37 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56cc50, CDECLCALL, uint32_t, Banished_RemoveAt, (uint32_t param1, int32_t param2)) {
-    uint32_t idx = param1 & 1u;
-    uint32_t off = idx * 0xd44u;
-    uint16_t *countPtr = (uint16_t *)(ADDR(Player_BanishedCount) + off);
-    uint16_t oldCount = *countPtr;
+GAME_FN(0x56cc50, CDECLCALL, uint32_t, Banished_RemoveAt, (uint32_t player, int32_t index)) {
+    Player *self = PLAYER_OF(player);
+    Card *banished = self->banished;
+    uint16_t *how = self->banished_how;
+    /* the count shares its word with the flags byte above it, so it is changed as a whole */
+    uint16_t *counts = (uint16_t *)&self->banished_count;
 
-    if (param2 >= (int32_t)(oldCount & 0xffu)) {
+    uint16_t word = *counts;
+    if (index >= (int32_t)(word & 0xff))
         return 0;
+    *counts = (word & 0xff00) | ((word - 1) & 0xff);
+
+    uint32_t count = (word - 1) & 0xff;
+    int32_t i = index;
+    while (i < (int32_t)count) {
+        CALL(Card_Copy, &banished[i], &banished[i + 1]);
+        how[i] = how[i + 1];
+        i++;
+        count = *counts & 0xff;
     }
-
-    uint16_t newWord = (uint16_t)((oldCount & 0xff00u) | ((oldCount - 1u) & 0xffu));
-    *countPtr = newWord;
-
-    uint32_t newCount = newWord & 0xffu;
-    if (param2 < (int32_t)newCount) {
-        uint32_t i = (uint32_t)param2;
-        uint32_t *pA = (uint32_t *)(ADDR(Player_Banished) + off + (uint32_t)param2 * 4u);
-        uint16_t *pB = (uint16_t *)(ADDR(Player_BanishedHow) + off + (uint32_t)param2 * 2u);
-
-        for (;;) {
-            CALL(Card_Copy, pA, pA + 1);
-            *pB = pB[1];
-
-            uint32_t currentCount = *countPtr & 0xffu;
-            i++;
-            pA++;
-            pB++;
-            if (!((int32_t)i < (int32_t)currentCount)) {
-                break;
-            }
-        }
-    }
-
     return 1;
 }

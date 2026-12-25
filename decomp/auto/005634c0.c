@@ -19,7 +19,7 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
     struct rect box, *at;
     int start = 0, widest = 0, indent = 0, shift = 0, line_h = 0, line_w = 0, high = 0, next;
     uint8_t broken = 0;
-    uint32_t end, code;
+    uint32_t read, code;
 
     copy_style(self);
     CALL(Vector_EraseTail32, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
@@ -30,10 +30,10 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
     bold.first = bold.last = bold.end = raised.first = raised.last = raised.end = 0;
     for (;;) {
         int align = FIELD(int, style, 0x5c);
-        end = CALL(Text_MeasureNext, self, &box);
+        read = CALL(Text_MeasureNext, self, &box);
         uint8_t breaks = CALL(String_ContainsToken, self, FIELD(uint32_t, self, 0x37c));
         uint8_t full = box.right + line_w + indent > FIELD(int, style, 4);
-        if (!end && full && breaks && !broken) {
+        if (!read && full && breaks && !broken) {
             code = CALL(TextParser_NextToken, self, &next);
             if (code) next = -1;
             FIELD(int, self, 0x374) = next;
@@ -43,7 +43,7 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
                 full = 0;
             }
         }
-        if (full || end == 1 || end == 2) {
+        if (full || read == 1 || read == 2) {
             broken = 0;
             if (align == 0) shift = indent;
             else if (align == 1) shift = (FIELD(int, style, 4) - line_w) >> 1;
@@ -76,7 +76,7 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
             }
             start = SIGNS() ? SIGN_COUNT : 0;
             if (line_h) high += FIELD(int, style, 8) + line_h;
-            else if (end != 2) high += FIELD(int, style, 0xc);
+            else if (read != 2) high += FIELD(int, style, 0xc);
             int tabs = FIELD(int, self, 0x310);
             shift = line_h = line_w = 0;
             if (tabs) {
@@ -84,8 +84,8 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
                 indent = (FIELD(int, style, 0x10) + box.right - 4) * tabs;
             }
         }
-        if (end == 1) continue;
-        if (end) break;
+        if (read == 1) continue;
+        if (read) break;
         line_w += FIELD(int, style, 0x10) + box.right - 4;
         int tall = self[4] ? box.bottom + 2 : box.bottom;
         if (line_h < tall) line_h = tall;
@@ -96,8 +96,8 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
         CALL(Vector_InsertBytes, &bold, bold.last, 1, self + 4);
         CALL(Vector_InsertN32, &raised, raised.last, 1, style + 0x60);
     }
-    code = end;
-    if (end == 2) {
+    code = read;
+    if (read == 2) {
         code = 0;
         if ((uint8_t)sign) {
             if (high && widest) {

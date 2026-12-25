@@ -1,37 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c060, CDECLCALL, uint32_t, Target_MaskOfDispel, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t category = (param_2 >> 8) & 0xff;
-    uint32_t low = param_2 & 0xff;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
-    uint32_t off;
-    uint16_t w;
-    uint32_t r;
+/* Targets any face-up spell or field card except the one this effect itself sits on */
+GAME_FN(0x57c060, CDECLCALL, uint32_t, Target_MaskOfDispel, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
 
-    if ((int32_t)category < 5 || (int32_t)category > 10) {
+    if ((int32_t)place < 5 || (int32_t)place > 10) {
         return 0;
     }
-
-    off = (low & 1) * 0xd44 + category * 0x90;
-
-    if ((FIELD(uint32_t, base, off) & 0xfff) == 0) {
+    Place *spot = PLACE_OF(player, place);
+    if (spot->card.id == 0) {
         return 0;
     }
-    if ((FIELD(uint8_t, base, off + 6) & 2) == 0) {
+    if (!spot->face_up) {
         return 0;
     }
-
-    w = FIELD(uint16_t, base, off);
-    r = CALL(Card_Type, (uint32_t)(w & 0xfff));
-    if ((uint16_t)r == 0x15) {
+    if ((uint16_t)CALL(Card_Type, spot->card.id) == TYPE_TRAP) {
         return 0;
     }
-
-    w = FIELD(uint16_t, param_1, 2);
-    if (low != (uint32_t)(w & 1)) {
-        return 1;
-    }
-    if (category != ((uint32_t)(w >> 1) & 0x1f)) {
+    if (player != effect->player || place != effect->place) {
         return 1;
     }
     return 0;

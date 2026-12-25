@@ -1,32 +1,23 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* destructor for a shared-reference object on a circular list; sets vtable, unlinks, frees obj if last */
-typedef struct SharedRef2 SharedRef2;
-struct SharedRef2 {
-    void *vtbl;         /* 0x00 */
-    void *obj;          /* 0x04 */
-    SharedRef2 *next;   /* 0x08 */
-    SharedRef2 *prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef2, obj) == 4 && offsetof(SharedRef2, next) == 8 && offsetof(SharedRef2, prev) == 0xc, "SharedRef2");
-
-GAME_FN(0x477a80, THISCALL, void, SharedRef_DestructArray, (SharedRef2 *self)) {
-    SharedRef2 *n = self->next;
-    self->vtbl = (void *)ADDR(ArrayRef_Vtable);
-    if (n) {
-        if (n == self) {
+GAME_FN(0x477a80, THISCALL, void, SharedRef_DestructArray, (SharedRef *self)) {
+    SharedRef *next = self->next;
+    self->vtbl = ADDR(ArrayRef_Vtable);
+    if (next) {
+        if (next == self) {
             CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = NULL;
-            self->vtbl = (void *)ADDR(BaseRef_Vtable);
+            self->vtbl = ADDR(BaseRef_Vtable);
             return;
         }
-        n->prev = self->prev;
+        next->prev = self->prev;
         self->prev->next = self->next;
         self->prev = NULL;
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = (void *)ADDR(BaseRef_Vtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

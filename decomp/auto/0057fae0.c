@@ -1,31 +1,21 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57fae0, CDECLCALL, uint32_t, CanUse_KunaiWithChain, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    const uint8_t *p = (const uint8_t *)param_1;
-    uint32_t uVar2, uVar3, side, off;
-
-    if (param_3 != 0) {
+GAME_FN(0x57fae0, CDECLCALL, uint32_t, CanUse_KunaiWithChain,
+        (Effect *effect, uint32_t cause, uint32_t part)) {
+    if (part != 0)
         return 0;
-    }
-    if ((*(const uint16_t *)(p + 2) & 0xfc0) != 0x480) {
+    if (effect->index != 0x12)
         return 1;
-    }
-    uVar2 = p[0x10];
-    uVar3 = p[0x11];
-    side = uVar2 & 1;
-    off = side * 0xd44u + uVar3 * 0x90u;
 
-    if ((*(const uint32_t *)((const uint8_t *)ADDR(Place_Card) + off) & 0xfff) == 0) {
+    uint32_t player = effect->value & 0xff;
+    uint32_t place = effect->value >> 8 & 0xff;
+    Place *target = PLACE_OF(player, place);
+
+    if (target->card.id == 0)
         return 1;
-    }
-    if ((*(const uint8_t *)((const uint8_t *)ADDR(Place_Flags) + off) & 1) != 0) {
+    if (target->defense)
         return 1;
-    }
-    if (CALL(Place_CanBeTargeted, uVar2, uVar3) == 0) {
+    if (CALL(Place_CanBeTargeted, player, place) == 0)
         return 1;
-    }
-    if ((uint32_t)(p[2] & 1) != uVar2) {
-        return 2;
-    }
-    return 1;
+    return effect->player != player ? 2 : 1;
 }

@@ -1,28 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56d100, CDECLCALL, int32_t, Hand_FindCard, (uint32_t index, uint32_t *key)) {
-    uint32_t esi = (index & 1) * 0xd44u;
-    uint32_t i;
-    uint32_t *p;
-
-    if (*(uint8_t *)(ADDR(Player_HandCount) + esi) == 0)
+/* The place in a player's hand of the first card that matches key, or -1. */
+GAME_FN(0x56d100, CDECLCALL, int32_t, Hand_FindCard, (uint32_t player, Card *key)) {
+    Player *self = PLAYER_OF(player);
+    if (self->hand_count == 0)
         return -1;
-    p = (uint32_t *)(ADDR(Player_Hand) + esi);
-    for (i = 0; ; i++) {
-        uint32_t r = CALL(Duel_GetVersion);
+    for (uint32_t i = 0; ; i++) {
         uint32_t match;
-        uint32_t count;
-
-        if ((int32_t)r <= 1000) {
-            match = (((*p ^ *key) & 0xfffu) == 0);
-        } else {
-            match = (*p == *key);
-        }
+        if ((int32_t)CALL(Duel_GetVersion) <= 1000)
+            match = ((self->hand[i].word ^ key->word) & 0xfff) == 0;
+        else
+            match = self->hand[i].word == key->word;
         if (match)
             return (int32_t)i;
-        count = *(uint8_t *)(ADDR(Player_HandCount) + esi);
-        p++;
-        if (!((int32_t)(i + 1) < (int32_t)count))
+        if ((int32_t)(i + 1) >= (int32_t)self->hand_count)
             return -1;
     }
 }

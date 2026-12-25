@@ -1,10 +1,9 @@
-#include "../decomp.h"
+#include "../types/number_font.h"
 
-/* calls the inner object's virtual method (offset 0x38) with two stack-slot pointers and returns the first slot */
-GAME_FN(0x4801e0, THISCALL, uint32_t, NumberFont_GetHeight, (void *self)) {
-    void *inner = FIELD(void *, self, 4);
-    uint32_t val[2] = {0, 0};
-    uint32_t fn = FIELD(uint32_t, *(void **)inner, 0x38);
-    CALL_THIS(fn, inner, &val[1], &val[0]);
-    return val[0];
+/* asks the glyph strip how tall its digits are */
+GAME_FN(0x4801e0, THISCALL, uint32_t, NumberFont_GetHeight, (NumberFont *self)) {
+    int32_t size[2] = { 0, 0 };
+    Surface *glyphs = self->glyphs;
+    VCALL(glyphs, SURFACE_GET_SIZE, &size[1], &size[0]);
+    return size[0];
 }

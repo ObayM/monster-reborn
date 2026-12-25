@@ -20,43 +20,43 @@ _Static_assert(offsetof(Reader, vtable) == 0x00 &&
 /* Reads len bytes from this reader into dst, with stream-buffer fallback. */
 GAME_FN(0x543b30, THISCALL, uint32_t, GameFile_Read, (Reader *self, void *dst, uint32_t len)) {
     if (self->buffer != 0) {
-        uint32_t pos = CALL_THIS(self->vtable[5], self);
-        if ((uint32_t)(pos + len) <= self->capacity) {
+        uint32_t file_pos = CALL_THIS(self->vtable[5], self);
+        if ((uint32_t)(file_pos + len) <= self->capacity) {
             return CALL(Crt_FRead, dst, 1, len, self->buffer);
         } else {
-            uint32_t src = self->buffer;
-            uint32_t pos2 = CALL_THIS(self->vtable[5], self);
-            uint32_t count = self->capacity - pos2;
-            return CALL(Crt_FRead, dst, 1, count, src);
+            uint32_t file = self->buffer;
+            uint32_t file_pos2 = CALL_THIS(self->vtable[5], self);
+            uint32_t remaining = self->capacity - file_pos2;
+            return CALL(Crt_FRead, dst, 1, remaining, file);
         }
     }
 
     {
-        uint32_t current = self->pos;
-        if (current == 0) {
+        uint32_t memory_pos = self->pos;
+        if (memory_pos == 0) {
             return 2;
         }
-        if (current >= (uint32_t)(self->field_0c + self->field_08)) {
+        if (memory_pos >= (uint32_t)(self->field_0c + self->field_08)) {
             return 1;
         }
 
-        volatile uint32_t *sw = (volatile uint32_t *)(void *)(uint32_t)current;
-        volatile uint32_t *dw = (volatile uint32_t *)dst;
+        volatile uint32_t *src_word = (volatile uint32_t *)(void *)(uint32_t)memory_pos;
+        volatile uint32_t *dst_word = (volatile uint32_t *)dst;
         uint32_t words = len >> 2;
         while (words != 0) {
-            *dw = *sw;
-            dw++;
-            sw++;
+            *dst_word = *src_word;
+            dst_word++;
+            src_word++;
             words--;
         }
 
-        volatile uint8_t *sb = (volatile uint8_t *)sw;
-        volatile uint8_t *db = (volatile uint8_t *)dw;
+        volatile uint8_t *src_byte = (volatile uint8_t *)src_word;
+        volatile uint8_t *dst_byte = (volatile uint8_t *)dst_word;
         uint32_t bytes = len & 3;
         while (bytes != 0) {
-            *db = *sb;
-            db++;
-            sb++;
+            *dst_byte = *src_byte;
+            dst_byte++;
+            src_byte++;
             bytes--;
         }
 

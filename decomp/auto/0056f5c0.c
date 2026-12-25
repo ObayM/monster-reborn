@@ -1,26 +1,28 @@
 #include "../decomp.h"
 
-GAME_FN(0x56f5c0, CDECLCALL, uint32_t, Monster_IsBoostedBy, (uint32_t p1, int32_t p2, uint32_t p3, int32_t p4)) {
-    uint32_t idx = CALL(Monster_Attribute, p1, p2) & 0xffff;
-    if (idx == 0 || (int32_t)idx >= 7)
+/* whether the monster in place is strengthened by one of the other player's face up cards */
+
+GAME_FN(0x56f5c0, CDECLCALL, uint32_t, Monster_IsBoostedBy, (uint32_t player, int32_t place, uint32_t other_player, int32_t other_place)) {
+    uint32_t attribute = CALL(Monster_Attribute, player, place) & 0xffff;
+    if (attribute == 0 || (int32_t)attribute >= 7)
         return 0;
-    if (p4 >= 5)
+    if (other_place >= 5)
         return 0;
-    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (p3 & 1) * 0xd44 + p4 * 0x90) & 2) == 0)
+    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (other_player & 1) * 0xd44 + other_place * 0x90) & 2) == 0)
         return 0;
-    if (p2 >= 5)
+    if (place >= 5)
         return 0;
-    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (p1 & 1) * 0xd44 + p2 * 0x90) & 2) == 0)
+    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (player & 1) * 0xd44 + place * 0x90) & 2) == 0)
         return 0;
-    uint32_t a = 0x5dcf98;
-    uint32_t b = 0x5dcf98 + idx * 2;
+    uint32_t entry = 0x5dcf98;
+    uint32_t boost = 0x5dcf98 + attribute * 2;
     do {
-        int32_t v = (int32_t)GAME_VAR(int16_t, a);
-        uint32_t r = CALL(Place_HasActive, p3, p4, v);
-        if (r != 0 && GAME_VAR(int16_t, b) != 0)
+        int32_t spell_id = (int32_t)GAME_VAR(int16_t, entry);
+        uint32_t active = CALL(Place_HasActive, other_player, other_place, spell_id);
+        if (active != 0 && GAME_VAR(int16_t, boost) != 0)
             return 1;
-        a += 0x10;
-        b += 0x10;
-    } while ((int32_t)a < 0x5dcff8);
+        entry += 0x10;
+        boost += 0x10;
+    } while ((int32_t)entry < 0x5dcff8);
     return 0;
 }

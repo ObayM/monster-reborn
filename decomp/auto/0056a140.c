@@ -1,20 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a140, CDECLCALL, uint32_t, Place_CanTribute, (uint32_t a, uint32_t b, int32_t c)) {
-    uint32_t s = b & 1;
-    int32_t r;
-    if ((FIELD(uint16_t, ADDR(Place_Card), c * 144 + s * 3396) & 0xfff) == 0)
+/* may this player tribute the card in this place, Soul Exchange taken into account */
+GAME_FN(0x56a140, CDECLCALL, uint32_t, Place_CanTribute, (uint32_t player, uint32_t owner, int32_t place)) {
+    uint32_t side = owner & 1;
+    if ((FIELD(uint16_t, ADDR(Place_Card), place * 144 + side * 3396) & 0xfff) == 0)
         return 0;
-    if (c >= 5)
+    if (place >= 5)
         return 0;
-    r = (int32_t)CALL(Field_CountActiveBoth, 0x58a);
-    if (r > 0)
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) > 0)
         return 0;
-    if (a != b) {
-        r = (int32_t)CALL(Place_FindMark, b, c, 0x4c4);
-        if (r < 0)
+    if (player != owner) {
+        int32_t mark = (int32_t)CALL(Place_FindMark, owner, place, KIND_SOUL_EXCHANGE);
+        if (mark < 0)
             return 0;
-        if (FIELD(uint8_t, ADDR(Place_LinkValue), r * 2 + c * 144 + s * 3396) != a)
+        if (FIELD(uint8_t, ADDR(Place_LinkValue), mark * 2 + place * 144 + side * 3396) != player)
             return 0;
     }
     return 1;

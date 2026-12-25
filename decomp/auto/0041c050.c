@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/popup.h"
 
-/* writes two fields of the object (offsets 0x14 and 0x1c) to the given output pointers */
-GAME_FN(0x41c050, THISCALL, uint32_t, Control_GetOrigin, (void *self, uint32_t *out1, uint32_t *out2)) {
-    *out1 = FIELD(uint32_t, self, 0x14);
-    *out2 = FIELD(uint32_t, self, 0x1c);
-    return FIELD(uint32_t, self, 0x1c);
+/* copies the window position fields into the two outputs */
+GAME_FN(0x41c050, THISCALL, uint32_t, Control_GetOrigin, (Control *self, uint32_t *out_x, uint32_t *out_y)) {
+    *out_x = self->origin_x;
+    *out_y = self->origin_y;
+    return self->origin_y;
 }

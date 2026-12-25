@@ -1,28 +1,8 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtbl;        /* 0x00 */
-    void *obj;            /* 0x04 */
-    SharedRef *next;      /* 0x08 */
-    SharedRef *prev;      /* 0x0c */
-};
-
-typedef struct RefOwner {
-    uint32_t vtbl;        /* 0x00 */
-    SharedRef ref;        /* 0x04 */
-} RefOwner;
-
-_Static_assert(offsetof(SharedRef, vtbl) == 0x00 &&
-               offsetof(SharedRef, obj) == 0x04 &&
-               offsetof(SharedRef, next) == 0x08 &&
-               offsetof(SharedRef, prev) == 0x0c &&
-               offsetof(RefOwner, vtbl) == 0x00 &&
-               offsetof(RefOwner, ref) == 0x04, "SharedRef layout");
-
-/* Destructor for an owner containing a shared-reference subobject; releases the shared object and resets vtables */
-GAME_FN(0x41afc0, THISCALL, void, TextLayoutRef_Destruct, (RefOwner *self)) {
-    SharedRef *ref = &self->ref;
+/* lets go of the shared object the reference holds, then puts the reference and its owner back to their base state */
+GAME_FN(0x41afc0, THISCALL, void, TextLayoutRef_Destruct, (TextLayoutRef *self)) {
+    SharedRef *ref = &self->layout;
 
     ref->vtbl = ADDR(SharedRef_TextLayoutVtable);
 

@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../pictures.h"
 
 typedef struct BlitRect BlitRect;
 struct BlitRect {
@@ -10,128 +10,129 @@ struct BlitRect {
 _Static_assert(offsetof(BlitRect, left) == 0x00 && offsetof(BlitRect, top) == 0x04 &&
                offsetof(BlitRect, right) == 0x08 && offsetof(BlitRect, bottom) == 0x0c, "BlitRect");
 
-/* draws wrapped/normal tile strips through the surface blitter using recycled index slots */
-GAME_FN(0x40e040, THISCALL, uint32_t, AffectMarks_DrawStrips, (uint8_t *self, uint32_t param)) {
-    uint32_t out18, out1c, out20;
-    int32_t out14;
-    uint32_t tempIdx;
-    uint32_t vtbl;
-    uint32_t obj68;
-    uint32_t arr40;
-    uint32_t arr78;
-    uint32_t item;
+/* draws the phase-scrolled strips: blits the layout's tile picture onto the strip, wrapping
+ * around the strip's bottom edge, then mixes the strip into the requested picture */
+GAME_FN(0x40e040, THISCALL, uint32_t, AffectMarks_DrawStrips, (uint8_t *self, uint32_t picture)) {
+    uint32_t strip_width, strip_height, tile_width;
+    int32_t tile_height;
     uint32_t slot;
-    uint32_t idx;
-    int32_t field10;
+    uint32_t vtbl;
+    uint32_t ref_obj;
+    uint32_t slot_flags;
+    uint32_t images;
+    uint32_t image;
+    uint32_t picture_slot;
+    uint32_t picture_index;
+    int32_t phase;
     int32_t divisor;
-    int32_t q;
-    int32_t rem1;
-    int32_t rem2;
-    int32_t sum;
-    int32_t diff;
-    BlitRect rect24;
-    BlitRect rect34;
+    int32_t offset;
+    int32_t top_offset;
+    int32_t bottom_offset;
+    int32_t offset_end;
+    int32_t wrap_y;
+    BlitRect strip_rect;
+    BlitRect wrap_rect;
 
     vtbl = FIELD(uint32_t, self, 0xa4);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x38), self + 0xa4,
-              (uint32_t)&out18, (uint32_t)&out1c);
+              (uint32_t)&strip_width, (uint32_t)&strip_height);
 
-    obj68 = FIELD(uint32_t, self, 0x68);
-    tempIdx = 0;
-    vtbl = FIELD(uint32_t, (uint8_t *)obj68, 0x00);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)obj68,
-              (uint32_t)&tempIdx);
+    ref_obj = FIELD(uint32_t, self, 0x68);
+    slot = 0;
+    vtbl = FIELD(uint32_t, (uint8_t *)ref_obj, 0x00);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)ref_obj,
+              (uint32_t)&slot);
 
     vtbl = FIELD(uint32_t, self, 0x18);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x08), self + 0x18,
-              tempIdx, 0xffffffff);
+              slot, 0xffffffff);
 
-    arr40 = FIELD(uint32_t, self, 0x40);
-    FIELD(uint32_t, (uint8_t *)arr40, tempIdx * 4) = 0;
+    slot_flags = FIELD(uint32_t, self, 0x40);
+    FIELD(uint32_t, (uint8_t *)slot_flags, slot * 4) = 0;
 
-    arr78 = FIELD(uint32_t, self, 0x78);
-    item = FIELD(uint32_t, (uint8_t *)arr78, tempIdx * 8 + 4);
-    vtbl = FIELD(uint32_t, (uint8_t *)item, 0x00);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x38), (uint8_t *)item,
-              (uint32_t)&out20, (uint32_t)&out14);
+    images = FIELD(uint32_t, self, 0x78);
+    image = FIELD(uint32_t, (uint8_t *)images, slot * 8 + 4);
+    vtbl = FIELD(uint32_t, (uint8_t *)image, 0x00);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x38), (uint8_t *)image,
+              (uint32_t)&tile_width, (uint32_t)&tile_height);
 
-    field10 = FIELD(int32_t, self, 0x10);
-    divisor = out14;
-    rect24.left = 0;
-    q = field10 / 8;
-    rem1 = q % divisor;
+    phase = FIELD(int32_t, self, 0x10);
+    divisor = tile_height;
+    strip_rect.left = 0;
+    offset = phase / 8;
+    top_offset = offset % divisor;
 
-    rect24.right = (int32_t)out18;
-    rect24.top = rem1;
+    strip_rect.right = (int32_t)strip_width;
+    strip_rect.top = top_offset;
 
-    sum = (int32_t)((uint32_t)q + out1c);
-    rem2 = sum % divisor;
-    rect24.bottom = rem2;
+    offset_end = (int32_t)((uint32_t)offset + strip_height);
+    bottom_offset = offset_end % divisor;
+    strip_rect.bottom = bottom_offset;
 
-    if (rem2 < rem1) {
-        obj68 = FIELD(uint32_t, self, 0x68);
-        rect34.right = (int32_t)out18;
-        rect34.left = 0;
-        rect34.top = 0;
-        rect34.bottom = rem2;
+    if (bottom_offset < top_offset) {
+        ref_obj = FIELD(uint32_t, self, 0x68);
+        wrap_rect.right = (int32_t)strip_width;
+        wrap_rect.left = 0;
+        wrap_rect.top = 0;
+        wrap_rect.bottom = bottom_offset;
 
-        tempIdx = 0;
-        vtbl = FIELD(uint32_t, (uint8_t *)obj68, 0x00);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)obj68,
-                  (uint32_t)&tempIdx);
+        slot = 0;
+        vtbl = FIELD(uint32_t, (uint8_t *)ref_obj, 0x00);
+        CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)ref_obj,
+                  (uint32_t)&slot);
 
         vtbl = FIELD(uint32_t, self, 0x18);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x08), self + 0x18,
-                  tempIdx, 0xffffffff);
+                  slot, 0xffffffff);
 
-        arr40 = FIELD(uint32_t, self, 0x40);
-        FIELD(uint32_t, (uint8_t *)arr40, tempIdx * 4) = 0;
+        slot_flags = FIELD(uint32_t, self, 0x40);
+        FIELD(uint32_t, (uint8_t *)slot_flags, slot * 4) = 0;
 
-        diff = (int32_t)((uint32_t)out14 - (uint32_t)rect24.top);
-        arr78 = FIELD(uint32_t, self, 0x78);
-        item = FIELD(uint32_t, (uint8_t *)arr78, tempIdx * 8 + 4);
+        wrap_y = (int32_t)((uint32_t)tile_height - (uint32_t)strip_rect.top);
+        images = FIELD(uint32_t, self, 0x78);
+        image = FIELD(uint32_t, (uint8_t *)images, slot * 8 + 4);
 
-        CALL(Surface_BlitConvert, self + 0xa4, item, 0, (uint32_t)diff,
-                  (uint32_t)&rect34, 0, 0);
+        CALL(Surface_BlitConvert, self + 0xa4, image, 0, (uint32_t)wrap_y,
+                  (uint32_t)&wrap_rect, 0, 0);
 
-        rect24.bottom = out14;
+        strip_rect.bottom = tile_height;
     }
 
-    obj68 = FIELD(uint32_t, self, 0x68);
-    tempIdx = 0;
-    vtbl = FIELD(uint32_t, (uint8_t *)obj68, 0x00);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)obj68,
-              (uint32_t)&tempIdx);
-
-    vtbl = FIELD(uint32_t, self, 0x18);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x08), self + 0x18,
-              tempIdx, 0xffffffff);
-
-    arr40 = FIELD(uint32_t, self, 0x40);
-    FIELD(uint32_t, (uint8_t *)arr40, tempIdx * 4) = 0;
-
-    arr78 = FIELD(uint32_t, self, 0x78);
-    item = FIELD(uint32_t, (uint8_t *)arr78, tempIdx * 8 + 4);
-    CALL(Surface_BlitConvert, self + 0xa4, item, 0, 0, (uint32_t)&rect24, 0, 0);
-
-    slot = param;
-    obj68 = FIELD(uint32_t, self, 0x68);
-    vtbl = FIELD(uint32_t, (uint8_t *)obj68, 0x00);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)obj68,
+    ref_obj = FIELD(uint32_t, self, 0x68);
+    slot = 0;
+    vtbl = FIELD(uint32_t, (uint8_t *)ref_obj, 0x00);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)ref_obj,
               (uint32_t)&slot);
 
-    idx = slot;
     vtbl = FIELD(uint32_t, self, 0x18);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x08), self + 0x18,
-              idx, 0xffffffff);
+              slot, 0xffffffff);
 
-    arr40 = FIELD(uint32_t, self, 0x40);
-    FIELD(uint32_t, (uint8_t *)arr40, idx * 4) = 0;
+    slot_flags = FIELD(uint32_t, self, 0x40);
+    FIELD(uint32_t, (uint8_t *)slot_flags, slot * 4) = 0;
 
-    arr78 = FIELD(uint32_t, self, 0x78);
+    images = FIELD(uint32_t, self, 0x78);
+    image = FIELD(uint32_t, (uint8_t *)images, slot * 8 + 4);
+    CALL(Surface_BlitConvert, self + 0xa4, image, 0, 0, (uint32_t)&strip_rect, 0, 0);
+
+    picture_slot = picture;
+    ref_obj = FIELD(uint32_t, self, 0x68);
+    vtbl = FIELD(uint32_t, (uint8_t *)ref_obj, 0x00);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x00), (uint8_t *)ref_obj,
+              (uint32_t)&picture_slot);
+
+    picture_index = picture_slot;
+    vtbl = FIELD(uint32_t, self, 0x18);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x08), self + 0x18,
+              picture_index, 0xffffffff);
+
+    slot_flags = FIELD(uint32_t, self, 0x40);
+    FIELD(uint32_t, (uint8_t *)slot_flags, picture_index * 4) = 0;
+
+    images = FIELD(uint32_t, self, 0x78);
     vtbl = FIELD(uint32_t, self, 0xa4);
-    item = FIELD(uint32_t, (uint8_t *)arr78, idx * 8 + 4);
+    image = FIELD(uint32_t, (uint8_t *)images, picture_index * 8 + 4);
 
     return CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x94), self + 0xa4,
-                     item, 0, 0xff, 0, 0xff, 0);
+                     image, 0, 0xff, 0, 0xff, 0);
 }

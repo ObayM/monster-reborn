@@ -1,51 +1,50 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/std.h"
 
-GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    Selection_Reason = (uint16_t)(((uint32_t)param_2 << 1) | (param_1 & 1u));
-    Selection_Picked = 0;
+/* fills the list of cards to pick from and shows it; reasons the computer handles itself go to Cpu_PickCard(s) */
+GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t player, int32_t why, uint32_t kind, uint32_t extra)) {
+    SELECTION.player = player & 1;
+    SELECTION.why = why;
+    SELECTION.picked = 0;
+    CALL(MemZero, &SELECTION.cards, sizeof(SELECTION.cards));
+    CALL(MemZero, &SELECTION.marks, sizeof(SELECTION.marks));
 
-    CALL(MemZero, 0x00a582a4u, 0x200u);
-    CALL(MemZero, 0x00a584a4u, 0x100u);
+    uint32_t computer_plays = ((((uint32_t)Duel_Seats >> 1) & 3u) >> (player & 31u)) & 1u;
+    if (why < 6 || computer_plays == 0) {
+        CALL(Selection_Build, player, kind, extra);
 
-    uint32_t bit = ((((uint32_t)Duel_Seats >> 1) & 3u) >> (param_1 & 31u)) & 1u;
-    if (param_2 < 6 || bit == 0) {
-        CALL(Selection_Build, param_1, param_3, param_4);
-
-        uint32_t alloc = CALL(Mem_Alloc, 0x2b4u);
         uint32_t item = 0;
-        if (alloc != 0) {
-            item = CALL(DuelList_Construct, alloc, param_1, (uint32_t)param_2);
+        uint32_t list = CALL(Mem_Alloc, 0x2b4);
+        if (list != 0) {
+            item = CALL(DuelList_Construct, list, player, (uint32_t)why);
         }
 
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t objaddr = base + 0x1304u;
-        uint32_t *objp = (uint32_t *)objaddr;
-        uint32_t vtbl = objp[0];
-        CALL_THIS(((uint32_t *)vtbl)[1], objp);
-
+        uint32_t *pick_list = (uint32_t *)((uint8_t *)DuelField_Instance + 0x1304);
+        VCALL(pick_list, 4);
         if (item != 0) {
-            objp[1] = item;
-            objp[3] = objaddr;
-            objp[2] = objaddr;
+            pick_list[1] = item;
+            pick_list[3] = (uint32_t)pick_list;
+            pick_list[2] = (uint32_t)pick_list;
         }
         return;
     }
 
-    if (param_2 == 6) {
-        uint32_t r = CALL(Card_FromKind, param_3);
-        CALL(Cpu_PickCard, param_1, r, param_4);
+    if (why == 6) {
+        uint32_t card = CALL(Card_FromKind, kind);
+        CALL(Cpu_PickCard, player, card, extra);
         return;
     }
 
-    uint32_t shifted;
-    if (param_2 <= 0x16) {
-        shifted = (uint32_t)(param_2 - 6);
+    uint32_t max_count;
+    if (why <= 0x16) {
+        max_count = (uint32_t)(why - 6);
     } else {
-        if (param_2 < 0x18) return;
-        if (param_2 > 0x27) return;
-        shifted = (uint32_t)(param_2 - 0x17);
+        if (why < 0x18 || why > 0x27) {
+            return;
+        }
+        max_count = (uint32_t)(why - 0x17);
     }
 
-    uint32_t r = CALL(Card_FromKind, param_3);
-    CALL(Cpu_PickCards, param_1, r, param_4, shifted);
+    uint32_t card = CALL(Card_FromKind, kind);
+    CALL(Cpu_PickCards, player, card, extra, max_count);
 }

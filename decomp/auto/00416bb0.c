@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
 
-/* returns self->byte4 if the flag byte at self+0x1c is set, otherwise 0 */
-GAME_FN(0x416bb0, THISCALL, uint32_t, BustUpReaction_IsBlocking, (uint8_t *self)) {
-    if (self[0x1c] == 0) {
+/* a blocking reaction keeps the duel waiting while it is active */
+GAME_FN(0x416bb0, THISCALL, uint32_t, BustUpReaction_IsBlocking, (BustUpReaction *self)) {
+    if (self->blocking == 0) {
         return 0;
     }
-    return self[0x04];
+    return self->active;
 }

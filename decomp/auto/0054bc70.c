@@ -1,88 +1,73 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
-/* constructs an object: installs vtables, constructs subobjects, and initializes state fields */
-GAME_FN(0x54bc70, THISCALL, void *, Movie_Construct, (uint8_t *self)) {
-    uint8_t local_byte;
-    uint8_t flag;
-    uint8_t global_byte;
-    uint32_t obj;
-    uint32_t vtbl;
-    uint32_t fn;
-    uint32_t alloc;
-    uint32_t res;
-    uint32_t value;
+/* builds a Movie: hooks, surfaces, canvas and file, plus a DirectShow front end when it is available */
+GAME_FN(0x54bc70, THISCALL, void *, Movie_Construct, (Movie *self)) {
+    self->vtbl = 0x005dcc20;
+    CALL(UnderHook_Construct, &self->hook);
+    CALL(Surface_Construct, &self->frame);
+    CALL(Surface_Construct, &self->frame_32bit);
+    CALL(CanvasRef_Construct, (uint8_t *)self + 0x114);
+    CALL(GameFile_Construct, (uint8_t *)self + 0x130);
 
-    FIELD(uint32_t, self, 0x00) = 0x005dcc20;
-    CALL(UnderHook_Construct, (void *)(self + 0x04));
-    CALL(Surface_Construct, (void *)(self + 0x14));
-    CALL(Surface_Construct, (void *)(self + 0x94));
-    CALL(CanvasRef_Construct, (void *)(self + 0x114));
-    CALL(GameFile_Construct, (void *)(self + 0x130));
+    self->path[0] = ORIG_STACK(uint8_t, 0x0f);
+    CALL(WideString_Tidy, self->path, 0);
 
-    local_byte = ORIG_STACK(uint8_t, 0x0f);
-    FIELD(uint8_t, self, 0x160) = local_byte;
-    CALL(WideString_Tidy, (void *)(self + 0x160), 0);
+    self->owns_stream = 0;
+    self->holder = NULL;
+    self->vtbl = ADDR(Movie_Vtable);
+    self->hook.vtbl = ADDR(Movie_HookVtable);
+    self->mm_stream = 0;
+    self->stream = 0;
+    self->video = 0;
+    self->ddraw_video = 0;
+    self->sample = 0;
+    self->audio = 0;
 
-    FIELD(uint8_t, self, 0x1c4) = 0;
-    FIELD(uint32_t, self, 0x1c8) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(Movie_Vtable);
-    FIELD(uint32_t, self, 0x04) = ADDR(Movie_HookVtable);
-    FIELD(uint32_t, self, 0x1a8) = 0;
-    FIELD(uint32_t, self, 0x1ac) = 0;
-    FIELD(uint32_t, self, 0x1b0) = 0;
-    FIELD(uint32_t, self, 0x1b4) = 0;
-    FIELD(uint32_t, self, 0x1b8) = 0;
-    FIELD(uint32_t, self, 0x1bc) = 0;
-
-    flag = FIELD(uint8_t, self, 0x1c4);
-    FIELD(uint8_t, self, 0x1c4) = 0;
-    if (flag == 0) {
-        FIELD(uint32_t, self, 0x1c8) = 0;
+    uint8_t owns = self->owns_stream;
+    self->owns_stream = 0;
+    if (owns == 0) {
+        self->holder = NULL;
     } else {
-        obj = FIELD(uint32_t, self, 0x1c8);
-        FIELD(uint32_t, self, 0x1c8) = 0;
-        if (obj != 0) {
-            vtbl = FIELD(uint32_t, (void *)obj, 0x00);
-            fn = FIELD(uint32_t, (void *)vtbl, 0x00);
-            CALL_THIS(fn, (void *)obj, 1);
+        MovieStream *old_holder = self->holder;
+        self->holder = NULL;
+        if (old_holder != NULL) {
+            uint32_t vtbl = *(uint32_t *)(uintptr_t)old_holder;
+            CALL_THIS(*(uint32_t *)(uintptr_t)vtbl, (void *)(uintptr_t)old_holder, 1);
         }
     }
 
-    alloc = CALL(Mem_Alloc, 8);
-    if (alloc == 0) {
-        res = 0;
-    } else {
-        res = CALL(MovieStream_Construct, (void *)alloc);
+    uint32_t alloc = CALL(Mem_Alloc, 8);
+    uint32_t stream = 0;
+    if (alloc != 0) {
+        stream = CALL(MovieStream_Construct, (MovieStream *)alloc);
     }
-    FIELD(uint32_t, self, 0x1c8) = res;
-    FIELD(uint8_t, self, 0x1c4) = 1;
+    self->holder = (MovieStream *)stream;
+    self->owns_stream = 1;
 
-    global_byte = Movie_HasDirectShow;
-    FIELD(uint8_t, self, 0x179) = global_byte;
+    FIELD(uint8_t, self, 0x179) = Movie_HasDirectShow;
 
-    obj = FIELD(uint32_t, self, 0x1c8);
-    value = FIELD(uint32_t, (void *)obj, 0x04);
+    uint32_t com = self->holder->com;
 
-    FIELD(uint32_t, self, 0x1a0) = 0;
-    FIELD(uint32_t, self, 0x198) = 0;
-    FIELD(uint32_t, self, 0x1a8) = value;
-    FIELD(uint8_t, self, 0x12d) = 0;
-    FIELD(uint8_t, self, 0x178) = 0;
-    FIELD(uint8_t, self, 0x120) = 0;
-    FIELD(uint32_t, self, 0x174) = 0;
-    FIELD(uint32_t, self, 0x190) = 0;
-    FIELD(uint32_t, self, 0x170) = 0;
-    FIELD(uint32_t, self, 0x128) = 0;
-    FIELD(uint32_t, self, 0x124) = 0;
-    FIELD(uint32_t, self, 0x180) = 0;
-    FIELD(uint32_t, self, 0x17c) = 0;
-    FIELD(uint32_t, self, 0x188) = 0;
-    FIELD(uint32_t, self, 0x184) = 0;
-    FIELD(uint8_t, self, 0x12e) = 0;
-    FIELD(uint8_t, self, 0x18c) = 0;
-    FIELD(uint8_t, self, 0x18d) = 0;
-    FIELD(uint32_t, self, 0x1a4) = 0;
-    FIELD(uint32_t, self, 0x19c) = 0;
+    self->unknown_1a0[0] = 0;
+    self->saved_time[0] = 0;
+    self->mm_stream = com;
+    self->opened = 0;
+    self->mode_byte = 0;
+    self->active = 0;
+    self->unknown_174 = 0;
+    self->volume = 0;
+    self->play_count = 0;
+    self->y = 0;
+    self->x = 0;
+    self->frame_height = 0;
+    self->frame_width = 0;
+    self->height = 0;
+    self->width = 0;
+    self->unknown_12e[0] = 0;
+    self->stretch = 0;
+    self->center = 0;
+    self->unknown_1a0[1] = 0;
+    self->saved_time[1] = 0;
 
     return self;
 }

@@ -1,48 +1,36 @@
 #include "../decomp.h"
 
-/* finalizes param2's entry into the per-layer list at self and pops the last element of that layer */
-GAME_FN(0x464be0, THISCALL, uint32_t, DeckTable_RemoveTile, (uint32_t self, uint32_t param2, int32_t param3)) {
-    uint32_t tmp_eax, tmp_ecx, tmp_edx;
-    uint32_t esi, edi, ebx_p, ebp_end;
-    uint32_t e, obj, e2;
+/* removes one tile from a row: counts its card down, closes the gap and pops the row's last slot */
+GAME_FN(0x464be0, THISCALL, uint32_t, DeckTable_RemoveTile, (uint32_t self, uint32_t tile, int32_t row)) {
+    uint32_t card = *(uint32_t *)(*(uint32_t *)(tile + 4) + 0x50);
+    CALL(DeckTable_ChangeCount, self, card, (uint32_t)row, 0xffffffffu);
 
-    tmp_eax = *(uint32_t *)(param2 + 4);
-    tmp_ecx = *(uint32_t *)(tmp_eax + 0x50);
-    CALL(DeckTable_ChangeCount, self, tmp_ecx, (uint32_t)param3, 0xffffffffu);
+    /* (row + 2) * 0x10 lands on self->rows[row] */
+    uint32_t row_vector = (((uint32_t)row + 2) << 4) + self;
+    uint32_t end = *(uint32_t *)(row_vector + 8);
 
-    edi = (((uint32_t)param3 + 2u) << 4) + self;
-    ebp_end = *(uint32_t *)(edi + 8);
-
-    if (param2 + 0x10u != ebp_end) {
-        esi = param2 + 0x1cu;
+    if (tile + 0x10u != end) {
+        uint32_t cursor = tile + 0x1cu;
         do {
-            ebx_p = esi - 0x1cu;
-            tmp_edx = *(uint32_t *)(esi - 0x1cu);
-            CALL_THIS(*(uint32_t *)(tmp_edx + 4), ebx_p);
-            tmp_eax = *(uint32_t *)(esi - 4);
-            if (tmp_eax != 0) {
-                tmp_eax = esi - 0xcu;
-                *(uint32_t *)(esi - 0x14) = tmp_eax;
-                tmp_ecx = *(uint32_t *)(esi);
-                *(uint32_t *)(esi - 0x10) = tmp_ecx;
-                tmp_edx = *(uint32_t *)(esi);
-                *(uint32_t *)(tmp_edx + 8) = ebx_p;
-                *(uint32_t *)(esi) = ebx_p;
+            uint32_t dst = cursor - 0x1cu;
+            uint32_t src = cursor - 0xcu;
+            CALL_THIS(*(uint32_t *)(*(uint32_t *)dst + 4), dst);
+            if (*(uint32_t *)(src + 8) != 0) {
+                *(uint32_t *)(dst + 8) = src;
+                *(uint32_t *)(dst + 0xc) = *(uint32_t *)(src + 0xc);
+                *(uint32_t *)(*(uint32_t *)(src + 0xc) + 8) = dst;
+                *(uint32_t *)(src + 0xc) = dst;
             }
-            tmp_eax = *(uint32_t *)(esi - 8);
-            *(uint32_t *)(esi - 0x18) = tmp_eax;
-            esi += 0x10u;
-            tmp_ecx = esi - 0xcu;
-        } while (tmp_ecx != ebp_end);
+            *(uint32_t *)(dst + 4) = *(uint32_t *)(src + 4);
+            cursor += 0x10u;
+        } while (cursor - 0xcu != end);
     }
 
-    e = *(uint32_t *)(edi + 8);
-    obj = e - 0x10u;
-    tmp_edx = *(uint32_t *)(obj);
-    CALL_THIS(*(uint32_t *)(tmp_edx), obj, 0);
+    uint32_t last = *(uint32_t *)(row_vector + 8) - 0x10u;
+    CALL_THIS(*(uint32_t *)*(uint32_t *)last, last, 0);
 
-    e2 = *(uint32_t *)(edi + 8);
-    e2 -= 0x10u;
-    *(uint32_t *)(edi + 8) = e2;
-    return e2;
+    uint32_t new_end = *(uint32_t *)(row_vector + 8);
+    new_end -= 0x10u;
+    *(uint32_t *)(row_vector + 8) = new_end;
+    return new_end;
 }

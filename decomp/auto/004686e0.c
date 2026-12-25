@@ -1,155 +1,147 @@
 #include "../decomp.h"
 
-GAME_FN(0x4686e0, THISCALL, void, DeckTable_MovePicked, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
-    uint32_t firstCount = 0;
-    uint32_t idx = FIELD(uint32_t, self, 0x204);
-    uint8_t *block = self + (idx << 4);
-    uint8_t *rec = (uint8_t *)FIELD(uint32_t, block, 0x24);
-    uint8_t *endp = (uint8_t *)FIELD(uint32_t, block, 0x28);
+/* Moves every picked card in the source row to another row as one undoable step. */
+GAME_FN(0x4686e0, THISCALL, void, DeckTable_MovePicked, (uint8_t *self, uint32_t to_row, uint32_t dragged, uint32_t dialog, uint32_t keep_pickup)) {
+    uint32_t move_count = 0;
+    uint32_t row = FIELD(uint32_t, self, 0x204);
+    uint8_t *row_base = self + (row << 4);
+    uint8_t *tile_ref = (uint8_t *)FIELD(uint32_t, row_base, 0x24);
+    uint8_t *row_end = (uint8_t *)FIELD(uint32_t, row_base, 0x28);
 
-    while (rec != endp) {
-        uint32_t obj = FIELD(uint32_t, rec, 4);
-        if (FIELD(uint32_t, (void *)obj, 0x44) != 0 ||
-            (uint32_t)DeckTable_PointedTile == obj) {
-            uint32_t card = FIELD(uint32_t, (void *)obj, 0x50);
+    while (tile_ref != row_end) {
+        uint32_t tile = FIELD(uint32_t, tile_ref, 4);
+        if (FIELD(uint32_t, (void *)tile, 0x44) != 0 || (uint32_t)DeckTable_PointedTile == tile) {
+            uint32_t card = FIELD(uint32_t, (void *)tile, 0x50);
             if (CALL(Card_GetLimit, card) == 0) {
-                CALL(WindowStack_Open, DeckEdit_Current + 0x61d4,
-                          0xa, 0x190, 0x12c);
+                CALL(WindowStack_Open, DeckEdit_Current + 0x61d4, 0xa, 0x190, 0x12c);
                 CALL(Sound_Play, 0x10000001u, 0);
-                uint32_t g = Pointer_Object;
-                FIELD(uint32_t, (void *)g, 0x108) = 0;
-                FIELD(uint8_t, (void *)g, 0x10c) = 1;
+                uint32_t pointer = Pointer_Object;
+                FIELD(uint32_t, (void *)pointer, 0x108) = 0;
+                FIELD(uint8_t, (void *)pointer, 0x10c) = 1;
             }
 
-            uint32_t arg1val = *(uint32_t *)arg1;
-            uint32_t idx2 = FIELD(uint32_t, self, 0x204);
-            uint32_t obj2 = FIELD(uint32_t, rec, 4);
-            uint32_t card2 = FIELD(uint32_t, (void *)obj2, 0x50);
-            uint32_t r = CALL(DeckTable_CanMoveCard, self, card2, idx2, arg1val);
-            if ((uint8_t)r != 0) {
-                firstCount++;
+            uint32_t dest = *(uint32_t *)to_row;
+            uint32_t from = FIELD(uint32_t, self, 0x204);
+            uint32_t picked_tile = FIELD(uint32_t, tile_ref, 4);
+            uint32_t card2 = FIELD(uint32_t, (void *)picked_tile, 0x50);
+            uint32_t can = CALL(DeckTable_CanMoveCard, self, card2, from, dest);
+            if ((uint8_t)can != 0) {
+                move_count++;
             }
         }
 
-        rec += 0x10;
-        idx = FIELD(uint32_t, self, 0x204);
-        block = self + (idx << 4);
-        endp = (uint8_t *)FIELD(uint32_t, block, 0x28);
+        tile_ref += 0x10;
+        row = FIELD(uint32_t, self, 0x204);
+        row_end = (uint8_t *)FIELD(uint32_t, self + (row << 4), 0x28);
     }
 
-    uint8_t cVar5 = (uint8_t)CALL(DeckTable_HasRoom, self, *(uint32_t *)arg1, firstCount);
-    uint8_t skipVector = (cVar5 == 0);
+    uint8_t room = (uint8_t)CALL(DeckTable_HasRoom, self, *(uint32_t *)to_row, move_count);
+    uint8_t no_room = (room == 0);
 
     if (FIELD(uint32_t, self, 0x8ec) == 1) {
-        uint32_t r640 = CALL(DeckTable_ChangeSideBalance, self, *(uint32_t *)arg1, firstCount, arg3);
-        if (r640 == 0) {
+        uint32_t opened = CALL(DeckTable_ChangeSideBalance, self, *(uint32_t *)to_row, move_count, dialog);
+        if (opened == 0) {
             return;
         }
     }
 
-    if (skipVector) {
+    if (no_room) {
         return;
     }
 
-    uint32_t idxStart = FIELD(uint32_t, self, 0x204);
-    uint32_t secondCount = 0;
+    row = FIELD(uint32_t, self, 0x204);
+    uint32_t moved = 0;
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *elem = frame + 0x10;
-    uint8_t *vec = frame + 0x18;
+    uint8_t *slot = frame + 0x10;
+    uint8_t *cards = frame + 0x18;
 
-    block = self + (idxStart << 4);
-    rec = (uint8_t *)FIELD(uint32_t, block, 0x24);
+    row_base = self + (row << 4);
+    tile_ref = (uint8_t *)FIELD(uint32_t, row_base, 0x24);
 
-    vec[0] = (uint8_t)arg4;
-    FIELD(uint32_t, vec, 4) = 0;
-    FIELD(uint32_t, vec, 8) = 0;
-    FIELD(uint32_t, vec, 12) = 0;
-    endp = (uint8_t *)FIELD(uint32_t, block, 0x28);
+    cards[0] = (uint8_t)keep_pickup;
+    FIELD(uint32_t, cards, 4) = 0;
+    FIELD(uint32_t, cards, 8) = 0;
+    FIELD(uint32_t, cards, 12) = 0;
+    row_end = (uint8_t *)FIELD(uint32_t, row_base, 0x28);
 
-    while (rec != endp) {
-        uint32_t obj = FIELD(uint32_t, rec, 4);
-        int pred = (FIELD(uint32_t, (void *)obj, 0x44) != 0 ||
-                    (uint32_t)DeckTable_PointedTile == obj);
-        uint8_t ok = 0;
+    while (tile_ref != row_end) {
+        uint32_t tile = FIELD(uint32_t, tile_ref, 4);
+        int picked = (FIELD(uint32_t, (void *)tile, 0x44) != 0 || (uint32_t)DeckTable_PointedTile == tile);
+        uint8_t can = 0;
 
-        if (pred) {
-            uint32_t idxNow = FIELD(uint32_t, self, 0x204);
-            uint32_t card = FIELD(uint32_t, (void *)obj, 0x50);
-            ok = (uint8_t)CALL(DeckTable_CanMoveCard, self, card, idxNow, *(uint32_t *)arg1);
+        if (picked) {
+            uint32_t from = FIELD(uint32_t, self, 0x204);
+            uint32_t card = FIELD(uint32_t, (void *)tile, 0x50);
+            can = (uint8_t)CALL(DeckTable_CanMoveCard, self, card, from, *(uint32_t *)to_row);
         }
 
-        if (!pred || ok == 0) {
-            rec += 0x10;
+        if (!picked || can == 0) {
+            tile_ref += 0x10;
         } else {
-            uint32_t obj2 = FIELD(uint32_t, rec, 4);
-            if (FIELD(uint32_t, (void *)obj2, 0x44) != 0) {
-                FIELD(uint32_t, (void *)obj2, 0x44) = 0;
+            uint32_t held_tile = FIELD(uint32_t, tile_ref, 4);
+            if (FIELD(uint32_t, (void *)held_tile, 0x44) != 0) {
+                FIELD(uint32_t, (void *)held_tile, 0x44) = 0;
             }
 
-            uint32_t p = CALL(Mem_Alloc, 4);
-            if (p != 0) {
-                uint32_t obj3 = FIELD(uint32_t, rec, 4);
-                *(uint32_t *)p = FIELD(uint32_t, (void *)obj3, 0x50);
-            } else {
-                p = 0;
+            uint32_t card_num = CALL(Mem_Alloc, 4);
+            if (card_num != 0) {
+                uint32_t alloc_tile = FIELD(uint32_t, tile_ref, 4);
+                *(uint32_t *)card_num = FIELD(uint32_t, (void *)alloc_tile, 0x50);
             }
 
-            FIELD(uint32_t, elem, 4) = p;
-            elem[0] = (p != 0) ? 1 : 0;
+            FIELD(uint32_t, slot, 4) = card_num;
+            slot[0] = (card_num != 0) ? 1 : 0;
 
-            uint32_t pos = FIELD(uint32_t, vec, 8);
-            CALL(Vector_InsertOwned, vec, pos, 1, elem);
+            uint32_t pos = FIELD(uint32_t, cards, 8);
+            CALL(Vector_InsertOwned, cards, pos, 1, slot);
 
-            if (elem[0] != 0) CALL(Mem_Free, FIELD(uint32_t, elem, 4));
+            if (slot[0] != 0) {
+                CALL(Mem_Free, FIELD(uint32_t, slot, 4));
+            }
 
-            uint32_t idxCall = FIELD(uint32_t, self, 0x204);
-            CALL(DeckTable_MoveTile, self, idxCall, rec, arg1, *(uint8_t *)arg2);
+            uint32_t from = FIELD(uint32_t, self, 0x204);
+            CALL(DeckTable_MoveTile, self, from, tile_ref, to_row, *(uint8_t *)dragged);
 
-            secondCount++;
+            moved++;
             if (FIELD(uint32_t, self, 0x204) == 3) {
-                rec += 0x10;
+                tile_ref += 0x10;
             }
         }
 
-        uint32_t idxBottom = FIELD(uint32_t, self, 0x204);
-        block = self + (idxBottom << 4);
-        endp = (uint8_t *)FIELD(uint32_t, block, 0x28);
+        row = FIELD(uint32_t, self, 0x204);
+        row_end = (uint8_t *)FIELD(uint32_t, self + (row << 4), 0x28);
     }
 
-    if (secondCount != 0) {
-        uint32_t oldArg1Val = *(uint32_t *)arg1;
-        uint32_t savedIdx = FIELD(uint32_t, self, 0x204);
-        uint32_t tmp[4] = {0, 0, 0, 0};
+    if (moved != 0) {
+        uint32_t dest = *(uint32_t *)to_row;
+        uint32_t from = FIELD(uint32_t, self, 0x204);
+        uint32_t undo_cards[4] = {0, 0, 0, 0};
 
-        CALL(UndoStep_MoveCards, tmp, vec);
-        CALL_FAST(AT_UndoRing_Push, self + 0x964, vec,
-                  tmp[0], tmp[1], tmp[2], tmp[3],
-                  savedIdx, oldArg1Val);
+        CALL(UndoStep_MoveCards, undo_cards, cards);
+        CALL_FAST(AT_UndoRing_Push, self + 0x964, cards,
+                  undo_cards[0], undo_cards[1], undo_cards[2], undo_cards[3],
+                  from, dest);
 
         CALL(DeckTable_LayoutRow, self, FIELD(uint32_t, self, 0x204));
-        CALL(DeckTable_LayoutRow, self, *(uint32_t *)arg1);
+        CALL(DeckTable_LayoutRow, self, *(uint32_t *)to_row);
 
-        if ((uint8_t)arg4 == 0) {
+        if ((uint8_t)keep_pickup == 0) {
             DeckTable_SelectedTile = 0;
             FIELD(uint32_t, self, 0xbf4) = 0;
             FIELD(uint8_t, self, 0x208) = 0;
         }
 
         DeckTable_TrunkChanged = 1;
-        CALL(Sound_Play, 0x1000000fu, 0);
+        CALL(Sound_Play, 0x1000000f, 0);
     }
 
-    {
-        uint8_t *begin = (uint8_t *)FIELD(uint32_t, vec, 4);
-        uint8_t *last = (uint8_t *)FIELD(uint32_t, vec, 8);
-        uint8_t *p = begin;
-        while (p != last) {
-            if (*p != 0) {
-                uint32_t q = FIELD(uint32_t, p, 4);
-                CALL(Mem_Free, q);
-            }
-            p += 8;
+    uint8_t *entry = (uint8_t *)FIELD(uint32_t, cards, 4);
+    uint8_t *cards_end = (uint8_t *)FIELD(uint32_t, cards, 8);
+    while (entry != cards_end) {
+        if (*entry != 0) {
+            CALL(Mem_Free, FIELD(uint32_t, entry, 4));
         }
-        CALL(Mem_Free, FIELD(uint32_t, vec, 4));
+        entry += 8;
     }
+    CALL(Mem_Free, FIELD(uint32_t, cards, 4));
 }

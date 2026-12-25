@@ -1,40 +1,31 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x575af0, CDECLCALL, void, Hand_SendToGrave, (uint32_t p1, uint32_t *p2, uint32_t p3)) {
-    uint32_t odd = p3 & 1;
-    uint32_t v, bit, idx, id, a2;
-
-    if (CALL(Field_CountActiveBoth, 0x453) != 0) {
-        CALL(Card_Banish, p1, p2, p3);
+/* Sends a card from the hand to the graveyard, unless Dark Magician of Chaos on the table banishes it instead */
+GAME_FN(0x575af0, CDECLCALL, void, Hand_SendToGrave, (uint32_t player, uint32_t *card, uint32_t how)) {
+    if (CALL(Field_CountActiveBoth, KIND_DARK_MAGICIAN_OF_CHAOS) != 0) {
+        CALL(Card_Banish, player, card, how);
         return;
     }
-    v = *p2;
-    bit = (v >> 12) & 1;
-    idx = (uint32_t)(uint8_t)((((v >> 24) & 0x7f) << 1) + bit);
-    a2 = (idx << 8) | ((p1 & 1) | 0x16);
-    CALL(Event_Post, 0x8e, a2, bit | 0x11c, p3);
+    uint32_t word = *card;
+    uint32_t owner = word >> 12 & 1;
+    send_message(EVENT_MOVE_CARD, SERIAL(word) << 8 | (player & 1) | PLACE_HAND * 2, owner | 0x11c, how);
 
-    id = CALL(Card_Kind, (uint32_t)(*(uint16_t *)p2 & 0xfff)) & 0xffff;
-
-    int doit = 0;
-    if (id > 0x215) {
-        if (id == 0x412 || id == 0x4da) doit = 1;
-    } else if (id == 0x215 || id == 0x1ce) {
-        if (odd != 0 && ((*p2 >> 12) & 1) == p1) doit = 1;
-    } else if (id == 0x1de) {
-        doit = 1;
+    uint32_t id = KIND(*(uint16_t *)card & 0xfff);
+    int queue = 0;
+    if (id > KIND_MINAR) {
+        queue = id == KIND_SWORD_OF_DEEP_SEATED || id == KIND_BEAST_OF_GILFER;
+    } else if (id == KIND_MINAR || id == KIND_BROWW_HUNTSMAN_OF_DARK_WORLD) {
+        queue = (how & 1) != 0 && (*card >> 12 & 1) == player;
+    } else if (id == KIND_WINGED_SAGE_FALCOS) {
+        queue = 1;
     }
-    if (doit) {
-        v = *p2;
-        uint32_t a1 = ((v & 0xfffff7c9u) << 0x13) | (v & 0xfff) | 0x3e4e0000u;
-        uint32_t b = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
-        CALL(Effect_Queue, a1, b, 0);
+    if (queue) {
+        word = *card;
+        CALL(Effect_Queue, ((word & 0xfffff7c9) << 0x13) | (word & 0xfff) | 0x3e4e0000, SERIAL(word), 0);
     }
 
-    CALL(Field_CountCoffinSeller, (*p2 >> 12) & 1, 1);
+    CALL(Field_CountCoffinSeller, *card >> 12 & 1, 1);
 
-    v = *p2;
-    uint32_t e = (((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) & 0xffff;
-    uint32_t c = Duel_Phase & 1;
-    CALL(Trigger_Post, c, 0x1f, e | ((odd != 0 ? 1u : 0u) << 16));
+    word = *card;
+    CALL(Trigger_Post, TURN_OF, 0x1f, SERIAL(word) | (how & 1) << 16);
 }

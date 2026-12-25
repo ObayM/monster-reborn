@@ -1,6 +1,8 @@
 #include "../decomp.h"
 
-/* forwards eight arguments to Wipe_RowStripsRun with reordering and inserted constants */
-GAME_FN(0x557e60, CDECLCALL, uint32_t, Wipe_RowsFromTop8, (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8)) {
-    return CALL(Wipe_RowStripsRun, p2, p1, p3, p4, p5, 1u, p6, p7, 8u, p8);
+/* Forwards eight arguments, reordered, plus constants 1 and 8, to Wipe_RowStripsRun. */
+GAME_FN(0x557e60, CDECLCALL, uint32_t, Wipe_RowsFromTop8,
+        (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+         uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
+    return CALL(Wipe_RowStripsRun, arg2, arg1, arg3, arg4, arg5, 1, arg6, arg7, 8, arg8);
 }

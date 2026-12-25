@@ -1,85 +1,57 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
 
-/* destructor: resets vtables and releases the owned buffers and shared ref in reverse order */
+/* volatile accesses, kept because the shared ref ring is read and written in a fixed order */
 static uint32_t Load32Volatile(const void *p) {
     return *(const volatile uint32_t *)p;
 }
-static void Store32Volatile(void *p, uint32_t v) {
-    *(volatile uint32_t *)p = v;
+static void Store32Volatile(void *p, uint32_t value) {
+    *(volatile uint32_t *)p = value;
 }
 
-GAME_FN(0x549630, THISCALL, void, AssetList_Destruct, (uint8_t *self)) {
-    uint8_t *ref = self + 0x4c;
-    uint32_t next_old;
+/* frees an owned array's buffer if it owns one and clears the pointer, resetting its vtable */
+static void AssetList_ClearArray(OwnedArray *array, uint32_t vtable, int is_strings) {
+    void *data = array->data;
+    array->vtbl = vtable;
+    if (data != NULL && array->owns) {
+        if (is_strings)
+            CALL(String_DeleteArray, data, 3);
+        else
+            CALL(Mem_Free, data);
+        array->owns = 0;
+    }
+    array->data = NULL;
+}
 
-    FIELD(uint32_t, self, 0x0) = ADDR(AssetList_Vtable);
+/* destructor: resets vtables and releases the owned buffers and shared ref in reverse order */
+GAME_FN(0x549630, THISCALL, void, AssetList_Destruct, (AssetList *self)) {
+    self->vtbl = ADDR(AssetList_Vtable);
     CALL(AssetList_FreeArrays, self);
 
-    FIELD(uint32_t, ref, 0x0) = ADDR(ImageRef_Vtable);
-    next_old = FIELD(uint32_t, ref, 0x8);
-    if (next_old != 0) {
-        if (next_old == (uint32_t)ref) {
-            uint32_t obj = FIELD(uint32_t, ref, 0x4);
-            if (obj != 0) {
+    SharedRef *ref = &self->tag;
+    ref->vtbl = ADDR(ImageRef_Vtable);
+    SharedRef *next = ref->next;
+    if (next != NULL) {
+        if (next == ref) {
+            void *obj = ref->obj;
+            if (obj != NULL) {
                 CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 4), obj, 1);
             }
         } else {
-            uint32_t prev_old = FIELD(uint32_t, ref, 0xc);
-            uint32_t prev_new, next_new;
-            Store32Volatile((uint8_t *)next_old + 0xc, prev_old);
-            prev_new = Load32Volatile(ref + 0xc);
-            next_new = Load32Volatile(ref + 0x8);
-            Store32Volatile((uint8_t *)prev_new + 0x8, next_new);
+            SharedRef *prev = ref->prev;
+            Store32Volatile(&next->prev, (uint32_t)prev);
+            prev = (SharedRef *)Load32Volatile(&ref->prev);
+            next = (SharedRef *)Load32Volatile(&ref->next);
+            Store32Volatile(&prev->next, (uint32_t)next);
         }
-        FIELD(uint32_t, ref, 0xc) = 0;
-        FIELD(uint32_t, ref, 0x8) = 0;
+        ref->prev = NULL;
+        ref->next = NULL;
     }
-    FIELD(uint32_t, ref, 0x4) = 0;
-    FIELD(uint32_t, ref, 0x0) = ADDR(BaseRef_Vtable);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(BaseRef_Vtable);
 
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x40);
-        FIELD(uint32_t, self, 0x3c) = ADDR(NameArray_Vtable);
-        if (p != 0 && FIELD(uint8_t, self, 0x44) != 0) {
-            CALL(String_DeleteArray, p, 3);
-            FIELD(uint8_t, self, 0x44) = 0;
-        }
-        FIELD(uint32_t, self, 0x40) = 0;
-    }
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x34);
-        FIELD(uint32_t, self, 0x30) = ADDR(EntryArray_Vtable);
-        if (p != 0 && FIELD(uint8_t, self, 0x38) != 0) {
-            CALL(Mem_Free, p);
-            FIELD(uint8_t, self, 0x38) = 0;
-        }
-        FIELD(uint32_t, self, 0x34) = 0;
-    }
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x28);
-        FIELD(uint32_t, self, 0x24) = ADDR(IntArray_Vtable);
-        if (p != 0 && FIELD(uint8_t, self, 0x2c) != 0) {
-            CALL(Mem_Free, p);
-            FIELD(uint8_t, self, 0x2c) = 0;
-        }
-        FIELD(uint32_t, self, 0x28) = 0;
-    }
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x1c);
-        FIELD(uint32_t, self, 0x18) = ADDR(IntArray_Vtable);
-        if (p != 0 && FIELD(uint8_t, self, 0x20) != 0) {
-            CALL(Mem_Free, p);
-            FIELD(uint8_t, self, 0x20) = 0;
-        }
-        FIELD(uint32_t, self, 0x1c) = 0;
-    }
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x10);
-        FIELD(uint32_t, self, 0xc) = ADDR(OwnedArray_MusicVtable);
-        if (p != 0 && FIELD(uint8_t, self, 0x14) != 0) {
-            CALL(Mem_Free, p);
-            FIELD(uint8_t, self, 0x14) = 0;
-        }
-        FIELD(uint32_t, self, 0x10) = 0;
-    }
+    AssetList_ClearArray(&self->file_names, ADDR(NameArray_Vtable), 1);
+    AssetList_ClearArray(&self->file_entries, ADDR(EntryArray_Vtable), 0);
+    AssetList_ClearArray(&self->age, ADDR(IntArray_Vtable), 0);
+    AssetList_ClearArray(&self->priority, ADDR(IntArray_Vtable), 0);
+    AssetList_ClearArray(&self->loaded, ADDR(OwnedArray_MusicVtable), 0);
 }

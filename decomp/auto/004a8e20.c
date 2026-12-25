@@ -1,40 +1,31 @@
-#include "../decomp.h"
+#include "../types/display.h"
+#include "../types/win_app.h"
 
-/* per-frame update step: clears flag 0x230, then either finishes a pending state or runs the normal update chain */
-GAME_FN(0x4a8e20, THISCALL, void, Display_Update, (uint32_t self, uint32_t arg1, uint32_t arg2)) {
-    uint32_t p;
-    FIELD(uint8_t, self, 0x230) = 0;
-    p = CALL(ThreadTable_GetApp);
-    if (FIELD(uint8_t, p, 0x80) != 0) {
+/* Draws the frame through the hook lists and presents it, or waits while the screen is lost */
+GAME_FN(0x4a8e20, THISCALL, void, Display_Update, (Display *self, int32_t *rects, uint32_t draw_hooks)) {
+    self->menu_shown = 0;
+    WinApp *app = (WinApp *)CALL(ThreadTable_GetApp);
+    if (app->busy != 0) return;
+    if (self->lost != 0) {
+        app = (WinApp *)CALL(ThreadTable_GetApp);
+        if ((uint8_t)CALL(WinApp_PumpMessages, app) == 0) return;
+        CALL(Display_RestoreIfLost, self);
+        self->lost = 0;
         return;
     }
-    if (FIELD(uint8_t, self, 0x1e0) == 0) {
-        if (CALL(Surface_GetDirectDraw, self + 0x20) == 0) {
-            return;
-        }
-        if ((arg2 & 0xff) != 0) {
-            uint32_t ebp, edi, r;
-            CALL(HookList_Draw, self + 0x1bc, self);
-            ebp = self + 0x1d4;
-            if ((CALL(HookList_IsEmpty, ebp) & 0xff) == 0) {
-                edi = self + 0x120;
-                r = CALL(Surface_GetDC, edi);
-                if (r != 0) {
-                    CALL(HookList_DrawGdi, ebp, r);
-                    CALL(Surface_ReleaseDC, edi);
-                }
+    if (CALL(Surface_GetDirectDraw, &self->primary) == 0) return;
+    if ((draw_hooks & 0xff) != 0) {
+        CALL(HookList_Draw, &self->before_dc, self);
+        if ((CALL(HookList_IsEmpty, &self->dc_painters) & 0xff) == 0) {
+            uint32_t dc = CALL(Surface_GetDC, &self->back);
+            if (dc != 0) {
+                CALL(HookList_DrawGdi, &self->dc_painters, dc);
+                CALL(Surface_ReleaseDC, &self->back);
             }
-            CALL(HookList_Draw, self + 0x1c8, self);
         }
-        CALL(Display_ApplyFade, self, FIELD(uint32_t, self, 0x1a8));
-        CALL(Display_ShowMenuBar, self);
-        CALL(Display_Present, self, arg1);
-    } else {
-        p = CALL(ThreadTable_GetApp);
-        if ((CALL(WinApp_PumpMessages, p) & 0xff) == 0) {
-            return;
-        }
-        CALL(Display_RestoreIfLost, self);
-        FIELD(uint8_t, self, 0x1e0) = 0;
+        CALL(HookList_Draw, &self->after_dc, self);
     }
+    CALL(Display_ApplyFade, self, self->fade_level);
+    CALL(Display_ShowMenuBar, self);
+    CALL(Display_Present, self, rects);
 }

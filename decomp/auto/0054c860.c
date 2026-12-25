@@ -1,37 +1,38 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
-/* repositions the interface at +0x1ac with a 10000-scaled value and returns its final status */
-static uint32_t vtbl_entry_54c860(uint32_t obj, uint32_t off) {
-    uint32_t vt = FIELD(uint32_t, (void *)(uintptr_t)obj, 0);
-    return FIELD(uint32_t, (void *)(uintptr_t)vt, off);
+/* the function at one slot of an interface's vtable */
+static uint32_t stream_slot(uint32_t iface, uint32_t slot) {
+    uint32_t vtable = FIELD(uint32_t, (void *)(uintptr_t)iface, 0);
+    return FIELD(uint32_t, (void *)(uintptr_t)vtable, slot);
 }
 
-GAME_FN(0x54c860, THISCALL, uint32_t, Movie_Seek, (uint8_t *self, int32_t arg))
+/* seeks to position * 10000 on the stream, stopping it first and returning it to its old state */
+GAME_FN(0x54c860, THISCALL, uint32_t, Movie_Seek, (Movie *self, int32_t position))
 {
-    uint32_t iface = FIELD(uint32_t, self, 0x1ac);
+    uint32_t iface = self->stream;
     uint32_t status, caps[2];
 
     if (iface == 0) {
-        return 0xffffffffu;
+        return 0xffffffff;
     }
 
-    CALL_STD(vtbl_entry_54c860(iface, 0x18), iface, &status);
+    CALL_STD(stream_slot(iface, 0x18), iface, &status);
 
-    iface = FIELD(uint32_t, self, 0x1ac);
-    CALL_STD(vtbl_entry_54c860(iface, 0x20), iface, caps);
+    iface = self->stream;
+    CALL_STD(stream_slot(iface, 0x20), iface, caps);
 
-    iface = FIELD(uint32_t, self, 0x1ac);
-    CALL_STD(vtbl_entry_54c860(iface, 0x1c), iface, 0u);
+    iface = self->stream;
+    CALL_STD(stream_slot(iface, 0x1c), iface, 0u);
 
-    iface = FIELD(uint32_t, self, 0x1ac);
-    uint32_t vt = FIELD(uint32_t, (void *)(uintptr_t)iface, 0);
+    iface = self->stream;
+    uint32_t vtable = FIELD(uint32_t, (void *)(uintptr_t)iface, 0);
 
-    uint64_t pos = GCALL_(guest_call64, CONV_STD, AT_Crt_Multiply64, arg, arg >> 31, 0x2710u, 0u);
-    CALL_STD(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x28), iface, (uint32_t)pos, (uint32_t)(pos >> 32));
+    uint64_t pos = GCALL_(guest_call64, CONV_STD, AT_Crt_Multiply64, position, position >> 31, 10000, 0);
+    CALL_STD(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x28), iface, (uint32_t)pos, (uint32_t)(pos >> 32));
 
-    iface = FIELD(uint32_t, self, 0x1ac);
-    CALL_STD(vtbl_entry_54c860(iface, 0x20), iface, self + 0x198);
+    iface = self->stream;
+    CALL_STD(stream_slot(iface, 0x20), iface, self->saved_time);
 
-    iface = FIELD(uint32_t, self, 0x1ac);
-    return CALL_STD(vtbl_entry_54c860(iface, 0x1c), iface, status);
+    iface = self->stream;
+    return CALL_STD(stream_slot(iface, 0x1c), iface, status);
 }

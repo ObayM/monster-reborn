@@ -1,67 +1,54 @@
-#include "../decomp.h"
+#include "../types/scene_stack.h"
 
-/* drains a block list, destroying embedded link nodes and releasing each block */
-GAME_FN(0x55c660, THISCALL, void, SceneStack_ClearHistory, (uint8_t *self))
+/* frees the history deque: destroys each entry's scene ref, then releases each block and the map */
+GAME_FN(0x55c660, THISCALL, void, SceneStack_ClearHistory, (SceneDeque *history))
 {
-    while (FIELD(uint32_t, self, 0x2c) != 0) {
-        uint8_t *cur = (uint8_t *)FIELD(uint32_t, self, 0x0c);
-        FIELD(uint32_t, self, 0x0c) = (uint32_t)(cur + 0x14);
-        FIELD(uint32_t, cur, 0x00) = ADDR(SceneRef_Vtable);
+    while (history->count != 0) {
+        SceneEntry *entry = history->first.at;
+        history->first.at = entry + 1;
 
-        uint32_t link = FIELD(uint32_t, cur, 0x08);
-        if (link != 0) {
-            if ((uint8_t *)link != cur) {
-                uint32_t ecx = FIELD(uint32_t, cur, 0x0c);
-                FIELD(uint32_t, (uint8_t *)link, 0x0c) = ecx;
-
-                uint32_t edx = FIELD(uint32_t, cur, 0x0c);
-                uint32_t eax = FIELD(uint32_t, cur, 0x08);
-                FIELD(uint32_t, (uint8_t *)edx, 0x08) = eax;
+        /* let go of the entry's scene: unlink it from the ring of refs, or destroy it if this was the last ref */
+        entry->scene.vtbl = ADDR(SceneRef_Vtable);
+        SharedRef *next = entry->scene.next;
+        if (next != NULL) {
+            if (next != &entry->scene) {
+                SharedRef *prev = entry->scene.prev;
+                next->prev = prev;
+                prev->next = entry->scene.next;
             } else {
-                uint32_t obj = FIELD(uint32_t, cur, 0x04);
-                if (obj != 0) {
-                    uint32_t vtbl = FIELD(uint32_t, (uint8_t *)obj, 0x00);
-                    uint32_t fn = FIELD(uint32_t, (uint8_t *)vtbl, 0x1c);
-                    CALL_THIS(fn, (void *)obj, 1);
-                }
+                void *scene = entry->scene.obj;
+                if (scene != NULL)
+                    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, scene, 0), 0x1c), scene, 1);
             }
-            FIELD(uint32_t, cur, 0x0c) = 0;
-            FIELD(uint32_t, cur, 0x08) = 0;
+            entry->scene.prev = NULL;
+            entry->scene.next = NULL;
         }
+        entry->scene.obj = NULL;
+        entry->scene.vtbl = ADDR(BaseRef_Vtable);
 
-        FIELD(uint32_t, cur, 0x04) = 0;
-        FIELD(uint32_t, cur, 0x00) = ADDR(BaseRef_Vtable);
+        history->count--;
+        if (history->count == 0 || history->first.at == history->first.block_end) {
+            SceneEntry **slot = history->first.map;
+            history->first.map = slot + 1;
+            CALL(Mem_Free, *slot);
 
-        uint32_t count = FIELD(uint32_t, self, 0x2c) - 1;
-        FIELD(uint32_t, self, 0x2c) = count;
-
-        if (count == 0 || FIELD(uint32_t, self, 0x0c) == FIELD(uint32_t, self, 0x08)) {
-            uint32_t slot = FIELD(uint32_t, self, 0x10);
-            FIELD(uint32_t, self, 0x10) = slot + 4;
-
-            uint32_t block = FIELD(uint32_t, (uint8_t *)slot, 0x00);
-            CALL(Mem_Free, block);
-
-            if (FIELD(uint32_t, self, 0x2c) == 0) {
-                FIELD(uint32_t, self, 0x04) = 0;
-                FIELD(uint32_t, self, 0x08) = 0;
-                FIELD(uint32_t, self, 0x0c) = 0;
-                FIELD(uint32_t, self, 0x10) = 0;
-                FIELD(uint32_t, self, 0x14) = 0;
-                FIELD(uint32_t, self, 0x18) = 0;
-                FIELD(uint32_t, self, 0x1c) = 0;
-                FIELD(uint32_t, self, 0x20) = 0;
-
-                uint32_t p24 = FIELD(uint32_t, self, 0x24);
-                CALL(Mem_Free, p24);
+            if (history->count == 0) {
+                history->first.block = NULL;
+                history->first.block_end = NULL;
+                history->first.at = NULL;
+                history->first.map = NULL;
+                history->last.block = NULL;
+                history->last.block_end = NULL;
+                history->last.at = NULL;
+                history->last.map = NULL;
+                CALL(Mem_Free, history->map);
             } else {
-                uint32_t nextSlot = FIELD(uint32_t, self, 0x10);
-                uint32_t nextBlock = FIELD(uint32_t, (uint8_t *)nextSlot, 0x00);
-
-                FIELD(uint32_t, self, 0x04) = nextBlock;
-                FIELD(uint32_t, self, 0x08) = nextBlock + 0xff0;
-                FIELD(uint32_t, self, 0x0c) = nextBlock;
-                FIELD(uint32_t, self, 0x10) = nextSlot;
+                SceneEntry **next_slot = history->first.map;
+                SceneEntry *block = *next_slot;
+                history->first.block = block;
+                history->first.block_end = (SceneEntry *)((uint8_t *)block + 0xff0);
+                history->first.at = block;
+                history->first.map = next_slot;
             }
         }
     }

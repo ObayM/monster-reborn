@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* The color as hex text with red and blue swapped, for HTML. */
-GAME_FN(0x41bb00, CDECLCALL, uint32_t, Color_FormatHex, (uint32_t v)) {
-    uint32_t r = (((v & 0xff) << 8) | ((v >> 8) & 0xff)) << 8;
-    r |= (v >> 16) & 0xff;
-    WIN32_CDECL(wsprintfA, 0x5f2fe4, STR(0x5eb924, "%x"), r);
+GAME_FN(0x41bb00, CDECLCALL, uint32_t, Color_FormatHex, (uint32_t color)) {
+    uint32_t rgb = (((color & 0xff) << 8) | ((color >> 8) & 0xff)) << 8;
+    rgb |= (color >> 16) & 0xff;
+    WIN32_CDECL(wsprintfA, 0x5f2fe4, STR(0x5eb924, "%x"), rgb);
     return 0x5f2fe4;
 }

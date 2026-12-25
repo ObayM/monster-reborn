@@ -1,10 +1,8 @@
 #include "../decomp.h"
 
-/* sets a one-time init flag and registers a callback */
+/* MSVC dynamic initializer: marks the tree's init guard and registers a do-nothing exit callback */
 GAME_FN(0x54ad60, CDECLCALL, uint32_t, Tree_StaticInit3, (void)) {
-    uint8_t flag = StaticInit_Guard;
-    if ((flag & 1) == 0) {
-        StaticInit_Guard = flag | 1;
-    }
+    if ((StaticInit_Guard & 1) == 0)
+        StaticInit_Guard |= 1;
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

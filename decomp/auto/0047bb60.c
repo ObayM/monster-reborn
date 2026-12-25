@@ -4,7 +4,7 @@
 GAME_FN(0x47bb60, THISCALL, uint32_t, JapaneseText_SetStyle, (uint8_t *self, uint8_t *src)) {
     uint8_t *dstVec = self - 0x390;
     uint8_t *srcVec = src + 0x28;
-    uint32_t scount, dcount;
+    uint32_t srcCount, dstCount;
 
     *(uint32_t *)(self - 0x3b4) = *(uint32_t *)(src + 0x04);
     *(uint32_t *)(self - 0x3b0) = *(uint32_t *)(src + 0x08);
@@ -17,60 +17,59 @@ GAME_FN(0x47bb60, THISCALL, uint32_t, JapaneseText_SetStyle, (uint8_t *self, uin
     *(uint32_t *)(self - 0x394) = *(uint32_t *)(src + 0x24);
 
     if (dstVec != srcVec) {
-        uint32_t sf0 = *(uint32_t *)(srcVec + 4);
-        if (sf0 == 0) {
-            scount = 0;
+        uint32_t srcFirst = *(uint32_t *)(srcVec + 4);
+        if (srcFirst == 0) {
+            srcCount = 0;
         } else {
-            scount = (uint32_t)((int32_t)(*(uint32_t *)(srcVec + 8) - sf0) >> 2);
+            srcCount = (uint32_t)((int32_t)(*(uint32_t *)(srcVec + 8) - srcFirst) >> 2);
         }
 
-        uint32_t df0 = *(uint32_t *)(dstVec + 4);
-        if (df0 == 0) {
-            dcount = 0;
+        uint32_t dstFirst = *(uint32_t *)(dstVec + 4);
+        if (dstFirst == 0) {
+            dstCount = 0;
         } else {
-            dcount = (uint32_t)((int32_t)(*(uint32_t *)(dstVec + 8) - df0) >> 2);
+            dstCount = (uint32_t)((int32_t)(*(uint32_t *)(dstVec + 8) - dstFirst) >> 2);
         }
 
-        if (scount > dcount) {
-            uint32_t sc = (uint32_t)CALL(Vector_Size, srcVec);
-            uint32_t cap = (uint32_t)CALL(Vector_Capacity, dstVec);
-            if (sc > cap) {
-                uint32_t dlast = *(uint32_t *)(dstVec + 8);
-                uint32_t dfirst = *(uint32_t *)(dstVec + 4);
-                CALL_THIS(AT_Vector8_DestroyNothing, dstVec, dfirst, dlast);
+        if (srcCount > dstCount) {
+            uint32_t srcSize = (uint32_t)CALL(Vector_Size, srcVec);
+            uint32_t room = (uint32_t)CALL(Vector_Capacity, dstVec);
+            if (srcSize > room) {
+                uint8_t *dstLast = (uint8_t *)*(uint32_t *)(dstVec + 8);
+                uint8_t *dstFirstOld = (uint8_t *)*(uint32_t *)(dstVec + 4);
+                CALL_THIS(AT_Vector8_DestroyNothing, dstVec, dstFirstOld, dstLast);
                 CALL(Mem_Free, *(uint32_t *)(dstVec + 4));
-                int32_t n = (int32_t)CALL(Vector_Size, srcVec);
-                if (n < 0) {
-                    n = 0;
+                int32_t count = (int32_t)CALL(Vector_Size, srcVec);
+                if (count < 0) {
+                    count = 0;
                 }
-                uint32_t newbuf = (uint32_t)CALL(Mem_Alloc, (uint32_t)n * 4);
-                *(uint32_t *)(dstVec + 4) = newbuf;
-                uint32_t sl = *(uint32_t *)(srcVec + 8);
-                uint32_t sf = *(uint32_t *)(srcVec + 4);
-                uint32_t end = (uint32_t)CALL_THIS(AT_Vector_CopyDwordsTo, dstVec, sf, sl, newbuf);
-                *(uint32_t *)(dstVec + 8) = end;
-                *(uint32_t *)(dstVec + 0xc) = end;
+                uint8_t *newWords = (uint8_t *)CALL(Mem_Alloc, (uint32_t)count * 4);
+                *(uint32_t *)(dstVec + 4) = (uint32_t)newWords;
+                uint8_t *srcLast = (uint8_t *)*(uint32_t *)(srcVec + 8);
+                uint8_t *srcFirst2 = (uint8_t *)*(uint32_t *)(srcVec + 4);
+                uint8_t *copied = (uint8_t *)CALL_THIS(AT_Vector_CopyDwordsTo, dstVec, srcFirst2, srcLast, newWords);
+                *(uint32_t *)(dstVec + 8) = (uint32_t)copied;
+                *(uint32_t *)(dstVec + 0xc) = (uint32_t)copied;
             } else {
-                uint32_t sf1 = *(uint32_t *)(srcVec + 4);
-                uint32_t dsz = (uint32_t)CALL(Vector_Size, dstVec);
-                uint32_t df = *(uint32_t *)(dstVec + 4);
-                uint32_t sf2 = *(uint32_t *)(srcVec + 4);
-                uint32_t mid = sf1 + dsz * 4;
-                CALL(Vector_CopyDwords, sf2, mid, df);
-                uint32_t dlast = *(uint32_t *)(dstVec + 8);
-                uint32_t slast = *(uint32_t *)(srcVec + 8);
-                CALL_THIS(AT_Vector_CopyDwordsTo, dstVec, mid, slast, dlast);
-                uint32_t sc2 = (uint32_t)CALL(Vector_Size, srcVec);
-                *(uint32_t *)(dstVec + 8) = *(uint32_t *)(dstVec + 4) + sc2 * 4;
+                uint8_t *srcFirst2 = (uint8_t *)*(uint32_t *)(srcVec + 4);
+                uint32_t dstSize = (uint32_t)CALL(Vector_Size, dstVec);
+                uint8_t *dstFirst2 = (uint8_t *)*(uint32_t *)(dstVec + 4);
+                uint8_t *mid = srcFirst2 + dstSize * 4;
+                CALL(Vector_CopyDwords, *(uint32_t *)(srcVec + 4), mid, dstFirst2);
+                uint8_t *dstLast = (uint8_t *)*(uint32_t *)(dstVec + 8);
+                uint8_t *srcLast = (uint8_t *)*(uint32_t *)(srcVec + 8);
+                CALL_THIS(AT_Vector_CopyDwordsTo, dstVec, mid, srcLast, dstLast);
+                uint32_t srcSize = (uint32_t)CALL(Vector_Size, srcVec);
+                *(uint32_t *)(dstVec + 8) = *(uint32_t *)(dstVec + 4) + srcSize * 4;
             }
         } else {
-            uint32_t sl = *(uint32_t *)(srcVec + 8);
-            uint32_t sf = *(uint32_t *)(srcVec + 4);
-            uint32_t copyend = (uint32_t)CALL(Vector_CopyDwords, sf, sl, df0);
-            uint32_t dlast = *(uint32_t *)(dstVec + 8);
-            CALL_THIS(AT_Vector8_DestroyNothing, dstVec, copyend, dlast);
-            uint32_t sc2 = (uint32_t)CALL(Vector_Size, srcVec);
-            *(uint32_t *)(dstVec + 8) = *(uint32_t *)(dstVec + 4) + sc2 * 4;
+            uint8_t *srcLast = (uint8_t *)*(uint32_t *)(srcVec + 8);
+            uint8_t *srcFirst2 = (uint8_t *)*(uint32_t *)(srcVec + 4);
+            uint8_t *copied = (uint8_t *)CALL(Vector_CopyDwords, srcFirst2, srcLast, dstFirst);
+            uint8_t *dstLast = (uint8_t *)*(uint32_t *)(dstVec + 8);
+            CALL_THIS(AT_Vector8_DestroyNothing, dstVec, copied, dstLast);
+            uint32_t srcSize = (uint32_t)CALL(Vector_Size, srcVec);
+            *(uint32_t *)(dstVec + 8) = *(uint32_t *)(dstVec + 4) + srcSize * 4;
         }
     }
 

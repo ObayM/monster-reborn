@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/label.h"
 
-/* fills a 4-dword rect/range struct from two fields at this+0x90/+0x94, with -1 meaning 10 */
-GAME_FN(0x46f970, THISCALL, void, Label_GetCellRect, (uint32_t *self, int32_t index, uint32_t *out)) {
+/* Computes the pixel rect of one cell of the label's picture; index -1 means 10. */
+GAME_FN(0x46f970, THISCALL, void, Label_GetCellRect, (Label *self, int32_t index, uint32_t *out)) {
     if (index == -1) {
         index = 10;
     }

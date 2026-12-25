@@ -1,10 +1,7 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* tail-forwards to virtual method vtable[1] of the object at this+0x214, if present */
-GAME_FN(0x5478f0, THISCALL, void, Pad_Clear, (uint8_t *self)) {
-    uint8_t *obj = *(uint8_t **)(self + 0x214);
-    if (obj != NULL) {
-        uint32_t vtbl = *(uint32_t *)obj;
-        CALL_THIS(*(uint32_t *)(vtbl + 4), obj);
-    }
+/* forwards to the impl's clear method, if there is an impl */
+GAME_FN(0x5478f0, THISCALL, void, Pad_Clear, (Pad *self)) {
+    if (self->impl != NULL)
+        VCALL(self->impl, PAD_CLEAR);
 }

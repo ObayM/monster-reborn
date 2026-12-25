@@ -1,95 +1,58 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-typedef struct LocalSharedRef_40a230 LocalSharedRef_40a230;
-struct LocalSharedRef_40a230 {
-    uint32_t vtbl; /* 0x00 */
-    uint32_t obj;  /* 0x04 */
-    uint32_t next; /* 0x08 */
-    uint32_t prev; /* 0x0c */
-};
-_Static_assert(offsetof(LocalSharedRef_40a230, vtbl) == 0x00 &&
-               offsetof(LocalSharedRef_40a230, obj) == 0x04 &&
-               offsetof(LocalSharedRef_40a230, next) == 0x08 &&
-               offsetof(LocalSharedRef_40a230, prev) == 0x0c,
-               "LocalSharedRef_40a230");
-
+/* Equips a monster: builds the lasting effect tying the two cards together and links their places. */
 GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
-    uint32_t flags = Command_State;
-    uint32_t w2 = (uint32_t)Event_Arg1;
-    uint32_t bit = w2 & 1u;
-    uint32_t hi = w2 >> 8;
+    if (STEP == 0) {
+        GO_TO_STEP(1);
 
-    if ((flags & 0x7fu) == 0u) {
-        uint32_t newFlags = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
-        Command_State = newFlags;
+        uint32_t player = Event_Arg1 & 1;
+        uint32_t place = Event_Arg1 >> 8;
+        Place *target = PLACE_OF(player, place);
+        uint32_t card_id = target->card.id;
+        uint16_t target_spot = (uint16_t)(player | (place & 0x1f) << 1 | target->face_up << 15);
+        uint16_t from_spot = (uint16_t)((Event_Arg2 & 1) | (Event_Arg2 >> 7 & 0x3e));
 
-        uint32_t idx = 0x90u * hi + 0xd44u * bit;
-        uint32_t tblDw = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx);
-        uint16_t tblW = *(uint16_t *)(uintptr_t)(ADDR(Place_Flags) + idx);
-        uint32_t uVar2 = tblDw & 0xfffu;
+        uint32_t effect = 0;
+        uint32_t memory = CALL(Mem_Alloc, 0x20);
+        if (memory != 0)
+            effect = CALL(LinkEffect_Construct, memory, card_id, &from_spot, &target_spot);
 
-        uint32_t tmp = ((uint32_t)(tblW & 0xfffeu) << 13) | (hi & 0x1fu);
-        uint16_t local18 = (uint16_t)((tmp << 1) | bit);
+        Vector *refs = (Vector *)((uint8_t *)DuelField_Instance + 0x1328);
 
-        uint32_t d4 = Event_Arg2;
-        uint16_t local14 = (uint16_t)(((d4 >> 7) & 0x3eu) | (d4 & 1u));
-
-        uint32_t pool = CALL(Mem_Alloc, 0x20u);
-        uint32_t objval = 0;
-        if (pool != 0u) {
-            objval = CALL(LinkEffect_Construct, pool, uVar2,
-                               (uint32_t)(uintptr_t)&local14,
-                               (uint32_t)(uintptr_t)&local18);
-        }
-
-        LocalSharedRef_40a230 ref;
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t vecBase = base + 0x1328u;
-
-        ref.obj = 0;
+        SharedRef ref;
+        ref.obj = NULL;
         ref.vtbl = ADDR(EffectRef_Vtable);
-        ref.prev = 0;
-        ref.next = 0;
-        (void)CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)(uintptr_t)&ref);
+        ref.prev = NULL;
+        ref.next = NULL;
+        CALL_THIS(EffectRef_Vtable[1], &ref);
 
-        if (objval != 0u) {
-            ref.obj = objval;
-            ref.prev = (uint32_t)(uintptr_t)&ref;
-            ref.next = (uint32_t)(uintptr_t)&ref;
+        if (effect != 0) {
+            ref.obj = (void *)effect;
+            ref.prev = &ref;
+            ref.next = &ref;
         }
 
-        uint32_t end = *(uint32_t *)(uintptr_t)(vecBase + 8u);
-        (void)CALL(Vector_InsertEffectRef, vecBase, end, (uint32_t)(uintptr_t)&ref);
-        (void)CALL(SharedRef_DestructEffect, (uint32_t)(uintptr_t)&ref);
+        CALL(Vector_InsertEffectRef, refs, refs->last, &ref);
+        CALL(SharedRef_DestructEffect, &ref);
         return;
     }
 
-    {
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t endAddr = base + 0x1330u;
-        uint32_t it = *(uint32_t *)(uintptr_t)(base + 0x132cu);
-        uint32_t end = *(uint32_t *)(uintptr_t)endAddr;
+    Vector *refs = (Vector *)((uint8_t *)DuelField_Instance + 0x1328);
+    SharedRef *entry = (SharedRef *)refs->first;
+    SharedRef *end = (SharedRef *)refs->last;
 
-        while (it != end) {
-            uint32_t inner = *(uint32_t *)(uintptr_t)(it + 4u);
-            uint32_t vtbl = *(uint32_t *)(uintptr_t)inner;
-            uint32_t fn = *(uint32_t *)(uintptr_t)(vtbl + 4u);
-            uint32_t r = CALL_THIS(fn, inner);
-            if ((r & 0xffu) != 0u) {
-                return;
-            }
-            end = *(uint32_t *)(uintptr_t)endAddr;
-            it += 0x10u;
-        }
-
-        uint16_t wa4 = GAME_VAR(uint16_t, ADDR(Event_Arg2));
-        uint16_t wa2 = Event_Arg1;
-        uint16_t wa6 = Event_Arg3;
-        uint32_t arg3 = (end & 0xffff0000u) | (uint32_t)wa6;
-
-        (void)CALL(Place_AddLink, (uint32_t)wa4, (uint32_t)wa2, arg3);
-
-        uint32_t cur = Command_State;
-        Command_State = cur & 0xffffbfffu;
+    while (entry != end) {
+        if (VCALL(entry->obj, 4) & 0xff)
+            return;
+        end = (SharedRef *)refs->last;
+        entry++;
     }
+
+    uint32_t spot = (uint16_t)Event_Arg2;
+    uint32_t from = Event_Arg1;
+    uint32_t link = ((uint32_t)end & 0xffff0000u) | Event_Arg3;
+    CALL(Place_AddLink, spot, from, link);
+
+    END_COMMAND();
 }

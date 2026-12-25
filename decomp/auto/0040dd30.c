@@ -1,19 +1,19 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* links a node onto the circular list whose sentinel lives at this+0x4c (detaches it if the list is empty) */
-GAME_FN(0x40dd30, THISCALL, uint32_t, ImageList_GetRef, (uint8_t *self, uint32_t *node)) {
-    uint32_t *hdr = (uint32_t *)(self + 0x4c);
-    node[0] = ADDR(ImageRef_Vtable);
-    if (hdr[2] != 0) {
-        node[2] = (uint32_t)hdr;
-        node[3] = hdr[3];
-        *(uint32_t *)(hdr[3] + 8) = (uint32_t)node;
-        hdr[3] = (uint32_t)node;
-        node[1] = hdr[1];
+/* links a node onto the circular list whose sentinel lives at this+0x4c, sharing the sentinel's object */
+GAME_FN(0x40dd30, THISCALL, uint32_t, ImageList_GetRef, (ImageList *self, SharedRef *node)) {
+    SharedRef *head = &self->ref;
+    node->vtbl = ADDR(ImageRef_Vtable);
+    if (head->next != NULL) {
+        node->next = head;
+        node->prev = head->prev;
+        head->prev->next = node;
+        head->prev = node;
+        node->obj = head->obj;
     } else {
-        node[2] = 0;
-        node[3] = 0;
-        node[1] = hdr[1];
+        node->next = NULL;
+        node->prev = NULL;
+        node->obj = head->obj;
     }
     return (uint32_t)node;
 }

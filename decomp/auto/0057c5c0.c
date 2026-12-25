@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c5c0, CDECLCALL, uint32_t, Cost_PayLife, (uint8_t *card))
-{
-    uint32_t r = CALL(Card_LifeCost, card[2] & 1, FIELD(uint16_t, card, 0));
-    CALL(Player_PayLife, card[2] & 1, r);
+/* pays what using the card costs in life points */
+GAME_FN(0x57c5c0, CDECLCALL, uint32_t, Cost_PayLife, (Effect *effect)) {
+    uint32_t cost = CALL(Card_LifeCost, effect->player, effect->id);
+    CALL(Player_PayLife, effect->player, cost);
     return 1;
 }

@@ -1,26 +1,27 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* checks whether the object in slot (param_3 [+ param_2]) of a 0x460-byte entry has field 0x14 == 0x100; upper EAX bits are preserved as in the original */
-GAME_FN(0x41cfc0, CDECLCALL, uint32_t, CardViews_IsSettled, (uint32_t idx, uint32_t kind, uint32_t slot)) {
-    uint32_t base = idx * 0x460 + Duel_CardViews;
-    uint32_t obj;
-    if (kind == 0xb) {
-        uint32_t begin = FIELD(uint32_t, base, 4);
-        if (begin == 0)
-            return base & 0xffffff00u;
-        uint32_t count = (uint32_t)((int32_t)(FIELD(uint32_t, base, 8) - begin) >> 4);
-        if (slot >= count)
-            return slot & 0xffffff00u;
-        obj = FIELD(uint32_t, begin + (slot << 4), 4);
-        if (obj == 0)
+/* whether the card view in a slot has arrived (move_progress 0x100). The upper 24 bits of the result
+ * are whatever the original left in EAX, so they are kept as the old code produced them */
+GAME_FN(0x41cfc0, CDECLCALL, uint32_t, CardViews_IsSettled, (uint32_t player, uint32_t place, uint32_t index)) {
+    SideViews *side = &((CardViews *)Duel_CardViews)->side[player];
+    CardView *view;
+    if (place == 0xb) {
+        SharedRef *cards = (SharedRef *)side->hand.first;
+        if (cards == NULL)
+            return (uint32_t)side & 0xffffff00u;
+        int32_t count = (int32_t)(side->hand.last - side->hand.first) >> 4;
+        if (index >= (uint32_t)count)
+            return index & 0xffffff00u;
+        view = (CardView *)cards[index].obj;
+        if (view == NULL)
             return 0;
     } else {
-        uint32_t i = slot + kind;
-        if ((int32_t)i >= 0x10)
-            return base & 0xffffff00u;
-        obj = FIELD(uint32_t, base + (i << 4), 0x14);
-        if (obj == 0)
+        uint32_t slot = index + place;
+        if ((int32_t)slot >= 0x10)
+            return (uint32_t)side & 0xffffff00u;
+        view = (CardView *)side->table[slot].obj;
+        if (view == NULL)
             return 0;
     }
-    return (obj & 0xffffff00u) | (FIELD(uint32_t, obj, 0x14) == 0x100 ? 1u : 0u);
+    return ((uint32_t)view & 0xffffff00u) | (view->move_progress == 0x100 ? 1u : 0u);
 }

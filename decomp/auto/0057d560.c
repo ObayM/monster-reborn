@@ -1,66 +1,51 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x57d560, CDECLCALL, uint32_t, Cost_CrushCard, (uint16_t *card)) {
-    uint32_t d = *(volatile uint8_t *)&Duel_Seats;
-    uint32_t cl = *(volatile uint8_t *)((uint8_t *)card + 2) & 1;
-
-    if ((((((d >> 1) & 3) >> (cl & 31)) & 1) != 0)) {
-        uint32_t outer = 0;
-        do {
-            uint32_t bit = *(volatile uint8_t *)((uint8_t *)card + 2) & 1;
-            uint32_t cx = bit ^ outer;
-            uint32_t inner = 0;
-            do {
-                if (CALL(Effect_IsTarget, card, cx, inner) != 0) {
-                    CALL(Place_Tribute, cx, inner);
+/* Tributes one of the effect's target monsters: the computer picks one itself, the player clicks one. */
+GAME_FN(0x57d560, CDECLCALL, uint32_t, Cost_CrushCard, (Effect *effect)) {
+    uint32_t seats = *(volatile uint8_t *)&Duel_Seats;
+    uint32_t player = FIELD(volatile uint8_t, effect, 2) & 1;
+    if (((seats >> 1) >> player) & 1) {
+        for (uint32_t other = 0; other < 2; other++) {
+            uint32_t target = (FIELD(volatile uint8_t, effect, 2) & 1) ^ other;
+            for (uint32_t place = 0; place < 5; place++) {
+                if (CALL(Effect_IsTarget, effect, target, place)) {
+                    CALL(Place_Tribute, target, place);
                     return 1;
                 }
-                inner++;
-            } while ((int32_t)inner < 5);
-            outer++;
-        } while ((int32_t)outer < 2);
+            }
+        }
         return 0;
     }
 
-    {
-        uint32_t raw = *(volatile uint32_t *)&GAME_VAR(uint32_t, ADDR(Ask_CostStep));
-        uint32_t u = (raw & 0xffff) >> 8;
-
-        if (u == 0) {
-            CALL(Dialog_SetText, 0x11);
-            raw = *(volatile uint32_t *)&GAME_VAR(uint32_t, ADDR(Ask_CostStep));
-            {
-                uint32_t eax = (raw & 0xff00) + 0x100;
-                uint32_t ecx = raw & 0xff;
-                eax ^= ecx;
-                *(volatile uint16_t *)&Ask_CostStep = (uint16_t)eax;
+    uint32_t raw = *(volatile uint32_t *)&Ask_CostStep;
+    uint32_t step = (raw & 0xffff) >> 8;
+    if (step == 0) {
+        CALL(Dialog_SetText, 0x11);
+        raw = *(volatile uint32_t *)&Ask_CostStep;
+        uint32_t high = (raw & 0xff00) + 0x100;
+        uint32_t low = raw & 0xff;
+        Ask_CostStep = (uint16_t)(high ^ low);
+        return 0;
+    }
+    if (step == 1) {
+        if (CALL(Pick_ClickedOn, 0xf000f0)) {
+            uint32_t place = *(volatile uint32_t *)&Cursor_Place;
+            uint32_t index = *(volatile uint32_t *)&Cursor_Index;
+            uint32_t owner = *(volatile uint32_t *)&Cursor_Player;
+            uint32_t spot = index + place;
+            if (CALL(Effect_IsTarget, effect, owner, spot)) {
+                if (CALL(Pick_IsConfirmed)) {
+                    CALL(Place_Tribute, owner, spot);
+                    return 1;
+                }
             }
-            return 0;
         }
-
-        if (u == 1) {
-            if (CALL(Pick_ClickedOn, 0xf000f0) != 0) {
-                uint32_t edx = *(volatile uint32_t *)&Cursor_Place;
-                uint32_t eax = *(volatile uint32_t *)&Cursor_Index;
-                uint32_t esi = *(volatile uint32_t *)&Cursor_Player;
-                uint32_t edi = eax + edx;
-                if (CALL(Effect_IsTarget, card, esi, edi) != 0) {
-                    if (CALL(Pick_IsConfirmed) != 0) {
-                        CALL(Place_Tribute, esi, edi);
-                        return 1;
-                    }
-                }
-            }
-            if ((*(volatile uint32_t *)&Input_Pressed & 0x102) != 0) {
-                raw = *(volatile uint32_t *)&GAME_VAR(uint32_t, ADDR(Ask_CostStep));
-                {
-                    uint32_t ecx = (~(raw & 0xff)) & 0xff;
-                    uint32_t edx = (raw & 0xff00) - 1;
-                    *(volatile uint16_t *)&Ask_CostStep = (uint16_t)(ecx ^ edx);
-                }
-            }
+        if ((*(volatile uint32_t *)&Input_Pressed & INPUT_CANCEL) != 0) {
+            raw = *(volatile uint32_t *)&Ask_CostStep;
+            uint32_t low = ~raw & 0xff;
+            uint32_t high = (raw & 0xff00) - 1;
+            Ask_CostStep = (uint16_t)(low ^ high);
         }
     }
-
     return 0;
 }

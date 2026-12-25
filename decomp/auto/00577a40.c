@@ -1,5 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x577a40, CDECLCALL, uint32_t, Field_ReturnToHandBy, (uint32_t p1, uint32_t p2)) {
-    return CALL(Field_SendCards, p1, p2, 0xb, 0);
+/* takes the cards of the mask back to the hand */
+GAME_FN(0x577a40, CDECLCALL, uint32_t, Field_ReturnToHandBy, (Effect *effect, uint32_t mask)) {
+    return CALL(Field_SendCards, effect, mask, PLACE_HAND, 0);
 }

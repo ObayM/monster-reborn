@@ -1,29 +1,29 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* rolls a per-slot RNG value and requests an entry of kind 0xb, storing a non-null result as pending data */
+/* picks a random hand card: it steps the 7-bit counter on and shows the card it lands on, as an entry of kind 0xb */
 GAME_FN(0x40af10, CDECLCALL, void, Command_PickRandomHandCard, (void)) {
-    uint32_t idx = ((Event_Current & 0xffff) >> 15) & 1;
-    uint16_t word = *(uint16_t *)(ADDR(Player_HandCount) + idx * 0xd44); /* 849 * 4 */
-    uint32_t low = word & 0xff;
+    uint32_t player = ((Event_Current & 0xffff) >> 15) & 1;
+    uint16_t hand_word = *(uint16_t *)(ADDR(Player_HandCount) + player * SIDE);
+    uint32_t hand_count = hand_word & 0xff;
 
-    if (low < 2) {
+    if (hand_count < 2) {
         Command_State &= 0xffffbfff;
         return;
     }
 
-    uint32_t v = Command_State;
-    if ((v & 0x7f) > 0x20) {
-        Command_State = v & 0xffffbfff;
+    uint32_t state = Command_State;
+    if ((state & 0x7f) > 0x20) {
+        Command_State = state & 0xffffbfff;
         return;
     }
 
-    uint32_t rem = ((v >> 1) & 0x3f) % low;
-    v ^= ((v + 1) ^ v) & 0x7f;
-    Command_State = v;
+    uint32_t pick = ((state >> 1) & 0x3f) % hand_count;
+    state ^= ((state + 1) ^ state) & 0x7f;
+    Command_State = state;
 
-    uint32_t r = CALL(CardViews_Get, idx, 0xb, rem);
-    if (r != 0) {
-        Cursor_CardObject = r;
+    uint32_t view = CALL(CardViews_Get, player, 0xb, pick);
+    if (view != 0) {
+        Cursor_CardObject = view;
         CardView_HoverGlow = 1;
     }
 }

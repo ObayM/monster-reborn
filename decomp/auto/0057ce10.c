@@ -1,17 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57ce10, CDECLCALL, uint32_t, Cost_TakeBackFromGrave, (uint8_t *param_1)) {
-    uint16_t word = *(uint16_t *)(param_1 + 2);
-
-    if ((word & 0x3000) != 0x2000) {
-        CALL(Place_Tribute, (uint32_t)(word & 1), (uint32_t)((word >> 1) & 0x1f));
+/* Tributes a monster on the table, or drops the mark of a card taken back from the graveyard */
+GAME_FN(0x57ce10, CDECLCALL, uint32_t, Cost_TakeBackFromGrave, (Effect *effect)) {
+    if (effect->part != 2) {
+        CALL(Place_Tribute, effect->player, effect->place);
         return 1;
     }
 
-    {
-        uint32_t card_id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param_1);
-        uint32_t selector = (uint32_t)(*(uint8_t *)(param_1 + 2) & 1);
-        CALL(Player_DropMark, selector, card_id & 0xffff, 0);
-    }
+    uint16_t kind = (uint16_t)CALL(Card_Kind, effect->id);
+    CALL(Player_DropMark, effect->player, kind, 0);
     return 1;
 }

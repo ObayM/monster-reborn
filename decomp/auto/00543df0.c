@@ -1,47 +1,47 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* shared-ref destructor: releases the object on a circular list, freeing its string buffer when last owner */
-GAME_FN(0x543df0, THISCALL, void, SharedRef_DestructArchive, (uint32_t *self)) {
-    uint32_t *next = (uint32_t *)self[2];
-    self[0] = ADDR(ArchiveRef_Vtable);
+/* destructor of a shared Archive ref: unlinks from the ring, destroys and frees the archive when it was the last owner */
+GAME_FN(0x543df0, THISCALL, void, SharedRef_DestructArchive, (SharedRef *self)) {
+    SharedRef *next = self->next;
+    self->vtbl = ADDR(ArchiveRef_Vtable);
     if (next == NULL) {
-        self[1] = 0;
-        self[0] = ADDR(BaseRef_Vtable);
+        self->obj = NULL;
+        self->vtbl = ADDR(BaseRef_Vtable);
         return;
     }
     if (next == self) {
-        uint8_t *obj = (uint8_t *)self[1];
-        if (obj != NULL) {
-            uint32_t buf;
-            FIELD(uint32_t, obj, 0x14) = ADDR(OwnedArray_ArchiveEntryVtable);
-            buf = FIELD(uint32_t, obj, 0x18);
-            if (buf != 0 && FIELD(uint8_t, obj, 0x1c) != 0) {
-                CALL(Mem_Free, buf);
-                FIELD(uint8_t, obj, 0x1c) = 0;
+        Archive *archive = (Archive *)self->obj;
+        if (archive != NULL) {
+            void *data;
+            archive->entries.vtbl = ADDR(OwnedArray_ArchiveEntryVtable);
+            data = archive->entries.data;
+            if (data != NULL && archive->entries.owns != 0) {
+                CALL(Mem_Free, data);
+                archive->entries.owns = 0;
             }
-            FIELD(uint32_t, obj, 0x18) = 0;
+            archive->entries.data = NULL;
             {
-                uint8_t *p = (uint8_t *)FIELD(uint32_t, obj, 0x4);
-                if (p != NULL) {
-                    uint8_t c = p[-1];
-                    if (c == 0 || c == 0xff) {
-                        CALL(Mem_Free, p - 1);
+                uint8_t *text = (uint8_t *)archive->path.text;
+                if (text != NULL) {
+                    uint8_t users = text[-1];
+                    if (users == 0 || users == 0xff) {
+                        CALL(Mem_Free, text - 1);
                     } else {
-                        p[-1] = (uint8_t)(c - 1);
+                        text[-1] = (uint8_t)(users - 1);
                     }
                 }
             }
-            FIELD(uint32_t, obj, 0x4) = 0;
-            FIELD(uint32_t, obj, 0x8) = 0;
-            FIELD(uint32_t, obj, 0xc) = 0;
-            CALL(Mem_Free, obj);
+            archive->path.text = NULL;
+            archive->path.length = 0;
+            archive->path.room = 0;
+            CALL(Mem_Free, archive);
         }
     } else {
-        next[3] = self[3];
-        FIELD(uint32_t, self[3], 8) = self[2];
+        next->prev = self->prev;
+        self->prev->next = self->next;
     }
-    self[3] = 0;
-    self[2] = 0;
-    self[1] = 0;
-    self[0] = ADDR(BaseRef_Vtable);
+    self->prev = NULL;
+    self->next = NULL;
+    self->obj = NULL;
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

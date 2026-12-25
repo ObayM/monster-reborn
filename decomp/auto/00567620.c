@@ -1,51 +1,79 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x567620, CDECLCALL, uint32_t, Card_HasFlipEffect, (uint32_t card, int32_t param_2)) {
-    uint32_t id = CALL(Card_Kind, card) & 0xffff;
+/* whether this monster has an effect that triggers when it is flipped face up */
+GAME_FN(0x567620, CDECLCALL, uint32_t, Card_HasFlipEffect, (uint32_t card, int32_t option)) {
+    uint16_t kind = (uint16_t)CALL(Card_Kind, card);
 
-    if (id > 0x262) {
-        if (id > 0x4e8) {
-            switch (id) {
-            case 0x51b: case 0x532: case 0x539: case 0x53a:
-            case 0x59b: case 0x59c: case 0x5e8: case 0x5f1: case 0x5f4:
+    if (kind > KIND_HIROS_SHADOW_SCOUT) {
+        if (kind > KIND_RIGRAS_LEEVER) {
+            switch (kind) {
+            case KIND_GRAVEKEEPERS_SPY:
+            case KIND_BITE_SHOES:
+            case KIND_BROTHERHOOD_OF_THE_FIRE_FIST_BEAR:
+            case KIND_4_STARRED_LADYBUG_OF_DOOM:
+            case KIND_LADY_ASSAILANT_OF_FLAMES:
+            case KIND_FIRE_SORCERER:
+            case KIND_SUMMONER_OF_ILLUSIONS:
+            case KIND_TORNADO_BIRD:
+            case KIND_WROUGHTWEILER:
                 return 1;
             default:
                 return 0;
             }
         }
-        if (id >= 0x4e6) return 1;
-        if (id <= 0x418) {
-            if (id == 0x418) return 1;
-            switch (id) {
-            case 0x280:
-                return param_2 != 1;
-            case 0x2d9: case 0x2db: case 0x2fa:
+        if (kind >= KIND_SLATE_WARRIOR)     /* 0x4e6 to 0x4e8, 0x4e7 has no kind name */
+            return 1;
+        if (kind <= KIND_THE_STERN_MYSTIC) {
+            if (kind == KIND_THE_STERN_MYSTIC)
+                return 1;
+            switch (kind) {
+            case KIND_MUTANT_MINDMASTER:
+                return option != 1;
+            case KIND_DARK_EYES_ILLUSIONIST:
+            case KIND_JIGEN_BAKUDAN:
+            case KIND_PARASITE_PARACIDE:
                 return 1;
             default:
                 return 0;
             }
         }
-        if (id == 0x452 || id == 0x45c || id == 0x48b) return 1;
+        if (kind == KIND_CYBER_JAR || kind == KIND_SPEAR_CRETIN || kind == KIND_MORPHING_JAR_2)
+            return 1;
         return 0;
     }
-    if (id == 0x262) return 1;
-    if (id > 0x1d4) {
-        switch (id) {
-        case 0x1e9: case 0x1f4: case 0x21b: case 0x21c: case 0x231:
-        case 0x246: case 0x249: case 0x24e: case 0x259:
+    if (kind == KIND_HIROS_SHADOW_SCOUT)
+        return 1;
+    if (kind > KIND_BROTHERHOOD_OF_THE_FIRE_FIST_GORILLA) {
+        switch (kind) {
+        case KIND_NEEDLE_BALL:
+        case KIND_OLD_VINDICTIVE_MAGICIAN:
+        case KIND_SKELENGEL:
+        case KIND_EVILSWARM_HRAESVELG:
+        case KIND_NEEDLE_WORM:
+        case KIND_WEATHER_REPORT:
+        case KIND_TIGER_DRAGON:
+        case KIND_MORPHING_JAR:
+        case KIND_PENGUIN_SOLDIER:
             return 1;
         default:
             return 0;
         }
     }
-    if (id == 0x1d4) return 1;
-    if (id > 0xdf) {
-        if (id == 0x109 || id == 0x1ab || id == 0x1cd) return 1;
+    if (kind == KIND_BROTHERHOOD_OF_THE_FIRE_FIST_GORILLA)
+        return 1;
+    if (kind > KIND_TRAP_MASTER) {
+        if (kind == KIND_BOWGANIAN || kind == KIND_MAGICIAN_OF_FAITH || kind == KIND_THE_IMMORTAL_OF_THUNDER)
+            return 1;
         return 0;
     }
-    if (id == 0xdf) return 1;
-    switch (id) {
-    case 0x27: case 0x52: case 0x53: case 0x65: case 0xaa:
+    if (kind == KIND_TRAP_MASTER)
+        return 1;
+    switch (kind) {
+    case KIND_DRAGON_PIPER:
+    case KIND_CASTLE_OF_DARK_ILLUSIONS:
+    case KIND_TOY_MAGICIAN:
+    case KIND_MASK_OF_DARKNESS:
+    case KIND_BIG_EYE:
         return 1;
     default:
         return 0;

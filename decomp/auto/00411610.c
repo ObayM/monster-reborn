@@ -12,43 +12,43 @@ _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && of
 /* assigns a by-value ref node from the argument area into this+0x70, then releases the temporary node */
 GAME_FN(0x411610, THISCALL, void, Stage_SetScript, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     /* the four arguments are the source node */
-    RefNode *s = (RefNode *)STACK_ARGS(uint32_t, 0);
+    RefNode *from = (RefNode *)STACK_ARGS(uint32_t, 0);
     RefNode *dst = (RefNode *)(uintptr_t)(self + 0x70);
     uint32_t obj;
-    uint32_t nxt;
+    uint32_t next;
 
-    if (dst != s) {
+    if (dst != from) {
         CALL_THIS(((uint32_t *)(uintptr_t)dst->vtbl)[1], dst);
-        nxt = s->next;
-        if (nxt != 0) {
-            dst->next = (uint32_t)(uintptr_t)s;
+        next = from->next;
+        if (next != 0) {
+            dst->next = (uint32_t)(uintptr_t)from;
             {
-                uint32_t p = s->prev;
-                dst->prev = p;
-                ((RefNode *)(uintptr_t)p)->next = (uint32_t)(uintptr_t)dst;
+                uint32_t prev = from->prev;
+                dst->prev = prev;
+                ((RefNode *)(uintptr_t)prev)->next = (uint32_t)(uintptr_t)dst;
             }
-            nxt = s->next;
-            s->prev = (uint32_t)(uintptr_t)dst;
+            next = from->next;
+            from->prev = (uint32_t)(uintptr_t)dst;
         }
-        obj = s->obj;
+        obj = from->obj;
         dst->obj = obj;
     } else {
-        obj = s->obj;
-        nxt = s->next;
+        obj = from->obj;
+        next = from->next;
     }
 
-    s->vtbl = ADDR(SceneStackRef_Vtable);
+    from->vtbl = ADDR(SceneStackRef_Vtable);
 
-    if (nxt == 0) {
+    if (next == 0) {
         return;
     }
 
-    if (nxt != (uint32_t)(uintptr_t)s) {
-        RefNode *n = (RefNode *)(uintptr_t)nxt;
+    if (next != (uint32_t)(uintptr_t)from) {
+        RefNode *n = (RefNode *)(uintptr_t)next;
         /* aligned(1): the links are re-read even if the first store clips them */
         typedef uint32_t __attribute__((may_alias, aligned(1))) link_t;
-        FIELD(link_t, n, 0xc) = FIELD(link_t, s, 0xc);
-        FIELD(link_t, FIELD(link_t, s, 0xc), 0x8) = FIELD(link_t, s, 0x8);
+        FIELD(link_t, n, 0xc) = FIELD(link_t, from, 0xc);
+        FIELD(link_t, FIELD(link_t, from, 0xc), 0x8) = FIELD(link_t, from, 0x8);
         return;
     }
 
@@ -57,25 +57,26 @@ GAME_FN(0x411610, THISCALL, void, Stage_SetScript, (uint32_t self, uint32_t a1, 
     }
 
     {
-        uint32_t edi = obj;
-        uint32_t p30 = edi + 0x30;
-        uint32_t p1c;
-        uint32_t p4;
+        /* the node was the only holder: tear down the scene it points at */
+        uint32_t scene = obj;
+        uint32_t queue = scene + 0x30;
+        uint32_t scene_ref;
+        uint32_t factory_ref;
 
-        while (*(uint32_t *)(uintptr_t)(p30 + 0x2c) != 0) {
-            CALL(Deque_PopFront, p30);
+        while (*(uint32_t *)(uintptr_t)(queue + 0x2c) != 0) {
+            CALL(Deque_PopFront, queue);
         }
 
-        p1c = edi + 0x1c;
-        *(uint32_t *)(uintptr_t)p1c = ADDR(SceneRef_Vtable);
-        CALL(SharedRef_ReleaseScene, p1c);
-        *(uint32_t *)(uintptr_t)p1c = ADDR(BaseRef_Vtable);
+        scene_ref = scene + 0x1c;
+        *(uint32_t *)(uintptr_t)scene_ref = ADDR(SceneRef_Vtable);
+        CALL(SharedRef_ReleaseScene, scene_ref);
+        *(uint32_t *)(uintptr_t)scene_ref = ADDR(BaseRef_Vtable);
 
-        p4 = edi + 4;
-        *(uint32_t *)(uintptr_t)p4 = ADDR(SceneFactoryRef_Vtable);
-        CALL(SurfaceFactoryRef_Release, p4);
-        *(uint32_t *)(uintptr_t)p4 = ADDR(BaseRef_Vtable);
+        factory_ref = scene + 4;
+        *(uint32_t *)(uintptr_t)factory_ref = ADDR(SceneFactoryRef_Vtable);
+        CALL(SurfaceFactoryRef_Release, factory_ref);
+        *(uint32_t *)(uintptr_t)factory_ref = ADDR(BaseRef_Vtable);
 
-        CALL(Mem_Free, edi);
+        CALL(Mem_Free, scene);
     }
 }

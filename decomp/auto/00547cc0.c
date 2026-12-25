@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* stores a value at offset 0x224, then reinitializes related state */
-GAME_FN(0x547cc0, THISCALL, uint32_t, Joystick_SetDevice, (uint8_t *self, uint32_t value)) {
-    FIELD(uint32_t, self, 0x224) = value;
+/* stores the device number, then reinitializes the pad */
+GAME_FN(0x547cc0, THISCALL, uint32_t, Joystick_SetDevice, (Joystick *self, uint32_t device)) {
+    self->device = device;
     CALL(Duel_CanViewAll);
     return CALL(Joystick_Init, self);
 }

@@ -1,14 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f9b0, CDECLCALL, uint32_t, CanUse_SkullArchfiend, (const uint8_t *param))
-{
-    uint32_t sel = param[2] & 1u;
-    uint16_t value = *(const uint16_t *)((const uint8_t *)ADDR(Player_LifePoints) + sel * 0xd44u);
+/* costs 500 life points and a free monster zone on the other side */
+GAME_FN(0x57f9b0, CDECLCALL, uint32_t, CanUse_SkullArchfiend, (Effect *effect)) {
+    uint32_t player = effect->player;
 
-    if (value <= 0x1f4u) {
+    if (PLAYER_OF(player)->life <= 500) {
         return 0;
     }
-
-    uint32_t count = CALL(Field_CountFreeZones, 1u - sel);
-    return (count != 0) ? 1u : 0u;
+    return CALL(Field_CountFreeZones, 1 - player) != 0;
 }

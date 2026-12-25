@@ -1,26 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b1f0, CDECLCALL, uint32_t, Target_OpponentsFaceUp, (void *param_1, uint32_t param_2)) {
-    uint32_t idx = (param_2 >> 8) & 0xff;
-    uint32_t side = param_2 & 0xff;
-    uint32_t off;
-    uint32_t result;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
+/* a targetable face up monster on the other side */
+GAME_FN(0x57b1f0, CDECLCALL, uint32_t, Target_OpponentsFaceUp, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = (spot >> 8) & 0xff;
 
-    if (idx >= 5)
-        return 0;
+    if (place >= 5) return 0;
+    if (effect->player == player) return 0;
 
-    if ((*((uint8_t *)param_1 + 2) & 1) == side)
-        return 0;
+    Place *card_place = PLACE_OF(player, place);
+    if (card_place->card.id == 0) return 0;
+    if (!CALL(Place_CanBeTargeted, player, place)) return 0;
 
-    off = (side & 1) * 0x351 * 4 + idx * 0x90;
-
-    if ((*(uint32_t *)(base + off) & 0xfff) == 0)
-        return 0;
-
-    result = CALL(Place_CanBeTargeted, side, idx);
-    if (result == 0)
-        return 0;
-
-    return ((*(uint8_t *)(base + off + 6) >> 1) & 1);
+    return card_place->face_up;
 }

@@ -1,31 +1,25 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57bbf0, CDECLCALL, uint32_t, Target_MagicalHats, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 0xff;
-    uint32_t idx = (param_2 >> 8) & 0xff;
-    uint32_t bit = side & 1;
+/* Magical Hats hides a spell or trap of the field in a monster row, tokens can't be hidden */
+GAME_FN(0x57bbf0, CDECLCALL, uint32_t, Target_MagicalHats, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = spot >> 8 & 0xff;
+    uint32_t kind = PLACE_OF(player, place)->card.id;
 
-    uint32_t value = *(uint16_t *)(ADDR(Place_Card) + idx * 144 + bit * 3396);
-    value &= 0xfff;
-
-    if (CALL(Place_CanBeTargeted, side, idx) == 0)
+    if (CALL(Place_CanBeTargeted, player, place) == 0)
+        return 0;
+    if (player != effect->player)
+        return 0;
+    if (place >= 5)
+        return 0;
+    if (kind == 0)
         return 0;
 
-    if (side != (*(uint8_t *)(param_1 + 2) & 1))
-        return 0;
-
-    if (!(idx < 5))
-        return 0;
-
-    if (value == 0)
-        return 0;
-
-    uint32_t id = (uint16_t)CALL(Card_Kind, value);
-    if (id >= 0x780) {
-        id = (uint16_t)CALL(Card_Kind, value);
-        if (id <= 0x783)
+    uint32_t card = (uint16_t)CALL(Card_Kind, kind);
+    if (card >= 0x780 /* KIND_INSECT_MONSTER_TOKEN */) {
+        card = (uint16_t)CALL(Card_Kind, kind);
+        if (card <= 0x783 /* KIND_SLIME_TOKEN */)
             return 0;
     }
-
     return 1;
 }

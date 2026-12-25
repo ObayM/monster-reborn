@@ -1,30 +1,16 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
-/* Stops a playing sound so the next tick starts it again. */
-GAME_FN(0x55ec70, THISCALL, uint32_t, Sound_Restart, (uint32_t *self)) {
-    uint32_t raw = FIELD(uint32_t, self, 0x18);
-    int32_t counter = (int32_t)raw;
-    uint32_t delta;
+/* counts a pending delay toward zero and, once it runs out while the buffer plays, stops it */
+GAME_FN(0x55ec70, THISCALL, uint32_t, Sound_Restart, (Sound *self)) {
+    int32_t delay = self->delay;
+    self->delay = delay + (delay > 0 ? 1 : delay < 0 ? -1 : 0);
 
-    if (counter > 0) {
-        delta = 1;
-    } else if (counter < 0) {
-        delta = 0xffffffffu;
-    } else {
-        delta = 0;
-    }
-    FIELD(uint32_t, self, 0x18) = raw + delta;
-
-    if ((CALL_THIS(FIELD(uint32_t, (uint32_t *)FIELD(uint32_t, self, 0x0), 0x1c), self) & 0xff) == 0) {
+    if ((VCALL(self, SOUND_IS_PLAYING) & 0xff) == 0)
         return 0;
-    }
 
-    FIELD(uint32_t, self, 0x18) = 1;
+    self->delay = 1;
 
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x4);
-        uint32_t q = FIELD(uint32_t, (uint32_t *)p, 0x0);
-        uint32_t fn = FIELD(uint32_t, (uint32_t *)q, 0x48);
-        return CALL_THIS(fn, q, p);
-    }
+    uint32_t buffer = self->buffer;
+    uint32_t vtbl = *(uint32_t *)buffer;
+    return CALL_THIS(FIELD(uint32_t, vtbl, 0x48), vtbl, buffer);
 }

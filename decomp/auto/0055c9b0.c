@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/scene_stack.h"
 
-/* passes the argument on to the object at 0x20 */
-GAME_FN(0x55c9b0, THISCALL, uint32_t, SceneStack_ForwardSlot4, (uint8_t *self, uint32_t a))
+/* forwards the argument to the current scene object */
+GAME_FN(0x55c9b0, THISCALL, uint32_t, SceneStack_ForwardSlot4, (SceneStack *self, uint32_t argument))
 {
-    uint32_t *obj = FIELD(uint32_t *, self, 0x20);
-    if (obj) CALL_THIS(FIELD(uint32_t, *obj, 4), obj, a);
+    uint32_t *scene = (uint32_t *)(uintptr_t)self->current.scene.obj;
+    if (scene) VCALL(scene, 4, argument);
     return 0;
 }

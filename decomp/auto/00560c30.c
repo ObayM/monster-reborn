@@ -1,62 +1,52 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct LocalStr_560c30 {
-    uint8_t ch;       /* 0x00 */
-    uint8_t *ptr;     /* 0x04 */
-    uint32_t len;     /* 0x08 */
-    uint32_t cap;     /* 0x0c */
-} LocalStr_560c30;
-_Static_assert(offsetof(LocalStr_560c30, ptr) == 4 && offsetof(LocalStr_560c30, len) == 8 && offsetof(LocalStr_560c30, cap) == 0xc, "LocalStr_560c30");
+/* builds a string that is the given character followed by the text of src */
+GAME_FN(0x560c30, CDECLCALL, String *, String_Prepend, (String *out, uint32_t ch, String *src)) {
+    String copy;
+    copy.alloc = (uint8_t)ch;
+    copy.text = NULL;
+    copy.length = 0;
+    copy.room = 0;
+    CALL(String_AssignFill, &copy, 1, ch);
 
-GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, String_Prepend, (LocalStr_560c30 *out, uint32_t arg2, uint8_t *src)) {
-    LocalStr_560c30 tmp;
-    uint32_t n, newlen;
-    tmp.ch = (uint8_t)arg2;
-    tmp.ptr = 0;
-    tmp.len = 0;
-    tmp.cap = 0;
-    CALL(String_AssignFill, &tmp, 1, arg2);
-    n = 0xffffffff;
-    if (FIELD(uint32_t, src, 8) < 0xffffffffu) {
-        n = FIELD(uint32_t, src, 8);
+    uint32_t count = 0xffffffff;
+    if (src->length < 0xffffffffu) {
+        count = src->length;
     }
-    if (!((0xffffffffu - tmp.len) > n)) {
+    if (0xffffffffu - copy.length <= count) {
         CALL(String_ThrowLengthError);
     }
-    if (n != 0) {
-        newlen = tmp.len + n;
-        if ((uint8_t)CALL(String_Reserve, &tmp, newlen, 0) != 0) {
-            const uint8_t *s = FIELD(uint8_t *, src, 4);
-            uint8_t *d;
+    if (count != 0) {
+        uint32_t newLen = copy.length + count;
+        if ((uint8_t)CALL(String_Reserve, &copy, newLen, 0) != 0) {
+            const uint8_t *from = (const uint8_t *)String_Text(src);
+            uint8_t *to = copy.text + copy.length;
             uint32_t i;
-            if (s == 0) {
-                s = (const uint8_t *)ADDR(String_Empty);
+            for (i = count >> 2; i != 0; i--) {
+                *(uint32_t *)to = *(const uint32_t *)from;
+                from += 4;
+                to += 4;
             }
-            d = tmp.ptr + tmp.len;
-            for (i = n >> 2; i != 0; i--) {
-                *(uint32_t *)d = *(const uint32_t *)s;
-                s += 4;
-                d += 4;
+            for (i = count & 3; i != 0; i--) {
+                *to++ = *from++;
             }
-            for (i = n & 3; i != 0; i--) {
-                *d++ = *s++;
-            }
-            tmp.len = newlen;
-            tmp.ptr[newlen] = 0;
+            copy.length = newLen;
+            copy.text[newLen] = 0;
         }
     }
-    out->ch = tmp.ch;
-    out->ptr = 0;
-    out->len = 0;
-    out->cap = 0;
-    CALL(String_AssignSub, out, &tmp, 0, String_NoPosition);
-    if (tmp.ptr != 0) {
-        uint8_t c = tmp.ptr[-1];
-        if (c != 0 && c != 0xff) {
-            tmp.ptr[-1] = (uint8_t)(c - 1);
+
+    out->alloc = copy.alloc;
+    out->text = NULL;
+    out->length = 0;
+    out->room = 0;
+    CALL(String_AssignSub, out, &copy, 0, String_NoPosition);
+    if (copy.text != NULL) {
+        uint8_t users = copy.text[-1];
+        if (users != 0 && users != 0xff) {
+            copy.text[-1] = (uint8_t)(users - 1);
             return out;
         }
-        CALL(Mem_Free, tmp.ptr - 1);
+        CALL(Mem_Free, copy.text - 1);
     }
     return out;
 }

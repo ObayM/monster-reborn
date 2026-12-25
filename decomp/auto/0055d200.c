@@ -1,28 +1,22 @@
-#include "../decomp.h"
+#include "../types/scene_stack.h"
 
-/* allocates a new buffer, copies a stored vector into it at an offset, and replaces the old buffer */
-GAME_FN(0x55d200, THISCALL, uint32_t, Deque_GrowMap, (void *self, uint32_t param))
+/* Grows a deque's block map: allocates a bigger one, copies the block pointers the cursors
+ * still span, and returns the middle slot for the caller to fill with a fresh block */
+GAME_FN(0x55d200, THISCALL, uint32_t, Deque_GrowMap, (SceneDeque *self, uint32_t map_size))
 {
-    uint32_t size = param * 4;
-    if ((int32_t)size < 0) {
-        size = 0;
-    }
-    uint32_t base = CALL(Mem_Alloc, size);
-    uint32_t result = base + ((param >> 2) << 2);
+    uint32_t bytes = map_size * 4;
+    if ((int32_t)bytes < 0)
+        bytes = 0;
+    SceneEntry **map = (SceneEntry **)CALL(Mem_Alloc, bytes);
+    SceneEntry **middle = map + (map_size >> 2);
 
-    uint32_t src = FIELD(uint32_t, self, 0x10);
-    uint32_t end = FIELD(uint32_t, self, 0x20) + 4;
-    uint32_t dst = result;
+    SceneEntry **src = self->first.map;
+    SceneEntry **end = self->last.map + 1;
+    for (SceneEntry **dst = middle; src != end; src++, dst++)
+        *dst = *src;
 
-    while (src != end) {
-        FIELD(uint32_t, dst, 0) = FIELD(uint32_t, src, 0);
-        src += 4;
-        dst += 4;
-    }
-
-    CALL(Mem_Free, FIELD(uint32_t, self, 0x24));
-    FIELD(uint32_t, self, 0x24) = base;
-    FIELD(uint32_t, self, 0x28) = param;
-
-    return result;
+    CALL(Mem_Free, self->map);
+    self->map = map;
+    self->map_size = map_size;
+    return (uint32_t)middle;
 }

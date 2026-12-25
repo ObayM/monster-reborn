@@ -1,22 +1,29 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57a570, CDECLCALL, uint32_t, Target_StopDefense, (uint8_t *param_1, uint32_t param_2)) {
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
-    uint32_t idx = (param_2 >> 8) & 0xff;
-    uint32_t side = param_2 & 0xff;
-    uint32_t off;
-    uint32_t r;
-    uint32_t b;
+/* whether Stop Defense can target that monster of the other player */
+GAME_FN(0x57a570, CDECLCALL, uint32_t, Target_StopDefense, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot;
+    uint32_t targeted;
 
-    if ((int32_t)idx >= 5) return 0;
-    if (side == (uint32_t)(param_1[2] & 1)) return 0;
-    off = idx * 0x90u + (side & 1u) * 0xd44u;
-    if ((FIELD(uint32_t, base, off) & 0xfffu) == 0) return 0;
-    r = CALL(Place_CanBeTargeted, side, idx);
-    if (r == 0) return 0;
-    b = CALL(Card_Type, (r & 0xffff0000u) | (uint32_t)(*(uint16_t *)param_1));
-    if ((b & 0xffffu) == 0x16u) {
-        if (CALL(Monster_IgnoresSpells, side, idx) != 0) return 0;
+    if (place >= 5) {
+        return 0;
     }
-    return (uint32_t)(FIELD(uint8_t, base, off + 6u) & 1u);
+    if (player == effect->player) {
+        return 0;
+    }
+    spot = PLACE_OF(player, place);
+    if (spot->card.id == 0) {
+        return 0;
+    }
+    targeted = CALL(Place_CanBeTargeted, player, place);
+    if (targeted == 0) {
+        return 0;
+    }
+    if ((CALL(Card_Type, (targeted & 0xffff0000) | effect->id) & 0xffff) == TYPE_SPELL
+            && CALL(Monster_IgnoresSpells, player, place) != 0) {
+        return 0;
+    }
+    return spot->defense;
 }

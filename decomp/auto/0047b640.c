@@ -1,18 +1,16 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
-/* initializes an object with a vtable and an allocated 0x44c-byte member object */
-GAME_FN(0x47b640, STDCALL, uint32_t, TextLayoutFactory_CreateBox, (uint32_t *param_1)) {
-    uint32_t obj = (uint32_t)CALL(Mem_Alloc, 0x44c);
-    if (obj != 0) {
-        CALL(TextLayout_Construct, (void *)obj);
-        CALL(Surface_Construct, (void *)(obj + 0x3cc));
-        FIELD(uint32_t, (void *)obj, 0x0) = ADDR(TextBox_Vtable);
-    } else {
-        obj = 0;
+/* creates a text box and hands it out as a shared reference that owns it */
+GAME_FN(0x47b640, STDCALL, uint32_t, TextLayoutFactory_CreateBox, (SharedRef *ref)) {
+    TextBox *box = (TextBox *)CALL(Mem_Alloc, sizeof(TextBox));
+    if (box) {
+        CALL(TextLayout_Construct, &box->layout);
+        CALL(Surface_Construct, &box->surface);
+        box->layout.vtbl = ADDR(TextBox_Vtable);
     }
-    FIELD(uint32_t, param_1, 0x4) = obj;
-    FIELD(uint32_t, param_1, 0x0) = ADDR(SharedRef_TextLayoutVtable);
-    FIELD(uint32_t, param_1, 0xc) = (uint32_t)param_1;
-    FIELD(uint32_t, param_1, 0x8) = (uint32_t)param_1;
-    return (uint32_t)param_1;
+    ref->obj = box;
+    ref->vtbl = ADDR(SharedRef_TextLayoutVtable);
+    ref->prev = ref;
+    ref->next = ref;
+    return (uint32_t)ref;
 }

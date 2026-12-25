@@ -18,10 +18,9 @@ _Static_assert(offsetof(VecEntry, obj) == 4, "VecEntry");
 
 GAME_FN(0x41cd70, THISCALL, void, OwnVec_Clear, (OwnVec *self)) {
     VecEntry *end = self->end;
-    VecEntry *p;
-    for (p = self->begin; p != end; p++) {
-        if (p->flag != 0 && p->obj != NULL) {
-            CALL_THIS(((uint32_t *)*p->obj)[0], p->obj, 1);
+    for (VecEntry *entry = self->begin; entry != end; entry++) {
+        if (entry->flag != 0 && entry->obj != NULL) {
+            CALL_THIS(((uint32_t *)*entry->obj)[0], entry->obj, 1);
         }
     }
     CALL(Mem_Free, self->begin);

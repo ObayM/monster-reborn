@@ -1,56 +1,52 @@
-#include "../decomp.h"
+#include "../types/deck_card_info.h"
+#include "../types/game_mouse.h"
 
-/* per-frame entity update: ticks an embedded subsystem, clamps a position field using a global counter, and advances an animation state */
-GAME_FN(0x46f230, THISCALL, uint32_t, DeckCardInfo_Update, (uint8_t *self)) {
-    uint8_t *obj1 = self + 0x2fc;
-    uint32_t vt1 = *(uint32_t *)obj1;
-    CALL_THIS(*(uint32_t *)(vt1 + 0x34), obj1);
+/* Ticks the detail panel's scroll bar, turns wheel movement into page scrolling,
+ * and starts the card turn animation when the shown card changes */
+GAME_FN(0x46f230, THISCALL, uint32_t, DeckCardInfo_Update, (DeckCardInfo *self)) {
+    ThinScrollBar *scroll = &self->scroll;
+    CALL_THIS(*(uint32_t *)(scroll->control.vtbl + 0x34), scroll);
 
-    uint32_t *gobj = (uint32_t *)(uint32_t)Mouse_Object;
-    int32_t slots[2] = {0, 0};
-    uint32_t vt2 = *gobj;
-    CALL_THIS(*(uint32_t *)(vt2 + 4), gobj, &slots[0], &slots[1]);
+    GameMouse *mouse = Mouse_Object;
+    int32_t values[2] = {0, 0};
+    CALL_THIS(*(uint32_t *)(mouse->vtbl + 4), mouse, &values[0], &values[1]);
 
-    if ((int32_t)slots[0] < 0xe0 ||
-        *(uint32_t *)((uint32_t)DeckTable_Current + 0xbf4) != 0) {
-        uint32_t *obj = (uint32_t *)(uint32_t)Mouse_Object;
-        uint32_t vt = *obj;
-        int32_t d = (int32_t)CALL_THIS(*(uint32_t *)(vt + 0x44), obj);
-        if (d > 0) {
-            if (*(uint8_t *)(self + 0x338) != 0) {
-                int32_t v = *(int32_t *)(self + 0x350) - *(int32_t *)(self + 0x35c);
-                int32_t lim = *(int32_t *)(self + 0x354);
-                if (v <= lim) v = lim;
-                *(int32_t *)(self + 0x350) = v;
+    if (values[0] < 0xe0 || FIELD(uint32_t, DeckTable_Current, 0xbf4) != 0) {
+        mouse = Mouse_Object;
+        int32_t direction = (int32_t)CALL_THIS(*(uint32_t *)(mouse->vtbl + 0x44), mouse);
+        if (direction > 0) {
+            if (scroll->enabled) {
+                int32_t value = scroll->value - scroll->page;
+                if (value <= scroll->min) value = scroll->min;
+                scroll->value = value;
             }
-        } else if (d < 0) {
-            if (*(uint8_t *)(self + 0x338) != 0) {
-                int32_t v = *(int32_t *)(self + 0x35c) + *(int32_t *)(self + 0x350);
-                int32_t lim = *(int32_t *)(self + 0x358);
-                if (v >= lim) v = lim;
-                *(int32_t *)(self + 0x350) = v;
+        } else if (direction < 0) {
+            if (scroll->enabled) {
+                int32_t value = scroll->page + scroll->value;
+                if (value >= scroll->max) value = scroll->max;
+                scroll->value = value;
             }
         }
     }
 
-    uint32_t a = *(uint32_t *)(self + 0x14);
-    uint32_t b = *(uint32_t *)(self + 0x10);
-    if (a != b) {
-        *(uint32_t *)(self + 0x1ec) = a;
-        uint32_t st = *(uint32_t *)(self + 0x1e8);
-        if (st == 0) {
-            *(uint32_t *)(self + 0x1e8) = 1;
-            *(uint32_t *)(self + 0x1e4) = 0xf0;
+    int32_t shown_card = self->info.shown_card;
+    if (shown_card != self->info.card) {
+        self->previous_card = shown_card;
+        int32_t state = self->turn_state;
+        switch (state) {
+        case 0:
+            self->turn_state = 1;
+            self->turn_time = 0xf0;
             return 0;
-        }
-        if (st == 2) {
-            *(uint32_t *)(self + 0x1e8) = 3;
-            *(uint32_t *)(self + 0x1e4) = 0x100;
+        case 2:
+            self->turn_state = 3;
+            self->turn_time = 0x100;
             return 2;
+        default:
+            self->turn_state = 1;
+            self->turn_time = 0;
+            return state;
         }
-        *(uint32_t *)(self + 0x1e8) = 1;
-        *(uint32_t *)(self + 0x1e4) = 0;
-        return st;
     }
-    return a;
+    return shown_card;
 }

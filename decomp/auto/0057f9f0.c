@@ -1,32 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* Can be used by the player whose turn it is, in main phase 1, on a face-up card whose effect is ready */
 GAME_FN(0x57f9f0, CDECLCALL, uint32_t, CanUse_Milla,
-        (void *param_1, uint32_t param_2, uint32_t param_3))
-{
-    uint8_t global_byte;
-    uint16_t value;
-    uint16_t entry;
-    uint32_t offset;
+        (Effect *effect, uint32_t cause, uint32_t part)) {
+    (void)cause;
 
-    (void)param_2;
-
-    if (param_3 != 0)
+    if (part != 0)
         return 0;
 
-    global_byte = Duel_Phase;
-    value = *(uint16_t *)((uint8_t *)param_1 + 2);
+    uint8_t phase = Duel_Phase;
+    uint16_t from = effect->from;
 
-    if ((((uint8_t)value ^ global_byte) & 0x01) != 0)
+    if ((((uint8_t)from ^ phase) & 0x01) != 0)
         return 0;
-    if ((global_byte & 0x0e) != 0x02)
-        return 0;
-
-    offset = ((uint32_t)value & 0x01u) * 0x0d44u
-           + (((uint32_t)value >> 1) & 0x1fu) * 0x0090u;
-
-    entry = *(uint16_t *)((uint8_t *)&Place_Flags + offset);
-    if ((entry & 0x02) == 0)
+    if ((phase & 0x0e) != PHASE_MAIN1)
         return 0;
 
-    return ((uint32_t)entry >> 9) & 0x01u;
+    uint32_t offset = ((uint32_t)from & 0x01) * 0x0d44
+                    + (((uint32_t)from >> 1) & 0x1f) * 0x0090;
+    uint16_t flags = *(uint16_t *)((uint8_t *)&Place_Flags + offset);
+
+    if ((flags & 0x02) == 0)
+        return 0;
+    return ((uint32_t)flags >> 9) & 0x01;
 }

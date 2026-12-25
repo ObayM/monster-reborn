@@ -1,14 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5800a0, CDECLCALL, uint32_t, CanUse_ParasiteParacide, (void *param)) {
-    uint32_t u = *(uint16_t *)((uint8_t *)param + 2);
-    uint32_t *table = &Place_Card;
-
-    if ((u & 0x3000) != 0x2000) {
-        uint32_t index = ((u >> 1) & 0x1f) * 36 + (u & 1) * 849;
-        if ((table[index] & 0xfff) == 0) {
+/* Any use but the effect that comes by itself needs a card in its place */
+GAME_FN(0x5800a0, CDECLCALL, uint32_t, CanUse_ParasiteParacide, (Effect *effect)) {
+    if (effect->part != 2) {
+        Place *place = PLACE_OF(effect->player, effect->place);
+        if (place->card.id == 0)
             return 0;
-        }
     }
     return 1;
 }

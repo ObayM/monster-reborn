@@ -1,54 +1,54 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* checks the name with GameFile_Load, then re-checks it combined with each 16-byte entry of the global list at GameFile_SearchPathList; returns 0 as soon as any check fails */
-GAME_FN(0x543170, THISCALL, uint32_t, GameFile_LoadInSearchPaths, (uint32_t self, uint32_t name)) {
-    uint32_t tmp2[4];
-    uint32_t tmp1[4];
+/* tries the name as is, then again with each search path of GameFile_SearchPathList prefixed; 0 as soon as one load fails */
+GAME_FN(0x543170, THISCALL, uint32_t, GameFile_LoadInSearchPaths, (GameFile *self, uint32_t name)) {
+    String fullPath;
+    String dirPath;
+    String *searchPath;
     uint32_t res;
-    uint32_t esi;
-    uint32_t a;
-    uint32_t r;
-    uint8_t *p;
-    uint8_t c;
+    uint32_t withSlash;
+    uint32_t full;
+    uint8_t *text;
+    uint8_t users;
 
     res = CALL(GameFile_Load, self, name);
     if (res == 0) return 0;
     if (GameFile_SearchPathList == 0) return res;
-    esi = FIELD(uint32_t, GameFile_SearchPathList, 4);
-    if (esi == FIELD(uint32_t, GameFile_SearchPathList, 8)) return res;
+    searchPath = (String *)FIELD(uint32_t, GameFile_SearchPathList, 4);
+    if (searchPath == (String *)FIELD(uint32_t, GameFile_SearchPathList, 8)) return res;
     do {
-        a = CALL(String_CopyAppendChar, (uint32_t)tmp1, esi, 0x2f);
-        r = CALL(String_Concat, (uint32_t)tmp2, a, name);
-        res = CALL(GameFile_Load, self, r);
+        withSlash = CALL(String_CopyAppendChar, &dirPath, searchPath, '/');
+        full = CALL(String_Concat, &fullPath, withSlash, name);
+        res = CALL(GameFile_Load, self, full);
 
-        p = (uint8_t *)tmp2[1];
-        if (p != 0) {
-            c = p[-1];
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, (uint32_t)(p - 1));
+        text = fullPath.text;
+        if (text != 0) {
+            users = text[-1];
+            if (users == 0 || users == 0xff) {
+                CALL(Mem_Free, text - 1);
             } else {
-                p[-1] = (uint8_t)(c - 1);
+                text[-1] = (uint8_t)(users - 1);
             }
         }
-        tmp2[1] = 0;
-        tmp2[2] = 0;
-        tmp2[3] = 0;
+        fullPath.text = 0;
+        fullPath.length = 0;
+        fullPath.room = 0;
 
-        p = (uint8_t *)tmp1[1];
-        if (p != 0) {
-            c = p[-1];
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, (uint32_t)(p - 1));
+        text = dirPath.text;
+        if (text != 0) {
+            users = text[-1];
+            if (users == 0 || users == 0xff) {
+                CALL(Mem_Free, text - 1);
             } else {
-                p[-1] = (uint8_t)(c - 1);
+                text[-1] = (uint8_t)(users - 1);
             }
         }
-        tmp1[1] = 0;
-        tmp1[2] = 0;
-        tmp1[3] = 0;
+        dirPath.text = 0;
+        dirPath.length = 0;
+        dirPath.room = 0;
 
         if (res == 0) return 0;
-        esi += 0x10;
-    } while (esi != FIELD(uint32_t, GameFile_SearchPathList, 8));
+        searchPath++;
+    } while (searchPath != (String *)FIELD(uint32_t, GameFile_SearchPathList, 8));
     return res;
 }

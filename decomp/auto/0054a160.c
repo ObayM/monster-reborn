@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* sets a one-time init flag and registers a function with the caller at Exit_Register */
+/* one-time init: sets bit 0 of a flag byte and registers callback Static_DoNothing */
 GAME_FN(0x54a160, CDECLCALL, uint32_t, Memory_StaticInit2, (void)) {
-    uint8_t flag = StaticInit_Guard;
-    if ((flag & 1) == 0) {
-        StaticInit_Guard = flag | 1;
+    uint8_t guard = StaticInit_Guard;
+    if ((guard & 1) == 0) {
+        StaticInit_Guard = guard | 1;
     }
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

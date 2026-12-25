@@ -1,27 +1,23 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-/* std::map-style lower_bound on a locked tree: returns first node whose key (at +0xc) is >= *key, else the head node */
+/* std::map-style lower_bound on a locked tree: returns the first node whose key (at +0xc) is >= *key, else the head node */
 GAME_FN(0x4137f0, THISCALL, uint32_t *, DwordMap_LowerBound, (uint32_t *self, uint32_t *key)) {
     uint32_t lock = 0;
-    uint32_t *result;
-    uint32_t *node;
-    uint32_t *nil;
-
     CALL(CritSec_Enter, &lock);
-    result = (uint32_t *)self[1];
-    node = (uint32_t *)result[1];
-    nil = GAME_VAR(uint32_t *, ADDR(DwordMap_Nil));
+    uint32_t *match = (uint32_t *)self[1];
+    uint32_t *node = (uint32_t *)match[1];
+    uint32_t *nil = GAME_VAR(uint32_t *, ADDR(DwordMap_Nil));
     if (node != nil) {
-        uint32_t k = *key;
+        uint32_t wanted = *key;
         do {
-            if (node[3] < k) {
-                node = (uint32_t *)node[2];
+            if (node[3] < wanted) {
+                node = (uint32_t *)node[2];      /* right */
             } else {
-                result = node;
-                node = (uint32_t *)node[0];
+                match = node;
+                node = (uint32_t *)node[0];      /* left */
             }
         } while (node != nil);
     }
     CALL_THIS(AT_CritSec_Leave, &lock);
-    return result;
+    return match;
 }

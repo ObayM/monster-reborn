@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* compares two values via Card_Defense, returning their low-16-bit difference */
-GAME_FN(0x465480, CDECLCALL, uint32_t, Compare_CardDefense, (uint32_t *param_1, uint32_t *param_2)) {
-    uint32_t v1 = *param_1;
-    uint32_t v2 = *param_2;
-    uint32_t a = CALL(Card_Defense, v2) & 0xffff;
-    uint32_t b = CALL(Card_Defense, v1) & 0xffff;
-    return a - b;
+/* compares two cards by their defense, ascending */
+GAME_FN(0x465480, CDECLCALL, uint32_t, Compare_CardDefense, (uint32_t *a, uint32_t *b)) {
+    uint32_t card_a = *a;
+    uint32_t card_b = *b;
+    uint32_t defense_b = CALL(Card_Defense, card_b) & 0xffff;
+    uint32_t defense_a = CALL(Card_Defense, card_a) & 0xffff;
+    return defense_b - defense_a;
 }

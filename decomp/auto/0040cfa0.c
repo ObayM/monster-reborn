@@ -1,34 +1,34 @@
 #include "../decomp.h"
 
-/* updates a device/input state block and dispatches an event when the flag byte is clear */
+/* Runs one step of the slot animation: the chosen card is moved into place,
+   then the state waits until no card is moving any more. */
 GAME_FN(0x40cfa0, CDECLCALL, uint32_t, CardAnim_StepSlot, (void)) {
-    uint32_t g = CardAnim_Arg;
-    uint32_t local_4 = g & 0xff;           /* byte CardAnim_Arg */
-    uint32_t local_8 = (g >> 8) & 0xff;    /* byte 0xa5506d */
-    uint32_t b6e = (g >> 16) & 0xff;       /* byte 0xa5506e */
-    uint32_t b6f = (g >> 24) & 0xff;       /* byte 0xa5506f */
-    void *obj = (void *)Duel_CardViews;
-    uint32_t w0 = GAME_VAR(uint32_t, ADDR(CardAnim_State));
+    uint32_t arg = CardAnim_Arg;
+    uint32_t player = arg & 0xff;
+    uint32_t place = (arg >> 8) & 0xff;
+    uint32_t defense = (arg >> 16) & 0xff;
+    uint32_t face_up = (arg >> 24) & 0xff;
+    void *views = (void *)Duel_CardViews;
+    uint32_t state = GAME_VAR(uint32_t, ADDR(CardAnim_State));
 
-    if (((w0 >> 8) & 0xff) == 0) {         /* byte 0xa5506b */
-        uint32_t byte6a = w0 & 0xff;
-        CardAnim_State = (uint16_t)((byte6a & 0xff) ^ 0x100);
+    if (((state >> 8) & 0xff) == 0) {           /* step count run down: start moving the card */
+        CardAnim_State = (uint16_t)((state & 0xff) ^ 0x100);
         CALL(Sound_PlayMenu, 6);
 
-        uint32_t ebx = b6e & 1;
-        ebx |= b6f * 2;
-        ebx <<= 13;
-        ebx |= local_8 & 0x1f;
-        ebx <<= 1;
-        ebx |= local_4 & 1;
-        local_8 = (uint32_t)(uint16_t)ebx;
+        uint32_t spot = defense & 1;
+        spot |= face_up * 2;
+        spot <<= 13;
+        spot |= place & 0x1f;
+        spot <<= 1;
+        spot |= player & 1;
+        place = (uint32_t)(uint16_t)spot;
 
-        return CALL(CardViews_MoveInPlace, obj, &local_8);
+        return CALL(CardViews_MoveInPlace, views, &place);
     }
 
-    uint32_t ret = CALL(CardViews_AnyCardMoving, obj);
-    if ((ret & 0xff) == 0) {
+    uint32_t moving = CALL(CardViews_AnyCardMoving, views);
+    if ((moving & 0xff) == 0) {
         CardAnim_State &= 0xfffeu;
     }
-    return ret;
+    return moving;
 }

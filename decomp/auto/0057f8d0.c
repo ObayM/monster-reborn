@@ -1,16 +1,18 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f8d0, CDECLCALL, int32_t, CanUse_CyberStein, (uint8_t *param)) {
-    uint32_t mode = param[2] & 1;
-    uint32_t offset = mode * 0xd44;
+/* Cyber Stein: costs 5000 life points, needs a card in the fusion pile and a free monster zone */
+GAME_FN(0x57f8d0, CDECLCALL, int32_t, CanUse_CyberStein, (Effect *effect)) {
+    uint32_t player = effect->player;
 
-    if (GAME_VAR(uint16_t, ADDR(Player_LifePoints) + offset) <= 0x1388u)
+    if (PLAYER_OF(player)->life <= 5000) {
         return 0;
-    if (GAME_VAR(uint8_t, ADDR(Player_FusionCount) + offset) == 0)
+    }
+    if (PLAYER_OF(player)->fusion_count == 0) {
         return 0;
-    if (CALL(Player_CanSpecialSummon, mode) == 0)
+    }
+    if (CALL(Player_CanSpecialSummon, player) == 0) {
         return 0;
+    }
 
-    mode = param[2] & 1;
-    return CALL(Field_CountFreeZones, mode) != 0;
+    return CALL(Field_CountFreeZones, effect->player) != 0;
 }

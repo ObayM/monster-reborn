@@ -1,62 +1,39 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
+#include "../types/surface.h"
 
-/* advances a frame counter, lazily initializes a global display slot, and signals progress handles */
-typedef struct GenSlot GenSlot;
-struct GenSlot {
-    uint32_t vtbl;  /* 0x00 */
-    uint32_t obj;   /* 0x04 */
-    GenSlot *next;  /* 0x08 */
-    GenSlot *prev;  /* 0x0c */
-};
-_Static_assert(offsetof(GenSlot, vtbl) == 0 && offsetof(GenSlot, obj) == 4 &&
-               offsetof(GenSlot, next) == 8 && offsetof(GenSlot, prev) == 0xc, "GenSlot");
-
-typedef struct GenCtx GenCtx;
-struct GenCtx {
-    uint8_t pad[0x10];
-    uint32_t state;    /* 0x10 */
-    uint32_t counter;  /* 0x14 */
-};
-_Static_assert(offsetof(GenCtx, state) == 0x10 && offsetof(GenCtx, counter) == 0x14, "GenCtx");
-
-GAME_FN(0x414cf0, THISCALL, uint32_t, BustUpSummon_Update, (GenCtx *self)) {
-    if (self->counter == 0) {
+/* Plays the summon sounds on their frames and makes the shared 800x600 stage surface on first use */
+GAME_FN(0x414cf0, THISCALL, uint32_t, BustUpSummon_Update, (BustUpSummon *self)) {
+    if (self->time == 0) {
         CALL(Sound_Play, 0x1000000b, 0);
     }
-    self->counter = self->counter + 4;
+    self->time += 4;
 
-    {
-        uint32_t base = (uint32_t)Game_Instance;
-        GenSlot *slot = (GenSlot *)(uintptr_t)(base + 0x3b0);
-        if (slot->obj == 0) {
-            uint32_t obj = CALL(Surface_MakeNew);
-            uint32_t vtbl = slot->vtbl;
-            CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), slot);
-            if (obj != 0) {
-                slot->obj = obj;
-                slot->prev = slot;
-                slot->next = slot;
-            }
-            uint32_t o = slot->obj;
-            uint32_t ovt = *(uint32_t *)(uintptr_t)o;
-            CALL_THIS(*(uint32_t *)(uintptr_t)(ovt + 0x68), o, 0x320, 0x258, 0);
-            o = slot->obj;
-            FIELD(uint8_t, (void *)(uintptr_t)o, 0x7a) = 1;
+    SharedRef *slot = &FIELD(SharedRef, Game_Instance, 0x3b0);
+    if (slot->obj == NULL) {
+        Surface *surface = (Surface *)(uintptr_t)CALL(Surface_MakeNew);
+        CALL_THIS(*(uint32_t *)(uintptr_t)(slot->vtbl + 4), slot);
+        if (surface != NULL) {
+            slot->obj = surface;
+            slot->prev = slot;
+            slot->next = slot;
         }
+        surface = (Surface *)(uintptr_t)slot->obj;
+        VCALL(surface, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        surface = (Surface *)(uintptr_t)slot->obj;
+        surface->keep_pixels = 1;
     }
 
-    uint32_t handle = 0x1000002d + (self->state != 0 ? 0x37 : 0);
-    uint32_t cur = self->counter;
-    if (cur == 0x60) {
+    uint32_t handle = 0x1000002d + (self->mode != 0 ? 0x37 : 0);
+    if (self->time == 96) {
         CALL(Sound_Play, handle, 0);
     }
-    cur = self->counter;
-    if ((int32_t)cur > 0x160 && (int32_t)cur < 0x10000) {
-        uint32_t r = CALL(Audio_IsFinished, handle);
-        if ((uint8_t)r != 0) {
-            self->counter = 0x10000;
+    int32_t time = self->time;
+    if (time > 352 && time < 65536) {
+        uint32_t finished = CALL(Audio_IsFinished, handle);
+        if ((uint8_t)finished != 0) {
+            self->time = 65536;
         }
-        return r;
+        return finished;
     }
-    return cur;
+    return time;
 }

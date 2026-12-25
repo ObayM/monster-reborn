@@ -1,6 +1,8 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5806c0, CDECLCALL, int32_t, CanUse_TwoProngedAttack, (uint8_t *card)) {
-    if ((int)CALL(Effect_CountTargetsOf, card, OWNER(card)) < 2) return 0;
-    return (int)CALL(Effect_CountTargetsOf, card, 1 - OWNER(card)) >= 1 ? 2 : 0;
+/* Needs two targets on its own side of the table and one on the other side */
+GAME_FN(0x5806c0, CDECLCALL, int32_t, CanUse_TwoProngedAttack, (Effect *effect)) {
+    if ((int32_t)CALL(Effect_CountTargetsOf, effect, effect->player) < 2)
+        return 0;
+    return (int32_t)CALL(Effect_CountTargetsOf, effect, 1 - effect->player) >= 1 ? 2 : 0;
 }

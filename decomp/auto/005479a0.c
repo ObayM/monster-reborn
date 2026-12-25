@@ -1,11 +1,8 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* Null-checks a member object and forwards one argument to its fourth virtual method. */
-GAME_FN(0x5479a0, THISCALL, uint32_t, Pad_IsPressed, (void *self, uint32_t arg)) {
-    uint32_t *obj = *(uint32_t **)((uint8_t *)self + 0x214);
-    if (obj == NULL) {
+/* asks the impl whether a button was pressed since the last poll, false when there is none */
+GAME_FN(0x5479a0, THISCALL, uint32_t, Pad_IsPressed, (Pad *self, uint32_t button)) {
+    if (self->impl == NULL)
         return 0;
-    }
-    uint32_t *vtbl = (uint32_t *)*obj;
-    return CALL_THIS(vtbl[3], obj, arg);
+    return VCALL(self->impl, PAD_IS_PRESSED, button);
 }

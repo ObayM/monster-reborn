@@ -1,23 +1,20 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
-/* initializes two interface objects via COM-style (stdcall, this-on-stack) virtual calls */
-GAME_FN(0x54c030, THISCALL, uint32_t, Movie_AddStreams, (uint8_t *self)) {
-    uint32_t obj, vt, obj2, vt2, ret;
+/* registers the video and audio streams with the DirectShow interfaces */
+GAME_FN(0x54c030, THISCALL, uint32_t, Movie_AddStreams, (Movie *self)) {
+    uint32_t mm_stream = self->mm_stream;
+    uint32_t vtbl = FIELD(uint32_t, mm_stream, 0);
+    CALL_STD(FIELD(uint32_t, vtbl, 0x3c), mm_stream, GAME_VAR(uint32_t, 0x5f6d38), 0x5deb10, 0, 0);
 
-    obj = *(uint32_t *)(self + 0x1a8);
-    vt = *(uint32_t *)obj;
-    ret = CALL_STD(*(uint32_t *)(vt + 0x3c), obj, GAME_VAR(uint32_t, 0x5f6d38), (uint32_t)0x5deb10, 0u, 0u);
+    mm_stream = self->mm_stream;
+    vtbl = FIELD(uint32_t, mm_stream, 0);
+    CALL_STD(FIELD(uint32_t, vtbl, 0x3c), mm_stream, 0, 0x5deb00, 1, 0);
 
-    obj = *(uint32_t *)(self + 0x1a8);
-    vt = *(uint32_t *)obj;
-    ret = CALL_STD(*(uint32_t *)(vt + 0x3c), obj, 0u, (uint32_t)0x5deb00, 1u, 0u);
+    mm_stream = self->mm_stream;
+    vtbl = FIELD(uint32_t, mm_stream, 0);
+    CALL_STD(FIELD(uint32_t, vtbl, 0x00), mm_stream, 0x5dea80, &self->stream);
 
-    obj = *(uint32_t *)(self + 0x1a8);
-    vt = *(uint32_t *)obj;
-    ret = CALL_STD(*(uint32_t *)vt, obj, (uint32_t)0x5dea80, (uint32_t)(uintptr_t)(self + 0x1ac));
-
-    obj2 = *(uint32_t *)(self + 0x1ac);
-    vt2 = *(uint32_t *)obj2;
-    ret = CALL_STD(*(uint32_t *)(vt2 + 0x10), obj2, (uint32_t)0x5deb10, (uint32_t)(uintptr_t)(self + 0x1b0));
-    return ret;
+    uint32_t stream = self->stream;
+    vtbl = FIELD(uint32_t, stream, 0);
+    return CALL_STD(FIELD(uint32_t, vtbl, 0x10), stream, 0x5deb10, &self->video);
 }

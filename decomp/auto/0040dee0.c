@@ -1,53 +1,42 @@
-#include "../decomp.h"
+#include "../types/affect_marks.h"
+#include "../pictures.h"
 
-/* destructor-like teardown: releases the refcounted buffer at 0x98, resets the 0x18 sub-object and frees its element array at 0x78 */
-GAME_FN(0x40dee0, THISCALL, uint32_t, AffectMarks_Destruct, (uint8_t *self)) {
-    uint8_t *sub = self + 0x18;
-    uint32_t ebp, edi, ebx;
-    uint32_t p;
+/* tears down the strip, the layout's name and picture list, then the base objects */
+GAME_FN(0x40dee0, THISCALL, uint32_t, AffectMarks_Destruct, (AffectMarks *self)) {
+    Layout *layout = &self->layout;
+    Vector *images = &layout->list.images;
 
-    CALL(Surface_Destruct, self + 0xa4);
+    CALL(Surface_Destruct, &self->strip);
 
-    p = FIELD(uint32_t, self, 0x98);
-    if (p != 0) {
-        uint8_t *rc = (uint8_t *)(p - 1);
-        uint8_t c = *rc;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, rc);
+    char *text = layout->name.text;
+    if (text != NULL) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *rc = (uint8_t)(c - 1);
+            *users = uses - 1;
         }
     }
-    FIELD(uint32_t, sub, 0x80) = 0;
-    FIELD(uint32_t, sub, 0x84) = 0;
-    FIELD(uint32_t, sub, 0x88) = 0;
-    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
+    String_Reset(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    uint8_t *first = images->first;
+    uint8_t *last = images->last;
+    for (uint8_t *picture = first; picture != last; picture += 8)
+        CALL(OwnedPtr_Delete, picture, 0);
+    images->last = first;
 
-    /* first loop (edi == ebx compare) never runs */
-    ebp = FIELD(uint32_t, sub, 0x60);
+    /* the deletes may have changed the list, so read it again */
+    for (uint8_t *picture = images->first; picture != first; picture += 8)
+        CALL(OwnedPtr_Delete, picture, 0);
 
-    ebx = FIELD(uint32_t, sub, 0x64);
-    edi = ebp;
-    while (edi != ebx) {
-        CALL(OwnedPtr_Delete, edi, 0);
-        edi += 8;
-    }
-    FIELD(uint32_t, sub, 0x64) = ebp;
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
 
-    edi = FIELD(uint32_t, sub, 0x60);
-    ebx = ebp;
-    while (edi != ebx) {
-        CALL(OwnedPtr_Delete, edi, 0);
-        edi += 8;
-    }
-
-    CALL(Mem_Free, FIELD(uint32_t, sub, 0x60));
-    FIELD(uint32_t, sub, 0x60) = 0;
-    FIELD(uint32_t, sub, 0x64) = 0;
-    FIELD(uint32_t, sub, 0x68) = 0;
-
-    CALL(AssetList_Destruct, sub);
+    CALL(AssetList_Destruct, layout);
     return CALL(ScreenObject_Destruct, self);
 }

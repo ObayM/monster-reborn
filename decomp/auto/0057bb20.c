@@ -1,32 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct UnitSel_57bb20 {
-    uint16_t id;    /* 0x00 */
-    uint8_t flags;  /* 0x02 */
-} UnitSel_57bb20;
-_Static_assert(offsetof(UnitSel_57bb20, id) == 0 && offsetof(UnitSel_57bb20, flags) == 2, "UnitSel_57bb20");
+/* Monster Recovery targets the owner's own monster, unless a spell can't reach it */
+GAME_FN(0x57bb20, CDECLCALL, uint32_t, Target_MonsterRecovery, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = spot >> 8 & 0xff;
+    uint32_t kind = PLACE_OF(player, place)->card.id;
 
-GAME_FN(0x57bb20, CDECLCALL, uint32_t, Target_MonsterRecovery, (UnitSel_57bb20 *sel, uint32_t param)) {
-    uint32_t side = param & 0xffu;
-    uint32_t idx = (param >> 8) & 0xffu;
-    uint32_t parity = param & 1u;
-    uint8_t *entry = (uint8_t *)ADDR(Place_Card) + idx * 0x90u + parity * 0xd44u;
-    uint16_t word = *(uint16_t *)entry;
-    uint32_t low12 = word & 0xfffu;
-    uint32_t flagBit;
-
-    if (CALL(Place_CanBeTargeted, side, idx) == 0)
+    if (CALL(Place_CanBeTargeted, player, place) == 0)
         return 0;
-    if ((uint16_t)CALL(Card_Type, (uint32_t)sel->id) == 0x16) {
-        if (CALL(Monster_IgnoresSpells, side, idx) != 0)
-            return 0;
-    }
-    flagBit = sel->flags & 1u;
-    if (side != flagBit)
+    if ((uint16_t)CALL(Card_Type, effect->id) == TYPE_SPELL && CALL(Monster_IgnoresSpells, player, place) != 0)
         return 0;
-    if (idx >= 5)
+    if (player != effect->player)
         return 0;
-    if (low12 == 0)
+    if (place >= 5)
         return 0;
-    return (((*(uint32_t *)entry >> 12) & 1u) == flagBit) ? 1u : 0u;
+    if (kind == 0)
+        return 0;
+    return PLACE_OF(player, place)->card.owner == effect->player;
 }

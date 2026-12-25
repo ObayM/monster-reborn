@@ -1,24 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f2f0, CDECLCALL, uint32_t, CanUse_CocoonOfEvolution, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
+/* the cocoon goes to the spell zone, and its summon needs a free monster zone */
+GAME_FN(0x57f2f0, CDECLCALL, uint32_t, CanUse_CocoonOfEvolution, (Effect *effect, uint32_t cause, int32_t part))
+{
     uint32_t slot;
     uint32_t id;
-    (void)param_2;
+    (void)cause;
 
-    if (param_3 == 0) {
-        return 0;
-    }
+    if (part == 0) return 0;
 
-    slot = (uint32_t)param_1[2] & 1;
-    if ((GAME_VAR(uint32_t, ADDR(Player_State) + slot * 0xd44) & 0x20000) != 0) {
-        return 0;
-    }
+    slot = (uint32_t)FIELD(uint8_t, effect, 2) & 1;
+    if ((GAME_VAR(uint32_t, ADDR(Player_State) + slot * 0xd44) & 0x20000) != 0) return 0;
 
-    if (CALL(Field_CountFreeZones, slot) == 0) {
-        return 0;
-    }
+    if (CALL(Field_CountFreeZones, slot) == 0) return 0;
 
-    slot = (uint32_t)param_1[2] & 1;
-    id = (uint32_t)*(uint16_t *)param_1;
+    slot = (uint32_t)FIELD(uint8_t, effect, 2) & 1;
+    id = effect->id;
     return (CALL(Field_HasRoomForSpell, slot, id) != 0) ? 1u : 0u;
 }

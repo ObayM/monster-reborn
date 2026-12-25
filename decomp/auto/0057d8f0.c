@@ -1,21 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57d8f0, CDECLCALL, uint32_t, Cost_Multiply, (uint16_t *card)) {
-    uint32_t state = (uint32_t)Ask_CostStep >> 8;
+/* Multiply's cost is a tribute: the computer picks one by itself, a player picks a monster on the table */
+GAME_FN(0x57d8f0, CDECLCALL, uint32_t, Cost_Multiply, (Effect *effect)) {
+    uint32_t step = Ask_CostStep >> 8;
 
-    if (state == 0) {
-        uint32_t flags = ((uint32_t)Duel_Seats >> 1) & 3;
-        uint32_t sel = ((uint32_t)((volatile uint8_t *)card)[2]) & 1;
+    if (step == 0) {
+        uint32_t computer = ((uint32_t)Duel_Seats >> 1) & 3;
+        uint32_t side = ((uint32_t)FIELD(volatile uint8_t, effect, 2)) & 1;
 
-        if ((flags >> (sel & 31)) & 1) {
-            uint32_t outer;
-            for (outer = 0; outer < 2; outer++) {
-                uint32_t p2 = (((uint32_t)((volatile uint8_t *)card)[2]) & 1) ^
-                              (outer == 0 ? 1u : 0u);
-                uint32_t p3;
-                for (p3 = 0; p3 <= 4; p3++) {
-                    if (CALL(Effect_IsTarget, card, p2, p3) != 0) {
-                        CALL(Place_Tribute, p2, p3);
+        if ((computer >> (side & 31)) & 1) {
+            for (uint32_t round = 0; round < 2; round++) {
+                uint32_t player = (((uint32_t)FIELD(volatile uint8_t, effect, 2)) & 1) ^ (round == 0 ? 1u : 0u);
+                for (uint32_t place = 0; place <= 4; place++) {
+                    if (CALL(Effect_IsTarget, effect, player, place) != 0) {
+                        CALL(Place_Tribute, player, place);
                         return 1;
                     }
                 }
@@ -23,31 +21,30 @@ GAME_FN(0x57d8f0, CDECLCALL, uint32_t, Cost_Multiply, (uint16_t *card)) {
             return 1;
         }
 
-        {
-            uint8_t buf[0x200] = {0};
-            uint32_t v = CALL(Card_FromKind, 0x39);
-            v = CALL(Card_Name, v);
-            CALL(Format_ExpandString, buf, 0x13, v);
-            CALL(Dialog_SetText, buf);
-            {
-                uint16_t old = Ask_CostStep;
-                uint32_t next = ((old & 0xff00u) + 0x100u) ^ (old & 0xffu);
-                Ask_CostStep = (uint16_t)next;
-            }
-        }
+        uint8_t text[0x200] = {0};
+        uint32_t card = CALL(Card_FromKind, KIND_KURIBOH);
+        uint32_t name = CALL(Card_Name, card);
+        CALL(Format_ExpandString, text, 0x13, name);
+        CALL(Dialog_SetText, text);
+
+        uint16_t old = Ask_CostStep;
+        Ask_CostStep = (uint16_t)(((old & 0xff00u) + 0x100u) ^ (old & 0xffu));
         return 0;
-    } else if (state == 1) {
+    }
+
+    if (step == 1) {
         if (CALL(Pick_ClickedOn, 0xe000e0) != 0) {
-            uint32_t esi = Cursor_Player;
-            uint32_t edi = Cursor_Index + Cursor_Place;
-            if (CALL(Effect_IsTarget, card, esi, edi) != 0) {
+            uint32_t player = Cursor_Player;
+            uint32_t spot = Cursor_Index + Cursor_Place;
+            if (CALL(Effect_IsTarget, effect, player, spot) != 0) {
                 if (CALL(Pick_IsConfirmed) != 0) {
-                    CALL(Place_Tribute, esi, edi);
+                    CALL(Place_Tribute, player, spot);
                     return 1;
                 }
             }
         }
         return 0;
     }
+
     return 0;
 }

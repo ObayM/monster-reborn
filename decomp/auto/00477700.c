@@ -14,12 +14,10 @@ GAME_FN(0x477700, THISCALL, uint32_t, AutoArray_DestructBase, (Obj_477700 *self)
 
     self->vtbl = (void *)ADDR(AutoArray_BaseVtable);
 
-    if (resource != 0) {
-        if (self->owned != 0) {
-            result = CALL(Mem_Free, resource);
-            self->owned = 0;
-        }
+    if (resource != 0 && self->owned != 0) {
+        result = CALL(Mem_Free, resource);
+        self->owned = 0;
     }
-    self->resource = (void *)0;
+    self->resource = NULL;
     return result;
 }

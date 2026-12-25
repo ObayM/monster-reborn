@@ -2,54 +2,54 @@
 
 /* destructor: tears down member arrays/vectors, then the base subobject at +0x10, then calls the base dtor */
 GAME_FN(0x473690, THISCALL, uint32_t, QuestionWindow_Destruct, (uint32_t self)) {
-    uint32_t edi, esi, end, p, cur, a, b;
-    uint8_t *s;
-    uint8_t c;
+    uint32_t pictures, images, end, entry, text, first, last;
+    uint8_t *users;
+    uint8_t user_count;
 
     CALL(Array_DestructEach, self + 0xf0, 200, 2, AT_Button_Destruct);
     end = FIELD(uint32_t, self, 0xe4);
-    p = FIELD(uint32_t, self, 0xe0);
-    while (p != end) {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
-        p += 0x10;
+    entry = FIELD(uint32_t, self, 0xe0);
+    while (entry != end) {
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, entry, 0), 0), entry, 0);
+        entry += 0x10;
     }
     CALL(Mem_Free, FIELD(uint32_t, self, 0xe0));
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;
 
-    edi = self + 0x10;
-    cur = FIELD(uint32_t, edi, 0x80);
-    if (cur != 0) {
-        s = (uint8_t *)(cur - 1);
-        c = *s;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)s);
+    pictures = self + 0x10;
+    text = FIELD(uint32_t, pictures, 0x80);
+    if (text != 0) {
+        users = (uint8_t *)(text - 1);
+        user_count = *users;
+        if (user_count == 0 || user_count == 0xff) {
+            CALL(Mem_Free, (uint32_t)users);
         } else {
-            *s = (uint8_t)(c - 1);
+            *users = (uint8_t)(user_count - 1);
         }
     }
-    FIELD(uint32_t, edi, 0x80) = 0;
-    FIELD(uint32_t, edi, 0x84) = 0;
-    FIELD(uint32_t, edi, 0x88) = 0;
-    FIELD(uint32_t, edi, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), edi, 0x7fffffff);
+    FIELD(uint32_t, pictures, 0x80) = 0;
+    FIELD(uint32_t, pictures, 0x84) = 0;
+    FIELD(uint32_t, pictures, 0x88) = 0;
+    FIELD(uint32_t, pictures, 0) = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
 
-    a = FIELD(uint32_t, edi, 0x60);
-    b = FIELD(uint32_t, edi, 0x64);
-    esi = edi + 0x5c;
-    end = CALL(Vector8_MoveObjects, b, b, a);
-    CALL(OwnVec_DestroyRange, end, FIELD(uint32_t, esi, 8));
-    FIELD(uint32_t, esi, 8) = end;
-    p = FIELD(uint32_t, esi, 4);
-    while (p != end) {
-        CALL(OwnedPtr_Delete, p, 0);
-        p += 8;
+    first = FIELD(uint32_t, pictures, 0x60);
+    last = FIELD(uint32_t, pictures, 0x64);
+    images = pictures + 0x5c;
+    end = CALL(Vector8_MoveObjects, last, last, first);
+    CALL(OwnVec_DestroyRange, end, FIELD(uint32_t, images, 8));
+    FIELD(uint32_t, images, 8) = end;
+    entry = FIELD(uint32_t, images, 4);
+    while (entry != end) {
+        CALL(OwnedPtr_Delete, entry, 0);
+        entry += 8;
     }
-    CALL(Mem_Free, FIELD(uint32_t, esi, 4));
-    FIELD(uint32_t, esi, 4) = 0;
-    FIELD(uint32_t, esi, 8) = 0;
-    FIELD(uint32_t, esi, 0xc) = 0;
-    CALL(AssetList_Destruct, edi);
+    CALL(Mem_Free, FIELD(uint32_t, images, 4));
+    FIELD(uint32_t, images, 4) = 0;
+    FIELD(uint32_t, images, 8) = 0;
+    FIELD(uint32_t, images, 0xc) = 0;
+    CALL(AssetList_Destruct, pictures);
     return CALL(ScreenObject_Destruct, self);
 }

@@ -1,35 +1,28 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* std::string::find(const char *s, size_type pos, size_type n) */
-GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find, (uint8_t *self, const char *s, uint32_t pos, uint32_t n)) {
-    uint32_t len;
-    uint32_t count;
-    const char *p;
-    const char *found;
-    uint32_t i;
-    int eq;
-
-    if (n == 0 && pos <= FIELD(uint32_t, self, 8)) {
+GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find, (String *self, const char *s, uint32_t pos, uint32_t n)) {
+    if (n == 0 && pos <= self->length) {
         return pos;
     }
-    len = FIELD(uint32_t, self, 8);
+    uint32_t len = self->length;
     if (pos < len && n <= len - pos) {
-        count = (len - pos) + (1 - n);
-        p = (const char *)(FIELD(uint32_t, self, 4) + pos);
+        uint32_t count = (len - pos) + (1 - n);
+        const char *p = self->text + pos;
         for (;;) {
-            found = (const char *)CALL(Mem_FindByte, p, (int32_t)(int8_t)*s, count);
+            const char *found = (const char *)CALL(Mem_FindByte, p, (int32_t)(int8_t)*s, count);
             if (found == NULL) {
                 break;
             }
-            eq = 1;
-            for (i = 0; i < n; i++) {
+            int eq = 1;
+            for (uint32_t i = 0; i < n; i++) {
                 if (found[i] != s[i]) {
                     eq = 0;
                     break;
                 }
             }
             if (eq) {
-                return (uint32_t)found - FIELD(uint32_t, self, 4);
+                return (uint32_t)found - (uint32_t)self->text;
             }
             count = (uint32_t)p - (uint32_t)found + count - 1;
             p = found + 1;

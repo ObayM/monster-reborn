@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/list_screen.h"
 
-/* draws the object's three-part model into a target unless state == 1 */
-GAME_FN(0x472fe0, THISCALL, void, ListScreen_Draw, (uint32_t *self, uint32_t *target)) {
-    if (FIELD(int32_t, self, 0xbc) != 1) {
-        CALL(Panel_DrawWindow, self, target, (uint32_t *)((uint8_t *)self + 0x1e0));
+/* draws the panel into target unless page 1 is set */
+GAME_FN(0x472fe0, THISCALL, void, ListScreen_Draw, (ListScreen *self, uint8_t *target)) {
+    if (self->panel.page != 1) {
+        CALL(Panel_DrawWindow, self, target, &self->sheet);
     }
 }

@@ -1,8 +1,7 @@
-#include "../decomp.h"
+#include "../types/popup.h"
 
-/* copies two fields from this into two output pointers (returns the second field) */
-GAME_FN(0x41c090, THISCALL, uint32_t, Control_GetPosition, (void *self, uint32_t *out1, uint32_t *out2)) {
-    *out1 = FIELD(uint32_t, self, 0x18);
-    *out2 = FIELD(uint32_t, self, 0x20);
-    return FIELD(uint32_t, self, 0x20);
+GAME_FN(0x41c090, THISCALL, uint32_t, Control_GetPosition, (Control *self, uint32_t *out_x, uint32_t *out_y)) {
+    *out_x = self->x;
+    *out_y = self->y;
+    return self->y;
 }

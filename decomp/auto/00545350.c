@@ -1,9 +1,8 @@
-#include "../decomp.h"
-
+#include "../types/font.h"
 
 /* measures the wrapped ANSI text using the configured font and returns the required width and height */
 GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
-        (uint8_t *self, uint32_t *outWidth, uint32_t *outHeight)) {
+        (Font *self, uint32_t *outWidth, uint32_t *outHeight)) {
     uint8_t narrow[256];
     uint16_t wide[256];
     int32_t extent[2];
@@ -13,31 +12,25 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
     int32_t adj;
     uint32_t totalHeight;
     uint32_t font, hdc, oldObj;
-    uint32_t faceAddr, textAddr;
     uint32_t len;
 
     *outWidth = 0;
     *outHeight = 0;
-    if (FIELD(uint32_t, self, 0x0c) == 0) {
+    if (self->text.length == 0) {
         return 1;
     }
 
-    faceAddr = FIELD(uint32_t, self, 0x2c);
-    if (faceAddr == 0) {
-        faceAddr = ADDR(String_Empty);
-    }
-
-    font = WIN32(CreateFontA, 
-        FIELD(int32_t, self, 0x24),
+    font = WIN32(CreateFontA,
+        self->height,
         0, 0, 0,
-        FIELD(int32_t, self, 0x3c),
-        (uint32_t)FIELD(uint8_t, self, 0x40),
-        (uint32_t)FIELD(uint8_t, self, 0x41),
-        (uint32_t)FIELD(uint8_t, self, 0x42),
+        self->weight,
+        self->italic,
+        self->underline,
+        self->strikeout,
         1, 0, 0,
-        FIELD(uint32_t, self, 0x14),
+        self->quality,
         0,
-        (const char *)faceAddr);
+        String_Text(&self->face));
     if (font == 0) {
         return 1;
     }
@@ -45,8 +38,7 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
     hdc = WIN32(CreateCompatibleDC, 0);
     oldObj = WIN32(SelectObject, hdc, font);
 
-    textAddr = FIELD(uint32_t, self, 0x08);
-    src = (const uint8_t *)(textAddr != 0 ? textAddr : 0x5da40c);
+    src = (const uint8_t *)String_Text(&self->text);
     dst = narrow;
     maxWidth = 0;
     totalHeight = 0;
@@ -57,12 +49,12 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
         if (ch == 0x0a) {
             *dst = 0;
             CALL(String_MbstowcsThreadSafe, (uint32_t)wide, (uint32_t)narrow, 0x100);
-            len = CALL(WideStr_Len, (uint32_t)wide);
+            len = (uint32_t)CALL(WideStr_Len, (uint32_t)wide);
             WIN32(GetTextExtentPoint32W, hdc, (uint32_t)wide, len, (uint32_t)extent);
 
-            totalHeight += FIELD(uint32_t, self, 0x38);
-            if (FIELD(uint8_t, self, 0x40) != 0) {
-                adj = FIELD(int32_t, self, 0x24) / 4;
+            totalHeight += self->line_height;
+            if (self->italic != 0) {
+                adj = self->height / 4;
                 extent[0] = (int32_t)((uint32_t)extent[0] + (uint32_t)adj);
             }
             if (maxWidth < extent[0]) {
@@ -77,12 +69,12 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
     }
 
     CALL(String_MbstowcsThreadSafe, (uint32_t)wide, (uint32_t)narrow, 0x100);
-    len = CALL(WideStr_Len, (uint32_t)wide);
+    len = (uint32_t)CALL(WideStr_Len, (uint32_t)wide);
     WIN32(GetTextExtentPoint32W, hdc, (uint32_t)wide, len, (uint32_t)extent);
 
     totalHeight += (uint32_t)extent[1];
-    if (FIELD(uint8_t, self, 0x40) != 0) {
-        adj = FIELD(int32_t, self, 0x24) / 4;
+    if (self->italic != 0) {
+        adj = self->height / 4;
         extent[0] = (int32_t)((uint32_t)extent[0] + (uint32_t)adj);
     }
     if (maxWidth < extent[0]) {

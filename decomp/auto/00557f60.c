@@ -1,6 +1,9 @@
 #include "../decomp.h"
 
-/* forwards its arguments to Wipe_SmearRowsRun with the first two swapped and an extra constant 1 */
-GAME_FN(0x557f60, CDECLCALL, uint32_t, Wipe_SmearRows, (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8)) {
-    return CALL(Wipe_SmearRowsRun, a2, a1, a3, a4, a5, 1u, a6, a7, a8);
+/* forwards eight arguments in a reordered layout, with a constant 1, to Wipe_SmearRowsRun */
+GAME_FN(0x557f60, CDECLCALL, uint32_t, Wipe_SmearRows,
+        (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4,
+         uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8))
+{
+    return CALL(Wipe_SmearRowsRun, p2, p1, p3, p4, p5, 1, p6, p7, p8);
 }

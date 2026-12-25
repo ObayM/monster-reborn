@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* constructor: sets vtable, stores a value at +4, and makes a self-linked (circular) node if flag is set, else NULL links */
+/* constructor for a circular-list node: stores a value and links to itself, or to nothing, depending on the flag */
 typedef struct LinkNode LinkNode;
 struct LinkNode {
     void *vtbl;         /* 0x00 */
@@ -16,9 +16,9 @@ GAME_FN(0x486070, THISCALL, LinkNode *, SharedRef_ConstructFileWindow, (LinkNode
     if ((uint8_t)flag != 0) {
         self->prev = self;
         self->next = self;
-        return self;
+    } else {
+        self->prev = NULL;
+        self->next = NULL;
     }
-    self->prev = NULL;
-    self->next = NULL;
     return self;
 }

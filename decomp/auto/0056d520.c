@@ -1,12 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56d520, CDECLCALL, int32_t, Monster_CountAquaChorus, (uint32_t a, uint32_t b)) {
-    int32_t r = (int32_t)CALL(Field_CountActiveBoth, 0x49a);
-    if (r > 0) {
-        int32_t s = (int32_t)CALL(Field_CountSameName, a, b);
-        if (s > 0) {
-            return r;
-        }
-    }
+/* Aqua Chorus counts only while the monster it is asked for has a namesake on the table */
+GAME_FN(0x56d520, CDECLCALL, int32_t, Monster_CountAquaChorus, (uint32_t player, uint32_t place)) {
+    int32_t count = (int32_t)CALL(Field_CountActiveBoth, KIND_AQUA_CHORUS);
+    if (count > 0 && (int32_t)CALL(Field_CountSameName, player, place) > 0)
+        return count;
     return 0;
 }

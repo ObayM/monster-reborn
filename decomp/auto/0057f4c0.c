@@ -1,12 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f4c0, CDECLCALL, uint32_t, CanUse_ByTributingAnother, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    if (param_3 != 0) {
-        return 0;
-    }
-    uint16_t w = *(uint16_t *)(param_1 + 2);
-    uint32_t a = (uint32_t)w & 1;
-    uint32_t b = ((((uint32_t)w >> 1) & 0x1f) << 8) | ((uint32_t)w & 1);
-    int32_t r = (int32_t)CALL(Field_CountTributes, a, b);
-    return (r > 0) ? 1u : 0u;
+/* needs a tribute, but not from the card's own spot */
+GAME_FN(0x57f4c0, CDECLCALL, uint32_t, CanUse_ByTributingAnother, (Effect *effect, uint32_t unused, Effect *cause)) {
+    if (cause) return 0;
+    uint32_t player = effect->player;
+    uint32_t spot = TABLE_SPOT(player, effect->place);
+    return (int32_t)CALL(Field_CountTributes, player, spot) > 0;
 }

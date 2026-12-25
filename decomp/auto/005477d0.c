@@ -1,12 +1,11 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* Down now and not on the update before. */
-GAME_FN(0x5477d0, THISCALL, uint32_t, Buttons_IsPressed, (uint8_t *self, uint32_t param)) {
-    uint32_t eax = (*(uint32_t *)(self + 4) << 8) & 0xFFFFFFFFu;
-    if (self[8 + (eax + param)] == 0) {
-        return eax & 0xFFFFFF00u;
+/* Down now and not on the update before. The low byte is the answer, the rest carries the half. */
+GAME_FN(0x5477d0, THISCALL, uint32_t, Buttons_IsPressed, (Buttons *buttons, uint32_t button)) {
+    uint8_t *down = buttons->down[0];
+    uint32_t now = buttons->current << 8;   /* this update's half of down, as a byte offset */
+    if (down[now + button] == 0) {
+        return now;
     }
-    uint32_t edx = param - eax;
-    uint8_t al = self[0x108 + edx];
-    return (eax & 0xFFFFFF00u) | (uint32_t)(al == 0);
+    return now | (down[0x100 + button - now] == 0);
 }

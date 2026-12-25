@@ -1,7 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580330, CDECLCALL, uint32_t, CanUse_ToonWorld, (const uint8_t *param)) {
-    uint32_t bit = *(const uint8_t *)(param + 2) & 1u;
-    uint16_t value = (&Player_LifePoints)[bit * 1698u];
-    return (uint32_t)value > 0x3e8u;
+/* Toon World needs its player to have more than 1000 life points */
+GAME_FN(0x580330, CDECLCALL, uint32_t, CanUse_ToonWorld, (const Effect *effect)) {
+    return PLAYER_OF(effect->player)->life > 1000;
 }

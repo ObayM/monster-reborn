@@ -1,37 +1,29 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580100, CDECLCALL, int32_t, CanUse_Valkyrion, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    (void)param_2;
-    uint32_t flags = (uint32_t)FIELD(uint16_t, (uint8_t *)param_1, 2);
-    uint32_t bit0 = flags & 1u;
-    uint32_t selector = ((flags >> 14) & 1u) ^ bit0;
+/* The three Magnet Warriors in the graveyard are tributed for one summon */
+GAME_FN(0x580100, CDECLCALL, int32_t, CanUse_Valkyrion, (Effect *effect, uint32_t cause, uint32_t part)) {
+    uint32_t player;
+    uint32_t side;
 
-    if (param_3 != 0) {
-        return 0;
-    }
+    (void)cause;
 
-    uint32_t field = (flags >> 1) & 0x1fu;
-    if (CALL(Place_CanTribute, selector, bit0, field) == 0) {
+    if (part != 0)
         return 0;
-    }
 
-    int32_t active = (int32_t)CALL(Field_CountFreeZones, selector);
-    uint32_t currentBit0 = (uint32_t)FIELD(uint8_t, (uint8_t *)param_1, 2) & 1u;
-    int32_t needed = (int32_t)((selector != currentBit0 ? 1u : 0u) + 2u);
-    if (active < needed) {
-        return 0;
-    }
+    player = effect->player;
+    side = player ^ effect->by_other;
 
-    if (CALL(Player_CanSpecialSummon, selector) == 0) {
+    if (CALL(Place_CanTribute, side, player, effect->place) == 0)
         return 0;
-    }
-    if (CALL(Grave_CountKind, selector, 0x2e1) == 0) {
-        return 0;
-    }
-    if (CALL(Grave_CountKind, selector, 0x2f4) == 0) {
-        return 0;
-    }
 
-    uint32_t count = CALL(Grave_CountKind, selector, 0x320);
-    return (count != 0) ? 2 : 0;
+    if ((int32_t)CALL(Field_CountFreeZones, side) < 2 + (side != effect->player))
+        return 0;
+
+    if (CALL(Player_CanSpecialSummon, side) == 0)
+        return 0;
+    if (CALL(Grave_CountKind, side, KIND_ALPHA_THE_MAGNET_WARRIOR) == 0)
+        return 0;
+    if (CALL(Grave_CountKind, side, KIND_BETA_THE_MAGNET_WARRIOR) == 0)
+        return 0;
+    return CALL(Grave_CountKind, side, KIND_GAMMA_THE_MAGNET_WARRIOR) != 0 ? 2 : 0;
 }

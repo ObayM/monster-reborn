@@ -1,45 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5852a0, CDECLCALL, uint16_t, Run_DarkPiercingLight, (uint8_t *p)) {
-    uint32_t esi;
-    int32_t ebp;
-    uint8_t *const table = (uint8_t *)ADDR(Place_Card);
-    uint8_t *const flags = (uint8_t *)ADDR(Place_Flags);
-
-    if ((p[4] & 4) != 0) {
+/* Dark Piercing Light: turn the opponent's face-down monsters face up */
+GAME_FN(0x5852a0, CDECLCALL, uint16_t, Run_DarkPiercingLight, (Effect *effect)) {
+    if (effect->negated)
         return 0;
+
+    for (uint32_t place = 0; place < 5; place++) {
+        uint32_t side = 1 - effect->player;
+        Place *slot = PLACE_OF(side, place);
+        if (slot->card.id != 0 && !slot->face_up)
+            CALL(Place_TurnOverBy, effect, side, place, 1);
     }
-
-    ebp = 0;
-    esi = 0;
-    do {
-        uint32_t ecx;
-        uint32_t sel;
-        uint32_t edx;
-        uint32_t off;
-
-        ecx = (uint32_t)(p[2] & 1);
-        ecx = (uint32_t)(0 - ecx);
-        sel = (ecx - 1) & 1;
-
-        edx = sel;
-        edx = edx + edx * 2;
-        edx = edx + edx * 8;
-        edx <<= 1;
-        edx -= sel;
-        edx <<= 4;
-        edx += sel;
-
-        off = esi + edx * 4;
-
-        if ((FIELD(uint32_t, table, off) & 0xfff) != 0 &&
-            (FIELD(uint8_t, flags, off) & 2) == 0) {
-            CALL(Place_TurnOverBy, p, ecx + 1, (uint32_t)ebp, 1);
-        }
-
-        esi += 0x90;
-        ebp++;
-    } while ((int32_t)esi < 0x2d0);
-
     return 0;
 }

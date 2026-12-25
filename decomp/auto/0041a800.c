@@ -1,125 +1,95 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../pictures.h"
 
 /* initialises the card-list controller and its global loaders and subobjects */
-GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (uint8_t *self))
+GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (CardInfo *self))
 {
-    uint8_t stack13;
-    uint32_t temp1[4], temp2[4], localObj[4];
-    uint32_t old, a, b, r, s, obj, vt, fn, p1, p2, ret, res, val, nptr;
-    uint8_t *edi;
-
-    stack13 = ORIG_STACK(uint8_t, 0x13);
+    uint8_t empty_alloc = ORIG_STACK(uint8_t, 0x13);
 
     CALL(ScreenObject_Construct, self, 1);
-    FIELD(uint32_t, self, 0x14) = 0xffffffffu;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x18) = ADDR(CardArt_Vtable);
+    self->shown_card = -1;
+    self->card = 0;
+    self->art_user_vtbl = ADDR(CardArt_Vtable);
 
-    old = CardArt_Users;
-    CardArt_Users = old + 1;
-    if (old == 0) {
-        a = CALL(Mem_Alloc, 0x8c);
-        r = 0;
-        if (a != 0) {
-            r = CALL(Layout_Construct, a);
-        }
-        CardArt_FullList = (Layout *)(r);
+    if (CardArt_Users++ == 0) {
+        uint32_t full = CALL(Mem_Alloc, 0x8c);
+        CardArt_FullList = (Layout *)(full ? CALL(Layout_Construct, full) : 0);
 
-        b = CALL(Mem_Alloc, 0x8c);
-        s = 0;
-        if (b != 0) {
-            s = CALL(Layout_Construct, b);
-        }
-        CardArt_MiniList = (Layout *)(s);
+        uint32_t mini = CALL(Mem_Alloc, 0x8c);
+        CardArt_MiniList = (Layout *)(mini ? CALL(Layout_Construct, mini) : 0);
 
-        ((uint8_t *)temp1)[0] = stack13;
-        CALL(String_Tidy, temp1, 0);
-        CALL(String_AssignN, temp1, STR(0x5eb89c, "Mege/card/list_card.txt"), __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
+        /* the load functions take a std::string by value, so its four words go on as arguments */
+        uint32_t full_name[4];
+        *(uint8_t *)full_name = empty_alloc;
+        CALL(String_Tidy, full_name, 0);
+        CALL(String_AssignN, full_name, STR(0x5eb89c, "Mege/card/list_card.txt"),
+             __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
 
-        obj = (uint32_t)CardArt_FullList;
-        vt = FIELD(uint32_t, (void *)obj, 0);
-        fn = FIELD(uint32_t, (void *)vt, 0);
-        CALL_THIS(fn, obj, temp1[0], temp1[1], temp1[2], temp1[3]);
+        uint32_t vtbl = FIELD(uint32_t, CardArt_FullList, 0);
+        CALL_THIS(FIELD(uint32_t, vtbl, 0), CardArt_FullList, full_name[0], full_name[1], full_name[2], full_name[3]);
 
-        CALL(String_Construct, temp2, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)&stack13);
+        uint32_t mini_name[4];
+        CALL(String_Construct, mini_name, STR(0x5eb884, "Mege/mini/list_card.txt"), &empty_alloc);
+        vtbl = FIELD(uint32_t, CardArt_MiniList, 0);
+        CALL_THIS(FIELD(uint32_t, vtbl, 0), CardArt_MiniList, mini_name[0], mini_name[1], mini_name[2], mini_name[3]);
 
-        obj = (uint32_t)CardArt_MiniList;
-        vt = FIELD(uint32_t, (void *)obj, 0);
-        fn = FIELD(uint32_t, (void *)vt, 0);
-        CALL_THIS(fn, obj, temp2[0], temp2[1], temp2[2], temp2[3]);
+        uint32_t picture = CALL(ImageList_Get, CardArt_FullList, 0);
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, 0x5f2ffc, 0x5f3000);
 
-        obj = (uint32_t)CardArt_FullList;
-        p1 = CALL(ImageList_Get, obj, 0);
-        vt = FIELD(uint32_t, (void *)p1, 0);
-        fn = FIELD(uint32_t, (void *)vt, 0x38);
-        CALL_THIS(fn, p1, 0x5f2ffc, 0x5f3000);
-
-        obj = (uint32_t)CardArt_MiniList;
-        p2 = CALL(ImageList_Get, obj, 0);
-        vt = FIELD(uint32_t, (void *)p2, 0);
-        fn = FIELD(uint32_t, (void *)vt, 0x38);
-        CALL_THIS(fn, p2, 0x5f3004, 0x5f3008);
+        picture = CALL(ImageList_Get, CardArt_MiniList, 0);
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, 0x5f3004, 0x5f3008);
     }
 
-    CALL(ImageList_Construct, self + 0x1c);
+    CALL(ImageList_Construct, &self->pictures.list);
+    self->pictures.name.alloc = empty_alloc;
+    CALL(String_Tidy, &self->pictures.name, 0);
+    self->pictures.list.vtbl = ADDR(Layout_Vtable);
 
-    FIELD(uint8_t, self, 0x98) = stack13;
-    CALL(String_Tidy, self + 0x98, 0);
-    FIELD(uint32_t, self, 0x1c) = ADDR(Layout_Vtable);
+    self->html.alloc = empty_alloc;
+    CALL(String_Tidy, &self->html, 0);
 
-    FIELD(uint8_t, self, 0xa8) = stack13;
-    CALL(String_Tidy, self + 0xa8, 0);
+    SharedRef *style = &self->style;
+    style->obj = 0;
+    style->vtbl = 0x5da904;
+    style->prev = 0;
+    style->next = 0;
 
-    edi = self + 0xb8;
-    FIELD(uint32_t, edi, 0x04) = 0;
-    FIELD(uint32_t, edi, 0x00) = 0x5da904;
-    FIELD(uint32_t, edi, 0x0c) = 0;
-    FIELD(uint32_t, edi, 0x08) = 0;
+    self->text_layout.vtbl = ADDR(TextLayoutRef_BaseVtable);
+    CALL(SharedRef_InitTextLayout, &self->text_layout.layout, 0, 0);
+    self->text_layout.vtbl = ADDR(TextLayoutRef_Vtable);
 
-    FIELD(uint32_t, self, 0xc8) = ADDR(TextLayoutRef_BaseVtable);
-    CALL(SharedRef_InitTextLayout, self + 0xcc, 0, 0);
-    FIELD(uint32_t, self, 0xc8) = ADDR(TextLayoutRef_Vtable);
+    SharedRef local_ref;
+    uint32_t factory = TextLayout_Factory;
+    uint32_t new_layout = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, factory, 0), 4), factory, &local_ref);
+    CALL(SharedRef_Assign, &self->text_layout.layout, new_layout);
+    CALL(SharedRef_DestructTextLayout, &local_ref);
+    CALL(TextSprite_Init, self->text_sprite);
 
-    obj = TextLayout_Factory;
-    vt = FIELD(uint32_t, (void *)obj, 0);
-    fn = FIELD(uint32_t, (void *)vt, 4);
-    ret = CALL_THIS(fn, obj, (uint32_t)localObj);
+    self->vtbl = ADDR(CardInfo_Vtable);
+    self->layer = 0xffffff00;
 
-    CALL(SharedRef_Assign, self + 0xcc, ret);
-    CALL(SharedRef_DestructTextLayout, localObj);
-    CALL(TextSprite_Init, self + 0xdc);
-
-    FIELD(uint32_t, self, 0x00) = ADDR(CardInfo_Vtable);
-    FIELD(uint32_t, self, 0x0c) = 0xffffff00;
-
-    res = CALL(TextLayout_CreateStyle, (uint32_t)localObj);
-
-    if ((uint32_t)edi != res) {
-        vt = FIELD(uint32_t, edi, 0);
-        fn = FIELD(uint32_t, (void *)vt, 4);
-        CALL_THIS(fn, edi);
-
-        if (FIELD(uint32_t, (void *)res, 8) != 0) {
-            FIELD(uint32_t, edi, 8) = res;
-            val = FIELD(uint32_t, (void *)res, 0x0c);
-            FIELD(uint32_t, edi, 0x0c) = val;
-            nptr = FIELD(uint32_t, (void *)res, 0x0c);
-            FIELD(uint32_t, (void *)nptr, 8) = (uint32_t)edi;
-            FIELD(uint32_t, (void *)res, 0x0c) = (uint32_t)edi;
+    SharedRef *new_style = (SharedRef *)CALL(TextLayout_CreateStyle, (uint32_t)&local_ref);
+    if (style != new_style) {
+        CALL_THIS(FIELD(uint32_t, style->vtbl, 4), style);
+        if (new_style->next != 0) {
+            /* let go of the old style and hang style on the new one's ring of users */
+            style->next = new_style;
+            style->prev = new_style->prev;
+            new_style->prev->next = style;
+            new_style->prev = style;
         }
-        val = FIELD(uint32_t, (void *)res, 4);
-        FIELD(uint32_t, edi, 4) = val;
+        style->obj = new_style->obj;
     }
 
-    localObj[0] = 0x5da904;
-    CALL(SharedRef_Release, localObj);
-    CALL(ImageList_LoadGameFile, self + 0x1c, (uint32_t)STR(0x5eb8b4, "duel/card/icon.txt"));
+    local_ref.vtbl = 0x5da904;
+    CALL(SharedRef_Release, &local_ref);
+    CALL(ImageList_LoadGameFile, &self->pictures.list, STR(0x5eb8b4, "duel/card/icon.txt"));
 
-    FIELD(uint32_t, self, 0x1cc) = 0xffff;
-    FIELD(uint32_t, self, 0x1d8) = 0xffff;
-    FIELD(uint32_t, self, 0x1b8) = 0xe;
-    FIELD(uint32_t, self, 0x1d0) = 0xff00;
-    FIELD(uint32_t, self, 0x1d4) = 0xffffff;
+    self->name_color = 0xffff;
+    self->stats_color = 0xffff;
+    self->unknown_1b8 = 0xe;
+    self->type_color = 0xff00;
+    self->text_color = 0xffffff;
 
     return (uint32_t)self;
 }

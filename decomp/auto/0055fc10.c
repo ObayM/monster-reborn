@@ -9,26 +9,26 @@ GAME_FN(0x55fc10, THISCALL, uint32_t, SoundSetIterator_Next, (uint32_t *self)) {
     if (node[4] == 0 && ((uint32_t *)((uint32_t *)node[1])[1]) == node) {
         *self = node[2];
     } else {
-        uint32_t c = node[0];
-        if (c == Sound_SetNil) {
-            uint32_t *p = (uint32_t *)node[1];
-            if (*self == p[0]) {
+        uint32_t left = node[0];
+        if (left == Sound_SetNil) {
+            uint32_t *parent = (uint32_t *)node[1];
+            if (*self == parent[0]) {
                 do {
-                    *self = (uint32_t)p;
-                    p = (uint32_t *)p[1];
-                } while (*self == p[0]);
+                    *self = (uint32_t)parent;
+                    parent = (uint32_t *)parent[1];
+                } while (*self == parent[0]);
             }
-            *self = (uint32_t)p;
+            *self = (uint32_t)parent;
         } else {
-            uint32_t n;
+            uint32_t right;
             CALL(CritSec_Enter, &guard[0]);
-            n = ((uint32_t *)c)[2];
-            while (n != Sound_SetNil) {
-                c = n;
-                n = ((uint32_t *)c)[2];
+            right = ((uint32_t *)left)[2];
+            while (right != Sound_SetNil) {
+                left = right;
+                right = ((uint32_t *)left)[2];
             }
             CALL_THIS(AT_CritSec_Leave, &guard[0]);
-            *self = c;
+            *self = left;
         }
     }
     return CALL_THIS(AT_CritSec_Leave, &guard[0]);

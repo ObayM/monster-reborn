@@ -1,12 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f6a0, CDECLCALL, uint32_t, CanUse_DarkPiercingLight, (uint8_t *param)) {
-    uint32_t sel = (uint32_t)((param[2] & 1) ^ 1);
-    uint8_t *p = (uint8_t *)ADDR(Place_Flags) + sel * 0xd44;
-
-    for (uint32_t i = 0; i < 5; i++, p += 0x90) {
-        if ((*(uint32_t *)(p - 6) & 0xfff) != 0 && (p[0] & 2) == 0)
-            return 1;
+/* can be used when the other player has a face-down monster */
+GAME_FN(0x57f6a0, CDECLCALL, uint32_t, CanUse_DarkPiercingLight, (Effect *effect)) {
+    Place *place = &PLAYER_OF(effect->player ^ 1)->places[PLACE_MONSTER];
+    for (uint32_t i = 0; i < 5; i++, place++) {
+        if (place->card.id != 0 && !place->face_up) return 1;
     }
     return 0;
 }

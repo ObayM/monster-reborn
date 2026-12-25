@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x570670, CDECLCALL, void, Duel_SetFlag, (uint32_t bit, int32_t on)) {
+GAME_FN(0x570670, CDECLCALL, void, Duel_SetFlag, (uint32_t flag, int32_t on)) {
     if (on != 0) {
-        Duel_Flags |= 1u << (bit & 31);
+        DUEL.flags |= 1u << (flag & 31);
         return;
     }
-    Duel_Flags &= ~(1u << (bit & 31));
+    DUEL.flags &= ~(1u << (flag & 31));
 }

@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56b1c0, CDECLCALL, void, Place_SetLink, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    uint32_t low = param_1 & 1;
-    uint32_t idx = param_2 + ((param_1 >> 8) & 0xff) * 0x48 + low * 0x6a2;
-    uint32_t off = idx * 2;
-    *(uint16_t *)(ADDR(Place_LinkFrom) + off) = (uint16_t)param_3;
-    *(uint16_t *)(ADDR(Place_LinkKind) + off) = (uint16_t)param_4;
+/* stores one link of a place: where the card behind it lies and what the link is.
+ * The first argument packs the player and the place (TABLE_SPOT) */
+GAME_FN(0x56b1c0, CDECLCALL, void, Place_SetLink, (uint32_t spot, uint32_t index, uint32_t from, uint32_t kind)) {
+    Place *here = PLACE_OF(spot & 1, (spot >> 8) & 0xff);
+    here->link_from[index] = (uint16_t)from;
+    *(uint16_t *)&here->links[index] = (uint16_t)kind;
 }

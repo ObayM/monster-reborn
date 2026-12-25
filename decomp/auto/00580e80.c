@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580e80, CDECLCALL, uint32_t, CanUse_TakeControl, (uint32_t obj)) {
-    uint32_t side = (*(uint8_t *)(obj + 2)) & 1;
-    if (CALL(Field_CountMonsters, 1 - side) == 0)
+/* an opponent's monster to take and a free zone to put it in */
+GAME_FN(0x580e80, CDECLCALL, uint32_t, CanUse_TakeControl, (Effect *effect)) {
+    uint32_t player = effect->player;
+    if (CALL(Field_CountMonsters, 1 - player) == 0)
         return 0;
-    side = (*(uint8_t *)(obj + 2)) & 1;
-    return CALL(Field_CountFreeZones, side) != 0;
+    return CALL(Field_CountFreeZones, effect->player) != 0;
 }

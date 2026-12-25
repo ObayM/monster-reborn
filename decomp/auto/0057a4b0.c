@@ -1,31 +1,25 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57a4b0, CDECLCALL, uint32_t, Target_FreeRelinquished, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t uVar3 = (param_2 >> 8) & 0xff;
-    if (uVar3 > 4) {
+/* whether the target is a face up Relinquished or Thousand-Eyes Restrict that holds a monster */
+GAME_FN(0x57a4b0, CDECLCALL, uint32_t, Target_FreeRelinquished, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot;
+    uint32_t kind;
+
+    if (place > 4) {
         return 0;
     }
-
-    uint32_t uVar2 = param_2 & 1;
-    uint32_t off = uVar3 * 0x90 + uVar2 * 0xd44;
-    uint8_t *base = (uint8_t *)ADDR(Place_Card);
-
-    if ((FIELD(uint32_t, base, off) & 0xfff) == 0) {
+    spot = PLACE_OF(player, place);
+    if (spot->card.id == 0 || !spot->face_up) {
         return 0;
     }
-    if ((FIELD(uint8_t, base, off + 6) & 2) == 0) {
+    if (effect->player != player) {
         return 0;
     }
-    if (((uint32_t)FIELD(uint8_t, (uint8_t *)param_1, 2) & 1) != (param_2 & 0xff)) {
+    kind = CALL(Card_Kind, spot->card.id) & 0xffff;
+    if (kind != KIND_RELINQUISHED && kind != KIND_THOUSAND_EYES_RESTRICT) {
         return 0;
     }
-
-    uint32_t id = FIELD(uint16_t, base, off) & 0xfff;
-    id = CALL(Card_Kind, id) & 0xffff;
-    if (id != 0x2da && id != 0x536) {
-        return 0;
-    }
-
-    uint32_t r = CALL(Place_FindAbsorbed, param_2 & 0xff, uVar3);
-    return ((r & 0xffff) == 0xffff) ? 1u : 0u;
+    return (CALL(Place_FindAbsorbed, player, place) & 0xffff) == 0xffff;
 }

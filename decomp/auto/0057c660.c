@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c660, CDECLCALL, uint32_t, Cost_TributeOne, (uint32_t ptr)) {
-    uint32_t v = (uint32_t)(*(uint8_t *)(ptr + 2)) & 1;
-    CALL(Question_Tribute, v, 0xffff, 1);
+/* asks the player for one monster to pay as a tribute */
+GAME_FN(0x57c660, CDECLCALL, uint32_t, Cost_TributeOne, (Effect *effect)) {
+    CALL(Question_Tribute, effect->player, 0xffff, 1);
     return 1;
 }

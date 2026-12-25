@@ -1,21 +1,12 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* SharedRef destructor: releases the shared object (last owner deletes it) and sets the base vtable */
-typedef struct SharedRef_477a00 SharedRef_477a00;
-struct SharedRef_477a00 {
-    uint32_t vtbl;              /* 0x00 */
-    void **obj;                 /* 0x04  object whose vtable[0] is the deleting destructor */
-    SharedRef_477a00 *next;     /* 0x08 */
-    SharedRef_477a00 *prev;     /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef_477a00, obj) == 4 && offsetof(SharedRef_477a00, next) == 8 && offsetof(SharedRef_477a00, prev) == 0xc, "SharedRef_477a00");
-
-GAME_FN(0x477a00, THISCALL, void, SharedRef_DestructTile, (SharedRef_477a00 *self)) {
+/* SharedRef destructor: the last owner deletes the shared object, others just leave the ring */
+GAME_FN(0x477a00, THISCALL, void, SharedRef_DestructTile, (SharedRef *self)) {
     self->vtbl = ADDR(TileRef_Vtable);
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {
-                CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
+                VCALL(self->obj, 0, 1);
             }
         } else {
             self->next->prev = self->prev;

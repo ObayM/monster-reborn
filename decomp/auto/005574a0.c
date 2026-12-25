@@ -1,9 +1,4 @@
-#include "../decomp.h"
-
-static uint32_t GetVtableEntry(uint32_t obj, uint32_t off) {
-    uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
-    return *(uint32_t *)(uintptr_t)(vtbl + off);
-}
+#include "../types/std.h"
 
 static uint32_t Sar16(uint32_t x) {
     return (x & 0x80000000u) ? ~((~x) >> 16) : (x >> 16);
@@ -11,96 +6,64 @@ static uint32_t Sar16(uint32_t x) {
 
 /* draws scanlines of a source region using the selected alpha/blend mode */
 GAME_FN(0x5574a0, CDECLCALL, uint32_t, Wipe_SwayRows3,
-        (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, int32_t arg5,
-         uint32_t arg6, uint32_t arg7, uint32_t arg8))
+        (void *dst, void *src, uint32_t x, uint32_t y, int32_t alpha, uint32_t mode,
+         uint32_t arg7, uint32_t arg8))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    if (arg5 <= 0) return 0;
+    if (alpha <= 0) return 0;
 
-    if (arg5 >= 256 && arg6 <= 3) {
-        uint32_t fn;
-        switch (arg6) {
+    /* an opaque source with one of the plain modes draws in a single call */
+    if (alpha >= 256 && mode <= 3) {
+        switch (mode) {
         case 0:
-            fn = GetVtableEntry(arg1, 0x0c);
-            return CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, arg3, arg4, 0u, 0u, arg8);
+            return VCALL(dst, 0x0c, src, x, y, 0u, 0u, arg8);
         case 1:
-            fn = GetVtableEntry(arg1, 0x08);
-            return CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, arg3, arg4, 0u, 0u, arg8);
+            return VCALL(dst, 0x08, src, x, y, 0u, 0u, arg8);
         case 2:
-            fn = GetVtableEntry(arg1, 0x20);
-            return CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, arg3, arg4, arg7, 0u, 0u, arg8);
+            return VCALL(dst, 0x20, src, x, y, arg7, 0u, 0u, arg8);
         case 3:
-            fn = GetVtableEntry(arg1, 0x4c);
-            return CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, arg3, arg4, 0u, 0u, arg8);
+            return VCALL(dst, 0x4c, src, x, y, 0u, 0u, arg8);
         }
     }
 
-    {
-        uint32_t fn2 = GetVtableEntry(arg2, 0x38);
-        CALL_THIS(fn2, (void *)(uintptr_t)arg2, frame + 0x08, frame + 0x04);
-    }
+    /* the source reports its size: width into frame+0x08, height into frame+0x04 */
+    VCALL(src, 0x38, frame + 0x08, frame + 0x04);
 
-    {
-        uint8_t flags = GAME_VAR(uint8_t, 0x00a52ec9);
-        if ((flags & 1u) == 0) {
-            flags |= 1u;
-            GAME_VAR(uint8_t, 0x00a52ec9) = flags;
-            CALL(Cosines_Init, (void *)(uintptr_t)0x00a52ec8);
-            CALL(Exit_Register, AT_Cosines_Destruct4);
-        }
+    uint8_t flags = GAME_VAR(uint8_t, 0x00a52ec9);
+    if ((flags & 1u) == 0) {
+        GAME_VAR(uint8_t, 0x00a52ec9) = flags | 1u;
+        CALL(Cosines_Init, (void *)(uintptr_t)0x00a52ec8);
+        CALL(Exit_Register, AT_Cosines_Destruct4);
     }
 
     *(uint32_t *)(frame + 0x30) = 0;
     if ((int32_t)*(uint32_t *)(frame + 0x04) <= 0) return 0;
 
-    {
-        uint32_t y = arg4;
-        uint32_t ebx = 0xffffff00u;
-        *(uint32_t *)(frame + 0x2c) = 1u - arg4;
+    uint32_t phase = 0xffffff00u;
+    *(uint32_t *)(frame + 0x2c) = 1u - y;
 
-        for (;;) {
-            uint32_t top = *(uint32_t *)(frame + 0x30);
-            uint32_t right = *(uint32_t *)(frame + 0x08);
-            uint32_t bottom = *(uint32_t *)(frame + 0x2c) + y;
+    for (;;) {
+        uint32_t top = *(uint32_t *)(frame + 0x30);
+        WIN32(SetRect, frame + 0x0c, 0u, top, *(uint32_t *)(frame + 0x08),
+              *(uint32_t *)(frame + 0x2c) + y);
 
-            WIN32(SetRect, frame + 0x0c, 0u, top, right, bottom);
-
-            if (arg6 <= 3u) {
-                uint32_t entry = (&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[ebx & 0x1ffu];
-                uint32_t x = arg3 + Sar16(entry * (255u - (uint32_t)arg5));
-
-                switch (arg6) {
-                case 0: {
-                    uint32_t fn = GetVtableEntry(arg1, 0x0c);
-                    CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, x, y, frame + 0x0c, 0u, arg8);
-                    break;
-                }
-                case 1: {
-                    uint32_t fn = GetVtableEntry(arg1, 0x08);
-                    CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, x, y, frame + 0x0c, 0u, arg8);
-                    break;
-                }
-                case 2: {
-                    uint32_t fn = GetVtableEntry(arg1, 0x20);
-                    CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, x, y, arg7, frame + 0x0c, 0u, arg8);
-                    break;
-                }
-                case 3: {
-                    uint32_t fn = GetVtableEntry(arg1, 0x4c);
-                    CALL_THIS(fn, (void *)(uintptr_t)arg1, arg2, x, y, frame + 0x0c, 0u, arg8);
-                    break;
-                }
-                }
+        if (mode <= 3) {
+            uint32_t sway = Sar16(Math_Cosines[phase & 0x1ff] * (255u - (uint32_t)alpha));
+            switch (mode) {
+            case 0: VCALL(dst, 0x0c, src, x + sway, y, frame + 0x0c, 0u, arg8); break;
+            case 1: VCALL(dst, 0x08, src, x + sway, y, frame + 0x0c, 0u, arg8); break;
+            case 2: VCALL(dst, 0x20, src, x + sway, y, arg7, frame + 0x0c, 0u, arg8); break;
+            case 3: VCALL(dst, 0x4c, src, x + sway, y, frame + 0x0c, 0u, arg8); break;
             }
-
-            uint32_t newtop = *(uint32_t *)(frame + 0x30) + 1u;
-            int32_t height = (int32_t)*(uint32_t *)(frame + 0x04);
-            y += 1u;
-            ebx += 8u;
-            *(uint32_t *)(frame + 0x30) = newtop;
-            if ((int32_t)newtop >= height) break;
         }
+
+        uint32_t newTop = *(uint32_t *)(frame + 0x30) + 1;
+        int32_t height = (int32_t)*(uint32_t *)(frame + 0x04);
+        y += 1;
+        phase += 8;
+        *(uint32_t *)(frame + 0x30) = newTop;
+        if ((int32_t)newTop >= height) break;
     }
 
     return 0;

@@ -1,24 +1,20 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
 
-/* Clears a selected slot and dispatches a six-argument virtual callback on the supplied object. */
-GAME_FN(0x47d2e0, THISCALL, uint32_t, AlbumCardInfo_DrawFrameRow, (uint8_t *self, uint32_t arg1, uint32_t arg2))
+/* The same draw, but always the fourth picture of the layout, drawn as one row of the frame */
+GAME_FN(0x47d2e0, THISCALL, uint32_t, AlbumCardInfo_DrawFrameRow, (AlbumCardInfo *self, void *handler, uint32_t unused))
 {
-    uint32_t slot = 3u;
+    Layout *pictures = &self->pictures;
+    uint32_t index = 3;
+    void *shared = pictures->list.ref.obj;
+    uint32_t position = ((uint32_t *)(uintptr_t)pictures->list.names)[3 * 2 + 1];
 
-    uint32_t objA = FIELD(uint32_t, self, 0x230);
-    uint32_t vtA = FIELD(uint32_t, objA, 0);
-    uint32_t ebx_val = FIELD(uint32_t, FIELD(uint32_t, self, 0x1e8), 0x1c);
+    VCALL(shared, 0, &index);
+    VCALL(pictures, 8, index, 0xffffffff);
 
-    CALL_THIS(FIELD(uint32_t, vtA, 0), objA, &slot);
+    FIELD(uint32_t *, pictures, 0x28)[index] = 0;
 
-    uint8_t *objB = self + 0x1e0;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, objB, 0), 8), objB, slot, 0xffffffffu);
+    uint32_t height = self->info.bottom - self->info.unknown_1b8 - 1;
+    void *surface = ((OwnedPtr *)pictures->list.images.first)[index].ptr;
 
-    FIELD(uint32_t, FIELD(uint32_t, self, 0x208), slot * 4u) = 0u;
-
-    uint32_t diff = FIELD(uint32_t, self, 0x1c8) - FIELD(uint32_t, self, 0x1b8) - 1u;
-    uint32_t vtFinal = FIELD(uint32_t, arg1, 0);
-    uint32_t first = FIELD(uint32_t, FIELD(uint32_t, self, 0x240), slot * 8u + 4u);
-
-    return CALL_THIS(FIELD(uint32_t, vtFinal, 0xc), arg1, first, ebx_val, diff, 0u, 0u, 0u);
+    return VCALL(handler, 0xc, surface, position, height, 0, 0, 0);
 }

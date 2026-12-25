@@ -1,18 +1,17 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* constructor: initializes a list-like object (vtable ObjectList_Vtable, three zeroed fields) and registers it via DwordMap_InsertUnique */
-GAME_FN(0x40fbb0, THISCALL, uint32_t *, ObjectList_Construct, (uint32_t *self)) {
-    uint8_t junk = 0;
-    uint32_t loc[2];
-    uint32_t buf[2];
+/* constructor: zeroes the item vector, sets the vtable and registers this in the global registry map */
+GAME_FN(0x40fbb0, THISCALL, uint32_t *, ObjectList_Construct, (uint32_t *self))
+{
+    uint32_t out[2];
+    uint32_t key[2] = { (uint32_t)self, (uint32_t)self };
+    Vector *items = (Vector *)((uint8_t *)self + 4);
 
-    *(uint8_t *)(self + 1) = junk;
-    self[2] = 0;
-    self[3] = 0;
-    self[4] = 0;
-    loc[1] = (uint32_t)self;
+    items->alloc = 0;
+    items->first = NULL;
+    items->last = NULL;
+    items->end = NULL;
     *self = ADDR(ObjectList_Vtable);
-    loc[0] = (uint32_t)self;
-    CALL(DwordMap_InsertUnique, 0x5f3328, buf, loc);
+    CALL(DwordMap_InsertUnique, 0x5f3328, out, key);
     return self;
 }

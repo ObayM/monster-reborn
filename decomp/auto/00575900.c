@@ -1,23 +1,14 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x575900, CDECLCALL, void, Grave_ToDeck, (uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
-    uint32_t r0;
-    uint32_t u;
-    uint32_t r;
-    uint32_t base;
-    uint32_t t;
-    uint32_t p2;
-    uint32_t p3;
-
-    r0 = CALL(Grave_FindCopy, arg1, arg2);
-    if ((int32_t)r0 < 0) {
+/* a card used as fusion material goes back to the fusion pile, otherwise to the deck */
+GAME_FN(0x575900, CDECLCALL, void, Grave_ToDeck, (uint32_t player, uint32_t serial, uint32_t how))
+{
+    if ((int32_t)CALL(Grave_FindCopy, player, serial) < 0)
         return;
-    }
-    u = CALL(Card_IdFromSerial, arg2);
-    r = CALL(Card_IsFusion, u);
-    base = (r != 0) ? 0xcu : 0xdu;
-    t = ((arg3 & 0xffff0000u) | (arg3 == 0 ? 1u : 0u)) << 7;
-    p3 = ((t | base) << 1) | (arg1 & 1u);
-    p2 = (uint32_t)(uint8_t)((arg1 & 1u) | 0x1cu) | ((arg2 & 0xffu) << 8);
-    CALL(Event_Post, 0x8eu, p2, p3, 0u);
+    uint32_t card = CALL(Card_IdFromSerial, serial);
+    uint32_t place = CALL(Card_IsFusion, card) ? PLACE_FUSION : PLACE_DECK;
+    uint32_t how_bits = ((how & 0xffff0000) | (how == 0)) << 7;
+    uint32_t from = (player & 1) | PLACE_GRAVE << 1 | (serial & 0xff) << 8;
+    uint32_t to = ((how_bits | place) << 1) | (player & 1);
+    CALL(Event_Post, EVENT_MOVE_CARD, from, to, 0);
 }

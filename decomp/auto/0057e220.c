@@ -1,21 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* fills the effect with a card in a player's hand, then asks if it can be used from there */
 GAME_FN(0x57e220, CDECLCALL, uint32_t, Effect_CanUseInHand, (uint16_t *rec, uint32_t sel, int32_t base)) {
-    uint32_t e = sel & 1;
-    uint32_t idx = (uint32_t)base + e * 0x350 + e;
-    uint32_t *p = (uint32_t *)(ADDR(Player_Hand) + idx * 4);
-    uint32_t t;
-    uint32_t w2;
-    uint32_t v;
+    uint32_t player = sel & 1;
+    Card *card = &PLAYER_OF(sel)->hand[base];
 
-    rec[0] = (uint16_t)(*(uint16_t *)p & 0xfff);
-    t = (uint32_t)rec[1];
-    w2 = (uint32_t)rec[2];
-    t = ((t & 0xbfd6) ^ e) | 0x16;
-    rec[1] = (uint16_t)t;
-    v = *p;
-    t = ((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5);
-    t = ((t ^ w2) & 0x1fe0) ^ w2;
-    rec[2] = (uint16_t)t;
+    rec[0] = (uint16_t)(card->word & 0xfff);
+    /* the place bits become PLACE_HAND, the player bit becomes the hand's owner */
+    rec[1] = (uint16_t)(((rec[1] & 0xbfd6) ^ player) | (PLACE_HAND << 1));
+    /* the card's serial number goes into the serial bits, the rest stays */
+    rec[2] = (uint16_t)(((Card_Serial(card->word) << 5) ^ rec[2]) & 0x1fe0 ^ rec[2]);
     return CALL(Effect_CanUseSet, rec, 0);
 }

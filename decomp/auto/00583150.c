@@ -1,4 +1,3 @@
-#include "../decomp.h"
 #include "../types/duel.h"
 
 /* Needs two cards of kind 0x5f4 to choose from */

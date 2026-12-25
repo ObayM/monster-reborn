@@ -1,4 +1,3 @@
-#include "../decomp.h"
 #include "../types/duel.h"
 
 /* Needs a monster in a graveyard */

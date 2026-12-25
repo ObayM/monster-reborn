@@ -1,18 +1,18 @@
-#include "../decomp.h"
+#include "../types/deck_windows.h"
 
-/* advances a counter, clamping it down to 1 if it reaches 1 or more; clears a flag and resets two fields when it stays below 1 */
-GAME_FN(0x4753f0, THISCALL, int32_t, WarningWindow_OnClosed, (uint8_t *self)) {
-    int32_t eax = FIELD(int32_t, self, 0xbc) + 1;
-    if (eax >= 1) {
-        eax = 1;
+/* clamps a counter to 1 and, while it stays below, readies the window to open again */
+GAME_FN(0x4753f0, THISCALL, int32_t, WarningWindow_OnClosed, (WarningWindow *self)) {
+    int32_t page = self->panel.page + 1;
+    if (page >= 1) {
+        page = 1;
     }
-    FIELD(int32_t, self, 0xbc) = eax;
-    if (eax < 1) {
-        FIELD(uint32_t, self, 0xc4) = 1;
-        FIELD(uint32_t, self, 0xc0) = 0;
-        FIELD(uint8_t, self, 0x04) = 0;
+    self->panel.page = page;
+    if (page < 1) {
+        self->panel.state = PANEL_OPENING;
+        self->panel.progress = 0;
+        self->panel.base.active = 0;
         return 0;
     }
-    FIELD(uint8_t, self, 0x04) = 0;
-    return eax;
+    self->panel.base.active = 0;
+    return page;
 }

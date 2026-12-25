@@ -28,6 +28,12 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
     conv ret name args; HOST_SIG(name, CONV_OF_##conv, ret, args); \
     static const struct ygo_hook hook_##name __attribute__((used, section("ygo_hooks"), aligned(4))) = { addr, (void *)name, #name }; \
     conv ret name args
+/* what `delete object` calls: the destructor, and with bit 0 of flags the memory is freed too */
+#define GAME_DELETE(addr, name, destruct) \
+    GAME_FN(addr, THISCALL, uint32_t, name, (void *self, uint32_t flags)) { CALL(destruct, self); if (flags & 1) CALL(Mem_Free, self); return (uint32_t)self; }
+/* run before main for a static object with nothing to construct or destruct, there's one for every file that includes it */
+#define GAME_EMPTY_INIT(addr, name) \
+    GAME_FN(addr, CDECLCALL, uint32_t, name, (void)) { if (!(StaticInit_Guard & 1)) StaticInit_Guard |= 1; return CALL(Exit_Register, AT_Static_DoNothing); }
 
 /* a field at a byte offset from a pointer, for structs whose layout is not worked out yet */
 #define FIELD(type, p, off) (*(type *)((uint8_t *)(p) + (off)))

@@ -1,37 +1,26 @@
-#include "../decomp.h"
+#include "../types/lan_screen.h"
 
-/* a pointer that shares its object with others on a circular list; the last one to let go frees it */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;        /* 0x00 */
-    uint32_t obj;       /* 0x04 */
-    SharedRef *next;    /* 0x08  NULL when not sharing */
-    SharedRef *prev;    /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
+/* lets go of a LanGame, or just unlinks from the ring while others still hold it */
 GAME_FN(0x421fb0, THISCALL, void, SharedRef_ReleaseLanGame, (SharedRef *self)) {
     if (self->next == NULL) {
-        self->obj = 0;
+        self->obj = NULL;
         return;
     }
     if (self->next == self) {
-        uint32_t obj = self->obj;
-        if (obj != 0) {
-            CALL(LanGame_Destruct, obj);
-            CALL(Mem_Free, obj);
+        LanGame *game = (LanGame *)self->obj;
+        if (game != NULL) {
+            CALL(LanGame_Destruct, game);
+            CALL(Mem_Free, game);
             self->prev = NULL;
             self->next = NULL;
-            self->obj = 0;
+            self->obj = NULL;
             return;
         }
     } else {
-        uint32_t prev = (uint32_t)self->prev;
-        self->next->prev = (SharedRef *)prev;
-        uint32_t next = (uint32_t)self->next;
-        FIELD(SharedRef *, (void *)prev, 0x08) = (SharedRef *)next;
+        self->next->prev = self->prev;
+        self->prev->next = self->next;
     }
     self->prev = NULL;
     self->next = NULL;
-    self->obj = 0;
+    self->obj = NULL;
 }

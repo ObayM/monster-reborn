@@ -1,28 +1,23 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
 /* Clears an 8-byte entry and invokes the virtual deleting destructor of its object if present */
-GAME_FN(0x40ED00, THISCALL, uint32_t, ImageList_Free, (void *self, uint32_t index))
+GAME_FN(0x40ED00, THISCALL, uint32_t, ImageList_Free, (ImageList *self, uint32_t index))
 {
-    uint32_t base = *(uint32_t *)((uint8_t *)self + 0x60);
-    uint8_t *entry = (uint8_t *)(uint32_t)(base + index * 8);
-    uint8_t present = *entry;
-    uint32_t object;
+    OwnedPtr *entry = (OwnedPtr *)self->images.first + index;
+    uint8_t present = entry->owns;
 
-    *entry = 0;
+    entry->owns = 0;
 
     if (present == 0) {
-        *(uint32_t *)(entry + 4) = 0;
+        entry->ptr = NULL;
         return 0;
     }
 
-    object = *(uint32_t *)(entry + 4);
-    *(uint32_t *)(entry + 4) = 0;
+    void *object = entry->ptr;
+    entry->ptr = NULL;
 
-    if (object != 0) {
-        uint32_t vtbl = *(uint32_t *)object;
-        uint32_t fn = *(uint32_t *)vtbl;
-        CALL_THIS(fn, (void *)object, 1);
-    }
+    if (object != NULL)
+        VCALL(object, 0, 1);
 
     return 0;
 }

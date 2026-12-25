@@ -1,31 +1,29 @@
 #include "../decomp.h"
 
-/* resets the object's vtable and tears down a shared global object when its reference count reaches zero */
-GAME_FN(0x548310, THISCALL, void, PadList_Destruct, (void *self)) {
-    uint32_t count;
-    uint8_t flag;
-    uint32_t obj;
+/* resets the object's vtable and tears down the shared DirectInput object when its last user lets go */
+GAME_FN(0x548310, THISCALL, void, PadList_Destruct, (void *self))
+{
+    uint32_t users, com;
+    uint8_t owned;
 
     *(uint32_t *)self = ADDR(PadList_Vtable);
 
-    count = DirectInput_Users - 1;
-    DirectInput_Users = count;
-    if (count != 0) {
+    users = DirectInput_Users - 1;
+    DirectInput_Users = users;
+    if (users != 0) {
         return;
     }
 
-    flag = DirectInput_Owned;
+    owned = DirectInput_Owned;
     DirectInput_Owned = 0;
-    if (flag == 0) {
+    if (owned == 0) {
         DirectInput_Object = 0;
         return;
     }
 
-    obj = DirectInput_Object;
+    com = DirectInput_Object;
     DirectInput_Object = 0;
-    if (obj == 0) {
-        return;
+    if (com != 0) {
+        CALL_THIS(*(uint32_t *)(*(uint32_t *)com), (void *)com, 1);
     }
-
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)obj), (void *)obj, 1);
 }

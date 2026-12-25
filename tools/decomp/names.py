@@ -18,6 +18,9 @@ MACRO = {"gfx_poly.c": {"POLY": ("CDECL", "Poly_{0}"), "POLY_MIX": ("CDECL", "Po
          "tree.c": {"TREE_NEXT": ("THIS", "Next_{0}"), "TREE_PREVIOUS": ("THIS", "Previous_{0}"),
                     "TREE_ERASE_ALL": ("THIS", "EraseAll_{0}"), "TREE_ERASE": ("THIS", "Erase_{0}")}}
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,", re.M)
+# the two shapes of function that are there hundreds of times: macros of decomp.h that stand for a whole GAME_FN
+SHORT = re.compile(r"^(GAME_DELETE|GAME_EMPTY_INIT)\((0x[0-9a-fA-F]+), (\w+)(?=[,)])", re.M)
+SHORT_CONV = {"GAME_DELETE": "THIS", "GAME_EMPTY_INIT": "CDECL"}
 MADE = re.compile(r"^((?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\((0x[0-9a-fA-F]+)\s*,\s*(\w+)", re.M)
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 
@@ -77,6 +80,8 @@ def main():
         for m in DEF.finditer(t):
             a = int(m[1], 16); conv[a] = CONV[m[2]]; defined.setdefault(a, (p, m[4]))   # one is there twice
             if a not in fn and not m[4].startswith("sub_"): fn[a] = (m[4], "")
+        for m in SHORT.finditer(t):
+            a = int(m[2], 16); conv[a] = SHORT_CONV[m[1]]; defined.setdefault(a, (p, m[3])); fn.setdefault(a, (m[3], ""))
         for m in MADE.finditer(t):
             if how := macro_of(p, m[1]):
                 a = int(m[2], 16); conv[a] = how[0]; made[a] = how[1].format(m[2], m[3])
@@ -106,7 +111,8 @@ def main():
         t = re.sub(r"\bCALL_(CDECL|THIS|STD|FAST)(64)?\(\s*(?:\(uint32_t\)|\(void \*\))?(0x[0-9a-fA-F]+|AT_\w+?)[uU]?(?=\s*[,)])", call, t)
         t = re.sub(r"\bCALL(64)?\((\w+)", lambda m: f"CALL{m[1] or ''}({new_fn.get(m[2], m[2])}", t)
         t = re.sub(r"\bAT_(\w+)", lambda m: "AT_" + new_fn.get(m[1], m[1]), t)
-        if pointers: t = re.sub(r"(?<!GAME_FN\()\b0x0*[45][0-9a-fA-F]{5}[uU]?\b", named, t)
+        t = re.sub(r"^(GAME_DELETE\(0x[0-9a-fA-F]+, \w+, )(\w+)", lambda m: m[1] + new_fn.get(m[2], m[2]), t, flags=re.M)
+        if pointers: t = re.sub(r"(?<!GAME_FN\()(?<!GAME_DELETE\()(?<!GAME_EMPTY_INIT\()\b0x0*[45][0-9a-fA-F]{5}[uU]?\b", named, t)
         if here: t = re.sub(r"\b\w+\b", lambda m: here.get(m[0], m[0]), t)
         for where in READ, COUNTED: t = where.sub(lambda m: use(m, var), t)
         t = PLAIN.sub(lambda m: m[2] if types.get(m[2]) == m[1] else m[0], t)
@@ -118,8 +124,8 @@ def main():
         return re.sub(r"\b0x0*([45][0-9a-fA-F]{5}|a[0-9a-fA-F]{5})\b", lambda m: real.get(int(m[1], 16)) or var.get(int(m[1], 16), (m[0],))[0], t)
 
     for p, t in files.items():
-        here = {n: name[a] for a, (q, n) in defined.items() if q == p and n != name[a]} if DEF.search(t) else {}
-        pointers = p.endswith(".h") or "/auto/" in p   # the others make names out of addresses
+        here = {n: name[a] for a, (q, n) in defined.items() if q == p and n != name[a]} if DEF.search(t) or SHORT.search(t) else {}
+        pointers = os.path.basename(p) not in MACRO   # those make names out of addresses
         parts, i = [], 0
         for m in COMMENT.finditer(t): parts += [code(t[i:m.start()], here, pointers), comment(m[0])]; i = m.end()
         t = "".join(parts) + code(t[i:], here, pointers)

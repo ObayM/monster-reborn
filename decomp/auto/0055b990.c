@@ -1,138 +1,121 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* Draws a source surface, either directly for large sizes or tiled in 4x4 cells with noise offsets */
 GAME_FN(0x55b990, CDECLCALL, uint32_t, Wipe_ShiftedTiles,
-        (uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3,
-         int32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7))
+        (void *dest, void *src, uint32_t drawX, uint32_t drawY,
+         int32_t size, uint32_t mode, uint32_t extra, uint32_t userData))
 {
-    if (arg4 <= 0)
+    if (size <= 0)
         return 0;
 
-    if (arg4 >= 0x100 && arg5 <= 3) {
-        switch (arg5) {
+    /* sizes from 256 up are drawn whole, the noise offsets would be too small to matter */
+    if (size >= 0x100 && mode <= 3) {
+        switch (mode) {
         case 0:
-            return CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[3],
-                             arg0, arg1, arg2, arg3, 0u, 0u, arg7);
+            return VCALL(dest, 0x0c, src, drawX, drawY, 0, 0, userData);
         case 1:
-            return CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[2],
-                             arg0, arg1, arg2, arg3, 0u, 0u, arg7);
+            return VCALL(dest, 0x08, src, drawX, drawY, 0, 0, userData);
         case 2:
-            return CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[8],
-                             arg0, arg1, arg2, arg3, arg6, 0u, 0u, arg7);
+            return VCALL(dest, 0x20, src, drawX, drawY, extra, 0, 0, userData);
         case 3:
-            return CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[19],
-                             arg0, arg1, arg2, arg3, 0u, 0u, arg7);
+            return VCALL(dest, 0x4c, src, drawX, drawY, 0, 0, userData);
         }
     }
 
-    uint8_t *gf = (uint8_t *)guest_frame();
-    uint8_t *pRect = gf + 0x20;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    int32_t *widthOut = (int32_t *)(frame + 0x04);
+    int32_t *curY = (int32_t *)(frame + 0x08);
+    int32_t *heightOut = (int32_t *)(frame + 0x0c);
+    int32_t *shrinkSlot = (int32_t *)(frame + 0x10);
+    int32_t *cellWSlot = (int32_t *)(frame + 0x14);
+    int32_t *noiseRowX = (int32_t *)(frame + 0x18);
+    int32_t *noiseRowY = (int32_t *)(frame + 0x1c);
+    void *rect = frame + 0x20;
+    int32_t *yoffSlot = (int32_t *)(frame + 0x34);
+    int32_t *curX = (int32_t *)(frame + 0x44);
 
-    CALL_THIS(((uint32_t *)(*(uint32_t *)arg1))[14], arg1,
-              (void *)(gf + 0x04), (void *)(gf + 0x0c));
+    VCALL(src, 0x38, widthOut, heightOut);
     CALL(Wipe_EnsureTables);
 
-    int32_t height = *(int32_t *)(gf + 0x0c);
-    int32_t scale = (arg4 >> 1) + 1;
+    int32_t height = *heightOut;
+    int32_t shrink = (size >> 1) + 1;
 
-    *(int32_t *)(gf + 0x08) = 0;
-    *(int32_t *)(gf + 0x10) = scale;
+    *curY = 0;
+    *shrinkSlot = shrink;
 
     if (height <= 0)
         return 0;
 
     for (;;) {
-        int32_t width = *(int32_t *)(gf + 0x04);
+        int32_t width = *widthOut;
 
-        *(int32_t *)(gf + 0x44) = 0;
+        *curX = 0;
 
         if (width > 0) {
-            int32_t y = *(int32_t *)(gf + 0x08);
-            int32_t yq = y >> 2;
+            int32_t row = *curY >> 2;
 
-            *(int32_t *)(gf + 0x18) = yq * 13;
-            *(int32_t *)(gf + 0x1c) = yq * 19;
+            *noiseRowX = row * 13;
+            *noiseRowY = row * 19;
 
             int32_t x = 0;
             while (x < width) {
-                uint32_t table = Wipe_Noise;
-                int32_t divisor = *(int32_t *)(gf + 0x10);
-                int32_t xq = x >> 2;
+                int32_t cell = x >> 2;
+                int32_t divisor = *shrinkSlot;
+                uint8_t *noise = (uint8_t *)Wipe_Noise;
 
-                uint32_t idx1 = ((uint32_t)(*(int32_t *)(gf + 0x18)) +
-                                 (uint32_t)xq) & 0xffu;
-                uint8_t b1 = ((uint8_t *)table)[idx1];
-                int32_t num1 = (int32_t)b1 - 0x80;
-                int32_t xoff = num1 / divisor;
+                int32_t xoff = ((int32_t)noise[((uint32_t)*noiseRowX + (uint32_t)cell) & 0xff] - 0x80) / divisor;
+                int32_t yoff = ((int32_t)noise[((uint32_t)*noiseRowY + (uint32_t)cell) & 0xff] - 0x80) / divisor;
 
-                uint32_t idx2 = ((uint32_t)(*(int32_t *)(gf + 0x1c)) +
-                                 (uint32_t)xq) & 0xffu;
-                uint8_t b2 = ((uint8_t *)table)[idx2];
-                int32_t num2 = (int32_t)b2 - 0x80;
-                int32_t yoff = num2 / divisor;
+                *yoffSlot = yoff;
 
-                *(int32_t *)(gf + 0x34) = yoff;
-
-                int32_t top = *(int32_t *)(gf + 0x08);
+                int32_t top = *curY;
                 int32_t left = x;
-
                 if (left < 0)
                     left = 0;
                 if (top < 0)
                     top = 0;
 
-                int32_t cropW = 4;
-                *(int32_t *)(gf + 0x14) = cropW;
-                if (left + 4 > width) {
-                    cropW = width - left;
-                    *(int32_t *)(gf + 0x14) = cropW;
+                int32_t cellW = 4;
+                *cellWSlot = cellW;
+                if (left + cellW > width) {
+                    cellW = width - left;
+                    *cellWSlot = cellW;
                 }
 
-                int32_t cropH = 4;
-                if (top + 4 > *(int32_t *)(gf + 0x0c)) {
-                    cropH = *(int32_t *)(gf + 0x0c) - top;
-                }
+                int32_t cellH = 4;
+                if (top + cellH > *heightOut)
+                    cellH = *heightOut - top;
 
-                cropW = *(int32_t *)(gf + 0x14);
+                WIN32(SetRect, rect, left, top, left + cellW, top + cellH);
 
-                WIN32(SetRect, (void *)pRect,
-                         (uint32_t)left, (uint32_t)top,
-                         (uint32_t)(left + cropW),
-                         (uint32_t)(top + cropH));
+                if (mode <= 3) {
+                    uint32_t px = (uint32_t)left + (uint32_t)xoff + drawX;
+                    uint32_t py = (uint32_t)top + (uint32_t)yoff + drawY;
 
-                if (arg5 <= 3) {
-                    uint32_t X = (uint32_t)left + (uint32_t)xoff + arg2;
-                    uint32_t Y = (uint32_t)top + (uint32_t)yoff + arg3;
-
-                    switch (arg5) {
+                    switch (mode) {
                     case 0:
-                        CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[3],
-                                  arg0, arg1, X, Y, (void *)pRect, 0u, arg7);
+                        VCALL(dest, 0x0c, src, px, py, rect, 0, userData);
                         break;
                     case 1:
-                        CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[2],
-                                  arg0, arg1, X, Y, (void *)pRect, 0u, arg7);
+                        VCALL(dest, 0x08, src, px, py, rect, 0, userData);
                         break;
                     case 2:
-                        CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[8],
-                                  arg0, arg1, X, Y, arg6, (void *)pRect, 0u, arg7);
+                        VCALL(dest, 0x20, src, px, py, extra, rect, 0, userData);
                         break;
                     case 3:
-                        CALL_THIS(((uint32_t *)(*(uint32_t *)arg0))[19],
-                                  arg0, arg1, X, Y, (void *)pRect, 0u, arg7);
+                        VCALL(dest, 0x4c, src, px, py, rect, 0, userData);
                         break;
                     }
                 }
 
                 x += 4;
-                *(int32_t *)(gf + 0x44) = x;
+                *curX = x;
             }
         }
 
-        int32_t newY = *(int32_t *)(gf + 0x08) + 4;
-        *(int32_t *)(gf + 0x08) = newY;
-
-        if (newY >= *(int32_t *)(gf + 0x0c))
+        int32_t nextY = *curY + 4;
+        *curY = nextY;
+        if (nextY >= *heightOut)
             break;
     }
 

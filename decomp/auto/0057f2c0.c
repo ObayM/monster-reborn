@@ -1,9 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57f2c0, CDECLCALL, uint32_t, CanUse_Kuriboh, (uint32_t param)) {
-    uint8_t dl = Duel_Phase;
-    uint16_t w = *(uint16_t *)(param + 2);
-    if ((((uint8_t)w ^ dl) & 1) == 0)
+/* Kuriboh is discarded from the hand on the other player's turn */
+GAME_FN(0x57f2c0, CDECLCALL, uint32_t, CanUse_Kuriboh, (Effect *effect)) {
+    uint16_t from = effect->from;
+    uint8_t phase = Duel_Phase;
+    if (((from ^ phase) & 1) == 0)
         return 0;
-    return ((uint32_t)w & 0xfc0u) == 0x340u ? 1u : 0u;
+    return (from & 0xfc0u) == 0x340u;
 }

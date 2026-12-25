@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
-/* Reallocates the buffer at this+4 to hold n 32-bit elements (n*4 bytes) and marks it as owned (this+8 = 1) */
-GAME_FN(0x47f8d0, THISCALL, void, AutoArray_Allocate, (uint8_t *self, int32_t n)) {
-    uint8_t local_c[12];
-    uint32_t p = CALL(Mem_Alloc, (uint32_t)(n * 4));
-    int freeNew = 1;
-    if (self != local_c) {
-        if (FIELD(uint32_t, self, 4) != 0 && FIELD(uint8_t, self, 8) != 0) {
-            CALL(Mem_Free, FIELD(uint32_t, self, 4));
-            FIELD(uint8_t, self, 8) = 0;
+/* Frees the old buffer at array+4, stores a fresh one for count 32-bit elements and marks it owned (array+8 = 1).
+ * When the caller passed the empty temporary that sits at this same stack slot, the new buffer is freed again instead. */
+GAME_FN(0x47f8d0, THISCALL, void, AutoArray_Allocate, (uint8_t *array, int32_t count)) {
+    uint8_t empty[12];
+    uint32_t cards = CALL(Mem_Alloc, (uint32_t)(count * 4));
+    int on_stack = array == empty;
+    if (!on_stack) {
+        if (FIELD(uint32_t, array, 4) != 0 && FIELD(uint8_t, array, 8) != 0) {
+            CALL(Mem_Free, FIELD(uint32_t, array, 4));
+            FIELD(uint8_t, array, 8) = 0;
         }
-        FIELD(uint32_t, self, 4) = p;
-        FIELD(uint8_t, self, 8) = 1;
-        freeNew = 0;
+        FIELD(uint32_t, array, 4) = cards;
+        FIELD(uint8_t, array, 8) = 1;
     }
-    if (p != 0 && freeNew) {
-        CALL(Mem_Free, p);
+    if (cards != 0 && on_stack) {
+        CALL(Mem_Free, cards);
     }
 }

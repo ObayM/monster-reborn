@@ -24,18 +24,18 @@ _Static_assert(offsetof(BufferList, p04) == 0x04 && offsetof(BufferList, p08) ==
 
 /* allocates a 0xff0-byte buffer and appends it to the object's pointer array, growing the array when full */
 GAME_FN(0x55d010, THISCALL, uint32_t, Deque_AddBlock, (BufferList *self)) {
-    uint32_t buf = CALL(Mem_Alloc, 0xff0u);
+    uint32_t block = CALL(Mem_Alloc, 0xff0u);
 
     if (self->p2c == 0) {
         self->p28 = 2;
-        uint32_t arr = CALL(Mem_Alloc, 8u);
-        self->p24 = arr;
-        FIELD(uint32_t, arr, 4) = buf;
+        uint32_t map = CALL(Mem_Alloc, 8u);
+        self->p24 = map;
+        FIELD(uint32_t, map, 4) = block;
         uint32_t slot = self->p24 + 4;
-        uint32_t end = buf + 0xff0;
-        uint32_t mid = buf + 0x7f8;
-        self->p14 = buf;
-        self->p04 = buf;
+        uint32_t end = block + 0xff0;
+        uint32_t mid = block + 0x7f8;
+        self->p14 = block;
+        self->p04 = block;
         self->p18 = end;
         self->p08 = end;
         self->p1c = mid;
@@ -51,12 +51,12 @@ GAME_FN(0x55d010, THISCALL, uint32_t, Deque_AddBlock, (BufferList *self)) {
         if (cur < last) {
             uint32_t nxt = cur + 4;
             self->p20 = nxt;
-            FIELD(uint32_t, nxt, 0) = buf;
+            FIELD(uint32_t, nxt, 0) = block;
             uint32_t slot = self->p20;
             uint32_t val = FIELD(uint32_t, slot, 0);
             self->p14 = val;
             self->p18 = val + 0xff0;
-            self->p1c = buf;
+            self->p1c = block;
             self->p20 = slot;
             return slot;
         }
@@ -69,16 +69,16 @@ GAME_FN(0x55d010, THISCALL, uint32_t, Deque_AddBlock, (BufferList *self)) {
         if (bytes < 0)
             bytes = 0;
         uint32_t newbase = CALL(Mem_Alloc, (uint32_t)bytes);
+        uint32_t middle = newbase + ((slots2 >> 2) * 4u);
         uint32_t old_begin = self->p10;
-        uint32_t piVar4 = newbase + ((slots2 >> 2) * 4u);
         uint32_t src = old_begin;
         uint32_t stop = self->p20 + 4;
-        uint32_t dst = piVar4;
+        uint32_t dst = middle;
         if (src != stop) {
             do {
-                uint32_t v = FIELD(uint32_t, src, 0);
+                uint32_t val = FIELD(uint32_t, src, 0);
                 src += 4;
-                FIELD(uint32_t, dst, 0) = v;
+                FIELD(uint32_t, dst, 0) = val;
                 dst += 4;
             } while (src != stop);
         }
@@ -86,18 +86,18 @@ GAME_FN(0x55d010, THISCALL, uint32_t, Deque_AddBlock, (BufferList *self)) {
         CALL(Mem_Free, oldbase);
         self->p24 = newbase;
         self->p28 = (uint32_t)count * 2u;
-        uint32_t newslot = piVar4 + (uint32_t)count * 4u;
-        FIELD(uint32_t, newslot, 0) = buf;
+        uint32_t newslot = middle + (uint32_t)count * 4u;
+        FIELD(uint32_t, newslot, 0) = block;
         uint32_t saved0c = self->p0c;
-        uint32_t first = FIELD(uint32_t, piVar4, 0);
+        uint32_t first = FIELD(uint32_t, middle, 0);
         self->p04 = first;
         self->p08 = first + 0xff0;
         self->p0c = saved0c;
-        self->p10 = piVar4;
+        self->p10 = middle;
         uint32_t newbuf = FIELD(uint32_t, newslot, 0);
         self->p14 = newbuf;
         self->p18 = newbuf + 0xff0;
-        self->p1c = buf;
+        self->p1c = block;
         self->p20 = newslot;
         return newslot;
     }

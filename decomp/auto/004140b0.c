@@ -1,19 +1,19 @@
-#include "../decomp.h"
+#include "../types/attack_display.h"
 
-/* sets up four stored fields and picks state 6 or 7 depending on flags */
-GAME_FN(0x4140b0, THISCALL, void, AttackDisplay_SetResult, (uint8_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
-    FIELD(uint32_t, self, 0x28) = a;
-    FIELD(uint32_t, self, 0x30) = c;
-    uint32_t e = FIELD(uint32_t, self, 0x24);
-    FIELD(uint32_t, self, 0x2c) = b;
-    FIELD(uint32_t, self, 0x34) = d;
-    FIELD(uint32_t, self, 0x14) = 0;
-    if (e != 0xffffffffu) {
-        uint32_t i = (FIELD(uint32_t, self, 0x18) == 0) ? 1 : 0;
-        if ((FIELD(uint8_t, self, 0x30 + i * 4) & 2) == 0 && FIELD(uint32_t, self, 0x28 + i * 4) == 0) {
-            FIELD(uint32_t, self, 0x10) = 6;
+/* stores the damage and result flags of both players, then pauses or shows the result */
+GAME_FN(0x4140b0, THISCALL, void, AttackDisplay_SetResult, (AttackDisplay *self, uint32_t p0_damage, uint32_t p1_damage, uint32_t p0_flags, uint32_t p1_flags)) {
+    self->damage[0] = p0_damage;
+    self->flags[0] = p0_flags;
+    int32_t target_place = self->target_place;
+    self->damage[1] = p1_damage;
+    self->flags[1] = p1_flags;
+    self->timer = 0;
+    if (target_place != -1) {
+        int32_t defender = (self->player == 0) ? 1 : 0;
+        if ((self->flags[defender] & 2) == 0 && self->damage[defender] == 0) {
+            self->state = ATTACK_PAUSE;
             return;
         }
     }
-    FIELD(uint32_t, self, 0x10) = 7;
+    self->state = ATTACK_RESULT;
 }

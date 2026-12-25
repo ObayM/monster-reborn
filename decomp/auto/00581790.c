@@ -1,58 +1,53 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581790, CDECLCALL, uint32_t, CanUse_WhenCardLost, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
-    uint32_t flags = *(uint32_t *)(param_1 + 0x10);
-    (void)param_2;
-    if (param_3 != 0) {
+/* Gust, Driving Snow and Major Riot: traps that answer when a card leaves a zone */
+GAME_FN(0x581790, CDECLCALL, uint32_t, CanUse_WhenCardLost, (Effect *effect, Effect *cause, uint32_t part)) {
+    if (part != 0) {
         return 0;
     }
-    uint32_t w2 = *(uint16_t *)(param_1 + 0x2);
-    if ((w2 & 0xfc0) != 0x700) {
+    if ((effect->from & 0xfc0) != 0x700) {
         return 0;
     }
-    uint32_t bit = w2 & 1;
-    if (((flags >> 0x11) & 1) == bit) {
+    uint32_t value = effect->value;
+    uint32_t player = effect->player;
+    if (((value >> 17) & 1) == player) {
         return 0;
     }
-    if (((flags >> 8) & 1) != bit) {
+    if (((value >> 8) & 1) != player) {
         return 0;
     }
-    uint32_t uVar4 = CALL(Card_IdFromSerial, flags & 0xff);
-    uint32_t idarg = (uVar4 & 0xffff0000u) | (uint32_t)*(uint16_t *)param_1;
-    uint32_t id = CALL(Card_Kind, idarg) & 0xffff;
-    if (id == 0x46e) {
-        if ((flags & 0x1e00) < 0xa00) {
+    uint32_t lost = CALL(Card_IdFromSerial, value & 0xff);
+    uint32_t kind = CALL(Card_Kind, (lost & 0xffff0000u) | effect->id) & 0xffff;
+    switch (kind) {
+    case KIND_GUST:
+        if ((value & 0x1e00) < 0xa00) {
             return 0;
         }
-        if ((CALL(Card_Type, uVar4) & 0xffff) == 0x15) {
+        if ((uint16_t)CALL(Card_Type, lost) == TYPE_TRAP) {
             return 0;
         }
-    } else if (id == 0x46f) {
-        if ((flags & 0x1e00) < 0xa00) {
+        break;
+    case KIND_DRIVING_SNOW:
+        if ((value & 0x1e00) < 0xa00) {
             return 0;
         }
-        if ((CALL(Card_Type, uVar4) & 0xffff) != 0x15) {
+        if ((uint16_t)CALL(Card_Type, lost) != TYPE_TRAP) {
             return 0;
         }
-    } else if (id == 0x47d) {
-        if ((flags & 0x1e00) >= 0xa00) {
+        break;
+    case KIND_MAJOR_RIOT:
+        if ((value & 0x1e00) >= 0xa00) {
             return 0;
         }
-        if (CALL(Card_IsMonster, uVar4) == 0) {
+        if (CALL(Card_IsMonster, lost) == 0) {
             return 0;
         }
-        if ((flags & 0x3c0000) != 0x2c0000) {
-            return 0;
-        }
-        return 1;
-    } else {
+        return (value & 0x3c0000) == 0x2c0000;
+    default:
         return 0;
     }
-    if (flags & 0x400000) {
+    if (value & 0x400000) {
         return 0;
     }
-    if ((flags & 0x3c0000) != 0x380000) {
-        return 0;
-    }
-    return 1;
+    return (value & 0x3c0000) == 0x380000;
 }

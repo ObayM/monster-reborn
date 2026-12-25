@@ -1,29 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580450, CDECLCALL, uint32_t, CanUse_ChainDestruction, (void *param)) {
-    uint32_t type = (FIELD(uint16_t, param, 2) >> 6) & 0x3f;
-    if (type < 5 || type > 7) {
+/* The trap must lie in a spell zone and point at a face up monster with 2000 attack or less */
+GAME_FN(0x580450, CDECLCALL, uint32_t, CanUse_ChainDestruction, (Effect *effect)) {
+    if (effect->index < 5 || effect->index > 7)
         return 0;
-    }
 
-    uint16_t flags = FIELD(uint16_t, param, 0x10);
-    uint32_t idx = (flags >> 9) & 0xf;
-    uint32_t side = (flags >> 8) & 1;
+    uint32_t spot = effect->value;
+    uint32_t player = spot >> 8 & 1;
+    uint32_t place = spot >> 9 & 0xf;
+    const Place *target = PLACE_OF(player, place);
 
-    uint32_t off = idx * 0x90 + side * 0xd44;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
-
-    if ((FIELD(uint32_t, base, off) & 0xfff) == 0) {
+    if (target->card.id == 0)
         return 0;
-    }
-    if ((FIELD(uint8_t, base, off + 6) & 2) == 0) {
+    if (!target->face_up)
         return 0;
-    }
-
-    if (CALL(Place_CanBeTargeted, side, idx) == 0) {
+    if (!CALL(Place_CanBeTargeted, player, place))
         return 0;
-    }
-
-    uint32_t value = CALL(Monster_Attack, side, idx);
-    return ((int32_t)value <= 0x7d0) ? 2u : 0u;
+    return (int32_t)CALL(Monster_Attack, player, place) <= 2000 ? 2 : 0;
 }

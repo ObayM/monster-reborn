@@ -1,50 +1,51 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
 /* a stolen monster that is turned face down stays with its new player */
-GAME_FN(0x574b80, CDECLCALL, void, Monster_KeepController, (uint32_t arg1, uint32_t arg2))
+GAME_FN(0x574b80, CDECLCALL, void, Monster_KeepController, (uint32_t player, uint32_t place))
 {
-    uint32_t flag = arg1 & 1u;
-    uint32_t count = *(const uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + arg2 * 0x90u + flag * 0xd44u);
-    int32_t idx = (int32_t)count - 1;
-    if (idx < 0) {
+    uint32_t side = player & 1;
+    uint32_t link_count = *(const uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + place * 0x90 + side * 0xd44);
+    int32_t link = (int32_t)link_count - 1;
+    if (link < 0) {
         return;
     }
-    uint32_t p = ADDR(Place_LinkKind) + 2u * ((uint32_t)idx + arg2 * 0x48u + flag * 0x6a2u);
+    /* walks the links backwards: entry is links[link].kind, link_from[link] sits 0x40 below it */
+    uint32_t entry = ADDR(Place_LinkKind) + 2 * ((uint32_t)link + place * 0x48 + side * 0x6a2);
     for (;;) {
-        uint8_t tag = *(const uint8_t *)(uintptr_t)p;
-        uint16_t w = *(const uint16_t *)(uintptr_t)(p - 0x40u);
-        if ((tag & 0x0fu) == 1u) {
-            uint32_t low = (uint32_t)(w & 0xffu);
-            uint32_t hi = (uint32_t)(w >> 8);
-            uint32_t edi = hi * 0x90u + (low & 1u) * 0xd44u;
-            uint32_t valid = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + edi) & 0xfffu;
-            if (valid != 0u &&
-                (*(const uint8_t *)(uintptr_t)(ADDR(Place_Flags) + edi) & 2u) != 0u &&
-                (*(const uint8_t *)(uintptr_t)(ADDR(Place_State) + edi) & 0x20u) == 0u) {
-                uint32_t card_arg = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + edi) & 0xfffu);
-                uint32_t card = CALL(Card_Kind, card_arg) & 0xffffu;
+        uint8_t link_type = *(const uint8_t *)(uintptr_t)entry;
+        uint16_t from = *(const uint16_t *)(uintptr_t)(entry - 0x40);
+        if ((link_type & 0x0f) == LINK_EQUIP) {
+            uint32_t from_player = from & 0xff;
+            uint32_t from_place = from >> 8;
+            uint32_t offset = from_place * 0x90 + (from_player & 1) * 0xd44;
+            uint32_t id = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfff;
+            if (id != 0 &&
+                (*(const uint8_t *)(uintptr_t)(ADDR(Place_Flags) + offset) & 2) != 0 &&
+                (*(const uint8_t *)(uintptr_t)(ADDR(Place_State) + offset) & 0x20) == 0) {
+                uint32_t card_id = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfff);
+                uint32_t card_kind = CALL(Card_Kind, card_id) & 0xffff;
                 uint32_t value;
-                if (card == 0x42cu || card == 0x5eau) {
-                    value = low;
-                } else if (card == 0x4eau) {
-                    value = (uint32_t)*(const uint16_t *)(uintptr_t)(ADDR(Place_Value) + edi);
+                if (card_kind == KIND_SNATCH_STEAL || card_kind == KIND_DARK_NECROFEAR) {
+                    value = from_player;
+                } else if (card_kind == KIND_THE_MASK_OF_REMNANTS) {
+                    value = (uint32_t)*(const uint16_t *)(uintptr_t)(ADDR(Place_Value) + offset);
                 } else {
                     goto next;
                 }
                 {
-                    uint32_t ev1 = (arg1 != 0u ? 0x8000u : 0u) | 0x4du;
-                    uint32_t ev2 = (((uint32_t)idx & 0xffu) << 8) | (arg2 & 0xffu);
-                    uint32_t ev3 = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + edi) & 0xfffu);
-                    uint32_t ev4 = ((value & 0xffu) << 8) | 0x0du;
-                    CALL(Event_Post, ev1, ev2, ev3, ev4);
+                    uint32_t event_number = (player != 0 ? 0x8000 : 0) | EVENT_SET_LINK;
+                    uint32_t event_spot = (((uint32_t)link & 0xff) << 8) | (place & 0xff);
+                    uint32_t event_card = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfff);
+                    uint32_t event_link = ((value & 0xff) << 8) | LINK_CONTROL_MARK;
+                    CALL(Event_Post, event_number, event_spot, event_card, event_link);
                 }
                 return;
             }
         }
 next:
-        idx--;
-        p -= 2u;
-        if (idx < 0) {
+        link--;
+        entry -= 2;
+        if (link < 0) {
             return;
         }
     }

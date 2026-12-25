@@ -1,35 +1,34 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
+#include "../types/game.h"
 
-/* initializes the global render/UI object if needed, shows it on arg's target, and clears a flag when a threshold is reached */
-GAME_FN(0x417db0, THISCALL, void, TrialPanel_Draw, (uint8_t *self, uint8_t *arg)) {
-    uint8_t *base = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance;
+/* draws the trial panel's bust up onto the game's shared 800x600 surface, creating it first, and ends the panel once its time is up */
+GAME_FN(0x417db0, THISCALL, void, TrialPanel_Draw, (TrialPanel *self, void *arg)) {
+    Game *game = Game_Instance;
 
-    if (FIELD(uint32_t, base, 0x3b4) == 0) {
-        uint32_t v = CALL(Surface_MakeNew);
-        uint32_t vtbl = FIELD(uint32_t, base, 0x3b0);
-        uint32_t objaddr = (uint32_t)(uintptr_t)(base + 0x3b0);
-        CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), objaddr);
-        if (v != 0) {
-            FIELD(uint32_t, base, 0x3b4) = v;
-            FIELD(uint32_t, base, 0x3bc) = objaddr;
-            FIELD(uint32_t, base, 0x3b8) = objaddr;
+    if (FIELD(uint32_t, game, 0x3b4) == 0) {
+        uint32_t surface = CALL(Surface_MakeNew);
+        uint32_t holder_vtbl = FIELD(uint32_t, game, 0x3b0);
+        uint32_t holder = (uint32_t)(uintptr_t)&FIELD(uint32_t, game, 0x3b0);
+        CALL_THIS(*(uint32_t *)(uintptr_t)(holder_vtbl + 4), holder);
+        if (surface != 0) {
+            FIELD(uint32_t, game, 0x3b4) = surface;
+            FIELD(uint32_t, game, 0x3bc) = holder;
+            FIELD(uint32_t, game, 0x3b8) = holder;
         }
-        uint32_t obj = FIELD(uint32_t, base, 0x3b4);
-        uint32_t objvtbl = *(uint32_t *)(uintptr_t)obj;
-        CALL_THIS(*(uint32_t *)(uintptr_t)(objvtbl + 0x68), obj, 800u, 600u, 0u);
-        obj = FIELD(uint32_t, base, 0x3b4);
-        FIELD(uint8_t, (void *)(uintptr_t)obj, 0x7a) = 1;
+        Surface *surf = (Surface *)(uintptr_t)FIELD(uint32_t, game, 0x3b4);
+        VCALL(surf, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        surf = (Surface *)(uintptr_t)FIELD(uint32_t, game, 0x3b4);
+        surf->keep_pixels = 1;
     }
 
-    uint32_t argvtbl = *(uint32_t *)(uintptr_t)arg;
-    uint32_t state = FIELD(uint32_t, base, 0x3b4);
-    CALL_THIS(*(uint32_t *)(uintptr_t)(argvtbl + 0xc), arg, state, 0u, 0u, 0u, 0u, 0u);
+    uint32_t surface = FIELD(uint32_t, game, 0x3b4);
+    VCALL(arg, BUSTUP_DRAW, surface, 0, 0, 0, 0, 0);
 
-    if ((int32_t)FIELD(uint32_t, self, 0x10) >= 0x300) {
-        FIELD(uint8_t, self, 4) = 0;
-        uint32_t p = DuelTransition_Instance;
-        if (p != 0) {
-            FIELD(uint8_t, (void *)(uintptr_t)p, 5) = 0;
+    if (self->time >= 0x300) {
+        self->active = 0;
+        uint32_t transition = DuelTransition_Instance;
+        if (transition != 0) {
+            FIELD(uint8_t, (void *)(uintptr_t)transition, 5) = 0;
         }
     }
 }

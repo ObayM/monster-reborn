@@ -1,8 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5820a0, CDECLCALL, uint32_t, CanUse_CardDestruction, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t idx = param_1[2] & 1u;
-    uint16_t entry = FIELD(uint16_t, (void *)ADDR(Player_HandCount), 3396u * idx);
-    uint32_t diff = (uint32_t)(entry & 0xffu) - param_3;
-    return ((int32_t)(entry >> 8) >= (int32_t)diff) ? 1u : 0u;
+/* the deck must still hold enough cards to draw for every card given up */
+GAME_FN(0x5820a0, CDECLCALL, uint32_t, CanUse_CardDestruction, (Effect *effect, uint32_t unused, uint32_t value)) {
+    uint32_t player = effect->player;
+    uint32_t hand = PLAYER_OF(player)->hand_count;
+    uint32_t deck = PLAYER_OF(player)->deck_count;
+    return (int32_t)deck >= (int32_t)(hand - value);
 }

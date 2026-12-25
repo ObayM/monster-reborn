@@ -2,7 +2,7 @@
 
 GAME_FN(0x572140, CDECLCALL, uint32_t, Command_BanishDeck, (void))
 {
-    uint32_t player = PLAYER, step = STEP, state;
+    uint32_t player = PLAYER, step = STEP;
     if (step == 0) {
         STATE = (STATE & ~0x3f80u) | (ARG(1) & 0x7f) << 7;
         return STATE & 0x3f80 ? NEXT_STEP() : END_COMMAND();
@@ -16,7 +16,7 @@ GAME_FN(0x572140, CDECLCALL, uint32_t, Command_BanishDeck, (void))
     uint32_t busy = CALL(DuelField_IsBusy);
     if (busy) return busy;
     CALL(Banished_AddCard, &MOVING, 0);
-    state = STATE;
+    uint32_t state = STATE;
     STATE = (state & ~0x3f80u) | (((state & ~0x7fu) - 1) & 0x3f80);
     return STATE & 0x3f80 ? GO_TO_STEP(STATE - 1) : END_COMMAND();
 }

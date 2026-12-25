@@ -1,12 +1,8 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* if the flag byte is set and the owned object pointer is non-null, call its vtable[0] with arg 1 */
-GAME_FN(0x55d560, THISCALL, void, OwnedPtr_Destruct, (char *self)) {
-    if (*self != '\0') {
-        uint32_t obj = *(uint32_t *)(self + 4);
-        if (obj != 0) {
-            uint32_t vtbl = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)vtbl, obj, 1);
-        }
+/* destroys the owned object if there is one */
+GAME_FN(0x55d560, THISCALL, void, OwnedPtr_Destruct, (OwnedPtr *self)) {
+    if (self->owns != 0 && self->ptr != 0) {
+        VCALL(self->ptr, 0, 1);
     }
 }

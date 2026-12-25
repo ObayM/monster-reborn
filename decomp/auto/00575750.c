@@ -1,20 +1,13 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x575750, CDECLCALL, void, Place_MoveTo, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t *tbl = (uint32_t *)ADDR(Place_Card);
-    uint32_t idx2 = ((param_2 >> 8) & 0xff) * 0x24 + (param_2 & 1) * 0x351;
-    if ((tbl[idx2] & 0xfff) == 0) {
-        return;
-    }
-    {
-        uint32_t idx3 = ((param_3 >> 8) & 0xff) * 0x24 + (param_3 & 1) * 0x351;
-        if ((tbl[idx3] & 0xfff) != 0) {
-            return;
-        }
-    }
-    {
-        uint32_t arg = (param_2 & 0xff) != 0 ? 0x8083 : 0x83;
-        CALL(Event_Post, arg, param_2, param_3, 0);
-        CALL(Monster_ControlChanged, param_2, param_3);
-    }
+GAME_FN(0x575750, CDECLCALL, void, Place_MoveTo, (uint32_t unused, uint32_t from, uint32_t to)) {
+    uint32_t from_player = from & 0xff;
+    uint32_t from_place = (from >> 8) & 0xff;
+    uint32_t to_player = to & 0xff;
+    uint32_t to_place = (to >> 8) & 0xff;
+
+    if (PLACE_OF(from_player, from_place)->card.id == 0) return;
+    if (PLACE_OF(to_player, to_place)->card.id != 0) return;
+    CALL(Event_Post, EVENT_OF(from_player, EVENT_MOVE_TO_PLACE), from, to, 0);
+    CALL(Monster_ControlChanged, from, to);
 }

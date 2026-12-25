@@ -1,12 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582c40, CDECLCALL, uint32_t, CanUse_TorrentialTribute, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
-    if (param_3 == 0) {
-        uint32_t u = (uint32_t)*(uint16_t *)(param_1 + 2);
-        u = (u >> 6) & 0x3f;
-        if ((int32_t)u >= 5 && (int32_t)u <= 7) {
-            return 1;
-        }
+GAME_FN(0x582c40, CDECLCALL, uint32_t, CanUse_TorrentialTribute, (Effect *effect, uint32_t unused, int32_t trigger)) {
+    if (trigger == 0 && effect->index >= 5 && effect->index <= 7) {
+        return 1;
     }
     return 0;
 }

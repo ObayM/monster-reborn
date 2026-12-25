@@ -1,11 +1,8 @@
 #include "../decomp.h"
 
-/* marks a one-time init flag and calls a registration function with a callback pointer */
+/* one-time init: set the guard bit and register a no-op exit callback */
 GAME_FN(0x54a3a0, THISCALL, uint32_t, Memory_StaticInit6, (void *self)) {
-    uint8_t cl = StaticInit_Guard;
-    if (!(cl & 1)) {
-        cl |= 1;
-        StaticInit_Guard = cl;
-    }
+    if (!(StaticInit_Guard & 1))
+        StaticInit_Guard |= 1;
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

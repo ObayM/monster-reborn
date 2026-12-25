@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* one-time init flag then registers callback Static_DoNothing */
+/* runs the static initializer once: registers the do-nothing exit callback */
 GAME_FN(0x547720, CDECLCALL, uint32_t, Tween_StaticInit1, (void)) {
-    uint8_t flags = StaticInit_Guard;
-    if ((flags & 1) == 0) {
-        StaticInit_Guard = flags | 1;
+    if ((StaticInit_Guard & 1) == 0) {
+        StaticInit_Guard |= 1;
     }
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

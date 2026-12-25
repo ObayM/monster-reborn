@@ -1,28 +1,26 @@
 #include "../decomp.h"
 
-/* tears down the object's contained objects and releases its backing vector */
+/* Destructor: releases the text layout reference, the buttons, both picture sets and the control base */
 GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
-    uint32_t eax, ecx, edx, vtable, fn;
-    uint32_t begin, end, p;
-
     CALL(Surface_Destruct, self + 0x2c8);
 
+    /* the text layout reference: unlink it, or drop the object it still owns when it is empty */
     FIELD(uint32_t, self, 0x2b8) = ADDR(SharedRef_TextLayoutVtable);
-    eax = FIELD(uint32_t, self, 0x2c0);
-    if (eax != 0) {
-        if (eax == (uint32_t)(self + 0x2b8)) {
-            ecx = FIELD(uint32_t, self, 0x2bc);
-            if (ecx != 0) {
-                vtable = FIELD(uint32_t, (void *)(uint32_t)ecx, 0);
-                fn = FIELD(uint32_t, (void *)(uint32_t)vtable, 0);
-                CALL_THIS(fn, (void *)(uint32_t)ecx, 1);
+    uint32_t next = FIELD(uint32_t, self, 0x2c0);
+    if (next != 0) {
+        if (next == (uint32_t)(self + 0x2b8)) {
+            uint32_t obj = FIELD(uint32_t, self, 0x2bc);
+            if (obj != 0) {
+                uint32_t vtable = FIELD(uint32_t, (void *)(uint32_t)obj, 0);
+                uint32_t dtor = FIELD(uint32_t, (void *)(uint32_t)vtable, 0);
+                CALL_THIS(dtor, (void *)(uint32_t)obj, 1);
             }
         } else {
-            ecx = FIELD(uint32_t, self, 0x2c4);
-            FIELD(uint32_t, (void *)(uint32_t)eax, 0xc) = ecx;
-            edx = FIELD(uint32_t, self, 0x2c4);
-            eax = FIELD(uint32_t, self, 0x2c0);
-            FIELD(uint32_t, (void *)(uint32_t)edx, 0x8) = eax;
+            uint32_t prev = FIELD(uint32_t, self, 0x2c4);
+            FIELD(uint32_t, (void *)(uint32_t)next, 0xc) = prev;
+            prev = FIELD(uint32_t, self, 0x2c4);
+            next = FIELD(uint32_t, self, 0x2c0);
+            FIELD(uint32_t, (void *)(uint32_t)prev, 0x8) = next;
         }
         FIELD(uint32_t, self, 0x2c4) = 0;
         FIELD(uint32_t, self, 0x2c0) = 0;
@@ -46,17 +44,17 @@ GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
     CALL(SharedRef_Unlink, self + 0xf4);
     FIELD(uint32_t, self, 0xf4) = ADDR(BaseRef_Vtable);
 
-    end = FIELD(uint32_t, self, 0xe4);
-    p = FIELD(uint32_t, self, 0xe0);
-    while (p != end) {
-        vtable = FIELD(uint32_t, (void *)(uint32_t)p, 0);
-        fn = FIELD(uint32_t, (void *)(uint32_t)vtable, 0);
-        CALL_THIS(fn, (void *)(uint32_t)p, 0);
-        p += 0x10;
+    uint32_t last = FIELD(uint32_t, self, 0xe4);
+    uint32_t entry = FIELD(uint32_t, self, 0xe0);
+    while (entry != last) {
+        uint32_t vtable = FIELD(uint32_t, (void *)(uint32_t)entry, 0);
+        uint32_t dtor = FIELD(uint32_t, (void *)(uint32_t)vtable, 0);
+        CALL_THIS(dtor, (void *)(uint32_t)entry, 0);
+        entry += 0x10;
     }
 
-    begin = FIELD(uint32_t, self, 0xe0);
-    CALL(Mem_Free, begin);
+    uint32_t first = FIELD(uint32_t, self, 0xe0);
+    CALL(Mem_Free, first);
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;

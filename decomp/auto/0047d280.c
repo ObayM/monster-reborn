@@ -1,16 +1,17 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
 
-/* Clears the indexed table entry and invokes the argument object's slot callback */
-GAME_FN(0x47d280, THISCALL, uint32_t, AlbumCardInfo_DrawCard, (uint8_t *self, uint8_t *arg))
+/* Draws the picture the layout's shared object points at: clears its entry and hands the picture's surface to the handler */
+GAME_FN(0x47d280, THISCALL, uint32_t, AlbumCardInfo_DrawCard, (AlbumCardInfo *self, void *handler))
 {
-    uint8_t *base = self + 0x1e0;
-    uint32_t local = 0;
+    Layout *pictures = &self->pictures;
+    uint32_t index = 0;
 
-    uint8_t *obj = *(uint8_t **)(base + 0x50);
-    CALL_THIS((*(uint32_t **)obj)[0], obj, &local);
-    CALL_THIS((*(uint32_t **)base)[2], base, local, 0xffffffffu);
+    void *shared = pictures->list.ref.obj;
+    VCALL(shared, 0, &index);
+    VCALL(pictures, 8, index, 0xffffffff);
 
-    (*(uint32_t **)(base + 0x28))[local] = 0;
-    uint32_t elem = *(uint32_t *)(*(uint8_t **)(base + 0x60) + local * 8 + 4);
-    return CALL_THIS((*(uint32_t **)arg)[3], arg, elem, 0, 0, 0, 0, 0);
+    FIELD(uint32_t *, pictures, 0x28)[index] = 0;
+    void *surface = ((OwnedPtr *)pictures->list.images.first)[index].ptr;
+
+    return VCALL(handler, 0xc, surface, 0, 0, 0, 0, 0);
 }

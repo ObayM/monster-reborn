@@ -1,90 +1,73 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;        /* 0x00 */
-    void *obj;          /* 0x04 */
-    SharedRef *next;    /* 0x08 */
-    SharedRef *prev;    /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &&
-               offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0x0c,
-               "SharedRef");
-
-/* allocates and initializes a 0x90-byte game object, then registers it through a temporary shared reference */
+/* builds a card tile that flies from x,y to to_x,to_y and queues it in the flying tiles */
 GAME_FN(0x466f90, THISCALL, uint32_t, DeckTable_AddFlyingTile,
-        (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5))
+        (Vector *self, uint32_t card, int32_t x, int32_t y, int32_t to_x, int32_t to_y))
 {
-    uint8_t *obj;
-    uint16_t w6e;
-    uint16_t w6c;
-    SharedRef local;
+    volatile CardTile *tile = (volatile CardTile *)CALL(Mem_Alloc, sizeof(CardTile));
+    SharedRef ref;
 
-    obj = (uint8_t *)CALL(Mem_Alloc, 0x90);
-    if (obj != 0) {
-        CALL(ScreenObject_Construct, obj, 1);
-        CALL(CardArt_ConstructBase, obj + 0x10);
+    if (tile) {
+        CALL(ScreenObject_Construct, (uint8_t *)tile, 1);
+        CALL(CardArt_ConstructBase, (uint8_t *)&tile->sprite);
 
-        *(volatile uint32_t *)(obj + 0x14) = 0xffffffffu;
-        *(volatile uint32_t *)(obj + 0x70) = 0xffffffffu;
-
-        w6e = *(volatile uint16_t *)(obj + 0x6e);
-        *(volatile uint32_t *)(obj + 0x64) = 0;
-        *(volatile uint32_t *)(obj + 0x5c) = 0;
-        w6c = *(volatile uint16_t *)(obj + 0x6c);
-
-        *(volatile uint8_t *)(obj + 0x1c) = 0;
-        *(volatile uint32_t *)(obj + 0x00) = ADDR(CardTile_Vtable);
-        *(volatile uint32_t *)(obj + 0x54) = 0;
-        *(volatile uint32_t *)(obj + 0x58) = 0;
-        *(volatile uint32_t *)(obj + 0x68) = 0;
-        *(volatile uint32_t *)(obj + 0x60) = 0;
-        *(volatile uint32_t *)(obj + 0x78) = 0x10000u;
-        *(volatile uint32_t *)(obj + 0x7c) = 0;
-        *(volatile uint32_t *)(obj + 0x80) = 0;
-        *(volatile uint8_t *)(obj + 0x84) = 0;
-        *(volatile uint16_t *)(obj + 0x6e) = (uint16_t)((w6e & 0x3fc0u) | 0x8014u);
-        *(volatile uint16_t *)(obj + 0x6c) = (uint16_t)((w6c & 0x3ffeu) | 0x8000u);
-
-        *(volatile uint32_t *)(obj + 0x0c) = 3000;
+        tile->sprite.card = -1;
+        tile->spiral_at_turn = -1;
+        uint16_t face_wanted = tile->face_wanted;
+        tile->to_x = 0;
+        tile->from_x = 0;
+        uint16_t face = tile->face;
+        tile->remove = 0;
+        tile->base.vtbl = ADDR(CardTile_Vtable);
+        tile->x = 0;
+        tile->y = 0;
+        tile->to_y = 0;
+        tile->from_y = 0;
+        tile->scale = 0x10000;
+        tile->angle = 0;
+        tile->time = 0;
+        tile->moving = 0;
+        tile->face_wanted = (face_wanted & 0x3fc0) | 0x8014;
+        tile->face = (face & 0x3ffe) | 0x8000;
+        tile->base.layer = 3000;
         DeckTable_ShowPointed = 1;
-        *(volatile uint32_t *)(obj + 0x74) = 0x100u;
-        *(volatile uint8_t *)(obj + 0x1d) = 0;
-        *(volatile uint32_t *)(obj + 0x4c) = 0;
-        *(volatile uint8_t *)(obj + 0x1e) = 0;
-        *(volatile uint32_t *)(obj + 0x20) = 0;
-        *(volatile uint32_t *)(obj + 0x44) = 0;
-        *(volatile uint32_t *)(obj + 0x48) = 0;
+        tile->turn = 0x100;
+        tile->unknown_1d = 0;
+        tile->copies = 0;
+        tile->unknown_1e = 0;
+        tile->motion = TILE_GLIDE;
+        tile->picked = 0;
+        tile->next_card = 0;
         DeckTable_SelectedTile = 0;
-        *(volatile uint32_t *)(obj + 0x50) = arg1;
-        *(volatile uint32_t *)(obj + 0x14) = arg1;
+        tile->card = card;
+        tile->sprite.card = card;
     }
 
-    *(volatile uint32_t *)(obj + 0x64) = arg4;
-    *(volatile uint32_t *)(obj + 0x54) = arg2;
-    *(volatile uint32_t *)(obj + 0x58) = arg3;
-    *(volatile uint32_t *)(obj + 0x20) = 0;
-    *(volatile uint8_t *)(obj + 0x84) = 1;
-    *(volatile uint32_t *)(obj + 0x68) = arg5;
-    *(volatile uint32_t *)(obj + 0x5c) = arg2;
-    *(volatile uint32_t *)(obj + 0x60) = arg3;
-    *(volatile uint32_t *)(obj + 0x80) = 0;
+    tile->to_x = to_x;
+    tile->x = x;
+    tile->y = y;
+    tile->motion = TILE_GLIDE;
+    tile->moving = 1;
+    tile->to_y = to_y;
+    tile->from_x = x;
+    tile->from_y = y;
+    tile->time = 0;
 
-    local.obj = (void *)0;
-    local.vtbl = (void **)ADDR(TileRef_Vtable);
-    local.prev = (SharedRef *)0;
-    local.next = (SharedRef *)0;
+    ref.obj = NULL;
+    ref.vtbl = ADDR(TileRef_Vtable);
+    ref.prev = NULL;
+    ref.next = NULL;
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db7fc), &local);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5db7fc), &ref);
 
-    if (obj != 0) {
-        local.obj = obj;
-        local.prev = &local;
-        local.next = &local;
+    if (tile) {
+        ref.obj = (void *)tile;
+        ref.prev = &ref;
+        ref.next = &ref;
     }
 
-    CALL(Vector_InsertTileRefs, self, *(uint32_t *)(self + 0x8), 1, &local);
+    CALL(Vector_InsertTileRefs, self, self->last, 1, &ref);
 
-    local.vtbl = (void **)ADDR(TileRef_Vtable);
-    return CALL(SharedRef_Release, &local);
+    ref.vtbl = ADDR(TileRef_Vtable);
+    return CALL(SharedRef_Release, &ref);
 }

@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
-/* calls vtable[0] of the global object at TextLayout_Factory with param, returns param */
-GAME_FN(0x41af00, CDECLCALL, uint32_t, TextLayout_CreateStyle, (uint32_t param)) {
-    void **obj = GAME_VAR(void **, ADDR(TextLayout_Factory));
-    CALL_THIS(((uint32_t *)*obj)[0], obj, param);
-    return param;
+/* calls slot 0 of the object the global factory points at with the style, returns the style */
+GAME_FN(0x41af00, CDECLCALL, uint32_t, TextLayout_CreateStyle, (TextStyle *style)) {
+    void *obj = GAME_VAR(void *, ADDR(TextLayout_Factory));
+    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, style);
+    return (uint32_t)style;
 }

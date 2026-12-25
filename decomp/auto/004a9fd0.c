@@ -1,104 +1,107 @@
 #include "../pictures.h"
-
-typedef struct { uint8_t alloc, pad[3]; char *ptr; uint32_t len, res; } Str_4a9fd0;
+#include "../pixels.h"
+#include "../types/surface.h"
 
 /* std::string's assignment: shares the other one's text when it can, else copies it */
-static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
+static void string_assign(String *to, String *from)
 {
-    uint32_t n = from->len, npos = String_NoPosition;
-    if (npos < n) n = npos;
+    uint32_t count = from->length, npos = String_NoPosition;
+    if (npos < count) count = npos;
     if (to == from) {
-        CALL(String_Erase, to, n, npos);
+        CALL(String_Erase, to, count, npos);
         CALL(String_Erase, to, 0, 0);
         return;
     }
-    if (n && n == from->len) {
-        char *text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
+    if (count && count == from->length) {
+        char *text = from->text ? from->text : (char *)ADDR(String_Empty);
         if ((uint8_t)text[-1] < 0xfe) {
             CALL(String_Tidy, to, 1);
-            text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
-            to->ptr = text;
-            to->len = from->len;
-            to->res = from->res;
+            text = from->text ? from->text : (char *)ADDR(String_Empty);
+            to->text = text;
+            to->length = from->length;
+            to->room = from->room;
             text[-1]++;
             return;
         }
     }
-    if ((uint8_t)CALL(String_Reserve, to, n, 1)) {
-        const char *text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
-        char *room = to->ptr;
-        for (uint32_t i = 0; i < n; i++) room[i] = text[i];
-        CALL(String_SetLength, to, n);
+    if ((uint8_t)CALL(String_Reserve, to, count, 1)) {
+        const char *text = from->text ? from->text : (char *)ADDR(String_Empty);
+        char *room = to->text;
+        for (uint32_t i = 0; i < count; i++) room[i] = text[i];
+        CALL(String_SetLength, to, count);
     }
 }
 
 /* Gets a surface's memory and picture back after a mode change or loss. */
-GAME_FN(0x4a9fd0, THISCALL, uint32_t, Surface_Restore, (uint8_t *self))
+GAME_FN(0x4a9fd0, THISCALL, uint32_t, Surface_Restore, (Surface *self))
 {
-    uint32_t kind = FIELD(uint32_t, self, 0x74), result = 0;
-    if (!kind) return 0;
-    uint32_t holder = FIELD(uint32_t, self, 4);
-    if (!holder || !CALL_STD(VIRTUAL(holder, 0x60), holder)) {
+    uint32_t format = self->format;
+    uint32_t result = 0;
+    if (format == PIXELS_NONE) return 0;
+    uint32_t ddraw = self->ddraw;
+    if (!ddraw || !CALL_STD(VIRTUAL(ddraw, 0x60), ddraw)) {
         uint32_t screen = FIELD(uint32_t, CALL(ThreadTable_GetDisplay), 0x94);
         switch (screen) {
-        case 2:
-            if (kind == 2) {
-                if (self[0x7c]) return 0;
-            } else if (kind == 4 || kind == 11) return 0;
+        case PIXELS_PALETTE:
+            if (format == PIXELS_PALETTE) {
+                if (self->direct_to_screen) return 0;
+            } else if (format == PIXELS_555 || format == PIXELS_ALPHA555) {
+                return 0;
+            }
             break;
-        case 3:
-            if (kind == 3 || kind == 10) return 0;
+        case PIXELS_565:
+            if (format == PIXELS_565 || format == PIXELS_ALPHA565) return 0;
             break;
-        case 4:
-            if (self[0x30] && (uint8_t)CALL_THIS(VIRTUAL(self, 0x3c), self)) break;
-            if (kind == 4 || kind == 11) return 0;
+        case PIXELS_555:
+            if (self->palette_picture && (uint8_t)VCALL(self, SURFACE_HAS_FILE)) break;
+            if (format == PIXELS_555 || format == PIXELS_ALPHA555) return 0;
             break;
-        case 5: case 6: case 7: case 8:
-            if (kind == screen || kind == 12) return 0;
+        case PIXELS_RGB24:
+        case PIXELS_BGR24:
+        case PIXELS_RGB32:
+        case PIXELS_BGR32:
+            if (format == screen || format == PIXELS_RGBA32) return 0;
             break;
         default:
             return 0;
         }
     }
-    if (self[0x7a]) {
+    if (self->keep_pixels) {
         uint32_t made = 0;
-        if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
+        if (self->width && self->height) {
             uint8_t *box = (uint8_t *)guest_frame() + 0x2c;   /* gets into a list ordered by address */
             CALL(Surface_Construct, box);
-            uint32_t title = CALL_THIS(VIRTUAL(self, 0x40), self);
-            CALL(Surface_CreateCleared, box, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), title);
+            uint32_t keyed = VCALL(self, SURFACE_HAS_ALPHA);
+            CALL(Surface_CreateCleared, box, self->width, self->height, keyed);
             made = CALL(Surface_BlitConvert, box, self, 0, 0, 0, 0, 0);
             if (!made) {
-                CALL_THIS(VIRTUAL(self, 0xe0), self, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), self[0x78], self[0x7c]);
+                VCALL(self, SURFACE_CREATE, self->width, self->height, self->has_alpha, self->direct_to_screen);
                 made = CALL(Surface_BlitConvert, self, box, 0, 0, 0, 0, 0);
             }
             CALL(Surface_Destruct, box);
         }
         if (!made) {
-            CALL(Surface_SetFillColor, self, FIELD(uint32_t, self, 0x6c));
+            CALL(Surface_SetFillColor, self, self->fill_rgb);
             CALL(Surface_ApplyKeyColor, self);
             return 0;
         }
     }
-    if ((uint8_t)CALL_THIS(VIRTUAL(self, 0x3c), self)) {
-        Str_4a9fd0 *name = (Str_4a9fd0 *)(self + 0x44), text;
+    if ((uint8_t)VCALL(self, SURFACE_HAS_FILE)) {
+        String *name = &self->file_name;
+        String text;
         text.alloc = ORIG_STACK(uint8_t, 0x27);
-        text.ptr = 0;
-        text.len = text.res = 0;
-        assign_4a9fd0(&text, name);
-        uint32_t flag = self[0x54], copy[4];
+        String_Reset(&text);
+        string_assign(&text, name);
+        uint32_t load_option = self->load_option;
+        uint32_t copy[4];
         CALL(String_CopyConstruct, copy, &text);
-        result = CALL_THIS(VIRTUAL(self, 0xdc), self, copy[0], copy[1], copy[2], copy[3], flag);
-        assign_4a9fd0(name, &text);
-        if (text.ptr) {
-            uint8_t shared = text.ptr[-1];
-            if (shared && shared != 0xff) text.ptr[-1] = shared - 1;
-            else CALL(Mem_Free, text.ptr - 1);
-        }
-    } else if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
-        CALL_THIS(VIRTUAL(self, 0xe0), self, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), self[0x78], self[0x7c]);
+        result = VCALL(self, SURFACE_LOAD, copy[0], copy[1], copy[2], copy[3], load_option);
+        string_assign(name, &text);
+        Text_Release(text.text);
+    } else if (self->width && self->height) {
+        VCALL(self, SURFACE_CREATE, self->width, self->height, self->has_alpha, self->direct_to_screen);
     }
-    CALL(Surface_SetFillColor, self, FIELD(uint32_t, self, 0x6c));
+    CALL(Surface_SetFillColor, self, self->fill_rgb);
     CALL(Surface_ApplyKeyColor, self);
-    return result | CALL_THIS(VIRTUAL(self, 0xd4), self);
+    return result | VCALL(self, SURFACE_ON_RESTORE);
 }

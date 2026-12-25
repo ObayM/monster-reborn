@@ -1,45 +1,37 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-typedef struct VecElem413950 {
-    char flag;      /* 0x00 */
-    void *obj;      /* 0x04 */
-} VecElem413950;
-_Static_assert(offsetof(VecElem413950, obj) == 4 && sizeof(VecElem413950) == 8, "VecElem413950");
+/* vector<OwnedPtr>::erase(first, last): shifts the tail down and frees the displaced owned objects */
+GAME_FN(0x413950, THISCALL, OwnedPtr *, OwnVec_Erase, (Vector *self, OwnedPtr *first, OwnedPtr *last)) {
+    OwnedPtr *tail = (OwnedPtr *)self->last;
+    OwnedPtr *dst = first;
+    OwnedPtr *src = last;
 
-/* vector<{flag,obj*}>::erase(first, last): shifts the tail down and deletes the leftover owned objects */
-GAME_FN(0x413950, THISCALL, VecElem413950 *, OwnVec_Erase, (void *self, VecElem413950 *first, VecElem413950 *last)) {
-    VecElem413950 *end = FIELD(VecElem413950 *, self, 8);
-    VecElem413950 *dst = first;
-    VecElem413950 *src = last;
-    VecElem413950 *p;
-
-    while (src != end) {
+    while (src != tail) {
         if (dst != src) {
-            void *o = dst->obj;
-            if (o == src->obj) {
-                dst->flag = src->flag;
-                src->flag = 0;
+            if (dst->ptr == src->ptr) {
+                dst->owns = src->owns;
+                src->owns = 0;
             } else {
-                if (dst->flag != 0 && o != NULL) {
-                    CALL_THIS(((uint32_t *)*(uint32_t *)o)[0], o, 1);
+                if (dst->owns != 0 && dst->ptr != NULL) {
+                    void *obj = dst->ptr;
+                    CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0], obj, 1);
                 }
-                dst->flag = src->flag;
-                void *n = src->obj;
-                src->flag = 0;
-                dst->obj = n;
+                dst->owns = src->owns;
+                src->owns = 0;
+                dst->ptr = src->ptr;
             }
         }
         src++;
         dst++;
     }
 
-    end = FIELD(VecElem413950 *, self, 8);
-    for (p = dst; p != end; p++) {
-        if (p->flag != 0 && p->obj != NULL) {
-            void *o = p->obj;
-            CALL_THIS(((uint32_t *)*(uint32_t *)o)[0], o, 1);
+    tail = (OwnedPtr *)self->last;
+    for (OwnedPtr *p = dst; p != tail; p++) {
+        if (p->owns != 0 && p->ptr != NULL) {
+            void *obj = p->ptr;
+            CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0], obj, 1);
         }
     }
-    FIELD(VecElem413950 *, self, 8) = dst;
+    self->last = (uint8_t *)dst;
     return first;
 }

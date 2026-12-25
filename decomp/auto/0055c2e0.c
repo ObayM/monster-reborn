@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/transition.h"
 
-/* constructor: sets vtable, initializes fields via SetFields, clears two flag bytes, then calls an init helper */
-GAME_FN(0x55c2e0, THISCALL, uint32_t, Slide_Construct, (uint32_t *self)) {
-    *self = ADDR(Slide_Vtable);
+/* constructor: sets the vtable, gives the slide a default range and clears its flags */
+GAME_FN(0x55c2e0, THISCALL, uint32_t, Slide_Construct, (Slide *self)) {
+    self->vtbl = ADDR(Slide_Vtable);
     CALL(Slide_SetRange, self, 0, 0x7fffffff, 1);
-    FIELD(uint8_t, self, 0x1c) = 0;
-    FIELD(uint8_t, self, 0x1a) = 0;
+    self->use_start = 0;
+    self->unknown_1a = 0;
     CALL(Slide_Reset, self);
     return (uint32_t)self;
 }

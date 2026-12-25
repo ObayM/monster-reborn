@@ -1,30 +1,21 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
 /* resets the vtable, drops a reference count and destroys two globals when it reaches zero */
 GAME_FN(0x418840, THISCALL, uint32_t *, CardArt_DeleteBase, (uint32_t *self, uint32_t flags)) {
-    uint32_t *obj;
-    uint32_t count;
-
     self[0] = ADDR(CardArt_Vtable);
 
-    count = CardArt_Users - 1u;
-    CardArt_Users = count;
-
-    if (count == 0) {
-        obj = (uint32_t *)(uint32_t)CardArt_FullList;
-        if (obj != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), obj, 1);
-            CardArt_FullList = (Layout *)(0);
+    if (--CardArt_Users == 0) {
+        if (CardArt_FullList) {
+            VCALL(CardArt_FullList, IMAGELIST_DELETE, 1);
+            CardArt_FullList = NULL;
         }
-
-        obj = (uint32_t *)(uint32_t)CardArt_MiniList;
-        if (obj != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), obj, 1);
-            CardArt_MiniList = (Layout *)(0);
+        if (CardArt_MiniList) {
+            VCALL(CardArt_MiniList, IMAGELIST_DELETE, 1);
+            CardArt_MiniList = NULL;
         }
     }
 
-    if ((flags & 1u) != 0) {
+    if (flags & 1) {
         CALL(Mem_Free, self);
     }
 

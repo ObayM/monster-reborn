@@ -1,6 +1,5 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5747e0, CDECLCALL, uint32_t, Event_AddLink, (uint32_t flag, uint32_t p2, uint32_t p3, uint32_t p4)) {
-    uint32_t id = (flag != 0) ? 0x8086u : 0x0086u;
-    return CALL(Event_Post, id, p2, p3, p4);
+GAME_FN(0x5747e0, CDECLCALL, uint32_t, Event_AddLink, (uint32_t player, uint32_t from, uint32_t place, uint32_t link)) {
+    return CALL(Event_Post, EVENT_OF(player, EVENT_ADD_LINK), from, place, link);
 }

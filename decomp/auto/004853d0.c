@@ -1,67 +1,55 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/image_list.h"
+#include "../types/number_font.h"
 
 /* destructor: tears down all sub-objects in the multi-base class, releases referenced globals, sets final vtable */
 GAME_FN(0x4853d0, THISCALL, void, TrunkScreen_Destruct, (uint8_t *self)) {
-    uint32_t eax;
-    uint32_t obj, vtbl;
-    uint8_t *edi, *ebp;
+    OwnedArray *entries = (OwnedArray *)(self + 0x444);
+    Layout *card_list = (Layout *)(self + 0x37c);
+    NumberFont *font = (NumberFont *)(self + 0x370);
+    uint8_t *card_info = self + 0x14;
+    uint8_t *control = card_info + 0x26c;
+    Layout *control_pictures = (Layout *)(control + 0x64);
+    Layout *details = (Layout *)(card_info + 0x1e0);
 
-    FIELD(uint32_t, self, 0x444) = ADDR(IntArray_Vtable);
-    eax = FIELD(uint32_t, self, 0x448);
-    if (eax != 0 && FIELD(uint8_t, self, 0x44c) != 0) {
-        CALL(Mem_Free, eax);
-        FIELD(uint8_t, self, 0x44c) = 0;
+    entries->vtbl = ADDR(IntArray_Vtable);
+    if (entries->data != NULL && entries->owns != 0) {
+        CALL(Mem_Free, entries->data);
+        entries->owns = 0;
     }
-    FIELD(uint32_t, self, 0x448) = 0;
+    entries->data = NULL;
 
-    edi = self + 0x37c;
-    CALL(String_Tidy, edi + 0x7c, 1);
-    FIELD(uint32_t, edi, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), edi, 0x7fffffff);
-    ebp = edi + 0x5c;
-    CALL(OwnVec_DeleteAll, ebp);
-    CALL(OwnVec_Clear, ebp);
-    CALL(AssetList_Destruct, edi);
-    FIELD(uint32_t, self, 0x370) = ADDR(NumberFont_Vtable);
+    CALL(String_Tidy, &card_list->name, 1);
+    card_list->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), card_list, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &card_list->list.images);
+    CALL(OwnVec_Clear, &card_list->list.images);
+    CALL(AssetList_Destruct, card_list);
 
-    eax = NumberFont_Users - 1;
-    NumberFont_Users = eax;
-    if (eax == 0) {
-        obj = (uint32_t)NumberFont_Pictures;
-        if (obj != 0) {
-            vtbl = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)(vtbl + 0x34), (void *)obj, 1);
-            NumberFont_Pictures = (Layout *)(0);
+    font->vtbl = ADDR(NumberFont_Vtable);
+    if (--NumberFont_Users == 0 && NumberFont_Pictures != NULL) {
+        VCALL(NumberFont_Pictures, IMAGELIST_DELETE, 1);
+        NumberFont_Pictures = NULL;
+    }
+
+    CALL(Layout_Destruct, control_pictures);
+    *(uint32_t *)control = ADDR(Control_Vtable);
+    CALL(SharedRef_DestructMouse, control + 4);
+    CALL(String_Tidy, &details->name, 1);
+    CALL(ImageList_Destruct, details);
+    CALL(CardInfo_Destruct, card_info);
+    *(uint32_t *)(self + 0x10) = ADDR(CardArt_Vtable);
+
+    if (--CardArt_Users == 0) {
+        if (CardArt_FullList != NULL) {
+            VCALL(CardArt_FullList, IMAGELIST_DELETE, 1);
+            CardArt_FullList = NULL;
+        }
+        if (CardArt_MiniList != NULL) {
+            VCALL(CardArt_MiniList, IMAGELIST_DELETE, 1);
+            CardArt_MiniList = NULL;
         }
     }
 
-    edi = self + 0x14;
-    ebp = edi + 0x26c;
-    CALL(Layout_Destruct, ebp + 0x64);
-    FIELD(uint32_t, ebp, 0) = ADDR(Control_Vtable);
-    CALL(SharedRef_DestructMouse, ebp + 0x4);
-    ebp = edi + 0x1e0;
-    CALL(String_Tidy, ebp + 0x7c, 1);
-    CALL(ImageList_Destruct, ebp);
-    CALL(CardInfo_Destruct, edi);
-    FIELD(uint32_t, self, 0x10) = ADDR(CardArt_Vtable);
-
-    eax = CardArt_Users - 1;
-    CardArt_Users = eax;
-    if (eax == 0) {
-        obj = (uint32_t)CardArt_FullList;
-        if (obj != 0) {
-            vtbl = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)(vtbl + 0x34), (void *)obj, 1);
-            CardArt_FullList = (Layout *)(0);
-        }
-        obj = (uint32_t)CardArt_MiniList;
-        if (obj != 0) {
-            vtbl = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)(vtbl + 0x34), (void *)obj, 1);
-            CardArt_MiniList = (Layout *)(0);
-        }
-    }
-
-    FIELD(uint32_t, self, 0) = ADDR(Screen_BaseVtable);
+    *(uint32_t *)self = ADDR(Screen_BaseVtable);
 }

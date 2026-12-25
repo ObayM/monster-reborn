@@ -1,19 +1,11 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
+/* packs the byte-sized arguments into the three event arguments */
 GAME_FN(0x576110, CDECLCALL, uint32_t, Event_PutOnField,
-        (uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6,
-         uint32_t p7, uint32_t p8, uint32_t p9)) {
-    uint32_t a4  = p3 & 0xFF;
-    uint32_t a8  = p4 & 0xFF;
-    uint32_t a0c = p5 & 0xFF;
-    uint32_t a10 = p6 & 0xFF;
-    uint32_t a14 = p7 & 0xFF;
-    uint32_t a18 = p8 & 0xFF;
-    uint32_t a1c = p9 & 0xFF;
-
-    uint32_t arg4 = ((a1c << 8) | a18) & 0xFFFFu;
-    uint32_t arg3 = ((((a14 & 0x7Fu) << 1) | (a10 & 1u))) & 0xFFFFu;
-    uint32_t arg2 = ((((a8 & 0x7Fu) | ((a0c << 7) & 0xFFFFu)) << 1) | (a4 & 1u)) & 0xFFFFu;
-
-    return CALL(Event_Post, 0x90, arg2, arg3, arg4);
+        (uint32_t player, uint32_t place, uint32_t index, uint32_t card_owner, uint32_t card_copy,
+         uint32_t face_up, uint32_t defense)) {
+    uint32_t from = (player & 1) | (place & 0x7f) << 1 | (index & 0xff) << 8;
+    uint32_t serial = (card_copy & 0x7f) << 1 | (card_owner & 1);
+    uint32_t how = (defense & 0xff) << 8 | (face_up & 0xff);
+    return CALL(Event_Post, EVENT_PUT_ON_FIELD, from, serial, how);
 }

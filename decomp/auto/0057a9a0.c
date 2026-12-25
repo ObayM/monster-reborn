@@ -1,25 +1,18 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57a9a0, CDECLCALL, uint32_t, Target_TributeToTheDoomed, (uint16_t *param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 0xffu;
-    uint32_t idx = (param_2 >> 8) & 0xffu;
-    uint32_t r;
-    uint32_t bits;
-    uint32_t value;
+GAME_FN(0x57a9a0, CDECLCALL, uint32_t, Target_TributeToTheDoomed, (const Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = (spot >> 8) & 0xff;
 
-    if ((int32_t)idx >= 5)
+    if ((int32_t)place >= 5)
         return 0;
 
-    r = CALL(Place_CanBeTargeted, side, idx);
-    if (r == 0)
+    uint32_t targeted = CALL(Place_CanBeTargeted, player, place);
+    if (targeted == 0)
+        return 0;
+    if ((uint16_t)CALL(Card_Type, (targeted & 0xffff0000) | effect->id) == TYPE_SPELL
+        && CALL(Monster_IgnoresSpells, player, place) != 0)
         return 0;
 
-    bits = CALL(Card_Type, (r & 0xffff0000u) | (uint32_t)*param_1);
-    if ((bits & 0xffffu) == 0x16) {
-        if (CALL(Monster_IgnoresSpells, side, idx) != 0)
-            return 0;
-    }
-
-    value = (&Place_Card)[idx * 0x24u + (side & 1u) * 0x351u];
-    return (value & 0xfffu) != 0 ? 1u : 0u;
+    return PLACE_OF(player, place)->card.id != 0;
 }

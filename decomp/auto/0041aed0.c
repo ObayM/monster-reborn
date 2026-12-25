@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
-/* sets the object's vtable pointer */
-GAME_FN(0x41aed0, THISCALL, void, TextLayoutRef_DestructBase, (void *self)) {
-    *(uint32_t *)self = ADDR(TextLayoutRef_BaseVtable);
+/* sets the object's vtable pointer to the base class's */
+GAME_FN(0x41aed0, THISCALL, void, TextLayoutRef_DestructBase, (TextLayoutRef *self)) {
+    self->vtbl = ADDR(TextLayoutRef_BaseVtable);
 }

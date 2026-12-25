@@ -1,20 +1,28 @@
 #include "../cards.h"
 
+/* draws arg 2 cards one by one, back to step 1 until the count runs out */
 GAME_FN(0x571e30, CDECLCALL, uint32_t, Command_Draw, (void))
 {
-    uint32_t player = PLAYER, step = STEP, state;
+    uint32_t player = PLAYER, step = STEP;
     if (step == 0) {
         NEXT_STEP();
-        if (!(uint8_t)GAME_VAR(uint8_t, ADDR(Player_DeckCount) + player * SIDE)) { GAME_VAR(uint8_t, ADDR(Player_Endings) + player * SIDE) |= 1; END_COMMAND(); }
+        Player *self = PLAYER_OF(player);
+        if (!self->deck_count) {
+            self->decked_out = 1;
+            END_COMMAND();
+        }
         return player * SIDE;
     }
     if (step == 1) {
-        CALL(Card_Copy, &MOVING, ADDR(Player_Deck) + player * SIDE);
+        CALL(Card_Copy, &MOVING, &PLAYER_OF(player)->deck[0]);
         CALL(Deck_DrawToHand, player, ARG(1));
-        show_move(MOVING, player | 0x1a, PILE_SPOT(player, 0xb, COUNT(player, 4) - 1));
+        show_move(MOVING, player | PLACE_DECK << 1, PILE_SPOT(player, PLACE_HAND, COUNT(player, 4) - 1));
         return NEXT_STEP();
     }
-    if (step == 2 && --ARG(2)) { state = STATE; return (GO_TO_STEP(state - 1) ^ state) & 0x7f; }
+    if (step == 2 && --ARG(2)) {
+        uint32_t state = STATE;
+        return (GO_TO_STEP(state - 1) ^ state) & 0x7f;
+    }
     END_COMMAND();
     return step - 2;
 }

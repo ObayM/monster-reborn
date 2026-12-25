@@ -1,5 +1,5 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x576940, CDECLCALL, uint32_t, Field_DestroyBy, (uint16_t *p1, uint32_t p2)) {
-    return CALL(Field_SendCards, p1, p2, 0xe, 2);
+GAME_FN(0x576940, CDECLCALL, uint32_t, Field_DestroyBy, (uint16_t *card, uint32_t places)) {
+    return CALL(Field_SendCards, card, places, KIND_FLAME_SWORDSMAN, 2);
 }

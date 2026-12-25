@@ -2,68 +2,65 @@
 
 /* In-place MBCS-aware lowercase of a ref-counted string object (copy-on-write first) */
 GAME_FN(0x541e30, CDECLCALL, void, String_MakeLower, (uint8_t *self)) {
-    uint8_t *data = FIELD(uint8_t *, self, 4);
-    if (data != NULL && data[-1] != 0 && data[-1] != 0xff) {
-        uint32_t len = FIELD(uint32_t, self, 8);
-        if (len > 0xfffffffd) {
+    uint8_t *text = FIELD(uint8_t *, self, 4);
+    if (text != NULL && text[-1] != 0 && text[-1] != 0xff) {
+        uint32_t length = FIELD(uint32_t, self, 8);
+        if (length > 0xfffffffd) {
             CALL(String_ThrowLengthError);
         }
-        uint8_t *d = FIELD(uint8_t *, self, 4);
-        if (d != NULL && d[-1] != 0 && d[-1] != 0xff) {
-            if (len == 0) {
-                uint8_t f = d[-1];
-                f--;
-                d[-1] = f;
-                CALL(String_Tidy, self, len);
-                goto after;
+        uint8_t *reloaded = FIELD(uint8_t *, self, 4);
+        if (reloaded != NULL && reloaded[-1] != 0 && reloaded[-1] != 0xff) {
+            if (length == 0) {
+                reloaded[-1]--;
+                CALL(String_Tidy, self, length);
+                goto frozen;
             }
-            CALL(String_Grow, self, len);
+            CALL(String_Grow, self, length);
         } else {
-            if (len == 0) {
-                if (d != NULL) {
-                    CALL(String_SetLength, self, len);
+            if (length == 0) {
+                if (reloaded != NULL) {
+                    CALL(String_SetLength, self, length);
                 }
-            } else if (FIELD(uint32_t, self, 0xc) < len) {
-                CALL(String_Grow, self, len);
+            } else if (FIELD(uint32_t, self, 0xc) < length) {
+                CALL(String_Grow, self, length);
             }
         }
     }
-after:
+frozen:
     if (FIELD(uint8_t *, self, 4) != NULL) {
         FIELD(uint8_t *, self, 4)[-1] = 0xff;
     }
-    uint8_t *p = FIELD(uint8_t *, self, 4);
-    uint8_t lead = 0;
+    uint8_t *pos = FIELD(uint8_t *, self, 4);
+    uint8_t lead = 0;   /* set after a lead byte, so its trail byte is left alone */
     for (;;) {
-        uint8_t *d = FIELD(uint8_t *, self, 4);
-        if (d != NULL && d[-1] != 0 && d[-1] != 0xff) {
+        uint8_t *text = FIELD(uint8_t *, self, 4);
+        if (text != NULL && text[-1] != 0 && text[-1] != 0xff) {
             CALL(String_Reserve, self, FIELD(uint32_t, self, 8), 0);
         }
-        d = FIELD(uint8_t *, self, 4);
-        if (d != NULL) {
-            d[-1] = 0xff;
+        text = FIELD(uint8_t *, self, 4);
+        if (text != NULL) {
+            text[-1] = 0xff;
         }
-        d = FIELD(uint8_t *, self, 4);
+        text = FIELD(uint8_t *, self, 4);
         uint8_t *end;
-        if (d == NULL) {
+        if (text == NULL) {
             end = NULL;
         } else {
-            end = d + FIELD(uint32_t, self, 8);
+            end = text + FIELD(uint32_t, self, 8);
         }
-        if (p == end) break;
+        if (pos == end) break;
         if (lead) {
             lead = 0;
-            p++;
+            pos++;
         } else {
-            uint8_t c = *p;
-            if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + c) & 4) {
+            uint8_t c = *pos;
+            if (Codepage_LeadByteFlags[c] & 4) {
                 lead = 1;
-                p++;
+                pos++;
             } else {
                 lead = 0;
-                uint32_t r = CALL(Crt_ToLower, (uint32_t)(int32_t)(int8_t)c);
-                *p = (uint8_t)r;
-                p++;
+                *pos = (uint8_t)CALL(Crt_ToLower, (uint32_t)(int32_t)(int8_t)c);
+                pos++;
             }
         }
     }

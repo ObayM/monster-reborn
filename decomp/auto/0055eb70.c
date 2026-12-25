@@ -1,46 +1,34 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
-/* runs a timed frame sequence on this object using a stack timer and a companion COM-style interface */
-GAME_FN(0x55eb70, THISCALL, uint32_t, Sound_FadeOutAndRewind, (uint32_t *self))
+/* fades the volume toward -10000 while a timer runs, then stops and rewinds the buffer and restores the volume */
+GAME_FN(0x55eb70, THISCALL, uint32_t, Sound_FadeOutAndRewind, (Sound *self))
 {
-    uint32_t r;
-    int32_t duration;
-    int32_t step;
-    int32_t elapsed;
-    uint32_t other;
-    uint32_t other_vt;
-    uint8_t *timer;
-
-    r = CALL_THIS(*(uint32_t *)(*(uint32_t **)self + 7), self);
-    if ((r & 0xffu) == 0)
+    if ((VCALL(self, SOUND_IS_PLAYING) & 0xffu) == 0)
         return 0;
 
-    duration = (int32_t)CALL_THIS(*(uint32_t *)(*(uint32_t **)self + 14), self);
-    step = (int32_t)((uint32_t)duration + 10000u) / 25;
+    int32_t volume = (int32_t)VCALL(self, SOUND_GET_VOLUME);
+    int32_t step = (int32_t)((uint32_t)volume + 10000u) / 25;
 
-    timer = (uint8_t *)guest_frame() + 4;
-
+    uint8_t *timer = (uint8_t *)guest_frame() + 4;
     CALL(Timer_Construct, timer);
     CALL(Timer_Reset, timer);
 
-    elapsed = 0;
+    int32_t elapsed = 0;
     do {
-        CALL_THIS(*(uint32_t *)(*(uint32_t **)self + 13), self,
-                  (uint32_t)duration - (uint32_t)elapsed * (uint32_t)step);
+        VCALL(self, SOUND_SET_VOLUME, (uint32_t)volume - (uint32_t)elapsed * (uint32_t)step);
         elapsed = (int32_t)CALL(Timer_GetElapsed, timer);
     } while (elapsed < 25);
 
-    CALL_THIS(*(uint32_t *)(*(uint32_t **)self + 13), self, 0xffffd8f0u);
+    VCALL(self, SOUND_SET_VOLUME, 0xffffd8f0u);  /* -10000 */
 
-    other = *(uint32_t *)((uint8_t *)self + 4);
-    other_vt = *(uint32_t *)other;
-    CALL_THIS(*(uint32_t *)(other_vt + 0x48), other_vt, other);
+    uint32_t buffer = self->buffer;
+    uint32_t vtbl = *(uint32_t *)buffer;
+    CALL_THIS(FIELD(uint32_t, vtbl, 0x48), vtbl, buffer);  /* Stop */
 
-    CALL_THIS(*(uint32_t *)(*(uint32_t **)self + 13), self, (uint32_t)duration);
+    VCALL(self, SOUND_SET_VOLUME, (uint32_t)volume);
 
-    other = *(uint32_t *)((uint8_t *)self + 4);
-    other_vt = *(uint32_t *)other;
-    CALL_STD(*(uint32_t *)(other_vt + 0x34), other, 0);
+    buffer = self->buffer;
+    CALL_STD(FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x34), buffer, 0);  /* SetCurrentPosition(0) */
 
     CALL(Timer_Destroy, timer);
     return 0;

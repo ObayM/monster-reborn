@@ -1,23 +1,18 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* copy-assign a range of 16-byte list-node elements from [first,last) into dest; returns dest end */
-GAME_FN(0x4793d0, CDECLCALL, int *, Vector_AssignRefs, (int *first, int *last, int *dest)) {
-    if (first == last) {
-        return dest;
-    }
-    do {
+/* copy-assign a range of shared-ref elements from [first,last) into dest, linking each new ref into the ring; returns dest end */
+GAME_FN(0x4793d0, CDECLCALL, SharedRef *, Vector_AssignRefs, (SharedRef *first, SharedRef *last, SharedRef *dest)) {
+    for (; first != last; first++, dest++) {
         if (dest != first) {
-            CALL_THIS(((uint32_t *)*(uint32_t *)dest)[1], dest);
-            if (first[2] != 0) {
-                dest[2] = (int)first;
-                dest[3] = first[3];
-                FIELD(int *, (int *)first[3], 8) = dest;
-                first[3] = (int)dest;
+            CALL_THIS(((uint32_t *)dest->vtbl)[1], dest);
+            if (first->next != NULL) {
+                dest->next = first;
+                dest->prev = first->prev;
+                first->prev->next = dest;
+                first->prev = dest;
             }
-            dest[1] = first[1];
+            dest->obj = first->obj;
         }
-        first += 4;
-        dest += 4;
-    } while (first != last);
+    }
     return dest;
 }

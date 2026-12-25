@@ -2,40 +2,41 @@
 
 /* Loads a list file from under Mege/y/. */
 GAME_FN(0x413db0, THISCALL, uint32_t, ImageList_LoadGameFile, (uint32_t *self, uint32_t arg)) {
-    uint32_t t1[4] = {0, 0, 0, 0};
-    uint32_t t2[4] = {0, 0, 0, 0};
-    uint32_t buf[4] = {0, 0, 0, 0};
-    uint8_t alloc2 = 0;
-    uint32_t a, b, r;
-    uint8_t *p;
-    uint8_t c;
+    /* three std::string objects, kept as the raw dwords the string helpers pass around */
+    uint32_t name[4] = {0, 0, 0, 0};
+    uint32_t prefix[4] = {0, 0, 0, 0};
+    uint32_t path[4] = {0, 0, 0, 0};
+    uint8_t empty_alloc = 0;
+    uint32_t name_text, prefix_text, result;
+    uint8_t *text;
+    uint8_t users;
 
-    a = CALL(String_Construct, t1, arg, (uint32_t)&arg);
-    b = CALL(String_Construct, t2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&alloc2);
-    CALL(String_Concat, (uint32_t)buf, b, a);
-    r = CALL_THIS(*(uint32_t *)(*self), self, buf[0], buf[1], buf[2], buf[3]);
+    name_text = CALL(String_Construct, name, arg, (uint32_t)&arg);
+    prefix_text = CALL(String_Construct, prefix, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&empty_alloc);
+    CALL(String_Concat, (uint32_t)path, prefix_text, name_text);
+    result = CALL_THIS(*(uint32_t *)(*self), self, path[0], path[1], path[2], path[3]);
 
-    p = (uint8_t *)t2[1];
-    if (p != 0) {
-        c = p[-1];
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)(p - 1));
+    text = (uint8_t *)prefix[1];
+    if (text != 0) {
+        users = text[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, (uint32_t)(text - 1));
         } else {
-            p[-1] = (uint8_t)(c - 1);
+            text[-1] = (uint8_t)(users - 1);
         }
     }
 
-    p = (uint8_t *)t1[1];
-    t2[1] = 0;
-    t2[2] = 0;
-    t2[3] = 0;
-    if (p != 0) {
-        c = p[-1];
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)(p - 1));
+    text = (uint8_t *)name[1];
+    prefix[1] = 0;
+    prefix[2] = 0;
+    prefix[3] = 0;
+    if (text != 0) {
+        users = text[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, (uint32_t)(text - 1));
         } else {
-            p[-1] = (uint8_t)(c - 1);
+            text[-1] = (uint8_t)(users - 1);
         }
     }
-    return r;
+    return result;
 }

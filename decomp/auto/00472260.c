@@ -1,101 +1,99 @@
-#include "../decomp.h"
+#include "../types/list_screen.h"
+#include "../pictures.h"
 
-/* UI state handler: switches on event id (0..3), updates cursor positions and UI state fields */
-GAME_FN(0x472260, THISCALL, void, ListScreen_SetFocus, (uint32_t self, uint32_t param_2, uint32_t param_3)) {
-    uint32_t byval[4];
-    uint32_t node[4];   /* table, object, next, prev */
+/* Moves the focus to the list, the name box or one of the buttons, and the mouse pointer onto it.
+ * part picks the element and flag says whether the focus is gained; both also serve as slots for out values. */
+GAME_FN(0x472260, THISCALL, void, ListScreen_SetFocus, (ListScreen *self, uint32_t part, uint32_t gained)) {
+    union {              /* a std::string built by hand: alloc byte, text, length, room */
+        String string;
+        uint32_t word[4];
+    } copy;
+    SharedRef picked;    /* the name the pointer is on in the list */
     uint32_t x, y;
 
-    switch (param_2) {
-    case 0:
-        if ((uint8_t)param_3 != 0) {
+    switch (part) {
+    case 0:     /* the list */
+        if ((uint8_t)gained != 0) {
             CALL(ListScreen_TakeChosenName, self);
-            FIELD(uint8_t, self, 0x2bc) = 0;
+            self->name.active = 0;
             return;
         }
-        CALL(ListScreen_GetPointedName, self, node);
-        if (node[1] == 0) {
-            node[0] = ADDR(StringRef_Vtable);
-            CALL(SharedRef_ReleaseString, node);
+        CALL(ListScreen_GetPointedName, self, &picked);
+        if (picked.obj == NULL) {
+            picked.vtbl = ADDR(StringRef_Vtable);
+            CALL(SharedRef_ReleaseString, &picked);
             return;
         }
         {
-            uint32_t p = CALL(SharedRef_GetObject, node);
-            uint8_t *q = (uint8_t *)byval;
+            uint32_t source = CALL(SharedRef_GetObject, &picked);
 
-            FIELD(uint8_t, q, 0) = *(uint8_t *)p;
-            CALL(String_Tidy, (uint32_t)q, 0);
-            CALL(String_AssignSub, (uint32_t)q, p, 0, String_NoPosition);
-            CALL(ListScreen_SetName, self,
-                      FIELD(uint32_t, q, 0),
-                      FIELD(uint32_t, q, 4),
-                      FIELD(uint32_t, q, 8),
-                      FIELD(uint32_t, q, 12));
-            FIELD(uint32_t, self, 0x268) = CALL(ListScreen_RowAtPointer, self);
-            FIELD(uint32_t, self, 0xfe8) = 0;
-            node[0] = ADDR(StringRef_Vtable);
-            CALL(SharedRef_ReleaseString, node);
-            FIELD(uint8_t, self, 0x2bc) = 0;
+            copy.string.alloc = *(uint8_t *)source;
+            CALL(String_Tidy, &copy, 0);
+            CALL(String_AssignSub, &copy, source, 0, String_NoPosition);
+            /* the String goes on by value, as four words */
+            CALL(ListScreen_SetName, self, copy.word[0], copy.word[1], copy.word[2], copy.word[3]);
+            self->chosen_row = CALL(ListScreen_RowAtPointer, self);
+            self->focus = 0;
+            picked.vtbl = ADDR(StringRef_Vtable);
+            CALL(SharedRef_ReleaseString, &picked);
+            self->name.active = 0;
         }
         return;
 
-    case 1:
-        if ((uint8_t)param_3 == 0) {
-            uint32_t o = FIELD(uint32_t, self, 0x9c);
-            uint32_t vt = FIELD(uint32_t, o, 0);
+    case 1:     /* the name box */
+        if ((uint8_t)gained == 0) {
+            uint32_t mouse = self->panel.mouse;
+            uint32_t vtbl = FIELD(uint32_t, mouse, 0);
             /* the out values land in the argument slots */
-            CALL_THIS(FIELD(uint32_t, vt, 4), o, &param_3, &param_2);
-            CALL(TextInput_SetCursorAt, self + 0x2a8,
-                      param_3 - FIELD(uint32_t, self, 0x26c));
-            FIELD(uint32_t, self, 0xfe8) = 1;
-            FIELD(uint8_t, self, 0x2bc) = 1;
+            CALL_THIS(FIELD(uint32_t, vtbl, 4), mouse, &gained, &part);
+            CALL(TextInput_SetCursorAt, &self->name, gained - self->left);
+            self->focus = 1;
+            self->name.active = 1;
             return;
         }
-        FIELD(uint32_t, self, 0x2d0) = FIELD(uint32_t, self, 0x2c8);
+        self->name.cursor = self->name.text.length;
         {
-            uint32_t o = CALL(ImageList_Get, self + 0x10, 1);
-            uint32_t vt = FIELD(uint32_t, o, 0);
+            Surface *picture = (Surface *)CALL(ImageList_Get, &self->panel.pictures, 1);
+            uint32_t vtbl = FIELD(uint32_t, picture, 0);
 
-            CALL_THIS(FIELD(uint32_t, vt, 0x38), o, &param_3, &x);
-            CALL(Panel_GetPosition, self, &param_2, &y);
+            CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_GET_SIZE), picture, &gained, &x);
+            CALL(Panel_GetPosition, &self->panel, &part, &y);
             {
-                uint32_t a1 = param_2 - (uint32_t)((int32_t)param_3 / 2) + 0x3c;
-                uint32_t a2 = y + 0xd0;
-                CALL(PointerGlide_Start, Pointer_Object, a1, a2);
+                uint32_t spot_x = part - (uint32_t)((int32_t)gained / 2) + 0x3c;
+                uint32_t spot_y = y + 0xd0;
+                CALL(PointerGlide_Start, Pointer_Object, spot_x, spot_y);
             }
-            FIELD(uint8_t, self, 0x2bc) = 1;
+            self->name.active = 1;
         }
         return;
 
-    case 2:
+    case 2:     /* the OK button */
         {
-            uint32_t o = CALL(ImageList_Get, self + 0xe04, 0);
-            uint32_t vt = FIELD(uint32_t, o, 0);
-            uint32_t a1;
-            uint32_t a2;
+            Surface *picture = (Surface *)CALL(ImageList_Get, &self->ok.pictures, 0);
+            uint32_t vtbl = FIELD(uint32_t, picture, 0);
+            uint32_t spot_x, spot_y;
 
-            CALL_THIS(FIELD(uint32_t, vt, 0x38), o, &param_3, &param_2);
-            a1 = FIELD(uint32_t, self, 0xea0) + (uint32_t)((int32_t)param_3 / 2);
-            a2 = FIELD(uint32_t, self, 0xea8) + (uint32_t)((int32_t)param_2 / 2);
-            CALL(PointerGlide_Start, Pointer_Object, a1, a2);
-            FIELD(uint8_t, self, 0x2bc) = 0;
-            FIELD(uint32_t, self, 0xfe8) = 2;
+            CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_GET_SIZE), picture, &gained, &part);
+            spot_x = self->ok.x + (uint32_t)((int32_t)gained / 2);
+            spot_y = self->ok.y + (uint32_t)((int32_t)part / 2);
+            CALL(PointerGlide_Start, Pointer_Object, spot_x, spot_y);
+            self->name.active = 0;
+            self->focus = 2;
         }
         return;
 
-    case 3:
+    case 3:     /* the cancel button */
         {
-            uint32_t o = CALL(ImageList_Get, self + 0xecc, 0);
-            uint32_t vt = FIELD(uint32_t, o, 0);
-            uint32_t a1;
-            uint32_t a2;
+            Surface *picture = (Surface *)CALL(ImageList_Get, &self->cancel.pictures, 0);
+            uint32_t vtbl = FIELD(uint32_t, picture, 0);
+            uint32_t spot_x, spot_y;
 
-            CALL_THIS(FIELD(uint32_t, vt, 0x38), o, &x, &y);
-            a1 = FIELD(uint32_t, self, 0xf68) + (uint32_t)((int32_t)x / 2);
-            a2 = FIELD(uint32_t, self, 0xf70) + (uint32_t)((int32_t)y / 2);
-            CALL(PointerGlide_Start, Pointer_Object, a1, a2);
-            FIELD(uint8_t, self, 0x2bc) = 0;
-            FIELD(uint32_t, self, 0xfe8) = 3;
+            CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_GET_SIZE), picture, &x, &y);
+            spot_x = self->cancel.x + (uint32_t)((int32_t)x / 2);
+            spot_y = self->cancel.y + (uint32_t)((int32_t)y / 2);
+            CALL(PointerGlide_Start, Pointer_Object, spot_x, spot_y);
+            self->name.active = 0;
+            self->focus = 3;
         }
         return;
 

@@ -1,40 +1,33 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* destroys each stored 16-byte object, frees their buffer, clears the container, and releases the shared reference */
 GAME_FN(0x484570, THISCALL, void, WarningRef_DestructList, (uint8_t *self)) {
-    uint32_t end = FIELD(uint32_t, self, 0x18);
-    uint32_t cur = FIELD(uint32_t, self, 0x14);
-    while (cur != end) {
-        uint8_t *item = (uint8_t *)cur;
-        uint32_t vtbl = FIELD(uint32_t, item, 0x00);
-        uint32_t dtor = FIELD(uint32_t, (uint8_t *)vtbl, 0x00);
-        CALL_THIS(dtor, item, 0);
-        cur += 0x10;
-    }
-    CALL(Mem_Free, FIELD(uint32_t, self, 0x14));
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(PanelRef_Vtable);
-    uint32_t ref = FIELD(uint32_t, self, 0x08);
-    if (ref != 0) {
-        if (ref == (uint32_t)self) {
-            uint32_t owner = FIELD(uint32_t, self, 0x04);
-            if (owner != 0) {
-                uint8_t *ownerp = (uint8_t *)owner;
-                uint32_t vtbl = FIELD(uint32_t, ownerp, 0x00);
-                uint32_t dtor = FIELD(uint32_t, (uint8_t *)vtbl, 0x00);
-                CALL_THIS(dtor, ownerp, 1);
-            }
+    SharedRef *ring = (SharedRef *)self;
+    Vector *items = (Vector *)(self + 0x10);
+
+    uint8_t *end = items->last;
+    for (uint8_t *item = items->first; item != end; item += 0x10)
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, item, 0), 0), item, 0);
+
+    CALL(Mem_Free, items->first);
+    items->first = NULL;
+    items->last = NULL;
+    items->end = NULL;
+
+    ring->vtbl = ADDR(PanelRef_Vtable);
+    SharedRef *next_ref = (SharedRef *)ring->next;
+    if (next_ref) {
+        if (next_ref == (SharedRef *)self) {
+            uint8_t *owner = (uint8_t *)ring->obj;
+            if (owner)
+                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, owner, 0), 0), owner, 1);
         } else {
-            uint8_t *refp = (uint8_t *)ref;
-            FIELD(uint32_t, refp, 0x0c) = FIELD(uint32_t, self, 0x0c);
-            uint32_t next = FIELD(uint32_t, self, 0x0c);
-            FIELD(uint32_t, (uint8_t *)next, 0x08) = FIELD(uint32_t, self, 0x08);
+            next_ref->prev = ring->prev;
+            ring->prev->next = ring->next;
         }
-        FIELD(uint32_t, self, 0x0c) = 0;
-        FIELD(uint32_t, self, 0x08) = 0;
+        ring->prev = NULL;
+        ring->next = NULL;
     }
-    FIELD(uint32_t, self, 0x04) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(BaseRef_Vtable);
+    ring->obj = NULL;
+    ring->vtbl = ADDR(BaseRef_Vtable);
 }

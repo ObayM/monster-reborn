@@ -1,47 +1,35 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* processes a card-slot action according to a global mode byte and returns a 16-bit status code */
-typedef struct {
-    uint16_t id;     /* 0x00 */
-    uint16_t field2; /* 0x02 low bit selects slot 0/1 */
-    uint8_t flags;   /* 0x04 */
-} CardAction;
-
-_Static_assert(offsetof(CardAction, id) == 0 &&
-               offsetof(CardAction, field2) == 2 &&
-               offsetof(CardAction, flags) == 4, "CardAction");
-
-GAME_FN(0x585420, CDECLCALL, uint16_t, Run_CyberStein, (CardAction *p))
+/* Cyber Stein: special summons a monster from the fusion deck */
+GAME_FN(0x585420, CDECLCALL, uint16_t, Run_CyberStein, (Effect *effect))
 {
-    uint32_t sel;
-    uint32_t mode;
-
-    if ((p->flags & 4) != 0)
+    if (effect->negated)
         return 0;
 
-    mode = Ask_RunStep;
-    sel = p->field2 & 1;
+    uint32_t step = Ask_RunStep;
+    uint32_t player = effect->player;
 
-    if (mode == 0x7e) {
-        uint32_t entry = CALL(Table_GetEntry, 1, 0, 0, 0xc, sel);
-        CALL(Summon_Special, sel, entry, 1, 0, 0, 0xc, sel);
+    switch (step) {
+    case 0x7e: {
+        uint32_t entry = CALL(Table_GetEntry, 1, 0, 0, PLACE_FUSION, player);
+        CALL(Summon_Special, player, entry, 1, 0, 0, PLACE_FUSION, player);
         return 0;
     }
-    if (mode == 0x7f) {
-        uint32_t id = CALL(Card_Kind, (uint32_t)p->id, 0);
-        id &= 0xffff;
-        CALL(Selection_Open, sel, 6, id, 0);
+    case 0x7f: {
+        uint32_t kind = CALL(Card_Kind, effect->id, 0);
+        kind &= 0xffff;
+        CALL(Selection_Open, player, 6, kind, 0);
         return 0x7e;
     }
-    if (mode == 0x80) {
-        if (GAME_VAR(uint8_t, ADDR(Player_FusionCount) + sel * 0xd44) == 0)
+    case 0x80:
+        if (PLAYER_OF(player)->fusion_count == 0)
             return 0;
-        if (CALL(Field_CountFreeZones, sel) == 0)
+        if (CALL(Field_CountFreeZones, player) == 0)
             return 0;
-        if (CALL(Player_CanSpecialSummon, sel) == 0)
+        if (CALL(Player_CanSpecialSummon, player) == 0)
             return 0;
-        if ((((Duel_Seats >> 1) & 3) >> sel) & 1) {
-            CALL(Cpu_PickCard, sel, (uint32_t)p->id, 0);
+        if (IS_COMPUTER(player)) {
+            CALL(Cpu_PickCard, player, effect->id, 0);
             return 0x7e;
         }
         CALL(Dialog_SetText, 0x1a);

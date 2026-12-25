@@ -7,7 +7,7 @@ Without addresses it does every function whose file differs. -j prints JSON line
 import collections, difflib, glob, hashlib, json, os, re, struct, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import irform
+import irform, paths
 
 CLANG = os.environ.get("CLANG", "clang")
 BASE = ("-m32 -g0 -w -fno-pie -fno-pic -msse2 -mfpmath=sse -fno-strict-aliasing -fwrapv -fno-stack-protector -U_FORTIFY_SOURCE "
@@ -16,6 +16,8 @@ LEVELS = [("gcc -O1", ["gcc", "-O1", "-mincoming-stack-boundary=2"]), ("clang -O
           ("gcc -O2", ["gcc", "-O2", "-mincoming-stack-boundary=2", "-finline-limit=2000"]), ("clang -O3", [CLANG, "-O3", "-mstack-alignment=4", "-mllvm", "-inline-threshold=5000"]),
           ("llvm", None), ("clang -Os", [CLANG, "-Os", "-mstack-alignment=4", "-mllvm", "-inline-threshold=5000"])]
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,\s*", re.M)
+# macros of decomp.h that stand for a whole function
+SHORT = {"GAME_DELETE": ("THISCALL", "uint32_t", "(void *self, uint32_t flags)"), "GAME_EMPTY_INIT": ("CDECLCALL", "uint32_t", "(void)")}
 LLVM = os.environ.get("LLVM", "clang-19 opt-19 llc-19").split()
 CACHE = os.path.join(tempfile.gettempdir(), "same-cache-" + str(os.getuid()))
 
@@ -57,6 +59,8 @@ def scan(root):
             i, depth = m.end() + 1, 1
             while depth and i < len(t): depth += {"(": 1, ")": -1}.get(t[i], 0); i += 1
             out[int(m[1], 16)] = (os.path.relpath(p, root), m[4], m[2], m[3], t[m.end():i])
+        for m in re.finditer(r"^(GAME_\w+)\((0x[0-9a-fA-F]+), (\w+)(?=[,)])", t, re.M):
+            if m[1] in SHORT: out[int(m[2], 16)] = (os.path.relpath(p, root), m[3], *SHORT[m[1]])
     return out
 
 
@@ -89,7 +93,7 @@ def headers_hash(root):
 def compile_(root, hh, rel, level):
     name, cmd = LEVELS[level]
     src = open(f"{root}/{rel}", "rb").read()
-    key = hashlib.sha1(b"12" + src + hh.encode() + name.encode() + rel.encode()).hexdigest()
+    key = hashlib.sha1(b"13" + src + hh.encode() + name.encode() + rel.encode()).hexdigest()
     obj = f"{CACHE}/{key}.o"
     if not os.path.exists(obj):
         os.makedirs(CACHE, exist_ok=True); tmp = f"{obj}.{os.getpid()}.{id(src)}"
@@ -180,8 +184,10 @@ def files_job(a):
             p, err = compile_(old, hho, orel, level); cache[orel] = (kind(p) if p else None, p)
         O, p = cache[orel]
         if not O: out[x] = ("ERROR", "the old version does not compile: " + err); continue
-        try: same = O.fn(oname) == N.fn(B[x][1])
-        except (KeyError, RecursionError, ValueError, IndexError, TypeError, AttributeError) as e:
+        try:
+            same = O.fn(oname) == N.fn(B[x][1])
+            if not same and kind is Form: same = paths.same(O.m, oname, N.m, B[x][1])
+        except (KeyError, RecursionError, ValueError, IndexError, TypeError, AttributeError, StopIteration, paths.Refuse) as e:
             if LEVELS[level][1] is None: out[x] = ("DIFF", (p, oname, nobj, B[x][1])); continue
             out[x] = ("ERROR", f"no code for {e}"); continue
         out[x] = ("SAME" if same else "DIFF", (p, oname, nobj, B[x][1]))

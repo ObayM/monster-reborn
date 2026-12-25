@@ -1,9 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56d660, CDECLCALL, int32_t, Place_CountLinkedKind, (uint32_t param_1, int32_t param_2, int32_t param_3)) {
-    uint32_t a = param_1 & 1;
-    uint32_t stride = 0x90u * (uint32_t)param_2 + 0xd44u * a;
-    uint16_t target = (uint16_t)param_3;
+/* how many cards linked to this one are of the given kind */
+GAME_FN(0x56d660, CDECLCALL, int32_t, Place_CountLinkedKind, (uint32_t player, int32_t place, int32_t kind))
+{
+    uint32_t stride = 0x90u * (uint32_t)place + 0xd44u * (player & 1);
+    uint16_t wanted = (uint16_t)kind;
     int32_t matches = 0;
 
     if (*(uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + stride) == 0)
@@ -11,16 +12,16 @@ GAME_FN(0x56d660, CDECLCALL, int32_t, Place_CountLinkedKind, (uint32_t param_1, 
 
     int32_t i = 0;
     do {
-        uint8_t *entry = (uint8_t *)(uintptr_t)(ADDR(Place_LinkKind) + stride + 2u * (uint32_t)i);
-        uint8_t kind = (uint8_t)(*entry & 0x0f);
-        uint16_t w = *(uint16_t *)(entry - 0x40);
-        if (kind == 1 || kind == 2 || kind == 6 || kind == 7 || kind == 8) {
-            uint32_t idx = *(uint16_t *)(uintptr_t)(ADDR(Place_Card)
-                + 0x90u * (uint32_t)((w >> 8) & 0xff)
-                + 0xd44u * (uint32_t)(w & 1));
-            idx &= 0xfff;
-            uint32_t id = CALL(Card_Kind, idx);
-            if ((uint16_t)id == target)
+        /* one entry of the link table: the kind in its low nibble, the card behind it 0x40 bytes earlier */
+        uint8_t *link = (uint8_t *)(uintptr_t)(ADDR(Place_LinkKind) + stride + 2u * (uint32_t)i);
+        uint8_t type = (uint8_t)(*link & 0x0f);
+        uint16_t from = *(uint16_t *)(link - 0x40);
+        if (type == LINK_EQUIP || type == LINK_TARGET || type == LINK_WHILE_OUT || type == 7 || type == LINK_FIELD) {
+            uint32_t word = *(uint16_t *)(uintptr_t)(ADDR(Place_Card)
+                + 0x90u * (uint32_t)((from >> 8) & 0xff) + 0xd44u * (uint32_t)(from & 1));
+            word &= 0xfff;
+            uint32_t card_kind = CALL(Card_Kind, word);
+            if ((uint16_t)card_kind == wanted)
                 matches++;
         }
         i++;

@@ -1,7 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x577950, CDECLCALL, uint32_t, Place_BanishBy, (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
-    uint32_t mask = 1u << ((((p2 << 4) + p3)) & 31u);
-    uint32_t v = CALL(Field_SendCards, p1, mask, 0xf, p4);
-    return (v & mask) != 0;
+/* banishes one place's card by the card of the given effect and tells whether it went */
+GAME_FN(0x577950, CDECLCALL, uint32_t, Place_BanishBy, (Effect *effect, uint32_t player, uint32_t place, uint32_t kind)) {
+    uint32_t mask = 1u << (((player << 4) + place) & 31u);
+    uint32_t sent = CALL(Field_SendCards, effect, mask, PLACE_BANISHED, kind);
+    return (sent & mask) != 0;
 }

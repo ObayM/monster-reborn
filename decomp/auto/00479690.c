@@ -9,18 +9,19 @@ struct ResourceRef {
 _Static_assert(offsetof(ResourceRef, flag) == 0 && offsetof(ResourceRef, value) == 4, "ResourceRef");
 
 GAME_FN(0x479690, THISCALL, ResourceRef *, AutoPtr_TakeBytes, (ResourceRef *self, ResourceRef *other)) {
-    if (self != other) {
-        if (self->value != other->value) {
-            if (self->flag != 0) {
-                CALL(Mem_Free, self->value);
-            }
-            self->flag = other->flag;
-            other->flag = 0;
-            self->value = other->value;
-            return self;
+    if (self == other) {
+        return self;
+    }
+    if (self->value != other->value) {
+        if (self->flag != 0) {
+            CALL(Mem_Free, self->value);
         }
         self->flag = other->flag;
         other->flag = 0;
+        self->value = other->value;
+        return self;
     }
+    self->flag = other->flag;
+    other->flag = 0;
     return self;
 }

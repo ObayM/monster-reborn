@@ -1,104 +1,92 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-/* Handles one step of a scripted event/selection state machine for a card task slot */
-typedef struct TaskSlot {
-    uint16_t id;     /* 0x00 */
-    uint16_t flags;  /* 0x02 */
-    uint16_t f4;     /* 0x04 */
-    uint16_t count;  /* 0x06 */
-} TaskSlot;
-_Static_assert(offsetof(TaskSlot, id) == 0 && offsetof(TaskSlot, flags) == 2 &&
-               offsetof(TaskSlot, f4) == 4 && offsetof(TaskSlot, count) == 6, "TaskSlot");
-
-GAME_FN(0x57de30, CDECLCALL, uint32_t, Cost_Bazoo, (TaskSlot *p)) {
-    uint32_t edi;
-    uint32_t d;
+/* Bazoo the Soul-Eater's cost: its player banishes cards from the graveyard, or, while Spirit
+ * Elimination's mark is on him, monsters from his own field */
+GAME_FN(0x57de30, CDECLCALL, uint32_t, Cost_Bazoo, (Effect *effect)) {
+    uint32_t marked;
+    uint32_t cost_word;
     uint32_t state;
-    uint32_t r;
+    uint32_t grave;
 
-    edi = CALL(Player_HasMark, p->flags & 1, 0x60f);
-    d = GAME_VAR(uint32_t, ADDR(Ask_CostStep));
-    if (((d & 0xffffu) >> 8) == 0) {
-        uint32_t eax = (d & 0xffff0000u) | (uint32_t)p->flags;
-        uint32_t ecx = ((uint32_t)(p->flags & 0xffu) >> 1) & 0x1fu;
-        eax = (eax << 15) | 0x94u;
-        CALL(Event_Post, eax, ecx, 0, 0);
-        p->count = 0;
-        r = CALL(Player_CanBanishGrave, p->flags & 1);
-        if (r == 0) return 0xffffffffu;
-        if (edi == 0) {
-            uint32_t cid = CALL(Card_Kind, (r & 0xffff0000u) | (uint32_t)p->id);
-            uint32_t ok = CALL(Selection_Build, p->flags & 1, cid, 0);
-            if (ok == 0) return 0xffffffffu;
-            goto dispatch_b;
+    marked = CALL(Player_HasMark, effect->player, KIND_SPIRIT_ELIMINATION);
+    cost_word = GAME_VAR(uint32_t, ADDR(Ask_CostStep));
+    if (((cost_word & 0xffffu) >> 8) == 0) {
+        uint32_t ready = (cost_word & 0xffff0000u) | (uint32_t)effect->from;
+        uint32_t place_bits = ((uint32_t)(effect->from & 0xffu) >> 1) & 0x1fu;
+        CALL(Event_Post, (ready << 15) | EVENT_SET_EFFECT_READY, place_bits, 0, 0);
+        effect->targets[0] = 0;     /* how many cards were banished so far */
+        grave = CALL(Player_CanBanishGrave, effect->player);
+        if (grave == 0) return 0xffffffffu;
+        if (marked == 0) {
+            uint32_t kind = CALL(Card_Kind, (grave & 0xffff0000u) | (uint32_t)effect->id);
+            if (CALL(Selection_Build, effect->player, kind, 0) == 0) return 0xffffffffu;
+            goto pick_from_list;
         }
-        goto dispatch_a;
+        goto pick_from_field;
     }
-    if (edi == 0) goto dispatch_b;
+    if (marked == 0) goto pick_from_list;
 
-dispatch_a:
+pick_from_field:
     state = (GAME_VAR(uint32_t, ADDR(Ask_CostStep)) & 0xffffu) >> 8;
     if (state == 0) {
-        uint32_t cid = CALL(Card_FromKind, 0x60f);
-        CALL(Event_ShowCard, p->flags & 1, cid);
-        CALL(Dialog_SetText, 0x50);
-        goto update_state;
+        uint32_t kind = CALL(Card_FromKind, KIND_SPIRIT_ELIMINATION);
+        CALL(Event_ShowCard, effect->player, kind);
+        CALL(Dialog_SetText, 0x50);     /* "Select a monster to remove from your field." */
+        goto advance_step;
     }
     if (state == 1) {
-        uint32_t a, b, idx, v;
-        if (CALL(Field_CountMonsters, p->flags & 1) == 0) return 1;
-        if ((Input_Pressed & 0x102u) != 0 && p->count != 0) return 1;
+        if (CALL(Field_CountMonsters, effect->player) == 0) return 1;
+        if ((Input_Pressed & INPUT_CANCEL) != 0 && effect->targets[0] != 0) return 1;
         CALL(Hint_WrongTarget);
-        if (CALL(Pick_ClickedOn, 0xf0) == 0) return 0;
-        a = Cursor_Player & 1u;
-        b = Cursor_Index;
-        idx = a * 0x351u + b * 0x24u;
-        v = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx * 4u);
-        if ((v & 0xfffu) == 0) return 0;
+        if (CALL(Pick_ClickedOn, PICK_SET_MONSTER | PICK_MONSTER | PICK_IN_ATTACK | PICK_IN_DEFENSE) == 0)
+            return 0;
+        Place *place = PLACE_OF(Cursor_Player, Cursor_Index);
+        if (place->card.id == 0) return 0;
         if (CALL(Pick_IsConfirmed) == 0) return 0;
-        CALL(Place_BanishBy, (uint32_t)(uintptr_t)p,
-                   Cursor_Player, Cursor_Index, 0);
-        p->count = (uint16_t)(p->count + 1);
-        if (p->count != 3) return 0;
+        CALL(Place_BanishBy, effect, Cursor_Player, Cursor_Index, 0);
+        effect->targets[0] += 1;
+        if (effect->targets[0] != 3) return 0;
         return 1;
     }
     return 1;
 
-dispatch_b:
+pick_from_list:
     state = (GAME_VAR(uint32_t, ADDR(Ask_CostStep)) & 0xffffu) >> 8;
     if (state == 0) {
+        /* "Select a card from the list that you wish to remove from the @2Graveyard@0." */
         CALL(Dialog_SetText, 0x56);
-        goto update_state;
+        goto advance_step;
     }
     if (state == 1) {
-        uint32_t id = CALL(Card_Kind, (uint32_t)p->id);
-        id &= 0xffffu;
-        CALL(Selection_Open, p->flags & 1, 0x1a, id, 0);
-        goto update_state;
+        uint32_t kind = CALL(Card_Kind, (uint32_t)effect->id);
+        kind &= 0xffffu;
+        CALL(Selection_Open, effect->player, 0x1a, kind, 0);
+        goto advance_step;
     }
     if (state == 2) {
-        uint16_t cnt = Dialog_Answer;
-        if (cnt != 0) {
-            uint32_t i = 0;
+        uint16_t picked = Dialog_Answer;
+        if (picked != 0) {
+            uint32_t number = 0;
             do {
-                uint32_t v;
-                i = i + 1;
-                v = CALL(Selection_GetEntryByNumber, i);
-                CALL(Grave_Banish, p->flags & 1, v, 0);
-                cnt = Dialog_Answer;
-                if (!((int32_t)i < (int32_t)(uint32_t)cnt)) break;
+                uint32_t entry;
+                number = number + 1;
+                entry = CALL(Selection_GetEntryByNumber, number);
+                CALL(Grave_Banish, effect->player, entry, 0);
+                picked = Dialog_Answer;
+                if (!((int32_t)number < (int32_t)(uint32_t)picked)) break;
             } while (1);
         }
-        p->count = cnt;
-        goto update_state;
+        effect->targets[0] = picked;
+        goto advance_step;
     }
     return 1;
 
-update_state:
+advance_step:
     {
-        uint32_t dd = GAME_VAR(uint32_t, ADDR(Ask_CostStep));
-        uint32_t nl = (((dd & 0xff00u) + 0x100u) ^ (dd & 0xffu)) & 0xffffu;
-        Ask_CostStep = (uint16_t)nl;
+        uint32_t word = GAME_VAR(uint32_t, ADDR(Ask_CostStep));
+        uint32_t next = (((word & 0xff00u) + 0x100u) ^ (word & 0xffu)) & 0xffffu;
+        Ask_CostStep = (uint16_t)next;
     }
     return 0;
 }

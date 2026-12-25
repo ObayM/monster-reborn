@@ -1,39 +1,49 @@
+#include "../types/picture.h"
 #include "../pictures.h"
+#include "../pixels.h"
 
-/* draws a picture from a file on a device context, whichever way it was loaded: a bitmap, an IPicture or the JPEG decoder. 1 if it worked */
-GAME_FN(0x5469b0, THISCALL, uint32_t, Picture_DrawToDC, (uint8_t *self, uint32_t dc))
+/* draws a picture from a file on a device context, whichever way it was loaded:
+ * a bitmap, an IPicture or the JPEG decoder. 1 if it worked */
+GAME_FN(0x5469b0, THISCALL, uint32_t, Picture_DrawToDC, (Picture *self, uint32_t dc))
 {
     int w, h;
-    CALL_THIS(VIRTUAL(self, 4), self, &w, &h);
-    uint32_t bitmap = FIELD(uint32_t, self, 8), pic = FIELD(uint32_t, self, 0x10);
-    if (bitmap) {
-        uint32_t tall = FIELD(uint32_t, bitmap, 8), wide = FIELD(uint32_t, bitmap, 4);
-        return WIN32(SetDIBitsToDevice, dc, 0, 0, wide, tall, 0, 0, 0, tall, FIELD(uint32_t, self, 0xc), bitmap, 0) == 0;
+    VCALL(self, PICTURE_GET_SIZE, &w, &h);
+    uint32_t bmp_info = self->bmp_info, ole = self->ole;
+
+    if (bmp_info) {
+        uint32_t height = FIELD(uint32_t, bmp_info, 8), width = FIELD(uint32_t, bmp_info, 4);
+        return WIN32(SetDIBitsToDevice, dc, 0, 0, width, height, 0, 0, 0, height, self->bmp_bits, bmp_info, 0) == 0;
     }
-    if (pic) {
+
+    if (ole) {
         int wide, tall;
-        CALL_STD(VIRTUAL(pic, 0x18), pic, &wide);
-        CALL_STD(VIRTUAL(FIELD(uint32_t, self, 0x10), 0x1c), FIELD(uint32_t, self, 0x10), &tall);
-        pic = FIELD(uint32_t, self, 0x10);
-        return CALL_STD(VIRTUAL(pic, 0x20), pic, dc, 0, 0, w, h, 0, tall, wide, -tall, 0) != 0;
+        CALL_STD(VIRTUAL(ole, 0x18), ole, &wide);
+        ole = self->ole;
+        CALL_STD(VIRTUAL(ole, 0x1c), ole, &tall);
+        ole = self->ole;
+        return CALL_STD(VIRTUAL(ole, 0x20), ole, dc, 0, 0, w, h, 0, tall, wide, -tall, 0) != 0;
     }
-    if (!FIELD(uint32_t, self, 0x14)) return 1;
-    CALL_THIS(VIRTUAL(self, 0x28), self);
-    uint32_t file = FIELD(uint32_t, self, 0x24);
-    uint32_t *bits = &FIELD(uint32_t, self, 0x28), *info = &FIELD(uint32_t, self, 0x2c);
+
+    if (!self->module) return 1;
+    VCALL(self, PICTURE_FREE_BITMAP);
+    uint32_t file = self->file;
+    uint32_t *bits = &self->bits_handle, *info = &self->info_handle;
     guest_shift(-20);
-    uint32_t size = CALL_THIS(VIRTUAL(file, 0x30), file);
+    uint32_t size = VCALL(file, 0x30);
     guest_shift(-4);
-    uint32_t data = CALL_THIS(VIRTUAL(file, 0x2c), file);
+    uint32_t data = VCALL(file, 0x2c);
     guest_shift(24);
-    if (CALL_STD(FIELD(uint32_t, self, 0x20), data, size, 1, info, bits, 0, 0)) { CALL_THIS(VIRTUAL(self, 0x10), self); return 1; }
+    if (CALL_STD(self->get_picture, data, size, 1, info, bits, 0, 0)) {
+        VCALL(self, PICTURE_RELEASE);
+        return 1;
+    }
     uint32_t lock = IMPORT(LocalLock);
     uint32_t header = CALL_STD(lock, *info), pixels = CALL_STD(lock, *bits);
     uint32_t drawn = WIN32(SetDIBitsToDevice, dc, 0, 0, w, h, 0, 0, 0, h, pixels, header, 0);
-    if (!drawn) CALL_THIS(VIRTUAL(self, 0x10), self);
+    if (!drawn) VCALL(self, PICTURE_RELEASE);
     uint32_t unlock = IMPORT(LocalUnlock);
     CALL_STD(unlock, *info);
     CALL_STD(unlock, *bits);
-    CALL_THIS(VIRTUAL(self, 0x28), self);
+    VCALL(self, PICTURE_FREE_BITMAP);
     return !drawn;
 }

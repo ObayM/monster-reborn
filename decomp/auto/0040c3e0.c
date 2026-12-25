@@ -1,57 +1,60 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* vector insert for 16-byte elements: inserts *value at pos, growing the buffer if needed, returns pointer to the inserted element */
-GAME_FN(0x40c3e0, THISCALL, uint32_t, Vector_InsertEffectRef, (uint8_t *self, uint32_t pos, uint32_t value)) {
-    uint32_t begin = FIELD(uint32_t, self, 4);
-    uint32_t end = FIELD(uint32_t, self, 8);
-    uint32_t capEnd = FIELD(uint32_t, self, 0xc);
-    int32_t idx = ((int32_t)(pos - begin)) >> 4;
-    int32_t room = ((int32_t)(capEnd - end)) >> 4;
+/* vector insert for 16-byte effect refs: puts ref at pos, growing the buffer when it's full, and returns the inserted element */
+GAME_FN(0x40c3e0, THISCALL, uint32_t, Vector_InsertEffectRef, (Vector *self, uint32_t pos, uint32_t ref)) {
+    uint32_t first = (uint32_t)self->first;
+    uint32_t last = (uint32_t)self->last;
+    uint32_t capacity_end = (uint32_t)self->end;
+    int32_t index = ((int32_t)(pos - first)) >> 4;
+    int32_t room = ((int32_t)(capacity_end - last)) >> 4;
 
     if ((uint32_t)room >= 1) {
-        int32_t after = ((int32_t)(end - pos)) >> 4;
+        int32_t after = ((int32_t)(last - pos)) >> 4;
         if ((uint32_t)after >= 1) {
-            CALL_THIS(AT_Vector_CopyEffectRefs, self, end - 0x10, end, end);
-            CALL(Vector_AssignRefsBackward, pos, FIELD(uint32_t, self, 8) - 0x10, FIELD(uint32_t, self, 8));
-            CALL(SharedRef_FillRange, pos, pos + 0x10, value);
+            /* there are elements behind pos: move them back one slot and drop ref into the gap */
+            CALL_THIS(AT_Vector_CopyEffectRefs, self, last - 0x10, last, last);
+            CALL(Vector_AssignRefsBackward, pos, (uint32_t)self->last - 0x10, (uint32_t)self->last);
+            CALL(SharedRef_FillRange, pos, pos + 0x10, ref);
         } else {
-            CALL_THIS(AT_Vector_CopyEffectRefs, self, pos, end, pos + 0x10);
-            CALL_THIS(AT_SharedRef_FillEffect, self, FIELD(uint32_t, self, 8), (uint32_t)(1 - (((int32_t)(FIELD(uint32_t, self, 8) - pos)) >> 4)), value);
-            CALL(SharedRef_FillRange, pos, FIELD(uint32_t, self, 8), value);
+            /* pos is the end of the elements: move them forward one slot and append ref */
+            CALL_THIS(AT_Vector_CopyEffectRefs, self, pos, last, pos + 0x10);
+            CALL_THIS(AT_SharedRef_FillEffect, self, (uint32_t)self->last,
+                      (uint32_t)(1 - (((int32_t)((uint32_t)self->last - pos)) >> 4)), ref);
+            CALL(SharedRef_FillRange, pos, (uint32_t)self->last, ref);
         }
-        FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 0x10;
-        return (uint32_t)idx * 16 + FIELD(uint32_t, self, 4);
-    } else {
-        int32_t c, cnt, total, n;
-        uint32_t mem, dst, p;
-        if (begin == 0) {
-            c = 1;
-        } else {
-            c = ((int32_t)(end - begin)) >> 4;
-            if (!((uint32_t)c > 1)) c = 1;
-        }
-        if (begin == 0) cnt = 0;
-        else cnt = ((int32_t)(end - begin)) >> 4;
-        total = cnt + c;
-        n = total;
-        if (n < 0) n = 0;
-        mem = CALL(Mem_Alloc, (uint32_t)n << 4);
-        dst = mem;
-        for (p = FIELD(uint32_t, self, 4); p != pos; p += 0x10) {
-            CALL(SharedRef_CopyEffect, dst, p);
-            dst += 0x10;
-        }
-        CALL(SharedRef_CopyEffect, dst, value);
-        dst += 0x10;
-        CALL_THIS(AT_Vector_CopyEffectRefs, self, pos, FIELD(uint32_t, self, 8), dst);
-        CALL_THIS(AT_Vector_DestroyRefs, self, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
-        CALL(Mem_Free, FIELD(uint32_t, self, 4));
-        FIELD(uint32_t, self, 0xc) = (uint32_t)total * 16 + mem;
-        {
-            int32_t r = (int32_t)CALL(Vector_CountRefs, self);
-            FIELD(uint32_t, self, 4) = mem;
-            FIELD(uint32_t, self, 8) = (uint32_t)(r + 1) * 16 + mem;
-        }
-        return (uint32_t)idx * 16 + mem;
+        self->last = (uint8_t *)((uint32_t)self->last + 0x10);
+        return (uint32_t)index * 16 + (uint32_t)self->first;
     }
+
+    /* the buffer is full: build a new one with room for the count doubled, at least one more */
+    int32_t grow;
+    if (first == 0) {
+        grow = 1;
+    } else {
+        grow = ((int32_t)(last - first)) >> 4;
+        if (!((uint32_t)grow > 1)) grow = 1;
+    }
+    int32_t count;
+    if (first == 0) count = 0;
+    else count = ((int32_t)(last - first)) >> 4;
+    int32_t total = count + grow;
+    int32_t size = total;
+    if (size < 0) size = 0;
+    uint32_t memory = CALL(Mem_Alloc, (uint32_t)size << 4);
+
+    uint32_t dst = memory;
+    for (uint32_t p = (uint32_t)self->first; p != pos; p += 0x10) {
+        CALL(SharedRef_CopyEffect, dst, p);
+        dst += 0x10;
+    }
+    CALL(SharedRef_CopyEffect, dst, ref);
+    dst += 0x10;
+    CALL_THIS(AT_Vector_CopyEffectRefs, self, pos, (uint32_t)self->last, dst);
+    CALL_THIS(AT_Vector_DestroyRefs, self, (uint32_t)self->first, (uint32_t)self->last);
+    CALL(Mem_Free, (uint32_t)self->first);
+    self->end = (uint8_t *)((uint32_t)total * 16 + memory);
+    int32_t kept = (int32_t)CALL(Vector_CountRefs, self);
+    self->first = (uint8_t *)memory;
+    self->last = (uint8_t *)((uint32_t)(kept + 1) * 16 + memory);
+    return (uint32_t)index * 16 + memory;
 }

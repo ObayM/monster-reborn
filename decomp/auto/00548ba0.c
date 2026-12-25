@@ -1,12 +1,9 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* returns the number of 0x14-byte elements between the begin and end pointers */
-GAME_FN(0x548ba0, THISCALL, int32_t, DeviceVector_Count, (void *self)) {
-    uint32_t begin = FIELD(uint32_t, self, 0x4);
-    if (begin == 0) {
+/* number of devices in the vector, each element 0x14 bytes */
+GAME_FN(0x548ba0, THISCALL, int32_t, DeviceVector_Count, (Vector *self)) {
+    if (self->first == NULL) {
         return 0;
     }
-    uint32_t end = FIELD(uint32_t, self, 0x8);
-    int32_t diff = (int32_t)(end - begin);
-    return diff / 0x14;
+    return (int32_t)(self->last - self->first) / 0x14;
 }

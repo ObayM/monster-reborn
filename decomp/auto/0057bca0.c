@@ -1,23 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57bca0, CDECLCALL, uint32_t, Target_Shift, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t hi = (param_2 >> 8) & 0xff;
-    uint32_t lo = param_2 & 0xff;
-    if (hi > 4) {
+/* Shift: the attack may be turned on another monster the attacker can fight */
+GAME_FN(0x57bca0, CDECLCALL, uint32_t, Target_Shift, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = spot >> 8 & 0xff;
+
+    if (place > 4)
         return 0;
-    }
-    if (((uint32_t)param_1[2] & 1) != lo) {
+    if (effect->player != player)
         return 0;
-    }
-    if (CALL(Place_CanBeTargeted, lo, hi) == 0) {
+    if (CALL(Place_CanBeTargeted, player, place) == 0)
         return 0;
-    }
-    if ((uint16_t)param_2 == *(uint16_t *)(param_1 + 0x12)) {
+    if ((uint16_t)spot == (uint16_t)(effect->value >> 16))
         return 0;
-    }
-    return CALL(Monster_CanFight,
-                      (uint32_t)param_1[0x10],
-                      (uint32_t)param_1[0x11],
-                      (uint32_t)param_1[0x12],
-                      (uint32_t)(*(uint16_t *)(param_1 + 0x12) >> 8) & 0xff);
+    return CALL(Monster_CanFight, effect->value & 0xff, effect->value >> 8 & 0xff, effect->value >> 16 & 0xff, effect->value >> 24 & 0xff);
 }

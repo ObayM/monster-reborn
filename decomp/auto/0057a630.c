@@ -1,31 +1,22 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57a630, CDECLCALL, uint32_t, Target_BlastJuggler, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 0xff;
-    uint32_t idx = (param_2 >> 8) & 0xff;
-    uint32_t bit = side & 1;
-    uint32_t off = idx * 0x90 + bit * 0xd44;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
+/* whether Blast Juggler can target that monster: weak enough, and not itself */
+GAME_FN(0x57a630, CDECLCALL, uint32_t, Target_BlastJuggler, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot = PLACE_OF(player, place);
 
-    if ((*(uint32_t *)(base + off) & 0xfff) == 0) {
+    if (spot->card.id == 0 || !spot->face_up) {
         return 0;
     }
-    if ((*(uint8_t *)(base + off + 6) & 2) == 0) {
+    if ((int32_t)CALL(Monster_Attack, player, place) > 1000) {
         return 0;
     }
-
-    if ((int32_t)CALL(Monster_Attack, side, idx) > 1000) {
+    if (CALL(Place_CanBeTargeted, player, place) == 0) {
         return 0;
     }
-
-    if (CALL(Place_CanBeTargeted, side, idx) == 0) {
+    if (player == effect->player && place == effect->place) {
         return 0;
     }
-
-    uint32_t v = *(uint16_t *)(param_1 + 2);
-    if (side == (v & 1) && idx == ((v >> 1) & 0x1f)) {
-        return 0;
-    }
-
     return 1;
 }

@@ -1,84 +1,57 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/duel_field.h"
 
-/* two-phase routine: builds a shared object and appends it to a vector, then polls the vector */
-typedef struct SharedRef16 {
-    uint32_t f0; /* 0x00 */
-    uint32_t f4; /* 0x04 */
-    uint32_t f8; /* 0x08 */
-    uint32_t fc; /* 0x0c */
-} SharedRef16;
-_Static_assert(offsetof(SharedRef16, f0) == 0 && offsetof(SharedRef16, f4) == 4 &&
-               offsetof(SharedRef16, f8) == 8 && offsetof(SharedRef16, fc) == 12, "SharedRef16");
-
+/* One letter of the Destiny Board appears on the field. */
 GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
-    uint32_t ecx0 = (Event_Current & 0xffffu) >> 15;
-    uint32_t state7 = Command_State & 0x7fu;
-    uint32_t eax0 = Event_Arg2 & 0xffffu;
-    uint32_t esi0 = Event_Arg1;
+    uint32_t player = (Event_Current & 0xffffu) >> 15;
+    uint32_t letter_index = Event_Arg2 & 0xffffu;
+    uint32_t kind = Event_Arg1;
 
-    if (state7 == 0) {
-        uint32_t orig = ORIG_STACK(uint32_t, 0x8);
-        uint32_t edi = orig;
-        uint8_t cl = (uint8_t)ecx0;
-        cl ^= (uint8_t)orig;
-        uint32_t ecx1 = ((uint32_t)cl) & 1u;
-        ecx1 ^= edi;
-        int32_t rem = (int32_t)eax0 % 5;
-        uint32_t wordv = (ecx1 & 0xc00bu) | (((uint32_t)rem & 0xffu) << 6) | 0xau;
-        uint32_t local_s = (orig & 0xffff0000u) | (wordv & 0xffffu);
+    if (STEP == 0) {
+        uint32_t saved = ORIG_STACK(uint32_t, 0x8);
+        uint32_t base = saved ^ ((player ^ saved) & 1);
+        int32_t letter = (int32_t)letter_index % 5;
+        uint32_t word = (base & 0xc00bu) | (((uint32_t)letter & 0xffu) << 6) | 0xau;
+        uint32_t card = (saved & 0xffff0000u) | (word & 0xffffu);
 
-        uint32_t obj = CALL(Mem_Alloc, 0x130);
-        uint32_t edi2;
-        if (obj != 0) {
-            edi2 = CALL(BoardEffect_Construct, obj, esi0, &local_s, 0);
-        } else {
-            edi2 = 0;
-        }
+        uint32_t effect = CALL(Mem_Alloc, 0x130);
+        if (effect != 0)
+            effect = (uint32_t)CALL(BoardEffect_Construct, effect, kind, &card, 0);
 
-        uint32_t P = (uint32_t)DuelField_Instance;
-        SharedRef16 ref;
-        ref.f4 = 0;        /* 0x04 */
-        ref.f0 = ADDR(EffectRef_Vtable); /* 0x00 */
-        uint32_t container = P + 0x1328;
-        ref.fc = 0;        /* 0x0c */
-        ref.f8 = 0;        /* 0x08 */
+        DuelField *duel = DuelField_Instance;
+        Vector *effects = &FIELD(Vector, duel, 0x1328);
 
+        SharedRef ref;
+        ref.obj = NULL;
+        ref.vtbl = ADDR(EffectRef_Vtable);
+        ref.prev = NULL;
+        ref.next = NULL;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
 
-        if (edi2 != 0) {
-            ref.f4 = edi2;
-            ref.fc = (uint32_t)&ref;
-            ref.f8 = (uint32_t)&ref;
+        if (effect != 0) {
+            ref.obj = (void *)effect;
+            ref.prev = &ref;
+            ref.next = &ref;
         }
 
-        uint32_t pos = *(uint32_t *)(container + 8);
-        CALL(Vector_InsertEffectRef, container, pos, &ref);
+        CALL(Vector_InsertEffectRef, effects, effects->last, &ref);
 
-        ref.f0 = ADDR(EffectRef_Vtable);
+        ref.vtbl = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, &ref);
 
-        uint32_t old = Command_State;
-        uint32_t t = ((old + 1) ^ old) & 0x7fu;
-        Command_State = old ^ t;
+        uint32_t state = Command_State;
+        Command_State = state ^ (((state + 1) ^ state) & 0x7fu);   /* on to the next step */
         return;
     }
 
-    if (state7 == 1) {
-        uint32_t P = (uint32_t)DuelField_Instance;
-        uint32_t it = *(uint32_t *)(P + 0x132c);
-        uint32_t end = *(uint32_t *)(P + 0x1330);
-        if (it != end) {
-            do {
-                uint32_t o = *(uint32_t *)(it + 4);
-                uint32_t vt = *(uint32_t *)o;
-                uint8_t r = (uint8_t)CALL_THIS(((uint32_t *)vt)[1], o);
-                if (r != 0) return;
-                end = *(uint32_t *)(P + 0x1330);
-                it += 0x10;
-            } while (it != end);
+    if (STEP == 1) {
+        DuelField *duel = DuelField_Instance;
+        Vector *effects = &FIELD(Vector, duel, 0x1328);
+
+        for (SharedRef *it = (SharedRef *)effects->first; it != (SharedRef *)effects->last; it++) {
+            if ((uint8_t)VCALL(it->obj, 0x04) != 0)
+                return;
         }
-        uint32_t old = Command_State;
-        Command_State = old & 0xffffbfffu;
-        return;
+        END_COMMAND();
     }
 }

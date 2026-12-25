@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* reads the 16-bit field at offset 0x24 of this and stores it through the output pointer */
-GAME_FN(0x418b50, THISCALL, uint16_t *, CardView_GetSpot, (uint32_t self, uint16_t *out)) {
-    *out = *(uint16_t *)(self + 0x24);
+/* Copies this card's packed spot into *out. */
+GAME_FN(0x418b50, THISCALL, uint16_t *, CardView_GetSpot, (CardView *self, uint16_t *out)) {
+    *out = self->spot.word;
     return out;
 }

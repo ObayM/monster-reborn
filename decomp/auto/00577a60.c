@@ -1,7 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x577a60, CDECLCALL, uint32_t, Place_ReturnToDeckBy, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t mask = 1u << (((p2 << 4) + p3) & 31);
-    uint32_t v = CALL(Field_SendCards, p1, mask, 0xd, 0);
-    return (v & mask) != 0;
+/* puts one place's card back on the deck and tells whether it went */
+GAME_FN(0x577a60, CDECLCALL, uint32_t, Place_ReturnToDeckBy, (Effect *effect, uint32_t player, uint32_t place)) {
+    uint32_t mask = 1u << (((player << 4) + place) & 31u);
+    uint32_t sent = CALL(Field_SendCards, effect, mask, PLACE_DECK, 0);
+    return (sent & mask) != 0;
 }

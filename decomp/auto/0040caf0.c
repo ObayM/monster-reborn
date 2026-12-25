@@ -1,16 +1,14 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-/* looks up an entry's low bits and may validate its flag via Card_IsFaceUp */
+/* a picked card's id, or 0 when for this reason only face-up cards of the player not on screen count and Card_IsFaceUp refuses */
 GAME_FN(0x40caf0, CDECLCALL, uint32_t, Selection_GetCardValidated, (uint32_t index)) {
-    uint32_t flag = (&Selection_Cards)[index];
-    flag = (flag >> 12) & 1u;
+    uint32_t owner = SELECTION.cards[index].owner;
 
-    if (((GAME_VAR(uint32_t, ADDR(Selection_Reason)) & 0xfffeu) == 8u) &&
-        (flag == ((uint32_t)(uint8_t)(~Duel_Seats) & 1u))) {
-        if (CALL(Card_IsFaceUp, flag, 0xfu, index) == 0) {
+    if (SELECTION.why == 4 && owner == (~SEATS.viewer & 1)) {
+        if (CALL(Card_IsFaceUp, owner, PLACE_BANISHED, index) == 0) {
             return 0;
         }
     }
 
-    return (&Selection_Cards)[index] & 0xfffu;
+    return SELECTION.cards[index].id;
 }

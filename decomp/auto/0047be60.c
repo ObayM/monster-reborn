@@ -1,72 +1,67 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* copies a pair of vector objects (and trailing POD data) from one block of the struct to another,
    resizing/copying in place or reallocating as needed */
 GAME_FN(0x47be60, THISCALL, uint32_t, JapaneseText_KeepCurrentStyle, (uint8_t *self)) {
-    uint8_t *edi = self;
-    uint8_t *ebx = edi - 0x320;
-    uint8_t *esi = edi - 0x390;
-    uint32_t size_ebx, size_esi;
+    Vector *src = (Vector *)(self - 0x320);
+    Vector *dst = (Vector *)(self - 0x390);
 
-    FIELD(uint32_t, edi, -0x3b4) = FIELD(uint32_t, edi, -0x344);
-    FIELD(uint32_t, edi, -0x3b0) = FIELD(uint32_t, edi, -0x340);
-    FIELD(uint32_t, edi, -0x3ac) = FIELD(uint32_t, edi, -0x33c);
-    FIELD(uint32_t, edi, -0x3a8) = FIELD(uint32_t, edi, -0x338);
-    FIELD(uint32_t, edi, -0x3a4) = FIELD(uint32_t, edi, -0x334);
-    FIELD(uint32_t, edi, -0x3a0) = FIELD(uint32_t, edi, -0x330);
-    FIELD(uint32_t, edi, -0x39c) = FIELD(uint32_t, edi, -0x32c);
-    FIELD(uint32_t, edi, -0x398) = FIELD(uint32_t, edi, -0x328);
-    FIELD(uint32_t, edi, -0x394) = FIELD(uint32_t, edi, -0x324);
+    /* the 0x24 bytes sitting just before each vector */
+    FIELD(uint32_t, self, -0x3b4) = FIELD(uint32_t, self, -0x344);
+    FIELD(uint32_t, self, -0x3b0) = FIELD(uint32_t, self, -0x340);
+    FIELD(uint32_t, self, -0x3ac) = FIELD(uint32_t, self, -0x33c);
+    FIELD(uint32_t, self, -0x3a8) = FIELD(uint32_t, self, -0x338);
+    FIELD(uint32_t, self, -0x3a4) = FIELD(uint32_t, self, -0x334);
+    FIELD(uint32_t, self, -0x3a0) = FIELD(uint32_t, self, -0x330);
+    FIELD(uint32_t, self, -0x39c) = FIELD(uint32_t, self, -0x32c);
+    FIELD(uint32_t, self, -0x398) = FIELD(uint32_t, self, -0x328);
+    FIELD(uint32_t, self, -0x394) = FIELD(uint32_t, self, -0x324);
 
-    if (esi != ebx) {
-        uint32_t b4 = FIELD(uint32_t, ebx, 4);
-        if (b4 == 0) size_ebx = 0;
-        else size_ebx = (uint32_t)((int32_t)(FIELD(uint32_t, ebx, 8) - b4) >> 2);
-        uint32_t s4 = FIELD(uint32_t, esi, 4);
-        if (s4 == 0) size_esi = 0;
-        else size_esi = (uint32_t)((int32_t)(FIELD(uint32_t, esi, 8) - s4) >> 2);
+    if (dst != src) {
+        uint32_t src_count = 0;
+        uint32_t dst_count = 0;
+        if (src->first)
+            src_count = (uint32_t)((int32_t)(src->last - src->first) >> 2);
+        if (dst->first)
+            dst_count = (uint32_t)((int32_t)(dst->last - dst->first) >> 2);
 
-        if (!(size_ebx > size_esi)) {
-            uint32_t r = CALL(Vector_CopyDwords, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 4));
-            CALL(Vector8_DestroyNothing, r, FIELD(uint32_t, esi, 8));
-            size_ebx = CALL(Vector_Size, ebx);
-            FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + size_ebx * 4;
+        if (src_count <= dst_count) {
+            uint32_t copied = CALL(Vector_CopyDwords, src->first, src->last, dst->first);
+            CALL(Vector8_DestroyNothing, copied, dst->last);
+            uint32_t count = CALL(Vector_Size, src);
+            dst->last = dst->first + count * 4;
         } else {
-            size_ebx = CALL(Vector_Size, ebx);
-            uint32_t cap = CALL(Vector_Capacity, esi);
-            if (size_ebx > cap) {
-                CALL(Vector8_DestroyNothing, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
-                CALL(Mem_Free, FIELD(uint32_t, esi, 4));
-                uint32_t n = CALL(Vector_Size, ebx);
-                if ((int32_t)n < 0) n = 0;
-                uint32_t buf = CALL(Mem_Alloc, n * 4);
-                FIELD(uint32_t, esi, 4) = buf;
-                uint32_t end = CALL(Vector_CopyDwordsTo, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), buf);
-                FIELD(uint32_t, esi, 8) = end;
-                FIELD(uint32_t, esi, 0xc) = end;
+            uint32_t count = CALL(Vector_Size, src);
+            uint32_t room = CALL(Vector_Capacity, dst);
+            if (count > room) {
+                CALL(Vector8_DestroyNothing, dst->first, dst->last);
+                CALL(Mem_Free, dst->first);
+                uint32_t new_count = CALL(Vector_Size, src);
+                if ((int32_t)new_count < 0) new_count = 0;
+                uint8_t *buf = (uint8_t *)CALL(Mem_Alloc, new_count * 4);
+                dst->first = buf;
+                uint8_t *end = (uint8_t *)CALL(Vector_CopyDwordsTo, src->first, src->last, buf);
+                dst->last = end;
+                dst->end = end;
             } else {
-                uint32_t bbegin = FIELD(uint32_t, ebx, 4);
-                uint32_t sz = CALL(Vector_Size, esi);
-                uint32_t mid = bbegin + sz * 4;
-                CALL(Vector_CopyDwords, FIELD(uint32_t, ebx, 4), mid, FIELD(uint32_t, esi, 4));
-                CALL(Vector_CopyDwordsTo, mid, FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 8));
-                size_ebx = CALL(Vector_Size, ebx);
-                FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + size_ebx * 4;
+                /* the source's first card is read before the size call, the copies read it again */
+                uint8_t *src_begin = src->first;
+                uint32_t old_count = CALL(Vector_Size, dst);
+                uint8_t *mid = src_begin + old_count * 4;
+                CALL(Vector_CopyDwords, src->first, mid, dst->first);
+                CALL(Vector_CopyDwordsTo, mid, src->last, dst->last);
+                uint32_t new_count = CALL(Vector_Size, src);
+                dst->last = dst->first + new_count * 4;
             }
         }
     }
 
-    CALL(Vector_AssignDwords, (uint32_t *)(edi - 0x380), (uint32_t *)(edi - 0x310));
-    CALL(Vector_AssignDwords, (uint32_t *)(edi - 0x370), (uint32_t *)(edi - 0x300));
+    CALL(Vector_AssignDwords, (uint32_t *)(self - 0x380), (uint32_t *)(self - 0x310));
+    CALL(Vector_AssignDwords, (uint32_t *)(self - 0x370), (uint32_t *)(self - 0x300));
 
-    FIELD(uint8_t, edi, -0x360) = FIELD(uint8_t, edi, -0x2f0);
-    FIELD(uint8_t, edi, -0x35f) = FIELD(uint8_t, edi, -0x2ef);
-    FIELD(uint8_t, edi, -0x35e) = FIELD(uint8_t, edi, -0x2ee);
-    FIELD(uint8_t, edi, -0x35d) = FIELD(uint8_t, edi, -0x2ed);
-    FIELD(uint32_t, edi, -0x35c) = FIELD(uint32_t, edi, -0x2ec);
-    FIELD(uint32_t, edi, -0x358) = FIELD(uint32_t, edi, -0x2e8);
-    FIELD(uint32_t, edi, -0x354) = FIELD(uint32_t, edi, -0x2e4);
-    FIELD(uint32_t, edi, -0x350) = FIELD(uint32_t, edi, -0x2e0);
-    FIELD(uint32_t, edi, -0x34c) = FIELD(uint32_t, edi, -0x2dc);
-    return FIELD(uint32_t, edi, -0x2dc);
+    for (int i = 0; i < 4; i++)
+        FIELD(uint8_t, self, -0x360 + i) = FIELD(uint8_t, self, -0x2f0 + i);
+    for (int i = 0; i < 5; i++)
+        FIELD(uint32_t, self, -0x35c + 4 * i) = FIELD(uint32_t, self, -0x2ec + 4 * i);
+    return FIELD(uint32_t, self, -0x2dc);
 }

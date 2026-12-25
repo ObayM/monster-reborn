@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* iterate a circular list (sentinel at this+4); for each node whose item has flag at +0xc set, call item vtable[2](arg) */
+/* call virtual slot 2 of every item in the list whose flag at +0xc is set */
 typedef struct ListNode_549450 ListNode_549450;
 struct ListNode_549450 {
     ListNode_549450 *next; /* 0x00 */
@@ -10,15 +10,10 @@ struct ListNode_549450 {
 _Static_assert(offsetof(ListNode_549450, item) == 8, "ListNode_549450");
 
 GAME_FN(0x549450, THISCALL, void, HookList_Draw, (void *self, uint32_t arg)) {
-    ListNode_549450 *head = FIELD(ListNode_549450 *, self, 4);
-    ListNode_549450 *n = head->next;
-    if (n != head) {
-        do {
-            uint32_t *item = n->item;
-            if (FIELD(uint8_t, item, 0xc) != 0) {
-                CALL_THIS(((uint32_t *)item[0])[2], item, arg);
-            }
-            n = n->next;
-        } while (n != FIELD(ListNode_549450 *, self, 4));
+    ListNode_549450 *sentinel = FIELD(ListNode_549450 *, self, 4);
+    for (ListNode_549450 *node = sentinel->next; node != FIELD(ListNode_549450 *, self, 4); node = node->next) {
+        uint32_t *item = node->item;
+        if (FIELD(uint8_t, item, 0xc) != 0)
+            CALL_THIS(((uint32_t *)item[0])[2], item, arg);
     }
 }

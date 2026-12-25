@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* copies the path at self+0x14 through Path_StripDir into dst and returns dst */
-GAME_FN(0x5419f0, THISCALL, uint32_t, GameFile_GetFileName, (uint8_t *self, uint8_t *dst)) {
-    CALL(Path_StripDir, dst, self + 0x14);
+/* puts the file name part of the file's path into the string dst */
+GAME_FN(0x5419f0, THISCALL, uint32_t, GameFile_GetFileName, (GameFile *file, String *dst)) {
+    CALL(Path_StripDir, dst, &file->path);
     return (uint32_t)dst;
 }

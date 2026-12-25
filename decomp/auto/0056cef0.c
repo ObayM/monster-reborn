@@ -1,29 +1,30 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56cef0, CDECLCALL, void, Hand_AddCard, (uint32_t side, uint32_t *entry)) {
-    uint32_t idx = side & 1;
-    uint16_t *counter = (uint16_t *)(ADDR(Player_HandCount) + idx * 0x351 * 4);
-    uint32_t cnt = *(uint8_t *)counter;
-    uint32_t *slot = (uint32_t *)(ADDR(Player_Hand) + (cnt + idx * 0x351) * 4);
-    uint32_t v = *entry;
-    uint16_t id, t;
+/* Adds a card to a player's hand; tokens are refused and fusion cards go to the fusion pile instead. */
+GAME_FN(0x56cef0, CDECLCALL, void, Hand_AddCard, (uint32_t player, uint32_t *card)) {
+    uint32_t side = player & 1;
+    uint16_t *hand_count = (uint16_t *)(ADDR(Player_HandCount) + side * 0x351 * 4);
+    uint32_t count = *(uint8_t *)hand_count;
+    uint32_t *slot = (uint32_t *)(ADDR(Player_Hand) + (count + side * 0x351) * 4);
+    uint32_t word = *card;
+    uint16_t kind, frame;
 
-    if ((v & 0xfff) == 0) return;
-    id = (uint16_t)CALL(Card_Kind, (uint32_t)((uint16_t)v & 0xfff));
-    if (id >= 0x780) {
-        id = (uint16_t)CALL(Card_Kind, (uint32_t)((uint16_t)*(uint16_t *)entry & 0xfff));
-        if (id <= 0x783) return;
+    if ((word & 0xfff) == 0) return;
+    kind = (uint16_t)CALL(Card_Kind, (uint32_t)((uint16_t)word & 0xfff));
+    if (kind >= KIND_INSECT_MONSTER_TOKEN) {
+        kind = (uint16_t)CALL(Card_Kind, (uint32_t)((uint16_t)*(uint16_t *)card & 0xfff));
+        if (kind <= KIND_SLIME_TOKEN) return;
     }
-    t = (uint16_t)CALL(Card_Frame, (uint32_t)(*(uint16_t *)entry & 0xfff));
-    if (t == 2) {
-        CALL(Fusion_AddCard, (*entry >> 12) & 1, entry);
+    frame = (uint16_t)CALL(Card_Frame, (uint32_t)(*(uint16_t *)card & 0xfff));
+    if (frame == 2) {
+        CALL(Fusion_AddCard, (*card >> 12) & 1, card);
         return;
     }
-    CALL(Card_Copy, slot, entry);
+    CALL(Card_Copy, slot, card);
     {
-        uint32_t a = *counter;
-        uint32_t c = (a + 1) ^ a;
-        c &= 0xff;
-        *counter = (uint16_t)(c ^ a);
+        uint32_t value = *hand_count;
+        uint32_t changed = (value + 1) ^ value;
+        changed &= 0xff;
+        *hand_count = (uint16_t)(changed ^ value);
     }
 }

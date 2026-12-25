@@ -1,38 +1,34 @@
-#include "../decomp.h"
+#include "../types/font.h"
 
-/* destructor-like: sets vtable, releases two refcounted string buffers (CString-style) and clears them */
-GAME_FN(0x544a40, THISCALL, void, Font_Destruct, (uint32_t *self)) {
-    uint32_t p;
-    uint8_t *h;
-    uint8_t c;
+/* sets the vtable, releases the two refcounted string buffers and clears them */
+GAME_FN(0x544a40, THISCALL, void, Font_Destruct, (Font *self)) {
+    char *text;
+    uint8_t *users;
+    uint8_t count;
 
-    self[0] = ADDR(Font_Vtable);
+    self->unknown_00 = ADDR(Font_Vtable);
 
-    p = self[0xb];
-    if (p != 0) {
-        h = (uint8_t *)(p - 1);
-        c = *h;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, h);
+    text = self->face.text;
+    if (text != NULL) {
+        users = (uint8_t *)text - 1;
+        count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *h = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
-    self[0xb] = 0;
-    self[0xc] = 0;
-    self[0xd] = 0;
+    String_Reset(&self->face);
 
-    p = self[2];
-    if (p != 0) {
-        h = (uint8_t *)(p - 1);
-        c = *h;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, h);
+    text = self->text.text;
+    if (text != NULL) {
+        users = (uint8_t *)text - 1;
+        count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *h = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
-    self[2] = 0;
-    self[3] = 0;
-    self[4] = 0;
+    String_Reset(&self->text);
 }

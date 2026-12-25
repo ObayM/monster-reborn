@@ -1,122 +1,124 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (uint8_t *param1, uint8_t *param2, uint32_t param3))
+/* whether the card behind effect can answer the card behind cause */
+GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (Effect *effect, Effect *cause, uint32_t mode))
 {
-    uint16_t p2flags;
-    uint16_t id;
+    uint16_t cause_flags;
+    uint16_t kind;
     uint32_t idx;
 
-    if (param3 != 0)
+    if (mode != 0)
         return 0;
-    if (param2 == 0)
-        return 0;
-
-    p2flags = FIELD(uint16_t, param2, 2);
-    if ((uint32_t)(p2flags & 0x3e) > 0x14)
-        return 0;
-    if ((p2flags & 0x3000) != 0)
+    if (cause == NULL)
         return 0;
 
-    if ((uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x603)
+    cause_flags = cause->from;
+    if ((uint32_t)(cause_flags & 0x3e) > 0x14)          /* the card is not in a place on the table */
+        return 0;
+    if ((cause_flags & 0x3000) != 0)                    /* only the card itself, not a lasting or going effect */
         return 0;
 
-    id = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param1, 0));
+    if ((uint16_t)CALL(Card_Kind, cause->id) == KIND_SPIRITUALISM)
+        return 0;
 
-    if (id > 0x426) {
-        if (id > 0x5f5) {
-            if (id != 0x5fb)
+    kind = (uint16_t)CALL(Card_Kind, effect->id);
+
+    if (kind > KIND_GRYPHON_WING) {
+        if (kind > KIND_BREAKER_THE_MAGICAL_WARRIOR) {
+            if (kind != KIND_RIRYOKU_FIELD)
                 return 0;
-            if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
+            if ((uint16_t)CALL(Card_Type, cause->id) != TYPE_SPELL)
                 return 0;
-            return CALL(Effect_TargetsMonster, (uint32_t)param2) != 0;
+            return CALL(Effect_TargetsMonster, cause) != 0;
         }
 
-        if (id == 0x5f5) {
-            uint16_t p1flags = FIELD(uint16_t, param1, 2);
-            uint32_t combo1 = ((uint32_t)(p1flags >> 14) & 1) ^ ((uint32_t)p1flags & 1);
-            uint16_t p2f;
+        if (kind == KIND_BREAKER_THE_MAGICAL_WARRIOR) {
+            uint16_t effect_flags = FIELD(uint16_t, effect, 2);
+            uint32_t effect_user = ((uint32_t)(effect_flags >> 14) & 1) ^ ((uint32_t)effect_flags & 1);
+            uint16_t cause_flags;
+            uint32_t cause_user;
 
-            if ((uint32_t)(Duel_Phase & 1) != 1 - combo1)
+            if ((uint32_t)(Duel_Phase & 1) != 1 - effect_user)
                 return 0;
 
-            p2f = FIELD(uint16_t, param2, 2);
-            uint32_t combo2 = ((uint32_t)(p2f >> 14) & 1) ^ ((uint32_t)p2f & 1);
-            if (combo2 == combo1)
+            cause_flags = FIELD(uint16_t, cause, 2);
+            cause_user = ((uint32_t)(cause_flags >> 14) & 1) ^ ((uint32_t)cause_flags & 1);
+            if (cause_user == effect_user)
                 return 0;
 
-            if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
+            if ((uint16_t)CALL(Card_Type, cause->id) != TYPE_SPELL)
                 return 0;
 
-            p1flags = FIELD(uint16_t, param1, 2);
+            effect_flags = FIELD(uint16_t, effect, 2);
             return CALL(Place_CanTribute,
-                              ((uint32_t)(p1flags >> 14) & 1) ^ ((uint32_t)p1flags & 1),
-                              (uint32_t)(p1flags & 1),
-                              (uint32_t)((p1flags >> 1) & 0x1f));
+                        ((uint32_t)(effect_flags >> 14) & 1) ^ ((uint32_t)effect_flags & 1),
+                        (uint32_t)(effect_flags & 1),
+                        (uint32_t)((effect_flags >> 1) & 0x1f));
         }
 
-        if (id == 0x4df) {
-            if (CALL(Card_TargetsPlayer, (uint32_t)FIELD(uint16_t, param2, 0)) == 0)
+        if (kind == KIND_MYSTICAL_REFPANEL) {
+            if (CALL(Card_TargetsPlayer, cause->id) == 0)
                 return 0;
 
-            id = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0));
-            if ((uint32_t)id - 0x3f6 > 0x3f)
+            kind = (uint16_t)CALL(Card_Kind, cause->id);
+            if ((uint32_t)kind - KIND_THE_INEXPERIENCED_SPY > 0x3f)
                 return 1;
 
-            switch (id) {
-            case 0x3f6:
-            case 0x42e:
-            case 0x42f:
-            case 0x435:
-                idx = FIELD(uint8_t, param1, 2) & 1;
+            switch (kind) {
+            case KIND_THE_INEXPERIENCED_SPY:
+            case KIND_CONFISCATION:
+            case KIND_DELINQUENT_DUO:
+            case KIND_THE_FORCEFUL_SENTRY:
+                idx = FIELD(uint8_t, effect, 2) & 1;
                 return FIELD(uint8_t, (uint8_t *)ADDR(Player_HandCount), idx * 0xd44) != 0;
-            case 0x401:
-                idx = (FIELD(uint8_t, param1, 2) & 1) ^ 1;
+            case KIND_THE_CHEERFUL_COFFIN:
+                idx = (FIELD(uint8_t, effect, 2) & 1) ^ 1;
                 return FIELD(uint8_t, (uint8_t *)ADDR(Player_HandCount), idx * 0xd44) != 0;
             default:
                 return 1;
             }
         }
 
-        if (id == 0x529) {
-            if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
+        if (kind == KIND_MAGIC_DRAIN) {
+            if (((FIELD(uint8_t, effect, 2) ^ FIELD(uint8_t, cause, 2)) & 1) == 0)
                 return 0;
-            return (uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x16;
+            return (uint16_t)CALL(Card_Type, cause->id) == TYPE_SPELL;
         }
 
         return 0;
     }
 
-    if (id == 0x426) {
-        if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
+    if (kind == KIND_GRYPHON_WING) {
+        if (((FIELD(uint8_t, effect, 2) ^ FIELD(uint8_t, cause, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x29f;
+        return (uint16_t)CALL(Card_Kind, cause->id) == KIND_HARPIES_FEATHER_DUSTER;
     }
 
-    idx = (uint32_t)id - 0x3fb;
+    idx = (uint32_t)kind - KIND_WHITE_HOLE;
     if (idx > 0xb)
         return 0;
 
     switch (idx) {
-    case 0:
-        if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
+    case 0:     /* White Hole */
+        if (((FIELD(uint8_t, effect, 2) ^ FIELD(uint8_t, cause, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x14f;
-    case 2:
-        if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
+        return (uint16_t)CALL(Card_Kind, cause->id) == KIND_DARK_HOLE;
+    case 2:     /* answers Monster Reborn */
+        if (((FIELD(uint8_t, effect, 2) ^ FIELD(uint8_t, cause, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x3f0;
-    case 3:
-        if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
+        return (uint16_t)CALL(Card_Kind, cause->id) == KIND_MONSTER_REBORN;
+    case 3:     /* answers Raigeki */
+        if (((FIELD(uint8_t, effect, 2) ^ FIELD(uint8_t, cause, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x150;
+        return (uint16_t)CALL(Card_Kind, cause->id) == KIND_RAIGEKI;
     case 0xa:
-        if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
+        if ((uint16_t)CALL(Card_Type, cause->id) != TYPE_SPELL)
             return 0;
-        return CALL(Hand_HasEnough, (uint32_t)(FIELD(uint8_t, param1, 2) & 1), 1, 0, 0, 0) != 0;
+        return CALL(Hand_HasEnough, (uint32_t)(FIELD(uint8_t, effect, 2) & 1), 1, 0, 0, 0) != 0;
     case 0xb:
-        if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x15)
+        if ((uint16_t)CALL(Card_Type, cause->id) != TYPE_TRAP)
             return 0;
-        idx = FIELD(uint8_t, param1, 2) & 1;
+        idx = FIELD(uint8_t, effect, 2) & 1;
         return FIELD(uint16_t, (uint8_t *)ADDR(Player_LifePoints), idx * 0xd44) > 1000;
     default:
         return 0;

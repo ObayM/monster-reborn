@@ -1,18 +1,11 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x575a80, CDECLCALL, uint32_t, Card_Banish, (uint32_t param_1, uint32_t *param_2, uint32_t param_3)) {
-    uint32_t v = *param_2;
-    uint32_t bit12 = (v >> 12) & 1u;
-
-    uint32_t tableIndex = bit12 * 0x351u;
-    uint8_t tableByte = *(uint8_t *)(ADDR(Player_BanishedCount) + tableIndex * 4u);
-
-    uint32_t p3 = ((uint32_t)tableByte << 8) | (bit12 | 0x1eu);
-
-    uint32_t high = (((v >> 24) & 0x7fu) << 1) & 0xffu;
-    high = (high + bit12) & 0xffu;
-
-    uint32_t p2 = (high << 8) | ((((uint32_t)param_1 & 1u) | 0x16u));
-
-    return CALL(Event_Post, 0x8eu, p2, p3, param_3);
+/* the card goes from the hand to its owner's banished cards */
+GAME_FN(0x575a80, CDECLCALL, uint32_t, Card_Banish, (uint32_t player, uint32_t *card, uint32_t how))
+{
+    uint32_t word = *card;
+    uint32_t owner = word >> 12 & 1;
+    uint32_t to = (uint32_t)PLAYER_OF(owner)->banished_count << 8 | owner | PLACE_BANISHED << 1;
+    uint32_t from = (player & 1) | PLACE_HAND << 1 | Card_Serial(word) << 8;
+    return CALL(Event_Post, EVENT_MOVE_CARD, from, to, how);
 }

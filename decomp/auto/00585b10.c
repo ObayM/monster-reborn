@@ -1,43 +1,29 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x585b10, CDECLCALL, uint16_t, Run_YadoKaru, (uint32_t param_1)) {
-    uint32_t bit;
-    uint32_t v;
-
-    if ((*(uint8_t *)(param_1 + 4) & 4) != 0) {
+/* Lets the player send a card from their hand to the bottom of the deck */
+GAME_FN(0x585b10, CDECLCALL, uint16_t, Run_YadoKaru, (Effect *effect)) {
+    if (effect->negated)
         return 0;
-    }
-
-    bit = (uint32_t)*(uint16_t *)(param_1 + 2) & 1;
-    v = ((uint32_t)Duel_Seats >> 1) & 3;
-    if (((v >> bit) & 1) != 0) {
+    if (IS_COMPUTER(effect->player))
         return 0;
-    }
 
-    v = (uint32_t)Ask_RunStep;
-    if (v == 0x7e) {
-        if (Dialog_Answer == 0) {
+    switch (Ask_RunStep) {
+    case 0x7e:
+        if (Dialog_Answer == 0)
             return 0;
-        }
-        if ((Input_Pressed & 0x102) != 0) {
+        if (Input_Pressed & INPUT_CANCEL)
             return 0x80;
-        }
-        if (CALL(Pick_ClickedOn, 1) == 0) {
+        if (CALL(Pick_ClickedOn, PICK_HAND) == 0)
             return 0x7e;
-        }
-        if (CALL(Pick_IsConfirmed) == 0) {
+        if (CALL(Pick_IsConfirmed) == 0)
             return 0x7e;
-        }
-        CALL(Hand_ToDeck, ((uint32_t)*(uint8_t *)(param_1 + 2) & 1),
-                   Cursor_Index, 0);
+        CALL(Hand_ToDeck, effect->player, Cursor_Index, 0);
         return 0x80;
-    }
-    if (v == 0x80) {
-        if (*(uint8_t *)(ADDR(Player_HandCount) + bit * 0xd44) == 0) {
+    case 0x80:
+        if (PLAYER_OF(effect->player)->hand_count == 0)
             return 0;
-        }
-        CALL(Dialog_SetText, 0x1e);
-        CALL(Dialog_SetKind, 1, 0);
+        CALL(Dialog_SetText, STR(0x1e, "Do you wish to return a card from your hand to the bottom of your deck?"));
+        CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
         return 0x7e;
     }
     return 0;

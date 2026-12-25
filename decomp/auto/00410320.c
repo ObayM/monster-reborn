@@ -1,43 +1,39 @@
-#include "../decomp.h"
+#include "../types/scene_stack.h"
+#include "../types/stage.h"
 
-/* destructor: tears down embedded shared-ref (at 0x70), its owned object, and a 4-element array at 0x04 */
-GAME_FN(0x410320, THISCALL, uint32_t, Stage_Destruct, (uint8_t *self)) {
-    uint8_t *esi;
-    uint8_t *edi;
-    uint8_t *next;
-    uint8_t *prev;
+/* destructor: empties the scene stack, drops the script reference, then releases each layer */
+GAME_FN(0x410320, THISCALL, uint32_t, Stage_Destruct, (Stage *self)) {
+    self->vtbl = ADDR(Transition_Vtable);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(Transition_Vtable);
-
-    esi = self + 0x70;
-    FIELD(uint32_t, esi, 0x00) = ADDR(SceneStackRef_Vtable);
-    next = (uint8_t *)FIELD(uint32_t, esi, 0x08);
-    if (next != 0) {
-        if (next == esi) {
-            edi = (uint8_t *)FIELD(uint32_t, esi, 0x04);
-            if (edi != 0) {
-                while (CALL(SceneStack_GetSceneId, edi + 0x30) != 0) {
-                    CALL(Deque_PopFront, edi + 0x30);
+    SharedRef *script = &self->script;
+    script->vtbl = ADDR(SceneStackRef_Vtable);
+    SharedRef *next = script->next;
+    if (next != NULL) {
+        if (script == next) {
+            SceneStack *stack = (SceneStack *)script->obj;
+            if (stack != NULL) {
+                while (CALL(SceneStack_GetSceneId, &stack->history) != 0) {
+                    CALL(Deque_PopFront, &stack->history);
                 }
-                FIELD(uint32_t, edi, 0x1c) = ADDR(SceneRef_Vtable);
-                CALL(SharedRef_ReleaseScene, edi + 0x1c);
-                FIELD(uint32_t, edi, 0x1c) = ADDR(BaseRef_Vtable);
-                FIELD(uint32_t, edi, 0x04) = ADDR(SceneFactoryRef_Vtable);
-                CALL(SurfaceFactoryRef_Release, edi + 0x04);
-                FIELD(uint32_t, edi, 0x04) = ADDR(BaseRef_Vtable);
-                CALL(Mem_Free, edi);
+                stack->current.scene.vtbl = ADDR(SceneRef_Vtable);
+                CALL(SharedRef_ReleaseScene, &stack->current.scene);
+                stack->current.scene.vtbl = ADDR(BaseRef_Vtable);
+                stack->factory.vtbl = ADDR(SceneFactoryRef_Vtable);
+                CALL(SurfaceFactoryRef_Release, &stack->factory);
+                stack->factory.vtbl = ADDR(BaseRef_Vtable);
+                CALL(Mem_Free, stack);
             }
         } else {
-            prev = (uint8_t *)FIELD(uint32_t, esi, 0x0c);
-            FIELD(uint32_t, next, 0x0c) = (uint32_t)prev;
-            FIELD(uint32_t, prev, 0x08) = (uint32_t)next;
+            SharedRef *prev = script->prev;
+            next->prev = prev;
+            prev->next = next;
         }
-        FIELD(uint32_t, esi, 0x0c) = 0;
-        FIELD(uint32_t, esi, 0x08) = 0;
+        script->prev = NULL;
+        script->next = NULL;
     }
-    FIELD(uint32_t, esi, 0x04) = 0;
+    script->obj = NULL;
+    script->vtbl = ADDR(BaseRef_Vtable);
 
-    FIELD(uint32_t, esi, 0x00) = ADDR(BaseRef_Vtable);
-    CALL(Slide_Destruct, self + 0x48);
-    return CALL(Array_DestructEach, (uint32_t)(self + 0x04), 0x10, 4, AT_SharedRef_DestructLayer);
+    CALL(Slide_Destruct, (uint8_t *)self + 0x48);
+    return CALL(Array_DestructEach, self->layers, 0x10, 4, AT_SharedRef_DestructLayer);
 }

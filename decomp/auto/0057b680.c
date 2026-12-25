@@ -1,23 +1,22 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b680, CDECLCALL, uint32_t, Target_ThousandKnives, (uint16_t *param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 0xffu;
-    int32_t idx = (int32_t)((param_2 >> 8) & 0xffu);
+/* Thousand Knives: a monster of the other player that can be targeted, unless it ignores spells */
+GAME_FN(0x57b680, CDECLCALL, uint32_t, Target_ThousandKnives, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    int32_t place = (int32_t)((spot >> 8) & 0xff);
 
-    if (idx >= 5) return 0;
-    if (side == ((*(uint8_t *)((uint8_t *)param_1 + 2)) & 1u)) return 0;
+    if (place >= 5)
+        return 0;
+    if (player == effect->player)
+        return 0;
 
-    uint32_t r = CALL(Place_CanBeTargeted, side, idx);
-    if (r == 0) return 0;
+    uint32_t can = CALL(Place_CanBeTargeted, player, place);
+    if (can == 0)
+        return 0;
 
-    uint32_t value = (r & 0xffff0000u) | (uint32_t)(*(uint16_t *)param_1);
-    uint32_t bits = CALL(Card_Type, value);
-    if ((uint16_t)bits == 0x16u) {
-        if (CALL(Monster_IgnoresSpells, side, idx) != 0) return 0;
-    }
+    uint32_t type = CALL(Card_Type, (can & 0xffff0000u) | effect->id);
+    if ((uint16_t)type == TYPE_SPELL && CALL(Monster_IgnoresSpells, player, place) != 0)
+        return 0;
 
-    uint32_t maskedSide = side & 1u;
-    uint32_t offset = (uint32_t)idx * 0x90u + maskedSide * 0xd44u;
-    uint32_t entry = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset);
-    return ((entry & 0xfffu) != 0) ? 1u : 0u;
+    return PLACE_OF(player, place)->card.id != 0;
 }

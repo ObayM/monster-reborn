@@ -1,28 +1,22 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57bd90, CDECLCALL, uint32_t, Target_MatterTransporter, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t low = param_2 & 0xff;
-    uint32_t high = (param_2 >> 8) & 0xff;
-    uint32_t table_word = *(const uint16_t *)(ADDR(Place_Card) + high * 0x90u + (param_2 & 1u) * 0xd44u);
-    uint32_t table_bits = table_word & 0xfff;
+/* Matter Transporter's target: a monster of the player using the card, unless spells don't reach it */
+GAME_FN(0x57bd90, CDECLCALL, uint32_t, Target_MatterTransporter, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    uint32_t id = PLACE_OF(player, place)->card.id;
 
-    if (CALL(Place_CanBeTargeted, low, high) == 0) {
+    if (CALL(Place_CanBeTargeted, player, place) == 0) {
         return 0;
     }
-
-    if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param_1, 0)) == 0x16) {
-        if (CALL(Monster_IgnoresSpells, low, high) != 0) {
-            return 0;
-        }
-    }
-
-    if (low != (param_1[2] & 1u)) {
+    if ((uint16_t)CALL(Card_Type, effect->id) == TYPE_SPELL && CALL(Monster_IgnoresSpells, player, place) != 0) {
         return 0;
     }
-
-    if ((int32_t)high >= 5) {
+    if (player != effect->player) {
         return 0;
     }
-
-    return table_bits != 0;
+    if ((int32_t)place >= 5) {
+        return 0;
+    }
+    return id != 0;
 }

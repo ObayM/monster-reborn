@@ -1,24 +1,14 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-GAME_FN(0x582ae0, CDECLCALL, uint32_t, CanUse_MaskOfWeakness, (void *param)) {
-    uint32_t flags = Battle_State;
-    uint32_t side = flags & 1u;
-    uint32_t group = (flags >> 8) & 7u;
-    uint32_t type = ((uint32_t)FIELD(uint16_t, param, 2) >> 6) & 0x3fu;
-    uint32_t offset;
+/* The attacker must be a face up Right or Left Arm of the Forbidden One */
+GAME_FN(0x582ae0, CDECLCALL, uint32_t, CanUse_MaskOfWeakness, (Effect *effect)) {
+    uint32_t kind = effect->index;
+    if (kind != KIND_RIGHT_ARM_OF_THE_FORBIDDEN_ONE && kind != KIND_LEFT_ARM_OF_THE_FORBIDDEN_ONE) return 0;
 
-    if (type < 0x12u || type > 0x13u) {
-        return 0;
-    }
-
-    offset = group * 0x90u + side * 0xd44u;
-
-    if ((*(uint32_t *)((uint8_t *)(uintptr_t)ADDR(Place_Card) + offset) & 0xfffu) == 0) {
-        return 0;
-    }
-    if ((*(uint8_t *)((uint8_t *)(uintptr_t)ADDR(Place_Flags) + offset) & 2u) == 0) {
-        return 0;
-    }
-
-    return CALL(Place_CanBeTargeted, side, group) != 0 ? 1u : 0u;
+    uint32_t attacker = BATTLE.attacker;
+    uint32_t place_index = BATTLE.attacker_place;
+    Place *place = PLACE_OF(attacker, place_index);
+    if (place->card.id == 0) return 0;
+    if (!place->face_up) return 0;
+    return CALL(Place_CanBeTargeted, attacker, place_index) != 0;
 }

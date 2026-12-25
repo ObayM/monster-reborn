@@ -406,6 +406,18 @@ class Function:
         if pred == "eq":
             z = X.plus(Y, -1); k = [z.c, *z.t.values()]; s = min((q & -q).bit_length() - 1 for q in k if q) if any(k) else 0
             z = Lin(n - s, z.c >> s, {f: q >> s for f, q in z.t.items()}); return bit_of(("same", min(z.key(), z.times(-1).key(), key=repr)), 0)
+        if not X.t:   # number < y is not (y < number + 1)
+            if X.c == (1 << n - (pred == "slt")) - 1: return 0
+            return b_xor(self.compare(pred, n, Y, Lin(n, X.c + 1)), 1)
+        if pred == "ult" and not Y.t and 2 <= Y.c < 4 and X.c:   # x + 1 < 2 is x == -1 or x == 0
+            r = 0
+            for j in range(Y.c): r = b_or(r, self.compare("eq", n, X, Lin(n, j)))
+            return r
+        if pred == "ult" and not Y.t and X.c and 0 < (1 << n) - Y.c < 4:
+            r = 0
+            for j in range(Y.c, 1 << n): r = b_or(r, self.compare("eq", n, X, Lin(n, j)))
+            return b_xor(r, 1)
+        if pred == "ult" and not Y.t and Y.c < 2: return self.compare("eq", n, X, Lin(n)) if Y.c else 0
         return bit_of((pred, n, X.key(), Y.key()), 0)
 
     def typ(self, t): return "i32" if t == "ptr" else t if not t.startswith("%") else H(t)

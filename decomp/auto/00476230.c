@@ -1,31 +1,30 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
+#include "../types/side_deck.h"
 
-/* Checks four non-empty sub-buffers and returns the global record's id if it differs from this object's id */
-GAME_FN(0x476230, THISCALL, int32_t, SideDeck_GetPointedCard, (uint8_t *self))
+/* Returns the card on the tile the mouse points at when it is not the one the details panel shows, and a deck row has cards */
+GAME_FN(0x476230, THISCALL, int32_t, SideDeck_GetPointedCard, (SideDeck *self))
 {
-    uint8_t *holder = (uint8_t *)FIELD(uint32_t, self, 0xc);
-    uint32_t *vtbl = (uint32_t *)FIELD(uint32_t, holder, 0x248);
+    /* an object inside Game, layout not worked out */
+    uint8_t *game = (uint8_t *)(uintptr_t)self->game;
+    uint8_t *table = game + 0x248;
+    uint32_t *vtbl = (uint32_t *)*(uint32_t *)table;
     uint8_t *frame = (uint8_t *)guest_frame();
+    CALL_THIS(vtbl[1], table, frame + 0x10, frame + 0x0c);
 
-    CALL_THIS(vtbl[1], holder + 0x248, frame + 0x10, frame + 0x0c);
-
-    uint8_t *g = GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile));
-    uint8_t *p = self + 0x53c;
-    for (int i = 0; i < 4; i++, p += 0x10) {
-        uint32_t start = FIELD(uint32_t, p, 0);
-        if (start == 0)
+    CardTile *pointed = DeckTable_PointedTile;
+    uint32_t shown_card = self->card_info.info.shown_card;
+    for (int deck_row = 0; deck_row < 4; deck_row++) {
+        Vector *row = &self->table.rows[deck_row];
+        if (row->first == NULL)
+            continue;
+        if (((uint32_t)(row->last - row->first) & 0xfffffff0u) == 0)
+            continue;
+        if (pointed == NULL)
             continue;
 
-        uint32_t end = FIELD(uint32_t, p, 4);
-        if (((end - start) & 0xfffffff0u) == 0)
-            continue;
-        if (g == 0)
-            continue;
-
-        uint32_t own = FIELD(uint32_t, self, 0xb4);
-        uint32_t gid = FIELD(uint32_t, g, 0x50);
-        if (own != gid)
-            return (int32_t)gid;
+        uint32_t pointed_card = FIELD(uint32_t, pointed, 0x50);
+        if (shown_card != pointed_card)
+            return (int32_t)pointed_card;
     }
     return -1;
 }

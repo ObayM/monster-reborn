@@ -1,7 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581eb0, CDECLCALL, uint32_t, CanUse_SkullDice, (const uint8_t *obj)) {
-    uint32_t player = 1 - (uint32_t)(obj[2] & 1);
-    int32_t r = (int32_t)CALL(Field_CountMonstersIf, player, (int32_t)1, (int32_t)0);
-    return r > 0 ? 1u : 0u;
+GAME_FN(0x581eb0, CDECLCALL, uint32_t, CanUse_SkullDice, (const Effect *effect)) {
+    uint32_t player = effect->player ^ 1;
+    return (int32_t)CALL(Field_CountMonstersIf, player, 1, 0) > 0;
 }

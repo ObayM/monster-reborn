@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* marks a one-time setup flag and forwards a callback registration to Exit_Register */
+/* marks the one-time setup flag and registers the empty exit callback */
 GAME_FN(0x55c250, CDECLCALL, uint32_t, Slide_StaticInit1, (void)) {
     uint8_t flags = StaticInit_Guard;
     if ((flags & 1) == 0) {

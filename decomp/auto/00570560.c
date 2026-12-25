@@ -1,20 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x570560, CDECLCALL, uint32_t, Place_CountCards, (uint32_t side, int32_t what)) {
-    uint32_t idx = side & 1;
-    uint8_t *base = (uint8_t *)(ADDR(Player_HandCount) + idx * 0xd44);
-    switch (what) {
-    case 0xb:
-        return FIELD(uint8_t, base, 0);
-    case 0xc:
-        return (uint32_t)FIELD(uint16_t, base, 2) >> 8;
-    case 0xd:
-        return (uint32_t)FIELD(uint16_t, base, 0) >> 8;
-    case 0xe:
-        return FIELD(uint8_t, base, 2);
-    case 0xf:
-        return FIELD(uint8_t, base, 4);
-    default:
-        return (FIELD(uint32_t, base, 0xc + (uint32_t)what * 0x90) & 0xfff) != 0;
+/* how many cards lie in one of a player's piles; for a table spot, whether one lies there */
+GAME_FN(0x570560, CDECLCALL, uint32_t, Place_CountCards, (uint32_t player, int32_t place)) {
+    switch (place) {
+    case PLACE_HAND:     return PLAYER_OF(player)->hand_count;
+    case PLACE_FUSION:   return PLAYER_OF(player)->fusion_count;
+    case PLACE_DECK:     return PLAYER_OF(player)->deck_count;
+    case PLACE_GRAVE:    return PLAYER_OF(player)->grave_count;
+    case PLACE_BANISHED: return PLAYER_OF(player)->banished_count;
     }
+    return PLACE_OF(player, place)->card.id != 0;
 }

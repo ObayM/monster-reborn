@@ -1,50 +1,46 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
 
-/* releases the object's string, scalar vector contents, and nested subobject state */
-GAME_FN(0x414bd0, THISCALL, uint32_t, BustUpSummon_Destruct, (uint8_t *self)) {
-    uint8_t *esi = self + 0x18;
-    uint32_t p = *(uint32_t *)(self + 0x98);
+/* frees the summon cut-in's name string and releases its image list */
+GAME_FN(0x414bd0, THISCALL, uint32_t, BustUpSummon_Destruct, (BustUpSummon *self)) {
+    ImageList *list = &self->pictures.list;
 
-    if (p != 0) {
-        uint8_t *cnt = (uint8_t *)(p - 1);
-        uint8_t c = *cnt;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, cnt);
+    char *text = self->pictures.name.text;
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t users_count = *users;
+        if (users_count == 0 || users_count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *cnt = (uint8_t)(c - 1);
+            *users = (uint8_t)(users_count - 1);
         }
     }
+    self->pictures.name.text = 0;
+    self->pictures.name.length = 0;
+    self->pictures.name.room = 0;
 
-    *(uint32_t *)(self + 0x98) = 0;
-    *(uint32_t *)(self + 0x9c) = 0;
-    *(uint32_t *)(self + 0xa0) = 0;
+    list->vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
 
-    *(uint32_t *)(esi + 0x0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
+    uint8_t *first = list->images.first;
+    uint8_t *last = list->images.last;
+    uint8_t *image = first;
+    while (image != last) {
+        CALL(OwnedPtr_Delete, image, 0);
+        image += 8;
+    }
+    list->images.last = first;
 
-    uint32_t old_begin = *(uint32_t *)(esi + 0x60);
-    uint32_t cur_end = *(uint32_t *)(esi + 0x64);
-    uint32_t i = old_begin;
-
-    while (i != cur_end) {
-        CALL(OwnedPtr_Delete, (uint8_t *)i, 0);
-        i += 8;
+    image = list->images.first;
+    while (image != first) {
+        CALL(OwnedPtr_Delete, image, 0);
+        image += 8;
     }
 
-    *(uint32_t *)(esi + 0x64) = old_begin;
+    CALL(Mem_Free, list->images.first);
+    list->images.first = 0;
+    list->images.last = 0;
+    list->images.end = 0;
 
-    i = *(uint32_t *)(esi + 0x60);
-    while (i != old_begin) {
-        CALL(OwnedPtr_Delete, (uint8_t *)i, 0);
-        i += 8;
-    }
-
-    CALL(Mem_Free, *(uint32_t *)(esi + 0x60));
-
-    *(uint32_t *)(esi + 0x60) = 0;
-    *(uint32_t *)(esi + 0x64) = 0;
-    *(uint32_t *)(esi + 0x68) = 0;
-
-    CALL(AssetList_Destruct, esi);
+    CALL(AssetList_Destruct, list);
     return CALL(ScreenObject_Destruct, self);
 }

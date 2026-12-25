@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/transition.h"
 
-/* zeroes five dwords of the object at offsets 0x00..0x10 */
-GAME_FN(0x5476a0, THISCALL, void, Tween_Clear, (uint32_t *self)) {
-    self[1] = 0;
-    self[2] = 0;
-    self[0] = 0;
-    self[3] = 0;
-    self[4] = 0;
+/* zeroes all five fields of the tween */
+GAME_FN(0x5476a0, THISCALL, void, Tween_Clear, (Tween *self)) {
+    self->from = 0;
+    self->to = 0;
+    self->value = 0;
+    self->steps = 0;
+    self->step = 0;
 }

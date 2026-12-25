@@ -1,51 +1,39 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
 /* per-frame scroll/selection adjust: moves the value at +0x54 within [+0x58, +0x5c] based on input */
-static void ScrollStepUp_41b250(uint32_t obj) {
-    int32_t v = (int32_t)(FIELD(uint32_t, obj, 0x54) - FIELD(uint32_t, obj, 0x60));
-    int32_t lo = (int32_t)FIELD(uint32_t, obj, 0x58);
-    if (!(v > lo)) v = lo;
-    FIELD(uint32_t, obj, 0x54) = (uint32_t)v;
+static void ScrollStepUp(DetailScrollBar *scroll) {
+    int32_t value = scroll->value - scroll->step;
+    if (value < scroll->minimum) value = scroll->minimum;
+    scroll->value = value;
 }
 
-static void ScrollStepDown_41b250(uint32_t obj) {
-    int32_t v = (int32_t)(FIELD(uint32_t, obj, 0x60) + FIELD(uint32_t, obj, 0x54));
-    int32_t hi = (int32_t)FIELD(uint32_t, obj, 0x5c);
-    if (!(v < hi)) v = hi;
-    FIELD(uint32_t, obj, 0x54) = (uint32_t)v;
+static void ScrollStepDown(DetailScrollBar *scroll) {
+    int32_t value = scroll->step + scroll->value;
+    if (value > scroll->maximum) value = scroll->maximum;
+    scroll->value = value;
 }
 
-GAME_FN(0x41b250, THISCALL, uint32_t, CardInfo_Scroll, (uint32_t self)) {
-    uint32_t obj = FIELD(uint32_t, self, 0x1dc);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj);
+GAME_FN(0x41b250, THISCALL, uint32_t, CardInfo_Scroll, (CardInfo *self)) {
+    VCALL(self->scroll, 0x34);
 
-    uint32_t mgr = (uint32_t)Mouse_Object;
-    int32_t r = (int32_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, mgr, 0), 0x44), mgr);
-
-    if (r > 0) {
-        obj = FIELD(uint32_t, self, 0x1dc);
-        if (FIELD(uint8_t, obj, 0x3c) != 0) {
-            ScrollStepUp_41b250(obj);
-        }
-    } else if (r < 0) {
-        obj = FIELD(uint32_t, self, 0x1dc);
-        if (FIELD(uint8_t, obj, 0x3c) != 0) {
-            ScrollStepDown_41b250(obj);
-        }
+    int32_t wheel = (int32_t)VCALL(Mouse_Object, 0x44);
+    if (wheel > 0) {
+        if (self->scroll->shown) ScrollStepUp(self->scroll);
+    } else if (wheel < 0) {
+        if (self->scroll->shown) ScrollStepDown(self->scroll);
     }
 
-    uint32_t raw = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x17);
-    if ((uint8_t)raw != 0) {
-        obj = FIELD(uint32_t, self, 0x1dc);
-        if (FIELD(uint8_t, obj, 0x3c) == 0) return obj;
-        ScrollStepUp_41b250(obj);
-        return obj;
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x17) != 0) {
+        DetailScrollBar *scroll = self->scroll;
+        if (!scroll->shown) return (uint32_t)(uintptr_t)scroll;
+        ScrollStepUp(scroll);
+        return (uint32_t)(uintptr_t)scroll;
     }
 
-    raw = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x18);
-    if ((uint8_t)raw == 0) return raw;
-    obj = FIELD(uint32_t, self, 0x1dc);
-    if (FIELD(uint8_t, obj, 0x3c) == 0) return obj;
-    ScrollStepDown_41b250(obj);
-    return obj;
+    uint32_t pressed = CALL(Keys_IsPressed, Keys_Object, 0x18);
+    if ((uint8_t)pressed == 0) return pressed;
+    DetailScrollBar *scroll = self->scroll;
+    if (!scroll->shown) return (uint32_t)(uintptr_t)scroll;
+    ScrollStepDown(scroll);
+    return (uint32_t)(uintptr_t)scroll;
 }

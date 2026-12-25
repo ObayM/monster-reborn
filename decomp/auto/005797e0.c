@@ -1,10 +1,7 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5797e0, CDECLCALL, uint32_t, Hand_PostShuffle, (uint32_t param_1)) {
-    uint32_t rnd;
-    uint32_t id;
-
-    rnd = CALL(Rand_Next);
-    id = (param_1 != 0) ? 0x80c6u : 0x00c6u;
-    return CALL(Event_Post, id, rnd, rnd >> 16, 0);
+/* shuffles the hand; the random seed goes into the event */
+GAME_FN(0x5797e0, CDECLCALL, uint32_t, Hand_PostShuffle, (uint32_t player)) {
+    uint32_t seed = CALL(Rand_Next);
+    return CALL(Event_Post, EVENT_OF(player, EVENT_SHUFFLE_HAND), seed, seed >> 16, 0);
 }

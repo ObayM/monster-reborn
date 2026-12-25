@@ -27,37 +27,37 @@ GAME_FN(0x4e6ca0, CDECLCALL, int32_t, Surface_InvertRect32,
         return 0;
     }
 
-    uint32_t width_u = (uint32_t)right - (uint32_t)left;
-    int32_t blocks = (int32_t)((width_u >> 3) |
-                               ((width_u & 0x80000000u) ? 0xE0000000u : 0u));
-    uint32_t tail = width_u & 7u;
+    uint32_t width = (uint32_t)right - (uint32_t)left;
+    int32_t blocks = (int32_t)((width >> 3) |
+                               ((width & 0x80000000u) ? 0xE0000000u : 0u));
+    uint32_t tail = width & 7u;
     uint32_t rows = (uint32_t)bottom - (uint32_t)top;
 
     uint32_t row_addr = base + (uint32_t)top * stride + (uint32_t)left * 4u;
 
     do {
-        uint32_t *p = (uint32_t *)(uintptr_t)row_addr;
+        uint32_t *pixel = (uint32_t *)(uintptr_t)row_addr;
 
         if (blocks > 0) {
             int32_t n = blocks;
             do {
-                p[0] = ~p[0] & 0xffffffu;
-                p[1] = ~p[1] & 0xffffffu;
-                p[2] = ~p[2] & 0xffffffu;
-                p[3] = ~p[3] & 0xffffffu;
-                p[4] = ~p[4] & 0xffffffu;
-                p[5] = ~p[5] & 0xffffffu;
-                p[6] = ~p[6] & 0xffffffu;
-                p[7] = ~p[7] & 0xffffffu;
-                p += 8;
+                pixel[0] = ~pixel[0] & 0xffffffu;
+                pixel[1] = ~pixel[1] & 0xffffffu;
+                pixel[2] = ~pixel[2] & 0xffffffu;
+                pixel[3] = ~pixel[3] & 0xffffffu;
+                pixel[4] = ~pixel[4] & 0xffffffu;
+                pixel[5] = ~pixel[5] & 0xffffffu;
+                pixel[6] = ~pixel[6] & 0xffffffu;
+                pixel[7] = ~pixel[7] & 0xffffffu;
+                pixel += 8;
             } while (--n != 0);
         }
 
         if (tail != 0) {
             uint32_t n = tail;
             do {
-                *p = ~*p & 0xffffffu;
-                ++p;
+                *pixel = ~*pixel & 0xffffffu;
+                ++pixel;
             } while (--n != 0);
         }
 

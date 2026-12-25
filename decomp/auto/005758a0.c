@@ -1,14 +1,10 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5758a0, CDECLCALL, uint32_t, Hand_ToDeck, (uint32_t param1, uint32_t param2, uint32_t param3)) {
-    uint32_t state = *(uint32_t *)CALL(Card_At, param1, 0xb, param2);
-
-    uint32_t bit12 = (state >> 12) & 1;
-    uint8_t bl = (uint8_t)(((uint8_t)param1 & 1) | 0x16);
-    uint8_t lowFlags = (uint8_t)(bit12 | 0x1a);
-    uint32_t arg3 = ((uint32_t)(param3 == 0) << 8) | lowFlags;
-    uint8_t high = (uint8_t)(((((state >> 24) & 0x7f) << 1) + bit12));
-    uint32_t arg2 = ((uint32_t)high << 8) | bl;
-
-    return CALL(Event_Post, 0x8e, arg2, arg3, 0);
+GAME_FN(0x5758a0, CDECLCALL, uint32_t, Hand_ToDeck, (uint32_t player, uint32_t index, uint32_t how))
+{
+    uint32_t word = *(uint32_t *)CALL(Card_At, player, PLACE_HAND, index);
+    uint32_t owner = word >> 12 & 1;
+    uint32_t from = (player & 1) | PLACE_HAND << 1 | Card_Serial(word) << 8;
+    uint32_t to = owner | PLACE_DECK << 1 | (how == 0) << 8;
+    return CALL(Event_Post, EVENT_MOVE_CARD, from, to, 0);
 }

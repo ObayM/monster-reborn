@@ -1,15 +1,14 @@
 #include "../decomp.h"
 
-/* allocates and initialises a 0x90-byte object, links it into a list slot of the container and returns the new entry */
-GAME_FN(0x464930, THISCALL, uint32_t, DeckTable_AddTile, (uint32_t self, uint32_t arg1, int32_t *idx, uint32_t arg3)) {
-    uint32_t obj[4];
-    uint32_t slot = (uint32_t)(*idx + 2) * 0x10 + self;
+/* allocates and initialises a 0x90-byte card tile, links it into rows[*row] and returns the new entry */
+GAME_FN(0x464930, THISCALL, uint32_t, DeckTable_AddTile, (uint32_t self, uint32_t card, int32_t *row, uint32_t amount)) {
+    uint32_t ref[4];
+    uint32_t slot = (uint32_t)(*row + 2) * 0x10 + self;  /* &self->rows[*row] */
     int32_t count;
-    uint32_t p;
-    uint32_t edi;
-    int32_t i;
-    uint32_t t;
-    uint32_t fn;
+    uint32_t tile;
+    int32_t offset;
+    uint32_t entry;
+    uint32_t release;
 
     if (FIELD(uint32_t, slot, 4) == 0) {
         count = 0;
@@ -17,61 +16,60 @@ GAME_FN(0x464930, THISCALL, uint32_t, DeckTable_AddTile, (uint32_t self, uint32_
         count = ((int32_t)(FIELD(uint32_t, slot, 8) - FIELD(uint32_t, slot, 4))) >> 4;
     }
 
-    p = CALL(Mem_Alloc, 0x90);
-    if (p != 0) {
-        uint16_t dx, ax;
-        CALL(ScreenObject_Construct, p, 1);
-        CALL(CardArt_ConstructBase, p + 0x10);
-        FIELD(uint32_t, p, 0x14) = 0xffffffff;
-        FIELD(uint32_t, p, 0x64) = 0;
-        FIELD(uint32_t, p, 0x5c) = 0;
-        dx = FIELD(uint16_t, p, 0x6e);
-        FIELD(uint32_t, p, 0x68) = 0;
-        FIELD(uint32_t, p, 0x60) = 0;
-        ax = FIELD(uint16_t, p, 0x6c);
-        dx = (uint16_t)((dx & 0x3fc0) | 0x8014);
-        ax = (uint16_t)((ax & 0x3ffe) | 0x8000);
-        FIELD(uint8_t, p, 0x1c) = 0;
-        FIELD(uint32_t, p, 0) = ADDR(CardTile_Vtable);
-        FIELD(uint32_t, p, 0x54) = 0;
-        FIELD(uint32_t, p, 0x58) = 0;
-        FIELD(uint32_t, p, 0x78) = 0x10000;
-        FIELD(uint32_t, p, 0x7c) = 0;
-        FIELD(uint32_t, p, 0x80) = 0;
-        FIELD(uint8_t, p, 0x84) = 0;
-        FIELD(uint32_t, p, 0x70) = 0xffffffff;
-        FIELD(uint16_t, p, 0x6e) = dx;
-        FIELD(uint16_t, p, 0x6c) = ax;
-        FIELD(uint32_t, p, 0xc) = 0;
+    tile = CALL(Mem_Alloc, 0x90);
+    if (tile != 0) {
+        CALL(ScreenObject_Construct, tile, 1);
+        CALL(CardArt_ConstructBase, tile + 0x10);
+        FIELD(uint32_t, tile, 0x14) = 0xffffffff;   /* sprite.card: none yet */
+        FIELD(uint32_t, tile, 0x64) = 0;            /* to_x */
+        FIELD(uint32_t, tile, 0x5c) = 0;            /* from_x */
+        uint16_t wanted = FIELD(uint16_t, tile, 0x6e);  /* face_wanted */
+        FIELD(uint32_t, tile, 0x68) = 0;            /* to_y */
+        FIELD(uint32_t, tile, 0x60) = 0;            /* from_y */
+        uint16_t face = FIELD(uint16_t, tile, 0x6c);
+        wanted = (uint16_t)((wanted & 0x3fc0) | 0x8014);
+        face = (uint16_t)((face & 0x3ffe) | 0x8000);
+        FIELD(uint8_t, tile, 0x1c) = 0;             /* remove */
+        FIELD(uint32_t, tile, 0) = ADDR(CardTile_Vtable);
+        FIELD(uint32_t, tile, 0x54) = 0;            /* x */
+        FIELD(uint32_t, tile, 0x58) = 0;            /* y */
+        FIELD(uint32_t, tile, 0x78) = 0x10000;      /* scale */
+        FIELD(uint32_t, tile, 0x7c) = 0;            /* angle */
+        FIELD(uint32_t, tile, 0x80) = 0;            /* time */
+        FIELD(uint8_t, tile, 0x84) = 0;             /* moving */
+        FIELD(uint32_t, tile, 0x70) = 0xffffffff;   /* spiral_at_turn */
+        FIELD(uint16_t, tile, 0x6e) = wanted;
+        FIELD(uint16_t, tile, 0x6c) = face;
+        FIELD(uint32_t, tile, 0xc) = 0;             /* base.layer */
         DeckTable_ShowPointed = 1;
-        FIELD(uint32_t, p, 0x74) = 0x100;
-        FIELD(uint8_t, p, 0x1d) = 0;
-        FIELD(uint32_t, p, 0x4c) = 0;
-        FIELD(uint8_t, p, 0x1e) = 0;
-        FIELD(uint32_t, p, 0x20) = 0;
-        FIELD(uint32_t, p, 0x44) = 0;
-        FIELD(uint32_t, p, 0x48) = 0;
+        FIELD(uint32_t, tile, 0x74) = 0x100;        /* turn */
+        FIELD(uint8_t, tile, 0x1d) = 0;
+        FIELD(uint32_t, tile, 0x4c) = 0;            /* copies */
+        FIELD(uint8_t, tile, 0x1e) = 0;
+        FIELD(uint32_t, tile, 0x20) = 0;            /* motion */
+        FIELD(uint32_t, tile, 0x44) = 0;            /* picked */
+        FIELD(uint32_t, tile, 0x48) = 0;            /* next_card */
         DeckTable_SelectedTile = 0;
-        FIELD(uint32_t, p, 0x50) = arg1;
-        FIELD(uint32_t, p, 0x14) = arg1;
+        FIELD(uint32_t, tile, 0x50) = card;
+        FIELD(uint32_t, tile, 0x14) = card;
     }
 
-    edi = (uint32_t)(*idx + 2) * 0x10 + self;
-    CALL(SharedRef_ConstructTile, (uint32_t)(uintptr_t)obj, 0, 0);
-    fn = *(uint32_t *)(uintptr_t)(obj[0] + 4);
-    CALL_THIS(fn, (uint32_t)(uintptr_t)obj);
-    if (p != 0) {
-        obj[1] = p;
-        obj[3] = (uint32_t)(uintptr_t)obj;
-        obj[2] = (uint32_t)(uintptr_t)obj;
+    slot = (uint32_t)(*row + 2) * 0x10 + self;
+    CALL(SharedRef_ConstructTile, (uint32_t)(uintptr_t)ref, 0, 0);
+    release = *(uint32_t *)(uintptr_t)(ref[0] + 4);
+    CALL_THIS(release, (uint32_t)(uintptr_t)ref);
+    if (tile != 0) {
+        ref[1] = tile;                      /* obj */
+        ref[3] = (uint32_t)(uintptr_t)ref;  /* prev */
+        ref[2] = (uint32_t)(uintptr_t)ref;  /* next */
     }
-    CALL(Vector_InsertTileRef, edi, FIELD(uint32_t, edi, 8), (uint32_t)(uintptr_t)obj);
-    CALL(SharedRef_DestructTile, (uint32_t)(uintptr_t)obj);
+    CALL(Vector_InsertTileRef, slot, FIELD(uint32_t, slot, 8), (uint32_t)(uintptr_t)ref);
+    CALL(SharedRef_DestructTile, (uint32_t)(uintptr_t)ref);
 
-    i = (int32_t)((uint32_t)count << 4);
-    t = FIELD(uint32_t, FIELD(uint32_t, self, ((uint32_t)*idx << 4) + 0x24), (uint32_t)i + 4);
-    FIELD(uint32_t, t, 0x18) = (uint32_t)*idx;
-    CALL(DeckTable_ChangeCount, self, arg1, (uint32_t)*idx, arg3);
-    FIELD(uint32_t, self, 0x100 + (uint32_t)*idx * 4) = 0;
-    return FIELD(uint32_t, FIELD(uint32_t, self, ((uint32_t)*idx << 4) + 0x24), (uint32_t)i + 4);
+    offset = (int32_t)((uint32_t)count << 4);
+    entry = FIELD(uint32_t, FIELD(uint32_t, self, ((uint32_t)*row << 4) + 0x24), (uint32_t)offset + 4);
+    FIELD(uint32_t, entry, 0x18) = (uint32_t)*row;  /* entry->row */
+    CALL(DeckTable_ChangeCount, self, card, (uint32_t)*row, amount);
+    FIELD(uint32_t, self, 0x100 + (uint32_t)*row * 4) = 0;  /* self->sort[*row] */
+    return FIELD(uint32_t, FIELD(uint32_t, self, ((uint32_t)*row << 4) + 0x24), (uint32_t)offset + 4);
 }

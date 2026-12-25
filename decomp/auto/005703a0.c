@@ -1,21 +1,13 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-GAME_FN(0x5703a0, CDECLCALL, uint32_t, Card_IsInDefense, (uint32_t side, int32_t pos, int32_t off)) {
-    int32_t sum;
-    uint32_t v;
-    uint32_t base;
-    if (pos >= 11 && pos <= 15) {
+GAME_FN(0x5703a0, CDECLCALL, uint32_t, Card_IsInDefense, (uint32_t player, int32_t place, int32_t idx)) {
+    if (place >= PLACE_HAND && place <= PLACE_BANISHED)
         return 0;
+    int32_t spot = place + idx;
+    if (spot > PLACE_FIELD) {
+        if (player == (BATTLE.state & 1) && place == ((BATTLE.state >> 8) & 7))
+            return BATTLE.attacker_copy.defense;
+        return BATTLE.target_copy.defense;
     }
-    sum = pos + off;
-    if (sum > 10) {
-        v = Battle_State & 0xffff;
-        if (side == (v & 1) && (uint32_t)pos == ((v >> 8) & 7)) {
-            base = ADDR(Battle_AttackerCard);
-        } else {
-            base = ADDR(Battle_TargetCard);
-        }
-        return (uint32_t)(GAME_VAR(uint8_t, base + 6) & 1);
-    }
-    return (uint32_t)(GAME_VAR(uint8_t, ADDR(Place_Flags) + (side & 1) * 0xd44 + (uint32_t)sum * 0x90) & 1);
+    return PLACE_OF(player, spot)->defense;
 }

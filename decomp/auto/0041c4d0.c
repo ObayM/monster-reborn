@@ -1,77 +1,67 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
-/* destructor that resets vtables and releases owned subobjects */
-GAME_FN(0x41c4d0, THISCALL, uint32_t, DuelDetail_Destruct, (uint32_t *self)) {
-    uint32_t *edi;
-    uint32_t eax;
-    uint32_t ecx;
-
-    self[0x9b] = ADDR(Control_Vtable);
-    edi = self + 0x9c;
-    *edi = ADDR(MouseRef_Vtable);
-    eax = edi[2];
-    if (eax != 0) {
-        if ((uint32_t *)eax == edi) {
-            ecx = edi[1];
-            if (ecx != 0) {
-                uint32_t *obj = (uint32_t *)ecx;
-                CALL_THIS(((uint32_t *)*obj)[9], obj, 1);
+/* lets go of the reference a control holds to the game: unhook it from the ring, delete the game when this was the last one */
+static void Control_ReleaseGame(Control *control) {
+    SharedRef *game = &control->game;
+    control->vtbl = ADDR(Control_Vtable);
+    game->vtbl = ADDR(MouseRef_Vtable);
+    if (game->next != NULL) {
+        if (game == game->next) {
+            void *obj = game->obj;
+            if (obj != NULL) {
+                VCALL(obj, 0x24, 1);
             }
         } else {
-            uint32_t *p = (uint32_t *)eax;
-            uint32_t v = edi[3];
-            p[3] = v;
-            v = edi[3];
-            eax = edi[2];
-            ((uint32_t *)v)[2] = eax;
+            game->next->prev = game->prev;
+            game->prev->next = game->next;
         }
-        edi[3] = 0;
-        edi[2] = 0;
+        game->prev = NULL;
+        game->next = NULL;
     }
-    edi[1] = 0;
-    *edi = ADDR(BaseRef_Vtable);
+    game->obj = NULL;
+    game->vtbl = ADDR(BaseRef_Vtable);
+}
 
-    eax = self[0x98];
-    edi = self + 0x78;
-    if (eax != 0) {
-        uint8_t *rc = (uint8_t *)(eax - 1);
-        uint8_t c = *rc;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, rc);
+/* tears the detail panel down: its scroll bar, the duel pictures, then the card info and its text */
+GAME_FN(0x41c4d0, THISCALL, uint32_t, DuelDetail_Destruct, (DuelDetail *self)) {
+    Control_ReleaseGame(&self->scroll.control);
+
+    char *name_text = self->pictures.name.text;
+    if (name_text != NULL) {
+        uint8_t *users = (uint8_t *)name_text - 1;
+        uint8_t uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *rc = (uint8_t)(c - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
-    self[0x98] = 0;
-    self[0x99] = 0;
-    self[0x9a] = 0;
-    *edi = ADDR(ImageList_Vtable);
+    self->pictures.name.text = NULL;
+    self->pictures.name.length = 0;
+    self->pictures.name.room = 0;
+    self->pictures.list.vtbl = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), edi, 0x7fffffffu);
-    CALL(OwnVec_DeleteAll, self + 0x8f);
-    CALL(OwnVec_Clear, self + 0x8f);
-    CALL(AssetList_Destruct, edi);
+    CALL_THIS(ImageList_Vtable[5], &self->pictures.list, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &self->pictures.list.images);
+    CALL(OwnVec_Clear, &self->pictures.list.images);
+    CALL(AssetList_Destruct, &self->pictures.list);
 
-    self[0] = ADDR(CardInfo_Vtable);
-    edi = self + 0x37;
-    *edi = 0x5da90cu;
-    CALL(Font_Destruct, self + 0x57);
-    CALL(Surface_Destruct, edi);
+    self->info.vtbl = ADDR(CardInfo_Vtable);
+    FIELD(uint32_t, self->info.text_sprite, 0) = 0x5da90c;  /* the TextSprite's vtable */
+    CALL(Font_Destruct, &self->info.text_sprite[0x80]);
+    CALL(Surface_Destruct, self->info.text_sprite);
 
-    edi = self + 0x32;
-    CALL(SharedRef_DestructTextLayout, self + 0x33);
-    *edi = ADDR(TextLayoutRef_BaseVtable);
+    CALL(SharedRef_DestructTextLayout, &self->info.text_layout.layout);
+    self->info.text_layout.vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    edi = self + 0x2e;
-    *edi = 0x5da904u;
-    CALL(SharedRef_Release, edi);
-    *edi = ADDR(BaseRef_Vtable);
-    CALL(String_Tidy, self + 0x2a, 1);
+    self->info.style.vtbl = 0x5da904;
+    CALL(SharedRef_Release, &self->info.style);
+    self->info.style.vtbl = ADDR(BaseRef_Vtable);
 
-    edi = self + 0x7;
-    CALL(String_Tidy, self + 0x26, 1);
-    CALL(ImageList_Destruct, edi);
-    CALL(CardArt_DestructBase, self + 0x6);
+    CALL(String_Tidy, &self->info.html, 1);
+    CALL(String_Tidy, &self->info.pictures.name, 1);
+    CALL(ImageList_Destruct, &self->info.pictures.list);
+    CALL(CardArt_DestructBase, &self->info.art_user_vtbl);
 
     return CALL(ScreenObject_Destruct, self);
 }

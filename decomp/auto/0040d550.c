@@ -1,104 +1,91 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/duel.h"
 
-static uint16_t Transform_40d550(uint16_t *p4, uint16_t src)
+/* mixes a spot into a slot: the slot keeps only its place (bits 1 to 5), every other bit comes from
+ * the spot, which is also what the helper returns */
+static uint16_t Spot_KeepPlace(uint16_t *slot, uint16_t spot)
 {
-    uint32_t s = (uint32_t)src;
-    uint16_t v = *p4;
+    uint32_t spot_word = (uint32_t)spot;
+    uint16_t word = *slot;
 
-    v = (uint16_t)((((uint32_t)v ^ s) & 0x7fffu) ^ s);
-    *p4 = v;
+    word = (uint16_t)((((uint32_t)word ^ spot_word) & 0x7fffu) ^ spot_word);
+    *slot = word;
+    word = (uint16_t)((uint32_t)word ^ ((((uint32_t)(uint8_t)spot_word ^ (uint32_t)(uint8_t)word) & 1u)));
+    *slot = word;
+    word = (uint16_t)((uint32_t)word ^ ((((uint32_t)word ^ spot_word) & 0x4000u)));
+    *slot = word;
+    word = (uint16_t)((uint32_t)word ^ ((((uint32_t)word ^ spot_word) & 0x3fc0u)));
+    *slot = word;
 
-    v = (uint16_t)((uint32_t)v ^ ((((uint32_t)(uint8_t)s ^ (uint32_t)(uint8_t)v) & 1u)));
-    *p4 = v;
-
-    v = (uint16_t)((uint32_t)v ^ ((((uint32_t)v ^ s) & 0x4000u)));
-    *p4 = v;
-
-    v = (uint16_t)((uint32_t)v ^ ((((uint32_t)v ^ s) & 0x3fc0u)));
-    *p4 = v;
-
-    return (uint16_t)(((((uint32_t)(uint8_t)s ^ (uint32_t)(uint8_t)v) & 0x3eu) ^ (uint32_t)v));
+    return (uint16_t)(((((uint32_t)(uint8_t)spot_word ^ (uint32_t)(uint8_t)word) & 0x3eu) ^ (uint32_t)word));
 }
 
-/* updates packed state and dispatches one of several bitfield handlers */
+/* one step of the animation that carries a card to another place: the first step creates or removes
+ * the card view, later steps wait until the move has finished */
 GAME_FN(0x40d550, CDECLCALL, uint32_t, CardAnim_StepMoveToPlace, (void))
 {
-    uint32_t g6a = GAME_VAR(uint32_t, ADDR(CardAnim_State));
-    uint32_t esi = CardAnim_Arg;
-    uint32_t edi = Duel_CardViews;
+    uint32_t state = GAME_VAR(uint32_t, ADDR(CardAnim_State));
+    uint32_t card_id = CardAnim_Arg;
+    uint32_t views = Duel_CardViews;
+    uint16_t *new_spot = (uint16_t *)((uint8_t *)guest_frame() + 0x12);
+    uint16_t *scratch = (uint16_t *)((uint8_t *)guest_frame() + 0x14);
 
-    uint16_t *slot12 = (uint16_t *)((uint8_t *)guest_frame() + 0x12);
-    uint16_t *slot14 = (uint16_t *)((uint8_t *)guest_frame() + 0x14);
-
-    if ((uint8_t)(g6a >> 8) != 0) {
-        uint32_t r = CALL(CardViews_AnyCardMoving, edi);
-        if ((uint8_t)r == 0) {
-            CardAnim_State =
-                (uint16_t)(CardAnim_State & 0xfffeu);
+    if ((uint8_t)(state >> 8) != 0) {
+        uint32_t moving = CALL(CardViews_AnyCardMoving, views);
+        if ((uint8_t)moving == 0) {
+            CardAnim_State = (uint16_t)(CardAnim_State & 0xfffeu);
         }
-        return r;
+        return moving;
     }
 
-    CardAnim_State = (uint16_t)((g6a & 0xffu) ^ 0x100u);
+    CardAnim_State = (uint16_t)((state & 0xffu) ^ 0x100u);
 
-    uint32_t v70 = CardAnim_From;
-    uint16_t s = (uint16_t)v70;
-    uint32_t field = ((uint32_t)s >> 1) & 0x1fu;
+    uint32_t from_word = CardAnim_From;
+    uint16_t from = (uint16_t)from_word;
+    uint32_t from_place = ((uint32_t)from >> 1) & 0x1fu;
 
-    if (field >= 0xcu && field <= 0xfu) {
-        uint16_t l6 = Transform_40d550(slot14, s);
-        *slot12 = l6;
-        CALL(CardViews_Create, edi, esi, slot12);
-    }
-    else {
-        uint32_t a0 = (uint32_t)s & 1u;
-        uint32_t kind = ((uint32_t)s >> 1) & 0x1fu;
-        uint32_t idx = ((uint32_t)s >> 6) & 0xffu;
-
-        uint32_t r1 = CALL(CardViews_Get, a0, kind, idx);
-        if (r1 == 0) {
-            CardAnim_State =
-                (uint16_t)(CardAnim_State & 0xfffeu);
+    if (from_place >= 0xcu && from_place <= 0xfu) {
+        *new_spot = Spot_KeepPlace(scratch, from);
+        CALL(CardViews_Create, views, card_id, new_spot);
+    } else {
+        uint32_t from_player = (uint32_t)from & 1u;
+        uint32_t from_index = ((uint32_t)from >> 6) & 0xffu;
+        CardView *view = (CardView *)CALL(CardViews_Get, from_player, from_place, from_index);
+        if (view == NULL) {
+            CardAnim_State = (uint16_t)(CardAnim_State & 0xfffeu);
             return 0;
         }
 
-        uint32_t v70b = CardAnim_From;
-        uint16_t sb = (uint16_t)v70b;
-        uint32_t a0b = (uint32_t)sb & 1u;
-        uint32_t kindb = ((uint32_t)sb >> 1) & 0x1fu;
-        uint32_t idxb = ((uint32_t)sb >> 6) & 0xffu;
-
-        uint32_t r2 = CALL(CardViews_Get, a0b, kindb, idxb);
-        esi = FIELD(uint32_t, (void *)r2, 0x10);
+        from_word = CardAnim_From;
+        from = (uint16_t)from_word;
+        from_player = (uint32_t)from & 1u;
+        from_place = ((uint32_t)from >> 1) & 0x1fu;
+        from_index = ((uint32_t)from >> 6) & 0xffu;
+        view = (CardView *)CALL(CardViews_Get, from_player, from_place, from_index);
+        card_id = view->card;
     }
 
-    uint16_t id1 = (uint16_t)CALL(Card_Kind, esi);
-    if (id1 >= 0x780u) {
-        uint16_t id2 = (uint16_t)CALL(Card_Kind, esi);
-        if (id2 <= 0x783u) {
-            uint8_t hb = GAME_VAR(uint8_t, ADDR(CardAnim_To));
-            uint32_t fieldh = ((uint32_t)hb >> 1) & 0x1fu;
-            if (fieldh >= 0xcu && fieldh <= 0xfu) {
-                uint32_t v70c = CardAnim_From;
-                uint16_t sc = (uint16_t)v70c;
-                uint16_t l6 = Transform_40d550(slot14, sc);
-                *slot12 = l6;
-                return CALL(CardViews_Remove, edi, slot12);
+    uint16_t kind = (uint16_t)CALL(Card_Kind, card_id);
+    if (kind >= KIND_INSECT_MONSTER_TOKEN) {
+        uint16_t kind2 = (uint16_t)CALL(Card_Kind, card_id);
+        if (kind2 <= KIND_SLIME_TOKEN) {
+            uint8_t to_byte = GAME_VAR(uint8_t, ADDR(CardAnim_To));
+            uint32_t to_place = ((uint32_t)to_byte >> 1) & 0x1fu;
+            if (to_place >= 0xcu && to_place <= 0xfu) {
+                from_word = CardAnim_From;
+                from = (uint16_t)from_word;
+                *new_spot = Spot_KeepPlace(scratch, from);
+                return CALL(CardViews_Remove, views, new_spot);
             }
         }
     }
 
-    uint16_t h = CardAnim_To;
-    {
-        uint16_t l6 = Transform_40d550(slot14, h);
-        *slot12 = l6;
-    }
+    uint16_t to = CardAnim_To;
+    *new_spot = Spot_KeepPlace(scratch, to);
 
-    uint16_t s2 = (uint16_t)CardAnim_From;
-    {
-        uint16_t l6b = Transform_40d550(slot14, s2);
-        *slot14 = l6b;
-    }
+    from_word = CardAnim_From;
+    from = (uint16_t)from_word;
+    *scratch = Spot_KeepPlace(scratch, from);
 
-    return CALL(CardViews_Transfer, edi, slot14, slot12);
+    return CALL(CardViews_Transfer, views, scratch, new_spot);
 }

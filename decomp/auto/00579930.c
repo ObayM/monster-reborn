@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x579930, CDECLCALL, void, Player_ChangeFlag, (uint32_t side, uint32_t bit, uint32_t val)) {
-    uint32_t flags = *(uint32_t *)(ADDR(Player_State) + (side & 1) * 0xd44);
-    if (((flags >> (bit & 31)) & 1) != val) {
-        CALL(Player_SetFlag, side, bit, val);
-        CALL(Event_Post, ((side != 0) ? 0x8000u : 0u) | 0xd, bit, val, 0);
+GAME_FN(0x579930, CDECLCALL, void, Player_ChangeFlag, (uint32_t player, uint32_t flag, uint32_t on)) {
+    uint32_t state = PLAYER_OF(player)->places[PLACE_ITSELF].state;
+    if (((state >> (flag & 31)) & 1) != on) {
+        CALL(Player_SetFlag, player, flag, on);
+        CALL(Event_Post, EVENT_OF(player, EVENT_SET_PLAYER_FLAG), flag, on, 0);
     }
 }

@@ -1,36 +1,34 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* periodic state update: asks a listener using the current 7-bit state, or bumps the counter and updates state */
+/* opens a selection: the first step sets it up, later ones ask the field whether the pick is done and store the answer */
 GAME_FN(0x40c090, CDECLCALL, uint32_t, Command_OpenSelection, (void)) {
-    uint32_t v0 = Event_Current;
-    uint32_t edx = Command_State;
-    uint32_t v1 = Event_Arg2;
-    uint32_t ecx = (v0 & 0xffffu) >> 15;
-    uint32_t esi = (v0 >> 16) & 0xffffu;
-    uint32_t edi = v1 & 0xffffu;
-    uint32_t eax = (v1 >> 16) & 0xffffu;
+    uint32_t current = Event_Current;
+    uint32_t state = Command_State;
+    uint32_t extra = Event_Arg2;
+    uint32_t player = (current & 0xffff) >> 15;
+    uint32_t kind = (current >> 16) & 0xffff;
+    uint32_t count = extra & 0xffff;
+    uint32_t picks = (extra >> 16) & 0xffff;
 
-    if ((edx & 0x7fu) != 0) {
-        uint32_t p = (uint32_t)DuelField_Instance;
-        uint32_t obj = *(uint32_t *)(p + 0x1308);
-        eax = p;
-        if (obj != 0) {
-            uint32_t vt = *(uint32_t *)obj;
-            uint32_t r = CALL_FAST(*(uint32_t *)(vt + 4), (void *)obj, edx);
-            if ((r & 0xffu) != 0)
-                return r;
-            eax = r;
-            edx = Command_State;
+    if ((state & 0x7f) != 0) {
+        uint32_t self = (uint32_t)DuelField_Instance;
+        uint32_t listener = FIELD(uint32_t, self, 0x1308);
+        uint32_t result = self;
+        if (listener != 0) {
+            result = CALL_FAST(FIELD(uint32_t, FIELD(uint32_t, listener, 0), 4), listener, state);
+            if ((result & 0xff) != 0)
+                return result;
+            state = Command_State;
         }
-        edx &= ~0x4000u;
+        state &= ~0x4000u;
         Dialog_Answer = Selection_Picked;
-        Command_State = edx;
-        return eax;
+        Command_State = state;
+        return result;
     }
 
-    edx ^= (((edx + 1u) ^ edx) & 0x7fu);
-    Command_State = edx;
-    if (eax == 0)
-        eax = (esi != 0xaau) ? 6u : 11u;
-    return CALL(Selection_Open, ecx, eax, esi, edi);
+    state ^= ((state + 1) ^ state) & 0x7f;
+    Command_State = state;
+    if (picks == 0)
+        picks = kind != KIND_BIG_EYE ? 6 : 11;
+    return CALL(Selection_Open, player, picks, kind, count);
 }

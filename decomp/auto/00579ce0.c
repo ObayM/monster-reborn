@@ -1,57 +1,57 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t low = param_2 & 0xffu;
-    uint32_t mid = (param_2 >> 8) & 0xffu;
-    uint32_t parity = low & 1u;
-    uint32_t base = parity * 0xd44u + mid * 0x90u;
+/* whether the equip card the effect comes from may be put on the monster at target */
+GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    uint32_t base = (target & 1) * 0xd44 + place * 0x90;
 
-    uint16_t w0 = *(uint16_t *)param_1;
-    uint16_t w1 = *(uint16_t *)(param_1 + 2);
+    uint16_t effect_id = effect->id;
+    uint16_t effect_from = effect->from;
 
-    uint32_t card_ref = (uint32_t)(*(uint16_t *)(ADDR(Place_Card) + base) & 0xfffu);
-    uint32_t extra;
-    if ((w1 & 0x3eu) <= 0x14u) {
-        uint32_t off = ((w1 >> 1) & 0x1fu) * 0x90u + (w1 & 1u) * 0xd44u;
-        extra = (uint32_t)*(uint16_t *)(0xa55d78u + off);
+    uint32_t monster_card = *(uint16_t *)(ADDR(Place_Card) + base) & 0xfff;
+
+    /* the race is asked as if the card the effect points at weren't on the table */
+    uint32_t race_ignore_stamp;
+    if ((effect_from & 0x3e) <= 0x14) {
+        uint32_t from_off = ((effect_from >> 1) & 0x1f) * 0x90 + (effect_from & 1) * 0xd44;
+        race_ignore_stamp = *(uint16_t *)(ADDR(Place_Card) + 4 + from_off);
     } else {
-        extra = 0;
+        race_ignore_stamp = 0;
     }
 
-    uint16_t s3 = (uint16_t)CALL(Monster_RaceWithout, low, mid, extra);
-    uint16_t s4 = (uint16_t)CALL(Monster_Attribute, low, mid);
+    uint16_t race = (uint16_t)CALL(Monster_RaceWithout, player, place, race_ignore_stamp);
+    uint16_t attribute = (uint16_t)CALL(Monster_Attribute, player, place);
 
-    if (mid >= 5u) return 0;
-    if ((*(uint32_t *)(ADDR(Place_Card) + base) & 0xfffu) == 0) return 0;
-    if ((*(uint8_t *)(ADDR(Place_Flags) + base) & 2u) == 0) return 0;
+    if (place >= 5) return 0;
+    if ((*(uint32_t *)(ADDR(Place_Card) + base) & 0xfff) == 0) return 0;
+    if ((*(uint8_t *)(ADDR(Place_Flags) + base) & 2) == 0) return 0;
 
-    uint32_t id_arg = (uint32_t)w0 | ((uint32_t)ORIG_STACK(uint16_t, 0x16) << 16);
-    uint32_t id = CALL(Card_Kind, id_arg) & 0xffffu;
+    uint32_t id = CALL(Card_Kind, (uint32_t)effect_id | ((uint32_t)ORIG_STACK(uint16_t, 0x16) << 16)) & 0xffff;
 
     switch (id) {
-    case 0x47: {
-        if ((uint16_t)CALL(Card_Kind, card_ref) != 0x115u) return 0;
-        if (((uint32_t)(param_1[2] & 1u)) != low) return 0;
-        return CALL(Place_CountLinkedKind, low, mid, 0x47u) == 0;
-    }
-    case 0x12c:
+    case KIND_COCOON_OF_EVOLUTION:
+        if ((uint16_t)CALL(Card_Kind, monster_card) != KIND_PETIT_MOTH) return 0;
+        if ((effect->player & 1) != player) return 0;
+        return CALL(Place_CountLinkedKind, player, place, KIND_COCOON_OF_EVOLUTION) == 0;
+    case KIND_LEGENDARY_SWORD:
     case 0x49e:
     case 0x58e:
     case 0x60e:
-        return s3 == 0x0f;
-    case 0x12d:
-        return s4 == 2;
-    case 0x12e:
-        return s3 == 3;
-    case 0x12f:
-    case 0x136:
-    case 0x138:
-    case 0x139:
-    case 0x140:
-    case 0x290:
-    case 0x291:
-    case 0x412:
-    case 0x424:
+        return race == 0x0f;
+    case KIND_SWORD_OF_DARK_DESTRUCTION:
+        return attribute == 2;
+    case KIND_DARK_ENERGY:
+        return race == 3;
+    case KIND_AXE_OF_DESPAIR:
+    case KIND_BLACK_PENDANT:
+    case KIND_HORN_OF_LIGHT:
+    case KIND_HORN_OF_THE_UNICORN:
+    case KIND_MALEVOLENT_NUZZLER:
+    case KIND_MEGAMORPH:
+    case KIND_METALMORPH:
+    case KIND_SWORD_OF_DEEP_SEATED:
+    case KIND_STIM_PACK:
     case 0x4da:
     case 0x4e9:
     case 0x4ea:
@@ -63,64 +63,64 @@ GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (uint8_t *param_1, uin
     case 0x5aa:
     case 0x60c:
         return 1;
-    case 0x130:
-    case 0x131:
-        return s3 == 0x0a;
-    case 0x132:
-    case 0x29b:
-        return s4 == 1;
-    case 0x133:
-        return s3 == 0x0b;
-    case 0x134:
-        return s4 == 3;
-    case 0x135:
-        return s3 == 0x0d;
-    case 0x137:
-        return s3 == 0x11;
-    case 0x13a:
-        return s3 == 1;
-    case 0x13b:
-        return s3 == 0x13;
-    case 0x13c: {
-        uint32_t cid = CALL(Card_Kind, card_ref) & 0xffffu;
-        if (cid >= 0x3d && cid <= 0x3e) return 1;
-        return cid == 0x4e1;
+    case KIND_LASER_CANNON_ARMOR:
+    case KIND_INSECT_ARMOR_WITH_LASER_CANNON:
+        return race == 0x0a;
+    case KIND_ELFS_LIGHT:
+    case KIND_BRIGHT_CASTLE:
+        return attribute == 1;
+    case KIND_BEAST_FANGS:
+        return race == 0x0b;
+    case KIND_STEEL_SHELL:
+        return attribute == 3;
+    case KIND_VILE_GERMS:
+        return race == 0x0d;
+    case KIND_SILVER_BOW_AND_ARROW:
+        return race == 0x11;
+    case KIND_DRAGON_TREASURE:
+        return race == 1;
+    case KIND_ELECTRO_WHIP:
+        return race == 0x13;
+    case KIND_CYBER_SHIELD: {
+        uint32_t monster = CALL(Card_Kind, monster_card) & 0xffff;
+        if (monster >= KIND_HARPIE_LADY && monster <= KIND_HARPIE_LADY_SISTERS) return 1;
+        return monster == 0x4e1;
     }
-    case 0x13e:
-        return s3 == 0x0c;
-    case 0x141:
-        return s3 == 2;
-    case 0x142:
-        return s3 == 0x12;
-    case 0x143:
-        return s4 == 5;
-    case 0x144:
-    case 0x3c2:
-        return s3 == 7;
-    case 0x145:
-        return s3 == 9;
-    case 0x146:
-        return s3 == 0x10;
-    case 0x147:
-        return s3 == 0x0e;
-    case 0x28a:
-    case 0x422:
-        return ((uint32_t)(param_1[2] & 1u)) == low;
-    case 0x28b:
-        return (uint16_t)CALL(Card_Kind, card_ref) == 0x16d;
-    case 0x28d:
-    case 0x3f4:
-        return s4 == 4;
-    case 0x3f5:
-        return s4 == 6;
-    case 0x416:
-    case 0x417:
-        return s3 != 7;
+    case KIND_MYSTICAL_MOON:
+        return race == 0x0c;
+    case KIND_VIOLET_CRYSTAL:
+        return race == 2;
+    case KIND_BOOK_OF_SECRET_ARTS:
+        return race == 0x12;
+    case KIND_INVIGORATION:
+        return attribute == 5;
+    case KIND_MACHINE_CONVERSION_FACTORY:
+    case KIND_7_COMPLETED:
+        return race == 7;
+    case KIND_RAISE_BODY_HEAT:
+        return race == 9;
+    case KIND_FOLLOW_WIND:
+        return race == 0x10;
+    case KIND_POWER_OF_KAISHIN:
+        return race == 0x0e;
+    case KIND_KUNAI_WITH_CHAIN:
+    case KIND_RING_OF_MAGNETISM:
+        return (effect->player & 1) == player;
+    case KIND_LEVEL_UP:
+        return (uint16_t)CALL(Card_Kind, monster_card) == KIND_SILENT_MAGICIAN_LV4;
+    case KIND_SALAMANDRA:
+    case KIND_BURNING_SPEAR:
+        return attribute == 4;
+    case KIND_GUST_FAN:
+        return attribute == 6;
+    case KIND_GERM_INFECTION:
+    case KIND_PARALYZING_POTION:
+        return race != 7;
     case 0x42c:
     case 0x5ea:
-        return ((uint32_t)(param_1[2] & 1u)) != low;
+        return (effect->player & 1) != player;
     case 0x604:
-        return (uint16_t)CALL(Card_Kind, card_ref) == 0x53b;
+        return (uint16_t)CALL(Card_Kind, monster_card) == 0x53b;
     default:
         return 0;
     }

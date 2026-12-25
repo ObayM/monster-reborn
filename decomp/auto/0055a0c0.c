@@ -1,17 +1,9 @@
 #include "../decomp.h"
 
-static uint32_t sar32_55a0c0(uint32_t v, unsigned n) {
-    n &= 31u;
-    uint32_t r = v >> n;
-    if (v & 0x80000000u) {
-        r |= ~(0xFFFFFFFFu >> n);
-    }
-    return r;
-}
-
-/* Tiles a transformed rendering primitive, or directly forwards one primitive when scaled fully. */
+/* Tiles a transformed rendering primitive in little rotating blocks, or
+ * forwards it as one call while the scale is still full. */
 GAME_FN(0x55a0c0, CDECLCALL, uint32_t, Wipe_RotateBlocks,
-        (uint32_t obj, uint32_t boundsObj, uint32_t xArg, uint32_t yArg,
+        (uint32_t primitive, uint32_t bounds, uint32_t x, uint32_t y,
          uint32_t scale, uint32_t mode, uint32_t extra, uint32_t flag))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
@@ -20,138 +12,116 @@ GAME_FN(0x55a0c0, CDECLCALL, uint32_t, Wipe_RotateBlocks,
         return 0;
     }
 
-    if ((int32_t)scale >= 0x100 && mode <= 3u) {
-        uint32_t vt = *(uint32_t *)obj;
-        if (mode == 0) {
-            return CALL_THIS(((uint32_t *)vt)[3], obj, boundsObj, xArg, yArg, 0u, 0u, flag);
+    if ((int32_t)scale >= 0x100 && mode <= 3) {
+        uint32_t vtbl = *(uint32_t *)primitive;
+        switch (mode) {
+        case 0:
+            return CALL_THIS(((uint32_t *)vtbl)[3], primitive, bounds, x, y, 0, 0, flag);
+        case 1:
+            return CALL_THIS(((uint32_t *)vtbl)[2], primitive, bounds, x, y, 0, 0, flag);
+        case 2:
+            return CALL_THIS(((uint32_t *)vtbl)[8], primitive, bounds, x, y, extra, 0, 0, flag);
+        default:
+            return CALL_THIS(((uint32_t *)vtbl)[19], primitive, bounds, x, y, 0, 0, flag);
         }
-        if (mode == 1) {
-            return CALL_THIS(((uint32_t *)vt)[2], obj, boundsObj, xArg, yArg, 0u, 0u, flag);
-        }
-        if (mode == 2) {
-            return CALL_THIS(((uint32_t *)vt)[8], obj, boundsObj, xArg, yArg, extra, 0u, 0u, flag);
-        }
-        return CALL_THIS(((uint32_t *)vt)[19], obj, boundsObj, xArg, yArg, 0u, 0u, flag);
     }
 
-    {
-        uint32_t boundsVt = *(uint32_t *)boundsObj;
-        CALL_THIS(((uint32_t *)boundsVt)[14], boundsObj,
-                  (uint32_t)(frame + 0x14), (uint32_t)(frame + 0x04));
-        CALL(Wipe_EnsureTables);
+    uint32_t boundsVtbl = *(uint32_t *)bounds;
+    CALL_THIS(((uint32_t *)boundsVtbl)[14], bounds, (uint32_t)(frame + 0x14), (uint32_t)(frame + 0x04));
+    CALL(Wipe_EnsureTables);
 
-        uint32_t width = *(uint32_t *)(frame + 0x14);
-        uint32_t height = *(uint32_t *)(frame + 0x04);
+    uint32_t width = *(uint32_t *)(frame + 0x14);
+    uint32_t height = *(uint32_t *)(frame + 0x04);
 
-        *(uint32_t *)(frame + 0x0c) = 0u;
+    *(uint32_t *)(frame + 0x0c) = 0;
 
-        uint32_t sum = width + height;
-        uint32_t nNumber = sum - sar32_55a0c0(sum * scale, 8);
-        *(uint32_t *)(frame + 0x48) = nNumber;
+    uint32_t sum = width + height;
+    uint32_t number = sum - (uint32_t)((int32_t)(sum * scale) >> 8);
+    *(uint32_t *)(frame + 0x48) = number;
 
-        uint32_t phase = (0x100u - scale) << 1;
-        *(uint32_t *)(frame + 0x20) = phase;
+    uint32_t phase = (0x100 - scale) << 1;
+    *(uint32_t *)(frame + 0x20) = phase;
 
-        if ((int32_t)height <= 0) {
-            return 0;
-        }
+    if ((int32_t)height <= 0) {
+        return 0;
+    }
 
-        {
-            uint32_t y = 0;
-            while ((int32_t)y < (int32_t)height) {
-                *(uint32_t *)(frame + 0x08) = 0u;
+    uint32_t row = 0;
+    while ((int32_t)row < (int32_t)height) {
+        *(uint32_t *)(frame + 0x08) = 0;
 
-                if ((int32_t)width > 0) {
-                    uint32_t ph = *(uint32_t *)(frame + 0x20);
-                    uint32_t idxA = sar32_55a0c0(ph, 2) & 0x1ffu;
-                    uint32_t idxB = (ph + 0xffffff80u) & 0x1ffu;
+        if ((int32_t)width > 0) {
+            uint32_t ph = *(uint32_t *)(frame + 0x20);
+            *(uint32_t *)(frame + 0x18) = ADDR(Math_Cosines) + ((ph >> 2) & 0x1ff) * 4;
+            *(uint32_t *)(frame + 0x1c) = ADDR(Math_Cosines) + ((ph - 0x80) & 0x1ff) * 4;
 
-                    *(uint32_t *)(frame + 0x18) = ADDR(Math_Cosines) + idxA * 4u;
-                    *(uint32_t *)(frame + 0x1c) = ADDR(Math_Cosines) + idxB * 4u;
+            uint32_t col = 0;
+            while ((int32_t)col < (int32_t)width) {
+                uint32_t cosX = *(const uint32_t *)*(uint32_t *)(frame + 0x18);
+                uint32_t cosY = *(const uint32_t *)*(uint32_t *)(frame + 0x1c);
 
-                    {
-                        uint32_t x = 0;
-                        while ((int32_t)x < (int32_t)width) {
-                            uint32_t ptrA = *(uint32_t *)(frame + 0x18);
-                            uint32_t ptrB = *(uint32_t *)(frame + 0x1c);
-                            uint32_t tabX = *(const uint32_t *)ptrA;
-                            uint32_t tabY = *(const uint32_t *)ptrB;
+                uint32_t fromCentreX = col - (uint32_t)((int32_t)width / 2);
+                uint32_t prodX = fromCentreX * cosX;
+                uint32_t fromCentreY = row - (uint32_t)((int32_t)height / 2);
+                uint32_t prodY = fromCentreY * cosY;
 
-                            int32_t halfW = (int32_t)width / 2;
-                            uint32_t dx = x - (uint32_t)halfW;
-                            uint32_t prodX = dx * tabX;
+                uint32_t blockX = col;
+                if ((int32_t)blockX < 0) {
+                    blockX = 0;
+                }
+                uint32_t blockY = row;
+                if ((int32_t)blockY < 0) {
+                    blockY = 0;
+                }
 
-                            int32_t halfH = (int32_t)height / 2;
-                            uint32_t dy = y - (uint32_t)halfH;
-                            uint32_t prodY = dy * tabY;
+                uint32_t blockWidth = 4;
+                if ((int32_t)(blockX + 4) > (int32_t)width) {
+                    blockWidth = width - blockX;
+                }
+                *(uint32_t *)(frame + 0x10) = blockWidth;
 
-                            uint32_t xc = x;
-                            if ((int32_t)xc < 0) {
-                                xc = 0u;
-                            }
-                            uint32_t yc = y;
-                            if ((int32_t)yc < 0) {
-                                yc = 0u;
-                            }
+                uint32_t blockHeight = 2;
+                if ((int32_t)(blockY + 2) > (int32_t)height) {
+                    blockHeight = height - blockY;
+                }
 
-                            *(uint32_t *)(frame + 0x10) = 4u;
-                            if ((int32_t)(xc + 4u) > (int32_t)width) {
-                                *(uint32_t *)(frame + 0x10) = width - xc;
-                            }
+                WIN32(SetRect, (uint32_t)(frame + 0x24),
+                      blockX, blockY, blockX + blockWidth, blockY + blockHeight);
 
-                            uint32_t rectHeight = 2u;
-                            if ((int32_t)(yc + 2u) > (int32_t)height) {
-                                rectHeight = height - yc;
-                            }
+                if (mode <= 3) {
+                    uint32_t vtbl = *(uint32_t *)primitive;
+                    *(uint32_t *)(frame + 0x10) = vtbl;
 
-                            uint32_t left = xc;
-                            uint32_t top = yc;
-                            uint32_t right = left + *(uint32_t *)(frame + 0x10);
-                            uint32_t bottom = top + rectHeight;
+                    uint32_t shrink = *(uint32_t *)(frame + 0x48);
+                    uint32_t mulY = WIN32(MulDiv, shrink, prodY, 0x1000000);
+                    uint32_t drawY = mulY + blockY + y;
+                    uint32_t mulX = WIN32(MulDiv, shrink, prodX, 0x1000000);
+                    uint32_t drawX = mulX + blockX + x;
+                    uint32_t rect = (uint32_t)(frame + 0x24);
 
-                            WIN32(SetRect,
-                                     (uint32_t)(frame + 0x24),
-                                     left, top, right, bottom);
-
-                            if (mode <= 3u) {
-                                uint32_t vt = *(uint32_t *)obj;
-                                *(uint32_t *)(frame + 0x10) = vt;
-
-                                uint32_t nNum = *(uint32_t *)(frame + 0x48);
-                                uint32_t mulY = WIN32(MulDiv,
-                                                         nNum, prodY, 0x1000000u);
-                                uint32_t drawY = mulY + yc + yArg;
-
-                                uint32_t mulX = WIN32(MulDiv,
-                                                         nNum, prodX, 0x1000000u);
-                                uint32_t drawX = mulX + xc + xArg;
-                                uint32_t rectPtr = (uint32_t)(frame + 0x24);
-
-                                if (mode == 0) {
-                                    CALL_THIS(((uint32_t *)vt)[3], obj, boundsObj,
-                                              drawX, drawY, rectPtr, 0u, flag);
-                                } else if (mode == 1) {
-                                    CALL_THIS(((uint32_t *)vt)[2], obj, boundsObj,
-                                              drawX, drawY, rectPtr, 0u, flag);
-                                } else if (mode == 2) {
-                                    CALL_THIS(((uint32_t *)vt)[8], obj, boundsObj,
-                                              drawX, drawY, extra, rectPtr, 0u, flag);
-                                } else {
-                                    CALL_THIS(((uint32_t *)vt)[19], obj, boundsObj,
-                                              drawX, drawY, rectPtr, 0u, flag);
-                                }
-                            }
-
-                            x += 4u;
-                            *(uint32_t *)(frame + 0x08) = x;
-                        }
+                    switch (mode) {
+                    case 0:
+                        CALL_THIS(((uint32_t *)vtbl)[3], primitive, bounds, drawX, drawY, rect, 0, flag);
+                        break;
+                    case 1:
+                        CALL_THIS(((uint32_t *)vtbl)[2], primitive, bounds, drawX, drawY, rect, 0, flag);
+                        break;
+                    case 2:
+                        CALL_THIS(((uint32_t *)vtbl)[8], primitive, bounds, drawX, drawY, extra, rect, 0, flag);
+                        break;
+                    default:
+                        CALL_THIS(((uint32_t *)vtbl)[19], primitive, bounds, drawX, drawY, rect, 0, flag);
+                        break;
                     }
                 }
 
-                y += 2u;
-                *(uint32_t *)(frame + 0x0c) = y;
+                col += 4;
+                *(uint32_t *)(frame + 0x08) = col;
             }
         }
+
+        row += 2;
+        *(uint32_t *)(frame + 0x0c) = row;
     }
 
     return 0;

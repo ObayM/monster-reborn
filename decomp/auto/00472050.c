@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/text_input.h"
 
-/* returns a pointer stored at this+0x1c, or a default object when null */
-GAME_FN(0x472050, THISCALL, uint8_t*, TextInput_GetText, (uint8_t *self)) {
-    uint8_t *p = FIELD(uint8_t *, self, 0x1c);
-    if (p == NULL) {
-        p = (uint8_t *)ADDR(String_Empty);
+/* returns the text of the input box, or the shared empty text when there is none */
+GAME_FN(0x472050, THISCALL, uint8_t*, TextInput_GetText, (TextInput *input)) {
+    char *text = input->text.text;
+    if (text == NULL) {
+        text = (char *)&String_Empty;
     }
-    return p;
+    return (uint8_t *)text;
 }

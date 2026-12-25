@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* if the flag is set and an object is held, call its virtual function at vtable[0] with argument 1 */
+/* destroys the one object a slot of an owned vector may hold */
 typedef struct RefHolder RefHolder;
 struct RefHolder {
     uint8_t flag; /* 0x00 */
@@ -9,10 +9,7 @@ struct RefHolder {
 _Static_assert(offsetof(RefHolder, flag) == 0 && offsetof(RefHolder, obj) == 4, "RefHolder");
 
 GAME_FN(0x417fa0, CDECLCALL, void, OwnVec_DestroyElement, (RefHolder *self)) {
-    if (self->flag != 0) {
-        uint32_t *obj = self->obj;
-        if (obj != 0) {
-            CALL_THIS(((uint32_t *)*obj)[0], obj, 1);
-        }
+    if (self->flag != 0 && self->obj != 0) {
+        CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
     }
 }

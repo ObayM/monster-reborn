@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* constructor: initialises a object (base ctor at OverHook_Construct, then vtables and fields) */
+/* constructor: base initialisation, then the soft cursor's own fields */
 GAME_FN(0x54b480, THISCALL, uint32_t *, SoftCursor_Construct, (uint32_t *self)) {
     CALL(OverHook_Construct, self);
     FIELD(uint32_t, self, 0x14) = ADDR(LayerRef_Vtable);

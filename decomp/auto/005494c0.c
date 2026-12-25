@@ -4,7 +4,7 @@
 GAME_FN(0x5494c0, CDECLCALL, uint32_t, AssetList_StaticInit1, (void)) {
     uint8_t flag = StaticInit_Guard;
     if ((flag & 1) == 0) {
-        StaticInit_Guard = (uint8_t)(flag | 1);
+        StaticInit_Guard = flag | 1;
     }
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

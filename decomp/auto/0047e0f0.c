@@ -1,33 +1,37 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
+#include "../pictures.h"
 
-/* computes a position from a packed value plus half the size returned by a vtable method, then passes it to the object at Pointer_Object */
-GAME_FN(0x47e0f0, THISCALL, uint32_t, CardAlbum_PointAtButton, (uint8_t *self, uint32_t idx)) {
+/* moves the pointer onto one of the pictures of the list scene; the layout's name table
+ * stores each picture's place packed behind its file name as x * 1000 + y */
+GAME_FN(0x47e0f0, THISCALL, uint32_t, CardAlbum_PointAtButton, (CardAlbum *self, uint32_t button)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *packed_table = FIELD(uint8_t *, self, 0x384);
-    int32_t packed = FIELD(int32_t, packed_table, idx * 8 + 4);
+    uint32_t *index_slot = (uint32_t *)(frame + 0x14);
+    int32_t *width_out = (int32_t *)(frame + 0x8);
+    int32_t *height_out = (int32_t *)(frame + 0xc);
 
-    uint8_t *objA = FIELD(uint8_t *, self, 0x3cc);
-    uint32_t *arg_slot = (uint32_t *)(frame + 0x14);
-    *arg_slot = idx;
-    CALL_THIS(FIELD(uint32_t *, objA, 0)[0], objA, arg_slot);
+    uint8_t *name_table = (uint8_t *)self->pictures.list.names;
+    int32_t packed = FIELD(int32_t, name_table, button * 8 + 4);
 
-    uint32_t index = *arg_slot;
-    uint8_t *base = self + 0x37c;
-    CALL_THIS(FIELD(uint32_t *, base, 0)[2], base, index, 0xffffffffu);
+    /* the shared list object turns the button number into an index into its arrays */
+    uint8_t *shared = (uint8_t *)self->pictures.list.ref.obj;
+    *index_slot = button;
+    VCALL(shared, 0, index_slot);
+    uint32_t index = *index_slot;
 
-    uint8_t *arr = FIELD(uint8_t *, base, 0x28);
-    FIELD(uint32_t, arr, index * 4) = 0;
+    VCALL(&self->pictures, 8, index, 0xffffffffu);
 
-    uint8_t *objB = FIELD(uint8_t *, FIELD(uint8_t *, base, 0x60), index * 8 + 4);
-    CALL_THIS(FIELD(uint32_t *, objB, 0)[0x38 / 4], objB,
-              (uint32_t *)(frame + 0x8), (uint32_t *)(frame + 0xc));
+    uint8_t *array = FIELD(uint8_t *, &self->pictures, 0x28);
+    FIELD(uint32_t, array, index * 4) = 0;
 
-    int32_t a = FIELD(int32_t, frame, 0x8);
-    int32_t b = FIELD(int32_t, frame, 0xc);
-    int32_t x = packed / 1000 + a / 2;
-    int32_t y = packed % 1000 + b / 2;
+    uint8_t *entry_table = FIELD(uint8_t *, &self->pictures, 0x60);
+    uint8_t *picture = FIELD(uint8_t *, entry_table, index * 8 + 4);
+    VCALL(picture, SURFACE_GET_SIZE, width_out, height_out);
+    int32_t width = *width_out;
+    int32_t height = *height_out;
 
-    uint32_t edx_arg = (b < 0) ? 0xffffffffu : 0u;
-    return CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, edx_arg,
-                     (uint32_t)x, (uint32_t)y);
+    int32_t x = packed / 1000 + width / 2;
+    int32_t y = packed % 1000 + height / 2;
+
+    uint32_t height_negative = (height < 0) ? 0xffffffffu : 0u;
+    return CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, height_negative, (uint32_t)x, (uint32_t)y);
 }

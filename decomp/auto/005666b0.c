@@ -1,12 +1,13 @@
 #include "../decomp.h"
 
+/* tears the window down: unregisters it, closes the handle, empties the handler list and releases the two strings */
 GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     uint8_t *base = (uint8_t *)self;
     uint32_t *list = (uint32_t *)(base + 0x3c);
-    uint32_t local_10;
+    uint32_t out_next;
     uint32_t *head, *node, *next;
-    uint8_t *p;
-    uint8_t c;
+    uint8_t *users;
+    uint8_t share;
 
     FIELD(uint32_t, base, 0) = ADDR(Window_Vtable);
     CALL(WindowHandlers_Remove, list, base);
@@ -14,13 +15,13 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
         WIN32(DestroyWindow, FIELD(uint32_t, base, 8));
         FIELD(uint32_t, base, 8) = 0;
     }
-    local_10 = (uint32_t)list;
+    out_next = (uint32_t)list;
     CALL(Lockable_Destruct, (uint8_t *)list + 0xc);
     head = (uint32_t *)list[1];
     node = (uint32_t *)*head;
     while (node != head) {
         next = (uint32_t *)*node;
-        CALL(WindowHandlers_RemoveNode, list, &local_10, node);
+        CALL(WindowHandlers_RemoveNode, list, &out_next, node);
         node = next;
     }
     CALL(Mem_Free, list[1]);
@@ -28,12 +29,12 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     list[2] = 0;
 
     if (FIELD(uint32_t, base, 0x24) != 0) {
-        p = (uint8_t *)FIELD(uint32_t, base, 0x24) - 1;
-        c = *p;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p);
+        users = (uint8_t *)FIELD(uint32_t, base, 0x24) - 1;
+        share = *users;
+        if (share == 0 || share == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *p = (uint8_t)(c - 1);
+            *users = (uint8_t)(share - 1);
         }
     }
     FIELD(uint32_t, base, 0x24) = 0;
@@ -41,12 +42,12 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     FIELD(uint32_t, base, 0x2c) = 0;
 
     if (FIELD(uint32_t, base, 0x14) != 0) {
-        p = (uint8_t *)FIELD(uint32_t, base, 0x14) - 1;
-        c = *p;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p);
+        users = (uint8_t *)FIELD(uint32_t, base, 0x14) - 1;
+        share = *users;
+        if (share == 0 || share == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *p = (uint8_t)(c - 1);
+            *users = (uint8_t)(share - 1);
         }
     }
     FIELD(uint32_t, base, 0x14) = 0;

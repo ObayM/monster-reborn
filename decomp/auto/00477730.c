@@ -1,16 +1,15 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* constructor for a circular-list node: sets the vtable and a value, and links to itself when the flag is nonzero */
-GAME_FN(0x477730, THISCALL, void *, SharedRef_ConstructMouse, (uint32_t *self, uint32_t value, uint32_t flag)) {
-    uint8_t f = (uint8_t)flag;
-    self[1] = value;
-    self[0] = ADDR(MouseRef_Vtable);
-    if (f != 0) {
-        self[3] = (uint32_t)self;
-        self[2] = (uint32_t)self;
-        return self;
+/* constructor for a shared mouse reference: sets the vtable and the object, and links to itself when flag is nonzero */
+GAME_FN(0x477730, THISCALL, void *, SharedRef_ConstructMouse, (SharedRef *self, uint32_t value, uint32_t flag)) {
+    self->obj = (void *)value;
+    self->vtbl = ADDR(MouseRef_Vtable);
+    if ((uint8_t)flag != 0) {
+        self->prev = self;
+        self->next = self;
+    } else {
+        self->prev = NULL;
+        self->next = NULL;
     }
-    self[3] = 0;
-    self[2] = 0;
     return self;
 }

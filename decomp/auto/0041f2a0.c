@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* sets a flag byte on the object and returns 0 */
-GAME_FN(0x41f2a0, THISCALL, uint32_t, CardPicture_MarkDirty, (uint32_t *self)) {
-    *(uint8_t *)((uint8_t *)self + 0x88) = 1;
+/* Flags the picture as needing to be drawn again */
+GAME_FN(0x41f2a0, THISCALL, uint32_t, CardPicture_MarkDirty, (CardPicture *self)) {
+    self->dirty = 1;
     return 0;
 }

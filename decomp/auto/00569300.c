@@ -1,24 +1,21 @@
 #include "../decomp.h"
 
-GAME_FN(0x569300, CDECLCALL, uint32_t, Deck_CountKind, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t a = param_1 & 0x1;
-    uint32_t off = a * 0xd44;
-    uint16_t hdr = *(uint16_t *)(ADDR(Player_HandCount) + off);
+/* how many cards of one kind a player still has in the deck */
+GAME_FN(0x569300, CDECLCALL, uint32_t, Deck_CountKind, (uint32_t player, uint32_t kind)) {
+    uint32_t offset = (player & 1) * 0xd44;
+    /* the word over hand_count: the high byte is the deck's card count */
+    uint16_t header = *(uint16_t *)(ADDR(Player_HandCount) + offset);
     uint32_t count = 0;
-    if ((hdr & 0xff00) != 0) {
-        uint32_t ebx = ADDR(Player_Deck) + off;
+    if ((header & 0xff00) != 0) {
+        uint32_t deck = ADDR(Player_Deck) + offset;
         uint32_t i = 0;
         do {
-            uint32_t idx = (*(uint16_t *)ebx) & 0xfff;
-            uint32_t r = CALL(Card_Kind, idx);
-            if ((uint16_t)r == (uint16_t)param_2) {
+            uint32_t id = *(uint16_t *)deck & 0xfff;
+            if ((uint16_t)CALL(Card_Kind, id) == (uint16_t)kind)
                 count++;
-            }
             i++;
-            ebx += 4;
-            uint32_t limit = (uint32_t)(*(uint16_t *)(ADDR(Player_HandCount) + off)) >> 8;
-            if ((int32_t)i >= (int32_t)limit) break;
-        } while (1);
+            deck += 4;
+        } while ((int32_t)i < (int32_t)(*(uint16_t *)(ADDR(Player_HandCount) + offset) >> 8));
     }
     return count;
 }

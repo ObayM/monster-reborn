@@ -1,6 +1,5 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582250, CDECLCALL, uint32_t, CanUse_DesGardius, (uint8_t *param)) {
-    uint32_t r = CALL(Deck_CountKind, (uint32_t)(param[2] & 1), 0x4ea);
-    return r != 0;
+GAME_FN(0x582250, CDECLCALL, uint32_t, CanUse_DesGardius, (Effect *effect)) {
+    return CALL(Deck_CountKind, effect->player, KIND_THE_MASK_OF_REMNANTS) != 0;
 }

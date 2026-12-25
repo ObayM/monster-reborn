@@ -14,7 +14,7 @@ side() { # PART host|join SEED
 one() { mkdir -p $W/$1; side $1 host $((k * 2)) & side $1 join $((k * 2 + 1)) & wait; cmp -s <(head -$L $W/$1/$S.trace) <(head -$L $D/none_$S.trace) && echo $1; }
 export -f one side
 J=${JOBS:-8}; r=0
-if [ $# -gt 0 ]; then printf '%s\n' "$@"; else grep -rhoE 'GAME_FN\(0x[0-9a-f]+' $ROOT/decomp --include=*.c | cut -dx -f2; fi | sort -u > $W/list
+if [ $# -gt 0 ]; then printf '%s\n' "$@"; else grep -rhoE 'GAME_(FN|DELETE|EMPTY_INIT)\(0x[0-9a-f]+' $ROOT/decomp --include=*.c | cut -dx -f2; fi | sort -u > $W/list
 while [ $(wc -l < $W/list) -gt 1 ]; do
     r=$((r + 1)); n=$(wc -l < $W/list); split -d -a 3 -n l/$((n < J ? n : J)) --additional-suffix=.txt $W/list $W/r${r}_
     good=$(ls $W/r${r}_*.txt | xargs -n1 basename | sed 's/.txt//' | xargs -P $J -I{} bash -c 'one {}'); echo "round $r, $n functions: agrees without" $good

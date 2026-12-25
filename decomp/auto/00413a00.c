@@ -1,13 +1,11 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* destroys each element in range [first,last) with 8-byte stride: if flag byte set and object pointer non-null, calls its vtable[0] with 1 (deleting destructor) */
+/* destroys each OwnedPtr in the range, the deleting destructor of anyone who is there */
 GAME_FN(0x413a00, STDCALL, void, OwnVec_DestroyRange, (char *first, char *last)) {
     while (first != last) {
-        if (*first != 0) {
-            uint32_t *obj = FIELD(uint32_t *, first, 4);
-            if (obj) {
-                CALL_THIS(((uint32_t *)*obj)[0], obj, 1);
-            }
+        OwnedPtr *slot = (OwnedPtr *)first;
+        if (slot->owns && slot->ptr) {
+            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, slot->ptr, 0), 0), slot->ptr, 1);
         }
         first += 8;
     }

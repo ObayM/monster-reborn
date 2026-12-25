@@ -1,16 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582ed0, CDECLCALL, uint32_t, CanUse_VanitysFiend, (uint8_t *param1, uint32_t param2, uint32_t param3)) {
-    uint32_t idx;
-    uint32_t offset;
-    (void)param2;
-    if (param3 != 0) {
+GAME_FN(0x582ed0, CDECLCALL, uint32_t, CanUse_VanitysFiend, (Effect *effect, uint32_t unused, uint32_t trigger)) {
+    if (trigger != 0) {
         return 0;
     }
-    idx = param1[2] & 1;
-    offset = idx * 3396u;
-    if ((&Player_HandCount)[offset] == 0) {
+    if (PLAYER_OF(effect->player)->hand_count == 0) {
         return 0;
     }
-    return (int32_t)CALL(Field_CountActiveBoth, 0x453) <= 0;
+    return (int32_t)CALL(Field_CountActiveBoth, KIND_DARK_MAGICIAN_OF_CHAOS) <= 0;
 }

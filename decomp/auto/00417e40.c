@@ -1,25 +1,14 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtbl;    /* 0x00 */
-    uint32_t *obj;    /* 0x04 */
-    SharedRef *next;  /* 0x08 */
-    SharedRef *prev;  /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0x00 &&
-               offsetof(SharedRef, obj) == 0x04 &&
-               offsetof(SharedRef, next) == 0x08 &&
-               offsetof(SharedRef, prev) == 0x0c, "SharedRef");
-
-/* destructor for a shared-reference node, detaching from its circular list or destroying the shared object */
+/* lets a shared bust-up picture reference go: leaves its ring of users, or destroys the picture when it was the last one */
 GAME_FN(0x417e40, THISCALL, void, SharedRef_DestructBustUpPicture, (SharedRef *self)) {
     self->vtbl = ADDR(BustUpPictureRef_Vtable);
 
     if (self->next != NULL) {
         if (self->next == self) {
             if (self->obj != NULL) {
-                CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
+                uint32_t *obj = (uint32_t *)self->obj;
+                CALL_THIS(*(uint32_t *)*obj, obj, 1);
             }
         } else {
             self->next->prev = self->prev;

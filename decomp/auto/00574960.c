@@ -1,8 +1,6 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-/* posts an event whose id has the 0x8000 high bit set when the first argument is nonzero */
-GAME_FN(0x574960, CDECLCALL, uint32_t, Event_PostFlag, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t id = (p1 != 0) ? 0x804d : 0x4d;
-    uint32_t w = ((p3 & 0xff) << 8) | (p2 & 0xff);
-    return CALL(Event_Post, id, w, 0, 0);
+/* Posts EVENT_SET_LINK for a place; the 0x8000 player bit of the event comes from the first argument. */
+GAME_FN(0x574960, CDECLCALL, uint32_t, Event_PostFlag, (uint32_t player, uint32_t place, uint32_t link_index)) {
+    return CALL(Event_Post, EVENT_OF(player, EVENT_SET_LINK), ((link_index & 0xff) << 8) | (place & 0xff), 0, 0);
 }

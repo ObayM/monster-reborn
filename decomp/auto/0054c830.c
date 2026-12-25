@@ -1,16 +1,15 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
-/* forwards (obj, arg) to the handler at [obj->field0 + 0x1c] with that pointer in ECX, records arg at +0x190 on success */
-GAME_FN(0x54c830, THISCALL, int32_t, Movie_SetVolume, (void *self, uint32_t arg)) {
-    uint32_t obj = FIELD(uint32_t, self, 0x1bc);
-    if (obj == 0) {
+/* sets the movie's volume through its audio interface, and remembers it when that worked */
+GAME_FN(0x54c830, THISCALL, int32_t, Movie_SetVolume, (Movie *self, uint32_t volume)) {
+    uint32_t audio = self->audio;
+    if (audio == 0) {
         return -1;
     }
-    uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)obj, 0);
-    uint32_t fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x1c);
-    int32_t r = (int32_t)CALL_THIS(fn, (void *)(uintptr_t)vtbl, (void *)(uintptr_t)obj, arg);
-    if (r == 0) {
-        FIELD(uint32_t, self, 0x190) = arg;
+    uint32_t vtbl = *(uint32_t *)audio;
+    int32_t result = (int32_t)CALL_THIS(*(uint32_t *)(vtbl + 0x1c), vtbl, audio, volume);
+    if (result == 0) {
+        self->volume = volume;
     }
-    return r;
+    return result;
 }

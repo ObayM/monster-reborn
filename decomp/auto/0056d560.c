@@ -1,23 +1,23 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* what Relinquished holds */
-GAME_FN(0x56d560, CDECLCALL, uint32_t, Place_FindAbsorbed, (uint32_t param1, uint32_t param2)) {
-    uint32_t b = param1 & 1u;
-    uint32_t t = param2 * 0x90u + b * 0xd44u;
-    int32_t count = (int32_t)*(volatile uint16_t *)(t + 0x00a55d7eu);
+/* what Relinquished holds: the spot of the monster behind its LINK_ABSORBED link, 0xffff if there is none */
+GAME_FN(0x56d560, CDECLCALL, uint32_t, Place_FindAbsorbed, (uint32_t player, uint32_t place)) {
+    uint32_t owner = player & 1;
+    uint32_t base = place * 0x90 + owner * 0xd44;
+    int32_t count = (int32_t)*(volatile uint16_t *)(base + 0xa55d7e);
 
     if (count > 0) {
-        uint32_t p = t + ADDR(Place_LinkKind);
+        uint32_t link = base + ADDR(Place_LinkKind);
         int32_t i = 0;
         do {
-            uint8_t flag = *(volatile uint8_t *)p;
-            uint16_t value = *(volatile uint16_t *)(p - 0x40u);
-            if ((flag & 0x0fu) == 5u) {
-                return (t & 0xffff0000u) | (uint32_t)value;
+            uint8_t kind = *(volatile uint8_t *)link;
+            uint16_t from = *(volatile uint16_t *)(link - 0x40);
+            if ((kind & 0xf) == LINK_ABSORBED) {
+                return (base & 0xffff0000) | (uint32_t)from;
             }
             ++i;
-            p += 2u;
+            link += 2;
         } while (i < count);
     }
-    return (t & 0xffff0000u) | 0xffffu;
+    return (base & 0xffff0000) | 0xffff;
 }

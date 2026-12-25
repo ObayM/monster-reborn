@@ -1,16 +1,18 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* sets or clears a bit in a per-slot flag word (slot chosen by bit 15 of DAT_a550a0), then clears bit 14 of DAT_a558ac */
+/* turns one of a player's flag bits on or off as the event asks, and ends the command */
 GAME_FN(0x40b4d0, CDECLCALL, void, Command_ChangePlayerFlag, (void)) {
-    uint32_t idx = (Event_Current & 0xffff) >> 15;
-    uint32_t sh = Event_Arg1;
-    uint32_t *p;
-    idx &= 1;
-    p = (uint32_t *)(ADDR(Player_State) + idx * 0xd44);
+    uint32_t player = (Event_Current & 0xffff) >> 15;
+    uint32_t flag = Event_Arg1;
+    uint32_t *state;
+
+    player &= 1;
+    /* the flag word of the player's own place: Player_State for player 0, 0xd44 bytes on for player 1 */
+    state = (uint32_t *)(ADDR(Player_State) + player * 0xd44);
     if (GAME_VAR(uint16_t, ADDR(Event_Arg2)) != 0) {
-        *p = *p | (1u << (sh & 31));
+        *state = *state | (1u << (flag & 31));
     } else {
-        *p = *p & ~(1u << (sh & 31));
+        *state = *state & ~(1u << (flag & 31));
     }
-    Command_State = Command_State & 0xffffbfff;
+    END_COMMAND();
 }

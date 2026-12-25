@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/transition.h"
 
-/* sets three fields (0x08, 0x0c, 0x10) on the object */
-GAME_FN(0x55c350, THISCALL, void, Slide_SetRange, (int this_, uint32_t a, uint32_t b, uint32_t c)) {
-    *(uint32_t *)(this_ + 0x10) = c;
-    *(uint32_t *)(this_ + 0x08) = a;
-    *(uint32_t *)(this_ + 0x0c) = b;
+/* sets the range the value moves in and how far it goes per frame */
+GAME_FN(0x55c350, THISCALL, void, Slide_SetRange, (Slide *self, uint32_t from, uint32_t to, uint32_t step)) {
+    self->step = step;
+    self->from = from;
+    self->to = to;
 }

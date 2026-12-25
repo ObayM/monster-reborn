@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
-/* invokes the interface at this+0x1bc with a pointer to a self slot and returns the updated value, or -1 */
-GAME_FN(0x54c800, THISCALL, uint32_t, Movie_GetVolume, (uint32_t self)) {
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0);
-    uint32_t obj;
+/* Reads the volume from the audio control, or -1 without one. */
+GAME_FN(0x54c800, THISCALL, uint32_t, Movie_GetVolume, (Movie *self)) {
+    uint32_t *slot = (uint32_t *)guest_frame();
+    *slot = (uint32_t)self; /* the original's push ecx */
 
-    *slot = self;
-    obj = *(uint32_t *)(self + 0x1bc);
-    if (obj == 0) {
-        return 0xffffffffu;
+    uint32_t audio = self->audio;
+    if (audio == 0) {
+        return 0xffffffff;
     }
-    CALL_STD(*(uint32_t *)(*(uint32_t *)obj + 0x20), obj, (uint32_t)slot);
+
+    CALL_STD(*(uint32_t *)(*(uint32_t *)audio + 0x20), audio, (uint32_t)slot);
     return *slot;
 }

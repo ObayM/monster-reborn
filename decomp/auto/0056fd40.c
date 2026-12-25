@@ -1,147 +1,144 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* The attack and defense bonus the equip card gives the monster it's on, if that monster matches */
 GAME_FN(0x56fd40, CDECLCALL, uint32_t, Equip_AddBonus,
-        (uint8_t *card, uint32_t cardIndex, uint32_t *outA, uint32_t *outB))
+        (uint8_t *monster, uint32_t equipIndex, uint32_t *outAttack, uint32_t *outDefense))
 {
-    uint32_t d1 = 0;
-    uint32_t d2 = 0;
-    uint32_t id = CALL(Card_Kind, cardIndex) & 0xffffu;
+    uint32_t attackBonus = 0;
+    uint32_t defenseBonus = 0;
+    uint32_t kind = CALL(Card_Kind, equipIndex) & 0xffff;
 
-    switch (id) {
-    case 0x12c:
-        if (card[2] == 0x0f) { d1 = 300; d2 = 300; }
+    switch (kind) {
+    case KIND_LEGENDARY_SWORD:
+        if (monster[2] == KIND_TIME_WIZARD) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x12d:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x200) { d1 = 400; d2 = (uint32_t)-200; }
+    case KIND_SWORD_OF_DARK_DESTRUCTION:
+        if (monster[3] == 2) { attackBonus = 400; defenseBonus = (uint32_t)-200; }
         break;
-    case 0x12e:
-        if (card[2] == 0x03) { d1 = 300; d2 = 300; }
+    case KIND_DARK_ENERGY:
+        if (monster[2] == KIND_BABY_DRAGON) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x12f:
-        d1 = 1000;
+    case KIND_AXE_OF_DESPAIR:
+        attackBonus = 1000;
         break;
-    case 0x130:
-        if (card[2] == 0x0a) { d1 = 300; d2 = 300; }
+    case KIND_LASER_CANNON_ARMOR:
+        if (monster[2] == KIND_SWORD_ARM_OF_DRAGON) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x131:
-        if (card[2] == 0x0a) d1 = 700;
+    case KIND_INSECT_ARMOR_WITH_LASER_CANNON:
+        if (monster[2] == KIND_SWORD_ARM_OF_DRAGON) attackBonus = 700;
         break;
-    case 0x132:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x100) { d1 = 400; d2 = (uint32_t)-200; }
+    case KIND_ELFS_LIGHT:
+        if (monster[3] == 1) { attackBonus = 400; defenseBonus = (uint32_t)-200; }
         break;
-    case 0x133:
-        if (card[2] == 0x0b) { d1 = 300; d2 = 300; }
+    case KIND_BEAST_FANGS:
+        if (monster[2] == KIND_AMAZONESS_PALADIN) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x134:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x300) { d1 = 400; d2 = (uint32_t)-200; }
+    case KIND_STEEL_SHELL:
+        if (monster[3] == 3) { attackBonus = 400; defenseBonus = (uint32_t)-200; }
         break;
-    case 0x135:
-        if (card[2] == 0x0d) { d1 = 300; d2 = 300; }
+    case KIND_VILE_GERMS:
+        if (monster[2] == KIND_CYBER_DINOSAUR) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x136:
-        d1 = 500;
+    case KIND_BLACK_PENDANT:
+        attackBonus = 500;
         break;
-    case 0x137:
-        if (card[2] == 0x11) { d1 = 300; d2 = 300; }
+    case KIND_SILVER_BOW_AND_ARROW:
+        if (monster[2] == KIND_LEFT_LEG_OF_THE_FORBIDDEN_ONE) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x138:
-        d2 = 800;
+    case KIND_HORN_OF_LIGHT:
+        defenseBonus = 800;
         break;
-    case 0x139:
-        d1 = 700;
-        d2 = d1;
+    case KIND_HORN_OF_THE_UNICORN:
+        attackBonus = 700;
+        defenseBonus = 700;
         break;
-    case 0x13a:
-        if (card[2] == 0x01) { d1 = 300; d2 = 300; }
+    case KIND_DRAGON_TREASURE:
+        if (monster[2] == KIND_MYSTICAL_ELF) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x13b:
-        if (card[2] == 0x13) { d1 = 300; d2 = 300; }
+    case KIND_ELECTRO_WHIP:
+        if (monster[2] == KIND_LEFT_ARM_OF_THE_FORBIDDEN_ONE) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x13c:
-        if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x3d) {
-            d1 = 500;
-        } else if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x3e) {
-            d1 = 500;
-        } else if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x4e1) {
-            d1 = 500;
-        }
+    case KIND_CYBER_SHIELD:
+        if ((CALL(Card_Kind, *(uint16_t *)monster) & 0xffff) == KIND_HARPIE_LADY) attackBonus = 500;
+        else if ((CALL(Card_Kind, *(uint16_t *)monster) & 0xffff) == KIND_HARPIE_LADY_SISTERS) attackBonus = 500;
+        else if ((CALL(Card_Kind, *(uint16_t *)monster) & 0xffff) == KIND_CYBER_HARPIE_LADY) attackBonus = 500;
         break;
-    case 0x13e:
-        if (card[2] == 0x0c) { d1 = 300; d2 = 300; }
+    case KIND_MYSTICAL_MOON:
+        if (monster[2] == KIND_TYHONE) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x140:
-        d1 = 700;
+    case KIND_MALEVOLENT_NUZZLER:
+        attackBonus = 700;
         break;
-    case 0x141:
-        if (card[2] == 0x02) { d1 = 300; d2 = 300; }
+    case KIND_VIOLET_CRYSTAL:
+        if (monster[2] == KIND_HITOTSU_ME_GIANT) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x142:
-        if (card[2] == 0x12) { d1 = 300; d2 = 300; }
+    case KIND_BOOK_OF_SECRET_ARTS:
+        if (monster[2] == KIND_RIGHT_ARM_OF_THE_FORBIDDEN_ONE) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x143:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x500) { d1 = 400; d2 = (uint32_t)-200; }
+    case KIND_INVIGORATION:
+        if (monster[3] == 5) { attackBonus = 400; defenseBonus = (uint32_t)-200; }
         break;
-    case 0x144:
-        if (card[2] == 0x07) { d1 = 300; d2 = 300; }
+    case KIND_MACHINE_CONVERSION_FACTORY:
+        if (monster[2] == KIND_NANOBREAKER) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x145:
-        if (card[2] == 0x09) { d1 = 300; d2 = 300; }
+    case KIND_RAISE_BODY_HEAT:
+        if (monster[2] == KIND_BLACKLAND_FIRE_DRAGON) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x146:
-        if (card[2] == 0x10) { d1 = 300; d2 = 300; }
+    case KIND_FOLLOW_WIND:
+        if (monster[2] == KIND_RIGHT_LEG_OF_THE_FORBIDDEN_ONE) { attackBonus = 300; defenseBonus = 300; }
         break;
-    case 0x147:
-        if (card[2] == 0x0e) { d1 = 300; d2 = 300; }
+    case KIND_POWER_OF_KAISHIN:
+        if (monster[2] == KIND_FLAME_SWORDSMAN) { attackBonus = 300; defenseBonus = 300; }
         break;
 
-    case 0x28a:
-        d1 = 500;
+    case KIND_KUNAI_WITH_CHAIN:
+        attackBonus = 500;
         break;
-    case 0x28d:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x400) d1 = 700;
+    case KIND_SALAMANDRA:
+        if (monster[3] == 4) attackBonus = 700;
         break;
-    case 0x291:
-        d1 = 300;
-        d2 = 300;
+    case KIND_METALMORPH:
+        attackBonus = 300;
+        defenseBonus = 300;
         break;
-    case 0x29b:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x100) d1 = 700;
+    case KIND_BRIGHT_CASTLE:
+        if (monster[3] == 1) attackBonus = 700;
         break;
-    case 0x3f4:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x400) { d1 = 400; d2 = (uint32_t)-200; }
+    case KIND_BURNING_SPEAR:
+        if (monster[3] == 4) { attackBonus = 400; defenseBonus = (uint32_t)-200; }
         break;
-    case 0x3f5:
-        if ((*(uint16_t *)(card + 2) & 0xff00) == 0x600) { d1 = 400; d2 = (uint32_t)-200; }
+    case KIND_GUST_FAN:
+        if (monster[3] == 6) { attackBonus = 400; defenseBonus = (uint32_t)-200; }
         break;
-    case 0x412:
-        d1 = 500;
-        d2 = 500;
+    case KIND_SWORD_OF_DEEP_SEATED:
+        attackBonus = 500;
+        defenseBonus = 500;
         break;
-    case 0x422:
-        d1 = (uint32_t)-500;
-        d2 = d1;
+    case KIND_RING_OF_MAGNETISM:
+        attackBonus = (uint32_t)-500;
+        defenseBonus = (uint32_t)-500;
         break;
-    case 0x49e:
-        if (card[2] == 0x0f) d1 = 700;
+    case KIND_SWORD_OF_DRAGONS_SOUL:
+        if (monster[2] == KIND_TIME_WIZARD) attackBonus = 700;
         break;
-    case 0x4da:
-        d1 = (uint32_t)-500;
+    case KIND_BEAST_OF_GILFER:
+        attackBonus = (uint32_t)-500;
         break;
-    case 0x58c:
-        d1 = 1000;
-        d2 = (uint32_t)-1000;
+    case KIND_MASK_OF_BRUTALITY:
+        attackBonus = 1000;
+        defenseBonus = (uint32_t)-1000;
         break;
-    case 0x58e:
-        if (card[2] == 0x0f) d1 = 800;
+    case KIND_LIGHTNING_BLADE:
+        if (monster[2] == KIND_TIME_WIZARD) attackBonus = 800;
         break;
     case 0x604:
-        if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x53b) d1 = 300;
+        if ((CALL(Card_Kind, *(uint16_t *)monster) & 0xffff) == KIND_GRADIUS) attackBonus = 300;
         break;
     default:
         break;
     }
 
-    *outA = *outA + d1;
-    *outB = *outB + d2;
-    return (uint32_t)outB;
+    *outAttack = *outAttack + attackBonus;
+    *outDefense = *outDefense + defenseBonus;
+    return (uint32_t)outDefense;
 }

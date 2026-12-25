@@ -1,135 +1,134 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* One place of the table, the way the card code looks at it. It is the same memory as Place */
 typedef struct CardSlot {
-    uint32_t data;           /* 0x00: low 12 bits = card id, bit 12, bits 24..30 */
+    uint32_t word;           /* 0x00  Card: low 12 bits the id, bit 12 the owner, 24 to 30 which copy */
     uint8_t  pad04[2];       /* 0x04 */
-    uint8_t  flags;          /* 0x06: bit 1 */
+    uint8_t  flags;          /* 0x06  bit 1: face up */
     uint8_t  pad07[3];       /* 0x07 */
-    uint16_t count;          /* 0x0a: number of entries */
-    uint8_t  entries[0x80];  /* 0x0c: word entries at 0x0c, flag bytes at 0x4c, stride 2 */
-    uint32_t extra;          /* 0x8c */
+    uint16_t link_count;     /* 0x0a  effects of other cards on this one */
+    uint8_t  links[0x80];    /* 0x0c  where the card behind each lies: words at 0x0c, kind bytes at 0x4c, stride 2 */
+    uint32_t state;          /* 0x8c  bit 1: its effect is on the chain, bit 5: negated */
 } CardSlot;
 
-_Static_assert(offsetof(CardSlot, data) == 0x00, "data");
+_Static_assert(offsetof(CardSlot, word) == 0x00, "word");
 _Static_assert(offsetof(CardSlot, flags) == 0x06, "flags");
-_Static_assert(offsetof(CardSlot, count) == 0x0a, "count");
-_Static_assert(offsetof(CardSlot, entries) == 0x0c, "entries");
-_Static_assert(offsetof(CardSlot, extra) == 0x8c, "extra");
+_Static_assert(offsetof(CardSlot, link_count) == 0x0a, "link_count");
+_Static_assert(offsetof(CardSlot, links) == 0x0c, "links");
+_Static_assert(offsetof(CardSlot, state) == 0x8c, "state");
 _Static_assert(sizeof(CardSlot) == 0x90, "size");
 
-static CardSlot *cslot_at(uint32_t side, uint32_t idx) {
+static CardSlot *slot_at(uint32_t player, uint32_t place) {
     CardSlot *base = &GAME_VAR(CardSlot, ADDR(Place_Card));
-    return (CardSlot *)((uint8_t *)base + (side & 1u) * 0xd44u + idx * 0x90u);
+    return (CardSlot *)((uint8_t *)base + (player & 1u) * 0xd44u + place * 0x90u);
 }
 
-static int cslot_bitcond(CardSlot *s) {
-    uint32_t f = s->flags;
-    uint32_t e = s->extra;
-    return (int)(((f >> 1) & ~(e >> 5) & ~(e >> 1)) & 1u);
+/* face up, not negated, its effect not already on the chain */
+static int slot_is_live(CardSlot *slot) {
+    uint32_t flags = slot->flags;
+    uint32_t state = slot->state;
+    return (int)(((flags >> 1) & ~(state >> 5) & ~(state >> 1)) & 1u);
 }
 
 /* also marks what goes together with it, like the letters of Destiny Board */
 GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
+        (uint32_t player, uint32_t place, uint32_t indirect, uint32_t cause))
 {
-    uint32_t uVar7 = CALL(Card_IdAt, param_1, param_2, 0);
-    uint16_t sVar4 = (uint16_t)CALL(Card_Type, param_4);
-    if (sVar4 == 0x16 && CALL(Monster_IgnoresSpells, param_1, param_2) != 0)
+    uint32_t self_card = CALL(Card_IdAt, player, place, 0);
+    uint16_t cause_type = (uint16_t)CALL(Card_Type, cause);
+    if (cause_type == TYPE_SPELL && CALL(Monster_IgnoresSpells, player, place) != 0)
         return;
-    if ((uint16_t)uVar7 == 0)
+    if ((uint16_t)self_card == 0)
         return;
 
-    uint32_t shifted = param_1 << 4;
-    uint32_t bit = 1u << ((shifted + param_2) & 31u);
-    uint32_t cur = Place_Leaving;
-    if (cur & bit)
+    uint32_t player_shifted = player << 4;
+    uint32_t leaving_bit = 1u << ((player_shifted + place) & 31u);
+    uint32_t leaving = Place_Leaving;
+    if (leaving & leaving_bit)
         return;
-    Place_Leaving = cur | bit;
+    Place_Leaving = leaving | leaving_bit;
 
-    uint16_t uVar5 = (uint16_t)CALL(Card_Kind, uVar7);
+    uint16_t kind = (uint16_t)CALL(Card_Kind, self_card);
 
-    if (uVar5 > 0x488) {
-        if (uVar5 == 0x5f8 || (uVar5 > 0x604 && uVar5 <= 0x608)) {
-            if ((int32_t)param_2 >= 5) {
-                CardSlot *own = cslot_at(param_1, param_2);
-                if ((own->flags & 2) != 0 &&
-                    CALL(Field_CountActive, param_1, 0x5f8) != 0) {
-                    for (uint32_t j = 5; j < 10; j++) {
-                        CardSlot *s;
-                        uint16_t id;
-                        if (j == param_2)
+    if (kind > KIND_PREMATURE_BURIAL) {
+        /* Destiny Board and its Spirit Messages stand and fall together */
+        if (kind == KIND_DESTINY_BOARD || (kind > KIND_CYCLON_LASER && kind <= KIND_SPIRIT_MESSAGE_L)) {
+            if ((int32_t)place >= PLACE_SPELL) {
+                CardSlot *self = slot_at(player, place);
+                if ((self->flags & 2) != 0 &&
+                    CALL(Field_CountActive, player, KIND_DESTINY_BOARD) != 0) {
+                    for (uint32_t spot = PLACE_SPELL; spot < PLACE_FIELD; spot++) {
+                        if (spot == place)
                             continue;
-                        s = cslot_at(param_1, j);
-                        if ((s->data & 0xfff) == 0)
+                        CardSlot *other = slot_at(player, spot);
+                        if ((other->word & 0xfff) == 0)
                             continue;
-                        if ((s->flags & 2) == 0)
+                        if ((other->flags & 2) == 0)
                             continue;
-                        id = (uint16_t)CALL(Card_Kind, s->data & 0xfff);
-                        if (!(id == 0x5f8 || (id > 0x604 && id <= 0x608)))
+                        uint16_t other_kind = (uint16_t)CALL(Card_Kind, other->word & 0xfff);
+                        if (!(other_kind == KIND_DESTINY_BOARD ||
+                              (other_kind > KIND_CYCLON_LASER && other_kind <= KIND_SPIRIT_MESSAGE_L)))
                             continue;
-                        {
-                            uint32_t v = (uint16_t)CALL(Card_FromKind, 0x5f8);
-                            CALL(Place_MarkLeaving, param_1, j, 1, v);
-                        }
+                        uint32_t board = (uint16_t)CALL(Card_FromKind, KIND_DESTINY_BOARD);
+                        CALL(Place_MarkLeaving, player, spot, 1, board);
                     }
                 }
             }
         }
-    } else if (uVar5 == 0x488) {
-        if (param_3 != 0) {
-            CardSlot *own = cslot_at(param_1, param_2);
-            if (cslot_bitcond(own)) {
-                uint16_t r = (uint16_t)CALL(Place_FindEquipped, param_1, param_2);
-                if (r != 0xffff) {
-                    uint32_t lo = r & 0xff;
-                    uint32_t hi = (r >> 8) & 0xff;
-                    CardSlot *t = cslot_at(lo, hi);
-                    if ((t->data & 0xfff) != 0 && (t->flags & 2) != 0)
-                        CALL(Place_MarkLeaving, lo, hi, 1, uVar7 & 0xffff);
+    } else if (kind == KIND_PREMATURE_BURIAL) {
+        if (indirect != 0) {
+            CardSlot *self = slot_at(player, place);
+            if (slot_is_live(self)) {
+                uint16_t equipped = (uint16_t)CALL(Place_FindEquipped, player, place);
+                if (equipped != 0xffff) {
+                    uint32_t target_player = equipped & 0xff;
+                    uint32_t target_place = (equipped >> 8) & 0xff;
+                    CardSlot *target = slot_at(target_player, target_place);
+                    if ((target->word & 0xfff) != 0 && (target->flags & 2) != 0)
+                        CALL(Place_MarkLeaving, target_player, target_place, 1, self_card & 0xffff);
                 }
             }
         }
-    } else if (uVar5 == 0x3ba) {
-        if (param_3 != 0) {
+    } else if (kind == KIND_TOON_WORLD) {
+        if (indirect != 0) {
             for (uint32_t side = 0; side < 2; side++) {
-                for (uint32_t j = 0; j < 5; j++) {
-                    CardSlot *s = cslot_at(side, j);
-                    if ((s->flags & 2) != 0 &&
-                        CALL(Card_IsToon, s->data & 0xfff) != 0) {
-                        uint32_t d = s->data;
-                        uint32_t a2 = ((d >> 0xc) & 1) + ((d >> 0x18) & 0x7f) * 2;
-                        if (CALL(Card_IsProhibited, d & 0xfff, a2) == 0)
-                            CALL(Place_MarkLeaving, side, j, 1, uVar7 & 0xffff);
+                for (uint32_t spot = PLACE_MONSTER; spot < PLACE_SPELL; spot++) {
+                    CardSlot *toon = slot_at(side, spot);
+                    if ((toon->flags & 2) != 0 &&
+                        CALL(Card_IsToon, toon->word & 0xfff) != 0) {
+                        uint32_t toon_card = toon->word;
+                        uint32_t toon_serial = ((toon_card >> 0xc) & 1) + ((toon_card >> 0x18) & 0x7f) * 2;
+                        if (CALL(Card_IsProhibited, toon_card & 0xfff, toon_serial) == 0)
+                            CALL(Place_MarkLeaving, side, spot, 1, self_card & 0xffff);
                     }
                 }
             }
         }
-    } else if (uVar5 == 0x447) {
-        CardSlot *own = cslot_at(param_1, param_2);
-        if (cslot_bitcond(own)) {
-            uint16_t r = (uint16_t)CALL(Place_FindEquipped, param_1, param_2);
-            if (r != 0xffff)
-                CALL(Place_MarkLeaving, r & 0xff, (r >> 8) & 0xff, 1, uVar7 & 0xffff);
+    } else if (kind == KIND_CALL_OF_THE_HAUNTED) {
+        CardSlot *self = slot_at(player, place);
+        if (slot_is_live(self)) {
+            uint16_t equipped = (uint16_t)CALL(Place_FindEquipped, player, place);
+            if (equipped != 0xffff)
+                CALL(Place_MarkLeaving, equipped & 0xff, (equipped >> 8) & 0xff, 1, self_card & 0xffff);
         }
     }
 
-    if (param_2 == 10) {
-        CardSlot *s10 = cslot_at(param_1, 10);
-        if ((s10->flags & 2) != 0) {
-            uint32_t side2 = (~param_1) & 1u;
-            CardSlot *s10b = cslot_at(side2, 10);
-            if ((s10b->data & 0xfff) == 0 ||
-                (s10b->flags & 2) == 0 ||
-                (Place_Leaving &
-                 (1u << ((0x1a - shifted) & 31u))) != 0) {
-                if ((uint16_t)CALL(Card_Kind, uVar7) == 0x14d) {
-                    for (uint32_t s = 0; s < 2; s++) {
-                        for (uint32_t j = 5; j <= 10; j++) {
-                            CardSlot *e = cslot_at(s, j);
-                            if ((uint16_t)CALL(Card_Kind, e->data & 0xfff) == 0x58f &&
-                                (e->flags & 2) != 0 &&
-                                (((uint8_t *)e)[0x8c] & 0x20) == 0) {
-                                CALL(Place_MarkLeaving, s, j, 1, uVar7 & 0xffff);
+    if (place == PLACE_FIELD) {
+        CardSlot *field = slot_at(player, PLACE_FIELD);
+        if ((field->flags & 2) != 0) {
+            uint32_t opponent = (~player) & 1u;
+            CardSlot *opponents_field = slot_at(opponent, PLACE_FIELD);
+            if ((opponents_field->word & 0xfff) == 0 || (opponents_field->flags & 2) == 0 ||
+                (Place_Leaving & (1u << ((0x1a - player_shifted) & 31u))) != 0) {
+                /* Umi gone: Tornado Wall goes with it */
+                if ((uint16_t)CALL(Card_Kind, self_card) == KIND_UMI) {
+                    for (uint32_t side = 0; side < 2; side++) {
+                        for (uint32_t spot = PLACE_SPELL; spot <= PLACE_FIELD; spot++) {
+                            CardSlot *wall = slot_at(side, spot);
+                            if ((uint16_t)CALL(Card_Kind, wall->word & 0xfff) == KIND_TORNADO_WALL &&
+                                (wall->flags & 2) != 0 &&
+                                (((uint8_t *)wall)[0x8c] & 0x20) == 0) {
+                                CALL(Place_MarkLeaving, side, spot, 1, self_card & 0xffff);
                             }
                         }
                     }
@@ -139,34 +138,34 @@ GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
     }
 
     {
-        uint32_t side = param_1 & 1u;
-        CardSlot *own = cslot_at(side, param_2);
-        if (own->count != 0) {
-            uint8_t *p = (uint8_t *)own;
-            uint32_t i = 0;
+        uint32_t side = player & 1u;
+        CardSlot *self = slot_at(side, place);
+        if (self->link_count != 0) {
+            uint8_t *slot_bytes = (uint8_t *)self;
+            uint32_t link = 0;
             do {
-                uint16_t w = *(uint16_t *)(p + 0x0c + 2 * i);
-                uint8_t fl = p[0x4c + 2 * i];
-                uint32_t lo = w & 0xff;
-                uint32_t hi = (w >> 8) & 0xff;
-                uint32_t kind = fl & 0xf;
-                if (kind == 1 || kind == 4 || kind == 5) {
-                    CardSlot *t = cslot_at(lo, hi);
-                    if ((t->data & 0xfff) != 0)
-                        CALL(Place_MarkLeaving, lo, hi, 1, 0);
-                } else if (kind == 2 || kind == 6 || kind == 7) {
-                    CardSlot *t = cslot_at(lo, hi);
-                    uint16_t id = (uint16_t)CALL(Card_Kind, t->data & 0xfff);
-                    if (id == 0x4dc || id == 0x589) {
-                        if ((((uint8_t *)t)[0x8c] & 0x20) == 0)
-                            CALL(Place_MarkLeaving, lo, hi, 1, 0);
-                    } else if (id == 0x15c || id == 0x447) {
-                        if ((((uint8_t *)t)[0x8c] & 0x20) == 0 && param_3 != 0)
-                            CALL(Place_MarkLeaving, lo, hi, 1, 0);
+                uint16_t from = *(uint16_t *)(slot_bytes + 0x0c + 2 * link);
+                uint8_t link_flags = slot_bytes[0x4c + 2 * link];
+                uint32_t from_player = from & 0xff;
+                uint32_t from_place = (from >> 8) & 0xff;
+                uint32_t type = link_flags & 0xf;
+                if (type == LINK_EQUIP || type == LINK_EQUIP_MARK || type == LINK_ABSORBED) {
+                    CardSlot *behind = slot_at(from_player, from_place);
+                    if ((behind->word & 0xfff) != 0)
+                        CALL(Place_MarkLeaving, from_player, from_place, 1, 0);
+                } else if (type == LINK_TARGET || type == LINK_WHILE_OUT || type == 7) {
+                    CardSlot *behind = slot_at(from_player, from_place);
+                    uint16_t behind_kind = (uint16_t)CALL(Card_Kind, behind->word & 0xfff);
+                    if (behind_kind == KIND_SHADOW_SPELL || behind_kind == KIND_MASK_OF_DISPEL) {
+                        if ((((uint8_t *)behind)[0x8c] & 0x20) == 0)
+                            CALL(Place_MarkLeaving, from_player, from_place, 1, 0);
+                    } else if (behind_kind == KIND_SPELLBINDING_CIRCLE || behind_kind == KIND_CALL_OF_THE_HAUNTED) {
+                        if ((((uint8_t *)behind)[0x8c] & 0x20) == 0 && indirect != 0)
+                            CALL(Place_MarkLeaving, from_player, from_place, 1, 0);
                     }
                 }
-                i++;
-            } while (i < (uint32_t)own->count);
+                link++;
+            } while (link < (uint32_t)self->link_count);
         }
     }
 }

@@ -1,33 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 GAME_FN(0x56c720, CDECLCALL, uint32_t, Grave_RemoveAt, (uint32_t selector, int32_t index)) {
-    uint32_t sel = selector & 1u;
-    uint16_t *countp = &Player_GraveCount + sel * 0x6a2u;
-    uint32_t count = (uint32_t)*countp;
-
-    if (index >= (int32_t)(count & 0xffu)) {
+    Player *player = PLAYER_OF(selector);
+    uint16_t counts = *(uint16_t *)&player->grave_count;
+    if (index >= (int32_t)player->grave_count)
         return 0;
-    }
 
-    uint32_t updated = ((((count - 1u) ^ count) & 0xffu) ^ count) & 0xffffu;
-    *countp = (uint16_t)updated;
-
-    if (index >= (int32_t)(updated & 0xffu)) {
+    /* the byte above the count belongs to the next field and goes back unchanged */
+    uint16_t remaining = (uint16_t)((counts & 0xff00) | ((counts - 1) & 0xff));
+    *(uint16_t *)&player->grave_count = remaining;
+    if (index >= (int32_t)(remaining & 0xff))
         return 1;
-    }
 
-    int32_t i = index;
-    uint32_t addr = ADDR(Player_Grave) + ((uint32_t)i + 849u * sel) * 4u;
-
-    do {
-        CALL(Card_Copy, (uint32_t *)addr, (uint32_t *)(addr + 4u));
-        uint32_t new_count = (uint32_t)(*countp & 0xffu);
-        i++;
-        addr += 4u;
-        if (i >= (int32_t)new_count) {
-            break;
-        }
-    } while (1);
-
+    /* close the gap; the count is read again after every copy */
+    for (int32_t i = index; i < (int32_t)player->grave_count; i++)
+        CALL(Card_Copy, &player->grave[i], &player->grave[i + 1]);
     return 1;
 }

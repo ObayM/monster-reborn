@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
 typedef struct LocalRect LocalRect;
 struct LocalRect {
@@ -10,76 +10,65 @@ struct LocalRect {
 _Static_assert(offsetof(LocalRect, left) == 0 && offsetof(LocalRect, top) == 4 &&
                offsetof(LocalRect, right) == 8 && offsetof(LocalRect, bottom) == 0xc, "LocalRect");
 
-/* initializes the scene/viewport, validates its dimensions, and updates the render targets */
-GAME_FN(0x54c0a0, THISCALL, uint32_t, Movie_CreateFrame, (uint8_t *self))
+/* creates the frame the movie is drawn into, sized to the video stream's format */
+GAME_FN(0x54c0a0, THISCALL, uint32_t, Movie_CreateFrame, (Movie *self))
 {
-    uint32_t objA_addr = FIELD(uint32_t, self, 0x1b0);
-    uint8_t *objA = (uint8_t *)objA_addr;
-    uint32_t vtA = FIELD(uint32_t, objA, 0x00);
-    uint32_t fnA = FIELD(uint32_t, (uint8_t *)vtA, 0x00);
-    CALL_STD(fnA, objA_addr, 0x5dea90, (uint32_t)(self + 0x1b4));
+    uint32_t video = self->video;
+    uint32_t video_vtbl = FIELD(uint32_t, video, 0);
+    CALL_STD(FIELD(uint32_t, video_vtbl, 0), video, 0x5dea90, &self->ddraw_video);
 
-    uint32_t local[27];
-    volatile uint32_t *zp = (volatile uint32_t *)local;
-    int32_t i;
-    for (i = 0; i < 27; ++i) {
-        zp[i] = 0;
+    /* a format description, its size goes first */
+    uint32_t desc[27];
+    volatile uint32_t *word = (volatile uint32_t *)desc;
+    for (int32_t i = 0; i < 27; ++i) {
+        word[i] = 0;
     }
-    zp[0] = 0x6c;
+    word[0] = 0x6c;
 
-    uint32_t objB_addr = FIELD(uint32_t, self, 0x1b4);
-    uint8_t *objB = (uint8_t *)objB_addr;
-    uint32_t vtB = FIELD(uint32_t, objB, 0x00);
-    uint32_t fnB = FIELD(uint32_t, (uint8_t *)vtB, 0x24);
-    CALL_STD(fnB, objB_addr, (uint32_t)local, 0, 0, 0);
+    uint32_t format_obj = self->ddraw_video;
+    uint32_t format_vtbl = FIELD(uint32_t, format_obj, 0);
+    CALL_STD(FIELD(uint32_t, format_vtbl, 0x24), format_obj, desc, 0, 0, 0);
 
-    uint32_t val_ecx = zp[2];
-    uint32_t val_eax = zp[3];
-    FIELD(uint32_t, self, 0x17c) = val_eax;
-    FIELD(uint32_t, self, 0x180) = val_ecx;
+    uint32_t height = word[2];
+    uint32_t width = word[3];
+    self->frame_width = width;
+    self->frame_height = height;
 
     volatile LocalRect rect;
-    WIN32(SetRect, (uint32_t)&rect, 0, 0, val_eax, val_ecx);
+    WIN32(SetRect, &rect, 0, 0, width, height);
 
-    CALL(Surface_SetSystemMemory, (uint32_t)(self + 0x14), 1);
+    CALL(Surface_SetSystemMemory, &self->frame, 1);
 
-    int32_t w = (int32_t)((uint32_t)rect.right - (uint32_t)rect.left);
-    if (w > 0) {
-        int32_t h = (int32_t)((uint32_t)rect.bottom - (uint32_t)rect.top);
-        if (h > 0) {
-            uint8_t *sub14 = self + 0x14;
-            uint32_t vt14 = FIELD(uint32_t, sub14, 0x00);
-            uint32_t fn14 = FIELD(uint32_t, (uint8_t *)vt14, 0x68);
-            CALL_THIS(fn14, (uint32_t)sub14, FIELD(uint32_t, self, 0x17c),
-                      FIELD(uint32_t, self, 0x180), 0);
+    int32_t width_px = (int32_t)((uint32_t)rect.right - (uint32_t)rect.left);
+    if (width_px > 0) {
+        int32_t height_px = (int32_t)((uint32_t)rect.bottom - (uint32_t)rect.top);
+        if (height_px > 0) {
+            Surface *frame = &self->frame;
+            CALL_THIS(FIELD(uint32_t, frame->vtbl, 0x68), frame,
+                      self->frame_width, self->frame_height, 0);
 
-            uint32_t objOld_addr = FIELD(uint32_t, self, 0x1b4);
-            uint8_t *objOld = (uint8_t *)objOld_addr;
-            uint32_t savedVt = FIELD(uint32_t, objOld, 0x00);
+            uint32_t ddraw_video = self->ddraw_video;
+            uint32_t ddraw_vtbl = FIELD(uint32_t, ddraw_video, 0);
 
-            uint32_t r4ac = CALL(Surface_GetDirectDraw, (uint32_t)sub14);
+            uint32_t ddraw = CALL(Surface_GetDirectDraw, frame);
 
-            uint32_t objNew_addr = FIELD(uint32_t, self, 0x1b4);
-            uint32_t fnOuter = FIELD(uint32_t, (uint8_t *)savedVt, 0x34);
-            CALL_STD(fnOuter, objNew_addr, r4ac, (uint32_t)&rect, 1,
-                     (uint32_t)(self + 0x1b8));
+            ddraw_video = self->ddraw_video;
+            CALL_STD(FIELD(uint32_t, ddraw_vtbl, 0x34), ddraw_video, ddraw, &rect, 1, &self->sample);
 
             CALL(Canvas_SetUseDib, FIELD(uint32_t, self, 0x11c), 1);
 
-            uint8_t *sub114 = self + 0x114;
-            uint32_t a2 = FIELD(uint32_t, self, 0x180);
-            uint32_t vt114 = FIELD(uint32_t, sub114, 0x00);
-            uint32_t a1 = FIELD(uint32_t, self, 0x17c);
-            uint32_t fn114 = FIELD(uint32_t, (uint8_t *)vt114, 0x68);
-            CALL_THIS(fn114, (uint32_t)sub114, a1, a2, 0);
+            uint32_t frame_height = self->frame_height;
+            uint32_t ref_vtbl = FIELD(uint32_t, self->unknown_114, 0);
+            uint32_t frame_width = self->frame_width;
+            CALL_THIS(FIELD(uint32_t, ref_vtbl, 0x68), self->unknown_114, frame_width, frame_height, 0);
 
-            FIELD(uint8_t, self, 0x120) = 1;
-            FIELD(uint8_t, self, 0x194) = 1;
+            self->active = 1;
+            self->ready = 1;
             return 0;
         }
     }
 
-    FIELD(uint8_t, self, 0x194) = 0;
-    FIELD(uint8_t, self, 0x120) = 0;
+    self->ready = 0;
+    self->active = 0;
     return 0;
 }

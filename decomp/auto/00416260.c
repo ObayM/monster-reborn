@@ -1,12 +1,14 @@
 #include "../pictures.h"
 
 /* draws the start of a duel: the character slides in over the picture of the table, then the lamp above and the name in a corner */
-#define OFFSET(i) FIELD(int, FIELD(uint32_t, self, 0x24), (i) * 8 + 4)   /* 1000 times how far across, plus how far down */
+/* the layout's position of picture i: 1000 times how far across, plus how far down */
+#define OFFSET(i) FIELD(int, FIELD(uint32_t, self, 0x24), (i) * 8 + 4)
 GAME_FN(0x416260, THISCALL, void, BustUpResult_Draw, (uint8_t *self, uint32_t dst))
 {
     uint32_t table = whole_screen(GAME_VAR(uint8_t *, ADDR(Game_Instance)) + 0x38c + 0x24);
     uint8_t *list = self + 0x1c;
     int time = FIELD(int, self, 0x10), i, w, h;
+
     DRAW_PART(dst, table, 0, 0, 0, 0);
     if (FIELD(int, self, 0x10) >= 0x40) {
         int to = OFFSET(3), x, y = to % 1000;
@@ -34,6 +36,7 @@ GAME_FN(0x416260, THISCALL, void, BustUpResult_Draw, (uint8_t *self, uint32_t ds
             }
         }
     }
+
     if (FIELD(int, self, 0x10) > 0x60) {
         int x, y;
         i = 2;
@@ -53,6 +56,7 @@ GAME_FN(0x416260, THISCALL, void, BustUpResult_Draw, (uint8_t *self, uint32_t ds
         uint32_t pic = picture(list, &i);
         CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, 0, 0, 0);
     }
+
     if (FIELD(int, self, 0x10) >= 0x10080) {
         self[4] = 0;
         uint32_t next = DuelTransition_Instance;

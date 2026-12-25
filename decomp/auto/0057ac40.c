@@ -1,18 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57ac40, CDECLCALL, uint32_t, Target_TigerDragon, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t v = (param_2 >> 8) & 0xffu;
-    if (v < 5u || v > 10u) {
+/* only cards in the spell and field zones qualify */
+GAME_FN(0x57ac40, CDECLCALL, uint32_t, Target_TigerDragon, (uint32_t effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    if (place < PLACE_SPELL || place > PLACE_FIELD) {
         return 0;
     }
-
-    uint32_t idx = v * 144u + (param_2 & 1u) * 3396u;
-    uint8_t *base = (uint8_t *)&Place_Card;
-
-    if ((FIELD(uint32_t, base, idx) & 0xfffu) == 0) {
+    Place *spot = PLACE_OF(player, place);
+    if (spot->card.id == 0) {
         return 0;
     }
-
-    uint32_t b = (~(uint32_t)base[idx + 6]) & 0xffu;
-    return (b >> 1) & 1u;
+    return !spot->face_up;
 }

@@ -1,61 +1,63 @@
 #include "../decomp.h"
 
-/* Clamps a rectangle on a surface and converts each 16-bit packed color within it
-   to a 32-bit pixel using a palette lookup table. */
-static void ConvertPixel_4d3420(uint32_t addr, uint32_t base) {
-    uint16_t v = *(uint16_t *)addr;
+/* Turns one packed 565 pixel into its faded 32-bit form through the multiply table. */
+static void ConvertPixel565(uint32_t addr, uint32_t base)
+{
+    uint16_t color = *(uint16_t *)addr;
     uint8_t *tbl = (uint8_t *)ADDR(Pixel_MulTable);
-    uint32_t blue  = tbl[base + (((uint32_t)v << 3) & 0xffu)];
-    uint32_t green = tbl[base + (((uint32_t)v >> 3) & 0xfcu)];
-    uint32_t red   = tbl[base + (((uint32_t)v >> 8) & 0xf8u)];
+    uint32_t blue  = tbl[base + (((uint32_t)color << 3) & 0xff)];
+    uint32_t green = tbl[base + (((uint32_t)color >> 3) & 0xfc)];
+    uint32_t red   = tbl[base + (((uint32_t)color >> 8) & 0xf8)];
     CALL(Pixel565_Set, (void *)addr, red, green, blue);
 }
 
+/* Fades a clipped rectangle on a 565 surface by scaling each pixel's colors through the table. */
 GAME_FN(0x51cd50, CDECLCALL, uint32_t, Surface_FadeRectAlpha565,
-        (uint32_t unused, uint8_t *self, uint32_t palette, int32_t *in))
+        (uint32_t unused, uint8_t *self, uint32_t palette, int32_t *rect))
 {
     uint32_t out[4];
-    uint32_t *res = (uint32_t *)CALL(Canvas_ClipRect, self, out, in);
-    uint32_t x0 = res[0];
+    uint32_t *clipped = (uint32_t *)CALL(Canvas_ClipRect, self, out, rect);
+    uint32_t left = clipped[0];
     int32_t stride = *(int32_t *)(self + 8);
-    uint32_t base_addr = *(uint32_t *)(self + 4);
-    int32_t y0 = (int32_t)res[1];
-    int32_t x1 = (int32_t)res[2];
-    int32_t y1 = (int32_t)res[3];
-    int32_t width = (int32_t)((uint32_t)x1 - x0);
-    int32_t rem = (int32_t)((uint32_t)width & 7u);
-    int32_t groups = (int32_t)(((uint32_t)width >> 3) | ((width < 0) ? 0xe0000000u : 0u));
+    uint32_t pixels = *(uint32_t *)(self + 4);
+    int32_t top = (int32_t)clipped[1];
+    int32_t right = (int32_t)clipped[2];
+    int32_t bottom = (int32_t)clipped[3];
+    int32_t width = (int32_t)((uint32_t)right - left);
+    int32_t rem = (int32_t)((uint32_t)width & 7);
+    /* signed width / 8, kept in the form the original division compiled to */
+    int32_t groups = (int32_t)(((uint32_t)width >> 3) | ((width < 0) ? 0xe0000000 : 0));
 
-    if (y0 >= y1) return 0;
+    if (top >= bottom) return 0;
 
-    uint32_t rowp = base_addr + (uint32_t)y0 * (uint32_t)stride + x0 * 4u;
-    int32_t rows = (int32_t)((uint32_t)y1 - (uint32_t)y0);
-    uint32_t base = (palette & 0xffu) << 8;
+    uint32_t row = pixels + (uint32_t)top * (uint32_t)stride + left * 4;
+    int32_t rows = (int32_t)((uint32_t)bottom - (uint32_t)top);
+    uint32_t base = (palette & 0xff) << 8;
 
     do {
-        uint32_t p = rowp;
+        uint32_t p = row;
         if (groups > 0) {
             int32_t n = groups;
             do {
-                ConvertPixel_4d3420(p + 0, base);
-                ConvertPixel_4d3420(p + 4, base);
-                ConvertPixel_4d3420(p + 8, base);
-                ConvertPixel_4d3420(p + 12, base);
-                ConvertPixel_4d3420(p + 16, base);
-                ConvertPixel_4d3420(p + 20, base);
-                ConvertPixel_4d3420(p + 24, base);
-                ConvertPixel_4d3420(p + 28, base);
+                ConvertPixel565(p, base);
+                ConvertPixel565(p + 4, base);
+                ConvertPixel565(p + 8, base);
+                ConvertPixel565(p + 12, base);
+                ConvertPixel565(p + 16, base);
+                ConvertPixel565(p + 20, base);
+                ConvertPixel565(p + 24, base);
+                ConvertPixel565(p + 28, base);
                 p += 32;
             } while (--n);
         }
         if (rem > 0) {
             int32_t n = rem;
             do {
-                ConvertPixel_4d3420(p, base);
+                ConvertPixel565(p, base);
                 p += 4;
             } while (--n);
         }
-        rowp += (uint32_t)stride;
+        row += (uint32_t)stride;
     } while (--rows);
 
     return 0;

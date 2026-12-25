@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* installs the vtable pointer for this object */
-GAME_FN(0x5477c0, THISCALL, void, PadDevice_Destruct, (uint32_t *self)) {
-    *self = ADDR(PadDevice_Vtable);
+/* puts the device vtable back, as destructors do */
+GAME_FN(0x5477c0, THISCALL, void, PadDevice_Destruct, (Buttons *self)) {
+    self->vtbl = ADDR(PadDevice_Vtable);
 }

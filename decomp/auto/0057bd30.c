@@ -1,19 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57bd30, CDECLCALL, uint32_t, Target_MagiciansValkyria, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t lo = param_2 & 0xff;
-    uint32_t hi = (param_2 >> 8) & 0xff;
+/* Magicians Valkyria: an attack on her can be turned on another of the owner's monsters */
+GAME_FN(0x57bd30, CDECLCALL, uint32_t, Target_MagiciansValkyria, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = spot >> 8 & 0xff;
 
-    if ((int32_t)hi >= 5) {
+    if ((int32_t)place >= 5)
         return 0;
-    }
-    if ((*(uint8_t *)((uint8_t *)param_1 + 2) & 1) != lo) {
+    if (effect->player != player)
         return 0;
-    }
-
-    if (CALL(Place_CanBeTargeted, lo, hi) == 0) {
+    if (CALL(Place_CanBeTargeted, player, place) == 0)
         return 0;
-    }
-
-    return (uint16_t)param_2 != *(uint16_t *)((uint8_t *)param_1 + 0x12) ? 1u : 0u;
+    return (uint16_t)spot != (uint16_t)(effect->value >> 16);
 }

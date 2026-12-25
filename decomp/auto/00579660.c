@@ -1,6 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x579660, CDECLCALL, uint32_t, Deck_DestroyCard, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t uVar1 = CALL(Card_At, param_1, 0xd, param_2);
-    return CALL(Pile_DestroyCard, param_1, 0xd, param_2, uVar1, param_3);
+/* destroys the card lying at an index of a player's deck */
+GAME_FN(0x579660, CDECLCALL, uint32_t, Deck_DestroyCard, (uint32_t player, uint32_t index, uint32_t cause)) {
+    uint32_t card = CALL(Card_At, player, PLACE_DECK, index);
+    return CALL(Pile_DestroyCard, player, PLACE_DECK, index, card, cause);
 }

@@ -1,29 +1,25 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57e0c0, CDECLCALL, uint32_t, Card_SpellSpeed, (uint32_t param_1)) {
-    uint32_t t, v, id;
-    CALL(Card_Kind, param_1);
-    t = CALL(Card_Type, param_1) & 0xffff;
-    CALL(Card_Frame, param_1);
-    v = CALL(Card_SpellIcon, param_1) & 0xffff;
-    if (t == 0x15) {
-        return (v == 1) ? 3 : 2;
-    }
-    if (t == 0x16) {
-        return (v == 5) ? 2 : 1;
-    }
-    id = CALL(Card_Kind, param_1) & 0xffff;
-    if ((int32_t)id > 0x5f5) {
-        return (id == 0x76d) ? 2 : 1;
-    }
-    if (id == 0x5f5 || id == 0x39) {
+/* how fast a spell or trap can answer: counter traps and quick-play spells go first */
+GAME_FN(0x57e0c0, CDECLCALL, uint32_t, Card_SpellSpeed, (uint32_t card)) {
+    CALL(Card_Kind, card);
+    uint32_t type = CALL(Card_Type, card) & 0xffff;
+    CALL(Card_Frame, card);
+    uint32_t icon = CALL(Card_SpellIcon, card) & 0xffff;    /* 1 counter, 5 quick-play */
+
+    if (type == TYPE_TRAP)
+        return icon == 1 ? 3 : 2;
+    if (type == TYPE_SPELL)
+        return icon == 5 ? 2 : 1;
+
+    uint32_t kind = CALL(Card_Kind, card) & 0xffff;
+    if ((int32_t)kind > KIND_BREAKER_THE_MAGICAL_WARRIOR)
+        return kind == KIND_ARCANA_FORCE_XIV_THE_TEMPERANCE ? 2 : 1;
+    if (kind == KIND_BREAKER_THE_MAGICAL_WARRIOR || kind == KIND_KURIBOH)
         return 2;
-    }
-    if ((int32_t)id <= 0x171) {
+    if ((int32_t)kind <= KIND_LABYRINTH_TANK)
         return 1;
-    }
-    if ((int32_t)id <= 0x174) {
+    if ((int32_t)kind <= KIND_LEGENDARY_KNIGHT_HERMOS)
         return 2;
-    }
     return 1;
 }

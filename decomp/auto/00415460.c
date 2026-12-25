@@ -1,48 +1,48 @@
 #include "../decomp.h"
 
-/* resets a subobject, releasing a reference, clearing a vector and calling cleanup methods */
+/* releases the layout's name text, empties its picture vector and cleans up the base class part */
 GAME_FN(0x415460, THISCALL, uint32_t, BustUpStart_DestructBase, (uint8_t *self)) {
-    uint8_t *sub = self + 0x18;
-    uint32_t ref = *(uint32_t *)(self + 0x98);
+    uint8_t *pictures = self + 0x18;    /* the Layout */
+    uint32_t text = *(uint32_t *)(self + 0x98);   /* pictures.name.text */
 
-    if (ref != 0) {
-        uint8_t *p = (uint8_t *)(ref - 1);
-        uint8_t c = *p;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p);
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)(text - 1);
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *p = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
 
-    *(uint32_t *)(self + 0x98) = 0;
-    *(uint32_t *)(self + 0x9c) = 0;
-    *(uint32_t *)(self + 0xa0) = 0;
+    *(uint32_t *)(self + 0x98) = 0;     /* pictures.name.text */
+    *(uint32_t *)(self + 0x9c) = 0;     /* pictures.name.length */
+    *(uint32_t *)(self + 0xa0) = 0;     /* pictures.name.room */
     *(uint32_t *)(self + 0x18) = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
 
-    uint32_t begin = *(uint32_t *)(sub + 0x60);
-    uint32_t end = *(uint32_t *)(sub + 0x64);
+    uint32_t begin = *(uint32_t *)(pictures + 0x60);   /* pictures.list.images.first */
+    uint32_t end = *(uint32_t *)(pictures + 0x64);     /* pictures.list.images.last */
 
-    for (uint32_t p = begin; p != end; p += 8) {
-        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
+    for (uint32_t entry = begin; entry != end; entry += 8) {
+        CALL(OwnedPtr_Delete, (uint8_t *)entry, 0);
     }
 
-    *(uint32_t *)(sub + 0x64) = begin;
+    *(uint32_t *)(pictures + 0x64) = begin;
 
-    uint32_t begin2 = *(uint32_t *)(sub + 0x60);
-    for (uint32_t p = begin2; p != begin; p += 8) {
-        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
+    uint32_t first = *(uint32_t *)(pictures + 0x60);
+    for (uint32_t entry = first; entry != begin; entry += 8) {
+        CALL(OwnedPtr_Delete, (uint8_t *)entry, 0);
     }
 
-    uint32_t to_free = *(uint32_t *)(sub + 0x60);
-    CALL(Mem_Free, to_free);
+    uint32_t block = *(uint32_t *)(pictures + 0x60);
+    CALL(Mem_Free, block);
 
-    *(uint32_t *)(sub + 0x60) = 0;
-    *(uint32_t *)(sub + 0x64) = 0;
-    *(uint32_t *)(sub + 0x68) = 0;
+    *(uint32_t *)(pictures + 0x60) = 0;
+    *(uint32_t *)(pictures + 0x64) = 0;
+    *(uint32_t *)(pictures + 0x68) = 0;
 
-    CALL(AssetList_Destruct, sub);
+    CALL(AssetList_Destruct, pictures);
     return CALL(ScreenObject_Destruct, self);
 }

@@ -1,16 +1,16 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* clears an owner flag and object pointer; if the flag was set, deletes the object via vtable[0](1) */
-GAME_FN(0x481e90, THISCALL, void, AutoPtr_Reset, (uint8_t *self)) {
-    uint8_t flag = FIELD(uint8_t, self, 0);
-    FIELD(uint8_t, self, 0) = 0;
-    if (flag == 0) {
-        FIELD(uint32_t, self, 4) = 0;
+/* drops the object of an auto_ptr: clears the owner flag and the pointer, deleting the object through vtable entry 0 if it was owned */
+GAME_FN(0x481e90, THISCALL, void, AutoPtr_Reset, (OwnedPtr *self)) {
+    uint8_t owns = self->owns;
+    self->owns = 0;
+    if (owns == 0) {
+        self->ptr = NULL;
     } else {
-        uint32_t *obj = FIELD(uint32_t *, self, 4);
-        FIELD(uint32_t, self, 4) = 0;
+        void *obj = self->ptr;
+        self->ptr = NULL;
         if (obj != NULL) {
-            CALL_THIS(*(uint32_t *)obj[0] == 0 ? 0 : ((uint32_t *)obj[0])[0], obj, 1);
+            CALL_THIS(*(uint32_t *)*(uint32_t *)obj, obj, 1);
         }
     }
 }

@@ -1,25 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c1c0, CDECLCALL, uint32_t, Target_SkullLair, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t uVar2 = (param_2 >> 8) & 0xff;
-    if ((int32_t)uVar2 >= 5) {
-        return 0;
-    }
-    uint32_t bit0 = param_2 & 1;
-    uint32_t idx = uVar2 * 0x90 + bit0 * 0xd44;
-    uint8_t *tbl = (uint8_t *)ADDR(Place_Card);
-    if ((*(uint32_t *)(tbl + idx) & 0xfff) == 0) {
-        return 0;
-    }
-    if ((*(uint8_t *)(tbl + idx + 6) & 2) == 0) {
-        return 0;
-    }
-    if (*(uint16_t *)(param_1 + 8) != 0) {
-        uint32_t val = *(uint16_t *)(tbl + idx) & 0xfff;
-        uint16_t r = (uint16_t)CALL(Card_Level, val);
-        if (r == *(uint16_t *)(param_1 + 8)) {
-            return 1;
-        }
+/* Skull Lair: the target is a face-up card whose level matches the stored one */
+GAME_FN(0x57c1c0, CDECLCALL, uint32_t, Target_SkullLair, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 1;
+    uint32_t place = (target >> 8) & 0xff;
+
+    if (place >= 5) return 0;
+
+    Place *spot = PLACE_OF(player, place);
+    if (spot->card.id == 0) return 0;
+    if (!spot->face_up) return 0;
+    if (effect->targets[1] != 0) {
+        if ((uint16_t)CALL(Card_Level, spot->card.id) == effect->targets[1]) return 1;
     }
     return 0;
 }

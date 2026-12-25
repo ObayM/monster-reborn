@@ -1,11 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57cc80, CDECLCALL, uint32_t, Cost_JigenBakudan, (uint32_t param)) {
-    uint16_t value = *(uint16_t *)(param + 2);
-    uint8_t flags = Duel_Phase;
+/* only in the standby phase of its owner's turn */
+GAME_FN(0x57cc80, CDECLCALL, uint32_t, Cost_JigenBakudan, (Effect *effect))
+{
+    uint16_t from = effect->from;
+    uint8_t phase = Duel_Phase;
 
-    if ((((uint8_t)value ^ flags) & 1) == 0 && (flags & 0xe) == 2) {
-        CALL(Place_Tribute, value & 1, (value >> 1) & 0x1f);
+    if ((((uint8_t)from ^ phase) & 1) == 0 && (phase & 0xe) == 2) {
+        CALL(Place_Tribute, from & 1, (from >> 1) & 0x1f);
     }
     return 1;
 }

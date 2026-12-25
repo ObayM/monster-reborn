@@ -1,12 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582400, CDECLCALL, uint32_t, CanUse_ColdWave, (const uint8_t *param_1)) {
-    uint32_t idx;
-
-    if ((Duel_Phase & 0xe) != 4) {
+/* only in main phase 1, and only if this player hasn't done anything yet this turn */
+GAME_FN(0x582400, CDECLCALL, uint32_t, CanUse_ColdWave, (Effect *effect)) {
+    if (DUEL.phase.phase != PHASE_MAIN1)
         return 0;
-    }
 
-    idx = param_1[2] & 1u;
-    return ((~(*(uint32_t *)(ADDR(Player_State) + idx * 0xd44u))) >> 0x13) & 1u;
+    Place *self = PLACE_OF(effect->player, PLACE_ITSELF);
+    return (~self->state >> PLAYER_FLAG_HAS_ACTED) & 1;
 }

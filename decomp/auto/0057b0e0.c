@@ -1,28 +1,29 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b0e0, CDECLCALL, uint32_t, Target_OtherAttacker, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 0xffu;
-    uint32_t index = (param_2 >> 8) & 0xffu;
+/* a face up monster on the other side that isn't the one named by the effect */
+GAME_FN(0x57b0e0, CDECLCALL, uint32_t, Target_OtherAttacker, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = (spot >> 8) & 0xff;
     uint32_t byte_offset;
     uint32_t result;
 
-    if (index >= 5u)
+    if (place >= 5)
         return 0;
 
-    if ((uint32_t)(param_1[2] & 1u) == side)
+    if ((uint32_t)(FIELD(uint8_t, effect, 2) & 1) == player)
         return 0;
 
-    byte_offset = (side & 1u) * 3396u + index * 144u;
+    byte_offset = (player & 1) * 3396 + place * 144;
 
-    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), byte_offset) & 0xfffu) == 0)
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), byte_offset) & 0xfff) == 0)
         return 0;
 
-    result = CALL(Place_CanBeTargeted, side, index);
+    result = CALL(Place_CanBeTargeted, player, place);
     if (result == 0)
         return 0;
 
-    if ((uint16_t)param_2 == FIELD(uint16_t, param_1, 0x10))
+    if ((uint16_t)spot == FIELD(uint16_t, effect, 0x10))
         return 0;
 
-    return ((uint32_t)FIELD(uint8_t, (void *)ADDR(Place_Flags), byte_offset) >> 1) & 1u;
+    return ((uint32_t)FIELD(uint8_t, (void *)ADDR(Place_Flags), byte_offset) >> 1) & 1;
 }

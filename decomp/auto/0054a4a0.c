@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* constructs a small container (std::map/set-like) with a lazily allocated shared sentinel node */
 GAME_FN(0x54a4a0, THISCALL, uint8_t *, PoolTree_Construct, (uint8_t *self, uint8_t *a, uint8_t *b)) {
@@ -11,11 +11,11 @@ GAME_FN(0x54a4a0, THISCALL, uint8_t *, PoolTree_Construct, (uint8_t *self, uint8
     self[8] = 0;
     CALL(CritSec_Enter, &lock);
     if (GAME_VAR(uint32_t *, ADDR(PoolTree_Nil)) == NULL) {
-        uint32_t *p = (uint32_t *)CALL(Mem_Alloc, 0x14);
-        p[1] = 0;
-        p[4] = 1;
-        GAME_VAR(uint32_t *, ADDR(PoolTree_Nil)) = p;
-        p[0] = 0;
+        uint32_t *nil = (uint32_t *)CALL(Mem_Alloc, 0x14);
+        nil[1] = 0;
+        nil[4] = 1;
+        GAME_VAR(uint32_t *, ADDR(PoolTree_Nil)) = nil;
+        nil[0] = 0;
         GAME_VAR(uint32_t *, ADDR(PoolTree_Nil))[2] = 0;
     }
     PoolTree_NilUsers = PoolTree_NilUsers + 1;

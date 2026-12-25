@@ -1,12 +1,26 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* takes one shared pointer out of a vector: moves the later ones down and destroys the last */
-GAME_FN(0x412590, THISCALL, uint32_t *, Vector_EraseGameScreen, (uint8_t *self, uint32_t *at))
+GAME_FN(0x412590, THISCALL, SharedRef *, Vector_EraseGameScreen, (Vector *self, SharedRef *at))
 {
-    uint32_t *end = FIELD(uint32_t *, self, 8);
-    for (uint32_t *to = at, *from = at + 4; from != end; to += 4, from += 4) { CALL_THIS(FIELD(uint32_t, *to, 4), to); if (from[2]) { to[2] = (uint32_t)from; to[3] = from[3]; FIELD(uint32_t, from[3], 8) = (uint32_t)to; from[3] = (uint32_t)to; } to[1] = from[1]; }
-    end = FIELD(uint32_t *, self, 8);
-    for (uint32_t *p = end - 4; p != end; p += 4) CALL_THIS(FIELD(uint32_t, *p, 0), p, 0);
-    FIELD(uint32_t, self, 8) -= 0x10;
+    SharedRef *end = (SharedRef *)self->last;
+
+    for (SharedRef *to = at, *from = at + 1; from != end; to++, from++) {
+        VCALL(to, 4);
+        if (from->next != NULL) {
+            to->next = from;
+            to->prev = from->prev;
+            from->prev->next = to;
+            from->prev = to;
+        }
+        to->obj = from->obj;
+    }
+
+    end = (SharedRef *)self->last;
+    for (SharedRef *p = end - 1; p != end; p++) {
+        VCALL(p, 0, 0);
+    }
+
+    self->last -= 0x10;
     return at;
 }

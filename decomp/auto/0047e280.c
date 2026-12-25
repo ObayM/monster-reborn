@@ -1,51 +1,51 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
+#include "../types/keys.h"
 
-/* Handles directional key presses to move the selection index stored at +0x42c */
-GAME_FN(0x47e280, THISCALL, void, CardAlbum_HandleKeys, (uint32_t self)) {
-#define KEY(n) ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, (n)))
-#define SETSEL(v) CALL(CardAlbum_PointAt, self, (uint32_t)(v))
-    int32_t sel = FIELD(int32_t, self, 0x42c);
-    if (sel == -3) {
-        if (KEY(3)) SETSEL(0x33);
-        if (KEY(1)) SETSEL(0x31);
+/* moves the album's selection with the arrow keys */
+GAME_FN(0x47e280, THISCALL, void, CardAlbum_HandleKeys, (CardAlbum *self)) {
+#define PRESSED(action) ((uint8_t)CALL(Keys_IsPressed, Keys_Object, (action)))
+#define POINT_AT(index) CALL(CardAlbum_PointAt, self, (uint32_t)(index))
+    int32_t sel = self->pointed;
+    if (sel == ALBUM_NEWEST) {
+        if (PRESSED(KEY_LEFT)) POINT_AT(ALBUM_NEXT);
+        if (PRESSED(KEY_UP)) POINT_AT(49);
         return;
     }
-    if (sel == -2) {
-        if (KEY(4)) SETSEL(0x32);
-        if (KEY(1)) SETSEL(0x28);
+    if (sel == ALBUM_ALL) {
+        if (PRESSED(KEY_RIGHT)) POINT_AT(ALBUM_PREVIOUS);
+        if (PRESSED(KEY_UP)) POINT_AT(40);
         return;
     }
     if (sel < 0) {
-        if (KEY(4)) SETSEL(-1);
-        if (KEY(1)) SETSEL(-1);
-        if (KEY(2)) SETSEL(9);
+        if (PRESSED(KEY_RIGHT)) POINT_AT(ALBUM_BACK);
+        if (PRESSED(KEY_UP)) POINT_AT(ALBUM_BACK);
+        if (PRESSED(KEY_DOWN)) POINT_AT(9);
         return;
     }
-    if (sel < 0x32) {
-        if (KEY(3)) sel--;
-        if (KEY(4)) sel++;
-        if (KEY(1)) sel -= 10;
-        if (KEY(2)) sel += 10;
-        if (sel < 0) {
-            sel = -1;
-        } else if (sel >= 0x32) {
-            sel = (sel % 10 >= 5) + 0x32;
-        }
-        if (sel == FIELD(int32_t, self, 0x42c)) return;
-        SETSEL(sel);
+    if (sel < ALBUM_PREVIOUS) {
+        if (PRESSED(KEY_LEFT)) sel--;
+        if (PRESSED(KEY_RIGHT)) sel++;
+        if (PRESSED(KEY_UP)) sel -= 10;
+        if (PRESSED(KEY_DOWN)) sel += 10;
+        if (sel < 0)
+            sel = ALBUM_BACK;
+        else if (sel >= ALBUM_PREVIOUS)
+            sel = (sel % 10 >= 5) + ALBUM_PREVIOUS;
+        if (sel == self->pointed) return;
+        POINT_AT(sel);
         return;
     }
-    if (sel == 0x33) {
-        if (KEY(3)) SETSEL(0x32);
-        if (KEY(4)) SETSEL(-3);
+    if (sel == ALBUM_NEXT) {
+        if (PRESSED(KEY_LEFT)) POINT_AT(ALBUM_PREVIOUS);
+        if (PRESSED(KEY_RIGHT)) POINT_AT(ALBUM_NEWEST);
     } else {
-        if (KEY(3)) SETSEL(-2);
-        if (KEY(4)) SETSEL(0x33);
+        if (PRESSED(KEY_LEFT)) POINT_AT(ALBUM_ALL);
+        if (PRESSED(KEY_RIGHT)) POINT_AT(ALBUM_NEXT);
     }
-    if (KEY(1)) {
-        int32_t cur = FIELD(int32_t, self, 0x42c);
-        SETSEL(0x32 - (cur != 0x32 ? 1 : 10));
+    if (PRESSED(KEY_UP)) {
+        int32_t cur = self->pointed;
+        POINT_AT(ALBUM_PREVIOUS - (cur != ALBUM_PREVIOUS ? 1 : 10));
     }
-#undef KEY
-#undef SETSEL
+#undef PRESSED
+#undef POINT_AT
 }

@@ -1,12 +1,20 @@
 #include "../decomp.h"
 
-/* destructor/finalizer: resets vtable, frees the owned pointer (0x4), clears the flag (0x8) */
-GAME_FN(0x549d80, THISCALL, void, EntryArray_Destruct, (uint8_t *self)) {
-    uint32_t p = FIELD(uint32_t, self, 0x4);
-    FIELD(uint32_t, self, 0x0) = ADDR(EntryArray_Vtable);
-    if (p != 0 && FIELD(uint8_t, self, 0x8) != 0) {
-        CALL(Mem_Free, p);
-        FIELD(uint8_t, self, 0x8) = 0;
+/* destructor: resets the vtable, releases the owned buffer and clears the fields */
+typedef struct EntryArray EntryArray;
+struct EntryArray {
+    uint32_t *vtbl;   /* 0x00 */
+    void *data;       /* 0x04 */
+    uint8_t owned;    /* 0x08  whether data is owned and should be freed */
+};
+_Static_assert(offsetof(EntryArray, data) == 4 && offsetof(EntryArray, owned) == 8, "EntryArray");
+
+GAME_FN(0x549d80, THISCALL, void, EntryArray_Destruct, (EntryArray *self)) {
+    void *data = self->data;
+    self->vtbl = (uint32_t *)ADDR(EntryArray_Vtable);
+    if (data != NULL && self->owned != 0) {
+        CALL(Mem_Free, data);
+        self->owned = 0;
     }
-    FIELD(uint32_t, self, 0x4) = 0;
+    self->data = NULL;
 }

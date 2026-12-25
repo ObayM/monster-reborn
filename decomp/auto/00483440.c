@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/deck_store.h"
 
-/* calls SaveFile_Read with (this+0x34, 1); on failure clears the byte at this+0x31 and returns 0, else returns 1 */
-GAME_FN(0x483440, THISCALL, uint32_t, SaveFile_Load, (uint8_t *self)) {
-    uint32_t r = CALL(SaveFile_Read, self, (uint32_t)(self + 0x34), 1);
-    if (r == 0) {
+/* Loads the save from the file's own path; on success saving there is allowed again. */
+GAME_FN(0x483440, THISCALL, uint32_t, SaveFile_Load, (SaveFile *self)) {
+    uint32_t result = CALL(SaveFile_Read, self, (uint32_t)&self->path, 1);
+    if (result == 0) {
         FIELD(uint8_t, self, 0x31) = 0;
         return 0;
     }

@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/chain_mark.h"
 
-/* clears a byte flag at offset 0x18 of the object */
-GAME_FN(0x41f800, THISCALL, void, ChainMark_Resume, (uint8_t *self)) {
-    self[0x18] = 1;
+/* lets the chain number carry on fading in after it waited at its full time */
+GAME_FN(0x41f800, THISCALL, void, ChainMark_Resume, (ChainMark *self)) {
+    self->resume = 1;
 }

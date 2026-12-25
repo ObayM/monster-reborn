@@ -1,35 +1,24 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-GAME_FN(0x57f6f0, CDECLCALL, uint32_t, CanUse_LegendaryKnight, (uint8_t *param)) {
-    uint16_t w = *(uint16_t *)(param + 2);
-    uint32_t side;
-    uint32_t idx;
-    uint32_t dat;
-    uint8_t *tbl;
-
-    if ((w & 0xfc0) != 0x340) {
+/* only while the opponent's attack is aimed at this very monster */
+GAME_FN(0x57f6f0, CDECLCALL, uint32_t, CanUse_LegendaryKnight, (Effect *effect)) {
+    if (effect->index != 0xd) {
         return 0;
     }
 
-    side = w & 1;
-    idx = (w >> 1) & 0x1f;
+    uint32_t player = effect->player;
+    uint32_t place = effect->place;
 
-    tbl = (uint8_t *)&Place_FlagsHigh;
-    if ((tbl[idx * 0x90 + side * 0xd44] & 2) == 0) {
+    if (!PLACE_OF(player, place)->ready) {
         return 0;
     }
 
-    dat = Battle_State;
-
-    if ((dat & 1) != 1 - side) {
+    if (BATTLE.attacker != 1 - player || BATTLE.defender != player) {
         return 0;
     }
-    if (((dat >> 1) & 1) != side) {
-        return 0;
-    }
-    if (((dat >> 10) & 0xe) != (uint32_t)(w & 0x3e)) {
+    if (BATTLE.target_place != place) {
         return 0;
     }
 
-    return CALL(Place_CanBeTargeted, dat & 1, (dat >> 8) & 7) != 0 ? 1 : 0;
+    return CALL(Place_CanBeTargeted, BATTLE.attacker, BATTLE.attacker_place) != 0;
 }

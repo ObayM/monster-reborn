@@ -1,21 +1,19 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* red-black tree node insert + rebalance (std::map/set _Insert); returns out */
 GAME_FN(0x412e00, THISCALL, uint32_t *, DwordMap_InsertAt, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *y, uint32_t *key)) {
-    uint32_t lk[4];
-    uint32_t lk2[4];
-    uint32_t *nil = (uint32_t *)DwordMap_Nil;
-    uint32_t *node, *x, *p, *g, *u, *r, *head;
-    (void)nil;
+    uint32_t lock[4];
+    uint32_t lock2[4];
+    uint32_t *node, *x, *parent, *grandparent, *uncle, *sibling, *head;
 
-    CALL(CritSec_Enter, lk);
+    CALL(CritSec_Enter, lock);
     node = (uint32_t *)CALL(Mem_Alloc, 0x14);
     node[1] = (uint32_t)y;
     node[4] = 0;
     node[0] = DwordMap_Nil;
     node[2] = DwordMap_Nil;
     CALL(Vector_ConstructDword, node + 3, key);
-    self[3] = self[3] + 1;
+    self[3] += 1;
 
     if (y == (uint32_t *)self[1] || flag != DwordMap_Nil || *key < y[3]) {
         y[0] = (uint32_t)node;
@@ -35,104 +33,106 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, DwordMap_InsertAt, (uint32_t *self, uint
     x = node;
     if (x != (uint32_t *)((uint32_t *)self[1])[1]) {
         do {
-            p = (uint32_t *)x[1];
-            if (p[4] != 0) break;
-            g = (uint32_t *)p[1];
-            if (p == (uint32_t *)g[0]) {
-                u = (uint32_t *)g[2];
-                if (u[4] == 0) {
-                    p[4] = 1;
-                    u[4] = 1;
+            parent = (uint32_t *)x[1];
+            if (parent[4] != 0) break;
+            grandparent = (uint32_t *)parent[1];
+            if (parent == (uint32_t *)grandparent[0]) {
+                uncle = (uint32_t *)grandparent[2];
+                if (uncle[4] == 0) {
+                    parent[4] = 1;
+                    uncle[4] = 1;
                     ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
                     x = (uint32_t *)((uint32_t *)x[1])[1];
                 } else {
-                    uint32_t *l;
-                    if (x == (uint32_t *)p[2]) {
-                        CALL(CritSec_Enter, lk2);
-                        x = p;
-                        r = (uint32_t *)x[2];
-                        x[2] = r[0];
-                        if (r[0] != DwordMap_Nil) ((uint32_t *)r[0])[1] = (uint32_t)x;
-                        r[1] = x[1];
+                    uint32_t *pivot;
+                    if (x == (uint32_t *)parent[2]) {
+                        /* the new node hangs inward: rotate left at the parent first */
+                        CALL(CritSec_Enter, lock2);
+                        x = parent;
+                        sibling = (uint32_t *)x[2];
+                        x[2] = sibling[0];
+                        if (sibling[0] != DwordMap_Nil) ((uint32_t *)sibling[0])[1] = (uint32_t)x;
+                        sibling[1] = x[1];
                         head = (uint32_t *)self[1];
                         if (x == (uint32_t *)head[1]) {
-                            head[1] = (uint32_t)r;
+                            head[1] = (uint32_t)sibling;
                         } else {
-                            uint32_t *xp = (uint32_t *)x[1];
-                            if (x == (uint32_t *)xp[0]) xp[0] = (uint32_t)r;
-                            else xp[2] = (uint32_t)r;
+                            uint32_t *up = (uint32_t *)x[1];
+                            if (x == (uint32_t *)up[0]) up[0] = (uint32_t)sibling;
+                            else up[2] = (uint32_t)sibling;
                         }
-                        r[0] = (uint32_t)x;
-                        x[1] = (uint32_t)r;
-                        CALL_THIS(AT_CritSec_Leave, lk2);
+                        sibling[0] = (uint32_t)x;
+                        x[1] = (uint32_t)sibling;
+                        CALL_THIS(AT_CritSec_Leave, lock2);
                     }
                     ((uint32_t *)x[1])[4] = 1;
                     ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
-                    g = (uint32_t *)((uint32_t *)x[1])[1];
-                    CALL(CritSec_Enter, lk2);
-                    l = (uint32_t *)g[0];
-                    g[0] = l[2];
-                    if (l[2] != DwordMap_Nil) ((uint32_t *)l[2])[1] = (uint32_t)g;
-                    l[1] = g[1];
+                    grandparent = (uint32_t *)((uint32_t *)x[1])[1];
+                    CALL(CritSec_Enter, lock2);
+                    pivot = (uint32_t *)grandparent[0];
+                    grandparent[0] = pivot[2];
+                    if (pivot[2] != DwordMap_Nil) ((uint32_t *)pivot[2])[1] = (uint32_t)grandparent;
+                    pivot[1] = grandparent[1];
                     head = (uint32_t *)self[1];
-                    if (g == (uint32_t *)head[1]) {
-                        head[1] = (uint32_t)l;
+                    if (grandparent == (uint32_t *)head[1]) {
+                        head[1] = (uint32_t)pivot;
                     } else {
-                        uint32_t *gp = (uint32_t *)g[1];
-                        if (g == (uint32_t *)gp[2]) gp[2] = (uint32_t)l;
-                        else gp[0] = (uint32_t)l;
+                        uint32_t *up = (uint32_t *)grandparent[1];
+                        if (grandparent == (uint32_t *)up[2]) up[2] = (uint32_t)pivot;
+                        else up[0] = (uint32_t)pivot;
                     }
-                    l[2] = (uint32_t)g;
-                    g[1] = (uint32_t)l;
-                    CALL_THIS(AT_CritSec_Leave, lk2);
+                    pivot[2] = (uint32_t)grandparent;
+                    grandparent[1] = (uint32_t)pivot;
+                    CALL_THIS(AT_CritSec_Leave, lock2);
                 }
             } else {
-                u = (uint32_t *)g[0];
-                if (u[4] == 0) {
-                    p[4] = 1;
-                    u[4] = 1;
+                uncle = (uint32_t *)grandparent[0];
+                if (uncle[4] == 0) {
+                    parent[4] = 1;
+                    uncle[4] = 1;
                     ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
                     x = (uint32_t *)((uint32_t *)x[1])[1];
                 } else {
-                    uint32_t *l;
-                    if (x == (uint32_t *)p[0]) {
-                        CALL(CritSec_Enter, lk2);
-                        x = p;
-                        r = (uint32_t *)x[0];
-                        x[0] = r[2];
-                        if (r[2] != DwordMap_Nil) ((uint32_t *)r[2])[1] = (uint32_t)x;
-                        r[1] = x[1];
+                    uint32_t *pivot;
+                    if (x == (uint32_t *)parent[0]) {
+                        /* mirror case: rotate right at the parent first */
+                        CALL(CritSec_Enter, lock2);
+                        x = parent;
+                        sibling = (uint32_t *)x[0];
+                        x[0] = sibling[2];
+                        if (sibling[2] != DwordMap_Nil) ((uint32_t *)sibling[2])[1] = (uint32_t)x;
+                        sibling[1] = x[1];
                         head = (uint32_t *)self[1];
                         if (x == (uint32_t *)head[1]) {
-                            head[1] = (uint32_t)r;
+                            head[1] = (uint32_t)sibling;
                         } else {
-                            uint32_t *xp = (uint32_t *)x[1];
-                            if (x == (uint32_t *)xp[2]) xp[2] = (uint32_t)r;
-                            else xp[0] = (uint32_t)r;
+                            uint32_t *up = (uint32_t *)x[1];
+                            if (x == (uint32_t *)up[2]) up[2] = (uint32_t)sibling;
+                            else up[0] = (uint32_t)sibling;
                         }
-                        r[2] = (uint32_t)x;
-                        x[1] = (uint32_t)r;
-                        CALL_THIS(AT_CritSec_Leave, lk2);
+                        sibling[2] = (uint32_t)x;
+                        x[1] = (uint32_t)sibling;
+                        CALL_THIS(AT_CritSec_Leave, lock2);
                     }
                     ((uint32_t *)x[1])[4] = 1;
                     ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
-                    g = (uint32_t *)((uint32_t *)x[1])[1];
-                    CALL(CritSec_Enter, lk2);
-                    l = (uint32_t *)g[2];
-                    g[2] = l[0];
-                    if (l[0] != DwordMap_Nil) ((uint32_t *)l[0])[1] = (uint32_t)g;
-                    l[1] = g[1];
+                    grandparent = (uint32_t *)((uint32_t *)x[1])[1];
+                    CALL(CritSec_Enter, lock2);
+                    pivot = (uint32_t *)grandparent[2];
+                    grandparent[2] = pivot[0];
+                    if (pivot[0] != DwordMap_Nil) ((uint32_t *)pivot[0])[1] = (uint32_t)grandparent;
+                    pivot[1] = grandparent[1];
                     head = (uint32_t *)self[1];
-                    if (g == (uint32_t *)head[1]) {
-                        head[1] = (uint32_t)l;
+                    if (grandparent == (uint32_t *)head[1]) {
+                        head[1] = (uint32_t)pivot;
                     } else {
-                        uint32_t *gp = (uint32_t *)g[1];
-                        if (g == (uint32_t *)gp[0]) gp[0] = (uint32_t)l;
-                        else gp[2] = (uint32_t)l;
+                        uint32_t *up = (uint32_t *)grandparent[1];
+                        if (grandparent == (uint32_t *)up[0]) up[0] = (uint32_t)pivot;
+                        else up[2] = (uint32_t)pivot;
                     }
-                    l[0] = (uint32_t)g;
-                    g[1] = (uint32_t)l;
-                    CALL_THIS(AT_CritSec_Leave, lk2);
+                    pivot[0] = (uint32_t)grandparent;
+                    grandparent[1] = (uint32_t)pivot;
+                    CALL_THIS(AT_CritSec_Leave, lock2);
                 }
             }
         } while (x != (uint32_t *)((uint32_t *)self[1])[1]);
@@ -140,6 +140,6 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, DwordMap_InsertAt, (uint32_t *self, uint
 
     ((uint32_t *)((uint32_t *)self[1])[1])[4] = 1;
     out[0] = (uint32_t)node;
-    CALL_THIS(AT_CritSec_Leave, lk);
+    CALL_THIS(AT_CritSec_Leave, lock);
     return out;
 }

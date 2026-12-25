@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* one-time initializer for the global object at TextLayout_FactoryRef, guarded by bit 0 of TextLayoutFactory_InitFlags */
+/* destroys the global factory reference, once, on the first run */
 GAME_FN(0x47b790, CDECLCALL, void, TextLayoutFactory_DestructRef, (void)) {
-    uint8_t v = TextLayoutFactory_InitFlags;
-    if ((v & 1) == 0) {
-        TextLayoutFactory_InitFlags = (uint8_t)(v | 1);
-        CALL(SharedRef_DestructTextFactory, (void *)0x5f33d0);
+    if (!(TextLayoutFactory_InitFlags & 1)) {
+        TextLayoutFactory_InitFlags |= 1;
+        CALL(SharedRef_DestructTextFactory, &TextLayout_FactoryRef);
     }
 }

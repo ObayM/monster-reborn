@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/chain_mark.h"
 
-/* moves on by 4, but waits at 0x80 until 0x18 is set; done at 0xc0 */
-GAME_FN(0x41f830, THISCALL, int32_t, ChainMark_Step, (uint8_t *self))
+/* moves the fade-in on by 4, but waits at 0x80 until resumed; done at 0xc0 */
+GAME_FN(0x41f830, THISCALL, int32_t, ChainMark_Step, (ChainMark *self))
 {
-    int32_t pos = FIELD(int32_t, self, 0x10);
-    if (self[0x18] || pos < 0x80) pos += 4;
-    FIELD(int32_t, self, 0x10) = pos;
-    self[4] = pos < 0xc0;
-    return pos;
+    int32_t time = self->time;
+    if (self->resume || time < 0x80) time += 4;
+    self->time = time;
+    self->active = time < 0xc0;
+    return time;
 }

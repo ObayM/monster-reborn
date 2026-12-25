@@ -1,15 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5807f0, CDECLCALL, uint32_t, CanUse_BanishFromGrave, (uint8_t *param_1)) {
-    if (CALL(Player_CanBanishGrave, param_1[2] & 1) == 0)
+/* banishing from the graveyard: Kycoo can forbid it, and Spirit Elimination asks for a monster on the table besides */
+GAME_FN(0x5807f0, CDECLCALL, uint32_t, CanUse_BanishFromGrave, (Effect *effect)) {
+    if (CALL(Player_CanBanishGrave, effect->player) == 0)
         return 0;
 
-    if (CALL(Player_HasMark, param_1[2] & 1, 0x60f) != 0) {
-        uint32_t r = CALL(Field_CountMonsters, param_1[2] & 1);
-        return (int32_t)r > 0;
-    }
+    if (CALL(Player_HasMark, effect->player, KIND_SPIRIT_ELIMINATION) != 0)
+        return (int32_t)CALL(Field_CountMonsters, effect->player) > 0;
 
-    uint32_t id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param_1, 0);
-    uint32_t r = CALL(Selection_Build, param_1[2] & 1, id, 0);
-    return (int32_t)r > 0;
+    uint32_t kind = CALL(Card_Kind, effect->id, 0);
+    return (int32_t)CALL(Selection_Build, effect->player, kind, 0) > 0;
 }

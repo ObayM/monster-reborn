@@ -1,27 +1,18 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5749b0, CDECLCALL, uint32_t, Place_LinkCard, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    uint32_t low = param_2 & 0xffu;
-    uint32_t hi = (param_2 >> 8) & 0xffu;
-    uint32_t idx = hi * 0x90u + (param_2 & 1u) * 0xd44u;
+/* Links the card at `from` to the one at `to`, and posts a trigger for it. */
+GAME_FN(0x5749b0, CDECLCALL, uint32_t, Place_LinkCard, (uint32_t player, uint32_t from, uint32_t to, uint32_t kind)) {
+    uint32_t from_player = from & 0xff;
+    uint32_t from_place = (from >> 8) & 0xff;
+    Place *card_place = PLACE_OF(from_player, from_place);
 
-    if (param_4 == 1u) {
-        uint32_t id = FIELD(uint16_t, (void *)ADDR(Place_Card), idx) & 0xfffu;
-        uint32_t card = CALL(Card_Kind, id);
-        if ((card & 0xffffu) == 0x4eau) {
-            uint32_t code = ((low != 0u) ? 0x8000u : 0u) | 0x88u;
-            CALL(Event_Post, code, hi, 1u - (param_3 & 0xffu), 0u);
-        }
-        if ((FIELD(uint8_t, (void *)ADDR(Place_Flags), idx) & 0x3cu) != 0u) {
-            uint32_t code = ((low != 0u) ? 0x8000u : 0u) | 0x8au;
-            CALL(Event_Post, code, hi, 0u, 0u);
-        }
+    if (kind == LINK_EQUIP) {
+        if ((CALL(Card_Kind, card_place->card.id) & 0xffff) == KIND_THE_MASK_OF_REMNANTS)
+            CALL(Event_Post, EVENT_OF(from_player, EVENT_SET_VALUE), from_place, 1u - (to & 0xff), 0);
+        if (card_place->turns != 0)
+            CALL(Event_Post, EVENT_OF(from_player, EVENT_SET_COUNTER), from_place, 0, 0);
     }
 
-    uint32_t code = ((param_1 != 0u) ? 0x8000u : 0u) | 0xb2u;
-    CALL(Event_Post, code, param_2, param_3, param_4);
-
-    uint32_t flag = Duel_Phase & 1u;
-    uint32_t packed = ((param_3 & 0xffffu) << 16) | (param_2 & 0xffffu);
-    return CALL(Trigger_Post, flag, 0x1au, packed);
+    CALL(Event_Post, EVENT_OF(player, EVENT_LINK_CARD), from, to, kind);
+    return CALL(Trigger_Post, DUEL.phase.player, 0x1a, ((to & 0xffff) << 16) | (from & 0xffff));
 }

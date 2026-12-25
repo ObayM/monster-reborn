@@ -1,6 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580d20, CDECLCALL, uint32_t, CanUse_TributeToTheDoomed, (uint8_t *card, uint32_t a, uint32_t itself))
+/* whether there is another card in hand to discard, itself to leave that one out */
+GAME_FN(0x580d20, CDECLCALL, uint32_t, CanUse_TributeToTheDoomed, (Effect *effect, uint32_t unused, uint32_t itself))
 {
-    return CALL(Hand_HasEnough, card[2] & 1, 1, itself ? FIELD(uint16_t, card, 0) : 0, 0, 0) != 0;
+    return CALL(Hand_HasEnough, effect->player, 1, itself ? effect->id : 0, 0, 0) != 0;
 }

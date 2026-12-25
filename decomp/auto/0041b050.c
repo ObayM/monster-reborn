@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
-/* stores a 32-bit value into field 0x10 of the object */
-GAME_FN(0x41b050, THISCALL, void, CardInfo_SetCard, (uint8_t *self, uint32_t value)) {
-    FIELD(uint32_t, self, 0x10) = value;
+/* stores the asked-for card into the info panel */
+GAME_FN(0x41b050, THISCALL, void, CardInfo_SetCard, (CardInfo *self, uint32_t card)) {
+    self->card = card;
 }

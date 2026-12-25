@@ -1,84 +1,64 @@
-#include "../decomp.h"
+#include "../types/attack_display.h"
 
-/* constructor for a duel-screen object: sets up sub-objects, loads the number font once, then runs its setup virtuals */
-GAME_FN(0x413bc0, THISCALL, uint8_t *, AttackDisplay_Construct, (uint8_t *self)) {
+/* constructor for the duel screen's attack display: builds its layout, shares the number font,
+ * registers itself, then loads duel/effect/attack.txt into the layout */
+GAME_FN(0x413bc0, THISCALL, uint8_t *, AttackDisplay_Construct, (AttackDisplay *self))
+{
     uint8_t alloc_11 = ORIG_STACK(uint8_t, 0x11);
     uint8_t alloc_12 = ORIG_STACK(uint8_t, 0x12);
     uint8_t alloc_13 = ORIG_STACK(uint8_t, 0x13);
-    uint32_t strAttack[4] = {0};
-    uint32_t strMege[4] = {0};
-    uint32_t arg[4] = {0};
-    uint8_t *esi = self + 0x38;
-    uint32_t cnt, p, c, a, b;
-    int32_t i;
+    String attackFile = {0};
+    String folderPrefix = {0};
+    uint32_t fullPath[4] = {0};
+    Layout *pictures = &self->pictures;
 
     CALL(ScreenObject_Construct, self, 1);
-    FIELD(uint32_t, self, 0x10) = 0;
-    CALL(AssetList_Construct, esi);
-    FIELD(uint32_t, esi, 0) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, esi + 0x5c);
-    FIELD(uint32_t, esi, 0) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, esi, 0x6c) = 0;
-    FIELD(uint32_t, esi, 0x78) = 0;
-    FIELD(uint32_t, esi, 0x74) = 0;
-    FIELD(uint32_t, esi, 0x70) = 0;
-    FIELD(uint8_t, esi, 0x7c) = alloc_11;
-    CALL(String_Tidy, esi + 0x7c, 0);
-    FIELD(uint32_t, esi, 0) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0xc4) = ADDR(NumberFont_Vtable);
+    self->state = 0;
+    CALL(AssetList_Construct, pictures);
+    pictures->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
+    pictures->name.alloc = alloc_11;
+    CALL(String_Tidy, &pictures->name, 0);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    self->number_vtbl = ADDR(NumberFont_Vtable);
 
-    cnt = NumberFont_Users;
-    NumberFont_Users = cnt + 1;
-    if (cnt == 0) {
-        uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x8c);
-        if (obj != NULL) {
-            CALL(ImageList_Construct, obj);
-            CALL(Vector_ConstructWithAlloc, obj + 0x7c, &alloc_11);
-            FIELD(uint32_t, obj, 0) = ADDR(Layout_Vtable);
+    uint32_t users = NumberFont_Users;
+    NumberFont_Users = users + 1;
+    if (users == 0) {
+        Layout *font = (Layout *)CALL(Mem_Alloc, sizeof(Layout));
+        if (font != NULL) {
+            CALL(ImageList_Construct, font);
+            CALL(Vector_ConstructWithAlloc, &font->name, &alloc_11);
+            font->list.vtbl = ADDR(Layout_Vtable);
         }
-        NumberFont_Pictures = (Layout *)((uint32_t)obj);
-        CALL(ImageList_LoadGameFile, obj, (const char *)STR(0x5eb7d4, "duel/font/number.txt"));
+        NumberFont_Pictures = font;
+        CALL(ImageList_LoadGameFile, font, STR(0x5eb7d4, "duel/font/number.txt"));
     }
 
-    FIELD(uint32_t, self, 0xc8) = 0;
-    FIELD(uint32_t, self, 0xcc) = 10;
-    FIELD(uint32_t, self, 0) = ADDR(AttackDisplay_Vtable);
-    FIELD(uint32_t, self, 0xc) = 0x108;
-    AttackDisplay_Instance = (AttackDisplay *)((uint32_t)self);
+    self->number_digits = 0;
+    self->number_width = 10;
+    self->vtbl = ADDR(AttackDisplay_Vtable);
+    self->layer = 0x108;
+    AttackDisplay_Instance = self;
 
-    b = CALL(String_Construct, strAttack, (const char *)STR(0x5eb7bc, "duel/effect/attack.txt"), &alloc_12);
-    a = CALL(String_Construct, strMege, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc_13);
-    CALL(String_Concat, arg, a, b);
+    uint32_t fileString = CALL(String_Construct, &attackFile, STR(0x5eb7bc, "duel/effect/attack.txt"), &alloc_12);
+    uint32_t prefixString = CALL(String_Construct, &folderPrefix, STR(0x5eb5e0, "Mege/y/"), &alloc_13);
+    CALL(String_Concat, fullPath, prefixString, fileString);
 
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, esi, 0), 0), esi, arg[0], arg[1], arg[2], arg[3]);
+    VCALL(pictures, 0, fullPath[0], fullPath[1], fullPath[2], fullPath[3]);
 
-    p = strMege[1];
-    if (p != 0) {
-        c = FIELD(uint8_t, p - 1, 0);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
-        } else {
-            FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
-        }
-    }
-    p = strAttack[1];
-    strMege[1] = 0;
-    strMege[2] = 0;
-    strMege[3] = 0;
-    if (p != 0) {
-        c = FIELD(uint8_t, p - 1, 0);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
-        } else {
-            FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
-        }
+    Text_Release(folderPrefix.text);
+    String_Reset(&folderPrefix);
+    Text_Release(attackFile.text);
+
+    for (int32_t i = 0; i < 3; i++) {
+        VCALL(pictures, 8, i, 0xffffffff);
     }
 
-    i = 0;
-    do {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, esi, 0), 8), esi, (uint32_t)i, 0xffffffff);
-        i++;
-    } while (i < 3);
-
-    return self;
+    return (uint8_t *)self;
 }

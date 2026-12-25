@@ -1,15 +1,11 @@
-#include "../decomp.h"
+#include "../types/game_mouse.h"
 
-/* calls two virtual getters (slots 0x2c and 0x28) and stores their low bytes through the stack argument pointers */
-GAME_FN(0x40fa60, THISCALL, uint32_t, GameMouse_GetPresses, (void *self, uint8_t *unused_out_a, uint8_t *unused_out_b)) {
-    uint32_t *vtbl = *(uint32_t **)self;
-    uint32_t a = CALL_THIS(vtbl[0x2c / 4], self);
-    uint8_t *p = *(uint8_t * volatile *)((uint8_t *)guest_frame() + 0x8);
-    *(volatile uint8_t *)p = (uint8_t)a;
+/* asks the mouse's class for its two press states and stores them through the out pointers */
+GAME_FN(0x40fa60, THISCALL, uint32_t, GameMouse_GetPresses, (GameMouse *self, uint8_t *out_first, uint8_t *out_second)) {
+    uint32_t first = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x2c), self);
+    *(volatile uint8_t *)(*(uint8_t * volatile *)((uint8_t *)guest_frame() + 0x8)) = (uint8_t)first;
 
-    vtbl = *(uint32_t **)self;
-    uint32_t b = CALL_THIS(vtbl[0x28 / 4], self);
-    p = *(uint8_t * volatile *)((uint8_t *)guest_frame() + 0xc);
-    *(volatile uint8_t *)p = (uint8_t)b;
-    return b;
+    uint32_t second = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x28), self);
+    *(volatile uint8_t *)(*(uint8_t * volatile *)((uint8_t *)guest_frame() + 0xc)) = (uint8_t)second;
+    return second;
 }

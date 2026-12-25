@@ -1,19 +1,17 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
-/* allocates and initialises an inner object, then initialises the caller-supplied holder */
-GAME_FN(0x47b840, STDCALL, uint32_t, JapaneseTextFactory_CreateStyle, (uint8_t *param_1)) {
-    uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x70);
-    if (obj != 0) {
-        CALL(TextStyle_Init, obj);
-        FIELD(uint32_t, obj, 0x00) = 0x5dba20;
-        FIELD(uint32_t, obj, 0x10) = 0;
-        FIELD(uint32_t, obj, 0x1c) = 2;
-    } else {
-        obj = 0;
+/* allocates a TextStyle and makes the caller-supplied holder its only shared user */
+GAME_FN(0x47b840, STDCALL, uint32_t, JapaneseTextFactory_CreateStyle, (SharedRef *holder)) {
+    TextStyle *style = (TextStyle *)CALL(Mem_Alloc, sizeof(TextStyle));
+    if (style) {
+        CALL(TextStyle_Init, style);
+        style->vtbl = 0x5dba20;
+        style->word_gap = 0;
+        style->font = 2;
     }
-    FIELD(uint32_t, param_1, 0x04) = (uint32_t)obj;
-    FIELD(uint32_t, param_1, 0x00) = 0x5da904;
-    FIELD(uint32_t, param_1, 0x0c) = (uint32_t)param_1;
-    FIELD(uint32_t, param_1, 0x08) = (uint32_t)param_1;
-    return (uint32_t)param_1;
+    holder->obj = style;
+    holder->vtbl = 0x5da904;
+    holder->prev = holder;
+    holder->next = holder;
+    return (uint32_t)holder;
 }

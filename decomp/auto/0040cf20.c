@@ -2,9 +2,9 @@
 
 /* dispatches on mode bits in the byte at CardAnim_State; returns 1 if a handler ran */
 GAME_FN(0x40cf20, CDECLCALL, uint32_t, CardAnim_Step, (void)) {
-    uint8_t b = GAME_VAR(uint8_t, ADDR(CardAnim_State));
-    if (b & 1) {
-        switch ((b >> 1) & 0x7f) {
+    uint8_t state = GAME_VAR(uint8_t, ADDR(CardAnim_State));
+    if (state & 1) {
+        switch ((state >> 1) & 0x7f) {
         case 1:
             CALL(CardAnim_StepSlot);
             return 1;

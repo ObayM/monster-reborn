@@ -1,20 +1,11 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* destructor of a shared-reference object: sets vtable, releases its object (deleting via Mem_Free if last on the circular list), then resets vtable to base */
-typedef struct SharedRefB SharedRefB;
-struct SharedRefB {
-    uint32_t vtbl;      /* 0x00 */
-    uint32_t obj;       /* 0x04 */
-    SharedRefB *next;   /* 0x08 */
-    SharedRefB *prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SharedRefB, obj) == 4 && offsetof(SharedRefB, next) == 8 && offsetof(SharedRefB, prev) == 0xc, "SharedRefB");
-
-GAME_FN(0x47c240, THISCALL, void, SharedRef_DestructTextFactory, (SharedRefB *self)) {
-    SharedRefB *n = self->next;
+/* shared-reference destructor: unlinks the reference, deleting the object when it was the only one left */
+GAME_FN(0x47c240, THISCALL, void, SharedRef_DestructTextFactory, (SharedRef *self)) {
+    SharedRef *next = self->next;
     self->vtbl = ADDR(TextFactoryRef_Vtable);
-    if (n != NULL) {
-        if (n == self) {
+    if (next != NULL) {
+        if (next == self) {
             CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
@@ -22,7 +13,7 @@ GAME_FN(0x47c240, THISCALL, void, SharedRef_DestructTextFactory, (SharedRefB *se
             self->vtbl = ADDR(BaseRef_Vtable);
             return;
         }
-        n->prev = self->prev;
+        next->prev = self->prev;
         self->prev->next = self->next;
         self->prev = NULL;
         self->next = NULL;

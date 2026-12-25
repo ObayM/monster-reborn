@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* clears a flag byte and a 32-bit field, returning the old field value */
-GAME_FN(0x40f060, THISCALL, uint32_t, OwnedPtr_Detach, (uint8_t *self)) {
-    uint32_t old = FIELD(uint32_t, self, 0x04);
-    FIELD(uint8_t, self, 0x00) = 0;
-    FIELD(uint32_t, self, 0x04) = 0;
-    return old;
+/* clears an OwnedPtr's ownership flag and pointer, returning the old pointer */
+GAME_FN(0x40f060, THISCALL, uint32_t, OwnedPtr_Detach, (OwnedPtr *self)) {
+    uint32_t old_ptr = (uint32_t)self->ptr;
+    self->owns = 0;
+    self->ptr = NULL;
+    return old_ptr;
 }

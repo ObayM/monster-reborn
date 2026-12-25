@@ -1,16 +1,10 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
 
-/* increments every element of the array at self+0x28 */
-GAME_FN(0x549cd0, THISCALL, uint32_t, AssetList_Age, (uint8_t *self)) {
-    int32_t count = FIELD(int32_t, self, 0x4);
-    uint32_t i = 0;
-    if (count > 0) {
-        do {
-            int32_t *arr = (int32_t *)FIELD(uint32_t, self, 0x28);
-            arr[i] = arr[i] + 1;
-            i++;
-            count = FIELD(int32_t, self, 0x4);
-        } while ((int32_t)i < count);
+/* Bumps the age of every slot. */
+GAME_FN(0x549cd0, THISCALL, uint32_t, AssetList_Age, (AssetList *self)) {
+    int32_t i;
+    for (i = 0; i < self->count; i++) {
+        ((int32_t *)self->age.data)[i] = ((int32_t *)self->age.data)[i] + 1;
     }
-    return i;
+    return (uint32_t)i;
 }

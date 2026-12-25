@@ -1,7 +1,5 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582e40, CDECLCALL, uint32_t, CanUse_ByTributingTwo, (uint32_t param)) {
-    uint32_t idx = *(uint8_t *)(param + 2) & 1;
-    int32_t r = (int32_t)CALL(Field_CountTributes, idx, 0xffffffffu);
-    return r > 1;
+GAME_FN(0x582e40, CDECLCALL, uint32_t, CanUse_ByTributingTwo, (Effect *effect)) {
+    return (int32_t)CALL(Field_CountTributes, effect->player, 0xffffffff) > 1;
 }

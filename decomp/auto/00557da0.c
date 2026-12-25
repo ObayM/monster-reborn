@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* forwards eight arguments, reordered, to Wipe_ColumnStripsRun */
+/* Forwards eight arguments, reordered, to Wipe_ColumnStripsRun. */
 GAME_FN(0x557da0, CDECLCALL, uint32_t, Wipe_ColumnsFromRight8,
-        (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
-         uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8)) {
-    return CALL(Wipe_ColumnStripsRun, a2, a1, a3, a4, a5, 0, a6, a7, 8, a8);
+        (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+         uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
+    return CALL(Wipe_ColumnStripsRun, arg2, arg1, arg3, arg4, arg5, 0, arg6, arg7, 8, arg8);
 }

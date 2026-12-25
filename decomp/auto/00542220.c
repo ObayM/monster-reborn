@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* returns field at +0x08, advancing 4 bytes when the flag byte at +0x24 is set */
-GAME_FN(0x542220, THISCALL, uint32_t, GameFile_GetData, (uint32_t *self)) {
-    uint32_t v = *(uint32_t *)((char *)self + 8);
-    if (*(char *)((char *)self + 0x24) != 0) {
-        v += 4;
+/* Returns the file's data, past the YPK1 mark when it is encoded. */
+GAME_FN(0x542220, THISCALL, uint32_t, GameFile_GetData, (GameFile *self)) {
+    uint8_t *data = self->memory;
+    if (self->encoded != 0) {
+        data += 4;
     }
-    return v;
+    return (uint32_t)data;
 }

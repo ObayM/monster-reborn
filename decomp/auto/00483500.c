@@ -1,145 +1,158 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
-/* Creates one of 13 game object types by index, stamps the owner pointer at offset 0xc and returns it */
-GAME_FN(0x483500, THISCALL, uint32_t, SceneFactory_CreateScene, (uint32_t owner, uint32_t typeIdx)) {
-    uint32_t obj;
+/* Creates one of the 13 screens by number, stamps the owner pointer at offset 0xc and returns it */
+GAME_FN(0x483500, THISCALL, uint32_t, SceneFactory_CreateScene, (uint32_t owner, uint32_t type)) {
     uint32_t result = 0;
 
-    switch (typeIdx) {
-    case 0:
-        obj = CALL(Mem_Alloc, 0xa4);
-        if (obj != 0) {
-            *(uint8_t *)(obj + 8) = 0;
-            *(uint32_t *)(obj + 0xc) = 0;
-            *(uint32_t *)obj = ADDR(Screen_Vtable);
-            CALL(Layout_Construct, obj + 0x18);
-            *(uint32_t *)obj = ADDR(IntroScreen_Vtable);
-            result = obj;
+    switch (type) {
+    case SCREEN_INTRO: {
+        IntroScreen *screen = (IntroScreen *)CALL(Mem_Alloc, sizeof(IntroScreen));
+        if (screen) {
+            screen->screen.unknown_08 = 0;
+            screen->screen.game = 0;
+            screen->screen.vtbl = ADDR(Screen_Vtable);
+            CALL(Layout_Construct, &screen->pictures);
+            screen->screen.vtbl = ADDR(IntroScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 1:
-        obj = CALL(Mem_Alloc, 0x1c);
-        if (obj != 0) {
-            *(uint8_t *)(obj + 8) = 0;
-            *(uint32_t *)(obj + 0xc) = 0;
-            *(uint32_t *)obj = ADDR(Screen_Vtable);
-            CALL(MovieRef_Construct, obj + 0x10);
-            *(uint32_t *)obj = ADDR(MovieScreen_Vtable);
-            result = obj;
+    }
+    case SCREEN_MOVIE: {
+        MovieScreen *screen = (MovieScreen *)CALL(Mem_Alloc, sizeof(MovieScreen));
+        if (screen) {
+            screen->screen.unknown_08 = 0;
+            screen->screen.game = 0;
+            screen->screen.vtbl = ADDR(Screen_Vtable);
+            CALL(MovieRef_Construct, &screen->movie);
+            screen->screen.vtbl = ADDR(MovieScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 2:
-        obj = CALL(Mem_Alloc, 0x1c4);
-        if (obj != 0) {
-            *(uint8_t *)(obj + 8) = 0;
-            *(uint32_t *)(obj + 0xc) = 0;
-            *(uint32_t *)obj = ADDR(Screen_Vtable);
-            CALL(Layout_Construct, obj + 0x24);
-            CALL(Layout_Construct, obj + 0xb0);
-            CALL(VolumeSlider_Construct, obj + 0x13c);
-            CALL(SharedRef_ConstructFileWindow, obj + 0x1a4, 0, 0);
-            CALL(SharedRef_ConstructMessageBox, obj + 0x1b4, 0, 0);
-            *(uint32_t *)obj = ADDR(TitleScreen_Vtable);
-            result = obj;
+    }
+    case SCREEN_TITLE: {
+        TitleScreen *screen = (TitleScreen *)CALL(Mem_Alloc, sizeof(TitleScreen));
+        if (screen) {
+            screen->screen.unknown_08 = 0;
+            screen->screen.game = 0;
+            screen->screen.vtbl = ADDR(Screen_Vtable);
+            CALL(Layout_Construct, &screen->pictures);
+            CALL(Layout_Construct, &screen->options);
+            CALL(VolumeSlider_Construct, &screen->volume);
+            CALL(SharedRef_ConstructFileWindow, &screen->file_window, 0, 0);
+            CALL(SharedRef_ConstructMessageBox, &screen->message_box, 0, 0);
+            screen->screen.vtbl = ADDR(TitleScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 3:
-        obj = CALL(Mem_Alloc, 0x1348);
-        if (obj != 0) {
-            result = CALL(DuelField_Construct, obj);
+    }
+    case SCREEN_DUEL: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x1348);
+        if (screen) {
+            result = CALL(DuelField_Construct, screen);
         }
         break;
-    case 4:
-        obj = CALL(Mem_Alloc, 0x100);
-        if (obj != 0) {
-            CALL(Screen_Construct, obj);
-            CALL(ObjectList_Construct, obj + 0x18);
-            CALL(DuelEndBanner_Construct, obj + 0x2c);
-            CALL(SharedRef_ConstructQuestionWindow, obj + 0xd0, 0, 0);
-            CALL(SharedRef_ConstructMessageBox, obj + 0xe0, 0, 0);
-            CALL(SharedRef_ConstructFileWindow, obj + 0xf0, 0, 0);
-            *(uint32_t *)obj = ADDR(ResultScreen_Vtable);
-            result = obj;
+    }
+    case SCREEN_RESULT: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x100);
+        if (screen) {
+            CALL(Screen_Construct, screen);
+            CALL(ObjectList_Construct, screen + 0x18);
+            CALL(DuelEndBanner_Construct, screen + 0x2c);
+            CALL(SharedRef_ConstructQuestionWindow, screen + 0xd0, 0, 0);
+            CALL(SharedRef_ConstructMessageBox, screen + 0xe0, 0, 0);
+            CALL(SharedRef_ConstructFileWindow, screen + 0xf0, 0, 0);
+            *(uint32_t *)screen = ADDR(ResultScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 5:
-        obj = CALL(Mem_Alloc, 0x450);
-        if (obj != 0) {
-            CALL(Screen_Construct, obj);
-            CALL(CardArt_ConstructBase, obj + 0x10);
-            CALL(AlbumCardInfo_Construct, obj + 0x14);
-            CALL(NumberFont_Construct, obj + 0x370, 0, 10);
-            CALL(Layout_Construct, obj + 0x37c);
-            CALL(IntArray_Construct, obj + 0x444);
-            *(uint32_t *)obj = ADDR(TrunkScreen_Vtable);
-            result = obj;
+    }
+    case SCREEN_TRUNK: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x450);
+        if (screen) {
+            CALL(Screen_Construct, screen);
+            CALL(CardArt_ConstructBase, screen + 0x10);
+            CALL(AlbumCardInfo_Construct, screen + 0x14);
+            CALL(NumberFont_Construct, screen + 0x370, 0, 10);
+            CALL(Layout_Construct, screen + 0x37c);
+            CALL(IntArray_Construct, screen + 0x444);
+            *(uint32_t *)screen = ADDR(TrunkScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 6:
-        obj = CALL(Mem_Alloc, 0x24);
-        if (obj != 0) {
-            CALL(Screen_Construct, obj);
-            CALL(ObjectList_Construct, obj + 0x10);
-            *(uint32_t *)obj = ADDR(BustUpScreen_Vtable);
-            result = obj;
+    }
+    case SCREEN_BUST_UP: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x24);
+        if (screen) {
+            CALL(Screen_Construct, screen);
+            CALL(ObjectList_Construct, screen + 0x10);
+            *(uint32_t *)screen = ADDR(BustUpScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 7:
-        obj = CALL(Mem_Alloc, 0x2bc);
-        if (obj != 0) {
-            CALL(Screen_Construct, obj);
-            CALL(Layout_Construct, obj + 0x10);
-            CALL(Array_ConstructEach, obj + 0x104, 0xdc, 2, AT_TextSprite_Init, AT_TextSprite_Destruct);
-            *(uint32_t *)obj = ADDR(JankenScreen_Vtable);
-            result = obj;
+    }
+    case SCREEN_JANKEN: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x2bc);
+        if (screen) {
+            CALL(Screen_Construct, screen);
+            CALL(Layout_Construct, screen + 0x10);
+            CALL(Array_ConstructEach, screen + 0x104, 0xdc, 2, AT_TextSprite_Init, AT_TextSprite_Destruct);
+            *(uint32_t *)screen = ADDR(JankenScreen_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 8:
-        obj = CALL(Mem_Alloc, 0x61f4);
-        if (obj != 0) {
-            result = CALL(DeckEdit_Construct, obj);
+    }
+    case SCREEN_DECK_EDIT: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x61f4);
+        if (screen) {
+            result = CALL(DeckEdit_Construct, screen);
         }
         break;
-    case 9:
-        obj = CALL(Mem_Alloc, 0x230);
-        if (obj != 0) {
-            uint32_t src[4];
-            CALL(Screen_Construct, obj);
-            CALL(Layout_Construct, obj + 0x1c);
-            CALL(Balloon_Construct, obj + 0xa8);
-            CALL(TutorialBustUp_Construct, obj + 0x16c, 0);
-            src[0] = typeIdx;
-            src[1] = ORIG_STACK(uint32_t, 0x20);
-            src[2] = ORIG_STACK(uint32_t, 0x24);
-            src[3] = ORIG_STACK(uint32_t, 0x28);
-            CALL(Vector_ConstructWithAlloc, obj + 0x220, (uint32_t)(uintptr_t)src);
-            *(uint32_t *)obj = ADDR(TutorialMenu_Vtable);
-            result = obj;
+    }
+    case SCREEN_TUTORIAL_MENU: {
+        TutorialMenu *screen = (TutorialMenu *)CALL(Mem_Alloc, sizeof(TutorialMenu));
+        if (screen) {
+            uint32_t vector_arg[4];
+            CALL(Screen_Construct, screen);
+            CALL(Layout_Construct, &screen->pictures);
+            CALL(Balloon_Construct, &screen->balloon);
+            CALL(TutorialBustUp_Construct, &screen->bust_up, 0);
+            /* the vector was passed by value: its first word is the type, the rest are the caller's stack */
+            vector_arg[0] = type;
+            vector_arg[1] = ORIG_STACK(uint32_t, 0x20);
+            vector_arg[2] = ORIG_STACK(uint32_t, 0x24);
+            vector_arg[3] = ORIG_STACK(uint32_t, 0x28);
+            CALL(Vector_ConstructWithAlloc, &screen->unknown_220, vector_arg);
+            screen->screen.vtbl = ADDR(TutorialMenu_Vtable);
+            result = (uint32_t)screen;
         }
         break;
-    case 10:
-        obj = CALL(Mem_Alloc, 0x1210);
-        if (obj != 0) {
-            result = CALL(SideDeckScreen_Construct, obj);
+    }
+    case SCREEN_SIDE_DECK: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0x1210);
+        if (screen) {
+            result = CALL(SideDeckScreen_Construct, screen);
         }
         break;
-    case 11:
-        obj = CALL(Mem_Alloc, 0xc08);
-        if (obj != 0) {
-            result = CALL(LanScreen_Construct, obj);
+    }
+    case SCREEN_LAN: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0xc08);
+        if (screen) {
+            result = CALL(LanScreen_Construct, screen);
         }
         break;
-    case 12:
-        obj = CALL(Mem_Alloc, 0xa4);
-        if (obj != 0) {
-            result = CALL(EndingScreen_Construct, obj);
+    }
+    case SCREEN_ENDING: {
+        uint8_t *screen = (uint8_t *)CALL(Mem_Alloc, 0xa4);
+        if (screen) {
+            result = CALL(EndingScreen_Construct, screen);
         }
         break;
+    }
     default:
         result = 0;
         break;
     }
 
-    *(uint32_t *)(uintptr_t)(result + 0xc) = *(uint32_t *)(uintptr_t)(owner + 4);
+    *(uint32_t *)(result + 0xc) = *(uint32_t *)(owner + 4);
     return result;
 }

@@ -1,42 +1,42 @@
 #include "../decomp.h"
 
 /* string object: one leading byte, then data / length / capacity */
-typedef struct StrBuf541400 {
+typedef struct TempString {
     uint8_t flag;     /* 0x00 */
     uint8_t pad[3];
     char *data;       /* 0x04 */
     uint32_t len;     /* 0x08 */
     uint32_t cap;     /* 0x0c */
-} StrBuf541400;
-_Static_assert(offsetof(StrBuf541400, data) == 4 && offsetof(StrBuf541400, len) == 8 && offsetof(StrBuf541400, cap) == 0xc, "StrBuf541400");
+} TempString;
+_Static_assert(offsetof(TempString, data) == 4 && offsetof(TempString, len) == 8 && offsetof(TempString, cap) == 0xc, "TempString");
 
 /* gets the current directory into a temporary string, passes it to Path_SetCurrentDir, then releases the string */
 GAME_FN(0x541400, CDECLCALL, void, Path_UpdateCurrentDir, (void)) {
-    StrBuf541400 obj;
+    TempString dir;
     char buf[260];
-    uint32_t n;
+    uint32_t count;
     uint32_t i;
 
-    obj.flag = 0;
+    dir.flag = 0;
     WIN32(GetCurrentDirectoryA, 0x104, buf);
-    n = 0;
-    while (buf[n] != '\0') n++;
-    obj.data = NULL;
-    obj.len = 0;
-    obj.cap = 0;
-    if ((uint8_t)CALL(String_Reserve, &obj, n, 1) != 0) {
-        char *d = obj.data;
-        for (i = 0; i < n; i++) d[i] = buf[i];
-        obj.len = n;
-        obj.data[n] = '\0';
+    count = 0;
+    while (buf[count] != '\0') count++;
+    dir.data = NULL;
+    dir.len = 0;
+    dir.cap = 0;
+    if ((uint8_t)CALL(String_Reserve, &dir, count, 1) != 0) {
+        char *text = dir.data;
+        for (i = 0; i < count; i++) text[i] = buf[i];
+        dir.len = count;
+        dir.data[count] = '\0';
     }
-    CALL(Path_SetCurrentDir, &obj);
-    if (obj.data != NULL) {
-        uint8_t c = (uint8_t)obj.data[-1];
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, obj.data - 1);
+    CALL(Path_SetCurrentDir, &dir);
+    if (dir.data != NULL) {
+        uint8_t users = (uint8_t)dir.data[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, dir.data - 1);
         } else {
-            obj.data[-1] = (char)(c - 1);
+            dir.data[-1] = (char)(users - 1);
         }
     }
 }

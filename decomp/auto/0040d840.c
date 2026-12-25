@@ -1,31 +1,33 @@
 #include "../decomp.h"
 
-/* updates a packed 16-bit state word and forwards a derived value to the subsystem object */
+/* one step of the summon animation: on the first step the card view is created at the destination,
+ * later ones wait until no card is moving any more */
 GAME_FN(0x40d840, THISCALL, void, CardAnim_StepSummon, (uint32_t p)) {
-    uint32_t self = Duel_CardViews;
-    uint16_t w = CardAnim_State;
+    uint32_t views = Duel_CardViews;
+    uint16_t state = CardAnim_State;
 
-    if ((w >> 8) == 0) {
-        uint16_t B, A, b0, ax1, di, bit14, ax2, dx1, X, Y;
-        uint32_t local;
+    if ((state >> 8) == 0) {
+        /* a roundabout way over the bits of the destination spot that ends at the same value again */
+        uint16_t to, flipped_low, flip_bit0, flipped_mid, flip_bits, bit14, flipped_mid2, flip_bits2, flip_place, spot;
+        uint32_t arg;
 
-        CardAnim_State = (uint16_t)((w & 0xff) | 0x100);
+        CardAnim_State = (state & 0xff) | 0x100;
 
-        B = CardAnim_To;
-        A = (uint16_t)(((B ^ (uint16_t)p) & 0x7fff) ^ B);
-        b0 = (uint16_t)((B ^ A) & 1);
-        ax1 = (uint16_t)(A ^ b0);
-        di = (uint16_t)(B ^ ax1);
-        bit14 = (uint16_t)(di & 0x4000);
-        ax2 = (uint16_t)(ax1 ^ bit14);
-        dx1 = (uint16_t)(B ^ ax2);
-        X = (uint16_t)(ax2 ^ (dx1 & 0x3fc0));
-        Y = (uint16_t)(((B ^ X) & 0x3e) ^ X);
+        to = CardAnim_To;
+        flipped_low = (uint16_t)(((to ^ (uint16_t)p) & 0x7fff) ^ to);
+        flip_bit0 = (uint16_t)((to ^ flipped_low) & 1);
+        flipped_mid = (uint16_t)(flipped_low ^ flip_bit0);
+        flip_bits = (uint16_t)(to ^ flipped_mid);
+        bit14 = (uint16_t)(flip_bits & 0x4000);
+        flipped_mid2 = (uint16_t)(flipped_mid ^ bit14);
+        flip_bits2 = (uint16_t)(to ^ flipped_mid2);
+        flip_place = (uint16_t)(flipped_mid2 ^ (flip_bits2 & 0x3fc0));
+        spot = (uint16_t)(((to ^ flip_place) & 0x3e) ^ flip_place);
 
-        local = (p & 0xffff0000u) | Y;
-        CALL(CardViews_Create, self, CardAnim_Arg, (uint16_t *)&local);
+        arg = (p & 0xffff0000u) | spot;
+        CALL(CardViews_Create, views, CardAnim_Arg, (uint16_t *)&arg);
     } else {
-        if ((uint8_t)CALL(CardViews_AnyCardMoving, self) == 0) {
+        if ((uint8_t)CALL(CardViews_AnyCardMoving, views) == 0) {
             CardAnim_State &= 0xfffe;
         }
     }

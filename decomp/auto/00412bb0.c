@@ -1,63 +1,59 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* string erase(pos, n): removes n chars at pos, copy-on-write aware; returns this */
 GAME_FN(0x412bb0, THISCALL, uint32_t, String_Erase, (uint32_t self, uint32_t pos, uint32_t n)) {
-    char *old;
+    String *s = (String *)(uintptr_t)self;
+    char *text;
     uint32_t len, rem;
-    char *buf;
-    char rc;
 
-    if (FIELD(uint32_t, self, 8) < pos) {
+    if (s->length < pos) {
         CALL(String_ThrowOutOfRange);
     }
-    old = FIELD(char *, self, 4);
-    if (old != NULL && old[-1] != 0 && (unsigned char)old[-1] != 0xff) {
-        char *src = old;
+    text = s->text;
+    if (text != NULL && text[-1] != 0 && (uint8_t)text[-1] != 0xff) {
         uint32_t i;
-        old[-1] = (char)(old[-1] - 1);
-        FIELD(uint32_t, self, 4) = 0;
-        FIELD(uint32_t, self, 8) = 0;
-        FIELD(uint32_t, self, 0xc) = 0;
+        text[-1] = text[-1] - 1;
+        s->text = NULL;
+        s->length = 0;
+        s->room = 0;
         len = 0;
-        while (src[len] != 0) len++;
+        while (text[len] != 0) len++;
         if ((uint8_t)CALL(String_Reserve, self, len, 1) != 0) {
-            char *dst = FIELD(char *, self, 4);
-            for (i = 0; i < len; i++) dst[i] = old[i];
+            char *dst = s->text;
+            for (i = 0; i < len; i++) dst[i] = text[i];
             CALL(String_SetLength, self, len);
         }
     }
-    rem = FIELD(uint32_t, self, 8) - pos;
+    rem = s->length - pos;
     if (rem < n) n = rem;
     if (n == 0) return self;
 
-    buf = FIELD(char *, self, 4) + pos;
-    CALL(Mem_MoveBytes, buf, buf + n, rem - n);
-    rem = FIELD(uint32_t, self, 8) - n;
+    char *at = s->text + pos;
+    CALL(Mem_MoveBytes, at, at + n, rem - n);
+    rem = s->length - n;
     if (rem > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
-    buf = FIELD(char *, self, 4);
-    if (buf != NULL && buf[-1] != 0 && (unsigned char)buf[-1] != 0xff) {
-        rc = buf[-1];
+    text = s->text;
+    if (text != NULL && text[-1] != 0 && (uint8_t)text[-1] != 0xff) {
         if (rem == 0) {
-            buf[-1] = (char)(rc - 1);
+            text[-1] = text[-1] - 1;
             CALL(String_Tidy, self, 0);
             return self;
         }
         CALL(String_Grow, self, rem);
     } else {
         if (rem == 0) {
-            if (buf == NULL) return self;
-            FIELD(uint32_t, self, 8) = 0;
-            buf[0] = 0;
+            if (text == NULL) return self;
+            s->length = 0;
+            text[0] = 0;
             return self;
         }
-        if (FIELD(uint32_t, self, 0xc) < rem) {
+        if (s->room < rem) {
             CALL(String_Grow, self, rem);
         }
     }
-    buf = FIELD(char *, self, 4);
-    FIELD(uint32_t, self, 8) = rem;
-    buf[rem] = 0;
+    s->length = rem;
+    s->text[rem] = 0;
     return self;
 }

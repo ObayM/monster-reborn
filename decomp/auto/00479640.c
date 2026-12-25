@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* links a newly constructed node into a circular list, or leaves it unlinked when the list is empty */
+/* links a newly constructed node into a list, or leaves it unlinked when the list is empty */
 typedef struct List_Node List_Node;
 struct List_Node {
     uint32_t vtbl;      /* 0x00 */
@@ -21,10 +21,9 @@ GAME_FN(0x479640, CDECLCALL, void, SharedRef_CopyPanel, (List_Node *node, List_N
         node->next = list->next;
         list->next->owner = node;
         list->next = node;
-        node->prev = list->prev;
     } else {
         node->owner = NULL;
         node->next = NULL;
-        node->prev = list->prev;
     }
+    node->prev = list->prev;
 }

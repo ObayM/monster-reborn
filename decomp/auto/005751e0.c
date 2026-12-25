@@ -1,5 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5751e0, CDECLCALL, uint32_t, Effect_SwitchPosition, (uint16_t *param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
-    return CALL(Monster_SwitchPositionBy, param_2, param_3, param_4, param_5, (uint32_t)*param_1);
+/* switches a monster's position, taking the card's kind from the effect on the chain */
+GAME_FN(0x5751e0, CDECLCALL, uint32_t, Effect_SwitchPosition,
+        (Effect *effect, uint32_t side, int32_t idx, uint32_t face_up, uint32_t allow_flip)) {
+    return CALL(Monster_SwitchPositionBy, side, idx, face_up, allow_flip, effect->id);
 }

@@ -1,12 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-/* calls helper on this, then if flag at +0x28 is set invokes a virtual method on a global object; returns helper result */
-GAME_FN(0x475430, THISCALL, uint32_t, WarningScrollBar_Update, (void *self)) {
+/* after the usual update, has the mouse react when a part of the bar was reported */
+GAME_FN(0x475430, THISCALL, uint32_t, WarningScrollBar_Update, (ScrollBar *self)) {
     uint32_t result = CALL(ScrollBar_Update, self);
-    if (FIELD(uint32_t, self, 0x28) != 0) {
-        uint32_t obj = (uint32_t)Mouse_Object;
-        uint32_t vtbl = FIELD(uint32_t, obj, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0x18), obj);
+    if (self->reported_part != 0) {
+        VCALL(Mouse_Object, 0x18);
     }
     return result;
 }
