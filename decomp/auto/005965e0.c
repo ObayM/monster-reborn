@@ -21,7 +21,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
         int found = 0;
         int32_t i = 0;
         FIELD(volatile uint16_t, effect, 4) &= 0x1fff;     /* target_count = 0 */
-        if ((NOW(GAME_VAR(uint32_t, ADDR(Trigger_State))) & 0x7f00) != 0) {
+        if ((NOW(Trigger_State) & 0x7f00) != 0) {
             do {
                 uint8_t trigger = NOW(CHAIN_STATE.trigger_kinds[i]);
                 uint16_t from = FIELD(volatile uint16_t, effect, 2);
@@ -36,7 +36,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
                     found = 1;
                 }
                 i++;
-            } while (i < (int32_t)((NOW(GAME_VAR(uint32_t, ADDR(Trigger_State))) >> 8) & 0x7f));
+            } while (i < (int32_t)((NOW(Trigger_State) >> 8) & 0x7f));
         }
         if (found) {
             if ((int32_t)CALL(Field_FindFreeSpellZone, EFFECT_PLAYER(effect)) == -1)

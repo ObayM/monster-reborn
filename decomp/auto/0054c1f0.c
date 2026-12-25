@@ -53,7 +53,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (Movie *self, const char *file
     WIN32(MultiByteToWideChar, 0, 0, ansi_path, 0xffffffff, wide_path, 0x104);
 
     /* drop up to limit characters of the old path, then assign the new one */
-    uint32_t limit = GAME_VAR(uint32_t, 0x5dcc8c);
+    uint32_t limit = Movie_DefaultUseLimit;
     CALL(WideString_Unshare, wide);
     uint32_t old_length = wide->length;
     uint32_t count = old_length < limit ? old_length : limit;
@@ -80,7 +80,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (Movie *self, const char *file
 
     uint32_t wide_chars = (uint32_t)wide->text;
     if (wide_chars == 0)
-        wide_chars = 0x5dcc88;   /* an empty wide text */
+        wide_chars = ADDR(Movie_DefaultWideString);   /* an empty wide text */
     uint32_t stream = self->mm_stream;
     if (CALL_STD(ComMethod(stream, 0x40), stream, wide_chars, 0) != 0) {
         VCALL(self, MOVIE_CLOSE);

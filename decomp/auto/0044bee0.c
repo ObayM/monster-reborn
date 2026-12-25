@@ -19,7 +19,7 @@ static void start_match(void) {
 
 /* Sets the mode and loads the decks it needs. */
 GAME_FN(0x44bee0, CDECLCALL, uint32_t, Duel_SetUp, (uint32_t mode, uint32_t name_arg)) {
-    DeckStore *store = GAME_VAR(DeckStore *, ADDR(DeckStore_Instance));
+    DeckStore *store = DeckStore_Instance;
     uint32_t result = 0;
     String deck_name;
     String cpu_name;
@@ -90,7 +90,7 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Duel_SetUp, (uint32_t mode, uint32_t name
         }
         Duel_SetupSeat = CALL(NetPeer_AmHost);
         Duel_Seed = CALL(Time_GetLocal, 0);
-        store = GAME_VAR(DeckStore *, ADDR(DeckStore_Instance));
+        store = DeckStore_Instance;
         store->unknown_88 = 0;
         store->unknown_8c = 0;
         CALL(ByteBuffer_BeginWrite, &store->buffer);

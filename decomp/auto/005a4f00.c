@@ -8,6 +8,7 @@ static void add_list_step(uint32_t by)
     GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(word ^ ((((word & 0xff00) + by) ^ word) & 0x7f00));
 }
 
+/* Last Will, Lady Panther, Crimson Sentry, Emperor Sem and The Forgiving Maiden */
 GAME_FN(0x5a4f00, CDECLCALL, uint32_t, EndPhase_AskSearchCards, (uint32_t player))
 {
     char text[256] = {0};

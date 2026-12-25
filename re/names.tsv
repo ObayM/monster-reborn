@@ -1421,7 +1421,7 @@ fn	00471200	ListScreen_GetPointedName
 fn	004712a0	ListScreen_CutToBaseName		
 fn	00471460	ListScreen_SetName		
 fn	004714e0	ListScreen_HandleWheel		
-fn	00471660	ListScreen_FindName	1 if a file has the typed name, 2 if nothing is typed.	
+fn	00471660	ListScreen_FindName	1 if a file in the list has the typed name, 2 if nothing is typed	
 fn	004717f0	ListScreen_UpdateAnswer	Loads or saves once confirmed, asking first where needed.	
 fn	00472050	TextInput_GetText		
 fn	00472060	ListScreen_TakeChosenName		
@@ -1804,7 +1804,7 @@ fn	00487c70	PlaceMarks_FindOrAddFusion
 fn	00487df0	PlaceMarks_ReleaseAt		
 fn	00487e20	PlaceMarks_HideAll		
 fn	00487e40	PlaceMarks_StaticInit		
-fn	00487e70	Dialog_LoadText	Loads the dialog pictures, sets the text and sizes the window.	
+fn	00487e70	Dialog_LoadText	loads the dialog pictures, sets the text and sizes the window	
 fn	00488080	Dialog_DrawText		
 fn	004880e0	Dialog_Update		
 fn	00488100	Dialog_Draw		
@@ -2255,7 +2255,7 @@ fn	0049f660	CmpRec_Compare
 fn	0049f680	Canvas_DrawRectToQuad		
 fn	0049f700	Canvas_DrawQuadToRect		
 fn	0049f760	Canvas_DrawQuad		
-fn	004a02f0	Canvas_DrawRotatedKeyed	Scaled and turned around an anchor.	
+fn	004a02f0	Canvas_DrawRotatedKeyed	Draws source scaled and turned around an anchor picked by mode (a corner, the middle).	
 fn	004a04b0	Canvas_DoNothing1		
 fn	004a04c0	Canvas_DrawRotated		
 fn	004a0680	Canvas_DoNothing2		
@@ -4066,7 +4066,7 @@ fn	0058a880	Run_CyberJar
 fn	0058ac10	Run_SummonFromDeck		
 fn	0058add0	Run_SearchDeck		
 fn	0058afe0	Run_PowerUpSelf		
-fn	0058b040	Run_SummonCopies	a small bonus first, then more of the same card from the deck	
+fn	0058b040	Run_SummonCopies	Giant Germ, Nimble Momonga and Gravekeeper's Spy: a small bonus first, then more of the same card from the deck	
 fn	0058b3d0	Run_SpearCretin		
 fn	0058b400	Run_ReviveForBoth		
 fn	0058b5e0	Run_NegateByIcon	equips, field spells, lasting spells or lasting traps	
@@ -4303,11 +4303,11 @@ fn	005a1e50	BattleStep_AttackCosts	Gravekeeper's Servant and Archfiend Intercept
 fn	005a1f30	BattleStep_Declare		
 fn	005a22c0	BattleStep_FlipTarget		
 fn	005a2740	BattleStep_Calculate		
-fn	005a2990	BattleStep_Damage	takes the life points, asks about Kuriboh in the hand first	
-fn	005a2d60	BattleStep_FlipEffects	the battle effects that trigger once the damage is worked out: first the attacker's card, then the defender's	
+fn	005a2990	BattleStep_Damage	one step of a battle: takes the life points, after asking about Kuriboh in the hand	
+fn	005a2d60	BattleStep_FlipEffects		
 fn	005a31a0	BattleStep_Destroy	the beaten ones go to the graveyard	
 fn	005a3a10	BattleStep_Next		
-fn	005a3af0	BattleStep_End	closes the battle phase	
+fn	005a3af0	BattleStep_End	closes the battle phase, one state at a time	
 fn	005a4010	BattleStep_Close		
 fn	005a4090	Battle_Run		
 fn	005a40f0	Battle_FinishFight	runs the battle on from the damage step	
@@ -4373,7 +4373,7 @@ fn	005a9750	Ask_SummonFromGrave	The Shallow Grave, Spear Cretin and Gilasaurus
 fn	005a9870	Ask_MonsterType		
 fn	005a99c0	Ask_Attribute		
 fn	005a9b50	Ask_OpponentsHandCard		
-fn	005a9d20	Ask_HandCard	The Forceful Sentry, Dust Tornado and Major Riot	
+fn	005a9d20	Ask_HandCard	The Forceful Sentry, Dust Tornado and Major Riot: a card is picked from the player's hand	
 fn	005a9f50	Ask_ViewOpponentsDeck		
 fn	005aa020	Ask_PickFromList	Painful Choice and Chosen One	
 fn	005aa180	Place_MatchesMask		
@@ -4452,7 +4452,7 @@ fn	005b0d90	Cpu_PickAttackTarget
 fn	005b0f40	Cpu_ForecastBattle		
 fn	005b1310	Cpu_PickAttacker		
 fn	005b1320	Cpu_PickBattleTarget	Picks what the chosen monster attacks, 0 if nothing is worth it.	
-fn	005b1360	Cpu_PickSummonToAttack	the card in hand whose summon makes the battles go best	
+fn	005b1360	Cpu_PickSummonToAttack		
 fn	005b1610	Cpu_TrySummon	puts it on the field for the forecast, the field is restored after	
 fn	005b16c0	Cpu_PickSummon		
 fn	005b1b50	Cpu_IsOpponentsTurn		
