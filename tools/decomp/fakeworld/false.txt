@@ -39,3 +39,7 @@ engine.wipes * # same, and pictures more than 2^30 pixels wide or high
 5c7c96 * # half of a 64-bit answer is made up
 5ba4d0 * # stack addresses
 41d6c0 * # pointers into the stack
+55d270 * # made-up position between two entries of the block
+566330 MEM # a made-up count of -1, the new device lands on it
+5695e0 MEM # link number -1, nothing asks for that
+57cb80 CRASH # reads the card a step early, the made-up one is no pointer
