@@ -15,7 +15,7 @@ static void Vec16_Reserve_464fc0(uint8_t *vec, uint32_t n) {
         uint32_t src = FIELD(uint32_t, vec, 4);
         uint32_t dst = nb;
         while (src != end) {
-            CALL(ListNode_Link_479500, dst, src);
+            CALL(SharedRef_CopyArray, dst, src);
             src += 0x10;
             dst += 0x10;
         }
@@ -38,7 +38,7 @@ static void Vec16_Reserve_464fc0(uint8_t *vec, uint32_t n) {
     }
 }
 
-GAME_FN(0x464fc0, THISCALL, void, sub_464fc0, (uint8_t *self, uint32_t idx, uint32_t n)) {
+GAME_FN(0x464fc0, THISCALL, void, DeckTable_ReserveLists, (uint8_t *self, uint32_t idx, uint32_t n)) {
     Vec16_Reserve_464fc0(self + (idx + 0xb) * 0x10, n);
     Vec16_Reserve_464fc0(self + (idx + 7) * 0x10, n);
 }

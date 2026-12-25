@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor: sets up a window/app object with default 640x480x16 settings and sub-objects */
-GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
+GAME_FN(0x4a8370, THISCALL, void *, Display_Construct, (uint8_t *self)) {
     uint8_t g = 0;
     uint32_t r1[4];
     uint32_t r2[4];
@@ -10,11 +10,11 @@ GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
     int32_t h;
 
     FIELD(uint32_t, self, 0) = STR(0x5da5fc, "$<\\");
-    CALL(sub_4a5fb0, self + 4, (uint32_t)GAME_VAR(uint8_t, 0x5eca30));
-    CALL(sub_4a9cc0, self + 0x20);
-    CALL(sub_4a9cc0, self + 0xa0);
-    CALL(sub_4a9cc0, self + 0x120);
-    CALL(sub_4a62e0, self + 0x1a0);
+    CALL(DirectDraw_Construct, self + 4, (uint32_t)Display_EmulationOnly);
+    CALL(Surface_Construct, self + 0x20);
+    CALL(Surface_Construct, self + 0xa0);
+    CALL(Surface_Construct, self + 0x120);
+    CALL(Clipper_Construct, self + 0x1a0);
     FIELD(uint8_t, self, 0x1bc) = g;
     p = CALL(Mem_Alloc, 0xc);
     FIELD(uint32_t, (uint8_t *)p, 0) = p;
@@ -23,7 +23,7 @@ GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x1c4) = 0;
     q = self + 0x1c8;
     FIELD(uint8_t, q, 0) = g;
-    FIELD(uint32_t, q, 4) = CALL_THIS(AT_Node_Create, q, 0, 0);
+    FIELD(uint32_t, q, 4) = CALL_THIS(AT_List_NewNode, q, 0, 0);
     FIELD(uint32_t, q, 8) = 0;
     FIELD(uint8_t, self, 0x1d4) = g;
     p = CALL(Mem_Alloc, 0xc);
@@ -37,14 +37,14 @@ GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
     FIELD(uint32_t, q, 0x10) = 0;
     FIELD(uint32_t, q, 0x14) = 0;
     FIELD(uint32_t, q, 0x18) = 0;
-    FIELD(uint32_t, q, 4) = 0x5dc6e4;
-    CALL(sub_4a9a70, q + 0x1c);
-    CALL(sub_44c710, q + 0x3c);
-    FIELD(uint32_t, q, 0) = 0x5dc6e0;
-    CALL(sub_4a85b0, q, 5);
+    FIELD(uint32_t, q, 4) = ADDR(RectArray_Vtable);
+    CALL(ScoreArray_Construct, q + 0x1c);
+    CALL(Vector_Construct, q + 0x3c);
+    FIELD(uint32_t, q, 0) = ADDR(RectList_Vtable);
+    CALL(RectList_Reserve, q, 5);
     FIELD(uint32_t, q, 0x34) = 0;
-    CALL(Vector_Clear, q + 0x3c);
-    FIELD(uint32_t, self, 0) = 0x5dc6d0;
+    CALL(Vector_ClearSharedRefs, q + 0x3c);
+    FIELD(uint32_t, self, 0) = ADDR(Display_Vtable);
     FIELD(uint32_t, self, 0x10) = 0x280;
     FIELD(uint32_t, self, 0x14) = 0x1e0;
     FIELD(uint32_t, self, 0x18) = 0x10;
@@ -60,12 +60,12 @@ GAME_FN(0x4a8370, THISCALL, void *, sub_4a8370, (uint8_t *self)) {
     FIELD(int32_t, self, 0x1b8) = h;
     FIELD(uint8_t, self, 0x1e0) = 0;
     FIELD(uint8_t, self, 0x1e) = 0;
-    FIELD(uint32_t, self, 0x1b4) = CALL(sub_494020);
-    CALL(ThreadRecord_SetField, self);
-    CALL(sub_493fe0, self);
-    CALL(sub_4ac100, self + 0x20, 0);
+    FIELD(uint32_t, self, 0x1b4) = CALL(WinApp_GetCurrentWindow);
+    CALL(ThreadTable_SetDisplay, self);
+    CALL(WindowHandlers_AddForCurrentThread, self);
+    CALL(Surface_SetSystemMemory, self + 0x20, 0);
     FIELD(uint8_t, self, 0x19a) = 1;
-    CALL(BuildColorTables_546d70);
+    CALL(Blit_BuildColorTables);
     CALL(Timer_Init);
     FIELD(uint8_t, self, 0x230) = 0;
     return self;

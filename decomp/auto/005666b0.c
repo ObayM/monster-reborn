@@ -9,18 +9,18 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     uint8_t c;
 
     FIELD(uint32_t, base, 0) = STR(0x5dcdfc, "`qV");
-    CALL(List_RemoveByValue, list, base);
+    CALL(WindowHandlers_Remove, list, base);
     if (FIELD(uint32_t, base, 8) != 0) {
         WIN32(DestroyWindow, FIELD(uint32_t, base, 8));
         FIELD(uint32_t, base, 8) = 0;
     }
     local_10 = (uint32_t)list;
-    CALL(sub_496650, (uint8_t *)list + 0xc);
+    CALL(Lockable_Destruct, (uint8_t *)list + 0xc);
     head = (uint32_t *)list[1];
     node = (uint32_t *)*head;
     while (node != head) {
         next = (uint32_t *)*node;
-        CALL(List_RemoveNode, list, &local_10, node);
+        CALL(WindowHandlers_RemoveNode, list, &local_10, node);
         node = next;
     }
     CALL(Mem_Free, list[1]);

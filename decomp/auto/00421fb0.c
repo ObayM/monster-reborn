@@ -10,7 +10,7 @@ struct SharedRef {
 };
 _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
-GAME_FN(0x421fb0, THISCALL, void, SharedRef_Release_421fb0, (SharedRef *self)) {
+GAME_FN(0x421fb0, THISCALL, void, SharedRef_ReleaseLanGame, (SharedRef *self)) {
     if (self->next == NULL) {
         self->obj = 0;
         return;
@@ -18,7 +18,7 @@ GAME_FN(0x421fb0, THISCALL, void, SharedRef_Release_421fb0, (SharedRef *self)) {
     if (self->next == self) {
         uint32_t obj = self->obj;
         if (obj != 0) {
-            CALL(Obj_Free, obj);
+            CALL(LanGame_Destruct, obj);
             CALL(Mem_Free, obj);
             self->prev = NULL;
             self->next = NULL;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets state fields at +0x9c/+0xa0/+0xa4, then calls the vtable[2] method on the embedded object at +0x10 for slots 1,3,5,7,9 */
-GAME_FN(0x480bc0, THISCALL, void, sub_480bc0, (uint32_t self, uint32_t param)) {
+GAME_FN(0x480bc0, THISCALL, void, PhaseName_ShowTurn, (uint32_t self, uint32_t param)) {
     uint32_t i;
     FIELD(uint32_t, self, 0x9c) = param;
     FIELD(uint32_t, self, 0xa0) = 6;

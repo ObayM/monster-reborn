@@ -6,7 +6,7 @@ static int GuidMatch16_4014e0(const uint32_t *a, uint32_t baddr) {
 }
 
 /* initializes game/com objects, configures media info and invokes the outer object */
-GAME_FN(0x4014e0, THISCALL, int32_t, sub_4014e0, (uint8_t *self, uint32_t arg))
+GAME_FN(0x4014e0, THISCALL, int32_t, Session_EnumHosts, (uint8_t *self, uint32_t arg))
 {
     uint32_t objFirst = 0;
     uint32_t objSecond = 0;
@@ -34,11 +34,11 @@ GAME_FN(0x4014e0, THISCALL, int32_t, sub_4014e0, (uint8_t *self, uint32_t arg))
     if (!GuidMatch16_4014e0(guid, 0x5ddae0) &&
         !GuidMatch16_4014e0(guid, 0x5ddad0) &&
         !GuidMatch16_4014e0(guid, 0x5ddab0)) {
-        if (CALL(StrCmpLocale_5c362b, self + 0x14c, 0x5f23d4) != 0) {
+        if (CALL(Multibyte_CompareLocale, self + 0x14c, 0x5f23d4) != 0) {
             uint16_t buf[0x104];
             uint32_t len;
-            CALL(sub_401d10, buf, self + 0x14c, 0x104);
-            len = CALL(StrLenW_5c360e, buf);
+            CALL(String_AnsiToWideChecked, buf, self + 0x14c, 0x104);
+            len = CALL(WideStr_Len, buf);
             hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)objSecond + 0x48),
                                    objSecond, 0x5eb430, buf, len * 2 + 2, 1);
             if (hr < 0) goto cleanup;

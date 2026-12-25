@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* thin cdecl wrapper: runs the object at global 0x5f300c through method 0x41d050 and keeps the low byte */
-GAME_FN(0x41cec0, CDECLCALL, uint8_t, sub_41cec0, (void)) {
-    uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+/* thin cdecl wrapper: runs the object at global Duel_CardViews through method CardViews_AnyMoving and keeps the low byte */
+GAME_FN(0x41cec0, CDECLCALL, uint8_t, CardViews_IsBusy, (void)) {
+    uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
     return (uint8_t)(r & 0xff);
 }

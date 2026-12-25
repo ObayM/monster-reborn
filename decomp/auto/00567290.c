@@ -16,7 +16,7 @@ struct CountedList {
 };
 _Static_assert(offsetof(CountedList, count) == 8, "CountedList");
 
-GAME_FN(0x567290, THISCALL, uint32_t, List_RemoveNode, (CountedList *self, uint32_t *out_next, ListNode *node)) {
+GAME_FN(0x567290, THISCALL, uint32_t, WindowHandlers_RemoveNode, (CountedList *self, uint32_t *out_next, ListNode *node)) {
     uint32_t saved_next = (uint32_t)node->next;
 
     node->prev->next = node->next;

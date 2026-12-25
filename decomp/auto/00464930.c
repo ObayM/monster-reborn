@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* allocates and initialises a 0x90-byte object, links it into a list slot of the container and returns the new entry */
-GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1, int32_t *idx, uint32_t arg3)) {
+GAME_FN(0x464930, THISCALL, uint32_t, DeckTable_AddTile, (uint32_t self, uint32_t arg1, int32_t *idx, uint32_t arg3)) {
     uint32_t obj[4];
     uint32_t slot = (uint32_t)(*idx + 2) * 0x10 + self;
     int32_t count;
@@ -20,8 +20,8 @@ GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1,
     p = CALL(Mem_Alloc, 0x90);
     if (p != 0) {
         uint16_t dx, ax;
-        CALL(sub_45cf80, p, 1);
-        CALL(CardList_EnsureInit, p + 0x10);
+        CALL(ScreenObject_Construct, p, 1);
+        CALL(CardArt_ConstructBase, p + 0x10);
         FIELD(uint32_t, p, 0x14) = 0xffffffff;
         FIELD(uint32_t, p, 0x64) = 0;
         FIELD(uint32_t, p, 0x5c) = 0;
@@ -43,7 +43,7 @@ GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1,
         FIELD(uint16_t, p, 0x6e) = dx;
         FIELD(uint16_t, p, 0x6c) = ax;
         FIELD(uint32_t, p, 0xc) = 0;
-        GAME_VAR(uint8_t, 0x5f339c) = 1;
+        DeckTable_ShowPointed = 1;
         FIELD(uint32_t, p, 0x74) = 0x100;
         FIELD(uint8_t, p, 0x1d) = 0;
         FIELD(uint32_t, p, 0x4c) = 0;
@@ -51,13 +51,13 @@ GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1,
         FIELD(uint32_t, p, 0x20) = 0;
         FIELD(uint32_t, p, 0x44) = 0;
         FIELD(uint32_t, p, 0x48) = 0;
-        GAME_VAR(uint32_t, 0x5f33a0) = 0;
+        DeckTable_SelectedTile = 0;
         FIELD(uint32_t, p, 0x50) = arg1;
         FIELD(uint32_t, p, 0x14) = arg1;
     }
 
     edi = (uint32_t)(*idx + 2) * 0x10 + self;
-    CALL(sub_4779d0, (uint32_t)(uintptr_t)obj, 0, 0);
+    CALL(SharedRef_ConstructTile, (uint32_t)(uintptr_t)obj, 0, 0);
     fn = *(uint32_t *)(uintptr_t)(obj[0] + 4);
     CALL_THIS(fn, (uint32_t)(uintptr_t)obj);
     if (p != 0) {
@@ -65,13 +65,13 @@ GAME_FN(0x464930, THISCALL, uint32_t, sub_464930, (uint32_t self, uint32_t arg1,
         obj[3] = (uint32_t)(uintptr_t)obj;
         obj[2] = (uint32_t)(uintptr_t)obj;
     }
-    CALL(Vec16_Insert_4784a0, edi, FIELD(uint32_t, edi, 8), (uint32_t)(uintptr_t)obj);
-    CALL(SharedRef_Dtor_477a00, (uint32_t)(uintptr_t)obj);
+    CALL(Vector_InsertTileRef, edi, FIELD(uint32_t, edi, 8), (uint32_t)(uintptr_t)obj);
+    CALL(SharedRef_DestructTile, (uint32_t)(uintptr_t)obj);
 
     i = (int32_t)((uint32_t)count << 4);
     t = FIELD(uint32_t, FIELD(uint32_t, self, ((uint32_t)*idx << 4) + 0x24), (uint32_t)i + 4);
     FIELD(uint32_t, t, 0x18) = (uint32_t)*idx;
-    CALL(sub_4648e0, self, arg1, (uint32_t)*idx, arg3);
+    CALL(DeckTable_ChangeCount, self, arg1, (uint32_t)*idx, arg3);
     FIELD(uint32_t, self, 0x100 + (uint32_t)*idx * 4) = 0;
     return FIELD(uint32_t, FIELD(uint32_t, self, ((uint32_t)*idx << 4) + 0x24), (uint32_t)i + 4);
 }

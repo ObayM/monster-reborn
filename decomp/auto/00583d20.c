@@ -1,69 +1,68 @@
-#include "../decomp.h"
+#include "../cards.h"
 
+/* the arguments of the command that asks which monster to take from the Deck */
 typedef struct Cmd583d20 {
-    uint16_t w0;     /* 0x00 */
-    uint16_t w1;     /* 0x02 */
-    uint8_t  flags;  /* 0x04 */
+    uint16_t card;    /* 0x00  the monster to look for */
+    uint16_t player;  /* 0x02  bit 0: whose turn it is to pick */
+    uint8_t  flags;   /* 0x04 */
 } Cmd583d20;
-_Static_assert(offsetof(Cmd583d20, w0) == 0 && offsetof(Cmd583d20, w1) == 2 && offsetof(Cmd583d20, flags) == 4, "Cmd583d20");
+_Static_assert(offsetof(Cmd583d20, card) == 0 && offsetof(Cmd583d20, player) == 2 && offsetof(Cmd583d20, flags) == 4, "Cmd583d20");
 
+/* carries the "add a monster from the Deck" question one step further */
 GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
-    uint32_t op, b, w1b, m;
+    uint32_t step, player, seats;
 
     if ((cmd->flags & 4) != 0)
         return 0;
 
-    op = Ask_RunStep;
-    if ((uint32_t)(op - 0x64) > 0x1c)
+    step = Ask_RunStep;
+    if ((uint32_t)(step - 0x64) > 0x1c)
         return 0;
 
-    b = (uint32_t)(cmd->w1 & 1);
-    w1b = b;
+    player = (uint32_t)(cmd->player & 1);
 
-    switch (op) {
-    case 100: {
-        uint32_t v = ((w1b << 15) | 0x60);
-        CALL(Event_Post, v, 0, 0, 0);
+    switch (step) {
+    case 0x64:
+        CALL(Event_Post, (player << 15) | 0x60, 0, 0, 0);
         return 1;
-    }
     case 0x78:
-        CALL(Question_ViewOpponentsDeck, 1 - b);
-        return 100;
+        CALL(Question_ViewOpponentsDeck, 1 - player);
+        return 0x64;
     case 0x7e: {
-        uint32_t p = CALL(Table_GetEntry);
-        uint32_t v = *(uint16_t *)(uintptr_t)p;
-        uint32_t u = CALL(Card_Kind, v & 0xfff);
-        if (CALL(CardBank_FindAndPost, cmd->w1 & 1u, u) != 0) {
-            uint32_t msk;
-            uint8_t idx;
-            p = CALL(Table_GetEntry);
-            v = *(uint16_t *)(uintptr_t)p;
-            msk = v & 0xfff;
-            CALL(Event_ShowFlip, cmd->w1 & 1u, msk);
-            idx = ((uint8_t *)&Player_HandCount)[(cmd->w1 & 1u) * 0xd44];
-            p = CALL(Table_GetEntry);
-            v = *(uint16_t *)(uintptr_t)p;
-            u = CALL(Card_Kind, v & 0xfff);
-            CALL(Event_Post, (((cmd->w1 & 1u) << 15) | 0x1f), u, (uint32_t)idx, 0);
+        uint32_t entry, word, kind, id;
+        uint8_t hand_count;
+        entry = CALL(Table_GetEntry);
+        word = *(uint16_t *)(uintptr_t)entry;
+        kind = CALL(Card_Kind, word & 0xfff);
+        if (CALL(CardBank_FindAndPost, cmd->player & 1u, kind) != 0) {
+            entry = CALL(Table_GetEntry);
+            word = *(uint16_t *)(uintptr_t)entry;
+            id = word & 0xfff;
+            CALL(Event_ShowFlip, cmd->player & 1u, id);
+            hand_count = ((uint8_t *)&Player_HandCount)[(cmd->player & 1u) * 0xd44];
+            entry = CALL(Table_GetEntry);
+            word = *(uint16_t *)(uintptr_t)entry;
+            kind = CALL(Card_Kind, word & 0xfff);
+            CALL(Event_Post, ((cmd->player & 1u) << 15) | 0x1f, kind, (uint32_t)hand_count, 0);
         }
-        return 100;
+        return 0x64;
     }
     case 0x7f: {
-        uint32_t r = CALL(Card_Kind, (uint32_t)cmd->w0);
-        CALL(Selection_Open, b, 6, r & 0xffff, 0);
+        uint32_t kind = CALL(Card_Kind, (uint32_t)cmd->card);
+        CALL(Selection_Open, player, 6, kind & 0xffff, 0);
         return 0x7e;
     }
     case 0x80: {
-        uint32_t r = CALL(Card_Kind, (uint32_t)cmd->w0);
-        if (CALL(Selection_Build, b, r, 0) == 0) {
-            m = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
-            if ((~((uint8_t)(m >> (cmd->w1 & 1u))) & 1) != 0)
+        uint32_t kind = CALL(Card_Kind, (uint32_t)cmd->card);
+        if (CALL(Selection_Build, player, kind, 0) == 0) {
+            seats = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
+            if ((~((uint8_t)(seats >> (cmd->player & 1u))) & 1) != 0)
                 CALL(Dialog_SetText, 0x15);
             return 0x78;
         }
-        m = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
-        if (((m >> (int8_t)(cmd->w1 & 1)) & 1) != 0) {
-            CALL(Cpu_PickCard, cmd->w1 & 1u, (uint32_t)cmd->w0, 0);
+        seats = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
+        if (((seats >> (int8_t)(cmd->player & 1)) & 1) != 0) {
+            CALL(Cpu_PickCard, cmd->player & 1u, (uint32_t)cmd->card, 0);
             return 0x7e;
         }
         CALL(Dialog_SetText, 0x16);

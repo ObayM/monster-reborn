@@ -20,7 +20,7 @@ static uint32_t sub_BlendPixel_499bb0(uint32_t src, uint32_t dst)
 }
 
 /* blends a scaled rectangular surface region into the destination buffer */
-GAME_FN(0x499bb0, THISCALL, uint32_t, BlendSurface_499bb0,
+GAME_FN(0x499bb0, THISCALL, uint32_t, Canvas_DrawSub,
         (uint8_t *self, uint8_t *param2, uint32_t param3, uint32_t param4,
          uint32_t param5, uint32_t param6, uint32_t param7))
 {
@@ -32,7 +32,7 @@ GAME_FN(0x499bb0, THISCALL, uint32_t, BlendSurface_499bb0,
     uint32_t mode;
 
     A_addr = FIELD(uint32_t, param2, 8);
-    if (CALL(Rect_AdjustSource, self, param2, param3, param4, param5, param6, param7) != 0)
+    if (CALL(Canvas_ClipBlit, self, param2, param3, param4, param5, param6, param7) != 0)
         return 0;
 
     v = sub_Load32_499bb0(A_addr + 0x28);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates internal state/counters based on mode and remaining count */
-GAME_FN(0x475500, THISCALL, uint32_t, sub_475500, (uint8_t *self)) {
+GAME_FN(0x475500, THISCALL, uint32_t, NewBadge_Update, (uint8_t *self)) {
     uint32_t state = FIELD(uint32_t, self, 0x28);
     if (state != 1)
         return state - 1;

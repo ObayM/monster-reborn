@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* one-shot teardown of a global object array: destroys each object, frees the array, resets globals */
-GAME_FN(0x54dbe0, CDECLCALL, void, GlobalArray_Destroy, (void)) {
+GAME_FN(0x54dbe0, CDECLCALL, void, SpareVector_StaticDestruct, (void)) {
     uint8_t flag = GAME_VAR(uint8_t, 0xa52ed4);
     uint32_t esi;
     uint32_t edi;

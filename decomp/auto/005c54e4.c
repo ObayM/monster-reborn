@@ -12,7 +12,7 @@ GAME_FN(0x5c54e4, CDECLCALL, int32_t, CRT_GetCodePage, (int32_t cp)) {
         return (int32_t)WIN32(GetACP);
     }
     if (cp == -4) {
-        cp = GAME_VAR(int32_t, 0xa539ec);
+        cp = GAME_VAR(int32_t, ADDR(Locale_CodePage));
         GAME_VAR(uint32_t, 0xa5391c) = 1;
     }
     return cp;

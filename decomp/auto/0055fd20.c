@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map<uint,...>::lower_bound-style lookup: returns first node whose key is not less than *key, else the head node */
-GAME_FN(0x55fd20, THISCALL, uint32_t *, Map_LowerBound_55fd20, (uint32_t *self, uint32_t *key)) {
+GAME_FN(0x55fd20, THISCALL, uint32_t *, SoundSet_UpperBound, (uint32_t *self, uint32_t *key)) {
     uint32_t lock;
     uint32_t *res;
     uint32_t *node;
@@ -11,7 +11,7 @@ GAME_FN(0x55fd20, THISCALL, uint32_t *, Map_LowerBound_55fd20, (uint32_t *self, 
     CALL(CritSec_Enter, &lock);
     res = (uint32_t *)self[1];
     node = (uint32_t *)res[1];
-    nil = GAME_VAR(uint32_t *, 0xa53708);
+    nil = GAME_VAR(uint32_t *, ADDR(Sound_SetNil));
     if (node != nil) {
         k = *key;
         do {
@@ -23,6 +23,6 @@ GAME_FN(0x55fd20, THISCALL, uint32_t *, Map_LowerBound_55fd20, (uint32_t *self, 
             }
         } while (node != nil);
     }
-    CALL_THIS(AT_sub_5c1ec9, &lock);
+    CALL_THIS(AT_CritSec_Leave, &lock);
     return res;
 }

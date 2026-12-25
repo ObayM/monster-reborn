@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adds two RGB colors and clamps each channel to 255, writing an opaque alpha byte */
-GAME_FN(0x51e940, THISCALL, uint32_t, Color_AddClamp_51e940, (uint8_t *self, const uint8_t *other)) {
+GAME_FN(0x51e940, THISCALL, uint32_t, Color32_AddSatBgr, (uint8_t *self, const uint8_t *other)) {
     uint16_t r = (uint16_t)((uint16_t)self[0] + (uint16_t)other[0]);
     uint16_t g = (uint16_t)((uint16_t)self[1] + (uint16_t)other[1]);
     uint16_t b = (uint16_t)((uint16_t)self[2] + (uint16_t)other[2]);

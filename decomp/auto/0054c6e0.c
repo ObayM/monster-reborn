@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances a counter, validates the object, and notifies a sub-object */
-GAME_FN(0x54c6e0, THISCALL, int32_t, sub_54c6e0, (void *self)) {
+GAME_FN(0x54c6e0, THISCALL, int32_t, Movie_Play, (void *self)) {
     int32_t value;
     uint32_t delta;
     uint32_t *vtable;

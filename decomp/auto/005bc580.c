@@ -6,7 +6,7 @@ GAME_FN(0x5bc580, CDECLCALL, void, Event_ReadReplay, (uint32_t param_1)) {
     uint16_t w0, w1, w2, w3;
 
     if (iVar1 != 0) {
-        GAME_VAR(uint8_t, 0xa54e5d) |= 2;
+        Duel_SeatsHigh |= 2;
         return;
     }
     for (;;) {
@@ -25,5 +25,5 @@ GAME_FN(0x5bc580, CDECLCALL, void, Event_ReadReplay, (uint32_t param_1)) {
             break;
         }
     }
-    GAME_VAR(uint8_t, 0xa54e5d) |= 2;
+    Duel_SeatsHigh |= 2;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances an indexed position via a sine table, then drives two virtual objects and spawns the next effect */
-GAME_FN(0x4877f0, THISCALL, uint32_t, sub_4877f0, (void *self_, uint32_t arg)) {
+GAME_FN(0x4877f0, THISCALL, uint32_t, FusionMark_Draw, (void *self_, uint32_t arg)) {
     uint8_t *self = (uint8_t *)self_;
     uint32_t p = *(uint32_t *)(self + 0x20);
     uint32_t A = *(uint32_t *)(self + 0x14);
@@ -17,7 +17,7 @@ GAME_FN(0x4877f0, THISCALL, uint32_t, sub_4877f0, (void *self_, uint32_t arg)) {
     *(int32_t *)(frame + 0xc) = local1;
     *(int32_t *)(frame + 0x10) = local2;
 
-    int32_t *tbl = &GAME_VAR(int32_t, 0xa52ee8);
+    int32_t *tbl = &GAME_VAR(int32_t, ADDR(Math_Cosines));
     uint32_t acc = *(uint32_t *)(self + 0x18);
     int32_t iVar2;
     int32_t iVar3;
@@ -69,7 +69,7 @@ GAME_FN(0x4877f0, THISCALL, uint32_t, sub_4877f0, (void *self_, uint32_t arg)) {
     uint32_t a2 = *(uint32_t *)(uintptr_t)(arr84 + idx * 8u + 4u);
     uint32_t angle = 0u - acc;
 
-    uint32_t ret = CALL(sub_422c00, arg, a2, (uint32_t)local1, (uint32_t)local2,
+    uint32_t ret = CALL(Sprite_DrawBlendedRotated, arg, a2, (uint32_t)local1, (uint32_t)local2,
                               angle, (uint32_t)iVar2, (uint32_t)iVar2, (uint32_t)iVar3);
     return ret;
 }

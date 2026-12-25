@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* constructor: sets vtable, defaults, and registers the instance in a global */
-GAME_FN(0x4a6a50, THISCALL, uint32_t, sub_4a6a50, (uint32_t *self)) {
-    self[0] = 0x5dc6c0;
+GAME_FN(0x4a6a50, THISCALL, uint32_t, DirectSound_Construct, (uint32_t *self)) {
+    self[0] = ADDR(DirectSound_Vtable);
     self[1] = 0;
     self[2] = 0;
     if (CALL(Com_InitThread) != 0) {
@@ -11,10 +11,10 @@ GAME_FN(0x4a6a50, THISCALL, uint32_t, sub_4a6a50, (uint32_t *self)) {
         FIELD(uint8_t, self, 0x14) = 1;
     }
     self[3] = 7;
-    uint32_t r = CALL(Sound_Init, self);
-    GAME_VAR(uint32_t, 0x5eca2c) = r;
+    uint32_t r = CALL(DirectSound_Init, self);
+    DirectSound_InitError = r;
     if (r == 0) {
-        CALL(sub_493fe0, self);
+        CALL(WindowHandlers_AddForCurrentThread, self);
     }
     return (uint32_t)self;
 }

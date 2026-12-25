@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes (scale * param) / 1000 and forwards it to a stdcall method on the object at self+0x04 */
-GAME_FN(0x55edb0, THISCALL, uint32_t, sub_55edb0, (void *self, uint32_t param_2)) {
+GAME_FN(0x55edb0, THISCALL, uint32_t, Sound_SetProgress, (void *self, uint32_t param_2)) {
     void *obj = FIELD(void *, self, 0x04);
     if (obj == 0) return 0xffffffff;
     uint32_t scale = FIELD(uint32_t, self, 0x20);

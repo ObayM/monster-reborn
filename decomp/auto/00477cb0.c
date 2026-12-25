@@ -9,9 +9,9 @@ struct Obj477cb0 {
 };
 _Static_assert(offsetof(Obj477cb0, obj) == 4 && offsetof(Obj477cb0, owns) == 8, "Obj477cb0");
 
-GAME_FN(0x477cb0, THISCALL, void, Obj477cb0_Cleanup, (Obj477cb0 *self)) {
+GAME_FN(0x477cb0, THISCALL, void, AutoArray_Destruct, (Obj477cb0 *self)) {
     uint32_t obj = self->obj;
-    self->vtbl = 0x5db838;
+    self->vtbl = ADDR(AutoArray_Vtable);
     if (obj != 0 && self->owns != 0) {
         CALL(Mem_Free, obj);
         self->owns = 0;

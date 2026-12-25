@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine step: dispatch on mode, scan pending objects or resolve a card zone record */
-GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
+GAME_FN(0x4074f0, CDECLCALL, void, Command_MoveAcrossField, (void)) {
     uint32_t state = Command_State;
     uint32_t local8 = (Event_Current & 0xffffu) >> 15;
     uint32_t u7 = (uint32_t)Event_Arg1;
@@ -14,7 +14,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
     }
 
     if (mode == 0u || mode == 2u) {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3404);
+        uint32_t base = PlaceMarks_Instance;
         uint32_t cur = *(uint32_t *)(uintptr_t)(base + 8);
         uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x0c);
         uint32_t st = state;
@@ -45,7 +45,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         byte = *(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + u7 * 0x90u + (local8 & 1u) * 0xd44u);
         w = (((byte << 8) | (u7 & 0xffu)) << 6) | (local8 & 1u);
         (void)w;
-        (void)CALL(sub_486cc0, local8, u7);
+        (void)CALL(PlaceMarks_ShowTribute, local8, u7);
         st = Command_State;
         st = (st ^ (((st + 1) ^ st) & 0x7fu)) & 0xffffc07fu;
         Command_State = st;
@@ -111,7 +111,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         orig4 = ORIG_STACK(uint32_t, 0x14);
         local4_slot = (orig4 & 0xffff0000u) | l4;
 
-        (void)CALL(sub_40ce10, Moving_Card & 0xfffu,
+        (void)CALL(CardAnim_MoveToPlace, Moving_Card & 0xfffu,
                          &local4_slot, &lc);
 
         st = Command_State;

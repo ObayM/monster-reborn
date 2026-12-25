@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* bitmap helper: tests bit `index`, queries neighbors via 0x5ccf79/BitArray_Clear, then clears bits at/after it and zeroes trailing words */
-GAME_FN(0x5cd018, CDECLCALL, uint32_t, Bitmap_ClearAt, (uint32_t base, int32_t index)) {
+/* bitmap helper: tests bit `index`, queries neighbors via Mantissa_IsTailZero/Mantissa_IncrementAt, then clears bits at/after it and zeroes trailing words */
+GAME_FN(0x5cd018, CDECLCALL, uint32_t, Mantissa_RoundAt, (uint32_t base, int32_t index)) {
     uint32_t result = 0;
     int32_t w = index / 32;
     int32_t r = index % 32;
@@ -10,8 +10,8 @@ GAME_FN(0x5cd018, CDECLCALL, uint32_t, Bitmap_ClearAt, (uint32_t base, int32_t i
     uint32_t mask = (uint32_t)1 << (sh & 31);
 
     if ((*word & mask) != 0) {
-        if (CALL(sub_5ccf79, base, (uint32_t)index + 1u) == 0) {
-            result = CALL(BitArray_Clear, base, (uint32_t)index - 1u);
+        if (CALL(Mantissa_IsTailZero, base, (uint32_t)index + 1u) == 0) {
+            result = CALL(Mantissa_IncrementAt, base, (uint32_t)index - 1u);
         }
     }
     *word = *word & ((uint32_t)0xFFFFFFFFu << (sh & 31));

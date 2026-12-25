@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* memmove: copies count bytes from src to dst, handling overlap; returns dst */
-GAME_FN(0x5c38c0, CDECLCALL, uint32_t, memmove_5c38c0, (uint8_t *dst, const uint8_t *src, uint32_t count)) {
+GAME_FN(0x5c38c0, CDECLCALL, uint32_t, Mem_MoveBytes, (uint8_t *dst, const uint8_t *src, uint32_t count)) {
     uint32_t end = (uint32_t)src + count;
     if ((uint32_t)dst > (uint32_t)src && (uint32_t)dst < end) {
         uint32_t i = count;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* If this->field_4 is NULL returns 1; otherwise calls its handler with (field_4, out_slot) and returns the updated slot value when the handler returns 0 */
-GAME_FN(0x55ed10, THISCALL, uint32_t, sub_55ed10, (void *self)) {
+GAME_FN(0x55ed10, THISCALL, uint32_t, Sound_GetVolume, (void *self)) {
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0);
     uint32_t obj;
     *slot = (uint32_t)self;

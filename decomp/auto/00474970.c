@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Releases a refcounted buffer, tears down the sub-objects at +0x64 and +0x04, and resets their vtables */
-GAME_FN(0x474970, THISCALL, void, sub_474970, (uint8_t *self)) {
+GAME_FN(0x474970, THISCALL, void, WarningScrollBar_Destruct, (uint8_t *self)) {
     uint32_t v = FIELD(uint32_t, self, 0xe4);
     if (v != 0) {
         uint8_t *p = (uint8_t *)(uintptr_t)(v - 1);
@@ -15,15 +15,15 @@ GAME_FN(0x474970, THISCALL, void, sub_474970, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;
     FIELD(uint32_t, self, 0xec) = 0;
-    FIELD(uint32_t, self, 0x64) = 0x5da4b0;
+    FIELD(uint32_t, self, 0x64) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x64, 0x7fffffff);
     uint32_t last  = FIELD(uint32_t, self, 0xc8);
     uint32_t first = FIELD(uint32_t, self, 0xc4);
-    CALL(Vec_Erase, self + 0xc0, first, last);
+    CALL(OwnVec_Erase, self + 0xc0, first, last);
     CALL(OwnVec_Clear, self + 0xc0);
-    CALL(sub_549630, self + 0x64);
-    FIELD(uint32_t, self, 0x0) = 0x5daa98;
-    FIELD(uint32_t, self, 0x4) = 0x5daa58;
+    CALL(AssetList_Destruct, self + 0x64);
+    FIELD(uint32_t, self, 0x0) = ADDR(Control_Vtable);
+    FIELD(uint32_t, self, 0x4) = ADDR(SharedRef_MouseVtable);
     uint32_t eax = FIELD(uint32_t, self, 0xc);
     if (eax != 0) {
         if (eax == (uint32_t)(uintptr_t)(self + 4)) {
@@ -43,5 +43,5 @@ GAME_FN(0x474970, THISCALL, void, sub_474970, (uint8_t *self)) {
         FIELD(uint32_t, self, 0xc) = 0;
     }
     FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 4) = 0x5da448;
+    FIELD(uint32_t, self, 4) = ADDR(SharedRef_BaseVtable);
 }

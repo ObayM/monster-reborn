@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* advances a cursor by 0x14 bytes and rolls over to the next block when exhausted */
-GAME_FN(0x412830, THISCALL, uint32_t, Cursor_Advance, (uint8_t *self)) {
+GAME_FN(0x412830, THISCALL, uint32_t, Deque_PopFront, (uint8_t *self)) {
     uint32_t old_pos = FIELD(uint32_t, self, 0x0c);
     FIELD(uint32_t, self, 0x0c) = old_pos + 0x14;
-    CALL(SharedRef_Release_411a90, old_pos);
+    CALL(SharedRef_PopScene, old_pos);
 
     uint32_t rem = FIELD(uint32_t, self, 0x2c) - 1;
     FIELD(uint32_t, self, 0x2c) = rem;

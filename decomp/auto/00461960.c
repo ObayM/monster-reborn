@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears an entry, updates two sub-objects, and accumulates half-offsets into two output values */
-GAME_FN(0x461960, THISCALL, void, sub_461960, (uint8_t *self, uint32_t *arg1, uint32_t *arg2)) {
+GAME_FN(0x461960, THISCALL, void, Panel_GetCenter, (uint8_t *self, uint32_t *arg1, uint32_t *arg2)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *slot0 = (uint32_t *)(frame + 0x0c);
     uint32_t *slot1 = (uint32_t *)(frame + 0x10);
@@ -28,7 +28,7 @@ GAME_FN(0x461960, THISCALL, void, sub_461960, (uint8_t *self, uint32_t *arg1, ui
 
     uint32_t *p1 = arg1;
     uint32_t *p2 = arg2;
-    CALL(sub_4618f0, self, p1, p2);
+    CALL(Panel_GetPosition, self, p1, p2);
 
     uint32_t l1 = *slot1;
     uint32_t a1 = p1[0];

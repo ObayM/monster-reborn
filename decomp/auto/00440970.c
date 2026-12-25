@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* initializes two 0xb8-byte entries in an array when the object's flag at 0x14 is clear */
-GAME_FN(0x440970, THISCALL, void, sub_440970, (void *self, uint32_t arg)) {
-    CALL(sub_488100, self, arg);
+GAME_FN(0x440970, THISCALL, void, PositionDialog_Draw, (void *self, uint32_t arg)) {
+    CALL(Dialog_Draw, self, arg);
     if (FIELD(uint32_t, self, 0x14) == 0) {
         int32_t half = (int32_t)FIELD(int32_t, self, 0x30) / 2;
         int32_t A = (int32_t)((uint32_t)half + FIELD(uint32_t, self, 0x20) - 0x32u);

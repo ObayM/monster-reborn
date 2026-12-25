@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* computes adjusted coordinates and dispatches a virtual draw call on param_2 */
-GAME_FN(0x4538f0, THISCALL, uint32_t, sub_4538f0, (uint8_t *self, uint32_t param_2)) {
-    int32_t half_a = GAME_VAR(int32_t, 0x5f2ffc) / 2;
-    int32_t half_b = GAME_VAR(int32_t, 0x5f3000) / 2;
+GAME_FN(0x4538f0, THISCALL, uint32_t, CardFadeEffect_Draw, (uint8_t *self, uint32_t param_2)) {
+    int32_t half_a = CardArt_FullWidth / 2;
+    int32_t half_b = CardArt_FullHeight / 2;
 
     uint32_t slot;
-    uint16_t word = *(uint16_t *)CALL(GetField24_418b50, FIELD(uint32_t, self, 0x20), &slot);
+    uint16_t word = *(uint16_t *)CALL(CardView_GetSpot, FIELD(uint32_t, self, 0x20), &slot);
 
     int32_t level = FIELD(int32_t, self, 0x10);
     uint32_t alpha = 0xffu - (uint32_t)level;
@@ -16,9 +16,9 @@ GAME_FN(0x4538f0, THISCALL, uint32_t, sub_4538f0, (uint8_t *self, uint32_t param
     uint8_t *obj = FIELD(uint8_t *, self, 0x20);
     uint8_t ty = FIELD(uint8_t, obj, 0x24) & 0x3e;
     uint32_t anim = FIELD(int32_t, obj, 0x48) >= 0x80 ? (uint32_t)(uintptr_t)(obj + 0x54)
-                                                     : GAME_VAR(uint32_t, 0x5f2fd4);
+                                                     : CardView_BackPictures;
     uint32_t id = (uint32_t)(FIELD(int32_t, obj, 0x40) / 128) * 90u;
-    uint32_t image = ty == 0x16 ? CALL(sub_41f130, anim, id) : CALL(sub_41f2e0, anim, id);
+    uint32_t image = ty == 0x16 ? CALL(CardArt_GetHandPicture, anim, id) : CALL(CardArt_GetFieldPicture, anim, id);
 
     uint32_t vtable = FIELD(uint32_t, param_2, 0);
     uint32_t y = FIELD(uint32_t, self, 0x1c) - (uint32_t)(half_b / 2) + (uint32_t)shift;

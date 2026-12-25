@@ -10,7 +10,7 @@ struct SharedRef475 {
 _Static_assert(offsetof(SharedRef475, obj) == 4 && offsetof(SharedRef475, next) == 8 && offsetof(SharedRef475, prev) == 0xc, "SharedRef475");
 
 /* removes every element whose object's state (+0xc4) is 4 from a vector of 16-byte shared refs (begin +0x14, end +0x18) */
-GAME_FN(0x475fd0, THISCALL, void, sub_475fd0, (uint32_t self)) {
+GAME_FN(0x475fd0, THISCALL, void, WindowStack_RemoveClosed, (uint32_t self)) {
     SharedRef475 *cur = FIELD(SharedRef475 *, self, 0x14);
     if (cur == FIELD(SharedRef475 *, self, 0x18)) return;
     do {

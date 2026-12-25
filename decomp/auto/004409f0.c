@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs a coin-effect object with its nested subobjects and strings */
-GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
+GAME_FN(0x4409f0, THISCALL, uint32_t, CoinDialog_Construct, (void *self_, uint32_t arg)) {
     uint8_t *s = (uint8_t *)self_;
     uint8_t *f = (uint8_t *)guest_frame();
     uint8_t *edi;
@@ -14,9 +14,9 @@ GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
     uint8_t c, dl;
 
     FIELD(uint32_t, f, 0x14) = (uint32_t)(uintptr_t)s;
-    CALL(sub_45cf80, s, 1u);
+    CALL(ScreenObject_Construct, s, 1u);
 
-    FIELD(uint32_t, s, 0x00) = 0x5dac44u;
+    FIELD(uint32_t, s, 0x00) = ADDR(Popup_Vtable);
     FIELD(uint32_t, s, 0x10) = 0u;
     FIELD(uint8_t, s, 0x18) = 0;
     FIELD(uint8_t, s, 0x19) = 0;
@@ -24,21 +24,21 @@ GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
     FIELD(uint32_t, s, 0x14) = 0x100u;
 
     FIELD(uint8_t, s, 0x34) = (uint8_t)arg;
-    CALL(RefString_Release, (void *)(s + 0x34), 0u);
-    CALL(RefWrapper_Ctor, (void *)(s + 0x48));
-    CALL(sub_41ae80, (void *)(s + 0x5c));
+    CALL(String_Tidy, (void *)(s + 0x34), 0u);
+    CALL(TextStyle_ConstructHolder, (void *)(s + 0x48));
+    CALL(Layout_Construct, (void *)(s + 0x5c));
 
-    FIELD(uint32_t, s, 0x00) = 0x5dad30u;
-    CALL(sub_487e70, s, arg, 0u);
+    FIELD(uint32_t, s, 0x00) = ADDR(Dialog_Vtable);
+    CALL(Dialog_LoadText, s, arg, 0u);
 
     edi = s + 0xe8;
     FIELD(uint32_t, f, 0x4c) = (uint32_t)(uintptr_t)edi;
-    CALL(sub_549520, edi);
+    CALL(AssetList_Construct, edi);
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da504u;
-    CALL(sub_44c710, (void *)(edi + 0x5c));
+    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, (void *)(edi + 0x5c));
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da4b0u;
+    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, edi, 0x6c) = 0;
     FIELD(uint32_t, edi, 0x78) = 0u;
     FIELD(uint32_t, edi, 0x74) = 0u;
@@ -46,17 +46,17 @@ GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
 
     dl = FIELD(uint8_t, f, 0x4c);
     FIELD(uint8_t, edi, 0x7c) = dl;
-    CALL(RefString_Release, (void *)(edi + 0x7c), 0u);
+    CALL(String_Tidy, (void *)(edi + 0x7c), 0u);
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da45cu;
+    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
 
     a1 = FIELD(uint32_t, s, 0x2c);
-    FIELD(uint32_t, s, 0x00) = 0x5dae18u;
+    FIELD(uint32_t, s, 0x00) = ADDR(CoinDialog_Vtable);
     if ((int32_t)a1 <= 0xc8) {
         a1 = 0xc8u;
     }
     a2 = FIELD(uint32_t, s, 0x30) + 0x32u;
-    CALL(sub_488140, s, a1, a2);
+    CALL(Dialog_FitSize, s, a1, a2);
 
     first_ret = CALL(String_Construct, (void *)(f + 0x2c),
                           (const char *)STR(0x5eba6c, "duel/effect/coin.txt"), (void *)(f + 0x4c));
@@ -70,13 +70,13 @@ GAME_FN(0x4409f0, THISCALL, uint32_t, sub_4409f0, (void *self_, uint32_t arg)) {
     v[3] = (uint32_t)(uintptr_t)(f + 0x13);
 
     FIELD(uint32_t, f, 0x18) = (uint32_t)(uintptr_t)stale;
-    CALL(StrCopyAppend_40eed0, (void *)v, second_ret, first_ret);
+    CALL(String_Concat, (void *)v, second_ret, first_ret);
 
     vtbl = FIELD(uint32_t, edi, 0x00);
     fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x00);
     CALL_THIS(fn, edi, v[0], v[1], v[2], v[3]);
 
-    CALL(RefString_Release, (void *)(f + 0x1c), 1u);
+    CALL(String_Tidy, (void *)(f + 0x1c), 1u);
 
     p = FIELD(uint32_t, f, 0x30);
     if (p != 0) {

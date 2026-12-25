@@ -18,7 +18,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, Run_Ritual, (Sub_5999d0_Arg *self)) {
     case 99: {
         uint32_t player = self->unk2 & 1;
         CALL(Summon_SpecialAsk, player, 0xa55c90u, 1u, 1u, 0xbu,
-                   (uint32_t)GAME_VAR(uint32_t, 0xa53750));
+                   (uint32_t)Ritual_Picked);
         return 0x62;
     }
     case 100: {
@@ -37,7 +37,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, Run_Ritual, (Sub_5999d0_Arg *self)) {
                 p = self->unk2 & 1;
                 src = ADDR(Player_Hand) + 4u * (i + 0x351u * p);
                 CALL(Card_Copy, 0xa55c90u, src);
-                GAME_VAR(uint32_t, 0xa53750) = i;
+                Ritual_Picked = i;
                 return 0x63;
             }
             p = self->unk2 & 1;

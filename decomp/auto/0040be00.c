@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* processes a 16-bit code word from the Event_Arg2/Event_Arg1/Event_Arg3 globals, updating message buffers and Command_State flags */
-GAME_FN(0x40be00, CDECLCALL, uint32_t, sub_40be00, (void)) {
+GAME_FN(0x40be00, CDECLCALL, uint32_t, Command_ShowDialog, (void)) {
     uint8_t buf[256];
     uint32_t flags = Command_State;
     uint32_t code = Event_Arg2 & 0xffffu;
@@ -39,7 +39,7 @@ GAME_FN(0x40be00, CDECLCALL, uint32_t, sub_40be00, (void)) {
     }
 
     {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t obj = DuelField_Instance;
         uint32_t p = *(uint32_t *)(uintptr_t)(obj + 0x1308);
         if (p == 0 || *(uint8_t *)(uintptr_t)(p + 4) == 0) {
             flags &= ~0x4000u;

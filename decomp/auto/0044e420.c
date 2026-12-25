@@ -11,15 +11,15 @@ _Static_assert(offsetof(StrObj, f0) == 0x00 && offsetof(StrObj, ptr) == 0x04 &&
                offsetof(StrObj, len) == 0x08 && offsetof(StrObj, extra) == 0x0c,
                "StrObj");
 
-GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x44e420, THISCALL, void, TextInput_SetText, (uint8_t *self, uint8_t *arg)) {
     uint8_t *empty = (uint8_t *)ADDR(String_Empty);
     uint32_t argAddr = (uint32_t)(uintptr_t)arg;
 
-    uint32_t r = CALL(sub_40f650, 0);
-    CALL(Font_SetByIndex, self + 0xc0, r);
-    CALL(sub_544b20, self + 0xc0, 0xe);
-    CALL(sub_544b40, self + 0xc0, 0xffffffffu);
-    CALL(Obj_SetField18, self + 0xc0, FIELD(uint32_t, self, 0x10));
+    uint32_t r = CALL(Language_AdjustId, 0);
+    CALL(Font_SetFaceByIndex, self + 0xc0, r);
+    CALL(Font_SetHeight, self + 0xc0, 0xe);
+    CALL(Font_SetShadowColor, self + 0xc0, 0xffffffffu);
+    CALL(Font_SetColor, self + 0xc0, FIELD(uint32_t, self, 0x10));
 
     StrObj s1;
     s1.f0 = ORIG_STACK(uint32_t, 0x2c);
@@ -38,14 +38,14 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
     uint32_t out28 = ORIG_STACK(uint32_t, 0x28);
     uint32_t charArg = ORIG_STACK(uint32_t, 0x1c);
 
-    CALL(RefString_Release, &s1, 0);
+    CALL(String_Tidy, &s1, 0);
 
-    CALL(Vec_CopyDownSetEnd, self + 0x30,
+    CALL(Vector_EraseTail32, self + 0x30,
               FIELD(uint32_t, self, 0x34),
               FIELD(uint32_t, self, 0x38));
 
     uint32_t counter = 0;
-    CALL(Vector_InsertN_43c2d0, self + 0x30, FIELD(uint32_t, self, 0x38), 1, &counter);
+    CALL(Vector_InsertN32, self + 0x30, FIELD(uint32_t, self, 0x38), 1, &counter);
     counter = 0;
 
     uint32_t outerLen = FIELD(uint32_t, arg, 0x8);
@@ -55,25 +55,25 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
             if ((uint32_t)outerLen < counter || FIELD(uint32_t, arg, 0x4) == 0) {
                 cp = empty;
             } else {
-                CALL(sub_44ee30, arg);
+                CALL(String_Freeze, arg);
                 cp = (uint8_t *)(uintptr_t)(FIELD(uint32_t, arg, 0x4) + counter);
             }
 
             uint8_t ch = *cp;
             charArg = (charArg & 0xffffff00u) | (uint32_t)ch;
-            CALL(StdString_AppendFill, &s1, 1, charArg);
+            CALL(String_AppendFill, &s1, 1, charArg);
 
             uint8_t *srcp = s1.ptr ? s1.ptr : empty;
 
             ((uint8_t *)&s2.f0)[0] = (uint8_t)argAddr;
-            CALL(RefString_Release, &s2, 0);
+            CALL(String_Tidy, &s2, 0);
 
             uint32_t slen = 0;
             while (srcp[slen] != 0) {
                 slen++;
             }
 
-            uint32_t ok = CALL(StrBuf_Reserve, &s2, slen, 1);
+            uint32_t ok = CALL(String_Reserve, &s2, slen, 1);
             if ((ok & 0xff) != 0) {
                 uint8_t *dst = s2.ptr;
                 uint32_t n4 = slen >> 2;
@@ -86,11 +86,11 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
                     dst[i] = srcp[i];
                     i++;
                 }
-                CALL(sub_402960, &s2, slen);
+                CALL(String_SetLength, &s2, slen);
             }
 
-            CALL(Str_Assign_544f80, self + 0xc0, &s2);
-            CALL(RefString_Release, &s2, 1);
+            CALL(String_Assign, self + 0xc0, &s2);
+            CALL(String_Tidy, &s2, 1);
 
             CALL(Font_Measure, self + 0xc0, &out20, &out28);
 
@@ -109,7 +109,7 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
                     } else {
                         uint8_t prev = scanPtr[-1];
                         if (prev != 0 && prev != 0xff) {
-                            CALL(StrBuf_Reserve, &s1, scanLen, 0);
+                            CALL(String_Reserve, &s1, scanLen, 0);
                             scanLen = s1.len;
                             scanPtr = s1.ptr;
                         }
@@ -129,7 +129,7 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
                     if ((uint32_t)scanLen < idx || scanPtr == NULL) {
                         p = empty;
                     } else {
-                        CALL(sub_44ee30, &s1);
+                        CALL(String_Freeze, &s1);
                         scanPtr = s1.ptr;
                         scanLen = s1.len;
                         p = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)scanPtr + idx);
@@ -144,7 +144,7 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
             }
 
             uint32_t val = out20 - count - 5u;
-            CALL(Vector_InsertN_43c2d0, self + 0x30, FIELD(uint32_t, self, 0x38), 1, &val);
+            CALL(Vector_InsertN32, self + 0x30, FIELD(uint32_t, self, 0x38), 1, &val);
 
             counter++;
             outerLen = FIELD(uint32_t, arg, 0x8);
@@ -152,7 +152,7 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
     }
 
     CALL(String_AssignSub, self + 0x18, arg, 0, String_NoPosition);
-    CALL(Str_Assign_544f80, self + 0xc0, arg);
+    CALL(String_Assign, self + 0xc0, arg);
     CALL(TextSprite_Draw, self + 0x40);
 
     if (s1.ptr != NULL) {

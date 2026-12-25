@@ -9,8 +9,8 @@ struct wipe { uint32_t dst, src; int x, y; uint32_t mode, level, clip; };
 
 #define METHOD(obj, off) GAME_VAR(uint32_t, GAME_VAR(uint32_t, obj) + (off))
 #define TRUNC(v) ((int)(int64_t)(v))
-#define COS(angle) (&GAME_VAR(int, 0xa52ee8))[(angle) & 0x1ff] /* 1 = 0x10000, a full turn = 0x200 */
-#define RANDOM() (CALL(rand_5c3c02) & 255)
+#define COS(angle) (&GAME_VAR(int, ADDR(Math_Cosines)))[(angle) & 0x1ff] /* 1 = 0x10000, a full turn = 0x200 */
+#define RANDOM() (CALL(Rand_Next) & 255)
 
 static int most(int a, int b) { return a > b ? a : b; }
 static int least(int a, int b) { return a < b ? a : b; }
@@ -41,10 +41,10 @@ static void make_cosines(uint32_t guard, uint32_t obj, uint32_t at_exit)
     if (GAME_VAR(uint8_t, guard) & 1) return;
     GAME_VAR(uint8_t, guard) |= 1;
     CALL(Cosines_Init, obj);
-    CALL(sub_5c387c, at_exit);
+    CALL(Exit_Register, at_exit);
 }
 
-static const uint8_t *ripple_table(void) { CALL(sub_558bc0); return GAME_VAR(const uint8_t *, 0xa52eb4); }
+static const uint8_t *ripple_table(void) { CALL(Wipe_EnsureTables); return GAME_VAR(const uint8_t *, ADDR(Wipe_Noise)); }
 
 static int distance(int dx, int dy) { return TRUNC(sqrtl(dx * dx + dy * dy)); }
 
@@ -96,8 +96,8 @@ WIPE(0x54eac0, Wipe_Jitter)
         for (int x = 0; x < w; x += 4) {
             int cw = least(4, w - x), ch = least(2, h - y), a = 0, b = 0;
             if ((int)RANDOM() > t) {
-                a = (int)CALL(rand_5c3c02) % step;
-                b = (int)CALL(rand_5c3c02) % step;
+                a = (int)CALL(Rand_Next) % step;
+                b = (int)CALL(Rand_Next) % step;
                 if (x + a + cw > w) a = 0;
                 if (y + b + ch > h) b = 0;
             }
@@ -385,7 +385,7 @@ WIPE(0x55b3d0, Wipe_TilesSlideIn)
 {
     ripple_table();
     FOR_BLOCKS(8, 8) {
-        int n = ((GAME_VAR(const uint8_t *, 0xa52eb4)[(x / 8 + y / 8 * 0x68) & 255] >> 1) + t >> 4) - 8;
+        int n = ((GAME_VAR(const uint8_t *, ADDR(Wipe_Noise))[(x / 8 + y / 8 * 0x68) & 255] >> 1) + t >> 4) - 8;
         if (n > 0) piece(p, x, y, least(8, w - x), least(least(n, 8), h - y), x, y + 8 - least(n, 8), NULL);
     }
 }

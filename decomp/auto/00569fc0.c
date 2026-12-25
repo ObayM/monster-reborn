@@ -14,5 +14,5 @@ GAME_FN(0x569fc0, CDECLCALL, uint32_t, Zone_ShowBlocked, (void)) {
         } while (col < 5);
         row++;
     } while (bit < 10);
-    return CALL(sub_4497b0, mask);
+    return CALL(FieldView_ShowBlocked, mask);
 }

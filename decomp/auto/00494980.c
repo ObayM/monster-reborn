@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* checks whether the string at this+0x20/len this+0x24 differs from a constant string; if so runs a virtual-call sequence, otherwise returns 2 */
-GAME_FN(0x494980, THISCALL, uint32_t, sub_494980, (uint8_t *self)) {
-    const uint8_t *cs = (const uint8_t *)0x5f23d4;
+GAME_FN(0x494980, THISCALL, uint32_t, MusicPlayer_Play, (uint8_t *self)) {
+    const uint8_t *cs = (const uint8_t *)ADDR(String_Blank);
     uint32_t len = 0;
     while (cs[len]) len++;
     uint32_t n = FIELD(uint32_t, self, 0x24);

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* calls a callback unless either of two state checks is active */
-GAME_FN(0x403bc0, CDECLCALL, uint32_t, sub_403bc0, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t r = CALL(State_Is6);
+GAME_FN(0x403bc0, CDECLCALL, uint32_t, Reaction_OnCardActivated, (uint32_t param_1, uint32_t param_2)) {
+    uint32_t r = CALL(Duel_IsMode6);
     if (r != 0) {
         return r;
     }
@@ -10,5 +10,5 @@ GAME_FN(0x403bc0, CDECLCALL, uint32_t, sub_403bc0, (uint32_t param_1, uint32_t p
     if (r != 0) {
         return r;
     }
-    return CALL_CDECL(GAME_VAR(uint32_t, 0x5da3d8), param_1, param_2, 0);
+    return CALL_CDECL(GAME_VAR(uint32_t, ADDR(Reaction_Table)), param_1, param_2, 0);
 }

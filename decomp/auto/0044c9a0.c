@@ -2,49 +2,49 @@
 
 /* destructor of a large object: tears down embedded members, then the 0x10-byte element vector at +4 */
 static void Rel3020_44c9a0(void) {
-    GAME_VAR(int32_t, 0x5f3020) = GAME_VAR(int32_t, 0x5f3020) - 1;
-    if (GAME_VAR(int32_t, 0x5f3020) == 0) {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f3024);
+    GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) = GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) - 1;
+    if (GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) == 0) {
+        uint32_t obj = Pile_Pictures;
         if (obj != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj, 1);
-            GAME_VAR(uint32_t, 0x5f3024) = 0;
+            Pile_Pictures = 0;
         }
     }
 }
 
 static void Rel2fd0_44c9a0(void) {
-    GAME_VAR(int32_t, 0x5f2fd0) = GAME_VAR(int32_t, 0x5f2fd0) - 1;
-    if (GAME_VAR(int32_t, 0x5f2fd0) == 0) {
-        uint32_t a = GAME_VAR(uint32_t, 0x5f2fd4);
+    GAME_VAR(int32_t, ADDR(CardView_Refs)) = GAME_VAR(int32_t, ADDR(CardView_Refs)) - 1;
+    if (GAME_VAR(int32_t, ADDR(CardView_Refs)) == 0) {
+        uint32_t a = CardView_BackPictures;
         if (a != 0) {
-            CALL(Obj_Delete, a, 1);
-            GAME_VAR(uint32_t, 0x5f2fd4) = 0;
+            CALL(CardPictures_Delete, a, 1);
+            CardView_BackPictures = 0;
         }
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f2fd8);
+        uint32_t obj = CardView_Icons;
         if (obj != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj, 1);
-            GAME_VAR(uint32_t, 0x5f2fd8) = 0;
+            CardView_Icons = 0;
         }
     }
 }
 
 static void Member_44c9a0(uint8_t *p) {
-    FIELD(uint32_t, p, 0) = 0x5dac94;
+    FIELD(uint32_t, p, 0) = ADDR(Pile_Vtable);
     Rel3020_44c9a0();
-    FIELD(uint32_t, p, 0) = 0x5da868;
+    FIELD(uint32_t, p, 0) = ADDR(CardView_Vtable);
     Rel2fd0_44c9a0();
-    CALL(sub_413e90, p + 0xac);
-    CALL(Obj_Destroy_41eed0, p + 0x54);
-    CALL(sub_45cfe0, p);
+    CALL(NumberFont_Destruct, p + 0xac);
+    CALL(CardArt_Destruct, p + 0x54);
+    CALL(ScreenObject_Destruct, p);
 }
 
-GAME_FN(0x44c9a0, THISCALL, void, sub_44c9a0, (uint8_t *self)) {
+GAME_FN(0x44c9a0, THISCALL, void, SideViews_Destruct, (uint8_t *self)) {
     uint8_t *p;
 
     p = self + 0x3a0;
-    FIELD(uint32_t, p, 0) = 0x5dac94;
+    FIELD(uint32_t, p, 0) = ADDR(Pile_Vtable);
     Rel3020_44c9a0();
-    CALL(sub_4188f0, p);
+    CALL(CardView_Destruct, p);
 
     p = self + 0x2e0;
     Member_44c9a0(p);
@@ -53,12 +53,12 @@ GAME_FN(0x44c9a0, THISCALL, void, sub_44c9a0, (uint8_t *self)) {
     Member_44c9a0(p);
 
     p = self + 0x160;
-    FIELD(uint32_t, p, 0) = 0x5dac94;
+    FIELD(uint32_t, p, 0) = ADDR(Pile_Vtable);
     Rel3020_44c9a0();
-    CALL(sub_4188f0, p);
+    CALL(CardView_Destruct, p);
 
-    CALL(VectorDtorIterator_5c3c2d, self + 0x110, 0x10, 5, AT_SharedRef_Dtor_40c330);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x10, 0x10, 0x10, AT_SharedRef_Dtor_40c330);
+    CALL(Array_DestructEach, self + 0x110, 0x10, 5, AT_SharedRef_DestructCardView);
+    CALL(Array_DestructEach, self + 0x10, 0x10, 0x10, AT_SharedRef_DestructCardView);
 
     {
         uint8_t *end = FIELD(uint8_t *, self, 8);

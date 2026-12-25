@@ -1,26 +1,27 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x589200, CDECLCALL, uint16_t, Run_ChangeOfHeart, (uint8_t *p)) {
+/* Change of Heart: the target monster fights for the other side from now on */
+GAME_FN(0x589200, CDECLCALL, uint16_t, Run_ChangeOfHeart, (Effect *effect)) {
     uint32_t out;
-    uint32_t v, lo, hi, card, w, u;
+    uint32_t target, target_player, target_place, kind, effect_id, link;
 
-    if ((FIELD(uint8_t, p, 4) & 4u) != 0) return 0;
-    if (CALL(Effect_TargetIsThere, p, 0u, &out) == 0) return 0;
+    if (effect->negated) return 0;
+    if (CALL(Effect_TargetIsThere, effect, 0, &out) == 0) return 0;
 
-    v = out;
-    lo = v & 0xffu;
-    hi = (v >> 8) & 0xffu;
+    target = out;
+    target_player = target & 0xff;
+    target_place = (target >> 8) & 0xff;
 
-    if (lo == (uint32_t)(FIELD(uint8_t, p, 2) & 1u)) return 0;
-    if ((*(const uint32_t *)(ADDR(Place_Card) + hi * 0x90u + (lo & 1u) * 0xd44u) & 0xfffu) == 0) return 0;
-    if (CALL(Effect_GetsPastBigShieldGardna, p, lo, hi) == 0) return 0;
+    if (target_player == (uint32_t)(FIELD(uint8_t, effect, 2) & 1u)) return 0;
+    if ((*(const uint32_t *)(ADDR(Place_Card) + target_place * 0x90u + (target_player & 1u) * 0xd44u) & 0xfffu) == 0) return 0;
+    if (CALL(Effect_GetsPastBigShieldGardna, effect, target_player, target_place) == 0) return 0;
 
-    card = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
-    CALL(Place_PostMarkDrop, lo, hi, card, 1u);
+    kind = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, effect, 0)) & 0xffffu;
+    CALL(Place_PostMarkDrop, target_player, target_place, kind, 1u);
 
-    u = ((uint32_t)(FIELD(uint8_t, p, 2) & 1u) << 8) | 3u;
-    w = (uint32_t)FIELD(uint16_t, p, 0);
-    CALL(Event_AddLink, lo, w, v & 0xffffu, u);
+    link = ((uint32_t)(FIELD(uint8_t, effect, 2) & 1u) << 8) | 3u;
+    effect_id = (uint32_t)FIELD(uint16_t, effect, 0);
+    CALL(Event_AddLink, target_player, effect_id, target & 0xffffu, link);
 
     return 0;
 }

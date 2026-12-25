@@ -11,7 +11,7 @@ struct Ref408b90 {
 _Static_assert(offsetof(Ref408b90, vtbl) == 0 && offsetof(Ref408b90, obj) == 4 &&
                offsetof(Ref408b90, next) == 8 && offsetof(Ref408b90, prev) == 0xc, "Ref408b90");
 
-GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
+GAME_FN(0x408b90, CDECLCALL, uint32_t, Command_ShuffleDeck, (void)) {
     uint32_t esi = (Event_Current & 0xffff) >> 15;
     uint32_t a2 = (uint32_t)Event_Arg1;
     uint32_t edi = ((Event_Arg2 & 0xffff) << 16) | a2;
@@ -37,12 +37,12 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
         if (p == 0) {
             ebx = 0;
         } else {
-            ebx = CALL(DuelEffectShuffle_Construct, (void *)p, esi);
+            ebx = CALL(ShuffleEffect_Construct, (void *)p, esi);
         }
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         Ref408b90 local;
         local.obj = 0;
-        local.vtbl = 0x5da438;
+        local.vtbl = ADDR(SharedRef_EffectVtable);
         local.prev = 0;
         local.next = 0;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
@@ -52,11 +52,11 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
             local.next = &local;
         }
         uint32_t pos = *(uint32_t *)(base + 0x1330);
-        CALL(Vec16_Insert_40c3e0, (void *)(base + 0x1328), pos, (uint32_t)&local);
-        local.vtbl = 0x5da438;
+        CALL(Vector_InsertEffectRef, (void *)(base + 0x1328), pos, (uint32_t)&local);
+        local.vtbl = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, &local);
-        uint32_t r = CALL(Record_GetSubBlock, esi, 0xd);
-        CALL(sub_43c720, (void *)r);
+        uint32_t r = CALL(CardViews_GetPile, esi, 0xd);
+        CALL(Pile_StartShuffle, (void *)r);
         uint32_t v = Command_State;
         uint32_t d = v + 1;
         d ^= v;
@@ -66,7 +66,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
         return v;
     }
     if (state == 1) {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t cur = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         if (cur != end) {
@@ -83,9 +83,9 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
                 cur += 0x10;
             } while (cur != end);
         }
-        CALL(sub_5c3bf5, edi);
+        CALL(Rand_SetSeed, edi);
         CALL(Deck_Shuffle, esi, 3);
-        CALL(sub_408b20, esi);
+        CALL(Command_RefreshDeckTop, esi);
         uint32_t v = Command_State & ~0x4000u;
         Command_State = v;
         return v;

@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* updates selection direction index from cursor position and layout rectangles */
-GAME_FN(0x43bc70, THISCALL, void, sub_43bc70, (uint32_t *self)) {
+GAME_FN(0x43bc70, THISCALL, void, ScrollBar_FindPartAtPointer, (uint32_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t frame_addr = (uint32_t)(uintptr_t)frame;
 
     if (self[0x3c] != 1) {
-        CALL(HitTest_SetRegion, self);
+        CALL(ScrollBar_SetHitRegion, self);
         return;
     }
 
@@ -17,7 +17,7 @@ GAME_FN(0x43bc70, THISCALL, void, sub_43bc70, (uint32_t *self)) {
               (void *)(uintptr_t)target,
               (void *)(frame + 0x10), (void *)(frame + 0x14));
 
-    *(volatile uint32_t *)(frame + 0x18) = 0x5daa58;
+    *(volatile uint32_t *)(frame + 0x18) = ADDR(SharedRef_MouseVtable);
     uint32_t nxt = *(volatile uint32_t *)(frame + 0x20);
     if (nxt != 0) {
         if (nxt == frame_addr + 0x18) {

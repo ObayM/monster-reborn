@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* invokes two virtual hooks on this, updates a table slot, and returns a field from an 8-byte entry */
-GAME_FN(0x480130, THISCALL, uint32_t, sub_480130, (uint32_t self, uint32_t arg)) {
+GAME_FN(0x480130, THISCALL, uint32_t, Pointer_GetPicture, (uint32_t self, uint32_t arg)) {
     volatile uint32_t *slot = (volatile uint32_t *)((uint8_t *)guest_frame() + 8);
     uint32_t a0 = arg;
     *slot = a0;

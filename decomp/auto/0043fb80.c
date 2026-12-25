@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
-GAME_FN(0x43fb80, THISCALL, void, sub_43fb80, (uint8_t *self)) {
+GAME_FN(0x43fb80, THISCALL, void, YesNoDialog_Update, (uint8_t *self)) {
     uint32_t fn;
     uint32_t x;
     uint32_t y;
     uint32_t *low;
     uint32_t *high;
 
-    CALL(sub_4880e0, self);
+    CALL(Dialog_Update, self);
 
     if (FIELD(uint8_t, self, 0x19) != 0) {
         return;
@@ -37,7 +37,7 @@ GAME_FN(0x43fb80, THISCALL, void, sub_43fb80, (uint8_t *self)) {
         x = FIELD(uint32_t, self, 0x1c) + *low;
         y = *high + FIELD(uint32_t, self, 0x20);
 
-        CALL(sub_47fc80, Pointer_Object, 0, x, y);
+        CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     } else if ((uint8_t)CALL(Keys_IsPressed,
                                   (uint8_t *)Keys_Object, 4) != 0) {
@@ -50,20 +50,20 @@ GAME_FN(0x43fb80, THISCALL, void, sub_43fb80, (uint8_t *self)) {
         x = FIELD(uint32_t, self, 0x1c) + *high;
         y = *low + FIELD(uint32_t, self, 0x20);
 
-        CALL(sub_47fc80, Pointer_Object, 0, x, y);
+        CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
 
     if (FIELD(uint32_t, self, 0x148) == 0) {
         if ((uint8_t)CALL(Keys_IsPressed,
                                (uint8_t *)Keys_Object, 6) != 0) {
-            CALL(sub_43e5e0, self + 0xe8);
+            CALL(DialogButton_Press, self + 0xe8);
         }
     }
     if (FIELD(uint32_t, self, 0x148) != 0) {
         if ((uint8_t)CALL(Keys_IsPressed,
                                (uint8_t *)Keys_Object, 6) != 0) {
-            CALL(sub_43e5e0, self + 0x120);
+            CALL(DialogButton_Press, self + 0x120);
         }
     }
 

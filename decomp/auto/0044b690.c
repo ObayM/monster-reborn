@@ -10,7 +10,7 @@ typedef struct CharVec {
 _Static_assert(offsetof(CharVec, field0) == 0 && offsetof(CharVec, begin) == 4 &&
                offsetof(CharVec, end) == 8 && offsetof(CharVec, cap) == 0xc, "CharVec");
 
-GAME_FN(0x44b690, THISCALL, uint8_t *, CharVec_Insert, (CharVec *self, uint8_t *pos, uint8_t *val)) {
+GAME_FN(0x44b690, THISCALL, uint8_t *, Vector_InsertByte, (CharVec *self, uint8_t *pos, uint8_t *val)) {
     uint32_t end0 = (uint32_t)self->end;
     uint32_t cap0 = (uint32_t)self->cap;
     uint32_t begin0 = (uint32_t)self->begin;
@@ -20,7 +20,7 @@ GAME_FN(0x44b690, THISCALL, uint8_t *, CharVec_Insert, (CharVec *self, uint8_t *
     if (spare >= 1) {
         uint32_t e = end0;
         if (e - (uint32_t)pos >= 1) {
-            CALL_THIS(AT_ByteCopy_44b830, self, (uint8_t *)(e - 1), (uint8_t *)e, (uint8_t *)e);
+            CALL_THIS(AT_Vector_CopyBytes, self, (uint8_t *)(e - 1), (uint8_t *)e, (uint8_t *)e);
             e = (uint32_t)self->end;
             uint32_t ep = e - 1;
             uint32_t cp = e;
@@ -41,10 +41,10 @@ GAME_FN(0x44b690, THISCALL, uint8_t *, CharVec_Insert, (CharVec *self, uint8_t *
                 } while (p != limit);
             }
         } else {
-            CALL_THIS(AT_ByteCopy_44b830, self, pos, (uint8_t *)e, (uint8_t *)((uint32_t)pos + 1));
+            CALL_THIS(AT_Vector_CopyBytes, self, pos, (uint8_t *)e, (uint8_t *)((uint32_t)pos + 1));
             e = (uint32_t)self->end;
             uint32_t cnt = (uint32_t)pos - e + 1;
-            CALL_THIS(AT_FillByte_44b860, self, (uint8_t *)e, cnt, val);
+            CALL_THIS(AT_Vector_FillBytes, self, (uint8_t *)e, cnt, val);
             e = (uint32_t)self->end;
             uint32_t p = (uint32_t)pos;
             while (p != e) {
@@ -68,19 +68,19 @@ GAME_FN(0x44b690, THISCALL, uint8_t *, CharVec_Insert, (CharVec *self, uint8_t *
         uint32_t dst = (uint32_t)newbuf;
         if (src != (uint32_t)pos) {
             do {
-                CALL(CopyByteIfNonNull_44b890, dst, src);
+                CALL(Vector_ConstructByte, dst, src);
                 dst++;
                 src++;
             } while (src != (uint32_t)pos);
         }
-        CALL(CopyByteIfNonNull_44b890, dst, (uint32_t)val);
+        CALL(Vector_ConstructByte, dst, (uint32_t)val);
 
         uint32_t dst2 = dst + 1;
         uint32_t oldend = (uint32_t)self->end;
         uint32_t src2 = (uint32_t)pos;
         if (src2 != oldend) {
             do {
-                CALL(CopyByteIfNonNull_44b890, dst2, src2);
+                CALL(Vector_ConstructByte, dst2, src2);
                 src2++;
                 dst2++;
             } while (src2 != oldend);

@@ -1,33 +1,33 @@
 #include "../decomp.h"
 
 /* one-shot cleanup of a global tree and the reference-counted object that owns it */
-GAME_FN(0x48e960, THISCALL, void, GlobalTree_Cleanup, (uint32_t self)) {
-    uint8_t flags = GAME_VAR(uint8_t, 0x5f3434);
+GAME_FN(0x48e960, THISCALL, void, PluginSet_Destruct, (uint32_t self)) {
+    uint8_t flags = PluginSet_Destroyed;
     if ((flags & 1) != 0) {
         return;
     }
-    GAME_VAR(uint8_t, 0x5f3434) = (uint8_t)(flags | 1);
+    PluginSet_Destroyed = (uint8_t)(flags | 1);
 
-    uint32_t slot = 0x5f3438;
-    uint32_t *head = (uint32_t *)GAME_VAR(uint32_t, 0x5f343c);
+    uint32_t slot = ADDR(PluginSet_Global);
+    uint32_t *head = (uint32_t *)PluginSet_Head;
     uint32_t first = *head;
 
-    CALL(Tree_Erase_48ef30, (void *)0x5f3438, &slot, (void *)first, head);
+    CALL(PluginSet_EraseRange, (void *)0x5f3438, &slot, (void *)first, head);
 
-    head = (uint32_t *)GAME_VAR(uint32_t, 0x5f343c);
+    head = (uint32_t *)PluginSet_Head;
     CALL(Mem_Free, head);
 
-    GAME_VAR(uint32_t, 0x5f343c) = 0;
-    GAME_VAR(uint32_t, 0x5f3444) = 0;
+    PluginSet_Head = 0;
+    PluginSet_Count = 0;
     CALL(CritSec_Enter, &slot);
 
-    uint32_t count = GAME_VAR(uint32_t, 0x5f344c) - 1;
-    GAME_VAR(uint32_t, 0x5f344c) = count;
+    uint32_t count = PluginSet_NilUsers - 1;
+    PluginSet_NilUsers = count;
     if (count == 0) {
-        uint32_t *ptr = (uint32_t *)GAME_VAR(uint32_t, 0x5f3448);
+        uint32_t *ptr = (uint32_t *)PluginSet_Nil;
         CALL(Mem_Free, ptr);
-        GAME_VAR(uint32_t, 0x5f3448) = 0;
+        PluginSet_Nil = 0;
     }
 
-    CALL_THIS(AT_sub_5c1ec9, &slot);
+    CALL_THIS(AT_CritSec_Leave, &slot);
 }

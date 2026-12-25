@@ -8,7 +8,7 @@ struct ResourceRef {
 };
 _Static_assert(offsetof(ResourceRef, flag) == 0 && offsetof(ResourceRef, value) == 4, "ResourceRef");
 
-GAME_FN(0x479690, THISCALL, ResourceRef *, ResourceRef_Transfer, (ResourceRef *self, ResourceRef *other)) {
+GAME_FN(0x479690, THISCALL, ResourceRef *, AutoPtr_TakeBytes, (ResourceRef *self, ResourceRef *other)) {
     if (self != other) {
         if (self->value != other->value) {
             if (self->flag != 0) {

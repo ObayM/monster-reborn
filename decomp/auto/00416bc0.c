@@ -15,10 +15,10 @@ static uint32_t picture_416bc0(uint8_t *list, int frame)
 #define ENTRY(off) FIELD(int, FIELD(uint32_t, self, 0x28), off)
 
 /* draws the two animated pieces of a panel, each moving the way its table entry says */
-GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
+GAME_FN(0x416bc0, THISCALL, void, BustUpReaction_Draw, (uint8_t *self, uint32_t dst))
 {
     if (self[0x1c]) {
-        uint32_t screen = whole_screen((uint8_t *)(GAME_VAR(uint32_t, 0x5f2fb8) + 0x3b0));
+        uint32_t screen = whole_screen((uint8_t *)(Game_Instance + 0x3b0));
         CALL_THIS(VIRTUAL(dst, 0xc), dst, screen, 0, 0, 0, 0, 0);
     }
     int origin = ENTRY(4), x0 = origin / 1000, y0 = origin % 1000;
@@ -32,8 +32,8 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
         p[k * 2 + 1] = q[k * 2 + 1] + y0;
     }
     uint8_t *list = self + 0x20;
-    uint32_t first = CALL(sub_417f40, list, 0);
-    CALL(sub_5203c0, dst, first, q, p, 0, 0, 4);
+    uint32_t first = CALL(ImageList_Get, list, 0);
+    CALL(Surface_BlitQuad, dst, first, q, p, 0, 0, 4);
 
 #define PUT(slot, pic, v) CALL_THIS(VIRTUAL(dst, slot), dst, pic, (v) / 1000 + x0, (v) % 1000 + y0, 0, 0, 0)
 /* draws picture number frame of the list where the table's line for it says */
@@ -45,7 +45,7 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
         int m, t, frame, v;
         switch (kind) {
         case 1: case 2: case 9: {
-            uint32_t time = GAME_VAR(uint32_t, 0x5f2fb4);
+            uint32_t time = Game_FrameCount;
             int shake[4] = { -1, 0, 1, 0 };
             int step = shake[(time >> 1) & 3];
             if (kind == 2) {
@@ -57,7 +57,7 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             frame = base + step;
             if (entry / 1000) {
                 v = FIELD(int, FIELD(uint32_t, self, 0x28), frame * 8 + 4);
-                uint32_t pic = CALL(sub_417f40, list, frame);
+                uint32_t pic = CALL(ImageList_Get, list, frame);
                 PUT(0x4c, pic, v);
             } else {
                 v = FIELD(int, FIELD(uint32_t, self, 0x28), frame * 8 + 4);
@@ -68,8 +68,8 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
         case 10: case 3: case 8:
             /* 10 draws the piece two frames on first, then does what 3 and 8 do */
             for (int ahead = kind == 10 ? 2 : 0; ahead >= 0; ahead -= 2) {
-                m = (int)CALL(sub_416b80, self) / 2;
-                m = m > 16 ? 16 : (int)CALL(sub_416b80, self) / 2;
+                m = (int)CALL(BustUpReaction_GetStepTime, self) / 2;
+                m = m > 16 ? 16 : (int)CALL(BustUpReaction_GetStepTime, self) / 2;
                 t = FIELD(int, self, 0x10) / 8;
                 if (t < m) continue;
                 int most = ENTRY(off + 4) / 1000;
@@ -82,7 +82,7 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             }
             break;
         case 4: {
-            m = (int)CALL(sub_416b80, self) / 2;
+            m = (int)CALL(BustUpReaction_GetStepTime, self) / 2;
             t = FIELD(int, self, 0x10) / 8;
             if (t < m) break;
             v = ENTRY(off + 0xc);
@@ -115,7 +115,7 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
                 CALL(Surface_MixPolygon, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], FIELD(int, self, 0x10) / 2, q, p, 0, 0, 4);
             } else {
                 picture(list, &i);
-                CALL(sub_5203c0, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], q, p, 0, 0, 4);
+                CALL(Surface_BlitQuad, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], q, p, 0, 0, 4);
             }
             break;
         }
@@ -129,8 +129,8 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             break;
         }
         case 11: {
-            m = (int)CALL(sub_416b80, self) / 2;
-            m = m > 16 ? 16 : (int)CALL(sub_416b80, self) / 2;
+            m = (int)CALL(BustUpReaction_GetStepTime, self) / 2;
+            m = m > 16 ? 16 : (int)CALL(BustUpReaction_GetStepTime, self) / 2;
             t = FIELD(int, self, 0x10) / 8;
             int k = t < m ? (t << 8) / m : 0x100, rest = 0x100 - k;
             uint8_t *line = (uint8_t *)FIELD(uint32_t, self, 0x28) + off + 8;
@@ -159,12 +159,12 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             PICTURE_SIZE(pic, &w1, &h1);
             pic = picture_416bc0(list, base + 1);
             PICTURE_SIZE(pic, &w2, &h2);
-            int den = (int)CALL(sub_416b80, self) * 8;
-            den = den < 0x100 ? 0x100 : (int)CALL(sub_416b80, self) * 8;
+            int den = (int)CALL(BustUpReaction_GetStepTime, self) * 8;
+            den = den < 0x100 ? 0x100 : (int)CALL(BustUpReaction_GetStepTime, self) * 8;
             int shown = (FIELD(int, self, 0x10) << 8) / den;
             if (shown > 0x100) shown = 0x100;
             if (!FIELD(uint32_t, self, 0xb0)) {
-                CALL(sub_417ec0, self + 0xac);
+                CALL(SharedRef_NewSurface, self + 0xac);
                 uint32_t made = FIELD(uint32_t, self, 0xb0);
                 CALL_THIS(VIRTUAL(made, 0x68), made, w1, h1, 1);
             }
@@ -186,17 +186,17 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
         CALL(Sound_Play, FIELD(uint32_t, self, 0x14), 0);
         return;
     }
-    if (FIELD(uint32_t, self, 0x18) && (uint8_t)CALL(Handle_Dispatch, FIELD(uint32_t, self, 0x14))) {
+    if (FIELD(uint32_t, self, 0x18) && (uint8_t)CALL(Audio_IsFinished, FIELD(uint32_t, self, 0x14))) {
         uint32_t next = FIELD(uint32_t, self, 0x18);
         FIELD(uint32_t, self, 0x14) = next;
         FIELD(uint32_t, self, 0x18) = 0;
         CALL(Sound_Play, next, 0);
         return;
     }
-    if (FIELD(int, self, 0x10) >= 0x100 && (uint8_t)CALL(Handle_Dispatch, FIELD(uint32_t, self, 0x14))) {
+    if (FIELD(int, self, 0x10) >= 0x100 && (uint8_t)CALL(Audio_IsFinished, FIELD(uint32_t, self, 0x14))) {
         self[4] = 0;
         if (self[0x1c]) {
-            uint32_t owner = GAME_VAR(uint32_t, 0x5f3400);
+            uint32_t owner = DuelTransition_Instance;
             if (owner) FIELD(uint8_t, owner, 5) = 0;
         }
     }

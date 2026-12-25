@@ -12,7 +12,7 @@ GAME_FN(0x5bc700, CDECLCALL, uint32_t, Duel_Step, (void)) {
         if (CALL(Net_Receive) == 0)
             return 1;
     }
-    if (CALL(Game_CheckObj1308) == 0)
+    if (CALL(Selection_IsOpen) == 0)
         CALL(Cursor_MoveByKeys);
     if (CALL_CDECL(0x5bdc40) == 0 && CALL(Event_RunNext) == 0) {
         uint32_t idx = (GAME_VAR(uint32_t, ADDR(Duel_PhaseStep)) & 0xffff) >> 8;

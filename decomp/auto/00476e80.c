@@ -26,7 +26,7 @@ static void SlotProcess_476e80(uint8_t *self, uint32_t arg, uint32_t *idx_slot,
     CALL_THIS(fnArg, (void *)(uintptr_t)arg, v, a2, a3, 0u, 0u, 0u);
 }
 
-GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80, (uint8_t *self, uint32_t arg))
+GAME_FN(0x476e80, THISCALL, uint32_t, SideBalance_Draw, (uint8_t *self, uint32_t arg))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *idx_slot = (uint32_t *)(frame + 0x18);
@@ -37,7 +37,7 @@ GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80, (uint8_t *self, uint32_t arg))
     else if (v9c < 0) sel = 4;
     else sel = 3;
 
-    uint32_t obj1 = CALL(sub_417f40, (void *)(self + 0x10), sel);
+    uint32_t obj1 = CALL(ImageList_Get, (void *)(self + 0x10), sel);
     uint32_t vt1 = FIELD(uint32_t, (void *)(uintptr_t)obj1, 0);
     uint32_t fn1 = FIELD(uint32_t, (void *)(uintptr_t)vt1, 0x38);
     CALL_THIS(fn1, (void *)(uintptr_t)obj1, (void *)(frame + 0xc), (void *)(frame + 0x10));
@@ -56,7 +56,7 @@ GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80, (uint8_t *self, uint32_t arg))
         if (q >= 0x80) q = 0x80;
         int32_t l0 = FIELD(int32_t, frame, 0xc);
         uint32_t idx = ((uint32_t)(q - 0x80)) & 0x1ff;
-        int32_t table = *(const int32_t *)(uintptr_t)(0xa52ee8u + idx * 4u);
+        int32_t table = *(const int32_t *)(uintptr_t)(ADDR(Math_Cosines) + idx * 4u);
         int32_t prod = (int32_t)((uint32_t)table * (uint32_t)l0);
         int32_t shifted = prod >> 16;
         int32_t y = shifted - l0 + 0x320;
@@ -74,7 +74,7 @@ GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80, (uint8_t *self, uint32_t arg))
         if (q >= 0x80) q = 0x80;
         int32_t l0 = FIELD(int32_t, frame, 0xc);
         uint32_t idx = ((uint32_t)(q - 0x80)) & 0x1ff;
-        int32_t table = *(const int32_t *)(uintptr_t)(0xa52ee8u + idx * 4u);
+        int32_t table = *(const int32_t *)(uintptr_t)(ADDR(Math_Cosines) + idx * 4u);
         int32_t prod = (int32_t)((uint32_t)table * (uint32_t)l0);
         int32_t shifted = prod >> 16;
         int32_t y = 0x320 - shifted;

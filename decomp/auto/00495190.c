@@ -11,7 +11,7 @@ struct SharedRef {
 _Static_assert(offsetof(SharedRef, vtable) == 0x00 && offsetof(SharedRef, obj) == 0x04 &&
                offsetof(SharedRef, next) == 0x08 && offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
-GAME_FN(0x495190, THISCALL, void, SharedRef_Dtor_495190, (SharedRef *self)) {
+GAME_FN(0x495190, THISCALL, void, SharedRef_DestructMusicData, (SharedRef *self)) {
     self->vtable = STR(0x5dc180, "`RI");
     if (self->next != NULL) {
         if (self->next == self) {
@@ -26,5 +26,5 @@ GAME_FN(0x495190, THISCALL, void, SharedRef_Dtor_495190, (SharedRef *self)) {
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtable = 0x5da448;
+    self->vtable = ADDR(SharedRef_BaseVtable);
 }

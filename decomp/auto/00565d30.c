@@ -24,7 +24,7 @@ static void RbRotL_565d30(uint32_t this_, RbNode *x) {
     else x->parent->right = y;
     y->left = x;
     x->parent = y;
-    CALL_THIS(AT_sub_5c1ec9, g);
+    CALL_THIS(AT_CritSec_Leave, g);
 }
 
 static void RbRotR_565d30(uint32_t this_, RbNode *x) {
@@ -41,7 +41,7 @@ static void RbRotR_565d30(uint32_t this_, RbNode *x) {
     else x->parent->left = y;
     y->right = x;
     x->parent = y;
-    CALL_THIS(AT_sub_5c1ec9, g);
+    CALL_THIS(AT_CritSec_Leave, g);
 }
 
 GAME_FN(0x565d30, THISCALL, uint32_t *, TimerSet_InsertNode, (uint32_t this_, uint32_t *out, uint32_t flag, RbNode *parent, uint32_t *key)) {
@@ -55,7 +55,7 @@ GAME_FN(0x565d30, THISCALL, uint32_t *, TimerSet_InsertNode, (uint32_t this_, ui
     n->color = 0;
     n->left = GAME_VAR(RbNode *, ADDR(TimerSet_Nil));
     n->right = GAME_VAR(RbNode *, ADDR(TimerSet_Nil));
-    CALL(sub_4138d0, &n->key, key);
+    CALL(Vector_ConstructDword, &n->key, key);
     FIELD(uint32_t, this_, 0xc) = FIELD(uint32_t, this_, 0xc) + 1;
     head = FIELD(RbNode *, this_, 4);
     if (parent == head || flag != TimerSet_Nil || *key < parent->key) {
@@ -114,6 +114,6 @@ GAME_FN(0x565d30, THISCALL, uint32_t *, TimerSet_InsertNode, (uint32_t this_, ui
     }
     FIELD(RbNode *, this_, 4)->parent->color = 1;
     *out = (uint32_t)n;
-    CALL_THIS(AT_sub_5c1ec9, g0);
+    CALL_THIS(AT_CritSec_Leave, g0);
     return out;
 }

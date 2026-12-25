@@ -33,7 +33,7 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
         GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = (g & 0xffff0000u) | (uint32_t)u2;
 
         if ((uint16_t)b < Dialog_Answer) {
-            uint32_t pu = CALL(sub_40cd00, (uint32_t)(u1 >> 8));
+            uint32_t pu = CALL(Selection_GetEntryByNumber, (uint32_t)(u1 >> 8));
             uint32_t *pu32 = (uint32_t *)(uintptr_t)pu;
             uint32_t v = *pu32;
 

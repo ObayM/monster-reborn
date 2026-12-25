@@ -17,7 +17,7 @@ static int32_t sar32_449120(int32_t value, unsigned count) {
 }
 
 /* updates an effect slot and spawns linked objects through several virtual methods */
-GAME_FN(0x449120, THISCALL, void, sub_449120, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x449120, THISCALL, void, TerrainFade_Draw, (uint8_t *self, uint8_t *arg)) {
     uint32_t selfAddr = (uint32_t)(uintptr_t)self;
     uint32_t frame = (uint32_t)(uintptr_t)guest_frame();
     int32_t v = (int32_t)rd32_449120(selfAddr + 0x10);
@@ -67,7 +67,7 @@ GAME_FN(0x449120, THISCALL, void, sub_449120, (uint8_t *self, uint8_t *arg)) {
     uint32_t idxA = twoV & 0x1ffu;
     uint32_t idxB = (twoV - 0x80u) & 0x1ffu;
 
-    uint32_t tableA = rd32_449120(0x00a52ee8u + idxA * 4u);
+    uint32_t tableA = rd32_449120(ADDR(Math_Cosines) + idxA * 4u);
     uint32_t shifted = (0u - tableA) << 6;
     int32_t middle = sar32_449120((int32_t)shifted, 16u);
     int32_t adjusted = (int32_t)((uint32_t)middle + 0x80u);
@@ -75,7 +75,7 @@ GAME_FN(0x449120, THISCALL, void, sub_449120, (uint8_t *self, uint8_t *arg)) {
     int32_t local1c = (int32_t)prodA / 128;
     wr32_449120(frame + 0x1c, (uint32_t)local1c);
 
-    int32_t tableB = (int32_t)rd32_449120(0x00a52ee8u + idxB * 4u);
+    int32_t tableB = (int32_t)rd32_449120(ADDR(Math_Cosines) + idxB * 4u);
     uint32_t prodB = (uint32_t)tableB * rd32_449120(frame + 0x14);
     int32_t ebp = sar32_449120(tableB, 8u);
     int32_t local20 = sar32_449120((int32_t)prodB, 16u);

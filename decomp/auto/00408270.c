@@ -11,7 +11,7 @@ _Static_assert(offsetof(SharedRef16, obj) == 0x04 && offsetof(SharedRef16, next)
                offsetof(SharedRef16, prev) == 0x0c && sizeof(SharedRef16) == 0x10, "SharedRef16");
 
 /* three-phase state machine: phase 0 does card setup, phase 1 spawns an object into the shared-ref vector, later phases poll it */
-GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
+GAME_FN(0x408270, CDECLCALL, uint32_t, Command_ShowThreeCards, (void)) {
     uint32_t v = Event_Current;
     uint32_t uVar5 = (v & 0xffff) >> 15;
     uint32_t uVar4 = CALL(Card_FromKind, (v >> 16) & 0xffff) & 0xffff;
@@ -20,14 +20,14 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
 
     if (st == 0) {
         uint32_t id = CALL(Card_Kind, uVar4) & 0xffff;
-        CALL(sub_403d40, uVar5, id);
+        CALL(Reaction_PlayLine08, uVar5, id);
         s = Command_State;
         s ^= ((s + 1) ^ s) & 0x7f;
         Command_State = s;
         return s;
     }
 
-    vp = GAME_VAR(uint32_t, 0x5f3280);
+    vp = DuelField_Instance;
 
     if (st != 1) {
         i = *(uint32_t *)(vp + 0x132c);
@@ -60,19 +60,19 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
     if (p == 0) {
         newobj = 0;
     } else {
-        uint32_t a5 = GAME_VAR(uint32_t, 0x5f25e0);
-        uint32_t a4 = GAME_VAR(uint32_t, 0x5f25dc);
-        uint32_t a3 = GAME_VAR(uint32_t, 0x5f25d8);
-        newobj = CALL(sub_4520e0, p, uVar5, uVar4, a3, a4, a5);
+        uint32_t a5 = Event_CardId2;
+        uint32_t a4 = Event_CardId1;
+        uint32_t a3 = Event_CardId0;
+        newobj = CALL(FusionEffect_Construct, p, uVar5, uVar4, a3, a4, a5);
     }
 
-    ptr2 = GAME_VAR(uint32_t, 0x5f3280);
+    ptr2 = DuelField_Instance;
     vecbase = ptr2 + 0x1328;
 
     {
         SharedRef16 local;
         local.obj = 0;
-        local.vtbl = 0x5da438;
+        local.vtbl = ADDR(SharedRef_EffectVtable);
         local.prev = 0;
         local.next = 0;
 
@@ -85,9 +85,9 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
         }
 
         endv = *(uint32_t *)(vecbase + 8);
-        CALL(Vec16_Insert_40c3e0, vecbase, endv, (uint32_t)&local);
+        CALL(Vector_InsertEffectRef, vecbase, endv, (uint32_t)&local);
 
-        local.vtbl = 0x5da438;
+        local.vtbl = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, (uint32_t)&local);
     }
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a virtual state flag and, when needed, synchronizes a value with a peer object if they differ by at most 100 */
-GAME_FN(0x494cf0, THISCALL, uint32_t, sub_494cf0, (void *self)) {
+/* Also wraps the position when the stream drifts past the end. */
+GAME_FN(0x494cf0, THISCALL, uint32_t, MusicPlayer_IsPlaying, (void *self)) {
     uint32_t *vtbl = FIELD(uint32_t *, self, 0);
     uint32_t r1 = CALL_THIS(vtbl[8], self);
     uint32_t flag = (uint32_t)FIELD(uint8_t, self, 0x34);

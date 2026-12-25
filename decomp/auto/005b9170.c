@@ -15,7 +15,7 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32
 
     switch (p1 & 0xfff) {
     case 0x60:
-        r = CALL(rand_5c3c02);
+        r = CALL(Rand_Next);
         b = (uint16_t)r;
         c = (uint16_t)(r >> 16);
         break;
@@ -41,9 +41,9 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32
 
     if (Event_Count < 0x100) {
         GAME_VAR(uint16_t, ADDR(Event_List) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = a;
-        GAME_VAR(uint16_t, 0xa550aa + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = b;
-        GAME_VAR(uint16_t, 0xa550ac + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = c;
-        GAME_VAR(uint16_t, 0xa550ae + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = d;
+        GAME_VAR(uint16_t, ADDR(Event_ListArg1) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = b;
+        GAME_VAR(uint16_t, ADDR(Event_ListArg2) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = c;
+        GAME_VAR(uint16_t, ADDR(Event_ListArg3) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = d;
         Event_Count = Event_Count + 1;
     }
 

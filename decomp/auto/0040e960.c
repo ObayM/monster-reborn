@@ -17,31 +17,31 @@ GAME_FN(0x40e960, THISCALL, uint8_t *, String_Construct, (uint8_t *self, const c
     len = 0;
     while (*p++ != 0) len++;
     if (len > 0xfffffffd) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     {
         uint8_t *buf = FIELD(uint8_t *, self, 4);
         int needAlloc = 0;
         if (buf == 0 || (rc = buf[-1]) == 0 || rc == 0xff) {
             if (len == 0) {
-                CALL(RefString_Release, self, 1);
+                CALL(String_Tidy, self, 1);
                 return self;
             }
             cap = FIELD(uint32_t, self, 0xc);
             if (!(cap <= 0x1f && cap >= len)) {
-                CALL(RefString_Release, self, 1);
+                CALL(String_Tidy, self, 1);
                 needAlloc = 1;
             }
         } else {
             if (len == 0) {
                 buf[-1] = (uint8_t)(rc - 1);
-                CALL(RefString_Release, self, 0);
+                CALL(String_Tidy, self, 0);
                 return self;
             }
             needAlloc = 1;
         }
         if (needAlloc) {
-            CALL(String_Copy, self, len);
+            CALL(String_Grow, self, len);
         }
     }
     dst = FIELD(uint8_t *, self, 4);

@@ -11,7 +11,7 @@ _Static_assert(offsetof(SRef_4059c0, vtbl) == 0 && offsetof(SRef_4059c0, obj) ==
                offsetof(SRef_4059c0, next) == 8 && offsetof(SRef_4059c0, prev) == 0xc, "SRef_4059c0");
 
 /* per-frame state machine step driven by the low 7 bits of the state word at Command_State */
-GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
+GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
     uint32_t a = (Event_Current & 0xffff) >> 15;
     uint32_t v = CALL(Card_FromKind, (a << 16) | (uint32_t)Event_Arg1);
     uint32_t dw = Event_Arg2;
@@ -52,13 +52,13 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
             uint32_t g;
             SRef_4059c0 o;
             if (r != 0) {
-                esi = CALL(DuelEffect_Ctor, r, v & 0xffff, (uint32_t)&l14);
+                esi = CALL(SetEffect_Construct, r, v & 0xffff, (uint32_t)&l14);
             } else {
                 esi = 0;
             }
-            g = GAME_VAR(uint32_t, 0x5f3280);
+            g = DuelField_Instance;
             o.obj = 0;
-            o.vtbl = 0x5da438;
+            o.vtbl = ADDR(SharedRef_EffectVtable);
             o.prev = 0;
             o.next = 0;
             CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)&o);
@@ -67,8 +67,8 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
                 o.prev = &o;
                 o.next = &o;
             }
-            CALL(Vec16_Insert_40c3e0, g + 0x1328, FIELD(uint32_t, g + 0x1328, 8), (uint32_t)&o);
-            o.vtbl = 0x5da438;
+            CALL(Vector_InsertEffectRef, g + 0x1328, FIELD(uint32_t, g + 0x1328, 8), (uint32_t)&o);
+            o.vtbl = ADDR(SharedRef_EffectVtable);
             CALL(SharedRef_Release, (uint32_t)&o);
             state = Command_State;
         }
@@ -78,7 +78,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
         Command_State = state ^ (((state + 1) ^ state) & 0x7f);
         return;
     case 3: {
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t g = DuelField_Instance;
         uint32_t it = FIELD(uint32_t, g, 0x132c);
         while (it != FIELD(uint32_t, g, 0x1330)) {
             uint32_t obj = FIELD(uint32_t, it, 4);

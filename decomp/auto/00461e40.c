@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws a UI element onto a target surface, optionally split into three parts */
-GAME_FN(0x461e40, THISCALL, void, UI_DrawElement,
+GAME_FN(0x461e40, THISCALL, void, Panel_DrawWindow,
         (uint8_t *self, uint8_t *target, uint8_t *obj)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t objReg = (uint32_t)(uintptr_t)obj;
@@ -10,12 +10,12 @@ GAME_FN(0x461e40, THISCALL, void, UI_DrawElement,
     CALL_THIS(((uint32_t *)*(uint32_t *)self)[0x1c / 4], self, objReg);
     CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0x64 / 4], obj, 0, 0);
 
-    CALL(sub_461c40, self,
+    CALL(Panel_GetOpeningRect, self,
               (uint32_t)(uintptr_t)(frame + 0x1c),
               (uint32_t)(uintptr_t)(frame + 0x2c),
               (uint32_t)(uintptr_t)(frame + 0x24),
               (uint32_t)(uintptr_t)(frame + 0x14));
-    CALL(sub_4618f0, self,
+    CALL(Panel_GetPosition, self,
               (uint32_t)(uintptr_t)(frame + 0x10),
               (uint32_t)(uintptr_t)(frame + 0x74));
 

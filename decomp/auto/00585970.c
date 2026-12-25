@@ -1,17 +1,10 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x585970, CDECLCALL, uint32_t, Run_TheImmortalOfThunder, (uint32_t param_1)) {
-    uint32_t eax;
-
-    if ((FIELD(uint8_t, (void *)param_1, 4) & 4) != 0) {
-        eax = param_1;
-    } else {
-        uint16_t state = FIELD(uint16_t, (void *)param_1, 2);
-        if ((state & 0x3000) != 0x2000) {
-            eax = CALL(Player_GainLife, (uint32_t)(state & 1), 3000);
-        } else {
-            eax = CALL(Player_LoseLife, (uint32_t)(state & 1), 5000);
-        }
-    }
-    return eax & 0xffff0000;
+/* Flipped up it gives 3000 life points, once it leaves the field it takes 5000 */
+GAME_FN(0x585970, CDECLCALL, uint32_t, Run_TheImmortalOfThunder, (Effect *effect)) {
+    if (effect->negated)
+        return (uint32_t)effect & 0xffff0000u;
+    if (effect->part == 2)
+        return CALL(Player_LoseLife, effect->player, 5000) & 0xffff0000u;
+    return CALL(Player_GainLife, effect->player, 3000) & 0xffff0000u;
 }

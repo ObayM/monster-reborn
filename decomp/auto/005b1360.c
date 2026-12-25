@@ -56,7 +56,7 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, Cpu_PickSummonToAttack, (uint32_t param_1,
                     Cpu_BattleLosses = (uint16_t)(((v & 7) << 9) | (Cpu_BattleLosses & 0xf1ff));
                     CALL(Cpu_RestoreField, pl);
                     if ((int32_t)buf[1] >= 900 &&
-                        ((uint32_t)GAME_VAR(uint16_t, 0xa579ac) & (1u << (ret & 31))) != 0) {
+                        ((uint32_t)Cpu_WillAttack & (1u << (ret & 31))) != 0) {
                         if (score > bestScore) upd = 1;
                         else if (score == bestScore &&
                                  (int32_t)bestSub < (int32_t)((GAME_VAR(uint8_t, ADDR(Cpu_BattleLosses)) >> 3) & 7) &&

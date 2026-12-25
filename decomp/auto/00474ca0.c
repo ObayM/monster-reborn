@@ -12,7 +12,7 @@ _Static_assert(offsetof(TempRef, vtbl) == 0x00 &&
                offsetof(TempRef, next) == 0x08 &&
                offsetof(TempRef, prev) == 0x0c, "TempRef");
 
-GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t strObj[4];
     TempRef ref;
     int32_t count;
@@ -54,19 +54,19 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     strObj[2] = p2;
     strObj[3] = p3;
 
-    CALL(Vec16_Erase, self + 0xdc,
+    CALL(Vector_EraseRefs, self + 0xdc,
               *(uint32_t *)(self + 0xe0),
               *(uint32_t *)(self + 0xe4));
 
-    count = *(int32_t *)(0x5db7a0 + (uint32_t)*(int32_t *)(self + 0xbc) * 4);
+    count = *(int32_t *)(ADDR(WarningWindow_ButtonCounts) + (uint32_t)*(int32_t *)(self + 0xbc) * 4);
     if (count > 0) {
         i = 0;
         esi = self + 0x1e8;
         do {
-            ret590 = CALL(sub_462590, self);
+            ret590 = CALL(Panel_GetMouse, self);
             text = *(uint32_t *)(0x5ebfe8 +
                                  ((uint32_t)*(int32_t *)(self + 0xbc) + (uint32_t)i) * 4);
-            CALL(sub_462430, esi, text, 0x5db008, ret590, 0, 0);
+            CALL(Button_Load, esi, text, 0x5db008, ret590, 0, 0);
 
             ptr = *(uint32_t *)(esi + 0x18);
             raw = *(int32_t *)(ptr + 4);
@@ -82,17 +82,17 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
 
             *(uint32_t *)(esi + 0x0c) = 0xbbc;
             *(uint8_t *)(esi + 0xc3) = 1;
-            CALL(sub_4615d0, self, esi);
+            CALL(Panel_AddButton, self, esi);
 
             *(uint8_t *)(esi + 0x04) = 0;
             i++;
             esi += 0xc8;
-            count = *(int32_t *)(0x5db7a0 + (uint32_t)*(int32_t *)(self + 0xbc) * 4);
+            count = *(int32_t *)(ADDR(WarningWindow_ButtonCounts) + (uint32_t)*(int32_t *)(self + 0xbc) * 4);
         } while (i < count);
     }
 
     ui = self + 0xf0;
-    CALL_THIS(AT_sub_5be820, ui);
+    CALL_THIS(AT_Trunk_BeforeAdd, ui);
 
     if (*(uint8_t *)(ui + 0x3c) != 1) {
         *(uint8_t *)(ui + 0x3c) = 1;
@@ -111,19 +111,19 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     }
     CALL(String_AppendN, (uint32_t)strObj, STR(0x5ebe8c, "<HR>"), len);
 
-    CALL(sub_41af00, (uint32_t)&ref);
+    CALL(TextLayout_CreateStyle, (uint32_t)&ref);
 
     eax = strObj[1];
     if (eax == 0) {
         eax = ADDR(String_Empty);
     }
-    CALL(sub_563110, ref.obj, eax);
+    CALL(TextStyle_SetText, ref.obj, eax);
 
     object = ref.obj;
-    ret40 = (int32_t)CALL(sub_40f650, 0);
+    ret40 = (int32_t)CALL(Language_AdjustId, 0);
     *(uint32_t *)(object + 0x1c) = (uint32_t)ret40;
 
-    CALL(sub_5630f0, ref.obj, 0x0e);
+    CALL(TextStyle_SetSize, ref.obj, 0x0e);
 
     eax = ref.obj;
     *(uint32_t *)(eax + 0x04) = 0xdc;
@@ -167,7 +167,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
         *(uint32_t *)(ui + 0x34) = 0xffffffff;
     }
 
-    ret417 = CALL(sub_417f40, self + 0x1f8, 0);
+    ret417 = CALL(ImageList_Get, self + 0x1f8, 0);
     vt = *(uint32_t *)ret417;
     fn = *(uint32_t *)(vt + 0x38);
     CALL_THIS(fn, ret417, (uint32_t)&out10, (uint32_t)&out14);
@@ -177,7 +177,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     posX = *(uint32_t *)(self + 0x294) + (uint32_t)halfW;
     posY = *(uint32_t *)(self + 0x29c) + (uint32_t)halfH;
 
-    CALL(sub_47fcb0, Pointer_Object, posX, posY);
+    CALL(PointerGlide_Start, Pointer_Object, posX, posY);
 
     ref.vtbl = 0x5da904;
     nextRef = ref.next;
@@ -200,7 +200,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
 
     strPtr = strObj[1];
     ref.obj = 0;
-    ref.vtbl = 0x5da448;
+    ref.vtbl = ADDR(SharedRef_BaseVtable);
 
     if (strPtr != 0) {
         uint8_t c = *(uint8_t *)(strPtr - 1);

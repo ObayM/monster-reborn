@@ -1,46 +1,46 @@
 #include "../decomp.h"
 
 /* destructor that resets several vtable pointers and releases refcounted globals */
-GAME_FN(0x43d200, THISCALL, uint32_t, Obj_Destructor_43d200, (uint8_t *self)) {
+GAME_FN(0x43d200, THISCALL, uint32_t, BanishedPile_Destruct, (uint8_t *self)) {
     uint32_t *obj;
 
-    FIELD(uint32_t, self, 0x0) = 0x5dac94;
-    GAME_VAR(uint32_t, 0x5f3020) = GAME_VAR(uint32_t, 0x5f3020) - 1;
-    if (GAME_VAR(uint32_t, 0x5f3020) == 0) {
-        obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f3024);
+    FIELD(uint32_t, self, 0x0) = ADDR(Pile_Vtable);
+    Pile_PictureRefs = Pile_PictureRefs - 1;
+    if (Pile_PictureRefs == 0) {
+        obj = (uint32_t *)Pile_Pictures;
         if (obj != 0) {
             CALL_THIS(((uint32_t *)obj[0])[0xd], obj, 1);
-            GAME_VAR(uint32_t, 0x5f3024) = 0;
+            Pile_Pictures = 0;
         }
     }
 
-    FIELD(uint32_t, self, 0x0) = 0x5da868;
-    GAME_VAR(uint32_t, 0x5f2fd0) = GAME_VAR(uint32_t, 0x5f2fd0) - 1;
-    if (GAME_VAR(uint32_t, 0x5f2fd0) == 0) {
-        obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f2fd4);
+    FIELD(uint32_t, self, 0x0) = ADDR(CardView_Vtable);
+    CardView_Refs = CardView_Refs - 1;
+    if (CardView_Refs == 0) {
+        obj = (uint32_t *)CardView_BackPictures;
         if (obj != 0) {
-            CALL(Obj_Destroy_41eed0, obj);
+            CALL(CardArt_Destruct, obj);
             CALL(Mem_Free, obj);
-            GAME_VAR(uint32_t, 0x5f2fd4) = 0;
+            CardView_BackPictures = 0;
         }
 
-        obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f2fd8);
+        obj = (uint32_t *)CardView_Icons;
         if (obj != 0) {
             CALL_THIS(((uint32_t *)obj[0])[0xd], obj, 1);
-            GAME_VAR(uint32_t, 0x5f2fd8) = 0;
+            CardView_Icons = 0;
         }
     }
 
-    FIELD(uint32_t, self, 0xac) = 0x5da720;
-    GAME_VAR(uint32_t, 0x5f33e8) = GAME_VAR(uint32_t, 0x5f33e8) - 1;
-    if (GAME_VAR(uint32_t, 0x5f33e8) == 0) {
-        obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f33ec);
+    FIELD(uint32_t, self, 0xac) = ADDR(NumberFont_Vtable);
+    NumberFont_Users = NumberFont_Users - 1;
+    if (NumberFont_Users == 0) {
+        obj = (uint32_t *)NumberFont_Pictures;
         if (obj != 0) {
             CALL_THIS(((uint32_t *)obj[0])[0xd], obj, 1);
-            GAME_VAR(uint32_t, 0x5f33ec) = 0;
+            NumberFont_Pictures = 0;
         }
     }
 
-    CALL(Obj_Destroy_41eed0, self + 0x54);
-    return CALL(sub_45cfe0, self);
+    CALL(CardArt_Destruct, self + 0x54);
+    return CALL(ScreenObject_Destruct, self);
 }

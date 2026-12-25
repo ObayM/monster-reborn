@@ -1,17 +1,17 @@
 #include "../decomp.h"
 
 /* C runtime fseek(FILE *stream, long offset, int whence) */
-GAME_FN(0x5c5793, CDECLCALL, int32_t, fseek_5c5793, (uint8_t *stream, int32_t offset, int32_t whence)) {
+GAME_FN(0x5c5793, CDECLCALL, int32_t, Crt_FSeekLocked, (uint8_t *stream, int32_t offset, int32_t whence)) {
     uint32_t flags = FIELD(uint32_t, stream, 0xc);
     if ((flags & 0x83) == 0 || (whence != 0 && whence != 1 && whence != 2)) {
-        uint32_t *perr = (uint32_t *)CALL(sub_5c8513);
+        uint32_t *perr = (uint32_t *)CALL(Crt_GetErrnoPtr);
         *perr = 0x16;
         return -1;
     }
     flags = (flags & ~0xffu) | ((flags & 0xff) & 0xef);
     FIELD(uint32_t, stream, 0xc) = flags;
     if (whence == 1) {
-        uint32_t pos = CALL(ftell_5c5842, stream);
+        uint32_t pos = CALL(Crt_FTellLocked, stream);
         offset = (int32_t)((uint32_t)offset + pos);
         whence = 0;
     }
@@ -23,6 +23,6 @@ GAME_FN(0x5c5793, CDECLCALL, int32_t, fseek_5c5793, (uint8_t *stream, int32_t of
     } else if ((flags & 1) && (flags & 8) && !(flags & 0x400)) {
         FIELD(uint32_t, stream, 0x18) = 0x200;
     }
-    uint32_t r = CALL(sub_5cb381, FIELD(uint32_t, stream, 0x10), offset, whence);
+    uint32_t r = CALL(Crt_SeekFile, FIELD(uint32_t, stream, 0x10), offset, whence);
     return (int32_t)((r != 0xffffffffu) ? 0 : -1);
 }

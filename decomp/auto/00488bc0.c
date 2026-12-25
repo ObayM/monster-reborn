@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* hit-test of the current mouse position against up to 8 rectangles; returns 0 if state is -1, 1 if state is 1, hit index+2, or -1 for no hit */
-GAME_FN(0x488bc0, THISCALL, int32_t, sub_488bc0, (uint8_t *self)) {
+GAME_FN(0x488bc0, THISCALL, int32_t, TitleScreen_HitTestOptions, (uint8_t *self)) {
     int32_t x, y;
     int32_t idx, width, height, top, left;
     int32_t i;

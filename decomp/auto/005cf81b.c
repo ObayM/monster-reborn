@@ -10,18 +10,18 @@ static int is_first_half_5cf81b(const uint8_t *ranges, const uint8_t *text)
 
 /* the C library's CompareStringA: goes through the wide version where the system has one.
  * Answers 1 for less, 2 for equal, 3 for greater, 0 for an error */
-GAME_FN(0x5cf81b, CDECLCALL, int, crtCompareStringA_5cf81b, (uint32_t locale, uint32_t flags, const uint8_t *a, int a_length, const uint8_t *b, int b_length, uint32_t codepage)) {
+GAME_FN(0x5cf81b, CDECLCALL, int, String_CompareA, (uint32_t locale, uint32_t flags, const uint8_t *a, int a_length, const uint8_t *b, int b_length, uint32_t codepage)) {
     int *mode = &GAME_VAR(int, 0xa53cac);
     if (*mode == 0) {
         if (WIN32(CompareStringW, 0, 0, 0x5dde70, 1, 0x5dde70, 1)) *mode = 1;
         else if (WIN32(CompareStringA, 0, 0, 0x5f3298, 1, 0x5f3298, 1)) *mode = 2;
         else return 0;
     }
-    if (a_length > 0) a_length = CALL(strnlen_5cfa98, a, a_length);
-    if (b_length > 0) b_length = CALL(strnlen_5cfa98, b, b_length);
+    if (a_length > 0) a_length = CALL(Crt_StrNLen, a, a_length);
+    if (b_length > 0) b_length = CALL(Crt_StrNLen, b, b_length);
     if (*mode == 2) return WIN32(CompareStringA, locale, flags, a, a_length, b, b_length);
     if (*mode != 1) return 0;
-    if (codepage == 0) codepage = GAME_VAR(uint32_t, 0xa539ec);
+    if (codepage == 0) codepage = Locale_CodePage;
 
     if (a_length == 0 || b_length == 0) {
         if (a_length == b_length) return 2;

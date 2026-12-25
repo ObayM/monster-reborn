@@ -3,7 +3,7 @@
 GAME_FN(0x5bfeb0, THISCALL, uint32_t, Duel_Init, (uint32_t self, uint32_t a, uint32_t b, uint32_t c)) {
     uint32_t t, d;
     uint16_t v;
-    CALL(sub_5c3bf5, c);
+    CALL(Rand_SetSeed, c);
     GAME_VAR(uint32_t, ADDR(Duel_Seats)) = 0;
     GAME_VAR(uint32_t, 0xa54e50) = 0;
     Input_Pressed = 0;
@@ -46,7 +46,7 @@ GAME_FN(0x5bfeb0, THISCALL, uint32_t, Duel_Init, (uint32_t self, uint32_t a, uin
     }
     CALL(Duel_Reset);
     if (Duel_Mode == 4) {
-        if (CALL(sub_479b30) != 0) {
+        if (CALL(GameKeys_IsShiftHeld) != 0) {
             GAME_VAR(uint16_t, ADDR(Duel_Seats)) ^= 1;
         }
     }

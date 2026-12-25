@@ -16,7 +16,7 @@ static int32_t div2_trunc(int32_t v) {
 }
 
 /* Updates two positioned entries in the object's indexed tables. */
-GAME_FN(0x45e4a0, THISCALL, uint32_t, sub_45e4a0, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x45e4a0, THISCALL, uint32_t, HelpTip_Draw, (uint8_t *self, uint8_t *arg)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     int32_t v0 = *(int32_t *)(self + 0x10);
     int32_t ebx;
@@ -56,10 +56,10 @@ GAME_FN(0x45e4a0, THISCALL, uint32_t, sub_45e4a0, (uint8_t *self, uint8_t *arg))
     high = (int32_t)(uint32_t)(r >> 32);
 
     if ((*(uint8_t *)(self + 0x18) & 0x3eu) == 0x16u) {
-        gv = GAME_VAR(int32_t, 0x5f3000);
+        gv = CardArt_FullHeight;
         gv = div2_trunc(gv);
     } else {
-        gv = GAME_VAR(int32_t, 0x5f3008);
+        gv = CardArt_MiniHeight;
     }
 
     *(int32_t *)(frame + 0x14) = high;
@@ -70,7 +70,7 @@ GAME_FN(0x45e4a0, THISCALL, uint32_t, sub_45e4a0, (uint8_t *self, uint8_t *arg))
     ebp = 0x100;
     if (*(int32_t *)(self + 0x14) < 0x10) {
         uint32_t ti = ((uint32_t)*(int32_t *)(self + 0x14) * 8u - 0x80u) & 0x1ffu;
-        int32_t tv = *(int32_t *)(uintptr_t)(0xa52ee8u + ti * 4u);
+        int32_t tv = *(int32_t *)(uintptr_t)(ADDR(Math_Cosines) + ti * 4u);
         ebp = sar_32_exact(tv, 8);
     }
 

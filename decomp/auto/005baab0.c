@@ -169,7 +169,7 @@ GAME_FN(0x5baab0, CDECLCALL, uint32_t, Chain_AskPlayer, (uint16_t *param_1, uint
 
         if (dl == 0x60u) {
             uint32_t w = (uint32_t)Menu_Place;
-            CALL(sub_41cea0, (w >> 8) & 1u, w >> 9);
+            CALL(CardViews_FlashPile, (w >> 8) & 1u, w >> 9);
 
             w = (uint32_t)Menu_Place;
             {

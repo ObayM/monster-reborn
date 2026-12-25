@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* MSVC exception handler: locates the active handler record and dispatches the filter or handler. */
-GAME_FN(0x5cc618, CDECLCALL, int32_t, ExceptHandler_5cc618, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t *ptd = (uint32_t *)CALL(getptd_5c6db3);
-    uint32_t *ctx = (uint32_t *)CALL(FindEntry_5cc756, param_1,
+GAME_FN(0x5cc618, CDECLCALL, int32_t, Except_Handle, (uint32_t param_1, uint32_t param_2)) {
+    uint32_t *ptd = (uint32_t *)CALL(Crt_GetPtd);
+    uint32_t *ctx = (uint32_t *)CALL(Except_FindEntry, param_1,
                                            FIELD(uint32_t, ptd, 0x50));
 
     if (ctx == NULL) {
@@ -29,8 +29,8 @@ GAME_FN(0x5cc618, CDECLCALL, int32_t, ExceptHandler_5cc618, (uint32_t param_1, u
 
     uint32_t scope = ctx[1];
     if (scope == 8) {
-        uint32_t start = GAME_VAR(uint32_t, 0x5f1f40);
-        uint32_t end = GAME_VAR(uint32_t, 0x5f1f44) + start;
+        uint32_t start = Except_FirstMathEntry;
+        uint32_t end = Except_MathEntryCount + start;
 
         if ((int32_t)start < (int32_t)end) {
             uint32_t off = (start + start * 2u) << 2;
@@ -39,8 +39,8 @@ GAME_FN(0x5cc618, CDECLCALL, int32_t, ExceptHandler_5cc618, (uint32_t param_1, u
                 off += 0x0cu;
                 *(uint32_t *)(base + off - 4u) = 0;
 
-                uint32_t g40 = GAME_VAR(uint32_t, 0x5f1f40);
-                uint32_t g44 = GAME_VAR(uint32_t, 0x5f1f44);
+                uint32_t g40 = Except_FirstMathEntry;
+                uint32_t g44 = Except_MathEntryCount;
                 start = start + 1u;
                 end = g40 + g44;
             } while ((int32_t)start < (int32_t)end);

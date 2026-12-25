@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Replaces the object in slot `idx` of this->0x60 with a fresh one, builds a string from the slot's name, looks up an object via this+0x5c and 0x477c20, then calls vtable+0x44 on it with the string by value */
-GAME_FN(0x5601d0, THISCALL, uint32_t, sub_5601d0, (uint8_t *self, int32_t idx)) {
+/* Replaces the object in slot `idx` of this->0x60 with a fresh one, builds a string from the slot's name, looks up an object via this+0x5c and SharedRef_GetObject, then calls vtable+0x44 on it with the string by value */
+GAME_FN(0x5601d0, THISCALL, uint32_t, SoundList_Load, (uint8_t *self, int32_t idx)) {
     uint32_t tmp[4];
     uint8_t *slots = FIELD(uint8_t *, self, 0x60);
     int32_t off = idx * 8;
@@ -19,7 +19,7 @@ GAME_FN(0x5601d0, THISCALL, uint32_t, sub_5601d0, (uint8_t *self, int32_t idx)) 
     uint32_t mem = CALL(Mem_Alloc, 0x38);
     uint32_t created;
     if (mem != 0) {
-        created = CALL(sub_55de50, mem);
+        created = CALL(Sound_Construct, mem);
     } else {
         created = 0;
     }
@@ -35,12 +35,12 @@ GAME_FN(0x5601d0, THISCALL, uint32_t, sub_5601d0, (uint8_t *self, int32_t idx)) 
     tmp[1] = 0;
     tmp[2] = 0;
     tmp[3] = 0;
-    if ((uint8_t)CALL(StrBuf_Reserve, (uint8_t *)tmp, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, (uint8_t *)tmp, len, 1) != 0) {
         uint8_t *dst = (uint8_t *)tmp[1];
         for (uint32_t i = 0; i < len; i++) dst[i] = src[i];
-        CALL(sub_402960, (uint8_t *)tmp, len);
+        CALL(String_SetLength, (uint8_t *)tmp, len);
     }
-    uint32_t a = CALL(Array_GetAt, self + 0x5c, idx);
-    uint32_t *o = (uint32_t *)CALL(sub_477c20, a);
+    uint32_t a = CALL(ImageList_GetSlot, self + 0x5c, idx);
+    uint32_t *o = (uint32_t *)CALL(SharedRef_GetObject, a);
     return CALL_THIS(((uint32_t *)*o)[0x44 / 4], o, tmp[0], tmp[1], tmp[2], tmp[3]);
 }

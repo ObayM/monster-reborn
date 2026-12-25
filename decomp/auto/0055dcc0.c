@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* one-time registration: marks the flag byte and registers a callback */
-GAME_FN(0x55dcc0, CDECLCALL, uint32_t, sub_55dcc0, (void)) {
+GAME_FN(0x55dcc0, CDECLCALL, uint32_t, Mutex_StaticInit2, (void)) {
     uint8_t *flag = &StaticInit_Guard;
     if ((*flag & 1) == 0) {
         *flag |= 1;
     }
-    return CALL(sub_5c387c, 0x4481f0);
+    return CALL(Exit_Register, AT_Static_DoNothing);
 }

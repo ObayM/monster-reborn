@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* constructor: runs base initializers, sets vtables and default fields */
-GAME_FN(0x48cae0, THISCALL, void *, Obj_Construct_48cae0, (void *self, uint32_t arg)) {
+GAME_FN(0x48cae0, THISCALL, void *, TutorialBustUp_Construct, (void *self, uint32_t arg)) {
     uint8_t *p = (uint8_t *)self;
 
-    CALL(sub_45cf80, self, 1);
-    CALL(sub_549520, p + 0x28);
+    CALL(ScreenObject_Construct, self, 1);
+    CALL(AssetList_Construct, p + 0x28);
 
     {
         uint8_t b = (uint8_t)arg;
@@ -24,16 +24,16 @@ GAME_FN(0x48cae0, THISCALL, void *, Obj_Construct_48cae0, (void *self, uint32_t 
         *(volatile uint32_t *)(p + 0xb0) = 0;
     }
 
-    *(volatile uint32_t *)(p + 0x28) = 0x5da45c;
+    *(volatile uint32_t *)(p + 0x28) = ADDR(Layout_Vtable);
 
-    *(volatile uint32_t *)(p + 0x00) = 0x5dbdb4;
+    *(volatile uint32_t *)(p + 0x00) = ADDR(TutorialBustUp_Vtable);
     *(volatile uint32_t *)(p + 0x0c) = 0x700;
     *(volatile uint32_t *)(p + 0x14) = 0;
     *(volatile uint32_t *)(p + 0x1c) = 0;
     *(volatile uint32_t *)(p + 0x20) = 0;
     *(volatile uint32_t *)(p + 0x24) = 0;
 
-    CALL(Tutorial_SetBustup, self, arg);
+    CALL(TutorialBustUp_SetSide, self, arg);
     *(volatile uint8_t *)(p + 0x18) = 0;
 
     return self;

@@ -24,7 +24,7 @@ static void SharedRef_AssignLocal_41db40(SharedRef *dst, SharedRef *src) {
 }
 
 /* Processes two encoded slot ids, moving shared references between dynamic and fixed tables. */
-GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
+GAME_FN(0x41db40, THISCALL, uint32_t, CardViews_Swap, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
     uint32_t byval[4];
     uint8_t *base = (uint8_t *)guest_frame();
     uint16_t *ids = (uint16_t *)(base + 0x14);
@@ -38,7 +38,7 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, 
 
     ids[0] = *p1;
     ids[1] = *p2;
-    CALL(Array_ForEachStride, nodes, 0x10, 2, AT_ListNode_InitDefault_41def0, AT_SharedRef_Dtor_40c330);
+    CALL(Array_ConstructEach, nodes, 0x10, 2, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
 
     for (i = 0; i < 2; ++i) {
         pid = &ids[i];
@@ -79,8 +79,8 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, 
             FIELD(uint32_t, block, 8) = FIELD(uint32_t, block, 8) - 0x10;
 
             id = *pid;
-            CALL(Vec8_RemoveAt, (uint32_t)(id & 1), (uint32_t)((id >> 6) & 0xff));
-            CALL(sub_41e360, self);
+            CALL(Hand_RemoveCardPos, (uint32_t)(id & 1), (uint32_t)((id >> 6) & 0xff));
+            CALL(CardViews_RenumberHands, self);
         } else {
             SharedRef *target;
             uint32_t sel;
@@ -113,7 +113,7 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, 
             uint32_t sel;
             uint8_t *block;
 
-            argref->vptr = (uint32_t *)0x5da440;
+            argref->vptr = (uint32_t *)ADDR(SharedRef_CardViewVtable);
             if (node->next != NULL) {
                 argref->next = node;
                 argref->prev = node->prev;
@@ -127,12 +127,12 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, 
 
             sel = id & 1;
             block = self + sel * 0x460;
-            CALL(sub_41e990, block, argref->vptr, argref->obj,
+            CALL(Vector_PushCardView, block, argref->vptr, argref->obj,
                       argref->next, argref->prev);
 
             id = *pid;
-            CALL(Vec8_PushSlot, (uint32_t)(id & 1));
-            CALL(sub_41e360, self);
+            CALL(Hand_AddCardPos, (uint32_t)(id & 1));
+            CALL(CardViews_RenumberHands, self);
         } else {
             SharedRef *target;
             uint32_t sel;
@@ -146,8 +146,8 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, 
             SharedRef_AssignLocal_41db40(target, node);
         }
 
-        CALL(sub_4189d0, node->obj, pid);
+        CALL(CardView_MoveTo, node->obj, pid);
     }
 
-    return CALL(VectorDtorIterator_5c3c2d, nodes, 0x10, 2, AT_SharedRef_Dtor_40c330);
+    return CALL(Array_DestructEach, nodes, 0x10, 2, AT_SharedRef_DestructCardView);
 }

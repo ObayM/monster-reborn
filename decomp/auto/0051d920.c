@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blends a 16-bit pixel into dst using a lookup-table colour, skipped if the source colour equals this's colour */
-GAME_FN(0x51d920, THISCALL, void, sub_51d920, (uint16_t *self, uint16_t *dst, uint16_t *src)) {
+GAME_FN(0x51d920, THISCALL, void, Keyed565_AddFaded, (uint16_t *self, uint16_t *dst, uint16_t *src)) {
     if (*src == *self)
         return;
     uint32_t u1 = *dst;

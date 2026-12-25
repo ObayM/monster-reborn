@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* adds two 3-byte values (self and arg1) bytewise via the 64K lookup table at 0xa2ee04, using arg2/arg3 as high index bytes */
-GAME_FN(0x4dbba0, THISCALL, uint32_t, Add3Table_4dbba0, (uint8_t *self, const uint8_t *arg1, int32_t arg2, int32_t arg3)) {
-    const uint8_t *tbl = (const uint8_t *)0xa2ee04;
+/* adds two 3-byte values (self and arg1) bytewise via the 64K lookup table at Pixel_MulTable, using arg2/arg3 as high index bytes */
+GAME_FN(0x4dbba0, THISCALL, uint32_t, Pixel24_MixScaledBgr, (uint8_t *self, const uint8_t *arg1, int32_t arg2, int32_t arg3)) {
+    const uint8_t *tbl = (const uint8_t *)ADDR(Pixel_MulTable);
     uint32_t off1 = (uint32_t)arg2 << 8;
     uint32_t off2 = (uint32_t)arg3 << 8;
 

@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* initializes the global render/UI object if needed, shows it on arg's target, and clears a flag when a threshold is reached */
-GAME_FN(0x417db0, THISCALL, void, sub_417db0, (uint8_t *self, uint8_t *arg)) {
-    uint8_t *base = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2fb8);
+GAME_FN(0x417db0, THISCALL, void, TrialPanel_Draw, (uint8_t *self, uint8_t *arg)) {
+    uint8_t *base = (uint8_t *)(uintptr_t)Game_Instance;
 
     if (FIELD(uint32_t, base, 0x3b4) == 0) {
-        uint32_t v = CALL(sub_54d760);
+        uint32_t v = CALL(Surface_MakeNew);
         uint32_t vtbl = FIELD(uint32_t, base, 0x3b0);
         uint32_t objaddr = (uint32_t)(uintptr_t)(base + 0x3b0);
         CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), objaddr);
@@ -27,7 +27,7 @@ GAME_FN(0x417db0, THISCALL, void, sub_417db0, (uint8_t *self, uint8_t *arg)) {
 
     if ((int32_t)FIELD(uint32_t, self, 0x10) >= 0x300) {
         FIELD(uint8_t, self, 4) = 0;
-        uint32_t p = GAME_VAR(uint32_t, 0x5f3400);
+        uint32_t p = DuelTransition_Instance;
         if (p != 0) {
             FIELD(uint8_t, (void *)(uintptr_t)p, 5) = 0;
         }

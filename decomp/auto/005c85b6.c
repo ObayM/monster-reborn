@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* reads a block of fields into a struct via FUN_005cd816, ORing the results; -1 if the pointer is NULL */
-GAME_FN(0x5c85b6, CDECLCALL, uint32_t, sub_5c85b6, (uint32_t base)) {
+GAME_FN(0x5c85b6, CDECLCALL, uint32_t, Locale_LoadTimeStrings, (uint32_t base)) {
     static const uint16_t tab[39][2] = {
         {0x31,0x04},{0x32,0x08},{0x33,0x0c},{0x34,0x10},{0x35,0x14},{0x36,0x18},{0x37,0x00},
         {0x2a,0x20},{0x2b,0x24},{0x2c,0x28},{0x2d,0x2c},{0x2e,0x30},{0x2f,0x34},{0x30,0x1c},
@@ -18,11 +18,11 @@ GAME_FN(0x5c85b6, CDECLCALL, uint32_t, sub_5c85b6, (uint32_t base)) {
         return 0xffffffff;
     }
     for (i = 0; i < 39; i++) {
-        r |= CALL(sub_5cd816, 1, a, (uint32_t)tab[i][0], base + tab[i][1]);
+        r |= CALL(Locale_ReadSetting, 1, a, (uint32_t)tab[i][0], base + tab[i][1]);
     }
-    r |= CALL(sub_5cd816, 1, a, 0x29, base + 0x9c);
-    r |= CALL(sub_5cd816, 1, b, 0x1f, base + 0xa0);
-    r |= CALL(sub_5cd816, 1, b, 0x20, base + 0xa4);
-    r |= CALL(sub_5cd816, 1, b, 0x1003, base + 0xa8);
+    r |= CALL(Locale_ReadSetting, 1, a, 0x29, base + 0x9c);
+    r |= CALL(Locale_ReadSetting, 1, b, 0x1f, base + 0xa0);
+    r |= CALL(Locale_ReadSetting, 1, b, 0x20, base + 0xa4);
+    r |= CALL(Locale_ReadSetting, 1, b, 0x1003, base + 0xa8);
     return r;
 }

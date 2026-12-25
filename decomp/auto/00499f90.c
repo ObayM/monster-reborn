@@ -13,7 +13,7 @@ static uint8_t ld8_499f90(uint32_t addr) {
 }
 
 /* copies a transformed rectangular region from a source surface into this surface */
-GAME_FN(0x499f90, THISCALL, uint32_t, sub_499f90, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6))
+GAME_FN(0x499f90, THISCALL, uint32_t, Canvas_Flip, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6))
 {
     uint32_t src_info;
     uint32_t x78;
@@ -34,7 +34,7 @@ GAME_FN(0x499f90, THISCALL, uint32_t, sub_499f90, (uint32_t self, uint32_t a1, u
 
     src_info = ld32_499f90(a1 + 8);
 
-    if (CALL(Rect_UpdateClipped, self, a1, a2, a3, a4, a5, a6) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, a1, a2, a3, a4, a5, a6) != 0) {
         return 0;
     }
 

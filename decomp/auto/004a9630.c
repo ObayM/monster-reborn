@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* walks the window chain until it finds the game's stored window handle */
-GAME_FN(0x4a9630, THISCALL, uint32_t, Window_FindInChain, (void *self, uint32_t hwnd)) {
+GAME_FN(0x4a9630, THISCALL, uint32_t, Display_OwnsWindow, (void *self, uint32_t hwnd)) {
     uint32_t h = WIN32(GetWindow, hwnd, 4);
 
     if (h != FIELD(uint32_t, self, 0x1b4)) {

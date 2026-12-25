@@ -56,12 +56,12 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Run_TimeWizard, (uint8_t *effect))
         return CANCELLED ? 0x77 : 0x6d;
     case 0x64: CALL(Selection_Open, OWNER(effect), 6, 0xf, 0); return 0x63;
     case 0x63:
-        if (CALL(sub_40cac0) == 1) {
+        if (CALL(Selection_GetPickedType) == 1) {
             id = CALL(Table_GetEntry);
             extra = CALL(Hand_FindCard, OWNER(effect), id);
             id = CALL(Table_GetEntry, 1, 1, 0xb, extra);
             CALL(Summon_SpecialAsk, OWNER(effect), id, 1, 1, 0xb, extra);
-        } else if (CALL(sub_40cac0) == 2) {
+        } else if (CALL(Selection_GetPickedType) == 2) {
             extra = OWNER(effect);
             id = CALL(Table_GetEntry, 1, 1, 0xd, extra);
             CALL(Summon_SpecialAsk, OWNER(effect), id, 1, 1, 0xd, extra);

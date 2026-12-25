@@ -1,5 +1,5 @@
 #include "../decomp.h"
 
-GAME_FN(0x401ed0, CDECLCALL, uint32_t, sub_401ed0, (void)) {
-    return CALL(sub_540e80, (void *)0x5f24e8);
+GAME_FN(0x401ed0, CDECLCALL, uint32_t, DialogIndexFile_Destroy, (void)) {
+    return CALL(GameFile_Destruct, (void *)0x5f24e8);
 }

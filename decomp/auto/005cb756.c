@@ -15,7 +15,7 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read, (int32_t fh, char *buf, uint32_t
     uint32_t err;
 
     if (count == 0) return 0;
-    pi = (uint32_t *)0xa585c0 + (fh >> 5);
+    pi = (uint32_t *)ADDR(Lowio_Blocks) + (fh >> 5);
     off = (uint32_t)(fh & 0x1f) * 0x24;
     flags = FIELD(uint8_t, *pi, off + 4);
     if (flags & 2) return 0;
@@ -31,11 +31,11 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read, (int32_t fh, char *buf, uint32_t
     if (WIN32(ReadFile, FIELD(uint32_t, *pi, off), (uint32_t)rd, count, (uint32_t)&nread, 0) == 0) {
         err = WIN32(GetLastError);
         if (err == 5) {
-            FIELD(uint32_t, CALL(sub_5c8513), 0) = 9;
-            FIELD(uint32_t, CALL(sub_5c851c), 0) = 5;
+            FIELD(uint32_t, CALL(Crt_GetErrnoPtr), 0) = 9;
+            FIELD(uint32_t, CALL(Crt_GetDosErrnoPtr), 0) = 5;
         } else {
             if (err == 0x6d) return 0;
-            CALL(DosMapErr_5c84a0, err);
+            CALL(Errno_MapOsError, err);
         }
         return -1;
     }
@@ -74,7 +74,7 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read, (int32_t fh, char *buf, uint32_t
                         if (dst == buf && c2 == '\n') {
                             *dst++ = '\n';
                         } else {
-                            CALL(CRT_lseek, (uint32_t)fh, 0xffffffff, 1);
+                            CALL(Crt_SeekFileUnlocked, (uint32_t)fh, 0xffffffff, 1);
                             if (c2 != '\n') *dst++ = '\r';
                         }
                     } else {

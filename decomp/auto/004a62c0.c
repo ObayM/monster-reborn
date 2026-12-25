@@ -8,7 +8,7 @@ struct InterfaceHolder {
 };
 _Static_assert(offsetof(InterfaceHolder, iface) == 4, "InterfaceHolder");
 
-GAME_FN(0x4a62c0, THISCALL, void, ReleaseInterface_4a62c0, (InterfaceHolder* self)) {
+GAME_FN(0x4a62c0, THISCALL, void, Clipper_Release, (InterfaceHolder* self)) {
     void* iface = self->iface;
     if (iface) {
         void** vtbl = *(void***)iface;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT code-page setup (setSBCS-style): rebuilds the single-byte ctype/case tables for the current code page */
-GAME_FN(0x5c8edb, CDECLCALL, uint32_t, SetMbcpTables_5c8edb, (void)) {
+GAME_FN(0x5c8edb, CDECLCALL, uint32_t, Locale_BuildCtypeTables, (void)) {
     uint8_t cpinfo[0x14];
     uint32_t ret;
     uint16_t *tab14;   /* ebp-0x10 */
@@ -12,33 +12,33 @@ GAME_FN(0x5c8edb, CDECLCALL, uint32_t, SetMbcpTables_5c8edb, (void)) {
 
     bytes = NULL;
     wide = NULL;
-    if (GAME_VAR(uint32_t, 0xa539dc) == 0) {
-        GAME_VAR(uint32_t, 0x5f0fe8) = 0x5f0ff2;
+    if (Locale_CtypeId == 0) {
+        Ctype_Table = 0x5f0ff2;
         GAME_VAR(uint32_t, 0x5f0fec) = 0x5f0ff2;
-        CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0xa53a0c));
-        CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0xa53a10));
+        CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a0c));
+        CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a10));
         GAME_VAR(uint32_t, 0xa53a0c) = 0;
         GAME_VAR(uint32_t, 0xa53a10) = 0;
         return 0;
     }
-    if (GAME_VAR(uint32_t, 0xa539ec) == 0) {
-        t = CALL(sub_5cd816, 0, (uint32_t)GAME_VAR(uint16_t, 0xa53a20), 0x1004, 0xa539ec);
+    if (Locale_CodePage == 0) {
+        t = CALL(Locale_ReadSetting, 0, (uint32_t)GAME_VAR(uint16_t, 0xa53a20), 0x1004, 0xa539ec);
         if (t != 0) goto fail;
     }
-    tab14 = (uint16_t *)CALL(malloc_5c5b32, 0x202);
-    tab10 = (uint16_t *)CALL(malloc_5c5b32, 0x202);
-    bytes = (uint8_t *)CALL(malloc_5c5b32, 0x101);
-    wide = (uint16_t *)CALL(malloc_5c5b32, 0x202);
+    tab14 = (uint16_t *)CALL(Crt_Malloc, 0x202);
+    tab10 = (uint16_t *)CALL(Crt_Malloc, 0x202);
+    bytes = (uint8_t *)CALL(Crt_Malloc, 0x101);
+    wide = (uint16_t *)CALL(Crt_Malloc, 0x202);
     if (tab14 == NULL || tab10 == NULL || bytes == NULL || wide == NULL) goto fail;
 
     {
         int32_t i;
         for (i = 0; i < 0x100; i++) bytes[i] = (uint8_t)i;
     }
-    if (WIN32(GetCPInfo, GAME_VAR(uint32_t, 0xa539ec), (uint32_t)cpinfo) == 0) goto fail;
+    if (WIN32(GetCPInfo, Locale_CodePage, (uint32_t)cpinfo) == 0) goto fail;
     if (*(uint32_t *)cpinfo > 2) goto fail;  /* MaxCharSize: (uint16_t) at +0 per movzx, upper half zero */
-    GAME_VAR(int32_t, 0x5f11f4) = (int32_t)*(uint16_t *)cpinfo;
-    if (GAME_VAR(int32_t, 0x5f11f4) > 1 && cpinfo[6] != 0) {
+    Locale_MaxCharBytes = (int32_t)*(uint16_t *)cpinfo;
+    if (Locale_MaxCharBytes > 1 && cpinfo[6] != 0) {
         uint8_t *p = &cpinfo[7];
         while (*p != 0) {
             int32_t c = p[-1];
@@ -52,16 +52,16 @@ GAME_FN(0x5c8edb, CDECLCALL, uint32_t, SetMbcpTables_5c8edb, (void)) {
             if (p[-1] == 0) break;
         }
     }
-    if (CALL(GetStringTypeA_5cb181, 1, (uint32_t)bytes, 0x100, (uint32_t)(tab14 + 1), 0, 0, 0) == 0) goto fail;
+    if (CALL(Crt_GetStringTypeA, 1, (uint32_t)bytes, 0x100, (uint32_t)(tab14 + 1), 0, 0, 0) == 0) goto fail;
     tab14[0] = 0;
     {
         int32_t i;
         uint16_t *q = wide;
         for (i = 0; i < 0x100; i++) { *q = (uint16_t)i; q++; }
     }
-    if (CALL(crtGetStringTypeW_5cd94e, 1, (uint32_t)wide, 0x100, (uint32_t)(tab10 + 1), 0, 0) == 0) goto fail;
+    if (CALL(CRT_GetStringTypeW, 1, (uint32_t)wide, 0x100, (uint32_t)(tab10 + 1), 0, 0) == 0) goto fail;
     tab10[0] = 0;
-    if (GAME_VAR(int32_t, 0x5f11f4) > 1 && cpinfo[6] != 0) {
+    if (Locale_MaxCharBytes > 1 && cpinfo[6] != 0) {
         uint8_t *p = &cpinfo[7];
         while (*p != 0) {
             int32_t c = p[-1];
@@ -78,19 +78,19 @@ GAME_FN(0x5c8edb, CDECLCALL, uint32_t, SetMbcpTables_5c8edb, (void)) {
         }
     }
     GAME_VAR(uint32_t, 0x5f0fec) = (uint32_t)(tab10 + 1);
-    GAME_VAR(uint32_t, 0x5f0fe8) = (uint32_t)(tab14 + 1);
-    if (GAME_VAR(uint32_t, 0xa53a0c) != 0) CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0xa53a0c));
+    Ctype_Table = (uint32_t)(tab14 + 1);
+    if (GAME_VAR(uint32_t, 0xa53a0c) != 0) CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a0c));
     GAME_VAR(uint32_t, 0xa53a0c) = (uint32_t)tab14;
-    if (GAME_VAR(uint32_t, 0xa53a10) != 0) CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0xa53a10));
+    if (GAME_VAR(uint32_t, 0xa53a10) != 0) CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a10));
     GAME_VAR(uint32_t, 0xa53a10) = (uint32_t)tab10;
     ret = 0;
     goto done;
 fail:
-    CALL(CrtFree_5c50aa, (uint32_t)tab14);
-    CALL(CrtFree_5c50aa, (uint32_t)tab10);
+    CALL(Crt_Free, (uint32_t)tab14);
+    CALL(Crt_Free, (uint32_t)tab10);
     ret = 1;
 done:
-    CALL(CrtFree_5c50aa, (uint32_t)bytes);
-    CALL(CrtFree_5c50aa, (uint32_t)wide);
+    CALL(Crt_Free, (uint32_t)bytes);
+    CALL(Crt_Free, (uint32_t)wide);
     return ret;
 }

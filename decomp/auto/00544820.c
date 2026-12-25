@@ -27,7 +27,7 @@ _Static_assert(offsetof(ProcEnumerator, fnCreateSnapshot) == 0x10, "ProcEnumerat
 _Static_assert(offsetof(ProcEnumerator, fnProcessFirst) == 0x14, "ProcEnumerator.fnProcessFirst");
 _Static_assert(offsetof(ProcEnumerator, fnProcessNext) == 0x18, "ProcEnumerator.fnProcessNext");
 
-GAME_FN(0x544820, THISCALL, uint32_t, FindWindowProcessName_544820,
+GAME_FN(0x544820, THISCALL, uint32_t, WindowFinder_GetExeName,
         (ProcEnumerator *self, uint32_t hwnd, char *outName, uint32_t maxLen)) {
     uint32_t pid = 0;
     uint32_t result = 1;

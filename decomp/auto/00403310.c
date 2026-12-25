@@ -10,7 +10,7 @@ static void Str_Release_403310(uint8_t *p) {
 }
 
 /* picks a reaction/bust-up event for (param1, param2, param3) and dispatches it */
-GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2, int32_t param3)) {
+GAME_FN(0x403310, CDECLCALL, void, BustUp_OnCardResult, (uint32_t param1, int32_t param2, int32_t param3)) {
     uint32_t local_34 = 0;
     uint32_t ebx = 0;
     uint32_t bvar1 = 0;
@@ -93,11 +93,11 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
 L4034ef: {
         uint32_t p = CALL(Mem_Alloc, 0xa4);
         if (p == ebx) {
-            CALL(sub_44bad0, 0);
+            CALL(DuelField_AddOverlay, 0);
             return;
         }
         p = CALL(BustUpSummon_Construct, p, (uint32_t)(esi == 0x2e8));
-        CALL(sub_44bad0, p);
+        CALL(DuelField_AddOverlay, p);
         return;
     }
 
@@ -117,7 +117,7 @@ L383:
             uint32_t newp3;
             uint32_t a, b;
 
-            rr = CALL(MT_Next, 0x5f25e8);
+            rr = CALL(Random_Next, 0x5f25e8);
             ebx = 0xd;
             newp3 = (rr & 1) * 2 + 0x10000028;
             param3 = (int32_t)newp3;
@@ -134,11 +134,11 @@ L383:
             }
             CALL(Sound_Play, 0x2000000c, 0);
             ((uint8_t *)obj1)[0] = (uint8_t)param3;
-            CALL(RefString_Release, (uint32_t)obj1, 0);
+            CALL(String_Tidy, (uint32_t)obj1, 0);
 
             len = 0;
             while (src[len] != 0) len++;
-            if ((CALL(StrBuf_Reserve, (uint32_t)obj1, len, 1) & 0xff) != 0) {
+            if ((CALL(String_Reserve, (uint32_t)obj1, len, 1) & 0xff) != 0) {
                 uint8_t *dst = (uint8_t *)obj1[1];
                 for (i = 0; i < (len >> 2) * 4; i++) dst[i] = (uint8_t)src[i];
                 for (; i < len; i++) dst[i] = (uint8_t)src[i];
@@ -146,8 +146,8 @@ L383:
                 ((uint8_t *)obj1[1])[len] = 0;
             }
 
-            a = CALL(sub_402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
-            b = CALL(String_ConcatCStr_404300, (uint32_t)obj2, a, 0x5eb55c);
+            a = CALL(String_FromInt64, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
+            b = CALL(String_ConcatCStr, (uint32_t)obj2, a, 0x5eb55c);
             CALL(String_AppendSub, (uint32_t)obj1, b, 0, String_NoPosition);
 
             if (obj2[1] != 0) Str_Release_403310((uint8_t *)obj2[1]);
@@ -162,11 +162,11 @@ L383:
                 if (p != 0) {
                     uint32_t name = obj1[1];
                     if (name == 0) name = ADDR(String_Empty);
-                    res = CALL(Obj_Construct_416a00, p, name, (uint32_t)param3, local_34, 1);
+                    res = CALL(BustUpReaction_ConstructTwoSounds, p, name, (uint32_t)param3, local_34, 1);
                 } else {
                     res = 0;
                 }
-                CALL(sub_44bad0, res);
+                CALL(DuelField_AddOverlay, res);
             }
             if (obj1[1] != 0) Str_Release_403310((uint8_t *)obj1[1]);
             return;
@@ -174,5 +174,5 @@ L383:
     }
 
 final:
-    CALL(sub_402e00, ebx, local_34);
+    CALL(BustUp_Play, ebx, local_34);
 }

@@ -5,7 +5,7 @@ static int32_t sar8_455ff0(int32_t x) {
 }
 
 /* updates a counter, activates two effect entries, queries positions, and invokes a callback */
-GAME_FN(0x455ff0, THISCALL, uint32_t, sub_455ff0, (uint32_t self, uint32_t param)) {
+GAME_FN(0x455ff0, THISCALL, uint32_t, SpinLabel_Draw, (uint32_t self, uint32_t param)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t esi = self + 0x14;
     uint32_t idx;
@@ -35,10 +35,10 @@ GAME_FN(0x455ff0, THISCALL, uint32_t, sub_455ff0, (uint32_t self, uint32_t param
     ang = 0x100;
     if (ctr < 0x40) {
         uint32_t e = (ctr + ctr - 0x80u) & 0x1ffu;
-        ang = sar8_455ff0(*(int32_t *)(0xa52ee8 + e * 4));
+        ang = sar8_455ff0(*(int32_t *)(ADDR(Math_Cosines) + e * 4));
     } else if (ctr > 0xc0) {
         uint32_t e = (ctr + ctr + 0x80u) & 0x1ffu;
-        ang = sar8_455ff0(*(int32_t *)(0xa52ee8 + e * 4));
+        ang = sar8_455ff0(*(int32_t *)(ADDR(Math_Cosines) + e * 4));
     }
 
     *(uint32_t *)(frame + 0xc) = 0;

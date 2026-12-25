@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adds a constructed entry to a 9-slot ring buffer, then frees a range of flagged pointers */
-GAME_FN(0x462ca0, THISCALL, uint32_t, History_Push,
+GAME_FN(0x462ca0, THISCALL, uint32_t, UndoRing_Push,
         (uint8_t *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6)) {
     uint32_t tmp[4];
     uint32_t args[6];
@@ -19,14 +19,14 @@ GAME_FN(0x462ca0, THISCALL, uint32_t, History_Push,
     args[4] = p5;
     args[5] = (uint32_t)(uintptr_t)tmp; /* the argument-6 slot is rewritten with the local object address */
 
-    CALL(CopyList_Clone, tmp, args);
+    CALL(UndoStep_MoveCards, tmp, args);
 
     p2 = args[1];
     p3 = args[2];
 
     int32_t slot_idx = FIELD(int32_t, self, 0xd8);
     uint32_t slot_addr = (uint32_t)(uintptr_t)self + (uint32_t)slot_idx * 24u;
-    CALL(VecState_Assign, (void *)(uintptr_t)slot_addr,
+    CALL(UndoStep_Set, (void *)(uintptr_t)slot_addr,
               tmp[0], tmp[1], tmp[2], tmp[3], saved_p5, saved_p6);
 
     int32_t idx2 = FIELD(int32_t, self, 0xd8);

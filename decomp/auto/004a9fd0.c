@@ -15,7 +15,7 @@ static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
     if (n && n == from->len) {
         char *text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
         if ((uint8_t)text[-1] < 0xfe) {
-            CALL(RefString_Release, to, 1);
+            CALL(String_Tidy, to, 1);
             text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
             to->ptr = text;
             to->len = from->len;
@@ -24,23 +24,22 @@ static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
             return;
         }
     }
-    if ((uint8_t)CALL(StrBuf_Reserve, to, n, 1)) {
+    if ((uint8_t)CALL(String_Reserve, to, n, 1)) {
         const char *text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
         char *room = to->ptr;
         for (uint32_t i = 0; i < n; i++) room[i] = text[i];
-        CALL(sub_402960, to, n);
+        CALL(String_SetLength, to, n);
     }
 }
 
-/* shows the card picked with a click, unless the game's current screen doesn't allow that kind: asks first if it
- * has to, then hands its name on or just moves it */
-GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
+/* Gets a surface's memory and picture back after a mode change or loss. */
+GAME_FN(0x4a9fd0, THISCALL, uint32_t, Surface_Restore, (uint8_t *self))
 {
     uint32_t kind = FIELD(uint32_t, self, 0x74), result = 0;
     if (!kind) return 0;
     uint32_t holder = FIELD(uint32_t, self, 4);
     if (!holder || !CALL_STD(VIRTUAL(holder, 0x60), holder)) {
-        uint32_t screen = FIELD(uint32_t, CALL(ThreadTable_FindCurrent_494470), 0x94);
+        uint32_t screen = FIELD(uint32_t, CALL(ThreadTable_GetDisplay), 0x94);
         switch (screen) {
         case 2:
             if (kind == 2) {
@@ -65,19 +64,19 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
         uint32_t made = 0;
         if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
             uint8_t *box = (uint8_t *)guest_frame() + 0x2c;   /* gets into a list ordered by address */
-            CALL(sub_4a9cc0, box);
+            CALL(Surface_Construct, box);
             uint32_t title = CALL_THIS(VIRTUAL(self, 0x40), self);
-            CALL(sub_4abdd0, box, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), title);
+            CALL(Surface_CreateCleared, box, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), title);
             made = CALL(Surface_BlitConvert, box, self, 0, 0, 0, 0, 0);
             if (!made) {
                 CALL_THIS(VIRTUAL(self, 0xe0), self, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), self[0x78], self[0x7c]);
                 made = CALL(Surface_BlitConvert, self, box, 0, 0, 0, 0, 0);
             }
-            CALL(sub_4a9db0, box);
+            CALL(Surface_Destruct, box);
         }
         if (!made) {
-            CALL(sub_4ac1b0, self, FIELD(uint32_t, self, 0x6c));
-            CALL(sub_4ac110, self);
+            CALL(Surface_SetFillColor, self, FIELD(uint32_t, self, 0x6c));
+            CALL(Surface_ApplyKeyColor, self);
             return 0;
         }
     }
@@ -88,7 +87,7 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
         text.len = text.res = 0;
         assign_4a9fd0(&text, name);
         uint32_t flag = self[0x54], copy[4];
-        CALL(Str_CopyCtor, copy, &text);
+        CALL(String_CopyConstruct, copy, &text);
         result = CALL_THIS(VIRTUAL(self, 0xdc), self, copy[0], copy[1], copy[2], copy[3], flag);
         assign_4a9fd0(name, &text);
         if (text.ptr) {
@@ -99,7 +98,7 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
     } else if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
         CALL_THIS(VIRTUAL(self, 0xe0), self, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), self[0x78], self[0x7c]);
     }
-    CALL(sub_4ac1b0, self, FIELD(uint32_t, self, 0x6c));
-    CALL(sub_4ac110, self);
+    CALL(Surface_SetFillColor, self, FIELD(uint32_t, self, 0x6c));
+    CALL(Surface_ApplyKeyColor, self);
     return result | CALL_THIS(VIRTUAL(self, 0xd4), self);
 }

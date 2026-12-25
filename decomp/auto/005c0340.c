@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* if a53878 is set, shuts down and says so */
-GAME_FN(0x5c0340, CDECLCALL, uint8_t, StopIfRunning_5c0340, (void))
+/* Run every frame to carry on effect and music fades. */
+GAME_FN(0x5c0340, CDECLCALL, uint8_t, Audio_UpdateFades, (void))
 {
-    if (!GAME_VAR(uint8_t, 0xa53878)) return 0;
-    CALL(FadeSounds_5c0610);
-    CALL(FadeMusic_5c12b0);
+    if (!Audio_IsReady) return 0;
+    CALL(Sfx_UpdateFades);
+    CALL(Music_UpdateFade);
     return 1;
 }

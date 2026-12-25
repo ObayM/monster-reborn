@@ -50,7 +50,7 @@ static void bucket_set(uint32_t arena, uint32_t base, uint32_t page, uint32_t id
 }
 
 /* returns a block to the pool's free lists and releases its page when the group empties */
-GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock, (uint32_t arena, uint32_t block))
+GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Sbh_FreeBlock, (uint32_t arena, uint32_t block))
 {
     uint32_t base = ld32(arena + 0x10u);
     uint32_t page = (block - ld32(arena + 0xcu)) >> 15;
@@ -131,56 +131,56 @@ GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock, (uint32_t arena, uint32_t
     if (count != 0)
         return listbase;
 
-    uint32_t p = GAME_VAR(uint32_t, 0xa596f0);
+    uint32_t p = Sbh_DeferredRegion;
     if (p != 0) {
-        uint32_t e8 = GAME_VAR(uint32_t, 0xa596e8);
+        uint32_t e8 = Sbh_DeferredGroup;
         WIN32(VirtualFree, (e8 << 15) + ld32(p + 0xcu), 0x8000u, 0x4000u);
 
-        e8 = GAME_VAR(uint32_t, 0xa596e8);
-        p = GAME_VAR(uint32_t, 0xa596f0);
+        e8 = Sbh_DeferredGroup;
+        p = Sbh_DeferredRegion;
         st32(p + 8u, ld32(p + 8u) | (0x80000000u >> (e8 & 31u)));
 
-        p = GAME_VAR(uint32_t, 0xa596f0);
-        e8 = GAME_VAR(uint32_t, 0xa596e8);
+        p = Sbh_DeferredRegion;
+        e8 = Sbh_DeferredGroup;
         st32(ld32(p + 0x10u) + e8 * 4u + 0xc4u, 0u);
 
-        p = GAME_VAR(uint32_t, 0xa596f0);
+        p = Sbh_DeferredRegion;
         uint32_t data = ld32(p + 0x10u);
         st8(data + 0x43u, (uint8_t)(ld8(data + 0x43u) - 1u));
 
-        p = GAME_VAR(uint32_t, 0xa596f0);
+        p = Sbh_DeferredRegion;
         data = ld32(p + 0x10u);
         if (ld8(data + 0x43u) == 0) {
             st32(p + 4u, ld32(p + 4u) & 0xfffffffeu);
-            p = GAME_VAR(uint32_t, 0xa596f0);
+            p = Sbh_DeferredRegion;
         }
 
         if (ld32(p + 8u) == 0xffffffffu) {
             WIN32(VirtualFree, ld32(p + 0xcu), 0u, 0x8000u);
 
-            p = GAME_VAR(uint32_t, 0xa596f0);
-            WIN32(HeapFree, GAME_VAR(uint32_t, 0xa596fc),
+            p = Sbh_DeferredRegion;
+            WIN32(HeapFree, Heap_Handle,
                      0u, ld32(p + 0x10u));
 
-            uint32_t f4 = GAME_VAR(uint32_t, 0xa596f4);
-            uint32_t f8 = GAME_VAR(uint32_t, 0xa596f8);
+            uint32_t f4 = Sbh_RegionCount;
+            uint32_t f8 = Sbh_Regions;
             uint32_t scaled = (f4 * 5u) * 4u;
-            uint32_t p2 = GAME_VAR(uint32_t, 0xa596f0);
+            uint32_t p2 = Sbh_DeferredRegion;
             uint32_t bytes = scaled - p2 + f8 - 0x14u;
-            CALL(memmove_5c38c0, p2, p2 + 0x14u, bytes);
+            CALL(Mem_MoveBytes, p2, p2 + 0x14u, bytes);
 
-            GAME_VAR(uint32_t, 0xa596f4) -= 1u;
+            Sbh_RegionCount -= 1u;
             uint32_t ret = arena;
-            if (ret > GAME_VAR(uint32_t, 0xa596f0))
+            if (ret > Sbh_DeferredRegion)
                 ret -= 0x14u;
-            GAME_VAR(uint32_t, 0xa596ec) = GAME_VAR(uint32_t, 0xa596f8);
-            GAME_VAR(uint32_t, 0xa596f0) = ret;
-            GAME_VAR(uint32_t, 0xa596e8) = page;
+            Sbh_ScanRegion = Sbh_Regions;
+            Sbh_DeferredRegion = ret;
+            Sbh_DeferredGroup = page;
             return ret;
         }
     }
 
-    GAME_VAR(uint32_t, 0xa596f0) = arena;
-    GAME_VAR(uint32_t, 0xa596e8) = page;
+    Sbh_DeferredRegion = arena;
+    Sbh_DeferredGroup = page;
     return arena;
 }

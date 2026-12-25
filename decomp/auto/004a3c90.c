@@ -16,10 +16,10 @@ typedef struct Arg0_4a3c90 {
 _Static_assert(sizeof(Obj_4a3c90) == 0xac, "Obj_4a3c90 size");
 _Static_assert(offsetof(Arg0_4a3c90, src) == 8, "Arg0_4a3c90 src");
 
-GAME_FN(0x4a3c90, THISCALL, uint32_t, sub_4a3c90, (Obj_4a3c90 *self, Arg0_4a3c90 *p0, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5)) {
+GAME_FN(0x4a3c90, THISCALL, uint32_t, Canvas_FlipKeepAlphaKeyed, (Obj_4a3c90 *self, Arg0_4a3c90 *p0, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5)) {
     Obj_4a3c90 *src = p0->src;
 
-    if (CALL(Rect_UpdateClipped, self, p0, p1, p2, p3, p4, p5) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, p0, p1, p2, p3, p4, p5) != 0)
         return 0;
 
     uint32_t W = self->u[0x80 / 4] - self->u[0x78 / 4];

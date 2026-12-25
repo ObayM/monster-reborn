@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Emits 1-3 layout-position calls on the object passed as the argument, using this+0x64's slot table */
-GAME_FN(0x46eca0, THISCALL, uint32_t, sub_46eca0, (uint8_t *self, uint32_t *arg)) {
+GAME_FN(0x46eca0, THISCALL, uint32_t, DetailBar_Draw, (uint8_t *self, uint32_t *arg)) {
     volatile int32_t local;
     uint8_t *obj;
     int32_t extra = 3;

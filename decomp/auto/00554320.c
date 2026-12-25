@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tile-drawing dispatch helper */
-GAME_FN(0x554320, CDECLCALL, uint32_t, sub_554320,
+GAME_FN(0x554320, CDECLCALL, uint32_t, Wipe_GrowTiles,
         (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8))
 {

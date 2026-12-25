@@ -21,7 +21,7 @@ static void ShElem_AssignInl_478670(ShElem *d, ShElem *s) {
 }
 
 /* vector<ShElem>::insert(pos, n, value) with 16-byte elements */
-GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem *pos, uint32_t n, ShElem *val)) {
+GAME_FN(0x478670, THISCALL, void, Vector8_InsertCopies, (uint32_t *self, ShElem *pos, uint32_t n, ShElem *val)) {
     ShElem *end = (ShElem *)self[2];
     if ((uint32_t)(((int32_t)((char *)self[3] - (char *)end)) >> 4) < n) {
         ShElem *begin = (ShElem *)self[1];
@@ -41,7 +41,7 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
         buf = (ShElem *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
         d = buf;
         for (s = (ShElem *)self[1]; s != pos; s++) {
-            CALL(ListNode_Link_479500, d, s);
+            CALL(SharedRef_CopyArray, d, s);
             d++;
         }
         {
@@ -49,7 +49,7 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
             uint32_t c = n;
             if (c != 0) {
                 while (c != 0) {
-                    CALL(ListNode_Link_479500, f, val);
+                    CALL(SharedRef_CopyArray, f, val);
                     f++;
                     c--;
                 }
@@ -58,7 +58,7 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
         d = d + n;
         e = (ShElem *)self[2];
         for (s = pos; s != e; s++) {
-            CALL(ListNode_Link_479500, d, s);
+            CALL(SharedRef_CopyArray, d, s);
             d++;
         }
         e = (ShElem *)self[2];
@@ -85,13 +85,13 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
         uint32_t cnt;
         dst = (ShElem *)((char *)pos + bytes);
         for (p = pos; p != end; p++) {
-            CALL(ListNode_Link_479500, dst, p);
+            CALL(SharedRef_CopyArray, dst, p);
             dst++;
         }
         e2 = (ShElem *)self[2];
         cnt = n - (uint32_t)(((int32_t)((char *)e2 - (char *)pos)) >> 4);
         while (cnt != 0) {
-            CALL(ListNode_Link_479500, e2, val);
+            CALL(SharedRef_CopyArray, e2, val);
             e2++;
             cnt--;
         }
@@ -108,7 +108,7 @@ GAME_FN(0x478670, THISCALL, void, Vector_InsertN_478670, (uint32_t *self, ShElem
         ShElem *dst = end;
         ShElem *p, *lim;
         for (p = src; p != end; p++) {
-            CALL(ListNode_Link_479500, dst, p);
+            CALL(SharedRef_CopyArray, dst, p);
             dst++;
         }
         dst = (ShElem *)self[2];

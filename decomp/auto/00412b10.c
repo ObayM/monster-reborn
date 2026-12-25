@@ -11,17 +11,17 @@ GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN, (uint32_t self, const uint
     const uint8_t *s8;
 
     if (n > 0xfffffffdu) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     buf = FIELD(uint8_t *, self, 4);
     if (buf == 0 || (rc = buf[-1]) == 0 || rc == 0xff) {
         if (n == 0) {
-            CALL(RefString_Release, self, 1);
+            CALL(String_Tidy, self, 1);
             return self;
         }
         if (!(FIELD(uint32_t, self, 0xc) <= 0x1f && n <= FIELD(uint32_t, self, 0xc))) {
-            CALL(RefString_Release, self, 1);
-            CALL(String_Copy, self, n);
+            CALL(String_Tidy, self, 1);
+            CALL(String_Grow, self, n);
         }
     } else {
         if (n == 0) {
@@ -31,7 +31,7 @@ GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN, (uint32_t self, const uint
             FIELD(uint32_t, self, 0xc) = 0;
             return self;
         }
-        CALL(String_Copy, self, n);
+        CALL(String_Grow, self, n);
     }
     d32 = FIELD(uint32_t *, self, 4);
     s32 = (const uint32_t *)src;

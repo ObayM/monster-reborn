@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* releases a refcounted block, then tears down an embedded object and its vector of 8-byte elements */
-GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
+GAME_FN(0x450460, THISCALL, uint32_t, ActivateEffect_Destruct, (uint8_t *self)) {
     uint32_t buf, begin, end, p, q;
     uint8_t *sub;
 
-    CALL(sub_4a9db0, (uint32_t *)(self + 0xac));
+    CALL(Surface_Destruct, (uint32_t *)(self + 0xac));
 
     buf = FIELD(uint32_t, self, 0xa0);
     if (buf != 0) {
@@ -22,7 +22,7 @@ GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa8) = 0;
 
     sub = self + 0x20;
-    FIELD(uint32_t, sub, 0) = 0x5da4b0;
+    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
     {
         uint32_t fn = GAME_VAR(uint32_t, 0x5da4c4);
         CALL_THIS(fn, sub, 0x7fffffff);
@@ -31,13 +31,13 @@ GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
     begin = FIELD(uint32_t, sub, 0x60);
     end = FIELD(uint32_t, sub, 0x64);
     for (p = begin; p != end; p += 8)
-        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
+        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
 
     FIELD(uint32_t, sub, 0x64) = begin;
 
     q = FIELD(uint32_t, sub, 0x60);
     for (p = q; p != begin; p += 8)
-        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
+        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
 
     buf = FIELD(uint32_t, sub, 0x60);
     CALL(Mem_Free, buf);
@@ -45,7 +45,7 @@ GAME_FN(0x450460, THISCALL, uint32_t, sub_450460, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x64) = 0;
     FIELD(uint32_t, sub, 0x68) = 0;
 
-    CALL(sub_549630, sub);
+    CALL(AssetList_Destruct, sub);
 
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

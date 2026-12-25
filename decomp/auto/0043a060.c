@@ -23,9 +23,9 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     uint32_t temp[4];
 
     *(uint32_t *)(F + 0x20) = self;
-    CALL(sub_45cf80, o, 1);
+    CALL(ScreenObject_Construct, o, 1);
 
-    *(uint32_t *)(o + 0x00) = 0x5dac44;
+    *(uint32_t *)(o + 0x00) = ADDR(Popup_Vtable);
     *(uint32_t *)(o + 0x10) = 0;
     *(uint8_t *)(o + 0x18) = 0;
     *(uint8_t *)(o + 0x19) = 0;
@@ -35,20 +35,20 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     *(uint32_t *)(o + 0x34) = arg1;
 
     *arg1slot = (uint32_t)(o + 0x40);
-    CALL(Ctor_413890, o + 0x40);
+    CALL(ImageList_Construct, o + 0x40);
     uint8_t dl = (uint8_t)(*arg1slot);
     *(uint8_t *)(o + 0xbc) = dl;
-    CALL(RefString_Release, o + 0xbc, 0);
-    *(uint32_t *)(o + 0x40) = 0x5da45c;
+    CALL(String_Tidy, o + 0xbc, 0);
+    *(uint32_t *)(o + 0x40) = ADDR(Layout_Vtable);
 
     *arg1slot = (uint32_t)(o + 0xcc);
-    CALL(Ctor_413890, o + 0xcc);
+    CALL(ImageList_Construct, o + 0xcc);
     uint8_t al = (uint8_t)(*arg1slot);
     *(uint8_t *)(o + 0x148) = al;
-    CALL(RefString_Release, o + 0x148, 0);
-    *(uint32_t *)(o + 0xcc) = 0x5da45c;
+    CALL(String_Tidy, o + 0x148, 0);
+    *(uint32_t *)(o + 0xcc) = ADDR(Layout_Vtable);
 
-    CALL(Array_ForEachStride, (uint32_t)(o + 0x158), 0x10, 5, AT_ListNode_InitDefault_41def0, AT_SharedRef_Dtor_40c330);
+    CALL(Array_ConstructEach, (uint32_t)(o + 0x158), 0x10, 5, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
     uint8_t cltmp = (uint8_t)(*arg1slot);
     *(uint32_t *)(o + 0x1ac) = 0;
     *(uint8_t *)(o + 0x1a8) = cltmp;
@@ -56,28 +56,28 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     *(uint32_t *)(o + 0x1b4) = 0;
 
     *arg1slot = (uint32_t)(o + 0x1c0);
-    CALL(sub_41c1e0, o + 0x1c0);
-    CALL(sub_41ae80, o + 0x224);
-    *(uint32_t *)(o + 0x1c0) = 0x5dac0c;
-    *(uint32_t *)(o + 0x00) = 0x5dabd8;
+    CALL(ScrollBar_ConstructBase, o + 0x1c0);
+    CALL(Layout_Construct, o + 0x224);
+    *(uint32_t *)(o + 0x1c0) = ADDR(DuelScrollBar_Vtable);
+    *(uint32_t *)(o + 0x00) = ADDR(DuelList_Vtable);
 
     uint32_t retA = CALL(String_Construct, (uint32_t)str38, STR(0x5eba00, "duel/list_icon/list_icon.txt"), (uint32_t)arg1slot);
     uint32_t retB = CALL(String_Construct, (uint32_t)str28, STR(0x5eb5e0, "Mege/y/"), (uint32_t)arg2slot);
 
-    CALL(StrCopyAppend_40eed0, temp, retB, retA);
+    CALL(String_Concat, temp, retB, retA);
     uint32_t vt_cc = *(uint32_t *)(o + 0xcc);
     CALL_THIS(((uint32_t *)vt_cc)[0], o + 0xcc,
               temp[0], temp[1], temp[2], temp[3]);
 
-    CALL(RefString_Release, (uint32_t)str28, 1);
-    CALL(RefString_Release, (uint32_t)str38, 1);
+    CALL(String_Tidy, (uint32_t)str28, 1);
+    CALL(String_Tidy, (uint32_t)str38, 1);
 
     al = (uint8_t)(*arg1slot);
     *(uint32_t *)(o + 0x1b8) = 0;
     *(uint32_t *)(o + 0x3c) = 0;
     *(uint32_t *)(o + 0x1bc) = 0;
     *str28 = al;
-    CALL(RefString_Release, (uint32_t)str28, 0);
+    CALL(String_Tidy, (uint32_t)str28, 0);
 
     uint32_t len0 = StrLen_43a060((const uint8_t *)STR(0x5eb9f4, "duel/list/"));
     CALL(String_AssignN, (uint32_t)str28, STR(0x5eb9f4, "duel/list/"), len0);
@@ -109,7 +109,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     uint32_t cmpv = (uint32_t)((uint8_t)(~gbyte)) & 1u;
     uint8_t dl2 = (*(uint32_t *)(o + 0x34) == cmpv) ? (uint8_t)0x32 : (uint8_t)0x31;
     *(uint8_t *)arg1slot = dl2;
-    CALL(StdString_AppendFill, (uint32_t)str28, 1, *arg1slot);
+    CALL(String_AppendFill, (uint32_t)str28, 1, *arg1slot);
 
     uint32_t txt_len = StrLen_43a060((const uint8_t *)0x5eb55c);
     CALL(String_AppendN, (uint32_t)str28, 0x5eb55c, txt_len);
@@ -119,17 +119,17 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     uint32_t ret48 = CALL(String_Construct, (uint32_t)str48, src_field, (uint32_t)arg1slot);
     uint32_t ret38b = CALL(String_Construct, (uint32_t)str38, STR(0x5eb5e0, "Mege/y/"), (uint32_t)arg2slot);
 
-    CALL(StrCopyAppend_40eed0, temp, ret38b, ret48);
+    CALL(String_Concat, temp, ret38b, ret48);
     uint32_t vt40 = *(uint32_t *)(o + 0x40);
     CALL_THIS(((uint32_t *)vt40)[0], o + 0x40,
               temp[0], temp[1], temp[2], temp[3]);
 
-    CALL(RefString_Release, (uint32_t)str38, 1);
-    CALL(RefString_Release, (uint32_t)str48, 1);
-    CALL(RefString_Release, (uint32_t)str28, 1);
+    CALL(String_Tidy, (uint32_t)str38, 1);
+    CALL(String_Tidy, (uint32_t)str48, 1);
+    CALL(String_Tidy, (uint32_t)str28, 1);
 
-    CALL(FilterCardPackEntries_43a930, o);
-    uint32_t count = CALL(sub_43ab10, o);
+    CALL(DuelList_CollectByKind, o);
+    uint32_t count = CALL(DuelList_GetCount, o);
 
     uint8_t oldflag = *(uint8_t *)(o + 0x1fc);
     *arg2slot = count;
@@ -145,7 +145,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     uint8_t al2 = *(uint8_t *)(o + 0x1fc);
     *(uint8_t *)arg1slot = al2;
     uint32_t low = (*arg1slot) & 0xffu;
-    uint32_t obj2 = CALL(sub_417f40, o + 0x40, low);
+    uint32_t obj2 = CALL(ImageList_Get, o + 0x40, low);
     uint32_t vt2 = *(uint32_t *)obj2;
     CALL_THIS(((uint32_t *)vt2)[14], obj2, (uint32_t)slot14, (uint32_t)slot18);
 
@@ -157,7 +157,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
 
     uint32_t p48 = *(uint32_t *)(o + 0x48);
     uint32_t arg_ba = *(uint32_t *)(p48 + 0x10);
-    CALL(DuelList_Init, o + 0x1c0, arg_ba, type_ba);
+    CALL(ScrollBar_LoadLayout, o + 0x1c0, arg_ba, type_ba);
 
     uint32_t p48b = *(uint32_t *)(o + 0x48);
     uint32_t vt1c0 = *(uint32_t *)(o + 0x1c0);
@@ -195,7 +195,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
         if ((int32_t)(*arg1slot) >= (int32_t)(*arg2slot)) break;
 
         uint32_t idx = *arg1slot;
-        uint32_t val = CALL(sub_43ab40, o, idx);
+        uint32_t val = CALL(DuelList_GetCard, o, idx);
         *slot10 = val;
 
         uint32_t alloc = CALL(Mem_Alloc, 0xb8);
@@ -205,18 +205,18 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
         if (alloc == 0) {
             obj = 0;
         } else {
-            obj = CALL(sub_4182e0, (void *)alloc, val);
+            obj = CALL(CardView_Construct, (void *)alloc, val);
         }
 
-        uint32_t gc = GAME_VAR(uint32_t, 0x5f2ff4);
+        uint32_t gc = CardArt_MiniList;
         uint32_t vt_gc = *(uint32_t *)gc;
         CALL_THIS(((uint32_t *)vt_gc)[2], (void *)gc, *slot10, 0xffffffff);
 
         uint32_t id = (*arg1slot) + 0x701;
         *(uint8_t *)(obj + 0x21) = 1;
         *(uint32_t *)(obj + 0x0c) = id;
-        CALL(sub_4189d0, (void *)obj, (uint32_t)local1c);
-        CALL(sub_418a80, (void *)obj);
+        CALL(CardView_MoveTo, (void *)obj, (uint32_t)local1c);
+        CALL(CardView_SnapToSpot, (void *)obj);
 
         uint32_t elem = (uint32_t)(o + 0x158 + (*arg1slot) * 0x10);
         uint32_t vt_elem = *(uint32_t *)elem;

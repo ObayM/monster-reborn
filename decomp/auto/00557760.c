@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Dispatches a sized operation through two virtual interfaces, with a short path for small sizes. */
-GAME_FN(0x557760, CDECLCALL, uint32_t, sub_557760,
+GAME_FN(0x557760, CDECLCALL, uint32_t, Wipe_Fade,
         (uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3, int32_t size,
          uint32_t op, uint32_t p6, uint32_t p7)) {
     if (size <= 0) {

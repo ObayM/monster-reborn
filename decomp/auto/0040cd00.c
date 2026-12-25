@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans a global table for a matching high byte and returns an entry in a parallel array */
-GAME_FN(0x40cd00, CDECLCALL, uint32_t, sub_40cd00, (uint32_t param_1)) {
+GAME_FN(0x40cd00, CDECLCALL, uint32_t, Selection_GetEntryByNumber, (uint32_t param_1)) {
     uint32_t count = GAME_VAR(uint32_t, ADDR(Selection_Count)) & 0xffff;
     uint32_t index = 0;
 

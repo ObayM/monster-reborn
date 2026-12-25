@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* iterate 8-byte entries in [begin, end); for each with a nonzero flag byte, call a cleanup on its pointer field */
-GAME_FN(0x45bbd0, STDCALL, void, Range_CleanupEntries, (char *begin, char *end)) {
+GAME_FN(0x45bbd0, STDCALL, void, Vector_FreeOwnedRange, (char *begin, char *end)) {
     for (; begin != end; begin += 8) {
         if (*begin != '\0') {
             CALL(Mem_Free, FIELD(uint32_t, begin, 4));

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks whether a count derived from an internal buffer plus param_3 fits a per-mode table limit */
-GAME_FN(0x4679b0, THISCALL, uint8_t, sub_4679b0, (uint8_t *self, int32_t param_2, int32_t param_3)) {
+GAME_FN(0x4679b0, THISCALL, uint8_t, DeckTable_HasRoom, (uint8_t *self, int32_t param_2, int32_t param_3)) {
     if (param_2 == -1) {
         return 0;
     }
@@ -20,7 +20,7 @@ GAME_FN(0x4679b0, THISCALL, uint8_t, sub_4679b0, (uint8_t *self, int32_t param_2
     uint32_t t = (uint32_t)param_2 + mode * 2;
     uint32_t idx = mode + t;
     uint32_t total = (uint32_t)cnt + (uint32_t)param_3;
-    int32_t *tbl = &GAME_VAR(int32_t, 0x5db648);
+    int32_t *tbl = &GAME_VAR(int32_t, ADDR(DeckTable_RowLimits));
     uint32_t le = (uint32_t)((int32_t)total <= tbl[idx]);
     return (total & ~0xffu) | le;
 }

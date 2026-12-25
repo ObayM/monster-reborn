@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x55ecb0, THISCALL, uint32_t, sub_55ecb0, (uint8_t *self)) {
+GAME_FN(0x55ecb0, THISCALL, uint32_t, Sound_TickDelay, (uint8_t *self)) {
     uint32_t count = FIELD(uint32_t, self, 0x18);
     uint32_t obj, fn;
     uint8_t flag;

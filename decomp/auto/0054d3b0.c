@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* adjusts `this` by -4 and tail-calls the real implementation */
-GAME_FN(0x54d3b0, THISCALL, uint32_t, sub_54d3b0, (uint32_t self, uint32_t arg)) {
-    return CALL(sub_54bef0, self - 4, arg);
+/* Moves this back from the hook base and deletes the movie. */
+GAME_FN(0x54d3b0, THISCALL, uint32_t, Movie_DeleteFromHook, (uint32_t self, uint32_t arg)) {
+    return CALL(Movie_Delete, self - 4, arg);
 }

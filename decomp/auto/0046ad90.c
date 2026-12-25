@@ -28,7 +28,7 @@ _Static_assert(
     offsetof(InterpState, state80) == 0x80,
     "InterpState");
 
-GAME_FN(0x46ad90, THISCALL, uint32_t, sub_46ad90, (InterpState *self)) {
+GAME_FN(0x46ad90, THISCALL, uint32_t, CardTile_AimBounce, (InterpState *self)) {
     uint32_t start54 = (uint32_t)self->start54;
     uint32_t end64 = (uint32_t)self->end64;
 

@@ -16,9 +16,9 @@ _Static_assert(offsetof(SharedRefNode, vtable) == 0x00 &&
                offsetof(SharedRefNode, next) == 0x10 &&
                offsetof(SharedRefNode, prev) == 0x14, "SharedRefNode");
 
-GAME_FN(0x444320, THISCALL, void, SharedRefNode_Reset, (SharedRefNode *self)) {
+GAME_FN(0x444320, THISCALL, void, Packet_Destruct, (SharedRefNode *self)) {
     SharedRefNode *next = self->next;
-    self->vtable = 0x5daf40;
+    self->vtable = ADDR(Packet_Vtable);
     if (next != NULL) {
         if (next == self) {
             CALL(Mem_Free, self->obj);

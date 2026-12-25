@@ -41,8 +41,8 @@ static void Identity_CopyCStrIncludingNull(uint8_t *dst, const uint8_t *src) {
 }
 
 /* initializes player name, host name and port from the registry or fallbacks */
-GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client)) {
-    uint32_t registry = GAME_VAR(uint32_t, 0x5f33f8);
+GAME_FN(0x41ff50, THISCALL, uint32_t, LanScreen_LoadSettings, (GameIdentity *client)) {
+    uint32_t registry = Registry_Instance;
     uint8_t nameBuf[256];
     uint8_t allocDummy = 0;
     uint32_t tmpName[4] = {0, 0, 0, 0};
@@ -64,7 +64,7 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client
         }
 
         uint32_t len = Identity_StrLen(nameBuf);
-        uint8_t ok = (uint8_t)CALL(StrBuf_Reserve, &client->playerRes, len, 1);
+        uint8_t ok = (uint8_t)CALL(String_Reserve, &client->playerRes, len, 1);
         if (ok != 0) {
             uint8_t *dst = client->playerName;
             Identity_CopyBytes(dst, nameBuf, len);
@@ -80,9 +80,9 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client
                   tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
                   tmpName[0], tmpName[1], tmpName[2], tmpName[3],
                   (uint32_t)&client->hostRes, 0x100) != 0) {
-        const uint8_t *src = (const uint8_t *)0x5f23d4;
+        const uint8_t *src = (const uint8_t *)ADDR(String_Blank);
         uint32_t len = Identity_StrLen(src);
-        uint8_t ok = (uint8_t)CALL(StrBuf_Reserve, &client->hostRes, len, 1);
+        uint8_t ok = (uint8_t)CALL(String_Reserve, &client->hostRes, len, 1);
         if (ok != 0) {
             uint8_t *dst = client->hostName;
             Identity_CopyBytes(dst, src, len);
@@ -94,7 +94,7 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client
     CALL(String_Construct, tmpPort, (uint32_t)STR(0x5eb958, "PortNo"), (uint32_t)&allocDummy);
     CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
 
-    uint32_t portResult = CALL(RegKey_QueryValue, registry,
+    uint32_t portResult = CALL(Registry_QueryDword, registry,
                                     tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
                                     tmpPort[0], tmpPort[1], tmpPort[2], tmpPort[3],
                                     (uint32_t)&client->port);

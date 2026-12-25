@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases the refcounted buffer at 0x98, resets the 0x18 sub-object and frees its element array at 0x78 */
-GAME_FN(0x40dee0, THISCALL, uint32_t, sub_40dee0, (uint8_t *self)) {
+GAME_FN(0x40dee0, THISCALL, uint32_t, AffectMarks_Destruct, (uint8_t *self)) {
     uint8_t *sub = self + 0x18;
     uint32_t ebp, edi, ebx;
     uint32_t p;
 
-    CALL(sub_4a9db0, self + 0xa4);
+    CALL(Surface_Destruct, self + 0xa4);
 
     p = FIELD(uint32_t, self, 0x98);
     if (p != 0) {
@@ -21,7 +21,7 @@ GAME_FN(0x40dee0, THISCALL, uint32_t, sub_40dee0, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x80) = 0;
     FIELD(uint32_t, sub, 0x84) = 0;
     FIELD(uint32_t, sub, 0x88) = 0;
-    FIELD(uint32_t, sub, 0) = 0x5da4b0;
+    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
 
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
 
@@ -31,7 +31,7 @@ GAME_FN(0x40dee0, THISCALL, uint32_t, sub_40dee0, (uint8_t *self)) {
     ebx = FIELD(uint32_t, sub, 0x64);
     edi = ebp;
     while (edi != ebx) {
-        CALL(Obj_ScalarDelete_40f0a0, edi, 0);
+        CALL(OwnedPtr_Delete, edi, 0);
         edi += 8;
     }
     FIELD(uint32_t, sub, 0x64) = ebp;
@@ -39,7 +39,7 @@ GAME_FN(0x40dee0, THISCALL, uint32_t, sub_40dee0, (uint8_t *self)) {
     edi = FIELD(uint32_t, sub, 0x60);
     ebx = ebp;
     while (edi != ebx) {
-        CALL(Obj_ScalarDelete_40f0a0, edi, 0);
+        CALL(OwnedPtr_Delete, edi, 0);
         edi += 8;
     }
 
@@ -48,6 +48,6 @@ GAME_FN(0x40dee0, THISCALL, uint32_t, sub_40dee0, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x64) = 0;
     FIELD(uint32_t, sub, 0x68) = 0;
 
-    CALL(sub_549630, sub);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, sub);
+    return CALL(ScreenObject_Destruct, self);
 }

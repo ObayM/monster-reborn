@@ -12,8 +12,8 @@ static int MatchEntry_43a930(uint32_t sw, int32_t field) {
     }
 }
 
-/* rebuilds the filtered list of card-pack entry indices for the current category and sorts it */
-GAME_FN(0x43a930, THISCALL, void, FilterCardPackEntries_43a930, (uint8_t *self)) {
+/* For declaring a card: every card in the packs with the wanted frame. */
+GAME_FN(0x43a930, THISCALL, void, DuelList_CollectByKind, (uint8_t *self)) {
     int32_t field = FIELD(int32_t, self, 0x38);
     if (field < 0x2a || field > 0x2e) return;
 
@@ -38,14 +38,14 @@ GAME_FN(0x43a930, THISCALL, void, FilterCardPackEntries_43a930, (uint8_t *self))
         insertVal[0] = 0;
         insertVal[1] = mask;
         end = FIELD(uint32_t, self, 0x1b0);
-        CALL(Vector_InsertN_43c2d0, (void *)(self + 0x1a8), end, n, (uint32_t)insertVal);
+        CALL(Vector_InsertN32, (void *)(self + 0x1a8), end, n, (uint32_t)insertVal);
     } else {
         if (begin != 0) {
             uint32_t size2 = (uint32_t)(((int32_t)(end - begin)) >> 2);
             if (count < size2) {
                 uint32_t dest = begin + count * 4;
                 uint32_t src = FIELD(uint32_t, self, 0x1b0);
-                CALL(Vec_CopyDownSetEnd, (void *)(self + 0x1a8), dest, src);
+                CALL(Vector_EraseTail32, (void *)(self + 0x1a8), dest, src);
             }
         }
     }
@@ -65,5 +65,5 @@ GAME_FN(0x43a930, THISCALL, void, FilterCardPackEntries_43a930, (uint8_t *self))
     }
 
     uint32_t base = FIELD(uint32_t, self, 0x1ac);
-    CALL(Qsort_5c3ee9, base, inserted, 4, AT_CompareFirstWords_47dcb0);
+    CALL(Qsort_Sort, base, inserted, 4, AT_Card_CompareOrder);
 }

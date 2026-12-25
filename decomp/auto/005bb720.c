@@ -21,7 +21,7 @@ static void EmitEvent_5bb720(uint32_t prev_eax, uint32_t block) {
 }
 
 static void RunCase66_5bb720(void) {
-    GAME_VAR(uint8_t, 0xa55c95) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c95) | 0x80u);
+    Trigger_Count = (uint8_t)(Trigger_Count | 0x80u);
     uint32_t count = Chain_Length;
     for (uint32_t i = count; i != 0u; --i) {
         uint32_t block = ADDR(Chain_Links) + (i - 1u) * 0x14u;

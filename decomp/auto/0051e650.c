@@ -8,7 +8,7 @@ typedef struct ColorTransformState {
 _Static_assert(offsetof(ColorTransformState, tableRow) == 0 &&
                offsetof(ColorTransformState, keyXor) == 4, "ColorTransformState");
 
-GAME_FN(0x51e650, THISCALL, uint32_t, Color_Transform,
+GAME_FN(0x51e650, THISCALL, uint32_t, Tinted24_SubKeyed,
         (ColorTransformState *self, uint32_t *dst, const uint32_t *src))
 {
     uint32_t u = *src;
@@ -22,13 +22,13 @@ GAME_FN(0x51e650, THISCALL, uint32_t, Color_Transform,
     uint8_t b1 = (uint8_t)(u >> 8);
     uint8_t b2 = (uint8_t)(u >> 16);
 
-    uint8_t t0 = *(const uint8_t *)(0x00a2ee04u + row + b0);
-    uint8_t t1 = *(const uint8_t *)(0x00a2ee04u + row + b1);
-    uint8_t t2 = *(const uint8_t *)(0x00a2ee04u + row + b2);
+    uint8_t t0 = *(const uint8_t *)(ADDR(Pixel_MulTable) + row + b0);
+    uint8_t t1 = *(const uint8_t *)(ADDR(Pixel_MulTable) + row + b1);
+    uint8_t t2 = *(const uint8_t *)(ADDR(Pixel_MulTable) + row + b2);
 
-    uint8_t c0 = *(const uint8_t *)(0x00a3ed04u + t0);
-    uint8_t c1 = *(const uint8_t *)(0x00a3ed04u + t1);
-    uint8_t c2 = *(const uint8_t *)(0x00a3ed04u + t2);
+    uint8_t c0 = *(const uint8_t *)(ADDR(Pixel_AlphaTable) + t0);
+    uint8_t c1 = *(const uint8_t *)(ADDR(Pixel_AlphaTable) + t1);
+    uint8_t c2 = *(const uint8_t *)(ADDR(Pixel_AlphaTable) + t2);
 
     uint32_t y = (uint32_t)c0 | ((uint32_t)c1 << 8) | ((uint32_t)c2 << 16);
     uint32_t x = (*dst) & 0x00ffffffu;

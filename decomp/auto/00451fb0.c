@@ -9,8 +9,8 @@ static int32_t Sar32_451fb0(int32_t value, unsigned count) {
 }
 
 /* updates a transformed effect/position through the global manager */
-GAME_FN(0x451fb0, THISCALL, void, sub_451fb0, (uint32_t self, uint32_t target)) {
-    uint32_t esi = GAME_VAR(uint32_t, 0x005f329c);
+GAME_FN(0x451fb0, THISCALL, void, ClickEffect_Draw, (uint32_t self, uint32_t target)) {
+    uint32_t esi = ClickEffect_Pictures;
     if (esi == 0) {
         return;
     }
@@ -19,7 +19,7 @@ GAME_FN(0x451fb0, THISCALL, void, sub_451fb0, (uint32_t self, uint32_t target)) 
 
     int32_t raw = FIELD(int32_t, (void *)self, 0x10);
     uint32_t idx = (uint32_t)(raw / 2) & 0x1ffu;
-    int32_t alpha = (&GAME_VAR(int32_t, 0x00a52ee8))[idx];
+    int32_t alpha = (&GAME_VAR(int32_t, ADDR(Math_Cosines)))[idx];
     alpha = Sar32_451fb0(alpha, 8);
     if (alpha > 0xff) {
         alpha = 0xff;
@@ -52,7 +52,7 @@ GAME_FN(0x451fb0, THISCALL, void, sub_451fb0, (uint32_t self, uint32_t target)) 
     uint32_t prod4 = (uint32_t)a4 * scale;
     uint32_t prod8 = (uint32_t)a8 * scale;
 
-    esi = GAME_VAR(uint32_t, 0x005f329c);
+    esi = ClickEffect_Pictures;
     *(volatile uint32_t *)(frame + 0x08) = 0;
     int32_t c = Sar32_451fb0((int32_t)prod4, 16);
     int32_t d = Sar32_451fb0((int32_t)prod8, 16);

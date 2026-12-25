@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: reset vtable, call helpers, free the global library handle */
-GAME_FN(0x4a6420, THISCALL, void, sub_4a6420, (uint32_t *self)) {
-    *self = 0x5dc6a4;
-    CALL(Owner_ReleaseChildren, self);
-    CALL(ComThread_Release);
-    if (GAME_VAR(uint32_t, 0x5f6d54) != 0) {
-        WIN32(FreeLibrary, GAME_VAR(uint32_t, 0x5f6d54));
-        GAME_VAR(uint32_t, 0x5f6d54) = 0;
+GAME_FN(0x4a6420, THISCALL, void, DirectInput_Destruct, (uint32_t *self)) {
+    *self = ADDR(DirectInput_Vtable);
+    CALL(DirectInput_ReleaseBoth, self);
+    CALL(Com_ReleaseThread);
+    if (DirectInput_Dll != 0) {
+        WIN32(FreeLibrary, DirectInput_Dll);
+        DirectInput_Dll = 0;
     }
 }

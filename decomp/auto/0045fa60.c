@@ -20,7 +20,7 @@ static void Size_45fa60(uint8_t *self, uint32_t slot, int32_t *w, int32_t *h) {
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, img, 0), 0x38), img, w, h);
 }
 
-GAME_FN(0x45fa60, THISCALL, void, sub_45fa60, (uint8_t *self, uint32_t a, uint32_t b)) {
+GAME_FN(0x45fa60, THISCALL, void, Janken_DrawHands, (uint8_t *self, uint32_t a, uint32_t b)) {
     int32_t mode = FIELD(int32_t, self, 0xa0);
     uint32_t slot;
 
@@ -53,7 +53,7 @@ GAME_FN(0x45fa60, THISCALL, void, sub_45fa60, (uint8_t *self, uint32_t a, uint32
         Frame_45fa60(self, &slot, frame);
         Size_45fa60(self, slot, &w, &h);
         Frame_45fa60(self, &slot, frame);
-        CALL(sub_422c00, a, Img_45fa60(self, slot), 0x190, h / 2 + FIELD(int32_t, self, 0xf4) - 0x20,
+        CALL(Sprite_DrawBlendedRotated, a, Img_45fa60(self, slot), 0x190, h / 2 + FIELD(int32_t, self, 0xf4) - 0x20,
                    0x100, 0x10000, 0x10000, 0x100);
         if (FIELD(int32_t, self, 0xd0) == 2) {
             y = h / 2 + FIELD(int32_t, self, 0xf4) - 0x20;

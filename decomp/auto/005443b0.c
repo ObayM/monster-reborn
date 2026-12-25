@@ -38,10 +38,10 @@ GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar,
 
     uint32_t max_len = String_NoPosition;
     if ((uint32_t)(max_len - s->len) <= 1)
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
 
     uint32_t new_len = s->len + 1;
-    if (CALL(StrBuf_Reserve, s, new_len, 0) & 0xff) {
+    if (CALL(String_Reserve, s, new_len, 0) & 0xff) {
         uint32_t data1 = s->data;
         uint32_t len1 = s->len;
         *(uint8_t *)(data1 + len1) = (uint8_t)param3;

@@ -19,7 +19,7 @@ static uint32_t ComVtblFn_55ead0(uint32_t obj, uint32_t off) {
     return FIELD(uint32_t, (void *)vtbl, off);
 }
 
-GAME_FN(0x55ead0, THISCALL, uint32_t, sub_55ead0, (Obj55ead0 *self)) {
+GAME_FN(0x55ead0, THISCALL, uint32_t, Sound_PlayFromStart, (Obj55ead0 *self)) {
     uint32_t obj = self->obj;
     self->field_18 = 0;
     if (obj == 0) {

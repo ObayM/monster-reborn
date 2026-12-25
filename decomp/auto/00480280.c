@@ -23,7 +23,7 @@ _Static_assert(offsetof(Obj_480280, f18) == 0x18 &&
 _Static_assert(offsetof(Owner_480280, obj) == 4, "Owner_480280");
 
 /* computes a span descriptor and passes it to the target object's virtual method */
-GAME_FN(0x480280, THISCALL, uint32_t, sub_480280,
+GAME_FN(0x480280, THISCALL, uint32_t, NumberFont_DrawDigit,
         (uint8_t *self, uint32_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5))
 {
     Obj_480280 *pre = ((Owner_480280 *)self)->obj;
@@ -34,7 +34,7 @@ GAME_FN(0x480280, THISCALL, uint32_t, sub_480280,
     local[2] = pre->f20;
     local[3] = pre->f24;
 
-    uint32_t r = CALL(sub_480200, self);
+    uint32_t r = CALL(NumberFont_GetDigitWidth, self);
     uint32_t used = arg5 ? arg5 : r;
     uint32_t remaining = arg2 - used;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Blends a table-transformed source color into *dst unless src and this share the same RGB bytes. */
-GAME_FN(0x51da00, THISCALL, uint32_t, Color_Blend_51da00, (uint32_t *self, uint32_t *dst, uint32_t *src))
+GAME_FN(0x51da00, THISCALL, uint32_t, Keyed24_AddFaded, (uint32_t *self, uint32_t *dst, uint32_t *src))
 {
     uint32_t s = *src;
 
@@ -15,7 +15,7 @@ GAME_FN(0x51da00, THISCALL, uint32_t, Color_Blend_51da00, (uint32_t *self, uint3
     uint32_t b3 = (s >> 24) & 0xffu;
 
     uint32_t block = b3 << 8;
-    const uint8_t *table = (const uint8_t *)0x00a2ee04;
+    const uint8_t *table = (const uint8_t *)ADDR(Pixel_MulTable);
 
     uint32_t t0 = table[block + b0];
     uint32_t t1 = table[block + b1];

@@ -10,7 +10,7 @@ typedef struct RStr {
 } RStr;
 _Static_assert(offsetof(RStr, p) == 4 && offsetof(RStr, len) == 8 && offsetof(RStr, cap) == 0xc, "RStr");
 
-GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint32_t unused, int32_t delta)) {
+GAME_FN(0x403900, CDECLCALL, void, BustUp_OnLifeLoss, (uint32_t player, uint32_t unused, int32_t delta)) {
     RStr a, t1, t2;
     uint16_t lp;
     int32_t idx;
@@ -38,19 +38,19 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     }
 
     FIELD(uint8_t, &a, 0) = (uint8_t)player;
-    CALL(RefString_Release, &a, 0);
+    CALL(String_Tidy, &a, 0);
     src = (const char *)STR(0x5eb564, "bust_up/reaction");
     len = 0;
     while (src[len] != 0) len++;
-    if ((uint8_t)CALL(StrBuf_Reserve, &a, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, &a, len, 1) != 0) {
         for (i = 0; i < len; i++) a.p[i] = src[i];
         a.len = len;
         a.p[len] = 0;
     }
 
     v = (uint32_t)FIELD(int32_t, (void *)0x5da3c0, idx * 4);
-    r = CALL(sub_402fb0, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
-    r = CALL(String_ConcatCStr_404300, &t2, r, 0x5eb55c);
+    r = CALL(String_FromInt64, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
+    r = CALL(String_ConcatCStr, &t2, r, 0x5eb55c);
     CALL(String_AppendSub, &a, r, 0, String_NoPosition);
 
     s = t2.p;
@@ -73,9 +73,9 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     } else {
         const char *nm = a.p;
         if (nm == 0) nm = (const char *)ADDR(String_Empty);
-        r = CALL(sub_4166f0, tmp, nm, (uint32_t)idx + 0x10000045u, 1);
+        r = CALL(BustUpReaction_Construct, tmp, nm, (uint32_t)idx + 0x10000045u, 1);
     }
-    CALL(sub_44bad0, r);
+    CALL(DuelField_AddOverlay, r);
 
     s = a.p;
     if (s != 0) {

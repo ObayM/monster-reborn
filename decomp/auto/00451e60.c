@@ -36,13 +36,13 @@ _Static_assert(offsetof(Obj, flag04) == 0x04 && offsetof(Obj, field10) == 0x10 &
                offsetof(Obj, arr7c) == 0x7c, "Obj");
 
 /* lazily creates the display device, prepares the render target for this object and blits an entry */
-GAME_FN(0x451e60, THISCALL, uint32_t, sub_451e60, (Obj *self, void *iface))
+GAME_FN(0x451e60, THISCALL, uint32_t, DuelEndEffect_Draw, (Obj *self, void *iface))
 {
-    uint32_t g = GAME_VAR(uint32_t, 0x5f2fb8);
+    uint32_t g = Game_Instance;
     GfxRoot *root = (GfxRoot *)g;
 
     if (root->sub.device == 0) {
-        uint32_t created = CALL(sub_54d760);
+        uint32_t created = CALL(Surface_MakeNew);
         uint32_t sub_vt = root->sub.vtbl;
         CALL_THIS(((uint32_t *)sub_vt)[1], &root->sub);
         if (created != 0) {

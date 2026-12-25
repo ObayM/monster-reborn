@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* tears down the object's members and resets its vtables */
-GAME_FN(0x54bf10, THISCALL, uint32_t, sub_54bf10, (uint8_t *self)) {
+GAME_FN(0x54bf10, THISCALL, uint32_t, Movie_Destruct, (uint8_t *self)) {
     uint8_t *ptr;
     uint8_t count;
     uint32_t result;
 
-    *(uint32_t *)self = 0x5dcbb8u;
-    *(uint32_t *)(self + 4) = 0x5dcba4u;
-    CALL(sub_54c560, (void *)self);
+    *(uint32_t *)self = ADDR(Movie_Vtable);
+    *(uint32_t *)(self + 4) = ADDR(Movie_HookVtable);
+    CALL(Movie_Close, (void *)self);
 
     if (*(uint8_t *)(self + 0x1c4) != 0) {
         uint8_t *obj = *(uint8_t **)(self + 0x1c8);
@@ -32,13 +32,13 @@ GAME_FN(0x54bf10, THISCALL, uint32_t, sub_54bf10, (uint8_t *self)) {
     *(uint32_t *)(self + 0x168) = 0;
     *(uint32_t *)(self + 0x16c) = 0;
 
-    CALL(sub_540e80, (void *)(self + 0x130));
-    CALL(sub_4969f0, (void *)(self + 0x114));
-    CALL(sub_4a9db0, (void *)(self + 0x94));
-    CALL(sub_4a9db0, (void *)(self + 0x14));
+    CALL(GameFile_Destruct, (void *)(self + 0x130));
+    CALL(CanvasRef_Destruct, (void *)(self + 0x114));
+    CALL(Surface_Destruct, (void *)(self + 0x94));
+    CALL(Surface_Destruct, (void *)(self + 0x14));
 
-    result = CALL(Obj_Init_549130, self ? (void *)(self + 4) : NULL);
+    result = CALL(UnderHook_Destruct, self ? (void *)(self + 4) : NULL);
 
-    *(uint32_t *)self = 0x5dc13cu;
+    *(uint32_t *)self = ADDR(MovieBase_Vtable);
     return result;
 }

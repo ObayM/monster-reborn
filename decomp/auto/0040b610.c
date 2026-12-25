@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* periodic check on the game's internal counter/state; dispatches to a worker or polls a virtual method */
-GAME_FN(0x40b610, CDECLCALL, uint32_t, sub_40b610, (void)) {
+GAME_FN(0x40b610, CDECLCALL, uint32_t, Command_TutorialBustUp, (void)) {
     uint32_t v = Command_State;
 
     if ((v & 0x7f) != 0) {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t obj = DuelField_Instance;
         uint32_t p = FIELD(uint32_t, (void *)(uintptr_t)obj, 0x133c);
         uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)p, 0x0);
         uint32_t r = CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x4), (void *)(uintptr_t)p);
@@ -25,8 +25,8 @@ GAME_FN(0x40b610, CDECLCALL, uint32_t, sub_40b610, (void)) {
     eax ^= ecx;
     Command_State = eax;
     {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t obj = DuelField_Instance;
         uint32_t p = FIELD(uint32_t, (void *)(uintptr_t)obj, 0x133c) + 0xac;
-        return CALL(Tutorial_SetBustup, (void *)(uintptr_t)p, edx);
+        return CALL(TutorialBustUp_SetSide, (void *)(uintptr_t)p, edx);
     }
 }

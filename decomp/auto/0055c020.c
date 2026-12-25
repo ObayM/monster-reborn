@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets a holder: frees old object (via Mem_Free), allocates 0x100 bytes and constructs into it */
-GAME_FN(0x55c020, THISCALL, void, sub_55c020, (uint8_t *self)) {
+GAME_FN(0x55c020, THISCALL, void, WipeNoise_Create, (uint8_t *self)) {
     uint8_t flag = FIELD(uint8_t, self, 0);
     FIELD(uint8_t, self, 0) = 0;
     if (flag != 0) {
@@ -13,7 +13,7 @@ GAME_FN(0x55c020, THISCALL, void, sub_55c020, (uint8_t *self)) {
     }
     uint32_t mem = CALL(Mem_Alloc, 0x100);
     if (mem != 0) {
-        uint32_t obj = CALL(Buffer_FillRandom, mem);
+        uint32_t obj = CALL(Wipe_FillNoise, mem);
         FIELD(uint32_t, self, 4) = obj;
         FIELD(uint8_t, self, 0) = 1;
         return;

@@ -21,7 +21,7 @@ GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
     uint32_t state = Command_State & 0x7f;
 
     if (state == 0) {
-        uint32_t gate = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t gate = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((gate & 0xff) == 0) {
             uint32_t ptr = CALL(Card_At, b0, A, (uint32_t)B);
             uint32_t field = *(uint32_t *)ptr;

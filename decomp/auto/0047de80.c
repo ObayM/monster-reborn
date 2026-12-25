@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* cursor hit-test against the card grid; updates hover index at +0x42c */
-GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80, (uint8_t *self)) {
+GAME_FN(0x47de80, THISCALL, uint32_t, CardAlbum_UpdatePointed, (uint8_t *self)) {
     uint8_t *g = GAME_VAR(uint8_t *, ADDR(Pointer_Object));
     uint8_t *fr = (uint8_t *)guest_frame();
     int32_t *px = (int32_t *)(fr + 0x10);
@@ -47,34 +47,34 @@ GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80, (uint8_t *self)) {
     FIELD(int32_t, self, 0x42c) = (int32_t)0xfffffff7;
 
     if (FIELD(uint8_t, self, 0x43d) != 0) {
-        r = CALL(sub_47ddc0, self, x, y, 0xd);
+        r = CALL(CardAlbum_IsInButton, self, x, y, 0xd);
         if ((uint8_t)r) {
             FIELD(int32_t, self, 0x42c) = (int32_t)0xfffffffd;
             return r;
         }
-        r = CALL(sub_47ddc0, self, x, y, 0x10);
+        r = CALL(CardAlbum_IsInButton, self, x, y, 0x10);
         if ((uint8_t)r) {
             FIELD(int32_t, self, 0x42c) = (int32_t)0xfffffffe;
             return r;
         }
     }
 
-    r = CALL(sub_47ddc0, self, x, y, 1);
+    r = CALL(CardAlbum_IsInButton, self, x, y, 1);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = (int32_t)0xffffffff;
         return r;
     }
-    r = CALL(sub_47ddc0, self, x, y, 1);
+    r = CALL(CardAlbum_IsInButton, self, x, y, 1);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = (int32_t)0xffffffff;
         return r;
     }
-    r = CALL(sub_47ddc0, self, x, y, 5);
+    r = CALL(CardAlbum_IsInButton, self, x, y, 5);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = 0x32;
         return r;
     }
-    r = CALL(sub_47ddc0, self, x, y, 7);
+    r = CALL(CardAlbum_IsInButton, self, x, y, 7);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = 0x33;
         return r;
@@ -90,8 +90,8 @@ GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80, (uint8_t *self)) {
         cx = dx / 0x37;
         cy = dy / 0x57;
         if (cx < 0 || cx >= 10 || cy < 0 || cy >= 5) return 0;
-        if (dx % 0x37 >= GAME_VAR(int32_t, 0x5f3004)) return (uint32_t)cx;
-        if (dy % 0x57 >= GAME_VAR(int32_t, 0x5f3008)) return (uint32_t)cy;
+        if (dx % 0x37 >= CardArt_MiniWidth) return (uint32_t)cx;
+        if (dy % 0x57 >= CardArt_MiniHeight) return (uint32_t)cy;
         r = (uint32_t)(cx + cy * 10);
         FIELD(int32_t, self, 0x42c) = (int32_t)r;
         return r;

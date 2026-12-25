@@ -7,13 +7,13 @@ typedef struct ObjVtblRef {
 _Static_assert(offsetof(ObjVtblRef, vtbl) == 0 && offsetof(ObjVtblRef, obj) == 4, "ObjVtblRef");
 
 /* resets the vtable, calls the owned object's slot 2 with ECX=[obj] and obj as the stack argument, clears obj, then notifies the thread manager */
-GAME_FN(0x54bc40, THISCALL, uint32_t, sub_54bc40, (ObjVtblRef *self)) {
+GAME_FN(0x54bc40, THISCALL, uint32_t, MovieStream_Destruct, (ObjVtblRef *self)) {
     uint32_t obj = self->obj;
-    self->vtbl = 0x5dcba0;
+    self->vtbl = ADDR(MovieStream_Vtable);
     if (obj != 0) {
         uint32_t vtbl = *(volatile uint32_t *)(uintptr_t)obj;
         CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 8), (void *)(uintptr_t)vtbl, obj);
         self->obj = 0;
     }
-    return CALL(ComThread_Release);
+    return CALL(Com_ReleaseThread);
 }

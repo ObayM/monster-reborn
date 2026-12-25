@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* creates an object from the argument; if it is a valid type-1 object, stores it at this[-0xc] and the vtable[7] result at this[-0x10] */
-GAME_FN(0x4921a0, THISCALL, uint8_t, sub_4921a0, (uint8_t *self, uint32_t arg)) {
-    uint32_t *obj = (uint32_t *)CALL(sub_4924e0, arg);
+GAME_FN(0x4921a0, THISCALL, uint8_t, PcmReader_Open, (uint8_t *self, uint32_t arg)) {
+    uint32_t *obj = (uint32_t *)CALL(WavFile_OpenAny, arg);
     if (obj == NULL) {
         return 0;
     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame update: when no size is cached, queries a slot's two dimensions (scaled, maybe swapped) and passes them to vtable+0x68; then, if the flag at +0x88 is set, clears it and calls Sprite_DrawRotated */
-GAME_FN(0x41ed80, THISCALL, uint32_t, sub_41ed80, (uint32_t *self)) {
+GAME_FN(0x41ed80, THISCALL, uint32_t, CardPicture_Prepare, (uint32_t *self)) {
     uint8_t *s = (uint8_t *)self;
     uint32_t idx, w, h;
     if (FIELD(uint32_t, s, 0x74) == 0) {

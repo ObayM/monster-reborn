@@ -21,7 +21,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_HandToBanished, (void)) {
         break;
     }
     case 2:
-        if (CALL(List_AnyPredicateTrue_44ba10) != 0) return;
+        if (CALL(DuelField_IsBusy) != 0) return;
         if (GAME_VAR(uint16_t, ADDR(Event_Arg2)) != 0) CALL(Hand_CloseGaps, side);
         if (flags & 0x10) CARD = (CARD & 0xffefffff) | 0x80000;
         if (flags & 0x20) CARD = (CARD & 0xfff7ffff) | 0x100000;

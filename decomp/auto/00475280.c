@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* draws a three-part object, then notifies child components when in state 2 */
-GAME_FN(0x475280, THISCALL, void, sub_475280, (uint8_t *self, void *arg)) {
+GAME_FN(0x475280, THISCALL, void, WarningWindow_Draw, (uint8_t *self, void *arg)) {
     uint32_t idx;
     int32_t i;
     uint8_t *p;
 
-    CALL(UI_DrawElement, self, arg, self + 0x2c8);
+    CALL(Panel_DrawWindow, self, arg, self + 0x2c8);
     if (FIELD(uint32_t, self, 0xc4) != 2) return;
     idx = FIELD(uint32_t, self, 0xbc);
     if ((int32_t)((const uint32_t *)0x5db7a0)[idx] <= 0) return;

@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
 /* destructor body for a multiply-inherited UI object: resets vtables, tears down sub-objects, drops a shared static refcount */
-GAME_FN(0x41b080, THISCALL, uint32_t, sub_41b080, (uint8_t *self)) {
+GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (uint8_t *self)) {
     uint8_t *p_dc, *p_c8, *p_b8, *p_1c;
     uint32_t eax;
 
-    FIELD(uint32_t, self, 0) = 0x5da88c;
+    FIELD(uint32_t, self, 0) = ADDR(CardInfo_Vtable);
     p_dc = self + 0xdc;
     FIELD(uint32_t, p_dc, 0) = 0x5da90c;
-    CALL(StrPair_Destroy, p_dc + 0x80);
-    CALL(sub_4a9db0, p_dc);
+    CALL(Font_Destruct, p_dc + 0x80);
+    CALL(Surface_Destruct, p_dc);
 
     p_c8 = self + 0xc8;
-    FIELD(uint32_t, p_c8 + 4, 0) = 0x5da9f0;
+    FIELD(uint32_t, p_c8 + 4, 0) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, p_c8 + 4);
-    FIELD(uint32_t, p_c8 + 4, 0) = 0x5da448;
-    FIELD(uint32_t, p_c8, 0) = 0x5da8dc;
+    FIELD(uint32_t, p_c8 + 4, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p_c8, 0) = ADDR(TextLayoutRef_BaseVtable);
 
     p_b8 = self + 0xb8;
     FIELD(uint32_t, p_b8, 0) = 0x5da904;
@@ -35,7 +35,7 @@ GAME_FN(0x41b080, THISCALL, uint32_t, sub_41b080, (uint8_t *self)) {
         FIELD(uint32_t, p_b8, 8) = 0;
     }
     FIELD(uint32_t, p_b8, 4) = 0;
-    FIELD(uint32_t, p_b8, 0) = 0x5da448;
+    FIELD(uint32_t, p_b8, 0) = ADDR(SharedRef_BaseVtable);
 
     eax = FIELD(uint32_t, self, 0xac);
     if (eax != 0) {
@@ -52,28 +52,28 @@ GAME_FN(0x41b080, THISCALL, uint32_t, sub_41b080, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xb0) = 0;
     FIELD(uint32_t, self, 0xb4) = 0;
 
-    CALL(RefString_Release, p_1c + 0x7c, 1);
-    FIELD(uint32_t, p_1c, 0) = 0x5da4b0;
+    CALL(String_Tidy, p_1c + 0x7c, 1);
+    FIELD(uint32_t, p_1c, 0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), p_1c, 0x7fffffff);
-    CALL(Vec_ClearOwned, p_1c + 0x5c);
+    CALL(OwnVec_DeleteAll, p_1c + 0x5c);
     CALL(OwnVec_Clear, p_1c + 0x5c);
-    CALL(sub_549630, p_1c);
+    CALL(AssetList_Destruct, p_1c);
 
-    FIELD(uint32_t, self, 0x18) = 0x5da888;
+    FIELD(uint32_t, self, 0x18) = ADDR(CardArt_Vtable);
 
-    GAME_VAR(uint32_t, 0x5f2ff0) = GAME_VAR(uint32_t, 0x5f2ff0) - 1;
-    if (GAME_VAR(uint32_t, 0x5f2ff0) == 0) {
-        uint32_t o = GAME_VAR(uint32_t, 0x5f2ff8);
+    CardArt_Users = CardArt_Users - 1;
+    if (CardArt_Users == 0) {
+        uint32_t o = CardArt_FullList;
         if (o != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x34), o, 1);
-            GAME_VAR(uint32_t, 0x5f2ff8) = 0;
+            CardArt_FullList = 0;
         }
-        o = GAME_VAR(uint32_t, 0x5f2ff4);
+        o = CardArt_MiniList;
         if (o != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x34), o, 1);
-            GAME_VAR(uint32_t, 0x5f2ff4) = 0;
+            CardArt_MiniList = 0;
         }
     }
 
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

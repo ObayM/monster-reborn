@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes a set of flag bits for the card/slot entry at index idx */
-GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
+GAME_FN(0x40cb50, CDECLCALL, uint32_t, Selection_BuildEntryFlags, (uint32_t idx)) {
     uint32_t *entry = (uint32_t *)(ADDR(Selection_Cards) + idx * 4);
     uint32_t type = *(uint8_t *)(ADDR(Selection_Marks) + idx * 2) & 0x1f;
     uint32_t flags = type;

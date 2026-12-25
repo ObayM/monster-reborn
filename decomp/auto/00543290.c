@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Loads this resource's data (via GameFile_Open), LZSS-decompresses into a GlobalAlloc'd buffer if needed, and decodes "YPK1" files */
-GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t param)) {
+/* Reads the whole file, unpacking LZSS and YPK1. */
+GAME_FN(0x543290, THISCALL, uint32_t, GameFile_Load, (uint32_t self, uint32_t param)) {
     uint32_t s[4];
     uint32_t o[6];
     uint8_t lz[0xd42c];
@@ -9,13 +9,13 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
     const uint8_t *src;
     uint8_t *dst;
 
-    CALL(RefString_Release, (uint32_t)(uintptr_t)s, 0);
+    CALL(String_Tidy, (uint32_t)(uintptr_t)s, 0);
 
     src = (const uint8_t *)STR(0x5ec944, "rb");
     len = 0;
     while (src[len] != 0) len++;
 
-    if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)(uintptr_t)s, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, (uint32_t)(uintptr_t)s, len, 1) != 0) {
         dst = (uint8_t *)(uintptr_t)s[1];
         for (i = 0; i < len; i++) dst[i] = src[i];
         s[2] = len;
@@ -23,7 +23,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
     }
 
     res = CALL(GameFile_Open, self, param, (uint32_t)(uintptr_t)s);
-    CALL(RefString_Release, (uint32_t)(uintptr_t)s, 1);
+    CALL(String_Tidy, (uint32_t)(uintptr_t)s, 1);
     if (res != 0) return res;
 
     if (FIELD(uint8_t, self, 0x27) == 0) {
@@ -40,7 +40,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x44), self, FIELD(uint32_t, self, 8), esi);
         } else {
             uint32_t buf, p;
-            o[0] = 0x5daf40;
+            o[0] = ADDR(Packet_Vtable);
             o[2] = 0; o[4] = 0; o[5] = 0;
             o[1] = 0; o[3] = 0;
             buf = CALL(Mem_Alloc, esi);
@@ -52,7 +52,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x44), self, buf, FIELD(uint32_t, self, 0x28));
             CALL(Lzss_Decompress, (uint32_t)(uintptr_t)lz, o[1], self + 8, FIELD(uint32_t, self, 0xc), 0);
             p = o[4];
-            o[0] = 0x5daf40;
+            o[0] = ADDR(Packet_Vtable);
             if (p != 0) {
                 if (p == (uint32_t)(uintptr_t)&o[0]) {
                     CALL(Mem_Free, o[1]);
@@ -69,7 +69,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, Resource_Load, (uint32_t self, uint32_t pa
         }
     }
 
-    if (CALL(Buffer_Free_5428b0, self) != 0) {
+    if (CALL(GameFile_CloseHandle, self) != 0) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xc), self);
         return 5;
     }

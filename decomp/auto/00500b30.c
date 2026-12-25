@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* Combines a 32-bit color at *self with table-transformed bytes of *src */
-GAME_FN(0x500b30, THISCALL, uint32_t, sub_500b30, (uint32_t *self, uint32_t *src))
+GAME_FN(0x500b30, THISCALL, uint32_t, Pixel32_AddFaded, (uint32_t *self, uint32_t *src))
 {
-    const uint8_t *tbl = (const uint8_t *)0xa2ee04;
+    const uint8_t *tbl = (const uint8_t *)ADDR(Pixel_MulTable);
     uint32_t raw = *src;
     uint32_t hi = (raw >> 24) & 0xff;
     uint32_t base = hi << 8;

@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* constructs a DirectShow wrapper object, optionally binding to a caller-supplied interface */
-GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)) {
+GAME_FN(0x491b60, CDECLCALL, uint32_t, DShowReader_Create, (uint32_t param_1)) {
     uint32_t obj = CALL(Mem_Alloc, 0x40);
     if (obj == 0) {
         return 0;
     }
 
     *(volatile uint32_t *)(obj + 0x00) = 0x5dbfc8u;
-    *(volatile uint32_t *)(obj + 0x3c) = 0x5dbf58u;
+    *(volatile uint32_t *)(obj + 0x3c) = ADDR(AudioReader_BaseVtable);
 
     uint32_t vptr = *(volatile uint32_t *)obj;
     uint32_t off = *(volatile uint32_t *)(vptr + 4);
@@ -29,14 +29,14 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)
     uint32_t outptr = obj + 0x18u;
 
     if (param_1 == 0) {
-        if ((uint8_t)CALL(sub_491990, obj) != 0) {
+        if ((uint8_t)CALL(DShowReader_CreateStream, obj) != 0) {
             goto success;
         }
         {
             /* original passes &[ebp-0x18] on the guest stack; esp after prologue is ebp-0x28 */
             uint8_t *slot = (uint8_t *)guest_frame() + 0x10;
             *(volatile uint32_t *)slot = STR(0x5ec8f8, "InitDirectShow Failed");
-            outptr = CALL(CxxThrowException_5c4fb9, (uint32_t)slot, 0x5e6b98u);
+            outptr = CALL(Crt_ThrowException, (uint32_t)slot, 0x5e6b98u);
         }
     }
 
@@ -46,7 +46,7 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)
         *(volatile uint32_t *)(obj + 0x1c) = param_1;
         uint32_t vtbl2 = *(volatile uint32_t *)param_1;
         CALL_STD(((uint32_t *)vtbl2)[1], param_1);
-        CALL(NetConn_Setup, obj + 0x3c, 0u);
+        CALL(DShowReader_Open, obj + 0x3c, 0u);
     }
 
 success:

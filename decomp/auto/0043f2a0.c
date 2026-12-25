@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
-/* destructor: tears down sub-objects at self+0x5c and self+0x4c, then a refcounted buffer at self+0x38 */
-GAME_FN(0x43f2a0, THISCALL, uint32_t, sub_43f2a0, (uint8_t *self)) {
-    CALL(RefString_Release, self + 0xd8, 1);
-    *(uint32_t *)(self + 0x5c) = 0x5da4b0;
+/* A second copy of the Dialog destructor. */
+GAME_FN(0x43f2a0, THISCALL, uint32_t, Dialog_DestructCopy, (uint8_t *self)) {
+    CALL(String_Tidy, self + 0xd8, 1);
+    *(uint32_t *)(self + 0x5c) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x5c, 0x7fffffff);
     {
         uint32_t last = *(uint32_t *)(self + 0xc0);
         uint32_t first = *(uint32_t *)(self + 0xbc);
-        CALL(Vec_Erase, self + 0xb8, first, last);
+        CALL(OwnVec_Erase, self + 0xb8, first, last);
     }
     CALL(OwnVec_Clear, self + 0xb8);
-    CALL(sub_549630, self + 0x5c);
-    *(uint32_t *)(self + 0x4c) = 0x5da9f0;
+    CALL(AssetList_Destruct, self + 0x5c);
+    *(uint32_t *)(self + 0x4c) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, self + 0x4c);
-    *(uint32_t *)(self + 0x4c) = 0x5da448;
-    *(uint32_t *)(self + 0x48) = 0x5da8dc;
+    *(uint32_t *)(self + 0x4c) = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)(self + 0x48) = ADDR(TextLayoutRef_BaseVtable);
     {
         uint32_t p = *(uint32_t *)(self + 0x38);
         if (p != 0) {
@@ -31,6 +31,6 @@ GAME_FN(0x43f2a0, THISCALL, uint32_t, sub_43f2a0, (uint8_t *self)) {
     *(uint32_t *)(self + 0x38) = 0;
     *(uint32_t *)(self + 0x3c) = 0;
     *(uint32_t *)(self + 0x40) = 0;
-    *(uint32_t *)(self + 0x0) = 0x5dac44;
-    return CALL(sub_45cfe0, self);
+    *(uint32_t *)(self + 0x0) = ADDR(Popup_Vtable);
+    return CALL(ScreenObject_Destruct, self);
 }

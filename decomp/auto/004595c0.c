@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* copies the staged configuration fields and assigns the staging vectors into the active state */
-GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
+/* Makes the style reached while laying out the starting style. */
+GAME_FN(0x4595c0, THISCALL, uint32_t, TextLayout_KeepCurrentStyle, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x10) = FIELD(uint32_t, self, 0x80);
     FIELD(uint32_t, self, 0x14) = FIELD(uint32_t, self, 0x84);
     FIELD(uint32_t, self, 0x18) = FIELD(uint32_t, self, 0x88);
@@ -34,16 +34,16 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
 
         if (src_count <= dst_count) {
             uint32_t src_end = FIELD(uint32_t, src, 0x08);
-            uint32_t new_end = CALL(CopyDwords, src_begin, src_end, dst_begin);
+            uint32_t new_end = CALL(Vector_CopyDwords, src_begin, src_end, dst_begin);
             uint32_t old_end = FIELD(uint32_t, dst, 0x08);
-            CALL(sub_45c9d0, new_end, old_end);
+            CALL(Vector8_DestroyNothing, new_end, old_end);
 
             uint32_t src_size2 = CALL(Vector_Size, src);
             uint32_t begin2 = FIELD(uint32_t, dst, 0x04);
             FIELD(uint32_t, dst, 0x08) = begin2 + src_size2 * 4;
         } else {
             uint32_t needed = CALL(Vector_Size, src);
-            uint32_t capacity = CALL(PtrArray_GetCount, dst);
+            uint32_t capacity = CALL(Vector_Capacity, dst);
 
             if (needed <= capacity) {
                 uint32_t first_begin = FIELD(uint32_t, src, 0x04);
@@ -52,11 +52,11 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
                 uint32_t copy_src = FIELD(uint32_t, src, 0x04);
                 uint32_t midpoint = first_begin + dst_size * 4;
 
-                CALL(CopyDwords, copy_src, midpoint, copy_dst);
+                CALL(Vector_CopyDwords, copy_src, midpoint, copy_dst);
 
                 uint32_t old_dst_end = FIELD(uint32_t, dst, 0x08);
                 uint32_t src_end = FIELD(uint32_t, src, 0x08);
-                CALL(DwordRangeCopy_44eeb0, midpoint, src_end, old_dst_end);
+                CALL(Vector_CopyDwordsTo, midpoint, src_end, old_dst_end);
 
                 uint32_t src_size2 = CALL(Vector_Size, src);
                 uint32_t begin2 = FIELD(uint32_t, dst, 0x04);
@@ -64,7 +64,7 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
             } else {
                 uint32_t old_end = FIELD(uint32_t, dst, 0x08);
                 uint32_t old_begin = FIELD(uint32_t, dst, 0x04);
-                CALL(sub_45c9d0, old_begin, old_end);
+                CALL(Vector8_DestroyNothing, old_begin, old_end);
 
                 uint32_t old_begin2 = FIELD(uint32_t, dst, 0x04);
                 CALL(Mem_Free, old_begin2);
@@ -79,15 +79,15 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
 
                 uint32_t src_end = FIELD(uint32_t, src, 0x08);
                 uint32_t src_begin2 = FIELD(uint32_t, src, 0x04);
-                uint32_t new_end = CALL(DwordRangeCopy_44eeb0, src_begin2, src_end, alloc);
+                uint32_t new_end = CALL(Vector_CopyDwordsTo, src_begin2, src_end, alloc);
                 FIELD(uint32_t, dst, 0x08) = new_end;
                 FIELD(uint32_t, dst, 0x0c) = new_end;
             }
         }
     }
 
-    CALL(Vector32_Assign, self + 0x44, self + 0xb4);
-    CALL(Vector32_Assign, self + 0x54, self + 0xc4);
+    CALL(Vector_AssignDwords, self + 0x44, self + 0xb4);
+    CALL(Vector_AssignDwords, self + 0x54, self + 0xc4);
 
     FIELD(uint8_t, self, 0x64) = FIELD(uint8_t, self, 0xd4);
     FIELD(uint8_t, self, 0x65) = FIELD(uint8_t, self, 0xd5);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* fills a GUID-like block at self+0x290, then asks a device interface (via its vtable) about a 0x24-byte params struct and stores the resulting count */
-GAME_FN(0x401260, THISCALL, int32_t, sub_401260, (void *self))
+/* Also sets how long a silent host stays listed. */
+GAME_FN(0x401260, THISCALL, int32_t, Session_GetProviderCaps, (void *self))
 {
     uint8_t *p = (uint8_t *)self;
     uint32_t buf[9];

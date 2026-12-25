@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* the accented letter (Latin-1) a key gives on a German, Spanish, French or Italian keyboard, from the plain letter and the key's position; 0 if none */
-GAME_FN(0x47a370, THISCALL, uint32_t, Accented_47a370, (uint8_t *self, const uint16_t *letter, uint32_t key, uint32_t language))
+GAME_FN(0x47a370, THISCALL, uint32_t, Keyboard_GetAccentedChar, (uint8_t *self, const uint16_t *letter, uint32_t key, uint32_t language))
 {
     static const struct { uint8_t language, letter, scan, code; } keys[] = {
         { 7, 'A', 0x28, 0xc4 }, { 7, 'O', 0x27, 0xd6 }, { 7, 'U', 0x1a, 0xdc }, { 7, 'a', 0x28, 0xe4 }, { 7, 'o', 0x27, 0xf6 }, { 7, 's', 0x0c, 0xdf }, { 7, 'u', 0x1a, 0xfc }, { 7, 0x81, 0x29, 0xb0 },

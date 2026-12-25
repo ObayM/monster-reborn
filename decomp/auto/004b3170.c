@@ -104,10 +104,10 @@ GAME_FN(0x4b3170, THISCALL, uint32_t, Blit_DispatchByMode, (uint8_t *self, uint8
 
     switch (FIELD(uint32_t, self, 0x74)) {
     case 3:
-        Blit_32to16_4b3170(AT_Pack565_4c77b0, self, obj, a2, a3, a4, a5, a6);
+        Blit_32to16_4b3170(AT_Pixel565_From24, self, obj, a2, a3, a4, a5, a6);
         break;
     case 4:
-        Blit_32to16_4b3170(AT_RGB555_Pack, self, obj, a2, a3, a4, a5, a6);
+        Blit_32to16_4b3170(AT_Pixel555_From24, self, obj, a2, a3, a4, a5, a6);
         break;
     case 5: {
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
@@ -173,6 +173,6 @@ GAME_FN(0x4b3170, THISCALL, uint32_t, Blit_DispatchByMode, (uint8_t *self, uint8
         break;
     }
 
-    CALL(sub_4ac2b0, self);
+    CALL(Surface_Unlock, self);
     return 0;
 }

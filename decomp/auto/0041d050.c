@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* checks whether any of the sub-objects (this+0x160.. in two 0x460-byte groups) reports true via vtable slot 1 */
-GAME_FN(0x41d050, THISCALL, uint32_t, sub_41d050, (uint32_t self)) {
+GAME_FN(0x41d050, THISCALL, uint32_t, CardViews_AnyMoving, (uint32_t self)) {
     uint32_t p;
     int i;
-    if (CALL(sub_41d0c0, self) & 0xff) {
+    if (CALL(CardViews_AnyCardMoving, self) & 0xff) {
         return 1;
     }
     p = self + 0x220;

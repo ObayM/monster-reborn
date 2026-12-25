@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
+GAME_FN(0x40a3c0, CDECLCALL, uint32_t, Command_SpecialSummon, (void)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t b3 = GAME_VAR(uint8_t, 0xa550a3);
     uint32_t ebx = Event_Current & 0xffffu;
@@ -63,27 +63,27 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
         if (obj == 0) {
             res = 0;
         } else {
-            res = CALL(EffectSummonCtor_44fcc0, (void *)obj, edi,
+            res = CALL(SpSummonEffect_Construct, (void *)obj, edi,
                             (uint32_t *)(fr + 0x18));
         }
 
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t g = DuelField_Instance;
 
         volatile uint32_t *sr = (volatile uint32_t *)(fr + 0x1c);
         sr[1] = 0;
-        sr[0] = 0x5da438u;
+        sr[0] = ADDR(SharedRef_EffectVtable);
         sr[3] = 0;
         sr[2] = 0;
 
         CALL(SharedRef_Set, (void *)(fr + 0x1c), res);
 
         uint32_t endv = GAME_VAR(uint32_t, g + 0x1330u);
-        CALL(Vec16_Insert_40c3e0, (void *)(g + 0x1328u), endv,
+        CALL(Vector_InsertEffectRef, (void *)(g + 0x1328u), endv,
                   (uint32_t *)(fr + 0x1c));
 
-        CALL(SharedRef_Dtor_40c240, (void *)(fr + 0x1c));
+        CALL(SharedRef_DestructEffect, (void *)(fr + 0x1c));
 
-        uint32_t g2 = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t g2 = DuelField_Instance;
         uint32_t vtbl = GAME_VAR(uint32_t, g2 + 0x3cu);
         uint32_t fn = GAME_VAR(uint32_t, vtbl + 0x24u);
         CALL_THIS(fn, (void *)(g2 + 0x3cu), edi);
@@ -113,7 +113,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
         cx = (cx << 6) | (ebx & 1u);
         *(volatile uint16_t *)(fr + 0x0c) = (uint16_t)cx;
 
-        CALL(sub_40ce70, edi, (uint32_t *)(fr + 0x0c));
+        CALL(CardAnim_Summon, edi, (uint32_t *)(fr + 0x0c));
 
         uint32_t eax = Command_State;
         eax = eax ^ (((eax + 1u) ^ eax) & 0x7fu);
@@ -121,7 +121,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
         return eax;
     }
     default: { /* case 3 */
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t g = DuelField_Instance;
         uint32_t p = GAME_VAR(uint32_t, g + 0x132cu);
         uint32_t end = GAME_VAR(uint32_t, g + 0x1330u);
         if (p == end) {

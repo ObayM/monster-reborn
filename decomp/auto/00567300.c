@@ -2,7 +2,7 @@
 
 GAME_FN(0x567300, THISCALL, uint32_t, WindowHandlers_Add, (uint32_t self, uint32_t value)) {
     uint32_t cs = self + 0xc;
-    CALL(CriticalSection_Enter, cs);
+    CALL(Lockable_Enter, cs);
     uint32_t *head = FIELD(uint32_t *, self, 4);
     uint32_t *tail = (uint32_t *)head[1];
     uint32_t *node = (uint32_t *)CALL(Mem_Alloc, 0xc);
@@ -17,5 +17,5 @@ GAME_FN(0x567300, THISCALL, uint32_t, WindowHandlers_Add, (uint32_t self, uint32
         node[2] = value;
     }
     FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 1;
-    return CALL(CriticalSection_Leave, cs);
+    return CALL(Lockable_Leave, cs);
 }

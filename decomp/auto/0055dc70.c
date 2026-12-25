@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases a ref-counted string buffer (refcount byte stored just before the data) and clears the string fields */
-GAME_FN(0x55dc70, THISCALL, void, RefStr_Release, (uint8_t *self)) {
+GAME_FN(0x55dc70, THISCALL, void, RefString_Tidy, (uint8_t *self)) {
     uint8_t *data = FIELD(uint8_t *, self, 4);
     if (data != NULL) {
         uint8_t *hdr = data - 1;

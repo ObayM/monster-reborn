@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x410130, THISCALL, uint32_t, sub_410130, (void *self, uint32_t flags)) {
-    CALL(sub_4100a0, self);
+GAME_FN(0x410130, THISCALL, uint32_t, SaveFile_Delete, (void *self, uint32_t flags)) {
+    CALL(SaveFile_Destruct, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

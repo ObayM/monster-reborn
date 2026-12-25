@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* issues up to three rectangle/layout draws through param2's virtual method */
-GAME_FN(0x41c980, THISCALL, uint32_t, sub_41c980, (uint8_t *self, uint8_t *param2))
+GAME_FN(0x41c980, THISCALL, uint32_t, DetailScrollBar_Draw, (uint8_t *self, uint8_t *param2))
 {
     volatile uint32_t *rect = (volatile uint32_t *)((uint8_t *)guest_frame() + 0x0c);
 

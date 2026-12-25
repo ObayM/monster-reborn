@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* shifts a 3-dword little-endian value right by a signed bit count */
-GAME_FN(0x5cd0e6, CDECLCALL, uint32_t, ShiftRight_5cd0e6, (uint32_t *param_1, int32_t param_2)) {
+GAME_FN(0x5cd0e6, CDECLCALL, uint32_t, Mantissa_ShiftRight, (uint32_t *param_1, int32_t param_2)) {
     int32_t q = param_2 / 32;
     int32_t rem = param_2 % 32;
     uint32_t shift1 = (uint32_t)rem & 31u;

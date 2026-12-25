@@ -9,7 +9,7 @@ typedef struct StrObj {
 } StrObj;
 _Static_assert(offsetof(StrObj, data) == 4 && offsetof(StrObj, len) == 8 && offsetof(StrObj, cap) == 0xc, "StrObj");
 
-GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *arg)) {
+GAME_FN(0x544e00, THISCALL, void, Font_SetFace, (uint8_t *thisPtr, StrObj *arg)) {
     StrObj *self = (StrObj *)(thisPtr + 0x28);
 
     uint32_t argLen = arg->len;
@@ -39,7 +39,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
 
     if (self == arg) {
         if (self->len < ebx) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, self);
         uint32_t rem = self->len - ebx;
@@ -48,10 +48,10 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
         if (chunk != 0) {
             uint8_t *data = self->data;
             uint32_t count = rem - chunk;
-            CALL(memmove_5c38c0, data + ebx, data + ebx + chunk, count);
+            CALL(Mem_MoveBytes, data + ebx, data + ebx + chunk, count);
             uint32_t newLen = self->len - chunk;
-            if ((CALL(StrBuf_Reserve, self, newLen, 0) & 0xff) != 0) {
-                CALL(sub_402960, self, newLen);
+            if ((CALL(String_Reserve, self, newLen, 0) & 0xff) != 0) {
+                CALL(String_SetLength, self, newLen);
             }
         }
         CALL(Str_Unshare, self);
@@ -83,7 +83,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
         }
     }
 
-    if ((CALL(StrBuf_Reserve, self, ebx, 1) & 0xff) != 0) {
+    if ((CALL(String_Reserve, self, ebx, 1) & 0xff) != 0) {
         uint8_t *src = arg->data;
         if (src == 0) src = (uint8_t *)ADDR(String_Empty);
         uint8_t *dst = self->data;
@@ -96,6 +96,6 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
         for (uint32_t k = 0; k < remb; k++) {
             dst[bi + k] = src[bi + k];
         }
-        CALL(sub_402960, self, ebx);
+        CALL(String_SetLength, self, ebx);
     }
 }

@@ -2,15 +2,15 @@
 
 /* draws the start of a duel: the character slides in over the picture of the table, then the lamp above and the name in a corner */
 #define OFFSET(i) FIELD(int, FIELD(uint32_t, self, 0x24), (i) * 8 + 4)   /* 1000 times how far across, plus how far down */
-GAME_FN(0x416260, THISCALL, void, DrawEntrance_416260, (uint8_t *self, uint32_t dst))
+GAME_FN(0x416260, THISCALL, void, BustUpResult_Draw, (uint8_t *self, uint32_t dst))
 {
-    uint32_t table = whole_screen(GAME_VAR(uint8_t *, 0x5f2fb8) + 0x38c + 0x24);
+    uint32_t table = whole_screen(GAME_VAR(uint8_t *, ADDR(Game_Instance)) + 0x38c + 0x24);
     uint8_t *list = self + 0x1c;
     int time = FIELD(int, self, 0x10), i, w, h;
     DRAW_PART(dst, table, 0, 0, 0, 0);
     if (FIELD(int, self, 0x10) >= 0x40) {
         int to = OFFSET(3), x, y = to % 1000;
-        PICTURE_SIZE(CALL(sub_417f40, list, 3), &w, &h);
+        PICTURE_SIZE(CALL(ImageList_Get, list, 3), &w, &h);
         time = FIELD(int, self, 0x10) - 0x40;
         if (time > 32) time = 32;
         if (OFFSET(0) / 1000 & 1) x = to / 1000 - (time * w >> 5) + w;
@@ -20,7 +20,7 @@ GAME_FN(0x416260, THISCALL, void, DrawEntrance_416260, (uint8_t *self, uint32_t 
         CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, 0, 0, 0);
         int phase = FIELD(int, self, 0x10) / 8;
         if (FIELD(int, self, 0x10) >= 0x60 && phase & 3) {
-            const int *lamps = (const int *)0x5da7e0;
+            const int *lamps = (const int *)ADDR(BustUpResult_LampOrder);
             int at;
             if (phase / 4 % 8 == 0 && (at = OFFSET(lamps[phase & 3] + 4))) {
                 i = lamps[phase & 3] + 4;
@@ -55,7 +55,7 @@ GAME_FN(0x416260, THISCALL, void, DrawEntrance_416260, (uint8_t *self, uint32_t 
     }
     if (FIELD(int, self, 0x10) >= 0x10080) {
         self[4] = 0;
-        uint32_t next = GAME_VAR(uint32_t, 0x5f3400);
+        uint32_t next = DuelTransition_Instance;
         if (next) FIELD(uint8_t, next, 5) = 0;
     }
 }

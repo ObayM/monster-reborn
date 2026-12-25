@@ -11,7 +11,7 @@ struct Node {
 _Static_assert(offsetof(Node, vtbl) == 0 && offsetof(Node, field4) == 4 &&
                offsetof(Node, field8) == 8 && offsetof(Node, fieldc) == 0xc, "Node");
 
-GAME_FN(0x4794a0, CDECLCALL, Node *, sub_4794a0, (Node *a1, Node *a2, Node *a3)) {
+GAME_FN(0x4794a0, CDECLCALL, Node *, Vector_AssignRefsBackward, (Node *a1, Node *a2, Node *a3)) {
     Node *edi;
     Node *esi;
 

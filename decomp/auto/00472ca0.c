@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates several UI/list entries tied to the argument object */
-GAME_FN(0x472ca0, THISCALL, uint32_t, sub_472ca0, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x472ca0, THISCALL, uint32_t, ListScreen_DrawContents, (uint8_t *self, uint8_t *arg)) {
     uint32_t slot10 = 0;
     uint32_t slot14 = 0;
     uint32_t slot5c = 0;
@@ -165,7 +165,7 @@ GAME_FN(0x472ca0, THISCALL, uint32_t, sub_472ca0, (uint8_t *self, uint8_t *arg))
     *(uint32_t *)(self + 0x2b0) = 0x199u;
     *(uint32_t *)(self + 0x2b4) = 0xcdu;
 
-    CALL(sub_44ed60, self + 0x2a8, arg);
+    CALL(TextInput_Draw, self + 0x2a8, arg);
 
     uint8_t *memDf4 = self + 0xdf4;
     vt = *(uint32_t *)memDf4;

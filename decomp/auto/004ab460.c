@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Blits a surface into this object according to its mode (10..13), then finishes with 4ac2b0 and releases the temporaries */
-GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x4ab460, THISCALL, uint32_t, Surface_LoadWithAlpha, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint32_t args[4];
     uint32_t tmp[4] = {0, 0, 0, 0};
     uint32_t A[3] = {0, 0, 0};
@@ -13,17 +13,17 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
 
     args[0] = a1; args[1] = a2; args[2] = a3; args[3] = a4;
 
-    CALL(OwnerHolder_Ctor, A);
-    CALL(Object_SetByte58, A[2], 1);
-    CALL(Str_CopyCtor, tmp, (uint32_t)args);
-    rc = CALL(sub_45aea0, A, tmp[0], tmp[1], tmp[2], tmp[3], 0);
+    CALL(CanvasRef_Construct, A);
+    CALL(Canvas_SetUseDib, A[2], 1);
+    CALL(String_CopyConstruct, tmp, (uint32_t)args);
+    rc = CALL(ImageLoader_Load, A, tmp[0], tmp[1], tmp[2], tmp[3], 0);
     if (rc != 0) {
-        CALL(sub_4969f0, A);
-        CALL(RefString_Release, (uint32_t)args, 1);
+        CALL(CanvasRef_Destruct, A);
+        CALL(String_Tidy, (uint32_t)args, 1);
         return rc;
     }
 
-    CALL(sub_4977d0, A[2], (uint32_t)&v50, (uint32_t)&v58);
+    CALL(Canvas_GetSize, A[2], (uint32_t)&v50, (uint32_t)&v58);
     {
         uint32_t vt = *(uint32_t *)self;
         CALL_THIS(*(uint32_t *)(vt + 0xe0), (uint32_t)self, v50, v58, 1, 0);
@@ -33,14 +33,14 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
         ebx = A[2] + 0x2c;
         mode = FIELD(uint32_t, self, 0x74);
         if (*(uint8_t *)ebx == 0) {
-            CALL(sub_4ac2b0, (uint32_t)self);
-            CALL(sub_4969f0, A);
-            CALL(RefString_Release, (uint32_t)args, 1);
+            CALL(Surface_Unlock, (uint32_t)self);
+            CALL(CanvasRef_Destruct, A);
+            CALL(String_Tidy, (uint32_t)args, 1);
             return 1;
         }
     } else {
-        CALL(sub_4969f0, A);
-        CALL(RefString_Release, (uint32_t)args, 1);
+        CALL(CanvasRef_Destruct, A);
+        CALL(String_Tidy, (uint32_t)args, 1);
         return 1;
     }
 
@@ -70,7 +70,7 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
                             do {
                                 int k;
                                 for (k = 0; k < 8; k++)
-                                    CALL(Color_Pack_4ab950, dst + 4 * k, src + 4 * k);
+                                    CALL(Pixel16A_From32, dst + 4 * k, src + 4 * k);
                                 dst += 0x20;
                                 src += 0x20;
                                 n--;
@@ -81,7 +81,7 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
                             uint32_t s = src;
                             uint32_t n = rem;
                             do {
-                                CALL(Color_Pack_4ab950, d, s);
+                                CALL(Pixel16A_From32, d, s);
                                 d += 4;
                                 s += 4;
                                 n--;
@@ -122,7 +122,7 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
                                     src += 4;
                                     xerr -= xwrap;
                                 }
-                                CALL(Color_Pack_4ab950, d, src);
+                                CALL(Pixel16A_From32, d, src);
                                 src += dstep;
                                 d += 4;
                                 n--;
@@ -150,8 +150,8 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
         break;
     }
 
-    CALL(sub_4ac2b0, (uint32_t)self);
-    CALL(sub_4969f0, A);
+    CALL(Surface_Unlock, (uint32_t)self);
+    CALL(CanvasRef_Destruct, A);
     {
         uint32_t s = args[1];
         if (s != 0) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Releases and resets the manager object referenced by field 0x1ac; returns -1 if absent. */
-GAME_FN(0x54c610, THISCALL, int32_t, sub_54c610, (void *self)) {
+GAME_FN(0x54c610, THISCALL, int32_t, Movie_Stop, (void *self)) {
     uint32_t manager;
 
     if (FIELD(uint32_t, self, 0x1ac) == 0) {

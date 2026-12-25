@@ -15,7 +15,7 @@ _Static_assert(offsetof(PickState, count) == 0x1c &&
                offsetof(PickState, timer) == 0x38 &&
                offsetof(PickState, flag3c) == 0x3c, "PickState");
 
-GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
+GAME_FN(0x445640, THISCALL, void, Prize_PickCards, (PickState *self)) {
     uint32_t num, den;
     uint32_t pick[3];
     uint32_t flagv[3];
@@ -33,7 +33,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
 
     self->count = (CALL(Duel_IsMatch) != 0) ? 3 : 1;
 
-    CALL(CardPack_CountFlagged, &num, &den);
+    CALL(CardAlbum_CountCards, &num, &den);
 
     pct = (int32_t)(((uint32_t)num) * 100u) / (int32_t)den;
     ways = 1u + (uint32_t)(pct >= 80) + (uint32_t)(pct >= 90);
@@ -50,7 +50,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
                     if (den == 0) {
                         r = 0;
                     } else {
-                        r = CALL(MT_Next, (void *)0x5f25e8) % den;
+                        r = CALL(Random_Next, (void *)0x5f25e8) % den;
                     }
                     esi = 1;
                     for (;;) {
@@ -98,7 +98,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
         self->flags[i] = flagv[i];
     }
 
-    self->timer = (uint32_t)GAME_VAR(uint8_t, 0xa54dad);
+    self->timer = (uint32_t)Prize_DryCount;
 
     if (self->flag3c != 0) {
         self->timer = 0u;
@@ -107,10 +107,10 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
     }
 
     if (CALL(Duel_IsMatch) != 0) {
-        uint32_t rnd = CALL(MT_Next, (void *)0x5f25e8);
+        uint32_t rnd = CALL(Random_Next, (void *)0x5f25e8);
         self->timer = self->timer + (rnd & 7u) + 3u;
     } else {
-        uint32_t rnd = CALL(MT_Next, (void *)0x5f25e8);
+        uint32_t rnd = CALL(Random_Next, (void *)0x5f25e8);
         self->timer = self->timer + (rnd % 10u) + 1u;
     }
 

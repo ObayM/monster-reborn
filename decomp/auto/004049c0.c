@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame state machine: builds card/UI data and advances a 7-bit step counter in Command_State */
-GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
+GAME_FN(0x4049c0, CDECLCALL, void, Command_PutToken, (void)) {
     uint32_t w_a2 = Event_Arg1;
     uint32_t local_4 = w_a2 & 0xff;
     uint32_t b3 = (w_a2 >> 8) & 0xff;
@@ -26,7 +26,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
             return;
         }
         if (st == 2) {
-            uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+            uint32_t base = DuelField_Instance;
             uint32_t itr = FIELD(uint32_t, (void *)base, 0x132c);
             uint32_t end = FIELD(uint32_t, (void *)base, 0x1330);
             if (itr != end) {
@@ -58,7 +58,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
     eax |= side & 1;
     uint16_t local_e = (uint16_t)eax;
 
-    CALL(sub_41d160, GAME_VAR(uint32_t, 0x5f300c), local_c & 0xfff, &local_e);
+    CALL(CardViews_Create, Duel_CardViews, local_c & 0xfff, &local_e);
 
     uint32_t v = Command_State;
     uint32_t d = ((v + 1) ^ v) & 0x7f;

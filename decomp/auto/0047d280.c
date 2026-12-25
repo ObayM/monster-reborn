@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Clears the indexed table entry and invokes the argument object's slot callback */
-GAME_FN(0x47d280, THISCALL, uint32_t, sub_47d280, (uint8_t *self, uint8_t *arg))
+GAME_FN(0x47d280, THISCALL, uint32_t, AlbumCardInfo_DrawCard, (uint8_t *self, uint8_t *arg))
 {
     uint8_t *base = self + 0x1e0;
     uint32_t local = 0;

@@ -13,7 +13,7 @@ GAME_FN(0x572140, CDECLCALL, uint32_t, Command_BanishDeck, (void))
         return NEXT_STEP();
     }
     if (step > 2) return step - 2;
-    uint32_t busy = CALL(List_AnyPredicateTrue_44ba10);
+    uint32_t busy = CALL(DuelField_IsBusy);
     if (busy) return busy;
     CALL(Banished_AddCard, &MOVING, 0);
     state = STATE;

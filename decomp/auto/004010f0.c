@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* destructs an object, freeing its critical section and owned sub-objects */
-GAME_FN(0x4010f0, THISCALL, void, Object_Destruct_4010f0, (uint8_t *self)) {
+GAME_FN(0x4010f0, THISCALL, void, Session_Destruct, (uint8_t *self)) {
     uint32_t p;
     uint32_t q;
     uint32_t obj;
     uint32_t vtbl;
 
-    FIELD(uint32_t, self, 0) = 0x5da350;
-    CALL(List_Clear_401b10, self);
+    FIELD(uint32_t, self, 0) = ADDR(Session_Vtable);
+    CALL(Session_ClearHosts, self);
     WIN32(DeleteCriticalSection, (uint32_t)(self + 8));
 
     p = FIELD(uint32_t, self, 0x254);

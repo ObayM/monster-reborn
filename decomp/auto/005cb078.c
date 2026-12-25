@@ -15,7 +15,7 @@ GAME_FN(0x5cb078, CDECLCALL, int32_t, Crt_Flush, (CrtFile *f)) {
     if ((f->flag & 3) == 2 && (f->flag & 0x108) != 0) {
         int32_t n = (int32_t)(f->ptr - f->base);
         if (n > 0) {
-            int32_t w = (int32_t)CALL(IndexedTable_CallLocked, f->file, f->base, n);
+            int32_t w = (int32_t)CALL(Crt_WriteFile, f->file, f->base, n);
             if (w == n) {
                 if (f->flag & 0x80) {
                     f->flag &= 0xfffffffd;

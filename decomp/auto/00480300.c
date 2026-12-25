@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* handles a block/limit path, updating a local rectangle before invoking a virtual method */
-GAME_FN(0x480300, THISCALL, int32_t, sub_480300,
+GAME_FN(0x480300, THISCALL, int32_t, NumberFont_DrawDigitFaded,
         (uint8_t *self, uint32_t obj, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
@@ -16,7 +16,7 @@ GAME_FN(0x480300, THISCALL, int32_t, sub_480300,
     uint32_t fn;
 
     if ((int32_t)arg5 >= 0x100) {
-        return (int32_t)CALL(sub_480280, self, obj, arg2, arg3, arg4, arg6);
+        return (int32_t)CALL(NumberFont_DrawDigit, self, obj, arg2, arg3, arg4, arg6);
     }
 
     base = *(uint32_t *)(self + 4);
@@ -25,7 +25,7 @@ GAME_FN(0x480300, THISCALL, int32_t, sub_480300,
     local[2] = *(uint32_t *)(base + 0x20);
     local[3] = *(uint32_t *)(base + 0x24);
 
-    eax = CALL(sub_480200, self);
+    eax = CALL(NumberFont_GetDigitWidth, self);
     ecxVal = arg6;
     if (ecxVal == 0) {
         ecxVal = eax;

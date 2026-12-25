@@ -12,10 +12,10 @@ static int32_t sar32_415840(int32_t x, unsigned n)
 }
 
 /* updates layered map/display offsets and clears the finished state */
-GAME_FN(0x415840, THISCALL, void, sub_415840, (uint8_t *self, uint32_t arg2))
+GAME_FN(0x415840, THISCALL, void, BustUpStart_Draw, (uint8_t *self, uint32_t arg2))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f2fb8);
+    uint8_t *g = (uint8_t *)Game_Instance;
     uint8_t *thisp = self;
     uint8_t *p2 = (uint8_t *)arg2;
     int32_t baseOff;
@@ -23,7 +23,7 @@ GAME_FN(0x415840, THISCALL, void, sub_415840, (uint8_t *self, uint32_t arg2))
     FIELD(uint32_t, frame, 0x1c) = (uint32_t)thisp;
 
     if (FIELD(uint32_t, g, 0x3b4) == 0) {
-        uint32_t alloc = CALL(sub_54d760);
+        uint32_t alloc = CALL(Surface_MakeNew);
         uint32_t vto = FIELD(uint32_t, g, 0x3b0);
         uint32_t fno = FIELD(uint32_t, (uint8_t *)vto, 4);
         CALL_THIS(fno, (void *)(g + 0x3b0));
@@ -52,7 +52,7 @@ GAME_FN(0x415840, THISCALL, void, sub_415840, (uint8_t *self, uint32_t arg2))
     }
 
     {
-        uint32_t retObj = CALL(sub_417f40, (void *)(thisp + 0x18), 2u);
+        uint32_t retObj = CALL(ImageList_Get, (void *)(thisp + 0x18), 2u);
         uint32_t rvt = FIELD(uint32_t, (uint8_t *)retObj, 0);
         uint32_t rfn = FIELD(uint32_t, (uint8_t *)rvt, 0x38);
         CALL_THIS(rfn, (void *)retObj,
@@ -251,7 +251,7 @@ GAME_FN(0x415840, THISCALL, void, sub_415840, (uint8_t *self, uint32_t arg2))
     if ((int32_t)FIELD(uint32_t, thisp, 0x14) >= 0x10100) {
         uint32_t gp;
         FIELD(uint8_t, thisp, 4) = 0;
-        gp = GAME_VAR(uint32_t, 0x5f3400);
+        gp = DuelTransition_Instance;
         if (gp != 0) {
             FIELD(uint8_t, (uint8_t *)gp, 5) = 0;
         }

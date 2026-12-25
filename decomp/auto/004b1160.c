@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* fills a rectangle (or runs a per-format draw helper) on a surface, chosen by the mode at +0x74 */
-GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, uint32_t param)) {
+GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect, (uint8_t *self, uint32_t param)) {
     uint32_t buf[4];
     int32_t *rc;
     uint32_t v;
@@ -18,7 +18,7 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
         int32_t left, top, right, bottom, w, n8, r, words, rows, pitch;
         int odd, tail;
         uint8_t *base, *rowp, *p;
-        rc = (int32_t *)CALL(Rect_Clamp, self + 0xc, buf, param);
+        rc = (int32_t *)CALL(Canvas_ClipRect, self + 0xc, buf, param);
         pitch = FIELD(int32_t, self, 0x14);
         base = FIELD(uint8_t *, self, 0x10);
         left = rc[0]; top = rc[1]; right = rc[2]; bottom = rc[3];
@@ -74,8 +74,8 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
         src[2] = (uint8_t)(v >> 16);
-        CALL(TripleByte_Copy, col, src);
-        rc = (int32_t *)CALL(Rect_Clamp, self + 0xc, buf, param);
+        CALL(Pixel24_Copy, col, src);
+        rc = (int32_t *)CALL(Canvas_ClipRect, self + 0xc, buf, param);
         pitch = FIELD(int32_t, self, 0x14);
         base = FIELD(uint8_t *, self, 0x10);
         left = rc[0]; top = rc[1]; right = rc[2]; bottom = rc[3];
@@ -89,14 +89,14 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
                 if (n8 > 0) {
                     int32_t k = n8;
                     do {
-                        CALL(TripleByte_Copy, p, col);
-                        CALL(TripleByte_Copy, p + 3, col);
-                        CALL(TripleByte_Copy, p + 6, col);
-                        CALL(TripleByte_Copy, p + 9, col);
-                        CALL(TripleByte_Copy, p + 12, col);
-                        CALL(TripleByte_Copy, p + 15, col);
-                        CALL(TripleByte_Copy, p + 18, col);
-                        CALL(TripleByte_Copy, p + 21, col);
+                        CALL(Pixel24_Copy, p, col);
+                        CALL(Pixel24_Copy, p + 3, col);
+                        CALL(Pixel24_Copy, p + 6, col);
+                        CALL(Pixel24_Copy, p + 9, col);
+                        CALL(Pixel24_Copy, p + 12, col);
+                        CALL(Pixel24_Copy, p + 15, col);
+                        CALL(Pixel24_Copy, p + 18, col);
+                        CALL(Pixel24_Copy, p + 21, col);
                         p += 24;
                         k--;
                     } while (k != 0);
@@ -104,7 +104,7 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
                 if (r > 0) {
                     int32_t k = r;
                     do {
-                        CALL(TripleByte_Copy, p, col);
+                        CALL(Pixel24_Copy, p, col);
                         p += 3;
                         k--;
                     } while (k != 0);
@@ -123,36 +123,36 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
         src[2] = (uint8_t)(v >> 16);
-        CALL(Copy3Bytes_4b1740, col, src);
+        CALL(Pixel24_CopyBytewise, col, src);
         a0 = (param & 0xffffffu) | (((uint32_t)(uintptr_t)(self + 0xc)) & 0xff000000u);
         a2 = (uint32_t)col[0] | ((uint32_t)col[1] << 8) | ((uint32_t)col[2] << 16);
-        CALL(Surface_FillRectRGB, a0, self + 0xc, a2, param);
+        CALL(Surface_FillRect24, a0, self + 0xc, a2, param);
         break;
     }
     case 7:
     case 8:
-        CALL(Surface_FillRect_4c2c20, param, self + 0xc, FIELD(uint32_t, self, 0x70), param);
+        CALL(Surface_FillRect32, param, self + 0xc, FIELD(uint32_t, self, 0x70), param);
         break;
     case 10:
     case 11: {
         uint8_t src[4] = {0, 0, 0, 0};
-        uint32_t c;   /* Copy3Bytes_4b1700 copies three bytes, the fourth stays unset */
+        uint32_t c;   /* Pixel16A_Copy copies three bytes, the fourth stays unset */
         v = FIELD(uint16_t, self, 0x70);
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
-        CALL(Copy3Bytes_4b1700, &c, src);
-        CALL(Surface_FillRect24, param, self + 0xc, c, param);
+        CALL(Pixel16A_Copy, &c, src);
+        CALL(Surface_FillRect24In32, param, self + 0xc, c, param);
         break;
     }
     case 12:
     case 13:
         v = FIELD(uint32_t, self, 0x70) & 0xffffffu;
-        CALL(Surface_FillRect_4c2c20, param, self + 0xc, v, param);
+        CALL(Surface_FillRect32, param, self + 0xc, v, param);
         break;
     default:
         break;
     }
 
-    CALL(sub_4ac2b0, self);
+    CALL(Surface_Unlock, self);
     return 0;
 }

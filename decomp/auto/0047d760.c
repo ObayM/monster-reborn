@@ -1,12 +1,12 @@
 #include "../pictures.h"
 
 /* draws a scroll bar: its two ends, lit when they're pointed at (0x24 or 0x28), and the handle, where 0x54 is of 0x5c places */
-GAME_FN(0x47d760, THISCALL, uint32_t, DrawScrollBar_47d760, (uint8_t *self, uint32_t dst))
+GAME_FN(0x47d760, THISCALL, uint32_t, AlbumScrollBar_Draw, (uint8_t *self, uint32_t dst))
 {
     if (!self[0x3c]) return 0;
     uint8_t *list = self + 0x64;
     int x = FIELD(int, self, 0x18) + FIELD(int, self, 0x14), y = FIELD(int, self, 0x20) + FIELD(int, self, 0x1c), i;
-    uint32_t pic = CALL(sub_417f40, list, 0);
+    uint32_t pic = CALL(ImageList_Get, list, 0);
     DRAW_PICTURE(dst, pic, x, FIELD(int, self, 0x44) + y, 0);
 
 #define OFFSET(i) FIELD(int, FIELD(uint32_t, self, 0x6c), (i) * 8 + 4)   /* 1000 times how far left, plus how far up */

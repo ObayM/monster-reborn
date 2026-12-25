@@ -13,7 +13,7 @@ static int32_t Mul32(int32_t a, int32_t b) {
 }
 
 /* updates an effect object's coordinates and issues its rendered pieces */
-GAME_FN(0x456b90, THISCALL, void, sub_456b90, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x456b90, THISCALL, void, DiceEffect_Draw, (uint8_t *self, uint32_t arg)) {
     uint32_t self_addr = (uint32_t)(uintptr_t)self;
     uint32_t *F = (uint32_t *)(void *)guest_frame();
     int32_t v2;

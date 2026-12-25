@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases refcounted string at +0x80, then destroys the 8-byte element array at +0x60 and calls the base cleanup */
-GAME_FN(0x40ddb0, THISCALL, uint32_t, sub_40ddb0, (uint32_t *self)) {
+GAME_FN(0x40ddb0, THISCALL, uint32_t, Layout_Destruct, (uint32_t *self)) {
     uint32_t p = self[0x20];
     if (p != 0) {
         uint8_t *rc = (uint8_t *)(p - 1);
@@ -15,7 +15,7 @@ GAME_FN(0x40ddb0, THISCALL, uint32_t, sub_40ddb0, (uint32_t *self)) {
     self[0x20] = 0;
     self[0x21] = 0;
     self[0x22] = 0;
-    self[0] = 0x5da4b0;
+    self[0] = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self, 0x7fffffff);
 
     uint32_t first = self[0x18];
@@ -23,7 +23,7 @@ GAME_FN(0x40ddb0, THISCALL, uint32_t, sub_40ddb0, (uint32_t *self)) {
     uint32_t it = first;
     if (it != last) {
         do {
-            CALL(Obj_ScalarDelete_40f0a0, it, 0);
+            CALL(OwnedPtr_Delete, it, 0);
             it += 8;
         } while (it != last);
     }
@@ -31,7 +31,7 @@ GAME_FN(0x40ddb0, THISCALL, uint32_t, sub_40ddb0, (uint32_t *self)) {
     {
         uint32_t cur = self[0x18];
         while (cur != first) {
-            CALL(sub_55d560, cur);
+            CALL(OwnedPtr_Destruct, cur);
             cur += 8;
         }
     }
@@ -39,5 +39,5 @@ GAME_FN(0x40ddb0, THISCALL, uint32_t, sub_40ddb0, (uint32_t *self)) {
     self[0x18] = 0;
     self[0x19] = 0;
     self[0x1a] = 0;
-    return CALL(sub_549630, self);
+    return CALL(AssetList_Destruct, self);
 }

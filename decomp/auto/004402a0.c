@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* updates the active item selection from input, notifies the scene, and handles item activation */
-GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
+GAME_FN(0x4402a0, THISCALL, void, ChoiceDialog_Update, (uint8_t *self)) {
     int32_t i;
     uint8_t *frame;
     uint32_t vt;
 
-    CALL(sub_43e280, self);
+    CALL(Popup_UpdateFade, self);
 
     if (FIELD(uint8_t, self, 0x19) != 0) {
         return;
@@ -55,7 +55,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         baseY = FIELD(uint32_t, self, 0x20);
         y = baseY + dy;
 
-        CALL(sub_47fc80, Pointer_Object, 0, x, y);
+        CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
     else if ((uint8_t)CALL(Keys_IsPressed, (void *)Keys_Object, 2) != 0) {
@@ -82,7 +82,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         baseY = FIELD(uint32_t, self, 0x20);
         y = baseY + dy;
 
-        CALL(sub_47fc80, Pointer_Object, 0, x, y);
+        CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
 
@@ -95,7 +95,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
             if ((uint8_t)CALL(Keys_IsPressed, (void *)Keys_Object, 6) != 0) {
                 base = FIELD(uint32_t, self, 0xf8);
                 item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
-                CALL(sub_43e5e0, (void *)item);
+                CALL(DialogButton_Press, (void *)item);
                 break;
             }
         }

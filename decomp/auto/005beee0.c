@@ -3,7 +3,7 @@
 GAME_FN(0x5beee0, CDECLCALL, void, Input_Update, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t objptr = Duel_Pointer;
-    uint32_t base = GAME_VAR(uint32_t, 0x5f2fb8);
+    uint32_t base = Game_Instance;
     uint32_t esi_obj = base + 0x248;
     uint32_t ebp_obj = base + 0x410;
     uint32_t edi = Cursor_CardObject;
@@ -22,7 +22,7 @@ GAME_FN(0x5beee0, CDECLCALL, void, Input_Update, (void)) {
     }
 
     if (edi != 0) {
-        uint32_t retp = CALL(GetField24_418b50, edi, (uint32_t)(frame + 0x14));
+        uint32_t retp = CALL(CardView_GetSpot, edi, (uint32_t)(frame + 0x14));
         uint16_t w = *(volatile uint16_t *)retp;
         uint32_t v;
         *(volatile uint16_t *)(frame + 0x14) = w;
@@ -38,7 +38,7 @@ GAME_FN(0x5beee0, CDECLCALL, void, Input_Update, (void)) {
         CALL_THIS(fn, esi_obj, (uint32_t)(frame + 0x24), (uint32_t)(frame + 0x20));
         a24 = *(volatile uint32_t *)(frame + 0x24);
         a20 = *(volatile uint32_t *)(frame + 0x20);
-        r = CALL(sub_45c3f0, a24, a20);
+        r = CALL(Place_FromScreenPoint, a24, a20);
         if ((int32_t)r >= 0) {
             uint32_t bl;
             uint16_t bx;

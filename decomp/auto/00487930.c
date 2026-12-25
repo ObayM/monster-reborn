@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans a list of 16-byte entries and returns the stored object whose tag word matches both keys, or 0 */
-GAME_FN(0x487930, THISCALL, uint32_t, FindTaggedMatch_487930, (void *self, uint32_t key, int32_t a, int32_t b)) {
+GAME_FN(0x487930, THISCALL, uint32_t, PlaceMarks_Find, (void *self, uint32_t key, int32_t a, int32_t b)) {
     uint32_t esi = FIELD(uint32_t, self, 0x8);
     uint32_t end = FIELD(uint32_t, self, 0xc);
     if (esi == end) {

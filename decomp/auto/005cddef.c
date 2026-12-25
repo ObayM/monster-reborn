@@ -1,28 +1,28 @@
 #include "../decomp.h"
 
 /* CRT-style: find or allocate a free 0x24-byte ioinfo slot, lock it, return its index (or -1) */
-GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
+GAME_FN(0x5cddef, CDECLCALL, int32_t, CRT_AllocIoSlot, (void)) {
     int32_t result = -1;
     int32_t idx = 0;      /* local_8 */
     int32_t base = 0;     /* local_4 */
-    uint32_t tbl = 0xa585c0;
+    uint32_t tbl = ADDR(Lowio_Blocks);
     uint32_t p;
 
-    CALL(CrtLock_5c646e, 0x12);
+    CALL(Crt_Lock, 0x12);
     for (;;) {
         p = GAME_VAR(uint32_t, tbl);
         if (p == 0) {
-            uint32_t m = CALL(malloc_5c5b32, 0x480);
+            uint32_t m = CALL(Crt_Malloc, 0x480);
             if (m != 0) {
                 uint32_t q = m;
-                GAME_VAR(uint32_t, 0xa586c0) += 0x20;
-                GAME_VAR(uint32_t, 0xa585c0 + idx * 4) = m;
+                Lowio_HandleCount += 0x20;
+                GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + idx * 4) = m;
                 while (q < m + 0x480) {
                     FIELD(uint8_t, q, 4) = 0;
                     FIELD(uint32_t, q, 0) = 0xffffffff;
                     FIELD(uint32_t, q, 8) = 0;
                     FIELD(uint8_t, q, 5) = 10;
-                    m = GAME_VAR(uint32_t, 0xa585c0 + idx * 4);
+                    m = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + idx * 4);
                     q += 0x24;
                 }
                 result = idx << 5;
@@ -35,12 +35,12 @@ GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
             while (p < GAME_VAR(uint32_t, tbl) + 0x480) {
                 if ((FIELD(uint8_t, p, 4) & 1) == 0) {
                     if (FIELD(uint32_t, p, 8) == 0) {
-                        CALL(CrtLock_5c646e, 0x11);
+                        CALL(Crt_Lock, 0x11);
                         if (FIELD(uint32_t, p, 8) == 0) {
                             WIN32(InitializeCriticalSection, p + 0xc);
                             FIELD(uint32_t, p, 8) += 1;
                         }
-                        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x11);
+                        CALL(Crt_Unlock, 0x11);
                     }
                     WIN32(EnterCriticalSection, p + 0xc);
                     if ((FIELD(uint8_t, p, 4) & 1) == 0) {
@@ -60,6 +60,6 @@ GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
         idx++;
         if ((int32_t)tbl >= (int32_t)0xa586c0) break;
     }
-    CALL(LeaveCriticalSectionByIndex_5c64cf, 0x12);
+    CALL(Crt_Unlock, 0x12);
     return result;
 }

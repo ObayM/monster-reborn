@@ -1,10 +1,10 @@
 #include "../pictures.h"
 
-#define CELL_W GAME_VAR(int, 0x5f2ffc)
-#define CELL_H GAME_VAR(int, 0x5f3000)
-#define WORDS GAME_VAR(uint8_t *, 0x5f2ff8)
+#define CELL_W GAME_VAR(int, ADDR(CardArt_FullWidth))
+#define CELL_H GAME_VAR(int, ADDR(CardArt_FullHeight))
+#define WORDS GAME_VAR(uint8_t *, ADDR(CardArt_FullList))
 #define PAD Keys_Object
-#define INPUT GAME_VAR(uint32_t, 0x5f33e0)
+#define INPUT Mouse_Object
 
 static uint32_t picture_445a10(uint8_t *list, int frame)
 {
@@ -13,7 +13,7 @@ static uint32_t picture_445a10(uint8_t *list, int frame)
 
 /* the result screen: the title comes in one of three ways as time goes on, then one, two or three columns show
  * the prizes with sparks, and last the two buttons slide up */
-GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
+GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
 {
 #define PUT(pic, x, y) CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, 0, 0, 0)
 #define PLAIN(pic, x, y) CALL_THIS(VIRTUAL(dst, 0xc), dst, pic, x, y, 0, 0, 0)
@@ -21,8 +21,8 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     if (FIELD(int, self, 0x14)) {
         FIELD(int, self, 0x14) -= 8;
         if (!FIELD(int, self, 0x14)) {
-            CALL(PickState_Update, self);
-            CALL(InitCardList_4453d0, self);
+            CALL(Prize_PickCards, self);
+            CALL(Prize_InitCardList, self);
             self[0x3c] = 0;
         }
     } else if (FIELD(int, self, 0x10) != limit) FIELD(int, self, 0x10) += 8;
@@ -55,7 +55,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         uint32_t pic = picture_445a10(list, two * 3 + 2);
         int pw, ph;
         PICTURE_SIZE(pic, &pw, &ph);
-        CALL(Surface_FillRect_4b1160, title, 0);
+        CALL(Surface_FillRect, title, 0);
         pic = picture_445a10(list, 6);
         CALL(Surface_BlitConvert, title, pic, (pw + w) * u / 256 - pw, 0, 0, 0, 0);
         pic = picture_445a10(list, KIND_FRAME(2));
@@ -158,9 +158,9 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         if (t1 >= 0x280 && t1 < 0x300 && !((t1 - 0x280) % 16)) {
             /* a spark somewhere on the card */
             int gw = CELL_W, gh = CELL_H;
-            uint32_t sx = gw ? (uint32_t)CALL(MT_Next, 0x5f25e8) % (uint32_t)gw : 0;
+            uint32_t sx = gw ? (uint32_t)CALL(Random_Next, 0x5f25e8) % (uint32_t)gw : 0;
             int at_x = sx - gw / 2 + cx;
-            uint32_t sy = gh ? (uint32_t)CALL(MT_Next, 0x5f25e8) % (uint32_t)gh : 0;
+            uint32_t sy = gh ? (uint32_t)CALL(Random_Next, 0x5f25e8) % (uint32_t)gh : 0;
             int at_y = sy - gh / 2 + cy;
             uint32_t pic = picture_445a10(list, 7);
             uint8_t *spark = self + 0x2d4 + (t1 - 0x280) / 16 % 8 * 0x20;
@@ -178,7 +178,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
             CALL(Sound_Play, 0x10000001, 0);
             FIELD(int, self, 0x10) += 8;
         } else {
-            CALL(sub_445840, self);
+            CALL(Prize_SaveCards, self);
             self[0x18] = 0;
         }
     }
@@ -186,7 +186,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     int after = FIELD(int, self, 0x10);
     if (after <= limit) return;
     if (FIELD(int, self, 0x14)) slide = FIELD(int, self, 0x14) * 4;
-    else if (after == limit + 0x40) CALL(sub_445950, self, 0);
+    else if (after == limit + 0x40) CALL(Prize_PointAtButton, self, 0);
 
     int mx, my;
     CALL_THIS(VIRTUAL(INPUT, 4), INPUT, &mx, &my);
@@ -209,14 +209,14 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
             if ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x38), INPUT) || (uint8_t)CALL(Keys_IsPressed, PAD, 6)) choice = k;
         }
     }
-    if ((uint8_t)CALL(Keys_IsPressed, PAD, 3)) CALL(sub_445950, self, 0);
-    else if ((uint8_t)CALL(Keys_IsPressed, PAD, 4)) CALL(sub_445950, self, 1);
+    if ((uint8_t)CALL(Keys_IsPressed, PAD, 3)) CALL(Prize_PointAtButton, self, 0);
+    else if ((uint8_t)CALL(Keys_IsPressed, PAD, 4)) CALL(Prize_PointAtButton, self, 1);
     if ((uint8_t)CALL(Keys_IsPressed, PAD, 0x14)) choice = 1;
     if (choice == 0) {
         FIELD(int, self, 0x14) = 0x40;
-        CALL(sub_5c0460, 8);
+        CALL(Audio_FadeOutMusic, 8);
     } else if (choice == 1) {
-        CALL(sub_445840, self);
+        CALL(Prize_SaveCards, self);
         self[0x18] = 0;
     }
 }

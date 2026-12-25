@@ -1,17 +1,18 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x58a170, CDECLCALL, uint16_t, Run_Graverobber, (uint8_t *p)) {
-    uint16_t flags = FIELD(uint16_t, p, 4);
+/* Graverobber: move the targeted card from the graveyard to the other player's hand, and mark it as played */
+GAME_FN(0x58a170, CDECLCALL, uint16_t, Run_Graverobber, (uint8_t *effect)) {
+    uint16_t flags = FIELD(uint16_t, effect, 4);
     if ((flags & 4) == 0 && (flags & 0xe000) == 0x4000) {
-        uint32_t value = ((uint32_t)FIELD(uint16_t, p, 8) << 16) | (uint32_t)FIELD(uint16_t, p, 6);
-        uint32_t b2 = FIELD(uint8_t, p, 2) & 1;
-        if (CALL(Grave_ToOpponentsHand, (uint32_t)p, 1 - b2, (uint32_t)&value) != 0) {
-            uint32_t v = value;
-            uint32_t t = ((((v >> 24) & 0x7f) << 1) + ((v >> 12) & 1)) & 0xff;
-            uint32_t c = (t << 8) | 3;
-            uint32_t b = (uint32_t)FIELD(uint16_t, p, 0);
-            uint32_t a = FIELD(uint8_t, p, 2) & 1;
-            CALL(Player_AddMark, a, b, c);
+        uint32_t card = ((uint32_t)FIELD(uint16_t, effect, 8) << 16) | (uint32_t)FIELD(uint16_t, effect, 6);
+        uint32_t opponent = FIELD(uint8_t, effect, 2) & 1;
+        if (CALL(Grave_ToOpponentsHand, (uint32_t)effect, 1 - opponent, (uint32_t)&card) != 0) {
+            uint32_t word = card;
+            uint32_t serial = ((((word >> 24) & 0x7f) << 1) + ((word >> 12) & 1)) & 0xff;
+            uint32_t mark = (serial << 8) | 3;
+            uint32_t id = (uint32_t)FIELD(uint16_t, effect, 0);
+            uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+            CALL(Player_AddMark, player, id, mark);
         }
     }
     return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down the object and its member containers, then calls the base destructor */
-GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
+GAME_FN(0x40fd10, THISCALL, uint32_t, Pointer_Destruct, (void *self)) {
     uint8_t *thisp = (uint8_t *)self;
     uint8_t *esi_sub;
     uint32_t arg;
@@ -19,19 +19,19 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     uint8_t *esi2;
     uint32_t first, last;
 
-    *(uint32_t *)(thisp + 0x00) = 0x5da594;
+    *(uint32_t *)(thisp + 0x00) = ADDR(Pointer_Vtable);
     esi_sub = thisp + 0xf4;
-    *(uint32_t *)(thisp + 0xf4) = 0x5da604;
+    *(uint32_t *)(thisp + 0xf4) = ADDR(ObjectList_Vtable);
     arg = (uint32_t)(uintptr_t)esi_sub;
 
-    result1 = CALL(sub_413640, (void *)0x5f3328, &out1, &arg);
-    result2 = CALL(sub_413620, (void *)0x5f3328, &out2, &arg);
+    result1 = CALL(DwordMap_FindUpper, (void *)0x5f3328, &out1, &arg);
+    result2 = CALL(DwordMap_FindLower, (void *)0x5f3328, &out2, &arg);
     uVar2 = *(uint32_t *)(uintptr_t)result2;
     local10 = *(uint32_t *)(uintptr_t)result1;
 
     count = 0;
-    CALL(Iter_CountDistance, uVar2, local10, &count, out2);
-    CALL(Tree_EraseRange_412cd0, (void *)0x5f3328, &out3, uVar2, local10);
+    CALL(DwordMap_Distance, uVar2, local10, &count, out2);
+    CALL(DwordMap_EraseRange, (void *)0x5f3328, &out3, uVar2, local10);
 
     if ((uint32_t)(uintptr_t)esi_sub != 0)
         base = (uint32_t)(uintptr_t)esi_sub + 4;
@@ -66,23 +66,23 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     *(uint32_t *)(thisp + 0xec) = 0;
     *(uint32_t *)(thisp + 0xf0) = 0;
 
-    *(uint32_t *)(edi68) = 0x5da4b0;
+    *(uint32_t *)(edi68) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)edi68, 0x7fffffff);
 
     esi2 = edi68 + 0x5c;
     first = *(uint32_t *)(esi2 + 4);
     last = *(uint32_t *)(esi2 + 8);
-    CALL(Vec_Erase, (void *)esi2, first, last);
+    CALL(OwnVec_Erase, (void *)esi2, first, last);
 
     first = *(uint32_t *)(esi2 + 4);
     last = *(uint32_t *)(esi2 + 8);
-    CALL_THIS(AT_Range_DestroyObjects, (void *)esi2, first, last);
+    CALL_THIS(AT_OwnVec_DestroyRange, (void *)esi2, first, last);
 
     CALL(Mem_Free, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(esi2 + 4));
     *(uint32_t *)(esi2 + 4) = 0;
     *(uint32_t *)(esi2 + 8) = 0;
     *(uint32_t *)(esi2 + 0xc) = 0;
 
-    CALL(sub_549630, (void *)edi68);
-    return CALL(sub_54b510, (void *)thisp);
+    CALL(AssetList_Destruct, (void *)edi68);
+    return CALL(SoftCursor_Destruct, (void *)thisp);
 }

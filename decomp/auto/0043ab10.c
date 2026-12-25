@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns a count derived from two pointers for state values 0x2a..0x2e, otherwise delegates to 0x40cae0 */
-GAME_FN(0x43ab10, THISCALL, int32_t, sub_43ab10, (uint8_t *self)) {
+/* returns a count derived from two pointers for state values 0x2a..0x2e, otherwise delegates to Selection_GetCount */
+GAME_FN(0x43ab10, THISCALL, int32_t, DuelList_GetCount, (uint8_t *self)) {
     int32_t state = (int32_t)FIELD(uint32_t, self, 0x38);
 
     if (state >= 0x2a && state <= 0x2e) {
@@ -13,5 +13,5 @@ GAME_FN(0x43ab10, THISCALL, int32_t, sub_43ab10, (uint8_t *self)) {
         return (int32_t)(end - start) >> 2;
     }
 
-    return (int32_t)CALL_THIS(AT_sub_40cae0, self);
+    return (int32_t)CALL_THIS(AT_Selection_GetCount, self);
 }

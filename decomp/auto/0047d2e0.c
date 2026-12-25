@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Clears a selected slot and dispatches a six-argument virtual callback on the supplied object. */
-GAME_FN(0x47d2e0, THISCALL, uint32_t, sub_47d2e0, (uint8_t *self, uint32_t arg1, uint32_t arg2))
+GAME_FN(0x47d2e0, THISCALL, uint32_t, AlbumCardInfo_DrawFrameRow, (uint8_t *self, uint32_t arg1, uint32_t arg2))
 {
     uint32_t slot = 3u;
 

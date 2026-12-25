@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets a GDI-backed object: frees DC/bitmap, releases child objects, trims the string buffer at +0x44, clears state */
-GAME_FN(0x4a9e80, THISCALL, uint32_t, sub_4a9e80, (uint8_t *self)) {
+GAME_FN(0x4a9e80, THISCALL, uint32_t, Surface_Release, (uint8_t *self)) {
     uint32_t limit, len, n, newlen;
     uint8_t *str;
     uint32_t obj;
@@ -40,7 +40,7 @@ GAME_FN(0x4a9e80, THISCALL, uint32_t, sub_4a9e80, (uint8_t *self)) {
     limit = String_NoPosition;
     if (str != 0 && str[-1] != 0 && str[-1] != 0xff) {
         const uint8_t *p = str;
-        CALL(RefString_Release, self + 0x44, 1);
+        CALL(String_Tidy, self + 0x44, 1);
         while (*p) p++;
         CALL(String_AssignN, self + 0x44, str, (uint32_t)(p - str));
     }
@@ -49,9 +49,9 @@ GAME_FN(0x4a9e80, THISCALL, uint32_t, sub_4a9e80, (uint8_t *self)) {
     n = len < limit ? len : limit;
     if (n != 0) {
         uint32_t base = FIELD(uint32_t, self, 0x48);
-        CALL(memmove_5c38c0, base, base + n, len - n);
+        CALL(Mem_MoveBytes, base, base + n, len - n);
         newlen = FIELD(uint32_t, self, 0x4c) - n;
-        if ((CALL(StrBuf_Reserve, self + 0x44, newlen, 0) & 0xff) != 0) {
+        if ((CALL(String_Reserve, self + 0x44, newlen, 0) & 0xff) != 0) {
             uint32_t b = FIELD(uint32_t, self, 0x48);
             FIELD(uint32_t, self, 0x4c) = newlen;
             FIELD(uint8_t, (uint8_t *)b, newlen) = 0;

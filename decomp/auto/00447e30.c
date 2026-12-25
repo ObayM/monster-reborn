@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates a slot index via a helper and invokes one of two object methods. */
-GAME_FN(0x447e30, THISCALL, void, sub_447e30, (uint8_t *self, uint8_t *obj))
+GAME_FN(0x447e30, THISCALL, void, Button_Draw, (uint8_t *self, uint8_t *obj))
 {
     uint32_t idx;
     uint32_t method_off;

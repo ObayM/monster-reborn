@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a 32x32x32 RGB555-ish lookup table (at 0x606e04) mapping each color to the nearest system palette index */
-GAME_FN(0x547020, CDECLCALL, void, BuildNearestPaletteTable_547020, (void)) {
+GAME_FN(0x547020, CDECLCALL, void, Palette_BuildNearest, (void)) {
     uint8_t pal[1024];
     uint32_t hdc = WIN32(GetDC, 0);
     if (hdc == 0) return;

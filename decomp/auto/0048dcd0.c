@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* decrements up to two reference counts and clears associated flags when they reach zero */
-GAME_FN(0x48dcd0, THISCALL, uint32_t, sub_48dcd0, (uint8_t *self)) {
+GAME_FN(0x48dcd0, THISCALL, uint32_t, Chat_Update, (uint8_t *self)) {
     uint32_t *counter = (uint32_t *)(self + 0x1b8);
     uint8_t *flag = self + 0x20;
     int32_t count = 2;

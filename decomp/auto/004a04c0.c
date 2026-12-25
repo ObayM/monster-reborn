@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Scales and rotates a rectangle's four corners around an anchor, then passes them to the object's render method. */
-GAME_FN(0x4a04c0, THISCALL, uint32_t, TransformRect_4a04c0,
+GAME_FN(0x4a04c0, THISCALL, uint32_t, Canvas_DrawRotated,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
     uint32_t width, height;
@@ -59,11 +59,11 @@ GAME_FN(0x4a04c0, THISCALL, uint32_t, TransformRect_4a04c0,
     if ((flag & 1u) == 0u) {
         GAME_VAR(uint8_t, 0x5f3531) = (uint8_t)(flag | 1u);
         (void)CALL(Cosines_Init, 0x5f3530u);
-        (void)CALL(sub_5c387c, AT_Nothing_4a0680);
+        (void)CALL(Exit_Register, AT_Canvas_DoNothing2);
     }
 
     uint32_t negAngle = 0u - arg5;
-    uint32_t *table = &GAME_VAR(uint32_t, 0x00a52ee8);
+    uint32_t *table = &GAME_VAR(uint32_t, ADDR(Math_Cosines));
     uint32_t sine = table[(negAngle - 0x80u) & 0x1ffu];
     uint32_t cosine = table[negAngle & 0x1ffu];
 

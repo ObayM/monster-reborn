@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* shutdown: calls cleanup, frees the global buffer, clears state, returns 1 in AL */
-GAME_FN(0x5c1280, CDECLCALL, uint32_t, sub_5c1280, (void)) {
+GAME_FN(0x5c1280, CDECLCALL, uint32_t, Music_Shutdown, (void)) {
     uint32_t eax;
-    CALL(sub_5c1a00);
-    eax = GAME_VAR(uint32_t, 0xa538c0);
+    CALL(Audio_DeleteMusic);
+    eax = Music_Paths;
     if (eax != 0) {
         eax = CALL(Mem_Free, eax);
-        GAME_VAR(uint32_t, 0xa538c0) = 0;
+        Music_Paths = 0;
     }
-    GAME_VAR(uint8_t, 0xa538c4) = 0;
+    Music_IsReady = 0;
     return (eax & 0xffffff00u) | 1;
 }

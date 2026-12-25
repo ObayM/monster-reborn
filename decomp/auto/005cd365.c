@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* formats a fixed-precision digit string, rounding from the next digit and normalizing the result */
-GAME_FN(0x5cd365, CDECLCALL, uint32_t, FormatDigits_5cd365, (uint8_t *buf, int32_t count, uint8_t *ctx)) {
+GAME_FN(0x5cd365, CDECLCALL, uint32_t, Float_RoundDigits, (uint8_t *buf, int32_t count, uint8_t *ctx)) {
     uint8_t *digits = (uint8_t *)(uintptr_t)FIELD(uint32_t, ctx, 0x0c);
     uint8_t *dst = buf + 1;
     int32_t ebx = count;
@@ -41,8 +41,8 @@ GAME_FN(0x5cd365, CDECLCALL, uint32_t, FormatDigits_5cd365, (uint8_t *buf, int32
         FIELD(uint32_t, ctx, 0x04) += 1;
         return (uint32_t)(uintptr_t)dst;
     } else {
-        uint32_t len = CALL(strlen_5c6070, (uint32_t)(uintptr_t)(buf + 1));
-        return CALL(memmove_5c38c0,
+        uint32_t len = CALL(Crt_StrLen, (uint32_t)(uintptr_t)(buf + 1));
+        return CALL(Mem_MoveBytes,
                           (uint32_t)(uintptr_t)buf,
                           (uint32_t)(uintptr_t)(buf + 1),
                           len + 1);

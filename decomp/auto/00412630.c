@@ -11,10 +11,10 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
                offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
 /* destructor for a shared-reference object; detaches from sharing or deletes its object */
-GAME_FN(0x412630, THISCALL, void, SharedRef_Dtor_412630, (SharedRef *self)) {
+GAME_FN(0x412630, THISCALL, void, SharedRef_DestructGameScreen, (SharedRef *self)) {
     SharedRef *next;
 
-    self->vtbl = (uint32_t *)0x5da6a0;
+    self->vtbl = (uint32_t *)ADDR(SharedRef_GameScreenVtable);
     next = self->next;
     if (next != NULL) {
         if (next == self) {
@@ -34,5 +34,5 @@ GAME_FN(0x412630, THISCALL, void, SharedRef_Dtor_412630, (SharedRef *self)) {
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = (uint32_t *)0x5da448;
+    self->vtbl = (uint32_t *)ADDR(SharedRef_BaseVtable);
 }

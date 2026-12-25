@@ -17,7 +17,7 @@ GAME_FN(0x5b8910, CDECLCALL, uint32_t, Menu_Step, (void)) {
     state = GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xff;
     if (state == 0) {
         uint32_t v;
-        GAME_VAR(uint16_t, 0xa55040) &= 0xfffe;
+        Cursor_WasMoved &= 0xfffe;
         v = G_A4;
         Menu_State = (uint16_t)((((uint8_t)tbl[0] & 0xf) << 3) | (v & 0xff87));
         esi = 0;

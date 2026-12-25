@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates the four per-slot fields (and calls their vtable setter) for each of the 2 sides, from game state tables at Player_HandCount+ */
-GAME_FN(0x41e5d0, THISCALL, void, sub_41e5d0, (uint8_t *self)) {
+GAME_FN(0x41e5d0, THISCALL, void, CardViews_SyncPiles, (uint8_t *self)) {
     uint8_t *s = self + 0x184;
     uint32_t i;
     for (i = 0; i < 2; i++) {

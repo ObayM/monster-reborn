@@ -7,14 +7,14 @@ static int32_t Sar16_5571f0(uint32_t v) {
 }
 
 static uint32_t ShadedArg_5571f0(uint32_t row, uint32_t amount, uint32_t base) {
-    int32_t ramp = FIELD(int32_t, (void *)(uintptr_t)0xa52ee8,
+    int32_t ramp = FIELD(int32_t, (void *)(uintptr_t)ADDR(Math_Cosines),
                          (uint32_t)((row & 0x3fu) << 5));
     uint32_t product = (uint32_t)ramp * (0xffu - amount);
     return (uint32_t)Sar16_5571f0(product) + base;
 }
 
 /* draws one-pixel-high shaded scanlines from a source surface into a destination surface */
-GAME_FN(0x5571f0, CDECLCALL, uint32_t, DrawShadedScanlines_5571f0,
+GAME_FN(0x5571f0, CDECLCALL, uint32_t, Wipe_SwayRows2,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4,
          uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8))
 {
@@ -51,7 +51,7 @@ GAME_FN(0x5571f0, CDECLCALL, uint32_t, DrawShadedScanlines_5571f0,
     if ((flags & 1u) == 0) {
         GAME_VAR(uint8_t, 0xa52ecb) = (uint8_t)(flags | 1u);
         CALL(Cosines_Init, (void *)(uintptr_t)0xa52eca);
-        CALL(sub_5c387c, (const char *)AT_Nothing_557490);
+        CALL(Exit_Register, (const char *)AT_Cosines_Destruct3);
     }
 
     if (FIELD(int32_t, frame, 0x00) > 0) {

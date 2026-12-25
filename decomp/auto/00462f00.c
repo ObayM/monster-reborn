@@ -19,7 +19,8 @@ struct CopyList {
 _Static_assert(offsetof(CopyList, begin) == 4 && offsetof(CopyList, end) == 8 &&
                offsetof(CopyList, cap) == 0xc, "CopyList");
 
-GAME_FN(0x462f00, THISCALL, CopyList *, CopyList_Clone, (CopyList *self, CopyList *src)) {
+/* Copies the list of cards, taking ownership from the source. */
+GAME_FN(0x462f00, THISCALL, CopyList *, UndoStep_MoveCards, (CopyList *self, CopyList *src)) {
     int32_t count;
     uint32_t size;
     uintptr_t sp, ep, dp;

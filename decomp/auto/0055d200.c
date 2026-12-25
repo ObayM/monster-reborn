@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* allocates a new buffer, copies a stored vector into it at an offset, and replaces the old buffer */
-GAME_FN(0x55d200, THISCALL, uint32_t, Buffer_ResizeCopy, (void *self, uint32_t param))
+GAME_FN(0x55d200, THISCALL, uint32_t, Deque_GrowMap, (void *self, uint32_t param))
 {
     uint32_t size = param * 4;
     if ((int32_t)size < 0) {

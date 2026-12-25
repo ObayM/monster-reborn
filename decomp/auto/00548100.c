@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* calls 0x548110, then tail-calls 0x548120 and returns its result */
-GAME_FN(0x548100, CDECLCALL, uint32_t, sub_548100, (void)) {
-    CALL(sub_548110);
-    return CALL(sub_548120);
+/* calls PadListRef_ConstructGlobal, then tail-calls PadListRef_AtExit and returns its result */
+GAME_FN(0x548100, CDECLCALL, uint32_t, PadListRef_StaticInit, (void)) {
+    CALL(PadListRef_ConstructGlobal);
+    return CALL(PadListRef_AtExit);
 }

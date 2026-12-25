@@ -2,7 +2,7 @@
 
 /* copies a pair of vector objects (and trailing POD data) from one block of the struct to another,
    resizing/copying in place or reallocating as needed */
-GAME_FN(0x47be60, THISCALL, uint32_t, Vec_AssignBlock, (uint8_t *self)) {
+GAME_FN(0x47be60, THISCALL, uint32_t, JapaneseText_KeepCurrentStyle, (uint8_t *self)) {
     uint8_t *edi = self;
     uint8_t *ebx = edi - 0x320;
     uint8_t *esi = edi - 0x390;
@@ -27,37 +27,37 @@ GAME_FN(0x47be60, THISCALL, uint32_t, Vec_AssignBlock, (uint8_t *self)) {
         else size_esi = (uint32_t)((int32_t)(FIELD(uint32_t, esi, 8) - s4) >> 2);
 
         if (!(size_ebx > size_esi)) {
-            uint32_t r = CALL(CopyDwords, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 4));
-            CALL(sub_45c9d0, r, FIELD(uint32_t, esi, 8));
+            uint32_t r = CALL(Vector_CopyDwords, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 4));
+            CALL(Vector8_DestroyNothing, r, FIELD(uint32_t, esi, 8));
             size_ebx = CALL(Vector_Size, ebx);
             FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + size_ebx * 4;
         } else {
             size_ebx = CALL(Vector_Size, ebx);
-            uint32_t cap = CALL(PtrArray_GetCount, esi);
+            uint32_t cap = CALL(Vector_Capacity, esi);
             if (size_ebx > cap) {
-                CALL(sub_45c9d0, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
+                CALL(Vector8_DestroyNothing, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
                 CALL(Mem_Free, FIELD(uint32_t, esi, 4));
                 uint32_t n = CALL(Vector_Size, ebx);
                 if ((int32_t)n < 0) n = 0;
                 uint32_t buf = CALL(Mem_Alloc, n * 4);
                 FIELD(uint32_t, esi, 4) = buf;
-                uint32_t end = CALL(DwordRangeCopy_44eeb0, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), buf);
+                uint32_t end = CALL(Vector_CopyDwordsTo, FIELD(uint32_t, ebx, 4), FIELD(uint32_t, ebx, 8), buf);
                 FIELD(uint32_t, esi, 8) = end;
                 FIELD(uint32_t, esi, 0xc) = end;
             } else {
                 uint32_t bbegin = FIELD(uint32_t, ebx, 4);
                 uint32_t sz = CALL(Vector_Size, esi);
                 uint32_t mid = bbegin + sz * 4;
-                CALL(CopyDwords, FIELD(uint32_t, ebx, 4), mid, FIELD(uint32_t, esi, 4));
-                CALL(DwordRangeCopy_44eeb0, mid, FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 8));
+                CALL(Vector_CopyDwords, FIELD(uint32_t, ebx, 4), mid, FIELD(uint32_t, esi, 4));
+                CALL(Vector_CopyDwordsTo, mid, FIELD(uint32_t, ebx, 8), FIELD(uint32_t, esi, 8));
                 size_ebx = CALL(Vector_Size, ebx);
                 FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + size_ebx * 4;
             }
         }
     }
 
-    CALL(Vector32_Assign, (uint32_t *)(edi - 0x380), (uint32_t *)(edi - 0x310));
-    CALL(Vector32_Assign, (uint32_t *)(edi - 0x370), (uint32_t *)(edi - 0x300));
+    CALL(Vector_AssignDwords, (uint32_t *)(edi - 0x380), (uint32_t *)(edi - 0x310));
+    CALL(Vector_AssignDwords, (uint32_t *)(edi - 0x370), (uint32_t *)(edi - 0x300));
 
     FIELD(uint8_t, edi, -0x360) = FIELD(uint8_t, edi, -0x2f0);
     FIELD(uint8_t, edi, -0x35f) = FIELD(uint8_t, edi, -0x2ef);

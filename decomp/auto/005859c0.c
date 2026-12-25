@@ -1,6 +1,5 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x5859c0, CDECLCALL, uint32_t, Run_DrawTwo, (uint8_t *param)) {
-    uint32_t result = CALL(Player_Draw, (uint32_t)(param[2] & 1), 2);
-    return result & 0xffff0000u;
+GAME_FN(0x5859c0, CDECLCALL, uint32_t, Run_DrawTwo, (Effect *effect)) {
+    return CALL(Player_Draw, effect->player, 2) & 0xffff0000u;
 }

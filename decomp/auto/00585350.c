@@ -1,19 +1,12 @@
 #include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x585350, CDECLCALL, uint32_t, Run_MonsterEye, (uint32_t object))
-{
+/* sends Polymerization or Super Polymerization from the graveyard to the hand */
+GAME_FN(0x585350, CDECLCALL, uint32_t, Run_MonsterEye, (uint8_t *effect)) {
     uint8_t *slot = (uint8_t *)guest_frame() + 8;
-    uint32_t cond;
-    uint32_t result = 0;
 
-    cond = *(uint8_t *)(object + 2) & 1;
-    if (CALL(Grave_GetCard, cond, 0x3eb, slot) == 0) {
-        cond = *(uint8_t *)(object + 2) & 1;
-        if (CALL(Grave_GetCard, cond, 0x40a, slot) == 0)
-            return 0;
-    }
-
-    cond = *(uint8_t *)(object + 2) & 1;
-    result = CALL(Grave_ToHandBy, object, cond, slot);
-    return result & 0xffff0000u;
+    if (CALL(Grave_GetCard, FIELD(uint8_t, effect, 2) & 1, KIND_POLYMERIZATION, slot) == 0 &&
+        CALL(Grave_GetCard, FIELD(uint8_t, effect, 2) & 1, KIND_SUPER_POLYMERIZATION, slot) == 0)
+        return 0;
+    return CALL(Grave_ToHandBy, effect, FIELD(uint8_t, effect, 2) & 1, slot) & 0xffff0000u;
 }

@@ -46,7 +46,7 @@ static void ReadLine_CopyForward_543820(uint32_t dst_addr, uint32_t src_addr, ui
     }
 }
 
-GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine, (ReadLineCtx_543820 *self, ReadLineOut_543820 *out))
+GAME_FN(0x543820, THISCALL, uint32_t, GameFile_ReadLineString, (ReadLineCtx_543820 *self, ReadLineOut_543820 *out))
 {
     uint32_t p = self->ptr;
     if (p == 0) {
@@ -84,7 +84,7 @@ GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine, (ReadLineCtx_543820 *self
     }
 
     if (len > 0xfffffffd) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     uint32_t outptr = out->ptr;
@@ -103,17 +103,17 @@ GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine, (ReadLineCtx_543820 *self
     }
 
     if (len == 0) {
-        CALL(RefString_Release, out, 1);
+        CALL(String_Tidy, out, 1);
         goto cleanup;
     }
     if (out->cap > 0x1f || out->cap < len) {
-        CALL(RefString_Release, out, 1);
+        CALL(String_Tidy, out, 1);
         goto do_resize;
     }
     goto do_copy;
 
 do_resize:
-    CALL(String_Copy, out, len);
+    CALL(String_Grow, out, len);
 do_copy:
     {
         uint32_t dst = out->ptr;

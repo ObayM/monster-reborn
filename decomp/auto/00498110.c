@@ -19,7 +19,7 @@ _Static_assert(
     "ImageFilter");
 
 /* Applies the packed-pixel neighborhood filter to the clipped rectangle of an image. */
-GAME_FN(0x498110, THISCALL, uint32_t, Image_BlurRect, (ImageFilter *self, int32_t *rect)) {
+GAME_FN(0x498110, THISCALL, uint32_t, Canvas_BlurRect, (ImageFilter *self, int32_t *rect)) {
     int32_t xmin, ymin, xmax, ymax;
 
     if (rect == NULL) {

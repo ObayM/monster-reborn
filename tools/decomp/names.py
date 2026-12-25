@@ -34,7 +34,7 @@ def use(m, var):
     """a global where its address stood"""
     a = int(m[2], 16)
     if a not in var: return m[0]
-    return m[1] + (var[a][0] if TYPE[a].endswith("[]") else f"ADDR({var[a][0]})")
+    return f"{m[1]}ADDR({var[a][0]})"
 
 
 def read_list():
@@ -71,7 +71,7 @@ def main():
     before = dict(files); conv, made, old = {}, {}, {}
     if os.path.exists(HEADER):
         old = {m[2]: int(m[3], 16) for m in re.finditer(r"^([FC])\((\w+), 0x([0-9a-f]+)", open(HEADER).read(), re.M)}
-        old |= {m[1]: int(m[2], 16) for m in re.finditer(r"^#define (\w+) (?:GAME_VAR\(.*?, |\(\(.*? \*\))0x([0-9a-f]+)\)", open(HEADER).read(), re.M)}
+        old |= {m[1]: int(m[2], 16) for m in re.finditer(r"^#define (\w+) (?:GAME_VAR\(.*?, |\(\*?\(.*?\))0x([0-9a-f]+)\)", open(HEADER).read(), re.M)}
     defined = {}
     for p, t in files.items():
         for m in DEF.finditer(t):
@@ -138,7 +138,7 @@ def main():
         " * F is a function with the convention it's called with, C one that has no C version */\n#pragma once\n",
         "#define F(name, addr, conv) AT_##name = addr, CC_##name = CONV_##conv,\n#define C(name, addr) AT_##name = addr,\nenum {\n",
         *(f"F({name[a]}, 0x{a:x}, {conv[a]})\n" if a in conv else f"C({name[a]}, 0x{a:x})\n" for a in sorted(name)), "};\n#undef F\n#undef C\n\n/* the globals. A type with [] in names.tsv makes an array */\n",
-        *(f"#define {n} " + (f"(({TYPE[a][:-2]} *)0x{a:x})" if TYPE[a].endswith("[]") else f"GAME_VAR({TYPE[a]}, 0x{a:x})") + (f"   /* {d} */" if d else "") + "\n" for a, (n, d) in sorted(var.items()))])
+        *(f"#define {n} " + (f"(*({TYPE[a][:-2]} (*)[])0x{a:x})" if TYPE[a].endswith("[]") else f"GAME_VAR({TYPE[a]}, 0x{a:x})") + (f"   /* {d} */" if d else "") + "\n" for a, (n, d) in sorted(var.items()))])
     out = {p: t for p, t in out.items() if not os.path.exists(p) or open(p).read() != t}
     if "--check" in sys.argv: sys.exit(f"{len(out)} files to change" if out else 0)
     for p, t in out.items(): open(p, "w").write(t)

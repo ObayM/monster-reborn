@@ -7,7 +7,7 @@ static int32_t Sar16_55ab20(int32_t x)
     return (int32_t)((u >> 16) | (x < 0 ? 0xffff0000u : 0u));
 }
 
-GAME_FN(0x55ab20, CDECLCALL, uint32_t, DrawRotated_55ab20,
+GAME_FN(0x55ab20, CDECLCALL, uint32_t, Wipe_RotateTiles,
         (uint32_t *dst, uint32_t *src, int32_t x, int32_t y,
          int32_t angle, int32_t mode, int32_t extra, int32_t arg8))
 {
@@ -36,7 +36,7 @@ GAME_FN(0x55ab20, CDECLCALL, uint32_t, DrawRotated_55ab20,
 
     uint32_t *src_vt = (uint32_t *)*src;
     CALL_THIS(src_vt[0x38 / 4], src, frame + 0x14, frame + 0x0c);
-    CALL(sub_558bc0);
+    CALL(Wipe_EnsureTables);
 
     int32_t outer_count = *(int32_t *)(frame + 0x0c);
     uint32_t uVar4 = ((uint32_t)0x100u - (uint32_t)angle) * 2u;

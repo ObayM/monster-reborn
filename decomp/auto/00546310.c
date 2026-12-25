@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* thunk: tail-calls a thiscall method on the global object at 0x5f6df8 */
-GAME_FN(0x546310, CDECLCALL, uint32_t, sub_546310, (void)) {
-    return CALL(sub_546cb0, (void *)0x5f6df8);
+/* thunk: tail-calls a thiscall method on the global object at PictureFactory_Global */
+GAME_FN(0x546310, CDECLCALL, uint32_t, PictureFactory_ConstructGlobal, (void)) {
+    return CALL(PictureFactory_Construct, (void *)0x5f6df8);
 }

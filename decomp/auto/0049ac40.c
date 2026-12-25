@@ -9,7 +9,7 @@ static uint32_t BlendPixel_49ac40(uint32_t src, uint32_t dst)
 }
 
 /* Blits a rectangular region with colour-keyed per-pixel blending and two selectable scan modes */
-GAME_FN(0x49ac40, THISCALL, uint32_t, sub_49ac40, (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6))
+GAME_FN(0x49ac40, THISCALL, uint32_t, Canvas_FlipAddKeyed, (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
     uint32_t surf_addr;
     uint8_t *surface;
@@ -19,7 +19,7 @@ GAME_FN(0x49ac40, THISCALL, uint32_t, sub_49ac40, (uint8_t *self, uint8_t *arg1,
     surf_addr = FIELD(uint32_t, arg1, 8);
     surface = (uint8_t *)(uintptr_t)surf_addr;
 
-    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0)
         return 0;
 
     width = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);

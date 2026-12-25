@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef448870, vtbl) == 0x00 &&
                offsetof(SharedRef448870, next) == 0x08 &&
                offsetof(SharedRef448870, prev) == 0x0c, "SharedRef448870");
 
-GAME_FN(0x448870, THISCALL, void, sub_448870, (uint8_t *self)) {
+GAME_FN(0x448870, THISCALL, void, ScrollBar_DestructBase, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0xe4);
     if (p != 0) {
         uint8_t *pc = (uint8_t *)(uintptr_t)p - 1;
@@ -28,17 +28,17 @@ GAME_FN(0x448870, THISCALL, void, sub_448870, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xe8) = 0;
     FIELD(uint32_t, self, 0xec) = 0;
 
-    FIELD(uint32_t, self, 0x64) = 0x5da4b0;
+    FIELD(uint32_t, self, 0x64) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)(self + 0x64), 0x7fffffff);
 
     uint32_t last = FIELD(uint32_t, self, 0xc8);
     uint32_t first = FIELD(uint32_t, self, 0xc4);
-    CALL(Vec_Erase, (void *)(self + 0xc0), first, last);
+    CALL(OwnVec_Erase, (void *)(self + 0xc0), first, last);
     CALL(OwnVec_Clear, (void *)(self + 0xc0));
-    CALL(sub_549630, (void *)(self + 0x64));
+    CALL(AssetList_Destruct, (void *)(self + 0x64));
 
-    FIELD(uint32_t, self, 0) = 0x5daa98;
-    FIELD(uint32_t, self, 4) = 0x5daa58;
+    FIELD(uint32_t, self, 0) = ADDR(Control_Vtable);
+    FIELD(uint32_t, self, 4) = ADDR(SharedRef_MouseVtable);
 
     SharedRef448870 *shared = (SharedRef448870 *)(self + 4);
     SharedRef448870 *next = shared->next;
@@ -59,5 +59,5 @@ GAME_FN(0x448870, THISCALL, void, sub_448870, (uint8_t *self)) {
         shared->next = NULL;
     }
     shared->obj = NULL;
-    shared->vtbl = 0x5da448;
+    shared->vtbl = ADDR(SharedRef_BaseVtable);
 }

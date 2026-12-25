@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* __multtenpow12: scales the 12-byte long double at out by 10^power, one octal digit of the power at a time */
-GAME_FN(0x5cf79f, CDECLCALL, void, sub_5cf79f, (uint16_t *out, int32_t power, int32_t keep)) {
+GAME_FN(0x5cf79f, CDECLCALL, void, Float12_MultiplyPow10, (uint16_t *out, int32_t power, int32_t keep)) {
     uint32_t table = 0x5f2110u - 0x60u;   /* 10^(1..7), then 10^(8..56) and so on, 0x54 bytes per octal digit */
 
     if (power == 0) return;
@@ -25,6 +25,6 @@ GAME_FN(0x5cf79f, CDECLCALL, void, sub_5cf79f, (uint16_t *out, int32_t power, in
             FIELD(uint32_t, copy, 2) -= 1u;
             factor = (uint32_t)(uintptr_t)copy;
         }
-        CALL(ld12mul_5cf57f, out, factor);
+        CALL(Float12_Multiply, out, factor);
     }
 }

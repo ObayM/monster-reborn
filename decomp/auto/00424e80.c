@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a four-word span descriptor and issues draw commands through two objects */
-GAME_FN(0x424e80, CDECLCALL, uint32_t, sub_424e80,
+GAME_FN(0x424e80, CDECLCALL, uint32_t, Status_DrawGradientSpan,
         (uint32_t param1, uint32_t param2, int32_t param3, uint32_t param4, int32_t param5))
 {
     uint32_t frame[6];

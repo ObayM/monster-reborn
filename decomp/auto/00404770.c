@@ -9,7 +9,7 @@ struct SharedRef {
 };
 
 /* per-frame tick: every 128 ticks queue a new object on the game's list, otherwise poll list entries */
-GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
+GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
     if ((Command_State & 0x7f) == 0) {
         uint16_t w = Event_Arg1;
         if (w < 3) {
@@ -22,13 +22,13 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
             }
             uint32_t mem = CALL(Mem_Alloc, 0xa8);
             uint32_t obj;
-            if (mem != 0) obj = CALL(sub_451b80, mem, (uint32_t)s, 0);
+            if (mem != 0) obj = CALL(DuelEndEffect_Construct, mem, (uint32_t)s, 0);
             else obj = 0;
-            uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
+            uint32_t g = DuelField_Instance;
             SharedRef local;
             uint32_t list = g + 0x1328;
             local.prev = NULL;
-            local.vtbl = (void **)0x5da438;
+            local.vtbl = (void **)ADDR(SharedRef_EffectVtable);
             local.next = NULL;
             local.obj = NULL;
             CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
@@ -37,8 +37,8 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
                 local.prev = &local;
                 local.next = &local;
             }
-            CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), &local);
-            local.vtbl = (void **)0x5da438;
+            CALL(Vector_InsertEffectRef, list, FIELD(uint32_t, list, 8), &local);
+            local.vtbl = (void **)ADDR(SharedRef_EffectVtable);
             CALL(SharedRef_Release, &local);
         }
         {
@@ -48,7 +48,7 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
         }
         return;
     } else {
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t g = DuelField_Instance;
         uint32_t it = FIELD(uint32_t, g, 0x132c);
         uint32_t endp = g + 0x1330;
         uint32_t end = FIELD(uint32_t, g, 0x1330);

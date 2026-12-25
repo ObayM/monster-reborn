@@ -9,7 +9,7 @@ static void DestroyRange_4646d0(uint32_t begin, uint32_t end) {
     }
 }
 
-GAME_FN(0x4646d0, THISCALL, void, sub_4646d0, (uint8_t *self)) {
+GAME_FN(0x4646d0, THISCALL, void, DeckTable_Clear, (uint8_t *self)) {
     uint8_t *b = self + 0x28;
     uint8_t *q = self + 0x100;
     int n;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases GDI DC/bitmap and owned buffers, then clears the state fields */
-GAME_FN(0x497550, THISCALL, void, sub_497550, (uint8_t *self)) {
+GAME_FN(0x497550, THISCALL, void, Canvas_Release, (uint8_t *self)) {
     if (FIELD(uint32_t, self, 0x60) != 0) {
         WIN32(DeleteDC, FIELD(uint32_t, self, 0x60));
         FIELD(uint32_t, self, 0x60) = 0;

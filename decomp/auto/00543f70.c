@@ -14,10 +14,10 @@ _Static_assert(offsetof(Node_543f70, field_04) == 0x04 &&
                offsetof(Node_543f70, field_14) == 0x14, "Node_543f70");
 
 /* Detaches the node from its shared list and resets its fields/vtables */
-GAME_FN(0x543f70, THISCALL, void, Node_ResetAndDetach, (Node_543f70 *self)) {
+GAME_FN(0x543f70, THISCALL, void, SharedBuffer_Destruct, (Node_543f70 *self)) {
     uint32_t next = self->field_10;
 
-    self->vtbl = 0x5dc8ac;
+    self->vtbl = ADDR(SharedBuffer_Vtable);
     if (next != 0) {
         if (next == (uint32_t)self) {
             CALL(Mem_Free, self->field_04);

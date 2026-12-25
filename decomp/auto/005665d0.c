@@ -22,7 +22,7 @@ GAME_FN(0x5665d0, THISCALL, uint32_t *, Window_Construct, (uint32_t *self)) {
     node[1] = (uint32_t)node;
     FIELD(uint32_t, sub, 4) = (uint32_t)node;
     FIELD(uint32_t, sub, 8) = 0;
-    CALL(Object_Ctor_496610, sub + 0xc);
+    CALL(Lockable_Construct, sub + 0xc);
     FIELD(uint32_t, base, 0x00) = STR(0x5dcdfc, "`qV");
     FIELD(uint32_t, base, 0x04) = 0;
     FIELD(uint32_t, base, 0x08) = 0;

@@ -20,8 +20,8 @@ static int32_t shl1_497c60(int32_t a) {
     return (int32_t)((uint32_t)a << 1);
 }
 
-/* Updates and clips the object's stored source and destination rectangles. */
-GAME_FN(0x497c60, THISCALL, uint32_t, Rect_UpdateClipped,
+/* Same for the left to right mirrored blitters. */
+GAME_FN(0x497c60, THISCALL, uint32_t, Canvas_ClipFlipBlit,
         (uint8_t *self, uint8_t *param2, int32_t param3, int32_t param4,
          int32_t *param5, int32_t *param6, int32_t *param7))
 {

@@ -26,8 +26,8 @@ static void ReleaseRef_45a0b0(uint8_t *ptr) {
     }
 }
 
-/* Reads text entries, builds each line in a temporary string, and dispatches it through a virtual method */
-GAME_FN(0x45a0b0, THISCALL, void, Text_ParseEntries, (uint8_t *self, uint32_t count))
+/* Splits text into words and queues each one. */
+GAME_FN(0x45a0b0, THISCALL, void, TextLayout_AddText, (uint8_t *self, uint32_t count))
 {
     /* laid out like the original's frame: a string length that runs past ch reads on into str */
     struct {
@@ -56,7 +56,7 @@ GAME_FN(0x45a0b0, THISCALL, void, Text_ParseEntries, (uint8_t *self, uint32_t co
 
         f.ch = 0;
         f.in_word = 0;
-        r = CALL(Text_NextChar, self, &f.ch);
+        r = CALL(TextLayout_NextToken, self, &f.ch);
 
         if (r == 2) {
             *(uint8_t *)(self + 0x3c4) = 0;
@@ -69,12 +69,12 @@ GAME_FN(0x45a0b0, THISCALL, void, Text_ParseEntries, (uint8_t *self, uint32_t co
                 uint32_t cap = String_NoPosition;
 
                 if (cap - f.str[2] <= addlen) {
-                    CALL(Xlen_5c1ad6);
+                    CALL(String_ThrowLengthError);
                 }
 
                 if (addlen != 0) {
                     uint32_t newlen = f.str[2] + addlen;
-                    if ((uint8_t)CALL(StrBuf_Reserve, f.str, newlen, 0) != 0) {
+                    if ((uint8_t)CALL(String_Reserve, f.str, newlen, 0) != 0) {
                         CopyBytes_45a0b0((uint8_t *)f.str[1] + f.str[2], (const uint8_t *)&f.ch, addlen);
                         f.str[2] = newlen;
                         ((uint8_t *)f.str[1])[newlen] = 0;
@@ -91,7 +91,7 @@ GAME_FN(0x45a0b0, THISCALL, void, Text_ParseEntries, (uint8_t *self, uint32_t co
                         break;
                     }
                 }
-            } while (CALL(Text_NextChar, self, &f.ch) == 0);
+            } while (CALL(TextLayout_NextToken, self, &f.ch) == 0);
 
             uint32_t slot = *(uint32_t *)(self + 0x3c8);
             uint32_t vtbl = *(uint32_t *)self;

@@ -19,12 +19,12 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
 _Static_assert(offsetof(SharedRefHolder, vtbl) == 0 && offsetof(SharedRefHolder, ref) == 4, "SharedRefHolder");
 
 /* resets vtables and detaches the embedded shared reference, deleting its object if it is the last owner */
-GAME_FN(0x484900, THISCALL, void, SharedRefHolder_Release, (SharedRefHolder *self)) {
+GAME_FN(0x484900, THISCALL, void, VolumeSlider_Destruct, (SharedRefHolder *self)) {
     SharedRef *ref = &self->ref;
     SharedRef *next;
 
-    self->vtbl = 0x5daa98;
-    ref->vtbl = 0x5daa58;
+    self->vtbl = ADDR(Control_Vtable);
+    ref->vtbl = ADDR(SharedRef_MouseVtable);
 
     next = ref->next;
     if (next != NULL) {
@@ -47,5 +47,5 @@ GAME_FN(0x484900, THISCALL, void, SharedRefHolder_Release, (SharedRefHolder *sel
     }
 
     ref->obj = NULL;
-    ref->vtbl = 0x5da448;
+    ref->vtbl = ADDR(SharedRef_BaseVtable);
 }

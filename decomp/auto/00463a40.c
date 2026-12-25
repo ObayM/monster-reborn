@@ -7,15 +7,15 @@ struct Obj_463a40 {
 };
 _Static_assert(offsetof(Obj_463a40, vtbl) == 0, "Obj_463a40");
 
-GAME_FN(0x463a40, THISCALL, uint32_t, Obj_Destroy_463a40, (Obj_463a40 *self)) {
-    self->vtbl = 0x5db800;
-    GAME_VAR(int32_t, 0x5f33a4) = GAME_VAR(int32_t, 0x5f33a4) - 1;
-    if (GAME_VAR(int32_t, 0x5f33a4) == 0 && GAME_VAR(uint32_t, 0x5f3380) != 0) {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f3380);
+GAME_FN(0x463a40, THISCALL, uint32_t, Label_Destruct, (Obj_463a40 *self)) {
+    self->vtbl = ADDR(Label_Vtable);
+    GAME_VAR(int32_t, ADDR(Label_Users)) = GAME_VAR(int32_t, ADDR(Label_Users)) - 1;
+    if (GAME_VAR(int32_t, ADDR(Label_Users)) == 0 && Label_Pictures != 0) {
+        uint32_t obj = Label_Pictures;
         uint32_t vtbl = *(uint32_t *)obj;
         CALL_THIS(*(uint32_t *)(vtbl + 0x34), obj, 1);
-        GAME_VAR(uint32_t, 0x5f3380) = 0;
+        Label_Pictures = 0;
     }
-    CALL(sub_4a9db0, (uint32_t *)((uint8_t *)self + 0x10));
-    return CALL(sub_45cfe0, (uint32_t *)self);
+    CALL(Surface_Destruct, (uint32_t *)((uint8_t *)self + 0x10));
+    return CALL(ScreenObject_Destruct, (uint32_t *)self);
 }

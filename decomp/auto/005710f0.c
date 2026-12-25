@@ -5,7 +5,7 @@ GAME_FN(0x5710f0, CDECLCALL, uint32_t, Command_PlaceToBanished, (void))
     uint32_t player = PLAYER, i = ARG(1), kind = ARG(2), step = STEP;
     if (step > 1) return step - 1;
     if (step) {
-        uint32_t busy = CALL(List_AnyPredicateTrue_44ba10);
+        uint32_t busy = CALL(DuelField_IsBusy);
         return busy ? busy : END_COMMAND();
     }
     uint8_t *card = PLACE(player, i);

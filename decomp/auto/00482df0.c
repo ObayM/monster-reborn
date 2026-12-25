@@ -29,7 +29,7 @@ static void SVElem_AssignInline_482df0(SVElem *d, SVElem *s) {
 }
 
 /* vector<SharedRef>::insert(pos, n, value) */
-GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos, uint32_t n, SVElem *val)) {
+GAME_FN(0x482df0, THISCALL, void, Vector_InsertKeyRefs, (SVec *self, SVElem *pos, uint32_t n, SVElem *val)) {
     SVElem *end = self->end;
     if (n <= (uint32_t)(((int32_t)((char *)self->cap - (char *)end)) >> 4)) {
         if (n <= (uint32_t)(((int32_t)((char *)end - (char *)pos)) >> 4)) {
@@ -37,7 +37,7 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos
                 SVElem *d = end;
                 SVElem *s;
                 for (s = end - n; s != end; s++) {
-                    CALL(ShRef_CopyConstruct, d, s);
+                    CALL(SharedRef_CopyKey, d, s);
                     d++;
                 }
                 end = self->end;
@@ -64,13 +64,13 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos
             SVElem *d;
             int32_t cnt;
             for (q = pos; q != end; q++) {
-                CALL(ShRef_CopyConstruct, p, q);
+                CALL(SharedRef_CopyKey, p, q);
                 p++;
             }
             d = self->end;
             cnt = (int32_t)n - (((int32_t)((char *)d - (char *)pos)) >> 4);
             for (; cnt != 0; cnt--) {
-                CALL(ShRef_CopyConstruct, d, val);
+                CALL(SharedRef_CopyKey, d, val);
                 d++;
             }
             end = self->end;
@@ -99,16 +99,16 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos
         mem = (SVElem *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
         d = mem;
         for (s = self->begin; s != pos; s++) {
-            CALL(ShRef_CopyConstruct, d, s);
+            CALL(SharedRef_CopyKey, d, s);
             d++;
         }
         for (cnt = n; cnt != 0; cnt--) {
-            CALL(ShRef_CopyConstruct, d, val);
+            CALL(SharedRef_CopyKey, d, val);
             d++;
         }
         e = self->end;
         for (s = pos; s != e; s++) {
-            CALL(ShRef_CopyConstruct, d, s);
+            CALL(SharedRef_CopyKey, d, s);
             d++;
         }
         e = self->end;

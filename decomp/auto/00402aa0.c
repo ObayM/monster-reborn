@@ -11,7 +11,7 @@ typedef struct {
 } StdString;
 _Static_assert(offsetof(StdString, text) == 4 && offsetof(StdString, capacity) == 0xc, "StdString");
 
-GAME_FN(0x402aa0, THISCALL, void, String_Copy, (StdString *self, uint32_t size)) {
+GAME_FN(0x402aa0, THISCALL, void, String_Grow, (StdString *self, uint32_t size)) {
     uint32_t capacity = size | 0x1f;
     if (capacity > 0xfffffffd)
         capacity = size;

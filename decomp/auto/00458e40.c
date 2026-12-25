@@ -9,7 +9,7 @@ GAME_FN(0x458e40, THISCALL, uint32_t, Ending_Init, (uint8_t *self)) {
 
     base = *(uint32_t *)(self + 0xc);
     *(uint32_t *)(self + 0x9c) = (uint32_t)(uintptr_t)self;
-    CALL(sub_5664f0, (uint8_t *)(uintptr_t)(base + 0x410));
+    CALL(KeyBindings_IgnoreUntilUpdate, (uint8_t *)(uintptr_t)(base + 0x410));
 
     base = *(uint32_t *)(self + 0xc);
     obj = base + 0x248;
@@ -17,7 +17,7 @@ GAME_FN(0x458e40, THISCALL, uint32_t, Ending_Init, (uint8_t *self)) {
     CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x18), (uint8_t *)(uintptr_t)obj);
 
     edi = self + 0x10;
-    CALL(sub_413db0, edi, STR(0x5ebe44, "ending/ending.txt"));
+    CALL(ImageList_LoadGameFile, edi, STR(0x5ebe44, "ending/ending.txt"));
 
     obj = *(uint32_t *)(edi + 0x50);
     vtbl = *(uint32_t *)(uintptr_t)obj;

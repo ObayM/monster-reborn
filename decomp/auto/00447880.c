@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* tears down the object's subobjects and releases the two reference-counted buffers */
-GAME_FN(0x447880, THISCALL, void, sub_447880, (uint8_t *self)) {
-    CALL(sub_547880, (void *)(self + 0x8fc));
-    CALL(sub_4a6680, (void *)(self + 0x6e8));
-    CALL(sub_566300, (void *)(self + 0x11c));
+GAME_FN(0x447880, THISCALL, void, InputBox_Destruct, (uint8_t *self)) {
+    CALL(Pad_Destruct, (void *)(self + 0x8fc));
+    CALL(DirectKeyboard_Destruct, (void *)(self + 0x6e8));
+    CALL(KeyBindings_Destruct, (void *)(self + 0x11c));
 
     *(uint32_t *)(self + 0x40) = 0x5da90c;
-    CALL(StrPair_Destroy, (void *)(self + 0xc0));
-    CALL(sub_4a9db0, (void *)(self + 0x40));
+    CALL(Font_Destruct, (void *)(self + 0xc0));
+    CALL(Surface_Destruct, (void *)(self + 0x40));
 
     {
         uint32_t value = *(uint32_t *)(self + 0x34);

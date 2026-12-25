@@ -9,7 +9,7 @@ GAME_FN(0x5bc3c0, CDECLCALL, uint32_t, Duel_Finish, (void)) {
     uint32_t st = (uint32_t)Duel_TurnStep >> 8;
     if (st == 0) {
         if (((Player_BanishedCount & 0x200) != 0) ||
-            ((GAME_VAR(uint32_t, 0xa56ab0) & 0x200) != 0)) {
+            ((Player1_BanishedCount & 0x200) != 0)) {
             uint32_t ecx = GAME_VAR(uint32_t, ADDR(Duel_Seats));
             uint32_t idx = ecx & 1;
             uint32_t e;
@@ -20,7 +20,7 @@ GAME_FN(0x5bc3c0, CDECLCALL, uint32_t, Duel_Finish, (void)) {
             CALL(Event_Post, e ? 0x8005u : 0x0005u, 0, 0, 0);
         }
         if (((Player_BanishedCount & 0x400) != 0) ||
-            ((GAME_VAR(uint32_t, 0xa56ab0) & 0x400) != 0)) {
+            ((Player1_BanishedCount & 0x400) != 0)) {
             uint32_t ecx = GAME_VAR(uint32_t, ADDR(Duel_Seats));
             uint32_t idx = ecx & 1;
             uint32_t e;

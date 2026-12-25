@@ -1,14 +1,11 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x584c80, CDECLCALL, uint32_t, Run_DestroyAllMonsters, (uint8_t *p1)) {
-    uint32_t ret;
+/* wipes every monster from the field, both players' five places at once */
+GAME_FN(0x584c80, CDECLCALL, uint32_t, Run_DestroyAllMonsters, (Effect *effect))
+{
+    if (effect->negated || Ask_RunStep != 0x80)
+        return (uint32_t)(uintptr_t)effect & 0xffff0000u;
 
-    if ((p1[4] & 0x04) != 0)
-        return ((uint32_t)(uintptr_t)p1) & 0xFFFF0000u;
-
-    if (Ask_RunStep != 0x80)
-        return ((uint32_t)(uintptr_t)p1) & 0xFFFF0000u;
-
-    ret = CALL(Field_DestroyBy, p1, 0x1f001f);
-    return (ret & 0xFFFF0000u) | 0x7f;
+    uint32_t result = CALL(Field_DestroyBy, effect, 0x1f001f);
+    return (result & 0xffff0000u) | 0x7fu;
 }

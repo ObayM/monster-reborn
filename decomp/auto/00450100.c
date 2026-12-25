@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws stage-dependent effects and updates target slots keyed by a counter at +0x10 */
-GAME_FN(0x450100, THISCALL, void, sub_450100, (uint8_t *self, void *target)) {
+GAME_FN(0x450100, THISCALL, void, SpSummonEffect_Draw, (uint8_t *self, void *target)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *slot_arg = (uint32_t *)(frame + 0x18); /* reuses caller's argument slot as scratch */
     uint32_t *slot_0c  = (uint32_t *)(frame + 0x0c);
@@ -13,13 +13,13 @@ GAME_FN(0x450100, THISCALL, void, sub_450100, (uint8_t *self, void *target)) {
         CALL_THIS(*(uint32_t *)((uint8_t *)vt + 0x38), (void *)(self + 0x108),
                   (void *)slot_10, (void *)slot_0c);
         int32_t f10b = *(int32_t *)(self + 0x10);
-        int32_t tbl = *(int32_t *)(uintptr_t)(0xa52ee8u + (((uint32_t)f10b - 0xc0u) & 0x1ffu) * 4u);
+        int32_t tbl = *(int32_t *)(uintptr_t)(ADDR(Math_Cosines) + (((uint32_t)f10b - 0xc0u) & 0x1ffu) * 4u);
         uint32_t width = 0x100u - (uint32_t)(tbl >> 13);
         int32_t half10 = (int32_t)(*slot_10) / 2;
         int32_t half0c = (int32_t)(*slot_0c) / 2;
         uint32_t x = *(uint32_t *)(self + 0x14) - (uint32_t)half10;
         uint32_t y = *(uint32_t *)(self + 0x18) - (uint32_t)half0c;
-        CALL(sub_54e890, (uint32_t)(uintptr_t)target,
+        CALL(Wipe_JitterRows, (uint32_t)(uintptr_t)target,
                    (uint32_t)(uintptr_t)(self + 0x108), x, y, width, 0u, 0xffu, 0u);
     }
 
@@ -55,7 +55,7 @@ GAME_FN(0x450100, THISCALL, void, sub_450100, (uint8_t *self, void *target)) {
                   (void *)slot_10, (void *)slot_0c);
 
         int32_t f10_3 = *(int32_t *)(self + 0x10);
-        int32_t tbl2 = *(int32_t *)(uintptr_t)(0xa52ee8u + (((uint32_t)f10_3 - 0x60u) & 0x1ffu) * 4u);
+        int32_t tbl2 = *(int32_t *)(uintptr_t)(ADDR(Math_Cosines) + (((uint32_t)f10_3 - 0x60u) & 0x1ffu) * 4u);
         int32_t alpha = tbl2 >> 8;
         if (alpha > 0xff) alpha = 0xff;
 

@@ -9,7 +9,7 @@ typedef struct Vec16 {
 _Static_assert(offsetof(Vec16, begin) == 4 && offsetof(Vec16, end) == 8 && offsetof(Vec16, cap) == 0xc, "Vec16");
 
 /* inserts a 16-byte element into a vector-like array at pos, growing the backing buffer if full; returns the inserted slot */
-GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t *pos, void *val)) {
+GAME_FN(0x478ae0, THISCALL, uint32_t, Vector_InsertPanelRef, (Vec16 *self, uint8_t *pos, void *val)) {
     uint8_t *end = self->end;
     uint8_t *cap = self->cap;
     uint8_t *begin = self->begin;
@@ -19,16 +19,16 @@ GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t
     if ((uint32_t)freecnt >= 1) {
         int32_t after = ((int32_t)end - (int32_t)pos) >> 4;
         if ((uint32_t)after >= 1) {
-            CALL_THIS(AT_sub_479300, self, end - 0x10, end, end);
+            CALL_THIS(AT_Vector_CopyPanelRefs, self, end - 0x10, end, end);
             end = self->end;
-            CALL(sub_4794a0, pos, end - 0x10, end);
-            CALL(sub_5444c0, pos, pos + 0x10, val);
+            CALL(Vector_AssignRefsBackward, pos, end - 0x10, end);
+            CALL(SharedRef_FillRange, pos, pos + 0x10, val);
         } else {
-            CALL_THIS(AT_sub_479300, self, pos, end, pos + 0x10);
+            CALL_THIS(AT_Vector_CopyPanelRefs, self, pos, end, pos + 0x10);
             end = self->end;
-            CALL_THIS(AT_Array_ApplyStride16, self, end, (uint32_t)(1 - (((int32_t)end - (int32_t)pos) >> 4)), val);
+            CALL_THIS(AT_Vector_FillPanelRefs, self, end, (uint32_t)(1 - (((int32_t)end - (int32_t)pos) >> 4)), val);
             end = self->end;
-            CALL(sub_5444c0, pos, end, val);
+            CALL(SharedRef_FillRange, pos, end, val);
         }
         self->end = self->end + 0x10;
         return (uint32_t)index * 0x10 + (uint32_t)self->begin;
@@ -64,17 +64,17 @@ GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t
         dst = newbuf;
         it = self->begin;
         while (it != pos) {
-            CALL(List_InsertNode_479640, dst, it);
+            CALL(SharedRef_CopyPanel, dst, it);
             it += 0x10;
             dst += 0x10;
         }
-        CALL(List_InsertNode_479640, dst, val);
+        CALL(SharedRef_CopyPanel, dst, val);
         dst += 0x10;
-        CALL_THIS(AT_sub_479300, self, pos, self->end, dst);
-        CALL_THIS(AT_Array_DestroyRange, self, self->begin, self->end);
+        CALL_THIS(AT_Vector_CopyPanelRefs, self, pos, self->end, dst);
+        CALL_THIS(AT_Vector_DestroyRefs, self, self->begin, self->end);
         CALL(Mem_Free, self->begin);
         self->cap = newbuf + ((uint32_t)newcap << 4);
-        oldsize = (int32_t)CALL(sub_544320, self);
+        oldsize = (int32_t)CALL(Vector_CountRefs, self);
         self->begin = newbuf;
         self->end = newbuf + ((uint32_t)(oldsize + 1) << 4);
         return (uint32_t)index * 0x10 + (uint32_t)newbuf;

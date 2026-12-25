@@ -6,7 +6,7 @@ static uint32_t VecCount_459e20(uint8_t *v) {
     return (uint32_t)((int32_t)(FIELD(uint32_t, v, 8) - FIELD(uint32_t, v, 4)) >> 2);
 }
 
-GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other)) {
+GAME_FN(0x459e20, THISCALL, uint32_t, TextStyle_Assign, (uint8_t *self, uint8_t *other)) {
     uint8_t *esi, *edi;
     uint32_t a, b, eax;
 
@@ -27,23 +27,23 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
         b = VecCount_459e20(esi);
         if (a > b) {
             a = CALL(Vector_Size, edi);
-            b = CALL(PtrArray_GetCount, esi);
+            b = CALL(Vector_Capacity, esi);
             if (a > b) {
-                CALL_THIS(AT_sub_45c9d0, esi, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
+                CALL_THIS(AT_Vector8_DestroyNothing, esi, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
                 CALL(Mem_Free, FIELD(uint32_t, esi, 4));
                 int32_t n = (int32_t)CALL(Vector_Size, edi);
                 if (n < 0) n = 0;
                 eax = CALL(Mem_Alloc, (uint32_t)n << 2);
                 FIELD(uint32_t, esi, 4) = eax;
-                eax = CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), eax);
+                eax = CALL_THIS(AT_Vector_CopyDwordsTo, esi, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), eax);
                 FIELD(uint32_t, esi, 8) = eax;
                 FIELD(uint32_t, esi, 0xc) = eax;
             } else {
                 uint32_t mid = FIELD(uint32_t, edi, 4);
                 eax = CALL(Vector_Size, esi);
                 mid = mid + eax * 4;
-                CALL(CopyDwords, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
-                CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, mid, FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 8));
+                CALL(Vector_CopyDwords, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
+                CALL_THIS(AT_Vector_CopyDwordsTo, esi, mid, FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 8));
                 eax = CALL(Vector_Size, edi);
                 FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + eax * 4;
             }
@@ -68,15 +68,15 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
         b = CALL(Vector_Size, esi);
         if (a > b) {
             a = CALL(Vector_Size, edi);
-            b = CALL(PtrArray_GetCount, esi);
+            b = CALL(Vector_Capacity, esi);
             if (a > b) {
-                CALL_THIS(AT_sub_45c9d0, esi, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
+                CALL_THIS(AT_Vector8_DestroyNothing, esi, FIELD(uint32_t, esi, 4), FIELD(uint32_t, esi, 8));
                 CALL(Mem_Free, FIELD(uint32_t, esi, 4));
                 int32_t n = (int32_t)CALL(Vector_Size, edi);
                 if (n < 0) n = 0;
                 eax = CALL(Mem_Alloc, (uint32_t)n << 2);
                 FIELD(uint32_t, esi, 4) = eax;
-                eax = CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), eax);
+                eax = CALL_THIS(AT_Vector_CopyDwordsTo, esi, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), eax);
                 FIELD(uint32_t, esi, 8) = eax;
                 FIELD(uint32_t, esi, 0xc) = eax;
                 goto after_vec2;
@@ -84,17 +84,17 @@ GAME_FN(0x459e20, THISCALL, uint32_t, sub_459e20, (uint8_t *self, uint8_t *other
             uint32_t mid = FIELD(uint32_t, edi, 4);
             eax = CALL(Vector_Size, esi);
             mid = mid + eax * 4;
-            CALL(CopyDwords, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
-            CALL_THIS(AT_DwordRangeCopy_44eeb0, esi, mid, FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 8));
+            CALL(Vector_CopyDwords, FIELD(uint32_t, edi, 4), mid, FIELD(uint32_t, esi, 4));
+            CALL_THIS(AT_Vector_CopyDwordsTo, esi, mid, FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 8));
         } else {
-            eax = CALL(CopyDwords, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 4));
-            CALL_THIS(AT_sub_45c9d0, esi, eax, FIELD(uint32_t, esi, 8));
+            eax = CALL(Vector_CopyDwords, FIELD(uint32_t, edi, 4), FIELD(uint32_t, edi, 8), FIELD(uint32_t, esi, 4));
+            CALL_THIS(AT_Vector8_DestroyNothing, esi, eax, FIELD(uint32_t, esi, 8));
         }
         eax = CALL(Vector_Size, edi);
         FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + eax * 4;
     }
 after_vec2:
-    CALL(Vector32_Assign, self + 0x48, other + 0x48);
+    CALL(Vector_AssignDwords, self + 0x48, other + 0x48);
     FIELD(uint8_t, self, 0x58) = FIELD(uint8_t, other, 0x58);
     FIELD(uint8_t, self, 0x59) = FIELD(uint8_t, other, 0x59);
     FIELD(uint8_t, self, 0x5a) = FIELD(uint8_t, other, 0x5a);

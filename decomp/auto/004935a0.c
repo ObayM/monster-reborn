@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* seek the underlying file to the stored position, then sync the cached position */
-GAME_FN(0x4935a0, THISCALL, int32_t, Stream_SyncPosition, (uint8_t *self)) {
+GAME_FN(0x4935a0, THISCALL, int32_t, Mp3File_Rewind, (uint8_t *self)) {
     if (*(uint8_t *)(self - 0x38) == 0)
         return -1;
     WIN32(SetFilePointer,

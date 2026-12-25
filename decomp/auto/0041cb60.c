@@ -11,8 +11,8 @@ _Static_assert(offsetof(Obj41cb60, vtbl) == 0 && offsetof(Obj41cb60, field_4) ==
                offsetof(Obj41cb60, field_8) == 8 && offsetof(Obj41cb60, field_c) == 0xc, "Obj41cb60");
 
 /* Tears down a shared-reference object and resets its vtable to the base destructor */
-GAME_FN(0x41cb60, THISCALL, void, Obj_Destructor_41cb60, (Obj41cb60 *self)) {
-    self->vtbl = 0x5daa58;
+GAME_FN(0x41cb60, THISCALL, void, SharedRef_DestructMouse, (Obj41cb60 *self)) {
+    self->vtbl = ADDR(SharedRef_MouseVtable);
     if (self->field_8 != 0) {
         if (self->field_8 == self) {
             if (self->field_4 != 0) {
@@ -31,5 +31,5 @@ GAME_FN(0x41cb60, THISCALL, void, Obj_Destructor_41cb60, (Obj41cb60 *self)) {
         self->field_8 = 0;
     }
     self->field_4 = 0;
-    self->vtbl = 0x5da448;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

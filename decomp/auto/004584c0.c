@@ -4,11 +4,11 @@
 #define SPLIT(n) FIELD(int, FIELD(uint32_t, self, 0x2c), (n) * 4)
 
 /* draws a card being picked out of the row: it spins and drifts to its place, a shimmering strip unfolds under it, then a seal stamps on top */
-GAME_FN(0x4584c0, THISCALL, void, DrawReveal_4584c0, (uint8_t *self, uint32_t dst))
+GAME_FN(0x4584c0, THISCALL, void, BoardEffect_Draw, (uint8_t *self, uint32_t dst))
 {
     SELF(0x10) += 4;
     if (SELF(0x10) < 0) return;
-    int len = CALL(GetValue_458480, self);
+    int len = CALL(BoardEffect_GetEndTime, self);
     int x = SELF(0x1c), y = SELF(0x20);
     if (self[0x18]) {
         int t = SELF(0x10);

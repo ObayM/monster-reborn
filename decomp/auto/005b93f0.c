@@ -11,9 +11,9 @@ GAME_FN(0x5b93f0, CDECLCALL, uint32_t, Event_Receive, (uint32_t a, uint32_t b, u
     buf[0] = (uint16_t)a;
     flags |= 0x80;
 
-    GAME_VAR(uint16_t, 0xa5828e) = (uint16_t)b;
-    GAME_VAR(uint16_t, 0xa58290) = (uint16_t)c;
-    GAME_VAR(uint16_t, 0xa58292) = (uint16_t)d;
+    Net_EventArg1 = (uint16_t)b;
+    Net_EventArg2 = (uint16_t)c;
+    Net_EventArg3 = (uint16_t)d;
     Pending_Questions = flags;
 
     buf[1] = (uint16_t)b;

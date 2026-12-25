@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blends two packed 24-bit color values and writes the 24-bit result into this */
-GAME_FN(0x4f86a0, THISCALL, uint32_t, Blend24_4f86a0, (uint32_t *self, const uint32_t *other)) {
+GAME_FN(0x4f86a0, THISCALL, uint32_t, Pixel24_AddSat, (uint32_t *self, const uint32_t *other)) {
     uint32_t a = self[0] & 0xffffff;
     uint32_t b = other[0] & 0xffffff;
     uint32_t t = (((b ^ a) & 0xfefefe) + (b & a) * 2) >> 8;

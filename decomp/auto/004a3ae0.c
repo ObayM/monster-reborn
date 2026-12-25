@@ -54,12 +54,12 @@ _Static_assert(offsetof(DstSurface, a8c) == 0x8c && offsetof(DstSurface, a90) ==
                offsetof(DstSurface, a9c) == 0x9c && offsetof(DstSurface, aa0) == 0xa0 &&
                offsetof(DstSurface, aa4) == 0xa4 && offsetof(DstSurface, aa8) == 0xa8, "DstSurface.4");
 
-GAME_FN(0x4a3ae0, THISCALL, uint32_t, Surface_BlitRGB,
+GAME_FN(0x4a3ae0, THISCALL, uint32_t, Canvas_DrawKeepAlpha,
         (DstSurface *self, SrcHolder *arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5))
 {
     SrcSurface *surf = arg0->surface;
-    if (CALL(Rect_AdjustSource, self, arg0, arg1, arg2, arg3, arg4, arg5) != 0)
+    if (CALL(Canvas_ClipBlit, self, arg0, arg1, arg2, arg3, arg4, arg5) != 0)
         return 0;
 
     uint32_t srcStride = (uint32_t)surf->stride;

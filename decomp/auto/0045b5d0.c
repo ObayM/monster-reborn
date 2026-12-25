@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<uint32_t>::operator= (begin at 0x4, end at 0x8, capacity end at 0xc) */
-GAME_FN(0x45b5d0, THISCALL, uint32_t, Vector32_Assign, (uint32_t *self, uint32_t *other)) {
+GAME_FN(0x45b5d0, THISCALL, uint32_t, Vector_AssignDwords, (uint32_t *self, uint32_t *other)) {
     uint32_t *ob, *oe, *tb, *p, *q, *mid;
     uint32_t osz, tsz;
     if (self == other) return (uint32_t)self;

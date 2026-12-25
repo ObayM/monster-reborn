@@ -19,7 +19,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
     uint32_t p16 = P << 4;
     uint32_t w1 = Read16_5a31a0(ADDR(Battle_Fighters) + p16);
     uint32_t u13 = (g0 >> 1) & 1u;
-    uint32_t ptr2 = 0xa57854u - p16;
+    uint32_t ptr2 = ADDR(Fighter1_Flags) - p16;
     uint32_t w2 = Read16_5a31a0(ptr2);
     uint32_t group1 = (w1 >> 1) & 7u;
     uint32_t group2 = (w2 >> 1) & 7u;
@@ -62,7 +62,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
         uint32_t w1b = Read16_5a31a0(ADDR(Battle_Fighters) + p16);
         if (w1b & 0x10u) {
             uint32_t payload = ((((u13 << 9) | (w1b & 0x2eu) | (P & 1u) | 0x1c0u) << 8) | (w1b >> 8));
-            uint32_t c1 = Read16_5a31a0(0xa57846u + p16);
+            uint32_t c1 = Read16_5a31a0(ADDR(Fighter_Card) + p16);
             uint32_t r1 = CALL(Card_Kind, c1);
             uint32_t i8;
             uint32_t resolved = 0;
@@ -156,12 +156,12 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
         g = Battle_State;
         arg2 = (g >> 11) & 7u;
         if (CALL(Place_HasMark, u13, arg2, 0x199u) != 0 && b17 != 0u) {
-            uint32_t c1 = Read16_5a31a0(0xa57846u + p16);
+            uint32_t c1 = Read16_5a31a0(ADDR(Fighter_Card) + p16);
             uint32_t g2 = Battle_State;
             uint32_t a3 = (g2 >> 8) & 7u;
             CALL(Event_ShowEffect, P, c1, a3);
 
-            uint32_t c1b = Read16_5a31a0(0xa57846u + p16);
+            uint32_t c1b = Read16_5a31a0(ADDR(Fighter_Card) + p16);
             uint32_t g3 = Battle_State;
             uint32_t a2b = (g3 >> 11) & 7u;
             CALL(Place_Destroy, u13, a2b, 1u, c1b);
@@ -170,19 +170,19 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
         CALL(Trigger_Release);
     } else {
         if (b1 != 0u) {
-            uint32_t c1 = Read16_5a31a0(0xa57846u + p16);
+            uint32_t c1 = Read16_5a31a0(ADDR(Fighter_Card) + p16);
             uint32_t r = CALL(Card_IsProhibited, c1, w1 >> 8);
             if (r == 0) {
-                uint32_t c1a = Read16_5a31a0(0xa57846u + p16);
+                uint32_t c1a = Read16_5a31a0(ADDR(Fighter_Card) + p16);
                 uint32_t id = CALL(Card_Kind, c1a) & 0xffffu;
                 if (id >= 0x4e6u && id <= 0x4e8u && b17 != 0u) {
                     uint32_t g = Battle_State;
-                    uint32_t c1b = Read16_5a31a0(0xa57846u + p16);
+                    uint32_t c1b = Read16_5a31a0(ADDR(Fighter_Card) + p16);
                     uint32_t a3 = (g >> 8) & 7u;
                     CALL(Event_ShowEffect, P, c1b, a3);
 
                     uint32_t g2 = Battle_State;
-                    uint32_t c1c = Read16_5a31a0(0xa57846u + p16);
+                    uint32_t c1c = Read16_5a31a0(ADDR(Fighter_Card) + p16);
                     uint32_t ev3 = (((g2 >> 11) & 7u) << 8) | u13;
                     CALL(Event_AddLink, P, c1c, ev3, 0xbu);
                 }
@@ -204,7 +204,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                     }
                 } else if (id == 0x52fu) {
                     if (b17 != 0u) {
-                        uint32_t c1check = Read16_5a31a0(0xa57846u + p16);
+                        uint32_t c1check = Read16_5a31a0(ADDR(Fighter_Card) + p16);
                         if (CALL(Card_IsMonster, c1check) != 0) {
                             uint32_t hi = Read8_5a31a0(0xa57845u + p16);
                             uint32_t lowcl = ((u13 << 4) | 0xbu) & 0xffu;
@@ -246,10 +246,10 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
             }
 
             uint32_t w1cur = Read16_5a31a0(ADDR(Battle_Fighters) + p16);
-            uint32_t c1cur = Read16_5a31a0(0xa57846u + p16);
+            uint32_t c1cur = Read16_5a31a0(ADDR(Fighter_Card) + p16);
             uint32_t r2 = CALL(Card_IsProhibited, c1cur, w1cur >> 8);
             if (r2 == 0) {
-                uint32_t c1a = Read16_5a31a0(0xa57846u + p16);
+                uint32_t c1a = Read16_5a31a0(ADDR(Fighter_Card) + p16);
                 uint32_t id = CALL(Card_Kind, c1a) & 0xffffu;
 
                 if (id == 0x53cu) {
@@ -275,7 +275,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                 } else if (id == 0x2f9u) {
                     if (b16 != 0u) {
                         uint32_t g = Battle_State;
-                        uint32_t c1z = Read16_5a31a0(0xa57846u + p16);
+                        uint32_t c1z = Read16_5a31a0(ADDR(Fighter_Card) + p16);
                         uint32_t ev3 = (((g >> 8) & 7u) << 8) | (P & 0xffu);
                         CALL(Event_AddLink, P, c1z, ev3, 3u);
                     }

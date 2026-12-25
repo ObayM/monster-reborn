@@ -29,7 +29,7 @@ static void sub_4a85b0_init_4a85b0(uint8_t *s, uint32_t bytes, uint32_t count, u
     }
 }
 
-GAME_FN(0x4a85b0, THISCALL, void, sub_4a85b0, (uint8_t *self, uint32_t n)) {
+GAME_FN(0x4a85b0, THISCALL, void, RectList_Reserve, (uint8_t *self, uint32_t n)) {
     uint32_t cnt = n + 1;
     sub_4a85b0_init_4a85b0(self + 4, cnt << 4, cnt, 0x10);
     sub_4a85b0_init_4a85b0(self + 0x1c, cnt * 4, cnt, 4);

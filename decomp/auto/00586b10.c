@@ -1,10 +1,8 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x586b10, CDECLCALL, uint32_t, Run_ReverseTrap, (uint32_t param)) {
-    uint32_t eax = param;
-    if ((*(uint8_t *)(param + 4) & 4) == 0) {
-        eax = CALL(Duel_ChangeFlag, 0x14, 1);
-    }
-    eax &= 0xffff0000u;
-    return eax;
+/* The Reverse Trap card: it sets duel flag 0x14 unless the effect was negated. */
+GAME_FN(0x586b10, CDECLCALL, uint32_t, Run_ReverseTrap, (Effect *effect)) {
+    if (effect->negated)
+        return (uint32_t)(uintptr_t)effect & 0xffff0000;
+    return CALL(Duel_ChangeFlag, 0x14, 1) & 0xffff0000;
 }

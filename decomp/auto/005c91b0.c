@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* strcpy: copies a NUL-terminated string, byte-by-byte until src is 4-aligned then word-at-a-time */
-GAME_FN(0x5c91b0, CDECLCALL, void *, strcpy_5c91b0, (uint8_t *dst, const uint8_t *src)) {
+GAME_FN(0x5c91b0, CDECLCALL, void *, Crt_StrCopy, (uint8_t *dst, const uint8_t *src)) {
     uint8_t *d = dst;
 
     while (((uint32_t)src & 3) != 0) {

@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* per-frame update: syncs timing values, processes the active state and sub-objects, then polls timers */
-GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
+GAME_FN(0x462860, THISCALL, uint32_t, SortPanel_Update, (uint8_t *self)) {
     uint32_t outA = 0, outB = 0;
-    CALL(sub_4618f0, self, &outA, &outB);
+    CALL(Panel_GetPosition, self, &outA, &outB);
 
     FIELD(uint32_t, self, 0xa4) = outB;
     uint32_t stateDiff = FIELD(uint32_t, self, 0xc4);
@@ -11,7 +11,7 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = outA;
 
     if (stateDiff == 0) {
-        uint32_t ctx = GAME_VAR(uint32_t, 0x5f2fb8) + 0x410u;
+        uint32_t ctx = Game_Instance + 0x410u;
         uint32_t r = CALL(Keys_IsPressed, (void *)(uintptr_t)ctx, 0x14);
         uint32_t cond = ((uint8_t)r != 0);
 
@@ -34,7 +34,7 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
                     FIELD(uint32_t, self, 0xc4) = 5;
                     uint32_t arg2 = FIELD(uint32_t, self, 0xb4);
                     uint32_t arg1 = FIELD(uint32_t, self, 0xb0);
-                    CALL(sub_47fcb0, (void *)(uintptr_t)Pointer_Object, arg1, arg2);
+                    CALL(PointerGlide_Start, (void *)(uintptr_t)Pointer_Object, arg1, arg2);
                 }
             }
             CALL(Sound_Play, 0x10000002u, 0);
@@ -42,13 +42,13 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
 
         uint32_t type = FIELD(uint32_t, self, 0xbc);
         int32_t i = 0;
-        if (GAME_VAR(int32_t, 0x5db790 + type * 4u) > 0) {
+        if (GAME_VAR(int32_t, ADDR(SortPanel_ButtonCounts) + type * 4u) > 0) {
             for (;;) {
                 uint32_t idx = (type * 7u + (uint32_t)i) * 8u;
                 uint8_t *obj = (uint8_t *)((uintptr_t)self + 0xf0u + (uint32_t)i * 0xc8u);
 
                 uint32_t y = GAME_VAR(uint32_t, 0x5db724 + idx);
-                uint32_t x = GAME_VAR(uint32_t, 0x5db720 + idx);
+                uint32_t x = GAME_VAR(uint32_t, ADDR(SortPanel_ButtonPositions) + idx);
                 uint32_t arg2 = y + FIELD(uint32_t, self, 0xa4);
                 uint32_t arg1 = x + FIELD(uint32_t, self, 0xa0);
 
@@ -62,12 +62,12 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
 
                 type = FIELD(uint32_t, self, 0xbc);
                 i++;
-                if (!(i < GAME_VAR(int32_t, 0x5db790 + type * 4u))) break;
+                if (!(i < GAME_VAR(int32_t, ADDR(SortPanel_ButtonCounts) + type * 4u))) break;
             }
         }
 
         uint32_t type2 = FIELD(uint32_t, self, 0xbc);
-        int32_t count2 = GAME_VAR(int32_t, 0x5db790 + type2 * 4u);
+        int32_t count2 = GAME_VAR(int32_t, ADDR(SortPanel_ButtonCounts) + type2 * 4u);
         if (count2 > 0) {
             int32_t j = 0;
             for (;;) {
@@ -77,7 +77,7 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
                     FIELD(uint32_t, self, 0xc4) = 3;
                     uint32_t arg2 = FIELD(uint32_t, self, 0xb4);
                     uint32_t arg1 = FIELD(uint32_t, self, 0xb0);
-                    CALL(sub_47fcb0, (void *)(uintptr_t)Pointer_Object, arg1, arg2);
+                    CALL(PointerGlide_Start, (void *)(uintptr_t)Pointer_Object, arg1, arg2);
                     CALL(Sound_Play, 0x10000001u, 0);
                     break;
                 }
@@ -90,27 +90,27 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
     uint32_t g = Keys_Object;
     uint32_t r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 2);
     if ((uint8_t)r != 0) {
-        CALL(sub_461610, self);
+        CALL(Panel_PointAtNextButton, self);
     } else {
         g = Keys_Object;
         r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 4);
         if ((uint8_t)r != 0) {
-            CALL(sub_461610, self);
+            CALL(Panel_PointAtNextButton, self);
         }
     }
 
     g = Keys_Object;
     r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 1);
     if ((uint8_t)r != 0) {
-        CALL(sub_461780, self);
+        CALL(Panel_PointAtPrevButton, self);
     } else {
         g = Keys_Object;
         r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 3);
         if ((uint8_t)r != 0) {
-            CALL(sub_461780, self);
+            CALL(Panel_PointAtPrevButton, self);
         }
     }
 
-    CALL(sub_461ab0, self);
-    return CALL(sub_466d80, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3390));
+    CALL(Panel_Update, self);
+    return CALL(DeckTable_ApplySort, (void *)(uintptr_t)DeckTable_Current);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs an object: installs vtables, constructs subobjects, and initializes state fields */
-GAME_FN(0x54bc70, THISCALL, void *, BigObj_Ctor, (uint8_t *self)) {
+GAME_FN(0x54bc70, THISCALL, void *, Movie_Construct, (uint8_t *self)) {
     uint8_t local_byte;
     uint8_t flag;
     uint8_t global_byte;
@@ -13,20 +13,20 @@ GAME_FN(0x54bc70, THISCALL, void *, BigObj_Ctor, (uint8_t *self)) {
     uint32_t value;
 
     FIELD(uint32_t, self, 0x00) = 0x005dcc20;
-    CALL(Object_Init_5490a0, (void *)(self + 0x04));
-    CALL(sub_4a9cc0, (void *)(self + 0x14));
-    CALL(sub_4a9cc0, (void *)(self + 0x94));
-    CALL(OwnerHolder_Ctor, (void *)(self + 0x114));
-    CALL(sub_540e20, (void *)(self + 0x130));
+    CALL(UnderHook_Construct, (void *)(self + 0x04));
+    CALL(Surface_Construct, (void *)(self + 0x14));
+    CALL(Surface_Construct, (void *)(self + 0x94));
+    CALL(CanvasRef_Construct, (void *)(self + 0x114));
+    CALL(GameFile_Construct, (void *)(self + 0x130));
 
     local_byte = ORIG_STACK(uint8_t, 0x0f);
     FIELD(uint8_t, self, 0x160) = local_byte;
-    CALL(RefHolder_Release, (void *)(self + 0x160), 0);
+    CALL(WideString_Tidy, (void *)(self + 0x160), 0);
 
     FIELD(uint8_t, self, 0x1c4) = 0;
     FIELD(uint32_t, self, 0x1c8) = 0;
-    FIELD(uint32_t, self, 0x00) = 0x005dcbb8;
-    FIELD(uint32_t, self, 0x04) = 0x005dcba4;
+    FIELD(uint32_t, self, 0x00) = ADDR(Movie_Vtable);
+    FIELD(uint32_t, self, 0x04) = ADDR(Movie_HookVtable);
     FIELD(uint32_t, self, 0x1a8) = 0;
     FIELD(uint32_t, self, 0x1ac) = 0;
     FIELD(uint32_t, self, 0x1b0) = 0;
@@ -52,12 +52,12 @@ GAME_FN(0x54bc70, THISCALL, void *, BigObj_Ctor, (uint8_t *self)) {
     if (alloc == 0) {
         res = 0;
     } else {
-        res = CALL(ComHolder_Construct, (void *)alloc);
+        res = CALL(MovieStream_Construct, (void *)alloc);
     }
     FIELD(uint32_t, self, 0x1c8) = res;
     FIELD(uint8_t, self, 0x1c4) = 1;
 
-    global_byte = GAME_VAR(uint8_t, 0x00a52e90);
+    global_byte = Movie_HasDirectShow;
     FIELD(uint8_t, self, 0x179) = global_byte;
 
     obj = FIELD(uint32_t, self, 0x1c8);

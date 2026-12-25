@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector-of-16-byte-elements erase(first, last): moves tail elements down, destroys the rest, updates end pointer; returns first */
-GAME_FN(0x477ea0, THISCALL, uint32_t, Vec16_Erase, (uint32_t self, uint32_t first, uint32_t last)) {
+GAME_FN(0x477ea0, THISCALL, uint32_t, Vector_EraseRefs, (uint32_t self, uint32_t first, uint32_t last)) {
     uint32_t end = FIELD(uint32_t, self, 8);
     uint32_t dst = first;
     uint32_t src = last;

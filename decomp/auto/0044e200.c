@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor: clears fields, builds the subobjects at +0x40 and +0x11c, sets 800x600 and appends one zero dword to the vector at +0x34 */
-GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
+GAME_FN(0x44e200, THISCALL, uint8_t *, TextInput_Construct, (uint8_t *self)) {
     uint8_t unk;
     uint8_t *esi;
     uint32_t fill;
@@ -27,7 +27,7 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
     FIELD(uint32_t, esi, 0x0c) = 0;
 
     CALL(TextSprite_Init, self + 0x40);
-    CALL(sub_479b70, self + 0x11c);
+    CALL(TextKeys_Construct, self + 0x11c);
 
     FIELD(uint32_t, self, 0x00) = 0;
     FIELD(uint32_t, self, 0x10) = 0xffffff;
@@ -48,10 +48,10 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
         uint32_t *p;
         uint32_t count;
 
-        CALL(DwordRangeCopy_44eeb0, insert, vlast, insert + 1);
+        CALL(Vector_CopyDwordsTo, insert, vlast, insert + 1);
         cur = FIELD(uint32_t *, esi, 0x08);
         count = 1u - (uint32_t)((int32_t)((uint32_t)cur - (uint32_t)insert) >> 2);
-        CALL(FillDwords_44eee0, cur, count, &fill);
+        CALL(Vector_FillDwords, cur, count, &fill);
         endp = FIELD(uint32_t *, esi, 0x08);
         for (p = insert; p != endp; p++)
             *p = fill;
@@ -84,15 +84,15 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
         newbuf = (uint32_t *)CALL(Mem_Alloc, amt);
 
         vf = FIELD(uint32_t *, esi, 0x04);
-        ptr = (uint32_t *)CALL(DwordRangeCopy_44eeb0, vf, insert, newbuf);
-        CALL(FillDwords_44eee0, ptr, 1, &fill);
+        ptr = (uint32_t *)CALL(Vector_CopyDwordsTo, vf, insert, newbuf);
+        CALL(Vector_FillDwords, ptr, 1, &fill);
 
         vl = FIELD(uint32_t *, esi, 0x08);
-        CALL(DwordRangeCopy_44eeb0, insert, vl, ptr + 1);
+        CALL(Vector_CopyDwordsTo, insert, vl, ptr + 1);
 
         vf = FIELD(uint32_t *, esi, 0x04);
         vl = FIELD(uint32_t *, esi, 0x08);
-        CALL(sub_45c9d0, vf, vl);
+        CALL(Vector8_DestroyNothing, vf, vl);
 
         vf = FIELD(uint32_t *, esi, 0x04);
         CALL(Mem_Free, vf);

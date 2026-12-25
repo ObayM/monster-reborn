@@ -9,13 +9,13 @@ static void Write32_498700(uint32_t addr, uint32_t value) {
 }
 
 /* Copies a rectangular region from one surface to another, skipping a key color. */
-GAME_FN(0x498700, THISCALL, uint32_t, sub_498700,
+GAME_FN(0x498700, THISCALL, uint32_t, Canvas_DrawKeyed,
         (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3,
          uint32_t a4, uint32_t a5, uint32_t a6)) {
     uint32_t v1 = FIELD(uint32_t, (uint8_t *)(uintptr_t)a1, 8);
     uint32_t ret;
 
-    ret = CALL(Rect_AdjustSource, self, a1, a2, a3, a4, a5, a6);
+    ret = CALL(Canvas_ClipBlit, self, a1, a2, a3, a4, a5, a6);
     if (ret != 0) {
         return 0;
     }

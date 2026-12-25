@@ -15,14 +15,14 @@ static uint32_t blend_pixel_49b0c0(uint32_t u, uint32_t d)
 }
 
 /* renders a masked/blended source surface onto this surface */
-GAME_FN(0x49b0c0, THISCALL, uint32_t, sub_49b0c0,
+GAME_FN(0x49b0c0, THISCALL, uint32_t, Canvas_FlipSubKeyed,
         (uint8_t *self, uint8_t *param2, uint32_t param3, uint32_t param4,
          uint32_t param5, uint32_t param6, uint32_t param7))
 {
     uint8_t *srcDesc = (uint8_t *)(uint32_t)FIELD(uint32_t, param2, 0x08);
     uint32_t r;
 
-    r = CALL(Rect_UpdateClipped, self, param2, param3, param4, param5, param6, param7);
+    r = CALL(Canvas_ClipFlipBlit, self, param2, param3, param4, param5, param6, param7);
     if (r != 0) {
         return 0;
     }

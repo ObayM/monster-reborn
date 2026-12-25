@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adjusts the object pointer, stores the argument, and forwards it to a COM-style interface method if present */
-GAME_FN(0x490d20, THISCALL, uint32_t, sub_490d20, (uint8_t *self, uint32_t value)) {
+GAME_FN(0x490d20, THISCALL, uint32_t, Music_SetVolume, (uint8_t *self, uint32_t value)) {
     uint8_t *self_bytes = (uint8_t *)self;
     uint32_t adjusted = (uint32_t)self - *(uint32_t *)(self_bytes - 4);
     uint8_t *base = (uint8_t *)adjusted;

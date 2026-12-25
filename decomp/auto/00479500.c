@@ -10,11 +10,11 @@ struct ListNode {
 };
 _Static_assert(offsetof(ListNode, f4) == 4 && offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
 
-GAME_FN(0x479500, CDECLCALL, ListNode *, ListNode_Link_479500, (ListNode *node, ListNode *owner)) {
+GAME_FN(0x479500, CDECLCALL, ListNode *, SharedRef_CopyArray, (ListNode *node, ListNode *owner)) {
     if (node == NULL) {
         return node;
     }
-    node->vtbl = (void *)0x5db830;
+    node->vtbl = (void *)ADDR(SharedRef_ArrayVtable);
     if (owner->next != NULL) {
         node->next = owner;
         node->prev = owner->prev;

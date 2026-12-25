@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<8-byte element>::insert(pos, n, const T& val): fill-insert of n copies */
-GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t n, char *val)) {
+GAME_FN(0x45bdf0, THISCALL, void, Vector_InsertOwned, (char *self, char *pos, uint32_t n, char *val)) {
     char *end = FIELD(char *, self, 8);
     if ((uint32_t)((FIELD(int32_t, self, 0xc) - (int32_t)end) >> 3) < n) {
         char *begin = FIELD(char *, self, 4);
@@ -19,14 +19,14 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
         nb = (char *)CALL(Mem_Alloc, alloc * 8);
         d = nb;
         for (s = FIELD(char *, self, 4); s != pos; s += 8) {
-            CALL(sub_479430, d, s);
+            CALL(AutoPtr_MoveConstruct, d, s);
             d += 8;
         }
         {
             char *f = d;
             uint32_t c;
             for (c = n; c != 0; c--) {
-                CALL(sub_479430, f, val);
+                CALL(AutoPtr_MoveConstruct, f, val);
                 f += 8;
             }
         }
@@ -34,14 +34,14 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
             char *t = d + n * 8;
             char *e = FIELD(char *, self, 8);
             for (s = pos; s != e; s += 8) {
-                CALL(sub_479430, t, s);
+                CALL(AutoPtr_MoveConstruct, t, s);
                 t += 8;
             }
         }
         {
             char *e = FIELD(char *, self, 8);
             for (s = FIELD(char *, self, 4); s != e; s += 8)
-                CALL(sub_494810, s);
+                CALL(ThreadTable_FreeSlot, s);
         }
         CALL(Mem_Free, FIELD(char *, self, 4));
         FIELD(char *, self, 0xc) = nb + total * 8;
@@ -63,18 +63,18 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
         int32_t cnt;
         char *e;
         for (s = pos; s != end; s += 8) {
-            CALL(sub_479430, d, s);
+            CALL(AutoPtr_MoveConstruct, d, s);
             d += 8;
         }
         e = FIELD(char *, self, 8);
         cnt = (int32_t)n - (((int32_t)e - (int32_t)pos) >> 3);
         for (; cnt != 0; cnt--) {
-            CALL(sub_479430, e, val);
+            CALL(AutoPtr_MoveConstruct, e, val);
             e += 8;
         }
         e = FIELD(char *, self, 8);
         for (s = pos; s != e; s += 8)
-            CALL(ResourceRef_Transfer, s, val);
+            CALL(AutoPtr_TakeBytes, s, val);
     } else {
         uint32_t n8;
         char *e, *s, *d, *lim;
@@ -82,7 +82,7 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
         n8 = n * 8;
         d = end;
         for (s = end - n8; s != end; s += 8) {
-            CALL(sub_479430, d, s);
+            CALL(AutoPtr_MoveConstruct, d, s);
             d += 8;
         }
         e = FIELD(char *, self, 8);
@@ -91,7 +91,7 @@ GAME_FN(0x45bdf0, THISCALL, void, Vec8_InsertN, (char *self, char *pos, uint32_t
             do {
                 s -= 8;
                 e -= 8;
-                CALL(ResourceRef_Transfer, e, s);
+                CALL(AutoPtr_TakeBytes, e, s);
             } while (s != pos);
         }
         lim = pos + n8;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets state fields; releases the owned object, or frees the library and calls the virtual cleanup */
-GAME_FN(0x546820, THISCALL, uint32_t, sub_546820, (uint32_t *self)) {
+GAME_FN(0x546820, THISCALL, uint32_t, Picture_Release, (uint32_t *self)) {
     uint32_t *obj = (uint32_t *)self[4];
     self[2] = 0;
     self[1] = 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes timing fields +0x2c/+0x30 from queried values and the second argument */
-GAME_FN(0x488140, THISCALL, uint32_t, sub_488140, (uint8_t *self, uint32_t a1, uint32_t a2)) {
+GAME_FN(0x488140, THISCALL, uint32_t, Dialog_FitSize, (uint8_t *self, uint32_t a1, uint32_t a2)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint8_t *sub = self + 0x5c;
     uint32_t A;

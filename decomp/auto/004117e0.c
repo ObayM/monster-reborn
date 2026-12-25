@@ -6,12 +6,12 @@ GAME_FN(0x4117e0, THISCALL, void, FPS_Draw, (uint8_t *self, uint32_t param_2)) {
 
     uint32_t enabled = CALL(Keys_IsPressed, Keys_Object, 0x15);
     if ((uint8_t)enabled != 0) {
-        GAME_VAR(uint8_t, 0x5f2fbe) = (GAME_VAR(uint8_t, 0x5f2fbe) == 0);
+        FPS_IsShown = (FPS_IsShown == 0);
     }
 
-    if (GAME_VAR(uint8_t, 0x5f2fbe) != 0) {
-        uint32_t fps1 = CALL(First_545720, FIELD(uint32_t, self, 0x5c));
-        uint32_t fps2 = CALL(sub_5458c0, FIELD(uint32_t, self, 0x5c));
+    if (FPS_IsShown != 0) {
+        uint32_t fps1 = CALL(Pace_GetRate, FIELD(uint32_t, self, 0x5c));
+        uint32_t fps2 = CALL(Pace_EstimateFps, FIELD(uint32_t, self, 0x5c));
         int32_t shown = ((int32_t)fps2 < (int32_t)fps1) ? (int32_t)fps2 : (int32_t)fps1;
 
         WIN32_CDECL(wsprintfA,
@@ -20,7 +20,7 @@ GAME_FN(0x4117e0, THISCALL, void, FPS_Draw, (uint8_t *self, uint32_t param_2)) {
                    (uint32_t)shown,
                    fps1);
 
-        CALL(Str_Format, (uint32_t)(self + 0x10), (uint32_t)text);
+        CALL(String_Format, (uint32_t)(self + 0x10), (uint32_t)text);
 
         CALL(Font_DrawText, self + 0x10, param_2, 0, 0);
     }

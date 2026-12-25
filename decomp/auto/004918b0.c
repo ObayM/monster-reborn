@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes the converted output size of an audio block through the ACM stream */
-GAME_FN(0x4918b0, THISCALL, uint32_t, Acm_CalcStreamOutputSize, (uint8_t *self, uint32_t size)) {
+GAME_FN(0x4918b0, THISCALL, uint32_t, AcmReader_SecondsToBytes, (uint8_t *self, uint32_t size)) {
     uint32_t out;
     self -= FIELD(uint32_t, self, -4);
     uint32_t stream = FIELD(uint32_t, self, -0x24);

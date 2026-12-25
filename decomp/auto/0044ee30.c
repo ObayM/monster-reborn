@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
-/* refcounted string: shrink/unshare buffer to current length, then mark buffer as locked (refcount byte 0xff) */
-GAME_FN(0x44ee30, THISCALL, void, sub_44ee30, (uint32_t self)) {
+/* Unshares the text and marks it as not to be shared. */
+GAME_FN(0x44ee30, THISCALL, void, String_Freeze, (uint32_t self)) {
     uint8_t *p = FIELD(uint8_t *, self, 4);
     if (p != NULL && p[-1] != 0 && p[-1] != 0xff) {
         uint32_t len = FIELD(uint32_t, self, 8);
         if (len > 0xfffffffdu) {
-            CALL(Xlen_5c1ad6);
+            CALL(String_ThrowLengthError);
         }
         p = FIELD(uint8_t *, self, 4);
         if (p != NULL && p[-1] != 0 && p[-1] != 0xff) {
@@ -16,14 +16,14 @@ GAME_FN(0x44ee30, THISCALL, void, sub_44ee30, (uint32_t self)) {
                 FIELD(uint32_t, self, 8) = 0;
                 FIELD(uint32_t, self, 0xc) = 0;
             } else {
-                CALL(String_Copy, self, len);
+                CALL(String_Grow, self, len);
             }
         } else if (len == 0) {
             if (p != NULL) {
-                CALL(sub_402960, self, 0);
+                CALL(String_SetLength, self, 0);
             }
         } else if (FIELD(uint32_t, self, 0xc) < len) {
-            CALL(String_Copy, self, len);
+            CALL(String_Grow, self, len);
         }
     }
     p = FIELD(uint8_t *, self, 4);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates one entry of a 6-slot table and dispatches its draw through one of two paths */
-GAME_FN(0x4531c0, THISCALL, uint32_t, sub_4531c0, (uint8_t *self, uint32_t ctx)) {
+GAME_FN(0x4531c0, THISCALL, uint32_t, DisableEffect_Draw, (uint8_t *self, uint32_t ctx)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *slot10 = (uint32_t *)(frame + 0x10);
     uint32_t *slot14 = (uint32_t *)(frame + 0x14);
@@ -46,7 +46,7 @@ GAME_FN(0x4531c0, THISCALL, uint32_t, sub_4531c0, (uint8_t *self, uint32_t ctx))
         int32_t out14 = (int32_t)*slot14;
         uint32_t x = low - (uint32_t)(out14 / 2);
         uint32_t y = high - (uint32_t)(out18 / 2);
-        return CALL(sub_422540, ctx, objB, x, y, 0x5a, 0x10000);
+        return CALL(Sprite_DrawTurned, ctx, objB, x, y, 0x5a, 0x10000);
     } else {
         int32_t out14 = (int32_t)*slot14;
         int32_t out18 = (int32_t)*slot18;

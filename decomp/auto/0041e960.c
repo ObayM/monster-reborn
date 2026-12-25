@@ -10,9 +10,9 @@ struct ListNode {
 };
 _Static_assert(offsetof(ListNode, obj) == 4 && offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
 
-GAME_FN(0x41e960, THISCALL, ListNode *, ListNode_Init_41e960, (ListNode *self, uint32_t obj, uint32_t shared)) {
+GAME_FN(0x41e960, THISCALL, ListNode *, SharedRef_InitCardView, (ListNode *self, uint32_t obj, uint32_t shared)) {
     self->obj = obj;
-    self->vtbl = 0x5da440;
+    self->vtbl = ADDR(SharedRef_CardViewVtable);
     if ((uint8_t)shared != 0) {
         self->prev = self;
         self->next = self;

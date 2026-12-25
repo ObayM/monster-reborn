@@ -22,7 +22,7 @@ static uint32_t length_48a150(const char *s)
 
 static void tidy_48a150(Str_48a150 *s, uint32_t freeing)
 {
-    CALL(RefString_Release, s, freeing);
+    CALL(String_Tidy, s, freeing);
 }
 
 static void text_48a150(Str_48a150 *s, uint8_t alloc, const char *text)
@@ -63,27 +63,27 @@ static int key_48a150(uint8_t *self, uint32_t slot)
 
 static void keep_48a150(uint8_t *self, uint32_t dst)
 {
-    uint32_t copy = CALL(sub_411750, APP + 0x38c, 1);
+    uint32_t copy = CALL(Stage_GetLayer, APP + 0x38c, 1);
     DRAW_PART(copy, dst, 0, 0, 0, 0);
 }
 
 static void fade_48a150(uint8_t *self, uint32_t speed)
 {
-    CALL(sub_55d4f0, APP + 0x38c, speed, 0x10, 0, 0x100);
+    CALL(Transition_Start, APP + 0x38c, speed, 0x10, 0, 0x100);
 }
 
 static uint32_t idle_48a150(void)
 {
     uint32_t a = FIELD(uint32_t, Keys_Object, 0x9f8);
-    uint32_t b = FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33e0), 0x30);
+    uint32_t b = FIELD(uint32_t, Mouse_Object, 0x30);
     return a < b ? a : b;
 }
 
 static int saved_48a150(uint32_t which)
 {
     Str_48a150 name;
-    Str_48a150 *made = (Str_48a150 *)CALL(MegeFileName_Build, &name);
-    int found = CALL(Deck_ModeDispatch, which, made->ptr ? made->ptr : (char *)0x5da40c);
+    Str_48a150 *made = (Str_48a150 *)CALL(Deck_GetCpuFileName, &name);
+    int found = CALL(Duel_SetUp, which, made->ptr ? made->ptr : (char *)0x5da40c);
     tidy_48a150(&name, 1);
     return found;
 }
@@ -107,37 +107,37 @@ static void drop_48a150(uint8_t *link)
  * set up in place */
 static uint8_t *window_48a150(uint8_t *w, uint8_t *a1, uint8_t first, uint8_t *a2, uint8_t *a3)
 {
-    uint32_t input = GAME_VAR(uint32_t, 0x5f33e0);
-    CALL(sub_461480, w);
-    CALL(sub_41c1e0, w + 0xf0);
-    CALL(sub_41ae80, w + 0x154);
+    uint32_t input = Mouse_Object;
+    CALL(Panel_Construct, w);
+    CALL(ScrollBar_ConstructBase, w + 0xf0);
+    CALL(Layout_Construct, w + 0x154);
     FIELD(uint32_t, w, 0xf0) = 0x5db010;
-    CALL(sub_4a9cc0, w + 0x1e0);
+    CALL(Surface_Construct, w + 0x1e0);
     FIELD(uint32_t, w, 0x264) = 0;
     FIELD(int, w, 0x268) = -1;
     if (a1) {
-        CALL(sub_486050, w + 0x274, a1);
+        CALL(Vector_ConstructWithAlloc, w + 0x274, a1);
     } else {
         FIELD(uint32_t, w, 0x278) = 0;
         w[0x274] = first;
         FIELD(uint32_t, w, 0x27c) = 0;
         FIELD(uint32_t, w, 0x280) = 0;
     }
-    CALL(sub_486050, w + 0x288, a2);
-    CALL(sub_486050, w + 0x298, a3);
-    CALL(sub_44e200, w + 0x2a8);
-    CALL(sub_44c710, w + 0xdc4);
-    CALL(ListNode_Init_448c20, w + 0xdd4, 0, 0);
-    CALL(ListNode_Init_448c20, w + 0xde4, 0, 0);
-    CALL(sub_447960, w + 0xdf4);
-    CALL(sub_447960, w + 0xebc);
-    CALL(RefWrapper_Ctor, w + 0xf84);
-    CALL(RefWrapper_Ctor, w + 0xf98);
-    CALL(ListNode_Init_448e30, w + 0xfb4, 0, 0);
-    CALL(ListNode_Init_448ee0, w + 0xfc4, 0, 0);
-    CALL(SharedRefNode_Init, w + 0xfd4, 0, 0);
+    CALL(Vector_ConstructWithAlloc, w + 0x288, a2);
+    CALL(Vector_ConstructWithAlloc, w + 0x298, a3);
+    CALL(TextInput_Construct, w + 0x2a8);
+    CALL(Vector_Construct, w + 0xdc4);
+    CALL(SharedRef_ConstructTextStyle, w + 0xdd4, 0, 0);
+    CALL(SharedRef_ConstructTextStyle, w + 0xde4, 0, 0);
+    CALL(Button_Construct, w + 0xdf4);
+    CALL(Button_Construct, w + 0xebc);
+    CALL(TextStyle_ConstructHolder, w + 0xf84);
+    CALL(TextStyle_ConstructHolder, w + 0xf98);
+    CALL(SharedRef_ConstructQuestionWindow, w + 0xfb4, 0, 0);
+    CALL(SharedRef_ConstructNoticeWindow, w + 0xfc4, 0, 0);
+    CALL(SharedRef_ConstructPanel, w + 0xfd4, 0, 0);
     FIELD(uint32_t, w, 0xfe8) = 0;
-    FIELD(uint32_t, w, 0) = 0x5dafbc;
+    FIELD(uint32_t, w, 0) = ADDR(ListScreen_Vtable);
     FIELD(uint32_t, w, 0x9c) = input;
     FIELD(uint32_t, w, 0x284) = 0;
     FIELD(uint32_t, w, 0xfe4) = 1;
@@ -152,18 +152,18 @@ static uint32_t message_48a150(uint32_t id, uint8_t alloc)
     Arg_48a150 text;
     uint32_t words = CALL(Dialog_Text, id);
     CALL(String_Construct, &text, words, &alloc);
-    uint32_t input = CALL(sub_41c370);
-    return CALL(sub_474680, mem, input, WORDS(text), 0x190, 0x12c);
+    uint32_t input = CALL(Mouse_Get);
+    return CALL(WarningWindow_Construct, mem, input, WORDS(text), 0x190, 0x12c);
 }
 
 static void dialogs_48a150(uint32_t dst)
 {
-    CALL(Objects_DispatchByMask, 1);
-    CALL(ObjList_DispatchMasked, dst, 1);
+    CALL(ScreenObject_UpdateAll, 1);
+    CALL(ScreenObject_DrawAll, dst, 1);
 }
 
 /* runs the title screen for one frame: intro, the menu and its slide-ins, the options, and the dialogs it opens */
-GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
+GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t dst))
 {
     int timer = TIMER += 4;
     switch (STATE) {
@@ -173,16 +173,16 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             int step = TIMER / 4;
             uint8_t *app = APP;
             uint32_t odd = step % 2 == 1;
-            uint32_t pic = CALL(sub_417f40, self + 0x24, 3);
-            CALL(sub_4248a0, dst, app + 0x38c, pic, step / 2 * 16, odd);
+            uint32_t pic = CALL(ImageList_Get, self + 0x24, 3);
+            CALL(Transition_DrawProgress, dst, app + 0x38c, pic, step / 2 * 16, odd);
         } else {
-            uint32_t pic = CALL(sub_417f40, self + 0x24, 3);
+            uint32_t pic = CALL(ImageList_Get, self + 0x24, 3);
             DRAW_PART(dst, pic, 0, 0, 0, 0);
             if (pressed_48a150(self, 6) || key_48a150(self, 0x2c)) {
                 keep_48a150(self, dst);
                 fade_48a150(self, 0x20);
-                GAME_VAR(uint32_t, 0x5f2fcc) = 0;
-                GAME_VAR(uint32_t, 0x5f2fc8) = 7;
+                BustUpScreen_Kind = 0;
+                BustUpScreen_NextScene = 7;
                 saved_48a150(0);
                 goto_48a150(self, 6);
             } else if (pressed_48a150(self, 0)) {
@@ -201,27 +201,27 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
     case 1:
         if (timer == 8) sound_48a150(0x20000001);
         if (TIMER < 0x100) {
-            CALL(sub_489170, self, dst, TIMER);
+            CALL(TitleScreen_DrawMenuSlide, self, dst, TIMER);
         } else {
-            CALL(sub_489170, self, dst, 0x100);
+            CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
             int at = FIELD(int, FIELD(uint8_t *, self, 0x2c), 0x3c);
             int slide = TIMER * 4 - 0x400;
-            uint32_t pic = CALL(sub_417f40, self + 0x24, 7);
+            uint32_t pic = CALL(ImageList_Get, self + 0x24, 7);
             CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, at / 1000, at % 1000, slide, 0, 0, 0);
             if (TIMER == 0x13c) {
                 CALL_THIS(VIRTUAL(self + 0x24, 0xc), self + 0x24, 5);
-                GAME_VAR(uint32_t, 0x5f2fb4) = 0;
+                Game_FrameCount = 0;
                 enter_48a150(self, 2, 0);
-                CALL(sub_488d10, self, 2, 0);
+                CALL(TitleScreen_MoveCursorToItem, self, 2, 0);
             }
         }
         break;
 
     case 2:
-        CALL(sub_4888f0, self);
-        CALL(sub_488f50, self);
-        CALL(sub_489170, self, dst, 0x100);
-        CALL(sub_489490, self, dst, CHOICE, 0x100);
+        CALL(TitleScreen_HitTestSubMenu, self);
+        CALL(TitleScreen_HandleArrowKeys, self);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
+        CALL(TitleScreen_DrawSubMenu, self, dst, CHOICE, 0x100);
         if (idle_48a150() > 0x1c2 && TIMER >= 0x708) {
             TIMER -= 0x4b0;
             if (!saved_48a150(7)) {
@@ -241,10 +241,10 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         break;
 
     case 3:
-        CALL(sub_4888f0, self);
-        CALL(sub_488f50, self);
-        CALL(sub_489170, self, dst, 0x100);
-        CALL(sub_489490, self, dst, CHOICE, 0x100);
+        CALL(TitleScreen_HitTestSubMenu, self);
+        CALL(TitleScreen_HandleArrowKeys, self);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
+        CALL(TitleScreen_DrawSubMenu, self, dst, CHOICE, 0x100);
         if (pressed_48a150(self, 0x14) || key_48a150(self, 0x28)) {
             sound_48a150(0x10000002);
             enter_48a150(self, 5, 2);
@@ -256,23 +256,23 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             if (GAME_VAR(uint8_t, 0xa54db3) + high * 2 != GAME_VAR(uint8_t, 0xa54db2) + high * 2) {
                 uint32_t file[5];
                 Arg_48a150 name;
-                CALL(Object_Ctor_54d420, file);
+                CALL(Mutex_Construct, file);
                 text_48a150(&name.s, ORIG_STACK(uint8_t, 0x13), (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"));
-                CALL(sub_54d580, file, WORDS(name));
-                CALL(sub_4834a0);
+                CALL(Mutex_CreateAndWait, file, WORDS(name));
+                CALL(Save_Reload);
                 GAME_VAR(uint8_t, 0xa54db2) = GAME_VAR(uint8_t, 0xa54db3);
                 CALL_CDECL(0x5be090);
                 CALL_THIS(0x54d660, file);
-                CALL(sub_54d450, file);
+                CALL(Mutex_Destruct, file);
             }
         }
         break;
 
     case 4:
-        CALL(sub_4888f0, self);
-        CALL(sub_488f50, self);
-        CALL(sub_489170, self, dst, 0x100);
-        CALL(sub_489490, self, dst, CHOICE, 0x100);
+        CALL(TitleScreen_HitTestSubMenu, self);
+        CALL(TitleScreen_HandleArrowKeys, self);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
+        CALL(TitleScreen_DrawSubMenu, self, dst, CHOICE, 0x100);
         if (pressed_48a150(self, 0x14) || key_48a150(self, 0x28)) {
             sound_48a150(0x10000002);
             enter_48a150(self, 6, 3);
@@ -285,29 +285,29 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
 
     case 5:
     case 6: {
-        CALL(sub_489170, self, dst, 0x100);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
         uint32_t after = AFTER;
         int in = (after == 3 ? TIMER : 0x20 - TIMER) * 8;
         int which = STATE == 6 || after == 4 ? -3 : -1;
-        CALL(sub_489490, self, dst, which, 0x100 - in);
-        CALL(sub_489490, self, dst, -2, in);
+        CALL(TitleScreen_DrawSubMenu, self, dst, which, 0x100 - in);
+        CALL(TitleScreen_DrawSubMenu, self, dst, -2, in);
         if (TIMER == 0x20) {
             uint32_t to = AFTER;
             enter_48a150(self, to, 0);
-            CALL(sub_488d10, self, to, 0);
+            CALL(TitleScreen_MoveCursorToItem, self, to, 0);
         }
         break;
     }
 
     case 7: {
-        CALL(sub_489170, self, dst, 0x100);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
         int in = (AFTER == 8 ? TIMER : 0x20 - TIMER) * 8;
-        CALL(sub_489490, self, dst, -1, 0x100 - in);
-        CALL(sub_489d50, self, dst, -1, in);
+        CALL(TitleScreen_DrawSubMenu, self, dst, -1, 0x100 - in);
+        CALL(TitleScreen_DrawOptions, self, dst, -1, in);
         if (TIMER == 0x20) {
             uint32_t to = AFTER;
             enter_48a150(self, to, 0);
-            CALL(sub_488d10, self, to, to == 8 ? 9 : 3);
+            CALL(TitleScreen_MoveCursorToItem, self, to, to == 8 ? 9 : 3);
         }
         break;
     }
@@ -316,15 +316,15 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         uint8_t *slider = self + 0x13c;
         uint8_t moved = 0;
         if (timer == 4) {
-            CALL(sub_4834a0);
-            FIELD(uint32_t, self, 0x190) = GAME_VAR(uint16_t, 0xa53cc6) >> 4;
+            CALL(Save_Reload);
+            FIELD(uint32_t, self, 0x190) = Save_Volume >> 4;
         }
         uint32_t before = CALL_THIS(VIRTUAL(slider, 0x2c), slider);
         CALL_THIS(VIRTUAL(slider, 0x34), slider);
-        CHOICE = CALL(sub_488bc0, self);
-        CALL(sub_488f50, self);
-        CALL(sub_489170, self, dst, 0x100);
-        CALL(sub_489d50, self, dst, CHOICE, 0x100);
+        CHOICE = CALL(TitleScreen_HitTestOptions, self);
+        CALL(TitleScreen_HandleArrowKeys, self);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
+        CALL(TitleScreen_DrawOptions, self, dst, CHOICE, 0x100);
         CALL_THIS(VIRTUAL(slider, 0x14), slider, dst);
         if (pressed_48a150(self, 0x14) || key_48a150(self, 0x28)) {
             sound_48a150(0x10000002);
@@ -340,56 +340,56 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             case 1:
                 if (slider[0x3c]) FIELD(int, slider, 0x54) += FIELD(int, slider, 0x54) < FIELD(int, slider, 0x5c);
                 break;
-            case 2: CALL(sub_4108c0, APP, 0); break;
+            case 2: CALL(Game_ApplyDisplayMode, APP, 0); break;
             case 3:
-            case 4: CALL(sub_4108c0, APP, 0x10); break;
-            case 5: CALL(sub_4108c0, APP, 0x18); break;
-            case 6: CALL(sub_4108c0, APP, 0x20); break;
+            case 4: CALL(Game_ApplyDisplayMode, APP, 0x10); break;
+            case 5: CALL(Game_ApplyDisplayMode, APP, 0x18); break;
+            case 6: CALL(Game_ApplyDisplayMode, APP, 0x20); break;
             case 7:
             case 8: GAME_VAR(uint8_t, 0xa54db4) = choice == 7; break;
-            case 9: GAME_VAR(uint8_t, 0xa54dae) = !GAME_VAR(uint8_t, 0xa54dae); break;
+            case 9: Save_UseForbiddenList = !Save_UseForbiddenList; break;
             }
         }
         if (CALL_THIS(VIRTUAL(slider, 0x2c), slider) != before) {
-            if (!GAME_VAR(uint16_t, 0xa53cc6)) {
-                GAME_VAR(uint16_t, 0xa53cc6) = 1;
-                CALL_THIS(AT_sub_4109b0, APP);
-                CALL(sub_5c0390, 0);
+            if (!Save_Volume) {
+                Save_Volume = 1;
+                CALL_THIS(AT_Audio_InitFiles, APP);
+                CALL(Audio_SetVolumeStep, 0);
                 CALL(Duel_CanViewAll, 0x80000100);
                 sound_48a150(0x20000001);
             }
             uint32_t volume = CALL_THIS(VIRTUAL(slider, 0x2c), slider);
-            CALL(sub_5c0390, volume);
+            CALL(Audio_SetVolumeStep, volume);
         }
         if (moved) {
             uint32_t file[5];
             Arg_48a150 name;
-            GAME_VAR(uint16_t, 0xa53cc6) = CALL_THIS(VIRTUAL(slider, 0x2c), slider) << 4;
-            GAME_VAR(uint16_t, 0xa53cc8) = GAME_VAR(uint16_t, 0x5eb610);
-            CALL(Object_Ctor_54d420, file);
+            Save_Volume = CALL_THIS(VIRTUAL(slider, 0x2c), slider) << 4;
+            GAME_VAR(uint16_t, 0xa53cc8) = GAME_VAR(uint16_t, ADDR(Config_DisplayMode));
+            CALL(Mutex_Construct, file);
             text_48a150(&name.s, moved, (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"));
-            CALL(sub_54d580, file, WORDS(name));
+            CALL(Mutex_CreateAndWait, file, WORDS(name));
             CALL_CDECL(0x5be090);
             CALL_THIS(0x54d660, file);
-            if (!GAME_VAR(uint16_t, 0xa53cc6)) CALL(sub_5c0310);
+            if (!Save_Volume) CALL(Audio_Shutdown);
             text_48a150(&name.s, moved, (const char *)STR(0x5eb6dc, "deck.ydc"));
-            uint32_t config = CALL(sub_447870);
-            if (CALL(sub_44aa00, config, WORDS(name))) {
+            uint32_t config = CALL(DeckFile_GetCurrent);
+            if (CALL(DeckStore_LoadMyDeck, config, WORDS(name))) {
                 keep_48a150(self, dst);
                 fade_48a150(self, 0x1e);
-                GAME_VAR(uint32_t, 0x5f33b8) = 2;
+                DeckEdit_NextScene = 2;
                 goto_48a150(self, 8);
             } else {
                 enter_48a150(self, 7, 2);
             }
-            CALL(sub_54d450, file);
+            CALL(Mutex_Destruct, file);
         }
         break;
     }
 
     case 9: {
-        CALL(sub_489170, self, dst, 0x100);
-        CALL(sub_489490, self, dst, CHOICE, 0x100);
+        CALL(TitleScreen_DrawMenuSlide, self, dst, 0x100);
+        CALL(TitleScreen_DrawSubMenu, self, dst, CHOICE, 0x100);
         if (TIMER < 0x40) break;
         uint32_t choice = CHOICE;
         switch (choice) {
@@ -399,7 +399,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         case 1:
             keep_48a150(self, dst);
             fade_48a150(self, 0x1e);
-            GAME_VAR(uint32_t, 0x5f33b8) = 2;
+            DeckEdit_NextScene = 2;
             goto_48a150(self, 8);
             break;
         case 2:
@@ -421,11 +421,11 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             keep_48a150(self, dst);
             fade_48a150(self, 0x20);
             if (saved_48a150(which)) {
-                GAME_VAR(uint32_t, 0x5f33b8) = 2;
+                DeckEdit_NextScene = 2;
                 goto_48a150(self, 8);
             } else {
-                GAME_VAR(uint32_t, 0x5f2fcc) = 0;
-                GAME_VAR(uint32_t, 0x5f2fc8) = 7;
+                BustUpScreen_Kind = 0;
+                BustUpScreen_NextScene = 7;
                 goto_48a150(self, 6);
             }
             break;
@@ -443,14 +443,14 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             tidy_48a150(&extra, 0);
             const char *line = (const char *)STR(0x5ebb04, "*.ydr");
             uint32_t n = length_48a150(line);
-            if ((uint8_t)CALL(StrBuf_Reserve, &extra, n, 1)) {
+            if ((uint8_t)CALL(String_Reserve, &extra, n, 1)) {
                 for (uint32_t i = 0; i < n; i++) extra.ptr[i] = line[i];
-                CALL(sub_402960, &extra, n);
+                CALL(String_SetLength, &extra, n);
             }
             CALL(String_Construct, &title, 0x5ebb00, &t_alloc);
-            CALL(Str_CopyCtor, &body, &extra);
-            uint32_t target = CALL(sub_477c20, DIALOG);
-            CALL(OpenMessage_470010, target, 3, WORDS(body), WORDS(title), 0x190, 0x12c);
+            CALL(String_CopyConstruct, &body, &extra);
+            uint32_t target = CALL(SharedRef_GetObject, DIALOG);
+            CALL(ListScreen_Open, target, 3, WORDS(body), WORDS(title), 0x190, 0x12c);
             uint8_t *box = FIELD(uint8_t *, DIALOG, 4);
             FIELD(uint32_t, box, 0xc0) = 0;
             FIELD(uint32_t, box, 0xc4) = 1;
@@ -464,7 +464,7 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
         case 10: {
             uint8_t *app = APP;
             if (!FIELD(uint32_t, app, 0x3a4)) {
-                uint32_t made = CALL(sub_54d760);
+                uint32_t made = CALL(Surface_MakeNew);
                 CALL(SharedRef_Set, app + 0x3a0, made);
                 uint32_t screen = FIELD(uint32_t, app, 0x3a4);
                 CALL_THIS(VIRTUAL(screen, 0x68), screen, 800, 600, 0);
@@ -477,9 +477,9 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             name.s.ptr = 0;
             name.s.len = name.s.res = 0;
             CALL(String_AssignN, &name.s, STR(0x5eb6dc, "deck.ydc"), length_48a150((const char *)STR(0x5eb6dc, "deck.ydc")));
-            uint32_t config = CALL(sub_447870);
-            if (CALL(sub_44aa00, config, WORDS(name))) {
-                GAME_VAR(uint32_t, 0x5f33b8) = 0xb;
+            uint32_t config = CALL(DeckFile_GetCurrent);
+            if (CALL(DeckStore_LoadMyDeck, config, WORDS(name))) {
+                DeckEdit_NextScene = 0xb;
                 goto_48a150(self, 8);
             } else {
                 goto_48a150(self, 0xb);
@@ -496,8 +496,8 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
             Arg_48a150 title, body;
             CALL(String_Construct, &title, 0x5ebb00, &t_alloc);
             CALL(String_Construct, &body, 0x5ec678, &b_alloc);
-            uint32_t target = CALL(sub_477c20, DIALOG);
-            CALL(OpenMessage_470010, target, 5, WORDS(body), WORDS(title), 0x190, 0x12c);
+            uint32_t target = CALL(SharedRef_GetObject, DIALOG);
+            CALL(ListScreen_Open, target, 5, WORDS(body), WORDS(title), 0x190, 0x12c);
             uint8_t *box = FIELD(uint8_t *, DIALOG, 4);
             FIELD(uint32_t, box, 0xc0) = 0;
             FIELD(uint32_t, box, 0xc4) = 1;
@@ -514,10 +514,10 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
                 break;
             }
             Str_48a150 typed, file;
-            uint32_t got = CALL(BuildString_448220, box, &typed);
-            CALL(String_ConcatCStr_404300, &file, got, STR(0x5ebaf8, ".ydr"));
+            uint32_t got = CALL(ListScreen_GetFilePath, box, &typed);
+            CALL(String_ConcatCStr, &file, got, STR(0x5ebaf8, ".ydr"));
             tidy_48a150(&typed, 1);
-            int found = CALL(Deck_ModeDispatch, 4, file.ptr ? file.ptr : (char *)0x5da40c);
+            int found = CALL(Duel_SetUp, 4, file.ptr ? file.ptr : (char *)0x5da40c);
             if (!found) {
                 keep_48a150(self, dst);
                 fade_48a150(self, 0x13);
@@ -542,13 +542,13 @@ GAME_FN(0x48a150, THISCALL, void, sub_48a150, (uint8_t *self, uint32_t dst))
                 break;
             }
             Str_48a150 typed;
-            CALL(BuildString_448220, box, &typed);
-            if (!CALL(StrBuf_BuildAndForward, typed.ptr ? typed.ptr : (char *)0x5da40c)) {
-                GAME_VAR(uint8_t, 0xa54dae) = 0;
+            CALL(ListScreen_GetFilePath, box, &typed);
+            if (!CALL(DeckStore_OpenTrunkIn, typed.ptr ? typed.ptr : (char *)0x5da40c)) {
+                Save_UseForbiddenList = 0;
                 uint32_t screen = whole_screen(APP + 0x3a0);
                 DRAW_PART(screen, dst, 0, 0, 0, 0);
                 fade_48a150(self, 0x20);
-                GAME_VAR(uint32_t, 0x5f33b8) = 0xb;
+                DeckEdit_NextScene = 0xb;
                 goto_48a150(self, 8);
             } else {
                 uint32_t note = message_48a150(0x1029, ORIG_STACK(uint8_t, 0x2d));

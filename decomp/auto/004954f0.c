@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* registers a callback pointer InitOnce_495500 with the game's registration routine */
-GAME_FN(0x4954f0, CDECLCALL, uint32_t, sub_4954f0, (void)) {
-    return CALL(sub_5c387c, AT_InitOnce_495500);
+/* registers a callback pointer Com_DestructLock with the game's registration routine */
+GAME_FN(0x4954f0, CDECLCALL, uint32_t, Com_RegisterLockExit, (void)) {
+    return CALL(Exit_Register, AT_Com_DestructLock);
 }

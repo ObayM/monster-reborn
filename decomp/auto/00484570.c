@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destroys each stored 16-byte object, frees their buffer, clears the container, and releases the shared reference */
-GAME_FN(0x484570, THISCALL, void, Container_Destroy, (uint8_t *self)) {
+GAME_FN(0x484570, THISCALL, void, WarningRef_DestructList, (uint8_t *self)) {
     uint32_t end = FIELD(uint32_t, self, 0x18);
     uint32_t cur = FIELD(uint32_t, self, 0x14);
     while (cur != end) {
@@ -15,7 +15,7 @@ GAME_FN(0x484570, THISCALL, void, Container_Destroy, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x00) = 0x5db058;
+    FIELD(uint32_t, self, 0x00) = ADDR(PanelRef_Vtable);
     uint32_t ref = FIELD(uint32_t, self, 0x08);
     if (ref != 0) {
         if (ref == (uint32_t)self) {
@@ -36,5 +36,5 @@ GAME_FN(0x484570, THISCALL, void, Container_Destroy, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x08) = 0;
     }
     FIELD(uint32_t, self, 0x04) = 0;
-    FIELD(uint32_t, self, 0x00) = 0x5da448;
+    FIELD(uint32_t, self, 0x00) = ADDR(SharedRef_BaseVtable);
 }

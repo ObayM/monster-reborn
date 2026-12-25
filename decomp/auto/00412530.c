@@ -10,7 +10,7 @@ struct SharedRef_412530 {
 };
 _Static_assert(offsetof(SharedRef_412530, obj) == 4 && offsetof(SharedRef_412530, next) == 8 && offsetof(SharedRef_412530, prev) == 0xc, "SharedRef_412530");
 
-GAME_FN(0x412530, THISCALL, void, SharedRef_Release_412530, (SharedRef_412530 *self)) {
+GAME_FN(0x412530, THISCALL, void, SharedRef_ReleaseSceneStack, (SharedRef_412530 *self)) {
     if (self->next == NULL) {
         self->obj = NULL;
         return;
@@ -18,7 +18,7 @@ GAME_FN(0x412530, THISCALL, void, SharedRef_Release_412530, (SharedRef_412530 *s
     if (self->next == self) {
         void *o = self->obj;
         if (o != NULL) {
-            CALL(sub_4118f0, o);
+            CALL(SceneScript_Destruct, o);
             CALL(Mem_Free, o);
             self->prev = NULL;
             self->next = NULL;

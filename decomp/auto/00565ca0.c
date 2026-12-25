@@ -13,5 +13,5 @@ GAME_FN(0x565ca0, THISCALL, uint32_t, TimerSet_FreeSubtree, (void *self, uint32_
             cur = next;
         } while (cur != GAME_VAR(uint32_t *, ADDR(TimerSet_Nil)));
     }
-    return CALL_THIS(AT_sub_5c1ec9, &lockit);
+    return CALL_THIS(AT_CritSec_Leave, &lockit);
 }

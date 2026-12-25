@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 typedef uint32_t *MapNode;
-#define MAPNIL ((MapNode)GAME_VAR(uint32_t, 0x5f3514))
+#define MAPNIL ((MapNode)ComMap_Nil)
 
 static void Map_Lrot(MapNode head, MapNode x) {
     uint32_t lk;
@@ -16,7 +16,7 @@ static void Map_Lrot(MapNode head, MapNode x) {
     else ((MapNode)x[1])[2] = (uint32_t)y;
     y[0] = (uint32_t)x;
     x[1] = (uint32_t)y;
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 }
 
 static void Map_Rrot(MapNode head, MapNode x) {
@@ -32,18 +32,18 @@ static void Map_Rrot(MapNode head, MapNode x) {
     else ((MapNode)x[1])[0] = (uint32_t)y;
     y[2] = (uint32_t)x;
     x[1] = (uint32_t)y;
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 }
 
 /* red-black tree map erase(iterator): unlinks node, rebalances, frees it, returns next iterator via out */
-GAME_FN(0x495920, THISCALL, uint32_t *, Map_Erase_495920, (uint32_t *self, uint32_t *out, uint32_t it)) {
+GAME_FN(0x495920, THISCALL, uint32_t *, ComMap_Erase, (uint32_t *self, uint32_t *out, uint32_t it)) {
     uint32_t lk0, lk1;
     MapNode z = (MapNode)it;
     MapNode head = (MapNode)self[1];
     MapNode x, y = 0;
     int both = 0;
 
-    CALL(MapIter_Inc_496460, &it);
+    CALL(ComMap_NextNode, &it);
     CALL(CritSec_Enter, &lk0);
 
     if ((MapNode)z[0] == MAPNIL) {
@@ -54,7 +54,7 @@ GAME_FN(0x495920, THISCALL, uint32_t *, Map_Erase_495920, (uint32_t *self, uint3
         y = (MapNode)z[2];
         CALL(CritSec_Enter, &lk1);
         while ((MapNode)y[0] != MAPNIL) y = (MapNode)y[0];
-        CALL_THIS(AT_sub_5c1ec9, &lk1);
+        CALL_THIS(AT_CritSec_Leave, &lk1);
         x = (MapNode)y[2];
         both = 1;
     }
@@ -96,7 +96,7 @@ GAME_FN(0x495920, THISCALL, uint32_t *, Map_Erase_495920, (uint32_t *self, uint3
                 MapNode m = x;
                 CALL(CritSec_Enter, &lk1);
                 while ((MapNode)m[0] != MAPNIL) m = (MapNode)m[0];
-                CALL_THIS(AT_sub_5c1ec9, &lk1);
+                CALL_THIS(AT_CritSec_Leave, &lk1);
                 head[0] = (uint32_t)m;
             }
         }
@@ -107,7 +107,7 @@ GAME_FN(0x495920, THISCALL, uint32_t *, Map_Erase_495920, (uint32_t *self, uint3
                 MapNode m = x;
                 CALL(CritSec_Enter, &lk1);
                 while ((MapNode)m[2] != MAPNIL) m = (MapNode)m[2];
-                CALL_THIS(AT_sub_5c1ec9, &lk1);
+                CALL_THIS(AT_CritSec_Leave, &lk1);
                 head[2] = (uint32_t)m;
             }
         }
@@ -172,6 +172,6 @@ GAME_FN(0x495920, THISCALL, uint32_t *, Map_Erase_495920, (uint32_t *self, uint3
     CALL(Mem_Free, z);
     self[3] = self[3] - 1;
     *out = it;
-    CALL_THIS(AT_sub_5c1ec9, &lk0);
+    CALL_THIS(AT_CritSec_Leave, &lk0);
     return out;
 }

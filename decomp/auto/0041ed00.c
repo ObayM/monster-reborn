@@ -10,9 +10,9 @@ struct ListNode {
 };
 _Static_assert(offsetof(ListNode, data) == 4 && offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
 
-GAME_FN(0x41ed00, CDECLCALL, ListNode *, ListNode_Init_41ed00, (ListNode *node, ListNode *head)) {
+GAME_FN(0x41ed00, CDECLCALL, ListNode *, SharedRef_CopyCardView, (ListNode *node, ListNode *head)) {
     if (node != NULL) {
-        node->vtbl = (void *)0x5da440;
+        node->vtbl = (void *)ADDR(SharedRef_CardViewVtable);
         if (head->next != NULL) {
             node->next = head;
             node->prev = head->prev;

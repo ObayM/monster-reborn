@@ -15,7 +15,7 @@ GAME_FN(0x5be190, CDECLCALL, uint32_t, Card_GetLimit, (uint32_t idx)) {
             return 3;
         }
     }
-    if (GAME_VAR(uint8_t, 0xa54dae) == 0 && FIELD(uint16_t, (void *)0x5efbce, i * 4) == 0) {
+    if (Save_UseForbiddenList == 0 && FIELD(uint16_t, (void *)0x5efbce, i * 4) == 0) {
         return 1;
     }
     return FIELD(uint16_t, (void *)0x5efbce, i * 4);

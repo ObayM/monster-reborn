@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Parses a string for slot idx, installs it in the per-slot table, and calls the slot's callback; rolls back if it fails */
-GAME_FN(0x5c48ae, CDECLCALL, uint32_t, sub_5c48ae, (int32_t idx, uint32_t arg)) {
+GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uint32_t arg)) {
     char buf[132];
     uint8_t tmp[8];
     uint32_t val;
@@ -14,31 +14,31 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, sub_5c48ae, (int32_t idx, uint32_t arg)) 
     uint32_t slot = (uint32_t)idx * 12;
     uint32_t ebx = 0xa539d4 + (uint32_t)idx * 4;
 
-    if (CALL(sub_5c4a82, arg, buf, pk, &val, idx) == 0)
+    if (CALL(Locale_ResolveName, arg, buf, pk, &val, idx) == 0)
         return 0;
-    pv = CALL(malloc_5c5b32, CALL(strlen_5c6070, buf) + 1);
+    pv = CALL(Crt_Malloc, CALL(Crt_StrLen, buf) + 1);
     if (pv == 0)
         return 0;
-    old = GAME_VAR(uint32_t, 0x5f0d74 + slot);
+    old = GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot);
     saved = GAME_VAR(uint32_t, ebx);
     local_c = 0xa53a14 + (uint32_t)idx * 6 * 1;
-    CALL(memmove_5c6110, tmp, local_c, 6);
-    saved_ec = GAME_VAR(uint32_t, 0xa539ec);
-    GAME_VAR(uint32_t, 0x5f0d74 + slot) = CALL(strcpy_5c91b0, pv, buf);
+    CALL(Memory_MoveBlock, tmp, local_c, 6);
+    saved_ec = Locale_CodePage;
+    GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot) = CALL(Crt_StrCopy, pv, buf);
     GAME_VAR(uint32_t, ebx) = (uint32_t)pk[0];
-    CALL(memmove_5c6110, local_c, pk, 6);
+    CALL(Memory_MoveBlock, local_c, pk, 6);
     if (idx == 2)
-        GAME_VAR(uint32_t, 0xa539ec) = val;
+        Locale_CodePage = val;
     if (idx == 1)
         GAME_VAR(uint32_t, 0xa539f0) = val;
     if (CALL_CDECL(GAME_VAR(uint32_t, 0x5f0d78 + slot)) != 0) {
-        GAME_VAR(uint32_t, 0x5f0d74 + slot) = old;
-        CALL(CrtFree_5c50aa, pv);
+        GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot) = old;
+        CALL(Crt_Free, pv);
         GAME_VAR(uint32_t, ebx) = saved;
-        GAME_VAR(uint32_t, 0xa539ec) = saved_ec;
+        Locale_CodePage = saved_ec;
         return 0;
     }
     if (old != 0x5f0c64)
-        CALL(CrtFree_5c50aa, old);
-    return GAME_VAR(uint32_t, 0x5f0d74 + slot);
+        CALL(Crt_Free, old);
+    return GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot);
 }

@@ -5,7 +5,7 @@ static uint32_t VTableFn(uint32_t obj, uint32_t off) {
 }
 
 /* dispatches a clipped transfer between two objects through their virtual methods */
-GAME_FN(0x557fe0, CDECLCALL, uint32_t, sub_557fe0, (uint32_t arg1, uint32_t arg2, uint32_t arg3,
+GAME_FN(0x557fe0, CDECLCALL, uint32_t, Wipe_SmearColumnsRun, (uint32_t arg1, uint32_t arg2, uint32_t arg3,
                                                    uint32_t arg4, int32_t arg5, uint32_t arg6,
                                                    uint32_t arg7, uint32_t arg8, uint32_t arg9))
 {

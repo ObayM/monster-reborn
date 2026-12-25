@@ -12,7 +12,7 @@ static void Elem_CopyAssign_478c70(uint32_t *d, uint32_t *s) {
     d[1] = s[1];
 }
 
-GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
+GAME_FN(0x478c70, THISCALL, void, Vector_InsertNumberRefs, (uint32_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
     uint8_t *end = (uint8_t *)self[2];
     if ((uint32_t)((int32_t)(self[3] - (uint32_t)end) >> 4) < n) {
         uint32_t begin = self[1];
@@ -31,21 +31,21 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uin
         buf = (uint8_t *)CALL(Mem_Alloc, alloc << 4);
         dst = buf;
         for (p = (uint8_t *)self[1]; p != pos; p += 0x10) {
-            CALL(LNode_Init, dst, p);
+            CALL(SharedRef_CopyNumber, dst, p);
             dst += 0x10;
         }
         {
             uint8_t *q = dst;
             uint32_t c;
             for (c = n; c != 0; c--) {
-                CALL(LNode_Init, q, val);
+                CALL(SharedRef_CopyNumber, q, val);
                 q += 0x10;
             }
         }
         dst = n * 0x10 + dst;
         end = (uint8_t *)self[2];
         for (p = pos; p != end; p += 0x10) {
-            CALL(LNode_Init, dst, p);
+            CALL(SharedRef_CopyNumber, dst, p);
             dst += 0x10;
         }
         {
@@ -73,13 +73,13 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uin
         uint8_t *e;
         uint32_t cnt;
         for (p = pos; p != end; p += 0x10) {
-            CALL(LNode_Init, dst, p);
+            CALL(SharedRef_CopyNumber, dst, p);
             dst += 0x10;
         }
         e = (uint8_t *)self[2];
         cnt = n - (uint32_t)((int32_t)((uint32_t)e - (uint32_t)pos) >> 4);
         while (cnt != 0) {
-            CALL(LNode_Init, e, val);
+            CALL(SharedRef_CopyNumber, e, val);
             e += 0x10;
             cnt--;
         }
@@ -98,7 +98,7 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uin
         uint8_t *dst = end;
         uint8_t *s, *d, *p, *lim;
         while (src != end) {
-            CALL(LNode_Init, dst, src);
+            CALL(SharedRef_CopyNumber, dst, src);
             src += 0x10;
             dst += 0x10;
         }

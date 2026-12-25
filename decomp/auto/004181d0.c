@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* runs a list of handlers; if none claims it, sets up the display object, draws, then calls this->field4's vtable[0] */
-GAME_FN(0x4181d0, THISCALL, void, sub_4181d0, (uint32_t self, uint32_t arg)) {
+GAME_FN(0x4181d0, THISCALL, void, BustUpScreen_Draw, (uint32_t self, uint32_t arg)) {
     uint32_t it, base, sub, obj, newobj;
 
-    CALL(Objects_DispatchByMask, 3);
-    CALL(ObjList_DispatchMasked, arg, 3);
+    CALL(ScreenObject_UpdateAll, 3);
+    CALL(ScreenObject_DrawAll, arg, 3);
 
     it = FIELD(uint32_t, self, 0x18);
     if (it != FIELD(uint32_t, self, 0x1c)) {
@@ -21,7 +21,7 @@ GAME_FN(0x4181d0, THISCALL, void, sub_4181d0, (uint32_t self, uint32_t arg)) {
     base = FIELD(uint32_t, self, 0xc) + 0x38c;
     if (FIELD(uint32_t, base, 0x18) == 0) {
         sub = base + 0x14;
-        newobj = CALL(sub_54d760);
+        newobj = CALL(Surface_MakeNew);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, sub, 0), 4), sub);
         if (newobj != 0) {
             FIELD(uint32_t, sub, 4) = newobj;
@@ -36,8 +36,8 @@ GAME_FN(0x4181d0, THISCALL, void, sub_4181d0, (uint32_t self, uint32_t arg)) {
     obj = FIELD(uint32_t, base, 0x18);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0xc), obj, arg, 0, 0, 0, 0, 0);
 
-    CALL(sub_55d4f0, FIELD(uint32_t, self, 0xc) + 0x38c, 0x4b, 0x10, 0, 0x100);
+    CALL(Transition_Start, FIELD(uint32_t, self, 0xc) + 0x38c, 0x4b, 0x10, 0, 0x100);
 
     obj = FIELD(uint32_t, self, 4);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, GAME_VAR(uint32_t, 0x5f2fc8));
+    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, BustUpScreen_NextScene);
 }

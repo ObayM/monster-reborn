@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: resets a vtable slot, frees a buffer, and releases a ref-counted string/pointer */
-GAME_FN(0x543f00, THISCALL, void, sub_543f00, (uint8_t *self)) {
+GAME_FN(0x543f00, THISCALL, void, Archive_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x14) = STR(0x5dc8a8, "@@T");
     {
         uint32_t p = FIELD(uint32_t, self, 0x18);

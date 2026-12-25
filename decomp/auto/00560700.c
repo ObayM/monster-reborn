@@ -21,9 +21,9 @@ GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read, (uint8_t *out, uint8_t **pp))
         c = **pp;
         if (esc) {
             if ((uint32_t)(String_NoPosition - s.len) < 2)
-                CALL(Xlen_5c1ad6);
+                CALL(String_ThrowLengthError);
             n = s.len + 1;
-            if ((uint8_t)CALL(StrBuf_Reserve, &s, n, 0)) {
+            if ((uint8_t)CALL(String_Reserve, &s, n, 0)) {
                 s.ptr[s.len] = c;
                 s.len = n;
                 s.ptr[n] = 0;
@@ -34,12 +34,12 @@ GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read, (uint8_t *out, uint8_t **pp))
         }
         if (c == 0x20 || c == 9 || c == 0 || c == 10 || c == 0xd)
             break;
-        if (GAME_VAR(uint8_t, 0xa59841 + c) & 4)
+        if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + c) & 4)
             esc = 1;
         if ((uint32_t)(String_NoPosition - s.len) < 2)
-            CALL(Xlen_5c1ad6);
+            CALL(String_ThrowLengthError);
         n = s.len + 1;
-        if ((uint8_t)CALL(StrBuf_Reserve, &s, n, 0)) {
+        if ((uint8_t)CALL(String_Reserve, &s, n, 0)) {
             s.ptr[s.len] = c;
             s.len = n;
             s.ptr[n] = 0;

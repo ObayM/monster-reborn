@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copies the string embedded at this+0x14 into dest, capped at a global maximum length */
-GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uint8_t *dest)) {
+GAME_FN(0x543630, THISCALL, uint8_t *, GameFile_GetPath, (uint8_t *self, uint8_t *dest)) {
     uint8_t kind = *(uint8_t *)(self + 0x14);
     uint8_t *source = self + 0x14;
     uint32_t srcLen;
@@ -25,7 +25,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
         uint32_t clip;
 
         if (n != 0)
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
 
         CALL(Str_Unshare, dest);
 
@@ -40,11 +40,11 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
             uint32_t dst = n + data;
             uint32_t src = dst + clip;
 
-            CALL(memmove_5c38c0, (uint8_t *)dst, (uint8_t *)src, count);
+            CALL(Mem_MoveBytes, (uint8_t *)dst, (uint8_t *)src, count);
 
             data = FIELD(uint32_t, dest, 0x08) - clip;
-            if ((uint8_t)CALL(StrBuf_Reserve, dest, data, 0)) {
-                CALL(sub_402960, dest, data);
+            if ((uint8_t)CALL(String_Reserve, dest, data, 0)) {
+                CALL(String_SetLength, dest, data);
             }
         }
 
@@ -60,7 +60,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
         if (*(uint8_t *)(p - 1) < 0xfe) {
             uint8_t rc;
 
-            CALL(RefString_Release, dest, 1);
+            CALL(String_Tidy, dest, 1);
 
             p = (uint8_t *)FIELD(uint32_t, self, 0x18);
             if (p == 0)
@@ -76,7 +76,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
         }
     }
 
-    if ((uint8_t)CALL(StrBuf_Reserve, dest, n, 1)) {
+    if ((uint8_t)CALL(String_Reserve, dest, n, 1)) {
         uint8_t *p = (uint8_t *)FIELD(uint32_t, self, 0x18);
         uint8_t *dp;
         uint32_t i;

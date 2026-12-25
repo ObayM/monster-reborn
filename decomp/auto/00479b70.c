@@ -1,23 +1,24 @@
 #include "../decomp.h"
 
 /* constructor: sets up key-binding tables (keycode lists at +0x5cc and +0x7e0) and maps action ids to keys */
-#define KB_MAP(a, p, v) CALL(sub_566420, self, (a), (p), (v))
+#define KB_MAP(a, p, v) CALL(KeyBindings_Add, self, (a), (p), (v))
 
-GAME_FN(0x479b70, THISCALL, uint32_t, sub_479b70, (uint32_t self)) {
+/* The key bindings while typing into a text box. */
+GAME_FN(0x479b70, THISCALL, uint32_t, TextKeys_Construct, (uint32_t self)) {
     uint32_t edi = self + 0x5cc;
     uint32_t ebx = self + 0x7e0;
 
-    CALL(sub_566270, self);
-    CALL(sub_4a6580, edi);
-    CALL(sub_547810, ebx);
-    FIELD(uint32_t, self, 0) = 0x5db9b4;
+    CALL(KeyBindings_Construct, self);
+    CALL(DirectKeyboard_Construct, edi);
+    CALL(Pad_Construct, ebx);
+    FIELD(uint32_t, self, 0) = ADDR(TextKeys_Vtable);
     FIELD(uint32_t, self, 0x9f8) = self;
-    CALL(PtrArray_Push, self, edi);
+    CALL(KeyBindings_AddDevice, self, edi);
     {
         uint32_t vt = FIELD(uint32_t, ebx, 0);
         CALL_THIS(FIELD(uint32_t, vt, 0x18), ebx, 0xf);
     }
-    CALL(PtrArray_Push, self, ebx);
+    CALL(KeyBindings_AddDevice, self, ebx);
 
     KB_MAP(0, edi, 1);
     KB_MAP(1, edi, 0xc8);

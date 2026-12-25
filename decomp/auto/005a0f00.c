@@ -34,7 +34,7 @@ GAME_FN(0x5a0f00, CDECLCALL, uint32_t, Battle_CheckTargets, (void)) {
         uint32_t r = (uint32_t)CALL(Field_CountMonsters, (Battle_State >> 1) & 1);
         if (r != (GAME_VAR(uint32_t, ADDR(Battle_TargetCount)) & 0xff)) ebp = 1;
     }
-    if (cnt != (uint32_t)GAME_VAR(uint8_t, 0xa57985)) ebp = 1;
+    if (cnt != (uint32_t)Battle_PossibleTargets) ebp = 1;
 
     if (GAME_VAR(uint8_t, ADDR(Battle_State)) & 4) {
         int32_t r = (int32_t)CALL(Field_CountMonsters, (Battle_State >> 1) & 1);
@@ -87,7 +87,7 @@ lab_182:
         GAME_VAR(uint16_t, ADDR(Battle_State)) = (uint16_t)e;
         d = (Battle_State >> 8) & 7;
         GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)(al | 0x200);
-        CALL(sub_413af0, d);
+        CALL(AttackDisplay_SetAttacker, d);
         c = Battle_State & 0xffff;
         CALL(Place_ChangeFlag, c & 1, (c >> 8) & 7, 0x11, 1);
     }

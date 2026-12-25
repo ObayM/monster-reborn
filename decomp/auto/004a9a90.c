@@ -16,8 +16,8 @@ _Static_assert(offsetof(Obj_4a9a90, vtbl) == 0x00 &&
                offsetof(Obj_4a9a90, f10) == 0x10 &&
                offsetof(Obj_4a9a90, f14) == 0x14, "Obj_4a9a90");
 
-GAME_FN(0x4a9a90, THISCALL, void, Obj_ResetLinks, (Obj_4a9a90 *self)) {
-    self->vtbl = (void *)0x5dc6e8;
+GAME_FN(0x4a9a90, THISCALL, void, ScoreArray_Destruct, (Obj_4a9a90 *self)) {
+    self->vtbl = (void *)ADDR(ScoreArray_Vtable);
     if (self->f10 != NULL) {
         if (self->f10 == self) {
             CALL(Mem_Free, self->f04);

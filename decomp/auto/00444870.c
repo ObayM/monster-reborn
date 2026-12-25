@@ -34,14 +34,14 @@ static int32_t Div256Trunc(int32_t x) {
 }
 
 /* Updates and positions effect records using timing and frame parameters. */
-GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_t arg2, int32_t arg3)) {
+GAME_FN(0x444870, THISCALL, void, Match_DrawBoard, (uint8_t *self, void *arg1, int32_t arg2, int32_t arg3)) {
     int32_t v14 = (int32_t)ORIG_STACK(uint32_t, 0x14);
     int32_t v1c = (int32_t)ORIG_STACK(uint32_t, 0x1c);
     int32_t width = 400;
     int32_t height = 300;
     int32_t scale = 0;
 
-    void *obj = (void *)CALL(sub_417f40, self + 0x1c, 0);
+    void *obj = (void *)CALL(ImageList_Get, self + 0x1c, 0);
     CALL_THIS(VFunc(obj, 0x38), obj, &v1c, &v14);
 
     if (arg2 == 0) {
@@ -52,8 +52,8 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
     } else if (arg2 > 0x80) {
         scale = (int32_t)((uint32_t)arg2 - 0x80u);
     } else if (arg2 >= 0x40) {
-        width = (int32_t)(CALL(MT_Next, (void *)0x5f25e8) % 17u + 0x188u);
-        height = (int32_t)(CALL(MT_Next, (void *)0x5f25e8) % 17u + 0x124u);
+        width = (int32_t)(CALL(Random_Next, (void *)0x5f25e8) % 17u + 0x188u);
+        height = (int32_t)(CALL(Random_Next, (void *)0x5f25e8) % 17u + 0x124u);
     }
 
     uint8_t *p24 = *(uint8_t **)(self + 0x24);
@@ -123,7 +123,7 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
         return;
     }
 
-    uint32_t global = GAME_VAR(uint32_t, 0x5f3254);
+    uint32_t global = Match_Result;
     uint32_t globalPlus5 = global + 5u;
 
     uint32_t idx4 = globalPlus5;
@@ -144,7 +144,7 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
     uint32_t factor;
     if (arg2 < 0x40) {
         uint32_t ti = (((uint32_t)arg2 << 1) - 0x80u) & 0x1ffu;
-        int32_t tv = *(int32_t *)(0xa52ee8u + ti * 4u);
+        int32_t tv = *(int32_t *)(ADDR(Math_Cosines) + ti * 4u);
         factor = 0x180u - (uint32_t)Sar32(tv, 9);
     } else {
         factor = 0x100u;

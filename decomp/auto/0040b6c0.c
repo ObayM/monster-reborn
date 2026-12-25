@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* Advances the low-bit state counter and dispatches an animation/palette update call */
-GAME_FN(0x40b6c0, CDECLCALL, uint32_t, sub_40b6c0, (void)) {
+GAME_FN(0x40b6c0, CDECLCALL, uint32_t, Command_TutorialText, (void)) {
     uint32_t flags = Command_State;
     if ((flags & 0x7fu) != 0) {
-        uint8_t *base = GAME_VAR(uint8_t *, 0x5f3280);
+        uint8_t *base = GAME_VAR(uint8_t *, ADDR(DuelField_Instance));
         uint8_t *obj = *(uint8_t **)(base + 0x133c);
         uint32_t *vtbl = *(uint32_t **)obj;
         uint32_t res = CALL_THIS(vtbl[1], obj);
@@ -55,11 +55,11 @@ GAME_FN(0x40b6c0, CDECLCALL, uint32_t, sub_40b6c0, (void)) {
     uint32_t e = sel * 3u;
     uint32_t last = (param == 0u) ? 1u : 0u;
     uint32_t a4 = table[e + 2u];
-    uint8_t *base2 = GAME_VAR(uint8_t *, 0x5f3280);
+    uint8_t *base2 = GAME_VAR(uint8_t *, ADDR(DuelField_Instance));
     uint8_t *obj2 = *(uint8_t **)(base2 + 0x133c);
     uint32_t a2 = table[e + 1u];
     uint32_t a1 = table[e];
     void *thisptr = obj2 + 0x160;
 
-    return CALL(sub_48c3a0, thisptr, a1, a2, ret, a4, last);
+    return CALL(Balloon_Show, thisptr, a1, a2, ret, a4, last);
 }

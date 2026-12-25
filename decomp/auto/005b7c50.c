@@ -18,9 +18,9 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
 
     p1 = ((Battle_State & 0xffff) >> 1) & 1;
     p0 = Battle_State & 1;
-    eaddr1 = 0xa57854 - 16 * p0;
+    eaddr1 = ADDR(Fighter1_Flags) - 16 * p0;
 
-    for (i = 0; (int32_t)(0xa57848 + 16 * i) < 0xa57868; i++) {
+    for (i = 0; (int32_t)(ADDR(Fighter_Attack) + 16 * i) < 0xa57868; i++) {
         uint32_t st = Battle_State;
         uint32_t side, idx, d, v, e, dx;
         uint8_t *A;
@@ -35,7 +35,7 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
         d = *(uint32_t *)A;
         v = ((((uint32_t)A[6] & 1) << 4 | idx) << 1) | side;
         v ^= (((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2) << 8;
-        e = 0xa57848 + 16 * i;
+        e = ADDR(Fighter_Attack) + 16 * i;
         *(uint16_t *)(e - 4) = (uint16_t)v;
         dx = *(uint16_t *)A;
         *(uint32_t *)(e) = 0;
@@ -52,11 +52,11 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
         if (Battle_State & 4) goto done;
     }
 
-    ret = CALL(Card_IsProhibited, *(uint16_t *)(0xa57846 + 16 * p0),
+    ret = CALL(Card_IsProhibited, *(uint16_t *)(ADDR(Fighter_Card) + 16 * p0),
                      (uint32_t)(*(uint16_t *)(ADDR(Battle_Fighters) + 16 * p0)) >> 8);
     if (ret == 0) {
         int32_t n = (int32_t)CALL(Place_CountAffecting, p0, (Battle_State >> 8) & 7, 0x44b);
-        uint32_t id = CALL(Card_Kind, *(uint16_t *)(0xa57846 + 16 * p0)) & 0xffff;
+        uint32_t id = CALL(Card_Kind, *(uint16_t *)(ADDR(Fighter_Card) + 16 * p0)) & 0xffff;
         if (id == 0x1dd) {
             uint16_t r = (uint16_t)CALL(Monster_Attribute, p1, (Battle_State >> 11) & 7);
             if (r == 6) {
@@ -65,7 +65,7 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
                 v = Repeat5be050_5b7c50(v, n);
                 b[p0 * 3 + 1] += v;
                 if (param != 0) {
-                    uint32_t a = (param & 0xffff0000u) | *(uint16_t *)(0xa57846 + 16 * p0);
+                    uint32_t a = (param & 0xffff0000u) | *(uint16_t *)(ADDR(Fighter_Card) + 16 * p0);
                     CALL(Event_ShowEffect, p0, a, (Battle_State >> 8) & 7);
                 }
             }
@@ -79,7 +79,7 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
                 b[p0 * 3 + 2] += v;
                 if (param != 0) {
                     uint32_t a = ((uint32_t)(uintptr_t)&b[p0 * 3 + 2] & 0xffff0000u) |
-                                 *(uint16_t *)(0xa57846 + 16 * p0);
+                                 *(uint16_t *)(ADDR(Fighter_Card) + 16 * p0);
                     CALL(Event_ShowEffect, p0, a, (Battle_State >> 8) & 7);
                 }
             }
@@ -152,10 +152,10 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
     }
 
 done:
-    for (i = 0; (int32_t)(0xa5784c + 16 * i) < 0xa5786c; i++) {
+    for (i = 0; (int32_t)(ADDR(Fighter_Defense) + 16 * i) < 0xa5786c; i++) {
         int32_t x0 = b[3 * i + 1];
         int32_t x1 = b[3 * i + 2];
-        *(uint32_t *)(0xa57848 + 16 * i) = (uint32_t)(((x0 < 0) ? 0 : -1) & x0);
-        *(uint32_t *)(0xa5784c + 16 * i) = (uint32_t)(((x1 < 0) ? 0 : -1) & x1);
+        *(uint32_t *)(ADDR(Fighter_Attack) + 16 * i) = (uint32_t)(((x0 < 0) ? 0 : -1) & x0);
+        *(uint32_t *)(ADDR(Fighter_Defense) + 16 * i) = (uint32_t)(((x1 < 0) ? 0 : -1) & x1);
     }
 }

@@ -26,7 +26,7 @@ struct Map {
 };
 _Static_assert(offsetof(Map, header) == 4 && offsetof(Map, flag) == 8, "Map");
 
-GAME_FN(0x4ac3a0, THISCALL, uint32_t *, Map_FindOrInsert_4ac3a0,
+GAME_FN(0x4ac3a0, THISCALL, uint32_t *, SurfaceSet_Insert,
         (Map *self, uint32_t *out, uint32_t *key))
 {
     uint32_t lockObj = ORIG_STACK(uint32_t, 0x14);
@@ -40,7 +40,7 @@ GAME_FN(0x4ac3a0, THISCALL, uint32_t *, Map_FindOrInsert_4ac3a0,
 
     (void)CALL(CritSec_Enter, (uint32_t)&lockObj);
 
-    sentinel = GAME_VAR(uint32_t, 0x5f6d88);
+    sentinel = Surface_RegistryNil;
     if (terminal != sentinel) {
         keyVal = *(uint32_t *)key;
         do {
@@ -55,10 +55,10 @@ GAME_FN(0x4ac3a0, THISCALL, uint32_t *, Map_FindOrInsert_4ac3a0,
         } while (terminal != sentinel);
     }
 
-    (void)CALL_THIS(AT_sub_5c1ec9, (uint32_t)&lockObj);
+    (void)CALL_THIS(AT_CritSec_Leave, (uint32_t)&lockObj);
 
     if (self->flag != 0) {
-        uint32_t r = CALL(Tree_InsertHint, (uint32_t)self,
+        uint32_t r = CALL(SurfaceSet_InsertNode, (uint32_t)self,
                                (uint32_t)&keySlot, terminal, candidate, (uint32_t)key);
         uint32_t nodeVal = *(uint32_t *)r;
         out[0] = nodeVal;
@@ -70,7 +70,7 @@ GAME_FN(0x4ac3a0, THISCALL, uint32_t *, Map_FindOrInsert_4ac3a0,
     uint32_t nodeSlot = cur;
     if (less) {
         if (candidate == ((MapHeader *)self->header)->minNode) {
-            uint32_t r = CALL(Tree_InsertHint, (uint32_t)self,
+            uint32_t r = CALL(SurfaceSet_InsertNode, (uint32_t)self,
                                    (uint32_t)&keySlot, terminal, candidate, (uint32_t)key);
             uint32_t nodeVal = *(uint32_t *)r;
             uint32_t flag = (ORIG_STACK(uint32_t, 0x18) & 0xffffff00u) | 1u;
@@ -78,14 +78,14 @@ GAME_FN(0x4ac3a0, THISCALL, uint32_t *, Map_FindOrInsert_4ac3a0,
             out[1] = flag;
             return out;
         }
-        (void)CALL(MapIter_Decrement_4acf80, (uint32_t)&nodeSlot);
+        (void)CALL(SurfaceSet_IterPrev, (uint32_t)&nodeSlot);
         cur = nodeSlot;
     }
 
     uint32_t curKey = ((TreeNode *)cur)->key;
     uint32_t keyNow = *(uint32_t *)key;
     if (curKey < keyNow) {
-        uint32_t r = CALL(Tree_InsertHint, (uint32_t)self,
+        uint32_t r = CALL(SurfaceSet_InsertNode, (uint32_t)self,
                                (uint32_t)&keySlot, terminal, candidate, (uint32_t)key);
         uint32_t nodeVal = *(uint32_t *)r;
         out[0] = nodeVal;

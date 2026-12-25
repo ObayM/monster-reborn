@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates a timed state and invokes callbacks to release a slot and animate an entry */
-GAME_FN(0x444490, THISCALL, uint32_t, sub_444490, (uint32_t *self, uint32_t *arg)) {
+GAME_FN(0x444490, THISCALL, uint32_t, Match_DrawLastResult, (uint32_t *self, uint32_t *arg)) {
     uint32_t probe;
     int32_t ebx;
     uint32_t edi;
@@ -10,7 +10,7 @@ GAME_FN(0x444490, THISCALL, uint32_t, sub_444490, (uint32_t *self, uint32_t *arg
         FIELD(uint32_t, self, 0x10) += 0x10;
     }
 
-    ebx = (int32_t)(uint32_t)GAME_VAR(uint8_t, 0x5f3257 + (uint32_t)GAME_VAR(uint8_t, 0x5f325b)) - 1;
+    ebx = (int32_t)(uint32_t)GAME_VAR(uint8_t, 0x5f3257 + (uint32_t)Match_DuelCount) - 1;
     probe = CALL(Net_IsLost);
     if (probe != 0) {
         ebx = 3;

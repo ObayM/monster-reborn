@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* loads a fixed `this` (the global object at 0x5f25a8) and tail-calls its thiscall method at 0x540e20 */
-GAME_FN(0x401db0, CDECLCALL, uint32_t, sub_401db0, (void)) {
-    return CALL(sub_540e20, (void *)0x5f25a8);
+/* loads a fixed `this` (the global object at CardName_File) and tail-calls its thiscall method at GameFile_Construct */
+GAME_FN(0x401db0, CDECLCALL, uint32_t, CardNameFile_Construct, (void)) {
+    return CALL(GameFile_Construct, (void *)0x5f25a8);
 }

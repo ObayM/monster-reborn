@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Builds the source and rotated destination quads for an object of size w x h (rotation 0x5a/0xb4/0x10e/other, optional 16.16 scale) and passes them to 0x5203c0 */
+/* Builds the source and rotated destination quads for an object of size w x h (rotation 0x5a/0xb4/0x10e/other, optional 16.16 scale) and passes them to Surface_BlitQuad */
 GAME_FN(0x4226c0, CDECLCALL, uint32_t, Sprite_DrawRotated, (uint32_t self, uint32_t obj, int32_t x, int32_t y, int32_t rot, int32_t scale)) {
     uint32_t objCopy = obj;
     int32_t dimA;
@@ -78,5 +78,5 @@ GAME_FN(0x4226c0, CDECLCALL, uint32_t, Sprite_DrawRotated, (uint32_t self, uint3
         P[7] = d;
     }
 
-    return CALL(sub_5203c0, self, objCopy, Q, P, 0, 0, 4);
+    return CALL(Surface_BlitQuad, self, objCopy, Q, P, 0, 0, 4);
 }

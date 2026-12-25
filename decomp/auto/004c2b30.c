@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* fill a rectangle on a 32-bit-stride surface, writing the low 3 bytes of each pixel from a color */
-GAME_FN(0x4c2b30, CDECLCALL, uint32_t, Surface_FillRect24, (uint32_t unused, uint8_t *surf, uint32_t color, uint32_t arg4)) {
+GAME_FN(0x4c2b30, CDECLCALL, uint32_t, Surface_FillRect24In32, (uint32_t unused, uint8_t *surf, uint32_t color, uint32_t arg4)) {
     uint32_t buf[4];
-    int32_t *r = (int32_t *)CALL(Rect_Clamp, surf, buf, arg4);
+    int32_t *r = (int32_t *)CALL(Canvas_ClipRect, surf, buf, arg4);
     int32_t x0 = r[0];
     int32_t y0 = r[1];
     int32_t width = r[2] - x0;

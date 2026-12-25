@@ -14,12 +14,12 @@ GAME_FN(0x54ae20, THISCALL, uint32_t, Mouse_GetClientPos, (uint8_t *self, int32_
     org[0] = 0;
     org[1] = 0;
     WIN32(GetCursorPos, (uint32_t)(void *)cur);
-    if ((CALL(sub_494030) & 0xff) != 0) {
+    if ((CALL(Window_GetFullscreen) & 0xff) != 0) {
         *voutX = cur[0];
         *voutY = cur[1];
         return 0;
     }
-    hwnd = CALL(sub_494020);
+    hwnd = CALL(WinApp_GetCurrentWindow);
     WIN32(ClientToScreen, hwnd, (uint32_t)(void *)org);
     *voutX = cur[0] - org[0];
     *voutY = cur[1] - org[1];

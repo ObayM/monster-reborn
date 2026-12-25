@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Initializes UI state, formats an internal string, counts space-separated words, and returns adjusted length */
-GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x470e40, THISCALL, int32_t, ListScreen_MeasureName, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t obj, r, str, vtbl, fn;
     uint32_t edx, eax, ecx, index, wordCount, result;
@@ -10,14 +10,14 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
     (void)a1; (void)a2; (void)a3; (void)a4;
 
     obj = *(uint32_t *)(self + 0xdd8u);
-    r = CALL(sub_40f650, 0u);
+    r = CALL(Language_AdjustId, 0u);
     *(uint32_t *)(obj + 0x1cu) = r;
 
-    CALL(sub_5630f0, *(uint32_t *)(self + 0xdd8u), 0xeu);
+    CALL(TextStyle_SetSize, *(uint32_t *)(self + 0xdd8u), 0xeu);
 
     obj = *(uint32_t *)(self + 0xdd8u);
     *(uint32_t *)(obj + 0x4u) = 0xe4u;
-    CALL(sub_544940, (uint32_t)(frame + 0x10));
+    CALL(Font_Construct, (uint32_t)(frame + 0x10));
 
     str = *(volatile uint32_t *)(frame + 0x70);
     if (str == 0) {
@@ -47,7 +47,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
-                        CALL(StrBuf_Reserve, (uint32_t)(frame + 0x6c), edx, 0u);
+                        CALL(String_Reserve, (uint32_t)(frame + 0x6c), edx, 0u);
                         edx = *(volatile uint32_t *)(frame + 0x74);
                         eax = *(volatile uint32_t *)(frame + 0x70);
                     }
@@ -69,7 +69,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
-                        CALL(StrBuf_Reserve, (uint32_t)(frame + 0x6c), edx, 0u);
+                        CALL(String_Reserve, (uint32_t)(frame + 0x6c), edx, 0u);
                         edx = *(volatile uint32_t *)(frame + 0x74);
                         eax = *(volatile uint32_t *)(frame + 0x70);
                     }
@@ -94,7 +94,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
     result = result - wordCount;
     result = result - 1u;
 
-    CALL(StrPair_Destroy, (uint32_t)(frame + 0x10));
+    CALL(Font_Destruct, (uint32_t)(frame + 0x10));
 
     ecx = *(volatile uint32_t *)(frame + 0x70);
     if (ecx != 0) {

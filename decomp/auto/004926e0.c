@@ -26,7 +26,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
     uint32_t en = 0;
 
     while (name[n]) n++;
-    if ((uint8_t)CALL(StrBuf_Reserve, str, n, 1)) {
+    if ((uint8_t)CALL(String_Reserve, str, n, 1)) {
         uint8_t *d = FIELD(uint8_t *, str, 4);
         uint32_t i;
         for (i = 0; i < n; i++) d[i] = (uint8_t)name[i];
@@ -46,8 +46,8 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
 
     if (ok != 0) {
         uint32_t r;
-        r = CALL(String_ConcatCStr_492990, out, STR(0x5ec930, "kmMmioFile::open "), str);
-        CALL(String_ConcatCStr_404300, msg, r, 0x5ec910);
+        r = CALL(String_ConcatCStrString, out, STR(0x5ec930, "kmMmioFile::open "), str);
+        CALL(String_ConcatCStr, msg, r, 0x5ec910);
         CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, msg[0], msg[1], msg[2], msg[3]);
         StrRelease_4926e0(FIELD(uint8_t *, out, 4));
         return 1;
@@ -72,7 +72,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
             uint32_t sz = size;
             uint32_t buf;
             if (sz < 0x12) sz = 0x12;
-            buf = CALL(calloc_5c50f2, 1, sz);
+            buf = CALL(Crt_Calloc, 1, sz);
             FIELD(uint32_t, self, -0x3c) = buf;
             CALL_THIS(VT_4926E0(io, 0x44), io, buf, size);
             buf = FIELD(uint32_t, self, -0x3c);

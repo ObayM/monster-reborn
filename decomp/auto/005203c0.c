@@ -29,7 +29,7 @@ static uint32_t CallTypeDbl(uint32_t fn, uint8_t *self, uint8_t *other,
 }
 
 /* dispatches a type-pair-specific blend routine over two objects and releases them */
-GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6)) {
+GAME_FN(0x5203c0, THISCALL, uint32_t, Surface_BlitQuad, (uint8_t *self, uint8_t *other, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6)) {
     uint32_t typeA, typeB, fn;
     int mode;
 
@@ -37,7 +37,7 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
         return 1;
     }
     if (CALL(Surface_Lock, other) != 0) {
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, self);
         return 1;
     }
 
@@ -48,29 +48,29 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
         switch (typeA) {
         case 3:
         case 4:
-            CallTypeA(0x53cd70, self, other, a2, a3, a4, a5, a6);
+            CallTypeA(AT_Poly_0x53cd70, self, other, a2, a3, a4, a5, a6);
             break;
         case 5:
-            CallTypeDbl(0x53da20, self, other, a2, a3, a4, a5, a6);
+            CallTypeDbl(AT_Poly_0x53da20, self, other, a2, a3, a4, a5, a6);
             break;
         case 6:
-            CallTypeA(0x53e6c0, self, other, a2, a3, a4, a5, a6);
+            CallTypeA(AT_Poly_0x53e6c0, self, other, a2, a3, a4, a5, a6);
             break;
         case 7:
         case 8:
         case 12:
         case 13:
-            CallTypeA(0x53f360, self, other, a2, a3, a4, a5, a6);
+            CallTypeA(AT_Poly_0x53f360, self, other, a2, a3, a4, a5, a6);
             break;
         case 10:
         case 11:
-            CallTypeA(0x540010, self, other, a2, a3, a4, a5, a6);
+            CallTypeA(AT_Poly_0x540010, self, other, a2, a3, a4, a5, a6);
             break;
         default:
             break;
         }
-        CALL(sub_4ac2b0, other);
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, other);
+        CALL(Surface_Unlock, self);
         return 0;
     }
 
@@ -78,51 +78,51 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
     mode = 0;
 
     if (typeA == 3) {
-        if (typeB == 10) fn = 0x530ee0;
+        if (typeB == 10) fn = AT_Poly_0x530ee0;
     } else if (typeA == 4) {
-        if (typeB == 11) fn = 0x531ba0;
+        if (typeB == 11) fn = AT_Poly_0x531ba0;
     } else if (typeA == 5) {
-        if (typeB == 12) fn = 0x532860;
+        if (typeB == 12) fn = AT_Poly_0x532860;
     } else if (typeA == 6) {
-        if (typeB == 13) fn = 0x5334f0;
+        if (typeB == 13) fn = AT_Poly_0x5334f0;
     } else if (typeA == 7) {
-        if (typeB == 12) fn = 0x534180;
+        if (typeB == 12) fn = AT_Poly_0x534180;
     } else if (typeA == 8) {
-        if (typeB == 13) fn = 0x534e40;
+        if (typeB == 13) fn = AT_Poly_0x534e40;
     }
 
     if (fn == 0) {
         if (typeB == 3) {
-            if (typeA == 10) fn = 0x535b00;
+            if (typeA == 10) fn = AT_Poly_0x535b00;
         } else if (typeB == 4) {
-            if (typeA == 11) fn = 0x535b00;
+            if (typeA == 11) fn = AT_Poly_0x535b00;
         }
     }
 
     if (fn == 0) {
         if (typeA == 12) {
-            if (typeB == 5) fn = 0x5367b0;
-            else if (typeB == 6) fn = 0x537460;
-            else if (typeB == 7) fn = 0x538110;
-            else if (typeB == 8) fn = 0x538dd0;
+            if (typeB == 5) fn = AT_Poly_0x5367b0;
+            else if (typeB == 6) fn = AT_Poly_0x537460;
+            else if (typeB == 7) fn = AT_Poly_0x538110;
+            else if (typeB == 8) fn = AT_Poly_0x538dd0;
         } else if (typeA == 13) {
             if (typeB == 5) {
-                fn = 0x539a90;
+                fn = AT_Poly_0x539a90;
                 mode = 1;
             } else if (typeB == 6) {
-                fn = 0x53a740;
+                fn = AT_Poly_0x53a740;
                 mode = 1;
             } else if (typeB == 7) {
-                fn = 0x53b3f0;
+                fn = AT_Poly_0x53b3f0;
             } else if (typeB == 8) {
-                fn = 0x53c0b0;
+                fn = AT_Poly_0x53c0b0;
             }
         }
     }
 
     if (fn == 0) {
-        CALL(sub_4ac2b0, other);
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, other);
+        CALL(Surface_Unlock, self);
         return 2;
     }
 
@@ -132,7 +132,7 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
         CallTypeA(fn, self, other, a2, a3, a4, a5, a6);
     }
 
-    CALL(sub_4ac2b0, other);
-    CALL(sub_4ac2b0, self);
+    CALL(Surface_Unlock, other);
+    CALL(Surface_Unlock, self);
     return 0;
 }

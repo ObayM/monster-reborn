@@ -10,7 +10,7 @@ struct MNode {
 };
 _Static_assert(offsetof(MNode, left) == 0 && offsetof(MNode, parent) == 4 && offsetof(MNode, right) == 8 && offsetof(MNode, color) == 0x10, "MNode");
 
-#define MNIL (GAME_VAR(MNode *, 0x5f6d88))
+#define MNIL (GAME_VAR(MNode *, ADDR(Surface_RegistryNil)))
 
 static void MRotL_4ac6b0(MNode *head, MNode *p) {
     uint32_t lk;
@@ -25,7 +25,7 @@ static void MRotL_4ac6b0(MNode *head, MNode *p) {
     else p->parent->right = r;
     r->left = p;
     p->parent = r;
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 }
 
 static void MRotR_4ac6b0(MNode *head, MNode *p) {
@@ -41,17 +41,17 @@ static void MRotR_4ac6b0(MNode *head, MNode *p) {
     else p->parent->left = r;
     r->right = p;
     p->parent = r;
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 }
 
 /* std::map (red-black tree) erase(iterator): returns the iterator after the erased node via out */
-GAME_FN(0x4ac6b0, THISCALL, uint32_t *, Map_Erase_4ac6b0, (uint8_t *self, uint32_t *out, MNode *it)) {
+GAME_FN(0x4ac6b0, THISCALL, uint32_t *, SurfaceSet_Erase, (uint8_t *self, uint32_t *out, MNode *it)) {
     MNode *z = it;
     MNode *iter = it;
     MNode *y, *x, *s, *w, *head;
     uint32_t lk0, lk1;
 
-    CALL(TreeIter_Next_4ac600, &iter);
+    CALL(SurfaceSet_IterNext, &iter);
     CALL(CritSec_Enter, &lk0);
 
     y = z;
@@ -63,7 +63,7 @@ GAME_FN(0x4ac6b0, THISCALL, uint32_t *, Map_Erase_4ac6b0, (uint8_t *self, uint32
         if (s != MNIL) {
             CALL(CritSec_Enter, &lk1);
             while (s->left != MNIL) s = s->left;
-            CALL_THIS(AT_sub_5c1ec9, &lk1);
+            CALL_THIS(AT_CritSec_Leave, &lk1);
             x = s->right;
             y = s;
             if (y != z) {
@@ -110,7 +110,7 @@ GAME_FN(0x4ac6b0, THISCALL, uint32_t *, Map_Erase_4ac6b0, (uint8_t *self, uint32
             CALL(CritSec_Enter, &lk1);
             s = x;
             while (s->left != MNIL) s = s->left;
-            CALL_THIS(AT_sub_5c1ec9, &lk1);
+            CALL_THIS(AT_CritSec_Leave, &lk1);
             FIELD(MNode *, self, 4)->left = s;
         }
     }
@@ -122,7 +122,7 @@ GAME_FN(0x4ac6b0, THISCALL, uint32_t *, Map_Erase_4ac6b0, (uint8_t *self, uint32
             CALL(CritSec_Enter, &lk1);
             s = x;
             while (s->right != MNIL) s = s->right;
-            CALL_THIS(AT_sub_5c1ec9, &lk1);
+            CALL_THIS(AT_CritSec_Leave, &lk1);
             FIELD(MNode *, self, 4)->right = s;
         }
     }
@@ -187,6 +187,6 @@ fixup:
     CALL(Mem_Free, z);
     FIELD(int, self, 0xc) = FIELD(int, self, 0xc) - 1;
     *out = (uint32_t)iter;
-    CALL_THIS(AT_sub_5c1ec9, &lk0);
+    CALL_THIS(AT_CritSec_Leave, &lk0);
     return out;
 }

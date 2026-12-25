@@ -7,11 +7,11 @@ static uint32_t rd32(uint32_t a) { return *(const uint32_t *)(uintptr_t)a; }
 static void wr32(uint32_t a, uint32_t v) { *(uint32_t *)(uintptr_t)a = v; }
 static uint8_t rd8(uint32_t a) { return *(const uint8_t *)(uintptr_t)a; }
 
-GAME_FN(0x4a3910, THISCALL, uint32_t, BlitTile_4a3910,
+GAME_FN(0x4a3910, THISCALL, uint32_t, Canvas_DrawKeepAlphaKeyed,
         (uint32_t self, uint32_t p2, uint32_t p3, uint32_t p4,
          uint32_t p5, uint32_t p6, uint32_t p7)) {
     uint32_t img = rd32(p2 + 8);
-    if (CALL(Rect_AdjustSource, self, p2, p3, p4, p5, p6, p7) != 0)
+    if (CALL(Canvas_ClipBlit, self, p2, p3, p4, p5, p6, p7) != 0)
         return 0;
 
     uint32_t W = rd32(self + 0x80) - rd32(self + 0x78);

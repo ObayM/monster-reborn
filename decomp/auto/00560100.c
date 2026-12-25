@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* resets via the object's vtable, then destroys and clears the vector at +0x60/+0x64 */
-GAME_FN(0x560100, THISCALL, void, sub_560100, (uint32_t *self)) {
+/* Stops everything and deletes the sounds. */
+GAME_FN(0x560100, THISCALL, void, SoundList_Clear, (uint32_t *self)) {
     uint32_t *vtbl = (uint32_t *)self[0];
     CALL_THIS(vtbl[5], self, 0x7fffffff);
 

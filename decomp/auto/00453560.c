@@ -4,7 +4,7 @@ static int32_t sub_453560_half(int32_t v) { return v / 2; }
 static int32_t sub_453560_div256(int32_t v) { return v / 256; }
 
 /* draws/positions two selected objects depending on the state field */
-GAME_FN(0x453560, THISCALL, uint32_t, sub_453560, (uint8_t *self, uint8_t *argObj))
+GAME_FN(0x453560, THISCALL, uint32_t, ShuffleEffect_Draw, (uint8_t *self, uint8_t *argObj))
 {
     uint8_t *S = (uint8_t *)guest_frame();
     uint32_t center = GAME_VAR(uint32_t, 0x5db570);

@@ -7,7 +7,7 @@ static void ReadValue64_45c140(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo,
 }
 
 /* constructs a duel-effect object from a packed 16-bit descriptor */
-GAME_FN(0x450260, THISCALL, uint8_t *, DuelEffect_Construct_450260, (uint8_t *self, uint32_t arg1, uint16_t *arg2)) {
+GAME_FN(0x450260, THISCALL, uint8_t *, ActivateEffect_Construct, (uint8_t *self, uint32_t arg1, uint16_t *arg2)) {
     uint16_t *p_arg2 = arg2;
     uint32_t str1[4];
     uint32_t str2[4];
@@ -22,18 +22,18 @@ GAME_FN(0x450260, THISCALL, uint8_t *, DuelEffect_Construct_450260, (uint8_t *se
     uint32_t vtbl20, fn20;
     uint32_t vtbl_ac, fn_ac;
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
 
     FIELD(uint32_t, self, 0x10) = 0;
-    CALL(Ctor_413890, self + 0x20);
+    CALL(ImageList_Construct, self + 0x20);
 
     FIELD(uint8_t, self, 0x9c) = (uint8_t)(uintptr_t)arg2;
-    CALL(RefString_Release, self + 0x9c, 0);
+    CALL(String_Tidy, self + 0x9c, 0);
 
-    FIELD(uint32_t, self, 0x20) = 0x5da45c;
-    CALL(sub_4a9cc0, self + 0xac);
+    FIELD(uint32_t, self, 0x20) = ADDR(Layout_Vtable);
+    CALL(Surface_Construct, self + 0xac);
 
-    FIELD(uint32_t, self, 0x00) = 0x5db2f4;
+    FIELD(uint32_t, self, 0x00) = ADDR(ActivateEffect_Vtable);
 
     u = *p_arg2;
     a = u & 1u;
@@ -58,25 +58,25 @@ GAME_FN(0x450260, THISCALL, uint8_t *, DuelEffect_Construct_450260, (uint8_t *se
     ret1 = (uint8_t *)(uintptr_t)CALL(String_Construct, str1, (const char *)STR(0x5ebd14, "duel/effect/activate.txt"), (uint8_t *)&arg2);
     ret2 = (uint8_t *)(uintptr_t)CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (uint8_t *)&arg1);
 
-    CALL(StrCopyAppend_40eed0, (uint8_t *)tmp, ret2, ret1);
+    CALL(String_Concat, (uint8_t *)tmp, ret2, ret1);
 
     vtbl20 = FIELD(uint32_t, self, 0x20);
     fn20 = *(uint32_t *)(uintptr_t)vtbl20;
     CALL_THIS(fn20, self + 0x20, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-    CALL(RefString_Release, str2, 1);
-    CALL(RefString_Release, str1, 1);
+    CALL(String_Tidy, str2, 1);
+    CALL(String_Tidy, str1, 1);
 
     u = *p_arg2;
     if ((u & 0x3e) == 0x16) {
-        v1 = GAME_VAR(int32_t, 0x5f2ffc) / 2;
-        v2 = GAME_VAR(int32_t, 0x5f3000) / 2;
+        v1 = CardArt_FullWidth / 2;
+        v2 = CardArt_FullHeight / 2;
     } else if ((u & 0x4000) == 0) {
-        v1 = GAME_VAR(int32_t, 0x5f3004);
-        v2 = GAME_VAR(int32_t, 0x5f3008);
+        v1 = CardArt_MiniWidth;
+        v2 = CardArt_MiniHeight;
     } else {
-        v1 = GAME_VAR(int32_t, 0x5f3008);
-        v2 = GAME_VAR(int32_t, 0x5f3004);
+        v1 = CardArt_MiniHeight;
+        v2 = CardArt_MiniWidth;
     }
 
     vtbl_ac = FIELD(uint32_t, self, 0xac);
@@ -84,8 +84,8 @@ GAME_FN(0x450260, THISCALL, uint8_t *, DuelEffect_Construct_450260, (uint8_t *se
     CALL_THIS(fn_ac, self + 0xac, (uint32_t)v1, (uint32_t)v2, 0);
 
     FIELD(uint8_t, self, 0x126) = 1;
-    CALL(sub_4ac1b0, self + 0xac, 0xffffffu);
-    CALL(Surface_FillRect_4b1160, self + 0xac, 0);
+    CALL(Surface_SetFillColor, self + 0xac, 0xffffffu);
+    CALL(Surface_FillRect, self + 0xac, 0);
 
     return self;
 }

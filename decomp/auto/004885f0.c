@@ -17,7 +17,7 @@ static int32_t magic_div15(int32_t x) {
     return q;
 }
 
-GAME_FN(0x4885f0, THISCALL, uint32_t, sub_4885f0, (uint8_t *self, uint8_t *param)) {
+GAME_FN(0x4885f0, THISCALL, uint32_t, IntroScreen_Update, (uint8_t *self, uint8_t *param)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     int32_t counter = *(int32_t *)(self + 0x14) + 4;
     *(int32_t *)(self + 0x14) = counter;
@@ -113,5 +113,5 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, sub_4885f0, (uint8_t *self, uint8_t *param
     uint32_t arg3 = *(uint32_t *)(uintptr_t)(array2_addr + local0b * 8u + 4u);
     uint8_t *arg2 = *(uint8_t **)(self + 0xc) + 0x38c;
 
-    return CALL(sub_4248a0, param, arg2, arg3, ebx, flag32);
+    return CALL(Transition_DrawProgress, param, arg2, arg3, ebx, flag32);
 }

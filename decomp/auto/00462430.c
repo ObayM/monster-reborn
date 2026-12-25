@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a string, updates two timers, and passes a shared ref to a virtual method */
-GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
+GAME_FN(0x462430, THISCALL, void, Button_Load, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
     /* a2..a5 are a list node passed by value: table, object, next, prev */
     volatile uint32_t *node = STACK_ARGS(uint32_t, 1);
     uint32_t s1[4], s2[4], v[4];
@@ -10,7 +10,7 @@ GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint3
 
     uint32_t r1 = CALL(String_Construct, s1, a1, &a1);
     uint32_t r2 = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), &alloc);
-    CALL(StrCopyAppend_40eed0, v, r2, r1);
+    CALL(String_Concat, v, r2, r1);
 
     {
         uint32_t edi = self + 0x10;
@@ -19,8 +19,8 @@ GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint3
         CALL_THIS(fn, edi, v[0], v[1], v[2], v[3]);
     }
 
-    CALL(RefString_Release, s2, 1);
-    CALL(RefString_Release, s1, 1);
+    CALL(String_Tidy, s2, 1);
+    CALL(String_Tidy, s1, 1);
 
     {
         uint32_t p = *(volatile uint32_t *)(self + 0x18);
@@ -31,7 +31,7 @@ GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint3
         *(volatile int32_t *)(self + 0xb4) = tv2 % 1000;
     }
 
-    ref[0] = 0x5db008;
+    ref[0] = ADDR(SharedRef_InputVtable);
     if (node[2] != 0) {
         ref[2] = (uint32_t)node;
         ref[3] = node[3];
@@ -49,7 +49,7 @@ GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint3
         CALL_THIS(fn, self, ref[0], ref[1], ref[2], ref[3]);
     }
 
-    node[0] = 0x5db008;
+    node[0] = ADDR(SharedRef_InputVtable);
     {
         uint32_t next = node[2];
         if (next != 0) {

@@ -12,7 +12,7 @@ static int32_t CntAt(uint32_t p) {
 #define SELA(s) ((s) + 8 + R32((s) + 4) * 4)
 
 /* menu cursor input handling / cursor placement */
-GAME_FN(0x467ae0, THISCALL, uint32_t, Menu_HandleInput, (uint32_t self)) {
+GAME_FN(0x467ae0, THISCALL, uint32_t, DeckTable_HandleKeys, (uint32_t self)) {
     uint32_t shift = 0, changed = 0;
     uint8_t f3 = 0;
     int32_t dir = 0;
@@ -22,20 +22,20 @@ GAME_FN(0x467ae0, THISCALL, uint32_t, Menu_HandleInput, (uint32_t self)) {
 
     if (KeyB(0x15)) shift = 1;
     if (KeyA(0x13)) {
-        if (shift == 0) { CALL(sub_467a50, self); dir = 1; }
-        else { CALL(sub_467a90, self); dir = -1; }
+        if (shift == 0) { CALL(DeckTable_NextArea, self); dir = 1; }
+        else { CALL(DeckTable_PrevArea, self); dir = -1; }
         changed = 1;
     }
     if (KeyA(0x1d)) {
-        CALL(sub_467a50, self);
+        CALL(DeckTable_NextArea, self);
         changed = 1;
     } else if (KeyA(0x1b)) {
-        CALL(sub_467a90, self);
+        CALL(DeckTable_PrevArea, self);
         changed = 1;
     }
     if (KeyA(0x19)) {
         if (R32(self + 4) == 4) W32(self + 4, 1);
-        CALL(sub_46cea0, R32(0x5f33b4));
+        CALL(TrunkPanel_Toggle, R32(0x5f33b4));
     }
     if (R32(R32(0x5f33bc) + 0x9f8) == 0)
         W32(self + 0x1b8, (R32(self + 0x1b8) + 1) & 0xff);
@@ -71,11 +71,11 @@ top:
             else if (s == 2) base = R32(0x5f3384) + 0x5f78;
             else return 0;
         }
-        obj = CALL(sub_417f40, base + 0x10, 0);
+        obj = CALL(ImageList_Get, base + 0x10, 0);
         CALL_THIS(Vt(obj, 0x38), obj, (uint32_t)&w, (uint32_t)&h);
         x = (int32_t)R32(base + 0xac) + w / 2;
         y = (int32_t)R32(base + 0xb4) + h / 2;
-        CALL(sub_47fcb0, R32(0x5f33e4), x, y);
+        CALL(PointerGlide_Start, R32(0x5f33e4), x, y);
         return 0;
     }
     case 1: {
@@ -155,8 +155,8 @@ top:
             if (!(i < 3)) break;
         }
         if (i == 3) {
-            if (dir == -1) CALL(sub_467a90, self);
-            else if (dir == 1) CALL(sub_467a50, self);
+            if (dir == -1) CALL(DeckTable_PrevArea, self);
+            else if (dir == 1) CALL(DeckTable_NextArea, self);
             goto top;
         }
         if (L18 < 0) return 0;
@@ -187,11 +187,11 @@ top:
                 int32_t px = (int32_t)R32(item + 0x54);
                 int32_t py = (int32_t)R32(item + 0x58);
                 uint32_t arg = (f74 > 0x7f) ? R32(item + 0x14) : 0;
-                obj = CALL(sub_417f40, R32(0x5f2ff4), arg);
+                obj = CALL(ImageList_Get, R32(0x5f2ff4), arg);
                 CALL_THIS(Vt(obj, 0x38), obj, (uint32_t)&w, (uint32_t)&h);
                 x = (px - w / 2) + 2;
                 y = h / 2 + py - 2;
-                CALL(sub_47fcb0, R32(0x5f33e4), x, y);
+                CALL(PointerGlide_Start, R32(0x5f33e4), x, y);
                 return 0;
             }
         }
@@ -298,7 +298,7 @@ top:
     }
 
 finish:
-    CALL(sub_47fcb0, R32(0x5f33e4), x, y);
+    CALL(PointerGlide_Start, R32(0x5f33e4), x, y);
     W32(R32(0x5f3384) + 0x61d0, 0xfffffffau);
     return 0;
 }

@@ -39,7 +39,7 @@ static void RefElem_AssignInline(RefElem *dst, RefElem *src) {
 }
 
 /* vector insert of n copies of *val at position pos */
-GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
+GAME_FN(0x4430c0, THISCALL, uint32_t, Vector_InsertButtonRefs,
         (RefVec *self, RefElem *pos, uint32_t n, RefElem *val)) {
     uint32_t posAddr = (uint32_t)pos;
     uint32_t valAddr = (uint32_t)val;
@@ -65,19 +65,19 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t dest = newStore;
         uint32_t src = (uint32_t)self->begin;
         while (src != posAddr) {
-            CALL(Node_InitLink, (RefElem *)dest, (RefElem *)src);
+            CALL(SharedRef_CopyButton, (RefElem *)dest, (RefElem *)src);
             src += 16;
             dest += 16;
         }
         uint32_t cnt = n;
         while (cnt != 0) {
-            CALL(Node_InitLink, (RefElem *)dest, val);
+            CALL(SharedRef_CopyButton, (RefElem *)dest, val);
             dest += 16;
             cnt--;
         }
         uint32_t src2 = posAddr, tailEnd = (uint32_t)self->end;
         while (src2 != tailEnd) {
-            CALL(Node_InitLink, (RefElem *)dest, (RefElem *)src2);
+            CALL(SharedRef_CopyButton, (RefElem *)dest, (RefElem *)src2);
             src2 += 16;
             dest += 16;
         }
@@ -114,7 +114,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t s = endAddr - bytes;
         uint32_t d = endAddr;
         while (s != endAddr) {
-            CALL(Node_InitLink, (RefElem *)d, (RefElem *)s);
+            CALL(SharedRef_CopyButton, (RefElem *)d, (RefElem *)s);
             s += 16;
             d += 16;
         }
@@ -145,7 +145,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             uint32_t s = posAddr;
             uint32_t d = posAddr + bytes;
             while (s != endAddr) {
-                CALL(Node_InitLink, (RefElem *)d, (RefElem *)s);
+                CALL(SharedRef_CopyButton, (RefElem *)d, (RefElem *)s);
                 s += 16;
                 d += 16;
             }
@@ -155,7 +155,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t rem = n - tail2;
         uint32_t e = oldEnd;
         while (rem != 0) {
-            CALL(Node_InitLink, (RefElem *)e, val);
+            CALL(SharedRef_CopyButton, (RefElem *)e, val);
             e += 16;
             rem--;
         }

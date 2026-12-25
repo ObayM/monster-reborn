@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases the COM interface pointer at offset 0x4 and sets it to NULL */
-GAME_FN(0x4a6080, THISCALL, uint32_t, Release_4a6080, (void *self)) {
+GAME_FN(0x4a6080, THISCALL, uint32_t, DirectDraw_Release, (void *self)) {
     void *obj = FIELD(void *, self, 4);
     if (obj) {
         uint32_t *vtbl = *(uint32_t **)obj;

@@ -17,24 +17,24 @@ typedef struct {
 static int read_5cbb67(Scan_5cbb67 *s)
 {
     s->taken++;
-    return CALL(Stream_GetByte_5cc5c3, s->file);
+    return CALL(Stream_GetByte, s->file);
 }
 
 static void put_back_5cbb67(Scan_5cbb67 *s, int c)
 {
     s->taken--;
-    CALL(sub_5cc5dd, c, s->file);
+    CALL(Stream_PutBackByte, c, s->file);
 }
 
 static int is_5cbb67(int c, int kind)
 {
-    if (GAME_VAR(int, 0x5f11f4) > 1) return CALL(Char_GetTypeMask, c, kind);
-    return GAME_VAR(uint8_t *, 0x5f0fe8)[c * 2] & kind;
+    if (GAME_VAR(int, ADDR(Locale_MaxCharBytes)) > 1) return CALL(Char_GetTypeMask, c, kind);
+    return GAME_VAR(uint8_t *, ADDR(Ctype_Table))[c * 2] & kind;
 }
 
 static int is_first_half_5cbb67(int c)
 {
-    return GAME_VAR(uint8_t *, 0x5f0fe8)[(uint8_t)c * 2 + 1] & FIRST_HALF >> 8;
+    return GAME_VAR(uint8_t *, ADDR(Ctype_Table))[(uint8_t)c * 2 + 1] & FIRST_HALF >> 8;
 }
 
 /* a sign in front of a number; answers whether that used up the whole width */
@@ -68,9 +68,9 @@ static void float_5cbb67(Scan_5cbb67 *s, char *text)
     }
     if (!s->has_width || s->width > 349) s->width = 349;
     p = digits_5cbb67(s, p);
-    if (GAME_VAR(char, 0x5f11f8) == (char)s->last && s->width--) {
+    if (GAME_VAR(char, ADDR(Locale_DecimalPoint)) == (char)s->last && s->width--) {
         s->last = read_5cbb67(s);
-        *p++ = GAME_VAR(char, 0x5f11f8);
+        *p++ = GAME_VAR(char, ADDR(Locale_DecimalPoint));
         p = digits_5cbb67(s, p);
     }
     if (s->digits && (s->last == 'e' || s->last == 'E') && s->width--) {
@@ -95,7 +95,7 @@ static int64_t number_5cbb67(Scan_5cbb67 *s, int base, int is64)
             put_back_5cbb67(s, s->last);
             return value;
         }
-        if (base == 16) s->last = CALL(sub_5cc58c, s->last);
+        if (base == 16) s->last = CALL(HexDigit_Adjust, s->last);
         value = (is64 ? value : (uint32_t)value) * base + (s->last - '0');
         s->digits++;
         if (s->has_width && --s->width == 0) return value;
@@ -108,7 +108,7 @@ static int64_t number_5cbb67(Scan_5cbb67 *s, int base, int is64)
 static const uint8_t *text_5cbb67(Scan_5cbb67 *s, char kind, const uint8_t *set, uint8_t unwanted)
 {
     uint8_t in_set[32], previous = 0;
-    CALL(memset_5c9b50, in_set, 0, 32);
+    CALL(Crt_MemSet, in_set, 0, 32);
     if (kind == '{' && *set == ']') {
         previous = *set++;
         in_set[']' >> 3] = 1 << (']' & 7);
@@ -140,7 +140,7 @@ static const uint8_t *text_5cbb67(Scan_5cbb67 *s, char kind, const uint8_t *set,
         if (s->wide_out) {
             s->bytes[0] = c;
             if (is_first_half_5cbb67(c)) s->bytes[1] = read_5cbb67(s);
-            CALL(sub_5ce432, &s->character, s->bytes, GAME_VAR(int, 0x5f11f4));
+            CALL(Char_ConvertToWideSafe, &s->character, s->bytes, GAME_VAR(int, ADDR(Locale_MaxCharBytes)));
             *(uint16_t *)s->out = s->character;
             s->out += 2;
         } else {
@@ -151,7 +151,7 @@ static const uint8_t *text_5cbb67(Scan_5cbb67 *s, char kind, const uint8_t *set,
 }
 
 /* the C library's _input, what sscanf does its work with */
-GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *format, uint32_t *args)) {
+GAME_FN(0x5cbb67, CDECLCALL, int, Scan_Input, (uint32_t file, const uint8_t *format, uint32_t *args)) {
     Scan_5cbb67 s = { .file = file };
     int stored = 0;
     int8_t matched = 0;
@@ -159,7 +159,7 @@ GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *f
     while (*format) {
         if (is_5cbb67(*format, SPACE)) {
             s.taken--;
-            CALL(sub_5cc5dd, CALL(sub_5cc5f4, &s.taken, file), file);
+            CALL(Stream_PutBackByte, CALL(Scan_SkipWhitespace, &s.taken, file), file);
             while (CALL(Flags_HasBit8, *++format));
         }
         if (*format != '%') {
@@ -200,7 +200,7 @@ GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *f
 
             char kind = *format | 0x20;   /* this also makes [ into { */
             if (kind == 'c' || kind == '{') s.last = read_5cbb67(&s);
-            else if (kind != 'n') s.last = CALL(sub_5cc5f4, &s.taken, file);
+            else if (kind != 'n') s.last = CALL(Scan_SkipWhitespace, &s.taken, file);
             if (s.has_width && !s.width) {
                 put_back_5cbb67(&s, s.last);
                 break;
@@ -240,7 +240,7 @@ GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *f
                 if (!s.digits) goto end;
                 if (s.skip) break;
                 stored++;
-                CALL_CDECL(GAME_VAR(uint32_t, 0x5f0fd8), s.big - 1, s.out, text);
+                CALL_CDECL(Float_AssignHook, s.big - 1, s.out, text);
                 break;
             }
             case 'i':

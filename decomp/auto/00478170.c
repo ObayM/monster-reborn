@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<SharedRef-like, 16 bytes>::insert(pos, n, value) fill-insert */
-GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
+GAME_FN(0x478170, THISCALL, void, Vector_InsertBadgeRefs, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
     uint8_t *end = FIELD(uint8_t *, self, 8);
     if ((uint32_t)((int32_t)(FIELD(uint8_t *, self, 0xc) - end) >> 4) >= n) {
         if ((uint32_t)((int32_t)(end - pos) >> 4) >= n) {
@@ -11,7 +11,7 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos
                 uint8_t *dst = end;
                 uint8_t *d, *s;
                 while (src != end) {
-                    CALL(SharedRef_CopyCtor, dst, src);
+                    CALL(SharedRef_CopyBadge, dst, src);
                     src += 16;
                     dst += 16;
                 }
@@ -58,13 +58,13 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos
             uint8_t *e;
             uint32_t cnt;
             for (p = pos; p != end; p += 16) {
-                CALL(SharedRef_CopyCtor, dst, p);
+                CALL(SharedRef_CopyBadge, dst, p);
                 dst += 16;
             }
             e = FIELD(uint8_t *, self, 8);
             cnt = n - (uint32_t)((int32_t)(e - pos) >> 4);
             while (cnt != 0) {
-                CALL(SharedRef_CopyCtor, e, val);
+                CALL(SharedRef_CopyBadge, e, val);
                 e += 16;
                 cnt--;
             }
@@ -92,20 +92,20 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos
         mem = (uint8_t *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
         d = mem;
         for (p = FIELD(uint8_t *, self, 4); p != pos; p += 16) {
-            CALL(SharedRef_CopyCtor, d, p);
+            CALL(SharedRef_CopyBadge, d, p);
             d += 16;
         }
         {
             uint8_t *f = d;
             for (cnt = n; cnt != 0; cnt--) {
-                CALL(SharedRef_CopyCtor, f, val);
+                CALL(SharedRef_CopyBadge, f, val);
                 f += 16;
             }
         }
         d = d + (n << 4);
         e = FIELD(uint8_t *, self, 8);
         for (p = pos; p != e; p += 16) {
-            CALL(SharedRef_CopyCtor, d, p);
+            CALL(SharedRef_CopyBadge, d, p);
             d += 16;
         }
         e = FIELD(uint8_t *, self, 8);

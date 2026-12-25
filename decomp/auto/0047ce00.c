@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases the object's counted allocation, destroys subobjects, and resets its bases */
-GAME_FN(0x47ce00, THISCALL, void, sub_47ce00, (void *self))
+GAME_FN(0x47ce00, THISCALL, void, AlbumScrollBar_Destruct, (void *self))
 {
     uint8_t *p = (uint8_t *)self;
     uint32_t ref = *(uint32_t *)(p + 0xe4);
@@ -20,17 +20,17 @@ GAME_FN(0x47ce00, THISCALL, void, sub_47ce00, (void *self))
     *(uint32_t *)(p + 0xe8) = 0;
     *(uint32_t *)(p + 0xec) = 0;
 
-    *(uint32_t *)(p + 0x64) = 0x5da4b0U;
+    *(uint32_t *)(p + 0x64) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), p + 0x64, 0x7fffffffU);
 
     uint32_t last = *(uint32_t *)(p + 0xc8);
     uint32_t first = *(uint32_t *)(p + 0xc4);
-    CALL(Vec_Erase, p + 0xc0, first, last);
+    CALL(OwnVec_Erase, p + 0xc0, first, last);
     CALL(OwnVec_Clear, p + 0xc0);
-    CALL(sub_549630, p + 0x64);
+    CALL(AssetList_Destruct, p + 0x64);
 
-    *(uint32_t *)(p + 0x00) = 0x5daa98U;
-    *(uint32_t *)(p + 0x04) = 0x5daa58U;
+    *(uint32_t *)(p + 0x00) = ADDR(Control_Vtable);
+    *(uint32_t *)(p + 0x04) = ADDR(SharedRef_MouseVtable);
 
     uint32_t link = *(uint32_t *)(p + 0x0c);
     if (link != 0) {
@@ -53,5 +53,5 @@ GAME_FN(0x47ce00, THISCALL, void, sub_47ce00, (void *self))
     }
 
     *(uint32_t *)(p + 0x08) = 0;
-    *(uint32_t *)(p + 0x04) = 0x5da448U;
+    *(uint32_t *)(p + 0x04) = ADDR(SharedRef_BaseVtable);
 }

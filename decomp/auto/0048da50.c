@@ -30,7 +30,7 @@ static void copy_bytes(void *dst, const void *src, uint32_t n) {
 }
 
 /* builds a font-tagged string and assigns it to a list entry */
-GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, const char *text)) {
+GAME_FN(0x48da50, THISCALL, void, Chat_ShowLine, (uint32_t self, uint32_t index, const char *text)) {
     LocalStr b;
     uint32_t n;
     uint32_t old;
@@ -43,10 +43,10 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     uint32_t dataAddr;
 
     b.flag = (uint8_t)index;
-    CALL(RefString_Release, &b, 0);
+    CALL(String_Tidy, &b, 0);
 
     n = cstr_len((const char *)STR(0x5ec870, "<FONT color=\"#0000FF\">"));
-    if ((CALL(StrBuf_Reserve, &b, n, 1u) & 0xffu) != 0) {
+    if ((CALL(String_Reserve, &b, n, 1u) & 0xffu) != 0) {
         char *dst = b.data;
         char *dp;
         copy_bytes(dst, (const void *)STR(0x5ec870, "<FONT color=\"#0000FF\">"), n);
@@ -56,21 +56,21 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     }
 
     {
-        const char *s2 = (const char *)CALL(sub_44bab0, index);
+        const char *s2 = (const char *)CALL(Lan_GetName, index);
         n = cstr_len(s2);
         old = b.len;
         if (String_NoPosition - old <= n) {
-            CALL(Xlen_5c1ad6);
+            CALL(String_ThrowLengthError);
         }
         if (n != 0) {
             old = b.len;
             total = old + n;
-            if ((CALL(StrBuf_Reserve, &b, total, 0u) & 0xffu) != 0) {
+            if ((CALL(String_Reserve, &b, total, 0u) & 0xffu) != 0) {
                 char *dst;
                 old = b.len;
                 dst = b.data + old;
                 copy_bytes(dst, s2, n);
-                CALL(sub_402960, &b, total);
+                CALL(String_SetLength, &b, total);
             }
         }
     }
@@ -78,34 +78,34 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     n = cstr_len((const char *)STR(0x5ec860, "</FONT><BR> "));
     old = b.len;
     if (String_NoPosition - old <= n) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n != 0) {
         old = b.len;
         total = old + n;
-        if ((CALL(StrBuf_Reserve, &b, total, 0u) & 0xffu) != 0) {
+        if ((CALL(String_Reserve, &b, total, 0u) & 0xffu) != 0) {
             char *dst;
             old = b.len;
             dst = b.data + old;
             copy_bytes(dst, (const void *)STR(0x5ec860, "</FONT><BR> "), n);
-            CALL(sub_402960, &b, total);
+            CALL(String_SetLength, &b, total);
         }
     }
 
     n = cstr_len(text);
     old = b.len;
     if (String_NoPosition - old <= n) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n != 0) {
         old = b.len;
         total = old + n;
-        if ((CALL(StrBuf_Reserve, &b, total, 0u) & 0xffu) != 0) {
+        if ((CALL(String_Reserve, &b, total, 0u) & 0xffu) != 0) {
             char *dst;
             old = b.len;
             dst = b.data + old;
             copy_bytes(dst, text, n);
-            CALL(sub_402960, &b, total);
+            CALL(String_SetLength, &b, total);
         }
     }
 
@@ -123,7 +123,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     this2 = self + edx * 4u + 0x10u;
     width = ((uint32_t)(-(int32_t)(index != 0u)) & 0xfffffe70u) + 0x1f4u;
 
-    CALL(sub_48c3a0, this2, 0x104u, width, p, 9u - index, 0u);
+    CALL(Balloon_Show, this2, 0x104u, width, p, 9u - index, 0u);
 
     dataAddr = (uint32_t)b.data;
     *(uint32_t *)(self + 0x1b8u + index * 4u) = 0x20u;

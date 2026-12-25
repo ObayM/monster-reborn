@@ -1,23 +1,23 @@
 #include "../decomp.h"
 
 /* constructor: stores two bytes and allocates a sentinel node in a global tree/list (head created lazily) */
-GAME_FN(0x45d350, THISCALL, uint32_t, sub_45d350, (uint8_t *self, uint8_t *a, uint8_t *b)) {
+GAME_FN(0x45d350, THISCALL, uint32_t, ObjectSet_Construct, (uint8_t *self, uint8_t *a, uint8_t *b)) {
     uint32_t guard[2] = {0, 0};
     uint32_t node, head;
     self[0] = *b;
     self[1] = *a;
     self[8] = 0;
     CALL(CritSec_Enter, guard);
-    if (GAME_VAR(uint32_t, 0x5f3338) == 0) {
+    if (ObjectSet_Nil == 0) {
         uint32_t p = CALL(Mem_Alloc, 0x14);
         FIELD(uint32_t, p, 4) = 0;
         FIELD(uint32_t, p, 0x10) = 1;
-        GAME_VAR(uint32_t, 0x5f3338) = p;
+        ObjectSet_Nil = p;
         FIELD(uint32_t, p, 0) = 0;
-        FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3338), 8) = 0;
+        FIELD(uint32_t, ObjectSet_Nil, 8) = 0;
     }
-    GAME_VAR(uint32_t, 0x5f333c) = GAME_VAR(uint32_t, 0x5f333c) + 1;
-    head = GAME_VAR(uint32_t, 0x5f3338);
+    ObjectSet_NilUsers = ObjectSet_NilUsers + 1;
+    head = ObjectSet_Nil;
     node = CALL(Mem_Alloc, 0x14);
     FIELD(uint32_t, node, 4) = head;
     FIELD(uint32_t, node, 0x10) = 0;
@@ -26,6 +26,6 @@ GAME_FN(0x45d350, THISCALL, uint32_t, sub_45d350, (uint8_t *self, uint8_t *a, ui
     FIELD(uint32_t, node, 0) = node;
     node = FIELD(uint32_t, self, 4);
     FIELD(uint32_t, node, 8) = node;
-    CALL_THIS(AT_sub_5c1ec9, guard);
+    CALL_THIS(AT_CritSec_Leave, guard);
     return (uint32_t)self;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* range test of the point written by sub-object vtable[1]; returns 0, 1 or -1 */
-GAME_FN(0x471160, THISCALL, int32_t, sub_471160, (uint8_t *self)) {
+/* 0 the list, 1 the name box, -1 neither. */
+GAME_FN(0x471160, THISCALL, int32_t, ListScreen_HitTest, (uint8_t *self)) {
     int32_t *pos = (int32_t *)((uint8_t *)guest_frame() + 0xc);
     void **obj = FIELD(void **, self, 0x9c);
     uint32_t fn = ((uint32_t *)*obj)[1];

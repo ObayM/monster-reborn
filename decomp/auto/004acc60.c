@@ -23,11 +23,11 @@ struct TreeObj {
 _Static_assert(offsetof(TreeObj, head) == 0x04 && offsetof(TreeObj, count) == 0x0c, "TreeObj");
 
 static TreeNode *Tree_GetNil_4acc60(void) {
-    return (TreeNode *)(uint32_t)GAME_VAR(uint32_t, 0x5f6d88);
+    return (TreeNode *)(uint32_t)Surface_RegistryNil;
 }
 
 /* inserts a node into a red-black tree using an insertion hint and rebalances */
-GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
+GAME_FN(0x4acc60, THISCALL, TreeNode **, SurfaceSet_InsertNode,
         (TreeObj *self, TreeNode **out, uint32_t arg2, uint32_t arg3, uint32_t *arg4)) {
     uint32_t lock_outer = 0;
     uint32_t lock_a = arg3;
@@ -47,7 +47,7 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
     new_node->color = 0;
     new_node->left = Tree_GetNil_4acc60();
     new_node->right = Tree_GetNil_4acc60();
-    CALL(sub_4138d0, &new_node->value, arg4);
+    CALL(Vector_ConstructDword, &new_node->value, arg4);
 
     cnt = self->count;
     head = self->head;
@@ -97,7 +97,7 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
                         }
                         y->left = cur;
                         cur->parent = y;
-                        CALL_THIS(AT_sub_5c1ec9, &lock_a);
+                        CALL_THIS(AT_CritSec_Leave, &lock_a);
                     }
 
                     parent = cur->parent;
@@ -129,7 +129,7 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
                             g->parent = y;
                         }
                     }
-                    CALL_THIS(AT_sub_5c1ec9, &lock_b);
+                    CALL_THIS(AT_CritSec_Leave, &lock_b);
                 } else {
                     parent->color = 1;
                     uncle->color = 1;
@@ -157,7 +157,7 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
                         }
                         y->right = cur;
                         cur->parent = y;
-                        CALL_THIS(AT_sub_5c1ec9, &lock_c);
+                        CALL_THIS(AT_CritSec_Leave, &lock_c);
                     }
 
                     parent = cur->parent;
@@ -182,7 +182,7 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
                     }
                     y->left = g;
                     g->parent = y;
-                    CALL_THIS(AT_sub_5c1ec9, &lock_d);
+                    CALL_THIS(AT_CritSec_Leave, &lock_d);
                 } else {
                     parent->color = 1;
                     uncle->color = 1;
@@ -195,6 +195,6 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, Tree_InsertHint,
 
     head->parent->color = 1;
     *out = new_node;
-    CALL_THIS(AT_sub_5c1ec9, &lock_outer);
+    CALL_THIS(AT_CritSec_Leave, &lock_outer);
     return out;
 }

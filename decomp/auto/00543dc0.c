@@ -9,7 +9,7 @@ struct ObjHolder {
 };
 _Static_assert(offsetof(ObjHolder, obj) == 4 && offsetof(ObjHolder, owned) == 8, "ObjHolder");
 
-GAME_FN(0x543dc0, THISCALL, uint32_t, ObjHolder_Clear, (ObjHolder *self)) {
+GAME_FN(0x543dc0, THISCALL, uint32_t, OwnedArray_DestructArchiveEntries, (ObjHolder *self)) {
     uint32_t eax = self->obj;
     self->vtbl = STR(0x5dc8a8, "@@T");
     if (eax != 0 && self->owned != 0) {

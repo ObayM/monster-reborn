@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Tiled blit: queries the source object's size, walks 16-pixel cells using a LUT-derived height, and calls the blitter on p1. */
-GAME_FN(0x55b6b0, CDECLCALL, uint32_t, sub_55b6b0,
+GAME_FN(0x55b6b0, CDECLCALL, uint32_t, Wipe_RandomBars,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, int32_t p5,
          uint32_t p6, uint32_t p7, uint32_t p8)) {
     uint8_t *g;
@@ -53,7 +53,7 @@ GAME_FN(0x55b6b0, CDECLCALL, uint32_t, sub_55b6b0,
     vt = FIELD(uint32_t, (void *)p2, 0);
     CALL_THIS(FIELD(uint32_t, (void *)vt, 0x38), (void *)p2,
               (uint32_t)(g + 0x04), (uint32_t)(g + 0x0c));
-    CALL(sub_558bc0);
+    CALL(Wipe_EnsureTables);
 
     height = (int32_t)FIELD(uint32_t, g, 0x0c);
     FIELD(uint32_t, g, 0x10) = 0u;
@@ -74,7 +74,7 @@ GAME_FN(0x55b6b0, CDECLCALL, uint32_t, sub_55b6b0,
                 FIELD(uint32_t, g, 0x14) = (uint32_t)row;
 
                 idx = (((uint32_t)(x_slot >> 3) + (uint32_t)row) & 0xffu);
-                table = GAME_VAR(uint32_t, 0x00a52eb4);
+                table = Wipe_Noise;
                 byteval = (uint32_t)FIELD(uint8_t, (void *)table, idx);
 
                 t = (byteval >> 1) + (uint32_t)p5;

@@ -23,7 +23,7 @@ GAME_FN(0x565520, THISCALL, void, TimerSet_Insert, (uint32_t *self, uint32_t *ou
             else esi = (uint32_t *)edi[2];
         } while (esi != nil);
     }
-    CALL_THIS(AT_sub_5c1ec9, &lock);
+    CALL_THIS(AT_CritSec_Leave, &lock);
 
     if (*(uint8_t *)((uint8_t *)self + 8) != 0) {
         r = (uint32_t *)CALL(TimerSet_InsertNode, self, &p3, esi, edi, p3);

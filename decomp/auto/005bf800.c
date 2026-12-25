@@ -14,21 +14,21 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
 
     if ((uint32_t)r == 0xa53760) {
         uint32_t eax, ecx;
-        if (GAME_VAR(uint32_t, 0xa53768) < ebp) {
-            CALL(Xran_5c1d02);
+        if (Dialog_NextTextLength < ebp) {
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, 0xa53760);
-        eax = GAME_VAR(uint32_t, 0xa53768);
+        eax = Dialog_NextTextLength;
         ecx = eax - ebp;
         if (!(ecx >= esi)) esi = ecx;
         if (esi != 0) {
-            uint32_t edx = GAME_VAR(uint32_t, 0xa53764);
+            uint32_t edx = Dialog_NextTextStart;
             uint32_t p = edx + ebp;
             uint32_t edi;
-            CALL(memmove_5c38c0, p, p + esi, eax - esi - ebp);
-            edi = GAME_VAR(uint32_t, 0xa53768) - esi;
-            if (CALL(StrBuf_Reserve, 0xa53760, edi, 0) & 0xff) {
-                CALL(sub_402960, 0xa53760, edi);
+            CALL(Mem_MoveBytes, p, p + esi, eax - esi - ebp);
+            edi = Dialog_NextTextLength - esi;
+            if (CALL(String_Reserve, 0xa53760, edi, 0) & 0xff) {
+                CALL(String_SetLength, 0xa53760, edi);
             }
         }
         CALL(String_Erase, 0xa53760, 0, 0);
@@ -39,25 +39,25 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
             if (p == 0) p = ADDR(String_Empty);
             if (*(uint8_t *)(p - 1) < 0xfe) {
                 uint32_t q;
-                CALL(RefString_Release, 0xa53760, 1);
+                CALL(String_Tidy, 0xa53760, 1);
                 q = r[1];
                 if (q == 0) q = ADDR(String_Empty);
-                GAME_VAR(uint32_t, 0xa53764) = q;
-                GAME_VAR(uint32_t, 0xa53768) = r[2];
-                GAME_VAR(uint32_t, 0xa5376c) = r[3];
+                Dialog_NextTextStart = q;
+                Dialog_NextTextLength = r[2];
+                Dialog_NextTextRoom = r[3];
                 *(uint8_t *)(q - 1) = (uint8_t)(*(uint8_t *)(q - 1) + 1);
                 done = 1;
             }
         }
         if (!done) {
-            if (CALL(StrBuf_Reserve, 0xa53760, ebp, 1) & 0xff) {
+            if (CALL(String_Reserve, 0xa53760, ebp, 1) & 0xff) {
                 uint8_t *src = (uint8_t *)r[1];
                 uint8_t *dst;
                 uint32_t i;
                 if (src == 0) src = (uint8_t *)ADDR(String_Empty);
-                dst = (uint8_t *)GAME_VAR(uint32_t, 0xa53764);
+                dst = (uint8_t *)Dialog_NextTextStart;
                 for (i = 0; i < ebp; i++) dst[i] = src[i];
-                CALL(sub_402960, 0xa53760, ebp);
+                CALL(String_SetLength, 0xa53760, ebp);
             }
         }
     }

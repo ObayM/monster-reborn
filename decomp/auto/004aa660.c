@@ -6,7 +6,7 @@ GAME_FN(0x4aa660, THISCALL, uint32_t, Surface_GetPixel, (void *self, int32_t x, 
         return 0;
     }
     if (x < 0 || y < 0 || x >= FIELD(int32_t, self, 0x20) || y >= FIELD(int32_t, self, 0x24)) {
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, self);
         return 0xffffffffu;
     }
     uint32_t fmt = FIELD(uint32_t, self, 0x74);
@@ -52,6 +52,6 @@ GAME_FN(0x4aa660, THISCALL, uint32_t, Surface_GetPixel, (void *self, int32_t x, 
         r = 0;
         break;
     }
-    CALL(sub_4ac2b0, self);
+    CALL(Surface_Unlock, self);
     return r;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Unpacks a 16-bit packed field at +0x24 into derived fields (calls Place_GetScreenPos, which returns a 64-bit edx:eax pair) */
-GAME_FN(0x418a80, THISCALL, void, sub_418a80, (uint8_t *self)) {
+GAME_FN(0x418a80, THISCALL, void, CardView_SnapToSpot, (uint8_t *self)) {
     uint32_t w = *(uint16_t *)(self + 0x24);
     uint64_t r = CALL64(Place_GetScreenPos, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
     uint32_t lo = (uint32_t)r;

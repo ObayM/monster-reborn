@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adds a table-based per-channel colour delta (bytes 0..2) from src to self and clears byte 3 */
-GAME_FN(0x4d7df0, THISCALL, uint32_t, Color_AddDelta, (uint8_t *self, const uint8_t *src, int32_t param)) {
+GAME_FN(0x4d7df0, THISCALL, uint32_t, Pixel32_MixBgr, (uint8_t *self, const uint8_t *src, int32_t param)) {
     const uint8_t *tbl = (const uint8_t *)0x60ef03;
     uint32_t off = (uint32_t)param << 9;
     uint32_t idx;

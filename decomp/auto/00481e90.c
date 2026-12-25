@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears an owner flag and object pointer; if the flag was set, deletes the object via vtable[0](1) */
-GAME_FN(0x481e90, THISCALL, void, OwnedPtr_Release, (uint8_t *self)) {
+GAME_FN(0x481e90, THISCALL, void, AutoPtr_Reset, (uint8_t *self)) {
     uint8_t flag = FIELD(uint8_t, self, 0);
     FIELD(uint8_t, self, 0) = 0;
     if (flag == 0) {

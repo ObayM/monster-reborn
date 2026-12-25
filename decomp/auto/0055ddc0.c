@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* one-time teardown of a global tree/cache object */
-GAME_FN(0x55ddc0, THISCALL, void, sub_55ddc0, (uint32_t self)) {
+GAME_FN(0x55ddc0, THISCALL, void, SoundSet_StaticDestruct, (uint32_t self)) {
     uint32_t node;
     uint8_t *slot;
     uint32_t p, first, cnt, q;
@@ -12,27 +12,27 @@ GAME_FN(0x55ddc0, THISCALL, void, sub_55ddc0, (uint32_t self)) {
     GAME_VAR(uint8_t, 0xa536f0) = (uint8_t)(cl | 1u);
 
     slot = (uint8_t *)&node;
-    *(uint32_t *)slot = 0xa536f8u;
+    *(uint32_t *)slot = ADDR(Sound_Set);
 
-    p = GAME_VAR(uint32_t, 0xa536fc);
+    p = Sound_SetHead;
     first = *(uint32_t *)p;
-    CALL(Tree_EraseRange_55f140, 0xa536f8u, (uint32_t)slot, first, p);
+    CALL(SoundSet_EraseRange, 0xa536f8u, (uint32_t)slot, first, p);
 
-    p = GAME_VAR(uint32_t, 0xa536fc);
+    p = Sound_SetHead;
     CALL(Mem_Free, p);
-    GAME_VAR(uint32_t, 0xa536fc) = 0;
-    GAME_VAR(uint32_t, 0xa53704) = 0;
+    Sound_SetHead = 0;
+    Sound_SetCount = 0;
 
     CALL(CritSec_Enter, (uint32_t)slot);
 
-    cnt = GAME_VAR(uint32_t, 0xa5370c);
+    cnt = Sound_SetNilUsers;
     cnt = cnt - 1u;
-    GAME_VAR(uint32_t, 0xa5370c) = cnt;
+    Sound_SetNilUsers = cnt;
     if (cnt == 0) {
-        q = GAME_VAR(uint32_t, 0xa53708);
+        q = Sound_SetNil;
         CALL(Mem_Free, q);
-        GAME_VAR(uint32_t, 0xa53708) = 0;
+        Sound_SetNil = 0;
     }
 
-    CALL_THIS(AT_sub_5c1ec9, (uint32_t)slot);
+    CALL_THIS(AT_CritSec_Leave, (uint32_t)slot);
 }

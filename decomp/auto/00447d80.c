@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* picks an item index via this+0x60, then sets this+0xbc to 1 if (x,y) lies inside the item's rect */
-GAME_FN(0x447d80, THISCALL, uint32_t, HitTest_447d80, (uint32_t self, int32_t x, int32_t y)) {
+GAME_FN(0x447d80, THISCALL, uint32_t, Button_HitTest, (uint32_t self, int32_t x, int32_t y)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *slotA = (uint32_t *)(frame + 0x8);
     uint32_t *slotB = (uint32_t *)(frame + 0xc);

@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* links a node into the circular list of another node (or makes it a standalone list head), copying the owner pointer; returns the node */
-GAME_FN(0x40c8c0, CDECLCALL, uint32_t, ListNode_Link_40c8c0, (uint32_t *node, uint32_t *other)) {
+GAME_FN(0x40c8c0, CDECLCALL, uint32_t, SharedRef_CopyEffect, (uint32_t *node, uint32_t *other)) {
     if (node == NULL) {
         return 0;
     }
-    node[0] = 0x5da438;
+    node[0] = ADDR(SharedRef_EffectVtable);
     if (other[2] != 0) {
         node[2] = (uint32_t)other;
         node[3] = other[3];

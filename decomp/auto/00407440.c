@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates card state and walks a list of objects, clearing a global flag if none reports busy */
-GAME_FN(0x407440, CDECLCALL, void, sub_407440, (void)) {
+GAME_FN(0x407440, CDECLCALL, void, Command_ReactToCardChange, (void)) {
     uint32_t lo, esi, r, ecx_v, id, v, base, p, obj, vtbl;
     uint8_t dl, res;
 
@@ -14,12 +14,12 @@ GAME_FN(0x407440, CDECLCALL, void, sub_407440, (void)) {
 
     if ((dl & 0x7f) == 0) {
         id = CALL(Card_Kind, r) & 0xffffu;
-        CALL(sub_403c80, esi, id, ecx_v);
+        CALL(Reaction_OnCardChanged, esi, id, ecx_v);
         v = Command_State;
         Command_State = v ^ (((v + 1u) ^ v) & 0x7fu);
     }
 
-    base = GAME_VAR(uint32_t, 0x5f3280);
+    base = DuelField_Instance;
     p = FIELD(uint32_t, (void *)base, 0x132c);
     if (p != FIELD(uint32_t, (void *)base, 0x1330)) {
         do {

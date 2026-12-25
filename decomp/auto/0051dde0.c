@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates a 16-bit value using a banked table lookup unless the key matches self. */
-GAME_FN(0x51dde0, THISCALL, void, sub_51dde0, (uint16_t *self, uint16_t *dst, uint16_t *src)) {
+GAME_FN(0x51dde0, THISCALL, void, Keyed555_SubFaded, (uint16_t *self, uint16_t *dst, uint16_t *src)) {
     uint16_t key = *src;
 
     if (key == *self) {

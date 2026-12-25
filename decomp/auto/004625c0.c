@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* Tears down sub-object members: destroys arrays, releases refcounted buffer, frees vectors. */
-GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
+GAME_FN(0x4625c0, THISCALL, uint32_t, SortPanel_Destruct, (uint8_t *self))
 {
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 7, 0x448080);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 7, AT_Button_Destruct);
 
     uint8_t *it = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe0);
     uint8_t *end = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe4);
@@ -33,18 +33,18 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
     *(uint32_t *)(sub + 0x84) = 0;
     *(uint32_t *)(sub + 0x88) = 0;
 
-    *(uint32_t *)(sub + 0x00) = 0x5da4b0;
+    *(uint32_t *)(sub + 0x00) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
 
     uint32_t *vec = (uint32_t *)(sub + 0x5c);
-    uint32_t res = CALL(Range_MoveFlagPtr, vec[2], vec[2], vec[1]);
+    uint32_t res = CALL(Vector8_MoveObjects, vec[2], vec[2], vec[1]);
     uint32_t oldend = vec[2];
-    CALL(Range_DestroyObjects, res, oldend);
+    CALL(OwnVec_DestroyRange, res, oldend);
     vec[2] = res;
 
     uint32_t cur = vec[1];
     while (cur != res) {
-        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)(uintptr_t)cur, 0);
+        CALL(OwnedPtr_Delete, (uint8_t *)(uintptr_t)cur, 0);
         cur += 8;
     }
 
@@ -53,6 +53,6 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
     vec[2] = 0;
     vec[3] = 0;
 
-    CALL(sub_549630, sub);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, sub);
+    return CALL(ScreenObject_Destruct, self);
 }

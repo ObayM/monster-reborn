@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns the embedded sub-object at this+0x114 (or NULL if inactive), refreshing its contents first */
-GAME_FN(0x54cc70, THISCALL, uint32_t *, sub_54cc70, (uint8_t *self)) {
+GAME_FN(0x54cc70, THISCALL, uint32_t *, Movie_GetFrameSurface, (uint8_t *self)) {
     uint32_t vtbl, obj, obj_vtbl, fn, res;
 
     if (*(uint8_t *)(self + 0x194) == 0) {

@@ -3,7 +3,7 @@
 static uint32_t picture_at(uint8_t *list, int i) { return picture(list, &i); }
 
 /* draws the cards dealt out one by one: each flies spinning to its spot in the row and lands, with sparkles for the marked side */
-GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst))
+GAME_FN(0x457520, THISCALL, void, CoinEffect_Draw, (uint8_t *self, uint32_t dst))
 {
     uint8_t *list = self + 0x28;
     int base = FIELD(int, self, 0x10) - (FIELD(int, self, 0x14) + 4) * 0x80, w, h;
@@ -84,7 +84,7 @@ GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst)
                 PICTURE_SIZE(pic, &shine_w, &shine_h);
                 pic = picture_at(list, 4);
                 PICTURE_SIZE(pic, &glint_w, &glint_h);
-                CALL(Surface_FillRect_4b1160, canvas, 0);
+                CALL(Surface_FillRect, canvas, 0);
                 pic = picture_at(list, 4);
                 CALL(Surface_BlitConvert, canvas, pic, (shine_w + glint_w) * (base * 2 + 0x280) / 256 - glint_w, 0, 0, 0, 0);
                 pic = picture_at(list, 3);

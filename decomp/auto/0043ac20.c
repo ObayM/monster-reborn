@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* marks five embedded entries active and forwards to a cleanup routine */
-GAME_FN(0x43ac20, THISCALL, uint32_t, sub_43ac20, (uint8_t *self)) {
+GAME_FN(0x43ac20, THISCALL, uint32_t, DuelList_ShowSlots, (uint8_t *self)) {
     uint8_t *entry = self + 0x15c;
     int i;
 
@@ -11,5 +11,5 @@ GAME_FN(0x43ac20, THISCALL, uint32_t, sub_43ac20, (uint8_t *self)) {
             FIELD(uint8_t, (uint8_t *)p, 4) = 1;
         }
     }
-    return CALL(sub_43abf0, self, FIELD(uint32_t, self, 0x1b8));
+    return CALL(DuelList_PointAtSlot, self, FIELD(uint32_t, self, 0x1b8));
 }

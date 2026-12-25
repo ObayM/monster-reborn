@@ -11,39 +11,39 @@ GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t param_1, uint32_t para
     int32_t idx;
 
     if (param_1 == 0) return 0xffffffff;
-    eqp = (uint8_t *)CALL(StrChrMb_5cfd6a, param_1, 0x3d);
+    eqp = (uint8_t *)CALL(String_FindCharMb, param_1, 0x3d);
     if (eqp == 0) return 0xffffffff;
     if (param_1 == (uint32_t)eqp) return 0xffffffff;
 
     bVar6 = (eqp[1] == 0) ? 1u : 0u;
 
-    eax = GAME_VAR(uint32_t, 0xa539b0);
+    eax = Env_Table;
     if (eax == GAME_VAR(uint32_t, 0xa539b4)) {
         eax = CALL(Array_ConvertCopy, eax);
-        GAME_VAR(uint32_t, 0xa539b0) = eax;
+        Env_Table = eax;
     }
 
     if (eax == 0) {
-        if (param_2 == 0 || GAME_VAR(uint32_t, 0xa539b8) == 0) {
+        if (param_2 == 0 || Env_WideTable == 0) {
             uint32_t p;
             if (bVar6 != 0) return 0;
-            p = CALL(malloc_5c5b32, 4);
-            GAME_VAR(uint32_t, 0xa539b0) = p;
+            p = CALL(Crt_Malloc, 4);
+            Env_Table = p;
             if (p == 0) return 0xffffffff;
             *(uint32_t *)p = 0;
-            if (GAME_VAR(uint32_t, 0xa539b8) == 0) {
-                uint32_t p2 = CALL(malloc_5c5b32, 4);
-                GAME_VAR(uint32_t, 0xa539b8) = p2;
+            if (Env_WideTable == 0) {
+                uint32_t p2 = CALL(Crt_Malloc, 4);
+                Env_WideTable = p2;
                 if (p2 == 0) return 0xffffffff;
                 *(uint32_t *)p2 = 0;
             }
         } else {
-            if (CALL(ConvWideListToMb_5cf3ec) != 0) return 0xffffffff;
+            if (CALL(Env_ConvertWideListToMb) != 0) return 0xffffffff;
         }
     }
 
     esi = (uint32_t)eqp - param_1;
-    base = (uint32_t *)GAME_VAR(uint32_t, 0xa539b0);
+    base = (uint32_t *)Env_Table;
     saved_base = base;
     idx = (int32_t)CALL(StrList_FindKey, param_1, esi);
 
@@ -55,18 +55,18 @@ GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t param_1, uint32_t para
         u = (uint32_t)idx;
         if (idx < 0) u = 0u - u;
         size = u * 4 + 8;
-        nb = (uint32_t *)CALL(crt_realloc, (uint32_t)saved_base, size);
+        nb = (uint32_t *)CALL(Crt_Realloc, (uint32_t)saved_base, size);
         if (nb == 0) return 0xffffffff;
         nb[u] = param_1;
         nb[u + 1] = 0;
-        GAME_VAR(uint32_t, 0xa539b0) = (uint32_t)nb;
+        Env_Table = (uint32_t)nb;
     } else if (bVar6 == 0) {
         base[idx] = param_1;
     } else {
         uint32_t *p;
         uint32_t u;
         uint32_t *nb;
-        CALL(CrtFree_5c50aa, base[idx]);
+        CALL(Crt_Free, base[idx]);
         p = base + idx;
         u = (uint32_t)idx;
         while (*p != 0) {
@@ -74,24 +74,24 @@ GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t param_1, uint32_t para
             u++;
             p++;
         }
-        nb = (uint32_t *)CALL(crt_realloc, (uint32_t)saved_base, u * 4);
+        nb = (uint32_t *)CALL(Crt_Realloc, (uint32_t)saved_base, u * 4);
         if (nb != 0) {
-            GAME_VAR(uint32_t, 0xa539b0) = (uint32_t)nb;
+            Env_Table = (uint32_t)nb;
         }
     }
 
     if (param_2 != 0) {
-        uint32_t len = CALL(strlen_5c6070, param_1);
-        uint32_t nameBuf = CALL(malloc_5c5b32, len + 2);
+        uint32_t len = CALL(Crt_StrLen, param_1);
+        uint32_t nameBuf = CALL(Crt_Malloc, len + 2);
         if (nameBuf != 0) {
             uint32_t atEq;
             uint32_t val;
-            CALL(strcpy_5c91b0, nameBuf, param_1);
+            CALL(Crt_StrCopy, nameBuf, param_1);
             atEq = nameBuf - param_1 + (uint32_t)eqp;
             *(uint8_t *)atEq = 0;
             val = (bVar6 != 0) ? 0u : (atEq + 1);
             WIN32(SetEnvironmentVariableA, nameBuf, val);
-            CALL(CrtFree_5c50aa, nameBuf);
+            CALL(Crt_Free, nameBuf);
         }
     }
     return 0;

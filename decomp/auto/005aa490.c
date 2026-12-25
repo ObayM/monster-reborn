@@ -108,13 +108,13 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
     uint32_t lc4;
     uint32_t local_8;
 
-    if (CALL(sub_5bee70) != 0) {
-        side = GAME_VAR(uint32_t, 0xa55050);
-        cur = GAME_VAR(uint32_t, 0xa55054);
-        idx = GAME_VAR(uint32_t, 0xa55058);
+    if (CALL(Pointer_IsMoving) != 0) {
+        side = Cursor_WantedPlayer;
+        cur = GAME_VAR(uint32_t, ADDR(Cursor_WantedPlace));
+        idx = GAME_VAR(uint32_t, ADDR(Cursor_WantedIndex));
     }
     lc4 = (side == (uint32_t)((uint8_t)~Duel_Seats & 1)) ? 1 : 0;
-    GAME_VAR(uint8_t, 0xa55040) |= 1;
+    GAME_VAR(uint8_t, ADDR(Cursor_WasMoved)) |= 1;
 
     if (CALL(Duel_IsNetGame) == 0) {
         if (flags & 0x10000) {
@@ -138,7 +138,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
             return 0;
         }
     } else {
-        uint32_t r = CALL(sub_48dd20, 0);
+        uint32_t r = CALL(Chat_IsLineShown, 0);
         if (r == 0 && (flags & 0xfff0000) != 0) {
             local_8 = 0;
             if ((flags & 0x10000) == 0) {
@@ -148,7 +148,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
                     v = flags >> (local_8 & 31);
                 } while ((v & 0x10000) == 0);
             }
-            if (CALL(sub_479b30) != 0) local_8 += 0xc;
+            if (CALL(GameKeys_IsShiftHeld) != 0) local_8 += 0xc;
             r = CALL(Dialog_Text, (local_8 & 0xffff) + 0x9c4);
             CALL(Chat_AddLine, 0, r);
             CALL(Net_Send, 0xf006, (uint32_t)&local_8, 2);

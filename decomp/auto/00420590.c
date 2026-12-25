@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* updates the timer display value for the selected mode/index */
-GAME_FN(0x420590, THISCALL, void, sub_420590, (uint8_t *self, uint32_t param)) {
+/* Moves the mouse pointer onto one of the screen's buttons. */
+GAME_FN(0x420590, THISCALL, void, LanScreen_PointAtButton, (uint8_t *self, uint32_t param)) {
     /* the original also uses its argument slot as scratch and as an output */
     int32_t a, b;
     uint32_t d, x, y, half;
@@ -9,12 +9,12 @@ GAME_FN(0x420590, THISCALL, void, sub_420590, (uint8_t *self, uint32_t param)) {
     if (param == 0) {
         d = FIELD(uint32_t, self, 0x18);
         int32_t sum = (int32_t)(FIELD(uint32_t, d, 0x2c) + FIELD(uint32_t, d, 0x24));
-        CALL(sub_47fc80, Pointer_Object, sum / 1000, sum / 1000, sum % 1000);
+        CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, sum / 1000, sum / 1000, sum % 1000);
         return;
     }
 
     if (param == 1) {
-        uint32_t obj = CALL(sub_417f40, self + 0x10, 6);
+        uint32_t obj = CALL(ImageList_Get, self + 0x10, 6);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x38), obj, &a, &param);
 
         int32_t t = FIELD(int32_t, FIELD(uint32_t, self, 0x18), 0x34);
@@ -57,5 +57,5 @@ GAME_FN(0x420590, THISCALL, void, sub_420590, (uint8_t *self, uint32_t param)) {
         half = (uint32_t)(left >> 31);
     }
 
-    CALL(sub_47fc80, Pointer_Object, half, x, y);
+    CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, half, x, y);
 }

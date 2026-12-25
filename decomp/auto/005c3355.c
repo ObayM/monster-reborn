@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x5c3355, CDECLCALL, uint32_t, sub_5c3355, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    return CALL(sub_5c64e4,
+GAME_FN(0x5c3355, CDECLCALL, uint32_t, Exception_FrameHandler, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+    return CALL(Exception_HandleFrame,
         param_1,
         *(uint32_t *)(param_2 + 0x0c),
         param_3,

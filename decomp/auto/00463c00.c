@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* cleanup/destructor: releases a refcounted object, resets the base at +0x18, frees the array at +0x78, then runs two sub-cleanups */
-GAME_FN(0x463c00, THISCALL, uint32_t, sub_463c00, (uint8_t *self)) {
-    CALL(sub_4a9db0, self + 0xa4);
+GAME_FN(0x463c00, THISCALL, uint32_t, SelectBox_Destruct, (uint8_t *self)) {
+    CALL(Surface_Destruct, self + 0xa4);
 
     uint32_t obj = *(uint32_t *)(self + 0x98);
     if (obj != 0) {
@@ -18,13 +18,13 @@ GAME_FN(0x463c00, THISCALL, uint32_t, sub_463c00, (uint8_t *self)) {
     *(uint32_t *)(self + 0x9c) = 0;
     *(uint32_t *)(self + 0xa0) = 0;
 
-    *(uint32_t *)(self + 0x18) = 0x5da4b0;
+    *(uint32_t *)(self + 0x18) = ADDR(ImageList_Vtable);
     uint32_t fn = GAME_VAR(uint32_t, 0x5da4c4);
     CALL_THIS(fn, self + 0x18, 0x7fffffff);
 
     uint32_t begin = *(uint32_t *)(self + 0x78);
     uint32_t end = *(uint32_t *)(self + 0x7c);
-    CALL(Range_DestroyObjects, begin, end);
+    CALL(OwnVec_DestroyRange, begin, end);
     *(uint32_t *)(self + 0x7c) = begin;
 
     uint32_t arr = *(uint32_t *)(self + 0x78);
@@ -33,6 +33,6 @@ GAME_FN(0x463c00, THISCALL, uint32_t, sub_463c00, (uint8_t *self)) {
     *(uint32_t *)(self + 0x7c) = 0;
     *(uint32_t *)(self + 0x80) = 0;
 
-    CALL(sub_549630, self + 0x18);
-    return CALL(sub_45cfe0, self + 0x4);
+    CALL(AssetList_Destruct, self + 0x18);
+    return CALL(ScreenObject_Destruct, self + 0x4);
 }

@@ -5,11 +5,11 @@
 #define D804   GAME_VAR(uint32_t, ADDR(Menu_State))
 #define W808   Menu_Cursor
 #define B808   GAME_VAR(uint8_t,  ADDR(Menu_Cursor))
-#define B809   GAME_VAR(uint8_t,  0xa57809)
+#define B809   GAME_VAR(uint8_t,  ADDR(Menu_DoStep))
 #define D808   GAME_VAR(uint32_t, ADDR(Menu_Cursor))
 #define B80A   GAME_VAR(uint8_t,  ADDR(Menu_Place))
 #define W80A   Menu_Place
-#define B80B   GAME_VAR(uint8_t,  0xa5780b)
+#define B80B   GAME_VAR(uint8_t,  ADDR(Menu_PlaceHigh))
 #define B80C   GAME_VAR(uint8_t,  ADDR(Menu_Index))
 #define D80C   GAME_VAR(uint32_t, ADDR(Menu_Index))
 #define B80E   GAME_VAR(uint8_t,  ADDR(Menu_Serial))
@@ -115,7 +115,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
 
     case 1:
         if (!Side_Bit_59df40()) {
-            CALL(Dialog_SetText, GAME_VAR(uint32_t, 0x5efa34));
+            CALL(Dialog_SetText, Menu_TextTwoTributes);
             CALL(Dialog_SetKind, 1, 0);
             goto L_adv0;
         }
@@ -135,7 +135,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         /* fallthrough */
     case 3:
         if (D54E54 & 0x102) {
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             St_Set_59df40(1);
             return 0;
         }
@@ -150,7 +150,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         }
         if (!CALL(Pick_IsConfirmed)) return 0;
         CALL(Sound_PlayMenu, 1);
-        CALL(sub_486ca0, D55044, D55048 + D5504C);
+        CALL(PlaceMarks_AddHeldTribute, D55044, D55048 + D5504C);
         Set80_A_59df40();
         goto L_adv0;
 
@@ -159,7 +159,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         /* fallthrough */
     case 5:
         if (D54E54 & 0x102) {
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             St_Set_59df40(1);
             return 0;
         }
@@ -172,7 +172,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         }
         if (!CALL(Pick_IsConfirmed)) return 0;
         CALL(Sound_PlayMenu, 1);
-        CALL(sub_486ca0, D55044, D55048 + D5504C);
+        CALL(PlaceMarks_AddHeldTribute, D55044, D55048 + D5504C);
         Set80_B_59df40();
         goto L_setF;
 
@@ -184,14 +184,14 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             D55080 = (t << 16) | (D55080 & 0xeff8ffff);
             goto L_setF;
         }
-        CALL(Dialog_SetText, GAME_VAR(uint32_t, 0x5efa30));
+        CALL(Dialog_SetText, Menu_TextOneTribute);
         CALL(Dialog_SetKind, 1, 0);
         goto L_adv0;
 
     case 0xb:
         if (W558B4 == 0) goto L_clr0;
         if (D54E54 & 0x102) {
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             St_Set_59df40(10);
             return 0;
         }
@@ -230,7 +230,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             v = CALL(Field_FindFreeZone, PLAYER);
         }
         if ((int32_t)v < 0) {
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             goto L_ret1;
         }
         if (param_2 != 0) {
@@ -273,7 +273,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
 
     case 0x1f:
         if (D54E54 & 0x102) {
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             goto L_clr0;
         }
         if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
@@ -307,7 +307,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             return 0;
         }
         if (!CALL(Pick_IsConfirmed)) return 0;
-        CALL(sub_486ca0, pp, cc);
+        CALL(PlaceMarks_AddHeldTribute, pp, cc);
         a = B80A;
         if (a == 0) {
             D55080 = ((((q << 12) | (cc & 7)) | 0x200) << 16) | (D55080 & 0xeff8ffff);
@@ -459,7 +459,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         k = B80A;
         if ((int32_t)k > (int32_t)n) goto L_adv0;
         if (!Side_Bit_59df40()) {
-            CALL(FindEntryByHighByte_40ccb0, k);
+            CALL(Selection_FindIndexByNumber, k);
         } else {
             if ((int32_t)CALL(Cpu_PickCard, PLAYER, (uint32_t)W802, 0) < 0) goto L_clr0;
         }
@@ -506,7 +506,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
     case 0x51:
         if (D54E54 & 0x102) {
             St_Set_59df40(0x50);
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             return 0;
         }
         if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
@@ -519,18 +519,18 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         }
         if (!CALL(Pick_IsConfirmed)) return 0;
         CALL(Sound_PlayMenu, 1);
-        CALL(sub_486ca0, pp, k);
+        CALL(PlaceMarks_AddHeldTribute, pp, k);
         Set80_A_59df40();
         goto L_adv0;
 
     case 0x52:
-        CALL(Dialog_SetText, GAME_VAR(uint32_t, 0x5efa3c));
+        CALL(Dialog_SetText, Menu_TextSecondTribute);
         goto L_adv0;
 
     case 0x53:
         if (D54E54 & 0x102) {
             St_Set_59df40(0x50);
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             return 0;
         }
         if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
@@ -541,7 +541,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         if (!CALL(Place_CanTribute, PLAYER, pp, k)) return 0;
         if (!CALL(Pick_IsConfirmed)) return 0;
         CALL(Sound_PlayMenu, 1);
-        CALL(sub_486ca0, pp, k);
+        CALL(PlaceMarks_AddHeldTribute, pp, k);
         Set80_B_59df40();
         goto L_setF;
 
@@ -582,7 +582,7 @@ L_59ebe9:
 L_59ebf0:
     if (!CALL(Pick_IsConfirmed)) return 0;
     CALL(Sound_PlayMenu, 1);
-    CALL(sub_486ca0, D55044, D55048 + D5504C);
+    CALL(PlaceMarks_AddHeldTribute, D55044, D55048 + D5504C);
     Set80_A_59df40();
     goto L_setF;
 

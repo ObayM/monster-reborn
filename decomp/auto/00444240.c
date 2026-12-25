@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0x00
             && offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
 /* clears the shared-reference link and switches the object's vtable */
-GAME_FN(0x444240, THISCALL, void, SharedRef_Clear, (SharedRef *self)) {
+GAME_FN(0x444240, THISCALL, void, SharedRef_DestructSession, (SharedRef *self)) {
     self->vtbl = (uint32_t *)STR(0x5daf34, "pCD");
 
     SharedRef *next = self->next;
@@ -36,5 +36,5 @@ GAME_FN(0x444240, THISCALL, void, SharedRef_Clear, (SharedRef *self)) {
     }
 
     self->obj = NULL;
-    self->vtbl = (uint32_t *)0x5da448;
+    self->vtbl = (uint32_t *)ADDR(SharedRef_BaseVtable);
 }

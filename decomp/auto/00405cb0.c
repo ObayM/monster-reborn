@@ -14,7 +14,7 @@ static void Advance_405cb0(void) {
 }
 
 static int RunObjs_405cb0(void) {
-    uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+    uint32_t base = DuelField_Instance;
     uint32_t p = FIELD(uint32_t, base, 0x132c);
     uint32_t end = base + 0x1330;
     if (p != FIELD(uint32_t, base, 0x1330)) {
@@ -30,7 +30,7 @@ static int RunObjs_405cb0(void) {
 }
 
 /* state machine step for a pending card/summon action driven by globals Event_Current/Event_Arg2 and Command_State */
-GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
+GAME_FN(0x405cb0, CDECLCALL, void, Command_PlaySpell, (void)) {
     uint32_t l28 = (Event_Current & 0xffff) >> 15;
     uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(Event_Current >> 16));
     uint32_t d4 = Event_Arg2;
@@ -51,10 +51,10 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         if (l14 == 0) {
             if (uVar11 == 0) {
                 uint32_t r = CALL(Card_Kind, pa);
-                CALL(sub_403c50, l28, r & 0xffff);
+                CALL(Reaction_OnTurn, l28, r & 0xffff);
             } else {
                 uint32_t r = CALL(Card_Kind, pa);
-                CALL(sub_403bc0, l28, r & 0xffff);
+                CALL(Reaction_OnCardActivated, l28, r & 0xffff);
             }
         }
         Advance_405cb0();
@@ -73,11 +73,11 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
             l14 = (l14 & 0xffff0000u) | (w & 0xffff);
             obj = CALL(Mem_Alloc, 0x144);
             if (obj != 0) {
-                obj = CALL(DuelEffect_Ctor, obj, pa & 0xffff, (uint32_t)&l14);
+                obj = CALL(SetEffect_Construct, obj, pa & 0xffff, (uint32_t)&l14);
             }
-            base = GAME_VAR(uint32_t, 0x5f3280);
+            base = DuelField_Instance;
             s.obj = 0;
-            s.vtbl = 0x5da438;
+            s.vtbl = ADDR(SharedRef_EffectVtable);
             s.prev = 0;
             s.next = 0;
             CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)&s);
@@ -86,15 +86,15 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
                 s.prev = &s;
                 s.next = &s;
             }
-            CALL(Vector_InsertN_40c570, base + 0x1328, FIELD(uint32_t, base + 0x1328, 8), 1, (uint32_t)&s);
-            s.vtbl = 0x5da438;
+            CALL(Vector_InsertEffectRefs, base + 0x1328, FIELD(uint32_t, base + 0x1328, 8), 1, (uint32_t)&s);
+            s.vtbl = ADDR(SharedRef_EffectVtable);
             CALL(SharedRef_Release, (uint32_t)&s);
             Advance_405cb0();
             return;
         }
         if (l14 == 0) {
             uint32_t r = CALL(Card_Kind, pa);
-            CALL(sub_403bf0, l28, r & 0xffff);
+            CALL(Reaction_OnCardPlayed, l28, r & 0xffff);
         }
         Advance_405cb0();
         return;

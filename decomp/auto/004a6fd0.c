@@ -13,7 +13,7 @@ _Static_assert(offsetof(GuestSharedRef_4a6fd0, vtbl) == 0 &&
                offsetof(GuestSharedRef_4a6fd0, next) == 8 &&
                offsetof(GuestSharedRef_4a6fd0, prev) == 0xc, "GuestSharedRef_4a6fd0");
 
-GAME_FN(0x4a6fd0, THISCALL, void, sub_4a6fd0,
+GAME_FN(0x4a6fd0, THISCALL, void, RectList_AddExtra,
         (uint8_t *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
@@ -26,14 +26,14 @@ GAME_FN(0x4a6fd0, THISCALL, void, sub_4a6fd0,
     obj = CALL(Mem_Alloc, 0x10);
 
     A->obj = obj;
-    A->vtbl = 0x5dc6c8u;
+    A->vtbl = ADDR(RectRef_Vtable);
     A->prev = A_addr;
     A->next = A_addr;
 
     WIN32(SetRect, obj, p1, p2, p3, p4);
 
     *(volatile uint32_t *)(frame + 0x30) = B_addr;
-    B->vtbl = 0x5dc6c8u;
+    B->vtbl = ADDR(RectRef_Vtable);
 
     if (A->next != 0) {
         B->next = A_addr;
@@ -47,11 +47,11 @@ GAME_FN(0x4a6fd0, THISCALL, void, sub_4a6fd0,
 
     B->obj = A->obj;
 
-    CALL(sub_4a7a90, self + 0x3c, B->vtbl, B->obj, B->next, B->prev);
+    CALL(Vector_PushRectRef, self + 0x3c, B->vtbl, B->obj, B->next, B->prev);
 
     {
         uint32_t next = A->next;
-        A->vtbl = 0x5dc6c8u;
+        A->vtbl = ADDR(RectRef_Vtable);
         if (next != 0) {
             if (next == A_addr) {
                 CALL(Mem_Free, A->obj);

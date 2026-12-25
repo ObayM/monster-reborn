@@ -33,7 +33,7 @@ GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
         GAME_VAR(uint32_t, 0xa538f8) = dst;
     }
 
-    r = CALL(LocToTime_5c7823, (uint32_t)loc[0], (uint32_t)loc[1], (uint32_t)loc[3],
+    r = CALL(Time_LocalToTimeT, (uint32_t)loc[0], (uint32_t)loc[1], (uint32_t)loc[3],
                    (uint32_t)loc[4], (uint32_t)loc[5], (uint32_t)loc[6], dst);
     if (out) {
         *out = r;

@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* Advances a per-object counter, lazily initializing a shared object and clearing an entry when the counter is zero. */
-GAME_FN(0x417cf0, THISCALL, uint32_t, sub_417cf0, (uint8_t *self)) {
-    uint8_t *g = GAME_VAR(uint8_t *, 0x5f2fb8);
+GAME_FN(0x417cf0, THISCALL, uint32_t, TrialPanel_Update, (uint8_t *self)) {
+    uint8_t *g = GAME_VAR(uint8_t *, ADDR(Game_Instance));
     uint8_t *sub = g + 0x38c;
 
     if (*(uint32_t *)(sub + 0x28) == 0) {
-        uint32_t objret = CALL(sub_54d760);
+        uint32_t objret = CALL(Surface_MakeNew);
         uint8_t *emb = sub + 0x24;
         uint8_t *vt = *(uint8_t **)emb;
         CALL_THIS(*(uint32_t *)(vt + 4), emb);

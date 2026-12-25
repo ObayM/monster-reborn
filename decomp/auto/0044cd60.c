@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destructor: resets vtable, removes map entries keyed by this, destroys container elements and frees storage */
-GAME_FN(0x44cd60, THISCALL, void, Object_Dtor, (uint32_t *self)) {
+GAME_FN(0x44cd60, THISCALL, void, PlaceMarks_Destruct, (uint32_t *self)) {
     uint32_t key;
     uint32_t it;
     uint32_t out;
@@ -11,16 +11,16 @@ GAME_FN(0x44cd60, THISCALL, void, Object_Dtor, (uint32_t *self)) {
     uint32_t elem;
     uint32_t end;
 
-    *self = 0x5da604u;
+    *self = ADDR(ObjectList_Vtable);
 
     key = (uint32_t)self;
-    upper = CALL(Map_UpperBound_413840, (void *)0x5f3328, &key);
-    lower = CALL(Map_LowerBound_4137f0, (void *)0x5f3328, &key);
+    upper = CALL(DwordMap_UpperBound, (void *)0x5f3328, &key);
+    lower = CALL(DwordMap_LowerBound, (void *)0x5f3328, &key);
     it = lower;
     while (it != upper) {
-        CALL(TreeIter_Next_412a60, &it);
+        CALL(DwordMap_Next, &it);
     }
-    CALL(Tree_EraseRange_412cd0, (void *)0x5f3328, &out, lower, upper);
+    CALL(DwordMap_EraseRange, (void *)0x5f3328, &out, lower, upper);
 
     if (self == 0) {
         base = 0;

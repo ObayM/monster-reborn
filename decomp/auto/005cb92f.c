@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT _openfile-style helper: parses fopen mode string, opens the file, and initializes the FILE stream */
-GAME_FN(0x5cb92f, CDECLCALL, uint32_t *, Crt_OpenFile_5cb92f, (uint32_t path, const char *mode, uint32_t shflag, uint32_t *stream)) {
+GAME_FN(0x5cb92f, CDECLCALL, uint32_t *, Crt_OpenStream, (uint32_t path, const char *mode, uint32_t shflag, uint32_t *stream)) {
     uint32_t sflags = GAME_VAR(uint32_t, 0xa53c7c);
     uint32_t oflag;
     uint32_t cont;
@@ -78,7 +78,7 @@ GAME_FN(0x5cb92f, CDECLCALL, uint32_t *, Crt_OpenFile_5cb92f, (uint32_t path, co
         }
     }
 
-    fd = (int32_t)CALL(CRT_OpenFile_5ce163, path, oflag, shflag, 0x1a4);
+    fd = (int32_t)CALL(CRT_OpenFile, path, oflag, shflag, 0x1a4);
     if (fd < 0)
         return (uint32_t *)0;
     GAME_VAR(uint32_t, 0xa53b50)++;

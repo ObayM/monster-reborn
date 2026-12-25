@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT _ioinit: allocates the lowio handle table, inherits handles from STARTUPINFO, sets up stdin/stdout/stderr */
-GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
+GAME_FN(0x5cb459, CDECLCALL, uint32_t, Crt_IoInit, (void)) {
     uint8_t si[0x44];
     uint32_t p, q, *slot;
     int32_t count, i;
@@ -9,13 +9,13 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
     uint32_t hptr;
     int32_t idx;
 
-    p = CALL(malloc_5c5b32, 0x480);
+    p = CALL(Crt_Malloc, 0x480);
     if (p == 0) {
-        CALL(amsg_exit, 0x1b);
+        CALL(Crt_FatalExit, 0x1b);
     }
-    GAME_VAR(uint32_t, 0xa585c0) = p;
-    GAME_VAR(int32_t, 0xa586c0) = 0x20;
-    while (p < GAME_VAR(uint32_t, 0xa585c0) + 0x480) {
+    Lowio_Blocks = p;
+    GAME_VAR(int32_t, ADDR(Lowio_HandleCount)) = 0x20;
+    while (p < Lowio_Blocks + 0x480) {
         FIELD(uint8_t, p, 4) = 0;
         FIELD(uint32_t, p, 0) |= 0xffffffff;
         FIELD(uint32_t, p, 8) = 0;
@@ -31,15 +31,15 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
         flags = (uint8_t *)(res + 4);
         hptr = (uint32_t)flags + count;
         if (count >= 0x800) count = 0x800;
-        if (GAME_VAR(int32_t, 0xa586c0) < count) {
+        if (GAME_VAR(int32_t, ADDR(Lowio_HandleCount)) < count) {
             slot = (uint32_t *)0xa585c4;
             for (;;) {
-                q = CALL(malloc_5c5b32, 0x480);
+                q = CALL(Crt_Malloc, 0x480);
                 if (q == 0) {
-                    count = GAME_VAR(int32_t, 0xa586c0);
+                    count = GAME_VAR(int32_t, ADDR(Lowio_HandleCount));
                     break;
                 }
-                GAME_VAR(int32_t, 0xa586c0) += 0x20;
+                GAME_VAR(int32_t, ADDR(Lowio_HandleCount)) += 0x20;
                 *slot = q;
                 while (q < *slot + 0x480) {
                     FIELD(uint8_t, q, 4) = 0;
@@ -49,7 +49,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
                     q += 0x24;
                 }
                 slot++;
-                if (!(GAME_VAR(int32_t, 0xa586c0) < count)) break;
+                if (!(GAME_VAR(int32_t, ADDR(Lowio_HandleCount)) < count)) break;
             }
         }
         idx = 0;
@@ -58,7 +58,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
                 uint32_t h = FIELD(uint32_t, hptr, 0);
                 if (h != 0xffffffff && (*flags & 1) &&
                     ((*flags & 8) || WIN32(GetFileType, h) != 0)) {
-                    uint32_t base = GAME_VAR(uint32_t, 0xa585c0 + ((idx >> 5) * 4));
+                    uint32_t base = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + ((idx >> 5) * 4));
                     uint32_t e = base + (idx & 0x1f) * 0x24;
                     FIELD(uint32_t, e, 0) = FIELD(uint32_t, hptr, 0);
                     FIELD(uint8_t, e, 4) = *flags;
@@ -71,7 +71,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
     }
 
     for (i = 0; i < 3; i++) {
-        uint32_t e = GAME_VAR(uint32_t, 0xa585c0) + i * 0x24;
+        uint32_t e = Lowio_Blocks + i * 0x24;
         if (FIELD(uint32_t, e, 0) == 0xffffffff) {
             uint32_t h, t, which;
             FIELD(uint8_t, e, 4) = 0x81;
@@ -94,5 +94,5 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
             FIELD(uint8_t, e, 4) |= 0x80;
         }
     }
-    return WIN32(SetHandleCount, GAME_VAR(uint32_t, 0xa586c0));
+    return WIN32(SetHandleCount, Lowio_HandleCount);
 }

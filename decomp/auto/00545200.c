@@ -90,7 +90,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
         first_pending = 0;
         draw_y = (int32_t)((uint32_t)ybase + (uint32_t)y);
         draw_x = (int32_t)((uint32_t)xbase + (uint32_t)x);
-        CALL(Text_DrawLines, self, hdc, draw_x, draw_y, (uint32_t)&self->unk04);
+        CALL(Font_DrawLines, self, hdc, draw_x, draw_y, (uint32_t)&self->unk04);
     }
 
     if (self->color2 != 0xffffffffu) {
@@ -108,7 +108,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText,
         }
 
         WIN32(SetTextColor, hdc, self->color2);
-        CALL(Text_DrawLines, self, hdc, x, y, (uint32_t)&self->unk04);
+        CALL(Font_DrawLines, self, hdc, x, y, (uint32_t)&self->unk04);
     }
 
     WIN32(SelectObject, hdc, oldobj);

@@ -5,7 +5,7 @@ GAME_FN(0x5be9c0, CDECLCALL, void, FusionDeck_AddCard, (uint32_t param)) {
     uint16_t uVar1;
     uint32_t ret;
 
-    CALL(sub_5be820, param);
+    CALL(Trunk_BeforeAdd, param);
 
     uVar1 = (&Trunk_Cards)[idx];
 

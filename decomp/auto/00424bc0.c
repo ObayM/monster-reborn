@@ -19,8 +19,8 @@ static uint32_t Div2Trunc_424bc0(uint32_t x) {
     return (x >> 1) | ((x & 0x80000000u) ? 0x80000000u : 0u);
 }
 
-/* Scales coordinates around (400,300) and calls the object's vtable slot 3 with a rectangle */
-GAME_FN(0x424bc0, CDECLCALL, uint32_t, ScaleRectAndCall_424bc0,
+/* Draws a rectangle scaled around the screen center. */
+GAME_FN(0x424bc0, CDECLCALL, uint32_t, Transition_DrawScaled,
         (uint32_t *self, uint32_t a2, int32_t a3, int32_t a4,
          int32_t a5, int32_t a6, int32_t a7)) {
     uint32_t n1 = (((uint32_t)a3 - 400u) * (uint32_t)a7) + 0x19000u;

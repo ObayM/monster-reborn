@@ -10,8 +10,8 @@ typedef struct StrBuf541400 {
 } StrBuf541400;
 _Static_assert(offsetof(StrBuf541400, data) == 4 && offsetof(StrBuf541400, len) == 8 && offsetof(StrBuf541400, cap) == 0xc, "StrBuf541400");
 
-/* gets the current directory into a temporary string, passes it to Path_NormalizeGlobal, then releases the string */
-GAME_FN(0x541400, CDECLCALL, void, Path_InitFromCurrentDir, (void)) {
+/* gets the current directory into a temporary string, passes it to Path_SetCurrentDir, then releases the string */
+GAME_FN(0x541400, CDECLCALL, void, Path_UpdateCurrentDir, (void)) {
     StrBuf541400 obj;
     char buf[260];
     uint32_t n;
@@ -24,13 +24,13 @@ GAME_FN(0x541400, CDECLCALL, void, Path_InitFromCurrentDir, (void)) {
     obj.data = NULL;
     obj.len = 0;
     obj.cap = 0;
-    if ((uint8_t)CALL(StrBuf_Reserve, &obj, n, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, &obj, n, 1) != 0) {
         char *d = obj.data;
         for (i = 0; i < n; i++) d[i] = buf[i];
         obj.len = n;
         obj.data[n] = '\0';
     }
-    CALL(Path_NormalizeGlobal, &obj);
+    CALL(Path_SetCurrentDir, &obj);
     if (obj.data != NULL) {
         uint8_t c = (uint8_t)obj.data[-1];
         if (c == 0 || c == 0xff) {

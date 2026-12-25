@@ -3,11 +3,11 @@
 /* blends two RGB555 pixels using per-pixel palette/table offsets */
 static uint8_t BlendTableRead_4edeb0(uint32_t index)
 {
-    uint32_t addr = 0xa2ee04u + index;
+    uint32_t addr = ADDR(Pixel_MulTable) + index;
     return GAME_VAR(uint8_t, addr);
 }
 
-GAME_FN(0x4edeb0, FASTCALL, uint16_t *, BlendRgb555_4edeb0,
+GAME_FN(0x4edeb0, FASTCALL, uint16_t *, Pixel555_MixBothAlphas,
         (uint16_t *dst, uint32_t unused_edx, uint16_t *src,
          uint32_t srcTableOff, uint32_t dstTableOff))
 {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor for an object with a virtual base; releases COM-style members */
-GAME_FN(0x491cb0, THISCALL, uint32_t, ScalarDeletingDestructor_491cb0, (uint8_t *self, uint32_t flags))
+GAME_FN(0x491cb0, THISCALL, uint32_t, DShowReader_Delete, (uint8_t *self, uint32_t flags))
 {
     uint32_t adjusted = (uint32_t)(uintptr_t)self - *(uint32_t *)(self - 4);
     uint8_t *obj = (uint8_t *)(uintptr_t)(adjusted - 0x3c);
@@ -69,7 +69,7 @@ GAME_FN(0x491cb0, THISCALL, uint32_t, ScalarDeletingDestructor_491cb0, (uint8_t 
         *(uint32_t *)(obj + 0x30) = 0;
     }
 
-    *(uint32_t *)(obj + 0x3c) = 0x5dbf58u;
+    *(uint32_t *)(obj + 0x3c) = ADDR(AudioReader_BaseVtable);
 
     if (flags & 1u) {
         CALL(Mem_Free, (uint32_t)(uintptr_t)obj);

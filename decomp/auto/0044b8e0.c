@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x44b8e0, CDECLCALL, uint32_t, sub_44b8e0, (void)) {
-    CALL(sub_44b8f0);
-    return CALL(sub_44b910);
+GAME_FN(0x44b8e0, CDECLCALL, uint32_t, Lan_InitNames, (void)) {
+    CALL(Lan_ConstructNames);
+    return CALL(Lan_RegisterNamesDtor);
 }

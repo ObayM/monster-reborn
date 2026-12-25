@@ -16,7 +16,7 @@ struct ClearList {
 _Static_assert(offsetof(ClearList, head) == 4 && offsetof(ClearList, count) == 8, "ClearList");
 
 /* frees every node in the circular list, then the sentinel, and resets head/count */
-GAME_FN(0x4a4af0, THISCALL, uint32_t, ClearList_Clear, (ClearList *self)) {
+GAME_FN(0x4a4af0, THISCALL, uint32_t, List_DestroyNodes, (ClearList *self)) {
     Node *head = self->head;
     Node *node = head->next;
     while (node != head) {

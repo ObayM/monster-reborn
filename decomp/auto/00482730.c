@@ -21,7 +21,7 @@ static void ReleaseRefHandle_482730(uint32_t p) {
 }
 
 /* copies the by-value string object from the stack arguments, resolves a registry key, writes arg9 as a DWORD, then releases two refcounted handles */
-GAME_FN(0x482730, THISCALL, int32_t, Reg_SetValue,
+GAME_FN(0x482730, THISCALL, int32_t, Registry_SetDword,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4,
          uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9))
 {
@@ -29,9 +29,9 @@ GAME_FN(0x482730, THISCALL, int32_t, Reg_SetValue,
     uint32_t buf[4];
     uint32_t hkey = (uint32_t)(uintptr_t)buf;
 
-    CALL(Str_CopyCtor, buf, str);
+    CALL(String_CopyConstruct, buf, str);
 
-    CALL(sub_482440, self, buf[0], buf[1], buf[2], buf[3], &hkey);
+    CALL(Registry_OpenKey, self, buf[0], buf[1], buf[2], buf[3], &hkey);
 
     uint32_t name = arg6;
 

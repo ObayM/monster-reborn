@@ -1,17 +1,17 @@
 #include "../decomp.h"
 
 /* allocates and initializes a 0x44-byte polymorphic object with embedded base at offset 0, returns base pointer */
-GAME_FN(0x4915c0, CDECLCALL, uint32_t, Alloc_4915c0, (void)) {
+GAME_FN(0x4915c0, CDECLCALL, uint32_t, AcmReader_Create, (void)) {
     uint32_t p = CALL(Mem_Alloc, 0x44);
     if (p == 0) {
         return 0;
     }
     *(uint32_t *)(p + 0x00) = 0x5dbf8c;
-    *(uint32_t *)(p + 0x40) = 0x5dbf58;
+    *(uint32_t *)(p + 0x40) = ADDR(AudioReader_BaseVtable);
     {
         uint32_t v = *(uint32_t *)(p + 0x00);
         uint32_t d = *(uint32_t *)(v + 0x04);
-        *(uint32_t *)(p + d) = 0x5dbf24;
+        *(uint32_t *)(p + d) = ADDR(AcmReader_Vtable);
     }
     {
         uint32_t v = *(uint32_t *)(p + 0x00);

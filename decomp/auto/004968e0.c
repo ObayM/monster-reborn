@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
 /* sets the object's vtable pointer */
-GAME_FN(0x4968e0, THISCALL, void, SetVtable_4968e0, (void *self)) {
+GAME_FN(0x4968e0, THISCALL, void, Drawable_Destruct, (void *self)) {
     FIELD(uint32_t, self, 0) = STR(0x5dc534, "`iI");
 }

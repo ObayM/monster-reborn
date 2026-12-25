@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Processes the queue entries, clears their slots, then handles the selected entry. */
-GAME_FN(0x48e0b0, THISCALL, uint32_t, sub_48e0b0, (uint8_t *self, uint8_t *param)) {
+GAME_FN(0x48e0b0, THISCALL, uint32_t, TutorialMenu_DrawItems, (uint8_t *self, uint8_t *param)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     if (*(int32_t *)(self + 0x18) > 0) {

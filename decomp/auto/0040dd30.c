@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* links a node onto the circular list whose sentinel lives at this+0x4c (detaches it if the list is empty) */
-GAME_FN(0x40dd30, THISCALL, uint32_t, Node_Link, (uint8_t *self, uint32_t *node)) {
+GAME_FN(0x40dd30, THISCALL, uint32_t, ImageList_GetRef, (uint8_t *self, uint32_t *node)) {
     uint32_t *hdr = (uint32_t *)(self + 0x4c);
-    node[0] = 0x5da558;
+    node[0] = ADDR(SharedRef_ImageVtable);
     if (hdr[2] != 0) {
         node[2] = (uint32_t)hdr;
         node[3] = hdr[3];

@@ -89,9 +89,9 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
     CALL(Blit_DispatchByMode, self, ob, 0, 0, 0, 0, 0);
 
     FIELD(uint32_t, self, 0xd8) = 2;
-    FIELD(uint32_t, ob, 0x00) = 0x5db48c;
-    CALL(StrPair_Destroy, ob + 0x0c);
-    CALL(sub_4969f0, ob);
+    FIELD(uint32_t, ob, 0x00) = ADDR(TextImage_Vtable);
+    CALL(Font_Destruct, ob + 0x0c);
+    CALL(CanvasRef_Destruct, ob);
 
     return 0;
 }

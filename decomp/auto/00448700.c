@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destructor-like cleanup: frees two internal containers, releases a refcounted string, resets vtable */
-GAME_FN(0x448700, THISCALL, uint32_t, sub_448700, (uint8_t *self)) {
+GAME_FN(0x448700, THISCALL, uint32_t, UiObject_Destruct, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0xe0);
     uint32_t end = FIELD(uint32_t, self, 0xe4);
     if (p != end) {
@@ -31,19 +31,19 @@ GAME_FN(0x448700, THISCALL, uint32_t, sub_448700, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x98) = 0;
 
     uint8_t *sub = self + 0x10;
-    FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
+    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
 
     uint32_t ebx = FIELD(uint32_t, sub, 0x60);
     uint8_t *vec = sub + 0x5c;
 
-    CALL(Range_DestroyObjects, ebx, FIELD(uint32_t, vec, 0x08));
+    CALL(OwnVec_DestroyRange, ebx, FIELD(uint32_t, vec, 0x08));
     FIELD(uint32_t, vec, 0x08) = ebx;
 
     uint32_t elem = FIELD(uint32_t, vec, 0x04);
     if (elem != ebx) {
         do {
-            CALL(Obj_ScalarDelete_40f0a0, (void *)elem, 0);
+            CALL(OwnedPtr_Delete, (void *)elem, 0);
             elem += 8;
         } while (elem != ebx);
     }
@@ -52,6 +52,6 @@ GAME_FN(0x448700, THISCALL, uint32_t, sub_448700, (uint8_t *self)) {
     FIELD(uint32_t, vec, 0x08) = 0;
     FIELD(uint32_t, vec, 0x0c) = 0;
 
-    CALL(sub_549630, sub);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, sub);
+    return CALL(ScreenObject_Destruct, self);
 }

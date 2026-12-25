@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* builds a string from "Mege/y/" and the argument, passes it by value to a virtual method on this, then releases temporaries */
-GAME_FN(0x413db0, THISCALL, uint32_t, sub_413db0, (uint32_t *self, uint32_t arg)) {
+/* Loads a list file from under Mege/y/. */
+GAME_FN(0x413db0, THISCALL, uint32_t, ImageList_LoadGameFile, (uint32_t *self, uint32_t arg)) {
     uint32_t t1[4] = {0, 0, 0, 0};
     uint32_t t2[4] = {0, 0, 0, 0};
     uint32_t buf[4] = {0, 0, 0, 0};
@@ -12,7 +12,7 @@ GAME_FN(0x413db0, THISCALL, uint32_t, sub_413db0, (uint32_t *self, uint32_t arg)
 
     a = CALL(String_Construct, t1, arg, (uint32_t)&arg);
     b = CALL(String_Construct, t2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&alloc2);
-    CALL(StrCopyAppend_40eed0, (uint32_t)buf, b, a);
+    CALL(String_Concat, (uint32_t)buf, b, a);
     r = CALL_THIS(*(uint32_t *)(*self), self, buf[0], buf[1], buf[2], buf[3]);
 
     p = (uint8_t *)t2[1];

@@ -17,10 +17,10 @@ struct DObj {
 _Static_assert(offsetof(DObj, ref) == 4, "DObj");
 
 /* destructor: resets vtables and releases the shared reference held at +4 */
-GAME_FN(0x41c2a0, THISCALL, void, SharedRefHolder_Dtor, (DObj *self)) {
+GAME_FN(0x41c2a0, THISCALL, void, Control_Destruct, (DObj *self)) {
     DRef *r = &self->ref;
-    self->vtbl = (void **)0x5daa98;
-    r->vtbl = (void **)0x5daa58;
+    self->vtbl = (void **)ADDR(Control_Vtable);
+    r->vtbl = (void **)ADDR(SharedRef_MouseVtable);
     if (r->next) {
         if (r->next == r) {
             if (r->obj) {
@@ -34,5 +34,5 @@ GAME_FN(0x41c2a0, THISCALL, void, SharedRefHolder_Dtor, (DObj *self)) {
         r->next = NULL;
     }
     r->obj = NULL;
-    r->vtbl = (void **)0x5da448;
+    r->vtbl = (void **)ADDR(SharedRef_BaseVtable);
 }

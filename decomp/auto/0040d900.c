@@ -1,26 +1,26 @@
 #include "../decomp.h"
 
 /* validates two encoded slots, transforms their 16-bit state, and forwards both to the device */
-GAME_FN(0x40d900, CDECLCALL, uint32_t, sub_40d900, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, 0xa5506a);
-    void *self = (void *)GAME_VAR(uint32_t, 0x5f300c);
+GAME_FN(0x40d900, CDECLCALL, uint32_t, CardAnim_StepSwap, (void)) {
+    uint32_t flags = GAME_VAR(uint32_t, ADDR(CardAnim_State));
+    void *self = (void *)Duel_CardViews;
 
     if ((flags & 0xff00U) != 0) {
-        uint32_t r = CALL(sub_41d0c0, self);
+        uint32_t r = CALL(CardViews_AnyCardMoving, self);
         if ((uint8_t)r == 0)
-            GAME_VAR(uint16_t, 0xa5506a) &= 0xfffeU;
+            CardAnim_State &= 0xfffeU;
         return r;
     }
 
-    GAME_VAR(uint16_t, 0xa5506a) = (uint16_t)((flags & 0xffU) ^ 0x100U);
+    CardAnim_State = (uint16_t)((flags & 0xffU) ^ 0x100U);
 
-    uint32_t w1_first = GAME_VAR(uint32_t, 0xa55070) & 0xffffU;
-    uint32_t r1 = CALL(Slot_GetEntry, w1_first & 1U, (w1_first >> 1) & 0x1fU, (w1_first >> 6) & 0xffU);
+    uint32_t w1_first = CardAnim_From & 0xffffU;
+    uint32_t r1 = CALL(CardViews_Get, w1_first & 1U, (w1_first >> 1) & 0x1fU, (w1_first >> 6) & 0xffU);
     if (r1 == 0)
         return 0;
 
-    uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa55072);
-    uint32_t r2 = CALL(Slot_GetEntry, w2 & 1U, (w2 >> 1) & 0x1fU, (w2 >> 6) & 0xffU);
+    uint32_t w2 = (uint32_t)CardAnim_To;
+    uint32_t r2 = CALL(CardViews_Get, w2 & 1U, (w2 >> 1) & 0x1fU, (w2 >> 6) & 0xffU);
     if (r2 == 0)
         return 0;
 
@@ -46,7 +46,7 @@ GAME_FN(0x40d900, CDECLCALL, uint32_t, sub_40d900, (void)) {
     *pA = ax;
     uint16_t x1 = ax;
 
-    uint32_t ecx = GAME_VAR(uint32_t, 0xa55070);
+    uint32_t ecx = CardAnim_From;
     uint16_t w1 = (uint16_t)(ecx & 0xffffU);
 
     uint16_t out2 = (uint16_t)((((uint32_t)(uint8_t)w2w ^ (uint32_t)(uint8_t)x1) & 0x3eU) ^ (uint32_t)x1);
@@ -72,5 +72,5 @@ GAME_FN(0x40d900, CDECLCALL, uint32_t, sub_40d900, (void)) {
     uint16_t out1 = (uint16_t)((((uint32_t)(uint8_t)w1 ^ (uint32_t)(uint8_t)ax2) & 0x3eU) ^ (uint32_t)ax2);
     *pA = out1;
 
-    return CALL(sub_41db40, self, (void *)(frame + 8), (void *)(frame + 6));
+    return CALL(CardViews_Swap, self, (void *)(frame + 8), (void *)(frame + 6));
 }

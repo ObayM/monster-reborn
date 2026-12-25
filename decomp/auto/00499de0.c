@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws/tiles a rectangular region from a source surface into this object, skipping pixels equal to a key color */
-GAME_FN(0x499de0, THISCALL, uint32_t, sub_499de0,
+GAME_FN(0x499de0, THISCALL, uint32_t, Canvas_FlipKeyed,
         (void *self, void *arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
@@ -9,7 +9,7 @@ GAME_FN(0x499de0, THISCALL, uint32_t, sub_499de0,
     uint32_t r, w, h, self28, dstStride, q28, srcBase, dstBase, key;
 
     q = (uint8_t *)FIELD(uint32_t, arg1, 0x08);
-    r = CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6);
+    r = CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6);
     if (r != 0)
         return 0;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Deletes the file named by the object's normalized path; returns 1 on deletion failure, 0 on success, or -1 if no path. */
-GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) {
+GAME_FN(0x540f90, STDCALL, uint32_t, GameFile_DeleteOnDisk, (uint8_t *obj)) {
     uint8_t *frame;
     uint32_t path;
     uint32_t name;

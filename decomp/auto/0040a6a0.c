@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRefLocal, vtbl) == 0 &&
                "SharedRefLocal");
 
 /* checks a flag, may insert an object reference, then scans the object list for a true predicate */
-GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
+GAME_FN(0x40a6a0, CDECLCALL, uint32_t, Command_RollDice, (void)) {
     uint32_t flags = Command_State;
     uint32_t esi_val = (uint32_t)Event_Arg1;
 
@@ -37,16 +37,16 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
         uint32_t res_esi;
         uint32_t alloc = CALL(Mem_Alloc, 0xacu);
         if (alloc != 0) {
-            res_esi = CALL(DiceEffect_Ctor, alloc, w_slot, esi_val);
+            res_esi = CALL(DiceEffect_Construct, alloc, w_slot, esi_val);
         } else {
             res_esi = 0;
         }
 
-        uint32_t gp = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t gp = DuelField_Instance;
         uint32_t vec = gp + 0x1328u;
 
         local->obj = 0;
-        local->vtbl = 0x5da438u;
+        local->vtbl = ADDR(SharedRef_EffectVtable);
         local->prev = 0;
         local->next = 0;
 
@@ -59,13 +59,13 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(vec + 8u);
-        CALL(Vec16_Insert_40c3e0, vec, pos, local);
+        CALL(Vector_InsertEffectRef, vec, pos, local);
 
-        local->vtbl = 0x5da438u;
+        local->vtbl = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, local);
     }
 
-    uint32_t gp2 = GAME_VAR(uint32_t, 0x5f3280);
+    uint32_t gp2 = DuelField_Instance;
     uint32_t it = *(uint32_t *)(gp2 + 0x132cu);
     uint32_t end_addr = gp2 + 0x1330u;
     uint32_t end = *(uint32_t *)end_addr;

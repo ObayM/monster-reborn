@@ -17,7 +17,7 @@ static void Str_RepCopy_47ba00(uint8_t *dst, uint8_t *src, uint32_t count) {
 }
 
 /* assigns a counted shared string buffer to the string object at self+0x364 */
-GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
+GAME_FN(0x47ba00, THISCALL, void, JapaneseText_SetHangingChars,
         (uint8_t *self, uint32_t stackArg0, uint8_t *src, uint32_t len, uint32_t extra)) {
     uint32_t limit = String_NoPosition;
     uint32_t n = (limit < len) ? limit : len;
@@ -28,7 +28,7 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
         uint32_t cut;
 
         if (FIELD(uint32_t, obj, 8) < n) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
 
         CALL(Str_Unshare, obj);
@@ -44,11 +44,11 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
             uint8_t *dst = base + n;
             uint32_t newlen;
 
-            CALL(memmove_5c38c0, dst, dst + cut, rem - cut);
+            CALL(Mem_MoveBytes, dst, dst + cut, rem - cut);
 
             newlen = FIELD(uint32_t, obj, 8) - cut;
-            if ((uint8_t)CALL(StrBuf_Reserve, obj, newlen, 0) != 0) {
-                CALL(sub_402960, obj, newlen);
+            if ((uint8_t)CALL(String_Reserve, obj, newlen, 0) != 0) {
+                CALL(String_SetLength, obj, newlen);
             }
         }
 
@@ -59,7 +59,7 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
             if (*(p - 1) < 0xfe) {
                 uint8_t *p2;
 
-                CALL(RefString_Release, obj, 1);
+                CALL(String_Tidy, obj, 1);
 
                 p2 = src != 0 ? src : (uint8_t *)ADDR(String_Empty);
                 FIELD(uint8_t *, obj, 4) = p2;
@@ -70,12 +70,12 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
             }
         }
 
-        if ((uint8_t)CALL(StrBuf_Reserve, obj, n, 1) != 0) {
+        if ((uint8_t)CALL(String_Reserve, obj, n, 1) != 0) {
             uint8_t *s = src != 0 ? src : (uint8_t *)ADDR(String_Empty);
             uint8_t *d = FIELD(uint8_t *, obj, 4);
 
             Str_RepCopy_47ba00(d, s, n);
-            CALL(sub_402960, obj, n);
+            CALL(String_SetLength, obj, n);
         }
     }
 

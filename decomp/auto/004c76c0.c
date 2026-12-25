@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts a 16-bit packed value into four bytes, returning the destination pointer */
-GAME_FN(0x4c76c0, THISCALL, uint32_t, PackWord_4c76c0, (uint8_t *dst, const uint16_t *src)) {
+GAME_FN(0x4c76c0, THISCALL, uint32_t, Pixel32_Bgr565, (uint8_t *dst, const uint16_t *src)) {
     uint8_t lo = *(const uint8_t *)src;
     uint16_t v = *src;
     uint8_t b0 = (uint8_t)(lo << 3);

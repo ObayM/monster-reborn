@@ -37,10 +37,10 @@ static uint16_t FrameTransform_40d070(uint16_t *p, uint16_t g, int store_final)
     return mix;
 }
 
-/* state-machine step driven by the high byte of the word at 0xa5506a */
-GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
-    uint32_t saved_g6c = GAME_VAR(uint32_t, 0x00a5506c);
-    uint32_t obj = GAME_VAR(uint32_t, 0x005f300c);
+/* state-machine step driven by the high byte of the word at CardAnim_State */
+GAME_FN(0x40d070, CDECLCALL, void, CardAnim_StepMove, (void)) {
+    uint32_t saved_g6c = CardAnim_Arg;
+    uint32_t obj = Duel_CardViews;
     uint16_t w[8];
     uint16_t st;
     uint32_t state, e, a, kind, bad, rec, cur, res, idx;
@@ -54,15 +54,15 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
     w[6] = ORIG_STACK(uint16_t, 0x18);
     w[7] = ORIG_STACK(uint16_t, 0x1a);
 
-    st = GAME_VAR(uint16_t, 0x00a5506a);
+    st = CardAnim_State;
     state = (uint32_t)(st >> 8);
 
     if (state == 0) {
-        if ((GAME_VAR(uint8_t, 0x00a55070) & 0x3e) == 0x1c) {
+        if ((GAME_VAR(uint8_t, ADDR(CardAnim_From)) & 0x3e) == 0x1c) {
             int32_t n = (int32_t)CALL(Duel_GetVersion);
             bad = 0;
             if (n > 0x3e8) {
-                e = GAME_VAR(uint32_t, 0x00a55070);
+                e = CardAnim_From;
                 a = e & 1u;
                 kind = (e >> 6) & 0xffu;
                 {
@@ -70,95 +70,95 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
                     bad = (((uint32_t)bv ^ kind) & 0xffffu) != 0;
                 }
             } else {
-                e = GAME_VAR(uint32_t, 0x00a55070) & 0xffffu;
+                e = CardAnim_From & 0xffffu;
                 a = e & 1u;
                 kind = (e >> 1) & 0x1fu;
-                rec = CALL(Record_GetSubBlock, a, kind);
-                bad = *(uint32_t *)(rec + 0x10) != GAME_VAR(uint32_t, 0x00a5506c);
+                rec = CALL(CardViews_GetPile, a, kind);
+                bad = *(uint32_t *)(rec + 0x10) != CardAnim_Arg;
             }
 
             if (bad) {
                 CALL(Sound_PlayMenu, 7);
-                e = GAME_VAR(uint32_t, 0x00a55070) & 0xffffu;
+                e = CardAnim_From & 0xffffu;
                 a = e & 1u;
                 kind = (e >> 1) & 0x1fu;
-                cur = GAME_VAR(uint32_t, 0x00a5506c);
-                rec = CALL(Record_GetSubBlock, a, kind);
-                CALL(sub_43c730, rec, cur);
-                st = GAME_VAR(uint16_t, 0x00a5506a);
-                GAME_VAR(uint16_t, 0x00a5506a) = AdvanceStateWord_40d070(st);
+                cur = CardAnim_Arg;
+                rec = CALL(CardViews_GetPile, a, kind);
+                CALL(Pile_StartNewTop, rec, cur);
+                st = CardAnim_State;
+                CardAnim_State = AdvanceStateWord_40d070(st);
                 return;
             }
         }
 
-        st = GAME_VAR(uint16_t, 0x00a5506a);
-        GAME_VAR(uint16_t, 0x00a5506a) = (uint16_t)((st & 0x00ffu) | 0x1000u);
+        st = CardAnim_State;
+        CardAnim_State = (uint16_t)((st & 0x00ffu) | 0x1000u);
         goto state_10;
     }
 
     if (state == 0x11) {
-        if ((uint8_t)CALL(sub_41d0c0, obj) != 0) {
+        if ((uint8_t)CALL(CardViews_AnyCardMoving, obj) != 0) {
             return;
         }
-        st = GAME_VAR(uint16_t, 0x00a55072);
+        st = CardAnim_To;
         kind = ((uint32_t)st >> 1) & 0x1fu;
         {
             uint32_t flag = 0;
             if (kind == 0xc) {
-                flag = (GAME_VAR(uint16_t, 0x00a55072) & 0x3fc0u) == 0;
+                flag = (CardAnim_To & 0x3fc0u) == 0;
             } else if (kind == 0xd) {
-                flag = (GAME_VAR(uint16_t, 0x00a55072) & 0x3fc0u) != 0;
+                flag = (CardAnim_To & 0x3fc0u) != 0;
             }
             if (flag) {
-                rec = CALL(Record_GetSubBlock, (uint32_t)st & 1u, kind);
+                rec = CALL(CardViews_GetPile, (uint32_t)st & 1u, kind);
                 *(uint32_t *)(rec + 0x0c) = 0x100u;
             }
         }
-        GAME_VAR(uint16_t, 0x00a5506a) =
-            (uint16_t)(GAME_VAR(uint16_t, 0x00a5506a) & 0xfffeu);
+        CardAnim_State =
+            (uint16_t)(CardAnim_State & 0xfffeu);
         return;
     }
 
     if (state != 0x10) {
-        st = GAME_VAR(uint16_t, 0x00a5506a);
-        GAME_VAR(uint16_t, 0x00a5506a) = AdvanceStateWord_40d070(st);
+        st = CardAnim_State;
+        CardAnim_State = AdvanceStateWord_40d070(st);
         return;
     }
 
 state_10:
-    if ((uint8_t)CALL(sub_41d0c0, obj) != 0) {
+    if ((uint8_t)CALL(CardViews_AnyCardMoving, obj) != 0) {
         return;
     }
 
-    st = GAME_VAR(uint16_t, 0x00a55072);
+    st = CardAnim_To;
     kind = ((uint32_t)st >> 1) & 0x1fu;
     {
         uint32_t flag = 0;
         if (kind == 0xc) {
-            flag = (GAME_VAR(uint16_t, 0x00a55072) & 0x3fc0u) == 0;
+            flag = (CardAnim_To & 0x3fc0u) == 0;
         } else if (kind == 0xd) {
-            flag = (GAME_VAR(uint16_t, 0x00a55072) & 0x3fc0u) != 0;
+            flag = (CardAnim_To & 0x3fc0u) != 0;
         }
         if (flag) {
-            rec = CALL(Record_GetSubBlock, (uint32_t)st & 1u, kind);
+            rec = CALL(CardViews_GetPile, (uint32_t)st & 1u, kind);
             *(uint32_t *)(rec + 0x0c) = 0x810u;
         }
     }
 
-    e = GAME_VAR(uint32_t, 0x00a55070);
+    e = CardAnim_From;
     a = e & 0xffffu;
     kind = ((a >> 1) & 0x1fu);
 
     if (kind < 0xc || kind > 0xf) {
-        res = CALL(Slot_GetEntry, (uint32_t)(a & 1u), kind, (a >> 6) & 0xffu);
+        res = CALL(CardViews_Get, (uint32_t)(a & 1u), kind, (a >> 6) & 0xffu);
         if (res == 0) {
-            GAME_VAR(uint16_t, 0x00a5506a) =
-                (uint16_t)(GAME_VAR(uint16_t, 0x00a5506a) & 0xfffeu);
+            CardAnim_State =
+                (uint16_t)(CardAnim_State & 0xfffeu);
             return;
         }
     } else {
         FrameTransform_40d070(&w[0], (uint16_t)a, 1);
-        CALL(sub_41d160, obj, GAME_VAR(uint32_t, 0x00a5506c), (uint32_t)&w[0]);
+        CALL(CardViews_Create, obj, CardAnim_Arg, (uint32_t)&w[0]);
     }
 
     {
@@ -166,11 +166,11 @@ state_10:
         if (cid >= 0x780) {
             cid = (uint16_t)CALL(Card_Kind, saved_g6c);
             if (cid <= 0x783) {
-                uint32_t k = ((uint32_t)GAME_VAR(uint8_t, 0x00a55072) >> 1) & 0x1fu;
+                uint32_t k = ((uint32_t)GAME_VAR(uint8_t, ADDR(CardAnim_To)) >> 1) & 0x1fu;
                 if (k >= 0xc && k <= 0xf) {
-                    e = GAME_VAR(uint32_t, 0x00a55070);
+                    e = CardAnim_From;
                     FrameTransform_40d070(&w[2], (uint16_t)e, 1);
-                    CALL(sub_41d3f0, obj, (uint32_t)&w[2]);
+                    CALL(CardViews_Remove, obj, (uint32_t)&w[2]);
                     return;
                 }
             }
@@ -179,13 +179,13 @@ state_10:
 
     CALL(Sound_PlayMenu, 7);
     {
-        uint16_t g72w = GAME_VAR(uint16_t, 0x00a55072);
+        uint16_t g72w = CardAnim_To;
         uint16_t mix1 = FrameTransform_40d070(&w[6], g72w, 0);
         w[5] = mix1;
-        e = GAME_VAR(uint32_t, 0x00a55070);
+        e = CardAnim_From;
         FrameTransform_40d070(&w[6], (uint16_t)e, 1);
     }
-    CALL(sub_41d6c0, obj, (uint32_t)&w[6], (uint32_t)&w[5]);
-    st = GAME_VAR(uint16_t, 0x00a5506a);
-    GAME_VAR(uint16_t, 0x00a5506a) = AdvanceStateWord_40d070(st);
+    CALL(CardViews_Move, obj, (uint32_t)&w[6], (uint32_t)&w[5]);
+    st = CardAnim_State;
+    CardAnim_State = AdvanceStateWord_40d070(st);
 }

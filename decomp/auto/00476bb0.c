@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* handles a UI event: kind 0 redraws a status panel, kind 1 updates a list entry */
-GAME_FN(0x476bb0, THISCALL, uint32_t, Ui_HandleEvent, (uint32_t self, uint32_t a, uint32_t b)) {
+GAME_FN(0x476bb0, THISCALL, uint32_t, SideBalance_SetPanel, (uint32_t self, uint32_t a, uint32_t b)) {
     uint8_t *s = (uint8_t *)self;
 
     if (a == 0) {
         uint32_t surface = (uint32_t)(s + 0xa8) + (*(uint32_t *)(s + 0x228) << 7);
-        uint32_t src = CALL(sub_417f40, (uint32_t)(s + 0x10), b);
+        uint32_t src = CALL(ImageList_Get, (uint32_t)(s + 0x10), b);
         CALL(Surface_BlitConvert, surface, src, 0u, 0u, 0u, 0u, 0u);
         if (b == 2) {
             *(uint32_t *)(s + 0x3e0) = 0x35;

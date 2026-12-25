@@ -4,18 +4,18 @@
 struct str { uint32_t alloc; char *text; uint32_t len, room; };
 static void assign(struct str *s, const char *from, uint32_t n)
 {
-    if (n > 0xfffffffd) CALL(Xlen_5c1ad6);
+    if (n > 0xfffffffd) CALL(String_ThrowLengthError);
     uint8_t *users = (uint8_t *)s->text - 1;
     if (s->text && *users && *users != 0xff) {
         if (!n) { --*users; s->text = 0; s->len = s->room = 0; return; }
-        CALL(String_Copy, s, n);
-    } else if (!n) { CALL(RefString_Release, s, 1); return; }
-    else if (s->room > 0x1f || s->room < n) { CALL(RefString_Release, s, 1); CALL(String_Copy, s, n); }
+        CALL(String_Grow, s, n);
+    } else if (!n) { CALL(String_Tidy, s, 1); return; }
+    else if (s->room > 0x1f || s->room < n) { CALL(String_Tidy, s, 1); CALL(String_Grow, s, n); }
     __builtin_memcpy(s->text, from, n);
     s->len = n;
     s->text[n] = 0;
 }
-GAME_FN(0x4948a0, THISCALL, uint32_t, Open_4948a0, (uint8_t *self, const char *name))
+GAME_FN(0x4948a0, THISCALL, uint32_t, MusicPlayer_Open, (uint8_t *self, const char *name))
 {
     CALL_THIS(VIRTUAL(self, 0x14), self);
     uint32_t file = FIELD(uint32_t, self, 8), methods = FIELD(uint32_t, file, 0);

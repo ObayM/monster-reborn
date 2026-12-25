@@ -8,7 +8,7 @@ static int32_t Sar8_558c20(int32_t v) {
 }
 
 /* draws a scaled patterned block through virtual surface methods */
-GAME_FN(0x558c20, CDECLCALL, uint32_t, DrawPattern_558c20, (void *dstObj, void *srcObj, int32_t originX, int32_t originY, int32_t scaleAmt, uint32_t mode, uint32_t extra, uint32_t last)) {
+GAME_FN(0x558c20, CDECLCALL, uint32_t, Wipe_Scatter, (void *dstObj, void *srcObj, int32_t originX, int32_t originY, int32_t scaleAmt, uint32_t mode, uint32_t extra, uint32_t last)) {
     uint8_t *frame;
     uint32_t vtable;
     uint32_t fn;
@@ -41,7 +41,7 @@ GAME_FN(0x558c20, CDECLCALL, uint32_t, DrawPattern_558c20, (void *dstObj, void *
     fn = FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x38);
     CALL_THIS(fn, srcObj, (void *)(frame + 0x10), (void *)(frame + 0x08));
 
-    CALL(sub_558bc0);
+    CALL(Wipe_EnsureTables);
 
     {
         int32_t width = FIELD(int32_t, frame, 0x10);
@@ -111,7 +111,7 @@ GAME_FN(0x558c20, CDECLCALL, uint32_t, DrawPattern_558c20, (void *dstObj, void *
                             uint8_t *tbl;
 
                             vtable = FIELD(uint32_t, dstObj, 0);
-                            tableAddr = GAME_VAR(uint32_t, 0xa52eb4);
+                            tableAddr = Wipe_Noise;
                             tbl = (uint8_t *)(uintptr_t)tableAddr;
                             sumxy = (uint32_t)x + (uint32_t)y;
 

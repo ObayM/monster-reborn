@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* forwards (obj, arg) to the handler at [obj->field0 + 0x1c] with that pointer in ECX, records arg at +0x190 on success */
-GAME_FN(0x54c830, THISCALL, int32_t, sub_54c830, (void *self, uint32_t arg)) {
+GAME_FN(0x54c830, THISCALL, int32_t, Movie_SetVolume, (void *self, uint32_t arg)) {
     uint32_t obj = FIELD(uint32_t, self, 0x1bc);
     if (obj == 0) {
         return -1;

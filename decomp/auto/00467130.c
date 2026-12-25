@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* find entry in vector group `idx` whose key (+4) matches param's key; record index and group in this */
-GAME_FN(0x467130, THISCALL, void, sub_467130, (uint8_t *self, int32_t idx, uint8_t *key)) {
+GAME_FN(0x467130, THISCALL, void, DeckTable_SetSelection, (uint8_t *self, int32_t idx, uint8_t *key)) {
     int32_t i = 0;
     int32_t off = 0;
     for (;;) {

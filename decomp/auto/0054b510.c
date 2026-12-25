@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* destructor: resets vtable, calls sub_54b5c0(0), releases the shared-ref member at +0x14, then calls the base cleanup */
-GAME_FN(0x54b510, THISCALL, uint32_t, sub_54b510, (void *self)) {
-    FIELD(uint32_t, self, 0) = 0x5dcabc;
-    CALL(sub_54b5c0, self, 0);
+/* destructor: resets vtable, calls SoftCursor_SetActive(0), releases the shared-ref member at +0x14, then calls the base cleanup */
+GAME_FN(0x54b510, THISCALL, uint32_t, SoftCursor_Destruct, (void *self)) {
+    FIELD(uint32_t, self, 0) = ADDR(SoftCursor_Vtable);
+    CALL(SoftCursor_SetActive, self, 0);
     uint8_t *ref = (uint8_t *)self + 0x14;
-    FIELD(uint32_t, ref, 0) = 0x5da700;
+    FIELD(uint32_t, ref, 0) = ADDR(SharedRef_LayerVtable);
     uint8_t *next = FIELD(uint8_t *, ref, 8);
     if (next) {
         if (next == ref) {
@@ -21,6 +21,6 @@ GAME_FN(0x54b510, THISCALL, uint32_t, sub_54b510, (void *self)) {
         FIELD(uint32_t, ref, 8) = 0;
     }
     FIELD(uint32_t, ref, 4) = 0;
-    FIELD(uint32_t, ref, 0) = 0x5da448;
-    return CALL(sub_549230, self);
+    FIELD(uint32_t, ref, 0) = ADDR(SharedRef_BaseVtable);
+    return CALL(OverHook_Destruct, self);
 }

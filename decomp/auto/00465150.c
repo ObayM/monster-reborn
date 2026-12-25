@@ -37,7 +37,7 @@ static int32_t EntList_Count(EntList *l) {
     return (int32_t)(diff >> 4);
 }
 
-GAME_FN(0x465150, THISCALL, uint32_t, SlotList_Consume, (uint8_t *self, int32_t slot, uint32_t key, int32_t amount)) {
+GAME_FN(0x465150, THISCALL, uint32_t, DeckTable_TakeFromList, (uint8_t *self, int32_t slot, uint32_t key, int32_t amount)) {
     EntList *list = (EntList *)(self + (uint32_t)(slot + 0xb) * 0x10u);
     int32_t idx = 0;
     uint32_t off = 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases two reference-counted strings (refcount byte precedes each string) */
-GAME_FN(0x45b300, STDCALL, uint32_t, sub_45b300, (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9)) {
+GAME_FN(0x45b300, STDCALL, uint32_t, String_ReleasePair, (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9)) {
     if (a2 != 0) {
         uint8_t *p = (uint8_t *)a2;
         uint8_t c = p[-1];

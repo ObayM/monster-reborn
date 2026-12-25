@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* builds the colour lookup tables (multiply/divide byte tables and 5-5-5/5-6-5 style short tables) */
-GAME_FN(0x546d70, CDECLCALL, void, BuildColorTables_546d70, (void)) {
-    uint8_t *A = (uint8_t *)0xa2ee04;
+GAME_FN(0x546d70, CDECLCALL, void, Blit_BuildColorTables, (void)) {
+    uint8_t *A = (uint8_t *)ADDR(Pixel_MulTable);
     uint8_t *C = (uint8_t *)0x60ef03;
-    uint8_t *D = (uint8_t *)0x5f6e04;
+    uint8_t *D = (uint8_t *)ADDR(Pixel_InverseTable);
     int i, k, m, e;
 
     for (i = 0; i < 256; i++) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Looks up a slot by packed id, installs a freshly built object into it via a shared-ref list, then notifies the matching record */
-GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uint16_t *arg3)) {
+GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t arg2, uint16_t *arg3)) {
     uint32_t byval[4];
     uint8_t *base = (uint8_t *)guest_frame();
     uint32_t Lp = (uint32_t)(base + 0x14);
@@ -10,7 +10,7 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
 
     FIELD(uint16_t, base, 0x10) = v0;
     FIELD(uint32_t, base, 0x18) = 0;
-    FIELD(uint32_t, base, 0x14) = 0x5da440;
+    FIELD(uint32_t, base, 0x14) = ADDR(SharedRef_CardViewVtable);
     FIELD(uint32_t, base, 0x20) = 0;
     FIELD(uint32_t, base, 0x1c) = 0;
 
@@ -20,7 +20,7 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
     if (p == 0) {
         esi = 0;
     } else {
-        esi = CALL(sub_4182e0, p, arg2);
+        esi = CALL(CardView_Construct, p, arg2);
     }
 
     vtL = FIELD(uint32_t, base, 0x14);
@@ -38,7 +38,7 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
         uint32_t lc;
 
         FIELD(uint32_t, base, 0x38) = Tp;
-        FIELD(uint32_t, T, 0) = 0x5da440;
+        FIELD(uint32_t, T, 0) = ADDR(SharedRef_CardViewVtable);
 
         if (FIELD(uint32_t, base, 0x1c) != 0) {
             FIELD(uint32_t, T, 8) = Lp;
@@ -53,13 +53,13 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
 
         FIELD(uint32_t, T, 4) = FIELD(uint32_t, base, 0x18);
 
-        CALL(sub_41e990,
+        CALL(Vector_PushCardView,
                   self + ((uint32_t)(FIELD(uint16_t, base, 0x10) & 1) * 0x460u),
                   FIELD(uint32_t, T, 0),
                   FIELD(uint32_t, T, 4),
                   FIELD(uint32_t, T, 8),
                   FIELD(uint32_t, T, 0xc));
-        CALL(sub_41e360, self);
+        CALL(CardViews_RenumberHands, self);
     } else {
         uint16_t sel = (uint16_t)(v0 & 0x3e);
         uint32_t idx, parity, s, w, rec;
@@ -89,10 +89,10 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
         }
 
         w = FIELD(uint16_t, base, 0x10);
-        rec = CALL(Record_GetSubBlock, w & 1u, (w >> 1) & 0x1fu);
+        rec = CALL(CardViews_GetPile, w & 1u, (w >> 1) & 0x1fu);
 
         if (rec != 0) {
-            uint32_t rptr = CALL(GetField24_418b50, rec, (uint32_t)(base + 0x38));
+            uint32_t rptr = CALL(CardView_GetSpot, rec, (uint32_t)(base + 0x38));
             uint32_t vt0, w2, b;
 
             FIELD(uint16_t, base, 0x10) = FIELD(uint16_t, (void *)rptr, 0);
@@ -104,7 +104,7 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
             b = (w2 >> 1) & 0x1fu;
             if (b >= 0x0cu && b <= 0x0fu) {
                 uint32_t vt = FIELD(uint32_t, (void *)rec, 0);
-                uint32_t rptr2 = CALL(GetField24_418b50, rec, (uint32_t)(base + 0x38));
+                uint32_t rptr2 = CALL(CardView_GetSpot, rec, (uint32_t)(base + 0x38));
                 uint32_t c = ((uint32_t)FIELD(uint16_t, (void *)rptr2, 0) >> 6) & 0xffu;
                 uint32_t res = CALL(Card_IdAt, w2 & 1u, (w2 >> 1) & 0x1fu, c);
                 CALL_THIS(FIELD(uint32_t, (void *)vt, 0x10), rec, res & 0xffffu);
@@ -116,10 +116,10 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
         uint32_t obj = FIELD(uint32_t, base, 0x18);
         uint32_t e;
 
-        CALL(sub_4189d0, obj, (uint32_t)(base + 0x10));
-        CALL(sub_418a80, obj);
+        CALL(CardView_MoveTo, obj, (uint32_t)(base + 0x10));
+        CALL(CardView_SnapToSpot, obj);
 
-        FIELD(uint32_t, base, 0x14) = 0x5da440;
+        FIELD(uint32_t, base, 0x14) = ADDR(SharedRef_CardViewVtable);
         e = FIELD(uint32_t, base, 0x1c);
 
         if (e != 0) {

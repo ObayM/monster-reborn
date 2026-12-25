@@ -18,7 +18,8 @@ _Static_assert(offsetof(Obj44ab40, field_1c) == 0x1c &&
                offsetof(Obj44ab40, field_2c) == 0x2c &&
                offsetof(Obj44ab40, field_88) == 0x88, "Obj44ab40");
 
-GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg1)) {
+/* Takes the deck that sits behind the trunk in the trunk file. */
+GAME_FN(0x44ab40, THISCALL, uint32_t, DeckStore_LoadTrunkDeck, (Obj44ab40 *self, uint32_t arg1)) {
     volatile uint32_t tmp[4];
     uint32_t orig0 = ORIG_STACK(uint32_t, 0x0);
     uint8_t ch = *(uint8_t *)arg1;
@@ -30,7 +31,7 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
     CALL(String_AssignSub, (uint32_t)tmp, arg1, 0, String_NoPosition);
 
     uint32_t edi = (uint32_t)((uint8_t *)self + 0x14);
-    uint32_t r = CALL(sub_55da10, edi, (uint32_t)tmp[0], (uint32_t)tmp[1],
+    uint32_t r = CALL(ByteBuffer_LoadFile, edi, (uint32_t)tmp[0], (uint32_t)tmp[1],
                            (uint32_t)tmp[2], (uint32_t)tmp[3]);
     self->field_88 = r;
 
@@ -47,11 +48,11 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
         if (len > 0x13c6) {
             uint32_t cnt = 0x13c6;
             do {
-                CALL(Stream_GetByte_55d8d0, edi, (uint32_t)&arg1);
+                CALL(ByteBuffer_TransferByte, edi, (uint32_t)&arg1);
                 cnt--;
             } while (cnt != 0);
-            self->field_88 = CALL(sub_44a550, (uint32_t)self, 1);
-            CALL(Buffer_Reset, edi);
+            self->field_88 = CALL(DeckStore_ReadMyDeck, (uint32_t)self, 1);
+            CALL(ByteBuffer_BeginWrite, edi);
             return self->field_88;
         } else {
             Deck_MainCount = 0;
@@ -60,6 +61,6 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
         }
     }
 
-    CALL(Buffer_Reset, edi);
+    CALL(ByteBuffer_BeginWrite, edi);
     return self->field_88;
 }

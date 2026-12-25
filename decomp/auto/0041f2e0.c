@@ -6,14 +6,14 @@ static void Slot_Create_41f2e0(uint32_t self, uint32_t off, uint32_t id) {
         uint32_t p = CALL(Mem_Alloc, 0x94);
         if (p != 0) {
             uint32_t a = FIELD(uint32_t, self, 4);
-            uint32_t g = GAME_VAR(uint32_t, 0x5f2ff4);
-            CALL(sub_4a9cc0, p);
+            uint32_t g = CardArt_MiniList;
+            CALL(Surface_Construct, p);
             FIELD(uint32_t, p, 0x80) = id;
             FIELD(uint32_t, p, 0x84) = 0;
             FIELD(uint8_t, p, 0x88) = 1;
             FIELD(uint32_t, p, 0x8c) = g;
             FIELD(uint32_t, p, 0x90) = a;
-            FIELD(uint32_t, p, 0) = 0x5daac4;
+            FIELD(uint32_t, p, 0) = ADDR(CardPicture_Vtable);
         }
         uint32_t slot = self + off;
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, slot, 0), 4), slot);
@@ -25,16 +25,16 @@ static void Slot_Create_41f2e0(uint32_t self, uint32_t off, uint32_t id) {
     }
 }
 
-GAME_FN(0x41f2e0, THISCALL, uint32_t, sub_41f2e0, (uint32_t self, int32_t id)) {
+GAME_FN(0x41f2e0, THISCALL, uint32_t, CardArt_GetFieldPicture, (uint32_t self, int32_t id)) {
     if (id == 0x5a) {
         Slot_Create_41f2e0(self, 8, 0x5a);
-        return CALL(sub_41ed80, FIELD(uint32_t, self, 0xc));
+        return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0xc));
     } else if (id == 0xb4) {
         Slot_Create_41f2e0(self, 0x18, 0xb4);
-        return CALL(sub_41ed80, FIELD(uint32_t, self, 0x1c));
+        return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0x1c));
     } else if (id == 0x10e) {
         Slot_Create_41f2e0(self, 0x28, 0x10e);
-        return CALL(sub_41ed80, FIELD(uint32_t, self, 0x2c));
+        return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0x2c));
     }
-    return CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f2ff4), FIELD(uint32_t, self, 4));
+    return CALL(ImageList_Get, CardArt_MiniList, FIELD(uint32_t, self, 4));
 }

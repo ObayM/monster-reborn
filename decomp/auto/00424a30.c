@@ -1,8 +1,8 @@
 #include <math.h>
 #include "../pictures.h"
 
-/* draws the part of a picture inside a circle: size and centre move from the middle of the screen to (x, y) as t goes to 0x100 */
-GAME_FN(0x424a30, CDECLCALL, uint32_t, DrawCircle_424a30, (uint32_t dst, uint32_t src, int x, int y, int size, int t))
+/* src shows inside a circle that grows from the center toward a point. */
+GAME_FN(0x424a30, CDECLCALL, uint32_t, Transition_DrawCircle, (uint32_t dst, uint32_t src, int x, int y, int size, int t))
 {
     int across = ((size - 500) * t * 2 + 256000) / 256, cx = ((x - 400) * t + 102400) / 256, cy = ((y - 300) * t + 76800) / 256;
     int square = across * across / 4;

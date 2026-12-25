@@ -10,7 +10,7 @@ static int32_t sar16_i32(int32_t v) {
     return (int32_t)(u >> 16);
 }
 
-GAME_FN(0x422c00, CDECLCALL, uint32_t, sub_422c00,
+GAME_FN(0x422c00, CDECLCALL, uint32_t, Sprite_DrawBlendedRotated,
         (uint32_t a1, uint32_t *a2, int32_t x, int32_t y, uint32_t angle,
          int32_t scx, int32_t scy, int32_t flag))
 {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes the network connection object: optionally sets the server name, then creates and binds the DirectPlay-era COM interfaces */
-GAME_FN(0x491a00, THISCALL, uint32_t, NetConn_Setup, (uint8_t *self, const char *server))
+GAME_FN(0x491a00, THISCALL, uint32_t, DShowReader_Open, (uint8_t *self, const char *server))
 {
     uint16_t wbuf[260];
     uint8_t *base = self - 0x3c; /* object base; this pointer sits 0x3c bytes into it */
@@ -9,7 +9,7 @@ GAME_FN(0x491a00, THISCALL, uint32_t, NetConn_Setup, (uint8_t *self, const char 
     uint32_t p;
 
     if (server != (const char *)0) {
-        ret = CALL(sub_491990, base);
+        ret = CALL(DShowReader_CreateStream, base);
         if ((uint8_t)ret == 0)
             return ret;
         WIN32(MultiByteToWideChar, 0, 0, server, 0xffffffffu, wbuf, 0x104);

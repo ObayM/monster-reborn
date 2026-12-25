@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Calls a COM-style interface method to obtain an 8-byte value and returns value / 10000 */
-GAME_FN(0x491e40, THISCALL, uint32_t, sub_491e40, (uint32_t self)) {
+GAME_FN(0x491e40, THISCALL, uint32_t, DShowReader_GetDurationMs, (uint32_t self)) {
     uint32_t base = self - *(uint32_t *)(uintptr_t)(self - 4);
     uint32_t obj = *(uint32_t *)(uintptr_t)(base - 0x20);
     uint32_t buf[2];
@@ -17,5 +17,5 @@ GAME_FN(0x491e40, THISCALL, uint32_t, sub_491e40, (uint32_t self)) {
         return 0;
     }
 
-    return CALL(alldiv_5c5000, buf[0], buf[1], 0x2710, 0);
+    return CALL(Crt_DivideI64, buf[0], buf[1], 0x2710, 0);
 }

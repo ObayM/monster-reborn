@@ -21,11 +21,11 @@ GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, String_Prepend, (LocalStr_560c30
         n = FIELD(uint32_t, src, 8);
     }
     if (!((0xffffffffu - tmp.len) > n)) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n != 0) {
         newlen = tmp.len + n;
-        if ((uint8_t)CALL(StrBuf_Reserve, &tmp, newlen, 0) != 0) {
+        if ((uint8_t)CALL(String_Reserve, &tmp, newlen, 0) != 0) {
             const uint8_t *s = FIELD(uint8_t *, src, 4);
             uint8_t *d;
             uint32_t i;

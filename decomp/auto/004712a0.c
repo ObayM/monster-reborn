@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Gets the file-name part after the last slash/backslash up to the last dot, replaces the string with it, and returns its start index. */
-GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
+GAME_FN(0x4712a0, STDCALL, uint32_t, ListScreen_CutToBaseName, (uint32_t self)) {
     uint8_t local_str[16];
     uint32_t len;
     uint32_t dot, slash, idx;
@@ -27,7 +27,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
             uint8_t ref;
             ref = *(uint8_t *)(uintptr_t)(data - 1);
             if (ref != 0 && ref != 0xff) {
-                CALL(StrBuf_Reserve, self, len, 0);
+                CALL(String_Reserve, self, len, 0);
             }
             data = *(uint32_t *)(uintptr_t)(self + 4);
             if (data != 0) {
@@ -84,7 +84,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
                 uint32_t d;
                 uint32_t sl;
                 uint32_t sc;
-                CALL(RefString_Release, self, 1);
+                CALL(String_Tidy, self, 1);
                 d = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
                 if (d == 0) {
                     d = ADDR(String_Empty);
@@ -100,7 +100,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
         }
         if (!shallow) {
             uint32_t res;
-            res = CALL(StrBuf_Reserve, self, min_len, 1);
+            res = CALL(String_Reserve, self, min_len, 1);
             if ((res & 0xff) != 0) {
                 uint32_t src, dst, cnt, dw, k;
                 src = *(uint32_t *)(uintptr_t)(sub_ptr + 4);

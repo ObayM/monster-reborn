@@ -15,11 +15,11 @@ static void ScrollStepDown_41b250(uint32_t obj) {
     FIELD(uint32_t, obj, 0x54) = (uint32_t)v;
 }
 
-GAME_FN(0x41b250, THISCALL, uint32_t, Scroll_Update, (uint32_t self)) {
+GAME_FN(0x41b250, THISCALL, uint32_t, CardInfo_Scroll, (uint32_t self)) {
     uint32_t obj = FIELD(uint32_t, self, 0x1dc);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj);
 
-    uint32_t mgr = GAME_VAR(uint32_t, 0x5f33e0);
+    uint32_t mgr = Mouse_Object;
     int32_t r = (int32_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, mgr, 0), 0x44), mgr);
 
     if (r > 0) {

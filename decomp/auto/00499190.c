@@ -56,11 +56,11 @@ static uint32_t blend_pixel_499190(uint32_t src, uint32_t dst, uint32_t cA, uint
 }
 
 /* draws/blends a clipped rectangular region into the target surface */
-GAME_FN(0x499190, THISCALL, uint32_t, sub_499190, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
+GAME_FN(0x499190, THISCALL, uint32_t, Canvas_DrawMix, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
     uint32_t self_addr = (uint32_t)(uintptr_t)self;
     uint32_t child = load32_499190(arg1 + 8);
 
-    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
+    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
         return 0;
 
     uint32_t width = load32_499190(self_addr + 0x80) - load32_499190(self_addr + 0x78);

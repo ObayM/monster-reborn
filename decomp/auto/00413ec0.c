@@ -1,19 +1,19 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor: resets vtable, releases global refcount, optionally frees object */
-GAME_FN(0x413ec0, THISCALL, uint32_t *, sub_413ec0, (uint32_t *self, uint32_t flags)) {
+GAME_FN(0x413ec0, THISCALL, uint32_t *, NumberFont_Delete, (uint32_t *self, uint32_t flags)) {
     uint32_t count;
 
-    self[0] = 0x5da720;
+    self[0] = ADDR(NumberFont_Vtable);
 
-    count = GAME_VAR(uint32_t, 0x5f33e8) - 1;
-    GAME_VAR(uint32_t, 0x5f33e8) = count;
+    count = NumberFont_Users - 1;
+    NumberFont_Users = count;
     if (count == 0) {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f33ec);
+        uint32_t obj = NumberFont_Pictures;
         if (obj != 0) {
             uint32_t vtbl = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vtbl + 0x34), obj, 1);
-            GAME_VAR(uint32_t, 0x5f33ec) = 0;
+            NumberFont_Pictures = 0;
         }
     }
 

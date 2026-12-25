@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* looks up an entry pointer in a 0x460-byte per-player record (table at 0x5f300c) by slot index */
-GAME_FN(0x41cee0, CDECLCALL, int32_t, Slot_GetEntry, (int32_t a, int32_t kind, uint32_t idx)) {
-    uint32_t base = GAME_VAR(uint32_t, 0x5f300c) + (uint32_t)a * 0x460u;
+/* looks up an entry pointer in a 0x460-byte per-player record (table at Duel_CardViews) by slot index */
+GAME_FN(0x41cee0, CDECLCALL, int32_t, CardViews_Get, (int32_t a, int32_t kind, uint32_t idx)) {
+    uint32_t base = Duel_CardViews + (uint32_t)a * 0x460u;
     if (kind == 0xb) {
         uint32_t p = FIELD(uint32_t, base, 4);
         if (p != 0) {

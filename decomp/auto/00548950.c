@@ -30,11 +30,11 @@ _Static_assert(offsetof(Sub_548950, lim224) == 0x224, "lim224");
 _Static_assert(offsetof(Sub_548950, stream22c) == 0x22c, "stream22c");
 _Static_assert(offsetof(Sub_548950, flag4a0) == 0x4a0, "flag4a0");
 
-GAME_FN(0x548950, THISCALL, uint32_t, Sub548950_Read, (Sub_548950 *self)) {
+GAME_FN(0x548950, THISCALL, uint32_t, DirectPad_Poll, (Sub_548950 *self)) {
     uint8_t *buf = (uint8_t *)guest_frame() + 0x8;
 
     if (self->flag20c == 0) {
-        CALL(sub_5486b0, self);
+        CALL(DirectPad_Open, self);
         if (self->flag20c == 0) {
             return 1;
         }

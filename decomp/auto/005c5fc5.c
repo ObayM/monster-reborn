@@ -13,13 +13,13 @@ GAME_FN(0x5c5fc5, THISCALL, RefStr *, RefStr_Construct, (RefStr *self, const cha
     uint32_t len;
     char *buf;
 
-    self->vtbl = (void *)0x5ddd90;
-    len = CALL(strlen_5c6070, *src);
+    self->vtbl = (void *)ADDR(Exception_Vtable);
+    len = CALL(Crt_StrLen, *src);
     buf = (char *)CALL(Mem_Alloc, len + 1);
     self->str = buf;
     if (buf != NULL) {
         const char *s = *src;
-        CALL(strcpy_5c91b0, buf, s);
+        CALL(Crt_StrCopy, buf, s);
     }
     self->refcount = 1;
     return self;

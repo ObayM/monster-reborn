@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5bf540, CDECLCALL, void, Dialog_FreeText, (void)) {
-    uint32_t p = GAME_VAR(uint32_t, 0xa53764);
+    uint32_t p = Dialog_NextTextStart;
 
     if (p != 0) {
         uint8_t ref = *(uint8_t *)(p - 1);
@@ -12,7 +12,7 @@ GAME_FN(0x5bf540, CDECLCALL, void, Dialog_FreeText, (void)) {
         }
     }
 
-    GAME_VAR(uint32_t, 0xa53764) = 0;
-    GAME_VAR(uint32_t, 0xa53768) = 0;
-    GAME_VAR(uint32_t, 0xa5376c) = 0;
+    Dialog_NextTextStart = 0;
+    Dialog_NextTextLength = 0;
+    Dialog_NextTextRoom = 0;
 }

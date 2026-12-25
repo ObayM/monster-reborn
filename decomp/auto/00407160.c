@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates the active card/record against state Event_Current..a550a4 and dispatches error notifications */
-GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
+GAME_FN(0x407160, CDECLCALL, void, Command_ShowGraveCard, (void)) {
     uint32_t esi = (Event_Current & 0xffffu) >> 15;
     uint32_t edi = CALL(Card_FromKind, (uint32_t)Event_Arg1) & 0xffffu;
     uint32_t cur = Event_Arg2 & 0xffffu;
@@ -16,20 +16,20 @@ GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
             if (expect != cur) {
                 CALL(Grave_BringSerialToTop, esi, cur);
                 CALL(Sound_PlayMenu, 7);
-                uint32_t r = CALL(Record_GetSubBlock, esi, 0xe);
-                CALL(sub_43c730, r, edi);
-                uint32_t obj = GAME_VAR(uint32_t, 0x5f3280) + 0x3c;
+                uint32_t r = CALL(CardViews_GetPile, esi, 0xe);
+                CALL(Pile_StartNewTop, r, edi);
+                uint32_t obj = DuelField_Instance + 0x3c;
                 uint32_t vt = *(uint32_t *)obj;
                 CALL_THIS(*(uint32_t *)(vt + 0x24), obj, edi);
             }
         } else {
-            uint32_t r = CALL(Record_GetSubBlock, esi, 0xe);
+            uint32_t r = CALL(CardViews_GetPile, esi, 0xe);
             if (*(uint32_t *)(r + 0x10) != edi) {
                 CALL(Grave_BringToTop, esi, edi);
                 CALL(Sound_PlayMenu, 7);
-                uint32_t r2 = CALL(Record_GetSubBlock, esi, 0xe);
-                CALL(sub_43c730, r2, edi);
-                uint32_t obj = GAME_VAR(uint32_t, 0x5f3280) + 0x3c;
+                uint32_t r2 = CALL(CardViews_GetPile, esi, 0xe);
+                CALL(Pile_StartNewTop, r2, edi);
+                uint32_t obj = DuelField_Instance + 0x3c;
                 uint32_t vt = *(uint32_t *)obj;
                 CALL_THIS(*(uint32_t *)(vt + 0x24), obj, edi);
             }
@@ -43,7 +43,7 @@ GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
     }
 
     {
-        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((r & 0xffu) == 0) {
             uint32_t v = Command_State;
             Command_State = v & 0xffffbfffu;

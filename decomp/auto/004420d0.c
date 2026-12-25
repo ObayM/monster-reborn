@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* selects a grid cell matching the current position (up to 20 candidates) and dispatches event 1 when confirmed */
-GAME_FN(0x4420d0, THISCALL, uint32_t, Grid_SelectCell, (uint8_t *self, uint8_t *param_2))
+GAME_FN(0x4420d0, THISCALL, uint32_t, TypeDialog_HandleInput, (uint8_t *self, uint8_t *param_2))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t eax_val;
@@ -57,7 +57,7 @@ GAME_FN(0x4420d0, THISCALL, uint32_t, Grid_SelectCell, (uint8_t *self, uint8_t *
         int32_t px, py, x0, y0, wx, wy;
         uint32_t lim;
 
-        p = (int32_t *)(uintptr_t)CALL(Grid_ComputePos, self,
+        p = (int32_t *)(uintptr_t)CALL(TypeDialog_GetCellPos, self,
                 (uint32_t)(uintptr_t)(frame + 0x20), (uint32_t)i);
         px = *(volatile int32_t *)p;
         py = *((volatile int32_t *)p + 1);

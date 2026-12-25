@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets state fields; when mode == 3, updates three entries via the sub-object's vtable and fires an event */
-GAME_FN(0x480b40, THISCALL, void, sub_480b40, (uint8_t *self, uint32_t a, int32_t mode)) {
+GAME_FN(0x480b40, THISCALL, void, PhaseName_Show, (uint8_t *self, uint32_t a, int32_t mode)) {
     FIELD(uint32_t, self, 0x9c) = a;
     FIELD(int32_t, self, 0xa0) = mode;
     FIELD(uint32_t, self, 0xa4) = 0;

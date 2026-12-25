@@ -8,7 +8,7 @@ static int32_t Sar32_480c60(int32_t x, unsigned n) {
 }
 
 /* positions a stage sprite and draws it through one of the game's sprite/device objects */
-GAME_FN(0x480c60, THISCALL, void, sub_480c60, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x480c60, THISCALL, void, PhaseName_Draw, (uint8_t *self, uint8_t *arg)) {
     uint8_t *argp = arg;
     uint32_t stack_18 = 0;
     int32_t stack_14 = 0;

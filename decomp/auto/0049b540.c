@@ -28,7 +28,7 @@ _Static_assert(offsetof(Surface, pixels) == 0x08 &&
                offsetof(Surface, right) == 0x70 &&
                offsetof(Surface, bottom) == 0x74, "Surface");
 
-GAME_FN(0x49b540, THISCALL, int32_t, Surface_BlendRect_49b540, (Surface *self, uint32_t mask, const int32_t *rect)) {
+GAME_FN(0x49b540, THISCALL, int32_t, Canvas_AddColorRect, (Surface *self, uint32_t mask, const int32_t *rect)) {
     if (rect == NULL) {
         self->left = self->boundLeft;
         self->top = self->boundTop;

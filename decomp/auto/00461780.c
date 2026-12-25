@@ -13,7 +13,7 @@ static void WriteU32_461780(uint32_t addr, uint32_t value) {
 }
 
 /* Selects a nearby entry from a flagged slot, centers it, and calls the placement helper. */
-GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
+GAME_FN(0x461780, THISCALL, void, Panel_PointAtPrevButton, (uint8_t *self)) {
     uint32_t local0, local4, local8;
     uint32_t start;
 
@@ -37,7 +37,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
 
                             p = ReadU32_461780(end - 0xc);
                             chosen = ReadU32_461780(p);
-                            ret = CALL(sub_417f40, chosen + 0x10, 0);
+                            ret = CALL(ImageList_Get, chosen + 0x10, 0);
                             vt = ReadU32_461780(ret);
                             method = ReadU32_461780(vt + 0x38);
                             CALL_THIS(method, ret, (uint32_t)&local4, (uint32_t)&local0);
@@ -49,7 +49,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
                             baseY = ReadU32_461780(chosen + 0xb4);
                             y = baseY + (uint32_t)((int32_t)o2 / 2);
 
-                            CALL(sub_47fcb0, Pointer_Object, x, y);
+                            CALL(PointerGlide_Start, Pointer_Object, x, y);
                             return;
                         } else {
                             uint32_t p, chosen, ret, vt, method;
@@ -57,7 +57,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
 
                             p = ReadU32_461780(cur - 0xc);
                             chosen = ReadU32_461780(p);
-                            ret = CALL(sub_417f40, chosen + 0x10, 0);
+                            ret = CALL(ImageList_Get, chosen + 0x10, 0);
                             vt = ReadU32_461780(ret);
                             method = ReadU32_461780(vt + 0x38);
                             CALL_THIS(method, ret, (uint32_t)&local0, (uint32_t)&local4);
@@ -69,7 +69,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
                             baseY = ReadU32_461780(chosen + 0xb4);
                             y = baseY + (uint32_t)((int32_t)o2 / 2);
 
-                            CALL(sub_47fcb0, Pointer_Object, x, y);
+                            CALL(PointerGlide_Start, Pointer_Object, x, y);
                             return;
                         }
                     }
@@ -118,7 +118,7 @@ GAME_FN(0x461780, THISCALL, void, sub_461780, (uint8_t *self)) {
                 o2 = local8;
                 y = baseY + (uint32_t)((int32_t)o2 / 2);
 
-                CALL(sub_47fcb0, Pointer_Object, x, y);
+                CALL(PointerGlide_Start, Pointer_Object, x, y);
             }
         }
     }

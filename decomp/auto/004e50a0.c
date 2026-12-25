@@ -8,7 +8,7 @@ typedef struct BlendColor {
 _Static_assert(offsetof(BlendColor, color) == 0 && offsetof(BlendColor, level) == 2, "BlendColor");
 
 /* updates a 4-bit blend level and mixes two 16-bit palette-table colors weighted by it */
-GAME_FN(0x4e50a0, THISCALL, void *, BlendColor_Step, (BlendColor *self, BlendColor *other)) {
+GAME_FN(0x4e50a0, THISCALL, void *, Pixel16A_Composite565, (BlendColor *self, BlendColor *other)) {
     uint32_t a = ((uint32_t)self->level << 4) & 0xff;
     uint32_t b = ((uint32_t)other->level << 4) & 0xff;
     uint32_t idx = (a << 8) - b;

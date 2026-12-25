@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
 /* one-time guarded cleanup that marks a flag and invokes a virtual cleanup on a global object */
-GAME_FN(0x4a6380, THISCALL, uint32_t, CleanupOnce_4a6380, (void *self)) {
-    uint8_t flag = GAME_VAR(uint8_t, 0x5f6d40);
+GAME_FN(0x4a6380, THISCALL, uint32_t, DirectInput_DestructHolder, (void *self)) {
+    uint8_t flag = DirectInput_HolderExitGuard;
     if ((flag & 1) != 0) {
         return 1;
     }
 
     uint8_t new_flag = (uint8_t)(flag | 1);
-    uint8_t enabled = GAME_VAR(uint8_t, 0x5f6d48);
-    GAME_VAR(uint8_t, 0x5f6d40) = new_flag;
+    uint8_t enabled = DirectInput_Owned;
+    DirectInput_HolderExitGuard = new_flag;
 
     if (enabled == 0) {
         return 1;
     }
 
-    void *obj = (void *)GAME_VAR(uint32_t, 0x5f6d4c);
+    void *obj = (void *)DirectInput_Object;
     if (obj == 0) {
         return 1;
     }

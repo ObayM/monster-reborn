@@ -19,7 +19,7 @@ _Static_assert(offsetof(Obj_493ce0, p04) == 0x04 &&
                offsetof(Obj_493ce0, p1c) == 0x1c, "Obj_493ce0");
 
 /* releases two reference-counted blocks and clears their pointers/fields */
-GAME_FN(0x493ce0, THISCALL, void, sub_493ce0, (Obj_493ce0 *self)) {
+GAME_FN(0x493ce0, THISCALL, void, WinApp_FreeSettings, (Obj_493ce0 *self)) {
     uint32_t p;
     uint8_t c;
 

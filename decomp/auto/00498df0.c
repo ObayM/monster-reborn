@@ -27,13 +27,13 @@ static uint32_t blend_pixel_498df0(uint32_t s, uint32_t d, uint32_t Ah, uint32_t
     return ((X + Y) - s2) | s2;
 }
 
-GAME_FN(0x498df0, THISCALL, uint32_t, Raster_BlendSpan,
+GAME_FN(0x498df0, THISCALL, uint32_t, Canvas_DrawMixKeyed,
         (uint8_t *self, uint32_t p2, uint32_t p3, uint32_t p4,
          uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8, uint32_t p9))
 {
     uint32_t tex = FIELD(uint32_t, (void *)p2, 8);
 
-    if (CALL(Rect_AdjustSource, self, p2, p3, p4, p7, p8, p9) != 0)
+    if (CALL(Canvas_ClipBlit, self, p2, p3, p4, p7, p8, p9) != 0)
         return 0;
 
     uint32_t S   = FIELD(uint32_t, (void *)tex, 0x28);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs an object at param_1 from a temporary built by sub_560aa0, then releases the temporary's refcounted buffer */
-GAME_FN(0x402fb0, CDECLCALL, uint8_t *, sub_402fb0, (uint8_t *out, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x402fb0, CDECLCALL, uint8_t *, String_FromInt64, (uint8_t *out, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t tmp[16];
     uint8_t *buf;
     uint8_t c;

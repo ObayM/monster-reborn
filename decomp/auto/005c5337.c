@@ -1,23 +1,23 @@
 #include "../decomp.h"
 
 /* CRT _setmbcp: set the multibyte code page and rebuild the lead-byte ctype table */
-GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
+GAME_FN(0x5c5337, CDECLCALL, int32_t, Crt_SetMbCp, (uint32_t cp_in)) {
     struct { uint32_t maxlen; uint8_t def[2]; uint8_t lead[12]; uint8_t pad[2]; } info;
     uint32_t cp;
     int32_t ret = 0;
-    uint8_t *tbl = (uint8_t *)0xa59840;
+    uint8_t *tbl = (uint8_t *)ADDR(Codepage_CharFlags);
     int i;
 
-    CALL(CrtLock_5c646e, 0x19);
+    CALL(Crt_Lock, 0x19);
     cp = CALL(CRT_GetCodePage, cp_in);
 
-    if (cp == GAME_VAR(uint32_t, 0xa59714)) {
+    if (cp == Codepage_Current) {
         ret = 0;
         goto done;
     }
     if (cp == 0) {
-        CALL(sub_5c5561);
-        CALL(CrtSetCtypeTables_5c558a);
+        CALL(Crt_ClearMbTables);
+        CALL(Crt_SetCtypeTables);
         ret = 0;
         goto done;
     }
@@ -58,13 +58,13 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
                 k++;
                 rng += 8;
             } while (k < 4);
-            GAME_VAR(uint32_t, 0xa5972c) = 1;
-            GAME_VAR(uint32_t, 0xa59714) = cp;
-            GAME_VAR(uint32_t, 0xa59944) = CALL(KeyCode_Translate, cp);
+            Codepage_IsMultibyte = 1;
+            Codepage_Current = cp;
+            Codepage_Lcid = CALL(Crt_CodePageToLcid, cp);
             GAME_VAR(uint32_t, 0xa59720) = GAME_VAR(uint32_t, 0x5f0dec + off);
             GAME_VAR(uint32_t, 0xa59724) = GAME_VAR(uint32_t, 0x5f0df0 + off);
             GAME_VAR(uint32_t, 0xa59728) = GAME_VAR(uint32_t, 0x5f0df4 + off);
-            CALL(CrtSetCtypeTables_5c558a);
+            CALL(Crt_SetCtypeTables);
             ret = 0;
             goto done;
         }
@@ -77,17 +77,17 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
                 ret = -1;
                 goto done;
             }
-            CALL(sub_5c5561);
-            CALL(CrtSetCtypeTables_5c558a);
+            CALL(Crt_ClearMbTables);
+            CALL(Crt_SetCtypeTables);
             ret = 0;
             goto done;
         }
-        GAME_VAR(uint32_t, 0xa59944) = 0;
+        Codepage_Lcid = 0;
         for (i = 0; i < 0x100; i++) tbl[i] = 0;
         tbl[0x100] = 0;
-        GAME_VAR(uint32_t, 0xa59714) = cp;
+        Codepage_Current = cp;
         if (info.maxlen <= 1) {
-            GAME_VAR(uint32_t, 0xa5972c) = 0;
+            Codepage_IsMultibyte = 0;
         } else {
             if (info.lead[0] != 0) {
                 uint8_t *q = &info.lead[1];
@@ -111,16 +111,16 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
                     c++;
                 } while (c < 0xff);
             }
-            GAME_VAR(uint32_t, 0xa59944) = CALL(KeyCode_Translate, cp);
-            GAME_VAR(uint32_t, 0xa5972c) = 1;
+            Codepage_Lcid = CALL(Crt_CodePageToLcid, cp);
+            Codepage_IsMultibyte = 1;
         }
         GAME_VAR(uint32_t, 0xa59720) = 0;
         GAME_VAR(uint32_t, 0xa59724) = 0;
         GAME_VAR(uint32_t, 0xa59728) = 0;
-        CALL(CrtSetCtypeTables_5c558a);
+        CALL(Crt_SetCtypeTables);
         ret = 0;
     }
 done:
-    CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
+    CALL(Crt_Unlock, 0x19);
     return ret;
 }

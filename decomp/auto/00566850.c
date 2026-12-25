@@ -70,7 +70,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         (uint8_t *selfRaw, uint8_t *infoRaw, uint32_t parent)) {
     WinObj *self = (WinObj *)selfRaw;
     WinInfo *info = (WinInfo *)infoRaw;
-    uint32_t hInstance = GAME_VAR(uint32_t, 0x5f3484);
+    uint32_t hInstance = WinApp_Instance;
     uint32_t lim;
 
     self->mode = Window_Fullscreen;
@@ -87,11 +87,11 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
     self->height = info->field24;
     self->style = info->style28;
 
-    if (GAME_VAR(uint8_t, 0x5eceb8) != 0) {
+    if (Window_NeedsClass != 0) {
         Str16 tmp;
         *(uint8_t *)&tmp = (uint8_t)info->strB.tag;   /* the rest stays unset */
 
-        CALL(RefString_Release, (uint32_t)(uintptr_t)&tmp, 0);
+        CALL(String_Tidy, (uint32_t)(uintptr_t)&tmp, 0);
         lim = String_NoPosition;
         CALL(String_AssignSub, (uint32_t)(uintptr_t)&tmp,
                   (uint32_t)(uintptr_t)&info->strB, 0, lim);
@@ -99,7 +99,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         uint32_t standard = CALL_THIS(AT_WndClass_IsStandard, (uint32_t)(uintptr_t)self,
                                       tmp.tag, tmp.buf, tmp.len, tmp.cap);
         if ((uint8_t)standard == 0) {
-            GAME_VAR(uint8_t, 0x5eceb8) = 0;
+            Window_NeedsClass = 0;
 
             WndClassExRaw wc;
             wc.cbSize = 0x30;
@@ -211,7 +211,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
 
         if ((uint32_t)(uintptr_t)&tmp == (uint32_t)(uintptr_t)src) {
             if (n != 0) {
-                CALL(Xran_5c1d02);
+                CALL(String_ThrowOutOfRange);
             }
             CALL(Str_Unshare, (uint32_t)(uintptr_t)&tmp);
 
@@ -224,12 +224,12 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
                 uint32_t bytes = rem - count;
                 uint32_t newLen;
 
-                CALL(memmove_5c38c0, dst, srcPtr, bytes);
+                CALL(Mem_MoveBytes, dst, srcPtr, bytes);
                 newLen = tmp.len - count;
 
-                if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)(uintptr_t)&tmp,
+                if ((uint8_t)CALL(String_Reserve, (uint32_t)(uintptr_t)&tmp,
                                        newLen, 0) != 0) {
-                    CALL(sub_402960, (uint32_t)(uintptr_t)&tmp, newLen);
+                    CALL(String_SetLength, (uint32_t)(uintptr_t)&tmp, newLen);
                 }
             }
             CALL(String_Erase, (uint32_t)(uintptr_t)&tmp, 0, 0);
@@ -237,7 +237,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
             if (n != 0 && n == srcLen) {
                 uint32_t data = (src->buf != 0) ? src->buf : ADDR(String_Empty);
                 if (*(uint8_t *)(uintptr_t)(data - 1) < 0xfe) {
-                    CALL(RefString_Release, (uint32_t)(uintptr_t)&tmp, 1);
+                    CALL(String_Tidy, (uint32_t)(uintptr_t)&tmp, 1);
 
                     data = (src->buf != 0) ? src->buf : ADDR(String_Empty);
                     tmp.buf = data;
@@ -248,7 +248,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
                 }
             }
 
-            if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)(uintptr_t)&tmp, n, 1) != 0) {
+            if ((uint8_t)CALL(String_Reserve, (uint32_t)(uintptr_t)&tmp, n, 1) != 0) {
                 uint32_t data = (src->buf != 0) ? src->buf : ADDR(String_Empty);
                 uint8_t *dstp = (uint8_t *)(uintptr_t)tmp.buf;
                 uint8_t *srcp = (uint8_t *)(uintptr_t)data;

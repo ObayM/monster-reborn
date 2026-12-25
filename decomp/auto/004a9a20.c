@@ -16,8 +16,8 @@ _Static_assert(offsetof(SharedRefNode, vtbl) == 0x00 &&
                offsetof(SharedRefNode, next) == 0x10 &&
                offsetof(SharedRefNode, prev) == 0x14, "SharedRefNode");
 
-GAME_FN(0x4a9a20, THISCALL, void, SharedRefNode_Destroy, (SharedRefNode *self)) {
-    self->vtbl = 0x5dc6e4;
+GAME_FN(0x4a9a20, THISCALL, void, RectArray_Destruct, (SharedRefNode *self)) {
+    self->vtbl = ADDR(RectArray_Vtable);
     if (self->next != 0) {
         if (self->next == self) {
             CALL(Mem_Free, self->obj);

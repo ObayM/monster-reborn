@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws the two body sprites for a slot, then a conditional overlay via the 0x10 sub-object's vtable */
-GAME_FN(0x45ffa0, THISCALL, void, sub_45ffa0, (uint8_t *self, uint32_t *dev, uint32_t flag, int32_t x, int32_t t, int32_t alpha)) {
+GAME_FN(0x45ffa0, THISCALL, void, Janken_DrawTurnFrame, (uint8_t *self, uint32_t *dev, uint32_t flag, int32_t x, int32_t t, int32_t alpha)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *app = (uint32_t *)(self + 0x10);
     uint32_t *obj60;
@@ -15,7 +15,7 @@ GAME_FN(0x45ffa0, THISCALL, void, sub_45ffa0, (uint8_t *self, uint32_t *dev, uin
     if (FIELD(int32_t, self, 0xd8) < 0) {
         key = 0xffffffffu;
     } else {
-        key = FIELD(uint32_t, self, 0xd8) ^ GAME_VAR(uint32_t, 0x5f3288);
+        key = FIELD(uint32_t, self, 0xd8) ^ Duel_SetupSeat;
     }
     FIELD(uint32_t, frame, 0x10) = key;
 

@@ -37,7 +37,7 @@ static void RepCopy_43ba30(uint8_t *dst, const uint8_t *src, uint32_t n) {
 }
 
 /* builds the duel/list path string, submits it through this+0x64, and initializes duel timing fields */
-GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
+GAME_FN(0x43ba30, THISCALL, uint32_t, ScrollBar_LoadLayout,
         (uint8_t *self, const uint8_t *param1, uint32_t param2)) {
     StrObj16_43ba30 mainObj;
     StrObj16_43ba30 temp2;
@@ -58,10 +58,10 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
     ZeroStr_43ba30(&temp1);
 
     mainObj.alloc = (uint8_t)(uint32_t)param1;
-    CALL(RefString_Release, &mainObj, 0);
+    CALL(String_Tidy, &mainObj, 0);
 
     prefixLen = StrLen_43ba30((const uint8_t *)STR(0x5eb9f4, "duel/list/"));
-    if ((CALL(StrBuf_Reserve, &mainObj, prefixLen, 1) & 0xff) != 0) {
+    if ((CALL(String_Reserve, &mainObj, prefixLen, 1) & 0xff) != 0) {
         uint8_t *data = (uint8_t *)(uint32_t)mainObj.data;
         RepCopy_43ba30(data, (const uint8_t *)STR(0x5eb9f4, "duel/list/"), prefixLen);
         mainObj.len = prefixLen;
@@ -71,15 +71,15 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
     len1 = StrLen_43ba30(param1);
     remaining = String_NoPosition - mainObj.len;
     if (remaining <= len1) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     if (len1 != 0) {
         newLen = mainObj.len + len1;
-        if ((CALL(StrBuf_Reserve, &mainObj, newLen, 0) & 0xff) != 0) {
+        if ((CALL(String_Reserve, &mainObj, newLen, 0) & 0xff) != 0) {
             uint8_t *data = (uint8_t *)(uint32_t)mainObj.data;
             RepCopy_43ba30(data + mainObj.len, param1, len1);
-            CALL(sub_402960, &mainObj, newLen);
+            CALL(String_SetLength, &mainObj, newLen);
         }
     }
 
@@ -93,14 +93,14 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
         r2 = CALL(String_Construct, &temp2, (const uint8_t *)STR(0x5eb5e0, "Mege/y/"),
                        (uint8_t *)guest_frame() + 0x13);
 
-        CALL(StrCopyAppend_40eed0, buf, r2, r1);
+        CALL(String_Concat, buf, r2, r1);
 
         vtable = FIELD(uint32_t, self, 0x64);
         fn = *(uint32_t *)(uint32_t)vtable;
         CALL_THIS(fn, self + 0x64, buf[0], buf[1], buf[2], buf[3]);
 
-        CALL(RefString_Release, &temp2, 1);
-        CALL(RefString_Release, &temp1, 1);
+        CALL(String_Tidy, &temp2, 1);
+        CALL(String_Tidy, &temp1, 1);
     }
 
     FIELD(uint32_t, self, 0xf0) = param2;

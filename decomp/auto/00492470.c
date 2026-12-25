@@ -37,7 +37,7 @@ static void div_u64_u32(uint32_t nHi, uint32_t nLo, uint32_t d, uint32_t *qHi, u
 }
 
 /* Computes (param * 1000) / divisor, where divisor comes from the adjusted this object. */
-GAME_FN(0x492470, THISCALL, uint64_t, sub_492470, (uint32_t self, uint32_t param))
+GAME_FN(0x492470, THISCALL, uint64_t, PcmReader_BytesToMs, (uint32_t self, uint32_t param))
 {
     uint32_t adjusted;
     uint32_t obj;

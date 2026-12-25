@@ -32,13 +32,13 @@ static SRef *SRef_Slot_41d6c0(uint8_t *self, uint16_t w) {
 }
 
 /* moves/copies a card slot reference between slots according to two packed location words */
-GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint16_t *p3)) {
+GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *p2, uint16_t *p3)) {
     SRef *L = (SRef *)((uint8_t *)guest_frame() + 0x14);
     SRef *e;
     uint16_t w;
 
     L->obj = NULL;
-    L->vtbl = 0x5da440;
+    L->vtbl = ADDR(SharedRef_CardViewVtable);
     L->prev = NULL;
     L->next = NULL;
 
@@ -60,11 +60,11 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
                 p += 0x10;
             }
             end = (uint8_t *)FIELD(uint32_t, vec, 8);
-            CALL_THIS(AT_Array_DestroyRange, vec, end - 0x10, end);
+            CALL_THIS(AT_Vector_DestroyRefs, vec, end - 0x10, end);
             FIELD(uint32_t, vec, 8) = (uint32_t)(FIELD(uint32_t, vec, 8) - 0x10);
         }
-        CALL(Vec8_RemoveAt, (uint32_t)(w & 1), (uint32_t)((w >> 6) & 0xff));
-        CALL(sub_41e360, self);
+        CALL(Hand_RemoveCardPos, (uint32_t)(w & 1), (uint32_t)((w >> 6) & 0xff));
+        CALL(CardViews_RenumberHands, self);
     } else if ((w & 0x3e) < 10 && (w & 0x3fc0) >= 0x400) {
         e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
         SRef_CopyFrom_41d6c0(L, e);
@@ -81,7 +81,7 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
     if ((w & 0x3e) == 0x16) {
         uint32_t v[4];
         SRef *Tslot = (SRef *)((uint8_t *)guest_frame() - 0x10);
-        v[0] = 0x5da440;
+        v[0] = ADDR(SharedRef_CardViewVtable);
         if (L->next != NULL) {
             v[2] = (uint32_t)L;
             v[3] = (uint32_t)L->prev;
@@ -92,9 +92,9 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
             v[3] = 0;
         }
         v[1] = (uint32_t)L->obj;
-        CALL(sub_41e990, self + (*(uint8_t *)p3 & 1) * 0x460, v[0], v[1], v[2], v[3]);
-        CALL(Vec8_PushSlot, (uint32_t)(*(uint8_t *)p3 & 1));
-        CALL(sub_41e360, self);
+        CALL(Vector_PushCardView, self + (*(uint8_t *)p3 & 1) * 0x460, v[0], v[1], v[2], v[3]);
+        CALL(Hand_AddCardPos, (uint32_t)(*(uint8_t *)p3 & 1));
+        CALL(CardViews_RenumberHands, self);
     } else {
         if ((w & 0x3e) < 10 && (w & 0x3fc0) >= 0x400) {
             e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
@@ -113,9 +113,9 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
         }
     }
 
-    CALL(sub_4189d0, L->obj, p3);
+    CALL(CardView_MoveTo, L->obj, p3);
 
-    L->vtbl = 0x5da440;
+    L->vtbl = ADDR(SharedRef_CardViewVtable);
     if (L->next != NULL) {
         if (L->next == L) {
             if (L->obj != NULL) {

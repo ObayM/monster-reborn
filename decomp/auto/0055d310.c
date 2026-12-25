@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x55d310, CDECLCALL, uint32_t, sub_55d310, (uint32_t out, uint32_t list)) {
+GAME_FN(0x55d310, CDECLCALL, uint32_t, SceneEntry_Copy, (uint32_t out, uint32_t list)) {
     uint32_t v;
     uint32_t tmp;
     if (out != 0) {

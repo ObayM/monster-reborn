@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Strips a trailing '/' or '\\' from the string member at this+0x14 after assigning it from the argument */
-GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32_t str)) {
+GAME_FN(0x4a5370, THISCALL, void, FileFinder_SetFolder, (uint32_t self, uint32_t str)) {
     uint32_t s = self + 0x14;
     uint32_t p, ebp, ebx, edi, saved, eax, ecx;
     uint8_t c;
@@ -13,7 +13,7 @@ GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32
     if (p != 0) {
         c = FIELD(uint8_t, p - 1, 0);
         if (c != 0 && c != 0xff) {
-            CALL(StrBuf_Reserve, s, FIELD(uint32_t, s, 8), 0);
+            CALL(String_Reserve, s, FIELD(uint32_t, s, 8), 0);
         }
     }
     p = FIELD(uint32_t, s, 4);
@@ -30,7 +30,7 @@ GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32
     if (p != 0) {
         c = FIELD(uint8_t, p - 1, 0);
         if (c != 0 && c != 0xff) {
-            CALL(StrBuf_Reserve, s, FIELD(uint32_t, s, 8), 0);
+            CALL(String_Reserve, s, FIELD(uint32_t, s, 8), 0);
         }
     }
     p = FIELD(uint32_t, s, 4);
@@ -40,7 +40,7 @@ GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32
     eax = FIELD(uint32_t, s, 8);
     ebx = 1;
     if (eax < ebp) {
-        CALL(Xran_5c1d02);
+        CALL(String_ThrowOutOfRange);
     }
     edi = FIELD(uint32_t, s, 4);
     saved = edi;
@@ -48,7 +48,7 @@ GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32
         c = FIELD(uint8_t, edi - 1, 0);
         if (c != 0 && c != 0xff) {
             uint32_t len = 0;
-            CALL(RefString_Release, s, 1);
+            CALL(String_Tidy, s, 1);
             while (FIELD(uint8_t, edi + len, 0) != 0) len++;
             CALL(String_AssignN, s, saved, len);
         }
@@ -62,9 +62,9 @@ GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32
     }
 
     ecx = FIELD(uint32_t, s, 4);
-    CALL(memmove_5c38c0, ecx + ebp, ecx + ebx + ebp, eax - ebx - ebp);
+    CALL(Mem_MoveBytes, ecx + ebp, ecx + ebx + ebp, eax - ebx - ebp);
     edi = FIELD(uint32_t, s, 8) - ebx;
-    if ((CALL(StrBuf_Reserve, s, edi, 0) & 0xff) == 0) return;
+    if ((CALL(String_Reserve, s, edi, 0) & 0xff) == 0) return;
     eax = FIELD(uint32_t, s, 4);
     FIELD(uint32_t, s, 8) = edi;
     FIELD(uint8_t, edi + eax, 0) = 0;

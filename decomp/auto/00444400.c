@@ -17,9 +17,9 @@ _Static_assert(offsetof(Node444400, vtbl) == 0x00 &&
                offsetof(Node444400, field10) == 0x10 &&
                offsetof(Node444400, field14) == 0x14, "Node444400");
 
-GAME_FN(0x444400, CDECLCALL, Node444400 *, sub_444400, (Node444400 *self, Node444400 *parent)) {
+GAME_FN(0x444400, CDECLCALL, Node444400 *, Packet_Copy, (Node444400 *self, Node444400 *parent)) {
     if (self != NULL) {
-        self->vtbl = 0x5daf40u;
+        self->vtbl = ADDR(Packet_Vtable);
         if (parent->field10 != NULL) {
             self->field10 = parent;
             self->field14 = parent->field14;

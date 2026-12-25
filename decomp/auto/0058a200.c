@@ -1,19 +1,15 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x58a200, CDECLCALL, uint16_t, Run_GiftOfTheMysticalElf, (uint8_t *param)) {
-    if ((param[4] & 0x04) != 0) {
+/* Gift of the Mystical Elf: gain 300 life points for every monster on the field */
+GAME_FN(0x58a200, CDECLCALL, uint16_t, Run_GiftOfTheMysticalElf, (Effect *effect)) {
+    if (effect->negated)
         return 0;
-    }
 
-    uint32_t count1 = CALL(Field_CountMonsters, (uint32_t)1);
-    uint32_t count0 = CALL(Field_CountMonsters, (uint32_t)0);
-    uint32_t total = count1 + count0;
+    uint32_t count = CALL(Field_CountMonsters, 1u);
+    count += CALL(Field_CountMonsters, 0u);
 
-    if ((int32_t)total > 0) {
-        CALL(Player_GainLife,
-                   (uint32_t)(param[2] & 0x01),
-                   total * 300u);
-    }
+    if ((int32_t)count > 0)
+        CALL(Player_GainLife, effect->player, count * 300u);
 
     return 0;
 }

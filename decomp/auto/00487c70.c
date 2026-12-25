@@ -11,8 +11,8 @@ _Static_assert(offsetof(VsRef, vtbl) == 0x00 && offsetof(VsRef, obj) == 0x04 &&
                offsetof(VsRef, next) == 0x08 && offsetof(VsRef, prev) == 0x0c, "VsRef");
 
 /* builds a lookup key from the arguments, creates a wrapped object and inserts a ref into a vector */
-GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param2, uint32_t param3, uint32_t param4)) {
-    uint32_t r = CALL(FindTaggedMatch_487930, self, param2, param3, param4);
+GAME_FN(0x487c70, THISCALL, uint32_t, PlaceMarks_FindOrAddFusion, (uint8_t *self, uint32_t param2, uint32_t param3, uint32_t param4)) {
+    uint32_t r = CALL(PlaceMarks_Find, self, param2, param3, param4);
     if (r != 0) {
         return r;
     }
@@ -35,14 +35,14 @@ GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param
     uint32_t pool = CALL(Mem_Alloc, 0xb0u);
     uint32_t edi;
     if (pool != 0) {
-        edi = CALL(FusionEffect_Ctor, pool, &key, 0u);
+        edi = CALL(FusionMark_Construct, pool, &key, 0u);
     } else {
         edi = 0;
     }
 
     VsRef L;
     L.obj = 0;
-    L.vtbl = 0x5da438u;
+    L.vtbl = ADDR(SharedRef_EffectVtable);
     L.prev = 0;
     L.next = 0;
 
@@ -55,9 +55,9 @@ GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param
     }
 
     uint32_t pos = FIELD(uint32_t, self, 0xc);
-    CALL(Vector_InsertN_40c570, self + 4, pos, 1u, &L);
+    CALL(Vector_InsertEffectRefs, self + 4, pos, 1u, &L);
 
-    L.vtbl = 0x5da438u;
+    L.vtbl = ADDR(SharedRef_EffectVtable);
 
     uint32_t nxt = (uint32_t)(uintptr_t)L.next;
     if (nxt == 0) {

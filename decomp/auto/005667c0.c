@@ -19,7 +19,7 @@ GAME_FN(0x5667c0, THISCALL, void, WindowHandlers_Clear, (ClearListObj *self)) {
     ListNode *sentinel;
     ListNode *node;
 
-    CALL(sub_496650, &self->sub_0c);
+    CALL(Lockable_Destruct, &self->sub_0c);
 
     sentinel = self->sentinel;
     node = sentinel->next;

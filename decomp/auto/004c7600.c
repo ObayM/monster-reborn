@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts a 16-bit packed color into another 15-bit packed layout in *dst */
-GAME_FN(0x4c7600, THISCALL, void, Color_Convert_4c7600, (uint16_t *dst, uint16_t *src)) {
+GAME_FN(0x4c7600, THISCALL, void, Pixel555_From565, (uint16_t *dst, uint16_t *src)) {
     uint32_t w = *src;
     uint32_t hi = w >> 8;
     uint32_t mid, low;

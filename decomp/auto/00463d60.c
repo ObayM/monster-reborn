@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 static uint32_t StrLenConst_5f23d4(void) {
-    const uint8_t *s = (const uint8_t *)0x5f23d4;
+    const uint8_t *s = (const uint8_t *)ADDR(String_Blank);
     uint32_t n = 0;
     while (s[n] != 0) n++;
     return n;
 }
 
 /* Sets up mode, resets the UI lists and rebuilds the per-page list/string data. */
-GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32_t flag8)) {
+GAME_FN(0x463d60, THISCALL, void, DeckTable_Load, (uint8_t *b, uint32_t mode, uint32_t flag8)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     int32_t *p_idx = (int32_t *)(frame + 0x10);
     int32_t *p_cnt = (int32_t *)(frame + 0x14);
@@ -23,7 +23,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
         uint32_t obj = CALL(Mem_Alloc, 0x3f8);
         *p_argslot = obj;
         uint32_t newp;
-        if (obj != 0) newp = CALL(Ctor_476560, obj);
+        if (obj != 0) newp = CALL(SideBalance_Construct, obj);
         else newp = 0;
         {
             uint32_t vt = FIELD(uint32_t, b, 0xa58);
@@ -38,10 +38,10 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
         *p_cnt = 3;
     }
 
-    GAME_VAR(uint32_t, 0x5f3398) = 0;
-    GAME_VAR(uint8_t, 0x5f339c) = 0;
-    CALL(sub_4646d0, b);
-    GAME_VAR(uint32_t, 0x5f33a0) = 0;
+    DeckTable_PointedTile = 0;
+    DeckTable_ShowPointed = 0;
+    CALL(DeckTable_Clear, b);
+    DeckTable_SelectedTile = 0;
     FIELD(uint32_t, b, 0xbf4) = 0;
     FIELD(uint8_t, b, 0x208) = 0;
     *p_idx = 0;
@@ -53,43 +53,43 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
 
             if (cur == 0) {
                 int32_t n = (int32_t)(GAME_VAR(uint32_t, ADDR(Deck_MainCount)) & 0xffffu);
-                CALL(Vec16_Reserve, b, 0, (uint32_t)n);
+                CALL(DeckTable_ReserveRow, b, 0, (uint32_t)n);
                 if (n > 0) {
                     uint32_t p = ADDR(Deck_Main);
                     do {
                         uint32_t id = (uint32_t)GAME_VAR(uint16_t, p);
-                        CALL(sub_464930, b, id, (uint32_t)p_idx, 1);
+                        CALL(DeckTable_AddTile, b, id, (uint32_t)p_idx, 1);
                         p += 2;
                         n--;
                     } while (n != 0);
                 }
-                CALL(sub_4633d0, b, 0);
+                CALL(DeckTable_ResetSort, b, 0);
             } else if (cur == 1) {
                 int32_t n = (int32_t)(uint32_t)Deck_SideCount;
-                CALL(Vec16_Reserve, b, 1, (uint32_t)n);
+                CALL(DeckTable_ReserveRow, b, 1, (uint32_t)n);
                 if (n > 0) {
                     uint32_t p = ADDR(Deck_Side);
                     do {
                         uint32_t id = (uint32_t)GAME_VAR(uint16_t, p);
-                        CALL(sub_464930, b, id, (uint32_t)p_idx, 1);
+                        CALL(DeckTable_AddTile, b, id, (uint32_t)p_idx, 1);
                         p += 2;
                         n--;
                     } while (n != 0);
                 }
-                CALL(sub_4633d0, b, 1);
+                CALL(DeckTable_ResetSort, b, 1);
             } else if (cur == 2) {
                 int32_t n = (int32_t)(GAME_VAR(uint32_t, ADDR(Deck_FusionCount)) & 0xffffu);
-                CALL(Vec16_Reserve, b, 2, (uint32_t)n);
+                CALL(DeckTable_ReserveRow, b, 2, (uint32_t)n);
                 if (n > 0) {
                     uint32_t p = ADDR(Deck_Fusion);
                     do {
                         uint32_t id = (uint32_t)GAME_VAR(uint16_t, p);
-                        CALL(sub_464930, b, id, (uint32_t)p_idx, 1);
+                        CALL(DeckTable_AddTile, b, id, (uint32_t)p_idx, 1);
                         p += 2;
                         n--;
                     } while (n != 0);
                 }
-                CALL(sub_4633d0, b, 2);
+                CALL(DeckTable_ResetSort, b, 2);
             } else {
                 int32_t cnt = 0;
                 uint32_t p = 0xa53cce;
@@ -97,7 +97,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                     if (GAME_VAR(uint8_t, p) != 0) cnt++;
                     p += 2;
                 } while ((int32_t)p < 0xa54582);
-                CALL(sub_464fc0, b, 3, (uint32_t)cnt);
+                CALL(DeckTable_ReserveLists, b, 3, (uint32_t)cnt);
 
                 uint32_t idx = 1;
                 p = 0xa53cce;
@@ -108,7 +108,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                         if ((uint16_t)(a & (uint16_t)rnd) != 0) {
                             uint32_t w = (uint32_t)GAME_VAR(uint16_t, p);
                             uint32_t v = (w & 0xffu) - ((w >> 12) & 3u) - ((w >> 10) & 3u) - ((w >> 8) & 3u);
-                            CALL(sub_464e20, b, (uint32_t)(*p_idx), idx, v);
+                            CALL(DeckTable_AppendTrunkEntry, b, (uint32_t)(*p_idx), idx, v);
                         }
                     }
                     p += 2;
@@ -116,9 +116,9 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                 } while ((int32_t)p < 0xa54582);
 
                 if ((uint8_t)flag8 != 0) {
-                    CALL(sub_4655d0, b, (uint32_t)(*p_idx), 7, 1, 0);
-                    CALL(sub_466010, b, 3, 0xffffffffu);
-                    CALL(sub_465610, b, 3, 1, 0, 0xffffffffu, 0xffffffffu, 0xffffffffu, 0);
+                    CALL(DeckTable_SortListSimple, b, (uint32_t)(*p_idx), 7, 1, 0);
+                    CALL(DeckTable_FilterList, b, 3, 0xffffffffu);
+                    CALL(DeckTable_SortList, b, 3, 1, 0, 0xffffffffu, 0xffffffffu, 0xffffffffu, 0);
                 }
 
                 {
@@ -142,7 +142,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                             uint32_t t = FIELD(uint32_t, b, (((uint32_t)ci) << 4) + 0xb4u);
                             uint32_t u = FIELD(uint32_t, (void *)t, k + 4u);
                             uint32_t first = FIELD(uint32_t, (void *)u, 0);
-                            CALL(sub_464930, b, first, (uint32_t)p_idx, 0);
+                            CALL(DeckTable_AddTile, b, first, (uint32_t)p_idx, 0);
                         }
                         i++;
                         k += 0x10;
@@ -170,12 +170,12 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                             }
                         }
                         if (i >= lim) break;
-                        CALL(sub_464930, b, 0, (uint32_t)p_idx, 0);
+                        CALL(DeckTable_AddTile, b, 0, (uint32_t)p_idx, 0);
                         i++;
                     }
                 }
 
-                CALL(sub_4667c0, b, (uint32_t)(*p_idx));
+                CALL(DeckTable_LayoutRow, b, (uint32_t)(*p_idx));
             }
 
             if (*p_idx == 3) {
@@ -184,7 +184,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                 FIELD(uint32_t, b, 0x948) = 0;
                 len = StrLenConst_5f23d4();
                 *p_argslot = len;
-                if (len > 0xfffffffdu) CALL(Xlen_5c1ad6);
+                if (len > 0xfffffffdu) CALL(String_ThrowLengthError);
 
                 p = FIELD(uint32_t, b, 0x950);
                 if (p != 0) {
@@ -192,29 +192,29 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                     if (rc != 0 && rc != 0xff) {
                         if (len != 0) goto a_realloc;
                         *((uint8_t *)p - 1) = (uint8_t)(rc - 1);
-                        CALL(RefString_Release, (uint32_t)(b + 0x94c), 0);
+                        CALL(String_Tidy, (uint32_t)(b + 0x94c), 0);
                         FIELD(uint32_t, b, 0x95c) = 1;
                         goto next;
                     }
                 }
                 if (len == 0) {
-                    CALL(RefString_Release, (uint32_t)(b + 0x94c), 1);
+                    CALL(String_Tidy, (uint32_t)(b + 0x94c), 1);
                     FIELD(uint32_t, b, 0x95c) = 1;
                     goto next;
                 }
                 cap = FIELD(uint32_t, b, 0x958);
                 if (cap > 0x1fu || cap < len) {
-                    CALL(RefString_Release, (uint32_t)(b + 0x94c), 1);
+                    CALL(String_Tidy, (uint32_t)(b + 0x94c), 1);
                 } else {
                     goto a_copy;
                 }
             a_realloc:
-                CALL(String_Copy, (uint32_t)(b + 0x94c), len);
+                CALL(String_Grow, (uint32_t)(b + 0x94c), len);
             a_copy:
                 {
                     uint32_t dest = FIELD(uint32_t, b, 0x950);
                     uint32_t n = *p_argslot;
-                    const uint8_t *src = (const uint8_t *)0x5f23d4;
+                    const uint8_t *src = (const uint8_t *)ADDR(String_Blank);
                     uint32_t j;
                     uint8_t *dp = (uint8_t *)dest;
                     for (j = 0; j < n; j++) dp[j] = src[j];
@@ -242,7 +242,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
 
                 len = StrLenConst_5f23d4();
                 *p_argslot = len;
-                if (len > 0xfffffffdu) CALL(Xlen_5c1ad6);
+                if (len > 0xfffffffdu) CALL(String_ThrowLengthError);
 
                 p = FIELD(uint32_t, b, sp_off + 8u);
                 if (p != 0) {
@@ -257,22 +257,22 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                     }
                 }
                 if (len == 0) {
-                    CALL(RefString_Release, str_addr, 1);
+                    CALL(String_Tidy, str_addr, 1);
                     goto d_done;
                 }
                 cap = FIELD(uint32_t, b, sp_off + 0x10u);
                 if (cap > 0x1fu || cap < len) {
-                    CALL(RefString_Release, str_addr, 1);
+                    CALL(String_Tidy, str_addr, 1);
                 } else {
                     goto d_copy;
                 }
             d_realloc:
-                CALL(String_Copy, str_addr, len);
+                CALL(String_Grow, str_addr, len);
             d_copy:
                 {
                     uint32_t dest = FIELD(uint32_t, b, sp_off + 8u);
                     uint32_t n = *p_argslot;
-                    const uint8_t *src = (const uint8_t *)0x5f23d4;
+                    const uint8_t *src = (const uint8_t *)ADDR(String_Blank);
                     uint32_t j;
                     uint8_t *dp = (uint8_t *)dest;
                     for (j = 0; j < n; j++) dp[j] = src[j];
@@ -292,7 +292,7 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
     {
         int32_t i = 0;
         do {
-            CALL(sub_466290, b, i, 1, 0);
+            CALL(DeckTable_ArrangeRow, b, i, 1, 0);
             i++;
         } while (i < 3);
     }

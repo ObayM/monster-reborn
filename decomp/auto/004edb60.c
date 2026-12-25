@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* nudges three color components toward a source triple via two lookup tables, then forces the alpha byte to 0xff */
-GAME_FN(0x4edb60, THISCALL, uint32_t, sub_4edb60, (uint8_t *dst, uint8_t *src, int32_t param3)) {
+GAME_FN(0x4edb60, THISCALL, uint32_t, Pixel32_MixOwnAlphaOpaqueBgr, (uint8_t *dst, uint8_t *src, int32_t param3)) {
     uint32_t off = (uint32_t)param3 + ((uint32_t)src[3] << 8);
-    uint32_t t = *(const uint8_t *)(uintptr_t)(0xa2ee04u + off);
+    uint32_t t = *(const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + off);
     uint32_t base = 0x60ef03u + (t << 9);
 
     uint8_t c0 = dst[0];

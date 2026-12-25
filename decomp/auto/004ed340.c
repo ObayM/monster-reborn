@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* looks up two 16-bit tables using this->fields and the input word, then stores the 16-bit sum */
-GAME_FN(0x4ed340, THISCALL, uint32_t, sub_4ed340, (uint32_t *self, uint16_t *out, uint16_t *in)) {
+GAME_FN(0x4ed340, THISCALL, uint32_t, Pixel555_MixTwoAlphas, (uint32_t *self, uint16_t *out, uint16_t *in)) {
     uint32_t t0 = self[0];
     uint32_t t1 = self[1];
 
     uint32_t idx = ((uint32_t)((uint8_t *)in)[2] + (t0 << 4)) << 4;
     uint32_t inw = (uint32_t)*in;
-    uint32_t b1 = *(uint8_t *)(0xa2ee04u + idx);
+    uint32_t b1 = *(uint8_t *)(ADDR(Pixel_MulTable) + idx);
     uint32_t b2 = *(uint8_t *)(0xa2eef4u + (t1 << 8));
     uint32_t outw = (uint32_t)*out;
 

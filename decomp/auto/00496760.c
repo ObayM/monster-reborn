@@ -13,7 +13,7 @@ static void OwnerHolder_Make_496760(OwnerHolder *self, uint32_t vt) {
     uint8_t old;
     uint32_t *prev;
     if (p) {
-        CALL(Obj_Init_497820, p);
+        CALL(Canvas_Construct, p);
         *p = vt;
     }
     old = self->owns;
@@ -33,12 +33,13 @@ static void OwnerHolder_Make_496760(OwnerHolder *self, uint32_t vt) {
     }
 }
 
-GAME_FN(0x496760, THISCALL, OwnerHolder *, OwnerHolder_Ctor, (OwnerHolder *self)) {
+/* Makes the canvas class that fits the processor. */
+GAME_FN(0x496760, THISCALL, OwnerHolder *, CanvasRef_Construct, (OwnerHolder *self)) {
     uint32_t t;
     self->owns = 0;
     self->obj = NULL;
-    self->vtbl = (void *)0x5dc4b0;
-    t = CALL(processor_496560);
+    self->vtbl = (void *)ADDR(CanvasRef_Vtable);
+    t = CALL(Processor_GetLevel);
     switch (t) {
     case 1:
     case 2:

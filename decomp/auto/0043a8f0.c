@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* selects a value from either the argument or a lookup table depending on a mode field, storing it at 0x10 */
-GAME_FN(0x43a8f0, THISCALL, uint32_t, sub_43a8f0, (uint8_t *self, int32_t param)) {
+/* Stores the picked card as the answer. */
+GAME_FN(0x43a8f0, THISCALL, uint32_t, DuelList_Choose, (uint8_t *self, int32_t param)) {
     int32_t mode = FIELD(int32_t, self, 0x38);
     if (mode < 0x2a) {
         FIELD(uint8_t, self, 0x19) = 1;

@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* blends a rectangle from a source surface into a destination buffer, with an alternate coordinate-stepped path */
-GAME_FN(0x498c20, THISCALL, uint32_t, sub_498c20,
+GAME_FN(0x498c20, THISCALL, uint32_t, Canvas_DrawHalf,
         (uint8_t *self, uint8_t *arg2, uint32_t arg3, uint32_t arg4,
          uint32_t arg5, uint32_t arg6, uint32_t arg7)) {
     uint8_t *base = (uint8_t *)(uintptr_t)FIELD(uint32_t, arg2, 0x8);
 
-    if (CALL(Rect_AdjustSource, self, arg2, arg3, arg4, arg5, arg6, arg7) != 0) {
+    if (CALL(Canvas_ClipBlit, self, arg2, arg3, arg4, arg5, arg6, arg7) != 0) {
         return 0;
     }
 

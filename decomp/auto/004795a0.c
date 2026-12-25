@@ -10,7 +10,7 @@ struct LNode {
 };
 _Static_assert(offsetof(LNode, data) == 4 && offsetof(LNode, next) == 8 && offsetof(LNode, prev) == 0xc, "LNode");
 
-GAME_FN(0x4795a0, CDECLCALL, LNode *, LNode_Init, (LNode *node, LNode *list)) {
+GAME_FN(0x4795a0, CDECLCALL, LNode *, SharedRef_CopyNumber, (LNode *node, LNode *list)) {
     if (node == NULL) {
         return node;
     }

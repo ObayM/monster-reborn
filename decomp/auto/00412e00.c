@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* red-black tree node insert + rebalance (std::map/set _Insert); returns out */
-GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *y, uint32_t *key)) {
+GAME_FN(0x412e00, THISCALL, uint32_t *, DwordMap_InsertAt, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *y, uint32_t *key)) {
     uint32_t lk[4];
     uint32_t lk2[4];
-    uint32_t *nil = (uint32_t *)GAME_VAR(uint32_t, 0x5f2fc0);
+    uint32_t *nil = (uint32_t *)DwordMap_Nil;
     uint32_t *node, *x, *p, *g, *u, *r, *head;
     (void)nil;
 
@@ -12,12 +12,12 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
     node = (uint32_t *)CALL(Mem_Alloc, 0x14);
     node[1] = (uint32_t)y;
     node[4] = 0;
-    node[0] = GAME_VAR(uint32_t, 0x5f2fc0);
-    node[2] = GAME_VAR(uint32_t, 0x5f2fc0);
-    CALL(sub_4138d0, node + 3, key);
+    node[0] = DwordMap_Nil;
+    node[2] = DwordMap_Nil;
+    CALL(Vector_ConstructDword, node + 3, key);
     self[3] = self[3] + 1;
 
-    if (y == (uint32_t *)self[1] || flag != GAME_VAR(uint32_t, 0x5f2fc0) || *key < y[3]) {
+    if (y == (uint32_t *)self[1] || flag != DwordMap_Nil || *key < y[3]) {
         y[0] = (uint32_t)node;
         head = (uint32_t *)self[1];
         if (y == head) {
@@ -52,7 +52,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                         x = p;
                         r = (uint32_t *)x[2];
                         x[2] = r[0];
-                        if (r[0] != GAME_VAR(uint32_t, 0x5f2fc0)) ((uint32_t *)r[0])[1] = (uint32_t)x;
+                        if (r[0] != DwordMap_Nil) ((uint32_t *)r[0])[1] = (uint32_t)x;
                         r[1] = x[1];
                         head = (uint32_t *)self[1];
                         if (x == (uint32_t *)head[1]) {
@@ -64,7 +64,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                         }
                         r[0] = (uint32_t)x;
                         x[1] = (uint32_t)r;
-                        CALL_THIS(AT_sub_5c1ec9, lk2);
+                        CALL_THIS(AT_CritSec_Leave, lk2);
                     }
                     ((uint32_t *)x[1])[4] = 1;
                     ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
@@ -72,7 +72,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                     CALL(CritSec_Enter, lk2);
                     l = (uint32_t *)g[0];
                     g[0] = l[2];
-                    if (l[2] != GAME_VAR(uint32_t, 0x5f2fc0)) ((uint32_t *)l[2])[1] = (uint32_t)g;
+                    if (l[2] != DwordMap_Nil) ((uint32_t *)l[2])[1] = (uint32_t)g;
                     l[1] = g[1];
                     head = (uint32_t *)self[1];
                     if (g == (uint32_t *)head[1]) {
@@ -84,7 +84,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                     }
                     l[2] = (uint32_t)g;
                     g[1] = (uint32_t)l;
-                    CALL_THIS(AT_sub_5c1ec9, lk2);
+                    CALL_THIS(AT_CritSec_Leave, lk2);
                 }
             } else {
                 u = (uint32_t *)g[0];
@@ -100,7 +100,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                         x = p;
                         r = (uint32_t *)x[0];
                         x[0] = r[2];
-                        if (r[2] != GAME_VAR(uint32_t, 0x5f2fc0)) ((uint32_t *)r[2])[1] = (uint32_t)x;
+                        if (r[2] != DwordMap_Nil) ((uint32_t *)r[2])[1] = (uint32_t)x;
                         r[1] = x[1];
                         head = (uint32_t *)self[1];
                         if (x == (uint32_t *)head[1]) {
@@ -112,7 +112,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                         }
                         r[2] = (uint32_t)x;
                         x[1] = (uint32_t)r;
-                        CALL_THIS(AT_sub_5c1ec9, lk2);
+                        CALL_THIS(AT_CritSec_Leave, lk2);
                     }
                     ((uint32_t *)x[1])[4] = 1;
                     ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
@@ -120,7 +120,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                     CALL(CritSec_Enter, lk2);
                     l = (uint32_t *)g[2];
                     g[2] = l[0];
-                    if (l[0] != GAME_VAR(uint32_t, 0x5f2fc0)) ((uint32_t *)l[0])[1] = (uint32_t)g;
+                    if (l[0] != DwordMap_Nil) ((uint32_t *)l[0])[1] = (uint32_t)g;
                     l[1] = g[1];
                     head = (uint32_t *)self[1];
                     if (g == (uint32_t *)head[1]) {
@@ -132,7 +132,7 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
                     }
                     l[0] = (uint32_t)g;
                     g[1] = (uint32_t)l;
-                    CALL_THIS(AT_sub_5c1ec9, lk2);
+                    CALL_THIS(AT_CritSec_Leave, lk2);
                 }
             }
         } while (x != (uint32_t *)((uint32_t *)self[1])[1]);
@@ -140,6 +140,6 @@ GAME_FN(0x412e00, THISCALL, uint32_t *, RBTree_Insert_412e00, (uint32_t *self, u
 
     ((uint32_t *)((uint32_t *)self[1])[1])[4] = 1;
     out[0] = (uint32_t)node;
-    CALL_THIS(AT_sub_5c1ec9, lk);
+    CALL_THIS(AT_CritSec_Leave, lk);
     return out;
 }

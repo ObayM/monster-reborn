@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x401c70, CDECLCALL, uint32_t, AnsiToWide_401c70, (uint16_t *dst, const char *src, int dstCount)) {
+GAME_FN(0x401c70, CDECLCALL, uint32_t, String_AnsiToWide, (uint16_t *dst, const char *src, int dstCount)) {
     if (dst == NULL || src == NULL || dstCount < 1) {
         return 0x80070057u;
     }

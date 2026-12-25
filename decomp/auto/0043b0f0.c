@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* per-frame update: counts frames, handles up/down input to change an index, and refreshes five linked objects */
-GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
-    CALL(sub_43e280, self);
+GAME_FN(0x43b0f0, THISCALL, void, DuelList_Update, (void *self)) {
+    CALL(Popup_UpdateFade, self);
     if (FIELD(uint32_t, self, 0x14) != 0) return;
 
     uint32_t c = FIELD(uint32_t, self, 0x3c);
@@ -23,10 +23,10 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
                 int32_t b = (int32_t)FIELD(uint32_t, self, 0x21c);
                 FIELD(uint32_t, self, 0x214) = (uint32_t)(a + (a < b ? 1 : 0));
             }
-            CALL(sub_44ba90);
+            CALL(DuelField_ResetHover);
         } else {
             int32_t idx = (int32_t)FIELD(uint32_t, self, 0x1b8);
-            int32_t lim = (int32_t)CALL(sub_43ab10, self) - 1;
+            int32_t lim = (int32_t)CALL(DuelList_GetCount, self) - 1;
             if (idx < lim) {
                 FIELD(uint32_t, self, 0x1b8) = (uint32_t)(idx + 1);
             }
@@ -40,7 +40,7 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
                 int32_t b = (int32_t)FIELD(uint32_t, self, 0x218);
                 FIELD(uint32_t, self, 0x214) = (uint32_t)(a - (a > b ? 1 : 0));
             }
-            CALL(sub_44ba90);
+            CALL(DuelField_ResetHover);
         } else {
             uint32_t a = FIELD(uint32_t, self, 0x1b8) - 1;
             FIELD(uint32_t, self, 0x1b8) = a;
@@ -48,7 +48,7 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
     }
 
     if (any) {
-        CALL(sub_43abf0, self, FIELD(uint32_t, self, 0x1b8));
+        CALL(DuelList_PointAtSlot, self, FIELD(uint32_t, self, 0x1b8));
     }
 
     /* the original passes a pointer to its own 8-byte stack local at [esp_after_prologue+4] */
@@ -58,7 +58,7 @@ GAME_FN(0x43b0f0, THISCALL, void, sub_43b0f0, (void *self)) {
     for (i = 0; i < 5; i++) {
         uint32_t tgt = FIELD(uint32_t, self, 0x15c + i * 0x10);
         if (tgt != 0) {
-            uint32_t p = CALL(sub_43aba0, self, out_slot, i);
+            uint32_t p = CALL(DuelList_GetSlotPos, self, out_slot, i);
             uint32_t v0 = *(uint32_t *)p;
             uint32_t v1 = *(uint32_t *)(p + 4);
             FIELD(uint32_t, (void *)tgt, 0x3c) = v1;

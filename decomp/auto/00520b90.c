@@ -93,8 +93,8 @@ GAME_FN(0x520b90, THISCALL, uint32_t, Sprite_DrawRotatedScaled,
 
     uint32_t idx1 = (angle - 0x80u) & 0x1ffu;
     uint32_t idx2 = angle & 0x1ffu;
-    int32_t sinv = GAME_VAR(int32_t, 0xa52ee8 + idx1 * 4);
-    int32_t cosv = GAME_VAR(int32_t, 0xa52ee8 + idx2 * 4);
+    int32_t sinv = GAME_VAR(int32_t, ADDR(Math_Cosines) + idx1 * 4);
+    int32_t cosv = GAME_VAR(int32_t, ADDR(Math_Cosines) + idx2 * 4);
 
     int32_t dx = Sub32_520b90(x, pivx);
     int32_t dy = Sub32_520b90(y, pivy);
@@ -111,5 +111,5 @@ GAME_FN(0x520b90, THISCALL, uint32_t, Sprite_DrawRotatedScaled,
     *(int32_t *)(frame + 0x38) = Add32_520b90(Sar16_520b90(Sub32_520b90(Mul32_520b90(dx, cosv), Mul32_520b90(dy2, sinv))), pivx);
     *(int32_t *)(frame + 0x3c) = Add32_520b90(Sar16_520b90(Add32_520b90(Mul32_520b90(dy2, cosv), Mul32_520b90(dx, sinv))), pivy);
 
-    return CALL(sub_5203c0, self, obj, (void *)(frame + 0x40), (void *)(frame + 0x20), extra, 0, 4);
+    return CALL(Surface_BlitQuad, self, obj, (void *)(frame + 0x40), (void *)(frame + 0x20), extra, 0, 4);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Adds signed delta bytes from a 512-entry table at 0x60ef03 to bytes 0-2 of an RGBA-like 4-byte value. */
-GAME_FN(0x4ee0e0, THISCALL, uint32_t, sub_4ee0e0, (uint8_t *param_1, uint8_t *param_2)) {
+GAME_FN(0x4ee0e0, THISCALL, uint32_t, Pixel32_MixSourceAlpha, (uint8_t *param_1, uint8_t *param_2)) {
     volatile uint8_t *p1 = param_1;
     const volatile uint8_t *p2 = param_2;
 

@@ -1,19 +1,15 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x5853b0, CDECLCALL, uint32_t, Run_BlastJuggler, (uint8_t *self)) {
-    if (FIELD(uint8_t, self, 4) & 4) {
+/* destroys the card each of its two targets points at, as one bit each in a mask */
+GAME_FN(0x5853b0, CDECLCALL, uint32_t, Run_BlastJuggler, (Effect *self)) {
+    if (self->negated)
         return 0;
-    }
+
     uint32_t mask = 0;
-    uint32_t out = (uint32_t)self;
-    for (uint32_t i = 0; i < 2; i++) {
-        if (CALL(Effect_TargetIsThere, (uint32_t)self, i, (uint32_t)&out) != 0) {
-            if (CALL(Target_BlastJuggler, (uint32_t)self, out) != 0) {
-                uint32_t sh = ((out << 4) + ((out >> 8) & 0xffu)) & 31u;
-                mask |= 1u << sh;
-            }
-        }
+    uint32_t spot = (uint32_t)self;
+    for (uint32_t target = 0; target < 2; target++) {
+        if (CALL(Effect_TargetIsThere, self, target, &spot) && CALL(Target_BlastJuggler, self, spot))
+            mask |= 1u << (((spot << 4) + ((spot >> 8) & 0xffu)) & 31u);
     }
-    uint32_t r = CALL(Field_DestroyBy, (uint32_t)self, mask);
-    return r & 0xffff0000u;
+    return CALL(Field_DestroyBy, self, mask) & 0xffff0000u;
 }

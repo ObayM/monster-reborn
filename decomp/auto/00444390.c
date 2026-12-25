@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor: runs the destructor, optionally frees the object, returns this */
-GAME_FN(0x444390, THISCALL, uint32_t, ScalarDeletingDestructor_444390, (void *self, uint32_t flags)) {
-    CALL(SharedRefNode_Reset, self);
+GAME_FN(0x444390, THISCALL, uint32_t, Packet_Delete, (void *self, uint32_t flags)) {
+    CALL(Packet_Destruct, self);
     if ((flags & 1) != 0) {
         CALL(Mem_Free, self);
     }

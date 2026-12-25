@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* removes entry idx2 (8-byte elements) from the idx-th vector, shifts the rest down, shrinks it and calls the follow-up fixup */
-GAME_FN(0x45c840, CDECLCALL, uint32_t, Vec8_RemoveAt, (uint32_t idx, uint32_t pos)) {
+GAME_FN(0x45c840, CDECLCALL, uint32_t, Hand_RemoveCardPos, (uint32_t idx, uint32_t pos)) {
     uint32_t off = idx << 4;
-    uint32_t dst = GAME_VAR(uint32_t, 0x5f32ac + off) + pos * 8;
-    uint32_t end = GAME_VAR(uint32_t, 0x5f32b0 + off);
+    uint32_t dst = GAME_VAR(uint32_t, ADDR(Hand_PositionsFirst) + off) + pos * 8;
+    uint32_t end = GAME_VAR(uint32_t, ADDR(Hand_PositionsLast) + off);
     uint32_t src = dst + 8;
     uint32_t newend;
     uint32_t cnt;
@@ -16,9 +16,9 @@ GAME_FN(0x45c840, CDECLCALL, uint32_t, Vec8_RemoveAt, (uint32_t idx, uint32_t po
             dst += 8;
         } while (src != end);
     }
-    newend = GAME_VAR(uint32_t, 0x5f32b0 + off) - 8;
-    GAME_VAR(uint32_t, 0x5f32b0 + off) = newend;
-    cnt = GAME_VAR(uint32_t, 0x5f32c8 + idx * 4) - 1;
-    GAME_VAR(uint32_t, 0x5f32c8 + idx * 4) = cnt;
-    return CALL(sub_45c600, idx, cnt);
+    newend = GAME_VAR(uint32_t, ADDR(Hand_PositionsLast) + off) - 8;
+    GAME_VAR(uint32_t, ADDR(Hand_PositionsLast) + off) = newend;
+    cnt = GAME_VAR(uint32_t, ADDR(Hand_CardCount) + idx * 4) - 1;
+    GAME_VAR(uint32_t, ADDR(Hand_CardCount) + idx * 4) = cnt;
+    return CALL(Hand_SetCardCount, idx, cnt);
 }

@@ -15,17 +15,18 @@ _Static_assert(offsetof(SharedBuf, data) == 0x04 && offsetof(SharedBuf, unk08) =
                offsetof(SharedBuf, len) == 0x0c && offsetof(SharedBuf, next) == 0x10 &&
                offsetof(SharedBuf, prev) == 0x14, "SharedBuf offsets");
 
-GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy, (uint32_t *dst)) {
+/* Copies the next received packet, returns its length or 0. */
+GAME_FN(0x444140, CDECLCALL, uint32_t, Net_ReadPacket, (uint32_t *dst)) {
     SharedBuf local;
     uint32_t count;
     uint32_t i, n;
 
-    CALL(SharedRef_PopAndCopy, GAME_VAR(uint32_t, 0x5f3234), &local);
+    CALL(NetPeer_PopPacket, Net_Object, &local);
 
     count = local.len;
     if (count == 0) {
         SharedBuf *next = local.next;
-        local.vtbl = 0x5daf40;
+        local.vtbl = ADDR(Packet_Vtable);
         if (next != NULL) {
             if (next == &local) {
                 CALL(Mem_Free, local.data);
@@ -52,7 +53,7 @@ GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy, (uint32_t *dst)) {
     {
         uint32_t ret = count;
         SharedBuf *next = local.next;
-        local.vtbl = 0x5daf40;
+        local.vtbl = ADDR(Packet_Vtable);
         if (next != NULL) {
             if (next == &local) {
                 CALL(Mem_Free, local.data);

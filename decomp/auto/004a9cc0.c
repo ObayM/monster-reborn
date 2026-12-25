@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* initializes an object with vtable 0x5dc6ec and registers it through a global helper */
-GAME_FN(0x4a9cc0, THISCALL, uint32_t *, sub_4a9cc0, (uint32_t *self))
+/* Every surface adds itself to the registry, so it can be restored after a mode change. */
+GAME_FN(0x4a9cc0, THISCALL, uint32_t *, Surface_Construct, (uint32_t *self))
 {
     uint8_t *p = (uint8_t *)self;
     uint32_t locals[4];
@@ -20,13 +20,13 @@ GAME_FN(0x4a9cc0, THISCALL, uint32_t *, sub_4a9cc0, (uint32_t *self))
     *(uint32_t *)(p + 0x48) = 0;
     *(uint32_t *)(p + 0x4c) = 0;
     *(uint32_t *)(p + 0x50) = 0;
-    *(uint32_t *)(p + 0x00) = 0x5dc6ec;
+    *(uint32_t *)(p + 0x00) = ADDR(Surface_Vtable);
     *(uint32_t *)(p + 0x3c) = 0;
     *(uint32_t *)(p + 0x40) = 0;
     *(uint32_t *)(p + 0x04) = 0;
     *(uint32_t *)(p + 0x08) = 0;
 
-    CALL(sub_4aa4a0, self);
+    CALL(Surface_ResetKeyColor, self);
 
     p[0x68] = 1;
     *(uint32_t *)(p + 0x6c) = 0;
@@ -42,7 +42,7 @@ GAME_FN(0x4a9cc0, THISCALL, uint32_t *, sub_4a9cc0, (uint32_t *self))
     *(uint32_t *)(p + 0x38) = 0;
 
     locals[0] = (uint32_t)self;
-    CALL(Map_FindOrInsert_4ac3a0, (void *)0x5f6d78, &locals[2], &locals[0]);
+    CALL(SurfaceSet_Insert, (void *)0x5f6d78, &locals[2], &locals[0]);
 
     p[0x7a] = 0;
     return self;

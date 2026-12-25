@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* destructor-style cleanup: resets vtable, frees owned buffer if flagged, and optionally frees the object itself */
-GAME_FN(0x4861d0, THISCALL, uint32_t *, sub_4861d0, (uint32_t *self, uint32_t flags)) {
+GAME_FN(0x4861d0, THISCALL, uint32_t *, IntArray_Delete, (uint32_t *self, uint32_t flags)) {
     uint32_t owned = self[1];
-    self[0] = 0x5dbd20;
+    self[0] = ADDR(IntArray_Vtable);
     if (owned != 0) {
         if (*(uint8_t *)((uint8_t *)self + 8) != 0) {
             CALL(Mem_Free, owned);

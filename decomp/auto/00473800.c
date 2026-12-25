@@ -1,25 +1,25 @@
 #include "../decomp.h"
 
 /* sets up a dialog's list entries for a mode, then centers a widget */
-GAME_FN(0x473800, THISCALL, uint32_t, sub_473800, (uint8_t *self, uint32_t mode)) {
+GAME_FN(0x473800, THISCALL, uint32_t, QuestionWindow_ShowButtons, (uint8_t *self, uint32_t mode)) {
     uint32_t a = FIELD(uint32_t, self, 0xe4);
     uint32_t b = FIELD(uint32_t, self, 0xe0);
-    uint32_t r = CALL(NodeRange_Copy, a, a, b);
+    uint32_t r = CALL(Vector_AssignRefs, a, a, b);
 
     uint8_t *s = self + 0xdc;
-    CALL_THIS(AT_Array_DestroyRange, s, r, FIELD(uint32_t, s, 0x8));
+    CALL_THIS(AT_Vector_DestroyRefs, s, r, FIELD(uint32_t, s, 0x8));
     FIELD(uint32_t, s, 0x8) = r;
 
     int32_t i = 0;
-    if (FIELD(int32_t, (uint8_t *)0x5db798, mode * 4u) > 0) {
+    if (FIELD(int32_t, (uint8_t *)ADDR(QuestionWindow_ButtonCounts), mode * 4u) > 0) {
         uint8_t *p = self + 0xf0;
 
         do {
-            uint32_t o = CALL(sub_462590, self);
+            uint32_t o = CALL(Panel_GetMouse, self);
 
             uint32_t table_idx = (uint32_t)i + mode * 2u;
-            uint32_t str = FIELD(uint32_t, (uint8_t *)0x5ebf78, table_idx * 4u);
-            CALL(sub_462430, p, str, 0x5db008, o, 0, 0);
+            uint32_t str = FIELD(uint32_t, (uint8_t *)ADDR(QuestionWindow_ButtonFiles), table_idx * 4u);
+            CALL(Button_Load, p, str, 0x5db008, o, 0, 0);
 
             uint32_t widget = FIELD(uint32_t, p, 0x18);
             int32_t v = FIELD(int32_t, widget, 0x4);
@@ -33,12 +33,12 @@ GAME_FN(0x473800, THISCALL, uint32_t, sub_473800, (uint8_t *self, uint32_t mode)
 
             FIELD(uint32_t, p, 0xc) = 0xbbc;
             FIELD(uint8_t, p, 0xc3) = 1;
-            CALL(sub_4615d0, self, p);
+            CALL(Panel_AddButton, self, p);
 
             FIELD(uint8_t, p, 0x4) = 0;
             i++;
             p += 0xc8;
-        } while (i < FIELD(int32_t, (uint8_t *)0x5db798, mode * 4u));
+        } while (i < FIELD(int32_t, (uint8_t *)ADDR(QuestionWindow_ButtonCounts), mode * 4u));
     }
 
     /* the size below starts as the loop counter and junk, in the original too */
@@ -64,5 +64,5 @@ GAME_FN(0x473800, THISCALL, uint32_t, sub_473800, (uint8_t *self, uint32_t mode)
     uint32_t px = FIELD(uint32_t, self, 0x19c) + (uint32_t)(w / 2);
     uint32_t py = FIELD(uint32_t, self, 0x1a4) + (uint32_t)(h / 2);
 
-    return CALL(sub_47fcb0, Pointer_Object, px, py);
+    return CALL(PointerGlide_Start, Pointer_Object, px, py);
 }

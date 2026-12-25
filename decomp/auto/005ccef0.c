@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts a bitmask of flags from one encoding to another */
-GAME_FN(0x5ccef0, CDECLCALL, uint32_t, FlagsConvert_5ccef0, (uint32_t p)) {
+GAME_FN(0x5ccef0, CDECLCALL, uint32_t, FloatControl_FromHardware, (uint32_t p)) {
     uint32_t r = 0;
     uint32_t t;
     if (p & 0x10) r = 1;

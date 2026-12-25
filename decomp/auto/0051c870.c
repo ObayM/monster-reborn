@@ -17,11 +17,11 @@ typedef struct Surf51 {
 _Static_assert(offsetof(Surf51, pixels) == 4 && offsetof(Surf51, stride) == 8, "Surf51");
 
 /* recolors a clamped rectangle of a 32bpp surface through a 256-entry palette table, zeroing alpha */
-GAME_FN(0x51c870, CDECLCALL, int32_t, Surface_RecolorRect,
+GAME_FN(0x51c870, CDECLCALL, int32_t, Surface_FadeRectRgb32,
         (uint32_t unused1, Surf51 *surf, uint32_t palette, uint32_t inRect))
 {
     Rect4 out;
-    Rect4 *rc = (Rect4 *)CALL(Rect_Clamp, surf, &out, (int32_t *)inRect);
+    Rect4 *rc = (Rect4 *)CALL(Canvas_ClipRect, surf, &out, (int32_t *)inRect);
 
     int32_t a = rc->left;
     int32_t b = rc->top;
@@ -42,7 +42,7 @@ GAME_FN(0x51c870, CDECLCALL, int32_t, Surface_RecolorRect,
     uint8_t *rowptr = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)pixels
                                             + (uint32_t)b * (uint32_t)stride
                                             + (uint32_t)a * 4u);
-    const uint8_t *tbl = (const uint8_t *)(uintptr_t)(0xa2ee04u + ((uint32_t)palette << 8));
+    const uint8_t *tbl = (const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + ((uint32_t)palette << 8));
 
     do {
         uint8_t *ps = rowptr;

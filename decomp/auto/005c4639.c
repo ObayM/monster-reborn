@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* wide-string length-with-terminator within a max count; returns count if no NUL found */
-GAME_FN(0x5c4639, CDECLCALL, int32_t, WStrLenBounded_5c4639, (uint16_t *str, int32_t count)) {
+GAME_FN(0x5c4639, CDECLCALL, int32_t, String_WideLengthBounded, (uint16_t *str, int32_t count)) {
     uint16_t *p = str;
     int32_t n = count;
     if (count != 0) {

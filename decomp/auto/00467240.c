@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* runs a sequence of three per-array passes, dispatching each 16-byte element's +0x50 field to one of three handlers */
-GAME_FN(0x467240, THISCALL, uint32_t, sub_467240, (uint32_t *self)) {
+GAME_FN(0x467240, THISCALL, uint32_t, DeckTable_StoreDeck, (uint32_t *self)) {
     uint32_t idx;
     CALL(Deck_Clear);
     idx = 0;

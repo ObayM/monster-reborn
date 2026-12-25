@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Calls an interface method to obtain an object, returning -1 if absent or -2 if the call fails. */
-GAME_FN(0x55edf0, THISCALL, uint32_t, QueryInterface_55edf0, (uint8_t *self)) {
+GAME_FN(0x55edf0, THISCALL, uint32_t, Sound_GetFrequency, (uint8_t *self)) {
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0);
     uint32_t *obj;
     uint32_t *vtable;

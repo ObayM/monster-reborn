@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Calls a virtual predicate on arg1, then forwards all arguments to one of two virtual methods on this. */
-GAME_FN(0x498010, THISCALL, uint32_t, sub_498010,
+/* Uses alpha if the source has it, else the key color. */
+GAME_FN(0x498010, THISCALL, uint32_t, Canvas_DrawAuto,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
     uint32_t result;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* stores configuration fields, runs three virtual helpers, and derives two state values */
-GAME_FN(0x475460, THISCALL, uint32_t, sub_475460,
+GAME_FN(0x475460, THISCALL, uint32_t, NewBadge_SetAnimation,
         (void *self, uint32_t a1, uint32_t a2, uint32_t a3,
          uint32_t a4, uint32_t a5, uint32_t a6)) {
     uint32_t edi = FIELD(uint32_t, self, 0x20);

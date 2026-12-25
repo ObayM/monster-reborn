@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* shifts previous/current values, bumps a counter, calls an update, and resets the counter if position fields changed */
-GAME_FN(0x40fa10, THISCALL, uint32_t, sub_40fa10, (uint8_t *self)) {
+GAME_FN(0x40fa10, THISCALL, uint32_t, GameMouse_Update, (uint8_t *self)) {
     uint32_t old24 = FIELD(uint32_t, self, 0x24);
     uint32_t a = FIELD(uint32_t, self, 0x14);
     uint32_t b = FIELD(uint32_t, self, 0x18);
@@ -11,7 +11,7 @@ GAME_FN(0x40fa10, THISCALL, uint32_t, sub_40fa10, (uint8_t *self)) {
     FIELD(uint8_t, self, 0x20) = 0;
     FIELD(uint32_t, self, 0x28) = old24;
     FIELD(uint32_t, self, 0x30) = cnt + 1;
-    CALL(sub_54b100, self);
+    CALL(MouseState_Update, self);
     if (a != FIELD(uint32_t, self, 0x14) || b != FIELD(uint32_t, self, 0x18) || c != FIELD(uint32_t, self, 0x10)) {
         FIELD(uint32_t, self, 0x30) = 0;
     }

@@ -23,7 +23,7 @@ static uint32_t Stream_VtblSlot_48fdc0(void *obj, uint32_t byteOffset) {
     return *(uint32_t *)(vtbl + byteOffset);
 }
 
-GAME_FN(0x48fdc0, THISCALL, uint32_t, Stream_Process, (StreamState_48fdc0 *self, uint32_t arg)) {
+GAME_FN(0x48fdc0, THISCALL, uint32_t, StreamBuffer_Fill, (StreamState_48fdc0 *self, uint32_t arg)) {
     /* the original reuses its ecx slot and the argument's slot for Lock's two outputs */
     uint32_t dataOut = (uint32_t)self;
     uint32_t *dataOutSlot = &dataOut;
@@ -49,7 +49,7 @@ GAME_FN(0x48fdc0, THISCALL, uint32_t, Stream_Process, (StreamState_48fdc0 *self,
                            (uint32_t)dataOutSlot, (uint32_t)bytesOutSlot, 0, 0, 0);
 
     if (hr == 0x88780096u) {
-        CALL(Object_Check, self->checkObj);
+        CALL(DirectSound_IsReady, self->checkObj);
 
         dsb = self->dsb;
         fn = Stream_VtblSlot_48fdc0(dsb, 0x50);

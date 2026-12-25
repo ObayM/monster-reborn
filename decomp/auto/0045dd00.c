@@ -3,13 +3,13 @@
 /* red-black tree node insert + rebalance (std::map/set _Insert), returns iterator in *out */
 static void RB_RotL_45dd00(uint32_t *self, uint32_t *x) {
     uint32_t g = 0;
-    uint32_t nil = GAME_VAR(uint32_t, 0x5f3338);
+    uint32_t nil = ObjectSet_Nil;
     uint32_t *r;
     (void)nil;
     CALL(CritSec_Enter, &g);
     r = (uint32_t *)x[2];
     x[2] = r[0];
-    if (r[0] != GAME_VAR(uint32_t, 0x5f3338)) ((uint32_t *)r[0])[1] = (uint32_t)x;
+    if (r[0] != ObjectSet_Nil) ((uint32_t *)r[0])[1] = (uint32_t)x;
     r[1] = x[1];
     if ((uint32_t)x == ((uint32_t *)self[1])[1]) {
         ((uint32_t *)self[1])[1] = (uint32_t)r;
@@ -20,7 +20,7 @@ static void RB_RotL_45dd00(uint32_t *self, uint32_t *x) {
     }
     r[0] = (uint32_t)x;
     x[1] = (uint32_t)r;
-    CALL_THIS(AT_sub_5c1ec9, &g);
+    CALL_THIS(AT_CritSec_Leave, &g);
 }
 
 static void RB_RotR_45dd00(uint32_t *self, uint32_t *x) {
@@ -29,7 +29,7 @@ static void RB_RotR_45dd00(uint32_t *self, uint32_t *x) {
     CALL(CritSec_Enter, &g);
     l = (uint32_t *)x[0];
     x[0] = l[2];
-    if (l[2] != GAME_VAR(uint32_t, 0x5f3338)) ((uint32_t *)l[2])[1] = (uint32_t)x;
+    if (l[2] != ObjectSet_Nil) ((uint32_t *)l[2])[1] = (uint32_t)x;
     l[1] = x[1];
     if ((uint32_t)x == ((uint32_t *)self[1])[1]) {
         ((uint32_t *)self[1])[1] = (uint32_t)l;
@@ -40,21 +40,21 @@ static void RB_RotR_45dd00(uint32_t *self, uint32_t *x) {
     }
     l[2] = (uint32_t)x;
     x[1] = (uint32_t)l;
-    CALL_THIS(AT_sub_5c1ec9, &g);
+    CALL_THIS(AT_CritSec_Leave, &g);
 }
 
-GAME_FN(0x45dd00, THISCALL, uint32_t *, RBTree_Insert_45dd00, (uint32_t *self, uint32_t *out, uint32_t hint, uint32_t *par, uint32_t *key)) {
+GAME_FN(0x45dd00, THISCALL, uint32_t *, ObjectSet_InsertNode, (uint32_t *self, uint32_t *out, uint32_t hint, uint32_t *par, uint32_t *key)) {
     uint32_t guard = 0;
     uint32_t *p, *x, *head, *parent, *gp, *y;
     CALL(CritSec_Enter, &guard);
     p = (uint32_t *)CALL(Mem_Alloc, 0x14);
     p[1] = (uint32_t)par;
     p[4] = 0;
-    p[0] = GAME_VAR(uint32_t, 0x5f3338);
-    p[2] = GAME_VAR(uint32_t, 0x5f3338);
-    CALL(sub_4138d0, p + 3, key);
+    p[0] = ObjectSet_Nil;
+    p[2] = ObjectSet_Nil;
+    CALL(Vector_ConstructDword, p + 3, key);
     self[3] = self[3] + 1;
-    if (par == (uint32_t *)self[1] || hint != GAME_VAR(uint32_t, 0x5f3338) || *key < par[3]) {
+    if (par == (uint32_t *)self[1] || hint != ObjectSet_Nil || *key < par[3]) {
         par[0] = (uint32_t)p;
         head = (uint32_t *)self[1];
         if (par == head) {
@@ -111,6 +111,6 @@ GAME_FN(0x45dd00, THISCALL, uint32_t *, RBTree_Insert_45dd00, (uint32_t *self, u
     }
     ((uint32_t *)((uint32_t *)self[1])[1])[4] = 1;
     out[0] = (uint32_t)p;
-    CALL_THIS(AT_sub_5c1ec9, &guard);
+    CALL_THIS(AT_CritSec_Leave, &guard);
     return out;
 }

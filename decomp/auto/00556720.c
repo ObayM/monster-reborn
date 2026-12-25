@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blits clipped 8x8 pattern cells through an object's virtual draw methods */
-GAME_FN(0x556720, CDECLCALL, uint32_t, Tile_DrawPattern,
+GAME_FN(0x556720, CDECLCALL, uint32_t, Wipe_Dither8,
         (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, int32_t a5,
          uint32_t a6, uint32_t a7, uint32_t a8))
 {
@@ -41,7 +41,7 @@ GAME_FN(0x556720, CDECLCALL, uint32_t, Tile_DrawPattern,
         }
     }
 
-    pattern_table = &GAME_VAR(int32_t, 0x5ece1c);
+    pattern_table = &GAME_VAR(int32_t, ADDR(Wipe_DitherOrder));
 
     vtbl = *(uint32_t *)(uint8_t *)obj2;
     fn = *(uint32_t *)(uint8_t *)(vtbl + 0x38);

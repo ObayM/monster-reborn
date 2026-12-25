@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Computes an (x,y) pair: when flag +0xb8 is set, gets it from object +0x9c via vtable[1] and adds +0xa8/+0xac; otherwise returns stored +0xa0/+0xa4. */
-GAME_FN(0x4618f0, THISCALL, void, sub_4618f0, (uint8_t *self, uint32_t *outA, uint32_t *outB)) {
+GAME_FN(0x4618f0, THISCALL, void, Panel_GetPosition, (uint8_t *self, uint32_t *outA, uint32_t *outB)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     if (FIELD(uint8_t, self, 0xb8) != 0) {
         uint32_t *obj = FIELD(uint32_t *, self, 0x9c);

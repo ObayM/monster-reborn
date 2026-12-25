@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* releases buffer/handle resources held by an object; returns result of the CRT call if a pointer at +4 was set, else 0 */
-GAME_FN(0x540f30, THISCALL, uint32_t, sub_540f30, (uint32_t *self)) {
+/* Also frees the loaded data and deletes a temporary copy. */
+GAME_FN(0x540f30, THISCALL, uint32_t, GameFile_Close, (uint32_t *self)) {
     uint32_t r;
     char *b = (char *)self;
     if (self[1] != 0) {
-        r = CALL(fclose_5c52ba, self[1]);
+        r = CALL(Crt_FClose, self[1]);
         self[1] = 0;
         return r;
     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates per-side field state and stamps a side's rolling byte into a card's high byte, clearing a global pending bit */
-GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
+GAME_FN(0x40bbb0, CDECLCALL, uint32_t, Command_SetUpCard, (void)) {
     uint32_t d0 = Event_Current;
     uint32_t d4 = Event_Arg2;
     uint32_t side = (d0 & 0xffffu) >> 15;
@@ -28,14 +28,14 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
             slotB = esi;
         }
         uint32_t t = ((slotC & 0xffu) & 1u) | ((slot4 & 1u) << 1);
-        uint32_t thisPtr = GAME_VAR(uint32_t, 0x5f300c);
+        uint32_t thisPtr = Duel_CardViews;
         uint32_t built = (t << 8) | (slotD & 0xffu);
         built = ((built << 5) | (slotB & 0x1fu));
         built = (built << 1) | (side & 1u);
         slotB = (slotB & 0xffff0000u) | (built & 0xffffu);
 
         uint32_t r2 = CALL(Card_FromKind, ebp) & 0xffffu;
-        CALL(sub_41d160, thisPtr, r2, (uint32_t)&slotB);
+        CALL(CardViews_Create, thisPtr, r2, (uint32_t)&slotB);
         CALL(Place_PutMonster, side, (uint32_t)((int32_t)esi % 5),
                    (uint32_t)&slotA, slotC, slot4);
         ptr = CALL(Card_At, side, esi, 0);
@@ -52,14 +52,14 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
         }
         c1 &= 0xffu;
         e1 &= 0x1fu;
-        uint32_t thisPtr = GAME_VAR(uint32_t, 0x5f300c);
+        uint32_t thisPtr = Duel_CardViews;
         uint32_t built = c1 | (flag << 9);
         built = (built << 5) | e1;
         built = (built << 1) | (side & 1u);
         uint16_t slot4 = (uint16_t)(built & 0xffffu);
 
         uint32_t r2 = CALL(Card_FromKind, ebp) & 0xffffu;
-        CALL(sub_41d160, thisPtr, r2, (uint32_t)&slot4);
+        CALL(CardViews_Create, thisPtr, r2, (uint32_t)&slot4);
         CALL(Place_PutSpell, side, esi, (uint32_t)&slotA, flag);
         ptr = CALL(Card_At, side, esi, 0);
         do_tail = 1;

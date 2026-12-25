@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* releases the two COM-style objects held at +8 and +4, after calling a cdecl cleanup */
-GAME_FN(0x4a6c60, THISCALL, uint32_t, sub_4a6c60, (uint32_t *self)) {
+GAME_FN(0x4a6c60, THISCALL, uint32_t, DirectSound_Release, (uint32_t *self)) {
     uint32_t *p;
-    CALL(sub_55eeb0);
+    CALL(Sound_StopAll);
     p = (uint32_t *)self[2];
     if (p) {
         CALL_STD(((uint32_t *)p[0])[2], p);

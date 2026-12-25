@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* handles a network/message event: reads a message and updates state fields in the object */
-GAME_FN(0x461370, THISCALL, uint8_t, sub_461370, (uint32_t *self_)) {
+GAME_FN(0x461370, THISCALL, uint8_t, Janken_ReadNet, (uint32_t *self_)) {
     uint8_t *self = (uint8_t *)self_;
     uint16_t buf[16];
     uint32_t r, idx, v;
@@ -13,13 +13,13 @@ GAME_FN(0x461370, THISCALL, uint8_t, sub_461370, (uint32_t *self_)) {
     if (FIELD(uint8_t, self, 0xdc) != 0) {
         return (r & 0xffffff00u) | 1;
     }
-    r = CALL(sub_444220);
+    r = CALL(NetPeer_HasBothPlayers);
     if (r == 0) {
-        CALL(sub_444230);
+        CALL(NetPeer_Disconnect);
         r = CALL(Net_SetLost);
         return r & 0xffffff00u;
     }
-    r = CALL(Buffer_GetCopy, buf);
+    r = CALL(Net_ReadPacket, buf);
     if (r == 0) {
         return 1;
     }

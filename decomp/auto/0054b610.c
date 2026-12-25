@@ -6,8 +6,8 @@ typedef struct Point32 {
 } Point32;
 _Static_assert(offsetof(Point32, x) == 0 && offsetof(Point32, y) == 4, "Point32");
 
-/* updates cursor-relative position and notifies the target, or flags when the cursor leaves the window */
-GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) {
+/* Follows the mouse, hides over the menu or outside the window. */
+GAME_FN(0x54b610, THISCALL, void, SoftCursor_Draw, (uint8_t *self, uint8_t *target)) {
     Point32 origin;
     Point32 cursor;
     Point32 cursor2;
@@ -21,20 +21,20 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
 
     WIN32(GetCursorPos, (uint32_t)&cursor);
 
-    if ((uint8_t)CALL(sub_494030) == 0) {
+    if ((uint8_t)CALL(Window_GetFullscreen) == 0) {
         uint32_t hwnd = FIELD(uint32_t, self, 0x24);
         WIN32(ClientToScreen, hwnd, (uint32_t)&origin);
 
         {
             uint32_t diff = (uint32_t)cursor.y - (uint32_t)origin.y;
             if ((int32_t)diff < 0) {
-                (void)CALL(Flag_Set, self, 1);
+                (void)CALL(SoftCursor_SetHidden, self, 1);
                 return;
             }
         }
 
         if (WIN32(GetActiveWindow) != FIELD(uint32_t, self, 0x24)) {
-            (void)CALL(Flag_Set, self, 1);
+            (void)CALL(SoftCursor_SetHidden, self, 1);
             return;
         }
     } else {
@@ -43,23 +43,23 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
 
         WIN32(GetCursorPos, (uint32_t)&cursor2);
 
-        obj = CALL(ThreadTable_FindCurrent_494620);
+        obj = CALL(ThreadTable_GetCanvasDisplay);
         if (obj != 0) {
-            limit = CALL(Window_GetMenuOrHandle, (void *)obj);
+            limit = CALL(Window_GetShownMenu, (void *)obj);
         }
 
-        obj = CALL(ThreadTable_FindCurrent_494470);
+        obj = CALL(ThreadTable_GetDisplay);
         if (obj != 0) {
-            limit = CALL(Window_GetMenuField, (void *)obj);
+            limit = CALL(Display_GetMenuHeight, (void *)obj);
         }
 
         if (cursor2.y >= 0 && cursor2.y < (int32_t)limit) {
-            (void)CALL(Flag_Set, self, 1);
+            (void)CALL(SoftCursor_SetHidden, self, 1);
             return;
         }
     }
 
-    (void)CALL(Flag_Set, self, 0);
+    (void)CALL(SoftCursor_SetHidden, self, 0);
 
     {
         uint32_t dx = (uint32_t)cursor.x - FIELD(uint32_t, self, 0x4);

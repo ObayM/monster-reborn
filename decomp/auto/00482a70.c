@@ -14,7 +14,7 @@ static void Ref_DecRef_482a70(uint32_t p) {
     }
 }
 
-GAME_FN(0x482a70, THISCALL, int32_t, RegKey_QueryValue,
+GAME_FN(0x482a70, THISCALL, int32_t, Registry_QueryDword,
         (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9))
 {
@@ -24,9 +24,9 @@ GAME_FN(0x482a70, THISCALL, int32_t, RegKey_QueryValue,
     uint32_t type = 4;
     uint32_t hkey = (uint32_t)(uintptr_t)tmp;
 
-    CALL(Str_CopyCtor, tmp, str);
+    CALL(String_CopyConstruct, tmp, str);
 
-    CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
+    CALL(Registry_OpenKey, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
     uint32_t name = a6;
 

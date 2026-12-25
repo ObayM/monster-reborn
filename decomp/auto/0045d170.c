@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* gathers active objects from the global list whose flags match the mask, sorts them, and calls virtual method 3 on each */
-GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked, (uint32_t arg, uint32_t mask)) {
-    uint32_t *begin = GAME_VAR(uint32_t *, 0x5f3304);
-    uint32_t *end = GAME_VAR(uint32_t *, 0x5f3308);
-    uint32_t count = GAME_VAR(uint32_t, 0x5f3324);
+GAME_FN(0x45d170, CDECLCALL, void, ScreenObject_DrawAll, (uint32_t arg, uint32_t mask)) {
+    uint32_t *begin = GAME_VAR(uint32_t *, ADDR(ScreenObject_SortFirst));
+    uint32_t *end = GAME_VAR(uint32_t *, ADDR(ScreenObject_SortLast));
+    uint32_t count = ScreenObject_Count;
     uint32_t size;
     uint32_t *out;
     int32_t n;
@@ -16,22 +16,22 @@ GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked, (uint32_t arg, uint32
         size = begin ? (uint32_t)(((int32_t)end - (int32_t)begin) >> 2) : 0;
         if (size < count) {
             uint32_t sz = CALL(Vector_Size, 0x5f3300);
-            CALL(Vector_InsertN_43c2d0, 0x5f3300, end, count - sz, val_slot);
+            CALL(Vector_InsertN32, 0x5f3300, end, count - sz, val_slot);
         } else {
             uint32_t sz = CALL(Vector_Size, 0x5f3300);
             if (count < sz) {
-                CALL(Vec_CopyDownSetEnd, 0x5f3300, GAME_VAR(uint32_t *, 0x5f3304) + count, GAME_VAR(uint32_t *, 0x5f3308));
+                CALL(Vector_EraseTail32, 0x5f3300, GAME_VAR(uint32_t *, ADDR(ScreenObject_SortFirst)) + count, GAME_VAR(uint32_t *, ADDR(ScreenObject_SortLast)));
             }
         }
-        begin = GAME_VAR(uint32_t *, 0x5f3304);
+        begin = GAME_VAR(uint32_t *, ADDR(ScreenObject_SortFirst));
     }
 
     out = begin;
     n = 0;
     {
         uint32_t *iter_slot = (uint32_t *)((uint8_t *)guest_frame() + 0x0c);
-        *iter_slot = *GAME_VAR(uint32_t *, 0x5f331c);
-        while (*iter_slot != (uint32_t)GAME_VAR(uint32_t *, 0x5f331c)) {
+        *iter_slot = *GAME_VAR(uint32_t *, ADDR(ScreenObject_SetHead));
+        while (*iter_slot != (uint32_t)GAME_VAR(uint32_t *, ADDR(ScreenObject_SetHead))) {
             uint32_t iter = *iter_slot;
             uint32_t node = *(uint32_t *)(iter + 0x0c);
             if (*(uint8_t *)(node + 0x04) != 0 && (*(uint32_t *)(node + 0x08) & mask) != 0) {
@@ -39,11 +39,11 @@ GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked, (uint32_t arg, uint32
                 n++;
                 out++;
             }
-            CALL(MapIter_Inc_45e000, iter_slot);
+            CALL(ObjectSet_NextNode, iter_slot);
         }
     }
 
-    CALL(Qsort_5c3ee9, begin, (uint32_t)n, 4, 0x45d150);
+    CALL(Qsort_Sort, begin, (uint32_t)n, 4, AT_ScreenObject_CompareLayer);
 
     if (n > 0) {
         uint32_t *p = begin;

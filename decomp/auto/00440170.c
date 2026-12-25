@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* clears field 0xec, queries two offsets through a virtual subobject, then forwards the adjusted values to sub_47fcb0 */
-GAME_FN(0x440170, THISCALL, uint32_t, sub_440170, (uint8_t *self)) {
+/* clears field 0xec, queries two offsets through a virtual subobject, then forwards the adjusted values to PointerGlide_Start */
+GAME_FN(0x440170, THISCALL, uint32_t, ChoiceDialog_PointAtButton, (uint8_t *self)) {
     uint32_t *slot_b = (uint32_t *)((uint8_t *)guest_frame() + 4);
     uint32_t *slot_a = (uint32_t *)((uint8_t *)guest_frame() + 8);
     uint32_t obj, vtbl, fn;
@@ -24,5 +24,5 @@ GAME_FN(0x440170, THISCALL, uint32_t, sub_440170, (uint8_t *self)) {
     gthis = Pointer_Object;
     arg1 = base1 + val_b;
 
-    return CALL(sub_47fcb0, gthis, arg1, arg2);
+    return CALL(PointerGlide_Start, gthis, arg1, arg2);
 }

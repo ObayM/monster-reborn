@@ -9,7 +9,7 @@ static void InvertRGB24_4e6980(uint8_t *p) {
     p[2] = (uint8_t)(v >> 16);
 }
 
-GAME_FN(0x4e6980, CDECLCALL, uint32_t, InvertRect_4e6980,
+GAME_FN(0x4e6980, CDECLCALL, uint32_t, Surface_InvertRect24,
         (uint32_t param_1, uint8_t *param_2, uint32_t param_3, int32_t *param_4)) {
     int32_t rect[4];
     int32_t *pr;
@@ -17,7 +17,7 @@ GAME_FN(0x4e6980, CDECLCALL, uint32_t, InvertRect_4e6980,
     int32_t left, top, right, bottom, width, groups, rem;
     uint32_t base_addr, row_addr, rows;
 
-    pr = (int32_t *)CALL(Rect_Clamp, param_2, rect, param_4);
+    pr = (int32_t *)CALL(Canvas_ClipRect, param_2, rect, param_4);
 
     left = pr[0];
     stride = *(int32_t *)(param_2 + 8);

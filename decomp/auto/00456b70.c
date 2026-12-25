@@ -10,7 +10,7 @@ struct Counter {
 };
 _Static_assert(offsetof(Counter, flag) == 4 && offsetof(Counter, count) == 0x10, "Counter");
 
-GAME_FN(0x456b70, THISCALL, void, Counter_Advance_456b70, (Counter *self)) {
+GAME_FN(0x456b70, THISCALL, void, DiceEffect_Update, (Counter *self)) {
     int32_t v = self->count + 8;
     self->count = v;
     self->flag = (v < 0x300) ? 1 : 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Null-checks a member object and forwards one argument to its fourth virtual method. */
-GAME_FN(0x5479a0, THISCALL, uint32_t, Object_ForwardVirtual3, (void *self, uint32_t arg)) {
+GAME_FN(0x5479a0, THISCALL, uint32_t, Pad_IsPressed, (void *self, uint32_t arg)) {
     uint32_t *obj = *(uint32_t **)((uint8_t *)self + 0x214);
     if (obj == NULL) {
         return 0;

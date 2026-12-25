@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates flag bits in Battle_State from Event_Current and advances the 7-bit counter at Command_State */
-GAME_FN(0x407960, CDECLCALL, void, sub_407960, (void)) {
+GAME_FN(0x407960, CDECLCALL, void, Command_DeclareDirectAttack, (void)) {
     uint32_t b = Event_Current;
     uint32_t hi = Event_Arg1;
     uint32_t bit = (b & 0xffff) >> 15;
@@ -14,12 +14,12 @@ GAME_FN(0x407960, CDECLCALL, void, sub_407960, (void)) {
         uint32_t cl = ((hi & 7) | 0x28) & 0xff;
         uint32_t r = (t ^ c) | (cl << 8);
         GAME_VAR(uint16_t, ADDR(Battle_State)) = (uint16_t)r;
-        CALL(sub_413af0, hi);
-        CALL(sub_413b30, 1 - bit, 0xffffffff);
+        CALL(AttackDisplay_SetAttacker, hi);
+        CALL(AttackDisplay_SetTarget, 1 - bit, 0xffffffff);
         uint32_t a = Command_State;
         Command_State = a ^ (((a + 1) ^ a) & 0x7f);
     }
-    if (CALL(sub_413b80) == 0) {
+    if (CALL(AttackDisplay_IsPlaying) == 0) {
         Command_State &= 0xffffbfff;
     }
 }

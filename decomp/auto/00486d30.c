@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x486d30, CDECLCALL, uint32_t, sub_486d30, (void)) {
-    uint8_t *list = (uint8_t *)GAME_VAR(uint32_t, 0x5f3404);
+GAME_FN(0x486d30, CDECLCALL, uint32_t, PlaceMarks_IsBusy, (void)) {
+    uint8_t *list = (uint8_t *)PlaceMarks_Instance;
     uint8_t *it = (uint8_t *)*(uint32_t *)(list + 0x08);
     uint8_t *end = (uint8_t *)*(uint32_t *)(list + 0x0c);
 

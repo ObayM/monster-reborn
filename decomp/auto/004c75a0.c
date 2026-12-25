@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* if the low 24 bits of *src differ from *this, copies src's first 3 bytes to dst and zeroes dst[3] */
-GAME_FN(0x4c75a0, THISCALL, uint32_t, Color_CopyIfChanged, (const uint8_t *self, uint8_t *dst, const uint8_t *src)) {
+GAME_FN(0x4c75a0, THISCALL, uint32_t, Keyed32_Copy, (const uint8_t *self, uint8_t *dst, const uint8_t *src)) {
     if (((*(const uint32_t *)src ^ *(const uint32_t *)self) & 0xffffffu) != 0) {
         uint8_t b0 = src[0];
         uint8_t b1 = src[1];

@@ -33,7 +33,7 @@ static uint32_t VtblFn_462a60(uint32_t obj, uint32_t off)
 }
 
 /* performs mode-dependent actor teardown and dispatches the final update by case */
-GAME_FN(0x462a60, THISCALL, void, sub_462a60, (GameActor *self, uint32_t arg))
+GAME_FN(0x462a60, THISCALL, void, SortPanel_Draw, (GameActor *self, uint32_t arg))
 {
     uint8_t *frame;
     uint32_t idx;
@@ -48,7 +48,7 @@ GAME_FN(0x462a60, THISCALL, void, sub_462a60, (GameActor *self, uint32_t arg))
 
     frame = (uint8_t *)guest_frame();
 
-    CALL(sub_461c40, self,
+    CALL(Panel_GetOpeningRect, self,
               (uint32_t)(frame + 0x18),
               (uint32_t)(frame + 0x28),
               (uint32_t)(frame + 0x20),
@@ -112,7 +112,7 @@ GAME_FN(0x462a60, THISCALL, void, sub_462a60, (GameActor *self, uint32_t arg))
         CALL_THIS(VtblFn_462a60(arg, 8), (void *)arg,
                   sel, self->x_a0, self->y_a4, 0U, 0U, 0U);
 
-        count = GAME_VAR(int32_t, 0x5db790 + (uint32_t)self->mode_bc * 4U);
+        count = GAME_VAR(int32_t, ADDR(SortPanel_ButtonCounts) + (uint32_t)self->mode_bc * 4U);
         if (count > 0) {
             uint32_t i = 0;
             uint32_t cur = (uint32_t)((uint8_t *)self + 0xf0);
@@ -123,7 +123,7 @@ GAME_FN(0x462a60, THISCALL, void, sub_462a60, (GameActor *self, uint32_t arg))
                     uint32_t m = (uint32_t)self->mode_bc;
                     i++;
                     cur += 0xc8;
-                    if ((int32_t)i >= GAME_VAR(int32_t, 0x5db790 + m * 4U)) {
+                    if ((int32_t)i >= GAME_VAR(int32_t, ADDR(SortPanel_ButtonCounts) + m * 4U)) {
                         break;
                     }
                 }

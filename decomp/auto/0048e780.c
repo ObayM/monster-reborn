@@ -15,9 +15,9 @@ _Static_assert(offsetof(RefObj, vtbl) == 0x00 &&
                offsetof(RefObj, field_14) == 0x14, "RefObj");
 
 /* destructor/cleanup: reset vtable, release refcounted object, clear fields */
-GAME_FN(0x48e780, THISCALL, void, RefObj_Cleanup, (RefObj *self)) {
-    self->vtbl = 0x5dbdf4;
-    CALL(Module_Release, self);
+GAME_FN(0x48e780, THISCALL, void, Module_Destruct, (RefObj *self)) {
+    self->vtbl = ADDR(Module_Vtable);
+    CALL(Module_Unload, self);
     if (self->refptr != 0) {
         uint8_t *p = (uint8_t *)self->refptr - 1;
         uint8_t c = *p;

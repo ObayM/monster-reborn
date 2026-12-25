@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* thunk: forwards to 0x4438d0 with `this` set to the global at 0x5f3234 */
-GAME_FN(0x444230, CDECLCALL, uint32_t, sub_444230, (void)) {
-    return CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
+/* thunk: forwards to NetPeer_Close with `this` set to the global at Net_Object */
+GAME_FN(0x444230, CDECLCALL, uint32_t, NetPeer_Disconnect, (void)) {
+    return CALL(NetPeer_Close, Net_Object);
 }

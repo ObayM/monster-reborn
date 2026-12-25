@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* destructor: sets vtable, destroys member at +0x80, then calls base destructor */
-GAME_FN(0x41aad0, THISCALL, uint32_t, sub_41aad0, (uint32_t *self)) {
+GAME_FN(0x41aad0, THISCALL, uint32_t, TextSprite_Destruct, (uint32_t *self)) {
     *self = 0x5da90c;
-    CALL(StrPair_Destroy, (uint8_t *)self + 0x80);
-    return CALL(sub_4a9db0, self);
+    CALL(Font_Destruct, (uint8_t *)self + 0x80);
+    return CALL(Surface_Destruct, self);
 }

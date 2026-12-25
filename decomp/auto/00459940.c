@@ -5,18 +5,18 @@ static int32_t *Layout_Ent_459940(uint8_t *self, int32_t idx) {
 }
 
 /* lays out the items of a wrapped/aligned row container (rows of rects, per-item alignment) */
-GAME_FN(0x459940, THISCALL, void, sub_459940, (uint8_t *self)) {
+GAME_FN(0x459940, THISCALL, void, TextLayout_ArrangeRows, (uint8_t *self)) {
     struct { uint32_t pad; uint32_t first; uint32_t last; uint32_t end; } vec1, vec2;
     int32_t rect[4];
     int32_t curW, y, rowH, idx, rowBase, maxB, align, res, delta;
 
-    CALL(sub_459e20, self + 0x7c, self + 0xc);
+    CALL(TextStyle_Assign, self + 0x7c, self + 0xc);
     rowH = 0;
-    CALL(Vec_CopyDownSetEnd, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
+    CALL(Vector_EraseTail32, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
     curW = 0;
     FIELD(uint32_t, self, 0x310) = 0;
-    CALL(Vec8_EraseMove, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
-    CALL(Vec_CopyDownSetEnd, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
+    CALL(Vector_EraseOwned, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
+    CALL(Vector_EraseTail32, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
 
     vec2.pad = 0; vec2.first = 0; vec2.last = 0; vec2.end = 0;
     vec1.pad = 0; vec1.first = 0; vec1.last = 0; vec1.end = 0;
@@ -27,10 +27,10 @@ GAME_FN(0x459940, THISCALL, void, sub_459940, (uint8_t *self)) {
 
 top:
     align = FIELD(int32_t, self, 0xd8);
-    res = (int32_t)CALL(sub_45a310, self, (uint32_t)(uintptr_t)rect);
+    res = (int32_t)CALL(TextLayout_NextRun, self, (uint32_t)(uintptr_t)rect);
 recheck:
     if ((curW != 0 && (rect[2] + curW + rowBase) > FIELD(int32_t, self, 0x80) &&
-         (uint8_t)CALL_THIS(AT_sub_45a2e0, self, FIELD(uint32_t, self, 0x37c)) == 0) ||
+         (uint8_t)CALL_THIS(AT_TextLayout_IsHangingChar, self, FIELD(uint32_t, self, 0x37c)) == 0) ||
         res == 1 || res == 2) {
         delta = 0;
         if (align == 0) {
@@ -114,12 +114,12 @@ recheck:
         nobj[1] = rect[1];
         nobj[2] = rect[2];
         nobj[3] = rect[3];
-        CALL(sub_45b990, self + 0xec,
+        CALL(Vector_PushOwned, self + 0xec,
                   (((uint32_t)(uintptr_t)nobj) & 0xffffff00u) | flag,
                   (uint32_t)(uintptr_t)nobj);
     }
-    CALL(Vector_InsertN_45bc20, (uint32_t)(uintptr_t)&vec2, vec2.last, 1, (uint32_t)(uintptr_t)(self + 4));
-    CALL(Vector_InsertN_43c2d0, (uint32_t)(uintptr_t)&vec1, vec1.last, 1, (uint32_t)(uintptr_t)(self + 0xdc));
+    CALL(Vector_InsertBytes, (uint32_t)(uintptr_t)&vec2, vec2.last, 1, (uint32_t)(uintptr_t)(self + 4));
+    CALL(Vector_InsertN32, (uint32_t)(uintptr_t)&vec1, vec1.last, 1, (uint32_t)(uintptr_t)(self + 0xdc));
     if (res < 0) {
         res = -res;
         goto recheck;
@@ -129,7 +129,7 @@ recheck:
 finish:
     if (y != 0 && maxB != 0) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, maxB, y);
-        CALL(sub_459e20, self + 0x7c, self + 0xc);
+        CALL(TextStyle_Assign, self + 0x7c, self + 0xc);
         FIELD(uint32_t, self, 0x204) = FIELD(uint32_t, self, 0x200);
         FIELD(uint32_t, self, 0x3c8) = FIELD(uint32_t, self, 0xf0);
         FIELD(uint8_t, self, 0x3c4) = 1;
@@ -140,7 +140,7 @@ finish:
         uint32_t beg = FIELD(uint32_t, self, 0xf0);
         uint32_t p;
         for (p = beg; p != endp; p += 8) {
-            CALL(sub_494810, p);
+            CALL(ThreadTable_FreeSlot, p);
         }
         FIELD(uint32_t, self, 0xf4) = beg;
         CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, 1, 1);

@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* reads up to param_2 * 4 items from the stream at self-0x3c4 and hands each to the virtual handler */
-GAME_FN(0x47bdb0, THISCALL, void, sub_47bdb0, (uint8_t *self, uint32_t param_2)) {
+GAME_FN(0x47bdb0, THISCALL, void, JapaneseText_AddText, (uint8_t *self, uint32_t param_2)) {
     uint32_t count = param_2 * 4;
     uint8_t *stream = self - 0x3c4;
     if (self[0xc] == 0) return;

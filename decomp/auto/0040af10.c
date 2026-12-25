@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* rolls a per-slot RNG value and requests an entry of kind 0xb, storing a non-null result as pending data */
-GAME_FN(0x40af10, CDECLCALL, void, Slot_RollEntry, (void)) {
+GAME_FN(0x40af10, CDECLCALL, void, Command_PickRandomHandCard, (void)) {
     uint32_t idx = ((Event_Current & 0xffff) >> 15) & 1;
     uint16_t word = *(uint16_t *)(ADDR(Player_HandCount) + idx * 0xd44); /* 849 * 4 */
     uint32_t low = word & 0xff;
@@ -21,9 +21,9 @@ GAME_FN(0x40af10, CDECLCALL, void, Slot_RollEntry, (void)) {
     v ^= ((v + 1) ^ v) & 0x7f;
     Command_State = v;
 
-    uint32_t r = CALL(Slot_GetEntry, idx, 0xb, rem);
+    uint32_t r = CALL(CardViews_Get, idx, 0xb, rem);
     if (r != 0) {
         Cursor_CardObject = r;
-        GAME_VAR(uint8_t, 0x5f2fe0) = 1;
+        CardView_HoverGlow = 1;
     }
 }

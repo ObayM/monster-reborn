@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* if the global flag is set, passes the address of its own first stack argument (a va_list-style pointer) to two helpers */
-GAME_FN(0x5c0460, CDECLCALL, uint8_t, sub_5c0460, (uint32_t first)) {
-    if (GAME_VAR(uint8_t, 0xa53878) == 0) {
+/* Takes the fade length in frames. */
+GAME_FN(0x5c0460, CDECLCALL, uint8_t, Audio_FadeOutMusic, (uint32_t first)) {
+    if (Audio_IsReady == 0) {
         return 0;
     }
-    CALL(sub_5c1570, &first);
-    CALL(sub_5c0980, &first);
+    CALL(Music_FadeOutMusicGroup, &first);
+    CALL(Sfx_FadeOutMusicGroup, &first);
     return 1;
 }

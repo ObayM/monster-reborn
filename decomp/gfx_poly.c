@@ -242,7 +242,7 @@ GAME_FN(0x51ebd0, THISCALL, uint32_t, Surface_DrawPolygon, (struct object *dst, 
     return unlock(dst, src, 0);
 }
 
-SPAN(mix_565, 4, 2, CALL(Pixel_Blend_439b60, p.key, d, s))
+SPAN(mix_565, 4, 2, CALL(Pixel_Blend16, p.key, d, s))
 GAME_FN(0x422e30, CDECLCALL, uint32_t, Surface_MixPolygon, (struct object *dst, struct object *src, int32_t alpha, int32_t *uv, int32_t *xy, int32_t *clip, uint8_t flag, int32_t n)) {
     if (alpha >= 256) return CALL(Surface_DrawPolygon, dst, src, uv, xy, clip, flag, n);
     if (!lock(dst, src)) return 1;

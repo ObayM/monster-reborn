@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws a randomized grid of rectangles between two game objects */
-GAME_FN(0x54f950, CDECLCALL, uint32_t, DrawPatternRects_54f950,
+GAME_FN(0x54f950, CDECLCALL, uint32_t, Wipe_RandomBlocks,
         (uint32_t dst, uint32_t src, uint32_t offX, uint32_t offY,
          int32_t score, uint32_t mode, uint32_t extra, uint32_t last))
 {
@@ -45,7 +45,7 @@ GAME_FN(0x54f950, CDECLCALL, uint32_t, DrawPatternRects_54f950,
         dst = 0;
         if (w > 0) {
             do {
-                uint32_t rv = CALL(rand_5c3c02);
+                uint32_t rv = CALL(Rand_Next);
                 w = (int32_t)src;
                 int32_t q = (int32_t)(dst << 8) / w;
                 int32_t limit = (int32_t)((uint32_t)score * 2u - 0x100u);

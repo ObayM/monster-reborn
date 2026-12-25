@@ -3,13 +3,13 @@
 #define VCALL_(o, idx) (((uint32_t *)*(uint32_t *)(o))[(idx)])
 
 /* sets up two 800x600 sub-objects on a2 and draws/clears a1 depending on a4 and a5 */
-GAME_FN(0x4248a0, CDECLCALL, uint32_t, sub_4248a0, (uint32_t a1, uint32_t a2, uint32_t a3, int32_t a4, uint32_t a5)) {
+GAME_FN(0x4248a0, CDECLCALL, uint32_t, Transition_DrawProgress, (uint32_t a1, uint32_t a2, uint32_t a3, int32_t a4, uint32_t a5)) {
     uint32_t rect[4];
     uint32_t a, b, p, r;
     uint32_t chr = a5 & 0xff;
 
     if (FIELD(uint32_t, a2, 0x18) == 0) {
-        r = CALL(sub_54d760);
+        r = CALL(Surface_MakeNew);
         p = a2 + 0x14;
         CALL_THIS(VCALL_(p, 1), p);
         if (r != 0) {
@@ -22,7 +22,7 @@ GAME_FN(0x4248a0, CDECLCALL, uint32_t, sub_4248a0, (uint32_t a1, uint32_t a2, ui
     }
     a = FIELD(uint32_t, a2, 0x18);
     if (FIELD(uint32_t, a2, 0x28) == 0) {
-        r = CALL(sub_54d760);
+        r = CALL(Surface_MakeNew);
         p = a2 + 0x24;
         CALL_THIS(VCALL_(p, 1), p);
         if (r != 0) {
@@ -53,13 +53,13 @@ GAME_FN(0x4248a0, CDECLCALL, uint32_t, sub_4248a0, (uint32_t a1, uint32_t a2, ui
         rect[2] = 0x320;
         rect[3] = 0x12c;
         CALL_THIS(VCALL_(b, 3), b, a3, 0, 0, 0, 0, 0);
-        CALL(sub_4f64e0, b, (uint32_t)a4, (uint32_t)rect);
+        CALL(Surface_FadeRect, b, (uint32_t)a4, (uint32_t)rect);
     } else {
         rect[0] = 0;
         rect[1] = 0x12c;
         rect[2] = 0x320;
         rect[3] = 0x258;
-        CALL(sub_4f64e0, b, (uint32_t)a4, (uint32_t)rect);
+        CALL(Surface_FadeRect, b, (uint32_t)a4, (uint32_t)rect);
         CALL_THIS(VCALL_(a, 3), a, b, 0, 0, 0, 0, 0);
     }
     return CALL_THIS(VCALL_(a1, 3), a1, a, 0, 0, 0, 0, 0);

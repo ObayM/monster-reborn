@@ -57,7 +57,7 @@ GAME_FN(0x587a90, CDECLCALL, uint16_t, Run_MagicalHats, (ScriptObj *p, uint32_t 
         uint32_t q = CALL(Field_FindFreeZone, (uint32_t)(p->flags & 1));
         uint32_t f = (uint32_t)(p->flags & 1);
         if (((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (f & 31)) & 1) == 0) {
-            CALL(FindEntryByHighByte_40ccb0, idx + 1);
+            CALL(Selection_FindIndexByNumber, idx + 1);
         } else {
             CALL(Cpu_PickCard, f, (uint32_t)p->cmd, 0);
         }

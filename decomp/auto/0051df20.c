@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 /* maps a 32-bit color through two palette tables and blends it into a 16-bit pixel */
-GAME_FN(0x51df20, THISCALL, uint32_t, Color_Blend16,
+GAME_FN(0x51df20, THISCALL, uint32_t, Tinted565_Sub,
         (const uint8_t *self, uint16_t *dst, const uint32_t *src))
 {
     uint32_t v = *src;
     uint32_t row = ((uint32_t)self[0]) << 8;
 
-    uint32_t t1 = (uint32_t)(*(const uint8_t *)(0xa2ee04u + row + ((v >> 8) & 0xf8u)) & 0xf8u);
-    uint32_t t2 = (uint32_t)(*(const uint8_t *)(0xa2ee04u + row + ((v >> 3) & 0xfcu)) & 0xfcu);
-    uint32_t t3 = (uint32_t)(*(const uint8_t *)(0xa2ee04u + row + (((v & 0xffu) << 3) & 0xffu)) >> 3);
+    uint32_t t1 = (uint32_t)(*(const uint8_t *)(ADDR(Pixel_MulTable) + row + ((v >> 8) & 0xf8u)) & 0xf8u);
+    uint32_t t2 = (uint32_t)(*(const uint8_t *)(ADDR(Pixel_MulTable) + row + ((v >> 3) & 0xfcu)) & 0xfcu);
+    uint32_t t3 = (uint32_t)(*(const uint8_t *)(ADDR(Pixel_MulTable) + row + (((v & 0xffu) << 3) & 0xffu)) >> 3);
 
     uint32_t combo = (((t1 << 5) | t2) << 3) | t3;
     uint32_t idx = (((v >> 16) & 0xfu) << 16) | combo;

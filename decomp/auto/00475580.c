@@ -13,7 +13,7 @@ static int32_t sar8_i32(int32_t v) {
 }
 
 /* advances an object's action state and dispatches the target update/render call */
-GAME_FN(0x475580, THISCALL, void, sub_475580, (uint8_t *self, uint8_t *target)) {
+GAME_FN(0x475580, THISCALL, void, NewBadge_Draw, (uint8_t *self, uint8_t *target)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     uint32_t vcc = *(uint32_t *)(self + 0xcc);
@@ -32,13 +32,13 @@ GAME_FN(0x475580, THISCALL, void, sub_475580, (uint8_t *self, uint8_t *target)) 
         if (y & 0x80000000u) y += 0x3fu;
         int32_t z = sar6_i32((int32_t)y);
         uint32_t idx = ((uint32_t)z - 0x80u) & 0x1ffu;
-        ebp_val = sar8_i32(*(int32_t *)(0xa52ee8u + idx * 4u));
+        ebp_val = sar8_i32(*(int32_t *)(ADDR(Math_Cosines) + idx * 4u));
     } else if (x >= 0xc0) {
         uint32_t y = ((uint32_t)(x - 0xc0)) << 7;
         if (y & 0x80000000u) y += 0x3fu;
         int32_t z = sar6_i32((int32_t)y);
         uint32_t idx = ((uint32_t)z) & 0x1ffu;
-        ebp_val = sar8_i32(*(int32_t *)(0xa52ee8u + idx * 4u));
+        ebp_val = sar8_i32(*(int32_t *)(ADDR(Math_Cosines) + idx * 4u));
     }
 
     uint32_t v2c = *(uint32_t *)(self + 0x2c);

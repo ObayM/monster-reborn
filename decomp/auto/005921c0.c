@@ -119,7 +119,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, Run_Polymerization, (uint16_t *param_1, u
         uint32_t u8, u7, u6;
 
         if ((Input_Pressed & 0x102u) != 0u) {
-            CALL(sub_486d20);
+            CALL(PlaceMarks_ClearBusy);
             return 0x7e;
         }
 
@@ -218,7 +218,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, Run_Polymerization, (uint16_t *param_1, u
                 ((f2 & 0xf0000000u) + 0x10000000u) ^ (f2 & 0x0fffffffu);
         }
 
-        CALL(sub_486ce0, sel,
+        CALL(PlaceMarks_AddFusion, sel,
                    Cursor_Place,
                    Cursor_Index);
 

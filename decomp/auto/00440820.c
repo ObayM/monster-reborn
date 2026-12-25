@@ -7,7 +7,7 @@ static uint32_t GetVfunc(uint32_t obj, uint32_t off)
 }
 
 /* checks/marks one of two embedded subobjects at this+0xe8 based on virtual callbacks */
-GAME_FN(0x440820, THISCALL, void, sub_440820, (uint32_t self_arg, uint32_t param_2_arg))
+GAME_FN(0x440820, THISCALL, void, PositionDialog_HandleInput, (uint32_t self_arg, uint32_t param_2_arg))
 {
     uint32_t self = self_arg;
     uint32_t param_2 = param_2_arg;
@@ -29,7 +29,7 @@ GAME_FN(0x440820, THISCALL, void, sub_440820, (uint32_t self_arg, uint32_t param
 
             if ((uint8_t)CALL_THIS(GetVfunc(obj, 0x14), obj, a, b) != 0) {
                 Cursor_CardObject = obj;
-                CALL(SetFlag_4182d0);
+                CALL(CardView_EnableHoverGlow);
 
                 if ((uint8_t)CALL_THIS(GetVfunc(param_2, 0x2c), param_2) != 0 ||
                     (uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) != 0) {

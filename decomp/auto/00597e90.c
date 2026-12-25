@@ -14,8 +14,8 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
         if (CALL(Duel_CheckWin) != 0) return 1;
         ST16 &= 0xbfff;
         CALL(MemZero, 0xa55d00, 0x14);
-        t = (uint32_t)(GAME_VAR(uint16_t, 0xa55d02) & 0xfffe);
-        GAME_VAR(uint16_t, 0xa55d02) = (uint16_t)(((ST32 >> 0xb) & 1u) | t);
+        t = (uint32_t)(Chain_TriggerAnswerFrom & 0xfffe);
+        Chain_TriggerAnswerFrom = (uint16_t)(((ST32 >> 0xb) & 1u) | t);
         r = CALL(Chain_ShouldAsk, (ST32 >> 0xb) & 1u);
         if (r == 0) goto set640;
         t = ST32;
@@ -105,7 +105,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
         uint32_t bp, edi;
         if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78u) == 0x60u) {
             uint32_t ax = Menu_Place;
-            CALL(sub_41cea0, (ax >> 8) & 1u, ax >> 9);
+            CALL(CardViews_FlashPile, (ax >> 8) & 1u, ax >> 9);
             ax = Menu_Place;
             CALL(Selection_Open, (ax >> 8) & 1u, (ax >> 9) - 0xbu, 0xffffffffu, ax >> 9);
             Menu_State &= 0xfffd;
@@ -147,7 +147,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
     }
     case 0x14: {
         uint32_t n, i, p;
-        buf[0] = (uint8_t)(GAME_VAR(uint8_t, 0xa55c95) & 0x7fu);
+        buf[0] = (uint8_t)(Trigger_Count & 0x7fu);
         n = (Trigger_State >> 8) & 0x7fu;
         p = 1;
         for (i = 0; i < n; i++) {

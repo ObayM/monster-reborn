@@ -13,7 +13,7 @@ _Static_assert(offsetof(BlockCursor, base) == 0x00 &&
                offsetof(BlockCursor, pos) == 0x08 &&
                offsetof(BlockCursor, table) == 0x0c, "BlockCursor");
 
-GAME_FN(0x55d270, THISCALL, uint32_t, BlockCursor_Seek, (BlockCursor *self, uint32_t index)) {
+GAME_FN(0x55d270, THISCALL, uint32_t, Deque_Seek, (BlockCursor *self, uint32_t index)) {
     uint32_t newPos = self->pos + index * 0x14u;
     int32_t diff = (int32_t)(newPos - self->base);
     int32_t q = diff / 20;

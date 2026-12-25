@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* remaps the first three bytes of this object through a 256-entry table selected by the argument */
-GAME_FN(0x4f7fa0, THISCALL, uint32_t, ByteMap_Remap3, (uint8_t *self, int32_t tableIndex)) {
-    const uint8_t *tbl = (const uint8_t *)0xa2ee04;
+GAME_FN(0x4f7fa0, THISCALL, uint32_t, Pixel24_Fade, (uint8_t *self, int32_t tableIndex)) {
+    const uint8_t *tbl = (const uint8_t *)ADDR(Pixel_MulTable);
     uint32_t base = (uint32_t)tableIndex << 8;
     uint8_t map0 = tbl[base + self[0]];
     uint8_t map1 = tbl[base + self[1]];

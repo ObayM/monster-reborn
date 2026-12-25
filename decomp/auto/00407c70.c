@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Processes a per-state machine step for an indexed game state entry */
-GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
+GAME_FN(0x407c70, CDECLCALL, void, Command_FlipCard, (void)) {
     uint32_t d0 = Event_Current;
     uint32_t d4 = Event_Arg2;
 
@@ -31,7 +31,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
     if (sel == 0) {
         if (uVar5 != 0 && uVar7 == 0) {
             uint32_t byte6 = *(uint8_t *)(edi + 6);
-            CALL(sub_403e10, b, 1 - (byte6 & 1));
+            CALL(Sound_CreateEventObject, b, 1 - (byte6 & 1));
             st = Command_State;
         }
         Command_State = st ^ (((st + 1) ^ st) & 0x7f);
@@ -39,7 +39,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
     }
 
     if (sel == 1) {
-        uint32_t base  = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base  = DuelField_Instance;
         uint32_t entry = *(uint32_t *)(base + 0x132c);
         while (entry != *(uint32_t *)(base + 0x1330)) {
             uint32_t thisptr = *(uint32_t *)(entry + 4);
@@ -55,7 +55,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         uint32_t lowbyte = (uint32_t)(1 - (byte6 & 1)) & 0xff;
         uint32_t hi      = (((uint32_t)byte6 >> 1) & 1) ^ (uVar7 & 0xff);
         uint32_t arg     = (hi << 24) | (lowbyte << 16) | ((ebxVal & 0xff) << 8) | (b & 0xff);
-        CALL(sub_40cd70, 1, arg);
+        CALL(CardAnim_Start, 1, arg);
         if (uVar5 != 0 && uVar7 != 0) {
             CALL(Place_SetFlag, b, ebxVal, 1, 1);
         }

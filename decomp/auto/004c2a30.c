@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* fills a clipped rectangle of a surface with a repeating 24-bit RGB color */
-GAME_FN(0x4c2a30, CDECLCALL, uint32_t, Surface_FillRectRGB,
+GAME_FN(0x4c2a30, CDECLCALL, uint32_t, Surface_FillRect24,
         (uint32_t unused, uint8_t *surface, uint32_t color, int32_t *clipRect))
 {
     int32_t rect[4];
-    int32_t *r = (int32_t *)CALL(Rect_Clamp, surface, rect, clipRect);
+    int32_t *r = (int32_t *)CALL(Canvas_ClipRect, surface, rect, clipRect);
 
     int32_t x0 = r[0];
     int32_t stride = FIELD(int32_t, surface, 8);

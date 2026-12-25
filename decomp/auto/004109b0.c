@@ -11,8 +11,8 @@ static void StrRelease_4109b0(uint32_t p) {
     }
 }
 
-/* tries up to 6 random dummy-file locations until one passes the check, then calls FileSystem_Init on the chosen path and returns its low byte */
-GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
+/* tries up to 6 random dummy-file locations until one passes the check, then calls Audio_Init on the chosen path and returns its low byte */
+GAME_FN(0x4109b0, CDECLCALL, uint32_t, Audio_InitFiles, (void)) {
     union {
         uint8_t b[0x60];
         uint32_t d[0x18];
@@ -26,20 +26,20 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
     uint32_t r;
     uint32_t p;
 
-    CALL(sub_540e20, (uint32_t)obj);
+    CALL(GameFile_Construct, (uint32_t)obj);
     str[0] = 0;
-    CALL(RefString_Release, (uint32_t)str, 0);
+    CALL(String_Tidy, (uint32_t)str, 0);
     i = 0;
     for (;;) {
         int32_t v = (int32_t)(((uint32_t)CALL(Language_Get) & 0xffff) + (uint32_t)i);
-        uint32_t tmp = CALL(sub_40f300, (uint32_t)t1, (uint32_t)(v % 6));
+        uint32_t tmp = CALL(Audio_BuildPath, (uint32_t)t1, (uint32_t)(v % 6));
         CALL(String_AssignSub, (uint32_t)str, tmp, 0, String_NoPosition);
         StrRelease_4109b0(FIELD(uint32_t, t1, 4));
         FIELD(uint32_t, t1, 4) = 0;
         FIELD(uint32_t, t1, 8) = 0;
         FIELD(uint32_t, t1, 12) = 0;
-        r = CALL(String_ConcatCStr_404300, (uint32_t)t2, (uint32_t)str, STR(0x5eb678, "/dummy.txt"));
-        flag = (uint8_t)(CALL(sub_543170, (uint32_t)obj, r) == 0);
+        r = CALL(String_ConcatCStr, (uint32_t)t2, (uint32_t)str, STR(0x5eb678, "/dummy.txt"));
+        flag = (uint8_t)(CALL(GameFile_LoadInSearchPaths, (uint32_t)obj, r) == 0);
         StrRelease_4109b0(FIELD(uint32_t, t2, 4));
         FIELD(uint32_t, t2, 4) = 0;
         FIELD(uint32_t, t2, 8) = 0;
@@ -51,11 +51,11 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
 
     p = FIELD(uint32_t, str, 4);
     if (p == 0) p = ADDR(String_Empty);
-    r = CALL(FileSystem_Init, p) & 0xff;
+    r = CALL(Audio_Init, p) & 0xff;
     StrRelease_4109b0(FIELD(uint32_t, str, 4));
     FIELD(uint32_t, str, 4) = 0;
     FIELD(uint32_t, str, 8) = 0;
     FIELD(uint32_t, str, 12) = 0;
-    CALL(sub_540e80, (uint32_t)obj);
+    CALL(GameFile_Destruct, (uint32_t)obj);
     return r;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::set-style unique insert: finds the insert position for *key and returns pair<iterator,bool> through out */
-GAME_FN(0x4957f0, THISCALL, void, Tree_InsertUnique_4957f0, (uint32_t *self, uint32_t *out, uint32_t *key)) {
+GAME_FN(0x4957f0, THISCALL, void, ComMap_Insert, (uint32_t *self, uint32_t *out, uint32_t *key)) {
     uint32_t lk = 0;
     uint32_t it;
     uint32_t *hdr = (uint32_t *)self[1];
@@ -13,7 +13,7 @@ GAME_FN(0x4957f0, THISCALL, void, Tree_InsertUnique_4957f0, (uint32_t *self, uin
     uint32_t k;
 
     CALL(CritSec_Enter, &lk);
-    nil = GAME_VAR(uint32_t, 0x5f3514);
+    nil = ComMap_Nil;
     if ((uint32_t)esi != nil) {
         k = *key;
         do {
@@ -25,10 +25,10 @@ GAME_FN(0x4957f0, THISCALL, void, Tree_InsertUnique_4957f0, (uint32_t *self, uin
                 esi = (uint32_t *)edi[2];
         } while ((uint32_t)esi != nil);
     }
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 
     if (FIELD(uint8_t, self, 8) != 0) {
-        r = (uint32_t *)CALL(RBTree_Insert_496050, self, &key, esi, edi, key);
+        r = (uint32_t *)CALL(ComMap_InsertNode, self, &key, esi, edi, key);
         out[0] = *r;
         out[1] = 1;
         return;
@@ -36,7 +36,7 @@ GAME_FN(0x4957f0, THISCALL, void, Tree_InsertUnique_4957f0, (uint32_t *self, uin
     it = (uint32_t)edi;
     if (less) {
         if (edi == *(uint32_t **)self[1]) {
-            r = (uint32_t *)CALL(RBTree_Insert_496050, self, &key, esi, edi, key);
+            r = (uint32_t *)CALL(ComMap_InsertNode, self, &key, esi, edi, key);
             out[0] = *r;
             out[1] = 1;
             return;
@@ -44,7 +44,7 @@ GAME_FN(0x4957f0, THISCALL, void, Tree_InsertUnique_4957f0, (uint32_t *self, uin
         CALL(Previous_0x4963a0, &it);
     }
     if (((uint32_t *)it)[3] < *key) {
-        r = (uint32_t *)CALL(RBTree_Insert_496050, self, &key, esi, edi, key);
+        r = (uint32_t *)CALL(ComMap_InsertNode, self, &key, esi, edi, key);
         out[0] = *r;
         out[1] = 1;
         return;

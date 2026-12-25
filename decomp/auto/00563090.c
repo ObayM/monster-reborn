@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x563090, THISCALL, void, TextState_Destroy, (uint32_t *self)) {
+GAME_FN(0x563090, THISCALL, void, TextStyle_Destroy, (uint32_t *self)) {
     self[0] = 0x5dccb8;
     CALL(Mem_Free, self[0x13]);
     self[0x13] = 0;

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x487060, THISCALL, uint32_t, sub_487060, (uint8_t *self)) {
+GAME_FN(0x487060, THISCALL, uint32_t, TributeMark_Update, (uint8_t *self)) {
     uint32_t oldValue = FIELD(uint32_t, self, 0x14);
     uint32_t step;
 

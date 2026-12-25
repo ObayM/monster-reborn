@@ -28,7 +28,7 @@ _Static_assert(offsetof(Deque20, beg_first) == 0x04 &&
                offsetof(Deque20, map_cap) == 0x28 &&
                offsetof(Deque20, size) == 0x2c, "Deque20");
 
-GAME_FN(0x55cd40, THISCALL, uint32_t, Deque20_PushBack, (Deque20 *p, uint32_t param_2)) {
+GAME_FN(0x55cd40, THISCALL, uint32_t, Deque_PushBack, (Deque20 *p, uint32_t param_2)) {
     uint32_t local[4];
     uint32_t block;
     uint32_t map;
@@ -50,12 +50,12 @@ GAME_FN(0x55cd40, THISCALL, uint32_t, Deque20_PushBack, (Deque20 *p, uint32_t pa
         if (old != end) {
             p->end_ptr = old + 0x14;
             if (p->end_ptr != end) {
-                CALL(sub_55d310, old, param_2);
+                CALL(SceneEntry_Copy, old, param_2);
                 v = p->size + 1;
                 p->size = v;
                 return v;
             }
-            CALL(sub_55d310, old, param_2);
+            CALL(SceneEntry_Copy, old, param_2);
             goto alloc_after_flush;
         }
     }
@@ -67,7 +67,7 @@ alloc_plain:
         map = CALL(Mem_Alloc, 8);
         p->map = map;
         *(uint32_t *)(uintptr_t)(map + 4) = block;
-        CALL(Obj_4137c0_Init, local, block + 0x7f8, map + 4);
+        CALL(Deque_InitIterator, local, block + 0x7f8, map + 4);
         p->beg_first = local[0];
         p->beg_last = local[1];
         p->beg_ptr = local[2];
@@ -84,7 +84,7 @@ alloc_plain:
         slot = p->end_map + 4;
         p->end_map = slot;
         *(uint32_t *)(uintptr_t)slot = block;
-        CALL(Obj_4137c0_Init, local, block, slot);
+        CALL(Deque_InitIterator, local, block, slot);
         p->end_first = local[0];
         p->end_last = local[1];
         p->end_ptr = local[2];
@@ -93,10 +93,10 @@ alloc_plain:
     } else {
         diff = (int32_t)(p->end_map - p->beg_map);
         idx = (uint32_t)((diff >> 2) + 1);
-        newmap = CALL(Buffer_ResizeCopy, p, idx * 2);
+        newmap = CALL(Deque_GrowMap, p, idx * 2);
         newslot = newmap + idx * 4;
         *(uint32_t *)(uintptr_t)newslot = block;
-        CALL(Obj_4137c0_Init, local, p->beg_ptr, newmap);
+        CALL(Deque_InitIterator, local, p->beg_ptr, newmap);
         p->beg_first = local[0];
         p->beg_last = local[1];
         p->beg_ptr = local[2];
@@ -117,7 +117,7 @@ alloc_after_flush:
         map = CALL(Mem_Alloc, 8);
         p->map = map;
         *(uint32_t *)(uintptr_t)(map + 4) = block;
-        CALL(Obj_4137c0_Init, local, block + 0x7f8, map + 4);
+        CALL(Deque_InitIterator, local, block + 0x7f8, map + 4);
         p->beg_first = local[0];
         p->beg_last = local[1];
         p->beg_ptr = local[2];
@@ -136,7 +136,7 @@ alloc_after_flush:
         slot = p->end_map + 4;
         p->end_map = slot;
         *(uint32_t *)(uintptr_t)slot = block;
-        CALL(Obj_4137c0_Init, local, block, slot);
+        CALL(Deque_InitIterator, local, block, slot);
         p->end_first = local[0];
         p->end_last = local[1];
         p->end_ptr = local[2];
@@ -147,10 +147,10 @@ alloc_after_flush:
     } else {
         diff = (int32_t)(p->end_map - p->beg_map);
         idx = (uint32_t)((diff >> 2) + 1);
-        newmap = CALL(Buffer_ResizeCopy, p, idx * 2);
+        newmap = CALL(Deque_GrowMap, p, idx * 2);
         newslot = newmap + idx * 4;
         *(uint32_t *)(uintptr_t)newslot = block;
-        CALL(Obj_4137c0_Init, local, p->beg_ptr, newmap);
+        CALL(Deque_InitIterator, local, p->beg_ptr, newmap);
         p->beg_first = local[0];
         p->beg_last = local[1];
         p->beg_ptr = local[2];
@@ -169,7 +169,7 @@ alloc_after_flush:
 call_write:
     old = p->end_ptr;
     p->end_ptr = old + 0x14;
-    CALL(sub_55d310, old, param_2);
+    CALL(SceneEntry_Copy, old, param_2);
     v = p->size + 1;
     p->size = v;
     return v;

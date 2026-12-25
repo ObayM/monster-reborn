@@ -18,8 +18,8 @@ GAME_FN(0x560460, CDECLCALL, uint8_t, Parse_Match, (char **pp, const char *str))
         c2 = *cur;
         cur++;
         str++;
-        a = (int32_t)CALL(toupper_5c517f, (int32_t)c1);
-        b = (int32_t)CALL(toupper_5c517f, (int32_t)c2);
+        a = (int32_t)CALL(Crt_ToUpper, (int32_t)c1);
+        b = (int32_t)CALL(Crt_ToUpper, (int32_t)c2);
         if (a != b) {
             return 0;
         }

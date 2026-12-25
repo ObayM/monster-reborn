@@ -35,26 +35,26 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct,
 
     (void)unused_arg;
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
 
     sub = self + 0x20;
     FIELD(uint32_t, self, 0x10) = 0;
 
-    CALL(sub_549520, sub);
-    FIELD(uint32_t, sub, 0x00) = 0x5da504;
+    CALL(AssetList_Construct, sub);
+    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_BaseVtable);
 
-    CALL(sub_44c710, sub + 0x5c);
-    FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
+    CALL(Vector_Construct, sub + 0x5c);
+    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = (uint8_t)(uint32_t)arg2;
 
-    CALL(RefString_Release, sub + 0x7c, 0);
-    FIELD(uint32_t, sub, 0x00) = 0x5da45c;
+    CALL(String_Tidy, sub + 0x7c, 0);
+    FIELD(uint32_t, sub, 0x00) = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0x00) = 0x5db324;
+    FIELD(uint32_t, self, 0x00) = ADDR(ExplosionEffect_Vtable);
     FIELD(uint32_t, self, 0x0c) = 0x110;
 
     w = *arg2;
@@ -72,7 +72,7 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct,
                      (const char *)STR(0x5eb5e0, "Mege/y/"),
                      (uint8_t *)&ORIG_STACK(uint8_t, 0x13));
 
-    CALL(StrCopyAppend_40eed0, (uint32_t)(void *)block, ret2, ret1);
+    CALL(String_Concat, (uint32_t)(void *)block, ret2, ret1);
 
     vt = (uint32_t *)FIELD(uint32_t, sub, 0x00);
     CALL_THIS(vt[0], sub, block[0], block[1], block[2], block[3]);

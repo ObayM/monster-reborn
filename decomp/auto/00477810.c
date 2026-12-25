@@ -9,8 +9,8 @@ struct SharedRef477810 {
 };
 _Static_assert(offsetof(SharedRef477810, obj) == 4 && offsetof(SharedRef477810, next) == 8 && offsetof(SharedRef477810, prev) == 0xc, "SharedRef477810");
 
-/* builds a temporary shared-ref wrapping param, passes it to sub_478c70 with this->[8], then releases it */
-GAME_FN(0x477810, THISCALL, void, sub_477810, (uint32_t self, uint32_t param)) {
+/* builds a temporary shared-ref wrapping param, passes it to Vector_InsertNumberRefs with this->[8], then releases it */
+GAME_FN(0x477810, THISCALL, void, Vector_PushNumberRef, (uint32_t self, uint32_t param)) {
     SharedRef477810 ref;
     ref.obj = 0;
     ref.vtbl = (void *)STR(0x5db9a8, "P}G");
@@ -22,7 +22,7 @@ GAME_FN(0x477810, THISCALL, void, sub_477810, (uint32_t self, uint32_t param)) {
         ref.prev = &ref;
         ref.next = &ref;
     }
-    CALL(sub_478c70, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&ref);
+    CALL(Vector_InsertNumberRefs, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&ref);
     ref.vtbl = (void *)STR(0x5db9a8, "P}G");
     if (ref.next != NULL) {
         if (ref.next == &ref) {

@@ -18,7 +18,7 @@ struct ListHead {
 _Static_assert(offsetof(ListHead, sentinel) == 4 && offsetof(ListHead, count) == 8, "ListHead");
 
 /* destroys every embedded object in a circular list, frees all nodes plus the sentinel */
-GAME_FN(0x4442c0, THISCALL, uint32_t, List_Clear_4442c0, (ListHead *self)) {
+GAME_FN(0x4442c0, THISCALL, uint32_t, List_ClearPackets, (ListHead *self)) {
     ListNode *sentinel = self->sentinel;
     ListNode *node = sentinel->next;
 

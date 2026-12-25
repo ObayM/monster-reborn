@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* constructor for a bust-up summon object; loads resource strings, initializes subobjects, and registers with global 0x5f3400 */
+/* constructor for a bust-up summon object; loads resource strings, initializes subobjects, and registers with global DuelTransition_Instance */
 GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, uint32_t mode)) {
     uint8_t *esi;
     uint8_t *p;
@@ -17,25 +17,25 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, ui
     int32_t i;
     uint32_t count;
 
-    CALL(sub_45cf80, self, 2);
+    CALL(ScreenObject_Construct, self, 2);
 
     esi = self + 0x18;
     FIELD(uint32_t, self, 0x14) = 0;
 
-    CALL(sub_417f80, esi);
-    CALL(sub_44c710, esi + 0x5c);
+    CALL(ImageList_ConstructBase, esi);
+    CALL(Vector_Construct, esi + 0x5c);
 
-    FIELD(uint32_t, esi, 0x00) = 0x5da4b0;
+    FIELD(uint32_t, esi, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, esi, 0x6c) = 0;
     FIELD(uint32_t, esi, 0x78) = 0;
     FIELD(uint32_t, esi, 0x74) = 0;
     FIELD(uint32_t, esi, 0x70) = 0;
 
     FIELD(uint8_t, esi, 0x7c) = (uint8_t)mode;
-    CALL(RefString_Release, esi + 0x7c, 0);
+    CALL(String_Tidy, esi + 0x7c, 0);
 
-    FIELD(uint32_t, esi, 0x00) = 0x5da45c;
-    FIELD(uint32_t, self, 0x00) = 0x5da7f0;
+    FIELD(uint32_t, esi, 0x00) = ADDR(Layout_Vtable);
+    FIELD(uint32_t, self, 0x00) = ADDR(BustUpSummon_Vtable);
 
     path = (mode == 0) ? (const char *)STR(0x5eb7ec, "bust_up/summon.txt") : (const char *)STR(0x5eb800, "bust_up/summon2.txt");
 
@@ -45,13 +45,13 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, ui
     uVar2 = CALL(String_Construct, strPath, path, &alloc1);
     uVar3 = CALL(String_Construct, strMege, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
-    CALL(StrCopyAppend_40eed0, tmp, (uint8_t *)uVar3, (uint32_t *)uVar2);
+    CALL(String_Concat, tmp, (uint8_t *)uVar3, (uint32_t *)uVar2);
 
     vtbl = FIELD(uint32_t, esi, 0x00);
     CALL_THIS(((uint32_t *)vtbl)[0], esi, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-    CALL(RefString_Release, strMege, 1);
-    CALL(RefString_Release, strPath, 1);
+    CALL(String_Tidy, strMege, 1);
+    CALL(String_Tidy, strPath, 1);
 
     vtbl = FIELD(uint32_t, esi, 0x00);
     i = 0;
@@ -68,22 +68,22 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, ui
 
     FIELD(uint32_t, self, 0x10) = mode;
 
-    p = (uint8_t *)GAME_VAR(uint32_t, 0x5f3400);
+    p = (uint8_t *)DuelTransition_Instance;
     if (p != 0) {
         if (FIELD(uint8_t, p, 4) == 0) {
             FIELD(uint8_t, p, 5) = 1;
-            q = (uint8_t *)GAME_VAR(uint32_t, 0x5f3400);
+            q = (uint8_t *)DuelTransition_Instance;
             FIELD(uint32_t, q, 8) = 6;
-            q = (uint8_t *)GAME_VAR(uint32_t, 0x5f3400);
+            q = (uint8_t *)DuelTransition_Instance;
             FIELD(uint32_t, q, 0x10) = 0x20;
-            p = (uint8_t *)GAME_VAR(uint32_t, 0x5f3400);
+            p = (uint8_t *)DuelTransition_Instance;
         }
         if (p != 0) {
             FIELD(uint32_t, p, 0x28) = (uint32_t)esi;
         }
     }
 
-    CALL(sub_5c0460, 0);
+    CALL(Audio_FadeOutMusic, 0);
     CALL(Sound_Play, 0x2000000bu, 0);
 
     return (uint32_t)self;

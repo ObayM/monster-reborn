@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
-/* looks up a 32-bit table entry by index (0-15) and passes it to two helpers; returns 1 on success, 0 if disabled or out of range */
-GAME_FN(0x5c0390, CDECLCALL, uint8_t, sub_5c0390, (uint32_t param_1)) {
+/* Sets effect and music volume from a step of 0 to 15. */
+GAME_FN(0x5c0390, CDECLCALL, uint8_t, Audio_SetVolumeStep, (uint32_t param_1)) {
     uint32_t slot;
-    if (GAME_VAR(uint8_t, 0xa53878) == 0) {
+    if (Audio_IsReady == 0) {
         return 0;
     }
     if ((uint8_t)param_1 > 0xf) {
         return 0;
     }
-    slot = GAME_VAR(uint32_t, 0x5f09c0 + (param_1 & 0xff) * 4);
-    CALL(sub_5c06a0, &slot);
-    CALL(sub_5c1360, &slot);
+    slot = GAME_VAR(uint32_t, ADDR(Audio_VolumeSteps) + (param_1 & 0xff) * 4);
+    CALL(Sfx_SetVolume, &slot);
+    CALL(Audio_SetMusicVolume, &slot);
     return 1;
 }

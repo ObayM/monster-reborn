@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* destructor: releases the embedded object at +0x14, its sub-object at +0x94, and the shared string buffer at +0x08 */
-GAME_FN(0x422030, THISCALL, void, Obj_Free, (uint32_t *self)) {
+GAME_FN(0x422030, THISCALL, void, LanGame_Destruct, (uint32_t *self)) {
     FIELD(uint32_t, self, 0x14) = 0x5da90c;
 
-    CALL(StrPair_Destroy, (uint32_t *)((char *)self + 0x94));
-    CALL(sub_4a9db0, (uint32_t *)((char *)self + 0x14));
+    CALL(Font_Destruct, (uint32_t *)((char *)self + 0x94));
+    CALL(Surface_Destruct, (uint32_t *)((char *)self + 0x14));
 
     {
         uint32_t p = FIELD(uint32_t, self, 0x08);

@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 /* hit test: is point (x,y) inside the object's on-screen rect, with margin based on field 0xb8 */
-GAME_FN(0x43c7a0, THISCALL, uint32_t, sub_43c7a0, (uint8_t *self, int32_t x, int32_t y)) {
+GAME_FN(0x43c7a0, THISCALL, uint32_t, Pile_HitTest, (uint8_t *self, int32_t x, int32_t y)) {
     int32_t n = FIELD(int32_t, self, 0xb8);
     if (n == 0) return 0;
     uint32_t flags = FIELD(uint16_t, self, 0x24);
     uint32_t a = flags & 1;
     uint32_t b = (flags >> 1) & 0x1f;
-    uint64_t pos = CALL64(sub_45c280, a, b, 0);
+    uint64_t pos = CALL64(Place_GetZonePos, a, b, 0);
     uint32_t lo = (uint32_t)pos, hi = (uint32_t)(pos >> 32);
-    int32_t w = GAME_VAR(int32_t, 0x5f3004);
-    int32_t h = GAME_VAR(int32_t, 0x5f3008);
+    int32_t w = CardArt_MiniWidth;
+    int32_t h = CardArt_MiniHeight;
     int32_t m;
     if (n < 0x28) {
         int32_t t = n - 1;

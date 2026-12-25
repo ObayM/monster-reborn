@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* modular exponentiation: (p1 & 0xffff) ^ (uint16)p2 mod (p3 & 0xffff), square-and-multiply from the top set bit */
-GAME_FN(0x439c00, STDCALL, uint32_t, ModPow16_439c00, (uint32_t base, uint32_t exp, uint32_t mod)) {
+GAME_FN(0x439c00, STDCALL, uint32_t, Codec_ModPow16, (uint32_t base, uint32_t exp, uint32_t mod)) {
     uint32_t e = exp & 0xffff;
     int32_t bit;
     uint32_t result;

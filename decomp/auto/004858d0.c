@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes the object's members and vtables after releasing any previous refcounted buffer */
-GAME_FN(0x4858d0, THISCALL, uint32_t, Class_Init, (uint8_t *self))
+GAME_FN(0x4858d0, THISCALL, uint32_t, TutorialMenu_Destruct, (uint8_t *self))
 {
     uint32_t p = FIELD(uint32_t, self, 0x224);
     if (p != 0) {
@@ -19,35 +19,35 @@ GAME_FN(0x4858d0, THISCALL, uint32_t, Class_Init, (uint8_t *self))
 
     uint8_t *a = self + 0x16c;
     uint8_t *b = self + 0x194;
-    CALL(RefString_Release, b + 0x7c, 1);
-    FIELD(uint32_t, b, 0x00) = 0x5da4b0;
+    CALL(String_Tidy, b + 0x7c, 1);
+    FIELD(uint32_t, b, 0x00) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), b, 0x7fffffff);
-    CALL(Vec_ClearOwned, b + 0x5c);
+    CALL(OwnVec_DeleteAll, b + 0x5c);
     CALL(OwnVec_Clear, b + 0x5c);
-    CALL(sub_549630, b);
-    CALL(sub_45cfe0, a);
+    CALL(AssetList_Destruct, b);
+    CALL(ScreenObject_Destruct, a);
 
     uint8_t *c = self + 0xa8;
     uint8_t *d = self + 0x14c;
     uint8_t *e = self + 0x150;
-    FIELD(uint32_t, e, 0x00) = 0x5da9f0;
+    FIELD(uint32_t, e, 0x00) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, e);
-    FIELD(uint32_t, e, 0x00) = 0x5da448;
-    FIELD(uint32_t, d, 0x00) = 0x5da8dc;
+    FIELD(uint32_t, e, 0x00) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, d, 0x00) = ADDR(TextLayoutRef_BaseVtable);
 
     uint8_t *f = self + 0xc0;
-    CALL(RefString_Release, f + 0x7c, 1);
-    CALL(sub_40eb30, f);
-    CALL(sub_45cfe0, c);
+    CALL(String_Tidy, f + 0x7c, 1);
+    CALL(ImageList_Destruct, f);
+    CALL(ScreenObject_Destruct, c);
 
     uint8_t *g = self + 0x1c;
-    CALL(RefString_Release, g + 0x7c, 1);
-    FIELD(uint32_t, g, 0x00) = 0x5da4b0;
+    CALL(String_Tidy, g + 0x7c, 1);
+    FIELD(uint32_t, g, 0x00) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), g, 0x7fffffff);
-    CALL(Vec_ClearOwned, g + 0x5c);
+    CALL(OwnVec_DeleteAll, g + 0x5c);
     CALL(OwnVec_Clear, g + 0x5c);
-    uint32_t result = CALL(sub_549630, g);
+    uint32_t result = CALL(AssetList_Destruct, g);
 
-    FIELD(uint32_t, self, 0x00) = 0x5db258;
+    FIELD(uint32_t, self, 0x00) = ADDR(Screen_BaseVtable);
     return result;
 }

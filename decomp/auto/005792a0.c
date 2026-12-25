@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 GAME_FN(0x5792a0, CDECLCALL, void, Deck_PutPickedOnTop, (uint32_t param_1)) {
-    int32_t first = (int32_t)CALL(sub_40cae0);
+    int32_t first = (int32_t)CALL(Selection_GetCount);
     int32_t count;
     if (first > 5) {
         count = 5;
     } else {
-        count = (int32_t)CALL(sub_40cae0);
+        count = (int32_t)CALL(Selection_GetCount);
     }
     int32_t last = (int32_t)((uint32_t)count - 1);
     if (last < 0) {
@@ -16,9 +16,9 @@ GAME_FN(0x5792a0, CDECLCALL, void, Deck_PutPickedOnTop, (uint32_t param_1)) {
     int32_t esi = (int32_t)((uint32_t)last + 1);
     int32_t ebx = esi;
     do {
-        uint32_t v1 = *(uint32_t *)CALL(sub_40cd00, (uint32_t)esi);
+        uint32_t v1 = *(uint32_t *)CALL(Selection_GetEntryByNumber, (uint32_t)esi);
         uint32_t hi = (v1 >> 24) & 0x7f;
-        uint32_t v2 = *(uint32_t *)CALL(sub_40cd00, (uint32_t)esi);
+        uint32_t v2 = *(uint32_t *)CALL(Selection_GetEntryByNumber, (uint32_t)esi);
         uint32_t arg3 = ((v2 >> 12) & 1) + hi * 2;
         CALL(Event_Post, id, 0xd, arg3, 0);
         esi--;

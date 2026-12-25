@@ -12,8 +12,8 @@ _Static_assert(offsetof(StrBuf16_449e40, flags) == 0 &&
                offsetof(StrBuf16_449e40, cap) == 0xc &&
                sizeof(StrBuf16_449e40) == 0x10, "StrBuf16_449e40");
 
-/* Build a temporary ref-counted string from str and pass it to the global object at 0x5f3248. */
-GAME_FN(0x449e40, CDECLCALL, uint32_t, StrBuf_BuildAndForward, (char *str)) {
+/* Opens the trunk in the given folder. */
+GAME_FN(0x449e40, CDECLCALL, uint32_t, DeckStore_OpenTrunkIn, (char *str)) {
     StrBuf16_449e40 local;
     uint32_t len;
     uint32_t result;
@@ -29,7 +29,7 @@ GAME_FN(0x449e40, CDECLCALL, uint32_t, StrBuf_BuildAndForward, (char *str)) {
     local.len = 0;
     local.cap = 0;
 
-    if ((CALL(StrBuf_Reserve, &local, len, 1) & 0xFF) != 0) {
+    if ((CALL(String_Reserve, &local, len, 1) & 0xFF) != 0) {
         char *dst = local.data;
         const char *src = str;
         uint32_t i;
@@ -52,7 +52,7 @@ GAME_FN(0x449e40, CDECLCALL, uint32_t, StrBuf_BuildAndForward, (char *str)) {
         }
     }
 
-    result = CALL(Path_BuildAndOpen, GAME_VAR(uint32_t, 0x5f3248), &local);
+    result = CALL(DeckStore_OpenTrunk, DeckStore_Instance, &local);
 
     if (local.data != (char *)0) {
         uint8_t ref = ((uint8_t *)local.data)[-1];

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* folds a 32-bit word from another object into *self using a mixed bitwise formula */
-GAME_FN(0x4eec20, THISCALL, uint32_t, MixWord_4eec20, (uint32_t *self, uint32_t *other)) {
+GAME_FN(0x4eec20, THISCALL, uint32_t, PixelPair565_SubSat, (uint32_t *self, uint32_t *other)) {
     uint32_t a = *self;
     uint32_t b = *other;
     uint32_t inv = ~a;

@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
-/* links a new list node into the global doubly-linked list rooted at 0x5f6dc0 */
-GAME_FN(0x542140, CDECLCALL, uint32_t *, List_InsertFront, (uint32_t *node)) {
+/* Copies the shared list of search directories. */
+GAME_FN(0x542140, CDECLCALL, uint32_t *, GameFile_GetSearchPaths, (uint32_t *node)) {
     uint32_t zero = 0;
 
-    node[0] = 0x5db478;
-    if (GAME_VAR(uint32_t, 0x5f6dc8) != zero) {
-        node[2] = 0x5f6dc0;
-        node[3] = GAME_VAR(uint32_t, 0x5f6dcc);
-        *(uint32_t *)(GAME_VAR(uint32_t, 0x5f6dcc) + 8) = (uint32_t)node;
-        node[1] = GAME_VAR(uint32_t, 0x5f6dc4);
-        GAME_VAR(uint32_t, 0x5f6dcc) = (uint32_t)node;
+    node[0] = ADDR(SharedRef_StringListVtable);
+    if (GameFile_SearchPathsNext != zero) {
+        node[2] = ADDR(GameFile_SearchPaths);
+        node[3] = GameFile_SearchPathsPrev;
+        *(uint32_t *)(GameFile_SearchPathsPrev + 8) = (uint32_t)node;
+        node[1] = GameFile_SearchPathList;
+        GameFile_SearchPathsPrev = (uint32_t)node;
     } else {
         node[2] = zero;
         node[3] = zero;
-        node[1] = GAME_VAR(uint32_t, 0x5f6dc4);
+        node[1] = GameFile_SearchPathList;
     }
     return node;
 }

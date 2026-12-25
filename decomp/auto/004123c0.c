@@ -10,7 +10,7 @@ struct SharedRef412 {
 };
 _Static_assert(offsetof(SharedRef412, obj) == 4 && offsetof(SharedRef412, next) == 8 && offsetof(SharedRef412, prev) == 0xc, "SharedRef412");
 
-GAME_FN(0x4123c0, THISCALL, void, SharedRef_Release_4123c0, (SharedRef412 *self)) {
+GAME_FN(0x4123c0, THISCALL, void, SharedRef_ReleaseScene, (SharedRef412 *self)) {
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {

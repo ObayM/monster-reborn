@@ -19,8 +19,8 @@ GAME_FN(0x4223f0, CDECLCALL, uint32_t, Sprite_DrawSkewed, (uint32_t dev, uint32_
     src[6] = 0;
     src[7] = B - 1;
 
-    t = GAME_VAR(int32_t, 0xa52ee8 + ((ang - 0x80) & 0x1ff) * 4) / 2;
-    p = (uint32_t)GAME_VAR(int32_t, 0xa52ee8 + (ang & 0x1ff) * 4) * (uint32_t)A;
+    t = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((ang - 0x80) & 0x1ff) * 4) / 2;
+    p = (uint32_t)GAME_VAR(int32_t, ADDR(Math_Cosines) + (ang & 0x1ff) * 4) * (uint32_t)A;
     c = (int32_t)p;
     W = (int32_t)((uint32_t)c + (((uint32_t)(c >> 31)) & 0xffffu)) >> 16;
 

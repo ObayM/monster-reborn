@@ -22,7 +22,7 @@ _Static_assert(offsetof(Obj451390, vf20) == 0x20 &&
                offsetof(Obj451390, fieldA4) == 0xa4 &&
                offsetof(Obj451390, fieldA8) == 0xa8, "Obj451390");
 
-GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
+GAME_FN(0x451390, THISCALL, uint32_t, ExplosionEffect_Destruct, (Obj451390 *self)) {
     uint32_t p = self->bufA0;
     if (p != 0) {
         uint8_t c = ((uint8_t *)p)[-1];
@@ -35,7 +35,7 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
     self->bufA0 = 0;
     self->fieldA4 = 0;
     self->fieldA8 = 0;
-    self->vf20 = 0x5da4b0;
+    self->vf20 = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint8_t *)self + 0x20, 0x7fffffff);
     {
         uint32_t start = self->vecBegin;
@@ -43,7 +43,7 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
         uint32_t e = start;
         if (e != end) {
             do {
-                CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)e, 0);
+                CALL(OwnedPtr_Delete, (uint8_t *)e, 0);
                 e += 8;
             } while (e != end);
         }
@@ -51,7 +51,7 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
         {
             uint32_t e2 = self->vecBegin;
             while (e2 != start) {
-                CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)e2, 0);
+                CALL(OwnedPtr_Delete, (uint8_t *)e2, 0);
                 e2 += 8;
             }
         }
@@ -60,6 +60,6 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
         self->vecEnd = 0;
         self->vecCap = 0;
     }
-    CALL(sub_549630, (uint8_t *)self + 0x20);
-    return CALL(sub_45cfe0, (uint32_t *)self);
+    CALL(AssetList_Destruct, (uint8_t *)self + 0x20);
+    return CALL(ScreenObject_Destruct, (uint32_t *)self);
 }

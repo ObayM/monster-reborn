@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* periodic state-machine update: converts a card id and advances a 7-bit state counter */
-GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
+GAME_FN(0x40ae80, CDECLCALL, uint32_t, Command_ShuffleCardPile, (void)) {
     uint32_t arg = (uint32_t)Event_Arg1;
     uint32_t idx = (Event_Current & 0xffffu) >> 15;
     CALL(Card_FromKind, arg);
@@ -10,10 +10,10 @@ GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
     uint32_t kind = Event_Arg2 & 0xffffu;
 
     if (state == 0) {
-        uint32_t rec = CALL(Record_GetSubBlock, idx, kind);
+        uint32_t rec = CALL(CardViews_GetPile, idx, kind);
         if (rec != 0) {
             CALL(Sound_PlayMenu, 6);
-            CALL(sub_43c750, rec);
+            CALL(Pile_StartFlip, rec);
         }
         uint32_t old = Command_State;
         uint32_t delta = ((old + 1u) ^ old) & 0x7fu;
@@ -27,7 +27,7 @@ GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
     }
 
     {
-        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((uint8_t)r != 0) {
             return r;
         }

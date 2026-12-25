@@ -20,6 +20,6 @@ GAME_FN(0x5661f0, THISCALL, uint32_t *, TimerSet_UpperBound, (uint8_t *self, uin
             }
         } while (node != nil);
     }
-    CALL_THIS(AT_sub_5c1ec9, &guard);
+    CALL_THIS(AT_CritSec_Leave, &guard);
     return best;
 }

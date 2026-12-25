@@ -83,7 +83,7 @@ dispatch_b:
             do {
                 uint32_t v;
                 i = i + 1;
-                v = CALL(sub_40cd00, i);
+                v = CALL(Selection_GetEntryByNumber, i);
                 CALL(Grave_Banish, p->flags & 1, v, 0);
                 cnt = Dialog_Answer;
                 if (!((int32_t)i < (int32_t)(uint32_t)cnt)) break;

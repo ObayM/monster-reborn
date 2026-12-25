@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Draws a 3-part wipe/transition effect via the p1 surface vtable: with progress p6 >= 0x100 does one plain draw, otherwise a centred band plus a 32-step edge strip. */
-GAME_FN(0x4246f0, CDECLCALL, uint32_t, sub_4246f0, (uint32_t *p1, uint32_t p2, uint32_t *p3, uint32_t p4, uint32_t p5, int32_t p6)) {
+GAME_FN(0x4246f0, CDECLCALL, uint32_t, Transition_DrawWipe, (uint32_t *p1, uint32_t p2, uint32_t *p3, uint32_t p4, uint32_t p5, int32_t p6)) {
     int32_t loc[9];
     int32_t orig = p6;
     int32_t H, half, prod, e, X, Y, i;

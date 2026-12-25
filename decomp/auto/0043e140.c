@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame mouse drag handling for a UI object: tracks cursor offset while dragging and clamps it */
-GAME_FN(0x43e140, THISCALL, uint8_t, sub_43e140, (uint8_t *self)) {
+GAME_FN(0x43e140, THISCALL, uint8_t, Popup_Drag, (uint8_t *self)) {
     int32_t x, y;
     uint32_t r;
     uint8_t *mouse;
@@ -13,7 +13,7 @@ GAME_FN(0x43e140, THISCALL, uint8_t, sub_43e140, (uint8_t *self)) {
     if (FIELD(uint8_t, self, 0x19) != 0) {
         return CALL_THIS(((uint32_t *)FIELD(uint32_t, self, 0))[6], self);
     }
-    mouse = GAME_VAR(uint8_t *, 0x5f33e0);
+    mouse = GAME_VAR(uint8_t *, ADDR(Mouse_Object));
     CALL_THIS(((uint32_t *)FIELD(uint32_t, mouse, 0))[1], mouse, (uint32_t)&x, (uint32_t)&y);
 
     if (FIELD(uint8_t, self, 0x18) != 0) {

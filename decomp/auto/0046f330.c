@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* updates a selection index and dispatches several virtual calls */
-GAME_FN(0x46f330, THISCALL, uint32_t, sub_46f330, (uint8_t *self, uint32_t target, uint32_t flags)) {
+GAME_FN(0x46f330, THISCALL, uint32_t, DeckCardInfo_DrawFrameRow, (uint8_t *self, uint32_t target, uint32_t flags)) {
     uint32_t index = 1;
     uint32_t source = FIELD(uint32_t, self, 0x240);
     CALL_THIS(VIRTUAL(source, 0), source, &index);

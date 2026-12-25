@@ -18,7 +18,7 @@ _Static_assert(offsetof(SharedBuf_543960, type) == 0 &&
                offsetof(SharedBuf_543960, ref) == 0x10 &&
                offsetof(SharedBuf_543960, prev) == 0x14, "SharedBuf_543960");
 
-GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *out, uint32_t size)) {
+GAME_FN(0x543960, THISCALL, uint32_t, GameFile_ReadQuoted, (void *self, char *out, uint32_t size)) {
     SharedBuf_543960 s;
     uint32_t fn;
     uint32_t arg;
@@ -29,8 +29,8 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
     s.size = 0;
     s.ref = 0;
     s.prev = 0;
-    s.type = 0x5dc8ac;
-    CALL(SharedHandle_Release, &s);
+    s.type = ADDR(SharedBuffer_Vtable);
+    CALL(SharedBuffer_Release, &s);
 
     s.size = size;
     s.data = CALL(Mem_Alloc, size);
@@ -41,13 +41,13 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
 
     vtbl = *(uint32_t *)self;
     if (CALL_THIS(*(uint32_t *)(vtbl + 0x38), self, s.data, 0x100) != 0) {
-        s.type = 0x5dc8ac;
-        CALL(SharedHandle_Release, &s);
+        s.type = ADDR(SharedBuffer_Vtable);
+        CALL(SharedBuffer_Release, &s);
         return 1;
     }
     if (WIN32(lstrcmpA, s.data, (const char *)STR(0x5eca6c, "\"END\"")) == 0) {
-        s.type = 0x5dc8ac;
-        CALL(SharedHandle_Release, &s);
+        s.type = ADDR(SharedBuffer_Vtable);
+        CALL(SharedBuffer_Release, &s);
         return 1;
     }
 
@@ -70,7 +70,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
 
             {
                 uint32_t ref = s.ref;
-                s.type = 0x5dc8ac;
+                s.type = ADDR(SharedBuffer_Vtable);
                 if (ref != 0) {
                     if (ref == (uint32_t)&s) {
                         CALL(Mem_Free, s.data);
@@ -90,7 +90,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
         vtbl = *(uint32_t *)self;
         if (CALL_THIS(*(uint32_t *)(vtbl + 0x38), self, s.data, 0x100) != 0) {
             uint32_t ref = s.ref;
-            s.type = 0x5dc8ac;
+            s.type = ADDR(SharedBuffer_Vtable);
             if (ref != 0) {
                 if (ref == (uint32_t)&s) {
                     CALL(Mem_Free, s.data);

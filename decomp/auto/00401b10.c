@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Clears all entries of the intrusive list rooted at this+0x26c, freeing their contents. */
-GAME_FN(0x401b10, THISCALL, void, List_Clear_401b10, (uint8_t *self)) {
+GAME_FN(0x401b10, THISCALL, void, Session_ClearHosts, (uint8_t *self)) {
     uint8_t *head = FIELD(uint8_t *, self, 0x26c);
     uint8_t *sentinel = self + 0x254;
     uint8_t *entry;

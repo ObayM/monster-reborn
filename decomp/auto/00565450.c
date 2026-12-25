@@ -28,6 +28,6 @@ GAME_FN(0x565450, THISCALL, uint8_t *, TimerSet_Init, (uint8_t *self, uint8_t *a
     FIELD(uint32_t, self, 0xc) = 0;
     node[0] = (uint32_t)node;
     FIELD(uint32_t *, self, 4)[2] = (uint32_t)FIELD(uint32_t *, self, 4);
-    CALL_THIS(AT_sub_5c1ec9, guard);
+    CALL_THIS(AT_CritSec_Leave, guard);
     return self;
 }

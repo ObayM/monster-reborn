@@ -25,7 +25,7 @@ static uint32_t Tail_45f0f0(uint8_t *self, uint8_t *surf, int32_t id, int32_t of
 }
 
 /* draws the scrolling card strip / background and the stat numbers onto a surface */
-GAME_FN(0x45f0f0, THISCALL, uint32_t, Scene_DrawStrip, (uint8_t *self, uint8_t *surf)) {
+GAME_FN(0x45f0f0, THISCALL, uint32_t, Janken_DrawReels, (uint8_t *self, uint8_t *surf)) {
     volatile int32_t outP, outQ;
     uint8_t *dev = FIELD(uint8_t *, self, 0xc) + 0x248;
     int32_t mode, shift, alpha, w, v, q, idx, x, cur, icon, off, tmp, e, s, s2;
@@ -65,7 +65,7 @@ GAME_FN(0x45f0f0, THISCALL, uint32_t, Scene_DrawStrip, (uint8_t *self, uint8_t *
         if (idx > cur) off = -shift;
         if (cur == idx && alpha < 0x100) {
             if (alpha != 0) {
-                uint32_t r = CALL(sub_417f40, self + 0x10, (uint32_t)icon);
+                uint32_t r = CALL(ImageList_Get, self + 0x10, (uint32_t)icon);
                 CALL_THIS(VT_45f0f0(surf, 6), surf, r,
                           (uint32_t)(off - FIELD(int32_t, self, 0xe0) - x + 0x320),
                           FIELD(uint32_t, self, 0xf4), (uint32_t)alpha, 0, 0, 0);

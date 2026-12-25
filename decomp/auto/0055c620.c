@@ -8,6 +8,6 @@ struct Unk55c620 {
 _Static_assert(offsetof(Unk55c620, field_14) == 0x14, "Unk55c620");
 
 /* sets a field of the object to 4 */
-GAME_FN(0x55c620, THISCALL, void, sub_55c620, (Unk55c620 *self)) {
+GAME_FN(0x55c620, THISCALL, void, SceneStack_Return, (Unk55c620 *self)) {
     self->field_14 = 4;
 }

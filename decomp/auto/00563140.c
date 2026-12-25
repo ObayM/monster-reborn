@@ -3,8 +3,8 @@
 GAME_FN(0x563140, THISCALL, uint8_t *, Text_Init, (uint8_t *self)) {
     uint8_t unknown;
 
-    CALL(TextState_Init, self + 0xc);
-    CALL(TextState_Init, self + 0x7c);
+    CALL(TextStyle_Init, self + 0xc);
+    CALL(TextStyle_Init, self + 0x7c);
 
     unknown = ORIG_STACK(uint8_t, 0xf);
     FIELD(uint32_t, self, 0xf0) = 0;
@@ -12,7 +12,7 @@ GAME_FN(0x563140, THISCALL, uint8_t *, Text_Init, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xf4) = 0;
     FIELD(uint32_t, self, 0xf8) = 0;
 
-    CALL(Array_ForEachStride, (uint32_t)(self + 0xfc), 0x10, 0x10, 0x4597b0, AT_Buffer_Free_45b9f0);
+    CALL(Array_ConstructEach, (uint32_t)(self + 0xfc), 0x10, 0x10, AT_Vector_ConstructElement, AT_Vector_Free);
 
     unknown = ORIG_STACK(uint8_t, 0xf);
     FIELD(uint8_t, self, 0x1fc) = unknown;
@@ -28,15 +28,15 @@ GAME_FN(0x563140, THISCALL, uint8_t *, Text_Init, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x36c) = 0;
     FIELD(uint32_t, self, 0x370) = 0;
     FIELD(uint32_t, self, 0x390) = 0;
-    FIELD(uint32_t, self, 0x38c) = 0x5db480u;
+    FIELD(uint32_t, self, 0x38c) = ADDR(SharedRef_TextObjectVtable);
     FIELD(uint32_t, self, 0x398) = 0;
     FIELD(uint32_t, self, 0x394) = 0;
     FIELD(uint32_t, self, 0x3a4) = 0;
-    FIELD(uint32_t, self, 0x3a0) = 0x5db478u;
+    FIELD(uint32_t, self, 0x3a0) = ADDR(SharedRef_StringListVtable);
     FIELD(uint32_t, self, 0x3ac) = 0;
     FIELD(uint32_t, self, 0x3a8) = 0;
     FIELD(uint32_t, self, 0x3b8) = 0;
-    FIELD(uint32_t, self, 0x3b4) = 0x5db470u;
+    FIELD(uint32_t, self, 0x3b4) = ADDR(SharedRef_TextPictureVtable);
     FIELD(uint32_t, self, 0x3c0) = 0;
     FIELD(uint32_t, self, 0x3bc) = 0;
     FIELD(uint32_t, self, 0x000) = STR(0x5dcdb4, "$<\\");

@@ -8,7 +8,7 @@ static uint32_t sub_494ad0_notify(uint32_t *self)
     return CALL_THIS(((uint32_t *)vt)[12], (uint32_t *)obj);
 }
 
-GAME_FN(0x494ad0, THISCALL, uint32_t, sub_494ad0, (uint32_t *self))
+GAME_FN(0x494ad0, THISCALL, uint32_t, MusicPlayer_Close, (uint32_t *self))
 {
     uint32_t len;
     uint32_t *str;
@@ -21,14 +21,14 @@ GAME_FN(0x494ad0, THISCALL, uint32_t, sub_494ad0, (uint32_t *self))
 
     CALL_THIS(((uint32_t *)self[0])[5], self);
 
-    src = (const uint8_t *)0x5f23d4;
+    src = (const uint8_t *)ADDR(String_Blank);
     len = 0;
     while (src[len] != 0) {
         len++;
     }
 
     if (len > 0xfffffffdU) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     str = (uint32_t *)((uint8_t *)self + 0x1c);
@@ -39,23 +39,23 @@ GAME_FN(0x494ad0, THISCALL, uint32_t, sub_494ad0, (uint32_t *self))
         if (pref != 0 && pref != 0xff) {
             if (len == 0) {
                 *(uint8_t *)(data - 1) = (uint8_t)(pref - 1);
-                CALL(RefString_Release, str, 0);
+                CALL(String_Tidy, str, 0);
                 return sub_494ad0_notify(self);
             }
-            CALL(String_Copy, str, len);
+            CALL(String_Grow, str, len);
             goto do_copy;
         }
     }
 
     if (len == 0) {
-        CALL(RefString_Release, str, 1);
+        CALL(String_Tidy, str, 1);
         return sub_494ad0_notify(self);
     }
 
     cap = str[3];
     if (cap > 0x1fU || cap < len) {
-        CALL(RefString_Release, str, 1);
-        CALL(String_Copy, str, len);
+        CALL(String_Tidy, str, 1);
+        CALL(String_Grow, str, len);
     }
 
 do_copy:

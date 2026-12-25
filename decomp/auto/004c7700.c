@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts a 16-bit color value into four output bytes (RGB plus zero) */
-GAME_FN(0x4c7700, THISCALL, uint8_t *, Color_Unpack16, (uint8_t *dst, const uint16_t *src)) {
+GAME_FN(0x4c7700, THISCALL, uint8_t *, Pixel32_From565, (uint8_t *dst, const uint16_t *src)) {
     uint16_t w = *src;
     uint8_t blue = (uint8_t)(((uint8_t)w) << 3);
     uint8_t green = (uint8_t)((w >> 3) & 0xfc);

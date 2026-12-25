@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a "Mege/y/file/..." filename string (CPU_ or FUL_ variant) into the output object */
-GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
+GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
     uint8_t *local;
     uint8_t *tmp;
 
@@ -22,7 +22,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         }
 
         FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
-        CALL(RefString_Release, local, 0);
+        CALL(String_Tidy, local, 0);
 
         p = (const char *)STR(0x5ebc8c, "Mege/y/file/FUL_");
         for (len = 0; p[len] != 0; len++) {
@@ -33,7 +33,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         if (cnt == 0) {
             edx = 0;
         } else {
-            r = CALL(MT_Next, 0x5f25e8);
+            r = CALL(Random_Next, 0x5f25e8);
             edx = r % cnt;
         }
 
@@ -48,9 +48,9 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         CALL(String_AppendN, local, STR(0x5ebc84, ".ydc"), len);
 
         out[0] = FIELD(uint8_t, local, 0);
-        CALL(RefString_Release, out, 0);
+        CALL(String_Tidy, out, 0);
         CALL(String_AssignSub, out, local, 0, String_NoPosition);
-        CALL(RefString_Release, local, 1);
+        CALL(String_Tidy, local, 1);
         return out;
     } else {
         int32_t k = (int32_t)GAME_VAR(uint8_t, 0xa54db3);
@@ -71,27 +71,27 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
         }
 
         FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
-        CALL(RefString_Release, local, 0);
+        CALL(String_Tidy, local, 0);
 
         p = (const char *)STR(0x5ebc70, "Mege/y/file/CPU_");
         for (len = 0; p[len] != 0; len++) {
         }
-        if ((uint8_t)CALL(StrBuf_Reserve, local, len, 1)) {
+        if ((uint8_t)CALL(String_Reserve, local, len, 1)) {
             uint8_t *d = FIELD(uint8_t *, local, 4);
             uint32_t i;
             for (i = 0; i < len; i++) {
                 d[i] = (uint8_t)p[i];
             }
-            CALL(sub_402960, local, len);
+            CALL(String_SetLength, local, len);
         }
 
-        r = CALL(MT_Next, 0x5f25e8);
+        r = CALL(Random_Next, 0x5f25e8);
         rem = r % 5u;
         val = ((int32_t *)0x5db158)[k * 5 + (int32_t)rem];
-        t = CALL(sub_402fb0, tmp, (uint32_t)val,
+        t = CALL(String_FromInt64, tmp, (uint32_t)val,
                        (val < 0) ? 0xffffffffu : 0u, 3);
         CALL(String_AppendSub, local, t, 0, String_NoPosition);
-        CALL(RefString_Release, tmp, 1);
+        CALL(String_Tidy, tmp, 1);
 
         p = (const char *)STR(0x5ebc84, ".ydc");
         for (add = 0; p[add] != 0; add++) {
@@ -99,12 +99,12 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, MegeFileName_Build, (uint8_t *out)) {
 
         room = String_NoPosition - FIELD(uint32_t, local, 8);
         if (!(room > add)) {
-            CALL(Xlen_5c1ad6);
+            CALL(String_ThrowLengthError);
         }
 
         if (add > 0) {
             total = FIELD(uint32_t, local, 8) + add;
-            if ((uint8_t)CALL(StrBuf_Reserve, local, total, 0)) {
+            if ((uint8_t)CALL(String_Reserve, local, total, 0)) {
                 uint32_t oldlen = FIELD(uint32_t, local, 8);
                 uint32_t i;
                 base = FIELD(uint8_t *, local, 4);

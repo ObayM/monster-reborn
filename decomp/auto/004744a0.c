@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Handles mode-specific object updates after querying helper outputs. */
-GAME_FN(0x4744a0, THISCALL, void, sub_4744a0, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x4744a0, THISCALL, void, NoticeWindow_Draw, (uint8_t *self, uint8_t *arg)) {
     uint8_t *frame;
     uint8_t *obj10;
     uint8_t *elem;
@@ -20,7 +20,7 @@ GAME_FN(0x4744a0, THISCALL, void, sub_4744a0, (uint8_t *self, uint8_t *arg)) {
 
     frame = (uint8_t *)guest_frame();
 
-    CALL(sub_461c40, self,
+    CALL(Panel_GetOpeningRect, self,
               (uint32_t)(uintptr_t)(frame + 0x18),
               (uint32_t)(uintptr_t)(frame + 0x28),
               (uint32_t)(uintptr_t)(frame + 0x20),

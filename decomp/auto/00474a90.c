@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* tears down the object's contained objects and releases its backing vector */
-GAME_FN(0x474a90, THISCALL, uint32_t, Object_Destroy_474a90, (uint8_t *self)) {
+GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
     uint32_t eax, ecx, edx, vtable, fn;
     uint32_t begin, end, p;
 
-    CALL(sub_4a9db0, self + 0x2c8);
+    CALL(Surface_Destruct, self + 0x2c8);
 
-    FIELD(uint32_t, self, 0x2b8) = 0x5da9f0;
+    FIELD(uint32_t, self, 0x2b8) = ADDR(SharedRef_TextLayoutVtable);
     eax = FIELD(uint32_t, self, 0x2c0);
     if (eax != 0) {
         if (eax == (uint32_t)(self + 0x2b8)) {
@@ -28,23 +28,23 @@ GAME_FN(0x474a90, THISCALL, uint32_t, Object_Destroy_474a90, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x2c0) = 0;
     }
     FIELD(uint32_t, self, 0x2bc) = 0;
-    FIELD(uint32_t, self, 0x2b8) = 0x5da448;
-    FIELD(uint32_t, self, 0x2b4) = 0x5da8dc;
+    FIELD(uint32_t, self, 0x2b8) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x2b4) = ADDR(TextLayoutRef_BaseVtable);
 
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x1e8), 0xc8, 1, 0x448080);
+    CALL(Array_DestructEach, (uint32_t)(self + 0x1e8), 0xc8, 1, AT_Button_Destruct);
 
-    CALL(RefString_Release, self + 0x1d0, 1);
-    FIELD(uint32_t, self, 0x154) = 0x5da4b0;
+    CALL(String_Tidy, self + 0x1d0, 1);
+    FIELD(uint32_t, self, 0x154) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x154, 0x7fffffff);
 
-    CALL(Vec_ClearOwned, self + 0x1b0);
+    CALL(OwnVec_DeleteAll, self + 0x1b0);
     CALL(OwnVec_Clear, self + 0x1b0);
-    CALL(sub_549630, self + 0x154);
+    CALL(AssetList_Destruct, self + 0x154);
 
-    FIELD(uint32_t, self, 0xf0) = 0x5daa98;
-    FIELD(uint32_t, self, 0xf4) = 0x5daa58;
-    CALL(SharedRef_Release_448db0, self + 0xf4);
-    FIELD(uint32_t, self, 0xf4) = 0x5da448;
+    FIELD(uint32_t, self, 0xf0) = ADDR(Control_Vtable);
+    FIELD(uint32_t, self, 0xf4) = ADDR(SharedRef_MouseVtable);
+    CALL(SharedRef_Unlink, self + 0xf4);
+    FIELD(uint32_t, self, 0xf4) = ADDR(SharedRef_BaseVtable);
 
     end = FIELD(uint32_t, self, 0xe4);
     p = FIELD(uint32_t, self, 0xe0);
@@ -61,13 +61,13 @@ GAME_FN(0x474a90, THISCALL, uint32_t, Object_Destroy_474a90, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;
 
-    CALL(RefString_Release, self + 0x8c, 1);
-    FIELD(uint32_t, self, 0x10) = 0x5da4b0;
+    CALL(String_Tidy, self + 0x8c, 1);
+    FIELD(uint32_t, self, 0x10) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10, 0x7fffffff);
 
-    CALL(Vec_ClearOwned, self + 0x6c);
+    CALL(OwnVec_DeleteAll, self + 0x6c);
     CALL(OwnVec_Clear, self + 0x6c);
-    CALL(sub_549630, self + 0x10);
+    CALL(AssetList_Destruct, self + 0x10);
 
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

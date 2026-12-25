@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* maps a few key codes to their scan/character codes, 0 otherwise */
-GAME_FN(0x5c552e, CDECLCALL, uint32_t, KeyCode_Translate, (uint32_t code)) {
+GAME_FN(0x5c552e, CDECLCALL, uint32_t, Crt_CodePageToLcid, (uint32_t code)) {
     switch (code) {
     case 0x3a4: return 0x411;
     case 0x3a8: return 0x804;

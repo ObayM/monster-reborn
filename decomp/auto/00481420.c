@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* draws the names of the turn's six phases: they come in one after the other, then the one it is glows */
-GAME_FN(0x481420, THISCALL, void, DrawPhases_481420, (uint8_t *self, uint32_t dst))
+GAME_FN(0x481420, THISCALL, void, PhaseButtons_Draw, (uint8_t *self, uint32_t dst))
 {
 #define DRAW_GLOW(alpha) CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, x, y, alpha, &lit, 0, 0)
     uint8_t *list = self + 0xb8;

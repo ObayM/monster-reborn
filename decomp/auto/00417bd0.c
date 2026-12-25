@@ -21,7 +21,7 @@ _Static_assert(offsetof(Obj417bd0, field_98) == 0x98, "field_98");
 _Static_assert(offsetof(Obj417bd0, field_9c) == 0x9c, "field_9c");
 
 /* destroys the object's member at 0x14 and releases its referenced resource */
-GAME_FN(0x417bd0, THISCALL, uint32_t, sub_417bd0, (Obj417bd0 *self))
+GAME_FN(0x417bd0, THISCALL, uint32_t, TrialPanel_Destruct, (Obj417bd0 *self))
 {
     uint32_t esi = (uint32_t)self + 0x14;
     uint32_t p = self->refptr;
@@ -37,7 +37,7 @@ GAME_FN(0x417bd0, THISCALL, uint32_t, sub_417bd0, (Obj417bd0 *self))
     self->refptr = 0;
     self->field_98 = 0;
     self->field_9c = 0;
-    self->vtable = 0x5da4b0;
+    self->vtable = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
 
     uint32_t end = self->vec_end;
@@ -45,7 +45,7 @@ GAME_FN(0x417bd0, THISCALL, uint32_t, sub_417bd0, (Obj417bd0 *self))
     uint32_t i = begin;
     if (i != end) {
         do {
-            CALL(Obj_ScalarDelete_40f0a0, i, 0);
+            CALL(OwnedPtr_Delete, i, 0);
             i += 8;
         } while (i != end);
     }
@@ -54,6 +54,6 @@ GAME_FN(0x417bd0, THISCALL, uint32_t, sub_417bd0, (Obj417bd0 *self))
     self->vec_begin = 0;
     self->vec_end = 0;
     self->vec_cap = 0;
-    CALL(sub_549630, esi);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, esi);
+    return CALL(ScreenObject_Destruct, self);
 }

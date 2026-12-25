@@ -37,12 +37,12 @@ static uint32_t BlendPixel_49a8a0(uint32_t src, uint32_t dest, uint32_t c2a, uin
 }
 
 /* scaled/color-blended blit from a source surface struct into this object's destination buffer */
-GAME_FN(0x49a8a0, THISCALL, uint32_t, BlitBlend_49a8a0,
+GAME_FN(0x49a8a0, THISCALL, uint32_t, Canvas_FlipMix,
         (void *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6,
          uint32_t p7, uint32_t p8))
 {
     uint32_t S = FIELD(uint32_t, (uint8_t *)p1, 8);
-    if (CALL(Rect_UpdateClipped, self, p1, p2, p3, p6, p7, p8) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, p1, p2, p3, p6, p7, p8) != 0) {
         return 0;
     }
 

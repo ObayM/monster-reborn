@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* handles a game message (0xfc64-0xfc67): updates state locally, or sends it over the network when Duel_IsNetGame returns nonzero */
-GAME_FN(0x461210, THISCALL, void, sub_461210, (uint32_t self, int32_t msg)) {
+/* Acts on the message itself when not playing over the network. */
+GAME_FN(0x461210, THISCALL, void, Janken_Send, (uint32_t self, int32_t msg)) {
     uint16_t buf[2];
     int32_t r;
     int32_t t;
@@ -13,7 +13,7 @@ GAME_FN(0x461210, THISCALL, void, sub_461210, (uint32_t self, int32_t msg)) {
             return;
         }
         if (msg == 0xfc65) {
-            u = CALL(MT_Next, 0x5f25e8) % 3u;
+            u = CALL(Random_Next, 0x5f25e8) % 3u;
             t = FIELD(int32_t, self, 0xc4);
             FIELD(uint32_t, self, 0xcc) = u;
             if ((int32_t)u > t) {
@@ -22,11 +22,11 @@ GAME_FN(0x461210, THISCALL, void, sub_461210, (uint32_t self, int32_t msg)) {
                 r = 3 - ((t - (int32_t)u) % 3);
             }
             if (FIELD(int32_t, self, 0xd4) != 0 && (r % 3) == 0) {
-                u = CALL(MT_Next, 0x5f25e8) % 3u;
+                u = CALL(Random_Next, 0x5f25e8) % 3u;
                 FIELD(uint32_t, self, 0xcc) = u;
             }
             FIELD(int32_t, self, 0xd4) = FIELD(int32_t, self, 0xd4) + 1;
-            u = CALL(MT_Next, 0x5f25e8);
+            u = CALL(Random_Next, 0x5f25e8);
             FIELD(uint32_t, self, 0xd8) = u & 1;
             return;
         }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* adds a rectangle to a list and, at the final index, merges the pair with the least bounding-box area increase */
-GAME_FN(0x4a6d20, THISCALL, void, RectList_AddMerge,
+/* When full, joins the two rectangles that grow the least. */
+GAME_FN(0x4a6d20, THISCALL, void, RectList_Add,
         (uint8_t *self, int32_t p2, int32_t p3, int32_t p4, int32_t p5, int32_t p6))
 {
     uint32_t bestI = ORIG_STACK(uint32_t, 0x1c);
@@ -22,8 +22,8 @@ GAME_FN(0x4a6d20, THISCALL, void, RectList_AddMerge,
 
     if ((int32_t)FIELD(uint32_t, self, 0x38) < p6) {
         newSize = (uint32_t)p6 + 1u;
-        CALL(RefBuf_Init, self + 4, newSize);
-        CALL(Array_Reset, self + 0x1c, newSize);
+        CALL(RectArray_Resize, self + 4, newSize);
+        CALL(ScoreArray_Resize, self + 0x1c, newSize);
         FIELD(uint32_t, self, 0x38) = (uint32_t)p6;
     }
 

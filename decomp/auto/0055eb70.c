@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* runs a timed frame sequence on this object using a stack timer and a companion COM-style interface */
-GAME_FN(0x55eb70, THISCALL, uint32_t, sub_55eb70, (uint32_t *self))
+GAME_FN(0x55eb70, THISCALL, uint32_t, Sound_FadeOutAndRewind, (uint32_t *self))
 {
     uint32_t r;
     int32_t duration;

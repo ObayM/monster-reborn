@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blends a 4-byte color entry toward another using a table selected by an index */
-GAME_FN(0x4d7790, THISCALL, uint32_t, BlendColor_4d7790,
+GAME_FN(0x4d7790, THISCALL, uint32_t, Pixel32_Mix,
         (uint8_t *self, const uint8_t *other, uint32_t tableIndex))
 {
     uint32_t offset = tableIndex << 9;

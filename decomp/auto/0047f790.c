@@ -1,31 +1,31 @@
 #include "../decomp.h"
 
 /* per-frame update/draw for a screen object; takes a fast path while [this+0x410] < 0x100 */
-GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)) {
+GAME_FN(0x47f790, THISCALL, uint32_t, CardAlbum_Update, (uint32_t this_, uint32_t arg)) {
     uint32_t r, bl, owner, edi, ebx, n, obj, ecx;
 
     if (FIELD(int32_t, this_, 0x410) < 0x100) {
-        return CALL(sub_47f5c0, this_, arg);
+        return CALL(CardAlbum_FirstFrame, this_, arg);
     }
-    CALL(sub_47de80, this_);
-    CALL(sub_47e280, this_);
-    CALL(Objects_DispatchByMask, 1);
+    CALL(CardAlbum_UpdatePointed, this_);
+    CALL(CardAlbum_HandleKeys, this_);
+    CALL(ScreenObject_UpdateAll, 1);
     bl = 0;
     r = CALL(Keys_IsPressed, Keys_Object, 6);
     if ((r & 0xff) != 0) {
-        bl = CALL(sub_47f650, this_) & 0xff;
+        bl = CALL(CardAlbum_Click, this_) & 0xff;
     } else {
-        uint32_t o = GAME_VAR(uint32_t, 0x5f33e0);
+        uint32_t o = Mouse_Object;
         r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x38), o);
         if ((r & 0xff) != 0) {
-            bl = CALL(sub_47f650, this_) & 0xff;
+            bl = CALL(CardAlbum_Click, this_) & 0xff;
         }
     }
-    CALL(ObjList_DispatchMasked, arg, 1);
-    CALL(Status_Notify, this_, arg);
-    CALL(sub_47ed50, this_, arg);
-    CALL(IsoMap_Draw, this_, arg);
-    CALL(sub_47f240, this_, arg);
+    CALL(ScreenObject_DrawAll, arg, 1);
+    CALL(CardAlbum_DrawPageArrows, this_, arg);
+    CALL(CardAlbum_DrawDecorations, this_, arg);
+    CALL(CardAlbum_DrawCards, this_, arg);
+    CALL(CardAlbum_DrawCounter, this_, arg);
     if (bl == 0) {
         owner = FIELD(uint32_t, this_, 0xc);
         r = CALL(Keys_IsPressed, owner + 0x410, 0x14);
@@ -33,10 +33,10 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
             return r;
         }
     }
-    CALL(sub_47dce0);
+    CALL(CardAlbum_ReloadTrunk);
     edi = FIELD(uint32_t, this_, 0xc) + 0x38c;
     if (FIELD(uint32_t, edi, 0x18) == 0) {
-        n = CALL(sub_54d760);
+        n = CALL(Surface_MakeNew);
         ebx = edi + 0x14;
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ebx, 0), 4), ebx);
         if (n != 0) {
@@ -51,7 +51,7 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
     }
     ecx = FIELD(uint32_t, edi, 0x18);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0xc), ecx, arg, 0, 0, 0, 0, 0);
-    CALL(sub_55d4f0, FIELD(uint32_t, this_, 0xc) + 0x38c, 0x13, 0x10, 0, 0x100);
+    CALL(Transition_Start, FIELD(uint32_t, this_, 0xc) + 0x38c, 0x13, 0x10, 0, 0x100);
     ecx = FIELD(uint32_t, this_, 4);
     return CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0), ecx, 2);
 }

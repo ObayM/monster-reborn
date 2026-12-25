@@ -15,7 +15,7 @@ typedef struct {
 _Static_assert(offsetof(PaletteCtx_4ed450, v) == 0 && offsetof(PaletteCtx_4ed450, a) == 4 && offsetof(PaletteCtx_4ed450, b) == 8, "PaletteCtx_4ed450");
 
 /* remaps an input color through two lookup tables and accumulates it into the output color */
-GAME_FN(0x4ed450, THISCALL, void, Palette_BlendColor, (PaletteCtx_4ed450 *self, uint16_t *out, ColorEntry_4ed450 *in)) {
+GAME_FN(0x4ed450, THISCALL, void, Keyed565_MixTwoAlphas, (PaletteCtx_4ed450 *self, uint16_t *out, ColorEntry_4ed450 *in)) {
     uint16_t inVal = in->v;
     if (inVal != self->v) {
         uint32_t idx1 = ((self->a << 4) + (uint32_t)in->b) << 4;

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x41ac90, THISCALL, uint32_t, sub_41ac90, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t *a6)) {
+GAME_FN(0x41ac90, THISCALL, uint32_t, Surface_AlphaFromBlueAt, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t *a6)) {
     uint32_t fn;
     uint32_t v0, v1;
 

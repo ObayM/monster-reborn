@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Copies the low 3 bytes of *in to out if they differ from the low 3 bytes at *self. */
-GAME_FN(0x4c7570, THISCALL, void, CopyLow24IfChanged_4c7570,
+GAME_FN(0x4c7570, THISCALL, void, Keyed24_CopyBytewise,
         (const uint32_t *self, uint8_t *out, const uint32_t *in))
 {
     uint32_t d = *in;

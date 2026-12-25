@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs a duel effect layer object and initializes its strings */
-GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
+GAME_FN(0x456100, THISCALL, uint32_t, LayerLabel_Construct, (uint8_t *self)) {
     uint32_t strs[8]; /* [0..3] = second string, [4..7] = first string */
     uint8_t allocs[2];
     uint32_t temp[4];
@@ -10,12 +10,12 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
     uint32_t retA, retB, vtbl, vfn, pval;
     uint8_t u;
 
-    CALL(sub_45cf80, self, 4);
+    CALL(ScreenObject_Construct, self, 4);
 
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, self, 0x14) = 0;
 
-    CALL(sub_549520, (uint8_t *)self + 0x18);
+    CALL(AssetList_Construct, (uint8_t *)self + 0x18);
 
     u = ORIG_STACK(uint8_t, 0x12);
     allocs[0] = u;
@@ -33,14 +33,14 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x98) = 0;
     FIELD(uint32_t, self, 0x9c) = 0;
     FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0x18) = 0x5da45c;
+    FIELD(uint32_t, self, 0x18) = ADDR(Layout_Vtable);
 
     FIELD(uint32_t, self, 0x00) = STR(0x5db3d4, " bE");
 
     retA = CALL(String_Construct, strA, (uint8_t *)STR(0x5ebdf8, "duel/effect/layerfont.txt"), &allocs[0]);
     retB = CALL(String_Construct, strB, (uint8_t *)STR(0x5eb5e0, "Mege/y/"), &allocs[1]);
 
-    CALL(StrCopyAppend_40eed0, (uint8_t *)temp, retB, retA);
+    CALL(String_Concat, (uint8_t *)temp, retB, retA);
 
     vtbl = FIELD(uint32_t, self, 0x18);
     vfn = FIELD(uint32_t, (void *)vtbl, 0);
@@ -52,7 +52,7 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
         CALL_THIS(vfn, (uint8_t *)self + 0x18, t0, t1, t2, t3);
     }
 
-    CALL(RefString_Release, strB, 1);
+    CALL(String_Tidy, strB, 1);
 
     pval = strs[5];
     if (pval != 0) {

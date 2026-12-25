@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* nudges a signed counter away from zero, runs a virtual check, then calls [[self+4]]+0x48 with that field as argument */
-GAME_FN(0x55ec70, THISCALL, uint32_t, sub_55ec70, (uint32_t *self)) {
+/* Stops a playing sound so the next tick starts it again. */
+GAME_FN(0x55ec70, THISCALL, uint32_t, Sound_Restart, (uint32_t *self)) {
     uint32_t raw = FIELD(uint32_t, self, 0x18);
     int32_t counter = (int32_t)raw;
     uint32_t delta;

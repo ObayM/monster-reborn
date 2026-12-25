@@ -25,7 +25,7 @@ static void AssignLiteral_4938e0(uint8_t *obj, const char *lit)
     uint8_t ref;
 
     if (n > 0xfffffffdU) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     raw = FIELD(uint32_t, obj, 0x04);
@@ -37,25 +37,25 @@ static void AssignLiteral_4938e0(uint8_t *obj, const char *lit)
                 goto alloc_copy;
             }
             ptr[-1] = (uint8_t)(ref - 1);
-            CALL(RefString_Release, obj, (uint32_t)0);
+            CALL(String_Tidy, obj, (uint32_t)0);
             return;
         }
     }
 
     if (n == 0) {
-        CALL(RefString_Release, obj, (uint32_t)1);
+        CALL(String_Tidy, obj, (uint32_t)1);
         return;
     }
 
     raw = FIELD(uint32_t, obj, 0x0c);
     if (raw > 0x1fU || raw < n) {
-        CALL(RefString_Release, obj, (uint32_t)1);
+        CALL(String_Tidy, obj, (uint32_t)1);
         goto alloc_copy;
     }
     goto copy_direct;
 
 alloc_copy:
-    CALL(String_Copy, obj, n);
+    CALL(String_Grow, obj, n);
 
 copy_direct:
     ptr = (uint8_t *)FIELD(uint32_t, obj, 0x04);
@@ -65,8 +65,8 @@ copy_direct:
     ptr[n] = 0;
 }
 
-/* initializes caption/classname strings and fixed dimensions of a configuration object */
-GAME_FN(0x4938e0, STDCALL, uint32_t, Config_Init, (uint8_t *obj))
+/* Caption, class name, 640 by 480 and window style. */
+GAME_FN(0x4938e0, STDCALL, uint32_t, WinApp_GetDefaultSettings, (uint8_t *obj))
 {
     AssignLiteral_4938e0(obj, (const char *)STR(0x5ec954, "CAPTION"));
     AssignLiteral_4938e0(obj + 0x10, (const char *)STR(0x5ec948, "CLASSNAME"));

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-#define NIL_A3708 GAME_VAR(uint32_t, 0xa53708)
+#define NIL_A3708 Sound_SetNil
 #define W(a, i) (((uint32_t *)(a))[i])
 
 static void RbRotL_55f270(uint32_t head, uint32_t x) {
@@ -18,7 +18,7 @@ static void RbRotL_55f270(uint32_t head, uint32_t x) {
     }
     W(y, 0) = x;
     W(x, 1) = y;
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 }
 
 static void RbRotR_55f270(uint32_t head, uint32_t x) {
@@ -36,15 +36,15 @@ static void RbRotR_55f270(uint32_t head, uint32_t x) {
     }
     W(y, 2) = x;
     W(x, 1) = y;
-    CALL_THIS(AT_sub_5c1ec9, &lk);
+    CALL_THIS(AT_CritSec_Leave, &lk);
 }
 
 /* std::map (red-black tree) erase(iterator): returns the iterator following the erased node via ret */
-GAME_FN(0x55f270, THISCALL, uint32_t *, Map_Erase_55f270, (uint32_t this_, uint32_t *ret, uint32_t node)) {
+GAME_FN(0x55f270, THISCALL, uint32_t *, SoundSet_EraseNode, (uint32_t this_, uint32_t *ret, uint32_t node)) {
     uint32_t lk0, lk1;
     uint32_t x = node, edi, esi, eax, head, s;
 
-    CALL(MapIter_Increment_55fb20, &node);
+    CALL(SoundSetIterator_Increment, &node);
     CALL(CritSec_Enter, &lk0);
     edi = W(x, 0);
     if (edi == NIL_A3708) {
@@ -60,7 +60,7 @@ GAME_FN(0x55f270, THISCALL, uint32_t *, Map_Erase_55f270, (uint32_t this_, uint3
         esi = eax;
         eax = W(esi, 0);
     }
-    CALL_THIS(AT_sub_5c1ec9, &lk1);
+    CALL_THIS(AT_CritSec_Leave, &lk1);
     edi = W(esi, 2);
     if (esi == x) goto repl;
 
@@ -110,7 +110,7 @@ repl:
                 esi = eax;
                 eax = W(esi, 0);
             }
-            CALL_THIS(AT_sub_5c1ec9, &lk1);
+            CALL_THIS(AT_CritSec_Leave, &lk1);
             W(W(this_, 1), 0) = esi;
         }
     }
@@ -126,7 +126,7 @@ repl:
                 esi = eax;
                 eax = W(esi, 2);
             }
-            CALL_THIS(AT_sub_5c1ec9, &lk1);
+            CALL_THIS(AT_CritSec_Leave, &lk1);
             W(W(this_, 1), 2) = esi;
         }
     }
@@ -194,6 +194,6 @@ fix:
     CALL(Mem_Free, x);
     W(this_, 3) = W(this_, 3) - 1;
     *ret = node;
-    CALL_THIS(AT_sub_5c1ec9, &lk0);
+    CALL_THIS(AT_CritSec_Leave, &lk0);
     return ret;
 }

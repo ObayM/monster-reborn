@@ -9,15 +9,16 @@ struct Slot54b970 {
 };
 _Static_assert(offsetof(Slot54b970, has) == 4 && offsetof(Slot54b970, ptr) == 8, "Slot54b970");
 
-GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
-    uint32_t state = GAME_VAR(uint32_t, 0x5ecb4c);
+/* A DirectShow movie, or the silent stand-in. */
+GAME_FN(0x54b970, CDECLCALL, void, MovieRef_CreatePlayer, (Slot54b970 *slot)) {
+    uint32_t state = Movie_Backend;
     uint32_t obj;
     uint32_t mem;
 
     if (state == 0) {
         mem = CALL(Mem_Alloc, 8);
         if (mem != 0) {
-            *(uint32_t *)mem = 0x5dcb38;
+            *(uint32_t *)mem = ADDR(NoMovie_Vtable);
             *(uint8_t *)(mem + 4) = 0;
             obj = mem;
         } else {
@@ -27,7 +28,7 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
             slot->has = 0;
             slot->ptr = 0;
         } else {
-            uint32_t p = CALL(sub_40f060, &slot->has);
+            uint32_t p = CALL(OwnedPtr_Detach, &slot->has);
             if (p != 0) {
                 uint32_t vtbl = *(uint32_t *)(uintptr_t)p;
                 CALL_THIS(*(uint32_t *)(uintptr_t)vtbl, (void *)(uintptr_t)p, 1);
@@ -44,7 +45,7 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
 
     mem = CALL(Mem_Alloc, 0x1d0);
     if (mem != 0) {
-        obj = CALL(BigObj_Ctor, (void *)mem);
+        obj = CALL(Movie_Construct, (void *)mem);
     } else {
         obj = 0;
     }
@@ -52,7 +53,7 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
         slot->has = 0;
         slot->ptr = 0;
     } else {
-        uint32_t p = CALL(sub_40f060, &slot->has);
+        uint32_t p = CALL(OwnedPtr_Detach, &slot->has);
         if (p != 0) {
             uint32_t vtbl = *(uint32_t *)(uintptr_t)p;
             CALL_THIS(*(uint32_t *)(uintptr_t)vtbl, (void *)(uintptr_t)p, 1);
@@ -62,11 +63,11 @@ GAME_FN(0x54b970, CDECLCALL, void, Slot_SetObject, (Slot54b970 *slot)) {
         slot->ptr = obj;
         slot->has = 1;
     }
-    if (GAME_VAR(uint8_t, 0xa52e90) != 0) return;
+    if (Movie_HasDirectShow != 0) return;
 
     mem = CALL(Mem_Alloc, 8);
     if (mem != 0) {
-        *(uint32_t *)mem = 0x5dcb38;
+        *(uint32_t *)mem = ADDR(NoMovie_Vtable);
         *(uint8_t *)(mem + 4) = 0;
         obj = mem;
     } else {

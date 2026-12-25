@@ -5,7 +5,7 @@ GAME_FN(0x5be830, CDECLCALL, uint32_t, Trunk_AddCard, (uint32_t param)) {
     uint32_t idx;
     uint16_t w;
 
-    (void)CALL(sub_5be820, param);
+    (void)CALL(Trunk_BeforeAdd, param);
 
     idx = param & 0xffff;
     w = table[idx];
@@ -16,7 +16,7 @@ GAME_FN(0x5be830, CDECLCALL, uint32_t, Trunk_AddCard, (uint32_t param)) {
         delta &= 0xff;
         delta ^= (uint32_t)w;
         table[idx] = (uint16_t)delta;
-        GAME_VAR(uint16_t, 0xa53cca) = (uint16_t)(GAME_VAR(uint16_t, 0xa53cca) + 1);
+        Trunk_AddedCount = (uint16_t)(Trunk_AddedCount + 1);
     }
 
     return (uint32_t)w;

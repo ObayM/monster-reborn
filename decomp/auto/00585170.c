@@ -1,33 +1,17 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x585170, CDECLCALL, uint16_t, Run_SwordsOfRevealingLight, (uint8_t *param_1)) {
-    uint8_t *base;
-    uint32_t offset;
-    uint32_t index;
-
-    if ((FIELD(uint8_t, param_1, 4) & 0x4) != 0) {
+/* Swords of Revealing Light: at its step, turn the opponent's face-down monsters face up */
+GAME_FN(0x585170, CDECLCALL, uint16_t, Run_SwordsOfRevealingLight, (uint8_t *cmd)) {
+    if (FIELD(uint8_t, cmd, 4) & 4)
         return 0;
-    }
-    if (Ask_RunStep != 0x80) {
+    if (Ask_RunStep != 0x80)
         return 0;
+
+    for (uint32_t place = 0; place < 5; place++) {
+        uint32_t side = 1u - (FIELD(uint8_t, cmd, 2) & 1);
+        Place *slot = PLACE_OF(side, place);
+        if (slot->card.id != 0 && !slot->face_up)
+            CALL(Place_TurnOverBy, cmd, side, place, 1);
     }
-
-    base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
-    offset = 0;
-    index = 0;
-
-    while (offset < 0x2d0) {
-        uint32_t bank = (1u - (FIELD(uint8_t, param_1, 2) & 1u)) & 1u;
-        uint32_t pos = offset + bank * 0xd44u;
-
-        if ((FIELD(uint32_t, base + pos, 0) & 0xfffu) != 0 &&
-            (FIELD(uint8_t, base + pos, 6) & 0x2u) == 0) {
-            CALL(Place_TurnOverBy, (uint32_t)param_1, bank, index, 1u);
-        }
-
-        offset += 0x90u;
-        index++;
-    }
-
-    return 0x7fu;
+    return 0x7f;
 }

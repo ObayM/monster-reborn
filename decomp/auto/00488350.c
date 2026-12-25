@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* draws a wheel's window (the first picture, turned by its position) and the frame below it */
-GAME_FN(0x488350, THISCALL, uint32_t, DrawWheel_488350, (uint8_t *self, uint32_t dst, uint32_t unused, int y, uint8_t *offset))
+GAME_FN(0x488350, THISCALL, uint32_t, Dialog_DrawWindow, (uint8_t *self, uint32_t dst, uint32_t unused, int y, uint8_t *offset))
 {
     if (offset) y += FIELD(int, offset, 4);
     int size = FIELD(int, self, 0x30), i = 0, w, h;

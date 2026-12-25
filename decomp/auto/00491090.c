@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* initializes an ACM audio conversion stream from the object's source format */
-GAME_FN(0x491090, THISCALL, uint32_t, AudioStream_Init, (uint8_t *self, uint32_t param)) {
+GAME_FN(0x491090, THISCALL, uint32_t, AcmReader_Open, (uint8_t *self, uint32_t param)) {
     uint8_t *base = self - 0x3c;
-    uint8_t *obj = (uint8_t *)(uint32_t)CALL(sub_4924e0, param);
+    uint8_t *obj = (uint8_t *)(uint32_t)CALL(WavFile_OpenAny, param);
 
     if (obj != 0) {
         uint32_t vtbl = FIELD(uint32_t, obj, 0);

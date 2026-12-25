@@ -11,19 +11,19 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
 
     buf = (char *)((uint8_t *)guest_frame() + 8);
 
-    CALL(CrtLock_5c646e, 0x13);
-    GAME_VAR(uint32_t, 0xa59948) += 1;
-    while (GAME_VAR(uint32_t, 0xa5994c) != 0)
+    CALL(Crt_Lock, 0x13);
+    Locale_SetterActive += 1;
+    while (GAME_VAR(uint32_t, ADDR(Locale_ReaderCount)) != 0)
         WIN32(Sleep, 1);
     guest_shift(-4);
 
     if (idx != 0) {
         if (spec != NULL)
-            result = CALL(sub_5c48ae, (uint32_t)idx, spec);
+            result = CALL(Locale_InstallCategory, (uint32_t)idx, spec);
         else
-            result = *(const uint32_t *)(0x5f0d74 + (uint32_t)idx * 12);
+            result = *(const uint32_t *)(ADDR(Locale_Categories) + (uint32_t)idx * 12);
     } else if (spec == NULL) {
-        result = CALL(sub_5c49c9);
+        result = CALL(Locale_BuildCompositeString);
     } else if ((uint8_t)spec[0] == 0x4c && (uint8_t)spec[1] == 0x43 && (uint8_t)spec[2] == 0x5f) {
         const char *s = spec;
         uint32_t count = 0;
@@ -35,7 +35,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             uint32_t e;
             int32_t id;
 
-            p = (const char *)CALL(Str_FindFirstOf, s, (const char *)0x5ddd38);
+            p = (const char *)CALL(Crt_StrFindAny, s, (const char *)0x5ddd38);
             if (p == NULL)
                 break;
             len = (uint32_t)(p - s);
@@ -47,8 +47,8 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             id = 1;
             e = 0x5f0d7c;
             for (;;) {
-                if (CALL(strncmp_5c5e20, *(const uint32_t *)e, s, len) == 0 &&
-                    CALL(strlen_5c6070, *(const uint32_t *)e) == len)
+                if (CALL(Crt_StrNCompare, *(const uint32_t *)e, s, len) == 0 &&
+                    CALL(Crt_StrLen, *(const uint32_t *)e) == len)
                     break;
                 id++;
                 e += 12;
@@ -57,27 +57,27 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             }
 
             t = p + 1;
-            n = CALL(strcspn_5c9130, t, (const char *)0x5ddd34);
+            n = CALL(Crt_StrSpanNotIn, t, (const char *)0x5ddd34);
             if (n == 0 && (uint8_t)*t != 0x3b)
                 break;
 
             if (id <= 5) {
-                CALL(strncpy_5c3700, buf, t, n);
+                CALL(Crt_StrNCopy, buf, t, n);
                 buf[n] = '\0';
-                if (CALL(sub_5c48ae, (uint32_t)id, buf) != 0)
+                if (CALL(Locale_InstallCategory, (uint32_t)id, buf) != 0)
                     count++;
             }
 
             end = t + n;
             if ((uint8_t)*end == 0) {
                 if (count != 0)
-                    result = CALL(sub_5c49c9);
+                    result = CALL(Locale_BuildCompositeString);
                 break;
             }
             end++;
             if ((uint8_t)*end == 0) {
                 if (count != 0)
-                    result = CALL(sub_5c49c9);
+                    result = CALL(Locale_BuildCompositeString);
                 break;
             }
             s = end;
@@ -88,16 +88,16 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
         uint32_t e;
         int32_t eidx;
 
-        if (CALL(sub_5c4a82, spec, buf, 0, 0, 0) == 0) {
+        if (CALL(Locale_ResolveName, spec, buf, 0, 0, 0) == 0) {
             result = 0;
         } else {
             eidx = 0;
-            e = 0x5f0d74;
+            e = ADDR(Locale_Categories);
             do {
                 if (e != 0x5f0d74) {
-                    if (CALL(strcmp_5c6f80, buf, *(const uint32_t *)e) == 0) {
+                    if (CALL(Crt_StrCmp, buf, *(const uint32_t *)e) == 0) {
                         count++;
-                    } else if (CALL(sub_5c48ae, (uint32_t)eidx, buf) != 0) {
+                    } else if (CALL(Locale_InstallCategory, (uint32_t)eidx, buf) != 0) {
                         count++;
                     } else {
                         flag = 0;
@@ -108,18 +108,18 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             } while ((int32_t)e <= 0x5f0db0);
 
             if (flag != 0) {
-                result = CALL(sub_5c49c9);
-                CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0x5f0d74));
-                GAME_VAR(uint32_t, 0x5f0d74) = 0;
+                result = CALL(Locale_BuildCompositeString);
+                CALL(Crt_Free, GAME_VAR(uint32_t, ADDR(Locale_Categories)));
+                GAME_VAR(uint32_t, ADDR(Locale_Categories)) = 0;
             } else if (count != 0) {
-                result = CALL(sub_5c49c9);
+                result = CALL(Locale_BuildCompositeString);
             } else {
                 result = 0;
             }
         }
     }
 
-    CALL(LeaveCriticalSectionByIndex_5c64cf, 0x13);
-    GAME_VAR(uint32_t, 0xa59948) -= 1;
+    CALL(Crt_Unlock, 0x13);
+    Locale_SetterActive -= 1;
     return result;
 }

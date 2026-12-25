@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* releases the sub-object, the two owned objects, and the two referenced objects */
-GAME_FN(0x4011b0, THISCALL, void, sub_4011b0, (uint32_t *self)) {
+/* Frees one found host's description and addresses. */
+GAME_FN(0x4011b0, THISCALL, void, Session_ReleaseHost, (uint32_t *self)) {
     uint32_t obj = self[0];
     if (obj != 0) {
         uint32_t inner = *(uint32_t *)(obj + 0x30);

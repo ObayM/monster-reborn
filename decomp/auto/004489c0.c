@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x4489c0, THISCALL, uint32_t, sub_4489c0, (void *self, uint32_t flags)) {
-    CALL(sub_4489e0, self);
+GAME_FN(0x4489c0, THISCALL, uint32_t, Match_DeleteBanner, (void *self, uint32_t flags)) {
+    CALL(Match_DestructBanner, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets a normalized rectangle (x1,y1,x2,y2) and a value on an object, flagging whether it is non-degenerate */
-GAME_FN(0x477350, THISCALL, void, Rect_Set, (uint32_t self, int32_t x1, int32_t y1, int32_t x2, int32_t y2, uint32_t val)) {
+GAME_FN(0x477350, THISCALL, void, DashRect_SetRect, (uint32_t self, int32_t x1, int32_t y1, int32_t x2, int32_t y2, uint32_t val)) {
     int32_t minx = x1, maxx = x2;
     int32_t miny = y1, maxy = y2;
     if (x1 > x2) {

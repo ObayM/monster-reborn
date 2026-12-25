@@ -12,8 +12,8 @@ struct ObjA {
 };
 _Static_assert(offsetof(ObjA, flags) == 0x10 && offsetof(ObjA, vals) == 0x1c && offsetof(ObjA, aux) == 0x28, "ObjA");
 
-/* sets slot value (if not -1), then marks slot active and calls virtual method 0x40 once */
-GAME_FN(0x549ba0, THISCALL, uint32_t, sub_549ba0, (ObjA *self, int32_t idx, int32_t val)) {
+/* Loads one slot if it isn't, and notes its priority. */
+GAME_FN(0x549ba0, THISCALL, uint32_t, AssetList_Load, (ObjA *self, int32_t idx, int32_t val)) {
     if (val != -1) {
         self->vals[idx] = val;
         self->aux[idx] = 0;

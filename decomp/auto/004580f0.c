@@ -9,7 +9,8 @@ static void Call45c140_Ret64(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, u
     *hi = (uint32_t)(r >> 32);
 }
 
-GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init,
+/* One letter of the Destiny Board appearing. */
+GAME_FN(0x4580f0, THISCALL, uint32_t *, BoardEffect_Construct,
         (uint32_t *self, int32_t arg1, uint16_t *arg2, uint32_t arg3))
 {
     uint8_t *base = (uint8_t *)self;
@@ -25,25 +26,25 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init,
     uint32_t index;
     uint8_t bl;
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
 
     edi = base + 0x24;
-    CALL(sub_417f80, edi);
-    CALL(sub_44c710, edi + 0x5c);
+    CALL(ImageList_ConstructBase, edi);
+    CALL(Vector_Construct, edi + 0x5c);
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da4b0;
+    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, edi, 0x6c) = 0;
     FIELD(uint32_t, edi, 0x78) = 0;
     FIELD(uint32_t, edi, 0x74) = 0;
     FIELD(uint32_t, edi, 0x70) = 0;
 
-    CALL(sub_486050, edi + 0x7c, &ORIG_STACK(uint8_t, 0x12));
-    FIELD(uint32_t, edi, 0x00) = 0x5da45c;
+    CALL(Vector_ConstructWithAlloc, edi + 0x7c, &ORIG_STACK(uint8_t, 0x12));
+    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
 
     ebp = base + 0xb0;
-    CALL(sub_4a9cc0, ebp);
+    CALL(Surface_Construct, ebp);
 
-    FIELD(uint32_t, self, 0x00) = 0x5db414;
+    FIELD(uint32_t, self, 0x00) = ADDR(BoardEffect_Vtable);
 
     {
         uint16_t w = *arg2;
@@ -58,15 +59,15 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init,
     s1ret = CALL(String_Construct, str1, (const char *)STR(0x5ebe2c, "duel/effect/vija.txt"), &ORIG_STACK(uint8_t, 0x12));
     s2ret = CALL(String_Construct, str2, (const char *)STR(0x5eb5e0, "Mege/y/"), &ORIG_STACK(uint8_t, 0x13));
 
-    CALL(StrCopyAppend_40eed0, tmp, s2ret, s1ret);
+    CALL(String_Concat, tmp, s2ret, s1ret);
 
     {
         uint8_t *vt = (uint8_t *)FIELD(uint32_t, edi, 0x00);
         CALL_THIS(FIELD(uint32_t, vt, 0x00), edi, tmp[0], tmp[1], tmp[2], tmp[3]);
     }
 
-    CALL(RefString_Release, str2, 1);
-    CALL(RefString_Release, str1, 1);
+    CALL(String_Tidy, str2, 1);
+    CALL(String_Tidy, str1, 1);
 
     {
         int32_t rem = arg1 % 5;

@@ -21,5 +21,5 @@ GAME_FN(0x580d60, CDECLCALL, uint32_t, CanUse_SoulRelease, (uint8_t *param_1)) {
         return 1;
     }
 
-    return (GAME_VAR(uint8_t, 0xa56aae) & 0xff) != 0;
+    return (Player1_GraveCount & 0xff) != 0;
 }

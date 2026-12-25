@@ -78,11 +78,11 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
         uint32_t v = Duel_Seats;
         v = (v >> 1) & 3;
         if (((v >> (p & 31)) & 1) == 0) {
-            CALL(sub_413b20);
+            CALL(AttackDisplay_AwaitTarget);
             sub_5a1580_inc();
             return 0;
         }
-        if (CALL(Check_SetFlagBit2, p, (DS_S32 >> 8) & 7) == 0) {
+        if (CALL(Cpu_PickBattleTarget, p, (DS_S32 >> 8) & 7) == 0) {
             CALL(Event_Post, sub_5a1580_flag(p) | 0x35, DS_SB1 & 7, 1, 0);
             DS_R16 &= 0xff00;
             sub_5a1580_setFB();

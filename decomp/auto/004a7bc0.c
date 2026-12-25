@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copies an array of 16-byte elements, returns the advanced destination pointer */
-GAME_FN(0x4a7bc0, STDCALL, uint32_t, Mem_Copy16, (uint32_t src, uint32_t end, uint32_t dst)) {
+GAME_FN(0x4a7bc0, STDCALL, uint32_t, Vector_CopyRectRefs, (uint32_t src, uint32_t end, uint32_t dst)) {
     uint32_t d;
     if (src == end) {
         return dst;

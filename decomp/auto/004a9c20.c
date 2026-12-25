@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* registers the function at 0x4a9c30 as an atexit-style callback */
-GAME_FN(0x4a9c20, CDECLCALL, uint32_t, sub_4a9c20, (void)) {
-    return CALL(sub_5c387c, 0x4a9c30);
+/* registers the function at Surface_DestructRegistry as an atexit-style callback */
+GAME_FN(0x4a9c20, CDECLCALL, uint32_t, Surface_RegisterRegistryExit, (void)) {
+    return CALL(Exit_Register, AT_Surface_DestructRegistry);
 }

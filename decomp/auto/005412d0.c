@@ -13,12 +13,12 @@ _Static_assert(offsetof(LocalString, alloc) == 0 && offsetof(LocalString, ptr) =
                offsetof(LocalString, extra) == 0x10, "LocalString");
 
 /* initializes the output string from a global string, lazily building the current-directory path if needed */
-GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
+GAME_FN(0x5412d0, CDECLCALL, uint8_t *, Path_GetCurrentDir, (uint8_t *param_1)) {
     LocalString s;
     char buf[260];
 
     s.extra = 0;
-    if (GAME_VAR(uint32_t, 0x5f6db8) == 0) {
+    if (Path_CurrentDirLength == 0) {
         uint32_t n = 0;
         uint32_t r;
 
@@ -30,7 +30,7 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
         s.len = 0;
         s.cap = 0;
 
-        r = CALL(StrBuf_Reserve, (uint8_t *)&s, n, 1);
+        r = CALL(String_Reserve, (uint8_t *)&s, n, 1);
         if ((uint8_t)r != 0) {
             uint32_t i;
             char *d = (char *)s.ptr;
@@ -39,7 +39,7 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
             d[n] = 0;
         }
 
-        CALL(Path_NormalizeGlobal, &s);
+        CALL(Path_SetCurrentDir, &s);
 
         if (s.ptr != 0) {
             uint8_t *rc = (uint8_t *)s.ptr - 1;
@@ -56,7 +56,7 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
         s.cap = 0;
     }
 
-    param_1[0] = GAME_VAR(uint8_t, 0x5f6db0);
+    param_1[0] = Path_CurrentDir;
     FIELD(uint32_t, param_1, 4) = 0;
     FIELD(uint32_t, param_1, 8) = 0;
     FIELD(uint32_t, param_1, 0xc) = 0;

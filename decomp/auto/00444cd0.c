@@ -13,7 +13,7 @@ static void AdvanceStage_444cd0(uint8_t *self) {
 }
 
 static int Predicate_444cd0(void) {
-    uint32_t obj = GAME_VAR(uint32_t, 0x5f33e0);
+    uint32_t obj = Mouse_Object;
     uint32_t vtbl = *(uint32_t *)obj;
     uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 0x2c), obj);
     if ((r & 0xffu) != 0) return 1;
@@ -24,7 +24,7 @@ static int Predicate_444cd0(void) {
 }
 
 /* advances a staged palette/overlay animation */
-GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x444cd0, THISCALL, void, Match_DrawBanner, (uint8_t *self, uint32_t arg)) {
     uint32_t state;
 
     state = FIELD(uint32_t, self, 0x10);
@@ -36,7 +36,7 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
         uint32_t res = Sar8_444cd0(((const uint32_t *)0xa52ee8)[idx]);
         uint32_t nidx;
 
-        CALL(sub_444870, self, arg, 0u, res);
+        CALL(Match_DrawBoard, self, arg, 0u, res);
 
         nidx = FIELD(uint32_t, self, 0x14) + 1u;
         FIELD(uint32_t, self, 0x14) = nidx;
@@ -48,11 +48,11 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
         uint32_t target = arg;
         uint32_t idx;
 
-        CALL(sub_444870, self, target, 0u, 0x100u);
+        CALL(Match_DrawBoard, self, target, 0u, 0x100u);
 
         idx = FIELD(uint32_t, self, 0x14);
         if ((int32_t)idx < 0x20 && (idx & 4u) == 0u) {
-            uint32_t obj = CALL(sub_417f40, self + 0x1c, 0u);
+            uint32_t obj = CALL(ImageList_Get, self + 0x1c, 0u);
             uint32_t vtbl = *(uint32_t *)obj;
             uint32_t height = (uint32_t)self;
             uint32_t x;
@@ -63,9 +63,9 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
 
             x = 0x190u - (uint32_t)((int32_t)arg / 2);
             y = 0x12cu - (uint32_t)((int32_t)height / 2);
-            code = (uint32_t)GAME_VAR(uint8_t, 0x5f325b) - 1u;
+            code = (uint32_t)Match_DuelCount - 1u;
 
-            CALL(sub_4446d0, self, target, code, x, y, 0x40u);
+            CALL(Match_DrawResultMarks, self, target, code, x, y, 0x40u);
         }
 
         {
@@ -74,7 +74,7 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
             if ((int32_t)nidx < 0x20) return;
         }
 
-        if (GAME_VAR(uint32_t, 0x5f3254) != 0u) {
+        if (Match_Result != 0u) {
             AdvanceStage_444cd0(self);
             return;
         }
@@ -88,7 +88,7 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
         uint32_t idx = FIELD(uint32_t, self, 0x14);
         uint32_t old;
 
-        CALL(sub_444870, self, arg, idx << 3, 0x100);
+        CALL(Match_DrawBoard, self, arg, idx << 3, 0x100);
 
         old = FIELD(uint32_t, self, 0x14);
         FIELD(uint32_t, self, 0x14) = old + 1u;
@@ -98,10 +98,10 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
 
     case 3: {
 
-        CALL(sub_444870, self, arg, 0x100, 0x100);
+        CALL(Match_DrawBoard, self, arg, 0x100, 0x100);
 
         if (!Predicate_444cd0()) return;
-        if (GAME_VAR(uint32_t, 0x5f3254) == 1u) {
+        if (Match_Result == 1u) {
             AdvanceStage_444cd0(self);
             return;
         }
@@ -114,7 +114,7 @@ GAME_FN(0x444cd0, THISCALL, void, sub_444cd0, (uint8_t *self, uint32_t arg)) {
         uint32_t res = Sar8_444cd0(((const uint32_t *)0xa52ee8)[idx]);
         uint32_t nidx;
 
-        CALL(sub_444870, self, arg, 0x100, res);
+        CALL(Match_DrawBoard, self, arg, 0x100, res);
 
         nidx = FIELD(uint32_t, self, 0x14) + 1u;
         FIELD(uint32_t, self, 0x14) = nidx;

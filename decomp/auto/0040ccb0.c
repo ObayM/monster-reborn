@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* finds the first table entry whose high byte matches param and stores its index in a global; 0xffff if none */
-GAME_FN(0x40ccb0, CDECLCALL, void, FindEntryByHighByte_40ccb0, (uint32_t param)) {
+GAME_FN(0x40ccb0, CDECLCALL, void, Selection_FindIndexByNumber, (uint32_t param)) {
     int32_t count = (int32_t)(GAME_VAR(uint32_t, ADDR(Selection_Count)) & 0xffff);
     int32_t i = 0;
     if (count > 0) {

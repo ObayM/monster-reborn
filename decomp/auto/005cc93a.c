@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT command-line parser: splits a command line into argv pointers and a character buffer */
-GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *argv, uint8_t *args, uint32_t *numargs, uint32_t *numchars)) {
+GAME_FN(0x5cc93a, CDECLCALL, void, Crt_ParseCommandLine, (uint8_t *p, uint32_t *argv, uint8_t *args, uint32_t *numargs, uint32_t *numchars)) {
     uint32_t inquote;
     uint32_t copychar;
     uint32_t bs;
@@ -18,7 +18,7 @@ GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *a
             dl = p[1];
             p++;
             if (dl == 0x22 || dl == 0) break;
-            if (*(uint8_t *)(0xa59841 + dl) & 4) {
+            if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
                 (*numchars)++;
                 if (args) {
                     *args++ = *p;
@@ -43,7 +43,7 @@ GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *a
             }
             dl = *p;
             p++;
-            if (*(uint8_t *)(0xa59841 + dl) & 4) {
+            if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
                 (*numchars)++;
                 if (args) {
                     *args++ = *p;
@@ -100,14 +100,14 @@ GAME_FN(0x5cc93a, CDECLCALL, void, ParseCmdline_5cc93a, (uint8_t *p, uint32_t *a
             if (!inquote && (dl == 0x20 || dl == 9)) break;
             if (copychar) {
                 if (args) {
-                    if (*(uint8_t *)(0xa59841 + dl) & 4) {
+                    if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
                         *args++ = dl;
                         p++;
                         (*numchars)++;
                     }
                     *args++ = *p;
                 } else {
-                    if (*(uint8_t *)(0xa59841 + dl) & 4) {
+                    if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
                         p++;
                         (*numchars)++;
                     }

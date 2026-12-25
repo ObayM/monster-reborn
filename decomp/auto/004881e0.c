@@ -28,7 +28,7 @@ _Static_assert(offsetof(Obj4881e0, f84) == 0x84, "f84");
 _Static_assert(offsetof(Obj4881e0, fac) == 0xac, "fac");
 _Static_assert(offsetof(Obj4881e0, fbc) == 0xbc, "fbc");
 
-GAME_FN(0x4881e0, THISCALL, int32_t, sub_4881e0, (Obj4881e0 *self)) {
+GAME_FN(0x4881e0, THISCALL, int32_t, Dialog_HitTest, (Obj4881e0 *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *slot10 = (uint32_t *)(frame + 0x10);
     uint32_t *slot14 = (uint32_t *)(frame + 0x14);
@@ -37,7 +37,7 @@ GAME_FN(0x4881e0, THISCALL, int32_t, sub_4881e0, (Obj4881e0 *self)) {
     uint32_t *slot20 = (uint32_t *)(frame + 0x20);
     uint32_t *slot24 = (uint32_t *)(frame + 0x24);
 
-    uint32_t globalObj = GAME_VAR(uint32_t, 0x5f33e0);
+    uint32_t globalObj = Mouse_Object;
     uint32_t globalVt = *(uint32_t *)(uintptr_t)globalObj;
     CALL_THIS(*(uint32_t *)(uintptr_t)(globalVt + 4), globalObj,
               (uint32_t)(uintptr_t)slot1c,

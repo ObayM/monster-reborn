@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tree container erase(first, last): clears everything when the range covers the whole container, else erases one node at a time */
-GAME_FN(0x54a570, THISCALL, uint32_t *, Tree_EraseRange_54a570, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
+GAME_FN(0x54a570, THISCALL, uint32_t *, PoolTree_EraseRange, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
     uint32_t tmpA[4];
     uint32_t tmpB[4];
     uint32_t tmpC[4];
@@ -15,23 +15,23 @@ GAME_FN(0x54a570, THISCALL, uint32_t *, Tree_EraseRange_54a570, (uint32_t *self,
         node = ((uint32_t *)self[1])[1];
         CALL(CritSec_Enter, tmpB);
         next = node;
-        if (node != GAME_VAR(uint32_t, 0xa52e88)) {
+        if (node != PoolTree_Nil) {
             do {
                 CALL(EraseAll_0x54abc0, self, ((uint32_t *)node)[2]);
                 next = ((uint32_t *)node)[0];
                 CALL(Mem_Free, node);
                 node = next;
-            } while (next != GAME_VAR(uint32_t, 0xa52e88));
+            } while (next != PoolTree_Nil);
         }
-        CALL_THIS(AT_sub_5c1ec9, tmpB);
-        ((uint32_t *)self[1])[1] = GAME_VAR(uint32_t, 0xa52e88);
+        CALL_THIS(AT_CritSec_Leave, tmpB);
+        ((uint32_t *)self[1])[1] = PoolTree_Nil;
         self[3] = 0;
         head = (uint32_t *)self[1];
         head[0] = (uint32_t)head;
         head = (uint32_t *)self[1];
         head[2] = (uint32_t)head;
         *out = ((uint32_t *)self[1])[0];
-        CALL_THIS(AT_sub_5c1ec9, tmpA);
+        CALL_THIS(AT_CritSec_Leave, tmpA);
         return out;
     }
 

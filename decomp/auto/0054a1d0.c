@@ -2,32 +2,32 @@
 
 /* operator new */
 GAME_FN(0x54a1d0, CDECLCALL, uint32_t, Mem_Alloc, (uint32_t size)) {
-    uint32_t lock = 0xa4ee38, blocks = 0xa3ee38, *count = &GAME_VAR(uint32_t, 0xa4ee58), *free_blocks = count + 1;
-    if (!(GAME_VAR(uint8_t, 0xa4ee54) & 1)) {
-        GAME_VAR(uint8_t, 0xa4ee54) |= 1;
-        CALL(Object_Ctor_496610, lock);
-        CALL(sub_5c387c, 0x54a2c0);
+    uint32_t lock = 0xa4ee38, blocks = 0xa3ee38, *count = &Mem_FreeCount, *free_blocks = count + 1;
+    if (!(Mem_LockFlags & 1)) {
+        Mem_LockFlags |= 1;
+        CALL(Lockable_Construct, lock);
+        CALL(Exit_Register, AT_Mem_DestroyLock);
     }
-    if (!GAME_VAR(uint8_t, 0xa52e60)) {
-        CALL(CriticalSection_Enter, lock);
-        if (!GAME_VAR(uint8_t, 0xa52e60)) {
+    if (!Mem_PoolReady) {
+        CALL(Lockable_Enter, lock);
+        if (!Mem_PoolReady) {
             *count = 4096;
             for (int i = 0; i < 4096; i++) free_blocks[i] = i;
-            GAME_VAR(uint32_t, 0xa52e5c) = blocks;
-            GAME_VAR(uint8_t, 0xa52e60) = 1;
-            GAME_VAR(uint32_t, 0xa52e64) = lock;
-            CALL(sub_5c387c, 0x54a1c0);
+            Mem_Pool = blocks;
+            Mem_PoolReady = 1;
+            Mem_LockPointer = lock;
+            CALL(Exit_Register, AT_Mem_DropLockPointer);
         }
-        CALL(CriticalSection_Leave, lock);
+        CALL(Lockable_Leave, lock);
     }
 
-    CALL(CriticalSection_Enter, lock);
+    CALL(Lockable_Enter, lock);
     if (*count && size <= 16) {
         uint32_t block = free_blocks[*count - 1];
         --*count;
-        CALL(CriticalSection_Leave, lock);
+        CALL(Lockable_Leave, lock);
         return blocks + block * 16;
     }
-    CALL(CriticalSection_Leave, lock);
-    return CALL(malloc_5c5b32, size);
+    CALL(Lockable_Leave, lock);
+    return CALL(Crt_Malloc, size);
 }

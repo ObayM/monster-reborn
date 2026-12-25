@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Clears three fields, then forwards an argument to a virtual method on the object at offset 0x0c. */
-GAME_FN(0x48fed0, THISCALL, uint32_t, sub_48fed0, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x48fed0, THISCALL, uint32_t, StreamBuffer_Rewind, (uint8_t *self, uint32_t arg)) {
     uint32_t obj;
 
     *(uint32_t *)(self + 0x10) = 0;

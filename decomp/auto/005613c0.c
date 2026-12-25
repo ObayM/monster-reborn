@@ -35,13 +35,13 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, TextImage_Draw4x, (uint8_t *self)) {
         src = (char *)ADDR(String_Empty);
 
     a.alloc = ORIG_STACK(uint8_t, 0xb);
-    CALL(RefString_Release, &a, 0);
+    CALL(String_Tidy, &a, 0);
 
     len = 0;
     while (src[len] != '\0')
         len++;
 
-    ok = CALL(StrBuf_Reserve, &a, len, 1);
+    ok = CALL(String_Reserve, &a, len, 1);
     if ((ok & 0xff) != 0) {
         char *dst = a.ptr;
         uint32_t i;
@@ -63,12 +63,12 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, TextImage_Draw4x, (uint8_t *self)) {
 
     if (!skip) {
         r = CALL(String_Prepend, &b, 0x40, &a);
-        CALL(Str_Assign_544e00, self + 0xc, r);
+        CALL(Font_SetFace, self + 0xc, r);
         StrObj_Release_5613c0(b.ptr);
     }
 
     res = CALL(TextImage_DrawDown4x, self);
-    CALL(Str_Assign_544e00, self + 0xc, &a);
+    CALL(Font_SetFace, self + 0xc, &a);
     StrObj_Release_5613c0(a.ptr);
     return res;
 }

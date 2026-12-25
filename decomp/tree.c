@@ -8,7 +8,7 @@ enum { RED, BLACK };
 #define COLOR(n) FIELD(uint32_t, n, color)
 #define INLINE static inline __attribute__((always_inline))
 #define LOCK uint32_t lock; CALL(CritSec_Enter, &lock)
-#define UNLOCK CALL_THIS(AT_sub_5c1ec9, &lock)
+#define UNLOCK CALL_THIS(AT_CritSec_Leave, &lock)
 
 INLINE struct node *first(struct node *n, struct node *const *nil) { LOCK; while (n->left != *nil) n = n->left; UNLOCK; return n; }
 INLINE struct node *last(struct node *n, struct node *const *nil) { LOCK; while (n->right != *nil) n = n->right; UNLOCK; return n; }

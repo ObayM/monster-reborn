@@ -9,10 +9,10 @@ static uint32_t BlendPixel_4f6ed0(uint32_t x, uint32_t c)
 }
 
 /* blends a color into the clamped region of a surface's pixel buffer */
-GAME_FN(0x4f6ed0, CDECLCALL, int32_t, sub_4f6ed0, (uint32_t unused, uint8_t *surf, uint32_t color, int32_t *inRect))
+GAME_FN(0x4f6ed0, CDECLCALL, int32_t, Surface_LightenRect32, (uint32_t unused, uint8_t *surf, uint32_t color, int32_t *inRect))
 {
     int32_t rect[4];
-    uint32_t ret = CALL(Rect_Clamp, surf, rect, inRect);
+    uint32_t ret = CALL(Canvas_ClipRect, surf, rect, inRect);
     int32_t *r = (int32_t *)ret;
 
     int32_t x0 = r[0];

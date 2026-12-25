@@ -1,11 +1,9 @@
 #include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x583340, CDECLCALL, uint32_t, CanUse_DealOfPhantom, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
-    int32_t iVar1;
-
-    if (param_3 != 0) {
+/* Needs a monster in a graveyard */
+GAME_FN(0x583340, CDECLCALL, uint32_t, CanUse_DealOfPhantom, (Effect *effect, uint32_t target, int32_t part)) {
+    if (part != 0)
         return 0;
-    }
-    iVar1 = (int32_t)CALL(Grave_CountMonsters, FIELD(uint8_t, param_1, 2) & 1);
-    return (uint32_t)(0 < iVar1);
+    return (int32_t)CALL(Grave_CountMonsters, effect->player) > 0;
 }

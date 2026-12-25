@@ -11,8 +11,8 @@ static void Release_44aa00_helper(uint8_t *p) {
     }
 }
 
-/* runs a check/step on a by-value 16-byte argument; returns 0 on success or 0xb on failure, and releases the argument's refcounted pointer */
-GAME_FN(0x44aa00, THISCALL, uint32_t, sub_44aa00, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+/* Loads and checks my deck, makes a starter deck if it can't be read. */
+GAME_FN(0x44aa00, THISCALL, uint32_t, DeckStore_LoadMyDeck, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint32_t src[4];
     uint32_t copy[4];
     uint32_t t[4];
@@ -21,8 +21,8 @@ GAME_FN(0x44aa00, THISCALL, uint32_t, sub_44aa00, (void *self, uint32_t a1, uint
 
     src[0] = a1; src[1] = a2; src[2] = a3; src[3] = a4;
 
-    CALL(Str_CopyCtor, copy, src);
-    r = CALL(sub_44a920, self, 0, copy[0], copy[1], copy[2], copy[3], 0);
+    CALL(String_CopyConstruct, copy, src);
+    r = CALL(DeckStore_LoadDeck, self, 0, copy[0], copy[1], copy[2], copy[3], 0);
 
     if (r == 0) {
         uint16_t w = Deck_MainCount;
@@ -36,7 +36,7 @@ GAME_FN(0x44aa00, THISCALL, uint32_t, sub_44aa00, (void *self, uint32_t a1, uint
         t[0] = src[0] & 0xff;
         t[1] = 0; t[2] = 0; t[3] = 0;
         CALL(String_AssignSub, t, src, 0, String_NoPosition);
-        CALL(ParseCtx_Run, self, 0, t[0], t[1], t[2], t[3]);
+        CALL(DeckStore_SaveDeck, self, 0, t[0], t[1], t[2], t[3]);
     }
 
     Release_44aa00_helper((uint8_t *)src[1]);

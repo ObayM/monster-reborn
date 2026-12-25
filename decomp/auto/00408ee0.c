@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame state step: builds packed words from globals, updates a table entry and calls the writer */
-GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
+GAME_FN(0x408ee0, CDECLCALL, void, Command_MoveCard, (void)) {
     uint32_t w = Event_Arg1;
     uint32_t l18 = (w >> 1) & 0x7f;
     uint32_t ebx = w & 1;
@@ -15,7 +15,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
     uint32_t state = Command_State & 0x7f;
 
     if (state == 0) {
-        if ((uint8_t)CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
+        if ((uint8_t)CALL(CardViews_AnyMoving, Duel_CardViews) != 0)
             return;
         if ((l1c & 0xff) == ebx && ((l1c >> 8) & 0xff) == l18) {
             uint32_t *p = (uint32_t *)CALL(Card_At, ebx, l18, l10);
@@ -93,7 +93,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
     } else {
         if (state != 1)
             return;
-        if ((uint8_t)CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
+        if ((uint8_t)CALL(CardViews_AnyMoving, Duel_CardViews) != 0)
             return;
     }
     Command_State &= 0xffffbfff;

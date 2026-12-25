@@ -8,7 +8,7 @@ typedef struct Obj547780 {
 } Obj547780;
 _Static_assert(offsetof(Obj547780, f4) == 4 && offsetof(Obj547780, data) == 8, "Obj547780");
 
-GAME_FN(0x547780, THISCALL, Obj547780 *, Obj_Init_547780, (Obj547780 *self)) {
+GAME_FN(0x547780, THISCALL, Obj547780 *, PadDevice_Construct, (Obj547780 *self)) {
     int i;
     self->vtbl = (void *)STR(0x5dc8ec, "$<\\");
     self->f4 = 0;

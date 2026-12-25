@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-GAME_FN(0x4149f0, CDECLCALL, uint32_t, sub_4149f0, (void)) {
+GAME_FN(0x4149f0, CDECLCALL, uint32_t, BustUpSummon_StaticInit, (void)) {
     uint8_t *flag = &StaticInit_Guard;
     if ((*flag & 1) == 0) {
         *flag |= 1;
     }
-    return CALL(sub_5c387c, 0x4481f0);
+    return CALL(Exit_Register, AT_Static_DoNothing);
 }

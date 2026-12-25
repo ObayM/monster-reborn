@@ -13,7 +13,7 @@ _Static_assert(offsetof(RefNode, vtbl) == 0x00 &&
                offsetof(RefNode, prev) == 0x0c, "RefNode");
 
 /* initializes a node and links it into a circular doubly linked list if the target has a next node */
-GAME_FN(0x55d3d0, THISCALL, RefNode *, RefNode_Link, (RefNode *self, RefNode *other)) {
+GAME_FN(0x55d3d0, THISCALL, RefNode *, SceneRef_Copy, (RefNode *self, RefNode *other)) {
     self->vtbl = (uint32_t *)STR(0x5da678, "@'A");
 
     if (other->next != NULL) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates an indexed entry and forwards adjusted time data through embedded objects */
-GAME_FN(0x4752e0, THISCALL, uint32_t, sub_4752e0, (uint8_t *self, uint8_t *arg1)) {
+GAME_FN(0x4752e0, THISCALL, uint32_t, WarningWindow_DrawContents, (uint8_t *self, uint8_t *arg1)) {
     uint32_t idx;
     uint32_t arr[4];
     uint8_t *a;

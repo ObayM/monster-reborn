@@ -31,8 +31,8 @@ static void line_down(uint8_t *self)
 
 static void show_chosen(uint8_t *self)
 {
-    CALL(sub_472060, self);
-    CALL(sub_4721b0, self, CHOSEN);
+    CALL(ListScreen_TakeChosenName, self);
+    CALL(ListScreen_PointAtRow, self, CHOSEN);
 }
 
 static void place_panel(uint8_t *self, uint8_t *panel)
@@ -47,35 +47,35 @@ static void go_to_panel(uint8_t *self, uint8_t *panel, int focus)
 {
     int w, h;
     FOCUS = focus;
-    uint32_t pic = CALL(sub_417f40, panel + 0x10, 0);
+    uint32_t pic = CALL(ImageList_Get, panel + 0x10, 0);
     PICTURE_SIZE(pic, &w, &h);
-    CALL(sub_47fcb0, Pointer_Object, FIELD(int, panel, 0xac) + w / 2, FIELD(int, panel, 0xb4) + h / 2);
+    CALL(PointerGlide_Start, Pointer_Object, FIELD(int, panel, 0xac) + w / 2, FIELD(int, panel, 0xb4) + h / 2);
     self[0x2bc] = 0;
 }
 
 /* a frame of the screen with a list to scroll and two panels: keys, mouse, and what was chosen */
 GAME_FN(0x472560, THISCALL, void, ListScreen_Update, (uint8_t *self))
 {
-    CALL(ScreenState_Update, self);
-    CALL(sub_4618f0, self, &LEFT, &TOP);
+    CALL(ListScreen_UpdateAnswer, self);
+    CALL(Panel_GetPosition, self, &LEFT, &TOP);
     if (INT(0xfb8) || INT(0xfc8) || INT(0xfd8)) return;
     guest_shift(-4);   /* ebp is only saved from here on */
     CALL_THIS(VIRTUAL(LIST, 4), LIST, LEFT + 0x115, TOP + 0x49);
-    CALL(sub_4714e0, self);
+    CALL(ListScreen_HandleWheel, self);
     place_panel(self, PANEL_A);
     place_panel(self, PANEL_B);
     CALL_THIS(VIRTUAL(PANEL_A, 8), PANEL_A);
     CALL_THIS(VIRTUAL(PANEL_B, 8), PANEL_B);
-    int under_mouse = CALL(sub_471160, self);
-    uint32_t pad = CALL(Array_Get, KEYS, 0);
+    int under_mouse = CALL(ListScreen_HitTest, self);
+    uint32_t pad = CALL(KeyBindings_GetDevice, KEYS, 0);
     if ((uint8_t)CALL_THIS(VIRTUAL(pad, 0xc), pad, 0xf)) {
         if (HELD(0x15)) { if (!FOCUS--) FOCUS = 3; }
         else FOCUS = (FOCUS + 1) % 4;
-        CALL(sub_472260, self, FOCUS, 1);
-        if (!FOCUS) CALL(sub_4721b0, self, CHOSEN);
+        CALL(ListScreen_SetFocus, self, FOCUS, 1);
+        if (!FOCUS) CALL(ListScreen_PointAtRow, self, CHOSEN);
     }
-    if ((uint8_t)CALL_THIS(VIRTUAL(INT(0x9c), 0x2c), INT(0x9c))) CALL(sub_472260, self, under_mouse, 0);
-    CALL(sub_44e900, self + 0x2a8);
+    if ((uint8_t)CALL_THIS(VIRTUAL(INT(0x9c), 0x2c), INT(0x9c))) CALL(ListScreen_SetFocus, self, under_mouse, 0);
+    CALL(TextInput_HandleKeys, self + 0x2a8);
     if (under_mouse >= 0 && under_mouse <= 1) self[0xb8] = 0;
     if (!(uint8_t)CALL_THIS(VIRTUAL(self, 4), self)) {
         switch (FOCUS) {
@@ -87,8 +87,8 @@ GAME_FN(0x472560, THISCALL, void, ListScreen_Update, (uint8_t *self))
             if (repeats(self, 3)) { for (int i = 0; i < 6; i++) line_up(self); show_chosen(self); }
             break;
         case 1:
-            if (PRESSED(4)) CALL(sub_461610, self);
-            if (PRESSED(3)) CALL(sub_461780, self);
+            if (PRESSED(4)) CALL(Panel_PointAtNextButton, self);
+            if (PRESSED(3)) CALL(Panel_PointAtPrevButton, self);
             break;
         case 2: if (PRESSED(4) || PRESSED(3)) go_to_panel(self, PANEL_B, 3); break;
         case 3: if (PRESSED(4) || PRESSED(3)) go_to_panel(self, PANEL_A, 2);
@@ -104,10 +104,10 @@ GAME_FN(0x472560, THISCALL, void, ListScreen_Update, (uint8_t *self))
             if (!self[0xc8] && !(uint8_t)CALL_THIS(VIRTUAL(self, 4), self)) {
                 INT(0xc0) = 0;
                 INT(0xc4) = 5;
-                CALL(sub_47fcb0, Pointer_Object, INT(0xb0), INT(0xb4));
+                CALL(PointerGlide_Start, Pointer_Object, INT(0xb0), INT(0xb4));
             }
             CALL(Sound_Play, 0x10000002, 0);
         }
     }
-    CALL(sub_461ab0, self);
+    CALL(Panel_Update, self);
 }

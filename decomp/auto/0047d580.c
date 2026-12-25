@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a temporary shared-ref on the frame and updates a grid cell based on adjusted coordinates */
-GAME_FN(0x47d580, THISCALL, uint32_t, sub_47d580, (uint8_t *self)) {
+GAME_FN(0x47d580, THISCALL, uint32_t, AlbumScrollBar_HandleMouse, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t vt, retp, obj, objvt;
     uint32_t nextp, prevp, obj2, obj2vt;
@@ -17,7 +17,7 @@ GAME_FN(0x47d580, THISCALL, uint32_t, sub_47d580, (uint8_t *self)) {
     objvt = FIELD(uint32_t, (void *)obj, 0x00);
     CALL_THIS(FIELD(uint32_t, (void *)objvt, 0x04), (void *)obj, frame + 0x0c, frame + 0x08);
 
-    FIELD(uint32_t, frame, 0x18) = 0x5daa58;
+    FIELD(uint32_t, frame, 0x18) = ADDR(SharedRef_MouseVtable);
 
     nextp = FIELD(uint32_t, frame, 0x20);
     if (nextp != 0) {
@@ -99,7 +99,7 @@ GAME_FN(0x47d580, THISCALL, uint32_t, sub_47d580, (uint8_t *self)) {
     res = CALL_THIS(FIELD(uint32_t, (void *)cell_vt, 0x6c), (void *)cell, a_arg, shifted);
 
     if (res != 0) {
-        return CALL(HitTest_SetRegion, self);
+        return CALL(ScrollBar_SetHitRegion, self);
     }
     return 0;
 }

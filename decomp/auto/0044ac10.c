@@ -14,7 +14,7 @@ _Static_assert(offsetof(PathStr, len) == 8, "PathStr");
 _Static_assert(offsetof(PathStr, cap) == 0xc, "PathStr");
 _Static_assert(sizeof(PathStr) == 0x10, "PathStr");
 
-GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr *src)) {
+GAME_FN(0x44ac10, THISCALL, int32_t, DeckStore_OpenTrunk, (uint8_t *self, PathStr *src)) {
     PathStr local;
     const char *suffix = (const char *)STR(0x5ebb3c, "/trunk.ydt"); /* "/trunk.ydt" */
     uint32_t i;
@@ -31,22 +31,22 @@ GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr 
     while (suffix[suflen] != '\0') suflen++;
 
     if ((uint32_t)(String_NoPosition - (uint32_t)local.len) <= suflen) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     if (suflen != 0) {
         uint32_t newlen = (uint32_t)local.len + suflen;
-        if ((uint8_t)CALL(StrBuf_Reserve, &local, newlen, 0) != 0) {
+        if ((uint8_t)CALL(String_Reserve, &local, newlen, 0) != 0) {
             char *dst = local.data + local.len;
             for (i = 0; i < suflen; i++) dst[i] = suffix[i];
-            CALL(sub_402960, &local, newlen);
+            CALL(String_SetLength, &local, newlen);
         }
     }
 
-    handle = (int32_t)CALL(sub_483460, (void *)GAME_VAR(uint32_t, 0x5f33fc), &local);
+    handle = (int32_t)CALL(SaveFile_LoadFrom, (void *)SaveFile_Instance, &local);
     if (handle == 0) {
         CALL(String_AssignSub, self + 0x78, src, 0, String_NoPosition);
-        CALL_FAST(AT_sub_44ab40, (void *)GAME_VAR(uint32_t, 0x5f3248), 0, &local);
+        CALL_FAST(AT_DeckStore_LoadTrunkDeck, (void *)DeckStore_Instance, 0, &local);
     }
 
     if (local.data != (char *)0) {

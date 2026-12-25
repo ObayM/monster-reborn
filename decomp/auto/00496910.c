@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks whether two coordinates fall inside the bounds reported by the object's virtual method */
-GAME_FN(0x496910, THISCALL, uint32_t, PointInRect_496910, (void *self, int32_t a, int32_t b)) {
+/* 0xff if the point is inside its size. */
+GAME_FN(0x496910, THISCALL, uint32_t, Drawable_ContainsPoint, (void *self, int32_t a, int32_t b)) {
     uint8_t *slot0 = (uint8_t *)guest_frame() + 0x0; /* [esp] after prologue: first out param */
     uint8_t *slot1 = (uint8_t *)guest_frame() + 0x4; /* [esp+4]: second out param */
     uint32_t vtbl = *(uint32_t *)self;

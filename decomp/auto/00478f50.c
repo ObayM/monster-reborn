@@ -37,7 +37,7 @@ static void Elem_AssignInline(Elem *dst, Elem *src) {
 }
 
 /* inserts count copies of value at pos into a vector of 16-byte reference nodes */
-GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
+GAME_FN(0x478f50, THISCALL, void, Vector_InsertTileRefs,
         (Container *self, Elem *pos, uint32_t count, Elem *value))
 {
     Elem *finish = self->finish;
@@ -53,7 +53,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
 
             if (pos != finish) {
                 do {
-                    CALL(ListNode_CopyLink, dst, src);
+                    CALL(SharedRef_CopyTile, dst, src);
                     src += 1;
                     dst += 1;
                 } while (src != finish);
@@ -67,7 +67,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
 
             if (remaining != 0) {
                 do {
-                    CALL(ListNode_CopyLink, p, val);
+                    CALL(SharedRef_CopyTile, p, val);
                     p += 1;
                     remaining--;
                 } while (remaining != 0);
@@ -95,7 +95,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
 
             if (copySrc != finish) {
                 do {
-                    CALL(ListNode_CopyLink, copyDst, copySrc);
+                    CALL(SharedRef_CopyTile, copyDst, copySrc);
                     copySrc += 1;
                     copyDst += 1;
                 } while (copySrc != finish);
@@ -152,7 +152,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
         Elem *dst = newBuf;
         Elem *src = self->begin;
         while (src != pos) {
-            CALL(ListNode_CopyLink, dst, src);
+            CALL(SharedRef_CopyTile, dst, src);
             src += 1;
             dst += 1;
         }
@@ -161,7 +161,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
             Elem *fill = dst;
             uint32_t n = count;
             do {
-                CALL(ListNode_CopyLink, fill, value);
+                CALL(SharedRef_CopyTile, fill, value);
                 fill += 1;
                 n--;
             } while (n != 0);
@@ -175,7 +175,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
         if (tailSrc != oldFinish) {
             Elem *write = tailDest;
             do {
-                CALL(ListNode_CopyLink, write, tailSrc);
+                CALL(SharedRef_CopyTile, write, tailSrc);
                 tailSrc += 1;
                 write += 1;
             } while (tailSrc != oldFinish);

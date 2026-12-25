@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* blends two RGBA-like byte tuples in place using the 256x256 scaling table */
-GAME_FN(0x4e5e40, THISCALL, uint8_t *, Color_Blend_4e5e40, (uint8_t *self, uint8_t *other)) {
-    const uint8_t *table = (const uint8_t *)0xa2ee04;
+GAME_FN(0x4e5e40, THISCALL, uint8_t *, Pixel32_Composite, (uint8_t *self, uint8_t *other)) {
+    const uint8_t *table = (const uint8_t *)ADDR(Pixel_MulTable);
 
     uint32_t self3 = self[3];
     uint32_t other3 = other[3];

@@ -17,7 +17,7 @@ GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find, (uint8_t *self, const char *s
         count = (len - pos) + (1 - n);
         p = (const char *)(FIELD(uint32_t, self, 4) + pos);
         for (;;) {
-            found = (const char *)CALL(memchr_5c3d10, p, (int32_t)(int8_t)*s, count);
+            found = (const char *)CALL(Mem_FindByte, p, (int32_t)(int8_t)*s, count);
             if (found == NULL) {
                 break;
             }

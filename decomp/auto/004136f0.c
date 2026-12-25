@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style iterator decrement (--it) on a node pointer stored at *self */
-GAME_FN(0x4136f0, THISCALL, uint32_t, MapIter_Decrement_4136f0, (uint32_t *self)) {
+GAME_FN(0x4136f0, THISCALL, uint32_t, DwordMap_Prev, (uint32_t *self)) {
     uint32_t lockA[2];
     uint32_t lockB[2];
     uint32_t *node;
@@ -12,7 +12,7 @@ GAME_FN(0x4136f0, THISCALL, uint32_t, MapIter_Decrement_4136f0, (uint32_t *self)
         *self = node[2];
     } else {
         uint32_t n = node[0];
-        if (n == GAME_VAR(uint32_t, 0x5f2fc0)) {
+        if (n == DwordMap_Nil) {
             uint32_t *p = (uint32_t *)node[1];
             if (*self == p[0]) {
                 do {
@@ -26,15 +26,15 @@ GAME_FN(0x4136f0, THISCALL, uint32_t, MapIter_Decrement_4136f0, (uint32_t *self)
             uint32_t eax;
             CALL(CritSec_Enter, &lockB[0]);
             eax = ((uint32_t *)esi)[2];
-            if (eax != GAME_VAR(uint32_t, 0x5f2fc0)) {
+            if (eax != DwordMap_Nil) {
                 do {
                     esi = eax;
                     eax = ((uint32_t *)esi)[2];
-                } while (eax != GAME_VAR(uint32_t, 0x5f2fc0));
+                } while (eax != DwordMap_Nil);
             }
-            CALL_THIS(AT_sub_5c1ec9, &lockB[0]);
+            CALL_THIS(AT_CritSec_Leave, &lockB[0]);
             *self = esi;
         }
     }
-    return CALL_THIS(AT_sub_5c1ec9, &lockA[0]);
+    return CALL_THIS(AT_CritSec_Leave, &lockA[0]);
 }

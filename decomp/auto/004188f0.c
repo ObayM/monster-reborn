@@ -1,34 +1,34 @@
 #include "../decomp.h"
 
 /* destructor: resets vtables, releases shared refcounted statics, destroys members and base */
-GAME_FN(0x4188f0, THISCALL, uint32_t, sub_4188f0, (uint32_t *self)) {
+GAME_FN(0x4188f0, THISCALL, uint32_t, CardView_Destruct, (uint32_t *self)) {
     uint32_t p;
     uint32_t *obj;
 
-    self[0] = 0x5da868;
-    GAME_VAR(int32_t, 0x5f2fd0) = GAME_VAR(int32_t, 0x5f2fd0) - 1;
-    if (GAME_VAR(int32_t, 0x5f2fd0) == 0) {
-        p = GAME_VAR(uint32_t, 0x5f2fd4);
+    self[0] = ADDR(CardView_Vtable);
+    GAME_VAR(int32_t, ADDR(CardView_Refs)) = GAME_VAR(int32_t, ADDR(CardView_Refs)) - 1;
+    if (GAME_VAR(int32_t, ADDR(CardView_Refs)) == 0) {
+        p = CardView_BackPictures;
         if (p != 0) {
-            CALL(Obj_Destroy_41eed0, p);
+            CALL(CardArt_Destruct, p);
             CALL(Mem_Free, p);
-            GAME_VAR(uint32_t, 0x5f2fd4) = 0;
+            CardView_BackPictures = 0;
         }
-        obj = GAME_VAR(uint32_t *, 0x5f2fd8);
+        obj = GAME_VAR(uint32_t *, ADDR(CardView_Icons));
         if (obj != 0) {
             CALL_THIS(((uint32_t *)*obj)[0x34 / 4], obj, 1);
-            GAME_VAR(uint32_t, 0x5f2fd8) = 0;
+            CardView_Icons = 0;
         }
     }
-    self[0xac / 4] = 0x5da720;
-    GAME_VAR(int32_t, 0x5f33e8) = GAME_VAR(int32_t, 0x5f33e8) - 1;
-    if (GAME_VAR(int32_t, 0x5f33e8) == 0) {
-        obj = GAME_VAR(uint32_t *, 0x5f33ec);
+    self[0xac / 4] = ADDR(NumberFont_Vtable);
+    GAME_VAR(int32_t, ADDR(NumberFont_Users)) = GAME_VAR(int32_t, ADDR(NumberFont_Users)) - 1;
+    if (GAME_VAR(int32_t, ADDR(NumberFont_Users)) == 0) {
+        obj = GAME_VAR(uint32_t *, ADDR(NumberFont_Pictures));
         if (obj != 0) {
             CALL_THIS(((uint32_t *)*obj)[0x34 / 4], obj, 1);
-            GAME_VAR(uint32_t, 0x5f33ec) = 0;
+            NumberFont_Pictures = 0;
         }
     }
-    CALL(Obj_Destroy_41eed0, (uint8_t *)self + 0x54);
-    return CALL(sub_45cfe0, self);
+    CALL(CardArt_Destruct, (uint8_t *)self + 0x54);
+    return CALL(ScreenObject_Destruct, self);
 }

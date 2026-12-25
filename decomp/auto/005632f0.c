@@ -7,7 +7,7 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x0) = STR(0x5dcdb4, "$<\\");
 
     p = self + 0x3b4;
-    FIELD(uint32_t, p, 0x0) = 0x5db470;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_TextPictureVtable);
     next = FIELD(uint32_t, p, 0x8);
     if (next != 0) {
         if (next == (uint32_t)(uintptr_t)p) {
@@ -27,16 +27,16 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         FIELD(uint32_t, p, 0x8) = 0;
     }
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = 0x5da448;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
 
     p = self + 0x3a0;
-    FIELD(uint32_t, p, 0x0) = 0x5db478;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_StringListVtable);
     next = FIELD(uint32_t, p, 0x8);
     if (next != 0) {
         if (next == (uint32_t)(uintptr_t)p) {
             obj = FIELD(uint32_t, p, 0x4);
             if (obj != 0) {
-                CALL(StringArray_Destroy, (uint8_t *)(uintptr_t)obj, 1);
+                CALL(StringList_Delete, (uint8_t *)(uintptr_t)obj, 1);
             }
         } else {
             prev = FIELD(uint32_t, p, 0xc);
@@ -49,14 +49,14 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         FIELD(uint32_t, p, 0x8) = 0;
     }
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = 0x5da448;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
 
     p = self + 0x38c;
-    FIELD(uint32_t, p, 0x0) = 0x5db480;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_TextObjectVtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0x0) = 0x5da448;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
 
-    CALL(RefString_Release, self + 0x364, 1);
+    CALL(String_Tidy, self + 0x364, 1);
 
     {
         uint32_t v = FIELD(uint32_t, self, 0x358);
@@ -73,13 +73,13 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x208) = 0;
     }
 
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0xfc), 0x10, 0x10, AT_Buffer_Free_45b9f0);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0xfc), 0x10, 0x10, AT_Vector_Free);
 
     {
         uint8_t *it = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xf0);
         uint8_t *end = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xf4);
         while (it != end) {
-            CALL(sub_494810, it);
+            CALL(ThreadTable_FreeSlot, it);
             it += 8;
         }
         {
@@ -91,6 +91,6 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         }
     }
 
-    CALL(TextState_Destroy, self + 0x7c);
-    return CALL(TextState_Destroy, self + 0xc);
+    CALL(TextStyle_Destroy, self + 0x7c);
+    return CALL(TextStyle_Destroy, self + 0xc);
 }

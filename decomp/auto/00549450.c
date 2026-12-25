@@ -9,7 +9,7 @@ struct ListNode_549450 {
 };
 _Static_assert(offsetof(ListNode_549450, item) == 8, "ListNode_549450");
 
-GAME_FN(0x549450, THISCALL, void, List_NotifyActive, (void *self, uint32_t arg)) {
+GAME_FN(0x549450, THISCALL, void, HookList_Draw, (void *self, uint32_t arg)) {
     ListNode_549450 *head = FIELD(ListNode_549450 *, self, 4);
     ListNode_549450 *n = head->next;
     if (n != head) {

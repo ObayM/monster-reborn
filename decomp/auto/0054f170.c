@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Draws a source object to a destination object, either directly or in randomized 4x2 blocks. */
-GAME_FN(0x54f170, CDECLCALL, uint32_t, sub_54f170,
+GAME_FN(0x54f170, CDECLCALL, uint32_t, Wipe_SpecksFromTop,
         (uint32_t arg1, uint32_t arg2, int32_t arg3, int32_t arg4,
          int32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8))
 {
@@ -47,7 +47,7 @@ GAME_FN(0x54f170, CDECLCALL, uint32_t, sub_54f170,
 
     for (int32_t y = 0; y < height; y = (int32_t)((uint32_t)y + 2u)) {
         for (int32_t x = 0; x < width; x = (int32_t)((uint32_t)x + 4u)) {
-            uint32_t r = CALL(rand_5c3c02);
+            uint32_t r = CALL(Rand_Next);
             int32_t rlow = (int32_t)(r & 0xffu);
             int32_t numerator = (int32_t)(((uint32_t)height - (uint32_t)y - 1u) << 8);
             int32_t threshold = (int32_t)((uint32_t)(numerator / height) +

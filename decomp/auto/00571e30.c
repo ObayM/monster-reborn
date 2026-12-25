@@ -5,7 +5,7 @@ GAME_FN(0x571e30, CDECLCALL, uint32_t, Command_Draw, (void))
     uint32_t player = PLAYER, step = STEP, state;
     if (step == 0) {
         NEXT_STEP();
-        if (!(uint8_t)GAME_VAR(uint8_t, ADDR(Player_DeckCount) + player * SIDE)) { GAME_VAR(uint8_t, 0xa55d6d + player * SIDE) |= 1; END_COMMAND(); }
+        if (!(uint8_t)GAME_VAR(uint8_t, ADDR(Player_DeckCount) + player * SIDE)) { GAME_VAR(uint8_t, ADDR(Player_Endings) + player * SIDE) |= 1; END_COMMAND(); }
         return player * SIDE;
     }
     if (step == 1) {

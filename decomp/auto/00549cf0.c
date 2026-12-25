@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* assigns a value from FUN_0054a1d0(arg) into this->[4], releasing the old one with FUN_0054a2d0 if flagged */
-GAME_FN(0x549cf0, THISCALL, void, sub_549cf0, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x549cf0, THISCALL, void, ByteArray_Alloc, (uint8_t *self, uint32_t arg)) {
     uint8_t local_c[12];
     uint32_t v = CALL(Mem_Alloc, arg);
     int own = 1;

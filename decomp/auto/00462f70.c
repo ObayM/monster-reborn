@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns the slot at index [this+0xd8] and decrements the index, wrapping to 8 after 0; NULL if full */
-GAME_FN(0x462f70, THISCALL, uint32_t, sub_462f70, (uint8_t *self)) {
+GAME_FN(0x462f70, THISCALL, uint32_t, UndoRing_StepBack, (uint8_t *self)) {
     uint32_t idx = FIELD(uint32_t, self, 0xd8);
     if (FIELD(uint32_t, self, 0xe0) == idx) {
         return 0;

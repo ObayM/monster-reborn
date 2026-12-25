@@ -2,7 +2,7 @@
 
 /* builds a shared reference to a newly created object, appends it to a list,
    then checks list entries until one of their virtual checks returns true */
-GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
+GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
     uint8_t *F = (uint8_t *)guest_frame();
     uint8_t *color = F + 8;
     uint8_t *ref = F + 0x0c;
@@ -26,16 +26,16 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
         uint32_t res;
         uint32_t alloc = CALL(Mem_Alloc, 0x134);
         if (alloc != 0) {
-            res = CALL(sub_4571d0, alloc, (uint32_t)color, flag_a4, flag_a2, 1u);
+            res = CALL(CoinEffect_Construct, alloc, (uint32_t)color, flag_a4, flag_a2, 1u);
         } else {
             res = 0;
         }
 
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t vec = base + 0x1328;
 
         *(uint32_t *)(ref + 4) = 0;
-        *(uint32_t *)(ref + 0) = 0x5da438;
+        *(uint32_t *)(ref + 0) = ADDR(SharedRef_EffectVtable);
         *(uint32_t *)(ref + 0xc) = 0;
         *(uint32_t *)(ref + 0x8) = 0;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)ref);
@@ -47,13 +47,13 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(vec + 8);
-        CALL(Vec16_Insert_40c3e0, vec, pos, (uint32_t)ref);
+        CALL(Vector_InsertEffectRef, vec, pos, (uint32_t)ref);
 
-        *(uint32_t *)(ref + 0) = 0x5da438;
+        *(uint32_t *)(ref + 0) = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, (uint32_t)ref);
     }
 
-    uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
+    uint32_t base2 = DuelField_Instance;
     uint32_t cur = *(uint32_t *)(base2 + 0x132c);
     if (cur != *(uint32_t *)(base2 + 0x1330)) {
         do {

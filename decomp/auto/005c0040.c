@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* registers a callback after setting a one-time initialization flag */
-GAME_FN(0x5c0040, CDECLCALL, uint32_t, sub_5c0040, (void)) {
+GAME_FN(0x5c0040, CDECLCALL, uint32_t, Audio_StaticInit2, (void)) {
     uint8_t cl = StaticInit_Guard;
     uint8_t al = 1;
 
@@ -10,5 +10,5 @@ GAME_FN(0x5c0040, CDECLCALL, uint32_t, sub_5c0040, (void)) {
         StaticInit_Guard = cl;
     }
 
-    return CALL(sub_5c387c, 0x4481f0);
+    return CALL(Exit_Register, AT_Static_DoNothing);
 }

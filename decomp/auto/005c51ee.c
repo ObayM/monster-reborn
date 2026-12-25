@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT toupper-style: locale-aware uppercase conversion of a char (handles double-byte chars) */
-GAME_FN(0x5c51ee, CDECLCALL, uint32_t, Toupper_5c51ee, (uint32_t c)) {
+GAME_FN(0x5c51ee, CDECLCALL, uint32_t, Crt_ToUpperLocale, (uint32_t c)) {
     int32_t ch = (int32_t)c;
     uint32_t arg = c;
     uint32_t out;
@@ -11,24 +11,24 @@ GAME_FN(0x5c51ee, CDECLCALL, uint32_t, Toupper_5c51ee, (uint32_t c)) {
     uint8_t *ap = (uint8_t *)&arg;
     uint8_t lead;
 
-    if (GAME_VAR(int32_t, 0xa539dc) == 0) {
+    if (GAME_VAR(int32_t, ADDR(Locale_CtypeId)) == 0) {
         if (ch >= 0x61 && ch <= 0x7a)
             return (uint32_t)(ch - 0x20);
         return c;
     }
 
     if (ch < 0x100) {
-        if (GAME_VAR(int32_t, 0x5f11f4) > 1) {
+        if (Locale_MaxCharBytes > 1) {
             r = CALL(Char_GetTypeMask, ch, 2);
         } else {
-            ctype = GAME_VAR(uint8_t *, 0x5f0fe8);
+            ctype = GAME_VAR(uint8_t *, ADDR(Ctype_Table));
             r = (uint32_t)ctype[(int32_t)(ch * 2)] & 2;
         }
         if (r == 0)
             return (uint32_t)ch;
     }
 
-    ctype = GAME_VAR(uint8_t *, 0x5f0fe8);
+    ctype = GAME_VAR(uint8_t *, ADDR(Ctype_Table));
     lead = (uint8_t)(ch >> 8);
     if (ctype[(uint32_t)lead * 2 + 1] & 0x80) {
         ap[2] = 0;
@@ -41,7 +41,7 @@ GAME_FN(0x5c51ee, CDECLCALL, uint32_t, Toupper_5c51ee, (uint32_t c)) {
         len = 1;
     }
 
-    r = CALL(crtLCMapStringA_5c78e5, GAME_VAR(uint32_t, 0xa539dc), 0x200, &arg, len, &out, 3, 0, 1);
+    r = CALL(Crt_MapLocaleString, Locale_CtypeId, 0x200, &arg, len, &out, 3, 0, 1);
     if (r == 0)
         return (uint32_t)ch;
     if (r == 1)

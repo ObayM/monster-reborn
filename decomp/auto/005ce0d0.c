@@ -6,9 +6,9 @@ GAME_FN(0x5ce0d0, CDECLCALL, uint32_t, CRT_Commit, (uint32_t fd)) {
     uint32_t off;
     uint32_t esi;
 
-    if (fd >= GAME_VAR(uint32_t, 0xa586c0)) goto badfd;
+    if (fd >= Lowio_HandleCount) goto badfd;
 
-    chunk = (uint32_t *)(0xa585c0 + ((int32_t)fd >> 5) * 4);
+    chunk = (uint32_t *)(ADDR(Lowio_Blocks) + ((int32_t)fd >> 5) * 4);
     off = (fd & 0x1f) * 0x24;
     if ((*(uint8_t *)(*chunk + off + 4) & 1) == 0) goto badfd;
 
@@ -16,13 +16,13 @@ GAME_FN(0x5ce0d0, CDECLCALL, uint32_t, CRT_Commit, (uint32_t fd)) {
     if ((*(uint8_t *)(*chunk + off + 4) & 1) == 0) goto fail_locked;
 
     {
-        uint32_t h = CALL(osfhandle_5ce00d, fd);
+        uint32_t h = CALL(CRT_GetOsHandle, fd);
         if (WIN32(FlushFileBuffers, h) == 0)
             esi = WIN32(GetLastError);
         else
             esi = 0;
         if (esi != 0) {
-            uint32_t *p = (uint32_t *)CALL(sub_5c851c);
+            uint32_t *p = (uint32_t *)CALL(Crt_GetDosErrnoPtr);
             *p = esi;
             goto fail_locked;
         }
@@ -32,7 +32,7 @@ GAME_FN(0x5ce0d0, CDECLCALL, uint32_t, CRT_Commit, (uint32_t fd)) {
 
 fail_locked:
     {
-        uint32_t *p = (uint32_t *)CALL(sub_5c8513);
+        uint32_t *p = (uint32_t *)CALL(Crt_GetErrnoPtr);
         *p = 9;
     }
     esi = 0xffffffff;
@@ -41,7 +41,7 @@ fail_locked:
 
 badfd:
     {
-        uint32_t *p = (uint32_t *)CALL(sub_5c8513);
+        uint32_t *p = (uint32_t *)CALL(Crt_GetErrnoPtr);
         *p = 9;
     }
     return 0xffffffff;

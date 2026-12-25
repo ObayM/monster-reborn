@@ -12,7 +12,8 @@ struct Holder {
 _Static_assert(offsetof(Holder, data) == 8 && offsetof(Holder, field_0c) == 0xc &&
                offsetof(Holder, field_10) == 0x10, "Holder");
 
-GAME_FN(0x482db0, THISCALL, void, Holder_ReleaseData, (Holder *self)) {
+/* Frees the string kept after the first word. */
+GAME_FN(0x482db0, THISCALL, void, NamedEntry_Destruct, (Holder *self)) {
     uint8_t *p = self->data;
     if (p != NULL) {
         uint8_t *ref = p - 1;

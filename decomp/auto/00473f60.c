@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* destructor-like cleanup: tears down embedded array members, frees heap ranges */
-GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60, (uint8_t *self)) {
+GAME_FN(0x473f60, THISCALL, uint32_t, NoticeWindow_Destruct, (uint8_t *self)) {
     uint8_t *sub = self + 0x10;
 
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 1, 0x448080);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 1, AT_Button_Destruct);
 
     {
         uint8_t *p = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xe0);
@@ -35,20 +35,20 @@ GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x94) = 0;
     FIELD(uint32_t, self, 0x98) = 0;
 
-    FIELD(uint32_t, sub, 0) = 0x5da4b0;
+    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
 
     {
         uint32_t v74 = FIELD(uint32_t, self, 0x74);
         uint32_t v70 = FIELD(uint32_t, self, 0x70);
-        uint32_t moved = CALL(Range_MoveFlagPtr, v74, v74, v70);
-        CALL(Range_DestroyObjects, moved, FIELD(uint32_t, self, 0x74));
+        uint32_t moved = CALL(Vector8_MoveObjects, v74, v74, v70);
+        CALL(OwnVec_DestroyRange, moved, FIELD(uint32_t, self, 0x74));
         FIELD(uint32_t, self, 0x74) = moved;
 
         uint8_t *q = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x70);
         uint8_t *qend = (uint8_t *)(uintptr_t)moved;
         for (; q != qend; q += 8) {
-            CALL(Obj_ScalarDelete_40f0a0, q, 0);
+            CALL(OwnedPtr_Delete, q, 0);
         }
     }
     CALL(Mem_Free, FIELD(uint32_t, self, 0x70));
@@ -56,6 +56,6 @@ GAME_FN(0x473f60, THISCALL, uint32_t, sub_473f60, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x74) = 0;
     FIELD(uint32_t, self, 0x78) = 0;
 
-    CALL(sub_549630, sub);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, sub);
+    return CALL(ScreenObject_Destruct, self);
 }

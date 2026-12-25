@@ -6,17 +6,17 @@ GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub, (uint8_t *self, uint8_t 
     uint8_t *p, *src, *dst;
 
     if (FIELD(uint32_t, str, 8) < pos) {
-        CALL(Xran_5c1d02);
+        CALL(String_ThrowOutOfRange);
     }
     rem = FIELD(uint32_t, str, 8) - pos;
     if (rem < n) n = rem;
     if (String_NoPosition - FIELD(uint32_t, self, 8) <= n) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n == 0) return (uint32_t)self;
     newlen = FIELD(uint32_t, self, 8) + n;
     if (newlen > 0xfffffffd) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     p = FIELD(uint8_t *, self, 4);
     if (p == 0 || p[-1] == 0 || p[-1] == 0xff) {
@@ -27,15 +27,15 @@ GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub, (uint8_t *self, uint8_t 
             return (uint32_t)self;
         }
         if (FIELD(uint32_t, self, 0xc) < newlen) {
-            CALL(String_Copy, self, newlen);
+            CALL(String_Grow, self, newlen);
         }
     } else {
         if (newlen == 0) {
             p[-1] = (uint8_t)(p[-1] - 1);
-            CALL(RefString_Release, self, 0);
+            CALL(String_Tidy, self, 0);
             return (uint32_t)self;
         }
-        CALL(String_Copy, self, newlen);
+        CALL(String_Grow, self, newlen);
     }
     src = FIELD(uint8_t *, str, 4);
     if (src == 0) src = (uint8_t *)ADDR(String_Empty);

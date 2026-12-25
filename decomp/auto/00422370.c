@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* initializes a list node and links it into a circular list if the list is non-empty */
-GAME_FN(0x422370, CDECLCALL, void, List_InsertNode_422370, (uint32_t *node, uint32_t *list)) {
+GAME_FN(0x422370, CDECLCALL, void, SharedRef_CopyLanGame, (uint32_t *node, uint32_t *list)) {
     uint32_t next;
     if (node == NULL) {
         return;
     }
-    node[0] = 0x5dabd0;
+    node[0] = ADDR(SharedRef_LanGameVtable);
     next = list[2];
     if (next != NULL) {
         node[2] = (uint32_t)list;

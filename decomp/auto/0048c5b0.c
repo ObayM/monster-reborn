@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* lays out and renders the elements described by the object's state */
-GAME_FN(0x48c5b0, THISCALL, void, sub_48c5b0, (uint8_t *self, uint8_t *inObj))
+GAME_FN(0x48c5b0, THISCALL, void, Balloon_Draw, (uint8_t *self, uint8_t *inObj))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
 

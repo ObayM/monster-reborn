@@ -20,18 +20,18 @@ static void player_joined_443aa0(uint8_t *self, uint32_t player)
     uint32_t peer = FIELD(uint32_t, self, 4);
     if ((int)CALL_STD(VIRTUAL(peer, 0x54), peer, player, info, &size, 0) >= 0) {
         char name[0x100];
-        CALL(ValidateAndCall_401d40, name, info->name, 0x100);
+        CALL(String_WideToAnsiChecked, name, info->name, 0x100);
         int other = !(info->player_flags & 2);
         uint8_t *shown = self + 0x50 + other * 0x10;
         uint32_t length = __builtin_strlen(name);
-        if ((uint8_t)CALL(StrBuf_Reserve, shown, length, 1)) {
+        if ((uint8_t)CALL(String_Reserve, shown, length, 1)) {
             __builtin_memcpy(FIELD(char *, shown, 4), name, length);
             FIELD(uint32_t, shown, 8) = length;
             FIELD(char *, shown, 4)[length] = 0;
         }
         FIELD(uint32_t, self, 0x48 + other * 4) = player;
-        if (info->player_flags & 2) GAME_VAR(uint32_t, 0x5f3238) = player;
-        if (info->player_flags & 4) GAME_VAR(uint32_t, 0x5f323c) = player;
+        if (info->player_flags & 2) NetPeer_LocalId = player;
+        if (info->player_flags & 4) NetPeer_HostId = player;
     }
     if (info) CALL(Mem_Free, info);
 }
@@ -45,16 +45,16 @@ static void data_came_443aa0(uint8_t *self, const uint8_t *data)
     packet.size = size;
     __builtin_memcpy((void *)packet.data, data + 7, size);
 
-    CALL(CriticalSection_Enter, self + 0x24);
+    CALL(Lockable_Enter, self + 0x24);
     uint32_t *list = FIELD(uint32_t *, self, 0x1c), last = list[1];
     uint32_t *node = (uint32_t *)CALL(Mem_Alloc, 0x20);
     node[0] = list ? (uint32_t)list : (uint32_t)node;
     node[1] = last ? last : (uint32_t)node;
     list[1] = (uint32_t)node;
     *(uint32_t *)node[1] = (uint32_t)node;
-    CALL(sub_444400, node + 2, &packet);
+    CALL(Packet_Copy, node + 2, &packet);
     FIELD(uint32_t, self, 0x20)++;
-    CALL(CriticalSection_Leave, self + 0x24);
+    CALL(Lockable_Leave, self + 0x24);
 
     if (packet.next == &packet) {
         CALL(Mem_Free, packet.data);
@@ -65,7 +65,7 @@ static void data_came_443aa0(uint8_t *self, const uint8_t *data)
 }
 
 /* what DirectPlay calls when something happens in a network game */
-GAME_FN(0x443aa0, STDCALL, uint32_t, NetworkMessage_443aa0, (uint8_t *self, uint32_t context, uint32_t kind, uint8_t *message)) {
+GAME_FN(0x443aa0, STDCALL, uint32_t, NetPeer_HandleMessage, (uint8_t *self, uint32_t context, uint32_t kind, uint8_t *message)) {
     switch (kind) {
     case 0xffff0007:
         player_joined_443aa0(self, FIELD(uint32_t, message, 4));
@@ -75,16 +75,16 @@ GAME_FN(0x443aa0, STDCALL, uint32_t, NetworkMessage_443aa0, (uint8_t *self, uint
         WIN32(InterlockedDecrement, self + 0x44);
         break;
     case 0xffff000d:
-        GAME_VAR(uint32_t, 0x5f323c) = FIELD(uint32_t, message, 4);
+        NetPeer_HostId = FIELD(uint32_t, message, 4);
         break;
     case 0xffff0011:
         if (FIELD(uint32_t, message, 0x10) >= 1 && *FIELD(uint8_t *, message, 0xc) == 2)
             data_came_443aa0(self, FIELD(uint8_t *, message, 0xc));
         break;
     case 0xffff0016:
-        GAME_VAR(uint32_t, 0x5f3230) = 0x80158160;
+        NetPeer_Error = 0x80158160;
         break;
     }
     uint32_t next = FIELD(uint32_t, self, 0xc);
-    return next ? CALL(sub_401c00, next, context, kind, message) : 0;
+    return next ? CALL(Session_OnSearchMessage, next, context, kind, message) : 0;
 }

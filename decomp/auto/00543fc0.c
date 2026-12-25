@@ -10,7 +10,7 @@ struct StringArray {
 };
 _Static_assert(offsetof(StringArray, begin) == 4 && offsetof(StringArray, end) == 8 && offsetof(StringArray, cap) == 0xc, "StringArray");
 
-GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy, (StringArray *self, uint32_t flags)) {
+GAME_FN(0x543fc0, THISCALL, uint32_t, StringList_Delete, (StringArray *self, uint32_t flags)) {
     uint32_t p = self->begin;
     uint32_t end = self->end;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes a position (x, y) from the given index and writes it to out */
-GAME_FN(0x43aba0, THISCALL, int32_t *, sub_43aba0, (uint8_t *self, int32_t *out, int32_t index))
+GAME_FN(0x43aba0, THISCALL, int32_t *, DuelList_GetSlotPos, (uint8_t *self, int32_t *out, int32_t index))
 {
     uint32_t arr = FIELD(uint32_t, self, 0x48);
     uint8_t idx = FIELD(uint8_t, self, 0x1fc);

@@ -14,11 +14,11 @@ static void DStr_Append_40f300(DStr_40f300 *o, const char *s) {
     uint32_t n = 0;
     while (s[n] != 0) n++;
     if (String_NoPosition - o->len <= n) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n != 0) {
         uint32_t newlen = o->len + n;
-        if ((uint8_t)CALL(StrBuf_Reserve, o, newlen, 0) != 0) {
+        if ((uint8_t)CALL(String_Reserve, o, newlen, 0) != 0) {
             char *d = o->ptr + o->len;
             uint32_t i;
             for (i = 0; i < n; i++) d[i] = s[i];
@@ -29,7 +29,7 @@ static void DStr_Append_40f300(DStr_40f300 *o, const char *s) {
 }
 
 /* builds "Audio/" + language dir + separator + name into a temp string, assigns it to out, returns out */
-GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
+GAME_FN(0x40f300, CDECLCALL, char *, Audio_BuildPath, (char *out, int32_t idx)) {
     DStr_40f300 o;
     uint32_t i;
     uint32_t n = 0;
@@ -43,13 +43,13 @@ GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
     while (base[n] != 0) n++;
     CALL(String_AssignN, &o, base, n);
 
-    i = CALL(sub_40f2d0);
-    DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, 0x5eb604 + i * 4));
+    i = CALL(Edition_Get);
+    DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, ADDR(Edition_Names) + i * 4));
     DStr_Append_40f300(&o, (const char *)0x5eb634);
-    DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, 0x5ec68c + (uint32_t)idx * 4));
+    DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, ADDR(Language_Names) + (uint32_t)idx * 4));
 
     *out = o.c;
-    CALL(RefString_Release, out, 0);
+    CALL(String_Tidy, out, 0);
     CALL(String_AssignSub, out, &o, 0, String_NoPosition);
 
     if (o.ptr != 0) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blend a 16-bit pixel in *dst with *src using a lookup table selected by alpha (param & 0xf0) */
-GAME_FN(0x4d6030, THISCALL, void, Pixel16_Blend_4d6030, (uint16_t *dst, uint16_t *src, uint32_t alpha)) {
+GAME_FN(0x4d6030, THISCALL, void, Pixel565_Mix, (uint16_t *dst, uint16_t *src, uint32_t alpha)) {
     if (*dst != *src) {
         uint32_t a = (alpha & 0xf0) << 12;
         uint32_t d = *dst;

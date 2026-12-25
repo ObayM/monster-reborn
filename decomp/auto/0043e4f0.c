@@ -18,24 +18,24 @@ struct GameObj {
 };
 _Static_assert(offsetof(GameObj, ref) == 4, "GameObj");
 
-GAME_FN(0x43e4f0, THISCALL, void, GameObj_Destructor, (GameObj *self)) {
+GAME_FN(0x43e4f0, THISCALL, void, DialogButton_Destruct, (GameObj *self)) {
     SharedRef *r = &self->ref;
     int32_t count;
 
-    self->vtbl = (void **)0x5dacc4;
-    count = GAME_VAR(int32_t, 0x5f3028) - 1;
-    GAME_VAR(int32_t, 0x5f3028) = count;
+    self->vtbl = (void **)ADDR(DialogButton_Vtable);
+    count = GAME_VAR(int32_t, ADDR(DialogButton_PictureRefs)) - 1;
+    GAME_VAR(int32_t, ADDR(DialogButton_PictureRefs)) = count;
     if (count == 0) {
-        void *g = GAME_VAR(void *, 0x5f302c);
+        void *g = GAME_VAR(void *, ADDR(DialogButton_Pictures));
         if (g != NULL) {
             uint32_t *vt = *(uint32_t **)g;
             CALL_THIS(vt[0x34 / 4], g, 1);
-            GAME_VAR(void *, 0x5f302c) = NULL;
+            GAME_VAR(void *, ADDR(DialogButton_Pictures)) = NULL;
         }
     }
 
-    self->vtbl = (void **)0x5daa98;
-    r->vtbl = (void **)0x5daa58;
+    self->vtbl = (void **)ADDR(Control_Vtable);
+    r->vtbl = (void **)ADDR(SharedRef_MouseVtable);
 
     if (r->next != NULL) {
         if (r->next == r) {
@@ -54,5 +54,5 @@ GAME_FN(0x43e4f0, THISCALL, void, GameObj_Destructor, (GameObj *self)) {
         r->next = NULL;
     }
     r->obj = NULL;
-    r->vtbl = (void **)0x5da448;
+    r->vtbl = (void **)ADDR(SharedRef_BaseVtable);
 }

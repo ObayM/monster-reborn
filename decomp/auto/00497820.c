@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 /* constructor: sets vtables and zeroes fields */
-GAME_FN(0x497820, THISCALL, void *, Obj_Init_497820, (uint8_t *self)) {
-    FIELD(uint32_t, self, 0x1c) = 0x5dc690;
+GAME_FN(0x497820, THISCALL, void *, Canvas_Construct, (uint8_t *self)) {
+    FIELD(uint32_t, self, 0x1c) = ADDR(OwnedArray_RowsVtable);
     FIELD(uint32_t, self, 0x20) = 0;
     FIELD(uint8_t, self, 0x24) = 0;
     FIELD(uint8_t, self, 0x2c) = 0;
     FIELD(uint8_t, self, 0x48) = 0;
     FIELD(uint32_t, self, 0x30) = 0;
     FIELD(uint32_t, self, 0x4c) = 0;
-    FIELD(uint32_t, self, 0x00) = 0x5dc5a4;
+    FIELD(uint32_t, self, 0x00) = ADDR(Canvas_BaseVtable);
     FIELD(uint32_t, self, 0x04) = 0;
     FIELD(uint32_t, self, 0x08) = 0;
     FIELD(uint32_t, self, 0x5c) = 0;

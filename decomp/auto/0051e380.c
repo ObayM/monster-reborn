@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 /* transforms a 24-bit source colour through the object's palette tables and blends it into *dst */
-GAME_FN(0x51e380, THISCALL, uint32_t, sub_51e380, (uint8_t *self, uint32_t *dst, uint32_t *src)) {
+GAME_FN(0x51e380, THISCALL, uint32_t, Tinted24_AddKeyed, (uint8_t *self, uint32_t *dst, uint32_t *src)) {
     uint32_t s = *src;
     if (((FIELD(uint32_t, self, 4) ^ s) & 0x00ffffffu) == 0) {
         return s;
     }
 
     uint32_t base = FIELD(uint32_t, self, 0) << 8;
-    const uint8_t *tbl1 = (const uint8_t *)0x00a2ee04;
-    const uint8_t *tbl2 = (const uint8_t *)0x00a3ed04;
+    const uint8_t *tbl1 = (const uint8_t *)ADDR(Pixel_MulTable);
+    const uint8_t *tbl2 = (const uint8_t *)ADDR(Pixel_AlphaTable);
 
     uint8_t a0 = tbl1[base + (uint8_t)s];
     uint8_t a1 = tbl1[base + (uint8_t)(s >> 8)];

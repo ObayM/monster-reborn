@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x562ff0, THISCALL, uint32_t, TextState_Init, (uint32_t self)) {
+GAME_FN(0x562ff0, THISCALL, uint32_t, TextStyle_Init, (uint32_t self)) {
     uint8_t hb = (uint8_t)(self >> 24);
     FIELD(uint8_t, self, 0x28) = hb;
     FIELD(uint32_t, self, 0x2c) = 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Initializes a timer/progress object from a source object's time values (ms split into sec/ms), then calls two virtual methods */
-GAME_FN(0x48bc20, THISCALL, uint32_t, sub_48bc20, (uint8_t *self, uint8_t *src)) {
+GAME_FN(0x48bc20, THISCALL, uint32_t, VolumeSlider_Init, (uint8_t *self, uint8_t *src)) {
     FIELD(uint8_t *, self, 0x64) = src;
     uint8_t *p = FIELD(uint8_t *, src, 0x8);
     int32_t a = FIELD(int32_t, p, 0x64);

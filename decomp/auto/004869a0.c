@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame state update for a stepped/scrolling UI control (vtable-driven) */
-GAME_FN(0x4869a0, THISCALL, uint32_t, sub_4869a0, (void *self)) {
+GAME_FN(0x4869a0, THISCALL, uint32_t, ScrollBar_Update, (void *self)) {
     int32_t *p = (int32_t *)self;
     uint32_t tmp1[4];
     uint32_t tmp2[4];
@@ -16,8 +16,8 @@ GAME_FN(0x4869a0, THISCALL, uint32_t, sub_4869a0, (void *self)) {
     o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
     inner = FIELD(uint32_t, o, 4);
     CALL_THIS(((uint32_t *)*(uint32_t *)inner)[1], inner, &v14, &v10);
-    tmp1[0] = 0x5daa58;
-    CALL(SharedRef_Release_448db0, tmp1);
+    tmp1[0] = ADDR(SharedRef_MouseVtable);
+    CALL(SharedRef_Unlink, tmp1);
 
     v14 = v14 - (p[6] + p[5]);
     v10 = v10 - (p[8] + p[7]);
@@ -32,8 +32,8 @@ GAME_FN(0x4869a0, THISCALL, uint32_t, sub_4869a0, (void *self)) {
     o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
     inner = FIELD(uint32_t, o, 4);
     ok = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0xc / 4], inner);
-    tmp1[0] = 0x5daa58;
-    CALL(SharedRef_Release_448db0, tmp1);
+    tmp1[0] = ADDR(SharedRef_MouseVtable);
+    CALL(SharedRef_Unlink, tmp1);
 
     if (ok == 0) {
         p[0xb] = 0;
@@ -71,14 +71,14 @@ GAME_FN(0x4869a0, THISCALL, uint32_t, sub_4869a0, (void *self)) {
         o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
         inner = FIELD(uint32_t, o, 4);
         ok = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0x2c / 4], inner);
-        tmp1[0] = 0x5daa58;
-        CALL(SharedRef_Release_448db0, tmp1);
+        tmp1[0] = ADDR(SharedRef_MouseVtable);
+        CALL(SharedRef_Unlink, tmp1);
         if (ok != 0) {
             o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp2);
             inner = FIELD(uint32_t, o, 4);
             CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0x18 / 4], inner);
-            tmp2[0] = 0x5daa58;
-            CALL(SharedRef_Release_448db0, tmp2);
+            tmp2[0] = ADDR(SharedRef_MouseVtable);
+            CALL(SharedRef_Unlink, tmp2);
             p[0xe] = 0;
             p[0xb] = p[9];
             if (p[9] == 3) {

@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
 /* CRT _lock(n): lazily allocate and enter the critical section for lock number n */
-GAME_FN(0x5c646e, CDECLCALL, uint32_t, CrtLock_5c646e, (int32_t n)) {
-    uint32_t *slot = (uint32_t *)(0x5f0ef0 + n * 4);
+GAME_FN(0x5c646e, CDECLCALL, uint32_t, Crt_Lock, (int32_t n)) {
+    uint32_t *slot = (uint32_t *)(ADDR(Crt_Locks) + n * 4);
     if (*slot == 0) {
-        uint32_t cs = CALL(malloc_5c5b32, 0x18);
+        uint32_t cs = CALL(Crt_Malloc, 0x18);
         if (cs == 0) {
-            CALL(amsg_exit, 0x11);
+            CALL(Crt_FatalExit, 0x11);
         }
-        CALL(CrtLock_5c646e, 0x11);
+        CALL(Crt_Lock, 0x11);
         if (*slot == 0) {
             WIN32(InitializeCriticalSection, cs);
             *slot = cs;
         } else {
-            CALL(CrtFree_5c50aa, cs);
+            CALL(Crt_Free, cs);
         }
-        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x11);
+        CALL(Crt_Unlock, 0x11);
     }
     return WIN32(EnterCriticalSection, *slot);
 }

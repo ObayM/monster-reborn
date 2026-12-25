@@ -20,10 +20,10 @@ struct Container494f50 {
 };
 _Static_assert(offsetof(Container494f50, root) == 0x0c, "Container494f50");
 
-GAME_FN(0x494f50, THISCALL, Node494f50 *, Node_Init_494f50, (Container494f50 *self, Node494f50 *node)) {
+GAME_FN(0x494f50, THISCALL, Node494f50 *, MusicPlayer_GetFactory, (Container494f50 *self, Node494f50 *node)) {
     Node494f50 *root = &self->root;
 
-    node->vtbl = 0x5dbe40;
+    node->vtbl = ADDR(SharedRef_AudioFactoryVtable);
     if (root->prev != 0) {
         node->prev = root;
         node->next = root->next;

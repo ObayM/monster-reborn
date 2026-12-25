@@ -6,7 +6,7 @@ static uint32_t BlendPix_49a320(uint32_t s, uint32_t d)
     return (s & d) + (((s ^ d) >> 1) & 0x7f7f7f);
 }
 
-GAME_FN(0x49a320, THISCALL, uint32_t, BlitBlend_49a320,
+GAME_FN(0x49a320, THISCALL, uint32_t, Canvas_FlipHalf,
         (uint8_t *self, uint8_t *p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6))
 {
     uint8_t *blob = *(uint8_t **)(p1 + 8);
@@ -14,7 +14,7 @@ GAME_FN(0x49a320, THISCALL, uint32_t, BlitBlend_49a320,
     uint8_t *src, *dst;
     uint32_t dstRowStep;
 
-    if (CALL(Rect_UpdateClipped, self, p1, p2, p3, p4, p5, p6) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, p1, p2, p3, p4, p5, p6) != 0)
         return 0;
 
     width  = *(uint32_t *)(self + 0x80) - *(uint32_t *)(self + 0x78);

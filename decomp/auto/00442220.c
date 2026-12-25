@@ -9,10 +9,10 @@ typedef struct SharedRef {
 } SharedRef;
 _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
-GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
+GAME_FN(0x442220, THISCALL, void, TypeDialog_Update, (uint8_t *self)) {
     uint32_t this_ = (uint32_t)(uintptr_t)self;
 
-    CALL(sub_4880e0, this_);
+    CALL(Dialog_Update, this_);
 
     if (self[0x19] != 0) {
         uint32_t v = *(uint32_t *)(self + 0x190) + 1;
@@ -40,10 +40,10 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
             } else {
                 idx = out[0];   /* never set */
             }
-            uint32_t pair = CALL(Grid_ComputePos, this_, out, idx);
+            uint32_t pair = CALL(TypeDialog_GetCellPos, this_, out, idx);
             uint32_t a = *(uint32_t *)(uintptr_t)pair + 0x10;
             uint32_t b = *(uint32_t *)((uintptr_t)pair + 4) + 0x10;
-            CALL(sub_47fc80, Pointer_Object, 0, a, b);
+            CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, a, b);
             CALL(Sound_PlayMenu, 0);
         }
     }
@@ -53,22 +53,22 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
         if (v188 >= 0 && v188 != *(int32_t *)(self + 0x18c)) {
             SharedRef ref, *sr = &ref;
 
-            CALL(sub_41af00, (uint32_t)(uintptr_t)sr);
+            CALL(TextLayout_CreateStyle, (uint32_t)(uintptr_t)sr);
 
             uint32_t arg = *(uint32_t *)(self + 0x188) + 1;
             uint32_t data_ptr = *(volatile uint32_t *)&ref.obj;
             uint32_t r = CALL(Card_TypeText, arg);
-            CALL(sub_563110, data_ptr, r);
+            CALL(TextStyle_SetText, data_ptr, r);
 
             uint32_t dp1 = *(volatile uint32_t *)&ref.obj;
-            uint32_t r2 = CALL(sub_40f650, 1);
+            uint32_t r2 = CALL(Language_AdjustId, 1);
             *(uint32_t *)((uint8_t *)(uintptr_t)dp1 + 0x1c) = r2;
 
             uint32_t dp2 = *(volatile uint32_t *)&ref.obj;
             *(uint8_t *)((uint8_t *)(uintptr_t)dp2 + 0x58) = 1;
 
             uint32_t dp3 = *(volatile uint32_t *)&ref.obj;
-            CALL(sub_5630f0, dp3, 0x12);
+            CALL(TextStyle_SetSize, dp3, 0x12);
 
             uint32_t dp4 = *(volatile uint32_t *)&ref.obj;
             *(uint32_t *)((uint8_t *)(uintptr_t)dp4 + 0x24) = 0x80ff80;

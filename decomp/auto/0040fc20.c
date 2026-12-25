@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: restores vtable, unregisters this from the registry map and destroys its element vector */
-GAME_FN(0x40fc20, THISCALL, void, Obj_Dtor_40fc20, (uint32_t *self)) {
+GAME_FN(0x40fc20, THISCALL, void, ObjectList_Destruct, (uint32_t *self)) {
     uint32_t key;
     uint32_t iter;
     uint32_t out;
@@ -13,16 +13,16 @@ GAME_FN(0x40fc20, THISCALL, void, Obj_Dtor_40fc20, (uint32_t *self)) {
     uint32_t unused;
 
     unused = (uint32_t)self;
-    *(uint32_t *)self = 0x5da604;
+    *(uint32_t *)self = ADDR(ObjectList_Vtable);
 
     key = (uint32_t)self;
-    upper = CALL(Map_UpperBound_413840, (uint32_t *)0x5f3328, &key);
-    lower = CALL(Map_LowerBound_4137f0, (uint32_t *)0x5f3328, &key);
+    upper = CALL(DwordMap_UpperBound, (uint32_t *)0x5f3328, &key);
+    lower = CALL(DwordMap_LowerBound, (uint32_t *)0x5f3328, &key);
     iter = lower;
     while (iter != upper) {
-        CALL(TreeIter_Next_412a60, &iter);
+        CALL(DwordMap_Next, &iter);
     }
-    CALL(Tree_EraseRange_412cd0, (uint32_t *)0x5f3328, &out, lower, upper);
+    CALL(DwordMap_EraseRange, (uint32_t *)0x5f3328, &out, lower, upper);
 
     base = (self != 0) ? ((uint8_t *)self + 4) : (uint8_t *)0;
     end = (uint32_t *)*(uint32_t *)(base + 8);

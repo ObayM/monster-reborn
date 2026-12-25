@@ -30,7 +30,7 @@ static int32_t ArithShift4(uint32_t x) {
     return (int32_t)(x >> 4);
 }
 
-GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
+GAME_FN(0x4a7f20, THISCALL, void, Vector_InsertSharedRefs,
         (RefVec *self, SharedRef *pos, uint32_t n, SharedRef *val))
 {
     SharedRef *initial_end = self->end;
@@ -48,7 +48,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
                 SharedRef *dst = old_end;
                 if (src != old_end) {
                     do {
-                        CALL(List_LinkNode, dst, src);
+                        CALL(SharedRef_ConstructCopy, dst, src);
                         src = (SharedRef *)((uint32_t)src + 16);
                         dst = (SharedRef *)((uint32_t)dst + 16);
                     } while (src != old_end);
@@ -105,7 +105,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
 
             if (pos != old_end) {
                 do {
-                    CALL(List_LinkNode, dst, src);
+                    CALL(SharedRef_ConstructCopy, dst, src);
                     src = (SharedRef *)((uint32_t)src + 16);
                     dst = (SharedRef *)((uint32_t)dst + 16);
                 } while (src != old_end);
@@ -118,7 +118,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
 
             if (remaining != 0) {
                 do {
-                    CALL(List_LinkNode, fill, val);
+                    CALL(SharedRef_ConstructCopy, fill, val);
                     fill = (SharedRef *)((uint32_t)fill + 16);
                     remaining--;
                 } while (remaining != 0);
@@ -169,7 +169,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
         SharedRef *dst = newbuf;
         SharedRef *copy_src = orig_begin;
         while (copy_src != pos) {
-            CALL(List_LinkNode, dst, copy_src);
+            CALL(SharedRef_ConstructCopy, dst, copy_src);
             copy_src = (SharedRef *)((uint32_t)copy_src + 16);
             dst = (SharedRef *)((uint32_t)dst + 16);
         }
@@ -178,7 +178,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
         if (n != 0) {
             uint32_t cnt = n;
             do {
-                CALL(List_LinkNode, fill_dst, val);
+                CALL(SharedRef_ConstructCopy, fill_dst, val);
                 fill_dst = (SharedRef *)((uint32_t)fill_dst + 16);
                 cnt--;
             } while (cnt != 0);
@@ -191,7 +191,7 @@ GAME_FN(0x4a7f20, THISCALL, void, RefVec_InsertN_4a7f20,
         if (suffix_src != old_end) {
             SharedRef *sdst = suffix_dst;
             do {
-                CALL(List_LinkNode, sdst, suffix_src);
+                CALL(SharedRef_ConstructCopy, sdst, suffix_src);
                 suffix_src = (SharedRef *)((uint32_t)suffix_src + 16);
                 sdst = (SharedRef *)((uint32_t)sdst + 16);
             } while (suffix_src != old_end);

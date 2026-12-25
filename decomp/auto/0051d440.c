@@ -24,11 +24,11 @@ static void TransformPixel_51d440(uint32_t addr, const uint8_t *lut)
 }
 
 /* clamps a rectangle, applies a 256-entry palette table to RGB bytes, and forces alpha to 0xff */
-GAME_FN(0x51d440, CDECLCALL, uint32_t, PixelBuffer_TransformRect,
+GAME_FN(0x51d440, CDECLCALL, uint32_t, Surface_FadeRectRgba32,
         (uint32_t unused_param, PixelBuffer_51d440 *surface, uint32_t table_set, int32_t *clip_in))
 {
     int32_t rect[4];
-    uint32_t call_result = CALL(Rect_Clamp, surface, rect, clip_in);
+    uint32_t call_result = CALL(Canvas_ClipRect, surface, rect, clip_in);
     int32_t *r = (int32_t *)(uintptr_t)call_result;
 
     int32_t left = r[0];
@@ -48,7 +48,7 @@ GAME_FN(0x51d440, CDECLCALL, uint32_t, PixelBuffer_TransformRect,
                           + (uint32_t)top * (uint32_t)stride
                           + (uint32_t)left * 4u;
         const uint8_t *lut =
-            (const uint8_t *)(uintptr_t)(0xa2ee04u + (table_set << 8));
+            (const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + (table_set << 8));
 
         do {
             uint32_t p = row_addr;

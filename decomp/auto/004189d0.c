@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* latches previous state fields, then decodes a 16-bit code: bits 1..5 are split into quotient (returned) and remainder*64 stored back in field 0x24 */
-GAME_FN(0x4189d0, THISCALL, uint32_t, sub_4189d0, (uint8_t *self, uint16_t *src)) {
+/* Returns the index that place numbers 1 to 4 and 6 to 9 were folded into. */
+GAME_FN(0x4189d0, THISCALL, uint32_t, CardView_MoveTo, (uint8_t *self, uint16_t *src)) {
     uint16_t v;
     uint32_t k;
     FIELD(uint32_t, self, 0x28) = FIELD(uint32_t, self, 0x30);

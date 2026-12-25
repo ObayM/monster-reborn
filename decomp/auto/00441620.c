@@ -10,13 +10,13 @@ typedef struct Size2_441620 {
 _Static_assert(offsetof(Size2_441620, halfW) == 0 && offsetof(Size2_441620, halfH) == 4, "Size2_441620");
 
 /* lays out a row of items using half-screen extents, passing the center size pair to a draw callback */
-GAME_FN(0x441620, THISCALL, void, sub_441620, (uint32_t self, uint32_t arg)) {
-    CALL(sub_488100, self, arg);
+GAME_FN(0x441620, THISCALL, void, DiscardDialog_Draw, (uint32_t self, uint32_t arg)) {
+    CALL(Dialog_Draw, self, arg);
     if (rd32_441620(self + 0x14) != 0)
         return;
 
-    int32_t W = (int32_t)GAME_VAR(uint32_t, 0x5f3004);
-    int32_t H = (int32_t)GAME_VAR(uint32_t, 0x5f3008);
+    int32_t W = (int32_t)GAME_VAR(uint32_t, ADDR(CardArt_MiniWidth));
+    int32_t H = (int32_t)GAME_VAR(uint32_t, ADDR(CardArt_MiniHeight));
     int32_t halfW = W / 2;
     int32_t halfH = H / 2;
     int32_t step = halfH;
@@ -48,7 +48,7 @@ GAME_FN(0x441620, THISCALL, void, sub_441620, (uint32_t self, uint32_t arg)) {
 
         uint32_t idx = 0;
 
-        uint32_t R = GAME_VAR(uint32_t, 0x5f2ff4);
+        uint32_t R = CardArt_MiniList;
         uint32_t obj = rd32_441620(R + 0x50);
         uint32_t objVt = rd32_441620(obj);
         CALL_THIS(rd32_441620(objVt), obj, (uint32_t)(uintptr_t)&idx);

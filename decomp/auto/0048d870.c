@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* clears an entry and notifies helper objects when a global gate is clear */
-GAME_FN(0x48d870, THISCALL, uint32_t, sub_48d870, (uint8_t *self, uint32_t arg))
+GAME_FN(0x48d870, THISCALL, uint32_t, Tutorial_Draw, (uint8_t *self, uint32_t arg))
 {
     uint32_t count = FIELD(uint32_t, self, 0x14);
     if (count == 0) {
         return count;
     }
-    uint8_t *gp = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3400);
+    uint8_t *gp = (uint8_t *)(uintptr_t)DuelTransition_Instance;
     if (gp[4] != 0 || FIELD(uint32_t, gp, 0xc) != 0) {
         return count;
     }

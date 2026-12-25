@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* advances a packed duel field state: queries two helpers, refreshes the field via 0x43c550, decrements counter at +0xb8 and re-mixes the field bits */
-GAME_FN(0x43c660, THISCALL, void, Duel_AdvanceFieldState, (uint8_t *self)) {
+/* advances a packed duel field state: queries two helpers, refreshes the field via Pile_SetPlace, decrements counter at +0xb8 and re-mixes the field bits */
+GAME_FN(0x43c660, THISCALL, void, Pile_RemoveCard, (uint8_t *self)) {
     uint32_t f0 = FIELD(uint16_t, self, 0x24);
     uint32_t f, r, slot, newf;
     int32_t v;
@@ -21,7 +21,7 @@ GAME_FN(0x43c660, THISCALL, void, Duel_AdvanceFieldState, (uint8_t *self)) {
     f = FIELD(uint16_t, self, 0x24);
     /* original pushes ecx (this) and later overwrites only its low byte */
     slot = ((uint32_t)self & 0xffffff00u) | (uint32_t)b;
-    CALL(sub_43c550, self, f & 1, (f >> 1) & 0x1f, slot);
+    CALL(Pile_SetPlace, self, f & 1, (f >> 1) & 0x1f, slot);
 
     f = FIELD(uint16_t, self, 0x24);
     {

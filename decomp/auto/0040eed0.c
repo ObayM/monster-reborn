@@ -10,7 +10,7 @@ typedef struct LocStr {
 _Static_assert(offsetof(LocStr, ptr) == 4 && offsetof(LocStr, len) == 8 && offsetof(LocStr, cap) == 0xc, "LocStr");
 
 /* copy-constructs a refcounted string into out using allocator byte from src, appending data of param_3 */
-GAME_FN(0x40eed0, CDECLCALL, uint32_t, StrCopyAppend_40eed0, (uint8_t *out, uint8_t *alloc, uint32_t *src)) {
+GAME_FN(0x40eed0, CDECLCALL, uint32_t, String_Concat, (uint8_t *out, uint8_t *alloc, uint32_t *src)) {
     LocStr loc;
     uint32_t n, newlen;
     uint8_t *p;
@@ -22,11 +22,11 @@ GAME_FN(0x40eed0, CDECLCALL, uint32_t, StrCopyAppend_40eed0, (uint8_t *out, uint
     n = src[2];
     if (n == 0xffffffffu) n = 0xffffffffu;
     if (!((0xffffffffu - loc.len) > n)) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n > 0) {
         newlen = loc.len + n;
-        if ((uint8_t)CALL(StrBuf_Reserve, &loc, newlen, 0) != 0) {
+        if ((uint8_t)CALL(String_Reserve, &loc, newlen, 0) != 0) {
             const uint8_t *s = (const uint8_t *)src[1];
             uint8_t *d;
             uint32_t i;

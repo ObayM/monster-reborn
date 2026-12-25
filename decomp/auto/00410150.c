@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases owned buffers and subobjects, then clears the object's containers */
-GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
+GAME_FN(0x410150, THISCALL, void, DeckStore_Destruct, (uint8_t *self)) {
     uint32_t p;
     uint8_t *hdr;
     uint8_t v;
@@ -24,8 +24,8 @@ GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x84) = 0;
 
     sub = self + 0x34;
-    FIELD(uint32_t, sub, 0) = 0x5da608;
-    (void)CALL(sub_540f30, sub);
+    FIELD(uint32_t, sub, 0) = ADDR(SaveFile_Vtable);
+    (void)CALL(GameFile_Close, sub);
 
     p = FIELD(uint32_t, sub, 0x38);
     if (p != 0) {
@@ -40,9 +40,9 @@ GAME_FN(0x410150, THISCALL, void, sub_410150, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x38) = 0;
     FIELD(uint32_t, sub, 0x3c) = 0;
     FIELD(uint32_t, sub, 0x40) = 0;
-    (void)CALL(sub_540e80, sub);
+    (void)CALL(GameFile_Destruct, sub);
 
-    FIELD(uint32_t, self, 0x14) = 0x5da600;
+    FIELD(uint32_t, self, 0x14) = ADDR(Buffer_Vtable);
 
     (void)CALL(Mem_Free, FIELD(uint32_t, self, 0x1c));
     FIELD(uint32_t, self, 0x1c) = 0;

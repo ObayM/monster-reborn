@@ -9,7 +9,7 @@ struct SRef41c0c0 {
 };
 
 /* assigns a by-value shared ref argument into the ref at this+4, keeping its stack slot as the temporary */
-GAME_FN(0x41c0c0, THISCALL, void, sub_41c0c0, (uint32_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
+GAME_FN(0x41c0c0, THISCALL, void, Control_SetMouse, (uint32_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
     SRef41c0c0 *tmp = (SRef41c0c0 *)STACK_ARGS(uint32_t, 0);   /* the by-value argument */
     SRef41c0c0 *dst = (SRef41c0c0 *)(self + 1);
     SRef41c0c0 *next;
@@ -34,7 +34,7 @@ GAME_FN(0x41c0c0, THISCALL, void, sub_41c0c0, (uint32_t *self, uint32_t a, uint3
         obj = tmp->obj;
         next = tmp->next;
     }
-    tmp->vtbl = (uint32_t *)0x5daa58;
+    tmp->vtbl = (uint32_t *)ADDR(SharedRef_MouseVtable);
 
     if (next == NULL)
         return;

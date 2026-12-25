@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* destructor of an iostream-like object with a virtual base; resets members and runs the base-class dtor */
-GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
+GAME_FN(0x490790, THISCALL, uint32_t, Music_Destruct, (uint32_t *self)) {
     char *base = (char *)self;
     uint32_t *edi = (uint32_t *)(base + 0x20);
     int32_t off;
     uint32_t obj, p, cnt;
     uint8_t c, old;
 
-    FIELD(uint32_t, base, 0) = 0x5dbea4;
+    FIELD(uint32_t, base, 0) = ADDR(Music_ThreadVtable);
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
     FIELD(uint32_t, base + off, 0x10) = STR(0x5dbe58, " \nI");
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
@@ -44,16 +44,16 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
     FIELD(uint8_t, base, 0x17) = 0;
     FIELD(uint8_t, base, 0x16) = 0;
 
-    cnt = GAME_VAR(uint32_t, 0x5f6d68) - 1;
-    GAME_VAR(uint32_t, 0x5f6d68) = cnt;
+    cnt = DirectSound_Users - 1;
+    DirectSound_Users = cnt;
     if (cnt == 0) {
-        old = GAME_VAR(uint8_t, 0x5f6d60);
-        GAME_VAR(uint8_t, 0x5f6d60) = 0;
+        old = DirectSound_Owned;
+        DirectSound_Owned = 0;
         if (old == 0) {
-            GAME_VAR(uint32_t, 0x5f6d64) = 0;
+            DirectSound_Object = 0;
         } else {
-            uint32_t o = GAME_VAR(uint32_t, 0x5f6d64);
-            GAME_VAR(uint32_t, 0x5f6d64) = 0;
+            uint32_t o = DirectSound_Object;
+            DirectSound_Object = 0;
             if (o != 0) {
                 uint32_t vt = FIELD(uint32_t, o, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 4), o, 1);
@@ -75,7 +75,7 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
     FIELD(uint32_t, base, 0x38) = 0;
     FIELD(uint32_t, base, 0x3c) = 0;
     FIELD(uint32_t, base, 0x40) = 0;
-    edi[0] = 0x5dbe40;
+    edi[0] = ADDR(SharedRef_AudioFactoryVtable);
     if (edi[2] != 0) {
         if (edi[2] == (uint32_t)edi) {
             uint32_t o = edi[1];
@@ -91,6 +91,6 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
         edi[2] = 0;
     }
     edi[1] = 0;
-    edi[0] = 0x5da448;
+    edi[0] = ADDR(SharedRef_BaseVtable);
     return CALL(Thread_Destroy, self);
 }

@@ -30,7 +30,7 @@ static uint32_t find_sub_411b50(uint32_t self, uint32_t pat)
 
     max = len + 1 - plen;
     cur = FIELD(uint32_t, self, 4);
-    hit = CALL(memchr_5c3d10, cur, (int32_t)*(signed char *)pat, max);
+    hit = CALL(Mem_FindByte, cur, (int32_t)*(signed char *)pat, max);
 
     while (hit != 0) {
         uint32_t i = 0;
@@ -43,76 +43,76 @@ static uint32_t find_sub_411b50(uint32_t self, uint32_t pat)
 
         max = max - (hit - cur) - 1;
         cur = hit + 1;
-        hit = CALL(memchr_5c3d10, cur, (int32_t)*(signed char *)pat, max);
+        hit = CALL(Mem_FindByte, cur, (int32_t)*(signed char *)pat, max);
     }
 
     return String_NoPosition;
 }
 
-/* Parses command-line/options and initializes sound, video, and language settings. */
-GAME_FN(0x411b50, STDCALL, uint32_t, InitOptions_411b50,
+/* Checks for a second copy, reads the command line options and runs the program. */
+GAME_FN(0x411b50, STDCALL, uint32_t, App_Main,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
     uint8_t *f = (uint8_t *)guest_frame();   /* the game keeps pointers to these locals */
     uint32_t str = (uint32_t)(f + 4);
 
-    CALL(sub_493fb0, param_1, param_2, param_3, param_4);
+    CALL(WinApp_SaveStartArgs, param_1, param_2, param_3, param_4);
 
-    CALL(sub_55db10, (uint32_t)(f + 0x1c));
-    if ((uint8_t)CALL(sub_55dcb0, (uint32_t)(f + 0x1c)) != 0) {
+    CALL(SingleInstance_Construct, (uint32_t)(f + 0x1c));
+    if ((uint8_t)CALL(SingleInstance_IsRunning, (uint32_t)(f + 0x1c)) != 0) {
         uint8_t tmp = ORIG_STACK(uint8_t, 0x1b);
 
         guest_shift(-12);   /* ebx, ebp and edi are only saved in here */
         f[4] = tmp;
-        CALL(RefString_Release, str, 0);
+        CALL(String_Tidy, str, 0);
 
         CALL(String_AssignN, str, param_3, str_len_411b50(param_3));
 
         if (string_find_pattern_411b50(str, 0x5eb7a4) != String_NoPosition) {
-            CALL(sub_4a8360, 1);
+            CALL(Display_SetEmulationOnly, 1);
         }
         if (string_find_pattern_411b50(str, 0x5eb7a0) != String_NoPosition) {
-            CALL(sub_4a8360, 0);
+            CALL(Display_SetEmulationOnly, 0);
         }
         if (string_find_pattern_411b50(str, STR(0x5eb794, "-nosound")) != String_NoPosition) {
             GAME_VAR(uint8_t, 0x5f2fbc) = 1;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb78c, "-fps")) != String_NoPosition) {
-            GAME_VAR(uint8_t, 0x5f2fbe) = 1;
+            FPS_IsShown = 1;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb784, "-speedy")) != String_NoPosition) {
             GAME_VAR(uint32_t, 0x5eb618) = 0x3c;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb77c, "-win")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb610) = 0;
+            Config_DisplayMode = 0;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb778, "-16")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb610) = 0x10;
+            Config_DisplayMode = 0x10;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb774, "-24")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb610) = 0x18;
+            Config_DisplayMode = 0x18;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb770, "-32")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb610) = 0x20;
+            Config_DisplayMode = 0x20;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb768, "-Ljpn")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb614) = 0;
+            Config_Language = 0;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb760, "-Leng")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb614) = 1;
+            Config_Language = 1;
         }
         if (string_find_pattern_411b50(str, STR(0x5eb758, "-Lger")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb614) = 2;
+            Config_Language = 2;
         }
 
         if (find_sub_411b50(str, STR(0x5eb750, "-Lfra")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb614) = 3;
+            Config_Language = 3;
         }
         if (find_sub_411b50(str, STR(0x5eb748, "-Lita")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb614) = 4;
+            Config_Language = 4;
         }
         if (find_sub_411b50(str, STR(0x5eb740, "-Lspa")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb614) = 5;
+            Config_Language = 5;
         }
 
         {
@@ -128,13 +128,13 @@ GAME_FN(0x411b50, STDCALL, uint32_t, InitOptions_411b50,
         }
 
         guest_shift(12);
-        CALL(sub_493780, (uint32_t)(f + 0x28));
-        FIELD(uint32_t, f, 0x28) = 0x5da6d8;
-        FIELD(uint32_t, f, 0x2c) = 0x5da6ac;
+        CALL(WinApp_Construct, (uint32_t)(f + 0x28));
+        FIELD(uint32_t, f, 0x28) = ADDR(App_Vtable);
+        FIELD(uint32_t, f, 0x2c) = ADDR(GameThread_Vtable);
         CALL_THIS(GAME_VAR(uint32_t, 0x5da6dc), (uint32_t)(f + 0x28));
-        CALL(sub_493860, (uint32_t)(f + 0x2c));
+        CALL(WinApp_Destruct, (uint32_t)(f + 0x2c));
     }
 
-    CALL(sub_54d450, (uint32_t)(f + 0x1c));
+    CALL(Mutex_Destruct, (uint32_t)(f + 0x1c));
     return 0;
 }

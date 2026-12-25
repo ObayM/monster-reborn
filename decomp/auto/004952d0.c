@@ -7,8 +7,8 @@ static void wr32_4952d0(uint32_t addr, uint32_t val) {
     *(uint32_t *)(uintptr_t)addr = val;
 }
 
-/* copies a remapped 2D block of values into the object's matrix */
-GAME_FN(0x4952d0, THISCALL, uint32_t, sub_4952d0,
+/* Draws the source through a map of per pixel offsets. */
+GAME_FN(0x4952d0, THISCALL, uint32_t, Canvas_DrawDistorted,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
@@ -22,7 +22,7 @@ GAME_FN(0x4952d0, THISCALL, uint32_t, sub_4952d0,
         s5_1 = rd32_4952d0(arg5 + 4);
     }
 
-    if (CALL(Rect_AdjustSource, self, arg1, arg3, arg4, arg5, 0, arg6) != 0)
+    if (CALL(Canvas_ClipBlit, self, arg1, arg3, arg4, arg5, 0, arg6) != 0)
         return 0;
 
     uint32_t v84 = rd32_4952d0(self + 0x84);
@@ -35,7 +35,7 @@ GAME_FN(0x4952d0, THISCALL, uint32_t, sub_4952d0,
     uint32_t v7c = rd32_4952d0(self + 0x7c);
     uint32_t v6c = rd32_4952d0(self + 0x6c);
 
-    uint32_t ret0 = CALL(sub_4952b0, arg2);
+    uint32_t ret0 = CALL(DistortMap_GetData, arg2);
 
     uint32_t diffA = s5_0 - v68;
     uint32_t diffB = s5_1 - v6c;

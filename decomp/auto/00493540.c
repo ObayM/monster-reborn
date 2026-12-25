@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* reads up to the requested bytes, clamped to the tracked remaining count, and updates it */
-GAME_FN(0x493540, THISCALL, uint32_t, Stream_Read_493540, (uint8_t *self, void *buffer, uint32_t requested))
+GAME_FN(0x493540, THISCALL, uint32_t, Mp3File_Read, (uint8_t *self, void *buffer, uint32_t requested))
 {
     uint32_t avail = FIELD(uint32_t, self, -0x10);
     uint32_t n = (avail < requested) ? avail : requested;

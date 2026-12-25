@@ -16,9 +16,9 @@ _Static_assert(
 );
 
 /* initializes a node's vtable and links it into the list header when non-empty */
-GAME_FN(0x4795f0, CDECLCALL, uint32_t, Node_Init_4795f0, (Node_4795f0 *node, Node_4795f0 *list)) {
+GAME_FN(0x4795f0, CDECLCALL, uint32_t, SharedRef_CopyString, (Node_4795f0 *node, Node_4795f0 *list)) {
     if (node != NULL) {
-        node->vtbl = 0x5db8e8u;
+        node->vtbl = ADDR(SharedRef_StringVtable);
         if (list->field8 != 0) {
             node->field8 = (uint32_t)list;
             node->fieldc = list->fieldc;

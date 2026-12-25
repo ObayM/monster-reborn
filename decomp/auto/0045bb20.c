@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Compacts a range of 8-byte {char flag; void *ptr} entries: moves [src, end) down to dst, frees leftover tail entries, sets end = new end */
-GAME_FN(0x45bb20, THISCALL, char *, Vec8_EraseMove, (uint32_t this_, char *dst, char *src)) {
+GAME_FN(0x45bb20, THISCALL, char *, Vector_EraseOwned, (uint32_t this_, char *dst, char *src)) {
     char *end = GAME_VAR(char *, 0) ; /* placeholder replaced below */
     char *d = dst;
     char *s = src;

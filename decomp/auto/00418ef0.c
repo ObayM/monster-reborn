@@ -7,16 +7,16 @@ static uint32_t vfn_418ef0(uint32_t o, uint32_t off) {
 }
 
 static int32_t tbl_418ef0(uint32_t i) {
-    return GAME_VAR(int32_t, 0xa52ee8 + i * 4);
+    return GAME_VAR(int32_t, ADDR(Math_Cosines) + i * 4);
 }
 
 static uint32_t pick_ecx_418ef0(uint8_t *self) {
     if (FIELD(int32_t, self, 0x48) < 0x80)
-        return GAME_VAR(uint32_t, 0x5f2fd4);
+        return CardView_BackPictures;
     return (uint32_t)(self + 0x54);
 }
 
-GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)) {
+GAME_FN(0x418ef0, THISCALL, void, CardView_Draw, (uint8_t *self, uint32_t param_2)) {
     int32_t L[2];   /* 0x10, 0x14 */
     int32_t M[3];   /* 0x1c, 0x20, 0x24 */
     int32_t x, y;
@@ -34,9 +34,9 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
         uint32_t arg = (uint32_t)((((int32_t)(a40 + ((a40 >> 31) & 0x7f))) >> 7) * 90);
         uint32_t w;
         if ((FIELD(uint8_t, self, 0x24) & 0x3e) == 0x16)
-            obj = CALL(sub_41f130, ecx, arg);
+            obj = CALL(CardArt_GetHandPicture, ecx, arg);
         else
-            obj = CALL(sub_41f2e0, ecx, arg);
+            obj = CALL(CardArt_GetFieldPicture, ecx, arg);
         CALL_THIS(vfn_418ef0(obj, 0x38), obj, (uint32_t)&L[1], (uint32_t)&L[0]);
         w = FIELD(uint16_t, self, 0x24);
         if ((w & 0x3e) == 0x16) {
@@ -90,10 +90,10 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             if ((FIELD(uint8_t, self, 0x26) & 0x3e) == 0x16 ||
                 (FIELD(uint8_t, self, 0x24) & 0x3e) == 0x16) {
                 ecx = pick_ecx_418ef0(self);
-                obj = CALL(sub_41f130, ecx, 0);
+                obj = CALL(CardArt_GetHandPicture, ecx, 0);
             } else {
                 ecx = pick_ecx_418ef0(self);
-                obj = CALL(sub_41f2e0, ecx, 0);
+                obj = CALL(CardArt_GetFieldPicture, ecx, 0);
             }
             e48 = FIELD(int32_t, self, 0x48);
             if (e48 > 0x80) u6 = 0x100 - e48; else u6 = e48;
@@ -126,9 +126,9 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             uint32_t arg = (uint32_t)((((int32_t)(a40 + ((a40 >> 31) & 0x7f))) >> 7) * 90);
             ecx = pick_ecx_418ef0(self);
             if ((FIELD(uint8_t, self, 0x24) & 0x3e) == 0x16)
-                obj = CALL(sub_41f130, ecx, arg);
+                obj = CALL(CardArt_GetHandPicture, ecx, arg);
             else
-                obj = CALL(sub_41f2e0, ecx, arg);
+                obj = CALL(CardArt_GetFieldPicture, ecx, arg);
         }
         CALL_THIS(vfn_418ef0(obj, 0x38), obj, (uint32_t)&L[1], (uint32_t)&L[0]);
         edi = param_2;
@@ -142,7 +142,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
         }
 
         if (Cursor_CardObject == (uint32_t)self || al != 0) {
-            if (GAME_VAR(uint8_t, 0x5f2fe0) != 0 || al != 0) {
+            if (CardView_HoverGlow != 0 || al != 0) {
                 CALL_THIS(vfn_418ef0(edi, 0xac), edi, obj,
                           (uint32_t)(x - (L[1] / 2)), (uint32_t)(y - (L[0] / 2)), 0x40, 0, 0, 0);
             }
@@ -154,7 +154,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
                 f = (((~FIELD(uint32_t, (uint8_t *)p, 0)) >> 12) & 1) ^
                     (((uint8_t)~Duel_Seats) & 1);
             }
-            g = GAME_VAR(uint32_t, 0x5f2fd8);
+            g = CardView_Icons;
             o50 = FIELD(uint32_t, (uint8_t *)g, 0x50);
             idx = (int32_t)((((FIELD(uint8_t, self, 0x24) & 0x3e) == 0x16) ? 1u : 0u) + f * 2);
             CALL_THIS(vfn_418ef0(o50, 0), o50, (uint32_t)&idx);
@@ -167,7 +167,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
                 int32_t c = M[0];
                 M[0] = a;
                 M[2] = c;
-                CALL(sub_422540, param_2, o2, (uint32_t)(x - (c / 2)),
+                CALL(Sprite_DrawTurned, param_2, o2, (uint32_t)(x - (c / 2)),
                            (uint32_t)(y - (a / 2)), 0x5a, 0x10000);
             } else {
                 CALL(Surface_CopyKeyed, param_2, o2, (uint32_t)(x - (M[2] / 2)),
@@ -175,6 +175,6 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             }
             edi = param_2;
         }
-        CALL(sub_4194d0, (uint32_t)self, edi);
+        CALL(CardView_DrawStats, (uint32_t)self, edi);
     }
 }

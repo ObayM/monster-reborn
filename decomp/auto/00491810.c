@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* asks the codec how much input it needs and makes the source ready for it */
-GAME_FN(0x491810, THISCALL, uint8_t, Prepare_491810, (uint8_t *self, uint32_t size))
+GAME_FN(0x491810, THISCALL, uint8_t, AcmReader_Seek, (uint8_t *self, uint32_t size))
 {
     uint32_t out = size;
     if (CALL_STD(0x5cff00, FIELD(uint32_t, self, -0x24), size, &out, 1)) out = 0;

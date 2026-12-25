@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* sets up the weapon/action slot animation state for a unit and updates the global mode */
-GAME_FN(0x46cab0, THISCALL, void, sub_46cab0, (uint8_t *self, int32_t param_2, uint8_t param_3)) {
-    uint8_t *mgr = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3390);
+GAME_FN(0x46cab0, THISCALL, void, TrunkPanel_SortBy, (uint8_t *self, int32_t param_2, uint8_t param_3)) {
+    uint8_t *mgr = (uint8_t *)(uintptr_t)DeckTable_Current;
     uint8_t *obj;
     int32_t edi;
     int32_t idx;
@@ -45,34 +45,34 @@ GAME_FN(0x46cab0, THISCALL, void, sub_46cab0, (uint8_t *self, int32_t param_2, u
         break;
     }
 
-    CALL(Widget_SetIndex, self + 0x3b34, idx);
-    CALL(Widget_SetIndex, self + 0x3c0c, edi - 1);
+    CALL(Label_SetCell, self + 0x3b34, idx);
+    CALL(Label_SetCell, self + 0x3c0c, edi - 1);
 
     obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x228);
 
     if (param_2 != -1) {
-        CALL(sub_4655d0, obj, 3u, 7u, 0u, 0u);
-        CALL(sub_466010, obj, 3, (uint32_t)param_2);
+        CALL(DeckTable_SortListSimple, obj, 3u, 7u, 0u, 0u);
+        CALL(DeckTable_FilterList, obj, 3, (uint32_t)param_2);
         FIELD(int32_t, obj, 0x10c) = 0;
-        CALL(sub_4655d0, obj, 3u, (uint32_t)edi, 0u, 0u);
-        CALL(sub_4655d0, obj, 3u, (edi == 2) ? 6u : 2u, 0u, 1u);
+        CALL(DeckTable_SortListSimple, obj, 3u, (uint32_t)edi, 0u, 0u);
+        CALL(DeckTable_SortListSimple, obj, 3u, (edi == 2) ? 6u : 2u, 0u, 1u);
     } else {
-        CALL(sub_466010, obj, 3, 0xffffffffu);
+        CALL(DeckTable_FilterList, obj, 3, 0xffffffffu);
         if (edi == 1) {
-            CALL(sub_465610, obj, 3u, 1u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
+            CALL(DeckTable_SortList, obj, 3u, 1u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
         } else {
-            CALL(sub_465610, obj, 3u, 7u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
-            CALL(sub_465610, obj, 3u, 1u, 0u, (uint32_t)-2, (uint32_t)-1, (uint32_t)-1, 0u);
+            CALL(DeckTable_SortList, obj, 3u, 7u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
+            CALL(DeckTable_SortList, obj, 3u, 1u, 0u, (uint32_t)-2, (uint32_t)-1, (uint32_t)-1, 0u);
             if (edi != 7) {
-                CALL(sub_465610, obj, 3u, (uint32_t)edi, 0u, 7u, 0u, 6u, 0u);
+                CALL(DeckTable_SortList, obj, 3u, (uint32_t)edi, 0u, 7u, 0u, 6u, 0u);
             }
         }
     }
 
     FIELD(int32_t, self, 0x64) = 0;
-    GAME_VAR(uint8_t, 0x5f33ad) = 1;
-    GAME_VAR(uint8_t, 0x5f33ae) = 1;
+    TrunkPanel_ListStale = 1;
+    TrunkPanel_ScrollPending = 1;
     FIELD(int32_t, self, 0x114) = param_2;
     FIELD(int32_t, self, 0x118) = edi;
-    CALL(sub_46cdc0, self, 1u);
+    CALL(TrunkPanel_ScrollToSelection, self, 1u);
 }

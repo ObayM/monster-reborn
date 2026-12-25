@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 /* reads an 8-byte block from the stream/buffer into a global (or a local), then prunes two global u16 lists via a validity check */
-GAME_FN(0x44a690, THISCALL, uint32_t, sub_44a690, (uint8_t *self)) {
+GAME_FN(0x44a690, THISCALL, uint32_t, DeckStore_ReadOpponentDeck, (uint8_t *self)) {
     int i;
     uint8_t buf[8];
 
     if (FIELD(uint8_t, self, 0x28) != 0) {
-        uint8_t *dst = (uint8_t *)(GAME_VAR(uint32_t, 0x5f32f0) + 4);
+        uint8_t *dst = (uint8_t *)(RunStamp_Instance + 4);
         if (FIELD(uint8_t, self, 0x28) != 0) {
             i = 0;
             do {
-                CALL(CharVec_Insert, self + 0x18, FIELD(uint32_t, self, 0x20), dst + i);
+                CALL(Vector_InsertByte, self + 0x18, FIELD(uint32_t, self, 0x20), dst + i);
                 i++;
             } while (i < 8);
         } else {
@@ -28,7 +28,7 @@ GAME_FN(0x44a690, THISCALL, uint32_t, sub_44a690, (uint8_t *self)) {
         if (FIELD(uint8_t, self, 0x28) != 0) {
             i = 0;
             do {
-                CALL(Vector_InsertN_45bc20, self + 0x18, FIELD(uint32_t, self, 0x20), 1, buf + i);
+                CALL(Vector_InsertBytes, self + 0x18, FIELD(uint32_t, self, 0x20), 1, buf + i);
                 i++;
             } while (i < 8);
         } else {
@@ -42,7 +42,7 @@ GAME_FN(0x44a690, THISCALL, uint32_t, sub_44a690, (uint8_t *self)) {
         }
     }
 
-    CALL(Stream_XferRecord, self + 0x14, 0xa54f42);
+    CALL(Stream_XferDeck, self + 0x14, 0xa54f42);
 
     if (FIELD(uint8_t, self, 0x28) == 0) {
         i = 0;

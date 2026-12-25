@@ -7,7 +7,7 @@ GAME_FN(0x5b5650, CDECLCALL, uint32_t, Cpu_WantsGraverobber, (uint8_t *in)) {
     for (uint32_t i = 0; i < 20; i++)
         buf[i] = in[i];
 
-    if ((sel ? GAME_VAR(uint16_t, 0xa56aa8) : Player_LifePoints) <= 0x7d0u)
+    if ((sel ? Player1_LifePoints : Player_LifePoints) <= 0x7d0u)
         return 0;
     if (*(uint16_t *)ADDR(Cpu_PlayMain) == 0x443u)
         return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts an IEEE-754 double to an x87 80-bit extended-precision value */
-GAME_FN(0x5cd438, CDECLCALL, uint8_t *, DoubleToExtended_5cd438, (uint8_t *out, uint8_t *in)) {
+GAME_FN(0x5cd438, CDECLCALL, uint8_t *, Float_DoubleToExtended, (uint8_t *out, uint8_t *in)) {
     uint16_t highWord = FIELD(uint16_t, in, 6);
     uint32_t sign = (uint32_t)(highWord & 0x8000u);
     uint32_t exponent = ((uint32_t)highWord >> 4) & 0x7ffu;

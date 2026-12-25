@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor: runs the base destructor and optionally frees the object */
-GAME_FN(0x5c1cce, THISCALL, uint32_t, ScalarDeletingDestructor_5c1cce, (void *self, uint32_t flags)) {
-    CALL(sub_5c1c74, self);
+GAME_FN(0x5c1cce, THISCALL, uint32_t, LengthError_Delete, (void *self, uint32_t flags)) {
+    CALL(LengthError_Destruct, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

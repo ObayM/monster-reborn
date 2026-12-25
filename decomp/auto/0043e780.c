@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef_43e780, vtbl) == 0 &&
 
 static void SharedRef_ReleaseLocal_43e780(SharedRef_43e780 *r)
 {
-    r->vtbl = 0x5daa58;
+    r->vtbl = ADDR(SharedRef_MouseVtable);
     if (r->next != NULL) {
         if (r->next == r) {
             if (r->obj != NULL) {
@@ -28,7 +28,7 @@ static void SharedRef_ReleaseLocal_43e780(SharedRef_43e780 *r)
 }
 
 /* updates a counter and flag on this using predicates queried from a referenced object */
-GAME_FN(0x43e780, THISCALL, uint8_t, sub_43e780, (uint8_t *self))
+GAME_FN(0x43e780, THISCALL, uint8_t, DialogButton_Update, (uint8_t *self))
 {
     int32_t n;
     if ((CALL_THIS((*(uint32_t **)self)[0x2c / 4], self) & 0xff) == 0) {
@@ -62,7 +62,7 @@ GAME_FN(0x43e780, THISCALL, uint8_t, sub_43e780, (uint8_t *self))
             SharedRef_ReleaseLocal_43e780(r);
             if ((bl & 0xff) != 0) {
                 *(uint8_t *)(self + 0x25) = 0;
-                CALL(sub_43e5e0, self);
+                CALL(DialogButton_Press, self);
             }
         }
         tmp = CALL_THIS((*(uint32_t **)self)[0x24 / 4], self, r);

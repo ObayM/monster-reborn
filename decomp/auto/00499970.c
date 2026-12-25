@@ -14,7 +14,7 @@ static uint32_t BlendPixel_499970(uint32_t s, uint32_t d) {
 }
 
 /* Software-blits a source buffer into a destination buffer, optionally scaling and alpha-blending non-transparent pixels. */
-GAME_FN(0x499970, THISCALL, uint32_t, BlitScaled_499970,
+GAME_FN(0x499970, THISCALL, uint32_t, Canvas_DrawSubKeyed,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
@@ -33,7 +33,7 @@ GAME_FN(0x499970, THISCALL, uint32_t, BlitScaled_499970,
 
     arg1p = (uint8_t *)arg1;
     base = (uint8_t *)FIELD(uint32_t, arg1p, 8);
-    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

@@ -1,10 +1,8 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x589970, CDECLCALL, uint16_t, Run_FinalDestiny, (uint8_t *p1)) {
-    if ((p1[4] & 4) != 0)
+GAME_FN(0x589970, CDECLCALL, uint16_t, Run_FinalDestiny, (Effect *effect)) {
+    if (effect->negated || Ask_RunStep != 0x80)
         return 0;
-    if (Ask_RunStep != 0x80)
-        return 0;
-    CALL(Field_DestroyBy, (uint16_t *)p1, 0x7ff07ff);
+    CALL(Field_DestroyBy, effect, 0x7ff07ff);
     return 0x7f;
 }

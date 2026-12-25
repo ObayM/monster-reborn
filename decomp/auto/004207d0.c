@@ -49,7 +49,7 @@ static void CopyBytes_4207d0(uint32_t dst, uint32_t src, uint32_t len)
 }
 
 /* advances one tick of the title/loading state machine */
-GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
+GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
 {
     uint8_t *g = (uint8_t *)guest_frame();
     uint32_t key6;
@@ -57,7 +57,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
     uint8_t *cfg;
 
     {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f33e0);
+        uint32_t obj = Mouse_Object;
         CALL_THIS(VtblSlot_4207d0(obj, 4), obj,
                   (uint32_t)(g + 0x1c), (uint32_t)(g + 0x20));
     }
@@ -69,21 +69,21 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         FIELD(uint32_t, self, 0xa4) = 0;
         FIELD(uint8_t, self, 0xf0) = 1;
         FIELD(uint32_t, self, 0x104) = FIELD(uint32_t, self, 0xfc);
-        CALL(sub_420590, self, 0);
+        CALL(LanScreen_PointAtButton, self, 0);
         break;
 
     case 1:
-        CALL(sub_44e900, (uint32_t)(self + 0xdc));
+        CALL(TextInput_HandleKeys, (uint32_t)(self + 0xdc));
 
         if (CALL(Keys_IsPressed, Keys_Object, 1) & 0xff) {
-            CALL(sub_420590, self, 0);
+            CALL(LanScreen_PointAtButton, self, 0);
         }
         else if (CALL(Keys_IsPressed, Keys_Object, 2) & 0xff) {
-            CALL(sub_420590, self, 1);
+            CALL(LanScreen_PointAtButton, self, 1);
         }
 
         {
-            uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+            uint32_t gobj = Mouse_Object;
             if (CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) {
                 int32_t cfg24 = FIELD(int32_t, (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x18), 0x24);
                 int32_t cfg2c = FIELD(int32_t, (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x18), 0x2c);
@@ -96,7 +96,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     int32_t y0 = cfg24 % 1000;
                     int32_t y1 = sum % 1000;
                     if (my >= y0 && my < y1) {
-                        CALL(Ecd_SelectNearestIndex, (uint32_t)(self + 0xdc), mx);
+                        CALL(TextInput_SetCursorAt, (uint32_t)(self + 0xdc), mx);
                     }
                 }
             }
@@ -107,9 +107,9 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         cfg = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x18);
 
         {
-            uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+            uint32_t gobj = Mouse_Object;
             if (CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) {
-                uint32_t got = CALL(sub_417f40, (uint32_t)(self + 0x10), 6);
+                uint32_t got = CALL(ImageList_Get, (uint32_t)(self + 0x10), 6);
                 int32_t cfg34;
                 int32_t xs;
                 int32_t yr;
@@ -157,7 +157,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         }
 
         {
-            uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+            uint32_t gobj = Mouse_Object;
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
                 (CALL(Keys_IsPressed, Keys_Object, 0x14) & 0xff)) {
                 FIELD(uint32_t, self, 0xd8) = 2;
@@ -203,27 +203,27 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
         if (FIELD(uint32_t, self, 0xa4) == 0) {
             FIELD(uint32_t, self, 0xa4) = 1;
-            if (CALL(Manager_Initialize, GAME_VAR(uint32_t, 0x5f3234)) != 0) {
-                uint32_t th1 = CALL(ThreadTable_FindCurrent_494680);
+            if (CALL(NetPeer_Initialize, Net_Object) != 0) {
+                uint32_t th1 = CALL(ThreadTable_GetApp);
                 uint32_t hwnd;
                 uint32_t th2;
                 CALL(Window_HideCursor, th1 + 0x14, 0);
-                hwnd = CALL(sub_494020);
+                hwnd = CALL(WinApp_GetCurrentWindow);
                 WIN32(MessageBoxA, hwnd, STR(0x5eb99c, "Please Install DirectX9"), STR(0x5eb6a4, "Yu-Gi-Oh! Yugi Chaos Reborn"), 0);
-                th2 = CALL(ThreadTable_FindCurrent_494680);
+                th2 = CALL(ThreadTable_GetApp);
                 CALL(Window_HideCursor, th2 + 0x14, 1);
                 FIELD(uint32_t, self, 0xd8) = 2;
                 return;
             }
-            CALL(sub_420590, self, 2);
+            CALL(LanScreen_PointAtButton, self, 2);
         }
 
         if (CALL(Keys_IsPressed, Keys_Object, 3) & 0xff) {
-            CALL(sub_420590, self, 2);
+            CALL(LanScreen_PointAtButton, self, 2);
             CALL(Sound_Play, 0x10000000, 0);
         }
         else if (CALL(Keys_IsPressed, Keys_Object, 4) & 0xff) {
-            CALL(sub_420590, self, 3);
+            CALL(LanScreen_PointAtButton, self, 3);
             CALL(Sound_Play, 0x10000000, 0);
         }
 
@@ -233,7 +233,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         i = 0;
 
         do {
-            uint32_t got = CALL(sub_417f40, (uint32_t)(self + 0x10), i + 9);
+            uint32_t got = CALL(ImageList_Get, (uint32_t)(self + 0x10), i + 9);
             int32_t fieldval;
             int32_t cfg3c;
             int32_t startx;
@@ -261,7 +261,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 my < (int32_t)((uint32_t)ystart + (uint32_t)h)) {
                 uint32_t gobj;
                 FIELD(uint32_t, self, 0xd4) = (i == 0) ? 1u : 0u;
-                gobj = GAME_VAR(uint32_t, 0x5f33e0);
+                gobj = Mouse_Object;
                 if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) ||
                     (CALL(Keys_IsPressed, Keys_Object, 6) & 0xff)) {
                     FIELD(uint32_t, self, 0x9c) = 4;
@@ -276,7 +276,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         } while ((int32_t)FIELD(uint32_t, g, 0x10) < 0x58);
 
         {
-            uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+            uint32_t gobj = Mouse_Object;
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
                 (CALL(Keys_IsPressed, Keys_Object, 0x14) & 0xff)) {
                 FIELD(uint32_t, self, 0xd8) = 2;
@@ -334,7 +334,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if (ptr == 0) {
                 ptr = ADDR(String_Empty);
             }
-            ret = CALL(sub_4437f0, GAME_VAR(uint32_t, 0x5f3234),
+            ret = CALL(NetPeer_FindHosts, Net_Object,
                             ptr, FIELD(uint32_t, self, 0xb8));
             if (ret == 0) {
                 FIELD(uint32_t, self, 0x9c) = 6;
@@ -348,7 +348,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if (ptr == 0) {
                 ptr = ADDR(String_Empty);
             }
-            ret = CALL(sub_443790, GAME_VAR(uint32_t, 0x5f3234),
+            ret = CALL(NetPeer_Host, Net_Object,
                             ptr, FIELD(uint32_t, self, 0xb8));
             if (ret == 0) {
                 FIELD(uint32_t, self, 0x9c) = 7;
@@ -369,11 +369,11 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         uint32_t cur;
 
         if (FIELD(uint32_t, self, 0xa4) == 0) {
-            CALL(sub_420590, self, 4);
+            CALL(LanScreen_PointAtButton, self, 4);
             FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
         }
 
-        head = CALL(sub_443840, GAME_VAR(uint32_t, 0x5f3234));
+        head = CALL(NetPeer_LockHostList, Net_Object);
         FIELD(uint32_t, g, 0x14) = head;
 
         if (head != 0) {
@@ -392,21 +392,21 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
                     if ((int32_t)FIELD(uint32_t, g, 0x2c) == (int32_t)count) {
                         uint32_t obj;
-                        CALL(SharedRef_Init_422140, (uint32_t)(g + 0x48), 0, 0);
+                        CALL(SharedRef_InitLanGame, (uint32_t)(g + 0x48), 0, 0);
                         obj = CALL(Mem_Alloc, 0xf0);
                         FIELD(uint32_t, g, 0x10) = obj;
                         if (obj != 0) {
                             *(uint32_t *)obj = 0;
-                            CALL(sub_486050, obj + 4, (uint32_t)(g + 0x27));
+                            CALL(Vector_ConstructWithAlloc, obj + 4, (uint32_t)(g + 0x27));
                             CALL(TextSprite_Init, obj + 0x14);
                         }
                         else {
                             obj = 0;
                         }
                         CALL(SharedRef_Set, (uint32_t)(g + 0x48), obj);
-                        CALL(Vec16_Insert_422170, (uint32_t)(self + 0xbf8),
+                        CALL(Vector_InsertLanGame, (uint32_t)(self + 0xbf8),
                                   FIELD(uint32_t, self, 0xc00), (uint32_t)(g + 0x48));
-                        CALL(SharedRef_Release_421eb0, (uint32_t)(g + 0x48));
+                        CALL(SharedRef_DestructLanGame, (uint32_t)(g + 0x48));
                     }
 
                     begin = FIELD(uint32_t, self, 0xbfc);
@@ -426,12 +426,12 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                             uint32_t existing;
                             uint32_t j;
                             uint8_t *strbuf = g + 0x58;
-                            strbuf[0] = GAME_VAR(uint8_t, 0x5f23d4);
+                            strbuf[0] = String_Blank;
                             for (j = 1; j < 0x104; j++) {
                                 strbuf[j] = 0;
                             }
                             if (srcstr != 0) {
-                                CALL(ValidateAndCall_401d40, (uint32_t)strbuf, srcstr, 0x104);
+                                CALL(String_WideToAnsiChecked, (uint32_t)strbuf, srcstr, 0x104);
                             }
                             existing = *(uint32_t *)(entry + 8);
                             if (existing == 0) {
@@ -439,19 +439,19 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                             }
                             if (StrDiff_4207d0((const uint8_t *)(uint32_t)existing, strbuf) != 0) {
                                 uint32_t len = StrLen_4207d0(strbuf);
-                                if (CALL(StrBuf_Reserve, entry + 4, len, 1) & 0xff) {
+                                if (CALL(String_Reserve, entry + 4, len, 1) & 0xff) {
                                     uint32_t dst = *(uint32_t *)(entry + 8);
                                     CopyBytes_4207d0(dst, (uint32_t)strbuf, len);
-                                    CALL(sub_402960, entry + 4, len);
+                                    CALL(String_SetLength, entry + 4, len);
                                 }
                                 {
-                                    uint32_t idx = CALL(sub_40f650, 1);
-                                    CALL(Font_SetByIndex, entry + 0x94, idx);
-                                    CALL(Obj_SetField18, entry + 0x94, 0xff);
-                                    CALL(sub_544b40, entry + 0x94, 0xffffffff);
-                                    CALL(sub_544b70, entry + 0x94, 700);
-                                    CALL(sub_544b20, entry + 0x94, 0x12);
-                                    CALL(Str_Assign_544f80, entry + 0x94, entry + 4);
+                                    uint32_t idx = CALL(Language_AdjustId, 1);
+                                    CALL(Font_SetFaceByIndex, entry + 0x94, idx);
+                                    CALL(Font_SetColor, entry + 0x94, 0xff);
+                                    CALL(Font_SetShadowColor, entry + 0x94, 0xffffffff);
+                                    CALL(Font_SetWeight, entry + 0x94, 700);
+                                    CALL(Font_SetHeight, entry + 0x94, 0x12);
+                                    CALL(String_Assign, entry + 0x94, entry + 4);
                                     CALL(TextSprite_Draw, entry + 0x14);
                                 }
                             }
@@ -466,14 +466,14 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             }
         }
 
-        CALL(ForwardToField_443850, GAME_VAR(uint32_t, 0x5f3234));
+        CALL(NetPeer_UnlockHostList, Net_Object);
 
         {
-            uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+            uint32_t gobj = Mouse_Object;
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
                 (CALL(Keys_IsPressed, Keys_Object, 0x14) & 0xff)) {
-                CALL(sub_443820, GAME_VAR(uint32_t, 0x5f3234));
-                CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
+                CALL(NetPeer_StopSearch, Net_Object);
+                CALL(NetPeer_Close, Net_Object);
                 FIELD(uint32_t, self, 0x9c) = 4;
                 FIELD(uint32_t, self, 0xa0) = 0xffffffff;
                 FIELD(uint32_t, self, 0xa4) = 0;
@@ -556,17 +556,17 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
             if (((uint32_t)(d0 + 1) < total) &&
                 (CALL(Keys_IsPressed, Keys_Object, 2) & 0xff)) {
-                CALL(sub_420590, self, d0 + 5);
+                CALL(LanScreen_PointAtButton, self, d0 + 5);
                 CALL(Sound_Play, 0x10000000, 0);
             }
             else if ((d0 - 1) >= 0 &&
                      (CALL(Keys_IsPressed, Keys_Object, 1) & 0xff)) {
-                CALL(sub_420590, self, d0 + 3);
+                CALL(LanScreen_PointAtButton, self, d0 + 3);
                 CALL(Sound_Play, 0x10000000, 0);
             }
 
             if (d0 >= 0) {
-                uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+                uint32_t gobj = Mouse_Object;
                 if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) ||
                     (CALL(Keys_IsPressed, Keys_Object, 6) & 0xff)) {
                     uint32_t ptr = FIELD(uint32_t, self, 0xac);
@@ -579,7 +579,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     begin = FIELD(uint32_t, self, 0xbfc);
                     eptr = *(uint32_t *)(begin + ((uint32_t)d0 << 4) + 4);
                     val = *(uint32_t *)eptr;
-                    ret = CALL(sub_443860, GAME_VAR(uint32_t, 0x5f3234), ptr, val);
+                    ret = CALL(NetPeer_Join, Net_Object, ptr, val);
                     if (ret == 0) {
                         FIELD(uint32_t, self, 0x9c) = 7;
                         FIELD(uint32_t, self, 0xa0) = 0;
@@ -600,17 +600,17 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             break;
 
         case 1: {
-            uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
+            uint32_t gobj = Mouse_Object;
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
                 (CALL(Keys_IsPressed, Keys_Object, 0x14) & 0xff)) {
-                CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
+                CALL(NetPeer_Close, Net_Object);
                 FIELD(uint32_t, self, 0x9c) = 4;
                 FIELD(uint32_t, self, 0xa0) = 0xffffffff;
                 FIELD(uint32_t, self, 0xa4) = 0;
                 CALL(Sound_Play, 0x10000002, 0);
                 return;
             }
-            if (CALL(sub_444220) != 0) {
+            if (CALL(NetPeer_HasBothPlayers) != 0) {
                 FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             }
             return;
@@ -628,26 +628,26 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 uint32_t cur;
                 uint32_t rem;
                 uint32_t move;
-                if (GAME_VAR(uint32_t, 0x5f3268) < ebx) {
-                    CALL(Xran_5c1d02);
+                if (Lan_MyNameLength < ebx) {
+                    CALL(String_ThrowOutOfRange);
                 }
                 CALL(Str_Unshare, (uint32_t)0x5f3260);
-                cur = GAME_VAR(uint32_t, 0x5f3268);
+                cur = Lan_MyNameLength;
                 rem = (uint32_t)(cur - ebx);
                 move = maxlen;
                 if (rem < move) {
                     move = rem;
                 }
                 if (move != 0) {
-                    uint32_t data = GAME_VAR(uint32_t, 0x5f3264);
+                    uint32_t data = Lan_MyNameText;
                     uint32_t dst = (uint32_t)(data + ebx);
                     uint32_t src = (uint32_t)(dst + move);
                     uint32_t count = (uint32_t)(rem - move);
                     uint32_t newlen;
-                    CALL(memmove_5c38c0, dst, src, count);
-                    newlen = GAME_VAR(uint32_t, 0x5f3268) - move;
-                    if (CALL(StrBuf_Reserve, (uint32_t)0x5f3260, newlen, 0) & 0xff) {
-                        CALL(sub_402960, (uint32_t)0x5f3260, newlen);
+                    CALL(Mem_MoveBytes, dst, src, count);
+                    newlen = Lan_MyNameLength - move;
+                    if (CALL(String_Reserve, (uint32_t)0x5f3260, newlen, 0) & 0xff) {
+                        CALL(String_SetLength, (uint32_t)0x5f3260, newlen);
                     }
                 }
                 CALL(String_Erase, (uint32_t)0x5f3260, 0, 0);
@@ -667,31 +667,31 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
                 if (optimized) {
                     uint32_t ptr;
-                    CALL(RefString_Release, (uint32_t)0x5f3260, 1);
+                    CALL(String_Tidy, (uint32_t)0x5f3260, 1);
                     ptr = FIELD(uint32_t, self, 0xac);
                     if (ptr == 0) {
                         ptr = ADDR(String_Empty);
                     }
-                    GAME_VAR(uint32_t, 0x5f3264) = ptr;
-                    GAME_VAR(uint32_t, 0x5f3268) = FIELD(uint32_t, self, 0xb0);
+                    Lan_MyNameText = ptr;
+                    Lan_MyNameLength = FIELD(uint32_t, self, 0xb0);
                     GAME_VAR(uint32_t, 0x5f326c) = FIELD(uint32_t, self, 0xb4);
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
-                    if (CALL(StrBuf_Reserve, (uint32_t)0x5f3260, ebx, 1) & 0xff) {
+                    if (CALL(String_Reserve, (uint32_t)0x5f3260, ebx, 1) & 0xff) {
                         uint32_t src = FIELD(uint32_t, self, 0xac);
-                        uint32_t dst = GAME_VAR(uint32_t, 0x5f3264);
+                        uint32_t dst = Lan_MyNameText;
                         if (src == 0) {
                             src = ADDR(String_Empty);
                         }
                         CopyBytes_4207d0(dst, src, ebx);
-                        GAME_VAR(uint32_t, 0x5f3268) = ebx;
-                        *(uint8_t *)(GAME_VAR(uint32_t, 0x5f3264) + ebx) = 0;
+                        Lan_MyNameLength = ebx;
+                        *(uint8_t *)(Lan_MyNameText + ebx) = 0;
                     }
                 }
             }
 
-            CALL(StrEntry_CopyFromSlot, GAME_VAR(uint32_t, 0x5f3234),
+            CALL(NetPeer_GetPlayerName, Net_Object,
                       (uint32_t)(g + 0x30), 1);
 
             {
@@ -715,26 +715,26 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
                 if (optimized2) {
                     uint32_t ptr;
-                    CALL(RefString_Release, (uint32_t)0x5f3270, 1);
+                    CALL(String_Tidy, (uint32_t)0x5f3270, 1);
                     ptr = FIELD(uint32_t, g, 0x34);
                     if (ptr == 0) {
                         ptr = ADDR(String_Empty);
                     }
-                    GAME_VAR(uint32_t, 0x5f3274) = ptr;
-                    GAME_VAR(uint32_t, 0x5f3278) = FIELD(uint32_t, g, 0x38);
+                    Lan_TheirNameText = ptr;
+                    Lan_TheirNameLength = FIELD(uint32_t, g, 0x38);
                     GAME_VAR(uint32_t, 0x5f327c) = FIELD(uint32_t, g, 0x3c);
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
-                    if (CALL(StrBuf_Reserve, (uint32_t)0x5f3270, ebx2, 1) & 0xff) {
+                    if (CALL(String_Reserve, (uint32_t)0x5f3270, ebx2, 1) & 0xff) {
                         uint32_t src = FIELD(uint32_t, g, 0x34);
-                        uint32_t dst = GAME_VAR(uint32_t, 0x5f3274);
+                        uint32_t dst = Lan_TheirNameText;
                         if (src == 0) {
                             src = ADDR(String_Empty);
                         }
                         CopyBytes_4207d0(dst, src, ebx2);
-                        GAME_VAR(uint32_t, 0x5f3278) = ebx2;
-                        *(uint8_t *)(GAME_VAR(uint32_t, 0x5f3274) + ebx2) = 0;
+                        Lan_TheirNameLength = ebx2;
+                        *(uint8_t *)(Lan_TheirNameText + ebx2) = 0;
                     }
                 }
             }
@@ -754,7 +754,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             FIELD(uint32_t, g, 0x34) = 0;
             FIELD(uint32_t, g, 0x38) = 0;
             FIELD(uint32_t, g, 0x3c) = 0;
-            CALL(Deck_ModeDispatch, 3, 0);
+            CALL(Duel_SetUp, 3, 0);
             FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             break;
         }
@@ -764,7 +764,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             }
             if (CALL(Net_IsLost) != 0) {
-                CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
+                CALL(NetPeer_Close, Net_Object);
                 FIELD(uint32_t, self, 0x9c) = 8;
                 FIELD(uint32_t, self, 0xa0) = 0;
                 FIELD(uint32_t, self, 0xa4) = 0;
@@ -779,7 +779,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
     }
 
     case 8:
-        CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
+        CALL(NetPeer_Close, Net_Object);
         FIELD(uint32_t, self, 0xd8) = 4;
         break;
     }

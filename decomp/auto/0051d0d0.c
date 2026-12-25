@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* clamps a rect, converts each 16-bit RGB555 pixel through the palette table at 0xa2ee04, and plots it */
+/* clamps a rect, converts each 16-bit RGB555 pixel through the palette table at Pixel_MulTable, and plots it */
 typedef struct {
     uint32_t f00; /* 0x00 */
     uint32_t f04; /* 0x04 */
@@ -10,14 +10,14 @@ _Static_assert(offsetof(Surface51d0d0, f04) == 4 && offsetof(Surface51d0d0, f08)
 
 static void PlotRemappedPixel_51d0d0(uint32_t dst, uint32_t base16, uint32_t pix)
 {
-    const uint8_t *tab = (const uint8_t *)0xa2ee04;
+    const uint8_t *tab = (const uint8_t *)ADDR(Pixel_MulTable);
     uint32_t b = tab[base16 + ((pix & 0x1f) << 3)];
     uint32_t g = tab[base16 + ((pix >> 2) & 0xf8)];
     uint32_t r = tab[base16 + ((pix >> 7) & 0xf8)];
-    CALL(Color_Pack_4d3bd0, (uint8_t *)(uintptr_t)dst, r, g, b);
+    CALL(Pixel555_Set, (uint8_t *)(uintptr_t)dst, r, g, b);
 }
 
-GAME_FN(0x51d0d0, CDECLCALL, uint32_t, Surface_RemapRect_51d0d0,
+GAME_FN(0x51d0d0, CDECLCALL, uint32_t, Surface_FadeRectAlpha555,
         (uint32_t param_1, Surface51d0d0 *surf, uint32_t shade, int32_t *inRect))
 {
     int32_t rect[4];
@@ -30,7 +30,7 @@ GAME_FN(0x51d0d0, CDECLCALL, uint32_t, Surface_RemapRect_51d0d0,
 
     (void)param_1;
 
-    pr = CALL(Rect_Clamp, surf, rect, inRect);
+    pr = CALL(Canvas_ClipRect, surf, rect, inRect);
     rp = (uint32_t *)(uintptr_t)pr;
 
     x0 = rp[0];

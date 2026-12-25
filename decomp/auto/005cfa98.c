@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* strnlen: length of string, capped at maxlen */
-GAME_FN(0x5cfa98, CDECLCALL, int32_t, strnlen_5cfa98, (const char *s, int32_t n)) {
+GAME_FN(0x5cfa98, CDECLCALL, int32_t, Crt_StrNLen, (const char *s, int32_t n)) {
     const char *p = s;
     int32_t c = n - 1;
     if (n != 0) {

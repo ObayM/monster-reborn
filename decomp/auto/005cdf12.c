@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* CRT _set_osfhnd: associate an OS handle with a CRT file descriptor */
-GAME_FN(0x5cdf12, CDECLCALL, uint32_t, SetOsfHandle_5cdf12, (uint32_t fd, uint32_t handle)) {
-    if (fd < GAME_VAR(uint32_t, 0xa586c0)) {
-        uint32_t *slot = &GAME_VAR(uint32_t, 0xa585c0 + (((int32_t)fd >> 5) * 4));
+GAME_FN(0x5cdf12, CDECLCALL, uint32_t, CRT_SetOsHandle, (uint32_t fd, uint32_t handle)) {
+    if (fd < Lowio_HandleCount) {
+        uint32_t *slot = &GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + (((int32_t)fd >> 5) * 4));
         uint32_t off = (fd & 0x1f) * 0x24;
         if (FIELD(int32_t, *slot, off) == -1) {
-            if (GAME_VAR(int32_t, 0x5f0ee4) == 1) {
+            if (GAME_VAR(int32_t, ADDR(Crt_AppType)) == 1) {
                 if (fd == 0) {
                     WIN32(SetStdHandle, 0xfffffff6, handle);
                 } else if (fd == 1) {
@@ -19,7 +19,7 @@ GAME_FN(0x5cdf12, CDECLCALL, uint32_t, SetOsfHandle_5cdf12, (uint32_t fd, uint32
             return 0;
         }
     }
-    *(uint32_t *)CALL(sub_5c8513) = 9;
-    *(uint32_t *)CALL(sub_5c851c) = 0;
+    *(uint32_t *)CALL(Crt_GetErrnoPtr) = 9;
+    *(uint32_t *)CALL(Crt_GetDosErrnoPtr) = 0;
     return 0xffffffff;
 }

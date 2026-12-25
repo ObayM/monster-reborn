@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Sets up/updates the sub-object at this+0x64 (creating it if absent) and positions it from a grid cell */
-GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x466920, THISCALL, uint32_t, DeckTable_PickUpTrunkCard, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t *obj;
     uint8_t *p;
     uint32_t arg;
@@ -16,8 +16,8 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
         FIELD(uint32_t, (uint8_t *)guest_frame(), 0x18) = (uint32_t)esi;
         if (esi != NULL) {
             uint16_t cx, dx;
-            CALL(sub_45cf80, esi, 1);
-            CALL(MegeList_Init, esi + 0x10, 0xffffffff);
+            CALL(ScreenObject_Construct, esi, 1);
+            CALL(CardSprite_Construct, esi + 0x10, 0xffffffff);
             cx = FIELD(uint16_t, esi, 0x6e);
             dx = FIELD(uint16_t, esi, 0x6c);
             FIELD(uint32_t, esi, 0x64) = 0;
@@ -38,7 +38,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
             FIELD(uint16_t, esi, 0x6e) = cx;
             FIELD(uint16_t, esi, 0x6c) = dx;
             FIELD(uint32_t, esi, 0xc) = 0x7d3;
-            GAME_VAR(uint8_t, 0x5f339c) = 1;
+            DeckTable_ShowPointed = 1;
             FIELD(uint32_t, esi, 0x74) = 0x100;
             FIELD(uint8_t, esi, 0x1d) = 0;
             FIELD(uint32_t, esi, 0x4c) = 0;
@@ -46,7 +46,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
             FIELD(uint32_t, esi, 0x20) = 0;
             FIELD(uint32_t, esi, 0x44) = 0;
             FIELD(uint32_t, esi, 0x48) = 0;
-            GAME_VAR(uint32_t, 0x5f33a0) = 0;
+            DeckTable_SelectedTile = 0;
             FIELD(uint32_t, esi, 0x50) = a2;
             FIELD(uint32_t, esi, 0x14) = a2;
             ebp = esi;
@@ -75,7 +75,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
     else
         arg = 0;
 
-    r = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
+    r = CALL(ImageList_Get, CardArt_MiniList, arg);
     CALL_THIS(((uint32_t *)FIELD(uint32_t, r, 0))[0x38 / 4], r,
               (uint32_t)((uint8_t *)guest_frame() + 0x14),
               (uint32_t)((uint8_t *)guest_frame() + 0x10));

@@ -1,57 +1,57 @@
 #include "../decomp.h"
 
 /* constructs and initializes the game's large global object graph */
-GAME_FN(0x46c5f0, THISCALL, uint32_t, sub_46c5f0, (uint8_t *self)) {
-    FIELD(uint32_t, self, 0x0000) = 0x5db840u;
+GAME_FN(0x46c5f0, THISCALL, uint32_t, TrunkPanel_Destruct, (uint8_t *self)) {
+    FIELD(uint32_t, self, 0x0000) = ADDR(TrunkPanel_Vtable);
 
-    GAME_VAR(uint32_t, 0x5f33a8) = 0u;
-    GAME_VAR(uint8_t, 0x5f33ae) = 0u;
-    GAME_VAR(uint8_t, 0x5f33ad) = 0u;
+    GAME_VAR(uint32_t, ADDR(TrunkPanel_SlideX)) = 0u;
+    TrunkPanel_ScrollPending = 0u;
+    TrunkPanel_ListStale = 0u;
 
-    CALL(VectorDtorIterator_5c3c2d, self + 0x4558, 0xd8u, 0x0au, AT_Obj_Destroy_463a40);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x3ce8, 0xd8u, 0x0au, AT_Obj_Destroy_463a40);
+    CALL(Array_DestructEach, self + 0x4558, 0xd8u, 0x0au, AT_Label_Destruct);
+    CALL(Array_DestructEach, self + 0x3ce8, 0xd8u, 0x0au, AT_Label_Destruct);
 
-    FIELD(uint32_t, self, 0x3c0c) = 0x5db800u;
+    FIELD(uint32_t, self, 0x3c0c) = ADDR(Label_Vtable);
     {
-        uint32_t count = GAME_VAR(uint32_t, 0x5f33a4) - 1u;
-        GAME_VAR(uint32_t, 0x5f33a4) = count;
+        uint32_t count = Label_Users - 1u;
+        Label_Users = count;
         if (count == 0u) {
-            uint32_t obj = GAME_VAR(uint32_t, 0x5f3380);
+            uint32_t obj = Label_Pictures;
             if (obj != 0u) {
                 uint32_t vt = FIELD(uint32_t, (void *)(uintptr_t)obj, 0x00);
                 CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x34), (void *)(uintptr_t)obj, 1u);
-                GAME_VAR(uint32_t, 0x5f3380) = 0u;
+                Label_Pictures = 0u;
             }
         }
     }
-    CALL(sub_4a9db0, self + 0x3c1c);
-    CALL(sub_45cfe0, self + 0x3c0c);
+    CALL(Surface_Destruct, self + 0x3c1c);
+    CALL(ScreenObject_Destruct, self + 0x3c0c);
 
-    FIELD(uint32_t, self, 0x3b34) = 0x5db800u;
+    FIELD(uint32_t, self, 0x3b34) = ADDR(Label_Vtable);
     {
-        uint32_t count = GAME_VAR(uint32_t, 0x5f33a4) - 1u;
-        GAME_VAR(uint32_t, 0x5f33a4) = count;
+        uint32_t count = Label_Users - 1u;
+        Label_Users = count;
         if (count == 0u) {
-            uint32_t obj = GAME_VAR(uint32_t, 0x5f3380);
+            uint32_t obj = Label_Pictures;
             if (obj != 0u) {
                 uint32_t vt = FIELD(uint32_t, (void *)(uintptr_t)obj, 0x00);
                 CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x34), (void *)(uintptr_t)obj, 1u);
-                GAME_VAR(uint32_t, 0x5f3380) = 0u;
+                Label_Pictures = 0u;
             }
         }
     }
-    CALL(sub_4a9db0, self + 0x3b44);
-    CALL(sub_45cfe0, self + 0x3b34);
+    CALL(Surface_Destruct, self + 0x3b44);
+    CALL(ScreenObject_Destruct, self + 0x3b34);
 
-    CALL(VectorDtorIterator_5c3c2d, self + 0x32c4, 0xd8u, 0xau, AT_Obj_Destroy_463a40);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x2a54, 0xd8u, 0xau, AT_Obj_Destroy_463a40);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x21e4, 0xd8u, 0xau, AT_Obj_Destroy_463a40);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x1974, 0xd8u, 0xau, AT_Obj_Destroy_463a40);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x1104, 0xd8u, 0xau, AT_Obj_Destroy_463a40);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x086c, 0xdcu, 0xau, 0x41aad0u);
-    CALL(VectorDtorIterator_5c3c2d, self + 0x022c, 0xc8u, 0x8u, 0x448080u);
+    CALL(Array_DestructEach, self + 0x32c4, 0xd8u, 0xau, AT_Label_Destruct);
+    CALL(Array_DestructEach, self + 0x2a54, 0xd8u, 0xau, AT_Label_Destruct);
+    CALL(Array_DestructEach, self + 0x21e4, 0xd8u, 0xau, AT_Label_Destruct);
+    CALL(Array_DestructEach, self + 0x1974, 0xd8u, 0xau, AT_Label_Destruct);
+    CALL(Array_DestructEach, self + 0x1104, 0xd8u, 0xau, AT_Label_Destruct);
+    CALL(Array_DestructEach, self + 0x086c, 0xdcu, 0xau, AT_TextSprite_Destruct);
+    CALL(Array_DestructEach, self + 0x022c, 0xc8u, 0x8u, AT_Button_Destruct);
 
-    CALL(sub_4a9db0, self + 0x01a8);
+    CALL(Surface_Destruct, self + 0x01a8);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0x019c);
@@ -69,22 +69,22 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, sub_46c5f0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x01a0) = 0u;
     FIELD(uint32_t, self, 0x01a4) = 0u;
 
-    FIELD(uint32_t, self, 0x011c) = 0x5da4b0u;
+    FIELD(uint32_t, self, 0x011c) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x011c, 0x7fffffffu);
-    CALL(Vec_ClearOwned, self + 0x0178);
+    CALL(OwnVec_DeleteAll, self + 0x0178);
     CALL(OwnVec_Clear, self + 0x0178);
-    CALL(sub_549630, self + 0x011c);
+    CALL(AssetList_Destruct, self + 0x011c);
 
-    CALL(RefString_Release, self + 0x00f0, 1u);
+    CALL(String_Tidy, self + 0x00f0, 1u);
 
-    FIELD(uint32_t, self, 0x0074) = 0x5da4b0u;
+    FIELD(uint32_t, self, 0x0074) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x0074, 0x7fffffffu);
-    CALL(Vec_ClearOwned, self + 0x00d0);
+    CALL(OwnVec_DeleteAll, self + 0x00d0);
     CALL(OwnVec_Clear, self + 0x00d0);
-    CALL(sub_549630, self + 0x0074);
+    CALL(AssetList_Destruct, self + 0x0074);
 
-    FIELD(uint32_t, self, 0x0010) = 0x5daa98u;
-    FIELD(uint32_t, self, 0x0014) = 0x5daa58u;
+    FIELD(uint32_t, self, 0x0010) = ADDR(Control_Vtable);
+    FIELD(uint32_t, self, 0x0014) = ADDR(SharedRef_MouseVtable);
 
     {
         uint32_t next = FIELD(uint32_t, self, 0x001c);
@@ -108,6 +108,6 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, sub_46c5f0, (uint8_t *self)) {
     }
 
     FIELD(uint32_t, self, 0x0018) = 0u;
-    FIELD(uint32_t, self, 0x0014) = 0x5da448u;
-    return CALL(sub_45cfe0, self);
+    FIELD(uint32_t, self, 0x0014) = ADDR(SharedRef_BaseVtable);
+    return CALL(ScreenObject_Destruct, self);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* periodic state update: asks a listener using the current 7-bit state, or bumps the counter and updates state */
-GAME_FN(0x40c090, CDECLCALL, uint32_t, sub_40c090, (void)) {
+GAME_FN(0x40c090, CDECLCALL, uint32_t, Command_OpenSelection, (void)) {
     uint32_t v0 = Event_Current;
     uint32_t edx = Command_State;
     uint32_t v1 = Event_Arg2;
@@ -11,7 +11,7 @@ GAME_FN(0x40c090, CDECLCALL, uint32_t, sub_40c090, (void)) {
     uint32_t eax = (v1 >> 16) & 0xffffu;
 
     if ((edx & 0x7fu) != 0) {
-        uint32_t p = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t p = DuelField_Instance;
         uint32_t obj = *(uint32_t *)(p + 0x1308);
         eax = p;
         if (obj != 0) {

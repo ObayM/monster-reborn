@@ -1,28 +1,28 @@
 #include "../decomp.h"
 
 /* constructor for the duel effect coin object */
-GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
+GAME_FN(0x4571d0, THISCALL, uint32_t, CoinEffect_Construct, (uint8_t *self, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint8_t *edi = self + 0x28;
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
     *(uint32_t *)(frame + 0x18) = (uint32_t)edi;
-    CALL(sub_417f80, edi);
-    CALL(sub_44c710, edi + 0x5c);
+    CALL(ImageList_ConstructBase, edi);
+    CALL(Vector_Construct, edi + 0x5c);
 
-    *(uint32_t *)(edi + 0x00) = 0x5da4b0;
+    *(uint32_t *)(edi + 0x00) = ADDR(ImageList_Vtable);
     *(uint8_t  *)(edi + 0x6c) = 0;
     *(uint32_t *)(edi + 0x78) = 0;
     *(uint32_t *)(edi + 0x74) = 0;
     *(uint32_t *)(edi + 0x70) = 0;
 
     *(uint8_t *)(edi + 0x7c) = (uint8_t)arg0;
-    CALL(RefString_Release, edi + 0x7c, 0);
+    CALL(String_Tidy, edi + 0x7c, 0);
 
-    *(uint32_t *)(edi + 0x00) = 0x5da45c;
-    CALL(sub_4a9cc0, self + 0xb4);
+    *(uint32_t *)(edi + 0x00) = ADDR(Layout_Vtable);
+    CALL(Surface_Construct, self + 0xb4);
 
-    *(uint32_t *)(self + 0x00) = 0x5db404;
+    *(uint32_t *)(self + 0x00) = ADDR(CoinEffect_Vtable);
 
     uint32_t ret1 = CALL(String_Construct, frame + 0x38, STR(0x5eba6c, "duel/effect/coin.txt"), frame + 0x12);
     *(uint32_t *)(frame + 0x18) = ret1;
@@ -31,12 +31,12 @@ GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0,
 
     uint32_t first_ptr = *(uint32_t *)(frame + 0x18);
     uint32_t tmp[4];
-    CALL(StrCopyAppend_40eed0, tmp, ret2, first_ptr);
+    CALL(String_Concat, tmp, ret2, first_ptr);
 
     CALL_THIS(*(uint32_t *)(*(uint32_t *)edi), edi, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-    CALL(RefString_Release, frame + 0x28, 1);
-    CALL(RefString_Release, frame + 0x38, 1);
+    CALL(String_Tidy, frame + 0x28, 1);
+    CALL(String_Tidy, frame + 0x38, 1);
 
     *(uint32_t *)(self + 0x0c) = 0x110;
     *(uint32_t *)(self + 0x10) = 0xffffff80;

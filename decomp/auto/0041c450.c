@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* multiple-inheritance destructor that releases a shared object reference */
-GAME_FN(0x41c450, THISCALL, void, SharedRef_Dtor_41c450, (uint8_t *self))
+GAME_FN(0x41c450, THISCALL, void, DetailScrollBar_Destruct, (uint8_t *self))
 {
     uint8_t *base = self + 4;
     uint8_t *next;
 
-    *(uint32_t *)self = 0x5daa98;
-    *(uint32_t *)base = 0x5daa58;
+    *(uint32_t *)self = ADDR(Control_Vtable);
+    *(uint32_t *)base = ADDR(SharedRef_MouseVtable);
 
     next = *(uint8_t **)(base + 8);
     if (next != NULL) {
@@ -25,5 +25,5 @@ GAME_FN(0x41c450, THISCALL, void, SharedRef_Dtor_41c450, (uint8_t *self))
     }
 
     *(uint32_t *)(base + 4) = 0;
-    *(uint32_t *)base = 0x5da448;
+    *(uint32_t *)base = ADDR(SharedRef_BaseVtable);
 }

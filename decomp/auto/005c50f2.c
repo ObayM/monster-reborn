@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* calloc: allocate count*size zeroed bytes, via the small-block heap or HeapAlloc */
-GAME_FN(0x5c50f2, CDECLCALL, void *, calloc_5c50f2, (int count, int size)) {
+GAME_FN(0x5c50f2, CDECLCALL, void *, Crt_Calloc, (int count, int size)) {
     uint32_t total = (uint32_t)(count * size);
     uint32_t rounded = total;
     uint32_t p;
@@ -13,19 +13,19 @@ GAME_FN(0x5c50f2, CDECLCALL, void *, calloc_5c50f2, (int count, int size)) {
     for (;;) {
         p = 0;
         if (rounded < 0xffffffe1u) {
-            if (total <= GAME_VAR(uint32_t, 0x5f1c14)) {
-                CALL(CrtLock_5c646e, 9);
-                p = CALL(SbhAllocBlock_5ca619, total);
-                CALL(LeaveCriticalSectionByIndex_5c64cf, 9);
+            if (total <= Sbh_Threshold) {
+                CALL(Crt_Lock, 9);
+                p = CALL(Sbh_AllocBlock, total);
+                CALL(Crt_Unlock, 9);
                 if (p != 0) {
-                    CALL(memset_5c9b50, p, 0, total);
+                    CALL(Crt_MemSet, p, 0, total);
                     return (void *)p;
                 }
             }
-            p = WIN32(HeapAlloc, GAME_VAR(uint32_t, 0xa596fc), 8, rounded);
+            p = WIN32(HeapAlloc, Heap_Handle, 8, rounded);
             if (p != 0) return (void *)p;
         }
-        if (GAME_VAR(uint32_t, 0xa53b4c) == 0) return (void *)p;
-        if (CALL(sub_5cadc4, rounded) == 0) return (void *)0;
+        if (Heap_NewMode == 0) return (void *)p;
+        if (CALL(Heap_CallNewHandler, rounded) == 0) return (void *)0;
     }
 }

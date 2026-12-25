@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* one-time initialisation of the IME-enabled state */
+/* Turns the input method editor on. */
 GAME_FN(0x547610, CDECLCALL, uint32_t, Input_InitIME, (void)) {
-    if (GAME_VAR(uint32_t, 0xa3ee04) != 1) {
-        GAME_VAR(uint32_t, 0xa3ee04) = 1;
-        uint32_t h = CALL(sub_494020, 1);
+    if (Input_ImeState != 1) {
+        Input_ImeState = 1;
+        uint32_t h = CALL(WinApp_GetCurrentWindow, 1);
         return CALL_STD(0x5c1ad0, h, 1);
     }
     return 1;

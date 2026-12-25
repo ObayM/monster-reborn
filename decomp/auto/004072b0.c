@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine tick updating the game's scenario/event counters */
-GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
+GAME_FN(0x4072b0, CDECLCALL, void, Command_GraveCardToSpell, (void)) {
     uint32_t ab = Event_Current;
     uint32_t side = (ab & 0xffffu) >> 15;
     uint32_t id = CALL(Card_FromKind, (ab >> 16) & 0xffffu) & 0xffffu;
@@ -12,12 +12,12 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
     uint32_t state = Command_State & 0x7fu;
 
     if (state == 0) {
-        uint32_t rec = CALL(Record_GetSubBlock, side, 0xe);
+        uint32_t rec = CALL(CardViews_GetPile, side, 0xe);
         if (*(uint32_t *)(rec + 0x10u) != id) {
             CALL(Grave_BringToTop, side, id);
             CALL(Sound_PlayMenu, 7);
-            rec = CALL(Record_GetSubBlock, side, 0xe);
-            CALL(sub_43c730, rec, id);
+            rec = CALL(CardViews_GetPile, side, 0xe);
+            CALL(Pile_StartNewTop, rec, id);
         }
         uint32_t v = Command_State;
         uint32_t d = ((v + 1u) ^ v) & 0x7fu;
@@ -26,7 +26,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
     }
 
     if (state == 1) {
-        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((r & 0xffu) == 0) {
             uint32_t a = side & 1u;
             uint32_t bval = *(uint8_t *)(ADDR(Player_GraveCount) + a * 0xd44u);

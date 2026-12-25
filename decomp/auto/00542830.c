@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* runs 0x542840, then tail-calls 0x542850 */
-GAME_FN(0x542830, CDECLCALL, uint32_t, sub_542830, (void)) {
-    CALL(sub_542840);
-    return CALL(sub_542850);
+/* runs ArchiveCache_Construct, then tail-calls ArchiveCache_RegisterExit */
+GAME_FN(0x542830, CDECLCALL, uint32_t, ArchiveCache_StaticInit, (void)) {
+    CALL(ArchiveCache_Construct);
+    return CALL(ArchiveCache_RegisterExit);
 }

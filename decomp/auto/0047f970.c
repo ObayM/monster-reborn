@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates the checkmarks on the main window's menu items based on the selected mode */
-GAME_FN(0x47f970, STDCALL, void, Menu_CheckSelectedItem, (int32_t sel)) {
+GAME_FN(0x47f970, STDCALL, void, MainWindow_CheckDisplayMenu, (int32_t sel)) {
     int32_t vals[4];
     uint32_t ids[4];
     int32_t i;
@@ -22,7 +22,7 @@ GAME_FN(0x47f970, STDCALL, void, Menu_CheckSelectedItem, (int32_t sel)) {
         }
     }
 
-    hMenu = WIN32(GetMenu, CALL(sub_494020));
+    hMenu = WIN32(GetMenu, CALL(WinApp_GetCurrentWindow));
     if (hMenu != 0) {
         for (i = 0; i < 4; i++) {
             if (i == sel) {

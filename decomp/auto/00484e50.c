@@ -18,26 +18,26 @@ static void SharedRefDtor_484e50(uint32_t *p, uint32_t vt) {
         p[2] = 0;
     }
     p[1] = 0;
-    p[0] = 0x5da448;
+    p[0] = ADDR(SharedRef_BaseVtable);
 }
 
 static void SubObjDtor_484e50(uint32_t esi) {
-    CALL(RefString_Release, esi + 0x7c, 1);
-    FIELD(uint32_t, esi, 0) = 0x5da4b0;
+    CALL(String_Tidy, esi + 0x7c, 1);
+    FIELD(uint32_t, esi, 0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
-    CALL(Vec_ClearOwned, esi + 0x5c);
+    CALL(OwnVec_DeleteAll, esi + 0x5c);
     CALL(OwnVec_Clear, esi + 0x5c);
-    CALL(sub_549630, esi);
+    CALL(AssetList_Destruct, esi);
 }
 
-GAME_FN(0x484e50, THISCALL, void, sub_484e50, (uint32_t self)) {
+GAME_FN(0x484e50, THISCALL, void, TitleScreen_Destruct, (uint32_t self)) {
     SharedRefDtor_484e50((uint32_t *)(self + 0x1b4), STR(0x5dbd18, "@bH"));
     SharedRefDtor_484e50((uint32_t *)(self + 0x1a4), STR(0x5dbc78, " bH"));
-    FIELD(uint32_t, self, 0x13c) = 0x5daa98;
-    FIELD(uint32_t, self, 0x140) = 0x5daa58;
-    CALL(SharedRef_Release_448db0, self + 0x140);
-    FIELD(uint32_t, self, 0x140) = 0x5da448;
+    FIELD(uint32_t, self, 0x13c) = ADDR(Control_Vtable);
+    FIELD(uint32_t, self, 0x140) = ADDR(SharedRef_MouseVtable);
+    CALL(SharedRef_Unlink, self + 0x140);
+    FIELD(uint32_t, self, 0x140) = ADDR(SharedRef_BaseVtable);
     SubObjDtor_484e50(self + 0xb0);
     SubObjDtor_484e50(self + 0x24);
-    FIELD(uint32_t, self, 0) = 0x5db258;
+    FIELD(uint32_t, self, 0) = ADDR(Screen_BaseVtable);
 }

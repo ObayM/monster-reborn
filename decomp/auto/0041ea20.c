@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<16-byte element>::insert(pos, n, const &value): fill-insert of n copies */
-GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, uint32_t n, uint32_t val)) {
+GAME_FN(0x41ea20, THISCALL, void, Vector_InsertCardViews, (uint32_t this_, uint32_t pos, uint32_t n, uint32_t val)) {
     uint32_t end = FIELD(uint32_t, this_, 8);
     if (n <= (uint32_t)(((int32_t)(FIELD(uint32_t, this_, 0xc) - end)) >> 4)) {
         if (n <= (uint32_t)(((int32_t)(end - pos)) >> 4)) {
@@ -10,7 +10,7 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, 
                 uint32_t src = end - n * 16;
                 uint32_t e, s, p, q;
                 while (src != end) {
-                    CALL(ListNode_Init_41ed00, dst, src);
+                    CALL(SharedRef_CopyCardView, dst, src);
                     dst += 16;
                     src += 16;
                 }
@@ -53,14 +53,14 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, 
             uint32_t p = pos;
             uint32_t e, cnt, stop;
             while (p != end) {
-                CALL(ListNode_Init_41ed00, dst, p);
+                CALL(SharedRef_CopyCardView, dst, p);
                 dst += 16;
                 p += 16;
             }
             e = FIELD(uint32_t, this_, 8);
             cnt = n - (uint32_t)(((int32_t)(e - pos)) >> 4);
             while (cnt != 0) {
-                CALL(ListNode_Init_41ed00, e, val);
+                CALL(SharedRef_CopyCardView, e, val);
                 e += 16;
                 cnt--;
             }
@@ -91,14 +91,14 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, 
         nb = alloc;
         d = alloc;
         for (p = FIELD(uint32_t, this_, 4); p != pos; p += 16) {
-            CALL(ListNode_Init_41ed00, d, p);
+            CALL(SharedRef_CopyCardView, d, p);
             d += 16;
         }
         {
             uint32_t f = d;
             uint32_t c = n;
             while (c != 0) {
-                CALL(ListNode_Init_41ed00, f, val);
+                CALL(SharedRef_CopyCardView, f, val);
                 f += 16;
                 c--;
             }
@@ -106,7 +106,7 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, 
         d = n * 16 + d;
         e = FIELD(uint32_t, this_, 8);
         for (p = pos; p != e; p += 16) {
-            CALL(ListNode_Init_41ed00, d, p);
+            CALL(SharedRef_CopyCardView, d, p);
             d += 16;
         }
         e = FIELD(uint32_t, this_, 8);

@@ -5,8 +5,8 @@ static uint8_t ReadU8_4ed810(uint32_t addr) {
     return *(uint8_t *)(uintptr_t)addr;
 }
 
-GAME_FN(0x4ed810, THISCALL, uint32_t, sub_4ed810, (uint8_t *self, uint8_t *other, uint32_t index)) {
-    uint32_t tableVal = ReadU8_4ed810(0xa2ee04u + ((uint32_t)other[3] << 8) + index);
+GAME_FN(0x4ed810, THISCALL, uint32_t, Pixel32_MixOwnAlpha, (uint8_t *self, uint8_t *other, uint32_t index)) {
+    uint32_t tableVal = ReadU8_4ed810(ADDR(Pixel_MulTable) + ((uint32_t)other[3] << 8) + index);
     uint32_t offset = tableVal << 9;
 
     uint8_t cur2 = self[2];

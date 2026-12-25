@@ -13,7 +13,7 @@ static uint16_t shade(int a, int b, int mask, int darker)
 
 static void tint565(struct surface *s, const struct rect *area, uint16_t c, int darker)
 {
-    struct rect buf, r = *(struct rect *)(uintptr_t)CALL(Rect_Clamp, s, &buf, area);
+    struct rect buf, r = *(struct rect *)(uintptr_t)CALL(Canvas_ClipRect, s, &buf, area);
     int odd = r.left & 1, n = r.right - r.left - odd;
     n = odd + (n < 0 ? n & 7 : n);   /* a rectangle that misses the surface still touches a few pixels */
     for (int y = r.top; y < r.bottom; y++) {
@@ -39,7 +39,7 @@ static uint32_t tint(uint8_t *self, uint32_t c, struct rect *area, const struct 
     case 7: CALL_CDECL(how->in32, swapped, s, swapped, area); break;
     case 8: CALL_CDECL(how->in32, c, s, c, area); break;
     }
-    CALL(sub_4ac2b0, self);
+    CALL(Surface_Unlock, self);
     return 0;
 }
 

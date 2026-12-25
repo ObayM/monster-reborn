@@ -13,8 +13,8 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 &&
                offsetof(SharedRef, next) == 0x08 &&
                offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
-GAME_FN(0x44e150, THISCALL, void, SharedRef_Dtor_44e150, (SharedRef *self)) {
-    self->vtbl = 0x5db218;
+GAME_FN(0x44e150, THISCALL, void, SharedRef_DestructTutorial, (SharedRef *self)) {
+    self->vtbl = ADDR(SharedRef_TutorialVtable);
 
     SharedRef *n = self->next;
     if (n != NULL) {
@@ -31,5 +31,5 @@ GAME_FN(0x44e150, THISCALL, void, SharedRef_Dtor_44e150, (SharedRef *self)) {
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = 0x5da448;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

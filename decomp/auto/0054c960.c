@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a subobject, may reinitialize it, and returns a pointer to the subobject at +0x14 */
-GAME_FN(0x54c960, THISCALL, uint32_t, sub_54c960, (uint8_t *self)) {
+GAME_FN(0x54c960, THISCALL, uint32_t, Movie_UpdateFrame, (uint8_t *self)) {
     if (*(uint8_t *)(self + 0x194) == 0)
         return 0;
 

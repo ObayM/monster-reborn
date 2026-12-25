@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adjusted-this handler that probes object state and dispatches callbacks */
-GAME_FN(0x491d90, THISCALL, uint32_t, sub_491d90, (uint32_t self, uint32_t arg1, uint32_t arg2))
+GAME_FN(0x491d90, THISCALL, uint32_t, DShowReader_Read, (uint32_t self, uint32_t arg1, uint32_t arg2))
 {
     uint32_t vtbl;
     uint32_t r;

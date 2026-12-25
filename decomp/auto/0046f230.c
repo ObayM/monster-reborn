@@ -1,19 +1,19 @@
 #include "../decomp.h"
 
 /* per-frame entity update: ticks an embedded subsystem, clamps a position field using a global counter, and advances an animation state */
-GAME_FN(0x46f230, THISCALL, uint32_t, sub_46f230, (uint8_t *self)) {
+GAME_FN(0x46f230, THISCALL, uint32_t, DeckCardInfo_Update, (uint8_t *self)) {
     uint8_t *obj1 = self + 0x2fc;
     uint32_t vt1 = *(uint32_t *)obj1;
     CALL_THIS(*(uint32_t *)(vt1 + 0x34), obj1);
 
-    uint32_t *gobj = (uint32_t *)GAME_VAR(uint32_t, 0x5f33e0);
+    uint32_t *gobj = (uint32_t *)Mouse_Object;
     int32_t slots[2] = {0, 0};
     uint32_t vt2 = *gobj;
     CALL_THIS(*(uint32_t *)(vt2 + 4), gobj, &slots[0], &slots[1]);
 
     if ((int32_t)slots[0] < 0xe0 ||
-        *(uint32_t *)(GAME_VAR(uint32_t, 0x5f3390) + 0xbf4) != 0) {
-        uint32_t *obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f33e0);
+        *(uint32_t *)(DeckTable_Current + 0xbf4) != 0) {
+        uint32_t *obj = (uint32_t *)Mouse_Object;
         uint32_t vt = *obj;
         int32_t d = (int32_t)CALL_THIS(*(uint32_t *)(vt + 0x44), obj);
         if (d > 0) {

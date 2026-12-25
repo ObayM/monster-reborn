@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* queries a 64-bit value through the object at this-0x18 and returns it divided by 10000 */
-GAME_FN(0x491ea0, THISCALL, uint32_t, Timer_GetMs_491ea0, (uint8_t *self)) {
+GAME_FN(0x491ea0, THISCALL, uint32_t, DShowReader_GetPositionMs, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t obj = *(uint32_t *)(self - 0x18);
 
@@ -25,7 +25,7 @@ GAME_FN(0x491ea0, THISCALL, uint32_t, Timer_GetMs_491ea0, (uint8_t *self)) {
         return 0xffffffffu;
     }
 
-    return CALL(alldiv_5c5000,
+    return CALL(Crt_DivideI64,
                     *(uint32_t *)(frame + 0x04),
                     *(uint32_t *)(frame + 0x08),
                     0x2710u, 0);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates the low 24 bits of a packed color using another packed color */
-GAME_FN(0x505630, THISCALL, uint32_t, Color_Blend_505630, (uint8_t *self, const uint32_t *other)) {
+GAME_FN(0x505630, THISCALL, uint32_t, Pixel24_SubSat, (uint8_t *self, const uint32_t *other)) {
     uint32_t c = FIELD(uint32_t, self, 0) & 0xffffff;
     uint32_t s = FIELD(uint32_t, other, 0) & 0xffffff;
     uint32_t edx = ~c;

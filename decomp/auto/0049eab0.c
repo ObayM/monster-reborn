@@ -152,7 +152,7 @@ static void RunBand_49eab0(BandState *b) {
 }
 
 /* rasterizes a clipped textured quad span */
-GAME_FN(0x49eab0, THISCALL, uint32_t, RasterizePoly_49eab0,
+GAME_FN(0x49eab0, THISCALL, uint32_t, Canvas_DrawQuadKeyed,
         (uint32_t self, uint32_t arg_ctx, uint32_t arg_uv,
          uint32_t arg_pos, uint32_t arg_params, uint32_t arg_flag)) {
     uint32_t paramsPtr = arg_params;
@@ -161,7 +161,7 @@ GAME_FN(0x49eab0, THISCALL, uint32_t, RasterizePoly_49eab0,
     uint32_t posPtr = arg_pos;
 
     if (paramsPtr == 0) {
-        paramsPtr = CALL(sub_496c00, self);
+        paramsPtr = CALL(Canvas_GetBounds, self);
     }
 
     SortRec rec[4];
@@ -170,7 +170,7 @@ GAME_FN(0x49eab0, THISCALL, uint32_t, RasterizePoly_49eab0,
         rec[i].x = Rd32(posPtr + i * 8u);
         rec[i].y = Rd32(posPtr + i * 8u + 4u);
     }
-    CALL(Qsort_5c3ee9, (uint32_t)(uintptr_t)rec, 4u, 0xcu, AT_CmpRec_Compare);
+    CALL(Qsort_Sort, (uint32_t)(uintptr_t)rec, 4u, 0xcu, AT_CmpRec_Compare);
 
     uint32_t idx0 = rec[0].idx, x0 = rec[0].x, y0 = rec[0].y;
     uint32_t idx1 = rec[1].idx, x1 = rec[1].x, y1 = rec[1].y;

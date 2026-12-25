@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* scans on-screen items for the current point, updates the selected index, and triggers the selection sound */
-GAME_FN(0x48ddd0, THISCALL, uint32_t, sub_48ddd0, (uint8_t *self)) {
-    uint32_t v = GAME_VAR(uint32_t, 0x5f2fb4);
+GAME_FN(0x48ddd0, THISCALL, uint32_t, TutorialMenu_HitTest, (uint8_t *self)) {
+    uint32_t v = Game_FrameCount;
     if (v < 0x10u)
         return v;
 
@@ -100,5 +100,5 @@ GAME_FN(0x48ddd0, THISCALL, uint32_t, sub_48ddd0, (uint8_t *self)) {
     }
 
     uint32_t res = CALL(Dialog_Text, newsel + 0x105eu);
-    return CALL(sub_48c3a0, (void *)(self + 0xa8), 0x104u, delay, res, p1, 0);
+    return CALL(Balloon_Show, (void *)(self + 0xa8), 0x104u, delay, res, p1, 0);
 }

@@ -20,6 +20,6 @@ GAME_FN(0x5b9e50, CDECLCALL, uint32_t, Duel_Reset, (void)) {
     CALL(Deck_Shuffle, (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 3) & 1, 8);
     CALL(Deck_Shuffle, 1 - ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 3) & 1), 8);
     Player_LifePoints = 8000;
-    GAME_VAR(uint16_t, 0xa56aa8) = 8000;
+    Player1_LifePoints = 8000;
     return 1;
 }

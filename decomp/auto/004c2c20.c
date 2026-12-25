@@ -8,9 +8,9 @@ typedef struct Surface_4c2c20 {
 } Surface_4c2c20;
 _Static_assert(offsetof(Surface_4c2c20, data) == 4 && offsetof(Surface_4c2c20, stride) == 8, "Surface_4c2c20");
 
-GAME_FN(0x4c2c20, CDECLCALL, uint32_t, Surface_FillRect_4c2c20, (uint32_t unused, Surface_4c2c20 *surf, uint32_t value, int32_t *clipIn)) {
+GAME_FN(0x4c2c20, CDECLCALL, uint32_t, Surface_FillRect32, (uint32_t unused, Surface_4c2c20 *surf, uint32_t value, int32_t *clipIn)) {
     int32_t rect[4];
-    uint32_t *pr = (uint32_t *)(uintptr_t)CALL(Rect_Clamp, surf, rect, clipIn);
+    uint32_t *pr = (uint32_t *)(uintptr_t)CALL(Canvas_ClipRect, surf, rect, clipIn);
     int32_t x0 = (int32_t)pr[0];
     int32_t y0 = (int32_t)pr[1];
     int32_t x1 = (int32_t)pr[2];

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tests that no earlier (per the mask) bits in the word and no bits in the following words are set */
-GAME_FN(0x5ccf79, CDECLCALL, uint32_t, sub_5ccf79, (uint32_t *bits, int32_t index)) {
+GAME_FN(0x5ccf79, CDECLCALL, uint32_t, Mantissa_IsTailZero, (uint32_t *bits, int32_t index)) {
     int32_t q = index / 32;
     int32_t r = index % 32;
     int32_t shift = (31 - r) & 31;

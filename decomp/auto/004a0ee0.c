@@ -48,13 +48,13 @@ static uint32_t BlendPixel_4a0ee0(uint32_t src, uint32_t dst)
 }
 
 /* blends a possibly scaled source pixel block into the destination surface */
-GAME_FN(0x4a0ee0, THISCALL, uint32_t, BlitBlendScaled_4a0ee0,
+GAME_FN(0x4a0ee0, THISCALL, uint32_t, Canvas_DrawAlpha,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
     uint32_t image = FIELD(uint32_t, (uint8_t *)(uintptr_t)arg1, 8);
 
-    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

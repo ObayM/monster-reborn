@@ -1,14 +1,7 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x589830, CDECLCALL, uint32_t, Run_HeavyStorm, (uint8_t *p)) {
-    uint32_t ret;
-
-    if ((p[4] & 4) != 0) {
-        return ((uint32_t)p) & 0xffff0000u;
-    }
-    if (Ask_RunStep != 0x80) {
-        return ((uint32_t)p) & 0xffff0000u;
-    }
-    ret = CALL(Field_DestroyBy, p, 0x7e007e0);
-    return (ret & 0xffff0000u) | 0x7fu;
+GAME_FN(0x589830, CDECLCALL, uint32_t, Run_HeavyStorm, (Effect *effect)) {
+    if (effect->negated || Ask_RunStep != 0x80)
+        return (uint32_t)(uintptr_t)effect & 0xffff0000u;
+    return (CALL(Field_DestroyBy, effect, 0x7e007e0) & 0xffff0000u) | 0x7fu;
 }

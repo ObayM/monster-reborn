@@ -1,68 +1,71 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (uint8_t *param_1, uint8_t *param_2)) {
+/* Tailor of the Fickle: the chosen equip card may jump from its monster to the other chosen one */
+GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (Effect *effect, Effect *equip_card)) {
     uint8_t *frame;
-    uint32_t r;
-    uint32_t local0;
-    uint32_t local1;
-    uint32_t esi_v;
-    uint32_t edi_v;
-    uint32_t ebx_v;
-    uint32_t ebp_v;
-    uint32_t word;
-    uint8_t flags;
+    uint32_t ok;
+    uint32_t equip_spot;
+    uint32_t monster_spot;
+    uint32_t equip_player;
+    uint32_t equip_place;
+    uint32_t monster_player;
+    uint32_t monster_place;
+    uint32_t own_spot;
+    uint8_t state_flags;
 
-    if ((*(uint8_t *)(param_1 + 4) & 4u) != 0)
+    if (effect->negated)
         return 0;
 
     frame = (uint8_t *)guest_frame();
 
-    r = CALL(Effect_TargetIsThere, param_1, 0, frame + 0x10);
-    if (r == 0)
+    ok = CALL(Effect_TargetIsThere, effect, 0, frame + 0x10);
+    if (ok == 0)
         return 0;
 
-    r = CALL(Effect_TargetIsThere, param_1, 1, frame + 0x14);
-    if (r == 0)
+    ok = CALL(Effect_TargetIsThere, effect, 1, frame + 0x14);
+    if (ok == 0)
         return 0;
 
-    local0 = *(volatile uint32_t *)(frame + 0x10);
-    local1 = *(volatile uint32_t *)(frame + 0x14);
+    /* both targets must still be there; the call left their spots in the frame */
+    equip_spot = *(volatile uint32_t *)(frame + 0x10);
+    monster_spot = *(volatile uint32_t *)(frame + 0x14);
 
-    esi_v = local0 & 0xffu;
-    edi_v = (local0 >> 8) & 0xffu;
-    ebx_v = local1 & 0xffu;
-    ebp_v = (local1 >> 8) & 0xffu;
+    equip_player = equip_spot & 0xffu;
+    equip_place = (equip_spot >> 8) & 0xffu;
+    monster_player = monster_spot & 0xffu;
+    monster_place = (monster_spot >> 8) & 0xffu;
 
-    r = CALL(Target_TailorOfTheFickle, param_1, local0);
-    if (r == 0)
+    ok = CALL(Target_TailorOfTheFickle, effect, equip_spot);
+    if (ok == 0)
         return 0;
 
-    r = CALL(Place_EquipFits, esi_v, edi_v, ebx_v, ebp_v);
-    if (r == 0)
+    ok = CALL(Place_EquipFits, equip_player, equip_place, monster_player, monster_place);
+    if (ok == 0)
         return 0;
 
-    r = CALL(Place_AttachedTo, esi_v, edi_v);
-    if ((r & 0xffffu) == local1)
+    ok = CALL(Place_AttachedTo, equip_player, equip_place);
+    if ((ok & 0xffffu) == monster_spot)
         return 0;
 
-    flags = *(volatile uint8_t *)(ADDR(Place_State) + edi_v * 0x90u + (esi_v & 1u) * 0xd44u);
-    if ((flags & 2u) == 0)
-        goto call_fail;
+    state_flags = *(volatile uint8_t *)(ADDR(Place_State) + equip_place * 0x90u + (equip_player & 1u) * 0xd44u);
+    if ((state_flags & 2u) == 0)
+        goto move_link;
 
-    r = CALL(Place_AttachedTo, esi_v, edi_v);
-    if ((r & 0xffffu) != 0xffffu)
-        goto call_fail;
+    ok = CALL(Place_AttachedTo, equip_player, equip_place);
+    if ((ok & 0xffffu) != 0xffffu)
+        goto move_link;
 
-    word = *(volatile uint16_t *)(param_2 + 2);
-    if (esi_v != (word & 1u))
+    /* the equip card's own place, as the effect records it */
+    own_spot = *(volatile uint16_t *)((uint8_t *)equip_card + 2);
+    if (equip_player != (own_spot & 1u))
         return 0;
-    if (edi_v != ((word >> 1) & 0x1fu))
+    if (equip_place != ((own_spot >> 1) & 0x1fu))
         return 0;
 
-    *(volatile uint16_t *)(param_2 + 6) = *(volatile uint16_t *)(param_1 + 8);
+    *(volatile uint16_t *)((uint8_t *)equip_card + 6) = *(volatile uint16_t *)((uint8_t *)effect + 8);
     return 0;
 
-call_fail:
-    CALL(Place_MoveLinkTo, local0, local1);
+move_link:
+    CALL(Place_MoveLinkTo, equip_spot, monster_spot);
     return 0;
 }

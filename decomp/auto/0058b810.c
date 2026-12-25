@@ -1,17 +1,20 @@
 #include "../cards.h"
 
 /* Numinous Healer and Attack and Receive */
-GAME_FN(0x58b810, CDECLCALL, uint16_t, Run_CountCopiesInGrave, (uint8_t *card))
+GAME_FN(0x58b810, CDECLCALL, uint16_t, Run_CountCopiesInGrave, (Effect *effect))
 {
-    if (card[4] & 4) return 0;
-    switch (KIND(EFFECT_ID(card))) {
-    case 0x474:
-        CALL(Player_GainLife, OWNER(card), 1000);
-        for (int n = 0; n < (int)CALL(Grave_CountKind, OWNER(card), CALL(Card_Kind, EFFECT_ID(card))); n++) CALL(Player_GainLife, OWNER(card), 500);
+    if (effect->negated) return 0;
+
+    switch (KIND(effect->id)) {
+    case KIND_NUMINOUS_HEALER:
+        CALL(Player_GainLife, OWNER(effect), 1000);
+        for (int n = 0; n < (int)CALL(Grave_CountKind, OWNER(effect), CALL(Card_Kind, effect->id)); n++)
+            CALL(Player_GainLife, OWNER(effect), 500);
         break;
-    case 0x518:
-        CALL(Player_TakeDamage, 1 - OWNER(card), 700);
-        for (int n = 0; n < (int)CALL(Grave_CountKind, OWNER(card), CALL(Card_Kind, EFFECT_ID(card))); n++) CALL(Player_TakeDamage, 1 - OWNER(card), 300);
+    case KIND_ATTACK_AND_RECEIVE:
+        CALL(Player_TakeDamage, 1 - OWNER(effect), 700);
+        for (int n = 0; n < (int)CALL(Grave_CountKind, OWNER(effect), CALL(Card_Kind, effect->id)); n++)
+            CALL(Player_TakeDamage, 1 - OWNER(effect), 300);
     }
     return 0;
 }

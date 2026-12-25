@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor: initializes the object, links/unlinks the temp node built from its arguments */
-GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0, uint32_t a1, uint32_t *a2, uint32_t *a3)) {
+GAME_FN(0x55c4a0, THISCALL, uint32_t *, SceneStack_Construct, (uint32_t *self, uint32_t a0, uint32_t a1, uint32_t *a2, uint32_t *a3)) {
     volatile uint32_t *args = STACK_ARGS(uint32_t, 0);   /* a0..a3 are a list node passed by value, others point at it */
     uint32_t *edi = self + 1;
     uint32_t *edx;
@@ -19,7 +19,7 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
     *(uint8_t *)(self + 12) = (uint8_t)args[0];
     for (i = 0x0d; i <= 0x17; i++)
         self[i] = 0;
-    self[0] = 0x5dccbc;
+    self[0] = ADDR(SceneStack_Vtable);
     self[6] = 0xffffffff;
     self[5] = 0;
 

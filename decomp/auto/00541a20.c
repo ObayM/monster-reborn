@@ -11,7 +11,7 @@ _Static_assert(offsetof(DStr, c) == 0 && offsetof(DStr, ptr) == 4 &&
                offsetof(DStr, len) == 8 && offsetof(DStr, cap) == 0xc, "DStr");
 
 /* takes a string derived from param_2, strips everything up to and including the last '.', and stores the result into the output string; returns the output */
-GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t param_2)) {
+GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (uint8_t *out, uint32_t param_2)) {
     DStr a = {0};
     DStr t = {0};
     uint32_t r, pos, n, e, len;
@@ -19,7 +19,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
     uint8_t cc;
 
     a.c = (uint8_t)param_2;
-    CALL(RefString_Release, &a, 0);
+    CALL(String_Tidy, &a, 0);
     r = CALL(Path_StripDir, &t, param_2);
     CALL(String_AssignSub, &a, r, 0, String_NoPosition);
     p = t.ptr;
@@ -42,7 +42,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
     if (pos == n) {
         p = a.ptr;
         if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
-            CALL(RefString_Release, &a, 1);
+            CALL(String_Tidy, &a, 1);
             q = p;
             len = 0;
             while (*q++ != 0) len++;
@@ -52,9 +52,9 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
         len = a.len;
         if (len < n) n = len;
         if (n != 0) {
-            CALL(memmove_5c38c0, p, p + n, len - n);
+            CALL(Mem_MoveBytes, p, p + n, len - n);
             e = a.len - n;
-            if ((uint8_t)CALL(StrBuf_Reserve, &a, e, 0) != 0) {
+            if ((uint8_t)CALL(String_Reserve, &a, e, 0) != 0) {
                 p = a.ptr;
                 a.len = e;
                 p[e] = 0;
@@ -64,7 +64,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
         p = a.ptr;
         n = pos + 1;
         if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
-            CALL(RefString_Release, &a, 1);
+            CALL(String_Tidy, &a, 1);
             q = p;
             len = 0;
             while (*q++ != 0) len++;
@@ -74,17 +74,17 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
         len = a.len;
         if (len < n) n = len;
         if (n != 0) {
-            CALL(memmove_5c38c0, p, p + n, len - n);
+            CALL(Mem_MoveBytes, p, p + n, len - n);
             e = a.len - n;
-            if ((uint8_t)CALL(StrBuf_Reserve, &a, e, 0) != 0) {
-                CALL(sub_402960, &a, e);
+            if ((uint8_t)CALL(String_Reserve, &a, e, 0) != 0) {
+                CALL(String_SetLength, &a, e);
             }
         }
     }
 
     *out = a.c;
-    CALL(RefString_Release, out, 0);
+    CALL(String_Tidy, out, 0);
     CALL(String_AssignSub, out, &a, 0, String_NoPosition);
-    CALL(RefString_Release, &a, 1);
+    CALL(String_Tidy, &a, 1);
     return out;
 }

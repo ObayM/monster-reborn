@@ -6,14 +6,14 @@ static uint32_t ReadVtMethod(uint8_t *obj, uint32_t off) {
 }
 
 /* advances a state machine and performs its indexed object updates */
-GAME_FN(0x415580, THISCALL, uint32_t, sub_415580, (uint8_t *self)) {
+GAME_FN(0x415580, THISCALL, uint32_t, BustUpStart_Update, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *gbase = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2fb8);
+    uint8_t *gbase = (uint8_t *)(uintptr_t)Game_Instance;
     uint8_t *mgr = gbase + 0x38c;
     uint8_t *globalObj;
 
     if (FIELD(uint32_t, mgr, 0x28) == 0) {
-        uint32_t created = CALL(sub_54d760);
+        uint32_t created = CALL(Surface_MakeNew);
         uint8_t *obj3b0 = mgr + 0x24;
         CALL_THIS(ReadVtMethod(obj3b0, 4), obj3b0);
         if (created != 0) {
@@ -147,7 +147,7 @@ GAME_FN(0x415580, THISCALL, uint32_t, sub_415580, (uint8_t *self)) {
     int32_t state = (int32_t)FIELD(uint32_t, self, 0x14);
     if (state < 0x10000 && state > 0x180) {
         uint32_t handle = FIELD(uint32_t, self, 0x10) + 0x10000025;
-        uint32_t result = CALL(Handle_Dispatch, handle);
+        uint32_t result = CALL(Audio_IsFinished, handle);
         if ((uint8_t)result != 0) {
             FIELD(uint32_t, self, 0x14) = 0x10000;
             return result;

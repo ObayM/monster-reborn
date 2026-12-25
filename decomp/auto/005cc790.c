@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
 /* skips the program name in the command line and following whitespace (_wincmdln) */
-GAME_FN(0x5cc790, CDECLCALL, uint8_t *, sub_5cc790, (void)) {
+GAME_FN(0x5cc790, CDECLCALL, uint8_t *, CmdLine_SkipProgramName, (void)) {
     uint8_t *p;
     uint8_t c;
     if (GAME_VAR(uint32_t, 0xa59704) == 0) {
-        CALL(sub_5c570f);
+        CALL(Crt_InitMbCp);
     }
-    p = GAME_VAR(uint8_t *, 0xa59710);
+    p = GAME_VAR(uint8_t *, ADDR(Crt_CommandLine));
     c = *p;
     if (c == 0x22) {
         for (;;) {
             c = p[1];
             p++;
             if (c == 0x22 || c == 0) break;
-            if (CALL(sub_5ce5ed, (uint32_t)c) != 0) p++;
+            if (CALL(Char_TestFlag4, (uint32_t)c) != 0) p++;
         }
         if (*p == 0x22) p++;
     } else if (c > 0x20) {

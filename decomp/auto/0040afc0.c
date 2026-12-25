@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Advances the table-permutation state machine and updates the affected slot entries. */
-GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
+GAME_FN(0x40afc0, CDECLCALL, uint32_t, Command_ShuffleFlaggedPlaces, (void)) {
     uint32_t v;
     uint32_t callParam;
     uint16_t flags;
@@ -50,7 +50,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             return g;
         }
 
-        CALL(sub_5c3bf5, callParam);
+        CALL(Rand_SetSeed, callParam);
 
         for (i = count - 1; i > 0; i--) {
             rnd = (int32_t)CALL(Rand_Range, (uint32_t)(i + 1));
@@ -93,7 +93,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
 
         for (i = 0; i < 5; i++) {
             if ((((uint32_t)flags >> i) & 1u) != 0) {
-                entryAddr = CALL(Slot_GetEntry, v, 0u, (uint32_t)i);
+                entryAddr = CALL(CardViews_Get, v, 0u, (uint32_t)i);
                 if (entryAddr != 0) {
                     entry = (uint32_t *)entryAddr;
                     vtbl = (uint32_t *)entry[0];
@@ -112,7 +112,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
     } else if (state == 1) {
         uint32_t g;
 
-        r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        r = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((r & 0xffu) != 0) {
             return r;
         }

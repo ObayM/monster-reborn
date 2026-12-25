@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x402420, THISCALL, uint32_t, sub_402420, (void *self, uint8_t flags)) {
+GAME_FN(0x402420, THISCALL, uint32_t, DataFile_Delete, (void *self, uint8_t flags)) {
     CALL_THIS(0x402440, self);
     if (flags & 1) {
         CALL(Mem_Free, self);

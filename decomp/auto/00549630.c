@@ -8,14 +8,14 @@ static void Store32Volatile(void *p, uint32_t v) {
     *(volatile uint32_t *)p = v;
 }
 
-GAME_FN(0x549630, THISCALL, void, sub_549630, (uint8_t *self)) {
+GAME_FN(0x549630, THISCALL, void, AssetList_Destruct, (uint8_t *self)) {
     uint8_t *ref = self + 0x4c;
     uint32_t next_old;
 
-    FIELD(uint32_t, self, 0x0) = 0x5dc9fc;
-    CALL(sub_549780, self);
+    FIELD(uint32_t, self, 0x0) = ADDR(AssetList_Vtable);
+    CALL(AssetList_FreeArrays, self);
 
-    FIELD(uint32_t, ref, 0x0) = 0x5da558;
+    FIELD(uint32_t, ref, 0x0) = ADDR(SharedRef_ImageVtable);
     next_old = FIELD(uint32_t, ref, 0x8);
     if (next_old != 0) {
         if (next_old == (uint32_t)ref) {
@@ -35,20 +35,20 @@ GAME_FN(0x549630, THISCALL, void, sub_549630, (uint8_t *self)) {
         FIELD(uint32_t, ref, 0x8) = 0;
     }
     FIELD(uint32_t, ref, 0x4) = 0;
-    FIELD(uint32_t, ref, 0x0) = 0x5da448;
+    FIELD(uint32_t, ref, 0x0) = ADDR(SharedRef_BaseVtable);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0x40);
-        FIELD(uint32_t, self, 0x3c) = 0x5dca48;
+        FIELD(uint32_t, self, 0x3c) = ADDR(NameArray_Vtable);
         if (p != 0 && FIELD(uint8_t, self, 0x44) != 0) {
-            CALL(sub_549eb0, p, 3);
+            CALL(String_DeleteArray, p, 3);
             FIELD(uint8_t, self, 0x44) = 0;
         }
         FIELD(uint32_t, self, 0x40) = 0;
     }
     {
         uint32_t p = FIELD(uint32_t, self, 0x34);
-        FIELD(uint32_t, self, 0x30) = 0x5dca4c;
+        FIELD(uint32_t, self, 0x30) = ADDR(EntryArray_Vtable);
         if (p != 0 && FIELD(uint8_t, self, 0x38) != 0) {
             CALL(Mem_Free, p);
             FIELD(uint8_t, self, 0x38) = 0;
@@ -57,7 +57,7 @@ GAME_FN(0x549630, THISCALL, void, sub_549630, (uint8_t *self)) {
     }
     {
         uint32_t p = FIELD(uint32_t, self, 0x28);
-        FIELD(uint32_t, self, 0x24) = 0x5dbd20;
+        FIELD(uint32_t, self, 0x24) = ADDR(IntArray_Vtable);
         if (p != 0 && FIELD(uint8_t, self, 0x2c) != 0) {
             CALL(Mem_Free, p);
             FIELD(uint8_t, self, 0x2c) = 0;
@@ -66,7 +66,7 @@ GAME_FN(0x549630, THISCALL, void, sub_549630, (uint8_t *self)) {
     }
     {
         uint32_t p = FIELD(uint32_t, self, 0x1c);
-        FIELD(uint32_t, self, 0x18) = 0x5dbd20;
+        FIELD(uint32_t, self, 0x18) = ADDR(IntArray_Vtable);
         if (p != 0 && FIELD(uint8_t, self, 0x20) != 0) {
             CALL(Mem_Free, p);
             FIELD(uint8_t, self, 0x20) = 0;
@@ -75,7 +75,7 @@ GAME_FN(0x549630, THISCALL, void, sub_549630, (uint8_t *self)) {
     }
     {
         uint32_t p = FIELD(uint32_t, self, 0x10);
-        FIELD(uint32_t, self, 0xc) = 0x5dc0e8;
+        FIELD(uint32_t, self, 0xc) = ADDR(OwnedArray_MusicVtable);
         if (p != 0 && FIELD(uint8_t, self, 0x14) != 0) {
             CALL(Mem_Free, p);
             FIELD(uint8_t, self, 0x14) = 0;

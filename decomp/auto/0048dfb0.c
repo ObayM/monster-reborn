@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* nudges [this+0x10] up or down within [0, this+0x18] based on flag queries, then applies it */
-GAME_FN(0x48dfb0, THISCALL, void, sub_48dfb0, (uint8_t *self)) {
+GAME_FN(0x48dfb0, THISCALL, void, TutorialMenu_HandleKeys, (uint8_t *self)) {
     uint32_t f;
     int32_t ebx;
     int32_t edi;
@@ -40,5 +40,5 @@ dec_step:
 
 clamp:
     if (edi < 0) edi = 0;
-    CALL(sub_48df60, self, edi);
+    CALL(TutorialMenu_MoveCursorToItem, self, edi);
 }

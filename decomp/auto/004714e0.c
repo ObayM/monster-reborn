@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-event handler: updates scroll/selection index at +0x144 and notifies the sub-object at +0xf0 */
-GAME_FN(0x4714e0, THISCALL, uint32_t, sub_4714e0, (uint32_t self)) {
+GAME_FN(0x4714e0, THISCALL, uint32_t, ListScreen_HandleWheel, (uint32_t self)) {
     int32_t x = 0, a = 0, b = 0, c = 0, d = 0;
     uint32_t obj, fn;
     int32_t base_x, base_y, right, bottom, r;

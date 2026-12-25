@@ -12,7 +12,7 @@ _Static_assert(offsetof(FloatStrInfo, sign) == 0x00 &&
                offsetof(FloatStrInfo, exp) == 0x04 &&
                offsetof(FloatStrInfo, digits) == 0x0c, "FloatStrInfo");
 
-GAME_FN(0x5c755c, CDECLCALL, uint8_t*, FormatFloatStr_5c755c,
+GAME_FN(0x5c755c, CDECLCALL, uint8_t*, Float_FormatExponent,
         (uint8_t *buf, int32_t count, int32_t upper, FloatStrInfo *info, uint8_t compact))
 {
     if (compact != 0) {
@@ -33,13 +33,13 @@ GAME_FN(0x5c755c, CDECLCALL, uint8_t*, FormatFloatStr_5c755c,
         uint8_t d = q[1];
         q[0] = d;
         q = q + 1;
-        q[0] = GAME_VAR(uint8_t, 0x5f11f8);
+        q[0] = Locale_DecimalPoint;
     }
 
     uint32_t extra = (compact == 0) ? 1u : 0u;
     uint8_t *dst = (uint8_t *)((uint32_t)(uintptr_t)q + (uint32_t)count + extra);
 
-    uint8_t *ret = (uint8_t *)(uintptr_t)CALL(strcpy_5c91b0, dst, (const uint8_t *)STR(0x5dde68, "e+000"));
+    uint8_t *ret = (uint8_t *)(uintptr_t)CALL(Crt_StrCopy, dst, (const uint8_t *)STR(0x5dde68, "e+000"));
 
     if (upper != 0)
         ret[0] = 0x45;

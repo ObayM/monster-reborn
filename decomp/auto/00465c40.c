@@ -10,7 +10,7 @@ _Static_assert(offsetof(SmartObj, ptr) == 4 && offsetof(SmartObj, owned) == 8 &&
 
 static uint32_t ExtractAt(uint32_t sel, uint32_t addr) {
     switch (sel) {
-    case 0: return CALL(GetWord_402540, *(volatile uint32_t *)addr) & 0xffffu;
+    case 0: return CALL(Card_SortRank, *(volatile uint32_t *)addr) & 0xffffu;
     case 1: return CALL(Card_Attack, *(volatile uint32_t *)addr) & 0xffffu;
     case 2: return CALL(Card_Defense, *(volatile uint32_t *)addr) & 0xffffu;
     case 3: return CALL(Card_Type, *(volatile uint32_t *)addr) & 0xffffu;
@@ -23,7 +23,7 @@ static uint32_t ExtractAt(uint32_t sel, uint32_t addr) {
 }
 
 /* finds the index of a list entry whose extracted field matches, scanning with a comparator over a temp copy */
-GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
+GAME_FN(0x465c40, THISCALL, int32_t, DeckTable_FindEntry,
         (uint32_t self, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5))
 {
     SmartObj A, B;
@@ -33,7 +33,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
     uint32_t alloc, tmp, sel, val;
     int32_t idx, pos;
 
-    A.tag = 0x5db838;
+    A.tag = ADDR(AutoArray_Vtable);
     A.ptr = 0;
     A.owned = 0;
 
@@ -60,18 +60,18 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
             uint32_t n = (uint32_t)last + 1u;
             uint32_t p = alloc;
             do {
-                CALL(sub_465c20, (void *)p);
+                CALL(CardEntry_Construct, (void *)p);
                 p += 0xc;
             } while (--n != 0);
         }
         tmp = alloc;
     }
 
-    tmp = (uint32_t)CALL(sub_478480, (void *)&B, tmp);
-    CALL(OwnPtr_MoveAssign, (void *)&A, tmp);
+    tmp = (uint32_t)CALL(AutoArray_Construct, (void *)&B, tmp);
+    CALL(OwnedArray_MoveFrom, (void *)&A, tmp);
 
-    B.tag = 0x5db838;
-    CALL(Resource_Release, (void *)&B);
+    B.tag = ADDR(AutoArray_Vtable);
+    CALL(AutoArray_Free, (void *)&B);
 
     {
         int32_t i = 0;
@@ -93,13 +93,13 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
         }
     }
 
-    CALL_THIS(AT_Handler_Select, (void *)self, param_3, (uint32_t)&param_5);
+    CALL_THIS(AT_Sort_GetComparer, (void *)self, param_3, (uint32_t)&param_5);
 
     sel = param_3 - 1u;
     val = ExtractAt(sel, A.ptr);
     if (val == param_4) {
-        A.tag = 0x5db838;
-        CALL(Resource_Release, (void *)&A);
+        A.tag = ADDR(AutoArray_Vtable);
+        CALL(AutoArray_Free, (void *)&A);
         return 0;
     }
 
@@ -131,7 +131,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
 
     {
         uint32_t b = A.ptr;
-        A.tag = 0x5db838;
+        A.tag = ADDR(AutoArray_Vtable);
         if (b != 0 && A.owned != 0) {
             CALL(Mem_Free, b);
         }

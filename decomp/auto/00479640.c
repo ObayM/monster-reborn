@@ -11,11 +11,11 @@ struct List_Node {
 _Static_assert(offsetof(List_Node, vtbl) == 0x00 && offsetof(List_Node, prev) == 0x04 &&
                offsetof(List_Node, owner) == 0x08 && offsetof(List_Node, next) == 0x0c, "List_Node");
 
-GAME_FN(0x479640, CDECLCALL, void, List_InsertNode_479640, (List_Node *node, List_Node *list)) {
+GAME_FN(0x479640, CDECLCALL, void, SharedRef_CopyPanel, (List_Node *node, List_Node *list)) {
     if (node == NULL)
         return;
 
-    node->vtbl = 0x5db058u;
+    node->vtbl = ADDR(PanelRef_Vtable);
     if (list->owner != NULL) {
         node->owner = list;
         node->next = list->next;

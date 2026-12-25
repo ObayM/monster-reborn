@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates a unit's flag word at +0x24 and increments its counter at +0xb8 */
-GAME_FN(0x43c5a0, THISCALL, void, sub_43c5a0, (uint8_t *self, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x43c5a0, THISCALL, void, Pile_AddCard, (uint8_t *self, uint32_t p2, uint32_t p3)) {
     uint32_t w, r, a, b;
     if ((uint8_t)p3 != 0) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x10), self, p2);
@@ -17,7 +17,7 @@ GAME_FN(0x43c5a0, THISCALL, void, sub_43c5a0, (uint8_t *self, uint32_t p2, uint3
     r = CALL(Card_IsFaceUp, w & 1, (w >> 1) & 0x1f, r);
     p3 = (p3 & 0xffffff00u) | (r != 0 ? 1u : 0u);
     w = FIELD(uint16_t, self, 0x24);
-    CALL(sub_43c550, self, w & 1, (w >> 1) & 0x1f, p3);
+    CALL(Pile_SetPlace, self, w & 1, (w >> 1) & 0x1f, p3);
     a = FIELD(uint16_t, self, 0x24);
     b = FIELD(uint32_t, self, 0xb8) + 1;
     FIELD(uint32_t, self, 0xb8) = b;

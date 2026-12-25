@@ -2,7 +2,7 @@
 
 /* decrements a reference/activity counter; on reaching zero, if the owner is inactive,
    invokes teardown virtuals and releases the associated interface object */
-GAME_FN(0x54c660, THISCALL, uint32_t, sub_54c660, (uint8_t *self)) {
+GAME_FN(0x54c660, THISCALL, uint32_t, Movie_Pause, (uint8_t *self)) {
     uint32_t count;
     uint32_t obj;
     uint32_t arg1;

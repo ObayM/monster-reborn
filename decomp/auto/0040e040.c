@@ -11,7 +11,7 @@ _Static_assert(offsetof(BlitRect, left) == 0x00 && offsetof(BlitRect, top) == 0x
                offsetof(BlitRect, right) == 0x08 && offsetof(BlitRect, bottom) == 0x0c, "BlitRect");
 
 /* draws wrapped/normal tile strips through the surface blitter using recycled index slots */
-GAME_FN(0x40e040, THISCALL, uint32_t, Surface_DrawTiles, (uint8_t *self, uint32_t param)) {
+GAME_FN(0x40e040, THISCALL, uint32_t, AffectMarks_DrawStrips, (uint8_t *self, uint32_t param)) {
     uint32_t out18, out1c, out20;
     int32_t out14;
     uint32_t tempIdx;

@@ -9,7 +9,7 @@ static void Obj_Write_55df80(uint32_t *obj, uint32_t off, uint32_t val) {
     *(volatile uint32_t *)((uint8_t *)obj + off) = val;
 }
 
-GAME_FN(0x55df80, THISCALL, uint32_t, sub_55df80, (uint32_t *self, uint8_t *src)) {
+GAME_FN(0x55df80, THISCALL, uint32_t, Sound_LoadByName, (uint32_t *self, uint8_t *src)) {
     uint32_t obj[4];
     uint8_t *volatile src_slot = src;
     uint32_t *volatile self_slot = self;
@@ -51,7 +51,7 @@ GAME_FN(0x55df80, THISCALL, uint32_t, sub_55df80, (uint32_t *self, uint8_t *src)
     len = (~rcx) - 1u;
 
     if (len > 0xfffffffdU) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     ptr = (uint8_t *)Obj_Read_55df80(obj, 4);
@@ -61,25 +61,25 @@ GAME_FN(0x55df80, THISCALL, uint32_t, sub_55df80, (uint32_t *self, uint8_t *src)
             if (len != 0) goto L_alloc_copy;
             al = (uint8_t)(al - 1);
             *(ptr - 1) = al;
-            CALL(RefString_Release, obj, 0u);
+            CALL(String_Tidy, obj, 0u);
             goto L_notify;
         }
     }
 
     if (len == 0) {
-        CALL(RefString_Release, obj, 1u);
+        CALL(String_Tidy, obj, 1u);
         goto L_notify;
     }
 
     cap = Obj_Read_55df80(obj, 12);
     if (cap > 0x1fu || cap < len) {
-        CALL(RefString_Release, obj, 1u);
+        CALL(String_Tidy, obj, 1u);
         goto L_alloc_copy;
     }
     goto L_copy;
 
 L_alloc_copy:
-    CALL(String_Copy, obj, len);
+    CALL(String_Grow, obj, len);
 
 L_copy:
     dst = (uint8_t *)Obj_Read_55df80(obj, 4);

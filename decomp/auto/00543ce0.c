@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* opens a named handle, validates each 16-byte entry of param_2, then closes the handle */
-GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *param_2)) {
+GAME_FN(0x543ce0, STDCALL, uint32_t, GameFile_SaveLines, (uint8_t *param_1, uint8_t *param_2)) {
     int32_t count;
     uint32_t begin = FIELD(uint32_t, param_2, 4);
 
@@ -16,7 +16,7 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
         name = ADDR(String_Empty);
     }
 
-    uint32_t handle = CALL(sub_5c5aeb, name, 0x5eca74);
+    uint32_t handle = CALL(Crt_FOpen, name, 0x5eca74);
     if (handle == 0) {
         return 1;
     }
@@ -40,6 +40,6 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
         } while (i < count);
     }
 
-    CALL(fclose_5c52ba, handle);
+    CALL(Crt_FClose, handle);
     return 0;
 }

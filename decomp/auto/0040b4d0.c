@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets or clears a bit in a per-slot flag word (slot chosen by bit 15 of DAT_a550a0), then clears bit 14 of DAT_a558ac */
-GAME_FN(0x40b4d0, CDECLCALL, void, sub_40b4d0, (void)) {
+GAME_FN(0x40b4d0, CDECLCALL, void, Command_ChangePlayerFlag, (void)) {
     uint32_t idx = (Event_Current & 0xffff) >> 15;
     uint32_t sh = Event_Arg1;
     uint32_t *p;

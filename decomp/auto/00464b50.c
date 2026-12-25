@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
 /* destructor: resets vtable at +0x10, drops a global refcount and frees two shared objects when it reaches zero, then calls base destructor */
-GAME_FN(0x464b50, THISCALL, uint32_t, sub_464b50, (uint32_t *self)) {
-    FIELD(uint32_t, self, 0x10) = 0x5da888;
-    GAME_VAR(int32_t, 0x5f2ff0) = GAME_VAR(int32_t, 0x5f2ff0) - 1;
-    if (GAME_VAR(int32_t, 0x5f2ff0) == 0) {
-        if (GAME_VAR(uint32_t *, 0x5f2ff8) != 0) {
-            uint32_t *o = GAME_VAR(uint32_t *, 0x5f2ff8);
+GAME_FN(0x464b50, THISCALL, uint32_t, CardTile_Destruct, (uint32_t *self)) {
+    FIELD(uint32_t, self, 0x10) = ADDR(CardArt_Vtable);
+    GAME_VAR(int32_t, ADDR(CardArt_Users)) = GAME_VAR(int32_t, ADDR(CardArt_Users)) - 1;
+    if (GAME_VAR(int32_t, ADDR(CardArt_Users)) == 0) {
+        if (GAME_VAR(uint32_t *, ADDR(CardArt_FullList)) != 0) {
+            uint32_t *o = GAME_VAR(uint32_t *, ADDR(CardArt_FullList));
             CALL_THIS(((uint32_t *)*o)[0x34 / 4], o, 1);
-            GAME_VAR(uint32_t *, 0x5f2ff8) = 0;
+            GAME_VAR(uint32_t *, ADDR(CardArt_FullList)) = 0;
         }
-        if (GAME_VAR(uint32_t *, 0x5f2ff4) != 0) {
-            uint32_t *o = GAME_VAR(uint32_t *, 0x5f2ff4);
+        if (GAME_VAR(uint32_t *, ADDR(CardArt_MiniList)) != 0) {
+            uint32_t *o = GAME_VAR(uint32_t *, ADDR(CardArt_MiniList));
             CALL_THIS(((uint32_t *)*o)[0x34 / 4], o, 1);
-            GAME_VAR(uint32_t *, 0x5f2ff4) = 0;
+            GAME_VAR(uint32_t *, ADDR(CardArt_MiniList)) = 0;
         }
     }
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

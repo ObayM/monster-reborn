@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances the per-player slot state machine based on the current input flags */
-GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
+GAME_FN(0x407e60, CDECLCALL, uint32_t, Command_ChangePosition, (void)) {
     uint32_t a0 = Event_Current;
     uint32_t uVar7 = (a0 & 0xffffu) >> 15;
     uint32_t uVar2 = (uint32_t)Event_Arg1;
@@ -22,7 +22,7 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
 
     if (mode == 0) {
         if (bit0 != 0) {
-            CALL(sub_403dd0, uVar7);
+            CALL(Duel_PlaySeatCue, uVar7);
         }
         uint32_t f = Command_State;
         uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
@@ -42,7 +42,7 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
                          | ((uVar2 & 0xffu) << 8)
                          | (((uint32_t)b6 & 1u) << 16)
                          | (high << 24);
-        CALL(sub_40cd70, 2u, payload);
+        CALL(CardAnim_Start, 2u, payload);
         if (flagbit != 0) {
             CALL(Place_SetFlag, uVar7, uVar2, 1u, 1u);
         }

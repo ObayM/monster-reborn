@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* transforms a 3-byte color through two lookup tables and stores the result in self */
-GAME_FN(0x4edbf0, THISCALL, uint8_t *, Color3_LookupBlend, (uint8_t *self, uint8_t *src, uint32_t arg2, uint32_t arg3)) {
-    const uint8_t *tbl1 = (const uint8_t *)0x00a2ee04u;
-    const uint8_t *tbl2 = (const uint8_t *)0x00a3ed04u;
+GAME_FN(0x4edbf0, THISCALL, uint8_t *, Pixel24_MixOwnTwoLevels, (uint8_t *self, uint8_t *src, uint32_t arg2, uint32_t arg3)) {
+    const uint8_t *tbl1 = (const uint8_t *)ADDR(Pixel_MulTable);
+    const uint8_t *tbl2 = (const uint8_t *)ADDR(Pixel_AlphaTable);
     uint32_t base1 = (uint32_t)tbl1[(uint32_t)src[3] * 0x100u + arg2] << 8;
     uint32_t base2 = (uint32_t)tbl2[arg3] << 8;
     uint8_t sum1 = (uint8_t)(tbl1[base1 + src[1]] + tbl1[base2 + self[1]]);

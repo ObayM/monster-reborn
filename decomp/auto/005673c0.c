@@ -5,7 +5,7 @@ GAME_FN(0x5673c0, THISCALL, uint32_t, WindowHandlers_Dispatch, (uint8_t *self, u
     uint32_t *node;
     uint32_t ret;
 
-    CALL(CriticalSection_Enter, cs);
+    CALL(Lockable_Enter, cs);
     node = (uint32_t *)FIELD(uint32_t, FIELD(uint32_t *, self, 4), 0);
     if (node != FIELD(uint32_t *, self, 4)) {
         do {
@@ -13,13 +13,13 @@ GAME_FN(0x5673c0, THISCALL, uint32_t, WindowHandlers_Dispatch, (uint8_t *self, u
             uint32_t fn = FIELD(uint32_t, FIELD(uint32_t *, obj, 0), 0);
             ret = CALL_THIS(fn, obj, hwnd, msg, wparam, lparam);
             if (ret != 0) {
-                CALL(CriticalSection_Leave, cs);
+                CALL(Lockable_Leave, cs);
                 return ret;
             }
             node = (uint32_t *)node[0];
         } while (node != FIELD(uint32_t *, self, 4));
     }
-    CALL(CriticalSection_Leave, cs);
+    CALL(Lockable_Leave, cs);
     if (prevProc != 0) {
         return WIN32(CallWindowProcA, prevProc, hwnd, msg, wparam, lparam);
     }

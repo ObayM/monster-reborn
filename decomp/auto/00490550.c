@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* constructs a 0x70-byte object with virtual bases (allocated via Mem_Alloc), initializes a shared singleton at 0x5f6d64 on first use, returns the adjusted virtual-base pointer */
-GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
+/* constructs a 0x70-byte object with virtual bases (allocated via Mem_Alloc), initializes a shared singleton at DirectSound_Object on first use, returns the adjusted virtual-base pointer */
+GAME_FN(0x490550, CDECLCALL, uint32_t, Music_Create, (void)) {
     volatile uint32_t stack_pad = 0;
     uint8_t junk = 0;
     uint32_t esi = CALL(Mem_Alloc, 0x70);
@@ -16,26 +16,26 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
     CALL(Thread_Init, esi);
     edi = esi + 0x20;
     FIELD(uint32_t, edi, 0x4) = 0;
-    FIELD(uint32_t, edi, 0) = 0x5dbe40;
+    FIELD(uint32_t, edi, 0) = ADDR(SharedRef_AudioFactoryVtable);
     FIELD(uint32_t, edi, 0xc) = 0;
     FIELD(uint32_t, edi, 0x8) = 0;
     FIELD(uint8_t, esi, 0x34) = junk;
-    CALL(RefString_Release, esi + 0x34, 0);
+    CALL(String_Tidy, esi + 0x34, 0);
     ecx = FIELD(uint32_t, esi, 0x10);
-    FIELD(uint32_t, esi, 0) = 0x5dbea4;
+    FIELD(uint32_t, esi, 0) = ADDR(Music_ThreadVtable);
     edx = FIELD(uint32_t, ecx, 0x4);
     FIELD(uint32_t, edx + esi, 0x10) = STR(0x5dbe58, " \nI");
     eax = FIELD(uint32_t, FIELD(uint32_t, esi, 0x10), 0x4);
     FIELD(uint32_t, eax + esi, 0xc) = eax - 0x5c;
 
-    eax = GAME_VAR(uint32_t, 0x5f6d68);
-    GAME_VAR(uint32_t, 0x5f6d68) = eax + 1;
+    eax = DirectSound_Users;
+    DirectSound_Users = eax + 1;
     if (eax == 0) {
-        if (GAME_VAR(uint8_t, 0x5f6d60) == 0) {
-            GAME_VAR(uint8_t, 0x5f6d60) = 0;
-            GAME_VAR(uint32_t, 0x5f6d64) = 0;
+        if (DirectSound_Owned == 0) {
+            DirectSound_Owned = 0;
+            DirectSound_Object = 0;
         } else {
-            uint32_t p = CALL(sub_40f060, 0x5f6d60);
+            uint32_t p = CALL(OwnedPtr_Detach, 0x5f6d60);
             if (p != 0) {
                 uint32_t vt = FIELD(uint32_t, p, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 4), p, 1);
@@ -43,15 +43,15 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
         }
         eax = CALL(Mem_Alloc, 0x18);
         if (eax != 0) {
-            eax = CALL(sub_4a6a50, eax);
+            eax = CALL(DirectSound_Construct, eax);
         } else {
             eax = 0;
         }
-        GAME_VAR(uint32_t, 0x5f6d64) = eax;
-        GAME_VAR(uint8_t, 0x5f6d60) = 1;
+        DirectSound_Object = eax;
+        DirectSound_Owned = 1;
     }
     (void)stack_pad;
-    eax = GAME_VAR(uint32_t, 0x5f6d64);
+    eax = DirectSound_Object;
     FIELD(uint8_t, esi, 0x16) = 0;
     FIELD(uint32_t, esi, 0x48) = eax;
     FIELD(uint8_t, esi, 0x15) = 1;
@@ -68,7 +68,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, sub_490550, (void)) {
     CALL_THIS(FIELD(uint32_t, edx, 4), edi);
     eax = CALL(Mem_Alloc, 4);
     if (eax != 0) {
-        FIELD(uint32_t, eax, 0) = 0x5dbe48;
+        FIELD(uint32_t, eax, 0) = ADDR(AudioReaderFactory_Vtable);
     } else {
         eax = 0;
     }

@@ -15,7 +15,7 @@ static uint32_t sub_408730_clr14(void) {
     return v;
 }
 
-GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
+GAME_FN(0x408730, CDECLCALL, uint32_t, Command_DisableCard, (void)) {
     uint32_t a0, side, slot, hi, P, p, obj, vt, r;
     uint32_t idx, setv, group, rem, tablebyte;
     uint32_t c, x, ax, d, e, mem, objref, P2, pos, next, selfRef;
@@ -31,7 +31,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     hi = (uint32_t)Event_Arg3;
     FIELD(uint32_t, base, 0x14) = hi;
 
-    P = GAME_VAR(uint32_t, 0x5f3280);
+    P = DuelField_Instance;
     p = FIELD(uint32_t, P, 0x132c);
     if (p != FIELD(uint32_t, P, 0x1330)) {
         do {
@@ -123,12 +123,12 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     if (mem == 0) {
         objref = 0;
     } else {
-        objref = CALL(Ctor_452f20, mem, (uint32_t)(base + 0x14));
+        objref = CALL(DisableEffect_Construct, mem, (uint32_t)(base + 0x14));
     }
 
-    P2 = GAME_VAR(uint32_t, 0x5f3280);
+    P2 = DuelField_Instance;
     FIELD(uint32_t, base, 0x1c) = 0;
-    FIELD(uint32_t, base, 0x18) = 0x5da438;
+    FIELD(uint32_t, base, 0x18) = ADDR(SharedRef_EffectVtable);
     FIELD(uint32_t, base, 0x24) = 0;
     FIELD(uint32_t, base, 0x20) = 0;
 
@@ -142,10 +142,10 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     }
 
     pos = FIELD(uint32_t, P2, 0x1330);
-    CALL(Vector_InsertN_40c570, P2 + 0x1328, pos, 1, (uint32_t)(base + 0x18));
+    CALL(Vector_InsertEffectRefs, P2 + 0x1328, pos, 1, (uint32_t)(base + 0x18));
 
     next = FIELD(uint32_t, base, 0x20);
-    FIELD(uint32_t, base, 0x18) = 0x5da438;
+    FIELD(uint32_t, base, 0x18) = ADDR(SharedRef_EffectVtable);
 
     if (next == 0) {
         return sub_408730_inc7();

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* thunk: forwards to the thiscall method at 0x540e20 with a fixed global object as `this` */
-GAME_FN(0x401ef0, CDECLCALL, uint32_t, sub_401ef0, (void)) {
-    return CALL(sub_540e20, (void *)0x5f24b8);
+/* thunk: forwards to the thiscall method at GameFile_Construct with a fixed global object as `this` */
+GAME_FN(0x401ef0, CDECLCALL, uint32_t, DialogTextFile_Construct, (void)) {
+    return CALL(GameFile_Construct, (void *)0x5f24b8);
 }

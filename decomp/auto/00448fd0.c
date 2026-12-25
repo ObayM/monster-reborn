@@ -11,8 +11,8 @@ struct RefNode {
 _Static_assert(offsetof(RefNode, vtbl) == 0x00 && offsetof(RefNode, obj) == 0x04 &&
                offsetof(RefNode, next) == 0x08 && offsetof(RefNode, prev) == 0x0c, "RefNode");
 
-GAME_FN(0x448fd0, THISCALL, void, RefNode_Destroy_448fd0, (RefNode *self)) {
-    self->vtbl = 0x5db058u;
+GAME_FN(0x448fd0, THISCALL, void, SharedRef_DestructPanel, (RefNode *self)) {
+    self->vtbl = ADDR(PanelRef_Vtable);
 
     if (self->next != NULL) {
         if (self->next == self) {
@@ -29,5 +29,5 @@ GAME_FN(0x448fd0, THISCALL, void, RefNode_Destroy_448fd0, (RefNode *self)) {
     }
 
     self->obj = 0;
-    self->vtbl = 0x5da448u;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

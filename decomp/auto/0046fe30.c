@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets a selection index on a widget; if changed, redraws the matching sub-rectangle via the global manager */
-GAME_FN(0x46fe30, THISCALL, void, Widget_SetIndex, (uint8_t *self, int32_t idx)) {
+GAME_FN(0x46fe30, THISCALL, void, Label_SetCell, (uint8_t *self, int32_t idx)) {
     if (FIELD(uint8_t, self, 0xc0) != 0) {
         FIELD(int32_t, self, 0xa8) = idx;
         return;
@@ -21,7 +21,7 @@ GAME_FN(0x46fe30, THISCALL, void, Widget_SetIndex, (uint8_t *self, int32_t idx))
         n = idx;
         if (idx == -1) n = 10;
         size = FIELD(int32_t, self, 0x90);
-        mgr = GAME_VAR(uint8_t *, 0x5f3380);
+        mgr = GAME_VAR(uint8_t *, ADDR(Label_Pictures));
         base = size * n;
         next = size * (n + 1);
         rect[0] = base;

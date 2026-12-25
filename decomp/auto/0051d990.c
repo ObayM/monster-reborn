@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Blends a 16-bit color entry using a lookup table unless its key matches self */
-GAME_FN(0x51d990, THISCALL, void, BlendColor_51d990, (uint16_t *self, uint16_t *dst, const uint16_t *key)) {
+GAME_FN(0x51d990, THISCALL, void, Keyed555_AddFaded, (uint16_t *self, uint16_t *dst, const uint16_t *key)) {
     if (key[0] != self[0]) {
         uint32_t idx = (uint32_t)key[0] +
                        (((uint32_t)((const uint8_t *)key)[2] & 0xfu) << 16);

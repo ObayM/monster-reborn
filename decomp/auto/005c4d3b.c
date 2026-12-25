@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* mbstowcs-style internal: converts a multibyte string to wide chars (or counts the length when dest is NULL) */
-GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_t *src, uint32_t count)) {
+GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, String_Mbstowcs, (uint16_t *dest, const uint8_t *src, uint32_t count)) {
     uint32_t i = 0;
     uint32_t r;
     if (dest == NULL) {
-        if (GAME_VAR(uint32_t, 0xa539dc) == 0) {
-            return CALL(strlen_5c6070, src);
+        if (Locale_CtypeId == 0) {
+            return CALL(Crt_StrLen, src);
         }
-        r = WIN32(MultiByteToWideChar, GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, 0, 0);
+        r = WIN32(MultiByteToWideChar, Locale_CodePage, 9, src, -1, 0, 0);
         if (r != 0) {
             return r - 1;
         }
@@ -16,7 +16,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
         if (count == 0) {
             return 0;
         }
-        if (GAME_VAR(uint32_t, 0xa539dc) == 0) {
+        if (Locale_CtypeId == 0) {
             do {
                 *dest = (uint16_t)src[i];
                 if (src[i] == 0) {
@@ -27,7 +27,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
             } while (i < count);
             return i;
         }
-        r = WIN32(MultiByteToWideChar, GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, dest, count);
+        r = WIN32(MultiByteToWideChar, Locale_CodePage, 9, src, -1, dest, count);
         if (r != 0) {
             return r - 1;
         }
@@ -41,7 +41,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
                 if (c == 0) {
                     break;
                 }
-                if (GAME_VAR(uint8_t *, 0x5f0fe8)[(uint32_t)c * 2 + 1] & 0x80) {
+                if (GAME_VAR(uint8_t *, ADDR(Ctype_Table))[(uint32_t)c * 2 + 1] & 0x80) {
                     p++;
                 }
                 prev = counter;
@@ -51,7 +51,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
                     break;
                 }
             }
-            r = WIN32(MultiByteToWideChar, GAME_VAR(uint32_t, 0xa539ec), 1, src,
+            r = WIN32(MultiByteToWideChar, Locale_CodePage, 1, src,
                          (uint32_t)((uintptr_t)p - (uintptr_t)src), dest, count);
             if (r != 0) {
                 return r;
@@ -59,7 +59,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
         }
     }
     {
-        uint32_t *e = (uint32_t *)CALL(sub_5c8513);
+        uint32_t *e = (uint32_t *)CALL(Crt_GetErrnoPtr);
         *e = 0x2a;
     }
     return 0xffffffff;

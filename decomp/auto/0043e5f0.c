@@ -31,7 +31,7 @@ static int32_t Div2Signed(uint32_t x) {
     return (int32_t)((adj >> 1) | (adj & 0x80000000u));
 }
 
-GAME_FN(0x43e5f0, THISCALL, uint32_t, sub_43e5f0, (Self *self)) {
+GAME_FN(0x43e5f0, THISCALL, uint32_t, DialogButton_HitTest, (Self *self)) {
     SmartRef ref;
     uint32_t v0c, v08, v10, v14;
     uint32_t r1, obj;
@@ -42,7 +42,7 @@ GAME_FN(0x43e5f0, THISCALL, uint32_t, sub_43e5f0, (Self *self)) {
     obj = *(uint32_t *)(r1 + 4);
     CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 4), (void *)obj, &v0c, &v08);
 
-    ref.vtbl = 0x5daa58;
+    ref.vtbl = ADDR(SharedRef_MouseVtable);
     if (ref.next != NULL) {
         if (ref.next == &ref) {
             if (ref.obj != 0) {
@@ -55,7 +55,7 @@ GAME_FN(0x43e5f0, THISCALL, uint32_t, sub_43e5f0, (Self *self)) {
         }
     }
 
-    edi = GAME_VAR(uint32_t, 0x5f302c);
+    edi = DialogButton_Pictures;
 
     idx1 = self->f30 << 2;
     {
@@ -79,7 +79,7 @@ GAME_FN(0x43e5f0, THISCALL, uint32_t, sub_43e5f0, (Self *self)) {
         v08 = newd;
     }
 
-    edi = GAME_VAR(uint32_t, 0x5f302c);
+    edi = DialogButton_Pictures;
 
     idx2 = self->f30 << 2;
     {

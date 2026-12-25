@@ -9,7 +9,7 @@ struct Node4443b0 {
 _Static_assert(offsetof(Node4443b0, next) == 0 && offsetof(Node4443b0, prev) == 4 && offsetof(Node4443b0, vtbl) == 8, "Node4443b0");
 
 /* unlinks a node from its circular list, destroys its embedded object, frees the node and returns its old successor via out */
-GAME_FN(0x4443b0, THISCALL, uint32_t, sub_4443b0, (uint8_t *self, uint32_t *out, Node4443b0 *node)) {
+GAME_FN(0x4443b0, THISCALL, uint32_t, List_ErasePacket, (uint8_t *self, uint32_t *out, Node4443b0 *node)) {
     Node4443b0 *next = node->next;
     node->prev->next = node->next;
     node->next->prev = node->prev;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* calls 0x5bf510 with the incoming this pointer, then tail-forwards to 0x5bf530 */
-GAME_FN(0x5bf500, THISCALL, uint32_t, sub_5bf500, (void *self)) {
-    CALL(sub_5bf510, self);
-    return CALL(sub_5bf530);
+/* calls Dialog_ConstructText with the incoming this pointer, then tail-forwards to Dialog_FreeTextAtExit */
+GAME_FN(0x5bf500, THISCALL, uint32_t, DuelDialog_StaticInitText, (void *self)) {
+    CALL(Dialog_ConstructText, self);
+    return CALL(Dialog_FreeTextAtExit);
 }

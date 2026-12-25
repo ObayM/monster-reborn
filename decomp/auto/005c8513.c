@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
 /* calls a helper and returns its result offset by 8 */
-GAME_FN(0x5c8513, CDECLCALL, uint32_t, sub_5c8513, (void)) {
-    return CALL(getptd_5c6db3) + 8;
+GAME_FN(0x5c8513, CDECLCALL, uint32_t, Crt_GetErrnoPtr, (void)) {
+    return CALL(Crt_GetPtd) + 8;
 }

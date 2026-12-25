@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copy-assigns fields and three embedded vectors from another instance */
-GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *other)) {
+GAME_FN(0x4593a0, THISCALL, uint32_t, TextLayout_SetStyle, (uint8_t *self, uint8_t *other)) {
     uint32_t src_size, dst_size, dst_cap, n, copy_end, old_end;
     uint32_t src_begin, src_end, dst_begin, src_mid, tmp, ret;
 
@@ -25,9 +25,9 @@ GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *
 
         if (src_size > dst_size) {
             n = CALL(Vector_Size, other + 0x28);
-            dst_cap = CALL(PtrArray_GetCount, self + 0x34);
+            dst_cap = CALL(Vector_Capacity, self + 0x34);
             if (n > dst_cap) {
-                CALL(sub_45c9d0, FIELD(uint32_t, self, 0x38), FIELD(uint32_t, self, 0x3c));
+                CALL(Vector8_DestroyNothing, FIELD(uint32_t, self, 0x38), FIELD(uint32_t, self, 0x3c));
                 CALL(Mem_Free, FIELD(uint32_t, self, 0x38));
                 n = CALL(Vector_Size, other + 0x28);
                 if ((int32_t)n < 0) {
@@ -35,7 +35,7 @@ GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *
                 }
                 tmp = CALL(Mem_Alloc, n << 2);
                 FIELD(uint32_t, self, 0x38) = tmp;
-                copy_end = CALL(DwordRangeCopy_44eeb0, FIELD(uint32_t, other, 0x2c), FIELD(uint32_t, other, 0x30), tmp);
+                copy_end = CALL(Vector_CopyDwordsTo, FIELD(uint32_t, other, 0x2c), FIELD(uint32_t, other, 0x30), tmp);
                 FIELD(uint32_t, self, 0x3c) = copy_end;
                 FIELD(uint32_t, self, 0x40) = copy_end;
             } else {
@@ -43,25 +43,25 @@ GAME_FN(0x4593a0, THISCALL, uint32_t, Object_CopyFrom, (uint8_t *self, uint8_t *
                 src_begin = FIELD(uint32_t, other, 0x2c);
                 src_mid = src_begin + (dst_size << 2);
                 tmp = FIELD(uint32_t, self, 0x38);
-                CALL(CopyDwords, src_begin, src_mid, tmp);
+                CALL(Vector_CopyDwords, src_begin, src_mid, tmp);
                 old_end = FIELD(uint32_t, self, 0x3c);
                 src_end = FIELD(uint32_t, other, 0x30);
-                CALL(DwordRangeCopy_44eeb0, src_mid, src_end, old_end);
+                CALL(Vector_CopyDwordsTo, src_mid, src_end, old_end);
                 n = CALL(Vector_Size, other + 0x28);
                 FIELD(uint32_t, self, 0x3c) = FIELD(uint32_t, self, 0x38) + (n << 2);
             }
         } else {
             src_end = FIELD(uint32_t, other, 0x30);
-            copy_end = CALL(CopyDwords, FIELD(uint32_t, other, 0x2c), src_end, dst_begin);
+            copy_end = CALL(Vector_CopyDwords, FIELD(uint32_t, other, 0x2c), src_end, dst_begin);
             old_end = FIELD(uint32_t, self, 0x3c);
-            CALL(sub_45c9d0, copy_end, old_end);
+            CALL(Vector8_DestroyNothing, copy_end, old_end);
             n = CALL(Vector_Size, other + 0x28);
             FIELD(uint32_t, self, 0x3c) = FIELD(uint32_t, self, 0x38) + (n << 2);
         }
     }
 
-    CALL(Vector32_Assign, self + 0x44, other + 0x38);
-    CALL(Vector32_Assign, self + 0x54, other + 0x48);
+    CALL(Vector_AssignDwords, self + 0x44, other + 0x38);
+    CALL(Vector_AssignDwords, self + 0x54, other + 0x48);
 
     FIELD(uint8_t, self, 0x64) = FIELD(uint8_t, other, 0x58);
     FIELD(uint8_t, self, 0x65) = FIELD(uint8_t, other, 0x59);

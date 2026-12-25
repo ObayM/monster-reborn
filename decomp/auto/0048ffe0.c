@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Loads a resource/stream through this+0x34 helper, creates a player-like object via vtable calls, stores it at +0x30 and initialises state; returns 0 ok, 2 on load failure, 3 if no object */
-GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
+GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *ref = (uint32_t *)(frame + 0x14);
     uint32_t *str = (uint32_t *)(frame + 0x24);
@@ -10,7 +10,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
     const char *p;
     uint32_t len, r, sub, vt, obj, ptr;
 
-    p = (const char *)0x5f23d4;
+    p = (const char *)ADDR(String_Blank);
     len = 0;
     while (p[len]) len++;
     r = CALL(String_CompareSub, self + 0x34, 0, FIELD(uint32_t, self, 0x3c), 0x5f23d4, len);
@@ -26,11 +26,11 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
     if (p == 0) p = (const char *)ADDR(String_Empty);
 
     frame[0x24] = ORIG_STACK(uint8_t, 0x13);
-    CALL(RefString_Release, str_addr, 0);
+    CALL(String_Tidy, str_addr, 0);
 
     len = 0;
     while (p[len]) len++;
-    if ((uint8_t)CALL(StrBuf_Reserve, str_addr, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, str_addr, len, 1) != 0) {
         uint8_t *d = (uint8_t *)str[1];
         uint32_t i;
         for (i = 0; i < len; i++) d[i] = (uint8_t)p[i];
@@ -45,7 +45,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
     vt = FIELD(uint32_t, obj, 0);
     FIELD(uint32_t, self, 0x30) = CALL_THIS(FIELD(uint32_t, vt, 4), obj, str_addr);
 
-    ref[0] = 0x5dbe40;
+    ref[0] = ADDR(SharedRef_AudioFactoryVtable);
     if (ref[2] != 0) {
         if (ref[2] == ref_addr) {
             if (ref[1] != 0) {
@@ -60,7 +60,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
     }
     ptr = str[1];
     ref[1] = 0;
-    ref[0] = 0x5da448;
+    ref[0] = ADDR(SharedRef_BaseVtable);
 
     if (ptr != 0) {
         uint8_t c = FIELD(uint8_t, ptr, -1);

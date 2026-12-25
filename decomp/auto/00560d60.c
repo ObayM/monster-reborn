@@ -9,16 +9,16 @@ GAME_FN(0x560d60, THISCALL, uint32_t, String_AssignFill, (uint32_t self, uint32_
     int needAlloc = 1;
 
     if (n == 0xffffffff) {
-        CALL(Xlen_5c1ad6);
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
+        CALL(String_ThrowLengthError);
     } else if (n > 0xfffffffd) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     p = FIELD(uint8_t *, self, 4);
     if (p == 0 || p[-1] == 0 || p[-1] == 0xff) {
         if (n == 0) {
-            CALL(RefString_Release, self, 1);
+            CALL(String_Tidy, self, 1);
             return self;
         }
         {
@@ -26,7 +26,7 @@ GAME_FN(0x560d60, THISCALL, uint32_t, String_AssignFill, (uint32_t self, uint32_
             if (cap <= 0x1f && n <= cap) {
                 needAlloc = 0;
             } else {
-                CALL(RefString_Release, self, 1);
+                CALL(String_Tidy, self, 1);
             }
         }
     } else {
@@ -40,7 +40,7 @@ GAME_FN(0x560d60, THISCALL, uint32_t, String_AssignFill, (uint32_t self, uint32_
         }
     }
     if (needAlloc) {
-        CALL(String_Copy, self, n);
+        CALL(String_Grow, self, n);
     }
 
     p = FIELD(uint8_t *, self, 4);

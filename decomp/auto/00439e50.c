@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes four 4-byte-stride additive checksum bytes over a buffer and stores their negations in buf[0..3] */
-GAME_FN(0x439e50, STDCALL, void, Checksum4_439e50, (uint8_t *buf, uint32_t len)) {
+GAME_FN(0x439e50, STDCALL, void, Codec_WriteChecksum, (uint8_t *buf, uint32_t len)) {
     uint8_t *end = buf + len;
     uint8_t *p;
     uint8_t s0 = 0x7d, s1 = 0x13, s2 = 0x8a, s3 = 0xbb;

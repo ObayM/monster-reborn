@@ -7,7 +7,7 @@ static int32_t sar16_32(uint32_t v) {
 }
 
 /* draws a clipped, rotated and tiled rectangle using the target object's vtable */
-GAME_FN(0x55a7d0, CDECLCALL, uint32_t, sub_55a7d0, (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, int32_t count, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
+GAME_FN(0x55a7d0, CDECLCALL, uint32_t, Wipe_RotateSquares, (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, int32_t count, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
     int32_t dimA = 0;
     int32_t dimB = 0;
     uint32_t phase;
@@ -35,7 +35,7 @@ GAME_FN(0x55a7d0, CDECLCALL, uint32_t, sub_55a7d0, (uint32_t arg1, uint32_t arg2
     }
 
     CALL_THIS(((uint32_t *)*(uint32_t *)arg2)[14], arg2, &dimA, &dimB);
-    CALL(sub_558bc0);
+    CALL(Wipe_EnsureTables);
 
     phase = ((uint32_t)0x100u - (uint32_t)count) << 1;
 
@@ -54,7 +54,7 @@ GAME_FN(0x55a7d0, CDECLCALL, uint32_t, sub_55a7d0, (uint32_t arg1, uint32_t arg2
             while (innerIndex < dimA) {
                 int32_t innerDelta = innerIndex - dimA / 2;
                 int32_t outerDelta = outerIndex - dimB / 2;
-                const int32_t *table = (const int32_t *)0xa52ee8;
+                const int32_t *table = (const int32_t *)ADDR(Math_Cosines);
                 int32_t a = table[indexA];
                 int32_t b = table[indexB];
                 int32_t v1;

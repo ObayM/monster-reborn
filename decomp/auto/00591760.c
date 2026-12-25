@@ -27,7 +27,7 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, Run_BurialFromDifferentDimension, (Ctx591
             uint32_t arg3;
 
             i += 1;
-            addr = CALL(sub_40cd00, (uint32_t)i);
+            addr = CALL(Selection_GetEntryByNumber, (uint32_t)i);
             data = *(uint32_t *)addr;
             flag = (uint32_t)(ctx->flag2 & 1);
             arg2 = (((uint32_t)(uint8_t)((int8_t)(data >> 24) * 2 +

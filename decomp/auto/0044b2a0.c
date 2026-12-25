@@ -12,7 +12,7 @@ static void SRVec_AssignInline_44b2a0(uint32_t d, uint32_t s) {
     FIELD(uint32_t, d, 4) = FIELD(uint32_t, s, 4);
 }
 
-GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos, uint32_t n, uint32_t value)) {
+GAME_FN(0x44b2a0, THISCALL, void, Vector_InsertReplayEvents, (uint32_t self, uint32_t pos, uint32_t n, uint32_t value)) {
     uint32_t end = FIELD(uint32_t, self, 8);
     if ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xc) - end)) >> 4) < n) {
         uint32_t begin = FIELD(uint32_t, self, 4);
@@ -33,18 +33,18 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos
         nb = CALL(Mem_Alloc, (uint32_t)allocn << 4);
         cur = nb;
         for (p = FIELD(uint32_t, self, 4); p != pos; p += 0x10) {
-            CALL(SharedRef_CopyConstruct, cur, p);
+            CALL(SharedRef_CopyReplayEvent, cur, p);
             cur += 0x10;
         }
         q = cur;
         for (i = n; i != 0; i--) {
-            CALL(SharedRef_CopyConstruct, q, value);
+            CALL(SharedRef_CopyReplayEvent, q, value);
             q += 0x10;
         }
         cur = (n << 4) + cur;
         e2 = FIELD(uint32_t, self, 8);
         for (p = pos; p != e2; p += 0x10) {
-            CALL(SharedRef_CopyConstruct, cur, p);
+            CALL(SharedRef_CopyReplayEvent, cur, p);
             cur += 0x10;
         }
         e2 = FIELD(uint32_t, self, 8);
@@ -68,13 +68,13 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos
         uint32_t p, q, e, cnt;
         q = pos + off;
         for (p = pos; p != end; p += 0x10) {
-            CALL(SharedRef_CopyConstruct, q, p);
+            CALL(SharedRef_CopyReplayEvent, q, p);
             q += 0x10;
         }
         e = FIELD(uint32_t, self, 8);
         cnt = n - (uint32_t)(((int32_t)(e - pos)) >> 4);
         do {
-            CALL(SharedRef_CopyConstruct, e, value);
+            CALL(SharedRef_CopyReplayEvent, e, value);
             e += 0x10;
             cnt--;
         } while (cnt != 0);
@@ -91,7 +91,7 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos
         uint32_t dst = end;
         uint32_t d, s, p, lim;
         while (src != end) {
-            CALL(SharedRef_CopyConstruct, dst, src);
+            CALL(SharedRef_CopyReplayEvent, dst, src);
             src += 0x10;
             dst += 0x10;
         }

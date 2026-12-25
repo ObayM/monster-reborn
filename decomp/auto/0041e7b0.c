@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-side refresh of slot objects: updates hand/field slot positions and flags */
-GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
+GAME_FN(0x41e7b0, THISCALL, void, CardViews_LayOut, (uint8_t *self)) {
     uint32_t player;
     uint8_t *base = self;
     for (player = 0; player < 2; player++, base += 0x460) {
@@ -17,7 +17,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
                 uint32_t r = CALL_THIS(((uint32_t *)FIELD(uint32_t *, obj, 0))[1], obj) & 0xff;
                 if (r == 0) {
                     uint16_t tmp16;
-                    uint16_t *rp = (uint16_t *)CALL(GetField24_418b50, obj, &tmp16);
+                    uint16_t *rp = (uint16_t *)CALL(CardView_GetSpot, obj, &tmp16);
                     uint16_t v = *rp;
                     uint32_t flag;
                     uint32_t target;
@@ -28,7 +28,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
                     else
                         flag = 1;
                     target = FIELD(uint32_t, FIELD(uint8_t *, slot, 0), 0x10);
-                    mgr = (uint8_t *)CALL(Record_GetSubBlock, player, k);
+                    mgr = (uint8_t *)CALL(CardViews_GetPile, player, k);
                     CALL_THIS(((uint32_t *)FIELD(uint32_t *, mgr, 0))[6], mgr, target, flag);
                     sub = slot - 4;
                     CALL_THIS(((uint32_t *)FIELD(uint32_t *, sub, 0))[1], sub);
@@ -72,7 +72,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
                 o2 = FIELD(uint8_t *, FIELD(uint8_t *, base, 4), off + 4);
                 FIELD(uint32_t, o2, 0xc) = off + 0x200;
                 o3 = FIELD(uint8_t *, FIELD(uint8_t *, base, 4), off + 4);
-                val = *(uint16_t *)CALL(GetField24_418b50, o3, &tmp16);
+                val = *(uint16_t *)CALL(CardView_GetSpot, o3, &tmp16);
                 if (player == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                     cond = 1;
                 } else {
@@ -84,7 +84,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
                     val ^= 0x8000;
                     tmp16 = val;
                     o4 = FIELD(uint8_t *, FIELD(uint8_t *, base, 4), off + 4);
-                    CALL(sub_4189d0, o4, &tmp16);
+                    CALL(CardView_MoveTo, o4, &tmp16);
                 }
                 idx++;
                 off += 0x10;

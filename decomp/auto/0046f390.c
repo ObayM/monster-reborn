@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Updates a scaled surface transition and blits the associated surfaces */
-GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) {
+/* The card picture, turning over when the card changes. */
+GAME_FN(0x46f390, THISCALL, void, DeckCardInfo_DrawCard, (uint32_t self, uint32_t argObj)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t pL0 = (uint32_t)(frame + 0x10);
     uint32_t pL2 = (uint32_t)(frame + 0x18);
@@ -21,7 +21,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         if (v > 0x80) {
             uint32_t old = FIELD(uint32_t, self, 0x1ec);
             if ((int32_t)old > 0 && old != FIELD(uint32_t, self, 0x10)) {
-                uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);
+                uint32_t g = CardArt_FullList;
                 uint32_t vt = FIELD(uint32_t, g, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 0x0c), g, old);
             }
@@ -41,7 +41,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         if (v < 0x80) {
             uint32_t old = FIELD(uint32_t, self, 0x1ec);
             if ((int32_t)old > 0 && old != FIELD(uint32_t, self, 0x10)) {
-                uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);
+                uint32_t g = CardArt_FullList;
                 uint32_t vt = FIELD(uint32_t, g, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 0x0c), g, old);
             }
@@ -53,7 +53,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         }
     }
 
-    uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);
+    uint32_t g = CardArt_FullList;
 
     FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x1ec);
     uint32_t obj = FIELD(uint32_t, g, 0x50);
@@ -103,7 +103,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         uint32_t src = FIELD(uint32_t, arr60, (idx * 8u + 4u));
         CALL(Surface_BlitConvert, self + 0x27c, src, 0, 0, 0, 0, 0);
 
-        g = GAME_VAR(uint32_t, 0x5f2ff8);
+        g = CardArt_FullList;
         FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x1ec);
         obj = FIELD(uint32_t, g, 0x50);
         vt = FIELD(uint32_t, obj, 0);
@@ -154,7 +154,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
     }
 
     int32_t val = (int32_t)FIELD(uint32_t, self, 0x1e4);
-    g = GAME_VAR(uint32_t, 0x5f2ff8);
+    g = CardArt_FullList;
     uint32_t tableIdx;
     int32_t scale;
 
@@ -162,7 +162,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         tableIdx = ((uint32_t)val - 0x100u) & 0x1ffu;
 
         FIELD(uint32_t, frame, 0x24) = FIELD(uint32_t, self, 0x1ec);
-        scale = FIELD(int32_t, 0xa52ee8u, (tableIdx * 4u));
+        scale = FIELD(int32_t, ADDR(Math_Cosines), (tableIdx * 4u));
 
         int32_t l3 = (int32_t)FIELD(uint32_t, frame, 0x1c);
         FIELD(uint32_t, frame, 0x14) = (uint32_t)l3;
@@ -175,7 +175,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         tableIdx = (0u - (uint32_t)val) & 0x1ffu;
         uint32_t slot = FIELD(uint32_t, self, 0x1ec);
 
-        scale = FIELD(int32_t, 0xa52ee8u, (tableIdx * 4u));
+        scale = FIELD(int32_t, ADDR(Math_Cosines), (tableIdx * 4u));
 
         int32_t l3 = (int32_t)FIELD(uint32_t, frame, 0x1c);
         FIELD(uint32_t, frame, 0x14) = (uint32_t)l3;

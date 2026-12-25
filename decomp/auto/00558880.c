@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* splits/tiles a draw operation across a range using virtual callbacks */
-GAME_FN(0x558880, CDECLCALL, uint32_t, sub_558880,
+/* Strips of rows open one after another. */
+GAME_FN(0x558880, CDECLCALL, uint32_t, Wipe_RowStripsRun,
         (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5,
          uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10)) {
     int32_t cnt = (int32_t)a5;

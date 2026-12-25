@@ -9,14 +9,14 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (uint32_t self, uint8_t *s
     uint8_t *d;
 
     if (!(String_NoPosition - FIELD(uint32_t, self, 8) > n)) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n == 0) {
         return self;
     }
     newlen = n + FIELD(uint32_t, self, 8);
     if (newlen > 0xfffffffd) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     ptr = FIELD(uint8_t *, self, 4);
     if (ptr == 0 || (rc = ptr[-1]) == 0 || rc == 0xff) {
@@ -24,11 +24,11 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (uint32_t self, uint8_t *s
             if (ptr == 0) {
                 return self;
             }
-            CALL(sub_402960, self, 0);
+            CALL(String_SetLength, self, 0);
             return self;
         }
         if (FIELD(uint32_t, self, 12) < newlen) {
-            CALL(String_Copy, self, newlen);
+            CALL(String_Grow, self, newlen);
         }
     } else {
         if (newlen == 0) {
@@ -38,7 +38,7 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (uint32_t self, uint8_t *s
             FIELD(uint32_t, self, 12) = 0;
             return self;
         }
-        CALL(String_Copy, self, newlen);
+        CALL(String_Grow, self, newlen);
     }
     d = FIELD(uint8_t *, self, 4) + FIELD(uint32_t, self, 8);
     for (i = n >> 2; i != 0; i--) {

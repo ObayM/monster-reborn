@@ -14,7 +14,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
     if (FIELD(uint32_t, selfp, 8) == 0) {
         return 1;
     }
-    CALL(sub_44ee30, selfp);
+    CALL(String_Freeze, selfp);
     p = FIELD(uint8_t *, selfp, 4);
     {
         uint32_t t = CALL(String_Substr, selfp, buf, 0, 2);
@@ -23,7 +23,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
         while (s[n] != 0) n++;
         r = CALL(String_CompareSub, t, 0, FIELD(uint32_t, t, 8), STR(0x5eca48, "\\\\"), n);
     }
-    CALL(RefString_Release, buf, 1);
+    CALL(String_Tidy, buf, 1);
     if (r == 0) {
         p += 2;
         if (*p == 0) {
@@ -36,7 +36,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
                 p++;
                 continue;
             }
-            if (GAME_VAR(uint8_t, 0xa59841 + c) & 4) {
+            if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + c) & 4) {
                 flag = 1;
                 p++;
                 continue;
@@ -59,7 +59,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
             p++;
             continue;
         }
-        if (GAME_VAR(uint8_t, 0xa59841 + c) & 4) {
+        if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + c) & 4) {
             flag = 1;
             p++;
             continue;
@@ -80,7 +80,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
         }
         d = FIELD(uint8_t *, selfp, 4);
         if (d != NULL && d[-1] != 0 && d[-1] != 0xff) {
-            CALL(StrBuf_Reserve, selfp, FIELD(uint32_t, selfp, 8), 0);
+            CALL(String_Reserve, selfp, FIELD(uint32_t, selfp, 8), 0);
         }
         d = FIELD(uint8_t *, selfp, 4);
         if (d != NULL) {
@@ -92,7 +92,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
             ebx = (uint32_t)d + FIELD(uint32_t, selfp, 8);
         }
         p = (uint8_t *)(uintptr_t)(*prev_slot) + 1;
-        CALL(sub_44ee30, selfp);
+        CALL(String_Freeze, selfp);
         if (p == NULL) {
             edi = 0;
         } else {
@@ -102,7 +102,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
             ebx = ebx - (uint32_t)p;
         }
         if (FIELD(uint32_t, selfp, 8) < edi) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, selfp);
         len = FIELD(uint32_t, selfp, 8);
@@ -112,9 +112,9 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
         }
         if (ebx != 0) {
             uint32_t base = FIELD(uint32_t, selfp, 4);
-            CALL(memmove_5c38c0, base + edi, base + ebx + edi, len - ebx - edi);
+            CALL(Mem_MoveBytes, base + edi, base + ebx + edi, len - ebx - edi);
             edi = FIELD(uint32_t, selfp, 8) - ebx;
-            if ((uint8_t)CALL(StrBuf_Reserve, selfp, edi, 0) != 0) {
+            if ((uint8_t)CALL(String_Reserve, selfp, edi, 0) != 0) {
                 uint32_t dd = FIELD(uint32_t, selfp, 4);
                 FIELD(uint32_t, selfp, 8) = edi;
                 FIELD(uint8_t, dd, edi) = 0;
@@ -125,10 +125,10 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
         uint32_t len = FIELD(uint32_t, selfp, 8);
         uint32_t nl;
         if (String_NoPosition - len <= 1) {
-            CALL(Xlen_5c1ad6);
+            CALL(String_ThrowLengthError);
         }
         nl = FIELD(uint32_t, selfp, 8) + 1;
-        if ((uint8_t)CALL(StrBuf_Reserve, selfp, nl, 0) != 0) {
+        if ((uint8_t)CALL(String_Reserve, selfp, nl, 0) != 0) {
             uint32_t cur = FIELD(uint32_t, selfp, 8);
             uint32_t base = FIELD(uint32_t, selfp, 4);
             FIELD(uint8_t, base, cur) = 0x5c;
@@ -142,7 +142,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
         uint32_t ebx, pos;
         d = FIELD(uint8_t *, selfp, 4);
         if (d != NULL && d[-1] != 0 && d[-1] != 0xff) {
-            CALL(StrBuf_Reserve, selfp, FIELD(uint32_t, selfp, 8), 0);
+            CALL(String_Reserve, selfp, FIELD(uint32_t, selfp, 8), 0);
         }
         d = FIELD(uint8_t *, selfp, 4);
         if (d != NULL) {
@@ -154,7 +154,7 @@ GAME_FN(0x5416d0, CDECLCALL, uint32_t, Path_StripFileName, (uint8_t *self)) {
             ebx = (uint32_t)d + FIELD(uint32_t, selfp, 8);
         }
         last = last + 1;
-        CALL(sub_44ee30, selfp);
+        CALL(String_Freeze, selfp);
         if (last == NULL) {
             pos = 0;
         } else {

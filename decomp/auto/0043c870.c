@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* per-frame update: records a stat into a global table, then steps the state machine at +0x18/+0x1c */
-GAME_FN(0x43c870, THISCALL, void, sub_43c870, (uint32_t *self)) {
+GAME_FN(0x43c870, THISCALL, void, Pile_Update, (uint32_t *self)) {
     int32_t v, t;
     uint32_t w, idx, bit;
     uint32_t base = (uint32_t)self;
 
-    CALL(Anim_Update, self);
+    CALL(CardView_Update, self);
 
     v = FIELD(int32_t, base, 0xb8);
     if (v < 0x28) {
@@ -20,11 +20,11 @@ GAME_FN(0x43c870, THISCALL, void, sub_43c870, (uint32_t *self)) {
     idx = (w >> 1) & 0x1f;
     bit = w & 1;
     if (idx == 0xc) {
-        GAME_VAR(int32_t, 0x5f32e8 + bit * 4) = v;
+        GAME_VAR(int32_t, ADDR(Pile_FusionThickness) + bit * 4) = v;
     } else if (idx == 0xd) {
-        GAME_VAR(int32_t, 0x5f32d8 + bit * 4) = v;
+        GAME_VAR(int32_t, ADDR(Pile_DeckThickness) + bit * 4) = v;
     } else if (idx == 0xe) {
-        GAME_VAR(int32_t, 0x5f32e0 + bit * 4) = v;
+        GAME_VAR(int32_t, ADDR(Pile_GraveThickness) + bit * 4) = v;
     }
 
     switch (FIELD(int32_t, base, 0x18)) {

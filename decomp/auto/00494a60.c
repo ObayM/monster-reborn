@@ -16,7 +16,7 @@ _Static_assert(offsetof(Sub494a60, obj) == 0x08 && offsetof(Sub494a60, f34) == 0
                offsetof(Sub494a60, f35) == 0x35 && offsetof(Sub494a60, f38) == 0x38 &&
                offsetof(Sub494a60, f3c) == 0x3c, "Sub494a60");
 
-GAME_FN(0x494a60, FASTCALL, uint32_t, sub_494a60, (Sub494a60 *self, uint32_t arg)) {
+GAME_FN(0x494a60, FASTCALL, uint32_t, MusicPlayer_Resume, (Sub494a60 *self, uint32_t arg)) {
     if ((uint8_t)CALL_FAST(self->vtbl[7], self, arg) != 0) {
         return 0x63;
     }

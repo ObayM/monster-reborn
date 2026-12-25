@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Registers a stack reference node for the indexed slot and invokes sub_4189d0 on its object. */
+/* Registers a stack reference node for the indexed slot and invokes CardView_MoveTo on its object. */
 typedef struct RefNode RefNode;
 struct RefNode {
     void *vtbl;    /* 0x00 */
@@ -13,13 +13,13 @@ _Static_assert(offsetof(RefNode, vtbl) == 0 &&
                offsetof(RefNode, next) == 8 &&
                offsetof(RefNode, prev) == 0xc, "RefNode");
 
-GAME_FN(0x41d580, THISCALL, uint32_t, sub_41d580, (uint8_t *self, uint16_t *src)) {
+GAME_FN(0x41d580, THISCALL, uint32_t, CardViews_MoveInPlace, (uint8_t *self, uint16_t *src)) {
     RefNode local;
     void *obj = NULL;
     uint16_t u;
 
     local.obj = NULL;
-    local.vtbl = (void *)0x5da440;
+    local.vtbl = (void *)ADDR(SharedRef_CardViewVtable);
     local.prev = NULL;
     local.next = NULL;
 
@@ -55,8 +55,8 @@ GAME_FN(0x41d580, THISCALL, uint32_t, sub_41d580, (uint8_t *self, uint16_t *src)
         }
     }
 
-    (void)CALL(sub_4189d0, (uint8_t *)obj, src);
-    local.vtbl = (void *)0x5da440;
+    (void)CALL(CardView_MoveTo, (uint8_t *)obj, src);
+    local.vtbl = (void *)ADDR(SharedRef_CardViewVtable);
 
     {
         RefNode *next = local.next;

@@ -11,11 +11,11 @@ _Static_assert(offsetof(Node, vtable) == 0x00 && offsetof(Node, field4) == 0x04 
                offsetof(Node, field8) == 0x08 && offsetof(Node, fieldc) == 0x0c, "Node");
 
 /* initializes a node and links it into a container list, or clears its links if the list is empty */
-GAME_FN(0x4433a0, CDECLCALL, Node*, Node_InitLink, (Node *self, Node *head)) {
+GAME_FN(0x4433a0, CDECLCALL, Node*, SharedRef_CopyButton, (Node *self, Node *head)) {
     Node *p;
 
     if (self != NULL) {
-        self->vtable = 0x5dada0;
+        self->vtable = ADDR(ButtonRef_Vtable);
         if (head->field8 != NULL) {
             self->field8 = head;
             self->fieldc = head->fieldc;

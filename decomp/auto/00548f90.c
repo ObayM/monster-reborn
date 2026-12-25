@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x548f90, THISCALL, uint32_t, sub_548f90, (void *self, uint32_t flags)) {
-    CALL(InitVtable_548fb0, self);
+GAME_FN(0x548f90, THISCALL, uint32_t, Buttons_Delete, (void *self, uint32_t flags)) {
+    CALL(Buttons_Destruct, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

@@ -1,17 +1,17 @@
 #include "../decomp.h"
 
 /* XORs the low 24 bits of pixels in a clamped rectangular region. */
-GAME_FN(0x498570, THISCALL, uint32_t, InvertRect_498570, (uint8_t *self, int32_t *in)) {
+GAME_FN(0x498570, THISCALL, uint32_t, Canvas_InvertRect, (uint8_t *self, int32_t *in)) {
     int32_t rect[4];
-    int32_t *r = (int32_t *)(uintptr_t)CALL(Rect_Clamp, self, rect, in);
+    int32_t *r = (int32_t *)(uintptr_t)CALL(Canvas_ClipRect, self, rect, in);
     int32_t x1 = r[0];
     int32_t y1 = r[1];
     int32_t x2 = r[2];
     int32_t y2 = r[3];
 
-    uint32_t pitchObj = CALL(sub_496c00, self);
+    uint32_t pitchObj = CALL(Canvas_GetBounds, self);
     int32_t stride = *(int32_t *)(uintptr_t)(pitchObj + 8);
-    uint32_t base = CALL(sub_497810, self);
+    uint32_t base = CALL(Canvas_GetPixels, self);
 
     if (y1 < y2) {
         uint32_t rows = (uint32_t)y2 - (uint32_t)y1;

@@ -11,7 +11,7 @@ _Static_assert(offsetof(Vec16Vec, first) == 4 &&
                offsetof(Vec16Vec, end) == 0xc, "Vec16Vec");
 
 /* std::vector<16-byte element>::insert(pos, n, value) */
-GAME_FN(0x4a7c10, THISCALL, void, Vec16_Insert_4a7c10,
+GAME_FN(0x4a7c10, THISCALL, void, Vector_InsertRectRefs,
         (Vec16Vec *self, uint32_t pos, uint32_t n, uint32_t val))
 {
     uint32_t last0 = self->last;

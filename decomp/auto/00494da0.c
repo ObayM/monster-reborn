@@ -2,7 +2,7 @@
 
 /* the extra 0 args stand in for the saved ebx the original pushes before its later calls */
 /* clamps value to [0, max] and stores it at +0x38 when vtable+0x44 is nonzero, else updates sub-object at +0x8 */
-GAME_FN(0x494da0, THISCALL, uint32_t, sub_494da0, (void *self, int32_t value)) {
+GAME_FN(0x494da0, THISCALL, uint32_t, MusicPlayer_SetPosition, (void *self, int32_t value)) {
     int32_t max = (int32_t)CALL_THIS((*(uint32_t **)self)[0x30 / 4], self);
     if (value > max) {
         value = (int32_t)CALL_THIS((*(uint32_t **)self)[0x30 / 4], self);

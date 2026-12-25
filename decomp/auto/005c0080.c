@@ -1,23 +1,23 @@
 #include "../decomp.h"
 
-/* Initialise the file/stream system with a base directory; returns 1 on success, 0 on failure */
-GAME_FN(0x5c0080, CDECLCALL, uint8_t, FileSystem_Init, (const char *path)) {
+/* Takes the game's folder; loads the effects and the music names. */
+GAME_FN(0x5c0080, CDECLCALL, uint8_t, Audio_Init, (const char *path)) {
     /* the stack object's address gets stored in globals, so it must sit at the original's stack slot */
     void *guard = (void *)&ORIG_STACK(uint8_t, 0xc);
     char *buf = (char *)&ORIG_STACK(uint8_t, 0x44);
-    char *base = (char *)0xa53778;
+    char *base = (char *)ADDR(Audio_BaseFolder);
     int32_t n;
     char c;
     uint32_t r;
 
-    CALL(sub_55de50, guard);
-    if (GAME_VAR(uint8_t, 0xa53878) != 0) {
-        CALL(sub_55e1e0, guard);
+    CALL(Sound_Construct, guard);
+    if (Audio_IsReady != 0) {
+        CALL(Sound_Destruct, guard);
         return 0;
     }
     if (path == NULL) {
-        CALL(sub_5c0310);
-        CALL(sub_55e1e0, guard);
+        CALL(Audio_Shutdown);
+        CALL(Sound_Destruct, guard);
         return 0;
     }
     WIN32(lstrcpyA, base, path);
@@ -32,39 +32,39 @@ GAME_FN(0x5c0080, CDECLCALL, uint8_t, FileSystem_Init, (const char *path)) {
     if (c == '/' || c == '\\') {
         base[n] = 0;
     }
-    GAME_VAR(uint8_t, 0xa53879) = 0;
-    if (GAME_VAR(uint32_t, 0x5eca2c) != 0) {
-        if (GAME_VAR(uint32_t, 0x5eca2c) == 2) {
-            GAME_VAR(uint8_t, 0xa53879) = 1;
+    Audio_IsDeviceMissing = 0;
+    if (DirectSound_InitError != 0) {
+        if (DirectSound_InitError == 2) {
+            Audio_IsDeviceMissing = 1;
         }
-        CALL(sub_5c0310);
-        CALL(sub_55e1e0, guard);
+        CALL(Audio_Shutdown);
+        CALL(Sound_Destruct, guard);
         return 0;
     }
     WIN32_CDECL(wsprintfA, buf, (const char *)STR(0x5f0a0c, "%s%s"), base, (const char *)STR(0x5f0a14, "/Internal/"));
-    if ((uint8_t)CALL(sub_5c05a0, buf) == 0) {
-        CALL(sub_5c0310);
-        CALL(sub_55e1e0, guard);
+    if ((uint8_t)CALL(Sfx_Init, buf) == 0) {
+        CALL(Audio_Shutdown);
+        CALL(Sound_Destruct, guard);
         return 0;
     }
     WIN32_CDECL(wsprintfA, buf, (const char *)STR(0x5f0a0c, "%s%s"), base, (const char *)STR(0x5f0a00, "/Stream/"));
-    if ((uint8_t)CALL(Sound_InitPaths, buf) == 0) {
-        CALL(sub_5c0310);
-        CALL(sub_55e1e0, guard);
+    if ((uint8_t)CALL(Music_Init, buf) == 0) {
+        CALL(Audio_Shutdown);
+        CALL(Sound_Destruct, guard);
         return 0;
     }
     r = CALL(Mem_Alloc, 0x38);
     if (r != 0) {
-        r = CALL(sub_55de50, r);
+        r = CALL(Sound_Construct, r);
     }
-    GAME_VAR(uint32_t, 0xa5387c) = r;
+    Audio_SpareSound = r;
     if (r == 0) {
-        CALL(sub_5c0310);
-        CALL(sub_55e1e0, guard);
+        CALL(Audio_Shutdown);
+        CALL(Sound_Destruct, guard);
         return 0;
     }
-    CALL(sub_5c0360, 1);
-    GAME_VAR(uint8_t, 0xa53878) = 1;
-    CALL(sub_55e1e0, guard);
+    CALL(Music_SetAudible, 1);
+    Audio_IsReady = 1;
+    CALL(Sound_Destruct, guard);
     return 1;
 }

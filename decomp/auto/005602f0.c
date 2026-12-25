@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears an 8-byte slot in an object's array and destroys the referenced object */
-GAME_FN(0x5602f0, THISCALL, uint32_t, SlotArray_Clear, (uint8_t *self, uint32_t index)) {
+GAME_FN(0x5602f0, THISCALL, uint32_t, SoundList_Unload, (uint8_t *self, uint32_t index)) {
     uint8_t *slot = *(uint8_t **)(self + 0x60) + index * 8;
     uint8_t active = slot[0];
 

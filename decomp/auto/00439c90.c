@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* packs bits from a byte stream into 9-byte groups, 8 source bytes per group, via a per-byte lookup call */
-GAME_FN(0x439c90, THISCALL, void, sub_439c90, (uint32_t self, uint8_t *src, uint32_t count, uint8_t *dst, uint32_t a4, uint32_t a5)) {
+GAME_FN(0x439c90, THISCALL, void, Codec_Pack9Bit, (uint32_t self, uint8_t *src, uint32_t count, uint8_t *dst, uint32_t a4, uint32_t a5)) {
     uint32_t idx = 0;
     count &= 0xffff;
     if (count == 0) return;
@@ -22,8 +22,8 @@ GAME_FN(0x439c90, THISCALL, void, sub_439c90, (uint32_t self, uint8_t *src, uint
             uint32_t left = n;
             do {
                 uint32_t r;
-                CALL_THIS(AT_ModPow16_439c00, self, (uint32_t)*src, a4, a5);
-                r = CALL_THIS(AT_ModPow16_439c00, self, (uint32_t)*src, a4, a5);
+                CALL_THIS(AT_Codec_ModPow16, self, (uint32_t)*src, a4, a5);
+                r = CALL_THIS(AT_Codec_ModPow16, self, (uint32_t)*src, a4, a5);
                 src++;
                 r <<= (bit & 31);
                 p[0] = (uint8_t)(p[0] | (uint8_t)r);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Reallocates the buffer at this+4 to hold n 32-bit elements (n*4 bytes) and marks it as owned (this+8 = 1) */
-GAME_FN(0x47f8d0, THISCALL, void, Buffer_Realloc, (uint8_t *self, int32_t n)) {
+GAME_FN(0x47f8d0, THISCALL, void, AutoArray_Allocate, (uint8_t *self, int32_t n)) {
     uint8_t local_c[12];
     uint32_t p = CALL(Mem_Alloc, (uint32_t)(n * 4));
     int freeNew = 1;

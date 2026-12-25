@@ -10,7 +10,7 @@ struct ByteRange {
 };
 _Static_assert(offsetof(ByteRange, begin) == 4 && offsetof(ByteRange, end) == 0xc, "ByteRange");
 
-GAME_FN(0x4a7ba0, THISCALL, int32_t, ByteRange_Count, (ByteRange *self)) {
+GAME_FN(0x4a7ba0, THISCALL, int32_t, Vector_CountRectRefs, (ByteRange *self)) {
     if (self->begin == 0) {
         return 0;
     }

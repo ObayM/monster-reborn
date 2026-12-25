@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 /* DirectSound-style init: create the COM object, set cooperative level, create a secondary buffer and set its wave format from the flags at +0xc */
-GAME_FN(0x4a6ae0, THISCALL, uint32_t, Sound_Init, (uint8_t *self)) {
+GAME_FN(0x4a6ae0, THISCALL, uint32_t, DirectSound_Init, (uint8_t *self)) {
     uint32_t wfx[5];
     uint32_t desc[5];
     uint32_t obj;
     int32_t flags;
     uint32_t n;
 
-    CALL(sub_4a6c60, self);
-    FIELD(uint32_t, self, 0x10) = CALL(sub_494020);
+    CALL(DirectSound_Release, self);
+    FIELD(uint32_t, self, 0x10) = CALL(WinApp_GetCurrentWindow);
     if (FIELD(uint8_t, self, 0x14) == 0) {
         return 1;
     }
@@ -51,6 +51,6 @@ GAME_FN(0x4a6ae0, THISCALL, uint32_t, Sound_Init, (uint8_t *self)) {
     if (CALL_STD(((uint32_t *)FIELD(uint32_t, obj, 0))[0x18 / 4], obj, FIELD(uint32_t, self, 0x10), 1) == 0) {
         return 0;
     }
-    CALL(sub_4a6c60, self);
+    CALL(DirectSound_Release, self);
     return 4;
 }

@@ -47,7 +47,7 @@ static uint32_t Hud_Draw(uint32_t rend, uint32_t obj, uint32_t x, uint32_t y)
                      (void *)(uintptr_t)rend, obj, x, y, 0u, 0u, 0u);
 }
 
-GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t renderer))
+GAME_FN(0x43e9c0, THISCALL, uint32_t, DialogButton_Draw, (uint32_t self, uint32_t renderer))
 {
     uint8_t *sp = (uint8_t *)(uintptr_t)self;
     uint8_t *g;
@@ -55,14 +55,14 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
     uint32_t obj, x, y;
     uint32_t type;
 
-    g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+    g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
     obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) << 2);
     Hud_Measure(obj, &W, &H);
 
     type = FIELD(uint32_t, sp, 0x30);
     if (type == 3) {
         if (FIELD(uint32_t, sp, 0x28) != 0 || FIELD(uint32_t, sp, 0x2c) != 0) {
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, 15u);
             Hud_Measure(obj, &W, &H);
             if (FIELD(uint8_t, sp, 0x25) == 0 && FIELD(uint32_t, sp, 0x2c) == 0) {
@@ -70,44 +70,44 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
                 uint32_t w;
                 if (tmp > 0x100) tmp = 0x100;
                 w = (uint32_t)tmp;
-                g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+                g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
                 obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 3);
                 x = Hud_PosX(sp, W);
                 y = Hud_PosY(sp, H) + 3u;
                 Hud_DrawW(renderer, obj, x, y, w);
             } else {
-                g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+                g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
                 obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 4);
                 x = Hud_PosX(sp, W);
                 y = Hud_PosY(sp, H) + 3u;
                 Hud_Draw(renderer, obj, x, y);
             }
         }
-        g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+        g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
         obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 1);
         Hud_Measure(obj, &W, &H);
 
         if (FIELD(uint32_t, sp, 0x28) != 0 || FIELD(uint32_t, sp, 0x2c) != 0) {
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 2);
             x = Hud_PosX(sp, W);
             y = Hud_PosY(sp, H) - 9u;
             Hud_Draw(renderer, obj, x, y);
 
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 2);
             x = Hud_PosX(sp, W);
             y = Hud_PosY(sp, H) + 0xeu;
             Hud_Draw(renderer, obj, x, y);
         } else {
             if (FIELD(uint32_t, sp, 0x34) == 0) {
-                g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+                g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
                 obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 1);
                 x = Hud_PosX(sp, W);
                 y = Hud_PosY(sp, H) - 9u;
                 Hud_Draw(renderer, obj, x, y);
             }
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, FIELD(uint32_t, sp, 0x30) * 4 + 1);
             x = Hud_PosX(sp, W);
             y = Hud_PosY(sp, H) + 0xeu;
@@ -121,7 +121,7 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
 
     if (FIELD(uint32_t, sp, 0x2c) != 0) {
         FIELD(uint32_t, sp, 0x2c) -= 0x20u;
-        g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+        g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
         obj = Hud_AllocBind(g, type * 4 + 3);
         x = Hud_PosX(sp, W);
         y = Hud_PosY(sp, H);
@@ -133,11 +133,11 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
             if (q > 3) q = 3;
             id2 = (uint32_t)q + 0x11u;
 
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, id2);
             Hud_Measure(obj, &W, &H);
 
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             {
                 uint32_t tbl2 = FIELD(uint32_t, g, 8);
                 uint32_t val = FIELD(uint32_t, (uint8_t *)(uintptr_t)tbl2, (FIELD(uint32_t, sp, 0x30) << 5) + 0x14);
@@ -151,14 +151,14 @@ GAME_FN(0x43e9c0, THISCALL, uint32_t, sub_43e9c0, (uint32_t self, uint32_t rende
 
     if (FIELD(uint32_t, sp, 0x28) != 0) {
         if (FIELD(uint8_t, sp, 0x25) != 0) {
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, type * 4 + 3);
         } else {
-            g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+            g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
             obj = Hud_AllocBind(g, type * 4 + 2);
         }
     } else {
-        g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f302c);
+        g = (uint8_t *)(uintptr_t)DialogButton_Pictures;
         obj = Hud_AllocBind(g, type * 4 + 1);
     }
     x = Hud_PosX(sp, W);

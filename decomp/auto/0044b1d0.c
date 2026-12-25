@@ -10,7 +10,7 @@ struct Ref {
 };
 _Static_assert(offsetof(Ref, obj) == 4 && offsetof(Ref, next) == 8 && offsetof(Ref, prev) == 0xc, "Ref");
 
-GAME_FN(0x44b1d0, THISCALL, void, Ref_Release, (Ref *self)) {
+GAME_FN(0x44b1d0, THISCALL, void, SharedRef_ReleaseReplayEvent, (Ref *self)) {
     Ref *next = self->next;
     if (next != NULL) {
         if (next == self) {

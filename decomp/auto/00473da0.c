@@ -1,6 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x473da0, THISCALL, uint8_t *, sub_473da0,
+/* A message with one OK button: success or what is wrong with the deck. */
+GAME_FN(0x473da0, THISCALL, uint8_t *, NoticeWindow_Construct,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
     uint32_t byval[4];
@@ -10,19 +11,19 @@ GAME_FN(0x473da0, THISCALL, uint8_t *, sub_473da0,
     uint32_t out1, out2, val1;
     int32_t half;
 
-    CALL(sub_461480, self);
-    CALL(Array_ForEachStride, self + 0xf0, 0xc8u, 1u, 0x447960u, 0x448080u);
+    CALL(Panel_Construct, self);
+    CALL(Array_ConstructEach, self + 0xf0, 0xc8u, 1u, AT_Button_Construct, AT_Button_Destruct);
 
     FIELD(uint32_t, self, 0x00) = STR(0x5db910, "@?G");
     FIELD(uint32_t, self, 0x9c) = arg1;
     FIELD(uint32_t, self, 0x1bc) = arg2;
 
     r1 = CALL(String_Construct, base + 0x40,
-                   (const char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x5ebf88u + (arg2 << 4)),
+                   (const char *)(uintptr_t)*(uint32_t *)(uintptr_t)(ADDR(NoticeWindow_Kinds) + (arg2 << 4)),
                    base + 0x60);
     r2 = CALL(String_Construct, base + 0x30, (const char *)STR(0x5eb5e0, "Mege/y/"), base + 0x64);
 
-    CALL(StrCopyAppend_40eed0, tmp, r2, r1);
+    CALL(String_Concat, tmp, r2, r1);
 
     vptr = FIELD(uint32_t, self, 0x10);
     fn = *(uint32_t *)(uintptr_t)vptr;
@@ -30,8 +31,8 @@ GAME_FN(0x473da0, THISCALL, uint8_t *, sub_473da0,
               ((uint32_t *)tmp)[0], ((uint32_t *)tmp)[1],
               ((uint32_t *)tmp)[2], ((uint32_t *)tmp)[3]);
 
-    CALL(RefString_Release, base + 0x30, 1u);
-    CALL(RefString_Release, base + 0x40, 1u);
+    CALL(String_Tidy, base + 0x30, 1u);
+    CALL(String_Tidy, base + 0x40, 1u);
 
     fbc = FIELD(uint32_t, self, 0xbc);
     FIELD(uint32_t, self, 0x0c) = 0xbbbu;
@@ -67,7 +68,7 @@ GAME_FN(0x473da0, THISCALL, uint8_t *, sub_473da0,
     FIELD(uint32_t, self, 0xa0) = val1;
     FIELD(uint32_t, self, 0xa4) = arg4 - (uint32_t)half;
 
-    CALL(sub_4740d0, self);
+    CALL(NoticeWindow_ShowButtons, self);
 
     FIELD(uint32_t, self, 0xc0) = 0u;
     FIELD(uint32_t, self, 0xc4) = 1u;

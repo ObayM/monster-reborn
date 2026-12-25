@@ -25,7 +25,7 @@ struct MapHolder {
 };
 _Static_assert(offsetof(MapHolder, map) == 4 && offsetof(MapHolder, forceInsert) == 8, "MapHolder");
 
-GAME_FN(0x48edd0, THISCALL, uint32_t, Map_FindOrInsert_48edd0, (MapHolder *self, uint32_t *out, uint32_t key))
+GAME_FN(0x48edd0, THISCALL, uint32_t, PluginSet_Insert, (MapHolder *self, uint32_t *out, uint32_t key))
 {
     MapHeader *map = self->map;
     uint8_t went_left = 1;
@@ -36,16 +36,16 @@ GAME_FN(0x48edd0, THISCALL, uint32_t, Map_FindOrInsert_48edd0, (MapHolder *self,
     CALL(CritSec_Enter, &lock);
     uint32_t k = *(volatile uint32_t *)&key;
 
-    while (cur != GAME_VAR(uint32_t, 0x5f3448)) {
+    while (cur != PluginSet_Nil) {
         last = cur;
-        went_left = (uint8_t)CALL(StringLess_48e4c0, k, cur + 0xc);
+        went_left = (uint8_t)CALL(Module_IsPathBefore, k, cur + 0xc);
         if (went_left != 0)
             cur = ((TreeNode *)cur)->left;
         else
             cur = ((TreeNode *)cur)->right;
     }
 
-    CALL_THIS(AT_sub_5c1ec9, &lock);
+    CALL_THIS(AT_CritSec_Leave, &lock);
 
     int do_insert = 1;
     if (self->forceInsert == 0) {
@@ -53,13 +53,13 @@ GAME_FN(0x48edd0, THISCALL, uint32_t, Map_FindOrInsert_48edd0, (MapHolder *self,
         if (went_left == 0 || last != self->map->first) {
             if (went_left != 0)
                 CALL(Previous_0x48f9c0, &it);
-            do_insert = (uint8_t)CALL(StringLess_48e4c0, it + 0xc, k) != 0;
+            do_insert = (uint8_t)CALL(Module_IsPathBefore, it + 0xc, k) != 0;
         }
     }
 
     uint32_t node;
     if (do_insert) {
-        node = *(uint32_t *)CALL(Tree_Insert, self, &key, cur, last, k);
+        node = *(uint32_t *)CALL(PluginSet_InsertNode, self, &key, cur, last, k);
         *(uint8_t *)&flag = 1;
     } else {
         node = it;

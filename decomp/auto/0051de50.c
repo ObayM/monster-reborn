@@ -3,12 +3,12 @@
 /* Maps src's 24-bit color through a palette selected by src's high byte and
    subtracts it, clamping per byte at zero, from the 24-bit color at dst.
    Does nothing when src's low 24 bits equal the this object's reference color. */
-GAME_FN(0x51de50, THISCALL, uint32_t, DarkenByPalette_51de50, (const uint32_t *self, uint8_t *dst, const uint8_t *src)) {
+GAME_FN(0x51de50, THISCALL, uint32_t, Keyed24_SubFaded, (const uint32_t *self, uint8_t *dst, const uint8_t *src)) {
     uint32_t s = *(const uint32_t *)src;
     if (((s ^ self[0]) & 0xffffffu) == 0)
         return (uint32_t)(uintptr_t)src;
 
-    const uint8_t *tbl = (const uint8_t *)0xa2ee04;
+    const uint8_t *tbl = (const uint8_t *)ADDR(Pixel_MulTable);
     uint32_t base = (uint32_t)src[3] << 8;
     uint32_t T = (uint32_t)tbl[base + src[0]]
                | ((uint32_t)tbl[base + src[1]] << 8)

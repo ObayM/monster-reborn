@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks virtual state flags, toggles two members, and reports success */
-GAME_FN(0x494ba0, THISCALL, uint32_t, sub_494ba0, (uint8_t *self)) {
+GAME_FN(0x494ba0, THISCALL, uint32_t, MusicPlayer_Pause, (uint8_t *self)) {
     uint32_t *vt;
     uint32_t child;
     uint32_t *childVt;

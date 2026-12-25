@@ -30,18 +30,18 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert, (uint8_t *src, uint32_t
 
     if (ebx == -0x3fff) {
         esi = 0u;
-        if (CALL(Triple_IsAllZero, mant) != 0u) {
+        if (CALL(Mantissa_IsZero, mant) != 0u) {
             ret = 0u;
             goto pack;
         }
-        CALL(ZeroTriple_5cd0bf, mant);
+        CALL(Mantissa_Zero, mant);
         ret = 2u;
         goto pack;
     }
 
-    CALL(MemCopy3Dwords_5cd0a4, saved, mant);
+    CALL(Mantissa_Copy, saved, mant);
 
-    if (CALL(Bitmap_ClearAt, mant, FIELD(uint32_t, cfg, 0x08)) != 0u) {
+    if (CALL(Mantissa_RoundAt, mant, FIELD(uint32_t, cfg, 0x08)) != 0u) {
         ebx = ebx + 1;
     }
 
@@ -50,7 +50,7 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert, (uint8_t *src, uint32_t
     diff = f4 - f8;
 
     if (ebx < (int32_t)diff) {
-        CALL(ZeroTriple_5cd0bf, mant);
+        CALL(Mantissa_Zero, mant);
         esi = 0u;
         ret = 2u;
         goto pack;
@@ -62,14 +62,14 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert, (uint8_t *src, uint32_t
             esi = FIELD(uint32_t, cfg, 0x14);
             mant[0] &= 0x7fffffffu;
             esi = esi + (uint32_t)ebx;
-            CALL(ShiftRight_5cd0e6, mant, f3);
+            CALL(Mantissa_ShiftRight, mant, f3);
             ret = 0u;
             goto pack;
         } else {
-            CALL(ZeroTriple_5cd0bf, mant);
+            CALL(Mantissa_Zero, mant);
             f3 = FIELD(uint32_t, cfg, 0x0c);
             mant[0] |= 0x80000000u;
-            CALL(ShiftRight_5cd0e6, mant, f3);
+            CALL(Mantissa_ShiftRight, mant, f3);
             esi = FIELD(uint32_t, cfg, 0x14);
             esi = esi + FIELD(uint32_t, cfg, 0x00);
             ret = 1u;
@@ -78,10 +78,10 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert, (uint8_t *src, uint32_t
     }
 
     esi = f4 - (uint32_t)ebx;
-    CALL(MemCopy3Dwords_5cd0a4, mant, saved);
-    CALL(ShiftRight_5cd0e6, mant, esi);
-    CALL(Bitmap_ClearAt, mant, FIELD(uint32_t, cfg, 0x08));
-    CALL(ShiftRight_5cd0e6, mant, FIELD(uint32_t, cfg, 0x0c) + 1u);
+    CALL(Mantissa_Copy, mant, saved);
+    CALL(Mantissa_ShiftRight, mant, esi);
+    CALL(Mantissa_RoundAt, mant, FIELD(uint32_t, cfg, 0x08));
+    CALL(Mantissa_ShiftRight, mant, FIELD(uint32_t, cfg, 0x0c) + 1u);
     esi = 0u;
     ret = 2u;
 

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* position (x in eax, y in edx) of a zone's first card; monster zones are nudged vertically by side */
-GAME_FN(0x45c3b0, CDECLCALL, uint64_t, sub_45c3b0, (uint32_t side, int32_t zone)) {
-    uint64_t pos = CALL64(sub_45c280, side, zone, 0);
+GAME_FN(0x45c3b0, CDECLCALL, uint64_t, Place_GetFirstCardPos, (uint32_t side, int32_t zone)) {
+    uint64_t pos = CALL64(Place_GetZonePos, side, zone, 0);
     if (zone < 5) {
         uint32_t bottom = side == (~GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1);
         uint32_t y = (uint32_t)(pos >> 32) - bottom * 16 + 8;

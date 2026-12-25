@@ -26,7 +26,7 @@ _Static_assert(offsetof(Obj4514b0, flag) == 0x04
     && offsetof(Obj4514b0, obj70) == 0x70
     && offsetof(Obj4514b0, arr80) == 0x80, "Obj4514b0");
 
-GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)) {
+GAME_FN(0x4514b0, THISCALL, void, ExplosionEffect_Draw, (Obj4514b0 *self, uint32_t param2)) {
     uint8_t *gf = (uint8_t *)guest_frame();
     int32_t *slot10 = (int32_t *)(gf + 0x10);
     int32_t *slot14 = (int32_t *)(gf + 0x14);
@@ -55,7 +55,7 @@ GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)
         int32_t yv = self->y;
         uint8_t *arr80p = self->arr80;
         uint32_t a2 = *(uint32_t *)(arr80p + idx * 8u + 4u);
-        CALL(sub_422c00, param2, a2, xv, yv, 0u, sc, sc, flag);
+        CALL(Sprite_DrawBlendedRotated, param2, a2, xv, yv, 0u, sc, sc, flag);
     }
 
     v = self->state;
@@ -105,7 +105,7 @@ GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)
     {
         uint32_t sc = ((uint32_t)v + 0x80u) << 8;
         uint32_t tabidx = (((uint32_t)v) - 0x40u) & 0x1ffu;
-        int32_t val = *(int32_t *)(0xa52ee8u + tabidx * 4u);
+        int32_t val = *(int32_t *)(ADDR(Math_Cosines) + tabidx * 4u);
         val = val >> 8;
         if (val > 0xff) val = 0xff;
 
@@ -126,6 +126,6 @@ GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)
         int32_t yv = self->y;
         uint8_t *arr80p = self->arr80;
         uint32_t a2 = *(uint32_t *)(arr80p + idx * 8u + 4u);
-        CALL(sub_422c00, param2, a2, xv, yv, (uint32_t)angle, sc, sc, val);
+        CALL(Sprite_DrawBlendedRotated, param2, a2, xv, yv, (uint32_t)angle, sc, sc, val);
     }
 }

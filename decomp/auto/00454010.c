@@ -26,8 +26,8 @@ static void circle(int k, int *x, int *y)
 
 static uint32_t card_picture(int k)
 {
-    int id = (uint16_t)CALL(Card_FromKind, GAME_VAR(uint16_t, 0x5db2b0 + k * 4));
-    return picture((void *)GAME_VAR(uint32_t, 0x5f2ff8), &id);
+    int id = (uint16_t)CALL(Card_FromKind, GAME_VAR(uint16_t, ADDR(Exodia_EndingCards) + k * 4));
+    return picture((void *)CardArt_FullList, &id);
 }
 
 /* a set's two mirrored halves and its middle picture */
@@ -52,16 +52,16 @@ static void spawn_sparkle(uint8_t *list, int width, int x, int y, void **made)
     void *room = (void *)CALL(Mem_Alloc, 0x20);
     *made = 0;
     if (room) {
-        uint32_t r = width ? CALL(MT_Next, 0x5f25e8) % (uint32_t)width : 0;
-        *made = (void *)CALL(sub_453a10, room, list, r - width / 2 + x, y);
+        uint32_t r = width ? CALL(Random_Next, 0x5f25e8) % (uint32_t)width : 0;
+        *made = (void *)CALL(ExodiaSpark_Construct, room, list, r - width / 2 + x, y);
     }
 }
 
 /* the five-pieces-of-Exodia ending: the cards appear in a circle and burn up, then the giant shows itself and attacks */
-GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t dst))
+GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t dst))
 {
-    uint32_t back = whole_screen(GAME_VAR(uint8_t *, 0x5f2fb8) + 0x3a0);
-    uint32_t shot = whole_screen(GAME_VAR(uint8_t *, 0x5f2fb8) + 0x3b0);
+    uint32_t back = whole_screen(GAME_VAR(uint8_t *, ADDR(Game_Instance)) + 0x3a0);
+    uint32_t shot = whole_screen(GAME_VAR(uint8_t *, ADDR(Game_Instance)) + 0x3b0);
     uint8_t *list = self + 0x18;
     int t = SELF(0x10), w, h;
     uint32_t pic;
@@ -86,7 +86,7 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
         DRAW_PART(dst, shot, 0, 0, 0, 0);
         int burn = t * 2, at = SPOT(0);
         measure(list, 0, &w, &h);
-        int card[2] = { GAME_VAR(int, 0x5f2ffc) / 2, GAME_VAR(int, 0x5f3000) / 2 };
+        int card[2] = { GAME_VAR(int, ADDR(CardArt_FullWidth)) / 2, GAME_VAR(int, ADDR(CardArt_FullHeight)) / 2 };
         int edge = at % 1000;
         uint32_t first[4], second[4];
         for (int k = 0; k < 5; k++) {
@@ -101,17 +101,17 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
                 void *sparkle;
                 uint8_t *sparkles = self + 0xac;
                 spawn_sparkle(list, card[0], x, y + part.top - h / 2, &sparkle);
-                CALL(ListNode_Init_40c3b0, first, 0, 0);
+                CALL(SharedRef_InitEffect, first, 0, 0);
                 CALL(SharedRef_Set, first, sparkle);
-                CALL(Vec16_Insert_40c3e0, sparkles, FIELD(uint32_t, sparkles, 8), first);
-                CALL(SharedRef_Dtor_40c240, first);
+                CALL(Vector_InsertEffectRef, sparkles, FIELD(uint32_t, sparkles, 8), first);
+                CALL(SharedRef_DestructEffect, first);
                 spawn_sparkle(list, card[0], x, y + part.top - h / 2, &sparkle);
-                CALL(ListNode_Init_40c3b0, second, 0, 0);
+                CALL(SharedRef_InitEffect, second, 0, 0);
                 CALL(SharedRef_Set, second, sparkle);
-                CALL(Vec16_Insert_40c3e0, sparkles, FIELD(uint32_t, sparkles, 8), second);
-                second[0] = 0x5da438;
+                CALL(Vector_InsertEffectRef, sparkles, FIELD(uint32_t, sparkles, 8), second);
+                second[0] = ADDR(SharedRef_EffectVtable);
                 CALL(SharedRef_Release, second);
-                second[0] = 0x5da448;
+                second[0] = ADDR(SharedRef_BaseVtable);
             }
         }
         return;
@@ -120,7 +120,7 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
     if (t < 0x40) {
         DRAW_PART(dst, shot, 0, 0, 0, 0);
         measure(list, 0, &w, &h);
-        int card[2] = { GAME_VAR(int, 0x5f2ffc) / 2, GAME_VAR(int, 0x5f3000) / 2 };
+        int card[2] = { GAME_VAR(int, ADDR(CardArt_FullWidth)) / 2, GAME_VAR(int, ADDR(CardArt_FullHeight)) / 2 };
         for (int k = 0; k < 5; k++) {
             int x, y;
             circle(k, &x, &y);
@@ -135,7 +135,7 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
         DRAW_PART(dst, shot, 0, 0, 0, 0);
         int grow = t * 4;
         measure(list, 0, &w, &h);
-        int cw = GAME_VAR(int, 0x5f2ffc) / 2, ch = GAME_VAR(int, 0x5f3000) / 2, fade = 0xff - grow;
+        int cw = GAME_VAR(int, ADDR(CardArt_FullWidth)) / 2, ch = GAME_VAR(int, ADDR(CardArt_FullHeight)) / 2, fade = 0xff - grow;
         int card[2] = { cw / 2 * grow / 256 + cw, ch / 2 * grow / 256 + ch };
         for (int k = 0; k < 5; k++) {
             int x, y;
@@ -228,7 +228,7 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
     }
     t -= 0xc0;
     if (t < 0x20) {
-        CALL(sub_4246f0, dst, back, shot, 0, 0, (0x20 - t) << 3);
+        CALL(Transition_DrawWipe, dst, back, shot, 0, 0, (0x20 - t) << 3);
         return;
     }
     self[0x14] = 0;

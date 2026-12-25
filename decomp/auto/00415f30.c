@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down an object: releases a referenced block, clears its vector, and runs base cleanup */
-GAME_FN(0x415f30, THISCALL, uint32_t, sub_415f30, (uint8_t *self)) {
+GAME_FN(0x415f30, THISCALL, uint32_t, BustUpResult_DestructBase, (uint8_t *self)) {
     uint32_t obj = (uint32_t)(self + 0x1c);
     uint32_t p = FIELD(uint32_t, self, 0x9c);
 
@@ -19,7 +19,7 @@ GAME_FN(0x415f30, THISCALL, uint32_t, sub_415f30, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = 0;
     FIELD(uint32_t, self, 0xa4) = 0;
 
-    FIELD(uint32_t, self, 0x1c) = 0x5da4b0;
+    FIELD(uint32_t, self, 0x1c) = ADDR(ImageList_Vtable);
 
     uint32_t fn = GAME_VAR(uint32_t, 0x5da4c4);
     CALL_THIS(fn, (uint8_t *)obj, 0x7fffffff);
@@ -30,7 +30,7 @@ GAME_FN(0x415f30, THISCALL, uint32_t, sub_415f30, (uint8_t *self)) {
     if (begin != end) {
         uint32_t cur = begin;
         do {
-            CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)cur, 0);
+            CALL(OwnedPtr_Delete, (uint8_t *)cur, 0);
             cur += 8;
         } while (cur != end);
     }
@@ -39,7 +39,7 @@ GAME_FN(0x415f30, THISCALL, uint32_t, sub_415f30, (uint8_t *self)) {
 
     uint32_t cur = FIELD(uint32_t, self, 0x7c);
     while (cur != begin) {
-        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)cur, 0);
+        CALL(OwnedPtr_Delete, (uint8_t *)cur, 0);
         cur += 8;
     }
 
@@ -50,6 +50,6 @@ GAME_FN(0x415f30, THISCALL, uint32_t, sub_415f30, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x80) = 0;
     FIELD(uint32_t, self, 0x84) = 0;
 
-    CALL(sub_549630, (uint8_t *)obj);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, (uint8_t *)obj);
+    return CALL(ScreenObject_Destruct, self);
 }

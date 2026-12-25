@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates a packed game record and advances the low 7-bit state counter */
-GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
+GAME_FN(0x409240, CDECLCALL, void, Command_TransferCard, (void)) {
     uint32_t orig0c = ORIG_STACK(uint32_t, 0x0c);
     uint32_t wA = (uint32_t)GAME_VAR(uint16_t, ADDR(Event_Arg2));
     uint32_t pWord = (uint32_t)Event_Arg1;

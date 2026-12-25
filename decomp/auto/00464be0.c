@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* finalizes param2's entry into the per-layer list at self and pops the last element of that layer */
-GAME_FN(0x464be0, THISCALL, uint32_t, sub_464be0, (uint32_t self, uint32_t param2, int32_t param3)) {
+GAME_FN(0x464be0, THISCALL, uint32_t, DeckTable_RemoveTile, (uint32_t self, uint32_t param2, int32_t param3)) {
     uint32_t tmp_eax, tmp_ecx, tmp_edx;
     uint32_t esi, edi, ebx_p, ebp_end;
     uint32_t e, obj, e2;
 
     tmp_eax = *(uint32_t *)(param2 + 4);
     tmp_ecx = *(uint32_t *)(tmp_eax + 0x50);
-    CALL(sub_4648e0, self, tmp_ecx, (uint32_t)param3, 0xffffffffu);
+    CALL(DeckTable_ChangeCount, self, tmp_ecx, (uint32_t)param3, 0xffffffffu);
 
     edi = (((uint32_t)param3 + 2u) << 4) + self;
     ebp_end = *(uint32_t *)(edi + 8);

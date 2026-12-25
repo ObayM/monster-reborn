@@ -8,7 +8,7 @@ static uint32_t CallVt2c_46ccb0(uint8_t *self)
 }
 
 /* refreshes the active-slot globals from the current index and the container's capacity */
-GAME_FN(0x46ccb0, THISCALL, void, sub_46ccb0, (uint8_t *self))
+GAME_FN(0x46ccb0, THISCALL, void, TrunkPanel_UpdatePointedCard, (uint8_t *self))
 {
     uint8_t *base;
     int32_t cur;
@@ -43,8 +43,8 @@ GAME_FN(0x46ccb0, THISCALL, void, sub_46ccb0, (uint8_t *self))
             obj = *(uint8_t **)(base + 0x54);
             off = (uint32_t)idx << 4;
             val = FIELD(uint32_t, obj, off + 4);
-            GAME_VAR(uint8_t, 0x5f339c) = 1;
-            GAME_VAR(uint32_t, 0x5f3398) = val;
+            DeckTable_ShowPointed = 1;
+            DeckTable_PointedTile = val;
 
             base = *(uint8_t **)(self + 0x228);
             if (*(uint32_t *)(base + 0xbf4) != 0) {
@@ -54,7 +54,7 @@ GAME_FN(0x46ccb0, THISCALL, void, sub_46ccb0, (uint8_t *self))
                 obj = *(uint8_t **)(base + 0x54);
                 off = (uint32_t)idx << 4;
                 val = FIELD(uint32_t, obj, off + 4);
-                GAME_VAR(uint32_t, 0x5f33a0) = val;
+                DeckTable_SelectedTile = val;
             }
             return;
         }
@@ -63,7 +63,7 @@ GAME_FN(0x46ccb0, THISCALL, void, sub_46ccb0, (uint8_t *self))
     base = *(uint8_t **)(self + 0x228);
     if (*(uint32_t *)(base + 0x54) != 0 &&
         ((*(uint32_t *)(base + 0x58) - *(uint32_t *)(base + 0x54)) & 0xfffffff0u) != 0) {
-        GAME_VAR(uint32_t, 0x5f3398) = 0;
-        GAME_VAR(uint32_t, 0x5f33a0) = 0;
+        DeckTable_PointedTile = 0;
+        DeckTable_SelectedTile = 0;
     }
 }

@@ -6,9 +6,9 @@ typedef struct RefNode {
 } RefNode;
 _Static_assert(sizeof(RefNode) == 0x10, "RefNode");
 
-GAME_FN(0x544380, STDCALL, void, RefNode_InitArray, (RefNode *self, uint32_t count, RefNode *src)) {
+GAME_FN(0x544380, STDCALL, void, SharedRef_ConstructArchives, (RefNode *self, uint32_t count, RefNode *src)) {
     while (count != 0) {
-        CALL(RefNode_Init, self, src);
+        CALL(SharedRef_CopyArchive, self, src);
         self++;
         count--;
     }

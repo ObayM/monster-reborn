@@ -10,7 +10,7 @@ static int32_t Sar_54e890(int32_t v) {
 }
 
 /* blits scanlines of a source surface onto a destination surface with random horizontal jitter */
-GAME_FN(0x54e890, CDECLCALL, uint32_t, sub_54e890,
+GAME_FN(0x54e890, CDECLCALL, uint32_t, Wipe_JitterRows,
         (uint32_t dst, uint32_t src, int32_t x0, int32_t y0,
          int32_t widthLimit, int32_t mode, uint32_t extra, uint32_t arg8)) {
     uint8_t *frame = (uint8_t *)guest_frame();
@@ -52,7 +52,7 @@ GAME_FN(0x54e890, CDECLCALL, uint32_t, sub_54e890,
 
     for (;;) {
         int32_t div = *(int32_t *)(frame + 0x08);
-        int32_t r = (int32_t)CALL(rand_5c3c02);
+        int32_t r = (int32_t)CALL(Rand_Next);
         int32_t rem = r % div;
         int32_t halfv = *(int32_t *)(frame + 0x0c);
         int32_t jitter = (int32_t)((uint32_t)rem - (uint32_t)halfv);

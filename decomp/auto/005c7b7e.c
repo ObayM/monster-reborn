@@ -61,7 +61,7 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, GameFile *file)) 
         if ((f2 & 0x10c) == 0) {
             int skip = 0;
             if (file == (GameFile *)0x5f1c38 || file == (GameFile *)0x5f1c58) {
-                if (CALL(sub_5cd72b, fd) != 0)
+                if (CALL(CRT_FdIsDevice, fd) != 0)
                     skip = 1;
             }
             if (!skip) {
@@ -72,7 +72,7 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, GameFile *file)) 
 
     if ((file->flag & 0x108) == 0) {
         edi = 1;
-        written = CALL(IndexedTable_CallLocked, fd, (uint32_t)&cslot, 1);
+        written = CALL(Crt_WriteFile, fd, (uint32_t)&cslot, 1);
     } else {
         uint32_t base = file->base;
         uint32_t ptr = file->ptr;
@@ -82,19 +82,19 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, GameFile *file)) 
         file->cnt = file->bufsiz - 1u;
 
         if (edi > 0) {
-            written = CALL(IndexedTable_CallLocked, fd, base, (uint32_t)edi);
+            written = CALL(Crt_WriteFile, fd, base, (uint32_t)edi);
         } else {
             uint32_t eax;
             if (fd == 0xffffffff) {
                 eax = 0x5f1e98;
             } else {
                 int32_t idx = Sar32((int32_t)fd, 5);
-                uint32_t entry = GAME_VAR(uint32_t, 0xa585c0u + (uint32_t)idx * 4u);
+                uint32_t entry = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + (uint32_t)idx * 4u);
                 uint32_t off = fd & 0x1f;
                 eax = entry + off * 0x24u;
             }
             if ((*(uint8_t *)(uintptr_t)(eax + 4u) & 0x20) != 0) {
-                CALL(sub_5cb381, fd, 0, 2);
+                CALL(Crt_SeekFile, fd, 0, 2);
             }
         }
 

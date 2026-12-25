@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector-style insert of one 16-byte element at pos, growing the buffer when full; returns pointer to inserted slot */
-GAME_FN(0x477fa0, THISCALL, uint32_t, Vec16_Insert_477fa0, (uint8_t *self, uint32_t pos, uint32_t val)) {
+GAME_FN(0x477fa0, THISCALL, uint32_t, Vector_InsertArrayRef, (uint8_t *self, uint32_t pos, uint32_t val)) {
     uint32_t begin = FIELD(uint32_t, self, 4);
     uint32_t end = FIELD(uint32_t, self, 8);
     uint32_t cap = FIELD(uint32_t, self, 0xc);
@@ -9,16 +9,16 @@ GAME_FN(0x477fa0, THISCALL, uint32_t, Vec16_Insert_477fa0, (uint8_t *self, uint3
 
     if ((uint32_t)(((int32_t)(cap - end)) >> 4) >= 1) {
         if ((uint32_t)(((int32_t)(end - pos)) >> 4) < 1) {
-            CALL(Range_Copy16, pos, end, pos + 0x10);
+            CALL(Vector_CopyArrayRefs, pos, end, pos + 0x10);
             uint32_t e = FIELD(uint32_t, self, 8);
             int32_t n = 1 - (((int32_t)(e - pos)) >> 4);
-            CALL(sub_479230, e, (uint32_t)n, val);
-            CALL(sub_5444c0, pos, FIELD(uint32_t, self, 8), val);
+            CALL(Vector_FillArrayRefs, e, (uint32_t)n, val);
+            CALL(SharedRef_FillRange, pos, FIELD(uint32_t, self, 8), val);
         } else {
-            CALL(Range_Copy16, end - 0x10, end, end);
+            CALL(Vector_CopyArrayRefs, end - 0x10, end, end);
             uint32_t e = FIELD(uint32_t, self, 8);
-            CALL(sub_4794a0, pos, e - 0x10, e);
-            CALL(sub_5444c0, pos, pos + 0x10, val);
+            CALL(Vector_AssignRefsBackward, pos, e - 0x10, e);
+            CALL(SharedRef_FillRange, pos, pos + 0x10, val);
         }
         FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 0x10;
         return ((uint32_t)idx << 4) + FIELD(uint32_t, self, 4);
@@ -35,16 +35,16 @@ GAME_FN(0x477fa0, THISCALL, uint32_t, Vec16_Insert_477fa0, (uint8_t *self, uint3
     uint32_t nbuf = CALL(Mem_Alloc, (uint32_t)bytesCount << 4);
     uint32_t dst = nbuf;
     for (uint32_t src = FIELD(uint32_t, self, 4); src != pos; src += 0x10) {
-        CALL(ListNode_Link_479500, dst, src);
+        CALL(SharedRef_CopyArray, dst, src);
         dst += 0x10;
     }
-    CALL(ListNode_Link_479500, dst, val);
+    CALL(SharedRef_CopyArray, dst, val);
     dst += 0x10;
-    CALL(Range_Copy16, pos, FIELD(uint32_t, self, 8), dst);
-    CALL(Array_DestroyRange, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
+    CALL(Vector_CopyArrayRefs, pos, FIELD(uint32_t, self, 8), dst);
+    CALL(Vector_DestroyRefs, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
     CALL(Mem_Free, FIELD(uint32_t, self, 4));
     FIELD(uint32_t, self, 0xc) = ((uint32_t)total << 4) + nbuf;
-    uint32_t r = CALL(sub_544320, self);
+    uint32_t r = CALL(Vector_CountRefs, self);
     FIELD(uint32_t, self, 4) = nbuf;
     FIELD(uint32_t, self, 8) = ((r + 1) << 4) + nbuf;
     return ((uint32_t)idx << 4) + nbuf;

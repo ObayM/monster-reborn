@@ -22,16 +22,16 @@ static void LocalStr_Release(LocalStr *s)
     }
 }
 
-/* scans the 0x10-byte-stride list at self+0xdc8 for an entry whose (processed) string matches self+0x2c4 */
-GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
+/* 1 if a file has the typed name, 2 if nothing is typed. */
+GAME_FN(0x471660, THISCALL, uint32_t, ListScreen_FindName, (uint32_t self))
 {
     LocalStr s;
     s.alloc = ORIG_STACK(uint8_t, 0xf);
 
-    CALL(RefString_Release, (uint32_t)&s, 0u);
+    CALL(String_Tidy, (uint32_t)&s, 0u);
 
     if (FIELD(uint32_t, self, 0x2c8) == 0) {
-        CALL(RefString_Release, (uint32_t)&s, 1u);
+        CALL(String_Tidy, (uint32_t)&s, 1u);
         return 2;
     }
 
@@ -53,7 +53,7 @@ GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
         uint32_t list = FIELD(uint32_t, self, 0xdc8);
         uint32_t elemStr = FIELD(uint32_t, list + off, 4);
         CALL(String_AssignSub, (uint32_t)&s, elemStr, 0u, String_NoPosition);
-        CALL_THIS(AT_Str_ExtractFilename, self, (uint32_t)&s);
+        CALL_THIS(AT_ListScreen_CutToBaseName, self, (uint32_t)&s);
 
         uint32_t other = FIELD(uint32_t, self, 0x2c4);
         if (other == 0)
@@ -62,7 +62,7 @@ GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
         if (sp == 0)
             sp = ADDR(String_Empty);
 
-        if (CALL(StrICmp_5cdb20, sp, other) == 0) {
+        if (CALL(Crt_StrCompareNoCase, sp, other) == 0) {
             LocalStr_Release(&s);
             return 1;
         }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<uint32_t>::_Insert_n(pos, n, const value*): inserts n copies of *val at pos; layout: first 0x04, last 0x08, end 0x0c */
-GAME_FN(0x43c2d0, THISCALL, void, Vector_InsertN_43c2d0, (uint32_t *self, uint32_t *pos, uint32_t n, uint32_t *val)) {
+GAME_FN(0x43c2d0, THISCALL, void, Vector_InsertN32, (uint32_t *self, uint32_t *pos, uint32_t n, uint32_t *val)) {
     uint32_t *first = (uint32_t *)FIELD(uint32_t, self, 4);
     uint32_t *last = (uint32_t *)FIELD(uint32_t, self, 8);
     uint32_t *endcap = (uint32_t *)FIELD(uint32_t, self, 0xc);

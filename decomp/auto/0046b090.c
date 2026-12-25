@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* moves (and turns over) a card on its way to its place by one step. The time at 0x80 goes from 0 to 0x100 */
-#define COS(angle) (&GAME_VAR(int, 0xa52ee8))[(angle) & 0x1ff]
+#define COS(angle) (&GAME_VAR(int, ADDR(Math_Cosines)))[(angle) & 0x1ff]
 #define X FIELD(int, self, 0x54)
 #define Y FIELD(int, self, 0x58)
 #define FROM_X FIELD(int, self, 0x5c)
@@ -17,14 +17,14 @@ static void jump(uint8_t *self)
     X = ((FIELD(int, self, 0x24) - FROM_X) * c >> 16) + FROM_X;
     Y = ((FIELD(int, self, 0x28) - FROM_Y) * c >> 16) + FROM_Y;
 }
-GAME_FN(0x46b090, THISCALL, uint32_t, MoveCard_46b090, (uint8_t *self))
+GAME_FN(0x46b090, THISCALL, uint32_t, CardTile_Update, (uint8_t *self))
 {
     if (TIME == 0x100) {
         X = TO_X;
         Y = TO_Y;
         self[0x1d] = 0;
         FIELD(uint16_t, self, 0x6c) = FIELD(uint16_t, self, 0x6e);
-        if (FIELD(int, self, 0x18) == 3) X += GAME_VAR(int, 0x5f33a8);
+        if (FIELD(int, self, 0x18) == 3) X += GAME_VAR(int, ADDR(TrunkPanel_SlideX));
     } else if (MODE == 0) {
         int time = TIME += 0x20, done = 0;
         if (X == TO_X && Y == TO_Y) done = 1;
@@ -46,7 +46,7 @@ GAME_FN(0x46b090, THISCALL, uint32_t, MoveCard_46b090, (uint8_t *self))
     } else if (MODE == 1) {
         TIME += 0x20;
         if (TIME == 0x100 && away(TO_X - X) < 4 && away(TO_Y - Y) < 4) { X = TO_X; Y = TO_Y; MODE = 0; }
-        else { if (TIME == 0x100) CALL(sub_46ad90, self); jump(self); }
+        else { if (TIME == 0x100) CALL(CardTile_AimBounce, self); jump(self); }
     } else if (MODE == 2) {
         int time = TIME += 8;
         if (time == 0x100) { X = TO_X; Y = TO_Y; FIELD(int, self, 0x7c) = FIELD(int, self, 0x38); MODE = 0; }
@@ -60,11 +60,11 @@ GAME_FN(0x46b090, THISCALL, uint32_t, MoveCard_46b090, (uint8_t *self))
             FIELD(int, self, 0x78) = ((FIELD(int, self, 0x3c) - FIELD(int, self, 0x40) >> 8) * c >> 8) + FIELD(int, self, 0x40);
         }
     }
-    if (GAME_VAR(uint8_t *, 0x5f3398) == self || FIELD(int, self, 0x44)) {
-        if (GAME_VAR(uint8_t, 0x5f3395)) FIELD(int, self, 0xc) += 3000;
-        else if (FIELD(int, self, 0x18) != 3 && FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3390), 0xbf4)) FIELD(int, self, 0xc) = 1999;
+    if (GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile)) == self || FIELD(int, self, 0x44)) {
+        if (DeckTable_Dragging) FIELD(int, self, 0xc) += 3000;
+        else if (FIELD(int, self, 0x18) != 3 && FIELD(uint32_t, DeckTable_Current, 0xbf4)) FIELD(int, self, 0xc) = 1999;
     }
     uint32_t r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 4), self);
-    if ((uint8_t)r) GAME_VAR(uint8_t, 0x5f3394) = 1;
+    if ((uint8_t)r) DeckTable_CardsMoving = 1;
     return r;
 }

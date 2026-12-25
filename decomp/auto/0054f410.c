@@ -6,7 +6,7 @@ static uint32_t GetVtblEntry_54f410(uint32_t obj, uint32_t off) {
     return FIELD(uint32_t, (void *)vt, off);
 }
 
-GAME_FN(0x54f410, CDECLCALL, uint32_t, DrawSparseRects_54f410,
+GAME_FN(0x54f410, CDECLCALL, uint32_t, Wipe_SpecksFromBottom,
         (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8))
 {
@@ -60,7 +60,7 @@ GAME_FN(0x54f410, CDECLCALL, uint32_t, DrawSparseRects_54f410,
             FIELD(uint32_t, gf, 0x08) = (uint32_t)y << 8;
 
             do {
-                uint32_t rv = CALL(rand_5c3c02);
+                uint32_t rv = CALL(Rand_Next);
                 int32_t rb = (int32_t)(rv & 0xffu);
 
                 int32_t num = (int32_t)FIELD(uint32_t, gf, 0x08);

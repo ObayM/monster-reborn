@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* virtual setter: calls vtbl[0xd8](), then vtbl[0xdc](copy of string, c); on success assigns the string to this+0x44 and stores c at this+0x54 */
-GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
+/* Loads a picture and keeps its file name for restoring. */
+GAME_FN(0x4aa4b0, THISCALL, uint32_t, Surface_LoadAndRemember, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
     uint32_t tmp[4];
     uint32_t result;
     uint32_t npos, n, rem, t;
@@ -9,7 +9,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
     uint32_t vt = FIELD(uint32_t, self, 0);
 
     CALL_THIS(FIELD(uint32_t, vt, 0xd8), self);
-    CALL(Str_CopyCtor, tmp, STACK_ARGS(uint32_t, 0));
+    CALL(String_CopyConstruct, tmp, STACK_ARGS(uint32_t, 0));
     result = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xdc), self, tmp[0], tmp[1], tmp[2], tmp[3], a5);
 
     if (result == 0) {
@@ -19,17 +19,17 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
 
         if ((uint32_t)mem == (uint32_t)STACK_ARGS(uint32_t, 0)) {
             if (FIELD(uint32_t, mem, 8) < n) {
-                CALL(Xran_5c1d02);
+                CALL(String_ThrowOutOfRange);
             }
             CALL(Str_Unshare, mem);
             rem = FIELD(uint32_t, mem, 8) - n;
             if (rem < npos) npos = rem;
             if (npos != 0) {
                 uint32_t base = n + FIELD(uint32_t, mem, 4);
-                CALL(memmove_5c38c0, base, base + npos, rem - npos);
+                CALL(Mem_MoveBytes, base, base + npos, rem - npos);
                 t = FIELD(uint32_t, mem, 8) - npos;
-                if ((uint8_t)CALL(StrBuf_Reserve, mem, t, 0)) {
-                    CALL(sub_402960, mem, t);
+                if ((uint8_t)CALL(String_Reserve, mem, t, 0)) {
+                    CALL(String_SetLength, mem, t);
                 }
             }
             CALL(String_Erase, mem, 0, 0);
@@ -38,7 +38,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
                 uint32_t p = a2;
                 if (p == 0) p = ADDR(String_Empty);
                 if (FIELD(uint8_t, p, -1) < 0xfe) {
-                    CALL(RefString_Release, mem, 1);
+                    CALL(String_Tidy, mem, 1);
                     p = a2;
                     if (p == 0) p = ADDR(String_Empty);
                     FIELD(uint32_t, mem, 4) = p;
@@ -48,14 +48,14 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
                     goto done;
                 }
             }
-            if ((uint8_t)CALL(StrBuf_Reserve, mem, n, 1)) {
+            if ((uint8_t)CALL(String_Reserve, mem, n, 1)) {
                 uint8_t *src = (uint8_t *)a2;
                 uint8_t *dst;
                 uint32_t i;
                 if (src == 0) src = (uint8_t *)ADDR(String_Empty);
                 dst = (uint8_t *)FIELD(uint32_t, mem, 4);
                 for (i = 0; i < n; i++) dst[i] = src[i];
-                CALL(sub_402960, mem, n);
+                CALL(String_SetLength, mem, n);
             }
         }
 done:

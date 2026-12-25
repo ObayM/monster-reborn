@@ -44,14 +44,14 @@ _Static_assert(sizeof(RefNode16) == 0x10 && offsetof(RefNode16, vtbl) == 0 && of
                offsetof(RefNode16, next) == 8 && offsetof(RefNode16, prev) == 0xc, "RefNode16");
 
 /* state-machine step driven by the encoded state word at Command_State */
-GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
+GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
     uint32_t g = Command_State;
     uint32_t idx = (Event_Current & 0xffffu) >> 15;
 
     switch (g & 0x7fu) {
     case 0:
         if ((g & 0x3f80u) == 0) {
-            CALL(sub_403f00, idx);
+            CALL(Duel_PlayNullCue, idx);
         }
         {
             uint32_t v = Command_State;
@@ -61,8 +61,8 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         return;
 
     case 1: {
-        Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
-        uint32_t r = CALL(Container_AnyVirtualTrue, (uint8_t *)m + 0x1324);
+        Mgr *m = (Mgr *)DuelField_Instance;
+        uint32_t r = CALL(EffectList_AnyBusy, (uint8_t *)m + 0x1324);
         if ((uint8_t)r != 0) return;
         uint32_t v = Command_State;
         v ^= ((v + 1) ^ v) & 0x7fu;
@@ -72,7 +72,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
 
     case 2: {
         if ((g & 0x780u) == 0) {
-            uint32_t base = GAME_VAR(uint32_t, 0x5f300c);
+            uint32_t base = Duel_CardViews;
             uint32_t entryp = base + idx * 0x460u;
             uint32_t start = *(uint32_t *)(entryp + 4);
             int32_t count;
@@ -84,11 +84,11 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             if (count > 0) {
                 int32_t i;
                 for (i = 0; i < count; i++) {
-                    uint32_t ent = CALL(Slot_GetEntry, idx, 0xbu, (uint32_t)i);
+                    uint32_t ent = CALL(CardViews_Get, idx, 0xbu, (uint32_t)i);
                     SlotEntry *se = (SlotEntry *)ent;
                     uint32_t gs = Command_State;
                     uint32_t sel = (gs >> 11) & 7u;
-                    uint16_t word = *(uint16_t *)(0x5da424u + sel * 4u);
+                    uint16_t word = *(uint16_t *)(ADDR(Exodia_Pieces) + sel * 4u);
                     uint32_t saved = se->field10;
                     uint32_t arg = (ent & 0xffff0000u) | (uint32_t)word;
                     uint32_t r = CALL(Card_FromKind, arg) & 0xffffu;
@@ -97,17 +97,17 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
                         uint32_t p = CALL(Mem_Alloc, 0x24u);
                         uint32_t obj;
                         if (p != 0) {
-                            obj = CALL(Ctor_453830, (void *)p, ent);
+                            obj = CALL(CardFadeEffect_Construct, (void *)p, ent);
                         } else {
                             obj = 0;
                         }
-                        Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
+                        Mgr *m = (Mgr *)DuelField_Instance;
                         RefNode16 local;
-                        CALL(ListNode_Init_40c3b0, &local, 0, 0);
+                        CALL(SharedRef_InitEffect, &local, 0, 0);
                         CALL(SharedRef_Set, &local, obj);
                         uint32_t pos = m->vecEnd;
-                        CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
-                        CALL(SharedRef_Dtor_40c240, &local);
+                        CALL(Vector_InsertEffectRef, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
+                        CALL(SharedRef_DestructEffect, &local);
                         break;
                     }
                 }
@@ -126,7 +126,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
     }
 
     case 3: {
-        Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
+        Mgr *m = (Mgr *)DuelField_Instance;
         VecEntry *cur = (VecEntry *)m->vecBegin;
         VecEntry *end = (VecEntry *)m->vecEnd;
         if (cur != end) {
@@ -143,24 +143,24 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         uint32_t p = CALL(Mem_Alloc, 0x18u);
         uint32_t obj2;
         if (p != 0) {
-            CALL(sub_45cf80, (void *)p, 1);
+            CALL(ScreenObject_Construct, (void *)p, 1);
             Obj18 *o = (Obj18 *)p;
             o->f10 = 0;
             o->f14 = 0;
-            o->vtbl = 0x5da3fc;
+            o->vtbl = ADDR(SoundCue_Vtable);
             o->flag4 = 0;
             obj2 = p;
         } else {
             obj2 = 0;
         }
-        m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
+        m = (Mgr *)DuelField_Instance;
         {
             RefNode16 local;
-            CALL(ListNode_Init_40c3b0, &local, 0, 0);
+            CALL(SharedRef_InitEffect, &local, 0, 0);
             CALL(SharedRef_Set, &local, obj2);
             uint32_t pos = m->vecEnd;
-            CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
-            CALL(SharedRef_Dtor_40c240, &local);
+            CALL(Vector_InsertEffectRef, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
+            CALL(SharedRef_DestructEffect, &local);
         }
         {
             uint32_t v = Command_State;
@@ -171,7 +171,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
     }
 
     case 4: {
-        Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
+        Mgr *m = (Mgr *)DuelField_Instance;
         VecEntry *cur = (VecEntry *)m->vecBegin;
         VecEntry *end = (VecEntry *)m->vecEnd;
         if (cur != end) {
@@ -197,20 +197,20 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         uint32_t p = CALL(Mem_Alloc, 0xbcu);
         uint32_t obj;
         if (p != 0) {
-            obj = CALL(GameResource_Init, (void *)p);
+            obj = CALL(ExodiaEffect_Construct, (void *)p);
         } else {
             obj = 0;
         }
-        Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
+        Mgr *m = (Mgr *)DuelField_Instance;
         RefNode16 local;
         local.obj = 0;
-        local.vtbl = 0x5da438;
+        local.vtbl = ADDR(SharedRef_EffectVtable);
         local.prev = 0;
         local.next = 0;
         CALL(SharedRef_Set, &local, obj);
         uint32_t pos = m->vecEnd;
-        CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
-        CALL(SharedRef_Dtor_40c240, &local);
+        CALL(Vector_InsertEffectRef, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
+        CALL(SharedRef_DestructEffect, &local);
         {
             uint32_t v = Command_State;
             v ^= ((v + 1) ^ v) & 0x7fu;
@@ -220,7 +220,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
     }
 
     case 6: {
-        Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
+        Mgr *m = (Mgr *)DuelField_Instance;
         VecEntry *cur = (VecEntry *)m->vecBegin;
         VecEntry *end = (VecEntry *)m->vecEnd;
         if (cur != end) {

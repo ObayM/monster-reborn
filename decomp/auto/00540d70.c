@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* one-time release/cleanup of a global reference-counted buffer */
-GAME_FN(0x540d70, CDECLCALL, void, Global_Release, (void)) {
-    uint8_t flag = GAME_VAR(uint8_t, 0x5f6da8);
+GAME_FN(0x540d70, CDECLCALL, void, CurrentDir_Destroy, (void)) {
+    uint8_t flag = Path_ExitGuards;
 
     if ((flag & 1) == 0) {
-        GAME_VAR(uint8_t, 0x5f6da8) = flag | 1;
+        Path_ExitGuards = flag | 1;
 
-        uint32_t ptr = GAME_VAR(uint32_t, 0x5f6db4);
+        uint32_t ptr = Path_CurrentDirText;
         if (ptr != 0) {
             uint8_t ref = *(uint8_t *)(ptr - 1);
             if (ref == 0 || ref == 0xff) {
@@ -17,8 +17,8 @@ GAME_FN(0x540d70, CDECLCALL, void, Global_Release, (void)) {
             }
         }
 
-        GAME_VAR(uint32_t, 0x5f6db4) = 0;
-        GAME_VAR(uint32_t, 0x5f6db8) = 0;
-        GAME_VAR(uint32_t, 0x5f6dbc) = 0;
+        Path_CurrentDirText = 0;
+        Path_CurrentDirLength = 0;
+        Path_CurrentDirRoom = 0;
     }
 }

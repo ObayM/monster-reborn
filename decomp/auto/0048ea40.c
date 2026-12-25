@@ -12,7 +12,8 @@ static uint32_t Probe_48ea40(uint32_t obj, uint32_t name) {
     return 0;
 }
 
-GAME_FN(0x48ea40, STDCALL, uint32_t, FindOrCreateNamed_48ea40, (uint32_t param)) {
+/* Tries each plugin, then PCM, ACM and DirectShow. */
+GAME_FN(0x48ea40, STDCALL, uint32_t, AudioReaderFactory_Open, (uint32_t param)) {
     uint32_t name = FIELD(uint32_t, (void *)param, 4);
     uint32_t sentinel;
     uint32_t cur;
@@ -21,7 +22,7 @@ GAME_FN(0x48ea40, STDCALL, uint32_t, FindOrCreateNamed_48ea40, (uint32_t param))
     if (name == 0)
         name = ADDR(String_Empty);
 
-    sentinel = GAME_VAR(uint32_t, 0x5f343c);
+    sentinel = PluginSet_Head;
     cur = FIELD(uint32_t, (void *)sentinel, 0);
 
     /* the original reuses its argument slot to hold the list iterator pointer */
@@ -29,7 +30,7 @@ GAME_FN(0x48ea40, STDCALL, uint32_t, FindOrCreateNamed_48ea40, (uint32_t param))
     *slot = cur;
 
     while (cur != sentinel) {
-        uint32_t obj = CALL(Plugin_CreateAudioReader, FIELD(uint32_t, (void *)cur, 0x10));
+        uint32_t obj = CALL(Module_CreateAudioReader, FIELD(uint32_t, (void *)cur, 0x10));
         if (obj != 0) {
             if (Probe_48ea40(obj, name) != 0)
                 return obj;
@@ -39,17 +40,17 @@ GAME_FN(0x48ea40, STDCALL, uint32_t, FindOrCreateNamed_48ea40, (uint32_t param))
     }
 
     {
-        uint32_t obj = CALL(sub_492080);
+        uint32_t obj = CALL(PcmReader_Create);
         if (obj != 0 && Probe_48ea40(obj, name) != 0)
             return obj;
     }
     {
-        uint32_t obj = CALL(InitDirectShow_491b60, 0);
+        uint32_t obj = CALL(DShowReader_Create, 0);
         if (obj != 0 && Probe_48ea40(obj, name) != 0)
             return obj;
     }
     {
-        uint32_t obj = CALL(Alloc_4915c0);
+        uint32_t obj = CALL(AcmReader_Create);
         if (obj != 0 && Probe_48ea40(obj, name) != 0)
             return obj;
     }

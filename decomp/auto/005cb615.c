@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* C runtime _filbuf: refill a FILE buffer and return the next byte, or -1 on EOF/error */
-GAME_FN(0x5cb615, CDECLCALL, uint32_t, Filbuf_5cb615, (uint32_t *fp)) {
+GAME_FN(0x5cb615, CDECLCALL, uint32_t, Crt_Filbuf, (uint32_t *fp)) {
     uint32_t flags = fp[3];
     if ((flags & 0x83) != 0 && (flags & 0x40) == 0) {
         if ((flags & 2) == 0) {
@@ -13,7 +13,7 @@ GAME_FN(0x5cb615, CDECLCALL, uint32_t, Filbuf_5cb615, (uint32_t *fp)) {
             } else {
                 fp[0] = fp[2];
             }
-            cnt = CALL(sub_5cb6f1, fp[4], fp[2], fp[6]);
+            cnt = CALL(Crt_ReadLocked, fp[4], fp[2], fp[6]);
             fp[1] = cnt;
             if (cnt != 0 && cnt != 0xffffffffu) {
                 if ((fp[3] & 0x82) == 0) {
@@ -23,7 +23,7 @@ GAME_FN(0x5cb615, CDECLCALL, uint32_t, Filbuf_5cb615, (uint32_t *fp)) {
                     if (fd == 0xffffffffu) {
                         ent = (uint8_t *)0x5f1e98;
                     } else {
-                        ent = (uint8_t *)(GAME_VAR(uint32_t, 0xa585c0 + ((int32_t)fd >> 5) * 4) + (fd & 0x1f) * 0x24);
+                        ent = (uint8_t *)(GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + ((int32_t)fd >> 5) * 4) + (fd & 0x1f) * 0x24);
                     }
                     if ((ent[4] & 0x82) == 0x82) {
                         fp[3] = f | 0x2000;

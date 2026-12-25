@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs and lays out the deck filter panel and its seven filter entries */
-GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32_t p1, uint32_t p2, uint32_t p3))
+GAME_FN(0x4621c0, THISCALL, uint32_t *, SortPanel_Construct, (uint32_t *self, uint32_t p1, uint32_t p2, uint32_t p3))
 {
     uint8_t *base = (uint8_t *)self;
     uint32_t slot54 = p1;
@@ -12,10 +12,10 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
     uint32_t buf[4];
     uint32_t outA, outB;
 
-    CALL(sub_461480, self);
-    CALL(Array_ForEachStride, (uint32_t)(base + 0xf0), 0xc8u, 7u, 0x447960u, 0x448080u);
+    CALL(Panel_Construct, self);
+    CALL(Array_ConstructEach, (uint32_t)(base + 0xf0), 0xc8u, 7u, AT_Button_Construct, AT_Button_Destruct);
 
-    FIELD(uint32_t, base, 0x00) = 0x5db7c4u;
+    FIELD(uint32_t, base, 0x00) = ADDR(SortPanel_Vtable);
     FIELD(uint32_t, base, 0x9c) = slot54;
 
     {
@@ -26,7 +26,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
         str1Ptr = CALL(String_Construct, (uint32_t)strA, STR(0x5ec3ac, "deck_c/filter.txt"), (uint32_t)&slot54);
         str2Ptr = CALL(String_Construct, (uint32_t)strB, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&emptyAlloc);
 
-        CALL(StrCopyAppend_40eed0, (uint32_t)buf, str2Ptr, str1Ptr);
+        CALL(String_Concat, (uint32_t)buf, str2Ptr, str1Ptr);
 
         {
             uint32_t subVt = FIELD(uint32_t, base, 0x10);
@@ -34,14 +34,14 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
             CALL_THIS(subFn, base + 0x10, buf[0], buf[1], buf[2], buf[3]);
         }
 
-        CALL(RefString_Release, (uint32_t)strB, 1u);
-        CALL(RefString_Release, (uint32_t)strA, 1u);
+        CALL(String_Tidy, (uint32_t)strB, 1u);
+        CALL(String_Tidy, (uint32_t)strA, 1u);
     }
 
     FIELD(uint32_t, base, 0x0c) = 0xbb9u;
 
     for (int32_t i = 0; i < 7; ++i) {
-        uint32_t v = CALL(sub_462590, self);
+        uint32_t v = CALL(Panel_GetMouse, self);
         uint32_t tmp[4];
         uint32_t sel;
         uint32_t tablePtr;
@@ -49,15 +49,15 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
 
         slot54 = (uint32_t)tmp;
         tmp[1] = v;
-        tmp[0] = 0x5db008u;
+        tmp[0] = ADDR(SharedRef_InputVtable);
         tmp[3] = 0u;
         tmp[2] = 0u;
 
         sel = FIELD(uint32_t, base, 0xbc);
-        tablePtr = *(uint32_t *)(0x5ebf40u + (sel * 7u + (uint32_t)i) * 4u);
+        tablePtr = *(uint32_t *)(ADDR(SortPanel_ButtonFiles) + (sel * 7u + (uint32_t)i) * 4u);
         item = base + 0xf0u + (uint32_t)i * 0xc8u;
 
-        CALL(sub_462430, item, tablePtr, tmp[0], tmp[1], tmp[2], tmp[3]);
+        CALL(Button_Load, item, tablePtr, tmp[0], tmp[1], tmp[2], tmp[3]);
 
         FIELD(uint8_t, item, 0x04) = 0u;
         FIELD(uint8_t, item, 0xc5) = 1u;
@@ -105,7 +105,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
         FIELD(uint32_t, base, 0xa4) = ny;
     }
 
-    CALL(Deck_ResetFilterButtons, self);
+    CALL(SortPanel_BuildButtons, self);
 
     FIELD(uint32_t, base, 0xc0) = 0u;
     FIELD(uint32_t, base, 0xc4) = 1u;
@@ -146,7 +146,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
         int32_t hy = (int32_t)arg3Slot / 2;
         uint32_t fy = FIELD(uint32_t, base, 0x1a4) + (uint32_t)hy;
         uint32_t globalThis = Pointer_Object;
-        CALL(sub_47fcb0, globalThis, fx, fy);
+        CALL(PointerGlide_Start, globalThis, fx, fy);
     }
 
     return self;

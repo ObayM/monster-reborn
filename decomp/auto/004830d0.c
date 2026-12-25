@@ -10,7 +10,7 @@ struct ShRef {
 };
 _Static_assert(offsetof(ShRef, obj) == 4 && offsetof(ShRef, next) == 8 && offsetof(ShRef, prev) == 0xc, "ShRef");
 
-GAME_FN(0x4830d0, CDECLCALL, ShRef *, ShRef_CopyConstruct, (ShRef *self, ShRef *src)) {
+GAME_FN(0x4830d0, CDECLCALL, ShRef *, SharedRef_CopyKey, (ShRef *self, ShRef *src)) {
     if (self == NULL) {
         return self;
     }

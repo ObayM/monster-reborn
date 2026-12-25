@@ -17,8 +17,8 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
     data = (uint8_t *)CALL(Mem_Alloc, cbData);
     *data = 0;
 
-    CALL(Str_CopyCtor, tmp, src);
-    CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
+    CALL(String_CopyConstruct, tmp, src);
+    CALL(Registry_OpenKey, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
     name = valueName ? valueName : (const char *)ADDR(String_Empty);
     result = WIN32(RegQueryValueExA, hkey, name, 0, &type, data, &cbData);
@@ -26,7 +26,7 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
     if (result == 0) {
         len = 0;
         while (data[len] != 0) len++;
-        if ((uint8_t)CALL(StrBuf_Reserve, outStr, len, 1) != 0) {
+        if ((uint8_t)CALL(String_Reserve, outStr, len, 1) != 0) {
             uint8_t *dst = FIELD(uint8_t *, outStr, 4);
             for (i = 0; i < len; i++) dst[i] = data[i];
             FIELD(uint32_t, outStr, 8) = len;

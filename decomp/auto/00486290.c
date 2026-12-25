@@ -5,7 +5,7 @@
 
 static uint32_t EnsureSurfSet_486290(uint32_t o, uint32_t refoff, uint32_t ptroff) {
     if (F_(uint32_t, o, ptroff) == 0) {
-        uint32_t p = CALL(sub_54d760);
+        uint32_t p = CALL(Surface_MakeNew);
         CALL(SharedRef_Set, o + refoff, p);
         uint32_t c = F_(uint32_t, o, ptroff);
         VC_(c, 0x68, 0x320, 0x258, 0);
@@ -16,7 +16,7 @@ static uint32_t EnsureSurfSet_486290(uint32_t o, uint32_t refoff, uint32_t ptrof
 
 static uint32_t EnsureSurfInline_486290(uint32_t o, uint32_t refoff, uint32_t ptroff) {
     if (F_(uint32_t, o, ptroff) == 0) {
-        uint32_t p = CALL(sub_54d760);
+        uint32_t p = CALL(Surface_MakeNew);
         uint32_t ref = o + refoff;
         CALL_THIS(F_(uint32_t, F_(uint32_t, ref, 0), 4), ref);
         if (p != 0) {
@@ -32,7 +32,7 @@ static uint32_t EnsureSurfInline_486290(uint32_t o, uint32_t refoff, uint32_t pt
 }
 
 /* screen fade/transition step: draws into surfaces by mode and advances alpha at +0xc */
-GAME_FN(0x486290, THISCALL, void, Transition_Update, (uint32_t self, uint32_t param)) {
+GAME_FN(0x486290, THISCALL, void, DuelTransition_Draw, (uint32_t self, uint32_t param)) {
     uint8_t b = F_(uint8_t, self, 5);
     int32_t a = F_(int32_t, self, 0xc);
     F_(uint8_t, self, 4) = b;
@@ -47,7 +47,7 @@ GAME_FN(0x486290, THISCALL, void, Transition_Update, (uint32_t self, uint32_t pa
                 F_(uint32_t, self, 0xc) = 0;
                 return;
             }
-            p = CALL(sub_411750, F_(uint32_t, self, 0x24), 2);
+            p = CALL(Stage_GetLayer, F_(uint32_t, self, 0x24), 2);
             VC_(p, 0xc, param, 0, 0, 0, 0, 0);
             step = F_(int32_t, self, 0x10);
             F_(int32_t, self, 0xc) = F_(int32_t, self, 0xc) - (step - (step >> 31)) / 2 * 0 - ((step - (step >> 31)) >> 1);
@@ -69,21 +69,21 @@ GAME_FN(0x486290, THISCALL, void, Transition_Update, (uint32_t self, uint32_t pa
             if (F_(uint32_t, self, 8) != 1) {
                 o = F_(uint32_t, self, 0x24);
                 EnsureSurfInline_486290(o, 0x24, 0x28);
-                CALL(sub_4f64e0, F_(uint32_t, o, 0x28), 0x80, 0);
+                CALL(Surface_FadeRect, F_(uint32_t, o, 0x28), 0x80, 0);
             }
             break;
         case 2: case 3:
-            p = CALL(sub_411750, F_(uint32_t, self, 0x24), 2);
+            p = CALL(Stage_GetLayer, F_(uint32_t, self, 0x24), 2);
             VC_(p, 0xc, param, 0, 0, 0, 0, 0);
             if (F_(uint32_t, self, 8) == 2) {
                 o = F_(uint32_t, self, 0x24);
                 EnsureSurfInline_486290(o, 0x24, 0x28);
-                CALL(sub_4f64e0, F_(uint32_t, o, 0x28), 0x80, 0);
+                CALL(Surface_FadeRect, F_(uint32_t, o, 0x28), 0x80, 0);
             }
             F_(uint32_t, self, 0xc) = 0x100;
             return;
         case 6: {
-            p = CALL(sub_411750, F_(uint32_t, self, 0x24), 1);
+            p = CALL(Stage_GetLayer, F_(uint32_t, self, 0x24), 1);
             VC_(p, 0xc, param, 0, 0, 0, 0, 0);
             o = F_(uint32_t, self, 0x24);
             EnsureSurfSet_486290(o, 0x24, 0x28);
@@ -126,14 +126,14 @@ GAME_FN(0x486290, THISCALL, void, Transition_Update, (uint32_t self, uint32_t pa
     mode = F_(uint32_t, self, 8);
     if (mode <= 6) {
         if (mode == 0 || mode == 1 || mode == 6) {
-            CALL(sub_4246f0, param, s28, s18, 0, 0, F_(uint32_t, self, 0xc));
+            CALL(Transition_DrawWipe, param, s28, s18, 0, 0, F_(uint32_t, self, 0xc));
         } else if (mode == 4) {
             VC_(param, 0xc, s28, 0, 0, 0, 0, 0);
-            CALL(DrawCircle_424a30, param, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
+            CALL(Transition_DrawCircle, param, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
                        F_(uint32_t, self, 0x1c), F_(uint32_t, self, 0xc));
         } else if (mode == 5) {
             VC_(param, 0xc, s28, 0, 0, 0, 0, 0);
-            CALL(ScaleRectAndCall_424bc0, param, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
+            CALL(Transition_DrawScaled, param, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
                        F_(uint32_t, self, 0x1c), F_(uint32_t, self, 0x20), F_(uint32_t, self, 0xc));
         }
     }
@@ -146,12 +146,12 @@ GAME_FN(0x486290, THISCALL, void, Transition_Update, (uint32_t self, uint32_t pa
         mode = F_(uint32_t, self, 8);
         F_(int32_t, self, 0xc) = 0x100;
         if (mode == 4) {
-            CALL(DrawCircle_424a30, s28, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
+            CALL(Transition_DrawCircle, s28, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
                        F_(uint32_t, self, 0x1c), 0x100);
             return;
         }
         if (mode == 5) {
-            CALL(ScaleRectAndCall_424bc0, s28, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
+            CALL(Transition_DrawScaled, s28, s18, F_(uint32_t, self, 0x14), F_(uint32_t, self, 0x18),
                        F_(uint32_t, self, 0x1c), F_(uint32_t, self, 0x20), 0x100);
             return;
         }

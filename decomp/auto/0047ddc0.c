@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks whether point (x, y) lies inside a rectangle derived from entry `idx` */
-GAME_FN(0x47ddc0, THISCALL, uint8_t, sub_47ddc0, (uint8_t *self, int32_t x, int32_t y, int32_t idx)) {
+GAME_FN(0x47ddc0, THISCALL, uint8_t, CardAlbum_IsInButton, (uint8_t *self, int32_t x, int32_t y, int32_t idx)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint8_t *sub = self + 0x37c;
     int32_t packed = FIELD(int32_t, FIELD(uint8_t *, self, 0x384) + idx * 8, 4);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copies a range of 8-byte elements into a destination buffer, returning the end of the destination */
-GAME_FN(0x477f60, STDCALL, uint32_t, CopyRange_477f60, (uint32_t begin, uint32_t end, uint32_t dst)) {
+GAME_FN(0x477f60, STDCALL, uint32_t, Vector8_MoveConstructRange, (uint32_t begin, uint32_t end, uint32_t dst)) {
     uint32_t cur = begin;
     uint32_t out = dst;
 
@@ -10,7 +10,7 @@ GAME_FN(0x477f60, STDCALL, uint32_t, CopyRange_477f60, (uint32_t begin, uint32_t
     }
 
     do {
-        CALL(sub_479430, out, cur);
+        CALL(AutoPtr_MoveConstruct, out, cur);
         cur += 8;
         out += 8;
     } while (cur != end);

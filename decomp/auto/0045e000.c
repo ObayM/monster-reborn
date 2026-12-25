@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* std::map/set iterator increment (_Inc): advance *it to the in-order successor, under the container lock */
-GAME_FN(0x45e000, THISCALL, uint32_t, MapIter_Inc_45e000, (uint32_t *it)) {
+GAME_FN(0x45e000, THISCALL, uint32_t, ObjectSet_NextNode, (uint32_t *it)) {
     uint32_t lock1, lock2;
     uint32_t nil;
     CALL(CritSec_Enter, &lock1);
-    nil = GAME_VAR(uint32_t, 0x5f3338);
+    nil = ObjectSet_Nil;
     uint32_t esi = FIELD(uint32_t, *it, 8);
     if (esi == nil) {
         uint32_t p = FIELD(uint32_t, *it, 4);
@@ -21,15 +21,15 @@ GAME_FN(0x45e000, THISCALL, uint32_t, MapIter_Inc_45e000, (uint32_t *it)) {
     } else {
         CALL(CritSec_Enter, &lock2);
         uint32_t l = FIELD(uint32_t, esi, 0);
-        nil = GAME_VAR(uint32_t, 0x5f3338);
+        nil = ObjectSet_Nil;
         if (l != nil) {
             do {
                 esi = l;
                 l = FIELD(uint32_t, esi, 0);
             } while (l != nil);
         }
-        CALL_THIS(AT_sub_5c1ec9, &lock2);
+        CALL_THIS(AT_CritSec_Leave, &lock2);
         *it = esi;
     }
-    return CALL_THIS(AT_sub_5c1ec9, &lock1);
+    return CALL_THIS(AT_CritSec_Leave, &lock1);
 }

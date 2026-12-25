@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* updates the Battle_State state word and Command_State counter from the Event_Current-0xa550a7 globals, then polls 0x413b80 */
-GAME_FN(0x407880, CDECLCALL, uint32_t, sub_407880, (void)) {
+/* updates the Battle_State state word and Command_State counter from the Event_Current-0xa550a7 globals, then polls AttackDisplay_IsPlaying */
+GAME_FN(0x407880, CDECLCALL, uint32_t, Command_DeclareAttack, (void)) {
     uint32_t b15 = (Event_Current & 0xffffu) >> 15;
     uint8_t al = GAME_VAR(uint8_t, ADDR(Command_State));
     uint32_t valA4 = Event_Arg2 & 0xffffu;
@@ -29,8 +29,8 @@ GAME_FN(0x407880, CDECLCALL, uint32_t, sub_407880, (void)) {
         bits = (bits << 1) | (Battle_State & 0xc0fdu);
         GAME_VAR(uint16_t, ADDR(Battle_State)) = (uint16_t)bits;
 
-        CALL(sub_413af0, valA2);
-        CALL(sub_413b30, valA6 - 1u, valA4);
+        CALL(AttackDisplay_SetAttacker, valA2);
+        CALL(AttackDisplay_SetTarget, valA6 - 1u, valA4);
 
         {
             uint32_t x = Command_State;
@@ -40,7 +40,7 @@ GAME_FN(0x407880, CDECLCALL, uint32_t, sub_407880, (void)) {
     }
 
     {
-        uint32_t r = CALL(sub_413b80);
+        uint32_t r = CALL(AttackDisplay_IsPlaying);
         if (r != 0) {
             return r;
         }

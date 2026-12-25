@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
-/* builds a shared-reference node in caller storage and links it with a temporary sentinel */
-GAME_FN(0x54d940, THISCALL, uint32_t, SharedRef_BuildInto, (uint32_t self, uint32_t outAddr)) {
+/* A shared reference to a new surface holding a copy of this one. */
+GAME_FN(0x54d940, THISCALL, uint32_t, Surface_CopyShared, (uint32_t self, uint32_t outAddr)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t out;
     uint32_t next, obj, prev, vtbl;
     uint32_t s8, s4, n2;
 
     *(uint32_t *)(frame + 0x0c) = 0;
-    *(uint32_t *)(frame + 0x14) = CALL(sub_54d760);
-    *(uint32_t *)(frame + 0x10) = 0x5da700;
+    *(uint32_t *)(frame + 0x14) = CALL(Surface_MakeNew);
+    *(uint32_t *)(frame + 0x10) = ADDR(SharedRef_LayerVtable);
     *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x10);
     *(uint32_t *)(frame + 0x18) = (uint32_t)(frame + 0x10);
 
@@ -26,7 +26,7 @@ GAME_FN(0x54d940, THISCALL, uint32_t, SharedRef_BuildInto, (uint32_t self, uint3
 
     out = outAddr;
     next = *(uint32_t *)(frame + 0x18);
-    *(uint32_t *)(out + 0x0) = 0x5da700;
+    *(uint32_t *)(out + 0x0) = ADDR(SharedRef_LayerVtable);
     if (next != 0) {
         *(uint32_t *)(out + 0x8) = (uint32_t)(frame + 0x10);
         prev = *(uint32_t *)(frame + 0x1c);
@@ -42,7 +42,7 @@ GAME_FN(0x54d940, THISCALL, uint32_t, SharedRef_BuildInto, (uint32_t self, uint3
     obj = *(uint32_t *)(frame + 0x14);
     *(uint32_t *)(frame + 0x0c) = 1;
     *(uint32_t *)(out + 0x4) = obj;
-    *(uint32_t *)(frame + 0x10) = 0x5da700;
+    *(uint32_t *)(frame + 0x10) = ADDR(SharedRef_LayerVtable);
 
     if (next != 0) {
         if (next == (uint32_t)(frame + 0x10)) {

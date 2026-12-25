@@ -22,7 +22,7 @@ _Static_assert(offsetof(RefContainer, begin) == 0x08 &&
                offsetof(RefContainer, end) == 0x0c, "RefContainer");
 
 /* If no existing entry matches the target, allocates one and inserts a shared reference */
-GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing,
+GAME_FN(0x41fd60, THISCALL, uint32_t, ChainMarks_Add,
         (RefContainer *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t target = param_4;
@@ -44,12 +44,12 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing,
 
     uint32_t new_obj = 0;
     if (alloc != 0) {
-        new_obj = CALL(Chain_Construct, alloc, frame + 0x34, target);
+        new_obj = CALL(ChainMark_Construct, alloc, frame + 0x34, target);
     }
 
     SharedRef *local = (SharedRef *)(frame + 0x0c);
     local->obj = (void **)0;
-    local->vtbl = (void **)0x5da438u;
+    local->vtbl = (void **)ADDR(SharedRef_EffectVtable);
     local->prev = (SharedRef *)0;
     local->next = (SharedRef *)0;
 
@@ -61,9 +61,9 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing,
         local->next = local;
     }
 
-    CALL(Vector_InsertN_40c570, (uint32_t)((uint8_t *)self + 4), self->end, 1, local);
+    CALL(Vector_InsertEffectRefs, (uint32_t)((uint8_t *)self + 4), self->end, 1, local);
 
-    local->vtbl = (void **)0x5da438u;
+    local->vtbl = (void **)ADDR(SharedRef_EffectVtable);
 
     uint32_t ret_eax;
     SharedRef *next = local->next;

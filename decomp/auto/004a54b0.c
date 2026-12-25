@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* closes find handle, file handle, and deletes owned object */
-GAME_FN(0x4a54b0, THISCALL, void, sub_4a54b0, (void *self)) {
+GAME_FN(0x4a54b0, THISCALL, void, FileFinder_Close, (void *self)) {
     if (FIELD(uint32_t, self, 0x24) != 0xffffffff) {
         WIN32(FindClose, FIELD(uint32_t, self, 0x24));
         FIELD(uint32_t, self, 0x24) = 0xffffffff;

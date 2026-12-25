@@ -1,18 +1,11 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x586850, CDECLCALL, uint16_t, Run_HarpiesFeatherDuster, (uint8_t *param)) {
-    uint32_t shift;
-    uint32_t value;
-
-    if ((param[4] & 4) != 0)
+/* destroys every spell and trap on the other side of the field */
+GAME_FN(0x586850, CDECLCALL, uint16_t, Run_HarpiesFeatherDuster, (Effect *effect)) {
+    if (effect->negated || Ask_RunStep != 0x80) {
         return 0;
-
-    if (Ask_RunStep != 0x80)
-        return 0;
-
-    shift = (0x10u - ((uint32_t)(param[2] & 1) << 4)) & 31u;
-    value = 0x7e0u << shift;
-
-    CALL(Field_DestroyBy, param, value);
+    }
+    uint32_t shift = (0x10 - (effect->from & 1) * 0x10) & 31;
+    CALL(Field_DestroyBy, effect, 0x7e0u << shift);
     return 0x7f;
 }

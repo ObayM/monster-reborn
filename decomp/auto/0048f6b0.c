@@ -23,11 +23,11 @@ struct Tree {
 _Static_assert(offsetof(Tree, header) == 0x04 && offsetof(Tree, count) == 0x0c, "Tree");
 
 static Node *Tree_GetNil_48f6b0(void) {
-    return (Node *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3448);
+    return (Node *)(uintptr_t)PluginSet_Nil;
 }
 
 /* Inserts a new node into a red-black tree and rebalances it. */
-GAME_FN(0x48f6b0, THISCALL, void *, Tree_Insert,
+GAME_FN(0x48f6b0, THISCALL, void *, PluginSet_InsertNode,
         (Tree *self, Node **out, Node *arg2, Node *arg3, void *arg4)) {
     uint32_t lock0;
     uint32_t lock30;
@@ -42,13 +42,13 @@ GAME_FN(0x48f6b0, THISCALL, void *, Tree_Insert,
     node->color = 0;
     node->left = Tree_GetNil_48f6b0();
     node->right = Tree_GetNil_48f6b0();
-    CALL(List_Init, (void *)&node->value, arg4);
+    CALL(SharedRef_CopyModule, (void *)&node->value, arg4);
 
     self->count = self->count + 1;
 
     Node *header = self->header;
     if (arg3 != header && arg2 == Tree_GetNil_48f6b0()) {
-        if ((uint8_t)CALL(StringLess_48e4c0, arg4, (void *)&arg3->value) == 0) {
+        if ((uint8_t)CALL(Module_IsPathBefore, arg4, (void *)&arg3->value) == 0) {
             arg3->right = node;
             header = self->header;
             if (arg3 == header->right) {
@@ -111,7 +111,7 @@ inserted: ;
                     r->left = pc;
                     pc->parent = r;
 
-                    CALL_THIS(AT_sub_5c1ec9, &lock30);
+                    CALL_THIS(AT_CritSec_Leave, &lock30);
                 }
 
                 Node *px = x->parent;
@@ -145,7 +145,7 @@ inserted: ;
                 l->right = gcur;
                 gcur->parent = l;
 
-                CALL_THIS(AT_sub_5c1ec9, &lock34);
+                CALL_THIS(AT_CritSec_Leave, &lock34);
             }
         } else {
             Node *u = g->left;
@@ -182,7 +182,7 @@ inserted: ;
                     l->right = pc;
                     pc->parent = l;
 
-                    CALL_THIS(AT_sub_5c1ec9, &lock2c);
+                    CALL_THIS(AT_CritSec_Leave, &lock2c);
                 }
 
                 Node *px = x->parent;
@@ -216,7 +216,7 @@ inserted: ;
                 r->left = gcur;
                 gcur->parent = r;
 
-                CALL_THIS(AT_sub_5c1ec9, &lock10);
+                CALL_THIS(AT_CritSec_Leave, &lock10);
             }
         }
     }
@@ -226,6 +226,6 @@ inserted: ;
     root->color = 1;
     *out = node;
 
-    CALL_THIS(AT_sub_5c1ec9, &lock0);
+    CALL_THIS(AT_CritSec_Leave, &lock0);
     return out;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* linearly blends two 16-bit values from `other` and `self` by weights in the 0..15 range and renormalizes the offset-2 byte through a 65536-entry table */
-GAME_FN(0x4e5820, THISCALL, uint8_t *, InterpColor_4e5820, (uint8_t *self, uint8_t *other)) {
+GAME_FN(0x4e5820, THISCALL, uint8_t *, Pixel16A_Composite555, (uint8_t *self, uint8_t *other)) {
     uint32_t a = ((uint32_t)self[2] << 4) & 0xff;
     uint32_t d = ((uint32_t)other[2] << 4) & 0xff;
     uint32_t idx = (a << 8) - d;

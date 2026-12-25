@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adjusts this, stores it in a stack slot passed to a virtual method, and returns the updated slot or -1/-2 */
-GAME_FN(0x490c30, THISCALL, uint32_t, sub_490c30, (uint32_t self)) {
+GAME_FN(0x490c30, THISCALL, uint32_t, Music_GetFrequency, (uint32_t self)) {
     uint32_t adjusted = self - *(uint32_t *)(self - 4);
     uint32_t node, *slot = &node;
 

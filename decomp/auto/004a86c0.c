@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* tears down an object's element array and two list-like sub-objects, resetting vtable pointers to base classes */
-GAME_FN(0x4a86c0, THISCALL, void, sub_4a86c0, (uint8_t *self))
+GAME_FN(0x4a86c0, THISCALL, void, RectList_Destruct, (uint8_t *self))
 {
     uint32_t end, i;
 
-    FIELD(uint32_t, self, 0x00) = 0x5dc6e0;
+    FIELD(uint32_t, self, 0x00) = ADDR(RectList_Vtable);
     end = FIELD(uint32_t, self, 0x44);
     i = FIELD(uint32_t, self, 0x40);
     if (i != end) {
@@ -23,7 +23,7 @@ GAME_FN(0x4a86c0, THISCALL, void, sub_4a86c0, (uint8_t *self))
     {
         uint8_t *s = self + 0x1c;
         uint32_t p = FIELD(uint32_t, s, 0x10);
-        FIELD(uint32_t, s, 0x00) = 0x5dc6e8;
+        FIELD(uint32_t, s, 0x00) = ADDR(ScoreArray_Vtable);
         if (p != 0) {
             if ((uint8_t *)p == s) {
                 CALL(Mem_Free, FIELD(uint32_t, s, 0x04));
@@ -45,7 +45,7 @@ GAME_FN(0x4a86c0, THISCALL, void, sub_4a86c0, (uint8_t *self))
     {
         uint8_t *s = self + 0x04;
         uint32_t p = FIELD(uint32_t, s, 0x10);
-        FIELD(uint32_t, s, 0x00) = 0x5dc6e4;
+        FIELD(uint32_t, s, 0x00) = ADDR(RectArray_Vtable);
         if (p != 0) {
             if ((uint8_t *)p == s) {
                 CALL(Mem_Free, FIELD(uint32_t, s, 0x04));

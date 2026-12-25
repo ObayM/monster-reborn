@@ -13,7 +13,7 @@ static void ReleaseRef(uint32_t ptr) {
     }
 }
 
-GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param)) {
+GAME_FN(0x5445c0, THISCALL, uint32_t, WindowFinder_ActivateByExePath, (uint32_t self, uint32_t param)) {
     uint8_t obj1[16];
     uint8_t obj2[16];
     uint32_t len;
@@ -21,7 +21,7 @@ GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param))
     uint32_t path;
     uint32_t data1;
 
-    if (CALL(ResolveToolhelp_5447c0, self) != 0)
+    if (CALL(WindowFinder_LoadToolhelp, self) != 0)
         return 1;
 
     FIELD(uint8_t, obj1, 0) = (uint8_t)param;
@@ -37,7 +37,7 @@ GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param))
     FIELD(uint32_t, obj1, 8) = 0;
     FIELD(uint32_t, obj1, 0xc) = 0;
 
-    ret = CALL(StrBuf_Reserve, obj1, len, 1);
+    ret = CALL(String_Reserve, obj1, len, 1);
     if ((uint8_t)ret != 0) {
         uint8_t *dst = (uint8_t *)FIELD(uint32_t, obj1, 4);
         const uint8_t *src = (const uint8_t *)param;
@@ -45,7 +45,7 @@ GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param))
         for (i = 0; i < len; i++)
             dst[i] = src[i];
 
-        CALL(sub_402960, obj1, len);
+        CALL(String_SetLength, obj1, len);
     }
 
     path = CALL(Path_StripDir, obj2, obj1);
@@ -64,5 +64,5 @@ GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param))
     FIELD(uint32_t, obj1, 8) = 0;
     FIELD(uint32_t, obj1, 0xc) = 0;
 
-    return CALL(sub_544710, self);
+    return CALL(WindowFinder_EnumWindows, self);
 }

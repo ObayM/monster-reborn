@@ -5,7 +5,7 @@ static uint32_t VtableFn(uint32_t obj, uint32_t off) {
 }
 
 /* scales and clips a rectangle, dispatching to one of four virtual methods */
-GAME_FN(0x5582e0, CDECLCALL, uint32_t, sub_5582e0,
+GAME_FN(0x5582e0, CDECLCALL, uint32_t, Wipe_SmearRowsRun,
         (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4,
          uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9))
 {

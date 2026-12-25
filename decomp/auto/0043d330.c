@@ -1,53 +1,53 @@
 #include "../decomp.h"
 
 /* resets three global object registries and destroys this object's embedded subobjects */
-GAME_FN(0x43d330, THISCALL, uint32_t, sub_43d330, (uint32_t *self)) {
+GAME_FN(0x43d330, THISCALL, uint32_t, Pile_Destruct, (uint32_t *self)) {
     uint32_t v;
     uint32_t obj;
     uint32_t *pObj;
 
-    self[0] = 0x5dac94;
-    v = GAME_VAR(uint32_t, 0x5f3020) - 1;
-    GAME_VAR(uint32_t, 0x5f3020) = v;
+    self[0] = ADDR(Pile_Vtable);
+    v = Pile_PictureRefs - 1;
+    Pile_PictureRefs = v;
     if (v == 0) {
-        obj = GAME_VAR(uint32_t, 0x5f3024);
+        obj = Pile_Pictures;
         if (obj != 0) {
             pObj = (uint32_t *)obj;
             CALL_THIS(((uint32_t *)pObj[0])[0x34 / 4], pObj, 1);
-            GAME_VAR(uint32_t, 0x5f3024) = 0;
+            Pile_Pictures = 0;
         }
     }
 
-    self[0] = 0x5da868;
-    v = GAME_VAR(uint32_t, 0x5f2fd0) - 1;
-    GAME_VAR(uint32_t, 0x5f2fd0) = v;
+    self[0] = ADDR(CardView_Vtable);
+    v = CardView_Refs - 1;
+    CardView_Refs = v;
     if (v == 0) {
-        obj = GAME_VAR(uint32_t, 0x5f2fd4);
+        obj = CardView_BackPictures;
         if (obj != 0) {
-            CALL(Obj_Destroy_41eed0, (uint32_t *)obj);
+            CALL(CardArt_Destruct, (uint32_t *)obj);
             CALL(Mem_Free, obj);
-            GAME_VAR(uint32_t, 0x5f2fd4) = 0;
+            CardView_BackPictures = 0;
         }
-        obj = GAME_VAR(uint32_t, 0x5f2fd8);
+        obj = CardView_Icons;
         if (obj != 0) {
             pObj = (uint32_t *)obj;
             CALL_THIS(((uint32_t *)pObj[0])[0x34 / 4], pObj, 1);
-            GAME_VAR(uint32_t, 0x5f2fd8) = 0;
+            CardView_Icons = 0;
         }
     }
 
-    self[0xac / 4] = 0x5da720;
-    v = GAME_VAR(uint32_t, 0x5f33e8) - 1;
-    GAME_VAR(uint32_t, 0x5f33e8) = v;
+    self[0xac / 4] = ADDR(NumberFont_Vtable);
+    v = NumberFont_Users - 1;
+    NumberFont_Users = v;
     if (v == 0) {
-        obj = GAME_VAR(uint32_t, 0x5f33ec);
+        obj = NumberFont_Pictures;
         if (obj != 0) {
             pObj = (uint32_t *)obj;
             CALL_THIS(((uint32_t *)pObj[0])[0x34 / 4], pObj, 1);
-            GAME_VAR(uint32_t, 0x5f33ec) = 0;
+            NumberFont_Pictures = 0;
         }
     }
 
-    CALL(Obj_Destroy_41eed0, (uint32_t *)((uint8_t *)self + 0x54));
-    return CALL(sub_45cfe0, self);
+    CALL(CardArt_Destruct, (uint32_t *)((uint8_t *)self + 0x54));
+    return CALL(ScreenObject_Destruct, self);
 }

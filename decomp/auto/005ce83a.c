@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* finds an entry (stride 0x0c) whose field at +4 equals key, scanning count entries at base */
-GAME_FN(0x5ce83a, CDECLCALL, uint32_t, Array_FindByField, (uint32_t key, uint32_t base)) {
-    uint32_t count = GAME_VAR(uint32_t, 0x5f1f4c);
+GAME_FN(0x5ce83a, CDECLCALL, uint32_t, Signal_FindAction, (uint32_t key, uint32_t base)) {
+    uint32_t count = Except_TableCount;
     uint32_t end = base + count * 12u;
     uint32_t cur = base;
 

@@ -6,7 +6,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
     uint32_t flags40 = Battle_State;
     uint32_t off = p << 4;
     uint8_t *recP = (uint8_t *)(ADDR(Battle_Fighters) + off);
-    uint8_t *recOpp = (uint8_t *)(0x00a57854u - off);
+    uint8_t *recOpp = (uint8_t *)(ADDR(Fighter1_Flags) - off);
     uint32_t bit1 = (flags40 >> 1) & 1u;
     uint32_t st = (uint32_t)Duel_PhaseStep & 0xffu;
 

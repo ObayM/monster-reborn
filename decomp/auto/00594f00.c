@@ -40,7 +40,7 @@ GAME_FN(0x594f00, CDECLCALL, uint32_t, Ask_BanishFromGrave, (uint8_t *card))
     case 3:
         if (!ANSWER) return 1;
         for (int n = 1;; n++) {
-            uint32_t *picked = (uint32_t *)CALL(sub_40cd00, n), serial = SERIAL(*picked), kind = KIND(ID(picked));
+            uint32_t *picked = (uint32_t *)CALL(Selection_GetEntryByNumber, n), serial = SERIAL(*picked), kind = KIND(ID(picked));
             send_message((*picked >> 12 & 1) << 15 | 0xdf, kind, serial, 0);
             send_message(EFFECT_ID(card) ? 0x8008 : 8, *picked >> 12 & 1, 0xe, 0);
             CALL(Effect_PushTarget, card, SERIAL(*picked));

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adjusts a movement position using a timestamp-like value and dispatches through the manager */
-GAME_FN(0x43d4d0, THISCALL, uint32_t, sub_43d4d0, (uint8_t *self, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x43d4d0, THISCALL, uint32_t, BanishedPile_PointAt, (uint8_t *self, uint32_t param_2, uint32_t param_3)) {
     uint16_t flags;
     uint64_t stamp;
     uint32_t stamp_lo, stamp_hi;
@@ -29,7 +29,7 @@ GAME_FN(0x43d4d0, THISCALL, uint32_t, sub_43d4d0, (uint8_t *self, uint32_t param
     }
 
     flags = *(uint16_t *)(self + 0x24);
-    stamp = CALL64(sub_45c280,
+    stamp = CALL64(Place_GetZonePos,
                          (uint32_t)(flags & 1),
                          (uint32_t)((flags >> 1) & 0x1f),
                          0);
@@ -40,7 +40,7 @@ GAME_FN(0x43d4d0, THISCALL, uint32_t, sub_43d4d0, (uint8_t *self, uint32_t param
     flags_now = *(uint16_t *)(self + 0x24);
     key = ((global_bit ^ ((~(uint32_t)flags_now) & 1)) + 1) * 3;
 
-    mgr = (uint8_t *)GAME_VAR(uint32_t, 0x5f3024);
+    mgr = (uint8_t *)Pile_Pictures;
 
     entries = *(uint8_t **)(mgr + 0x8);
     raw = *(int32_t *)(entries + key * 8 + 4);
@@ -63,7 +63,7 @@ GAME_FN(0x43d4d0, THISCALL, uint32_t, sub_43d4d0, (uint8_t *self, uint32_t param
         ovt = *(uint32_t **)obj;
         CALL_THIS(ovt[14], obj, (uint32_t)&a, (uint32_t)&b);
 
-        mgr = (uint8_t *)GAME_VAR(uint32_t, 0x5f3024);
+        mgr = (uint8_t *)Pile_Pictures;
         a = a / 2;
         b = b / 2;
     }

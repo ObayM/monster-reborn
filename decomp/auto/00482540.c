@@ -12,7 +12,7 @@ static void ReleaseStringRef(uint32_t p) {
 }
 
 /* sets a registry value and releases associated string references */
-GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
+GAME_FN(0x482540, THISCALL, uint32_t, Registry_SetString, (
     uint32_t self,
     uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3,
     uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7,
@@ -22,8 +22,8 @@ GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
     uint32_t tmp[4];
     uint32_t slot = (uint32_t)(uintptr_t)tmp;
 
-    CALL(Str_CopyCtor, tmp, str);
-    CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &slot);
+    CALL(String_CopyConstruct, tmp, str);
+    CALL(Registry_OpenKey, self, tmp[0], tmp[1], tmp[2], tmp[3], &slot);
 
     uint32_t name = arg5;
     uint32_t data = arg9;

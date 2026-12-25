@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* sets a one-time flag and registers a callback */
-GAME_FN(0x54a340, CDECLCALL, uint32_t, RegisterCallback_54a340, (void)) {
+GAME_FN(0x54a340, CDECLCALL, uint32_t, Memory_StaticInit4, (void)) {
     uint8_t *flag = &StaticInit_Guard;
     if ((*flag & 1) == 0) {
         *flag = (uint8_t)(*flag | 1);
     }
-    return CALL(sub_5c387c, 0x4481f0u);
+    return CALL(Exit_Register, AT_Static_DoNothing);
 }

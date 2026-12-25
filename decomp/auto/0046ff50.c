@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* looks up the entry for an index, clears it, and stores the result into fields 0x90/0x94/0x98 of this */
-GAME_FN(0x46ff50, THISCALL, uint32_t, sub_46ff50, (uint8_t *self, int32_t idx, int32_t flag)) {
-    uint8_t *g = GAME_VAR(uint8_t *, 0x5f3380);
+GAME_FN(0x46ff50, THISCALL, uint32_t, Label_SetPicture, (uint8_t *self, int32_t idx, int32_t flag)) {
+    uint8_t *g = GAME_VAR(uint8_t *, ADDR(Label_Pictures));
     int32_t slot = idx;
     int32_t l1, l2;
     uint8_t *o;

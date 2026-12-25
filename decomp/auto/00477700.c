@@ -8,11 +8,11 @@ struct Obj_477700 {
     uint8_t owned;   /* 0x08 */
 };
 
-GAME_FN(0x477700, THISCALL, uint32_t, sub_477700, (Obj_477700 *self)) {
+GAME_FN(0x477700, THISCALL, uint32_t, AutoArray_DestructBase, (Obj_477700 *self)) {
     uint32_t resource = (uint32_t)self->resource;
     uint32_t result = resource;
 
-    self->vtbl = (void *)0x5db83c;
+    self->vtbl = (void *)ADDR(AutoArray_BaseVtable);
 
     if (resource != 0) {
         if (self->owned != 0) {

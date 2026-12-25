@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* loads "CreateInstance" from the module and calls it with "AudioReaderPlugin" to create the plugin object */
-GAME_FN(0x48e8b0, THISCALL, uint32_t, Plugin_CreateAudioReader, (uint8_t *self)) {
+GAME_FN(0x48e8b0, THISCALL, uint32_t, Module_CreateAudioReader, (uint8_t *self)) {
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0);
     *slot = (uint32_t)self;
     uint32_t hmodule = FIELD(uint32_t, self, 4);

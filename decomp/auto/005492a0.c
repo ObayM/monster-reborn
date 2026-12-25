@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
-/* constructor-like initializer: calls base init, installs vtable, registers object with current thread contexts */
-GAME_FN(0x5492a0, THISCALL, uint32_t, sub_5492a0, (uint32_t *self)) {
+/* Joins the display's list that draws with a device context. */
+GAME_FN(0x5492a0, THISCALL, uint32_t, GdiHook_Construct, (uint32_t *self)) {
     uint32_t obj;
 
-    CALL(sub_549010, self);
-    self[0] = 0x5dc9e0;
+    CALL(Hook_Construct, self);
+    self[0] = ADDR(GdiHook_Vtable);
 
-    obj = CALL(ThreadTable_FindCurrent_494470);
+    obj = CALL(ThreadTable_GetDisplay);
     if (obj != 0) {
-        CALL(List_PushBack_5493a0, (uint32_t *)(obj + 0x1d4), (uint32_t)self);
+        CALL(List_PushBack, (uint32_t *)(obj + 0x1d4), (uint32_t)self);
     }
 
-    obj = CALL(ThreadTable_FindCurrent_494620);
+    obj = CALL(ThreadTable_GetCanvasDisplay);
     if (obj != 0) {
-        CALL(List_PushBack_5493a0, (uint32_t *)(obj + 0x54), (uint32_t)self);
+        CALL(List_PushBack, (uint32_t *)(obj + 0x54), (uint32_t)self);
     }
 
     return (uint32_t)self;

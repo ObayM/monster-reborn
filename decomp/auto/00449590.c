@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* Destructor-like teardown of a game object, releasing embedded containers and refcounted strings */
-GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor, (uint32_t self)) {
-    FIELD(uint32_t, self, 0x15c) = 0x5da700;
+GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
+    FIELD(uint32_t, self, 0x15c) = ADDR(SharedRef_LayerVtable);
 
     {
         uint32_t next = FIELD(uint32_t, self, 0x164);
@@ -27,9 +27,9 @@ GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor, (uint32_t self)) {
     }
 
     FIELD(uint32_t, self, 0x160) = 0;
-    FIELD(uint32_t, self, 0x15c) = 0x5da448;
+    FIELD(uint32_t, self, 0x15c) = ADDR(SharedRef_BaseVtable);
 
-    CALL(sub_45cfe0, self + 0x140);
+    CALL(ScreenObject_Destruct, self + 0x140);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0x134);
@@ -46,12 +46,12 @@ GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor, (uint32_t self)) {
     FIELD(uint32_t, self, 0x134) = 0;
     FIELD(uint32_t, self, 0x138) = 0;
     FIELD(uint32_t, self, 0x13c) = 0;
-    FIELD(uint32_t, self, 0xb4) = 0x5da4b0;
+    FIELD(uint32_t, self, 0xb4) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0xb4, 0x7fffffff);
 
-    CALL(Vec_ClearOwned, self + 0x110);
+    CALL(OwnVec_DeleteAll, self + 0x110);
     CALL(OwnVec_Clear, self + 0x110);
-    CALL(sub_549630, self + 0xb4);
+    CALL(AssetList_Destruct, self + 0xb4);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0xa8);
@@ -68,16 +68,16 @@ GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor, (uint32_t self)) {
     FIELD(uint32_t, self, 0xa8) = 0;
     FIELD(uint32_t, self, 0xac) = 0;
     FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0x28) = 0x5da4b0;
+    FIELD(uint32_t, self, 0x28) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x28, 0x7fffffff);
 
     {
         uint32_t last = FIELD(uint32_t, self, 0x8c);
         uint32_t first = FIELD(uint32_t, self, 0x88);
-        CALL(Vec_Erase, self + 0x84, first, last);
+        CALL(OwnVec_Erase, self + 0x84, first, last);
     }
     CALL(OwnVec_Clear, self + 0x84);
-    CALL(sub_549630, self + 0x28);
+    CALL(AssetList_Destruct, self + 0x28);
 
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

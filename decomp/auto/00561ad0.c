@@ -14,7 +14,7 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         clipH = 1;
     }
 
-    uint32_t res = CALL(GetFlag_4975d0, FIELD(uint32_t, self, 0x08));
+    uint32_t res = CALL(Canvas_IsLoaded, FIELD(uint32_t, self, 0x08));
     uint32_t vtbl = FIELD(uint32_t, self, 0x00);
 
     if ((res & 0xffu) == 0) {
@@ -30,21 +30,21 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
     uint32_t saved24 = FIELD(uint32_t, self, 0x24);
     uint32_t saved28 = FIELD(uint32_t, self, 0x28);
 
-    CALL(sub_544b40, renderer, 0xffffffffu);
-    CALL(Obj_SetField18, renderer, 0x00ffffffu);
+    CALL(Font_SetShadowColor, renderer, 0xffffffffu);
+    CALL(Font_SetColor, renderer, 0x00ffffffu);
 
     uint32_t saved20 = FIELD(uint32_t, self, 0x20);
-    CALL(Obj_SetMode, renderer, 4u);
+    CALL(Font_SetQuality, renderer, 4u);
 
     uint32_t saved30 = FIELD(uint32_t, self, 0x30);
     uint32_t saved44 = FIELD(uint32_t, self, 0x44);
 
-    CALL(sub_544b20, renderer, saved30 * 4u);
-    CALL(SetField38_544b60, renderer, saved44 * 4u);
+    CALL(Font_SetHeight, renderer, saved30 * 4u);
+    CALL(Font_SetLineHeight, renderer, saved44 * 4u);
 
-    CALL(OwnerHolder_Ctor, holder);
+    CALL(CanvasRef_Construct, holder);
     uint32_t surfaceObj = FIELD(uint32_t, holder, 0x08);
-    CALL(Object_SetByte58, surfaceObj, 1u);
+    CALL(Canvas_SetUseDib, surfaceObj, 1u);
 
     CALL(Font_Measure, renderer, &surfW, &surfH);
     if (surfW == 0 || surfH == 0) {
@@ -52,12 +52,12 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         surfH = 1;
     }
 
-    if (CALL(Surface_CreateAndClear, surfaceObj, (uint32_t)surfW, (uint32_t)surfH) != 0) {
-        CALL(sub_4969f0, holder);
+    if (CALL(Canvas_CreateCleared, surfaceObj, (uint32_t)surfW, (uint32_t)surfH) != 0) {
+        CALL(CanvasRef_Destruct, holder);
         return 2;
     }
 
-    uint32_t data = CALL(sub_496c90, surfaceObj);
+    uint32_t data = CALL(Canvas_GetDC, surfaceObj);
     CALL(Font_DrawText, renderer, data,
               FIELD(uint32_t, self, 0x58) * 4u,
               FIELD(uint32_t, self, 0x5c) * 4u);
@@ -80,23 +80,23 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         int32_t row;
         for (row = 0; row < clipH; row++) {
             uint32_t objDest = FIELD(uint32_t, self, 0x08);
-            uint32_t metaD = CALL(sub_496c00, objDest);
-            uint32_t baseD = CALL(sub_497810, objDest);
+            uint32_t metaD = CALL(Canvas_GetBounds, objDest);
+            uint32_t baseD = CALL(Canvas_GetPixels, objDest);
             uint32_t strideD = FIELD(uint32_t, (uint8_t *)(uint32_t)metaD, 0x08);
             uint32_t dstAddr = baseD + (strideD * (uint32_t)row) * 4u;
 
-            uint32_t metaS = CALL(sub_496c00, surfaceObj);
-            uint32_t baseS = CALL(sub_497810, surfaceObj);
+            uint32_t metaS = CALL(Canvas_GetBounds, surfaceObj);
+            uint32_t baseS = CALL(Canvas_GetPixels, surfaceObj);
             uint32_t strideS = FIELD(uint32_t, (uint8_t *)(uint32_t)metaS, 0x08);
             uint32_t p0 = baseS + ((strideS * (uint32_t)row) << 4);
 
-            uint32_t meta1 = CALL(sub_496c00, surfaceObj);
+            uint32_t meta1 = CALL(Canvas_GetBounds, surfaceObj);
             uint32_t p1 = p0 + FIELD(uint32_t, (uint8_t *)(uint32_t)meta1, 0x08) * 4u;
 
-            uint32_t meta2 = CALL(sub_496c00, surfaceObj);
+            uint32_t meta2 = CALL(Canvas_GetBounds, surfaceObj);
             uint32_t p2 = p1 + FIELD(uint32_t, (uint8_t *)(uint32_t)meta2, 0x08) * 4u;
 
-            uint32_t meta3 = CALL(sub_496c00, surfaceObj);
+            uint32_t meta3 = CALL(Canvas_GetBounds, surfaceObj);
             uint32_t p3 = p2 + FIELD(uint32_t, (uint8_t *)(uint32_t)meta3, 0x08) * 4u;
 
             int32_t x;
@@ -130,8 +130,8 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         }
     }
 
-    CALL(sub_544b20, renderer, saved30);
-    CALL(SetField38_544b60, renderer, saved44);
+    CALL(Font_SetHeight, renderer, saved30);
+    CALL(Font_SetLineHeight, renderer, saved44);
 
     if (saved28 != 0xffffffffu) {
         uint32_t objStore[0x19];
@@ -159,8 +159,8 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         FIELD(uint8_t, obj, 0x4e) = FIELD(uint8_t, self, 0x4e);
         FIELD(uint32_t, obj, 0x50) = FIELD(uint32_t, self, 0x50);
 
-        CALL(Obj_SetField18, obj + 0x0c, saved28);
-        CALL(sub_544b40, obj + 0x0c, 0xffffffffu);
+        CALL(Font_SetColor, obj + 0x0c, saved28);
+        CALL(Font_SetShadowColor, obj + 0x0c, 0xffffffffu);
 
         FIELD(uint32_t, obj, 0x58) = FIELD(uint32_t, obj, 0x50);
         FIELD(uint32_t, obj, 0x5c) = FIELD(uint32_t, obj, 0x54);
@@ -171,14 +171,14 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
             int32_t row;
             for (row = 0; row < clipH; row++) {
                 uint32_t objD = FIELD(uint32_t, self, 0x08);
-                uint32_t metaD = CALL(sub_496c00, objD);
-                uint32_t baseD = CALL(sub_497810, objD);
+                uint32_t metaD = CALL(Canvas_GetBounds, objD);
+                uint32_t baseD = CALL(Canvas_GetPixels, objD);
                 uint32_t strideD = FIELD(uint32_t, (uint8_t *)(uint32_t)metaD, 0x08);
                 uint32_t pAddr = baseD + (strideD * (uint32_t)row) * 4u;
 
                 uint32_t objS = FIELD(uint32_t, obj, 0x08);
-                uint32_t metaS = CALL(sub_496c00, objS);
-                uint32_t baseS = CALL(sub_497810, objS);
+                uint32_t metaS = CALL(Canvas_GetBounds, objS);
+                uint32_t baseS = CALL(Canvas_GetPixels, objS);
                 uint32_t strideS = FIELD(uint32_t, (uint8_t *)(uint32_t)metaS, 0x08);
                 uint32_t qAddr = baseS + (strideS * (uint32_t)row) * 4u;
 
@@ -216,14 +216,14 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
             }
         }
 
-        FIELD(uint32_t, obj, 0x00) = 0x005db48c;
-        CALL(StrPair_Destroy, obj + 0x0c);
-        CALL(sub_4969f0, obj);
+        FIELD(uint32_t, obj, 0x00) = ADDR(TextImage_Vtable);
+        CALL(Font_Destruct, obj + 0x0c);
+        CALL(CanvasRef_Destruct, obj);
     }
 
-    CALL(Obj_SetMode, renderer, saved20);
-    CALL(Obj_SetField18, renderer, saved24);
-    CALL(sub_544b40, renderer, saved28);
+    CALL(Font_SetQuality, renderer, saved20);
+    CALL(Font_SetColor, renderer, saved24);
+    CALL(Font_SetShadowColor, renderer, saved28);
 
     uint32_t finalObj = FIELD(uint32_t, self, 0x08);
     uint32_t finalVtbl = FIELD(uint32_t, (uint8_t *)(uint32_t)finalObj, 0x00);
@@ -231,6 +231,6 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         FIELD(uint32_t, (uint8_t *)(uint32_t)finalVtbl, 0x90), finalObj);
     *(uint8_t *)(uint32_t)flagPtr = 1;
 
-    CALL(sub_4969f0, holder);
+    CALL(CanvasRef_Destruct, holder);
     return 0;
 }

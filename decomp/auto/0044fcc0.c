@@ -1,42 +1,42 @@
 #include "../decomp.h"
 
 /* constructor for the "sp_summon" effect object: builds sub-objects, strings, and its first animation */
-GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x44fcc0, THISCALL, uint32_t, SpSummonEffect_Construct, (uint32_t self, uint32_t param2, uint32_t param3)) {
     uint8_t *s = (uint8_t *)(uintptr_t)self;
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t tmp[4] = {0, 0, 0, 0};
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
     *(uint32_t *)(s + 0x10) = 0;
-    CALL(CardList_EnsureInit, (uint32_t)(uintptr_t)(s + 0x24));
+    CALL(CardArt_ConstructBase, (uint32_t)(uintptr_t)(s + 0x24));
 
     *(uint32_t *)(s + 0x28) = 0xffffffffu;
     *(uint32_t *)(s + 0x30) = 0;
-    *(uint32_t *)(s + 0x2c) = 0x5da880u;
+    *(uint32_t *)(s + 0x2c) = ADDR(SharedRef_CardPictureVtable);
     *(uint32_t *)(s + 0x38) = 0;
     *(uint32_t *)(s + 0x34) = 0;
 
-    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x3c), 0, 0);
-    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x4c), 0, 0);
-    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x5c), 0, 0);
-    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x6c), 0, 0);
+    CALL(SharedRef_InitCardPicture, (uint32_t)(uintptr_t)(s + 0x3c), 0, 0);
+    CALL(SharedRef_InitCardPicture, (uint32_t)(uintptr_t)(s + 0x4c), 0, 0);
+    CALL(SharedRef_InitCardPicture, (uint32_t)(uintptr_t)(s + 0x5c), 0, 0);
+    CALL(SharedRef_InitCardPicture, (uint32_t)(uintptr_t)(s + 0x6c), 0, 0);
 
-    CALL(sub_417f80, (uint32_t)(uintptr_t)(s + 0x7c));
-    CALL(sub_486050, (uint32_t)(uintptr_t)(s + 0xd8), (uint32_t)(uintptr_t)(frame + 0x13));
+    CALL(ImageList_ConstructBase, (uint32_t)(uintptr_t)(s + 0x7c));
+    CALL(Vector_ConstructWithAlloc, (uint32_t)(uintptr_t)(s + 0xd8), (uint32_t)(uintptr_t)(frame + 0x13));
 
-    *(uint32_t *)(s + 0x7c) = 0x5da4b0u;
+    *(uint32_t *)(s + 0x7c) = ADDR(ImageList_Vtable);
     *(uint8_t  *)(s + 0xe8) = 0;
     *(uint32_t *)(s + 0xf4) = 0;
     *(uint32_t *)(s + 0xf0) = 0;
     *(uint32_t *)(s + 0xec) = 0;
 
     *(uint8_t  *)(s + 0xf8) = (uint8_t)param3;
-    CALL(RefString_Release, (uint32_t)(uintptr_t)(s + 0xf8), 0);
+    CALL(String_Tidy, (uint32_t)(uintptr_t)(s + 0xf8), 0);
 
-    *(uint32_t *)(s + 0x7c) = 0x5da45cu;
-    CALL(sub_4a9cc0, (uint32_t)(uintptr_t)(s + 0x108));
+    *(uint32_t *)(s + 0x7c) = ADDR(Layout_Vtable);
+    CALL(Surface_Construct, (uint32_t)(uintptr_t)(s + 0x108));
 
-    *(uint32_t *)(s) = 0x5db2e4u;
+    *(uint32_t *)(s) = ADDR(SpSummonEffect_Vtable);
     *(uint32_t *)(s + 0xc) = 0x110;
 
     {
@@ -53,12 +53,12 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
         uint32_t r2 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x28), STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)(frame + 0x58));
         uint32_t vt;
 
-        CALL(StrCopyAppend_40eed0, (uint32_t)(uintptr_t)tmp, r2, r1);
+        CALL(String_Concat, (uint32_t)(uintptr_t)tmp, r2, r1);
 
         vt = *(uint32_t *)(s + 0x7c);
         CALL_THIS(*(uint32_t *)(uintptr_t)vt, (uint32_t)(uintptr_t)(s + 0x7c), tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        CALL(RefString_Release, (uint32_t)(uintptr_t)(frame + 0x28), 1);
+        CALL(String_Tidy, (uint32_t)(uintptr_t)(frame + 0x28), 1);
 
         {
             uint32_t buf = *(uint32_t *)(frame + 0x3c);
@@ -90,14 +90,14 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
         }
     }
 
-    CALL(sub_41f0c0, (uint32_t)(uintptr_t)(s + 0x24), *(uint32_t *)(s + 0x20));
+    CALL(CardArt_SetCard, (uint32_t)(uintptr_t)(s + 0x24), *(uint32_t *)(s + 0x20));
 
     {
         uint8_t d = Duel_Seats;
         uint32_t f = (uint32_t)*(uint16_t *)(s + 0x1c);
         uint32_t t = ((f >> 14) & 1u) + ((((~(uint32_t)d) & 1u) ^ ((~f) & 1u)) * 2u);
         uint32_t id = t * 0x5au;
-        uint32_t res = CALL(sub_41f2e0, (uint32_t)(uintptr_t)(s + 0x24), id);
+        uint32_t res = CALL(CardArt_GetFieldPicture, (uint32_t)(uintptr_t)(s + 0x24), id);
         uint32_t vt = *(uint32_t *)(uintptr_t)res;
         uint32_t *p1c = (uint32_t *)(frame + 0x1c);
         uint32_t *p18 = (uint32_t *)(frame + 0x18);

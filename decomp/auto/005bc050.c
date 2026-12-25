@@ -11,7 +11,7 @@ GAME_FN(0x5bc050, CDECLCALL, uint32_t, Duel_CheckWin, (void)) {
     }
 #define PF(k) (*(uint16_t *)(ADDR(Player_BanishedCount) + (uint32_t)(k) * 0xd44))
 #define QV(k) (*(uint16_t *)(ADDR(Player_LifePoints) + (uint32_t)(k) * 0xd44))
-    if ((Player_BanishedCount & 0x100) || (GAME_VAR(uint32_t, 0xa56ab0) & 0x100)) {
+    if ((Player_BanishedCount & 0x100) || (Player1_BanishedCount & 0x100)) {
         i = a & 1;
         w = GAME_VAR(uint16_t, ADDR(Duel_Phase));
         w |= 0xc0;
@@ -38,7 +38,7 @@ GAME_FN(0x5bc050, CDECLCALL, uint32_t, Duel_CheckWin, (void)) {
     n = (~a) & 1;
     PF(n) = (uint16_t)(((r & 1) << 9) | (PF(n) & 0xfdff));
 
-    if ((Player_BanishedCount & 0x200) || (GAME_VAR(uint32_t, 0xa56ab0) & 0x200)) {
+    if ((Player_BanishedCount & 0x200) || (Player1_BanishedCount & 0x200)) {
         w = GAME_VAR(uint16_t, ADDR(Duel_Phase));
         w |= 0xc0;
         GAME_VAR(uint16_t, ADDR(Duel_Phase)) = w;
@@ -64,7 +64,7 @@ GAME_FN(0x5bc050, CDECLCALL, uint32_t, Duel_CheckWin, (void)) {
     n = (~a) & 1;
     PF(n) = (uint16_t)(((r & 1) << 10) | (PF(n) & 0xfbff));
 
-    if ((Player_BanishedCount & 0x400) || (GAME_VAR(uint32_t, 0xa56ab0) & 0x400)) {
+    if ((Player_BanishedCount & 0x400) || (Player1_BanishedCount & 0x400)) {
         w = GAME_VAR(uint16_t, ADDR(Duel_Phase));
         w |= 0xc0;
         GAME_VAR(uint16_t, ADDR(Duel_Phase)) = w;
@@ -78,7 +78,7 @@ GAME_FN(0x5bc050, CDECLCALL, uint32_t, Duel_CheckWin, (void)) {
         goto end;
     }
 
-    if (Player_LifePoints != 0 && GAME_VAR(uint16_t, 0xa56aa8) != 0) {
+    if (Player_LifePoints != 0 && Player1_LifePoints != 0) {
         return 0;
     }
     w = GAME_VAR(uint16_t, ADDR(Duel_Phase));

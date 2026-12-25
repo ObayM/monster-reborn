@@ -164,11 +164,11 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (uint8_t *self, uint8
     if (CALL(Surface_Lock, self) != 0)
         return 1;
     if (src == 0) {
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, self);
         return 1;
     }
     if (CALL(Surface_Lock, src) != 0) {
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, self);
         return 1;
     }
 
@@ -183,126 +183,126 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (uint8_t *self, uint8
     case 3:
         switch (t) {
         case 3: kind = 1; break;
-        case 4: PX_(AT_Color_Convert_4c7600, 2); break;
-        case 5: PX_(AT_Color565ToBgr24_4c7640, 3); break;
-        case 6: PX_(AT_Color565ToRGB888_4c7680, 3); break;
-        case 7: PX_(AT_PackWord_4c76c0, 4); break;
-        case 8: PX_(AT_Color_Unpack16, 4); break;
-        case 10: PX_(0x4b1120, 4); break;
+        case 4: PX_(AT_Pixel555_From565, 2); break;
+        case 5: PX_(AT_Pixel24_Bgr565, 3); break;
+        case 6: PX_(AT_Pixel24_From565, 3); break;
+        case 7: PX_(AT_Pixel32_Bgr565, 4); break;
+        case 8: PX_(AT_Pixel32_From565, 4); break;
+        case 10: PX_(AT_Pixel16A_SetOpaque, 4); break;
         }
         break;
     case 4:
         switch (t) {
-        case 2: PX_(0x4b1140, 1); break;
-        case 3: PX_(AT_ConvertColor_4c7740, 2); break;
+        case 2: PX_(AT_Pixel8_From555, 1); break;
+        case 3: PX_(AT_Pixel565_From555, 2); break;
         case 4: kind = 1; break;
-        case 5: PX_(AT_RGB555ToRGB24_4c7780, 3); break;
-        case 6: EX_(0x4b4170, 1, 0); break;
-        case 7: EX_(0x4b4580, 1, 1); break;
-        case 8: EX_(0x4b49b0, 1, 1); break;
-        case 0xb: EX_(0x4b4de0, 1, 1); break;
+        case 5: PX_(AT_Pixel24_Bgr555, 3); break;
+        case 6: EX_(AT_Blit_0x4b4170, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4b4580, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4b49b0, 1, 1); break;
+        case 0xb: EX_(AT_Blit_0x4b4de0, 1, 1); break;
         }
         break;
     case 5:
         switch (t) {
-        case 3: EX_(0x4b50c0, 0, 1); break;
-        case 4: EX_(0x4b5500, 0, 1); break;
-        case 5: EX_(0x4b5930, 0, 0); break;
-        case 6: EX_(0x4b5c70, 0, 0); break;
-        case 7: EX_(0x4b5fe0, 0, 1); break;
-        case 8: EX_(0x4b63c0, 0, 1); break;
-        case 0xc: EX_(0x4b6790, 0, 1); break;
+        case 3: EX_(AT_Blit_0x4b50c0, 0, 1); break;
+        case 4: EX_(AT_Blit_0x4b5500, 0, 1); break;
+        case 5: EX_(AT_Blit_0x4b5930, 0, 0); break;
+        case 6: EX_(AT_Blit_0x4b5c70, 0, 0); break;
+        case 7: EX_(AT_Blit_0x4b5fe0, 0, 1); break;
+        case 8: EX_(AT_Blit_0x4b63c0, 0, 1); break;
+        case 0xc: EX_(AT_Blit_0x4b6790, 0, 1); break;
         }
         break;
     case 6:
         switch (t) {
-        case 3: EX_(0x4b6b70, 0, 1); break;
-        case 4: EX_(0x4b6fb0, 0, 1); break;
-        case 5: EX_(0x4b73e0, 0, 0); break;
-        case 6: EX_(0x4b7750, 0, 0); break;
-        case 7: EX_(0x4b7a90, 0, 1); break;
-        case 8: EX_(0x4b7e70, 0, 1); break;
-        case 0xc: EX_(0x4b8240, 0, 1); break;
-        case 0xd: EX_(0x4b8620, 0, 1); break;
+        case 3: EX_(AT_Blit_0x4b6b70, 0, 1); break;
+        case 4: EX_(AT_Blit_0x4b6fb0, 0, 1); break;
+        case 5: EX_(AT_Blit_0x4b73e0, 0, 0); break;
+        case 6: EX_(AT_Blit_0x4b7750, 0, 0); break;
+        case 7: EX_(AT_Blit_0x4b7a90, 0, 1); break;
+        case 8: EX_(AT_Blit_0x4b7e70, 0, 1); break;
+        case 0xc: EX_(AT_Blit_0x4b8240, 0, 1); break;
+        case 0xd: EX_(AT_Blit_0x4b8620, 0, 1); break;
         }
         break;
     case 7:
         switch (t) {
-        case 3: EX_(0x4bfd00, 1, 1); break;
-        case 4: EX_(0x4c0130, 1, 1); break;
-        case 5: EX_(0x4b89f0, 1, 0); break;
-        case 6: EX_(0x4b8d40, 1, 0); break;
-        case 7: EX_(0x4ba020, 1, 1); break;
-        case 8: EX_(0x4c0940, 1, 1); break;
-        case 0xc: EX_(0x4b9090, 1, 1); break;
+        case 3: EX_(AT_Blit_0x4bfd00, 1, 1); break;
+        case 4: EX_(AT_Blit_0x4c0130, 1, 1); break;
+        case 5: EX_(AT_Blit_0x4b89f0, 1, 0); break;
+        case 6: EX_(AT_Blit_0x4b8d40, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4ba020, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4c0940, 1, 1); break;
+        case 0xc: EX_(AT_Blit_0x4b9090, 1, 1); break;
         }
         break;
     case 8:
         switch (t) {
-        case 3: EX_(0x4b9470, 1, 1); break;
-        case 4: EX_(0x4b98a0, 1, 1); break;
-        case 5: EX_(0x4b9cd0, 1, 0); break;
-        case 6: EX_(0x4c11b0, 1, 0); break;
-        case 7: EX_(0x4c1500, 1, 1); break;
-        case 8: EX_(0x4ba020, 1, 1); break;
-        case 0xc: EX_(0x4ba2c0, 1, 1); break;
-        case 0xd: EX_(0x4ba6a0, 1, 1); break;
+        case 3: EX_(AT_Blit_0x4b9470, 1, 1); break;
+        case 4: EX_(AT_Blit_0x4b98a0, 1, 1); break;
+        case 5: EX_(AT_Blit_0x4b9cd0, 1, 0); break;
+        case 6: EX_(AT_Blit_0x4c11b0, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4c1500, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4ba020, 1, 1); break;
+        case 0xc: EX_(AT_Blit_0x4ba2c0, 1, 1); break;
+        case 0xd: EX_(AT_Blit_0x4ba6a0, 1, 1); break;
         }
         break;
     case 10:
         switch (t) {
-        case 3: EX_(0x4baa70, 1, 1); break;
-        case 4: EX_(0x4baed0, 1, 1); break;
-        case 5: EX_(0x4bb330, 1, 0); break;
-        case 6: EX_(0x4bb740, 1, 0); break;
-        case 7: EX_(0x4bbb50, 1, 1); break;
-        case 8: EX_(0x4bbf70, 1, 1); break;
-        case 10: EX_(0x4bf0d0, 1, 1); break;
-        case 0xb: EX_(0x4bc390, 1, 1); break;
-        case 0xc: EX_(0x4bc870, 1, 1); break;
-        case 0xd: EX_(0x4bcd00, 1, 1); break;
+        case 3: EX_(AT_Blit_0x4baa70, 1, 1); break;
+        case 4: EX_(AT_Blit_0x4baed0, 1, 1); break;
+        case 5: EX_(AT_Blit_0x4bb330, 1, 0); break;
+        case 6: EX_(AT_Blit_0x4bb740, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4bbb50, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4bbf70, 1, 1); break;
+        case 10: EX_(AT_Blit_0x4bf0d0, 1, 1); break;
+        case 0xb: EX_(AT_Blit_0x4bc390, 1, 1); break;
+        case 0xc: EX_(AT_Blit_0x4bc870, 1, 1); break;
+        case 0xd: EX_(AT_Blit_0x4bcd00, 1, 1); break;
         }
         break;
     case 0xb:
         switch (t) {
-        case 3: EX_(0x4bd1a0, 1, 1); break;
-        case 4: EX_(0x4bd600, 1, 1); break;
-        case 5: EX_(0x4bda60, 1, 0); break;
-        case 6: EX_(0x4bde70, 1, 0); break;
-        case 7: EX_(0x4be280, 1, 1); break;
-        case 8: EX_(0x4be6b0, 1, 1); break;
-        case 10: EX_(0x4beae0, 1, 1); break;
-        case 0xb: EX_(0x4bf0d0, 1, 1); break;
-        case 0xc: EX_(0x4bf3d0, 1, 1); break;
-        case 0xd: EX_(0x4bf860, 1, 1); break;
+        case 3: EX_(AT_Blit_0x4bd1a0, 1, 1); break;
+        case 4: EX_(AT_Blit_0x4bd600, 1, 1); break;
+        case 5: EX_(AT_Blit_0x4bda60, 1, 0); break;
+        case 6: EX_(AT_Blit_0x4bde70, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4be280, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4be6b0, 1, 1); break;
+        case 10: EX_(AT_Blit_0x4beae0, 1, 1); break;
+        case 0xb: EX_(AT_Blit_0x4bf0d0, 1, 1); break;
+        case 0xc: EX_(AT_Blit_0x4bf3d0, 1, 1); break;
+        case 0xd: EX_(AT_Blit_0x4bf860, 1, 1); break;
         }
         break;
     case 0xc:
         switch (t) {
-        case 3: EX_(0x4bfd00, 1, 1); break;
-        case 4: EX_(0x4c0130, 1, 1); break;
-        case 5: EX_(0x4b89f0, 1, 0); break;
-        case 6: EX_(0x4b8d40, 1, 0); break;
-        case 7: EX_(0x4c0560, 1, 1); break;
-        case 8: EX_(0x4c0940, 1, 1); break;
-        case 10: EX_(0x4c0d10, 1, 1); break;
-        case 0xb: EX_(0x4ad0e0, 1, 1); break;
-        case 0xc: EX_(0x4ba020, 1, 1); break;
-        case 0xd: EX_(0x4ad580, 1, 1); break;
+        case 3: EX_(AT_Blit_0x4bfd00, 1, 1); break;
+        case 4: EX_(AT_Blit_0x4c0130, 1, 1); break;
+        case 5: EX_(AT_Blit_0x4b89f0, 1, 0); break;
+        case 6: EX_(AT_Blit_0x4b8d40, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4c0560, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4c0940, 1, 1); break;
+        case 10: EX_(AT_Blit_0x4c0d10, 1, 1); break;
+        case 0xb: EX_(AT_Blit_0x4ad0e0, 1, 1); break;
+        case 0xc: EX_(AT_Blit_0x4ba020, 1, 1); break;
+        case 0xd: EX_(AT_Blit_0x4ad580, 1, 1); break;
         }
         break;
     case 0xd:
         switch (t) {
-        case 3: EX_(0x4b9470, 1, 1); break;
-        case 4: EX_(0x4b98a0, 1, 1); break;
-        case 5: EX_(0x4b9cd0, 1, 0); break;
-        case 6: EX_(0x4c11b0, 1, 0); break;
-        case 7: EX_(0x4c1500, 1, 1); break;
-        case 8: EX_(0x4c18e0, 1, 1); break;
-        case 10: EX_(0x4c1cb0, 1, 1); break;
-        case 0xb: EX_(0x4c2160, 1, 1); break;
-        case 0xc: EX_(0x4c2610, 1, 1); break;
-        case 0xd: EX_(0x4ba020, 1, 1); break;
+        case 3: EX_(AT_Blit_0x4b9470, 1, 1); break;
+        case 4: EX_(AT_Blit_0x4b98a0, 1, 1); break;
+        case 5: EX_(AT_Blit_0x4b9cd0, 1, 0); break;
+        case 6: EX_(AT_Blit_0x4c11b0, 1, 0); break;
+        case 7: EX_(AT_Blit_0x4c1500, 1, 1); break;
+        case 8: EX_(AT_Blit_0x4c18e0, 1, 1); break;
+        case 10: EX_(AT_Blit_0x4c1cb0, 1, 1); break;
+        case 0xb: EX_(AT_Blit_0x4c2160, 1, 1); break;
+        case 0xc: EX_(AT_Blit_0x4c2610, 1, 1); break;
+        case 0xd: EX_(AT_Blit_0x4ba020, 1, 1); break;
         }
         break;
     default:
@@ -314,14 +314,14 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (uint8_t *self, uint8
 #undef EX_
 
     if (kind == 0) {
-        CALL(sub_4ac2b0, src);
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, src);
+        CALL(Surface_Unlock, self);
         return 2;
     }
 
     if (kind == 5) {
-        CALL(sub_4ac2b0, src);
-        CALL(sub_4ac2b0, self);
+        CALL(Surface_Unlock, src);
+        CALL(Surface_Unlock, self);
     } else if (kind == 3) {
         CALL_CDECL(fn, a1, (uint32_t)(uintptr_t)(src + 0xc), a3, (uint32_t)(uintptr_t)(self + 0xc),
                            (uint32_t)(uintptr_t)self, (uint32_t)x, (uint32_t)y, srcRect, sizePtr, clipRect);
@@ -337,7 +337,7 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (uint8_t *self, uint8
         }
     }
 
-    CALL(sub_4ac2b0, src);
-    CALL(sub_4ac2b0, self);
+    CALL(Surface_Unlock, src);
+    CALL(Surface_Unlock, self);
     return 0;
 }

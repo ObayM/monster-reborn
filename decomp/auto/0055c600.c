@@ -9,7 +9,8 @@ struct Obj_55c600 {
 };
 _Static_assert(offsetof(Obj_55c600, state) == 0x14 && offsetof(Obj_55c600, value) == 0x18, "Obj_55c600");
 
-GAME_FN(0x55c600, THISCALL, uint32_t, Obj_SetState, (Obj_55c600 *self, uint32_t value)) {
+/* Asks to open a screen and keep this one alive underneath. */
+GAME_FN(0x55c600, THISCALL, uint32_t, SceneStack_Call, (Obj_55c600 *self, uint32_t value)) {
     self->state = 3;
     self->value = value;
     return value;

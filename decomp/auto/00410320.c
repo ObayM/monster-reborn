@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* destructor: tears down embedded shared-ref (at 0x70), its owned object, and a 4-element array at 0x04 */
-GAME_FN(0x410320, THISCALL, uint32_t, sub_410320, (uint8_t *self)) {
+GAME_FN(0x410320, THISCALL, uint32_t, Stage_Destruct, (uint8_t *self)) {
     uint8_t *esi;
     uint8_t *edi;
     uint8_t *next;
     uint8_t *prev;
 
-    FIELD(uint32_t, self, 0x00) = 0x5da688;
+    FIELD(uint32_t, self, 0x00) = ADDR(Transition_Vtable);
 
     esi = self + 0x70;
     FIELD(uint32_t, esi, 0x00) = STR(0x5da680, "`'A");
@@ -16,15 +16,15 @@ GAME_FN(0x410320, THISCALL, uint32_t, sub_410320, (uint8_t *self)) {
         if (next == esi) {
             edi = (uint8_t *)FIELD(uint32_t, esi, 0x04);
             if (edi != 0) {
-                while (CALL(sub_55c640, edi + 0x30) != 0) {
-                    CALL(Cursor_Advance, edi + 0x30);
+                while (CALL(SceneStack_GetSceneId, edi + 0x30) != 0) {
+                    CALL(Deque_PopFront, edi + 0x30);
                 }
                 FIELD(uint32_t, edi, 0x1c) = STR(0x5da678, "@'A");
-                CALL(SharedRef_Release_4123c0, edi + 0x1c);
-                FIELD(uint32_t, edi, 0x1c) = 0x5da448;
+                CALL(SharedRef_ReleaseScene, edi + 0x1c);
+                FIELD(uint32_t, edi, 0x1c) = ADDR(SharedRef_BaseVtable);
                 FIELD(uint32_t, edi, 0x04) = STR(0x5da670, " 'A");
-                CALL(SharedRef_Release_54db00, edi + 0x04);
-                FIELD(uint32_t, edi, 0x04) = 0x5da448;
+                CALL(SurfaceFactoryRef_Release, edi + 0x04);
+                FIELD(uint32_t, edi, 0x04) = ADDR(SharedRef_BaseVtable);
                 CALL(Mem_Free, edi);
             }
         } else {
@@ -37,7 +37,7 @@ GAME_FN(0x410320, THISCALL, uint32_t, sub_410320, (uint8_t *self)) {
     }
     FIELD(uint32_t, esi, 0x04) = 0;
 
-    FIELD(uint32_t, esi, 0x00) = 0x5da448;
-    CALL(sub_55c310, self + 0x48);
-    return CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x04), 0x10, 4, AT_SharedRef_Dtor_412260);
+    FIELD(uint32_t, esi, 0x00) = ADDR(SharedRef_BaseVtable);
+    CALL(Slide_Destruct, self + 0x48);
+    return CALL(Array_DestructEach, (uint32_t)(self + 0x04), 0x10, 4, AT_SharedRef_DestructLayer);
 }

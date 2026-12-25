@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* registers the callback at 0x4734a0 with the runtime routine at 0x5c387c */
-GAME_FN(0x473490, CDECLCALL, uint32_t, sub_473490, (void)) {
-    return CALL(sub_5c387c, 0x4734a0);
+/* registers the callback at QuestionWindow_DestructLayouts with the runtime routine at Exit_Register */
+GAME_FN(0x473490, CDECLCALL, uint32_t, QuestionWindow_RegisterLayoutsExit, (void)) {
+    return CALL(Exit_Register, AT_QuestionWindow_DestructLayouts);
 }

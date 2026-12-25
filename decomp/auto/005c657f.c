@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* searches the catch tables for an exception handler and invokes it when found */
-GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
+GAME_FN(0x5c657f, CDECLCALL, void, Exception_FindCatch,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4,
          uint32_t param_5, uint32_t param_6, uint32_t param_7, uint32_t param_8))
 {
@@ -24,7 +24,7 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
     index = (int32_t)FIELD(uint32_t, (void *)param_2, 0x08);
 
     if (index < -1 || index >= (int32_t)FIELD(uint32_t, (void *)param_5, 0x04)) {
-        CALL(inconsistency_5c6f1b);
+        CALL(Crt_Inconsistency);
     }
 
     if (FIELD(uint32_t, (void *)exrec, 0x00) != 0xe06d7363u) {
@@ -36,21 +36,21 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
         FIELD(uint32_t, (void *)exrec, 0x1c) == 0u) {
         uint32_t ptd;
 
-        ptd = CALL(getptd_5c6db3);
+        ptd = CALL(Crt_GetPtd);
         if (FIELD(uint32_t, (void *)ptd, 0x6c) == 0u) {
             return;
         }
 
-        ptd = CALL(getptd_5c6db3);
+        ptd = CALL(Crt_GetPtd);
         exrec = FIELD(uint32_t, (void *)ptd, 0x6c);
 
-        ptd = CALL(getptd_5c6db3);
+        ptd = CALL(Crt_GetPtd);
         param3_cur = FIELD(uint32_t, (void *)ptd, 0x70);
 
         flag = (flag & 0xffffff00u) | 1u;
 
         if (CALL(Memory_IsReadable, exrec, 1u) == 0u) {
-            CALL(inconsistency_5c6f1b);
+            CALL(Crt_Inconsistency);
         }
 
         if (FIELD(uint32_t, (void *)exrec, 0x00) != 0xe06d7363u) {
@@ -60,7 +60,7 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
         if (FIELD(uint32_t, (void *)exrec, 0x10) == 3u &&
             FIELD(uint32_t, (void *)exrec, 0x14) == 0x19930520u &&
             FIELD(uint32_t, (void *)exrec, 0x1c) == 0u) {
-            CALL(inconsistency_5c6f1b);
+            CALL(Crt_Inconsistency);
         }
     }
 
@@ -68,7 +68,7 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
     if (FIELD(uint32_t, (void *)exrec, 0x10) != 3u) goto label_6707;
     if (FIELD(uint32_t, (void *)exrec, 0x14) != 0x19930520u) goto label_6707;
 
-    rec = CALL(sub_5c34a5, param_5, param_7, (uint32_t)index, &local_4, &local_18);
+    rec = CALL(Exception_GetTryRange, param_5, param_7, (uint32_t)index, &local_4, &local_18);
 
     while (local_4 < local_18) {
         if ((int32_t)FIELD(uint32_t, (void *)rec, 0x00) <= index &&
@@ -84,9 +84,9 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
 
                 while (inner > 0) {
                     inner_val = FIELD(uint32_t, (void *)inner_ptr, 0x00);
-                    if (CALL(sub_5c67dc, handler, inner_val,
+                    if (CALL(Exception_TypeMatches, handler, inner_val,
                                    FIELD(uint32_t, (void *)exrec, 0x1c)) != 0u) {
-                        CALL(sub_5c68ed, exrec, param_2, param3_cur, param_4,
+                        CALL(Exception_CatchException, exrec, param_2, param3_cur, param_4,
                                    param_5, handler, inner_val, rec, param_7,
                                    param_8, flag);
                         goto next_record;
@@ -112,10 +112,10 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
 
 label_6707:
     if ((param_6 & 0xffu) != 0u) {
-        CALL(terminate_5c6eba);
+        CALL(Crt_Terminate);
         return;
     }
 
-    CALL(sub_5c6732, exrec, param_2, param3_cur, param_4, param_5,
+    CALL(Exception_FindCatchForOsError, exrec, param_2, param3_cur, param_4, param_5,
                (uint32_t)index, param_7, param_8);
 }

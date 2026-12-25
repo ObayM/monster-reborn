@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* destructor: drains queued segments, resets the block cursors, then tears down two embedded list members */
-GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
+GAME_FN(0x4118f0, THISCALL, void, SceneScript_Destruct, (uint32_t self)) {
     while (FIELD(uint32_t, self, 0x5c) != 0) {
         uint32_t old = FIELD(uint32_t, self, 0x3c);
         FIELD(uint32_t, self, 0x3c) = old + 0x14;
-        CALL(SharedRef_Detach, old);
+        CALL(SharedRef_DestructScene, old);
 
         uint32_t n = FIELD(uint32_t, self, 0x5c) - 1;
         FIELD(uint32_t, self, 0x5c) = n;
@@ -16,7 +16,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
 
             if (FIELD(uint32_t, self, 0x5c) == 0) {
                 uint32_t tmp[4];
-                CALL(Obj_ZeroInit, tmp);
+                CALL(Deque_ConstructIterator, tmp);
                 FIELD(uint32_t, self, 0x34) = tmp[0];
                 FIELD(uint32_t, self, 0x38) = tmp[1];
                 FIELD(uint32_t, self, 0x3c) = tmp[2];
@@ -29,7 +29,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
             } else {
                 uint32_t q = FIELD(uint32_t, self, 0x40);
                 uint32_t tmp[4];
-                CALL(Obj_4137c0_Init, tmp, FIELD(uint32_t, q, 0), q);
+                CALL(Deque_InitIterator, tmp, FIELD(uint32_t, q, 0), q);
                 FIELD(uint32_t, self, 0x34) = tmp[0];
                 FIELD(uint32_t, self, 0x38) = tmp[1];
                 FIELD(uint32_t, self, 0x3c) = tmp[2];
@@ -57,7 +57,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
         FIELD(uint32_t, self, 0x24) = 0;
     }
     FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0x005da448;
+    FIELD(uint32_t, self, 0x1c) = ADDR(SharedRef_BaseVtable);
 
     uint32_t c = FIELD(uint32_t, self, 0x0c);
     FIELD(uint32_t, self, 0x04) = STR(0x5da670, " 'A");
@@ -74,5 +74,5 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
         FIELD(uint32_t, self, 0x0c) = 0;
     }
     FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = 0x005da448;
+    FIELD(uint32_t, self, 0x04) = ADDR(SharedRef_BaseVtable);
 }

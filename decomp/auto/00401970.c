@@ -39,7 +39,7 @@ static int GuidEq4(const uint32_t *a, uint32_t baddr)
     return (a[0] == b[0]) && (a[1] == b[1]) && (a[2] == b[2]) && (a[3] == b[3]);
 }
 
-GAME_FN(0x401970, THISCALL, uint32_t, sub_401970, (uint8_t *self))
+GAME_FN(0x401970, THISCALL, uint32_t, Session_HostGame, (uint8_t *self))
 {
     volatile uint32_t iface = 0;
     int32_t hr;
@@ -71,7 +71,7 @@ GAME_FN(0x401970, THISCALL, uint32_t, sub_401970, (uint8_t *self))
         }
     }
 
-    CALL(sub_401d10, (uint32_t)buf, (uint32_t)(self + 0x48), (uint32_t)0x104);
+    CALL(String_AnsiToWideChecked, (uint32_t)buf, (uint32_t)(self + 0x48), (uint32_t)0x104);
 
     a.size = 0x18;
     a.flags = 1;

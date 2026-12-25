@@ -14,7 +14,7 @@ static void wr8_44a3d0(uint32_t p, uint32_t off, uint8_t v) {
 }
 
 /* transfers 8-byte blocks between a record list and the stream object, clearing the list on one path */
-GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list))
+GAME_FN(0x44a3d0, CDECLCALL, uint32_t, Stream_XferReplayEvents, (uint32_t self, uint32_t list))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t self_v = self;
@@ -31,7 +31,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
             cnt = (uint32_t)((int32_t)(rd32_44a3d0(list_v, 0x08) - begin) >> 4);
         }
         *(uint32_t *)(frame + 0x2c) = cnt;
-        CALL(Buffer_Read4_55d910, self_v, (uint32_t)(uintptr_t)(frame + 0x2c));
+        CALL(ByteBuffer_TransferInt, self_v, (uint32_t)(uintptr_t)(frame + 0x2c));
 
         {
             uint32_t cur = rd32_44a3d0(list_v, 0x04);
@@ -46,7 +46,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
                         uint32_t i;
                         for (i = 0; i < 8; i++) {
                             uint32_t ctx = rd32_44a3d0(self_v, 0x0c);
-                            CALL(CharVec_Insert, self_v + 4, ctx, data + i);
+                            CALL(Vector_InsertByte, self_v + 4, ctx, data + i);
                         }
                     } else {
                         uint32_t n = 0;
@@ -72,11 +72,11 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
         uint32_t end;
         int32_t k;
 
-        CALL(Buffer_Read4_55d910, self_v, (uint32_t)(uintptr_t)(frame + 0x10));
+        CALL(ByteBuffer_TransferInt, self_v, (uint32_t)(uintptr_t)(frame + 0x10));
 
         begin = rd32_44a3d0(list_v, 0x04);
         end = rd32_44a3d0(list_v, 0x08);
-        CALL(Array_DestroyRange, begin, end);
+        CALL(Vector_DestroyRefs, begin, end);
         wr32_44a3d0(list_v, 0x08, begin);
 
         if ((int32_t)*(uint32_t *)(frame + 0x10) <= 0) {
@@ -89,7 +89,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
                 uint32_t i;
                 for (i = 0; i < 8; i++) {
                     uint32_t ctx = rd32_44a3d0(self_v, 0x0c);
-                    CALL(CharVec_Insert, self_v + 4, ctx,
+                    CALL(Vector_InsertByte, self_v + 4, ctx,
                               (uint32_t)(uintptr_t)(frame + 0x14 + i));
                 }
             } else {

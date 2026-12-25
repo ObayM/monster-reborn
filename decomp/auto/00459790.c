@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x459790, THISCALL, uint32_t, sub_459790, (uint8_t *self, uint32_t flags)) {
-    CALL(sub_4597d0, self);
+GAME_FN(0x459790, THISCALL, uint32_t, TextLayout_Delete, (uint8_t *self, uint32_t flags)) {
+    CALL(TextLayout_Destruct, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

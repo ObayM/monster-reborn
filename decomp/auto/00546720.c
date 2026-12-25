@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* produces two size outputs from one of three sources (cached size, COM-style getters, or a thiscall interface) */
-GAME_FN(0x546720, THISCALL, uint32_t, GetSizeHimetric_546720, (uint8_t *self, uint32_t *out1, uint32_t *out2)) {
+GAME_FN(0x546720, THISCALL, uint32_t, Picture_GetSize, (uint8_t *self, uint32_t *out1, uint32_t *out2)) {
     uint32_t p = FIELD(uint32_t, self, 0x08);
     if (p != 0) {
         *out1 = FIELD(uint32_t, (void *)p, 0x04);

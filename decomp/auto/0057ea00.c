@@ -11,7 +11,7 @@ GAME_FN(0x57ea00, CDECLCALL, uint32_t, Place_IsInChain, (uint32_t param1, int32_
     count = (int32_t)(GAME_VAR(uint32_t, ADDR(Chain_Count)) & 0xffff);
     if (count > 0) {
         for (i = 0; i < count; i++) {
-            v = *(uint16_t *)(0xa55b42 + i * 0x14);
+            v = *(uint16_t *)(ADDR(Chain_LinkFrom) + i * 0x14);
             if (((uint32_t)(v & 1) == param1) &&
                 ((uint32_t)((v >> 1) & 0x1f) == (uint32_t)param2)) {
                 if (!flag || (v & 0x3000) == 0) {
@@ -24,7 +24,7 @@ GAME_FN(0x57ea00, CDECLCALL, uint32_t, Place_IsInChain, (uint32_t param1, int32_
     count = (int32_t)(GAME_VAR(uint32_t, ADDR(Waiting_Count)) & 0xffff);
     if (count > 0) {
         for (i = 0; i < count; i++) {
-            v = *(uint16_t *)(0xa558c2 + i * 0x14);
+            v = *(uint16_t *)(ADDR(Waiting_From) + i * 0x14);
             if (((uint32_t)(v & 1) == param1) &&
                 ((uint32_t)((v >> 1) & 0x1f) == (uint32_t)param2)) {
                 if (!flag || (v & 0x3000) == 0) {

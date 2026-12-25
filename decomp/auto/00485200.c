@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* destructor body: unregisters this object's key from the global tree at 0x5f3328, destroys the 16-byte elements of an embedded vector, frees its buffer and resets the vtable */
-GAME_FN(0x485200, THISCALL, uint32_t, sub_485200, (uint32_t *self)) {
+/* destructor body: unregisters this object's key from the global tree at ObjectList_Set, destroys the 16-byte elements of an embedded vector, frees its buffer and resets the vtable */
+GAME_FN(0x485200, THISCALL, uint32_t, BustUpScreen_Destruct, (uint32_t *self)) {
     struct {
         uint32_t key;    /* esp+0x10 */
         int32_t count;   /* esp+0x14 */
@@ -20,15 +20,15 @@ GAME_FN(0x485200, THISCALL, uint32_t, sub_485200, (uint32_t *self)) {
 
     f.self = (uint32_t)self;
     f.sub = (uint32_t)sub;
-    *sub = 0x5da604;
+    *sub = ADDR(ObjectList_Vtable);
     f.key = (uint32_t)sub;
-    pa = (uint32_t *)CALL(sub_413640, 0x5f3328, &f.it_a, (uint32_t)&f.key);
-    pb = (uint32_t *)CALL(sub_413620, 0x5f3328, &f.it_b, (uint32_t)&f.key);
+    pa = (uint32_t *)CALL(DwordMap_FindUpper, 0x5f3328, &f.it_a, (uint32_t)&f.key);
+    pb = (uint32_t *)CALL(DwordMap_FindLower, 0x5f3328, &f.it_b, (uint32_t)&f.key);
     last = *pa;
     first = *pb;
     f.count = 0;
-    CALL(Iter_CountDistance, first, last, &f.count, f.it_b);
-    CALL(Tree_EraseRange_412cd0, 0x5f3328, &f.it_c, first, last);
+    CALL(DwordMap_Distance, first, last, &f.count, f.it_b);
+    CALL(DwordMap_EraseRange, 0x5f3328, &f.it_c, first, last);
     if (sub == 0) {
         vec = 0;
     } else {
@@ -42,6 +42,6 @@ GAME_FN(0x485200, THISCALL, uint32_t, sub_485200, (uint32_t *self)) {
     vec[1] = 0;
     vec[2] = 0;
     vec[3] = 0;
-    *(uint32_t *)f.self = 0x5db258;
+    *(uint32_t *)f.self = ADDR(Screen_BaseVtable);
     return r;
 }

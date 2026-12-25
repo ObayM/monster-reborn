@@ -14,7 +14,7 @@ static void ReleaseRefStr_485d60(uint32_t p)
     }
 }
 
-GAME_FN(0x485d60, THISCALL, void, Obj_Shutdown, (uint8_t *self)) {
+GAME_FN(0x485d60, THISCALL, void, LanScreen_Destruct, (uint8_t *self)) {
     uint32_t p = *(uint32_t *)(self + 0xbfc);
     uint32_t end = *(uint32_t *)(self + 0xc00);
     while (p != end) {
@@ -27,14 +27,14 @@ GAME_FN(0x485d60, THISCALL, void, Obj_Shutdown, (uint8_t *self)) {
     *(uint32_t *)(self + 0xc00) = 0;
     *(uint32_t *)(self + 0xc04) = 0;
 
-    CALL(sub_547880, self + 0x9d8);
-    CALL(sub_4a6680, self + 0x7c4);
-    CALL(sub_566300, self + 0x1f8);
+    CALL(Pad_Destruct, self + 0x9d8);
+    CALL(DirectKeyboard_Destruct, self + 0x7c4);
+    CALL(KeyBindings_Destruct, self + 0x1f8);
     *(uint32_t *)(self + 0x11c) = 0x5da90c;
-    CALL(StrPair_Destroy, self + 0x19c);
-    CALL(sub_4a9db0, self + 0x11c);
-    CALL(Buffer_Free_45b9f0, self + 0x10c);
-    CALL(RefString_Release, self + 0xf4, 1);
+    CALL(Font_Destruct, self + 0x19c);
+    CALL(Surface_Destruct, self + 0x11c);
+    CALL(Vector_Free, self + 0x10c);
+    CALL(String_Tidy, self + 0xf4, 1);
 
     ReleaseRefStr_485d60(*(uint32_t *)(self + 0xc0));
     *(uint32_t *)(self + 0xc0) = 0;
@@ -46,11 +46,11 @@ GAME_FN(0x485d60, THISCALL, void, Obj_Shutdown, (uint8_t *self)) {
     *(uint32_t *)(self + 0xb0) = 0;
     *(uint32_t *)(self + 0xb4) = 0;
 
-    CALL(RefString_Release, self + 0x8c, 1);
-    *(uint32_t *)(self + 0x10) = 0x5da4b0;
+    CALL(String_Tidy, self + 0x8c, 1);
+    *(uint32_t *)(self + 0x10) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10, 0x7fffffff);
-    CALL(Vec_ClearOwned, self + 0x6c);
+    CALL(OwnVec_DeleteAll, self + 0x6c);
     CALL(OwnVec_Clear, self + 0x6c);
-    CALL(sub_549630, self + 0x10);
-    *(uint32_t *)self = 0x5db258;
+    CALL(AssetList_Destruct, self + 0x10);
+    *(uint32_t *)self = ADDR(Screen_BaseVtable);
 }

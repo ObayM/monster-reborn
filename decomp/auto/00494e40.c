@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Copies a list node into self, passes a temporary node by value to a virtual handler, then cleans up. */
-GAME_FN(0x494e40, THISCALL, void, sub_494e40, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
+GAME_FN(0x494e40, THISCALL, void, MusicPlayer_SetFactory, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
     uint32_t byval[4];
     uint8_t *frame = (uint8_t *)guest_frame();
     volatile uint32_t *param = (volatile uint32_t *)(frame + 0x20);
@@ -24,7 +24,7 @@ GAME_FN(0x494e40, THISCALL, void, sub_494e40, (uint8_t *self, uint32_t arg1, uin
     }
 
     *(volatile uint32_t *)(frame + 0xc) = (uint32_t)tmp;
-    tmp[0] = 0x5dbe40;
+    tmp[0] = ADDR(SharedRef_AudioFactoryVtable);
     if (*(uint32_t *)(node + 8) != 0) {
         uint32_t p;
         tmp[2] = (uint32_t)node;
@@ -39,13 +39,13 @@ GAME_FN(0x494e40, THISCALL, void, sub_494e40, (uint8_t *self, uint32_t arg1, uin
     tmp[1] = *(uint32_t *)(node + 4);
 
     {
-        uint32_t obj = CALL(sub_477c20, self + 4);
+        uint32_t obj = CALL(SharedRef_GetObject, self + 4);
         uint32_t ovt = *(uint32_t *)obj;
         CALL_THIS(*(uint32_t *)(ovt + 0x34), (uint8_t *)obj,
                   (uint32_t)tmp[0], (uint32_t)tmp[1], (uint32_t)tmp[2], (uint32_t)tmp[3]);
     }
 
-    param[0] = 0x5dbe40;
+    param[0] = ADDR(SharedRef_AudioFactoryVtable);
     {
         uint32_t x = param[2];
         if (x != 0) {

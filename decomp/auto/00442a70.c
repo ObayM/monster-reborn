@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* selects a matching region and advances the object's state and event handling */
-GAME_FN(0x442a70, THISCALL, void, sub_442a70, (uint8_t *self, uint8_t *arg2)) {
+GAME_FN(0x442a70, THISCALL, void, AttributeDialog_HandleInput, (uint8_t *self, uint8_t *arg2)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t old_value, vtbl, fn, ret, idx, obj, addr, elem;
     uint32_t mask, bit, flags, counter, target, global_ctx;
@@ -53,7 +53,7 @@ GAME_FN(0x442a70, THISCALL, void, sub_442a70, (uint8_t *self, uint8_t *arg2)) {
 
     i = 0;
     for (;;) {
-        addr = CALL(sub_442a10, self, frame + 0x0c, (uint32_t)i);
+        addr = CALL(AttributeDialog_GetSlotPos, self, frame + 0x0c, (uint32_t)i);
 
         px = *(int32_t *)(frame + 0x18);
         rx = *(int32_t *)(uintptr_t)addr;

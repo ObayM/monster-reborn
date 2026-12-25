@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* creates the handler object for the type at +0x20c, replaces the old one at +0x214, then calls its vtable[0x20] */
-GAME_FN(0x547a20, THISCALL, int32_t, sub_547a20, (uint8_t *self)) {
+/* Devices 0 to 2 are winmm joysticks, 3 to 18 DirectInput, 19 none. */
+GAME_FN(0x547a20, THISCALL, int32_t, Pad_CreateDevice, (uint8_t *self)) {
     int32_t type = FIELD(int32_t, self, 0x20c);
     uint32_t obj;
     uint32_t mem;
@@ -16,14 +16,14 @@ GAME_FN(0x547a20, THISCALL, int32_t, sub_547a20, (uint8_t *self)) {
     if (type >= 0 && type <= 2) {
         mem = CALL(Mem_Alloc, 0x228);
         if (mem != 0) {
-            obj = CALL(sub_547bf0, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
+            obj = CALL(Joystick_Construct, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
         } else {
             obj = 0;
         }
     } else if (type >= 3 && type <= 0x12) {
         mem = CALL(Mem_Alloc, 0x4a4);
         if (mem != 0) {
-            obj = CALL(Obj_Ctor, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
+            obj = CALL(DirectPad_Construct, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
         } else {
             obj = 0;
         }

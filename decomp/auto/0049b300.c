@@ -18,14 +18,14 @@ static uint32_t BlendPixel_49b300(uint32_t src, uint32_t dst)
 }
 
 /* blends a clipped source surface into the destination with stepped sampling */
-GAME_FN(0x49b300, THISCALL, uint32_t, BlitBlend_49b300,
+GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
         (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
     uint32_t src_desc_bits = FIELD(uint32_t, arg1, 8);
     uint8_t *src_desc = (uint8_t *)(uintptr_t)src_desc_bits;
 
-    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

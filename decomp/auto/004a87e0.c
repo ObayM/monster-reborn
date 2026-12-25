@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor: run the destructor, then free the object if the delete flag is set */
-GAME_FN(0x4a87e0, THISCALL, uint32_t, dtor_4a87e0, (uint8_t *self, uint32_t flags)) {
-    CALL(sub_4a8800, self);
+GAME_FN(0x4a87e0, THISCALL, uint32_t, Display_Delete, (uint8_t *self, uint32_t flags)) {
+    CALL(Display_Destruct, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

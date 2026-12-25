@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* one-time init guard: sets bit 0 of a flag, then registers a callback with 0x5c387c */
-GAME_FN(0x5448e0, CDECLCALL, uint32_t, Init_RegisterCallback_5448e0, (void)) {
+/* one-time init guard: sets bit 0 of a flag, then registers a callback with Exit_Register */
+GAME_FN(0x5448e0, CDECLCALL, uint32_t, Font_StaticInit1, (void)) {
     uint8_t cl = StaticInit_Guard;
     if ((cl & 1) == 0) {
         StaticInit_Guard = cl | 1;
     }
-    return CALL(sub_5c387c, 0x4481f0);
+    return CALL(Exit_Register, AT_Static_DoNothing);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets a mode/index field; when it changes, resets related state and notifies */
-GAME_FN(0x449740, THISCALL, void, sub_449740, (uint32_t self, uint32_t value)) {
+GAME_FN(0x449740, THISCALL, void, FieldView_SetTerrain, (uint32_t self, uint32_t value)) {
     if (FIELD(uint32_t, self, 0x1c) != value) {
         FIELD(uint32_t, self, 0x1c) = value;
         FIELD(uint32_t, self, 0x10) = 0;

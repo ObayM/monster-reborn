@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* expands an RGB565 word into left-aligned 5/6/5-bit bytes at self[0..2] */
-GAME_FN(0x4c7680, THISCALL, void, Color565ToRGB888_4c7680, (uint8_t *self, const uint16_t *src)) {
+GAME_FN(0x4c7680, THISCALL, void, Pixel24_From565, (uint8_t *self, const uint16_t *src)) {
     uint8_t lo = *(const uint8_t *)src;
     uint16_t v = *(const uint16_t *)src;
     uint8_t blue = (uint8_t)(lo << 3);

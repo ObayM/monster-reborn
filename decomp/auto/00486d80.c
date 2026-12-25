@@ -7,34 +7,34 @@ static void Call45c140(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, uint32_
 }
 
 /* constructs an effect object, initialising its sub-objects and random offsets */
-GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_t *param1, uint32_t param2)) {
+GAME_FN(0x486d80, THISCALL, uint32_t, TributeMark_Construct, (uint8_t *self, uint16_t *param1, uint32_t param2)) {
     uint32_t str1[4];
     uint32_t str2[4];
     uint32_t block[4];
     uint32_t alloc2_buf;
     uint8_t *edi;
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
 
-    FIELD(uint32_t, self, 0x00) = 0x5dbd3c;
+    FIELD(uint32_t, self, 0x00) = ADDR(PlaceMark_BaseVtable);
     FIELD(uint8_t, self, 0x10) = (uint8_t)param2;
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint32_t, self, 0x18) = 0;
 
     edi = self + 0x28;
 
-    CALL(sub_417f80, edi);
-    CALL(sub_44c710, edi + 0x5c);
+    CALL(ImageList_ConstructBase, edi);
+    CALL(Vector_Construct, edi + 0x5c);
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da4b0;
+    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, edi, 0x6c) = 0;
     FIELD(uint32_t, edi, 0x78) = 0;
     FIELD(uint32_t, edi, 0x74) = 0;
     FIELD(uint32_t, edi, 0x70) = 0;
 
-    CALL(sub_486050, edi + 0x7c, (uint8_t *)&param2);
+    CALL(Vector_ConstructWithAlloc, edi + 0x7c, (uint8_t *)&param2);
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da45c;
+    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
     FIELD(uint32_t, self, 0x00) = STR(0x5dbd24, "PoH");
     FIELD(uint32_t, self, 0x0c) = 0x110;
 
@@ -59,7 +59,7 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
 
         s2 = CALL(String_Construct, (uint8_t *)str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (uint8_t *)&alloc2_buf);
 
-        CALL(StrCopyAppend_40eed0, (uint8_t *)block, s2, s1);
+        CALL(String_Concat, (uint8_t *)block, s2, s1);
 
         {
             uint32_t vtbl = FIELD(uint32_t, edi, 0x00);
@@ -68,14 +68,14 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
         }
     }
 
-    CALL(RefString_Release, (uint8_t *)str2, 1);
-    CALL(RefString_Release, (uint8_t *)str1, 1);
+    CALL(String_Tidy, (uint8_t *)str2, 1);
+    CALL(String_Tidy, (uint8_t *)str1, 1);
 
     {
         int32_t counter = 0;
         uint32_t offset = 0xb4;
         do {
-            uint32_t r = CALL(MT_Next, (uint32_t *)0x5f25e8);
+            uint32_t r = CALL(Random_Next, (uint32_t *)0x5f25e8);
             uint32_t scale = (r & 0x1f) + 0x10;
             int32_t tmp = counter;
             int32_t sign = tmp >> 31;
@@ -91,13 +91,13 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
             idx1 = (uint32_t)idx_base & 0x1ff;
             idx2 = (uint32_t)(idx_base - 0x80) & 0x1ff;
 
-            t1 = GAME_VAR(int32_t, 0xa52ee8 + idx1 * 4);
+            t1 = GAME_VAR(int32_t, ADDR(Math_Cosines) + idx1 * 4);
             prod1 = (uint32_t)t1 * scale;
             shift1 = (int32_t)prod1 >> 16;
             base1 = FIELD(uint32_t, self, 0x1c);
             FIELD(uint32_t, self, offset) = (uint32_t)shift1 + base1;
 
-            t2 = GAME_VAR(int32_t, 0xa52ee8 + idx2 * 4);
+            t2 = GAME_VAR(int32_t, ADDR(Math_Cosines) + idx2 * 4);
             prod2 = (uint32_t)t2 * scale;
             shift2 = (int32_t)prod2 >> 16;
             base2 = FIELD(uint32_t, self, 0x20);

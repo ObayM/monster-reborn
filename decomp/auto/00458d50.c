@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* initializes a global interface object once, then forwards to a virtual method on the argument */
-GAME_FN(0x458d50, STDCALL, uint32_t, sub_458d50, (uint8_t *param)) {
-    uint8_t *base = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2fb8);
+GAME_FN(0x458d50, STDCALL, uint32_t, SceneFade_Draw, (uint8_t *param)) {
+    uint8_t *base = (uint8_t *)(uintptr_t)Game_Instance;
     uint8_t *edi = base + 0x38c;
 
     if (FIELD(uint32_t, edi, 0x28) == 0) {
-        uint32_t obj = CALL(sub_54d760);
+        uint32_t obj = CALL(Surface_MakeNew);
         uint8_t *esi = edi + 0x24;
         CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 4), esi);
         if (obj != 0) {

@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* scalar/vector deleting destructor for a ref-counted string-like object */
-GAME_FN(0x549eb0, THISCALL, uint32_t, sub_549eb0, (uint32_t self, uint32_t flags)) {
+/* Vector deleting destructor of strings. */
+GAME_FN(0x549eb0, THISCALL, uint32_t, String_DeleteArray, (uint32_t self, uint32_t flags)) {
     uint32_t f = flags & 0xff;
     if (f & 2) {
         uint32_t base = self - 4;
-        CALL(VectorDtorIterator_5c3c2d, self, 0x10, FIELD(uint32_t, self, -4), AT_RefStr_Release);
+        CALL(Array_DestructEach, self, 0x10, FIELD(uint32_t, self, -4), AT_RefString_Tidy);
         if (f & 1) {
             CALL(Mem_Free, base);
         }

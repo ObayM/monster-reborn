@@ -8,7 +8,7 @@ GAME_FN(0x4796e0, THISCALL, uint32_t, String_CompareSub, (uint8_t *self, uint32_
     uint32_t cnt, rem, res;
 
     if (size < pos) {
-        CALL(Xran_5c1d02);
+        CALL(String_ThrowOutOfRange);
     }
     rem = FIELD(uint32_t, self, 8) - pos;
     if (rem < n) {

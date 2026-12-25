@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* Converts each wide string in the NULL-terminated pointer list at *0xa539b8 to multibyte and
+/* Converts each wide string in the NULL-terminated pointer list at *Env_WideTable to multibyte and
    passes it to Env_Set; returns 0 when the list ends, -1 on any failure. */
-GAME_FN(0x5cf3ec, CDECLCALL, uint32_t, ConvWideListToMb_5cf3ec, (void)) {
-    uint32_t *pList = (uint32_t *)GAME_VAR(uint32_t, 0xa539b8);
+GAME_FN(0x5cf3ec, CDECLCALL, uint32_t, Env_ConvertWideListToMb, (void)) {
+    uint32_t *pList = (uint32_t *)Env_WideTable;
     uint32_t wstr = pList[0];
     if (wstr == 0) {
         return 0;
@@ -13,7 +13,7 @@ GAME_FN(0x5cf3ec, CDECLCALL, uint32_t, ConvWideListToMb_5cf3ec, (void)) {
         if (n == 0) {
             return 0xffffffffu;
         }
-        uint32_t buf = CALL(malloc_5c5b32, n);
+        uint32_t buf = CALL(Crt_Malloc, n);
         if (buf == 0) {
             return 0xffffffffu;
         }

@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* initializes session/connection state, resolves a path, and sets timer fields */
-GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
+GAME_FN(0x420310, THISCALL, uint32_t, LanScreen_Open, (uint8_t *self))
 {
     uint32_t p = FIELD(uint32_t, self, 0xc);
-    CALL(sub_5664f0, (void *)(p + 0x410));
+    CALL(KeyBindings_IgnoreUntilUpdate, (void *)(p + 0x410));
 
     uint32_t vt1 = FIELD(uint32_t, (void *)(p + 0x248), 0);
     uint32_t fn1 = FIELD(uint32_t, (void *)vt1, 0x18);
@@ -19,14 +19,14 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
     uint32_t resA = CALL(String_Construct, A_obj, (const char *)STR(0x5eb984, "lan_duel/connect.txt"), &alloc1);
     uint32_t resB = CALL(String_Construct, B_obj, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
-    CALL(StrCopyAppend_40eed0, temp, resB, resA);
+    CALL(String_Concat, temp, resB, resA);
 
     uint32_t vt2 = FIELD(uint32_t, self, 0x10);
     uint32_t fn2 = FIELD(uint32_t, (void *)vt2, 0);
     CALL_THIS(fn2, self + 0x10, temp[0], temp[1], temp[2], temp[3]);
 
-    CALL(RefString_Release, B_obj, 1);
-    CALL(RefString_Release, A_obj, 1);
+    CALL(String_Tidy, B_obj, 1);
+    CALL(String_Tidy, A_obj, 1);
 
     FIELD(uint32_t, self, 0x9c) = 0;
     FIELD(uint32_t, self, 0xa0) = 0;
@@ -42,26 +42,26 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
         FIELD(int32_t, self, 0xcc) = neg % 1000;
     }
 
-    CALL(Client_InitIdentity, self);
+    CALL(LanScreen_LoadSettings, self);
 
-    if (CALL(sub_4834c0) != 0) {
+    if (CALL(Save_IsReadOnly) != 0) {
         const char *path = (const char *)ADDR(String_Empty);
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3248);
+        uint32_t g = DeckStore_Instance;
         uint32_t p2 = FIELD(uint32_t, (void *)g, 0x7c);
         if (p2 != 0) path = (const char *)p2;
 
         uint32_t C_obj[4] = {0, 0, 0, 0};
         ((uint8_t *)C_obj)[0] = alloc2;
-        CALL(RefString_Release, C_obj, 0);
+        CALL(String_Tidy, C_obj, 0);
 
         uint32_t len = 0;
         while (path[len] != '\0') len++;
 
-        uint32_t reserved = CALL(StrBuf_Reserve, C_obj, len, 1);
+        uint32_t reserved = CALL(String_Reserve, C_obj, len, 1);
         if ((reserved & 0xffu) != 0) {
             uint8_t *dst = (uint8_t *)FIELD(uint32_t, C_obj, 4);
             for (uint32_t i = 0; i < len; i++) dst[i] = (uint8_t)path[i];
-            CALL(sub_402960, C_obj, len);
+            CALL(String_SetLength, C_obj, len);
         }
 
         uint32_t dat1 = String_NoPosition;
@@ -73,9 +73,9 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
             uint32_t subres = CALL(String_Substr, C_obj, D_obj, idx + 1, dat2);
             uint32_t dat3 = String_NoPosition;
             CALL(String_AssignSub, self + 0xa8, subres, 0, dat3);
-            CALL(RefString_Release, D_obj, 1);
+            CALL(String_Tidy, D_obj, 1);
         }
-        CALL(RefString_Release, C_obj, 1);
+        CALL(String_Tidy, C_obj, 1);
     }
 
     {
@@ -94,6 +94,6 @@ GAME_FN(0x420310, THISCALL, uint32_t, sub_420310, (uint8_t *self))
     }
     FIELD(uint32_t, self, 0xec) = 0xff;
 
-    CALL(sub_44e420, self + 0xdc, self + 0xa8);
+    CALL(TextInput_SetText, self + 0xdc, self + 0xa8);
     return CALL(Sound_Play, 0x20000003, 0xf);
 }

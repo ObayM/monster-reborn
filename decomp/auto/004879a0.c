@@ -20,8 +20,8 @@ struct ListOwner {
 };
 _Static_assert(offsetof(ListOwner, vec) == 4 && offsetof(ListOwner, pos) == 0xc, "ListOwner");
 
-GAME_FN(0x4879a0, THISCALL, void, ItemList_Add, (ListOwner *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    if (CALL(FindTaggedMatch_487930, self, param_2, param_3, param_4) != 0)
+GAME_FN(0x4879a0, THISCALL, void, PlaceMarks_AddTribute, (ListOwner *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+    if (CALL(PlaceMarks_Find, self, param_2, param_3, param_4) != 0)
         return;
 
     uint32_t u = param_3 + param_4;
@@ -39,11 +39,11 @@ GAME_FN(0x4879a0, THISCALL, void, ItemList_Add, (ListOwner *self, uint32_t param
     uint32_t alloc = CALL(Mem_Alloc, 0xf4);
     uint32_t obj = 0;
     if (alloc != 0)
-        obj = CALL(EffectCtor_486d80, alloc, &p4, 0);
+        obj = CALL(TributeMark_Construct, alloc, &p4, 0);
 
     VSRef S;
     S.obj = NULL;
-    S.vtbl = 0x5da438;
+    S.vtbl = ADDR(SharedRef_EffectVtable);
     S.prev = NULL;
     S.next = NULL;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &S);
@@ -52,8 +52,8 @@ GAME_FN(0x4879a0, THISCALL, void, ItemList_Add, (ListOwner *self, uint32_t param
         S.prev = &S;
         S.next = &S;
     }
-    CALL(Vector_InsertN_40c570, &self->vec, self->pos, 1, &S);
-    S.vtbl = 0x5da438;
+    CALL(Vector_InsertEffectRefs, &self->vec, self->pos, 1, &S);
+    S.vtbl = ADDR(SharedRef_EffectVtable);
     if (S.next != NULL) {
         if (S.next == &S) {
             if (S.obj != NULL) {

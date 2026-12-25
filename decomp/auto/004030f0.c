@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* picks a message id based on a flag and a card id, then forwards it to sub_402e00 */
-GAME_FN(0x4030f0, CDECLCALL, void, sub_4030f0, (uint32_t param_1, uint32_t param_2))
+/* picks a message id based on a flag and a card id, then forwards it to BustUp_Play */
+GAME_FN(0x4030f0, CDECLCALL, void, BustUp_OnCardPlayed, (uint32_t param_1, uint32_t param_2))
 {
     uint32_t edi = 0;
     uint32_t esi = 0;
@@ -42,12 +42,12 @@ GAME_FN(0x4030f0, CDECLCALL, void, sub_4030f0, (uint32_t param_1, uint32_t param
         if (kind == 0x15) {
             uint32_t r;
             edi = 4;
-            r = CALL(MT_Next, (uint32_t *)0x5f25e8);
+            r = CALL(Random_Next, (uint32_t *)0x5f25e8);
             esi = (r & 1) + 0x10000052;
         } else if (kind == 0x16) {
-            CALL(sub_402e00, 4, 0x10000057);
+            CALL(BustUp_Play, 4, 0x10000057);
             return;
         }
     }
-    CALL(sub_402e00, edi, esi);
+    CALL(BustUp_Play, edi, esi);
 }

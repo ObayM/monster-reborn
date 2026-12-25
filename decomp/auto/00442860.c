@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down embedded subobjects, releases shared references, and resets vtables */
-GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
+GAME_FN(0x442860, THISCALL, uint32_t, AttributeDialog_Destruct, (uint8_t *self)) {
     uint32_t eax;
     uint32_t ecx;
     uint8_t *esi;
@@ -13,7 +13,7 @@ GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
     uint8_t *ref;
     uint8_t al;
 
-    FIELD(uint32_t, self, 0x178) = 0x5da9f0;
+    FIELD(uint32_t, self, 0x178) = ADDR(SharedRef_TextLayoutVtable);
     eax = FIELD(uint32_t, self, 0x180);
     if (eax != 0) {
         if (eax == (uint32_t)(uintptr_t)(self + 0x178)) {
@@ -34,10 +34,10 @@ GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x180) = 0;
     }
     FIELD(uint32_t, self, 0x17c) = 0;
-    FIELD(uint32_t, self, 0x178) = 0x5da448;
+    FIELD(uint32_t, self, 0x178) = ADDR(SharedRef_BaseVtable);
 
     esi = self + 0xe8;
-    FIELD(uint32_t, self, 0x174) = 0x5da8dc;
+    FIELD(uint32_t, self, 0x174) = ADDR(TextLayoutRef_BaseVtable);
     eax = FIELD(uint32_t, self, 0x168);
     if (eax != 0) {
         ref = (uint8_t *)(uintptr_t)(eax - 1);
@@ -52,25 +52,25 @@ GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x16c) = 0;
     FIELD(uint32_t, self, 0x170) = 0;
 
-    FIELD(uint32_t, self, 0xe8) = 0x5da4b0;
+    FIELD(uint32_t, self, 0xe8) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)esi, 0x7fffffff);
 
-    CALL(Vec_ClearOwned, (void *)(self + 0x144));
+    CALL(OwnVec_DeleteAll, (void *)(self + 0x144));
     CALL(OwnVec_Clear, (void *)(self + 0x144));
-    CALL(sub_549630, (void *)esi);
+    CALL(AssetList_Destruct, (void *)esi);
 
-    CALL(RefString_Release, (void *)(self + 0xd8), 1);
-    FIELD(uint32_t, self, 0x5c) = 0x5da4b0;
-    CALL(sub_40ee40, (void *)(self + 0x5c));
+    CALL(String_Tidy, (void *)(self + 0xd8), 1);
+    FIELD(uint32_t, self, 0x5c) = ADDR(ImageList_Vtable);
+    CALL(ImageList_FreeAll, (void *)(self + 0x5c));
     CALL(OwnVec_Clear, (void *)(self + 0xb8));
-    CALL(sub_549630, (void *)(self + 0x5c));
+    CALL(AssetList_Destruct, (void *)(self + 0x5c));
 
-    FIELD(uint32_t, self, 0x4c) = 0x5da9f0;
+    FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, (void *)(self + 0x4c));
-    FIELD(uint32_t, self, 0x4c) = 0x5da448;
-    FIELD(uint32_t, self, 0x48) = 0x5da8dc;
-    CALL(RefString_Release, (void *)(self + 0x34), 1);
+    FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x48) = ADDR(TextLayoutRef_BaseVtable);
+    CALL(String_Tidy, (void *)(self + 0x34), 1);
 
-    FIELD(uint32_t, self, 0x0) = 0x5dac44;
-    return CALL(sub_45cfe0, self);
+    FIELD(uint32_t, self, 0x0) = ADDR(Popup_Vtable);
+    return CALL(ScreenObject_Destruct, self);
 }

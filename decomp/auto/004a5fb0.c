@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* constructor: sets vtable, then either clears field 4 or initializes via 0x4a6020 depending on Com_InitThread */
+/* constructor: sets vtable, then either clears field 4 or initializes via DirectDraw_Create depending on Com_InitThread */
 typedef struct Obj_4a5fb0 Obj_4a5fb0;
 struct Obj_4a5fb0 {
     void **vtbl;    /* 0x00 */
@@ -8,12 +8,12 @@ struct Obj_4a5fb0 {
 };
 _Static_assert(offsetof(Obj_4a5fb0, field4) == 4, "Obj_4a5fb0");
 
-GAME_FN(0x4a5fb0, THISCALL, Obj_4a5fb0 *, sub_4a5fb0, (Obj_4a5fb0 *self, uint32_t arg)) {
-    self->vtbl = (void **)0x5dc69c;
+GAME_FN(0x4a5fb0, THISCALL, Obj_4a5fb0 *, DirectDraw_Construct, (Obj_4a5fb0 *self, uint32_t arg)) {
+    self->vtbl = (void **)ADDR(DirectDraw_Vtable);
     if (CALL(Com_InitThread) != 0) {
         self->field4 = 0;
         return self;
     }
-    CALL(sub_4a6020, self, arg);
+    CALL(DirectDraw_Create, self, arg);
     return self;
 }

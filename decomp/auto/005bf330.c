@@ -31,7 +31,7 @@ GAME_FN(0x5bf330, THISCALL, int32_t, Pointer_FindNearest,
         count = 1;
         break;
     case 11: {
-        uint32_t track = (uint32_t)arg4 * 0x460u + GAME_VAR(uint32_t, 0x5f300c);
+        uint32_t track = (uint32_t)arg4 * 0x460u + Duel_CardViews;
         uint32_t begin = FIELD(uint32_t, (void *)track, 4);
 
         if (begin == 0) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a "Mege/y/" + name string, then sets up the UI object's slots and rect fields */
-GAME_FN(0x473000, THISCALL, void, sub_473000, (uint8_t *self, uint32_t a1, char *name, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x473000, THISCALL, void, ListScrollBar_Load, (uint8_t *self, uint32_t a1, char *name, uint32_t a3, uint32_t a4)) {
     uint32_t L[16]; /* mirrors the original stack area S+0x10 .. S+0x4f */
     uint32_t cat[4];
     uint8_t *esi = self + 0x64;
@@ -12,13 +12,13 @@ GAME_FN(0x473000, THISCALL, void, sub_473000, (uint8_t *self, uint32_t a1, char 
 
     r1 = CALL(String_Construct, s1, sel, (uint32_t)(uintptr_t)((uint8_t *)L + 2));
     r2 = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)((uint8_t *)L + 3));
-    CALL(StrCopyAppend_40eed0, cat, r2, r1);
+    CALL(String_Concat, cat, r2, r1);
 
     vt = FIELD(uint32_t, esi, 0);
     CALL_THIS(FIELD(uint32_t, vt, 0), esi, cat[0], cat[1], cat[2], cat[3]);
 
-    CALL(RefString_Release, s2, 1);
-    CALL(RefString_Release, s1, 1);
+    CALL(String_Tidy, s2, 1);
+    CALL(String_Tidy, s1, 1);
 
     {
         uint8_t *o = (uint8_t *)(uintptr_t)FIELD(uint32_t, esi, 0x50);

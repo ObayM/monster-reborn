@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* forwards the incoming ECX value and stack argument to 0x401710 and returns 0 */
-GAME_FN(0x401330, THISCALL, uint32_t, sub_401330, (uint32_t this_, uint32_t obj)) {
-    CALL(sub_401710, this_, obj);
+/* forwards the incoming ECX value and stack argument to Session_CancelSearch and returns 0 */
+GAME_FN(0x401330, THISCALL, uint32_t, Session_Close, (uint32_t this_, uint32_t obj)) {
+    CALL(Session_CancelSearch, this_, obj);
     return 0;
 }

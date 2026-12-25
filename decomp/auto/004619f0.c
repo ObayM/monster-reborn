@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates objects for an index and returns whether two computed intervals overlap (low byte is the boolean result) */
-GAME_FN(0x4619f0, THISCALL, uint32_t, sub_4619f0, (uint8_t *self)) {
+GAME_FN(0x4619f0, THISCALL, uint32_t, Panel_HitTest, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     uint8_t *obj60 = *(uint8_t **)(self + 0x60);
@@ -25,7 +25,7 @@ GAME_FN(0x4619f0, THISCALL, uint32_t, sub_4619f0, (uint8_t *self)) {
     uint32_t *vtbl = *(uint32_t **)obj;
     CALL_THIS(vtbl[14], obj, frame + 0x14, frame + 0x20);
 
-    CALL(sub_4618f0, self, frame + 0x0c, frame + 0x18);
+    CALL(Panel_GetPosition, self, frame + 0x0c, frame + 0x18);
 
     uint8_t *obj9c = *(uint8_t **)(self + 0x9c);
     uint32_t *vtbl9c = *(uint32_t **)obj9c;

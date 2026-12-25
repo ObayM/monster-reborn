@@ -39,7 +39,7 @@ L1: {
     {
         uint32_t idx = CALL(Hand_FindKind, player, 0x1a8);
         uint32_t card, dval, arg1;
-        GAME_VAR(uint8_t, 0xa55c95) |= 0x80;
+        Trigger_Count |= 0x80;
         CALL(Player_PayChainEnergy, player);
         CALL(Hand_Use, player, idx);
         card = ((uint32_t *)0xa56434)[idx + 0x351 * player];

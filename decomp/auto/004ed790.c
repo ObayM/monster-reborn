@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* blends three color bytes using a delta table chosen by src[3] and a selector */
-GAME_FN(0x4ed790, THISCALL, uint8_t *, Color_ApplyDelta_4ed790, (uint8_t *dst, const uint8_t *src, uint32_t sel)) {
-    uint32_t idx = *(uint8_t *)(0xa2ee04u + ((((uint32_t)src[3]) << 8) + sel));
+GAME_FN(0x4ed790, THISCALL, uint8_t *, Pixel24_MixOwnAlphaBgr, (uint8_t *dst, const uint8_t *src, uint32_t sel)) {
+    uint32_t idx = *(uint8_t *)(ADDR(Pixel_MulTable) + ((((uint32_t)src[3]) << 8) + sel));
     uint32_t base = idx << 9;
 
     uint8_t d0 = dst[0];

@@ -19,16 +19,16 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
     uint8_t *obj;
 
     p = FIELD(uint8_t *, self, 0xc);
-    CALL(sub_5664f0, p + 0x410);
+    CALL(KeyBindings_IgnoreUntilUpdate, p + 0x410);
     p = FIELD(uint8_t *, self, 0xc);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, p, 0x248), 0x18), p + 0x248);
 
     uint32_t a = CALL(String_Construct, A, STR(0x5ebefc, "janken/janken.txt"), &j1);
     uint32_t b = CALL(String_Construct, B, STR(0x5eb5e0, "Mege/y/"), &j2);
-    CALL(StrCopyAppend_40eed0, C, b, a);
+    CALL(String_Concat, C, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0x10), 0), self + 0x10, C[0], C[1], C[2], C[3]);
-    CALL(RefString_Release, B, 1);
-    CALL(RefString_Release, A, 1);
+    CALL(String_Tidy, B, 1);
+    CALL(String_Tidy, A, 1);
 
     FIELD(uint32_t, self, 0xe8) = 0;
     FIELD(uint32_t, self, 0xec) = 0xc8;
@@ -38,11 +38,11 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xfc) = 0x15e;
     FIELD(uint32_t, self, 0x100) = 0x226;
 
-    obj = (uint8_t *)CALL(sub_417f40, self + 0x10, 0x19);
+    obj = (uint8_t *)CALL(ImageList_Get, self + 0x10, 0x19);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, obj, 0), 0x38), obj, self + 0xe0, self + 0xe4);
 
     FIELD(uint32_t, self, 0xbc) = 0;
-    r = CALL(MT_Next, 0x5f25e8);
+    r = CALL(Random_Next, 0x5f25e8);
     w = FIELD(uint32_t, self, 0xe0);
     FIELD(uint32_t, self, 0xd4) = 0;
     FIELD(uint32_t, self, 0xac) = ((r % 3 + 5) * w) << 8;
@@ -60,7 +60,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
         uint32_t cnt = 0;
         uint32_t m = 0;
         if (CALL(Duel_IsMatch) != 0) {
-            cnt = GAME_VAR(uint8_t, 0x5f325b);
+            cnt = Match_DuelCount;
             if (cnt > 1) {
                 m = GAME_VAR(uint8_t, 0x5f3256 + cnt);
                 if ((int32_t)m > 0 && (int32_t)m <= 2) ok = 1;
@@ -78,21 +78,21 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
             FIELD(uint32_t, self, 0xac) = (uint32_t)v;
             FIELD(uint32_t, self, 0xc8) = 7;
             FIELD(uint32_t, self, 0xc4) = 7;
-            r = CALL(MT_Next, 0x5f25e8);
+            r = CALL(Random_Next, 0x5f25e8);
             FIELD(uint32_t, self, 0xa0) = 6;
             FIELD(uint32_t, self, 0xd8) = r & 1;
         } else {
             if (CALL(Duel_IsNetGame) != 0) {
                 uint8_t *b = self + 0x184;
-                q = (uint32_t *)0x5f3264;
+                q = (uint32_t *)ADDR(Lan_MyNameText);
                 do {
                     uint32_t s, len, i;
-                    uint32_t v1 = CALL(sub_40f650, 1);
-                    CALL(Font_SetByIndex, b, v1);
-                    CALL(Obj_SetField18, b, 0xffff);
-                    CALL(sub_544b40, b, 0xffffffff);
-                    CALL(sub_544b70, b, 700);
-                    CALL(sub_544b20, b, 0x12);
+                    uint32_t v1 = CALL(Language_AdjustId, 1);
+                    CALL(Font_SetFaceByIndex, b, v1);
+                    CALL(Font_SetColor, b, 0xffff);
+                    CALL(Font_SetShadowColor, b, 0xffffffff);
+                    CALL(Font_SetWeight, b, 700);
+                    CALL(Font_SetHeight, b, 0x12);
                     s = ADDR(String_Empty);
                     if (*q != 0) s = *q;
                     X.alloc = j2;
@@ -101,12 +101,12 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
                     X.cap = 0;
                     len = 0;
                     while (((const uint8_t *)s)[len] != 0) len++;
-                    if ((uint8_t)CALL(StrBuf_Reserve, &X, len, 1) != 0) {
+                    if ((uint8_t)CALL(String_Reserve, &X, len, 1) != 0) {
                         for (i = 0; i < len; i++)
                             ((uint8_t *)X.ptr)[i] = ((const uint8_t *)s)[i];
-                        CALL(sub_402960, &X, len);
+                        CALL(String_SetLength, &X, len);
                     }
-                    CALL(Str_Assign_544f80, b, &X);
+                    CALL(String_Assign, b, &X);
                     if (X.ptr != 0) {
                         uint8_t *rc = (uint8_t *)X.ptr - 1;
                         uint8_t c = *rc;

@@ -25,14 +25,14 @@ static uint32_t pal_blend_4a12a0(uint32_t s, uint32_t d, uint32_t k5d, uint32_t 
     return (sum - x) | x;
 }
 
-GAME_FN(0x4a12a0, THISCALL, uint32_t, sub_4a12a0,
+GAME_FN(0x4a12a0, THISCALL, uint32_t, Canvas_DrawAlphaMix,
         (uint8_t *self, uint8_t *p2, uint32_t p3, uint32_t p4, uint32_t p5,
          uint32_t p6, uint32_t p7, uint32_t p8, uint32_t p9))
 {
     uint32_t iv1_val = FIELD(uint32_t, p2, 0x8);
     uint8_t *iv1 = (uint8_t *)(uintptr_t)iv1_val;
 
-    if (CALL(Rect_AdjustSource, self, (uint32_t)(uintptr_t)p2, p3, p4, p7, p8, p9) != 0) {
+    if (CALL(Canvas_ClipBlit, self, (uint32_t)(uintptr_t)p2, p3, p4, p7, p8, p9) != 0) {
         return 0;
     }
 

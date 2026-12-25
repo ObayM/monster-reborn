@@ -1,74 +1,67 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x58a690, CDECLCALL, uint16_t, Run_Earthshaker, (uint8_t *p))
+/* the lowest set bit of the answer, counted from one: which attribute was picked */
+static uint32_t picked_attribute(uint32_t answer)
 {
-    if ((p[4] & 4) != 0)
+    uint32_t attribute = 1;
+    if ((answer & 1) == 0) {
+        uint32_t bit = 0;
+        do {
+            attribute++;
+            bit++;
+        } while ((answer & (1u << (bit & 31))) == 0);
+    }
+    return attribute;
+}
+
+/* Earthshaker: first the owner, then the other player pick an attribute, and every face-up
+ * monster of it on either side is destroyed */
+GAME_FN(0x58a690, CDECLCALL, uint16_t, Run_Earthshaker, (uint8_t *effect))
+{
+    /* byte 2 of the effect is the player whose card it is; byte 4 bit 2: it no longer works */
+    if ((effect[4] & 4) != 0)
         return 0;
 
     switch (Ask_RunStep) {
     case 0x7d: {
-        uint32_t idx = 1;
+        uint32_t attribute = picked_attribute((uint32_t)Question_Result);
         uint32_t mask = 0;
-        uint32_t g = (uint32_t)Question_Result;
-        if ((g & 1) == 0) {
-            uint32_t b = 0;
-            do {
-                idx++;
-                b++;
-            } while ((g & (1u << (b & 31))) == 0);
-        }
-
-        int i = 0;
-        do {
-            uint32_t side;
+        for (int i = 0; i < 2; i++) {
+            uint32_t player;
             if (i == 0)
-                side = 1 - (uint32_t)(p[2] & 1);
+                player = 1 - (uint32_t)(effect[2] & 1);
             else
-                side = (uint32_t)(p[2] & 1);
+                player = (uint32_t)(effect[2] & 1);
 
-            int k = 0;
-            uint8_t *pb = (uint8_t *)ADDR(Place_Flags) + (side & 1) * 0xd44;
-            do {
-                if ((*(uint32_t *)(pb - 6) & 0xfff) != 0 && (*pb & 2) != 0) {
-                    uint32_t r = CALL(Monster_Attribute, side, (uint32_t)k);
-                    if ((r & 0xffff) == idx)
-                        mask |= 1u << (((side << 4) + (uint32_t)k) & 31);
+            uint8_t *flags = (uint8_t *)ADDR(Place_Flags) + (player & 1) * SIDE;
+            for (int place = 0; place < 5; place++) {
+                if (ID(flags - 6) != 0 && (*flags & 2) != 0) {
+                    if ((CALL(Monster_Attribute, player, (uint32_t)place) & 0xffff) == attribute)
+                        mask |= 1u << (((player << 4) + place) & 31);
                 }
-                k++;
-                pb += 0x90;
-            } while (k < 5);
-            i++;
-        } while (i < 2);
-
-        CALL(Field_DestroyBy, (uint32_t)p, mask);
+                flags += 0x90;
+            }
+        }
+        CALL(Field_DestroyBy, effect, mask);
         return 0;
     }
     case 0x7e: {
-        uint32_t d = GAME_VAR(uint32_t, ADDR(Duel_Seats));
-        uint32_t x = ((d >> 1) & 3) >> (uint32_t)(p[2] & 1);
-        if ((~x & 1) != 0) {
-            uint32_t idx = 1;
-            uint32_t g = (uint32_t)Question_Result;
-            if ((g & 1) == 0) {
-                uint32_t b = 0;
-                do {
-                    idx++;
-                    b++;
-                } while ((g & (1u << (b & 31))) == 0);
-            }
-            uint32_t v = CALL(Card_AttributeText, idx);
-            uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0xc);
-            CALL(Format_ExpandString, buf, 0x108, v);
-            CALL(Dialog_SetText, buf);
+        uint32_t seats = GAME_VAR(uint32_t, ADDR(Duel_Seats));
+        uint32_t computer = ((seats >> 1) & 3) >> (uint32_t)(effect[2] & 1);
+        if ((~computer & 1) != 0) {
+            uint32_t attribute = picked_attribute((uint32_t)Question_Result);
+            uint32_t attribute_text = CALL(Card_AttributeText, attribute);
+            uint8_t *line = (uint8_t *)guest_frame() + 0xc;
+            CALL(Format_ExpandString, line, STR(0x108, "Your opponent selected \"@2%s@0\"."), attribute_text);
+            CALL(Dialog_SetText, line);
         }
         return 0x7d;
     }
     case 0x7f:
-        CALL(Question_Attribute, 1 - (uint32_t)(p[2] & 1), 1,
-                   (uint32_t)Question_Result);
+        CALL(Question_Attribute, 1 - (uint32_t)(effect[2] & 1), 1, (uint32_t)Question_Result);
         return 0x7e;
     case 0x80:
-        CALL(Question_Attribute, (uint32_t)(p[2] & 1), 2, 0xff);
+        CALL(Question_Attribute, (uint32_t)(effect[2] & 1), 2, 0xff);
         return 0x7f;
     default:
         return 0;

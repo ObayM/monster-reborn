@@ -8,7 +8,7 @@ static uint32_t BumpTickState_40aa40(void) {
     return n;
 }
 
-GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
+GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t word0 = Event_Current;
     uint32_t bit15 = (word0 & 0x8000u) >> 15;
@@ -24,13 +24,13 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     if (state == 0) {
         if (CALL(Card_IsMonster, id) != 0) {
             uint32_t cid = CALL(Card_Kind, id) & 0xffffu;
-            CALL(sub_403bf0, bit15, cid);
+            CALL(Reaction_OnCardPlayed, bit15, cid);
         }
         return BumpTickState_40aa40();
     }
 
     if (state == 1) {
-        uint32_t root = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t root = DuelField_Instance;
         uint32_t esi = *(uint32_t *)(root + 0x132c);
         if (esi != *(uint32_t *)(root + 0x1330)) {
             do {
@@ -70,23 +70,23 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                             uint32_t a = *(uint32_t *)p;
                             uint32_t b = *(uint8_t *)(p - 0x86);
                             if ((((b >> 1) & ~(a >> 5) & ~(a >> 1)) & 1u) != 0) {
-                                uint32_t slot = CALL(Slot_GetEntry, (uint32_t)ii, (uint32_t)k, 0);
+                                uint32_t slot = CALL(CardViews_Get, (uint32_t)ii, (uint32_t)k, 0);
                                 if (slot != 0) {
                                     uint32_t pobj = CALL(Mem_Alloc, 0x12cu);
                                     uint32_t obj;
                                     if (pobj != 0) {
-                                        uint32_t field = CALL(GetField24_418b50, slot,
+                                        uint32_t field = CALL(CardView_GetSpot, slot,
                                             (uint32_t)(uintptr_t)(frame + 0x12));
-                                        obj = CALL(DuelEffect_Construct_450260, pobj, id, field);
+                                        obj = CALL(ActivateEffect_Construct, pobj, id, field);
                                     } else {
                                         obj = 0;
                                     }
 
-                                    uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+                                    uint32_t base = DuelField_Instance;
                                     uint32_t vec = base + 0x1328u;
                                     uint8_t *node = frame + 0x30;
 
-                                    CALL(ListNode_Init_40c3b0, (uint32_t)(uintptr_t)node, 0, 0);
+                                    CALL(SharedRef_InitEffect, (uint32_t)(uintptr_t)node, 0, 0);
                                     uint32_t nvt = *(uint32_t *)node;
                                     CALL_THIS(*(uint32_t *)(nvt + 4), (uint32_t)(uintptr_t)node);
 
@@ -97,8 +97,8 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                                     }
 
                                     uint32_t vecEnd = *(uint32_t *)(vec + 8);
-                                    CALL(Vec16_Insert_40c3e0, vec, vecEnd, (uint32_t)(uintptr_t)node);
-                                    CALL(SharedRef_Dtor_40c240, (uint32_t)(uintptr_t)node);
+                                    CALL(Vector_InsertEffectRef, vec, vecEnd, (uint32_t)(uintptr_t)node);
+                                    CALL(SharedRef_DestructEffect, (uint32_t)(uintptr_t)node);
 
                                     FIELD(uint32_t, frame, 0x20) =
                                         FIELD(uint32_t, frame, 0x20) + 1;
@@ -121,29 +121,29 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
             uint32_t pobj = CALL(Mem_Alloc, 0x134u);
             uint32_t obj;
             if (pobj != 0) {
-                obj = CALL(CardListMgr_Ctor, pobj, id);
+                obj = CALL(ShowCardEffect_Construct, pobj, id);
             } else {
                 obj = 0;
             }
 
-            uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+            uint32_t base = DuelField_Instance;
             uint32_t vec = base + 0x1328u;
             uint8_t *node = frame + 0x30;
 
             FIELD(uint32_t, node, 0x04) = 0;
             FIELD(uint32_t, node, 0x0c) = 0;
             FIELD(uint32_t, node, 0x08) = 0;
-            FIELD(uint32_t, node, 0x00) = 0x5da438u;
+            FIELD(uint32_t, node, 0x00) = ADDR(SharedRef_EffectVtable);
 
             CALL(SharedRef_Set, (uint32_t)(uintptr_t)node, obj);
 
             uint32_t vecEnd = *(uint32_t *)(vec + 8);
-            CALL(Vec16_Insert_40c3e0, vec, vecEnd, (uint32_t)(uintptr_t)node);
-            CALL(SharedRef_Dtor_40c240, (uint32_t)(uintptr_t)node);
+            CALL(Vector_InsertEffectRef, vec, vecEnd, (uint32_t)(uintptr_t)node);
+            CALL(SharedRef_DestructEffect, (uint32_t)(uintptr_t)node);
         }
 
         {
-            uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+            uint32_t base = DuelField_Instance;
             uint32_t vt = *(uint32_t *)(base + 0x3c);
             CALL_THIS(*(uint32_t *)(vt + 0x24), base + 0x3c, id);
         }
@@ -151,7 +151,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     }
 
     if (state == 2) {
-        uint32_t root = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t root = DuelField_Instance;
         uint32_t esi = *(uint32_t *)(root + 0x132c);
         if (esi != *(uint32_t *)(root + 0x1330)) {
             do {

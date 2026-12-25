@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* shared-ref destructor: releases the object on a circular list, freeing its string buffer when last owner */
-GAME_FN(0x543df0, THISCALL, void, sub_543df0, (uint32_t *self)) {
+GAME_FN(0x543df0, THISCALL, void, SharedRef_DestructArchive, (uint32_t *self)) {
     uint32_t *next = (uint32_t *)self[2];
-    self[0] = 0x5dc8a0;
+    self[0] = ADDR(SharedRef_ArchiveVtable);
     if (next == NULL) {
         self[1] = 0;
-        self[0] = 0x5da448;
+        self[0] = ADDR(SharedRef_BaseVtable);
         return;
     }
     if (next == self) {
@@ -43,5 +43,5 @@ GAME_FN(0x543df0, THISCALL, void, sub_543df0, (uint32_t *self)) {
     self[3] = 0;
     self[2] = 0;
     self[1] = 0;
-    self[0] = 0x5da448;
+    self[0] = ADDR(SharedRef_BaseVtable);
 }

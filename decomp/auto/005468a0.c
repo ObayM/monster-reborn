@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* copies a 24-bit bitmap into 32-bit pixels, bottom row first; 0 when it worked */
-GAME_FN(0x5468a0, THISCALL, uint32_t, Convert24To32_5468a0, (uint8_t *self, uint8_t *dst, int pitch))
+GAME_FN(0x5468a0, THISCALL, uint32_t, Picture_To32Bit, (uint8_t *self, uint8_t *dst, int pitch))
 {
     uint8_t *info = FIELD(uint8_t *, self, 8);
     int w, h;

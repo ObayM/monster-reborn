@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* swaps the high and low nibbles of every byte of a NUL-terminated string in place; returns the string */
-GAME_FN(0x4a5ea0, CDECLCALL, uint8_t *, Str_SwapNibbles, (uint8_t *s)) {
+GAME_FN(0x4a5ea0, CDECLCALL, uint8_t *, String_SwapNibbles, (uint8_t *s)) {
     uint8_t *p = s;
     uint8_t c = *p;
     while (c != 0) {

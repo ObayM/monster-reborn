@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears a manager-assigned slot index and dispatches an event object supplied by the caller */
-GAME_FN(0x41c8b0, THISCALL, uint32_t, Event_ReleaseEntry, (uint8_t *self, uint32_t *p1, uint32_t p2)) {
+GAME_FN(0x41c8b0, THISCALL, uint32_t, DuelDetail_DrawFrameRow, (uint8_t *self, uint32_t *p1, uint32_t p2)) {
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x8);
     *slot = 1;
 

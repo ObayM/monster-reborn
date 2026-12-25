@@ -46,7 +46,7 @@ _Static_assert(offsetof(PaintEnumCtx, tag) == 0 &&
                sizeof(PaintEnumCtx) == 0x10, "PaintEnumCtx");
 
 /* window message handler; paints and enumerates invalid regions on WM_PAINT */
-GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
+GAME_FN(0x4a9780, THISCALL, uint32_t, Display_HandleMessage,
         (uint8_t *self, uint32_t hwnd, uint32_t msg, uint32_t wparam, uint32_t lparam)) {
     if (msg <= 0x1c) {
         if (msg == 0x1c) {
@@ -69,15 +69,15 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 WIN32(EndPaint, FIELD(uint32_t, self, 0x1b4), &ps);
 
                 if (FIELD(uint8_t, self, 0x1e0) != 0) {
-                    uint32_t thread = CALL(ThreadTable_FindCurrent_494680);
-                    if ((uint8_t)CALL(MessagePump_493d50, (void *)thread) == 0) {
+                    uint32_t thread = CALL(ThreadTable_GetApp);
+                    if ((uint8_t)CALL(WinApp_PumpMessages, (void *)thread) == 0) {
                         return 0;
                     }
-                    CALL(sub_4a8d50, self);
+                    CALL(Display_RestoreIfLost, self);
                     FIELD(uint8_t, self, 0x1e0) = 0;
                 }
 
-                if ((uint8_t)CALL(sub_494030) == 0) {
+                if ((uint8_t)CALL(Window_GetFullscreen) == 0) {
                     CALL(Display_Present, self, &rc);
                     return 0;
                 }
@@ -92,11 +92,11 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 uint8_t *vec = sub + 0x3c;
 
                 FIELD(uint32_t, sub, 0x34) = 0;
-                CALL(Vec16_Erase, vec,
+                CALL(Vector_EraseRefs, vec,
                           FIELD(uint32_t, vec, 0x04),
                           FIELD(uint32_t, vec, 0x08));
 
-                CALL(RectList_AddMerge, sub,
+                CALL(RectList_Add, sub,
                           rc.left, rc.top, rc.right, rc.bottom, 5);
 
                 PaintEnumCtx ctx;
@@ -108,7 +108,7 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 ctx.end = 0;
                 ctx.cap = 0;
 
-                if ((uint8_t)CALL(ScanWindows_4a9670, self, &ctx) != 0) {
+                if ((uint8_t)CALL(Display_CollectOwnedWindows, self, &ctx) != 0) {
                     CALL(Display_Present, self, &rc);
                     CALL(Mem_Free, ctx.begin);
                     return 0;
@@ -141,14 +141,14 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                             (FIELD(uint32_t, entries, off + 0x08) -
                              FIELD(uint32_t, entries, off + 0x00)) + pt.x;
 
-                        CALL(sub_4a6fd0, sub, pt.x, pt.y, endX, endY);
+                        CALL(RectList_AddExtra, sub, pt.x, pt.y, endX, endY);
 
                         off += 0x10;
                         --count;
                     }
                 }
 
-                CALL(RegionList_Process, sub);
+                CALL(RectList_Merge, sub);
 
                 uint8_t *vtbl = (uint8_t *)FIELD(uint32_t, self, 0);
                 CALL_THIS(FIELD(uint32_t, vtbl, 8), self, sub, 1);
@@ -161,10 +161,10 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
         }
     }
     else if (msg == 0x211) {
-        FIELD(uint8_t, self, 0x230) = (uint8_t)CALL(sub_4a8d40, self);
+        FIELD(uint8_t, self, 0x230) = (uint8_t)CALL(Display_IsFullscreen, self);
     }
     else if (msg == 0x311) {
-        CALL(BuildNearestPaletteTable_547020);
+        CALL(Palette_BuildNearest);
     }
 
     return 0;

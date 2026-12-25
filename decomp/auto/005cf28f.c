@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT __crtGetLocaleInfoA: GetLocaleInfoA with a W-API fallback converted via WideCharToMultiByte */
-GAME_FN(0x5cf28f, CDECLCALL, int32_t, crtGetLocaleInfoA_5cf28f, (uint32_t lcid, uint32_t lctype, char *buf, int32_t cch, uint32_t codepage)) {
+GAME_FN(0x5cf28f, CDECLCALL, int32_t, Locale_GetInfoA, (uint32_t lcid, uint32_t lctype, char *buf, int32_t cch, uint32_t codepage)) {
     int32_t mode = GAME_VAR(int32_t, 0xa53ca4);
     if (mode == 0) {
         if (WIN32(GetLocaleInfoW, 0, 1, 0, 0) != 0) {
@@ -20,7 +20,7 @@ GAME_FN(0x5cf28f, CDECLCALL, int32_t, crtGetLocaleInfoA_5cf28f, (uint32_t lcid, 
         int32_t n;
         void *wbuf;
         if (codepage == 0)
-            codepage = GAME_VAR(uint32_t, 0xa539ec);
+            codepage = Locale_CodePage;
         n = (int32_t)WIN32(GetLocaleInfoW, lcid, lctype, 0, 0);
         if (n == 0)
             return 0;

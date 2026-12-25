@@ -7,7 +7,7 @@ static void copy_style(uint8_t *self)
 {
     uint32_t *to = (uint32_t *)(self + 0x80), *from = (uint32_t *)(self + 0x10);
     for (int i = 0; i < 9; i++) to[i] = from[i];
-    for (int i = 0x34; i < 0x64; i += 0x10) CALL(Vector32_Assign, self + 0x70 + i, self + i);
+    for (int i = 0x34; i < 0x64; i += 0x10) CALL(Vector_AssignDwords, self + 0x70 + i, self + i);
     for (int i = 0x64; i < 0x68; i++) self[0x70 + i] = self[i];
     for (int i = 0x68; i < 0x7c; i += 4) FIELD(uint32_t, self, 0x70 + i) = FIELD(uint32_t, self, i);
 }
@@ -22,15 +22,15 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
     uint32_t end, code;
 
     copy_style(self);
-    CALL(Vec_CopyDownSetEnd, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
+    CALL(Vector_EraseTail32, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
     FIELD(uint32_t, self, 0x310) = 0;
-    CALL(Vec8_EraseMove, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
-    CALL(Vec_CopyDownSetEnd, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
+    CALL(Vector_EraseOwned, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
+    CALL(Vector_EraseTail32, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
     bold.made = raised.made = (uint8_t)sign;
     bold.first = bold.last = bold.end = raised.first = raised.last = raised.end = 0;
     for (;;) {
         int align = FIELD(int, style, 0x5c);
-        end = CALL(sub_563cc0, self, &box);
+        end = CALL(Text_MeasureNext, self, &box);
         uint8_t breaks = CALL(String_ContainsToken, self, FIELD(uint32_t, self, 0x37c));
         uint8_t full = box.right + line_w + indent > FIELD(int, style, 4);
         if (!end && full && breaks && !broken) {
@@ -92,9 +92,9 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
         if (line_h < FIELD(int, style, 0xc)) line_h = FIELD(int, style, 0xc);
         at = (struct rect *)(uintptr_t)CALL(Mem_Alloc, 0x10);
         *at = box;
-        CALL(sub_45b990, self + 0xec, at != 0, at);
-        CALL(Vector_InsertN_45bc20, &bold, bold.last, 1, self + 4);
-        CALL(Vector_InsertN_43c2d0, &raised, raised.last, 1, style + 0x60);
+        CALL(Vector_PushOwned, self + 0xec, at != 0, at);
+        CALL(Vector_InsertBytes, &bold, bold.last, 1, self + 4);
+        CALL(Vector_InsertN32, &raised, raised.last, 1, style + 0x60);
     }
     code = end;
     if (end == 2) {
@@ -106,8 +106,8 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
                 CALL_THIS(VIRTUAL(self, 0xc), self, w, h);
                 copy_style(self);
                 uint8_t *kept = self + 0x1fc;
-                uint32_t last = CALL(CopyDwords, FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 4));
-                CALL_THIS(AT_sub_45c9d0, kept, last, FIELD(uint32_t, kept, 8));
+                uint32_t last = CALL(Vector_CopyDwords, FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 4));
+                CALL_THIS(AT_Vector8_DestroyNothing, kept, last, FIELD(uint32_t, kept, 8));
                 FIELD(uint32_t, kept, 8) = last;
                 for (struct rect **place = FIELD(struct rect **, self, 0xf0) + 1;;) {
                     code = CALL(TextParser_NextToken, self, &sign);
@@ -134,8 +134,8 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
                 }
             } else {
                 uint8_t *signs = self + 0xec;
-                uint32_t last = CALL(MoveEntries_479370, FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 4));
-                CALL_THIS(AT_Range_CleanupEntries, signs, last, FIELD(uint32_t, signs, 8));
+                uint32_t last = CALL(Vector8_MoveArrays, FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 4));
+                CALL_THIS(AT_Vector_FreeOwnedRange, signs, last, FIELD(uint32_t, signs, 8));
                 FIELD(uint32_t, signs, 8) = last;
                 CALL_THIS(VIRTUAL(self, 0xc), self, 1, 1);
             }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Creates one of 13 game object types by index, stamps the owner pointer at offset 0xc and returns it */
-GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint32_t typeIdx)) {
+GAME_FN(0x483500, THISCALL, uint32_t, SceneFactory_CreateScene, (uint32_t owner, uint32_t typeIdx)) {
     uint32_t obj;
     uint32_t result = 0;
 
@@ -11,9 +11,9 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         if (obj != 0) {
             *(uint8_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
-            *(uint32_t *)obj = 0x5db238;
-            CALL(sub_41ae80, obj + 0x18);
-            *(uint32_t *)obj = 0x5dbc28;
+            *(uint32_t *)obj = ADDR(Screen_Vtable);
+            CALL(Layout_Construct, obj + 0x18);
+            *(uint32_t *)obj = ADDR(IntroScreen_Vtable);
             result = obj;
         }
         break;
@@ -22,9 +22,9 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         if (obj != 0) {
             *(uint8_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
-            *(uint32_t *)obj = 0x5db238;
-            CALL(Obj_Construct_54b770, obj + 0x10);
-            *(uint32_t *)obj = 0x5dbc08;
+            *(uint32_t *)obj = ADDR(Screen_Vtable);
+            CALL(MovieRef_Construct, obj + 0x10);
+            *(uint32_t *)obj = ADDR(MovieScreen_Vtable);
             result = obj;
         }
         break;
@@ -33,106 +33,106 @@ GAME_FN(0x483500, THISCALL, uint32_t, Object_CreateByType, (uint32_t owner, uint
         if (obj != 0) {
             *(uint8_t *)(obj + 8) = 0;
             *(uint32_t *)(obj + 0xc) = 0;
-            *(uint32_t *)obj = 0x5db238;
-            CALL(sub_41ae80, obj + 0x24);
-            CALL(sub_41ae80, obj + 0xb0);
-            CALL(sub_484840, obj + 0x13c);
-            CALL(LinkNode_Init, obj + 0x1a4, 0, 0);
-            CALL(Node_Init_486120, obj + 0x1b4, 0, 0);
-            *(uint32_t *)obj = 0x5dbbe8;
+            *(uint32_t *)obj = ADDR(Screen_Vtable);
+            CALL(Layout_Construct, obj + 0x24);
+            CALL(Layout_Construct, obj + 0xb0);
+            CALL(VolumeSlider_Construct, obj + 0x13c);
+            CALL(SharedRef_ConstructFileWindow, obj + 0x1a4, 0, 0);
+            CALL(SharedRef_ConstructMessageBox, obj + 0x1b4, 0, 0);
+            *(uint32_t *)obj = ADDR(TitleScreen_Vtable);
             result = obj;
         }
         break;
     case 3:
         obj = CALL(Mem_Alloc, 0x1348);
         if (obj != 0) {
-            result = CALL(DuelSubsystem_Ctor, obj);
+            result = CALL(DuelField_Construct, obj);
         }
         break;
     case 4:
         obj = CALL(Mem_Alloc, 0x100);
         if (obj != 0) {
-            CALL(sub_4847e0, obj);
-            CALL(sub_40fbb0, obj + 0x18);
-            CALL(DuelEffect_Construct_483b10, obj + 0x2c);
-            CALL(ListNode_Init_448e30, obj + 0xd0, 0, 0);
-            CALL(Node_Init_486120, obj + 0xe0, 0, 0);
-            CALL(LinkNode_Init, obj + 0xf0, 0, 0);
-            *(uint32_t *)obj = 0x5dbbc8;
+            CALL(Screen_Construct, obj);
+            CALL(ObjectList_Construct, obj + 0x18);
+            CALL(DuelEndBanner_Construct, obj + 0x2c);
+            CALL(SharedRef_ConstructQuestionWindow, obj + 0xd0, 0, 0);
+            CALL(SharedRef_ConstructMessageBox, obj + 0xe0, 0, 0);
+            CALL(SharedRef_ConstructFileWindow, obj + 0xf0, 0, 0);
+            *(uint32_t *)obj = ADDR(ResultScreen_Vtable);
             result = obj;
         }
         break;
     case 5:
         obj = CALL(Mem_Alloc, 0x450);
         if (obj != 0) {
-            CALL(sub_4847e0, obj);
-            CALL(CardList_EnsureInit, obj + 0x10);
-            CALL(sub_47cbe0, obj + 0x14);
-            CALL(sub_4839b0, obj + 0x370, 0, 10);
-            CALL(sub_41ae80, obj + 0x37c);
-            CALL(sub_486000, obj + 0x444);
-            *(uint32_t *)obj = 0x5dbb68;
+            CALL(Screen_Construct, obj);
+            CALL(CardArt_ConstructBase, obj + 0x10);
+            CALL(AlbumCardInfo_Construct, obj + 0x14);
+            CALL(NumberFont_Construct, obj + 0x370, 0, 10);
+            CALL(Layout_Construct, obj + 0x37c);
+            CALL(IntArray_Construct, obj + 0x444);
+            *(uint32_t *)obj = ADDR(TrunkScreen_Vtable);
             result = obj;
         }
         break;
     case 6:
         obj = CALL(Mem_Alloc, 0x24);
         if (obj != 0) {
-            CALL(sub_4847e0, obj);
-            CALL(sub_40fbb0, obj + 0x10);
-            *(uint32_t *)obj = 0x5dbba8;
+            CALL(Screen_Construct, obj);
+            CALL(ObjectList_Construct, obj + 0x10);
+            *(uint32_t *)obj = ADDR(BustUpScreen_Vtable);
             result = obj;
         }
         break;
     case 7:
         obj = CALL(Mem_Alloc, 0x2bc);
         if (obj != 0) {
-            CALL(sub_4847e0, obj);
-            CALL(sub_41ae80, obj + 0x10);
-            CALL(Array_ForEachStride, obj + 0x104, 0xdc, 2, AT_TextSprite_Init, 0x41aad0);
-            *(uint32_t *)obj = 0x5dbb88;
+            CALL(Screen_Construct, obj);
+            CALL(Layout_Construct, obj + 0x10);
+            CALL(Array_ConstructEach, obj + 0x104, 0xdc, 2, AT_TextSprite_Init, AT_TextSprite_Destruct);
+            *(uint32_t *)obj = ADDR(JankenScreen_Vtable);
             result = obj;
         }
         break;
     case 8:
         obj = CALL(Mem_Alloc, 0x61f4);
         if (obj != 0) {
-            result = CALL(MainState_Ctor, obj);
+            result = CALL(DeckEdit_Construct, obj);
         }
         break;
     case 9:
         obj = CALL(Mem_Alloc, 0x230);
         if (obj != 0) {
             uint32_t src[4];
-            CALL(sub_4847e0, obj);
-            CALL(sub_41ae80, obj + 0x1c);
-            CALL(sub_48c1b0, obj + 0xa8);
-            CALL(Obj_Construct_48cae0, obj + 0x16c, 0);
+            CALL(Screen_Construct, obj);
+            CALL(Layout_Construct, obj + 0x1c);
+            CALL(Balloon_Construct, obj + 0xa8);
+            CALL(TutorialBustUp_Construct, obj + 0x16c, 0);
             src[0] = typeIdx;
             src[1] = ORIG_STACK(uint32_t, 0x20);
             src[2] = ORIG_STACK(uint32_t, 0x24);
             src[3] = ORIG_STACK(uint32_t, 0x28);
-            CALL(sub_486050, obj + 0x220, (uint32_t)(uintptr_t)src);
-            *(uint32_t *)obj = 0x5dbb48;
+            CALL(Vector_ConstructWithAlloc, obj + 0x220, (uint32_t)(uintptr_t)src);
+            *(uint32_t *)obj = ADDR(TutorialMenu_Vtable);
             result = obj;
         }
         break;
     case 10:
         obj = CALL(Mem_Alloc, 0x1210);
         if (obj != 0) {
-            result = CALL(CardListCtor_484330, obj);
+            result = CALL(SideDeckScreen_Construct, obj);
         }
         break;
     case 11:
         obj = CALL(Mem_Alloc, 0xc08);
         if (obj != 0) {
-            result = CALL(sub_484620, obj);
+            result = CALL(LanScreen_Construct, obj);
         }
         break;
     case 12:
         obj = CALL(Mem_Alloc, 0xa4);
         if (obj != 0) {
-            result = CALL(Obj_Construct_484720, obj);
+            result = CALL(EndingScreen_Construct, obj);
         }
         break;
     default:

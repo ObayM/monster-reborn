@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs an object, builds a string from the module path, and sets a flag at +8 depending on the result of a check on it */
-GAME_FN(0x55db10, THISCALL, void *, sub_55db10, (void *self)) {
+GAME_FN(0x55db10, THISCALL, void *, SingleInstance_Construct, (void *self)) {
     char buf[260];
     char buf2[260];
     uint32_t s1[4];
@@ -9,8 +9,8 @@ GAME_FN(0x55db10, THISCALL, void *, sub_55db10, (void *self)) {
     uint8_t pad = 0;
     uint32_t i, len;
 
-    CALL(Object_Ctor_54d420, self);
-    WIN32(GetModuleFileNameA, GAME_VAR(uint32_t, 0x5f3484), buf, 0x104);
+    CALL(Mutex_Construct, self);
+    WIN32(GetModuleFileNameA, WinApp_Instance, buf, 0x104);
     WIN32(lstrcpyA, buf2, buf);
 
     i = 0;
@@ -30,7 +30,7 @@ GAME_FN(0x55db10, THISCALL, void *, sub_55db10, (void *self)) {
     len = 0;
     while (buf[len] != 0) len++;
 
-    if ((uint8_t)CALL(StrBuf_Reserve, s1, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, s1, len, 1) != 0) {
         uint8_t *dst = (uint8_t *)s1[1];
         uint32_t k;
         for (k = 0; k < len; k++) dst[k] = (uint8_t)buf[k];
@@ -44,7 +44,7 @@ GAME_FN(0x55db10, THISCALL, void *, sub_55db10, (void *self)) {
         s2[1] = 0;
         s2[2] = 0;
         s2[3] = 0;
-        CALL(Path_Set, s2, buf2);
+        CALL(WindowFinder_ActivateByExePath, s2, buf2);
         FIELD(uint8_t, self, 8) = 0;
         p = (uint8_t *)s2[1];
         if (p != 0) {

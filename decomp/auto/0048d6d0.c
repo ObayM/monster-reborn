@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* composite validity check over three sub-objects; the first check forwards the incoming EDX argument */
-GAME_FN(0x48d6d0, FASTCALL, uint32_t, sub_48d6d0, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x48d6d0, FASTCALL, uint32_t, Tutorial_IsBusy, (uint8_t *self, uint32_t arg)) {
     uint8_t *sub;
     uint32_t *vtbl;
 

@@ -23,7 +23,7 @@ _Static_assert(offsetof(BufferList, p04) == 0x04 && offsetof(BufferList, p08) ==
                offsetof(BufferList, p2c) == 0x2c, "BufferList");
 
 /* allocates a 0xff0-byte buffer and appends it to the object's pointer array, growing the array when full */
-GAME_FN(0x55d010, THISCALL, uint32_t, sub_55d010, (BufferList *self)) {
+GAME_FN(0x55d010, THISCALL, uint32_t, Deque_AddBlock, (BufferList *self)) {
     uint32_t buf = CALL(Mem_Alloc, 0xff0u);
 
     if (self->p2c == 0) {

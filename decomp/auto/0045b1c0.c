@@ -9,7 +9,7 @@ struct Forwarder {
 };
 _Static_assert(offsetof(Forwarder, target) == 8, "Forwarder");
 
-GAME_FN(0x45b1c0, THISCALL, uint32_t, Forwarder_ForwardCall,
+GAME_FN(0x45b1c0, THISCALL, uint32_t, Holder_CallSlot04,
         (Forwarder *self, uint32_t a1, uint32_t a2, uint32_t a3,
          uint32_t a4, uint32_t a5, uint32_t a6)) {
     void *target = self->target;

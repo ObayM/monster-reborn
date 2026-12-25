@@ -3,7 +3,7 @@
 /* per-frame update: tracks the owner object's position/state and advances counters */
 #define VT(o, off) (((uint32_t *)FIELD(uint32_t, (o), 0))[(off) / 4])
 
-GAME_FN(0x461ab0, THISCALL, void, sub_461ab0, (uint32_t *self)) {
+GAME_FN(0x461ab0, THISCALL, void, Panel_Update, (uint32_t *self)) {
     int32_t x = 0, y = 0;
     uint32_t obj = FIELD(uint32_t, self, 0x9c);
     int32_t oldx, oldy;

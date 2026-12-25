@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* Combines two 16-bit colors through the lookup table at 0x00a2ee04 and stores the result */
-GAME_FN(0x4eddb0, THISCALL, uint16_t *, BlendColor565_4eddb0,
+/* Combines two 16-bit colors through the lookup table at Pixel_MulTable and stores the result */
+GAME_FN(0x4eddb0, THISCALL, uint16_t *, Pixel565_MixBothAlphas,
         (uint16_t *self, uint16_t *other, uint32_t rowOffset, uint32_t otherRowOffset)) {
-    const uint8_t *tbl = (const uint8_t *)0x00a2ee04u;
+    const uint8_t *tbl = (const uint8_t *)ADDR(Pixel_MulTable);
 
     uint32_t self_byte2 = ((const uint8_t *)self)[2];
     uint32_t other_byte2 = ((const uint8_t *)other)[2];

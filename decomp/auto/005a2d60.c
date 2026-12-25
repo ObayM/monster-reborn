@@ -12,15 +12,15 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
     }
 
     esi = param_1 << 4;
-    slot_other = 0xa57854u - esi;
+    slot_other = ADDR(Fighter1_Flags) - esi;
 
     {
         uint16_t w44 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(ADDR(Battle_Fighters) + esi), 0);
-        uint16_t w46 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
+        uint16_t w46 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(ADDR(Fighter_Card) + esi), 0);
 
         if (CALL(Card_IsProhibited, (uint32_t)w46, (uint32_t)(w44 >> 8)) == 0) {
             uint32_t f1 = Battle_State;
-            uint16_t w46_now = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
+            uint16_t w46_now = FIELD(uint16_t, (uint8_t *)(uintptr_t)(ADDR(Fighter_Card) + esi), 0);
             uint32_t code1 = (((f1 & 0x700u) | (param_1 << 0x17) | 0x282000u) << 8) |
                              (uint32_t)w46_now;
             uint32_t id = CALL(Card_Kind, (uint32_t)w46_now) & 0xffffu;
@@ -28,7 +28,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
             if (id <= 0x18eu) {
                 if (id == 0x18eu || id == 0x188u) {
                     uint32_t f2 = Battle_State;
-                    uint16_t w46_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
+                    uint16_t w46_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)(ADDR(Fighter_Card) + esi), 0);
 
                     CALL(Event_ShowEffect, param_1, (uint32_t)w46_a, (f2 >> 8) & 7u);
 
@@ -52,7 +52,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                     uint32_t table_val = FIELD(uint32_t, (uint8_t *)(uintptr_t)table_addr, 0);
 
                     if ((table_val & 0xfffu) != 0) {
-                        uint16_t w46_b = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
+                        uint16_t w46_b = FIELD(uint16_t, (uint8_t *)(uintptr_t)(ADDR(Fighter_Card) + esi), 0);
                         uint8_t b;
                         uint32_t packed;
                         uint32_t res;

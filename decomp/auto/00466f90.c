@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
                "SharedRef");
 
 /* allocates and initializes a 0x90-byte game object, then registers it through a temporary shared reference */
-GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
+GAME_FN(0x466f90, THISCALL, uint32_t, DeckTable_AddFlyingTile,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5))
 {
     uint8_t *obj;
@@ -22,8 +22,8 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
 
     obj = (uint8_t *)CALL(Mem_Alloc, 0x90);
     if (obj != 0) {
-        CALL(sub_45cf80, obj, 1);
-        CALL(CardList_EnsureInit, obj + 0x10);
+        CALL(ScreenObject_Construct, obj, 1);
+        CALL(CardArt_ConstructBase, obj + 0x10);
 
         *(volatile uint32_t *)(obj + 0x14) = 0xffffffffu;
         *(volatile uint32_t *)(obj + 0x70) = 0xffffffffu;
@@ -47,7 +47,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
         *(volatile uint16_t *)(obj + 0x6c) = (uint16_t)((w6c & 0x3ffeu) | 0x8000u);
 
         *(volatile uint32_t *)(obj + 0x0c) = 3000;
-        GAME_VAR(uint8_t, 0x5f339c) = 1;
+        DeckTable_ShowPointed = 1;
         *(volatile uint32_t *)(obj + 0x74) = 0x100u;
         *(volatile uint8_t *)(obj + 0x1d) = 0;
         *(volatile uint32_t *)(obj + 0x4c) = 0;
@@ -55,7 +55,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
         *(volatile uint32_t *)(obj + 0x20) = 0;
         *(volatile uint32_t *)(obj + 0x44) = 0;
         *(volatile uint32_t *)(obj + 0x48) = 0;
-        GAME_VAR(uint32_t, 0x5f33a0) = 0;
+        DeckTable_SelectedTile = 0;
         *(volatile uint32_t *)(obj + 0x50) = arg1;
         *(volatile uint32_t *)(obj + 0x14) = arg1;
     }
@@ -83,7 +83,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
         local.next = &local;
     }
 
-    CALL(Vector_InsertCopies, self, *(uint32_t *)(self + 0x8), 1, &local);
+    CALL(Vector_InsertTileRefs, self, *(uint32_t *)(self + 0x8), 1, &local);
 
     local.vtbl = (void **)STR(0x5db7f8, "p}G");
     return CALL(SharedRef_Release, &local);

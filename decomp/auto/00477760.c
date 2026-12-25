@@ -11,7 +11,7 @@ _Static_assert(offsetof(Node477760, value) == 4 && offsetof(Node477760, prev) ==
                offsetof(Node477760, next) == 0xc, "Node477760");
 
 /* initializes a list node; self-links it when the flag is non-zero */
-GAME_FN(0x477760, THISCALL, void, Node477760_Init, (Node477760 *self, uint32_t value, uint8_t selfLink)) {
+GAME_FN(0x477760, THISCALL, void, SharedRef_ConstructBadge, (Node477760 *self, uint32_t value, uint8_t selfLink)) {
     self->value = value;
     self->vtbl = (void *)STR(0x5db7e4, "0}G");
     if (selfLink != 0) {

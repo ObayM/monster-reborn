@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Tears down an object: releases its tree/vector members, shared globals, refcounted buffer and subobjects. */
-GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
+GAME_FN(0x453e40, THISCALL, uint32_t, ExodiaEffect_Destruct, (uint8_t *self)) {
     uint32_t l10, l14, l20, l24, l28;
     uint32_t *r1, *r2;
     uint32_t u3, u4;
@@ -15,19 +15,19 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
     uint32_t first, last;
     uint8_t *vec2;
 
-    *(uint32_t *)(self + 0xa8) = 0x5da604u;
+    *(uint32_t *)(self + 0xa8) = ADDR(ObjectList_Vtable);
     base = (uint32_t)(self + 0xa8);
     l10 = base;
 
-    r1 = (uint32_t *)CALL(sub_413640, 0x5f3328u, &l20, &l10);
-    r2 = (uint32_t *)CALL(sub_413620, 0x5f3328u, &l24, &l10);
+    r1 = (uint32_t *)CALL(DwordMap_FindUpper, 0x5f3328u, &l20, &l10);
+    r2 = (uint32_t *)CALL(DwordMap_FindLower, 0x5f3328u, &l24, &l10);
 
     u3 = *r1;
     u4 = *r2;
 
     l14 = 0u;
-    CALL(TreeIter_CountUntil, u4, u3, &l14);
-    CALL(Tree_EraseRange_412cd0, 0x5f3328u, &l28, u4, u3);
+    CALL(Map_CountRange, u4, u3, &l14);
+    CALL(DwordMap_EraseRange, 0x5f3328u, &l28, u4, u3);
 
     vec = base ? (uint8_t *)(base + 4u) : (uint8_t *)0;
     p = *(uint32_t *)(vec + 4);
@@ -43,22 +43,22 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
     *(uint32_t *)(vec + 8) = 0u;
     *(uint32_t *)(vec + 12) = 0u;
 
-    *(uint32_t *)(self + 0xa4) = 0x5da888u;
+    *(uint32_t *)(self + 0xa4) = ADDR(CardArt_Vtable);
 
-    count = GAME_VAR(uint32_t, 0x5f2ff0) - 1u;
-    GAME_VAR(uint32_t, 0x5f2ff0) = count;
+    count = CardArt_Users - 1u;
+    CardArt_Users = count;
     if (count == 0u) {
-        obj = GAME_VAR(uint32_t, 0x5f2ff8);
+        obj = CardArt_FullList;
         if (obj != 0u) {
             vt = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vt + 0x34), obj, 1u);
-            GAME_VAR(uint32_t, 0x5f2ff8) = 0u;
+            CardArt_FullList = 0u;
         }
-        obj = GAME_VAR(uint32_t, 0x5f2ff4);
+        obj = CardArt_MiniList;
         if (obj != 0u) {
             vt = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vt + 0x34), obj, 1u);
-            GAME_VAR(uint32_t, 0x5f2ff4) = 0u;
+            CardArt_MiniList = 0u;
         }
     }
 
@@ -77,16 +77,16 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
     *(uint32_t *)(sub + 0x80) = 0u;
     *(uint32_t *)(sub + 0x84) = 0u;
     *(uint32_t *)(sub + 0x88) = 0u;
-    *(uint32_t *)sub = 0x5da4b0u;
+    *(uint32_t *)sub = ADDR(ImageList_Vtable);
 
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffffu);
 
     last = *(uint32_t *)(sub + 0x64);
     first = *(uint32_t *)(sub + 0x60);
     vec2 = sub + 0x5c;
-    CALL(Vec_Erase, vec2, first, last);
+    CALL(OwnVec_Erase, vec2, first, last);
     CALL(OwnVec_Clear, vec2);
-    CALL(sub_549630, sub);
+    CALL(AssetList_Destruct, sub);
 
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

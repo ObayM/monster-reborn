@@ -9,15 +9,15 @@ GAME_FN(0x404920, CDECLCALL, void, Command_ShowPhase, (uint32_t param)) {
         a ^= ((a + 1) ^ a) & 0x7f;
         Command_State = a;
         if (param == 3) {
-            CALL(sub_413a90, v);
+            CALL(AttackDisplay_Begin, v);
         } else if ((Duel_Phase & 0xe) == 6) {
-            CALL(sub_413ac0);
+            CALL(AttackDisplay_Hide);
         }
         {
             uint16_t w = (uint16_t)(((param & 7) << 1) | (GAME_VAR(uint16_t, ADDR(Duel_Phase)) & 0xfff1));
             GAME_VAR(uint16_t, ADDR(Duel_Phase)) = w;
         }
-        CALL(sub_481230, Phase_Buttons, v, param);
+        CALL(PhaseButtons_Show, Phase_Buttons, v, param);
         return;
     }
     {

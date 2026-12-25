@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Fades the sub-object at +8 over 25 timer ticks, probes it at -10000, restores the level, clears flags +0x34/+0x35 and returns the probe result's low byte */
-GAME_FN(0x494c10, THISCALL, uint32_t, sub_494c10, (void *self)) {
+GAME_FN(0x494c10, THISCALL, uint32_t, MusicPlayer_FadeOutAndStop, (void *self)) {
     uint32_t *timer = (uint32_t *)&ORIG_STACK(uint32_t, 0x10);
     uint32_t base, step, i;
     uint32_t res;

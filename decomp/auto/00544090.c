@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor */
-GAME_FN(0x544090, THISCALL, void *, ScalarDeletingDestructor_544090, (void *self, uint32_t flags)) {
-    CALL(sub_543df0, self);
+GAME_FN(0x544090, THISCALL, void *, SharedRef_DeleteArchive, (void *self, uint32_t flags)) {
+    CALL(SharedRef_DestructArchive, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

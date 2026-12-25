@@ -11,8 +11,8 @@ struct SharedRef {
 _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &&
                offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
-GAME_FN(0x41a730, THISCALL, void, SharedRef_Dtor_41a730, (SharedRef *self)) {
-    self->vtbl = (void **)0x5da880;
+GAME_FN(0x41a730, THISCALL, void, SharedRef_DestructCardPicture, (SharedRef *self)) {
+    self->vtbl = (void **)ADDR(SharedRef_CardPictureVtable);
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {
@@ -26,5 +26,5 @@ GAME_FN(0x41a730, THISCALL, void, SharedRef_Dtor_41a730, (SharedRef *self)) {
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = (void **)0x5da448;
+    self->vtbl = (void **)ADDR(SharedRef_BaseVtable);
 }

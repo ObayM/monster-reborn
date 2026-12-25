@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT _xtoa: converts an unsigned value to a string in the given radix, with optional leading '-' */
-GAME_FN(0x5c4e68, CDECLCALL, void, Xtoa_5c4e68, (uint32_t val, char *buf, uint32_t radix, int32_t is_neg)) {
+GAME_FN(0x5c4e68, CDECLCALL, void, Crt_UintToString, (uint32_t val, char *buf, uint32_t radix, int32_t is_neg)) {
     char *first;
     char *p = buf;
     if (is_neg != 0) {

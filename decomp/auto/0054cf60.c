@@ -10,7 +10,7 @@ typedef struct Str54 {
 _Static_assert(offsetof(Str54, data) == 4 && offsetof(Str54, length) == 8 &&
                offsetof(Str54, capacity) == 0xc, "Str54");
 
-GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
+GAME_FN(0x54cf60, THISCALL, uint32_t, WideString_Reserve,
         (Str54 *self, uint32_t n, uint32_t flag))
 {
     uint32_t eax;
@@ -19,7 +19,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
     uint8_t cl;
 
     if (n > 0x7ffffffdu) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     eax = self->data;
@@ -33,7 +33,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
                 self->capacity = 0;
                 return eax & 0xffffff00u;
             }
-            ret = CALL(WideStr_Alloc, self, n);
+            ret = CALL(WideString_Grow, self, n);
             return (ret & 0xffffff00u) | 1u;
         }
     }
@@ -84,7 +84,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
                 self->data = 0;
                 self->length = 0;
                 self->capacity = 0;
-                ret = CALL(WideStr_Alloc, self, n);
+                ret = CALL(WideString_Grow, self, n);
                 return (ret & 0xffffff00u) | 1u;
             }
             eax = CALL(Mem_Free, eax - 2);
@@ -93,7 +93,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
         self->data = 0;
         self->length = 0;
         self->capacity = 0;
-        ret = CALL(WideStr_Alloc, self, n);
+        ret = CALL(WideString_Grow, self, n);
         return (ret & 0xffffff00u) | 1u;
     }
 
@@ -101,7 +101,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
         goto return_one;
     }
 
-    ret = CALL(WideStr_Alloc, self, n);
+    ret = CALL(WideString_Grow, self, n);
     return (ret & 0xffffff00u) | 1u;
 
 return_one:

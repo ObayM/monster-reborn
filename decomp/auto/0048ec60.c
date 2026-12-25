@@ -1,23 +1,23 @@
 #include "../decomp.h"
 
 /* constructs a tree/map container: stores two bytes, allocates a sentinel head node (creating the shared nil node on first use) */
-GAME_FN(0x48ec60, THISCALL, uint8_t *, sub_48ec60, (uint8_t *self, uint8_t *a, uint8_t *b)) {
+GAME_FN(0x48ec60, THISCALL, uint8_t *, PluginSet_Construct, (uint8_t *self, uint8_t *a, uint8_t *b)) {
     uint32_t dummy = 0;
     uint32_t nil, node;
     FIELD(uint8_t, self, 0) = *b;
     FIELD(uint8_t, self, 1) = *a;
     FIELD(uint8_t, self, 8) = 0;
     CALL(CritSec_Enter, &dummy);
-    if (GAME_VAR(uint32_t, 0x5f3448) == 0) {
+    if (PluginSet_Nil == 0) {
         uint32_t p = CALL(Mem_Alloc, 0x20);
         FIELD(uint32_t, p, 4) = 0;
         FIELD(uint32_t, p, 0x1c) = 1;
-        GAME_VAR(uint32_t, 0x5f3448) = p;
+        PluginSet_Nil = p;
         FIELD(uint32_t, p, 0) = 0;
-        FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3448), 8) = 0;
+        FIELD(uint32_t, PluginSet_Nil, 8) = 0;
     }
-    GAME_VAR(uint32_t, 0x5f344c) = GAME_VAR(uint32_t, 0x5f344c) + 1;
-    nil = GAME_VAR(uint32_t, 0x5f3448);
+    PluginSet_NilUsers = PluginSet_NilUsers + 1;
+    nil = PluginSet_Nil;
     node = CALL(Mem_Alloc, 0x20);
     FIELD(uint32_t, node, 4) = nil;
     FIELD(uint32_t, node, 0x1c) = 0;
@@ -26,6 +26,6 @@ GAME_FN(0x48ec60, THISCALL, uint8_t *, sub_48ec60, (uint8_t *self, uint8_t *a, u
     FIELD(uint32_t, node, 0) = node;
     node = FIELD(uint32_t, self, 4);
     FIELD(uint32_t, node, 8) = node;
-    CALL_THIS(AT_sub_5c1ec9, &dummy);
+    CALL_THIS(AT_CritSec_Leave, &dummy);
     return self;
 }

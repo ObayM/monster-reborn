@@ -23,7 +23,7 @@ GAME_FN(0x590a20, CDECLCALL, uint16_t, Run_Wroughtweiler, (StateArg590a20 *p)) {
     case 0x7d: {
         uint32_t flags = Duel_Seats;
         if (((((flags >> 1) & 3u) >> bit) & 1u) == 0) {
-            CALL(FindEntryByHighByte_40ccb0, (state == 0x7c) + 1);
+            CALL(Selection_FindIndexByNumber, (state == 0x7c) + 1);
         } else {
             CALL(Cpu_PickCard, bit, (uint32_t)p->w0, 0);
         }

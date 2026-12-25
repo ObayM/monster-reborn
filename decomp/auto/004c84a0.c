@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* Applies a table-driven 16-bit mix to *self using a source word, source byte, and index. */
-GAME_FN(0x4c84a0, THISCALL, uint32_t, sub_4c84a0, (uint16_t *self, uint16_t *src, uint32_t index)) {
+GAME_FN(0x4c84a0, THISCALL, uint32_t, Pixel555_MixOwnAlpha, (uint16_t *self, uint16_t *src, uint32_t index)) {
     uint32_t byteIndex = (((uint32_t)((const uint8_t *)src)[2] + (index << 4)) << 4);
-    uint8_t selector = *(const uint8_t *)(uintptr_t)(0xa2ee04u + byteIndex);
+    uint8_t selector = *(const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + byteIndex);
     uint32_t v = ((uint32_t)selector & 0xf0u) << 12;
 
     uint32_t oldValue = *self;

@@ -10,7 +10,7 @@ static uint32_t sar32_55a0c0(uint32_t v, unsigned n) {
 }
 
 /* Tiles a transformed rendering primitive, or directly forwards one primitive when scaled fully. */
-GAME_FN(0x55a0c0, CDECLCALL, uint32_t, DrawTiledTransformed_55a0c0,
+GAME_FN(0x55a0c0, CDECLCALL, uint32_t, Wipe_RotateBlocks,
         (uint32_t obj, uint32_t boundsObj, uint32_t xArg, uint32_t yArg,
          uint32_t scale, uint32_t mode, uint32_t extra, uint32_t flag))
 {
@@ -38,7 +38,7 @@ GAME_FN(0x55a0c0, CDECLCALL, uint32_t, DrawTiledTransformed_55a0c0,
         uint32_t boundsVt = *(uint32_t *)boundsObj;
         CALL_THIS(((uint32_t *)boundsVt)[14], boundsObj,
                   (uint32_t)(frame + 0x14), (uint32_t)(frame + 0x04));
-        CALL(sub_558bc0);
+        CALL(Wipe_EnsureTables);
 
         uint32_t width = *(uint32_t *)(frame + 0x14);
         uint32_t height = *(uint32_t *)(frame + 0x04);
@@ -66,8 +66,8 @@ GAME_FN(0x55a0c0, CDECLCALL, uint32_t, DrawTiledTransformed_55a0c0,
                     uint32_t idxA = sar32_55a0c0(ph, 2) & 0x1ffu;
                     uint32_t idxB = (ph + 0xffffff80u) & 0x1ffu;
 
-                    *(uint32_t *)(frame + 0x18) = 0xa52ee8u + idxA * 4u;
-                    *(uint32_t *)(frame + 0x1c) = 0xa52ee8u + idxB * 4u;
+                    *(uint32_t *)(frame + 0x18) = ADDR(Math_Cosines) + idxA * 4u;
+                    *(uint32_t *)(frame + 0x1c) = ADDR(Math_Cosines) + idxB * 4u;
 
                     {
                         uint32_t x = 0;

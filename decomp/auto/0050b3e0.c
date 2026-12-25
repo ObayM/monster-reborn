@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Blends two 16-bit RGB565 color values and stores the result in *self */
-GAME_FN(0x50b3e0, THISCALL, uint32_t, Blend565_50b3e0, (uint16_t *self, uint16_t *arg)) {
+GAME_FN(0x50b3e0, THISCALL, uint32_t, Pixel555_SubSat, (uint16_t *self, uint16_t *arg)) {
     uint32_t a = *self;
     uint32_t b = *arg;
     uint32_t not_a = ~a;

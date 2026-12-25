@@ -12,7 +12,7 @@ static uint8_t *Unshare_541c30(Str_541c30 *t, uint8_t *p) {
     if (p) {
         uint8_t b = p[-1];
         if (b != 0 && b != 0xff) {
-            CALL(StrBuf_Reserve, t, t->len, 0);
+            CALL(String_Reserve, t, t->len, 0);
             p = t->ptr;
         }
         if (p) {
@@ -26,12 +26,12 @@ static uint8_t *Unshare_541c30(Str_541c30 *t, uint8_t *p) {
 /* copies a path string, stripping everything up to and including the last '\\' or '/'; empty source yields a default constant string */
 GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_541c30 *src)) {
     if (src->len == 0) {
-        const char *k = (const char *)0x5f23d4;
+        const char *k = (const char *)ADDR(String_Blank);
         uint32_t n = 0;
         ret->alloc = (uint8_t)(uint32_t)ret;
-        CALL(RefString_Release, ret, 0);
+        CALL(String_Tidy, ret, 0);
         while (k[n]) n++;
-        if ((uint8_t)CALL(StrBuf_Reserve, ret, n, 1)) {
+        if ((uint8_t)CALL(String_Reserve, ret, n, 1)) {
             uint8_t *d = ret->ptr;
             uint32_t i;
             for (i = 0; i < n; i++) d[i] = (uint8_t)k[i];
@@ -44,7 +44,7 @@ GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_
         uint8_t *edi, *p, *last;
         uint32_t cl;
         tmp.alloc = (uint8_t)(uint32_t)ret;
-        CALL(RefString_Release, &tmp, 0);
+        CALL(String_Tidy, &tmp, 0);
         CALL(String_AssignSub, &tmp, src, 0, String_NoPosition);
         edi = Unshare_541c30(&tmp, tmp.ptr);
 
@@ -56,7 +56,7 @@ GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_
             if (cl) {
                 cl = 0;
                 p++;
-            } else if (GAME_VAR(uint8_t, 0xa59841 + al) & 4) {
+            } else if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + al) & 4) {
                 cl = 1;
                 p++;
             } else {
@@ -70,7 +70,7 @@ GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_
             uint32_t pos, n;
             edi = Unshare_541c30(&tmp, edi);
             last++;
-            CALL(sub_44ee30, &tmp);
+            CALL(String_Freeze, &tmp);
             if (edi == 0) pos = 0;
             else pos = (uint32_t)(edi - tmp.ptr);
             if (last == 0) n = 0;

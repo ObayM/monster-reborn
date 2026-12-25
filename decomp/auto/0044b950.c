@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns 1 if global Duel_Mode is 0, 1, or 3, else 0 */
-GAME_FN(0x44b950, CDECLCALL, uint32_t, sub_44b950, (void)) {
+/* True in the game modes 0, 1 and 3. */
+GAME_FN(0x44b950, CDECLCALL, uint32_t, Duel_KeepsResult, (void)) {
     uint32_t val = Duel_Mode;
     if (val == 0 || val == 1 || val == 3) {
         return 1;

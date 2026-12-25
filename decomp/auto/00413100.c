@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 typedef uint32_t U_413100;
-#define NIL_413100 (GAME_VAR(U_413100 *, 0x5f2fc0))
+#define NIL_413100 (GAME_VAR(U_413100 *, ADDR(DwordMap_Nil)))
 
 static void RotL_413100(U_413100 *tree, U_413100 *s, U_413100 *g) {
     U_413100 *t, *h, *p;
@@ -20,7 +20,7 @@ static void RotL_413100(U_413100 *tree, U_413100 *s, U_413100 *g) {
     }
     t[0] = (U_413100)s;
     s[1] = (U_413100)t;
-    CALL_THIS(AT_sub_5c1ec9, g);
+    CALL_THIS(AT_CritSec_Leave, g);
 }
 
 static void RotR_413100(U_413100 *tree, U_413100 *s, U_413100 *g) {
@@ -40,17 +40,17 @@ static void RotR_413100(U_413100 *tree, U_413100 *s, U_413100 *g) {
     }
     t[2] = (U_413100)s;
     s[1] = (U_413100)t;
-    CALL_THIS(AT_sub_5c1ec9, g);
+    CALL_THIS(AT_CritSec_Leave, g);
 }
 
 /* red-black tree (std::map/set) erase(iterator): unlinks node, rebalances, frees it, returns iterator in *out */
-GAME_FN(0x413100, THISCALL, U_413100 *, Tree_Erase_413100, (U_413100 *self, U_413100 *out, U_413100 *param_3)) {
+GAME_FN(0x413100, THISCALL, U_413100 *, DwordMap_EraseNode, (U_413100 *self, U_413100 *out, U_413100 *param_3)) {
     U_413100 l18 = 0, l1c = 0, l20 = 0;
     U_413100 *z = param_3;
     U_413100 *lc = z;
     U_413100 *x, *y, *h, *p, *t;
 
-    CALL(TreeIter_Next_412a60, &param_3);
+    CALL(DwordMap_Next, &param_3);
     CALL(CritSec_Enter, &l20);
 
     x = (U_413100 *)z[0];
@@ -66,7 +66,7 @@ GAME_FN(0x413100, THISCALL, U_413100 *, Tree_Erase_413100, (U_413100 *self, U_41
         U_413100 *e = (U_413100 *)y[0];
         while (e != NIL_413100) { y = e; e = (U_413100 *)y[0]; }
     }
-    CALL_THIS(AT_sub_5c1ec9, &l18);
+    CALL_THIS(AT_CritSec_Leave, &l18);
     x = (U_413100 *)y[2];
     lc = y;
     if (y == z) goto simple;
@@ -119,7 +119,7 @@ simple:
                 U_413100 *e = (U_413100 *)x[0];
                 while (e != NIL_413100) { y = e; e = (U_413100 *)y[0]; }
             }
-            CALL_THIS(AT_sub_5c1ec9, &l1c);
+            CALL_THIS(AT_CritSec_Leave, &l1c);
             h = (U_413100 *)self[1];
             h[0] = (U_413100)y;
         }
@@ -135,7 +135,7 @@ simple:
                 U_413100 *e = (U_413100 *)x[2];
                 while (e != NIL_413100) { y = e; e = (U_413100 *)y[2]; }
             }
-            CALL_THIS(AT_sub_5c1ec9, &l1c);
+            CALL_THIS(AT_CritSec_Leave, &l1c);
             h = (U_413100 *)self[1];
             h[2] = (U_413100)y;
         }
@@ -200,6 +200,6 @@ fixup:
     CALL(Mem_Free, lc);
     self[3] = self[3] - 1;
     *out = (U_413100)param_3;
-    CALL_THIS(AT_sub_5c1ec9, &l20);
+    CALL_THIS(AT_CritSec_Leave, &l20);
     return out;
 }

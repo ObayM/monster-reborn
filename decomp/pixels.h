@@ -44,9 +44,9 @@ static inline uint8_t get_alpha(int format, const uint8_t *s) { return !has_alph
 #define DIFF_TABLE   0x60ef03
 #define TABLE_565    0x62ee04
 #define TABLE_555    0x82ee04
-#define MUL_TABLE    0xa2ee04
-#define INV_TABLE    0x5f6e04
-#define ALPHA_TABLE  0xa3ed04
+#define MUL_TABLE    ADDR(Pixel_MulTable)
+#define INV_TABLE    ADDR(Pixel_InverseTable)
+#define ALPHA_TABLE  ADDR(Pixel_AlphaTable)
 #define TAB8(t, i) GAME_VAR(uint8_t, (t) + (i))
 
 static inline void rgb(uint8_t *d, const uint8_t *s) { uint8_t r = s[0], g = s[1], b = s[2]; d[0] = r; d[1] = g; d[2] = b; }
@@ -80,10 +80,10 @@ _Static_assert(offsetof(struct object, s) == 0xc && offsetof(struct object, form
 static inline int lock(struct object *dst, struct object *src) {
     if (CALL(Surface_Lock, dst)) return 0;
     if (!CALL(Surface_Lock, src)) return 1;
-    CALL(sub_4ac2b0, dst);
+    CALL(Surface_Unlock, dst);
     return 0;
 }
-static inline uint32_t unlock(struct object *dst, struct object *src, uint32_t result) { CALL(sub_4ac2b0, src); CALL(sub_4ac2b0, dst); return result; }
+static inline uint32_t unlock(struct object *dst, struct object *src, uint32_t result) { CALL(Surface_Unlock, src); CALL(Surface_Unlock, dst); return result; }
 static inline uint32_t color_key(struct object *src) { return CALL_THIS(GAME_VAR(uint32_t, src->vtable + 0x74), src); }
 
 #endif

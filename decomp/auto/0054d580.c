@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* takes a std::string by value, builds a substring temp from it, passes that to Mutex_Create, and runs Thread_Wait if that returns 0 or 1; then releases the argument's refcounted buffer */
-GAME_FN(0x54d580, THISCALL, void, sub_54d580, (uint32_t self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)) {
+/* takes a std::string by value, builds a substring temp from it, passes that to Mutex_Create, and runs Mutex_Wait if that returns 0 or 1; then releases the argument's refcounted buffer */
+GAME_FN(0x54d580, THISCALL, void, Mutex_CreateAndWait, (uint32_t self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)) {
     uint32_t s[4];
     uint32_t t[4];
     uint32_t r;
@@ -16,7 +16,7 @@ GAME_FN(0x54d580, THISCALL, void, sub_54d580, (uint32_t self, uint32_t a0, uint3
     r = CALL(Mutex_Create, self, t[0], t[1], t[2], t[3]);
     if (r == 0 || r == 1) {
         if (r == 1) {
-            CALL(Thread_Wait, self);
+            CALL(Mutex_Wait, self);
         }
     }
     p = s[1];

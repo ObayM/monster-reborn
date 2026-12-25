@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* returns field 0x1c of the object from helper ThreadTable_FindCurrent_494680, or 0 if none */
-GAME_FN(0x494020, CDECLCALL, uint32_t, sub_494020, (void)) {
-    uint32_t obj = CALL(ThreadTable_FindCurrent_494680);
+/* HWND of this thread's program, 0 if there is none. */
+GAME_FN(0x494020, CDECLCALL, uint32_t, WinApp_GetCurrentWindow, (void)) {
+    uint32_t obj = CALL(ThreadTable_GetApp);
     if (obj == 0) {
         return 0;
     }

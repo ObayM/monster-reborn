@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* dispatches a blit through a vtable, slicing vertically when required */
-GAME_FN(0x54e030, CDECLCALL, uint32_t, BlitDispatch_54e030,
+GAME_FN(0x54e030, CDECLCALL, uint32_t, Wipe_FlipRows,
         (uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3,
          int32_t a4, uint32_t a5, uint32_t a6, uint32_t a7))
 {

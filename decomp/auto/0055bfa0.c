@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets a holder: frees the old object if one was held, then allocates and constructs a new one */
-GAME_FN(0x55bfa0, THISCALL, void, sub_55bfa0, (uint8_t *self)) {
+GAME_FN(0x55bfa0, THISCALL, void, WipeCosines_Create, (uint8_t *self)) {
     uint8_t had = self[0];
     uint32_t obj;
     self[0] = 0;

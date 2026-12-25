@@ -2,7 +2,7 @@
 
 /* classifies a character using the fast type table or GetStringTypeA, then masks the result */
 GAME_FN(0x5c7b09, CDECLCALL, uint32_t, Char_GetTypeMask, (uint32_t ch, uint32_t mask)) {
-    uint32_t base = GAME_VAR(uint32_t, 0x5f0fe8);
+    uint32_t base = Ctype_Table;
 
     if (ch + 1U <= 0x100U) {
         uint16_t typeWord = *(uint16_t *)(base + ch * 2U);
@@ -27,7 +27,7 @@ GAME_FN(0x5c7b09, CDECLCALL, uint32_t, Char_GetTypeMask, (uint32_t ch, uint32_t 
     }
 
     uint16_t charType;
-    uint32_t ok = CALL(GetStringTypeA_5cb181, 1, (uint32_t)buf, len, (uint32_t)&charType, 0, 0, 1);
+    uint32_t ok = CALL(Crt_GetStringTypeA, 1, (uint32_t)buf, len, (uint32_t)&charType, 0, 0, 1);
     if (ok == 0) {
         return 0;
     }

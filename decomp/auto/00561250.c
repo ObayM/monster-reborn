@@ -40,14 +40,14 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
 
     tmp1.allocator = (uint8_t)ORIG_STACK(uint8_t, 0xb);
 
-    (void)CALL(RefString_Release, &tmp1, 0);
+    (void)CALL(String_Tidy, &tmp1, 0);
 
     len = 0;
     while (src[len] != 0) {
         len++;
     }
 
-    ok = CALL(StrBuf_Reserve, &tmp1, len, 1);
+    ok = CALL(String_Reserve, &tmp1, len, 1);
     if ((uint8_t)ok != 0) {
         dst = tmp1.data;
         for (i = 0; i < len; i++) {
@@ -70,7 +70,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
 
     if (!skip) {
         outRet = CALL(String_Prepend, &tmp2, 0x40, &tmp1);
-        (void)CALL(Str_Assign_544e00, self + 0xc, outRet);
+        (void)CALL(Font_SetFace, self + 0xc, outRet);
 
         p = tmp2.data;
         if (p != 0) {
@@ -84,7 +84,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
     }
 
     result = CALL(TextImage_DrawDown2x, self);
-    (void)CALL(Str_Assign_544e00, self + 0xc, &tmp1);
+    (void)CALL(Font_SetFace, self + 0xc, &tmp1);
 
     p = tmp1.data;
     if (p != 0) {

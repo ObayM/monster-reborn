@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances a small state machine and initializes/updates a table entry from packed globals */
-GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
+GAME_FN(0x408d30, CDECLCALL, void, Command_MovePlaceCard, (void)) {
     uint16_t ax = Event_Arg1;
     uint32_t d = Event_Arg2;
     uint32_t A = (uint32_t)(ax & 0xff);

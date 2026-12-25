@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* allocates a surface's pixel buffer for the given width, height and format and marks it ready */
-GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
+GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_CreateBuffer,
         (uint8_t *self, int32_t width, int32_t height, int32_t format))
 {
     uint32_t rect[4], header[11];
@@ -80,6 +80,6 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
     FIELD(int32_t, self, 0x74) = format;
     FIELD(uint32_t, self, 0x2c) = (uint32_t)format;
     FIELD(uint8_t, self, 0x7b) = 1;
-    CALL(Surface_FillRect_4b1160, self, 0);
+    CALL(Surface_FillRect, self, 0);
     return 0;
 }

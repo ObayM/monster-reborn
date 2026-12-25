@@ -6,7 +6,7 @@ static __attribute__((noinline)) uint32_t ZeroOf_47f650(uint32_t x) {
     return t - x;
 }
 
-GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
+GAME_FN(0x47f650, THISCALL, uint8_t, CardAlbum_Click, (uint8_t *self)) {
     int32_t state;
 
     if (FIELD(uint32_t, self, 0x440) != 0)
@@ -14,7 +14,7 @@ GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
 
     if (FIELD(uint8_t, self, 0x43c) != 0) {
         if (FIELD(int32_t, self, 0x42c) == -3) {
-            CALL(sub_47f610, self, 0xffffffffu, 1u);
+            CALL(CardAlbum_SetPage, self, 0xffffffffu, 1u);
             (void)CALL(Sound_Play, 0x10000001u, 0);
         }
         if (FIELD(uint8_t, self, 0x43c) != 0)
@@ -22,7 +22,7 @@ GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
     }
 
     if (FIELD(int32_t, self, 0x42c) == -2) {
-        CALL(sub_47f610, self, 0xffffffffu, 1u);
+        CALL(CardAlbum_SetPage, self, 0xffffffffu, 1u);
         (void)CALL(Sound_Play, 0x10000001u, 0);
     }
 
@@ -63,7 +63,7 @@ check_state:
         if (current <= 0)
             return 0;
         v = (uint32_t)current - 1u;
-        CALL(sub_47f610, self, v, 0u);
+        CALL(CardAlbum_SetPage, self, v, 0u);
         (void)CALL(Sound_Play, 0x10000001u, 0);
         (void)ZeroOf_47f650(v);
         return 0;
@@ -76,7 +76,7 @@ check_state:
         if (current >= limit)
             return 0;
         v = (uint32_t)current + 1u;
-        CALL(sub_47f610, self, v, 1u);
+        CALL(CardAlbum_SetPage, self, v, 1u);
         (void)CALL(Sound_Play, 0x10000001u, 0);
         (void)ZeroOf_47f650(v);
         return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* looks up two table-based 16-bit remaps and writes their sum when the source word differs from self's word */
-GAME_FN(0x4ed4c0, THISCALL, void, sub_4ed4c0, (uint8_t *self, uint8_t *dst, uint8_t *src)) {
+GAME_FN(0x4ed4c0, THISCALL, void, Keyed555_MixTwoAlphas, (uint8_t *self, uint8_t *dst, uint8_t *src)) {
     uint16_t src_word = *(uint16_t *)src;
     if (src_word == *(uint16_t *)self) {
         return;

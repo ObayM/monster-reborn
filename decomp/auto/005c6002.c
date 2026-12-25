@@ -12,15 +12,15 @@ _Static_assert(offsetof(StrObj, vtbl) == 0 && offsetof(StrObj, data) == 4 && off
 GAME_FN(0x5c6002, THISCALL, StrObj *, StrObj_Construct, (StrObj *self, StrObj *src)) {
     uint32_t n;
 
-    self->vtbl = (uint32_t *)0x5ddd90;
+    self->vtbl = (uint32_t *)ADDR(Exception_Vtable);
     self->len = src->len;
     if (src->len == 0) {
         self->data = src->data;
     } else {
-        n = CALL(strlen_5c6070, src->data) + 1;
+        n = CALL(Crt_StrLen, src->data) + 1;
         self->data = (char *)CALL(Mem_Alloc, n);
         if (self->data != NULL) {
-            CALL(strcpy_5c91b0, self->data, src->data);
+            CALL(Crt_StrCopy, self->data, src->data);
         }
     }
     return self;

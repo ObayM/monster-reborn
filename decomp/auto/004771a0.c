@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* constructor: sets up sub-objects, strings and initial sprite entry at self */
-GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
+/* A rectangle drawn with moving dashes. */
+GAME_FN(0x4771a0, THISCALL, uint8_t *, DashRect_Construct, (uint8_t *self)) {
     uint32_t byval[4];
     uint8_t *const S = (uint8_t *)guest_frame();
     uint8_t *edi = self + 0x14;
@@ -11,25 +11,25 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
     FIELD(uint8_t, S, 0x13) = ORIG_STACK(uint8_t, 0x13);
     FIELD(uint32_t, S, 0x18) = (uint32_t)self;
 
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
 
     FIELD(uint32_t, S, 0x14) = (uint32_t)edi;
-    CALL(sub_549520, edi);
-    FIELD(uint32_t, edi, 0x00) = 0x5da504u;
+    CALL(AssetList_Construct, edi);
+    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_BaseVtable);
 
-    CALL(sub_44c710, edi + 0x5c);
-    FIELD(uint32_t, edi, 0x00) = 0x5da4b0u;
+    CALL(Vector_Construct, edi + 0x5c);
+    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, edi, 0x6c) = 0;
     FIELD(uint32_t, edi, 0x78) = 0;
     FIELD(uint32_t, edi, 0x74) = 0;
     FIELD(uint32_t, edi, 0x70) = 0;
 
     FIELD(uint8_t, edi, 0x7c) = FIELD(uint8_t, S, 0x12);
-    CALL(RefString_Release, edi + 0x7c, 0);
+    CALL(String_Tidy, edi + 0x7c, 0);
 
-    FIELD(uint32_t, edi, 0x00) = 0x5da45cu;
+    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
 
-    CALL(sub_4a9cc0, ebp_obj);
+    CALL(Surface_Construct, ebp_obj);
 
     FIELD(uint32_t, self, 0x130) = 0;
     FIELD(uint8_t, self, 0x148) = 1;
@@ -48,7 +48,7 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
 
         FIELD(uint32_t, S, 0x1c) = (uint32_t)tmp;
         src1 = FIELD(uint32_t, S, 0x14);
-        CALL(StrCopyAppend_40eed0, tmp, res2, src1);
+        CALL(String_Concat, tmp, res2, src1);
     }
 
     {
@@ -58,8 +58,8 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
                   FIELD(uint32_t, (uint8_t *)byval, 0x08), FIELD(uint32_t, (uint8_t *)byval, 0x0c));
     }
 
-    CALL(RefString_Release, S + 0x20, 1);
-    CALL(RefString_Release, S + 0x30, 1);
+    CALL(String_Tidy, S + 0x20, 1);
+    CALL(String_Tidy, S + 0x30, 1);
 
     {
         uint32_t vt_ebp = FIELD(uint32_t, ebp_obj, 0x00);

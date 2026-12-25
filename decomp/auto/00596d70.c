@@ -60,7 +60,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
             return 0;
         }
 
-        CALL(sub_449780, side, (uint32_t)idx);
+        CALL(FieldView_MarkZone, side, (uint32_t)idx);
         if ((Input_Pressed & 0x201u) == 0u) {
             return 0;
         }
@@ -106,7 +106,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
             return 0;
         }
 
-        CALL(sub_449780, side, (uint32_t)idx);
+        CALL(FieldView_MarkZone, side, (uint32_t)idx);
         if ((Input_Pressed & 0x201u) == 0u) {
             return 0;
         }

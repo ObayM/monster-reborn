@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* inserts a shared-ref value into a vector, then links or releases the stored object */
-GAME_FN(0x482b60, THISCALL, void, sub_482b60, (uint32_t self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
+GAME_FN(0x482b60, THISCALL, void, Vector_PushKeyRef, (uint32_t self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
     volatile uint32_t *o = STACK_ARGS(uint32_t, 0);   /* the by-value argument, filled by the insert */
-    CALL(SharedRefVec_InsertN, self, FIELD(uint32_t, self, 8), 1, (uint32_t)o);
+    CALL(Vector_InsertKeyRefs, self, FIELD(uint32_t, self, 8), 1, (uint32_t)o);
     uint32_t v = o[2];
     o[0] = STR(0x5dbb3c, "@-H");
     if (v != 0) {

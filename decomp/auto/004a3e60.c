@@ -5,12 +5,12 @@ static void write32(uint32_t addr, uint32_t val) { *(uint32_t *)addr = val; }
 static unsigned char read8(uint32_t addr) { return *(unsigned char *)addr; }
 
 /* blits a rectangular tile region, preserving the destination high byte; returns 0 */
-GAME_FN(0x4a3e60, THISCALL, uint32_t, sub_4a3e60, (void *self, void *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
+GAME_FN(0x4a3e60, THISCALL, uint32_t, Canvas_FlipKeepAlpha, (void *self, void *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
     uint32_t self_addr = (uint32_t)self;
     uint32_t arg1_addr = (uint32_t)arg1;
     uint32_t tile = read32(arg1_addr + 8);
 
-    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

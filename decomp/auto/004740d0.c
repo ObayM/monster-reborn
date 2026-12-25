@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* refreshes the active deck/board slots and clears the selected slot */
-GAME_FN(0x4740d0, THISCALL, void, sub_4740d0, (uint8_t *self)) {
+GAME_FN(0x4740d0, THISCALL, void, NoticeWindow_ShowButtons, (uint8_t *self)) {
     uint32_t e0 = *(uint32_t *)(self + 0xe0);
     uint32_t e4 = *(uint32_t *)(self + 0xe4);
-    uint32_t new_end = CALL(NodeRange_Copy, e4, e4, e0);
+    uint32_t new_end = CALL(Vector_AssignRefs, e4, e4, e0);
     uint32_t old_end = *(uint32_t *)(self + 0xe4);
-    CALL(Array_DestroyRange, new_end, old_end);
+    CALL(Vector_DestroyRefs, new_end, old_end);
     *(uint32_t *)(self + 0xe4) = new_end;
 
     uint32_t base_idx = *(uint32_t *)(self + 0xbc) + *(uint32_t *)(self + 0x1bc) * 4u;
@@ -17,13 +17,13 @@ GAME_FN(0x4740d0, THISCALL, void, sub_4740d0, (uint8_t *self)) {
         uint8_t *item = self + 0xf0;
 
         do {
-            uint32_t r590 = CALL(sub_462590, self);
+            uint32_t r590 = CALL(Panel_GetMouse, self);
 
             uint32_t ti = *(uint32_t *)(self + 0xbc)
                         + *(uint32_t *)(self + 0x1bc) * 4u
                         + (uint32_t)i;
             uint32_t val = *(uint32_t *)(0x5ebf90 + ti * 4u);
-            CALL(sub_462430, item, val, 0x5db008u, r590, 0u, 0u);
+            CALL(Button_Load, item, val, 0x5db008u, r590, 0u, 0u);
 
             uint32_t ptr = *(uint32_t *)(item + 0x18);
             int32_t t = *(int32_t *)(ptr + 4);
@@ -37,7 +37,7 @@ GAME_FN(0x4740d0, THISCALL, void, sub_4740d0, (uint8_t *self)) {
 
             *(uint32_t *)(item + 0x0c) = 0xbbcu;
             *(uint8_t *)(item + 0xc3) = 1;
-            CALL(sub_4615d0, self, item);
+            CALL(Panel_AddButton, self, item);
             *(uint8_t *)(item + 0x04) = 0;
 
             i++;
@@ -73,7 +73,7 @@ GAME_FN(0x4740d0, THISCALL, void, sub_4740d0, (uint8_t *self)) {
 
         int32_t px = *(int32_t *)(item + 0xac) + out1 / 2;
         int32_t py = *(int32_t *)(item + 0xb4) + out2 / 2;
-        CALL(sub_47fcb0, Pointer_Object,
+        CALL(PointerGlide_Start, Pointer_Object,
                   (uint32_t)px, (uint32_t)py);
     }
 }

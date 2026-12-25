@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* Create a DirectInput object via COM, falling back to dinput.dll's DirectInputCreateA */
-GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create, (void *self, uint32_t *ppOut, uint32_t arg)) {
-    uint32_t inst = GAME_VAR(uint32_t, 0x5f3484);
+GAME_FN(0x4a64b0, THISCALL, uint32_t, DirectInput_CreateVersion, (void *self, uint32_t *ppOut, uint32_t arg)) {
+    uint32_t inst = WinApp_Instance;
     if (FIELD(uint8_t, self, 0xc) == 0) {
         return 1;
     }
@@ -16,13 +16,13 @@ GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create, (void *self, uint32_t *ppOu
         }
     } else {
         uint32_t fn;
-        if (GAME_VAR(uint32_t, 0x5f6d54) == 0) {
-            GAME_VAR(uint32_t, 0x5f6d54) = WIN32(LoadLibraryA, STR(0x5eca20, "dinput.dll"));
-            if (GAME_VAR(uint32_t, 0x5f6d54) == 0) {
+        if (DirectInput_Dll == 0) {
+            DirectInput_Dll = WIN32(LoadLibraryA, STR(0x5eca20, "dinput.dll"));
+            if (DirectInput_Dll == 0) {
                 return 4;
             }
         }
-        fn = WIN32(GetProcAddress, GAME_VAR(uint32_t, 0x5f6d54), 0x5eca0c);
+        fn = WIN32(GetProcAddress, DirectInput_Dll, 0x5eca0c);
         if (fn == 0) {
             return 5;
         }

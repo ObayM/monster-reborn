@@ -10,7 +10,7 @@ typedef struct SharedRef16 {
 _Static_assert(offsetof(SharedRef16, f0) == 0 && offsetof(SharedRef16, f4) == 4 &&
                offsetof(SharedRef16, f8) == 8 && offsetof(SharedRef16, fc) == 12, "SharedRef16");
 
-GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
+GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
     uint32_t ecx0 = (Event_Current & 0xffffu) >> 15;
     uint32_t state7 = Command_State & 0x7fu;
     uint32_t eax0 = Event_Arg2 & 0xffffu;
@@ -30,15 +30,15 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
         uint32_t obj = CALL(Mem_Alloc, 0x130);
         uint32_t edi2;
         if (obj != 0) {
-            edi2 = CALL(Effect_Init, obj, esi0, &local_s, 0);
+            edi2 = CALL(BoardEffect_Construct, obj, esi0, &local_s, 0);
         } else {
             edi2 = 0;
         }
 
-        uint32_t P = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t P = DuelField_Instance;
         SharedRef16 ref;
         ref.f4 = 0;        /* 0x04 */
-        ref.f0 = 0x5da438; /* 0x00 */
+        ref.f0 = ADDR(SharedRef_EffectVtable); /* 0x00 */
         uint32_t container = P + 0x1328;
         ref.fc = 0;        /* 0x0c */
         ref.f8 = 0;        /* 0x08 */
@@ -52,9 +52,9 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(container + 8);
-        CALL(Vec16_Insert_40c3e0, container, pos, &ref);
+        CALL(Vector_InsertEffectRef, container, pos, &ref);
 
-        ref.f0 = 0x5da438;
+        ref.f0 = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, &ref);
 
         uint32_t old = Command_State;
@@ -64,7 +64,7 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
     }
 
     if (state7 == 1) {
-        uint32_t P = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t P = DuelField_Instance;
         uint32_t it = *(uint32_t *)(P + 0x132c);
         uint32_t end = *(uint32_t *)(P + 0x1330);
         if (it != end) {

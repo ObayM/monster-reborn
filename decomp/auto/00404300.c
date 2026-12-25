@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* operator+(const string&, const char*): builds a temp copy of src, appends str, copy-constructs the result into dst, releases the temp */
-GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, uint8_t *src, const char *str)) {
+GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr, (uint8_t *dst, uint8_t *src, const char *str)) {
     uint32_t loc[4];
     uint32_t n, newlen;
     const char *p;
@@ -16,11 +16,11 @@ GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, 
     while (*p) p++;
     n = (uint32_t)(p - str);
     if (0xffffffffu - loc[2] <= n) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (n > 0) {
         newlen = loc[2] + n;
-        if ((uint8_t)CALL(StrBuf_Reserve, loc, newlen, 0)) {
+        if ((uint8_t)CALL(String_Reserve, loc, newlen, 0)) {
             uint8_t *d = (uint8_t *)(loc[1] + loc[2]);
             uint32_t i;
             for (i = 0; i < n; i++) d[i] = (uint8_t)str[i];

@@ -19,10 +19,10 @@ static void SharedRef_Drop_485020(uint32_t *p, uint32_t vt) {
         p[2] = 0;
     }
     p[1] = 0;
-    p[0] = 0x5da448;
+    p[0] = ADDR(SharedRef_BaseVtable);
 }
 
-GAME_FN(0x485020, THISCALL, void, sub_485020, (uint32_t *self)) {
+GAME_FN(0x485020, THISCALL, void, ResultScreen_Destruct, (uint32_t *self)) {
     uint32_t *esi;
     uint32_t *edi;
     uint32_t *local;
@@ -33,29 +33,29 @@ GAME_FN(0x485020, THISCALL, void, sub_485020, (uint32_t *self)) {
 
     edi = self + 0xb;
     esi = edi + 6;
-    CALL(RefString_Release, (uint32_t)(esi + 0x1f), 1);
-    esi[0] = 0x5da4b0;
-    CALL(sub_40ee40, (uint32_t)esi);
+    CALL(String_Tidy, (uint32_t)(esi + 0x1f), 1);
+    esi[0] = ADDR(ImageList_Vtable);
+    CALL(ImageList_FreeAll, (uint32_t)esi);
     CALL(OwnVec_Clear, (uint32_t)(esi + 0x17));
-    CALL(sub_549630, (uint32_t)esi);
-    CALL(sub_45cfe0, (uint32_t)edi);
+    CALL(AssetList_Destruct, (uint32_t)esi);
+    CALL(ScreenObject_Destruct, (uint32_t)edi);
 
     esi = self + 6;
-    esi[0] = 0x5da604;
+    esi[0] = ADDR(ObjectList_Vtable);
     {
         uint32_t *tmp = esi;
         local = tmp;
-        CALL(sub_412a10, 0x5f3328, (uint32_t)&local);
+        CALL(DwordMap_EraseKey, 0x5f3328, (uint32_t)&local);
     }
     if (esi != 0) {
         esi = esi + 1;
     } else {
         esi = 0;
     }
-    CALL_THIS(AT_Array_DestroyRange, (uint32_t)esi, esi[1], esi[2]);
+    CALL_THIS(AT_Vector_DestroyRefs, (uint32_t)esi, esi[1], esi[2]);
     CALL(Mem_Free, esi[1]);
     esi[1] = 0;
     esi[2] = 0;
     esi[3] = 0;
-    self[0] = 0x5db258;
+    self[0] = ADDR(Screen_BaseVtable);
 }

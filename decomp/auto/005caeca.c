@@ -3,7 +3,7 @@
 /* CRT lock helper: locks entry by index; low indices use the static lock table, others enter the critical section in the given block */
 GAME_FN(0x5caeca, CDECLCALL, uint32_t, Crt_LockEntry, (int32_t index, uint32_t block)) {
     if (index < 0x14) {
-        CALL(CrtLock_5c646e, index + 0x1c);
+        CALL(Crt_Lock, index + 0x1c);
         return 0;
     }
     return WIN32(EnterCriticalSection, block + 0x20);

@@ -10,13 +10,13 @@ GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init, (void)) {
     uint32_t ret;
     uint8_t flag;
 
-    CALL(sub_540e20, obj);
+    CALL(GameFile_Construct, obj);
     while (src[len] != '\0') len++;
 
     str[1] = 0;
     str[2] = 0;
     str[3] = 0;
-    if ((uint8_t)CALL(StrBuf_Reserve, str, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, str, len, 1) != 0) {
         char *d = (char *)str[1];
         uint32_t i;
         for (i = 0; i < len; i++) d[i] = src[i];
@@ -24,7 +24,7 @@ GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init, (void)) {
         ((char *)str[1])[len] = 0;
     }
 
-    ret = CALL(sub_543170, obj, str);
+    ret = CALL(GameFile_LoadInSearchPaths, obj, str);
     flag = (ret == 0);
 
     if (str[1] != 0) {
@@ -41,10 +41,10 @@ GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init, (void)) {
     str[3] = 0;
 
     if (flag) {
-        uint8_t *p = (uint8_t *)CALL(Obj_GetPtr, obj);
-        GAME_VAR(uint8_t, 0x5f2fbd) = 1;
+        uint8_t *p = (uint8_t *)CALL(GameFile_GetData, obj);
+        Config_HasRegionFile = 1;
         val = (uint8_t)(*p >> 4);
     }
     CALL(Language_Set, (uint32_t)((uint32_t)val % 6));
-    return CALL(sub_540e80, obj);
+    return CALL(GameFile_Destruct, obj);
 }

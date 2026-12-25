@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5458c0, THISCALL, uint32_t, sub_5458c0, (uint8_t *self)) {
+GAME_FN(0x5458c0, THISCALL, uint32_t, Pace_EstimateFps, (uint8_t *self)) {
     uint32_t idx = *(uint32_t *)(self + 0x118);
 
     if (idx < 0x10) {

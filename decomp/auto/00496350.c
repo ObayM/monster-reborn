@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style lower_bound on a red-black tree (uint key at node+0xc), guarded by a stack lock object */
-GAME_FN(0x496350, THISCALL, uint32_t *, Map_LowerBound_496350, (uint32_t *self, uint32_t *key)) {
+GAME_FN(0x496350, THISCALL, uint32_t *, ComMap_LowerBound, (uint32_t *self, uint32_t *key)) {
     uint32_t lock;
     uint32_t *result;
     uint32_t *node;
@@ -9,7 +9,7 @@ GAME_FN(0x496350, THISCALL, uint32_t *, Map_LowerBound_496350, (uint32_t *self, 
     CALL(CritSec_Enter, &lock);
     result = (uint32_t *)self[1];
     node = (uint32_t *)result[1];
-    nil = GAME_VAR(uint32_t *, 0x5f3514);
+    nil = GAME_VAR(uint32_t *, ADDR(ComMap_Nil));
     if (node != nil) {
         do {
             if (node[3] < *key) {
@@ -20,6 +20,6 @@ GAME_FN(0x496350, THISCALL, uint32_t *, Map_LowerBound_496350, (uint32_t *self, 
             }
         } while (node != nil);
     }
-    CALL_THIS(AT_sub_5c1ec9, &lock);
+    CALL_THIS(AT_CritSec_Leave, &lock);
     return result;
 }

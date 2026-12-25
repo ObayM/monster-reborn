@@ -6,7 +6,7 @@ static uint32_t vtbl_entry_54c860(uint32_t obj, uint32_t off) {
     return FIELD(uint32_t, (void *)(uintptr_t)vt, off);
 }
 
-GAME_FN(0x54c860, THISCALL, uint32_t, sub_54c860, (uint8_t *self, int32_t arg))
+GAME_FN(0x54c860, THISCALL, uint32_t, Movie_Seek, (uint8_t *self, int32_t arg))
 {
     uint32_t iface = FIELD(uint32_t, self, 0x1ac);
     uint32_t status, caps[2];
@@ -26,7 +26,7 @@ GAME_FN(0x54c860, THISCALL, uint32_t, sub_54c860, (uint8_t *self, int32_t arg))
     iface = FIELD(uint32_t, self, 0x1ac);
     uint32_t vt = FIELD(uint32_t, (void *)(uintptr_t)iface, 0);
 
-    uint64_t pos = GCALL_(guest_call64, CONV_STD, AT_allmul_5c4f40, arg, arg >> 31, 0x2710u, 0u);
+    uint64_t pos = GCALL_(guest_call64, CONV_STD, AT_Crt_Multiply64, arg, arg >> 31, 0x2710u, 0u);
     CALL_STD(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x28), iface, (uint32_t)pos, (uint32_t)(pos >> 32));
 
     iface = FIELD(uint32_t, self, 0x1ac);

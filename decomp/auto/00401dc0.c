@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* static initializer: registers 0x401dd0 as an atexit/onexit callback */
-GAME_FN(0x401dc0, CDECLCALL, uint32_t, sub_401dc0, (void)) {
-    return CALL(sub_5c387c, 0x401dd0);
+/* static initializer: registers CardNameFile_Destroy as an atexit/onexit callback */
+GAME_FN(0x401dc0, CDECLCALL, uint32_t, CardNameFile_RegisterExit, (void)) {
+    return CALL(Exit_Register, AT_CardNameFile_Destroy);
 }

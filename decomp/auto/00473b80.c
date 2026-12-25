@@ -6,7 +6,7 @@ static uint32_t Vfn(void *obj, uint32_t off) {
     return *(uint32_t *)(vt + off);
 }
 
-GAME_FN(0x473b80, THISCALL, void, sub_473b80, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x473b80, THISCALL, void, QuestionWindow_Draw, (uint8_t *self, uint8_t *arg)) {
     uint32_t slot, a, d[2], b[2], c[4];
 
     uint8_t *obj60 = FIELD(uint8_t *, self, 0x60);
@@ -28,7 +28,7 @@ GAME_FN(0x473b80, THISCALL, void, sub_473b80, (uint8_t *self, uint8_t *arg)) {
     if (FIELD(uint32_t, self, 0xbc) == 1)
         return;
 
-    CALL(sub_461c40, self,
+    CALL(Panel_GetOpeningRect, self,
               d, c, b, &a);
 
     uint32_t sw = FIELD(uint32_t, self, 0xc4);
@@ -53,7 +53,7 @@ GAME_FN(0x473b80, THISCALL, void, sub_473b80, (uint8_t *self, uint8_t *arg)) {
 
         int32_t i = 0;
         uint32_t ci = FIELD(uint32_t, self, 0x284);
-        int32_t count = *(int32_t *)((uint8_t *)&GAME_VAR(uint32_t, 0x5db798) + ci * 4);
+        int32_t count = *(int32_t *)((uint8_t *)&GAME_VAR(uint32_t, ADDR(QuestionWindow_ButtonCounts)) + ci * 4);
         if (count > 0) {
             uint8_t *cur = self + 0xf0;
             do {
@@ -61,7 +61,7 @@ GAME_FN(0x473b80, THISCALL, void, sub_473b80, (uint8_t *self, uint8_t *arg)) {
                 ci = FIELD(uint32_t, self, 0x284);
                 i++;
                 cur += 0xc8;
-                count = *(int32_t *)((uint8_t *)&GAME_VAR(uint32_t, 0x5db798) + ci * 4);
+                count = *(int32_t *)((uint8_t *)&GAME_VAR(uint32_t, ADDR(QuestionWindow_ButtonCounts)) + ci * 4);
             } while (i < count);
         }
         return;

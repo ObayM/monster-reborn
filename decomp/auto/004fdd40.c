@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blends a 16-bit color word in *self with *other using SNES-style math */
-GAME_FN(0x4fdd40, THISCALL, uint16_t *, Blend16_4fdd40, (uint16_t *self, uint16_t *other)) {
+GAME_FN(0x4fdd40, THISCALL, uint16_t *, Pixel555_AddSat, (uint16_t *self, uint16_t *other)) {
     uint16_t a = *self;
     uint16_t b = *other;
     uint32_t t = (((uint32_t)(b ^ a) & 0x7bdeu) + ((uint32_t)(b & a) * 2u));

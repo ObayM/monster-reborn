@@ -13,7 +13,7 @@ _Static_assert(offsetof(StackSharedRef_48c3a0, vtbl) == 0x00 &&
                offsetof(StackSharedRef_48c3a0, prev) == 0x0c,
                "StackSharedRef_48c3a0");
 
-GAME_FN(0x48c3a0, THISCALL, void, sub_48c3a0,
+GAME_FN(0x48c3a0, THISCALL, void, Balloon_Show,
         (uint8_t *self, uint32_t param1, uint32_t param2, uint32_t param3,
          uint32_t param4, uint32_t param5))
 {
@@ -57,17 +57,17 @@ GAME_FN(0x48c3a0, THISCALL, void, sub_48c3a0,
         CALL_THIS(fn2, obj2, (uint32_t)&param1, (uint32_t)&param2);
     }
 
-    CALL(sub_41af00, (uint32_t)&ref);
+    CALL(TextLayout_CreateStyle, (uint32_t)&ref);
 
-    CALL(sub_563110, ref.obj, param3);
+    CALL(TextStyle_SetText, ref.obj, param3);
 
     {
         uint32_t obj = ref.obj;
-        uint32_t r = CALL(sub_40f650, 1);
+        uint32_t r = CALL(Language_AdjustId, 1);
         *(uint32_t *)(obj + 0x1c) = r;
     }
 
-    CALL(sub_5630f0, ref.obj, 0x18);
+    CALL(TextStyle_SetSize, ref.obj, 0x18);
 
     {
         uint32_t objA = ref.obj;

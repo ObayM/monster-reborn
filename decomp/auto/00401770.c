@@ -60,7 +60,7 @@ _Static_assert(offsetof(ThisObj, critical) == 0x08 &&
                offsetof(ThisObj, flag270) == 0x270, "ThisObj");
 
 /* looks up or creates a cached entry matching the source data and refreshes its clones */
-GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2)) {
+GAME_FN(0x401770, THISCALL, uint32_t, Session_AddHost, (ThisObj *self, Param2 *param2)) {
     Data48 *d;
     Data48 *cmpData;
     Data48 *copySrc;
@@ -130,8 +130,8 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
                 }
             }
             if (node != sentinel) {
-                i = GAME_VAR(uint32_t, 0x5eb420) + 1;
-                GAME_VAR(uint32_t, 0x5eb420) = i;
+                i = Session_NextHostId + 1;
+                Session_NextHostId = i;
                 node->id = i;
                 foundInactive = 1;
             }
@@ -150,8 +150,8 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
                 for (i = 0; i < 7; i++) {
                     ((uint32_t *)nn)[i] = 0;
                 }
-                i = GAME_VAR(uint32_t, 0x5eb420) + 1;
-                GAME_VAR(uint32_t, 0x5eb420) = i;
+                i = Session_NextHostId + 1;
+                Session_NextHostId = i;
                 nn->id = i;
                 node->next = nn;
                 node = nn;
@@ -211,7 +211,7 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
 
     sd = param2->data;
     if (sd->field30 != 0) {
-        len = CALL(StrLenW_5c360e, sd->field30);
+        len = CALL(WideStr_Len, sd->field30);
         allocSize = len * 2 + 2;
         newStr = CALL(Mem_Alloc, allocSize);
         node->data->field30 = newStr;
@@ -219,7 +219,7 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
         sd = param2->data;
         srcStr = sd->field30;
         destStr = node->data->field30;
-        CALL(WideStrCpy_5c36da, destStr, srcStr);
+        CALL(WideStr_Copy, destStr, srcStr);
     }
 
     t = WIN32(timeGetTime);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame update of a card flip/move animation: interpolates scale, angle, flip and position toward the target state */
-GAME_FN(0x418b60, THISCALL, void, Anim_Update, (uint8_t *self)) {
+GAME_FN(0x418b60, THISCALL, void, CardView_Update, (uint8_t *self)) {
     uint32_t g_a54e5c;
     int32_t p, div, scale, local4, idx, half;
     uint32_t u1, u2, mask, a, b, d;
@@ -41,8 +41,8 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update, (uint8_t *self)) {
     p = (int32_t)((uint32_t)FIELD(int32_t, self, 0x14) + 0x20);
     FIELD(int32_t, self, 0x14) = p;
     {
-        int32_t g0 = GAME_VAR(int32_t, 0x5f3000);
-        int32_t g8 = GAME_VAR(int32_t, 0x5f3008);
+        int32_t g0 = CardArt_FullHeight;
+        int32_t g8 = CardArt_MiniHeight;
         u1 = FIELD(uint16_t, self, 0x26);
         local4 = 0;
         div = (int32_t)((uint32_t)g0 - (uint32_t)(g0 >> 31)) >> 1;

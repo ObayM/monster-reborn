@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* updates a UI/selection state and refreshes its shared object */
-GAME_FN(0x442c00, THISCALL, void, sub_442c00, (uint8_t *self)) {
-    CALL(sub_4880e0, (uint32_t)(uintptr_t)self);
+GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (uint8_t *self)) {
+    CALL(Dialog_Update, (uint32_t)(uintptr_t)self);
 
     if (*(uint32_t *)(self + 0x194) != 0) {
         *(uint32_t *)(self + 0x190) += 1;
@@ -46,14 +46,14 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00, (uint8_t *self)) {
                 idx = out[0];   /* never set if neither key answers twice */
             }
 
-            pair = CALL(sub_442a10, (uint32_t)(uintptr_t)self,
+            pair = CALL(AttributeDialog_GetSlotPos, (uint32_t)(uintptr_t)self,
                              (uint32_t)(uintptr_t)out, idx);
             pairp = (uint8_t *)(uintptr_t)pair;
             a = *(uint32_t *)pairp + 0x10u;
             b = *(uint32_t *)(pairp + 4) + 0x10u;
 
             ctx = Pointer_Object;
-            CALL(sub_47fc80, ctx, 0, a, b);
+            CALL(PointerGlide_StartIfKeysUsed, ctx, 0, a, b);
             CALL(Sound_PlayMenu, 0);
         }
     }
@@ -76,22 +76,22 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00, (uint8_t *self)) {
         uint32_t next;
         uint32_t prev;
 
-        CALL(sub_41af00, (uint32_t)(uintptr_t)w);
+        CALL(TextLayout_CreateStyle, (uint32_t)(uintptr_t)w);
 
         obj_initial = w[1];
         idx1 = *(uint32_t *)(self + 0x188) + 1u;
         r = CALL(Card_AttributeText, idx1);
-        CALL(sub_563110, obj_initial, r);
+        CALL(TextStyle_SetText, obj_initial, r);
 
         obj = w[1];
-        r2 = CALL(sub_40f650, 1);
+        r2 = CALL(Language_AdjustId, 1);
         *(uint32_t *)(obj + 0x1c) = r2;
 
         obj2 = w[1];
         *(uint8_t *)(obj2 + 0x58) = 1;
 
         obj3 = w[1];
-        CALL(sub_5630f0, obj3, 0x12);
+        CALL(TextStyle_SetSize, obj3, 0x12);
 
         obj4 = w[1];
         *(uint32_t *)(obj4 + 0x24) = 0x80ff80;

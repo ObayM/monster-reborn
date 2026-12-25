@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* Blends two packed RGB565 pixels through the two color lookup tables */
-GAME_FN(0x4ed930, THISCALL, uint32_t, RGB565_Blend, (uint16_t *dst, const uint8_t *src, uint32_t param)) {
-    const uint8_t *t1 = (const uint8_t *)0x005f6e04;
-    const uint8_t *t2 = (const uint8_t *)0x00a2ee04;
+GAME_FN(0x4ed930, THISCALL, uint32_t, Pixel565_MixPerChannel, (uint16_t *dst, const uint8_t *src, uint32_t param)) {
+    const uint8_t *t1 = (const uint8_t *)ADDR(Pixel_InverseTable);
+    const uint8_t *t2 = (const uint8_t *)ADDR(Pixel_MulTable);
     uint16_t dest = *dst;
     uint32_t src_word = (uint32_t)src[0] | ((uint32_t)src[1] << 8);
     uint32_t s = t2[param + ((uint32_t)src[2] << 12)];

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* string-like object: releases its sub-object, then erases the first min(len, global) chars of the buffer */
-GAME_FN(0x55e8b0, THISCALL, uint32_t, sub_55e8b0, (uint32_t *self)) {
+GAME_FN(0x55e8b0, THISCALL, uint32_t, Sound_Unload, (uint32_t *self)) {
     uint32_t n, len, rem, buf;
     uint8_t c;
     uint32_t *vt;
@@ -32,17 +32,17 @@ GAME_FN(0x55e8b0, THISCALL, uint32_t, sub_55e8b0, (uint32_t *self)) {
     len = self[4];
     if (len < n) n = len;
     if (n == 0) return 0;
-    CALL(memmove_5c38c0, self[3], self[3] + n, len - n);
+    CALL(Mem_MoveBytes, self[3], self[3] + n, len - n);
     rem = self[4] - n;
-    if (rem > 0xfffffffd) CALL(Xlen_5c1ad6);
+    if (rem > 0xfffffffd) CALL(String_ThrowLengthError);
     buf = self[3];
     if (buf != 0 && (c = FIELD(uint8_t, buf, -1)) != 0 && c != 0xff) {
         if (rem == 0) {
             FIELD(uint8_t, buf, -1) = (uint8_t)(c - 1);
-            CALL(RefString_Release, self + 2, 0);
+            CALL(String_Tidy, self + 2, 0);
             return 0;
         }
-        CALL(String_Copy, self + 2, rem);
+        CALL(String_Grow, self + 2, rem);
     } else {
         if (rem == 0) {
             if (buf == 0) return 0;
@@ -50,7 +50,7 @@ GAME_FN(0x55e8b0, THISCALL, uint32_t, sub_55e8b0, (uint32_t *self)) {
             FIELD(uint8_t, buf, 0) = 0;
             return 0;
         }
-        if (self[5] < rem) CALL(String_Copy, self + 2, rem);
+        if (self[5] < rem) CALL(String_Grow, self + 2, rem);
     }
     self[4] = rem;
     FIELD(uint8_t, self[3], rem) = 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks an object retrieved from a base-adjusted this pointer and forwards the value to a virtual method */
-GAME_FN(0x490c70, THISCALL, uint32_t, sub_490c70, (uint8_t *self, uint32_t value)) {
+GAME_FN(0x490c70, THISCALL, uint32_t, Music_SetFrequency, (uint8_t *self, uint32_t value)) {
     uint32_t adjusted = (uint32_t)(uintptr_t)self - *(uint32_t *)(self - 4);
     uint32_t *obj = *(uint32_t **)((uint8_t *)(uintptr_t)adjusted - 0x18);
 

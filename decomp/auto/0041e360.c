@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Assigns sequential indices (bits 6..13) to the entries of two vectors, stored 0x460 bytes apart */
-GAME_FN(0x41e360, THISCALL, void, sub_41e360, (uint32_t *self)) {
+GAME_FN(0x41e360, THISCALL, void, CardViews_RenumberHands, (uint32_t *self)) {
     uint32_t *p = self + 1;
     int n = 2;
     do {

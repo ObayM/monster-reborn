@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* puts 5ca1e5 in as the unhandled exception filter and keeps the old one */
-GAME_FN(0x5ca22b, CDECLCALL, void, SetExceptionFilter_5ca22b, (void))
+GAME_FN(0x5ca22b, CDECLCALL, void, Crt_SetExceptionFilter, (void))
 {
-    GAME_VAR(uint32_t, 0xa53b44) = WIN32(SetUnhandledExceptionFilter, AT_CxxUnhandledExceptionFilter_5ca1e5);
+    Crt_OldExceptionFilter = WIN32(SetUnhandledExceptionFilter, AT_Crt_CxxUnhandledExceptionFilter);
 }

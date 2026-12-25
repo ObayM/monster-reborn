@@ -16,7 +16,7 @@ _Static_assert(offsetof(RefBuf, data) == 0x04 &&
                offsetof(RefBuf, next) == 0x10 &&
                offsetof(RefBuf, prev) == 0x14, "RefBuf");
 
-GAME_FN(0x4a7990, THISCALL, void, RefBuf_Init, (RefBuf *self, uint32_t count)) {
+GAME_FN(0x4a7990, THISCALL, void, RectArray_Resize, (RefBuf *self, uint32_t count)) {
     uint32_t data;
 
     self->prev = NULL;

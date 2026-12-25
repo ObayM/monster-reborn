@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* Handles directional key presses to move the selection index stored at +0x42c */
-GAME_FN(0x47e280, THISCALL, void, sub_47e280, (uint32_t self)) {
+GAME_FN(0x47e280, THISCALL, void, CardAlbum_HandleKeys, (uint32_t self)) {
 #define KEY(n) ((uint8_t)CALL(Keys_IsPressed, Keys_Object, (n)))
-#define SETSEL(v) CALL(sub_47e1a0, self, (uint32_t)(v))
+#define SETSEL(v) CALL(CardAlbum_PointAt, self, (uint32_t)(v))
     int32_t sel = FIELD(int32_t, self, 0x42c);
     if (sel == -3) {
         if (KEY(3)) SETSEL(0x33);

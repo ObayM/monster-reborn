@@ -6,7 +6,7 @@ typedef struct {
 } TmpHolder_40ed40;
 
 /* resize the 8-byte-element vector at this+0x5c to this->size (field 0x4), growing or destroying trailing elements */
-GAME_FN(0x40ed40, THISCALL, void, Vector_Resize, (uint8_t *self)) {
+GAME_FN(0x40ed40, THISCALL, void, ImageList_Resize, (uint8_t *self)) {
     TmpHolder_40ed40 tmp;
     uint32_t n, size;
     uint8_t *vec = self + 0x5c;
@@ -30,7 +30,7 @@ GAME_FN(0x40ed40, THISCALL, void, Vector_Resize, (uint8_t *self)) {
         } else {
             cur = (uint32_t)((int32_t)(FIELD(uint32_t, vec, 8) - (uint32_t)begin) >> 3);
         }
-        CALL(Vec8_InsertFill, vec, FIELD(uint32_t, vec, 8), n - cur, &tmp);
+        CALL(Vector_InsertOwnedPtr, vec, FIELD(uint32_t, vec, 8), n - cur, &tmp);
     } else if (begin != NULL) {
         uint8_t *end = FIELD(uint8_t *, vec, 8);
         uint32_t cur = (uint32_t)((int32_t)((uint32_t)end - (uint32_t)begin) >> 3);

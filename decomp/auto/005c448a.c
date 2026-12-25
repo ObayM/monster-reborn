@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
-#define SYSTEM_LOCALE GAME_VAR(uint32_t, 0xa539dc)
-#define CODE_PAGE GAME_VAR(uint32_t, 0xa539ec)
-#define MAX_CHAR_BYTES GAME_VAR(uint32_t, 0x5f11f4)
+#define SYSTEM_LOCALE Locale_CtypeId
+#define CODE_PAGE Locale_CodePage
+#define MAX_CHAR_BYTES GAME_VAR(uint32_t, ADDR(Locale_MaxCharBytes))
 #define WideCharToMultiByte IMPORT(WideCharToMultiByte)
 
 /* the C library's wcstombs */
-GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint16_t *src, uint32_t count)) {
+GAME_FN(0x5c448a, CDECLCALL, uint32_t, String_Wcstombs, (char *dest, const uint16_t *src, uint32_t count)) {
     uint32_t unknown = 0, n = 0, len;
 
     if (!dest) {
-        if (!SYSTEM_LOCALE) return CALL(StrLenW_5c360e, src);
+        if (!SYSTEM_LOCALE) return CALL(WideStr_Len, src);
         len = CALL_STD(WideCharToMultiByte, CODE_PAGE, 0x220, src, -1, 0, 0, 0, &unknown);
         if (len && !unknown) return len - 1;
         goto fail;
@@ -27,7 +27,7 @@ GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint1
     }
 
     if (MAX_CHAR_BYTES == 1) {
-        count = CALL(WStrLenBounded_5c4639, src, count);
+        count = CALL(String_WideLengthBounded, src, count);
         len = CALL_STD(WideCharToMultiByte, CODE_PAGE, 0x220, src, count, dest, count, 0, &unknown);
         if (!len || unknown) goto fail;
         return dest[len - 1] ? len : len - 1;
@@ -53,6 +53,6 @@ GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint1
     return n;
 
 fail:
-    *(uint32_t *)CALL(sub_5c8513) = 42;   /* EILSEQ */
+    *(uint32_t *)CALL(Crt_GetErrnoPtr) = 42;   /* EILSEQ */
     return -1;
 }

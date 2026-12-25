@@ -1,40 +1,40 @@
 #include "../decomp.h"
 
 /* one-shot cleanup of a global container and reference-counted allocation */
-GAME_FN(0x4a9c30, THISCALL, void, sub_4a9c30, (uint32_t self)) {
+GAME_FN(0x4a9c30, THISCALL, void, Surface_DestructRegistry, (uint32_t self)) {
     uint8_t flag;
     uint32_t *slot;
     uint32_t p;
     uint32_t first;
 
-    flag = GAME_VAR(uint8_t, 0x5f6d70);
+    flag = Surface_RegistryFreed;
     if (flag & 1) return;
-    GAME_VAR(uint8_t, 0x5f6d70) = (uint8_t)(flag | 1);
+    Surface_RegistryFreed = (uint8_t)(flag | 1);
 
     slot = (uint32_t *)((uint8_t *)guest_frame() - 4);
-    *slot = 0x005f6d78u;
+    *slot = ADDR(Surface_Registry);
 
-    p = GAME_VAR(uint32_t, 0x5f6d7c);
+    p = Surface_RegistryHead;
     first = *(uint32_t *)p;
-    CALL(Tree_EraseRange_4ac4d0, (void *)0x005f6d78, slot, first, p);
+    CALL(SurfaceSet_EraseRange, (void *)0x005f6d78, slot, first, p);
 
-    p = GAME_VAR(uint32_t, 0x5f6d7c);
+    p = Surface_RegistryHead;
     CALL(Mem_Free, p);
 
-    GAME_VAR(uint32_t, 0x5f6d7c) = 0;
-    GAME_VAR(uint32_t, 0x5f6d84) = 0;
+    Surface_RegistryHead = 0;
+    Surface_RegistryCount = 0;
 
     CALL(CritSec_Enter, slot);
 
     {
-        uint32_t count = GAME_VAR(uint32_t, 0x5f6d8c) - 1;
-        GAME_VAR(uint32_t, 0x5f6d8c) = count;
+        uint32_t count = Surface_RegistryNilUsers - 1;
+        Surface_RegistryNilUsers = count;
         if (count == 0) {
-            uint32_t q = GAME_VAR(uint32_t, 0x5f6d88);
+            uint32_t q = Surface_RegistryNil;
             CALL(Mem_Free, q);
-            GAME_VAR(uint32_t, 0x5f6d88) = 0;
+            Surface_RegistryNil = 0;
         }
     }
 
-    CALL_THIS(AT_sub_5c1ec9, slot);
+    CALL_THIS(AT_CritSec_Leave, slot);
 }

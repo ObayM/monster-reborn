@@ -147,7 +147,7 @@ GAME_FN(0x5a1240, CDECLCALL, uint32_t, BattleStep_PickAttacker, (uint32_t param_
     GAME_VAR(uint16_t, ADDR(Battle_State)) &= 0xff67u;
     {
         uint32_t v = ((uint32_t)GAME_VAR(uint16_t, ADDR(Battle_State)) >> 8) & 7u;
-        CALL(sub_413af0, v);
+        CALL(AttackDisplay_SetAttacker, v);
     }
     return 1;
 }

@@ -12,8 +12,8 @@ _Static_assert(offsetof(Obj403090, flag) == 4 &&
                offsetof(Obj403090, next) == 0x14, "Obj403090");
 
 /* Advances/clears the current entry if the handle dispatch succeeds. */
-GAME_FN(0x403090, THISCALL, void, sub_403090, (Obj403090 *self)) {
-    if ((uint8_t)CALL(Handle_Dispatch, self->cur) != 0) {
+GAME_FN(0x403090, THISCALL, void, SoundCue_Update, (Obj403090 *self)) {
+    if ((uint8_t)CALL(Audio_IsFinished, self->cur) != 0) {
         uint32_t next = self->next;
         if (next != 0) {
             self->next = 0;

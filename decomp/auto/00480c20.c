@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances a state-dependent counter at +0xa4 */
-GAME_FN(0x480c20, THISCALL, uint32_t, sub_480c20, (uint8_t *self)) {
+GAME_FN(0x480c20, THISCALL, uint32_t, PhaseName_Update, (uint8_t *self)) {
     uint32_t state = FIELD(uint32_t, self, 0xa0);
     if (state == 0xffffffffu)
         return state;

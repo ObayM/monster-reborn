@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns (value from sub_40f2d0() + 11) * 100 */
-GAME_FN(0x40f2e0, CDECLCALL, int32_t, sub_40f2e0, (void)) {
-    int32_t v = (int32_t)CALL(sub_40f2d0);
+/* returns (value from Edition_Get() + 11) * 100 */
+GAME_FN(0x40f2e0, CDECLCALL, int32_t, Edition_GetIdBase, (void)) {
+    int32_t v = (int32_t)CALL(Edition_Get);
     return (v + 0xb) * 100;
 }

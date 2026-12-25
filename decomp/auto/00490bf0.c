@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x490bf0, THISCALL, uint32_t, sub_490bf0, (uint8_t *self)) {
+GAME_FN(0x490bf0, THISCALL, uint32_t, Music_IsPlaying, (uint8_t *self)) {
     uint32_t base = FIELD(uint32_t, self, -0x5c);
     uint32_t inner = FIELD(uint32_t, (void *)base, 4);
     uint32_t obj_addr = inner + (uint32_t)self - 0x5c;

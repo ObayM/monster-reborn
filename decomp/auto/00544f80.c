@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* string assign(const string &other): other is the string subobject at this+4 */
-GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *other)) {
+GAME_FN(0x544f80, THISCALL, void, String_Assign, (uint8_t *self, uint8_t *other)) {
     uint32_t npos = String_NoPosition;
     uint8_t *s = self + 4;
     uint32_t olen = FIELD(uint32_t, other, 8);
@@ -10,7 +10,7 @@ GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *ot
 
     if (s == other) {
         if (FIELD(uint32_t, s, 8) < n) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, s);
         uint32_t rem = FIELD(uint32_t, s, 8) - n;
@@ -18,10 +18,10 @@ GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *ot
         if (rem < cnt) cnt = rem;
         if (cnt != 0) {
             uint32_t base = n + FIELD(uint32_t, s, 4);
-            CALL(memmove_5c38c0, base, base + cnt, rem - cnt);
+            CALL(Mem_MoveBytes, base, base + cnt, rem - cnt);
             uint32_t newlen = FIELD(uint32_t, s, 8) - cnt;
-            if ((uint8_t)CALL(StrBuf_Reserve, s, newlen, 0)) {
-                CALL(sub_402960, s, newlen);
+            if ((uint8_t)CALL(String_Reserve, s, newlen, 0)) {
+                CALL(String_SetLength, s, newlen);
             }
         }
         CALL(Str_Unshare, s);
@@ -55,7 +55,7 @@ GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *ot
         }
     }
 
-    if ((uint8_t)CALL(StrBuf_Reserve, s, n, 1)) {
+    if ((uint8_t)CALL(String_Reserve, s, n, 1)) {
         uint8_t *src = FIELD(uint8_t *, other, 4);
         if (src == NULL) src = (uint8_t *)ADDR(String_Empty);
         uint8_t *dst = FIELD(uint8_t *, s, 4);

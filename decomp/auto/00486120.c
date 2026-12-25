@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor for a list-node-like object: sets vtable and value; if flag is nonzero it links to itself, else clears links */
-GAME_FN(0x486120, THISCALL, uint32_t, Node_Init_486120, (uint32_t *self, uint32_t value, uint32_t flag)) {
+GAME_FN(0x486120, THISCALL, uint32_t, SharedRef_ConstructMessageBox, (uint32_t *self, uint32_t value, uint32_t flag)) {
     uint8_t f = (uint8_t)flag;
     self[1] = value;
     self[0] = STR(0x5dbd18, "@bH");

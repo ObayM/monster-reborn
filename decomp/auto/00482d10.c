@@ -7,7 +7,7 @@ typedef struct StrmObj {
 } StrmObj;
 _Static_assert(offsetof(StrmObj, vtbl) == 0 && offsetof(StrmObj, ptr) == 4 && offsetof(StrmObj, owns) == 8, "StrmObj");
 
-GAME_FN(0x482d10, THISCALL, void, StrmObj_Dtor, (StrmObj *self)) {
+GAME_FN(0x482d10, THISCALL, void, ByteArray_Destruct, (StrmObj *self)) {
     uint32_t p = self->ptr;
     self->vtbl = (void *)STR(0x5dbb44, "`-H");
     if (p != 0 && self->owns != 0) {

@@ -5,7 +5,7 @@ static int32_t div256_trunc(int32_t v) {
 }
 
 /* computes a scaled fixed position from packed params, fires virtual calls and spawns an effect */
-GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x456740, THISCALL, uint32_t, LinkEffect_Draw, (uint8_t *self, uint32_t arg)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     volatile uint32_t *slot10 = (volatile uint32_t *)(fr + 0x10);
     volatile uint32_t *slot14 = (volatile uint32_t *)(fr + 0x14);
@@ -41,7 +41,7 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
     uint32_t y = (uint32_t)q2 + hi2;
 
     uint32_t v14 = *(uint32_t *)(self + 0x14);
-    uint8_t *gs = (uint8_t *)GAME_VAR(uint32_t, 0x5f2ff8);
+    uint8_t *gs = (uint8_t *)CardArt_FullList;
 
     uint32_t obj = FIELD(uint32_t, gs, 0x50);
     uint32_t vt1 = *(uint32_t *)obj;
@@ -65,7 +65,7 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
     uint32_t idx2 = *slot10;
     uint32_t a2 = *(uint32_t *)(arr60 + idx2 * 8u + 4u);
 
-    CALL(sub_422c00, arg, a2, x, y, angle, iStackC << 6, iStackC << 6, 0x80u);
+    CALL(Sprite_DrawBlendedRotated, arg, a2, x, y, angle, iStackC << 6, iStackC << 6, 0x80u);
 
     uint32_t cur = *(uint32_t *)(self + 0x10);
     if (cur == 0xc0u) {

@@ -6,7 +6,7 @@ static uint32_t Sar16_456360(uint32_t x)
 }
 
 /* Updates two state fields and, once a threshold is exceeded, performs two staged object updates. */
-GAME_FN(0x456360, THISCALL, uint32_t, sub_456360, (uint8_t *self, uint8_t *arg0))
+GAME_FN(0x456360, THISCALL, uint32_t, LayerLabel_Draw, (uint8_t *self, uint8_t *arg0))
 {
     volatile uint32_t slot8;
     volatile uint32_t slot0c = ORIG_STACK(uint32_t, 0x0c);
@@ -36,7 +36,7 @@ GAME_FN(0x456360, THISCALL, uint32_t, sub_456360, (uint8_t *self, uint8_t *arg0)
 
     flag = 0;
     if (CALL(Net_IsWaiting) != 0) {
-        if (CALL(List_AnyPredicateTrue_44ba10) == 0) {
+        if (CALL(DuelField_IsBusy) == 0) {
             flag = 1;
         }
     }
@@ -87,7 +87,7 @@ GAME_FN(0x456360, THISCALL, uint32_t, sub_456360, (uint8_t *self, uint8_t *arg0)
 
     slot8 = 1u;
     tblidx = idxcalc & 0x1ffu;
-    tbl = (&GAME_VAR(uint32_t, 0x00a52ee8))[tblidx];
+    tbl = (&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[tblidx];
 
     vt = *(uint32_t **)obj;
     CALL_THIS(vt[0], obj, (uint32_t)&slot8);

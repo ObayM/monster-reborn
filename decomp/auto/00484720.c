@@ -44,14 +44,14 @@ _Static_assert(offsetof(Obj484720, vtbl) == 0x00 &&
                offsetof(Obj484720, field98) == 0x98,
                "Obj484720 layout");
 
-GAME_FN(0x484720, THISCALL, Obj484720 *, Obj_Construct_484720, (Obj484720 *self)) {
+GAME_FN(0x484720, THISCALL, Obj484720 *, EndingScreen_Construct, (Obj484720 *self)) {
     uint8_t u;
 
     self->flag08 = 0;
     self->field0c = 0;
-    self->vtbl = 0x5db238;
+    self->vtbl = ADDR(Screen_Vtable);
 
-    CALL(sub_549520, (void *)((uint8_t *)self + 0x10));
+    CALL(AssetList_Construct, (void *)((uint8_t *)self + 0x10));
 
     u = ORIG_STACK(uint8_t, 0xf);
     self->field6c = u;
@@ -66,8 +66,8 @@ GAME_FN(0x484720, THISCALL, Obj484720 *, Obj_Construct_484720, (Obj484720 *self)
     self->field90 = 0;
     self->field94 = 0;
     self->field98 = 0;
-    self->sub_vtbl = 0x5da45c;
-    self->vtbl = 0x5dbcc0;
+    self->sub_vtbl = ADDR(Layout_Vtable);
+    self->vtbl = ADDR(EndingScreen_Vtable);
 
     return self;
 }

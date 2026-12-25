@@ -32,7 +32,7 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
             if (TYPE(PICKED) < 0x15) switch (KIND(PICKED)) {
                 case 0x47: CALL(Player_ChangeFlag, WHERE >> 8 & 1, 0x11, 1); break;
                 case 0x1a8:
-                    GAME_VAR(uint8_t, 0xa55c95) |= 0x80;
+                    Trigger_Count |= 0x80;
                     CALL(Player_PayChainEnergy, WHERE >> 8 & 1);
                     CALL(Hand_Use, WHERE >> 8 & 1, INDEX, player);
                     CALL(Effect_QueueAlways, (WHERE & 0xff00) << 23 | PICKED | 0x4e0000, PICKED_SERIAL, player, INDEX, player);
@@ -59,7 +59,7 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
         GAME_VAR(uint16_t, ADDR(Battle_State)) = (GAME_VAR(uint16_t, ADDR(Battle_State)) & 0xf8ff) | (INDEX & 7) << 8;
         Duel_PhaseStep = (Duel_PhaseStep & 0xff02) | 2;
         break;
-    case 7: GAME_VAR(uint8_t, 0xa577ff)++; break;
+    case 7: Duel_TurnSubStep++; break;
     case 8:
         switch (MENU_STEP >> 8) {
         case 0:
@@ -74,7 +74,7 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
         }
         break;
     case 12:
-        CALL(sub_41cea0, player, place);
+        CALL(CardViews_FlashPile, player, place);
         player = WHERE >> 8 & 1, place = WHERE >> 9;
         CALL(Selection_Open, player, place - 11, -1, place, player, place);
         CALL(Sound_PlayMenu, 1, player, place - 11, -1, place, player, place);

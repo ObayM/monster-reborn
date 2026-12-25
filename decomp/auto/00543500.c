@@ -19,7 +19,7 @@ static void Str_ReleaseRef_543500(char *data) {
 }
 
 /* resolves path from param1, opens it for writing (truncating existing, else create new), writes param2[0..param3), closes it */
-GAME_FN(0x543500, STDCALL, uint32_t, File_SaveData, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x543500, STDCALL, uint32_t, GameFile_SaveData, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     StrRef *str = (StrRef *)(frame + 0xc);
     StrRef *ret;

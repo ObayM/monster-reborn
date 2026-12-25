@@ -5,7 +5,7 @@ static inline uint32_t vfn_47e750(void *o, int i) {
 }
 
 /* draws the isometric tile grid / scrolls the view, then advances the scroll offset */
-GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
+GAME_FN(0x47e750, THISCALL, void, CardAlbum_DrawCards, (uint8_t *self, uint8_t *obj)) {
     int32_t base24 = FIELD(int32_t, self, 0x428);
     int32_t row = 0, rowK = 0, yoff = 0, xoff1 = 0;
 
@@ -36,7 +36,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
             if (esi > 0x20) {
                 int32_t i2 = col + (base24 + row + base24 * 4) * 10;
                 if (i2 >= 0 && i2 < FIELD(int32_t, self, 0x434)) {
-                    uint8_t *g = GAME_VAR(uint8_t *, 0x5f2ff4);
+                    uint8_t *g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
                     uint32_t e = ((uint32_t *)FIELD(uint32_t, self, 0x448))[i2];
                     CALL_THIS(vfn_47e750(g, 3), g, e);
                 }
@@ -48,8 +48,8 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
                 uint32_t m;
                 if (GAME_VAR(uint8_t, ADDR(Trunk_Cards) + (uint32_t)tile * 2) == 0)
                     tile = 0;
-                w = GAME_VAR(int32_t, 0x5f3004);
-                h = GAME_VAR(int32_t, 0x5f3008);
+                w = CardArt_MiniWidth;
+                h = CardArt_MiniHeight;
                 halfw = w / 2;
                 cx = c2 + halfw + FIELD(int32_t, self, 0x41c);
                 halfh = h / 2;
@@ -70,9 +70,9 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
                     uint32_t *a28, *a60;
                     int32_t x, y;
                     st[0] = (p ^ sg) - sg;
-                    st[1] = GAME_VAR(int32_t, 0x5f3008);
+                    st[1] = CardArt_MiniHeight;
                     t2 = ((int32_t *)0xa52ee8)[((uint32_t)esi * 4u - 0x80u) & 0x1ff];
-                    g = GAME_VAR(uint8_t *, 0x5f2ff4);
+                    g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
                     cy -= ((int32_t)((uint32_t)t2 << 5)) >> 16;
                     o50 = FIELD(uint8_t *, g, 0x50);
                     CALL_THIS(vfn_47e750(o50, 0), o50, &tile);
@@ -85,7 +85,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
                     CALL_THIS(vfn_47e750(obj, 3), obj, a60[tile * 2 + 1], x, y, 0, &st[0], 0);
                 } else {
                     int32_t tmp;
-                    uint8_t *g = GAME_VAR(uint8_t *, 0x5f2ff4);
+                    uint8_t *g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
                     uint8_t *o50;
                     uint32_t *a28, *a60;
                     int32_t x, y;
@@ -102,7 +102,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
                     k = rowK + col;
                     if (FIELD(int32_t, self, 0x42c) == k) {
                         uint8_t *o2, *s;
-                        g = GAME_VAR(uint8_t *, 0x5f2ff4);
+                        g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
                         tmp = tile;
                         o50 = FIELD(uint8_t *, g, 0x50);
                         CALL_THIS(vfn_47e750(o50, 0), o50, &tmp);
@@ -125,7 +125,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
                         CALL_THIS(vfn_47e750(obj, 2), obj, a60[tmp * 2 + 1], x, y, 0, 0, 0);
                     }
                     if ((GAME_VAR(uint8_t, 0xa53ccd + (uint32_t)tile * 2) & 0x40) == 0)
-                        CALL_FAST(AT_sub_47e490, self, obj, obj, k);
+                        CALL_FAST(AT_CardAlbum_DrawNewMark, self, obj, obj, k);
                 }
             }
 
@@ -149,8 +149,8 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
         FIELD(int32_t, self, 0x440) = nv;
         if (nv == 0 && FIELD(int32_t, self, 0x424) < 0) {
             FIELD(uint8_t, self, 0x43c) = (FIELD(uint8_t, self, 0x43c) == 0);
-            CALL(sub_47dbb0, self);
-            CALL(sub_47f610, self, 0, 1);
+            CALL(CardAlbum_BuildList, self);
+            CALL(CardAlbum_SetPage, self, 0, 1);
         }
     }
 }

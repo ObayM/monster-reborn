@@ -12,7 +12,7 @@ static uint32_t sub_4731b0_step(uint8_t *self, uint32_t init) {
 }
 
 /* Scrollbar-like control: sends position messages for three indices to the given object */
-GAME_FN(0x4731b0, THISCALL, uint32_t, sub_4731b0, (uint8_t *self, uint32_t obj)) {
+GAME_FN(0x4731b0, THISCALL, uint32_t, ListScrollBar_Draw, (uint8_t *self, uint32_t obj)) {
     uint8_t *sub = self + 0x64;
     int32_t pos;
     uint32_t idx, v;

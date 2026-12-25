@@ -33,13 +33,13 @@ static int32_t Vec_Count(uint32_t objAddr) {
 }
 
 /* per-frame update of board/UI state */
-GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
+GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    if (GAME_VAR(uint8_t, 0x005f3394) == 0) {
-        uint32_t p3390 = GAME_VAR(uint32_t, 0x005f3390);
+    if (DeckTable_CardsMoving == 0) {
+        uint32_t p3390 = DeckTable_Current;
         if (FIELD(uint32_t, (void *)p3390, 0x1ac) == 0) {
-            uint32_t p337c = GAME_VAR(uint32_t, 0x005f337c);
+            uint32_t p337c = DialogList_Current;
             uint32_t start = FIELD(uint32_t, (void *)p337c, 0x14);
             int enable = 0;
             if (start == 0) {
@@ -67,42 +67,42 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
             FIELD(uint8_t, self, 0x3ce1) = 1;
 
             if (FIELD(uint8_t, self, 0x868) != 0) {
-                CALL(sub_46cea0, self);
+                CALL(TrunkPanel_Toggle, self);
             }
 
             if (FIELD(uint8_t, self, 0x2f0) != 0) {
-                CALL(sub_46cab0, self, 0xffffffffu, 1u);
-                GAME_VAR(uint8_t, 0x005f33ad) = 1;
-                GAME_VAR(uint8_t, 0x005f33ae) = 1;
+                CALL(TrunkPanel_SortBy, self, 0xffffffffu, 1u);
+                TrunkPanel_ListStale = 1;
+                TrunkPanel_ScrollPending = 1;
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x3b8) != 0) {
-                CALL(sub_46cab0, self, 0u, 1u);
+                CALL(TrunkPanel_SortBy, self, 0u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x480) != 0) {
-                CALL(sub_46cab0, self, 1u, 1u);
+                CALL(TrunkPanel_SortBy, self, 1u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x548) != 0) {
-                CALL(sub_46cab0, self, 2u, 1u);
+                CALL(TrunkPanel_SortBy, self, 2u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x610) != 0) {
-                CALL(sub_46cab0, self, 7u, 1u);
+                CALL(TrunkPanel_SortBy, self, 7u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x6d8) != 0) {
-                CALL(sub_46cab0, self, 8u, 1u);
+                CALL(TrunkPanel_SortBy, self, 8u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x7a0) != 0) {
-                CALL(sub_46cab0, self, 3u, 1u);
+                CALL(TrunkPanel_SortBy, self, 3u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x3ccc) != 0 &&
                 FIELD(uint8_t, self, 0x3ccf) != 0) {
-                CALL(sub_46cab0, self, FIELD(uint32_t, self, 0x114), 1u);
+                CALL(TrunkPanel_SortBy, self, FIELD(uint32_t, self, 0x114), 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
         }
@@ -131,7 +131,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
         int32_t c = FIELD(int32_t, self, 0x104);
         int32_t cmin = (c < 0x80) ? c : 0x80;
         int32_t prod = (int32_t)(0u - 100u * (uint32_t)cmin);
-        GAME_VAR(int32_t, 0x005f33a8) = Div128(prod);
+        TrunkPanel_SlideX = Div128(prod);
     }
 
     {
@@ -153,7 +153,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
             int32_t cmin;
             int32_t sy;
             int32_t sx;
-            uint32_t coordAddr = 0x005db6a0u + (uint32_t)i * 8u;
+            uint32_t coordAddr = ADDR(TrunkPanel_ButtonPositions) + (uint32_t)i * 8u;
             uint32_t vt;
             uint32_t fn;
 
@@ -200,7 +200,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
     }
 
     {
-        uint32_t gobj = GAME_VAR(uint32_t, 0x005f33e0);
+        uint32_t gobj = Mouse_Object;
         uint32_t vt = FIELD(uint32_t, (void *)gobj, 0);
         uint32_t fn = FIELD(uint32_t, (void *)vt, 4);
         CALL_THIS(fn, (void *)gobj, (void *)(frame + 0x24), (void *)(frame + 0x20));
@@ -236,7 +236,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 FIELD(uint8_t, self, 0x3c08) = 0;
             } else {
                 uint32_t idx = ((uint32_t)clamped - 0x80u) & 0x1ffu;
-                int32_t tableVal = FIELD(int32_t, (void *)(0x00a52ee8u + idx * 4u), 0);
+                int32_t tableVal = FIELD(int32_t, (void *)(ADDR(Math_Cosines) + idx * 4u), 0);
                 if (tableVal == 0x10000) {
                     FIELD(uint8_t, self, 0x3c08) = 0;
                 } else {
@@ -276,14 +276,14 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
         uint32_t now = CALL_THIS(nowFn, (void *)(self + 0x10));
 
         if (FIELD(uint32_t, self, 0x10c) == now &&
-            GAME_VAR(uint8_t, 0x005f33ad) == 0) {
-            if (GAME_VAR(uint8_t, 0x005f33ac) != 0) {
+            TrunkPanel_ListStale == 0) {
+            if (DeckTable_TrunkChanged != 0) {
                 int32_t idx = 0;
                 int32_t ebx;
                 uint32_t esi;
 
                 while (idx < Vec_CountCap10(FIELD(uint32_t, self, 0x228))) {
-                    CALL(sub_46d980, self, (uint32_t)idx);
+                    CALL(TrunkPanel_FillRow, self, (uint32_t)idx);
                     idx++;
                 }
 
@@ -302,23 +302,23 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                     arr = FIELD(uint32_t, (void *)obj, 0x54);
                     p = FIELD(uint32_t, (void *)arr, esi + 4u);
                     FIELD(uint8_t, (void *)p, 4) = 0;
-                    CALL(sub_46ca60, self, (uint32_t)idx, 0u);
+                    CALL(TrunkPanel_SetCount, self, (uint32_t)idx, 0u);
 
                     idx++;
                     esi += 0x10u;
                     ebx++;
                 }
-                GAME_VAR(uint8_t, 0x005f33ac) = 0;
+                DeckTable_TrunkChanged = 0;
             }
         } else {
             uint32_t outerPtr;
             uint32_t objBase;
             int32_t idx = 0;
 
-            if (GAME_VAR(uint8_t, 0x005f33ae) != 0) {
+            if (TrunkPanel_ScrollPending != 0) {
                 uint32_t obj = FIELD(uint32_t, self, 0x228);
                 uint32_t flag = (FIELD(uint32_t, (void *)obj, 0xbf4) != 0) ? 1u : 0u;
-                CALL(sub_46cdc0, self, flag);
+                CALL(TrunkPanel_ScrollToSelection, self, flag);
             }
 
             outerPtr = (uint32_t)(self + 0x1974);
@@ -365,19 +365,19 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 lookup = CALL(Card_GetLimit, cardId);
                 value = (lookup == 0) ? 0xf4u : 0x47daffu;
                 baseObj = FIELD(uint32_t, frame, 0x14);
-                CALL(Obj_SetField18, (void *)baseObj, value);
+                CALL(Font_SetColor, (void *)baseObj, value);
 
                 strPtr = CALL(Card_Name, cardId);
 
                 FIELD(uint32_t, frame, 0x2c) = strPtr;
                 FIELD(uint8_t, frame, 0x30) = ORIG_STACK(uint8_t, 0x12);
-                CALL(RefString_Release, (void *)(frame + 0x30), 0u);
+                CALL(String_Tidy, (void *)(frame + 0x30), 0u);
 
                 len = 0;
                 while (((const char *)strPtr)[len] != '\0') len++;
                 FIELD(uint32_t, frame, 0x28) = len;
 
-                res = CALL(StrBuf_Reserve, (void *)(frame + 0x30), len, 1u);
+                res = CALL(String_Reserve, (void *)(frame + 0x30), len, 1u);
                 if ((res & 0xffu) != 0) {
                     uint32_t src = FIELD(uint32_t, frame, 0x2c);
                     uint32_t dst = FIELD(uint32_t, frame, 0x34);
@@ -386,12 +386,12 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                     for (k = 0; k < n; k++) {
                         FIELD(uint8_t, (void *)dst, k) = FIELD(uint8_t, (void *)src, k);
                     }
-                    CALL(sub_402960, (void *)(frame + 0x30), n);
+                    CALL(String_SetLength, (void *)(frame + 0x30), n);
                 }
 
                 baseObj = FIELD(uint32_t, frame, 0x14);
-                CALL(Str_Assign_544f80, (void *)baseObj, (void *)(frame + 0x30));
-                CALL(RefString_Release, (void *)(frame + 0x30), 1u);
+                CALL(String_Assign, (void *)baseObj, (void *)(frame + 0x30));
+                CALL(String_Tidy, (void *)(frame + 0x30), 1u);
 
                 CALL(TextSprite_Draw, (void *)(baseObj - 0x80u));
 
@@ -400,7 +400,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 FIELD(uint32_t, frame - 4, 0) = val1;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
                 CALL(String_Construct, (void *)tmp, STR(0x5ec408, "%4d"), (void *)(frame + 0x12));
-                CALL(sub_46fc10, (void *)(outerPtr - 0x870u),
+                CALL(Label_SetNumber, (void *)(outerPtr - 0x870u),
                           FIELD(uint32_t, tmp, 0),
                           FIELD(uint32_t, tmp, 4),
                           FIELD(uint32_t, tmp, 8),
@@ -412,7 +412,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 FIELD(uint32_t, frame - 4, 0) = val2;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
                 CALL(String_Construct, (void *)tmp, STR(0x5ec408, "%4d"), (void *)(frame + 0x13));
-                CALL(sub_46fc10, (void *)outerPtr,
+                CALL(Label_SetNumber, (void *)outerPtr,
                           FIELD(uint32_t, tmp, 0),
                           FIELD(uint32_t, tmp, 4),
                           FIELD(uint32_t, tmp, 8),
@@ -421,19 +421,19 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
 
                 v = CALL(Card_Attribute, cardId);
                 widx = (int32_t)((v & 0xffffu) - 1u);
-                CALL(Widget_SetIndex, (void *)(outerPtr + 0x870u), (uint32_t)widx);
+                CALL(Label_SetCell, (void *)(outerPtr + 0x870u), (uint32_t)widx);
 
                 if (CALL(Card_IsMonster, cardId) != 0) {
                     widgetPtr = (uint8_t *)outerPtr + 0x10e0;
-                    CALL(sub_46ff50, widgetPtr, 8u, 0x10u);
+                    CALL(Label_SetPicture, widgetPtr, 8u, 0x10u);
 
                     v = CALL(Card_Type, cardId);
                     widx = (int32_t)((v & 0xffffu) - 1u);
-                    CALL(Widget_SetIndex, widgetPtr, (uint32_t)widx);
+                    CALL(Label_SetCell, widgetPtr, (uint32_t)widx);
 
                     v = CALL(Card_Level, cardId);
                     widx = (int32_t)((v & 0xffffu) - 1u);
-                    CALL(Widget_SetIndex, (void *)(outerPtr + 0x1950u), (uint32_t)widx);
+                    CALL(Label_SetCell, (void *)(outerPtr + 0x1950u), (uint32_t)widx);
 
                     FIELD(uint8_t, (void *)outerPtr, 0x118c) = 1;
                     FIELD(uint8_t, (void *)outerPtr, 0x19fc) = 1;
@@ -441,11 +441,11 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                     v = CALL(Card_SpellIcon, cardId);
                     if ((uint16_t)v != 0) {
                         widgetPtr = (uint8_t *)outerPtr + 0x10e0;
-                        CALL(sub_46ff50, widgetPtr, 9u, 0x10u);
+                        CALL(Label_SetPicture, widgetPtr, 9u, 0x10u);
 
                         v = CALL(Card_SpellIcon, cardId);
                         widx = (int32_t)((v & 0xffffu) - 1u);
-                        CALL(Widget_SetIndex, widgetPtr, (uint32_t)widx);
+                        CALL(Label_SetCell, widgetPtr, (uint32_t)widx);
 
                         FIELD(uint8_t, (void *)outerPtr, 0x118c) = 1;
                     } else {
@@ -454,7 +454,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 }
 
                 idx = (int32_t)FIELD(uint32_t, frame, 0x18);
-                CALL(sub_46d980, self, (uint32_t)idx);
+                CALL(TrunkPanel_FillRow, self, (uint32_t)idx);
 
                 baseObj = FIELD(uint32_t, frame, 0x14);
                 idx++;
@@ -476,7 +476,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                     uint32_t p = FIELD(uint32_t, (void *)arr, esi + 4u);
 
                     FIELD(uint8_t, (void *)p, 4) = 0;
-                    CALL(sub_46ca60, self, (uint32_t)idx, 0u);
+                    CALL(TrunkPanel_SetCount, self, (uint32_t)idx, 0u);
                     FIELD(uint8_t, ediPtr, 0) = 0;
 
                     esi += 0x10u;
@@ -500,7 +500,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
             uint32_t nowFn = FIELD(uint32_t, (void *)vt, 0x2c);
             uint32_t now = CALL_THIS(nowFn, (void *)(self + 0x10));
             if (FIELD(uint32_t, self, 0x10c) == now &&
-                GAME_VAR(uint8_t, 0x005f33ad) == 0) {
+                TrunkPanel_ListStale == 0) {
                 skip = 1;
             }
         }
@@ -538,7 +538,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                       entryPtr, 0u, 0u, 0u, 0u, 0u);
 
             mode = (FIELD(uint32_t, self, 0x104) == 0) ? 1u : 0u;
-            CALL(Gui_DrawSlots, self, (void *)(self + 0x1a8), mode);
+            CALL(TrunkPanel_DrawRows, self, (void *)(self + 0x1a8), mode);
 
             FIELD(uint32_t, self, 0x110) =
                 (FIELD(uint32_t, self, 0x104) != 0) ? 1u : 0u;
@@ -548,8 +548,8 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
             now2 = CALL_THIS(nowFn, (void *)(self + 0x10));
             FIELD(uint32_t, self, 0x10c) = now2;
 
-            GAME_VAR(uint8_t, 0x005f33ad) = 0;
-            GAME_VAR(uint8_t, 0x005f33ae) = 1;
+            TrunkPanel_ListStale = 0;
+            TrunkPanel_ScrollPending = 1;
         }
     }
 
@@ -587,7 +587,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
         FIELD(int32_t, self, 0x6c) = (int32_t)((uint32_t)cnt - 10u);
 
         {
-            uint32_t p337c = GAME_VAR(uint32_t, 0x005f337c);
+            uint32_t p337c = DialogList_Current;
             uint32_t start = FIELD(uint32_t, (void *)p337c, 0x14);
             int doCall = 0;
 
@@ -598,7 +598,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 if (((end - start) & 0xfffffff0u) == 0) doCall = 1;
             }
 
-            if (doCall && GAME_VAR(uint8_t, 0x005f3395) == 0) {
+            if (doCall && DeckTable_Dragging == 0) {
                 uint32_t vt = FIELD(uint32_t, self, 0x10);
                 uint32_t fn = FIELD(uint32_t, (void *)vt, 0x34);
                 CALL_THIS(fn, (void *)(self + 0x10));
@@ -609,7 +609,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
             uint32_t vt = FIELD(uint32_t, self, 0x10);
             uint32_t fn = FIELD(uint32_t, (void *)vt, 0x2c);
             uint32_t result = CALL_THIS(fn, (void *)(self + 0x10));
-            GAME_VAR(uint32_t, 0x005ebf10) = result;
+            GAME_VAR(uint32_t, ADDR(TrunkPanel_ScrollTop)) = result;
         }
     }
 }

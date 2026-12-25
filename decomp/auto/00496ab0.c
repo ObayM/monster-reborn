@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Allocates/creates the pixel buffer (DIB section or heap) for a bitmap surface and sets up its row table and rect info */
-GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int32_t width, int32_t height)) {
+GAME_FN(0x496ab0, THISCALL, uint32_t, Canvas_Create, (uint8_t *self, int32_t width, int32_t height)) {
     uint32_t bmi[11];
     uint32_t hdc, dc;
     uint32_t i, p;
@@ -9,7 +9,7 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int
     uint8_t *dst;
     int32_t k;
 
-    CALL(sub_497550, self);
+    CALL(Canvas_Release, self);
     if (!(width > 0) || !(height > 0)) {
         return 1;
     }
@@ -37,7 +37,7 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int
     rect = self + 0xc;
     WIN32(SetRect, (uint32_t)rect, 0, 0, (uint32_t)width, (uint32_t)height);
     FIELD(uint32_t, self, 0x28) = FIELD(uint32_t, self, 0x14) << 2;
-    CALL(Buffer_Realloc, self + 0x1c, (uint32_t)height);
+    CALL(AutoArray_Allocate, self + 0x1c, (uint32_t)height);
     p = FIELD(uint32_t, self, 8);
     for (i = 0; (int32_t)i < height; ) {
         FIELD(uint32_t, FIELD(uint32_t, self, 0x20), i * 4) = p;

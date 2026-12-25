@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Resets the six slot objects and spawns the staged effect object. */
-GAME_FN(0x442df0, THISCALL, uint32_t, sub_442df0, (uint8_t *self, uint8_t *argObj))
+GAME_FN(0x442df0, THISCALL, uint32_t, AttributeDialog_Draw, (uint8_t *self, uint8_t *argObj))
 {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint8_t *objA;
@@ -26,7 +26,7 @@ GAME_FN(0x442df0, THISCALL, uint32_t, sub_442df0, (uint8_t *self, uint8_t *argOb
     int32_t divisor;
     int32_t v188;
 
-    CALL(sub_488100, self, argObj);
+    CALL(Dialog_Draw, self, argObj);
     if (FIELD(uint32_t, self, 0x14) != 0)
         return FIELD(uint32_t, self, 0x14);
 
@@ -57,7 +57,7 @@ GAME_FN(0x442df0, THISCALL, uint32_t, sub_442df0, (uint8_t *self, uint8_t *argOb
     FIELD(uint32_t, fr, 0x10) = step;
 
     for (i = 0; i < 6u; i++) {
-        res = (uint8_t *)(uintptr_t)CALL(sub_442a10, self, fr + 0x30, i);
+        res = (uint8_t *)(uintptr_t)CALL(AttributeDialog_GetSlotPos, self, fr + 0x30, i);
 
         v0 = FIELD(uint32_t, res, 0);
         v1 = FIELD(uint32_t, res, 4);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style lower-bound lookup: first node whose key (at +0xc) is greater than *key, else the head node */
-GAME_FN(0x413840, THISCALL, uint32_t *, Map_UpperBound_413840, (uint32_t *self, uint32_t *key)) {
+GAME_FN(0x413840, THISCALL, uint32_t *, DwordMap_UpperBound, (uint32_t *self, uint32_t *key)) {
     uint32_t guard;
     uint32_t *res;
     uint32_t *node;
@@ -9,7 +9,7 @@ GAME_FN(0x413840, THISCALL, uint32_t *, Map_UpperBound_413840, (uint32_t *self, 
 
     CALL(CritSec_Enter, &guard);
     res = (uint32_t *)self[1];
-    nil = GAME_VAR(uint32_t *, 0x5f2fc0);
+    nil = GAME_VAR(uint32_t *, ADDR(DwordMap_Nil));
     node = (uint32_t *)res[1];
     if (node != nil) {
         do {
@@ -21,6 +21,6 @@ GAME_FN(0x413840, THISCALL, uint32_t *, Map_UpperBound_413840, (uint32_t *self, 
             }
         } while (node != nil);
     }
-    CALL_THIS(AT_sub_5c1ec9, &guard);
+    CALL_THIS(AT_CritSec_Leave, &guard);
     return res;
 }

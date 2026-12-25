@@ -1,5 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5BE820, CDECLCALL, void, sub_5be820, (void)) {
+/* Does nothing. */
+GAME_FN(0x5BE820, CDECLCALL, void, Trunk_BeforeAdd, (void)) {
     return;
 }

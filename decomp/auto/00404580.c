@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame update: every 128th tick queue new objects on the game's list, otherwise poll list entries */
-GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
+GAME_FN(0x404580, CDECLCALL, void, Command_StartDuel, (void)) {
     uint32_t loc[4];
     uint32_t obj;
     uint32_t ctx;
@@ -9,41 +9,41 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
 
     if ((GAME_VAR(uint8_t, ADDR(Command_State)) & 0x7f) == 0) {
         obj = CALL(Mem_Alloc, 0xa0);
-        if (obj != 0) obj = CALL(sub_4516a0, obj);
-        ctx = GAME_VAR(uint32_t, 0x5f3280);
+        if (obj != 0) obj = CALL(DuelStartEffect_Construct, obj);
+        ctx = DuelField_Instance;
         list = ctx + 0x1328;
-        CALL(ListNode_Init_40c3b0, (uint32_t)loc, 0, 0);
+        CALL(SharedRef_InitEffect, (uint32_t)loc, 0, 0);
         CALL_THIS(((uint32_t *)loc[0])[1], (uint32_t)loc);
         if (obj != 0) {
             loc[1] = obj;
             loc[3] = (uint32_t)loc;
             loc[2] = (uint32_t)loc;
         }
-        CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
-        CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
+        CALL(Vector_InsertEffectRef, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
+        CALL(SharedRef_DestructEffect, (uint32_t)loc);
 
-        if (CALL(GameMode_Is5Or7) != 0) {
+        if (CALL(Duel_IsMode5Or7) != 0) {
             obj = CALL(Mem_Alloc, 0xa0);
-            if (obj != 0) obj = CALL(EffectLayer_Construct, obj);
-            ctx = GAME_VAR(uint32_t, 0x5f3280);
+            if (obj != 0) obj = CALL(SpinLabel_Construct, obj);
+            ctx = DuelField_Instance;
             list = ctx + 0x1328;
-            CALL(ListNode_Init_40c3b0, (uint32_t)loc, 0, 0);
+            CALL(SharedRef_InitEffect, (uint32_t)loc, 0, 0);
             CALL_THIS(((uint32_t *)loc[0])[1], (uint32_t)loc);
             if (obj != 0) {
                 loc[1] = obj;
                 loc[3] = (uint32_t)loc;
                 loc[2] = (uint32_t)loc;
             }
-            CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
-            CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
+            CALL(Vector_InsertEffectRef, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
+            CALL(SharedRef_DestructEffect, (uint32_t)loc);
         }
 
         if (CALL(Duel_IsNetGame) != 0) {
             obj = CALL(Mem_Alloc, 0xa4);
-            if (obj != 0) obj = CALL(sub_456100, obj);
-            ctx = GAME_VAR(uint32_t, 0x5f3280);
+            if (obj != 0) obj = CALL(LayerLabel_Construct, obj);
+            ctx = DuelField_Instance;
             loc[1] = 0;
-            loc[0] = 0x5da438;
+            loc[0] = ADDR(SharedRef_EffectVtable);
             loc[3] = 0;
             list = ctx + 0x1328;
             loc[2] = 0;
@@ -53,8 +53,8 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
                 loc[3] = (uint32_t)loc;
                 loc[2] = (uint32_t)loc;
             }
-            CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
-            CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
+            CALL(Vector_InsertEffectRef, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
+            CALL(SharedRef_DestructEffect, (uint32_t)loc);
         }
 
         {
@@ -65,7 +65,7 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
     }
 
     {
-        uint32_t c = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t c = DuelField_Instance;
         uint32_t it = FIELD(uint32_t, c, 0x132c);
         uint32_t endp = c + 0x1330;
         if (it != FIELD(uint32_t, c, 0x1330)) {

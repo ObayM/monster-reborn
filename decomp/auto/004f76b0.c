@@ -21,7 +21,7 @@ static uint32_t BlendPixel_4f76b0(uint32_t old, uint32_t color)
 }
 
 /* blends a clipped rectangle of 32-bit pixels with one color value */
-GAME_FN(0x4f76b0, CDECLCALL, uint32_t, Rect_BlendPixels,
+GAME_FN(0x4f76b0, CDECLCALL, uint32_t, Surface_DarkenRect32,
         (uint32_t unused, uint8_t *ctx, uint32_t color, int32_t *in_rect))
 {
     uint8_t *frame;
@@ -50,7 +50,7 @@ GAME_FN(0x4f76b0, CDECLCALL, uint32_t, Rect_BlendPixels,
     clip[2] = 0;
     clip[3] = 0;
 
-    ret = CALL(Rect_Clamp, ctx, clip, in_rect);
+    ret = CALL(Canvas_ClipRect, ctx, clip, in_rect);
     clipped = (int32_t *)(uintptr_t)ret;
 
     left = clipped[0];

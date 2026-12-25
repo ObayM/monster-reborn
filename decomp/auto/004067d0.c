@@ -8,7 +8,7 @@ typedef struct LocalSharedRef {
     uint32_t prev; /* 0x0c */
 } LocalSharedRef;
 
-GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
+GAME_FN(0x4067d0, CDECLCALL, void, Command_SummonFromHand, (void)) {
     uint8_t *F = (uint8_t *)guest_frame();
     uint32_t *slot_2c = (uint32_t *)(F + 0x10);
     uint32_t *slot_28 = (uint32_t *)(F + 0x14);
@@ -71,7 +71,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         Command_State = ecx;
         /* fall through */
     case 1: {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         if (it != end) {
@@ -94,24 +94,24 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         uint32_t alloc = CALL(Mem_Alloc, 0x188);
         uint32_t result;
         if (alloc != 0) {
-            result = CALL(EffectSummonCtor_44fcc0, alloc, uVar3, (uint32_t)slot_14);
+            result = CALL(SpSummonEffect_Construct, alloc, uVar3, (uint32_t)slot_14);
         } else {
             result = 0;
         }
 
         *(uint32_t *)(ref + 4) = 0;
-        *(uint32_t *)(ref + 0) = 0x5da438;
+        *(uint32_t *)(ref + 0) = ADDR(SharedRef_EffectVtable);
         *(uint32_t *)(ref + 0xc) = 0;
         *(uint32_t *)(ref + 0x8) = 0;
         CALL(SharedRef_Set, (uint32_t)ref, result);
 
-        uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base2 = DuelField_Instance;
         uint32_t vec = base2 + 0x1328;
         uint32_t pos = *(uint32_t *)(vec + 8);
-        CALL(Vec16_Insert_40c3e0, vec, pos, (uint32_t)ref);
-        CALL(SharedRef_Dtor_40c240, (uint32_t)ref);
+        CALL(Vector_InsertEffectRef, vec, pos, (uint32_t)ref);
+        CALL(SharedRef_DestructEffect, (uint32_t)ref);
 
-        uint32_t base3 = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base3 = DuelField_Instance;
         uint32_t obj3 = base3 + 0x3c;
         uint32_t vt3 = *(uint32_t *)obj3;
         CALL_THIS(*(uint32_t *)(vt3 + 0x24), obj3, uVar3);
@@ -146,14 +146,14 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         v = (v << 6) | (uVar10 & 1u);
         *(uint16_t *)slot_2c = (uint16_t)v;
 
-        CALL(sub_40ce10, uVar3, (uint32_t)slot_28, (uint32_t)slot_2c);
+        CALL(CardAnim_MoveToPlace, uVar3, (uint32_t)slot_28, (uint32_t)slot_2c);
         uint32_t dat = Command_State;
         dat = dat ^ (((dat + 1) ^ dat) & 0x7fu);
         Command_State = dat;
         return;
     }
     case 4: {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         if (it != end) {

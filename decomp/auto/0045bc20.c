@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::vector<char>::_Insert_n(pos, n, &value): this+4 = first, this+8 = last, this+0xc = end of storage */
-GAME_FN(0x45bc20, THISCALL, void, Vector_InsertN_45bc20, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
+GAME_FN(0x45bc20, THISCALL, void, Vector_InsertBytes, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
     uint8_t *last = FIELD(uint8_t *, self, 8);
     uint8_t *p, *q;
     if (n <= (uint32_t)(FIELD(uint8_t *, self, 0xc) - last)) {

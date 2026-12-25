@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets a state field based on a flag, marks the object active, then notifies the sound system */
-GAME_FN(0x46cea0, THISCALL, uint32_t, sub_46cea0, (uint32_t self)) {
+GAME_FN(0x46cea0, THISCALL, uint32_t, TrunkPanel_Toggle, (uint32_t self)) {
     if (FIELD(uint32_t, self, 0x104) == 0) {
         FIELD(uint32_t, self, 0x100) = 1;
     } else {

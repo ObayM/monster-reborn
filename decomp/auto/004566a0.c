@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
 /* destructor: restores vtable, releases globals when the last instance goes away, then destroys base */
-GAME_FN(0x4566a0, THISCALL, uint32_t, sub_4566a0, (uint32_t *self)) {
-    self[0x1c / 4] = 0x5da888;
-    int32_t v = GAME_VAR(int32_t, 0x5f2ff0) - 1;
-    GAME_VAR(int32_t, 0x5f2ff0) = v;
+GAME_FN(0x4566a0, THISCALL, uint32_t, LinkEffect_Destruct, (uint32_t *self)) {
+    self[0x1c / 4] = ADDR(CardArt_Vtable);
+    int32_t v = GAME_VAR(int32_t, ADDR(CardArt_Users)) - 1;
+    GAME_VAR(int32_t, ADDR(CardArt_Users)) = v;
     if (v == 0) {
-        uint32_t obj = GAME_VAR(uint32_t, 0x5f2ff8);
+        uint32_t obj = CardArt_FullList;
         if (obj != 0) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), (void *)obj, 1);
-            GAME_VAR(uint32_t, 0x5f2ff8) = 0;
+            CardArt_FullList = 0;
         }
-        obj = GAME_VAR(uint32_t, 0x5f2ff4);
+        obj = CardArt_MiniList;
         if (obj != 0) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), (void *)obj, 1);
-            GAME_VAR(uint32_t, 0x5f2ff4) = 0;
+            CardArt_MiniList = 0;
         }
     }
-    return CALL(sub_45cfe0, self);
+    return CALL(ScreenObject_Destruct, self);
 }

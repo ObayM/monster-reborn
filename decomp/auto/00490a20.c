@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Assigns a string to a reference-counted string member and checks the adjusted object. */
-GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign,
+GAME_FN(0x490a20, THISCALL, uint32_t, Music_OpenFile,
         (uint8_t *self, const char *str, uint32_t flag)) {
     uint32_t base = (uint32_t)self - *(uint32_t *)(self - 4);
 
@@ -20,7 +20,7 @@ GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign,
         len++;
     }
     if (len > 0xfffffffdU) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     uint8_t *strObj = (uint8_t *)(base - 0x38U);
@@ -40,21 +40,21 @@ GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign,
     }
 
     if (len == 0) {
-        CALL(RefString_Release, strObj, 1);
+        CALL(String_Tidy, strObj, 1);
         goto done;
     }
 
     {
         uint32_t cap = *(uint32_t *)((uint8_t *)base - 0x2cU);
         if (cap > 0x1fU || cap < len) {
-            CALL(RefString_Release, strObj, 1);
+            CALL(String_Tidy, strObj, 1);
             goto string_copy;
         }
         goto manual_copy;
     }
 
 string_copy:
-    CALL(String_Copy, strObj, len);
+    CALL(String_Grow, strObj, len);
 
 manual_copy:
     {
@@ -88,7 +88,7 @@ manual_copy:
 
 done:
     {
-        uint32_t result = CALL(sub_48ffe0, (uint8_t *)(base - 0x6cU));
+        uint32_t result = CALL(Music_OpenReader, (uint8_t *)(base - 0x6cU));
         if (result != 0) {
             *(uint8_t *)((uint8_t *)base - 0x56U) = 0;
             return result & 0xffffff00U;

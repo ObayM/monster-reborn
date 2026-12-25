@@ -32,8 +32,8 @@ GAME_FN(0x5bdfc0, CDECLCALL, void, Format_PercentD, (uint8_t *dst, uint32_t src,
 
     s += 2;
 
-    if (CALL(sub_5be150) != 0) {
-        CALL(sub_5bdf20, dst, value);
+    if (CALL(Language_IsJapanese) != 0) {
+        CALL(Text_AppendDecimal, dst, value);
     } else {
         CALL(Text_AppendNumber, dst, value);
     }

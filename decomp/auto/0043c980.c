@@ -8,7 +8,7 @@ static int32_t sar32(int32_t v, int n) {
     return (int32_t)(u >> n);
 }
 
-GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x43c980, THISCALL, void, Pile_Draw, (uint8_t *self, uint32_t arg)) {
     uint8_t *F = (uint8_t *)guest_frame();
     uint32_t *s10 = (uint32_t *)(F + 0x10);
     uint32_t *s14 = (uint32_t *)(F + 0x14);
@@ -34,23 +34,23 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     uint32_t a2 = (w0 >> 1) & 0x1fu;
 
     *s18 = seed;
-    uint64_t q = CALL64(sub_45c280, a1, a2, 0);
+    uint64_t q = CALL64(Place_GetZonePos, a1, a2, 0);
     uint32_t qlo = (uint32_t)q;
     uint32_t qhi = (uint32_t)(q >> 32);
 
     *s20 = qlo;
-    int32_t width0 = GAME_VAR(int32_t, 0x5f3004);
+    int32_t width0 = CardArt_MiniWidth;
     int32_t wh0 = width0 / 2;
     uint32_t adjx = qlo - (uint32_t)wh0;
     *s20 = adjx;
 
-    int32_t height0 = GAME_VAR(int32_t, 0x5f3008);
+    int32_t height0 = CardArt_MiniHeight;
     int32_t hh0 = height0 / 2;
     uint32_t adjy = qhi - (uint32_t)hh0;
     *s24 = adjy;
 
-    uint8_t *mgr = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
-    uint32_t r417 = CALL(sub_417f40, mgr, 1);
+    uint8_t *mgr = (uint8_t *)(uintptr_t)Pile_Pictures;
+    uint32_t r417 = CALL(ImageList_Get, mgr, 1);
     uint8_t *p417 = (uint8_t *)(uintptr_t)(r417 + 0x18u);
 
     *s10 = seed;
@@ -93,8 +93,8 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     if (type == 6) {
         uint16_t *wp = (uint16_t *)(self + 0x24);
         *wp = (uint16_t)(*wp & 0x7fffu);
-        CALL(sub_4189d0, self, wp);
-        CALL(sub_418a80, self);
+        CALL(CardView_MoveTo, self, wp);
+        CALL(CardView_SnapToSpot, self);
         int32_t angle = *(int32_t *)(self + 0x1c);
         int32_t ev;
         if (angle < 0x40) {
@@ -135,7 +135,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         *s44 = v4c - ((uint32_t)step * 2u);
         *s30 = *s30 + (uint32_t)d;
 
-        uint8_t *m2 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
+        uint8_t *m2 = (uint8_t *)(uintptr_t)Pile_Pictures;
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
             uint32_t avt = *(uint32_t *)alloc;
@@ -161,7 +161,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         CALL_THIS(fn10, argp, obj1, *s20, sum, 0x80u, s40, 0, 0);
 
         *s54 = *s18;
-        m2 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
+        m2 = (uint8_t *)(uintptr_t)Pile_Pictures;
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
             uint32_t avt2 = *(uint32_t *)alloc;
@@ -192,7 +192,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         *s38 = old38u - (uint32_t)d;
         *s14 = 1;
 
-        uint8_t *m2 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
+        uint8_t *m2 = (uint8_t *)(uintptr_t)Pile_Pictures;
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
             uint32_t avt = *(uint32_t *)alloc;
@@ -216,7 +216,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         CALL_THIS(fn10, argp, obj1, *s20, *s24, 0x80u, s40, 0, 0);
 
         *s54 = *s18;
-        m2 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
+        m2 = (uint8_t *)(uintptr_t)Pile_Pictures;
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
             uint32_t avt2 = *(uint32_t *)alloc;
@@ -244,7 +244,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     uint32_t w1 = *(uint16_t *)(self + 0x24);
     uint32_t a1b = w1 & 1u;
     uint32_t a2b = (w1 >> 1) & 0x1fu;
-    uint64_t q2 = CALL64(sub_45c280, a1b, a2b, 0);
+    uint64_t q2 = CALL64(Place_GetZonePos, a1b, a2b, 0);
     uint32_t low2 = (uint32_t)q2;
     uint32_t high2 = (uint32_t)(q2 >> 32);
 
@@ -268,8 +268,8 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     *(int32_t *)(self + 0x2c) = f3c;
 
     if (type2 == 7) {
-        int32_t height = GAME_VAR(int32_t, 0x5f3008);
-        int32_t width = GAME_VAR(int32_t, 0x5f3004);
+        int32_t height = CardArt_MiniHeight;
+        int32_t width = CardArt_MiniWidth;
         *s1c = (uint32_t)height;
         int32_t angle = *(int32_t *)(self + 0x1c);
         *s18 = (uint32_t)width;
@@ -285,10 +285,10 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
 
         int call_before = (angle >= 0x80);
         if (call_before) {
-            CALL(Sprite_Draw, self, argp);
+            CALL(CardView_Draw, self, argp);
         }
 
-        uint8_t *m3 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2ff4);
+        uint8_t *m3 = (uint8_t *)(uintptr_t)CardArt_MiniList;
         *s14 = *(uint32_t *)(self + 0xbc);
         {
             uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m3 + 0x50);
@@ -322,17 +322,17 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         CALL(Sprite_DrawRotated, argp, obj, x, y, rot, 0x10000);
 
         if (!call_before) {
-            CALL(Sprite_Draw, self, argp);
+            CALL(CardView_Draw, self, argp);
         }
     } else if (type2 == 8) {
         if ((int32_t)*s10 > 1) {
-            int32_t height = GAME_VAR(int32_t, 0x5f3008);
-            int32_t width = GAME_VAR(int32_t, 0x5f3004);
+            int32_t height = CardArt_MiniHeight;
+            int32_t width = CardArt_MiniWidth;
             *s1c = (uint32_t)height;
             *s18 = (uint32_t)width;
             *s54 = 0;
 
-            uint8_t *m3 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2ff4);
+            uint8_t *m3 = (uint8_t *)(uintptr_t)CardArt_MiniList;
             {
                 uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m3 + 0x50);
                 uint32_t avt = *(uint32_t *)alloc;
@@ -363,17 +363,17 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
             uint32_t obj = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix * 8u + 4u);
             CALL(Sprite_DrawRotated, argp, obj, x, y, rot, 0x10000);
         }
-        CALL(Sprite_Draw, self, argp);
+        CALL(CardView_Draw, self, argp);
     } else {
-        CALL(Sprite_Draw, self, argp);
+        CALL(CardView_Draw, self, argp);
     }
 
     uint16_t ax2 = *(uint16_t *)(self + 0x24);
     ax2 = (uint16_t)(ax2 & 0x3eu);
     if (ax2 == 0x1c || ax2 == 0x1a) {
-        uint8_t *mf = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33ec);
-        int32_t height = GAME_VAR(int32_t, 0x5f3008);
-        int32_t width = GAME_VAR(int32_t, 0x5f3004);
+        uint8_t *mf = (uint8_t *)(uintptr_t)NumberFont_Pictures;
+        int32_t height = CardArt_MiniHeight;
+        int32_t width = CardArt_MiniWidth;
 
         *s2c = (uint32_t)height;
         *s54 = 0;
@@ -410,6 +410,6 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         int32_t width_half = width / 2;
         int32_t xarg = width_half + (int32_t)*s20 + 7;
 
-        CALL(sub_4803c0, self + 0xac, argp, xarg, yarg, *s10, 0, 7);
+        CALL(NumberFont_Draw, self + 0xac, argp, xarg, yarg, *s10, 0, 7);
     }
 }

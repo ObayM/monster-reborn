@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* periodic per-cell state machine: promotes a cell's stage counter and drives the slot entry update */
-GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
+GAME_FN(0x40b370, CDECLCALL, void, Command_SetCardStage, (void)) {
     uint32_t bit15 = (Event_Current & 0x8000u) >> 15;
     uint32_t hi = *(uint16_t *)ADDR(Event_Arg1);
     uint32_t edi = hi * 0x90u + bit15 * 0xd44u;
@@ -21,7 +21,7 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
 
     uint32_t state = Command_State & 0x7fu;
     if (state == 0) {
-        uint32_t entry = CALL(Slot_GetEntry, bit15, hi, 0);
+        uint32_t entry = CALL(CardViews_Get, bit15, hi, 0);
         if (entry != 0) {
             uint16_t w = *(uint16_t *)(ADDR(Place_Flags) + edi);
             w = (uint16_t)(((ebx & 7u) << 6) | (w & 0xfe3fu));
@@ -35,7 +35,7 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
         eax ^= edx;
         Command_State = eax;
     } else if (state == 1) {
-        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((r & 0xffu) == 0) {
             Command_State &= 0xffffbfffu;
         }

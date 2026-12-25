@@ -61,10 +61,10 @@ GAME_FN(0x422840, CDECLCALL, uint32_t, Sprite_DrawRotScaled, (uint32_t ctx, uint
     Frame_Write32_422840(frame, 0x40, f8m1);
     Frame_Write32_422840(frame, 0x48, f8m1);
 
-    cs = GAME_VAR(int32_t, 0xa52ee8u + ((angle & 0x1ffu) << 2));
+    cs = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((angle & 0x1ffu) << 2));
     Frame_Write32_422840(frame, 0x3c, f7);
 
-    sn = GAME_VAR(int32_t, 0xa52ee8u + (((angle - 0x80u) & 0x1ffu) << 2));
+    sn = GAME_VAR(int32_t, ADDR(Math_Cosines) + (((angle - 0x80u) & 0x1ffu) << 2));
     Frame_Write32_422840(frame, 0x44, f7);
 
     f9m1 = (int32_t)((uint32_t)f9 - 1u);

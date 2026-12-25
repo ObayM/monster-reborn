@@ -13,7 +13,7 @@ _Static_assert(offsetof(CmdRefNode, obj) == 4, "CmdRefNode.obj");
 _Static_assert(offsetof(CmdRefNode, next) == 8, "CmdRefNode.next");
 _Static_assert(offsetof(CmdRefNode, prev) == 0xc, "CmdRefNode.prev");
 
-GAME_FN(0x41d3f0, THISCALL, uint32_t, sub_41d3f0, (uint8_t *self, uint16_t *arg))
+GAME_FN(0x41d3f0, THISCALL, uint32_t, CardViews_Remove, (uint8_t *self, uint16_t *arg))
 {
     uint32_t v = *(volatile uint16_t *)arg;
     uint32_t cls = v & 0x3e;
@@ -59,8 +59,8 @@ GAME_FN(0x41d3f0, THISCALL, uint32_t, sub_41d3f0, (uint8_t *self, uint16_t *arg)
         }
 
         v = *(volatile uint16_t *)arg;
-        CALL(Vec8_RemoveAt, v & 1, (v >> 6) & 0xff);
-        return CALL(sub_41e360, self);
+        CALL(Hand_RemoveCardPos, v & 1, (v >> 6) & 0xff);
+        return CALL(CardViews_RenumberHands, self);
     }
 
     if (cls < 0xa && (v & 0x3fc0) >= 0x400) {

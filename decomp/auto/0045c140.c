@@ -9,24 +9,24 @@ GAME_FN(0x45c140, CDECLCALL, uint64_t, Place_GetScreenPos, (uint32_t p1, uint32_
 
     switch (p2) {
     case 0x0b:
-        if ((int32_t)p3 < (int32_t)FIELD(uint32_t, (void *)0x5f32c8, p1 * 4)) {
-            uint32_t base = FIELD(uint32_t, (void *)0x5f32ac, p1 * 16);
+        if ((int32_t)p3 < (int32_t)FIELD(uint32_t, (void *)ADDR(Hand_CardCount), p1 * 4)) {
+            uint32_t base = FIELD(uint32_t, (void *)ADDR(Hand_PositionsFirst), p1 * 16);
             lo = FIELD(uint32_t, (void *)(uintptr_t)base, p3 * 8);
             hi = FIELD(uint32_t, (void *)(uintptr_t)base, p3 * 8 + 4);
         } else {
-            lo = FIELD(uint32_t, (void *)0x5db608, idx * 8);
-            hi = FIELD(uint32_t, (void *)0x5db608, idx * 8 + 4);
+            lo = FIELD(uint32_t, (void *)ADDR(Place_HandPos), idx * 8);
+            hi = FIELD(uint32_t, (void *)ADDR(Place_HandPos), idx * 8 + 4);
         }
         break;
 
     case 0x0c:
         if (p3 == 0) {
-            return CALL64(sub_45c280, p1, p2, 0);
+            return CALL64(Place_GetZonePos, p1, p2, 0);
         }
-        lo = FIELD(uint32_t, (void *)0x5db5d0, idx * 8);
-        hi = FIELD(uint32_t, (void *)0x5db5d0, idx * 8 + 4);
+        lo = FIELD(uint32_t, (void *)ADDR(Place_FusionPos), idx * 8);
+        hi = FIELD(uint32_t, (void *)ADDR(Place_FusionPos), idx * 8 + 4);
         {
-            uint32_t v = FIELD(uint32_t, (void *)0x5f32e8, p1 * 4);
+            uint32_t v = FIELD(uint32_t, (void *)ADDR(Pile_FusionThickness), p1 * 4);
             if (p1 == (g & 1u)) lo -= v; else lo += v;
             hi -= v;
         }
@@ -34,12 +34,12 @@ GAME_FN(0x45c140, CDECLCALL, uint64_t, Place_GetScreenPos, (uint32_t p1, uint32_
 
     case 0x0d:
         if (p3 != 0) {
-            return CALL64(sub_45c280, p1, p2, p3);
+            return CALL64(Place_GetZonePos, p1, p2, p3);
         }
-        lo = FIELD(uint32_t, (void *)0x5db5b0, idx * 8);
-        hi = FIELD(uint32_t, (void *)0x5db5b0, idx * 8 + 4);
+        lo = FIELD(uint32_t, (void *)ADDR(Place_DeckPos), idx * 8);
+        hi = FIELD(uint32_t, (void *)ADDR(Place_DeckPos), idx * 8 + 4);
         {
-            uint32_t v = FIELD(uint32_t, (void *)0x5f32d8, p1 * 4);
+            uint32_t v = FIELD(uint32_t, (void *)ADDR(Pile_DeckThickness), p1 * 4);
             if (p1 == (g & 1u)) lo += v; else lo -= v;
             hi -= v;
         }
@@ -47,19 +47,19 @@ GAME_FN(0x45c140, CDECLCALL, uint64_t, Place_GetScreenPos, (uint32_t p1, uint32_
 
     case 0x0e:
         if (p3 == 0) {
-            return CALL64(sub_45c280, p1, p2, 0);
+            return CALL64(Place_GetZonePos, p1, p2, 0);
         }
-        lo = FIELD(uint32_t, (void *)0x5db5c0, idx * 8);
-        hi = FIELD(uint32_t, (void *)0x5db5c0, idx * 8 + 4);
+        lo = FIELD(uint32_t, (void *)ADDR(Place_GravePos), idx * 8);
+        hi = FIELD(uint32_t, (void *)ADDR(Place_GravePos), idx * 8 + 4);
         {
-            uint32_t v = FIELD(uint32_t, (void *)0x5f32e0, p1 * 4);
+            uint32_t v = FIELD(uint32_t, (void *)ADDR(Pile_GraveThickness), p1 * 4);
             if (p1 == (g & 1u)) lo += v; else lo -= v;
             hi -= v;
         }
         break;
 
     default:
-        return CALL64(sub_45c280, p1, p2, p3);
+        return CALL64(Place_GetZonePos, p1, p2, p3);
     }
 
     return pair_45c140(lo, hi);

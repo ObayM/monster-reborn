@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets or clears a bit in a coordinate-indexed dword grid and clears a flag bit in the global state */
-GAME_FN(0x40b560, CDECLCALL, uint32_t, sub_40b560, (void)) {
+GAME_FN(0x40b560, CDECLCALL, uint32_t, Command_ChangePlaceFlag, (void)) {
     uint32_t lo = Event_Current & 0xffffu;
     uint32_t coord = Event_Arg1;
     uint32_t shift = Event_Arg2 & 0xffffu;

@@ -9,7 +9,7 @@ static uint32_t half_signed_46f9b0(uint32_t v) {
     return (t >> 1) | (t & 0x80000000u);
 }
 
-GAME_FN(0x46f9b0, THISCALL, uint32_t, sub_46f9b0, (uint8_t *self, uint8_t *param2)) {
+GAME_FN(0x46f9b0, THISCALL, uint32_t, Label_Draw, (uint8_t *self, uint8_t *param2)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t self_a = (uint32_t)(uintptr_t)self;
     uint32_t param2_a = (uint32_t)(uintptr_t)param2;
@@ -24,7 +24,7 @@ GAME_FN(0x46f9b0, THISCALL, uint32_t, sub_46f9b0, (uint8_t *self, uint8_t *param
 
         uint32_t stride = rd32_46f9b0(self_a + 0x90);
         uint32_t next = idx + 1u;
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3380);
+        uint32_t g = Label_Pictures;
 
         *(uint32_t *)(fr + 0x1c) = 0u;
         *(uint32_t *)(fr + 0x18) = stride * idx;

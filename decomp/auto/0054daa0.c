@@ -10,16 +10,16 @@ struct SharedRef54 {
 };
 _Static_assert(offsetof(SharedRef54, obj) == 4 && offsetof(SharedRef54, next) == 8 && offsetof(SharedRef54, prev) == 0xc, "SharedRef54");
 
-GAME_FN(0x54daa0, THISCALL, void, SharedRef_Dtor_54daa0, (SharedRef54 *self)) {
+GAME_FN(0x54daa0, THISCALL, void, SurfaceFactoryRef_Destruct, (SharedRef54 *self)) {
     SharedRef54 *n = self->next;
-    FIELD(uint32_t, self, 0) = 0x5dcc94;
+    FIELD(uint32_t, self, 0) = ADDR(SurfaceFactoryRef_Vtable);
     if (n != NULL) {
         if (n == self) {
             CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;
-            FIELD(uint32_t, self, 0) = 0x5da448;
+            FIELD(uint32_t, self, 0) = ADDR(SharedRef_BaseVtable);
             return;
         }
         n->prev = self->prev;
@@ -28,5 +28,5 @@ GAME_FN(0x54daa0, THISCALL, void, SharedRef_Dtor_54daa0, (SharedRef54 *self)) {
         self->next = NULL;
     }
     self->obj = 0;
-    FIELD(uint32_t, self, 0) = 0x5da448;
+    FIELD(uint32_t, self, 0) = ADDR(SharedRef_BaseVtable);
 }

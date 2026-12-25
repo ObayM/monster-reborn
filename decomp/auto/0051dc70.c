@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* remaps a 24-bit color through two tables selected by *self, then blends it into *param2 */
-GAME_FN(0x51dc70, THISCALL, uint32_t, Color_RemapBlend, (uint32_t *self, uint32_t *param2, uint32_t *param3)) {
-    const uint8_t *table1 = (const uint8_t *)0xa2ee04;
-    const uint8_t *table2 = (const uint8_t *)0xa3ed04;
+GAME_FN(0x51dc70, THISCALL, uint32_t, Tinted24_Add, (uint32_t *self, uint32_t *param2, uint32_t *param3)) {
+    const uint8_t *table1 = (const uint8_t *)ADDR(Pixel_MulTable);
+    const uint8_t *table2 = (const uint8_t *)ADDR(Pixel_AlphaTable);
 
     uint32_t v = *param3;
     uint32_t base = (*self) << 8;

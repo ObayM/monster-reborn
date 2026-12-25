@@ -25,7 +25,7 @@ GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_SwapPlaces, (void))
     }
     case 1: {
         uint16_t from = (a[6] << 8 | i) << 6 | (player & 1), to = (b[6] << 8 | i2) << 6 | (player2 & 1);
-        CALL(sub_40ced0, &from, &to);
+        CALL(CardAnim_Swap, &from, &to);
         return NEXT_STEP();
     }
     case 2:

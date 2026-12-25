@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x484d10, THISCALL, uint32_t, sub_484d10, (void *self, uint32_t flags)) {
-    CALL(sub_485f30, self);
+GAME_FN(0x484d10, THISCALL, uint32_t, EndingScreen_Delete, (void *self, uint32_t flags)) {
+    CALL(EndingScreen_Destruct, self);
     if ((uint8_t)flags & 1) {
         CALL(Mem_Free, self);
     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances a frame counter and updates the associated placement/entry data for this object */
-GAME_FN(0x453a50, THISCALL, uint32_t, sub_453a50, (uint8_t *self, uint8_t *param)) {
+GAME_FN(0x453a50, THISCALL, uint32_t, ExodiaSpark_Draw, (uint8_t *self, uint8_t *param)) {
     uint8_t *stk = (uint8_t *)guest_frame() + 0x10; /* local 7-dword struct at original esp+0x10 */
     uint8_t *edi;
     uint8_t *obj;

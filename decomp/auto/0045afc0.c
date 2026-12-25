@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* forwards six arguments to the virtual method at offset 0x38 of the object referenced at this+8 */
-GAME_FN(0x45afc0, THISCALL, uint32_t, sub_45afc0,
+GAME_FN(0x45afc0, THISCALL, uint32_t, Holder_CallSlot38,
         (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3,
          uint32_t a4, uint32_t a5, uint32_t a6)) {
     uint32_t *obj = *(uint32_t **)(self + 8);

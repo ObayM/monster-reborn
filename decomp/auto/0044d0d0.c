@@ -18,33 +18,33 @@ static void ReleaseRef_44d0d0(uint32_t p)
 }
 
 /* clears and reinitializes the two embedded subobjects */
-GAME_FN(0x44d0d0, THISCALL, uint32_t, sub_44d0d0, (uint8_t *self)) {
+GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (uint8_t *self)) {
     ReleaseRef_44d0d0(*(uint32_t *)(self + 0x18c));
     *(uint32_t *)(self + 0x18c) = 0;
     *(uint32_t *)(self + 0x190) = 0;
     *(uint32_t *)(self + 0x194) = 0;
 
-    *(uint32_t *)(self + 0x10c) = 0x5da4b0;
+    *(uint32_t *)(self + 0x10c) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10c, 0x7fffffff);
 
-    CALL(Vec_Erase, self + 0x168,
+    CALL(OwnVec_Erase, self + 0x168,
               *(uint32_t *)(self + 0x16c),
               *(uint32_t *)(self + 0x170));
     CALL(OwnVec_Clear, self + 0x168);
-    CALL(sub_549630, self + 0x10c);
+    CALL(AssetList_Destruct, self + 0x10c);
 
     ReleaseRef_44d0d0(*(uint32_t *)(self + 0x100));
     *(uint32_t *)(self + 0x100) = 0;
     *(uint32_t *)(self + 0x104) = 0;
     *(uint32_t *)(self + 0x108) = 0;
 
-    *(uint32_t *)(self + 0x80) = 0x5da4b0;
+    *(uint32_t *)(self + 0x80) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x80, 0x7fffffff);
 
-    CALL(Vec_Erase, self + 0xdc,
+    CALL(OwnVec_Erase, self + 0xdc,
               *(uint32_t *)(self + 0xe0),
               *(uint32_t *)(self + 0xe4));
-    CALL(Range_DestroyObjects,
+    CALL(OwnVec_DestroyRange,
              *(uint32_t *)(self + 0xe0),
              *(uint32_t *)(self + 0xe4));
     CALL(Mem_Free, *(uint32_t *)(self + 0xe0));
@@ -52,6 +52,6 @@ GAME_FN(0x44d0d0, THISCALL, uint32_t, sub_44d0d0, (uint8_t *self)) {
     *(uint32_t *)(self + 0xe4) = 0;
     *(uint32_t *)(self + 0xe8) = 0;
 
-    CALL(sub_549630, self + 0x80);
-    return CALL(VectorDtorIterator_5c3c2d, (uint32_t)self, 0x40, 2, 0x44cc40);
+    CALL(AssetList_Destruct, self + 0x80);
+    return CALL(Array_DestructEach, (uint32_t)self, 0x40, 2, AT_LifeDisplay_Destruct);
 }

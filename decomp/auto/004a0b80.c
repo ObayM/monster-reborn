@@ -59,7 +59,7 @@ _Static_assert(offsetof(RenderCtx, base) == 0x08 && offsetof(RenderCtx, pitch) =
                offsetof(RenderCtx, accY0) == 0x9c && offsetof(RenderCtx, accYStep) == 0xa0 &&
                offsetof(RenderCtx, accYWrap) == 0xa4 && offsetof(RenderCtx, srcStepY) == 0xa8, "RenderCtx");
 
-GAME_FN(0x4a0b80, THISCALL, uint32_t, RenderCtx_Draw,
+GAME_FN(0x4a0b80, THISCALL, uint32_t, Canvas_DrawRgbKeyed,
         (RenderCtx *self, RenderObj *obj, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6))
 {
     SrcImage *img;
@@ -69,7 +69,7 @@ GAME_FN(0x4a0b80, THISCALL, uint32_t, RenderCtx_Draw,
     uint32_t srcBase, dstBase;
 
     img = obj->img;
-    if (CALL(Rect_AdjustSource, self, obj, a2, a3, a4, a5, a6) != 0)
+    if (CALL(Canvas_ClipBlit, self, obj, a2, a3, a4, a5, a6) != 0)
         return 0;
 
     cols = (uint32_t)self->right - (uint32_t)self->left;

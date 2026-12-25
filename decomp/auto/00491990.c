@@ -8,7 +8,7 @@ struct ComInitTarget {
 };
 _Static_assert(offsetof(ComInitTarget, iface) == 0x18 && offsetof(ComInitTarget, out_1c) == 0x1c, "ComInitTarget");
 
-GAME_FN(0x491990, THISCALL, uint32_t, sub_491990, (ComInitTarget *self)) {
+GAME_FN(0x491990, THISCALL, uint32_t, DShowReader_CreateStream, (ComInitTarget *self)) {
     uint32_t hr = WIN32(CoCreateInstance,
                            0x5deac0, 0, 1, 0x5dead0, (uint32_t)&self->iface);
     if ((int32_t)hr < 0)

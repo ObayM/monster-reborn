@@ -13,7 +13,7 @@ static int32_t SlotCount_46da60(uint8_t *a) {
 
 #define VT46(obj, idx) (((uint32_t *)FIELD(uint32_t, (obj), 0))[(idx)])
 
-GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots, (uint8_t *self, uint8_t *dev, int32_t mode)) {
+GAME_FN(0x46da60, THISCALL, void, TrunkPanel_DrawRows, (uint8_t *self, uint8_t *dev, int32_t mode)) {
     uint32_t rect[4];
     rect[0] = 0;
     rect[1] = 0;
@@ -43,7 +43,7 @@ GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots, (uint8_t *self, uint8_t *dev, i
                 CALL_THIS(VT46(p - 0xa4, 3), p - 0xa4, dev);
                 CALL_THIS(VT46(p + 0x7cc, 3), p + 0x7cc, dev);
                 uint8_t *e = self + 0x11c;
-                uint32_t r = CALL(sub_417f40, e, 4);
+                uint32_t r = CALL(ImageList_Get, e, 4);
                 CALL_THIS(VT46(dev, 2), dev, r, GAME_VAR(uint32_t, 0x5db698) + 0x42,
                           y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c, 0, 0, 0);
                 CALL_THIS(VT46(p + 0x211c, 3), p + 0x211c, dev);

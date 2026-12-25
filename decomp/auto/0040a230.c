@@ -37,17 +37,17 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
         uint32_t pool = CALL(Mem_Alloc, 0x20u);
         uint32_t objval = 0;
         if (pool != 0u) {
-            objval = CALL(CardList_Init_456490, pool, uVar2,
+            objval = CALL(LinkEffect_Construct, pool, uVar2,
                                (uint32_t)(uintptr_t)&local14,
                                (uint32_t)(uintptr_t)&local18);
         }
 
         LocalSharedRef_40a230 ref;
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t vecBase = base + 0x1328u;
 
         ref.obj = 0;
-        ref.vtbl = 0x5da438u;
+        ref.vtbl = ADDR(SharedRef_EffectVtable);
         ref.prev = 0;
         ref.next = 0;
         (void)CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)(uintptr_t)&ref);
@@ -59,13 +59,13 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
         }
 
         uint32_t end = *(uint32_t *)(uintptr_t)(vecBase + 8u);
-        (void)CALL(Vec16_Insert_40c3e0, vecBase, end, (uint32_t)(uintptr_t)&ref);
-        (void)CALL(SharedRef_Dtor_40c240, (uint32_t)(uintptr_t)&ref);
+        (void)CALL(Vector_InsertEffectRef, vecBase, end, (uint32_t)(uintptr_t)&ref);
+        (void)CALL(SharedRef_DestructEffect, (uint32_t)(uintptr_t)&ref);
         return;
     }
 
     {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t endAddr = base + 0x1330u;
         uint32_t it = *(uint32_t *)(uintptr_t)(base + 0x132cu);
         uint32_t end = *(uint32_t *)(uintptr_t)endAddr;

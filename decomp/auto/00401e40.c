@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* registers the function at 0x401e50 with the engine (static initializer shim) */
-GAME_FN(0x401e40, CDECLCALL, uint32_t, sub_401e40, (void)) {
-    return CALL(sub_5c387c, (void *)0x401e50);
+/* registers the function at CardDescFile_Destroy with the engine (static initializer shim) */
+GAME_FN(0x401e40, CDECLCALL, uint32_t, CardDescFile_RegisterExit, (void)) {
+    return CALL(Exit_Register, (void *)AT_CardDescFile_Destroy);
 }

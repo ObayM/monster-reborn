@@ -21,7 +21,7 @@ struct StrBuf16 {
 _Static_assert(offsetof(StrBuf16, ptr) == 4 && offsetof(StrBuf16, len) == 8 &&
                offsetof(StrBuf16, res) == 0xc, "StrBuf16");
 
-GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
+GAME_FN(0x445840, THISCALL, uint32_t, Prize_SaveCards, (SaveCtx *self)) {
     uint32_t obj[2];
     StrBuf16 sb;
     const uint8_t *src = (const uint8_t *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!");
@@ -29,7 +29,7 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     uint32_t i;
     int32_t n;
 
-    CALL(Object_Ctor_54d420, obj);
+    CALL(Mutex_Construct, obj);
 
     while (src[len] != 0) len++;
 
@@ -39,16 +39,16 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     sb.len = 0;
     sb.res = 0;
 
-    if ((uint8_t)CALL(StrBuf_Reserve, &sb, len, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, &sb, len, 1) != 0) {
         uint8_t *dst = (uint8_t *)sb.ptr;
         for (i = 0; i < len; i++) dst[i] = src[i];
         sb.len = len;
         dst[len] = 0;
     }
 
-    CALL(sub_54d580, obj, (uint32_t)sb.alloc, sb.ptr, sb.len, sb.res);
+    CALL(Mutex_CreateAndWait, obj, (uint32_t)sb.alloc, sb.ptr, sb.len, sb.res);
 
-    CALL(sub_4834a0);
+    CALL(Save_Reload);
 
     n = self->count;
     i = 0;
@@ -60,8 +60,8 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
         i++;
     }
 
-    GAME_VAR(uint8_t, 0xa54dad) = self->flag38;
+    Prize_DryCount = self->flag38;
     CALL_CDECL(0x5be090);
     CALL_THIS(0x54d660, obj);
-    return CALL(sub_54d450, obj);
+    return CALL(Mutex_Destruct, obj);
 }

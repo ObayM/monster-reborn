@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* thunk: invokes function 0x540e80 (thiscall) on the global object at 0x5f24b8 */
-GAME_FN(0x401f10, CDECLCALL, uint32_t, sub_401f10, (void)) {
-    return CALL(sub_540e80, (void *)0x5f24b8);
+/* thunk: invokes function GameFile_Destruct (thiscall) on the global object at DialogText_File */
+GAME_FN(0x401f10, CDECLCALL, uint32_t, DialogTextFile_Destroy, (void)) {
+    return CALL(GameFile_Destruct, (void *)0x5f24b8);
 }

@@ -10,16 +10,16 @@ struct RefNode {
 };
 _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && offsetof(RefNode, prev) == 0xc, "RefNode");
 
-GAME_FN(0x4a7b20, THISCALL, void, RefNode_Destroy_4a7b20, (RefNode *self)) {
+GAME_FN(0x4a7b20, THISCALL, void, SharedRef_DestructRect, (RefNode *self)) {
     RefNode *n = self->next;
-    self->vtbl = (uint32_t)0x5dc6c8;
+    self->vtbl = (uint32_t)ADDR(RectRef_Vtable);
     if (n != 0) {
         if (n == self) {
             CALL(Mem_Free, self->obj);
             self->prev = 0;
             self->next = 0;
             self->obj = 0;
-            self->vtbl = (uint32_t)0x5da448;
+            self->vtbl = (uint32_t)ADDR(SharedRef_BaseVtable);
             return;
         }
         n->prev = self->prev;
@@ -28,5 +28,5 @@ GAME_FN(0x4a7b20, THISCALL, void, RefNode_Destroy_4a7b20, (RefNode *self)) {
         self->next = 0;
     }
     self->obj = 0;
-    self->vtbl = (uint32_t)0x5da448;
+    self->vtbl = (uint32_t)ADDR(SharedRef_BaseVtable);
 }

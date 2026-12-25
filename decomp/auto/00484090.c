@@ -3,7 +3,7 @@
 static void destroy_array_484090(uint8_t *p) {
     uint32_t first = FIELD(uint32_t, p, 0x4);
     uint32_t last = FIELD(uint32_t, p, 0x8);
-    CALL_THIS(AT_Array_DestroyRange, p, first, last);
+    CALL_THIS(AT_Vector_DestroyRefs, p, first, last);
     uint32_t begin = FIELD(uint32_t, p, 0x4);
     CALL(Mem_Free, begin);
     FIELD(uint32_t, p, 0x4) = 0;
@@ -36,53 +36,53 @@ static void release_shared_inline_484090(uint8_t *p) {
 }
 
 /* destructor-like cleanup for the large game object */
-GAME_FN(0x484090, THISCALL, uint32_t, sub_484090, (uint8_t *self)) {
-    FIELD(uint32_t, self, 0x0) = 0x5db7ec;
+GAME_FN(0x484090, THISCALL, uint32_t, DeckScreen_Destruct, (uint8_t *self)) {
+    FIELD(uint32_t, self, 0x0) = ADDR(DeckTable_Vtable);
 
     destroy_array_484090(self + 0xbe0);
 
     uint8_t *edi = self + 0xa7c;
-    CALL(sub_4a9db0, edi + 0xa0);
+    CALL(Surface_Destruct, edi + 0xa0);
     uint8_t *ebp = edi + 0x14;
-    CALL(RefString_Release, ebp + 0x7c, 1);
-    CALL(sub_40eb30, ebp);
-    CALL(sub_45cfe0, edi);
+    CALL(String_Tidy, ebp + 0x7c, 1);
+    CALL(ImageList_Destruct, ebp);
+    CALL(ScreenObject_Destruct, edi);
 
     destroy_array_484090(self + 0xa68);
 
     uint8_t *p = self + 0xa58;
-    FIELD(uint32_t, p, 0x0) = 0x5db7f0;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_SideBalanceVtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0x0) = 0x5da448;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
 
     p = self + 0xa48;
-    FIELD(uint32_t, p, 0x0) = 0x5db058;
+    FIELD(uint32_t, p, 0x0) = ADDR(PanelRef_Vtable);
     release_shared_inline_484090(p);
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = 0x5da448;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
 
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0x964), 0x18, 9, AT_Vector_FreeEntries);
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0x8f4), 0x1c, 4, AT_Holder_ReleaseData);
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0x20c), 0xd8, 8, AT_Obj_Destroy_463a40);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x964), 0x18, 9, AT_Vector_FreeEntries);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x8f4), 0x1c, 4, AT_NamedEntry_Destruct);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x20c), 0xd8, 8, AT_Label_Destruct);
 
     uint8_t *edi114 = self + 0x114;
-    CALL(RefString_Release, edi114 + 0x7c, 1);
-    FIELD(uint32_t, edi114, 0x0) = 0x5da4b0;
+    CALL(String_Tidy, edi114 + 0x7c, 1);
+    FIELD(uint32_t, edi114, 0x0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), edi114, 0x7fffffff);
 
     uint8_t *ebp114 = edi114 + 0x5c;
-    CALL(Vec_ClearOwned, ebp114);
+    CALL(OwnVec_DeleteAll, ebp114);
     CALL(OwnVec_Clear, ebp114);
-    CALL(sub_549630, edi114);
+    CALL(AssetList_Destruct, edi114);
 
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0xb0), 0x10, 4, AT_Vector_DestroyAll);
-    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0x70), 0x10, 4, AT_Vector_DestroyAll);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0xb0), 0x10, 4, AT_Vector_DestroyAll);
+    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x70), 0x10, 4, AT_Vector_DestroyAll);
 
     p = self + 0x60;
     FIELD(uint32_t, p, 0x0) = STR(0x5db7f8, "p}G");
     release_shared_inline_484090(p);
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = 0x5da448;
+    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
 
-    return CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0x20), 0x10, 4, AT_Vector_DestroyAll);
+    return CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x20), 0x10, 4, AT_Vector_DestroyAll);
 }

@@ -15,7 +15,7 @@ static int32_t sub_470fe0_q(uint8_t *self, uint8_t *frame) {
     return (int32_t)t / 17;
 }
 
-GAME_FN(0x470fe0, THISCALL, int32_t, sub_470fe0, (uint8_t *self)) {
+GAME_FN(0x470fe0, THISCALL, int32_t, ListScreen_RowAtPointer, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t obj = FIELD(uint32_t, self, 0x9c);
     uint32_t vtbl = FIELD(uint32_t, (uint8_t *)obj, 0);

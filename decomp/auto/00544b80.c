@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Sets up a font on the sub-object at this+0x28 from a font-id (0..5, else default name) */
-GAME_FN(0x544b80, THISCALL, void, Font_SetByIndex, (uint32_t self, uint32_t idx)) {
+GAME_FN(0x544b80, THISCALL, void, Font_SetFaceByIndex, (uint32_t self, uint32_t idx)) {
     uint32_t obj[4];
     uint32_t sub = self + 0x28;
     const char *s;
@@ -11,7 +11,7 @@ GAME_FN(0x544b80, THISCALL, void, Font_SetByIndex, (uint32_t self, uint32_t idx)
     char *p;
 
     FIELD(uint8_t, obj, 0) = (uint8_t)idx;
-    CALL(RefString_Release, (uint32_t)obj, 0);
+    CALL(String_Tidy, (uint32_t)obj, 0);
 
     switch (idx) {
     case 0: s = (const char *)STR(0x5ecb04, "Courier New"); break;
@@ -20,23 +20,23 @@ GAME_FN(0x544b80, THISCALL, void, Font_SetByIndex, (uint32_t self, uint32_t idx)
     case 3: s = (const char *)0x5ecadc; break;
     case 4: s = (const char *)STR(0x5ecad0, "MS Mincho"); break;
     case 5: s = (const char *)STR(0x5ecac4, "MS PMincho"); break;
-    default: s = (const char *)0x5f23d4; break;
+    default: s = (const char *)ADDR(String_Blank); break;
     }
     len = 0;
     while (s[len] != 0) len++;
 
-    r = CALL(StrBuf_Reserve, (uint32_t)obj, len, 1) & 0xff;
+    r = CALL(String_Reserve, (uint32_t)obj, len, 1) & 0xff;
     if (r != 0) {
         char *dst = (char *)obj[1];
         for (i = 0; i < len; i++) dst[i] = s[i];
-        CALL(sub_402960, (uint32_t)obj, len);
+        CALL(String_SetLength, (uint32_t)obj, len);
     }
 
     p = (char *)obj[1];
     if (p == 0) p = (char *)ADDR(String_Empty);
     r = CALL(String_CompareSub, sub, 0, FIELD(uint32_t, sub, 8), (uint32_t)p, obj[2]);
     if (r == 0) {
-        CALL(RefString_Release, (uint32_t)obj, 1);
+        CALL(String_Tidy, (uint32_t)obj, 1);
     } else {
         char *q;
         CALL(String_AssignSub, sub, (uint32_t)obj, 0, String_NoPosition);

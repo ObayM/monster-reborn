@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* one-shot teardown of the global tree and its associated resources */
-GAME_FN(0x54a410, CDECLCALL, void, GlobalCleanup_54a410, (void)) {
+GAME_FN(0x54a410, CDECLCALL, void, PoolTree_StaticDestruct, (void)) {
     uint8_t flags = GAME_VAR(uint8_t, 0xa52e68);
     if ((flags & 1) != 0) {
         return;
@@ -13,7 +13,7 @@ GAME_FN(0x54a410, CDECLCALL, void, GlobalCleanup_54a410, (void)) {
 
     uint32_t *range_ptr = (uint32_t *)GAME_VAR(uint32_t, 0xa52e74);
     uint32_t first = *range_ptr;
-    CALL(Tree_EraseRange_54a570, 0xa52e70u, slot, first, (uint32_t)range_ptr);
+    CALL(PoolTree_EraseRange, 0xa52e70u, slot, first, (uint32_t)range_ptr);
 
     CALL(Mem_Free, GAME_VAR(uint32_t, 0xa52e74));
 
@@ -21,12 +21,12 @@ GAME_FN(0x54a410, CDECLCALL, void, GlobalCleanup_54a410, (void)) {
     GAME_VAR(uint32_t, 0xa52e7c) = 0;
     CALL(CritSec_Enter, (uint32_t)slot);
 
-    uint32_t count = GAME_VAR(uint32_t, 0xa52e8c) - 1;
-    GAME_VAR(uint32_t, 0xa52e8c) = count;
+    uint32_t count = PoolTree_NilUsers - 1;
+    PoolTree_NilUsers = count;
     if (count == 0) {
-        CALL(Mem_Free, GAME_VAR(uint32_t, 0xa52e88));
-        GAME_VAR(uint32_t, 0xa52e88) = 0;
+        CALL(Mem_Free, PoolTree_Nil);
+        PoolTree_Nil = 0;
     }
 
-    CALL(sub_5c1ec9);
+    CALL(CritSec_Leave);
 }

@@ -8,6 +8,6 @@ GAME_FN(0x5a8be0, CDECLCALL, uint32_t, Pending_AskTarget, (void))
     if (step >= 2) return 1;
     if (!step) { GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = 0; Pending_TargetStep = 1; }
     int32_t answer = CALL(Effect_AskTarget, 0xa58264, extra);
-    if (answer) { GAME_VAR(uint16_t, 0xa58268) = (GAME_VAR(uint16_t, 0xa58268) & ~1) | (answer > 0); Pending_TargetStep++; }
+    if (answer) { Pending_CardFlags = (Pending_CardFlags & ~1) | (answer > 0); Pending_TargetStep++; }
     return 0;
 }

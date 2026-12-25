@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* initializes a widget from a parent: queries the parent via its vtable, sets size fields, then invokes this->vtbl[1](0xba, 0x16c) */
-GAME_FN(0x41c920, THISCALL, uint32_t, sub_41c920, (uint32_t *self, uint32_t *parent)) {
+/* Takes the pictures and sets the track to their height. */
+GAME_FN(0x41c920, THISCALL, uint32_t, DetailScrollBar_Attach, (uint32_t *self, uint32_t *parent)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *local_slot = (uint32_t *)(frame + 4);
     uint32_t *arg_slot = (uint32_t *)(frame + 0xc);

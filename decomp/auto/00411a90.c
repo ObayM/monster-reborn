@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0x00 &&
                offsetof(SharedRef, next) == 0x08 &&
                offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
-GAME_FN(0x411a90, THISCALL, void, SharedRef_Release_411a90, (SharedRef *self)) {
+GAME_FN(0x411a90, THISCALL, void, SharedRef_PopScene, (SharedRef *self)) {
     uint32_t next;
     uint32_t prev;
     uint32_t obj;
@@ -36,5 +36,5 @@ GAME_FN(0x411a90, THISCALL, void, SharedRef_Release_411a90, (SharedRef *self)) {
         self->next = 0;
     }
     self->obj = 0;
-    self->vtbl = 0x5da448u;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

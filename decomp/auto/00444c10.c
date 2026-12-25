@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears an index slot and flags an entry, then re-acquires slots for each global entry */
-GAME_FN(0x444c10, THISCALL, void, sub_444c10, (uint8_t *self)) {
+GAME_FN(0x444c10, THISCALL, void, Match_UpdateBanner, (uint8_t *self)) {
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x10);
     uint32_t count;
     uint32_t idx;
@@ -32,7 +32,7 @@ GAME_FN(0x444c10, THISCALL, void, sub_444c10, (uint8_t *self)) {
         entry[0x7a] = 1;
     }
 
-    count = GAME_VAR(uint8_t, 0x5f325b);
+    count = Match_DuelCount;
     if (count == 0) return;
 
     for (i = 0; i < (int)count; i++) {
@@ -58,6 +58,6 @@ GAME_FN(0x444c10, THISCALL, void, sub_444c10, (uint8_t *self)) {
             uint8_t *base = *(uint8_t **)(self + 0x7c);
             entry = *(uint8_t **)(base + idx * 8 + 4);
         }
-        CALL(sub_4446d0, self, (uint32_t)(uintptr_t)entry, (uint32_t)i, 0, 0, 0);
+        CALL(Match_DrawResultMarks, self, (uint32_t)(uintptr_t)entry, (uint32_t)i, 0, 0, 0);
     }
 }

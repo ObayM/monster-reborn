@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Forwards a target to a handler chain, either via the 0x34 slot when [0x14] is set, or after a 0x30 setup call, per-item 0x14 calls and a final flush. */
-GAME_FN(0x440470, THISCALL, uint32_t, sub_440470, (void *self, uint32_t target)) {
+GAME_FN(0x440470, THISCALL, uint32_t, ChoiceDialog_Draw, (void *self, uint32_t target)) {
     uint32_t *vtable = FIELD(uint32_t *, self, 0x00);
 
     if (FIELD(uint32_t, self, 0x14) != 0) {
@@ -24,5 +24,5 @@ GAME_FN(0x440470, THISCALL, uint32_t, sub_440470, (void *self, uint32_t target))
         } while (i < FIELD(int32_t, self, 0xe8));
     }
 
-    return CALL(Widget_PlaceCentered, self, target);
+    return CALL(Dialog_DrawText, self, target);
 }

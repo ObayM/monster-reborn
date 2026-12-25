@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* runs two virtual queries, maps a slot index through two tables, then hit-tests a point against the mapped object */
-GAME_FN(0x43ac70, THISCALL, uint32_t, sub_43ac70, (uint8_t *self)) {
+GAME_FN(0x43ac70, THISCALL, uint32_t, DuelList_HitTest, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *slotX = (uint32_t *)(frame + 0x18);   /* local E-4, [esp+0x18] */
     uint32_t *slotY = (uint32_t *)(frame + 0x14);   /* local E-8, [esp+0x14] */
@@ -9,7 +9,7 @@ GAME_FN(0x43ac70, THISCALL, uint32_t, sub_43ac70, (uint8_t *self)) {
     uint32_t g, obj90, edi, idx, arr, tbl, o, r;
     int32_t bx, by;
 
-    g = GAME_VAR(uint32_t, 0x5f33e0);
+    g = Mouse_Object;
     CALL_THIS(*(uint32_t *)(*(uint32_t *)g + 4), g,
               (uint32_t)(uintptr_t)slotX, (uint32_t)(uintptr_t)slotY);
 

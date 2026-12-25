@@ -11,10 +11,10 @@ _Static_assert(offsetof(Obj_4a06d0, vtbl) == 0x00 &&
                offsetof(Obj_4a06d0, buf) == 0x04 &&
                offsetof(Obj_4a06d0, owned) == 0x08, "Obj_4a06d0");
 
-GAME_FN(0x4a06d0, THISCALL, uint32_t, Obj_Destroy_4a06d0, (Obj_4a06d0 *self, uint32_t flags)) {
+GAME_FN(0x4a06d0, THISCALL, uint32_t, OwnedArray_DeleteRows, (Obj_4a06d0 *self, uint32_t flags)) {
     uint32_t buf = self->buf;
 
-    self->vtbl = 0x5dc690;
+    self->vtbl = ADDR(OwnedArray_RowsVtable);
 
     if (buf != 0 && self->owned != 0) {
         CALL(Mem_Free, buf);

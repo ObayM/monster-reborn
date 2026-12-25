@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets a list of 8-byte entries (terminated by null/empty-string first field) and initializes per-entry arrays */
-GAME_FN(0x549840, THISCALL, uint32_t, sub_549840, (uint32_t *self, uint32_t *list)) {
+GAME_FN(0x549840, THISCALL, uint32_t, AssetList_SetEntries, (uint32_t *self, uint32_t *list)) {
     int32_t count;
     int32_t i;
     char *s;

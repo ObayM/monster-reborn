@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* draws the window with up to five cards, each with its marks, attack and defence; while it opens, just its scaled background */
-GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
+GAME_FN(0x43b280, THISCALL, void, DuelList_Draw, (uint8_t *self, uint32_t dst))
 {
     int i = self[0x1fc], opening = FIELD(int, self, 0x14);
     if (opening) {
@@ -26,16 +26,16 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
 
     struct { uint32_t vtable, digits; int width; } text;
     char unused[4];
-    text.vtable = 0x5da720;
-    if (!GAME_VAR(uint32_t, 0x5f33e8)++) {
+    text.vtable = ADDR(NumberFont_Vtable);
+    if (!NumberFont_Users++) {
         uint8_t *font = (uint8_t *)(uintptr_t)CALL(Mem_Alloc, 0x8c);
         if (font) {
-            CALL(Ctor_413890, font);
-            CALL(sub_486050, font + 0x7c, &unused[0]);
-            FIELD(uint32_t, font, 0) = 0x5da45c;
+            CALL(ImageList_Construct, font);
+            CALL(Vector_ConstructWithAlloc, font + 0x7c, &unused[0]);
+            FIELD(uint32_t, font, 0) = ADDR(Layout_Vtable);
         }
-        GAME_VAR(uint8_t *, 0x5f33ec) = font;
-        CALL(sub_413db0, font, STR(0x5eb7d4, "duel/font/number.txt"));
+        GAME_VAR(uint8_t *, ADDR(NumberFont_Pictures)) = font;
+        CALL(ImageList_LoadGameFile, font, STR(0x5eb7d4, "duel/font/number.txt"));
     }
     text.digits = 0;
     text.width = 10;
@@ -43,64 +43,64 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
     for (int n = 0; n < 5; n++) {
         uint32_t *slot = &FIELD(uint32_t, self, 0x15c + n * 0x10), card = first + n;
         if (!*slot) continue;
-        int room[2], w, h, *spot = (int *)CALL(sub_43aba0, self, room, n), at[2] = { spot[0], spot[1] };
-        uint32_t id = CALL(sub_43ab40, self, card);
-        int flags = CALL(sub_43ab70, self, card);
+        int room[2], w, h, *spot = (int *)CALL(DuelList_GetSlotPos, self, room, n), at[2] = { spot[0], spot[1] };
+        uint32_t id = CALL(DuelList_GetCard, self, card);
+        int flags = CALL(DuelList_GetMark, self, card);
         int mark = FIELD(uint32_t, self, 0x38) == 0x29 || flags & 0x800 ? 1 : 0;
         pic = picture(marks, &mark);
         PICTURE_SIZE(pic, &w, &h);
-        DRAW_PICTURE(dst, pic, at[0] - w / 2, -(h / 2) - GAME_VAR(int, 0x5f3008) / 2 + at[1] - 8, 0);
+        DRAW_PICTURE(dst, pic, at[0] - w / 2, -(h / 2) - GAME_VAR(int, ADDR(CardArt_MiniHeight)) / 2 + at[1] - 8, 0);
         mark = 2;
         pic = picture(marks, &mark);
         PICTURE_SIZE(pic, &w, &h);
         flags &= ~0x800;
-        x = at[0] - (int)CALL(PopCount_43b9d0, flags) * w / 2;
+        x = at[0] - (int)CALL(Bits_Count, flags) * w / 2;
         for (int k = 2; flags; k++, flags >>= 1) {
             if (!(flags & 1)) continue;
-            int tall = GAME_VAR(int, 0x5f3008);
+            int tall = GAME_VAR(int, ADDR(CardArt_MiniHeight));
             mark = k;
             pic = picture(marks, &mark);
             DRAW_PICTURE(dst, pic, x, -(h / 2) - tall / 2 + at[1] - 8, 0);
             x += w;
         }
-        if (FIELD(uint8_t, CALL(GetField24_418b50, *slot, &unused[2]), 1) & 0x80 && CALL(Card_IsMonster, id)) {
-            text.digits = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 0);
-            int width = FIELD(int, FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33ec), 8), 4);
+        if (FIELD(uint8_t, CALL(CardView_GetSpot, *slot, &unused[2]), 1) & 0x80 && CALL(Card_IsMonster, id)) {
+            text.digits = CALL(ImageList_Get, NumberFont_Pictures, 0);
+            int width = FIELD(int, FIELD(uint32_t, NumberFont_Pictures, 8), 4);
             text.width = width ? width : 10;
-            y = GAME_VAR(int, 0x5f3008) / 2 + at[1] + 4;
-            CALL(sub_480280, &text, dst, at[0] + 3, y, 10, 0);
+            y = GAME_VAR(int, ADDR(CardArt_MiniHeight)) / 2 + at[1] + 4;
+            CALL(NumberFont_DrawDigit, &text, dst, at[0] + 3, y, 10, 0);
             guest_shift(-8);
             uint32_t value = CALL(Card_Attack, id) & 0xffff;
             guest_shift(8);
-            CALL(sub_4803c0, &text, dst, at[0] - 3, y, value, 0, 0);
+            CALL(NumberFont_Draw, &text, dst, at[0] - 3, y, value, 0, 0);
             guest_shift(-8);
             value = CALL(Card_Defense, id) & 0xffff;
             guest_shift(8);
-            CALL(sub_4803c0, &text, dst, at[0] + 0x1b, y, value, 0, 0);
+            CALL(NumberFont_Draw, &text, dst, at[0] + 0x1b, y, value, 0, 0);
         }
         CALL_THIS(VIRTUAL(*slot, 0x10), *slot, id);
         FIELD(uint16_t, *slot, 0x24) = (FIELD(uint16_t, *slot, 0x24) & ~0x3fc0) | (card << 6 & 0x3fc0);
         FIELD(uint8_t, *slot, 0x20) = 1;
         CALL_THIS(VIRTUAL(*slot, 0xc), *slot, dst);
         FIELD(uint8_t, *slot, 0x20) = 0;
-        if ((int)CALL(sub_43ab10, self) <= 1) continue;
+        if ((int)CALL(DuelList_GetCount, self) <= 1) continue;
         int kind = FIELD(int, self, 0x38);
         if (kind <= 6 || kind >= 0x28 || !CALL(Selection_GetNumber, card)) continue;
         mark = 7;
-        text.digits = picture((void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33ec), &mark);
-        int width = FIELD(int, FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33ec), 8), 0x3c);
+        text.digits = picture((void *)(uintptr_t)NumberFont_Pictures, &mark);
+        int width = FIELD(int, FIELD(uint32_t, NumberFont_Pictures, 8), 0x3c);
         text.width = width ? width : 10;
         guest_shift(-8);
         uint32_t order = CALL(Selection_GetNumber, card);
         guest_shift(8);
-        CALL(sub_480690, &text, dst, at[0], at[1], order, 0, 0);
+        CALL(NumberFont_DrawCentered, &text, dst, at[0], at[1], order, 0, 0);
     }
-    text.vtable = 0x5da720;
-    if (!--GAME_VAR(uint32_t, 0x5f33e8)) {
-        uint32_t font = GAME_VAR(uint32_t, 0x5f33ec);
+    text.vtable = ADDR(NumberFont_Vtable);
+    if (!--NumberFont_Users) {
+        uint32_t font = NumberFont_Pictures;
         if (font) {
             CALL_THIS(VIRTUAL(font, 0x34), font, 1);
-            GAME_VAR(uint32_t, 0x5f33ec) = 0;
+            NumberFont_Pictures = 0;
         }
     }
 }

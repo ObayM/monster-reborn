@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* allocates and initializes an inner game object, then fills the small wrapper structure */
-GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
+GAME_FN(0x47b8d0, STDCALL, uint32_t, JapaneseTextFactory_CreateBox, (uint8_t *out)) {
     uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x454);
     uint8_t *inner = (uint8_t *)0;
     uint32_t s[4];
@@ -10,7 +10,7 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
         CALL(Text_Init, obj);
 
         inner = obj + 0x3c4;
-        FIELD(uint32_t, obj, 0x3c4) = 0x5da8dc;
+        FIELD(uint32_t, obj, 0x3c4) = ADDR(TextLayoutRef_BaseVtable);
         FIELD(uint32_t, obj, 0x3c8) = 0;
         FIELD(uint8_t, obj, 0x3d0) = 0;
         FIELD(uint32_t, obj, 0x0) = STR(0x5dba8c, "$<\\");
@@ -27,23 +27,23 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
             ++len;
         }
 
-        uint32_t ok = CALL(StrBuf_Reserve, s, len, 1);
+        uint32_t ok = CALL(String_Reserve, s, len, 1);
         if ((ok & 0xffu) != 0) {
             uint8_t *dst = (uint8_t *)s[1];
             for (uint32_t i = 0; i < len; ++i) {
                 dst[i] = lit[i];
             }
-            CALL(sub_402960, s, len);
+            CALL(String_SetLength, s, len);
         }
 
-        CALL(Str_Assign_47ba00, obj, s[0], s[1], s[2], s[3]);
-        CALL(sub_4a9cc0, obj + 0x3d4);
+        CALL(JapaneseText_SetHangingChars, obj, s[0], s[1], s[2], s[3]);
+        CALL(Surface_Construct, obj + 0x3d4);
         FIELD(uint32_t, obj, 0x0) = 0x5dba4c;
         FIELD(uint32_t, inner, 0x0) = 0x5dba24;
     }
 
     FIELD(uint32_t, out, 0x4) = (uint32_t)inner;
-    FIELD(uint32_t, out, 0x0) = 0x5da9f0;
+    FIELD(uint32_t, out, 0x0) = ADDR(SharedRef_TextLayoutVtable);
     FIELD(uint32_t, out, 0xc) = (uint32_t)out;
     FIELD(uint32_t, out, 0x8) = (uint32_t)out;
     return (uint32_t)out;

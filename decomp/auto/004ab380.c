@@ -9,7 +9,7 @@ GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect, (uint8_t *self)) {
     }
     int32_t fmt = FIELD(int32_t, self, 0x74);
     if (fmt == 7 || fmt == 8) {
-        int32_t *rc = (int32_t *)CALL(Rect_Clamp, self + 0xc, buf, 0);
+        int32_t *rc = (int32_t *)CALL(Canvas_ClipRect, self + 0xc, buf, 0);
         int32_t pitch = FIELD(int32_t, self, 0x14);
         uint8_t *base = FIELD(uint8_t *, self, 0x10);
         int32_t left = rc[0];
@@ -46,5 +46,5 @@ GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect, (uint8_t *self)) {
             } while (rows != 0);
         }
     }
-    return CALL(sub_4ac2b0, self);
+    return CALL(Surface_Unlock, self);
 }

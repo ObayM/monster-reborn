@@ -6,8 +6,8 @@ GAME_FN(0x5ca02a, CDECLCALL, uint32_t, Calendar_SetTime,
          int32_t param_5, int32_t param_6, int32_t param_7, int32_t param_8,
          int32_t param_9, int32_t param_10, int32_t param_11))
 {
-    int32_t *tblA = &GAME_VAR(int32_t, 0x5f1ba0);
-    int32_t *tblB = &GAME_VAR(int32_t, 0x5f1bd4);
+    int32_t *tblA = &GAME_VAR(int32_t, ADDR(Time_DstEndMs));
+    int32_t *tblB = &GAME_VAR(int32_t, ADDR(Time_DaysBeforeMonth));
     uint32_t ebx = param_3;
     int32_t ecx;
 
@@ -43,32 +43,32 @@ GAME_FN(0x5ca02a, CDECLCALL, uint32_t, Calendar_SetTime,
 
     if (param_1 == 1) {
         uint32_t ms;
-        GAME_VAR(int32_t, 0x5f1b8c) = ecx;
+        Time_DstStartDay = ecx;
         ms = (uint32_t)param_8 * 60u + (uint32_t)param_9;
-        GAME_VAR(int32_t, 0x5f1b88) = (int32_t)ebx;
+        Time_DstStartYear = (int32_t)ebx;
         ms = ms * 60u + (uint32_t)param_10;
         ms = ms * 1000u + (uint32_t)param_11;
-        GAME_VAR(uint32_t, 0x5f1b90) = ms;
+        GAME_VAR(uint32_t, ADDR(Time_DstStartMs)) = ms;
         return ms;
     } else {
         uint32_t tod;
-        GAME_VAR(int32_t, 0x5f1b9c) = ecx;
+        Time_DstEndDay = ecx;
         tod = (uint32_t)param_8 * 60u + (uint32_t)param_9;
-        tod = tod * 60u + GAME_VAR(uint32_t, 0x5f1af8) + (uint32_t)param_10;
+        tod = tod * 60u + Time_DaylightBias + (uint32_t)param_10;
         tod = tod * 1000u + (uint32_t)param_11;
-        GAME_VAR(uint32_t, 0x5f1ba0) = tod;
+        Time_DstEndMs = tod;
         if ((int32_t)tod < 0) {
             tod += 86400000u;
             ecx -= 1;
-            GAME_VAR(uint32_t, 0x5f1ba0) = tod;
-            GAME_VAR(int32_t, 0x5f1b9c) = ecx;
+            Time_DstEndMs = tod;
+            Time_DstEndDay = ecx;
         } else if ((int32_t)tod >= 86400000) {
             tod -= 86400000u;
             ecx += 1;
-            GAME_VAR(uint32_t, 0x5f1ba0) = tod;
-            GAME_VAR(int32_t, 0x5f1b9c) = ecx;
+            Time_DstEndMs = tod;
+            Time_DstEndDay = ecx;
         }
-        GAME_VAR(int32_t, 0x5f1b98) = (int32_t)ebx;
+        Time_DstEndYear = (int32_t)ebx;
         return tod;
     }
 }

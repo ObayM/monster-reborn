@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* palette-keyed pixel blend using a byte lookup table and a word lookup table */
-GAME_FN(0x51e570, THISCALL, uint32_t, Palette_BlendPixel_51e570,
+GAME_FN(0x51e570, THISCALL, uint32_t, Tinted555_SubKeyed,
         (uint8_t *self, uint16_t *dst, uint32_t *key)) {
     if (*(uint16_t *)key == *(uint16_t *)(self + 4))
         return (uint32_t)(uintptr_t)key;

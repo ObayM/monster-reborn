@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes a shared reference from one of three sources and inserts it into a container */
-GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
+GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
     uint32_t owner;
     uint32_t sub;
     uint32_t vtbl;
@@ -16,7 +16,7 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
     uint8_t *self14;
 
     owner = FIELD(uint32_t, self, 0x0c);
-    CALL(sub_5664f0, (void *)(owner + 0x410));
+    CALL(KeyBindings_IgnoreUntilUpdate, (void *)(owner + 0x410));
 
     owner = FIELD(uint32_t, self, 0x0c);
     sub = owner + 0x248;
@@ -27,14 +27,14 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
     frame = (uint8_t *)guest_frame();
     slot = frame + 0x14;
     slot_addr = (uint32_t)slot;
-    sel = GAME_VAR(uint32_t, 0x5f2fcc);
+    sel = BustUpScreen_Kind;
 
     if (sel == 0) {
-        ebx = CALL(Object_New);
+        ebx = CALL(BustUpStart_New);
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = 0x5da438;
+        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
         FIELD(uint32_t, frame, 0x20) = 0;
         FIELD(uint32_t, frame, 0x1c) = 0;
 
@@ -48,16 +48,16 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
         }
 
         pos = FIELD(uint32_t, self, 0x1c);
-        CALL(Vec16_Insert_40c3e0, self14, pos, slot);
+        CALL(Vector_InsertEffectRef, self14, pos, slot);
 
-        FIELD(uint32_t, frame, 0x14) = 0x5da438;
+        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, slot);
     } else if (sel == 1) {
-        ebx = CALL(sub_415af0);
+        ebx = CALL(BustUpResult_New);
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = 0x5da438;
+        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
         FIELD(uint32_t, frame, 0x20) = 0;
         FIELD(uint32_t, frame, 0x1c) = 0;
 
@@ -71,16 +71,16 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
         }
 
         pos = FIELD(uint32_t, self, 0x1c);
-        CALL(Vec16_Insert_40c3e0, self14, pos, slot);
+        CALL(Vector_InsertEffectRef, self14, pos, slot);
 
-        FIELD(uint32_t, frame, 0x14) = 0x5da438;
+        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, slot);
     } else if (sel == 2) {
         alloc = CALL(Mem_Alloc, 0xa0);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         if (alloc != 0) {
-            ebx = CALL(GameObj_Construct, (void *)alloc);
+            ebx = CALL(TrialPanel_Construct, (void *)alloc);
         } else {
             ebx = 0;
         }
@@ -88,7 +88,7 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = 0x5da438;
+        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
         FIELD(uint32_t, frame, 0x20) = 0;
         FIELD(uint32_t, frame, 0x1c) = 0;
 
@@ -102,9 +102,9 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
         }
 
         pos = FIELD(uint32_t, self, 0x1c);
-        CALL(Vector_InsertN_40c570, self14, pos, 1, slot);
+        CALL(Vector_InsertEffectRefs, self14, pos, 1, slot);
 
-        FIELD(uint32_t, frame, 0x14) = 0x5da438;
+        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, slot);
     }
 }

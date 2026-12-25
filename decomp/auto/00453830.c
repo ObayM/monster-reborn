@@ -23,7 +23,7 @@ _Static_assert(offsetof(CtorObj453830, vtbl) == 0x00 &&
                "CtorObj453830 layout");
 
 
-GAME_FN(0x453830, THISCALL, CtorObj453830 *, Ctor_453830,
+GAME_FN(0x453830, THISCALL, CtorObj453830 *, CardFadeEffect_Construct,
         (CtorObj453830 *self, uint32_t arg)) {
     uint32_t p;
     uint32_t u;
@@ -31,13 +31,13 @@ GAME_FN(0x453830, THISCALL, CtorObj453830 *, Ctor_453830,
     uint32_t f;
     uint64_t v;
 
-    CALL(sub_45cf80, (uint32_t)self, 1);
+    CALL(ScreenObject_Construct, (uint32_t)self, 1);
 
     self->f10 = 0;
-    self->vtbl = (void *)0x5db394;
+    self->vtbl = (void *)ADDR(CardFadeEffect_Vtable);
     self->f20 = arg;
 
-    p = CALL(GetField24_418b50, arg, (uint16_t *)&arg);
+    p = CALL(CardView_GetSpot, arg, (uint16_t *)&arg);
     u = (uint32_t)*(uint16_t *)p;
 
     a3 = (u >> 6) & 0xff;

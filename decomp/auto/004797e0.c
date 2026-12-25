@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
-/* constructor: sets vtable, global instance pointer, and registers key/button bindings */
-GAME_FN(0x4797e0, THISCALL, uint32_t, sub_4797e0, (uint32_t *self)) {
+/* The key bindings of every action. */
+GAME_FN(0x4797e0, THISCALL, uint32_t, GameKeys_Construct, (uint32_t *self)) {
     uint32_t this_ = (uint32_t)self;
     uint32_t a = this_ + 0x5cc;
     uint32_t b = this_ + 0x7e0;
-#define BIND(x, w, c) CALL(sub_566420, this_, (x), (w), (c))
-    CALL(sub_566270, this_);
-    CALL(sub_4a6580, a);
-    CALL(sub_547810, b);
-    FIELD(uint32_t, self, 0) = 0x5db9b0;
+#define BIND(x, w, c) CALL(KeyBindings_Add, this_, (x), (w), (c))
+    CALL(KeyBindings_Construct, this_);
+    CALL(DirectKeyboard_Construct, a);
+    CALL(Pad_Construct, b);
+    FIELD(uint32_t, self, 0) = ADDR(GameKeys_Vtable);
     Keys_Object = this_;
     FIELD(uint32_t, self, 0x9f8) = 0;
-    CALL(PtrArray_Push, this_, a);
+    CALL(KeyBindings_AddDevice, this_, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, b, 0), 0x18), b, 0xf);
-    CALL(PtrArray_Push, this_, b);
+    CALL(KeyBindings_AddDevice, this_, b);
     BIND(0, a, 1);
     BIND(1, a, 0x48);
     BIND(1, a, 0xc8);

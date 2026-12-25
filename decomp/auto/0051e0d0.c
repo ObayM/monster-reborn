@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* transforms a 24-bit RGB value through lookup tables and blends it into an output pixel */
-GAME_FN(0x51e0d0, THISCALL, uint32_t, ColorBlend_51e0d0,
+GAME_FN(0x51e0d0, THISCALL, uint32_t, Tinted24_Sub,
         (const uint32_t *self, uint8_t *out, const uint32_t *in))
 {
-    const uint8_t *t1 = &GAME_VAR(uint8_t, 0xa2ee04);
-    const uint8_t *t2 = &GAME_VAR(uint8_t, 0xa3ed04);
+    const uint8_t *t1 = &GAME_VAR(uint8_t, ADDR(Pixel_MulTable));
+    const uint8_t *t2 = &GAME_VAR(uint8_t, ADDR(Pixel_AlphaTable));
     uint32_t v = *in;
     uint32_t base = self[0] << 8;
     uint32_t b0 = t1[base + (v & 0xffu)];

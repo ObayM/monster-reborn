@@ -1,112 +1,99 @@
-#include "../decomp.h"
+#include "../cards.h"
 
 /* negates what already lies there: traps, spells or lasting cards */
-GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
-    if ((((uint8_t *)param_1)[4] & 4u) != 0) {
+GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (Effect *effect)) {
+    if (effect->negated) {
         return 0;
     }
 
-    uint16_t *p = param_1;
-    uint16_t first = p[0];
-    uint16_t second = p[1];
+    uint16_t id = effect->id;
+    uint16_t from = effect->from;
 
     uint32_t savedEdi = ORIG_STACK(uint32_t, 0x00);
-    *(uint32_t *)((uint8_t *)guest_frame() + 0x14) =
-        (savedEdi & 0xffff0000u) | (uint32_t)first;
+    *(uint32_t *)((uint8_t *)guest_frame() + 0x14) = (savedEdi & 0xffff0000u) | (uint32_t)id;
 
-    uint32_t parity = (uint32_t)second & 1u;
-    uint32_t index = ((uint32_t)second >> 1) & 0x1fu;
-    uint32_t entry = *(volatile uint32_t *)(uintptr_t)(
-        ADDR(Place_Card) + index * 0x90u + parity * 0xd44u);
+    uint32_t player = (uint32_t)from & 1u;
+    uint32_t place = ((uint32_t)from >> 1) & 0x1fu;
 
-    if ((entry & 0xfffu) != (uint32_t)first) {
+    uint32_t entry = *(volatile uint32_t *)(uintptr_t)(ADDR(Place_Card) + place * 0x90u + player * 0xd44u);
+    if ((entry & 0xfffu) != (uint32_t)id) {
         return 0;
     }
 
-    uint32_t state = (uint32_t)Ask_RunStep;
+    switch (Ask_RunStep) {
+    case 0x78: {
+        uint16_t kind = (uint16_t)CALL(Card_Kind, (uint32_t)id);
 
-    switch (state - 0x78u) {
-    case 0: {
-        uint16_t id = (uint16_t)CALL(Card_Kind, (uint32_t)first);
-
-        if (id < 0x483u) {
-            if (id == 0x482u) {
-                uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
-                uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x1au;
+        if (kind < 0x483u) {
+            if (kind == KIND_IMPERIAL_ORDER) {
+                uint32_t code = ((uint32_t)(effect->from & 1u) << 15) | 0x1au;
                 CALL(Event_Post, code, 1u, 0u, 0u);
                 return 0;
             }
-            if (id == 0x2efu || id == 0x409u) {
-                uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
-                uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x19u;
+            if (kind == KIND_JINZO || kind == KIND_SORCERER_OF_DARK_MAGIC) {
+                uint32_t code = ((uint32_t)(effect->from & 1u) << 15) | 0x19u;
                 CALL(Event_Post, code, 1u, 0u, 0u);
                 return 0;
             }
-        } else if (id == 0x601u) {
-            uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
-            uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x1bu;
+        } else if (kind == KIND_THE_EMPERORS_HOLIDAY) {
+            uint32_t code = ((uint32_t)(effect->from & 1u) << 15) | 0x1bu;
             CALL(Event_Post, code, 1u, 0u, 0u);
         }
         return 0;
     }
 
-    case 5: {
-        uint8_t counter = (uint8_t)(GAME_VAR(uint8_t, ADDR(Ask_CostStep)) + 1u);
-        GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = counter;
+    case 0x7d: {
+        uint8_t row = (uint8_t)(GAME_VAR(uint8_t, ADDR(Ask_CostStep)) + 1u);
+        GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = row;
 
-        if (counter < 0x0bu) {
+        if (row < 0x0bu) {
             return 0x7eu;
         }
 
-        uint32_t old = (uint32_t)Ask_RunCount;
-        uint16_t tmp = (uint16_t)(old * 0x100u + 0x100u);
-        Ask_RunCount = (uint8_t)(tmp >> 8);
-        return 0x78u + ((tmp < 0x200u) ? 7u : 0u);
+        /* the round counter is the upper half of Ask_RunStep */
+        uint32_t count = (uint32_t)Ask_RunCount;
+        uint16_t stepped = (uint16_t)(count * 0x100u + 0x100u);
+        Ask_RunCount = (uint8_t)(stepped >> 8);
+        return 0x78u + ((stepped < 0x200u) ? 7u : 0u);
     }
 
-    case 6: {
-        uint32_t chosen = parity;
+    case 0x7e: {
+        uint32_t who = player;
         if (Ask_RunCount == 0) {
-            chosen = 1u - parity;
+            who = 1u - player;
         }
 
-        uint32_t col = chosen & 1u;
+        uint32_t column = who & 1u;
         uint32_t row = (uint32_t)GAME_VAR(uint8_t, ADDR(Ask_CostStep));
-        uint32_t raw = *(volatile uint32_t *)(uintptr_t)(
-            ADDR(Place_Card) + row * 0x90u + col * 0xd44u);
-        uint32_t key = raw & 0xfffu;
+        uint32_t entry = *(volatile uint32_t *)(uintptr_t)(ADDR(Place_Card) + row * 0x90u + column * 0xd44u);
+        uint32_t key = entry & 0xfffu;
 
-        if (key != 0u && (chosen != parity || row != index)) {
-            uint8_t flags = *(volatile uint8_t *)(uintptr_t)(
-                ADDR(Place_Flags) + row * 0x90u + col * 0xd44u);
+        if (key != 0u && (who != player || row != place)) {
+            uint8_t flags = *(volatile uint8_t *)(uintptr_t)(ADDR(Place_Flags) + row * 0x90u + column * 0xd44u);
 
             if ((flags & 2u) != 0) {
-                uint32_t result = 0;
-                uint16_t id =
-                    (uint16_t)CALL(Card_Kind, (uint32_t)first);
+                uint32_t matches = 0;
+                uint16_t kind = (uint16_t)CALL(Card_Kind, (uint32_t)id);
 
-                if (id < 0x483u) {
-                    if (id == 0x482u) {
-                        uint16_t r =
-                            (uint16_t)CALL(Card_Type, key);
-                        result = (r != 0x15u);
-                    } else if (id == 0x2efu || id == 0x409u) {
-                        uint16_t r =
-                            (uint16_t)CALL(Card_Type, key);
-                        result = (r == 0x15u);
+                if (kind < 0x483u) {
+                    if (kind == KIND_IMPERIAL_ORDER) {
+                        uint16_t type = (uint16_t)CALL(Card_Type, key);
+                        matches = (type != TYPE_TRAP);
+                    } else if (kind == KIND_JINZO || kind == KIND_SORCERER_OF_DARK_MAGIC) {
+                        uint16_t type = (uint16_t)CALL(Card_Type, key);
+                        matches = (type == TYPE_TRAP);
                     }
-                } else if (id == 0x601u) {
-                    result = CALL(Card_IsLasting, chosen, row, key);
+                } else if (kind == KIND_THE_EMPERORS_HOLIDAY) {
+                    matches = CALL(Card_IsLasting, who, row, key);
                 }
 
-                uint32_t raw2 = *(volatile uint32_t *)(uintptr_t)(
-                    ADDR(Place_Card) + row * 0x90u + col * 0xd44u);
-                uint32_t key2 = raw2 & 0xfffu;
-                uint16_t id2 =
-                    (uint16_t)CALL(Card_Kind, key2);
+                /* the card may have changed while asking */
+                uint32_t current = *(volatile uint32_t *)(uintptr_t)(ADDR(Place_Card) + row * 0x90u + column * 0xd44u);
+                uint32_t nowThere = current & 0xfffu;
+                uint16_t nowKind = (uint16_t)CALL(Card_Kind, nowThere);
 
-                if (id2 != 0x603u && result != 0u) {
-                    uint32_t code = (chosen << 15) | 0xb1u;
+                if (nowKind != KIND_SPIRITUALISM && matches != 0u) {
+                    uint32_t code = (who << 15) | 0xb1u;
                     CALL(Event_Post, code, row, 1u, 0u);
                 }
             }
@@ -114,11 +101,11 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
         return 0x7du;
     }
 
-    case 7:
+    case 0x7f:
         GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = 5;
         return 0x7eu;
 
-    case 8:
+    case 0x80:
         Ask_RunCount = 0;
         return 0x7fu;
 

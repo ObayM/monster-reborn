@@ -9,7 +9,7 @@ struct TimerCtx {
 };
 _Static_assert(offsetof(TimerCtx, flag) == 4 && offsetof(TimerCtx, value) == 0x10, "TimerCtx");
 
-GAME_FN(0x450590, THISCALL, uint32_t, sub_450590, (TimerCtx *self)) {
+GAME_FN(0x450590, THISCALL, uint32_t, ActivateEffect_Update, (TimerCtx *self)) {
     uint32_t v;
     uint8_t al;
 

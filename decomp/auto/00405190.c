@@ -26,7 +26,7 @@ static void write32_405190(void *p, uint32_t v) {
 }
 
 /* one stage of the card/state update machine */
-GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
+GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint8_t *slotA = frame + 0x10;
     uint8_t *slotB = frame + 0x14;
@@ -110,9 +110,9 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
             write32_405190(ref + 0x08, (uint32_t)ref);
         }
 
-        uint32_t vec = GAME_VAR(uint32_t, 0x5f3280) + 0x1328;
+        uint32_t vec = DuelField_Instance + 0x1328;
         uint32_t pos = read32_405190((uint8_t *)(vec + 8));
-        CALL(Vector_InsertN_40c570, vec, pos, 1, ref);
+        CALL(Vector_InsertEffectRefs, vec, pos, 1, ref);
 
         uint32_t next_val = read32_405190(ref + 0x08);
         write32_405190(ref + 0x00, 0x5da438);
@@ -251,7 +251,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         write16_405190(slotA, (uint16_t)v4);
 
         uint32_t cardid = Moving_Card & 0xfff;
-        CALL(sub_40ce10, cardid, slotB, slotA);
+        CALL(CardAnim_MoveToPlace, cardid, slotB, slotA);
 
         uint32_t s = Command_State;
         uint32_t t = (s + 1) ^ s;
@@ -264,7 +264,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
     case 3: {
         uint32_t id = Moving_Card & 0xfff;
         uint32_t cardid = CALL(Card_Kind, id) & 0xffff;
-        CALL(sub_403cb0, ebx_u, cardid);
+        CALL(Reaction_OnSummon, ebx_u, cardid);
 
         uint32_t s = Command_State;
         uint32_t t = (s + 1) ^ s;
@@ -275,7 +275,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
     }
 
     case 4: {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t esi = read32_405190((uint8_t *)(base + 0x132c));
         uint32_t end = read32_405190((uint8_t *)(base + 0x1330));
 

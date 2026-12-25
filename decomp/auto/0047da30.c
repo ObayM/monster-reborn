@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* counts entries whose 16-bit card-pack result is nonzero and how many have a nonzero adjacent flag byte */
-GAME_FN(0x47da30, CDECLCALL, uint32_t, CardPack_CountFlagged, (uint32_t *outFlagged, uint32_t *outMatched)) {
+GAME_FN(0x47da30, CDECLCALL, uint32_t, CardAlbum_CountCards, (uint32_t *outFlagged, uint32_t *outMatched)) {
     uint32_t matched = 0;
     uint32_t flagged = 0;
     int32_t addr = (int32_t)0xa53cceu;

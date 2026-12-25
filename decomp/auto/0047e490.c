@@ -1,19 +1,19 @@
 #include "../decomp.h"
 
 /* picks a frame of an animated strip and draws it in the grid cell for arg2, stretched by a sine pulse */
-GAME_FN(0x47e490, THISCALL, uint32_t, sub_47e490, (uint8_t *self, uint32_t *arg1, int32_t arg2)) {
+GAME_FN(0x47e490, THISCALL, uint32_t, CardAlbum_DrawNewMark, (uint8_t *self, uint32_t *arg1, int32_t arg2)) {
     int32_t col = arg2 % 10;
     int32_t row = arg2 / 10;
 
     uint32_t scale = 0x100u;
-    uint32_t t = (GAME_VAR(uint32_t, 0x5f2fb4) * 4u) & 0xffu;
+    uint32_t t = (Game_FrameCount * 4u) & 0xffu;
     if (t < 0x40u)
-        scale = GAME_VAR(int32_t, 0xa52ee8u + ((t + t - 0x80u) & 0x1ffu) * 4u) >> 8;
+        scale = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((t + t - 0x80u) & 0x1ffu) * 4u) >> 8;
     else if (t > 0xc0u)
-        scale = GAME_VAR(int32_t, 0xa52ee8u + ((t + t + 0x80u) & 0x1ffu) * 4u) >> 8;
+        scale = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((t + t + 0x80u) & 0x1ffu) * 4u) >> 8;
 
-    int32_t cellW = GAME_VAR(int32_t, 0x5f3004);
-    int32_t cellH = GAME_VAR(int32_t, 0x5f3008);
+    int32_t cellW = CardArt_MiniWidth;
+    int32_t cellH = CardArt_MiniHeight;
     uint8_t *strip = self + 0x37c;
     void *source = FIELD(void *, self, 0x3cc);
 
@@ -28,7 +28,7 @@ GAME_FN(0x47e490, THISCALL, uint32_t, sub_47e490, (uint8_t *self, uint32_t *arg1
 
     int32_t frames = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x54);
     arg2 /= frames;
-    uint32_t frame = (GAME_VAR(uint32_t, 0x5f2fb4) >> 2) % (uint32_t)frames;
+    uint32_t frame = (Game_FrameCount >> 2) % (uint32_t)frames;
     uint32_t rect[4];
     rect[0] = 0;
     rect[1] = frame * (uint32_t)arg2;

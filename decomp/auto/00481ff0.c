@@ -18,7 +18,7 @@ static void copy_fwd_481ff0(uint8_t *dst, const uint8_t *src, uint32_t n) {
     }
 }
 
-GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
+GAME_FN(0x481ff0, THISCALL, int32_t, Registry_CreateKey,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint8_t *B = fr + 0x1c;
@@ -34,7 +34,7 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
     *(uint32_t *)(fr + 0x18) = 1;
     *B = al;
 
-    CALL(RefString_Release, B, 0);
+    CALL(String_Tidy, B, 0);
     CALL(String_AssignSub, B, (uint32_t)self, 0, String_NoPosition);
 
     sel = (arg2 != 0) ? (uint8_t *)arg2 : (uint8_t *)ADDR(String_Empty);
@@ -47,13 +47,13 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
             uint32_t cap = String_NoPosition;
             uint32_t cur = *(uint32_t *)(fr + 0x24);
             if ((uint32_t)(cap - cur) <= len) {
-                CALL(Xlen_5c1ad6);
+                CALL(String_ThrowLengthError);
             }
         }
         if (len != 0) {
             uint32_t cur = *(uint32_t *)(fr + 0x24);
             uint32_t newlen = cur + len;
-            if ((CALL(StrBuf_Reserve, B, newlen, 0) & 0xff) != 0) {
+            if ((CALL(String_Reserve, B, newlen, 0) & 0xff) != 0) {
                 uint32_t cur2 = *(uint32_t *)(fr + 0x24);
                 uint8_t *data = *(uint8_t **)(fr + 0x20);
                 copy_fwd_481ff0(data + cur2, lit, len);
@@ -70,18 +70,18 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
             {
                 uint32_t cur = *(uint32_t *)(fr + 0x24);
                 if ((uint32_t)(dat - cur) <= cnt) {
-                    CALL(Xlen_5c1ad6);
+                    CALL(String_ThrowLengthError);
                 }
             }
             if (cnt != 0) {
                 uint32_t cur = *(uint32_t *)(fr + 0x24);
                 uint32_t newlen = cur + cnt;
-                if ((CALL(StrBuf_Reserve, B, newlen, 0) & 0xff) != 0) {
+                if ((CALL(String_Reserve, B, newlen, 0) & 0xff) != 0) {
                     uint32_t cur2 = *(uint32_t *)(fr + 0x24);
                     uint8_t *data = *(uint8_t **)(fr + 0x20);
                     const uint8_t *src = (arg2 != 0) ? (const uint8_t *)arg2 : (const uint8_t *)ADDR(String_Empty);
                     copy_fwd_481ff0(data + cur2, src, cnt);
-                    CALL(sub_402960, B, newlen);
+                    CALL(String_SetLength, B, newlen);
                 }
             }
         }

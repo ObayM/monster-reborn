@@ -49,8 +49,8 @@ GAME_FN(0x564900, THISCALL, uint32_t, TextSprite_Draw, (uint32_t self)) {
     CALL(TextImage_Draw, (uint32_t)&FIELD(uint32_t, buf, 0x10));
     CALL(Blit_DispatchByMode, self, (uint32_t)&FIELD(uint32_t, buf, 0x10), 0, 0, 0, 0, 0);
     FIELD(uint32_t, self, 0xd8) = 1;
-    FIELD(uint32_t, buf, 0x10) = 0x5db48c;
-    CALL(StrPair_Destroy, (uint32_t)&FIELD(uint32_t, buf, 0x1c));
-    CALL(sub_4969f0, (uint32_t)&FIELD(uint32_t, buf, 0x10));
+    FIELD(uint32_t, buf, 0x10) = ADDR(TextImage_Vtable);
+    CALL(Font_Destruct, (uint32_t)&FIELD(uint32_t, buf, 0x1c));
+    CALL(CanvasRef_Destruct, (uint32_t)&FIELD(uint32_t, buf, 0x10));
     return 0;
 }

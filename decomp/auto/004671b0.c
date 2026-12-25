@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns whether the current mode/state passes a set of size-range checks */
-GAME_FN(0x4671b0, THISCALL, uint32_t, sub_4671b0, (uint8_t *self)) {
+GAME_FN(0x4671b0, THISCALL, uint32_t, DeckTable_HasBadSize, (uint8_t *self)) {
     uint32_t mode = FIELD(uint32_t, self, 0x8ec);
 
     if (mode == 0) {

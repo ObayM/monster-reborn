@@ -5,11 +5,11 @@ static void RemapPixel3(uint8_t *p, uint8_t *table)
     uint32_t t0 = table[p[0]];
     uint32_t t1 = table[p[1]];
     uint32_t t2 = table[p[2]];
-    CALL(sub_4d9c90, p, t0, t1, t2);
+    CALL(Pixel24_Set, p, t0, t1, t2);
 }
 
 /* Remaps the pixels of the clamped rectangle through a 256-byte table selected by pal_id */
-GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect,
+GAME_FN(0x51c600, CDECLCALL, uint32_t, Surface_FadeRectBgr24,
         (uint32_t param_1, uint8_t *img, int32_t pal_id, int32_t *rect_in))
 {
     int32_t local_rect[4];
@@ -25,7 +25,7 @@ GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect,
     uint8_t *row;
 
     (void)param_1;
-    rect = (int32_t *)CALL(Rect_Clamp, img, local_rect, rect_in);
+    rect = (int32_t *)CALL(Canvas_ClipRect, img, local_rect, rect_in);
     base = FIELD(uint32_t, img, 4);
     stride = FIELD(int32_t, img, 8);
     left = rect[0];
@@ -38,7 +38,7 @@ GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect,
     if (top >= bottom) {
         return 0;
     }
-    table = (uint8_t *)(0xa2ee04u + ((uint32_t)pal_id << 8));
+    table = (uint8_t *)(ADDR(Pixel_MulTable) + ((uint32_t)pal_id << 8));
     rows = (uint32_t)bottom - (uint32_t)top;
     row = (uint8_t *)(base + (uint32_t)top * (uint32_t)stride + (uint32_t)left * 3u);
 

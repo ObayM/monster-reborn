@@ -24,7 +24,7 @@ static void ReleaseSharedChar_54c1f0(uint32_t ptr) {
 }
 
 /* Normalizes a name, updates the object's wide string, and notifies an interface if present. */
-GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *param_2)) {
+GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *param_2)) {
     RefStrObj A = {0, {0, 0, 0}, 0, 0, 0};
     RefStrObj B = {0, {0, 0, 0}, 0, 0, 0};
     RefStrObj C = {0, {0, 0, 0}, 0, 0, 0};
@@ -39,10 +39,10 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     CALL_THIS(*(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0) + 8), self);
 
     B.first = ORIG_STACK(uint8_t, 0x13);
-    CALL(RefString_Release, &B, 0);
+    CALL(String_Tidy, &B, 0);
 
     A.first = ORIG_STACK(uint8_t, 0x13);
-    CALL(RefString_Release, &A, 0);
+    CALL(String_Tidy, &A, 0);
 
     uint32_t nameLen = 0;
     while (param_2[nameLen] != '\0') {
@@ -52,7 +52,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
 
     uint32_t normalized = CALL(Path_Normalize, &C, &B);
     CALL(String_AssignSub, &A, normalized, 0, String_NoPosition);
-    CALL(RefString_Release, &C, 1);
+    CALL(String_Tidy, &C, 1);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
         ((volatile uint8_t *)charBuf)[i] = 0;
@@ -70,34 +70,34 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     WIN32(MultiByteToWideChar, 0, 0, charBuf, 0xffffffffu, wideBuf, 0x104);
 
     uint32_t limit = GAME_VAR(uint32_t, 0x5dcc8c);
-    CALL(WideStr_DetachCOW, self + 0x160);
+    CALL(WideString_Unshare, self + 0x160);
 
     uint32_t curLen = FIELD(uint32_t, self, 0x168);
     uint32_t count = (curLen < limit) ? curLen : limit;
     if (count != 0) {
         uint32_t strPtr = FIELD(uint32_t, self, 0x164);
         uint32_t remain = curLen - count;
-        CALL(MemMove16_54c510, strPtr, strPtr + count * 2, remain);
+        CALL(WideString_MoveChars, strPtr, strPtr + count * 2, remain);
 
         uint32_t newLen = FIELD(uint32_t, self, 0x168) - count;
-        if ((uint8_t)CALL(sub_54cf60, self + 0x160, newLen, 0) != 0) {
+        if ((uint8_t)CALL(WideString_Reserve, self + 0x160, newLen, 0) != 0) {
             uint32_t p = FIELD(uint32_t, self, 0x164);
             FIELD(uint32_t, self, 0x168) = newLen;
             *(uint16_t *)(uintptr_t)(p + newLen * 2) = 0;
         }
     }
 
-    uint32_t wideLen = CALL(StrLenW_5c360e, wideBuf);
-    CALL(Str54_Assign, self + 0x160, wideBuf, wideLen);
-    CALL(CallThrough_54c010, self);
+    uint32_t wideLen = CALL(WideStr_Len, wideBuf);
+    CALL(WideString_Assign, self + 0x160, wideBuf, wideLen);
+    CALL(Movie_InitStream, self);
 
     if (FIELD(uint8_t, self, 0x179) == 0 || FIELD(uint32_t, self, 0x1a8) == 0) {
-        CALL(RefString_Release, &A, 1);
-        CALL(RefString_Release, &B, 1);
+        CALL(String_Tidy, &A, 1);
+        CALL(String_Tidy, &B, 1);
         return 0xffffffffu;
     }
 
-    CALL(sub_54c030, self);
+    CALL(Movie_AddStreams, self);
 
     uint32_t widePtr = FIELD(uint32_t, self, 0x164);
     if (widePtr == 0) {
@@ -122,7 +122,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
         return 0xffffffffu;
     }
 
-    CALL(sub_54c0a0, self);
+    CALL(Movie_CreateFrame, self);
 
     iface = ORIG_STACK(uint32_t, 0x24);
     obj = FIELD(uint32_t, self, 0x1a8);

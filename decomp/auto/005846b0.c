@@ -14,7 +14,7 @@ GAME_FN(0x5846b0, CDECLCALL, uint16_t, Run_ElegantEgotist, (StepArg_5846b0 *para
 
     switch (Ask_RunStep) {
     case 0x7d:
-        if (CALL(sub_40cac0) == 2) {
+        if (CALL(Selection_GetPickedType) == 2) {
             uint32_t w = param_1->w1;
             CALL(Event_Post, ((w & 1u) << 15) | 0x60u, 0, 0, 0);
         }
@@ -22,7 +22,7 @@ GAME_FN(0x5846b0, CDECLCALL, uint16_t, Run_ElegantEgotist, (StepArg_5846b0 *para
     case 0x7e: {
         uint32_t r;
         CALL(Table_GetEntry);
-        r = CALL(sub_40cac0);
+        r = CALL(Selection_GetPickedType);
         if (r == 1) {
             r = CALL(Table_GetEntry);
             r = CALL(Hand_FindCard, (uint32_t)(param_1->w1 & 1u), r);

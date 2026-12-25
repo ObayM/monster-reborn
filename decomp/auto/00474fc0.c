@@ -1,17 +1,17 @@
 #include "../decomp.h"
 
 /* per-frame update: refreshes anchor coords, runs scripted event/state machine, steps input values, updates view */
-GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
+GAME_FN(0x474fc0, THISCALL, uint32_t, WarningWindow_Update, (uint8_t *self)) {
     uint32_t outA = 0, outB = 0;
     uint32_t vt;
     int32_t idx, count;
 
-    CALL(sub_4618f0, self, &outA, &outB);
+    CALL(Panel_GetPosition, self, &outA, &outB);
     FIELD(uint32_t, self, 0xa4) = outB;
     FIELD(uint32_t, self, 0xa0) = outA;
 
     if (FIELD(int32_t, self, 0xc4) == 2) {
-        uint8_t c = (uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f2fb8) + 0x410, 0x14);
+        uint8_t c = (uint8_t)CALL(Keys_IsPressed, Game_Instance + 0x410, 0x14);
         if (c == 0) {
             uint32_t o = FIELD(uint32_t, self, 0x9c);
             uint32_t ovt = *(uint32_t *)(uintptr_t)o;
@@ -23,7 +23,7 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
                 if ((uint8_t)CALL_THIS(*(uint32_t *)(uintptr_t)(svt + 4), self) == 0) {
                     FIELD(uint32_t, self, 0xc0) = 0;
                     FIELD(uint32_t, self, 0xc4) = 5;
-                    CALL(sub_47fcb0, Pointer_Object,
+                    CALL(PointerGlide_Start, Pointer_Object,
                               FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                 }
             }
@@ -31,7 +31,7 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
         }
 
         idx = FIELD(int32_t, self, 0xbc);
-        if (GAME_VAR(int32_t, 0x5db7a0u + (uint32_t)idx * 4u) > 0) {
+        if (GAME_VAR(int32_t, ADDR(WarningWindow_ButtonCounts) + (uint32_t)idx * 4u) > 0) {
             uint8_t *obj = self + 0x1e8;
             int32_t i = 0;
             for (;;) {
@@ -47,13 +47,13 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
                 CALL_THIS(*(uint32_t *)(uintptr_t)(ovt + 8), obj);
                 i++;
                 obj += 0xc8;
-                if (i >= GAME_VAR(int32_t, 0x5db7a0u + (uint32_t)FIELD(int32_t, self, 0xbc) * 4u))
+                if (i >= GAME_VAR(int32_t, ADDR(WarningWindow_ButtonCounts) + (uint32_t)FIELD(int32_t, self, 0xbc) * 4u))
                     break;
             }
         }
 
         idx = FIELD(int32_t, self, 0xbc);
-        count = GAME_VAR(int32_t, 0x5db7a0u + (uint32_t)idx * 4u);
+        count = GAME_VAR(int32_t, ADDR(WarningWindow_ButtonCounts) + (uint32_t)idx * 4u);
         if (count > 0) {
             uint8_t *p = self + 0x2ac;
             int32_t j = 0;
@@ -63,7 +63,7 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
                     *(uint8_t *)(self + (uint32_t)j * 200u + 0x2abu) = 0;
                     FIELD(uint32_t, self, 0xc0) = 0;
                     FIELD(uint32_t, self, 0xc4) = 3;
-                    CALL(sub_47fcb0, Pointer_Object,
+                    CALL(PointerGlide_Start, Pointer_Object,
                               FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                     CALL(Sound_Play, 0x10000001u, 0);
                     break;
@@ -109,5 +109,5 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, sub_474fc0, (uint8_t *self)) {
               (uint32_t)FIELD(int32_t, self, 0xa4) + 0x29u);
     vt = FIELD(uint32_t, self, 0xf0);
     CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x34), self + 0xf0);
-    return CALL(sub_461ab0, self);
+    return CALL(Panel_Update, self);
 }

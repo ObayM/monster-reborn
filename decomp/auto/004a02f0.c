@@ -8,8 +8,8 @@ static uint32_t asr16_4a02f0(uint32_t x) {
     return (x >> 16) | ((x & 0x80000000u) ? 0xffff0000u : 0u);
 }
 
-/* Computes scaled and rotated rectangle corners, then passes them to a virtual method. */
-GAME_FN(0x4a02f0, THISCALL, uint32_t, sub_4a02f0, (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
+/* Scaled and turned around an anchor. */
+GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t rectOrNull = FIELD(uint32_t, fr, 0x44);
     uint32_t targetObj;
@@ -95,7 +95,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, sub_4a02f0, (uint32_t self, uint32_t arg1,
             if ((initFlag & 1u) == 0) {
                 GAME_VAR(uint8_t, 0x5f3533) = (uint8_t)(initFlag | 1u);
                 CALL(Cosines_Init, 0x5f3532);
-                CALL(sub_5c387c, AT_Nothing_4a04b0);
+                CALL(Exit_Register, AT_Canvas_DoNothing1);
             }
 
             {
@@ -109,8 +109,8 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, sub_4a02f0, (uint32_t self, uint32_t arg1,
                 angle = 0u - angle;
                 idx1 = (angle - 0x80u) & 0x1ffu;
                 idx2 = angle & 0x1ffu;
-                t1 = ((uint32_t *)&GAME_VAR(uint32_t, 0xa52ee8))[idx1];
-                t2 = ((uint32_t *)&GAME_VAR(uint32_t, 0xa52ee8))[idx2];
+                t1 = ((uint32_t *)&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[idx1];
+                t2 = ((uint32_t *)&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[idx2];
                 FIELD(uint32_t, fr, 0x48) = t1;
                 FIELD(uint32_t, fr, 0x54) = t2;
 

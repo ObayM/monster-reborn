@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 /* destructor-like: sets vtable, unregisters self from two global objects, then calls base init */
-GAME_FN(0x549230, THISCALL, uint32_t, sub_549230, (uint32_t *self)) {
+GAME_FN(0x549230, THISCALL, uint32_t, OverHook_Destruct, (uint32_t *self)) {
     uint32_t r;
-    *self = 0x5dc9cc;
-    r = CALL(ThreadTable_FindCurrent_494470);
+    *self = ADDR(OverHook_Vtable);
+    r = CALL(ThreadTable_GetDisplay);
     if (r != 0) {
         CALL(List_RemoveAllByValue, r + 0x1c8, self);
     }
-    r = CALL(ThreadTable_FindCurrent_494620);
+    r = CALL(ThreadTable_GetCanvasDisplay);
     if (r != 0) {
         CALL(List_RemoveAllByValue, r + 0x48, self);
     }
-    return CALL(Obj_InitVtable, self);
+    return CALL(Hook_Destruct, self);
 }

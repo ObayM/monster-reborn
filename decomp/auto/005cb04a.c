@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT-style check: flush/validate stream, then close underlying handle if flag 0x40 set */
-GAME_FN(0x5cb04a, CDECLCALL, int32_t, sub_5cb04a, (int32_t p)) {
+GAME_FN(0x5cb04a, CDECLCALL, int32_t, Crt_FlushCommit, (int32_t p)) {
     if (CALL(Crt_Flush, p) != 0) {
         return -1;
     }

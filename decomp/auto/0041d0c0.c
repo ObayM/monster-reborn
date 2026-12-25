@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns 1 if any child object on either side reports true from its vtable[1] check, else 0 */
-GAME_FN(0x41d0c0, THISCALL, uint32_t, sub_41d0c0, (uint8_t *self)) {
+/* Like Field_AnyMoving but skips the four piles of each side. */
+GAME_FN(0x41d0c0, THISCALL, uint32_t, CardViews_AnyCardMoving, (uint8_t *self)) {
     int side;
     for (side = 0; side < 2; side++) {
         int i;

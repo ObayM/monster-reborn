@@ -7,7 +7,7 @@ struct ByteQuad {
 };
 _Static_assert(offsetof(ByteQuad, b) == 0, "ByteQuad");
 
-GAME_FN(0x500af0, THISCALL, void, sub_500af0, (ByteQuad *self, uint32_t tableIndex)) {
+GAME_FN(0x500af0, THISCALL, void, Pixel32_FadeOpaqueBgr, (ByteQuad *self, uint32_t tableIndex)) {
     uint32_t base = tableIndex << 8;
     uint8_t v;
     uint8_t mapped0;

@@ -9,9 +9,9 @@ struct ZeroedObj {
 };
 _Static_assert(offsetof(ZeroedObj, field4) == 4 && offsetof(ZeroedObj, data) == 8, "ZeroedObj");
 
-GAME_FN(0x548f70, THISCALL, ZeroedObj *, ZeroedObj_Ctor, (ZeroedObj *self)) {
+GAME_FN(0x548f70, THISCALL, ZeroedObj *, Buttons_Construct, (ZeroedObj *self)) {
     int i;
-    self->vtbl = (void *)0x5dc990;
+    self->vtbl = (void *)ADDR(Buttons_Vtable);
     self->field4 = 0;
     for (i = 0; i < 0x80; i++) {
         self->data[i] = 0;

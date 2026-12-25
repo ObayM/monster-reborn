@@ -10,7 +10,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
     FIELD(uint32_t, dest, 8) = 0;
     FIELD(uint32_t, dest, 0xc) = 0;
     if (FIELD(uint32_t, self, 8) < pos) {
-        CALL(Xran_5c1d02);
+        CALL(String_ThrowOutOfRange);
     }
     cnt = FIELD(uint32_t, self, 8) - pos;
     if (n < cnt) cnt = n;
@@ -19,17 +19,17 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
         lim = String_NoPosition;
         cnt += pos;
         if (FIELD(uint32_t, dest, 8) < cnt) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, dest);
         t = FIELD(uint32_t, dest, 8) - cnt;
         if (t < lim) lim = t;
         if (lim != 0) {
             uint8_t *b = FIELD(uint8_t *, dest, 4);
-            CALL(memmove_5c38c0, b + cnt, b + cnt + lim, t - lim);
+            CALL(Mem_MoveBytes, b + cnt, b + cnt + lim, t - lim);
             e = FIELD(uint32_t, dest, 8) - lim;
-            if (CALL(StrBuf_Reserve, dest, e, 0) & 0xff) {
-                CALL(sub_402960, dest, e);
+            if (CALL(String_Reserve, dest, e, 0) & 0xff) {
+                CALL(String_SetLength, dest, e);
             }
         }
         CALL(Str_Unshare, dest);
@@ -38,10 +38,10 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
         if (t < pos) cnt = t;
         if (cnt != 0) {
             uint8_t *b = FIELD(uint8_t *, dest, 4);
-            CALL(memmove_5c38c0, b, b + cnt, t - cnt);
+            CALL(Mem_MoveBytes, b, b + cnt, t - cnt);
             e = FIELD(uint32_t, dest, 8) - cnt;
-            if (CALL(StrBuf_Reserve, dest, e, 0) & 0xff) {
-                CALL(sub_402960, dest, e);
+            if (CALL(String_Reserve, dest, e, 0) & 0xff) {
+                CALL(String_SetLength, dest, e);
             }
         }
         return (uint32_t)dest;
@@ -51,7 +51,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
         p = FIELD(uint8_t *, self, 4);
         if (p == 0) p = (uint8_t *)ADDR(String_Empty);
         if (p[-1] < 0xfe) {
-            CALL(RefString_Release, dest, 1);
+            CALL(String_Tidy, dest, 1);
             p = FIELD(uint8_t *, self, 4);
             if (p == 0) p = (uint8_t *)ADDR(String_Empty);
             FIELD(uint8_t *, dest, 4) = p;
@@ -61,7 +61,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (uint8_t *self, uint8_t *de
             return (uint32_t)dest;
         }
     }
-    if (CALL(StrBuf_Reserve, dest, cnt, 1) & 0xff) {
+    if (CALL(String_Reserve, dest, cnt, 1) & 0xff) {
         uint8_t *s, *d;
         uint32_t i;
         p = FIELD(uint8_t *, self, 4);

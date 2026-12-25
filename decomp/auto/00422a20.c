@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* draws a rotated, scaled quad: builds dest/src quads and calls the blit routine at 0x5203c0 */
+/* draws a rotated, scaled quad: builds dest/src quads and calls the blit routine at Surface_BlitQuad */
 GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated, (void *target, void *obj, int32_t x, int32_t y, uint32_t angle, int32_t sw, int32_t sh, uint32_t a8)) {
     int32_t out[2] = {0, 0};
     int32_t dst[8];
@@ -30,8 +30,8 @@ GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated, (void *target, void 
         src[6] = o6;      src[7] = o9 - 1;
     }
 
-    c = GAME_VAR(int32_t, 0xa52ee8 + ((angle & 0x1ff) * 4));
-    s = GAME_VAR(int32_t, 0xa52ee8 + (((angle - 0x80) & 0x1ff) * 4));
+    c = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((angle & 0x1ff) * 4));
+    s = GAME_VAR(int32_t, ADDR(Math_Cosines) + (((angle - 0x80) & 0x1ff) * 4));
 
     {
         int32_t nx = -(w / 2);
@@ -51,5 +51,5 @@ GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated, (void *target, void 
 #undef MUL
     }
 
-    return CALL(sub_5203c0, target, obj, src, dst, a8, 0, 4);
+    return CALL(Surface_BlitQuad, target, obj, src, dst, a8, 0, 4);
 }

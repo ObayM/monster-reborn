@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef, obj) == 0x04, "SharedRef.obj");
 _Static_assert(offsetof(SharedRef, next) == 0x08, "SharedRef.next");
 _Static_assert(offsetof(SharedRef, prev) == 0x0c, "SharedRef.prev");
 
-GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
+GAME_FN(0x40a900, CDECLCALL, void, Command_TossThreeCoins, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t flag;
     uint32_t notw;
@@ -41,16 +41,16 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         key_addr = (uint32_t)(uintptr_t)(frame + 0x8);
         alloc = CALL(Mem_Alloc, 0x134u);
         if (alloc != 0) {
-            res = CALL(sub_4571d0, alloc, key_addr, notw, flag, 3u);
+            res = CALL(CoinEffect_Construct, alloc, key_addr, notw, flag, 3u);
         } else {
             res = 0;
         }
 
-        base = GAME_VAR(uint32_t, 0x5f3280);
+        base = DuelField_Instance;
         ref_addr = (uint32_t)(uintptr_t)(frame + 0xc);
         s = (volatile SharedRef *)(frame + 0xc);
         s->obj = 0;
-        s->vtbl = 0x5da438u;
+        s->vtbl = ADDR(SharedRef_EffectVtable);
         s->prev = 0;
         s->next = 0;
         vfn = GAME_VAR(uint32_t, 0x5da43c);
@@ -62,12 +62,12 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         }
         vec = base + 0x1328u;
         pos = *(uint32_t *)(vec + 8u);
-        CALL(Vec16_Insert_40c3e0, vec, pos, ref_addr);
-        s->vtbl = 0x5da438u;
+        CALL(Vector_InsertEffectRef, vec, pos, ref_addr);
+        s->vtbl = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, ref_addr);
     }
 
-    base2 = GAME_VAR(uint32_t, 0x5f3280);
+    base2 = DuelField_Instance;
     e = *(uint32_t *)(base2 + 0x132cu);
     endp = *(uint32_t *)(base2 + 0x1330u);
     if (e != endp) {

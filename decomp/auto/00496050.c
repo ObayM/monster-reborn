@@ -20,7 +20,7 @@ _Static_assert(offsetof(RBTree, head) == 4 && offsetof(RBTree, size) == 0xc, "RB
 
 static void rb_rotl_496050(RBTree *t, RBNode *p) {
     uint32_t g[2];
-    RBNode *nil = GAME_VAR(RBNode *, 0x5f3514);
+    RBNode *nil = GAME_VAR(RBNode *, ADDR(ComMap_Nil));
     RBNode *r;
     CALL(CritSec_Enter, g);
     r = p->right;
@@ -32,12 +32,12 @@ static void rb_rotl_496050(RBTree *t, RBNode *p) {
     else p->parent->right = r;
     r->left = p;
     p->parent = r;
-    CALL_THIS(AT_sub_5c1ec9, g);
+    CALL_THIS(AT_CritSec_Leave, g);
 }
 
 static void rb_rotr_496050(RBTree *t, RBNode *p) {
     uint32_t g[2];
-    RBNode *nil = GAME_VAR(RBNode *, 0x5f3514);
+    RBNode *nil = GAME_VAR(RBNode *, ADDR(ComMap_Nil));
     RBNode *l;
     CALL(CritSec_Enter, g);
     l = p->left;
@@ -49,11 +49,11 @@ static void rb_rotr_496050(RBTree *t, RBNode *p) {
     else p->parent->left = l;
     l->right = p;
     p->parent = l;
-    CALL_THIS(AT_sub_5c1ec9, g);
+    CALL_THIS(AT_CritSec_Leave, g);
 }
 
 /* red-black tree node insert (std::map/set _Insert) with rebalancing */
-GAME_FN(0x496050, THISCALL, RBNode **, RBTree_Insert_496050, (RBTree *t, RBNode **out, int32_t wh, RBNode *y, uint32_t *val)) {
+GAME_FN(0x496050, THISCALL, RBNode **, ComMap_InsertNode, (RBTree *t, RBNode **out, int32_t wh, RBNode *y, uint32_t *val)) {
     uint32_t fg[2];
     RBNode *nil;
     RBNode *x;
@@ -62,11 +62,11 @@ GAME_FN(0x496050, THISCALL, RBNode **, RBTree_Insert_496050, (RBTree *t, RBNode 
     x = (RBNode *)CALL(Mem_Alloc, 0x18);
     x->parent = y;
     x->color = 0;
-    x->left = GAME_VAR(RBNode *, 0x5f3514);
-    x->right = GAME_VAR(RBNode *, 0x5f3514);
-    CALL(CopyTwoDwords_496510, &x->v0, val);
+    x->left = GAME_VAR(RBNode *, ADDR(ComMap_Nil));
+    x->right = GAME_VAR(RBNode *, ADDR(ComMap_Nil));
+    CALL(ComMap_CopyPair, &x->v0, val);
     t->size = t->size + 1;
-    nil = GAME_VAR(RBNode *, 0x5f3514);
+    nil = GAME_VAR(RBNode *, ADDR(ComMap_Nil));
     if (y == t->head || wh != (int32_t)(uintptr_t)nil || *val < y->v0) {
         y->left = x;
         if (y == t->head) {
@@ -124,6 +124,6 @@ GAME_FN(0x496050, THISCALL, RBNode **, RBTree_Insert_496050, (RBTree *t, RBNode 
     }
     t->head->parent->color = 1;
     *out = x;
-    CALL_THIS(AT_sub_5c1ec9, fg);
+    CALL_THIS(AT_CritSec_Leave, fg);
     return out;
 }

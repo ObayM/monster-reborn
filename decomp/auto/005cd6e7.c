@@ -4,7 +4,7 @@
 GAME_FN(0x5cd6e7, CDECLCALL, void, CRT_GetBuf, (uint32_t *fp)) {
     void *buf;
     GAME_VAR(uint32_t, 0xa53b50) = GAME_VAR(uint32_t, 0xa53b50) + 1;
-    buf = (void *)CALL(malloc_5c5b32, 0x1000);
+    buf = (void *)CALL(Crt_Malloc, 0x1000);
     fp[2] = (uint32_t)buf;
     if (buf == NULL) {
         fp[3] |= 4;

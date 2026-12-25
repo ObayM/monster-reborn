@@ -3,12 +3,12 @@
 #define SELF(off) FIELD(int, self, off)
 #define CENTRE_X GAME_VAR(int, 0x5db278)
 #define CENTRE_Y GAME_VAR(int, 0x5db27c)
-#define BLIT(pic, spin, w, h, alpha) CALL(sub_422c00, dst, pic, CENTRE_X, CENTRE_Y, spin, w, h, alpha)
+#define BLIT(pic, spin, w, h, alpha) CALL(Sprite_DrawBlendedRotated, dst, pic, CENTRE_X, CENTRE_Y, spin, w, h, alpha)
 
 /* the fusion animation: a title zooms in, symbols swirl out, the materials circle into the middle and the new card appears */
-GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t dst))
+GAME_FN(0x4524f0, THISCALL, void, FusionEffect_Draw, (uint8_t *self, uint32_t dst))
 {
-    uint8_t *board = GAME_VAR(uint8_t *, 0x5f2fb8);
+    uint8_t *board = GAME_VAR(uint8_t *, ADDR(Game_Instance));
     int t = SELF(0x14);
     uint32_t screen = whole_screen(board + 0x3b0);
     DRAW_PART(dst, screen, 0, 0, 0, 0);
@@ -66,7 +66,7 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
         }
     }
 
-    int w = GAME_VAR(int, 0x5f3004), h = GAME_VAR(int, 0x5f3008);
+    int w = GAME_VAR(int, ADDR(CardArt_MiniWidth)), h = GAME_VAR(int, ADDR(CardArt_MiniHeight));
     if (t < 0x20) {
         SELF(0x1c) = -0x80;
         int zoom_w = w * t / 32, zoom_h = h * 2 - h * t / 32;
@@ -115,11 +115,11 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
         DRAW_PART(dst, pic, CENTRE_X - w / 2, CENTRE_Y - h / 2, 0, 0);
     }
 
-    CALL(sub_403d70, SELF(0x10), SELF(0x14));
+    CALL(Duel_PlaySizeCue, SELF(0x10), SELF(0x14));
     if (SELF(0x14) >= 0x280) {
         FIELD(uint8_t, self, 4) = 0;
-        uint32_t panel = GAME_VAR(uint32_t, 0x5f3400);
+        uint32_t panel = DuelTransition_Instance;
         if (panel) FIELD(uint8_t, panel, 5) = 0;
-        CALL(sub_44ba00);
+        CALL(DuelField_UpdateMusic);
     }
 }

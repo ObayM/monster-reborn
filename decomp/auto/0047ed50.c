@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds and sends a batch of UI/effect commands for the current step of a state machine; arg is the sink object */
-GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x47ed50, THISCALL, uint32_t, CardAlbum_DrawDecorations, (uint8_t *self, uint8_t *arg)) {
     int32_t tbl[32] = {
         0,0,0,0,0,0,0,0,
         2,2,0,1,0,1,0,1,
@@ -18,8 +18,8 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg))
     cnt = FIELD(int32_t, self, 0x40c) + 1;
     FIELD(int32_t, self, 0x40c) = cnt;
     if ((uint8_t)cnt == 0x10) {
-        uint32_t r1 = CALL(MT_Next, 0x5f25e8);
-        uint32_t r2 = CALL(MT_Next, 0x5f25e8);
+        uint32_t r1 = CALL(Random_Next, 0x5f25e8);
+        uint32_t r2 = CALL(Random_Next, 0x5f25e8);
         FIELD(int32_t, self, 0x40c) = FIELD(int32_t, self, 0x40c) + (int32_t)(((r1 & 3) << 8) + (r2 & 0x7f));
     }
     v2 = FIELD(int32_t, self, 0x40c);
@@ -45,7 +45,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg))
 
     if (s[2] == 0) {
         s[2] = 0xff;
-        t = (GAME_VAR(int32_t, 0xa52ee8 + 0) , ((int32_t *)0xa52ee8)[(GAME_VAR(int32_t, 0x5f2fb4) * 8 - 0x80) & 0x1ff]);
+        t = (GAME_VAR(int32_t, ADDR(Math_Cosines) + 0) , ((int32_t *)0xa52ee8)[(GAME_VAR(int32_t, ADDR(Game_FrameCount)) * 8 - 0x80) & 0x1ff]);
         t = (t >> 9) + 0x80;
         if (t <= 0xff) s[2] = t;
         s[0] = 0x13;
@@ -74,7 +74,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg))
 
     if (FIELD(int32_t, self, 0x42c) == 0x32 && FIELD(int32_t, self, 0x424) > 0) {
         int32_t ev = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x2c);
-        uint32_t g = GAME_VAR(uint32_t, 0x5f33e0);
+        uint32_t g = Mouse_Object;
         s[1] = ev;
         r = CALL_THIS(((uint32_t *)*(uint32_t *)g)[3], g);
         s[0] = (int32_t)((r & 0xff) + 5);
@@ -93,7 +93,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg))
     if (FIELD(int32_t, self, 0x42c) == 0x33 &&
         FIELD(int32_t, self, 0x424) < FIELD(int32_t, self, 0x438) - 1) {
         int32_t ev = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x3c);
-        uint32_t g = GAME_VAR(uint32_t, 0x5f33e0);
+        uint32_t g = Mouse_Object;
         s[1] = ev;
         r = CALL_THIS(((uint32_t *)*(uint32_t *)g)[3], g);
         s[0] = (int32_t)((r & 0xff) + 7);
@@ -122,11 +122,11 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg))
         int32_t c = FIELD(int32_t, self, 0x424);
         if (c < 0) c = FIELD(int32_t, self, 0x428);
         c++;
-        CALL(sub_480690, self + 0x370, arg, a / 1000, a % 1000, c, 0, 0);
+        CALL(NumberFont_DrawCentered, self + 0x370, arg, a / 1000, a % 1000, c, 0, 0);
     }
     {
         int32_t b = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x24);
         int32_t c = FIELD(int32_t, self, 0x438);
-        return CALL(sub_480690, self + 0x370, arg, b / 1000, b % 1000, c, 0, 0);
+        return CALL(NumberFont_DrawCentered, self + 0x370, arg, b / 1000, b % 1000, c, 0, 0);
     }
 }

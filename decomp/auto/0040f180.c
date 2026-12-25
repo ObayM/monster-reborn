@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* fills 0x9c0 bytes at this+4 from a raw or container-backed byte source, then finalizes at this+0x9c4 */
-GAME_FN(0x40f180, THISCALL, uint32_t, sub_40f180, (uint8_t *self, uint8_t *src)) {
+/* Reads the generator's whole state from a stream. */
+GAME_FN(0x40f180, THISCALL, uint32_t, Rand_Load, (uint8_t *self, uint8_t *src)) {
     uint32_t out_addr = (uint32_t)(uintptr_t)self + 4u;
     uint32_t remaining = 0x270u;
 
@@ -17,7 +17,7 @@ GAME_FN(0x40f180, THISCALL, uint32_t, sub_40f180, (uint8_t *self, uint8_t *src))
         } else {
             for (int32_t i = 0; i < 4; ++i) {
                 uint32_t pos = FIELD(uint32_t, src, 0xc);
-                CALL(Vector_InsertN_45bc20, (uint8_t *)src + 4, pos, 1u,
+                CALL(Vector_InsertBytes, (uint8_t *)src + 4, pos, 1u,
                           (uint8_t *)(uintptr_t)(out_addr + (uint32_t)i));
             }
         }
@@ -25,6 +25,6 @@ GAME_FN(0x40f180, THISCALL, uint32_t, sub_40f180, (uint8_t *self, uint8_t *src))
         remaining -= 1u;
     } while (remaining != 0);
 
-    return CALL(Buffer_Read4_55d910, (uint8_t *)src,
+    return CALL(ByteBuffer_TransferInt, (uint8_t *)src,
                      (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)self + 0x9c4u));
 }

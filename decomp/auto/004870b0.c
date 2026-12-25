@@ -17,10 +17,10 @@ static int32_t div_pow2_trunc_4870b0(int32_t v, unsigned n) {
 }
 
 static int32_t table_4870b0(uint32_t idx) {
-    return *(int32_t *)(uintptr_t)(0x00a52ee8u + ((idx & 0x1ffu) << 2));
+    return *(int32_t *)(uintptr_t)(ADDR(Math_Cosines) + ((idx & 0x1ffu) << 2));
 }
 
-GAME_FN(0x4870b0, THISCALL, void, sub_4870b0, (uint8_t *self, uint32_t param2)) {
+GAME_FN(0x4870b0, THISCALL, void, TributeMark_Draw, (uint8_t *self, uint32_t param2)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     int32_t t = *(int32_t *)(self + 0x14) - 0x80;
 
@@ -60,7 +60,7 @@ GAME_FN(0x4870b0, THISCALL, void, sub_4870b0, (uint8_t *self, uint32_t param2)) 
             base88 = *(uint32_t *)(self + 0x88);
             entry = *(uint32_t *)(uintptr_t)(base88 + idx * 8u + 4u);
 
-            CALL(sub_422c00, param2, entry,
+            CALL(Sprite_DrawBlendedRotated, param2, entry,
                        *(uint32_t *)(self + 0x1c),
                        *(uint32_t *)(self + 0x20),
                        ((flags & 0x4000u) >> 14) << 7,
@@ -99,7 +99,7 @@ GAME_FN(0x4870b0, THISCALL, void, sub_4870b0, (uint8_t *self, uint32_t param2)) 
             entry1 = *(uint32_t *)(uintptr_t)(base88 + idx1 * 8u + 4u);
             adjusted = angle - div_pow2_trunc_4870b0(t - 0x80, 1);
 
-            CALL(sub_422c00, param2, entry1,
+            CALL(Sprite_DrawBlendedRotated, param2, entry1,
                        *(uint32_t *)(self + 0x1c),
                        *(uint32_t *)(self + 0x20),
                        (uint32_t)adjusted,
@@ -125,7 +125,7 @@ GAME_FN(0x4870b0, THISCALL, void, sub_4870b0, (uint8_t *self, uint32_t param2)) 
             base88 = *(uint32_t *)(self + 0x88);
             entry1 = *(uint32_t *)(uintptr_t)(base88 + idx1 * 8u + 4u);
 
-            CALL(sub_422c00, param2, entry1,
+            CALL(Sprite_DrawBlendedRotated, param2, entry1,
                        *(uint32_t *)(self + 0x1c),
                        *(uint32_t *)(self + 0x20),
                        (uint32_t)angle, f10, f10, (uint32_t)c);
@@ -199,7 +199,7 @@ GAME_FN(0x4870b0, THISCALL, void, sub_4870b0, (uint8_t *self, uint32_t param2)) 
             entry = *(uint32_t *)(uintptr_t)(base88 + idx * 8u + 4u);
             f18 = *(uint32_t *)(self + 0x18);
 
-            CALL(sub_422c00, param2, entry, f1c, f20,
+            CALL(Sprite_DrawBlendedRotated, param2, entry, f1c, f20,
                        0u - f18, f10, f10, ebxVal);
         }
     }

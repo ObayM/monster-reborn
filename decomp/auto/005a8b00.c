@@ -8,6 +8,6 @@ GAME_FN(0x5a8b00, CDECLCALL, uint32_t, Pending_AskCost, (void))
     if (step >= 2) return 1;
     if (!step) { Ask_CostStep &= 0xff; GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0xff; Pending_CostStep = 1; }
     int32_t answer = CALL(Effect_AskCost, 0xa58264, extra);
-    if (answer) { GAME_VAR(uint16_t, 0xa58266) = (GAME_VAR(uint16_t, 0xa58266) & 0x7fff) | (answer > 0) << 15; Pending_CostStep++; }
+    if (answer) { Pending_CardFrom = (Pending_CardFrom & 0x7fff) | (answer > 0) << 15; Pending_CostStep++; }
     return 0;
 }

@@ -10,7 +10,7 @@ struct ListNode {
 };
 _Static_assert(offsetof(ListNode, arg) == 4 && offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
 
-GAME_FN(0x448c20, THISCALL, ListNode *, ListNode_Init_448c20, (ListNode *self, uint32_t arg, uint32_t flag)) {
+GAME_FN(0x448c20, THISCALL, ListNode *, SharedRef_ConstructTextStyle, (ListNode *self, uint32_t arg, uint32_t flag)) {
     self->arg = arg;
     self->vtbl = (void *)0x5da904;
     if ((uint8_t)flag != 0) {

@@ -56,8 +56,8 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
         *dst = ch;
         if (ch == 0x0a) {
             *dst = 0;
-            CALL(sub_5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
-            len = CALL(StrLenW_5c360e, (uint32_t)wide);
+            CALL(String_MbstowcsThreadSafe, (uint32_t)wide, (uint32_t)narrow, 0x100);
+            len = CALL(WideStr_Len, (uint32_t)wide);
             WIN32(GetTextExtentPoint32W, hdc, (uint32_t)wide, len, (uint32_t)extent);
 
             totalHeight += FIELD(uint32_t, self, 0x38);
@@ -76,8 +76,8 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
         }
     }
 
-    CALL(sub_5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
-    len = CALL(StrLenW_5c360e, (uint32_t)wide);
+    CALL(String_MbstowcsThreadSafe, (uint32_t)wide, (uint32_t)narrow, 0x100);
+    len = CALL(WideStr_Len, (uint32_t)wide);
     WIN32(GetTextExtentPoint32W, hdc, (uint32_t)wide, len, (uint32_t)extent);
 
     totalHeight += (uint32_t)extent[1];

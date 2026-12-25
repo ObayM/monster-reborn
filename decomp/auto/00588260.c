@@ -1,61 +1,57 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x588260, CDECLCALL, uint32_t, Run_GracefulCharity, (uint8_t *p))
+/* Graceful Charity: draw three cards, then discard; cards Parasite Paracide put into the hand can't be discarded */
+GAME_FN(0x588260, CDECLCALL, uint32_t, Run_GracefulCharity, (Effect *effect))
 {
-    uint32_t side = (uint32_t)(p[6] & 1u);
-    uint16_t w;
-    uint32_t low, high;
-    uint8_t *countTable;
-    uint32_t *entryTable;
+    uint32_t player = FIELD(uint8_t, effect, 6) & 1u;
+    uint16_t run;
+    uint32_t step, count;
+    uint8_t *hand_counts;
+    uint32_t *hands;
 
-    if ((p[4] & 4u) != 0)
-        return ((uint32_t)p) & 0xffff0000u;
+    if (effect->negated)
+        return (uint32_t)(uintptr_t)effect & 0xffff0000u;
 
-    w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
-    low = (uint32_t)(w & 0xffu);
-    high = (uint32_t)(w >> 8);
+    run = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+    step = (uint32_t)(run & 0xffu);
+    count = (uint32_t)(run >> 8);
 
-    countTable = &Player_HandCount;
-    entryTable = &Player_Hand;
+    hand_counts = &Player_HandCount;
+    hands = &Player_Hand;
 
-    if (low == 0x7fu) {
-        uint32_t byteOffset = side * 0xd44u;
-        int32_t firstCount = (int32_t)(uint32_t)countTable[byteOffset];
-        int32_t remaining = firstCount - (int32_t)high;
-        int32_t found = 0;
+    if (step == 0x7fu) {
+        uint32_t player_offset = player * 0xd44u;
+        int32_t hand_count = (int32_t)hand_counts[player_offset];
+        int32_t remaining = hand_count - (int32_t)count;
+        int32_t parasites = 0;
 
-        if (firstCount > 0) {
-            uint32_t *entry = entryTable + side * 0x351u;
+        if (hand_count > 0) {
+            uint32_t *card = hands + player * 0x351u;
             int32_t i = 0;
 
             do {
-                uint32_t r = CALL(Hand_IsParasite, side, (uint32_t)entry);
-                if (r != 0)
-                    found++;
-                entry++;
+                if (CALL(Hand_IsParasite, player, (uint32_t)card) != 0)
+                    parasites++;
+                card++;
                 i++;
-            } while (i < (int32_t)(uint32_t)countTable[byteOffset]);
+            } while (i < (int32_t)hand_counts[player_offset]);
         }
 
         remaining--;
-        if (found > 1)
-            remaining += 1 - found;
+        if (parasites > 1)
+            remaining += 1 - parasites;
 
-        if (remaining > 0) {
-            uint32_t r = CALL(Question_Discard, side, (uint32_t)remaining, 0u, 0u);
-            return (r & 0xffff0000u) | 0x7eu;
-        }
+        if (remaining > 0)
+            return (CALL(Question_Discard, player, (uint32_t)remaining, 0u, 0u) & 0xffff0000u) | 0x7eu;
         return 0x7eu;
     }
 
-    if (low == 0x80u) {
-        uint32_t cnt = (uint32_t)countTable[side * 0xd44u];
-        uint32_t r;
+    if (step == 0x80u) {
+        uint32_t hand_count = (uint32_t)hand_counts[player * 0xd44u];
 
-        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)((cnt << 8) | 0x80u);
-        r = CALL(Player_Draw, side, 3u);
-        return (r & 0xffff0000u) | 0x7fu;
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)((hand_count << 8) | 0x80u);
+        return (CALL(Player_Draw, player, 3u) & 0xffff0000u) | 0x7fu;
     }
 
-    return ((uint32_t)low - 0x80u) & 0xffff0000u;
+    return (step - 0x80u) & 0xffff0000u;
 }

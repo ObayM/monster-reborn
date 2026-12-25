@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* strcspn: length of the initial segment of s1 containing no characters from s2 */
-GAME_FN(0x5c9130, CDECLCALL, int32_t, strcspn_5c9130, (const uint8_t *s1, const uint8_t *s2)) {
+GAME_FN(0x5c9130, CDECLCALL, int32_t, Crt_StrSpanNotIn, (const uint8_t *s1, const uint8_t *s2)) {
     uint8_t set[32];
     int32_t n;
     uint32_t c;

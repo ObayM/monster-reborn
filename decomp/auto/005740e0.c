@@ -2,7 +2,7 @@
 
 GAME_FN(0x5740e0, CDECLCALL, uint32_t, Command_ReadyCards, (void))
 {
-    uint32_t player = PLAYER, busy = CALL(sub_481210);
+    uint32_t player = PLAYER, busy = CALL(PhaseButtons_IsCurrentBusy);
     if (busy) return busy;
     for (uint32_t side = 0; side < 2; side++)
         for (uint32_t i = 0; i < 5; i++) {

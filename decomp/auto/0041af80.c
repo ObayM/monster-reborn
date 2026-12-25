@@ -9,7 +9,7 @@ struct Forwarder {
 };
 _Static_assert(offsetof(Forwarder, target) == 0x08, "Forwarder");
 
-GAME_FN(0x41af80, THISCALL, uint32_t, Forwarder_CallVirtual,
+GAME_FN(0x41af80, THISCALL, uint32_t, TextLayoutRef_Commit,
         (Forwarder *self, uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
     uint32_t *vtbl = *(uint32_t **)self->target;
     return CALL_THIS(vtbl[9], self->target, arg1, arg2, arg3);

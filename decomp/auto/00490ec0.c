@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* moves the by-value reference in the arguments {vtable, object, next, prev} into the member, then destroys it */
-GAME_FN(0x490ec0, THISCALL, void, SharedRef_Assign_490ec0,
+GAME_FN(0x490ec0, THISCALL, void, Music_SetFactory,
         (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
     uint32_t *ref = STACK_ARGS(uint32_t, 0);
@@ -27,7 +27,7 @@ GAME_FN(0x490ec0, THISCALL, void, SharedRef_Assign_490ec0,
         next = ref[2];
     }
 
-    ref[0] = 0x5dbe40;
+    ref[0] = ADDR(SharedRef_AudioFactoryVtable);
     if (next == 0)
         return;
     if (next == (uint32_t)ref) {

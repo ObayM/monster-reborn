@@ -26,7 +26,7 @@ _Static_assert(offsetof(ManagerObj, comObject) == 0x04 &&
                offsetof(ManagerObj, field48) == 0x48 &&
                offsetof(ManagerObj, field4c) == 0x4c, "ManagerObj");
 
-GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
+GAME_FN(0x443650, THISCALL, uint32_t, NetPeer_Initialize, (ManagerObj *self)) {
     uint32_t hr;
     uint32_t com;
     uint32_t vtable;
@@ -40,7 +40,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
     void *newObj;
     uint8_t flag;
 
-    CALL(sub_443960, self);
+    CALL(NetPeer_Reset, self);
 
     WIN32(InterlockedExchange, (uint32_t)&self->counter44, 0u);
     flag = self->flag40;
@@ -58,7 +58,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
 
     com = self->comObject;
     vtable = *(uint32_t *)com;
-    hr = CALL_STD(((uint32_t *)vtable)[3], com, 0u, 0x443760u, 1u);
+    hr = CALL_STD(((uint32_t *)vtable)[3], com, 0u, AT_NetPeer_Callback, 1u);
     if ((int32_t)hr < 0) {
         return hr;
     }
@@ -66,9 +66,9 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
     newObj = (void *)CALL(Mem_Alloc, 0x2a0u);
     iVar5 = 0;
     if (newObj != NULL) {
-        uVar1 = GAME_VAR(uint32_t, 0x5f3484);
-        uVar4 = CALL(sub_494020, 0x5ebaa0u);
-        iVar5 = CALL(sub_401000, newObj, uVar1, uVar4, 0x5ebaa0u);
+        uVar1 = WinApp_Instance;
+        uVar4 = CALL(WinApp_GetCurrentWindow, 0x5ebaa0u);
+        iVar5 = CALL(Session_Construct, newObj, uVar1, uVar4, 0x5ebaa0u);
     }
 
     sub = (uint32_t)&self->vptr08;
@@ -83,7 +83,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
 
     com2 = self->comObject;
     mgr = self->obj0c;
-    CALL(SetPtr_401220, (void *)mgr, com2);
+    CALL(Session_SetPeer, (void *)mgr, com2);
 
     mgr2 = self->obj0c;
     *(uint32_t *)(mgr2 + 0x40) = 2;

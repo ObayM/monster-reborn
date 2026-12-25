@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Blends a 16-bit value through lookup tables, skipping when the key matches self+4. */
-GAME_FN(0x51e2a0, THISCALL, uint32_t, sub_51e2a0, (uint8_t *self, uint16_t *param_2, uint32_t *param_3)) {
+GAME_FN(0x51e2a0, THISCALL, uint32_t, Tinted555_AddKeyed, (uint8_t *self, uint16_t *param_2, uint32_t *param_3)) {
     uint16_t cmpVal = *(const uint16_t *)param_3;
     if (cmpVal == *(const uint16_t *)(self + 4)) {
         return (uint32_t)(uintptr_t)param_3;
@@ -9,7 +9,7 @@ GAME_FN(0x51e2a0, THISCALL, uint32_t, sub_51e2a0, (uint8_t *self, uint16_t *para
 
     uint32_t uVar3 = *param_3;
     uint32_t base = (uint32_t)(*self) << 8;
-    const uint8_t *tbl8 = (const uint8_t *)0xa2ee04;
+    const uint8_t *tbl8 = (const uint8_t *)ADDR(Pixel_MulTable);
 
     uint32_t b1 = tbl8[base + ((uVar3 >> 7) & 0xf8u)] & 0xf8u;
     uint32_t b2 = tbl8[base + ((uVar3 >> 2) & 0xf8u)] & 0xf8u;

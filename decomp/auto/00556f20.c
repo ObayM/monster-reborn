@@ -7,7 +7,7 @@ static int32_t sar16_556f20(uint32_t v) {
 }
 
 /* Renders rows of strips, applying a table-scaled horizontal offset to each row. */
-GAME_FN(0x556f20, CDECLCALL, uint32_t, sub_556f20,
+GAME_FN(0x556f20, CDECLCALL, uint32_t, Wipe_SwayRows1,
         (void *arg1, void *arg2, uint32_t arg3, uint32_t arg4,
          int32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8))
 {
@@ -49,7 +49,7 @@ GAME_FN(0x556f20, CDECLCALL, uint32_t, sub_556f20,
     if ((flags & 1u) == 0) {
         GAME_VAR(uint8_t, 0xa52ecd) = (uint8_t)(flags | 1u);
         CALL(Cosines_Init, (void *)(uintptr_t)0xa52ecc);
-        CALL(sub_5c387c, AT_Nothing_5571e0);
+        CALL(Exit_Register, AT_Cosines_Destruct2);
     }
 
     height = FIELD(int32_t, frame, 4);

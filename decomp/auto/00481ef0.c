@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears a container: closes registry keys in the element array, destroys elements, frees the array, releases the refcounted string */
-GAME_FN(0x481ef0, THISCALL, void, RegKeyList_Clear, (uint8_t *self)) {
+GAME_FN(0x481ef0, THISCALL, void, Registry_Close, (uint8_t *self)) {
     uint8_t *edi, *ebx, *ebp;
     edi = FIELD(uint8_t *, self, 0x14);
     if (edi != FIELD(uint8_t *, self, 0x18)) {

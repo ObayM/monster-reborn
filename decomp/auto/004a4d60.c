@@ -14,16 +14,16 @@ _Static_assert(offsetof(Obj4a4d60, f04) == 4 &&
                offsetof(Obj4a4d60, f18) == 0x18, "Obj4a4d60");
 
 /* obtains data through a helper stream and returns a status code */
-GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60,
+GAME_FN(0x4a4d60, THISCALL, uint32_t, Dib_Load,
         (Obj4a4d60 *self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     /* a0..a3 are a string object passed by value, destroyed here */
     uint32_t stream[12];
     uint32_t data, size;
 
-    CALL(sub_540e20, stream);
-    CALL(sub_543170, stream, STACK_ARGS(uint32_t, 0));
+    CALL(GameFile_Construct, stream);
+    CALL(GameFile_LoadInSearchPaths, stream, STACK_ARGS(uint32_t, 0));
 
-    uint32_t g = GAME_VAR(uint32_t, 0x5f6e00);
+    uint32_t g = Surface_DecoderFactory;
     uint32_t dev = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, g, 0), 0), g);
     int owned = dev != 0;
     uint32_t code = 0;
@@ -32,7 +32,7 @@ GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60,
         code = 1;
     } else if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 4), dev, &data, &size) != 0) {
         code = 2;
-    } else if (CALL(Surface_CreateDIB, self, data, size, a4) != 0) {
+    } else if (CALL(Dib_Create, self, data, size, a4) != 0) {
         code = 3;
     }
     if (code == 0 &&
@@ -42,7 +42,7 @@ GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60,
         if (owned) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0x18), dev, 1);
         }
-        CALL(sub_540e80, stream);
+        CALL(GameFile_Destruct, stream);
         if (a1 != 0) {
             uint8_t *rc = (uint8_t *)(a1 - 1);
             uint8_t n = *rc;
@@ -58,7 +58,7 @@ GAME_FN(0x4a4d60, THISCALL, uint32_t, sub_4a4d60,
     if (owned) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dev, 0), 0x18), dev, 1);
     }
-    CALL(sub_540e80, stream);
-    CALL(RefString_Release, STACK_ARGS(uint32_t, 0), 1);
+    CALL(GameFile_Destruct, stream);
+    CALL(String_Tidy, STACK_ARGS(uint32_t, 0), 1);
     return code;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* parses a hex string (digits, a-f, A-F) into an integer; non-hex chars are treated with the same -48 offset as digits */
-GAME_FN(0x5c9aed, CDECLCALL, int32_t, HexStrToInt_5c9aed, (const char *s)) {
+GAME_FN(0x5c9aed, CDECLCALL, int32_t, String_HexToInt, (const char *s)) {
     uint32_t acc = 0;
     for (;;) {
         int8_t c = (int8_t)*s;

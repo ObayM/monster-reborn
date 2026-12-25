@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<8-byte element>::insert(pos, n, const value&) -- fill insert */
-GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, uint32_t n, char *val)) {
+GAME_FN(0x55d580, THISCALL, void, Vector_InsertOwnedPtr, (uint32_t *self, char *pos, uint32_t n, char *val)) {
     char *end = (char *)self[2];
     if ((uint32_t)(((int32_t)self[3] - (int32_t)end) >> 3) >= n) {
         if ((uint32_t)(((int32_t)end - (int32_t)pos) >> 3) >= n) {
@@ -9,7 +9,7 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, u
                 char *dst = end;
                 char *src;
                 for (src = end - n * 8; src != end; src += 8) {
-                    CALL(sub_479430, dst, src);
+                    CALL(AutoPtr_MoveConstruct, dst, src);
                     dst += 8;
                 }
                 char *e = (char *)self[2];
@@ -47,14 +47,14 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, u
             char *dst = pos + n * 8;
             char *src;
             for (src = pos; src != end; src += 8) {
-                CALL(sub_479430, dst, src);
+                CALL(AutoPtr_MoveConstruct, dst, src);
                 dst += 8;
             }
         }
         char *e = (char *)self[2];
         uint32_t cnt = n - (((int32_t)e - (int32_t)pos) >> 3);
         while (cnt != 0) {
-            CALL(sub_479430, e, val);
+            CALL(AutoPtr_MoveConstruct, e, val);
             e += 8;
             cnt--;
         }
@@ -81,14 +81,14 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, u
     char *d = buf;
     char *s;
     for (s = (char *)self[1]; s != pos; s += 8) {
-        CALL(sub_479430, d, s);
+        CALL(AutoPtr_MoveConstruct, d, s);
         d += 8;
     }
     char *f = d;
     if (n != 0) {
         uint32_t c = n;
         do {
-            CALL(sub_479430, f, val);
+            CALL(AutoPtr_MoveConstruct, f, val);
             f += 8;
             c--;
         } while (c != 0);
@@ -96,12 +96,12 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill, (uint32_t *self, char *pos, u
     char *g = d + n * 8;
     char *e2 = (char *)self[2];
     for (s = pos; s != e2; s += 8) {
-        CALL(sub_479430, g, s);
+        CALL(AutoPtr_MoveConstruct, g, s);
         g += 8;
     }
     char *oe = (char *)self[2];
     for (s = (char *)self[1]; s != oe; s += 8) {
-        CALL(sub_55d560, s);
+        CALL(OwnedPtr_Destruct, s);
     }
     CALL(Mem_Free, self[1]);
     self[3] = (uint32_t)(buf + total * 8);

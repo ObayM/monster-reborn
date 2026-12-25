@@ -19,13 +19,13 @@ static void Draw_489d50(uint8_t *self, uint32_t obj, uint32_t *slot, int32_t v, 
 
 static void First_489d50(uint8_t *self, uint32_t obj, int32_t v, uint32_t image) {
     uint32_t vt = FIELD(uint32_t, obj, 0);
-    uint32_t r = CALL(sub_417f40, self + 0xb0, image);
+    uint32_t r = CALL(ImageList_Get, self + 0xb0, image);
     CALL_THIS(FIELD(uint32_t, vt, 0xc), obj, r, v / 1000, v % 1000, 0, 0, 0);
 }
 
 /* message handler: updates several UI entries through virtual calls */
-GAME_FN(0x489d50, THISCALL, void, sub_489d50, (uint8_t *self, uint32_t obj, int32_t count, uint32_t msg)) {
-    uint32_t g = GAME_VAR(uint32_t, 0x5f33e0);
+GAME_FN(0x489d50, THISCALL, void, TitleScreen_DrawOptions, (uint8_t *self, uint32_t obj, int32_t count, uint32_t msg)) {
+    uint32_t g = Mouse_Object;
     uint32_t size[2];
     uint32_t slot;
 
@@ -42,7 +42,7 @@ GAME_FN(0x489d50, THISCALL, void, sub_489d50, (uint8_t *self, uint32_t obj, int3
 
     First_489d50(self, obj, FIELD(int32_t, FIELD(uint32_t, self, 0xb8), 4), 0);
 
-    int32_t mode = GAME_VAR(int32_t, 0x5eb610);
+    int32_t mode = GAME_VAR(int32_t, ADDR(Config_DisplayMode));
     if (mode == 0) {
         First_489d50(self, obj, FIELD(int32_t, FIELD(uint32_t, self, 0xb8), 0xc), 1);
     } else if (mode == 0x10 || mode == 0x18 || mode == 0x20) {
@@ -56,7 +56,7 @@ GAME_FN(0x489d50, THISCALL, void, sub_489d50, (uint8_t *self, uint32_t obj, int3
     slot = (GAME_VAR(uint8_t, 0xa54db4) == 0) + 6;
     Draw_489d50(self, obj, &slot, FIELD(int32_t, FIELD(uint32_t, self, 0xb8), 4 + slot * 8), 0x4c);
 
-    if (GAME_VAR(uint8_t, 0xa54dae) != 0) {
+    if (Save_UseForbiddenList != 0) {
         slot = 8;
         Draw_489d50(self, obj, &slot, FIELD(int32_t, FIELD(uint32_t, self, 0xb8), 0x44), 0x4c);
     }

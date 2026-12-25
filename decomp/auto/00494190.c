@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
 /* passes a callback address to FUN_005c387c (likely an atexit/registration helper) */
-GAME_FN(0x494190, CDECLCALL, uint32_t, sub_494190, (void)) {
-    return CALL(sub_5c387c, (uint32_t)0x4941a0);
+GAME_FN(0x494190, CDECLCALL, uint32_t, ThreadTable_RegisterEntriesExit, (void)) {
+    return CALL(Exit_Register, (uint32_t)AT_ThreadTable_DestructEntries);
 }

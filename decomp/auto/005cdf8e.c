@@ -2,12 +2,12 @@
 
 /* CRT _free_osfhnd: clear the OS handle for a lowio fd, resetting std handle if needed */
 GAME_FN(0x5cdf8e, CDECLCALL, int32_t, CRT_FreeOsfhnd, (uint32_t fh)) {
-    if (fh < GAME_VAR(uint32_t, 0xa586c0)) {
+    if (fh < Lowio_HandleCount) {
         uint32_t idx = (uint32_t)((int32_t)fh >> 5);
         uint32_t off = (fh & 0x1f) * 0x24;
-        uint32_t base = GAME_VAR(uint32_t, 0xa585c0 + idx * 4);
+        uint32_t base = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + idx * 4);
         if ((FIELD(uint8_t, base + off, 4) & 1) && FIELD(int32_t, base + off, 0) != -1) {
-            if (GAME_VAR(int32_t, 0x5f0ee4) == 1) {
+            if (GAME_VAR(int32_t, ADDR(Crt_AppType)) == 1) {
                 uint32_t h;
                 int doit = 1;
                 if (fh == 0) h = 0xfffffff6;
@@ -16,12 +16,12 @@ GAME_FN(0x5cdf8e, CDECLCALL, int32_t, CRT_FreeOsfhnd, (uint32_t fh)) {
                 else doit = 0;
                 if (doit) WIN32(SetStdHandle, h, 0);
             }
-            base = GAME_VAR(uint32_t, 0xa585c0 + idx * 4);
+            base = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + idx * 4);
             FIELD(uint32_t, base + off, 0) = 0xffffffff;
             return 0;
         }
     }
-    *(uint32_t *)CALL(sub_5c8513) = 9;
-    *(uint32_t *)CALL(sub_5c851c) = 0;
+    *(uint32_t *)CALL(Crt_GetErrnoPtr) = 9;
+    *(uint32_t *)CALL(Crt_GetDosErrnoPtr) = 0;
     return -1;
 }

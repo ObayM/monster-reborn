@@ -8,7 +8,7 @@ static int32_t Sar32(int32_t v, unsigned n)
     return (int32_t)((uint32_t)v >> n);
 }
 
-GAME_FN(0x4505d0, THISCALL, uint32_t, sub_4505d0, (uint8_t *self, uint32_t arg1))
+GAME_FN(0x4505d0, THISCALL, uint32_t, ActivateEffect_Draw, (uint8_t *self, uint32_t arg1))
 {
     int32_t local_18, local_1c;
     int32_t flag;
@@ -36,7 +36,7 @@ GAME_FN(0x4505d0, THISCALL, uint32_t, sub_4505d0, (uint8_t *self, uint32_t arg1)
     CALL_THIS(fn, self + 0x20, idx, 0xffffffffu);
     *(uint32_t *)(*(uint32_t *)(self + 0x48) + idx * 4) = 0;
     a2 = *(uint32_t *)(*(uint32_t *)(self + 0x80) + idx * 8 + 4);
-    CALL(sub_422c00, arg1, a2,
+    CALL(Sprite_DrawBlendedRotated, arg1, a2,
                *(int32_t *)(self + 0x14), *(int32_t *)(self + 0x18),
                *(int32_t *)(self + 0x10) / 2, ebx, ebx, flag);
 
@@ -57,7 +57,7 @@ GAME_FN(0x4505d0, THISCALL, uint32_t, sub_4505d0, (uint8_t *self, uint32_t arg1)
     CALL_THIS(fn, self + 0x20, idx, 0xffffffffu);
     *(uint32_t *)(*(uint32_t *)(self + 0x48) + idx * 4) = 0;
     a2 = *(uint32_t *)(*(uint32_t *)(self + 0x80) + idx * 8 + 4);
-    return CALL(sub_422c00, arg1, a2,
+    return CALL(Sprite_DrawBlendedRotated, arg1, a2,
                       *(int32_t *)(self + 0x14), *(int32_t *)(self + 0x18),
                       *(int32_t *)(self + 0x10), ebx, ebx, flag);
 }

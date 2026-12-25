@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* drains a block list, destroying embedded link nodes and releasing each block */
-GAME_FN(0x55c660, THISCALL, void, sub_55c660, (uint8_t *self))
+GAME_FN(0x55c660, THISCALL, void, SceneStack_ClearHistory, (uint8_t *self))
 {
     while (FIELD(uint32_t, self, 0x2c) != 0) {
         uint8_t *cur = (uint8_t *)FIELD(uint32_t, self, 0x0c);
@@ -30,7 +30,7 @@ GAME_FN(0x55c660, THISCALL, void, sub_55c660, (uint8_t *self))
         }
 
         FIELD(uint32_t, cur, 0x04) = 0;
-        FIELD(uint32_t, cur, 0x00) = 0x5da448;
+        FIELD(uint32_t, cur, 0x00) = ADDR(SharedRef_BaseVtable);
 
         uint32_t count = FIELD(uint32_t, self, 0x2c) - 1;
         FIELD(uint32_t, self, 0x2c) = count;

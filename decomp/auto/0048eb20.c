@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Builds a temporary shared reference around a newly created object, passes it to this->vtable[2], then releases it. */
-GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach, (uint32_t self, uint32_t arg)) {
+GAME_FN(0x48eb20, THISCALL, uint32_t, AudioReaderFactory_LoadPlugin, (uint32_t self, uint32_t arg)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t alloc;
     uint32_t obj;
@@ -14,19 +14,19 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach, (uint32_t self, ui
     uint32_t o;
     uint32_t ovt;
 
-    CALL(CriticalSection_Enter, (uint8_t *)0x5f3418);
+    CALL(Lockable_Enter, (uint8_t *)0x5f3418);
 
     alloc = CALL(Mem_Alloc, 0x18u);
     FIELD(uint32_t, frame, 0x8) = alloc;
     if (alloc != 0) {
-        obj = CALL(Create_48e700, (void *)(uintptr_t)alloc, arg);
+        obj = CALL(Module_Construct, (void *)(uintptr_t)alloc, arg);
     } else {
         obj = 0;
     }
     FIELD(uint32_t, frame, 0x10) = obj;
 
     ref_addr = (uint32_t)(uintptr_t)(frame + 0xc);
-    FIELD(uint32_t, frame, 0xc) = 0x5dbdf8u;
+    FIELD(uint32_t, frame, 0xc) = ADDR(SharedRef_ModuleVtable);
     FIELD(uint32_t, frame, 0x18) = ref_addr;
     FIELD(uint32_t, frame, 0x14) = ref_addr;
 
@@ -34,7 +34,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach, (uint32_t self, ui
     CALL_THIS(((uint32_t *)(uintptr_t)vtable)[2], (void *)(uintptr_t)self,
               (void *)(uintptr_t)ref_addr);
 
-    FIELD(uint32_t, frame, 0xc) = 0x5dbdf8u;
+    FIELD(uint32_t, frame, 0xc) = ADDR(SharedRef_ModuleVtable);
 
     next = FIELD(uint32_t, frame, 0x14);
     if (next != 0) {
@@ -56,7 +56,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach, (uint32_t self, ui
     }
 
     FIELD(uint32_t, frame, 0x10) = 0;
-    FIELD(uint32_t, frame, 0xc) = 0x5da448u;
+    FIELD(uint32_t, frame, 0xc) = ADDR(SharedRef_BaseVtable);
 
-    return CALL(CriticalSection_Leave, 0x5f3418u);
+    return CALL(Lockable_Leave, 0x5f3418u);
 }

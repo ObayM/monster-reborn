@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-cell tick: advances a 2-state machine on the cell at (row,col), spawning an entry once */
-GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
+GAME_FN(0x40b270, CDECLCALL, void, Command_AddCardCounter, (void)) {
     uint32_t v = Event_Current;
     uint32_t row = (v & 0xffff) >> 15;   /* 0 or 1 */
     uint32_t col = (v >> 16) & 0xffff;
@@ -15,7 +15,7 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
 
     uint32_t state = Command_State;
     if ((state & 0x7f) == 0) {
-        uint32_t entry = CALL(Slot_GetEntry, row, col, 0);
+        uint32_t entry = CALL(CardViews_Get, row, col, 0);
         if (entry != 0) {
             uint32_t w = *(uint16_t *)((uint8_t *)ADDR(Place_Flags) + idx);
             uint32_t n = ((w >> 2) & 0xf) + cnt;
@@ -31,7 +31,7 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
         e ^= ecx;
         Command_State = e;
     } else if ((state & 0x7f) == 1) {
-        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
         if ((r & 0xff) != 0) return;
         Command_State = Command_State & 0xffffbfff;
     }

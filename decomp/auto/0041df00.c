@@ -28,7 +28,7 @@ static void SaveRef_41df00(RefNode_41df00 *dst, RefNode_41df00 *src)
 }
 
 /* rebinds two token-selected shared references and releases the temporary reference */
-GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
+GAME_FN(0x41df00, THISCALL, uint32_t, CardViews_Transfer,
         (uint8_t *self, uint16_t *param_2, uint16_t *param_3))
 {
     RefNode_41df00 local;
@@ -41,7 +41,7 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
     uint32_t u7;
 
     local.obj = NULL;
-    local.vtbl = (void **)0x5da440;
+    local.vtbl = (void **)ADDR(SharedRef_CardViewVtable);
     local.prev = NULL;
     local.next = NULL;
 
@@ -73,7 +73,7 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
         {
             RefNode_41df00 *end =
                 *(RefNode_41df00 **)(self + side * 0x460u + 8u);
-            CALL(Array_DestroyRange, (uint8_t *)(end - 1), (uint8_t *)end);
+            CALL(Vector_DestroyRefs, (uint8_t *)(end - 1), (uint8_t *)end);
         }
         {
             RefNode_41df00 *end =
@@ -81,8 +81,8 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
             *(RefNode_41df00 **)(self + side * 0x460u + 8u) = end - 1;
         }
         tok = (uint32_t)*param_2;
-        CALL(Vec8_RemoveAt, tok & 1u, (tok >> 6) & 0xffu);
-        CALL(sub_41e360, self);
+        CALL(Hand_RemoveCardPos, tok & 1u, (tok >> 6) & 0xffu);
+        CALL(CardViews_RenumberHands, self);
     } else if (kind < 0x0a && (tok & 0x3fc0u) >= 0x400u) {
         side = tok & 1u;
         slot = (RefNode_41df00 *)(self +
@@ -121,7 +121,7 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
     tok = (uint32_t)*param_3;
     kind = tok & 0x3e;
     if (kind == 0x16) {
-        temp.vtbl = (void **)0x5da440;
+        temp.vtbl = (void **)ADDR(SharedRef_CardViewVtable);
         if (local.next != NULL) {
             temp.next = &local;
             temp.prev = local.prev;
@@ -134,12 +134,12 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
         temp.obj = local.obj;
 
         side = (uint32_t)(*(uint8_t *)param_3) & 1u;
-        CALL(sub_41e990, self + side * 0x460u,
+        CALL(Vector_PushCardView, self + side * 0x460u,
                   temp.vtbl, temp.obj, temp.next, temp.prev);
 
         side = (uint32_t)(*(uint8_t *)param_3) & 1u;
-        CALL(Vec8_PushSlot, side);
-        CALL(sub_41e360, self);
+        CALL(Hand_AddCardPos, side);
+        CALL(CardViews_RenumberHands, self);
     } else {
         if (kind < 0x0a && (tok & 0x3fc0u) >= 0x400u) {
             side = tok & 1u;
@@ -170,10 +170,10 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
 
     {
         void *obj = local.obj;
-        CALL(sub_4189d0, obj, param_3);
-        CALL(sub_418a80, obj);
+        CALL(CardView_MoveTo, obj, param_3);
+        CALL(CardView_SnapToSpot, obj);
     }
 
-    local.vtbl = (void **)0x5da440;
+    local.vtbl = (void **)ADDR(SharedRef_CardViewVtable);
     return CALL(SharedRef_Release, &local);
 }

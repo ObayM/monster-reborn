@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* draws a multi-line ANSI string from param_5->str with TextOutW, advancing y by this->lineHeight per line */
-GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, int32_t x, int32_t y, uint32_t arg)) {
+/* Draws each line of the text, one line height apart. */
+GAME_FN(0x545570, THISCALL, void, Font_DrawLines, (uint32_t self, uint32_t hdc, int32_t x, int32_t y, uint32_t arg)) {
     char buf[256];
     uint16_t wbuf[256];
     const char *src;
@@ -23,8 +23,8 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, 
         *dst = c;
         if (c == '\n') {
             *dst = 0;
-            CALL(sub_5c4cde, wbuf, buf, 0x100);
-            len = (int32_t)CALL(StrLenW_5c360e, wbuf);
+            CALL(String_MbstowcsThreadSafe, wbuf, buf, 0x100);
+            len = (int32_t)CALL(WideStr_Len, wbuf);
             WIN32(TextOutW, hdc, x, y, wbuf, len);
             y += FIELD(int32_t, self, 0x38);
             dst = buf;
@@ -34,7 +34,7 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, 
             dst++;
         }
     }
-    CALL(sub_5c4cde, wbuf, buf, 0x100);
-    len = (int32_t)CALL(StrLenW_5c360e, wbuf);
+    CALL(String_MbstowcsThreadSafe, wbuf, buf, 0x100);
+    len = (int32_t)CALL(WideStr_Len, wbuf);
     WIN32(TextOutW, hdc, x, y, wbuf, len);
 }

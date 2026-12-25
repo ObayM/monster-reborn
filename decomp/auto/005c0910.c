@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* Checks all active entries of a global list against a key via callback 0x5c0a90 */
-GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey, (int32_t *arg)) {
-    uint32_t count = CALL(GetGlobal_a53880);
+/* Checks all active entries of a global list against a key via callback Sfx_StartFade */
+GAME_FN(0x5c0910, CDECLCALL, uint32_t, Sfx_FadeOutEffectGroup, (int32_t *arg)) {
+    uint32_t count = CALL(Sfx_GetCount);
     if ((int32_t)count <= 0) {
         return (count & 0xffffff00u) | 1u;
     }
@@ -10,7 +10,7 @@ GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey, (int32_t *arg)) 
     uint32_t idx = 0;
     uint32_t off = 0;
     do {
-        uint32_t elem = GAME_VAR(uint32_t, 0xa5388c) + off;
+        uint32_t elem = Sfx_Entries + off;
         uint32_t obj = *(uint32_t *)(elem + 4);
         uint32_t *vtable = *(uint32_t **)obj;
 
@@ -18,7 +18,7 @@ GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey, (int32_t *arg)) 
         if ((vret & 0xffu) != 0 && *(uint32_t *)(elem + 8) == 1) {
             int32_t local;
             local = (int32_t)elem;
-            uint32_t r = CALL(sub_5c0a90, &local, arg);
+            uint32_t r = CALL(Sfx_StartFade, &local, arg);
             if ((r & 0xffu) == 0) {
                 return r & 0xffffff00u;
             }
@@ -26,7 +26,7 @@ GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey, (int32_t *arg)) 
 
         idx++;
         off += 0x18;
-        count = CALL(GetGlobal_a53880);
+        count = CALL(Sfx_GetCount);
     } while ((int32_t)idx < (int32_t)count);
 
     return (count & 0xffffff00u) | 1u;

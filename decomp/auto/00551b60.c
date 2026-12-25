@@ -25,8 +25,8 @@ static void SliceCall_551b60(uint32_t mode, uint32_t a1, uint32_t a2obj,
     }
 }
 
-/* renders through arg1's virtual methods, using a six-slice path when arg5 is below 256 */
-GAME_FN(0x551b60, CDECLCALL, uint32_t, sub_551b60,
+/* Uncovers downward with six shifted lines at the edge. */
+GAME_FN(0x551b60, CDECLCALL, uint32_t, Wipe_TornEdge,
         (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8))
 {

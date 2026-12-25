@@ -4,7 +4,7 @@
 #define VTS(o, off) U32(U32(o) + (off))
 
 /* draws the 3 pieces of a bordered panel/window frame onto surface p, then an extra strip if self+0x14 is set */
-GAME_FN(0x41bb40, THISCALL, uint32_t, sub_41bb40, (uint32_t self, uint32_t p)) {
+GAME_FN(0x41bb40, THISCALL, uint32_t, CardInfo_Draw, (uint32_t self, uint32_t p)) {
     uint32_t s[8];
     uint32_t tmp;
     uint32_t ret;

@@ -13,7 +13,7 @@ static void ReleaseRef_482650(uint32_t p) {
 }
 
 /* writes a binary registry value under a key opened/created from a by-value string object */
-GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary,
+GAME_FN(0x482650, THISCALL, uint32_t, Registry_SetBinary,
         (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
          uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10))
 {
@@ -24,8 +24,8 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary,
     uint32_t status;
 
     out = (uint32_t)temp;
-    (void)CALL(Str_CopyCtor, temp, str);
-    (void)CALL(sub_482440, self, temp[0], temp[1], temp[2], temp[3], &out);
+    (void)CALL(String_CopyConstruct, temp, str);
+    (void)CALL(Registry_OpenKey, self, temp[0], temp[1], temp[2], temp[3], &out);
 
     uint32_t name_arg = a6;
     name = (name_arg != 0) ? name_arg : ADDR(String_Empty);

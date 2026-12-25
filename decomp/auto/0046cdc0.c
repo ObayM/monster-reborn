@@ -9,7 +9,7 @@ static int32_t SubAndSar4_46cdc0(uint32_t end, uint32_t start) {
 }
 
 /* updates selection state from the object list and notifies the associated subsystem when needed */
-GAME_FN(0x46cdc0, THISCALL, void, sub_46cdc0, (uint8_t *self, uint32_t flag)) {
+GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (uint8_t *self, uint32_t flag)) {
     uint8_t *obj = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x228);
 
     if (FIELD(uint32_t, obj, 0x54) == 0) {
@@ -61,10 +61,10 @@ GAME_FN(0x46cdc0, THISCALL, void, sub_46cdc0, (uint8_t *self, uint32_t flag)) {
         }
     }
 
-    uint8_t *global = (uint8_t *)(uint32_t)GAME_VAR(uint32_t, 0x5f3398);
+    uint8_t *global = (uint8_t *)(uint32_t)DeckTable_PointedTile;
     if (global != 0) {
         if (FIELD(uint32_t, global, 0x18) == 3) {
-            CALL(sub_46ccb0, self);
+            CALL(TrunkPanel_UpdatePointedCard, self);
         }
         return;
     }
@@ -73,5 +73,5 @@ GAME_FN(0x46cdc0, THISCALL, void, sub_46cdc0, (uint8_t *self, uint32_t flag)) {
     if (FIELD(uint32_t, obj, 0x1a0) == 0xffffffffu) {
         return;
     }
-    CALL(sub_46ccb0, self);
+    CALL(TrunkPanel_UpdatePointedCard, self);
 }

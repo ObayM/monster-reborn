@@ -14,7 +14,7 @@ GAME_FN(0x5a5a40, THISCALL, uint32_t, MainPhase_Run, (void *self)) {
         uint32_t entry;
         uint16_t sel;
         bit = (uint32_t)GAME_VAR(uint16_t, ADDR(Duel_Phase)) & 1u;
-        entry = bit ? GAME_VAR(uint32_t, 0xa57174) : Player_State;
+        entry = bit ? Player1_State : Player_State;
         if (entry & 0x800000u) return 1;
         sel = GAME_VAR(uint16_t, ADDR(Duel_Phase));
         CALL(Event_Post, ((uint32_t)(sel & 1u) << 15) | 0x52u, 0u, 0u, 0u);

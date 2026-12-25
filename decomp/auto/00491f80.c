@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* scales a 64-bit reading from a virtual method by object state and rounds up to a 16-bit unit */
-GAME_FN(0x491f80, THISCALL, uint32_t, CalcScaledValue_491f80, (uint8_t *self)) {
+/* The whole length in bytes. */
+GAME_FN(0x491f80, THISCALL, uint32_t, DShowReader_GetSize, (uint8_t *self)) {
     uint32_t obj = *(uint32_t *)(self - 0x20);
     uint32_t fn;
     int32_t hr;

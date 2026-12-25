@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x510bf0, THISCALL, void, sub_510bf0, (uint32_t *self, uint32_t *other)) {
+GAME_FN(0x510bf0, THISCALL, void, Pixel32_SubSat, (uint32_t *self, uint32_t *other)) {
     uint32_t a = *self;
     uint32_t b = *other;
     uint32_t n = ~a;

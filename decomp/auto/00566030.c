@@ -15,7 +15,7 @@ GAME_FN(0x566030, THISCALL, uint32_t, TimerSet_Next, (uint32_t *self)) {
         while (FIELD(uint32_t, esi, 0) != nil) {
             esi = FIELD(uint32_t, esi, 0);
         }
-        CALL_THIS(AT_sub_5c1ec9, &g2);
+        CALL_THIS(AT_CritSec_Leave, &g2);
         *self = esi;
     } else {
         p = FIELD(uint32_t, node, 4);
@@ -27,5 +27,5 @@ GAME_FN(0x566030, THISCALL, uint32_t, TimerSet_Next, (uint32_t *self)) {
             *self = p;
         }
     }
-    return CALL_THIS(AT_sub_5c1ec9, &g1);
+    return CALL_THIS(AT_CritSec_Leave, &g1);
 }

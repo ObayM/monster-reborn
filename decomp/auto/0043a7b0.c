@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down an object's sub-objects and releases its shared-ref slots */
-GAME_FN(0x43a7b0, THISCALL, void, sub_43a7b0, (uint8_t *self)) {
+GAME_FN(0x43a7b0, THISCALL, void, ScrollBar_Destruct, (uint8_t *self)) {
     uint32_t p;
     uint8_t *s;
     uint8_t *q;
@@ -21,21 +21,21 @@ GAME_FN(0x43a7b0, THISCALL, void, sub_43a7b0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xec) = 0;
 
     s = self + 0x64;
-    FIELD(uint32_t, s, 0x00) = 0x5da4b0;
+    FIELD(uint32_t, s, 0x00) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), s, 0x7fffffff);
 
     {
         uint8_t *v = s + 0x5c;
         uint32_t last = FIELD(uint32_t, s, 0x64);
         uint32_t first = FIELD(uint32_t, s, 0x60);
-        CALL(Vec_Erase, v, first, last);
+        CALL(OwnVec_Erase, v, first, last);
         CALL(OwnVec_Clear, v);
     }
-    CALL(sub_549630, s);
+    CALL(AssetList_Destruct, s);
 
-    FIELD(uint32_t, self, 0x00) = 0x5daa98;
+    FIELD(uint32_t, self, 0x00) = ADDR(Control_Vtable);
     q = self + 4;
-    FIELD(uint32_t, q, 0x00) = 0x5daa58;
+    FIELD(uint32_t, q, 0x00) = ADDR(SharedRef_MouseVtable);
     eax = FIELD(uint32_t, q, 0x08);
     if (eax != 0) {
         if ((uint8_t *)eax == q) {
@@ -56,5 +56,5 @@ GAME_FN(0x43a7b0, THISCALL, void, sub_43a7b0, (uint8_t *self)) {
         FIELD(uint32_t, q, 0x08) = 0;
     }
     FIELD(uint32_t, q, 0x04) = 0;
-    FIELD(uint32_t, q, 0x00) = 0x5da448;
+    FIELD(uint32_t, q, 0x00) = ADDR(SharedRef_BaseVtable);
 }

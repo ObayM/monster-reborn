@@ -11,7 +11,7 @@ _Static_assert(sizeof(Buf_466290) == 12 && offsetof(Buf_466290, ptr) == 4 && off
 #define P466290(x) ((uint8_t *)(uintptr_t)(x))
 
 /* lays out the items of one group on a grid and sets their start/target positions */
-GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint32_t p3, uint32_t p4)) {
+GAME_FN(0x466290, THISCALL, void, DeckTable_ArrangeRow, (uint32_t self, int32_t idx, uint32_t p3, uint32_t p4)) {
     uint8_t *base = P466290(self);
     uint8_t *v48 = base + (idx + 2) * 16;
     int32_t vb = FIELD(int32_t, v48, 4);
@@ -28,7 +28,7 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
         arg = 0;
     else
         arg = FIELD(uint32_t, P466290(it), 0x14);
-    uint32_t obj = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
+    uint32_t obj = CALL(ImageList_Get, CardArt_MiniList, arg);
     uint32_t fn = FIELD(uint32_t, P466290(FIELD(uint32_t, P466290(obj), 0)), 0x38);
     CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&local_50, (uint32_t)(uintptr_t)&local_54);
 
@@ -37,7 +37,7 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
     switch (idx) {
     case 0:
         y1 = GAME_VAR(int32_t, 0x5db664);
-        x1 = GAME_VAR(int32_t, 0x5db660);
+        x1 = GAME_VAR(int32_t, ADDR(DeckTable_RowRects));
         x2 = GAME_VAR(int32_t, 0x5db668);
         y2 = GAME_VAR(int32_t, 0x5db66c);
         rows = 4; dv = 10; thresh = 0x28;
@@ -113,7 +113,7 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
         FIELD(int32_t, base, 0x1b4) = span / step + 1;
 
     Buf_466290 buf34;
-    buf34.vtbl = 0x5db83c;
+    buf34.vtbl = ADDR(AutoArray_BaseVtable);
     buf34.ptr = 0;
     buf34.owns = 0;
 
@@ -123,12 +123,12 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
             n = (FIELD(int32_t, v48, 8) - FIELD(int32_t, v48, 4)) >> 4;
         uint32_t mem = CALL(Mem_Alloc, (uint32_t)(n * 8));
         Buf_466290 buf28;
-        buf28.vtbl = 0x5db83c;
+        buf28.vtbl = ADDR(AutoArray_BaseVtable);
         buf28.ptr = mem;
         buf28.owns = 1;
-        CALL(OwnPtr_MoveAssign, (uint32_t)(uintptr_t)&buf34, (uint32_t)(uintptr_t)&buf28);
-        buf28.vtbl = 0x5db83c;
-        CALL(Resource_Release, (uint32_t)(uintptr_t)&buf28);
+        CALL(OwnedArray_MoveFrom, (uint32_t)(uintptr_t)&buf34, (uint32_t)(uintptr_t)&buf28);
+        buf28.vtbl = ADDR(AutoArray_BaseVtable);
+        CALL(AutoArray_Free, (uint32_t)(uintptr_t)&buf28);
 
         int32_t sx = 0, sy = 0;
         for (int32_t i = 0; i < n; i++) {
@@ -227,7 +227,7 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
         }
     }
 
-    buf34.vtbl = 0x5db83c;
+    buf34.vtbl = ADDR(AutoArray_BaseVtable);
     if (buf34.ptr != 0 && buf34.owns != 0)
         CALL(Mem_Free, buf34.ptr);
 }

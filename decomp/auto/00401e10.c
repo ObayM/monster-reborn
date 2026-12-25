@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* tail-calls the method at 0x540e80 with this = 0x5f2578 */
-GAME_FN(0x401e10, CDECLCALL, uint32_t, sub_401e10, (void)) {
-    return CALL(sub_540e80, (void *)0x5f2578);
+/* tail-calls the method at GameFile_Destruct with this = CardIndex_File */
+GAME_FN(0x401e10, CDECLCALL, uint32_t, CardIndexFile_Destroy, (void)) {
+    return CALL(GameFile_Destruct, (void *)0x5f2578);
 }

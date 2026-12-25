@@ -8,7 +8,7 @@ GAME_FN(0x5bd210, CDECLCALL, uint32_t, Net_SendDeck, (void)) {
     uint8_t *out = &GAME_VAR(uint8_t, ADDR(Net_Outgoing));
 
     Net_Outgoing = 0xf004u;
-    GAME_VAR(uint16_t, 0xa58162) = (uint16_t)(((b & 0xffu) << 8) | (a & 0xffu));
+    Net_OutgoingData = (uint16_t)(((b & 0xffu) << 8) | (a & 0xffu));
 
     if (acount != 0) {
         uint8_t *src = &GAME_VAR(uint8_t, ADDR(Deck_Main));

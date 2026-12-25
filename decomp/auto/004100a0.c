@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* destructor: resets vtable, releases a refcounted buffer, clears three fields, and runs base cleanup */
-GAME_FN(0x4100a0, THISCALL, uint32_t, sub_4100a0, (uint32_t *self)) {
+GAME_FN(0x4100a0, THISCALL, uint32_t, SaveFile_Destruct, (uint32_t *self)) {
     uint32_t p;
 
-    self[0] = 0x5da608;
-    CALL(sub_540f30, self);
+    self[0] = ADDR(SaveFile_Vtable);
+    CALL(GameFile_Close, self);
 
     p = self[0xe];
     if (p != 0) {
@@ -21,5 +21,5 @@ GAME_FN(0x4100a0, THISCALL, uint32_t, sub_4100a0, (uint32_t *self)) {
     self[0xf] = 0;
     self[0x10] = 0;
 
-    return CALL(sub_540e80, self);
+    return CALL(GameFile_Destruct, self);
 }

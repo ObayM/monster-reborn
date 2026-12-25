@@ -10,7 +10,7 @@ struct WideStr {
 };
 _Static_assert(offsetof(WideStr, buf) == 4 && offsetof(WideStr, len) == 8 && offsetof(WideStr, cap) == 0xc, "WideStr");
 
-GAME_FN(0x54d090, THISCALL, void, WideStr_DetachCOW, (WideStr *self)) {
+GAME_FN(0x54d090, THISCALL, void, WideString_Unshare, (WideStr *self)) {
     uint16_t *src = self->buf;
     uint32_t length;
     uint16_t *cur;
@@ -25,9 +25,9 @@ GAME_FN(0x54d090, THISCALL, void, WideStr_DetachCOW, (WideStr *self)) {
     self->len = 0;
     self->cap = 0;
 
-    length = CALL(StrLenW_5c360e, (uint32_t)(uintptr_t)src);
+    length = CALL(WideStr_Len, (uint32_t)(uintptr_t)src);
     if (length > 0x7ffffffdu) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
 
     cur = self->buf;
@@ -35,21 +35,21 @@ GAME_FN(0x54d090, THISCALL, void, WideStr_DetachCOW, (WideStr *self)) {
         uint8_t r2 = ((uint8_t *)cur)[-1];
         if (r2 != 0 && r2 != 0xff) {
             if (length != 0) {
-                CALL(WideStr_Alloc, self, length);
+                CALL(WideString_Grow, self, length);
                 goto copy;
             }
             ((uint8_t *)cur)[-1] = (uint8_t)(r2 - 1);
-            CALL(RefHolder_Release, self, 0);
+            CALL(WideString_Tidy, self, 0);
             return;
         }
     }
     if (length == 0) {
-        CALL(RefHolder_Release, self, 1);
+        CALL(WideString_Tidy, self, 1);
         return;
     }
     if (self->cap > 0x1fu || self->cap < length) {
-        CALL(RefHolder_Release, self, 1);
-        CALL(WideStr_Alloc, self, length);
+        CALL(WideString_Tidy, self, 1);
+        CALL(WideString_Grow, self, length);
     }
 copy:
     {

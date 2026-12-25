@@ -32,8 +32,8 @@ static void ReleaseStackRefString_541010(uint8_t *obj) {
     }
 }
 
-/* validates/rebuilds a ref-counted string member depending on flags, returning status 0/1/2 */
-GAME_FN(0x541010, THISCALL, uint32_t, sub_541010, (Obj541010 *self)) {
+/* Makes the name point at a real file, writing a temporary one if needed. */
+GAME_FN(0x541010, THISCALL, uint32_t, GameFile_ExtractToDisk, (Obj541010 *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     if (self->field8 == 0) {
@@ -59,14 +59,14 @@ GAME_FN(0x541010, THISCALL, uint32_t, sub_541010, (Obj541010 *self)) {
         uint8_t dl = ORIG_STACK(uint8_t, 0xb);
         objB[0] = dl;
 
-        CALL(RefString_Release, objB, 0);
+        CALL(String_Tidy, objB, 0);
 
-        if (CALL(TempName_Assign, objB) != 0) {
-            CALL(RefString_Release, objB, 1);
+        if (CALL(Path_MakeTempName, objB) != 0) {
+            CALL(String_Tidy, objB, 1);
             return 2;
         }
         if (CALL_THIS(FIELD(uint32_t *, self, 0)[0x48 / 4], self, objB) != 0) {
-            CALL(RefString_Release, objB, 1);
+            CALL(String_Tidy, objB, 1);
             return 2;
         }
 

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* iterates the global list, calling a virtual method on each entry and advancing the iterator */
-GAME_FN(0x55eef0, CDECLCALL, uint32_t, List_ProcessAll, (void)) {
-    uint32_t sentinel = GAME_VAR(uint32_t, 0xa536fc);
+GAME_FN(0x55eef0, CDECLCALL, uint32_t, Sound_ReloadAllLost, (void)) {
+    uint32_t sentinel = Sound_SetHead;
     uint32_t it = FIELD(uint32_t, (void *)sentinel, 0x0);
 
     while (it != sentinel) {
@@ -11,9 +11,9 @@ GAME_FN(0x55eef0, CDECLCALL, uint32_t, List_ProcessAll, (void)) {
         uint32_t method = FIELD(uint32_t, (void *)vtbl, 0x4c);
 
         CALL_THIS(method, (void *)obj);
-        CALL(MapIter_Increment_55fb20, &it);
+        CALL(SoundSetIterator_Increment, &it);
 
-        sentinel = GAME_VAR(uint32_t, 0xa536fc);
+        sentinel = Sound_SetHead;
     }
 
     return 0;

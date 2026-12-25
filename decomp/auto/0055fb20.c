@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map/set iterator operator++ (in-order successor), with the iterator's lock objects */
-GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) {
+GAME_FN(0x55fb20, THISCALL, uint32_t, SoundSetIterator_Increment, (uint32_t *it)) {
     uint32_t lockA;
     uint32_t lockB;
     uint32_t nil;
@@ -9,7 +9,7 @@ GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) 
 
     CALL(CritSec_Enter, &lockA);
     node = *it;
-    nil = GAME_VAR(uint32_t, 0xa53708);
+    nil = Sound_SetNil;
     n = FIELD(uint32_t, node, 8);
     if (n == nil) {
         p = FIELD(uint32_t, node, 4);
@@ -26,14 +26,14 @@ GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) 
         CALL(CritSec_Enter, &lockB);
         {
             uint32_t l = FIELD(uint32_t, n, 0);
-            nil = GAME_VAR(uint32_t, 0xa53708);
+            nil = Sound_SetNil;
             while (l != nil) {
                 n = l;
                 l = FIELD(uint32_t, n, 0);
             }
         }
-        CALL_THIS(AT_sub_5c1ec9, &lockB);
+        CALL_THIS(AT_CritSec_Leave, &lockB);
         *it = n;
     }
-    return CALL_THIS(AT_sub_5c1ec9, &lockA);
+    return CALL_THIS(AT_CritSec_Leave, &lockA);
 }

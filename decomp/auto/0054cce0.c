@@ -1,7 +1,7 @@
 #include "../film.h"
 
 /* the same as 54c9b0, but as a picture on any drawing surface */
-GAME_FN(0x54cce0, THISCALL, void, DrawFrameOn_54cce0, (uint8_t *self, uint8_t *dst))
+GAME_FN(0x54cce0, THISCALL, void, Movie_DrawFrameOn, (uint8_t *self, uint8_t *dst))
 {
     if (!dst || !next_frame(self)) return;
     uint8_t *frame = self + 0x110;

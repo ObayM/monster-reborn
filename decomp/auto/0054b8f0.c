@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor: runs destruction and optionally frees the object */
-GAME_FN(0x54b8f0, THISCALL, void *, ScalarDeletingDestructor_54b8f0, (void *self, uint32_t flags)) {
-    CALL(sub_54b910, self);
+GAME_FN(0x54b8f0, THISCALL, void *, MovieRef_Delete, (void *self, uint32_t flags)) {
+    CALL(MovieRef_Destruct, self);
     if (flags & 1) {
         CALL(Mem_Free, self);
     }

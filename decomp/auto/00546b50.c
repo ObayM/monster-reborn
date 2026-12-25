@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds a 256x4-byte descriptor table in dst from the object's kind and source table */
-GAME_FN(0x546b50, THISCALL, uint32_t, sub_546b50, (void *self, uint8_t *dst))
+GAME_FN(0x546b50, THISCALL, uint32_t, Picture_GetPalette, (void *self, uint8_t *dst))
 {
     uint8_t *src;
     uint16_t kind;

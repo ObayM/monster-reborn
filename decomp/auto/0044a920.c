@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* runs a request on the object at this+0x14, dispatches on param_2, releases the refcounted buffer param_4 */
-GAME_FN(0x44a920, THISCALL, uint32_t, sub_44a920, (uint8_t *self, int32_t mode, uint32_t p3, uint8_t *buf, uint32_t p5, uint32_t p6, uint32_t p7)) {
+GAME_FN(0x44a920, THISCALL, uint32_t, DeckStore_LoadDeck, (uint8_t *self, int32_t mode, uint32_t p3, uint8_t *buf, uint32_t p5, uint32_t p6, uint32_t p7)) {
     uint32_t obj[4];
     uint32_t res;
     uint32_t cnt;
@@ -12,20 +12,20 @@ GAME_FN(0x44a920, THISCALL, uint32_t, sub_44a920, (uint8_t *self, int32_t mode, 
     obj[2] = 0;
     obj[3] = 0;
     CALL(String_AssignSub, obj, STACK_ARGS(uint32_t, 1), 0, String_NoPosition);
-    res = CALL(sub_55da10, self + 0x14, obj[0], obj[1], obj[2], obj[3]);
+    res = CALL(ByteBuffer_LoadFile, self + 0x14, obj[0], obj[1], obj[2], obj[3]);
     FIELD(uint32_t, self, 0x88) = res;
     if (res == 0) {
         FIELD(uint8_t, self, 0x28) = 0;
         FIELD(uint32_t, self, 0x2c) = 0;
         if (mode == 0) {
-            res = CALL(sub_44a550, self, p7);
+            res = CALL(DeckStore_ReadMyDeck, self, p7);
             FIELD(uint32_t, self, 0x88) = res;
         } else if (mode == 1) {
-            res = CALL(sub_44a690, self);
+            res = CALL(DeckStore_ReadOpponentDeck, self);
             FIELD(uint32_t, self, 0x88) = res;
         }
     }
-    CALL(Buffer_Reset, self + 0x14);
+    CALL(ByteBuffer_BeginWrite, self + 0x14);
     res = FIELD(uint32_t, self, 0x88);
     if (buf != 0) {
         cnt = buf[-1];

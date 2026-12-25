@@ -21,7 +21,7 @@ GAME_FN(0x570420, CDECLCALL, uint32_t, Card_IsFaceUp, (uint32_t p1, uint32_t p2,
         uint32_t idx = (uint32_t)p3 + a * 849 * 2;
         uint32_t b = *(volatile uint8_t *)(ADDR(Player_BanishedHow) + idx * 2);
         if (b == 0x40)
-            return (uint32_t)(*(volatile uint8_t *)(0xa569e9 + idx * 2) >> 1) & 1;
+            return (uint32_t)(*(volatile uint8_t *)(ADDR(Player_BanishedHowHigh) + idx * 2) >> 1) & 1;
         if (b == 0x80)
             return 0;
         return 1;

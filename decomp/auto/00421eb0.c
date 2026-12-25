@@ -11,16 +11,16 @@ struct SharedRef {
 _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &&
                offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
-GAME_FN(0x421eb0, THISCALL, void, SharedRef_Release_421eb0, (SharedRef *self)) {
-    self->vtbl = 0x5dabd0;
+GAME_FN(0x421eb0, THISCALL, void, SharedRef_DestructLanGame, (SharedRef *self)) {
+    self->vtbl = ADDR(SharedRef_LanGameVtable);
     uint32_t next = self->next;
     if (next != 0) {
         if (next == (uint32_t)self) {
             uint32_t obj = self->obj;
             if (obj != 0) {
                 FIELD(uint32_t, (void *)obj, 0x14) = 0x5da90c;
-                CALL(StrPair_Destroy, (void *)(obj + 0x94));
-                CALL(sub_4a9db0, (void *)(obj + 0x14));
+                CALL(Font_Destruct, (void *)(obj + 0x94));
+                CALL(Surface_Destruct, (void *)(obj + 0x14));
                 uint32_t r = FIELD(uint32_t, (void *)obj, 0x8);
                 if (r != 0) {
                     uint8_t *p = (uint8_t *)(r - 1);
@@ -46,9 +46,9 @@ GAME_FN(0x421eb0, THISCALL, void, SharedRef_Release_421eb0, (SharedRef *self)) {
         self->prev = 0;
         self->next = 0;
         self->obj = 0;
-        self->vtbl = 0x5da448;
+        self->vtbl = ADDR(SharedRef_BaseVtable);
         return;
     }
     self->obj = 0;
-    self->vtbl = 0x5da448;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

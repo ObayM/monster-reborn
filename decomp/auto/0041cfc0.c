@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* checks whether the object in slot (param_3 [+ param_2]) of a 0x460-byte entry has field 0x14 == 0x100; upper EAX bits are preserved as in the original */
-GAME_FN(0x41cfc0, CDECLCALL, uint32_t, sub_41cfc0, (uint32_t idx, uint32_t kind, uint32_t slot)) {
-    uint32_t base = idx * 0x460 + GAME_VAR(uint32_t, 0x5f300c);
+GAME_FN(0x41cfc0, CDECLCALL, uint32_t, CardViews_IsSettled, (uint32_t idx, uint32_t kind, uint32_t slot)) {
+    uint32_t base = idx * 0x460 + Duel_CardViews;
     uint32_t obj;
     if (kind == 0xb) {
         uint32_t begin = FIELD(uint32_t, base, 4);

@@ -24,7 +24,7 @@ static uint32_t BlendPixel32_4f7140(uint32_t px, uint32_t color) {
 }
 
 /* blends a clamped rectangular region of a 16-bit surface using 15-bit color masks */
-GAME_FN(0x4f7140, CDECLCALL, uint32_t, Surface_BlendRect_4f7140,
+GAME_FN(0x4f7140, CDECLCALL, uint32_t, Surface_DarkenRect555,
         (uint32_t unused1, uint8_t *surface, uint32_t unused3,
          uint32_t color16, uint32_t color32, int32_t *inRect))
 {
@@ -44,7 +44,7 @@ GAME_FN(0x4f7140, CDECLCALL, uint32_t, Surface_BlendRect_4f7140,
     int32_t rows;
     uint8_t *row;
 
-    out = (int32_t *)CALL(Rect_Clamp, surface, rect, inRect);
+    out = (int32_t *)CALL(Canvas_ClipRect, surface, rect, inRect);
     base = *(uint8_t **)(surface + 4);
     stride = *(uint32_t *)(surface + 8);
 

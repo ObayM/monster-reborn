@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* looks up a 16-bit value via the table at 0x62ee04 and blends it into *self */
-GAME_FN(0x4f2340, THISCALL, uint32_t, sub_4f2340, (uint16_t *self, uint16_t *arg)) {
+GAME_FN(0x4f2340, THISCALL, uint32_t, Pixel565_SubFaded, (uint16_t *self, uint16_t *arg)) {
     uint32_t a0 = *self;
     uint32_t b0 = *arg;
     uint32_t hi = (uint32_t)(*((uint8_t *)arg + 2) & 0xf);

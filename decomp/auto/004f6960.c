@@ -16,10 +16,10 @@ static uint16_t mix16_4f6960(uint16_t x, uint16_t c) {
     return (uint16_t)(((xx - t) + cc) | t);
 }
 
-GAME_FN(0x4f6960, CDECLCALL, uint32_t, SurfaceBlendRect_4f6960,
+GAME_FN(0x4f6960, CDECLCALL, uint32_t, Surface_LightenRect555,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6)) {
     uint32_t rect[4];
-    uint32_t *r = (uint32_t *)(uintptr_t)CALL(Rect_Clamp, p2, rect, p6);
+    uint32_t *r = (uint32_t *)(uintptr_t)CALL(Canvas_ClipRect, p2, rect, p6);
     uint8_t *obj = (uint8_t *)(uintptr_t)p2;
     int32_t stride = (int32_t)FIELD(uint32_t, obj, 8);
     uint32_t base = FIELD(uint32_t, obj, 4);

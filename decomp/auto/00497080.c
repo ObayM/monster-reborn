@@ -19,19 +19,19 @@ static void cleanup_497080(uint32_t *local, uint32_t esi)
     if (esi != 0) {
         CALL_THIS(((uint32_t *)*(uint32_t *)esi)[6], esi, 1);
     }
-    CALL(sub_540e80, (uint32_t)local);
+    CALL(GameFile_Destruct, (uint32_t)local);
 }
 
 /* cleanup, notify the guard object at the incoming arg slot, and yield the result */
 static uint32_t abort_497080(uint32_t *local, uint32_t esi, uint32_t *slot1, uint32_t code)
 {
     cleanup_497080(local, esi);
-    CALL(RefString_Release, (uint32_t)slot1, 1);
+    CALL(String_Tidy, (uint32_t)slot1, 1);
     return code;
 }
 
 /* sets up a device/surface pair using a refcounted name string, returning 0..4 */
-GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
+GAME_FN(0x497080, THISCALL, uint32_t, Canvas_LoadIntoDib, (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
     _Alignas(16) uint32_t local[12];
     uint32_t v10, v14;
@@ -40,10 +40,10 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
     (void)arg3;
     (void)arg4;
 
-    CALL(sub_540e20, (uint32_t)local);
-    CALL(sub_543170, (uint32_t)local, (uint32_t)STACK_ARGS(uint32_t, 0));
+    CALL(GameFile_Construct, (uint32_t)local);
+    CALL(GameFile_LoadInSearchPaths, (uint32_t)local, (uint32_t)STACK_ARGS(uint32_t, 0));
 
-    obj = GAME_VAR(uint32_t, 0x5f6e00);
+    obj = Surface_DecoderFactory;
     vt = *(uint32_t *)obj;
     esi = CALL_THIS(*(uint32_t *)vt, obj);
 
@@ -57,20 +57,20 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
     if (r != 0)
         return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 2);
 
-    r = CALL(Surface_Create_496ab0, self, v14, v10);
+    r = CALL(Canvas_Create, self, v14, v10);
     if (r != 0)
         return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 3);
 
     vt = *(uint32_t *)esi;
-    p = CALL(sub_496c00, self);
+    p = CALL(Canvas_GetBounds, self);
     sz = (*(uint32_t *)(p + 8)) << 2;
-    buf = CALL(sub_497810, self);
+    buf = CALL(Canvas_GetPixels, self);
     r = CALL_THIS(((uint32_t *)vt)[3], esi, buf, sz);
     if (r == 0)
         return abort_497080(local, esi, STACK_ARGS(uint32_t, 0), 0);
 
     vt = *(uint32_t *)esi;
-    r = CALL(sub_496c90, self);
+    r = CALL(Canvas_GetDC, self);
     p = CALL_THIS(((uint32_t *)vt)[2], esi, r);
     if (p != 0) {
         cleanup_497080(local, esi);
@@ -78,7 +78,7 @@ GAME_FN(0x497080, THISCALL, uint32_t, sub_497080, (uint32_t self, uint32_t arg1,
         return 4;
     }
 
-    CALL(MaskBuffer_497310, self);
+    CALL(Canvas_ClearAlpha, self);
     cleanup_497080(local, esi);
     release_497080(arg2);
     return 0;

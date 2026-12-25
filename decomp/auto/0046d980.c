@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets up a slot's state from the table entry at (base + idx), then updates the per-slot flag */
-GAME_FN(0x46d980, THISCALL, void, sub_46d980, (uint8_t *self, int32_t idx)) {
+GAME_FN(0x46d980, THISCALL, void, TrunkPanel_FillRow, (uint8_t *self, int32_t idx)) {
     uint32_t base = CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0x10), 0x2c), self + 0x10);
     uint8_t *obj = FIELD(uint8_t *, self, 0x228);
     uint32_t off = (base + idx) * 0x10;
@@ -22,7 +22,7 @@ GAME_FN(0x46d980, THISCALL, void, sub_46d980, (uint8_t *self, int32_t idx)) {
 
     obj = FIELD(uint8_t *, self, 0x228);
     entry = FIELD(uint8_t *, FIELD(uint8_t *, obj, 0xe4) + off, 4);
-    CALL(sub_46ca60, self, idx, FIELD(uint32_t, entry, 4));
+    CALL(TrunkPanel_SetCount, self, idx, FIELD(uint32_t, entry, 4));
 
     obj = FIELD(uint8_t *, self, 0x228);
     entry = FIELD(uint8_t *, FIELD(uint8_t *, obj, 0xe4) + off, 4);
@@ -32,5 +32,5 @@ GAME_FN(0x46d980, THISCALL, void, sub_46d980, (uint8_t *self, int32_t idx)) {
         return;
     }
     FIELD(uint8_t, self, idx * 0xd8 + 0x455c) = 1;
-    CALL(Widget_SetIndex, self + idx * 0xd8 + 0x4558, r);
+    CALL(Label_SetCell, self + idx * 0xd8 + 0x4558, r);
 }

@@ -10,9 +10,9 @@ struct SharedRefB {
 };
 _Static_assert(offsetof(SharedRefB, obj) == 4 && offsetof(SharedRefB, next) == 8 && offsetof(SharedRefB, prev) == 0xc, "SharedRefB");
 
-GAME_FN(0x44b640, CDECLCALL, void, SharedRef_CopyConstruct, (SharedRefB *self, SharedRefB *other)) {
+GAME_FN(0x44b640, CDECLCALL, void, SharedRef_CopyReplayEvent, (SharedRefB *self, SharedRefB *other)) {
     if (self == NULL) return;
-    FIELD(uint32_t, self, 0) = 0x5db084;
+    FIELD(uint32_t, self, 0) = ADDR(SharedRef_ReplayEventVtable);
     if (other->next != NULL) {
         self->next = other;
         self->prev = other->prev;

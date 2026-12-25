@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes two interface objects via COM-style (stdcall, this-on-stack) virtual calls */
-GAME_FN(0x54c030, THISCALL, uint32_t, sub_54c030, (uint8_t *self)) {
+GAME_FN(0x54c030, THISCALL, uint32_t, Movie_AddStreams, (uint8_t *self)) {
     uint32_t obj, vt, obj2, vt2, ret;
 
     obj = *(uint32_t *)(self + 0x1a8);

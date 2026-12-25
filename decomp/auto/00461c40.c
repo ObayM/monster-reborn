@@ -12,7 +12,7 @@ static int32_t sub_461c40_div10(uint32_t v) {
 }
 
 /* computes a scaled width/height pair and alpha-like value from a lookup table according to mode */
-GAME_FN(0x461c40, THISCALL, void, sub_461c40, (uint8_t *self, int32_t *out1, int32_t *out2, int32_t *out3, int32_t *out4)) {
+GAME_FN(0x461c40, THISCALL, void, Panel_GetOpeningRect, (uint8_t *self, int32_t *out1, int32_t *out2, int32_t *out3, int32_t *out4)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     int32_t *slot10 = (int32_t *)(frame + 0x10);
     int32_t *slot14 = (int32_t *)(frame + 0x14);
@@ -83,7 +83,7 @@ GAME_FN(0x461c40, THISCALL, void, sub_461c40, (uint8_t *self, int32_t *out1, int
         return;
     }
 
-    t = (int32_t)GAME_VAR(uint32_t, 0xa52ee8 + idx * 4u);
+    t = (int32_t)GAME_VAR(uint32_t, ADDR(Math_Cosines) + idx * 4u);
     d = (int32_t)(0x10000u - (uint32_t)t);
 
     if (mode == 3) {

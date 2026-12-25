@@ -24,7 +24,7 @@ static uint32_t Select_43bde0(uint8_t *self, uint32_t *index) {
 }
 
 /* draws a slider: the bar, its knob (a turning one in style 1) and the two arrow buttons */
-GAME_FN(0x43bde0, THISCALL, uint32_t, sub_43bde0, (uint8_t *self, uint32_t ctx))
+GAME_FN(0x43bde0, THISCALL, uint32_t, ScrollBar_Draw, (uint8_t *self, uint32_t ctx))
 {
     if (FIELD(uint8_t, self, 0x3c) == 0) return 0;
 
@@ -33,26 +33,26 @@ GAME_FN(0x43bde0, THISCALL, uint32_t, sub_43bde0, (uint8_t *self, uint32_t ctx))
     uint32_t y = FIELD(uint32_t, self, 0x20) + FIELD(uint32_t, self, 0x1c);
 
     int32_t width, height;
-    uint32_t image = CALL(sub_417f40, list, 0);
+    uint32_t image = CALL(ImageList_Get, list, 0);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, image, 0), 0x38), image, &width, &height);
-    image = CALL(sub_417f40, list, 0);
+    image = CALL(ImageList_Get, list, 0);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ctx, 0), 0x4c), ctx, image,
               FIELD(uint32_t, self, 0x14) - (uint32_t)(width / 2), y, 0, 0, 0);
 
     uint32_t style = FIELD(uint32_t, self, 0xf0);
     if (style == 1) {
         uint32_t w2, h2;
-        image = CALL(sub_417f40, list, 1);
+        image = CALL(ImageList_Get, list, 1);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, image, 0), 0x38), image, &w2, &h2);
 
         int32_t track = (int32_t)(FIELD(uint32_t, self, 0x4c) - FIELD(uint32_t, self, 0x48));
         int32_t half = track / 2;
         int32_t val = (int32_t)((uint32_t)Knob_43bde0(self, track) - (uint32_t)half);
         int32_t turn = (int32_t)((uint32_t)val << 7) / half;
-        int32_t bob = (int32_t)((uint32_t)GAME_VAR(int32_t, 0xa52ee8 + (turn & 0x1ff) * 4) << 3) >> 16;
+        int32_t bob = (int32_t)((uint32_t)GAME_VAR(int32_t, ADDR(Math_Cosines) + (turn & 0x1ff) * 4) << 3) >> 16;
         uint32_t knob = (uint32_t)Knob_43bde0(self, track);
 
-        image = CALL(sub_417f40, list, 1);
+        image = CALL(ImageList_Get, list, 1);
         uint32_t x = (uint32_t)(S32(0x48) / 2) + knob + left + FIELD(uint32_t, self, 0x44);
         CALL(Sprite_DrawRotScaled, ctx, image, x, (uint32_t)bob + y + 0x3d, val / -14, 0x10000, 0x10000, 0);
     } else {

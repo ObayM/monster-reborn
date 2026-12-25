@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* picks a message id from the score difference between the two sides and the game mode, then passes it to the callee */
-GAME_FN(0x44c320, CDECLCALL, uint32_t, sub_44c320, (void)) {
+/* Picks the music by mode and the life point difference. */
+GAME_FN(0x44c320, CDECLCALL, uint32_t, DuelField_PlayMusic, (void)) {
     uint32_t x = GAME_VAR(uint32_t, ADDR(Duel_Seats));
     uint32_t b = x & 1;
     uint32_t a = (~x) & 1;

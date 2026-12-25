@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets three fields on an object; only positive values update the two 32-bit fields */
-GAME_FN(0x54beb0, THISCALL, void, sub_54beb0, (uint8_t *self, int32_t a, int32_t b, uint32_t c)) {
+GAME_FN(0x54beb0, THISCALL, void, Movie_SetSize, (uint8_t *self, int32_t a, int32_t b, uint32_t c)) {
     if (a > 0) {
         *(int32_t *)(self + 0x184) = a;
     }

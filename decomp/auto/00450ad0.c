@@ -2,11 +2,11 @@
 
 static int32_t Lookup_450ad0(uint32_t idx)
 {
-    return FIELD(int32_t, (uint8_t *)0xa52ee8, idx * 4);
+    return FIELD(int32_t, (uint8_t *)ADDR(Math_Cosines), idx * 4);
 }
 
 /* updates two shared-context entries and invokes a virtual method on the given object, using values from self */
-GAME_FN(0x450ad0, THISCALL, uint32_t, sub_450ad0, (uint8_t *self, uint8_t *arg))
+GAME_FN(0x450ad0, THISCALL, uint32_t, ShowCardEffect_Draw, (uint8_t *self, uint8_t *arg))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     int32_t field10 = FIELD(int32_t, self, 0x10);
@@ -24,7 +24,7 @@ GAME_FN(0x450ad0, THISCALL, uint32_t, sub_450ad0, (uint8_t *self, uint8_t *arg))
         h = Lookup_450ad0(((uint32_t)field10 - 0x100) & 0x1ff) >> 8;
     }
 
-    uint8_t *ctx = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2ff8);
+    uint8_t *ctx = (uint8_t *)(uintptr_t)CardArt_FullList;
 
     FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x12c);
     {
@@ -57,7 +57,7 @@ GAME_FN(0x450ad0, THISCALL, uint32_t, sub_450ad0, (uint8_t *self, uint8_t *arg))
     FIELD(int32_t, frame, 0x1c) = A;
     FIELD(int32_t, frame, 0x20) = B;
 
-    ctx = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2ff8);
+    ctx = (uint8_t *)(uintptr_t)CardArt_FullList;
     FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x12c);
     {
         uint8_t *obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, ctx, 0x50);
@@ -91,7 +91,7 @@ GAME_FN(0x450ad0, THISCALL, uint32_t, sub_450ad0, (uint8_t *self, uint8_t *arg))
 
     int32_t f10 = FIELD(int32_t, self, 0x10);
     if (f10 >= 0 && f10 <= 0x100) {
-        return CALL(sub_4505d0, self, (uint32_t)(uintptr_t)arg);
+        return CALL(ActivateEffect_Draw, self, (uint32_t)(uintptr_t)arg);
     }
     return (uint32_t)f10;
 }

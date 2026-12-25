@@ -1,15 +1,11 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x584cb0, CDECLCALL, uint32_t, Run_Raigeki, (uint32_t p)) {
-    if ((FIELD(uint8_t, p, 4) & 4u) != 0) {
-        return p & 0xffff0000u;
-    }
-    if (Ask_RunStep != 0x80u) {
-        return p & 0xffff0000u;
-    }
-    uint32_t bit = FIELD(uint8_t, p, 2) & 1u;
-    uint32_t shift = (16u - (bit << 4)) & 31u;
-    uint32_t mask = 0x1fu << shift;
-    uint32_t r = CALL(Field_DestroyBy, p, mask);
-    return (r & 0xffff0000u) | 0x7fu;
+/* Raigeki: destroys all five monsters of one player */
+GAME_FN(0x584cb0, CDECLCALL, uint32_t, Run_Raigeki, (Effect *effect)) {
+    if (effect->negated) return (uint32_t)(uintptr_t)effect & 0xffff0000u;
+    if (Ask_RunStep != 0x80u) return (uint32_t)(uintptr_t)effect & 0xffff0000u;
+    uint32_t player = effect->player;
+    uint32_t places = 0x1fu << ((1 - player) * 16);
+    uint32_t destroyed = CALL(Field_DestroyBy, effect, places);
+    return (destroyed & 0xffff0000u) | 0x7fu;
 }

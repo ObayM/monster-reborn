@@ -12,7 +12,7 @@ struct GameStr {
 _Static_assert(offsetof(GameStr, flag) == 0 && offsetof(GameStr, buf) == 4 &&
                offsetof(GameStr, len) == 8 && offsetof(GameStr, cap) == 0xc, "GameStr");
 
-GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *self, GameStr *out)) {
+GAME_FN(0x48e5d0, THISCALL, GameStr *, Module_GetPath, (uint8_t *self, GameStr *out)) {
     GameStr *src = (GameStr *)(self + 8);
     uint32_t lim = String_NoPosition;
     uint32_t srcLen;
@@ -33,7 +33,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         uint32_t rem;
         uint32_t cnt;
         if (n != 0) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, out);
         rem = out->len - n;
@@ -44,10 +44,10 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         if (cnt != 0) {
             uint8_t *buf = out->buf;
             uint32_t newlen;
-            CALL(memmove_5c38c0, buf + n, buf + n + cnt, rem - cnt);
+            CALL(Mem_MoveBytes, buf + n, buf + n + cnt, rem - cnt);
             newlen = out->len - cnt;
-            if ((CALL(StrBuf_Reserve, out, newlen, 0) & 0xff) != 0) {
-                CALL(sub_402960, out, newlen);
+            if ((CALL(String_Reserve, out, newlen, 0) & 0xff) != 0) {
+                CALL(String_SetLength, out, newlen);
             }
         }
         CALL(Str_Unshare, out);
@@ -58,7 +58,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
         if (sbuf[-1] < 0xfe) {
             uint8_t *sbuf2;
-            CALL(RefString_Release, out, 1);
+            CALL(String_Tidy, out, 1);
             sbuf2 = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
             out->buf = sbuf2;
             out->len = src->len;
@@ -68,7 +68,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         }
     }
 
-    if ((CALL(StrBuf_Reserve, out, n, 1) & 0xff) != 0) {
+    if ((CALL(String_Reserve, out, n, 1) & 0xff) != 0) {
         uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
         uint8_t *dbuf = out->buf;
         uint32_t i;

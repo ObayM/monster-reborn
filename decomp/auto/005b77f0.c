@@ -8,7 +8,7 @@ GAME_FN(0x5b77f0, CDECLCALL, uint32_t, Cpu_SetPosition, (uint32_t p1, uint32_t p
     if (p3 == 0) {
         CALL(Cpu_ForecastBattles, (uint32_t)(Duel_Phase & 1));
         {
-            uint16_t v = (uint16_t)GAME_VAR(uint32_t, 0xa579ac);
+            uint16_t v = (uint16_t)GAME_VAR(uint32_t, ADDR(Cpu_WillAttack));
             uint32_t bit = ((uint32_t)v >> (p2 & 31)) & 1;
             st = (int32_t)(bit != 0) - 1;
         }

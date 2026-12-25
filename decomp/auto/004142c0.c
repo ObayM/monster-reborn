@@ -11,7 +11,7 @@ struct point { int x, y; };
 #define ANGLE(x, y, half_turn) (int)(int64_t)(atan2l(x, y) * GAME_VAR(double, half_turn) / GAME_VAR(double, 0x5da708))
 #define TURN 0x5da730        /* 256 */
 #define TURN_BACK 0x5da728   /* -256 */
-#define DRAW_TURNED(which, x, y, angle, size, alpha) CALL(sub_422c00, dst, which, x, y, angle, size, size, alpha)
+#define DRAW_TURNED(which, x, y, angle, size, alpha) CALL(Sprite_DrawBlendedRotated, dst, which, x, y, angle, size, size, alpha)
 
 static struct point screen_pos(int player, int place)
 {
@@ -28,7 +28,7 @@ static void draw_sword(uint8_t *self, uint32_t dst, int x, int y, int angle)
 }
 
 /* the swords on monsters that can attack, the one that points at the mouse, and its flight to the target */
-GAME_FN(0x4142c0, THISCALL, void, Attack_Draw, (uint8_t *self, uint32_t dst))
+GAME_FN(0x4142c0, THISCALL, void, AttackDisplay_Draw, (uint8_t *self, uint32_t dst))
 {
     struct point to = { 0, 0 }, from;
     if (PHASE) {
@@ -39,7 +39,7 @@ GAME_FN(0x4142c0, THISCALL, void, Attack_Draw, (uint8_t *self, uint32_t dst))
         }
         for (int i = 0; i < 5; i++) {
             struct point at = screen_pos(ATTACKER, i);
-            if (!(uint16_t)CALL(Card_IdAt, ATTACKER, 0, i) || !(uint8_t)CALL(sub_41cfc0, ATTACKER, 0, i)) continue;
+            if (!(uint16_t)CALL(Card_IdAt, ATTACKER, 0, i) || !(uint8_t)CALL(CardViews_IsSettled, ATTACKER, 0, i)) continue;
             if (PHASE > 2 && PHASE < 6 && i == PLACE_OF(ATTACKER) || !CALL(Monster_CanAttack, ATTACKER, i, 1)) continue;
             uint32_t pic = sword(self, 0);
             DRAW_TURNED(pic, at.x, at.y, (ATTACKER == NOT_ON_SCREEN) << 8, 0x10000, 0xa0);
@@ -49,7 +49,7 @@ GAME_FN(0x4142c0, THISCALL, void, Attack_Draw, (uint8_t *self, uint32_t dst))
     case 3: {
         int x, y;
         from = screen_pos(ATTACKER, PLACE_OF(ATTACKER));
-        CALL_THIS(VIRTUAL(GAME_VAR(uint32_t, 0x5f33e0), 4), GAME_VAR(uint32_t, 0x5f33e0), &x, &y);
+        CALL_THIS(VIRTUAL(Mouse_Object, 4), Mouse_Object, &x, &y);
         draw_sword(self, dst, from.x, from.y, ANGLE(x - from.x, from.y - y, TURN) * (TIME > 0x80 ? 0x80 : TIME) / 0x80);
         return;
     }
@@ -83,7 +83,7 @@ GAME_FN(0x4142c0, THISCALL, void, Attack_Draw, (uint8_t *self, uint32_t dst))
         if (TIME >= 0x100) return;
         int w, h, i = 3, t;
         to = screen_pos(TARGET, PLACE_OF(TARGET));
-        int near = GAME_VAR(int, 0x5f3004), far = GAME_VAR(int, 0x5f3008);
+        int near = GAME_VAR(int, ADDR(CardArt_MiniWidth)), far = GAME_VAR(int, ADDR(CardArt_MiniHeight));
         if (FIELD(uint8_t, self, 0x30 + (ATTACKER == 0) * 4) & 1) { int was = near; near = far; far = was; }
         uint32_t pic = picture(self + 0x38, &i);
         PICTURE_SIZE(pic, &w, &h);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns the count of 16-byte elements between the end and begin pointers kept at +8/+4, or 0 if empty */
-GAME_FN(0x544320, THISCALL, int32_t, sub_544320, (uint8_t *self))
+GAME_FN(0x544320, THISCALL, int32_t, Vector_CountRefs, (uint8_t *self))
 {
     uint32_t begin = *(uint32_t *)(self + 4);
     if (begin == 0) {

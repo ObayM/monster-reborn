@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* virtual dispatcher: picks a value based on two virtual predicates on this */
-GAME_FN(0x494d70, THISCALL, uint32_t, sub_494d70, (uint32_t *self)) {
+GAME_FN(0x494d70, THISCALL, uint32_t, MusicPlayer_GetPosition, (uint32_t *self)) {
     uint32_t *obj;
     if ((uint8_t)CALL_THIS(((uint32_t *)*self)[0x1c / 4], self)) {
         obj = (uint32_t *)self[2];

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* tries a handler from 0x492570 then AllocObject_493400, returning the first that accepts param or NULL */
-GAME_FN(0x4924e0, CDECLCALL, uint32_t, sub_4924e0, (uint32_t param)) {
-    uint32_t obj = CALL(sub_492570);
+/* Opens a path with the first raw file reader that accepts it. */
+GAME_FN(0x4924e0, CDECLCALL, uint32_t, WavFile_OpenAny, (uint32_t param)) {
+    uint32_t obj = CALL(WavFile_Create);
     if ((uint8_t)CALL_THIS((*(uint32_t **)obj)[1], obj, param) != 0) {
         return obj;
     }
@@ -10,7 +10,7 @@ GAME_FN(0x4924e0, CDECLCALL, uint32_t, sub_4924e0, (uint32_t param)) {
         CALL_THIS((*(uint32_t **)obj)[2], obj, 1);
     }
 
-    obj = CALL(AllocObject_493400);
+    obj = CALL(Mp3File_Create);
     if ((uint8_t)CALL_THIS((*(uint32_t **)obj)[1], obj, param) != 0) {
         return obj;
     }

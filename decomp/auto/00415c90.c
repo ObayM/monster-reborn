@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor for the duel result (bust-up) screen: loads the win/lose/draw bust-up script and seeds a random value */
-GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
+GAME_FN(0x415c90, THISCALL, uint32_t *, BustUpResult_Construct, (uint32_t *self)) {
     uint8_t al11 = 0, al12 = 0, al13 = 0;
     uint32_t bufA[4];
     uint32_t bufB[4];
@@ -12,20 +12,20 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
     uint8_t *nameAlloc, *megeAlloc;
     uint32_t val;
 
-    CALL(sub_45cf80, self, 2);
+    CALL(ScreenObject_Construct, self, 2);
     self[4] = 0;
-    CALL(sub_417f80, sub);
-    CALL(sub_44c710, (uint8_t *)sub + 0x5c);
-    sub[0] = 0x5da4b0;
+    CALL(ImageList_ConstructBase, sub);
+    CALL(Vector_Construct, (uint8_t *)sub + 0x5c);
+    sub[0] = ADDR(ImageList_Vtable);
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
-    CALL(sub_486050, (uint8_t *)sub + 0x7c, &al11);
-    sub[0] = 0x5da45c;
-    self[0] = 0x5da830;
+    CALL(Vector_ConstructWithAlloc, (uint8_t *)sub + 0x7c, &al11);
+    sub[0] = ADDR(Layout_Vtable);
+    self[0] = ADDR(BustUpResult_BaseVtable);
 
-    r = CALL(sub_44b9f0);
+    r = CALL(Match_GetResult);
     if (r == 2) {
         name = (const char *)STR(0x5eb828, "bust_up/lose.txt");
         nameAlloc = &al13;
@@ -45,10 +45,10 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
 
     a = CALL(String_Construct, bufA, name, nameAlloc);
     b = CALL(String_Construct, bufB, (const char *)STR(0x5eb5e0, "Mege/y/"), megeAlloc);
-    CALL(StrCopyAppend_40eed0, tmp, b, a);
+    CALL(String_Concat, tmp, b, a);
     CALL_THIS(((uint32_t *)sub[0])[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
-    CALL(RefString_Release, bufB, 1);
-    CALL(RefString_Release, bufA, 1);
+    CALL(String_Tidy, bufB, 1);
+    CALL(String_Tidy, bufA, 1);
     self[5] = val;
 
     i = 0;
@@ -65,14 +65,14 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
     if (rem == 0) {
         self[6] = 0;
     } else {
-        uint32_t v = CALL(MT_Next, 0x5f25e8);
+        uint32_t v = CALL(Random_Next, 0x5f25e8);
         self[6] = v % rem;
     }
 
-    if (GAME_VAR(uint32_t, 0x5f3400) != 0 && FIELD(uint8_t, GAME_VAR(uint32_t, 0x5f3400), 4) == 0) {
-        FIELD(uint8_t, GAME_VAR(uint32_t, 0x5f3400), 5) = 1;
-        FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3400), 8) = 3;
-        FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f3400), 0x10) = 0x20;
+    if (DuelTransition_Instance != 0 && FIELD(uint8_t, DuelTransition_Instance, 4) == 0) {
+        FIELD(uint8_t, DuelTransition_Instance, 5) = 1;
+        FIELD(uint32_t, DuelTransition_Instance, 8) = 3;
+        FIELD(uint32_t, DuelTransition_Instance, 0x10) = 0x20;
     }
     return self;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* counts (arg1 != 3) or looks up (arg1 == 3) objects in a per-type vector whose key at +0x50 matches arg2 */
-GAME_FN(0x4672f0, THISCALL, uint32_t, sub_4672f0, (uint8_t *self, int32_t arg1, int32_t arg2)) {
+GAME_FN(0x4672f0, THISCALL, uint32_t, DeckTable_CountCopies, (uint8_t *self, int32_t arg1, int32_t arg2)) {
     if (arg1 == 3) {
         uint32_t begin = *(uint32_t *)(self + 0x54);
         int32_t i = 0;

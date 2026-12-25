@@ -6,14 +6,14 @@ static void StorePair64At(uint8_t *gf, uint32_t off, uint64_t v) {
 }
 
 /* Rebuilds and appends card/action entries for the currently selected field state */
-GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) {
+GAME_FN(0x40e260, THISCALL, void, AffectMarks_Build, (uint8_t *self, uint8_t *param2)) {
     uint8_t *gf = (uint8_t *)guest_frame();
     uint32_t g = Cursor_CardObject;
 
     *(volatile uint32_t *)(gf + 0x18) = (uint32_t)self;
     if (g == 0) return;
 
-    uint32_t outp = CALL(GetField24_418b50, g, (uint16_t *)(gf + 0x8));
+    uint32_t outp = CALL(CardView_GetSpot, g, (uint16_t *)(gf + 0x8));
     uint16_t raw = *(uint16_t *)outp;
     *(uint32_t *)(self + 0x128) = 0;
     *(volatile uint16_t *)(gf + 0x2c) = raw;
@@ -39,7 +39,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                 if (CALL(Monster_IsBoostedBy, B, A, outer, inner) != 0) {
                     uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                     StorePair64At(gf, 0x30, v);
-                    CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 5);
+                    CALL(AffectMarks_Draw, self, param2, (uint32_t *)(gf + 0x30), 5);
                 }
             }
         }
@@ -59,7 +59,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                                 if (cond != 0) {
                                     uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                                     StorePair64At(gf, 0x30, v);
-                                    CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 2);
+                                    CALL(AffectMarks_Draw, self, param2, (uint32_t *)(gf + 0x30), 2);
                                 }
                             }
                         }
@@ -77,7 +77,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
             if ((int32_t)diff > 0) {
                 uint64_t v = CALL64(Place_GetScreenPos, B, A, 0);
                 StorePair64At(gf, 0x30, v);
-                CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 4);
+                CALL(AffectMarks_Draw, self, param2, (uint32_t *)(gf + 0x30), 4);
             }
         }
 
@@ -86,7 +86,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
             if (idx >= 0) {
                 uint64_t v = CALL64(Place_GetScreenPos, (uint32_t)idx, 10, 0);
                 StorePair64At(gf, 0x30, v);
-                CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 3);
+                CALL(AffectMarks_Draw, self, param2, (uint32_t *)(gf + 0x30), 3);
             }
         }
     } else if (u10 == 10) {
@@ -100,7 +100,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     if (idx >= 0) {
                         uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                         StorePair64At(gf, 0x30, v);
-                        CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 3);
+                        CALL(AffectMarks_Draw, self, param2, (uint32_t *)(gf + 0x30), 3);
                     }
                 }
             }
@@ -148,7 +148,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                         uint64_t v = CALL64(Place_GetScreenPos, L, H, 0);
                         *(volatile uint32_t *)(gf + 0x1c) = (uint32_t)v;
                         *(volatile uint32_t *)(gf + 0x20) = (uint32_t)(v >> 32);
-                        CALL(sub_40e1f0, self, param2,
+                        CALL(AffectMarks_Draw, self, param2,
                                   (uint32_t *)(gf + 0x1c), sel);
                     }
                 } else {
@@ -157,7 +157,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     {
                         uint64_t v = CALL64(Place_GetScreenPos, L, H, 0);
                         StorePair64At(gf, 0x30, v);
-                        CALL(sub_40e1f0, self, param2,
+                        CALL(AffectMarks_Draw, self, param2,
                                   (uint32_t *)(gf + 0x30), sel);
                     }
                 }
@@ -202,7 +202,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                             uint32_t sel;
                             if (A >= 5) sel = 1;
                             else sel = *(volatile uint32_t *)(gf + 0x2c);
-                            CALL(sub_40e1f0, self, param2,
+                            CALL(AffectMarks_Draw, self, param2,
                                       (uint32_t *)(gf + 0x30), sel);
                         }
                     } else if (lowNib == 2 || lowNib == 6) {
@@ -211,7 +211,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                             uint32_t sel;
                             if (A >= 5) sel = 2;
                             else sel = *(volatile uint32_t *)(gf + 0x2c);
-                            CALL(sub_40e1f0, self, param2,
+                            CALL(AffectMarks_Draw, self, param2,
                                       (uint32_t *)(gf + 0x30), sel);
                         }
                     }
@@ -226,7 +226,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                             (*(uint8_t *)(ADDR(Place_State) + C) & 0x20) == 0) {
                             uint64_t v = CALL64(Place_GetScreenPos, outer, col, 0);
                             StorePair64At(gf, 0x38, v);
-                            CALL(sub_40e1f0, self, param2,
+                            CALL(AffectMarks_Draw, self, param2,
                                       (uint32_t *)(gf + 0x38), 2);
                         }
                     }
@@ -235,7 +235,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                 if (CALL(Monster_IsBoostedBy, outer, col, B, A) != 0) {
                     uint64_t v = CALL64(Place_GetScreenPos, outer, col, 0);
                     StorePair64At(gf, 0x40, v);
-                    CALL(sub_40e1f0, self, param2,
+                    CALL(AffectMarks_Draw, self, param2,
                               (uint32_t *)(gf + 0x40), 5);
                 }
             }

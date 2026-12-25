@@ -3,7 +3,7 @@
 /* Sums card counts for a card and its linked cards, comparing against a lookup value. */
 static uint32_t CardCheck_Slot_4673b0(void *self, uint32_t mode, uint32_t card) {
     uint32_t id = CALL(Card_FromKind, card) & 0xffffu;
-    return CALL(sub_4672f0, self, mode, id);
+    return CALL(DeckTable_CountCopies, self, mode, id);
 }
 
 static uint32_t CardCheck_Pair_4673b0(void *self, uint32_t card) {
@@ -12,14 +12,14 @@ static uint32_t CardCheck_Pair_4673b0(void *self, uint32_t card) {
     return acc;
 }
 
-GAME_FN(0x4673b0, THISCALL, uint32_t, CheckCardCounts_4673b0, (void *self, uint32_t arg1)) {
+GAME_FN(0x4673b0, THISCALL, uint32_t, DeckTable_IsUnderCopyLimit, (void *self, uint32_t arg1)) {
     uint32_t sum;
     uint32_t limit;
     uint32_t id;
 
-    sum = CALL(sub_4672f0, self, 2, arg1);
-    sum += CALL(sub_4672f0, self, 1, arg1);
-    sum += CALL(sub_4672f0, self, 0, arg1);
+    sum = CALL(DeckTable_CountCopies, self, 2, arg1);
+    sum += CALL(DeckTable_CountCopies, self, 1, arg1);
+    sum += CALL(DeckTable_CountCopies, self, 0, arg1);
 
     limit = CALL(Card_GetLimit, arg1);
     id = CALL(Card_Kind, arg1) & 0xffffu;

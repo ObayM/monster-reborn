@@ -7,23 +7,24 @@ static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 static void append(struct str *s, const char *more, int last)
 {
     int n = len(more), all = s->len + n;
-    if ((uint32_t)(GAME_VAR(int, ADDR(String_NoPosition)) - s->len) <= (uint32_t)n) CALL(Xlen_5c1ad6);
-    if (!n || !(uint8_t)CALL(StrBuf_Reserve, s, all, 0)) return;
+    if ((uint32_t)(GAME_VAR(int, ADDR(String_NoPosition)) - s->len) <= (uint32_t)n) CALL(String_ThrowLengthError);
+    if (!n || !(uint8_t)CALL(String_Reserve, s, all, 0)) return;
     __builtin_memcpy(s->text + s->len, more, n);
     if (last) { s->len = all; s->text[all] = 0; }
-    else CALL(sub_402960, s, all);
+    else CALL(String_SetLength, s, all);
 }
-GAME_FN(0x401f20, CDECLCALL, void, SetFontNames_401f20, (uint32_t language))
+/* Names the six card and dialog files for a language. */
+GAME_FN(0x401f20, CDECLCALL, void, DataFile_SetLanguageNames, (uint32_t language))
 {
-    static const uint32_t fonts[6] = { 0x5f25a8, 0x5f2578, 0x5f2548, 0x5f2518, 0x5f24e8, 0x5f24b8 };
+    static const uint32_t fonts[6] = { 0x5f25a8, 0x5f2578, 0x5f2548, 0x5f2518, 0x5f24e8, ADDR(DialogText_File) };
     language &= 0xffff;
     for (uint32_t i = 0; i < 6; i++) {
         struct str s;
-        const char *name = GAME_VAR(const char *, 0x5eb444 + i * 4);
+        const char *name = GAME_VAR(const char *, ADDR(DataFile_BaseNames) + i * 4);
         s.alloc = i * 4;
-        CALL(RefString_Release, &s, 0);
+        CALL(String_Tidy, &s, 0);
         int n = len(name);
-        if ((uint8_t)CALL(StrBuf_Reserve, &s, n, 1)) { __builtin_memcpy(s.text, name, n); CALL(sub_402960, &s, n); }
+        if ((uint8_t)CALL(String_Reserve, &s, n, 1)) { __builtin_memcpy(s.text, name, n); CALL(String_SetLength, &s, n); }
         if (language == 0) CALL(String_AppendN, &s, STR(0x5eb4f0, "JPN"), len((char *)STR(0x5eb4f0, "JPN")));
         else if (language <= 5) append(&s, (char *)(STR(0x5eb4f0, "JPN") - language * 4), 0);
         append(&s, (char *)STR(0x5eb4d4, ".bin"), 1);

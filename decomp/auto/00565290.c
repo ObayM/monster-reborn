@@ -1,22 +1,22 @@
 #include "../decomp.h"
 
 GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
-    if (GAME_VAR(uint8_t, 0xa53710) & 1) return;
-    GAME_VAR(uint8_t, 0xa53710) |= 1;
+    if (TimerList_IsGone & 1) return;
+    TimerList_IsGone |= 1;
 
     uint32_t node, *slot = &node;
     *slot = ADDR(Timer_Set);
 
-    uint32_t p = GAME_VAR(uint32_t, 0xa5371c);
+    uint32_t p = Timer_SetHead;
     uint32_t first = *(uint32_t *)p;
 
     CALL(TimerSet_EraseRange, 0xa53718u, (uint32_t)slot, first, p);
 
-    uint32_t p2 = GAME_VAR(uint32_t, 0xa5371c);
+    uint32_t p2 = Timer_SetHead;
     CALL(Mem_Free, p2);
 
-    GAME_VAR(uint32_t, 0xa5371c) = 0;
-    GAME_VAR(uint32_t, 0xa53724) = 0;
+    Timer_SetHead = 0;
+    Timer_SetCount = 0;
 
     CALL(CritSec_Enter, (uint32_t)slot);
 
@@ -28,5 +28,5 @@ GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
         TimerSet_Nil = 0;
     }
 
-    CALL_THIS(AT_sub_5c1ec9, (uint32_t)slot);
+    CALL_THIS(AT_CritSec_Leave, (uint32_t)slot);
 }

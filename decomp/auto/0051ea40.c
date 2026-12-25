@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* saturating per-channel subtraction of two 5-5-5 packed colors */
-GAME_FN(0x51ea40, THISCALL, uint16_t *, Color555_Sub, (uint16_t *self, uint16_t *other)) {
+GAME_FN(0x51ea40, THISCALL, uint16_t *, Color555_SubSat, (uint16_t *self, uint16_t *other)) {
     uint32_t b = *other;
     uint32_t a = *self;
 

@@ -1,10 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x585d50, CDECLCALL, uint16_t, Run_ReturnTargetToHand, (uint8_t *card))
-{
-    uint32_t place = (uint32_t)card;
-    if (card[4] & 4 || !CALL(Effect_TargetIsThere, card, 0, &place)) return 0;
-    uint32_t player = place & 0xff, i = place >> 8 & 0xff;
-    if (GAME_VAR(uint16_t, ADDR(Place_Card) + (player & 1) * 0xd44 + i * 0x90) & 0xfff) CALL(Place_ReturnToHandBy, card, player, i);
+GAME_FN(0x585d50, CDECLCALL, uint16_t, Run_ReturnTargetToHand, (Effect *effect)) {
+    uint32_t target = (uint32_t)effect;
+    if (effect->negated || !CALL(Effect_TargetIsThere, effect, 0, &target))
+        return 0;
+    uint32_t player = target & 0xff;
+    uint32_t place = target >> 8 & 0xff;
+    if (PLACE_OF(player, place)->card.id != 0)
+        CALL(Place_ReturnToHandBy, effect, player, place);
     return 0;
 }

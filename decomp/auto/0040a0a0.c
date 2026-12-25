@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns 1 if any object in the 0x10-byte-stride array [begin=+8, end=+0xc] answers true to its vtable[1] query */
-GAME_FN(0x40a0a0, THISCALL, uint32_t, Container_AnyVirtualTrue, (uint8_t *self)) {
+GAME_FN(0x40a0a0, THISCALL, uint32_t, EffectList_AnyBusy, (uint8_t *self)) {
     uint8_t *p = FIELD(uint8_t *, self, 8);
     uint32_t end = FIELD(uint32_t, self, 0xc);
     if ((uint32_t)p != end) {

@@ -60,13 +60,13 @@ static uint32_t BlendPixel_4a1ad0(uint32_t src, uint32_t dst)
 }
 
 /* alpha-blends a rectangular portion of one pixel buffer into another */
-GAME_FN(0x4a1ad0, THISCALL, uint32_t, BlitBlend_4a1ad0,
+GAME_FN(0x4a1ad0, THISCALL, uint32_t, Canvas_FlipAlpha,
         (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3,
          uint32_t a4, uint32_t a5, uint32_t a6))
 {
     uint32_t ctx = *(uint32_t *)((uint8_t *)a1 + 8);
 
-    if (CALL(Rect_UpdateClipped, self, a1, a2, a3, a4, a5, a6) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, a1, a2, a3, a4, a5, a6) != 0)
         return 0;
 
     uint8_t *sb = (uint8_t *)self;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans nearby objects around a candidate point and records the first valid match */
-GAME_FN(0x440d70, THISCALL, void, sub_440d70, (uint8_t *self, uint8_t *param2)) {
+GAME_FN(0x440d70, THISCALL, void, CoinDialog_HandleInput, (uint8_t *self, uint8_t *param2)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t vt, mgr, mgr_vt, idx, e8_vt, arr110, base148, obj, obj_vt;
     uint32_t res, sel_idx;

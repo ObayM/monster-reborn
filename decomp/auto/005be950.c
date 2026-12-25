@@ -6,7 +6,7 @@ GAME_FN(0x5be950, CDECLCALL, void, SideDeck_AddCard, (uint32_t param)) {
     uint16_t *state;
     uint16_t *list;
 
-    CALL(sub_5be820, param);
+    CALL(Trunk_BeforeAdd, param);
     if (CALL(Deck_HasRoomForCopy, param) == 0)
         return;
 

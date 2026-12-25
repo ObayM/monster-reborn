@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Copies a rectangle of pixels from a source surface to the destination surface, applying a 24-bit mask. */
-GAME_FN(0x4a0d40, THISCALL, uint32_t, sub_4a0d40, (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
+GAME_FN(0x4a0d40, THISCALL, uint32_t, Canvas_DrawRgb, (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
     uint32_t field8 = FIELD(uint32_t, arg1, 8);
     uint32_t iVar6;
     uint32_t width;
@@ -12,7 +12,7 @@ GAME_FN(0x4a0d40, THISCALL, uint32_t, sub_4a0d40, (uint8_t *self, uint8_t *arg1,
     uint32_t dst;
     uint32_t mask;
 
-    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

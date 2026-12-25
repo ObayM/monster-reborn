@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Looks up the record for the currently signaled event index/kind, arms it (or runs its check) and updates the 7-bit tag counter at Command_State */
-GAME_FN(0x404460, CDECLCALL, void, sub_404460, (void)) {
+GAME_FN(0x404460, CDECLCALL, void, Command_FlashCard, (void)) {
     uint32_t dword = Event_Arg2;
     uint32_t idx = (dword >> 8) & 0xff;
     uint32_t kind = dword & 0xff;
@@ -19,13 +19,13 @@ GAME_FN(0x404460, CDECLCALL, void, sub_404460, (void)) {
             return;
         }
         if (v & 2) {
-            CALL(sub_449780, a, idx + kind);
+            CALL(FieldView_MarkZone, a, idx + kind);
         }
         return;
     }
 
     if (kind == 0xe) {
-        uint32_t rec = CALL(Record_GetSubBlock, a, 0xe);
+        uint32_t rec = CALL(CardViews_GetPile, a, 0xe);
         uint32_t v = Command_State;
         if ((v & 0x7f) == 0) {
             uint32_t t = ((v + 1) ^ v) & 0x7f;
@@ -48,7 +48,7 @@ GAME_FN(0x404460, CDECLCALL, void, sub_404460, (void)) {
     }
 
     {
-        uint32_t rec = CALL(Slot_GetEntry, a, kind, idx);
+        uint32_t rec = CALL(CardViews_Get, a, kind, idx);
         if (rec != 0) {
             uint32_t v = Command_State;
             if ((v & 0x7f) == 0) {

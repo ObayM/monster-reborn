@@ -14,7 +14,7 @@ struct MsgRef {
 _Static_assert(offsetof(MsgRef, vptr) == 0 && offsetof(MsgRef, payload) == 4 &&
                offsetof(MsgRef, next) == 8 && offsetof(MsgRef, prev) == 0xc, "MsgRef");
 
-GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
+GAME_FN(0x40a0d0, CDECLCALL, uint32_t, Command_ShowCardList, (void)) {
     uint32_t cardid;
     uint32_t g;
     uint32_t heap;
@@ -30,7 +30,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
     cardid = CALL(Card_FromKind, (uint32_t)Event_Arg3) & 0xffffu;
     g = Command_State;
     if ((g & 0x7fu) != 0) {
-        heap = GAME_VAR(uint32_t, 0x5f3280);
+        heap = DuelField_Instance;
         p = FIELD(uint32_t, (void *)heap, 0x132c);
         end = FIELD(uint32_t, (void *)heap, 0x1330);
         if (p != end) {
@@ -66,14 +66,14 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
 
     obj = CALL(Mem_Alloc, 0x20);
     if (obj != 0) {
-        payload = CALL(CardList_Init_456490, obj, cardid, (uint32_t)&v4, (uint32_t)&v2);
+        payload = CALL(LinkEffect_Construct, obj, cardid, (uint32_t)&v4, (uint32_t)&v2);
     } else {
         payload = 0;
     }
 
-    heap = GAME_VAR(uint32_t, 0x5f3280);
+    heap = DuelField_Instance;
     local.payload = 0;
-    local.vptr = 0x5da438;
+    local.vptr = ADDR(SharedRef_EffectVtable);
     local.prev = 0;
     local.next = 0;
     fn = GAME_VAR(uint32_t, 0x5da43c);
@@ -84,6 +84,6 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
         local.next = (uint32_t)&local;
     }
     end = FIELD(uint32_t, (void *)heap, 0x1330);
-    CALL(Vec16_Insert_40c3e0, heap + 0x1328, end, (uint32_t)&local);
-    return CALL(SharedRef_Dtor_40c240, (uint32_t)&local);
+    CALL(Vector_InsertEffectRef, heap + 0x1328, end, (uint32_t)&local);
+    return CALL(SharedRef_DestructEffect, (uint32_t)&local);
 }

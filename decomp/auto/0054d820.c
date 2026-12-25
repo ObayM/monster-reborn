@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Calls vtable[0x38](&a,&b) on obj, then dispatches on mode to call this->vtable[0x48] with adjusted coordinates. */
-GAME_FN(0x54d820, THISCALL, uint32_t, sub_54d820,
+/* Draws a picture centered or by one of its corners. */
+GAME_FN(0x54d820, THISCALL, uint32_t, Surface_DrawAt,
         (void *self, void *obj, uint32_t a2, uint32_t a3, uint32_t mode, uint32_t a5))
 {
     if (obj == (void *)0) {

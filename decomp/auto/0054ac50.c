@@ -22,7 +22,7 @@ GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next, (TreeIterator *self)) {
     CALL(CritSec_Enter, &lock1);
 
     cur = self->node;
-    sentinel = GAME_VAR(TreeNode *, 0xa52e88);
+    sentinel = GAME_VAR(TreeNode *, ADDR(PoolTree_Nil));
     right = cur->right;
 
     if (right != sentinel) {
@@ -31,12 +31,12 @@ GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next, (TreeIterator *self)) {
         CALL(CritSec_Enter, &lock2);
         p = right;
         n = p->left;
-        sent2 = GAME_VAR(TreeNode *, 0xa52e88);
+        sent2 = GAME_VAR(TreeNode *, ADDR(PoolTree_Nil));
         while (n != sent2) {
             p = n;
             n = p->left;
         }
-        CALL_THIS(AT_sub_5c1ec9, &lock2);
+        CALL_THIS(AT_CritSec_Leave, &lock2);
         self->node = p;
         cur = p;
     } else {
@@ -54,5 +54,5 @@ GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next, (TreeIterator *self)) {
         }
     }
 
-    return CALL_THIS(AT_sub_5c1ec9, &lock1);
+    return CALL_THIS(AT_CritSec_Leave, &lock1);
 }

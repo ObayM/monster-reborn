@@ -8,7 +8,7 @@ GAME_FN(0x5be8e0, CDECLCALL, void, Deck_AddCard, (uint32_t param)) {
     uint32_t val;
     uint32_t count;
 
-    CALL(sub_5be820, param);
+    CALL(Trunk_BeforeAdd, param);
     if (CALL(Deck_HasRoomForCopy, param) != 0 && Deck_MainCount < 0x50) {
         idx = param & 0xffff;
         w = tbl[idx];

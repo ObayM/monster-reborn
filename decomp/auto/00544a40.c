@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like: sets vtable, releases two refcounted string buffers (CString-style) and clears them */
-GAME_FN(0x544a40, THISCALL, void, StrPair_Destroy, (uint32_t *self)) {
+GAME_FN(0x544a40, THISCALL, void, Font_Destruct, (uint32_t *self)) {
     uint32_t p;
     uint8_t *h;
     uint8_t c;

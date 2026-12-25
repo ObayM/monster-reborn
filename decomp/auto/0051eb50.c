@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes per-channel unsigned difference of two RGB triplets, clamping negatives to 0, then sets alpha to 0xff */
-GAME_FN(0x51eb50, THISCALL, void, Rgb_SubClamp, (uint8_t *self, uint8_t *other)) {
+GAME_FN(0x51eb50, THISCALL, void, Color32_SubSatBgr, (uint8_t *self, uint8_t *other)) {
     uint16_t d0 = (uint16_t)(self[0] - other[0]);
     uint16_t d1 = (uint16_t)(self[1] - other[1]);
     uint16_t d2 = (uint16_t)(self[2] - other[2]);

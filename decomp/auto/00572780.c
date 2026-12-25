@@ -10,7 +10,7 @@ GAME_FN(0x572780, CDECLCALL, uint32_t, Command_FusionToGrave, (void))
         show_move(MOVING, player | 0x8018, ((0xe + away) | 0xc020) << 1 | player);
         return NEXT_STEP();
     }
-    uint32_t busy = CALL(List_AnyPredicateTrue_44ba10);
+    uint32_t busy = CALL(DuelField_IsBusy);
     if (busy) return busy;
     if (away) CALL(Banished_AddCard, &MOVING, 0); else CALL(Grave_AddCard, &MOVING);
     return END_COMMAND();

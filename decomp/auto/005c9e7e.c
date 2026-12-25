@@ -8,16 +8,16 @@ static void Call5ca02a(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint3
     CALL(Calendar_SetTime, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
 }
 
-GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, TimeRangeCheck_5c9e7e, (uint8_t *param_1)) {
+GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, Time_CheckDstRange, (uint8_t *param_1)) {
     uint32_t p5;
     int32_t lo, hi, cur;
 
-    if (GAME_VAR(uint32_t, 0x5f1af4) == 0)
+    if (GAME_VAR(uint32_t, ADDR(Time_UsesDaylight)) == 0)
         return 0;
 
     p5 = FIELD(uint32_t, param_1, 0x14);
-    if (p5 != GAME_VAR(uint32_t, 0x5f1b88) || p5 != GAME_VAR(uint32_t, 0x5f1b98)) {
-        if (GAME_VAR(uint32_t, 0xa53a60) == 0) {
+    if (p5 != GAME_VAR(uint32_t, ADDR(Time_DstStartYear)) || p5 != GAME_VAR(uint32_t, ADDR(Time_DstEndYear))) {
+        if (GAME_VAR(uint32_t, ADDR(Time_UsesSystemZone)) == 0) {
             Call5ca02a(1u, 1u, p5, 4u, 1u, 0u, 0u, 2u, 0u, 0u, 0u);
             Call5ca02a(0u, 1u, FIELD(uint32_t, param_1, 0x14), 10u, 5u, 0u, 0u, 2u, 0u, 0u, 0u);
         } else {
@@ -64,8 +64,8 @@ GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, TimeRangeCheck_5c9e7e, (uint8_t *param_1)
         }
     }
 
-    lo = GAME_VAR(int32_t, 0x5f1b8c);
-    hi = GAME_VAR(int32_t, 0x5f1b9c);
+    lo = Time_DstStartDay;
+    hi = Time_DstEndDay;
     cur = FIELD(int32_t, param_1, 0x1c);
 
     if (lo < hi) {
@@ -88,7 +88,7 @@ GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, TimeRangeCheck_5c9e7e, (uint8_t *param_1)
         t += FIELD(uint32_t, param_1, 0x00);
         t = t * 1000u;
         if (cur == lo)
-            return ((int32_t)t >= GAME_VAR(int32_t, 0x5f1b90)) ? 1u : 0u;
-        return ((int32_t)t < GAME_VAR(int32_t, 0x5f1ba0)) ? 1u : 0u;
+            return ((int32_t)t >= Time_DstStartMs) ? 1u : 0u;
+        return ((int32_t)t < GAME_VAR(int32_t, ADDR(Time_DstEndMs))) ? 1u : 0u;
     }
 }

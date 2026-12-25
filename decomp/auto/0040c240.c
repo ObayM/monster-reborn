@@ -10,8 +10,8 @@ struct SharedRef2 {
 _Static_assert(offsetof(SharedRef2, obj) == 4 && offsetof(SharedRef2, next) == 8 && offsetof(SharedRef2, prev) == 0xc, "SharedRef2");
 
 /* destructor of a shared-ownership pointer on a circular list; last holder deletes the object */
-GAME_FN(0x40c240, THISCALL, void, SharedRef_Dtor_40c240, (SharedRef2 *self)) {
-    self->vtbl = 0x5da438;
+GAME_FN(0x40c240, THISCALL, void, SharedRef_DestructEffect, (SharedRef2 *self)) {
+    self->vtbl = ADDR(SharedRef_EffectVtable);
     if (self->next != NULL) {
         if (self->next == self) {
             if (self->obj != NULL) {
@@ -25,5 +25,5 @@ GAME_FN(0x40c240, THISCALL, void, SharedRef_Dtor_40c240, (SharedRef2 *self)) {
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = 0x5da448;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Adds 12 to a counter and records whether the signed result is at most 0x100. */
-GAME_FN(0x44f370, THISCALL, uint32_t, sub_44f370, (uint8_t *self)) {
+GAME_FN(0x44f370, THISCALL, uint32_t, SetEffect_Update, (uint8_t *self)) {
     uint32_t value = *(uint32_t *)(self + 0x10) + 0x0c;
     uint8_t flag = (int32_t)value <= 0x100;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Builds and normalizes a 3-dword accumulator from a byte string, then stores a 16-bit exponent field. */
-GAME_FN(0x5ce951, CDECLCALL, uint32_t, sub_5ce951, (char *str, uint32_t count, uint32_t *out)) {
+GAME_FN(0x5ce951, CDECLCALL, uint32_t, Float12_PackDigits, (char *str, uint32_t count, uint32_t *out)) {
     uint32_t tmp[3];
     uint32_t exp = 0x404eu;
     uint32_t eax_val = count;
@@ -19,14 +19,14 @@ GAME_FN(0x5ce951, CDECLCALL, uint32_t, sub_5ce951, (char *str, uint32_t count, u
 
             CALL(UInt96_Shl1, out);
             CALL(UInt96_Shl1, out);
-            CALL(add_12, out, tmp);
+            CALL(UInt96_Add, out, tmp);
             CALL(UInt96_Shl1, out);
 
             tmp[1] = 0;
             tmp[2] = 0;
             tmp[0] = (uint32_t)(int32_t)(*(signed char *)str);
 
-            eax_val = CALL(add_12, out, tmp);
+            eax_val = CALL(UInt96_Add, out, tmp);
 
             str++;
             remaining--;

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* destroys the shared-reference object, unlinking it from its partner list and resetting its vtable */
-GAME_FN(0x448f10, THISCALL, void, sub_448f10, (uint32_t *self)) {
-    self[0] = 0x5db050;
+GAME_FN(0x448f10, THISCALL, void, SharedRef_DestructNoticeWindow, (uint32_t *self)) {
+    self[0] = ADDR(NoticeWindowRef_Vtable);
 
     if (self[2] != 0) {
         if (self[2] == (uint32_t)self) {
@@ -24,5 +24,5 @@ GAME_FN(0x448f10, THISCALL, void, sub_448f10, (uint32_t *self)) {
     }
 
     self[1] = 0;
-    self[0] = 0x5da448;
+    self[0] = ADDR(SharedRef_BaseVtable);
 }

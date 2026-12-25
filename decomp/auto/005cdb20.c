@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* _stricmp: case-insensitive string compare, locale-aware path takes the CRT lock */
-GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const uint8_t *s2)) {
+GAME_FN(0x5cdb20, CDECLCALL, int32_t, Crt_StrCompareNoCase, (const uint8_t *s1, const uint8_t *s2)) {
     uint8_t c = 0xff;
     uint8_t a, b;
     uint32_t locked;
     int32_t res;
 
-    if (GAME_VAR(int32_t, 0xa539dc) == 0) {
+    if (GAME_VAR(int32_t, ADDR(Locale_CtypeId)) == 0) {
         for (;;) {
             for (;;) {
                 if (c == 0) {
@@ -35,10 +35,10 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
         }
     }
 
-    GAME_VAR(int32_t, 0xa5994c) += 1;
-    if (GAME_VAR(int32_t, 0xa59948) > 0) {
-        GAME_VAR(int32_t, 0xa5994c) -= 1;
-        CALL(CrtLock_5c646e, 0x13);
+    Locale_ReaderCount += 1;
+    if (GAME_VAR(int32_t, ADDR(Locale_SetterActive)) > 0) {
+        Locale_ReaderCount -= 1;
+        CALL(Crt_Lock, 0x13);
         locked = 1;
     } else {
         locked = 0;
@@ -50,8 +50,8 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
         w2 = (w2 & ~0xffu) | *s2++;
         w1 = (w1 & ~0xffu) | *s1++;
         if ((uint8_t)w1 == (uint8_t)w2) continue;
-        w1 = CALL(CRT_ToLower_5c4202, w1);
-        w2 = CALL(CRT_ToLower_5c4202, w2);
+        w1 = CALL(Crt_ToLowerLocale, w1);
+        w2 = CALL(Crt_ToLowerLocale, w2);
         if ((uint8_t)w1 == (uint8_t)w2) continue;
         w2 = (uint8_t)w1 < (uint8_t)w2 ? 0xffffffffu : 1;
         break;
@@ -59,9 +59,9 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
     res = (int32_t)w2;
 
     if (locked == 0) {
-        GAME_VAR(int32_t, 0xa5994c) -= 1;
+        Locale_ReaderCount -= 1;
     } else {
-        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x13);
+        CALL(Crt_Unlock, 0x13);
     }
     return res;
 }

@@ -1,18 +1,12 @@
 #include "../decomp.h"
 
-GAME_FN(0x5831f0, CDECLCALL, uint32_t, CanUse_DarkSpiritOfTheSilent, (uint8_t *obj)) {
-    uint32_t word = *(uint16_t *)(obj + 2);
-
-    if ((word & 0xfc0) != 0x480) {
+/* Only usable against the other player's side of the field */
+GAME_FN(0x5831f0, CDECLCALL, uint32_t, CanUse_DarkSpiritOfTheSilent, (uint8_t *effect)) {
+    uint16_t at = *(uint16_t *)(effect + 2);
+    if ((at & 0xfc0) != 0x480)
         return 0;
-    }
-
-    uint32_t side = obj[0x10];
-    if (side == (word & 1)) {
+    uint32_t side = effect[0x10];
+    if (side == (at & 1))
         return 0;
-    }
-
-    uint32_t index = obj[0x11];
-    uint32_t result = CALL(Place_CanBeTargeted, side, index);
-    return result != 0;
+    return CALL(Place_CanBeTargeted, side, effect[0x11]) != 0;
 }

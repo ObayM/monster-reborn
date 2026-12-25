@@ -14,7 +14,7 @@ static int32_t Mul32_450fd0(int32_t a, int32_t b) {
 }
 
 /* draws the radial ring and blends the selected sprite through the draw routine */
-GAME_FN(0x450fd0, THISCALL, uint32_t, sub_450fd0, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x450fd0, THISCALL, uint32_t, BreakEffect_Draw, (uint8_t *self, uint8_t *arg)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     FIELD(uint32_t, frame, 0x10) = 0;
 
@@ -55,7 +55,7 @@ GAME_FN(0x450fd0, THISCALL, uint32_t, sub_450fd0, (uint8_t *self, uint8_t *arg))
 
         uint32_t idx1 = (u - 0x80u) & 0x1ffu;
         uint32_t idx2 = u & 0x1ffu;
-        const int32_t *tbl = (const int32_t *)0xa52ee8;
+        const int32_t *tbl = (const int32_t *)ADDR(Math_Cosines);
         int32_t t1 = tbl[idx1];
         int32_t t2 = tbl[idx2];
 
@@ -83,9 +83,9 @@ GAME_FN(0x450fd0, THISCALL, uint32_t, sub_450fd0, (uint8_t *self, uint8_t *arg))
 
     uint32_t selected;
     if ((flags & 0x3eu) == 0x16u) {
-        selected = CALL(sub_41f130, self + 0xac, param);
+        selected = CALL(CardArt_GetHandPicture, self + 0xac, param);
     } else {
-        selected = CALL(sub_41f2e0, self + 0xac, param);
+        selected = CALL(CardArt_GetFieldPicture, self + 0xac, param);
     }
 
     uint32_t vtSel = FIELD(uint32_t, (uint8_t *)selected, 0);

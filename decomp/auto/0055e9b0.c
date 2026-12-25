@@ -15,7 +15,7 @@ _Static_assert(offsetof(Obj55e9b0, vtbl) == 0x00, "vtbl");
 _Static_assert(offsetof(Obj55e9b0, field4) == 0x04, "field4");
 _Static_assert(offsetof(Obj55e9b0, str_len) == 0x10, "str_len");
 
-GAME_FN(0x55e9b0, THISCALL, uint32_t, sub_55e9b0, (Obj55e9b0 *self)) {
+GAME_FN(0x55e9b0, THISCALL, uint32_t, Sound_ReloadIfLost, (Obj55e9b0 *self)) {
     if (self->str_len != 0) {
         uint32_t obj = self->field4;
         if (obj == 0) return 1;

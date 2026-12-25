@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts a 32-bit source pixel into a 16-bit destination pixel using per-object and global lookup tables */
-GAME_FN(0x51e480, THISCALL, uint32_t, ColorConvert_51e480,
+GAME_FN(0x51e480, THISCALL, uint32_t, Tinted565_SubKeyed,
         (const uint8_t *self, uint16_t *dst, const uint32_t *src))
 {
     uint32_t V, base, b1, b2, b3, combined, H, T, edx, old, eax, edi, res;
@@ -14,7 +14,7 @@ GAME_FN(0x51e480, THISCALL, uint32_t, ColorConvert_51e480,
 
     V = *src;
     base = (uint32_t)self[0] << 8;
-    tabA = (const uint8_t *)0xa2ee04;
+    tabA = (const uint8_t *)ADDR(Pixel_MulTable);
     tabB = (const uint16_t *)0x62ee04;
 
     b1 = (uint32_t)(tabA[base + ((V >> 8) & 0xf8u)] & 0xf8u);

@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* scalar deleting destructor for an audio stream object; releases the stream and global buffers */
-GAME_FN(0x4916c0, THISCALL, uint32_t, sub_4916c0, (uint32_t self, uint32_t flags)) {
+GAME_FN(0x4916c0, THISCALL, uint32_t, AcmReader_Delete, (uint32_t self, uint32_t flags)) {
     uint32_t adjusted = self - *(uint32_t *)(self - 4u);
     uint32_t p = adjusted - 0x40u;
 
     uint32_t vt0 = *(uint32_t *)p;
     uint32_t vtbl_off = *(uint32_t *)(vt0 + 4u);
-    *(uint32_t *)(p + vtbl_off) = 0x5dbf24u;
+    *(uint32_t *)(p + vtbl_off) = ADDR(AcmReader_Vtable);
 
     uint32_t vt1 = *(uint32_t *)p;
     uint32_t vtbl_off2 = *(uint32_t *)(vt1 + 4u);
@@ -35,7 +35,7 @@ GAME_FN(0x4916c0, THISCALL, uint32_t, sub_4916c0, (uint32_t self, uint32_t flags
         CALL_STD(globalFree, mem20);
     }
 
-    *(uint32_t *)(p + 0x40u) = 0x5dbf58u;
+    *(uint32_t *)(p + 0x40u) = ADDR(AudioReader_BaseVtable);
 
     if ((flags & 1u) != 0u) {
         CALL(Mem_Free, p);

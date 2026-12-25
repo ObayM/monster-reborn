@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: releases refcounted string at +0xa8, resets sub-objects, drops shared globals when the instance count hits zero, then calls base cleanup */
-GAME_FN(0x44f8d0, THISCALL, uint32_t, sub_44f8d0, (uint32_t this_)) {
+GAME_FN(0x44f8d0, THISCALL, uint32_t, SummonEffect_Destruct, (uint32_t this_)) {
     uint32_t esi = this_ + 0x28;
     uint32_t edi;
     uint32_t p = FIELD(uint32_t, this_, 0xa8);
@@ -17,27 +17,27 @@ GAME_FN(0x44f8d0, THISCALL, uint32_t, sub_44f8d0, (uint32_t this_)) {
     FIELD(uint32_t, esi, 0x80) = 0;
     FIELD(uint32_t, esi, 0x84) = 0;
     FIELD(uint32_t, esi, 0x88) = 0;
-    FIELD(uint32_t, esi, 0) = 0x5da4b0;
+    FIELD(uint32_t, esi, 0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
 
     edi = esi + 0x5c;
-    CALL(Vec_Erase, edi, FIELD(uint32_t, esi, 0x60), FIELD(uint32_t, esi, 0x64));
+    CALL(OwnVec_Erase, edi, FIELD(uint32_t, esi, 0x60), FIELD(uint32_t, esi, 0x64));
     CALL(OwnVec_Clear, edi);
-    CALL(sub_549630, esi);
+    CALL(AssetList_Destruct, esi);
 
-    FIELD(uint32_t, this_, 0x24) = 0x5da888;
-    GAME_VAR(uint32_t, 0x5f2ff0) = GAME_VAR(uint32_t, 0x5f2ff0) - 1;
-    if (GAME_VAR(uint32_t, 0x5f2ff0) == 0) {
-        uint32_t o = GAME_VAR(uint32_t, 0x5f2ff8);
+    FIELD(uint32_t, this_, 0x24) = ADDR(CardArt_Vtable);
+    CardArt_Users = CardArt_Users - 1;
+    if (CardArt_Users == 0) {
+        uint32_t o = CardArt_FullList;
         if (o != 0) {
             CALL_THIS(((uint32_t *)*(uint32_t *)o)[0x34 / 4], o, 1);
-            GAME_VAR(uint32_t, 0x5f2ff8) = 0;
+            CardArt_FullList = 0;
         }
-        o = GAME_VAR(uint32_t, 0x5f2ff4);
+        o = CardArt_MiniList;
         if (o != 0) {
             CALL_THIS(((uint32_t *)*(uint32_t *)o)[0x34 / 4], o, 1);
-            GAME_VAR(uint32_t, 0x5f2ff4) = 0;
+            CardArt_MiniList = 0;
         }
     }
-    return CALL(sub_45cfe0, this_);
+    return CALL(ScreenObject_Destruct, this_);
 }

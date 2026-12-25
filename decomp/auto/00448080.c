@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* destructor: tears down shared-ref at +0x9c, refcounted string at +0x90, vector at +0x70, then base dtors */
-GAME_FN(0x448080, THISCALL, uint32_t, sub_448080, (uint8_t *self)) {
+GAME_FN(0x448080, THISCALL, uint32_t, Button_Destruct, (uint8_t *self)) {
     uint8_t *base = self + 0x10;
     uint8_t *sr = self + 0x9c;
     uint8_t *vec = base + 0x5c;
     uint32_t ebx, ebp;
     uint32_t p;
 
-    FIELD(uint32_t, sr, 0) = 0x5db008;
+    FIELD(uint32_t, sr, 0) = ADDR(SharedRef_InputVtable);
     p = FIELD(uint32_t, sr, 8);
     if (p != 0) {
         if (p == (uint32_t)sr) {
@@ -24,7 +24,7 @@ GAME_FN(0x448080, THISCALL, uint32_t, sub_448080, (uint8_t *self)) {
         FIELD(uint32_t, sr, 8) = 0;
     }
     FIELD(uint32_t, sr, 4) = 0;
-    FIELD(uint32_t, sr, 0) = 0x5da448;
+    FIELD(uint32_t, sr, 0) = ADDR(SharedRef_BaseVtable);
 
     p = FIELD(uint32_t, base, 0x80);
     if (p != 0) {
@@ -38,23 +38,23 @@ GAME_FN(0x448080, THISCALL, uint32_t, sub_448080, (uint8_t *self)) {
     FIELD(uint32_t, base, 0x80) = 0;
     FIELD(uint32_t, base, 0x84) = 0;
     FIELD(uint32_t, base, 0x88) = 0;
-    FIELD(uint32_t, base, 0) = 0x5da4b0;
+    FIELD(uint32_t, base, 0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base, 0x7fffffff);
 
     ebp = FIELD(uint32_t, base, 0x64);
     ebx = FIELD(uint32_t, base, 0x60);
     (void)ebp;
-    CALL_THIS(AT_Range_DestroyObjects, vec, ebx, FIELD(uint32_t, vec, 8));
+    CALL_THIS(AT_OwnVec_DestroyRange, vec, ebx, FIELD(uint32_t, vec, 8));
     FIELD(uint32_t, vec, 8) = ebx;
     ebp = FIELD(uint32_t, vec, 4);
     while (ebp != ebx) {
-        CALL(Obj_ScalarDelete_40f0a0, ebp, 0);
+        CALL(OwnedPtr_Delete, ebp, 0);
         ebp += 8;
     }
     CALL(Mem_Free, FIELD(uint32_t, vec, 4));
     FIELD(uint32_t, vec, 4) = 0;
     FIELD(uint32_t, vec, 8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;
-    CALL(sub_549630, base);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, base);
+    return CALL(ScreenObject_Destruct, self);
 }

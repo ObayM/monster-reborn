@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down the object referenced at 0x22c: calls vtable[0x20] then vtable[8], then clears flags */
-GAME_FN(0x548660, THISCALL, uint32_t, sub_548660, (void *self)) {
+GAME_FN(0x548660, THISCALL, uint32_t, DirectPad_Release, (void *self)) {
     void *obj = FIELD(void *, self, 0x22c);
     if (obj != NULL) {
         uint32_t fn = *(uint32_t *)(*(uint32_t *)obj + 0x20);

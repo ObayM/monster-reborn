@@ -1,27 +1,18 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x589e60, CDECLCALL, uint16_t, Run_GiantTrunade, (uint8_t *p)) {
-    uint16_t w;
-    uint32_t ecx;
-    uint32_t eax;
-    uint32_t r;
+/* Giant Trunade: every spell and trap on the field goes back to the hand, the card itself excepted */
+GAME_FN(0x589e60, CDECLCALL, uint16_t, Run_GiantTrunade, (Effect *effect)) {
+    uint32_t at, zone, mask, r;
 
-    if ((FIELD(uint8_t, p, 4) & 4) != 0) {
+    if (effect->negated)
         return 0;
-    }
-    if (Ask_RunStep != 0x80) {
+    if (Ask_RunStep != 0x80)
         return 0;
-    }
 
-    w = FIELD(uint16_t, p, 2);
-    eax = w & 1u;
-    ecx = (w >> 1) & 0x1fu;
-    eax <<= 4;
-    ecx += eax;
+    at = effect->from;
+    zone = (at >> 1 & 0x1f) + (at & 1) * 16;
+    mask = 0x07e007e0u ^ 1u << (zone & 31);
 
-    eax = 1u << (ecx & 31u);
-    eax ^= 0x07e007e0u;
-
-    r = CALL(Field_ReturnToHandBy, p, eax);
+    r = CALL(Field_ReturnToHandBy, effect, mask);
     return (r & 0xffff0000u) | 0x7fu;
 }

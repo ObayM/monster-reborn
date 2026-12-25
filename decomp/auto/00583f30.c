@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../cards.h"
 
 GAME_FN(0x583f30, CDECLCALL, uint16_t, Run_Nothing, (void))
 {

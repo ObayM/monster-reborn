@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector-of-16-byte-elements reserve: grows the buffer for the sub-vector at this+(idx+2)*16 */
-GAME_FN(0x464810, THISCALL, void, Vec16_Reserve, (uint32_t self, int32_t idx, uint32_t n)) {
+GAME_FN(0x464810, THISCALL, void, DeckTable_ReserveRow, (uint32_t self, int32_t idx, uint32_t n)) {
     uint32_t v = (uint32_t)(idx + 2) * 16 + self;
     uint32_t cap;
     if (FIELD(uint32_t, v, 4) == 0) {
@@ -17,7 +17,7 @@ GAME_FN(0x464810, THISCALL, void, Vec16_Reserve, (uint32_t self, int32_t idx, ui
         uint32_t src = FIELD(uint32_t, v, 4);
         uint32_t dst = nb;
         while (src != end) {
-            CALL(ListNode_CopyLink, dst, src);
+            CALL(SharedRef_CopyTile, dst, src);
             src += 0x10;
             dst += 0x10;
         }

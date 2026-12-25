@@ -21,12 +21,12 @@ static uint32_t VTableGet(uint32_t obj, uint32_t off) {
     return *(uint32_t *)(*(uint32_t *)(uintptr_t)obj + off);
 }
 
-GAME_FN(0x5486b0, THISCALL, uint32_t, sub_5486b0, (uint8_t *self)) {
+GAME_FN(0x5486b0, THISCALL, uint32_t, DirectPad_Open, (uint8_t *self)) {
     uint32_t local_out;
     LoadParams sp;
     uint32_t i;
 
-    CALL(sub_548660, self);
+    CALL(DirectPad_Release, self);
     FIELD(uint8_t, self, 0x20c) = 0;
     if (FIELD(uint32_t, self, 0x228) == 0x13)
         return 2;
@@ -35,12 +35,12 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, sub_5486b0, (uint8_t *self)) {
     for (i = 0; i < 0x80; i++)
         ((uint32_t *)(self + 8))[i] = 0;
 
-    if (GAME_VAR(uint32_t, 0xa3ee2c) == 0)
+    if (Pad_DeviceCount == 0)
         return 2;
 
     local_out = 0;
     {
-        uint32_t g = GAME_VAR(uint32_t, 0x5f6d4c);
+        uint32_t g = DirectInput_Object;
         uint32_t obj0 = *(uint32_t *)(g + 8);
         uint32_t idx, base, entry, r;
 
@@ -48,7 +48,7 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, sub_5486b0, (uint8_t *self)) {
             return 2;
 
         idx = FIELD(uint32_t, self, 0x228);
-        base = GAME_VAR(uint32_t, 0xa3ee14);
+        base = Pad_Devices;
         entry = base + (idx - 3u) * 20u;
         if (*(uint8_t *)(entry + 0x10) == 0) {
             FIELD(uint32_t, self, 0x228) = 0x13;
@@ -93,7 +93,7 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, sub_5486b0, (uint8_t *self)) {
     {
         uint32_t o = FIELD(uint32_t, self, 0x22c);
         uint32_t vt34 = VTableGet(o, 0x34);
-        uint32_t v = CALL(sub_494020, 6);
+        uint32_t v = CALL(WinApp_GetCurrentWindow, 6);
         uint32_t r = CALL_STD(vt34, o, v, 6);
         if (r != 0) {
             uint32_t chk = FIELD(uint32_t, self, 0x22c);

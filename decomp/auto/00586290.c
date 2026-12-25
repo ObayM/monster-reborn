@@ -1,22 +1,18 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x586290, CDECLCALL, uint32_t, Run_FangOfCritias, (uint16_t *p)) {
-    uint32_t u = p[1];
-    uint32_t idx = ((u >> 1) & 0x1fu) * 0x24u + (u & 1u) * 0x351u;
-    uint32_t v = FIELD(uint32_t, (void *)ADDR(Place_Card), idx * 4u) & 0xfffu;
+/* Only acts while its card is still in the place the effect names, then posts an event and adds a link */
+GAME_FN(0x586290, CDECLCALL, uint32_t, Run_FangOfCritias, (Effect *effect)) {
+    uint32_t from = effect->from;               /* player in bit 0, place in bits 1 to 5 */
+    uint32_t player = from & 1;
+    uint32_t place = (from >> 1) & 0x1f;
 
-    if ((uint16_t)v == p[0]) {
-        uint32_t p1 = (u << 15) | 0x94u;
-        uint32_t p2 = (u >> 1) & 0x1fu;
-        uint8_t g;
+    if (PLACE_OF(player, place)->card.id != effect->id)
+        return 0;
 
-        CALL(Event_Post, p1, p2, 0u, 0u);
+    CALL(Event_Post, (from << 15) | 0x94, place, 0, 0);
 
-        g = GAME_VAR(uint8_t, ADDR(Duel_Turn));
-        uint32_t a3 = (((u >> 1) & 0x1fu) << 8) | (u & 1u);
-        uint32_t a4 = ((uint32_t)(uint8_t)(g << 1) << 8) | 0xbu;
-        uint32_t r = CALL(Event_AddLink, u & 1u, (uint32_t)p[0], a3, a4);
-        return r & 0xffff0000u;
-    }
-    return 0u;
+    uint32_t turn = GAME_VAR(uint8_t, ADDR(Duel_Turn));
+    uint32_t self_spot = (place << 8) | player;
+    uint32_t link_value = ((uint32_t)(uint8_t)(turn << 1) << 8) | 0xb;
+    return CALL(Event_AddLink, player, effect->id, self_spot, link_value) & 0xffff0000u;
 }

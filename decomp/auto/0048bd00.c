@@ -13,7 +13,7 @@ static void bd_wr32(uint32_t addr, uint32_t off, uint32_t val) {
     FIELD(uint32_t, (void *)(uintptr_t)addr, off) = val;
 }
 
-GAME_FN(0x48bd00, THISCALL, uint32_t, sub_48bd00, (uint32_t self, uint32_t arg)) {
+GAME_FN(0x48bd00, THISCALL, uint32_t, VolumeSlider_Draw, (uint32_t self, uint32_t arg)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     if (bd_rd8(self, 0x3c) == 0) {

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* thunk: invokes the thiscall routine at 0x44c710 on the global object at 0x5f34c8 */
-GAME_FN(0x494180, CDECLCALL, uint32_t, sub_494180, (void)) {
-    return CALL(sub_44c710, (void *)0x5f34c8);
+/* thunk: invokes the thiscall routine at Vector_Construct on the global object at ThreadTable_Entries */
+GAME_FN(0x494180, CDECLCALL, uint32_t, ThreadTable_ConstructEntries, (void)) {
+    return CALL(Vector_Construct, (void *)0x5f34c8);
 }

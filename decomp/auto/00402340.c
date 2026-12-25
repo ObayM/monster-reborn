@@ -16,9 +16,9 @@ GAME_FN(0x402340, THISCALL, uint32_t *, DataFile_Init, (uint32_t *self, const ch
     uint32_t len;
     uint32_t i;
 
-    CALL(sub_540e20, self);
+    CALL(GameFile_Construct, self);
     s.tag = (uint32_t)(uint8_t)(uint32_t)src;
-    self[0] = 0x5da358;
+    self[0] = ADDR(DataFile_Vtable);
 
     len = 0;
     while (src[len] != '\0') len++;
@@ -26,14 +26,14 @@ GAME_FN(0x402340, THISCALL, uint32_t *, DataFile_Init, (uint32_t *self, const ch
     s.ptr = 0;
     s.len = 0;
     s.cap = 0;
-    if ((uint8_t)CALL(StrBuf_Reserve, &s, len, 1)) {
+    if ((uint8_t)CALL(String_Reserve, &s, len, 1)) {
         char *buf = (char *)s.ptr;
         for (i = 0; i < len; i++) buf[i] = src[i];
         s.len = len;
         ((char *)s.ptr)[len] = '\0';
     }
 
-    CALL(sub_543170, self, &s);
+    CALL(GameFile_LoadInSearchPaths, self, &s);
 
     if (s.ptr != 0) {
         uint8_t *p = (uint8_t *)s.ptr - 1;

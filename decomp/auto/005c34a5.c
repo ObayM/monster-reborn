@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans backward through 0x14-byte records for signed-range matches, returning a record pointer and bounds */
-GAME_FN(0x5c34a5, CDECLCALL, uint32_t, sub_5c34a5,
+GAME_FN(0x5c34a5, CDECLCALL, uint32_t, Exception_GetTryRange,
         (uint8_t *param_1, int32_t param_2, int32_t param_3,
          uint32_t *param_4, uint32_t *param_5)) {
     uint32_t count = *(uint32_t *)(param_1 + 0x0c);
@@ -13,7 +13,7 @@ GAME_FN(0x5c34a5, CDECLCALL, uint32_t, sub_5c34a5,
     if (param_2 >= 0) {
         for (;;) {
             if (esi == 0xffffffffu) {
-                CALL(inconsistency_5c6f1b);
+                CALL(Crt_Inconsistency);
             }
             esi = esi - 1u;
             uint32_t off = esi * 0x14u;
@@ -41,7 +41,7 @@ GAME_FN(0x5c34a5, CDECLCALL, uint32_t, sub_5c34a5,
     *param_4 = esi;
     *param_5 = prev;
     if (prev > count || esi > prev) {
-        CALL(inconsistency_5c6f1b);
+        CALL(Crt_Inconsistency);
     }
     return base + esi * 0x14u;
 }

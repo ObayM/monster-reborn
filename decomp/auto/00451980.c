@@ -16,17 +16,17 @@ static int32_t sub_451980_div2(int32_t x)
     return (int32_t)((uint32_t)x - (uint32_t)(x >> 31)) >> 1;
 }
 
-GAME_FN(0x451980, THISCALL, void, sub_451980, (uint32_t self, uint32_t arg))
+GAME_FN(0x451980, THISCALL, void, DuelStartEffect_Draw, (uint32_t self, uint32_t arg))
 {
     uint8_t *gf = (uint8_t *)guest_frame();
-    uint32_t P = GAME_VAR(uint32_t, 0x5f2fb8);
+    uint32_t P = Game_Instance;
     uint32_t base = P + 0x38c;
 
     uint32_t init0 = sub_451980_rd32(base + 0x28);
     sub_451980_wr32((uint32_t)(uintptr_t)(gf + 0x18), self);
 
     if (init0 == 0) {
-        uint32_t v = CALL(sub_54d760);
+        uint32_t v = CALL(Surface_MakeNew);
         uint32_t vt = sub_451980_rd32(base + 0x24);
         CALL_THIS(sub_451980_rd32(vt + 4), base + 0x24);
         if (v != 0) {
@@ -52,7 +52,7 @@ GAME_FN(0x451980, THISCALL, void, sub_451980, (uint32_t self, uint32_t arg))
 
     if (lvl < 0x40) {
         uint32_t idx = ((uint32_t)lvl * 2u) & 0x1ffu;
-        int32_t t = (int32_t)sub_451980_rd32(0xa52ee8u + idx * 4u);
+        int32_t t = (int32_t)sub_451980_rd32(ADDR(Math_Cosines) + idx * 4u);
         int32_t q = sub_451980_div256(t);
         q = sub_451980_div2(q);
         scale = (int32_t)((uint32_t)q + 0x100u);
@@ -62,12 +62,12 @@ GAME_FN(0x451980, THISCALL, void, sub_451980, (uint32_t self, uint32_t arg))
 
     if (lvl < 0x40) {
         uint32_t idx = ((uint32_t)lvl * 2u - 0x80u) & 0x1ffu;
-        scale2 = (int32_t)sub_451980_rd32(0xa52ee8u + idx * 4u) >> 8;
+        scale2 = (int32_t)sub_451980_rd32(ADDR(Math_Cosines) + idx * 4u) >> 8;
     } else if (lvl <= 0x100) {
         scale2 = 0x100;
     } else {
         uint32_t idx = ((uint32_t)lvl * 2u) & 0x1ffu;
-        scale2 = (int32_t)sub_451980_rd32(0xa52ee8u + idx * 4u) >> 8;
+        scale2 = (int32_t)sub_451980_rd32(ADDR(Math_Cosines) + idx * 4u) >> 8;
     }
 
     uint32_t sub = self + 0x14;
@@ -120,7 +120,7 @@ GAME_FN(0x451980, THISCALL, void, sub_451980, (uint32_t self, uint32_t arg))
     int32_t fin = (int32_t)sub_451980_rd32(saved + 0x10);
     if (fin >= 0x140) {
         sub_451980_wr8(saved + 0x04, 0);
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3400);
+        uint32_t g = DuelTransition_Instance;
         if (g != 0) {
             sub_451980_wr8(g + 0x05, 0);
         }

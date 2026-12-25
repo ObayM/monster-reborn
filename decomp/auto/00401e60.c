@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* calls sub_401e70, then tail-calls sub_401e80 */
-GAME_FN(0x401e60, CDECLCALL, uint32_t, sub_401e60, (void)) {
-    CALL(sub_401e70);
-    return CALL(sub_401e80);
+/* calls CardSortFile_Construct, then tail-calls CardSortFile_RegisterExit */
+GAME_FN(0x401e60, CDECLCALL, uint32_t, CardSortFile_StaticInit, (void)) {
+    CALL(CardSortFile_Construct);
+    return CALL(CardSortFile_RegisterExit);
 }

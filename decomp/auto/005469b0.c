@@ -1,7 +1,7 @@
 #include "../pictures.h"
 
 /* draws a picture from a file on a device context, whichever way it was loaded: a bitmap, an IPicture or the JPEG decoder. 1 if it worked */
-GAME_FN(0x5469b0, THISCALL, uint32_t, DrawFile_5469b0, (uint8_t *self, uint32_t dc))
+GAME_FN(0x5469b0, THISCALL, uint32_t, Picture_DrawToDC, (uint8_t *self, uint32_t dc))
 {
     int w, h;
     CALL_THIS(VIRTUAL(self, 4), self, &w, &h);

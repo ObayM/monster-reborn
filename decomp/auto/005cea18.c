@@ -2,8 +2,8 @@
 
 static int charClass4_(uint32_t ch)
 {
-    if (GAME_VAR(int32_t, 0x5f11f4) <= 1) {
-        uint8_t *tbl = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f0fe8);
+    if (Locale_MaxCharBytes <= 1) {
+        uint8_t *tbl = (uint8_t *)(uintptr_t)Ctype_Table;
         return (tbl[ch * 2] & 4) != 0;
     }
     return CALL(Char_GetTypeMask, ch, 4) != 0;
@@ -16,7 +16,7 @@ static int isExpMarker_(uint8_t ch)
 }
 
 /* parses a decimal number into a 12-byte extended-float structure */
-GAME_FN(0x5cea18, CDECLCALL, uint32_t, ParseFloat12_5cea18,
+GAME_FN(0x5cea18, CDECLCALL, uint32_t, Float_ParseDecimal,
         (uint8_t *out, uint32_t *endptr, uint8_t *input, uint32_t mode,
          uint32_t p5, uint32_t p6, uint32_t p7))
 {
@@ -58,7 +58,7 @@ GAME_FN(0x5cea18, CDECLCALL, uint32_t, ParseFloat12_5cea18,
                 p--;
                 continue;
             }
-            if (ch == GAME_VAR(uint8_t, 0x5f11f8)) {
+            if (ch == Locale_DecimalPoint) {
                 state = 5;
                 continue;
             }
@@ -88,7 +88,7 @@ GAME_FN(0x5cea18, CDECLCALL, uint32_t, ParseFloat12_5cea18,
                 p--;
                 continue;
             }
-            if (ch == GAME_VAR(uint8_t, 0x5f11f8)) {
+            if (ch == Locale_DecimalPoint) {
                 state = 4;
                 continue;
             }
@@ -116,7 +116,7 @@ GAME_FN(0x5cea18, CDECLCALL, uint32_t, ParseFloat12_5cea18,
                 p--;
                 continue;
             }
-            if (ch == GAME_VAR(uint8_t, 0x5f11f8)) {
+            if (ch == Locale_DecimalPoint) {
                 state = 5;
                 continue;
             }
@@ -143,7 +143,7 @@ GAME_FN(0x5cea18, CDECLCALL, uint32_t, ParseFloat12_5cea18,
                 ch = *p;
                 p++;
             }
-            if (ch == GAME_VAR(uint8_t, 0x5f11f8)) {
+            if (ch == Locale_DecimalPoint) {
                 state = 4;
                 continue;
             }
@@ -344,7 +344,7 @@ end_label:
         goto check_special;
     }
 
-    (void)CALL(sub_5ce951, (uint32_t)(uintptr_t)digits, count,
+    (void)CALL(Float12_PackDigits, (uint32_t)(uintptr_t)digits, count,
                      (uint32_t)(uintptr_t)temp);
 
     {
@@ -370,7 +370,7 @@ end_label:
             goto check_special;
         }
 
-        (void)CALL(sub_5cf79f, (uint32_t)(uintptr_t)temp, eax, mode);
+        (void)CALL(Float12_MultiplyPow10, (uint32_t)(uintptr_t)temp, eax, mode);
 
         r_dx = FIELD(uint16_t, temp, 0);
         r_bx = FIELD(uint32_t, temp, 2);

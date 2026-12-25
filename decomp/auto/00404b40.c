@@ -11,7 +11,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 &&
                offsetof(SharedRef, next) == 8 &&
                offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
-GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
+GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
     uint8_t *f = (uint8_t *)guest_frame();
     uint32_t v0 = Event_Current;
     uint32_t p = (v0 & 0xffffu) >> 15;
@@ -61,14 +61,14 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
             uint32_t alloc = CALL(Mem_Alloc, 0x104u);
             uint32_t objptr = 0u;
             if (alloc != 0u) {
-                objptr = CALL(DuelEffect_Init, alloc, s16, (uint32_t *)(f + 0x10));
+                objptr = CALL(BreakEffect_Construct, alloc, s16, (uint32_t *)(f + 0x10));
             }
 
-            uint32_t mgr = GAME_VAR(uint32_t, 0x5f3280);
+            uint32_t mgr = DuelField_Instance;
             SharedRef *sh = (SharedRef *)(f + 0x20);
 
             sh->obj = NULL;
-            sh->vtbl = (void **)0x5da438;
+            sh->vtbl = (void **)ADDR(SharedRef_EffectVtable);
             sh->prev = NULL;
             sh->next = NULL;
 
@@ -80,10 +80,10 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
                 sh->next = sh;
             }
 
-            CALL(Vector_InsertN_40c570, mgr + 0x1328u,
+            CALL(Vector_InsertEffectRefs, mgr + 0x1328u,
                       *(uint32_t *)(mgr + 0x1330u), 1u, sh);
 
-            sh->vtbl = (void **)0x5da438;
+            sh->vtbl = (void **)ADDR(SharedRef_EffectVtable);
 
             {
                 SharedRef *next = *(SharedRef * volatile *)&sh->next;
@@ -217,7 +217,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
             uint16_t new10 = (uint16_t)(((rr4 << 15) | (full & 0x7fffu)) & 0xffffu);
 
             *(uint16_t *)(f + 0x10) = new10;
-            CALL(sub_40ce10, cardid,
+            CALL(CardAnim_MoveToPlace, cardid,
                        (uint32_t *)(f + 0x14),
                        (uint32_t *)(f + 0x10));
         }
@@ -234,7 +234,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
             uint32_t id = CALL(Card_Kind,
                                      Moving_Card & 0xfffu);
             id &= 0xffffu;
-            CALL(sub_403cb0, p, id);
+            CALL(Reaction_OnSummon, p, id);
         }
 
         {
@@ -245,7 +245,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
     }
 
     case 4: {
-        uint32_t mgr = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t mgr = DuelField_Instance;
         uint32_t cur = *(uint32_t *)(mgr + 0x132cu);
 
         if (cur != *(uint32_t *)(mgr + 0x1330u)) {

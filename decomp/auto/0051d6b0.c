@@ -17,10 +17,10 @@ static void RemapOnePixel(uint8_t *p, const uint8_t *pal) {
     p[2] = b;
 }
 
-GAME_FN(0x51d6b0, CDECLCALL, uint32_t, Surface_RemapRect_51d6b0,
+GAME_FN(0x51d6b0, CDECLCALL, uint32_t, Surface_FadeRectBgra32,
         (uint32_t unused, SurfaceView *surface, uint32_t paletteIndex, int32_t *inRect)) {
     int32_t rectbuf[4];
-    uint32_t ret = CALL(Rect_Clamp, surface, rectbuf, inRect);
+    uint32_t ret = CALL(Canvas_ClipRect, surface, rectbuf, inRect);
     int32_t *rect = (int32_t *)(uintptr_t)ret;
 
     int32_t left = rect[0];
@@ -41,7 +41,7 @@ GAME_FN(0x51d6b0, CDECLCALL, uint32_t, Surface_RemapRect_51d6b0,
     uint32_t row_addr = (uint32_t)(uintptr_t)data
                       + (uint32_t)top * (uint32_t)stride
                       + (uint32_t)left * 4u;
-    const uint8_t *pal = (const uint8_t *)(uintptr_t)(0x00a2ee04u + (paletteIndex << 8));
+    const uint8_t *pal = (const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + (paletteIndex << 8));
 
     for (uint32_t r = rows; r != 0; r--) {
         uint8_t *p = (uint8_t *)(uintptr_t)row_addr;

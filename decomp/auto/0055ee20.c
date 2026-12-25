@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates an argument and forwards it to the object's virtual handler */
-GAME_FN(0x55ee20, THISCALL, uint32_t, sub_55ee20, (uint8_t *self, uint32_t value)) {
+GAME_FN(0x55ee20, THISCALL, uint32_t, Sound_SetFrequency, (uint8_t *self, uint32_t value)) {
     uint8_t *obj = *(uint8_t **)(self + 4);
     if (obj == 0) {
         return 1;

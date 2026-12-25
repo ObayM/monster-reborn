@@ -7,7 +7,7 @@ static uint32_t GetVfn_449850(uint8_t *obj, uint32_t off)
 }
 
 /* updates a collection of timed slots, redraws their sprites, and advances their state */
-GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
+GAME_FN(0x449850, THISCALL, uint32_t, FieldView_Draw, (uint8_t *self, uint8_t *arg))
 {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t state = FIELD(uint32_t, self, 0x10);
@@ -92,7 +92,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
 
             arr = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x88);
             src = FIELD(uint32_t, arr, idx * 8u + 4u);
-            open_addr = CALL(SharedRef_BuildInto, src, fr + 0x1c);
+            open_addr = CALL(Surface_CopyShared, src, fr + 0x1c);
             open = (uint8_t *)(uintptr_t)open_addr;
             dest = self + 0x15c;
 
@@ -116,7 +116,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
                 FIELD(uint32_t, dest, 4) = FIELD(uint32_t, open, 4);
             }
 
-            FIELD(uint32_t, fr, 0x1c) = 0x5da700u;
+            FIELD(uint32_t, fr, 0x1c) = ADDR(SharedRef_LayerVtable);
             CALL(SharedRef_Release, fr + 0x1c);
         }
 
@@ -151,16 +151,16 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             prod = (int32_t)(prod_bits * 0x24u);
             q = prod / 0x180;
 
-            r1 = CALL64(sub_449ca0, (uint32_t)q);
+            r1 = CALL64(FieldView_GetMarkPos, (uint32_t)q);
             q2 = (int32_t)((uint32_t)q - 1u);
             FIELD(uint32_t, fr, 0x1c) = (uint32_t)r1;
             FIELD(uint32_t, fr, 0x20) = (uint32_t)(r1 >> 32);
 
-            r2 = CALL64(sub_449ca0, (uint32_t)q2);
+            r2 = CALL64(FieldView_GetMarkPos, (uint32_t)q2);
             FIELD(uint32_t, fr, 0x14) = (uint32_t)(r2 >> 32);
             FIELD(uint32_t, fr, 0x10) = (uint32_t)r2;
 
-            CALL(DrawThickLine_424ca0, FIELD(uint32_t, self, 0x160), sprite, fr + 0x10, fr + 0x1c, 0x40);
+            CALL(Surface_DrawThickLine, FIELD(uint32_t, self, 0x160), sprite, fr + 0x10, fr + 0x1c, 0x40);
 
             obj160 = FIELD(uint32_t, self, 0x160);
             argfn = GetVfn_449850(arg, 0xc);
@@ -194,7 +194,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             uint32_t mask;
             uint32_t inc;
 
-            r = CALL64(sub_45c3b0, (uint32_t)q5, rem);
+            r = CALL64(Place_GetFirstCardPos, (uint32_t)q5, rem);
             FIELD(uint32_t, fr, 0x1c) = (uint32_t)r;
             FIELD(uint32_t, fr, 0x20) = (uint32_t)(r >> 32);
 
@@ -259,11 +259,11 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             uint32_t sprite;
             uint32_t retval;
 
-            r = CALL64(sub_45c3b0, side, zone);
+            r = CALL64(Place_GetFirstCardPos, side, zone);
             FIELD(uint32_t, fr, 0x14) = (uint32_t)(r >> 32);
             FIELD(uint32_t, fr, 0x10) = (uint32_t)r;
 
-            g = GAME_VAR(int32_t, 0x5f2fb4);
+            g = GAME_VAR(int32_t, ADDR(Game_FrameCount));
             ebx = (0u - (uint32_t)g) << 2;
 
             FIELD(uint32_t, fr, 0x3c) = 5u;

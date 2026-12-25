@@ -195,7 +195,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, Cpu_StepSetCards, (void))
 
                         saved04 = (uint32_t)Menu_State;
                         old0a = GAME_VAR(uint8_t, ADDR(Menu_Place));
-                        old0d = GAME_VAR(uint8_t, 0xa5780d);
+                        old0d = Menu_Zone;
 
                         Menu_Place =
                             (uint16_t)((uint32_t)old0a |

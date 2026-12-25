@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* mixes the low three bytes of self with src through the lookup table at 0xa2ee04 and sets self[3] to 0xff */
-GAME_FN(0x4ee040, THISCALL, uint32_t, sub_4ee040, (uint8_t *self, uint8_t *src, uint32_t a, uint32_t b)) {
-    uint8_t *tbl = (uint8_t *)0x00a2ee04u;
+/* mixes the low three bytes of self with src through the lookup table at Pixel_MulTable and sets self[3] to 0xff */
+GAME_FN(0x4ee040, THISCALL, uint32_t, Pixel32_MixBothAlphasBgr, (uint8_t *self, uint8_t *src, uint32_t a, uint32_t b)) {
+    uint8_t *tbl = (uint8_t *)ADDR(Pixel_MulTable);
     uint32_t hi_src = (uint32_t)tbl[((uint32_t)src[3] << 8) + a] << 8;
     uint32_t hi_self = (uint32_t)tbl[((uint32_t)self[3] << 8) + b] << 8;
     uint8_t x, y;

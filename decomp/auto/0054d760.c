@@ -1,23 +1,23 @@
 #include "../decomp.h"
 
-/* factory: if a global override object exists call its vtable[0], else create an object depending on sub_4946e0() result (2 -> 0xc bytes, 3 -> 0x80 bytes) */
-GAME_FN(0x54d760, CDECLCALL, uint32_t, sub_54d760, (void)) {
-    uint32_t *obj = GAME_VAR(uint32_t *, 0xa52ea4);
+/* A new empty surface from the override factory, or by the screen mode. */
+GAME_FN(0x54d760, CDECLCALL, uint32_t, Surface_MakeNew, (void)) {
+    uint32_t *obj = GAME_VAR(uint32_t *, ADDR(Surface_Factory));
     uint32_t kind;
     uint32_t mem;
     if (obj != NULL) {
         return CALL_THIS(((uint32_t *)obj[0])[0], obj);
     }
-    kind = CALL(sub_4946e0);
+    kind = CALL(ThreadTable_GetDisplayKind);
     if (kind == 2) {
         mem = CALL(Mem_Alloc, 0xc);
         if (mem != 0) {
-            return CALL(OwnerHolder_Ctor, mem);
+            return CALL(CanvasRef_Construct, mem);
         }
     } else if (kind == 3) {
         mem = CALL(Mem_Alloc, 0x80);
         if (mem != 0) {
-            return CALL(sub_4a9cc0, mem);
+            return CALL(Surface_Construct, mem);
         }
     }
     return 0;

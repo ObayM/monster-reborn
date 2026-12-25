@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Returns the ACM stream's output size in bytes, or 0 if acmStreamSize fails. */
-GAME_FN(0x491870, THISCALL, uint32_t, AcmStream_GetOutputSize, (uint8_t *self))
+GAME_FN(0x491870, THISCALL, uint32_t, AcmReader_GetOutputSize, (uint8_t *self))
 {
     uint8_t *base = self - *(uint32_t *)(self - 4);
     uint8_t *obj = *(uint8_t **)(base - 0xc);

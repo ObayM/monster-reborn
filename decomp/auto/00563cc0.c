@@ -16,8 +16,8 @@ typedef struct PairObj {
 } PairObj;
 _Static_assert(offsetof(PairObj, field2c) == 0x2c && sizeof(PairObj) == 0x4c, "PairObj");
 
-/* fills a RECT for the active selection and updates the dialog state */
-GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
+/* Reads the next letter or picture and gives its size, 1 to 3 for a tag or the end, -1 if it fails. */
+GAME_FN(0x563cc0, THISCALL, int32_t, Text_MeasureNext, (uint8_t *self, void *rect)) {
     LocalStr str1 = {0};
     LocalStr str2 = {0};
     PairObj pair = {0};
@@ -57,8 +57,8 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         return -1;
     }
 
-    CALL(sub_544940, &pair);
-    CALL(ApplyTextAndStyle_564690, self, &pair, self + 0x7c, self + 0x37c);
+    CALL(Font_Construct, &pair);
+    CALL(Text_ApplyStyle, self, &pair, self + 0x7c, self + 0x37c);
 
     srcAddr = pair.field2c;
     if (srcAddr == 0) {
@@ -68,14 +68,14 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
 
     c = ORIG_STACK(uint8_t, 0xf);
     str1.alloc[0] = c;
-    CALL(RefString_Release, &str1, 0);
+    CALL(String_Tidy, &str1, 0);
 
     len = 0;
     while (src[len] != 0) {
         len++;
     }
 
-    r = CALL(StrBuf_Reserve, &str1, len, 1);
+    r = CALL(String_Reserve, &str1, len, 1);
     if ((r & 0xffu) != 0) {
         dst = (uint8_t *)(uint32_t)str1.buf;
         for (i = 0; i < len; i++) {
@@ -98,7 +98,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         }
         if (add) {
             r = CALL(String_Prepend, &str2, 0x40, &str1);
-            CALL(Str_Assign_544e00, &pair, r);
+            CALL(Font_SetFace, &pair, r);
 
             tmp = str2.buf;
             if (tmp != 0) {
@@ -118,7 +118,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
     r = CALL(Font_Measure, &pair, &local_7c, &local_80);
     if (r == 0) {
         WIN32(SetRect, rect, 0, 0, local_7c, local_80);
-        CALL(Str_Assign_544e00, &pair, &str1);
+        CALL(Font_SetFace, &pair, &str1);
 
         tmp = str1.buf;
         if (tmp != 0) {
@@ -133,7 +133,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         str1.len = 0;
         str1.cap = 0;
 
-        CALL(StrPair_Destroy, &pair);
+        CALL(Font_Destruct, &pair);
         return 0;
     }
 
@@ -150,6 +150,6 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
     str1.len = 0;
     str1.cap = 0;
 
-    CALL(StrPair_Destroy, &pair);
+    CALL(Font_Destruct, &pair);
     return -1;
 }

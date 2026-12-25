@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets each 3-bit field at [this+0x24] (10 fields) to nonzero/zero according to the matching bit of the mask */
-GAME_FN(0x4497d0, THISCALL, void, sub_4497d0, (uint32_t self, int32_t mask)) {
+GAME_FN(0x4497d0, THISCALL, void, FieldView_SetBlockedMask, (uint32_t self, int32_t mask)) {
     int32_t i = 0;
     int32_t sh = 0;
     do {

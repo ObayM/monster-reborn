@@ -26,7 +26,7 @@ GAME_FN(0x560620, CDECLCALL, int32_t, Parse_QuotedColor, (char **pp, uint32_t *o
             v = (v << 4) + (uint32_t)((int32_t)c - 0x30);
             *pp = *pp + 1;
         } else {
-            int32_t r = (int32_t)CALL(toupper_5c517f, (int32_t)c);
+            int32_t r = (int32_t)CALL(Crt_ToUpper, (int32_t)c);
             v = (v << 4) + (uint32_t)(r - 0x37);
             *pp = *pp + 1;
         }

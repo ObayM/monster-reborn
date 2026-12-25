@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* polls a device-like object (vtbl 0x1c = acquire, 0x24 = get data) and fills a double-buffered 0x100-byte state block */
-GAME_FN(0x4a6860, THISCALL, uint32_t, sub_4a6860, (uint8_t *self)) {
+GAME_FN(0x4a6860, THISCALL, uint32_t, DirectKeyboard_Poll, (uint8_t *self)) {
     uint32_t *obj;
     uint32_t r;
     uint32_t *p;

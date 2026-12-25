@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* fills a 32-bit pixel buffer (or a sub-rectangle of it) with a color; returns 1 if there is no buffer */
-GAME_FN(0x4975e0, THISCALL, uint32_t, Surface_FillRect_4975e0, (uint8_t *self, int32_t color, int32_t *rect)) {
+GAME_FN(0x4975e0, THISCALL, uint32_t, Canvas_FillRect, (uint8_t *self, int32_t color, int32_t *rect)) {
     uint32_t *buf = FIELD(uint32_t *, self, 0x8);
     if (buf == 0) {
         return 1;

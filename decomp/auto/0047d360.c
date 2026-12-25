@@ -10,7 +10,7 @@ typedef struct {
 } Str_47d360;
 _Static_assert(offsetof(Str_47d360, ptr) == 4 && offsetof(Str_47d360, len) == 8, "Str_47d360");
 
-GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name)) {
+GAME_FN(0x47d360, THISCALL, void, AlbumScrollBar_Load, (uint8_t *self, const char *name)) {
     Str_47d360 a = {0};
     uint32_t b[4] = {0};
     uint32_t c[4] = {0};
@@ -20,12 +20,12 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     const char *p;
 
     a.alloc = (uint8_t)(uintptr_t)name;
-    CALL(RefString_Release, &a, 0);
+    CALL(String_Tidy, &a, 0);
 
     n = 0;
     p = (const char *)STR(0x5ec6f8, "list/");
     while (p[n] != 0) n++;
-    if ((uint8_t)CALL(StrBuf_Reserve, &a, n, 1)) {
+    if ((uint8_t)CALL(String_Reserve, &a, n, 1)) {
         for (i = 0; i < n; i++) a.ptr[i] = p[i];
         a.len = n;
         a.ptr[n] = 0;
@@ -34,14 +34,14 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     m = 0;
     while (name[m] != 0) m++;
     if (!(String_NoPosition - a.len > m)) {
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     }
     if (m != 0) {
         newlen = a.len + m;
-        if ((uint8_t)CALL(StrBuf_Reserve, &a, newlen, 0)) {
+        if ((uint8_t)CALL(String_Reserve, &a, newlen, 0)) {
             char *dst = a.ptr + a.len;
             for (i = 0; i < m; i++) dst[i] = name[i];
-            CALL(sub_402960, &a, newlen);
+            CALL(String_SetLength, &a, newlen);
         }
     }
 
@@ -49,14 +49,14 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
         const char *s = a.ptr ? a.ptr : (const char *)ADDR(String_Empty);
         uint32_t rb = CALL(String_Construct, b, s, frame + 0x58);
         uint32_t rc = CALL(String_Construct, c, (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
-        CALL(StrCopyAppend_40eed0, d, rc, rb);
+        CALL(String_Concat, d, rc, rb);
     }
     {
         uint32_t *vt = *(uint32_t **)(self + 0x64);
         CALL_THIS(vt[0], self + 0x64, d[0], d[1], d[2], d[3]);
     }
-    CALL(RefString_Release, c, 1);
-    CALL(RefString_Release, b, 1);
+    CALL(String_Tidy, c, 1);
+    CALL(String_Tidy, b, 1);
 
     {
         uint8_t *q = FIELD(uint8_t *, self, 0x6c);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* strcat: appends src to dest, returns dest */
-GAME_FN(0x5c91c0, CDECLCALL, uint32_t, strcat_5c91c0, (uint8_t *dest, uint8_t *src)) {
+GAME_FN(0x5c91c0, CDECLCALL, uint32_t, Crt_StrAppend, (uint8_t *dest, uint8_t *src)) {
     uint8_t *p = dest;
     uint8_t *d;
     uint32_t w, t;

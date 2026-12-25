@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::map-style iterator decrement: *it is a tree node pointer, moved to the previous node */
-GAME_FN(0x4acf80, THISCALL, uint32_t, MapIter_Decrement_4acf80, (uint32_t *self)) {
+GAME_FN(0x4acf80, THISCALL, uint32_t, SurfaceSet_IterPrev, (uint32_t *self)) {
     uint32_t lock[2];
     uint32_t *node;
     uint32_t cur;
@@ -11,16 +11,16 @@ GAME_FN(0x4acf80, THISCALL, uint32_t, MapIter_Decrement_4acf80, (uint32_t *self)
         *self = node[2];
     } else {
         uint32_t left = node[0];
-        if (left != GAME_VAR(uint32_t, 0x5f6d88)) {
+        if (left != Surface_RegistryNil) {
             uint32_t esi = left;
             uint32_t nxt;
             CALL(CritSec_Enter, &lock[0]);
             nxt = FIELD(uint32_t, esi, 8);
-            while (nxt != GAME_VAR(uint32_t, 0x5f6d88)) {
+            while (nxt != Surface_RegistryNil) {
                 esi = nxt;
                 nxt = FIELD(uint32_t, esi, 8);
             }
-            CALL_THIS(AT_sub_5c1ec9, &lock[0]);
+            CALL_THIS(AT_CritSec_Leave, &lock[0]);
             *self = esi;
         } else {
             uint32_t *p = (uint32_t *)node[1];
@@ -34,5 +34,5 @@ GAME_FN(0x4acf80, THISCALL, uint32_t, MapIter_Decrement_4acf80, (uint32_t *self)
         }
     }
     (void)cur;
-    return CALL_THIS(AT_sub_5c1ec9, &lock[0]);
+    return CALL_THIS(AT_CritSec_Leave, &lock[0]);
 }

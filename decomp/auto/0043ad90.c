@@ -45,7 +45,7 @@ typedef struct VtblObj {
 } VtblObj;
 
 /* handles a pointer event against the 5-slot grid, updating the hit slot's state and scores */
-GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj *param2)) {
+GAME_FN(0x43ad90, THISCALL, void, DuelList_HandleInput, (MapState *self, VtblObj *param2)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t pos = 0;
     int32_t delta, idx, mode, oldv, j, n, t, minv, ebx2, vv, vv2;
@@ -68,7 +68,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
             uint32_t inc = ((int32_t)a < (int32_t)b) ? 1u : 0u;
             self->field214 = a + inc;
         }
-        CALL(sub_44ba90);
+        CALL(DuelField_ResetHover);
     } else if (delta > 0) {
         if (self->field1fc != 0) {
             uint32_t a = self->field214;
@@ -76,7 +76,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
             uint32_t dec = ((int32_t)a > (int32_t)b) ? 1u : 0u;
             self->field214 = a - dec;
         }
-        CALL(sub_44ba90);
+        CALL(DuelField_ResetHover);
     }
 
     idx = 0;
@@ -106,7 +106,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
     if (mode >= 0x28) goto pathC;
 
     if ((int32_t)CALL(Selection_GetNumber, pos) == 0) {
-        CALL(SetFlag_4182d0);
+        CALL(CardView_EnableHoverGlow);
         if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
             (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 6) != 0) {
             mode = self->field38;
@@ -118,9 +118,9 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
             v = self->field1bc + 1u;
             self->field1bc = v;
             CALL(Selection_SetNumber, pos, v);
-            t = (int32_t)CALL(sub_40cae0);
+            t = (int32_t)CALL(Selection_GetCount);
             if (ebx2 < t) minv = ebx2;
-            else minv = (int32_t)CALL(sub_40cae0);
+            else minv = (int32_t)CALL(Selection_GetCount);
             cur = self->field1bc;
             if ((int32_t)cur >= minv) {
                 CALL_THIS(VtableFn((uint32_t)self, 0x30), self, cur);
@@ -136,7 +136,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
         oldv = (int32_t)CALL(Selection_GetNumber, pos);
         CALL(Selection_SetNumber, pos, 0);
         j = 0;
-        n = (int32_t)CALL(sub_43ab10, self);
+        n = (int32_t)CALL(DuelList_GetCount, self);
         if (n > 0) {
             do {
                 vv = (int32_t)CALL(Selection_GetNumber, (uint32_t)j);
@@ -145,7 +145,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
                     CALL(Selection_SetNumber, (uint32_t)j, (uint32_t)vv2 - 1u);
                 }
                 j++;
-                n = (int32_t)CALL(sub_43ab10, self);
+                n = (int32_t)CALL(DuelList_GetCount, self);
             } while (j < n);
         }
         self->field1bc = self->field1bc - 1u;
@@ -155,7 +155,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
     goto fallback;
 
 pathC:
-    CALL(SetFlag_4182d0);
+    CALL(CardView_EnableHoverGlow);
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
         (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 6) != 0) {
         obj2 = self->entries[idx].obj;
@@ -176,7 +176,7 @@ fallback:
         (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 0x14) != 0) {
         mode = self->field38;
         if (mode <= 5) {
-            CALL(sub_43e0a0, self, 0);
+            CALL(Popup_Close, self, 0);
             CALL_THIS(VtableFn((uint32_t)param2, 0x18), param2);
             return;
         }

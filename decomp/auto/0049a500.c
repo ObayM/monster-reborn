@@ -28,13 +28,13 @@ static uint32_t BlendPixel_49a500(uint32_t src, uint32_t dst, uint32_t t6, uint3
     return ((P + Q) - r) | r;
 }
 
-GAME_FN(0x49a500, THISCALL, uint32_t, BlendSurface_49a500,
+GAME_FN(0x49a500, THISCALL, uint32_t, Canvas_FlipMixKeyed,
         (uint8_t *self, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5,
          uint32_t p6, uint32_t p7, uint32_t p8, uint32_t p9))
 {
     uint32_t srcObj = *(uint32_t *)((uint8_t *)p2 + 8);
 
-    if (CALL(Rect_UpdateClipped, self, p2, p3, p4, p7, p8, p9) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, p2, p3, p4, p7, p8, p9) != 0)
         return 0;
 
     uint32_t this78 = *(uint32_t *)(self + 0x78);

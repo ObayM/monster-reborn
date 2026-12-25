@@ -79,7 +79,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, Ask_Tribute, (uint32_t param_1, uint32_t 
     case 3:
         if (param_3 != 0) {
             uint32_t lo = GAME_VAR(uint8_t, ADDR(Question_Result));
-            uint32_t hi = GAME_VAR(uint8_t, 0xa57823);
+            uint32_t hi = Question_ResultHigh;
             CALL(Place_Tribute, lo, hi);
         }
         {

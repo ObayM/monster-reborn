@@ -11,14 +11,14 @@ struct StdString {
 _Static_assert(offsetof(StdString, field0) == 0x0 && offsetof(StdString, buf) == 0x4 &&
                offsetof(StdString, len) == 0x8 && offsetof(StdString, cap) == 0xc, "StdString");
 
-GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill, (StdString *self, uint32_t count, uint32_t ch)) {
+GAME_FN(0x43c200, THISCALL, StdString *, String_AppendFill, (StdString *self, uint32_t count, uint32_t ch)) {
     if (String_NoPosition - self->len <= count)
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
     if (count == 0)
         return self;
     uint32_t newLen = self->len + count;
     if (newLen > 0xfffffffdu)
-        CALL(Xlen_5c1ad6);
+        CALL(String_ThrowLengthError);
 
     int needCheck = 1;
     if (self->buf != NULL) {
@@ -31,7 +31,7 @@ GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill, (StdString *self,
                 self->cap = 0;
                 return self;
             }
-            CALL(String_Copy, self, newLen);
+            CALL(String_Grow, self, newLen);
             needCheck = 0;
         }
     }
@@ -39,11 +39,11 @@ GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill, (StdString *self,
         if (newLen == 0) {
             if (self->buf == NULL)
                 return self;
-            CALL(sub_402960, self, 0);
+            CALL(String_SetLength, self, 0);
             return self;
         }
         if (self->cap < newLen)
-            CALL(String_Copy, self, newLen);
+            CALL(String_Grow, self, newLen);
     }
 
     uint8_t fill = (uint8_t)ch;

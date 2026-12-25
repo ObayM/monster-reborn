@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* validates a type-2 handle and looks it up via the global slot at 0xa538a4 */
-GAME_FN(0x5c1480, CDECLCALL, uint32_t, sub_5c1480, (uint32_t *handle, uint32_t arg2)) {
+/* Queues a track; it starts once the old one has faded out. */
+GAME_FN(0x5c1480, CDECLCALL, uint32_t, Music_Request, (uint32_t *handle, uint32_t arg2)) {
     uint32_t *h = handle;
     uint32_t a2 = arg2;
     uint32_t v = *h;
@@ -15,26 +15,26 @@ GAME_FN(0x5c1480, CDECLCALL, uint32_t, sub_5c1480, (uint32_t *handle, uint32_t a
         return 0;
     }
 
-    limit = CALL(sub_5c15b0);
+    limit = CALL(Music_GetTrackCount);
     if ((v & 0x0fffffffu) >= limit) {
         return 0;
     }
 
-    if (GAME_VAR(uint32_t, 0xa538a8) == *h && GAME_VAR(uint32_t, 0xa538ac) != 0) {
-        obj = GAME_VAR(uint32_t, 0xa538ac);
+    if (Music_Current == *h && Music_Stream != 0) {
+        obj = Music_Stream;
         vt = *(uint32_t *)obj;
         fn = *(uint32_t *)(vt + 0x1c);
         if ((uint8_t)CALL_THIS(fn, obj) != 0) {
-            return 0xa538a4u;
+            return ADDR(Music_Tag);
         }
     }
 
     slot = (uint32_t *)((uint8_t *)guest_frame() + 8);
-    *slot = 0xa538a4u;
-    if ((uint8_t)CALL(sub_5c1500, slot, a2) == 0) {
+    *slot = ADDR(Music_Tag);
+    if ((uint8_t)CALL(Music_FadeOutSlot, slot, a2) == 0) {
         return 0;
     }
 
-    GAME_VAR(uint32_t, 0xa538bc) = *h;
-    return 0xa538a4u;
+    Music_Queued = *h;
+    return ADDR(Music_Tag);
 }

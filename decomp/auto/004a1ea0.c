@@ -33,13 +33,13 @@ static uint32_t BlendPixel_4a1ea0(uint32_t px, uint32_t d, uint32_t t4, uint32_t
 }
 
 /* renders a rectangle of blended pixels using precomputed 256-entry color tables */
-GAME_FN(0x4a1ea0, THISCALL, uint32_t, sub_4a1ea0,
+GAME_FN(0x4a1ea0, THISCALL, uint32_t, Canvas_FlipAlphaMix,
         (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8))
 {
     uint32_t img2 = FIELD(uint32_t, arg1, 0x08);
 
-    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
         return 0;
 
     uint32_t v84 = FIELD(uint32_t, self, 0x84);

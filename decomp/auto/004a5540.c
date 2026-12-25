@@ -31,8 +31,8 @@ static void tmprel_4a5540(uint32_t *t, int zero) {
     }
 }
 
-/* directory/archive enumerator: fetches the next file name into the string s */
-GAME_FN(0x4a5540, THISCALL, uint32_t, sub_4a5540, (uint8_t *t, uint8_t *s)) {
+/* Next matching file, going into folders and .dat archives. */
+GAME_FN(0x4a5540, THISCALL, uint32_t, FileFinder_Next, (uint8_t *t, uint8_t *s)) {
     uint8_t buf1[40];
     uint8_t buf2[44];
     uint8_t buf3[268];
@@ -47,7 +47,7 @@ top:
     {
         uint32_t c = FIELD(uint32_t, t, 0x2c);
         if (c != 0) {
-            r = CALL(sub_4a5540, c, s);
+            r = CALL(FileFinder_Next, c, s);
             if (r == 0) return 0;
             c = FIELD(uint32_t, t, 0x2c);
             if (c != 0) {
@@ -86,20 +86,20 @@ top:
                     FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
                     goto top;
                 }
-                src = CALL(Str_SwapNibbles, buf3);
+                src = CALL(String_SwapNibbles, buf3);
                 len = sl_4a5540((const uint8_t *)src);
-                if (CALL(StrBuf_Reserve, s, len, 1) & 0xff) {
+                if (CALL(String_Reserve, s, len, 1) & 0xff) {
                     cp_4a5540((uint8_t *)FIELD(uint32_t, s, 4), (const uint8_t *)src, len);
-                    CALL(sub_402960, s, len);
+                    CALL(String_SetLength, s, len);
                 }
             }
             {
                 uint32_t a = dflt_4a5540(FIELD(uint32_t, t, 8));
                 uint32_t b = dflt_4a5540(FIELD(uint32_t, s, 4));
-                if (CALL(WildcardMatch_4a5ed0, b, a) & 0xff) {
-                    tmp = CALL(StrCopyAppend_40eed0, tA, t + 0x40, s);
+                if (CALL(String_WildcardMatch, b, a) & 0xff) {
+                    tmp = CALL(String_Concat, tA, t + 0x40, s);
                     CALL(String_AssignSub, s, tmp, 0, String_NoPosition);
-                    CALL(RefString_Release, tA, 1);
+                    CALL(String_Tidy, tA, 1);
                     if (!(CALL_THIS(AT_File_CanOpen, t, s) & 0xff)) return 0;
                 }
             }
@@ -112,20 +112,20 @@ top:
 
     h = FIELD(uint32_t, t, 0x24);
     if (h == 0xFFFFFFFF) {
-        tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, STR(0x5eca00, "\\*.*"));
+        tmp = CALL(String_ConcatCStr, tA, t + 0x14, STR(0x5eca00, "\\*.*"));
         p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
         h = WIN32(FindFirstFileA, p, fd);
         FIELD(uint32_t, t, 0x24) = h;
-        CALL(RefString_Release, tA, 1);
+        CALL(String_Tidy, tA, 1);
         if (FIELD(uint32_t, t, 0x24) == 0xFFFFFFFF) goto done;
     } else {
         r = WIN32(FindNextFileA, h, fd);
         if (r == 0) goto done;
     }
     len = sl_4a5540(fd + 0x2c);
-    if (CALL(StrBuf_Reserve, s, len, 1) & 0xff) {
+    if (CALL(String_Reserve, s, len, 1) & 0xff) {
         cp_4a5540((uint8_t *)FIELD(uint32_t, s, 4), fd + 0x2c, len);
-        CALL(sub_402960, s, len);
+        CALL(String_SetLength, s, len);
     }
 
     if (FIELD(uint8_t, t, 0x30) == 0 && (FIELD(uint32_t, fd, 0) & 0x10)) {
@@ -137,29 +137,29 @@ top:
         if (r == 0) goto top;
         if (FIELD(uint8_t, t, 0x28) == 0) goto top;
         p = CALL(Mem_Alloc, 0x54);
-        if (p != 0) p = CALL(sub_4a5010, p);
+        if (p != 0) p = CALL(FileFinder_Construct, p);
         FIELD(uint32_t, t, 0x2c) = p;
         FIELD(uint8_t, p, 0x28) = FIELD(uint8_t, t, 0x28);
         FIELD(uint8_t, FIELD(uint32_t, t, 0x2c), 0x29) = FIELD(uint8_t, t, 0x29);
-        CALL(Str_Assign_4a5230, FIELD(uint32_t, t, 0x2c), t + 4);
-        tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
-        tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
-        CALL(String_AssignTrimSlash, FIELD(uint32_t, t, 0x2c), tmp);
-        CALL(RefString_Release, tB, 1);
-        CALL(RefString_Release, tA, 1);
+        CALL(FileFinder_SetPattern, FIELD(uint32_t, t, 0x2c), t + 4);
+        tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+        tmp = CALL(String_Concat, tB, tmp, s);
+        CALL(FileFinder_SetFolder, FIELD(uint32_t, t, 0x2c), tmp);
+        CALL(String_Tidy, tB, 1);
+        CALL(String_Tidy, tA, 1);
         goto top;
     }
 
     if ((int32_t)FIELD(uint32_t, t, 0x3c) >= 1 && FIELD(uint8_t, t, 0x28) != 0) {
         p = dflt_4a5540(FIELD(uint32_t, s, 4));
-        if (CALL(WildcardMatch_4a5ed0, p, STR(0x5ec9f4, "*.dat")) & 0xff) {
-            tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
-            tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
+        if (CALL(String_WildcardMatch, p, STR(0x5ec9f4, "*.dat")) & 0xff) {
+            tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+            tmp = CALL(String_Concat, tB, tmp, s);
             p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
             h = WIN32(CreateFileA, p, 0x80000000, 1, 0, 3, 0x80, 0);
             FIELD(uint32_t, t, 0x34) = h;
-            CALL(RefString_Release, tB, 1);
-            CALL(RefString_Release, tA, 1);
+            CALL(String_Tidy, tB, 1);
+            CALL(String_Tidy, tA, 1);
         }
     }
 
@@ -187,10 +187,10 @@ top:
                     uint32_t oldp;
                     pos = CALL(String_RFind, s, &ch, String_NoPosition, 1);
                     lim = String_NoPosition;
-                    if (FIELD(uint32_t, s, 8) < pos) CALL(Xran_5c1d02);
+                    if (FIELD(uint32_t, s, 8) < pos) CALL(String_ThrowOutOfRange);
                     oldp = FIELD(uint32_t, s, 4);
                     if (oldp != 0 && *(uint8_t *)(oldp - 1) != 0 && *(uint8_t *)(oldp - 1) != 0xff) {
-                        CALL(RefString_Release, s, 1);
+                        CALL(String_Tidy, s, 1);
                         len = sl_4a5540((const uint8_t *)oldp);
                         CALL(String_AssignN, s, oldp, len);
                     }
@@ -198,15 +198,15 @@ top:
                     if (dat < lim) lim = dat;
                     if (lim != 0) {
                         uint32_t sp = FIELD(uint32_t, s, 4);
-                        CALL(memmove_5c38c0, sp + pos, sp + lim + pos, FIELD(uint32_t, s, 8) - lim - pos);
+                        CALL(Mem_MoveBytes, sp + pos, sp + lim + pos, FIELD(uint32_t, s, 8) - lim - pos);
                         n = FIELD(uint32_t, s, 8) - lim;
-                        if (CALL(StrBuf_Reserve, s, n, 0) & 0xff) {
-                            CALL(sub_402960, s, n);
+                        if (CALL(String_Reserve, s, n, 0) & 0xff) {
+                            CALL(String_SetLength, s, n);
                         }
                     }
-                    tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
-                    tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
-                    tmp = CALL(String_ConcatCStr_404300, tC, tmp, 0x5ec648);
+                    tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+                    tmp = CALL(String_Concat, tB, tmp, s);
+                    tmp = CALL(String_ConcatCStr, tC, tmp, 0x5ec648);
                     CALL(String_AssignSub, t + 0x40, tmp, 0, String_NoPosition);
                     tmprel_4a5540(tC, 1);
                     tmprel_4a5540(tB, 1);
@@ -221,11 +221,11 @@ top:
     {
         uint32_t a = dflt_4a5540(FIELD(uint32_t, t, 8));
         uint32_t b = dflt_4a5540(FIELD(uint32_t, s, 4));
-        if (!(CALL(WildcardMatch_4a5ed0, b, a) & 0xff)) goto top;
+        if (!(CALL(String_WildcardMatch, b, a) & 0xff)) goto top;
     }
 
-    tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
-    tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
+    tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+    tmp = CALL(String_Concat, tB, tmp, s);
     {
         uint32_t tl = FIELD(uint32_t, tmp, 8);
         uint32_t dat = String_NoPosition;
@@ -238,7 +238,7 @@ top:
             if (n != 0 && n == tl) {
                 p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
                 if (*(uint8_t *)(p - 1) < 0xfe) {
-                    CALL(RefString_Release, s, 1);
+                    CALL(String_Tidy, s, 1);
                     p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
                     FIELD(uint32_t, s, 4) = p;
                     FIELD(uint32_t, s, 8) = FIELD(uint32_t, tmp, 8);
@@ -247,10 +247,10 @@ top:
                     goto cleanup;
                 }
             }
-            if (CALL(StrBuf_Reserve, s, n, 1) & 0xff) {
+            if (CALL(String_Reserve, s, n, 1) & 0xff) {
                 src = dflt_4a5540(FIELD(uint32_t, tmp, 4));
                 cp_4a5540((uint8_t *)FIELD(uint32_t, s, 4), (const uint8_t *)src, n);
-                CALL(sub_402960, s, n);
+                CALL(String_SetLength, s, n);
             }
         }
     }
@@ -261,6 +261,6 @@ cleanup:
     return 0;
 
 done:
-    CALL(sub_4a54b0, t);
+    CALL(FileFinder_Close, t);
     return 1;
 }

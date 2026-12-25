@@ -1,16 +1,16 @@
 #include "../pictures.h"
 
 /* draws a card being summoned: the card until 0x80, then a flash that grows out of it, three rays and a ring around it */
-GAME_FN(0x43dbe0, THISCALL, void, DrawSummon_43dbe0, (uint8_t *self, uint32_t dst))
+GAME_FN(0x43dbe0, THISCALL, void, BanishEffect_Draw, (uint8_t *self, uint32_t dst))
 {
     uint8_t *list = self + 0x20;
     int time = FIELD(int, self, 0x10) + 8, i, w, h, size[2];
     uint32_t spot = FIELD(uint16_t, self, 0x18), pic;
     FIELD(int, self, 0x10) = time;
     uint64_t at = CALL64(Place_GetScreenPos, spot & 1, spot >> 1 & 0x1f, spot >> 6 & 0xff);
-    int x = (uint32_t)at, y = at >> 32, card_w = GAME_VAR(int, 0x5f3004), card_h = GAME_VAR(int, 0x5f3008);
+    int x = (uint32_t)at, y = at >> 32, card_w = GAME_VAR(int, ADDR(CardArt_MiniWidth)), card_h = GAME_VAR(int, ADDR(CardArt_MiniHeight));
     if (FIELD(int, self, 0x10) < 0x80) {
-        pic = CALL(sub_417f40, PICTURES, FIELD(uint32_t, self, 0x14));
+        pic = CALL(ImageList_Get, PICTURES, FIELD(uint32_t, self, 0x14));
         CALL(Sprite_DrawRotated, dst, pic, x - card_w / 2, y - card_h / 2, ((Duel_Seats ^ FIELD(uint16_t, self, 0x18)) & 1) * 180, 0x10000);
     }
     if (FIELD(int, self, 0x10) > 0x80) {

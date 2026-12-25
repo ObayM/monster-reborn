@@ -14,7 +14,7 @@ _Static_assert(offsetof(CounterState, flag) == 0x04 &&
                offsetof(CounterState, param) == 0x14 &&
                offsetof(CounterState, target) == 0x18, "CounterState");
 
-GAME_FN(0x4490c0, THISCALL, uint32_t, Counter_Advance_4490c0, (CounterState *self)) {
+GAME_FN(0x4490c0, THISCALL, uint32_t, TerrainFade_Update, (CounterState *self)) {
     uint32_t value;
     uint32_t newCount;
 

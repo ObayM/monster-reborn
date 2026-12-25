@@ -12,7 +12,7 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
 #define VT(n) ((*(uint32_t **)dstobj)[n])
 
     if (FIELD(uint8_t, self, 0x230) != 0) bias = FIELD(int32_t, self, 0x1b8);
-    dstobj = CALL(sub_4ac0f0, self + 0x20);
+    dstobj = CALL(Surface_GetDirectDraw, self + 0x20);
     if (dstobj == 0) return 0;
     if (FIELD(int32_t, self, 0x94) == 2) {
         src = (uint32_t)(self + 0xa0);
@@ -20,14 +20,14 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
     } else {
         src = (uint32_t)(self + 0x120);
     }
-    surf2 = CALL(sub_4ac0f0, src);
+    surf2 = CALL(Surface_GetDirectDraw, src);
     if (surf2 == 0) return 0;
     WIN32(SetRect, R, 0, bias, FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
     if (rc != 0) {
         if ((rc[3] | rc[2] | rc[1] | rc[0]) == 0) return (uint32_t)rc[0];
     }
     if (FIELD(int32_t, self, 0x1ac) == 0 && FIELD(int32_t, self, 0x1b0) == 0) {
-        if ((uint8_t)CALL(sub_494030) != 0) {
+        if ((uint8_t)CALL(Window_GetFullscreen) != 0) {
             if (rc != 0) {
                 R[0] = rc[0]; R[1] = rc[1]; R[2] = rc[2]; R[3] = rc[3];
                 if (rc[1] < bias) R[1] = bias;
@@ -68,12 +68,12 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
         if (bias != 0 && D[1] > 0) t = bias;
         for (i = 0; i < 25; i++) fx[i] = 0;
         fx[0] = 100;
-        fx[20] = CALL(sub_4ac1f0, src);
+        fx[20] = CALL(Surface_GetFillColor, src);
         WIN32(SetRect, A, 0, bias, FIELD(int32_t, self, 0x10), t);
         WIN32(SetRect, B, 0, D[1], D[0], D[3]);
         WIN32(SetRect, C, D[2], D[1], FIELD(int32_t, self, 0x10), D[3]);
         WIN32(SetRect, E, 0, D[3], FIELD(int32_t, self, 0x10), FIELD(int32_t, self, 0x14));
-        if ((uint8_t)CALL(sub_494030) != 0) {
+        if ((uint8_t)CALL(Window_GetFullscreen) != 0) {
             CALL_STD(VT(5), dstobj, A, 0, 0, 0x1000400, fx);
             CALL_STD(VT(7), dstobj, D[0], D[1], surf2, R, 0x10);
             CALL_STD(VT(5), dstobj, B, 0, 0, 0x1000400, fx);
@@ -96,7 +96,7 @@ GAME_FN(0x4a8f80, THISCALL, uint32_t, Display_Present, (uint8_t *self, int32_t *
     }
     R[0] = rc[0]; R[1] = rc[1]; R[2] = rc[2]; R[3] = rc[3];
     D[0] = rc[0]; D[1] = rc[1]; D[2] = rc[2]; D[3] = rc[3];
-    if ((uint8_t)CALL(sub_494030) != 0) {
+    if ((uint8_t)CALL(Window_GetFullscreen) != 0) {
         int32_t x = FIELD(int32_t, self, 0x1ac);
         int32_t y = FIELD(int32_t, self, 0x1b0);
         int32_t ex, ey, d;

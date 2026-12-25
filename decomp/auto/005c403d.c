@@ -19,7 +19,7 @@ GAME_FN(0x5c403d, CDECLCALL, void, Qsort_ShortSort, (uint32_t lo, uint32_t hi, u
             }
             p += width;
         }
-        CALL(MemSwap_5c408b, max, hi, width);
+        CALL(Mem_SwapBytes, max, hi, width);
         hi -= width;
     } while (hi > lo);
 }

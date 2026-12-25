@@ -16,7 +16,7 @@ static void stream_decode_44ad50(uint8_t *self, uint8_t *dst, int n) {
     int i;
     for (i = 0; i < n; i++) {
         uint32_t a = FIELD(uint32_t, self, 0x20);
-        CALL(CharVec_Insert, self + 0x18, a, dst + i);
+        CALL(Vector_InsertByte, self + 0x18, a, dst + i);
     }
 }
 
@@ -32,7 +32,8 @@ static int magic_equal_44ad50(const uint8_t *expect, const uint8_t *actual) {
     }
 }
 
-GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint32_t param_2)) {
+/* The YGR replay file: header, settings and both decks. */
+GAME_FN(0x44ad50, THISCALL, uint32_t, DeckStore_XferReplay, (uint8_t *self, uint32_t param_2)) {
     uint8_t buf4[4];
     union { uint8_t b[8]; uint32_t w[2]; } buf8;
     uint32_t key;
@@ -58,8 +59,8 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
             stream_decode_44ad50(self, buf8.b, 8);
         }
         if ((param_2 & 0xff) == 0) {
-            key = GAME_VAR(uint32_t, 0x5f32f0);
-            if (CALL(Key_NotEqual, key, buf8.b) != 0) {
+            key = RunStamp_Instance;
+            if (CALL(CryptHeader_Differs, key, buf8.b) != 0) {
                 return 0xa;
             }
         }
@@ -69,7 +70,7 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
         } else {
             stream_decode_44ad50(self, (uint8_t *)STR(0x5db080, "YGR"), 4);
         }
-        key = GAME_VAR(uint32_t, 0x5f32f0);
+        key = RunStamp_Instance;
         if (FIELD(uint8_t, self, 0x28) == 0) {
             stream_direct_44ad50(self, (uint8_t *)(key + 4), 8);
         } else {
@@ -78,25 +79,25 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
     }
 
     esi = self + 0x14;
-    CALL(Buffer_Read4_55d910, esi, 0x5f3284u);
-    r = (int32_t)CALL(sub_40f2e0);
+    CALL(ByteBuffer_TransferInt, esi, 0x5f3284u);
+    r = (int32_t)CALL(Edition_GetIdBase);
     v = (int32_t)Duel_Version;
     if (v > r) {
         return 2;
     }
     if (v <= 0x3e8) {
-        GAME_VAR(uint32_t, 0x5f3288) = 0;
+        Duel_SetupSeat = 0;
     } else {
-        CALL(Buffer_Read4_55d910, esi, 0x5f3288u);
+        CALL(ByteBuffer_TransferInt, esi, 0x5f3288u);
     }
-    CALL(Buffer_Read4_55d910, esi, 0x5f328cu);
-    CALL(Buffer_Read4_44b5e0, esi, 0x5f3290u);
+    CALL(ByteBuffer_TransferInt, esi, 0x5f328cu);
+    CALL(Stream_XferU32, esi, 0x5f3290u);
 
-    idx = (GAME_VAR(uint32_t, 0x5f3288) != 0) ? 1u : 0u;
-    CALL(Stream_XferRecord, esi, ADDR(Deck_Main) + idx * 0xe2u);
-    idx = (GAME_VAR(uint32_t, 0x5f3288) != 1) ? 1u : 0u;
-    CALL(Stream_XferRecord, esi, ADDR(Deck_Main) + idx * 0xe2u);
-    CALL(sub_44a3d0, esi, self + 4);
+    idx = (Duel_SetupSeat != 0) ? 1u : 0u;
+    CALL(Stream_XferDeck, esi, ADDR(Deck_Main) + idx * 0xe2u);
+    idx = (Duel_SetupSeat != 1) ? 1u : 0u;
+    CALL(Stream_XferDeck, esi, ADDR(Deck_Main) + idx * 0xe2u);
+    CALL(Stream_XferReplayEvents, esi, self + 4);
 
     return 0;
 }

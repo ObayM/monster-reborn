@@ -10,22 +10,22 @@ GAME_FN(0x560aa0, CDECLCALL, void, Int64_ToStringPadded, (uint32_t param1, uint3
     if (len < param4) {
         int32_t n;
         ((uint8_t *)s)[0] = (uint8_t)param3;
-        CALL(RefString_Release, s, 0);
+        CALL(String_Tidy, s, 0);
         n = param4 - len;
         do {
             uint32_t idx;
             if ((uint32_t)(String_NoPosition - s[2]) < 2) {
-                CALL(Xlen_5c1ad6);
+                CALL(String_ThrowLengthError);
             }
             idx = s[2] + 1;
-            if ((uint8_t)CALL(StrBuf_Reserve, s, idx, 0) != 0) {
+            if ((uint8_t)CALL(String_Reserve, s, idx, 0) != 0) {
                 *(uint8_t *)(s[1] + s[2]) = 0x30;
-                CALL(sub_402960, s, idx);
+                CALL(String_SetLength, s, idx);
             }
             n--;
         } while (n != 0);
         {
-            uint32_t r = CALL(StrCopyAppend_40eed0, t, s, param3);
+            uint32_t r = CALL(String_Concat, t, s, param3);
             CALL(String_AssignSub, param3, r, 0, String_NoPosition);
         }
         {

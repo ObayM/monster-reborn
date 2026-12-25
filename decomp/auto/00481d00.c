@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* returns the result of List_LoadFromFile after replacing '?' handling: finds '?' in this+0x7c, writes two marker bytes there and calls List_LoadFromFile with string copies; then releases the by-value string argument */
+/* returns the result of AssetList_LoadFromFile after replacing '?' handling: finds '?' in this+0x7c, writes two marker bytes there and calls AssetList_LoadFromFile with string copies; then releases the by-value string argument */
 static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
     uint32_t len = FIELD(uint32_t, s, 8);
     uint8_t *p = FIELD(uint8_t *, s, 4);
@@ -9,7 +9,7 @@ static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
     }
     uint8_t c = p[-1];
     if (c != 0 && c != 0xff) {
-        CALL(StrBuf_Reserve, s, len, 0);
+        CALL(String_Reserve, s, len, 0);
     }
     p = FIELD(uint8_t *, s, 4);
     if (p != NULL) {
@@ -18,7 +18,7 @@ static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
     return FIELD(uint8_t *, s, 4) + pos;
 }
 
-GAME_FN(0x481d00, THISCALL, uint32_t, sub_481d00, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x481d00, THISCALL, uint32_t, Layout_Load, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t *s = self + 0x7c;
     uint32_t *str = STACK_ARGS(uint32_t, 0);   /* the by-value string */
     uint32_t tmp[4];
@@ -34,21 +34,21 @@ GAME_FN(0x481d00, THISCALL, uint32_t, sub_481d00, (uint8_t *self, uint32_t a1, u
 
     if (pos != String_NoPosition) {
         p = Str_WritableSlot_481d00(s, pos);
-        *p = GAME_VAR(uint8_t, 0x5f33f5);
+        *p = Language_Letter;
     }
 
     *(uint8_t *)tmp = *s; tmp[1] = 0; tmp[2] = 0; tmp[3] = 0;
     CALL(String_AssignSub, tmp, s, 0, String_NoPosition);
-    ret = CALL(List_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+    ret = CALL(AssetList_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     if (pos != String_NoPosition && ret != 0) {
         uint8_t v;
         p = Str_WritableSlot_481d00(s, pos);
-        v = GAME_VAR(uint8_t, 0x5f33f4);
+        v = Language_FallbackLetter;
         *p = v;
         *(uint8_t *)tmp = *s; tmp[1] = 0; tmp[2] = 0; tmp[3] = 0;
         CALL(String_AssignSub, tmp, s, 0, String_NoPosition);
-        ret = CALL(List_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+        ret = CALL(AssetList_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
     }
 
     CALL(Path_StripFileName, s);

@@ -1,18 +1,18 @@
 #include "../decomp.h"
 
 /* per-frame update: refreshes timestamps, runs the "state 2" slot update pass, and invokes subsystem hooks */
-GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
+GAME_FN(0x4742b0, THISCALL, uint32_t, NoticeWindow_Update, (uint8_t *self))
 {
     uint32_t outA = 0, outB = 0;
 
-    CALL(sub_4618f0, self, &outA, &outB);
+    CALL(Panel_GetPosition, self, &outA, &outB);
     FIELD(uint32_t, self, 0xa4) = outB;
     FIELD(uint32_t, self, 0xa0) = outA;
 
     if (FIELD(uint32_t, self, 0xc4) == 2) {
         uint32_t cond;
 
-        if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(GAME_VAR(uint32_t, 0x5f2fb8) + 0x410), 0x14) & 0xff) != 0) {
+        if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(Game_Instance + 0x410), 0x14) & 0xff) != 0) {
             cond = 1;
         } else {
             uint32_t obj = FIELD(uint32_t, self, 0x9c);
@@ -27,7 +27,7 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
                 if ((r4 & 0xff) == 0) {
                     FIELD(uint32_t, self, 0xc0) = 0;
                     FIELD(uint32_t, self, 0xc4) = 5;
-                    CALL(sub_47fcb0, Pointer_Object,
+                    CALL(PointerGlide_Start, Pointer_Object,
                               FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                 }
             }
@@ -72,7 +72,7 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
                         FIELD(uint32_t, self, 0x1b8 + edi * 4u) = (uint32_t)i;
                         FIELD(uint32_t, self, 0xc0) = 0;
                         FIELD(uint32_t, self, 0xc4) = 3;
-                        CALL(sub_47fcb0, Pointer_Object,
+                        CALL(PointerGlide_Start, Pointer_Object,
                                   FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                         CALL(Sound_Play, 0x10000001u, 0);
                         break;
@@ -86,8 +86,8 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
     }
 
     if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)Keys_Object, 4) & 0xff) != 0)
-        CALL(sub_461610, self);
+        CALL(Panel_PointAtNextButton, self);
     if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)Keys_Object, 3) & 0xff) != 0)
-        CALL(sub_461780, self);
-    return CALL(sub_461ab0, self);
+        CALL(Panel_PointAtPrevButton, self);
+    return CALL(Panel_Update, self);
 }

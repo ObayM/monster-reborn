@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates a 16-bit word in place using a bit-mixed transform of itself and another word */
-GAME_FN(0x4eebc0, THISCALL, uint32_t, sub_4eebc0, (uint16_t *self, uint16_t *param))
+GAME_FN(0x4eebc0, THISCALL, uint32_t, Pixel565_SubSat, (uint16_t *self, uint16_t *param))
 {
     uint16_t a = *self;
     uint16_t b = *param;

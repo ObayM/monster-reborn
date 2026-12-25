@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* looks up an indexed palette colour and blends it into the 16-bit pixel at param_2 */
-GAME_FN(0x51dba0, THISCALL, uint32_t, Palette_BlendPixel_51dba0,
+GAME_FN(0x51dba0, THISCALL, uint32_t, Tinted555_Add,
         (uint8_t *self, uint16_t *param_2, uint32_t *param_3)) {
     uint32_t value = *param_3;
     uint32_t base = ((uint32_t)*self << 8) & 0xffffu;

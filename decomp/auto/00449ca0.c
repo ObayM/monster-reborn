@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* maps an index to a pair of 32-bit layout values */
-GAME_FN(0x449ca0, CDECLCALL, uint64_t, sub_449ca0, (int32_t index)) {
+/* Screen position of one of the slot marks, x in the low half. */
+GAME_FN(0x449ca0, CDECLCALL, uint64_t, FieldView_GetMarkPos, (int32_t index)) {
     uint32_t lo, hi;
 
     if (index < 0) {

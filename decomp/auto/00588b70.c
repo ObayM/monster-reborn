@@ -1,47 +1,50 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-GAME_FN(0x588b70, CDECLCALL, uint16_t, Run_UltimateOffering, (uint8_t *self, uint32_t param_2)) {
-    uint16_t v;
-    uint32_t idx;
-    uint32_t d;
-    uint32_t mode;
+/* Ultimate Offering: while its card still lies where it was played, let the player mark a monster
+ * in their hand and, once one is marked, ask for the tributes it needs */
+GAME_FN(0x588b70, CDECLCALL, uint16_t, Run_UltimateOffering, (Effect *effect, uint32_t unused)) {
+    uint16_t from;
+    uint32_t place_offset;
+    uint32_t table_card;
 
-    if (self[4] & 4)
+    if (effect->negated)
         return 0;
 
-    v = *(uint16_t *)(self + 2);
-    idx = ((((uint32_t)v >> 1) & 0x1f) * 0x90) + (((uint32_t)v & 1) * 0xd44);
-    d = *(uint32_t *)(ADDR(Place_Card) + idx) & 0xfff;
-    if ((uint16_t)d != *(uint16_t *)self)
+    from = effect->from;
+    place_offset = ((((uint32_t)from >> 1) & 0x1f) * 0x90) + (((uint32_t)from & 1) * 0xd44);
+    table_card = GAME_VAR(uint32_t, ADDR(Place_Card) + place_offset) & 0xfff;
+    if ((uint16_t)table_card != effect->id)
         return 0;
 
-    if (GAME_VAR(uint8_t, ADDR(Duel_Flags)) & 1)
+    if (Duel_Flags & 1)
         return 0;
 
-    if (*(uint16_t *)(self + 6) == 0)
+    if (effect->targets[0] == 0)
         return 0;
 
-    mode = Ask_RunStep;
-    if (mode == 0x7e)
-        goto mode_7e;
-    if (mode == 0x80) {
-        if (CALL(CanUse_UltimateOffering, (uint32_t)(uintptr_t)self, param_2, 0) != 2)
+    switch (Ask_RunStep) {
+    case 0x7e:      /* waiting for the player to choose a card */
+        break;
+
+    case 0x80:      /* ask whether the card may be summoned, and show the question */
+        if (CALL(CanUse_UltimateOffering, effect, unused, 0) != 2)
             return 0;
         CALL(Dialog_SetText, 0x27);
         Menu_State &= 0xfffc;
         Menu_Cursor &= 0xff00;
         return 0x7e;
-    }
-    return 0;
 
-mode_7e:
+    default:
+        return 0;
+    }
+
     if (GAME_VAR(uint8_t, ADDR(Menu_State)) & 2)
-        goto step_59df40;
+        goto summoning;
 
     if (CALL(Cursor_IsOnCard) == 0) {
-        uint32_t a = Input_Pressed;
+        uint32_t pressed = Input_Pressed;
         Menu_State &= 0xfffe;
-        if (a & 0x102) {
+        if (pressed & 0x102) {
             CALL(Pointer_HideAction);
             return 0x80;
         }
@@ -49,15 +52,15 @@ mode_7e:
         if (CALL(Cursor_HasMoved) != 0 || (GAME_VAR(uint8_t, ADDR(Menu_State)) & 1) == 0) {
             CALL(Pointer_HideAction);
             Menu_Cursor &= 0xff00;
-            if (Cursor_Player == (uint32_t)(self[2] & 1) &&
-                Cursor_Place == 0xb) {
-                uint32_t r = CALL(Cursor_GetCard);
-                uint32_t res = CALL(Summon_CheckNormal, (uint32_t)(self[2] & 1), r);
-                uint32_t cl;
-                Menu_Actions = (uint16_t)res;
-                cl = (((uint16_t)res != 0) ? 1u : 0u) ^ (uint32_t)(Menu_State & 0xff);
-                cl &= 1;
-                Menu_State ^= (uint16_t)cl;
+            if (Cursor_Player == (uint32_t)(FIELD(uint8_t, effect, 2) & 1) &&
+                Cursor_Place == PLACE_HAND) {
+                uint32_t cursor_card = CALL(Cursor_GetCard);
+                uint32_t allowed = CALL(Summon_CheckNormal, (uint32_t)(FIELD(uint8_t, effect, 2) & 1), cursor_card);
+                uint32_t toggle;
+                Menu_Actions = (uint16_t)allowed;
+                toggle = (((uint16_t)allowed != 0) ? 1u : 0u) ^ (uint32_t)(Menu_State & 0xff);
+                toggle &= 1;
+                Menu_State ^= (uint16_t)toggle;
             }
         }
         CALL(Cursor_Remember);
@@ -72,11 +75,11 @@ mode_7e:
     if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 2) == 0)
         return 0x7e;
 
-step_59df40:
+summoning:
     {
-        uint32_t m = GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78;
-        uint32_t arg = (m == 0) ? 1u : 0u;
-        if (CALL(Menu_StepSummon, arg, 0, 0) != 0)
+        uint32_t marks = GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78;
+        uint32_t no_marks = (marks == 0) ? 1u : 0u;
+        if (CALL(Menu_StepSummon, no_marks, 0, 0) != 0)
             return 0;
         if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 2) == 0)
             Menu_State &= 0xfffe;

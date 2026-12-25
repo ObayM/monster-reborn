@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates an indicator object based on a tracked value compared against a computed difference */
-GAME_FN(0x41b320, THISCALL, void, sub_41b320, (uint8_t *self)) {
+GAME_FN(0x41b320, THISCALL, void, CardInfo_UpdateScrollBar, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t ptrSlot8 = (uint32_t)(uintptr_t)(frame + 0x8);
     uint32_t ptrSlotC = (uint32_t)(uintptr_t)(frame + 0xc);

@@ -24,14 +24,14 @@ _Static_assert(offsetof(GameObj43f630, field_10) == 0x10 &&
                offsetof(GameObj43f630, vtbl_e8) == 0xe8 &&
                offsetof(GameObj43f630, field_10e) == 0x10e, "GameObj43f630");
 
-GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
+GAME_FN(0x43f630, THISCALL, void, OkDialog_Update, (GameObj43f630 *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *p0 = (uint32_t *)(frame + 4);
     uint32_t *p1 = (uint32_t *)(frame + 8);
     uint32_t vt;
     uint8_t *obj;
 
-    CALL(sub_4880e0, self);
+    CALL(Dialog_Update, self);
     if (self->field_19 != 0) return;
     if (self->field_14 != 0) return;
 
@@ -43,13 +43,13 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
         (uint8_t)CALL(Keys_IsPressed, Keys_Object, 4) != 0) {
         vt = self->vtbl_e8;
         CALL_THIS(((uint32_t *)vt)[4], obj, p0, p1);
-        CALL(sub_47fc80, Pointer_Object, self->field_20,
+        CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, self->field_20,
                   self->field_1c + *p0, *p1 + self->field_20);
         CALL(Sound_PlayMenu, 0);
     }
 
     if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) != 0) {
-        CALL(sub_43e5e0, obj);
+        CALL(DialogButton_Press, obj);
     }
 
     if (self->field_10e != 0) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Packs three masked 8-bit components into a 16-bit color value. */
-GAME_FN(0x4d3bd0, THISCALL, void, Color_Pack_4d3bd0,
+GAME_FN(0x4d3bd0, THISCALL, void, Pixel555_Set,
         (uint16_t *self, uint8_t param_2, uint8_t param_3, uint8_t param_4))
 {
     uint32_t r = param_2 & 0xf8;

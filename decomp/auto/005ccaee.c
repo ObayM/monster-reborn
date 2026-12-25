@@ -45,12 +45,12 @@ wide:
         size = WIN32(WideCharToMultiByte, 0, 0, w, len, 0, 0, 0, 0);
         res = 0;
         if (size != 0) {
-            char *buf = (char *)CALL(malloc_5c5b32, size);
+            char *buf = (char *)CALL(Crt_Malloc, size);
             if (buf != 0) {
                 uint32_t r = WIN32(WideCharToMultiByte, 0, 0, w, len, buf, size, 0, 0);
                 res = buf;
                 if (r == 0) {
-                    CALL(CrtFree_5c50aa, buf);
+                    CALL(Crt_Free, buf);
                     res = 0;
                 }
             }
@@ -79,9 +79,9 @@ narrow:
             }
         }
         size = (uint32_t)(p - n) + 1;
-        res = (char *)CALL(malloc_5c5b32, size);
+        res = (char *)CALL(Crt_Malloc, size);
         if (res != 0) {
-            CALL(memmove_5c6110, res, n, size);
+            CALL(Memory_MoveBlock, res, n, size);
         }
         WIN32(FreeEnvironmentStringsA, n);
         return res;

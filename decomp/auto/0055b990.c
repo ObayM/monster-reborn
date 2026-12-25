@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Draws a source surface, either directly for large sizes or tiled in 4x4 cells with noise offsets */
-GAME_FN(0x55b990, CDECLCALL, uint32_t, DrawDitherTiles_55b990,
+GAME_FN(0x55b990, CDECLCALL, uint32_t, Wipe_ShiftedTiles,
         (uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          int32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7))
 {
@@ -30,7 +30,7 @@ GAME_FN(0x55b990, CDECLCALL, uint32_t, DrawDitherTiles_55b990,
 
     CALL_THIS(((uint32_t *)(*(uint32_t *)arg1))[14], arg1,
               (void *)(gf + 0x04), (void *)(gf + 0x0c));
-    CALL(sub_558bc0);
+    CALL(Wipe_EnsureTables);
 
     int32_t height = *(int32_t *)(gf + 0x0c);
     int32_t scale = (arg4 >> 1) + 1;
@@ -55,7 +55,7 @@ GAME_FN(0x55b990, CDECLCALL, uint32_t, DrawDitherTiles_55b990,
 
             int32_t x = 0;
             while (x < width) {
-                uint32_t table = GAME_VAR(uint32_t, 0x00a52eb4);
+                uint32_t table = Wipe_Noise;
                 int32_t divisor = *(int32_t *)(gf + 0x10);
                 int32_t xq = x >> 2;
 

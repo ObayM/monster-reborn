@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* append a node to a list container (tail at this+0x10), with node[1] set to the head field at this+8 */
-GAME_FN(0x41c190, THISCALL, uint32_t, List_AttachNode, (uint32_t this_, uint32_t *node)) {
+GAME_FN(0x41c190, THISCALL, uint32_t, Control_GetMouse, (uint32_t this_, uint32_t *node)) {
     uint32_t l = this_ + 4;
-    node[0] = 0x5daa58;
+    node[0] = ADDR(SharedRef_MouseVtable);
     if (FIELD(uint32_t, l, 8) != 0) {
         node[2] = l;
         node[3] = FIELD(uint32_t, l, 0xc);

@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* resets battle state: clears globals/flags and zeroes field 0x44 of each object in three element lists */
-GAME_FN(0x4652d0, THISCALL, void, sub_4652d0, (uint32_t this_)) {
+GAME_FN(0x4652d0, THISCALL, void, DeckTable_ClearPicked, (uint32_t this_)) {
     uint32_t p;
     int i;
-    GAME_VAR(uint32_t, 0x5f33a0) = 0;
+    DeckTable_SelectedTile = 0;
     FIELD(uint32_t, this_, 0xbf4) = 0;
     FIELD(uint8_t, this_, 0x208) = 0;
     FIELD(uint32_t, this_, 0x1a8) = 0xffffffff;

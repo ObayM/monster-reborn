@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Remaps the three low bytes of every 32-bit pixel inside a clamped rect through a 256-byte
-   palette table at 0xa2ee04 + index*256, and zeroes the high byte of each pixel. */
+   palette table at Pixel_MulTable + index*256, and zeroes the high byte of each pixel. */
 typedef struct PixelBuf PixelBuf;
 struct PixelBuf {
     uint32_t unknown; /* 0x00 */
@@ -12,7 +12,7 @@ _Static_assert(offsetof(PixelBuf, base) == 4 && offsetof(PixelBuf, stride) == 8,
 
 static uint8_t remap_lookup_51cae0(uint32_t off, uint8_t v)
 {
-    return *(const uint8_t *)(uintptr_t)(0x00a2ee04u + off + (uint32_t)v);
+    return *(const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + off + (uint32_t)v);
 }
 
 static void remap_pixel_51cae0(uint8_t *p, uint32_t off)
@@ -27,11 +27,11 @@ static void remap_pixel_51cae0(uint8_t *p, uint32_t off)
     p[2] = v;
 }
 
-GAME_FN(0x51cae0, CDECLCALL, uint32_t, PixelRemap_Rect,
+GAME_FN(0x51cae0, CDECLCALL, uint32_t, Surface_FadeRectBgr32,
         (uint32_t unused, PixelBuf *buf, int32_t tableIndex, int32_t *rectIn))
 {
     int32_t rectLocal[4];
-    uint32_t ret = CALL(Rect_Clamp, (uint8_t *)buf, (int32_t *)rectLocal, rectIn);
+    uint32_t ret = CALL(Canvas_ClipRect, (uint8_t *)buf, (int32_t *)rectLocal, rectIn);
     int32_t *r = (int32_t *)(uintptr_t)ret;
     int32_t left = r[0];
     int32_t stride = buf->stride;

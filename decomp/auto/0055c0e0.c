@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* MT19937-style seeding: fills state[1..0x270] using an LCG (69069), sets index to 0x270 */
-GAME_FN(0x55c0e0, THISCALL, void, Mt_Seed, (uint32_t *self, uint32_t seed)) {
+GAME_FN(0x55c0e0, THISCALL, void, Random_Seed, (uint32_t *self, uint32_t seed)) {
     uint32_t *p = self;
     int n = 0x270;
     do {

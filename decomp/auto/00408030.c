@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Advances the card-selection state machine for the currently highlighted slot. */
-GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
+GAME_FN(0x408030, CDECLCALL, void, Command_ActivateOnField, (void)) {
     uint32_t raw = Event_Current;
     uint32_t side = ((raw & 0xffffu) >> 15) & 1u;
     uint32_t row = Event_Arg1;
@@ -22,7 +22,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
 
     if (state == 0u) {
         uint32_t id = CALL(Card_Kind, card) & 0xffffu;
-        CALL(sub_403bc0, side, id);
+        CALL(Reaction_OnCardActivated, side, id);
 
         uint32_t x = Command_State;
         Command_State = x ^ (((x + 1u) ^ x) & 0x7fu);
@@ -30,7 +30,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     }
 
     if (state == 1u) {
-        uint8_t *base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint8_t *base = (uint8_t *)DuelField_Instance;
         uint32_t cur = FIELD(uint32_t, base, 0x132c);
         uint8_t *endp = base + 0x1330;
 
@@ -56,7 +56,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
             uint32_t arg = (side & 0xffu) | (rowLow << 8) |
                            (bit0 << 16) | ((1u - bit1) << 24);
 
-            CALL_THIS(AT_sub_40cd70, rowLow << 8, 2u, arg);
+            CALL_THIS(AT_CardAnim_Start, rowLow << 8, 2u, arg);
         }
 
         uint32_t x = Command_State;
@@ -74,7 +74,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
         CALL(Place_SetFlag, side, row, 1u, 1u);
 
         uint32_t id = CALL(Card_Kind, card) & 0xffffu;
-        CALL(sub_403bf0, side, id);
+        CALL(Reaction_OnCardPlayed, side, id);
 
         uint32_t x = Command_State;
         Command_State = x ^ (((x + 1u) ^ x) & 0x7fu);
@@ -82,7 +82,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     }
 
     {
-        uint8_t *base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint8_t *base = (uint8_t *)DuelField_Instance;
         uint32_t cur = FIELD(uint32_t, base, 0x132c);
         uint8_t *endp = base + 0x1330;
 

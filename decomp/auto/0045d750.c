@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 typedef uint32_t U45d750;
-#define NIL45d750 (GAME_VAR(U45d750, 0x5f3338))
+#define NIL45d750 (GAME_VAR(U45d750, ADDR(ObjectSet_Nil)))
 
 static void rotL_45d750(U45d750 *self, U45d750 *x) {
     U45d750 slot;
@@ -21,7 +21,7 @@ static void rotL_45d750(U45d750 *self, U45d750 *x) {
     }
     y[0] = (U45d750)x;
     x[1] = (U45d750)y;
-    CALL(sub_5c1ec9);
+    CALL(CritSec_Leave);
 }
 
 static void rotR_45d750(U45d750 *self, U45d750 *x) {
@@ -42,16 +42,16 @@ static void rotR_45d750(U45d750 *self, U45d750 *x) {
     }
     y[2] = (U45d750)x;
     x[1] = (U45d750)y;
-    CALL(sub_5c1ec9);
+    CALL(CritSec_Leave);
 }
 
 /* red-black tree (std::map/set) erase of one node; writes the iterator to *ret and returns ret */
-GAME_FN(0x45d750, THISCALL, U45d750 *, RbTree_Erase, (U45d750 *self, U45d750 *ret, U45d750 *it)) {
+GAME_FN(0x45d750, THISCALL, U45d750 *, ObjectSet_EraseNode, (U45d750 *self, U45d750 *ret, U45d750 *it)) {
     U45d750 lockOuter, lockA;
     U45d750 *node, *x, *esi, *local1c, *head;
 
     node = it;
-    CALL(MapIter_Inc_45e000, &it);
+    CALL(ObjectSet_NextNode, &it);
     local1c = node;
     CALL(CritSec_Enter, &lockOuter);
     x = (U45d750 *)node[0];
@@ -71,7 +71,7 @@ GAME_FN(0x45d750, THISCALL, U45d750 *, RbTree_Erase, (U45d750 *self, U45d750 *re
             } while (e != NIL45d750);
         }
     }
-    CALL(sub_5c1ec9);
+    CALL(CritSec_Leave);
     x = (U45d750 *)esi[2];
     local1c = esi;
     if (esi == node) goto A;
@@ -128,7 +128,7 @@ A:
                     e = esi[0];
                 } while (e != NIL45d750);
             }
-            CALL(sub_5c1ec9);
+            CALL(CritSec_Leave);
             ((U45d750 *)self[1])[0] = (U45d750)esi;
         }
     }
@@ -147,7 +147,7 @@ A:
                     e = esi[2];
                 } while (e != NIL45d750);
             }
-            CALL(sub_5c1ec9);
+            CALL(CritSec_Leave);
             ((U45d750 *)self[1])[2] = (U45d750)esi;
         }
     }
@@ -211,6 +211,6 @@ C:
     CALL(Mem_Free, local1c);
     self[3] = self[3] - 1;
     *ret = (U45d750)it;
-    CALL(sub_5c1ec9);
+    CALL(CritSec_Leave);
     return ret;
 }

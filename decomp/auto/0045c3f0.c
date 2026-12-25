@@ -3,11 +3,12 @@
 /* Maps a screen point (x,y) to a 16-bit slot code (low byte = side flag, high byte = slot), or -1 if out of range */
 static uint32_t Helper_EDX_45c3b0(uint32_t a, uint32_t b) {
     /* callee returns a value pair in EAX:EDX and only EDX is used, which the CALL_ macros cannot return */
-    uint64_t r = CALL64(sub_45c3b0, a, b);
+    uint64_t r = CALL64(Place_GetFirstCardPos, a, b);
     return (uint32_t)(r >> 32);
 }
 
-GAME_FN(0x45c3f0, CDECLCALL, uint32_t, sub_45c3f0, (int32_t x, int32_t y)) {
+/* Which place is under a screen point, -1 if none. */
+GAME_FN(0x45c3f0, CDECLCALL, uint32_t, Place_FromScreenPoint, (int32_t x, int32_t y)) {
     uint32_t g = GAME_VAR(uint32_t, ADDR(Duel_Seats));
     uint32_t side;
     int32_t w, esi, ecx, h, idx, q;
@@ -19,11 +20,11 @@ GAME_FN(0x45c3f0, CDECLCALL, uint32_t, sub_45c3f0, (int32_t x, int32_t y)) {
     } else {
         side = g & 1;
     }
-    w = (int32_t)GAME_VAR(uint32_t, 0x5db568) - (int32_t)GAME_VAR(uint32_t, 0x5db560);
+    w = (int32_t)GAME_VAR(uint32_t, 0x5db568) - (int32_t)GAME_VAR(uint32_t, ADDR(Place_MonsterPos));
     edx1 = Helper_EDX_45c3b0(g & 1, 5);
     edx2 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1, 0);
     h = (int32_t)(edx1 - edx2);
-    esi = w / 2 - (int32_t)GAME_VAR(uint32_t, 0x5db560) + x;
+    esi = w / 2 - (int32_t)GAME_VAR(uint32_t, ADDR(Place_MonsterPos)) + x;
     edx3 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1, 0);
     ecx = h / 2 - (int32_t)edx3 + y;
 

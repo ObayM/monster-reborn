@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* 16-bit element memmove with overlap handling */
-GAME_FN(0x54c510, CDECLCALL, uint32_t, MemMove16_54c510, (uint32_t dst, uint32_t src, uint32_t count)) {
+GAME_FN(0x54c510, CDECLCALL, uint32_t, WideString_MoveChars, (uint32_t dst, uint32_t src, uint32_t count)) {
     uint32_t n = count;
     uint32_t d;
     uint32_t s;

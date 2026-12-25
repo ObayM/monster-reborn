@@ -24,7 +24,7 @@ _Static_assert(offsetof(Ref412, obj) == 4 && offsetof(Ref412, next) == 8 && offs
 _Static_assert(offsetof(Obj412, ref04) == 4 && offsetof(Obj412, ref1c) == 0x1c && offsetof(Obj412, field_5c) == 0x5c, "Obj412");
 
 /* releases one holder of a shared object; the last holder destroys the owned object and its subobjects */
-GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
+GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (Ref412 *self))
 {
     Ref412 *next;
 
@@ -32,7 +32,7 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
     next = self->next;
     if (next == NULL) {
         self->obj = NULL;
-        self->vtbl = 0x5da448;
+        self->vtbl = ADDR(SharedRef_BaseVtable);
         return;
     }
     if (next != self) {
@@ -42,11 +42,11 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
         Obj412 *obj = (Obj412 *)self->obj;
         if (obj != NULL) {
             while (obj->field_5c != 0) {
-                CALL(Cursor_Advance, &obj->pad_30[0]);
+                CALL(Deque_PopFront, &obj->pad_30[0]);
             }
             obj->ref1c.vtbl = STR(0x5da678, "@'A");
-            CALL(SharedRef_Release_4123c0, &obj->ref1c);
-            obj->ref1c.vtbl = 0x5da448;
+            CALL(SharedRef_ReleaseScene, &obj->ref1c);
+            obj->ref1c.vtbl = ADDR(SharedRef_BaseVtable);
 
             next = (Ref412 *)obj->ref04.next;
             obj->ref04.vtbl = STR(0x5da670, " 'A");
@@ -61,12 +61,12 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
                 obj->ref04.next = NULL;
             }
             obj->ref04.obj = NULL;
-            obj->ref04.vtbl = 0x5da448;
+            obj->ref04.vtbl = ADDR(SharedRef_BaseVtable);
             CALL(Mem_Free, obj);
         }
     }
     self->prev = NULL;
     self->next = NULL;
     self->obj = NULL;
-    self->vtbl = 0x5da448;
+    self->vtbl = ADDR(SharedRef_BaseVtable);
 }

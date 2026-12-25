@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* builds a button: its subsystems, the bitmap, its size and position, then loads it by name */
-GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
+/* A warning with a scrolling text. */
+GAME_FN(0x474680, THISCALL, uint32_t, WarningWindow_Construct,
         (uint8_t *self, uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3,
          uint32_t p4, uint32_t x, uint32_t y))
 {
@@ -11,44 +11,44 @@ GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
     int32_t width, height;
     uint8_t alloc;
 
-    CALL(sub_461480, self);
-    CALL(sub_41c1e0, self + 0xf0);
-    CALL(Ctor_413890, self + 0x154);
-    CALL(sub_486050, self + 0x1d0, &alloc);
-    FIELD(uint32_t, self, 0x154) = 0x5da45c;
-    FIELD(uint32_t, self, 0xf0) = 0x5db950;
+    CALL(Panel_Construct, self);
+    CALL(ScrollBar_ConstructBase, self + 0xf0);
+    CALL(ImageList_Construct, self + 0x154);
+    CALL(Vector_ConstructWithAlloc, self + 0x1d0, &alloc);
+    FIELD(uint32_t, self, 0x154) = ADDR(Layout_Vtable);
+    FIELD(uint32_t, self, 0xf0) = ADDR(WarningScrollBar_Vtable);
 
-    CALL(Array_ForEachStride, self + 0x1e8, 0xc8, 1, 0x447960, 0x448080);
+    CALL(Array_ConstructEach, self + 0x1e8, 0xc8, 1, AT_Button_Construct, AT_Button_Destruct);
 
-    FIELD(uint32_t, self, 0x2b4) = 0x5da8dc;
-    CALL(SharedRef_Init_41cc60, self + 0x2b8, 0, 0);
-    FIELD(uint32_t, self, 0x2b4) = 0x5da8b4;
+    FIELD(uint32_t, self, 0x2b4) = ADDR(TextLayoutRef_BaseVtable);
+    CALL(SharedRef_InitTextLayout, self + 0x2b8, 0, 0);
+    FIELD(uint32_t, self, 0x2b4) = ADDR(TextLayoutRef_Vtable);
 
-    uint8_t *factory = GAME_VAR(uint8_t *, 0x5f33d4);
+    uint8_t *factory = GAME_VAR(uint8_t *, ADDR(TextLayout_Factory));
     uint32_t made = CALL_THIS((*(uint32_t **)factory)[1], factory, s30);
     CALL(SharedRef_Assign, self + 0x2b8, made);
 
-    s30[0] = 0x5da9f0;
+    s30[0] = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, s30);
-    s30[0] = 0x5da448;
+    s30[0] = ADDR(SharedRef_BaseVtable);
 
-    CALL(sub_4a9cc0, self + 0x2c8);
+    CALL(Surface_Construct, self + 0x2c8);
 
     FIELD(uint32_t, self, 0) = STR(0x5db930, "PIG");
     FIELD(uint32_t, self, 0x9c) = p0;
 
     uint32_t second = CALL(String_Construct, s40, STR(0x5ec664, "deck_c/warning.txt"), &p0);
     uint32_t first = CALL(String_Construct, s30, STR(0x5eb5e0, "Mege/y/"), &alloc);
-    CALL(StrCopyAppend_40eed0, byval, first, second);
+    CALL(String_Concat, byval, first, second);
 
     uint8_t *view = self + 0x10;
     CALL_THIS((*(uint32_t **)view)[0], view, byval[0], byval[1], byval[2], byval[3]);
 
-    CALL(RefString_Release, s30, 1);
-    CALL(RefString_Release, s40, 1);
+    CALL(String_Tidy, s30, 1);
+    CALL(String_Tidy, s40, 1);
 
     FIELD(uint32_t, self, 0xc) = 0xbbb;
-    uint8_t *surface = (uint8_t *)CALL(sub_417f40, view, 0);
+    uint8_t *surface = (uint8_t *)CALL(ImageList_Get, view, 0);
     CALL_THIS((*(uint32_t **)surface)[0x38 / 4], surface, &a18, &a14);
     CALL_THIS((*(uint32_t **)(self + 0x2c8))[0x68 / 4], self + 0x2c8, a18, a14, 0);
 
@@ -65,9 +65,9 @@ GAME_FN(0x474680, THISCALL, uint32_t, sub_474680,
     FIELD(uint32_t, self, 0xa4) = y - (uint32_t)(height / 2);
 
     *(uint8_t *)byval = (uint8_t)p1;
-    CALL(RefString_Release, byval, 0);
+    CALL(String_Tidy, byval, 0);
     CALL(String_AssignSub, byval, name, 0, String_NoPosition);
-    CALL(sub_474ca0, self, byval[0], byval[1], byval[2], byval[3]);
+    CALL(WarningWindow_FillText, self, byval[0], byval[1], byval[2], byval[3]);
 
     uint8_t *str = (uint8_t *)name[1];
     FIELD(uint32_t, self, 0xc0) = 0;

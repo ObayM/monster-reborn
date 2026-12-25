@@ -3,29 +3,29 @@
 /* destroys one of the two embedded sub-objects that share a global reference counter */
 static void destroy_shared_sub_4769e0(uint8_t *p)
 {
-    FIELD(uint32_t, p, 0x00) = 0x5db800;
+    FIELD(uint32_t, p, 0x00) = ADDR(Label_Vtable);
     {
-        uint32_t c = GAME_VAR(uint32_t, 0x5f33a4) - 1;
-        GAME_VAR(uint32_t, 0x5f33a4) = c;
+        uint32_t c = Label_Users - 1;
+        Label_Users = c;
         if (c == 0) {
-            uint32_t obj = GAME_VAR(uint32_t, 0x5f3380);
+            uint32_t obj = Label_Pictures;
             if (obj != 0) {
                 uint32_t vtbl = FIELD(uint32_t, (uint8_t *)obj, 0x00);
                 CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x34), (uint8_t *)obj, 1);
-                GAME_VAR(uint32_t, 0x5f3380) = 0;
+                Label_Pictures = 0;
             }
         }
     }
-    CALL(sub_4a9db0, p + 0x10);
-    CALL(sub_45cfe0, p);
+    CALL(Surface_Destruct, p + 0x10);
+    CALL(ScreenObject_Destruct, p);
 }
 
 /* destructor: tears down the two shared sub-objects, an embedded array, a refcounted string and a vector */
-GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0, (uint8_t *self))
+GAME_FN(0x4769e0, THISCALL, uint32_t, SideBalance_Destruct, (uint8_t *self))
 {
     destroy_shared_sub_4769e0(self + 0x308);
     destroy_shared_sub_4769e0(self + 0x230);
-    CALL(VectorDtorIterator_5c3c2d, self + 0xa8, 0x80, 3, 0x4a9db0);
+    CALL(Array_DestructEach, self + 0xa8, 0x80, 3, AT_Surface_Destruct);
     {
         uint32_t p = FIELD(uint32_t, self, 0x90);
         if (p != 0) {
@@ -41,18 +41,18 @@ GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0, (uint8_t *self))
     FIELD(uint32_t, self, 0x90) = 0;
     FIELD(uint32_t, self, 0x94) = 0;
     FIELD(uint32_t, self, 0x98) = 0;
-    FIELD(uint32_t, self, 0x10) = 0x5da4b0;
+    FIELD(uint32_t, self, 0x10) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10, 0x7fffffff);
     {
         uint32_t a = FIELD(uint32_t, self, 0x70);
         uint32_t b = FIELD(uint32_t, self, 0x74);
-        uint32_t r = CALL(Range_MoveFlagPtr, b, b, a);
-        CALL(Range_DestroyObjects, r, FIELD(uint32_t, self, 0x74));
+        uint32_t r = CALL(Vector8_MoveObjects, b, b, a);
+        CALL(OwnVec_DestroyRange, r, FIELD(uint32_t, self, 0x74));
         FIELD(uint32_t, self, 0x74) = r;
         {
             uint32_t p = FIELD(uint32_t, self, 0x70);
             while (p != r) {
-                CALL(Obj_ScalarDelete_40f0a0, p, 0);
+                CALL(OwnedPtr_Delete, p, 0);
                 p += 8;
             }
         }
@@ -61,6 +61,6 @@ GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0, (uint8_t *self))
         FIELD(uint32_t, self, 0x74) = 0;
         FIELD(uint32_t, self, 0x78) = 0;
     }
-    CALL(sub_549630, self + 0x10);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, self + 0x10);
+    return CALL(ScreenObject_Destruct, self);
 }

@@ -12,7 +12,7 @@ static uint32_t Pic489490(uint8_t *self, uint32_t *slot) {
 }
 
 /* draws one step of an animated effect through the renderer's vtable, then bumps the frame counter */
-GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, int32_t sel, uint32_t mode)) {
+GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu, (uint8_t *self, uint32_t R, int32_t sel, uint32_t mode)) {
     uint32_t obj = R, slot, pic, k = 0;
 
     if (sel >= -1 && sel % 100 < 5) {
@@ -113,7 +113,7 @@ GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, in
     c3 = GAME_VAR(uint8_t, 0xa54db3) + A;
 
     if (c3 < c2) {
-        int32_t wave = FIELD(int32_t, 0xa52ee8, ((uint32_t)(s / 2) & 0x1ff) * 4);
+        int32_t wave = FIELD(int32_t, ADDR(Math_Cosines), ((uint32_t)(s / 2) & 0x1ff) * 4);
         mode = ((~flags >> 4) & 1) + 0x1c;
         pic = Pic489490(self, &mode);
 
@@ -128,7 +128,7 @@ GAME_FN(0x489490, THISCALL, uint32_t, sub_489490, (uint8_t *self, uint32_t R, in
     } else if (c3 > c2) {
         uint32_t id = 0x1b;
         if ((int32_t)flags < 0x100) id = ((~flags >> 4) & 1) + 0x1e;
-        int32_t wave = FIELD(int32_t, 0xa52ee8, ((uint32_t)(s - 0x80) & 0x1ff) * 4);
+        int32_t wave = FIELD(int32_t, ADDR(Math_Cosines), ((uint32_t)(s - 0x80) & 0x1ff) * 4);
         mode = id;
         pic = Pic489490(self, &mode);
         CALL_THIS(VT489490(obj, 0x48), obj, pic, (uint32_t)(X / 1000) + Y * (uint32_t)n, X % 1000 - (wave >> 13), s, 0u, 0u, 0u);

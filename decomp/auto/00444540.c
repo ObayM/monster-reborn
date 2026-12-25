@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Resolves a slot through two manager objects, adjusts two coordinates by offsets from an entry object, then dispatches to a virtual method on the first argument object. */
-GAME_FN(0x444540, THISCALL, uint32_t, sub_444540,
+GAME_FN(0x444540, THISCALL, uint32_t, Match_DrawMark,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5))
 {
     uint8_t *base = self + 0x1c;

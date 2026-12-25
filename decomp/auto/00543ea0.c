@@ -15,7 +15,7 @@ struct SharedRef_543ea0 {
 };
 _Static_assert(offsetof(SharedRef_543ea0, obj) == 4 && offsetof(SharedRef_543ea0, next) == 8 && offsetof(SharedRef_543ea0, prev) == 0xc, "SharedRef_543ea0");
 
-GAME_FN(0x543ea0, THISCALL, void, SharedRef_Release_543ea0, (SharedRef_543ea0 *self)) {
+GAME_FN(0x543ea0, THISCALL, void, SharedRef_ReleaseArchive, (SharedRef_543ea0 *self)) {
     SharedRef_543ea0 *n = self->next;
     if (n == NULL) {
         self->obj = NULL;
@@ -24,7 +24,7 @@ GAME_FN(0x543ea0, THISCALL, void, SharedRef_Release_543ea0, (SharedRef_543ea0 *s
     if (n == self) {
         void *o = self->obj;
         if (o != NULL) {
-            CALL(sub_543f00, o);
+            CALL(Archive_Destruct, o);
             CALL(Mem_Free, o);
             self->prev = NULL;
             self->next = NULL;

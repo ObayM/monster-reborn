@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances a game phase machine and updates the associated card/record data */
-GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
+GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
     uint8_t *fr = (uint8_t *)guest_frame();
 
     uint32_t bA2 = GAME_VAR(uint8_t, ADDR(Event_Arg1));
@@ -20,7 +20,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
 
     switch (sw) {
     case 0: {
-        uint8_t *base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint8_t *base = (uint8_t *)DuelField_Instance;
         uint32_t idx = FIELD(uint32_t, base, 0x132c);
         uint32_t endv = FIELD(uint32_t, base, 0x1330);
 
@@ -50,14 +50,14 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         if (mem == 0u) {
             obj2 = 0u;
         } else {
-            obj2 = CALL(EffectSummonCtor_44fcc0, (void *)mem, locres,
+            obj2 = CALL(SpSummonEffect_Construct, (void *)mem, locres,
                              (uint32_t)(fr + 0x24));
         }
 
-        base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        base = (uint8_t *)DuelField_Instance;
 
         FIELD(uint32_t, fr, 0x34) = 0u;
-        FIELD(uint32_t, fr, 0x30) = 0x5da438u;
+        FIELD(uint32_t, fr, 0x30) = ADDR(SharedRef_EffectVtable);
         FIELD(uint32_t, fr, 0x3c) = 0u;
         FIELD(uint32_t, fr, 0x38) = 0u;
 
@@ -70,11 +70,11 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         }
 
         uint32_t pos = FIELD(uint32_t, base, 0x1330);
-        CALL(Vec16_Insert_40c3e0, (void *)(base + 0x1328), pos,
+        CALL(Vector_InsertEffectRef, (void *)(base + 0x1328), pos,
                   (uint32_t)(fr + 0x30));
-        CALL(SharedRef_Dtor_40c240, (void *)(fr + 0x30));
+        CALL(SharedRef_DestructEffect, (void *)(fr + 0x30));
 
-        uint8_t *base3 = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint8_t *base3 = (uint8_t *)DuelField_Instance;
         uint32_t vtbl3 = FIELD(uint32_t, base3, 0x3c);
         uint32_t fn3 = FIELD(uint32_t, (void *)vtbl3, 0x24);
         CALL_THIS(fn3, (void *)(base3 + 0x3c), locres);
@@ -157,7 +157,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
                    packedAB, 0xa558b0u);
 
         uint32_t rec = Moving_Card & 0xfffu;
-        CALL(sub_40ce10, rec, (uint32_t)(fr + 0x10),
+        CALL(CardAnim_MoveToPlace, rec, (uint32_t)(fr + 0x10),
                    (uint32_t)(fr + 0x20));
 
         uint32_t fA3d = FIELD(uint32_t, fr, 0x24);
@@ -170,7 +170,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
     }
 
     case 3: {
-        uint8_t *base = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
+        uint8_t *base = (uint8_t *)DuelField_Instance;
         uint32_t idx = FIELD(uint32_t, base, 0x132c);
         uint32_t endv = FIELD(uint32_t, base, 0x1330);
 

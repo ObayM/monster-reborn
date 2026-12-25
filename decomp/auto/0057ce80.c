@@ -134,7 +134,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint3
                     CALL(Cpu_PickCard, side2, card0, 0);
                 } else {
                     uint32_t next = ((uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xffu) + 1u;
-                    CALL(FindEntryByHighByte_40ccb0, next);
+                    CALL(Selection_FindIndexByNumber, next);
                 }
 
                 {

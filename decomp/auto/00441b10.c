@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes an object's placement state and lays out its entries in a loop */
-GAME_FN(0x441b10, THISCALL, void, sub_441b10, (void *self, uint32_t arg))
+GAME_FN(0x441b10, THISCALL, void, RitualDialog_Draw, (void *self, uint32_t arg))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t objA, vtbl, fn, retObj, arr, obj;
@@ -9,7 +9,7 @@ GAME_FN(0x441b10, THISCALL, void, sub_441b10, (void *self, uint32_t arg))
     int32_t delta, base;
     uint32_t i, countNow, coord, y, offset;
 
-    CALL(sub_488100, self, arg);
+    CALL(Dialog_Draw, self, arg);
 
     if (FIELD(uint32_t, self, 0x14) != 0) {
         return;

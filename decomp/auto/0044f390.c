@@ -8,7 +8,7 @@ static int32_t Sar32(uint32_t v, int n) {
 }
 
 /* Renders the unit/base and its eight attached parts. */
-GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x44f390, THISCALL, void, SetEffect_Draw, (uint8_t *self, uint8_t *arg)) {
     int32_t L18 = 0;
     int32_t L1c = 0;
     uint32_t L10;
@@ -18,7 +18,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
 
     int32_t n1 = (int32_t)FIELD(uint32_t, self, 0x10);
     uint32_t idx1 = ((uint32_t)(n1 / 2)) & 0x1ffu;
-    uint32_t t1 = FIELD(uint32_t, (void *)0xa52ee8u, idx1 * 4u);
+    uint32_t t1 = FIELD(uint32_t, (void *)ADDR(Math_Cosines), idx1 * 4u);
     L24 = (uint32_t)Sar32(0u - t1, 8);
 
     if (n1 < 0x80) {
@@ -28,7 +28,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
     }
 
     uint32_t idx2 = ((uint32_t)n1 - 0x80u) & 0x1ffu;
-    uint32_t t2 = FIELD(uint32_t, (void *)0xa52ee8u, idx2 * 4u);
+    uint32_t t2 = FIELD(uint32_t, (void *)ADDR(Math_Cosines), idx2 * 4u);
     int32_t ebp = Sar32(t2 * 0xb0u, 16);
 
     uint32_t gbit = (~(uint32_t)Duel_Seats) & 1u;
@@ -37,7 +37,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
     uint32_t bit14 = (w >> 14) & 1u;
     uint32_t sel = (bit14 + 2u * (gbit ^ wc)) * 0x5au;
 
-    uint32_t gameobj = CALL(sub_41f2e0, self + 0xac, sel);
+    uint32_t gameobj = CALL(CardArt_GetFieldPicture, self + 0xac, sel);
 
     uint32_t gvt = FIELD(uint32_t, (void *)(uint32_t)gameobj, 0);
     uint32_t gfn38 = FIELD(uint32_t, (void *)(uint32_t)gvt, 0x38);
@@ -45,7 +45,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
 
     uint32_t n2 = FIELD(uint32_t, self, 0x10);
     uint32_t idx2b = (n2 - 0x80u) & 0x1ffu;
-    uint32_t t2b = FIELD(uint32_t, (void *)0xa52ee8u, idx2b * 4u);
+    uint32_t t2b = FIELD(uint32_t, (void *)ADDR(Math_Cosines), idx2b * 4u);
     int32_t l40 = Sar32(t2b, 9);
 
     uint32_t arg2 = FIELD(uint32_t, self, 0x14) - (uint32_t)(L1c / 2);
@@ -74,7 +74,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
     uint32_t slotptr = FIELD(uint32_t, (void *)(uint32_t)slot, L10 * 8u + 4u);
     uint32_t f14 = FIELD(uint32_t, self, 0x14);
     uint32_t f18 = FIELD(uint32_t, self, 0x18);
-    CALL(sub_422c00, arg, (void *)(uint32_t)slotptr, f14, f18,
+    CALL(Sprite_DrawBlendedRotated, arg, (void *)(uint32_t)slotptr, f14, f18,
                L24, L20, L20, (uint32_t)ebp);
 
     L10 = 2u;

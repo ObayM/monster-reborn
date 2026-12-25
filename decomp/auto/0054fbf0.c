@@ -6,7 +6,7 @@ static int32_t sar32_54fbf0(int32_t v, unsigned n) {
 }
 
 /* clipped blit/copy with a fast path for large counts */
-GAME_FN(0x54fbf0, CDECLCALL, uint32_t, sub_54fbf0,
+GAME_FN(0x54fbf0, CDECLCALL, uint32_t, Wipe_GrowFromCenter,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4,
          uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8)) {
     uint32_t obj1 = p1;

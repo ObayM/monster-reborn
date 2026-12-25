@@ -15,7 +15,7 @@ static uint32_t Prep_45e9f0(char *self, uint32_t *tmp) {
 }
 
 /* draws the race HUD elements (position markers, timers and digits) through the renderer */
-GAME_FN(0x45e9f0, THISCALL, void, sub_45e9f0, (char *self, char *r_arg)) {
+GAME_FN(0x45e9f0, THISCALL, void, Janken_DrawBorders, (char *self, char *r_arg)) {
     char *r = r_arg;
     uint32_t *tmp = (uint32_t *)((uint8_t *)guest_frame() + 0x18);
     int32_t off = 0;

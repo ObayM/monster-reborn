@@ -20,7 +20,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
                     node = next;
                 } while (node != GAME_VAR(uint32_t *, ADDR(TimerSet_Nil)));
             }
-            CALL_THIS(AT_sub_5c1ec9, &last);
+            CALL_THIS(AT_CritSec_Leave, &last);
 
             ((uint32_t *)self[1])[1] = TimerSet_Nil;
             head = (uint32_t *)self[1];
@@ -30,7 +30,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
             head[2] = (uint32_t)head;
             *out = *(uint32_t *)self[1];
 
-            CALL_THIS(AT_sub_5c1ec9, &lock1);
+            CALL_THIS(AT_CritSec_Leave, &lock1);
             return out;
         }
     }

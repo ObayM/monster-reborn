@@ -9,8 +9,8 @@ struct BufOwner {
 };
 _Static_assert(offsetof(BufOwner, buf) == 4 && offsetof(BufOwner, ownsBuf) == 8, "BufOwner");
 
-GAME_FN(0x549e00, THISCALL, BufOwner *, BufOwner_Destructor, (BufOwner *self, uint32_t flags)) {
-    self->vtbl = (uint32_t *)0x5dca4c;
+GAME_FN(0x549e00, THISCALL, BufOwner *, EntryArray_Delete, (BufOwner *self, uint32_t flags)) {
+    self->vtbl = (uint32_t *)ADDR(EntryArray_Vtable);
 
     if (self->buf != NULL && self->ownsBuf != 0) {
         CALL(Mem_Free, self->buf);

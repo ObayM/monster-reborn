@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tree erase(first, last): clears the whole tree when the range is begin()..end(), else erases each element */
-GAME_FN(0x545af0, THISCALL, uint32_t *, Tree_EraseRange_545af0, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
+GAME_FN(0x545af0, THISCALL, uint32_t *, SpareTree_EraseRange, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
     uint32_t tmp[2];
     uint32_t it[1];
     uint32_t *hdr = (uint32_t *)self[1];
@@ -11,21 +11,21 @@ GAME_FN(0x545af0, THISCALL, uint32_t *, Tree_EraseRange_545af0, (uint32_t *self,
         CALL(CritSec_Enter, tmp);
         node = (uint32_t *)((uint32_t *)self[1])[1];
         CALL(CritSec_Enter, &last);
-        while ((uint32_t)node != GAME_VAR(uint32_t, 0x5f6de8)) {
+        while ((uint32_t)node != SpareTree_Nil) {
             CALL(EraseAll_0x546140, self, node[2]);
             next = (uint32_t *)node[0];
             CALL(Mem_Free, node);
             node = next;
         }
-        CALL_THIS(AT_sub_5c1ec9, &last);
-        ((uint32_t *)self[1])[1] = GAME_VAR(uint32_t, 0x5f6de8);
+        CALL_THIS(AT_CritSec_Leave, &last);
+        ((uint32_t *)self[1])[1] = SpareTree_Nil;
         self[3] = 0;
         hdr = (uint32_t *)self[1];
         hdr[0] = (uint32_t)hdr;
         hdr = (uint32_t *)self[1];
         hdr[2] = (uint32_t)hdr;
         *out = *(uint32_t *)self[1];
-        CALL_THIS(AT_sub_5c1ec9, tmp);
+        CALL_THIS(AT_CritSec_Leave, tmp);
         return out;
     }
     while (first != last) {

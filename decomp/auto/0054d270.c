@@ -11,7 +11,7 @@ struct WideStr54d270 {
 _Static_assert(offsetof(WideStr54d270, data) == 4 && offsetof(WideStr54d270, len) == 8 &&
                offsetof(WideStr54d270, cap) == 0xc, "WideStr54d270");
 
-GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc, (WideStr54d270 *self, uint32_t size)) {
+GAME_FN(0x54d270, THISCALL, uint32_t, WideString_Grow, (WideStr54d270 *self, uint32_t size)) {
     uint32_t rounded = size | 0x1f;
     if (rounded > 0x7ffffffdu) {
         rounded = size;

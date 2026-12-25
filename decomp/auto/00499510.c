@@ -8,7 +8,7 @@ static uint32_t BlendPixel_499510(uint32_t src, uint32_t dst) {
 }
 
 /* draws a scaled, color-keyed/blended rectangle between two surfaces and returns 0 */
-GAME_FN(0x499510, THISCALL, uint32_t, sub_499510,
+GAME_FN(0x499510, THISCALL, uint32_t, Canvas_DrawAddKeyed,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
     uint32_t surf = *(uint32_t *)(arg1 + 8);
@@ -21,7 +21,7 @@ GAME_FN(0x499510, THISCALL, uint32_t, sub_499510,
     uint32_t srcPtr;
     uint32_t dstPtr;
 
-    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

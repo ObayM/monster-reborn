@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* one-time registration that passes callback 0x4481f0 to 0x5c387c */
-GAME_FN(0x494140, CDECLCALL, uint32_t, sub_494140, (void)) {
+/* one-time registration that passes callback Static_DoNothing to Exit_Register */
+GAME_FN(0x494140, CDECLCALL, uint32_t, ThreadTable_StaticInit, (void)) {
     uint8_t flags = StaticInit_Guard;
     if ((flags & 1) == 0) {
         StaticInit_Guard = (uint8_t)(flags | 1);
     }
-    return CALL(sub_5c387c, 0x4481f0);
+    return CALL(Exit_Register, AT_Static_DoNothing);
 }

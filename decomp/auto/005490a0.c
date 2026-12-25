@@ -1,18 +1,18 @@
 #include "../decomp.h"
 
-/* initializes an object's vtable and registers it with the current thread's two lists */
-GAME_FN(0x5490a0, THISCALL, uint32_t *, Object_Init_5490a0, (uint32_t *self)) {
-    CALL(sub_549010, self);
-    self[0] = 0x5dc9b8;
+/* Joins the display's list drawn before the GDI text. */
+GAME_FN(0x5490a0, THISCALL, uint32_t *, UnderHook_Construct, (uint32_t *self)) {
+    CALL(Hook_Construct, self);
+    self[0] = ADDR(UnderHook_Vtable);
 
-    uint32_t v = CALL(ThreadTable_FindCurrent_494470);
+    uint32_t v = CALL(ThreadTable_GetDisplay);
     if (v != 0) {
-        CALL(List_PushBack_5493a0, (uint32_t *)(v + 0x1bc), self);
+        CALL(List_PushBack, (uint32_t *)(v + 0x1bc), self);
     }
 
-    v = CALL(ThreadTable_FindCurrent_494620);
+    v = CALL(ThreadTable_GetCanvasDisplay);
     if (v != 0) {
-        CALL(List_PushBack_5493a0, (uint32_t *)(v + 0x3c), self);
+        CALL(List_PushBack, (uint32_t *)(v + 0x3c), self);
     }
 
     return self;

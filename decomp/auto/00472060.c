@@ -10,10 +10,10 @@ struct RefNode {
 _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && offsetof(RefNode, prev) == 0xc, "RefNode");
 
 /* copies the ref node at the selected index of the vector at +0xdc8 into a local, runs two calls with it, then releases it */
-GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
+GAME_FN(0x472060, THISCALL, void, ListScreen_TakeChosenName, (uint8_t *self)) {
     RefNode local;
     int32_t idx;
-    local.vtbl = 0x5db8e8;
+    local.vtbl = ADDR(SharedRef_StringVtable);
     local.obj = 0;
     local.next = NULL;
     local.prev = NULL;
@@ -39,30 +39,30 @@ GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
                     elem->prev = &local;
                 }
                 local.obj = elem->obj;
-                p = CALL(sub_477c20, &local);
+                p = CALL(SharedRef_GetObject, &local);
                 tmp[0] = *(uint8_t *)p;
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
                 CALL(String_AssignSub, tmp, p, 0, String_NoPosition);
-                CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+                CALL(ListScreen_SetName, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             } else {
                 uint32_t tmp[4];
-                uint32_t p = CALL(sub_477c20, &local);
+                uint32_t p = CALL(SharedRef_GetObject, &local);
                 tmp[0] = *(uint8_t *)p;
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
                 CALL(String_AssignSub, tmp, p, 0, String_NoPosition);
-                CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+                CALL(ListScreen_SetName, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             }
         }
     }
-    local.vtbl = 0x5db8e8;
+    local.vtbl = ADDR(SharedRef_StringVtable);
     if (local.next != NULL) {
         if (local.next == &local) {
             if (local.obj != 0) {
-                CALL(RefString_Release, local.obj, 1);
+                CALL(String_Tidy, local.obj, 1);
                 CALL(Mem_Free, local.obj);
                 return;
             }

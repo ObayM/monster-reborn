@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-tick update of a counter-style value: steps the displayed value at +0x28 toward 0 by 100/10/1 and adds to +0x24 */
-GAME_FN(0x47c560, THISCALL, void, sub_47c560, (uint8_t *self)) {
+GAME_FN(0x47c560, THISCALL, void, LifeDisplay_Update, (uint8_t *self)) {
     int32_t cur = FIELD(int32_t, self, 0x28);
     int32_t neg = cur < 0;
     int32_t absv;

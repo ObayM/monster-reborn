@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* Fills the clamped region of a 4-byte-stride surface with step-sized blocks, replicating each block's top-left 3-byte pixel value. */
-GAME_FN(0x4e6800, CDECLCALL, int32_t, Surface_FillBlocks_4e6800,
+GAME_FN(0x4e6800, CDECLCALL, int32_t, Surface_MosaicRect24In32,
         (uint32_t unused_param, uint8_t *surface, int32_t step, int32_t *in_rect))
 {
     int32_t rect[4];
-    int32_t *clamped = (int32_t *)(uint32_t)CALL(Rect_Clamp, surface, rect, in_rect);
+    int32_t *clamped = (int32_t *)(uint32_t)CALL(Canvas_ClipRect, surface, rect, in_rect);
     int32_t stride = FIELD(int32_t, surface, 8);
     uint8_t *base = FIELD(uint8_t *, surface, 4);
     int32_t x0 = clamped[0];

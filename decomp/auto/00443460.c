@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* constructor for a singleton-style object (stores itself in global 0x5f3234) */
-GAME_FN(0x443460, THISCALL, uint32_t *, sub_443460, (uint32_t *self)) {
+/* constructor for a singleton-style object (stores itself in global Net_Object) */
+GAME_FN(0x443460, THISCALL, uint32_t *, NetPeer_Construct, (uint32_t *self)) {
     uint8_t local_11 = 0;
     uint32_t *node;
     uint32_t r;
@@ -16,10 +16,10 @@ GAME_FN(0x443460, THISCALL, uint32_t *, sub_443460, (uint32_t *self)) {
     node[1] = (uint32_t)node;
     FIELD(uint32_t, self, 0x1c) = (uint32_t)node;
     FIELD(uint32_t, self, 0x20) = 0;
-    CALL(Object_Ctor_496610, (uint8_t *)self + 0x24);
-    CALL(Array_ForEachStride, (uint8_t *)self + 0x50, 0x10, 2, 0x4597b0, AT_RefStr_Release);
+    CALL(Lockable_Construct, (uint8_t *)self + 0x24);
+    CALL(Array_ConstructEach, (uint8_t *)self + 0x50, 0x10, 2, AT_Vector_ConstructElement, AT_RefString_Tidy);
     FIELD(uint32_t, self, 0x00) = STR(0x5daf30, "05D");
-    GAME_VAR(uint32_t, 0x5f3234) = (uint32_t)self;
+    Net_Object = (uint32_t)self;
     FIELD(uint32_t, self, 0x04) = 0;
     FIELD(uint8_t, self, 0x41) = 0;
     r = CALL(Com_InitThread);

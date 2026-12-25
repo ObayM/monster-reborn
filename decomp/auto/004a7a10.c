@@ -16,7 +16,7 @@ _Static_assert(offsetof(ArrayObj, data) == 0x04 &&
                offsetof(ArrayObj, next) == 0x10 &&
                offsetof(ArrayObj, prev) == 0x14, "ArrayObj");
 
-GAME_FN(0x4a7a10, THISCALL, void, Array_Reset, (ArrayObj *self, uint32_t count)) {
+GAME_FN(0x4a7a10, THISCALL, void, ScoreArray_Resize, (ArrayObj *self, uint32_t count)) {
     uint32_t raw;
     ArrayObj *oldNext;
     ArrayObj *oldPrev;

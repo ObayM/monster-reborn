@@ -16,7 +16,8 @@ _Static_assert(offsetof(EncodedOwner, src) == 0x08 &&
                offsetof(EncodedOwner, buf) == 0x10 &&
                offsetof(EncodedOwner, flag) == 0x24, "EncodedOwner");
 
-GAME_FN(0x542230, THISCALL, uint32_t, Encoded_Ensure, (EncodedOwner *self)) {
+/* Wraps the data in the scrambled YPK1 form. */
+GAME_FN(0x542230, THISCALL, uint32_t, GameFile_Encode, (EncodedOwner *self)) {
     if (*self->buf == 0x314b5059u)
         return 1;
     if (self->flag != 0)

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* mixes the word at pOut using a table lookup unless the key word matches *this */
-GAME_FN(0x51dd60, THISCALL, void, sub_51dd60, (uint32_t self, uint16_t *pOut, uint16_t *pKey))
+GAME_FN(0x51dd60, THISCALL, void, Keyed565_SubFaded, (uint32_t self, uint16_t *pOut, uint16_t *pKey))
 {
     uint16_t key = pKey[0];
     if (key == *(uint16_t *)self)

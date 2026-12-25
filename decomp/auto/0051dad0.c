@@ -1,22 +1,22 @@
 #include "../decomp.h"
 
 /* mixes an indexed palette/table value with a 16-bit pixel value */
-GAME_FN(0x51dad0, THISCALL, uint32_t, sub_51dad0, (uint8_t *self, uint16_t *param_2, uint32_t *param_3)) {
+GAME_FN(0x51dad0, THISCALL, uint32_t, Tinted565_Add, (uint8_t *self, uint16_t *param_2, uint32_t *param_3)) {
     uint32_t u32 = *param_3;
     uint32_t base = ((uint32_t)*self) << 8;
 
     uint32_t off1 = (u32 >> 8) & 0xf8u;
-    uint8_t t1 = *((uint8_t *)(0xa2ee04u + base + off1));
+    uint8_t t1 = *((uint8_t *)(ADDR(Pixel_MulTable) + base + off1));
     uint32_t v1 = (uint32_t)(t1 & 0xf8u);
 
     uint32_t off2 = (u32 >> 3) & 0xfcu;
-    uint8_t t2 = *((uint8_t *)(0xa2ee04u + base + off2));
+    uint8_t t2 = *((uint8_t *)(ADDR(Pixel_MulTable) + base + off2));
     uint32_t v2 = (uint32_t)(t2 & 0xfcu);
 
     uint32_t idx = (v1 << 5) | v2;
 
     uint32_t off3 = ((u32 & 0xffu) << 3) & 0xffu;
-    uint8_t t3 = *((uint8_t *)(0xa2ee04u + base + off3));
+    uint8_t t3 = *((uint8_t *)(ADDR(Pixel_MulTable) + base + off3));
     idx = (idx << 3) | (uint32_t)(t3 >> 3);
 
     uint32_t nib = (u32 >> 16) & 0xfu;

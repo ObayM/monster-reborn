@@ -19,12 +19,12 @@ _Static_assert(offsetof(SharedRef, vftable) == 0 && offsetof(SharedRef, obj) == 
 _Static_assert(offsetof(RefOwner, vftable) == 0 && offsetof(RefOwner, ref) == 4, "RefOwner");
 
 /* switches vtables and releases the embedded shared-object reference */
-GAME_FN(0x41c3b0, THISCALL, void, SharedRef_Release_41c3b0, (RefOwner *self)) {
+GAME_FN(0x41c3b0, THISCALL, void, ScrollBar_DestructCore, (RefOwner *self)) {
     SharedRef *ref;
 
-    self->vftable = 0x5daa98u;
+    self->vftable = ADDR(Control_Vtable);
     ref = &self->ref;
-    ref->vftable = 0x5daa58u;
+    ref->vftable = ADDR(SharedRef_MouseVtable);
 
     if (ref->next != NULL) {
         if (ref->next == ref) {
@@ -42,5 +42,5 @@ GAME_FN(0x41c3b0, THISCALL, void, SharedRef_Release_41c3b0, (RefOwner *self)) {
     }
 
     ref->obj = NULL;
-    ref->vftable = 0x5da448u;
+    ref->vftable = ADDR(SharedRef_BaseVtable);
 }

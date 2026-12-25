@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* state-machine step driven by the low 7 bits of Command_State: copies or initialises a 0x90-byte record and updates masks */
-GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
+GAME_FN(0x405020, CDECLCALL, void, Command_TakeAttacker, (void)) {
     uint32_t state = Command_State & 0x7fu;
     uint32_t a = (Event_Current & 0xffffu) >> 15;
     uint32_t edi = Event_Arg2 & 0xffffu;
@@ -26,7 +26,7 @@ GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
         slot8[0] = (uint16_t)((((uint32_t)slot8[0] ^ (uint32_t)slot4[0]) & 0x3fffu) ^ (uint32_t)slot4[0]);
 
         uint32_t arg1 = *(uint16_t *)(ADDR(Place_Card) + idx) & 0xfffu;
-        CALL(sub_40ce10, arg1, slot4, slot8);
+        CALL(CardAnim_MoveToPlace, arg1, slot4, slot8);
 
         {
             uint32_t s = Command_State;

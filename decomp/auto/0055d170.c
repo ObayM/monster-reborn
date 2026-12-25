@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x55d170, THISCALL, void, sub_55d170, (uint8_t *self)) {
+GAME_FN(0x55d170, THISCALL, void, Deque_DropBackBlock, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0x20);
     FIELD(uint32_t, self, 0x20) = p - 4;
     CALL(Mem_Free, FIELD(uint32_t, (void *)p, 0));

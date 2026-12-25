@@ -12,7 +12,7 @@ static void Probe_4888f0(uint32_t self, uint8_t *frame, uint32_t wpos, uint32_t 
               (int32_t *)(frame + wpos), (int32_t *)(frame + hpos));
 }
 
-GAME_FN(0x4888f0, THISCALL, int32_t, sub_4888f0, (uint32_t self)) {
+GAME_FN(0x4888f0, THISCALL, int32_t, TitleScreen_HitTestSubMenu, (uint32_t self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t g = Pointer_Object;
 
@@ -20,7 +20,7 @@ GAME_FN(0x4888f0, THISCALL, int32_t, sub_4888f0, (uint32_t self)) {
         *(int32_t *)(frame + 0x14) = FIELD(int32_t, g, 0x4c) + FIELD(int32_t, g, 0x44);
         *(int32_t *)(frame + 0x18) = FIELD(int32_t, g, 0x50) + FIELD(int32_t, g, 0x48);
     } else {
-        uint32_t o = GAME_VAR(uint32_t, 0x5f33e0);
+        uint32_t o = Mouse_Object;
         CALL_THIS(((uint32_t *)*(uint32_t *)o)[1], o,
                   (int32_t *)(frame + 0x14), (int32_t *)(frame + 0x18));
     }

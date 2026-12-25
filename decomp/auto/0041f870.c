@@ -11,7 +11,7 @@ static int32_t mul32_41f870(int32_t a, int32_t b) {
 }
 
 /* draws a numeric value with two different layouts depending on the input count */
-GAME_FN(0x41f870, THISCALL, void, sub_41f870, (uint32_t self, uint32_t arg1)) {
+GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (uint32_t self, uint32_t arg1)) {
     uint32_t frame = (uint32_t)(uintptr_t)guest_frame();
     int32_t count = (int32_t)rd32_41f870(self + 0x10);
     if (count == 0) return;
@@ -30,7 +30,7 @@ GAME_FN(0x41f870, THISCALL, void, sub_41f870, (uint32_t self, uint32_t arg1)) {
         if (qraw > 0x19) qclamp = 0x19;
         wr32_41f870(frame + 0x10, (uint32_t)qclamp);
 
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3014);
+        uint32_t g = ChainMark_Pictures;
 
         uint32_t obj50 = rd32_41f870(g + 0x50);
         CALL_THIS(vfn_41f870(obj50, 0), obj50, frame + 0x10);
@@ -122,7 +122,7 @@ GAME_FN(0x41f870, THISCALL, void, sub_41f870, (uint32_t self, uint32_t arg1)) {
         if (B < 1) B = 1;
         wr32_41f870(frame + 0x14, (uint32_t)B);
 
-        uint32_t g = GAME_VAR(uint32_t, 0x5f3014);
+        uint32_t g = ChainMark_Pictures;
 
         uint32_t obj50 = rd32_41f870(g + 0x50);
         CALL_THIS(vfn_41f870(obj50, 0), obj50, frame + 0x14);

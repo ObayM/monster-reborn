@@ -1,17 +1,17 @@
 #include "../decomp.h"
 
 /* string assign from another string (MSVC6 basic_string::assign(const string&) style, refcounted buffer) */
-GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t other)) {
+GAME_FN(0x4a5230, THISCALL, void, FileFinder_SetPattern, (uint32_t self, uint32_t other)) {
     uint32_t ebp = self + 4;
     uint32_t esi, ebx, eax;
-    CALL(sub_4a54b0, self);
+    CALL(FileFinder_Close, self);
     esi = String_NoPosition;
     eax = FIELD(uint32_t, other, 8);
     ebx = eax;
     if (esi < ebx) ebx = esi;
     if (ebp == other) {
         if (FIELD(uint32_t, ebp, 8) < ebx) {
-            CALL(Xran_5c1d02);
+            CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, ebp);
         eax = FIELD(uint32_t, ebp, 8) - ebx;
@@ -21,10 +21,10 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
             uint32_t n = eax - esi;
             uint32_t dst = ebx + ptr;
             uint32_t edi;
-            CALL(memmove_5c38c0, dst, dst + esi, n);
+            CALL(Mem_MoveBytes, dst, dst + esi, n);
             edi = FIELD(uint32_t, ebp, 8) - esi;
-            if ((uint8_t)CALL(StrBuf_Reserve, ebp, edi, 0) != 0) {
-                CALL(sub_402960, ebp, edi);
+            if ((uint8_t)CALL(String_Reserve, ebp, edi, 0) != 0) {
+                CALL(String_SetLength, ebp, edi);
             }
         }
         CALL(Str_Unshare, ebp);
@@ -55,7 +55,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
             return;
         }
     }
-    if ((uint8_t)CALL(StrBuf_Reserve, ebp, ebx, 1) != 0) {
+    if ((uint8_t)CALL(String_Reserve, ebp, ebx, 1) != 0) {
         uint32_t src = FIELD(uint32_t, other, 4);
         uint32_t dst, i;
         if (src == 0) src = ADDR(String_Empty);

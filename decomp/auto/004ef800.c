@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* mixes a 16-bit word using a table lookup derived from a packed 16-bit parameter */
-GAME_FN(0x4ef800, THISCALL, uint32_t, MixWord_4ef800, (uint16_t *self, uint16_t *param)) {
+GAME_FN(0x4ef800, THISCALL, uint32_t, Pixel565_AddFaded, (uint16_t *self, uint16_t *param)) {
     uint32_t nibble = ((uint8_t *)param)[2] & 0xfU;
     uint32_t index = (nibble << 16) + (uint32_t)param[0];
     uint32_t v = *(const uint16_t *)(0x62ee04U + index * 2U);

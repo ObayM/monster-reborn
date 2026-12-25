@@ -10,13 +10,13 @@ struct ShRef_54b390 {
 _Static_assert(offsetof(ShRef_54b390, obj) == 4 && offsetof(ShRef_54b390, next) == 8 && offsetof(ShRef_54b390, prev) == 0xc, "ShRef_54b390");
 
 /* initializer: resets flags, assigns a shared-ref (passed by value) to self+0x14, calls a virtual method, then releases the by-value copy */
-GAME_FN(0x54b390, THISCALL, void, sub_54b390, (uint8_t *self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t p5, uint32_t p6)) {
+GAME_FN(0x54b390, THISCALL, void, SoftCursor_SetPicture, (uint8_t *self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t p5, uint32_t p6)) {
     ShRef_54b390 *L = (ShRef_54b390 *)STACK_ARGS(uint32_t, 0);
     ShRef_54b390 *dst;
 
     FIELD(uint8_t, self, 0x10) = 0;
     FIELD(uint8_t, self, 0x11) = 1;
-    CALL(sub_54b5c0, self, 1);
+    CALL(SoftCursor_SetActive, self, 1);
 
     dst = (ShRef_54b390 *)(self + 0x14);
     if (dst != L) {
@@ -35,7 +35,7 @@ GAME_FN(0x54b390, THISCALL, void, sub_54b390, (uint8_t *self, uint32_t a0, uint3
         uint32_t *o = FIELD(uint32_t *, self, 0x18);
         CALL_THIS(((uint32_t *)o[0])[0x38 / 4], o, (uint32_t)(self + 0x3c), (uint32_t)(self + 0x38));
     }
-    L->vtbl = 0x5da700;
+    L->vtbl = ADDR(SharedRef_LayerVtable);
     if (L->next != NULL) {
         if (L->next == L) {
             if (L->obj != NULL) {

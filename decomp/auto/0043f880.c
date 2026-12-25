@@ -20,18 +20,18 @@ struct RefWrapper {
 _Static_assert(offsetof(RefWrapper, vtbl) == 0, "RefWrapper.vtbl");
 _Static_assert(offsetof(RefWrapper, ref) == 4, "RefWrapper.ref");
 
-/* constructs a ref-counted wrapper, initializing its shared ref from the global object's getter */
-GAME_FN(0x43f880, THISCALL, RefWrapper *, RefWrapper_Ctor, (RefWrapper *self)) {
+/* Holds a reference to the default text style. */
+GAME_FN(0x43f880, THISCALL, RefWrapper *, TextStyle_ConstructHolder, (RefWrapper *self)) {
     SharedRef *inner = &self->ref;
 
     inner->obj = 0;
-    inner->vtbl = 0x5da9f0u;
+    inner->vtbl = ADDR(SharedRef_TextLayoutVtable);
     inner->prev = 0;
     inner->next = 0;
-    self->vtbl = 0x5da8b4u;
+    self->vtbl = ADDR(TextLayoutRef_Vtable);
 
     volatile SharedRef temp = {0, 0, 0, 0};
-    uint32_t globalObj = GAME_VAR(uint32_t, 0x5f33d4);
+    uint32_t globalObj = TextLayout_Factory;
     uint32_t gvtable = *(uint32_t *)globalObj;
     SharedRef *src = (SharedRef *)CALL_THIS(*(uint32_t *)(gvtable + 4), globalObj, (SharedRef *)&temp);
 
@@ -47,7 +47,7 @@ GAME_FN(0x43f880, THISCALL, RefWrapper *, RefWrapper_Ctor, (RefWrapper *self)) {
         inner->obj = src->obj;
     }
 
-    temp.vtbl = 0x5da9f0u;
+    temp.vtbl = ADDR(SharedRef_TextLayoutVtable);
 
     SharedRef *tnext = temp.next;
     if (tnext != 0) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Invokes virtual method at vtable+0x1c with reordered arguments and inverted color bytes */
-GAME_FN(0x45add0, THISCALL, uint32_t, sub_45add0,
+GAME_FN(0x45add0, THISCALL, uint32_t, Surface_DrawLevel1C,
         (uint32_t *self, uint32_t s1, uint32_t s2, uint32_t s3,
          uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7)) {
     uint32_t a = s4 & 0xffu;

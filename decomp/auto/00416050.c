@@ -9,16 +9,16 @@ static uint32_t magic_div1000(uint32_t x)
 }
 
 /* updates the game's scripted event/timer state machine */
-GAME_FN(0x416050, THISCALL, uint32_t, sub_416050, (uint8_t *self))
+GAME_FN(0x416050, THISCALL, uint32_t, BustUpResult_Update, (uint8_t *self))
 {
-    uint8_t *base = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2fb8) + 0x38c;
+    uint8_t *base = (uint8_t *)(uintptr_t)Game_Instance + 0x38c;
     uint32_t *slotA = (uint32_t *)((uint8_t *)guest_frame() + 0x10);
     uint32_t *slotB = (uint32_t *)((uint8_t *)guest_frame() + 0x14);
     uint32_t pb;
     uint32_t v10;
 
     if (FIELD(uint32_t, base, 0x28) == 0) {
-        uint32_t r = CALL(sub_54d760);
+        uint32_t r = CALL(Surface_MakeNew);
         uint32_t vt = FIELD(uint32_t, base, 0x24);
         CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 4), base + 0x24);
         if (r != 0) {
@@ -135,7 +135,7 @@ GAME_FN(0x416050, THISCALL, uint32_t, sub_416050, (uint8_t *self))
     v10 = FIELD(uint32_t, self, 0x10);
     if ((int32_t)v10 > 0x1e0 && (int32_t)v10 < 0x10000) {
         uint32_t s = FIELD(uint32_t, self, 0x18) + FIELD(uint32_t, self, 0x14);
-        uint32_t r = CALL(Handle_Dispatch, s);
+        uint32_t r = CALL(Audio_IsFinished, s);
         if ((r & 0xff) != 0) {
             FIELD(uint32_t, self, 0x10) = 0x10000;
         }

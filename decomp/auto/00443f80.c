@@ -23,12 +23,12 @@ _Static_assert(offsetof(LocalTmp, key) == 0 && offsetof(LocalTmp, out) == 4 &&
                offsetof(LocalTmp, node) == 8, "LocalTmp");
 
 /* pops one shared reference under a critical section and copies it to out */
-GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, SharedNode *out)) {
+GAME_FN(0x443f80, THISCALL, SharedNode*, NetPeer_PopPacket, (uint8_t *self, SharedNode *out)) {
     LocalTmp tmp;
 
     tmp.key = 0;
     tmp.out = ORIG_STACK(uint32_t, 0x10);
-    tmp.node.vtbl = 0x5daf40;
+    tmp.node.vtbl = ADDR(Packet_Vtable);
     tmp.node.field04 = 0;
     tmp.node.field08 = 0;
     tmp.node.field0c = 0;
@@ -44,7 +44,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
         uint32_t p4, p0, p0b, p4b;
         uint32_t *vt;
 
-        CALL(CriticalSection_Enter, self + 0x24);
+        CALL(Lockable_Enter, self + 0x24);
 
         pp = *(uint32_t **)(self + 0x1c);
         item = (uint8_t *)*pp;
@@ -97,7 +97,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
         CALL(Mem_Free, removed);
 
         *(uint32_t *)(self + 0x20) = *(uint32_t *)(self + 0x20) - 1;
-        CALL(CriticalSection_Leave, self + 0x24);
+        CALL(Lockable_Leave, self + 0x24);
     }
 
     {
@@ -106,7 +106,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
         uint32_t ecx_cleanup;
         uint32_t v8, v4, vc;
 
-        out->vtbl = 0x5daf40;
+        out->vtbl = ADDR(Packet_Vtable);
 
         if (t_next0 != 0) {
             SharedNode *oldprev = (SharedNode *)t_prev0;
@@ -127,7 +127,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, S
         vc = tmp.node.field0c;
         out->field04 = v4;
         out->field0c = vc;
-        tmp.node.vtbl = 0x5daf40;
+        tmp.node.vtbl = ADDR(Packet_Vtable);
 
         if (ecx_cleanup != 0) {
             if (ecx_cleanup == (uint32_t)&tmp.node) {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* switches off entries that are older than the time limit at 0x27c */
-GAME_FN(0x401370, THISCALL, uint32_t, DropOld_401370, (uint8_t *self))
+GAME_FN(0x401370, THISCALL, uint32_t, Session_DropOldHosts, (uint8_t *self))
 {
     WIN32(EnterCriticalSection, self + 8);
     uint32_t now = WIN32(timeGetTime);

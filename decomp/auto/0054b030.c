@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* mouse message handler: tracks button state flags at +4 and +5 (WM_MOUSEMOVE/LBUTTON/RBUTTON) */
-GAME_FN(0x54b030, THISCALL, uint32_t, Mouse_OnMessage_54b030, (uint8_t *self, uint32_t hwnd, uint32_t msg, uint32_t wparam, uint32_t lparam)) {
+GAME_FN(0x54b030, THISCALL, uint32_t, Mouse_TrackButtons, (uint8_t *self, uint32_t hwnd, uint32_t msg, uint32_t wparam, uint32_t lparam)) {
     switch (msg) {
     case 0x200:
         FIELD(uint8_t, self, 5) = (uint8_t)(wparam & 1);

@@ -2,7 +2,7 @@
 
 GAME_FN(0x574230, CDECLCALL, uint32_t, Command_ClearTurnFlags, (void))
 {
-    CALL(sub_403ec0, PLAYER);
+    CALL(Duel_PlayTurnCue, PLAYER);
     for (uint32_t player = 0; player < 2; player++) for (uint32_t i = 0; i < 12; i++) FIELD(uint32_t, PLACE(player, i), 0x8c) &= 0xffff;
     Duel_Flags &= 0xffff;
     for (uint32_t player = 0; player < 2; player++) {

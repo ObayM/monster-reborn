@@ -27,10 +27,10 @@ static void EraseFront_5422c0(Str *a, uint32_t n) {
     }
     p = a->ptr;
     rem = len - n;
-    CALL(memmove_5c38c0, p, p + n, rem);
+    CALL(Mem_MoveBytes, p, p + n, rem);
     rem = a->len - n;
-    if ((uint8_t)CALL(StrBuf_Reserve, a, rem, 0) != 0) {
-        CALL(sub_402960, a, rem);
+    if ((uint8_t)CALL(String_Reserve, a, rem, 0) != 0) {
+        CALL(String_SetLength, a, rem);
     }
 }
 
@@ -47,9 +47,9 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
 
     /* the allocator byte is never written */
     A.alloc = ORIG_STACK(uint8_t, 0xb);
-    CALL(RefString_Release, &A, 0);
+    CALL(String_Tidy, &A, 0);
     r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, p2, &T1, 0, 2), STR(0x5eca48, "\\\\"));
-    CALL(RefString_Release, &T1, 1);
+    CALL(String_Tidy, &T1, 1);
     if (r == 0) {
         CALL(String_AssignSub, &A, p2, 0, String_NoPosition);
     } else {
@@ -60,10 +60,10 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
         } else {
             uint32_t rp;
             T1.alloc = c91;
-            CALL(RefString_Release, &T1, 0);
-            rp = CALL(sub_5412d0, &T2);
+            CALL(String_Tidy, &T1, 0);
+            rp = CALL(Path_GetCurrentDir, &T2);
             CALL(String_AssignSub, &T1, rp, 0, String_NoPosition);
-            CALL(RefString_Release, &T2, 1);
+            CALL(String_Tidy, &T2, 1);
             CALL(String_AssignSub, &A, p2, 0, String_NoPosition);
 
             for (;;) {
@@ -75,9 +75,9 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
                     part = (Str *)CALL(String_Substr, &A, &T2, 0, 3);
                     r = (int32_t)CALL(String_CompareSub, part, 0, part->len, STR(0x5eca58, "../"), CStrLen_5422c0(STR(0x5eca58, "../")));
                     bl = (r == 0);
-                    CALL(RefString_Release, &T2, 1);
+                    CALL(String_Tidy, &T2, 1);
                 }
-                CALL(RefString_Release, &T3, 1);
+                CALL(String_Tidy, &T3, 1);
                 if (bl) {
                     CALL(Path_StripFileName, &T1);
                     EraseFront_5422c0(&A, 3);
@@ -90,19 +90,19 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
                 } else {
                     r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T2, 0, 2), STR(0x5eca50, "./"));
                     bl = (r == 0);
-                    CALL(RefString_Release, &T2, 1);
+                    CALL(String_Tidy, &T2, 1);
                 }
-                CALL(RefString_Release, &T3, 1);
+                CALL(String_Tidy, &T3, 1);
                 if (bl) {
                     EraseFront_5422c0(&A, 2);
                     continue;
                 }
 
                 if (A.len == 0) {
-                    CALL(Xran_5c1d02);
+                    CALL(String_ThrowOutOfRange);
                 }
-                CALL(sub_44ee30, &A);
-                if ((GAME_VAR(uint8_t, 0xa59841 + (uint32_t)A.ptr[0]) & 4) == 0) {
+                CALL(String_Freeze, &A);
+                if ((GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + (uint32_t)A.ptr[0]) & 4) == 0) {
                     r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T3, 0, 1), 0x5ec648);
                     if (r == 0) {
                         bl = 1;
@@ -110,9 +110,9 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
                         part = (Str *)CALL(String_Substr, &A, &T2, 0, 1);
                         r = (int32_t)CALL(String_CompareSub, part, 0, part->len, 0x5eb634, CStrLen_5422c0(0x5eb634));
                         bl = (r == 0);
-                        CALL(RefString_Release, &T2, 1);
+                        CALL(String_Tidy, &T2, 1);
                     }
-                    CALL(RefString_Release, &T3, 1);
+                    CALL(String_Tidy, &T3, 1);
                     if (bl) {
                         EraseFront_5422c0(&A, 1);
                         continue;
@@ -122,19 +122,19 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
             }
 
             {
-                uint32_t t = CALL(StrCopyAppend_40eed0, &T3, &T1, &A);
+                uint32_t t = CALL(String_Concat, &T3, &T1, &A);
                 CALL(String_AssignSub, &A, t, 0, String_NoPosition);
-                CALL(RefString_Release, &T3, 1);
-                CALL(RefString_Release, &T1, 1);
+                CALL(String_Tidy, &T3, 1);
+                CALL(String_Tidy, &T1, 1);
             }
         }
     }
 
     skip = 0;
-    CALL(sub_44ee30, &A);
+    CALL(String_Freeze, &A);
     esi = A.ptr;
     for (;;) {
-        CALL(sub_44ee30, &A);
+        CALL(String_Freeze, &A);
         end = A.ptr;
         if (end != 0) end = end + A.len;
         if (esi == end) break;
@@ -143,13 +143,13 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
             esi++;
         } else {
             if (*esi == 0x2f) *esi = 0x5c;
-            if ((GAME_VAR(uint8_t, 0xa59841 + (uint32_t)*esi) & 4) != 0) skip = 1;
+            if ((GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + (uint32_t)*esi) & 4) != 0) skip = 1;
             esi++;
         }
     }
 
     out->alloc = A.alloc;
-    CALL(RefString_Release, out, 0);
+    CALL(String_Tidy, out, 0);
     CALL(String_AssignSub, out, &A, 0, String_NoPosition);
     if (A.ptr != 0) {
         uint8_t b = A.ptr[-1];

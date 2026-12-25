@@ -6,7 +6,7 @@ static int32_t Abs32_424ca0(uint32_t v) {
 }
 
 /* draws a thick line by stepping a Bresenham line and painting horizontal one-pixel-high rects */
-GAME_FN(0x424ca0, CDECLCALL, uint32_t, DrawThickLine_424ca0,
+GAME_FN(0x424ca0, CDECLCALL, uint32_t, Surface_DrawThickLine,
     (uint32_t *pObj, uint32_t param2, const int32_t *pStart, const int32_t *pEnd, int32_t thickness))
 {
     uint32_t x0, y0, x1, y1;

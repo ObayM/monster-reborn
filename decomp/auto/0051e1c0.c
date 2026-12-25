@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* blends one 16-bit pixel through two indexed palette tables unless its low word matches the object's key */
-GAME_FN(0x51e1c0, FASTCALL, void, PaletteBlendPixel_51e1c0, (uint8_t *self, uint32_t edx_unused, uint16_t *out, uint32_t *in))
+GAME_FN(0x51e1c0, FASTCALL, void, Tinted565_AddKeyed, (uint8_t *self, uint32_t edx_unused, uint16_t *out, uint32_t *in))
 {
     uint32_t v;
     uint32_t base;
     uint32_t a, b, c, packed, h;
     uint16_t t, oldout;
     uint32_t x;
-    const uint8_t *tbl8 = (const uint8_t *)0xa2ee04;
+    const uint8_t *tbl8 = (const uint8_t *)ADDR(Pixel_MulTable);
     const uint16_t *tbl16 = (const uint16_t *)0x62ee04;
 
     if (FIELD(uint16_t, in, 0) == FIELD(uint16_t, self, 4))

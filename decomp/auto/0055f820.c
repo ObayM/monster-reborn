@@ -7,7 +7,7 @@ static void RB_RotL_55f820(uint32_t *self, uint32_t *x) {
     CALL(CritSec_Enter, lk);
     y = (uint32_t *)x[2];
     x[2] = y[0];
-    if (y[0] != GAME_VAR(uint32_t, 0xa53708)) ((uint32_t *)y[0])[1] = (uint32_t)x;
+    if (y[0] != Sound_SetNil) ((uint32_t *)y[0])[1] = (uint32_t)x;
     y[1] = x[1];
     h = (uint32_t *)self[1];
     if ((uint32_t)x == h[1]) {
@@ -19,7 +19,7 @@ static void RB_RotL_55f820(uint32_t *self, uint32_t *x) {
     }
     y[0] = (uint32_t)x;
     x[1] = (uint32_t)y;
-    CALL_THIS(AT_sub_5c1ec9, lk);
+    CALL_THIS(AT_CritSec_Leave, lk);
 }
 
 static void RB_RotR_55f820(uint32_t *self, uint32_t *x) {
@@ -28,7 +28,7 @@ static void RB_RotR_55f820(uint32_t *self, uint32_t *x) {
     CALL(CritSec_Enter, lk);
     y = (uint32_t *)x[0];
     x[0] = y[2];
-    if (y[2] != GAME_VAR(uint32_t, 0xa53708)) ((uint32_t *)y[2])[1] = (uint32_t)x;
+    if (y[2] != Sound_SetNil) ((uint32_t *)y[2])[1] = (uint32_t)x;
     y[1] = x[1];
     h = (uint32_t *)self[1];
     if ((uint32_t)x == h[1]) {
@@ -40,21 +40,21 @@ static void RB_RotR_55f820(uint32_t *self, uint32_t *x) {
     }
     y[2] = (uint32_t)x;
     x[1] = (uint32_t)y;
-    CALL_THIS(AT_sub_5c1ec9, lk);
+    CALL_THIS(AT_CritSec_Leave, lk);
 }
 
-GAME_FN(0x55f820, THISCALL, uint32_t *, RBTree_InsertNode, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *par, uint32_t *key)) {
+GAME_FN(0x55f820, THISCALL, uint32_t *, SoundSet_InsertNode, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *par, uint32_t *key)) {
     uint32_t outer[2];
     uint32_t *n, *x, *h;
     CALL(CritSec_Enter, outer);
     n = (uint32_t *)CALL(Mem_Alloc, 0x14);
     n[1] = (uint32_t)par;
     n[4] = 0;
-    n[0] = GAME_VAR(uint32_t, 0xa53708);
-    n[2] = GAME_VAR(uint32_t, 0xa53708);
-    CALL(sub_4138d0, n + 3, key);
+    n[0] = Sound_SetNil;
+    n[2] = Sound_SetNil;
+    CALL(Vector_ConstructDword, n + 3, key);
     self[3] = self[3] + 1;
-    if (par == (uint32_t *)self[1] || flag != GAME_VAR(uint32_t, 0xa53708) || *key < par[3]) {
+    if (par == (uint32_t *)self[1] || flag != Sound_SetNil || *key < par[3]) {
         par[0] = (uint32_t)n;
         h = (uint32_t *)self[1];
         if (par == h) {
@@ -112,6 +112,6 @@ GAME_FN(0x55f820, THISCALL, uint32_t *, RBTree_InsertNode, (uint32_t *self, uint
     }
     ((uint32_t *)((uint32_t *)self[1])[1])[4] = 1;
     *out = (uint32_t)n;
-    CALL_THIS(AT_sub_5c1ec9, outer);
+    CALL_THIS(AT_CritSec_Leave, outer);
     return out;
 }

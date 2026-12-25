@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* blits a rectangle between two surfaces, with optional flip/step stepping based on self fields */
-GAME_FN(0x4a1770, THISCALL, uint32_t, sub_4a1770, (
+GAME_FN(0x4a1770, THISCALL, uint32_t, Canvas_FlipRgbKeyed, (
     uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
     uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
     uint8_t *p = *(uint8_t **)(arg1 + 8);
-    if (CALL(Rect_UpdateClipped, self, (uint32_t)arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, (uint32_t)arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

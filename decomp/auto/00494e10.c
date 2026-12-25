@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets a field then forwards the value to the object stored at offset 0x08 via its vtable method 8 */
-GAME_FN(0x494e10, THISCALL, uint32_t, sub_494e10, (uint8_t *self, uint32_t value)) {
+GAME_FN(0x494e10, THISCALL, uint32_t, MusicPlayer_SetVolume, (uint8_t *self, uint32_t value)) {
     uint8_t *inner;
     uint32_t *vtbl;
 

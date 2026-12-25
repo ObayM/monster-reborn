@@ -20,7 +20,7 @@ static void Copy5Dwords(uint32_t dst, uint32_t src) {
 }
 
 /* Inserts count copies of a 20-byte value at pos in a vector, growing the buffer if needed. */
-GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN,
+GAME_FN(0x548bd0, THISCALL, uint32_t, DeviceVector_Insert,
         (Vec20 *self, uint32_t pos, uint32_t count, uint32_t value)) {
     uint32_t end0 = self->end;
     uint32_t rem_cap = (uint32_t)((int32_t)(self->cap - end0) / 20);

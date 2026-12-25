@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resolves the Toolhelp32 process-snapshot APIs; returns 0 when all three are available, else 1 */
-GAME_FN(0x5447c0, THISCALL, uint32_t, ResolveToolhelp_5447c0, (uint32_t *self)) {
+GAME_FN(0x5447c0, THISCALL, uint32_t, WindowFinder_LoadToolhelp, (uint32_t *self)) {
     uint32_t hModule = WIN32(GetModuleHandleA, (const char *)STR(0x5ecab4, "KERNEL32.DLL"));
 
     if (hModule != 0) {

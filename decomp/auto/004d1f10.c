@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates a 3-byte state in place using a table lookup keyed by src[i] - 2*state[i] */
-GAME_FN(0x4d1f10, THISCALL, uint8_t *, State_Update3, (uint8_t *self, uint8_t *src, uint32_t unused)) {
+GAME_FN(0x4d1f10, THISCALL, uint8_t *, Pixel24_StepTowards, (uint8_t *self, uint8_t *src, uint32_t unused)) {
     uint32_t a0 = self[0];
     uint32_t b0 = src[0];
     uint8_t t0 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (b0 - a0 * 2));

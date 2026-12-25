@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* releases the object's string, scalar vector contents, and nested subobject state */
-GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
+GAME_FN(0x414bd0, THISCALL, uint32_t, BustUpSummon_Destruct, (uint8_t *self)) {
     uint8_t *esi = self + 0x18;
     uint32_t p = *(uint32_t *)(self + 0x98);
 
@@ -19,7 +19,7 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
     *(uint32_t *)(self + 0x9c) = 0;
     *(uint32_t *)(self + 0xa0) = 0;
 
-    *(uint32_t *)(esi + 0x0) = 0x5da4b0;
+    *(uint32_t *)(esi + 0x0) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
 
     uint32_t old_begin = *(uint32_t *)(esi + 0x60);
@@ -27,7 +27,7 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
     uint32_t i = old_begin;
 
     while (i != cur_end) {
-        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)i, 0);
+        CALL(OwnedPtr_Delete, (uint8_t *)i, 0);
         i += 8;
     }
 
@@ -35,7 +35,7 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
 
     i = *(uint32_t *)(esi + 0x60);
     while (i != old_begin) {
-        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)i, 0);
+        CALL(OwnedPtr_Delete, (uint8_t *)i, 0);
         i += 8;
     }
 
@@ -45,6 +45,6 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, Obj_ResetSubobject, (uint8_t *self)) {
     *(uint32_t *)(esi + 0x64) = 0;
     *(uint32_t *)(esi + 0x68) = 0;
 
-    CALL(sub_549630, esi);
-    return CALL(sub_45cfe0, self);
+    CALL(AssetList_Destruct, esi);
+    return CALL(ScreenObject_Destruct, self);
 }

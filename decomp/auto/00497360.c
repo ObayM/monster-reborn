@@ -12,7 +12,8 @@ static void ReleaseStr_497360(uint8_t *p) {
     }
 }
 
-GAME_FN(0x497360, THISCALL, uint32_t, sub_497360, (uint32_t this_, uint32_t a1, uint8_t *a2, uint32_t a3, uint32_t a4)) {
+/* Raw or LZSS packed pixels. */
+GAME_FN(0x497360, THISCALL, uint32_t, Canvas_LoadPacked, (uint32_t this_, uint32_t a1, uint8_t *a2, uint32_t a3, uint32_t a4)) {
     uint32_t obj[0x3510];
     uint32_t *r;
     uint8_t *src;
@@ -20,22 +21,22 @@ GAME_FN(0x497360, THISCALL, uint32_t, sub_497360, (uint32_t this_, uint32_t a1, 
     uint32_t len, i;
     uint32_t local;
 
-    CALL(sub_540e20, obj);
-    if (CALL(sub_543170, obj, STACK_ARGS(uint32_t, 0)) != 0) {
-        CALL(sub_540e80, obj);
+    CALL(GameFile_Construct, obj);
+    if (CALL(GameFile_LoadInSearchPaths, obj, STACK_ARGS(uint32_t, 0)) != 0) {
+        CALL(GameFile_Destruct, obj);
         ReleaseStr_497360(a2);
         return 1;
     }
-    r = (uint32_t *)CALL(Obj_GetPtr, obj);
-    if (CALL(Surface_Create_496ab0, this_, r[1], r[2]) != 0) {
-        CALL(sub_540e80, obj);
+    r = (uint32_t *)CALL(GameFile_GetData, obj);
+    if (CALL(Canvas_Create, this_, r[1], r[2]) != 0) {
+        CALL(GameFile_Destruct, obj);
         ReleaseStr_497360(a2);
         return 2;
     }
     if (r[3] == 0) {
         len = r[4];
         src = (uint8_t *)r + 0x18;
-        dst = (uint8_t *)CALL(sub_497810, this_);
+        dst = (uint8_t *)CALL(Canvas_GetPixels, this_);
         for (i = len >> 2; i != 0; i--) {
             *(uint32_t *)dst = *(uint32_t *)src;
             src += 4;
@@ -45,14 +46,14 @@ GAME_FN(0x497360, THISCALL, uint32_t, sub_497360, (uint32_t this_, uint32_t a1, 
             *dst++ = *src++;
         }
     } else {
-        local = CALL(sub_497810, this_);
+        local = CALL(Canvas_GetPixels, this_);
         if (CALL(Lzss_Decompress, (uint8_t *)obj + 0x30, (uint8_t *)r + 0x18, &local, r[4], 0) != 0) {
-            CALL(sub_540e80, obj);
+            CALL(GameFile_Destruct, obj);
             ReleaseStr_497360(a2);
             return 3;
         }
     }
-    CALL(sub_540e80, obj);
+    CALL(GameFile_Destruct, obj);
     ReleaseStr_497360(a2);
     return 0;
 }

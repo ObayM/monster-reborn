@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes (interface value * 1000) / field_0x20 and keeps the low 32 bits */
-GAME_FN(0x55ed40, THISCALL, uint32_t, sub_55ed40, (void *self)) {
+GAME_FN(0x55ed40, THISCALL, uint32_t, Sound_GetProgress, (void *self)) {
     uint32_t obj = FIELD(uint32_t, self, 0x04);
     if (obj == 0) return 0xffffffffu;
 

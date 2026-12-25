@@ -28,7 +28,7 @@ GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
             }
 
             if (src != (const char *)0 && cch >= 1) {
-                CALL(strncpy_5c3700, buf, src, (uint32_t)(cch - 1));
+                CALL(Crt_StrNCopy, buf, src, (uint32_t)(cch - 1));
                 buf[cch - 1] = '\0';
                 return 1;
             }

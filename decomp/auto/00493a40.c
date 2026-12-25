@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* claims global owner slot and invokes subobject vtable[3], or invokes vtable[1] and sleeps until signalled */
-GAME_FN(0x493a40, THISCALL, uint32_t, sub_493a40, (uint8_t *self)) {
-    uint32_t owner = GAME_VAR(uint32_t, 0x5f3474);
+/* The first program runs on this thread, later ones get their own. */
+GAME_FN(0x493a40, THISCALL, uint32_t, WinApp_Start, (uint8_t *self)) {
+    uint32_t owner = WinApp_Main;
     uint8_t *sub = self + 4;
     if (owner == 0) {
-        GAME_VAR(uint32_t, 0x5f3474) = (uint32_t)self;
+        WinApp_Main = (uint32_t)self;
         return CALL_THIS(((uint32_t *)*(uint32_t *)sub)[3], sub);
     }
     if ((uint32_t)self == owner) {

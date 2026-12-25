@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scaled blit dispatch: direct through object vtable when scaling up, else clip a scaled RECT */
-GAME_FN(0x54fe40, CDECLCALL, uint32_t, sub_54fe40,
+GAME_FN(0x54fe40, CDECLCALL, uint32_t, Wipe_GrowFromCorner,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4,
          uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8)) {
     if ((int32_t)p5 <= 0) {

@@ -19,8 +19,8 @@ GAME_FN(0x5bdb40, CDECLCALL, uint32_t, Net_ExchangeDecks, (void)) {
         Pending_Questions = v ^ t;
         return 0;
     case 2:
-        if (CALL(sub_444210) != 0) {
-            CALL(Net_SendCmd_f005);
+        if (CALL(NetPeer_AmHost) != 0) {
+            CALL(Net_SendSeed);
             goto update_zero;
         }
         v = Pending_Questions;

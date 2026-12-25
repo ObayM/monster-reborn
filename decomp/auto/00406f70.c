@@ -13,7 +13,7 @@ _Static_assert(offsetof(LocalSharedRef_406f70, vtbl) == 0x00 &&
                offsetof(LocalSharedRef_406f70, prev) == 0x0c,
                "LocalSharedRef_406f70");
 
-GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
+GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
     uint32_t cardArg = (uint32_t)Event_Arg1;
     uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, ADDR(Event_Current))) >> 15;
 
@@ -23,7 +23,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
     if (state == 0) {
         if (CALL(Card_IsMonster, cardId) != 0) {
             uint32_t playedId = CALL(Card_Kind, cardId) & 0xffffu;
-            CALL(sub_403bf0, playerBit, playedId, cardId);
+            CALL(Reaction_OnCardPlayed, playerBit, playedId, cardId);
         }
 
         uint32_t v = Command_State;
@@ -34,7 +34,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
     }
 
     if (state == 1) {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t endAddr = base + 0x1330;
         uint32_t end = *(uint32_t *)endAddr;
@@ -55,16 +55,16 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
         if (allocated == 0) {
             newObj = 0;
         } else {
-            newObj = CALL(CardListMgr_Ctor, (void *)allocated, cardId);
+            newObj = CALL(ShowCardEffect_Construct, (void *)allocated, cardId);
         }
 
-        uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base2 = DuelField_Instance;
         uint32_t vecSelf = base2 + 0x1328;
         uint8_t *slot = (uint8_t *)guest_frame() + 0xc;
         volatile uint32_t *s = (volatile uint32_t *)slot;
 
         s[1] = 0;          /* [esp+0x10] obj */
-        s[0] = 0x5da438u;  /* [esp+0x0c] vtbl */
+        s[0] = ADDR(SharedRef_EffectVtable);  /* [esp+0x0c] vtbl */
         s[3] = 0;          /* [esp+0x18] prev */
         s[2] = 0;          /* [esp+0x14] next */
 
@@ -78,9 +78,9 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(vecSelf + 8);
-        CALL(Vec16_Insert_40c3e0, (void *)vecSelf, pos, (uint32_t)slot);
+        CALL(Vector_InsertEffectRef, (void *)vecSelf, pos, (uint32_t)slot);
 
-        s[0] = 0x5da438u;
+        s[0] = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, (void *)slot);
 
         uint32_t v = Command_State;
@@ -91,7 +91,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
     }
 
     if (state == 2) {
-        uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t endAddr = base + 0x1330;
         uint32_t end = *(uint32_t *)endAddr;

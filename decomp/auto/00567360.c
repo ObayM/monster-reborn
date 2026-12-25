@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* removes every node whose value (+8) equals the argument from a circular list under a critical section */
-GAME_FN(0x567360, THISCALL, uint32_t, List_RemoveByValue, (uint8_t *self, uint32_t value)) {
+GAME_FN(0x567360, THISCALL, uint32_t, WindowHandlers_Remove, (uint8_t *self, uint32_t value)) {
     uint8_t *cs = self + 0xc;
     uint32_t *sentinel;
     uint32_t *node;
-    CALL(CriticalSection_Enter, cs);
+    CALL(Lockable_Enter, cs);
     sentinel = FIELD(uint32_t *, self, 4);
     node = (uint32_t *)sentinel[0];
     if (node != sentinel) {
@@ -22,5 +22,5 @@ GAME_FN(0x567360, THISCALL, uint32_t, List_RemoveByValue, (uint8_t *self, uint32
             }
         } while (node != FIELD(uint32_t *, self, 4));
     }
-    return CALL(CriticalSection_Leave, cs);
+    return CALL(Lockable_Leave, cs);
 }

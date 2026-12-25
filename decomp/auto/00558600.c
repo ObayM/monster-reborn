@@ -14,8 +14,8 @@ static int32_t Sar8_558600(uint32_t v) {
     return (int32_t)((v >> 8) | ((v & 0x80000000u) ? 0xff000000u : 0u));
 }
 
-/* draws a run of tiles, using either a direct surface call or a tiled loop */
-GAME_FN(0x558600, CDECLCALL, uint32_t, sub_558600,
+/* Strips of columns open one after another. */
+GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, int32_t p5,
          uint32_t p6, int32_t p7, uint32_t p8, int32_t p9, uint32_t p10)) {
     if (p5 <= 0) {

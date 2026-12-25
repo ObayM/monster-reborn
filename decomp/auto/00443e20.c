@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets an object's vtable and optionally frees it */
-GAME_FN(0x443e20, THISCALL, uint32_t *, Object_ResetOrFree, (uint32_t *self, uint32_t flags)) {
+GAME_FN(0x443e20, THISCALL, uint32_t *, Packet_DeleteBase, (uint32_t *self, uint32_t flags)) {
     *self = STR(0x5daf3c, " >D");
     if (flags & 1) {
         CALL(Mem_Free, (uint32_t)self);

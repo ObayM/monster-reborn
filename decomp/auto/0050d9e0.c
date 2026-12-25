@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* Maps the input bytes through a selected 256-byte table and blends the result into the low 24 bits of *self */
-GAME_FN(0x50d9e0, THISCALL, uint32_t *, Color_TransformPalette, (uint32_t *self, const uint8_t *in)) {
+GAME_FN(0x50d9e0, THISCALL, uint32_t *, Pixel24_SubFaded, (uint32_t *self, const uint8_t *in)) {
     uint32_t b0 = FIELD(uint8_t, in, 0);
     uint32_t b1 = FIELD(uint8_t, in, 1);
     uint32_t b2 = FIELD(uint8_t, in, 2);
     uint32_t base = (uint32_t)FIELD(uint8_t, in, 3) << 8;
 
-    const uint8_t *table = (const uint8_t *)0x00a2ee04;
+    const uint8_t *table = (const uint8_t *)ADDR(Pixel_MulTable);
     uint32_t t0 = table[base + b0];
     uint32_t t1 = table[base + b1];
     uint32_t t2 = table[base + b2];

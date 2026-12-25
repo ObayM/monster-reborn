@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts C runtime _controlfp-style bits (_MCW_PC/_MCW_RC/_MCW_IC/exception masks) to x87 hardware control word bits */
-GAME_FN(0x5cce5e, CDECLCALL, uint32_t, sub_5cce5e, (uint32_t param_1)) {
+GAME_FN(0x5cce5e, CDECLCALL, uint32_t, FloatControl_ToHardware, (uint32_t param_1)) {
     uint32_t r = 0;
     uint32_t t;
     if (param_1 & 1) r = 0x10;

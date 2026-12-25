@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* ensures the object for slot param_2 exists, then configures it */
-GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject, (void *self, int32_t param_2))
+GAME_FN(0x4642b0, THISCALL, uint32_t, DeckTable_ShowNewBadge, (void *self, int32_t param_2))
 {
     uint32_t off = (uint32_t)param_2 << 4;
     char *arr = (char *)FIELD(uint32_t, self, 0xa6c);
@@ -13,15 +13,15 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject, (void *self, int32_t para
 
     char *obj = (char *)CALL(Mem_Alloc, 0xe0);
     if (obj != 0) {
-        CALL(sub_45cf80, obj, 1);
-        CALL(Node477760_Init, obj + 0x10, 0, 0);
+        CALL(ScreenObject_Construct, obj, 1);
+        CALL(SharedRef_ConstructBadge, obj + 0x10, 0, 0);
         FIELD(uint32_t, obj, 0x24) = 0;
         FIELD(uint32_t, obj, 0x28) = 1;
         FIELD(uint32_t, obj, 0x2c) = 0;
         FIELD(uint32_t, obj, 0x30) = 0;
         FIELD(uint32_t, obj, 0x40) = 0;
         FIELD(uint32_t, obj, 0x44) = 0;
-        CALL(sub_4a9cc0, obj + 0x48);
+        CALL(Surface_Construct, obj + 0x48);
         FIELD(uint8_t, obj, 0xc8) = 1;
         FIELD(uint32_t, obj, 0xdc) = 0xffffffff;
         FIELD(uint32_t, obj, 0x00) = STR(0x5db810, "0DF");
@@ -42,7 +42,7 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject, (void *self, int32_t para
 
     char *o = (char *)FIELD(uint32_t, entry, 4);
     FIELD(uint32_t, o, 0x20) = (uint32_t)((char *)self + 0x114);
-    CALL(sub_475460, o, 0x13, 5, 5, 4, 0, 0);
+    CALL(NewBadge_SetAnimation, o, 0x13, 5, 5, 4, 0, 0);
 
     {
         uint32_t g694 = GAME_VAR(uint32_t, 0x5db694);
@@ -58,7 +58,7 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject, (void *self, int32_t para
         if (v == 0xffffffff)
             return v;
         FIELD(uint32_t, o, 0x38) = v;
-        FIELD(uint32_t, o, 0x30) = GAME_VAR(uint32_t, 0x5f33b0);
+        FIELD(uint32_t, o, 0x30) = NewBadge_Frame;
         uint32_t w = GAME_VAR(uint32_t, 0x5ebf18);
         FIELD(uint32_t, o, 0x44) = w;
         return w;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    GAME_VAR(uint16_t, 0x00a582a0) = (uint16_t)(((uint32_t)param_2 << 1) | (param_1 & 1u));
+    Selection_Reason = (uint16_t)(((uint32_t)param_2 << 1) | (param_1 & 1u));
     Selection_Picked = 0;
 
     CALL(MemZero, 0x00a582a4u, 0x200u);
@@ -17,7 +17,7 @@ GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t pa
             item = CALL(DuelList_Construct, alloc, param_1, (uint32_t)param_2);
         }
 
-        uint32_t base = GAME_VAR(uint32_t, 0x005f3280);
+        uint32_t base = DuelField_Instance;
         uint32_t objaddr = base + 0x1304u;
         uint32_t *objp = (uint32_t *)objaddr;
         uint32_t vtbl = objp[0];

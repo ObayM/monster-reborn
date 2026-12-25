@@ -15,7 +15,7 @@ static uint32_t Slot_Tex_4194d0(uint8_t *obj, uint32_t idx) {
 }
 
 static uint32_t Cfg_4194d0(uint32_t off) {
-    uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f33ec);
+    uint8_t *g = (uint8_t *)NumberFont_Pictures;
     uint8_t *c = (uint8_t *)FIELD(uint32_t, g, 8);
     return FIELD(uint32_t, c, off);
 }
@@ -25,7 +25,7 @@ static void DrawSlot_4194d0(uint8_t *param, uint32_t tex, uint32_t x, uint32_t y
 }
 
 /* draws the sliding gauge/arrows for a unit and updates its smoothed positions */
-GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) {
+GAME_FN(0x4194d0, THISCALL, void, CardView_DrawStats, (uint8_t *self, uint32_t param_)) {
     uint8_t *param = (uint8_t *)param_;
     uint8_t *sb = self + 0xac;
     uint32_t flags = FIELD(uint16_t, self, 0x24);
@@ -60,28 +60,28 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
         FIELD(int32_t, self, 0x50) = newy;
 
         uint32_t v;
-        FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 1);
+        FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, NumberFont_Pictures, 1);
         v = Cfg_4194d0(0xc);
         FIELD(uint32_t, self, 0xb4) = v;
         if (v == 0) v = 10;
         FIELD(uint32_t, self, 0xb4) = v;
 
-        int32_t h20 = (int32_t)CALL(sub_480200, sb);
-        int32_t h = (int32_t)CALL(sub_4801e0, sb);
+        int32_t h20 = (int32_t)CALL(NumberFont_GetDigitWidth, sb);
+        int32_t h = (int32_t)CALL(NumberFont_GetHeight, sb);
         uint32_t sel = (uint32_t)((((uint8_t)~Duel_Seats) ^ FIELD(uint8_t, self, 0x24)) & 1);
         int32_t iVar6 = (int32_t)(((sel ? 0x5cu : 0u) - 0x2eu) + FIELD(uint32_t, self, 0x34)) - h / 2;
 
         v = CALL(Card_Defense, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
         if (newy > (int32_t)v) {
-            FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 2);
+            FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, NumberFont_Pictures, 2);
             v = Cfg_4194d0(0x14);
         } else {
             uint32_t v2 = CALL(Card_Defense, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
             if (newy < (int32_t)v2) {
-                FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 3);
+                FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, NumberFont_Pictures, 3);
                 v = Cfg_4194d0(0x1c);
             } else {
-                FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 1);
+                FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, NumberFont_Pictures, 1);
                 v = Cfg_4194d0(0xc);
             }
         }
@@ -93,39 +93,39 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
         int32_t l14 = (h20 * 5) / 2;
         int32_t iVar9 = FIELD(int32_t, self, 0x30) + l18 + l14;
         uint32_t iVar7 = ((FIELD(uint16_t, self, 0x24) & 0x4000) ? 0x60u : 0u) + 0xa0u;
-        int32_t w = (int32_t)CALL(sub_480230, sb, (uint32_t)newy, 0, 0);
-        CALL(Text_DrawNumber, sb, param_, (uint32_t)(w / 2 + iVar9), (uint32_t)iVar6,
+        int32_t w = (int32_t)CALL(NumberFont_MeasureWidth, sb, (uint32_t)newy, 0, 0);
+        CALL(NumberFont_DrawFaded, sb, param_, (uint32_t)(w / 2 + iVar9), (uint32_t)iVar6,
                   (uint32_t)newy, iVar7, 0, 0);
 
         if (dy > 0) {
-            uint8_t *g2 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2fd8);
-            uint32_t idx = Slot_Acquire_4194d0(g2, ((GAME_VAR(uint32_t, 0x5f2fb4) >> 2) & 1) + 10);
-            uint32_t yy = (uint32_t)iVar6 - ((GAME_VAR(uint32_t, 0x5f2fb4) >> 1) & 3) - 7;
+            uint8_t *g2 = (uint8_t *)CardView_Icons;
+            uint32_t idx = Slot_Acquire_4194d0(g2, ((Game_FrameCount >> 2) & 1) + 10);
+            uint32_t yy = (uint32_t)iVar6 - ((Game_FrameCount >> 1) & 3) - 7;
             DrawSlot_4194d0(param, Slot_Tex_4194d0(g2, idx), (uint32_t)iVar9, yy);
         } else if (dy < 0) {
-            uint8_t *g2 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2fd8);
-            uint32_t idx = Slot_Acquire_4194d0(g2, ((GAME_VAR(uint32_t, 0x5f2fb4) >> 2) & 1) + 12);
-            uint32_t yy = ((GAME_VAR(uint32_t, 0x5f2fb4) >> 1) & 3) + (uint32_t)iVar6 - 9;
+            uint8_t *g2 = (uint8_t *)CardView_Icons;
+            uint32_t idx = Slot_Acquire_4194d0(g2, ((Game_FrameCount >> 2) & 1) + 12);
+            uint32_t yy = ((Game_FrameCount >> 1) & 3) + (uint32_t)iVar6 - 9;
             DrawSlot_4194d0(param, Slot_Tex_4194d0(g2, idx), (uint32_t)iVar9, yy);
         }
 
-        FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 1);
+        FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, NumberFont_Pictures, 1);
         v = Cfg_4194d0(0xc);
         FIELD(uint32_t, self, 0xb4) = v;
         if (v == 0) v = 10;
         FIELD(uint32_t, self, 0xb4) = v;
-        CALL(sub_480300, sb, param_, (uint32_t)(FIELD(int32_t, self, 0x30) + l18),
+        CALL(NumberFont_DrawDigitFaded, sb, param_, (uint32_t)(FIELD(int32_t, self, 0x30) + l18),
                   (uint32_t)iVar6, 10, 0xa0, 0);
 
         v = CALL(Card_Attack, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
         if (newx > (int32_t)v) {
-            uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f33ec);
+            uint8_t *g = (uint8_t *)NumberFont_Pictures;
             uint32_t idx = Slot_Acquire_4194d0(g, 2);
             FIELD(uint32_t, self, 0xb0) = Slot_Tex_4194d0(g, idx);
             v = Cfg_4194d0(0x14);
         } else {
             uint32_t v2 = CALL(Card_Attack, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
-            uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f33ec);
+            uint8_t *g = (uint8_t *)NumberFont_Pictures;
             if (newx < (int32_t)v2) {
                 uint32_t idx = Slot_Acquire_4194d0(g, 3);
                 FIELD(uint32_t, self, 0xb0) = Slot_Tex_4194d0(g, idx);
@@ -142,19 +142,19 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
 
         int32_t iVar10 = FIELD(int32_t, self, 0x30) - h20 / 2 - l14;
         uint32_t iVar9b = ((FIELD(uint16_t, self, 0x24) & 0x4000) ? 0xffffffa0u : 0u) + 0x100u;
-        w = (int32_t)CALL(sub_480230, sb, (uint32_t)newx, 0, 0);
-        CALL(Text_DrawNumber, sb, param_, (uint32_t)(w / 2 + iVar10), (uint32_t)iVar6,
+        w = (int32_t)CALL(NumberFont_MeasureWidth, sb, (uint32_t)newx, 0, 0);
+        CALL(NumberFont_DrawFaded, sb, param_, (uint32_t)(w / 2 + iVar10), (uint32_t)iVar6,
                   (uint32_t)newx, iVar9b, 0, 0);
 
         if (dx > 0) {
-            uint8_t *g2 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2fd8);
-            uint32_t idx = Slot_Acquire_4194d0(g2, ((GAME_VAR(uint32_t, 0x5f2fb4) >> 2) & 1) + 10);
-            uint32_t yy = (uint32_t)iVar6 - ((GAME_VAR(uint32_t, 0x5f2fb4) >> 1) & 3) - 7;
+            uint8_t *g2 = (uint8_t *)CardView_Icons;
+            uint32_t idx = Slot_Acquire_4194d0(g2, ((Game_FrameCount >> 2) & 1) + 10);
+            uint32_t yy = (uint32_t)iVar6 - ((Game_FrameCount >> 1) & 3) - 7;
             DrawSlot_4194d0(param, Slot_Tex_4194d0(g2, idx), (uint32_t)iVar10, yy);
         } else if (dx < 0) {
-            uint8_t *g2 = (uint8_t *)GAME_VAR(uint32_t, 0x5f2fd8);
-            uint32_t idx = Slot_Acquire_4194d0(g2, ((GAME_VAR(uint32_t, 0x5f2fb4) >> 2) & 1) + 12);
-            uint32_t yy = ((GAME_VAR(uint32_t, 0x5f2fb4) >> 1) & 3) + (uint32_t)iVar6 - 9;
+            uint8_t *g2 = (uint8_t *)CardView_Icons;
+            uint32_t idx = Slot_Acquire_4194d0(g2, ((Game_FrameCount >> 2) & 1) + 12);
+            uint32_t yy = ((Game_FrameCount >> 1) & 3) + (uint32_t)iVar6 - 9;
             DrawSlot_4194d0(param, Slot_Tex_4194d0(g2, idx), (uint32_t)iVar10, yy);
         }
     }
@@ -162,9 +162,9 @@ done:
     {
         uint32_t f = FIELD(uint16_t, self, 0x24);
         if ((f & 0x8000) && ((f & 0x3e) <= 0x14)) {
-            CALL(sub_419b70, self, param_);
-            CALL(sub_41a3b0, self, param_);
-            CALL(sub_41a070, self, param_);
+            CALL(CardView_DrawBonusIcons, self, param_);
+            CALL(CardView_DrawCounterBadge, self, param_);
+            CALL(CardView_DrawTurnCounter, self, param_);
         }
     }
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor for the ritual dialog object, initializing base classes, subobjects and strings */
-GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
+GAME_FN(0x441780, THISCALL, uint32_t, RitualDialog_Construct,
         (uint8_t *self, uint32_t arg1, uint32_t arg2))
 {
     uint32_t byval[4];
@@ -19,9 +19,9 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
     gf = (uint8_t *)guest_frame();
 
     FIELD(uint32_t, gf, 0x10) = (uint32_t)self;
-    CALL(sub_45cf80, self, 1);
+    CALL(ScreenObject_Construct, self, 1);
 
-    FIELD(uint32_t, self, 0x00) = 0x5dac44;
+    FIELD(uint32_t, self, 0x00) = ADDR(Popup_Vtable);
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint8_t, self, 0x18) = 0;
     FIELD(uint8_t, self, 0x19) = 0;
@@ -29,31 +29,31 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
     FIELD(uint32_t, self, 0x14) = 0x100;
 
     FIELD(uint8_t, self, 0x34) = (uint8_t)arg1;
-    CALL(RefString_Release, self + 0x34, 0);
+    CALL(String_Tidy, self + 0x34, 0);
 
-    CALL(RefWrapper_Ctor, self + 0x48);
-    CALL(sub_41ae80, self + 0x5c);
+    CALL(TextStyle_ConstructHolder, self + 0x48);
+    CALL(Layout_Construct, self + 0x5c);
 
-    FIELD(uint32_t, self, 0x00) = 0x5dad30;
-    CALL(sub_487e70, self, arg1, 0);
+    FIELD(uint32_t, self, 0x00) = ADDR(Dialog_Vtable);
+    CALL(Dialog_LoadText, self, arg1, 0);
 
     sub = self + 0xe8;
     FIELD(uint32_t, gf, 0x48) = (uint32_t)sub;
-    CALL(sub_549520, sub);
+    CALL(AssetList_Construct, sub);
 
-    FIELD(uint32_t, sub, 0x00) = 0x5da504;
-    CALL(sub_44c710, sub + 0x5c);
+    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, sub + 0x5c);
 
-    FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
+    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = (uint8_t)(uint32_t)sub;
-    CALL(RefString_Release, sub + 0x7c, 0);
-    FIELD(uint32_t, sub, 0x00) = 0x5da45c;
+    CALL(String_Tidy, sub + 0x7c, 0);
+    FIELD(uint32_t, sub, 0x00) = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0x00) = 0x5dae88;
+    FIELD(uint32_t, self, 0x00) = ADDR(RitualDialog_Vtable);
     FIELD(uint32_t, self, 0x174) = arg2;
 
     ret1 = CALL(String_Construct, gf + 0x28, (const char *)STR(0x5eba84, "duel/dialog/ritualdlg.txt"), gf + 0x48);
@@ -64,13 +64,13 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
     local[2] = FIELD(uint32_t, (uint8_t *)byval, 8);
     local[3] = FIELD(uint32_t, (uint8_t *)byval, 12);
     FIELD(uint32_t, gf, 0x14) = (uint32_t)((uint8_t *)byval);
-    CALL(StrCopyAppend_40eed0, (uint32_t)local, ret2, ret1);
+    CALL(String_Concat, (uint32_t)local, ret2, ret1);
 
     vtbl = FIELD(uint32_t, sub, 0);
     vfn = FIELD(uint32_t, (uint8_t *)vtbl, 0);
     CALL_THIS(vfn, sub, local[0], local[1], local[2], local[3]);
 
-    CALL(RefString_Release, gf + 0x18, 1);
+    CALL(String_Tidy, gf + 0x18, 1);
 
     p = FIELD(uint32_t, gf, 0x2c);
     if (p != 0) {
@@ -85,7 +85,7 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
 
     a1 = FIELD(uint32_t, self, 0x2c);
     a2 = FIELD(uint32_t, self, 0x30) + 0x28;
-    CALL(sub_488140, self, a1, a2);
+    CALL(Dialog_FitSize, self, a1, a2);
 
     x = (int32_t)FIELD(uint32_t, self, 0x30);
     half = x / 2;

@@ -54,7 +54,7 @@ GAME_FN(0x5986a0, CDECLCALL, uint32_t, Chain_Ask, (void))
     case 3:
         if ((MENU & 0x78) == 0x60) {
             player = WHERE >> 8 & 1, place = WHERE >> 9;
-            CALL(sub_41cea0, player, place);
+            CALL(CardViews_FlashPile, player, place);
             CALL(Selection_Open, WHERE >> 8 & 1, (WHERE >> 9) - 11, -1, WHERE >> 9, player, place);
             MENU &= ~2;
             STEP_BY(-1);

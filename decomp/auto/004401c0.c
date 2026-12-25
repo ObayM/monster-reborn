@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Confirms and destroys an active object when possible, otherwise ticks all entries and records the first with an active field. */
-GAME_FN(0x4401c0, THISCALL, uint32_t, sub_4401c0, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x4401c0, THISCALL, uint32_t, ChoiceDialog_HandleInput, (uint8_t *self, uint8_t *arg)) {
     if (FIELD(int32_t, self, 0xf0) >= 0) {
         uint32_t vt = FIELD(uint32_t, arg, 0);
         uint32_t r = CALL_THIS(*(uint32_t *)(vt + 0x34), arg);
@@ -12,7 +12,7 @@ GAME_FN(0x4401c0, THISCALL, uint32_t, sub_4401c0, (uint8_t *self, uint8_t *arg))
             vt = FIELD(uint32_t, arg, 0);
             CALL_THIS(*(uint32_t *)(vt + 0x18), arg);
             uint32_t value = FIELD(uint32_t, self, 0xf0);
-            CALL(sub_43e0a0, self, value);
+            CALL(Popup_Close, self, value);
             return CALL(Sound_PlayMenu, 2);
         }
     }

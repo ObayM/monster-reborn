@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* one step of a scripted update state machine: advances a step counter in the low bits of Command_State and runs the step's action */
-GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
+GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t state = Command_State;
     uint32_t w0 = Event_Current;
@@ -13,11 +13,11 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
 
     switch (state & 0x7f) {
     case 0: {
-        uint32_t r = CALL(Slot_GetEntry, ebx, eax, 0);
+        uint32_t r = CALL(CardViews_Get, ebx, eax, 0);
         if (r != 0) {
-            GAME_VAR(uint32_t, 0x5f25d8) = *(uint32_t *)(r + 0x10);
+            Event_CardId0 = *(uint32_t *)(r + 0x10);
         } else {
-            GAME_VAR(uint32_t, 0x5f25d8) = 0;
+            Event_CardId0 = 0;
         }
         uint32_t v = Command_State;
         v = v ^ (((v + 1) ^ v) & 0x7f);
@@ -66,11 +66,11 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         uint32_t pool = CALL(Mem_Alloc, 0xac);
         uint32_t edi1 = 0;
         if (pool != 0) {
-            edi1 = CALL(ExplosionEffect_Construct, pool, GAME_VAR(uint32_t, 0x5f25d8), frame + 0x10);
+            edi1 = CALL(ExplosionEffect_Construct, pool, Event_CardId0, frame + 0x10);
         }
-        uint32_t vec = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t vec = DuelField_Instance;
         *(uint32_t *)(frame + 0x18) = 0;
-        *(uint32_t *)(frame + 0x14) = 0x5da438;
+        *(uint32_t *)(frame + 0x14) = ADDR(SharedRef_EffectVtable);
         *(uint32_t *)(frame + 0x20) = 0;
         *(uint32_t *)(frame + 0x1c) = 0;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), frame + 0x14);
@@ -80,8 +80,8 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
             *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x14);
         }
         uint32_t pos = *(uint32_t *)(vec + 0x1330);
-        CALL(Vector_InsertN_40c570, vec + 0x1328, pos, 1, frame + 0x14);
-        *(uint32_t *)(frame + 0x14) = 0x5da438;
+        CALL(Vector_InsertEffectRefs, vec + 0x1328, pos, 1, frame + 0x14);
+        *(uint32_t *)(frame + 0x14) = ADDR(SharedRef_EffectVtable);
         CALL(SharedRef_Release, frame + 0x14);
         uint32_t v = Command_State;
         v = (v ^ (((v + 1) ^ v) & 0x7f)) & 0xffffc07f;
@@ -127,24 +127,24 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         c <<= 1;
         c |= t;
         *(uint16_t *)(frame + 0x0c) = (uint16_t)c;
-        CALL(sub_40ce10, first, frame + 0x10, frame + 0x0c);
+        CALL(CardAnim_MoveToPlace, first, frame + 0x10, frame + 0x0c);
         uint32_t v = Command_State;
         v = v ^ (((v + 1) ^ v) & 0x7f);
         Command_State = v;
         return;
     }
     case 4: {
-        uint32_t arg = (state & 0xffff0000) | (uint16_t)GAME_VAR(uint32_t, 0x5f25d8);
+        uint32_t arg = (state & 0xffff0000) | (uint16_t)Event_CardId0;
         uint32_t r = CALL(Card_Kind, arg);
         r &= 0xffff;
-        CALL(sub_403cb0, ebx, r);
+        CALL(Reaction_OnSummon, ebx, r);
         uint32_t v = Command_State;
         v = v ^ (((v + 1) ^ v) & 0x7f);
         Command_State = v;
         return;
     }
     case 5: {
-        uint32_t vec = GAME_VAR(uint32_t, 0x5f3280);
+        uint32_t vec = DuelField_Instance;
         uint32_t it = *(uint32_t *)(vec + 0x132c);
         uint32_t end = *(uint32_t *)(vec + 0x1330);
         if (it == end) {
