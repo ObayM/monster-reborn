@@ -181,8 +181,8 @@ GAME_FN(0x49eab0, THISCALL, uint32_t, Canvas_DrawQuadKeyed,
 
     /* the table says which two corners hang from the topmost one */
     uint32_t ofs = (topIdx + topIdx * 2) << 2;
-    uint32_t cornerA = Rd32(0x5dc18c + ofs);
-    uint32_t cornerB = Rd32(0x5dc190 + ofs);
+    uint32_t cornerA = Rd32(ADDR(Canvas_QuadKeyedCornerA) + ofs);
+    uint32_t cornerB = Rd32(ADDR(Canvas_QuadKeyedCornerB) + ofs);
 
     uint32_t startX = Rd32(points + topIdx * 8);
     uint32_t startY = Rd32(points + topIdx * 8 + 4);
@@ -200,7 +200,7 @@ GAME_FN(0x49eab0, THISCALL, uint32_t, Canvas_DrawQuadKeyed,
         leftIdx = cornerA;
     }
 
-    uint32_t cornerC = Rd32(0x5dc194 + ofs);
+    uint32_t cornerC = Rd32(ADDR(Canvas_QuadKeyedCornerD) + ofs);
 
     uint32_t leftEndY = Rd32(points + leftIdx * 8 + 4);
     uint32_t rightEndY = Rd32(points + rightIdx * 8 + 4);

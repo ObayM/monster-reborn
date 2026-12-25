@@ -30,6 +30,7 @@ typedef struct Mp3Stream {
     uint32_t dataOffset;      /* 0x30  where the audio data starts */
 } Mp3Stream;
 
+/* Skips the ID3 tag and builds the wave format from the first frame header. */
 GAME_FN(0x492d00, THISCALL, uint32_t, Mp3File_Open, (uint8_t *self, const char *path))
 {
     static const uint32_t kBitrate[7][16] = {

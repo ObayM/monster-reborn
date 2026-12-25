@@ -1,232 +1,143 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/tutorial.h"
 
-static int32_t asr32(int32_t x, int n) {
-    uint32_t ux = (uint32_t)x;
-    if (x >= 0) return (int32_t)(ux >> n);
-    return (int32_t)(~((~ux) >> n));
+/* the original's stack frame */
+typedef struct {
+    uint8_t unknown_00[0x10];
+    int32_t x;                  /* 0x10  where the character stands */
+    int32_t y;                  /* 0x14 */
+    int32_t eyes;               /* 0x18  0 open, 1 and 2 are the halves of the picture */
+    int32_t width;              /* 0x1c */
+    int32_t unknown_20;
+    int32_t height;             /* 0x24 */
+    struct rect part;           /* 0x28 */
+    int32_t frames[8];          /* 0x38  which half each step of the blink or the mouth shows */
+    int32_t unknown_58;
+    int32_t i;                  /* 0x5c  the picture to draw */
+} BustUpFrame;
+
+/* a shift that keeps the sign */
+static int32_t shift_right(int32_t x, int bits) {
+    uint32_t u = x;
+    if (x >= 0)
+        return u >> bits;
+    return ~(~u >> bits);
 }
 
-static uint8_t *p32(uint32_t a) {
-    return (uint8_t *)(uintptr_t)a;
+/* divides by 0x10000 towards zero */
+static int32_t from_fixed(uint32_t x) {
+    return shift_right(x + ((int32_t)x < 0 ? 0xffffu : 0), 16);
 }
 
-/* draws/updates up to three gauge pieces using accumulated time and selection values */
-GAME_FN(0x48cc80, THISCALL, void, TutorialBustUp_Draw, (uint8_t *self, uint8_t *param)) {
-    if (*(int32_t *)(self + 0x14) <= 0x10) return;
+/* picture() of pictures.h, except that the number is only read back once */
+static uint32_t layout_picture(Layout *layout, uint32_t loader, int32_t *i) {
+    VCALL(loader, 0, i);
+    int32_t n = *i;
+    VCALL(layout, 8, n, -1);
+    FIELD(uint32_t, FIELD(uint32_t, layout, 0x28), n * 4) = 0;
+    return FIELD(uint32_t, FIELD(uint32_t, layout, 0x60), n * 8 + 4);
+}
 
-    uint8_t *gf = (uint8_t *)guest_frame();
-    uint8_t *esi = self + 0x28;
+/* takes the picture's own rect, cut to its upper half for 1 and its lower half otherwise */
+#define HALF_PICTURE(image, which) \
+    do { \
+        Surface *surface = (Surface *)(image); \
+        frame->part.left = surface->clip_left; \
+        frame->part.top = surface->clip_top; \
+        frame->part.right = surface->clip_right; \
+        frame->part.bottom = surface->clip_bottom; \
+        int32_t middle = frame->part.bottom / 2; \
+        if ((which) == 1) \
+            frame->part.bottom = middle; \
+        else \
+            frame->part.top = middle; \
+    } while (0)
 
-    uint8_t *objA = p32(CALL(ImageList_Get, esi, 0));
-    uint32_t vtA = *(uint32_t *)objA;
-    CALL_THIS(*(uint32_t *)p32(vtA + 0x38), objA, gf + 0x1c, gf + 0x24);
+/* Draws the character sliding in from the near side of the screen, with blinking eyes and a moving mouth */
+GAME_FN(0x48cc80, THISCALL, void, TutorialBustUp_Draw, (TutorialBustUp *self, Surface *dst)) {
+    if (self->slide <= 0x10)
+        return;
 
-    uint8_t *p30 = p32(*(uint32_t *)(self + 0x30));
-    int32_t val0 = *(int32_t *)(p30 + 4);
-    int32_t quot0 = val0 / 1000;
-    int32_t rem0 = val0 % 1000;
-    *(int32_t *)(gf + 0x14) = rem0;
+    BustUpFrame *frame = (BustUpFrame *)guest_frame();
+    int32_t *slot = &frame->i;
 
-    int32_t v1 = *(int32_t *)(gf + 0x1c);
-    int32_t half1 = v1 / 2;
-    int32_t sum1 = (int32_t)((uint32_t)half1 + (uint32_t)quot0);
+    PICTURE_SIZE(CALL(ImageList_Get, &self->pictures, 0), &frame->width, &frame->height);
 
-    int32_t field14 = *(int32_t *)(self + 0x14);
-    uint32_t table_index = ((uint32_t)(field14 / 2) - 0x80u) & 0x1ffu;
-    uint32_t coeff = 0x10000u - *(uint32_t *)p32(ADDR(Math_Cosines) + table_index * 4u);
+    int32_t at = FIELD(int32_t, self->pictures.list.names, 4);    /* x * 1000 + y */
+    int32_t left = at / 1000;
+    int32_t y = at % 1000;
+    frame->y = y;
 
-    int32_t iVar3;
-    if (sum1 < 400) {
-        uint32_t factor = (uint32_t)quot0 + (uint32_t)v1;
-        uint32_t prod = coeff * factor;
-        uint32_t adj = ((int32_t)prod < 0) ? 0xffffu : 0u;
-        int32_t shifted = asr32((int32_t)(prod + adj), 16);
-        iVar3 = (int32_t)(0u - (uint32_t)shifted);
-    } else {
-        uint32_t factor = 800u - (uint32_t)quot0;
-        uint32_t prod = coeff * factor;
-        uint32_t adj = ((int32_t)prod < 0) ? 0xffffu : 0u;
-        iVar3 = asr32((int32_t)(prod + adj), 16);
+    int32_t width = frame->width;
+    int32_t middle = width / 2 + left;
+    uint32_t away = 0x10000 - EASE((uint32_t)(self->slide / 2) - 0x80);
+    int32_t offset;
+    if (middle < 400)
+        offset = 0 - from_fixed(away * (uint32_t)(left + width));
+    else
+        offset = from_fixed(away * (uint32_t)(800 - left));
+    int32_t x = left + offset;
+    frame->x = x;
+    uint32_t table = FIELD(uint32_t, dst, 0);    /* read before the picture is fetched */
+    uint32_t body = CALL(ImageList_Get, &self->pictures, 0);
+    CALL_THIS(FIELD(uint32_t, table, 0x4c), dst, body, x, y, 0, 0, 0);
+
+    frame->frames[1] = 2;
+    frame->frames[2] = 2;
+    frame->frames[0] = 1;
+    frame->frames[3] = 1;
+    int32_t eyes;
+    if ((int32_t)self->blink_time < 4)
+        eyes = FIELD(int32_t, frame->frames, self->blink_time * 4);
+    else
+        eyes = 0;
+    frame->eyes = eyes;
+
+    HALF_PICTURE(CALL(ImageList_Get, &self->pictures, 1), eyes);
+    if (eyes != 0) {
+        uint32_t names = self->pictures.list.names;
+        uint32_t loader = FIELD(uint32_t, &self->pictures, 0x50);
+        *slot = 1;
+        int32_t place = FIELD(int32_t, names, 0xc);
+        uint32_t image = layout_picture(&self->pictures, loader, slot);
+        DRAW_PICTURE(dst, image, place / 1000 + x, place % 1000 + y, &frame->part);
     }
 
-    int32_t newtime = (int32_t)((uint32_t)quot0 + (uint32_t)iVar3);
-    *(int32_t *)(gf + 0x10) = newtime;
-
-    uint32_t vt_param = *(uint32_t *)param;
-    uint8_t *slot_idx = gf + 0x5c;
-
-    uint8_t *objB = p32(CALL(ImageList_Get, esi, 0));
-    CALL_THIS(*(uint32_t *)p32(vt_param + 0x4c), param, objB,
-              (uint32_t)newtime, (uint32_t)rem0, 0, 0, 0);
-
-    *(uint32_t *)(gf + 0x3c) = 2;
-    *(uint32_t *)(gf + 0x40) = 2;
-    *(uint32_t *)(gf + 0x38) = 1;
-    *(uint32_t *)(gf + 0x44) = 1;
-
-    int32_t sel_index = *(int32_t *)(self + 0x20);
-    int32_t sel;
-    if (sel_index < 4) sel = *(int32_t *)(gf + 0x38 + sel_index * 4);
-    else sel = 0;
-    *(int32_t *)(gf + 0x18) = sel;
-
-    uint8_t *objC = p32(CALL(ImageList_Get, esi, 1));
-    uint8_t *srcC = objC + 0x18;
-    *(uint32_t *)(gf + 0x28) = *(uint32_t *)(srcC + 0);
-    *(uint32_t *)(gf + 0x2c) = *(uint32_t *)(srcC + 4);
-    *(uint32_t *)(gf + 0x30) = *(uint32_t *)(srcC + 8);
-    *(uint32_t *)(gf + 0x34) = *(uint32_t *)(srcC + 12);
-
-    int32_t half = *(int32_t *)(gf + 0x34) / 2;
-    if (sel == 1) *(int32_t *)(gf + 0x34) = half;
-    else *(int32_t *)(gf + 0x2c) = half;
-
-    if (sel != 0) {
-        uint8_t *p30_1 = p32(*(uint32_t *)(self + 0x30));
-        uint8_t *obj78_1 = p32(*(uint32_t *)(self + 0x78));
-        *(uint32_t *)slot_idx = 1;
-        int32_t val1 = *(int32_t *)(p30_1 + 0x0c);
-
-        uint32_t vt78_1 = *(uint32_t *)obj78_1;
-        CALL_THIS(*(uint32_t *)p32(vt78_1), obj78_1, slot_idx);
-        uint32_t idx1 = *(uint32_t *)slot_idx;
-
-        uint8_t *list1 = self + 0x28;
-        uint32_t vt_list1 = *(uint32_t *)list1;
-        CALL_THIS(*(uint32_t *)p32(vt_list1 + 8), list1, idx1, 0xffffffffu);
-
-        uint8_t *arr50_1 = p32(*(uint32_t *)(self + 0x50));
-        *(uint32_t *)(arr50_1 + idx1 * 4) = 0;
-
-        uint32_t vt_arg1 = *(uint32_t *)param;
-        int32_t q1 = val1 / 1000;
-        int32_t r1 = val1 % 1000;
-        uint32_t t1 = (uint32_t)q1 + (uint32_t)newtime;
-        uint32_t rem1 = (uint32_t)r1 + (uint32_t)rem0;
-        uint8_t *arr88_1 = p32(*(uint32_t *)(self + 0x88));
-        uint32_t arg1 = *(uint32_t *)(arr88_1 + idx1 * 8 + 4);
-
-        CALL_THIS(*(uint32_t *)p32(vt_arg1 + 8), param, arg1,
-                  t1, rem1, gf + 0x28, 0, 0);
+    uint32_t lids = FIELD(uint32_t, &self->pictures, 0x50);    /* read before the number is written, like the ones below */
+    *slot = 2;
+    HALF_PICTURE(layout_picture(&self->pictures, lids, slot), eyes);
+    if (eyes != 0) {
+        uint32_t names = self->pictures.list.names;
+        uint32_t loader = FIELD(uint32_t, &self->pictures, 0x50);
+        *slot = 2;
+        int32_t place = FIELD(int32_t, names, 0x14);
+        uint32_t image = layout_picture(&self->pictures, loader, slot);
+        DRAW_PICTURE(dst, image, place / 1000 + x, place % 1000 + y, &frame->part);
     }
 
-    uint8_t *obj78_2 = p32(*(uint32_t *)(self + 0x78));
-    *(uint32_t *)slot_idx = 2;
-    uint32_t vt78_2 = *(uint32_t *)obj78_2;
-    CALL_THIS(*(uint32_t *)p32(vt78_2), obj78_2, slot_idx);
-    uint32_t idx2 = *(uint32_t *)slot_idx;
+    if (!self->unknown_24)
+        return;
 
-    uint8_t *list2 = self + 0x28;
-    uint32_t vt_list2 = *(uint32_t *)list2;
-    CALL_THIS(*(uint32_t *)p32(vt_list2 + 8), list2, idx2, 0xffffffffu);
+    frame->frames[1] = 1;
+    frame->frames[2] = 1;
+    frame->frames[6] = 1;
+    frame->frames[7] = 1;
+    frame->frames[0] = 0;
+    frame->frames[3] = 2;
+    frame->frames[4] = 2;
+    frame->frames[5] = 2;
+    int32_t mouth = frame->frames[self->frame & 7];
 
-    uint8_t *arr50_2 = p32(*(uint32_t *)(self + 0x50));
-    *(uint32_t *)(arr50_2 + idx2 * 4) = 0;
+    uint32_t lips = FIELD(uint32_t, &self->pictures, 0x50);
+    *slot = 3;
+    HALF_PICTURE(layout_picture(&self->pictures, lips, slot), mouth);
+    if (mouth == 0)
+        return;
 
-    uint8_t *arr88_2 = p32(*(uint32_t *)(self + 0x88));
-    uint8_t *src2 = p32(*(uint32_t *)(arr88_2 + idx2 * 8 + 4)) + 0x18;
-    *(uint32_t *)(gf + 0x28) = *(uint32_t *)(src2 + 0);
-    *(uint32_t *)(gf + 0x2c) = *(uint32_t *)(src2 + 4);
-    *(uint32_t *)(gf + 0x30) = *(uint32_t *)(src2 + 8);
-    *(uint32_t *)(gf + 0x34) = *(uint32_t *)(src2 + 12);
-
-    int32_t half2 = *(int32_t *)(gf + 0x34) / 2;
-    if (sel == 1) *(int32_t *)(gf + 0x34) = half2;
-    else *(int32_t *)(gf + 0x2c) = half2;
-
-    if (sel != 0) {
-        uint8_t *p30_2 = p32(*(uint32_t *)(self + 0x30));
-        uint8_t *obj78_2b = p32(*(uint32_t *)(self + 0x78));
-        *(uint32_t *)slot_idx = 2;
-        int32_t val2 = *(int32_t *)(p30_2 + 0x14);
-
-        uint32_t vt78_2b = *(uint32_t *)obj78_2b;
-        CALL_THIS(*(uint32_t *)p32(vt78_2b), obj78_2b, slot_idx);
-        uint32_t idx2b = *(uint32_t *)slot_idx;
-
-        uint8_t *list2b = self + 0x28;
-        uint32_t vt_list2b = *(uint32_t *)list2b;
-        CALL_THIS(*(uint32_t *)p32(vt_list2b + 8), list2b, idx2b, 0xffffffffu);
-
-        uint8_t *arr50_2b = p32(*(uint32_t *)(self + 0x50));
-        *(uint32_t *)(arr50_2b + idx2b * 4) = 0;
-
-        uint32_t vt_arg2 = *(uint32_t *)param;
-        int32_t q2 = val2 / 1000;
-        int32_t r2 = val2 % 1000;
-        uint32_t t2 = (uint32_t)q2 + (uint32_t)newtime;
-        uint32_t rem2 = (uint32_t)r2 + (uint32_t)rem0;
-        uint8_t *arr88_2b = p32(*(uint32_t *)(self + 0x88));
-        uint32_t arg2 = *(uint32_t *)(arr88_2b + idx2b * 8 + 4);
-
-        CALL_THIS(*(uint32_t *)p32(vt_arg2 + 8), param, arg2,
-                  t2, rem2, gf + 0x28, 0, 0);
-    }
-
-    if (*(uint32_t *)(self + 0x24) == 0) return;
-
-    *(uint32_t *)(gf + 0x3c) = 1;
-    *(uint32_t *)(gf + 0x40) = 1;
-    *(uint32_t *)(gf + 0x50) = 1;
-    *(uint32_t *)(gf + 0x54) = 1;
-    *(uint32_t *)(gf + 0x38) = 0;
-    *(uint32_t *)(gf + 0x44) = 2;
-    *(uint32_t *)(gf + 0x48) = 2;
-    *(uint32_t *)(gf + 0x4c) = 2;
-
-    uint32_t sel3_index = *(uint32_t *)(self + 0x1c) & 7u;
-    int32_t sel3 = *(int32_t *)(gf + 0x38 + sel3_index * 4);
-
-    uint8_t *obj78_3 = p32(*(uint32_t *)(self + 0x78));
-    *(uint32_t *)slot_idx = 3;
-    uint32_t vt78_3 = *(uint32_t *)obj78_3;
-    CALL_THIS(*(uint32_t *)p32(vt78_3), obj78_3, slot_idx);
-    uint32_t idx3 = *(uint32_t *)slot_idx;
-
-    uint8_t *list3 = self + 0x28;
-    uint32_t vt_list3 = *(uint32_t *)list3;
-    CALL_THIS(*(uint32_t *)p32(vt_list3 + 8), list3, idx3, 0xffffffffu);
-
-    uint8_t *arr50_3 = p32(*(uint32_t *)(self + 0x50));
-    *(uint32_t *)(arr50_3 + idx3 * 4) = 0;
-
-    uint8_t *arr88_3 = p32(*(uint32_t *)(self + 0x88));
-    uint8_t *src3 = p32(*(uint32_t *)(arr88_3 + idx3 * 8 + 4)) + 0x18;
-    *(uint32_t *)(gf + 0x28) = *(uint32_t *)(src3 + 0);
-    *(uint32_t *)(gf + 0x2c) = *(uint32_t *)(src3 + 4);
-    *(uint32_t *)(gf + 0x30) = *(uint32_t *)(src3 + 8);
-    *(uint32_t *)(gf + 0x34) = *(uint32_t *)(src3 + 12);
-
-    int32_t half3 = *(int32_t *)(gf + 0x34) / 2;
-    if (sel3 == 1) *(int32_t *)(gf + 0x34) = half3;
-    else *(int32_t *)(gf + 0x2c) = half3;
-
-    if (sel3 == 0) return;
-
-    uint8_t *p30_3 = p32(*(uint32_t *)(self + 0x30));
-    *(uint32_t *)slot_idx = 3;
-    int32_t val3 = *(int32_t *)(p30_3 + 0x1c);
-
-    uint8_t *obj78_3b = p32(*(uint32_t *)(self + 0x78));
-    uint32_t vt78_3b = *(uint32_t *)obj78_3b;
-    CALL_THIS(*(uint32_t *)p32(vt78_3b), obj78_3b, slot_idx);
-    uint32_t idx3b = *(uint32_t *)slot_idx;
-
-    uint8_t *list3b = self + 0x28;
-    uint32_t vt_list3b = *(uint32_t *)list3b;
-    CALL_THIS(*(uint32_t *)p32(vt_list3b + 8), list3b, idx3b, 0xffffffffu);
-
-    uint8_t *arr50_3b = p32(*(uint32_t *)(self + 0x50));
-    *(uint32_t *)(arr50_3b + idx3b * 4) = 0;
-
-    uint32_t vt_arg3 = *(uint32_t *)param;
-    int32_t q3 = val3 / 1000;
-    int32_t r3 = val3 % 1000;
-    uint32_t t3 = (uint32_t)q3 + (uint32_t)newtime;
-    uint32_t rem3 = (uint32_t)r3 + (uint32_t)rem0;
-    uint8_t *arr88_3b = p32(*(uint32_t *)(self + 0x88));
-    uint32_t arg3 = *(uint32_t *)(arr88_3b + idx3b * 8 + 4);
-
-    CALL_THIS(*(uint32_t *)p32(vt_arg3 + 8), param, arg3,
-              t3, rem3, gf + 0x28, 0, 0);
+    uint32_t names = self->pictures.list.names;
+    *slot = 3;
+    int32_t place = FIELD(int32_t, names, 0x1c);
+    uint32_t loader = FIELD(uint32_t, &self->pictures, 0x50);
+    uint32_t image = layout_picture(&self->pictures, loader, slot);
+    DRAW_PICTURE(dst, image, place / 1000 + x, place % 1000 + y, &frame->part);
 }

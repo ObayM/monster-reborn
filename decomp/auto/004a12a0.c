@@ -52,8 +52,8 @@ GAME_FN(0x4a12a0, THISCALL, uint32_t, Canvas_DrawAlphaMix,
     uint32_t dst_base = dst_pitch * self->dst_top + self->dst_left * 4 + (uint32_t)self->pixels;
     uint32_t src_base = self->src_top * src_pitch + src_pixels + self->src_left * 4;
 
-    uint32_t *dst_weights = (uint32_t *)(uintptr_t)0x5f5d34;
-    uint32_t *src_weights = (uint32_t *)(uintptr_t)0x5f5934;
+    uint32_t *dst_weights = (uint32_t *)(uintptr_t)ADDR(Canvas_AlphaMixTable3);
+    uint32_t *src_weights = (uint32_t *)(uintptr_t)ADDR(Canvas_AlphaMixTable2);
     uint32_t *mix_weights = (uint32_t *)(uintptr_t)0x5f5534;
 
     uint32_t inv_red = 0xff - (mix_color >> 16);

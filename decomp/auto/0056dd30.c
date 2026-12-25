@@ -184,13 +184,13 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             break;
         }
         case KIND_BLASTER_DRAGON_RULER_OF_INFERNOS: {
-            uint8_t phase = GAME_VAR(uint8_t, ADDR(Duel_Phase));
+            uint8_t phase = Duel_Phase;
             if (player != (uint32_t)(phase & 1)) break;
             if ((phase & 0xe) == 6) atk_bonus = 300;
             break;
         }
         case KIND_REDOX_DRAGON_RULER_OF_BOULDERS: {
-            uint8_t phase = GAME_VAR(uint8_t, ADDR(Duel_Phase));
+            uint8_t phase = Duel_Phase;
             if (player == (uint32_t)(phase & 1)) break;
             if ((phase & 0xe) == 6) atk_bonus = 300;
             break;
@@ -224,7 +224,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
     }
 
     {
-        uint8_t phase = GAME_VAR(uint8_t, ADDR(Duel_Phase));
+        uint8_t phase = Duel_Phase;
         if (player == (uint32_t)(phase & 1) && (phase & 0xe) == 6) {
             int32_t count = (int32_t)CALL(Field_CountActive, 1 - player,
                 KIND_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING);
@@ -251,7 +251,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 (GAME_VAR(uint8_t, ADDR(FieldPlace_Flags) + grave_offset) & 2) != 0) {
                 uint32_t field_kind = CALL(Card_Kind, field_id);
                 uint32_t terrain = CALL(Terrain_FromKind, field_kind);
-                if ((uint16_t)(GAME_VAR(uint8_t, ADDR(Duel_Terrain)) & 0xf) == (uint16_t)terrain) {
+                if ((uint16_t)(Duel_Terrain & 0xf) == (uint16_t)terrain) {
                     uint32_t field_kind = CALL(Card_Kind, field_id) & 0xffff;
                     uint32_t flags2 = out->flags;
                     if (field_kind > KIND_CHORUS_OF_SANCTUARY) {

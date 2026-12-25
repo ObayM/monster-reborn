@@ -30,10 +30,10 @@ GAME_FN(0x5c4a82, CDECLCALL, uint32_t, Locale_ResolveName,
             if (CALL(Locale_ParseNameRecord, record, name) != 0) {
                 return 0;
             }
-            if (CALL(Locale_GetQualified, record, &GAME_VAR(uint16_t, 0xa53910), record) == 0) {
+            if (CALL(Locale_GetQualified, record, &GAME_VAR(uint16_t, ADDR(Locale_QualifiedName)), record) == 0) {
                 return 0;
             }
-            GAME_VAR(uint32_t, 0xa53918) = GAME_VAR(uint16_t, 0xa53914);
+            Locale_CurrentCodePage = Locale_LocaleId;
             CALL(Locale_CombineNameRecord, 0x5f0cec, record);
             if (name[0] == '\0') {
                 CALL(Crt_StrCopy, 0x5f0c68, 0x5f0cec);
@@ -44,11 +44,11 @@ GAME_FN(0x5c4a82, CDECLCALL, uint32_t, Locale_ResolveName,
     }
 
     if (outCategory != NULL) {
-        CALL(Memory_MoveBlock, outCategory, &GAME_VAR(uint16_t, 0xa53910), 6);
+        CALL(Memory_MoveBlock, outCategory, &GAME_VAR(uint16_t, ADDR(Locale_QualifiedName)), 6);
     }
     if (outCodePage != NULL) {
-        CALL(Memory_MoveBlock, outCodePage, &GAME_VAR(uint32_t, 0xa53918), 4);
+        CALL(Memory_MoveBlock, outCodePage, &Locale_CurrentCodePage, 4);
     }
     CALL(Crt_StrCopy, outName, 0x5f0cec);
-    return 0x5f0cec;
+    return ADDR(Locale_RecordName);
 }

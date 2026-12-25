@@ -1,59 +1,48 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
+#include "../pictures.h"
 
-/* Tears down the break effect: the card art, the effect's name, every loaded picture, then the base objects */
+static void Name_Free(String *name)
+{
+    char *text = name->text;
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 1);
+        else
+            text[-1] = (uint8_t)(users - 1);
+    }
+    String_Reset(name);
+}
+
+/* deletes the pictures and gives back the vector's memory */
+static void Images_Destroy(Vector *images)
+{
+    OwnedPtr *first = (OwnedPtr *)images->first;
+    OwnedPtr *last = (OwnedPtr *)images->last;
+    for (OwnedPtr *picture = first; picture != last; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    images->last = (uint8_t *)first;
+    /* the deletes may have changed the vector, so it's read again */
+    for (OwnedPtr *picture = (OwnedPtr *)images->first; picture != first; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+}
+
+static void Layout_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    Images_Destroy(&layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
+
+/* lets go of the card art, then of the effect's pictures */
 GAME_FN(0x450e80, THISCALL, uint32_t, BreakEffect_Destruct, (uint8_t *self)) {
-    uint32_t first;
-    uint32_t last;
-    uint32_t slot;
-    uint32_t name;
-    uint8_t *users;
-    uint8_t uses;
-    uint32_t pictures;
-
     CALL(CardArt_Destruct, self + 0xac);
-
-    name = FIELD(uint32_t, self, 0xa0);
-    if (name != 0) {
-        users = (uint8_t *)(name - 1);
-        uses = *users;
-        if (uses == 0 || uses == 0xff) {
-            CALL(Mem_Free, users);
-        } else {
-            *users = (uint8_t)(uses - 1);
-        }
-    }
-
-    FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0xa4) = 0;
-    FIELD(uint32_t, self, 0xa8) = 0;
-
-    FIELD(uint32_t, self, 0x20) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x20, 0x7fffffff);
-
-    first = FIELD(uint32_t, self, 0x80);
-    last = FIELD(uint32_t, self, 0x84);
-
-    slot = first;
-    while (slot != last) {
-        CALL(OwnedPtr_Delete, (uint8_t *)slot, 0);
-        slot += 8;
-    }
-
-    FIELD(uint32_t, self, 0x84) = first;
-
-    slot = FIELD(uint32_t, self, 0x80);
-    while (slot != first) {
-        CALL(OwnedPtr_Delete, (uint8_t *)slot, 0);
-        slot += 8;
-    }
-
-    pictures = FIELD(uint32_t, self, 0x80);
-    CALL(Mem_Free, (uint8_t *)pictures);
-
-    FIELD(uint32_t, self, 0x80) = 0;
-    FIELD(uint32_t, self, 0x84) = 0;
-    FIELD(uint32_t, self, 0x88) = 0;
-
-    CALL(AssetList_Destruct, self + 0x20);
+    Layout_Destruct((Layout *)(self + 0x20));
     return CALL(ScreenObject_Destruct, self);
 }

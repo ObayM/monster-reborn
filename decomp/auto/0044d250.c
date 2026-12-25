@@ -1,61 +1,51 @@
-#include "../decomp.h"
+#include "../types/phase_buttons.h"
 
-static void Release_Ref(uint32_t p) {
-    if (p != 0) {
-        uint8_t *b = (uint8_t *)(p - 1);
-        uint8_t c = *b;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, b);
-        } else {
-            *b = (uint8_t)(c - 1);
-        }
+static void Name_Free(String *name)
+{
+    char *text = name->text;
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 1);
+        else
+            text[-1] = (uint8_t)(users - 1);
     }
+    String_Reset(name);
 }
 
-/* Destroys the two embedded sub-objects, releasing ref-counted buffers and clearing their vectors. */
-GAME_FN(0x44d250, THISCALL, uint32_t, DuelPhase_DestructParts, (uint8_t *self)) {
-    uint8_t *base1 = self + 0xb8;
-    uint8_t *base2 = self + 0x20;
-    uint8_t *vec;
-    uint32_t first, last, ptr;
+static void ButtonPictures_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    CALL(OwnVec_Erase, &layout->list.images, layout->list.images.first, layout->list.images.last);
+    CALL(OwnVec_Clear, &layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
 
-    Release_Ref(FIELD(uint32_t, self, 0x138));
-    FIELD(uint32_t, base1, 0x80) = 0;
-    FIELD(uint32_t, base1, 0x84) = 0;
-    FIELD(uint32_t, base1, 0x88) = 0;
-    FIELD(uint32_t, base1, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint32_t)base1, 0x7fffffff);
+static void Images_Destroy(Vector *images)
+{
+    CALL(OwnVec_Erase, images, images->first, images->last);
+    CALL(OwnVec_DestroyRange, images->first, images->last);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+}
 
-    first = FIELD(uint32_t, base1, 0x60);
-    last = FIELD(uint32_t, base1, 0x64);
-    vec = base1 + 0x5c;
-    CALL(OwnVec_Erase, (uint32_t)vec, first, last);
-    CALL(OwnVec_Clear, (uint32_t)vec);
-    CALL(AssetList_Destruct, (uint32_t)base1);
+static void NamePictures_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    Images_Destroy(&layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
 
-    Release_Ref(FIELD(uint32_t, self, 0xa0));
-    FIELD(uint32_t, base2, 0x80) = 0;
-    FIELD(uint32_t, base2, 0x84) = 0;
-    FIELD(uint32_t, base2, 0x88) = 0;
-    FIELD(uint32_t, base2, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint32_t)base2, 0x7fffffff);
-
-    vec = base2 + 0x5c;
-    first = FIELD(uint32_t, base2, 0x60);
-    last = FIELD(uint32_t, base2, 0x64);
-    CALL(OwnVec_Erase, (uint32_t)vec, first, last);
-
-    first = FIELD(uint32_t, vec, 0x04);
-    last = FIELD(uint32_t, vec, 0x08);
-    CALL(OwnVec_DestroyRange, first, last);
-
-    ptr = FIELD(uint32_t, vec, 0x04);
-    CALL(Mem_Free, ptr);
-    FIELD(uint32_t, vec, 0x04) = 0;
-    FIELD(uint32_t, vec, 0x08) = 0;
-    FIELD(uint32_t, vec, 0x0c) = 0;
-
-    CALL(AssetList_Destruct, (uint32_t)base2);
-    CALL(ScreenObject_Destruct, (uint32_t)(self + 0x10));
-    return CALL(ScreenObject_Destruct, (uint32_t)self);
+/* the phase buttons and the phase name banner inside them */
+GAME_FN(0x44d250, THISCALL, uint32_t, DuelPhase_DestructParts, (PhaseButtons *self)) {
+    ButtonPictures_Destruct(&self->pictures);
+    NamePictures_Destruct(&self->name.pictures);
+    CALL(ScreenObject_Destruct, &self->name);
+    return CALL(ScreenObject_Destruct, self);
 }

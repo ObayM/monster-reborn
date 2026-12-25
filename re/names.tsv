@@ -450,7 +450,7 @@ fn	004181d0	BustUpScreen_Draw
 fn	004182a0	CardView_StaticInit		
 fn	004182d0	CardView_EnableHoverGlow		
 fn	004182e0	CardView_Construct		
-fn	00418560	CardArt_ConstructBase	The first user loads the two lists of card pictures.	
+fn	00418560	CardArt_ConstructBase	The first user loads the two lists of card pictures and notes how big their first pictures are.	
 fn	004187f0	CardArt_DestructBase		
 fn	00418840	CardArt_DeleteBase		
 fn	004188b0	CardView_IsMoving		
@@ -1053,7 +1053,7 @@ fn	004523a0	FusionEffect_Delete
 fn	004523c0	FusionEffect_Destruct		
 fn	004524e0	FusionEffect_Update		
 fn	004524f0	FusionEffect_Draw		
-fn	00452f20	DisableEffect_Construct	A card in a chain being negated.	
+fn	00452f20	DisableEffect_Construct	Builds the chain-disable display: a Layout whose pictures come from "Mege/y/duel/chain/disable.txt".	
 fn	00453060	DisableEffect_Delete		
 fn	00453080	DisableEffect_Destruct		
 fn	004531a0	DisableEffect_Update		
@@ -1194,7 +1194,7 @@ fn	0045c110	Hand_DestroyPositions
 fn	0045c140	Place_GetScreenPos		
 fn	0045c280	Place_GetZonePos		
 fn	0045c3b0	Place_GetFirstCardPos		
-fn	0045c3f0	Place_FromScreenPoint	Which place is under a screen point, -1 if none.	
+fn	0045c3f0	Place_FromScreenPoint	Which table spot lies under a screen point, as TABLE_SPOT(player, place), 0xffffffff if it misses the table.	
 fn	0045c590	Hand_GetCardPos		
 fn	0045c600	Hand_SetCardCount		
 fn	0045c640	Hand_AddCardPos		
@@ -1991,7 +1991,7 @@ fn	00491ea0	DShowReader_GetPositionMs
 fn	00491f10	DShowReader_Seek		
 fn	00491f60	AudioReader_GetWaveFormat		
 fn	00491f70	DShowReader_GetSizeThunk		
-fn	00491f80	DShowReader_GetSize	The whole length in bytes.	
+fn	00491f80	DShowReader_GetSize	The whole length in bytes. This runs on the trailing virtual base, 0x3c into the DShowReader.	
 fn	00492010	DShowReader_SecondsToBytes		
 fn	00492040	DShowReader_BytesToMs		
 fn	00492080	PcmReader_Create		
@@ -2768,7 +2768,7 @@ fn	00546330	PictureFactory_StaticDestruct
 fn	00546350	Picture_Load	Tries bitmap, OLE and plug-in in turn; nonzero if none took the file.	
 fn	00546390	Picture_LoadBmp		
 fn	005463e0	Picture_LoadOle		
-fn	00546460	Picture_LoadPlugin	Loads the Susie plug-in in spi/if named after the file type.	
+fn	00546460	Picture_LoadPlugin	Loads the Susie plug-in in spi/if named after the file type. 1 if it can't read the file	
 fn	00546720	Picture_GetSize		
 fn	00546820	Picture_Release		
 fn	00546870	Picture_FreeBitmap		
@@ -2834,7 +2834,7 @@ fn	00548100	PadListRef_StaticInit
 fn	00548110	PadListRef_ConstructGlobal		
 fn	00548120	PadListRef_AtExit		
 fn	00548130	PadListRef_StaticDestruct		
-fn	00548160	PadList_AddDevice	DirectInput enumeration callback, keeps the device GUID.	
+fn	00548160	PadList_AddDevice	DirectInput enumeration callback: keeps the device GUID.	
 fn	005481c0	PadList_Construct		
 fn	005482f0	PadList_Delete		
 fn	00548310	PadList_Destruct		
@@ -3291,7 +3291,7 @@ fn	00563cc0	Text_MeasureNext	Reads the next letter or picture and gives its size
 fn	00563f70	Text_SkipTo	Reads tags and letters up to this position, 1 if the text has an error.	
 fn	005641f0	TextParser_NextToken		
 fn	00564680	Text_AtEnd		
-fn	00564690	Text_ApplyStyle	Gives a letter's string the font, size, weight and color of the text at this point.	
+fn	00564690	Text_ApplyStyle	Gives a letter's string the font, size, weight and color of the text at this point, then sets mode 4.	
 fn	00564800	Vector_CopyDwords		
 fn	00564830	Text_StaticInit		
 fn	00564860	TextSprite_Init		
@@ -3470,7 +3470,7 @@ fn	0056b440	Card_IsProhibited	named by Prohibition
 fn	0056b5a0	Monster_CanChangePosition		
 fn	0056b730	Monster_CanAttack		
 fn	0056b7d0	Monster_MayAttack	nothing on the field holds it back	
-fn	0056bce0	Race_IsForbidden	by The Regulation of Tribe	
+fn	0056bce0	Race_IsForbidden		
 fn	0056bd80	Monster_CanFight	whether the first one may attack the second one	
 fn	0056bf20	Monster_CanHitPlayer		
 fn	0056bfd0	Monster_AttacksDirectly		
@@ -3523,7 +3523,7 @@ fn	0056f5c0	Monster_IsBoostedBy
 fn	0056f690	Monster_Attack		
 fn	0056f6b0	Monster_Defense		
 fn	0056f6d0	Monster_Race		
-fn	0056f6f0	Monster_RaceWithout	its race if the card put down as number param_3 weren't there	
+fn	0056f6f0	Monster_RaceWithout	its race if the card put down as number without_stamp weren't there	
 fn	0056f9e0	Monster_Attribute		
 fn	0056fb40	Place_AttachedTo	the place this card is equipped to or works on, 0xffff if none	
 fn	0056fbc0	Place_KindOfOwnLink		
@@ -3611,7 +3611,7 @@ fn	00574020	Command_SetDuelFlag
 fn	005740e0	Command_ReadyCards		
 fn	00574230	Command_ClearTurnFlags		
 fn	005743f0	Monster_SettleController	gives the monster to the player who should have it, or destroys it when there's no room	
-fn	00574480	Monster_SettleEquips	destroys the equips that don't fit any more	
+fn	00574480	Monster_SettleEquips	A face down monster loses everything attached. Otherwise destroys the equips that don't fit any more	
 fn	005747e0	Event_AddLink		
 fn	00574810	Place_AddLinkFrom	unless the monster there ignores this spell	
 fn	00574890	Place_DropLink		
@@ -3654,7 +3654,7 @@ fn	00576360	Place_MarkLeaving	also marks what goes together with it, like the le
 fn	00576940	Field_DestroyBy		
 fn	00576960	Field_SendCards	moves the cards in the places of the mask to the hand, the deck, the graveyard or out of play, returns which ones went	
 fn	00576b30	Place_SendCard		
-fn	00576f40	Card_QueueLeftField	Witch of the Black Forest, Black Pendant and the others that do something then	
+fn	00576f40	Card_QueueLeftField	Witch of the Black Forest, Black Pendant and the others that do something when they leave the field	
 fn	00577280	Place_DestroyDependents	what was tied to a card that leaves: its equips, Toon monsters, Destiny Board	
 fn	005777f0	Field_Destroy	the cards in the places of the mask (16 bits per player), destroyed by this player's card	
 fn	00577840	Place_Destroy		
@@ -4141,7 +4141,7 @@ fn	0058fa90	Run_ChosenOne
 fn	0058ff70	Run_MaskOfDispel		
 fn	00590010	Run_CardOfSafeReturn		
 fn	00590080	Run_MonsterReincarnation		
-fn	005901a0	Run_TakeBackFromGrave	Lady Panther, Crimson Sentry, Emperor Sem and The Forgiving Maiden	
+fn	005901a0	Run_TakeBackFromGrave		
 fn	00590410	Run_VanitysFiend		
 fn	005904b0	Run_SummonerOfIllusions		
 fn	00590640	Run_Bazoo		
@@ -4304,7 +4304,7 @@ fn	005a1f30	BattleStep_Declare
 fn	005a22c0	BattleStep_FlipTarget		
 fn	005a2740	BattleStep_Calculate		
 fn	005a2990	BattleStep_Damage	takes the life points, asks about Kuriboh in the hand first	
-fn	005a2d60	BattleStep_FlipEffects	what the two fighters do right after the damage	
+fn	005a2d60	BattleStep_FlipEffects	the battle effects that trigger once the damage is worked out: first the attacker's card, then the defender's	
 fn	005a31a0	BattleStep_Destroy	the beaten ones go to the graveyard	
 fn	005a3a10	BattleStep_Next		
 fn	005a3af0	BattleStep_End	closes the battle phase	
@@ -4376,7 +4376,7 @@ fn	005a9b50	Ask_OpponentsHandCard
 fn	005a9d20	Ask_HandCard	The Forceful Sentry, Dust Tornado and Major Riot	
 fn	005a9f50	Ask_ViewOpponentsDeck		
 fn	005aa020	Ask_PickFromList	Painful Choice and Chosen One	
-fn	005aa180	Place_MatchesMask	1 hand, 2 face-down spells and traps, 4 face-up spells, 8 face-up traps, 0x10 face-down, 0x20 face-up monsters, 0x40 attack, 0x80 defense position, the other player's 16 bits higher	
+fn	005aa180	Place_MatchesMask		
 fn	005aa440	Pick_ClickedOn	whether the player clicked a card the mask allows	
 fn	005aa480	Pick_IsConfirmed		
 fn	005aa490	Cursor_MoveByKeys		
@@ -4395,7 +4395,7 @@ fn	005ac310	Summon_AskNegate	Solemn Judgment and Horn of Heaven
 fn	005ac870	Summon_StepNormalAsk	asks for the position first	
 fn	005ac990	Summon_StepFlip		
 fn	005acf10	Summon_StepSpecial		
-fn	005ad210	Summon_StepSpecialAsk	asks for the position first	
+fn	005ad210	Summon_StepSpecialAsk	asks for the position of a special summon: the computer picks one itself, a player gets the position dialog	
 fn	005ad350	Summon_StepItself		
 fn	005ad710	Summon_StartReceived	the other computer started it	
 fn	005ad740	Summon_FromHand		
@@ -4630,7 +4630,7 @@ fn	005bd090	Net_Send
 fn	005bd0f0	Net_CountUnanswered		
 fn	005bd210	Net_SendDeck		
 fn	005bd2a0	Net_SendSeed	Sends the other player a seed for the random numbers.	
-fn	005bd2d0	Net_Receive	takes one message from the other player	
+fn	005bd2d0	Net_Receive	takes one message from the other player and does what it asks for	
 fn	005bdab0	Net_SetLost		
 fn	005bdac0	Net_IsLost		
 fn	005bdad0	Net_IsWaiting		

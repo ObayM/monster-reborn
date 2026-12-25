@@ -1,58 +1,57 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
+#include "../types/life_display.h"
 
-/* lets go of one shared copy of a string's text, as String_Free does for its own fields */
-static void ReleaseText_44d0d0(uint32_t text)
+static void Name_Free(String *name)
 {
-    uint8_t *users;
-    uint8_t count;
-
-    if (text == 0) {
-        return;
+    char *text = name->text;
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 1);
+        else
+            text[-1] = (uint8_t)(users - 1);
     }
-    users = (uint8_t *)(text - 1);
-    count = *users;
-    if (count == 0 || count == 0xff) {
-        CALL(Mem_Free, users);
-    } else {
-        *users = (uint8_t)(count - 1);
-    }
+    String_Reset(name);
 }
 
-/* clears and reinitializes the two embedded subobjects */
-GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (uint8_t *self)) {
-    ReleaseText_44d0d0(*(uint32_t *)(self + 0x18c));
-    *(uint32_t *)(self + 0x18c) = 0;
-    *(uint32_t *)(self + 0x190) = 0;
-    *(uint32_t *)(self + 0x194) = 0;
+static void MatchPictures_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    CALL(OwnVec_Erase, &layout->list.images, layout->list.images.first, layout->list.images.last);
+    CALL(OwnVec_Clear, &layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
 
-    *(uint32_t *)(self + 0x10c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x10c, 0x7fffffff);
+static void Images_Destroy(Vector *images)
+{
+    CALL(OwnVec_Erase, images, images->first, images->last);
+    CALL(OwnVec_DestroyRange, images->first, images->last);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+}
 
-    CALL(OwnVec_Erase, self + 0x168,
-              *(uint32_t *)(self + 0x16c),
-              *(uint32_t *)(self + 0x170));
-    CALL(OwnVec_Clear, self + 0x168);
-    CALL(AssetList_Destruct, self + 0x10c);
+static void LifePictures_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    Images_Destroy(&layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
 
-    ReleaseText_44d0d0(*(uint32_t *)(self + 0x100));
-    *(uint32_t *)(self + 0x100) = 0;
-    *(uint32_t *)(self + 0x104) = 0;
-    *(uint32_t *)(self + 0x108) = 0;
+/* the two life displays and their pictures, the part of DuelField from life on */
+typedef struct LifePanel {
+    LifeDisplay life[2];
+    Layout life_pictures;
+    Layout match_pictures;
+} LifePanel;
 
-    *(uint32_t *)(self + 0x80) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x80, 0x7fffffff);
-
-    CALL(OwnVec_Erase, self + 0xdc,
-              *(uint32_t *)(self + 0xe0),
-              *(uint32_t *)(self + 0xe4));
-    CALL(OwnVec_DestroyRange,
-             *(uint32_t *)(self + 0xe0),
-             *(uint32_t *)(self + 0xe4));
-    CALL(Mem_Free, *(uint32_t *)(self + 0xe0));
-    *(uint32_t *)(self + 0xe0) = 0;
-    *(uint32_t *)(self + 0xe4) = 0;
-    *(uint32_t *)(self + 0xe8) = 0;
-
-    CALL(AssetList_Destruct, self + 0x80);
-    return CALL(Array_DestructEach, (uint32_t)self, 0x40, 2, AT_LifeDisplay_Destruct);
+GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (LifePanel *self)) {
+    MatchPictures_Destruct(&self->match_pictures);
+    LifePictures_Destruct(&self->life_pictures);
+    return CALL(Array_DestructEach, self->life, sizeof(LifeDisplay), 2, AT_LifeDisplay_Destruct);
 }

@@ -125,10 +125,10 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Duel_SetUp, (uint32_t mode, uint32_t name
                      deck_name_words[3], 0);
         CALL(String_Tidy, cpu_name_words, 1);
         if (error != 0) return error;
-        source = (uint32_t *)0xa54f42;
+        source = (uint32_t *)ADDR(Deck_Opponent);
         dest = (uint32_t *)ADDR(Deck_Main);
         for (i = 0; i < 0x38; i++) dest[i] = source[i];
-        *(uint16_t *)(ADDR(Deck_Main) + 0xe0) = *(uint16_t *)(0xa54f42 + 0xe0);
+        *(uint16_t *)(ADDR(Deck_Main) + 0xe0) = *(uint16_t *)(ADDR(Deck_Opponent) + 0xe0);
         CALL(String_Construct, deck_name_words, name_arg, &empty_alloc);
         result = CALL(DeckStore_LoadDeck, store, 1, deck_name_words[0], deck_name_words[1], deck_name_words[2],
                       deck_name_words[3], 0);

@@ -11,8 +11,8 @@ GAME_FN(0x5c85b6, CDECLCALL, uint32_t, Locale_LoadTimeStrings, (uint32_t base)) 
         {0x3a,0x70},{0x3b,0x74},{0x3c,0x78},{0x3d,0x7c},{0x3e,0x80},{0x3f,0x84},{0x40,0x88},
         {0x41,0x8c},{0x42,0x90},{0x43,0x94},{0x28,0x98}
     };
-    uint32_t first_lcid = GAME_VAR(uint16_t, 0xa53a32);
-    uint32_t second_lcid = GAME_VAR(uint16_t, 0xa53a34);
+    uint32_t first_lcid = Locale_TimeCountryA;
+    uint32_t second_lcid = Locale_TimeCountryB;
     uint32_t result = 0;
     int i;
     if (base == 0) {

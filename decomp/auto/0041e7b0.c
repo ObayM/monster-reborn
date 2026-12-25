@@ -1,37 +1,31 @@
 #include "../types/card_view.h"
+#include "../types/duel.h"
 
 /* per-side refresh of slot objects: updates hand/field slot positions and flags */
 GAME_FN(0x41e7b0, THISCALL, void, CardViews_LayOut, (CardViews *self)) {
-    uint32_t player;
     uint8_t *base = (uint8_t *)self;
-    for (player = 0; player < 2; player++, base += 0x460) {
-        uint32_t place;
+    for (uint32_t player = 0; player < 2; player++, base += 0x460) {
         uint8_t *table_cursor;
         int32_t layer;
         uint32_t hand_index, hand_offset;
 
-        for (place = 12; (int32_t)place <= 15; place++) {
-            uint8_t *slot_obj = base + 0xd4 + (place - 12) * 16;
-            CardView *view = FIELD(CardView *, slot_obj, 0);
+        for (int32_t place = PLACE_FUSION; place <= PLACE_BANISHED; place++) {
+            SharedRef *ref = (SharedRef *)(base + 0xd0 + (place - PLACE_FUSION) * 16);
+            CardView *view = (CardView *)ref->obj;
             if (view != NULL) {
                 uint32_t moving = VCALL(view, CARDVIEW_IS_MOVING) & 0xff;
                 if (moving == 0) {
                     uint16_t spot_buffer;
                     uint16_t *spot_ptr = (uint16_t *)CALL(CardView_GetSpot, view, &spot_buffer);
                     uint16_t spot = *spot_ptr;
-                    uint32_t add_flag;
+                    uint32_t add;
                     uint32_t card;
                     Pile *pile;
-                    SharedRef *slot;
-                    if (((spot & 0x3e) == 0x1a) && ((spot & 0x3fc0) != 0))
-                        add_flag = 0;
-                    else
-                        add_flag = 1;
-                    card = FIELD(uint32_t, FIELD(uint8_t *, slot_obj, 0), 0x10);
+                    add = !((spot & 0x3e) == 0x1a && (spot & 0x3fc0) != 0);
+                    card = ((CardView *)ref->obj)->card;
                     pile = (Pile *)CALL(CardViews_GetPile, player, place);
-                    VCALL(pile, PILE_ADD_CARD, card, add_flag);
-                    slot = (SharedRef *)(slot_obj - 4);
-                    VCALL(slot, 0x04);
+                    VCALL(pile, PILE_ADD_CARD, card, add);
+                    VCALL(ref, 0x04);
                 }
             }
         }

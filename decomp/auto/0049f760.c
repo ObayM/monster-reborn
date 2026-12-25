@@ -44,7 +44,7 @@ GAME_FN(0x49f760, THISCALL, uint32_t, Canvas_DrawQuad,
     int dy1 = y1 - y0, dy2 = y2 - y1, dy3 = c[3].y - y2;
 
     /* the two corners next to the top one, and the one across */
-    int a = GAME_VAR(int, 0x5dc1bc + first * 12), b = GAME_VAR(int, 0x5dc1c0 + first * 12), d = GAME_VAR(int, 0x5dc1c4 + first * 12);
+    int a = GAME_VAR(int, ADDR(Canvas_QuadCornerA) + first * 12), b = GAME_VAR(int, ADDR(Canvas_QuadCornerB) + first * 12), d = GAME_VAR(int, ADDR(Canvas_QuadCornerD) + first * 12);
     int turn = (at[a * 2 + 1] - at[first * 2 + 1]) * (at[b * 2] - at[first * 2])
              - (at[b * 2 + 1] - at[first * 2 + 1]) * (at[a * 2] - at[first * 2]);
     int l = turn < 0 ? b : a, r = turn < 0 ? a : b;

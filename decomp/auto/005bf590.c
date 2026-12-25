@@ -50,7 +50,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
         }
         int32_t c = (int32_t)(int8_t)*next_char;
         if (c >= 0x30 && c <= 0x39) {
-            char *replacement = GAME_VAR(char *, 0x5dd9ac + c * 4);
+            char *replacement = GAME_VAR(char *, ADDR(Dialog_DigitStrings) + c * 4);
             CALL(String_Replace, &formatted, pos, 2, replacement, text_length((uintptr_t)replacement));
         }
         pos = pos - (pos != 0);

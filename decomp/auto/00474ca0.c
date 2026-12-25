@@ -61,7 +61,7 @@ GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32
         object_address = self + 0x1e8;
         do {
             mouse = CALL(Panel_GetMouse, self);
-            button_name = *(uint32_t *)(0x5ebfe8 +
+            button_name = *(uint32_t *)(ADDR(WarningWindow_TextPointers) +
                           ((uint32_t)*(int32_t *)(self + 0xbc) + (uint32_t)i) * 4);
             CALL(Button_Load, object_address, button_name, ADDR(InputRef_Vtable), mouse, 0, 0);
 
@@ -104,7 +104,7 @@ GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32
               *(uint32_t *)(self + 0xa4) + 0x29);
 
     suffix_length = 0;
-    while (*(uint8_t *)(0x5ebe8c + suffix_length) != 0) {
+    while (*(uint8_t *)(ADDR(WarningWindow_HrTag) + suffix_length) != 0) {
         suffix_length++;
     }
     CALL(String_AppendN, (uint32_t)text_words, STR(0x5ebe8c, "<HR>"), suffix_length);

@@ -7,8 +7,8 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uin
     uint16_t wide[4];
     uint32_t codePage;
     uint32_t *entry = Locale_Categories + idx * 3;
-    uint32_t *wideWord = &GAME_VAR(uint32_t, 0xa539d4 + idx * 4);
-    uint8_t *wideSlot = &GAME_VAR(uint8_t, 0xa53a14 + idx * 6);
+    uint32_t *wideWord = &GAME_VAR(uint32_t, ADDR(Locale_CategoryFlags) + idx * 4);
+    uint8_t *wideSlot = &GAME_VAR(uint8_t, ADDR(Locale_CategoryInfo) + idx * 6);
 
     if (CALL(Locale_ResolveName, text, name, wide, &codePage, idx) == 0)
         return 0;
@@ -25,7 +25,7 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uin
     if (idx == 2)
         Locale_CodePage = codePage;
     if (idx == 1)
-        GAME_VAR(uint32_t, 0xa539f0) = codePage;
+        Locale_CollateId = codePage;
 
     if (CALL_CDECL(entry[1]) != 0) {
         *entry = oldName;

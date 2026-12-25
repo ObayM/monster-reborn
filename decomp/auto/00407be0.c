@@ -5,8 +5,8 @@
 GAME_FN(0x407be0, CDECLCALL, void, Command_ReactToCardResult, (void)) {
     if (STEP == 0) {
         uint32_t current_event = Event_Current;
-        uint32_t arg1 = GAME_VAR(uint16_t, ADDR(Event_Arg1));
-        uint32_t arg3 = GAME_VAR(uint16_t, ADDR(Event_Arg3));
+        uint32_t arg1 = Event_Arg1;
+        uint32_t arg3 = Event_Arg3;
         CALL(Reaction_OnCardResult, (uint16_t)current_event >> 15, arg1, arg3);
         uint32_t state = Command_State;
         state ^= ((state + 1) ^ state) & 0x7f;

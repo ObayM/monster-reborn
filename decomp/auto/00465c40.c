@@ -17,15 +17,8 @@ static uint32_t SortValue(uint32_t field, CardEntry *entry)
     }
 }
 
-/* how many entries a row has */
-static int32_t RowSize(const Vector *row)
-{
-    if (!row->first)
-        return 0;
-    return (int32_t)(row->last - row->first) >> 4;
-}
-
-/* Finds an entry by sort field; the last argument first selects the row vector, then receives the comparator. */
+/* Finds an entry by sort field. which picks what row counts in (0 shown, 1 all, else row is the vector itself),
+ * then receives the comparator */
 GAME_FN(0x465c40, THISCALL, int32_t, DeckTable_FindEntry,
         (DeckTable *self, uint32_t row, uint32_t sort_order, uint32_t wanted, uint32_t which))
 {
@@ -53,7 +46,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, DeckTable_FindEntry,
         else count = (int32_t)(FIELD(uint32_t, list, 8) - first) >> 4;
     }
 
-    allocation = (uint32_t)CALL(Mem_Alloc, count * sizeof(CardEntry));
+    allocation = CALL(Mem_Alloc, count * sizeof(CardEntry));
     if (allocation == 0) {
         array_ptr = 0;
     } else {
@@ -62,14 +55,14 @@ GAME_FN(0x465c40, THISCALL, int32_t, DeckTable_FindEntry,
             uint32_t remaining = (uint32_t)last + 1u;
             uint32_t slot = allocation;
             do {
-                CALL(CardEntry_Construct, (void *)slot);
-                slot += 0xc;
+                CALL(CardEntry_Construct, slot);
+                slot += sizeof(CardEntry);
             } while (--remaining != 0);
         }
         array_ptr = allocation;
     }
 
-    array_ptr = (uint32_t)CALL(AutoArray_Construct, &temp, array_ptr);
+    array_ptr = CALL(AutoArray_Construct, &temp, array_ptr);
     CALL(OwnedArray_MoveFrom, &entries, array_ptr);
 
     temp.vtbl = ADDR(AutoArray_Vtable);
@@ -84,12 +77,12 @@ GAME_FN(0x465c40, THISCALL, int32_t, DeckTable_FindEntry,
             if (first == 0) count = 0;
             else count = (int32_t)(FIELD(uint32_t, list, 8) - first) >> 4;
             if (i >= count) break;
-            CardEntry *source = *(CardEntry **)(first + source_offset + 4);
+            CardEntry *source = *(CardEntry **)(first + source_offset + offsetof(SharedRef, obj));
             CardEntry *dest = (CardEntry *)((uint32_t)entries.data + dest_offset);
             i++;
-            source_offset += 0x10;
+            source_offset += sizeof(SharedRef);
             dest->card = source->card;
-            dest_offset += 0xc;
+            dest_offset += sizeof(CardEntry);
             dest->count = source->count;
             dest->first = source->first;
         }
@@ -118,7 +111,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, DeckTable_FindEntry,
             if (first2 == 0) count = 0;
             else count = (int32_t)(FIELD(uint32_t, list, 8) - first2) >> 4;
             if (pos >= count) break;
-            if ((uint32_t)CALL_CDECL(which,
+            if (CALL_CDECL(which,
                     (uint32_t)entries.data + run_start * sizeof(CardEntry),
                     (uint32_t)entries.data + pos * sizeof(CardEntry)) != 0)
                 break;

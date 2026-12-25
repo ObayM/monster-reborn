@@ -71,7 +71,7 @@ GAME_FN(0x47a790, THISCALL, void, Keyboard_TypeKey, (uint8_t *self))
         out[1] = out[0];
     } else if (FIELD(uint32_t, self, 0x118) && alone) {
         out[1] = out[0];
-        out[0] = GAME_VAR(uint16_t, 0x5db9b8 + CALL_THIS(AT_Bit_CountTrailingZeros, self, FIELD(uint32_t, self, 0x118)) * 4);
+        out[0] = GAME_VAR(uint16_t, ADDR(Keyboard_WaitKeyCodes) + CALL_THIS(AT_Bit_CountTrailingZeros, self, FIELD(uint32_t, self, 0x118)) * 4);
     } else {
         out[1] = 0;
     }

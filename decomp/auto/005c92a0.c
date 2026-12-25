@@ -5,11 +5,11 @@ GAME_FN(0x5c92a0, CDECLCALL, uint32_t, Locale_GetQualified, (char *id, uint16_t 
     uint32_t codePage;
     char *country;
 
-    if (GAME_VAR(uint32_t, 0xa53a58) == 0) {
+    if (Locale_GetInfoProc == 0) {
         if (CALL(System_IsWinNT) != 0) {
-            GAME_VAR(uint32_t, 0xa53a58) = IMPORT(GetLocaleInfoA);
+            Locale_GetInfoProc = IMPORT(GetLocaleInfoA);
         } else {
-            GAME_VAR(uint32_t, 0xa53a58) = AT_Locale_GetTableString;
+            Locale_GetInfoProc = AT_Locale_GetTableString;
         }
     }
     if (id != NULL) {
@@ -49,17 +49,17 @@ done:
         return 0;
     if (WIN32(IsValidCodePage, codePage & 0xffff) == 0)
         return 0;
-    if (WIN32(IsValidLocale, GAME_VAR(uint32_t, 0xa53a38), 1) == 0)
+    if (WIN32(IsValidLocale, Locale_PrimaryMatchId, 1) == 0)
         return 0;
     if (outId != NULL) {
-        outId[0] = GAME_VAR(uint16_t, 0xa53a38);
-        outId[1] = GAME_VAR(uint16_t, 0xa53a54);
+        outId[0] = GAME_VAR(uint16_t, ADDR(Locale_PrimaryMatchId));
+        outId[1] = GAME_VAR(uint16_t, ADDR(Locale_MatchedLocaleId));
         outId[2] = (uint16_t)codePage;
     }
     if (outName != NULL) {
-        if (CALL_STD(GAME_VAR(uint32_t, 0xa53a58), GAME_VAR(uint32_t, 0xa53a38), 0x1001, outName, 0x40) == 0)
+        if (CALL_STD(Locale_GetInfoProc, Locale_PrimaryMatchId, 0x1001, outName, 0x40) == 0)
             return 0;
-        if (CALL_STD(GAME_VAR(uint32_t, 0xa53a58), GAME_VAR(uint32_t, 0xa53a54), 0x1002, outName + 0x40, 0x40) == 0)
+        if (CALL_STD(Locale_GetInfoProc, Locale_MatchedLocaleId, 0x1002, outName + 0x40, 0x40) == 0)
             return 0;
         CALL(Crt_IntToString, codePage, outName + 0x80, 10);
     }

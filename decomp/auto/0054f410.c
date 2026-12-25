@@ -1,135 +1,91 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* reads one entry of an object's vtable */
-static uint32_t GetVtblEntry_54f410(uint32_t obj, uint32_t slot) {
-    uint32_t vtbl = FIELD(uint32_t, (void *)obj, 0);
-    return FIELD(uint32_t, (void *)vtbl, slot);
+/* the part of the original's frame this uses */
+typedef struct SpeckFrame {
+    int32_t y;
+    int32_t width;
+    int32_t scaled_y;
+    int32_t block_width;
+    int32_t rect[4];
+    int32_t unused_20;
+    int32_t x;
+    int32_t height;     /* starts as the source surface */
+} SpeckFrame;
+
+/* one of four ways of drawing src onto dst, all or the part in rect */
+static void DrawPart(uint32_t mode, uint32_t dst, uint32_t src, int32_t x, int32_t y, int32_t *rect,
+                     uint32_t extra, uint32_t last) {
+    switch (mode) {
+    case 0:
+        VCALL(dst, SURFACE_DRAW, src, x, y, rect, 0, last);
+        break;
+    case 1:
+        VCALL(dst, SURFACE_COPY_KEYED, src, x, y, rect, 0, last);
+        break;
+    case 2:
+        VCALL(dst, 0x20, src, x, y, extra, rect, 0, last);
+        break;
+    case 3:
+        VCALL(dst, 0x4c, src, x, y, rect, 0, last);
+        break;
+    }
 }
 
-/* draws sparse 4x2 rectangles from src onto dst; at full progress draws the whole area directly */
+/* Draws random 4x2 specks of src over dst, more of them the further down and the later */
 GAME_FN(0x54f410, CDECLCALL, uint32_t, Wipe_SpecksFromBottom,
-        (uint32_t dst, uint32_t src, uint32_t offset_x, uint32_t offset_y,
-         uint32_t progress, uint32_t mode, uint32_t param, uint32_t data))
-{
-    if ((int32_t)progress <= 0) {
+        (uint32_t dst, uint32_t src, int32_t offset_x, int32_t offset_y, int32_t progress, uint32_t mode,
+         uint32_t extra, uint32_t last)) {
+    if (progress <= 0)
         return 0;
-    }
-
-    if ((int32_t)progress >= 0x100) {
+    if (progress >= 0x100) {
         switch (mode) {
         case 0:
-            return CALL_THIS(GetVtblEntry_54f410(dst, 0x0c), dst,
-                             src, offset_x, offset_y, 0u, 0u, data);
+            return VCALL(dst, SURFACE_DRAW, src, offset_x, offset_y, 0, 0, last);
         case 1:
-            return CALL_THIS(GetVtblEntry_54f410(dst, 0x08), dst,
-                             src, offset_x, offset_y, 0u, 0u, data);
+            return VCALL(dst, SURFACE_COPY_KEYED, src, offset_x, offset_y, 0, 0, last);
         case 2:
-            return CALL_THIS(GetVtblEntry_54f410(dst, 0x20), dst,
-                             src, offset_x, offset_y, param, 0u, 0u, data);
+            return VCALL(dst, 0x20, src, offset_x, offset_y, extra, 0, 0, last);
         case 3:
-            return CALL_THIS(GetVtblEntry_54f410(dst, 0x4c), dst,
-                             src, offset_x, offset_y, 0u, 0u, data);
+            return VCALL(dst, 0x4c, src, offset_x, offset_y, 0, 0, last);
         }
     }
 
-    /* the scratch values sit on the original stack frame; addresses of some escape into the calls below */
-    uint8_t *frame = (uint8_t *)guest_frame();
-
-    FIELD(uint32_t, frame, 0x04) = 0;
-    FIELD(uint32_t, frame, 0x08) = 0;
-    FIELD(uint32_t, frame, 0x28) = src;
-
-    CALL_THIS(GetVtblEntry_54f410(src, 0x38), src,
-              (uint32_t)(frame + 0x04), (uint32_t)(frame + 0x28));
-
-    int32_t height = (int32_t)FIELD(uint32_t, frame, 0x28);
-    FIELD(uint32_t, frame, 0x00) = 0;
-    if (height <= 0) {
+    SpeckFrame *frame = (SpeckFrame *)guest_frame();
+    frame->width = 0;
+    frame->scaled_y = 0;
+    frame->height = src;
+    VCALL(src, SURFACE_GET_SIZE, &frame->width, &frame->height);
+    int32_t height = frame->height;
+    frame->y = 0;
+    if (height <= 0)
         return 0;
-    }
+    int32_t width = frame->width;
 
-    int32_t width = (int32_t)FIELD(uint32_t, frame, 0x04);
-    int32_t y = 0;
-
-    do {
-        int32_t x = 0;
-        FIELD(uint32_t, frame, 0x24) = 0;
-
+    for (int32_t y = 0; y < height;) {
+        frame->x = 0;
         if (width > 0) {
-            FIELD(uint32_t, frame, 0x08) = (uint32_t)y << 8;
-
-            do {
-                uint32_t roll_raw = CALL(Rand_Next);
-                int32_t roll = (int32_t)(roll_raw & 0xffu);
-
-                int32_t pos = (int32_t)FIELD(uint32_t, frame, 0x08);
-                int32_t threshold = (int32_t)((uint32_t)(pos / height) + (progress + progress - 0x100u));
-
-                if (roll <= threshold) {
-                    FIELD(uint32_t, frame, 0x0c) = 4;
-
-                    int32_t left = x;
-                    if (left < 0) {
-                        left = 0;
-                    }
-                    int32_t top = y;
-                    if (top < 0) {
-                        top = 0;
-                    }
-
-                    int32_t span_w;
-                    if (left + 4 <= width) {
-                        span_w = 4;
-                    } else {
-                        span_w = width - left;
-                    }
-
-                    int32_t span_h;
-                    if (top + 2 <= height) {
-                        span_h = 2;
-                    } else {
-                        span_h = height - top;
-                    }
-
-                    uint32_t right = (uint32_t)left + (uint32_t)span_w;
-                    uint32_t bottom = (uint32_t)top + (uint32_t)span_h;
-
-                    WIN32(SetRect, (uint32_t)(frame + 0x10),
-                          (uint32_t)left, (uint32_t)top, right, bottom);
-
+            frame->scaled_y = y << 8;
+            for (int32_t x = 0; x < width;) {
+                int32_t roll = CALL(Rand_Next) & 0xff;
+                if (roll <= frame->scaled_y / height + (progress * 2 - 0x100)) {
+                    frame->block_width = 4;
+                    int32_t left = x < 0 ? 0 : x;
+                    int32_t top = y < 0 ? 0 : y;
+                    int32_t block_width = left + 4 <= width ? 4 : width - left;
+                    int32_t block_height = top + 2 <= height ? 2 : height - top;
+                    WIN32(SetRect, frame->rect, left, top, left + block_width, top + block_height);
                     if (mode <= 3) {
-                        uint32_t x_arg = (uint32_t)left + offset_x;
-                        uint32_t y_arg = (uint32_t)top + offset_y;
-
-                        switch (mode) {
-                        case 0:
-                            CALL_THIS(GetVtblEntry_54f410(dst, 0x0c), dst, src, x_arg, y_arg,
-                                      (uint32_t)(frame + 0x10), 0u, data);
-                            break;
-                        case 1:
-                            CALL_THIS(GetVtblEntry_54f410(dst, 0x08), dst, src, x_arg, y_arg,
-                                      (uint32_t)(frame + 0x10), 0u, data);
-                            break;
-                        case 2:
-                            CALL_THIS(GetVtblEntry_54f410(dst, 0x20), dst, src, x_arg, y_arg, param,
-                                      (uint32_t)(frame + 0x10), 0u, data);
-                            break;
-                        case 3:
-                            CALL_THIS(GetVtblEntry_54f410(dst, 0x4c), dst, src, x_arg, y_arg,
-                                      (uint32_t)(frame + 0x10), 0u, data);
-                            break;
-                        }
+                        int32_t to_x = left + offset_x;
+                        int32_t to_y = top + offset_y;
+                        DrawPart(mode, dst, src, to_x, to_y, frame->rect, extra, last);
                     }
                 }
-
                 x += 4;
-                FIELD(uint32_t, frame, 0x24) = (uint32_t)x;
-            } while (x < width);
+                frame->x = x;
+            }
         }
-
         y += 2;
-        FIELD(uint32_t, frame, 0x00) = (uint32_t)y;
-    } while (y < height);
-
+        frame->y = y;
+    }
     return 0;
 }

@@ -8,7 +8,7 @@
 #define RIGHT(n) (NODE(n)[2])
 #define COLOR(n) (NODE(n)[4])
 #define HEAD(set) ((set)[1])
-#define NIL (GAME_VAR(uint32_t, ADDR(ObjectSet_Nil)))
+#define NIL (ObjectSet_Nil)
 
 /* lifts x's right child into x's place */
 static void RotateLeft(uint32_t *set, uint32_t *x)

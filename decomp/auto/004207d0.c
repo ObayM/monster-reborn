@@ -158,31 +158,15 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
         break;
 
     case 2: {
-        uint8_t *scfg = (uint8_t *)self->pictures.list.names;
-        int32_t cnt = self->time;
-        uint32_t idx = (((uint32_t)cnt) << 3) & 0x1ff;
-        int32_t tab = Math_Cosines[idx];
-        int32_t cfgC = FIELD(int32_t, scfg, 0x0c);
-        int32_t cfg3c = FIELD(int32_t, scfg, 0x3c);
-        int32_t negA = (int32_t)(0u - (uint32_t)cfg3c);
-        int32_t negC = (int32_t)(0u - (uint32_t)cfgC);
-        int32_t remA = negA % 1000;
-        int32_t remC = cfgC % 1000;
-        int32_t sumrem = (int32_t)((uint32_t)remA + (uint32_t)remC);
-        int32_t factor = (int32_t)(0x10000u - (uint32_t)tab);
-        int32_t prod = (int32_t)((uint32_t)factor * (uint32_t)sumrem);
-        int32_t shifted = sar32(prod, 17);
-        int32_t remNegC = negC % 1000;
-        uint32_t newcnt;
-
-        self->slide_y =
-            (int32_t)((uint32_t)shifted + (uint32_t)remNegC);
-
-        newcnt = (uint32_t)(cnt + 1);
-        self->time = newcnt;
-        if ((int32_t)newcnt > 31) {
-            enter_state(self, 3, 0);
-        }
+        AssetEntry *layout = (AssetEntry *)self->pictures.list.names;
+        int32_t time = self->time;
+        int32_t cosine = Math_Cosines[((uint32_t)time << 3) & 0x1ff];
+        int32_t origin = layout[1].priority;
+        int32_t spot = layout[7].priority;
+        int32_t distance = (-spot) % 1000 + origin % 1000;
+        self->slide_y = sar32((0x10000 - cosine) * distance, 17) + (-origin) % 1000;
+        self->time = time + 1;
+        if (time + 1 > 31) enter_state(self, 3, 0);
         break;
     }
 
@@ -270,70 +254,42 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
     }
 
     case 4: {
-        uint8_t *scfg = (uint8_t *)self->pictures.list.names;
-        int32_t a = FIELD(int32_t, scfg, 0x3c) % 1000;
-        int32_t b = FIELD(int32_t, scfg, 0x5c) % 1000;
-        int32_t counter = self->time;
-        int32_t sign = self->substate;
-        int32_t x = a;
-        int32_t y = b;
-        uint32_t idx;
-        int32_t tab;
-        int32_t factor;
-        int32_t diff;
-        int32_t prod;
-        int32_t shifted;
-        uint32_t newcnt;
-
-        if (sign < 0) {
-            x = b;
-            y = a;
+        AssetEntry *layout = (AssetEntry *)self->pictures.list.names;
+        int32_t first = layout[7].priority % 1000;
+        int32_t second = layout[11].priority % 1000;
+        int32_t time = self->time;
+        int32_t direction = self->substate;     /* below 0 slides back */
+        int32_t from = first;
+        int32_t to = second;
+        if (direction < 0) {
+            from = second;
+            to = first;
         }
-
-        idx = (((uint32_t)counter) << 3) & 0x1ff;
-        tab = Math_Cosines[idx];
-        factor = (int32_t)(0x10000u - (uint32_t)tab);
-        diff = (int32_t)((uint32_t)x - (uint32_t)y);
-        prod = (int32_t)((uint32_t)factor * (uint32_t)diff);
-        shifted = sar32(prod, 17);
-
-        self->slide_y =
-            (int32_t)((uint32_t)shifted - (uint32_t)x);
-
-        newcnt = (uint32_t)(counter + 1);
-        self->time = newcnt;
-        if ((int32_t)newcnt > 31) {
+        int32_t cosine = Math_Cosines[((uint32_t)time << 3) & 0x1ff];
+        self->slide_y = sar32((0x10000 - cosine) * (from - to), 17) - from;
+        self->time = time + 1;
+        if (time + 1 > 31) {
             self->substate = 0;
             self->time = 0;
-            self->state = (sign >= 0) ? 5u : 3u;
+            self->state = direction >= 0 ? 5 : 3;
         }
         break;
     }
 
-    case 5: {
-        uint32_t ret;
+    case 5:
         if (self->side == 0) {
-            const char *ptr = String_Text(&self->host_name);
-            ret = CALL(NetPeer_FindHosts, Net_Object,
-                            ptr, self->port);
-            if (ret == 0) {
+            if (CALL(NetPeer_FindHosts, Net_Object, String_Text(&self->host_name), self->port) == 0) {
                 enter_state(self, 6, 0);
                 return;
             }
-        }
-        else {
-            const char *ptr = String_Text(&self->player_name);
-            ret = CALL(NetPeer_Host, Net_Object,
-                            ptr, self->port);
-            if (ret == 0) {
+        } else {
+            if (CALL(NetPeer_Host, Net_Object, String_Text(&self->player_name), self->port) == 0) {
                 enter_state(self, 7, 0);
                 return;
             }
         }
-
         enter_state(self, 4, -1);
         return;
-    }
 
     case 6: {
         uint32_t head;

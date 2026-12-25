@@ -1,51 +1,45 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../types/dialogs.h"
 
-/* Destroys the object's owned arrays, subobjects and string references, then resets its vtable and base state. */
-GAME_FN(0x440020, THISCALL, uint32_t, ChoiceDialog_Destruct, (uint8_t *self)) {
-    uint8_t *it = (uint8_t *)FIELD(uint32_t, self, 0xf8);
-    uint8_t *end = (uint8_t *)FIELD(uint32_t, self, 0xfc);
-
-    while (it != end) {
-        uint32_t *vtbl = (uint32_t *)FIELD(uint32_t, it, 0);
-        CALL_THIS(vtbl[0], (void *)it, 0);
-        it += 0x10;
+static void release_string(String *s) {
+    if (s->text) {
+        uint8_t *users = (uint8_t *)s->text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff)
+            CALL(Mem_Free, users);
+        else
+            *users = count - 1;
     }
+    String_Reset(s);
+}
 
-    CALL(Mem_Free, FIELD(uint32_t, self, 0xf8));
-    FIELD(uint32_t, self, 0xf8) = 0;
-    FIELD(uint32_t, self, 0xfc) = 0;
-    FIELD(uint32_t, self, 0x100) = 0;
+/* destroys the buttons, then the dialog's pictures, text style, text and popup base */
+GAME_FN(0x440020, THISCALL, uint32_t, ChoiceDialog_Destruct, (ChoiceDialog *self)) {
+    SharedRef *button = (SharedRef *)self->buttons.first;
+    SharedRef *end = (SharedRef *)self->buttons.last;
+    for (; button != end; button++)
+        VCALL(button, 0, 0);
+    CALL(Mem_Free, self->buttons.first);
+    self->buttons.first = NULL;
+    self->buttons.last = NULL;
+    self->buttons.end = NULL;
 
-    CALL(String_Tidy, (void *)(self + 0xd8), 1);
+    Dialog *dialog = &self->dialog;
+    CALL(String_Tidy, &FIELD(String, self, 0xd8), 1);
+    Layout *pictures = &dialog->pictures;
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    VCALL(&pictures->list, 0x14, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &pictures->list.images);
+    CALL(OwnVec_Clear, &pictures->list.images);
+    CALL(AssetList_Destruct, &pictures->list);
 
-    FIELD(uint32_t, self, 0x5c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (void *)(self + 0x5c), 0x7fffffff);
+    TextLayoutRef *style = &FIELD(TextLayoutRef, dialog, 0x48);
+    style->layout.vtbl = ADDR(SharedRef_TextLayoutVtable);
+    CALL(SharedRef_Release, &style->layout);
+    style->layout.vtbl = ADDR(BaseRef_Vtable);
+    style->vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    CALL(OwnVec_DeleteAll, (void *)(self + 0xb8));
-    CALL(OwnVec_Clear, (void *)(self + 0xb8));
-    CALL(AssetList_Destruct, (void *)(self + 0x5c));
-
-    FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, (void *)(self + 0x4c));
-    FIELD(uint32_t, self, 0x4c) = ADDR(BaseRef_Vtable);
-    FIELD(uint32_t, self, 0x48) = ADDR(TextLayoutRef_BaseVtable);
-
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x38);
-        if (p != 0) {
-            uint8_t c = *(uint8_t *)(p - 1);
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, p - 1);
-            } else {
-                *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
-            }
-        }
-    }
-
-    FIELD(uint32_t, self, 0x38) = 0;
-    FIELD(uint32_t, self, 0x3c) = 0;
-    FIELD(uint32_t, self, 0x40) = 0;
-
-    FIELD(uint32_t, self, 0x00) = ADDR(Popup_Vtable);
+    release_string(&dialog->text);
+    dialog->popup.vtbl = ADDR(Popup_Vtable);
     return CALL(ScreenObject_Destruct, self);
 }

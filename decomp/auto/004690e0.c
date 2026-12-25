@@ -223,61 +223,56 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
                 }
             }
 
-            uint32_t over = FIELD(uint32_t, me, 0x1a8), at = FIELD(uint32_t, me, 0x1a0);
-            if (over != 3) {
-                FIELD(uint32_t, me, 4) = 1;
-                FIELD(uint32_t, me, 0xc) = at;
-                FIELD(uint32_t, me, 0x1c) = over;
+            if (self->selected_row != DECK_ROW_TRUNK) {
+                self->cursor_area = 1;
+                self->cursor[1] = self->selected;
+                self->cursor_row = self->selected_row;
             } else {
-                FIELD(uint32_t, me, 4) = 2;
-                FIELD(uint32_t, me, 0x10) = at;
+                self->cursor_area = 2;
+                self->cursor[2] = self->selected;
             }
         } else {
-            if (hover_row != 3) {
-                FIELD(uint32_t, me, 0xa78) = 1;
-                if (!undo_held) FIELD(int, me, 0xbdc) = hover_row;
+            if (hover_row != DECK_ROW_TRUNK) {
+                self->select_box.state = 1;
+                if (!undo_held) FIELD(int32_t, &self->select_box, 0x164) = hover_row;
             }
-            me[0xbf0] = 0;
+            self->show_details = 0;
             if (hover_row >= 0 && hover_row <= 2) {
                 if (!undo_held) {
-                    CALL(DeckTable_ClearPicked, me);
-                    SEL = 0;
-                    HELD = 0;
-                    me[0x208] = 0;
-                } else if (HELD) {
-                    FIELD(uint32_t, SEL, 0x44) = 1;
-                    OldDrop(me);
+                    CALL(DeckTable_ClearPicked, self);
+                    drop_pickup(self);
+                } else if (T_HELD) {
+                    T_SELECTED->picked = 1;
+                    drop_pickup(self);
                 }
             }
         }
     }
     if (cancel_held) {
-        SEL = 0;
-        HELD = 0;
-        me[0x208] = 0;
-        me[0xbf0] = 0;
-        CALL(DeckTable_ClearPicked, me);
+        drop_pickup(self);
+        self->show_details = 0;
+        CALL(DeckTable_ClearPicked, self);
     }
 
-    if (!BUSY && !FIELD(uint32_t, me, 0x1ac)) {
-        if ((uint8_t)KEY(6) && over_tile) {
-            if (FIELD(uint8_t, item->obj, 4)) OldMark((uint8_t *)item->obj);
+    if (!DeckTable_CardsMoving && !self->anim_state) {
+        if ((uint8_t)T_KEY(KEY_CONFIRM) && over_tile) {
+            if (((CardTile *)item->obj)->base.active) mark_seen((CardTile *)item->obj);
             int target = -1;
-            if ((uint8_t)PRESSED(3)) target = 0;
-            if ((uint8_t)PRESSED(1)) target = 1;
-            if ((uint8_t)PRESSED(4)) target = 2;
+            if ((uint8_t)T_PRESSED(KEY_LEFT)) target = 0;
+            if ((uint8_t)T_PRESSED(KEY_UP)) target = 1;
+            if ((uint8_t)T_PRESSED(KEY_RIGHT)) target = 2;
             int go = 1;
-            if ((uint8_t)PRESSED(2)) target = 3;
+            if ((uint8_t)T_PRESSED(KEY_DOWN)) target = 3;
             else if (target == -1) go = 0;
             if (go) {
-                FIELD(int, me, 0x200) = hit_index;
-                FIELD(int, me, 0x204) = hit_row;
-                if (hit_row != 3 || (FIELD(uint8_t, item->obj, 4) && FIELD(uint32_t, item->obj, 0x4c)))
-                    CALL(DeckTable_MovePicked, me, &target, &chosen, &state, (uint8_t)shift_held);
-                CALL(DeckTable_ClearPicked, me);
+                self->source = hit_index;
+                self->source_row = hit_row;
+                if (hit_row != 3 || (((CardTile *)item->obj)->base.active && ((CardTile *)item->obj)->copies))
+                    CALL(DeckTable_MovePicked, self, &target, &chosen, &state, (uint8_t)shift_held);
+                CALL(DeckTable_ClearPicked, self);
             }
         } else {
-            CALL(DeckTable_HandleKeys, me);
+            CALL(DeckTable_HandleKeys, self);
         }
     }
 
@@ -331,34 +326,34 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         }
     }
 
-    int drop_row = CALL(DeckTable_RowAt, me, x, y);
+    int drop_row = CALL(DeckTable_RowAt, self, x, y);
     if (chosen) {
-        if (FIELD(int, me, 0x8f0) != drop_row) {
-            uint32_t n = CALL(DeckTable_CountPickedInRow, me, FIELD(uint32_t, me, 0x204));
-            int src = FIELD(int, me, 0x204);
-            OldRow *r = ROW(src);
+        if (self->drag_row != drop_row) {
+            uint32_t count = CALL(DeckTable_CountPickedInRow, self, self->source_row);
+            int src = self->source_row;
+            Vector *tiles = T_ROW(src);
             /* whether what is dragged is refused there */
             uint8_t refused = cancel_held;
-            for (OldItem *at = r->first; at != r->end; at++) {
-                uint8_t *card = (uint8_t *)at->obj;
-                if (FIELD(uint32_t, card, 0x44) || LAST == card) {
-                    refused = !(drop_row != src && (uint8_t)CALL(DeckTable_HasRoom, me, drop_row, n)
-                                &&
-                                (uint8_t)CALL(DeckTable_CanMoveCard, me,
-                                    FIELD(uint32_t, at->obj, 0x50), FIELD(uint32_t, me, 0x204), drop_row));
+            for (SharedRef *at = T_TILES(tiles); at != (SharedRef *)tiles->last; at++) {
+                CardTile *card = (CardTile *)at->obj;
+                if (card->picked || DeckTable_PointedTile == card) {
+                    refused = !(drop_row != src
+                                && (uint8_t)CALL(DeckTable_HasRoom, self, drop_row, count)
+                                && (uint8_t)CALL(DeckTable_CanMoveCard, self,
+                                                 ((CardTile *)at->obj)->card, self->source_row, drop_row));
                     break;
                 }
             }
-            if (FIELD(uint32_t, me, 0x8ec) == 1) {
+            if (self->mode == 1) {
                 int fits = 0;
-                if (drop_row != 3) {
-                    int sum = (drop_row ? 1 : -1) * (int)n + FIELD(int, OBJ(0xa5c), 0x9c);
+                if (drop_row != DECK_ROW_TRUNK) {
+                    int sum = (drop_row ? 1 : -1) * (int)count + FIELD(int32_t, self->side_counter.obj, 0x9c);
                     fits = sum <= 0xf && sum >= -0xf;
                 }
                 refused |= !fits;
             }
-            state = refused && drop_row != FIELD(int, me, 0x204) ? 2 : 1;
-            FIELD(int, me, 0x8f0) = drop_row;
+            state = refused && drop_row != self->source_row ? 2 : 1;
+            self->drag_row = drop_row;
         }
     } else {
         state = 1;

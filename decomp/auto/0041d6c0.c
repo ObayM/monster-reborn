@@ -1,4 +1,4 @@
-#include "../types/std.h"
+#include "../types/card_view.h"
 
 /* copies a card view reference, releasing the destination's old view first */
 static void Ref_CopyFrom(SharedRef *dst, SharedRef *src) {
@@ -15,17 +15,17 @@ static void Ref_CopyFrom(SharedRef *dst, SharedRef *src) {
 }
 
 /* returns the table reference belonging to a packed card spot */
-static SharedRef *Ref_Slot(uint8_t *self, uint16_t spot) {
+static SharedRef *Ref_Slot(CardViews *self, uint16_t spot) {
     uint32_t index;
     if ((spot & 0x3e) < 0x14)
         index = ((spot >> 6) & 0xff) + ((spot >> 1) & 0x1f);
     else
         index = (spot >> 1) & 0x1f;
-    return (SharedRef *)(self + (index + 1 + (spot & 1) * 0x46) * 16);
+    return (SharedRef *)((uint8_t *)self + (index + 1 + (spot & 1) * 0x46) * 16);
 }
 
 /* moves a card view between two packed spots, updating hand vectors and table references */
-GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *from, uint16_t *to)) {
+GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (CardViews *self, CardSpot *from, CardSpot *to)) {
     SharedRef *moved = (SharedRef *)((uint8_t *)guest_frame() + 0x14);
     SharedRef *entry;
     uint16_t spot;
@@ -35,33 +35,33 @@ GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *from
     moved->prev = NULL;
     moved->next = NULL;
 
-    spot = *from;
+    spot = from->word;
     if ((spot & 0x3e) == 0x16) {
         uint32_t player = spot & 1;
         uint32_t index = (spot >> 6) & 0xff;
-        entry = (SharedRef *)((uint8_t *)FIELD(uint32_t, self, player * 0x460 + 4) + index * 16);
+        entry = (SharedRef *)self->side[player].hand.first + index;
         Ref_CopyFrom(moved, entry);
 
         player = spot & 1;
         index = (spot >> 6) & 0xff;
         {
-            uint8_t *hand = self + player * 0x460;
-            uint8_t *p = (uint8_t *)FIELD(uint32_t, hand, 4) + index * 16 + 0x10;
-            uint8_t *end = (uint8_t *)FIELD(uint32_t, hand, 8);
-            while (p != end) {
-                CALL(SharedRef_Assign, p - 0x10, p);
-                p += 0x10;
+            Vector *hand = &self->side[player].hand;
+            SharedRef *ref = (SharedRef *)hand->first + index + 1;
+            SharedRef *end = (SharedRef *)hand->last;
+            while (ref != end) {
+                CALL(SharedRef_Assign, ref - 1, ref);
+                ref++;
             }
-            end = (uint8_t *)FIELD(uint32_t, hand, 8);
-            CALL_THIS(AT_Vector_DestroyRefs, hand, end - 0x10, end);
-            FIELD(uint32_t, hand, 8) = (uint32_t)(FIELD(uint32_t, hand, 8) - 0x10);
+            end = (SharedRef *)hand->last;
+            CALL_THIS(AT_Vector_DestroyRefs, hand, end - 1, end);
+            hand->last -= sizeof(SharedRef);
         }
         CALL(Hand_RemoveCardPos, (uint32_t)(spot & 1), (uint32_t)((spot >> 6) & 0xff));
         CALL(CardViews_RenumberHands, self);
     } else if ((spot & 0x3e) < 10 && (spot & 0x3fc0) >= 0x400) {
-        entry = (SharedRef *)(self + (((spot >> 1) & 0x1f) + 0x11 + (uint32_t)(spot & 1) * 0x46) * 16);
+        entry = (SharedRef *)((uint8_t *)self + (((spot >> 1) & 0x1f) + 0x11 + (uint32_t)(spot & 1) * 0x46) * 16);
         Ref_CopyFrom(moved, entry);
-        entry = (SharedRef *)(self + (((spot >> 1) & 0x1f) + 0x11 + (uint32_t)(spot & 1) * 0x46) * 16);
+        entry = (SharedRef *)((uint8_t *)self + (((spot >> 1) & 0x1f) + 0x11 + (uint32_t)(spot & 1) * 0x46) * 16);
         CALL_THIS(((uint32_t *)entry->vtbl)[1], entry);
     } else {
         entry = Ref_Slot(self, spot);
@@ -70,7 +70,7 @@ GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *from
         CALL_THIS(((uint32_t *)entry->vtbl)[1], entry);
     }
 
-    spot = *to;
+    spot = to->word;
     if ((spot & 0x3e) == 0x16) {
         uint32_t pushed[4];
         SharedRef *slot = (SharedRef *)((uint8_t *)guest_frame() - 0x10);
@@ -85,12 +85,12 @@ GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *from
             pushed[3] = 0;
         }
         pushed[1] = (uint32_t)moved->obj;
-        CALL(Vector_PushCardView, self + (*(uint8_t *)to & 1) * 0x460, pushed[0], pushed[1], pushed[2], pushed[3]);
+        CALL(Vector_PushCardView, &self->side[*(uint8_t *)to & 1].hand, pushed[0], pushed[1], pushed[2], pushed[3]);
         CALL(Hand_AddCardPos, (uint32_t)(*(uint8_t *)to & 1));
         CALL(CardViews_RenumberHands, self);
     } else {
         if ((spot & 0x3e) < 10 && (spot & 0x3fc0) >= 0x400) {
-            entry = (SharedRef *)(self + (((spot >> 1) & 0x1f) + 0x11 + (uint32_t)(spot & 1) * 0x46) * 16);
+            entry = (SharedRef *)((uint8_t *)self + (((spot >> 1) & 0x1f) + 0x11 + (uint32_t)(spot & 1) * 0x46) * 16);
         } else {
             entry = Ref_Slot(self, spot);
         }

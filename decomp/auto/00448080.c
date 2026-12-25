@@ -1,60 +1,47 @@
-#include "../decomp.h"
+#include "../types/button.h"
+#include "../pictures.h"
 
-/* destructor: tears down shared-ref at +0x9c, refcounted string at +0x90, vector at +0x70, then base dtors */
-GAME_FN(0x448080, THISCALL, uint32_t, Button_Destruct, (uint8_t *self)) {
-    uint8_t *base = self + 0x10;
-    uint8_t *sr = self + 0x9c;
-    uint8_t *vec = base + 0x5c;
-    uint32_t ebx, ebp;
-    uint32_t p;
-
-    FIELD(uint32_t, sr, 0) = ADDR(InputRef_Vtable);
-    p = FIELD(uint32_t, sr, 8);
-    if (p != 0) {
-        if (p == (uint32_t)sr) {
-            uint32_t obj = FIELD(uint32_t, sr, 4);
-            if (obj != 0) {
-                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x24), obj, 1);
-            }
-        } else {
-            FIELD(uint32_t, p, 0xc) = FIELD(uint32_t, sr, 0xc);
-            FIELD(uint32_t, FIELD(uint32_t, sr, 0xc), 8) = FIELD(uint32_t, sr, 8);
-        }
-        FIELD(uint32_t, sr, 0xc) = 0;
-        FIELD(uint32_t, sr, 8) = 0;
+static void Name_Free(String *name)
+{
+    char *text = name->text;
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 1);
+        else
+            text[-1] = (uint8_t)(users - 1);
     }
-    FIELD(uint32_t, sr, 4) = 0;
-    FIELD(uint32_t, sr, 0) = ADDR(BaseRef_Vtable);
+    String_Reset(name);
+}
 
-    p = FIELD(uint32_t, base, 0x80);
-    if (p != 0) {
-        uint8_t c = FIELD(uint8_t, p - 1, 0);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
-        } else {
-            FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
-        }
-    }
-    FIELD(uint32_t, base, 0x80) = 0;
-    FIELD(uint32_t, base, 0x84) = 0;
-    FIELD(uint32_t, base, 0x88) = 0;
-    FIELD(uint32_t, base, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base, 0x7fffffff);
+static void Images_Destroy(Vector *images)
+{
+    uint8_t *first = images->first;
+    CALL_THIS(AT_OwnVec_DestroyRange, images, first, images->last);
+    images->last = first;
+    for (OwnedPtr *picture = (OwnedPtr *)images->first; picture != (OwnedPtr *)first; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+}
 
-    ebp = FIELD(uint32_t, base, 0x64);
-    ebx = FIELD(uint32_t, base, 0x60);
-    (void)ebp;
-    CALL_THIS(AT_OwnVec_DestroyRange, vec, ebx, FIELD(uint32_t, vec, 8));
-    FIELD(uint32_t, vec, 8) = ebx;
-    ebp = FIELD(uint32_t, vec, 4);
-    while (ebp != ebx) {
-        CALL(OwnedPtr_Delete, ebp, 0);
-        ebp += 8;
-    }
-    CALL(Mem_Free, FIELD(uint32_t, vec, 4));
-    FIELD(uint32_t, vec, 4) = 0;
-    FIELD(uint32_t, vec, 8) = 0;
-    FIELD(uint32_t, vec, 0xc) = 0;
-    CALL(AssetList_Destruct, base);
+static void Layout_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    Images_Destroy(&layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
+
+GAME_FN(0x448080, THISCALL, uint32_t, Button_Destruct, (Button *self)) {
+    SharedRef *mouse = &self->input;
+    mouse->vtbl = ADDR(InputRef_Vtable);
+    SHARED_REF_LEAVE(mouse, VCALL(obj, 0x24, 1))
+    mouse->vtbl = ADDR(BaseRef_Vtable);
+
+    Layout_Destruct(&self->pictures);
     return CALL(ScreenObject_Destruct, self);
 }

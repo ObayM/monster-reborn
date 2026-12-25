@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* the C runtime's __init_numeric: the current locale's decimal point, thousands separator and grouping */
-#define POINT GAME_VAR(uint32_t, 0xa539fc)
-#define THOUSANDS GAME_VAR(uint32_t, 0xa53a00)
-#define GROUPING GAME_VAR(uint32_t, 0xa53a04)
+#define POINT Locale_DecimalPointPtr
+#define THOUSANDS Locale_ThousandsSep
+#define GROUPING Locale_Grouping
 #define LCONV GAME_VAR(uint32_t *, ADDR(Locale_Conventions))
 
 /* lets go of the three numeric strings and empties their slots */
@@ -15,9 +15,9 @@ static void Locale_FreeNumericStrings(void) {
 }
 
 GAME_FN(0x5c8a94, CDECLCALL, int, Locale_InitNumeric, (void)) {
-    uint32_t country = GAME_VAR(uint16_t, 0xa53a2e);
+    uint32_t country = Locale_NumericCountry;
 
-    if (GAME_VAR(uint32_t, 0xa539e4) != 0) {
+    if (Locale_NumericDirty != 0) {
         uint32_t failed = CALL(Locale_ReadSetting, 1, country, 0xe, &POINT);
         failed |= CALL(Locale_ReadSetting, 1, country, 0xf, &THOUSANDS);
         failed |= CALL(Locale_ReadSetting, 1, country, 0x10, &GROUPING);
@@ -46,7 +46,7 @@ GAME_FN(0x5c8a94, CDECLCALL, int, Locale_InitNumeric, (void)) {
     }
 
     char decimal = *(char *)LCONV[0];
-    GAME_VAR(uint32_t, 0x5f11fc) = 1;
+    Locale_UsesDotPoint = 1;
     GAME_VAR(char, ADDR(Locale_DecimalPoint)) = decimal;
     return 0;
 }

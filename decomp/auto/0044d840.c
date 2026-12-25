@@ -1,43 +1,46 @@
-#include "../decomp.h"
+#include "../types/phase_buttons.h"
+#include "../pictures.h"
 
-/* Releases the duel phase name's text and image list before the base screen object is destroyed. */
-GAME_FN(0x44d840, THISCALL, uint32_t, DuelPhaseName_Destruct, (uint32_t self)) {
-    uint32_t base = self + 0x10;
-    uint32_t text = FIELD(uint32_t, self, 0x90);
-    uint32_t first, last, cursor;
-
-    if (text != 0) {
-        uint8_t users = FIELD(uint8_t, text - 1, 0);
-        if (users == 0 || users == 0xff) {
+static void Name_Free(String *name)
+{
+    char *text = name->text;
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
             CALL(Mem_Free, text - 1);
-        } else {
-            FIELD(uint8_t, text - 1, 0) = (uint8_t)(users - 1);
-        }
+        else
+            text[-1] = (uint8_t)(users - 1);
     }
-    FIELD(uint32_t, self, 0x90) = 0;
-    FIELD(uint32_t, self, 0x94) = 0;
-    FIELD(uint32_t, self, 0x98) = 0;
-    FIELD(uint32_t, base, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base, 0x7fffffff);
+    String_Reset(name);
+}
 
-    first = FIELD(uint32_t, base, 0x60);
-    last = FIELD(uint32_t, base, 0x64);
-    cursor = first;
-    while (cursor != last) {
-        CALL(OwnedPtr_Delete, cursor, 0);
-        cursor += 8;
-    }
-    FIELD(uint32_t, base, 0x64) = first;
-    cursor = FIELD(uint32_t, base, 0x60);
-    last = first;
-    while (cursor != last) {
-        CALL(OwnedPtr_Delete, cursor, 0);
-        cursor += 8;
-    }
-    CALL(Mem_Free, FIELD(uint32_t, base, 0x60));
-    FIELD(uint32_t, base, 0x60) = 0;
-    FIELD(uint32_t, base, 0x64) = 0;
-    FIELD(uint32_t, base, 0x68) = 0;
-    CALL(AssetList_Destruct, base);
+/* deletes the pictures and gives back the vector's memory */
+static void Images_Destroy(Vector *images)
+{
+    OwnedPtr *first = (OwnedPtr *)images->first;
+    OwnedPtr *last = (OwnedPtr *)images->last;
+    for (OwnedPtr *picture = first; picture != last; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    images->last = (uint8_t *)first;
+    /* the deletes may have changed the vector, so it's read again */
+    for (OwnedPtr *picture = (OwnedPtr *)images->first; picture != first; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+}
+
+static void Layout_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    Images_Destroy(&layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
+
+GAME_FN(0x44d840, THISCALL, uint32_t, DuelPhaseName_Destruct, (PhaseName *self)) {
+    Layout_Destruct(&self->pictures);
     return CALL(ScreenObject_Destruct, self);
 }

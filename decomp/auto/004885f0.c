@@ -78,7 +78,7 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, IntroScreen_Update, (uint8_t *self, uint8_
     } else {
         int32_t step = *(int32_t *)(self + 0x10);
         uint8_t *layout_vtbl = *(uint8_t **)(self + 0x18);
-        uint32_t entry = *(uint32_t *)(uintptr_t)(0x5dbd6cu + (uint32_t)step * 4u);
+        uint32_t entry = *(uint32_t *)(uintptr_t)(ADDR(IntroScreen_StepIds) + (uint32_t)step * 4u);
         CALL_THIS(*(uint32_t *)(layout_vtbl + 0xc), self + 0x18, entry);
 
         uint32_t next_step = *(uint32_t *)(self + 0x10) + 1u;
@@ -97,7 +97,7 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, IntroScreen_Update, (uint8_t *self, uint8_
 
     int32_t step = *(int32_t *)(self + 0x10);
     uint8_t *picture_list = *(uint8_t **)(self + 0x68);
-    uint32_t entry = *(uint32_t *)(uintptr_t)(0x5dbd6cu + (uint32_t)step * 4u);
+    uint32_t entry = *(uint32_t *)(uintptr_t)(ADDR(IntroScreen_StepIds) + (uint32_t)step * 4u);
     *(uint32_t *)(frame + 0xc) = entry;
 
     uint8_t *list_vtbl = *(uint8_t **)picture_list;

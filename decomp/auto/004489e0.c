@@ -1,45 +1,46 @@
-#include "../decomp.h"
+#include "../types/match.h"
+#include "../pictures.h"
 
-/* releases the refcounted string at this+0x9c and tears down the sub-object at this+0x1c */
-GAME_FN(0x4489e0, THISCALL, uint32_t, Match_DestructBanner, (uint32_t *self)) {
-    uint32_t *sub = (uint32_t *)((uint8_t *)self + 0x1c); /* esi */
-    uint32_t text = FIELD(uint32_t, self, 0x9c);
-
-    if (text != 0) {
-        uint8_t uses = *(uint8_t *)(text - 1);
-        if (uses == 0 || uses == 0xff) {
+static void Name_Free(String *name)
+{
+    char *text = name->text;
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
             CALL(Mem_Free, text - 1);
-        } else {
-            *(uint8_t *)(text - 1) = (uint8_t)(uses - 1);
-        }
+        else
+            text[-1] = (uint8_t)(users - 1);
     }
-    FIELD(uint32_t, self, 0x9c) = 0;
-    FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0xa4) = 0;
-    FIELD(uint32_t, self, 0x1c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), sub, 0x7fffffff);
+    String_Reset(name);
+}
 
-    {
-        uint32_t begin = FIELD(uint32_t, self, 0x7c);
-        uint32_t end = FIELD(uint32_t, self, 0x80);
-        uint32_t it;
+/* deletes the pictures and gives back the vector's memory */
+static void Images_Destroy(Vector *images)
+{
+    OwnedPtr *first = (OwnedPtr *)images->first;
+    OwnedPtr *last = (OwnedPtr *)images->last;
+    for (OwnedPtr *picture = first; picture != last; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    images->last = (uint8_t *)first;
+    /* the deletes may have changed the vector, so it's read again */
+    for (OwnedPtr *picture = (OwnedPtr *)images->first; picture != first; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+}
 
-        for (it = begin; it != end; it += 8)
-            CALL(OwnedPtr_Delete, (uint8_t *)it, 0);
-        FIELD(uint32_t, self, 0x80) = begin;
+static void Layout_Destruct(Layout *layout)
+{
+    Name_Free(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], layout, 0x7fffffff);
+    Images_Destroy(&layout->list.images);
+    CALL(AssetList_Destruct, layout);
+}
 
-        it = FIELD(uint32_t, self, 0x7c);
-        while (it != begin) {
-            CALL(OwnedPtr_Delete, (uint8_t *)it, 0);
-            it += 8;
-        }
-
-        CALL(Mem_Free, FIELD(uint32_t, self, 0x7c));
-        FIELD(uint32_t, self, 0x7c) = 0;
-        FIELD(uint32_t, self, 0x80) = 0;
-        FIELD(uint32_t, self, 0x84) = 0;
-    }
-
-    CALL(AssetList_Destruct, sub);
+GAME_FN(0x4489e0, THISCALL, uint32_t, Match_DestructBanner, (MatchBanner *self)) {
+    Layout_Destruct(&self->pictures);
     return CALL(ScreenObject_Destruct, self);
 }

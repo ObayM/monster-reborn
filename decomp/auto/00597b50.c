@@ -26,7 +26,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *text))
 
     slot = (state >> 8) & 0x7f;
     kind = *(const uint8_t *)(ADDR(Trigger_Count) + slot);
-    info = *(const uint32_t *)(0xa55ca4 + slot * 4);
+    info = *(const uint32_t *)(ADDR(Trigger_Values) + slot * 4);
 
     if (kind - 1 > 0x1d)
         goto br;

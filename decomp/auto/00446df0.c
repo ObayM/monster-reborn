@@ -63,24 +63,24 @@ GAME_FN(0x446df0, CDECLCALL, void, ResultScreen_RecordDuel, (void)) {
     Streak_LastResult = (uint8_t)((result != 1) + 1);
     if (Match_Result == 0) goto done;
 
-    level = (uint32_t)GAME_VAR(uint8_t, 0xa54db3) + (GAME_VAR(uint32_t, 0xa54db4) & 0xff) * 2;
+    level = (uint32_t)Level_Current + (GAME_VAR(uint32_t, ADDR(Level_Stage)) & 0xff) * 2;
     if ((int32_t)level < 1) level = 1;
 
     if (Streak_LastResult == 1) {
-        uint8_t stage = GAME_VAR(uint8_t, 0xa54db4);
+        uint8_t stage = Level_Stage;
         win_limit = 9 - (int32_t)((stage == 0) << 1);
         if ((int32_t)level >= win_limit) goto done;
         if ((int32_t)(GAME_VAR(uint32_t, ADDR(Streak_Length)) & 0xff) <
             GAME_VAR(int32_t, ADDR(Packet_Vtable) + level * 4)) goto done;
-        GAME_VAR(uint8_t, 0xa54db3) = (uint8_t)((uint8_t)level - (uint8_t)(stage << 1) + 1);
+        Level_Current = (uint8_t)((uint8_t)level - (uint8_t)(stage << 1) + 1);
     } else {
-        int32_t lower_limit = (int32_t)(GAME_VAR(uint32_t, 0xa54db4) & 0xff) * 2 + 1;
+        int32_t lower_limit = (int32_t)(GAME_VAR(uint32_t, ADDR(Level_Stage)) & 0xff) * 2 + 1;
         uint8_t stage;
         if ((int32_t)level <= lower_limit) goto done;
         if ((int32_t)(GAME_VAR(uint32_t, ADDR(Streak_Length)) & 0xff) <
-            GAME_VAR(int32_t, 0x5daf64 + level * 4)) goto done;
-        stage = GAME_VAR(uint8_t, 0xa54db4);
-        GAME_VAR(uint8_t, 0xa54db3) = (uint8_t)((uint8_t)level - (uint8_t)(stage << 1) - 1);
+            GAME_VAR(int32_t, ADDR(Prize_StreakLimitTable) + level * 4)) goto done;
+        stage = Level_Stage;
+        Level_Current = (uint8_t)((uint8_t)level - (uint8_t)(stage << 1) - 1);
     }
     Streak_Length = 0;
 

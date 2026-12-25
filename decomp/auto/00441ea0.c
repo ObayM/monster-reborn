@@ -1,71 +1,64 @@
+#include "../types/card_info.h"
 #include "../types/dialogs.h"
 
-/* Tears down TypeDialog's name layout, icons, pictures and text before the Popup base. */
-GAME_FN(0x441ea0, THISCALL, uint32_t, TypeDialog_Destruct, (TypeDialog *self)) {
-    uint8_t *base = (uint8_t *)self;
-    uint8_t *name_layout = base + 0x178;
-    uint32_t next;
-
-    FIELD(uint32_t, name_layout, 0) = ADDR(SharedRef_TextLayoutVtable);
-    next = FIELD(uint32_t, name_layout, 8);
-    if (next != 0) {
-        if (next == (uint32_t)(uintptr_t)name_layout) {
-            uint32_t obj = FIELD(uint32_t, name_layout, 4);
-            if (obj != 0) {
-                uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)obj, 0);
-                uint32_t fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0);
-                CALL_THIS(fn, (void *)(uintptr_t)obj, 1);
-            }
-        } else {
-            uint32_t previous = FIELD(uint32_t, name_layout, 0xc);
-            FIELD(uint32_t, (void *)(uintptr_t)next, 0xc) = previous;
-            uint32_t previous_again = FIELD(uint32_t, name_layout, 0xc);
-            uint32_t next_again = FIELD(uint32_t, name_layout, 8);
-            FIELD(uint32_t, (void *)(uintptr_t)previous_again, 8) = next_again;
-        }
-        FIELD(uint32_t, name_layout, 0xc) = 0;
-        FIELD(uint32_t, name_layout, 8) = 0;
-    }
-    FIELD(uint32_t, name_layout, 4) = 0;
-    FIELD(uint32_t, name_layout, 0) = ADDR(BaseRef_Vtable);
-    FIELD(uint32_t, base, 0x174) = ADDR(TextLayoutRef_BaseVtable);
-
-    uint8_t *icons = base + 0xe8;
-    uint32_t icon_name_text = FIELD(uint32_t, icons, 0x80);
-    if (icon_name_text != 0) {
-        uint8_t *users = (uint8_t *)(uintptr_t)(icon_name_text - 1);
+static void release_string(String *s) {
+    if (s->text) {
+        uint8_t *users = (uint8_t *)s->text - 1;
         uint8_t count = *users;
-        if (count == 0 || count == 0xff) {
+        if (count == 0 || count == 0xff)
             CALL(Mem_Free, users);
-        } else {
-            *users = (uint8_t)(count - 1);
-        }
+        else
+            *users = count - 1;
     }
-    FIELD(uint32_t, icons, 0x80) = 0;
-    FIELD(uint32_t, icons, 0x84) = 0;
-    FIELD(uint32_t, icons, 0x88) = 0;
-    FIELD(uint32_t, icons, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), icons, 0x7fffffff);
+    String_Reset(s);
+}
 
-    uint8_t *icon_images = icons + 0x5c;
-    CALL(OwnVec_DeleteAll, icon_images);
-    CALL(OwnVec_Clear, icon_images);
+static void leave_ring(SharedRef *ref) {
+    if (ref->next) {
+        if (ref->next == ref) {
+            if (ref->obj)
+                VCALL(ref->obj, 0, 1);
+        } else {
+            ref->next->prev = ref->prev;
+            ref->prev->next = ref->next;
+        }
+        ref->prev = NULL;
+        ref->next = NULL;
+    }
+    ref->obj = NULL;
+}
+
+/* lets go of the type dialog's name style and icons, then the dialog's pictures, text style, text and popup base */
+GAME_FN(0x441ea0, THISCALL, uint32_t, TypeDialog_Destruct, (TypeDialog *self)) {
+    TextLayoutRef *name = &FIELD(TextLayoutRef, self, 0x174);
+    SharedRef *name_layout = &name->layout;
+    name_layout->vtbl = ADDR(SharedRef_TextLayoutVtable);
+    leave_ring(name_layout);
+    name_layout->vtbl = ADDR(BaseRef_Vtable);
+    name->vtbl = ADDR(TextLayoutRef_BaseVtable);
+
+    Layout *icons = &self->icons;
+    release_string(&icons->name);
+    icons->list.vtbl = ADDR(ImageList_Vtable);
+    VCALL(&icons->list, 0x14, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &icons->list.images);
+    CALL(OwnVec_Clear, &icons->list.images);
     CALL(AssetList_Destruct, icons);
 
-    uint8_t *pictures = base + 0x5c;
-    CALL(String_Tidy, pictures + 0x7c, 1);
-    FIELD(uint32_t, pictures, 0) = ADDR(ImageList_Vtable);
-    CALL(ImageList_FreeAll, pictures);
-    CALL(OwnVec_Clear, pictures + 0x5c);
-    CALL(AssetList_Destruct, pictures);
+    Dialog *dialog = &self->dialog;
+    CALL(String_Tidy, &dialog->pictures.name, 1);
+    dialog->pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL(ImageList_FreeAll, &dialog->pictures.list);
+    CALL(OwnVec_Clear, &dialog->pictures.list.images);
+    CALL(AssetList_Destruct, &dialog->pictures.list);
 
-    uint8_t *text_style = base + 0x48;
-    FIELD(uint32_t, text_style + 4, 0) = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, text_style + 4);
-    FIELD(uint32_t, text_style + 4, 0) = ADDR(BaseRef_Vtable);
-    FIELD(uint32_t, text_style, 0) = ADDR(TextLayoutRef_BaseVtable);
-    CALL(String_Tidy, base + 0x34, 1);
+    TextLayoutRef *style = &FIELD(TextLayoutRef, dialog, 0x48);
+    style->layout.vtbl = ADDR(SharedRef_TextLayoutVtable);
+    CALL(SharedRef_Release, &style->layout);
+    style->layout.vtbl = ADDR(BaseRef_Vtable);
+    style->vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    FIELD(uint32_t, base, 0) = ADDR(Popup_Vtable);
-    return CALL(ScreenObject_Destruct, base);
+    CALL(String_Tidy, &dialog->text, 1);
+    dialog->popup.vtbl = ADDR(Popup_Vtable);
+    return CALL(ScreenObject_Destruct, self);
 }
