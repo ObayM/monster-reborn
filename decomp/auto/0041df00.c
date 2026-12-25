@@ -1,23 +1,30 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/duel.h"
 
-typedef struct RefNode RefNode;
-struct RefNode {
-    void **vtbl;               /* 0x00 */
-    void *obj;                 /* 0x04 */
-    RefNode *next;             /* 0x08 */
-    RefNode *prev;             /* 0x0c */
-};
-_Static_assert(offsetof(RefNode, vtbl) == 0x00 &&
-               offsetof(RefNode, obj) == 0x04 &&
-               offsetof(RefNode, next) == 0x08 &&
-               offsetof(RefNode, prev) == 0x0c &&
-               sizeof(RefNode) == 0x10, "RefNode");
+static SideViews *Side(CardViews *views, uint32_t player)
+{
+    return (SideViews *)((uint8_t *)views + player * sizeof(SideViews));
+}
 
-/* clears dst, hooks it into the ring in src's place and copies the object over */
-static void TakeRef(RefNode *dst, RefNode *src)
+/* side[player].table[entry] */
+static SharedRef *TableRef(CardViews *views, uint32_t player, uint32_t entry)
+{
+    return (SharedRef *)((uint8_t *)views + (entry + 1 + player * 0x46) * sizeof(SharedRef));
+}
+
+/* the table entry of a spot: monsters and spells go by place and index together */
+static uint32_t Spot_Entry(uint32_t spot, uint32_t place)
+{
+    if (place < PLACE_FIELD << 1)
+        return ((spot >> 6) & 0xff) + ((spot >> 1) & 0x1f);
+    return (spot >> 1) & 0x1f;
+}
+
+/* empties dst and joins it to src's ring */
+static void Ref_Take(SharedRef *dst, SharedRef *src)
 {
     if (dst != src) {
-        CALL_THIS(GAME_VAR(uint32_t, ADDR(CardViewRef_Vtable) + 0x4), dst);
+        CALL_THIS(CardViewRef_Vtable[1], dst);
         if (src->next != NULL) {
             dst->next = src;
             dst->prev = src->prev;
@@ -28,153 +35,89 @@ static void TakeRef(RefNode *dst, RefNode *src)
     }
 }
 
-/* rebinds two token-selected shared references and releases the temporary reference */
-GAME_FN(0x41df00, THISCALL, uint32_t, CardViews_Transfer,
-        (uint8_t *self, uint16_t *from, uint16_t *to))
-{
-    RefNode local;
-    RefNode temp;
-    RefNode *slot;
-    uint32_t spot;
-    uint32_t place;
-    uint32_t player;
-    uint32_t index;
-    uint32_t entry;
+/* moves the card view at one spot to another and starts it on its way there */
+GAME_FN(0x41df00, THISCALL, uint32_t, CardViews_Transfer, (CardViews *self, uint16_t *from, uint16_t *to)) {
+    SharedRef moving;
+    SharedRef pushed;
 
-    local.obj = NULL;
-    local.vtbl = (void **)ADDR(CardViewRef_Vtable);
-    local.prev = NULL;
-    local.next = NULL;
+    moving.obj = NULL;
+    moving.vtbl = ADDR(CardViewRef_Vtable);
+    moving.prev = NULL;
+    moving.next = NULL;
 
-    spot = (uint32_t)*from;
-    place = spot & 0x3e;
-    if (place == 0x16) {
-        player = spot & 1;
-        {
-            RefNode *base =
-                *(RefNode **)(self + player * 0x460u + 4u);
-            slot = base + ((spot >> 6) & 0xffu);
-        }
-        TakeRef(&local, slot);
+    uint32_t spot = *from;
+    uint32_t place = spot & 0x3e;
+    if (place == PLACE_HAND << 1) {
+        Ref_Take(&moving, (SharedRef *)Side(self, spot & 1)->hand.first + ((spot >> 6) & 0xff));
 
-        spot = (uint32_t)*from;
-        player = spot & 1;
-        index = (spot >> 6) & 0xffu;
-        {
-            RefNode *base =
-                *(RefNode **)(self + player * 0x460u + 4u);
-            RefNode *end =
-                *(RefNode **)(self + player * 0x460u + 8u);
-            RefNode *cur = base + index + 1u;
-            while (cur != end) {
-                CALL(SharedRef_Assign, cur - 1, cur);
-                cur++;
-            }
-        }
-        {
-            RefNode *end =
-                *(RefNode **)(self + player * 0x460u + 8u);
-            CALL(Vector_DestroyRefs, (uint8_t *)(end - 1), (uint8_t *)end);
-        }
-        {
-            RefNode *end =
-                *(RefNode **)(self + player * 0x460u + 8u);
-            *(RefNode **)(self + player * 0x460u + 8u) = end - 1;
-        }
-        spot = (uint32_t)*from;
-        CALL(Hand_RemoveCardPos, spot & 1u, (spot >> 6) & 0xffu);
+        /* close the gap in the hand */
+        spot = *from;
+        uint32_t player = spot & 1;
+        SharedRef *end = (SharedRef *)Side(self, player)->hand.last;
+        for (SharedRef *ref = (SharedRef *)Side(self, player)->hand.first + ((spot >> 6) & 0xff) + 1; ref != end; ref++)
+            CALL(SharedRef_Assign, ref - 1, ref);
+        CALL(Vector_DestroyRefs, (SharedRef *)Side(self, player)->hand.last - 1, Side(self, player)->hand.last);
+        Side(self, player)->hand.last -= sizeof(SharedRef);
+
+        spot = *from;
+        CALL(Hand_RemoveCardPos, spot & 1, (spot >> 6) & 0xff);
         CALL(CardViews_RenumberHands, self);
-    } else if (place < 0x0a && (spot & 0x3fc0u) >= 0x400u) {
-        player = spot & 1u;
-        slot = (RefNode *)(self +
-               (((spot >> 1) & 0x1fu) + 0x11u + player * 0x46u) * 0x10u);
-        TakeRef(&local, slot);
+    } else if (place < PLACE_SPELL << 1 && (spot & 0x3fc0) >= 16 << 6) {
+        Ref_Take(&moving, TableRef(self, spot & 1, ((spot >> 1) & 0x1f) + 16));
 
-        spot = (uint32_t)*from;
-        player = spot & 1u;
-        slot = (RefNode *)(self +
-               (((spot >> 1) & 0x1fu) + 0x11u + player * 0x46u) * 0x10u);
-        CALL_THIS(((uint32_t *)slot->vtbl)[1], slot);
+        spot = *from;
+        SharedRef *slot = TableRef(self, spot & 1, ((spot >> 1) & 0x1f) + 16);
+        VCALL(slot, 4);
     } else {
-        player = spot & 1u;
-        if (place < 0x14) {
-            entry = ((spot >> 6) & 0xffu) + ((spot >> 1) & 0x1fu);
-        } else {
-            entry = (spot >> 1) & 0x1fu;
-        }
-        slot = (RefNode *)(self +
-               (entry + 1u + player * 0x46u) * 0x10u);
-        TakeRef(&local, slot);
+        Ref_Take(&moving, TableRef(self, spot & 1, Spot_Entry(spot, place)));
 
-        spot = (uint32_t)*from;
-        place = spot & 0x3e;
-        player = spot & 1u;
-        if (place < 0x14) {
-            entry = ((spot >> 6) & 0xffu) + ((spot >> 1) & 0x1fu);
-        } else {
-            entry = (spot >> 1) & 0x1fu;
-        }
-        slot = (RefNode *)(self +
-               (entry + 1u + player * 0x46u) * 0x10u);
-        CALL_THIS(((uint32_t *)slot->vtbl)[1], slot);
+        spot = *from;
+        SharedRef *slot = TableRef(self, spot & 1, Spot_Entry(spot, spot & 0x3e));
+        VCALL(slot, 4);
     }
 
-    spot = (uint32_t)*to;
+    spot = *to;
     place = spot & 0x3e;
-    if (place == 0x16) {
-        temp.vtbl = (void **)ADDR(CardViewRef_Vtable);
-        if (local.next != NULL) {
-            temp.next = &local;
-            temp.prev = local.prev;
-            local.prev->next = &temp;
-            local.prev = &temp;
+    if (place == PLACE_HAND << 1) {
+        pushed.vtbl = ADDR(CardViewRef_Vtable);
+        if (moving.next != NULL) {
+            pushed.next = &moving;
+            pushed.prev = moving.prev;
+            moving.prev->next = &pushed;
+            moving.prev = &pushed;
         } else {
-            temp.next = NULL;
-            temp.prev = NULL;
+            pushed.next = NULL;
+            pushed.prev = NULL;
         }
-        temp.obj = local.obj;
+        pushed.obj = moving.obj;
 
-        player = (uint32_t)(*(uint8_t *)to) & 1u;
-        CALL(Vector_PushCardView, self + player * 0x460u,
-                  temp.vtbl, temp.obj, temp.next, temp.prev);
-
-        player = (uint32_t)(*(uint8_t *)to) & 1u;
-        CALL(Hand_AddCardPos, player);
+        CALL(Vector_PushCardView, &Side(self, *(uint8_t *)to & 1)->hand,
+             pushed.vtbl, pushed.obj, pushed.next, pushed.prev);
+        CALL(Hand_AddCardPos, *(uint8_t *)to & 1);
         CALL(CardViews_RenumberHands, self);
     } else {
-        if (place < 0x0a && (spot & 0x3fc0u) >= 0x400u) {
-            player = spot & 1u;
-            slot = (RefNode *)(self +
-                   (((spot >> 1) & 0x1fu) + 0x11u + player * 0x46u) * 0x10u);
-        } else {
-            player = spot & 1u;
-            if (place < 0x14) {
-                entry = ((spot >> 6) & 0xffu) + ((spot >> 1) & 0x1fu);
-            } else {
-                entry = (spot >> 1) & 0x1fu;
-            }
-            slot = (RefNode *)(self +
-                   (entry + 1u + player * 0x46u) * 0x10u);
-        }
+        SharedRef *slot;
+        if (place < PLACE_SPELL << 1 && (spot & 0x3fc0) >= 16 << 6)
+            slot = TableRef(self, spot & 1, ((spot >> 1) & 0x1f) + 16);
+        else
+            slot = TableRef(self, spot & 1, Spot_Entry(spot, place));
 
-        if (slot != &local) {
-            CALL_THIS(((uint32_t *)slot->vtbl)[1], slot);
-            if (local.next != NULL) {
-                slot->next = &local;
-                slot->prev = local.prev;
-                local.prev->next = slot;
-                local.prev = slot;
+        if (slot != &moving) {
+            VCALL(slot, 4);
+            if (moving.next != NULL) {
+                slot->next = &moving;
+                slot->prev = moving.prev;
+                moving.prev->next = slot;
+                moving.prev = slot;
             }
-            slot->obj = local.obj;
+            slot->obj = moving.obj;
         }
     }
 
-    {
-        void *obj = local.obj;
-        CALL(CardView_MoveTo, obj, to);
-        CALL(CardView_SnapToSpot, obj);
-    }
+    CardView *view = (CardView *)moving.obj;
+    CALL(CardView_MoveTo, view, to);
+    CALL(CardView_SnapToSpot, view);
 
-    local.vtbl = (void **)ADDR(CardViewRef_Vtable);
-    return CALL(SharedRef_Release, &local);
+    moving.vtbl = ADDR(CardViewRef_Vtable);
+    return CALL(SharedRef_Release, &moving);
 }

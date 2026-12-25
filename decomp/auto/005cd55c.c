@@ -1,58 +1,67 @@
 #include "../decomp.h"
 
-/* CRT _write: writes to an fd table entry, with text-mode LF->CRLF translation, append seek and Ctrl-Z EOF handling */
+/* what the CRT keeps about an open file, in blocks of 32 */
+typedef struct {
+    uint32_t handle;
+    uint8_t flags;              /* 0x20 append, 0x40 a device, 0x80 text mode */
+    uint8_t unknown5[0x1f];
+} LowioFile;
+_Static_assert(sizeof(LowioFile) == 0x24, "LowioFile");
+
+/* CRT _write: writes to an fd table entry, with text-mode LF->CRLF translation,
+    append seek and Ctrl-Z EOF handling */
 GAME_FN(0x5cd55c, CDECLCALL, int32_t, Crt_WriteFileUnlocked, (uint32_t fd, char *buf, uint32_t count))
 {
-    uint32_t writtenTotal = 0;
-    uint32_t newlineCount = 0;
+    uint32_t total = 0;
+    uint32_t added = 0;
     uint32_t written;
-    uint32_t err;
-    char outbuf[0x401];
-    uint32_t tableSlot;
-    uint32_t entryOff;
+    uint32_t error;
+    char translated[0x401];
+    LowioFile **block;
+    uint32_t index;
 
     if (count == 0)
         return 0;
 
-    tableSlot = ADDR(Lowio_Blocks) + (uint32_t)((int32_t)fd >> 5) * 4u;
-    entryOff = (fd & 0x1fu) * 0x24u;
+    block = &((LowioFile **)ADDR(Lowio_Blocks))[(int32_t)fd >> 5];
+    index = fd & 0x1f;
 
-    if (*(uint8_t *)(*(uint32_t *)tableSlot + entryOff + 4) & 0x20)
+    if ((*block)[index].flags & 0x20)
         CALL(Crt_SeekFileUnlocked, fd, 0, 2);
 
     {
-        uint32_t entry = *(uint32_t *)tableSlot + entryOff;
-        if (!(*(uint8_t *)(entry + 4) & 0x80)) {
-            if (!WIN32(WriteFile, *(uint32_t *)entry, buf, count, &written, 0)) {
-                err = WIN32(GetLastError);
+        LowioFile *entry = *block + index;
+        if (!(entry->flags & 0x80)) {
+            if (!WIN32(WriteFile, entry->handle, buf, count, &written, 0)) {
+                error = WIN32(GetLastError);
             } else {
-                err = 0;
-                writtenTotal = written;
+                error = 0;
+                total = written;
             }
         } else {
             char *cursor = buf;
-            err = 0;
+            error = 0;
             for (;;) {
-                char *out = outbuf;
+                char *out = translated;
                 uint32_t len;
                 uint32_t handle;
                 while (count > (uint32_t)(cursor - buf)) {
                     char c = *cursor++;
                     if (c == '\n') {
-                        newlineCount++;
+                        added++;
                         *out++ = '\r';
                     }
                     *out++ = c;
-                    if ((int32_t)(out - outbuf) >= 0x400)
+                    if ((int32_t)(out - translated) >= 0x400)
                         break;
                 }
-                len = (uint32_t)(out - outbuf);
-                handle = *(uint32_t *)(*(uint32_t *)tableSlot + entryOff);
-                if (!WIN32(WriteFile, handle, outbuf, len, &written, 0)) {
-                    err = WIN32(GetLastError);
+                len = (uint32_t)(out - translated);
+                handle = (*block)[index].handle;
+                if (!WIN32(WriteFile, handle, translated, len, &written, 0)) {
+                    error = WIN32(GetLastError);
                     break;
                 }
-                writtenTotal += written;
+                total += written;
                 if ((int32_t)written < (int32_t)len)
                     break;
                 if (count <= (uint32_t)(cursor - buf))
@@ -61,18 +70,20 @@ GAME_FN(0x5cd55c, CDECLCALL, int32_t, Crt_WriteFileUnlocked, (uint32_t fd, char 
         }
     }
 
-    if (writtenTotal != 0)
-        return (int32_t)(writtenTotal - newlineCount);
-    if (err != 0) {
-        if (err == 5) {
+    /* the added carriage returns do not count */
+    if (total != 0)
+        return (int32_t)(total - added);
+    if (error != 0) {
+        if (error == 5) {
             *(uint32_t *)CALL(Crt_GetErrnoPtr) = 9;
             *(uint32_t *)CALL(Crt_GetDosErrnoPtr) = 5;
         } else {
-            CALL(Errno_MapOsError, err);
+            CALL(Errno_MapOsError, error);
         }
         return -1;
     }
-    if ((*(uint8_t *)(*(uint32_t *)tableSlot + entryOff + 4) & 0x40) && (*(uint8_t *)buf == 0x1a))
+    /* a Ctrl-Z to a device is not an error */
+    if (((*block)[index].flags & 0x40) && (*(uint8_t *)buf == 0x1a))
         return 0;
     *(uint32_t *)CALL(Crt_GetErrnoPtr) = 0x1c;
     *(uint32_t *)CALL(Crt_GetDosErrnoPtr) = 0;

@@ -1,153 +1,115 @@
-#include "../decomp.h"
+#include "../types/battle.h"
+#include "../types/cpu.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-GAME_FN(0x5a1240, CDECLCALL, uint32_t, BattleStep_PickAttacker, (uint32_t param_1)) {
-    uint32_t toggle;
-    uint32_t state;
+/* the player goes on from the battle phase, with or without a main phase 2 after it */
+static void end_battle_step(void) {
+    uint32_t phase = Duel_Phase;
+    Duel_PhaseStep &= 0xff00;
+    DUEL.phase.word = (uint16_t)((phase & 0xff) | (BATTLE_STEP_END << 8));
+}
 
-    toggle = ((uint32_t)GAME_VAR(uint16_t, ADDR(Battle_State)) ^ param_1) & 1u;
-    state = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep)) & 0xffu;
-    GAME_VAR(uint16_t, ADDR(Battle_State)) ^= (uint16_t)toggle;
+/* on to substep 10, which waits for the player's answer */
+static void wait_for_answer(void) {
+    uint32_t step = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep)) & 0xff0a;
+    Duel_PhaseStep = (uint16_t)(step | 0xa);
+}
 
-    if (state == 0) {
-        CALL(Duel_ChangeFlag, 0, 0);
-        CALL(Player_UpdateAttackers, ADDR(Player_LifePoints), param_1, 0, 0);
-        {
-            uint32_t edx = GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u;
-            GAME_VAR(uint16_t, ADDR(Battle_State)) &= 0xff9bu;
-            if (param_1 == edx) {
-                CALL(Cursor_Set, param_1, 0, 0);
+/* one step of a battle: the computer or the player picks the monster that attacks,
+ * or the player asks to leave the battle phase */
+GAME_FN(0x5a1240, CDECLCALL, uint32_t, BattleStep_PickAttacker, (uint32_t player)) {
+    uint32_t substep = DUEL.battle_substep;
+    BATTLE.attacker = player;
+
+    switch (substep) {
+    case 0: {
+        CALL(Duel_ChangeFlag, DUEL_FLAG_IN_DAMAGE, 0);
+        CALL(Player_UpdateAttackers, ADDR(PLAYERS[0]), player, 0, 0);
+        uint32_t viewer = SEATS.viewer;
+        BATTLE.is_direct = 0;
+        BATTLE.zero_attack = 0;
+        BATTLE.by_effect = 0;
+        if (player == viewer)
+            CALL(Cursor_Set, player, 0, 0);
+        CALL(Event_Post, EVENT_SHOW_ATTACKERS, PLAYER_OF(player)->can_attack, 0, 0);
+        uint32_t step = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep));
+        uint32_t low = GAME_VAR(uint8_t, ADDR(Duel_PhaseStep));
+        Duel_PhaseStep ^= (uint16_t)(((step + 1) ^ low) & 0xff);
+        return 0;
+    }
+    case 1: {
+        if (IS_COMPUTER(player)) {
+            if (CALL(Cpu_PickAttacker, player) != 0) {
+                uint32_t pick = CPU_PLAN.attack.attacker;
+                BATTLE.state = (BATTLE.state & 0xf8e7) | (pick << 8);
+                return 1;
             }
+            end_battle_step();
+            return 0;
         }
-        {
-            uint32_t side = param_1 & 1u;
-            uint16_t v = *(uint16_t *)(uintptr_t)(ADDR(Player_Attackers) + 0xd44u * side);
-            CALL(Event_Post, 0x56, (uint32_t)v, 0, 0);
+        uint32_t picked = 0;
+        if (CALL(Menu_RunAtCursor) != 0)
+            return 0;
+        uint32_t clicked = CALL(Phase_GetClicked);
+        if ((int32_t)clicked > 0 && CALL(Player_HasMark, player, KIND_WEATHER_REPORT) != 0) {
+            picked = 2;
+        } else if (clicked == PHASE_MAIN2) {
+            CALL(Sound_PlayMenu, 1);
+            Dialog_Answer = 0;
+            wait_for_answer();
+            return 0;
+        } else if (clicked == PHASE_END) {
+            CALL(Sound_PlayMenu, 1);
+            Dialog_Answer = 1;
+            wait_for_answer();
+            return 0;
         }
-        {
-            uint32_t edx = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep));
-            uint32_t bl = GAME_VAR(uint8_t, ADDR(Duel_PhaseStep));
-            edx = edx + 1u;
-            edx = (edx & 0xffffff00u) | ((edx ^ bl) & 0xffu);
-            edx &= 0xffu;
-            Duel_PhaseStep ^= (uint16_t)edx;
+        if (Input_Pressed & INPUT_CANCEL)
+            picked = CALL(Player_HasMark, player, KIND_WEATHER_REPORT) + 1;
+        if (picked == 0)
+            return 0;
+        CALL(Dialog_SetText, 0xdd - (picked == 2));
+        CALL(Dialog_SetKind, DIALOG_THREE_CHOICES, 2);
+        wait_for_answer();
+        return 0;
+    }
+    case 10: {
+        if (Dialog_Answer == 2) {
+            uint16_t step = Duel_PhaseStep;
+            Duel_PhaseStep = (uint16_t)((step & 0xff01) | 1);
+            return 0;
+        }
+        uint32_t has_mark = CALL(Player_HasMark, player, KIND_WEATHER_REPORT);
+        uint32_t diff = Dialog_Answer - has_mark;
+        if (diff == 0xffffffff) {
+            uint32_t phase = Duel_Phase;
+            Duel_PhaseStep &= 0xff00;
+            GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x7fff;
+            DUEL.phase.word = (uint16_t)((phase & 0xff) | (BATTLE_STEP_END << 8));
+            return 0;
+        }
+        if (diff == 0) {
+            uint32_t phase = Duel_Phase;
+            Duel_PhaseStep &= 0xff00;
+            GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x7fff;
+            DUEL.phase.word = (uint16_t)((phase & 0xff) | (BATTLE_STEP_END << 8));
+            CALL(Player_DropMark, player, KIND_WEATHER_REPORT, 1);
+            return 0;
+        }
+        if (diff == 1) {
+            uint32_t phase = Duel_Phase;
+            Duel_PhaseStep &= 0xff00;
+            GAME_VAR(uint16_t, ADDR(Duel_ListState)) |= 0x8000;
+            DUEL.phase.word = (uint16_t)((phase & 0xff) | (BATTLE_STEP_END << 8));
+            return 0;
         }
         return 0;
     }
-    if (state == 1) {
-        uint32_t t = ((uint32_t)Duel_Seats >> 1) & 3u;
-        t = t >> (param_1 & 31u);
-        if (t & 1u) {
-            if (CALL(Cpu_PickAttacker, param_1) != 0) {
-                uint32_t a = GAME_VAR(uint8_t, ADDR(Cpu_Attack)) & 0x70u;
-                uint32_t c = GAME_VAR(uint16_t, ADDR(Battle_State)) & 0xf8e7u;
-                GAME_VAR(uint16_t, ADDR(Battle_State)) = (uint16_t)(c | (a << 4));
-                return 1;
-            }
-            {
-                uint32_t v = Duel_Phase;
-                Duel_PhaseStep &= 0xff00u;
-                v &= 0xffu;
-                v |= 0x0c00u;
-                GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)v;
-            }
-            return 0;
-        }
-        {
-            uint32_t esi = 0;
-            uint32_t edi;
-            int check45;
-            if (CALL(Menu_RunAtCursor) != 0) return 0;
-            edi = CALL(Phase_GetClicked);
-            if ((int32_t)edi > 0) {
-                if (CALL(Player_HasMark, param_1, 0x246) != 0) {
-                    esi = 2;
-                    check45 = 0;
-                } else {
-                    check45 = 1;
-                }
-            } else {
-                check45 = 1;
-            }
-            if (check45) {
-                if (edi == 4) {
-                    CALL(Sound_PlayMenu, 1);
-                    {
-                        uint32_t e = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep)) & 0xff0au;
-                        Dialog_Answer = 0;
-                        e |= 0xau;
-                        Duel_PhaseStep = (uint16_t)e;
-                    }
-                    return 0;
-                }
-                if (edi == 5) {
-                    CALL(Sound_PlayMenu, 1);
-                    {
-                        uint32_t e = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep)) & 0xff0au;
-                        Dialog_Answer = 1;
-                        e |= 0xau;
-                        Duel_PhaseStep = (uint16_t)e;
-                    }
-                    return 0;
-                }
-            }
-            if (Input_Pressed & 0x102u) {
-                esi = CALL(Player_HasMark, param_1, 0x246) + 1u;
-            }
-            if (esi == 0) return 0;
-            CALL(Dialog_SetText, 0xddu - (esi == 2 ? 1u : 0u));
-            CALL(Dialog_SetKind, 3, 2);
-            {
-                uint32_t e = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep)) & 0xff0au;
-                e |= 0xau;
-                Duel_PhaseStep = (uint16_t)e;
-            }
-            return 0;
-        }
     }
-    if (state == 10) {
-        if (Dialog_Answer == 2) {
-            uint16_t w = Duel_PhaseStep;
-            Duel_PhaseStep = (uint16_t)((w & 0xff01u) | 1u);
-            return 0;
-        }
-        {
-            uint32_t r = CALL(Player_HasMark, param_1, 0x246);
-            uint32_t diff = (uint32_t)Dialog_Answer - r;
-            if (diff == 0xffffffffu) {
-                uint32_t v = Duel_Phase;
-                Duel_PhaseStep &= 0xff00u;
-                GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x7fffu;
-                v &= 0xffu;
-                v |= 0x0c00u;
-                GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)v;
-                return 0;
-            }
-            if (diff == 0u) {
-                uint32_t v = Duel_Phase;
-                Duel_PhaseStep &= 0xff00u;
-                GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x7fffu;
-                v &= 0xffu;
-                v |= 0x0c00u;
-                GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)v;
-                CALL(Player_DropMark, param_1, 0x246, 1);
-                return 0;
-            }
-            if (diff == 1u) {
-                uint32_t v = Duel_Phase;
-                Duel_PhaseStep &= 0xff00u;
-                GAME_VAR(uint16_t, ADDR(Duel_ListState)) |= 0x8000u;
-                v &= 0xffu;
-                v |= 0x0c00u;
-                GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)v;
-                return 0;
-            }
-            return 0;
-        }
-    }
-    GAME_VAR(uint16_t, ADDR(Battle_State)) &= 0xff67u;
-    {
-        uint32_t v = ((uint32_t)GAME_VAR(uint16_t, ADDR(Battle_State)) >> 8) & 7u;
-        CALL(AttackDisplay_SetAttacker, v);
-    }
+    BATTLE.is_paid = 0;
+    BATTLE.costs_done = 0;
+    BATTLE.new_target = 0;
+    CALL(AttackDisplay_SetAttacker, BATTLE.attacker_place);
     return 1;
 }

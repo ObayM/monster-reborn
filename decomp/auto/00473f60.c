@@ -1,43 +1,40 @@
+#include "../types/deck_windows.h"
 #include "../pictures.h"
 
-/* tears down the notice window: its ok button, the windows opened on it and the loaded pictures */
-GAME_FN(0x473f60, THISCALL, uint32_t, NoticeWindow_Destruct, (uint8_t *self)) {
-    uint8_t *pictures = self + 0x10;    /* panel.pictures, the AssetList behind the window */
+GAME_FN(0x473f60, THISCALL, uint32_t, NoticeWindow_Destruct, (NoticeWindow *self)) {
+    Layout *pictures = &self->panel.pictures;
 
-    CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 1, AT_Button_Destruct);
+    CALL(Array_DestructEach, &self->ok, sizeof(Button), 1, AT_Button_Destruct);
 
-    /* let go of every window that was opened on top: run each SharedRef's destructor, then free the array */
+    /* the list of buttons: run each SharedRef's destructor, then free the array */
     {
-        uint8_t *window = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xe0);
-        uint8_t *window_end = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xe4);
-        for (; window != window_end; window += 0x10) {
-            uint32_t vtbl = FIELD(uint32_t, window, 0);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vtbl, 0), window, 0);
+        uint8_t *ref = self->panel.buttons.first;
+        uint8_t *end = self->panel.buttons.last;
+        for (; ref != end; ref += sizeof(SharedRef)) {
+            uint32_t vtbl = FIELD(uint32_t, ref, 0);
+            CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0), ref, 0);
         }
     }
-    CALL(Mem_Free, FIELD(uint32_t, self, 0xe0));
-    FIELD(uint32_t, self, 0xe0) = 0;
-    FIELD(uint32_t, self, 0xe4) = 0;
-    FIELD(uint32_t, self, 0xe8) = 0;
+    CALL(Mem_Free, self->panel.buttons.first);
+    self->panel.buttons.first = 0;
+    self->panel.buttons.last = 0;
+    self->panel.buttons.end = 0;
 
-    /* release the window's own name text, the String at pictures + 0x80 */
+    /* release the layout's name */
     {
-        uint32_t users = FIELD(uint32_t, self, 0x90);
-        if (users != 0) {
-            uint8_t *text = (uint8_t *)(uintptr_t)(users - 1);
-            uint8_t count = *text;
-            if (count == 0 || count == 0xff) {
-                CALL(Mem_Free, text);
-            } else {
-                *text = (uint8_t)(count - 1);
-            }
+        char *text = pictures->name.text;
+        if (text != 0) {
+            uint8_t *users = (uint8_t *)text - 1;
+            uint8_t count = *users;
+            if (count == 0 || count == 0xff)
+                CALL(Mem_Free, users);
+            else
+                *users = (uint8_t)(count - 1);
         }
     }
-    FIELD(uint32_t, self, 0x90) = 0;
-    FIELD(uint32_t, self, 0x94) = 0;
-    FIELD(uint32_t, self, 0x98) = 0;
+    String_Reset(&pictures->name);
 
-    FIELD(uint32_t, pictures, 0) = ADDR(ImageList_Vtable);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
     /* ImageList_Vtable + 0x14, the release-everything entry */
     CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
@@ -56,9 +53,10 @@ GAME_FN(0x473f60, THISCALL, uint32_t, NoticeWindow_Destruct, (uint8_t *self)) {
         }
     }
     CALL(Mem_Free, FIELD(uint32_t, self, 0x70));
-    FIELD(uint32_t, self, 0x70) = 0;
-    FIELD(uint32_t, self, 0x74) = 0;
-    FIELD(uint32_t, self, 0x78) = 0;
+    Vector *images = &pictures->list.images;
+    images->first = 0;
+    images->last = 0;
+    images->end = 0;
 
     CALL(AssetList_Destruct, pictures);
     return CALL(ScreenObject_Destruct, self);

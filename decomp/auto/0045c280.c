@@ -1,75 +1,66 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* returns one of several static 64-bit table values, with low in EAX and high in EDX */
-static uint64_t Pack64_45c280(uint32_t lo, uint32_t hi) {
-    return (uint64_t)lo | ((uint64_t)hi << 32);
+typedef struct Point {
+    uint32_t x;
+    uint32_t y;
+} Point;
+
+/* the pair goes out as one 64 bit value, x in eax and y in edx */
+static uint64_t Pair(uint32_t x, uint32_t y) {
+    return (uint64_t)x | (uint64_t)y << 32;
 }
 
-GAME_FN(0x45c280, CDECLCALL, uint64_t, Place_GetZonePos, (uint32_t a1, int32_t a2, int32_t a3)) {
-    uint32_t sel = (a1 == ((~(uint32_t)Duel_Seats) & 1u)) ? 1u : 0u;
-    int32_t sum = (int32_t)((uint32_t)a2 + (uint32_t)a3);
-    int32_t idx = a2;
-    int32_t off = a3;
-
+/* where on the screen a place of a player is. A zone and index that add up to 10 or less are one table zone */
+GAME_FN(0x45c280, CDECLCALL, uint64_t, Place_GetZonePos, (uint32_t player, int32_t zone, int32_t index)) {
+    int32_t sum = (int32_t)((uint32_t)zone + (uint32_t)index);
     if (sum <= 10) {
-        idx = sum;
-        off = 0;
+        zone = sum;
+        index = 0;
     }
+    const Point *monsters = (const Point *)Place_MonsterPos;
+    if ((uint32_t)zone > 15)
+        return Pair(monsters[2].x, 300);
+    uint32_t side = player == (~(uint32_t)Duel_Seats & 1) ? 1 : 0;
 
-    uint32_t u = (uint32_t)idx;
-    if (u > 15u) {
-        return Pack64_45c280(GAME_VAR(uint32_t, 0x5db570), 300u);
-    }
-
-    switch (u) {
+    switch ((uint32_t)zone) {
     case 0: case 1: case 2: case 3: case 4: {
-        uint32_t k = u + sel * 5u;
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_MonsterPos) + k * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db564u + k * 8u);
-        return Pack64_45c280(lo, hi);
+        const Point *at = &monsters[(uint32_t)zone + side * 5];
+        return Pair(at->x, at->y);
     }
     case 5: case 6: case 7: case 8: case 9: {
-        uint32_t k = u + sel * 5u;
-        uint32_t lo = *(const uint32_t *)((ADDR(TextImage_Vtable) + 0x5c) + k * 8u);
-        uint32_t hi = *(const uint32_t *)((ADDR(TextImage_Vtable) + 0x60) + k * 8u);
-        return Pack64_45c280(lo, hi);
+        const Point *at = &((const Point *)0x5db4e8)[(uint32_t)zone + side * 5];
+        return Pair(at->x, at->y);
     }
-    case 10: {
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_FieldSpellPos) + sel * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db5e4u + sel * 8u);
-        return Pack64_45c280(lo, hi);
+    case PLACE_FIELD: {
+        const Point *at = &((const Point *)Place_FieldSpellPos)[side];
+        return Pair(at->x, at->y);
     }
-    case 11: {
-        int32_t count = *(const int32_t *)(ADDR(Hand_CardCount) + a1 * 4u);
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_HandPos) + sel * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db60cu + sel * 8u);
-        if (off < count) {
-            uint32_t p = *(const uint32_t *)(ADDR(Hand_PositionsFirst) + a1 * 16u);
-            lo = *(const uint32_t *)(p + (uint32_t)off * 8u);
-        }
-        return Pack64_45c280(lo, hi);
+    case PLACE_HAND: {
+        int32_t count = Hand_CardCount[player];
+        const Point *at = &((const Point *)Place_HandPos)[side];
+        uint32_t x = at->x;
+        uint32_t y = at->y;
+        if (index < count)
+            x = ((const Point *)Hand_PositionsFirst[player * 4])[index].x;
+        return Pair(x, y);
     }
-    case 12: {
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_FusionPos) + sel * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db5d4u + sel * 8u);
-        return Pack64_45c280(lo, hi);
+    case PLACE_FUSION: {
+        const Point *at = &((const Point *)Place_FusionPos)[side];
+        return Pair(at->x, at->y);
     }
-    case 13: {
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_DeckPos) + sel * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db5b4u + sel * 8u);
-        return Pack64_45c280(lo, hi);
+    case PLACE_DECK: {
+        const Point *at = &((const Point *)Place_DeckPos)[side];
+        return Pair(at->x, at->y);
     }
-    case 14: {
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_GravePos) + sel * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db5c4u + sel * 8u);
-        return Pack64_45c280(lo, hi);
+    case PLACE_GRAVE: {
+        const Point *at = &((const Point *)Place_GravePos)[side];
+        return Pair(at->x, at->y);
     }
-    case 15: {
-        uint32_t lo = *(const uint32_t *)(ADDR(Place_Zone15Pos) + sel * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db5f4u + sel * 8u);
-        return Pack64_45c280(lo, hi);
+    case PLACE_BANISHED: {
+        const Point *at = &((const Point *)Place_Zone15Pos)[side];
+        return Pair(at->x, at->y);
     }
     default:
-        return Pack64_45c280(GAME_VAR(uint32_t, 0x5db570), 300u);
+        return Pair(monsters[2].x, 300);
     }
 }

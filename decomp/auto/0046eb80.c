@@ -1,49 +1,31 @@
-#include "../types/std.h"
+#include "../types/thin_scroll_bar.h"
 
-/* destructor: releases a ref-counted string, tears down embedded sub-objects and resets vtables */
-GAME_FN(0x46eb80, THISCALL, void, DetailBar_Destruct, (uint8_t *self)) {
-    uint32_t text = FIELD(uint32_t, self, 0xe4);
-    if (text != 0) {
-        uint8_t users = *(uint8_t *)(text - 1);
-        if (users == 0 || users == 0xff) {
-            CALL(Mem_Free, text - 1);
-        } else {
-            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
-        }
+/* destructor */
+GAME_FN(0x46eb80, THISCALL, void, DetailBar_Destruct, (ThinScrollBar *self)) {
+    Layout *pictures = &self->pictures;
+    char *text = pictures->name.text;
+    if (text) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff)
+            CALL(Mem_Free, users);
+        else
+            *users = count - 1;
     }
-    FIELD(uint32_t, self, 0xe4) = 0;
-    FIELD(uint32_t, self, 0xe8) = 0;
-    FIELD(uint32_t, self, 0xec) = 0;
+    String_Reset(&pictures->name);
 
-    FIELD(uint32_t, self, 0x64) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x64, 0x7fffffff);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
+    Vector *images = &pictures->list.images;
+    uint8_t *last = images->last;
+    uint8_t *first = images->first;
+    CALL(OwnVec_Erase, images, first, last);
+    CALL(OwnVec_Clear, images);
+    CALL(AssetList_Destruct, pictures);
 
-    {
-        uint32_t last = FIELD(uint32_t, self, 0xc8);
-        uint32_t first = FIELD(uint32_t, self, 0xc4);
-        CALL(OwnVec_Erase, self + 0xc0, first, last);
-    }
-    CALL(OwnVec_Clear, self + 0xc0);
-    CALL(AssetList_Destruct, self + 0x64);
-
-    FIELD(uint32_t, self, 0x00) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
-
-    SharedRef *ref = &FIELD(SharedRef, self, 0x04);
-    if (ref->next != NULL) {
-        if (ref->next == ref) {
-            void *obj = ref->obj;
-            if (obj != 0) {
-                uint32_t vtable = *(uint32_t *)obj;
-                CALL_THIS(*(uint32_t *)(vtable + 0x24), obj, 1);
-            }
-        } else {
-            ref->next->prev = ref->prev;
-            ref->prev->next = ref->next;
-        }
-        ref->prev = NULL;
-        ref->next = NULL;
-    }
-    ref->obj = NULL;
-    ref->vtbl = ADDR(BaseRef_Vtable);
+    self->control.vtbl = ADDR(Control_Vtable);
+    SharedRef *game = &self->control.game;
+    game->vtbl = ADDR(MouseRef_Vtable);
+    SHARED_REF_LEAVE(game, VCALL(obj, 0x24, 1))
+    game->vtbl = ADDR(BaseRef_Vtable);
 }

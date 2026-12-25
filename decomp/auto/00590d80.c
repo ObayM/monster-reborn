@@ -1,79 +1,56 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x590d80, CDECLCALL, uint32_t, Run_DestinyBoard, (uint8_t *param)) {
-    uint32_t w = *(uint16_t *)(param + 2);
-    uint32_t sel = w & 1;
-    uint32_t idx = (w >> 1) & 0x1f;
+/* Destiny Board: lays down its next letter. A letter taken from the hand that Graverobber had stolen costs 2000 */
+GAME_FN(0x590d80, CDECLCALL, uint32_t, Run_DestinyBoard, (Effect *effect)) {
+    uint16_t from = effect->from;
+    uint32_t player = from & 1;
+    uint32_t place = (from >> 1) & 0x1f;
 
-    uint32_t res = CALL(Field_FindFreeSpellZone, sel);
+    uint32_t zone = CALL(Field_FindFreeSpellZone, player);
+    Place *board = PLACE_OF(player, place);
+    uint32_t letters = board->turns;
 
-    uint8_t *entry = (uint8_t *)ADDR(Place_Card) + sel * 0xd44 + idx * 0x90;
-    uint32_t kind = ((uint32_t)(*(uint8_t *)(entry + 6)) >> 2) & 0xf;
-
-    if ((*(uint8_t *)(param + 4) & 4) != 0) {
+    if (effect->negated)
         return 0;
-    }
-    if ((*(uint32_t *)entry & 0xfff) != (uint32_t)(*(uint16_t *)(param + 0))) {
+    if (board->card.id != effect->id)
         return 0;
-    }
 
-    if ((w & 0x3000) == 0) {
-        uint32_t r = CALL(Event_Post, (w << 15) | 0xe5u, 0, idx, 0);
-        return r & 0xffff0000u;
-    }
-
-    if (kind > 3) {
+    if ((from & 0x3000) == 0)   /* part 0 */
+        return CALL(Event_Post, (uint32_t)from << 15 | EVENT_SHOW_DESTINY_LETTER, 0, place, 0) & 0xffff0000;
+    if (letters > 3)
         return 0;
+
+    uint32_t wanted = KIND_SPIRIT_MESSAGE_I + letters;
+
+    if (CALL(Deck_CountKind, player, wanted) != 0) {
+        CALL(Event_Post, EVENT_OF(player, EVENT_COUNT_TURNS), place, 1, 0);
+        CALL(Deck_SummonKind, player, wanted, zone);
+        CALL(Event_Post, EVENT_OF(player, EVENT_SHOW_DESTINY_LETTER), letters + 1, zone, 0);
+        return CALL(Event_Post, EVENT_OF(player, EVENT_SHUFFLE_DECK), 0, 0, 0) & 0xffff0000;
     }
 
-    uint32_t sVar3 = 0x605 + kind;
-    uint32_t flag = sel ? 0x8000u : 0u;
+    uint8_t hand_count = PLAYER_OF(player)->hand_count;
+    if (hand_count == 0)
+        return 0;
 
-    uint32_t r = CALL(Deck_CountKind, sel, sVar3);
-    if (r != 0) {
-        CALL(Event_Post, flag | 0x8bu, idx, 1, 0);
-        CALL(Deck_SummonKind, sel, sVar3, res);
-        CALL(Event_Post, flag | 0xe5u, kind + 1, res, 0);
-        uint32_t rr = CALL(Event_Post, flag | 0x60u, 0, 0, 0);
-        return rr & 0xffff0000u;
+    uint32_t i = 0;
+    for (;;) {
+        uint32_t kind = CALL(Card_Kind, PLAYER_OF(player)->hand[i].id);
+        if ((kind & 0xffff) == wanted)
+            break;
+        i++;
+        if (hand_count <= i)
+            return kind & 0xffff0000;
     }
 
-    uint32_t uVar6 = 0;
-    uint8_t count = *(uint8_t *)(ADDR(Player_HandCount) + sel * 0xd44);
-    if (count != 0) {
-        uint8_t *p = (uint8_t *)ADDR(Player_Hand) + sel * 0xd44;
-        uint32_t i = 0;
-        for (;;) {
-            uint32_t low = (uint32_t)(*(uint16_t *)p) & 0xfff;
-            uint32_t rr = CALL(Card_Kind, low);
-            uVar6 = rr;
-            if ((rr & 0xffffu) == sVar3) {
-                break;
-            }
-            i++;
-            p += 4;
-            if ((uint32_t)count <= i) {
-                return rr & 0xffff0000u;
-            }
-        }
+    CALL(Event_Post, EVENT_OF(player, EVENT_COUNT_TURNS), place, 1, 0);
+    uint32_t serial = Card_Serial(PLAYER_OF(player)->hand[i].word);
+    CALL(Event_PutOnField, player, PLACE_HAND, serial, player, zone, 1, 0);
+    CALL(Event_Post, EVENT_OF(player, EVENT_SHOW_DESTINY_LETTER), letters + 1, zone, 0);
 
-        CALL(Event_Post, flag | 0x8bu, idx, 1, 0);
-
-        uint32_t v = *(uint32_t *)((uint8_t *)ADDR(Player_Hand) + sel * 0xd44 + i * 4);
-        uint32_t q = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
-        CALL(Event_PutOnField, sel, 0xb, q, sel, res, 1, 0);
-
-        CALL(Event_Post, flag | 0xe5u, kind + 1, res, 0);
-
-        uint32_t v2 = *(uint32_t *)((uint8_t *)ADDR(Player_Hand) + sel * 0xd44 + i * 4);
-        uint32_t q2 = ((v2 >> 12) & 1) + ((v2 >> 24) & 0x7f) * 2;
-        uint32_t j = CALL(Player_FindStolenCard, sel, q2);
-        uVar6 = 0;
-        if (j != 0) {
-            uint32_t c = CALL(Card_FromKind, 0x443);
-            CALL(Event_ShowCard, sel, c);
-            uVar6 = CALL(Player_TakeDamage, sel, 2000);
-        }
-    }
-    return uVar6 & 0xffff0000u;
+    if (CALL(Player_FindStolenCard, player, Card_Serial(PLAYER_OF(player)->hand[i].word)) == 0)
+        return 0;
+    uint32_t graverobber = CALL(Card_FromKind, KIND_GRAVEROBBER);
+    CALL(Event_ShowCard, player, graverobber);
+    return CALL(Player_TakeDamage, player, 2000) & 0xffff0000;
 }

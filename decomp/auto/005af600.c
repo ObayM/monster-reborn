@@ -1,224 +1,206 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x5af600, CDECLCALL, uint32_t, Cpu_ChooseFromSelection, (uint32_t param_1, uint32_t param_2)) {
+/* the higher of a card's attack and defense */
+static uint32_t best_stat(uint32_t card)
+{
+    uint32_t defense = CALL(Card_Defense, card) & 0xffff;
+    uint32_t attack = CALL(Card_Attack, card) & 0xffff;
+    if ((uint16_t)attack > (uint16_t)defense) return CALL(Card_Attack, card) & 0xffff;
+    return CALL(Card_Defense, card) & 0xffff;
+}
+
+/* the same, asked the other way round */
+static uint32_t best_stat_to_take(uint32_t card)
+{
+    uint32_t defense = CALL(Card_Defense, card) & 0xffff;
+    uint32_t attack = CALL(Card_Attack, card) & 0xffff;
+    if ((uint16_t)attack <= (uint16_t)defense) return CALL(Card_Defense, card) & 0xffff;
+    return CALL(Card_Attack, card) & 0xffff;
+}
+
+/* which card the computer takes when it's offered a list to pick from */
+GAME_FN(0x5af600, CDECLCALL, uint32_t, Cpu_ChooseFromSelection, (uint32_t player, uint32_t card)) {
     uint32_t count = GAME_VAR(uint32_t, ADDR(Selection_Count)) & 0xffff;
-    uint32_t *cards = (uint32_t *)ADDR(Selection_Cards);
-    uint32_t r, id, i, j, cid, v1, v2, val, w;
-    uint32_t cand, bestVal, validCount, best2, bestIdx, bit;
-    int32_t maxOut1, maxOut2, best, k;
-    int32_t out[3];
-
+    const Card *cards = SELECTION.cards;
+    uint32_t found, kind, i;
     if (count == 0) return 0xffffffff;
 
-    if (CALL(Player_HasKindAnywhere, param_1, 0x14) != 0) {
-        id = CALL(Card_Kind, param_2) & 0xffff;
-        if (id > 0x447) {
-            if ((uint32_t)(id - 0x45c) <= 0x2c) {
-                if (id == 0x45c || id == 0x487 || id == 0x488) goto case_45c;
-                if (id == 0x463) goto case_41e;
-                if (id == 0x47b) goto case_47b;
+    /* while Exodia's head is in play, take what gets the other pieces */
+    if (CALL(Player_HasKindAnywhere, player, KIND_EXODIA_THE_FORBIDDEN_ONE) != 0) {
+        kind = CALL(Card_Kind, card) & 0xffff;
+        if (kind > KIND_CALL_OF_THE_HAUNTED) {
+            if (kind - KIND_SPEAR_CRETIN <= KIND_PREMATURE_BURIAL - KIND_SPEAR_CRETIN) {
+                if (kind == KIND_SPEAR_CRETIN || kind == KIND_THE_SHALLOW_GRAVE || kind == KIND_PREMATURE_BURIAL) goto bring_back;
+                if (kind == KIND_MYSTIC_TOMATO) goto bring_back_or_other;
+                if (kind == KIND_BACKUP_SOLDIER) goto get_exodia_piece;
             }
-            goto main_filter;
+            goto by_card;
         }
-        if (id == 0x447) goto case_45c;
-        if (id > 0x3f0) {
-            if (id == 0x41e) goto case_41e;
-            if (id == 0x439) goto case_439;
-            goto main_filter;
+        if (kind == KIND_CALL_OF_THE_HAUNTED) goto bring_back;
+        if (kind > KIND_MONSTER_REBORN) {
+            if (kind == KIND_LAST_WILL) goto bring_back_or_other;
+            if (kind == KIND_PAINFUL_CHOICE) goto offer_pieces;
+            goto by_card;
         }
-        if (id == 0x3f0) goto case_45c;
-        if (id == 0x2f || id == 0x23d) goto case_47b;
-        goto main_filter;
+        if (kind == KIND_MONSTER_REBORN) goto bring_back;
+        if (kind == KIND_SANGAN || kind == KIND_WITCH_OF_THE_BLACK_FOREST) goto get_exodia_piece;
+        goto by_card;
     }
-    goto main_filter;
+    goto by_card;
 
-case_45c:
-    r = CALL(Selection_FindKindOf, param_1, 0x2f);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKindOf, param_1, 0x23d);
-    if ((int32_t)r >= 0) return r;
-    goto main_filter;
+bring_back:
+    found = CALL(Selection_FindKindOf, player, KIND_SANGAN);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKindOf, player, KIND_WITCH_OF_THE_BLACK_FOREST);
+    if ((int32_t)found >= 0) return found;
+    goto by_card;
 
-case_47b:
-    r = CALL(Selection_FindKind, 0x10);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKind, 0x11);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKind, 0x12);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKind, 0x13);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKind, 0x14);
-    if ((int32_t)r >= 0) return r;
-    goto main_filter;
+get_exodia_piece:
+    found = CALL(Selection_FindKind, KIND_RIGHT_LEG_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKind, KIND_LEFT_LEG_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKind, KIND_RIGHT_ARM_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKind, KIND_LEFT_ARM_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKind, KIND_EXODIA_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    goto by_card;
 
-case_41e:
-    r = CALL(Selection_FindKindOf, param_1, 0x2f);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKindOf, param_1, 0x23d);
-    if ((int32_t)r >= 0) return r;
-    return CALL(Selection_FindOther, 0x14);
+bring_back_or_other:
+    found = CALL(Selection_FindKindOf, player, KIND_SANGAN);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKindOf, player, KIND_WITCH_OF_THE_BLACK_FOREST);
+    if ((int32_t)found >= 0) return found;
+    return CALL(Selection_FindOther, KIND_EXODIA_THE_FORBIDDEN_ONE);
 
-case_439:
-    r = CALL(Selection_FindKind, 0x11);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKind, 0x12);
-    if ((int32_t)r >= 0) return r;
-    r = CALL(Selection_FindKind, 0x13);
-    if ((int32_t)r >= 0) return r;
-    return CALL(Selection_FindOther, 0x14);
+offer_pieces:
+    found = CALL(Selection_FindKind, KIND_LEFT_LEG_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKind, KIND_RIGHT_ARM_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    found = CALL(Selection_FindKind, KIND_LEFT_ARM_OF_THE_FORBIDDEN_ONE);
+    if ((int32_t)found >= 0) return found;
+    return CALL(Selection_FindOther, KIND_EXODIA_THE_FORBIDDEN_ONE);
 
-main_filter:
-    id = CALL(Card_Kind, param_2) & 0xffff;
-    if (id > 0x443) {
-        if (id > 0x5ef) {
-            if (id == 0x5fc) goto min_select;
-            goto filter_select;
+by_card:
+    kind = CALL(Card_Kind, card) & 0xffff;
+    if (kind > KIND_GRAVEROBBER) {
+        if (kind > KIND_TEMPEST_DRAGON_RULER_OF_STORMS) {
+            if (kind == KIND_SKULL_LAIR) goto give_up_weakest;
+            goto strongest;
         }
-        if (id >= 0x5ea) goto min_select;
-        if (id != 0x45c) goto filter_select;
-        if (CALL(Field_CountActiveBoth, 0x47f) != 0) goto filter_select;
+        if (kind >= KIND_DARK_NECROFEAR) goto give_up_weakest;
+        if (kind != KIND_SPEAR_CRETIN) goto strongest;
+        if (CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) != 0) goto strongest;
         if ((int32_t)count <= 0) return 0xffffffff;
         for (i = 0; i < count; i++) {
-            if (CALL(Selection_IsTaken, i) == 0) {
-                if ((uint16_t)(cards[i] & 0xfff) == (uint16_t)param_2)
-                    return i;
-            }
+            if (CALL(Selection_IsTaken, i) == 0 && cards[i].id == (uint16_t)card) return i;
         }
-        goto filter_select;
+        goto strongest;
     }
-    if (id == 0x443) {
-        k = (int32_t)count - 1;
-        if (k >= 0) {
-            do {
-                if (CALL(Selection_IsTaken, (uint32_t)k) == 0) {
-                    if ((uint16_t)(cards[k] & 0xfff) == Cpu_GraverobberPick)
-                        return (uint32_t)k;
-                }
-                k--;
-            } while (k >= 0);
+    if (kind == KIND_GRAVEROBBER) {
+        for (int32_t k = (int32_t)count - 1; k >= 0; k--) {
+            if (CALL(Selection_IsTaken, k) == 0 && cards[k].id == Cpu_GraverobberPick) return k;
         }
-        goto table_scan;
+        goto wanted_kinds;
     }
-    if (id == 0x65 || id == 0x1ab) goto table_scan;
-    if (id == 0x400) {
+    if (kind == KIND_MASK_OF_DARKNESS || kind == KIND_MAGICIAN_OF_FAITH) goto wanted_kinds;
+    if (kind == KIND_SOUL_RELEASE) {
         i = 0;
-        if ((int32_t)count > 0) {
-            for (; i < count; i++) {
-                if (CALL(Selection_IsTaken, i) == 0) {
-                    bit = (cards[i] >> 12) & 1;
-                    if (bit != (1u - param_1)) break;
-                }
-            }
+        for (; i < count; i++) {
+            if (CALL(Selection_IsTaken, i) == 0 && cards[i].owner != 1 - player) break;
         }
         count = i;
         if (i == 0) return 0xffffffff;
-        goto filter_select;
+        goto strongest;
     }
-    goto filter_select;
+    goto strongest;
 
-table_scan:
-    for (j = ADDR(Cpu_SelectionTable); j < ADDR(Cpu_GoodCards); j += 2) {
+wanted_kinds:
+    /* the first card of the first kind on the list of wanted ones */
+    for (uint32_t at = ADDR(Cpu_SelectionTable); at < ADDR(Cpu_GoodCards); at += 2) {
         for (i = 0; i < count; i++) {
-            if (CALL(Selection_IsTaken, i) == 0) {
-                cid = cards[i] & 0xfff;
-                v1 = CALL(Card_Kind, cid) & 0xffff;
-                if ((uint16_t)v1 == *(uint16_t *)j) return i;
-            }
+            if (CALL(Selection_IsTaken, i) != 0) continue;
+            if ((uint16_t)CALL(Card_Kind, cards[i].id) == *(uint16_t *)at) return i;
         }
     }
-    goto filter_select;
+    goto strongest;
 
-min_select:
-    best = -1;
-    bestIdx = 0xffffffff;
+give_up_weakest: {
+        int32_t lowest = -1;
+        uint32_t weakest = 0xffffffff;
+        for (i = 0; i < count; i++) {
+            if (CALL(Selection_IsTaken, i) != 0) continue;
+            uint32_t stat = best_stat(cards[i].id);
+            if (lowest < 0 || (int32_t)stat < lowest) {
+                lowest = (int32_t)stat;
+                weakest = i;
+            }
+        }
+        return weakest;
+    }
+
+strongest:
+    if ((int32_t)count <= 0) return 0xffffffff;
+    kind = CALL(Card_Kind, card) & 0xffff;
+    if (kind != KIND_CALL_OF_THE_HAUNTED && kind != KIND_PREMATURE_BURIAL) {
+        /* the strongest card that stands up to the other player's monsters */
+        int32_t their_attack = 0;
+        int32_t their_defense = 0;
+        uint32_t best_value = 0;
+        uint32_t pick = 0xffffffff;
+        for (uint32_t place = 0; place < 5; place++) {
+            int32_t stats[3];     /* level, attack, defense */
+            CALL(Monster_CalcStats, 1 - player, place, stats);
+            if (their_attack < stats[1]) their_attack = stats[1];
+            if (their_defense < stats[2]) their_defense = stats[2];
+        }
+        for (i = 0; i < count; i++) {
+            if (CALL(Selection_IsTaken, i) != 0) continue;
+            uint32_t id = cards[i].id;
+            uint32_t value = best_stat_to_take(id);
+            if (best_value >= value) continue;
+            if (their_attack <= (int32_t)(CALL(Card_Attack, id) & 0xffff)) {
+                best_value = value;
+                pick = i;
+                continue;
+            }
+            if (their_defense < (int32_t)(CALL(Card_Attack, id) & 0xffff)) {
+                best_value = value;
+                pick = i;
+                continue;
+            }
+            if (their_attack > (int32_t)(CALL(Card_Defense, id) & 0xffff)) continue;
+            best_value = value;
+            pick = i;
+        }
+        if ((int32_t)pick >= 0) return pick;
+    }
+
+    /* else the highest attack, else one at random */
+    uint32_t highest = 0;
+    uint32_t pick = 0xffffffff;
+    uint32_t untaken = 0;
     if ((int32_t)count > 0) {
         for (i = 0; i < count; i++) {
             if (CALL(Selection_IsTaken, i) != 0) continue;
-            cid = cards[i] & 0xfff;
-            v1 = CALL(Card_Defense, cid) & 0xffff;
-            v2 = CALL(Card_Attack, cid) & 0xffff;
-            if ((uint16_t)v2 > (uint16_t)v1)
-                val = CALL(Card_Attack, cid) & 0xffff;
-            else
-                val = CALL(Card_Defense, cid) & 0xffff;
-            if (best < 0 || (int32_t)val < best) {
-                best = (int32_t)val;
-                bestIdx = i;
+            uint32_t id = cards[i].id;
+            if ((int32_t)highest < (int32_t)(CALL(Card_Attack, id) & 0xffff)) {
+                highest = CALL(Card_Attack, id) & 0xffff;
+                pick = i;
             }
+            untaken++;
         }
-    }
-    return bestIdx;
-
-filter_select:
-    if ((int32_t)count <= 0) return 0xffffffff;
-    bestVal = 0;
-    cand = 0xffffffff;
-    validCount = 0;
-    maxOut2 = 0;
-    id = CALL(Card_Kind, param_2) & 0xffff;
-    if (id != 0x447 && id != 0x488) {
-        maxOut1 = 0;
-        for (j = 0; j < 5; j++) {
-            CALL(Monster_CalcStats, 1u - param_1, j, (uint32_t)(uintptr_t)out);
-            if (maxOut1 < out[1]) maxOut1 = out[1];
-            if (maxOut2 < out[2]) maxOut2 = out[2];
-        }
-        for (j = 0; j < count; j++) {
-            if (CALL(Selection_IsTaken, j) != 0) continue;
-            cid = cards[j] & 0xfff;
-            v1 = CALL(Card_Defense, cid) & 0xffff;
-            v2 = CALL(Card_Attack, cid) & 0xffff;
-            if ((uint16_t)v2 <= (uint16_t)v1)
-                val = CALL(Card_Defense, cid) & 0xffff;
-            else
-                val = CALL(Card_Attack, cid) & 0xffff;
-            if (bestVal >= val) continue;
-            w = CALL(Card_Attack, cid) & 0xffff;
-            if (maxOut1 <= (int32_t)w) {
-                bestVal = val;
-                cand = j;
-                continue;
-            }
-            w = CALL(Card_Attack, cid) & 0xffff;
-            if (maxOut2 < (int32_t)w) {
-                bestVal = val;
-                cand = j;
-                continue;
-            }
-            w = CALL(Card_Defense, cid) & 0xffff;
-            if (maxOut1 > (int32_t)w) continue;
-            bestVal = val;
-            cand = j;
-        }
-        if ((int32_t)cand >= 0) return cand;
+        if ((int32_t)pick >= 0) return pick;
     }
 
-    best2 = 0;
-    cand = 0xffffffff;
-    validCount = 0;
-    if ((int32_t)count > 0) {
-        for (j = 0; j < count; j++) {
-            if (CALL(Selection_IsTaken, j) != 0) continue;
-            cid = cards[j] & 0xfff;
-            v1 = CALL(Card_Attack, cid) & 0xffff;
-            if ((int32_t)best2 < (int32_t)v1) {
-                v2 = CALL(Card_Attack, cid) & 0xffff;
-                best2 = v2;
-                cand = j;
-            }
-            validCount++;
-        }
-        if ((int32_t)cand >= 0) return cand;
-    }
-
-    r = CALL(Rand_Range, (int32_t)validCount);
-    i = 0;
-    for (; i < count; i++) {
-        if (CALL(Selection_IsTaken, i) == 0) {
-            if (r == 0) return i;
-            r--;
-        }
+    uint32_t skip = CALL(Rand_Range, untaken);
+    for (i = 0; i < count; i++) {
+        if (CALL(Selection_IsTaken, i) != 0) continue;
+        if (skip == 0) return i;
+        skip--;
     }
     return i;
 }

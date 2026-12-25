@@ -1,65 +1,35 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58f4b0, CDECLCALL, uint32_t, Run_MagicDrain, (uint8_t *p1, uint8_t *p2)) {
-    if ((FIELD(uint8_t, p1, 4) & 4u) != 0) {
+/* Magic Drain: the other player may discard a spell card to stop it */
+GAME_FN(0x58f4b0, CDECLCALL, uint32_t, Run_MagicDrain, (Effect *effect, Effect *cause))
+{
+    if (effect->negated)
         return 0;
+
+    uint32_t step = Ask_RunStep;
+    if (step == 0x7e) {
+        if (!cause)
+            return 0;
+        uint32_t type = CALL(Card_Type, cause->id);
+        if ((type & 0xffff) != TYPE_SPELL)
+            return type & 0xffff0000;
+        uint16_t from = cause->from;
+        FIELD(uint8_t, cause, 4) |= 0x0e;   /* destroyed, negated, to_grave */
+        CALL(Event_Post, ((type & 0xffff0000) | from) << 15 | EVENT_NEGATE_PLACE, (from >> 1) & 0x1f, 1, 0);
+        return CALL(Place_DestroyNegated, effect, cause->from & 1, (cause->from >> 1) & 0x1f) & 0xffff0000;
     }
-
-    uint32_t mode = (uint32_t)Ask_RunStep;
-
-    if (mode == 0x7eu) {
-        if (p2 != (uint8_t *)0) {
-            uint32_t value = (uint32_t)FIELD(uint16_t, p2, 0);
-            uint32_t bits = CALL(Card_Type, value);
-            if ((bits & 0xffffu) == 0x16u) {
-                uint32_t payload = (uint32_t)FIELD(uint16_t, p2, 2);
-                uint8_t flags = FIELD(uint8_t, p2, 4);
-                FIELD(uint8_t, p2, 4) = (uint8_t)(flags | 0x0eu);
-
-                uint32_t arg1 = ((bits & 0xffff0000u) | payload) << 15;
-                arg1 |= 0xb1u;
-                uint32_t arg2 = (payload >> 1) & 0x1fu;
-
-                CALL(Event_Post, arg1, arg2, 1u, 0u);
-
-                uint32_t payload2 = (uint32_t)FIELD(uint16_t, p2, 2);
-                uint32_t result = CALL(Place_DestroyNegated,
-                    (uint32_t)(uintptr_t)p1,
-                    payload2 & 1u,
-                    (payload2 >> 1) & 0x1fu
-                );
-                return result & 0xffff0000u;
-            }
-            return bits & 0xffff0000u;
-        }
-        return 0;
+    if (step == 0x7f) {
+        if (Question_Result == 0)
+            return 0x7e;
+        return CALL(Question_DiscardCost, 1 - effect->player, 1, 0, 1) & 0xffff0000;
     }
-
-    if (mode == 0x7fu) {
-        if (Question_Result != 0) {
-            uint32_t side = 1u - ((uint32_t)FIELD(uint8_t, p1, 2) & 1u);
-            uint32_t result = CALL(Question_DiscardCost, side, 1u, 0u, 1u);
-            return result & 0xffff0000u;
-        }
-        return 0x7eu;
+    if (step == 0x80) {
+        uint32_t active = CALL(Field_CountActiveBoth, KIND_ANTI_SPELL_FRAGRANCE);
+        if (active != 0)
+            return (active & 0xffff0000) | 0x7e;
+        if (CALL(Hand_HasEnough, 1 - effect->player, 1, 0, 0, 1) == 0)
+            return 0x7e;
+        return (CALL(Question_YesNo, 1 - effect->player, KIND_MAGIC_DRAIN) & 0xffff0000) | 0x7f;
     }
-
-    if (mode == 0x80u) {
-        uint32_t result = CALL(Field_CountActiveBoth, 0x49cu);
-        if (result != 0) {
-            return (result & 0xffff0000u) | 0x7eu;
-        }
-
-        uint32_t side = 1u - ((uint32_t)FIELD(uint8_t, p1, 2) & 1u);
-        result = CALL(Hand_HasEnough, side, 1u, 0u, 0u, 1u);
-        if (result == 0) {
-            return 0x7eu;
-        }
-
-        uint32_t side2 = 1u - ((uint32_t)FIELD(uint8_t, p1, 2) & 1u);
-        result = CALL(Question_YesNo, side2, 0x529u);
-        return (result & 0xffff0000u) | 0x7fu;
-    }
-
-    return (mode - 0x80u) & 0xffff0000u;
+    return (step - 0x80) & 0xffff0000;
 }

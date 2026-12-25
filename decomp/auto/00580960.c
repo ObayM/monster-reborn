@@ -98,27 +98,27 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (Effect *effect, Ef
     }
 
     which = (uint32_t)kind - KIND_WHITE_HOLE;
-    if (which > 0xb)
+    if (which > KIND_SEVEN_TOOLS_OF_THE_BANDIT - KIND_WHITE_HOLE)
         return 0;
 
     switch (which) {
-    case 0:     /* White Hole */
+    case KIND_WHITE_HOLE - KIND_WHITE_HOLE:
         if ((effect->player ^ cause->player) == 0)
             return 0;
         return (uint16_t)CALL(Card_Kind, cause->id) == KIND_DARK_HOLE;
-    case 2:     /* answers Monster Reborn */
+    case KIND_CALL_OF_THE_GRAVE - KIND_WHITE_HOLE:
         if ((effect->player ^ cause->player) == 0)
             return 0;
         return (uint16_t)CALL(Card_Kind, cause->id) == KIND_MONSTER_REBORN;
-    case 3:     /* answers Raigeki */
+    case KIND_ANTI_RAIGEKI - KIND_WHITE_HOLE:
         if ((effect->player ^ cause->player) == 0)
             return 0;
         return (uint16_t)CALL(Card_Kind, cause->id) == KIND_RAIGEKI;
-    case 0xa:
+    case KIND_MAGIC_JAMMER - KIND_WHITE_HOLE:
         if ((uint16_t)CALL(Card_Type, cause->id) != TYPE_SPELL)
             return 0;
         return CALL(Hand_HasEnough, (uint32_t)effect->player, 1, 0, 0, 0) != 0;
-    case 0xb:
+    case KIND_SEVEN_TOOLS_OF_THE_BANDIT - KIND_WHITE_HOLE:
         if ((uint16_t)CALL(Card_Type, cause->id) != TYPE_TRAP)
             return 0;
         return PLAYER_OF(effect->player)->life > 1000;

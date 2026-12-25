@@ -1,141 +1,132 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-#define G_A4 GAME_VAR(uint32_t, ADDR(Menu_State))
+/* Menu_State and Menu_Cursor are read 32 bits at a time and written 16 */
+#define MENU_STATE_NOW GAME_VAR(uint32_t, ADDR(Menu_State))
 
+/* Menu_State bits 3 to 6 are the picked action, state is what the other bits are taken from */
+static void SetMenuAction(uint32_t action, uint32_t state) {
+    Menu_State = (uint16_t)(((action & 0xf) << 3) | (state & 0xff87));
+}
+
+/* counts up Menu_Cursor's low byte, the step of the menu */
+static void NextMenuStep(void) {
+    uint32_t cursor = GAME_VAR(uint32_t, ADDR(Menu_Cursor));
+    uint8_t step = GAME_VAR(uint8_t, ADDR(Menu_Cursor));
+    Menu_Cursor ^= (uint16_t)(((cursor + 1) ^ step) & 0xff);
+}
+
+static int PileViewPicked(void) {
+    return (GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78) == MENU_VIEW_PILE << 3;
+}
+
+/* Menu_ActionOrder has 13 entries and ends where Deck_StarterRecipe begins.
+ * The menu of a card: picks its first action, steps through the others on a click and takes the one confirmed */
 GAME_FN(0x5b8910, CDECLCALL, uint32_t, Menu_Step, (void)) {
-    uint16_t mask = Menu_Actions;
-    uint32_t state;
-    int esi;
-    uint32_t *tbl = (uint32_t *)ADDR(Menu_ActionOrder);
+    uint16_t actions = Menu_Actions;
+    uint32_t *order = (uint32_t *)ADDR(Menu_ActionOrder);
 
-    if (mask == 0) {
+    if (actions == 0) {
         Menu_State &= 0xfffe;
         Menu_Cursor &= 0xff00;
         CALL(Pointer_HideAction);
         return 0;
     }
-    state = GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xff;
-    if (state == 0) {
-        uint32_t v;
+
+    uint32_t step = GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xff;
+    if (step == 0) {
         Cursor_WasMoved &= 0xfffe;
-        v = G_A4;
-        Menu_State = (uint16_t)((((uint8_t)tbl[0] & 0xf) << 3) | (v & 0xff87));
-        esi = 0;
-        {
-            uint32_t *p = tbl;
-            int found = 0;
-            do {
-                if (((uint32_t)mask & (1u << (*p & 31))) != 0) { found = 1; break; }
-                p++;
-                esi++;
-            } while ((uint32_t)p < ADDR(Deck_StarterRecipe));
-            if (found) {
-                uint32_t c = G_A4;
-                Menu_State = (uint16_t)((((uint8_t)tbl[esi] & 0xf) << 3) | (c & 0xff87));
+        SetMenuAction(order[0], MENU_STATE_NOW);
+        int first = 0;
+        int found = 0;
+        uint32_t *entry = order;
+        do {
+            if (actions & 1u << (*entry & 31)) {
+                found = 1;
+                break;
             }
-        }
+            entry++;
+            first++;
+        } while ((uint32_t)entry < ADDR(Deck_StarterRecipe));
+        if (found)
+            SetMenuAction(order[first], MENU_STATE_NOW);
         CALL(Cursor_Remember);
-        if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78) == 0x60) {
+        if (PileViewPicked())
             CALL(Pointer_HideAction);
-        } else {
-            CALL(Pointer_ShowAction, (G_A4 >> 3) & 0xf);
-        }
-        {
-            uint32_t c = GAME_VAR(uint32_t, ADDR(Menu_Cursor));
-            uint8_t b = GAME_VAR(uint8_t, ADDR(Menu_Cursor));
-            c = (c + 1) ^ b;
-            Menu_Cursor ^= (uint16_t)(c & 0xff);
-        }
+        else
+            CALL(Pointer_ShowAction, (MENU_STATE_NOW >> 3) & 0xf);
+        NextMenuStep();
         return 0;
     }
-    if (state != 1) {
+    if (step != 1) {
         Menu_State &= 0xfffe;
         Menu_Cursor &= 0xff00;
         return 0;
     }
-    {
-        uint16_t r = (uint16_t)CALL(Cursor_GetCard);
-        uint32_t f = Input_Pressed;
-        if (r != 0 && (f & 0x100)) {
-            f = (f & 0xfffffeff) | 0x400;
-            Input_Pressed = f;
-        }
-        if (f & 0x400) {
-            uint32_t ebx = G_A4;
-            uint32_t cur = (ebx >> 3) & 0xf;
-            uint32_t *p = tbl;
-            esi = 0;
-            do {
-                if (cur == *p) break;
-                p++;
-                esi++;
-            } while ((uint32_t)p < ADDR(Deck_StarterRecipe));
-            esi++;
-            if (esi < 0x1a) {
-                do {
-                    uint32_t m = Menu_Actions;
-                    int idx = esi % 13;
-                    if (m & (1u << (tbl[idx] & 31))) {
-                        Menu_State = (uint16_t)((((uint8_t)tbl[esi % 13] & 0xf) << 3) | (ebx & 0xff87));
-                        ebx = G_A4;
-                        break;
-                    }
-                    esi++;
-                } while (esi < 0x1a);
-            }
-            if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78) == 0x60) {
-                CALL(Pointer_HideAction);
-            } else {
-                CALL(Pointer_ShowAction, (ebx >> 3) & 0xf);
-            }
-            CALL(Sound_PlayMenu, 0);
-        }
-    }
-    if (CALL(Pick_IsConfirmed) == 0) return 0;
-    {
-        uint16_t r2;
-        uint32_t a, b, c;
-        uint32_t *p1, *p2;
-        uint32_t t, u;
-        uint8_t bl, cl, dl;
-        uint16_t ax;
 
-        GAME_VAR(uint8_t, ADDR(Menu_State)) |= 2;
-        Menu_Cursor &= 0xff;
-        r2 = (uint16_t)CALL(Cursor_GetCard);
-        c = Cursor_Index;
-        b = Cursor_Place;
-        Menu_Card = r2;
-        a = Cursor_Player;
-        p1 = (uint32_t *)CALL(Card_At, a, b, c);
-        c = Cursor_Index;
-        b = Cursor_Place;
-        a = Cursor_Player;
-        p2 = (uint32_t *)CALL(Card_At, a, b, c);
-        t = (*p1 >> 24) & 0x7f;
-        u = (*p2 >> 12) & 1;
-        bl = GAME_VAR(uint8_t, ADDR(Menu_Index));
-        {
-            uint32_t e = u + t * 2;
-            uint8_t x = (uint8_t)e ^ GAME_VAR(uint8_t, ADDR(Menu_Serial));
-            Menu_Serial ^= (uint16_t)x;
-        }
-        cl = GAME_VAR(uint8_t, ADDR(Cursor_Place));
-        dl = GAME_VAR(uint8_t, ADDR(Cursor_Player)) & 1;
-        cl = (uint8_t)(cl << 1);
-        cl |= dl;
-        ax = (uint16_t)((cl << 8) | GAME_VAR(uint8_t, ADDR(Menu_Place)));
-        cl = GAME_VAR(uint8_t, ADDR(Cursor_Index)) ^ bl;
-        bl = GAME_VAR(uint8_t, ADDR(Menu_Cursor));
-        Menu_Place = ax;
-        {
-            uint32_t edx = GAME_VAR(uint32_t, ADDR(Menu_Cursor));
-            Menu_Index ^= (uint16_t)cl;
-            edx = (edx + 1) ^ bl;
-            Menu_Cursor ^= (uint16_t)(edx & 0xff);
-        }
-        CALL(Sound_PlayMenu, 1);
-        CALL(Pointer_HideAction);
-        return 1;
+    uint16_t card = (uint16_t)CALL(Cursor_GetCard);
+    uint32_t pressed = Input_Pressed;
+    if (card != 0 && (pressed & INPUT_RIGHT_CLICK)) {
+        pressed = (pressed & ~INPUT_RIGHT_CLICK) | INPUT_NEXT_ACTION;
+        Input_Pressed = pressed;
     }
+    if (pressed & INPUT_NEXT_ACTION) {
+        uint32_t state = MENU_STATE_NOW;
+        uint32_t current = (state >> 3) & 0xf;
+        uint32_t *entry = order;
+        int next = 0;
+        do {
+            if (current == *entry)
+                break;
+            entry++;
+            next++;
+        } while ((uint32_t)entry < ADDR(Deck_StarterRecipe));
+        next++;
+        if (next < 26) {
+            do {
+                uint32_t open = Menu_Actions;
+                int i = next % 13;
+                if (open & 1u << (order[i] & 31)) {
+                    SetMenuAction(order[next % 13], state);
+                    state = MENU_STATE_NOW;
+                    break;
+                }
+                next++;
+            } while (next < 26);
+        }
+        if (PileViewPicked())
+            CALL(Pointer_HideAction);
+        else
+            CALL(Pointer_ShowAction, (state >> 3) & 0xf);
+        CALL(Sound_PlayMenu, 0);
+    }
+    if (!CALL(Pick_IsConfirmed))
+        return 0;
+
+    GAME_VAR(uint8_t, ADDR(Menu_State)) |= 2;
+    Menu_Cursor &= 0xff;
+    card = (uint16_t)CALL(Cursor_GetCard);
+    uint32_t cursor_index = Cursor_Index;
+    uint32_t cursor_place = Cursor_Place;
+    Menu_Card = card;
+    Card *first = (Card *)CALL(Card_At, Cursor_Player, cursor_place, cursor_index);
+    cursor_index = Cursor_Index;
+    cursor_place = Cursor_Place;
+    Card *second = (Card *)CALL(Card_At, Cursor_Player, cursor_place, cursor_index);
+
+    /* Card_Serial, the two halves from two lookups of the card */
+    uint8_t old_index = GAME_VAR(uint8_t, ADDR(Menu_Index));
+    uint32_t serial = second->owner + first->copy * 2;
+    Menu_Serial ^= (uint16_t)(uint8_t)((uint8_t)serial ^ GAME_VAR(uint8_t, ADDR(Menu_Serial)));
+
+    uint8_t row = (uint8_t)(GAME_VAR(uint8_t, ADDR(Cursor_Place)) << 1) | (GAME_VAR(uint8_t, ADDR(Cursor_Player)) & 1);
+    uint16_t spot = (uint16_t)((row << 8) | GAME_VAR(uint8_t, ADDR(Menu_Place)));
+    uint8_t index_change = GAME_VAR(uint8_t, ADDR(Cursor_Index)) ^ old_index;
+    uint8_t old_step = GAME_VAR(uint8_t, ADDR(Menu_Cursor));
+    Menu_Place = spot;
+    uint32_t cursor = GAME_VAR(uint32_t, ADDR(Menu_Cursor));
+    Menu_Index ^= (uint16_t)index_change;
+    Menu_Cursor ^= (uint16_t)(((cursor + 1) ^ old_step) & 0xff);
+    CALL(Sound_PlayMenu, 1);
+    CALL(Pointer_HideAction);
+    return 1;
 }

@@ -1,142 +1,85 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-static uint32_t Table_GetEntry_57fc70(uint32_t lowbit, uint32_t slot)
+/* the card lying in a place on the table, 0 when the place is empty */
+#define CARD_AT(player, place) (GAME_VAR(uint16_t, ADDR(Place_Card) + (place) * sizeof(Place) + (player) * sizeof(Player)) & 0xfffu)
+
+/* These cards need a face-down trap to work on. Bait Doll also asks whether a card that is no trap could be used */
+GAME_FN(0x57fc70, CDECLCALL, uint32_t, CanUse_FakeTrap, (uint8_t *asking, uint8_t *answered, uint32_t part))
 {
-    return (uint32_t)(GAME_VAR(uint16_t, ADDR(Place_Card) + slot * 0x90u + lowbit * 0x0d44u) & 0x0fffu);
-}
+    Effect *effect = (Effect *)asking;
+    Effect *cause = (Effect *)answered;
 
-GAME_FN(0x57fc70, CDECLCALL, uint32_t, CanUse_FakeTrap, (uint8_t *param1, uint8_t *param2, uint32_t param3))
-{
-    uint16_t p1w;
-    uint16_t p2w;
-    uint16_t cardw;
-    uint32_t id;
-    uint32_t res;
-    uint32_t low;
-    uint32_t high;
-    uint32_t entry;
-    uint32_t p1low;
-    uint32_t p1slot;
-
-    if (param3 != 0 || param2 == 0)
+    if (part != 0 || cause == 0)
         return 0;
 
-    p2w = FIELD(uint16_t, param2, 2);
-    if ((((p2w >> 14) & 1u) ^ (p2w & 1u)) == (uint32_t)(param1[2] & 1u))
+    uint16_t cause_from = cause->from;
+    if ((((cause_from >> 14) & 1u) ^ (cause_from & 1u)) == (FIELD(uint8_t, effect, 2) & 1u))
         return 0;
 
-    cardw = FIELD(uint16_t, param2, 0);
-    id = CALL(Card_Kind, (uint32_t)cardw) & 0xffffu;
-
-    if (id > 0x426u) {
-        if (id > 0x46fu) {
-            if (id != 0x609u)
-                return 0;
-
-            res = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)param2, 0);
-            low = res & 0xffu;
-            high = (res >> 8) & 0xffu;
-            entry = Table_GetEntry_57fc70(low & 1u, high);
-            if (entry == 0)
-                return 0;
-
-            p1w = FIELD(uint16_t, param1, 2);
-            p1low = p1w & 1u;
-            p1slot = (p1w >> 1) & 0x1fu;
-            if (low == p1low && high == p1slot)
-                return 0;
-
-            if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
-                return 1;
-
-            (void)CALL(Place_CanUseSet, low, high, entry);
+    switch (CALL(Card_Kind, cause->id) & 0xffff) {
+    case KIND_TOY_MAGICIAN:
+    case KIND_TRAP_MASTER:
+    case KIND_REMOVE_TRAP:
+    case KIND_MYSTICAL_SPACE_TYPHOON:
+    case KIND_GUST:
+    case KIND_DRIVING_SNOW: {
+        uint32_t target = CALL(Effect_GetTarget, cause, 0);
+        uint32_t player = target & 0xff;
+        uint32_t place = (target >> 8) & 0xff;
+        uint32_t card = CARD_AT(player & 1, place);
+        if (card == 0)
             return 0;
+        uint16_t from = effect->from;
+        if (player == (from & 1u) && place == ((from >> 1) & 0x1fu))
+            return 0;
+        return (uint16_t)CALL(Card_Type, card) == TYPE_TRAP;
+    }
+
+    case KIND_HARPIES_FEATHER_DUSTER:
+    case KIND_HEAVY_STORM:
+    case KIND_GRYPHON_WING:
+    case KIND_FINAL_DESTINY:
+        for (uint32_t place = PLACE_SPELL; place < PLACE_FIELD; ++place) {
+            uint16_t from = effect->from;
+            uint32_t card = CARD_AT(from & 1u, place);
+            if (card != 0 && place != ((from >> 1) & 0x1fu) && (uint16_t)CALL(Card_Type, card) == TYPE_TRAP)
+                return 1;
         }
-
-        if (id >= 0x46eu)
-            goto common_single;
-
-        if (id == 0x42bu)
-            goto scan_slots;
-
-        if (id == 0x437u)
-            goto common_single;
-
-        return 0;
-    }
-
-    if (id >= 0x425u)
-        goto scan_slots;
-
-    if (id > 0x249u) {
-        if (id == 0x29fu)
-            goto scan_slots;
-
-        if (id == 0x3ecu)
-            goto common_single;
-
-        return 0;
-    }
-
-    if (id == 0x249u)
-        goto loop_249;
-
-    if (id != 0x53u && id != 0xdfu)
         return 0;
 
-common_single:
-    res = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)param2, 0);
-    low = res & 0xffu;
-    high = (res >> 8) & 0xffu;
-    entry = Table_GetEntry_57fc70(low & 1u, high);
-    if (entry == 0)
-        return 0;
-
-    p1w = FIELD(uint16_t, param1, 2);
-    p1low = p1w & 1u;
-    p1slot = (p1w >> 1) & 0x1fu;
-    if (low == p1low && high == p1slot)
-        return 0;
-
-    return ((uint16_t)CALL(Card_Type, entry) == 0x15u) ? 1u : 0u;
-
-scan_slots:
-    {
-        uint32_t slot;
-        for (slot = 5; slot < 10; ++slot) {
-            p1w = FIELD(uint16_t, param1, 2);
-            p1low = p1w & 1u;
-            p1slot = (p1w >> 1) & 0x1fu;
-
-            entry = Table_GetEntry_57fc70(p1low, slot);
-            if (entry != 0 && slot != p1slot) {
-                if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
-                    return 1;
-            }
+    case KIND_TIGER_DRAGON:
+        for (uint32_t i = 0; i < 2; ++i) {
+            uint32_t target = CALL(Effect_GetTarget, cause, i);
+            uint32_t player = target & 0xff;
+            uint32_t place = (target >> 8) & 0xff;
+            uint32_t card = CARD_AT(player & 1, place);
+            if (card == 0)
+                continue;
+            uint16_t from = effect->from;
+            if (player == (from & 1u) && place == ((from >> 1) & 0x1fu))
+                continue;
+            if ((uint16_t)CALL(Card_Type, card) == TYPE_TRAP)
+                return 1;
         }
+        return 0;
+
+    case KIND_BAIT_DOLL: {
+        uint32_t target = CALL(Effect_GetTarget, cause, 0);
+        uint32_t player = target & 0xff;
+        uint32_t place = (target >> 8) & 0xff;
+        uint32_t card = CARD_AT(player & 1, place);
+        if (card == 0)
+            return 0;
+        uint16_t from = effect->from;
+        if (player == (from & 1u) && place == ((from >> 1) & 0x1fu))
+            return 0;
+        if ((uint16_t)CALL(Card_Type, card) == TYPE_TRAP)
+            return 1;
+        CALL(Place_CanUseSet, player, place, card);
+        return 0;
     }
-    return 0;
 
-loop_249:
-    {
-        uint32_t i;
-        for (i = 0; i < 2; ++i) {
-            res = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)param2, i);
-            low = res & 0xffu;
-            high = (res >> 8) & 0xffu;
-            entry = Table_GetEntry_57fc70(low & 1u, high);
-
-            if (entry != 0) {
-                p1w = FIELD(uint16_t, param1, 2);
-                p1low = p1w & 1u;
-                p1slot = (p1w >> 1) & 0x1fu;
-
-                if (!(low == p1low && high == p1slot)) {
-                    if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
-                        return 1;
-                }
-            }
-        }
+    default:
+        return 0;
     }
-    return 0;
 }

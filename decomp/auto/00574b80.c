@@ -4,49 +4,36 @@
 GAME_FN(0x574b80, CDECLCALL, void, Monster_KeepController, (uint32_t player, uint32_t place))
 {
     uint32_t side = player & 1;
-    uint32_t link_count = *(const uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + place * 0x90 + side * 0xd44);
-    int32_t link = (int32_t)link_count - 1;
-    if (link < 0) {
+    Place *monster = (Place *)(ADDR(Place_Card) + place * 0x90 + side * 0xd44);
+
+    int32_t i = monster->link_count - 1;
+    if (i < 0)
         return;
-    }
-    /* walks the links backwards: entry is links[link].kind, link_from[link] sits 0x40 below it */
-    uint32_t entry = ADDR(Place_LinkKind) + 2 * ((uint32_t)link + place * 0x48 + side * 0x6a2);
-    for (;;) {
-        uint8_t link_type = *(const uint8_t *)(uintptr_t)entry;
-        uint16_t from = *(const uint16_t *)(uintptr_t)(entry - 0x40);
-        if ((link_type & 0x0f) == LINK_EQUIP) {
-            uint32_t from_player = from & 0xff;
-            uint32_t from_place = from >> 8;
-            uint32_t offset = from_place * 0x90 + (from_player & 1) * 0xd44;
-            uint32_t id = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfff;
-            if (id != 0 &&
-                (*(const uint8_t *)(uintptr_t)(ADDR(Place_Flags) + offset) & 2) != 0 &&
-                (*(const uint8_t *)(uintptr_t)(ADDR(Place_State) + offset) & 0x20) == 0) {
-                uint32_t card_id = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfff);
-                uint32_t card_kind = CALL(Card_Kind, card_id) & 0xffff;
-                uint32_t value;
-                if (card_kind == KIND_SNATCH_STEAL || card_kind == KIND_DARK_NECROFEAR) {
-                    value = from_player;
-                } else if (card_kind == KIND_THE_MASK_OF_REMNANTS) {
-                    value = (uint32_t)*(const uint16_t *)(uintptr_t)(ADDR(Place_Value) + offset);
-                } else {
-                    goto next;
-                }
-                {
-                    uint32_t event_number = (player != 0 ? 0x8000 : 0) | EVENT_SET_LINK;
-                    uint32_t event_spot = (((uint32_t)link & 0xff) << 8) | (place & 0xff);
-                    uint32_t event_card = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfff);
-                    uint32_t event_link = ((value & 0xff) << 8) | LINK_CONTROL_MARK;
-                    CALL(Event_Post, event_number, event_spot, event_card, event_link);
-                }
-                return;
-            }
-        }
-next:
-        link--;
-        entry -= 2;
-        if (link < 0) {
-            return;
-        }
+
+    /* the links of all places seen as one array: 72 entries of two bytes for each */
+    Link *link = (Link *)ADDR(Place_LinkKind) + ((uint32_t)i + place * 72 + side * 1698);
+    for (; i >= 0; i--, link--) {
+        uint16_t from = *(uint16_t *)((uint8_t *)link - 0x40);     /* link_from[i] */
+        if (link->type != LINK_EQUIP)
+            continue;
+
+        uint32_t from_player = from & 0xff;
+        uint32_t from_place = from >> 8;
+        Place *equip = (Place *)(ADDR(Place_Card) + from_place * 0x90 + (from_player & 1) * 0xd44);
+        if (equip->card.id == 0 || !equip->face_up || equip->negated)
+            continue;
+
+        uint32_t kind = CALL(Card_Kind, equip->card.id) & 0xffff;
+        uint32_t controller;
+        if (kind == KIND_SNATCH_STEAL || kind == KIND_DARK_NECROFEAR)
+            controller = from_player;
+        else if (kind == KIND_THE_MASK_OF_REMNANTS)
+            controller = equip->value;
+        else
+            continue;
+
+        CALL(Event_Post, EVENT_OF(player, EVENT_SET_LINK), (i & 0xff) << 8 | (place & 0xff), equip->card.id,
+             (controller & 0xff) << 8 | LINK_CONTROL_MARK);
+        return;
     }
 }

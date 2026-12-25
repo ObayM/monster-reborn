@@ -1,95 +1,86 @@
-#include "../decomp.h"
+#include "../types/battle.h"
+#include "../types/events.h"
+
+static inline uint32_t Serial_Of(uint32_t card)
+{
+    return ((card >> 12) & 1) + ((card >> 24) & 0x7f) * 2;
+}
+
+/* the attack is over, the battle goes back to its step 1 */
+static void Battle_CallOff(void)
+{
+    uint8_t phase = Duel_Phase;
+    GAME_VAR(uint16_t, ADDR(Battle_State)) &= 0xfffb;
+    Duel_PhaseStep &= 0xff00;
+    GAME_VAR(uint16_t, ADDR(Duel_Phase)) = phase | 0x100;
+}
+
+/* did something change so that the attacker has to choose again? */
+static uint32_t Battle_NeedsNewTarget(uint32_t changed)
+{
+    if (BATTLE.is_direct) {
+        if ((int32_t)CALL(Field_CountMonsters, BATTLE.defender) > 0 &&
+            CALL(Monster_CanHitPlayer, BATTLE.attacker, BATTLE.attacker_place) == 0 &&
+            CALL(Monster_AttacksDirectly, BATTLE.attacker, BATTLE.attacker_place) == 0)
+            return 1;
+        return changed;
+    }
+
+    uint32_t defender = BATTLE.defender;
+    uint32_t target = BATTLE.target_place;
+    uint32_t card = PLACE_OF(defender, target)->card.word;
+    if ((card & 0xfff) == 0 || BATTLE.target_serial != Serial_Of(card))
+        return 1;
+    if (CALL(Place_CountAffecting, defender, target, 0x422) != 0)
+        return changed;
+
+    for (uint32_t zone = 0; zone < 5; zone++) {
+        uint32_t now = Battle_State & 0xffff;
+        if (zone == ((now >> 0xb) & 7))
+            continue;
+        uint32_t player = (now >> 1) & 1;
+        if (PLACE_OF(player, zone)->card.id != 0 && CALL(Place_CountAffecting, player, zone, 0x422) != 0)
+            return 1;
+    }
+    return changed;
+}
 
 /* 1 if the attack was called off or has to pick another target */
-GAME_FN(0x5a0f00, CDECLCALL, uint32_t, Battle_CheckTargets, (void)) {
-    uint32_t side, idx, val, cnt, i, ebp = 0, team, idx2, esi;
-    uint32_t cur = Battle_State & 0xffff;
+GAME_FN(0x5a0f00, CDECLCALL, uint32_t, Battle_CheckTargets, (void))
+{
+    uint32_t player = BATTLE.attacker;
+    uint32_t place = BATTLE.attacker_place;
 
-    side = cur & 1;
-    idx = (cur >> 8) & 7;
-    val = *(uint32_t *)(ADDR(Place_Card) + side * 0xd44 + idx * 0x90);
-    if ((uint32_t)Battle_AttackerSerial != ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2) {
-        goto lab_f89;
+    if (BATTLE.attacker_serial != Serial_Of(PLACE_OF(player, place)->card.word)) {
+        Battle_CallOff();
+        return 1;
     }
-    if ((uint32_t)CALL(Monster_CanAttack, side, idx, 0) == 0) {
-        uint32_t a = Battle_State << 0xf | 0x35;
-        uint32_t b = (uint32_t)Battle_Places & 7;
-        CALL(Event_Post, a, b, 1, 0);
-    lab_f89:
-        {
-            uint8_t al = Duel_Phase;
-            GAME_VAR(uint16_t, ADDR(Battle_State)) = GAME_VAR(uint16_t, ADDR(Battle_State)) & 0xfffb;
-            Duel_PhaseStep = Duel_PhaseStep & 0xff00;
-            GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)(al | 0x100);
-        }
+    if (CALL(Monster_CanAttack, player, place, 0) == 0) {
+        CALL(Event_Post, Battle_State << 15 | EVENT_MARK_ATTACKED, BATTLE.attacker_place, 1, 0);
+        Battle_CallOff();
         return 1;
     }
 
-    cnt = 0;
-    for (i = 0; (int32_t)i <= 4; i++) {
-        uint32_t c = Battle_State & 0xffff;
-        if (CALL(Monster_CanFight, c & 1, (c >> 8) & 7, (c >> 1) & 1, i) != 0) cnt++;
+    uint32_t count = 0;
+    for (uint32_t i = 0; i < 5; i++) {
+        if (CALL(Monster_CanFight, BATTLE.attacker, BATTLE.attacker_place, BATTLE.defender, i) != 0)
+            count++;
     }
-    {
-        uint32_t r = (uint32_t)CALL(Field_CountMonsters, (Battle_State >> 1) & 1);
-        if (r != (GAME_VAR(uint32_t, ADDR(Battle_TargetCount)) & 0xff)) ebp = 1;
-    }
-    if (cnt != (uint32_t)Battle_PossibleTargets) ebp = 1;
+    uint32_t changed = 0;
+    if (CALL(Field_CountMonsters, BATTLE.defender) != BATTLE.monster_count)
+        changed = 1;
+    if (count != BATTLE.target_count)
+        changed = 1;
+    if (Battle_NeedsNewTarget(changed) == 0)
+        return 0;
 
-    if (GAME_VAR(uint8_t, ADDR(Battle_State)) & 4) {
-        int32_t r = (int32_t)CALL(Field_CountMonsters, (Battle_State >> 1) & 1);
-        if (r > 0) {
-            uint32_t c = Battle_State & 0xffff;
-            if (CALL(Monster_CanHitPlayer, c & 1, (c >> 8) & 7) == 0) {
-                c = Battle_State & 0xffff;
-                if (CALL(Monster_AttacksDirectly, c & 1, (c >> 8) & 7) == 0) {
-                    goto lab_17c;
-                }
-            }
-        }
-        goto lab_178;
-    } else {
-        uint32_t c;
-        esi = Battle_State;
-        c = esi & 0xffff;
-        team = (c >> 1) & 1;
-        idx2 = (c >> 0xb) & 7;
-        val = *(uint32_t *)(ADDR(Place_Card) + team * 0xd44 + idx2 * 0x90);
-        if ((val & 0xfff) == 0) goto lab_182;
-        if ((Battle_TargetSerial & 0xffff) != ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2) goto lab_182;
-        if (CALL(Place_CountAffecting, team, idx2, 0x422) != 0) goto lab_178;
-        {
-            uint32_t off = 0;
-            uint32_t k = 0;
-            do {
-                uint32_t cc = Battle_State & 0xffff;
-                if (k != ((cc >> 0xb) & 7)) {
-                    uint32_t t = (cc >> 1) & 1;
-                    if ((*(uint32_t *)(ADDR(Place_Card) + t * 0xd44 + off) & 0xfff) != 0) {
-                        if (CALL(Place_CountAffecting, t, k, 0x422) != 0) goto lab_17c;
-                    }
-                }
-                off += 0x90;
-                k++;
-            } while ((int32_t)off < 0x2d0);
-        }
-    }
-lab_178:
-    if (ebp == 0) return 0;
-lab_17c:
-    esi = Battle_State;
-lab_182:
-    {
-        uint8_t al = Duel_Phase;
-        uint32_t e = (esi & 0xfffb) | 0x80;
-        uint32_t c, d;
-        Duel_PhaseStep = Duel_PhaseStep & 0xff00;
-        GAME_VAR(uint16_t, ADDR(Battle_State)) = (uint16_t)e;
-        d = (Battle_State >> 8) & 7;
-        GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)(al | 0x200);
-        CALL(AttackDisplay_SetAttacker, d);
-        c = Battle_State & 0xffff;
-        CALL(Place_ChangeFlag, c & 1, (c >> 8) & 7, 0x11, 1);
-    }
+    uint8_t phase = Duel_Phase;
+    uint32_t state = Battle_State;
+    Duel_PhaseStep &= 0xff00;
+    BATTLE.state = (state & 0xfffb) | 0x80;    /* not direct any more, a new target */
+    uint32_t attacker_place = (Battle_State >> 8) & 7;
+    GAME_VAR(uint16_t, ADDR(Duel_Phase)) = phase | 0x200;
+    CALL(AttackDisplay_SetAttacker, attacker_place);
+    CALL(Place_ChangeFlag, BATTLE.attacker, BATTLE.attacker_place, 0x11, 1);
     return 1;
 }

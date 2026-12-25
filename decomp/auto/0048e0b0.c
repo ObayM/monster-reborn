@@ -1,81 +1,64 @@
+#include "../types/asset_list.h"
 #include "../types/tutorial.h"
 
-/* Processes the queue entries, clears their slots, then handles the selected entry. */
-GAME_FN(0x48e0b0, THISCALL, uint32_t, TutorialMenu_DrawItems, (TutorialMenu *self, void *renderer)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
+/* has the picture *index names loaded and notes that it was just used */
+static inline void Layout_Load(Layout *layout, void *loader, int32_t *index) {
+    VCALL(loader, 0, index);
+    VCALL(layout, ASSETLIST_USE, *index, -1);
+    ((int32_t *)((AssetList *)layout)->age.data)[*index] = 0;
+}
+
+static inline Surface *Layout_Image(Layout *layout, int32_t index) {
+    return ((OwnedPtr *)layout->list.images.first)[index].ptr;
+}
+
+/* Draws the entries of the menu (pictures 1 on) and over them the lit picture of the selected one. The layout's
+ * names give the positions as x * 1000 + y */
+GAME_FN(0x48e0b0, THISCALL, uint32_t, TutorialMenu_DrawItems, (TutorialMenu *self, Surface *target)) {
+    /* on the original's stack */
+    struct {
+        int32_t index;
+        int32_t name_offset;
+        uint32_t target_vtbl;
+        int32_t entry;
+        int32_t unused;
+        int32_t lit;
+    } *frame = (void *)(uintptr_t)(guest_frame() + 0x10);
 
     if (self->item_count > 0) {
-        *(uint32_t *)(frame + 0x14) = 8u;
-        uint32_t count = 0u;
+        frame->name_offset = 8;
+        int32_t entry = 0;
         do {
-            uint8_t *names = (uint8_t *)self->pictures.list.names;
-            uint32_t offset = *(uint32_t *)(frame + 0x14);
-            count += 1u;
-            int32_t value = *(int32_t *)(names + offset + 4u);
-            void *shared = self->pictures.list.ref.obj;
-            *(uint32_t *)(frame + 0x1c) = count;
-            *(uint32_t *)(frame + 0x10) = count;
+            uint8_t *names = (uint8_t *)((AssetList *)&self->pictures)->entries;
+            int32_t offset = frame->name_offset;
+            entry++;
+            int32_t position = FIELD(int32_t, names + offset, 4); /* names[entry].priority */
+            void *loader = self->pictures.list.ref.obj;
+            frame->entry = entry;
+            frame->index = entry;
+            Layout_Load(&self->pictures, loader, &frame->index);
 
-            uint32_t *shared_vtbl = *(uint32_t **)shared;
-            CALL_THIS(shared_vtbl[0], shared, frame + 0x10);
-
-            uint32_t item = *(uint32_t *)(frame + 0x10);
-            Layout *pictures = &self->pictures;
-            uint32_t *pictures_vtbl = *(uint32_t **)pictures;
-            CALL_THIS(pictures_vtbl[2], pictures, item, -1);
-
-            uint32_t *shown = FIELD(uint32_t *, self, 0x44);
-            uint32_t shown_index = *(uint32_t *)(frame + 0x10);
-            shown[shown_index] = 0u;
-
-            int32_t high = value / 1000;
-            int32_t low = value % 1000;
-            uint32_t *renderer_vtbl = *(uint32_t **)renderer;
-            *(uint32_t *)(frame + 0x18) = (uint32_t)renderer_vtbl;
-
-            OwnedPtr *images = (OwnedPtr *)self->pictures.list.images.first;
-            uint32_t image_index = *(uint32_t *)(frame + 0x10);
-            uint32_t image = (uint32_t)images[image_index].ptr;
-            CALL_THIS(renderer_vtbl[3], renderer, image, high, low, 0u, 0u, 0u);
-
-            offset += 8u;
-            *(uint32_t *)(frame + 0x14) = offset;
-            count = *(uint32_t *)(frame + 0x1c);
-        } while ((int32_t)count < self->item_count);
+            uint32_t vtbl = target->vtbl;
+            frame->target_vtbl = vtbl;
+            CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_DRAW), target, Layout_Image(&self->pictures, frame->index),
+                      position / 1000, position % 1000, 0, 0, 0);
+            frame->name_offset = offset + 8;
+            entry = frame->entry;
+        } while (entry < self->item_count);
     }
 
     int32_t selected = self->selected;
     if (selected >= 0) {
-        int32_t count = self->item_count;
-        if (selected <= count) {
-            uint32_t slot = (uint32_t)selected + (uint32_t)count + 1u;
-            uint8_t *names = (uint8_t *)self->pictures.list.names;
-            *(uint32_t *)(frame + 0x24) = slot;
-            int32_t value = *(int32_t *)(names + slot * 8u + 4u);
-
-            void *shared = self->pictures.list.ref.obj;
-            uint32_t *shared_vtbl = *(uint32_t **)shared;
-            CALL_THIS(shared_vtbl[0], shared, frame + 0x24);
-
-            uint32_t item = *(uint32_t *)(frame + 0x24);
-            Layout *pictures = &self->pictures;
-            uint32_t *pictures_vtbl = *(uint32_t **)pictures;
-            CALL_THIS(pictures_vtbl[2], pictures, item, -1);
-
-            uint32_t *shown = FIELD(uint32_t *, self, 0x44);
-            uint32_t shown_index = *(uint32_t *)(frame + 0x24);
-            shown[shown_index] = 0u;
-
-            int32_t high = value / 1000;
-            int32_t low = value % 1000;
-            uint32_t *renderer_vtbl = *(uint32_t **)renderer;
-
-            OwnedPtr *images = (OwnedPtr *)self->pictures.list.images.first;
-            uint32_t image_index = *(uint32_t *)(frame + 0x24);
-            uint32_t image = (uint32_t)images[image_index].ptr;
-            return CALL_THIS(renderer_vtbl[3], renderer, image, high, low, 0u, 0u, 0u);
+        int32_t item_count = self->item_count;
+        if (selected <= item_count) {
+            int32_t lit = selected + item_count + 1;
+            AssetEntry *names = ((AssetList *)&self->pictures)->entries;
+            frame->lit = lit;
+            int32_t position = names[lit].priority;
+            Layout_Load(&self->pictures, self->pictures.list.ref.obj, &frame->lit);
+            return VCALL(target, SURFACE_DRAW, Layout_Image(&self->pictures, frame->lit), position / 1000,
+                         position % 1000, 0, 0, 0);
         }
     }
-
-    return (uint32_t)selected;
+    return selected;
 }

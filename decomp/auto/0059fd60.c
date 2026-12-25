@@ -1,41 +1,36 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x59fd60, CDECLCALL, void, Menu_DoActivate, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t state = (GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xffff) >> 8;
-    uint32_t key;
-    if (state == 0) {
-        uint32_t a = (Menu_Place >> 8) & 1;
-        uint32_t b = GAME_VAR(uint32_t, ADDR(Menu_Index)) & 0xff;
-        uint32_t r = CALL(Hand_ActivateSpell, a, b, p1) & 0xff;
-        uint32_t lo = GAME_VAR(uint8_t, ADDR(Menu_Index));
-        uint32_t t = (GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xff00) + 0x100;
-        t ^= GAME_VAR(uint8_t, ADDR(Menu_Cursor));
-        Menu_Index = (uint16_t)((r << 8) | lo);
-        Menu_Cursor = (uint16_t)t;
+/* the menu word with do_step one further */
+#define CURSOR_WITH_NEXT_DO_STEP(menu) (((GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xff00) + 0x100) ^ (menu)->step)
+
+/* does the menu's activate action: puts the card down first when it comes from the hand, then queues its effect */
+GAME_FN(0x59fd60, CDECLCALL, void, Menu_DoActivate, (uint32_t use, uint32_t in_response, uint32_t can_data))
+{
+    Menu *menu = &DUEL.menu;
+
+    switch (menu->do_step) {
+    case 0: {
+        uint32_t zone = CALL(Hand_ActivateSpell, menu->player, menu->index, use) & 0xff;
+        uint32_t index = menu->index;
+        uint32_t next = CURSOR_WITH_NEXT_DO_STEP(menu);
+        Menu_Index = zone << 8 | index;     /* menu->zone */
+        Menu_Cursor = next;
         return;
     }
-    if (state == 1) {
-        uint32_t t = (GAME_VAR(uint32_t, ADDR(Menu_Cursor)) & 0xff00) + 0x100;
-        t ^= GAME_VAR(uint8_t, ADDR(Menu_Cursor));
-        Menu_Cursor = (uint16_t)t;
+    case 1:
+        Menu_Cursor = CURSOR_WITH_NEXT_DO_STEP(menu);
         return;
     }
-    if (p1 != 0) {
-        uint32_t b = GAME_VAR(uint8_t, ADDR(Menu_Serial));
-        key = ((((uint32_t)(Menu_Place & 0xff00) << 15) |
-                (GAME_VAR(uint32_t, ADDR(Menu_Index)) & 0x1f00)) << 8) |
-              Menu_Card;
-        if (p2 != 0) {
-            CALL(Chain_AddInResponse, key, b, p3, 1);
-            Menu_State &= 0xfffd;
-            return;
-        }
-        if (p3 != 0) {
-            CALL(Effect_QueueInResponse, key, b, 1);
-            Menu_State &= 0xfffd;
-            return;
-        }
-        CALL(Effect_QueueAlways, key, b);
+
+    if (use != 0) {
+        uint32_t serial = menu->serial;
+        uint32_t desc = (uint32_t)menu->player << 31 | (menu->zone & 0x1f) << 16 | menu->card;
+        if (in_response != 0)
+            CALL(Chain_AddInResponse, desc, serial, can_data, 1);
+        else if (can_data != 0)
+            CALL(Effect_QueueInResponse, desc, serial, 1);
+        else
+            CALL(Effect_QueueAlways, desc, serial);
     }
-    Menu_State &= 0xfffd;
+    menu->is_picked = 0;
 }

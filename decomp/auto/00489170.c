@@ -1,81 +1,73 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/screen.h"
 
-#define VTBL(o, off) FIELD(uint32_t, FIELD(uint32_t, o, 0), off)
-
-/* asks the list's picker which row *slot is, selects it and clears its mark */
-static void SelectSlot(uint8_t *list, int32_t *slot)
-{
-    uint32_t picker = FIELD(uint32_t, list, 0x50);
-
-    CALL_THIS(VTBL(picker, 0), picker, slot);
-    CALL_THIS(VTBL(list, 8), list, *slot, 0xffffffffu);
-    FIELD(uint32_t, FIELD(uint32_t, list, 0x28), *slot * 4) = 0;
+/* asks the layout's loader for the picture *index names and notes that it was just used */
+static void Title_LoadPicture(Layout *layout, int32_t *index) {
+    void *loader = layout->list.ref.obj;
+    VCALL(loader, 0, index);
+    VCALL(layout, ASSETLIST_USE, *index, -1);
+    ((int32_t *)((AssetList *)layout)->age.data)[*index] = 0;
 }
 
-static uint32_t RowSprite(uint8_t *list, int32_t slot)
-{
-    return FIELD(uint32_t, FIELD(uint32_t, list, 0x60), slot * 8 + 4);
+static Surface *Title_Image(Layout *layout, int32_t index) {
+    return ((OwnedPtr *)layout->list.images.first)[index].ptr;
 }
 
-/* updates the transition sprites/slots for an object, driven by the phase value */
-GAME_FN(0x489170, THISCALL, void, TitleScreen_DrawMenuSlide, (uint8_t *self, uint8_t *obj, int32_t phase)) {
-    uint8_t *list = self + 0x24;
-    uint32_t objvt = FIELD(uint32_t, obj, 0);
+/* Draws the menu while it comes in, phase 0 to 0x100: two heading strips slide past each other, then the third
+ * picture fades in */
+GAME_FN(0x489170, THISCALL, void, TitleScreen_DrawMenuSlide, (TitleScreen *self, Surface *target, int32_t phase)) {
+    Layout *pictures = &self->pictures;
+    uint32_t vtbl = target->vtbl; /* read before the picture is loaded */
 
-    uint32_t idx = CALL(ImageList_Get, list, 5u);
-    CALL_THIS(FIELD(uint32_t, objvt, 0xc), obj, idx, 0u, 0u, 0u, 0u, 0u);
+    uint32_t back = CALL(ImageList_Get, pictures, 5);
+    CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_DRAW), target, back, 0, 0, 0, 0, 0);
 
     if (phase >= 0x80) {
-        int32_t duration = FIELD(int32_t, FIELD(uint32_t, self, 0x2c), 0x34);
+        int32_t position = ((AssetList *)pictures)->entries[6].priority;
         int32_t alpha = phase * 4 - 0x200;
-        if (alpha > 0x100) {
+        if (alpha > 0x100)
             alpha = 0x100;
-        }
 
-        int32_t slot = 6;
-        SelectSlot(list, &slot);
-        CALL_THIS(VTBL(obj, 0x48), obj, RowSprite(list, slot), duration / 1000,
-                  duration % 1000, alpha, 0u, 0u, 0u);
+        int32_t index = 6;
+        Title_LoadPicture(pictures, &index);
+        VCALL(target, SURFACE_DRAW_FADED, Title_Image(pictures, index), position / 1000, position % 1000, alpha,
+              0, 0, 0);
 
-        if (FIELD(int32_t, self, 0x10) == 1 && FIELD(int32_t, self, 0x18) == 0xc0) {
-            FIELD(int32_t, self, 0x18) = 0x100;
-        }
+        if (self->state == 1 && self->time == 0xc0)
+            self->time = 0x100;
         return;
     }
 
-    int32_t row = 0x16;
     int32_t in_weight = phase * 2;
     int32_t out_weight = (0x80 - phase) * 2;
+    /* each strip is three pictures: a canvas, the text and its alpha */
+    for (int32_t row = 22, name = 0xa8; name < 0xd8; row += 3, name += 0x18, in_weight += 0x10, out_weight -= 0x10) {
+        int32_t index = row - 1;
+        Title_LoadPicture(pictures, &index);
+        Surface *canvas = Title_Image(pictures, index);
+        int32_t x, y, width, height;
+        canvas->keep_pixels = 1;
+        VCALL(canvas, SURFACE_GET_SIZE, &x, &y);
 
-    for (int32_t off = 0xa8; off < 0xd8; off += 0x18, row += 3, in_weight += 0x10, out_weight -= 0x10) {
-        int32_t slot = row - 1;
-        SelectSlot(list, &slot);
-        uint32_t sprite = RowSprite(list, slot);
-        int32_t x, y, w, h;
-        FIELD(uint8_t, sprite, 0x7a) = 1;
-        CALL_THIS(VTBL(sprite, 0x38), sprite, &x, &y);
-
-        uint32_t times = FIELD(uint32_t, self, 0x2c);
+        AssetEntry *names = ((AssetList *)pictures)->entries;
         x = 0x136;
-        int32_t duration = FIELD(int32_t, times, off + 0xc);
-        slot = row;
-        SelectSlot(list, &slot);
-        uint32_t mask = RowSprite(list, slot);
-        CALL_THIS(VTBL(mask, 0x38), mask, &w, &h);
+        int32_t position = FIELD(int32_t, names, name + 0xc); /* names[row].priority */
+        index = row;
+        Title_LoadPicture(pictures, &index);
+        VCALL(Title_Image(pictures, index), SURFACE_GET_SIZE, &width, &height);
 
-        int32_t seconds = duration / 1000;
-        int32_t blend = ((seconds - x) * in_weight + (seconds + 0x230) * out_weight) / 256;
-        CALL(Surface_FillRect, sprite, 0u);
+        int32_t left = position / 1000;
+        int32_t shift = ((left - x) * in_weight + (left + 0x230) * out_weight) / 256;
+        CALL(Surface_FillRect, canvas, 0);
 
-        slot = row;
-        SelectSlot(list, &slot);
-        CALL(Surface_BlitConvert, sprite, RowSprite(list, slot), seconds - blend, 0u, 0u, 0u, 0u);
+        index = row;
+        Title_LoadPicture(pictures, &index);
+        CALL(Surface_BlitConvert, canvas, Title_Image(pictures, index), left - shift, 0, 0, 0, 0);
 
-        slot = row + 1;
-        SelectSlot(list, &slot);
-        CALL_THIS(VTBL(sprite, 0x94), sprite, RowSprite(list, slot),
-                  0u, 0xffu, 0u, 0xffu, 0u);
+        index = row + 1;
+        Title_LoadPicture(pictures, &index);
+        VCALL(canvas, 0x94, Title_Image(pictures, index), 0, 0xff, 0, 0xff, 0);
 
-        CALL_THIS(VTBL(obj, 0x9c), obj, sprite, blend, duration % 1000, 0u, 0u, 0u);
+        VCALL(target, SURFACE_ADD_KEYED, canvas, shift, position % 1000, 0, 0, 0);
     }
 }

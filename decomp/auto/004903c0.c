@@ -1,139 +1,76 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
+#include "../types/music.h"
 
-/* state update: synchronizes a work object, adjusts position, and invokes completion callbacks */
-GAME_FN(0x4903c0, THISCALL, void, Music_ServiceBuffer, (uint8_t *self)) {
-    uint32_t p30, arg18, ebp_val, edi_val, i6, v, shift;
-    uint32_t p54, p50, vtable, got, got2, sum;
-    uint32_t p10, base, qaddr, vtq;
-    int32_t diff;
-    uint8_t cond;
+enum { DSBUFFER_PLAY = 0x30, DSBUFFER_SET_CURRENT_POSITION = 0x34, DSBUFFER_STOP = 0x48 };
+enum { THREAD_IS_RUNNING = 0x14, THREAD_SLEEP = 0x1c };
+/* a method of a DirectSound COM object */
+#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
 
-    if (FIELD(uint8_t, self, 0x16) == 0) {
-        WIN32(SetEvent, FIELD(uint32_t, self, 0x1c));
+/* the second, virtual base of a Music: what the rest of the game calls through */
+static inline void *Music_Interface(Music *self) {
+    return (void *)(*(uint32_t *)(self->vbtable + 4) + (uint32_t)self + 0x10);
+}
+
+static inline uint8_t Music_Running(Music *self) { return VCALL(self, THREAD_IS_RUNNING); }
+
+static inline int32_t Music_TimeLeft(Music *self, uint32_t duration) {
+    return duration - VCALL(Music_Interface(self), MUSIC_GET_POSITION_MS);
+}
+
+/* The music thread's work: fills the buffer, starts it, keeps it filled and waits for the end */
+GAME_FN(0x4903c0, THISCALL, void, Music_ServiceBuffer, (Music *self)) {
+    if (self->opened == 0) {
+        WIN32(SetEvent, self->event);
         return;
     }
 
-    if (FIELD(uint8_t, self, 0x17) == 0) {
+    if (self->prepared == 0) {
         if (CALL(Music_CreateBuffers, self) != 0) {
-            arg18 = FIELD(uint32_t, self, 0x1c);
-            FIELD(uint8_t, self, 0x16) = 0;
-            WIN32(SetEvent, arg18);
+            uint32_t event = self->event;
+            self->opened = 0;
+            WIN32(SetEvent, event);
             return;
         }
 
-        p30 = FIELD(uint32_t, self, 0x30);
-        arg18 = FIELD(uint32_t, self, 0x18);
-        vtable = *(uint32_t *)p30;
-        ebp_val = CALL_THIS(*(uint32_t *)(vtable + 0x2c), (void *)p30, arg18);
-
-        p54 = FIELD(uint32_t, self, 0x54);
-        if (p54 != 0) {
-            p50 = FIELD(uint32_t, self, 0x50);
-            if (p50 != 0) {
-                vtable = *(uint32_t *)p54;
-                CALL_STD(*(uint32_t *)(vtable + 0x34), (void *)p54, 0);
-
-                p50 = FIELD(uint32_t, self, 0x50);
-                FIELD(uint32_t, self, 0x58) = 0;
-                vtable = *(uint32_t *)p50;
-                v = CALL_THIS(*(uint32_t *)(vtable + 0x18), (void *)p50);
-
-                shift = v >> 3;
-                edi_val = ((shift * 8u) - shift) & 0xfffffffcU;
-
-                p50 = FIELD(uint32_t, self, 0x50);
-                vtable = *(uint32_t *)p50;
-                CALL_THIS(*(uint32_t *)(vtable + 0x14), (void *)p50, ebp_val);
-
-                p50 = FIELD(uint32_t, self, 0x50);
-                vtable = *(uint32_t *)p50;
-                got = CALL_THIS(*(uint32_t *)(vtable + 0xc), (void *)p50, edi_val);
-
-                sum = FIELD(uint32_t, self, 0x5c) + got;
-                FIELD(uint32_t, self, 0x5c) = sum;
-                if (edi_val != got) {
-                    p50 = FIELD(uint32_t, self, 0x50);
-                    vtable = *(uint32_t *)p50;
-                    got2 = CALL_THIS(*(uint32_t *)(vtable + 0xc), (void *)p50, 0);
-                    FIELD(uint32_t, self, 0x5c) =
-                        FIELD(uint32_t, self, 0x5c) + got2;
-                }
+        uint32_t start = VCALL(self->reader, READER_MS_TO_BYTES, self->start_ms);
+        if (self->dsound_buffer != 0 && self->stream != NULL) {
+            COM_CALL(self->dsound_buffer, DSBUFFER_SET_CURRENT_POSITION, 0);
+            self->last_cursor = 0;
+            /* seven eighths of the buffer */
+            uint32_t chunk = ((VCALL(self->stream, STREAMBUFFER_GET_SIZE) >> 3) * 7) & 0xfffffffc;
+            VCALL(self->stream, STREAMBUFFER_REWIND, start);
+            uint32_t filled = VCALL(self->stream, STREAMBUFFER_FILL, chunk);
+            self->bytes_played += filled;
+            if (chunk != filled) {
+                uint32_t more = VCALL(self->stream, STREAMBUFFER_FILL, 0);
+                self->bytes_played += more;
             }
         }
     }
 
-    WIN32(SetEvent, FIELD(uint32_t, self, 0x1c));
+    WIN32(SetEvent, self->event);
+    COM_CALL(self->dsound_buffer, DSBUFFER_PLAY, 0, 0, 1);      /* 1: around and around */
 
-    p54 = FIELD(uint32_t, self, 0x54);
-    vtable = *(uint32_t *)p54;
-    CALL_STD(*(uint32_t *)(vtable + 0x30), (void *)p54, 0, 0, 1);
+    uint32_t duration = VCALL(Music_Interface(self), MUSIC_GET_DURATION_MS);
+    for (uint8_t running = Music_Running(self); running; running = Music_Running(self)) {
+        uint32_t filled = CALL(Music_CountPlayed, self);
+        int32_t left = Music_TimeLeft(self, duration);
+        if (left < -200 || left > 200 || filled != 1) continue;
 
-    p10 = FIELD(uint32_t, self, 0x10);
-    base = *(uint32_t *)(p10 + 4);
-    qaddr = base + (uint32_t)self + 0x10;
-    vtq = *(uint32_t *)qaddr;
-    edi_val = CALL_THIS(*(uint32_t *)(vtq + 0x18), (void *)qaddr);
-
-    vtable = *(uint32_t *)self;
-    cond = (uint8_t)CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
-
-    while (cond != 0) {
-        i6 = CALL(Music_CountPlayed, self);
-
-        p10 = FIELD(uint32_t, self, 0x10);
-        base = *(uint32_t *)(p10 + 4);
-        qaddr = base + (uint32_t)self + 0x10;
-        vtq = *(uint32_t *)qaddr;
-        got = CALL_THIS(*(uint32_t *)(vtq + 0x24), (void *)qaddr);
-
-        diff = (int32_t)(edi_val - got);
-        if (diff < -200 || diff > 200 || i6 != 1) {
-            vtable = *(uint32_t *)self;
-            cond = (uint8_t)CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
-            continue;
+        for (;;) {
+            left = Music_TimeLeft(self, duration);
+            if (left < -100 || left > 100) {
+                VCALL(self, THREAD_SLEEP, 20);
+                continue;
+            }
+            break;
         }
-
-        goto found;
+        COM_CALL(self->dsound_buffer, DSBUFFER_STOP);
+        while (Music_Running(self)) VCALL(self, THREAD_SLEEP, 20);
+        self->prepared = 1;
+        return;
     }
 
-    p54 = FIELD(uint32_t, self, 0x54);
-    vtable = *(uint32_t *)p54;
-    CALL_STD(*(uint32_t *)(vtable + 0x48), (void *)p54);
-    FIELD(uint8_t, self, 0x17) = 1;
-    return;
-
-found:
-    for (;;) {
-        p10 = FIELD(uint32_t, self, 0x10);
-        base = *(uint32_t *)(p10 + 4);
-        qaddr = base + (uint32_t)self + 0x10;
-        vtq = *(uint32_t *)qaddr;
-        got = CALL_THIS(*(uint32_t *)(vtq + 0x24), (void *)qaddr);
-
-        diff = (int32_t)(edi_val - got);
-        if (diff < -100 || diff > 100) {
-            vtable = *(uint32_t *)self;
-            CALL_THIS(*(uint32_t *)(vtable + 0x1c), self, 0x14);
-            continue;
-        }
-        break;
-    }
-
-    p54 = FIELD(uint32_t, self, 0x54);
-    vtable = *(uint32_t *)p54;
-    CALL_STD(*(uint32_t *)(vtable + 0x48), (void *)p54);
-
-    vtable = *(uint32_t *)self;
-    cond = (uint8_t)CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
-
-    if (cond != 0) {
-        do {
-            vtable = *(uint32_t *)self;
-            CALL_THIS(*(uint32_t *)(vtable + 0x1c), self, 0x14);
-            vtable = *(uint32_t *)self;
-            cond = (uint8_t)CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
-        } while (cond != 0);
-    }
-
-    FIELD(uint8_t, self, 0x17) = 1;
+    COM_CALL(self->dsound_buffer, DSBUFFER_STOP);
+    self->prepared = 1;
 }

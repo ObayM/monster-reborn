@@ -1,93 +1,65 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* copies bytes four at a time, then the remaining few */
-static void Str_RepCopy(uint8_t *dst, uint8_t *src, uint32_t count)
-{
-    uint32_t n;
-    for (n = count >> 2; n != 0; --n) {
-        uint32_t v = FIELD(uint32_t, src, 0);
-        FIELD(uint32_t, dst, 0) = v;
-        src += 4;
-        dst += 4;
+/* memcpy as the original does it, four bytes at a time and then the rest */
+static void Text_Copy(uint8_t *to, uint8_t *from, uint32_t length) {
+    for (uint32_t n = length >> 2; n != 0; n--) {
+        uint32_t word = *(uint32_t *)from;
+        *(uint32_t *)to = word;
+        from += 4;
+        to += 4;
     }
-    for (n = count & 3; n != 0; --n) {
-        uint8_t b = FIELD(uint8_t, src, 0);
-        FIELD(uint8_t, dst, 0) = b;
-        ++src;
-        ++dst;
+    for (uint32_t n = length & 3; n != 0; n--) {
+        uint8_t byte = *from;
+        *to = byte;
+        from++;
+        to++;
     }
 }
 
-/* assigns a counted shared string buffer to the string object at self+0x364 */
+/* String::assign with the string passed by value: (alloc, text, length, room), let go of at the end */
 GAME_FN(0x47ba00, THISCALL, void, JapaneseText_SetHangingChars,
-        (uint8_t *self, uint32_t stackArg0, uint8_t *src, uint32_t len, uint32_t extra)) {
+        (uint8_t *self, uint32_t alloc, char *text, uint32_t length, uint32_t room)) {
     uint32_t limit = String_NoPosition;
-    uint32_t n = (limit < len) ? limit : len;
-    uint8_t *obj = self + 0x364;
+    uint32_t count = limit < length ? limit : length;
+    String *chars = (String *)(self + 0x364);
 
-    if ((void *)obj == (void *)STACK_ARGS(uint32_t, 0)) {
-        uint32_t rem;
-        uint32_t cut;
-
-        if (FIELD(uint32_t, obj, 8) < n) {
+    if (chars == (String *)STACK_ARGS(uint32_t, 0)) {
+        /* assigning to itself: erase what is after count, then nothing before it */
+        if (chars->length < count)
             CALL(String_ThrowOutOfRange);
-        }
-
-        CALL(Str_Unshare, obj);
-
-        rem = FIELD(uint32_t, obj, 8) - n;
-        cut = limit;
-        if (rem < cut) {
-            cut = rem;
-        }
-
+        CALL(Str_Unshare, chars);
+        uint32_t rest = chars->length - count;
+        uint32_t cut = limit;
+        if (rest < cut)
+            cut = rest;
         if (cut != 0) {
-            uint8_t *base = FIELD(uint8_t *, obj, 4);
-            uint8_t *dst = base + n;
-            uint32_t newlen;
-
-            CALL(Mem_MoveBytes, dst, dst + cut, rem - cut);
-
-            newlen = FIELD(uint32_t, obj, 8) - cut;
-            if ((uint8_t)CALL(String_Reserve, obj, newlen, 0) != 0) {
-                CALL(String_SetLength, obj, newlen);
-            }
+            char *at = chars->text + count;
+            CALL(Mem_MoveBytes, at, at + cut, rest - cut);
+            uint32_t shorter = chars->length - cut;
+            if ((uint8_t)CALL(String_Reserve, chars, shorter, 0))
+                CALL(String_SetLength, chars, shorter);
         }
-
-        CALL(String_Erase, obj, 0, 0);
-    } else {
-        if (n != 0 && n == len) {
-            uint8_t *p = src != 0 ? src : (uint8_t *)ADDR(String_Empty);
-            if (*(p - 1) < 0xfe) {
-                uint8_t *p2;
-
-                CALL(String_Tidy, obj, 1);
-
-                p2 = src != 0 ? src : (uint8_t *)ADDR(String_Empty);
-                FIELD(uint8_t *, obj, 4) = p2;
-                FIELD(uint32_t, obj, 8) = len;
-                FIELD(uint32_t, obj, 12) = extra;
-                *(p2 - 1) = (uint8_t)(*(p2 - 1) + 1);
-                goto cleanup;
-            }
-        }
-
-        if ((uint8_t)CALL(String_Reserve, obj, n, 1) != 0) {
-            uint8_t *s = src != 0 ? src : (uint8_t *)ADDR(String_Empty);
-            uint8_t *d = FIELD(uint8_t *, obj, 4);
-
-            Str_RepCopy(d, s, n);
-            CALL(String_SetLength, obj, n);
-        }
+        CALL(String_Erase, chars, 0, 0);
+    } else if (count != 0 && count == length
+               && (uint8_t)(text ? text : (char *)ADDR(String_Empty))[-1] < 0xfe) {
+        /* share the text */
+        CALL(String_Tidy, chars, 1);
+        char *shared = text ? text : (char *)ADDR(String_Empty);
+        chars->text = shared;
+        chars->length = length;
+        chars->room = room;
+        shared[-1]++;
+    } else if ((uint8_t)CALL(String_Reserve, chars, count, 1)) {
+        uint8_t *from = text ? (uint8_t *)text : (uint8_t *)ADDR(String_Empty);
+        Text_Copy((uint8_t *)chars->text, from, count);
+        CALL(String_SetLength, chars, count);
     }
 
-cleanup:
-    if (src != 0) {
-        uint8_t ref = *(src - 1);
-        if (ref == 0 || ref == 0xff) {
-            CALL(Mem_Free, src - 1);
-        } else {
-            *(src - 1) = (uint8_t)(ref - 1);
-        }
+    if (text) {
+        uint8_t users = (uint8_t)text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 1);
+        else
+            text[-1] = users - 1;
     }
 }

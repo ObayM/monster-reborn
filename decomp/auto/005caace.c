@@ -1,69 +1,105 @@
 #include "../decomp.h"
 
-/* take a free block off its size-class list and clear the list's bitmap bits when the list empties */
-static void sbh_clear_bit(uint32_t *header, uint32_t region, uint32_t group, uint32_t index) {
+struct SbhNode {
+    uint32_t size;   /* 0x00: block size in bytes, bit 0 set while the block is in use */
+    uint32_t next;   /* 0x04 */
+    uint32_t prev;   /* 0x08 */
+};
+
+/* one 0x8000 byte group's blocks in use and the two links of each of its 64 lists */
+struct SbhGroup {
+    uint32_t busy;
+    struct { uint32_t first, last; } list[64];
+};
+
+/* what SbhRegion's region points to */
+struct SbhVector {
+    uint32_t unknown0;
+    uint8_t list_groups[64];    /* 0x04  how many groups have something in that list */
+    uint32_t bits_low[32];      /* 0x44  by group, which of lists 0 to 31 have something */
+    uint32_t bits_high[32];     /* 0xc4  the same for 32 to 63 */
+    struct SbhGroup groups[];   /* 0x144 */
+};
+_Static_assert(sizeof(struct SbhGroup) == 0x204 && offsetof(struct SbhVector, groups) == 0x144, "SbhVector");
+
+static struct SbhNode *node_at(uint32_t addr)
+{
+    return (struct SbhNode *)(uintptr_t)addr;
+}
+
+static void node_unlink(struct SbhNode *node)
+{
+    node_at(node->prev)->next = node->next;
+    node_at(node->next)->prev = node->prev;
+}
+
+/* the list a block of this size lives in */
+static uint32_t list_of_size(int32_t size)
+{
+    uint32_t idx = (size >> 4) - 1;
+    return idx > 0x3f ? 0x3f : idx;
+}
+
+/* the list idx of group page lost its last block */
+static void sbh_clear_bit(uint32_t *region, uint32_t vector_at, uint32_t group, uint32_t index) {
+    struct SbhVector *vector = (struct SbhVector *)(uintptr_t)vector_at;
     uint32_t mask;
     if (index < 0x20) {
         mask = ~(0x80000000u >> (index & 31));
-        FIELD(uint32_t, region, 0x44 + group * 4) &= mask;
-        FIELD(uint8_t, region, index + 4) -= 1;
-        if (FIELD(uint8_t, region, index + 4) == 0) header[0] &= mask;
+        vector->bits_low[group] &= mask;
+        if (--vector->list_groups[index] == 0) region[0] &= mask;
     } else {
         mask = ~(0x80000000u >> ((index - 0x20) & 31));
-        FIELD(uint32_t, region, 0xc4 + group * 4) &= mask;
-        FIELD(uint8_t, region, index + 4) -= 1;
-        if (FIELD(uint8_t, region, index + 4) == 0) header[1] &= mask;
+        vector->bits_high[group] &= mask;
+        if (--vector->list_groups[index] == 0) region[1] &= mask;
     }
 }
 
 /* link a free block into its size-class list, counting it and setting the bitmap bits */
-static void sbh_insert(uint32_t *header, uint32_t region, uint32_t group, uint32_t head, uint32_t node, uint32_t index) {
+static void sbh_insert(uint32_t *region, uint32_t vector_at, uint32_t group, uint32_t head, uint32_t node,
+    uint32_t index) {
     uint8_t old_count;
-    FIELD(uint32_t, node, 4) = FIELD(uint32_t, head, 4);
-    FIELD(uint32_t, node, 8) = head;
-    FIELD(uint32_t, head, 4) = node;
-    FIELD(uint32_t, FIELD(uint32_t, node, 4), 8) = node;
-    if (FIELD(uint32_t, node, 4) == FIELD(uint32_t, node, 8)) {
-        old_count = FIELD(uint8_t, region, index + 4);
-        FIELD(uint8_t, region, index + 4) = (uint8_t)(old_count + 1);
+    struct SbhVector *vector = (struct SbhVector *)(uintptr_t)vector_at;
+    node_at(node)->next = node_at(head)->next;
+    node_at(node)->prev = head;
+    node_at(head)->next = node;
+    node_at(node_at(node)->next)->prev = node;
+    if (node_at(node)->next == node_at(node)->prev) {
+        old_count = vector->list_groups[index]++;
         if (index < 0x20) {
-            if (old_count == 0) header[0] |= 0x80000000u >> (index & 31);
-            FIELD(uint32_t, region, 0x44 + group * 4) |= 0x80000000u >> (index & 31);
+            if (old_count == 0) region[0] |= 0x80000000u >> (index & 31);
+            vector->bits_low[group] |= 0x80000000u >> (index & 31);
         } else {
-            if (old_count == 0) header[1] |= 0x80000000u >> ((index - 0x20) & 31);
-            FIELD(uint32_t, region, 0xc4 + group * 4) |= 0x80000000u >> ((index - 0x20) & 31);
+            if (old_count == 0) region[1] |= 0x80000000u >> ((index - 0x20) & 31);
+            vector->bits_high[group] |= 0x80000000u >> ((index - 0x20) & 31);
         }
     }
 }
 
-/* small block heap: try to resize a block in place */
-GAME_FN(0x5caace, CDECLCALL, uint32_t, Sbh_ResizeBlock, (uint32_t *header, uint32_t block, int32_t newsize)) {
-    uint32_t region = header[4];
+/* resizes a block where it is, 0 when there is no room behind it */
+GAME_FN(0x5caace, CDECLCALL, uint32_t, Sbh_ResizeBlock, (uint32_t *region, uint32_t block, int32_t newsize)) {
+    uint32_t vector_at = FIELD(uint32_t, region, 0x10);    /* SbhRegion.region */
     int32_t want = (int32_t)(((uint32_t)newsize + 0x17) & 0xfffffff0u);
-    uint32_t group = (block - header[3]) >> 15;
-    uint32_t heads = group * 0x204 + 0x144 + region;
-    int32_t size = FIELD(int32_t, block, -4) - 1;
+    uint32_t group = (block - FIELD(uint32_t, region, 0xc)) >> 15;
+    uint32_t heads = (uint32_t)(uintptr_t)&((struct SbhVector *)(uintptr_t)vector_at)->groups[group];
+    int32_t size = FIELD(int32_t, block, -4) - 1;    /* bit 0 says it is in use */
     uint32_t next = block + size - 4;
-    uint32_t next_size = FIELD(uint32_t, next, 0);
+    uint32_t next_size = node_at(next)->size;
     uint32_t index;
 
     if (want > size) {
         int32_t rest;
         uint32_t node;
         if ((next_size & 1) != 0 || (int32_t)(next_size + size) < want) return 0;
-        index = ((int32_t)next_size >> 4) - 1;
-        if (index > 0x3f) index = 0x3f;
-        if (FIELD(uint32_t, next, 4) == FIELD(uint32_t, next, 8))
-            sbh_clear_bit(header, region, group, index);
-        FIELD(uint32_t, FIELD(uint32_t, next, 8), 4) = FIELD(uint32_t, next, 4);
-        FIELD(uint32_t, FIELD(uint32_t, next, 4), 8) = FIELD(uint32_t, next, 8);
+        index = list_of_size(next_size);
+        if (node_at(next)->next == node_at(next)->prev)
+            sbh_clear_bit(region, vector_at, group, index);
+        node_unlink(node_at(next));
         rest = (int32_t)(next_size + (uint32_t)(size - want));
         if (rest > 0) {
-            index = ((uint32_t)rest >> 4) - 1;
-            index = (uint32_t)(rest >> 4) - 1;
             node = block - 4 + want;
-            if (index > 0x3f) index = 0x3f;
-            sbh_insert(header, region, group, heads + index * 8, node, index);
+            index = list_of_size(rest);
+            sbh_insert(region, vector_at, group, heads + index * 8, node, index);
             FIELD(int32_t, node, 0) = rest;
             FIELD(int32_t, node + rest - 4, 0) = rest;
         }
@@ -79,17 +115,14 @@ GAME_FN(0x5caace, CDECLCALL, uint32_t, Sbh_ResizeBlock, (uint32_t *header, uint3
         FIELD(uint32_t, node, -4) = (uint32_t)want + 1;
         if (index > 0x3f) index = 0x3f;
         if ((next_size & 1) == 0) {
-            next_index = (uint32_t)((int32_t)next_size >> 4) - 1;
-            if (next_index > 0x3f) next_index = 0x3f;
-            if (FIELD(uint32_t, next, 4) == FIELD(uint32_t, next, 8))
-                sbh_clear_bit(header, region, group, next_index);
-            FIELD(uint32_t, FIELD(uint32_t, next, 8), 4) = FIELD(uint32_t, next, 4);
-            FIELD(uint32_t, FIELD(uint32_t, next, 4), 8) = FIELD(uint32_t, next, 8);
+            next_index = list_of_size(next_size);
+            if (node_at(next)->next == node_at(next)->prev)
+                sbh_clear_bit(region, vector_at, group, next_index);
+            node_unlink(node_at(next));
             left = (int32_t)((uint32_t)left + next_size);
-            index = (uint32_t)(left >> 4) - 1;
-            if (index > 0x3f) index = 0x3f;
+            index = list_of_size(left);
         }
-        sbh_insert(header, region, group, heads + index * 8, node, index);
+        sbh_insert(region, vector_at, group, heads + index * 8, node, index);
         FIELD(int32_t, node, 0) = left;
         FIELD(int32_t, node + left - 4, 0) = left;
     }

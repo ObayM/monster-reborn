@@ -1,63 +1,53 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
+#include "../pictures.h"
+
+static void Name_Release(String *s)
+{
+    if (s->text) {
+        uint8_t *users = (uint8_t *)s->text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff)
+            CALL(Mem_Free, users);
+        else
+            *users = count - 1;
+    }
+    String_Reset(s);
+}
 
 /* Releases the picture reference, layout name and image list before destroying the base objects. */
-GAME_FN(0x416890, THISCALL, uint32_t, BustUpReaction_Destruct, (uint8_t *self)) {
-    uint8_t *picture_ref = self + 0xac;
-    uint8_t *layout = self + 0x20;
-    uint8_t *images = layout + 0x5c;
-    uint32_t next, object, first, last, entry;
-    uint8_t users;
-
-    FIELD(uint32_t, picture_ref, 0) = ADDR(BustUpPictureRef_Vtable);
-    next = FIELD(uint32_t, picture_ref, 8);
-    if (next != 0) {
-        if (next == (uint32_t)picture_ref) {
-            object = FIELD(uint32_t, picture_ref, 4);
-            if (object != 0) {
-                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, object, 0), 0), object, 1);
-            }
+GAME_FN(0x416890, THISCALL, uint32_t, BustUpReaction_Destruct, (BustUpReaction *self)) {
+    SharedRef *picture = &self->picture;
+    picture->vtbl = ADDR(BustUpPictureRef_Vtable);
+    if (picture->next != NULL) {
+        if (picture->next == picture) {
+            void *obj = picture->obj;
+            if (obj != NULL)
+                VCALL(obj, 0, 1);
         } else {
-            FIELD(uint32_t, next, 0xc) = FIELD(uint32_t, picture_ref, 0xc);
-            FIELD(uint32_t, FIELD(uint32_t, picture_ref, 0xc), 8) = FIELD(uint32_t, picture_ref, 8);
+            picture->next->prev = picture->prev;
+            picture->prev->next = picture->next;
         }
-        FIELD(uint32_t, picture_ref, 0xc) = 0;
-        FIELD(uint32_t, picture_ref, 8) = 0;
+        picture->prev = NULL;
+        picture->next = NULL;
     }
-    FIELD(uint32_t, picture_ref, 4) = 0;
-    FIELD(uint32_t, picture_ref, 0) = ADDR(BaseRef_Vtable);
+    picture->obj = NULL;
+    picture->vtbl = ADDR(BaseRef_Vtable);
 
-    next = FIELD(uint32_t, layout, 0x80);
-    if (next != 0) {
-        users = FIELD(uint8_t, next - 1, 0);
-        if (users == 0 || users == 0xff) {
-            CALL(Mem_Free, next - 1);
-        } else {
-            FIELD(uint8_t, next - 1, 0) = (uint8_t)(users - 1);
-        }
-    }
-    FIELD(uint32_t, layout, 0x80) = 0;
-    FIELD(uint32_t, layout, 0x84) = 0;
-    FIELD(uint32_t, layout, 0x88) = 0;
-    FIELD(uint32_t, layout, 0) = ADDR(ImageList_Vtable);
+    Layout *pictures = &self->pictures;
+    Name_Release(&pictures->name);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], &pictures->list, 0x7fffffff);
 
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), layout, 0x7fffffff);
-
-    last = FIELD(uint32_t, layout, 0x64);
-    first = FIELD(uint32_t, layout, 0x60);
-    (void)last;
-
-    CALL_THIS(AT_OwnVec_DestroyRange, images, first, FIELD(uint32_t, images, 8));
-    FIELD(uint32_t, images, 8) = first;
-    entry = FIELD(uint32_t, images, 4);
-    while (entry != first) {
-        CALL(OwnedPtr_Delete, entry, 0);
-        entry += 8;
-    }
-    CALL(Mem_Free, FIELD(uint32_t, images, 4));
-    FIELD(uint32_t, images, 4) = 0;
-    FIELD(uint32_t, images, 8) = 0;
-    FIELD(uint32_t, images, 0xc) = 0;
-
-    CALL(AssetList_Destruct, layout);
+    Vector *images = &pictures->list.images;
+    OwnedPtr *first = (OwnedPtr *)images->first;
+    CALL_THIS(AT_OwnVec_DestroyRange, images, first, images->last);
+    images->last = (uint8_t *)first;
+    for (OwnedPtr *image = (OwnedPtr *)images->first; image != first; image++)
+        CALL(OwnedPtr_Delete, image, 0);
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+    CALL(AssetList_Destruct, &pictures->list);
     return CALL(ScreenObject_Destruct, self);
 }

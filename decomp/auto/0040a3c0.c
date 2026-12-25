@@ -1,144 +1,128 @@
-#include "../types/duel.h"
+#include "../types/anim.h"
+#include "../cards.h"
+#include "../types/duel_field.h"
+
+typedef struct {
+    uint8_t unknown_00[0x0c];
+    volatile uint32_t zone;     /* 0x0c  later the spot of the arrival animation */
+    uint32_t card;              /* 0x10 */
+    volatile uint32_t face_up;  /* 0x14 */
+    volatile uint32_t defense;  /* 0x18  later the spot of the summon effect */
+    SharedRef ref;              /* 0x1c */
+} SpecialSummonFrame;
 
 /* Places the special summoned card, shows its arrival, then waits for the field's effects to finish. */
 GAME_FN(0x40a3c0, CDECLCALL, uint32_t, Command_SpecialSummon, (void)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t packed = GAME_VAR(uint8_t, 0xa550a3);
-    uint32_t player = Event_Current & 0xffffu;
-    uint32_t zone = packed >> 4;
-    uint32_t defense = (packed >> 1) & 1u;
-    uint32_t face_up = packed & 1u;
-
-    *(volatile uint32_t *)(frame + 0x0c) = zone;
-    *(volatile uint32_t *)(frame + 0x18) = defense;
-    *(volatile uint32_t *)(frame + 0x14) = face_up;
-
-    uint32_t card = ((uint32_t)Event_Arg3 << 16) | (Event_Arg2 & 0xffffu);
-    *(volatile uint32_t *)(frame + 0x10) = card;
-
-    player >>= 15;
-
-    uint32_t converted = CALL(Card_FromKind, card & 0xfffu);
-    uint32_t old_card = *(volatile uint32_t *)(frame + 0x10);
-    card = (old_card & 0xfffff000u) | (converted & 0xfffu);
-    *(volatile uint32_t *)(frame + 0x10) = card;
-    uint32_t id = card & 0xfffu;
+    SpecialSummonFrame *frame = (SpecialSummonFrame *)guest_frame();
+    uint32_t how = ((uint8_t *)&Event_Arg1)[1];
+    uint32_t current = Event_Current;
+    uint32_t zone = how >> 4;
+    uint32_t defense = (how >> 1) & 1;
+    uint32_t face_up = how & 1;
+    frame->zone = zone;
+    frame->defense = defense;
+    frame->face_up = face_up;
+    uint32_t card = (uint32_t)Event_Arg3 << 16 | (Event_Arg2 & 0xffff);
+    frame->card = card;
+    uint32_t player = (current >> 15) & 1;
+    uint32_t found = CALL(Card_FromKind, card & 0xfff);
+    frame->card = (frame->card & 0xfffff000) | (found & 0xfff);
+    uint32_t id = frame->card & 0xfff;
 
     uint32_t state = Command_State;
-    uint32_t step = state & 0x7fu;
-
-    if (step > 3) return step;
+    uint32_t step = state & 0x7f;
+    if (step > 3)
+        return step;
 
     switch (step) {
     case 0: {
-        uint32_t placed_zone = *(volatile uint32_t *)(frame + 0x0c);
-        uint32_t defense_now = *(volatile uint32_t *)(frame + 0x18);
-        uint32_t face_up_now = *(volatile uint32_t *)(frame + 0x14);
-        CALL(Place_PutMonster, player, placed_zone, (uint32_t *)(frame + 0x10), defense_now, face_up_now);
+        uint32_t put_zone = frame->zone;
+        uint32_t put_defense = frame->defense;
+        uint32_t put_face_up = frame->face_up;
+        CALL(Place_PutMonster, player, put_zone, &frame->card, put_defense, put_face_up);
 
-        placed_zone = *(volatile uint32_t *)(frame + 0x0c);
-        uint32_t state_addr = ADDR(Place_State) + 0x90u * placed_zone + 0xd44u * (player & 1u);
-        GAME_VAR(uint32_t, state_addr) |= (1u << PLACE_FLAG_SPECIAL_SUMMONED) | (1u << PLACE_FLAG_POSITION_LOCKED);
+        uint32_t placed_zone = frame->zone;
+        uint32_t state_at = ADDR(Place_State) + placed_zone * sizeof(Place) + (player & 1) * sizeof(Player);
+        GAME_VAR(uint32_t, state_at) |= (1u << PLACE_FLAG_SPECIAL_SUMMONED) | (1u << PLACE_FLAG_POSITION_LOCKED);
 
-        uint32_t slot = CALL(Card_At, player, placed_zone, 0);
-        uint32_t player_offset = 0xd44u * (player & 1u);
+        Card *placed = (Card *)CALL(Card_At, player, placed_zone, 0);
+        uint16_t *summons = &COUNT(player, 2);
+        Card stamped = *placed;
+        uint32_t serial = *(uint8_t *)summons;
+        uint32_t face = *(volatile uint8_t *)&frame->face_up;
+        stamped.copy = serial;
+        *placed = stamped;
+        ++*summons;
 
-        uint32_t old_word = GAME_VAR(uint32_t, slot);
-        uint32_t serial = GAME_VAR(uint8_t, ADDR(Player_SummonCount) + player_offset);
-        uint32_t face = *(volatile uint8_t *)(frame + 0x14);
+        uint32_t sideways = *(volatile uint8_t *)&frame->defense;
+        uint32_t lying = ((face << 1) | (sideways & 1)) & 0xff;
+        uint32_t spot = lying << 8 | *(volatile uint8_t *)&frame->zone;
+        *(uint16_t *)&frame->defense = spot << 6 | (player & 1);
 
-        uint32_t new_word = (old_word & 0x80ffffffu) | ((serial & 0x7fu) << 24);
-        GAME_VAR(uint32_t, slot) = new_word;
-        GAME_VAR(uint16_t, ADDR(Player_SummonCount) + player_offset) =
-            (uint16_t)(GAME_VAR(uint16_t, ADDR(Player_SummonCount) + player_offset) + 1u);
+        uint32_t effect = CALL(Mem_Alloc, 0x188);
+        if (effect != 0)
+            effect = CALL(SpSummonEffect_Construct, effect, id, (uint16_t *)&frame->defense);
 
-        uint32_t defense_bit = *(volatile uint8_t *)(frame + 0x18);
-        uint32_t position = ((face << 1) | (defense_bit & 1u)) & 0xffu;
-        uint32_t spot = (position << 8) | *(volatile uint8_t *)(frame + 0x0c);
-        spot = (spot << 6) | (player & 1u);
-        *(volatile uint16_t *)(frame + 0x18) = (uint16_t)spot;
+        DuelField *screen = DuelField_Instance;
+        volatile SharedRef *ref = &frame->ref;
+        ref->obj = NULL;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = NULL;
+        ref->next = NULL;
+        CALL(SharedRef_Set, &frame->ref, effect);
+        uint8_t *last = screen->overlays.last;
+        CALL(Vector_InsertEffectRef, &screen->overlays, last, &frame->ref);
+        CALL(SharedRef_DestructEffect, &frame->ref);
 
-        uint32_t object = CALL(Mem_Alloc, 0x188);
-        uint32_t effect;
-        if (object == 0) {
-            effect = 0;
-        } else {
-            effect = CALL(SpSummonEffect_Construct, (void *)object, id, (uint32_t *)(frame + 0x18));
-        }
+        DuelField *now = DuelField_Instance;
+        VCALL(now->card_panel, 0x24, id);
 
-        uint32_t field = (uint32_t)DuelField_Instance;
-
-        volatile uint32_t *ref = (volatile uint32_t *)(frame + 0x1c);
-        ref[1] = 0;
-        ref[0] = ADDR(EffectRef_Vtable);
-        ref[3] = 0;
-        ref[2] = 0;
-
-        CALL(SharedRef_Set, (void *)(frame + 0x1c), effect);
-
-        uint32_t end = GAME_VAR(uint32_t, field + 0x1330u);
-        CALL(Vector_InsertEffectRef, (void *)(field + 0x1328u), end, (uint32_t *)(frame + 0x1c));
-
-        CALL(SharedRef_DestructEffect, (void *)(frame + 0x1c));
-
-        uint32_t field2 = (uint32_t)DuelField_Instance;
-        uint32_t vtbl = GAME_VAR(uint32_t, field2 + 0x3cu);
-        uint32_t fn = GAME_VAR(uint32_t, vtbl + 0x24u);
-        CALL_THIS(fn, (void *)(field2 + 0x3cu), id);
-
-        uint32_t next = Command_State & 0xffffc07fu;
-        next = next ^ (((next + 1u) ^ next) & 0x7fu);
+        uint32_t next = Command_State & 0xffffc07f;
+        next ^= ((next + 1) ^ next) & 0x7f;
         Command_State = next;
         return next;
     }
     case 1: {
-        uint32_t current = state;
-        uint32_t changed = (current & 0xffffff80u) + 0x80u;
-        changed ^= current;
-        changed &= 0x3f80u;
-        current ^= changed;
-        Command_State = current;
-        if ((current & 0x3f80u) >= 0x400u) {
-            uint32_t next = current & 0xffffc07fu;
-            next = next ^ (((next + 1u) ^ next) & 0x7fu);
-            Command_State = next;
+        /* bits 7 to 13 count 8 calls */
+        uint32_t counted = state ^ ((((state & ~0x7f) + 0x80) ^ state) & 0x3f80);
+        Command_State = counted;
+        if ((counted & 0x3f80) >= 0x400) {
+            uint32_t next = counted & 0xffffc07f;
+            Command_State = next ^ (((next + 1) ^ next) & 0x7f);
         }
-        return current & 0x3f80u;
+        return counted & 0x3f80;
     }
     case 2: {
-        uint32_t position = (((face_up & 0xffu) << 1) | ((defense & 0xffu) & 1u)) & 0xffu;
-        uint32_t spot = (position << 8) | (zone & 0xffu);
-        spot = (spot << 6) | (player & 1u);
-        *(volatile uint16_t *)(frame + 0x0c) = (uint16_t)spot;
+        uint32_t lying = (((uint8_t)face_up << 1) | (defense & 1)) & 0xff;
+        uint32_t spot = lying << 8 | (uint8_t)zone;
+        *(uint16_t *)&frame->zone = spot << 6 | (player & 1);
 
-        CALL(CardAnim_Summon, id, (uint32_t *)(frame + 0x0c));
+        CALL(CardAnim_Summon, id, (uint16_t *)&frame->zone);
 
-        uint32_t current = Command_State;
-        current = current ^ (((current + 1u) ^ current) & 0x7fu);
-        Command_State = current;
-        return current;
+        uint32_t next = Command_State;
+        next ^= ((next + 1) ^ next) & 0x7f;
+        Command_State = next;
+        return next;
     }
     default: {
-        uint32_t field = (uint32_t)DuelField_Instance;
-        uint32_t cursor = GAME_VAR(uint32_t, field + 0x132cu);
-        uint32_t end = GAME_VAR(uint32_t, field + 0x1330u);
-        if (cursor == end) {
-            uint32_t current = Command_State & 0xffffbfffu;
-            Command_State = current;
+        DuelField *screen = DuelField_Instance;
+        uint32_t entry = FIELD(uint32_t, screen, 0x132c);    /* overlays.first */
+        uint32_t end = FIELD(uint32_t, screen, 0x1330);      /* overlays.last */
+        if (entry == end) {
+            END_COMMAND();
             return end;
         }
         for (;;) {
-            uint32_t object = GAME_VAR(uint32_t, cursor + 4u);
-            uint32_t vtbl = GAME_VAR(uint32_t, object);
-            uint32_t fn = GAME_VAR(uint32_t, vtbl + 4u);
-            uint32_t result = CALL_THIS(fn, (void *)object);
-            if ((result & 0xffu) != 0) return result;
-            end = GAME_VAR(uint32_t, field + 0x1330u);
-            cursor += 0x10u;
-            if (cursor == end) break;
+            uint32_t effect = GAME_VAR(uint32_t, entry + 4);
+            uint32_t busy = VCALL(effect, EFFECT_IS_BUSY);
+            if (busy & 0xff)
+                return busy;
+            end = FIELD(uint32_t, screen, 0x1330);
+            entry += sizeof(SharedRef);
+            if (entry == end)
+                break;
         }
-        uint32_t current = Command_State & 0xffffbfffu;
-        Command_State = current;
+        END_COMMAND();
         return end;
     }
     }

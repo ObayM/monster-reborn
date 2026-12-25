@@ -1,47 +1,69 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-static uint32_t CardVal_5b5e00(uint32_t e) {
-    return ((e >> 12) & 1) + ((e >> 24) & 0x7f) * 2;
+typedef struct PlayRequest {
+    uint16_t kind;
+    uint16_t unknown2;
+    uint32_t wants;         /* called with the effect the card would have */
+} PlayRequest;
+
+/* the card the computer decided to use goes into the menu. The menu's words are written whole, so that the byte
+ * next to each value stays */
+static void PickCard(uint32_t card, const Card *source) {
+    Menu_Cursor &= 0xff;
+    Menu_Card = (uint16_t)card;
+    Menu_Serial ^= (uint16_t)((Card_Serial(source->word) ^ GAME_VAR(uint8_t, ADDR(Menu_Serial))) & 0xff);
 }
 
-static void Finish1_5b5e00(uint32_t id, uint32_t player, int32_t i, uint32_t *p) {
-    uint32_t v, c;
-    Menu_Cursor &= 0xff;
-    Menu_Card = (uint16_t)id;
-    v = CardVal_5b5e00(*p);
-    Menu_Serial ^= (uint16_t)((v ^ GAME_VAR(uint8_t, ADDR(Menu_Serial))) & 0xff);
-    c = ((player & 1) << 8) | GAME_VAR(uint8_t, ADDR(Menu_Place));
-    c ^= (uint32_t)((i / 5) * 5) << 9;
-    Menu_Place = (uint16_t)c;
-    Menu_Index ^= (uint16_t)(((uint32_t)(i % 5) ^ GAME_VAR(uint8_t, ADDR(Menu_Index))) & 0xff);
+static void PickIndex(uint32_t index) {
+    Menu_Index ^= (uint16_t)((index ^ GAME_VAR(uint8_t, ADDR(Menu_Index))) & 0xff);
+}
+
+/* Menu_Place's high byte: the player and the place */
+static void PickSpot(uint32_t spot) {
+    Menu_Place = (uint16_t)((spot << 8) | GAME_VAR(uint8_t, ADDR(Menu_Place)));
+}
+
+static void PickAction(void) {
     Menu_State = (uint16_t)((GAME_VAR(uint32_t, ADDR(Menu_State)) & 0xff9f) | 0x1e);
 }
 
-GAME_FN(0x5b5e00, CDECLCALL, uint32_t, Cpu_TryPlay, (uint32_t player, uint8_t *req)) {
-    uint16_t w[10];
-    uint32_t id, off, i, e;
-    uint32_t *p;
-    int32_t idx;
+/* a card on the table: the row is the place, the position in it the index */
+static void PickOnTable(uint32_t card, uint32_t player, int32_t place, const Card *source) {
+    PickCard(card, source);
+    Menu_Place = (uint16_t)((((player & 1) << 8) | GAME_VAR(uint8_t, ADDR(Menu_Place))) ^ (uint32_t)(place / 5 * 5) << 9);
+    PickIndex(place % 5);
+    PickAction();
+}
+
+/* uses the card the request asks for, from the table if it lies there, otherwise from the hand */
+GAME_FN(0x5b5e00, CDECLCALL, uint32_t, Cpu_TryPlay, (uint32_t player, PlayRequest *request)) {
+    uint16_t words[10];
+    Effect *effect = (Effect *)words;
+    uint32_t card, seat, place, word;
+    Place *spot;
+    int32_t index;
     int k;
 
-    id = CALL(Card_FromKind, (uint32_t)*(uint16_t *)req) & 0xffff;
-    if (CALL(Card_IsNegated, player, 5, id) != 0)
+    card = CALL(Card_FromKind, request->kind) & 0xffff;
+    if (CALL(Card_IsNegated, player, PLACE_SPELL, card))
         return 0;
 
-    off = (player & 1) * 0xd44;
+    seat = (player & 1) * sizeof(Player);
 
-    if (CALL(Card_IsMonster, id) != 0) {
-        for (i = 0; (int32_t)i <= 4; i++) {
-            p = (uint32_t *)(ADDR(Place_Card) + off + i * 0x90);
-            e = *p;
-            if ((e & 0xfff) == id && (FIELD(uint8_t, p, 6) & 2)) {
-                for (k = 0; k < 10; k++) w[k] = 0;
-                w[0] = (uint16_t)id;
-                w[1] = (uint16_t)((player & 1) | ((i & 0x1f) << 1) | 0x1000);
-                w[2] = (uint16_t)((CardVal_5b5e00(e) << 5) & 0x1fe0);
-                if (CALL(Effect_CanUseFaceUp, w, 0) != 0 &&
-                    CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) != 0) {
-                    Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(ADDR(Place_Card) + off + i * 0x90));
+    if (CALL(Card_IsMonster, card)) {
+        for (place = 0; (int32_t)place <= 4; place++) {
+            spot = (Place *)(ADDR(Place_Card) + seat + place * sizeof(Place));
+            word = spot->card.word;
+            if ((word & 0xfff) == card && spot->face_up) {
+                for (k = 0; k < 10; k++) words[k] = 0;
+                effect->id = card;
+                effect->player = player;
+                effect->place = place;
+                effect->part = 1;
+                effect->serial = Card_Serial(word);
+                if (CALL(Effect_CanUseFaceUp, words, 0) != 0 &&
+                    CALL_CDECL(request->wants, words, 0) != 0) {
+                    PickOnTable(card, player, place, &spot->card);
                     return 1;
                 }
             }
@@ -49,47 +71,44 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, Cpu_TryPlay, (uint32_t player, uint8_t *r
         return 0;
     }
 
-    for (i = 5; (int32_t)i <= 10; i++) {
-        p = (uint32_t *)(ADDR(Place_Card) + off + i * 0x90);
-        e = *p;
-        if ((e & 0xfff) == id) {
-            for (k = 0; k < 10; k++) w[k] = 0;
-            w[0] = (uint16_t)id;
-            w[1] = (uint16_t)((player & 1) | ((i & 0x1f) << 1));
-            w[2] = (uint16_t)((CardVal_5b5e00(e) << 5) & 0x1fe0);
-            if (CALL(Effect_CanUseAt, w, player, player, i) != 0 &&
-                CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) != 0) {
-                Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(ADDR(Place_Card) + off + i * 0x90));
+    for (place = 5; (int32_t)place <= 10; place++) {
+        spot = (Place *)(ADDR(Place_Card) + seat + place * sizeof(Place));
+        word = spot->card.word;
+        if ((word & 0xfff) == card) {
+            for (k = 0; k < 10; k++) words[k] = 0;
+            effect->id = card;
+            effect->player = player;
+            effect->place = place;
+            effect->serial = Card_Serial(word);
+            if (CALL(Effect_CanUseAt, words, player, player, place) != 0 &&
+                CALL_CDECL(request->wants, words, 0) != 0) {
+                PickOnTable(card, player, place, &spot->card);
                 return 1;
             }
         }
     }
 
-    idx = (int32_t)CALL(Hand_FindKind, player, (uint32_t)*(uint16_t *)req);
-    if (idx < 0)
+    index = (int32_t)CALL(Hand_FindKind, player, request->kind);
+    if (index < 0)
         return 0;
 
     {
-        uint32_t pl = player & 1;
-        uint32_t *q = (uint32_t *)(ADDR(Player_Hand) + (pl * 0x351 + (uint32_t)idx) * 4);
-        uint32_t v, c;
-        for (k = 0; k < 10; k++) w[k] = 0;
-        w[0] = (uint16_t)id;
-        w[1] = (uint16_t)(pl | 0x16);
-        w[2] = (uint16_t)((CardVal_5b5e00(*q) << 5) & 0x1fe0);
-        if (CALL(Effect_CanUseInHand, w, player, (uint32_t)idx) == 0)
+        uint32_t side = player & 1;
+        Card *in_hand = (Card *)(ADDR(Player_Hand) + (side * 0x351 + (uint32_t)index) * 4);
+        for (k = 0; k < 10; k++) words[k] = 0;
+        effect->id = card;
+        effect->player = side;
+        effect->place = PLACE_HAND;
+        effect->serial = Card_Serial(in_hand->word);
+        if (CALL(Effect_CanUseInHand, words, player, (uint32_t)index) == 0)
             return 0;
-        if (CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) == 0)
+        if (CALL_CDECL(request->wants, words, 0) == 0)
             return 0;
 
-        Menu_Cursor &= 0xff;
-        Menu_Card = (uint16_t)id;
-        v = CardVal_5b5e00(*q);
-        Menu_Serial ^= (uint16_t)((v ^ GAME_VAR(uint8_t, ADDR(Menu_Serial))) & 0xff);
-        Menu_Index ^= (uint16_t)(((uint32_t)idx ^ GAME_VAR(uint8_t, ADDR(Menu_Index))) & 0xff);
-        c = ((pl | 0x16) << 8) | GAME_VAR(uint8_t, ADDR(Menu_Place));
-        Menu_Place = (uint16_t)c;
-        Menu_State = (uint16_t)((GAME_VAR(uint32_t, ADDR(Menu_State)) & 0xff9f) | 0x1e);
+        PickCard(card, in_hand);
+        PickIndex(index);
+        PickSpot(side | PLACE_HAND << 1);
+        PickAction();
         return 1;
     }
 }

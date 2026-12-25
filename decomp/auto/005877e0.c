@@ -1,86 +1,73 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* Ask_RunStep and Ask_RunCount as one word, here the count is how many of the three are done */
+typedef struct RunState {
+    uint16_t step : 8;
+    uint16_t count : 8;
+} RunState;
+#define RUN (*(RunState *)ADDR(Ask_RunStep))
+
+/* brings out Alpha, Beta and Gamma from the graveyard, one after the other */
 GAME_FN(0x5877e0, CDECLCALL, uint16_t, Run_Valkyrion, (uint32_t p)) {
-    uint32_t esi, eax, id, hi, low, tmp, r;
-    uint16_t w;
-    uint8_t state, a, c;
+    Effect *effect = (Effect *)p;
+    uint32_t user = effect->by_other ^ effect->player;
 
-    w = *(uint16_t *)(p + 2);
-    esi = (((uint32_t)w >> 14) & 1u) ^ ((uint32_t)w & 1u);
-
-    if ((*(uint8_t *)(p + 4) & 4u) != 0) {
+    if (effect->negated)
         return 0;
+
+    uint8_t step = Ask_RunStep;
+    if (step == 0x7e) {
+        uint32_t released = CALL(Trigger_Release);
+        return released & 0xffff0000u;
     }
 
-    state = Ask_RunStep;
-    if (state == 0x7e) {
-        eax = CALL(Trigger_Release);
-        return eax & 0xffff0000u;
-    }
-
-    if (state != 0x7f) {
-        if (state != 0x80) {
+    if (step != 0x7f) {
+        if (step != 0x80)
             return 0;
-        }
 
-        eax = CALL(Field_CountFreeZones, esi);
-        if ((int32_t)eax < 3) {
-            return eax & 0xffff0000u;
-        }
-
-        eax = CALL(Player_CanSpecialSummon, esi);
-        if (eax == 0) {
+        uint32_t found = CALL(Field_CountFreeZones, user);
+        if ((int32_t)found < 3)
+            return found & 0xffff0000u;
+        found = CALL(Player_CanSpecialSummon, user);
+        if (found == 0)
             return 0;
-        }
-
-        eax = CALL(Grave_CountKind, esi, 0x2e1);
-        if (eax == 0) {
+        found = CALL(Grave_CountKind, user, KIND_ALPHA_THE_MAGNET_WARRIOR);
+        if (found == 0)
             return 0;
-        }
-
-        eax = CALL(Grave_CountKind, esi, 0x2f4);
-        if (eax == 0) {
+        found = CALL(Grave_CountKind, user, KIND_BETA_THE_MAGNET_WARRIOR);
+        if (found == 0)
             return 0;
-        }
-
-        eax = CALL(Grave_CountKind, esi, 0x320);
-        if (eax == 0) {
+        found = CALL(Grave_CountKind, user, KIND_GAMMA_THE_MAGNET_WARRIOR);
+        if (found == 0)
             return 0;
-        }
-
-        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
-            (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0x00ffu);
-        a = Ask_RunStep;
-        c = (uint8_t)(((uint8_t)(a - 1u)) ^ a);
-        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
-            (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) ^ (uint16_t)c);
+        RUN.count = 0;
+        RUN.step--;
         CALL(Trigger_Hold);
     }
 
-    w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
-    hi = ((uint32_t)w >> 8) & 0xffu;
-
-    if (hi == 0) {
-        id = 0x2e1;
-    } else if (hi == 1) {
-        id = 0x2f4;
-    } else if (hi == 2) {
-        id = 0x320;
-    } else {
-        id = p;
+    uint32_t kind;
+    switch (RUN.count) {
+    case 0:
+        kind = KIND_ALPHA_THE_MAGNET_WARRIOR;
+        break;
+    case 1:
+        kind = KIND_BETA_THE_MAGNET_WARRIOR;
+        break;
+    case 2:
+        kind = KIND_GAMMA_THE_MAGNET_WARRIOR;
+        break;
+    default:
+        kind = p;
     }
 
-    eax = CALL(Card_FromKind, id);
-    r = CALL(Grave_GetCard, esi, eax, &p);   /* the argument's slot gets the result */
-    if (r != 0) {
-        CALL(Summon_SpecialAsk, esi, &p, 1, 0x20, 0xe, esi);
-    }
+    uint32_t card = CALL(Card_FromKind, kind);
+    uint32_t found = CALL(Grave_GetCard, user, card, &p);     /* the argument's slot gets the card */
+    if (found != 0)
+        CALL(Summon_SpecialAsk, user, &p, 1, 0x20, 0xe, user);
 
-    w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
-    low = (uint32_t)w & 0xffu;
-    tmp = (((uint32_t)w & 0xff00u) + 0x100u) ^ low;
-    GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)tmp;
-
-    eax = tmp & 0xff00u;
-    return ((eax < 0x300u) ? 1u : 0u) + 0x7eu;
+    /* count one up, as a write of the whole word */
+    uint16_t word = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+    uint32_t next = ((word & 0xff00u) + 0x100u) ^ (word & 0xffu);
+    GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = next;
+    return (next & 0xff00u) < 0x300u ? 0x7f : 0x7e;
 }

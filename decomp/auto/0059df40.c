@@ -1,619 +1,687 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-#define W802   Menu_Card
-#define W804   Menu_State
-#define D804   GAME_VAR(uint32_t, ADDR(Menu_State))
-#define W808   Menu_Cursor
-#define B808   GAME_VAR(uint8_t,  ADDR(Menu_Cursor))
-#define B809   GAME_VAR(uint8_t,  ADDR(Menu_DoStep))
-#define D808   GAME_VAR(uint32_t, ADDR(Menu_Cursor))
-#define B80A   GAME_VAR(uint8_t,  ADDR(Menu_Place))
-#define W80A   Menu_Place
-#define B80B   GAME_VAR(uint8_t,  ADDR(Menu_PlaceHigh))
-#define B80C   GAME_VAR(uint8_t,  ADDR(Menu_Index))
-#define D80C   GAME_VAR(uint32_t, ADDR(Menu_Index))
-#define B80E   GAME_VAR(uint8_t,  ADDR(Menu_Serial))
-#define D54E54 Input_Pressed
-#define B54E5C Duel_Seats
-#define D55080 Summon_Target
-#define D55044 Cursor_Player
-#define D55048 Cursor_Place
-#define D5504C Cursor_Index
-#define W558B4 Dialog_Answer
-#define PLAYER ((uint32_t)(B80B & 1))
+#define MENU_PLAYER ((uint32_t)DUEL.menu.player)
 
-static void St_Adv_59df40(void) {
-    uint32_t v = D808;
-    uint32_t lo = B808;
-    W808 = (uint16_t)(((v & 0xff00) + 0x100) ^ lo);
+/* the menu word holds the menu's step in the low byte and the step of the action in the high one */
+static void Menu_NextDoStep(void)
+{
+    uint32_t cursor = GAME_VAR(uint32_t, ADDR(Menu_Cursor));
+    uint32_t step = DUEL.menu.step;
+    Menu_Cursor = (uint16_t)(((cursor & 0xff00) + 0x100) ^ step);
 }
-static void St_Set_59df40(uint32_t s) {
-    uint32_t lo = B808;
-    W808 = (uint16_t)(lo | (s << 8));
+
+static void Menu_SetDoStep(uint32_t do_step)
+{
+    uint32_t step = DUEL.menu.step;
+    Menu_Cursor = (uint16_t)(step | (do_step << 8));
 }
-static void St_Back_59df40(void) {
-    uint32_t lo = (uint8_t)~B808;
-    uint32_t v = D808;
-    W808 = (uint16_t)(lo ^ ((v & 0xff00) - 1));
+
+static void Menu_PrevDoStep(void)
+{
+    uint32_t step = (uint8_t)~DUEL.menu.step;
+    uint32_t cursor = GAME_VAR(uint32_t, ADDR(Menu_Cursor));
+    Menu_Cursor = (uint16_t)(step ^ ((cursor & 0xff00) - 1));
 }
-static uint32_t Side_Bit_59df40(void) {
-    uint32_t x = (B54E5C >> 1) & 3;
-    return (x >> (B80B & 1)) & 1;
+
+static uint32_t Menu_ByComputer(void)
+{
+    uint32_t computers = (Duel_Seats >> 1) & 3;
+    return (computers >> DUEL.menu.player) & 1;
 }
-static void Set80_A_59df40(void) {
-    uint32_t a = D55044, c = D5504C, e = D55080;
-    uint32_t t = (((a & 1) << 12) | (c & 7)) | 0x200;
-    D55080 = (t << 16) | (e & 0xeff8ffff);
+
+/* tribute nr of Summon_Target is the monster in this zone */
+static inline void Summon_SetTribute(uint32_t nr, uint32_t player, uint32_t zone)
+{
+    uint32_t bits = (zone & 7) << (16 + 3 * nr) | (player & 1) << (28 + nr) | 1u << (25 + nr);
+    Summon_Target = bits | (Summon_Target & ~(7u << (16 + 3 * nr) | 1u << (28 + nr)));
 }
-static void Set80_B_59df40(void) {
-    uint32_t a = D55044, c = D5504C, e = D55080;
-    uint32_t t = (((a & 1) << 10) | (c & 7)) | 0x80;
-    D55080 = (t << 19) | (e & 0xdfc7ffff);
-}
+
+/* how far doing the action is */
+enum summon_menu_step {
+    STEP_START = 0,
+    STEP_TWO_TRIBUTES = 1,
+    STEP_ONE_TRIBUTE = 10,
+    STEP_SUMMON = 0xf,
+    STEP_MOTH = 0x14,
+    STEP_KNIGHT_OF_DESTINY = 0x1e,
+    STEP_VALKYRION = 0x28,
+    STEP_BANISH_COST = 0x32,
+    STEP_BANISH_CHECK = 0x35,
+    STEP_BANISH_FIELD = 0x37,
+    STEP_DES_GARDIUS = 0x50,
+    STEP_SWIFT_GAIA = 0x5a,
+};
+
+#define MONSTERS (PICK_SET_MONSTER | PICK_MONSTER | PICK_IN_ATTACK | PICK_IN_DEFENSE)
+#define BOTH_MONSTERS (MONSTERS << 16 | MONSTERS)
 
 /* asks for the tributes a hand card needs and summons it */
-GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    char buf100[256];
-    char buf200[256];
-    uint8_t sb[24];
-    uint32_t st, id, t, p, r, a, b, c, e, flags, ph, v, n, msg, w, w2;
-    uint32_t side, idx, base, pp, cc, ee, q, off, flag, k, cnt;
-    int32_t i, j;
+GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t in_attack, uint32_t itself, uint32_t uses_summon)) {
+    char part[256];
+    char text[256];
+    uint8_t probe[24];   /* a made up Effect */
+    uint32_t kind, level, player, result, pick, target, action, cost, wanted, later;
+    uint32_t side, index, base_slot, owner, slot, place, owner_bit, must_free, zone, count;
+    int32_t i, pass;
 
-    st = B809;
-    switch (st) {
-    case 0:
-        e = D55080;
-        B80A = 0;
-        D55080 = e & 0xf1ffffff;
-        id = CALL(Card_Kind, (uint32_t)W802) & 0xffff;
-        if (id > 0x4e2) {
-            if (id > 0x546) {
-                if (id >= 0x5ea && id <= 0x5ef) { St_Set_59df40(0x32); return 0; }
-            } else if (id == 0x546) {
-                ph = (D804 >> 3) & 0xf;
-                if (ph >= 10 && ph <= 11) {
-                    r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
-                    CALL(Summon_Itself, PLAYER, (uint32_t)B80C, r, 0, param_1);
-                    goto L_ret1;
+    switch (DUEL.menu.do_step) {
+    case STEP_START:
+        target = Summon_Target;
+        DUEL.menu.picks = 0;
+        Summon_Target = target & 0xf1ffffff;    /* no tributes yet */
+        kind = CALL(Card_Kind, (uint32_t)DUEL.menu.card) & 0xffff;
+        if (kind > KIND_SWIFT_GAIA_THE_FIERCE_KNIGHT) {
+            if (kind > KIND_THE_FIEND_MEGACYBER) {
+                if (kind >= KIND_DARK_NECROFEAR && kind <= KIND_TEMPEST_DRAGON_RULER_OF_STORMS) {
+                    Menu_SetDoStep(STEP_BANISH_COST);
+                    return 0;
                 }
-            } else if (id == 0x4e9) { St_Set_59df40(0x50); return 0; }
+            } else if (kind == KIND_THE_FIEND_MEGACYBER) {
+                action = DUEL.menu.action;
+                if (action >= MENU_SUMMON_ITSELF && action <= MENU_SUMMON_ITSELF_DEFENSE) {
+                    zone = CALL(Field_FindFreeZone, MENU_PLAYER, 0, in_attack);
+                    CALL(Summon_Itself, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, 0, in_attack);
+                    goto done;
+                }
+            } else if (kind == KIND_MASKED_BEAST_DES_GARDIUS) {
+                Menu_SetDoStep(STEP_DES_GARDIUS);
+                return 0;
+            }
         } else {
-            if (id == 0x4e2) { St_Set_59df40(0x5a); return 0; }
-            if (id > 0x175) {
-                if (id == 0x34d) { St_Set_59df40(0x28); return 0; }
-            } else if (id == 0x175) {
-                St_Set_59df40(0x1e); return 0;
-            } else if (id >= 0x37 && (id <= 0x38 || id == 0x42)) {
-                St_Set_59df40(0x14); return 0;
+            if (kind == KIND_SWIFT_GAIA_THE_FIERCE_KNIGHT) {
+                Menu_SetDoStep(STEP_SWIFT_GAIA);
+                return 0;
             }
-        }
-        t = CALL(Card_Level, (uint32_t)W802) & 0xffff;
-        if (t > 6) { St_Set_59df40(1); return 0; }
-        if (t >= 5) { St_Set_59df40(10); return 0; }
-        if (param_2 == 0) {
-            r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
-            CALL(Summon_FromHand, PLAYER, (uint32_t)B80C, r, 0, param_1);
-            if (param_3) CALL(Player_ChangeFlag, PLAYER, 0x11, 1);
-        } else {
-            r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
-            CALL(Summon_Itself, PLAYER, (uint32_t)B80C, r, 0, param_1);
-        }
-        if ((uint16_t)CALL(Card_Kind, (uint32_t)W802) == 0x5f0) {
-            ph = (D804 >> 3) & 0xf;
-            if (ph >= 10 && ph <= 11
-                && CALL(Selection_Build, 1 - PLAYER, 0x5f0, 0) != 0
-                && (int32_t)CALL(Field_CountFreeZones, 1 - PLAYER) > 0
-                && CALL(Player_CanSpecialSummon, 1 - PLAYER) != 0) {
-                r = CALL(Field_FindFreeZone, PLAYER, (uint32_t)B80E);
-                a = (uint32_t)W80A;
-                b = (((r & 0x1f) | ((a & 0xff00) << 7)) | 0x20) << 16 | (uint32_t)W802;
-                CALL(Effect_QueueAlways, b, (uint32_t)B80E);
-            }
-        }
-        goto L_ret1;
-
-    case 1:
-        if (!Side_Bit_59df40()) {
-            CALL(Dialog_SetText, Menu_TextTwoTributes);
-            CALL(Dialog_SetKind, 1, 0);
-            goto L_adv0;
-        }
-        p = PLAYER;
-        b = CALL(Cpu_PickTribute, p, 0xffffffff, (uint32_t)(param_2 == 0));
-        a = CALL(Cpu_PickTribute, p, b, (uint32_t)(param_2 == 0));
-        if (b == 0xffffffff || a == 0xffffffff) goto L_clr0;
-        t = ((((a & 1) << 1) | (b & 1)) << 9) | ((a >> 8) & 7);
-        t |= 0xc0;
-        t = (t << 3) | ((b >> 8) & 7);
-        D55080 = (t << 16) | (D55080 & 0xcfc0ffff);
-        goto L_setF;
-
-    case 2:
-        if (W558B4 == 0) goto L_clr0;
-        St_Adv_59df40();
-        /* fallthrough */
-    case 3:
-        if (D54E54 & 0x102) {
-            CALL(PlaceMarks_ClearBusy);
-            St_Set_59df40(1);
-            return 0;
-        }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        if (!CALL(Place_CanTributeForSummon, PLAYER, D55044, D5504C)) {
-            if (param_2 == 0) return 0;
-            if (!CALL(Place_CanTribute, PLAYER, D55044, D5504C)) return 0;
-        }
-        if (!CALL(Field_CountFreeZones, PLAYER)) {
-            if (D55044 != PLAYER) return 0;
-            if (!CALL(Zone_IsUsable, D55044, D5504C)) return 0;
-        }
-        if (!CALL(Pick_IsConfirmed)) return 0;
-        CALL(Sound_PlayMenu, 1);
-        CALL(PlaceMarks_AddHeldTribute, D55044, D55048 + D5504C);
-        Set80_A_59df40();
-        goto L_adv0;
-
-    case 4:
-        St_Adv_59df40();
-        /* fallthrough */
-    case 5:
-        if (D54E54 & 0x102) {
-            CALL(PlaceMarks_ClearBusy);
-            St_Set_59df40(1);
-            return 0;
-        }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        e = D55080;
-        if (D55044 == ((e >> 28) & 1) && D5504C == ((e >> 16) & 7)) return 0;
-        if (!CALL(Place_CanTributeForSummon, PLAYER, D55044, D5504C)) {
-            if (param_2 == 0) return 0;
-            if (!CALL(Place_CanTribute, PLAYER, D55044, D5504C)) return 0;
-        }
-        if (!CALL(Pick_IsConfirmed)) return 0;
-        CALL(Sound_PlayMenu, 1);
-        CALL(PlaceMarks_AddHeldTribute, D55044, D55048 + D5504C);
-        Set80_B_59df40();
-        goto L_setF;
-
-    case 10:
-        if (Side_Bit_59df40()) {
-            a = CALL(Cpu_PickTribute, PLAYER, 0xffffffff, (uint32_t)(param_2 == 0));
-            if (a == 0xffffffff) goto L_clr0;
-            t = (((a >> 8) & 7) | ((a & 1) << 12)) | 0x200;
-            D55080 = (t << 16) | (D55080 & 0xeff8ffff);
-            goto L_setF;
-        }
-        CALL(Dialog_SetText, Menu_TextOneTribute);
-        CALL(Dialog_SetKind, 1, 0);
-        goto L_adv0;
-
-    case 0xb:
-        if (W558B4 == 0) goto L_clr0;
-        if (D54E54 & 0x102) {
-            CALL(PlaceMarks_ClearBusy);
-            St_Set_59df40(10);
-            return 0;
-        }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        if (!CALL(Place_CanTributeForSummon, PLAYER, D55044, D5504C)) {
-            if (param_2 == 0) return 0;
-            if (!CALL(Place_CanTribute, PLAYER, D55044, D5504C)) return 0;
-        }
-        if (!CALL(Field_CountFreeZones, PLAYER)) {
-            if (D55044 != PLAYER) return 0;
-            r = CALL(Zone_IsUsable, D55044, D5504C);
-            goto L_59ebe9;
-        }
-        goto L_59ebf0;
-
-    case 0xf: {
-        uint32_t e12;
-        e = D55080;
-        flags = ((e >> 4) & 0x800000) + ((e >> 10) & 0x100000) + ((e >> 6) & 0x70000);
-        {
-            uint32_t cx = e >> 11;
-            flags |= ((e >> 17) & 0x1000) + (cx & 0x700) + (cx & 0x8000);
-        }
-        e12 = (e >> 16) & 7;
-        flags |= ((e >> 24) & 0x10) + (e12 + ((e >> 18) & 0x80));
-        if ((e & 0x2000000) && (((e >> 28) & 1) == PLAYER)
-            && CALL(Zone_IsUsable, PLAYER, e12)) {
-            v = (D55080 >> 16) & 7;
-        } else if ((D55080 & 0x4000000) && (((D55080 >> 29) & 1) == PLAYER)
-                   && CALL(Zone_IsUsable, PLAYER, (D55080 >> 19) & 7)) {
-            v = (D55080 >> 19) & 7;
-        } else if ((D55080 & 0x8000000) && (((D55080 >> 30) & 1) == PLAYER)
-                   && CALL(Zone_IsUsable, PLAYER, (D55080 >> 22) & 7)) {
-            v = (D55080 >> 22) & 7;
-        } else {
-            v = CALL(Field_FindFreeZone, PLAYER);
-        }
-        if ((int32_t)v < 0) {
-            CALL(PlaceMarks_ClearBusy);
-            goto L_ret1;
-        }
-        if (param_2 != 0) {
-            CALL(Summon_Itself, PLAYER, (uint32_t)B80C, v, flags, param_1);
-            goto L_ret1;
-        }
-        CALL(Summon_FromHand, PLAYER, (uint32_t)B80C, v, flags, param_1);
-        if (param_3) CALL(Player_ChangeFlag, PLAYER, 0x11, 1);
-        goto L_ret1;
-    }
-
-    case 0x14:
-        a = CALL(Card_Name, (uint32_t)W802);
-        CALL(Format_ExpandString, buf100, 0xd1, a);
-        b = CALL(Card_FromKind, 0x115);
-        c = CALL(Card_Name, b);
-        CALL(Format_ExpandString, buf200, buf100, c);
-        CALL(Dialog_SetText, buf200);
-        goto L_adv0;
-
-    case 0x15:
-        if (D54E54 & 0x102) {
-            CALL(Sound_PlayMenu, 2);
-            goto L_clr0;
-        }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        for (i = 0; i < 24; i++) sb[i] = 0;
-        FIELD(uint16_t, sb, 0) = W802;
-        FIELD(uint16_t, sb, 2) = (uint16_t)(B80B & 1);
-        r = CALL(Target_GreatMoth, sb,
-                       ((uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Index)) << 8) | (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Player)));
-        goto L_59ebe9;
-
-    case 0x1e:
-        a = CALL(Card_FromKind, (uint32_t)B80A + 0x172);
-        b = CALL(Card_Name, a);
-        CALL(Format_ExpandString, buf200, 0xd2, b);
-        CALL(Dialog_SetText, buf200);
-        goto L_adv0;
-
-    case 0x1f:
-        if (D54E54 & 0x102) {
-            CALL(PlaceMarks_ClearBusy);
-            goto L_clr0;
-        }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        pp = D55044;
-        cc = D5504C;
-        q = pp & 1;
-        off = cc * 0x90 + q * 0xd44;
-        w = (uint32_t)GAME_VAR(uint16_t, (ADDR(Place_Card) + off)) & 0xfff;
-        p = PLAYER;
-        flag = 0;
-        if (!CALL(Field_CountFreeZones, p)) {
-            flag = 1;
-            for (i = (int32_t)B80A + 1; i < 3; i++) {
-                w2 = CALL(Card_FromKind, (uint32_t)(i + 0x172)) & 0xffff;
-                for (k = 0; k < 5; k++) {
-                    if ((GAME_VAR(uint32_t, (ADDR(Place_Card) + p * 0xd44 + k * 0x90)) & 0xfff) == w2
-                        && CALL(Place_CanTribute, p, p, k)
-                        && CALL(Zone_IsUsable, p, k)) {
-                        flag = 0;
-                        break;
-                    }
+            if (kind > KIND_KNIGHT_OF_DESTINY) {
+                if (kind == KIND_VALKYRION_THE_MAGNA_WARRIOR) {
+                    Menu_SetDoStep(STEP_VALKYRION);
+                    return 0;
                 }
-            }
-        }
-        if ((CALL(Card_Kind, w) & 0xffff) != (uint32_t)B80A + 0x172) return 0;
-        if (!CALL(Place_CanTribute, p, pp, cc)) return 0;
-        if (flag) {
-            if (pp != p) return 0;
-            if (!CALL(Zone_IsUsable, pp, cc)) return 0;
-        } else if (pp != p && !(GAME_VAR(uint8_t, (ADDR(Place_Flags) + off)) & 2)) {
-            return 0;
-        }
-        if (!CALL(Pick_IsConfirmed)) return 0;
-        CALL(PlaceMarks_AddHeldTribute, pp, cc);
-        a = B80A;
-        if (a == 0) {
-            D55080 = ((((q << 12) | (cc & 7)) | 0x200) << 16) | (D55080 & 0xeff8ffff);
-        } else if (a == 1) {
-            D55080 = ((((q << 10) | (cc & 7)) | 0x80) << 19) | (D55080 & 0xdfc7ffff);
-        } else if (a == 2) {
-            D55080 = ((((q << 8) | (cc & 7)) | 0x20) << 22) | (D55080 & 0xbe3fffff);
-        }
-        B80A = (uint8_t)(a + 1);
-        if (B80A < 3) {
-            St_Back_59df40();
-            return 0;
-        }
-        goto L_setF;
-
-    case 0x28:
-        if (!Side_Bit_59df40()) {
-            w = GAME_VAR(uint16_t, (ADDR(Duel_KeyCardKinds) + (uint32_t)B80A * 4));
-            b = CALL(Card_FromKind, w);
-            c = CALL(Card_Name, b & 0xffff);
-            CALL(Format_ExpandString, buf200, 0xd3, c);
-            CALL(Dialog_SetText, buf200);
-        }
-        goto L_adv0;
-
-    case 0x29:
-        w = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)B80A * 4))) & 0xffff;
-        p = PLAYER;
-        flag = 0;
-        if (!CALL(Field_CountFreeZones, p)) {
-            flag = 1;
-            for (i = (int32_t)B80A + 1; i < 3; i++) {
-                w2 = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)i * 4))) & 0xffff;
-                for (k = 0; k < 5; k++) {
-                    if ((GAME_VAR(uint32_t, (ADDR(Place_Card) + p * 0xd44 + k * 0x90)) & 0xfff) == w2
-                        && CALL(Place_CanTribute, p, p, k)
-                        && CALL(Zone_IsUsable, p, k)) {
-                        flag = 0;
-                        break;
-                    }
-                }
-            }
-        }
-        if (Side_Bit_59df40()) {
-            side = p;
-            base = 0;
-            if (!flag) {
-                cnt = GAME_VAR(uint8_t, (ADDR(Player_HandCount) + p * 0xd44));
-                for (idx = 0; (int32_t)idx < (int32_t)cnt; idx++) {
-                    if ((GAME_VAR(uint32_t, (ADDR(Player_Hand) + p * 0xd44 + idx * 4)) & 0xfff) == w)
-                        goto L_59f2f2;
-                }
-            }
-            for (j = 0; j < 2; j++) {
-                side = (uint32_t)(j == 0) ^ p;
-                for (idx = 0; idx < 5; idx++) {
-                    uint32_t addr = ADDR(Place_Flags) + (side & 1) * 0xd44 + idx * 0x90;
-                    if ((GAME_VAR(uint32_t, (addr - 6)) & 0xfff) == w
-                        && CALL(Place_CanTribute, p, side, idx)) {
-                        if (side == p || (GAME_VAR(uint8_t, addr) & 2))
-                            goto L_59f2e9;
-                    }
-                }
-            }
-            return 0;
-        }
-        if (D54E54 & 0x102) {
-            St_Back_59df40();
-            return 0;
-        }
-        if (!CALL(Pick_ClickedOn, 0xf100f1)) return 0;
-        cc = D5504C;
-        ee = D55048;
-        pp = D55044;
-        r = CALL(Card_IdAt, pp, ee, cc);
-        if ((r & 0xffff) != w) return 0;
-        if (flag || pp != p || ee != 0xb) {
-            if ((int32_t)ee > 4) return 0;
-            k = cc + ee;
-            if (!CALL(Place_CanTribute, p, pp, k)) return 0;
-            if (flag) {
-                if (pp != p) return 0;
-                if (!CALL(Zone_IsUsable, pp, k)) return 0;
-            } else if (pp != p && !(GAME_VAR(uint8_t, (ADDR(Place_Flags) + k * 0x90 + (pp & 1) * 0xd44)) & 2)) {
+            } else if (kind == KIND_KNIGHT_OF_DESTINY) {
+                Menu_SetDoStep(STEP_KNIGHT_OF_DESTINY);
+                return 0;
+            } else if (kind >= KIND_SCARY_MOTH &&
+                       (kind <= KIND_GREAT_MOTH || kind == KIND_PERFECTLY_ULTIMATE_GREAT_MOTH)) {
+                Menu_SetDoStep(STEP_MOTH);
                 return 0;
             }
         }
-        if (!CALL(Pick_IsConfirmed)) return 0;
-        side = pp;
-        idx = ee;
-        base = cc;
-        goto L_59f2e9;
-
-    case 0x2a:
-        if (!CALL(Field_CountFreeZones, PLAYER)) goto L_ret1;
-        /* fallthrough */
-    case 0x35:
-        r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
-        CALL(Summon_Itself, PLAYER, (uint32_t)B80C, r, 0, param_1);
-        goto L_ret1;
-
-    case 0x32:
-        n = CALL(Card_GraveSummonCost, (uint32_t)W802);
-        id = CALL(Card_Kind, (uint32_t)W802) & 0xffff;
-        msg = 0;
-        switch (id) {
-        case 0x5ea: msg = 0x1f7; break;
-        case 0x5eb: msg = 0x213; break;
-        case 0x5ec: msg = 0x216; break;
-        case 0x5ed: msg = 0x215; break;
-        case 0x5ee: msg = 0x217; break;
-        case 0x5ef: msg = 0x218; break;
-        default: break;
-        }
-        B80A = (uint8_t)n;
-        if (CALL(Player_HasMark, PLAYER, 0x60f)) {
-            if ((int32_t)n >= 2) {
-                CALL(Format_ExpandString, buf100, 0xd6, msg);
-                CALL(Format_PercentD, buf200, buf100, n);
-            } else {
-                CALL(Format_ExpandString, buf200, 0xd8, msg);
-            }
-            St_Set_59df40(0x37);
-        } else {
-            if ((int32_t)n >= 2) {
-                CALL(Format_ExpandString, buf100, 0xd7, msg);
-                CALL(Format_PercentD, buf200, buf100, n);
-            } else {
-                CALL(Format_ExpandString, buf200, 0xd9, msg);
-            }
-            St_Adv_59df40();
-        }
-        if (!Side_Bit_59df40()) CALL(Dialog_SetText, buf200);
-        return 0;
-
-    case 0x33:
-        if (!Side_Bit_59df40()) {
-            uint32_t sv = W80A;
-            a = CALL(Card_Kind, (uint32_t)W802);
-            CALL(Selection_Open, (sv >> 8) & 1, (sv & 0xff) + 6, a & 0xffff, 0);
-        }
-        B80A = 0;
-        St_Adv_59df40();
-        return 0;
-
-    case 0x34:
-        n = CALL(Card_GraveSummonCost, (uint32_t)W802);
-        B80A = (uint8_t)(B80A + 1);
-        k = B80A;
-        if ((int32_t)k > (int32_t)n) goto L_adv0;
-        if (!Side_Bit_59df40()) {
-            CALL(Selection_FindIndexByNumber, k);
-        } else {
-            if ((int32_t)CALL(Cpu_PickCard, PLAYER, (uint32_t)W802, 0) < 0) goto L_clr0;
-        }
-        r = CALL(Table_GetEntry, 0);
-        CALL(Grave_Banish, PLAYER, r, 0);
-        return 0;
-
-    case 0x37:
-        if (Side_Bit_59df40()) {
-            D55044 = PLAYER;
-            D5504C = CALL(Rand_Range, 5);
-        } else if (!CALL(Pick_ClickedOn, 0xf0)) {
+        level = CALL(Card_Level, (uint32_t)DUEL.menu.card) & 0xffff;
+        if (level > 6) {
+            Menu_SetDoStep(STEP_TWO_TRIBUTES);
             return 0;
         }
-        id = CALL(Card_Kind, (uint32_t)W802);
-        if ((uint16_t)id == 0x5ea) {
-            r = CALL(Monster_Race, D55044, D5504C);
-            a = ((uint16_t)r == 3);
+        if (level >= 5) {
+            Menu_SetDoStep(STEP_ONE_TRIBUTE);
+            return 0;
+        }
+        if (itself == 0) {
+            zone = CALL(Field_FindFreeZone, MENU_PLAYER, 0, in_attack);
+            CALL(Summon_FromHand, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, 0, in_attack);
+            if (uses_summon)
+                CALL(Player_ChangeFlag, MENU_PLAYER, 0x11, 1);
         } else {
-            r = CALL(Monster_Attribute, D55044, D5504C);
-            b = CALL(Card_Attribute, (uint32_t)W802);
-            a = ((uint16_t)r == (uint16_t)b);
+            zone = CALL(Field_FindFreeZone, MENU_PLAYER, 0, in_attack);
+            CALL(Summon_Itself, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, 0, in_attack);
         }
-        if (!a) return 0;
-        if (!Side_Bit_59df40()) {
-            if (!CALL(Pick_IsConfirmed)) return 0;
+        /* Gilasaurus special summoned lets the other player special summon from the graveyard */
+        if ((uint16_t)CALL(Card_Kind, (uint32_t)DUEL.menu.card) == KIND_GILASAURUS) {
+            action = DUEL.menu.action;
+            if (action >= MENU_SUMMON_ITSELF && action <= MENU_SUMMON_ITSELF_DEFENSE
+                && CALL(Selection_Build, 1 - MENU_PLAYER, KIND_GILASAURUS, 0) != 0
+                && (int32_t)CALL(Field_CountFreeZones, 1 - MENU_PLAYER) > 0
+                && CALL(Player_CanSpecialSummon, 1 - MENU_PLAYER) != 0) {
+                zone = CALL(Field_FindFreeZone, MENU_PLAYER, (uint32_t)DUEL.menu.serial);
+                uint32_t where = Menu_Place;
+                uint32_t effect = (((zone & 0x1f) | ((where & 0xff00) << 7)) | 0x20) << 16 | (uint32_t)DUEL.menu.card;
+                CALL(Effect_QueueAlways, effect, (uint32_t)DUEL.menu.serial);
+            }
         }
-        CALL(Place_Banish, D55044, D5504C, 0);
-        B80A = (uint8_t)(B80A - 1);
-        if (B80A != 0) return 0;
-        St_Set_59df40(0x35);
+        goto done;
+
+    case STEP_TWO_TRIBUTES: {
+        if (!Menu_ByComputer()) {
+            CALL(Dialog_SetText, Menu_TextTwoTributes);
+            CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+            goto next_step;
+        }
+        uint32_t player = MENU_PLAYER;
+        uint32_t first = CALL(Cpu_PickTribute, player, 0xffffffff, (uint32_t)(itself == 0));
+        uint32_t second = CALL(Cpu_PickTribute, player, first, (uint32_t)(itself == 0));
+        if (first == 0xffffffff || second == 0xffffffff)
+            goto cancel;
+        /* both tributes at once, a pick holds the player and from bit 8 the zone */
+        uint32_t given = ((((second & 1) << 1) | (first & 1)) << 9) | ((second >> 8) & 7);
+        given |= 0xc0;
+        given = (given << 3) | ((first >> 8) & 7);
+        Summon_Target = (given << 16) | (Summon_Target & 0xcfc0ffff);
+        goto summon;
+    }
+
+    case 2:
+        if (Dialog_Answer == 0)
+            goto cancel;
+        Menu_NextDoStep();
+        /* fallthrough */
+    case 3:
+        if (Input_Pressed & INPUT_CANCEL) {
+            CALL(PlaceMarks_ClearBusy);
+            Menu_SetDoStep(STEP_TWO_TRIBUTES);
+            return 0;
+        }
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        if (!CALL(Place_CanTributeForSummon, MENU_PLAYER, CURSOR.now.player, CURSOR.now.index) &&
+            (itself == 0 || !CALL(Place_CanTribute, MENU_PLAYER, CURSOR.now.player, CURSOR.now.index)))
+            return 0;
+        if (!CALL(Field_CountFreeZones, MENU_PLAYER)) {
+            if (CURSOR.now.player != MENU_PLAYER)
+                return 0;
+            if (!CALL(Zone_IsUsable, CURSOR.now.player, CURSOR.now.index))
+                return 0;
+        }
+        if (!CALL(Pick_IsConfirmed))
+            return 0;
+        CALL(Sound_PlayMenu, 1);
+        CALL(PlaceMarks_AddHeldTribute, CURSOR.now.player, CURSOR.now.place + CURSOR.now.index);
+        Summon_SetTribute(0, CURSOR.now.player, CURSOR.now.index);
+        goto next_step;
+
+    case 4:
+        Menu_NextDoStep();
+        /* fallthrough */
+    case 5:
+        if (Input_Pressed & INPUT_CANCEL) {
+            CALL(PlaceMarks_ClearBusy);
+            Menu_SetDoStep(STEP_TWO_TRIBUTES);
+            return 0;
+        }
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        target = Summon_Target;    /* the first tribute can't be picked twice */
+        if (CURSOR.now.player == ((target >> 28) & 1) && CURSOR.now.index == ((target >> 16) & 7))
+            return 0;
+        if (!CALL(Place_CanTributeForSummon, MENU_PLAYER, CURSOR.now.player, CURSOR.now.index) &&
+            (itself == 0 || !CALL(Place_CanTribute, MENU_PLAYER, CURSOR.now.player, CURSOR.now.index)))
+            return 0;
+        if (!CALL(Pick_IsConfirmed))
+            return 0;
+        CALL(Sound_PlayMenu, 1);
+        CALL(PlaceMarks_AddHeldTribute, CURSOR.now.player, CURSOR.now.place + CURSOR.now.index);
+        Summon_SetTribute(1, CURSOR.now.player, CURSOR.now.index);
+        goto summon;
+
+    case STEP_ONE_TRIBUTE:
+        if (Menu_ByComputer()) {
+            uint32_t pick = CALL(Cpu_PickTribute, MENU_PLAYER, 0xffffffff, (uint32_t)(itself == 0));
+            if (pick == 0xffffffff)
+                goto cancel;
+            Summon_SetTribute(0, pick, pick >> 8);
+            goto summon;
+        }
+        CALL(Dialog_SetText, Menu_TextOneTribute);
+        CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+        goto next_step;
+
+    case 0xb:
+        if (Dialog_Answer == 0)
+            goto cancel;
+        if (Input_Pressed & INPUT_CANCEL) {
+            CALL(PlaceMarks_ClearBusy);
+            Menu_SetDoStep(STEP_ONE_TRIBUTE);
+            return 0;
+        }
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        if (!CALL(Place_CanTributeForSummon, MENU_PLAYER, CURSOR.now.player, CURSOR.now.index) &&
+            (itself == 0 || !CALL(Place_CanTribute, MENU_PLAYER, CURSOR.now.player, CURSOR.now.index)))
+            return 0;
+        if (!CALL(Field_CountFreeZones, MENU_PLAYER)) {
+            if (CURSOR.now.player != MENU_PLAYER)
+                return 0;
+            result = CALL(Zone_IsUsable, CURSOR.now.player, CURSOR.now.index);
+            goto check_tribute;
+        }
+        goto give_tribute;
+
+    case STEP_SUMMON: {
+        uint32_t target = Summon_Target;
+        /* Summon_Target's tributes as one byte each: zone, the player in bit 4, 0x80 given */
+        uint32_t tributes = ((target >> 4) & 0x800000) + ((target >> 10) & 0x100000) + ((target >> 6) & 0x70000);
+        uint32_t high = target >> 11;
+        tributes |= ((target >> 17) & 0x1000) + (high & 0x700) + (high & 0x8000);
+        uint32_t first = (target >> 16) & 7;
+        tributes |= ((target >> 24) & 0x10) + (first + ((target >> 18) & 0x80));
+
+        /* the monster goes where one of the tributes was, if it can */
+        uint32_t zone;
+        if ((target & 0x2000000) && ((target >> 28) & 1) == MENU_PLAYER &&
+            CALL(Zone_IsUsable, MENU_PLAYER, first))
+            zone = (Summon_Target >> 16) & 7;
+        else if ((Summon_Target & 0x4000000) && ((Summon_Target >> 29) & 1) == MENU_PLAYER &&
+                 CALL(Zone_IsUsable, MENU_PLAYER, (Summon_Target >> 19) & 7))
+            zone = (Summon_Target >> 19) & 7;
+        else if ((Summon_Target & 0x8000000) && ((Summon_Target >> 30) & 1) == MENU_PLAYER &&
+                 CALL(Zone_IsUsable, MENU_PLAYER, (Summon_Target >> 22) & 7))
+            zone = (Summon_Target >> 22) & 7;
+        else
+            zone = CALL(Field_FindFreeZone, MENU_PLAYER);
+        if ((int32_t)zone < 0) {
+            CALL(PlaceMarks_ClearBusy);
+            goto done;
+        }
+        if (itself != 0) {
+            CALL(Summon_Itself, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, tributes, in_attack);
+            goto done;
+        }
+        CALL(Summon_FromHand, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, tributes, in_attack);
+        if (uses_summon)
+            CALL(Player_ChangeFlag, MENU_PLAYER, 0x11, 1);
+        goto done;
+    }
+
+    case STEP_MOTH: {
+        uint32_t name = CALL(Card_Name, (uint32_t)DUEL.menu.card);
+        CALL(Format_ExpandString, part, 0xd1, name);
+        uint32_t moth = CALL(Card_FromKind, KIND_PETIT_MOTH);
+        uint32_t moth_name = CALL(Card_Name, moth);
+        CALL(Format_ExpandString, text, part, moth_name);
+        CALL(Dialog_SetText, text);
+        goto next_step;
+    }
+
+    case 0x15:
+        if (Input_Pressed & INPUT_CANCEL) {
+            CALL(Sound_PlayMenu, 2);
+            goto cancel;
+        }
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        for (i = 0; i < 24; i++)
+            probe[i] = 0;
+        ((Effect *)probe)->id = DUEL.menu.card;
+        ((Effect *)probe)->from = DUEL.menu.player;
+        result = CALL(Target_GreatMoth, probe,
+                      (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Index)) << 8 |
+                      (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Player)));
+        goto check_tribute;
+
+    case STEP_KNIGHT_OF_DESTINY: {
+        uint32_t knight = CALL(Card_FromKind, (uint32_t)DUEL.menu.picks + KIND_LEGENDARY_KNIGHT_TIMAEUS);
+        uint32_t name = CALL(Card_Name, knight);
+        CALL(Format_ExpandString, text, 0xd2, name);
+        CALL(Dialog_SetText, text);
+        goto next_step;
+    }
+
+    case 0x1f:
+        if (Input_Pressed & INPUT_CANCEL) {
+            CALL(PlaceMarks_ClearBusy);
+            goto cancel;
+        }
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        owner = CURSOR.now.player;
+        slot = CURSOR.now.index;
+        owner_bit = owner & 1;
+        wanted = FIELD(uint16_t, &PLACE_OF(owner, slot)->card, 0) & 0xfff;
+        player = MENU_PLAYER;
+        must_free = 0;
+        if (!CALL(Field_CountFreeZones, player)) {
+            must_free = 1;
+            for (i = (int32_t)DUEL.menu.picks + 1; i < 3; i++) {
+                later = CALL(Card_FromKind, (uint32_t)(i + KIND_LEGENDARY_KNIGHT_TIMAEUS)) & 0xffff;
+                for (zone = 0; zone < 5; zone++) {
+                    if (PLAYERS[player].places[zone].card.id == later
+                        && CALL(Place_CanTribute, player, player, zone)
+                        && CALL(Zone_IsUsable, player, zone)) {
+                        must_free = 0;
+                        break;
+                    }
+                }
+            }
+        }
+        if ((CALL(Card_Kind, wanted) & 0xffff) != (uint32_t)DUEL.menu.picks + KIND_LEGENDARY_KNIGHT_TIMAEUS)
+            return 0;
+        if (!CALL(Place_CanTribute, player, owner, slot))
+            return 0;
+        if (must_free) {
+            if (owner != player)
+                return 0;
+            if (!CALL(Zone_IsUsable, owner, slot))
+                return 0;
+        } else if (owner != player && !PLACE_OF(owner, slot)->face_up) {
+            return 0;
+        }
+        if (!CALL(Pick_IsConfirmed))
+            return 0;
+        CALL(PlaceMarks_AddHeldTribute, owner, slot);
+        pick = DUEL.menu.picks;
+        if (pick == 0)
+            Summon_SetTribute(0, owner_bit, slot);
+        else if (pick == 1)
+            Summon_SetTribute(1, owner_bit, slot);
+        else if (pick == 2)
+            Summon_SetTribute(2, owner_bit, slot);
+        DUEL.menu.picks = pick + 1;
+        if (DUEL.menu.picks < 3) {
+            Menu_PrevDoStep();
+            return 0;
+        }
+        goto summon;
+
+    case STEP_VALKYRION:
+        if (!Menu_ByComputer()) {
+            uint32_t magnet = CALL(Card_FromKind, Duel_KeyCardKinds[DUEL.menu.picks * 2]);
+            uint32_t name = CALL(Card_Name, magnet & 0xffff);
+            CALL(Format_ExpandString, text, 0xd3, name);
+            CALL(Dialog_SetText, text);
+        }
+        goto next_step;
+
+    case 0x29:
+        wanted = CALL(Card_FromKind, (uint32_t)Duel_KeyCardKinds[6 + DUEL.menu.picks * 2]) & 0xffff;
+        player = MENU_PLAYER;
+        must_free = 0;
+        if (!CALL(Field_CountFreeZones, player)) {
+            must_free = 1;
+            for (i = (int32_t)DUEL.menu.picks + 1; i < 3; i++) {
+                later = CALL(Card_FromKind, (uint32_t)Duel_KeyCardKinds[6 + i * 2]) & 0xffff;
+                for (zone = 0; zone < 5; zone++) {
+                    if (PLAYERS[player].places[zone].card.id == later
+                        && CALL(Place_CanTribute, player, player, zone)
+                        && CALL(Zone_IsUsable, player, zone)) {
+                        must_free = 0;
+                        break;
+                    }
+                }
+            }
+        }
+        if (Menu_ByComputer()) {
+            side = player;
+            base_slot = 0;
+            if (!must_free) {
+                count = PLAYERS[player].hand_count;
+                for (index = 0; (int32_t)index < (int32_t)count; index++) {
+                    if (PLAYERS[player].hand[index].id == wanted)
+                        goto from_hand;
+                }
+            }
+            for (pass = 0; pass < 2; pass++) {
+                side = (uint32_t)(pass == 0) ^ player;
+                for (index = 0; index < 5; index++) {
+                    if (PLACE_OF(side, index)->card.id == wanted && CALL(Place_CanTribute, player, side, index) &&
+                        (side == player || PLACE_OF(side, index)->face_up))
+                        goto tribute_picked;
+                }
+            }
+            return 0;
+        }
+        if (Input_Pressed & INPUT_CANCEL) {
+            Menu_PrevDoStep();
+            return 0;
+        }
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS | PICK_HAND << 16 | PICK_HAND))
+            return 0;
+        slot = CURSOR.now.index;
+        place = CURSOR.now.place;
+        owner = CURSOR.now.player;
+        result = CALL(Card_IdAt, owner, place, slot);
+        if ((result & 0xffff) != wanted)
+            return 0;
+        if (must_free || owner != player || place != PLACE_HAND) {
+            if ((int32_t)place > 4)
+                return 0;
+            zone = slot + place;
+            if (!CALL(Place_CanTribute, player, owner, zone))
+                return 0;
+            if (must_free) {
+                if (owner != player)
+                    return 0;
+                if (!CALL(Zone_IsUsable, owner, zone))
+                    return 0;
+            } else if (owner != player && !PLACE_OF(owner, zone)->face_up) {
+                return 0;
+            }
+        }
+        if (!CALL(Pick_IsConfirmed))
+            return 0;
+        side = owner;
+        index = place;
+        base_slot = slot;
+        goto tribute_picked;
+
+    case 0x2a:
+        if (!CALL(Field_CountFreeZones, MENU_PLAYER))
+            goto done;
+        /* fallthrough */
+    case STEP_BANISH_CHECK: {
+        uint32_t zone = CALL(Field_FindFreeZone, MENU_PLAYER, 0, in_attack);
+        CALL(Summon_Itself, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, 0, in_attack);
+        goto done;
+    }
+
+    case STEP_BANISH_COST: {
+        uint32_t cost = CALL(Card_GraveSummonCost, (uint32_t)DUEL.menu.card);
+        uint32_t kind = CALL(Card_Kind, (uint32_t)DUEL.menu.card) & 0xffff;
+        uint32_t wanted = 0;    /* number of the message naming what gets banished */
+        switch (kind) {
+        case KIND_DARK_NECROFEAR: wanted = 0x1f7; break;
+        case KIND_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING: wanted = 0x213; break;
+        case KIND_BLASTER_DRAGON_RULER_OF_INFERNOS: wanted = 0x216; break;
+        case KIND_TIDAL_DRAGON_RULER_OF_WATERFALLS: wanted = 0x215; break;
+        case KIND_REDOX_DRAGON_RULER_OF_BOULDERS: wanted = 0x217; break;
+        case KIND_TEMPEST_DRAGON_RULER_OF_STORMS: wanted = 0x218; break;
+        default: break;
+        }
+        DUEL.menu.picks = cost;
+        if (CALL(Player_HasMark, MENU_PLAYER, KIND_SPIRIT_ELIMINATION)) {
+            if ((int32_t)cost >= 2) {
+                CALL(Format_ExpandString, part, 0xd6, wanted);
+                CALL(Format_PercentD, text, part, cost);
+            } else {
+                CALL(Format_ExpandString, text, 0xd8, wanted);
+            }
+            Menu_SetDoStep(STEP_BANISH_FIELD);
+        } else {
+            if ((int32_t)cost >= 2) {
+                CALL(Format_ExpandString, part, 0xd7, wanted);
+                CALL(Format_PercentD, text, part, cost);
+            } else {
+                CALL(Format_ExpandString, text, 0xd9, wanted);
+            }
+            Menu_NextDoStep();
+        }
+        if (!Menu_ByComputer())
+            CALL(Dialog_SetText, text);
+        return 0;
+    }
+
+    case 0x33:
+        if (!Menu_ByComputer()) {
+            uint32_t where = Menu_Place;
+            uint32_t kind = CALL(Card_Kind, (uint32_t)DUEL.menu.card);
+            CALL(Selection_Open, (where >> 8) & 1, (where & 0xff) + 6, kind & 0xffff, 0);
+        }
+        DUEL.menu.picks = 0;
+        Menu_NextDoStep();
         return 0;
 
-    case 0x50:
-        a = CALL(Card_FromKind, 0x582);
-        b = CALL(Card_Name, a);
-        CALL(Format_ExpandString, buf100, 0xda, b);
-        c = CALL(Card_FromKind, 0x584);
-        a = CALL(Card_Name, c);
-        CALL(Format_ExpandString, buf200, buf100, a);
-        CALL(Dialog_SetText, buf200);
-        goto L_adv0;
+    case 0x34: {
+        uint32_t cost = CALL(Card_GraveSummonCost, (uint32_t)DUEL.menu.card);
+        DUEL.menu.picks++;
+        uint32_t pick = DUEL.menu.picks;
+        if ((int32_t)pick > (int32_t)cost) {
+            goto next_step;
+        }
+        if (!Menu_ByComputer())
+            CALL(Selection_FindIndexByNumber, pick);
+        else if ((int32_t)CALL(Cpu_PickCard, MENU_PLAYER, (uint32_t)DUEL.menu.card, 0) < 0)
+            goto cancel;
+        uint32_t card = CALL(Table_GetEntry, 0);
+        CALL(Grave_Banish, MENU_PLAYER, card, 0);
+        return 0;
+    }
 
-    case 0x51:
-        if (D54E54 & 0x102) {
-            St_Set_59df40(0x50);
+    case STEP_BANISH_FIELD: {
+        if (Menu_ByComputer()) {
+            CURSOR.now.player = MENU_PLAYER;
+            CURSOR.now.index = CALL(Rand_Range, 5);
+        } else if (!CALL(Pick_ClickedOn, MONSTERS)) {
+            return 0;
+        }
+        uint32_t fits;
+        uint32_t kind = CALL(Card_Kind, (uint32_t)DUEL.menu.card);
+        if ((uint16_t)kind == KIND_DARK_NECROFEAR) {
+            uint32_t race = CALL(Monster_Race, CURSOR.now.player, CURSOR.now.index);
+            fits = (uint16_t)race == 3;
+        } else {
+            uint32_t attribute = CALL(Monster_Attribute, CURSOR.now.player, CURSOR.now.index);
+            uint32_t wanted = CALL(Card_Attribute, (uint32_t)DUEL.menu.card);
+            fits = (uint16_t)attribute == (uint16_t)wanted;
+        }
+        if (!fits)
+            return 0;
+        if (!Menu_ByComputer() && !CALL(Pick_IsConfirmed))
+            return 0;
+        CALL(Place_Banish, CURSOR.now.player, CURSOR.now.index, 0);
+        DUEL.menu.picks--;
+        if (DUEL.menu.picks != 0)
+            return 0;
+        Menu_SetDoStep(STEP_BANISH_CHECK);
+        return 0;
+    }
+
+    case STEP_DES_GARDIUS: {
+        uint32_t card = CALL(Card_FromKind, KIND_GRAND_TIKI_ELDER);
+        uint32_t name = CALL(Card_Name, card);
+        CALL(Format_ExpandString, part, 0xda, name);
+        uint32_t other = CALL(Card_FromKind, KIND_MELCHID_THE_FOUR_FACE_BEAST);
+        uint32_t other_name = CALL(Card_Name, other);
+        CALL(Format_ExpandString, text, part, other_name);
+        CALL(Dialog_SetText, text);
+        goto next_step;
+    }
+
+    case 0x51: {
+        if (Input_Pressed & INPUT_CANCEL) {
+            Menu_SetDoStep(STEP_DES_GARDIUS);
             CALL(PlaceMarks_ClearBusy);
             return 0;
         }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        pp = D55044;
-        k = D55048 + D5504C;
-        if (!CALL(Place_CanTribute, PLAYER, pp, k)) return 0;
-        w = (uint32_t)GAME_VAR(uint16_t, (ADDR(Place_Card) + k * 0x90 + (pp & 1) * 0xd44)) & 0xfff;
-        if ((uint16_t)CALL(Card_Kind, w) != 0x582) {
-            if ((uint16_t)CALL(Card_Kind, w) != 0x584) return 0;
-        }
-        if (!CALL(Pick_IsConfirmed)) return 0;
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        uint32_t owner = CURSOR.now.player;
+        uint32_t zone = CURSOR.now.place + CURSOR.now.index;
+        if (!CALL(Place_CanTribute, MENU_PLAYER, owner, zone))
+            return 0;
+        uint32_t card = FIELD(uint16_t, &PLACE_OF(owner, zone)->card, 0) & 0xfff;
+        if ((uint16_t)CALL(Card_Kind, card) != KIND_GRAND_TIKI_ELDER &&
+            (uint16_t)CALL(Card_Kind, card) != KIND_MELCHID_THE_FOUR_FACE_BEAST)
+            return 0;
+        if (!CALL(Pick_IsConfirmed))
+            return 0;
         CALL(Sound_PlayMenu, 1);
-        CALL(PlaceMarks_AddHeldTribute, pp, k);
-        Set80_A_59df40();
-        goto L_adv0;
+        CALL(PlaceMarks_AddHeldTribute, owner, zone);
+        Summon_SetTribute(0, CURSOR.now.player, CURSOR.now.index);
+        goto next_step;
+    }
 
     case 0x52:
         CALL(Dialog_SetText, Menu_TextSecondTribute);
-        goto L_adv0;
+        goto next_step;
 
-    case 0x53:
-        if (D54E54 & 0x102) {
-            St_Set_59df40(0x50);
+    case 0x53: {
+        if (Input_Pressed & INPUT_CANCEL) {
+            Menu_SetDoStep(STEP_DES_GARDIUS);
             CALL(PlaceMarks_ClearBusy);
             return 0;
         }
-        if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        e = D55080;
-        pp = D55044;
-        k = D55048 + D5504C;
-        if (pp == ((e >> 28) & 1) && k == ((e >> 16) & 7)) return 0;
-        if (!CALL(Place_CanTribute, PLAYER, pp, k)) return 0;
-        if (!CALL(Pick_IsConfirmed)) return 0;
+        if (!CALL(Pick_ClickedOn, BOTH_MONSTERS))
+            return 0;
+        uint32_t target = Summon_Target;
+        uint32_t owner = CURSOR.now.player;
+        uint32_t zone = CURSOR.now.place + CURSOR.now.index;
+        if (owner == ((target >> 28) & 1) && zone == ((target >> 16) & 7))
+            return 0;
+        if (!CALL(Place_CanTribute, MENU_PLAYER, owner, zone) || !CALL(Pick_IsConfirmed))
+            return 0;
         CALL(Sound_PlayMenu, 1);
-        CALL(PlaceMarks_AddHeldTribute, pp, k);
-        Set80_B_59df40();
-        goto L_setF;
+        CALL(PlaceMarks_AddHeldTribute, owner, zone);
+        Summon_SetTribute(1, CURSOR.now.player, CURSOR.now.index);
+        goto summon;
+    }
 
-    case 0x5a:
-        if (param_1 == 0
-            || GAME_VAR(uint8_t, (ADDR(Player_HandCount) + PLAYER * 0xd44)) != 1
-            || !CALL(Field_CountFreeZones, PLAYER)) {
-            W558B4 = 0;
+    case STEP_SWIFT_GAIA:
+        if (in_attack == 0 || PLAYERS[MENU_PLAYER].hand_count != 1 || !CALL(Field_CountFreeZones, MENU_PLAYER)) {
+            Dialog_Answer = 0;
+        } else if ((int32_t)CALL(Field_CountTributesForSummon, MENU_PLAYER, 0xffffffff) < 2) {
+            Dialog_Answer = 1;
         } else {
-            r = CALL(Field_CountTributesForSummon, PLAYER, 0xffffffff);
-            if ((int32_t)r < 2) {
-                W558B4 = 1;
-            } else {
-                a = CALL(Card_Name, (uint32_t)W802);
-                CALL(Format_ExpandString, buf200, 0x72, a);
-                CALL(Dialog_SetText, buf200);
-                CALL(Dialog_SetKind, 1, 0);
-            }
+            uint32_t name = CALL(Card_Name, (uint32_t)DUEL.menu.card);
+            CALL(Format_ExpandString, text, 0x72, name);
+            CALL(Dialog_SetText, text);
+            CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
         }
-        goto L_adv0;
+        goto next_step;
 
-    case 0x5b:
-        if (W558B4 == 0) {
-            St_Set_59df40(1);
+    case 0x5b: {
+        if (Dialog_Answer == 0) {
+            Menu_SetDoStep(STEP_TWO_TRIBUTES);
             return 0;
         }
-        r = CALL(Field_FindFreeZone, PLAYER, 0, 1);
-        CALL(Summon_FromHand, PLAYER, (uint32_t)B80C, r, 0, 1);
-        if (param_3) CALL(Player_ChangeFlag, PLAYER, 0x11, 1);
-        goto L_ret1;
+        uint32_t zone = CALL(Field_FindFreeZone, MENU_PLAYER, 0, 1);
+        CALL(Summon_FromHand, MENU_PLAYER, (uint32_t)DUEL.menu.index, zone, 0, 1);
+        if (uses_summon)
+            CALL(Player_ChangeFlag, MENU_PLAYER, 0x11, 1);
+        goto done;
+    }
 
     default:
-        goto L_clr0;
+        goto cancel;
     }
 
-L_59ebe9:
-    if (r == 0) return 0;
-L_59ebf0:
-    if (!CALL(Pick_IsConfirmed)) return 0;
+check_tribute:
+    if (result == 0)
+        return 0;
+give_tribute:
+    if (!CALL(Pick_IsConfirmed))
+        return 0;
     CALL(Sound_PlayMenu, 1);
-    CALL(PlaceMarks_AddHeldTribute, D55044, D55048 + D5504C);
-    Set80_A_59df40();
-    goto L_setF;
+    CALL(PlaceMarks_AddHeldTribute, CURSOR.now.player, CURSOR.now.place + CURSOR.now.index);
+    Summon_SetTribute(0, CURSOR.now.player, CURSOR.now.index);
+    goto summon;
 
-L_59f2e9:
-    if (idx == 0xb) {
-        idx = base;
-        goto L_59f2f2;
+tribute_picked:
+    if (index == PLACE_HAND) {
+        index = base_slot;
+        goto from_hand;
     }
-    CALL(Place_Tribute, side, base + idx);
-    goto L_59f342;
+    CALL(Place_Tribute, side, base_slot + index);
+    goto count_pick;
 
-L_59f2f2:
-    if ((int32_t)idx < (int32_t)(uint32_t)B80C) B80C = (uint8_t)(B80C - 1);
-    r = CALL(Card_At, side, 0xb, idx, 0);
-    CALL(Hand_SendToGrave, side, r, 0);
-L_59f342:
-    B80A = (uint8_t)(B80A + 1);
-    if (B80A >= 3) goto L_adv0;
-    St_Back_59df40();
+from_hand:
+    if ((int32_t)index < (int32_t)DUEL.menu.index)
+        DUEL.menu.index--;
+    result = CALL(Card_At, side, PLACE_HAND, index, 0);
+    CALL(Hand_SendToGrave, side, result, 0);
+count_pick:
+    DUEL.menu.picks++;
+    if (DUEL.menu.picks >= 3)
+        goto next_step;
+    Menu_PrevDoStep();
     return 0;
 
-L_setF:
-    St_Set_59df40(0xf);
+summon:
+    Menu_SetDoStep(STEP_SUMMON);
     return 0;
-L_adv0:
-    St_Adv_59df40();
+next_step:
+    Menu_NextDoStep();
     return 0;
-L_clr0:
-    W804 &= 0xfffd;
+cancel:
+    DUEL.menu.state &= 0xfffd;
     return 0;
-L_ret1:
-    W804 &= 0xfffd;
+done:
+    DUEL.menu.state &= 0xfffd;
     return 1;
 }

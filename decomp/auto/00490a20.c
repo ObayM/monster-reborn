@@ -1,100 +1,76 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* Stops whatever is playing, stores the new path in the Music's string and hands it to the reader thread. */
-GAME_FN(0x490a20, THISCALL, uint32_t, Music_OpenFile,
-        (uint8_t *self, const char *str, uint32_t flag)) {
-    /* the incoming this is the Music interface; the Music object itself begins 0x6c below it */
-    uint32_t music = (uint32_t)self - *(uint32_t *)(self - 4);
+static inline uint32_t Text_Length(const char *text) {
+    volatile const char *scan = text;
+    uint32_t length = 0;
+    while (scan[length] != 0) length++;
+    return length;
+}
 
-    /* Music::Close through the interface's vbtable */
-    uint32_t vbtable = *(uint32_t *)((uint8_t *)music - 0x5c);
-    uint32_t iface_offset = *(uint32_t *)((uint8_t *)vbtable + 4);
-    uint8_t *iface = (uint8_t *)(iface_offset + music - 0x5c);
-    uint32_t vtable = *(uint32_t *)iface;
-    uint32_t close_fn = *(uint32_t *)((uint8_t *)vtable + 0x30);
-    CALL_THIS(close_fn, iface);
-
-    *(uint8_t *)((uint8_t *)music - 0x57) = (uint8_t)flag;   /* Music.looping */
-
-    uint32_t len = 0;
-    volatile const uint8_t *scan = (volatile const uint8_t *)str;
-    while (scan[len] != 0) {
-        len++;
+/* whole words first, then the bytes left over */
+static inline void Text_Copy(uint32_t to, const char *from, uint32_t length) {
+    uint32_t words = length >> 2;
+    uint32_t rest = length & 3;
+    volatile uint32_t *to_word = (volatile uint32_t *)(uintptr_t)to;
+    volatile const uint32_t *from_word = (volatile const uint32_t *)from;
+    while (words != 0) {
+        *to_word = *from_word;
+        to_word++;
+        from_word++;
+        words--;
     }
-    if (len > 0xfffffffdU) {
-        CALL(String_ThrowLengthError);
+    volatile char *to_byte = (volatile char *)to_word;
+    volatile const char *from_byte = (volatile const char *)from_word;
+    while (rest != 0) {
+        *to_byte = *from_byte;
+        to_byte++;
+        from_byte++;
+        rest--;
     }
+}
 
-    uint8_t *path = (uint8_t *)(music - 0x38U);              /* Music.path, a std::string */
-    uint32_t old_text = *(uint32_t *)((uint8_t *)music - 0x34U);
-    if (old_text != 0) {
-        uint8_t users = *(uint8_t *)(old_text - 1U);
+/* std::string::assign, written out */
+static inline void String_Put(String *string, const char *from, uint32_t length) {
+    if (length > 0xfffffffd) CALL(String_ThrowLengthError);
+    uint8_t *text = (uint8_t *)string->text;
+    if (text) {
+        uint8_t users = text[-1];
         if (users != 0 && users != 0xff) {
-            if (len == 0) {
-                /* the old text is shared elsewhere: only this user lets go */
-                *(uint8_t *)(old_text - 1U) = (uint8_t)(users - 1);
-                *(uint32_t *)((uint8_t *)music - 0x34U) = 0;
-                *(uint32_t *)((uint8_t *)music - 0x30U) = 0;
-                *(uint32_t *)((uint8_t *)music - 0x2cU) = 0;
-                goto done;
+            if (length == 0) {
+                text[-1] = users - 1;
+                String_Reset(string);
+                return;
             }
-            goto string_copy;
+            goto grow;
         }
     }
-
-    if (len == 0) {
-        CALL(String_Tidy, path, 1);
-        goto done;
+    if (length == 0) {
+        CALL(String_Tidy, string, 1);
+        return;
     }
-
-    {
-        uint32_t room = *(uint32_t *)((uint8_t *)music - 0x2cU);
-        if (room > 0x1fU || room < len) {
-            CALL(String_Tidy, path, 1);
-            goto string_copy;
-        }
-        goto manual_copy;
+    if (string->room > 0x1f || string->room < length) {
+        CALL(String_Tidy, string, 1);
+grow:
+        CALL(String_Grow, string, length);
     }
+    Text_Copy((uint32_t)string->text, from, length);
+    string->length = length;
+    string->text[length] = 0;
+}
 
-string_copy:
-    CALL(String_Grow, path, len);
+/* Stops what's playing and opens another file. self is the Music's second base */
+GAME_FN(0x490a20, THISCALL, uint32_t, Music_OpenFile, (uint8_t *self, const char *path, uint32_t looping)) {
+    /* the number in front of self says how far the base has moved */
+    Music *music = (Music *)(self - FIELD(uint32_t, self, -4) - 0x6c);
+    VCALL(FIELD(uint32_t, music->vbtable, 4) + (uint32_t)music + 0x10, MUSIC_CLOSE);
+    music->looping = looping;
 
-manual_copy:
-    {
-        /* read the buffer again, String_Grow may have moved it */
-        uint32_t text = *(uint32_t *)((uint8_t *)music - 0x34U);
-        const uint8_t *src = (const uint8_t *)str;
-        uint32_t words = len >> 2;
-        uint32_t rest = len & 3U;
+    String_Put(&music->path, path, Text_Length(path));
 
-        volatile uint32_t *out_words = (volatile uint32_t *)text;
-        volatile const uint32_t *in_words = (volatile const uint32_t *)src;
-        while (words != 0) {
-            *out_words = *in_words;
-            out_words++;
-            in_words++;
-            words--;
-        }
-
-        volatile uint8_t *out_bytes = (volatile uint8_t *)out_words;
-        volatile const uint8_t *in_bytes = (volatile const uint8_t *)in_words;
-        while (rest != 0) {
-            *out_bytes = *in_bytes;
-            out_bytes++;
-            in_bytes++;
-            rest--;
-        }
-
-        uint32_t text_after = *(uint32_t *)((uint8_t *)music - 0x34U);
-        *(uint32_t *)((uint8_t *)music - 0x30U) = len;
-        *(uint8_t *)(text_after + len) = 0;
-    }
-
-done:
-    uint32_t result = CALL(Music_OpenReader, (uint8_t *)(music - 0x6cU));
-    if (result != 0) {
-        *(uint8_t *)((uint8_t *)music - 0x56U) = 0;          /* Music.opened */
-        return result & 0xffffff00U;
+    uint32_t error = CALL(Music_OpenReader, music);
+    if (error != 0) {
+        music->opened = 0;
+        return error & 0xffffff00;
     }
     return 1;
 }

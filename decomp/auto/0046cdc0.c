@@ -1,77 +1,52 @@
+#include "../types/card_tile.h"
+#include "../types/deck_table.h"
 #include "../types/trunk_panel.h"
 
-/* the count of 16 byte entries between two pointers of the table's list, as a sign extending shift */
+/* the number of 16 byte entries between two pointers, the sign extending shift written out */
 static int32_t EntryCount(uint32_t last, uint32_t first) {
-    uint32_t diff = last - first;
-    if (diff & 0x80000000u) {
-        return (int32_t)((diff >> 4) | 0xF0000000u);
-    }
-    return (int32_t)(diff >> 4);
+    uint32_t bytes = last - first;
+    if (bytes & 0x80000000)
+        return (int32_t)((bytes >> 4) | 0xf0000000);
+    return (int32_t)(bytes >> 4);
 }
 
-/* scrolls the trunk table to its selected entry and refreshes the panel's pointed card */
-GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (TrunkPanel *self, uint32_t flag)) {
-    uint8_t *table = (uint8_t *)(uint32_t)self->table;
-
-    if (FIELD(uint32_t, table, 0x54) == 0) {
+/* Looks for the selected card in the shown trunk list again when asked to, then updates the pointed card. */
+GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (TrunkPanel *self, uint32_t search)) {
+    DeckTable *table = (DeckTable *)self->table;
+    Vector *tiles = &table->rows[DECK_ROW_TRUNK];
+    if (tiles->first == 0 || (((uint32_t)tiles->last - (uint32_t)tiles->first) & 0xfffffff0) == 0)
         return;
-    }
-    if ((FIELD(uint32_t, table, 0x58) - FIELD(uint32_t, table, 0x54) & 0xfffffff0u) == 0) {
-        return;
-    }
 
-    if ((flag & 0xffu) != 0) {
-        uint32_t target = FIELD(uint32_t, table, 0x1a4);
-        uint32_t found = 0;
-        int32_t i = 0;
-        uint32_t offset = 0;
-
-        for (;;) {
-            int32_t count;
-            uint32_t start;
-
-            table = (uint8_t *)(uint32_t)self->table;
-            start = FIELD(uint32_t, table, 0xe4);
-            if (start == 0) {
-                count = 0;
-            } else {
-                count = EntryCount(FIELD(uint32_t, table, 0xe8), start);
-            }
-
-            if (i >= count) {
+    if ((uint8_t)search != 0) {
+        uint32_t card = table->selected_card;
+        int found = 0;
+        for (int32_t i = 0; ; i++) {
+            table = (DeckTable *)self->table;
+            Vector *shown = &table->shown[DECK_ROW_TRUNK];
+            int32_t count = 0;
+            if (shown->first != 0)
+                count = EntryCount((uint32_t)shown->last, (uint32_t)shown->first);
+            if (i >= count)
                 break;
-            }
 
-            uint32_t array = FIELD(uint32_t, table, 0xe4);
-            uint32_t entry = FIELD(uint32_t, (uint8_t *)(uint32_t)array, offset + 4);
-
-            if (FIELD(uint32_t, (uint8_t *)(uint32_t)entry, 0) == target) {
-                FIELD(uint32_t, table, 0x1a0) = (uint32_t)i;
-                FIELD(uint32_t, table, 0x1a8) = 3;
+            if (((CardEntry *)((SharedRef *)shown->first)[i].obj)->card == card) {
+                table->selected = i;
+                table->selected_row = DECK_ROW_TRUNK;
                 found = 1;
             }
-
-            i++;
-            offset += 0x10;
         }
-
         if (!found) {
-            table = (uint8_t *)(uint32_t)self->table;
-            FIELD(uint32_t, table, 0x1a8) = 0xffffffffu;
-            FIELD(uint32_t, table, 0x1a0) = 0xffffffffu;
+            table = (DeckTable *)self->table;
+            table->selected_row = -1;
+            table->selected = -1;
         }
     }
 
-    if (DeckTable_PointedTile != NULL) {
-        if (FIELD(uint32_t, DeckTable_PointedTile, 0x18) == 3) {
+    if (DeckTable_PointedTile != 0) {
+        if (((CardTile *)DeckTable_PointedTile)->row == DECK_ROW_TRUNK)
             CALL(TrunkPanel_UpdatePointedCard, self);
-        }
         return;
     }
-
-    table = (uint8_t *)(uint32_t)self->table;
-    if (FIELD(uint32_t, table, 0x1a0) == 0xffffffffu) {
-        return;
-    }
-    CALL(TrunkPanel_UpdatePointedCard, self);
+    if (((DeckTable *)self->table)->selected != -1)
+        CALL(TrunkPanel_UpdatePointedCard, self);
 }

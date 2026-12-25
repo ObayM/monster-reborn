@@ -1,4 +1,14 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
+
+enum { TEXTLAYOUT_ADD_WORD = 0x2c };
+
+/* laid out like the original's frame: a string length that runs past ch reads on into word */
+typedef struct WordFrame {
+    uint8_t pad[3];
+    uint8_t in_word;
+    uint32_t ch;                /* one character, as NextToken hands it over */
+    String word;
+} WordFrame;
 
 static uint32_t StrLen_45a0b0(const uint8_t *s) {
     const uint8_t *p = s;
@@ -15,103 +25,85 @@ static void CopyBytes_45a0b0(uint8_t *dst, const uint8_t *src, uint32_t n) {
     }
 }
 
-static void ReleaseRef_45a0b0(uint8_t *ptr) {
-    if (ptr != 0) {
-        uint8_t ref = *(ptr - 1);
-        if (ref == 0 || ref == 0xff) {
-            CALL(Mem_Free, (uint32_t)(ptr - 1));
+/* lets go of a string's buffer: the byte in front of the text counts the other users */
+static void Buffer_Release(uint8_t *text) {
+    if (text != 0) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(ptr - 1) = (uint8_t)(ref - 1);
+            text[-1] = (uint8_t)(users - 1);
         }
     }
 }
 
 /* Splits text into words and queues each one. */
-GAME_FN(0x45a0b0, THISCALL, void, TextLayout_AddText, (uint8_t *self, uint32_t count))
+GAME_FN(0x45a0b0, THISCALL, void, TextLayout_AddText, (TextLayout *self, uint32_t count))
 {
-    /* laid out like the original's frame: a string length that runs past ch reads on into str */
-    struct {
-        uint8_t pad[3];
-        uint8_t in_word;
-        uint32_t ch;
-        uint32_t str[4];   /* allocator byte, buffer, size, capacity */
-    } f;
+    WordFrame f;
 
-    if (*(uint8_t *)(self + 0x3c4) == 0) {
+    if (self->parsing == 0)
         return;
-    }
-    if (count == 0) {
+    if (count == 0)
         return;
-    }
 
     for (;;) {
-        uint32_t r;
-
-        *(uint8_t *)f.str = (uint8_t)count;
-        f.str[1] = 0;
-        uint32_t slen = StrLen_45a0b0((const uint8_t *)ADDR(String_Blank));
-        f.str[2] = 0;
-        f.str[3] = 0;
-        CALL(String_AssignN, f.str, ADDR(String_Blank), slen);
+        f.word.alloc = (uint8_t)count;
+        f.word.text = NULL;
+        uint32_t blank_length = StrLen_45a0b0((const uint8_t *)ADDR(String_Blank));
+        f.word.length = 0;
+        f.word.room = 0;
+        CALL(String_AssignN, &f.word, ADDR(String_Blank), blank_length);
 
         f.ch = 0;
         f.in_word = 0;
-        r = CALL(TextLayout_NextToken, self, &f.ch);
+        uint32_t token = CALL(TextLayout_NextToken, self, &f.ch);
 
-        if (r == 2) {
-            *(uint8_t *)(self + 0x3c4) = 0;
-            ReleaseRef_45a0b0((uint8_t *)f.str[1]);
+        if (token == 2) {
+            self->parsing = 0;
+            Buffer_Release((uint8_t *)f.word.text);
             return;
         }
-        if (r != 1) {
+        if (token != 1) {
+            /* gathers characters up to the end of the word or the next tag */
             do {
-                uint32_t addlen = StrLen_45a0b0((const uint8_t *)&f.ch);
-                uint32_t cap = String_NoPosition;
+                uint32_t added = StrLen_45a0b0((const uint8_t *)&f.ch);
+                uint32_t npos = String_NoPosition;
 
-                if (cap - f.str[2] <= addlen) {
+                if (npos - f.word.length <= added)
                     CALL(String_ThrowLengthError);
-                }
 
-                if (addlen != 0) {
-                    uint32_t newlen = f.str[2] + addlen;
-                    if ((uint8_t)CALL(String_Reserve, f.str, newlen, 0) != 0) {
-                        CopyBytes_45a0b0((uint8_t *)f.str[1] + f.str[2], (const uint8_t *)&f.ch, addlen);
-                        f.str[2] = newlen;
-                        ((uint8_t *)f.str[1])[newlen] = 0;
+                if (added != 0) {
+                    uint32_t new_length = f.word.length + added;
+                    if ((uint8_t)CALL(String_Reserve, &f.word, new_length, 0) != 0) {
+                        CopyBytes_45a0b0((uint8_t *)f.word.text + f.word.length, (const uint8_t *)&f.ch, added);
+                        f.word.length = new_length;
+                        f.word.text[new_length] = 0;
                     }
                 }
 
-                if (f.ch == 0x20 || f.ch == 0x2d) {
-                    if (f.in_word != 0) {
+                if (f.ch == ' ' || f.ch == '-') {
+                    if (f.in_word != 0)
                         break;
-                    }
                 } else {
                     f.in_word = 1;
-                    if (**(uint8_t **)(self + 0xe4) == 0x3c) {
+                    if (*self->current.text == '<')
                         break;
-                    }
                 }
             } while (CALL(TextLayout_NextToken, self, &f.ch) == 0);
 
-            uint32_t slot = *(uint32_t *)(self + 0x3c8);
-            uint32_t vtbl = *(uint32_t *)self;
-            uint32_t arg3 = *(uint32_t *)(slot + 4);
-            CALL_THIS(*(uint32_t *)(vtbl + 0x2c), self, self + 0x7c, f.str, arg3);
+            VCALL(self, TEXTLAYOUT_ADD_WORD, &self->current, &f.word, FIELD(uint32_t, self->current_slot, 4));
 
-            uint32_t next = *(uint32_t *)(self + 0x3c8);
             count--;
-            uint8_t *ptr = (uint8_t *)f.str[1];
-            *(uint32_t *)(self + 0x3c8) = next + 8;
-            ReleaseRef_45a0b0(ptr);
+            uint8_t *text = (uint8_t *)f.word.text;
+            self->current_slot += 8;
+            Buffer_Release(text);
         } else {
-            ReleaseRef_45a0b0((uint8_t *)f.str[1]);
+            Buffer_Release((uint8_t *)f.word.text);
         }
 
-        f.str[1] = 0;
-        f.str[2] = 0;
-        f.str[3] = 0;
-        if (count == 0) {
+        String_Reset(&f.word);
+        if (count == 0)
             return;
-        }
     }
 }

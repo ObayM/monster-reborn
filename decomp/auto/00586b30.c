@@ -1,115 +1,121 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-/* resolves and runs a card/effect action against a unit; returns 0 */
-static uint32_t cell_off_586b30(uint32_t bit, uint32_t row)
+/* the scratch area of the stack frame */
+typedef struct Scratch {
+    uint32_t unused_00[4];
+    uint32_t target;            /* 0x10  what Effect_TargetIsThere found */
+    uint32_t offset;            /* 0x14  of that place in the table */
+    uint32_t unused_18;
+    uint32_t count;             /* 0x1c  targets done */
+} Scratch;
+
+/* of a place in the table's globals */
+static uint32_t place_offset(uint32_t player, uint32_t place)
 {
-    return row * 0x90u + bit * 0xd44u;
+    return place * sizeof(Place) + player * sizeof(Player);
 }
 
-GAME_FN(0x586b30, CDECLCALL, uint16_t, Run_FakeTrap, (uint8_t *p1, uint8_t *p2)) {
-    uint8_t *frame;
-    uint8_t *tbl;
-    uint16_t v;
-    uint32_t off, word, id, out, bit, row, lowbyte, highbyte, r, ev, cnt;
+/* a byte of a place's flags, seen from its card */
+#define IS_FACE_UP(offset) (GAME_VAR(uint8_t, ADDR(Place_Card) + (offset) + 6) & 2)
 
-    frame = (uint8_t *)guest_frame();
-    tbl = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
+/* turns the face-down traps a removal card goes for face up for a moment, returns 0 */
+GAME_FN(0x586b30, CDECLCALL, uint16_t, Run_FakeTrap, (uint8_t *asking, uint8_t *answered)) {
+    Scratch *scratch = (Scratch *)guest_frame();
+    Effect *effect = (Effect *)asking;
+    Effect *cause = (Effect *)answered;
+    uint8_t *cards = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
-    if ((FIELD(uint8_t, p1, 4) & 4) != 0) return 0;
-    if (p2 == 0) return 0;
-    v = FIELD(uint16_t, p1, 2);
-    if (((FIELD(uint8_t, p2, 2) ^ (uint8_t)v) & 1) == 0) return 0;
+    if ((FIELD(uint8_t, effect, 4) & 4) != 0)      /* negated */
+        return 0;
+    if (cause == 0)
+        return 0;
+    uint16_t from = effect->from;
+    if (((FIELD(uint8_t, cause, 2) ^ (uint8_t)from) & 1) == 0)
+        return 0;
 
-    off = cell_off_586b30((uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
-    word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-    if ((uint16_t)word != FIELD(uint16_t, p1, 0)) return 0;
+    uint32_t offset = place_offset(from & 1u, (from >> 1) & 0x1fu);
+    uint32_t card = FIELD(uint16_t, cards, offset) & 0xfffu;
+    if ((uint16_t)card != effect->id)
+        return 0;
 
-    id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
-
-    if (id > 0x426u) {
-        if (id > 0x46fu) {
-            if (id != 0x609u) return 0;
-            goto single;
+    uint32_t kind = CALL(Card_Kind, cause->id) & 0xffffu;
+    uint32_t target, player, place;
+    if (kind > KIND_GRYPHON_WING) {
+        if (kind > KIND_DRIVING_SNOW) {
+            if (kind != KIND_BAIT_DOLL) return 0;
+            goto one_target;
         }
-        if (id >= 0x46eu) goto single;
-        if (id == 0x42bu) goto loop6;
-        if (id == 0x437u) goto single;
-        return (id - 0x437u) & 0xffff0000u;
+        if (kind >= KIND_GUST) goto one_target;
+        if (kind == KIND_FINAL_DESTINY) goto spell_row;
+        if (kind == KIND_MYSTICAL_SPACE_TYPHOON) goto one_target;
+        return (kind - KIND_MYSTICAL_SPACE_TYPHOON) & 0xffff0000u;
     }
-    if (id >= 0x425u) goto loop6;
-    if (id > 0x249u) {
-        if (id == 0x29fu) goto loop6;
-        if (id == 0x3ecu) goto single;
+    if (kind >= KIND_HEAVY_STORM) goto spell_row;
+    if (kind > KIND_TIGER_DRAGON) {
+        if (kind == KIND_HARPIES_FEATHER_DUSTER) goto spell_row;
+        if (kind == KIND_REMOVE_TRAP) goto one_target;
         return 0;
     }
-    if (id == 0x249u) goto loop2;
-    if (id == 0x53u || id == 0xdfu) goto single;
+    if (kind == KIND_TIGER_DRAGON) goto both_targets;
+    if (kind == KIND_TOY_MAGICIAN || kind == KIND_TRAP_MASTER) goto one_target;
     return 0;
 
-loop2:
-    FIELD(uint32_t, frame, 0x1c) = 0;
-    for (;;) {
-        cnt = FIELD(uint32_t, frame, 0x1c);
-        CALL(Effect_TargetIsThere, (uint32_t)(uintptr_t)p2, cnt, (uint32_t)(uintptr_t)(frame + 0x10));
-        out = FIELD(uint32_t, frame, 0x10);
-        lowbyte = out & 0xffu;
-        highbyte = (out >> 8) & 0xffu;
-        bit = lowbyte & 1u;
-        off = cell_off_586b30(bit, highbyte);
-        FIELD(uint32_t, frame, 0x14) = off;
-        word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-        if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
-            && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-            CALL(Place_Reveal, lowbyte, highbyte, 1);
-            r = CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
-            ev = (r & 0xffff0000u) | ((((uint32_t)v << 15) & 0xffffu) | 0xf1u);
-            CALL(Event_Post, ev, 0xf, 0, 0);
-            CALL(Place_Reveal, lowbyte, highbyte, 0);
-        }
-        cnt = FIELD(uint32_t, frame, 0x1c) + 1u;
-        FIELD(uint32_t, frame, 0x1c) = cnt;
-        if (!(cnt < 2u)) break;
-    }
-    FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
-    return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;
-
-loop6:
-    for (row = 5; row <= 10; row++) {
-        off = cell_off_586b30((uint32_t)v & 1u, row);
-        word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-        if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
-            && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-            CALL(Place_Reveal, (uint32_t)v & 1u, row, 1);
-            CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
-            ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
-            CALL(Event_Post, ev, 0xf, 0, 0);
-            CALL(Place_Reveal, (uint32_t)v & 1u, row, 0);
+both_targets:
+    for (scratch->count = 0; scratch->count < 2; scratch->count++) {
+        CALL(Effect_TargetIsThere, cause, scratch->count, &scratch->target);
+        target = scratch->target;
+        player = target & 0xff;
+        place = (target >> 8) & 0xff;
+        offset = place_offset(player & 1, place);
+        scratch->offset = offset;
+        card = FIELD(uint16_t, cards, offset) & 0xfffu;
+        if (card != 0 && (CALL(Card_Type, card) & 0xffff) == TYPE_TRAP && !IS_FACE_UP(offset)) {
+            CALL(Place_Reveal, player, place, 1);
+            uint32_t shown = CALL(Event_ShowFlip, from & 1u, card);
+            uint32_t number = (shown & 0xffff0000u) | ((((uint32_t)from << 15) & 0xffffu) | EVENT_WAIT);
+            CALL(Event_Post, number, 0xf, 0, 0);
+            CALL(Place_Reveal, player, place, 0);
         }
     }
-    FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
-    return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;
+    FIELD(uint8_t, cause, 4) |= 0x10;
+    return (uint32_t)cause & 0xffff0000u;
 
-single:
-    CALL(Effect_TargetIsThere, (uint32_t)(uintptr_t)p2, 0, (uint32_t)(uintptr_t)(frame + 0x10));
-    out = FIELD(uint32_t, frame, 0x10);
-    lowbyte = out & 0xffu;
-    highbyte = (out >> 8) & 0xffu;
-    bit = lowbyte & 1u;
-    off = cell_off_586b30(bit, highbyte);
-    FIELD(uint32_t, frame, 0x14) = off;
-    word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-    if (word == 0) return 0;
-    if (lowbyte == ((uint32_t)v & 1u) && highbyte == (((uint32_t)v >> 1) & 0x1fu)) return 0;
-    if ((CALL(Card_Type, word) & 0xffffu) != 0x15u) goto single_setflag;
-    if ((FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-        CALL(Place_Reveal, lowbyte, highbyte, 1);
-        CALL(Event_ShowFlip, (uint32_t)v & 1u, word);
-        ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
-        CALL(Event_Post, ev, 0xf, 0, 0);
-        CALL(Place_Reveal, lowbyte, highbyte, 0);
+spell_row:
+    for (uint32_t row = PLACE_SPELL; row <= PLACE_FIELD; row++) {
+        offset = place_offset(from & 1u, row);
+        card = FIELD(uint16_t, cards, offset) & 0xfffu;
+        if (card != 0 && (CALL(Card_Type, card) & 0xffff) == TYPE_TRAP && !IS_FACE_UP(offset)) {
+            CALL(Place_Reveal, from & 1u, row, 1);
+            CALL(Event_ShowFlip, from & 1u, card);
+            CALL(Event_Post, (((uint32_t)from << 15) & 0xffffu) | EVENT_WAIT, 0xf, 0, 0);
+            CALL(Place_Reveal, from & 1u, row, 0);
+        }
     }
-    CALL(Place_DestroyBy, (uint32_t)(uintptr_t)p1, (uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
-single_setflag:
-    FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
-    return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;
+    FIELD(uint8_t, cause, 4) |= 0x10;
+    return (uint32_t)cause & 0xffff0000u;
+
+one_target:
+    CALL(Effect_TargetIsThere, cause, 0, &scratch->target);
+    target = scratch->target;
+    player = target & 0xff;
+    place = (target >> 8) & 0xff;
+    offset = place_offset(player & 1, place);
+    scratch->offset = offset;
+    card = FIELD(uint16_t, cards, offset) & 0xfffu;
+    if (card == 0)
+        return 0;
+    if (player == (from & 1u) && place == ((from >> 1) & 0x1fu))
+        return 0;
+    if ((CALL(Card_Type, card) & 0xffff) != TYPE_TRAP)
+        goto mark;
+    if (!IS_FACE_UP(offset)) {
+        CALL(Place_Reveal, player, place, 1);
+        CALL(Event_ShowFlip, from & 1u, card);
+        CALL(Event_Post, (((uint32_t)from << 15) & 0xffffu) | EVENT_WAIT, 0xf, 0, 0);
+        CALL(Place_Reveal, player, place, 0);
+    }
+    CALL(Place_DestroyBy, effect, from & 1u, (from >> 1) & 0x1fu);
+mark:
+    FIELD(uint8_t, cause, 4) |= 0x10;
+    return (uint32_t)cause & 0xffff0000u;
 }

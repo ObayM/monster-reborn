@@ -1,27 +1,26 @@
-#include "../decomp.h"
+#include "../types/scene_stack.h"
 
-/* frees the back block, and empties and frees the whole list when only one block is left */
-GAME_FN(0x55d170, THISCALL, void, Deque_DropBackBlock, (uint8_t *self)) {
-    uint32_t slot = FIELD(uint32_t, self, 0x20);
-    FIELD(uint32_t, self, 0x20) = slot - 4;
-    CALL(Mem_Free, FIELD(uint32_t, (void *)slot, 0));
-    if (FIELD(uint32_t, self, 0x2c) == 0) {
-        if (FIELD(uint32_t, self, 0x10) == FIELD(uint32_t, self, 0x20)) {
-            CALL(Mem_Free, FIELD(uint32_t, (void *)FIELD(uint32_t, self, 0x10), 0));
-        }
-        FIELD(uint32_t, self, 0x04) = 0;
-        FIELD(uint32_t, self, 0x08) = 0;
-        FIELD(uint32_t, self, 0x0c) = 0;
-        FIELD(uint32_t, self, 0x10) = 0;
-        FIELD(uint32_t, self, 0x14) = 0;
-        FIELD(uint32_t, self, 0x18) = 0;
-        FIELD(uint32_t, self, 0x1c) = 0;
-        FIELD(uint32_t, self, 0x20) = 0;
-        CALL(Mem_Free, FIELD(uint32_t, self, 0x24));
+/* Frees the back block of the deque; with nothing left in it the whole deque is emptied and freed. */
+GAME_FN(0x55d170, THISCALL, void, Deque_DropBackBlock, (SceneDeque *self)) {
+    SceneEntry **slot = self->last.map;
+    self->last.map = slot - 1;
+    CALL(Mem_Free, *slot);
+    if (self->count == 0) {
+        if (self->first.map == self->last.map)
+            CALL(Mem_Free, *self->first.map);
+        self->first.block = 0;
+        self->first.block_end = 0;
+        self->first.at = 0;
+        self->first.map = 0;
+        self->last.block = 0;
+        self->last.block_end = 0;
+        self->last.at = 0;
+        self->last.map = 0;
+        CALL(Mem_Free, self->map);
         return;
     }
-    uint32_t block = FIELD(uint32_t, (void *)FIELD(uint32_t, self, 0x20), 0);
-    FIELD(uint32_t, self, 0x14) = block;
-    FIELD(uint32_t, self, 0x18) = block + 0xff0;
-    FIELD(uint32_t, self, 0x1c) = block + 0xff0;
+    uint32_t block = (uint32_t)*self->last.map;
+    self->last.block = (SceneEntry *)block;
+    self->last.block_end = (SceneEntry *)(block + 0xff0);
+    self->last.at = (SceneEntry *)(block + 0xff0);
 }

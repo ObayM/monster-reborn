@@ -1,101 +1,102 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t card, uint16_t *out))
+/* one entry of the fusion tables: the fusion monster and the cards it is made of */
+typedef struct FusionPair {
+    uint16_t monster;
+    uint16_t material1;
+    uint16_t material2;
+} FusionPair;
+_Static_assert(sizeof(FusionPair) == 6, "FusionPair");
+
+typedef struct FusionTriple {
+    uint16_t monster;
+    uint16_t material1;
+    uint16_t material2;
+    uint16_t material3;
+} FusionTriple;
+_Static_assert(sizeof(FusionTriple) == 8, "FusionTriple");
+
+#define IS_SUBSTITUTE(side, material) \
+    (CALL(Card_IsFusionSubstitute, CALL(Fusion_MaterialId, side, material) & 0xffff) != 0)
+
+/* is this material a monster on the table whose place can be used again? */
+#define FREES_ZONE(side, material) \
+    (((material) & 0x4000) != 0 && CALL(Zone_IsUsable, side, (material) & 0xfff) != 0)
+
+/* can this fusion monster be made with what the player has? materials gets where each one lies */
+GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t card, uint16_t *materials))
 {
-    uint32_t id;
-    uint16_t key;
-    uint32_t idx;
-    uint32_t p;
-    int found;
+    if ((uint16_t)CALL(Card_Type, card) >= TYPE_TRAP)
+        return 0;
+    if ((uint16_t)CALL(Card_Frame, card) != 2)
+        return 0;
 
-    if ((uint16_t)CALL(Card_Type, card) >= 0x15u) return 0;
-    if ((uint16_t)CALL(Card_Frame, card) != 2u) return 0;
+    uint32_t kind = CALL(Card_Kind, card);
+    if ((uint16_t)kind >= KIND_BLUE_EYES_BABY_DRAGON)
+        kind += 0xf830;     /* 0x7d0 less, in 16 bits */
+    uint16_t monster = (uint16_t)kind;
 
-    id = CALL(Card_Kind, card);
-    if ((uint16_t)id >= 0x7d0u) id += 0xf830u;
-    key = (uint16_t)id;
+    if (CALL(Card_IsProhibited, card & 0xffff, 0xffffffff) != 0)
+        return 0;
 
-    if (CALL(Card_IsProhibited, card & 0xffffu, 0xffffffffu) != 0) return 0;
-
-    found = 0;
-    idx = 0;
-    p = ADDR(Fusion_Pairs);
-    for (;;) {
-        if (*(const uint16_t *)p == key) { found = 1; break; }
-        p += 6;
-        idx++;
-        if ((int32_t)p >= ADDR(Fusion_Triples)) break;
+    uint32_t i = 0;
+    int found = 0;
+    for (const uint16_t *entry = (const uint16_t *)&Fusion_Pairs;;) {
+        if (*entry == monster) {
+            found = 1;
+            break;
+        }
+        entry += 3;
+        i++;
+        if ((int32_t)entry >= ADDR(Fusion_Triples))
+            break;
     }
 
     if (found) {
-        uint32_t w2, w4, r1, r2, t;
-        w2 = *(const uint16_t *)(0x5ecf12u + idx * 6u);
-        w4 = *(const uint16_t *)(0x5ecf14u + idx * 6u);
-        r1 = CALL(Fusion_FindMaterial, side, w2, 0xffffffffu, 0xffffffffu);
-        out[1] = (uint16_t)r1;
-        r2 = CALL(Fusion_FindMaterial, side, w4, r1, 0xffffffffu);
-        out[0] = (uint16_t)r2;
-        if ((uint16_t)r2 == 0xffffu) return 0;
-        if (out[1] == 0xffffu) return 0;
+        /* both are read before the first call */
+        FusionPair pair = ((const FusionPair *)&Fusion_Pairs)[i];
+        uint32_t first = CALL(Fusion_FindMaterial, side, pair.material1, 0xffffffff, 0xffffffff);
+        materials[1] = (uint16_t)first;
+        uint32_t second = CALL(Fusion_FindMaterial, side, pair.material2, first, 0xffffffff);
+        materials[0] = (uint16_t)second;
+        if ((uint16_t)second == 0xffff || materials[1] == 0xffff)
+            return 0;
 
-        t = CALL(Fusion_MaterialId, side, r2);
-        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(Fusion_MaterialId, side, (uint32_t)out[1]);
-            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
-        }
-        if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
-        if ((out[0] & 0x4000u) != 0) {
-            if (CALL(Zone_IsUsable, side, (uint32_t)(out[0] & 0xfffu)) != 0) return 1;
-        }
-        if ((out[1] & 0x4000u) == 0) return 0;
-        if (CALL(Zone_IsUsable, side, (uint32_t)(out[1] & 0xfffu)) == 0) return 0;
-        return 1;
+        if (IS_SUBSTITUTE(side, second) && IS_SUBSTITUTE(side, materials[1]))
+            return 0;
+        if ((int32_t)CALL(Field_FindFreeZone, side) >= 0)
+            return 1;
+        if (FREES_ZONE(side, materials[0]))
+            return 1;
+        return FREES_ZONE(side, materials[1]);
     } else {
-        uint32_t idx2, p2, w2, w4, w6, r1, r2, r3, t;
-        idx2 = 0;
-        p2 = ADDR(Fusion_Triples);
-        for (;;) {
-            if (*(const uint16_t *)p2 == key) break;
-            p2 += 8;
-            idx2++;
-            if ((int32_t)p2 >= ADDR(Ritual_List)) return 0;
+        uint32_t j = 0;
+        for (const uint16_t *entry = (const uint16_t *)&Fusion_Triples; *entry != monster;) {
+            entry += 4;
+            j++;
+            if ((int32_t)entry >= ADDR(Ritual_List))
+                return 0;
         }
-        w2 = *(const uint16_t *)(0x5ed04au + idx2 * 8u);
-        w4 = *(const uint16_t *)(0x5ed04cu + idx2 * 8u);
-        w6 = *(const uint16_t *)(0x5ed04eu + idx2 * 8u);
-        r1 = CALL(Fusion_FindMaterial, side, w2, 0xffffffffu, 0xffffffffu);
-        out[2] = (uint16_t)r1;
-        r2 = CALL(Fusion_FindMaterial, side, w4, r1, 0xffffffffu);
-        out[1] = (uint16_t)r2;
-        r3 = CALL(Fusion_FindMaterial, side, w6, (uint32_t)out[2], r2);
-        out[0] = (uint16_t)r3;
 
-        if (out[0] == 0xffffu || out[1] == 0xffffu || out[2] == 0xffffu) return 0;
+        FusionTriple triple = ((const FusionTriple *)&Fusion_Triples)[j];
+        uint32_t first = CALL(Fusion_FindMaterial, side, triple.material1, 0xffffffff, 0xffffffff);
+        materials[2] = (uint16_t)first;
+        uint32_t second = CALL(Fusion_FindMaterial, side, triple.material2, first, 0xffffffff);
+        materials[1] = (uint16_t)second;
+        uint32_t third = CALL(Fusion_FindMaterial, side, triple.material3, materials[2], second);
+        materials[0] = (uint16_t)third;
+        if (materials[0] == 0xffff || materials[1] == 0xffff || materials[2] == 0xffff)
+            return 0;
 
-        t = CALL(Fusion_MaterialId, side, r3);
-        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(Fusion_MaterialId, side, (uint32_t)out[1]);
-            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
-        }
-        t = CALL(Fusion_MaterialId, side, (uint32_t)out[0]);
-        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(Fusion_MaterialId, side, (uint32_t)out[2]);
-            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
-        }
-        t = CALL(Fusion_MaterialId, side, (uint32_t)out[1]);
-        if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(Fusion_MaterialId, side, (uint32_t)out[2]);
-            if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
-        }
-        if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
-        if ((out[0] & 0x4000u) != 0) {
-            if (CALL(Zone_IsUsable, side, (uint32_t)(out[0] & 0xfffu)) != 0) return 1;
-        }
-        if ((out[1] & 0x4000u) != 0) {
-            if (CALL(Zone_IsUsable, side, (uint32_t)(out[1] & 0xfffu)) != 0) return 1;
-        }
-        if ((out[2] & 0x4000u) == 0) return 0;
-        if (CALL(Zone_IsUsable, side, (uint32_t)(out[2] & 0xfffu)) == 0) return 0;
-        return 1;
+        /* no two of them may both be substitutes */
+        if (IS_SUBSTITUTE(side, third) && IS_SUBSTITUTE(side, materials[1]))
+            return 0;
+        if (IS_SUBSTITUTE(side, materials[0]) && IS_SUBSTITUTE(side, materials[2]))
+            return 0;
+        if (IS_SUBSTITUTE(side, materials[1]) && IS_SUBSTITUTE(side, materials[2]))
+            return 0;
+        if ((int32_t)CALL(Field_FindFreeZone, side) >= 0)
+            return 1;
+        return FREES_ZONE(side, materials[0]) || FREES_ZONE(side, materials[1]) || FREES_ZONE(side, materials[2]);
     }
 }

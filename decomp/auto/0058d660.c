@@ -1,75 +1,59 @@
-#include "../decomp.h"
+#include "../types/events.h"
+
+/* is there a face up card in this place? */
+static inline int Attacker_IsFaceUp(uint32_t player, uint32_t place) {
+    Place *attacker = PLACE_OF(player, place);
+    return attacker->card.id != 0 && attacker->face_up;
+}
 
 /* Mirror Force, Enchanted Javelin, Magic Cylinder and Mask of Weakness */
-GAME_FN(0x58d660, CDECLCALL, uint32_t, Run_AgainstAttacker, (uint8_t *param_1)) {
-    uint32_t esi = param_1[0x10];
-    uint32_t edi = param_1[0x11];
-    uint8_t *tbl = &GAME_VAR(uint8_t, ADDR(Place_Card));
-    uint32_t id, t, off, r;
+GAME_FN(0x58d660, CDECLCALL, uint32_t, Run_AgainstAttacker, (Effect *effect)) {
+    /* the attack being answered: the attacker's player and place */
+    const uint8_t *attack = (const uint8_t *)&effect->value;
+    uint32_t player = attack[0];
+    uint32_t place = attack[1];
 
-    if (param_1[0x4] & 4)
+    if (effect->negated)
         return 0;
 
-    id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param_1) & 0xffff;
+    uint32_t kind = CALL(Card_Kind, effect->id) & 0xffff;
 
-    if (id > 0x4be) {
-        if (id != 0x587)
+    if (kind > KIND_MAGIC_CYLINDER) {
+        if (kind != KIND_MASK_OF_WEAKNESS || !Attacker_IsFaceUp(player, place))
             return 0;
-        t = esi & 1;
-        off = edi * 0x90 + t * 0xd44;
-        if ((*(uint32_t *)(tbl + off) & 0xfff) == 0)
-            return 0;
-        if ((tbl[off + 6] & 2) == 0)
-            return 0;
-        r = CALL(Event_AddLink, (uint32_t)(param_1[2] & 1), (uint32_t)*(uint16_t *)param_1,
-                       (uint32_t)*(uint16_t *)(param_1 + 0x10), 0xc);
-        return r & 0xffff0000;
+        return CALL(Event_AddLink, effect->player, effect->id, (uint16_t)effect->value, LINK_STATS_MARK) & 0xffff0000;
     }
 
-    if (id == 0x4be) {
-        uint32_t g = GAME_VAR(uint8_t, ADDR(Duel_Flags));
-        if ((g & 1) != 0 || (g & 2) == 0)
+    if (kind == KIND_MAGIC_CYLINDER) {
+        uint32_t flags = DUEL.flags;
+        if ((flags & 1 << DUEL_FLAG_IN_DAMAGE) != 0 || (flags & 1 << DUEL_FLAG_ATTACK_DECLARED) == 0)
             return 0;
-        t = esi & 1;
-        off = edi * 0x90 + t * 0xd44;
-        if ((*(uint32_t *)(tbl + off) & 0xfff) == 0)
+        if (!Attacker_IsFaceUp(player, place))
             return 0;
-        if ((tbl[off + 6] & 2) == 0)
-            return 0;
-        CALL(Event_Post, (uint32_t)(esi != 0 ? 0x803b : 0x3b), edi, 0, 0);
-        r = CALL(Monster_Attack, esi, edi);
-        r = CALL(Player_TakeDamage, esi, r);
-        return r & 0xffff0000;
+        CALL(Event_Post, EVENT_OF(player, EVENT_NEXT_ATTACK), place, 0, 0);
+        uint32_t damage = CALL(Monster_Attack, player, place);
+        return CALL(Player_TakeDamage, player, damage) & 0xffff0000;
     }
 
-    if (id == 0x420) {
-        uint32_t mask = 0;
-        uint32_t i;
-        t = esi & 1;
-        for (i = 0; i < 5; i++) {
-            off = t * 0xd44 + i * 0x90;
-            if ((*(uint32_t *)(tbl + off) & 0xfff) != 0 && (tbl[off + 6] & 1) == 0)
-                mask |= 1u << ((esi * 16 + i) & 31);
+    if (kind == KIND_MIRROR_FORCE) {
+        uint32_t places = 0;
+        for (uint32_t i = 0; i < 5; i++) {
+            Place *monster = PLACE_OF(player, i);
+            if (monster->card.id != 0 && !monster->defense)
+                places |= 1u << ((player * 16 + i) & 31);
         }
-        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
-        return r & 0xffff0000;
+        return CALL(Field_DestroyBy, effect, places) & 0xffff0000;
     }
 
-    id -= 0x44a;
-    if (id == 0) {
-        uint32_t g = GAME_VAR(uint8_t, ADDR(Duel_Flags));
-        if ((g & 1) != 0 || (g & 2) == 0)
+    if (kind == KIND_ENCHANTED_JAVELIN) {
+        uint32_t flags = DUEL.flags;
+        if ((flags & 1 << DUEL_FLAG_IN_DAMAGE) != 0 || (flags & 1 << DUEL_FLAG_ATTACK_DECLARED) == 0)
             return 0;
-        t = esi & 1;
-        off = edi * 0x90 + t * 0xd44;
-        if ((*(uint32_t *)(tbl + off) & 0xfff) == 0)
+        if (!Attacker_IsFaceUp(player, place))
             return 0;
-        if ((tbl[off + 6] & 2) == 0)
-            return 0;
-        r = CALL(Monster_Attack, esi, edi);
-        r = CALL(Player_GainLife, (uint32_t)(param_1[2] & 1), r);
-        return r & 0xffff0000;
+        uint32_t attacking = CALL(Monster_Attack, player, place);
+        return CALL(Player_GainLife, effect->player, attacking) & 0xffff0000;
     }
 
-    return id & 0xffff0000;
+    return (kind - KIND_ENCHANTED_JAVELIN) & 0xffff0000;
 }

@@ -1,46 +1,53 @@
+#include "../types/card_tile.h"
 #include "../types/deck_table.h"
 
+/* this function's stack frame: what is handed to callees by address */
+typedef struct UndoFrame {
+    uint8_t unknown_00[0x0c];
+    uint32_t remove_row;        /* 0x0c  the row the cards are taken out of */
+    uint32_t add_row;           /* 0x10  the row they are put into */
+    uint32_t step;              /* 0x14 */
+    uint8_t unknown_18[0x28];
+    uint32_t count;             /* 0x40 */
+} UndoFrame;
+
 /* applies one step of the undo ring: takes its cards out of one row and puts them into the other */
-GAME_FN(0x4689c0, THISCALL, void, DeckTable_UndoOrRedo, (uint32_t self, uint32_t arg))
+GAME_FN(0x4689c0, THISCALL, void, DeckTable_UndoOrRedo, (DeckTable *self, uint32_t which))
 {
-    uint8_t redo = (uint8_t)arg;
+    uint8_t redo = (uint8_t)which;
     uint32_t step;
 
     if (redo != 0)
-        step = CALL(UndoRing_StepForward, self + 0x964);
+        step = CALL(UndoRing_StepForward, &self->undo);
     else
-        step = CALL(UndoRing_StepBack, self + 0x964);
+        step = CALL(UndoRing_StepBack, &self->undo);
 
     if (step == 0)
         return;
 
-    /* the row numbers are handed to callees as pointers, so they live in the guest frame */
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *remove_slot = (uint32_t *)(frame + 0x0c);  /* the row the cards are taken out of */
-    uint32_t *add_slot = (uint32_t *)(frame + 0x10);    /* the row they are put into */
-    uint32_t *step_slot = (uint32_t *)(frame + 0x14);
-    uint32_t *count_slot = (uint32_t *)(frame + 0x40);
+    UndoFrame *frame = (UndoFrame *)guest_frame();
+    uint32_t *remove_slot = &frame->remove_row;
+    uint32_t *add_slot = &frame->add_row;
+    uint32_t *step_slot = &frame->step;
+    uint32_t *count_slot = &frame->count;
 
     *step_slot = step;
 
     uint32_t add_row, remove_row;
     if (redo != 0) {
-        add_row = FIELD(uint32_t, step, 0x14);
-        remove_row = FIELD(uint32_t, step, 0x10);
+        add_row = ((UndoStep *)step)->to_row;
+        remove_row = ((UndoStep *)step)->from_row;
     } else {
-        add_row = FIELD(uint32_t, step, 0x10);
-        remove_row = FIELD(uint32_t, step, 0x14);
+        add_row = ((UndoStep *)step)->from_row;
+        remove_row = ((UndoStep *)step)->to_row;
     }
     *add_slot = add_row;
     *remove_slot = remove_row;
 
-    int32_t count;
-    uint32_t first = FIELD(uint32_t, step, 0x4);
-    if (first == 0) {
-        count = 0;
-    } else {
-        count = ((int32_t)FIELD(uint32_t, step, 0x8) - (int32_t)first) >> 3;
-    }
+    int32_t count = 0;
+    Vector *cards = &((UndoStep *)step)->cards;
+    if (cards->first != 0)
+        count = ((int32_t)cards->last - (int32_t)cards->first) >> 3;
     *count_slot = (uint32_t)count;
 
     if (count > 0) {
@@ -52,24 +59,19 @@ GAME_FN(0x4689c0, THISCALL, void, DeckTable_UndoOrRedo, (uint32_t self, uint32_t
         int32_t index = 1;
 
         for (;;) {
-            uint32_t cur_step = *step_slot;
-            uint32_t entry = FIELD(uint32_t, cur_step, 0x4) + (uint32_t)offset;
+            uint32_t entry = FIELD(uint32_t, *step_slot, 4) + (uint32_t)offset;    /* &step->cards.first[i] */
             int32_t duplicates = 0;
             int32_t matches = 0;
+            uint32_t card = *FIELD(uint32_t *, entry, 4);
 
-            uint32_t number = FIELD(uint32_t, entry, 0x4);
-            uint32_t card = FIELD(uint32_t, number, 0x0);
-
+            /* the same card again, further down the list */
             if (index < count) {
                 uint32_t next = entry + 0xc;
-                int32_t k = index;
-                while (k < count) {
-                    uint32_t next_number = FIELD(uint32_t, next, 0x0);
-                    if (card != FIELD(uint32_t, next_number, 0x0))
+                for (int32_t k = index; k < count; k++) {
+                    if (card != *FIELD(uint32_t *, next, 0))
                         break;
                     next += 8;
                     duplicates++;
-                    k++;
                 }
             }
 
@@ -78,55 +80,51 @@ GAME_FN(0x4689c0, THISCALL, void, DeckTable_UndoOrRedo, (uint32_t self, uint32_t
                 DeckTable_TrunkChanged = 1;
             } else {
                 int found = 0;
-                uint32_t row = self + (*remove_slot) * 16u;
-                uint32_t row_first = FIELD(uint32_t, row, 0x24);
-                uint32_t row_last = FIELD(uint32_t, row, 0x28);
-                uint32_t tile = row_first;
-
-                while (tile != row_last) {
-                    uint32_t tile_obj = FIELD(uint32_t, tile, 0x4);
-                    if (FIELD(uint32_t, tile_obj, 0x50) == card) {
+                uint32_t row = (uint32_t)self + *remove_slot * sizeof(Vector);    /* rows[] is at 0x20 */
+                uint32_t first = FIELD(uint32_t, row, 0x24);
+                uint32_t end = FIELD(uint32_t, row, 0x28);
+                for (uint32_t tile = first; tile != end; tile += sizeof(SharedRef)) {
+                    if (((CardTile *)((SharedRef *)tile)->obj)->card == card) {
                         tiles[1 + matches] = tile;
                         matches++;
                         found = 1;
                     }
-                    tile += 0x10;
                 }
 
                 if (found) {
-                    uint32_t matched_tile = tiles[matches - duplicates];
-                    uint32_t matched_obj = FIELD(uint32_t, matched_tile, 0x4);
-                    tiles[0] = FIELD(uint32_t, matched_obj, 0x54);
-                    y = FIELD(uint32_t, matched_obj, 0x58);
-                    CALL(DeckTable_RemoveTile, self, matched_tile, *remove_slot);
+                    SharedRef *taken = (SharedRef *)tiles[matches - duplicates];
+                    tiles[0] = ((CardTile *)taken->obj)->x;
+                    y = ((CardTile *)taken->obj)->y;
+                    CALL(DeckTable_RemoveTile, self, taken, *remove_slot);
                 }
             }
 
             if (*add_slot == DECK_ROW_TRUNK) {
                 CALL(DeckTable_ChangeCount, self, card, DECK_ROW_TRUNK, 1);
                 DeckTable_TrunkChanged = 1;
-                CALL(DeckTable_AddFlyingTile, self + 0xbe0, card, tiles[0], y, 900, 300);
+                CALL(DeckTable_AddFlyingTile, &self->flying, card, tiles[0], y, 900, 300);
             } else {
-                uint32_t new_tile = CALL(DeckTable_AddTile, self, card, (uint32_t)add_slot, 1);
-                FIELD(uint32_t, new_tile, 0x20) = 0;
-                FIELD(uint8_t, new_tile, 0x84) = 1;
+                CardTile *added = (CardTile *)CALL(DeckTable_AddTile, self, card, add_slot, 1);
+                added->motion = TILE_GLIDE;
+                added->moving = 1;
 
+                /* from the trunk it flies in, otherwise it starts where the old one was */
                 if (*remove_slot == DECK_ROW_TRUNK) {
-                    FIELD(uint32_t, new_tile, 0x80) = 0x100;
-                    FIELD(uint32_t, new_tile, 0x5c) = 900;
-                    FIELD(uint32_t, new_tile, 0x54) = 900;
-                    FIELD(uint32_t, new_tile, 0x64) = 900;
-                    FIELD(uint32_t, new_tile, 0x60) = 300;
-                    FIELD(uint32_t, new_tile, 0x58) = 300;
-                    FIELD(uint32_t, new_tile, 0x68) = 300;
+                    added->time = 0x100;
+                    added->from_x = 900;
+                    added->x = 900;
+                    added->to_x = 900;
+                    added->from_y = 300;
+                    added->y = 300;
+                    added->to_y = 300;
                 } else {
-                    FIELD(uint32_t, new_tile, 0x5c) = tiles[0];
-                    FIELD(uint32_t, new_tile, 0x54) = tiles[0];
-                    FIELD(uint32_t, new_tile, 0x64) = tiles[0];
-                    FIELD(uint32_t, new_tile, 0x60) = y;
-                    FIELD(uint32_t, new_tile, 0x58) = y;
-                    FIELD(uint32_t, new_tile, 0x68) = y;
-                    FIELD(uint32_t, new_tile, 0x80) = 0x100;
+                    added->from_x = tiles[0];
+                    added->x = tiles[0];
+                    added->to_x = tiles[0];
+                    added->from_y = y;
+                    added->y = y;
+                    added->to_y = y;
+                    added->time = 0x100;
                 }
             }
 
@@ -138,11 +136,8 @@ GAME_FN(0x4689c0, THISCALL, void, DeckTable_UndoOrRedo, (uint32_t self, uint32_t
         }
     }
 
-    if (FIELD(uint32_t, self, 0x8ec) == 1) {
-        uint32_t add_row_final = *add_slot;
-        uint32_t count_final = *count_slot;
-        CALL(DeckTable_ChangeSideBalance, self, add_row_final, count_final, (uint32_t)count_slot);
-    }
+    if (self->mode == 1)
+        CALL(DeckTable_ChangeSideBalance, self, *add_slot, *count_slot, count_slot);
 
     CALL(DeckTable_LayoutRow, self, *remove_slot);
     CALL(DeckTable_LayoutRow, self, *add_slot);

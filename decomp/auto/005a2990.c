@@ -1,180 +1,115 @@
-#include "../decomp.h"
+#include "../types/battle.h"
+#include "../types/chain.h"
+#include "../types/events.h"
 
-/* takes the life points, asks about Kuriboh in the hand first */
-GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
+/* sets the low byte of Duel_PhaseStep, keeping the bits of the mask */
+static void set_damage_substep(uint32_t kept, uint32_t substep)
 {
-    uint32_t flags40 = Battle_State;
-    uint32_t off = p << 4;
-    uint8_t *recP = (uint8_t *)(ADDR(Battle_Fighters) + off);
-    uint8_t *recOpp = (uint8_t *)(ADDR(Fighter1_Flags) - off);
-    uint32_t bit1 = (flags40 >> 1) & 1u;
-    uint32_t st = (uint32_t)Duel_PhaseStep & 0xffu;
+    uint16_t old = Duel_PhaseStep;
+    Duel_PhaseStep = (uint16_t)((old & kept) | substep);
+}
 
-    if (st > 0x0bu) {
+/* one step of a battle: takes the life points, after asking about Kuriboh in the hand */
+GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t player))
+{
+    uint32_t state = Battle_State;
+    Fighter *mine = &BATTLE.fighters[player];
+    Fighter *theirs = &BATTLE.fighters[1 - player];
+    uint32_t defender = (state >> 1) & 1u;
+    uint32_t substep = DUEL.battle_substep;
+
+    if (substep > 11) {
         return 1;
     }
 
-    switch (st) {
+    switch (substep) {
     case 0: {
-        if ((flags40 & 0x40u) != 0) {
+        /* may a card in the other side's hand stop the damage it is about to take? */
+        if ((state & 0x40) != 0)
             break;
-        }
-        {
-            uint32_t oppBit = ((uint32_t)FIELD(uint8_t, recOpp, 0) >> 6) & 1u;
-            if ((oppBit ^ bit1) != (1u - p)) {
-                break;
-            }
-            if (FIELD(uint32_t, recOpp, 0x0c) == 0) {
-                break;
-            }
-            {
-                uint32_t row = (0xffffffffu - p) & 1u;
-                uint32_t rowOff = row * 0xd44u;
-                uint8_t *countPtr = (uint8_t *)(ADDR(Player_HandCount) + rowOff);
-                uint32_t *cards;
-                uint32_t i;
+        if ((theirs->reflects ^ defender) != 1 - player)
+            break;
+        if (theirs->damage == 0)
+            break;
 
-                if (*countPtr == 0) {
-                    break;
-                }
+        Player *them = &PLAYERS[(0xffffffff - player) & 1];
+        for (uint32_t i = 0; i < them->hand_count; i++) {
+            if ((uint16_t)CALL(Card_Kind, them->hand[i].id) != KIND_KURIBOH &&
+                (uint16_t)CALL(Card_Kind, them->hand[i].id) != KIND_ARCANA_FORCE_XIV_THE_TEMPERANCE)
+                continue;
 
-                cards = (uint32_t *)(ADDR(Player_Hand) + rowOff);
-                i = 0;
-                for (;;) {
-                    uint32_t raw = cards[i];
-                    uint32_t id = raw & 0xfffu;
-                    uint32_t r = CALL(Card_Kind, id);
-                    uint32_t matched = ((uint16_t)r == 0x39u);
+            /* the card as an Effect, to ask whether it can be used */
+            uint32_t card = them->hand[i].word;
+            Effect effect;
+            FIELD(uint32_t, &effect, 0x06) = 0;
+            effect.id = (uint16_t)(card & 0xfff);
+            FIELD(uint32_t, &effect, 0x0a) = 0;
+            FIELD(uint32_t, &effect, 0x0e) = 0;
+            FIELD(uint32_t, &effect, 0x02) = 0;
+            FIELD(uint16_t, &effect, 0x12) = 0;
 
-                    if (!matched) {
-                        id = cards[i] & 0xfffu;
-                        r = CALL(Card_Kind, id);
-                        matched = ((uint16_t)r == 0x76du);
-                    }
+            effect.from = (uint16_t)(((0xffff - player) & 1) | (PLACE_HAND << 1));
+            effect.flags ^= (uint16_t)(((Card_Serial(card) << 5) ^ FIELD(uint32_t, &effect, 0x04)) & 0x1fe0);
+            effect.from = (uint16_t)((FIELD(uint32_t, &effect, 0x02) & 0xc37f) | (TRIGGER_BATTLE_CALCULATED << 6));
 
-                    if (matched) {
-                        uint32_t raw2 = cards[i];
-                        uint32_t id2 = raw2 & 0xfffu;
-                        uint8_t pkt[20];
-                        uint32_t parity = (0xffffu - p) & 1u;
-                        uint32_t top = (raw2 >> 24) & 0x7fu;
-                        uint32_t bit12 = (raw2 >> 12) & 1u;
-                        uint32_t dx;
-
-                        FIELD(uint32_t, pkt, 0x06) = 0;
-                        FIELD(uint16_t, pkt, 0x00) = (uint16_t)id2;
-                        FIELD(uint32_t, pkt, 0x0a) = 0;
-                        FIELD(uint32_t, pkt, 0x0e) = 0;
-                        FIELD(uint32_t, pkt, 0x02) = 0;
-                        FIELD(uint16_t, pkt, 0x12) = 0;
-
-                        FIELD(uint16_t, pkt, 0x02) =
-                            (uint16_t)((parity & 0xffd7u) | 0x16u);
-
-                        dx = (((bit12 + top * 2u) << 5) ^
-                              FIELD(uint32_t, pkt, 0x04)) & 0x1fe0u;
-                        FIELD(uint16_t, pkt, 0x04) =
-                            (uint16_t)(FIELD(uint16_t, pkt, 0x04) ^ (uint16_t)dx);
-
-                        FIELD(uint16_t, pkt, 0x02) =
-                            (uint16_t)((FIELD(uint32_t, pkt, 0x02) & 0xc37fu) |
-                                       0x340u);
-
-                        if (CALL(Effect_CanUse, (uint32_t)pkt, 0) != 0) {
-                            uint16_t old = Duel_PhaseStep;
-                            Duel_PhaseStep =
-                                (uint16_t)(((uint32_t)old & 0xff0au) | 0x0au);
-                            return 0;
-                        }
-                    }
-
-                    ++i;
-                    if (!(i < (uint32_t)*countPtr)) {
-                        break;
-                    }
-                }
+            if (CALL(Effect_CanUse, (uint32_t)&effect, 0) != 0) {
+                set_damage_substep(0xff0a, 10);
+                return 0;
             }
         }
         break;
     }
 
-    case 1: {
-        uint32_t a1, a2;
-
+    case 1:
         CALL(Trigger_Hold);
-
-        a1 = (((uint32_t)FIELD(uint8_t, recP, 0) >> 6) & 1u) ^ p;
-        a2 = FIELD(uint32_t, recP, 0x0c);
-        CALL(Battle_DealDamage, a1, a2, (uint32_t)recOpp, (uint32_t)recP);
-
-        a1 = (((uint32_t)FIELD(uint8_t, recOpp, 0) >> 6) & 1u) ^ bit1;
-        a2 = FIELD(uint32_t, recOpp, 0x0c);
-        CALL(Battle_DealDamage, a1, a2, (uint32_t)recP, (uint32_t)recOpp);
-
+        CALL(Battle_DealDamage, mine->reflects ^ player, mine->damage, (uint32_t)theirs, (uint32_t)mine);
+        CALL(Battle_DealDamage, theirs->reflects ^ defender, theirs->damage, (uint32_t)mine, (uint32_t)theirs);
         CALL(Trigger_Release);
         break;
-    }
 
     case 2:
         CALL(Field_RunOrichalcosShunoros);
         break;
 
     case 10:
-        CALL(Question_YesNo, bit1, 0x39u);
+        CALL(Question_YesNo, defender, KIND_KURIBOH);
         break;
 
     case 11: {
         if (Question_Result != 0) {
-            uint32_t row = bit1 & 1u;
-            uint32_t rowOff = row * 0xd44u;
-            uint8_t *countPtr = (uint8_t *)(ADDR(Player_HandCount) + rowOff);
+            Player *them = &PLAYERS[defender & 1];
 
-            if (*countPtr != 0) {
-                uint32_t *cards = (uint32_t *)(ADDR(Player_Hand) + rowOff);
-                uint32_t *argslot =
+            if (them->hand_count != 0) {
+                uint32_t *hand_entry =
                     (uint32_t *)((uint8_t *)guest_frame() + 0x30u);
                 uint32_t i = 0;
 
-                *argslot = ADDR(Player_Hand) + rowOff;
+                *hand_entry = (uint32_t)&them->hand[0];
                 for (;;) {
-                    uint32_t raw = cards[i];
-                    uint32_t id = raw & 0xfffu;
-                    uint32_t r = CALL(Card_Kind, id);
-                    uint32_t matched = ((uint16_t)r == 0x39u);
+                    uint32_t id = them->hand[i].id;
+                    uint32_t matched = (uint16_t)CALL(Card_Kind, id) == KIND_KURIBOH;
 
-                    if (!matched) {
-                        r = CALL(Card_Kind, id);
-                        matched = ((uint16_t)r == 0x76du);
-                    }
+                    if (!matched)
+                        matched = (uint16_t)CALL(Card_Kind, id) == KIND_ARCANA_FORCE_XIV_THE_TEMPERANCE;
 
                     if (matched) {
-                        uint32_t raw2 = cards[i];
-                        uint32_t top = (raw2 >> 24) & 0x7fu;
-                        uint32_t bit12 = (raw2 >> 12) & 1u;
-                        uint32_t value = bit12 + top * 2u;
-                        uint32_t ev = bit1 ? 0x80eau : 0x00eau;
-
-                        CALL(Event_ShowEffectAt, bit1, 0x0bu, id, value);
-                        FIELD(uint32_t, recOpp, 0x0c) = 0;
-                        CALL(Event_Post, ev, 0, 0, 0);
-                        CALL(Hand_Use, bit1, i);
-                        CALL(Player_PayChainEnergy, bit1);
+                        uint32_t serial = Card_Serial(them->hand[i].word);
+                        CALL(Event_ShowEffectAt, defender, PLACE_HAND, id, serial);
+                        theirs->damage = 0;
+                        CALL(Event_Post, EVENT_OF(defender, EVENT_CLEAR_BATTLE), 0, 0, 0);
+                        CALL(Hand_Use, defender, i);
+                        CALL(Player_PayChainEnergy, defender);
                         break;
                     }
 
                     ++i;
-                    *argslot = ADDR(Player_Hand) + rowOff + i * 4u;
-                    if (!(i < (uint32_t)*countPtr)) {
+                    *hand_entry = (uint32_t)&them->hand[i];
+                    if (!(i < them->hand_count))
                         break;
-                    }
                 }
             }
         }
-        {
-            uint16_t old = Duel_PhaseStep;
-            Duel_PhaseStep =
-                (uint16_t)(((uint32_t)old & 0xff01u) | 1u);
-        }
+        set_damage_substep(0xff01, 1);
         return 0;
     }
 
@@ -182,11 +117,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
         return 1;
     }
 
-    {
-        uint16_t old = Duel_PhaseStep;
-        Duel_PhaseStep =
-            (uint16_t)(((uint32_t)old & 0xff00u) |
-                       ((((uint32_t)old) + 1u) & 0xffu));
-        return 0;
-    }
+    uint16_t old = Duel_PhaseStep;
+    Duel_PhaseStep = (uint16_t)((old & 0xff00) | ((old + 1) & 0xff));
+    return 0;
 }

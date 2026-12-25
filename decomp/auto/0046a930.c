@@ -1,47 +1,38 @@
 #include "../types/dash_rect.h"
 
-/* releases the object's members and tears down the subobject at this+0x14 */
+/* destructor */
 GAME_FN(0x46a930, THISCALL, uint32_t, DashRect_Destruct, (DashRect *self)) {
-    uint32_t begin;
-    uint32_t end;
-
     CALL(Surface_Destruct, &self->surface);
 
-    {
-        uint32_t text = FIELD(uint32_t, self, 0x94);
-        if (text != 0) {
-            uint8_t *users = (uint8_t *)(text - 1);
-            uint8_t uses = *users;
-            if (uses == 0 || uses == 0xff) {
-                CALL(Mem_Free, users);
-            } else {
-                *users = (uint8_t)(uses - 1);
-            }
-        }
+    Layout *pictures = &self->pictures;
+    char *text = pictures->name.text;
+    if (text) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff)
+            CALL(Mem_Free, users);
+        else
+            *users = count - 1;
     }
-    FIELD(uint32_t, self, 0x94) = 0;
-    FIELD(uint32_t, self, 0x98) = 0;
-    FIELD(uint32_t, self, 0x9c) = 0;
+    String_Reset(&pictures->name);
 
-    FIELD(uint32_t, self, 0x14) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures, 0x7fffffff);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
-    begin = FIELD(uint32_t, self, 0x74);
-    end = FIELD(uint32_t, self, 0x78);
-    for (uint32_t image = begin; image != end; image += 8) {
-        CALL(OwnedPtr_Delete, (uint8_t *)image, 0);
-    }
-    FIELD(uint32_t, self, 0x78) = begin;
-    /* first is still begin, so this loop never runs; it is what the inlined clear left behind */
-    for (uint32_t image = FIELD(uint32_t, self, 0x74); image != begin; image += 8) {
-        CALL(OwnedPtr_Delete, (uint8_t *)image, 0);
-    }
+    uint32_t *images = (uint32_t *)&pictures->list.images;
+    uint32_t first = images[1];
+    uint32_t last = images[2];
+    for (uint32_t image = first; image != last; image += sizeof(OwnedPtr))
+        CALL(OwnedPtr_Delete, image, 0);
+    images[2] = first;
+    /* first is still the same, so this never runs; it is what the inlined clear left behind */
+    for (uint32_t image = images[1]; image != first; image += sizeof(OwnedPtr))
+        CALL(OwnedPtr_Delete, image, 0);
+    CALL(Mem_Free, images[1]);
+    images[1] = 0;
+    images[2] = 0;
+    images[3] = 0;
 
-    CALL(Mem_Free, FIELD(uint32_t, self, 0x74));
-    FIELD(uint32_t, self, 0x74) = 0;
-    FIELD(uint32_t, self, 0x78) = 0;
-    FIELD(uint32_t, self, 0x7c) = 0;
-
-    CALL(AssetList_Destruct, &self->pictures);
+    CALL(AssetList_Destruct, pictures);
     return CALL(ScreenObject_Destruct, self);
 }

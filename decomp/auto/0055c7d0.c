@@ -1,99 +1,91 @@
-#include "../decomp.h"
+#include "../types/scene_stack.h"
 
-/* step the state machine and invoke the per-frame callbacks */
-static uint32_t VtEntry(uint8_t *obj, uint32_t off) {
-    uint32_t vt = FIELD(uint32_t, obj, 0);
-    return FIELD(uint32_t, (uint8_t *)(uint32_t)vt, off);
-}
-
-GAME_FN(0x55c7d0, THISCALL, uint32_t, SceneStack_Update, (uint8_t *self, uint32_t param_2)) {
-    uint32_t local20[5] = {0};
-    uint32_t local10[4] = {0};
+/* Carries out the pending scene command, then runs the current scene until no new command is left. 1 means quit. */
+GAME_FN(0x55c7d0, THISCALL, uint32_t, SceneStack_Update, (SceneStack *self, uint32_t frame)) {
+    SceneEntry pushed = {0};
+    uint32_t cursor[4] = {0};
 
     for (;;) {
-        uint32_t s = FIELD(uint32_t, self, 0x14);
-        FIELD(uint32_t, self, 0x14) = 0;
-        uint32_t e = s - 1;
+        uint32_t command = self->command;
+        self->command = SCENES_STAY;
+        uint32_t index = command - 1;
 
-        if (e <= 4) {
-            switch (e) {
-            case 0: {
-                CALL_THIS(VtEntry(self + 0x1c, 4), self + 0x1c);
-                uint32_t arg = FIELD(uint32_t, self, 0x18);
-                CALL_THIS(VtEntry(self, 0x34), self, arg);
+        if (index <= 4) {
+            switch (index) {
+            case SCENES_GO_TO - 1: {
+                VCALL(&self->current, 4);
+                VCALL(self, SCENESTACK_LOAD, self->argument);
                 break;
             }
-            case 1: {
-                CALL_THIS(VtEntry(self + 0x1c, 4), self + 0x1c);
-                CALL(SceneRef_Construct, local20, 0, 0);
-                uint32_t t = FIELD(uint32_t, self, 0x2c);
-                FIELD(uint32_t, local20, 0x10) = t;
-                CALL(Deque_PushBack, self + 0x30, local20);
-                uint32_t arg = FIELD(uint32_t, self, 0x18);
-                CALL_THIS(VtEntry(self, 0x34), self, arg);
-                FIELD(uint32_t, local20, 0) = ADDR(SceneRef_Vtable);
-                CALL(SharedRef_ReleaseScene, local20);
-                FIELD(uint32_t, local20, 0) = ADDR(BaseRef_Vtable);
+            case SCENES_CALL_UNLOADING - 1: {
+                VCALL(&self->current, 4);
+                CALL(SceneRef_Construct, &pushed, 0, 0);
+                uint32_t id = self->current.id;
+                pushed.id = id;
+                CALL(Deque_PushBack, &self->history, &pushed);
+                VCALL(self, SCENESTACK_LOAD, self->argument);
+                pushed.scene.vtbl = ADDR(SceneRef_Vtable);
+                CALL(SharedRef_ReleaseScene, &pushed.scene);
+                pushed.scene.vtbl = ADDR(BaseRef_Vtable);
                 break;
             }
-            case 2: {
-                CALL(Deque_PushBack, self + 0x30, self + 0x1c);
-                uint32_t arg = FIELD(uint32_t, self, 0x18);
-                CALL_THIS(VtEntry(self, 0x34), self, arg);
+            case SCENES_CALL - 1: {
+                CALL(Deque_PushBack, &self->history, &self->current);
+                VCALL(self, SCENESTACK_LOAD, self->argument);
                 break;
             }
-            case 3: {
-                CALL_THIS(VtEntry(self + 0x1c, 4), self + 0x1c);
-                uint32_t c59 = FIELD(uint32_t, self, 0x5c);
-                uint32_t ebp = FIELD(uint32_t, self, 0x2c);
-                if (c59 != 0) {
-                    local10[0] = FIELD(uint32_t, self, 0x44);
-                    local10[1] = FIELD(uint32_t, self, 0x48);
-                    local10[2] = FIELD(uint32_t, self, 0x4c);
-                    local10[3] = FIELD(uint32_t, self, 0x50);
-                    CALL(Deque_Seek, local10, 0xffffffff);
-                    uint32_t v = local10[2];
-                    CALL(SharedRef_Assign, self + 0x1c, v);
-                    uint32_t t = FIELD(uint32_t, (uint8_t *)(uint32_t)v, 0x10);
-                    FIELD(uint32_t, self, 0x2c) = t;
-                    if (FIELD(uint32_t, self, 0x4c) == FIELD(uint32_t, self, 0x44)) {
-                        CALL(Deque_DropBackBlock, self + 0x30);
+            case SCENES_RETURN - 1: {
+                VCALL(&self->current, 4);
+                uint32_t count = self->history.count;
+                uint32_t left_id = self->current.id;
+                if (count != 0) {
+                    cursor[0] = (uint32_t)self->history.last.block;
+                    cursor[1] = (uint32_t)self->history.last.block_end;
+                    cursor[2] = (uint32_t)self->history.last.at;
+                    cursor[3] = (uint32_t)self->history.last.map;
+                    CALL(Deque_Seek, cursor, 0xffffffff);
+                    uint32_t entry = cursor[2];
+                    CALL(SharedRef_Assign, &self->current, entry);
+                    uint32_t id = ((SceneEntry *)entry)->id;
+                    self->current.id = id;
+                    if (self->history.last.at == self->history.last.block) {
+                        CALL(Deque_DropBackBlock, &self->history);
                     }
-                    if (FIELD(uint32_t, self, 0x5c) != 0) {
-                        uint32_t nv = FIELD(uint32_t, self, 0x4c) - 0x14;
-                        FIELD(uint32_t, self, 0x4c) = nv;
-                        CALL(SceneRef_Delete, nv, 0);
+                    if (self->history.count != 0) {
+                        uint32_t popped = (uint32_t)self->history.last.at - sizeof(SceneEntry);
+                        self->history.last.at = (SceneEntry *)popped;
+                        CALL(SceneRef_Delete, popped, 0);
                     }
-                    uint32_t c = FIELD(uint32_t, self, 0x5c) - 1;
-                    FIELD(uint32_t, self, 0x5c) = c;
-                    if (c == 0) {
-                        CALL(Deque_DropBackBlock, self + 0x30);
+                    uint32_t rest = self->history.count - 1;
+                    self->history.count = rest;
+                    if (rest == 0) {
+                        CALL(Deque_DropBackBlock, &self->history);
                     }
-                    uint32_t o2 = FIELD(uint32_t, self, 0x20);
-                    if (o2 == 0) {
-                        uint32_t a = FIELD(uint32_t, self, 0x2c);
-                        CALL_THIS(VtEntry(self, 0x34), self, a);
-                        uint32_t o2b = FIELD(uint32_t, self, 0x20);
-                        if (o2b != 0) {
-                            CALL_THIS(VtEntry((uint8_t *)(uint32_t)o2b, 0x10), (uint8_t *)(uint32_t)o2b, ebp);
+                    uint32_t scene = (uint32_t)self->current.scene.obj;
+                    if (scene == 0) {
+                        uint32_t id_again = self->current.id;
+                        VCALL(self, SCENESTACK_LOAD, id_again);
+                        uint32_t loaded = (uint32_t)self->current.scene.obj;
+                        if (loaded != 0) {
+                            VCALL(loaded, 0x10, left_id);
                         }
                     } else {
-                        CALL_THIS(VtEntry((uint8_t *)(uint32_t)o2, 0x10), (uint8_t *)(uint32_t)o2, ebp);
+                        VCALL(scene, 0x10, left_id);
                     }
                 }
                 break;
             }
-            case 4:
+            case SCENES_QUIT - 1:
                 return 1;
             }
         }
 
-        uint32_t o2 = FIELD(uint32_t, self, 0x20);
-        if (o2 != 0) {
-            CALL_THIS(VtEntry((uint8_t *)(uint32_t)o2, 0), (uint8_t *)(uint32_t)o2, param_2);
+        uint32_t scene = (uint32_t)self->current.scene.obj;
+        if (scene != 0) {
+            VCALL(scene, 0, frame);
         }
 
-        if (FIELD(uint32_t, self, 0x14) == 0) {
+        if (self->command == SCENES_STAY) {
             return 0;
         }
     }

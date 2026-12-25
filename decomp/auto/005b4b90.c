@@ -1,67 +1,38 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct DuelEvalOut3_5b4b90 {
-    int32_t f0; /* 0x00 */
-    int32_t f1; /* 0x04 */
-    int32_t f2; /* 0x08 */
-} DuelEvalOut3_5b4b90;
-_Static_assert(offsetof(DuelEvalOut3_5b4b90, f0) == 0x00 &&
-               offsetof(DuelEvalOut3_5b4b90, f1) == 0x04 &&
-               offsetof(DuelEvalOut3_5b4b90, f2) == 0x08,
-               "DuelEvalOut3_5b4b90");
+typedef struct MonsterStats {
+    int32_t unknown0;
+    int32_t attack;
+    int32_t defense;
+} MonsterStats;
 
-GAME_FN(0x5b4b90, CDECLCALL, int32_t, Cpu_WantsWindstormOfEtaqua, (uint8_t *obj)) {
-    int32_t coord = (int32_t)(uintptr_t)obj;
-    int32_t outB;
-    DuelEvalOut3_5b4b90 eval;
+static Place *PlaceAt(uint32_t player, uint32_t offset) {
+    return (Place *)(ADDR(Place_Card) + player * sizeof(Player) + offset);
+}
 
-    CALL(Field_GetBestStats, (uint32_t)(obj[2] & 1u),
-               (uint32_t)(uintptr_t)&coord,
-               (uint32_t)(uintptr_t)&outB, 1u);
+/* wants it when a face up monster of the other player is on the higher side of our best attack in its position
+ * and on the lower side of it in the other one */
+GAME_FN(0x5b4b90, CDECLCALL, int32_t, Cpu_WantsWindstormOfEtaqua, (Effect *effect)) {
+    int32_t best_attack = (int32_t)effect;
+    int32_t best_defense;
+    MonsterStats stats;
 
-    uint32_t u = (uint32_t)(obj[2] & 1u);
-    int32_t idx = 0;
-    int32_t off = 0;
+    CALL(Field_GetBestStats, FIELD(uint8_t, effect, 2) & 1, &best_attack, &best_defense, 1);
 
-    do {
-        uint32_t bank = (0xffffffffu - u) & 1u;
-        bank *= 0xd44u;
+    uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+    for (uint32_t place = 0, offset = 0; offset <= 4 * sizeof(Place); place++, offset += sizeof(Place)) {
+        Place *spot = PlaceAt(player ^ 1, offset);
+        if (spot->card.id == 0 || !spot->face_up)
+            continue;
 
-        uint8_t *row = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + bank + (uint32_t)off);
-        if ((FIELD(uint32_t, row, 0) & 0xfffu) != 0u) {
-            bank = (0xffffffffu - u) & 1u;
-            bank *= 0xd44u;
-            row = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + bank + (uint32_t)off);
-
-            if ((FIELD(uint8_t, row, 6) & 2u) != 0u) {
-                uint32_t player = 1u - u;
-                CALL(Monster_CalcStats, player, (uint32_t)idx,
-                           (uint32_t)(uintptr_t)&eval);
-
-                u = (uint32_t)(obj[2] & 1u);
-                bank = (0xffffffffu - u) & 1u;
-                bank *= 0xd44u;
-                row = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + bank + (uint32_t)off);
-
-                if ((FIELD(uint8_t, row, 6) & 1u) != 0u) {
-                    if (eval.f2 > coord) {
-                        if (eval.f1 < coord) {
-                            return 1;
-                        }
-                    }
-                } else {
-                    if (eval.f1 > coord) {
-                        if (eval.f2 < coord) {
-                            return 1;
-                        }
-                    }
-                }
-            }
+        CALL(Monster_CalcStats, 1 - player, place, &stats);
+        player = FIELD(uint8_t, effect, 2) & 1;
+        if (PlaceAt(player ^ 1, offset)->defense) {
+            if (stats.defense > best_attack && stats.attack < best_attack)
+                return 1;
+        } else if (stats.attack > best_attack && stats.defense < best_attack) {
+            return 1;
         }
-
-        off += 0x90;
-        idx++;
-    } while (off <= 0x240);
-
+    }
     return 0;
 }

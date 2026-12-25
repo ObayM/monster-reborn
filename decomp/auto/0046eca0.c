@@ -1,63 +1,48 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/surface.h"
+#include "../types/thin_scroll_bar.h"
 
-/* Emits 1-3 layout-position calls on the object passed as the argument, using this+0x64's slot table */
-GAME_FN(0x46eca0, THISCALL, uint32_t, DetailBar_Draw, (uint8_t *self, uint32_t *arg)) {
-    volatile int32_t slot;
-    uint8_t *panel;
-    int32_t extra = 3;
-    int32_t state;
+/* draws the lit arrow while the pointer is on one, then the thumb */
+GAME_FN(0x46eca0, THISCALL, uint32_t, DetailBar_Draw, (ThinScrollBar *self, uint32_t *target)) {
+    volatile int32_t number;
+    int32_t offset = 3;
 
-    if (FIELD(uint8_t, self, 0x3c) == 0) return 0;
-    panel = self + 0x64;
-    state = FIELD(int32_t, self, 0x28);
+    if (!self->enabled)
+        return 0;
+    Layout *pictures = &self->pictures;
+    int32_t part = self->pointed_part;
 
-    if (state == -1 || state == 1) {
-        uint32_t *pool;
-        slot = (state == -1) ? 2 : 3;
-        pool = FIELD(uint32_t *, self, 0xb4);
-        CALL_THIS(((uint32_t *)*pool)[0], pool, (uint32_t)&slot);
-        CALL_THIS(((uint32_t *)FIELD(uint32_t, panel, 0))[2], panel, (uint32_t)slot, 0xffffffffu);
-        FIELD(uint32_t, FIELD(uint8_t *, panel, 0x28), (int32_t)slot * 4) = 0;
-        {
-            int32_t y;
-            int32_t x;
-            if (state == 1) {
-                y = FIELD(int32_t, self, 0x4c) + FIELD(int32_t, self, 0x44) +
-                    FIELD(int32_t, self, 0x20) + FIELD(int32_t, self, 0x1c);
-            } else {
-                y = FIELD(int32_t, self, 0x20) + FIELD(int32_t, self, 0x1c);
-            }
-            x = FIELD(int32_t, self, 0x18) + FIELD(int32_t, self, 0x14);
-            CALL_THIS(((uint32_t *)*arg)[2], arg,
-                      FIELD(uint32_t, FIELD(uint8_t *, panel, 0x60), (int32_t)slot * 8 + 4),
-                      (uint32_t)x, (uint32_t)y, 0, 0, 0);
-        }
-    }
+    if (part == -1 || part == 1) {
+        number = part == -1 ? 2 : 3;
+        VCALL(self->pictures.list.ref.obj, 0, &number);
+        VCALL(pictures, ASSETLIST_USE, number, 0xffffffff);
+        FIELD(int32_t *, pictures, 0x28)[number] = 0;
 
-    if (FIELD(int32_t, self, 0x2c) == 3) {
-        extra = FIELD(int32_t, self, 0x30);
-    } else {
-        int32_t width = FIELD(int32_t, self, 0x4c) - FIELD(int32_t, self, 0x48);
-        int32_t height = FIELD(int32_t, self, 0x54) - FIELD(int32_t, self, 0x58);
-        int32_t depth = FIELD(int32_t, self, 0x5c) - FIELD(int32_t, self, 0x58);
-        int32_t half = (depth - (depth >> 31)) >> 1;
-        extra = (int32_t)((int64_t)(int32_t)(half + width * height) / depth);
-    }
-
-    {
-        uint32_t *pool = FIELD(uint32_t *, self, 0xb4);
         int32_t y;
-        int32_t x;
-        slot = 0;
-        CALL_THIS(((uint32_t *)*pool)[0], pool, (uint32_t)&slot);
-        CALL_THIS(((uint32_t *)FIELD(uint32_t, panel, 0))[2], panel, (uint32_t)slot, 0xffffffffu);
-        FIELD(uint32_t, FIELD(uint8_t *, panel, 0x28), (int32_t)slot * 4) = 0;
-        y = FIELD(int32_t, self, 0x44) + FIELD(int32_t, self, 0x20) +
-            FIELD(int32_t, self, 0x1c) + extra;
-        x = FIELD(int32_t, self, 0x18) + FIELD(int32_t, self, 0x14);
-        CALL_THIS(((uint32_t *)*arg)[2], arg,
-                  FIELD(uint32_t, FIELD(uint8_t *, panel, 0x60), (int32_t)slot * 8 + 4),
-                  (uint32_t)x, (uint32_t)y, 0, 0, 0);
+        if (part == 1)
+            y = self->track_height + self->arrow_height + self->control.y + self->control.origin_y;
+        else
+            y = self->control.y + self->control.origin_y;
+        int32_t x = self->control.x + self->control.origin_x;
+        VCALL(target, SURFACE_COPY_KEYED, ((OwnedPtr *)pictures->list.images.first)[number].ptr, x, y, 0, 0, 0);
     }
+
+    /* unknown_2c == 3 keeps the thumb at unknown_30, otherwise it follows the value */
+    if (self->unknown_2c == 3) {
+        offset = self->unknown_30;
+    } else {
+        int32_t room = self->track_height - self->thumb_height;
+        int32_t passed = self->value - self->min;
+        int32_t range = self->max - self->min;
+        offset = (int32_t)((int64_t)(range / 2 + room * passed) / range);
+    }
+
+    number = 0;
+    VCALL(self->pictures.list.ref.obj, 0, &number);
+    VCALL(pictures, ASSETLIST_USE, number, 0xffffffff);
+    FIELD(int32_t *, pictures, 0x28)[number] = 0;
+    int32_t y = self->arrow_height + self->control.y + self->control.origin_y + offset;
+    int32_t x = self->control.x + self->control.origin_x;
+    VCALL(target, SURFACE_COPY_KEYED, ((OwnedPtr *)pictures->list.images.first)[number].ptr, x, y, 0, 0, 0);
     return 0;
 }

@@ -1,28 +1,7 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* reads one CRLF-terminated line from the parser buffer into the output string */
-typedef struct ReadLineCtx_543820 {
-    uint8_t pad[8];   /* 0x00 */
-    uint32_t base;    /* 0x08 */
-    uint32_t limit;   /* 0x0c */
-    uint32_t ptr;     /* 0x10 */
-} ReadLineCtx_543820;
-_Static_assert(offsetof(ReadLineCtx_543820, base) == 0x08, "base");
-_Static_assert(offsetof(ReadLineCtx_543820, limit) == 0x0c, "limit");
-_Static_assert(offsetof(ReadLineCtx_543820, ptr) == 0x10, "ptr");
-
-typedef struct ReadLineOut_543820 {
-    uint32_t field0;  /* 0x00 */
-    uint32_t ptr;     /* 0x04 */
-    uint32_t len;     /* 0x08 */
-    uint32_t cap;     /* 0x0c */
-} ReadLineOut_543820;
-_Static_assert(offsetof(ReadLineOut_543820, ptr) == 0x04, "ptr");
-_Static_assert(offsetof(ReadLineOut_543820, len) == 0x08, "len");
-_Static_assert(offsetof(ReadLineOut_543820, cap) == 0x0c, "cap");
-
-static void ReadLine_CopyForward_543820(uint32_t dst_addr, uint32_t src_addr, uint32_t n)
-{
+/* the copy the compiler wrote out: whole words first, then the rest */
+static void CopyBytes(uint32_t dst_addr, uint32_t src_addr, uint32_t n) {
     uint8_t *d = (uint8_t *)(uintptr_t)dst_addr;
     const uint8_t *s = (const uint8_t *)(uintptr_t)src_addr;
     uint32_t dw = n >> 2;
@@ -46,84 +25,74 @@ static void ReadLine_CopyForward_543820(uint32_t dst_addr, uint32_t src_addr, ui
     }
 }
 
-GAME_FN(0x543820, THISCALL, uint32_t, GameFile_ReadLineString, (ReadLineCtx_543820 *self, ReadLineOut_543820 *out))
-{
-    uint32_t p = self->ptr;
-    if (p == 0) {
+/* Reads the next CRLF line of the file into out. 3: nothing loaded, 1: at the end. */
+GAME_FN(0x543820, THISCALL, uint32_t, GameFile_ReadLineString, (GameFile *self, String *out)) {
+    uint32_t at = (uint32_t)self->data;
+    if (at == 0)
         return 3;
-    }
-    uint32_t end = self->limit + self->base;
-    if (p >= end) {
+    uint32_t end = self->size + (uint32_t)self->memory;
+    if (at >= end)
         return 1;
-    }
 
     uint32_t count = 0;
     for (;;) {
-        uint8_t *q = (uint8_t *)(uintptr_t)self->ptr;
-        if (q[0] == 0x0d && q[1] == 0x0a) {
+        uint8_t *next = self->data;
+        if (next[0] == '\r' && next[1] == '\n') {
             break;
         }
-        if (self->ptr >= end) {
+        if ((uint32_t)self->data >= end)
             break;
-        }
-        self->ptr = self->ptr + 1;
+        self->data = self->data + 1;
         count++;
     }
 
-    uint32_t alloc = CALL(Mem_Alloc, count + 1);
-    uint32_t src = self->ptr - count;
-    ReadLine_CopyForward_543820(alloc, src, count);
-    *(uint8_t *)(uintptr_t)(alloc + count) = 0;
+    uint32_t line = CALL(Mem_Alloc, count + 1);
+    uint32_t src = (uint32_t)self->data - count;
+    CopyBytes(line, src, count);
+    *(uint8_t *)(line + count) = 0;
 
-    uint32_t len = 0;
-    {
-        uint8_t *a = (uint8_t *)(uintptr_t)alloc;
-        while (a[len] != 0) {
-            len++;
-        }
-    }
+    uint32_t length = 0;
+    while (((uint8_t *)line)[length] != 0)
+        length++;
 
-    if (len > 0xfffffffd) {
+    if (length > 0xfffffffd)
         CALL(String_ThrowLengthError);
-    }
 
-    uint32_t outptr = out->ptr;
-    if (outptr != 0) {
-        uint8_t c = *(uint8_t *)(uintptr_t)(outptr - 1);
-        if (c != 0 && c != 0xff) {
-            if (len == 0) {
-                *(uint8_t *)(uintptr_t)(outptr - 1) = (uint8_t)(c - 1);
-                out->ptr = 0;
-                out->len = 0;
-                out->cap = 0;
+    uint32_t text = (uint32_t)out->text;
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users != 0 && users != 0xff) {
+            if (length == 0) {
+                *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
+                String_Reset(out);
                 goto cleanup;
             }
             goto do_resize;
         }
     }
 
-    if (len == 0) {
+    if (length == 0) {
         CALL(String_Tidy, out, 1);
         goto cleanup;
     }
-    if (out->cap > 0x1f || out->cap < len) {
+    if (out->room > 0x1f || out->room < length) {
         CALL(String_Tidy, out, 1);
         goto do_resize;
     }
     goto do_copy;
 
 do_resize:
-    CALL(String_Grow, out, len);
+    CALL(String_Grow, out, length);
 do_copy:
     {
-        uint32_t dst = out->ptr;
-        ReadLine_CopyForward_543820(dst, alloc, len);
-        out->len = len;
-        *(uint8_t *)(uintptr_t)(dst + len) = 0;
+        uint32_t dst = (uint32_t)out->text;
+        CopyBytes(dst, line, length);
+        out->length = length;
+        *(uint8_t *)(dst + length) = 0;
     }
 
 cleanup:
-    CALL(Mem_Free, alloc);
-    self->ptr = self->ptr + 2;
+    CALL(Mem_Free, line);
+    self->data = self->data + 2;
     return 0;
 }

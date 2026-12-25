@@ -1,9 +1,33 @@
-#include "../types/std.h"
+#include "../types/surface.h"
+
+/* the frame from its scratch slots up to the arguments */
+typedef struct SmearFrame {
+    uint32_t unused_00;
+    uint32_t dst_width;
+    uint32_t dst_height;
+    uint32_t at_x;
+    uint32_t height;
+    int32_t left;           /* left to bottom are the RECT drawn */
+    uint32_t top;
+    int32_t right;
+    uint32_t bottom;
+    uint32_t unused_24;
+    uint32_t src;           /* the measuring call writes the width here */
+    uint32_t dst;
+    uint32_t x;
+    uint32_t y;
+    uint32_t src_height;
+    uint8_t from_right;
+    uint8_t unused_3d[3];
+    uint32_t mode;
+    uint32_t extra;
+    uint32_t last;
+} SmearFrame;
 
 /* advances the smear-columns wipe by one step, drawing through the two objects' virtual methods */
-GAME_FN(0x557fe0, CDECLCALL, uint32_t, Wipe_SmearColumnsRun, (uint32_t srcObj, uint32_t dstObj, uint32_t xPos,
-                                                   uint32_t yPos, int32_t step, uint32_t flags,
-                                                   uint32_t mode, uint32_t mode2Arg, uint32_t color))
+GAME_FN(0x557fe0, CDECLCALL, uint32_t, Wipe_SmearColumnsRun, (uint32_t src_obj, uint32_t dst_obj, uint32_t x_pos,
+                                                   uint32_t y_pos, int32_t step, uint32_t flags,
+                                                   uint32_t mode, uint32_t mode_arg, uint32_t color))
 {
     if (step <= 0) {
         return 0;
@@ -13,125 +37,125 @@ GAME_FN(0x557fe0, CDECLCALL, uint32_t, Wipe_SmearColumnsRun, (uint32_t srcObj, u
     if (step >= 0x100 && mode <= 3) {
         switch (mode) {
         case 0:
-            return VCALL(dstObj, 0x0c, srcObj, xPos, yPos, 0u, 0u, color);
+            return VCALL(dst_obj, SURFACE_DRAW, src_obj, x_pos, y_pos, 0, 0, color);
         case 1:
-            return VCALL(dstObj, 0x08, srcObj, xPos, yPos, 0u, 0u, color);
+            return VCALL(dst_obj, SURFACE_COPY_KEYED, src_obj, x_pos, y_pos, 0, 0, color);
         case 2:
-            return VCALL(dstObj, 0x20, srcObj, xPos, yPos, mode2Arg, 0u, 0u, color);
+            return VCALL(dst_obj, 0x20, src_obj, x_pos, y_pos, mode_arg, 0, 0, color);
         case 3:
-            return VCALL(dstObj, 0x4c, srcObj, xPos, yPos, 0u, 0u, color);
+            return VCALL(dst_obj, 0x4c, src_obj, x_pos, y_pos, 0, 0, color);
         }
     }
 
-    uint8_t *frame = (uint8_t *)guest_frame();
+    volatile SmearFrame *frame = (volatile SmearFrame *)guest_frame();
 
     /* the two query calls write their results back into the frame slots they are passed */
-    uint32_t src = *(volatile uint32_t *)(frame + 0x28);
-    VCALL(src, 0x38, frame + 0x28, frame + 0x38);
+    uint32_t src = frame->src;
+    VCALL(src, SURFACE_GET_SIZE, (uint32_t)&frame->src, (uint32_t)&frame->src_height);
 
-    uint32_t dst = *(volatile uint32_t *)(frame + 0x2c);
-    VCALL(dst, 0x38, frame + 0x04, frame + 0x08);
+    uint32_t dst = frame->dst;
+    VCALL(dst, SURFACE_GET_SIZE, (uint32_t)&frame->dst_width, (uint32_t)&frame->dst_height);
 
-    uint32_t srcHeight = *(volatile uint32_t *)(frame + 0x38);
-    uint32_t srcWidth = *(volatile uint32_t *)(frame + 0x28);
+    uint32_t height = frame->src_height;
+    uint32_t width = frame->src;
 
-    *(volatile uint32_t *)(frame + 0x10) = srcHeight;
-    *(volatile uint32_t *)(frame + 0x20) = srcHeight;
-    *(volatile uint32_t *)(frame + 0x18) = 0;
+    frame->height = height;
+    frame->bottom = height;
+    frame->top = 0;
 
-    int32_t columns = (int32_t)((uint32_t)srcWidth * (uint32_t)step) / 256;
+    int32_t columns = (int32_t)((uint32_t)width * (uint32_t)step) / 256;
 
-    uint32_t srcLeft;
-    if (*(volatile uint8_t *)(frame + 0x3c) != 0) {
-        *(volatile uint32_t *)(frame + 0x1c) = srcWidth;
-        srcLeft = srcWidth - (uint32_t)columns;
-        *(volatile uint32_t *)(frame + 0x14) = srcLeft;
+    uint32_t left;
+    if (frame->from_right != 0) {
+        frame->right = width;
+        left = width - (uint32_t)columns;
+        frame->left = left;
     } else {
-        *(volatile uint32_t *)(frame + 0x1c) = (uint32_t)columns;
-        srcLeft = 0;
-        *(volatile uint32_t *)(frame + 0x14) = 0;
+        frame->right = (uint32_t)columns;
+        left = 0;
+        frame->left = 0;
     }
 
-    uint32_t srcRight = *(volatile uint32_t *)(frame + 0x1c);
-    uint32_t colorArg = *(volatile uint32_t *)(frame + 0x48);
-    uint32_t baseX = *(volatile uint32_t *)(frame + 0x30);
+    uint32_t right_edge = frame->right;
+    uint32_t draw_flags = frame->last;
+    uint32_t base_x = frame->x;
 
     /* draw the columns this step reveals */
-    if (srcLeft != srcRight) {
-        uint32_t drawMode = *(volatile uint32_t *)(frame + 0x40);
-        if (drawMode <= 3) {
-            uint32_t yPosNow = *(volatile uint32_t *)(frame + 0x34);
-            uint32_t drawX = srcLeft + baseX;
-            switch (drawMode) {
+    if (left != right_edge) {
+        uint32_t draw_mode = frame->mode;
+        if (draw_mode <= 3) {
+            uint32_t to_y = frame->y;
+            uint32_t draw_x = left + base_x;
+            switch (draw_mode) {
             case 0:
-                VCALL(dst, 0x0c, src, drawX, yPosNow, frame + 0x14, 0u, colorArg);
+                VCALL(dst, SURFACE_DRAW, src, draw_x, to_y, (uint32_t)&frame->left, 0, draw_flags);
                 break;
             case 1:
-                VCALL(dst, 0x08, src, drawX, yPosNow, frame + 0x14, 0u, colorArg);
+                VCALL(dst, SURFACE_COPY_KEYED, src, draw_x, to_y, (uint32_t)&frame->left, 0, draw_flags);
                 break;
             case 2: {
-                uint32_t extra = *(volatile uint32_t *)(frame + 0x44);
-                VCALL(dst, 0x20, src, drawX, yPosNow, extra, frame + 0x14, 0u, colorArg);
+                uint32_t extra = frame->extra;
+                VCALL(dst, 0x20, src, draw_x, to_y, extra, (uint32_t)&frame->left, 0, draw_flags);
                 break;
             }
             case 3:
-                VCALL(dst, 0x4c, src, drawX, yPosNow, frame + 0x14, 0u, colorArg);
+                VCALL(dst, 0x4c, src, draw_x, to_y, (uint32_t)&frame->left, 0, draw_flags);
                 break;
             }
         }
     }
 
     /* then draw the smear column ahead of it */
-    uint32_t oldLeft = *(volatile uint32_t *)(frame + 0x14);
-    uint32_t drawX;
-    uint32_t dstX;
-    uint32_t newLeft;
-    if (*(volatile uint8_t *)(frame + 0x3c) != 0) {
-        drawX = 0;
-        *(volatile uint32_t *)(frame + 0x1c) = oldLeft;
-        dstX = oldLeft + baseX;
-        newLeft = oldLeft - 1;
-        *(volatile uint32_t *)(frame + 0x14) = newLeft;
+    uint32_t old_left = frame->left;
+    uint32_t draw_x;
+    uint32_t at_x;
+    uint32_t new_left;
+    if (frame->from_right != 0) {
+        draw_x = 0;
+        frame->right = old_left;
+        at_x = old_left + base_x;
+        new_left = old_left - 1;
+        frame->left = new_left;
     } else {
-        uint32_t right = *(volatile uint32_t *)(frame + 0x1c);
-        drawX = right + baseX;
-        *(volatile uint32_t *)(frame + 0x1c) = right + 1;
-        uint32_t dstLength = *(volatile uint32_t *)(frame + 0x04);
-        uint32_t value = dstLength - right;
-        *(volatile uint32_t *)(frame + 0x14) = right;
-        value -= baseX;
-        dstX = value;
-        newLeft = right;
+        uint32_t right = frame->right;
+        draw_x = right + base_x;
+        frame->right = right + 1;
+        uint32_t dst_length = frame->dst_width;
+        uint32_t value = dst_length - right;
+        frame->left = right;
+        value -= base_x;
+        at_x = value;
+        new_left = right;
     }
 
-    *(volatile uint32_t *)(frame + 0x0c) = dstX;
-    if ((int32_t)newLeft < 0) {
-        *(volatile uint32_t *)(frame + 0x14) = 0;
+    frame->at_x = at_x;
+    if ((int32_t)new_left < 0) {
+        frame->left = 0;
     }
 
-    uint32_t widthNow = *(volatile uint32_t *)(frame + 0x28);
-    uint32_t rightNow = *(volatile uint32_t *)(frame + 0x1c);
-    if ((int32_t)rightNow > (int32_t)widthNow) {
-        *(volatile uint32_t *)(frame + 0x1c) = widthNow;
+    uint32_t width_now = frame->src;
+    uint32_t right_now = frame->right;
+    if ((int32_t)right_now > (int32_t)width_now) {
+        frame->right = width_now;
     }
 
-    uint32_t finalMode = *(volatile uint32_t *)(frame + 0x40);
-    if (finalMode <= 3) {
-        uint32_t yPosNow = *(volatile uint32_t *)(frame + 0x34);
-        switch (finalMode) {
+    uint32_t last_mode = frame->mode;
+    if (last_mode <= 3) {
+        uint32_t to_y = frame->y;
+        switch (last_mode) {
         case 0:
-            VCALL(dst, 0x0c, src, drawX, yPosNow, frame + 0x14, frame + 0x0c, colorArg);
+            VCALL(dst, SURFACE_DRAW, src, draw_x, to_y, (uint32_t)&frame->left, (uint32_t)&frame->at_x, draw_flags);
             break;
         case 1:
-            VCALL(dst, 0x08, src, drawX, yPosNow, frame + 0x14, frame + 0x0c, colorArg);
+            VCALL(dst, SURFACE_COPY_KEYED, src, draw_x, to_y, (uint32_t)&frame->left, (uint32_t)&frame->at_x, draw_flags);
             break;
         case 2: {
-            uint32_t extra = *(volatile uint32_t *)(frame + 0x44);
-            VCALL(dst, 0x20, src, drawX, yPosNow, extra, frame + 0x14, frame + 0x0c, colorArg);
+            uint32_t extra = frame->extra;
+            VCALL(dst, 0x20, src, draw_x, to_y, extra, (uint32_t)&frame->left, (uint32_t)&frame->at_x, draw_flags);
             break;
         }
         case 3:
-            VCALL(dst, 0x4c, src, drawX, yPosNow, frame + 0x14, frame + 0x0c, colorArg);
+            VCALL(dst, 0x4c, src, draw_x, to_y, (uint32_t)&frame->left, (uint32_t)&frame->at_x, draw_flags);
             break;
         }
     }

@@ -1,175 +1,156 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-static void AdvanceState_5a3af0(void)
+/* moves the low byte of Duel_PhaseStep, the substep, one forward */
+static void next_end_substep(void)
 {
-    uint32_t s = (uint32_t)GAME_VAR(uint8_t, ADDR(Duel_PhaseStep));
-    uint16_t t = (uint16_t)((((s + 1u) & 0xffu) ^ s) & 0xffu);
-    Duel_PhaseStep ^= t;
+    uint32_t substep = DUEL.battle_substep;
+    Duel_PhaseStep ^= (uint16_t)(((substep + 1) ^ substep) & 0xff);
 }
 
-/* closes the battle phase */
-GAME_FN(0x5a3af0, CDECLCALL, uint32_t, BattleStep_End, (uint32_t arg))
+/* closes the battle phase, one state at a time */
+GAME_FN(0x5a3af0, CDECLCALL, uint32_t, BattleStep_End, (uint32_t player))
 {
-    uint32_t state = (uint32_t)GAME_VAR(uint8_t, ADDR(Duel_PhaseStep));
-
-    switch (state) {
-    case 0: {
-        uint32_t side = (uint32_t)Duel_Phase & 1u;
-        CALL(Trigger_Post, side, 0x16u, 0u);
-        AdvanceState_5a3af0();
+    switch (DUEL.battle_substep) {
+    case 0:
+        CALL(Trigger_Post, DUEL.phase.player, TRIGGER_BATTLE_ENDS, 0);
+        next_end_substep();
         return 0;
-    }
 
-    case 1: {
-        for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)Duel_Phase & 1u) ^ (uint32_t)outer;
-
-            for (int j = 0; j < 5; ++j) {
-                uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
-                uint32_t cardid = (uint32_t)GAME_VAR(uint16_t, ADDR(Place_Card) + off) & 0xfffu;
-
-                if (CALL(Place_HasActive, side, (uint32_t)j, 0x540u) != 0) {
-                    uint16_t flags = GAME_VAR(uint16_t, ADDR(Place_Flags) + off);
-                    if ((flags & 0x200u) == 0 && (flags & 1u) == 0) {
-                        uint32_t packed = (((uint32_t)j & 0xffu) << 8) | (side & 0xffu);
-                        CALL(Event_ShowEffect, side, cardid, (uint32_t)j);
-                        CALL(Monster_SwitchPositionBy, side, (uint32_t)j, 0u, 0u, 0u);
-                        CALL(Place_PostMarkDrop, side, (uint32_t)j, 0x540u, 1u);
-                        CALL(Event_AddLink, side, cardid, packed, 0x2cu);
-                    }
-                }
-            }
-        }
-        AdvanceState_5a3af0();
-        return 0;
-    }
-
-    case 2: {
-        for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)Duel_Phase & 1u) ^ (uint32_t)outer;
-
-            for (int j = 0; j < 5; ++j) {
-                if (CALL(Place_HasMark, side, (uint32_t)j, 0x49eu) != 0) {
-                    uint32_t v7 = CALL(Card_FromKind, 0x49eu);
-                    CALL(Event_ShowCard, side, v7);
-                    uint32_t v4 = CALL(Card_FromKind, 0x49eu);
-                    CALL(Place_Destroy, side, (uint32_t)j, 1u, v4 & 0xffffu);
-                }
-            }
-        }
-        AdvanceState_5a3af0();
-        return 0;
-    }
-
-    case 3: {
-        for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = (uint32_t)outer & 1u;
-
-            for (int j = 0; j < 5; ++j) {
-                uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
-                uint32_t cardid = (uint32_t)GAME_VAR(uint16_t, ADDR(Place_Card) + off) & 0xfffu;
-
-                if ((CALL(Card_Kind, cardid) & 0xffffu) == 0x52fu) {
-                    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + off) & 2u) != 0) {
-                        int32_t slot = (int32_t)CALL(Place_FindMark, (uint32_t)outer, (uint32_t)j, 0x52fu);
-
-                        if (slot >= 0) {
-                            uint32_t idx = side * 0x6a2u + (uint32_t)j * 0x48u + (uint32_t)slot;
-                            uint16_t w = GAME_VAR(uint16_t, ADDR(Place_LinkKind) + idx * 2u);
-                            uint32_t var6 = ((uint32_t)w >> 4) & 0xfu;
-                            uint32_t var2 = ((uint32_t)w >> 8) & 0xffu;
-
-                            int32_t a = (int32_t)CALL(Field_FindFreeSpellZone, var6);
-                            uint32_t b = CALL(Card_FindLocation, var2);
-
-                            if (a >= 0 && ((b >> 8) & 0xffu) == 0x0eu) {
-                                uint32_t packed2 = (((uint32_t)a & 0xffu) << 8) | var6;
-                                uint32_t packed3 = (((uint32_t)j & 0xffu) << 8) | ((uint32_t)outer & 0xffu);
-
-                                CALL(Event_ShowEffect, (uint32_t)outer, cardid, (uint32_t)j);
-                                CALL(Event_PutOnField, b & 0xffu, 0x0eu, var2, var6, (uint32_t)a, 1u, 0u);
-                                CALL(Place_LinkCard, var6, packed2, packed3, 4u);
-                                CALL(Place_PostMarkDrop, (uint32_t)outer, (uint32_t)j, 0x52fu, 0u);
-                                return 0;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        AdvanceState_5a3af0();
-        return 0;
-    }
-
-    case 4: {
+    case 1:
+        /* Goblin Elite Attack Force goes into defense position */
         for (int i = 0; i < 2; ++i) {
-            if (CALL(Player_HasMark, (uint32_t)i, 0x53cu) != 0) {
-                uint32_t id = CALL(Card_FromKind, 0x53cu);
-                uint32_t packed = (id & 0xffffu) | ((uint32_t)i << 31) | 0x005f0000u;
-                uint32_t r = CALL(Effect_Queue, packed, 0u, 0u);
+            uint32_t side = DUEL.phase.player ^ i;
 
-                if (r != 0)
+            for (int place = 0; place < 5; ++place) {
+                Place *spot = &PLAYERS[side & 1].places[place];
+                uint32_t card = spot->card.id;
+
+                if (CALL(Place_HasActive, side, place, KIND_GOBLIN_ELITE_ATTACK_FORCE) != 0) {
+                    if (!spot->ready && !spot->defense) {
+                        CALL(Event_ShowEffect, side, card, place);
+                        CALL(Monster_SwitchPositionBy, side, place, 0, 0, 0);
+                        CALL(Place_PostMarkDrop, side, place, KIND_GOBLIN_ELITE_ATTACK_FORCE, 1);
+                        CALL(Event_AddLink, side, card, TABLE_SPOT(side & 0xff, place & 0xff), 0x2c);
+                    }
+                }
+            }
+        }
+        next_end_substep();
+        return 0;
+
+    case 2:
+        /* monsters marked by Sword of Dragon's Soul are destroyed */
+        for (int i = 0; i < 2; ++i) {
+            uint32_t side = DUEL.phase.player ^ i;
+
+            for (int place = 0; place < 5; ++place) {
+                if (CALL(Place_HasMark, side, place, KIND_SWORD_OF_DRAGONS_SOUL) != 0) {
+                    uint32_t shown = CALL(Card_FromKind, KIND_SWORD_OF_DRAGONS_SOUL);
+                    CALL(Event_ShowCard, side, shown);
+                    uint32_t destroyer = CALL(Card_FromKind, KIND_SWORD_OF_DRAGONS_SOUL);
+                    CALL(Place_Destroy, side, place, 1, destroyer & 0xffff);
+                }
+            }
+        }
+        next_end_substep();
+        return 0;
+
+    case 3:
+        /* a marked Maiden of Macabre puts the card of its mark back on the field, one at a time */
+        for (int i = 0; i < 2; ++i) {
+            uint32_t side = i & 1;
+
+            for (int place = 0; place < 5; ++place) {
+                Place *spot = &PLAYERS[side].places[place];
+                uint32_t card = spot->card.id;
+
+                if ((CALL(Card_Kind, card) & 0xffff) != KIND_MAIDEN_OF_MACABRE || !spot->face_up)
+                    continue;
+
+                int32_t link = CALL(Place_FindMark, i, place, KIND_MAIDEN_OF_MACABRE);
+                if (link < 0)
+                    continue;
+
+                uint16_t mark = *(uint16_t *)&PLAYERS[side].places[place].links[link];
+                uint32_t owner = (mark >> 4) & 0xf;
+                uint32_t serial = mark >> 8;
+
+                int32_t zone = CALL(Field_FindFreeSpellZone, owner);
+                uint32_t location = CALL(Card_FindLocation, serial);
+
+                if (zone >= 0 && ((location >> 8) & 0xff) == PLACE_GRAVE) {
+                    uint32_t to = TABLE_SPOT(owner, zone & 0xff);
+                    uint32_t from = TABLE_SPOT(i & 0xff, place & 0xff);
+
+                    CALL(Event_ShowEffect, i, card, place);
+                    CALL(Event_PutOnField, location & 0xff, PLACE_GRAVE, serial, owner, zone, 1, 0);
+                    CALL(Place_LinkCard, owner, to, from, LINK_EQUIP_MARK);
+                    CALL(Place_PostMarkDrop, i, place, KIND_MAIDEN_OF_MACABRE, 0);
+                    return 0;
+                }
+            }
+        }
+        next_end_substep();
+        return 0;
+
+    case 4:
+        for (int i = 0; i < 2; ++i) {
+            if (CALL(Player_HasMark, i, KIND_BRAIN_CRUSHER) != 0) {
+                uint32_t card = CALL(Card_FromKind, KIND_BRAIN_CRUSHER);
+                uint32_t desc = (card & 0xffff) | ((uint32_t)i << 31) | 0x005f0000;
+
+                if (CALL(Effect_Queue, desc, 0, 0) != 0)
                     return 0;
 
-                CALL(Player_DropMark, (uint32_t)i, 0x53cu, 0u);
+                CALL(Player_DropMark, i, KIND_BRAIN_CRUSHER, 0);
                 return 0;
             }
         }
-        AdvanceState_5a3af0();
+        next_end_substep();
         return 0;
-    }
 
-    case 5: {
-        for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)Duel_Phase & 1u) ^ (uint32_t)outer;
+    case 5:
+        for (int i = 0; i < 2; ++i) {
+            uint32_t side = DUEL.phase.player ^ i;
 
-            for (int j = 0; j < 5; ++j) {
-                uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
-                if ((GAME_VAR(uint32_t, ADDR(Place_Card) + off) & 0xfffu) != 0) {
-                    CALL(Place_PostMarkDrop, side, (uint32_t)j, 0x3deu, 1u);
-                }
+            for (int place = 0; place < 5; ++place) {
+                if (PLAYERS[side & 1].places[place].card.id != 0)
+                    CALL(Place_PostMarkDrop, side, place, KIND_MAGIC_ARM_SHIELD, 1);
             }
         }
-        AdvanceState_5a3af0();
+        next_end_substep();
         return 0;
-    }
 
     case 6: {
+        /* the monsters marked by Magical Hats are destroyed together */
         uint32_t mask = 0;
 
-        for (int outer = 0; outer < 2; ++outer) {
-            uint32_t side = ((uint32_t)Duel_Phase & 1u) ^ (uint32_t)outer;
+        for (int i = 0; i < 2; ++i) {
+            uint32_t side = DUEL.phase.player ^ i;
 
-            for (int j = 0; j < 5; ++j) {
-                uint32_t off = (side & 1u) * 0xd44u + (uint32_t)j * 0x90u;
-
-                if ((GAME_VAR(uint32_t, ADDR(Place_Card) + off) & 0xfffu) != 0 &&
-                    CALL(Place_HasMark, side, (uint32_t)j, 0x3b1u) != 0) {
-                    uint32_t shift = ((side << 4) + (uint32_t)j) & 31u;
-                    mask |= 1u << shift;
-                }
+            for (int place = 0; place < 5; ++place) {
+                if (PLAYERS[side & 1].places[place].card.id != 0 &&
+                    CALL(Place_HasMark, side, place, KIND_MAGICAL_HATS) != 0)
+                    mask |= 1u << (((side << 4) + place) & 31);
             }
         }
 
-        CALL(Field_Destroy, 1u - arg, 0u, mask);
-        AdvanceState_5a3af0();
+        CALL(Field_Destroy, 1 - player, 0, mask);
+        next_end_substep();
         return 0;
     }
 
-    default: {
-        uint32_t a = arg;
-        CALL(Player_DropMark, a, 0x602u, 1u);
+    default:
+        CALL(Player_DropMark, player, KIND_THE_DARK_DOOR, 1);
 
-        if (CALL(Player_HasMark, a, 0x246u) != 0) {
-            CALL(Player_DropMark, a, 0x246u, 1u);
-            GAME_VAR(uint16_t, ADDR(Duel_Phase)) =
-                (uint16_t)(GAME_VAR(uint16_t, ADDR(Duel_Phase)) & 0x00ffu);
-            Duel_PhaseStep =
-                (uint16_t)(Duel_PhaseStep & 0xff00u);
+        /* Weather Report gives a second battle phase */
+        if (CALL(Player_HasMark, player, KIND_WEATHER_REPORT) != 0) {
+            CALL(Player_DropMark, player, KIND_WEATHER_REPORT, 1);
+            DUEL.phase.word &= 0x00ff;
+            Duel_PhaseStep &= 0xff00;
             return 0;
         }
 
         return 1;
-    }
     }
 }

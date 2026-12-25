@@ -1,22 +1,19 @@
-#include "../cards.h"
+#include "../types/duel.h"
+
+#define MENU_STATE_BYTE GAME_VAR(uint8_t, ADDR(Menu_State))
 
 /* Ultimate Offering: while its card still lies where it was played, let the player mark a monster
  * in their hand and, once one is marked, ask for the tributes it needs */
 GAME_FN(0x588b70, CDECLCALL, uint16_t, Run_UltimateOffering, (Effect *effect, uint32_t unused)) {
-    uint16_t from;
-    uint32_t place_offset;
-    uint32_t table_card;
-
     if (effect->negated)
         return 0;
 
-    from = effect->from;
-    place_offset = ((((uint32_t)from >> 1) & 0x1f) * 0x90) + (((uint32_t)from & 1) * 0xd44);
-    table_card = GAME_VAR(uint32_t, ADDR(Place_Card) + place_offset) & 0xfff;
-    if ((uint16_t)table_card != effect->id)
+    uint16_t from = effect->from;
+    uint32_t offset = ((from >> 1) & 0x1f) * sizeof(Place) + (from & 1) * sizeof(Player);
+    if ((uint16_t)(GAME_VAR(uint32_t, ADDR(Place_Card) + offset) & 0xfff) != effect->id)
         return 0;
 
-    if (Duel_Flags & 1)
+    if (Duel_Flags & 1)     /* a fight is being worked out */
         return 0;
 
     if (effect->targets[0] == 0)
@@ -38,51 +35,46 @@ GAME_FN(0x588b70, CDECLCALL, uint16_t, Run_UltimateOffering, (Effect *effect, ui
         return 0;
     }
 
-    if (GAME_VAR(uint8_t, ADDR(Menu_State)) & 2)
-        goto summoning;
-
-    if (CALL(Cursor_IsOnCard) == 0) {
-        uint32_t pressed = Input_Pressed;
-        Menu_State &= 0xfffe;
-        if (pressed & 0x102) {
-            CALL(Pointer_HideAction);
-            return 0x80;
-        }
-    } else {
-        if (CALL(Cursor_HasMoved) != 0 || (GAME_VAR(uint8_t, ADDR(Menu_State)) & 1) == 0) {
-            CALL(Pointer_HideAction);
-            Menu_Cursor &= 0xff00;
-            if (Cursor_Player == (uint32_t)(FIELD(uint8_t, effect, 2) & 1) &&
-                Cursor_Place == PLACE_HAND) {
-                uint32_t cursor_card = CALL(Cursor_GetCard);
-                uint32_t allowed = CALL(Summon_CheckNormal, (uint32_t)(FIELD(uint8_t, effect, 2) & 1), cursor_card);
-                uint32_t toggle;
-                Menu_Actions = (uint16_t)allowed;
-                toggle = (((uint16_t)allowed != 0) ? 1u : 0u) ^ (uint32_t)(Menu_State & 0xff);
-                toggle &= 1;
-                Menu_State ^= (uint16_t)toggle;
-            }
-        }
-        CALL(Cursor_Remember);
-    }
-
-    if (GAME_VAR(uint8_t, ADDR(Menu_State)) & 1) {
-        CALL(Menu_Step);
-    } else {
-        Menu_Cursor &= 0xff00;
-        CALL(Pointer_HideAction);
-    }
-    if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 2) == 0)
-        return 0x7e;
-
-summoning:
-    {
-        uint32_t marks = GAME_VAR(uint8_t, ADDR(Menu_State)) & 0x78;
-        uint32_t no_marks = (marks == 0) ? 1u : 0u;
-        if (CALL(Menu_StepSummon, no_marks, 0, 0) != 0)
-            return 0;
-        if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 2) == 0)
+    /* bit 1 of Menu_State: a card is picked */
+    if ((MENU_STATE_BYTE & 2) == 0) {
+        if (CALL(Cursor_IsOnCard) == 0) {
+            uint32_t pressed = Input_Pressed;
             Menu_State &= 0xfffe;
+            if (pressed & 0x102) {
+                CALL(Pointer_HideAction);
+                return 0x80;
+            }
+        } else {
+            if (CALL(Cursor_HasMoved) != 0 || (MENU_STATE_BYTE & 1) == 0) {
+                CALL(Pointer_HideAction);
+                Menu_Cursor &= 0xff00;
+                if (Cursor_Player == effect->player && Cursor_Place == PLACE_HAND) {
+                    uint32_t card = CALL(Cursor_GetCard);
+                    uint32_t actions = CALL(Summon_CheckNormal, FIELD(uint8_t, effect, 2) & 1, card);
+                    Menu_Actions = actions;
+                    /* the menu is open if there is something to do */
+                    uint32_t toggle = ((uint16_t)actions != 0 ? 1u : 0u) ^ (Menu_State & 0xff);
+                    toggle &= 1;
+                    Menu_State ^= toggle;
+                }
+            }
+            CALL(Cursor_Remember);
+        }
+
+        if (MENU_STATE_BYTE & 1) {
+            CALL(Menu_Step);
+        } else {
+            Menu_Cursor &= 0xff00;
+            CALL(Pointer_HideAction);
+        }
+        if ((MENU_STATE_BYTE & 2) == 0)
+            return 0x7e;
     }
+
+    uint32_t marks = MENU_STATE_BYTE & 0x78;
+    if (CALL(Menu_StepSummon, marks == 0, 0, 0) != 0)
+        return 0;
+    if ((MENU_STATE_BYTE & 2) == 0)
+        Menu_State &= 0xfffe;
     return 0x7e;
 }

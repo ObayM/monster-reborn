@@ -1,75 +1,66 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/surface.h"
+#include "../types/thin_scroll_bar.h"
 
-/* joins "Mege/y/" with the card name, hands the text to the scroll bar's picture list,
- * then measures its arrow and knob pictures */
-GAME_FN(0x473000, THISCALL, void, ListScrollBar_Load, (uint8_t *self, uint32_t unused_1, char *name, uint32_t unused_2, uint32_t unused_3)) {
-    uint32_t scratch[16]; /* mirrors the original stack area S+0x10 .. S+0x4f */
+/* the locals, as the original lays them out from S+0x10 */
+typedef struct LoadFrame {
+    uint8_t unknown_00[2];
+    uint8_t text_alloc;         /* 0x02 */
+    uint8_t prefix_alloc;       /* 0x03 */
+    uint32_t number;            /* 0x04  the picture */
+    int32_t knob_height;        /* 0x08 */
+    int32_t arrow_height;       /* 0x0c */
+    int32_t width;              /* 0x10 */
+    int32_t knob_width;         /* 0x14 */
+    String prefix;              /* 0x18 */
+    String text;                /* 0x28 */
+    uint8_t unknown_38[8];
+} LoadFrame;
+
+/* loads the bar's pictures from "Mege/y/" plus the name, takes its sizes from the arrow and knob pictures and
+ * releases the name */
+GAME_FN(0x473000, THISCALL, void, ListScrollBar_Load,
+    (ThinScrollBar *self, uint32_t name_alloc, char *name, uint32_t name_length, uint32_t name_room)) {
+    LoadFrame frame;
     uint32_t joined[4];
-    uint8_t *pictures = self + 0x64;
-    uint32_t *text = &scratch[10];   /* S+0x38 */
-    uint32_t *prefix = &scratch[6];  /* S+0x28 */
-    uint32_t made_text, made_prefix, vtbl, slot;
-    uint32_t source = name ? (uint32_t)(uintptr_t)name : ADDR(String_Empty);
+    Layout *pictures = &self->pictures;
+    uint32_t source = name ? (uint32_t)name : ADDR(String_Empty);
 
-    made_text = CALL(String_Construct, text, source, (uint32_t)(uintptr_t)((uint8_t *)scratch + 2));
-    made_prefix = CALL(String_Construct, prefix, STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)((uint8_t *)scratch + 3));
-    CALL(String_Concat, joined, made_prefix, made_text);
+    uint32_t text = CALL(String_Construct, &frame.text, source, &frame.text_alloc);
+    uint32_t prefix = CALL(String_Construct, &frame.prefix, STR(0x5eb5e0, "Mege/y/"), &frame.prefix_alloc);
+    CALL(String_Concat, joined, prefix, text);
+    VCALL(pictures, ASSETLIST_LOAD_FROM_FILE, joined[0], joined[1], joined[2], joined[3]);
+    CALL(String_Tidy, &frame.prefix, 1);
+    CALL(String_Tidy, &frame.text, 1);
 
-    vtbl = FIELD(uint32_t, pictures, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 0), pictures, joined[0], joined[1], joined[2], joined[3]);
+    /* picture 0 is the arrow, 2 the knob */
+    frame.number = 0;
+    VCALL(pictures->list.ref.obj, 0, &frame.number);
+    VCALL(pictures, ASSETLIST_USE, frame.number, 0xffffffff);
+    FIELD(uint32_t *, pictures, 0x28)[frame.number] = 0;
+    void *arrow = ((OwnedPtr *)pictures->list.images.first)[frame.number].ptr;
+    VCALL(arrow, SURFACE_GET_SIZE, &frame.width, &frame.arrow_height);
 
-    CALL(String_Tidy, prefix, 1);
-    CALL(String_Tidy, text, 1);
+    frame.number = 2;
+    VCALL(pictures->list.ref.obj, 0, &frame.number);
+    VCALL(pictures, ASSETLIST_USE, frame.number, 0xffffffff);
+    FIELD(uint32_t *, pictures, 0x28)[frame.number] = 0;
+    void *knob = ((OwnedPtr *)pictures->list.images.first)[frame.number].ptr;
+    VCALL(knob, SURFACE_GET_SIZE, &frame.knob_width, &frame.knob_height);
 
-    /* slot 0: the arrow picture */
-    {
-        uint8_t *list = (uint8_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x50);
-        scratch[1] = 0;
-        vtbl = FIELD(uint32_t, list, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0), list, (uint32_t)(uintptr_t)&scratch[1]);
-    }
-    vtbl = FIELD(uint32_t, pictures, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 8), pictures, scratch[1], 0xffffffff);
-    ((uint32_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x28))[scratch[1]] = 0;
-    slot = scratch[1];
-    {
-        uint8_t *surface = (uint8_t *)(uintptr_t)((uint32_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x60))[slot * 2 + 1];
-        vtbl = FIELD(uint32_t, surface, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0x38), surface, (uint32_t)(uintptr_t)&scratch[4], (uint32_t)(uintptr_t)&scratch[3]);
-    }
-
-    /* slot 2: the knob picture */
-    {
-        uint8_t *list = (uint8_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x50);
-        scratch[1] = 2;
-        vtbl = FIELD(uint32_t, list, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0), list, (uint32_t)(uintptr_t)&scratch[1]);
-    }
-    vtbl = FIELD(uint32_t, pictures, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 8), pictures, scratch[1], 0xffffffff);
-    ((uint32_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x28))[scratch[1]] = 0;
-    slot = scratch[1];
-    {
-        uint8_t *surface = (uint8_t *)(uintptr_t)((uint32_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x60))[slot * 2 + 1];
-        vtbl = FIELD(uint32_t, surface, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0x38), surface, (uint32_t)(uintptr_t)&scratch[5], (uint32_t)(uintptr_t)&scratch[2]);
-    }
-
-    vtbl = FIELD(uint32_t, self, 0);
-    FIELD(uint32_t, self, 0x40) = scratch[2];
-    FIELD(uint32_t, self, 0x44) = scratch[2];
-    FIELD(uint32_t, self, 0x48) = scratch[3];
-    FIELD(uint32_t, self, 0x4c) = 0x4f;
-    FIELD(uint32_t, self, 0x60) = 6;
-    FIELD(uint8_t, self, 0x50) = 0;
-    CALL_THIS(FIELD(uint32_t, vtbl, 0xc), self, 0, 0);
+    self->width = frame.knob_height;
+    self->arrow_height = frame.knob_height;
+    self->thumb_height = frame.arrow_height;
+    self->track_height = 0x4f;
+    self->page = 6;
+    self->unknown_50 = 0;
+    VCALL(self, CONTROL_SET_POSITION, 0, 0);
 
     if (name) {
         uint8_t users = FIELD(uint8_t, name, -1);
-        if (users == 0 || users == 0xff) {
-            CALL(Mem_Free, (uint32_t)(uintptr_t)(name - 1));
-        } else {
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, name - 1);
+        else
             FIELD(uint8_t, name, -1) = (uint8_t)(users - 1);
-        }
     }
 }

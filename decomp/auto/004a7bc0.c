@@ -1,21 +1,22 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* copies an array of 16-byte elements, returns the advanced destination pointer */
-GAME_FN(0x4a7bc0, STDCALL, uint32_t, Vector_CopyRectRefs, (uint32_t src, uint32_t end, uint32_t dst)) {
-    uint32_t d;
-    if (src == end) {
-        return dst;
-    }
-    d = dst;
+/* Copies the refs from first up to end into the memory at to, returns one past the last one written */
+GAME_FN(0x4a7bc0, STDCALL, uint32_t, Vector_CopyRectRefs, (uint32_t first, uint32_t end, uint32_t to)) {
+    if (first == end)
+        return to;
+
+    uint32_t out = to;
     do {
-        if (d != 0) {
-            FIELD(uint32_t, (void *)d, 0) = FIELD(uint32_t, (void *)src, 0);
-            FIELD(uint32_t, (void *)d, 4) = FIELD(uint32_t, (void *)src, 4);
-            FIELD(uint32_t, (void *)d, 8) = FIELD(uint32_t, (void *)src, 8);
-            FIELD(uint32_t, (void *)d, 0xc) = FIELD(uint32_t, (void *)src, 0xc);
+        if (out != 0) {
+            SharedRef *ref = (SharedRef *)out;
+            SharedRef *source = (SharedRef *)first;
+            ref->vtbl = source->vtbl;
+            ref->obj = source->obj;
+            ref->next = source->next;
+            ref->prev = source->prev;
         }
-        src += 0x10;
-        d += 0x10;
-    } while (src != end);
-    return d;
+        first += sizeof(SharedRef);
+        out += sizeof(SharedRef);
+    } while (first != end);
+    return out;
 }

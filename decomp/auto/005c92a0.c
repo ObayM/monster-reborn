@@ -1,5 +1,10 @@
 #include "../decomp.h"
 
+/* the CRT's LC_STRINGS, three names one after another */
+typedef struct {
+    char language[0x40], country[0x40], codepage[0x40];
+} LocaleStrings;
+
 /* CRT __get_qualified_locale: resolves locale and codepage from a LC_ID-like struct */
 GAME_FN(0x5c92a0, CDECLCALL, uint32_t, Locale_GetQualified, (char *id, uint16_t *outId, char *outName)) {
     uint32_t codePage;
@@ -17,7 +22,7 @@ GAME_FN(0x5c92a0, CDECLCALL, uint32_t, Locale_GetQualified, (char *id, uint16_t 
         if (*id != 0) {
             CALL(Locale_SearchStringTable, 0x5f18e0, 0x40, &Locale_WantedLanguage);
         }
-        country = id + 0x40;
+        country = ((LocaleStrings *)id)->country;
         GAME_VAR(char *, ADDR(Locale_WantedCountry)) = country;
         if (country != NULL && *country != 0) {
             CALL(Locale_SearchStringTable, 0x5f1828, 0x16, &Locale_WantedCountry);
@@ -44,7 +49,7 @@ GAME_FN(0x5c92a0, CDECLCALL, uint32_t, Locale_GetQualified, (char *id, uint16_t 
 done:
     if (Locale_MatchState == 0)
         return 0;
-    codePage = CALL(Locale_GetCodePage, id + 0x80);
+    codePage = CALL(Locale_GetCodePage, ((LocaleStrings *)id)->codepage);
     if (codePage == 0)
         return 0;
     if (WIN32(IsValidCodePage, codePage & 0xffff) == 0)
@@ -59,9 +64,10 @@ done:
     if (outName != NULL) {
         if (CALL_STD(Locale_GetInfoProc, Locale_PrimaryMatchId, 0x1001, outName, 0x40) == 0)
             return 0;
-        if (CALL_STD(Locale_GetInfoProc, Locale_MatchedLocaleId, 0x1002, outName + 0x40, 0x40) == 0)
+        if (CALL_STD(Locale_GetInfoProc, Locale_MatchedLocaleId, 0x1002, ((LocaleStrings *)outName)->country,
+            0x40) == 0)
             return 0;
-        CALL(Crt_IntToString, codePage, outName + 0x80, 10);
+        CALL(Crt_IntToString, codePage, ((LocaleStrings *)outName)->codepage, 10);
     }
     return 1;
 }

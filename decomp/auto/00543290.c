@@ -1,97 +1,96 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
+#include "../types/net_peer.h"
 
 /* Reads the whole file, unpacking LZSS and YPK1. */
-GAME_FN(0x543290, THISCALL, uint32_t, GameFile_Load, (uint32_t self, uint32_t param)) {
-    uint32_t s[4];
-    uint32_t o[6];
-    uint8_t lz[0xd42c];
-    uint32_t res, len, i;
-    const uint8_t *src;
-    uint8_t *dst;
+GAME_FN(0x543290, THISCALL, uint32_t, GameFile_Load, (GameFile *self, uint32_t name)) {
+    String mode;
+    Packet packed;
+    uint8_t lzss[0xd42c];
 
-    CALL(String_Tidy, (uint32_t)(uintptr_t)s, 0);
-
-    src = (const uint8_t *)STR(0x5ec944, "rb");
-    len = 0;
-    while (src[len] != 0) len++;
-
-    if ((uint8_t)CALL(String_Reserve, (uint32_t)(uintptr_t)s, len, 1) != 0) {
-        dst = (uint8_t *)(uintptr_t)s[1];
-        for (i = 0; i < len; i++) dst[i] = src[i];
-        s[2] = len;
-        ((uint8_t *)(uintptr_t)s[1])[len] = 0;
+    CALL(String_Tidy, &mode, 0);
+    const uint8_t *text = (const uint8_t *)STR(0x5ec944, "rb");
+    uint32_t len = 0;
+    while (text[len] != 0)
+        len++;
+    if ((uint8_t)CALL(String_Reserve, &mode, len, 1) != 0) {
+        uint8_t *to = (uint8_t *)mode.text;
+        for (uint32_t i = 0; i < len; i++)
+            to[i] = text[i];
+        mode.length = len;
+        ((uint8_t *)mode.text)[len] = 0;
     }
 
-    res = CALL(GameFile_Open, self, param, (uint32_t)(uintptr_t)s);
-    CALL(String_Tidy, (uint32_t)(uintptr_t)s, 1);
-    if (res != 0) return res;
+    uint32_t result = CALL(GameFile_Open, self, name, &mode);
+    CALL(String_Tidy, &mode, 1);
+    if (result != 0)
+        return result;
 
-    if (FIELD(uint8_t, self, 0x27) == 0) {
-        uint32_t mem = WIN32(GlobalAlloc, 0x10, FIELD(uint32_t, self, 0xc) + 1);
-        uint32_t esi;
-        FIELD(uint32_t, self, 8) = mem;
-        if (mem == 0) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xc), self);
+    if (self->in_memory == 0) {
+        uint32_t memory = WIN32(GlobalAlloc, 0x10, self->size + 1);
+        self->memory = (uint8_t *)memory;
+        if (memory == 0) {
+            VCALL(self, GAMEFILE_CLOSE);
             return 3;
         }
-        FIELD(uint8_t, mem, FIELD(uint32_t, self, 0xc)) = 0;
-        esi = FIELD(uint32_t, self, 0x28);
-        if (FIELD(uint32_t, self, 0xc) == esi) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x44), self, FIELD(uint32_t, self, 8), esi);
+        ((uint8_t *)memory)[self->size] = 0;
+        uint32_t unpacked = self->unpacked_size;
+        if (self->size == unpacked) {
+            VCALL(self, GAMEFILE_READ, self->memory, unpacked);
         } else {
-            uint32_t buf, p;
-            o[0] = ADDR(Packet_Vtable);
-            o[2] = 0; o[4] = 0; o[5] = 0;
-            o[1] = 0; o[3] = 0;
-            buf = CALL(Mem_Alloc, esi);
-            o[4] = (uint32_t)(uintptr_t)&o[0];
-            o[5] = (uint32_t)(uintptr_t)&o[0];
-            o[1] = buf;
-            o[2] = 1;
-            o[3] = esi;
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x44), self, buf, FIELD(uint32_t, self, 0x28));
-            CALL(Lzss_Decompress, (uint32_t)(uintptr_t)lz, o[1], self + 8, FIELD(uint32_t, self, 0xc), 0);
-            p = o[4];
-            o[0] = ADDR(Packet_Vtable);
-            if (p != 0) {
-                if (p == (uint32_t)(uintptr_t)&o[0]) {
-                    CALL(Mem_Free, o[1]);
+            packed.vtbl = ADDR(Packet_Vtable);
+            packed.owned = 0;
+            packed.next = 0;
+            packed.prev = 0;
+            packed.data = 0;
+            packed.size = 0;
+            uint32_t data = CALL(Mem_Alloc, unpacked);
+            packed.next = &packed;
+            packed.prev = &packed;
+            packed.data = (uint8_t *)data;
+            packed.owned = 1;
+            packed.size = unpacked;
+            VCALL(self, GAMEFILE_READ, data, self->unpacked_size);
+            CALL(Lzss_Decompress, lzss, packed.data, &self->memory, self->size, 0);
+
+            Packet *next = packed.next;
+            packed.vtbl = ADDR(Packet_Vtable);
+            if (next != 0) {
+                if (next == &packed) {
+                    CALL(Mem_Free, packed.data);
                 } else {
-                    FIELD(uint32_t, p, 0x14) = o[5];
-                    FIELD(uint32_t, o[5], 0x10) = o[4];
+                    next->prev = packed.prev;
+                    packed.prev->next = packed.next;
                 }
-                o[5] = 0;
-                o[4] = 0;
+                packed.prev = 0;
+                packed.next = 0;
             }
-            o[1] = 0;
-            o[3] = 0;
-            o[0] = ADDR(PacketBase_Vtable);
+            packed.data = 0;
+            packed.size = 0;
+            packed.vtbl = ADDR(PacketBase_Vtable);
         }
     }
 
     if (CALL(GameFile_CloseHandle, self) != 0) {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xc), self);
+        VCALL(self, GAMEFILE_CLOSE);
         return 5;
     }
 
-    {
-        uint32_t p = FIELD(uint32_t, self, 8);
-        if (FIELD(uint32_t, p, 0) == 0x314b5059) {
-            uint32_t idx = 4;
-            FIELD(uint8_t, self, 0x24) = 1;
-            if (FIELD(uint32_t, self, 0xc) > idx) {
-                do {
-                    uint8_t *q = (uint8_t *)(uintptr_t)(FIELD(uint32_t, self, 8) + idx);
-                    uint8_t a = *q;
-                    idx++;
-                    *q = (uint8_t)((uint8_t)((a & 0xf) << 4) + (uint8_t)(a >> 4)) ^ 0xcc;
-                } while (idx < FIELD(uint32_t, self, 0xc));
-            }
-            p = FIELD(uint32_t, self, 8) + 4;
-        } else {
-            FIELD(uint8_t, self, 0x24) = 0;
+    uint8_t *start = self->memory;
+    if (*(uint32_t *)start == 0x314b5059) {
+        uint32_t i = 4;
+        self->encoded = 1;
+        if (self->size > i) {
+            do {
+                uint8_t *at = self->memory + i;
+                uint8_t byte = *at;
+                i++;
+                *at = (uint8_t)((uint8_t)((byte & 0xf) << 4) + (uint8_t)(byte >> 4)) ^ 0xcc;
+            } while (i < self->size);
         }
-        FIELD(uint32_t, self, 0x10) = p;
+        start = self->memory + 4;
+    } else {
+        self->encoded = 0;
     }
+    self->data = start;
     return 0;
 }

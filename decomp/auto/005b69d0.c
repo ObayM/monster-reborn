@@ -1,210 +1,145 @@
-#include "../decomp.h"
+#include "../types/cpu.h"
 
+/* plays the computer's queued requests, then looks in the hand for a toon monster to special summon
+ * or a spell or trap to set */
 GAME_FN(0x5b69d0, CDECLCALL, uint32_t, Cpu_StepSetCards, (void))
 {
-    uint32_t player;
-    uint8_t state;
-
-    player = (uint32_t)(Duel_Phase & 1u);
-    state = Cpu_SubStep;
+    uint32_t player = DUEL.phase.player;
+    uint8_t state = CPU_PLAN.substep;
 
     if (state == 0) {
-        uint32_t p;
-        for (p = ADDR(Cpu_PlayLast); p < ADDR(Menu_ActionOrder); p += 8u) {
+        for (uint32_t p = ADDR(Cpu_PlayLast); p < ADDR(Menu_ActionOrder); p += 8u) {
             if (CALL(Cpu_TryPlay, player, p) != 0) {
                 return 0;
             }
         }
-        Cpu_SubStep =
-            (uint8_t)(Cpu_SubStep + 1u);
+        CPU_PLAN.substep++;
     } else if (state == 2) {
-        uint32_t count_base;
-        uint32_t count;
-        uint32_t base_idx;
-        uint32_t i;
-
-        count_base = ADDR(Player_HandCount) + player * 0xd44u;
-        count = GAME_VAR(uint8_t, count_base);
+        /* the toon monsters that can special summon themselves */
+        uint32_t count = PLAYERS[player].hand_count;
         if (count != 0) {
-            base_idx = player * 0x351u;
-            i = 0;
-            for (;;) {
-                uint32_t entry;
+            for (uint32_t i = 0;;) {
                 uint32_t card;
-                uint32_t id;
+                uint32_t kind;
                 uint32_t flag;
-                int found;
+                int summon;
 
-                entry = GAME_VAR(uint32_t, ADDR(Player_Hand) + (base_idx + i) * 4u);
-                card = entry & 0xfffu;
-                id = CALL(Card_Kind, card) & 0xffffu;
+                card = PLAYERS[player].hand[i].id;
+                kind = CALL(Card_Kind, card) & 0xffffu;
                 flag = 0;
-                found = 0;
+                summon = 0;
 
-                if (id >= 0x2d6u && (id <= 0x2d8u || id == 0x2feu)) {
+                if (kind >= KIND_TOON_DARK_MAGICIAN_GIRL && (kind <= KIND_TOON_SUMMONED_SKULL
+                    || kind == KIND_BLUE_EYES_TOON_DRAGON)) {
                     if (CALL(Cpu_HasTributesFor, player, card, 1u) != 0) {
-                        uint32_t r;
-                        r = CALL(Summon_CheckSpecial, player, card);
-                        if (r != 0) {
-                            if ((r & 0x400u) == 0) {
+                        uint32_t check = CALL(Summon_CheckSpecial, player, card);
+                        if (check != 0) {
+                            if ((check & 0x400u) == 0) {
                                 flag = 1;
-                            } else if ((r & 0x800u) == 0) {
+                            } else if ((check & 0x800u) == 0) {
                                 flag = 0;
                             } else {
                                 flag = CALL(Cpu_PickSummonPosition, player, card, 1u, 0u);
                             }
-                            found = 1;
+                            summon = 1;
                         }
                     }
                 }
 
-                if (found) {
-                    uint32_t entry2;
-                    uint32_t computed;
-                    uint16_t old0e;
-                    uint16_t old0c;
-                    uint8_t old0a;
-                    uint32_t v04;
+                if (summon) {
+                    Menu_Cursor &= 0x00ffu;   /* do_step = 0 */
+                    DUEL.menu.card = card;
 
-                    Menu_Cursor =
-                        (uint16_t)(Menu_Cursor & 0x00ffu);
-                    Menu_Card = (uint16_t)card;
+                    uint32_t serial = Card_Serial(PLAYERS[player].hand[i].word) & 0xffu;
+                    Menu_Serial = (uint16_t)((Menu_Serial & 0xff00u) | serial);
 
-                    entry2 = GAME_VAR(uint32_t, ADDR(Player_Hand) + (base_idx + i) * 4u);
-                    computed = (((entry2 >> 12) & 1u) +
-                                (((entry2 >> 24) & 0x7fu) << 1)) & 0xffu;
+                    uint16_t old_index = Menu_Index;
+                    Menu_Place = (uint16_t)(DUEL.menu.picks | (player | PLACE_HAND << 1) << 8);
+                    Menu_Index = (uint16_t)((old_index & 0xff00u) | (i & 0xffu));
 
-                    old0e = Menu_Serial;
-                    Menu_Serial =
-                        (uint16_t)((old0e & 0xff00u) | computed);
-
-                    old0c = Menu_Index;
-                    old0a = GAME_VAR(uint8_t, ADDR(Menu_Place));
-                    Menu_Place =
-                        (uint16_t)((uint32_t)old0a |
-                                   (((player | 0x16u) & 0xffu) << 8));
-                    Menu_Index =
-                        (uint16_t)((old0c & 0xff00u) | (i & 0xffu));
-
-                    v04 = (uint32_t)Menu_State & 0xff87u;
-                    v04 |= (((flag != 0) ? 11u : 10u) & 0x0fu) << 3;
-                    v04 |= 0x0006u;
-                    Menu_State = (uint16_t)v04;
+                    /* picked, on the table */
+                    Menu_State = (uint16_t)((Menu_State & 0xff87u)
+                        | (flag != 0 ? MENU_SUMMON_ITSELF_DEFENSE : MENU_SUMMON_ITSELF) << 3 | 6u);
 
                     return 0;
                 }
 
                 i++;
-                count = GAME_VAR(uint8_t, count_base);
+                count = PLAYERS[player].hand_count;
                 if ((int32_t)i >= (int32_t)count) {
                     break;
                 }
             }
         }
-        Cpu_SubStep =
-            (uint8_t)(Cpu_SubStep + 1u);
+        CPU_PLAN.substep++;
         return 1;
     } else if (state != 1) {
         return 1;
     }
 
-    /* State 1, also reached immediately after state 0 initialization. */
+    /* step 1, also right after step 0: set a spell or trap from the hand */
     {
-        uint32_t count_base;
-        uint32_t base_idx;
-        uint32_t cur;
-        uint32_t count;
+        uint32_t next = Cpu_MainStep >> 8;
+        uint32_t count = PLAYERS[player].hand_count;
 
-        count_base = ADDR(Player_HandCount) + player * 0xd44u;
-        base_idx = player * 0x351u;
-        cur = (uint32_t)(Cpu_MainStep >> 8);
-        count = GAME_VAR(uint8_t, count_base);
-
-        if (cur < count) {
+        if (next < count) {
             for (;;) {
-                uint32_t entry;
                 uint32_t card;
                 uint32_t w;
                 uint16_t nw;
 
-                cur = (uint32_t)(Cpu_MainStep >> 8);
-                entry = GAME_VAR(uint32_t, ADDR(Player_Hand) + (base_idx + cur) * 4u);
-                card = entry & 0xfffu;
+                next = (uint32_t)(Cpu_MainStep >> 8);
+                card = PLAYERS[player].hand[next].id;
 
                 if (CALL(Player_CanPayChainEnergy, player, card) != 0 &&
                     CALL(Cpu_HasRoomForSpell, player, card) != 0 &&
                     CALL(Card_IsUnplayable, card) == 0) {
                     uint32_t flag;
-                    uint32_t r;
-                    uint32_t id;
-                    int matched;
+                    uint32_t kind;
+                    int set_it;
 
                     flag = 0;
-                    r = CALL(Card_Type, card) & 0xffffu;
-                    if (r == 0x15u) {
+                    uint32_t type = CALL(Card_Type, card) & 0xffffu;
+                    if (type == TYPE_TRAP) {
                         flag = 1;
-                    } else if (r == 0x16u) {
+                    } else if (type == TYPE_SPELL) {
                         if ((CALL(Card_SpellIcon, card) & 0xffffu) == 5u) {
                             flag = 1;
-                        } else if (CALL(Field_CountActiveBoth, 0x49cu) != 0) {
+                        } else if (CALL(Field_CountActiveBoth, KIND_ANTI_SPELL_FRAGRANCE) != 0) {
                             flag = 1;
                         }
                     }
 
-                    {
-                        uint32_t cur12;
-                        uint32_t e12;
-                        cur12 = (uint32_t)(Cpu_MainStep >> 8);
-                        e12 = GAME_VAR(uint32_t, ADDR(Player_Hand) + (base_idx + cur12) * 4u);
-                        if (((e12 >> 12) & 1u) != player) {
-                            flag = 0;
-                        }
-                    }
+                    uint32_t at = Cpu_MainStep >> 8;
+                    if (PLAYERS[player].hand[at].owner != player)
+                        flag = 0;
 
-                    id = CALL(Card_Kind, card) & 0xffffu;
-                    matched = 0;
-                    if (id == 0x136u) {
-                        matched = 1;
-                    } else if (id == 0x49bu) {
-                        matched = 0;
+                    kind = CALL(Card_Kind, card) & 0xffffu;
+                    set_it = 0;
+                    if (kind == KIND_BLACK_PENDANT) {
+                        set_it = 1;
+                    } else if (kind == KIND_SEBEKS_BLESSING) {
+                        set_it = 0;
                     } else if (flag != 0) {
-                        matched = 1;
+                        set_it = 1;
                     }
 
-                    if (matched) {
-                        uint32_t curout;
-                        uint32_t e3;
-                        uint32_t computed;
-                        uint16_t old0e;
-                        uint32_t saved04;
-                        uint8_t old0a;
-                        uint8_t old0d;
+                    if (set_it) {
+                        Menu_Cursor &= 0x00ffu;   /* do_step = 0 */
+                        DUEL.menu.card = card;
 
-                        Menu_Cursor =
-                            (uint16_t)(Menu_Cursor & 0x00ffu);
-                        Menu_Card = (uint16_t)card;
+                        uint32_t picked = Cpu_MainStep >> 8;
+                        uint32_t serial = Card_Serial(PLAYERS[player].hand[picked].word) & 0xffu;
+                        Menu_Serial = (uint16_t)((Menu_Serial & 0xff00u) | serial);
 
-                        curout = (uint32_t)(Cpu_MainStep >> 8);
-                        e3 = GAME_VAR(uint32_t, ADDR(Player_Hand) + (base_idx + curout) * 4u);
-                        computed = (((e3 >> 12) & 1u) +
-                                    (((e3 >> 24) & 0x7fu) << 1)) & 0xffu;
+                        uint32_t menu_state = Menu_State;
+                        uint8_t picks = DUEL.menu.picks;
+                        uint8_t zone = DUEL.menu.zone;
 
-                        old0e = Menu_Serial;
-                        Menu_Serial =
-                            (uint16_t)((old0e & 0xff00u) | computed);
-
-                        saved04 = (uint32_t)Menu_State;
-                        old0a = GAME_VAR(uint8_t, ADDR(Menu_Place));
-                        old0d = Menu_Zone;
-
-                        Menu_Place =
-                            (uint16_t)((uint32_t)old0a |
-                                       (((player | 0x16u) & 0xffu) << 8));
-                        Menu_Index =
-                            (uint16_t)(((uint32_t)old0d << 8) |
-                                       (curout & 0xffu));
-                        Menu_State =
-                            (uint16_t)((saved04 & 0xffa7u) | 0x0026u);
+                        Menu_Place = (uint16_t)(picks | (player | PLACE_HAND << 1) << 8);
+                        Menu_Index = (uint16_t)(zone << 8 | (picked & 0xffu));
+                        /* MENU_SET, picked, on the table */
+                        Menu_State = (uint16_t)((menu_state & 0xffa7u) | (MENU_SET << 3 | 6u));
 
                         return 0;
                     }
@@ -213,16 +148,15 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, Cpu_StepSetCards, (void))
                 w = (uint32_t)Cpu_MainStep;
                 nw = (uint16_t)(((w & 0xff00u) + 0x0100u) ^ (w & 0x00ffu));
                 Cpu_MainStep = nw;
-                cur = (uint32_t)(nw >> 8);
-                count = GAME_VAR(uint8_t, count_base);
-                if (cur >= count) {
+                next = (uint32_t)(nw >> 8);
+                count = PLAYERS[player].hand_count;
+                if (next >= count) {
                     break;
                 }
             }
         }
 
-        Cpu_SubStep =
-            (uint8_t)(Cpu_SubStep + 1u);
+        CPU_PLAN.substep++;
         return 0;
     }
 }

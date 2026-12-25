@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
 static uint32_t asr1(uint32_t value) {
     return (value >> 1) | (value & 0x80000000u);
@@ -8,159 +8,165 @@ static uint32_t asr16(uint32_t value) {
     return (value >> 16) | ((value & 0x80000000u) ? 0xffff0000u : 0u);
 }
 
-/* Scaled and turned around an anchor. */
-GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
-    uint8_t *fr = (uint8_t *)guest_frame();
-    uint32_t rectOrNull = FIELD(uint32_t, fr, 0x44);
-    uint32_t targetObj;
-    uint32_t widthVal;
+/* words of the frame: the size, this, the four corners, then the arguments (some are reused) */
+enum {
+    WIDTH = 4, HEIGHT, SELF,
+    SOURCE = 16, RECT, X_SINE, Y, ANGLE, SCALE_COSINE, MODE_LEFT, LAST,
+};
 
-    FIELD(uint32_t, fr, 0x18) = self;
-    targetObj = FIELD(uint32_t, fr, 0x40);
+/* Draws source scaled and turned around an anchor picked by mode (a corner, the middle). */
+GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed,
+        (uint32_t self, uint32_t a_source, uint32_t a_rect, uint32_t a_x, uint32_t a_y, uint32_t a_angle,
+         uint32_t a_scale, uint32_t a_mode, uint32_t a_last)) {
+    uint32_t *slot = (uint32_t *)guest_frame();
+    uint32_t *corners = slot + 7;   /* x, y of each, going round from the top left */
+    uint32_t rect = slot[RECT];
+    uint32_t width;
 
-    if (rectOrNull == 0) {
-        uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)targetObj, 0);
-        uint32_t fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x38);
-        CALL_THIS(fn, targetObj, (void *)(fr + 0x10), (void *)(fr + 0x14));
-        widthVal = FIELD(uint32_t, fr, 0x10);
+    slot[SELF] = self;
+    uint32_t source = slot[SOURCE];
+
+    if (rect == 0) {
+        VCALL(source, SURFACE_GET_SIZE, (uint32_t)&slot[WIDTH], (uint32_t)&slot[HEIGHT]);
+        width = slot[WIDTH];
     } else {
-        uint32_t r2 = FIELD(uint32_t, (void *)(uintptr_t)rectOrNull, 0x08);
-        uint32_t r0 = FIELD(uint32_t, (void *)(uintptr_t)rectOrNull, 0x00);
-        uint32_t r3 = FIELD(uint32_t, (void *)(uintptr_t)rectOrNull, 0x0c);
-        uint32_t r1 = FIELD(uint32_t, (void *)(uintptr_t)rectOrNull, 0x04);
-        uint32_t heightVal = r3 - r1;
-        widthVal = r2 - r0;
-        FIELD(uint32_t, fr, 0x10) = widthVal;
-        FIELD(uint32_t, fr, 0x14) = heightVal;
+        uint32_t far_x = FIELD(uint32_t, rect, 0x08);
+        uint32_t left = FIELD(uint32_t, rect, 0x00);
+        uint32_t far_y = FIELD(uint32_t, rect, 0x0c);
+        uint32_t top = FIELD(uint32_t, rect, 0x04);
+        uint32_t height = far_y - top;
+        width = far_x - left;
+        slot[WIDTH] = width;
+        slot[HEIGHT] = height;
     }
 
     {
-        uint32_t scale = FIELD(uint32_t, fr, 0x54);
-        uint32_t scaledW = WIN32(MulDiv, widthVal, scale, 0x10000);
-        uint32_t heightIn = FIELD(uint32_t, fr, 0x14);
-        uint32_t scaledH = WIN32(MulDiv, heightIn, scale, 0x10000);
-        uint32_t mode = FIELD(uint32_t, fr, 0x58);
-        uint32_t xoff;
-        uint32_t yoff;
+        uint32_t scale = slot[SCALE_COSINE];
+        uint32_t scaled_width = WIN32(MulDiv, width, scale, 0x10000);
+        uint32_t height = slot[HEIGHT];
+        uint32_t scaled_height = WIN32(MulDiv, height, scale, 0x10000);
+        uint32_t mode = slot[MODE_LEFT];
+        uint32_t pivot_x;
+        uint32_t pivot_y;
 
         switch (mode) {
         case 0:
-            xoff = 0;
-            yoff = 0;
+            pivot_x = 0;
+            pivot_y = 0;
             break;
         case 1:
-            xoff = scaledW;
-            yoff = 0;
+            pivot_x = scaled_width;
+            pivot_y = 0;
             break;
         case 2:
-            xoff = 0;
-            yoff = scaledH;
+            pivot_x = 0;
+            pivot_y = scaled_height;
             break;
         case 3:
-            xoff = scaledW;
-            yoff = scaledH;
+            pivot_x = scaled_width;
+            pivot_y = scaled_height;
             break;
         case 4:
-            xoff = asr1(scaledW);
-            yoff = asr1(scaledH);
+            pivot_x = asr1(scaled_width);
+            pivot_y = asr1(scaled_height);
             break;
         default:
-            xoff = FIELD(uint32_t, fr, 0x44);
-            yoff = FIELD(uint32_t, fr, 0x44);
+            pivot_x = slot[RECT];
+            pivot_y = slot[RECT];
             break;
         }
 
         {
-            uint32_t baseY = FIELD(uint32_t, fr, 0x4c);
-            uint32_t baseX = FIELD(uint32_t, fr, 0x48);
-            uint32_t y2 = scaledH + baseY;
-            uint32_t centerX = xoff + baseX;
-            uint32_t x2;
-            uint32_t centerY;
-            uint8_t initFlag;
+            uint32_t y = slot[Y];
+            uint32_t x = slot[X_SINE];
+            uint32_t bottom = scaled_height + y;
+            uint32_t center_x = pivot_x + x;
+            uint32_t right;
+            uint32_t center_y;
+            uint8_t ready;
 
-            FIELD(uint32_t, fr, 0x1c) = baseX;
-            x2 = scaledW + baseX;
-            FIELD(uint32_t, fr, 0x2c) = baseX;
+            corners[0] = x;
+            right = scaled_width + x;
+            corners[4] = x;
 
-            initFlag = Canvas_CosinesBReady;
-            FIELD(uint32_t, fr, 0x30) = y2;
-            FIELD(uint32_t, fr, 0x38) = y2;
-            centerY = yoff + baseY;
-            FIELD(uint32_t, fr, 0x20) = baseY;
-            FIELD(uint32_t, fr, 0x24) = x2;
-            FIELD(uint32_t, fr, 0x28) = baseY;
-            FIELD(uint32_t, fr, 0x34) = x2;
+            ready = Canvas_CosinesBReady;
+            corners[5] = bottom;
+            corners[7] = bottom;
+            center_y = pivot_y + y;
+            corners[1] = y;
+            corners[2] = right;
+            corners[3] = y;
+            corners[6] = right;
 
-            if ((initFlag & 1u) == 0) {
-                Canvas_CosinesBReady = (uint8_t)(initFlag | 1u);
+            if ((ready & 1u) == 0) {
+                Canvas_CosinesBReady = (uint8_t)(ready | 1u);
                 CALL(Cosines_Init, 0x5f3532);
                 CALL(Exit_Register, AT_Canvas_DoNothing1);
             }
 
             {
-                uint32_t angle = FIELD(uint32_t, fr, 0x50);
-                uint32_t idx1;
-                uint32_t idx2;
-                uint32_t t1;
-                uint32_t t2;
+                uint32_t angle = slot[ANGLE];
+                uint32_t sine_at;
+                uint32_t cosine_at;
+                uint32_t sine;
+                uint32_t cosine;
 
-                FIELD(uint32_t, fr, 0x58) = 4;
+                slot[MODE_LEFT] = 4;
                 angle = 0u - angle;
-                idx1 = (angle - 0x80u) & 0x1ffu;
-                idx2 = angle & 0x1ffu;
-                t1 = ((uint32_t *)&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[idx1];
-                t2 = ((uint32_t *)&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[idx2];
-                FIELD(uint32_t, fr, 0x48) = t1;
-                FIELD(uint32_t, fr, 0x54) = t2;
+                sine_at = (angle - 0x80u) & 0x1ffu;
+                cosine_at = angle & 0x1ffu;
+                sine = ((uint32_t *)&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[sine_at];
+                cosine = ((uint32_t *)&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[cosine_at];
+                slot[X_SINE] = sine;
+                slot[SCALE_COSINE] = cosine;
 
                 {
-                    uint32_t *p = (uint32_t *)(fr + 0x20);
-                    uint32_t sinCur = FIELD(uint32_t, fr, 0x48);
+                    uint32_t *corner = &corners[1];
+                    uint32_t sine_now = slot[X_SINE];
 
                     for (;;) {
-                        uint32_t dx = p[-1];
-                        uint32_t dy = p[0];
-                        uint32_t cosv = FIELD(uint32_t, fr, 0x54);
-                        uint32_t rx;
-                        uint32_t sinv;
-                        uint32_t ry;
-                        uint32_t cnt;
+                        uint32_t dx = corner[-1];
+                        uint32_t dy = corner[0];
+                        uint32_t cosine_now = slot[SCALE_COSINE];
+                        uint32_t turned_x;
+                        uint32_t sine_next;
+                        uint32_t turned_y;
+                        uint32_t left_to_turn;
 
-                        dx -= centerX;
-                        dy -= centerY;
+                        dx -= center_x;
+                        dy -= center_y;
 
-                        rx = cosv * dx - sinCur * dy;
-                        sinv = FIELD(uint32_t, fr, 0x48);
-                        rx = asr16(rx);
-                        rx += centerX;
-                        p[-1] = rx;
+                        turned_x = cosine_now * dx - sine_now * dy;
+                        sine_next = slot[X_SINE];
+                        turned_x = asr16(turned_x);
+                        turned_x += center_x;
+                        corner[-1] = turned_x;
 
-                        ry = cosv * dy;
-                        p += 2;
-                        ry += sinv * dx;
-                        cnt = FIELD(uint32_t, fr, 0x58);
-                        ry = asr16(ry);
-                        ry += centerY;
-                        cnt--;
-                        p[-2] = ry;
-                        FIELD(uint32_t, fr, 0x58) = cnt;
-                        sinCur = sinv;
-                        if (cnt == 0) {
+                        turned_y = cosine_now * dy;
+                        corner += 2;
+                        turned_y += sine_next * dx;
+                        left_to_turn = slot[MODE_LEFT];
+                        turned_y = asr16(turned_y);
+                        turned_y += center_y;
+                        left_to_turn--;
+                        corner[-2] = turned_y;
+                        slot[MODE_LEFT] = left_to_turn;
+                        sine_now = sine_next;
+                        if (left_to_turn == 0) {
                             break;
                         }
                     }
                 }
 
                 {
-                    uint32_t finalArg8 = FIELD(uint32_t, fr, 0x5c);
-                    uint32_t savedThis = FIELD(uint32_t, fr, 0x18);
-                    uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)savedThis, 0);
+                    uint32_t last = slot[LAST];
+                    uint32_t canvas = slot[SELF];
+                    uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)canvas, 0);
                     uint32_t fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0xa0);
-                    uint32_t finalArg2 = FIELD(uint32_t, fr, 0x44);
-                    uint32_t finalArg1 = FIELD(uint32_t, fr, 0x40);
+                    uint32_t part = slot[RECT];
+                    uint32_t from = slot[SOURCE];
 
-                    return CALL_THIS(fn, savedThis, finalArg1, finalArg2, (void *)(fr + 0x1c), finalArg8);
+                    return CALL_THIS(fn, canvas, from, part, corners, last);
                 }
             }
         }

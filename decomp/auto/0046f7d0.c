@@ -1,87 +1,67 @@
 #include "../types/label.h"
 #include "../pictures.h"
 
+/* what the input object is asked to fill in, in this function's stack frame */
+typedef struct ClickFrame {
+    uint8_t unknown_00[8];
+    uint8_t pressed_left;       /* 0x08 */
+    uint8_t pressed_right;      /* 0x09 */
+    uint8_t released_left;      /* 0x0a */
+    uint8_t released_right;     /* 0x0b */
+    int32_t pointer_y;          /* 0x0c */
+    int32_t pointer_x;          /* 0x10 */
+    int32_t cell_left;          /* 0x14 */
+    int32_t cell_top;           /* 0x18 */
+} ClickFrame;
+
 /* Tracks the pointer and clicks. */
 GAME_FN(0x46f7d0, THISCALL, void, Label_Update, (Label *self)) {
-    if (FIELD(uint8_t, self, 0xc0) == 0) {
+    if (FIELD(uint8_t, self, 0xc0) == 0)
         return;
-    }
-    if (FIELD(uint8_t, self, 0xd5) == 0) {
+    if (FIELD(uint8_t, self, 0xd5) == 0)
         return;
-    }
 
-    uint8_t *frame = (uint8_t *)guest_frame();
-
-    /* the pointer position, asked from the input object */
-    uint8_t *input = FIELD(uint8_t *, self, 0xd0);
-    VCALL(input, 0x04, frame + 0x10, frame + 0x0c);
+    ClickFrame *frame = (ClickFrame *)guest_frame();
+    VCALL(FIELD(uint8_t *, self, 0xd0), 0x04, &frame->pointer_x, &frame->pointer_y);
     int32_t x = ORIG_STACK(int32_t, 0x10);
     int32_t y = ORIG_STACK(int32_t, 0x0c);
 
-    uint8_t pointed;
-    if ((x > self->x) &&
-        (x < (int32_t)((uint32_t)self->x + (uint32_t)FIELD(int32_t, self, 0x90))) &&
-        (y > self->y) &&
-        (y < (int32_t)((uint32_t)self->y + (uint32_t)FIELD(int32_t, self, 0x94)))) {
+    uint8_t pointed = 0;
+    if (x > self->x && x < self->x + FIELD(int32_t, self, 0x90) &&
+        y > self->y && y < self->y + FIELD(int32_t, self, 0x94)) {
         FIELD(uint8_t, self, 0xcc) = 1;
-        CALL(Label_GetCellRect, self, FIELD(uint32_t, self, 0xa8), frame + 0x14);
+        CALL(Label_GetCellRect, self, self->unknown_a8, &frame->cell_left);
         Surface *picture = (Surface *)CALL(ImageList_Get, Label_Pictures, FIELD(uint32_t, self, 0x98));
-        uint8_t *vt = *(uint8_t **)picture;
-        CALL_THIS(*(uint32_t *)(vt + SURFACE_HAS_ALPHA), picture);
-        uint32_t rel_y = (uint32_t)ORIG_STACK(int32_t, 0x18) - (uint32_t)self->y + (uint32_t)y;
-        uint32_t rel_x = (uint32_t)ORIG_STACK(int32_t, 0x14) - (uint32_t)self->x + (uint32_t)x;
-        pointed = (CALL_THIS(*(uint32_t *)(vt + SURFACE_GET_PIXEL_OPACITY), picture, rel_x, rel_y) != 0) ? 1 : 0;
+        uint32_t vtbl = picture->vtbl;
+        CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_HAS_ALPHA), picture);
+        int32_t at_y = ORIG_STACK(int32_t, 0x18) - self->y + y;
+        int32_t at_x = ORIG_STACK(int32_t, 0x14) - self->x + x;
+        pointed = CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_GET_PIXEL_OPACITY), picture, at_x, at_y) != 0;
     } else {
         FIELD(uint8_t, self, 0xcc) = 0;
-        pointed = 0;
     }
 
-    /* button states from the input object */
-    input = FIELD(uint8_t *, self, 0xd0);
-    VCALL(input, 0x14, frame + 0x08, frame + 0x09);
-    input = FIELD(uint8_t *, self, 0xd0);
-    VCALL(input, 0x30, frame + 0x0a, frame + 0x0b);
+    VCALL(FIELD(uint8_t *, self, 0xd0), 0x14, &frame->pressed_left, &frame->pressed_right);
+    VCALL(FIELD(uint8_t *, self, 0xd0), 0x30, &frame->released_left, &frame->released_right);
 
-    uint8_t watched = FIELD(uint8_t, self, 0xcd);
-    uint8_t buttons = frame[0x08];
+    /* 0xcd and 0xce say which of the two mouse buttons count */
+    uint8_t watch_left = FIELD(uint8_t, self, 0xcd);
+    uint8_t pressed_left = frame->pressed_left;
     FIELD(uint8_t, self, 0xc3) = 0;
-
-    uint8_t pressed;
-    if ((watched & buttons) != 0) {
-        pressed = 1;
-    } else if ((frame[0x09] & FIELD(uint8_t, self, 0xce)) != 0) {
-        pressed = 1;
-    } else {
-        pressed = 0;
-    }
-
-    uint8_t released;
-    if ((frame[0x0a] & watched) != 0) {
-        released = 1;
-    } else if ((frame[0x0b] & FIELD(uint8_t, self, 0xce)) != 0) {
-        released = 1;
-    } else {
-        released = 0;
-    }
-
+    int pressed = (watch_left & pressed_left) != 0 || (frame->pressed_right & FIELD(uint8_t, self, 0xce)) != 0;
+    int released = (frame->released_left & watch_left) != 0
+        || (frame->released_right & FIELD(uint8_t, self, 0xce)) != 0;
     FIELD(uint8_t, self, 0xc2) = released;
 
-    if (pressed) {
-        if (pointed == 0) {
-            goto clear_held;
-        }
+    /* 0xc1 is set by a press on the label, 0xc3 by the release that follows it */
+    if (pressed && pointed)
         FIELD(uint8_t, self, 0xc1) = 1;
-    }
     if (pointed) {
-        if (released == 0) {
+        if (!released)
             return;
-        }
-        if (FIELD(uint8_t, self, 0xc1) == 0) {
+        if (FIELD(uint8_t, self, 0xc1) == 0)
             return;
-        }
         FIELD(uint8_t, self, 0xc3) = 1;
     }
-
-clear_held:
     FIELD(uint8_t, self, 0xc1) = 0;
 }

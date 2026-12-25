@@ -1,4 +1,21 @@
-#include "../decomp.h"
+#include "../types/std.h"
+
+/* empties dst and joins it to src's ring */
+static void Ref_Assign(uint32_t dst, uint32_t src)
+{
+    if (dst == src)
+        return;
+    VCALL(dst, 4);
+    SharedRef *to = (SharedRef *)dst;
+    SharedRef *ref = (SharedRef *)src;
+    if (ref->next != NULL) {
+        to->next = ref;
+        to->prev = ref->prev;
+        ref->prev->next = to;
+        ref->prev = to;
+    }
+    to->obj = ref->obj;
+}
 
 /* vector<16-byte element>::insert(pos, n, const &value): fill-insert of n copies */
 GAME_FN(0x41ea20, THISCALL, void, Vector_InsertCardViews, (uint32_t self, uint32_t pos, uint32_t count, uint32_t value)) {
@@ -19,30 +36,12 @@ GAME_FN(0x41ea20, THISCALL, void, Vector_InsertCardViews, (uint32_t self, uint32
                 while (pos != from) {
                     from -= 16;
                     back -= 16;
-                    if (back != from) {
-                        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, back, 0), 4), back);
-                        if (FIELD(uint32_t, from, 8) != 0) {
-                            FIELD(uint32_t, back, 8) = from;
-                            FIELD(uint32_t, back, 0xc) = FIELD(uint32_t, from, 0xc);
-                            FIELD(uint32_t, FIELD(uint32_t, from, 0xc), 8) = back;
-                            FIELD(uint32_t, from, 0xc) = back;
-                        }
-                        FIELD(uint32_t, back, 4) = FIELD(uint32_t, from, 4);
-                    }
+                    Ref_Assign(back, from);
                 }
                 uint32_t p = pos;
                 uint32_t stop = pos + count * 16;
                 while (p != stop) {
-                    if (p != value) {
-                        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 4), p);
-                        if (FIELD(uint32_t, value, 8) != 0) {
-                            FIELD(uint32_t, p, 8) = value;
-                            FIELD(uint32_t, p, 0xc) = FIELD(uint32_t, value, 0xc);
-                            FIELD(uint32_t, FIELD(uint32_t, value, 0xc), 8) = p;
-                            FIELD(uint32_t, value, 0xc) = p;
-                        }
-                        FIELD(uint32_t, p, 4) = FIELD(uint32_t, value, 4);
-                    }
+                    Ref_Assign(p, value);
                     p += 16;
                 }
                 FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + count * 16;
@@ -74,56 +73,44 @@ GAME_FN(0x41ea20, THISCALL, void, Vector_InsertCardViews, (uint32_t self, uint32
             return;
         }
     } else {
+        Vector *vector = (Vector *)self;
         /* not enough spare room: build the new contents in a fresh buffer */
-        uint32_t first = FIELD(uint32_t, self, 4);
-        uint32_t grown, size, total, alloc, fresh, p, dst, fill;
-        int32_t clamped;
-        grown = count;
-        if (first != 0) {
-            uint32_t current = (uint32_t)(((int32_t)(last - first)) >> 4);
-            if (!(count < current)) grown = count; else grown = current;
-        }
-        if (first == 0) size = 0;
-        else size = (uint32_t)(((int32_t)(last - first)) >> 4);
-        total = grown + size;
-        clamped = (int32_t)total;
-        if (clamped < 0) clamped = 0;
-        alloc = CALL(Mem_Alloc, (uint32_t)clamped << 4);
-        fresh = alloc;
-        dst = alloc;
-        for (p = FIELD(uint32_t, self, 4); p != pos; p += 16) {
-            CALL(SharedRef_CopyCardView, dst, p);
-            dst += 16;
-        }
-        {
-            uint32_t tail = dst;
-            uint32_t left = count;
-            while (left != 0) {
-                CALL(SharedRef_CopyCardView, tail, value);
-                tail += 16;
-                left--;
-            }
-        }
-        dst = count * 16 + dst;
-        fill = FIELD(uint32_t, self, 8);
-        for (p = pos; p != fill; p += 16) {
-            CALL(SharedRef_CopyCardView, dst, p);
-            dst += 16;
-        }
-        fill = FIELD(uint32_t, self, 8);
-        for (p = FIELD(uint32_t, self, 4); p != fill; p += 16) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
-        }
-        CALL(Mem_Free, FIELD(uint32_t, self, 4));
-        first = FIELD(uint32_t, self, 4);
-        FIELD(uint32_t, self, 0xc) = total * 16 + fresh;
-        if (first != 0) {
-            FIELD(uint32_t, self, 4) = fresh;
-            FIELD(uint32_t, self, 8) = ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 8) - first)) >> 4) + count) * 16 + fresh;
+        SharedRef *old_end = (SharedRef *)last;
+        SharedRef *first = (SharedRef *)vector->first;
+        uint32_t grown = count;
+        if (first != NULL && count < (uint32_t)(old_end - first))
+            grown = old_end - first;
+        uint32_t size = first == NULL ? 0 : old_end - first;
+        uint32_t total = grown + size;
+        int32_t room = (int32_t)total;
+        if (room < 0)
+            room = 0;
+        SharedRef *fresh = (SharedRef *)CALL(Mem_Alloc, (uint32_t)room * sizeof(SharedRef));
+
+        SharedRef *dst = fresh;
+        for (SharedRef *src = (SharedRef *)vector->first; src != (SharedRef *)pos; src++)
+            CALL(SharedRef_CopyCardView, dst++, src);
+        SharedRef *tail = dst;
+        for (uint32_t left = count; left != 0; left--)
+            CALL(SharedRef_CopyCardView, tail++, value);
+        dst += count;
+        SharedRef *old_last = (SharedRef *)vector->last;
+        for (SharedRef *src = (SharedRef *)pos; src != old_last; src++)
+            CALL(SharedRef_CopyCardView, dst++, src);
+
+        old_last = (SharedRef *)vector->last;
+        for (SharedRef *src = (SharedRef *)vector->first; src != old_last; src++)
+            VCALL(src, 0, 0);
+        CALL(Mem_Free, vector->first);
+
+        first = (SharedRef *)vector->first;
+        vector->end = (uint8_t *)(fresh + total);
+        if (first != NULL) {
+            vector->first = (uint8_t *)fresh;
+            vector->last = (uint8_t *)(fresh + ((uint32_t)((SharedRef *)vector->last - first) + count));
             return;
         }
-        FIELD(uint32_t, self, 4) = fresh;
-        FIELD(uint32_t, self, 8) = count * 16 + fresh;
-        return;
+        vector->first = (uint8_t *)fresh;
+        vector->last = (uint8_t *)(fresh + count);
     }
 }

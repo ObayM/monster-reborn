@@ -1,36 +1,32 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
+#include "../types/deck_table.h"
 
-/* removes one tile from a row: counts its card down, closes the gap and pops the row's last slot */
-GAME_FN(0x464be0, THISCALL, uint32_t, DeckTable_RemoveTile, (uint32_t self, uint32_t tile, int32_t row)) {
-    uint32_t card = *(uint32_t *)(*(uint32_t *)(tile + 4) + 0x50);
-    CALL(DeckTable_ChangeCount, self, card, (uint32_t)row, 0xffffffffu);
+/* takes a tile out of a row: counts its card down, moves the later ones up and drops the last slot */
+GAME_FN(0x464be0, THISCALL, uint32_t, DeckTable_RemoveTile, (DeckTable *self, SharedRef *tile, int32_t row)) {
+    uint32_t card = ((CardTile *)tile->obj)->card;
+    CALL(DeckTable_ChangeCount, self, card, row, -1);
 
-    /* (row + 2) * 0x10 lands on self->rows[row] */
-    uint32_t row_vector = (((uint32_t)row + 2) << 4) + self;
-    uint32_t end = *(uint32_t *)(row_vector + 8);
-
-    if (tile + 0x10u != end) {
-        uint32_t cursor = tile + 0x1cu;
+    Vector *refs = (Vector *)((uint32_t)(row + 2) * sizeof(Vector) + (uint32_t)self);    /* &self->rows[row] */
+    uint32_t end = (uint32_t)refs->last;
+    if ((uint32_t)tile + sizeof(SharedRef) != end) {
+        SharedRef *to = tile;
         do {
-            uint32_t dst = cursor - 0x1cu;
-            uint32_t src = cursor - 0xcu;
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)dst + 4), dst);
-            if (*(uint32_t *)(src + 8) != 0) {
-                *(uint32_t *)(dst + 8) = src;
-                *(uint32_t *)(dst + 0xc) = *(uint32_t *)(src + 0xc);
-                *(uint32_t *)(*(uint32_t *)(src + 0xc) + 8) = dst;
-                *(uint32_t *)(src + 0xc) = dst;
+            /* to[0] = to[1], as SharedRef assigns */
+            SharedRef *from = to + 1;
+            VCALL(to, 4);
+            if (from->next) {
+                to->next = from;
+                to->prev = from->prev;
+                from->prev->next = to;
+                from->prev = to;
             }
-            *(uint32_t *)(dst + 4) = *(uint32_t *)(src + 4);
-            cursor += 0x10u;
-        } while (cursor - 0xcu != end);
+            to->obj = from->obj;
+            to++;
+        } while ((uint32_t)(to + 1) != end);
     }
 
-    uint32_t last = *(uint32_t *)(row_vector + 8) - 0x10u;
-    CALL_THIS(*(uint32_t *)*(uint32_t *)last, last, 0);
-
-    uint32_t new_end = *(uint32_t *)(row_vector + 8);
-    new_end -= 0x10u;
-    *(uint32_t *)(row_vector + 8) = new_end;
-    return new_end;
+    uint32_t last = (uint32_t)refs->last - sizeof(SharedRef);
+    VCALL(last, 0, 0);
+    refs->last -= sizeof(SharedRef);
+    return (uint32_t)refs->last;
 }

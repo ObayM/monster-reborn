@@ -1,59 +1,42 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58e670, CDECLCALL, uint32_t, Run_Scapegoat, (uint8_t *self)) {
-    uint32_t side;
-    uint32_t mode;
-    uint32_t r;
-    uint32_t t;
+static inline uint32_t Scapegoat_Player(const Effect *effect)
+{
+    return *(const volatile uint8_t *)((const uint8_t *)effect + 2) & 1;
+}
 
-    if ((self[4] & 4) == 0) {
-        mode = *(volatile uint8_t *)&Ask_RunStep;
-        if (mode >= 0x7cu && mode <= 0x80u) {
-            if (mode == 0x7cu) {
+/* Scapegoat: summons sheep tokens while there is room, then allows no other summon this turn */
+GAME_FN(0x58e670, CDECLCALL, uint32_t, Run_Scapegoat, (Effect *effect)) {
+    if (!effect->negated) {
+        uint32_t step = *(volatile uint8_t *)&Ask_RunStep;
+        if (step >= 0x7c && step <= 0x80) {
+            if (step == 0x7c) {
                 CALL(Trigger_Release);
-                goto default_path;
+                goto done;
             }
-
-            if (mode == 0x80u) {
-                side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                r = CALL(Field_CountFreeZones, side);
-                if ((int32_t)r < 4) {
-                    return r & 0xffff0000u;
+                if (step == 0x80) {
+                    int32_t free_zones = CALL(Field_CountFreeZones, Scapegoat_Player(effect));
+                    if (free_zones < 4)
+                        return free_zones & 0xffff0000u;
+                    if (CALL(Player_CanSpecialSummon, Scapegoat_Player(effect)) == 0)
+                        return 0;
+                    Place *self = &PLAYER_OF(Scapegoat_Player(effect))->places[PLACE_ITSELF];
+                    if ((*(volatile uint32_t *)&self->state & 1 << PLAYER_FLAG_SUMMONED) != 0)
+                        return 0;
+                    CALL(Trigger_Hold);
                 }
-
-                side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                t = CALL(Player_CanSpecialSummon, side);
-                if (t == 0) {
-                    return 0;
-                }
-
-                side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                if ((*(volatile uint32_t *)&GAME_VAR(uint32_t, ADDR(Player_State) + side * 0xd44u)
-                     & 0x10000u) != 0) {
-                    return 0;
-                }
-
-                CALL(Trigger_Hold);
-            }
-
-            side = (*(volatile uint8_t *)(self + 2)) & 1u;
-            t = CALL(Field_CountFreeZones, side);
-            if (t != 0) {
-                r = CALL(Card_FromKind, 0x782u);
-                side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                *(uint32_t *)((uint8_t *)guest_frame() + 0x8) =
-                    (side << 12) | (r & 0xfffu);
-                CALL(Summon_Special, side, (uint8_t *)guest_frame() + 0x8,
-                           1u, 1u, 1u, 0u, 0u);
-                return (uint32_t)(*(volatile uint8_t *)&Ask_RunStep) - 1u;
+            if (CALL(Field_CountFreeZones, Scapegoat_Player(effect)) != 0) {
+                uint32_t id = CALL(Card_FromKind, KIND_SHEEP_TOKEN);
+                uint32_t player = Scapegoat_Player(effect);
+                /* the token's card word, passed by address */
+                *(uint32_t *)((uint8_t *)guest_frame() + 0x8) = (player << 12) | (id & 0xfff);
+                CALL(Summon_Special, player, (uint8_t *)guest_frame() + 0x8, 1, 1, 1, 0, 0);
+                return (uint32_t)*(volatile uint8_t *)&Ask_RunStep - 1;
             }
         }
     }
 
-default_path:
-    side = (*(volatile uint8_t *)(self + 2)) & 1u;
-    CALL(Player_ChangeFlag, side, 0x14u, 1u);
-    side = (*(volatile uint8_t *)(self + 2)) & 1u;
-    r = CALL(Player_ChangeFlag, side, 0x15u, 1u);
-    return r & 0xffff0000u;
+done:
+    CALL(Player_ChangeFlag, Scapegoat_Player(effect), PLAYER_FLAG_NO_NORMAL_SUMMON, 1);
+    return CALL(Player_ChangeFlag, Scapegoat_Player(effect), PLAYER_FLAG_NO_SPECIAL_SUMMON, 1) & 0xffff0000u;
 }

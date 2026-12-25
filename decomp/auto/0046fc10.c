@@ -1,76 +1,79 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/label.h"
 
-/* draws a string of digit glyphs (space = blank glyph, unknown = glyph 10) onto a surface; caches the value at +0xa8 and releases the refcounted string arg */
-GAME_FN(0x46fc10, THISCALL, void, Label_SetNumber, (uint32_t self, uint32_t a1, uint32_t str, int32_t flag, uint32_t a4, int32_t val)) {
-    if (val == FIELD(int32_t, self, 0xa8)) {
+/* draws the number on the label's surface out of the digit strip, unless it already shows it. Cell 10 is for
+ * anything that is not a digit. The format string is released */
+GAME_FN(0x46fc10, THISCALL, void, Label_SetNumber,
+    (Label *self, uint32_t format_alloc, const char *format, int32_t redraw, uint32_t format_room, int32_t value)) {
+    if (value == self->unknown_a8) {
         CALL(String_Tidy, (uint32_t)STACK_ARGS(uint32_t, 0), 1);
         return;
     }
-    if (flag != 0) {
-        char b[64];
-        uint32_t tmp = (uint32_t)val;
-        int32_t rc[4];
-        uint32_t v;
-        uint32_t obj = self + 0x10;
+    if (redraw != 0) {
+        char text[64];
+        uint32_t letter = (uint32_t)value;
+        int32_t cell[4];
+        uint32_t number;
+        Surface *surface = &self->surface;
         uint32_t x = 0;
-        uint32_t src;
-        uint32_t n;
-        char *p;
+        const char *from;
+        uint32_t length;
+        char *at;
 
-        FIELD(int32_t, self, 0xa8) = val;
-        src = str;
-        if (src == 0) src = ADDR(String_Empty);
-        CALL(Sprintf_Format, (uint32_t)b, src, (uint32_t)val);
-        n = 0;
-        if (b[0] != 0) {
-            const char *q = b + 1;
-            char dl;
+        self->unknown_a8 = value;
+        from = format;
+        if (from == 0)
+            from = (const char *)ADDR(String_Empty);
+        CALL(Sprintf_Format, text, from, value);
+        length = 0;
+        if (text[0] != 0) {
+            const char *next = text + 1;
+            char c;
             do {
-                dl = *q;
-                n++;
-                q++;
-            } while (dl != 0);
+                c = *next;
+                length++;
+                next++;
+            } while (c != 0);
         }
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x68), obj,
-                  FIELD(uint32_t, self, 0x90) * n, FIELD(uint32_t, self, 0x94), 0);
-        if (b[0] != 0) {
-            p = b;
+        VCALL(surface, SURFACE_CREATE_CLEARED, FIELD(uint32_t, self, 0x90) * length, FIELD(uint32_t, self, 0x94), 0);
+
+        if (text[0] != 0) {
+            at = text;
             do {
-                int32_t idx;
-                uint32_t g, w, vt, o50;
-                if (*p == ' ') {
-                    idx = -1;
+                int32_t digit;
+                if (*at == ' ') {
+                    digit = -1;
                 } else {
-                    *(char *)&tmp = *p;
-                    idx = (int32_t)CALL(Atoi_Wrapper, (uint32_t)&tmp);
+                    *(char *)&letter = *at;
+                    digit = (int32_t)CALL(Atoi_Wrapper, &letter);
                 }
-                if (idx == -1) idx = 10;
-                g = Label_Pictures;
-                w = FIELD(uint32_t, self, 0x90);
-                rc[1] = 0;
-                rc[0] = (int32_t)(w * (uint32_t)idx);
-                rc[2] = (int32_t)((uint32_t)(idx + 1) * w);
-                rc[3] = FIELD(int32_t, self, 0x94);
-                v = FIELD(uint32_t, self, 0x98);
-                o50 = FIELD(uint32_t, g, 0x50);
-                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o50, 0), 0), o50, (uint32_t)&v);
-                vt = FIELD(uint32_t, g, 0);
-                CALL_THIS(FIELD(uint32_t, vt, 8), g, v, 0xffffffff);
-                FIELD(uint32_t, FIELD(uint32_t, g, 0x28), v * 4) = 0;
-                CALL(Surface_BlitConvert, obj, FIELD(uint32_t, FIELD(uint32_t, g, 0x60), v * 8 + 4), x, 0, (uint32_t)rc, 0, 0);
+                if (digit == -1)
+                    digit = 10;
+
+                uint32_t pictures = Label_Pictures;
+                uint32_t width = FIELD(uint32_t, self, 0x90);
+                cell[1] = 0;
+                cell[0] = (int32_t)(width * (uint32_t)digit);
+                cell[2] = (int32_t)((uint32_t)(digit + 1) * width);
+                cell[3] = FIELD(int32_t, self, 0x94);
+                number = FIELD(uint32_t, self, 0x98);
+                VCALL(FIELD(uint32_t, pictures, 0x50), 0, &number);
+                VCALL(pictures, ASSETLIST_USE, number, 0xffffffff);
+                FIELD(uint32_t, FIELD(uint32_t, pictures, 0x28), number * 4) = 0;
+                CALL(Surface_BlitConvert, surface,
+                     FIELD(uint32_t, FIELD(uint32_t, pictures, 0x60), number * 8 + 4), x, 0, cell, 0, 0);
                 x += FIELD(uint32_t, self, 0x90);
-                p++;
-            } while (*p != 0);
+                at++;
+            } while (*at != 0);
         }
-        FIELD(uint8_t, self, 0x8a) = 1;
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x64), obj, 0, 0);
+        surface->keep_pixels = 1;
+        VCALL(surface, SURFACE_SET_KEY_FROM_PIXEL, 0, 0);
     }
-    if (str != 0) {
-        uint8_t c = FIELD(uint8_t, str, -1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, str - 1);
-        } else {
-            FIELD(uint8_t, str, -1) = (uint8_t)(c - 1);
-        }
+    if (format != 0) {
+        uint8_t users = FIELD(uint8_t, format, -1);
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, format - 1);
+        else
+            FIELD(uint8_t, format, -1) = (uint8_t)(users - 1);
     }
 }

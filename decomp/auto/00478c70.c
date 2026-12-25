@@ -1,122 +1,111 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* vector-like insert of n copies of *val at pos; 16-byte elements, header: begin at 4, end at 8, cap at 0xc */
-static void Elem_CopyAssign(uint32_t *d, uint32_t *s) {
-    CALL_THIS(((uint32_t *)*d)[1], d);
-    if (s[2] != 0) {
-        d[2] = (uint32_t)s;
-        d[3] = s[3];
-        FIELD(uint32_t, s[3], 8) = (uint32_t)d;
-        s[3] = (uint32_t)d;
+/* SharedRef assignment written out: the slot lets go of its object (slot 4) and joins the other's ring */
+static void Ref_Assign(SharedRef *to, SharedRef *from) {
+    VCALL(to, 4);
+    if (from->next) {
+        to->next = from;
+        to->prev = from->prev;
+        from->prev->next = to;
+        from->prev = to;
     }
-    d[1] = s[1];
+    to->obj = from->obj;
 }
 
-GAME_FN(0x478c70, THISCALL, void, Vector_InsertNumberRefs, (uint32_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
-    uint8_t *end = (uint8_t *)self[2];
-    if ((uint32_t)((int32_t)(self[3] - (uint32_t)end) >> 4) < n) {
-        uint32_t begin = self[1];
-        uint32_t grow, size, total, alloc;
-        uint8_t *buf, *p, *dst;
-        if (begin == 0 || n >= (uint32_t)((int32_t)((uint32_t)end - begin) >> 4))
-            grow = n;
-        else
-            grow = (uint32_t)((int32_t)((uint32_t)end - begin) >> 4);
-        if (begin == 0)
-            size = 0;
-        else
-            size = (uint32_t)((int32_t)((uint32_t)end - begin) >> 4);
-        total = grow + size;
-        alloc = ((int32_t)total < 0) ? 0 : total;
-        buf = (uint8_t *)CALL(Mem_Alloc, alloc << 4);
-        dst = buf;
-        for (p = (uint8_t *)self[1]; p != pos; p += 0x10) {
-            CALL(SharedRef_CopyNumber, dst, p);
-            dst += 0x10;
+/* a Vector with its positions read as numbers, as the original's code does */
+typedef struct {
+    uint32_t alloc;
+    uint32_t first;
+    uint32_t last;
+    uint32_t end;
+} Elements;
+
+/* std::vector::insert of n copies of *value at pos, for 16 byte references to numbers */
+GAME_FN(0x478c70, THISCALL, void, Vector_InsertNumberRefs, (Elements *self, uint8_t *pos, uint32_t n, uint8_t *value)) {
+    uint8_t *last = (uint8_t *)self->last;
+
+    if ((uint32_t)((int32_t)(self->end - (uint32_t)last) >> 4) < n) {
+        /* no room: move everything to a new block */
+        uint8_t *first = (uint8_t *)self->first;
+        uint32_t grow = !first || n >= (uint32_t)((last - first) >> 4) ? n : (uint32_t)((last - first) >> 4);
+        uint32_t size = first ? (last - first) >> 4 : 0;
+        uint32_t room = grow + size;
+        uint32_t wanted = (int32_t)room < 0 ? 0 : room;
+        uint8_t *memory = (uint8_t *)CALL(Mem_Alloc, wanted << 4);
+
+        uint8_t *to = memory;
+        for (uint8_t *from = (uint8_t *)self->first; from != pos; from += 16) {
+            CALL(SharedRef_CopyNumber, to, from);
+            to += 16;
         }
-        {
-            uint8_t *q = dst;
-            uint32_t c;
-            for (c = n; c != 0; c--) {
-                CALL(SharedRef_CopyNumber, q, val);
-                q += 0x10;
-            }
+        uint8_t *slot = to;
+        for (uint32_t left = n; left != 0; left--) {
+            CALL(SharedRef_CopyNumber, slot, value);
+            slot += 16;
         }
-        dst = n * 0x10 + dst;
-        end = (uint8_t *)self[2];
-        for (p = pos; p != end; p += 0x10) {
-            CALL(SharedRef_CopyNumber, dst, p);
-            dst += 0x10;
+        to += n * 16;
+        last = (uint8_t *)self->last;
+        for (uint8_t *from = pos; from != last; from += 16) {
+            CALL(SharedRef_CopyNumber, to, from);
+            to += 16;
         }
-        {
-            uint8_t *e = (uint8_t *)self[2];
-            for (p = (uint8_t *)self[1]; p != e; p += 0x10)
-                CALL_THIS(((uint32_t *)*(uint32_t *)p)[0], p, 0);
-        }
-        CALL(Mem_Free, self[1]);
-        begin = self[1];
-        self[3] = total * 0x10 + (uint32_t)buf;
-        if (begin == 0) {
-            self[1] = (uint32_t)buf;
-            self[2] = n * 0x10 + (uint32_t)buf;
+
+        uint8_t *old_last = (uint8_t *)self->last;
+        for (uint8_t *old = (uint8_t *)self->first; old != old_last; old += 16)
+            VCALL(old, 0, 0);
+        CALL(Mem_Free, self->first);
+        first = (uint8_t *)self->first;
+        self->end = (uint32_t)memory + room * 16;
+        if (!first) {
+            self->first = (uint32_t)memory;
+            self->last = (uint32_t)memory + n * 16;
         } else {
-            self[1] = (uint32_t)buf;
-            self[2] = ((((uint32_t)((int32_t)(self[2] - begin) >> 4)) + n) * 0x10) + (uint32_t)buf;
+            self->first = (uint32_t)memory;
+            self->last = (uint32_t)memory + (((int32_t)(self->last - (uint32_t)first) >> 4) + n) * 16;
         }
         return;
     }
 
-    if ((uint32_t)((int32_t)((uint32_t)end - (uint32_t)pos) >> 4) < n) {
-        uint32_t bytes = n * 0x10;
-        uint8_t *dst = pos + bytes;
-        uint8_t *p;
-        uint8_t *e;
-        uint32_t cnt;
-        for (p = pos; p != end; p += 0x10) {
-            CALL(SharedRef_CopyNumber, dst, p);
-            dst += 0x10;
+    if ((uint32_t)((last - pos) >> 4) < n) {
+        /* what follows pos moves past the old end */
+        uint32_t bytes = n * 16;
+        uint8_t *to = pos + bytes;
+        for (uint8_t *from = pos; from != last; from += 16) {
+            CALL(SharedRef_CopyNumber, to, from);
+            to += 16;
         }
-        e = (uint8_t *)self[2];
-        cnt = n - (uint32_t)((int32_t)((uint32_t)e - (uint32_t)pos) >> 4);
-        while (cnt != 0) {
-            CALL(SharedRef_CopyNumber, e, val);
-            e += 0x10;
-            cnt--;
+        uint8_t *slot = (uint8_t *)self->last;
+        for (uint32_t left = n - (uint32_t)((slot - pos) >> 4); left != 0; left--) {
+            CALL(SharedRef_CopyNumber, slot, value);
+            slot += 16;
         }
-        e = (uint8_t *)self[2];
-        for (p = pos; p != e; p += 0x10)
-            CALL(SharedRef_Assign, p, val);
-        self[2] = self[2] + bytes;
+        uint8_t *old_last = (uint8_t *)self->last;
+        for (uint8_t *at = pos; at != old_last; at += 16)
+            CALL(SharedRef_Assign, at, value);
+        self->last += bytes;
         return;
     }
 
     if (n == 0)
         return;
-    {
-        uint32_t bytes = n * 0x10;
-        uint8_t *src = end - bytes;
-        uint8_t *dst = end;
-        uint8_t *s, *d, *p, *lim;
-        while (src != end) {
-            CALL(SharedRef_CopyNumber, dst, src);
-            src += 0x10;
-            dst += 0x10;
-        }
-        d = (uint8_t *)self[2];
-        s = d - bytes;
-        if (pos != s) {
-            do {
-                s -= 0x10;
-                d -= 0x10;
-                if (d != s)
-                    Elem_CopyAssign((uint32_t *)d, (uint32_t *)s);
-            } while (s != pos);
-        }
-        lim = pos + bytes;
-        for (p = pos; p != lim; p += 0x10) {
-            if (p != val)
-                Elem_CopyAssign((uint32_t *)p, (uint32_t *)val);
-        }
-        self[2] = self[2] + bytes;
+
+    uint32_t bytes = n * 16;
+    uint8_t *to = last;
+    for (uint8_t *from = last - bytes; from != last; from += 16) {
+        CALL(SharedRef_CopyNumber, to, from);
+        to += 16;
     }
+    uint8_t *back = (uint8_t *)self->last;
+    for (uint8_t *from = back - bytes; from != pos;) {
+        from -= 16;
+        back -= 16;
+        if (back != from)
+            Ref_Assign((SharedRef *)back, (SharedRef *)from);
+    }
+    uint8_t *limit = pos + bytes;
+    for (uint8_t *at = pos; at != limit; at += 16) {
+        if (at != value)
+            Ref_Assign((SharedRef *)at, (SharedRef *)value);
+    }
+    self->last += bytes;
 }

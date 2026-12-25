@@ -1,73 +1,49 @@
-#include "../pictures.h"
+#include "../types/asset_list.h"
+#include "../types/list_screen.h"
+#include "../types/thin_scroll_bar.h"
 
-/* handles the mouse wheel over the file list: moves the scroll value by one and refreshes the scroll bar */
-GAME_FN(0x4714e0, THISCALL, uint32_t, ListScreen_HandleWheel, (uint32_t self)) {
-    int32_t picture = 0, width = 0, height = 0, mouse_x = 0, mouse_y = 0;
-    uint32_t obj, fn;
-    int32_t left, top, right, bottom, wheel;
-    uint32_t scroll;
+/* moves the scroll bar on the mouse wheel over the window and fits it to the number of names */
+GAME_FN(0x4714e0, THISCALL, uint32_t, ListScreen_HandleWheel, (ListScreen *self)) {
+    int32_t number = 0, width = 0, height = 0, mouse_x = 0, mouse_y = 0;
 
-    obj = FIELD(uint32_t, self, 0x60);
-    fn = FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0);
-    CALL_THIS(fn, obj, &picture);
+    VCALL(self->panel.pictures.list.ref.obj, 0, &number);
+    Layout *pictures = &self->panel.pictures;
+    VCALL(pictures, ASSETLIST_USE, number, 0xffffffff);
+    FIELD(int32_t *, pictures, 0x28)[number] = 0;
+    Surface *window = (Surface *)((OwnedPtr *)pictures->list.images.first)[number].ptr;
+    VCALL(window, SURFACE_GET_SIZE, &width, &height);
 
-    obj = self + 0x10;
-    fn = FIELD(uint32_t, FIELD(uint32_t, obj, 0), 8);
-    CALL_THIS(fn, obj, picture, 0xffffffff);
+    int32_t top = self->top;
+    int32_t left = self->left;
+    int32_t bottom = height + top;
+    int32_t right = left + width;
+    VCALL(self->panel.mouse, 4, &mouse_x, &mouse_y);
 
-    FIELD(int32_t, FIELD(uint32_t, self, 0x38), picture * 4) = 0;
-
-    obj = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), picture * 8 + 4);
-    fn = FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x38);
-    CALL_THIS(fn, obj, &width, &height);
-
-    top = FIELD(int32_t, self, 0x270);
-    left = FIELD(int32_t, self, 0x26c);
-    bottom = height + top;
-    right = left + width;
-
-    obj = FIELD(uint32_t, self, 0x9c);
-    fn = FIELD(uint32_t, FIELD(uint32_t, obj, 0), 4);
-    CALL_THIS(fn, obj, &mouse_x, &mouse_y);
-
+    ThinScrollBar *bar = (ThinScrollBar *)self->scroll;
     if (mouse_x > left && mouse_x < right && mouse_y > top && mouse_y < bottom) {
-        obj = FIELD(uint32_t, self, 0x9c);
-        fn = FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x44);
-        wheel = (int32_t)CALL_THIS(fn, obj);
+        int32_t wheel = VCALL(self->panel.mouse, 0x44);
         if (wheel > 0) {
-            if (FIELD(uint8_t, self, 0x12c) != 0) {
-                int32_t value = FIELD(int32_t, self, 0x144);
-                int32_t limit = FIELD(int32_t, self, 0x148);
-                FIELD(int32_t, self, 0x144) = value - (value > limit ? 1 : 0);
-            }
+            if (bar->enabled)
+                bar->value -= bar->value > bar->min;
         } else if (wheel < 0) {
-            if (FIELD(uint8_t, self, 0x12c) != 0) {
-                int32_t value = FIELD(int32_t, self, 0x144);
-                int32_t limit = FIELD(int32_t, self, 0x14c);
-                FIELD(int32_t, self, 0x144) = value + (value < limit ? 1 : 0);
-            }
+            if (bar->enabled)
+                bar->value += bar->value < bar->max;
         }
     }
 
-    scroll = self + 0xf0;
-    {
-        uint32_t first = FIELD(uint32_t, self, 0xdc8);
-        int32_t count = 0;
-        int needs_scroll = 0;
-        if (first != 0) {
-            count = (int32_t)(FIELD(uint32_t, self, 0xdcc) - first) >> 4;
-            needs_scroll = ((uint32_t)count > 6);
-        }
-        if (!needs_scroll) {
-            if (FIELD(uint8_t, self, 0x12c) != 0) {
-                FIELD(uint8_t, scroll, 0x3c) = 0;
-                FIELD(uint32_t, scroll, 0x34) = 0xffffffff;
-            }
-        } else {
-            FIELD(uint32_t, scroll, 0x58) = 0;
-            FIELD(int32_t, scroll, 0x5c) = count - 6;
-        }
+    /* six names fit */
+    int32_t count = 0;
+    int too_many = 0;
+    if (self->names.first != 0) {
+        count = (int32_t)((uint32_t)self->names.last - (uint32_t)self->names.first) >> 4;
+        too_many = (uint32_t)count > 6;
     }
-    fn = FIELD(uint32_t, FIELD(uint32_t, scroll, 0), 0x34);
-    return CALL_THIS(fn, scroll);
+    if (too_many) {
+        bar->min = 0;
+        bar->max = count - 6;
+    } else if (bar->enabled) {
+        bar->enabled = 0;
+        bar->unknown_34 = -1;
+    }
+    return VCALL(bar, 0x34);
 }

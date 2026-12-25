@@ -1,97 +1,51 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct CardAction CardAction;
-struct CardAction {
-    uint16_t id;        /* 0x00 */
-    uint16_t code;      /* 0x02 */
-    uint16_t attr;      /* 0x04 */
-    uint8_t  rest[14];  /* 0x06 */
-};
-_Static_assert(offsetof(CardAction, id) == 0x00, "CardAction.id");
-_Static_assert(offsetof(CardAction, code) == 0x02, "CardAction.code");
-_Static_assert(offsetof(CardAction, attr) == 0x04, "CardAction.attr");
-_Static_assert(offsetof(CardAction, rest) == 0x06, "CardAction.rest");
-_Static_assert(sizeof(CardAction) == 0x14, "CardAction.size");
-
-static uint32_t ExtractEntryValue(uint32_t entry) {
-    return ((entry >> 12) & 1u) + (((entry >> 24) & 0x7fu) * 2u);
+/* the effect the card's own checks are run on: who uses it, from where, and its serial number */
+static void init_response(Effect *effect, uint32_t id, uint32_t from, uint32_t card_word)
+{
+    effect->id = id;
+    effect->from = from;
+    effect->flags = Card_Serial(card_word) << 5 & 0x1fe0;
+    for (uint32_t i = 0; i < 5; i++) effect->targets[i] = 0;
+    effect->value = 0;
 }
 
-static void InitCardAction(CardAction *a, uint32_t id, uint32_t code, uint32_t entry) {
-    uint32_t i;
-    a->id = (uint16_t)id;
-    a->code = (uint16_t)code;
-    a->attr = (uint16_t)((ExtractEntryValue(entry) << 5) & 0x1fe0u);
-    for (i = 0; i < 14u; ++i) a->rest[i] = 0;
-}
-
-static void CommitScanSuccess(uint32_t idx, uint32_t entryAddr, uint32_t player, uint32_t id) {
-    uint32_t entry;
-    uint32_t val;
-    uint32_t old0a;
-    uint32_t cx;
-    uint32_t old0c;
-    uint32_t rem;
-    uint32_t v4;
-    uint16_t dx0e;
-    uint16_t dx0c;
-    uint8_t old0e;
-    int32_t s;
-    uint32_t q;
-
-    Menu_Cursor = (uint16_t)(Menu_Cursor & 0x00ffu);
+/* notes in the menu that the computer uses the card at this place */
+static void pick_response(uint32_t place, uint32_t spot, uint32_t player, uint32_t id)
+{
+    Menu_Cursor &= 0xff;
     Menu_Card = (uint16_t)id;
 
-    entry = GAME_VAR(uint32_t, entryAddr);
-    val = ExtractEntryValue(entry);
+    uint32_t serial = Card_Serial(GAME_VAR(uint32_t, spot));
+    uint8_t old_serial = GAME_VAR(uint8_t, ADDR(Menu_Serial));
+    Menu_Serial ^= (uint16_t)((serial ^ old_serial) & 0xff);
 
-    old0e = GAME_VAR(uint8_t, ADDR(Menu_Serial));
-    dx0e = (uint16_t)((val ^ (uint32_t)old0e) & 0xffu);
-    Menu_Serial = (uint16_t)(Menu_Serial ^ dx0e);
+    int32_t at = (int32_t)place;
+    uint32_t row = (uint32_t)(at / 5);
+    uint8_t old_place = GAME_VAR(uint8_t, ADDR(Menu_Place));
+    Menu_Place = (uint16_t)((((player & 1) << 8) | old_place) ^ (row * 5) << 9);
 
-    s = (int32_t)idx;
-    q = (uint32_t)(s / 5);
-    old0a = GAME_VAR(uint8_t, ADDR(Menu_Place));
-    cx = ((player & 1u) << 8) | old0a;
-    cx ^= (q * 5u) << 9;
-    Menu_Place = (uint16_t)cx;
+    uint32_t column = (uint32_t)(at % 5);
+    uint8_t old_index = GAME_VAR(uint8_t, ADDR(Menu_Index));
+    Menu_Index ^= (uint16_t)(((column & 0xff) ^ old_index) & 0xff);
 
-    rem = (uint32_t)(s % 5);
-    old0c = GAME_VAR(uint8_t, ADDR(Menu_Index));
-    dx0c = (uint16_t)(((rem & 0xffu) ^ old0c) & 0xffu);
-    Menu_Index = (uint16_t)(Menu_Index ^ dx0c);
-
-    v4 = GAME_VAR(uint32_t, ADDR(Menu_State));
-    v4 = (v4 & 0xff9fu) | 0x1au;
-    Menu_State = (uint16_t)v4;
+    uint32_t state = GAME_VAR(uint32_t, ADDR(Menu_State));
+    Menu_State = (uint16_t)((state & 0xff9f) | 0x1a);
 }
 
 GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
-        (uint32_t player, uint32_t card, uint32_t arg3)) {
-    uint32_t id;
-    uint32_t count;
-    uint32_t p;
-    int32_t i;
+        (uint32_t player, uint32_t card, uint32_t cause)) {
+    uint32_t id = CALL(Card_FromKind, GAME_VAR(uint16_t, card)) & 0xffff;
 
-    id = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, card)) & 0xffffu;
-
-    if (CALL(Card_IsNegated, player, 5u, id) != 0) {
+    if (CALL(Card_IsNegated, player, PLACE_SPELL, id) != 0) {
         return 0;
     }
 
-    count = GAME_VAR(uint32_t, ADDR(Chain_Count)) & 0xffffu;
-    if ((int32_t)count > 0) {
-        p = ADDR(Chain_Links);
-        i = 0;
-        do {
-            if (((uint32_t)(GAME_VAR(uint8_t, p + 2) & 1u)) == player) {
-                if (GAME_VAR(uint16_t, p) == (uint16_t)id) {
-                    return 0;
-                }
-            }
-            ++i;
-            p += 0x14u;
-        } while (i < (int32_t)count);
+    uint32_t count = GAME_VAR(uint32_t, ADDR(Chain_Count)) & 0xffff;
+    for (int32_t i = 0; i < (int32_t)count; i++) {
+        if ((*(uint8_t *)&CHAIN[i].from & 1) == player) {
+            if (CHAIN[i].id == (uint16_t)id) return 0;
+        }
     }
 
     if (CALL(Card_IsMonster, id) != 0) {
@@ -101,19 +55,18 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
         int32_t idx;
 
         for (idx = 0; idx <= 4; ++idx, ptr += 0x90u) {
-            uint32_t entry = GAME_VAR(uint32_t, ptr);
-            CardAction act;
+            uint32_t entry = ((Place *)ptr)->card.word;
+            Effect act;
 
-            if ((entry & 0xfffu) != id) continue;
-            if ((GAME_VAR(uint8_t, ptr + 6) & 2u) == 0) continue;
+            if ((entry & 0xfff) != id) continue;
+            if (!((uint8_t)((Place *)ptr)->flags & 2)) continue;
 
-            InitCardAction(&act, id,
-                           pbit | (((uint32_t)idx & 0x1fu) << 1), entry);
+            init_response(&act, id, pbit | (((uint32_t)idx & 0x1fu) << 1), entry);
 
-            if (CALL(Effect_CanUseFaceUp, (uint32_t)&act, arg3) == 0) continue;
-            if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) continue;
+            if (CALL(Effect_CanUseFaceUp, &act, cause) == 0) continue;
+            if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), &act, cause) == 0) continue;
 
-            CommitScanSuccess((uint32_t)idx, ptr, player, id);
+            pick_response((uint32_t)idx, ptr, player, id);
             return 1;
         }
         return 0;
@@ -125,52 +78,50 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
 
         for (idx = 5; idx <= 10; ++idx, ptr += 0x90u) {
             uint32_t entry = GAME_VAR(uint32_t, ptr);
-            CardAction act;
-            uint32_t helperret;
+            Effect act;
+            uint32_t usable;
 
             if ((entry & 0xfffu) != id) continue;
 
-            InitCardAction(&act, id,
-                           pbit | (((uint32_t)idx & 0x1fu) << 1), entry);
+            init_response(&act, id, pbit | (((uint32_t)idx & 0x1fu) << 1), entry);
 
             if ((GAME_VAR(uint8_t, ptr + 6) & 2u) != 0) {
-                helperret = CALL(Effect_CanUseFaceUp, (uint32_t)&act, arg3);
+                usable = CALL(Effect_CanUseFaceUp, &act, cause);
             } else {
-                helperret = CALL(Effect_CanUseSet, (uint32_t)&act, arg3);
+                usable = CALL(Effect_CanUseSet, &act, cause);
             }
-            if (helperret == 0) continue;
-            if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) continue;
+            if (usable == 0) continue;
+            if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), &act, cause) == 0) continue;
 
-            CommitScanSuccess((uint32_t)idx, ptr, player, id);
+            pick_response((uint32_t)idx, ptr, player, id);
             return 1;
         }
 
         {
             uint32_t raw = GAME_VAR(uint16_t, card);
             int32_t found = (int32_t)CALL(Hand_FindKind, player, raw);
-            uint32_t tblIndex;
-            uint32_t entryAddr;
+            uint32_t at;
+            uint32_t in_hand;
             uint32_t entry;
-            CardAction act;
+            Effect act;
 
             if (found < 0) return 0;
 
-            tblIndex = (uint32_t)found + pbit * 0x351u;
-            entryAddr = ADDR(Player_Hand) + tblIndex * 4u;
-            entry = GAME_VAR(uint32_t, entryAddr);
+            at = (uint32_t)found + pbit * 0x351u;
+            in_hand = ADDR(Player_Hand) + at * 4u;
+            entry = GAME_VAR(uint32_t, in_hand);
 
-            InitCardAction(&act, id, pbit | 0x16u, entry);
+            init_response(&act, id, pbit | PLACE_HAND << 1, entry);
 
-            if (CALL(Effect_CanUseSet, (uint32_t)&act, arg3) == 0) return 0;
-            if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) return 0;
+            if (CALL(Effect_CanUseSet, &act, cause) == 0) return 0;
+            if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), &act, cause) == 0) return 0;
 
-            Menu_Cursor =
-                (uint16_t)(Menu_Cursor & 0x00ffu);
+            Menu_Cursor &= 0xff;
             Menu_Card = (uint16_t)id;
 
             {
-                uint32_t entry2 = GAME_VAR(uint32_t, entryAddr);
-                uint32_t val = ExtractEntryValue(entry2);
+                uint32_t again = GAME_VAR(uint32_t, in_hand);
+                uint32_t val = Card_Serial(again);
                 uint8_t old0e = GAME_VAR(uint8_t, ADDR(Menu_Serial));
                 uint16_t dx0e = (uint16_t)((val ^ (uint32_t)old0e) & 0xffu);
                 uint8_t old0c = GAME_VAR(uint8_t, ADDR(Menu_Index));

@@ -1,70 +1,70 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../types/tutorial.h"
 
-/* builds a tutorial speech balloon: its picture list, its text layout and the popup file it loads */
-GAME_FN(0x48c1b0, THISCALL, uint32_t, Balloon_Construct, (uint8_t *self)) {
-    uint8_t nameAlloc = ORIG_STACK(uint8_t, 0x12);
-    uint8_t prefixAlloc = ORIG_STACK(uint8_t, 0x13);
-    uint8_t createdRef[0x10];   /* the SharedRef the factory fills in */
-    uint8_t prefixString[0x10];
-    uint8_t nameString[0x10];
-    uint32_t joinedName[4];     /* the joined file name, a String passed on by value */
+static inline void Layout_Construct(Layout *layout, uint8_t name_alloc) {
+    CALL(AssetList_Construct, layout);
+    layout->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &layout->list.images);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    layout->list.has_load_options = 0;
+    layout->list.load_option_c = 0;
+    layout->list.load_option_b = 0;
+    layout->list.load_option_a = 0;
+    layout->name.alloc = name_alloc;
+    CALL(String_Tidy, &layout->name, 0);
+    layout->list.vtbl = ADDR(Layout_Vtable);
+}
+
+/* loads from a file, the name is passed by value */
+static inline void Layout_Load(Layout *layout, const uint32_t *name) {
+    VCALL(layout, 0, name[0], name[1], name[2], name[3]);
+}
+
+/* lets go of a name's text */
+static inline void Name_Release(char *text) {
+    if (!text) return;
+    uint8_t users = text[-1];
+    if (users == 0 || users == 0xff) CALL(Mem_Free, text - 1);
+    else text[-1] = users - 1;
+}
+
+GAME_FN(0x48c1b0, THISCALL, uint32_t, Balloon_Construct, (Balloon *self)) {
+    /* the empty allocators, whatever is on the original's stack */
+    uint8_t name_alloc = ORIG_STACK(uint8_t, 0x12);
+    uint8_t prefix_alloc = ORIG_STACK(uint8_t, 0x13);
 
     CALL(ScreenObject_Construct, self, 1);
-    FIELD(uint32_t, self, 0x14) = 0;
+    self->cursor_frame = 0;
+    Layout_Construct(&self->pictures, name_alloc);
 
-    CALL(AssetList_Construct, self + 0x18);
-    FIELD(uint32_t, self, 0x18) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, self + 0x74);
-    FIELD(uint32_t, self, 0x18) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, self, 0x84) = 0;
-    FIELD(uint32_t, self, 0x90) = 0;
-    FIELD(uint32_t, self, 0x8c) = 0;
-    FIELD(uint32_t, self, 0x88) = 0;
+    TextLayoutRef *text = (TextLayoutRef *)self->text_layout;
+    text->layout.obj = NULL;
+    text->layout.vtbl = ADDR(SharedRef_TextLayoutVtable);
+    text->layout.prev = NULL;
+    text->layout.next = NULL;
+    text->vtbl = ADDR(TextLayoutRef_Vtable);
 
-    FIELD(uint8_t, self, 0x94) = nameAlloc;
-    CALL(String_Tidy, self + 0x94, 0);
-    FIELD(uint32_t, self, 0x18) = ADDR(Layout_Vtable);
+    /* a text layout of its own, from the factory */
+    SharedRef made;
+    uint32_t result = VCALL(TextLayout_Factory, 4, &made);
+    CALL(SharedRef_Assign, &text->layout, result);
+    made.vtbl = ADDR(SharedRef_TextLayoutVtable);
+    CALL(SharedRef_Release, &made);
+    made.vtbl = ADDR(BaseRef_Vtable);
 
-    FIELD(uint32_t, self, 0xac) = 0;
-    FIELD(uint32_t, self, 0xa8) = ADDR(SharedRef_TextLayoutVtable);
-    FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0xa4) = ADDR(TextLayoutRef_Vtable);
+    self->vtbl = ADDR(Balloon_Vtable);
+    FIELD(uint32_t, self, 0x0c) = 0x701;        /* the ScreenObject's layer */
 
-    uint32_t factory = TextLayout_Factory;
-    uint32_t factoryVtbl = *(uint32_t *)factory;
-    uint32_t created = CALL_THIS(((uint32_t *)factoryVtbl)[1], factory, (uint32_t)createdRef);
-    CALL(SharedRef_Assign, self + 0xa8, created);
-    *(uint32_t *)createdRef = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, createdRef);
-    *(uint32_t *)createdRef = ADDR(BaseRef_Vtable);
+    String name, prefix;
+    uint32_t path[4];
+    uint32_t name_string = CALL(String_Construct, &name, STR(0x5ec808, "tutorial/popup.txt"), (uint32_t)&name_alloc);
+    uint32_t prefix_string = CALL(String_Construct, &prefix, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&prefix_alloc);
+    CALL(String_Concat, path, prefix_string, name_string);
+    Layout_Load(&self->pictures, path);
+    CALL(String_Tidy, &prefix, 1);
+    Name_Release(name.text);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(Balloon_Vtable);
-    FIELD(uint32_t, self, 0x0c) = 0x701;
-    uint32_t nameStr = CALL(String_Construct, nameString, STR(0x5ec808, "tutorial/popup.txt"), (uint32_t)&nameAlloc);
-    uint32_t prefixStr = CALL(String_Construct, prefixString, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&prefixAlloc);
-
-    CALL(String_Concat, (uint32_t)joinedName, prefixStr, nameStr);
-
-    uint32_t layoutVtbl = FIELD(uint32_t, self, 0x18);
-    uint32_t loadFn = *(uint32_t *)layoutVtbl;
-    CALL_THIS(loadFn, self + 0x18, joinedName[0], joinedName[1], joinedName[2], joinedName[3]);
-
-    CALL(String_Tidy, prefixString, 1);
-
-    /* lets go of the name string's text, as Text_Release does */
-    uint32_t text = *(uint32_t *)(nameString + 4);
-    if (text != 0) {
-        uint8_t *users = (uint8_t *)(text - 1);
-        uint8_t count = *users;
-        if (count == 0 || count == 0xff) {
-            CALL(Mem_Free, (uint32_t)users);
-        } else {
-            *users = (uint8_t)(count - 1);
-        }
-    }
-
-    FIELD(uint8_t, self, 0x10) = 0;
-    FIELD(uint8_t, self, 0x11) = 0;
+    self->active = 0;
+    self->option_11 = 0;
     return (uint32_t)self;
 }

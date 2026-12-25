@@ -1,118 +1,78 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x594520, CDECLCALL, uint32_t, Ask_KunaiWithChain, (uint8_t *param_1))
+/* IS_COMPUTER with all four bytes read */
+static inline int Kunai_IsComputer(uint32_t player) {
+    return (((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> player & 1) != 0;
+}
+
+/* Asking which monster Kunai With Chain is attached to. */
+GAME_FN(0x594520, CDECLCALL, uint32_t, Ask_KunaiWithChain, (Effect *effect))
 {
-    uint32_t state = Ask_TargetStep;
-
-    switch (state) {
+    switch (Ask_TargetStep) {
     case 0: {
-        int32_t iVar3;
-        uint32_t bVar1 = 0;
+        /* set when it answers an attack by the other player's monster, which can be targeted */
+        int foreign_attacker = 0;
 
-        FIELD(uint16_t, param_1, 4) =
-            (uint16_t)(FIELD(uint16_t, param_1, 4) & 0x1fffu);
+        effect->flags &= 0x1fff;    /* target_count = 0 */
+        int32_t targets = CALL(Effect_CountTargets, effect);
 
-        iVar3 = (int32_t)CALL(Effect_CountTargets, param_1);
-
-        if ((FIELD(uint16_t, param_1, 2) & 0x0fc0u) == 0x0480u) {
-            uint8_t bVar6 = FIELD(uint8_t, param_1, 0x10);
-            uint32_t uVar5 = (uint32_t)FIELD(uint8_t, param_1, 0x11);
-            uint32_t idx1 = (uint32_t)(bVar6 & 1u) * 0x351u + uVar5 * 0x24u;
-            uint32_t v1 = GAME_VAR(uint32_t, (ADDR(Place_Card) + idx1 * 4u));
-
-            if ((v1 & 0xfffu) != 0) {
-                uint32_t addr2 = ADDR(Place_Flags) + uVar5 * 0x90u
-                                 + (uint32_t)(bVar6 & 1u) * 0xd44u;
-                uint8_t v2 = GAME_VAR(uint8_t, addr2);
-
-                if ((v2 & 1u) == 0) {
-                    if (CALL(Place_CanBeTargeted, (uint32_t)bVar6, uVar5) != 0) {
-                        if (((uint32_t)FIELD(uint16_t, param_1, 2) & 1u)
-                            != (uint32_t)bVar6) {
-                            bVar1 = 1;
-                        }
-                    }
-                }
-            }
+        if (effect->index == TRIGGER_ATTACK) {
+            uint8_t player = FIELD(uint8_t, effect, 0x10);
+            uint32_t place = FIELD(uint8_t, effect, 0x11);
+            Place *attacker = PLACE_OF(player, place);
+            if (attacker->card.id != 0 && !attacker->defense && CALL(Place_CanBeTargeted, player, place) != 0
+                && (effect->from & 1) != player)
+                foreign_attacker = 1;
         }
 
-        if (iVar3 < 1) {
-            if (bVar1 != 0) {
+        if (targets < 1) {
+            if (foreign_attacker)
                 Dialog_Answer = 0;
-            }
-        } else if (bVar1 != 0) {
-            uint32_t shiftCount =
-                (uint32_t)FIELD(uint16_t, param_1, 2) & 1u;
-            uint32_t sel =
-                (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
-            sel = (sel >> (shiftCount & 31u)) & 1u;
-
-            if (sel == 0) {
-                CALL(Dialog_SetText, 0x103u);
-                CALL(Dialog_SetKind, 3u, 0xffffffffu);
-            } else {
-                Dialog_Answer = 2;
-            }
-        } else {
+        } else if (!foreign_attacker) {
             Dialog_Answer = 1;
+        } else if (Kunai_IsComputer(effect->from & 1)) {
+            Dialog_Answer = 2;
+        } else {
+            CALL(Dialog_SetText, 0x103);
+            CALL(Dialog_SetKind, 3, 0xffffffff);
         }
         break;
     }
 
     case 1:
-        FIELD(uint16_t, param_1, 10) =
-            (uint16_t)(Dialog_Answer + 1u);
-        if (Dialog_Answer == 0) {
+        effect->targets[2] = (uint16_t)(Dialog_Answer + 1);
+        if (Dialog_Answer == 0)
             return 1;
-        }
         break;
 
     case 2: {
-        uint32_t bit =
-            (uint32_t)FIELD(uint16_t, param_1, 2) & 1u;
-        uint32_t sel =
-            ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u) >> (bit & 31u);
-
-        if ((sel & 1u) != 0) {
-            uint32_t uVar2 =
-                CALL(Cpu_PickEquipTarget, param_1, bit, 0xffffffffu, 1u);
-            uint32_t bitAfter =
-                (uint32_t)FIELD(uint8_t, param_1, 2) & 1u;
-            CALL(Effect_AddTarget, param_1, bitAfter, uVar2);
+        uint32_t player = effect->from & 1;
+        if (Kunai_IsComputer(player)) {
+            uint32_t target = CALL(Cpu_PickEquipTarget, effect, player, 0xffffffff, 1);
+            CALL(Effect_AddTarget, effect, effect->from & 1, target);
             return 1;
         }
-        CALL(Dialog_SetText, 0x79u);
+        CALL(Dialog_SetText, 0x79);
         break;
     }
 
     case 3: {
-        uint32_t iVar3;
-        uint32_t uVar2;
-
-        if ((Input_Pressed & 0x102u) != 0) {
+        if ((Input_Pressed & 0x102) != 0) {
             Ask_TargetStep--;
             return 0;
         }
-
         CALL(Hint_WrongTarget);
-        iVar3 = CALL(Pick_ClickedOn, 0xe0u);
-        uVar2 = Cursor_Player;
-
-        if (iVar3 != 0) {
-            uint32_t iVar4;
-            iVar3 = Cursor_Index
-                    + Cursor_Place;
-            iVar4 = CALL(Effect_IsTarget, param_1,
-                               Cursor_Player, iVar3);
-            if (iVar4 != 0) {
-                uint32_t r = CALL(Ask_ConfirmTarget, param_1, uVar2, iVar3);
-                if (r != 0) {
-                    Ask_TargetStep++;
-                    return 1;
-                }
-            }
-        }
-        return 0;
+        uint32_t clicked = CALL(Pick_ClickedOn, 0xe0);
+        uint32_t player = Cursor_Player;
+        if (clicked == 0)
+            return 0;
+        uint32_t place = Cursor_Index + Cursor_Place;
+        if (CALL(Effect_IsTarget, effect, Cursor_Player, place) == 0)
+            return 0;
+        if (CALL(Ask_ConfirmTarget, effect, player, place) == 0)
+            return 0;
+        Ask_TargetStep++;
+        return 1;
     }
 
     default:

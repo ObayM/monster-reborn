@@ -1,37 +1,39 @@
+#include "../types/card_tile.h"
+#include "../types/deck_table.h"
 #include "../types/trunk_panel.h"
 
-/* fills one row from the deck table entry at base + idx: card id, its flag, copy count and the limit label */
-GAME_FN(0x46d980, THISCALL, void, TrunkPanel_FillRow, (TrunkPanel *self, int32_t idx)) {
-    uint32_t base = CALL_THIS(FIELD(uint32_t, self->scroll.control.vtbl, 0x2c), &self->scroll);
-    uint32_t entry_offset = (base + idx) * 0x10;
+/* fills a visible line of the trunk list from the shown card at that scroll position */
+GAME_FN(0x46d980, THISCALL, void, TrunkPanel_FillRow, (TrunkPanel *self, int32_t line)) {
+    uint32_t top = VCALL(&self->scroll, 0x2c);
+    int32_t index = top + line;
 
-    uint8_t *table = (uint8_t *)self->table;
-    uint8_t *entry = FIELD(uint8_t *, FIELD(uint8_t *, table, 0xe4) + entry_offset, 4);
-    uint8_t *row = FIELD(uint8_t *, FIELD(uint8_t *, table, 0x54) + idx * 0x10, 4);
-    uint32_t card = FIELD(uint32_t, entry, 0);
-    FIELD(uint32_t, row, 0x50) = card;
-    FIELD(uint32_t, row, 0x14) = card;
+    DeckTable *table = (DeckTable *)self->table;
+    CardEntry *entry = (CardEntry *)((SharedRef *)table->shown[DECK_ROW_TRUNK].first)[index].obj;
+    CardTile *tile = (CardTile *)((SharedRef *)table->rows[DECK_ROW_TRUNK].first)[line].obj;
+    uint32_t card = entry->card;
+    tile->card = card;
+    tile->sprite.card = card;
 
-    table = (uint8_t *)self->table;
-    row = FIELD(uint8_t *, FIELD(uint8_t *, table, 0x54) + idx * 0x10, 4);
-    FIELD(uint8_t, row, 4) = 1;
+    table = (DeckTable *)self->table;
+    tile = (CardTile *)((SharedRef *)table->rows[DECK_ROW_TRUNK].first)[line].obj;
+    tile->base.active = 1;
 
-    table = (uint8_t *)self->table;
-    entry = FIELD(uint8_t *, FIELD(uint8_t *, table, 0xe4) + entry_offset, 4);
-    row = FIELD(uint8_t *, FIELD(uint8_t *, table, 0x54) + idx * 0x10, 4);
-    FIELD(uint32_t, row, 0x4c) = FIELD(uint32_t, entry, 4);
+    table = (DeckTable *)self->table;
+    entry = (CardEntry *)((SharedRef *)table->shown[DECK_ROW_TRUNK].first)[index].obj;
+    tile = (CardTile *)((SharedRef *)table->rows[DECK_ROW_TRUNK].first)[line].obj;
+    tile->copies = entry->count;
 
-    table = (uint8_t *)self->table;
-    entry = FIELD(uint8_t *, FIELD(uint8_t *, table, 0xe4) + entry_offset, 4);
-    CALL(TrunkPanel_SetCount, self, idx, FIELD(uint32_t, entry, 4));
+    table = (DeckTable *)self->table;
+    entry = (CardEntry *)((SharedRef *)table->shown[DECK_ROW_TRUNK].first)[index].obj;
+    CALL(TrunkPanel_SetCount, self, line, entry->count);
 
-    table = (uint8_t *)self->table;
-    entry = FIELD(uint8_t *, FIELD(uint8_t *, table, 0xe4) + entry_offset, 4);
-    int32_t limit = (int32_t)CALL(Card_GetLimit, FIELD(uint32_t, entry, 0));
+    table = (DeckTable *)self->table;
+    entry = (CardEntry *)((SharedRef *)table->shown[DECK_ROW_TRUNK].first)[index].obj;
+    int32_t limit = CALL(Card_GetLimit, entry->card);
     if (limit == 3) {
-        self->limits[idx].base.active = 0;
+        self->limits[line].base.active = 0;
         return;
     }
-    self->limits[idx].base.active = 1;
-    CALL(Label_SetCell, &self->limits[idx], limit);
+    self->limits[line].base.active = 1;
+    CALL(Label_SetCell, &self->limits[line], limit);
 }

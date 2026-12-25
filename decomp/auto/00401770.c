@@ -1,142 +1,110 @@
 #include "../pixels.h"
 #include "../types/session.h"
 
-typedef struct HostDesc HostDesc;
-typedef struct HostAnnounce HostAnnounce;
+/* a method of a COM object */
+#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
 
-/* the 0x48-byte descriptor an announcement carries */
-struct HostDesc {
-    uint32_t unknown00[2];  /* 0x00 */
-    uint32_t compare[4];    /* 0x08  the fields two announcements are matched by */
-    uint32_t unknown18[4];  /* 0x18 */
-    uint32_t field28;       /* 0x28 */
-    uint32_t field2c;       /* 0x2c */
-    uint32_t text;          /* 0x30  wide string, 0 when there is none */
-    uint32_t padding[5];    /* 0x34 */
-};
-_Static_assert(sizeof(HostDesc) == 0x48 &&
-               offsetof(HostDesc, compare) == 0x08 &&
-               offsetof(HostDesc, text) == 0x30, "HostDesc");
+enum { COM_RELEASE = 0x08, ADDRESS_DUPLICATE = 0x14 };
 
-struct HostAnnounce {
-    uint32_t unknown0;          /* 0x00 */
+/* DPN_APPLICATION_DESC */
+typedef struct HostDesc {
+    uint32_t size;              /* 0x00 */
+    uint32_t flags;             /* 0x04 */
+    uint32_t instance[4];       /* 0x08  the fields two announcements are matched by */
+    uint32_t application[4];    /* 0x18 */
+    uint32_t max_players;       /* 0x28 */
+    uint32_t current_players;   /* 0x2c */
+    uint32_t name;              /* 0x30  wide string, 0 when there is none */
+    uint32_t rest[5];           /* 0x34 */
+} HostDesc;
+_Static_assert(sizeof(HostDesc) == 0x48, "HostDesc");
+
+/* what DirectPlay hands over for a host that answered */
+typedef struct HostAnnounce {
+    uint32_t size;              /* 0x00 */
     uint32_t host_address;      /* 0x04  IDirectPlay8Address */
     uint32_t device_address;    /* 0x08  IDirectPlay8Address */
     HostDesc *desc;             /* 0x0c */
-};
-_Static_assert(offsetof(HostAnnounce, host_address) == 0x04 &&
-               offsetof(HostAnnounce, device_address) == 0x08 &&
-               offsetof(HostAnnounce, desc) == 0x0c, "HostAnnounce");
+} HostAnnounce;
 
 /* adds a host announcement to the session's list: reuses a host that has gone quiet or appends a new one */
 GAME_FN(0x401770, THISCALL, uint32_t, Session_AddHost, (Session *self, HostAnnounce *announce)) {
-    HostDesc *desc;
-    HostDesc *newDesc;
-    HostDesc *copyDesc;
-    HostDesc *announceDesc;
-    SessionHost *sentinel;
-    SessionHost *head;
-    SessionHost *host;
-    SessionHost *tail;
-    SessionHost *fresh;
-    uint32_t critAddr;
-    uint32_t i;
-    uint32_t obj;
-    uint32_t vtbl;
-    uint32_t fn;
-    uint32_t len;
-    uint32_t size;
-    uint32_t newText;
-    uint32_t srcText;
-    uint32_t dstText;
-    uint32_t now;
-    uint32_t *dst;
-    uint32_t *src;
-    int matched;
-    int foundInactive;
-
-    desc = announce->desc;
-    if (desc->field2c >= desc->field28) {
+    if (announce->desc->current_players >= announce->desc->max_players)
         return 0;
-    }
 
-    critAddr = (uint32_t)(uintptr_t)&self->lock;
-    WIN32(EnterCriticalSection, critAddr);
+    uint32_t lock = (uint32_t)self->lock;
+    WIN32(EnterCriticalSection, lock);
 
-    sentinel = &self->hosts;
-    head = sentinel->next;
-    newDesc = announce->desc;
+    SessionHost *end = &self->hosts;
+    SessionHost *first = end->next;
+    HostDesc *found = announce->desc;
 
-    host = head;
-    matched = 0;
-    if (host != sentinel) {
+    SessionHost *host = first;
+    int matched = 0;
+    if (host != end) {
         for (;;) {
-            desc = (HostDesc *)(uintptr_t)host->desc;
-            if (newDesc->compare[0] == desc->compare[0] &&
-                newDesc->compare[1] == desc->compare[1] &&
-                newDesc->compare[2] == desc->compare[2] &&
-                newDesc->compare[3] == desc->compare[3]) {
+            HostDesc *desc = (HostDesc *)host->desc;
+            if (found->instance[0] == desc->instance[0] && found->instance[1] == desc->instance[1] &&
+                found->instance[2] == desc->instance[2] && found->instance[3] == desc->instance[3]) {
                 matched = 1;
                 break;
             }
             host = host->next;
-            if (host == sentinel) {
+            if (host == end)
                 break;
-            }
         }
     }
 
     if (!matched) {
-        host = head;
+        host = first;
         self->hosts_changed = 1;
-        foundInactive = 0;
+        int reused = 0;
 
-        if (host != sentinel) {
+        if (host != end) {
             while (host->active != 0) {
                 host = host->next;
-                if (host == sentinel) {
+                if (host == end)
                     break;
-                }
             }
-            if (host != sentinel) {
-                i = Session_NextHostId + 1;
-                Session_NextHostId = i;
-                host->id = i;
-                foundInactive = 1;
+            if (host != end) {
+                uint32_t id = Session_NextHostId + 1;
+                Session_NextHostId = id;
+                host->id = id;
+                reused = 1;
             }
         }
 
-        if (!foundInactive) {
-            host = head;
-            tail = host->next;
-            while (tail != sentinel) {
-                host = tail;
-                tail = host->next;
+        if (!reused) {
+            host = first;
+            SessionHost *next = host->next;
+            while (next != end) {
+                host = next;
+                next = host->next;
             }
 
-            fresh = (SessionHost *)(uintptr_t)CALL(Mem_Alloc, 0x1c);
+            SessionHost *fresh = (SessionHost *)CALL(Mem_Alloc, sizeof(SessionHost));
             if (fresh != NULL) {
-                for (i = 0; i < 7; i++) {
+                for (uint32_t i = 0; i < sizeof(SessionHost) / 4; i++)
                     ((uint32_t *)fresh)[i] = 0;
-                }
-                i = Session_NextHostId + 1;
-                Session_NextHostId = i;
-                fresh->id = i;
+                uint32_t id = Session_NextHostId + 1;
+                Session_NextHostId = id;
+                fresh->id = id;
                 host->next = fresh;
                 host = fresh;
-                fresh->next = sentinel;
+                fresh->next = end;
             } else {
                 host->next = NULL;
-                *(volatile uint32_t *)0x18 = (uint32_t)(uintptr_t)sentinel;
+                /* the original's write through the missing node */
+                *(volatile uint32_t *)offsetof(SessionHost, next) = (uint32_t)end;
                 return 0;
             }
         }
     }
 
     if (host->desc != 0) {
-        if (((HostDesc *)(uintptr_t)host->desc)->text != 0) {
-            CALL(Mem_Free, ((HostDesc *)(uintptr_t)host->desc)->text);
-            ((HostDesc *)(uintptr_t)host->desc)->text = 0;
+        if (((HostDesc *)host->desc)->name != 0) {
+            CALL(Mem_Free, ((HostDesc *)host->desc)->name);
+            ((HostDesc *)host->desc)->name = 0;
         }
         if (host->desc != 0) {
             CALL(Mem_Free, host->desc);
@@ -144,57 +112,39 @@ GAME_FN(0x401770, THISCALL, uint32_t, Session_AddHost, (Session *self, HostAnnou
         }
     }
 
-    obj = host->host_address;
-    if (obj != 0) {
-        vtbl = *(uint32_t *)(uintptr_t)obj;
-        fn = *(uint32_t *)(uintptr_t)(vtbl + 8);
-        CALL_STD(fn, obj);
+    uint32_t address = host->host_address;
+    if (address != 0) {
+        COM_CALL(address, COM_RELEASE);
         host->host_address = 0;
     }
-
-    obj = host->device_address;
-    if (obj != 0) {
-        vtbl = *(uint32_t *)(uintptr_t)obj;
-        fn = *(uint32_t *)(uintptr_t)(vtbl + 8);
-        CALL_STD(fn, obj);
+    address = host->device_address;
+    if (address != 0) {
+        COM_CALL(address, COM_RELEASE);
         host->device_address = 0;
     }
 
-    obj = announce->host_address;
-    vtbl = *(uint32_t *)(uintptr_t)obj;
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 0x14);
-    CALL_STD(fn, obj, &host->host_address);
+    address = announce->host_address;
+    COM_CALL(address, ADDRESS_DUPLICATE, &host->host_address);
+    address = announce->device_address;
+    COM_CALL(address, ADDRESS_DUPLICATE, &host->device_address);
 
-    obj = announce->device_address;
-    vtbl = *(uint32_t *)(uintptr_t)obj;
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 0x14);
-    CALL_STD(fn, obj, &host->device_address);
+    host->desc = CALL(Mem_Alloc, sizeof(HostDesc));
+    uint32_t *from = (uint32_t *)announce->desc;
+    uint32_t *to = (uint32_t *)host->desc;
+    for (uint32_t i = 0; i < sizeof(HostDesc) / 4; i++)
+        to[i] = from[i];
 
-    host->desc = CALL(Mem_Alloc, 0x48);
-    copyDesc = announce->desc;
-    dst = (uint32_t *)(uintptr_t)host->desc;
-    src = (uint32_t *)(uintptr_t)copyDesc;
-    for (i = 0; i < 0x12; i++) {
-        dst[i] = src[i];
+    if (announce->desc->name != 0) {
+        uint32_t length = CALL(WideStr_Len, announce->desc->name);
+        uint32_t name = CALL(Mem_Alloc, length * 2 + 2);
+        ((HostDesc *)host->desc)->name = name;
+        uint32_t source = announce->desc->name;
+        CALL(WideStr_Copy, ((HostDesc *)host->desc)->name, source);
     }
 
-    announceDesc = announce->desc;
-    if (announceDesc->text != 0) {
-        len = CALL(WideStr_Len, announceDesc->text);
-        size = len * 2 + 2;
-        newText = CALL(Mem_Alloc, size);
-        ((HostDesc *)(uintptr_t)host->desc)->text = newText;
-
-        announceDesc = announce->desc;
-        srcText = announceDesc->text;
-        dstText = ((HostDesc *)(uintptr_t)host->desc)->text;
-        CALL(WideStr_Copy, dstText, srcText);
-    }
-
-    now = WIN32(timeGetTime);
-    host->heard_at = now;
+    host->heard_at = WIN32(timeGetTime);
     host->active = 1;
-    WIN32(LeaveCriticalSection, critAddr);
+    WIN32(LeaveCriticalSection, lock);
 
     return 0;
 }

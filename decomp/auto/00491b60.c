@@ -1,53 +1,47 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* builds a DShowReader: with no interface given the reader sets DirectShow up itself, otherwise
- * the caller's interface is queried for the reader's stream, referenced and remembered */
-GAME_FN(0x491b60, CDECLCALL, uint32_t, DShowReader_Create, (uint32_t unknown)) {
-    uint32_t obj = CALL(Mem_Alloc, 0x40);
-    if (obj == 0) {
-        return 0;
-    }
+/* how far the AudioReader base sits from the start of the reader, as its vbtable says */
+static inline uint32_t Base_Offset(volatile DShowReader *reader) {
+    return *(volatile uint32_t *)(reader->vbtable + 4);
+}
 
-    *(volatile uint32_t *)(obj + 0x00) = ADDR(DShowReader_Vbtable);
-    *(volatile uint32_t *)(obj + 0x3c) = ADDR(AudioReader_BaseVtable);
+/* A new DirectShow reader. Without a stream of the caller's it sets DirectShow up itself */
+GAME_FN(0x491b60, CDECLCALL, uint32_t, DShowReader_Create, (uint32_t stream)) {
+    uint32_t object = CALL(Mem_Alloc, sizeof(DShowReader));
+    if (object == 0) return 0;
+    volatile DShowReader *reader = (volatile DShowReader *)(uintptr_t)object;
 
-    /* give the AudioReader base subobject its own vbtable entry and fix its back link to the whole object */
-    uint32_t vptr = *(volatile uint32_t *)obj;
-    uint32_t vb_off = *(volatile uint32_t *)(vptr + 4);
-    *(volatile uint32_t *)(obj + vb_off) = ADDR(DShowReader_Vtable);
+    reader->vbtable = ADDR(DShowReader_Vbtable);
+    reader->base_vtbl = ADDR(AudioReader_BaseVtable);
+    FIELD(volatile uint32_t, object, Base_Offset(reader)) = ADDR(DShowReader_Vtable);
+    uint32_t base = Base_Offset(reader);
+    FIELD(volatile uint32_t, object, base - 4) = base - 0x3c;
 
-    vptr = *(volatile uint32_t *)obj;
-    vb_off = *(volatile uint32_t *)(vptr + 4);
-    *(volatile uint32_t *)(obj + vb_off - 4) = vb_off - 0x3c;
+    reader->stream_1c = 0;
+    reader->media_stream = 0;
+    reader->multimedia_stream = 0;
+    reader->com_24 = 0;
+    reader->audio_stream = 0;
+    reader->audio_data = 0;
+    reader->sample = 0;
 
-    *(volatile uint32_t *)(obj + 0x1c) = 0;
-    *(volatile uint32_t *)(obj + 0x20) = 0;
-    *(volatile uint32_t *)(obj + 0x18) = 0;
-    *(volatile uint32_t *)(obj + 0x24) = 0;
-    *(volatile uint32_t *)(obj + 0x28) = 0;
-    *(volatile uint32_t *)(obj + 0x2c) = 0;
-    *(volatile uint32_t *)(obj + 0x30) = 0;
-
-    uint32_t outptr = obj + 0x18;
-
-    if (unknown == 0) {
-        if ((uint8_t)CALL(DShowReader_CreateStream, obj) != 0) {
-            goto success;
-        }
-        /* original passes &[ebp-0x18] on the guest stack; esp after prologue is ebp-0x28 */
+    uint32_t out = (uint32_t)&reader->multimedia_stream;
+    if (stream == 0) {
+        if ((uint8_t)CALL(DShowReader_CreateStream, object) != 0) goto done;
+        /* the message to throw, in its place on the original's stack */
         uint8_t *slot = (uint8_t *)guest_frame() + 0x10;
         *(volatile uint32_t *)slot = STR(0x5ec8f8, "InitDirectShow Failed");
-        outptr = CALL(Crt_ThrowException, (uint32_t)slot, ADDR(DShow_ThrowInfo));
+        out = CALL(Crt_ThrowException, (uint32_t)slot, ADDR(DShow_ThrowInfo));
     }
 
-    uint32_t vtbl = *(volatile uint32_t *)unknown;
-    CALL_STD(((uint32_t *)vtbl)[0], unknown, ADDR(Movie_IidIMediaStream), outptr);
-    *(volatile uint32_t *)(obj + 0x1c) = unknown;
-    vtbl = *(volatile uint32_t *)unknown;
-    CALL_STD(((uint32_t *)vtbl)[1], unknown);
-    CALL(DShowReader_Open, obj + 0x3c, 0);
+    uint32_t vtbl = *(volatile uint32_t *)stream;
+    CALL_STD(((uint32_t *)vtbl)[0], stream, ADDR(Movie_IidIMediaStream), out);      /* QueryInterface */
+    reader->stream_1c = stream;
+    vtbl = *(volatile uint32_t *)stream;
+    CALL_STD(((uint32_t *)vtbl)[1], stream);                                        /* AddRef */
+    CALL(DShowReader_Open, object + 0x3c, 0);
 
-success:
-    *(volatile uint8_t *)(obj + 0x34) = 1;
-    return obj + *(volatile uint32_t *)(*(volatile uint32_t *)obj + 4);
+done:
+    FIELD(volatile uint8_t, object, offsetof(DShowReader, looping)) = 1;
+    return object + Base_Offset(reader);
 }

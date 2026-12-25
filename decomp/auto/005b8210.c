@@ -1,195 +1,191 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-typedef struct PEnt PEnt;
-struct PEnt {
-    uint16_t flags; /* 0x00 */
-    uint16_t card;  /* 0x02 */
-    int32_t a;      /* 0x04 */
-    int32_t b;      /* 0x08 */
-    uint32_t c;     /* 0x0c */
-};
-_Static_assert(sizeof(PEnt) == 0x10 && offsetof(PEnt, card) == 2 && offsetof(PEnt, a) == 4 && offsetof(PEnt, b) == 8 && offsetof(PEnt, c) == 0xc, "PEnt");
+/* what the fight that is going on does: which monster is destroyed and what each player loses */
+GAME_FN(0x5b8210, CDECLCALL, void, Battle_CalcResult, (int32_t show_events)) {
+    Fighter *fighters = (Fighter *)ADDR(Battle_Fighters);
+    uint32_t attacker_player = Battle_State & 1;
+    uint32_t defender_player = (Battle_State & 0xffff) >> 1 & 1;
+    Fighter *attacker = &fighters[attacker_player];
+    Fighter *defender = &fighters[1 - attacker_player];
+    uint32_t attacker_prohibited, defender_prohibited, difference = 0, no_damage;
+    int32_t attack, opposing;
+    uint32_t kind;
 
-GAME_FN(0x5b8210, CDECLCALL, void, Battle_CalcResult, (int32_t param_1)) {
-    PEnt *E = (PEnt *)ADDR(Battle_Fighters);
-    uint32_t side = Battle_State & 1;
-    uint32_t other = (Battle_State & 0xffff) >> 1 & 1;
-    PEnt *me = &E[side];
-    PEnt *op = &E[1 - side];
-    uint32_t r5, local8, diff = 0, ebpv;
-    int32_t ia, ib;
-    uint32_t id;
-
-    r5 = CALL(Card_IsProhibited, (uint32_t)me->card, (uint32_t)(me->flags >> 8));
+    attacker_prohibited = CALL(Card_IsProhibited, attacker->card, attacker->flags >> 8);
     if ((Battle_State & 4) == 0) {
-        local8 = CALL(Card_IsProhibited, (uint32_t)op->card, (uint32_t)(op->flags >> 8));
+        defender_prohibited = CALL(Card_IsProhibited, defender->card, defender->flags >> 8);
     } else {
-        local8 = 0;
+        defender_prohibited = 0;
     }
-    if (Battle_State & 0x20) me->a = 0;
-    {
-        uint32_t p;
-        for (p = ADDR(Battle_Fighters); (int32_t)p < ADDR(Battle_AttackerCard); p += 0x10) {
-            *(uint16_t *)p = *(uint16_t *)p & 0xff2f;
-            *(uint32_t *)(p + 0xc) = 0;
-        }
+    if (Battle_State & 0x20) attacker->attack = 0;
+    /* both fighters start the fight whole: no destroyed, reflects or own damage, no damage points */
+    for (uint32_t entry = ADDR(Battle_Fighters); (int32_t)entry < ADDR(Battle_AttackerCard); entry += sizeof(Fighter)) {
+        ((Fighter *)entry)->flags &= 0xff2f;
+        ((Fighter *)entry)->damage = 0;
     }
-    ia = me->a;
+    attack = attacker->attack;
     if (Battle_State & 4) {
-        op->c = (uint32_t)ia;
+        defender->damage = attack;
     } else {
-        uint16_t dx = op->flags & 0x20;
-        ib = dx ? op->b : op->a;
-        if (ia == ib) {
-            if (dx == 0 && ia > 0) {
-                me->flags |= 0x10;
-                op->flags |= 0x10;
+        uint16_t in_defense = defender->flags & 0x20;
+        opposing = in_defense ? defender->defense : defender->attack;
+        if (attack == opposing) {
+            if (in_defense == 0 && attack > 0) {
+                attacker->is_destroyed = 1;
+                defender->is_destroyed = 1;
             }
-        } else if (ia > ib) {
-            diff = (uint32_t)(ia - ib);
-            if (dx == 0) {
-                op->flags |= 0x10;
-                op->c = diff;
+        } else if (attack > opposing) {
+            difference = attack - opposing;
+            if (in_defense == 0) {
+                defender->is_destroyed = 1;
+                defender->damage = difference;
             } else {
-                int set = 0;
-                if (r5 == 0 && (uint16_t)CALL(Card_Kind, (uint32_t)me->card) == 0x53d) {
-                    set = 1;
-                } else if (CALL(Place_CountAttachedBy, side, (Battle_State >> 8) & 7, 0x521, side) != 0) {
-                    set = 1;
-                } else if (CALL(Place_CountAttachedBy, side, (Battle_State >> 8) & 7, 0x604, side) != 0) {
-                    set = 1;
+                /* the attack goes through the defense position */
+                int pierces = 0;
+                if (attacker_prohibited == 0 && (uint16_t)CALL(Card_Kind,
+                    attacker->card) == KIND_DARK_DRICERATOPS) {
+                    pierces = 1;
+                } else if (CALL(Place_CountAttachedBy, attacker_player, BATTLE.attacker_place,
+                    KIND_FAIRY_METEOR_CRUSH, attacker_player) != 0) {
+                    pierces = 1;
+                } else if (CALL(Place_CountAttachedBy, attacker_player, BATTLE.attacker_place, KIND_CYCLON_LASER,
+                    attacker_player) != 0) {
+                    pierces = 1;
                 }
-                if (set) {
-                    uint16_t f = op->flags;
-                    op->c = diff;
-                    op->flags = (uint16_t)(((side == other) << 6) | (f & 0xffbf));
+                if (pierces) {
+                    uint16_t flags = defender->flags;
+                    defender->damage = difference;
+                    defender->flags = (uint16_t)(((attacker_player == defender_player) << 6) | (flags & 0xffbf));
                 }
-                if (CALL(Place_CountAttachedBy, side, (Battle_State >> 8) & 7, 0x521, 1 - side) != 0 ||
-                    CALL(Place_CountAttachedBy, side, (Battle_State >> 8) & 7, 0x604, 1 - side) != 0) {
-                    me->flags |= 0x80;
-                    me->c = diff;
+                if (CALL(Place_CountAttachedBy, attacker_player, BATTLE.attacker_place, KIND_FAIRY_METEOR_CRUSH,
+                    1 - attacker_player) != 0 ||
+                    CALL(Place_CountAttachedBy, attacker_player, BATTLE.attacker_place, KIND_CYCLON_LASER,
+                        1 - attacker_player) != 0) {
+                    attacker->own_damage = 1;
+                    attacker->damage = difference;
                 }
-                op->flags |= 0x10;
+                defender->is_destroyed = 1;
             }
         } else {
-            me->c = (uint32_t)(ib - ia);
-            if ((op->flags & 0x20) == 0) me->flags |= 0x10;
+            attacker->damage = opposing - attack;
+            if (!defender->in_defense) attacker->is_destroyed = 1;
         }
     }
-    if (me->c > 0xffff) me->c = 0xffff;
-    if (op->c > 0xffff) op->c = 0xffff;
-    ebpv = 0;
-    if (side != other) {
-        if (*(uint32_t *)(ADDR(Player_State) + other * 0xd44) & 0x400000) {
-            op->flags &= 0xffef;
-            op->c = 0;
+    if (attacker->damage > 0xffff) attacker->damage = 0xffff;
+    if (defender->damage > 0xffff) defender->damage = 0xffff;
+    no_damage = 0;
+    if (attacker_player != defender_player) {
+        if (PLAYER_OF(defender_player)->places[PLACE_ITSELF].state & (1 << PLAYER_FLAG_NO_BATTLE_DAMAGE)) {
+            defender->is_destroyed = 0;
+            defender->damage = 0;
         }
-        if (*(uint32_t *)(ADDR(Player_State) + side * 0xd44) & 0x400000) {
-            me->flags &= 0xffef;
-            me->c = 0;
+        if (PLAYER_OF(attacker_player)->places[PLACE_ITSELF].state & (1 << PLAYER_FLAG_NO_BATTLE_DAMAGE)) {
+            attacker->is_destroyed = 0;
+            attacker->damage = 0;
         }
     }
-    if (CALL(Terrain_Is, 0x14d) != 0) {
-        if (op->c != ebpv) {
-            if ((int32_t)CALL(Field_CountActive, (((uint32_t)(op->flags & 0xff) >> 6) & 1) ^ other, 0x58f) > 0)
-                op->c = 0;
+    if (CALL(Terrain_Is, KIND_UMI) != 0) {
+        if (defender->damage != no_damage) {
+            if ((int32_t)CALL(Field_CountActive, defender->reflects ^ defender_player,
+                KIND_TORNADO_WALL) > 0)
+                defender->damage = 0;
         }
-        if (me->c != ebpv) {
-            if ((int32_t)CALL(Field_CountActive, (((uint32_t)(me->flags & 0xff) >> 6) & 1) ^ side, 0x58f) > 0)
-                me->c = 0;
+        if (attacker->damage != no_damage) {
+            if ((int32_t)CALL(Field_CountActive, attacker->reflects ^ attacker_player,
+                KIND_TORNADO_WALL) > 0)
+                attacker->damage = 0;
         }
     }
     if (Battle_State & 4) return;
 
-    if (r5 == 0) {
-        id = CALL(Card_Kind, (uint32_t)me->card) & 0xffff;
-        if (id > 0x4cf) {
-            if (id == 0x4e3) {
-                if ((uint32_t)op->a >= 0x76c) me->flags &= 0xffef;
-                goto after1;
-            } else if (id == 0x536) {
-                goto l8652;
+    if (attacker_prohibited == 0) {
+        kind = CALL(Card_Kind, attacker->card) & 0xffff;
+        if (kind > KIND_ROCKET_WARRIOR) {
+            if (kind == KIND_OBNOXIOUS_CELTIC_GUARD) {
+                if ((uint32_t)defender->attack >= 1900) attacker->is_destroyed = 0;
+                goto after_attacker;
+            } else if (kind == KIND_THOUSAND_EYES_RESTRICT) {
+                goto attacker_absorbed;
             }
-            goto after1;
+            goto after_attacker;
         }
-        if (id == 0x4cf) {
-            uint8_t al = Duel_Phase;
-            if ((uint32_t)(al & 1) == side && (al & 0xe) == 6) {
-                me->flags &= 0xffef;
-                if ((me->flags & 0xc0) == 0) me->c = 0;
-                if (param_1 != 0) {
-                    CALL(Event_ShowEffect, side, (uint32_t)me->card, (Battle_State >> 8) & 7);
-                    CALL(Event_AddLink, side, (uint32_t)me->card,
-                               (((Battle_State >> 0xb) & 7) << 8) | other, 0xc);
+        if (kind == KIND_ROCKET_WARRIOR) {
+                        if (DUEL.phase.player == attacker_player && DUEL.phase.phase == PHASE_BATTLE) {
+                attacker->is_destroyed = 0;
+                if ((attacker->flags & 0xc0) == 0) attacker->damage = 0;
+                if (show_events != 0) {
+                    CALL(Event_ShowEffect, attacker_player, attacker->card, BATTLE.attacker_place);
+                    CALL(Event_AddLink, attacker_player, attacker->card,
+                               ((BATTLE.target_place) << 8) | defender_player, LINK_STATS_MARK);
                 }
             }
-        } else if (id == 0x199) {
-            uint16_t r = (uint16_t)CALL(Monster_Attribute, other, (Battle_State >> 0xb) & 7);
-            if (r == 2 && param_1 != 0) {
-                CALL(Event_AddLink, other, (uint32_t)me->card,
-                           (((Battle_State >> 0xb) & 7) << 8) | other, 3);
+        } else if (kind == KIND_GENEX_ALLY_DURADARK) {
+            uint16_t attribute = (uint16_t)CALL(Monster_Attribute, defender_player, BATTLE.target_place);
+            if (attribute == 2 && show_events != 0) {
+                CALL(Event_AddLink, defender_player, attacker->card,
+                           ((BATTLE.target_place) << 8) | defender_player, LINK_MARK);
             }
-        } else if (id == 0x2da) {
-            goto l8652;
+        } else if (kind == KIND_RELINQUISHED) {
+            goto attacker_absorbed;
         }
-        goto after1;
-    l8652:
-        if (me->flags & 0x10) {
-            uint16_t r = (uint16_t)CALL(Place_FindAbsorbed, side, (Battle_State >> 8) & 7);
-            if (r != 0xffff) {
-                me->flags &= 0xffef;
-                if (param_1 != 0) {
-                    uint32_t v = (((Battle_State >> 8) & 7) << 8) | (side & 0xff);
-                    uint32_t g = CALL(Card_FromKind, 0x2da);
-                    CALL(Event_AddLink, side, g, v, 3);
+        goto after_attacker;
+    attacker_absorbed:
+        /* Relinquished and Thousand-Eyes Restrict are not destroyed while they hold a monster */
+        if (attacker->is_destroyed) {
+            uint16_t held = (uint16_t)CALL(Place_FindAbsorbed, attacker_player, BATTLE.attacker_place);
+            if (held != 0xffff) {
+                attacker->is_destroyed = 0;
+                if (show_events != 0) {
+                    uint32_t spot = ((BATTLE.attacker_place) << 8) | (attacker_player & 0xff);
+                    uint32_t card = CALL(Card_FromKind, KIND_RELINQUISHED);
+                    CALL(Event_AddLink, attacker_player, card, spot, LINK_MARK);
                 }
             }
         }
     }
-after1:
-    if (local8 == 0) {
-        id = CALL(Card_Kind, (uint32_t)op->card) & 0xffff;
-        if (id > 0x4e3) {
-            if (id != 0x536) goto l87b0;
-        } else if (id == 0x4e3) {
-            if ((uint32_t)me->a >= 0x76c) op->flags &= 0xffef;
-            goto l87b0;
-        } else if (id != 0x2da) {
-            if (id == 0x4cf) {
-                uint8_t al = Duel_Phase;
-                if ((uint32_t)(al & 1) == other && (al & 0xe) == 6) {
-                    op->flags &= 0xffef;
-                    if ((op->flags & 0xc0) == 0) op->c = 0;
+after_attacker:
+    if (defender_prohibited == 0) {
+        kind = CALL(Card_Kind, defender->card) & 0xffff;
+        if (kind > KIND_OBNOXIOUS_CELTIC_GUARD) {
+            if (kind != KIND_THOUSAND_EYES_RESTRICT) goto after_defender;
+        } else if (kind == KIND_OBNOXIOUS_CELTIC_GUARD) {
+            if ((uint32_t)attacker->attack >= 1900) defender->is_destroyed = 0;
+            goto after_defender;
+        } else if (kind != KIND_RELINQUISHED) {
+            if (kind == KIND_ROCKET_WARRIOR) {
+                                if (DUEL.phase.player == defender_player && DUEL.phase.phase == PHASE_BATTLE) {
+                    defender->is_destroyed = 0;
+                    if ((defender->flags & 0xc0) == 0) defender->damage = 0;
                 }
             }
-            goto l87b0;
+            goto after_defender;
         }
-        if (op->flags & 0x10) {
-            uint16_t r = (uint16_t)CALL(Place_FindAbsorbed, other, (Battle_State >> 0xb) & 7);
-            if (r != 0xffff) {
-                op->flags &= 0xffef;
-                if (param_1 == 0) return;
+        if (defender->is_destroyed) {
+            uint16_t held = (uint16_t)CALL(Place_FindAbsorbed, defender_player, BATTLE.target_place);
+            if (held != 0xffff) {
+                defender->is_destroyed = 0;
+                if (show_events == 0) return;
                 {
-                    uint32_t v = (((Battle_State >> 0xb) & 7) << 8) | other;
-                    uint32_t g = CALL(Card_FromKind, 0x2da);
-                    CALL(Event_AddLink, other, g, v, 3);
+                    uint32_t spot = ((BATTLE.target_place) << 8) | defender_player;
+                    uint32_t card = CALL(Card_FromKind, KIND_RELINQUISHED);
+                    CALL(Event_AddLink, defender_player, card, spot, LINK_MARK);
                 }
             }
         }
     }
-l87b0:
-    if (param_1 != 0) {
-        if (CALL(Place_CountAttached, side, (Battle_State >> 8) & 7, 0x49e) != 0 &&
-            (uint16_t)CALL(Monster_Race, other, (Battle_State >> 0xb) & 7) == 1) {
-            uint32_t v = (((Battle_State >> 0xb) & 7) << 8) | other;
-            uint32_t g = CALL(Card_FromKind, 0x49e);
-            CALL(Event_AddLink, other, g, v, 3);
+after_defender:
+    if (show_events != 0) {
+        if (CALL(Place_CountAttached, attacker_player, BATTLE.attacker_place, KIND_SWORD_OF_DRAGONS_SOUL) != 0 &&
+            (uint16_t)CALL(Monster_Race, defender_player, BATTLE.target_place) == 1) {
+            uint32_t spot = ((BATTLE.target_place) << 8) | defender_player;
+            uint32_t card = CALL(Card_FromKind, KIND_SWORD_OF_DRAGONS_SOUL);
+            CALL(Event_AddLink, defender_player, card, spot, LINK_MARK);
         }
-        if (CALL(Place_CountAttached, other, (Battle_State >> 0xb) & 7, 0x49e) != 0 &&
-            (uint16_t)CALL(Monster_Race, side, (Battle_State >> 8) & 7) == 1) {
-            uint32_t v = (((Battle_State >> 8) & 7) << 8) | (side & 0xff);
-            uint32_t g = CALL(Card_FromKind, 0x49e);
-            CALL(Event_AddLink, side, g, v, 3);
+        if (CALL(Place_CountAttached, defender_player, BATTLE.target_place, KIND_SWORD_OF_DRAGONS_SOUL) != 0 &&
+            (uint16_t)CALL(Monster_Race, attacker_player, BATTLE.attacker_place) == 1) {
+            uint32_t spot = ((BATTLE.attacker_place) << 8) | (attacker_player & 0xff);
+            uint32_t card = CALL(Card_FromKind, KIND_SWORD_OF_DRAGONS_SOUL);
+            CALL(Event_AddLink, attacker_player, card, spot, LINK_MARK);
         }
     }
 }

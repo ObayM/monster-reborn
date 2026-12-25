@@ -1,58 +1,86 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
+#include "../types/font.h"
 
-/* Draws a text sprite: measures its text, sizes the target through a virtual call, then renders it
- * through a scratch TextImage (CanvasRef at 0x10, its Font at 0x1c, two extra fields at 0x68/0x6c) */
+typedef struct TextImage {
+    CanvasRef ref;
+    Font font;                  /* 0x0c */
+    uint32_t unknown_58;
+    uint32_t unknown_5c;
+} TextImage;
+
+typedef struct TextSprite {
+    uint32_t vtbl;
+    uint8_t unknown_04[0x7c];
+    Font font;                  /* 0x80 */
+    uint32_t unknown_cc;
+    uint32_t unknown_d0;
+    uint8_t vertical;           /* 0xd4 */
+    uint32_t drawn;             /* 0xd8 */
+} TextSprite;
+
+/* the sprite's stack frame */
+typedef struct DrawFrame {
+    uint32_t unused;
+    uint32_t width;
+    uint32_t height;
+    uint8_t vertical;
+    TextImage image;
+    uint32_t pad[4];
+} DrawFrame;
+
+/* Measures the sprite's text, sizes itself to it, then renders it through a scratch TextImage. */
 GAME_FN(0x564900, THISCALL, uint32_t, TextSprite_Draw, (uint32_t self)) {
-    uint32_t image[0x20];
-    uint32_t width, height;
-    uint32_t vt;
+    TextSprite *sprite = (TextSprite *)self;
+    DrawFrame frame;
 
-    vt = FIELD(uint32_t, self, 0);
-    if ((uint8_t)CALL_THIS(FIELD(uint32_t, vt, 0x3c), self) == 0) {
-        CALL(Font_Measure, self + 0x80, &image[1], &image[2]);
-        width = image[1];
-        if (width == 0 || (height = image[2]) == 0) {
+    if ((uint8_t)VCALL(sprite, 0x3c) == 0) {
+        CALL(Font_Measure, &sprite->font, &frame.width, &frame.height);
+        uint32_t width = frame.width;
+        uint32_t height;
+        if (width == 0 || (height = frame.height) == 0) {
             height = 1;
             width = 1;
-            image[2] = height;
-            image[1] = width;
+            frame.height = height;
+            frame.width = width;
         }
-        if (FIELD(uint8_t, self, 0xd4) != 0) {
+        if (sprite->vertical != 0) {
             uint32_t swap = width;
             width = height;
             height = swap;
-            image[1] = width;
-            image[2] = height;
+            frame.width = width;
+            frame.height = height;
         }
-        vt = FIELD(uint32_t, self, 0);
-        if (CALL_THIS(FIELD(uint32_t, vt, 0x68), self, width, height, 0) != 0) {
+        if (VCALL(sprite, 0x68, width, height, 0) != 0)
             return 1;
-        }
     }
-    CALL(TextImage_Init, &image[4]);
-    CALL(String_AssignSub, &image[8], self + 0x84, 0, String_NoPosition);
-    FIELD(uint32_t, image, 0x30) = FIELD(uint32_t, self, 0x94);
-    FIELD(uint32_t, image, 0x38) = FIELD(uint32_t, self, 0x9c);
-    FIELD(uint32_t, image, 0x3c) = FIELD(uint32_t, self, 0xa0);
-    FIELD(uint32_t, image, 0x34) = FIELD(uint32_t, self, 0x98);
-    FIELD(uint32_t, image, 0x40) = FIELD(uint32_t, self, 0xa4);
-    CALL(String_AssignSub, &image[0x11], self + 0xa8, 0, String_NoPosition);
-    FIELD(uint32_t, image, 0x58) = FIELD(uint32_t, self, 0xbc);
-    FIELD(uint32_t, image, 0x54) = FIELD(uint32_t, self, 0xb8);
-    FIELD(uint8_t, image, 0x5e) = FIELD(uint8_t, self, 0xc2);
-    FIELD(uint8_t, image, 0x5c) = FIELD(uint8_t, self, 0xc0);
-    FIELD(uint32_t, image, 0x60) = FIELD(uint32_t, self, 0xc4);
-    FIELD(uint8_t, image, 0x5d) = FIELD(uint8_t, self, 0xc1);
-    FIELD(uint32_t, image, 0x68) = FIELD(uint32_t, self, 0xcc);
-    FIELD(uint8_t, image, 0x0c) = FIELD(uint8_t, self, 0xd4);
-    FIELD(uint32_t, image, 0x64) = FIELD(uint32_t, self, 0xc8);
-    FIELD(uint32_t, image, 0x6c) = FIELD(uint32_t, self, 0xd0);
-    CALL(TextImage_SetVertical, &image[4], FIELD(uint8_t, image, 0x0c));
-    CALL(TextImage_Draw, &image[4]);
-    CALL(Blit_DispatchByMode, self, &image[4], 0, 0, 0, 0, 0);
-    FIELD(uint32_t, self, 0xd8) = 1;
-    image[4] = ADDR(TextImage_Vtable);
-    CALL(Font_Destruct, &image[7]);
-    CALL(CanvasRef_Destruct, &image[4]);
+
+    TextImage *image = &frame.image;
+    CALL(TextImage_Init, image);
+    CALL(String_AssignSub, &image->font.text, &sprite->font.text, 0, String_NoPosition);
+    image->font.quality = sprite->font.quality;
+    image->font.color1 = sprite->font.color1;
+    image->font.back_color = sprite->font.back_color;
+    image->font.color2 = sprite->font.color2;
+    image->font.height = sprite->font.height;
+    CALL(String_AssignSub, &image->font.face, &sprite->font.face, 0, String_NoPosition);
+    image->font.weight = sprite->font.weight;
+    image->font.line_height = sprite->font.line_height;
+    image->font.strikeout = sprite->font.strikeout;
+    image->font.italic = sprite->font.italic;
+    image->font.offset_x = sprite->font.offset_x;
+    image->font.underline = sprite->font.underline;
+    image->unknown_58 = sprite->unknown_cc;
+    frame.vertical = sprite->vertical;
+    image->font.offset_y = sprite->font.offset_y;
+    image->unknown_5c = sprite->unknown_d0;
+
+    CALL(TextImage_SetVertical, image, frame.vertical);
+    CALL(TextImage_Draw, image);
+    CALL(Blit_DispatchByMode, sprite, image, 0, 0, 0, 0, 0);
+    sprite->drawn = 1;
+
+    image->ref.vtbl = ADDR(TextImage_Vtable);
+    CALL(Font_Destruct, &image->font);
+    CALL(CanvasRef_Destruct, image);
     return 0;
 }

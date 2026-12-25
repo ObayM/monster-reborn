@@ -1,157 +1,160 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct SlotInfo {
-    uint32_t id;   /* 0x00 */
-    int32_t v1;    /* 0x04 */
-    int32_t v2;    /* 0x08 */
-} SlotInfo;
-_Static_assert(offsetof(SlotInfo, id) == 0 && offsetof(SlotInfo, v1) == 4 && offsetof(SlotInfo, v2) == 8, "SlotInfo");
+/* what Monster_CalcStats fills in */
+typedef struct FightStats {
+    union {
+        uint32_t word;
+        struct {
+            uint16_t id;
+            uint8_t race;
+            uint8_t attribute;
+        };
+    };
+    int32_t attack;
+    int32_t defense;
+} FightStats;
+_Static_assert(sizeof(FightStats) == 12, "FightStats");
 
+/* bits of CpuAttack.word */
+enum { ATTACK_LOSES_ATTACKER = 0x400, ATTACK_BEATS_TARGET = 0x800 };
+
+/* works out what an attack of one monster on another would come to: who is destroyed and the difference
+ * in damage */
 GAME_FN(0x5b0f40, CDECLCALL, void, Cpu_ForecastBattle, (uint32_t side, uint32_t slot, uint32_t field, uint16_t *out))
 {
-    SlotInfo infoA;
-    SlotInfo infoB;
-    int32_t p1 = 0;
-    int32_t p3 = 0;
-    uint32_t other = 1u - side;
-    uint32_t sideOppOff = ((1u - side) & 1u) * 0xd44u;
+    FightStats mine;
+    FightStats theirs;
+    int32_t dealt = 0;
+    int32_t taken = 0;
+    uint32_t other = 1 - side;
 
-    uint8_t bVar1 = *((uint8_t *)&Place_Flags + (field * 0x90u + sideOppOff));
-    uint32_t flag = bVar1 & 1u;
+    uint32_t in_defense = *((uint8_t *)&Place_Flags + (field * sizeof(Place) + ((1 - side) & 1) * sizeof(Player))) & 1;
 
-    CALL(Monster_CalcStatsTurnedUp, side, slot, (uint32_t)&infoA);
-    CALL(Cpu_GuessStats, other, field, (uint32_t)&infoB);
+    CALL(Monster_CalcStatsTurnedUp, side, slot, (uint32_t)&mine);
+    CALL(Cpu_GuessStats, other, field, (uint32_t)&theirs);
 
-    uint32_t idA = CALL(Card_Kind, infoA.id) & 0xffffu;
-    if (idA == 0x1ddu) {
-        if ((uint8_t)(infoB.id >> 16) == 0x06u) {
-            infoA.v1 = (int32_t)((uint32_t)infoA.v1 + 1000u);
+    uint32_t my_kind = CALL(Card_Kind, mine.word) & 0xffffu;
+    if (my_kind == KIND_INSECT_SOLDIERS_OF_THE_SKY) {
+        if (theirs.race == 6) {
+            mine.attack += 1000;
         }
-    } else if (idA == 0x4e5u) {
-        if ((uint8_t)(infoB.id >> 16) == 0x0fu) {
-            infoA.v1 = (int32_t)((uint32_t)infoA.v1 + 2000u);
-            infoA.v2 = (int32_t)((uint32_t)infoA.v2 + 2000u);
+    } else if (my_kind == KIND_KINETIC_SOLDIER) {
+        if (theirs.race == 0xf) {
+            mine.attack += 2000;
+            mine.defense += 2000;
         }
     }
 
-    uint32_t idB = CALL(Card_Kind, infoB.id) & 0xffffu;
-    if (idB == 0x11fu) {
-        if ((uint8_t)(infoA.id >> 16) == 0x01u) {
-            infoB.v2 = (int32_t)CALL(Half_RoundUp, (uint32_t)infoB.v2);
+    uint32_t their_kind = CALL(Card_Kind, theirs.word) & 0xffffu;
+    if (their_kind == KIND_EXXOD_MASTER_OF_THE_GUARD) {
+        if (mine.race == 1) {
+            theirs.defense = CALL(Half_RoundUp, theirs.defense);
         }
-    } else if (idB == 0x4e5u) {
-        if ((uint8_t)(infoA.id >> 16) == 0x0fu) {
-            infoB.v1 = (int32_t)((uint32_t)infoB.v1 + 2000u);
-            infoB.v2 = (int32_t)((uint32_t)infoB.v2 + 2000u);
+    } else if (their_kind == KIND_KINETIC_SOLDIER) {
+        if (mine.race == 0xf) {
+            theirs.attack += 2000;
+            theirs.defense += 2000;
         }
     }
 
-    int32_t m = (int32_t)CALL(Place_CountAttached, side, slot, 0x291u);
-    int32_t k = (int32_t)CALL(Half_RoundUp, (uint32_t)infoB.v1);
-    int32_t newV1 = (int32_t)((uint32_t)infoA.v1 + (uint32_t)m * (uint32_t)k);
+    int32_t metalmorphs = CALL(Place_CountAttached, side, slot, KIND_METALMORPH);
+    uint32_t half = CALL(Half_RoundUp, theirs.attack);
+    int32_t attack = (int32_t)(mine.attack + metalmorphs * half);
 
-    uint32_t base = ((((field & 7u) << 3) | (slot & 7u)) << 4);
-    uint16_t w = (uint16_t)(((uint32_t)out[0] & 0xf005u) | base);
+    uint32_t places = (((field & 7) << 3) | (slot & 7)) << 4;
+    uint16_t word = (uint16_t)((out[0] & 0xf005) | places);
 
-    infoA.v1 = newV1;
-    out[0] = w;
+    mine.attack = attack;
+    out[0] = word;
     out[1] = 0;
 
-    int32_t cmpStat = flag ? infoB.v2 : infoB.v1;
-    int32_t aStat = newV1;
+    int32_t against = in_defense ? theirs.defense : theirs.attack;
 
-    if (aStat == cmpStat) {
-        if (flag == 0 && aStat > 0) {
-            out[0] = (uint16_t)(out[0] | 0x0c00u);
+    if (attack == against) {
+        if (!in_defense && attack > 0) {
+            out[0] |= ATTACK_LOSES_ATTACKER | ATTACK_BEATS_TARGET;
         }
-    } else if (aStat > cmpStat) {
-        int32_t diff = (int32_t)((uint32_t)aStat - (uint32_t)cmpStat);
+    } else if (attack > against) {
+        int32_t diff = attack - against;
 
-        if (flag == 0) {
-            out[0] = (uint16_t)(out[0] | 0x0800u);
-            p1 = diff;
+        if (!in_defense) {
+            out[0] |= ATTACK_BEATS_TARGET;
+            dealt = diff;
         } else {
-            uint16_t cid = (uint16_t)CALL(Card_Kind, infoA.id);
-            if (cid == 0x53du) {
-                p1 = diff;
-            } else {
-                if (CALL(Place_CountAttachedBy, side, slot, 0x521u, side) != 0) {
-                    p1 = diff;
-                } else if (CALL(Place_CountAttachedBy, side, slot, 0x604u, side) != 0) {
-                    p1 = diff;
-                }
+            uint16_t kind = CALL(Card_Kind, mine.word);
+            if (kind == KIND_DARK_DRICERATOPS) {
+                dealt = diff;
+            } else if (CALL(Place_CountAttachedBy, side, slot, KIND_FAIRY_METEOR_CRUSH, side) != 0 ||
+                       CALL(Place_CountAttachedBy, side, slot, KIND_CYCLON_LASER, side) != 0) {
+                dealt = diff;
             }
 
-            if (CALL(Place_CountAttachedBy, side, slot, 0x521u, other) != 0) {
-                p3 = diff;
-            } else if (CALL(Place_CountAttachedBy, side, slot, 0x604u, other) != 0) {
-                p3 = diff;
-            }
+            if (CALL(Place_CountAttachedBy, side, slot, KIND_FAIRY_METEOR_CRUSH, other) != 0 ||
+                CALL(Place_CountAttachedBy, side, slot, KIND_CYCLON_LASER, other) != 0)
+                taken = diff;
 
-            out[0] = (uint16_t)(out[0] | 0x0800u);
+            out[0] |= ATTACK_BEATS_TARGET;
         }
     } else {
-        int32_t diff = (int32_t)((uint32_t)cmpStat - (uint32_t)aStat);
-        p3 = diff;
-        if (flag == 0) {
-            out[0] = (uint16_t)(out[0] | 0x0400u);
+        taken = against - attack;
+        if (!in_defense) {
+            out[0] |= ATTACK_LOSES_ATTACKER;
         }
     }
 
-    if ((*(uint32_t *)((uint8_t *)&Player_State + sideOppOff) & 0x400000u) != 0) {
-        out[0] = (uint16_t)(out[0] & 0xf7ffu);
-        p1 = 0;
+    if (PLAYERS[(1 - side) & 1].places[PLACE_ITSELF].state & (1 << PLAYER_FLAG_NO_BATTLE_DAMAGE)) {
+        out[0] &= ~ATTACK_BEATS_TARGET;
+        dealt = 0;
     }
 
-    uint32_t sideOff = (side & 1u) * 0xd44u;
-    if ((*(uint32_t *)((uint8_t *)&Player_State + sideOff) & 0x400000u) != 0) {
-        out[0] = (uint16_t)(out[0] & 0xfbffu);
-        p3 = 0;
+    if (PLAYERS[side & 1].places[PLACE_ITSELF].state & (1 << PLAYER_FLAG_NO_BATTLE_DAMAGE)) {
+        out[0] &= ~ATTACK_LOSES_ATTACKER;
+        taken = 0;
     }
 
-    if (p1 > 0) {
-        if ((int32_t)CALL(Field_CountActive, other, 0x58fu) > 0) {
-            if (CALL(Terrain_Is, 0x14du) != 0) {
-                p1 = 0;
+    if (dealt > 0) {
+        if ((int32_t)CALL(Field_CountActive, other, KIND_TORNADO_WALL) > 0) {
+            if (CALL(Terrain_Is, KIND_UMI) != 0) {
+                dealt = 0;
             }
         }
     }
 
-    if (p3 > 0) {
-        if ((int32_t)CALL(Field_CountActive, side, 0x58fu) > 0) {
-            if (CALL(Terrain_Is, 0x14du) != 0) {
-                p3 = 0;
+    if (taken > 0) {
+        if ((int32_t)CALL(Field_CountActive, side, KIND_TORNADO_WALL) > 0) {
+            if (CALL(Terrain_Is, KIND_UMI) != 0) {
+                taken = 0;
             }
         }
     }
 
-    uint32_t idFinal = CALL(Card_Kind, infoA.id) & 0xffffu;
-    if (idFinal == 0x199u) {
-        if ((uint8_t)(infoB.id >> 24) == 0x02u) {
-            out[0] = (uint16_t)(out[0] | 0x0800u);
+    uint32_t last_kind = CALL(Card_Kind, mine.word) & 0xffffu;
+    if (last_kind == KIND_GENEX_ALLY_DURADARK) {
+        if (theirs.attribute == 2) {
+            out[0] |= ATTACK_BEATS_TARGET;
         }
-    } else if (idFinal == 0x4cfu) {
-        out[0] = (uint16_t)(out[0] & 0xfbffu);
-        p3 = 0;
-        p1 = (flag != 0) ? 0 : 500;
-    } else if (idFinal == 0x4e3u) {
-        if (infoB.v1 >= 0x76c) {
-            out[0] = (uint16_t)(out[0] & 0xfbffu);
+    } else if (last_kind == KIND_ROCKET_WARRIOR) {
+        out[0] &= ~ATTACK_LOSES_ATTACKER;
+        taken = 0;
+        dealt = in_defense ? 0 : 500;
+    } else if (last_kind == KIND_OBNOXIOUS_CELTIC_GUARD) {
+        if (theirs.attack >= 1900) {
+            out[0] &= ~ATTACK_LOSES_ATTACKER;
         }
     }
 
-    uint16_t diffw = (uint16_t)((uint32_t)p1 - (uint32_t)p3);
-    out[1] = diffw;
+    uint16_t net = (uint16_t)(dealt - taken);
+    out[1] = net;
 
-    int32_t cond;
-    if ((int16_t)diffw > 0) {
-        cond = 1;
+    int32_t good;
+    if ((int16_t)net > 0) {
+        good = 1;
     } else {
-        uint16_t cur = out[0];
-        uint32_t eax = (uint32_t)cur & 0x400u;
-        uint32_t edx = ((uint32_t)cur >> 1) & 0x400u;
-        cond = (edx > eax) ? 1 : 0;
+        uint16_t result = out[0];
+        uint32_t loses = result & ATTACK_LOSES_ATTACKER;
+        uint32_t beats = (result >> 1) & ATTACK_LOSES_ATTACKER;
+        good = beats > loses;
     }
 
-    out[0] = (uint16_t)((out[0] & 0xfff7u) | ((uint32_t)(cond & 1) << 3));
+    out[0] = (uint16_t)((out[0] & 0xfff7) | ((good & 1) << 3));
 }

@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 typedef struct Vec16Vec {
     uint32_t field0; /* 0x00 */
@@ -10,10 +10,45 @@ _Static_assert(offsetof(Vec16Vec, first) == 4 &&
                offsetof(Vec16Vec, last) == 8 &&
                offsetof(Vec16Vec, end) == 0xc, "Vec16Vec");
 
+/* one 16 byte element, at plain addresses */
+static inline void CopyRef(uint32_t to, uint32_t from) {
+    SharedRef *out = (SharedRef *)to;
+    const SharedRef *in = (const SharedRef *)from;
+    out->vtbl = in->vtbl;
+    out->obj = in->obj;
+    out->next = in->next;
+    out->prev = in->prev;
+}
+
+/* std::uninitialized_copy, returns one past the last element written */
+static inline uint32_t ConstructCopies(uint32_t first, uint32_t end, uint32_t to) {
+    while (first != end) {
+        if (to != 0)
+            CopyRef(to, first);
+        first += sizeof(SharedRef);
+        to += sizeof(SharedRef);
+    }
+    return to;
+}
+
+/* std::uninitialized_fill_n */
+static inline void ConstructFill(uint32_t to, uint32_t count, uint32_t value) {
+    for (; count != 0; count--) {
+        if (to != 0)
+            CopyRef(to, value);
+        to += sizeof(SharedRef);
+    }
+}
+
+/* std::fill */
+static inline void Fill(uint32_t first, uint32_t end, uint32_t value) {
+    for (; first != end; first += sizeof(SharedRef))
+        CopyRef(first, value);
+}
+
 /* std::vector<16-byte element>::insert(pos, count, value) */
 GAME_FN(0x4a7c10, THISCALL, void, Vector_InsertRectRefs,
-        (Vec16Vec *self, uint32_t pos, uint32_t count, uint32_t value))
-{
+        (Vec16Vec *self, uint32_t pos, uint32_t count, uint32_t value)) {
     uint32_t last = self->last;
     int32_t spare = ((int32_t)(self->end - last)) >> 4;
 
@@ -26,96 +61,29 @@ GAME_FN(0x4a7c10, THISCALL, void, Vector_InsertRectRefs,
                 return;
 
             uint32_t bytes = count << 4;
-            uint32_t src = last - bytes;
-            uint32_t dst = last;
-
-            while (src != last) {
-                if (dst != 0) {
-                    *(uint32_t *)(dst + 0)  = *(uint32_t *)(src + 0);
-                    *(uint32_t *)(dst + 4)  = *(uint32_t *)(src + 4);
-                    *(uint32_t *)(dst + 8)  = *(uint32_t *)(src + 8);
-                    *(uint32_t *)(dst + 12) = *(uint32_t *)(src + 12);
-                }
-                src += 16;
-                dst += 16;
-            }
+            ConstructCopies(last - bytes, last, last);
 
             uint32_t tail_src = self->last - bytes;
             uint32_t tail_dst = self->last;
-            if (tail_src != pos) {
-                do {
-                    tail_src -= 16;
-                    tail_dst -= 16;
-                    *(uint32_t *)(tail_dst + 0)  = *(uint32_t *)(tail_src + 0);
-                    *(uint32_t *)(tail_dst + 4)  = *(uint32_t *)(tail_src + 4);
-                    *(uint32_t *)(tail_dst + 8)  = *(uint32_t *)(tail_src + 8);
-                    *(uint32_t *)(tail_dst + 12) = *(uint32_t *)(tail_src + 12);
-                } while (tail_src != pos);
+            while (tail_src != pos) {
+                tail_src -= 16;
+                tail_dst -= 16;
+                CopyRef(tail_dst, tail_src);
             }
 
-            uint32_t fill_end = bytes + pos;
-            uint32_t fill = pos;
-            if (fill != fill_end) {
-                do {
-                    *(uint32_t *)(fill + 0)  = *(uint32_t *)(value + 0);
-                    *(uint32_t *)(fill + 4)  = *(uint32_t *)(value + 4);
-                    *(uint32_t *)(fill + 8)  = *(uint32_t *)(value + 8);
-                    *(uint32_t *)(fill + 12) = *(uint32_t *)(value + 12);
-                    fill += 16;
-                } while (fill != fill_end);
-            }
+            Fill(pos, bytes + pos, value);
 
             self->last = self->last + bytes;
             return;
         } else {
             /* the shifted tail runs past the end, part of count fills the space there */
             uint32_t bytes = count << 4;
-            uint32_t after = pos + bytes;
-
-            if (pos != last) {
-                uint32_t src = pos;
-                uint32_t dst = after;
-                while (src != last) {
-                    if (dst != 0) {
-                        *(uint32_t *)(dst + 0)  = *(uint32_t *)(src + 0);
-                        *(uint32_t *)(dst + 4)  = *(uint32_t *)(src + 4);
-                        *(uint32_t *)(dst + 8)  = *(uint32_t *)(src + 8);
-                        *(uint32_t *)(dst + 12) = *(uint32_t *)(src + 12);
-                    }
-                    src += 16;
-                    dst += 16;
-                }
-            }
+            ConstructCopies(pos, last, pos + bytes);
 
             uint32_t old_last = self->last;
             uint32_t moved = ((int32_t)(old_last - pos)) >> 4;
-            uint32_t extra = count - moved;
-            uint32_t dst = old_last;
-
-            if (extra != 0) {
-                do {
-                    if (dst != 0) {
-                        *(uint32_t *)(dst + 0)  = *(uint32_t *)(value + 0);
-                        *(uint32_t *)(dst + 4)  = *(uint32_t *)(value + 4);
-                        *(uint32_t *)(dst + 8)  = *(uint32_t *)(value + 8);
-                        *(uint32_t *)(dst + 12) = *(uint32_t *)(value + 12);
-                    }
-                    dst += 16;
-                    extra--;
-                } while (extra != 0);
-            }
-
-            uint32_t fill_end = self->last;
-            uint32_t fill = pos;
-            if (fill != fill_end) {
-                do {
-                    *(uint32_t *)(fill + 0)  = *(uint32_t *)(value + 0);
-                    *(uint32_t *)(fill + 4)  = *(uint32_t *)(value + 4);
-                    *(uint32_t *)(fill + 8)  = *(uint32_t *)(value + 8);
-                    *(uint32_t *)(fill + 12) = *(uint32_t *)(value + 12);
-                    fill += 16;
-                } while (fill != fill_end);
-            }
+            ConstructFill(old_last, count - moved, value);
+            Fill(pos, self->last, value);
 
             self->last = self->last + bytes;
             return;
@@ -124,81 +92,41 @@ GAME_FN(0x4a7c10, THISCALL, void, Vector_InsertRectRefs,
         /* not enough room: allocate a bigger buffer and move everything over */
         uint32_t old_first = self->first;
         uint32_t size;
-        uint32_t max_count;
+        uint32_t grow;
 
         if (old_first == 0) {
             size = 0;
-            max_count = count;
+            grow = count;
         } else {
             size = ((int32_t)(last - old_first)) >> 4;
-            max_count = (count < size) ? size : count;
+            grow = (count < size) ? size : count;
         }
 
-        uint32_t newcap = size + max_count;
-        uint32_t alloc_count = ((int32_t)newcap >= 0) ? newcap : 0;
+        uint32_t room = size + grow;
+        uint32_t alloc_count = ((int32_t)room >= 0) ? room : 0;
         uint32_t alloc_bytes = alloc_count << 4;
-        uint32_t newbuf = CALL(Mem_Alloc, alloc_bytes);
+        uint32_t buffer = CALL(Mem_Alloc, alloc_bytes);
 
-        uint32_t dst = newbuf;
-        uint32_t src = self->first;
-        while (src != pos) {
-            if (dst != 0) {
-                *(uint32_t *)(dst + 0)  = *(uint32_t *)(src + 0);
-                *(uint32_t *)(dst + 4)  = *(uint32_t *)(src + 4);
-                *(uint32_t *)(dst + 8)  = *(uint32_t *)(src + 8);
-                *(uint32_t *)(dst + 12) = *(uint32_t *)(src + 12);
-            }
-            src += 16;
-            dst += 16;
-        }
-
-        uint32_t fill = dst;
-        uint32_t left = count;
-        if (count != 0) {
-            do {
-                if (fill != 0) {
-                    *(uint32_t *)(fill + 0)  = *(uint32_t *)(value + 0);
-                    *(uint32_t *)(fill + 4)  = *(uint32_t *)(value + 4);
-                    *(uint32_t *)(fill + 8)  = *(uint32_t *)(value + 8);
-                    *(uint32_t *)(fill + 12) = *(uint32_t *)(value + 12);
-                }
-                fill += 16;
-                left--;
-            } while (left != 0);
-        }
+        uint32_t dst = ConstructCopies(self->first, pos, buffer);
+        ConstructFill(dst, count, value);
 
         uint32_t old_last = self->last;
         uint32_t bytes = count << 4;
-        uint32_t suffix_dst = dst + bytes;
-
-        if (pos != old_last) {
-            uint32_t tail_src = pos;
-            uint32_t tail_dst = suffix_dst;
-            while (tail_src != old_last) {
-                if (tail_dst != 0) {
-                    *(uint32_t *)(tail_dst + 0)  = *(uint32_t *)(tail_src + 0);
-                    *(uint32_t *)(tail_dst + 4)  = *(uint32_t *)(tail_src + 4);
-                    *(uint32_t *)(tail_dst + 8)  = *(uint32_t *)(tail_src + 8);
-                    *(uint32_t *)(tail_dst + 12) = *(uint32_t *)(tail_src + 12);
-                }
-                tail_src += 16;
-                tail_dst += 16;
-            }
-        }
+        ConstructCopies(pos, old_last, dst + bytes);
 
         CALL(Mem_Free, self->first);
 
-        uint32_t first_after = self->first;
-        self->end = newbuf + (newcap << 4);
+        uint32_t first_now = self->first;
+        self->end = buffer + (room << 4);
 
-        if (first_after == 0) {
-            self->first = newbuf;
-            self->last = newbuf + (count << 4);
+        if (first_now == 0) {
+            self->first = buffer;
+            self->last = buffer + (count << 4);
         } else {
-            uint32_t old_last_after = self->last;
-            self->first = newbuf;
-            uint32_t newsize = (((int32_t)(old_last_after - first_after)) >> 4) + count;
-            self->last = newbuf + (newsize << 4);
+            uint32_t last_now = self->last;
+            self->first = buffer;
+            uint32_t length = (((int32_t)(last_now - first_now)) >> 4) + count;
+            self->last = buffer + (length << 4);
         }
     }
 }

@@ -1,252 +1,154 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32_t param_2)) {
-    uint8_t *pb = (uint8_t *)param_1;
-    uint16_t state;
+static inline uint32_t ChosenOne_Player(const Effect *effect) { return FIELD(uint8_t, effect, 2) & 1; }
 
-    if ((pb[4] & 4) != 0) {
+/* the upper half of Ask_RunStep: which of the three picked cards it is about */
+static inline uint32_t ChosenOne_Pick(void) { return GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8; }
+
+/* shows a card of the hand. The upper half of the number is whatever the call before left there */
+static inline void ChosenOne_ShowCard(Effect *effect, uint32_t left, uint32_t index) {
+    uint32_t number = ((left & 0xffff0000) | effect->from) << 15 | EVENT_LOOK_AT_CARD;
+    CALL(Event_Post, number, ChosenOne_Player(effect), (index & 0xff) << 8 | PLACE_HAND, 0);
+}
+
+/* The Chosen One: three cards of the hand are picked, the other player chooses one of them at random */
+GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (Effect *effect, uint32_t arg2)) {
+    if (effect->negated) {
         return 0;
     }
 
-    state = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0xFF);
-
-    switch (state) {
-    case 0x76: {
-        uint32_t idx, v, r;
-        uint16_t *p;
-
-        idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
-        v = (uint32_t)param_1[idx + 3];
-        p = (uint16_t *)CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
-        r = CALL(Card_IsMonster, (uint32_t)(*p & 0xFFF));
-        if ((int32_t)r != 0) {
-            CALL(Summon_SpecialAsk, (uint32_t)(pb[2] & 1), (uint32_t)p, 1, 0, 0xB, v);
+    switch (GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0xff) {
+    case 0x76: {    /* the chosen card: summoned if it is a monster, else it goes to the graveyard */
+        uint32_t index = effect->targets[ChosenOne_Pick()];
+        Card *card = (Card *)CALL(Card_At, ChosenOne_Player(effect), PLACE_HAND, index);
+        if (CALL(Card_IsMonster, card->id) != 0) {
+            CALL(Summon_SpecialAsk, ChosenOne_Player(effect), card, 1, 0, PLACE_HAND, index);
             return 0;
         }
-        CALL(Hand_SendToGrave, (uint32_t)(pb[2] & 1), (uint32_t)p, 0);
+        CALL(Hand_SendToGrave, ChosenOne_Player(effect), card, 0);
         break;
     }
 
-    case 0x77: {
-        uint32_t i, v, u, idx;
-        uint16_t *pu;
-        uint16_t cur, puval;
-
-        i = 0;
-        pu = param_1 + 3;
-        do {
-            if (i != (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8)) {
-                v = (uint32_t)*pu;
-                u = CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
-                CALL(Hand_SendToGrave, (uint32_t)(pb[2] & 1), u, 0);
-
-                idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
-                cur = param_1[idx + 3];
-                puval = *pu;
-                param_1[idx + 3] = (uint16_t)(cur - (uint16_t)(puval < cur ? 1 : 0));
-            }
-            i++;
-            pu++;
-        } while ((int32_t)i < 3);
+    case 0x77:  /* the other two go to the graveyard, which can move the chosen one down */
+        for (uint32_t i = 0; i < 3; i++) {
+            if (i == ChosenOne_Pick())
+                continue;
+            uint32_t card = CALL(Card_At, ChosenOne_Player(effect), PLACE_HAND, effect->targets[i]);
+            CALL(Hand_SendToGrave, ChosenOne_Player(effect), card, 0);
+            uint32_t pick = ChosenOne_Pick();
+            effect->targets[pick] -= effect->targets[i] < effect->targets[pick];
+        }
         return 0x76;
-    }
 
     case 0x78: {
-        uint32_t idx, u;
-        uint8_t *buf;
-
-        idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
-        u = CALL(Card_IdAt, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)param_1[idx + 3]);
-        u = CALL(Card_Name, u);
-        buf = (uint8_t *)guest_frame() + 0xC;
-        CALL(Format_ExpandString, (uint32_t)buf, 0x108, u);
-        CALL(Dialog_SetText, (uint32_t)buf);
+        uint32_t index = effect->targets[ChosenOne_Pick()];
+        uint32_t id = CALL(Card_IdAt, ChosenOne_Player(effect), PLACE_HAND, index);
+        uint32_t name = CALL(Card_Name, id);
+        char *text = (char *)guest_frame() + 0xC;
+        CALL(Format_ExpandString, text, 0x108, name);
+        CALL(Dialog_SetText, text);
         return 0x77;
     }
 
-    case 0x79: {
-        int32_t i;
-        uint16_t *pu;
-        uint16_t hi;
-
-        i = 0;
-        pu = param_1 + 3;
-        hi = 0;
-        do {
-            uint32_t r;
-            r = CALL(Card_IdAt, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)*pu);
-            if ((uint16_t)r == Question_Result) {
-                uint16_t oldw;
-                oldw = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
-                GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
-                    (uint16_t)(((uint16_t)(uint8_t)i << 8) | (oldw & 0xFF));
-                hi = 0;
+    case 0x79: {    /* find the card that was chosen from the list and show it */
+        uint32_t left = 0;
+        for (uint32_t i = 0; i < 3; i++) {
+            left = CALL(Card_IdAt, ChosenOne_Player(effect), PLACE_HAND, effect->targets[i]);
+            if ((uint16_t)left == Question_Result) {
+                uint16_t state = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+                GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)(i << 8 | (state & 0xff));
+                left = 0;
                 break;
             }
-            i++;
-            pu++;
-            hi = (uint16_t)(r >> 16);
-        } while (i < 3);
-
-        {
-            uint32_t idx, concat, arg1, b;
-            idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
-            concat = ((uint32_t)hi << 16) | (uint32_t)param_1[1];
-            arg1 = (concat << 15) | 8;
-            b = (uint32_t)pb[2 * (idx + 3)];
-            CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1), (b << 8) | 0xB, 0);
         }
+        ChosenOne_ShowCard(effect, left, effect->targets[ChosenOne_Pick()]);
         return 0x78;
     }
 
-    case 0x7A: {
-        int32_t i;
-        uint16_t *pu;
-
-        i = 2;
-        pu = param_1 + 5;
+    case 0x7A: {    /* shuffle the three, then the other player chooses */
+        uint16_t *last = &effect->targets[2];
+        int32_t i = 2;
         do {
-            int32_t j;
-            uint16_t tmp;
-            j = (int32_t)CALL(Rand_Range, (uint32_t)(i + 1));
-            tmp = param_1[j + 3];
-            param_1[j + 3] = *pu;
-            *pu = tmp;
-            i -= 1;
-            pu -= 1;
+            int32_t j = CALL(Rand_Range, i + 1);
+            uint16_t swapped = effect->targets[j];
+            effect->targets[j] = *last;
+            *last = swapped;
+            i--;
+            last--;
         } while (i > 0);
-
-        CALL(Question_PickFromList, 1 - (uint32_t)(pb[2] & 1),
-                   (uint32_t)param_1[0], (uint32_t)(param_1 + 3), 3);
+        CALL(Question_PickFromList, 1 - ChosenOne_Player(effect), effect->id, effect->targets, 3);
         return 0x79;
     }
 
-    case 0x7B: {
-        uint32_t idxval, a, r;
-        uint16_t *item;
-
-        if (CALL(Pick_ClickedOn, 1) == 0) {
+    case 0x7B: {    /* pick the third card: a second one that is no monster */
+        if (CALL(Pick_ClickedOn, 1) == 0)
             return 0x7B;
-        }
-
-        idxval = Cursor_Index;
-        a = (uint32_t)(pb[2] & 1);
-        item = (uint16_t *)(ADDR(Player_Hand) + 4u * (idxval + a * 0x351u));
-        r = CALL(Card_IsMonster, (uint32_t)(*item & 0xFFF));
-        if (r != 0) {
+        Card *clicked = &PLAYER_OF(ChosenOne_Player(effect))->hand[Cursor_Index];
+        if (CALL(Card_IsMonster, clicked->id) != 0)
             return 0x7B;
-        }
-
-        if (Cursor_Index == (uint32_t)param_1[4]) {
+        if (Cursor_Index == effect->targets[1])
             return 0x7B;
-        }
-
-        r = CALL(Pick_IsConfirmed);
-        if (r == 0) {
+        uint32_t confirmed = CALL(Pick_IsConfirmed);
+        if (confirmed == 0)
             return 0x7B;
-        }
-
-        {
-            uint32_t concat, arg1;
-            concat = ((uint32_t)(uint16_t)(r >> 16) << 16) | (uint32_t)param_1[1];
-            arg1 = (concat << 15) | 8;
-            idxval = Cursor_Index;
-            CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1),
-                       ((idxval & 0xFF) << 8) | 0xB, 0);
-        }
-        param_1[5] = (uint16_t)Cursor_Index;
+        uint32_t number = ((confirmed & 0xffff0000) | effect->from) << 15 | EVENT_LOOK_AT_CARD;
+        uint32_t index = Cursor_Index;
+        CALL(Event_Post, number, ChosenOne_Player(effect), (index & 0xff) << 8 | PLACE_HAND, 0);
+        effect->targets[2] = (uint16_t)Cursor_Index;
         return 0x7A;
     }
 
-    case 0x7D: {
-        uint32_t idxval, a, r;
-        uint16_t *item;
-
-        if ((Input_Pressed & 0x102) != 0) {
+    case 0x7D: {    /* pick a card that is no monster, or cancel to pick the monster again */
+        if ((Input_Pressed & 0x102) != 0)
             return 0x7E;
-        }
-        if (CALL(Pick_ClickedOn, 1) == 0) {
+        if (CALL(Pick_ClickedOn, 1) == 0)
             return 0x7D;
-        }
-
-        idxval = Cursor_Index;
-        a = (uint32_t)(pb[2] & 1);
-        item = (uint16_t *)(ADDR(Player_Hand) + 4u * (idxval + a * 0x351u));
-        r = CALL(Card_IsMonster, (uint32_t)(*item & 0xFFF));
-        if (r != 0) {
+        Card *clicked = &PLAYER_OF(ChosenOne_Player(effect))->hand[Cursor_Index];
+        if (CALL(Card_IsMonster, clicked->id) != 0)
             return 0x7D;
-        }
-
-        r = CALL(Pick_IsConfirmed);
-        if (r != 0) {
-            uint32_t concat, arg1;
-            concat = ((uint32_t)(uint16_t)(r >> 16) << 16) | (uint32_t)param_1[1];
-            arg1 = (concat << 15) | 8;
-            idxval = Cursor_Index;
-            CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1),
-                       ((idxval & 0xFF) << 8) | 0xB, 0);
-            param_1[4] = (uint16_t)Cursor_Index;
-            return 0x7B;
-        }
-        return 0x7D;
+        uint32_t confirmed = CALL(Pick_IsConfirmed);
+        if (confirmed == 0)
+            return 0x7D;
+        uint32_t number = ((confirmed & 0xffff0000) | effect->from) << 15 | EVENT_LOOK_AT_CARD;
+        uint32_t index = Cursor_Index;
+        CALL(Event_Post, number, ChosenOne_Player(effect), (index & 0xff) << 8 | PLACE_HAND, 0);
+        effect->targets[1] = (uint16_t)Cursor_Index;
+        return 0x7B;
     }
 
     case 0x7E: {
-        uint8_t *buf;
-        buf = (uint8_t *)guest_frame() + 0xC;
-        CALL(Format_PercentD, (uint32_t)buf, 0x4B, 2);
-        CALL(Dialog_SetText, (uint32_t)buf);
+        uint8_t *text = (uint8_t *)guest_frame() + 0xC;
+        CALL(Format_PercentD, text, 0x4B, 2);
+        CALL(Dialog_SetText, text);
         return 0x7D;
     }
 
-    case 0x7F: {
-        uint32_t idxval, a, r;
-        uint16_t uv;
-        uint16_t *item;
-
-        if ((Input_Pressed & 0x102) != 0) {
+    case 0x7F: {    /* pick the monster */
+        if ((Input_Pressed & 0x102) != 0)
             return 0x80;
-        }
-
-        r = CALL(Pick_ClickedOn, 1);
-        if (r != 0) {
-            idxval = Cursor_Index;
-            a = (uint32_t)(pb[2] & 1);
-            item = (uint16_t *)(ADDR(Player_Hand) + 4u * (idxval + a * 0x351u));
-            uv = *item;
-
-            r = CALL(Card_IsMonster, (uint32_t)(uv & 0xFFF));
-            if (r != 0) {
-                r = CALL(Player_CanSummonSpecially, (uint32_t)(pb[2] & 1),
-                               (uint32_t)(uv & 0xFFF));
-                if (r != 0) {
-                    r = CALL(Pick_IsConfirmed);
-                    if (r != 0) {
-                        uint32_t concat, arg1;
-                        concat = ((uint32_t)(uint16_t)(r >> 16) << 16) |
-                                 (uint32_t)param_1[1];
-                        arg1 = (concat << 15) | 8;
-                        idxval = Cursor_Index;
-                        CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1),
-                                   ((idxval & 0xFF) << 8) | 0xB, 0);
-                        param_1[3] = (uint16_t)Cursor_Index;
-                        return 0x7E;
-                    }
+        if (CALL(Pick_ClickedOn, 1) != 0) {
+            Card *clicked = &PLAYER_OF(ChosenOne_Player(effect))->hand[Cursor_Index];
+            uint32_t id = clicked->id;
+            if (CALL(Card_IsMonster, id) != 0 && CALL(Player_CanSummonSpecially, ChosenOne_Player(effect), id) != 0) {
+                uint32_t confirmed = CALL(Pick_IsConfirmed);
+                if (confirmed != 0) {
+                    uint32_t number = ((confirmed & 0xffff0000) | effect->from) << 15 | EVENT_LOOK_AT_CARD;
+        uint32_t index = Cursor_Index;
+        CALL(Event_Post, number, ChosenOne_Player(effect), (index & 0xff) << 8 | PLACE_HAND, 0);
+                    effect->targets[0] = (uint16_t)Cursor_Index;
+                    return 0x7E;
                 }
             }
         }
         return 0x7F;
     }
 
-    case 0x80: {
-        uint32_t r;
-        r = CALL(CanUse_ChosenOne, (uint32_t)param_1, param_2, 0);
-        if (r != 0) {
-            CALL(Dialog_SetText, 0x49);
+    case 0x80:
+        if (CALL(CanUse_ChosenOne, effect, arg2, 0) != 0) {
+            CALL(Dialog_SetText, STR(0x49, "Select a @2Monster card@0 from your hand."));
             return 0x7F;
         }
         break;
-    }
     }
 
     return 0;

@@ -1,141 +1,111 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/duel.h"
+
+typedef struct {
+    uint8_t unknown_00[0x10];
+    uint16_t spot;              /* 0x10 */
+    SharedRef ref;              /* 0x14  to the new view */
+    uint8_t unknown_24[0x14];
+    uint32_t temp;              /* 0x38  the new view's memory, then the pile's spot */
+} CreateFrame;
 
 /* Builds the card view for a newly filled spot and links its shared reference into the hand or table,
  * then updates the pile's own view when the spot belongs to a pile. */
 GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t card_id, uint16_t *spot)) {
-    uint32_t node_words[4];
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t ref_addr = (uint32_t)(frame + 0x14);
-    uint16_t spot_word = *spot;
-    uint32_t allocation, view, vtbl;
+    CreateFrame *frame = (CreateFrame *)guest_frame();
+    SharedRef *ref = &frame->ref;
+    SharedRef pushed;
+    uint16_t word = *spot;
 
-    FIELD(uint16_t, frame, 0x10) = spot_word;
-    FIELD(uint32_t, frame, 0x18) = 0;
-    FIELD(uint32_t, frame, 0x14) = ADDR(CardViewRef_Vtable);
-    FIELD(uint32_t, frame, 0x20) = 0;
-    FIELD(uint32_t, frame, 0x1c) = 0;
+    frame->spot = word;
+    frame->ref.obj = NULL;
+    frame->ref.vtbl = ADDR(CardViewRef_Vtable);
+    frame->ref.prev = NULL;
+    frame->ref.next = NULL;
 
-    allocation = CALL(Mem_Alloc, 0xb8);
-    FIELD(uint32_t, frame, 0x38) = allocation;
+    uint32_t view = CALL(Mem_Alloc, sizeof(CardView));
+    frame->temp = view;
+    if (view != 0)
+        view = CALL(CardView_Construct, view, card_id);
 
-    if (allocation == 0) {
-        view = 0;
-    } else {
-        view = CALL(CardView_Construct, allocation, card_id);
-    }
-
-    vtbl = FIELD(uint32_t, frame, 0x14);
-    CALL_THIS(FIELD(uint32_t, (void *)vtbl, 4), ref_addr);
-
+    VCALL(&frame->ref, 4);
     if (view != 0) {
-        FIELD(uint32_t, frame, 0x18) = view;
-        FIELD(uint32_t, frame, 0x20) = ref_addr;
-        FIELD(uint32_t, frame, 0x1c) = ref_addr;
+        frame->ref.obj = (void *)view;
+        frame->ref.prev = ref;
+        frame->ref.next = ref;
     }
 
-    if ((spot_word & 0x3e) == 0x16) {
-        uint8_t *node_bytes = (uint8_t *)node_words;
-        uint32_t node_addr = (uint32_t)node_bytes;
-        uint32_t last_ref;
-
-        FIELD(uint32_t, frame, 0x38) = node_addr;
-        FIELD(uint32_t, node_bytes, 0) = ADDR(CardViewRef_Vtable);
-
-        if (FIELD(uint32_t, frame, 0x1c) != 0) {
-            FIELD(uint32_t, node_bytes, 8) = ref_addr;
-            FIELD(uint32_t, node_bytes, 0xc) = FIELD(uint32_t, frame, 0x20);
-            last_ref = FIELD(uint32_t, frame, 0x20);
-            FIELD(uint32_t, (void *)last_ref, 8) = node_addr;
-            FIELD(uint32_t, frame, 0x20) = node_addr;
+    if ((word & 0x3e) == PLACE_HAND << 1) {
+        frame->temp = (uint32_t)&pushed;
+        pushed.vtbl = ADDR(CardViewRef_Vtable);
+        if (frame->ref.next != NULL) {
+            pushed.next = ref;
+            pushed.prev = frame->ref.prev;
+            frame->ref.prev->next = &pushed;
+            frame->ref.prev = &pushed;
         } else {
-            FIELD(uint32_t, node_bytes, 8) = 0;
-            FIELD(uint32_t, node_bytes, 0xc) = 0;
+            pushed.next = NULL;
+            pushed.prev = NULL;
         }
+        pushed.obj = frame->ref.obj;
 
-        FIELD(uint32_t, node_bytes, 4) = FIELD(uint32_t, frame, 0x18);
-
-        CALL(Vector_PushCardView,
-             self + ((uint32_t)(FIELD(uint16_t, frame, 0x10) & 1) * 0x460u),
-             FIELD(uint32_t, node_bytes, 0),
-             FIELD(uint32_t, node_bytes, 4),
-             FIELD(uint32_t, node_bytes, 8),
-             FIELD(uint32_t, node_bytes, 0xc));
+        CALL(Vector_PushCardView, self + (frame->spot & 1) * sizeof(SideViews),
+             pushed.vtbl, pushed.obj, pushed.next, pushed.prev);
         CALL(CardViews_RenumberHands, self);
     } else {
-        uint16_t place_bits = (uint16_t)(spot_word & 0x3e);
-        uint32_t slot_index, player, slot_addr, packed_spot, pile;
+        uint32_t place = word & 0x3e;
+        uint32_t entry;
+        if (place < PLACE_FIELD << 1)
+            entry = ((word >> 6) & 0xff) + ((word >> 1) & 0x1f);
+        else
+            entry = (word >> 1) & 0x1f;
+        uint32_t player = word & 1;
+        SharedRef *slot = (SharedRef *)(self + ((entry + 70 * player + 1) << 4));
 
-        if (place_bits < 0x14) {
-            slot_index = ((uint32_t)(spot_word >> 6) & 0xffu) + ((uint32_t)(spot_word >> 1) & 0x1fu);
-        } else {
-            slot_index = (uint32_t)(spot_word >> 1) & 0x1fu;
-        }
-
-        player = (uint32_t)(spot_word & 1);
-        slot_addr = self + ((slot_index + 70u * player + 1u) << 4);
-
-        if (slot_addr != ref_addr) {
-            uint32_t slot_vtbl = FIELD(uint32_t, (void *)slot_addr, 0);
-            CALL_THIS(FIELD(uint32_t, (void *)slot_vtbl, 4), slot_addr);
-
-            if (FIELD(uint32_t, frame, 0x1c) != 0) {
-                uint32_t last_ref;
-                FIELD(uint32_t, (void *)slot_addr, 8) = ref_addr;
-                FIELD(uint32_t, (void *)slot_addr, 0xc) = FIELD(uint32_t, frame, 0x20);
-                last_ref = FIELD(uint32_t, frame, 0x20);
-                FIELD(uint32_t, (void *)last_ref, 8) = slot_addr;
-                FIELD(uint32_t, frame, 0x20) = slot_addr;
+        if (ref != slot) {
+            VCALL(slot, 4);
+            if (frame->ref.next != NULL) {
+                slot->next = ref;
+                slot->prev = frame->ref.prev;
+                frame->ref.prev->next = slot;
+                frame->ref.prev = slot;
             }
-            FIELD(uint32_t, (void *)slot_addr, 4) = FIELD(uint32_t, frame, 0x18);
+            slot->obj = frame->ref.obj;
         }
 
-        packed_spot = FIELD(uint16_t, frame, 0x10);
-        pile = CALL(CardViews_GetPile, packed_spot & 1u, (packed_spot >> 1) & 0x1fu);
-
+        uint32_t at = frame->spot;
+        uint32_t pile = CALL(CardViews_GetPile, at & 1, (at >> 1) & 0x1f);
         if (pile != 0) {
-            uint32_t pile_spot = CALL(CardView_GetSpot, pile, (uint32_t)(frame + 0x38));
-            uint32_t pile_vtbl, pile_spot_word, pile_place;
+            uint32_t pile_spot = CALL(CardView_GetSpot, pile, &frame->temp);
+            frame->spot = *(uint16_t *)pile_spot;
+            VCALL(pile, PILE_REMOVE_CARD);
 
-            FIELD(uint16_t, frame, 0x10) = FIELD(uint16_t, (void *)pile_spot, 0);
-
-            pile_vtbl = FIELD(uint32_t, (void *)pile, 0);
-            CALL_THIS(FIELD(uint32_t, (void *)pile_vtbl, 0x1c), pile);
-
-            pile_spot_word = FIELD(uint16_t, frame, 0x10);
-            pile_place = (pile_spot_word >> 1) & 0x1fu;
-            if (pile_place >= 0x0cu && pile_place <= 0x0fu) {
-                uint32_t pile_vtbl_again = FIELD(uint32_t, (void *)pile, 0);
-                uint32_t top_spot = CALL(CardView_GetSpot, pile, (uint32_t)(frame + 0x38));
-                uint32_t top_index = ((uint32_t)FIELD(uint16_t, (void *)top_spot, 0) >> 6) & 0xffu;
-                uint32_t top_card = CALL(Card_IdAt, pile_spot_word & 1u, (pile_spot_word >> 1) & 0x1fu, top_index);
-                CALL_THIS(FIELD(uint32_t, (void *)pile_vtbl_again, 0x10), pile, top_card & 0xffffu);
+            uint32_t where = frame->spot;
+            uint32_t pile_place = (where >> 1) & 0x1f;
+            if (pile_place >= PLACE_FUSION && pile_place <= PLACE_BANISHED) {
+                uint32_t vtbl = FIELD(uint32_t, pile, 0);
+                uint32_t top = CALL(CardView_GetSpot, pile, &frame->temp);
+                uint32_t index = (*(uint16_t *)top >> 6) & 0xff;
+                uint32_t card = CALL(Card_IdAt, where & 1, (where >> 1) & 0x1f, index);
+                CALL_THIS(FIELD(uint32_t, vtbl, PILE_SET_CARD), pile, card & 0xffff);
             }
         }
     }
 
-    {
-        uint32_t made_view = FIELD(uint32_t, frame, 0x18);
-        uint32_t next_ref;
+    view = (uint32_t)frame->ref.obj;
+    CALL(CardView_MoveTo, view, &frame->spot);
+    CALL(CardView_SnapToSpot, view);
 
-        CALL(CardView_MoveTo, made_view, (uint32_t)(frame + 0x10));
-        CALL(CardView_SnapToSpot, made_view);
-
-        FIELD(uint32_t, frame, 0x14) = ADDR(CardViewRef_Vtable);
-        next_ref = FIELD(uint32_t, frame, 0x1c);
-
-        if (next_ref != 0) {
-            if (next_ref == ref_addr) {
-                uint32_t owned_view = FIELD(uint32_t, frame, 0x18);
-                if (owned_view != 0) {
-                    uint32_t view_vtbl = FIELD(uint32_t, (void *)owned_view, 0);
-                    CALL_THIS(FIELD(uint32_t, (void *)view_vtbl, 0), owned_view, 1);
-                }
-            } else {
-                uint32_t last_ref;
-                FIELD(uint32_t, (void *)next_ref, 0xc) = FIELD(uint32_t, frame, 0x20);
-                last_ref = FIELD(uint32_t, frame, 0x20);
-                FIELD(uint32_t, (void *)last_ref, 8) = FIELD(uint32_t, frame, 0x1c);
-            }
+    frame->ref.vtbl = ADDR(CardViewRef_Vtable);
+    SharedRef *next = frame->ref.next;
+    if (next != NULL) {
+        if (next == ref) {
+            void *obj = frame->ref.obj;
+            if (obj != NULL)
+                VCALL(obj, CARDVIEW_DELETE, 1);
+        } else {
+            next->prev = frame->ref.prev;
+            frame->ref.prev->next = frame->ref.next;
         }
     }
 }
