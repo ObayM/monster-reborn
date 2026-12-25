@@ -1,94 +1,65 @@
-#include "../decomp.h"
+#include "../types/chain.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x593740, CDECLCALL, uint32_t, Ask_Chimera, (volatile uint16_t *p, uint32_t arg2)) {
-    uint8_t al = (uint8_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
+static uint32_t Computer_Plays(uint32_t player)
+{
+    return ((Duel_Seats >> 1) & 3) >> (player & 1) & 1;
+}
 
-    if (al != 0) {
-        if (al != 1) {
-            uint8_t dl = (uint8_t)(al - 2u);
-            dl = (uint8_t)(dl ^ al);
-            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)dl;
+/* the step is the low byte, but the whole word is written */
+static void Ask_MoveStep(uint8_t step, int by)
+{
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)(uint8_t)((uint8_t)(step + by) ^ step);
+}
 
-            if (CALL(Ask_GraveCard, (uint32_t)p, arg2) != 0) {
+/* Waits until this Chimera was destroyed in battle or left the table, then asks whether to use it */
+GAME_FN(0x593740, CDECLCALL, uint32_t, Ask_Chimera, (volatile Effect *effect, uint32_t arg2)) {
+    uint8_t step = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
+
+    if (step != 0) {
+        if (step != 1) {
+            /* the later steps belong to the grave card question this one hands over to */
+            Ask_MoveStep(step, -2);
+            if (CALL(Ask_GraveCard, effect, arg2) != 0)
                 return 1;
-            }
-
-            al = (uint8_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
-            dl = (uint8_t)(al + 2u);
-            dl = (uint8_t)(dl ^ al);
-            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)dl;
+            Ask_MoveStep(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)), 2);
             return 0;
         }
-
-        if (Dialog_Answer == 0) {
-            return 0xffffffffu;
-        }
-
-        {
-            uint8_t cl = (uint8_t)(al + 1u);
-            cl ^= al;
-            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)cl;
-        }
+        if (Dialog_Answer == 0)
+            return 0xffffffff;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)(uint8_t)((uint8_t)(step + 1) ^ step);
         return 0;
     }
 
-    {
-        uint32_t found = 0;
-        uint32_t i = 0;
-
-        if ((Trigger_State & 0x7f00u) != 0) {
-            do {
-                uint8_t type = *(volatile uint8_t *)(ADDR(Trigger_Kinds) + i);
-                uint16_t cur = p[1];
-                uint16_t nw = (uint16_t)((cur & 0xf03fu) |
-                                         ((uint16_t)(type & 0x3fu) << 6));
-                p[1] = nw;
-
-                type = *(volatile uint8_t *)(ADDR(Trigger_Kinds) + i);
-                if (type == 0x15 || type == 0x1cu) {
-                    uint32_t key = (*(volatile uint32_t *)(ADDR(Trigger_Places) + i * 4u)) & 0xffu;
-                    uint32_t mapped = CALL(Card_IdFromSerial, key);
-                    if ((uint32_t)p[0] == mapped) {
-                        found = 1;
-                    }
-                }
-
-                i++;
-            } while ((int32_t)i <
-                     (int32_t)((Trigger_State >> 8) & 0x7fu));
-        }
-
-        if (found != 0) {
-            uint8_t g = Duel_Seats;
-            uint32_t shift = (uint32_t)(*(volatile uint8_t *)((volatile uint8_t *)p + 2) & 1u);
-            uint32_t bit = (((uint32_t)g >> 1) & 3u) >> shift;
-
-            if ((bit & 1u) == 0) {
-                CALL(Dialog_SetText, 0x2fu);
-                CALL(Dialog_SetKind, 1u, 0u);
-            } else {
-                Dialog_Answer = 1;
+    uint32_t found = 0;
+    uint32_t i = 0;
+    if ((Trigger_State & 0x7f00) != 0) {
+        do {
+            uint8_t answered = *(volatile uint8_t *)(ADDR(Trigger_Kinds) + i);
+            effect->from = (uint16_t)((effect->from & 0xf03f) | (uint16_t)((answered & 0x3f) << 6));
+            uint8_t kind = *(volatile uint8_t *)(ADDR(Trigger_Kinds) + i);
+            if (kind == TRIGGER_DESTROYED_IN_BATTLE || kind == TRIGGER_LEFT_TABLE) {
+                uint32_t serial = *(volatile uint32_t *)(ADDR(Trigger_Places) + i * 4) & 0xff;
+                uint32_t id = CALL(Card_IdFromSerial, serial);
+                if ((uint32_t)effect->id == id)
+                    found = 1;
             }
-
-            {
-                uint8_t a = (uint8_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
-                uint8_t cl = (uint8_t)(a + 1u);
-                cl ^= a;
-                GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)cl;
-            }
-            return 0;
-        }
-
-        {
-            uint8_t g = Duel_Seats;
-            uint32_t shift = (uint32_t)(*(volatile uint8_t *)((volatile uint8_t *)p + 2) & 1u);
-            uint32_t bit = (((uint32_t)g >> 1) & 3u) >> shift;
-
-            if ((bit & 1u) == 0) {
-                CALL(Dialog_SetText, 0x107u);
-            }
-        }
+            i++;
+        } while ((int32_t)i < (int32_t)((Trigger_State >> 8) & 0x7f));
     }
 
-    return 0xffffffffu;
+    if (found != 0) {
+        if (!Computer_Plays(FIELD(volatile uint8_t, effect, 2))) {
+            CALL(Dialog_SetText, 0x2f);
+            CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+        } else {
+            Dialog_Answer = 1;
+        }
+        Ask_MoveStep(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)), 1);
+        return 0;
+    }
+
+    if (!Computer_Plays(FIELD(volatile uint8_t, effect, 2)))
+        CALL(Dialog_SetText, 0x107);
+    return 0xffffffff;
 }

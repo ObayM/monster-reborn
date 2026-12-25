@@ -1,117 +1,149 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-/* MSVC6 STL red-black tree: insert node (key *key) under parent `par`, rebalance, store iterator in *out */
-static void RB_RotL_55f820(uint32_t *self, uint32_t *x) {
-    uint32_t lk[2];
-    uint32_t *y, *h;
-    CALL(CritSec_Enter, lk);
-    y = (uint32_t *)x[2];
-    x[2] = y[0];
-    if (y[0] != Sound_SetNil) ((uint32_t *)y[0])[1] = (uint32_t)x;
-    y[1] = x[1];
-    h = (uint32_t *)self[1];
-    if ((uint32_t)x == h[1]) {
-        h[1] = (uint32_t)y;
-    } else {
-        uint32_t *p = (uint32_t *)x[1];
-        if ((uint32_t)x == p[0]) p[0] = (uint32_t)y;
-        else p[2] = (uint32_t)y;
+/* a node of the red-black tree behind the sound set, as MSVC6 lays it out */
+typedef struct TreeNode {
+    struct TreeNode *left;      /* 0x00 */
+    struct TreeNode *parent;    /* 0x04  the header's parent is the root */
+    struct TreeNode *right;     /* 0x08 */
+    uint32_t key;               /* 0x0c */
+    uint32_t black;             /* 0x10 */
+} TreeNode;
+
+typedef struct SoundSet {
+    uint32_t unknown_00;        /* 0x00 */
+    TreeNode *header;           /* 0x04 */
+    uint32_t unknown_08;        /* 0x08 */
+    uint32_t count;             /* 0x0c */
+} SoundSet;
+
+#define NIL_NODE ((TreeNode *)Sound_SetNil)
+
+static void RotateLeft(SoundSet *self, TreeNode *x)
+{
+    uint32_t lock[2];
+    CALL(CritSec_Enter, lock);
+    TreeNode *y = x->right;
+    x->right = y->left;
+    if (y->left != NIL_NODE) {
+        y->left->parent = x;
     }
-    y[0] = (uint32_t)x;
-    x[1] = (uint32_t)y;
-    CALL_THIS(AT_CritSec_Leave, lk);
+    y->parent = x->parent;
+    TreeNode *header = self->header;
+    if (x == header->parent) {
+        header->parent = y;
+    } else {
+        TreeNode *up = x->parent;
+        if (x == up->left) {
+            up->left = y;
+        } else {
+            up->right = y;
+        }
+    }
+    y->left = x;
+    x->parent = y;
+    CALL_THIS(AT_CritSec_Leave, lock);
 }
 
-static void RB_RotR_55f820(uint32_t *self, uint32_t *x) {
-    uint32_t lk[2];
-    uint32_t *y, *h;
-    CALL(CritSec_Enter, lk);
-    y = (uint32_t *)x[0];
-    x[0] = y[2];
-    if (y[2] != Sound_SetNil) ((uint32_t *)y[2])[1] = (uint32_t)x;
-    y[1] = x[1];
-    h = (uint32_t *)self[1];
-    if ((uint32_t)x == h[1]) {
-        h[1] = (uint32_t)y;
-    } else {
-        uint32_t *p = (uint32_t *)x[1];
-        if ((uint32_t)x == p[2]) p[2] = (uint32_t)y;
-        else p[0] = (uint32_t)y;
+static void RotateRight(SoundSet *self, TreeNode *x)
+{
+    uint32_t lock[2];
+    CALL(CritSec_Enter, lock);
+    TreeNode *y = x->left;
+    x->left = y->right;
+    if (y->right != NIL_NODE) {
+        y->right->parent = x;
     }
-    y[2] = (uint32_t)x;
-    x[1] = (uint32_t)y;
-    CALL_THIS(AT_CritSec_Leave, lk);
+    y->parent = x->parent;
+    TreeNode *header = self->header;
+    if (x == header->parent) {
+        header->parent = y;
+    } else {
+        TreeNode *up = x->parent;
+        if (x == up->right) {
+            up->right = y;
+        } else {
+            up->left = y;
+        }
+    }
+    y->right = x;
+    x->parent = y;
+    CALL_THIS(AT_CritSec_Leave, lock);
 }
 
-GAME_FN(0x55f820, THISCALL, uint32_t *, SoundSet_InsertNode, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *par, uint32_t *key)) {
-    uint32_t outer[2];
-    uint32_t *n, *x, *h;
-    CALL(CritSec_Enter, outer);
-    n = (uint32_t *)CALL(Mem_Alloc, 0x14);
-    n[1] = (uint32_t)par;
-    n[4] = 0;
-    n[0] = Sound_SetNil;
-    n[2] = Sound_SetNil;
-    CALL(Vector_ConstructDword, n + 3, key);
-    self[3] = self[3] + 1;
-    if (par == (uint32_t *)self[1] || flag != Sound_SetNil || *key < par[3]) {
-        par[0] = (uint32_t)n;
-        h = (uint32_t *)self[1];
-        if (par == h) {
-            h[1] = (uint32_t)n;
-            ((uint32_t *)self[1])[2] = (uint32_t)n;
-        } else if ((uint32_t)par == h[0]) {
-            h[0] = (uint32_t)n;
+/* std::set insert: hangs a new node for key under parent, rebalances and gives the node back through out. */
+GAME_FN(0x55f820, THISCALL, TreeNode **, SoundSet_InsertNode,
+        (SoundSet *self, TreeNode **out, uint32_t where, TreeNode *parent, uint32_t *key))
+{
+    uint32_t lock[2];
+    TreeNode *node;
+    uint32_t *header;
+    CALL(CritSec_Enter, lock);
+    node = (TreeNode *)CALL(Mem_Alloc, sizeof(TreeNode));
+    node->parent = parent;
+    node->black = 0;
+    *(uint32_t *)&node->left = Sound_SetNil;
+    *(uint32_t *)&node->right = Sound_SetNil;
+    CALL(Vector_ConstructDword, &node->key, key);
+    self->count++;
+    if (parent == (TreeNode *)((uint32_t *)self)[1] || where != Sound_SetNil || *key < parent->key) {
+        parent->left = node;
+        header = (uint32_t *)((uint32_t *)self)[1];
+        if (parent == (TreeNode *)header) {
+            header[1] = (uint32_t)node;
+            ((uint32_t *)((uint32_t *)self)[1])[2] = (uint32_t)node;
+        } else if ((uint32_t)parent == header[0]) {
+            header[0] = (uint32_t)node;
         }
     } else {
-        par[2] = (uint32_t)n;
-        h = (uint32_t *)self[1];
-        if (par == (uint32_t *)h[2]) h[2] = (uint32_t)n;
+        parent->right = node;
+        header = (uint32_t *)((uint32_t *)self)[1];
+        if ((uint32_t)parent == header[2]) header[2] = (uint32_t)node;
     }
-    x = n;
-    if ((uint32_t)x != ((uint32_t *)self[1])[1]) {
+    TreeNode *x = node;
+    if (x != (self)->header->parent) {
         do {
-            uint32_t *p = (uint32_t *)x[1];
-            uint32_t *g, *y;
-            if (p[4] != 0) break;
-            g = (uint32_t *)p[1];
-            if ((uint32_t)p == g[0]) {
-                y = (uint32_t *)g[2];
-                if (y[4] == 0) {
-                    p[4] = 1;
-                    y[4] = 1;
-                    ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
-                    x = (uint32_t *)((uint32_t *)x[1])[1];
+            TreeNode *up = x->parent;
+            if (up->black != 0) {
+                break;
+            }
+            TreeNode *grand = up->parent;
+            if (up == grand->left) {
+                TreeNode *uncle = grand->right;
+                if (uncle->black == 0) {
+                    up->black = 1;
+                    uncle->black = 1;
+                    x->parent->parent->black = 0;
+                    x = x->parent->parent;
                 } else {
-                    if ((uint32_t)x == p[2]) {
-                        x = p;
-                        RB_RotL_55f820(self, x);
+                    if (x == up->right) {
+                        x = up;
+                        RotateLeft(self, x);
                     }
-                    ((uint32_t *)x[1])[4] = 1;
-                    ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
-                    RB_RotR_55f820(self, (uint32_t *)((uint32_t *)x[1])[1]);
+                    x->parent->black = 1;
+                    x->parent->parent->black = 0;
+                    RotateRight(self, x->parent->parent);
                 }
             } else {
-                y = (uint32_t *)g[0];
-                if (y[4] == 0) {
-                    p[4] = 1;
-                    y[4] = 1;
-                    ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
-                    x = (uint32_t *)((uint32_t *)x[1])[1];
+                TreeNode *uncle = grand->left;
+                if (uncle->black == 0) {
+                    up->black = 1;
+                    uncle->black = 1;
+                    x->parent->parent->black = 0;
+                    x = x->parent->parent;
                 } else {
-                    if ((uint32_t)x == p[0]) {
-                        x = p;
-                        RB_RotR_55f820(self, x);
+                    if (x == up->left) {
+                        x = up;
+                        RotateRight(self, x);
                     }
-                    ((uint32_t *)x[1])[4] = 1;
-                    ((uint32_t *)((uint32_t *)x[1])[1])[4] = 0;
-                    RB_RotL_55f820(self, (uint32_t *)((uint32_t *)x[1])[1]);
+                    x->parent->black = 1;
+                    x->parent->parent->black = 0;
+                    RotateLeft(self, x->parent->parent);
                 }
             }
-        } while ((uint32_t)x != ((uint32_t *)self[1])[1]);
+        } while (x != (self)->header->parent);
     }
-    ((uint32_t *)((uint32_t *)self[1])[1])[4] = 1;
-    *out = (uint32_t)n;
-    CALL_THIS(AT_CritSec_Leave, outer);
+    (self)->header->parent->black = 1;
+    *out = node;
+    CALL_THIS(AT_CritSec_Leave, lock);
     return out;
 }

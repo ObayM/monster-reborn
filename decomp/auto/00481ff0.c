@@ -1,64 +1,58 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* creates an HKLM registry key from string-derived subkey components, releasing refcounted temp buffers */
-static void release_buf_481ff0(uint32_t p) {
-    uint8_t *q = (uint8_t *)p;
-    uint8_t al = *(q - 1);
-    if (al == 0 || al == 0xff) {
-        CALL(Mem_Free, (uint32_t)(q - 1));
-    } else {
-        *(q - 1) = (uint8_t)(al - 1);
-    }
+static void Release(uint32_t text) {
+    uint8_t *users = (uint8_t *)text - 1;
+    uint8_t count = *users;
+    if (count == 0 || count == 0xff) CALL(Mem_Free, (uint32_t)users);
+    else *users = (uint8_t)(count - 1);
 }
 
-static void copy_fwd_481ff0(uint8_t *dst, const uint8_t *src, uint32_t n) {
+static void CopyBytes(uint8_t *dst, const uint8_t *src, uint32_t n) {
     while (n != 0) {
         *dst++ = *src++;
         n--;
     }
 }
 
+/* appends a separator and the suffix to the path, creates that key under HKLM and writes its handle out */
 GAME_FN(0x481ff0, THISCALL, int32_t, Registry_CreateKey,
-        (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)) {
+        (String *path, uint32_t a, uint32_t suffix, uint32_t suffix_len, uint32_t b, uint32_t out_key)) {
     uint8_t *fr = (uint8_t *)guest_frame();
-    uint8_t *B = fr + 0x1c;
-    uint8_t al = *self;
-    uint8_t *sel;
+    String *subkey = (String *)(fr + 0x1c);
+    uint8_t alloc = path->alloc;
     uint32_t status;
 
-    (void)arg1;
-    (void)arg4;
-
+    /* SECURITY_ATTRIBUTES: length, descriptor, inherit */
     *(uint32_t *)(fr + 0x10) = 0xc;
     *(uint32_t *)(fr + 0x14) = 0;
     *(uint32_t *)(fr + 0x18) = 1;
-    *B = al;
+    subkey->alloc = alloc;
 
-    CALL(String_Tidy, B, 0);
-    CALL(String_AssignSub, B, (uint32_t)self, 0, String_NoPosition);
+    CALL(String_Tidy, subkey, 0);
+    CALL(String_AssignSub, subkey, path, 0, String_NoPosition);
 
-    sel = (arg2 != 0) ? (uint8_t *)arg2 : (uint8_t *)ADDR(String_Empty);
-    if (*sel != 0) {
+    if (*(suffix != 0 ? (const uint8_t *)suffix : (const uint8_t *)ADDR(String_Empty)) != 0) {
         const uint8_t *lit = (const uint8_t *)ADDR(Path_Backslash);
         uint32_t len = 0;
         while (lit[len] != 0) len++;
 
         {
             uint32_t cap = String_NoPosition;
-            uint32_t cur = *(uint32_t *)(fr + 0x24);
+            uint32_t cur = subkey->length;
             if ((uint32_t)(cap - cur) <= len) {
                 CALL(String_ThrowLengthError);
             }
         }
         if (len != 0) {
-            uint32_t cur = *(uint32_t *)(fr + 0x24);
+            uint32_t cur = subkey->length;
             uint32_t newlen = cur + len;
-            if ((CALL(String_Reserve, B, newlen, 0) & 0xff) != 0) {
-                uint32_t cur2 = *(uint32_t *)(fr + 0x24);
-                uint8_t *data = *(uint8_t **)(fr + 0x20);
-                copy_fwd_481ff0(data + cur2, lit, len);
-                data = *(uint8_t **)(fr + 0x20);
-                *(uint32_t *)(fr + 0x24) = newlen;
+            if ((CALL(String_Reserve, subkey, newlen, 0) & 0xff) != 0) {
+                uint32_t cur2 = subkey->length;
+                uint8_t *data = (uint8_t *)subkey->text;
+                CopyBytes(data + cur2, lit, len);
+                data = (uint8_t *)subkey->text;
+                subkey->length = newlen;
                 data[newlen] = 0;
             }
         }
@@ -66,44 +60,42 @@ GAME_FN(0x481ff0, THISCALL, int32_t, Registry_CreateKey,
         {
             uint32_t dat = String_NoPosition;
             uint32_t cnt = dat;
-            if (arg3 < dat) cnt = arg3;
+            if (suffix_len < dat) cnt = suffix_len;
             {
-                uint32_t cur = *(uint32_t *)(fr + 0x24);
+                uint32_t cur = subkey->length;
                 if ((uint32_t)(dat - cur) <= cnt) {
                     CALL(String_ThrowLengthError);
                 }
             }
             if (cnt != 0) {
-                uint32_t cur = *(uint32_t *)(fr + 0x24);
+                uint32_t cur = subkey->length;
                 uint32_t newlen = cur + cnt;
-                if ((CALL(String_Reserve, B, newlen, 0) & 0xff) != 0) {
-                    uint32_t cur2 = *(uint32_t *)(fr + 0x24);
-                    uint8_t *data = *(uint8_t **)(fr + 0x20);
-                    const uint8_t *src = (arg2 != 0) ? (const uint8_t *)arg2 : (const uint8_t *)ADDR(String_Empty);
-                    copy_fwd_481ff0(data + cur2, src, cnt);
-                    CALL(String_SetLength, B, newlen);
+                if ((CALL(String_Reserve, subkey, newlen, 0) & 0xff) != 0) {
+                    uint32_t cur2 = subkey->length;
+                    uint8_t *data = (uint8_t *)subkey->text;
+                    const uint8_t *src = (suffix != 0) ? (const uint8_t *)suffix : (const uint8_t *)ADDR(String_Empty);
+                    CopyBytes(data + cur2, src, cnt);
+                    CALL(String_SetLength, subkey, newlen);
                 }
             }
         }
     }
 
     {
-        uint32_t data = *(uint32_t *)(fr + 0x20);
-        uint32_t key = (data != 0) ? data : ADDR(String_Empty);
+        uint32_t text = (uint32_t)subkey->text;
+        uint32_t name = (text != 0) ? text : ADDR(String_Empty);
         status = WIN32(RegCreateKeyExA,
-                          0x80000002u, key, 0u, 0u, 0u, 0xf003fu,
-                          (uint32_t)(fr + 0x10), arg5, (uint32_t)(fr + 0x0c));
+                          0x80000002u, name, 0, 0, 0, 0xf003f,
+                          (uint32_t)(fr + 0x10), out_key, (uint32_t)(fr + 0x0c));
     }
 
     {
-        uint32_t p = *(uint32_t *)(fr + 0x20);
-        if (p != 0) release_buf_481ff0(p);
+        uint32_t text = (uint32_t)subkey->text;
+        if (text != 0) Release(text);
     }
-    *(uint32_t *)(fr + 0x20) = 0;
-    *(uint32_t *)(fr + 0x24) = 0;
-    *(uint32_t *)(fr + 0x28) = 0;
+    String_Reset(subkey);
 
-    if (arg2 != 0) release_buf_481ff0(arg2);
+    if (suffix != 0) Release(suffix);
 
     return (int32_t)status;
 }

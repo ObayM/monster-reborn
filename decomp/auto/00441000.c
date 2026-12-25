@@ -1,77 +1,59 @@
+#include "../types/asset_list.h"
 #include "../types/dialogs.h"
+#include "../pictures.h"
 
 /* Draws the two faces of the coin side by side over the window, showing the picture the animation is on */
-GAME_FN(0x441000, THISCALL, void, CoinDialog_Draw, (CoinDialog *self, uint8_t *arg)) {
-    int32_t frame = 0;
-    int32_t picture_width = 0;
-    int32_t picture_height = 0;
-    int32_t row = 0;
-    int32_t rect[4];
+GAME_FN(0x441000, THISCALL, void, CoinDialog_Draw, (CoinDialog *self, uint32_t target)) {
+    int32_t index = 0;
+    int32_t width = 0;
+    int32_t height = 0;
+    int32_t coin = 0;
+    int32_t part[4];
     int32_t offset = 0;
-    int32_t face;
-    int32_t highlighted;
-    int32_t x;
-    int32_t y;
-    void *surface;
-    uint32_t *vtable;
-    uint32_t *arg_vtable;
 
-    CALL(Dialog_Draw, self, arg);
+    CALL(Dialog_Draw, self, target);
 
     if (self->dialog.popup.fade != 0)
         return;
 
-    frame = 0;
-    {
-        void *frame_source = self->coins.list.ref.obj;
-        vtable = (uint32_t *)*(uint32_t *)frame_source;
-        CALL_THIS(vtable[0], frame_source, &frame);
-    }
-    vtable = (uint32_t *)*(uint32_t *)&self->coins;
-    CALL_THIS(vtable[2], &self->coins, frame, 0xffffffffu);
-    *(uint32_t *)(FIELD(uint32_t, self, 0x110) + (uint32_t)frame * 4u) = 0;
+    index = 0;
+    VCALL(self->coins.list.ref.obj, 0, &index);
+    VCALL(&self->coins, ASSETLIST_USE, index, 0xffffffffu);
+    FIELD(uint32_t *, &self->coins, 0x28)[index] = 0;
 
-    surface = ((OwnedPtr *)self->coins.list.images.first)[frame].ptr;
-    vtable = (uint32_t *)*(uint32_t *)surface;
-    CALL_THIS(vtable[0x38 / 4], surface, &picture_width, &picture_height);
+    void *image = ((OwnedPtr *)self->coins.list.images.first)[index].ptr;
+    PICTURE_SIZE((uint32_t)image, &width, &height);
 
-    picture_width = picture_width / *(int32_t *)(self->coins.list.names + 4);
+    /* the first number of the list's first picture is how many coin faces the strip has */
+    width = width / FIELD(int32_t, self->coins.list.names, 4);
 
-    row = 0;
+    coin = 0;
     offset = 0;
     do {
-        face = (row != 0) ? 13 : 6;
-        rect[0] = (int32_t)((uint32_t)face * (uint32_t)picture_width);
-        rect[1] = 0;
-        rect[2] = (int32_t)((uint32_t)(face + 1) * (uint32_t)picture_width);
-        rect[3] = picture_height;
+        int32_t face = coin != 0 ? 13 : 6;
+        part[0] = face * width;
+        part[1] = 0;
+        part[2] = (face + 1) * width;
+        part[3] = height;
 
-        highlighted = (row == self->highlighted) && ((*(uint8_t *)&self->chosen_time & 2) == 0);
+        int highlighted = coin == self->highlighted && (self->chosen_time & 2) == 0;
 
-        frame = 0;
-        {
-            void *frame_source = self->coins.list.ref.obj;
-            vtable = (uint32_t *)*(uint32_t *)frame_source;
-            CALL_THIS(vtable[0], frame_source, &frame);
-        }
-        vtable = (uint32_t *)*(uint32_t *)&self->coins;
-        CALL_THIS(vtable[2], &self->coins, frame, 0xffffffffu);
-        *(uint32_t *)(FIELD(uint32_t, self, 0x110) + (uint32_t)frame * 4u) = 0;
+        index = 0;
+        VCALL(self->coins.list.ref.obj, 0, &index);
+        VCALL(&self->coins, ASSETLIST_USE, index, 0xffffffffu);
+        FIELD(uint32_t *, &self->coins, 0x28)[index] = 0;
 
-        y = (int32_t)((uint32_t)(self->dialog.popup.height / 2) - (uint32_t)(picture_height / 2)
-                      + (uint32_t)self->dialog.popup.y - 0x19u);
-        x = (int32_t)((uint32_t)self->dialog.popup.x - (uint32_t)(picture_width / 2)
-                      + (uint32_t)offset - 0x32u);
+        int32_t y = self->dialog.popup.height / 2 - height / 2 + self->dialog.popup.y - 25;
+        int32_t x = self->dialog.popup.x - width / 2 + offset - 50;
 
-        surface = ((OwnedPtr *)self->coins.list.images.first)[frame].ptr;
-        arg_vtable = (uint32_t *)*(uint32_t *)arg;
+        image = ((OwnedPtr *)self->coins.list.images.first)[index].ptr;
 
         if (highlighted)
-            CALL_THIS(arg_vtable[0x4c / 4], arg, surface, x, y, rect, 0, 0);
+            VCALL(target, 0x4c, image, x, y, part, 0, 0);
         else
-            CALL_THIS(arg_vtable[0x48 / 4], arg, surface, x, y, 0x80u, rect, 0, 0);
+            DRAW_FADED(target, image, x, y, 0x80, part, 0);
 
         offset += 100;
-        row += 1;
+        coin += 1;
     } while (offset < 200);
 }

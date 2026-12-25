@@ -1,8 +1,7 @@
-#include "../types/duel.h"
-#include "../types/std.h"
-
-/* One stage of the battle command that takes a beaten fighter off the table: the explosion
- * effect plays at the fighter's spot, then its card moves to the graveyard or out of the duel. */
+#include "../types/anim.h"
+#include "../types/battle.h"
+#include "../cards.h"
+#include "../types/duel_field.h"
 
 static uint16_t read_u16(const void *p) {
     const uint8_t *b = (const uint8_t *)p;
@@ -29,29 +28,38 @@ static void write_u32(void *p, uint32_t v) {
     b[3] = (uint8_t)(v >> 24);
 }
 
+/* what the command keeps on the stack */
+typedef struct FighterGoneFrame {
+    uint8_t unused[0x10];
+    CardSpot to;                /* where the card ends up, kept over the steps */
+    uint16_t unused_12;
+    uint32_t from;              /* a CardSpot, where the fighter stands now */
+    SharedRef ref;              /* holds the explosion effect */
+} FighterGoneFrame;
+
 GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *to_spot = frame + 0x10;        /* where the card ends up, kept over the steps */
-    uint8_t *from_spot = frame + 0x14;      /* where the fighter stands now */
-    uint8_t *ref = frame + 0x18;            /* shared reference holding the explosion effect */
+    FighterGoneFrame *frame = (FighterGoneFrame *)(uintptr_t)guest_frame();
+    uint8_t *to_spot = (uint8_t *)&frame->to;
+    uint8_t *from_spot = (uint8_t *)&frame->from;
+    uint8_t *ref = (uint8_t *)&frame->ref;
 
     uint32_t battle = Battle_State;
     uint32_t current = Event_Current;
-    uint32_t event_arg2 = Event_Arg2;
+    uint32_t arg2 = Event_Arg2;
     uint32_t is_target = (uint32_t)(GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 1);
-    uint32_t event_arg1 = (uint32_t)Event_Arg1;
-    uint32_t event_player = (current & 0xffff) >> 15;
-    uint32_t to_banished = event_arg2 & 1;
+    uint32_t place = (uint32_t)Event_Arg1;
+    uint32_t player = (current & 0xffff) >> 15;
+    uint32_t to_banished = arg2 & 1;
     uint32_t battle_word = battle & 0xffff;
     uint32_t attacker_player = battle_word & 1;
 
-    write_u32(from_spot, event_arg1);
+    write_u32(from_spot, place);
 
-    uint8_t *card_place;
-    if (event_player == attacker_player && event_arg1 == ((battle_word >> 8) & 7)) {
-        card_place = (uint8_t *)ADDR(Battle_AttackerCard);
+    uint8_t *fighter_at;
+    if (player == attacker_player && place == ((battle_word >> 8) & 7)) {
+        fighter_at = (uint8_t *)&BATTLE.attacker_copy;
     } else {
-        card_place = (uint8_t *)ADDR(Battle_TargetCard);
+        fighter_at = (uint8_t *)&BATTLE.target_copy;
     }
 
     uint32_t state = Command_State;
@@ -63,9 +71,9 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
     switch (step) {
     case 0: {
         /* the spot the fighter stands on, as the animations take it */
-        uint32_t flags = read_u16(card_place + 6);
-        uint32_t spot = ((flags << 13) & 0xffffu) | (event_arg1 & 0x1f) | 0x1fe0u;
-        spot = (spot << 1) | (event_player & 1);
+        uint32_t flags = read_u16(fighter_at + 6);
+        uint32_t spot = ((flags << 13) & 0xffffu) | (place & 0x1f) | 0x1fe0u;
+        spot = (spot << 1) | (player & 1);
         write_u16(from_spot, (uint16_t)spot);
 
         uint32_t from_word = read_u32(from_spot);
@@ -98,7 +106,7 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
         uint32_t pool = CALL(Mem_Alloc, 0xac);
         uint32_t effect = 0;
         if (pool != 0) {
-            uint32_t card_id = read_u32(card_place) & 0xfff;
+            uint32_t card_id = read_u32(fighter_at) & 0xfff;
             effect = CALL(ExplosionEffect_Construct, pool, card_id, to_spot);
         }
 
@@ -148,31 +156,21 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
     }
 
     case 1: {
-        /* count up in bits 7 to 13 of the state while the explosion plays */
-        uint32_t counted = state & 0xffffff80u;
-        counted += 0x80;
-        counted ^= state;
-        counted &= 0x3f80;
-        uint32_t updated = state ^ counted;
-        Command_State = updated;
-
-        if ((updated & 0x3f80) > 0x700) {
-            uint32_t advance = (updated + 1) ^ updated;
-            advance &= 0x7f;
-            updated ^= advance;
-            Command_State = updated;
-        }
+        /* bits 7 to 13 count while the explosion plays */
+        uint32_t counted = state ^ ((((state & ~0x7f) + 0x80) ^ state) & 0x3f80);
+        Command_State = counted;
+        if ((counted & 0x3f80) > 0x700) Command_State = counted ^ (((counted + 1) ^ counted) & 0x7f);
         return;
     }
 
     case 2: {
         /* mark the card as leaving: bit 22 says whether the attacker or the target goes */
-        uint32_t old_word = read_u32(card_place);
+        uint32_t old_word = read_u32(fighter_at);
         uint32_t new_word = (old_word & 0xffbfffff) | ((is_target & 1) << 22) | 0xa00000;
-        write_u32(card_place, new_word);
+        write_u32(fighter_at, new_word);
 
-        if (event_player == ((new_word >> 12) & 1) &&
-            (int32_t)event_arg1 < 5 &&
+        if (player == ((new_word >> 12) & 1) &&
+            (int32_t)place < 5 &&
             to_banished == 0) {
             uint32_t kind = CALL(Card_Kind, new_word & 0xfff);
             int set_flag = 0;
@@ -180,7 +178,7 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
             if ((uint16_t)kind < KIND_INSECT_MONSTER_TOKEN) {
                 set_flag = 1;
             } else {
-                uint32_t card_id = read_u32(card_place) & 0xfff;
+                uint32_t card_id = read_u32(fighter_at) & 0xfff;
                 uint32_t kind_again = CALL(Card_Kind, card_id);
                 if ((uint16_t)kind_again > KIND_SLIME_TOKEN) {
                     set_flag = 1;
@@ -188,18 +186,18 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
             }
 
             if (set_flag) {
-                uint32_t offset = (event_player & 1) * 0xd44;
+                uint32_t offset = (player & 1) * 0xd44;
                 uint8_t *player_state = (uint8_t *)(ADDR(Player_State) + offset);
                 uint32_t value = read_u32(player_state);
                 write_u32(player_state, value | 0x1000000);
             }
         }
 
-        CALL(Card_Copy, &Moving_Card, card_place);
+        CALL(Card_Copy, &Moving_Card, fighter_at);
 
-        uint32_t flags = read_u16(card_place + 6);
+        uint32_t flags = read_u16(fighter_at + 6);
         uint32_t spot = ((flags << 13) & 0xffffu) | (read_u32(from_spot) & 0x1f) | 0x1fe0u;
-        spot = (spot << 1) | (event_player & 1);
+        spot = (spot << 1) | (player & 1);
 
         uint8_t old_to_byte = to_spot[0];
         uint32_t moved = Moving_Card;
@@ -253,42 +251,18 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
     }
 
     case 3: {
-        uint32_t moved_id = Moving_Card & 0xfff;
-        uint32_t kind = CALL(Card_Kind, moved_id) & 0xffff;
-        CALL(Reaction_OnSummon, event_player, kind);
-
-        uint32_t state_now = Command_State;
-        uint32_t advance = (state_now + 1) ^ state_now;
-        advance &= 0x7f;
-        state_now ^= advance;
-        Command_State = state_now;
+        uint32_t kind = CALL(Card_Kind, Moving_Card & 0xfff) & 0xffff;
+        CALL(Reaction_OnSummon, player, kind);
+        NEXT_STEP();
         return;
     }
 
     case 4: {
-        /* wait until every watcher of the duel screen is done, then end the command */
-        uint32_t field = (uint32_t)DuelField_Instance;
-        uint32_t entry = read_u32((uint8_t *)(field + 0x132c));
-        uint32_t list_end = read_u32((uint8_t *)(field + 0x1330));
-
-        if (entry != list_end) {
-            for (;;) {
-                uint32_t watcher = read_u32((uint8_t *)(entry + 4));
-                if ((uint8_t)VCALL((void *)watcher, 0x04) != 0) {
-                    return;
-                }
-
-                list_end = read_u32((uint8_t *)(field + 0x1330));
-                entry += 0x10;
-                if (entry == list_end) {
-                    break;
-                }
-            }
+        DuelField *field = DuelField_Instance;
+        for (SharedRef *ref = (SharedRef *)field->overlays.first; ref != (SharedRef *)field->overlays.last; ref++) {
+            if ((uint8_t)VCALL(ref->obj, EFFECT_IS_BUSY)) return;
         }
-
-        uint32_t state_now = Command_State;
-        state_now &= 0xffffbfff;
-        Command_State = state_now;
+        END_COMMAND();
         return;
     }
     }

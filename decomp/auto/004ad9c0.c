@@ -2,25 +2,15 @@
 
 /* Surface-to-surface blit with pixel-format conversion; dispatches on the two surfaces' pixel formats */
 
-/* what Blit_ClipSetup fills into its output array */
-enum {
-    CLIP_FLAG = 0,        /* 1 for a straight copy, 0 for a stretch */
-    CLIP_SRC_LEFT = 1,
-    CLIP_SRC_TOP = 2,
-    CLIP_SRC_RIGHT = 3,
-    CLIP_DST_LEFT = 5,
-    CLIP_DST_TOP = 6,
-    CLIP_DST_RIGHT = 7,
-    CLIP_DST_BOTTOM = 8,
-    CLIP_X_ACC = 13,      /* stretch accumulators and steps, fixed point */
-    CLIP_X_INC = 14,
-    CLIP_X_DEC = 15,
-    CLIP_X_SRC_STEP = 16,
-    CLIP_Y_ACC = 17,
-    CLIP_Y_INC = 18,
-    CLIP_Y_DEC = 19,
-    CLIP_ROW_STEP = 20,   /* source rows to skip per destination row */
-};
+/* what Blit_ClipSetup works out for one blit */
+typedef struct BlitClip {
+    uint8_t unscaled;
+    int32_t src_left, src_top, src_right, src_bottom;
+    int32_t dst_left, dst_top, dst_right, dst_bottom;
+    int32_t clip[4];
+    int32_t x_error, x_add, x_wrap, x_step;
+    int32_t y_error, y_add, y_wrap, y_step;
+} BlitClip;
 
 /* how a pair of pixel formats gets blitted */
 enum {
@@ -31,172 +21,167 @@ enum {
     BLIT_IGNORE = 5,      /* pair not handled, but only unlock and finish */
 };
 
-/* the flag byte of the blitter info the helpers work on */
-#define BLIT_FLAG(o) (*(uint8_t *)(o))
+static void Blit_Copy16(Surface *dst, Surface *src, BlitClip *clip) {
+    int32_t dst_pitch = dst->pitch;
+    int32_t src_pitch = src->pitch;
+    int32_t height = clip->dst_bottom - clip->dst_top;
+    int32_t width = clip->dst_right - clip->dst_left;
+    int32_t src_gap = src_pitch + (clip->src_left - clip->src_right) * 2;
+    int32_t dst_gap = dst_pitch - width * 2;
+    uint8_t *from = src->pixels + src_pitch * clip->src_top + clip->src_left * 2;
+    uint8_t *to = dst->pixels + dst_pitch * clip->dst_top + clip->dst_left * 2;
 
-/* dst and src point at the blitter info inside each Surface (surface + 0x0c): pitch at +8, pixels at +4 */
-static void Blit_Copy16(uint8_t *dst, uint8_t *src, int32_t *o) {
-    int32_t dst_pitch = FIELD(int32_t, dst, 8);
-    int32_t src_pitch = FIELD(int32_t, src, 8);
-    int32_t height = o[CLIP_DST_BOTTOM] - o[CLIP_DST_TOP];
-    int32_t width = o[CLIP_DST_RIGHT] - o[CLIP_DST_LEFT];
-    int32_t src_row_tail = src_pitch + (o[CLIP_SRC_LEFT] - o[CLIP_SRC_RIGHT]) * 2;
-    int32_t dst_row_tail = dst_pitch - width * 2;
-    uint8_t *sp = FIELD(uint8_t *, src, 4) + src_pitch * o[CLIP_SRC_TOP] + o[CLIP_SRC_LEFT] * 2;
-    uint8_t *dp = FIELD(uint8_t *, dst, 4) + dst_pitch * o[CLIP_DST_TOP] + o[CLIP_DST_LEFT] * 2;
-
-    if (BLIT_FLAG(o) != 0) {
-        uint8_t odd = (uint8_t)o[CLIP_DST_LEFT] & 1;
+    if (clip->unscaled != 0) {
+        /* one pixel to get the target aligned, then eight, two and one at a time */
+        uint8_t odd = (uint8_t)clip->dst_left & 1;
         int32_t aligned = width;
         if (odd)
             aligned = width - 1;
-        int32_t rem = aligned & 7;
-        uint8_t tail = (uint8_t)rem & 1;
-        int32_t words = rem >> 1;
+        int32_t rest = aligned & 7;
+        uint8_t last = (uint8_t)rest & 1;
+        int32_t pairs = rest >> 1;
         int32_t blocks = aligned >> 3;
         if (height > 0) {
             int32_t rows = height;
             do {
                 if (odd) {
-                    FIELD(uint16_t, dp, 0) = FIELD(uint16_t, sp, 0);
-                    dp += 2;
-                    sp += 2;
+                    *(uint16_t *)to = *(uint16_t *)from;
+                    to += 2;
+                    from += 2;
                 }
                 if (blocks > 0) {
                     int32_t k = blocks;
                     do {
-                        FIELD(uint32_t, dp, 0) = FIELD(uint32_t, sp, 0);
-                        FIELD(uint32_t, dp, 4) = FIELD(uint32_t, sp, 4);
-                        FIELD(uint32_t, dp, 8) = FIELD(uint32_t, sp, 8);
-                        FIELD(uint32_t, dp, 12) = FIELD(uint32_t, sp, 12);
-                        sp += 16;
-                        dp += 16;
+                        ((uint32_t *)to)[0] = ((uint32_t *)from)[0];
+                        ((uint32_t *)to)[1] = ((uint32_t *)from)[1];
+                        ((uint32_t *)to)[2] = ((uint32_t *)from)[2];
+                        ((uint32_t *)to)[3] = ((uint32_t *)from)[3];
+                        from += 16;
+                        to += 16;
                     } while (--k);
                 }
-                if (words > 0) {
-                    int32_t k = words;
+                if (pairs > 0) {
+                    int32_t k = pairs;
                     do {
-                        FIELD(uint32_t, dp, 0) = FIELD(uint32_t, sp, 0);
-                        sp += 4;
-                        dp += 4;
+                        *(uint32_t *)to = *(uint32_t *)from;
+                        from += 4;
+                        to += 4;
                     } while (--k);
                 }
-                if (tail) {
-                    FIELD(uint16_t, dp, 0) = FIELD(uint16_t, sp, 0);
-                    dp += 2;
-                    sp += 2;
+                if (last) {
+                    *(uint16_t *)to = *(uint16_t *)from;
+                    to += 2;
+                    from += 2;
                 }
-                sp += src_row_tail;
-                dp += dst_row_tail;
+                from += src_gap;
+                to += dst_gap;
             } while (--rows);
         }
     } else {
         if (height > 0) {
-            uint32_t y_acc = (uint32_t)o[CLIP_Y_ACC];
+            uint32_t y_error = clip->y_error;
             int32_t rows = height;
             do {
-                y_acc += (uint32_t)o[CLIP_Y_INC];
-                if ((int32_t)y_acc >= 0) {
-                    sp += src_pitch;
-                    y_acc -= (uint32_t)o[CLIP_Y_DEC];
+                y_error += clip->y_add;
+                if ((int32_t)y_error >= 0) {
+                    from += src_pitch;
+                    y_error -= clip->y_wrap;
                 }
-                uint8_t *row_sp = sp;
+                uint8_t *row_from = from;
                 if (width > 0) {
-                    uint8_t *row_dp = dp;
-                    uint32_t x_acc = (uint32_t)o[CLIP_X_ACC];
+                    uint8_t *row_to = to;
+                    uint32_t x_error = clip->x_error;
                     int32_t cols = width;
                     do {
-                        x_acc += (uint32_t)o[CLIP_X_INC];
-                        if ((int32_t)x_acc >= 0) {
-                            sp += 2;
-                            x_acc -= (uint32_t)o[CLIP_X_DEC];
+                        x_error += clip->x_add;
+                        if ((int32_t)x_error >= 0) {
+                            from += 2;
+                            x_error -= clip->x_wrap;
                         }
-                        FIELD(uint16_t, row_dp, 0) = FIELD(uint16_t, sp, 0);
-                        sp += o[CLIP_X_SRC_STEP] * 2;
-                        row_dp += 2;
+                        *(uint16_t *)row_to = *(uint16_t *)from;
+                        from += clip->x_step * 2;
+                        row_to += 2;
                     } while (--cols);
                 }
-                sp = row_sp + src_pitch * o[CLIP_ROW_STEP];
-                dp += dst_pitch;
+                from = row_from + src_pitch * clip->y_step;
+                to += dst_pitch;
             } while (--rows);
         }
     }
 }
 
-/* blit through a per-pixel conversion routine; dst_size is the destination pixel size in bytes.
- * dst and src point at the blitter info inside each Surface (surface + 0x0c) */
-static void Blit_PerPixel(uint32_t fn, int32_t dst_size, uint8_t *dst, uint8_t *src, int32_t *o) {
-    int32_t src_pitch = FIELD(int32_t, src, 8);
-    int32_t dst_pitch = FIELD(int32_t, dst, 8);
-    int32_t width = o[CLIP_DST_RIGHT] - o[CLIP_DST_LEFT];
-    int32_t height = o[CLIP_DST_BOTTOM] - o[CLIP_DST_TOP];
-    uint8_t *sp = FIELD(uint8_t *, src, 4) + src_pitch * o[CLIP_SRC_TOP] + o[CLIP_SRC_LEFT] * 2;
-    uint8_t *dp = FIELD(uint8_t *, dst, 4) + dst_pitch * o[CLIP_DST_TOP] + o[CLIP_DST_LEFT] * dst_size;
-    int32_t i;
+/* blit through a per-pixel conversion routine; dst_size is the destination pixel size in bytes */
+static void Blit_PerPixel(uint32_t convert, int32_t dst_size, Surface *dst, Surface *src, BlitClip *clip) {
+    int32_t src_pitch = src->pitch;
+    int32_t dst_pitch = dst->pitch;
+    int32_t width = clip->dst_right - clip->dst_left;
+    int32_t height = clip->dst_bottom - clip->dst_top;
+    uint8_t *from = src->pixels + src_pitch * clip->src_top + clip->src_left * 2;
+    uint8_t *to = dst->pixels + dst_pitch * clip->dst_top + clip->dst_left * dst_size;
 
-    if (BLIT_FLAG(o) != 0) {
-        int32_t rem = width & 7;
+    if (clip->unscaled != 0) {
+        int32_t rest = width & 7;
         int32_t blocks = width >> 3;
-        int32_t src_row_tail = src_pitch + (rem + o[CLIP_SRC_LEFT] - o[CLIP_SRC_RIGHT]) * 2;
-        int32_t dst_row_tail = dst_pitch + (rem - width) * dst_size;
+        int32_t src_gap = src_pitch + (rest + clip->src_left - clip->src_right) * 2;
+        int32_t dst_gap = dst_pitch + (rest - width) * dst_size;
         if (height > 0) {
             int32_t rows = height;
             do {
                 if (blocks > 0) {
                     int32_t k = blocks;
                     do {
-                        for (i = 0; i < 8; i++)
-                            CALL_THIS(fn, (uint32_t)(uintptr_t)(dp + i * dst_size), (uint32_t)(uintptr_t)(sp + i * 2));
-                        dp += 8 * dst_size;
-                        sp += 16;
+                        for (int32_t i = 0; i < 8; i++)
+                            CALL_THIS(convert, to + i * dst_size, from + i * 2);
+                        to += 8 * dst_size;
+                        from += 16;
                     } while (--k);
                 }
-                if (rem > 0) {
-                    for (i = 0; i < rem; i++)
-                        CALL_THIS(fn, (uint32_t)(uintptr_t)(dp + i * dst_size), (uint32_t)(uintptr_t)(sp + i * 2));
+                if (rest > 0) {
+                    for (int32_t i = 0; i < rest; i++)
+                        CALL_THIS(convert, to + i * dst_size, from + i * 2);
                 }
-                dp += dst_row_tail;
-                sp += src_row_tail;
+                to += dst_gap;
+                from += src_gap;
             } while (--rows);
         }
     } else {
         if (height > 0) {
-            uint32_t y_acc = (uint32_t)o[CLIP_Y_ACC];
+            uint32_t y_error = clip->y_error;
             int32_t rows = height;
             do {
-                y_acc += (uint32_t)o[CLIP_Y_INC];
-                if ((int32_t)y_acc >= 0) {
-                    sp += src_pitch;
-                    y_acc -= (uint32_t)o[CLIP_Y_DEC];
+                y_error += clip->y_add;
+                if ((int32_t)y_error >= 0) {
+                    from += src_pitch;
+                    y_error -= clip->y_wrap;
                 }
-                uint8_t *row_sp = sp;
-                uint8_t *s2 = sp;
-                uint8_t *d2 = dp;
-                uint32_t x_acc = (uint32_t)o[CLIP_X_ACC];
+                uint8_t *row_from = from;
+                uint8_t *pixel_from = from;
+                uint8_t *pixel_to = to;
+                uint32_t x_error = clip->x_error;
                 if (width > 0) {
                     int32_t cols = width;
                     do {
-                        x_acc += (uint32_t)o[CLIP_X_INC];
-                        if ((int32_t)x_acc >= 0) {
-                            s2 += 2;
-                            x_acc -= (uint32_t)o[CLIP_X_DEC];
+                        x_error += clip->x_add;
+                        if ((int32_t)x_error >= 0) {
+                            pixel_from += 2;
+                            x_error -= clip->x_wrap;
                         }
-                        CALL_THIS(fn, (uint32_t)(uintptr_t)d2, (uint32_t)(uintptr_t)s2);
-                        s2 += o[CLIP_X_SRC_STEP] * 2;
-                        d2 += dst_size;
+                        CALL_THIS(convert, pixel_to, pixel_from);
+                        pixel_from += clip->x_step * 2;
+                        pixel_to += dst_size;
                     } while (--cols);
                 }
-                sp = row_sp + src_pitch * o[CLIP_ROW_STEP];
-                dp += dst_pitch;
+                from = row_from + src_pitch * clip->y_step;
+                to += dst_pitch;
             } while (--rows);
         }
     }
 }
 
 GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (Surface *self, Surface *src, int32_t x, int32_t y, uint32_t srcRect, uint32_t sizePtr, uint32_t clipRect)) {
-    uint32_t kind = 0, fn = 0, fn_arg1 = 0, fn_arg3 = 0;
+    uint32_t kind = BLIT_NONE, fn = 0, fn_arg1 = 0, fn_arg3 = 0;
     int32_t dst_size = 0;
-    int32_t o[21];
+    BlitClip clip;
     uint32_t src_format, dst_format;
 
     if (CALL(Surface_Lock, self) != 0)
@@ -213,16 +198,16 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (Surface *self, Surfa
     src_format = src->format;
     dst_format = self->format;
 
-#define PIXEL_FN(f, d) do { kind = 2; fn = (f); dst_size = (d); } while (0)
+#define PIXEL_FN(f, d) do { kind = BLIT_PER_PIXEL; fn = (f); dst_size = (d); } while (0)
 /* where fn_arg1/fn_arg3 is 0 the original passes an empty by-value tag full of stack junk */
-#define SPECIAL_FN(f, t1, t3) do { kind = 3; fn = (f); \
-    fn_arg1 = (t1) ? (uint32_t)(uintptr_t)self : 0; \
-    fn_arg3 = (t3) ? (uint32_t)(uintptr_t)self : 0; } while (0)
+#define SPECIAL_FN(f, t1, t3) do { kind = BLIT_SPECIAL; fn = (f); \
+    fn_arg1 = (t1) ? (uint32_t)self : 0; \
+    fn_arg3 = (t3) ? (uint32_t)self : 0; } while (0)
 
     switch (src_format) {
     case PIXELS_565:
         switch (dst_format) {
-        case PIXELS_565: kind = 1; break;
+        case PIXELS_565: kind = BLIT_COPY16; break;
         case PIXELS_555: PIXEL_FN(AT_Pixel555_From565, 2); break;
         case PIXELS_RGB24: PIXEL_FN(AT_Pixel24_Bgr565, 3); break;
         case PIXELS_BGR24: PIXEL_FN(AT_Pixel24_From565, 3); break;
@@ -235,7 +220,7 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (Surface *self, Surfa
         switch (dst_format) {
         case PIXELS_PALETTE: PIXEL_FN(AT_Pixel8_From555, 1); break;
         case PIXELS_565: PIXEL_FN(AT_Pixel565_From555, 2); break;
-        case PIXELS_555: kind = 1; break;
+        case PIXELS_555: kind = BLIT_COPY16; break;
         case PIXELS_RGB24: PIXEL_FN(AT_Pixel24_Bgr555, 3); break;
         case PIXELS_BGR24: SPECIAL_FN(AT_Blit_0x4b4170, 1, 0); break;
         case PIXELS_RGB32: SPECIAL_FN(AT_Blit_0x4b4580, 1, 1); break;
@@ -346,34 +331,30 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (Surface *self, Surfa
         }
         break;
     default:
-        kind = 5;
+        kind = BLIT_IGNORE;
         break;
     }
 
 #undef PIXEL_FN
 #undef SPECIAL_FN
 
-    if (kind == 0) {
+    if (kind == BLIT_NONE) {
         CALL(Surface_Unlock, src);
         CALL(Surface_Unlock, self);
         return 2;
     }
 
-    if (kind == 5) {
+    if (kind == BLIT_IGNORE) {
         CALL(Surface_Unlock, src);
         CALL(Surface_Unlock, self);
-    } else if (kind == 3) {
-        CALL_CDECL(fn, fn_arg1, (uint32_t)(uintptr_t)&src->ready, fn_arg3, (uint32_t)(uintptr_t)&self->ready,
-                   (uint32_t)(uintptr_t)self, (uint32_t)x, (uint32_t)y, srcRect, sizePtr, clipRect);
+    } else if (kind == BLIT_SPECIAL) {
+        CALL_CDECL(fn, fn_arg1, &src->ready, fn_arg3, &self->ready, self, x, y, srcRect, sizePtr, clipRect);
     } else {
-        uint8_t *dst_ready = &self->ready;
-        uint8_t *src_ready = &src->ready;
-        if (CALL(Blit_ClipSetup, (uint32_t)(uintptr_t)dst_ready, (uint32_t)(uintptr_t)src_ready, (uint32_t)x, (uint32_t)y,
-                 (uint32_t)(uintptr_t)o, srcRect, sizePtr, clipRect) == 0) {
-            if (kind == 1)
-                Blit_Copy16(dst_ready, src_ready, o);
+        if (CALL(Blit_ClipSetup, &self->ready, &src->ready, x, y, &clip, srcRect, sizePtr, clipRect) == 0) {
+            if (kind == BLIT_COPY16)
+                Blit_Copy16(self, src, &clip);
             else
-                Blit_PerPixel(fn, dst_size, dst_ready, src_ready, o);
+                Blit_PerPixel(fn, dst_size, self, src, &clip);
         }
     }
 

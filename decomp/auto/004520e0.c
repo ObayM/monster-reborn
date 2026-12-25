@@ -1,8 +1,8 @@
 #include "../pictures.h"
 #include "../types/screen_effect.h"
 
-/* builds the fusion screen effect: prepares its picture layout from duel/effect/fusion.txt and stores the material cards */
-GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct,
+/* builds the fusion effect: loads duel/effect/fusion.txt and keeps the cards involved */
+GAME_FN(0x4520e0, THISCALL, FusionEffect *, FusionEffect_Construct,
     (FusionEffect *self, uint32_t time, uint32_t result_card, uint32_t material_a, uint32_t material_b,
      uint32_t material_c)) {
     uint32_t path_words[4], file_words[4], folder_words[4];
@@ -28,7 +28,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct,
         uint32_t full = CALL(Mem_Alloc, 0x8c);
         if (full != 0) {
             CALL(ImageList_Construct, (uint8_t *)full);
-            CALL(Vector_ConstructWithAlloc, (uint8_t *)(full + 0x7c), (uint32_t)alloc_full);
+            CALL(Vector_ConstructWithAlloc, (uint8_t *)(full + 0x7c), alloc_full);
             *(uint32_t *)full = ADDR(Layout_Vtable);
         } else {
             full = 0;
@@ -51,35 +51,23 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct,
         while (((const uint8_t *)STR(0x5eb89c, "Mege/card/list_card.txt"))[length] != 0) {
             length++;
         }
-        CALL(String_AssignN, path, (uint32_t)STR(0x5eb89c, "Mege/card/list_card.txt"), length);
+        CALL(String_AssignN, path, STR(0x5eb89c, "Mege/card/list_card.txt"), length);
 
-        uint32_t full_list = (uint32_t)CardArt_FullList;
-        vtbl = *(uint32_t *)full_list;
-        word0 = ((uint32_t *)path)[0];
-        word1 = ((uint32_t *)path)[1];
-        word2 = ((uint32_t *)path)[2];
-        word3 = ((uint32_t *)path)[3];
-        CALL_THIS(*(uint32_t *)vtbl, (uint8_t *)full_list, word0, word1, word2, word3);
+        Layout *list = CardArt_FullList;
+        vtbl = list->list.vtbl;
+        CALL_THIS(FIELD(uint32_t, vtbl, 0), list, path_words[0], path_words[1], path_words[2], path_words[3]);
 
-        CALL(String_Construct, path, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)alloc_mini);
+        CALL(String_Construct, path, STR(0x5eb884, "Mege/mini/list_card.txt"), alloc_mini);
+        list = CardArt_MiniList;
+        vtbl = list->list.vtbl;
+        CALL_THIS(FIELD(uint32_t, vtbl, 0), list, path_words[0], path_words[1], path_words[2], path_words[3]);
 
-        uint32_t mini_list = (uint32_t)CardArt_MiniList;
-        vtbl = *(uint32_t *)mini_list;
-        word0 = ((uint32_t *)path)[0];
-        word1 = ((uint32_t *)path)[1];
-        word2 = ((uint32_t *)path)[2];
-        word3 = ((uint32_t *)path)[3];
-        CALL_THIS(*(uint32_t *)vtbl, (uint8_t *)mini_list, word0, word1, word2, word3);
-
-        uint32_t picture = CALL(ImageList_Get, (uint8_t *)(uint32_t)CardArt_FullList, 0);
-        uint32_t picture_vtbl = *(uint32_t *)picture;
-        CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), (uint8_t *)picture,
-                  (uint32_t)ADDR(CardArt_FullWidth), (uint32_t)ADDR(CardArt_FullHeight));
-
-        picture = CALL(ImageList_Get, (uint8_t *)(uint32_t)CardArt_MiniList, 0);
-        picture_vtbl = *(uint32_t *)picture;
-        CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), (uint8_t *)picture,
-                  (uint32_t)ADDR(CardArt_MiniWidth), (uint32_t)ADDR(CardArt_MiniHeight));
+        uint32_t picture = CALL(ImageList_Get, CardArt_FullList, 0);
+        vtbl = *(uint32_t *)picture;
+        CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_GET_SIZE), picture, &CardArt_FullWidth, &CardArt_FullHeight);
+        picture = CALL(ImageList_Get, CardArt_MiniList, 0);
+        vtbl = *(uint32_t *)picture;
+        CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_GET_SIZE), picture, &CardArt_MiniWidth, &CardArt_MiniHeight);
     }
 
     Layout *pictures = &self->pictures;
@@ -94,49 +82,42 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct,
     pictures->list.vtbl = ADDR(Layout_Vtable);
 
     self->effect.vtbl = ADDR(FusionEffect_Vtable);
-    uint32_t file_text = CALL(String_Construct, file, (uint32_t)STR(0x5ebd98, "duel/effect/fusion.txt"), (uint32_t)alloc_full);
-    uint32_t folder_text = CALL(String_Construct, folder, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)alloc_folder);
+    uint32_t name_string = CALL(String_Construct, file, STR(0x5ebd98, "duel/effect/fusion.txt"), alloc_full);
+    uint32_t folder_string = CALL(String_Construct, folder, STR(0x5eb5e0, "Mege/y/"), alloc_folder);
 
-    CALL(String_Concat, (uint32_t)path, folder_text, file_text);
+    CALL(String_Concat, path, folder_string, name_string);
 
     vtbl = *(uint32_t *)pictures;
-    word0 = ((uint32_t *)path)[0];
-    word1 = ((uint32_t *)path)[1];
-    word2 = ((uint32_t *)path)[2];
-    word3 = ((uint32_t *)path)[3];
-    CALL_THIS(*(uint32_t *)vtbl, pictures, word0, word1, word2, word3);
+    CALL_THIS(*(uint32_t *)vtbl, pictures, path_words[0], path_words[1], path_words[2], path_words[3]);
 
     CALL(String_Tidy, folder, 1);
     CALL(String_Tidy, file, 1);
 
     int32_t index = 0;
     vtbl = *(uint32_t *)pictures;
-    int32_t count = (int32_t)CALL_THIS(*(uint32_t *)(vtbl + 0x24), pictures);
+    int32_t count = CALL_THIS(FIELD(uint32_t, vtbl, 0x24), pictures);
     if (count > 0) {
         do {
             vtbl = *(uint32_t *)pictures;
-            CALL_THIS(*(uint32_t *)(vtbl + 8), pictures, (uint32_t)index, 0xffffffffu);
+            CALL_THIS(FIELD(uint32_t, vtbl, 8), pictures, index, -1);
             index++;
             vtbl = *(uint32_t *)pictures;
-            count = (int32_t)CALL_THIS(*(uint32_t *)(vtbl + 0x24), pictures);
+            count = CALL_THIS(FIELD(uint32_t, vtbl, 0x24), pictures);
         } while (index < count);
     }
 
-    *(volatile uint32_t *)&self->effect.time = time;
-    *(volatile uint32_t *)&self->result_card = result_card;
-    *(volatile uint32_t *)&self->material_count = (material_c != 0) ? 3u : 2u;
-    *(volatile uint32_t *)&self->materials[0] = material_a;
-    *(volatile uint32_t *)&self->materials[1] = material_b;
+    self->effect.time = time;
+    self->result_card = result_card;
+    self->material_count = material_c ? 3 : 2;
+    self->materials[0] = material_a;
+    self->materials[1] = material_b;
     self->materials[2] = material_c;
 
-    uint32_t transition = DuelTransition_Instance;
-    if (transition != 0 && FIELD(uint8_t, transition, 0x04) == 0) {
-        FIELD(uint8_t, transition, 0x05) = 1;
-        transition = DuelTransition_Instance;
-        FIELD(uint32_t, transition, 0x08) = 0;
-        transition = DuelTransition_Instance;
-        FIELD(uint32_t, transition, 0x10) = 0x20;
+    if (DuelTransition_Instance && !FIELD(uint8_t, DuelTransition_Instance, 4)) {
+        FIELD(uint8_t, DuelTransition_Instance, 5) = 1;
+        FIELD(uint32_t, DuelTransition_Instance, 8) = 0;
+        FIELD(uint32_t, DuelTransition_Instance, 0x10) = 0x20;
     }
 
-    return (uint32_t)self;
+    return self;
 }

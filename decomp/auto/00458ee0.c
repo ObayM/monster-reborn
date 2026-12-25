@@ -1,175 +1,124 @@
+#include "../types/asset_list.h"
+#include "../types/game.h"
 #include "../pictures.h"
+#include "../types/scene_stack.h"
+#include "../types/screen.h"
 
-/* advances a counter and refreshes several viewport/state records on the object */
-GAME_FN(0x458ee0, THISCALL, void, Ending_Update, (uint8_t *self, uint8_t *arg))
+/* the stack of the original. The argument's slot is reused for the number of a picture */
+struct ending_frame {
+    uint8_t unused_00[0x10];
+    int number;                 /* table line and picture of the line being drawn */
+    uint32_t offset;            /* its place in the table, in bytes from the first one */
+    int x;                      /* first the scroll of the back picture */
+    int scroll;                 /* of the front picture and the lines */
+    struct rect back_lower;
+    struct rect back_upper;
+    struct rect front_lower;
+    struct rect front_upper;
+    uint8_t unused_60[4];
+    union { uint32_t dst; int picture; } slot;
+};
+
+static void set_rect(struct rect *r, int left, int top, int right, int bottom)
 {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    int32_t frames = (int32_t)(FIELD(uint32_t, self, 0xa0) + 1u);
-    FIELD(uint32_t, self, 0xa0) = (uint32_t)frames;
+    r->left = left;
+    r->top = top;
+    r->right = right;
+    r->bottom = bottom;
+}
 
-    FIELD(uint32_t, frame, 0x2c) = 600u;
-    int32_t scroll1 = (frames / 2) % 600;
+static void draw_line(struct ending_frame *frame, ImageList *pictures, uint32_t dst, int y)
+{
+    uint32_t loader = (uint32_t)pictures->ref.obj;
+    frame->slot.picture = frame->number;
+    VCALL(loader, 0, &frame->slot.picture);
+    VCALL(pictures, ASSETLIST_USE, frame->slot.picture, -1);
+    ((int *)((AssetList *)pictures)->age.data)[frame->slot.picture] = 0;
+    OwnedPtr *loaded = (OwnedPtr *)pictures->images.first;
+    uint32_t table = FIELD(uint32_t, dst, 0);
+    void *line = loaded[frame->slot.picture].ptr;
+    CALL_THIS(FIELD(uint32_t, table, 0x4c), dst, line, frame->x, y, 0, 0, 0);
+}
 
-    uint8_t *view = FIELD(uint8_t *, frame, 0x64);
-    uint8_t *view_vt = FIELD(uint8_t *, view, 0);
+/* scrolls the two pictures and the lines of the ending, a click goes back to the title */
+GAME_FN(0x458ee0, THISCALL, void, Ending_Update, (Screen *self, uint8_t *unused))
+{
+    struct ending_frame *frame = (struct ending_frame *)guest_frame();
+    ImageList *pictures = (ImageList *)((uint8_t *)self + 0x10);
+    int time = FIELD(uint32_t, self, 0xa0) + 1;
+    FIELD(uint32_t, self, 0xa0) = time;
+    frame->back_lower.bottom = 600;
+    int back_scroll = time / 2 % 600;
+    uint32_t dst = frame->slot.dst;
+    uint32_t vtbl = FIELD(uint32_t, dst, 0);
+    frame->back_upper.left = 0;
+    frame->back_upper.right = 800;
+    frame->back_lower.right = 800;
+    frame->back_upper.top = 0;
+    frame->back_lower.left = 0;
+    frame->x = back_scroll;
+    frame->back_upper.bottom = back_scroll;
+    frame->back_lower.top = back_scroll;
+    uint32_t half = CALL(ImageList_Get, pictures, 0);
+    CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_DRAW), dst, half, 0, 0, &frame->back_lower, 0, 0);
+    vtbl = FIELD(uint32_t, dst, 0);
+    half = CALL(ImageList_Get, pictures, 0);
+    CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_DRAW), dst, half, 0, 600 - back_scroll, &frame->back_upper, 0, 0);
 
-    FIELD(uint32_t, frame, 0x30) = 0u;
-    FIELD(uint32_t, frame, 0x38) = 800u;
-    FIELD(uint32_t, frame, 0x28) = 800u;
-    FIELD(uint32_t, frame, 0x34) = 0u;
-    FIELD(uint32_t, frame, 0x20) = 0u;
-    FIELD(uint32_t, frame, 0x18) = (uint32_t)scroll1;
-    FIELD(uint32_t, frame, 0x3c) = (uint32_t)scroll1;
-    FIELD(uint32_t, frame, 0x24) = (uint32_t)scroll1;
+    frame->front_lower.bottom = 600;
+    frame->slot.picture = 1;
+    int scroll = (int)(FIELD(uint32_t, self, 0xa0) * 3) / 2 % 600;
+    frame->front_upper.right = 800;
+    frame->front_lower.right = 800;
+    void *loader = pictures->ref.obj;
+    frame->front_upper.left = 0;
+    frame->front_upper.top = 0;
+    frame->front_lower.left = 0;
+    uint32_t loader_table = FIELD(uint32_t, loader, 0);
+    frame->front_upper.bottom = scroll;
+    frame->front_lower.top = scroll;
+    frame->scroll = scroll;
+    CALL_THIS(FIELD(uint32_t, loader_table, 0), loader, &frame->slot.picture);
+    int i = frame->slot.picture;
+    VCALL(pictures, ASSETLIST_USE, i, -1);
+    i = frame->slot.picture;
+    ((int *)((AssetList *)pictures)->age.data)[i] = 0;
+    OwnedPtr *loaded = (OwnedPtr *)pictures->images.first;
+    uint32_t table = FIELD(uint32_t, dst, 0);
+    void *picture = loaded[i].ptr;
+    CALL_THIS(FIELD(uint32_t, table, SURFACE_COPY_KEYED), dst, picture, 0, 0, &frame->front_lower, 0, 0);
 
-    uint32_t picture = CALL(ImageList_Get, self + 0x10, 0u);
-    uint32_t fn = FIELD(uint32_t, view_vt, 0xc);
-    CALL_THIS(fn, view, picture, 0u, 0u, frame + 0x20, 0u, 0u);
+    frame->slot.picture = 1;
+    loader = pictures->ref.obj;
+    VCALL(loader, 0, &frame->slot.picture);
+    i = frame->slot.picture;
+    VCALL(pictures, ASSETLIST_USE, i, -1);
+    ((int *)((AssetList *)pictures)->age.data)[i = frame->slot.picture] = 0;
+    loaded = (OwnedPtr *)pictures->images.first;
+    table = FIELD(uint32_t, dst, 0);
+    picture = loaded[i].ptr;
+    CALL_THIS(FIELD(uint32_t, table, SURFACE_COPY_KEYED), dst, picture, 0, 600 - scroll, &frame->front_upper, 0, 0);
 
-    view_vt = FIELD(uint8_t *, view, 0);
-    picture = CALL(ImageList_Get, self + 0x10, 0u);
-    fn = FIELD(uint32_t, view_vt, 0xc);
-    CALL_THIS(fn, view, picture, 0u, (uint32_t)(600 - scroll1), frame + 0x30, 0u, 0u);
-
-    FIELD(uint32_t, frame, 0x4c) = 600u;
-    FIELD(uint32_t, frame, 0x64) = 1u;
-
-    int32_t tri = (int32_t)(FIELD(uint32_t, self, 0xa0) * 3u);
-    int32_t scroll2 = (tri / 2) % 600;
-
-    FIELD(uint32_t, frame, 0x58) = 800u;
-    FIELD(uint32_t, frame, 0x48) = 800u;
-    uint8_t *generator = FIELD(uint8_t *, self, 0x60);
-    FIELD(uint32_t, frame, 0x50) = 0u;
-    FIELD(uint32_t, frame, 0x54) = 0u;
-    FIELD(uint32_t, frame, 0x40) = 0u;
-    uint8_t *generator_vt = FIELD(uint8_t *, generator, 0);
-    FIELD(uint32_t, frame, 0x5c) = (uint32_t)scroll2;
-    FIELD(uint32_t, frame, 0x44) = (uint32_t)scroll2;
-    FIELD(uint32_t, frame, 0x1c) = (uint32_t)scroll2;
-
-    fn = FIELD(uint32_t, generator_vt, 0);
-    CALL_THIS(fn, generator, frame + 0x64);
-
-    uint32_t index = FIELD(uint32_t, frame, 0x64);
-    uint8_t *list_vt = FIELD(uint8_t *, self + 0x10, 0);
-    fn = FIELD(uint32_t, list_vt, 8);
-    CALL_THIS(fn, self + 0x10, index, 0xffffffffu);
-
-    index = FIELD(uint32_t, frame, 0x64);
-    uint8_t *drawn = FIELD(uint8_t *, self, 0x38);
-    FIELD(uint32_t, drawn, index * 4u) = 0u;
-
-    uint8_t *tiles = FIELD(uint8_t *, self, 0x70);
-    uint8_t *view_vt2 = FIELD(uint8_t *, view, 0);
-    uint32_t tile = FIELD(uint32_t, tiles, index * 8u + 4u);
-    fn = FIELD(uint32_t, view_vt2, 8);
-    CALL_THIS(fn, view, tile, 0u, 0u, frame + 0x40, 0u, 0u);
-
-    FIELD(uint32_t, frame, 0x64) = 1u;
-    generator = FIELD(uint8_t *, self, 0x60);
-    generator_vt = FIELD(uint8_t *, generator, 0);
-    fn = FIELD(uint32_t, generator_vt, 0);
-    CALL_THIS(fn, generator, frame + 0x64);
-
-    index = FIELD(uint32_t, frame, 0x64);
-    list_vt = FIELD(uint8_t *, self + 0x10, 0);
-    fn = FIELD(uint32_t, list_vt, 8);
-    CALL_THIS(fn, self + 0x10, index, 0xffffffffu);
-
-    drawn = FIELD(uint8_t *, self, 0x38);
-    index = FIELD(uint32_t, frame, 0x64);
-    FIELD(uint32_t, drawn, index * 4u) = 0u;
-
-    tiles = FIELD(uint8_t *, self, 0x70);
-    view_vt2 = FIELD(uint8_t *, view, 0);
-    tile = FIELD(uint32_t, tiles, index * 8u + 4u);
-    fn = FIELD(uint32_t, view_vt2, 8);
-    CALL_THIS(fn, view, tile, 0u, (uint32_t)(600 - scroll2), frame + 0x50, 0u, 0u);
-
-    FIELD(int32_t, frame, 0x10) = 2;
-    FIELD(int32_t, frame, 0x14) = 0;
-
-    for (;;) {
-        uint32_t offset = FIELD(uint32_t, frame, 0x14);
-        uint8_t *records = FIELD(uint8_t *, self, 0x18);
-        int32_t entry = FIELD(int32_t, records, offset + 0x14u);
-        int32_t step = entry / 1000;
-        int32_t remainder = entry % 1000;
-
-        FIELD(int32_t, frame, 0x18) = step;
-        int32_t y = remainder - FIELD(int32_t, frame, 0x1c);
-
+    frame->number = 2;
+    frame->offset = 0;
+    do {
+        int entry = FIELD(int, FIELD(uint32_t, self, 0x18), frame->offset + 0x14);
+        int step = entry / 1000;
+        int rest = entry % 1000;
+        frame->x = step;
+        int y = rest - frame->scroll;
         if (y < 0) {
-            int32_t kind = FIELD(int32_t, frame, 0x10);
-            generator = FIELD(uint8_t *, self, 0x60);
-            FIELD(uint32_t, frame, 0x64) = (uint32_t)kind;
-            generator_vt = FIELD(uint8_t *, generator, 0);
-            fn = FIELD(uint32_t, generator_vt, 0);
-            CALL_THIS(fn, generator, frame + 0x64);
-
-            index = FIELD(uint32_t, frame, 0x64);
-            list_vt = FIELD(uint8_t *, self + 0x10, 0);
-            fn = FIELD(uint32_t, list_vt, 8);
-            CALL_THIS(fn, self + 0x10, index, 0xffffffffu);
-
-            drawn = FIELD(uint8_t *, self, 0x38);
-            index = FIELD(uint32_t, frame, 0x64);
-            FIELD(uint32_t, drawn, index * 4u) = 0u;
-
-            uint32_t value = FIELD(uint32_t, frame, 0x18);
-            tiles = FIELD(uint8_t *, self, 0x70);
-            view_vt2 = FIELD(uint8_t *, view, 0);
-            index = FIELD(uint32_t, frame, 0x64);
-            tile = FIELD(uint32_t, tiles, index * 8u + 4u);
-            fn = FIELD(uint32_t, view_vt2, 0x4c);
-            CALL_THIS(fn, view, tile, value, (uint32_t)y, 0u, 0u, 0u);
-
+            draw_line(frame, pictures, dst, y);
             y += 600;
         }
+        draw_line(frame, pictures, dst, y);
+        uint32_t offset = frame->offset;
+        int number = frame->number + 1;
+        frame->offset = offset + 8;
+        frame->number = number;
+    } while (frame->number - 2 < 4);
 
-        int32_t kind = FIELD(int32_t, frame, 0x10);
-        generator = FIELD(uint8_t *, self, 0x60);
-        FIELD(uint32_t, frame, 0x64) = (uint32_t)kind;
-        generator_vt = FIELD(uint8_t *, generator, 0);
-        fn = FIELD(uint32_t, generator_vt, 0);
-        CALL_THIS(fn, generator, frame + 0x64);
-
-        index = FIELD(uint32_t, frame, 0x64);
-        list_vt = FIELD(uint8_t *, self + 0x10, 0);
-        fn = FIELD(uint32_t, list_vt, 8);
-        CALL_THIS(fn, self + 0x10, index, 0xffffffffu);
-
-        drawn = FIELD(uint8_t *, self, 0x38);
-        index = FIELD(uint32_t, frame, 0x64);
-        FIELD(uint32_t, drawn, index * 4u) = 0u;
-
-        uint32_t value = FIELD(uint32_t, frame, 0x18);
-        tiles = FIELD(uint8_t *, self, 0x70);
-        view_vt2 = FIELD(uint8_t *, view, 0);
-        index = FIELD(uint32_t, frame, 0x64);
-        tile = FIELD(uint32_t, tiles, index * 8u + 4u);
-        fn = FIELD(uint32_t, view_vt2, 0x4c);
-        CALL_THIS(fn, view, tile, value, (uint32_t)y, 0u, 0u, 0u);
-
-        uint32_t cur_offset = FIELD(uint32_t, frame, 0x14);
-        int32_t cur_kind = FIELD(int32_t, frame, 0x10);
-        FIELD(uint32_t, frame, 0x14) = cur_offset + 8u;
-        cur_kind++;
-        FIELD(int32_t, frame, 0x10) = cur_kind;
-        if (!((cur_kind - 2) < 4)) {
-            break;
-        }
-    }
-
-    uint8_t *duel = FIELD(uint8_t *, self, 0xc);
-    uint8_t *checker = FIELD(uint8_t *, duel, 0x248);
-    fn = FIELD(uint32_t, checker, 0x28);
-    uint32_t result = CALL_THIS(fn, duel + 0x248);
-    if ((result & 0xffu) != 0u) {
-        uint8_t *scene = FIELD(uint8_t *, self, 4);
-        uint8_t *scene_vt = FIELD(uint8_t *, scene, 0);
-        fn = FIELD(uint32_t, scene_vt, 0);
-        CALL_THIS(fn, scene, 2u);
-    }
+    Game *game = (Game *)self->game;
+    if ((uint8_t)VCALL(&game->mouse, MOUSE_IS_PRESSED1))
+        VCALL(self->scenes, SCENESTACK_GO_TO, SCREEN_TITLE);
 }

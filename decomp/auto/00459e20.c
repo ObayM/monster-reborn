@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
 /* copy-assign: copies scalar fields, two vectors (0x28, 0x38), a sub-object at 0x48, and trailing fields */
 static uint32_t VecCount_459e20(uint8_t *v) {
@@ -10,18 +10,20 @@ GAME_FN(0x459e20, THISCALL, uint32_t, TextStyle_Assign, (uint8_t *self, uint8_t 
     uint8_t *esi, *edi;
     uint32_t a, b, eax;
 
-    FIELD(uint32_t, self, 0x4) = FIELD(uint32_t, other, 0x4);
-    FIELD(uint32_t, self, 0x8) = FIELD(uint32_t, other, 0x8);
-    FIELD(uint32_t, self, 0xc) = FIELD(uint32_t, other, 0xc);
-    FIELD(uint32_t, self, 0x10) = FIELD(uint32_t, other, 0x10);
-    FIELD(uint32_t, self, 0x14) = FIELD(uint32_t, other, 0x14);
-    FIELD(uint32_t, self, 0x18) = FIELD(uint32_t, other, 0x18);
-    FIELD(uint32_t, self, 0x1c) = FIELD(uint32_t, other, 0x1c);
-    FIELD(uint32_t, self, 0x20) = FIELD(uint32_t, other, 0x20);
-    FIELD(uint32_t, self, 0x24) = FIELD(uint32_t, other, 0x24);
+    TextStyle *to = (TextStyle *)self;
+    const TextStyle *from = (const TextStyle *)other;
+    to->width = from->width;
+    to->line_gap = from->line_gap;
+    to->min_line_height = from->min_line_height;
+    to->word_gap = from->word_gap;
+    *(uint32_t *)to->unknown_14 = *(const uint32_t *)from->unknown_14;
+    to->base_size = from->base_size;
+    to->font = from->font;
+    to->size = from->size;
+    to->color = from->color;
 
-    edi = other + 0x28;
-    esi = self + 0x28;
+    edi = (uint8_t *)&from->unknown_28;
+    esi = (uint8_t *)&to->unknown_28;
     if (esi != edi) {
         a = VecCount_459e20(edi);
         b = VecCount_459e20(esi);
@@ -61,8 +63,8 @@ GAME_FN(0x459e20, THISCALL, uint32_t, TextStyle_Assign, (uint8_t *self, uint8_t 
         }
     }
 
-    edi = other + 0x38;
-    esi = self + 0x38;
+    edi = (uint8_t *)&from->unknown_38;
+    esi = (uint8_t *)&to->unknown_38;
     if (esi != edi) {
         a = CALL(Vector_Size, edi);
         b = CALL(Vector_Size, esi);
@@ -94,15 +96,15 @@ GAME_FN(0x459e20, THISCALL, uint32_t, TextStyle_Assign, (uint8_t *self, uint8_t 
         FIELD(uint32_t, esi, 8) = FIELD(uint32_t, esi, 4) + eax * 4;
     }
 after_vec2:
-    CALL(Vector_AssignDwords, self + 0x48, other + 0x48);
-    FIELD(uint8_t, self, 0x58) = FIELD(uint8_t, other, 0x58);
-    FIELD(uint8_t, self, 0x59) = FIELD(uint8_t, other, 0x59);
-    FIELD(uint8_t, self, 0x5a) = FIELD(uint8_t, other, 0x5a);
-    FIELD(uint8_t, self, 0x5b) = FIELD(uint8_t, other, 0x5b);
-    FIELD(uint32_t, self, 0x5c) = FIELD(uint32_t, other, 0x5c);
-    FIELD(uint32_t, self, 0x60) = FIELD(uint32_t, other, 0x60);
-    FIELD(uint32_t, self, 0x64) = FIELD(uint32_t, other, 0x64);
-    FIELD(uint32_t, self, 0x68) = FIELD(uint32_t, other, 0x68);
-    FIELD(uint32_t, self, 0x6c) = FIELD(uint32_t, other, 0x6c);
+    CALL(Vector_AssignDwords, &to->unknown_48, &from->unknown_48);
+    to->bold = from->bold;
+    to->unknown_59[0] = from->unknown_59[0];
+    to->unknown_59[1] = from->unknown_59[1];
+    to->unknown_59[2] = from->unknown_59[2];
+    to->align = from->align;
+    to->word_align = from->word_align;
+    to->line_count = from->line_count;
+    to->text = from->text;
+    to->unknown_6c = from->unknown_6c;
     return (uint32_t)self;
 }

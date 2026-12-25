@@ -9,6 +9,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (DeckTable *table)) 
     String *wallpaper = (String *)(gframe + 0x3c);
     String *directory = (String *)(gframe + 0x2c);
     uint32_t str_args[5] = {0, 0, 0, 0, 0};    /* a String built on the stack, passed by value */
+    String *font_name = (String *)&str_args[1];
     Layout *layout;
     uint32_t wallpaper_text, directory_text;
     int k;
@@ -72,10 +73,11 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (DeckTable *table)) 
     table->source = -1;
 
     for (k = 0; k < 4; k++) {
-        FIELD(uint32_t, table, 0x1c0 + 16 * k) = 0;
-        FIELD(uint32_t, table, 0x1c4 + 16 * k) = 0;
-        FIELD(uint32_t, table, 0x1c8 + 16 * k) = 0;
-        FIELD(uint32_t, table, 0x1cc + 16 * k) = 0;
+        uint32_t *block = (uint32_t *)&table->unknown_1c0[16 * k];
+        block[0] = 0;
+        block[1] = 0;
+        block[2] = 0;
+        block[3] = 0;
         table->unknown_f0[k] = -1;
         table->sort[k] = 0;
     }
@@ -83,7 +85,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (DeckTable *table)) 
     wallpaper_text = CALL(String_Construct, wallpaper, STR(0x5ec3d8, "deck_c/kabegami.txt"), alloc_a);
     directory_text = CALL(String_Construct, directory, STR(0x5eb5e0, "Mege/y/"), alloc_b);
     CALL(String_Concat, &str_args[1], directory_text, wallpaper_text);
-    CALL_THIS(*(uint32_t *)(uintptr_t)layout->list.vtbl, layout, str_args[1], str_args[2], str_args[3], str_args[4]);
+    VCALL(layout, 0, str_args[1], str_args[2], str_args[3], str_args[4]);
     CALL(String_Tidy, directory, 1);
     CALL(String_Tidy, wallpaper, 1);
 
@@ -102,18 +104,18 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (DeckTable *table)) 
             uint32_t len, i, x, y, value;
             const uint8_t *font = (const uint8_t *)STR(0x5ec3c8, "deck_c/font.txt");
 
-            ((uint8_t *)&str_args[1])[0] = *alloc_b;
-            CALL(String_Tidy, &str_args[1], 0);
+            font_name->alloc = *alloc_b;
+            CALL(String_Tidy, font_name, 0);
 
             len = 0;
             while (font[len] != 0) len++;
 
-            if ((CALL(String_Reserve, &str_args[1], len, 1) & 0xff) != 0) {
-                uint8_t *dst = (uint8_t *)str_args[2];
+            if ((CALL(String_Reserve, font_name, len, 1) & 0xff) != 0) {
+                uint8_t *dst = (uint8_t *)font_name->text;
                 for (i = 0; i < len; i++)
                     dst[i] = font[i];
-                str_args[3] = len;
-                ((uint8_t *)str_args[2])[len] = 0;
+                font_name->length = len;
+                font_name->text[len] = 0;
             }
 
             CALL(Label_LoadLayout, label, str_args[1], str_args[2], str_args[3], str_args[4]);
@@ -137,60 +139,56 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (DeckTable *table)) 
 
     /* the directory string's stack space is reused as the temporary badge reference */
     {
-        uint8_t *badge = (uint8_t *)directory;
-        uint32_t next, obj, vtable, fn;
+        SharedRef *badge = (SharedRef *)directory;
+        SharedRef *next;
 
-        FIELD(uint32_t, badge, 4) = 0;
-        FIELD(uint32_t, badge, 0) = ADDR(BadgeRef_Vtable);
-        FIELD(uint32_t, badge, 0xc) = 0;
-        FIELD(uint32_t, badge, 8) = 0;
+        badge->obj = NULL;
+        badge->vtbl = ADDR(BadgeRef_Vtable);
+        badge->prev = NULL;
+        badge->next = NULL;
 
         {
-            uint8_t *badges = (uint8_t *)&table->badges;
-            uint32_t first = FIELD(uint32_t, badges, 4);
+            Vector *badges = &table->badges;
+            uint8_t *first = badges->first;
             uint32_t count = 0;
             int insert = 0;
 
-            if (first == 0) {
+            if (!first) {
                 count = 0;
                 insert = 1;
             } else {
-                uint32_t last = FIELD(uint32_t, badges, 8);
+                uint8_t *last = badges->last;
                 uint32_t size = (uint32_t)((int32_t)(last - first) >> 4);
                 if (size < 10) {
                     count = size;
                     insert = 1;
                 } else if (size > 10) {
                     uint32_t new_last = CALL(Vector_AssignRefs, last, last, first + 0xa0);
-                    uint32_t old_last = FIELD(uint32_t, badges, 8);
+                    uint8_t *old_last = badges->last;
                     CALL(Vector_DestroyRefs, new_last, old_last);
-                    FIELD(uint32_t, badges, 8) = new_last;
+                    badges->last = (uint8_t *)new_last;
                 }
             }
 
             if (insert)
-                CALL(Vector_InsertBadgeRefs, badges, FIELD(uint32_t, badges, 8), 10 - count, badge);
+                CALL(Vector_InsertBadgeRefs, badges, badges->last, 10 - count, badge);
         }
 
-        next = FIELD(uint32_t, badge, 8);
-        FIELD(uint32_t, badge, 0) = ADDR(BadgeRef_Vtable);
-        if (next != 0) {
-            if (next == (uint32_t)badge) {
-                obj = FIELD(uint32_t, badge, 4);
-                if (obj != 0) {
-                    vtable = ((uint32_t *)obj)[0];
-                    fn = ((uint32_t *)vtable)[0];
-                    CALL_THIS(fn, (void *)obj, 1);
-                }
+        next = badge->next;
+        badge->vtbl = ADDR(BadgeRef_Vtable);
+        if (next) {
+            if (next == badge) {
+                void *obj = badge->obj;
+                if (obj) VCALL(obj, 0, 1);
             } else {
-                FIELD(uint32_t, (void *)next, 0xc) = FIELD(uint32_t, badge, 0xc);
-                FIELD(uint32_t, (void *)FIELD(uint32_t, badge, 0xc), 8) = next;
+                next->prev = badge->prev;
+                badge->prev->next = next;
             }
         }
     }
 
-    FIELD(uint32_t, table, 0xbd8) = 0;
-    FIELD(uint32_t, table, 0xbd4) = 0;
+    FIELD(uint32_t, &table->select_box, 0x160) = 0;
+    FIELD(uint32_t, &table->select_box, 0x15c) = 0;
     table->cursor[0] = 0;
     table->cursor[1] = 0;
     table->cursor[2] = 0;

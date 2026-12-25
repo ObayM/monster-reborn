@@ -1,87 +1,75 @@
+#include "../types/asset_list.h"
+#include "../types/card_view.h"
 #include "../pictures.h"
 
 /* constructor for the duel effect coin object */
-GAME_FN(0x4571d0, THISCALL, uint32_t, CoinEffect_Construct, (uint8_t *self, uint32_t place, uint32_t pos_y, uint32_t pos_z, uint32_t pos_x)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *layout = self + 0x28;
+GAME_FN(0x4571d0, THISCALL, uint32_t, CoinEffect_Construct,
+        (uint8_t *self, uint32_t place, uint32_t pos_y, uint32_t pos_z, uint32_t pos_x))
+{
+    struct {
+        uint8_t unused_00[0x12];
+        uint8_t file_alloc;
+        uint8_t folder_alloc;
+        int width;
+        uint32_t held;          /* the layout, then the file name's string */
+        int height;
+        uint8_t unused_20[8];
+        uint32_t folder[4];
+        uint32_t file[4];
+        uint8_t unused_48[0x10];
+        int picture;
+    } *frame = (void *)guest_frame();
+    Layout *pictures = (Layout *)(self + 0x28);
+    Surface *canvas = (Surface *)(self + 0xb4);
+    CardSpot *spot = (CardSpot *)place;
 
     CALL(ScreenObject_Construct, self, 1);
-    *(uint32_t *)(frame + 0x18) = (uint32_t)layout;
-    CALL(ImageList_ConstructBase, layout);
-    CALL(Vector_Construct, layout + 0x5c);
+    frame->held = (uint32_t)pictures;
+    CALL(ImageList_ConstructBase, &pictures->list);
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
+    pictures->name.alloc = (uint8_t)place;
+    CALL(String_Tidy, &pictures->name, 0);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    CALL(Surface_Construct, canvas);
+    FIELD(uint32_t, self, 0) = ADDR(CoinEffect_Vtable);
 
-    *(uint32_t *)(layout + 0x00) = ADDR(ImageList_Vtable);
-    *(uint8_t  *)(layout + 0x6c) = 0;
-    *(uint32_t *)(layout + 0x78) = 0;
-    *(uint32_t *)(layout + 0x74) = 0;
-    *(uint32_t *)(layout + 0x70) = 0;
-
-    *(uint8_t *)(layout + 0x7c) = (uint8_t)place;
-    CALL(String_Tidy, layout + 0x7c, 0);
-
-    *(uint32_t *)(layout + 0x00) = ADDR(Layout_Vtable);
-    CALL(Surface_Construct, self + 0xb4);
-
-    *(uint32_t *)(self + 0x00) = ADDR(CoinEffect_Vtable);
-
-    uint32_t file = CALL(String_Construct, frame + 0x38, STR(0x5eba6c, "duel/effect/coin.txt"), frame + 0x12);
-    *(uint32_t *)(frame + 0x18) = file;
-
-    uint32_t prefix = CALL(String_Construct, frame + 0x28, STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
-
-    uint32_t file_ref = *(uint32_t *)(frame + 0x18);
+    frame->held = CALL(String_Construct, frame->file, STR(0x5eba6c, "duel/effect/coin.txt"), &frame->file_alloc);
+    uint32_t folder = CALL(String_Construct, frame->folder, STR(0x5eb5e0, "Mege/y/"), &frame->folder_alloc);
+    uint32_t file = frame->held;
     uint32_t path[4];
-    CALL(String_Concat, path, prefix, file_ref);
+    CALL(String_Concat, path, folder, file);
+    VCALL(&pictures->list, ASSETLIST_LOAD_FROM_FILE, path[0], path[1], path[2], path[3]);
+    CALL(String_Tidy, frame->folder, 1);
+    CALL(String_Tidy, frame->file, 1);
 
-    CALL_THIS(*(uint32_t *)*(uint32_t *)layout, layout, path[0], path[1], path[2], path[3]);
+    FIELD(uint32_t, self, 0x0c) = 0x110;
+    FIELD(int32_t, self, 0x10) = -0x80;
+    uint64_t at = CALL64(Place_GetScreenPos, spot->player, spot->place, spot->index);
+    FIELD(uint32_t, self, 0x20) = (uint32_t)at;
+    FIELD(uint32_t, self, 0x24) = (uint32_t)(at >> 32);
+    FIELD(uint32_t, self, 0x18) = pos_y;
+    FIELD(uint32_t, self, 0x14) = pos_x;
+    FIELD(uint32_t, self, 0x1c) = pos_z;
 
-    CALL(String_Tidy, frame + 0x28, 1);
-    CALL(String_Tidy, frame + 0x38, 1);
+    uint32_t tag = (uint32_t)pictures->list.ref.obj;
+    frame->picture = 0;
+    VCALL(tag, 0, &frame->picture);
+    VCALL(&pictures->list, ASSETLIST_USE, frame->picture, -1);
+    int i = frame->picture;
+    ((int *)((AssetList *)&pictures->list)->age.data)[i] = 0;
+    uint32_t shown = (uint32_t)((OwnedPtr *)pictures->list.images.first)[i].ptr;
+    PICTURE_SIZE(shown, &frame->width, &frame->height);
 
-    *(uint32_t *)(self + 0x0c) = 0x110;
-    *(uint32_t *)(self + 0x10) = 0xffffff80;
-
-    uint32_t packed = *(uint16_t *)place;
-    uint32_t player = packed & 1u;
-    uint32_t area = (packed >> 1) & 0x1fu;
-    uint32_t card_index = (packed >> 6) & 0xffu;
-
-    uint64_t pos = CALL64(Place_GetScreenPos, player, area, card_index);
-    *(uint32_t *)(self + 0x20) = (uint32_t)pos;
-    *(uint32_t *)(self + 0x24) = (uint32_t)(pos >> 32);
-    *(uint32_t *)(self + 0x18) = pos_y;
-    *(uint32_t *)(self + 0x14) = pos_x;
-    *(uint32_t *)(self + 0x1c) = pos_z;
-
-    uint32_t tag = *(uint32_t *)(layout + 0x50);
-    *(uint32_t *)(frame + 0x58) = 0;
-    uint32_t tag_vtbl = *(uint32_t *)tag;
-    CALL_THIS(*(uint32_t *)tag_vtbl, tag, frame + 0x58);
-
-    uint32_t image_index = *(uint32_t *)(frame + 0x58);
-    uint32_t layout_vtbl = *(uint32_t *)layout;
-    CALL_THIS(*(uint32_t *)(layout_vtbl + 8), layout, image_index, 0xffffffffu);
-
-    /* the call picked an image and left its slot in frame + 0x58, read it back */
-    uint32_t flags = *(uint32_t *)(layout + 0x28);
-    image_index = *(uint32_t *)(frame + 0x58);
-    *(uint32_t *)(flags + image_index * 4) = 0;
-
-    uint32_t images = *(uint32_t *)(layout + 0x60);
-    uint32_t picture = *(uint32_t *)(images + image_index * 8 + 4);
-    uint32_t picture_vtbl = *(uint32_t *)picture;
-    CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), picture, frame + 0x14, frame + 0x1c);
-
-    int32_t width = *(int32_t *)(frame + 0x14);
-    uint32_t names = *(uint32_t *)(self + 0x30);
-    int32_t count = *(int32_t *)(names + 4);
-    int32_t frame_width = width / count;
-    uint32_t height = *(uint32_t *)(frame + 0x1c);
-    *(uint32_t *)(frame + 0x14) = (uint32_t)frame_width;
-
-    uint32_t surface_vtbl = *(uint32_t *)(self + 0xb4);
-    CALL_THIS(*(uint32_t *)(surface_vtbl + 0x68), self + 0xb4, (uint32_t)frame_width, height, 1);
-
-    *(uint8_t *)(self + 0x12e) = 1;
+    /* the picture is a strip of as many frames as the table's first line says */
+    int frame_width = frame->width / ((AssetList *)&pictures->list)->entries[0].priority;
+    int height = frame->height;
+    frame->width = frame_width;
+    VCALL(canvas, SURFACE_CREATE_CLEARED, frame_width, height, 1);
+    canvas->keep_pixels = 1;
     return (uint32_t)self;
 }

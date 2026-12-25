@@ -3,48 +3,11 @@
 #include "../types/keys.h"
 #include "../types/pad.h"
 
-/* a card on screen: +4 face up, +8 number across the rows, +0xc its height in the pile, +0x18 kind of place,
- * +0x44 picked out, +0x4c, +0x50 card id */
-typedef struct { uint32_t first, obj, x, y; } OldItem;
-typedef struct { uint32_t pad; OldItem *first, *end, *cap; } OldRow;
-
-#define ROW(p) ((OldRow *)(me + 0x20) + (p))
-#define OBJ(a) FIELD(uint8_t *, me, a)
-#define HELD OBJ(0xbf4)
-#define SEL GAME_VAR(uint8_t *, ADDR(DeckTable_SelectedTile))
-#define LAST GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile))
-#define CHOSEN DeckTable_Dragging
-#define BUSY DeckTable_CardsMoving
-#define KEY(k) CALL(Keys_IsHeld, (uint32_t)Keys_Object, k)
-#define PRESSED(b) CALL(Keys_IsPressed, (uint32_t)Keys_Object, b)
-
-static int OldCount(OldRow *row)
-{
-    return row->first ? (int)((uint8_t *)row->end - (uint8_t *)row->first) >> 4 : 0;
-}
-
-static void OldDrop(uint8_t *me)
-{
-    SEL = 0;
-    HELD = 0;
-    me[0x208] = 0;
-}
-
-static void OldMark(uint8_t *card)
-{
-    GAME_VAR(uint8_t, 0xa53ccd + FIELD(int, card, 0x50) * 2) |= 0x40;
-}
-
-/* the duel screen's controls for one frame: reads mouse and keys, picks up, puts down and points at cards */
-
-/* the duel screen's controls for one frame: reads mouse and keys, picks up, puts down and points at cards */
-
-#define T_KEY(k) CALL(Keys_IsHeld, Keys_Object, k)
-#define T_PRESSED(b) CALL(Keys_IsPressed, Keys_Object, b)
-#define T_ROW(area) (&self->rows[area])
-#define T_TILES(row) ((SharedRef *)(row)->first)
-#define T_HELD FIELD(uint8_t *, self, 0xbf4)
-#define T_SELECTED ((CardTile *)DeckTable_SelectedTile)
+#define KEY(k) CALL(Keys_IsHeld, Keys_Object, k)
+#define PRESSED(b) CALL(Keys_IsPressed, Keys_Object, b)
+#define ROW(area) (&self->rows[area])
+#define TILES(row) ((SharedRef *)(row)->first)
+#define SELECTED ((CardTile *)DeckTable_SelectedTile)
 
 static int row_count(Vector *row)
 {
@@ -54,18 +17,18 @@ static int row_count(Vector *row)
 static void drop_pickup(DeckTable *self)
 {
     DeckTable_SelectedTile = 0;
-    T_HELD = 0;
+    self->held = 0;
     self->holding = 0;
 }
 
+/* bit 14 of the card's Trunk_Cards entry */
 static void mark_seen(CardTile *card)
 {
     GAME_VAR(uint8_t, 0xa53ccd + (int)card->card * 2) |= 0x40;
 }
 
-GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
-{
-    uint8_t *me = (uint8_t *)self;
+/* the deck editor for one frame: reads mouse and keys, picks up, puts down and points at cards */
+GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self)) {
     if (self->dialog.obj) return 0;
     uint32_t mouse = (uint32_t)Mouse_Object;
     uint32_t state = 0;
@@ -74,15 +37,15 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
     VCALL(mouse, 0x14, &click, &cancel);
     VCALL(mouse, 0x30, &second, &other);
     VCALL(mouse, 4, &x, &y);
-    uint32_t shift_held = T_KEY(KEY_SHIFT);
-    uint8_t undo_held = T_KEY(0x16), cancel_held = T_KEY(KEY_CANCEL);
+    uint32_t shift_held = KEY(KEY_SHIFT);
+    uint8_t undo_held = KEY(0x16), cancel_held = KEY(KEY_CANCEL);
     int hover_row = CALL(DeckTable_RowAt, self, x, y);
-    if (!T_HELD) DeckTable_PointedTile = 0;
+    if (!self->held) DeckTable_PointedTile = 0;
 
-    if (!DeckTable_CardsMoving && (uint8_t)T_KEY(0x16)) {
+    if (!DeckTable_CardsMoving && (uint8_t)KEY(0x16)) {
         uint32_t pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
         if ((uint8_t)VCALL(pad, PAD_IS_PRESSED, 0x2c)) {
-            uint32_t way = T_KEY(KEY_SHIFT);
+            uint32_t way = KEY(KEY_SHIFT);
             CALL(DeckTable_UndoOrRedo, self, way);
         } else {
             pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
@@ -95,9 +58,9 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
     SharedRef *item;
     int hit_row, hit_index;
     for (int area = 0, order = 1; area < 4; area++, order = 1) {
-        Vector *tiles = T_ROW(area);
+        Vector *tiles = ROW(area);
         for (int k = 0; k < row_count(tiles); k++) {
-            SharedRef *at = &T_TILES(tiles)[k];
+            SharedRef *at = &TILES(tiles)[k];
             CardTile *card = (CardTile *)at->obj;
             if (card->remove) {
                 CALL(Vector_AssignRefs, at + 1, tiles->last, at);
@@ -106,19 +69,19 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
                 continue;
             }
             if (!on_selected && (uint8_t)CALL(CardTile_HitTest, card, x, y)) {
-                item = &T_TILES(tiles)[k];
+                item = &TILES(tiles)[k];
                 over_tile = 1;
                 on_selected = GAME_VAR(uint8_t *, ADDR(DeckTable_SelectedTile)) == (uint8_t *)item->obj;
                 was_dragging = DeckTable_Dragging;
                 hit_index = k;
                 hit_row = area;
             }
-            if (area != DECK_ROW_TRUNK) FIELD(uint32_t, T_TILES(tiles)[k].obj, 0x0c) = order;
-            else FIELD(uint32_t, T_TILES(T_ROW(DECK_ROW_TRUNK))[k].obj, 0x0c) = order + 0x7d4;
+            if (area != DECK_ROW_TRUNK) ((CardTile *)TILES(tiles)[k].obj)->base.layer = order;
+            else ((CardTile *)TILES(ROW(DECK_ROW_TRUNK))[k].obj)->base.layer = order + 0x7d4;
             order++;
         }
     }
-    if (!was_dragging && over_tile && !HELD) {
+    if (!was_dragging && over_tile && !self->held) {
         CardTile *card = (CardTile *)item->obj;
         DeckTable_ShowPointed = 1;
         GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile)) = (uint8_t *)card;
@@ -142,15 +105,15 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
             self->unknown_1bc = 2;
             self->source = hit_index;
             if (!(uint8_t)shift_held && !undo_held && (CardTile *)item->obj == DeckTable_PointedTile
-                && !CALL(DeckTable_CountPicked, self) && !HELD) {
+                && !CALL(DeckTable_CountPicked, self) && !self->held) {
                 CardTile *card = (CardTile *)item->obj;
                 DeckTable_SelectedTile = (uint32_t)card;
-                HELD = (uint8_t *)card;
+                self->held = (uint32_t)card;
                 self->holding = 1;
                 grabbed = 1;
                 CALL(DeckTable_SetSelection, self, self->source_row, item);
             }
-            CardTile *held = (CardTile *)HELD;
+            CardTile *held = (CardTile *)self->held;
             if ((CardTile *)item->obj != held) self->show_details = 0;
 
             if ((uint8_t)shift_held && self->source_row != DECK_ROW_TRUNK) {
@@ -180,7 +143,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
                             for (int k = span + 1; k; k--, from += step) ((CardTile *)from->obj)->picked = 1;
                     }
                 }
-                if (HELD && !grabbed) {
+                if (self->held && !grabbed) {
                     ((CardTile *)DeckTable_SelectedTile)->picked = 1;
                     drop_pickup(self);
                 }
@@ -190,37 +153,37 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
                     if (!chosen && ((CardTile *)item->obj)->row != DECK_ROW_TRUNK
                         && FIELD(int32_t, &self->select_box, 0x164) == ((CardTile *)item->obj)->row) {
                         if (held && !grabbed) {
-                            FIELD(uint32_t, SEL, 0x44) = 1;
-                            OldDrop(me);
+                            ((CardTile *)DeckTable_SelectedTile)->picked = 1;
+                            drop_pickup(self);
                         }
-                        uint8_t *card = (uint8_t *)item->obj;
-                        FIELD(uint32_t, card, 0x44) ^= 1;
-                        CHOSEN = 0;
+                        ((CardTile *)item->obj)->picked ^= 1;
+                        DeckTable_Dragging = 0;
                         moved = 1;
                     }
-                } else if (!chosen && SEL != (uint8_t *)item->obj && !FIELD(uint32_t, item->obj, 0x44)) {
-                    CALL(DeckTable_ClearPicked, me);
-                    uint8_t *card = (uint8_t *)item->obj;
-                    SEL = card;
-                    HELD = card;
-                    me[0x208] = 1;
-                    LAST = (uint8_t *)item->obj;
+                } else if (!chosen && (CardTile *)item->obj != (CardTile *)DeckTable_SelectedTile
+                           && !((CardTile *)item->obj)->picked) {
+                    CALL(DeckTable_ClearPicked, self);
+                    CardTile *card = (CardTile *)item->obj;
+                    DeckTable_SelectedTile = (uint32_t)card;
+                    self->held = (uint32_t)card;
+                    self->holding = 1;
+                    DeckTable_PointedTile = (CardTile *)item->obj;
                     DeckTable_ShowPointed = 1;
-                    FIELD(int, me, 0x200) = hit_index;
-                    FIELD(int, me, 0x204) = hit_row;
-                    CALL(DeckTable_SetSelection, me, hit_row, item);
+                    self->source = hit_index;
+                    self->source_row = hit_row;
+                    CALL(DeckTable_SetSelection, self, hit_row, item);
                     moved = 1;
                 }
                 if (moved) {
-                    uint32_t kind = FIELD(uint32_t, me, 0x8ec);
-                    if (kind == 0) {
-                        uint32_t sound = DeckEdit_Current + 0xa0;
-                        uint32_t card = FIELD(uint32_t, item->obj, 0x50);
-                        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, sound, 0), 0x24), sound, card);
-                    } else if (kind == 1) {
-                        uint32_t sound = (uint32_t)SideDeck_Current + 0xa0;
-                        uint32_t card = FIELD(uint32_t, item->obj, 0x50);
-                        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, sound, 0), 0x24), sound, card);
+                    uint32_t mode = self->mode;
+                    if (mode == 0) {
+                        uint32_t list = DeckEdit_Current + 0xa0;
+                        uint32_t card = ((CardTile *)item->obj)->card;
+                        VCALL(list, 0x24, card);
+                    } else if (mode == 1) {
+                        uint32_t list = (uint32_t)SideDeck_Current + 0xa0;
+                        uint32_t card = ((CardTile *)item->obj)->card;
+                        VCALL(list, 0x24, card);
                     }
                 }
             }
@@ -243,8 +206,8 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
                 if (!undo_held) {
                     CALL(DeckTable_ClearPicked, self);
                     drop_pickup(self);
-                } else if (T_HELD) {
-                    T_SELECTED->picked = 1;
+                } else if (self->held) {
+                    SELECTED->picked = 1;
                     drop_pickup(self);
                 }
             }
@@ -257,14 +220,14 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
     }
 
     if (!DeckTable_CardsMoving && !self->anim_state) {
-        if ((uint8_t)T_KEY(KEY_CONFIRM) && over_tile) {
+        if ((uint8_t)KEY(KEY_CONFIRM) && over_tile) {
             if (((CardTile *)item->obj)->base.active) mark_seen((CardTile *)item->obj);
             int target = -1;
-            if ((uint8_t)T_PRESSED(KEY_LEFT)) target = 0;
-            if ((uint8_t)T_PRESSED(KEY_UP)) target = 1;
-            if ((uint8_t)T_PRESSED(KEY_RIGHT)) target = 2;
+            if ((uint8_t)PRESSED(KEY_LEFT)) target = 0;
+            if ((uint8_t)PRESSED(KEY_UP)) target = 1;
+            if ((uint8_t)PRESSED(KEY_RIGHT)) target = 2;
             int go = 1;
-            if ((uint8_t)T_PRESSED(KEY_DOWN)) target = 3;
+            if ((uint8_t)PRESSED(KEY_DOWN)) target = DECK_ROW_TRUNK;
             else if (target == -1) go = 0;
             if (go) {
                 self->source = hit_index;
@@ -279,7 +242,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
     }
 
     if (second) {
-        if (over_tile && (CardTile *)item->obj == T_SELECTED) self->show_details ^= 1;
+        if (over_tile && (CardTile *)item->obj == SELECTED) self->show_details ^= 1;
         if (!self->show_details) drop_pickup(self);
         DeckTable_Dragging = 0;
         CALL(DeckTable_DropTrunkCard, self, DECK_ROW_TRUNK);
@@ -287,11 +250,11 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         self->unknown_1bc = 0xa;
     }
 
-    if (cancel || (uint8_t)T_PRESSED(0x1a)) {
+    if (cancel || (uint8_t)PRESSED(0x1a)) {
         uint32_t menu = DialogList_Current;
         if (!FIELD(uint32_t, menu, 0x14) || !((FIELD(uint32_t, menu, 0x18) - FIELD(uint32_t, menu, 0x14)) & 0xfffffff0)) {
             if (!DeckTable_CardsMoving) {
-                if (!T_HELD && !DeckTable_Dragging && !self->dialog.obj && !self->select_box.state) {
+                if (!self->held && !DeckTable_Dragging && !self->dialog.obj && !self->select_box.state) {
                     uint32_t made = CALL(WindowStack_Open, menu, 5, 0x190, 0x12c);
                     SharedRef *link = &self->dialog;
                     VCALL(link, 4);
@@ -333,10 +296,10 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         if (self->drag_row != drop_row) {
             uint32_t count = CALL(DeckTable_CountPickedInRow, self, self->source_row);
             int src = self->source_row;
-            Vector *tiles = T_ROW(src);
+            Vector *tiles = ROW(src);
             /* whether what is dragged is refused there */
             uint8_t refused = cancel_held;
-            for (SharedRef *at = T_TILES(tiles); at != (SharedRef *)tiles->last; at++) {
+            for (SharedRef *at = TILES(tiles); at != (SharedRef *)tiles->last; at++) {
                 CardTile *card = (CardTile *)at->obj;
                 if (card->picked || DeckTable_PointedTile == card) {
                     refused = !(drop_row != src
@@ -362,12 +325,12 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
     }
 
     if (!cancel && !click && !other) {
-        if (!second && !DeckTable_CardsMoving && !self->anim_state && T_HELD && undo_held) {
+        if (!second && !DeckTable_CardsMoving && !self->anim_state && self->held && undo_held) {
             uint32_t pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
             if ((uint8_t)VCALL(pad, PAD_IS_PRESSED, 0x1e)) {
-                Vector *tiles = T_ROW(self->selected_row);
-                for (int k = 0; k < row_count(tiles); k++) ((CardTile *)T_TILES(tiles)[k].obj)->picked = 1;
-                T_SELECTED->picked = 1;
+                Vector *tiles = ROW(self->selected_row);
+                for (int k = 0; k < row_count(tiles); k++) ((CardTile *)TILES(tiles)[k].obj)->picked = 1;
+                SELECTED->picked = 1;
                 self->select_box.state = 3;
                 self->show_details = 0;
                 drop_pickup(self);
@@ -378,8 +341,8 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         int src = self->source_row;
         if (src != -1 && src != drop_row) {
             if (drop_row != -1
-                && (((uint8_t)shift_held && src == DECK_ROW_TRUNK && T_HELD
-                     && ((CardTile *)T_TILES(T_ROW(DECK_ROW_TRUNK))[self->source].obj)->copies)
+                && (((uint8_t)shift_held && src == DECK_ROW_TRUNK && self->held
+                     && ((CardTile *)TILES(ROW(DECK_ROW_TRUNK))[self->source].obj)->copies)
                     || chosen)) {
                 CALL(DeckTable_MovePicked, self, &drop_row, &chosen, &state, (uint8_t)shift_held);
                 self->show_details = 0;
@@ -401,9 +364,9 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         CALL(String_Construct, text, STR(0x5ec3c0, "%02d"), &cancel_held);
         CALL(Label_SetNumber, &self->counts[k], text[0], text[1], text[2], text[3], value);
     }
-    for (int k = 0; k < row_count(T_ROW(DECK_ROW_TRUNK)); k++) {
+    for (int k = 0; k < row_count(ROW(DECK_ROW_TRUNK)); k++) {
         if (k < row_count(&self->shown[DECK_ROW_TRUNK])) {
-            CardTile *card = (CardTile *)T_TILES(T_ROW(DECK_ROW_TRUNK))[k].obj;
+            CardTile *card = (CardTile *)TILES(ROW(DECK_ROW_TRUNK))[k].obj;
             if (card->base.active && !(GAME_VAR(uint16_t, ADDR(Trunk_Cards) + (int)card->card * 2) & 0x4000))
                 CALL(DeckTable_ShowNewBadge, self, k);
             else

@@ -1,47 +1,28 @@
-#include "../decomp.h"
+#include "../types/registry.h"
 
-/* clears a container: closes registry keys in the element array, destroys elements, frees the array, releases the refcounted string */
-GAME_FN(0x481ef0, THISCALL, void, Registry_Close, (uint8_t *self)) {
-    uint8_t *edi, *ebx, *ebp;
-    edi = FIELD(uint8_t *, self, 0x14);
-    if (edi != FIELD(uint8_t *, self, 0x18)) {
-        do {
-            uint32_t *p = FIELD(uint32_t *, edi, 4);
-            WIN32(RegCloseKey, p[0]);
-            edi += 0x10;
-        } while (edi != FIELD(uint8_t *, self, 0x18));
+/* closes the registry keys, destroys the list of them and releases the string at the start of the object */
+GAME_FN(0x481ef0, THISCALL, void, Registry_Close, (Registry *self)) {
+    for (uint8_t *at = self->keys.first; at != self->keys.last; at += sizeof(SharedRef)) {
+        RegKey *key = (RegKey *)((SharedRef *)at)->obj;
+        WIN32(RegCloseKey, key->hkey);
     }
-    ebx = FIELD(uint8_t *, self, 0x18);
-    ebp = FIELD(uint8_t *, self, 0x14);
-    edi = ebp;
-    while (edi != ebx) {
-        uint32_t *vt = FIELD(uint32_t *, edi, 0);
-        CALL_THIS(vt[0], edi, 0);
-        edi += 0x10;
+
+    uint8_t *last = self->keys.last;
+    uint8_t *first = self->keys.first;
+    for (uint8_t *at = first; at != last; at += sizeof(SharedRef)) VCALL(at, 0, 0);
+    self->keys.last = first;
+    for (uint8_t *at = self->keys.first; at != first; at += sizeof(SharedRef)) VCALL(at, 0, 0);
+    CALL(Mem_Free, *(uint32_t *)&self->keys.first);
+    self->keys.first = 0;
+    self->keys.last = 0;
+    self->keys.end = 0;
+
+    String *name = (String *)self;
+    uint8_t *text = (uint8_t *)name->text;
+    if (text != 0) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff) CALL(Mem_Free, text - 1);
+        else text[-1] = (uint8_t)(users - 1);
     }
-    FIELD(uint8_t *, self, 0x18) = ebp;
-    edi = FIELD(uint8_t *, self, 0x14);
-    while (edi != ebp) {
-        uint32_t *vt = FIELD(uint32_t *, edi, 0);
-        CALL_THIS(vt[0], edi, 0);
-        edi += 0x10;
-    }
-    CALL(Mem_Free, FIELD(uint32_t, self, 0x14));
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0;
-    {
-        uint8_t *s = FIELD(uint8_t *, self, 4);
-        if (s != 0) {
-            uint8_t c = s[-1];
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, (uint32_t)(s - 1));
-            } else {
-                s[-1] = (uint8_t)(c - 1);
-            }
-        }
-    }
-    FIELD(uint32_t, self, 4) = 0;
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
+    String_Reset(name);
 }

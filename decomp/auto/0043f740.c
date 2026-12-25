@@ -1,55 +1,34 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../types/dialogs.h"
 
-/* constructor for a game object (vtable progression Popup_Vtable -> Dialog_Vtable -> YesNoDialog_Vtable) */
-GAME_FN(0x43f740, THISCALL, uint32_t, YesNoDialog_Construct, (void *self, uint32_t text_id))
-{
+/* a dialog with a text and two buttons, closed at once when the mouse is already held down */
+GAME_FN(0x43f740, THISCALL, uint32_t, YesNoDialog_Construct, (YesNoDialog *self, uint32_t text_id)) {
     CALL(ScreenObject_Construct, self, 1);
-    FIELD(uint32_t, self, 0x00) = ADDR(Popup_Vtable);
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint8_t, self, 0x18) = 0;
-    FIELD(uint8_t, self, 0x19) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0x700;
-    FIELD(uint32_t, self, 0x14) = 0x100;
-    FIELD(uint8_t, self, 0x34) = (uint8_t)text_id;
-    CALL(String_Tidy, (uint8_t *)self + 0x34, 0);
-    CALL(TextStyle_ConstructHolder, (uint8_t *)self + 0x48);
-    CALL(Layout_Construct, (uint8_t *)self + 0x5c);
-    FIELD(uint32_t, self, 0x00) = ADDR(Dialog_Vtable);
+    Popup *popup = &self->dialog.popup;
+    popup->vtbl = ADDR(Popup_Vtable);
+    popup->answer = 0;
+    popup->dragging = 0;
+    popup->done = 0;
+    popup->layer = 0x700;
+    popup->fade = 0x100;
+    self->dialog.text.alloc = (uint8_t)text_id;
+    CALL(String_Tidy, &self->dialog.text, 0);
+    CALL(TextStyle_ConstructHolder, &FIELD(TextLayoutRef, self, 0x48));
+    CALL(Layout_Construct, &self->dialog.pictures);
+    popup->vtbl = ADDR(Dialog_Vtable);
     CALL(Dialog_LoadText, self, text_id, 2);
-    CALL(DialogButton_Construct, (uint8_t *)self + 0xe8, 1, 0);
-    CALL(DialogButton_Construct, (uint8_t *)self + 0x120, 2, 0);
-    FIELD(uint32_t, self, 0x00) = ADDR(YesNoDialog_Vtable);
+    CALL(DialogButton_Construct, &self->yes, 1, 0);
+    CALL(DialogButton_Construct, &self->no, 2, 0);
+    popup->vtbl = ADDR(YesNoDialog_Vtable);
 
-    {
-        uint32_t origin_x = FIELD(uint32_t, self, 0x1c);
-        uint32_t origin_y = FIELD(uint32_t, self, 0x20);
-        uint8_t *vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)self + 0xe8, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 4), (uint8_t *)self + 0xe8, origin_x, origin_y);
+    VCALL(&self->yes, CONTROL_SET_ORIGIN, popup->x, popup->y);
+    VCALL(&self->no, CONTROL_SET_ORIGIN, popup->x, popup->y);
+    VCALL(&self->yes, CONTROL_SET_POSITION, 0, popup->height / 2);
+    VCALL(&self->no, CONTROL_SET_POSITION, 0, popup->height / 2);
+
+    if ((uint8_t)VCALL(Mouse_Object, 8)) {
+        CALL(Popup_Close, self, 0);
+        popup->active = 0;
     }
-    {
-        uint32_t origin_x = FIELD(uint32_t, self, 0x1c);
-        uint32_t origin_y = FIELD(uint32_t, self, 0x20);
-        uint8_t *vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)self + 0x120, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 4), (uint8_t *)self + 0x120, origin_x, origin_y);
-    }
-    {
-        int32_t height = (int32_t)FIELD(uint32_t, self, 0x30);
-        uint8_t *vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)self + 0xe8, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 0xc), (uint8_t *)self + 0xe8, 0, (uint32_t)(height / 2));
-    }
-    {
-        int32_t height = (int32_t)FIELD(uint32_t, self, 0x30);
-        uint8_t *vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)self + 0x120, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 0xc), (uint8_t *)self + 0x120, 0, (uint32_t)(height / 2));
-    }
-    {
-        uint8_t *mouse = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
-        uint8_t *vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, mouse, 0);
-        uint8_t pressed = (uint8_t)CALL_THIS(FIELD(uint32_t, vt, 8), mouse);
-        if (pressed != 0) {
-            CALL(Popup_Close, self, 0);
-            FIELD(uint8_t, self, 0x04) = 0;
-        }
-    }
-    return (uint32_t)(uintptr_t)self;
+    return (uint32_t)self;
 }

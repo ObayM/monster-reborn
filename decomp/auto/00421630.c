@@ -1,5 +1,9 @@
 #include "../types/lan_screen.h"
+#include "../types/stage.h"
 #include "../types/surface.h"
+
+/* the layout table of the screen's pictures */
+#define TABLE(off) FIELD(int32_t, (uint8_t *)self->pictures.list.names, off)
 
 /* per-frame update of visual/UI state, timing entries and display objects */
 GAME_FN(0x421630, THISCALL, void, LanScreen_Draw, (LanScreen *self, Surface *target))
@@ -7,109 +11,102 @@ GAME_FN(0x421630, THISCALL, void, LanScreen_Draw, (LanScreen *self, Surface *tar
     uint8_t *frame = (uint8_t *)guest_frame();
     CALL(LanScreen_Update, self);
 
-    uint32_t arg_vtbl0 = target->vtbl;
-    uint32_t r0 = CALL(ImageList_Get, &self->pictures, 0);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)arg_vtbl0, 0xc), target, r0, 0, 0, 0, 0, 0);
+    uint32_t target_vtbl = target->vtbl;
+    uint32_t background = CALL(ImageList_Get, &self->pictures, 0);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)target_vtbl, 0xc), target, background, 0, 0, 0, 0, 0);
 
-    uint32_t obj18 = self->pictures.list.names;
-    int32_t time0 = (int32_t)FIELD(uint32_t, (uint8_t *)obj18, 0xc);
-    uint32_t r1 = CALL(ImageList_Get, &self->pictures, 1);
-    uint32_t arg_vtbl1 = target->vtbl;
-    FIELD(uint32_t, frame, 0x24) = arg_vtbl1;
-    int32_t q0 = time0 / 1000;
-    uint32_t cc0 = self->slide_y;
-    uint32_t vt1 = FIELD(uint32_t, frame, 0x24);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vt1, 0xc), target, r1, (uint32_t)q0, cc0, 0, 0, 0);
+    int32_t title_pos = TABLE(0xc);
+    uint32_t title = CALL(ImageList_Get, &self->pictures, 1);
+    uint32_t title_vtbl = target->vtbl;
+    FIELD(uint32_t, frame, 0x24) = title_vtbl;
+    int32_t title_x = title_pos / 1000;
+    uint32_t title_y = self->slide_y;
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, frame, 0x24), 0xc), target, title, (uint32_t)title_x, title_y, 0, 0, 0);
 
     CALL(TextInput_Draw, self->name_input, target);
 
-    uint32_t o6 = CALL(ImageList_Get, &self->pictures, 6);
-    VCALL(o6, 0x38, frame + 0x24, frame + 0x30);
+    uint32_t bar = CALL(ImageList_Get, &self->pictures, 6);
+    VCALL(bar, 0x38, frame + 0x24, frame + 0x30);
 
-    uint32_t obj18b = self->pictures.list.names;
-    int32_t time34 = (int32_t)FIELD(uint32_t, (uint8_t *)obj18b, 0x34);
-    FIELD(uint32_t, frame, 0x10) = (uint32_t)time34;
+    int32_t bar_pos = TABLE(0x34);
+    FIELD(uint32_t, frame, 0x10) = (uint32_t)bar_pos;
 
-    int32_t st0 = (int32_t)self->state;
-    int32_t tidx;
-    if (st0 < 2) {
-        tidx = 4;
-    } else if (st0 == 2) {
-        int32_t v = (int32_t)self->time / 2;
-        int32_t e = (v > 3) ? 3 : v;
-        tidx = 3 - e;
+    int32_t state = (int32_t)self->state;
+    int32_t range;
+    if (state < 2) {
+        range = 4;
+    } else if (state == 2) {
+        int32_t half_time = (int32_t)self->time / 2;
+        int32_t capped = (half_time > 3) ? 3 : half_time;
+        range = 3 - capped;
     } else {
-        tidx = 0;
+        range = 0;
     }
-    uint32_t tlow = *(uint32_t *)(uint32_t)(ADDR(LanScreen_RangeLowTable) + tidx * 4);
-    uint32_t thigh = *(uint32_t *)(uint32_t)(ADDR(LanScreen_RangeHighTable) + tidx * 4);
-    uint32_t s24val = FIELD(uint32_t, frame, 0x24);
+    uint32_t range_low = *(uint32_t *)(uint32_t)(ADDR(LanScreen_RangeLowTable) + range * 4);
+    uint32_t range_high = *(uint32_t *)(uint32_t)(ADDR(LanScreen_RangeHighTable) + range * 4);
+    uint32_t bar_width = FIELD(uint32_t, frame, 0x24);
 
-    FIELD(uint32_t, frame, 0x38) = tlow;
+    FIELD(uint32_t, frame, 0x38) = range_low;
     FIELD(uint32_t, frame, 0x34) = 0;
-    FIELD(uint32_t, frame, 0x3c) = s24val;
-    FIELD(uint32_t, frame, 0x40) = thigh;
+    FIELD(uint32_t, frame, 0x3c) = bar_width;
+    FIELD(uint32_t, frame, 0x40) = range_high;
 
-    uint32_t o6b = CALL(ImageList_Get, &self->pictures, 6);
-    FIELD(uint32_t, frame, 0x20) = o6b;
+    uint32_t bar_picture = CALL(ImageList_Get, &self->pictures, 6);
+    FIELD(uint32_t, frame, 0x20) = bar_picture;
 
-    int32_t q34 = time34 / 1000;
-    int32_t rem34 = (int32_t)((uint32_t)(time34 % 1000) + tlow);
-    uint32_t arg_vtbl2 = target->vtbl;
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)arg_vtbl2, 0x8), target,
-              FIELD(uint32_t, frame, 0x20), (uint32_t)q34, (uint32_t)rem34,
+    int32_t bar_x = bar_pos / 1000;
+    int32_t bar_y = (int32_t)((uint32_t)(bar_pos % 1000) + range_low);
+    VCALL(target, 0x8,
+              FIELD(uint32_t, frame, 0x20), (uint32_t)bar_x, (uint32_t)bar_y,
               frame + 0x34, 0, 0);
 
-    int32_t d4 = (int32_t)self->side;
-    if (d4 >= 0) {
-        uint32_t tidx2 = (d4 == 0) ? 10u : 9u;
-        FIELD(uint32_t, frame, 0x24) = tidx2;
-        uint32_t o9 = CALL(ImageList_Get, &self->pictures, tidx2);
-        VCALL(o9, 0x38,
+    int32_t side = (int32_t)self->side;
+    if (side >= 0) {
+        uint32_t side_index = (side == 0) ? 10u : 9u;
+        FIELD(uint32_t, frame, 0x24) = side_index;
+        uint32_t side_picture = CALL(ImageList_Get, &self->pictures, side_index);
+        VCALL(side_picture, 0x38,
                   frame + 0x2c, frame + 0x30);
 
-        uint32_t obj18c = self->pictures.list.names;
-        uint32_t dur_addr = obj18c + tidx2 * 8 + 4;
-        int32_t dur = (int32_t)FIELD(uint32_t, (uint8_t *)dur_addr, 0);
-        FIELD(uint32_t, frame, 0x10) = (uint32_t)dur;
+        uint32_t table = self->pictures.list.names;
+        int32_t side_pos = (int32_t)FIELD(uint32_t, (uint8_t *)table, side_index * 8 + 4);
+        FIELD(uint32_t, frame, 0x10) = (uint32_t)side_pos;
 
-        int32_t base0 = (int32_t)FIELD(uint32_t, (uint8_t *)obj18c, 0xc) / 1000;
-        int32_t sumQ = dur / 1000 + base0;
-        uint32_t sumRem = (uint32_t)(dur % 1000) + self->slide_y;
+        int32_t left = (int32_t)FIELD(uint32_t, (uint8_t *)table, 0xc) / 1000;
+        int32_t side_x = side_pos / 1000 + left;
+        uint32_t side_y = (uint32_t)(side_pos % 1000) + self->slide_y;
 
-        uint32_t arg_vtbl3 = target->vtbl;
-        FIELD(uint32_t, frame, 0x24) = arg_vtbl3;
-        uint32_t u9 = CALL(ImageList_Get, &self->pictures, tidx2);
-        uint32_t vt9 = FIELD(uint32_t, frame, 0x24);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vt9, 0xc), target, u9,
-                  (uint32_t)sumQ, sumRem, 0, 0, 0);
+        uint32_t side_vtbl = target->vtbl;
+        FIELD(uint32_t, frame, 0x24) = side_vtbl;
+        uint32_t side_again = CALL(ImageList_Get, &self->pictures, side_index);
+        CALL_THIS(FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, frame, 0x24), 0xc), target, side_again,
+                  (uint32_t)side_x, side_y, 0, 0, 0);
     }
 
-    int32_t st2 = (int32_t)self->state;
-    if (st2 >= 5) {
-        int32_t d4b = (int32_t)self->side;
-        if (d4b == 0) {
-            uint32_t obj18d = self->pictures.list.names;
+    int32_t list_state = (int32_t)self->state;
+    if (list_state >= 5) {
+        int32_t host_side = (int32_t)self->side;
+        if (host_side == 0) {
+            uint32_t list_table = self->pictures.list.names;
             FIELD(uint32_t, frame, 0x10) = 0xe;
             FIELD(uint32_t, frame, 0x24) = 0;
 
-            int32_t baseQ = (int32_t)FIELD(uint32_t, (uint8_t *)obj18d, 0xc) / 1000;
-            uint32_t mgr = (uint32_t)self->pictures.list.ref.obj;
-            FIELD(uint32_t, frame, 0x34) = (uint32_t)baseQ;
+            int32_t list_x = (int32_t)FIELD(uint32_t, (uint8_t *)list_table, 0xc) / 1000;
+            uint32_t ref = (uint32_t)self->pictures.list.ref.obj;
+            FIELD(uint32_t, frame, 0x34) = (uint32_t)list_x;
             FIELD(uint32_t, frame, 0x38) = self->slide_y;
 
-            VCALL(mgr, 0, frame + 0x10);
+            VCALL(ref, 0, frame + 0x10);
 
             uint32_t id = FIELD(uint32_t, frame, 0x10);
-            uint32_t self_vt = self->pictures.list.vtbl;
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)self_vt, 0x8), &self->pictures, id, 0xffffffff);
+            VCALL(&self->pictures, 0x8, id, 0xffffffff);
 
-            uint32_t arr = FIELD(uint32_t, &self->pictures, 0x28);
-            FIELD(uint32_t, (uint8_t *)(arr + id * 4), 0) = 0;
+            uint32_t *used = FIELD(uint32_t *, &self->pictures, 0x28);
+            used[id] = 0;
 
-            uint32_t objs = (uint32_t)self->pictures.list.images.first;
-            uint32_t oid = FIELD(uint32_t, (uint8_t *)(objs + id * 8 + 4), 0);
-            VCALL(oid, 0x38,
+            uint32_t images = (uint32_t)self->pictures.list.images.first;
+            uint32_t row_picture = FIELD(uint32_t, (uint8_t *)(images + id * 8 + 4), 0);
+            VCALL(row_picture, 0x38,
                       frame + 0x2c, frame + 0x1c);
 
             FIELD(uint32_t, frame, 0x20) = 0;
@@ -119,79 +116,76 @@ GAME_FN(0x421630, THISCALL, void, LanScreen_Draw, (LanScreen *self, Surface *tar
                 uint32_t begin = (uint32_t)self->games.first;
                 if (begin == 0) break;
                 uint32_t end = (uint32_t)self->games.last;
-                uint32_t cnt = (uint32_t)((int32_t)(end - begin) >> 4);
-                uint32_t idx = FIELD(uint32_t, frame, 0x18);
-                if (idx >= cnt) break;
+                uint32_t count = (uint32_t)((int32_t)(end - begin) >> 4);
+                uint32_t row = FIELD(uint32_t, frame, 0x18);
+                if (row >= count) break;
 
-                uint32_t elem = FIELD(uint32_t,
+                uint32_t entry = FIELD(uint32_t,
                     (uint8_t *)(begin + FIELD(uint32_t, frame, 0x20) + 4), 0);
-                FIELD(uint32_t, frame, 0x30) = elem;
+                FIELD(uint32_t, frame, 0x30) = entry;
 
-                if (FIELD(uint32_t, (uint8_t *)elem, 0) != 0) {
-                    uint32_t obj18e = self->pictures.list.names;
-                    int32_t bypass = (int32_t)FIELD(uint32_t, (uint8_t *)obj18e, 0x74);
-                    uint32_t d0 = self->pointed_game;
-                    FIELD(uint32_t, frame, 0x10) = (uint32_t)bypass;
+                if (FIELD(uint32_t, (uint8_t *)entry, 0) != 0) {
+                    int32_t row_pos = TABLE(0x74);
+                    uint32_t pointed = self->pointed_game;
+                    FIELD(uint32_t, frame, 0x10) = (uint32_t)row_pos;
 
-                    if (idx == d0) {
+                    if (row == pointed) {
                         if (self->state == 6 ||
                             (GAME_VAR(uint8_t, ADDR(Game_FrameCount)) & 2) != 0) {
-                            uint32_t mgr2 = (uint32_t)self->pictures.list.ref.obj;
-                            uint32_t mgr2_vt = FIELD(uint32_t, (uint8_t *)mgr2, 0);
+                            uint32_t ref2 = (uint32_t)self->pictures.list.ref.obj;
+                            uint32_t ref2_vtbl = FIELD(uint32_t, (uint8_t *)ref2, 0);
                             FIELD(uint32_t, frame, 0x14) = 0xe;
-                            CALL_THIS(FIELD(uint32_t, (uint8_t *)mgr2_vt, 0),
-                                      (uint8_t *)mgr2, frame + 0x14);
+                            CALL_THIS(FIELD(uint32_t, (uint8_t *)ref2_vtbl, 0),
+                                      (uint8_t *)ref2, frame + 0x14);
 
-                            uint32_t id2 = FIELD(uint32_t, frame, 0x14);
-                            uint32_t svt = self->pictures.list.vtbl;
-                            CALL_THIS(FIELD(uint32_t, (uint8_t *)svt, 0x8),
-                                      &self->pictures, id2, 0xffffffff);
+                            uint32_t mark_id = FIELD(uint32_t, frame, 0x14);
+                            VCALL(&self->pictures, 0x8, mark_id, 0xffffffff);
 
-                            uint32_t arr2 = FIELD(uint32_t, &self->pictures, 0x28);
-                            FIELD(uint32_t, (uint8_t *)(arr2 + id2 * 4), 0) = 0;
+                            uint32_t *used2 = FIELD(uint32_t *, &self->pictures, 0x28);
+                            used2[mark_id] = 0;
 
-                            uint32_t arg_vt_local = target->vtbl;
-                            FIELD(uint32_t, frame, 0x28) = arg_vt_local;
-                            int32_t qbp = bypass / 1000;
-                            int32_t rbp = bypass % 1000;
-                            uint32_t idx2 = FIELD(uint32_t, frame, 0x18);
-                            uint32_t prod = idx2 * FIELD(uint32_t, frame, 0x1c);
-                            uint32_t sum3 = (uint32_t)rbp +
-                                            FIELD(uint32_t, frame, 0x38) + prod;
-                            uint32_t arg2v = (uint32_t)qbp +
+                            uint32_t mark_vtbl = target->vtbl;
+                            FIELD(uint32_t, frame, 0x28) = mark_vtbl;
+                            int32_t mark_pos_x = row_pos / 1000;
+                            int32_t mark_pos_y = row_pos % 1000;
+                            uint32_t mark_row = FIELD(uint32_t, frame, 0x18);
+                            uint32_t mark_offset = mark_row * FIELD(uint32_t, frame, 0x1c);
+                            uint32_t mark_y = (uint32_t)mark_pos_y +
+                                            FIELD(uint32_t, frame, 0x38) + mark_offset;
+                            uint32_t mark_x = (uint32_t)mark_pos_x +
                                              FIELD(uint32_t, frame, 0x34);
 
-                            uint32_t objs2 = (uint32_t)self->pictures.list.images.first;
-                            uint32_t objid2 = FIELD(uint32_t,
-                                (uint8_t *)(objs2 + id2 * 8 + 4), 0);
-                            uint32_t vt_local = FIELD(uint32_t, frame, 0x28);
-                            uint32_t arg_from_slot = FIELD(uint32_t, frame, 0x48);
-                            CALL_THIS(FIELD(uint32_t, (uint8_t *)vt_local, 0x4c),
-                                      (uint8_t *)arg_from_slot, objid2,
-                                      arg2v, sum3, 0, 0, 0);
+                            uint32_t images2 = (uint32_t)self->pictures.list.images.first;
+                            uint32_t mark_picture = FIELD(uint32_t,
+                                (uint8_t *)(images2 + mark_id * 8 + 4), 0);
+                            uint32_t saved_vtbl = FIELD(uint32_t, frame, 0x28);
+                            uint32_t mark_target = FIELD(uint32_t, frame, 0x48);
+                            CALL_THIS(FIELD(uint32_t, (uint8_t *)saved_vtbl, 0x4c),
+                                      (uint8_t *)mark_target, mark_picture,
+                                      mark_x, mark_y, 0, 0, 0);
                         }
                     }
 
-                    uint32_t curIdx = FIELD(uint32_t, frame, 0x18);
-                    int32_t bypass2 = (int32_t)FIELD(uint32_t, frame, 0x10);
-                    int32_t s1c = (int32_t)FIELD(uint32_t, frame, 0x1c);
-                    int32_t s2c = (int32_t)FIELD(uint32_t, frame, 0x2c);
-                    int32_t baseQ2 = (int32_t)FIELD(uint32_t, frame, 0x34);
-                    uint32_t cc_stored = FIELD(uint32_t, frame, 0x38);
-                    int32_t qbp2 = bypass2 / 1000;
-                    int32_t rbp2 = bypass2 % 1000;
-                    uint32_t prod2 = curIdx * (uint32_t)s1c;
-                    uint32_t value1 = (uint32_t)(s1c / 2) + cc_stored +
-                                      (uint32_t)rbp2 + prod2;
-                    uint32_t value2 = (uint32_t)(s2c / 2) +
-                                      (uint32_t)baseQ2 + (uint32_t)qbp2;
+                    uint32_t row_now = FIELD(uint32_t, frame, 0x18);
+                    int32_t pos_now = (int32_t)FIELD(uint32_t, frame, 0x10);
+                    int32_t row_height = (int32_t)FIELD(uint32_t, frame, 0x1c);
+                    int32_t row_width = (int32_t)FIELD(uint32_t, frame, 0x2c);
+                    int32_t base_x = (int32_t)FIELD(uint32_t, frame, 0x34);
+                    uint32_t base_y = FIELD(uint32_t, frame, 0x38);
+                    int32_t pos_x = pos_now / 1000;
+                    int32_t pos_y = pos_now % 1000;
+                    uint32_t row_offset = row_now * (uint32_t)row_height;
+                    uint32_t name_y = (uint32_t)(row_height / 2) + base_y +
+                                      (uint32_t)pos_y + row_offset;
+                    uint32_t name_x = (uint32_t)(row_width / 2) +
+                                      (uint32_t)base_x + (uint32_t)pos_x;
 
-                    uint32_t elemPtr = FIELD(uint32_t, frame, 0x30);
-                    uint32_t arg_vt_common = target->vtbl;
-                    uint32_t arg_from_slot2 = FIELD(uint32_t, frame, 0x48);
-                    CALL_THIS(FIELD(uint32_t, (uint8_t *)arg_vt_common, 0x50),
-                              (uint8_t *)arg_from_slot2,
-                              elemPtr + 0x14, value2, value1, 0, 0x100);
+                    uint32_t game_entry = FIELD(uint32_t, frame, 0x30);
+                    uint32_t name_vtbl = target->vtbl;
+                    uint32_t name_target = FIELD(uint32_t, frame, 0x48);
+                    CALL_THIS(FIELD(uint32_t, (uint8_t *)name_vtbl, 0x50),
+                              (uint8_t *)name_target,
+                              game_entry + 0x14, name_x, name_y, 0, 0x100);
 
                     FIELD(uint32_t, frame, 0x24) =
                         FIELD(uint32_t, frame, 0x24) + 1;
@@ -204,169 +198,128 @@ GAME_FN(0x421630, THISCALL, void, LanScreen_Draw, (LanScreen *self, Surface *tar
             }
 
             if (FIELD(uint32_t, frame, 0x24) == 0) {
-                uint32_t obj18f = self->pictures.list.names;
-                uint32_t mgr3 = (uint32_t)self->pictures.list.ref.obj;
+                uint32_t empty_table = self->pictures.list.names;
+                uint32_t ref3 = (uint32_t)self->pictures.list.ref.obj;
                 FIELD(uint32_t, frame, 0x48) = 0xd;
-                int32_t defTime = (int32_t)FIELD(uint32_t, (uint8_t *)obj18f, 0x6c);
-                FIELD(uint32_t, frame, 0x10) = (uint32_t)defTime;
+                int32_t empty_pos = (int32_t)FIELD(uint32_t, (uint8_t *)empty_table, 0x6c);
+                FIELD(uint32_t, frame, 0x10) = (uint32_t)empty_pos;
 
-                uint32_t mgr3_vt = FIELD(uint32_t, (uint8_t *)mgr3, 0);
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)mgr3_vt, 0),
-                          (uint8_t *)mgr3, frame + 0x48);
+                VCALL(ref3, 0, frame + 0x48);
 
-                uint32_t id3 = FIELD(uint32_t, frame, 0x48);
-                uint32_t svt3 = self->pictures.list.vtbl;
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)svt3, 0x8),
-                          &self->pictures, id3, 0xffffffff);
+                uint32_t empty_id = FIELD(uint32_t, frame, 0x48);
+                VCALL(&self->pictures, 0x8, empty_id, 0xffffffff);
 
-                uint32_t arr3 = FIELD(uint32_t, &self->pictures, 0x28);
-                FIELD(uint32_t, (uint8_t *)(arr3 + id3 * 4), 0) = 0;
+                uint32_t *used3 = FIELD(uint32_t *, &self->pictures, 0x28);
+                used3[empty_id] = 0;
 
-                int32_t q3 = defTime / 1000;
-                int32_t r3 = defTime % 1000;
-                uint32_t arg_vt3 = target->vtbl;
-                FIELD(uint32_t, frame, 0x30) = arg_vt3;
-                uint32_t objs3 = (uint32_t)self->pictures.list.images.first;
-                uint32_t objid3 = FIELD(uint32_t,
-                    (uint8_t *)(objs3 + id3 * 8 + 4), 0);
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)arg_vt3, 0x8), target,
-                          objid3, (uint32_t)q3, (uint32_t)r3, 0, 0, 0);
+                int32_t empty_x = empty_pos / 1000;
+                int32_t empty_y = empty_pos % 1000;
+                uint32_t empty_vtbl = target->vtbl;
+                FIELD(uint32_t, frame, 0x30) = empty_vtbl;
+                uint32_t images3 = (uint32_t)self->pictures.list.images.first;
+                uint32_t empty_picture = FIELD(uint32_t,
+                    (uint8_t *)(images3 + empty_id * 8 + 4), 0);
+                CALL_THIS(FIELD(uint32_t, (uint8_t *)empty_vtbl, 0x8), target,
+                          empty_picture, (uint32_t)empty_x, (uint32_t)empty_y, 0, 0, 0);
             }
-        } else if (st2 == 7) {
-            uint32_t obj18g = self->pictures.list.names;
-            int32_t time64 = (int32_t)FIELD(uint32_t, (uint8_t *)obj18g, 0x64);
-            FIELD(uint32_t, frame, 0x10) = (uint32_t)time64;
+        } else if (list_state == 7) {
+            int32_t wait_pos = TABLE(0x64);
+            FIELD(uint32_t, frame, 0x10) = (uint32_t)wait_pos;
 
-            uint32_t arg_vtbl4 = target->vtbl;
-            FIELD(uint32_t, frame, 0x48) = arg_vtbl4;
-            int32_t q64 = time64 / 1000;
-            int32_t r64 = time64 % 1000;
-            uint32_t u12 = CALL(ImageList_Get, &self->pictures, 0xc);
-            uint32_t vt4 = FIELD(uint32_t, frame, 0x48);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)vt4, 0x8), target, u12,
-                      (uint32_t)q64, (uint32_t)r64, 0, 0, 0);
+            uint32_t wait_vtbl = target->vtbl;
+            FIELD(uint32_t, frame, 0x48) = wait_vtbl;
+            int32_t wait_x = wait_pos / 1000;
+            int32_t wait_y = wait_pos % 1000;
+            uint32_t wait_picture = CALL(ImageList_Get, &self->pictures, 0xc);
+            CALL_THIS(FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, frame, 0x48), 0x8), target, wait_picture,
+                      (uint32_t)wait_x, (uint32_t)wait_y, 0, 0, 0);
         }
     }
 
-    uint32_t st3 = self->state;
-    if (st3 == 1 || st3 == 3) {
-        uint32_t idx3 = (st3 == 1) ? 3u : 8u;
-        FIELD(uint32_t, frame, 0x48) = idx3;
-        uint32_t obj18h = self->pictures.list.names;
-        int32_t dur3 = (int32_t)FIELD(uint32_t,
-            (uint8_t *)(obj18h + idx3 * 8 + 4), 0);
-        FIELD(uint32_t, frame, 0x10) = (uint32_t)dur3;
+    uint32_t scene_state = self->state;
+    if (scene_state == 1 || scene_state == 3) {
+        uint32_t message_index = (scene_state == 1) ? 3u : 8u;
+        FIELD(uint32_t, frame, 0x48) = message_index;
+                int32_t message_pos = TABLE(message_index * 8 + 4);
+        FIELD(uint32_t, frame, 0x10) = (uint32_t)message_pos;
 
-        uint32_t mgr4 = (uint32_t)self->pictures.list.ref.obj;
-        uint32_t mgr4_vt = FIELD(uint32_t, (uint8_t *)mgr4, 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)mgr4_vt, 0),
-                  (uint8_t *)mgr4, frame + 0x48);
+        uint32_t ref4 = (uint32_t)self->pictures.list.ref.obj;
+        VCALL(ref4, 0, frame + 0x48);
 
-        uint32_t id4 = FIELD(uint32_t, frame, 0x48);
-        uint32_t svt4 = self->pictures.list.vtbl;
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)svt4, 0x8),
-                  &self->pictures, id4, 0xffffffff);
+        uint32_t message_id = FIELD(uint32_t, frame, 0x48);
+        VCALL(&self->pictures, 0x8, message_id, 0xffffffff);
 
-        uint32_t arr4 = FIELD(uint32_t, &self->pictures, 0x28);
-        FIELD(uint32_t, (uint8_t *)(arr4 + id4 * 4), 0) = 0;
+        uint32_t *used4 = FIELD(uint32_t *, &self->pictures, 0x28);
+        used4[message_id] = 0;
 
-        int32_t q4 = dur3 / 1000;
-        int32_t r4 = dur3 % 1000;
-        uint32_t arg_vt4 = target->vtbl;
-        FIELD(uint32_t, frame, 0x30) = arg_vt4;
-        uint32_t objs4 = (uint32_t)self->pictures.list.images.first;
-        uint32_t objid4 = FIELD(uint32_t, (uint8_t *)(objs4 + id4 * 8 + 4), 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)arg_vt4, 0xc), target,
-                  objid4, (uint32_t)q4, (uint32_t)r4, 0, 0, 0);
+        int32_t message_x = message_pos / 1000;
+        int32_t message_y = message_pos % 1000;
+        uint32_t message_vtbl = target->vtbl;
+        FIELD(uint32_t, frame, 0x30) = message_vtbl;
+        uint32_t images4 = (uint32_t)self->pictures.list.images.first;
+        uint32_t message_picture = FIELD(uint32_t, (uint8_t *)(images4 + message_id * 8 + 4), 0);
+        CALL_THIS(FIELD(uint32_t, (uint8_t *)message_vtbl, 0xc), target,
+                  message_picture, (uint32_t)message_x, (uint32_t)message_y, 0, 0, 0);
     }
 
-    int32_t d8 = (int32_t)self->next_scene;
-    if (d8 >= 0) {
-        uint8_t *ctr = (uint8_t *)self->game + 0x38c;
+    if (self->next_scene >= 0) {
+        Stage *stage = (Stage *)(self->game + 0x38c);
+        SharedRef *back = &stage->layers[1];
 
-        if (FIELD(uint32_t, ctr, 0x18) == 0) {
-            uint32_t alloc = CALL(Surface_MakeNew);
-            FIELD(uint32_t, frame, 0x48) = alloc;
-            uint32_t vt14 = FIELD(uint32_t, ctr, 0x14);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)vt14, 4), ctr + 0x14);
-            alloc = FIELD(uint32_t, frame, 0x48);
-            if (alloc != 0) {
-                FIELD(uint32_t, ctr, 0x18) = alloc;
-                FIELD(uint32_t, ctr, 0x20) = (uint32_t)(ctr + 0x14);
-                FIELD(uint32_t, ctr, 0x1c) = (uint32_t)(ctr + 0x14);
+        if (back->obj == NULL) {
+            uint32_t made = CALL(Surface_MakeNew);
+            FIELD(uint32_t, frame, 0x48) = made;
+            VCALL(back, 4);
+            made = FIELD(uint32_t, frame, 0x48);
+            if (made != 0) {
+                back->obj = (void *)made;
+                back->prev = back;
+                back->next = back;
             }
-            uint32_t object = FIELD(uint32_t, ctr, 0x18);
-            uint32_t object_vt = FIELD(uint32_t, (uint8_t *)object, 0);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)object_vt, 0x68),
-                      (uint8_t *)object, 0x320, 0x258, 0);
-            uint32_t object_after = FIELD(uint32_t, ctr, 0x18);
-            FIELD(uint8_t, (uint8_t *)object_after, 0x7a) = 1;
+            VCALL(back->obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+            ((Surface *)back->obj)->keep_pixels = 1;
+        }
+        VCALL(back->obj, SURFACE_DRAW, target, 0, 0, 0, 0, 0);
+
+        if (self->next_scene == 4) {
+            SharedRef *front = &stage->layers[2];
+
+            if (front->obj == NULL) {
+                uint32_t made = CALL(Surface_MakeNew);
+                FIELD(uint32_t, frame, 0x48) = made;
+                VCALL(front, 4);
+                made = FIELD(uint32_t, frame, 0x48);
+                if (made != 0) {
+                    front->obj = (void *)made;
+                    front->prev = front;
+                    front->next = front;
+                }
+                VCALL(front->obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+                ((Surface *)front->obj)->keep_pixels = 1;
+            }
+            VCALL(front->obj, SURFACE_DRAW, target, 0, 0, 0, 0, 0);
+
+            stage = (Stage *)(self->game + 0x38c);
+            front = &stage->layers[2];
+            if (front->obj == NULL) {
+                uint32_t made = CALL(Surface_MakeNew);
+                VCALL(front, 4);
+                if (made != 0) {
+                    front->obj = (void *)made;
+                    front->prev = front;
+                    front->next = front;
+                }
+                VCALL(front->obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+                ((Surface *)front->obj)->keep_pixels = 1;
+            }
+            CALL(Surface_FadeRect, front->obj, 0x80, 0);
         }
 
-        uint32_t object = FIELD(uint32_t, ctr, 0x18);
-        uint32_t object_vt = FIELD(uint32_t, (uint8_t *)object, 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)object_vt, 0xc),
-                  (uint8_t *)object, (uint32_t)target, 0, 0, 0, 0, 0);
+        CALL(Transition_Start, self->game + 0x38c, 0x20, 0x10, 0, 0x100);
+        VCALL(self->scenes, 0, self->next_scene);
 
-        if ((int32_t)self->next_scene == 4) {
-            if (FIELD(uint32_t, ctr, 0x28) == 0) {
-                uint32_t alloc2 = CALL(Surface_MakeNew);
-                FIELD(uint32_t, frame, 0x48) = alloc2;
-                uint32_t vt24 = FIELD(uint32_t, ctr, 0x24);
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)vt24, 4), ctr + 0x24);
-                alloc2 = FIELD(uint32_t, frame, 0x48);
-                if (alloc2 != 0) {
-                    FIELD(uint32_t, ctr, 0x28) = alloc2;
-                    FIELD(uint32_t, ctr, 0x30) = (uint32_t)(ctr + 0x24);
-                    FIELD(uint32_t, ctr, 0x2c) = (uint32_t)(ctr + 0x24);
-                }
-                uint32_t object2 = FIELD(uint32_t, ctr, 0x28);
-                uint32_t object2_vt = FIELD(uint32_t, (uint8_t *)object2, 0);
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)object2_vt, 0x68),
-                          (uint8_t *)object2, 0x320, 0x258, 0);
-                uint32_t object2_after = FIELD(uint32_t, ctr, 0x28);
-                FIELD(uint8_t, (uint8_t *)object2_after, 0x7a) = 1;
-            }
-
-            uint32_t object2 = FIELD(uint32_t, ctr, 0x28);
-            uint32_t object2_vt = FIELD(uint32_t, (uint8_t *)object2, 0);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)object2_vt, 0xc),
-                      (uint8_t *)object2, (uint32_t)target, 0, 0, 0, 0, 0);
-
-            ctr = (uint8_t *)self->game + 0x38c;
-            if (FIELD(uint32_t, ctr, 0x28) == 0) {
-                uint32_t alloc3 = CALL(Surface_MakeNew);
-                uint32_t vt24b = FIELD(uint32_t, ctr, 0x24);
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)vt24b, 4), ctr + 0x24);
-                if (alloc3 != 0) {
-                    FIELD(uint32_t, ctr, 0x28) = alloc3;
-                    FIELD(uint32_t, ctr, 0x30) = (uint32_t)(ctr + 0x24);
-                    FIELD(uint32_t, ctr, 0x2c) = (uint32_t)(ctr + 0x24);
-                }
-                uint32_t object3 = FIELD(uint32_t, ctr, 0x28);
-                uint32_t object3_vt = FIELD(uint32_t, (uint8_t *)object3, 0);
-                CALL_THIS(FIELD(uint32_t, (uint8_t *)object3_vt, 0x68),
-                          (uint8_t *)object3, 0x320, 0x258, 0);
-                uint32_t object3_after = FIELD(uint32_t, ctr, 0x28);
-                FIELD(uint8_t, (uint8_t *)object3_after, 0x7a) = 1;
-            }
-
-            uint32_t object4 = FIELD(uint32_t, ctr, 0x28);
-            CALL(Surface_FadeRect, (uint8_t *)object4, 0x80, 0);
-        }
-
-        ctr = (uint8_t *)self->game + 0x38c;
-        CALL(Transition_Start, ctr, 0x20, 0x10, 0, 0x100);
-
-        uint8_t *obj4 = (uint8_t *)self->scenes;
-        uint32_t obj4vt = FIELD(uint32_t, obj4, 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)obj4vt, 0), obj4,
-                  self->next_scene);
-
-        uint32_t rv = CALL(Save_IsReadOnly);
-        if (rv == 0) {
+        if (CALL(Save_IsReadOnly) == 0)
             CALL(LanScreen_SaveSettings, self);
-        }
         CALL(Save_Reload);
     }
 }

@@ -1,73 +1,44 @@
-#include "../decomp.h"
+#include "../types/list_screen.h"
 
-typedef struct LocalStr {
-    uint8_t alloc;      /* 0x00 */
-    uint8_t pad[3];     /* 0x01 */
-    uint8_t *ptr;       /* 0x04 */
-    uint32_t size;      /* 0x08 */
-    uint32_t cap;       /* 0x0c */
-} LocalStr;
-_Static_assert(offsetof(LocalStr, alloc) == 0 && offsetof(LocalStr, ptr) == 4 && sizeof(LocalStr) == 0x10, "LocalStr");
-
-static void LocalStr_Release(LocalStr *s)
-{
-    uint8_t *p = s->ptr;
-    if (p != 0) {
-        uint8_t v = p[-1];
-        if (v != 0 && v != 0xff) {
-            p[-1] = (uint8_t)(v - 1);
-        } else {
-            CALL(Mem_Free, (uint32_t)(p - 1));
-        }
+static void Release(String *s) {
+    uint8_t *text = (uint8_t *)s->text;
+    if (text != 0) {
+        uint8_t users = text[-1];
+        if (users != 0 && users != 0xff) text[-1] = (uint8_t)(users - 1);
+        else CALL(Mem_Free, text - 1);
     }
 }
 
-/* 1 if a file has the typed name, 2 if nothing is typed. */
-GAME_FN(0x471660, THISCALL, uint32_t, ListScreen_FindName, (uint32_t self))
-{
-    LocalStr s;
-    s.alloc = ORIG_STACK(uint8_t, 0xf);
+/* 1 if a file in the list has the typed name, 2 if nothing is typed */
+GAME_FN(0x471660, THISCALL, uint32_t, ListScreen_FindName, (ListScreen *self)) {
+    String entry;                                   /* the base name of one file at a time */
+    entry.alloc = ORIG_STACK(uint8_t, 0xf);
+    CALL(String_Tidy, &entry, 0);
 
-    CALL(String_Tidy, (uint32_t)&s, 0u);
-
-    if (FIELD(uint32_t, self, 0x2c8) == 0) {
-        CALL(String_Tidy, (uint32_t)&s, 1u);
+    if (self->name.text.length == 0) {
+        CALL(String_Tidy, &entry, 1);
         return 2;
     }
 
-    int32_t idx = 0;
-    uint32_t off = 0;
-    for (;;) {
-        uint32_t begin = FIELD(uint32_t, self, 0xdc8);
-        int32_t count;
-        if (begin == 0)
-            count = 0;
-        else
-            count = (int32_t)(FIELD(uint32_t, self, 0xdcc) - begin) >> 4;
-
-        if (idx >= count) {
-            LocalStr_Release(&s);
+    for (int32_t row = 0;; row++) {
+        int32_t count = self->names.first ? (int32_t)(self->names.last - self->names.first) >> 4 : 0;
+        if (row >= count) {
+            Release(&entry);
             return 0;
         }
 
-        uint32_t list = FIELD(uint32_t, self, 0xdc8);
-        uint32_t elemStr = FIELD(uint32_t, list + off, 4);
-        CALL(String_AssignSub, (uint32_t)&s, elemStr, 0u, String_NoPosition);
-        CALL_THIS(AT_ListScreen_CutToBaseName, self, (uint32_t)&s);
+        void *name = ((SharedRef *)self->names.first)[row].obj;
+        CALL(String_AssignSub, &entry, name, 0, String_NoPosition);
+        CALL_THIS(AT_ListScreen_CutToBaseName, self, &entry);
 
-        uint32_t other = FIELD(uint32_t, self, 0x2c4);
-        if (other == 0)
-            other = ADDR(String_Empty);
-        uint32_t sp = (uint32_t)s.ptr;
-        if (sp == 0)
-            sp = ADDR(String_Empty);
+        uint32_t typed = (uint32_t)self->name.text.text;
+        if (typed == 0) typed = ADDR(String_Empty);
+        uint32_t found = (uint32_t)entry.text;
+        if (found == 0) found = ADDR(String_Empty);
 
-        if (CALL(Crt_StrCompareNoCase, sp, other) == 0) {
-            LocalStr_Release(&s);
+        if (CALL(Crt_StrCompareNoCase, found, typed) == 0) {
+            Release(&entry);
             return 1;
         }
-
-        idx++;
-        off += 0x10;
     }
 }

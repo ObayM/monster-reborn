@@ -1,56 +1,42 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, Standby_InterdimensionalMatter, (uint32_t param_1)) {
-    uint8_t *area;
+/* the links of a place, from Place.link_count on */
+typedef struct PlaceLinks {
     uint16_t count;
-    uint32_t i;
+    uint16_t from[32];
+    Link links[32];
+} PlaceLinks;
 
-    if (CALL(Player_HasMark, param_1, 0x527) == 0)
-        return 1;
+/* Interdimensional Matter Transporter: the monster it banished comes back */
+GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, Standby_InterdimensionalMatter, (uint32_t player)) {
+    if (CALL(Player_HasMark, player, KIND_INTERDIMENSIONAL_MATTER_TRANSPORTER) == 0) return 1;
 
-    area = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Player_MarkCount)) + (param_1 & 1) * 0xd44u;
-    count = FIELD(uint16_t, area, 0);
-    if (count == 0)
-        return 1;
+    PlaceLinks *marks = (PlaceLinks *)((uint8_t *)&Player_MarkCount + (player & 1) * 0xd44u);
+    uint16_t count = marks->count;
+    if (count == 0) return 1;
 
-    for (i = 0; i < (uint32_t)count; i++) {
-        uint16_t cardIdx = FIELD(uint16_t, area, 0x2 + 2 * i);
-        uint8_t attr = FIELD(uint8_t, area, 0x42 + 2 * i);
+    for (uint32_t i = 0; i < count; i++) {
+        uint16_t id = marks->from[i];
+        if (marks->links[i].type != LINK_MARK) continue;
+        if ((uint16_t)CALL(Card_Kind, id) != KIND_INTERDIMENSIONAL_MATTER_TRANSPORTER) continue;
 
-        if ((attr & 0x0f) != 3)
-            continue;
+        uint8_t serial = marks->links[i].value;
+        uint32_t found = CALL(Card_FindLocation, serial);
+        if ((found >> 8 & 0xff) != PLACE_BANISHED) continue;
 
-        if ((uint16_t)CALL(Card_Kind, (uint32_t)cardIdx) != 0x527)
-            continue;
+        uint32_t holder = found & 0xff;
+        uint8_t *how = (uint8_t *)&Player_BanishedHow + ((found >> 16) + (holder & 1) * 0x6a2u) * 2;
+        if (how[0] != 0x40) continue;
 
-        uint8_t b1 = FIELD(uint8_t, area, 0x43 + 2 * i);
-        uint32_t loc = CALL(Card_FindLocation, (uint32_t)b1);
-
-        if (((loc >> 8) & 0xff) != 0x0f)
-            continue;
-
-        uint32_t low = loc & 0xff;
-        uint32_t idx = (loc >> 16) + (low & 1) * 0x6a2u;
-        uint8_t *tbl = (uint8_t *)&Player_BanishedHow;
-
-        if (FIELD(uint8_t, tbl, idx * 2) != 0x40)
-            continue;
-
-        uint8_t b2 = FIELD(uint8_t, tbl, idx * 2 + 1);
-        uint32_t bit = (uint32_t)(b2 & 1);
-        uint32_t high = (uint32_t)(b2 >> 4);
-        uint32_t tmp = CALL(Card_FromKind, 0x527);
-
-        CALL(Event_ShowCard, param_1, tmp);
-        CALL(Event_PutOnField, low, 0x0f, (uint32_t)b1, bit, high,
-                   ((uint32_t)b2 >> 1) & 1, ((uint32_t)b2 >> 2) & 1);
-
-        if (bit != low) {
-            CALL(Event_Post, bit ? 0x800eu : 0x0eu, high, 0, 0);
-        }
-        CALL(Event_Post, bit ? 0x800eu : 0x0eu, high, 0x11, 0);
+        uint8_t taken = how[1];
+        uint32_t owner = taken & 1;
+        uint32_t place = taken >> 4;
+        uint32_t card = CALL(Card_FromKind, KIND_INTERDIMENSIONAL_MATTER_TRANSPORTER);
+        CALL(Event_ShowCard, player, card);
+        CALL(Event_PutOnField, holder, PLACE_BANISHED, serial, owner, place, taken >> 1 & 1, taken >> 2 & 1);
+        if (owner != holder) CALL(Event_Post, EVENT_OF(owner, EVENT_SET_PLACE_FLAG), place, PLACE_FLAG_STOLEN, 0);
+        CALL(Event_Post, EVENT_OF(owner, EVENT_SET_PLACE_FLAG), place, 0x11, 0);
         return 0;
     }
-
     return 1;
 }

@@ -1,4 +1,7 @@
+#include "../types/file_finder.h"
+#include "../types/list_screen.h"
 #include "../pictures.h"
+#include "../types/text_layout.h"
 
 /* the old std::string: allocator byte, text, length, room, with a count of sharers in the byte before the text */
 #define TIDY(s, built) CALL(String_Tidy, s, built)
@@ -7,8 +10,9 @@
 #define COPY(s, from) CALL(String_AssignSub, s, from, 0, String_NoPosition)
 #define TEXT(p) ((p) ? (uint32_t)(p) : ADDR(String_Empty))
 
-static void release(uint8_t *text)
+static void release(void *string)
 {
+    uint8_t *text = string;
     if (!text) return;
     uint8_t sharers = text[-1];
     if (sharers && sharers != 0xff) text[-1] = sharers - 1;
@@ -25,81 +29,98 @@ static inline void fill(void *s, const char *text)
 }
 
 /* lays a picture on a label object at the window's corner */
-static void place(uint8_t *self, uint8_t *label)
+static void place(ListScreen *screen, Button *label)
 {
     int at = FIELD(int, FIELD(uint32_t, label, 0x18), 4);
-    CALL_THIS(VIRTUAL(label, 0x10), label, FIELD(int, self, 0xa0) + at / 1000, FIELD(int, self, 0xa4) + at % 1000);
-    CALL_THIS(VIRTUAL(label, 0x18), label, -FIELD(int, self, 0xa0), -FIELD(int, self, 0xa4));
+    CALL_THIS(VIRTUAL(label, 0x10), label, screen->panel.x + at / 1000, screen->panel.y + at % 1000);
+    CALL_THIS(VIRTUAL(label, 0x18), label, -screen->panel.x, -screen->panel.y);
 }
 
 /* The window for import, export, overwrite and replay files. */
-GAME_FN(0x470010, THISCALL, void, ListScreen_Open, (uint8_t *self, uint32_t kind, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3,
-                                                       uint32_t b0, uint32_t b1, uint32_t b2, uint32_t b3, int x, int y))
+GAME_FN(0x470010, THISCALL, void, ListScreen_Open,
+        (ListScreen *screen, uint32_t kind, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3,
+         uint32_t b0, uint32_t b1, uint32_t b2, uint32_t b3, int x, int y))
 {
     uint32_t *head_text = STACK_ARGS(uint32_t, 5);   /* the by-value string b0..b3 */
     uint8_t alloc[2];
-    uint32_t frame[4], yes[4], no[4], sound[4];
-    BEGIN_STRING(frame, alloc[1]);
-    BEGIN_STRING(yes, alloc[1]);
-    BEGIN_STRING(no, alloc[1]);
-    BEGIN_STRING(sound, alloc[1]);
+    String frame, yes, no, sound;
+    BEGIN_STRING(&frame, alloc[1]);
+    BEGIN_STRING(&yes, alloc[1]);
+    BEGIN_STRING(&no, alloc[1]);
+    BEGIN_STRING(&sound, alloc[1]);
 
-#define NAMES(a, b, c, d) do { ASSIGN(frame, a); ASSIGN(yes, b); ASSIGN(no, c); ASSIGN(sound, d); } while (0)
+#define NAMES(a, b, c, d) do { ASSIGN(&frame, a); ASSIGN(&yes, b); ASSIGN(&no, c); ASSIGN(&sound, d); } while (0)
     switch (kind) {
-    case 0: NAMES(STR(0x5ebea4, "deck_c/import.txt"), STR(0x5ec62c, "deck_c/dlg_import_Ok_?.txt"), STR(0x5ec60c, "deck_c/dlg_import_Cancel_?.txt"), STR(0x5ec5f4, "deck_c/bar_import.txt")); break;
-    case 1: NAMES(STR(0x5ebeb8, "deck_c/export.txt"), STR(0x5ec5d8, "deck_c/dlg_export_Ok_?.txt"), STR(0x5ec5b8, "deck_c/dlg_export_Cancel_?.txt"), STR(0x5ec4c0, "deck_c/bar_export.txt")); break;
-    case 2: NAMES(STR(0x5ebecc, "deck_c/overwrite.txt"), STR(0x5ec5a0, "deck_c/dlg_ow_Ok.txt"), STR(0x5ec584, "deck_c/dlg_ow_Cancel.txt"), STR(0x5ec568, "deck_c/bar_overwrite.txt")); break;
-    case 3:
-    case 5: NAMES(STR(0x5ec550, "deck_c/replay_load.txt"), STR(0x5ec530, "deck_c/dlg_replay_load_?.txt"), STR(0x5ec510, "deck_c/dlg_replay_cancel_?.txt"), STR(0x5ec5f4, "deck_c/bar_import.txt")); break;
-    case 4: NAMES(STR(0x5ec4f8, "deck_c/replay_save.txt"), STR(0x5ec4d8, "deck_c/dlg_replay_save_?.txt"), STR(0x5ec510, "deck_c/dlg_replay_cancel_?.txt"), STR(0x5ec4c0, "deck_c/bar_export.txt")); break;
+    case LIST_SCREEN_IMPORT:
+        NAMES(STR(0x5ebea4, "deck_c/import.txt"), STR(0x5ec62c, "deck_c/dlg_import_Ok_?.txt"),
+              STR(0x5ec60c, "deck_c/dlg_import_Cancel_?.txt"), STR(0x5ec5f4, "deck_c/bar_import.txt"));
+        break;
+    case LIST_SCREEN_EXPORT:
+        NAMES(STR(0x5ebeb8, "deck_c/export.txt"), STR(0x5ec5d8, "deck_c/dlg_export_Ok_?.txt"),
+              STR(0x5ec5b8, "deck_c/dlg_export_Cancel_?.txt"), STR(0x5ec4c0, "deck_c/bar_export.txt"));
+        break;
+    case LIST_SCREEN_OVERWRITE:
+        NAMES(STR(0x5ebecc, "deck_c/overwrite.txt"), STR(0x5ec5a0, "deck_c/dlg_ow_Ok.txt"),
+              STR(0x5ec584, "deck_c/dlg_ow_Cancel.txt"), STR(0x5ec568, "deck_c/bar_overwrite.txt"));
+        break;
+    case LIST_SCREEN_REPLAY_LOAD:
+    case LIST_SCREEN_REPLAY_LOAD_ALL:
+        NAMES(STR(0x5ec550, "deck_c/replay_load.txt"), STR(0x5ec530, "deck_c/dlg_replay_load_?.txt"),
+              STR(0x5ec510, "deck_c/dlg_replay_cancel_?.txt"), STR(0x5ec5f4, "deck_c/bar_import.txt"));
+        break;
+    case LIST_SCREEN_REPLAY_SAVE:
+        NAMES(STR(0x5ec4f8, "deck_c/replay_save.txt"), STR(0x5ec4d8, "deck_c/dlg_replay_save_?.txt"),
+              STR(0x5ec510, "deck_c/dlg_replay_cancel_?.txt"), STR(0x5ec4c0, "deck_c/bar_export.txt"));
+        break;
     }
 
-    FIELD(uint32_t, self, 0x260) = kind;
-    uint8_t *back = self + 0x10;
+    screen->kind = kind;
+    Layout *back = &screen->panel.pictures;
     {
-        uint32_t name[4], folder[4], path[4];
-        uint32_t tail = CALL(String_Construct, name, TEXT(frame[1]), &alloc[1]);
-        uint32_t head = CALL(String_Construct, folder, STR(0x5eb5e0, "Mege/y/"), &alloc[0]);
-        CALL(String_Concat, path, head, tail);
-        CALL_THIS(VIRTUAL(back, 0), back, path[0], path[1], path[2], path[3]);
-        TIDY(folder, 1);
-        TIDY(name, 1);
+        String name, folder, path;
+        uint32_t tail = CALL(String_Construct, &name, TEXT(frame.text), &alloc[1]);
+        uint32_t head = CALL(String_Construct, &folder, STR(0x5eb5e0, "Mege/y/"), &alloc[0]);
+        CALL(String_Concat, &path, head, tail);
+        uint32_t *words = (uint32_t *)&path;
+        CALL_THIS(VIRTUAL(back, 0), back, words[0], words[1], words[2], words[3]);
+        TIDY(&folder, 1);
+        TIDY(&name, 1);
     }
 
     int w, h;
     uint32_t pic = CALL(ImageList_Get, back, 0);
     PICTURE_SIZE(pic, &w, &h);
-    CALL_THIS(VIRTUAL(self + 0x1e0, 0x68), self + 0x1e0, w, h, 0);
+    CALL_THIS(VIRTUAL(&screen->sheet, SURFACE_CREATE_CLEARED), &screen->sheet, w, h, 0);
     int left = x - w / 2;
-    FIELD(int, self, 0x26c) = left;
-    FIELD(int, self, 0xa0) = left;
+    screen->left = left;
+    screen->panel.x = left;
     int top = y - h / 2;
-    FIELD(int, self, 0x270) = top;
-    FIELD(int, self, 0xa4) = top;
+    screen->top = top;
+    screen->panel.y = top;
 
-    uint8_t *yes_button = self + 0xdf4, *no_button = self + 0xebc;
-    uint32_t parent = FIELD(uint32_t, self, 0x9c);
-    uint32_t text = CALL(SharedRef_GetNameText, yes);
+    Button *yes_button = &screen->ok, *no_button = &screen->cancel;
+    uint32_t parent = screen->panel.mouse;
+    uint32_t text = CALL(SharedRef_GetNameText, &yes);
     CALL(Button_Load, yes_button, text, ADDR(InputRef_Vtable), parent, 0, 0);
-    parent = FIELD(uint32_t, self, 0x9c);
-    text = CALL(SharedRef_GetNameText, no);
+    parent = screen->panel.mouse;
+    text = CALL(SharedRef_GetNameText, &no);
     CALL(Button_Load, no_button, text, ADDR(InputRef_Vtable), parent, 0, 0);
     pic = CALL(ImageList_Get, back, 0);
     CALL_THIS(VIRTUAL(pic, 0x64), pic, 0, 0);
-    place(self, yes_button);
-    place(self, no_button);
-    FIELD(int, self, 0xe00) = FIELD(int, self, 0xc) + 1;
-    FIELD(int, self, 0xec8) = FIELD(int, self, 0xc) + 1;
-    self[0xeb9] = 1;
-    self[0xf81] = 1;
-    self[0xdf8] = 0;
-    self[0xec0] = 0;
-    CALL(ListScreen_SetFocus, self, 0, 1);
-    CALL(ListScreen_PointAtRow, self, FIELD(uint32_t, self, 0x268));
+    place(screen, yes_button);
+    place(screen, no_button);
+    FIELD(uint32_t, &screen->ok, 0x0c) = screen->panel.base.layer + 1;
+    FIELD(uint32_t, &screen->cancel, 0x0c) = screen->panel.base.layer + 1;
+    screen->ok.draw_mode = 1;
+    screen->cancel.draw_mode = 1;
+    screen->ok.active = 0;
+    screen->cancel.active = 0;
+    CALL(ListScreen_SetFocus, screen, 0, 1);
+    CALL(ListScreen_PointAtRow, screen, screen->chosen_row);
 
-    uint8_t *title = self + 0xf0;
+    uint8_t *title = screen->scroll;
     {
-        uint32_t data = CALL(SharedRef_GetNameText, sound), name[4];
+        uint32_t data = CALL(SharedRef_GetNameText, &sound), name[4];
         BEGIN_STRING(name, alloc[0]);
         ASSIGN(name, data);
         CALL(ListScrollBar_Load, title, name[0], name[1], name[2], name[3]);
@@ -108,83 +129,87 @@ GAME_FN(0x470010, THISCALL, void, ListScreen_Open, (uint8_t *self, uint32_t kind
         title[0x3c] = 1;
         FIELD(int, title, 0x34) = -1;
     }
-    CALL_THIS(VIRTUAL(title, 4), title, FIELD(int, self, 0xa0) + 0x115, FIELD(int, self, 0xa4) + 0x49);
+    CALL_THIS(VIRTUAL(title, 4), title, screen->panel.x + 0x115, screen->panel.y + 0x49);
 
     {
         uint32_t made[4];
-        uint8_t *from = (uint8_t *)CALL(TextLayout_CreateStyle, made), *to = self + 0xdd4;
+        SharedRef *from = (SharedRef *)CALL(TextLayout_CreateStyle, made), *to = &screen->style;
         if (to != from) {
             CALL_THIS(VIRTUAL(to, 4), to);
-            if (FIELD(uint32_t, from, 8)) {
-                FIELD(uint8_t *, to, 8) = from;
-                FIELD(uint32_t, to, 0xc) = FIELD(uint32_t, from, 0xc);
-                FIELD(uint8_t *, FIELD(uint32_t, from, 0xc), 8) = to;
-                FIELD(uint8_t *, from, 0xc) = to;
+            if (from->next) {
+                to->next = from;
+                to->prev = from->prev;
+                from->prev->next = to;
+                from->prev = to;
             }
-            FIELD(uint32_t, to, 4) = FIELD(uint32_t, from, 4);
+            to->obj = from->obj;
         }
         made[0] = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
         CALL(SharedRef_Release, made);
     }
 
-    uint8_t *heading = self + 0x288;
-    if (CALL(String_CompareSub, head_text, 0, FIELD(uint32_t, head_text, 8), ADDR(Shared_CurrentDirName), __builtin_strlen((char *)ADDR(Shared_CurrentDirName)))) {
+    String *heading = &screen->folder;
+    if (CALL(String_CompareSub, head_text, 0, FIELD(uint32_t, head_text, 8), ADDR(Shared_CurrentDirName),
+             __builtin_strlen((char *)ADDR(Shared_CurrentDirName)))) {
         COPY(heading, head_text);
     } else {
-        uint32_t found[4], key[4], section[4];
-        BEGIN_STRING(found, alloc[0]);
+        String found;
+        uint32_t key[4], section[4];
+        BEGIN_STRING(&found, alloc[0]);
         CALL(String_Construct, key, STR(0x5eb728, "CommonDir"), &alloc[0]);
         CALL(String_Construct, section, STR(0x5eb720, "system"), &alloc[1]);
         uint32_t config = CALL(Registry_Get);
-        CALL(Registry_QueryString, config, section[0], section[1], section[2], section[3], key[0], key[1], key[2], key[3], found, 0x100);
-        COPY(heading, found);
-        TIDY(found, 1);
+        CALL(Registry_QueryString, config, section[0], section[1], section[2], section[3],
+             key[0], key[1], key[2], key[3], &found, 0x100);
+        COPY(heading, &found);
+        TIDY(&found, 1);
     }
 
-    uint32_t lines[0x17];
-    uint8_t *reader = (uint8_t *)lines;
-    CALL(FileFinder_Construct, reader);
-    reader[0x30] = kind == 5;
-    reader[0x28] = 0;
+    uint32_t space[0x17];
+    FileFinder *finder = (FileFinder *)space;
+    CALL(FileFinder_Construct, finder);
+    finder->unknown_30 = kind == LIST_SCREEN_REPLAY_LOAD_ALL;
+    finder->recurse = 0;
     {
-        uint32_t s[4];
+        String pattern;
         const char *body = (const char *)TEXT(a1);
-        BEGIN_STRING(s, alloc[0]);
-        ASSIGN(s, body);
-        CALL(FileFinder_SetPattern, reader, s);
-        TIDY(s, 1);
+        BEGIN_STRING(&pattern, alloc[0]);
+        ASSIGN(&pattern, body);
+        CALL(FileFinder_SetPattern, finder, &pattern);
+        TIDY(&pattern, 1);
     }
     {
-        uint32_t s[4];
-        const char *name = (const char *)TEXT(FIELD(uint32_t, heading, 4));
-        BEGIN_STRING(s, alloc[0]);
-        fill(s, name);
-        CALL(FileFinder_SetFolder, reader, s);
-        TIDY(s, 1);
+        String folder;
+        const char *name = (const char *)TEXT(heading->text);
+        BEGIN_STRING(&folder, alloc[0]);
+        fill(&folder, name);
+        CALL(FileFinder_SetFolder, finder, &folder);
+        TIDY(&folder, 1);
     }
 
-    uint32_t line[4], all[4];
-    BEGIN_STRING(line, alloc[0]);
-    BEGIN_STRING(all, alloc[0]);
-    fill(all, (const char *)STR(0x5ec4a8, "<FONT color=\"#ffc600\">"));
-    FIELD(uint32_t, self, 0x2b8) = 0x101010;
-    while (!CALL(FileFinder_Next, reader, line)) {
-        uint32_t cur[4];
-        BEGIN_STRING(cur, (uint8_t)line[0]);
-        COPY(cur, line);
-        CALL_THIS(AT_ListScreen_CutToBaseName, self, cur);
+    String line, all;
+    BEGIN_STRING(&line, alloc[0]);
+    BEGIN_STRING(&all, alloc[0]);
+    fill(&all, (const char *)STR(0x5ec4a8, "<FONT color=\"#ffc600\">"));
+    screen->name.color = 0x101010;
+    while (!CALL(FileFinder_Next, finder, &line)) {
+        String current;
+        uint32_t *words = (uint32_t *)&current;
+        BEGIN_STRING(&current, line.alloc);
+        COPY(&current, &line);
+        CALL_THIS(AT_ListScreen_CutToBaseName, screen, &current);
         int wanted = 1;
-        if (kind == 5) {
+        if (kind == LIST_SCREEN_REPLAY_LOAD_ALL) {
             wanted = 0;
-            if (reader[0x31] && cur[2]) {
-                if (cur[1]) CALL(String_Freeze, cur);
-                wanted = *(uint8_t *)TEXT(cur[1]) != '.';
+            if (FIELD(uint8_t, finder, 0x31) && current.length) {
+                if (words[1]) CALL(String_Freeze, words);
+                wanted = *(uint8_t *)TEXT(words[1]) != '.';
             }
         }
-        if (wanted && cur[2] <= 0x14) {
+        if (wanted && current.length <= 20) {
             uint8_t *kept = (uint8_t *)CALL(Mem_Alloc, 0x10);
             if (kept) {
-                const char *from = (const char *)TEXT(line[1]);
+                const char *from = (const char *)TEXT(line.text);
                 BEGIN_STRING(kept, alloc[0]);
                 fill(kept, from);
             }
@@ -196,55 +221,54 @@ GAME_FN(0x470010, THISCALL, void, ListScreen_Open, (uint8_t *self, uint32_t kind
                 holder[3] = (uint32_t)holder;
                 holder[2] = (uint32_t)holder;
             }
-            uint8_t *names = self + 0xdc4;
-            CALL(Vector_InsertStringRef, names, FIELD(uint32_t, names, 8), holder);
+            CALL(Vector_InsertStringRef, &screen->names, screen->names.last, holder);
             CALL(SharedRef_DestructString, holder);
 
             uint32_t copy[4], joined[4];
-            BEGIN_STRING(copy, (uint8_t)cur[0]);
-            COPY(copy, cur);
-            uint32_t made = CALL(ListScreen_MeasureName, self, copy[0], copy[1], copy[2], copy[3]);
-            CALL(Vector_InsertN32, self + 0x274, FIELD(uint32_t, self, 0x27c), 1, &made);
-            uint32_t sum = CALL(String_ConcatCStr, joined, cur, STR(0x5eb5d8, "<BR>"));
-            CALL(String_AppendSub, all, sum, 0, String_NoPosition);
+            BEGIN_STRING(copy, current.alloc);
+            COPY(copy, &current);
+            uint32_t made = CALL(ListScreen_MeasureName, screen, copy[0], copy[1], copy[2], copy[3]);
+            CALL(Vector_InsertN32, &screen->widths, screen->widths.last, 1, &made);
+            uint32_t sum = CALL(String_ConcatCStr, joined, &current, STR(0x5eb5d8, "<BR>"));
+            CALL(String_AppendSub, &all, sum, 0, String_NoPosition);
             TIDY(joined, 1);
         }
-        TIDY(cur, 1);
+        TIDY(&current, 1);
     }
 
     {
         const char *end = (const char *)STR(0x5ebe8c, "<HR>");
         uint32_t n = __builtin_strlen(end);
-        if (String_NoPosition - all[2] <= n) CALL(String_ThrowLengthError);
+        if (String_NoPosition - all.length <= n) CALL(String_ThrowLengthError);
         if (n) {
-            uint32_t total = all[2] + n;
-            if ((uint8_t)CALL(String_Reserve, all, total, 0)) {
-                __builtin_memcpy((uint8_t *)all[1] + all[2], end, n);
-                CALL(String_SetLength, all, total);
+            uint32_t total = all.length + n;
+            if ((uint8_t)CALL(String_Reserve, &all, total, 0)) {
+                __builtin_memcpy(all.text + all.length, end, n);
+                CALL(String_SetLength, &all, total);
             }
         }
     }
-    CALL(TextStyle_SetText, FIELD(uint32_t, self, 0xdd8), TEXT(all[1]));
-    uint32_t voice = FIELD(uint32_t, self, 0xdd8);
-    FIELD(uint32_t, voice, 0x1c) = CALL(Language_AdjustId, 0);
-    CALL(TextStyle_SetSize, FIELD(uint32_t, self, 0xdd8), 0xe);
-#define BODY FIELD(uint32_t, self, 0xdd8)
-    FIELD(uint32_t, BODY, 4) = 0xe5;
-    FIELD(uint32_t, BODY, 8) = 0;
-    FIELD(uint32_t, BODY, 0xc) = 0;
-    FIELD(uint8_t, BODY, 0x58) = 0;
-    uint8_t *view = self + 0xf84;
+    CALL(TextStyle_SetText, screen->style.obj, TEXT(all.text));
+    TextStyle *font_style = (TextStyle *)screen->style.obj;
+    font_style->font = CALL(Language_AdjustId, 0);
+    CALL(TextStyle_SetSize, screen->style.obj, 14);
+#define BODY ((uint32_t)screen->style.obj)
+    ((TextStyle *)BODY)->width = 229;
+    ((TextStyle *)BODY)->line_gap = 0;
+    ((TextStyle *)BODY)->min_line_height = 0;
+    ((TextStyle *)BODY)->bold = 0;
+    TextLayoutRef *view = &screen->list_text;
     CALL_THIS(VIRTUAL(view, 4), view, BODY);
     CALL_THIS(VIRTUAL(view, 0xc), view);
     CALL_THIS(VIRTUAL(view, 0x10), view, -1);
 
-    release((uint8_t *)all[1]);
-    release((uint8_t *)line[1]);
-    CALL(FileFinder_Destruct, reader);
-    release((uint8_t *)sound[1]);
-    release((uint8_t *)no[1]);
-    release((uint8_t *)yes[1]);
-    release((uint8_t *)frame[1]);
+    release(all.text);
+    release(line.text);
+    CALL(FileFinder_Destruct, finder);
+    release(sound.text);
+    release(no.text);
+    release(yes.text);
+    release(frame.text);
     release((uint8_t *)a1);
     release(FIELD(uint8_t *, head_text, 4));
 }

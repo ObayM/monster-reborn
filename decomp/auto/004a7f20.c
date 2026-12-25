@@ -2,189 +2,116 @@
 
 /* std::vector<SharedRef>::insert: puts count copies of val before pos, moving nodes together with their ring links */
 
-/* arithmetic shift right by 4: the number of 16-byte nodes between two pointers */
-static int32_t ArithShift4(uint32_t x) {
-    if (x & 0x80000000u) {
-        return (int32_t)((x >> 4) | 0xf0000000u);
+/* how many nodes there are from one to the other: the byte difference shifted right, sign kept */
+static int32_t node_count(SharedRef *from, SharedRef *to) {
+    uint32_t bytes = (uint32_t)to - (uint32_t)from;
+    if (bytes & 0x80000000u)
+        return (int32_t)((bytes >> 4) | 0xf0000000u);
+    return (int32_t)(bytes >> 4);
+}
+
+/* copy constructs [from, stop) into the raw memory at to, gives back where that ends */
+static SharedRef *construct_copies(SharedRef *to, SharedRef *from, SharedRef *stop) {
+    for (; from != stop; from++, to++)
+        CALL(SharedRef_ConstructCopy, to, from);
+    return to;
+}
+
+/* node lets go of what it has and takes a share of other's object */
+static void share(SharedRef *node, SharedRef *other) {
+    if (node == other)
+        return;
+    VCALL(node, 4);
+    if (other->next != 0) {
+        node->next = other;
+        node->prev = other->prev;
+        other->prev->next = node;
+        other->prev = node;
     }
-    return (int32_t)(x >> 4);
+    node->obj = other->obj;
+}
+
+/* there is room, and enough nodes after pos to take the place past the end */
+static void insert_shifting(Vector *self, SharedRef *pos, uint32_t count, SharedRef *val) {
+    /* the last count nodes move out to the end */
+    SharedRef *old_last = (SharedRef *)self->last;
+    construct_copies(old_last, old_last - count, old_last);
+
+    /* everything else from pos on moves up */
+    SharedRef *src = (SharedRef *)self->last - count;
+    SharedRef *dst = (SharedRef *)self->last;
+    while (src != pos) {
+        src--;
+        dst--;
+        share(dst, src);
+    }
+
+    for (SharedRef *node = pos, *stop = pos + count; node != stop; node++)
+        share(node, val);
+
+    self->last = (uint8_t *)((SharedRef *)self->last + count);
+}
+
+/* there is room, but part of the new run goes past the end */
+static void insert_past_end(Vector *self, SharedRef *pos, uint32_t count, SharedRef *val) {
+    construct_copies(pos + count, pos, (SharedRef *)self->last);
+
+    SharedRef *fill = (SharedRef *)self->last;
+    for (uint32_t left = count - node_count(pos, fill); left != 0; left--)
+        CALL(SharedRef_ConstructCopy, fill++, val);
+
+    SharedRef *end = (SharedRef *)self->last;
+    for (SharedRef *node = pos; node != end; node++)
+        CALL(SharedRef_Assign, node, val);
+
+    self->last = (uint8_t *)end + (count << 4);
+}
+
+/* not enough room: builds the whole thing again in a new buffer */
+static void insert_growing(Vector *self, SharedRef *pos, uint32_t count, SharedRef *val) {
+    SharedRef *last = (SharedRef *)self->last;
+    SharedRef *first = (SharedRef *)self->first;
+    uint32_t size = 0;
+    if (first != 0)
+        size = node_count(first, last);
+
+    uint32_t capacity = ((first != 0 && count < size) ? size : count) + size;
+    if ((int32_t)capacity < 0)
+        capacity = 0;
+
+    SharedRef *buffer = (SharedRef *)CALL(Mem_Alloc, capacity << 4);
+
+    SharedRef *dst = construct_copies(buffer, first, pos);
+    SharedRef *fill = dst;
+    for (uint32_t left = count; left != 0; left--)
+        CALL(SharedRef_ConstructCopy, fill++, val);
+    construct_copies(dst + count, pos, (SharedRef *)self->last);
+
+    SharedRef *node = (SharedRef *)self->first;
+    SharedRef *old_end = (SharedRef *)self->last;
+    for (; node != old_end; node++)
+        VCALL(node, 0, 0);
+    CALL(Mem_Free, first);
+
+    self->end = (uint8_t *)(buffer + capacity);
+    self->first = (uint8_t *)buffer;
+    if (first != 0)
+        self->last = (uint8_t *)(buffer + (node_count(first, (SharedRef *)self->last) + count));
+    else
+        self->last = (uint8_t *)(buffer + count);
 }
 
 GAME_FN(0x4a7f20, THISCALL, void, Vector_InsertSharedRefs,
         (Vector *self, SharedRef *pos, uint32_t count, SharedRef *val))
 {
     SharedRef *last = (SharedRef *)self->last;
-    uint32_t free_slots = (uint32_t)ArithShift4((uint32_t)self->end - (uint32_t)last);
 
-    if (free_slots >= count) {
-        uint32_t slots_after = (uint32_t)ArithShift4((uint32_t)last - (uint32_t)pos);
-
-        if (slots_after >= count) {
-            if (count != 0) {
-                uint32_t bytes = count << 4;
-                SharedRef *old_last = (SharedRef *)self->last;
-
-                /* move the last count nodes out of the way, to the end */
-                SharedRef *src = old_last - count;
-                SharedRef *dst = old_last;
-                if (src != old_last) {
-                    do {
-                        CALL(SharedRef_ConstructCopy, dst, src);
-                        src++;
-                        dst++;
-                    } while (src != old_last);
-                }
-
-                /* shift everything from pos up, linking the moved nodes into val's ring */
-                SharedRef *end = (SharedRef *)self->last;
-                src = end - count;
-                dst = end;
-                if (pos != src) {
-                    do {
-                        src--;
-                        dst--;
-                        if (dst != src) {
-                            VCALL(dst, 4);
-                            if (src->next != 0) {
-                                dst->next = src;
-                                dst->prev = src->prev;
-                                src->prev->next = dst;
-                                src->prev = dst;
-                            }
-                            dst->obj = src->obj;
-                        }
-                    } while (src != pos);
-                }
-
-                /* fill the gap at pos with copies of val */
-                dst = pos;
-                SharedRef *dst_end = pos + count;
-                if (pos != dst_end) {
-                    do {
-                        if (dst != val) {
-                            VCALL(dst, 4);
-                            if (val->next != 0) {
-                                dst->next = val;
-                                dst->prev = val->prev;
-                                val->prev->next = dst;
-                                val->prev = dst;
-                            }
-                            dst->obj = val->obj;
-                        }
-                        dst++;
-                    } while (dst != dst_end);
-                }
-
-                self->last = (uint8_t *)((SharedRef *)self->last + count);
-            }
-            return;
-        }
-
-        /* only part of the new run fits before the end: shift the tail up and fill the rest */
-        {
-            uint32_t bytes = count << 4;
-            SharedRef *old_last = (SharedRef *)self->last;
-            SharedRef *src = pos;
-            SharedRef *dst = pos + count;
-
-            if (pos != old_last) {
-                do {
-                    CALL(SharedRef_ConstructCopy, dst, src);
-                    src++;
-                    dst++;
-                } while (src != old_last);
-            }
-
-            SharedRef *end = (SharedRef *)self->last;
-            uint32_t tail_slots = (uint32_t)ArithShift4((uint32_t)end - (uint32_t)pos);
-            uint32_t left = count - tail_slots;
-            SharedRef *fill = end;
-
-            if (left != 0) {
-                do {
-                    CALL(SharedRef_ConstructCopy, fill, val);
-                    fill++;
-                    left--;
-                } while (left != 0);
-            }
-
-            end = (SharedRef *)self->last;
-            SharedRef *node = pos;
-            if (node != end) {
-                do {
-                    CALL(SharedRef_Assign, node, val);
-                    node++;
-                } while (node != end);
-            }
-
-            self->last = (uint8_t *)end + bytes;
-            return;
-        }
-    }
-
-    /* not enough room: allocate a fresh buffer and rebuild the vector around the insert */
-    {
-        SharedRef *first = (SharedRef *)self->first;
-        uint32_t old_size = 0;
-        if (first != 0) {
-            old_size = (uint32_t)ArithShift4((uint32_t)last - (uint32_t)first);
-        }
-
-        uint32_t max_count = (first != 0 && count < old_size) ? old_size : count;
-        uint32_t alloc_count = max_count + old_size;
-        if (alloc_count & 0x80000000u) {
-            alloc_count = 0;
-        }
-
-        SharedRef *new_first = (SharedRef *)CALL(Mem_Alloc, alloc_count << 4);
-
-        /* copy the part before pos */
-        SharedRef *dst = new_first;
-        SharedRef *src = first;
-        while (src != pos) {
-            CALL(SharedRef_ConstructCopy, dst, src);
-            src++;
-            dst++;
-        }
-
-        /* copy the new run */
-        SharedRef *fill = dst;
-        for (uint32_t left = count; left != 0; left--) {
-            CALL(SharedRef_ConstructCopy, fill, val);
-            fill++;
-        }
-
-        /* copy the part from pos on */
-        SharedRef *suffix_dst = dst + count;
-        SharedRef *suffix_src = pos;
-        SharedRef *old_last = (SharedRef *)self->last;
-        if (suffix_src != old_last) {
-            SharedRef *sdst = suffix_dst;
-            do {
-                CALL(SharedRef_ConstructCopy, sdst, suffix_src);
-                suffix_src++;
-                sdst++;
-            } while (suffix_src != old_last);
-        }
-
-        /* destroy the old nodes and give the old buffer back */
-        SharedRef *node = (SharedRef *)self->first;
-        SharedRef *old_end = (SharedRef *)self->last;
-        while (node != old_end) {
-            VCALL(node, 0, 0);
-            node++;
-        }
-
-        CALL(Mem_Free, first);
-
-        self->end = (uint8_t *)new_first + (alloc_count << 4);
-        self->first = (uint8_t *)new_first;
-
-        if (first != 0) {
-            uint32_t final_size = (uint32_t)ArithShift4((uint32_t)self->last - (uint32_t)first);
-            self->last = (uint8_t *)new_first + ((final_size + count) << 4);
-        } else {
-            self->last = (uint8_t *)new_first + (count << 4);
-        }
+    if ((uint32_t)node_count(last, (SharedRef *)self->end) < count) {
+        insert_growing(self, pos, count, val);
+    } else if ((uint32_t)node_count(pos, last) >= count) {
+        if (count != 0)
+            insert_shifting(self, pos, count, val);
+    } else {
+        insert_past_end(self, pos, count, val);
     }
 }

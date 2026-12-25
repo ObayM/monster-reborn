@@ -1,95 +1,72 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* Locks a DirectSound buffer around a processor callback, handling buffer-lost restore and wrap-around. */
-typedef struct StreamState_48fdc0 {
-    uint32_t field00;       /* 0x00 */
-    void *checkObj;         /* 0x04 */
-    void *dsb;              /* 0x08 */
-    void *processor;        /* 0x0c */
-    uint32_t pending;       /* 0x10 */
-    uint32_t offset;        /* 0x14 */
-    uint32_t field18;       /* 0x18 */
-    uint32_t capacity;      /* 0x1c */
-} StreamState_48fdc0;
-_Static_assert(offsetof(StreamState_48fdc0, checkObj) == 0x04 &&
-               offsetof(StreamState_48fdc0, dsb) == 0x08 &&
-               offsetof(StreamState_48fdc0, processor) == 0x0c &&
-               offsetof(StreamState_48fdc0, pending) == 0x10 &&
-               offsetof(StreamState_48fdc0, offset) == 0x14 &&
-               offsetof(StreamState_48fdc0, capacity) == 0x1c, "StreamState_48fdc0");
-
-static uint32_t Stream_VtblSlot_48fdc0(void *obj, uint32_t byteOffset) {
-    uint32_t vtbl = *(uint32_t *)obj;
-    return *(uint32_t *)(vtbl + byteOffset);
-}
-
-GAME_FN(0x48fdc0, THISCALL, uint32_t, StreamBuffer_Fill, (StreamState_48fdc0 *self, uint32_t arg)) {
+/* Locks the DirectSound buffer around the reader callback, restoring the buffer if it was lost. */
+GAME_FN(0x48fdc0, THISCALL, uint32_t, StreamBuffer_Fill, (StreamBuffer *self, uint32_t count)) {
     /* the original reuses its ecx slot and the argument's slot for Lock's two outputs */
-    uint32_t dataOut = (uint32_t)self;
-    uint32_t *dataOutSlot = &dataOut;
-    uint32_t *bytesOutSlot = &arg;
+    uint32_t data_out = (uint32_t)self;
+    uint32_t *data_slot = &data_out;
+    uint32_t *bytes_slot = &count;
 
-    uint32_t edi = arg;
-    uint32_t off = self->offset;
-    uint32_t eax = self->pending;
-    edi += eax;
-    eax = self->capacity;
+    uint32_t want = count;
+    uint32_t offset = self->offset;
+    want += self->pending;
+    uint32_t size = self->size;
     self->pending = 0;
-    uint32_t end = off + edi;
-    if (end > eax) {
-        eax -= off;
-        edi -= eax;
-        self->pending = edi;
-        edi = eax;
+    uint32_t end = offset + want;
+    if (end > size) {
+        size -= offset;
+        want -= size;
+        self->pending = want;
+        want = size;
     }
 
-    void *dsb = self->dsb;
-    uint32_t fn = Stream_VtblSlot_48fdc0(dsb, 0x2c);
-    uint32_t hr = CALL_STD(fn, dsb, off, edi,
-                           (uint32_t)dataOutSlot, (uint32_t)bytesOutSlot, 0, 0, 0);
+    uint32_t buffer = self->buffer;
+    uint32_t fn = FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x2c);
+    uint32_t hr = CALL_STD(fn, buffer, offset, want,
+                           (uint32_t)data_slot, (uint32_t)bytes_slot, 0, 0, 0);
 
-    if (hr == 0x88780096u) {
-        CALL(DirectSound_IsReady, self->checkObj);
+    if (hr == 0x88780096) {       /* DSERR_BUFFERLOST */
+        CALL(DirectSound_IsReady, self->device);
 
-        dsb = self->dsb;
-        fn = Stream_VtblSlot_48fdc0(dsb, 0x50);
-        CALL_STD(fn, dsb);
+        buffer = self->buffer;
+        fn = FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x50);
+        CALL_STD(fn, buffer);
 
-        dsb = self->dsb;
-        off = self->offset;
-        fn = Stream_VtblSlot_48fdc0(dsb, 0x2c);
-        hr = CALL_STD(fn, dsb, off, edi,
-                      (uint32_t)dataOutSlot, (uint32_t)bytesOutSlot, 0, 0, 0);
+        buffer = self->buffer;
+        offset = self->offset;
+        fn = FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x2c);
+        hr = CALL_STD(fn, buffer, offset, want,
+                      (uint32_t)data_slot, (uint32_t)bytes_slot, 0, 0, 0);
     }
 
     if ((int32_t)hr < 0) {
-        dsb = self->dsb;
-        fn = Stream_VtblSlot_48fdc0(dsb, 0x48);
-        CALL_STD(fn, dsb);
+        buffer = self->buffer;
+        fn = FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x48);
+        CALL_STD(fn, buffer);
         return 8;
     }
 
-    uint32_t data = *dataOutSlot;
-    uint32_t bytes = *bytesOutSlot;
-    void *processor = self->processor;
-    fn = Stream_VtblSlot_48fdc0(processor, 0x0c);
-    uint32_t processed = CALL_THIS(fn, processor, data, bytes);
+    uint32_t data = *data_slot;
+    uint32_t bytes = *bytes_slot;
+    uint32_t reader = self->reader;
+    fn = FIELD(uint32_t, FIELD(uint32_t, reader, 0), 0x0c);
+    uint32_t processed = CALL_THIS(fn, reader, data, bytes);
 
-    uint32_t unlockData = *dataOutSlot;
-    uint32_t unlockBytes = *bytesOutSlot;
-    dsb = self->dsb;
-    fn = Stream_VtblSlot_48fdc0(dsb, 0x4c);
-    hr = CALL_STD(fn, dsb, unlockData, unlockBytes, 0, 0);
+    uint32_t unlock_data = *data_slot;
+    uint32_t unlock_bytes = *bytes_slot;
+    buffer = self->buffer;
+    fn = FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x4c);
+    hr = CALL_STD(fn, buffer, unlock_data, unlock_bytes, 0, 0);
 
     if ((int32_t)hr < 0) {
         return 10;
     }
 
     uint32_t sum = processed + self->offset;
-    uint32_t remainder = sum % self->capacity;
+    uint32_t remainder = sum % self->size;
     self->offset = remainder;
-    if (processed < edi) {
-        self->pending = edi - processed;
+    if (processed < want) {
+        self->pending = want - processed;
     }
     return processed;
 }

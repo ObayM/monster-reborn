@@ -1,82 +1,61 @@
+#include "../types/card_album.h"
 #include "../pictures.h"
 
-static uint32_t vfn_x(uint32_t obj, int idx) {
-    return ((uint32_t *)*(uint32_t *)obj)[idx];
-}
+/* draws the album's counter: how many cards are owned out of all, or every other 64 frames the percentage */
+GAME_FN(0x47f240, THISCALL, uint32_t, CardAlbum_DrawCounter, (CardAlbum *self, uint32_t arg)) {
+    NumberFont *font = &self->digits;
+    Layout *pictures = &self->pictures;
+    uint32_t x, slot, height, strip, width;
+    struct rect part;
 
-/* draws the counter */
-GAME_FN(0x47f240, THISCALL, uint32_t, CardAlbum_DrawCounter, (uint8_t *self, uint32_t arg)) {
-    uint8_t *ebx = self + 0x370;
-    uint32_t esi = (uint32_t)(self + 0x37c);
-    uint32_t v10, v14, v18, v1c, v20, v24, v28, v2c, v30, v34;
-    uint32_t rect[4];
-    int32_t A, B, ebp;
-    uint32_t p, r, elem;
+    /* picture() written out: the original sets the next slot in the middle of it */
+    x = 0xb;            /* first the slot of the digit strip, the original has both in one local */
+    VCALL(pictures->list.ref.obj, 0, &x);
+    VCALL(pictures, 8, x, 0xffffffff);
+    slot = 0xc;
+    FIELD(uint32_t *, pictures, 0x28)[x] = 0;
+    strip = (uint32_t)((OwnedPtr *)pictures->list.images.first)[(int)x].ptr;
+    FIELD(uint32_t, font, 8) = 10;
+    FIELD(uint32_t, font, 4) = strip;
 
-    v10 = 0xb;
-    {
-        uint32_t o = FIELD(uint32_t, self, 0x3cc);
-        CALL_THIS(vfn_x(o, 0), o, (uint32_t)&v10);
-    }
-    CALL_THIS(vfn_x(esi, 2), esi, v10, 0xffffffff);
-    v14 = 0xc;
-    FIELD(uint32_t *, (uint8_t *)esi, 0x28)[v10] = 0;
-    elem = FIELD(uint32_t *, (uint8_t *)esi, 0x60)[v10 * 2 + 1];
-    FIELD(uint32_t, ebx, 8) = 0xa;
-    FIELD(uint32_t, ebx, 4) = elem;
+    int32_t position = FIELD(int32_t, pictures->list.names, 0x5c);
+    int32_t widths = FIELD(int32_t, pictures->list.names, 0x64);
+    x = position / 1000;
+    int32_t y = position % 1000;
+    int32_t part_width = widths / 10000;
+    int32_t middle_width = (widths / 100) % 100;
+    int32_t last_width = widths % 100;
 
-    {
-        uint8_t *o384 = FIELD(uint8_t *, self, 0x384);
-        A = FIELD(int32_t, o384, 0x5c);
-        B = FIELD(int32_t, o384, 0x64);
-    }
-    v2c = (uint32_t)B;
-    v10 = (uint32_t)(A / 1000);
-    ebp = A % 1000;
-    v1c = (uint32_t)(B / 10000);
-    v28 = (uint32_t)((B / 100) % 100);
-    v20 = (uint32_t)(B % 100);
+    uint32_t sheet = picture(pictures, (int *)&slot);
+    VCALL(sheet, SURFACE_GET_SIZE, &width, &height);
+    int32_t digit_height = CALL(NumberFont_GetHeight, font);
+    int32_t text_y = -(((int32_t)height - digit_height) / 2);
 
-    elem = picture((void *)esi, (int *)&v14);
-    CALL_THIS(vfn_x(elem, 0x38 / 4), elem, (uint32_t)&v34, (uint32_t)&v18);
-    r = CALL(NumberFont_GetHeight, (uint32_t)ebx);
-    {
-        int32_t d = (int32_t)v18 - (int32_t)r;
-        v24 = (uint32_t)(-(d / 2));
+    uint32_t target = arg;
+    if (Game_FrameCount & 0x40) {
+        int32_t end = CALL_FAST(AT_NumberFont_Draw, font, target, target, x, y, self->count, 0, 0);
+        x = end - part_width;
+        WIN32(SetRect, &part, 0, 0, part_width, height);
+        slot = 0xc;
+        sheet = picture(pictures, (int *)&slot);
+        VCALL(target, SURFACE_COPY_KEYED, sheet, x, text_y + y, &part, 0, 0);
+        return CALL_FAST(AT_NumberFont_Draw, font, target, target, x, y, self->owned_count, 0, 0);
     }
 
-    p = arg;
-    if (GAME_VAR(uint8_t, ADDR(Game_FrameCount)) & 0x40) {
-        r = CALL_FAST(AT_NumberFont_Draw, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
-                      FIELD(uint32_t, self, 0x434), 0, 0);
-        v10 = r - v1c;
-        WIN32(SetRect, (uint32_t)rect, 0, 0, v1c, v18);
-        v14 = 0xc;
-        elem = picture((void *)esi, (int *)&v14);
-        CALL_THIS(vfn_x(p, 2), p, elem, v10, v24 + (uint32_t)ebp, (uint32_t)rect, 0, 0);
-        return CALL_FAST(AT_NumberFont_Draw, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
-                         FIELD(uint32_t, self, 0x430), 0, 0);
-    } else {
-        int32_t q = (int32_t)(FIELD(uint32_t, self, 0x430) * 1000u) / FIELD(int32_t, self, 0x434);
-        uint32_t left, right;
-        v10 = v10 - v20;
-        left = v28 + v1c;
-        right = v20 + v28 + v1c;
-        v2c = (uint32_t)q;
-        v30 = left;
-        WIN32(SetRect, (uint32_t)rect, left, 0, right, v18);
-        v14 = 0xc;
-        v24 = v24 + (uint32_t)ebp;
-        elem = picture((void *)esi, (int *)&v14);
-        CALL_THIS(vfn_x(p, 2), p, elem, v10, v24, (uint32_t)rect, 0, 0);
-        r = CALL_FAST(AT_NumberFont_Draw, (uint32_t)ebx, v10, p, v10, (uint32_t)ebp,
-                      (uint32_t)(q % 10), 0, 0);
-        v10 = r - v28;
-        WIN32(SetRect, (uint32_t)rect, v1c, 0, v30, v18);
-        arg = 0xc;
-        elem = picture((void *)esi, (int *)&arg);
-        CALL_THIS(vfn_x(p, 2), p, elem, v10, v24, (uint32_t)rect, 0, 0);
-        return CALL_FAST(AT_NumberFont_Draw, (uint32_t)ebx, (uint32_t)(q / 10), p, v10, (uint32_t)ebp,
-                         (uint32_t)(q / 10), 0, 0);
-    }
+    int32_t percent_tenths = (int32_t)((uint32_t)self->owned_count * 1000u) / self->count;
+    x -= last_width;
+    int32_t left = middle_width + part_width;
+    int32_t right = last_width + middle_width + part_width;
+    WIN32(SetRect, &part, left, 0, right, height);
+    slot = 0xc;
+    sheet = picture(pictures, (int *)&slot);
+    text_y += y;
+    VCALL(target, SURFACE_COPY_KEYED, sheet, x, text_y, &part, 0, 0);
+    int32_t end = CALL_FAST(AT_NumberFont_Draw, font, x, target, x, y, percent_tenths % 10, 0, 0);
+    x = end - middle_width;
+    WIN32(SetRect, &part, part_width, 0, left, height);
+    arg = 0xc;      /* the last lookup uses the argument's slot */
+    sheet = picture(pictures, (int *)&arg);
+    VCALL(target, SURFACE_COPY_KEYED, sheet, x, text_y, &part, 0, 0);
+    return CALL_FAST(AT_NumberFont_Draw, font, percent_tenths / 10, target, x, y, percent_tenths / 10, 0, 0);
 }

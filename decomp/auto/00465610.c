@@ -1,15 +1,18 @@
 #include "../types/asset_list.h"
+#include "../types/card_tile.h"
+#include "../types/deck_table.h"
 
-static int ListCount_465610(uint32_t list)
+/* how many references a list holds */
+static int RefCount(Vector *list)
 {
-    int first = FIELD(int, list, 4);
+    int first = (int)list->first;
     if (first == 0)
         return 0;
-    return (FIELD(int, list, 8) - first) >> 4;
+    return ((int)list->last - first) >> 4;
 }
 
 /* the number a sort key reads from a card */
-static int Key_465610(int key, uint32_t card)
+static int SortKey(int key, uint32_t card)
 {
     uint32_t addr;
 
@@ -28,12 +31,12 @@ static int Key_465610(int key, uint32_t card)
 }
 
 /* Sorts one of the deck lists and lays the row's tiles out in the new order. */
-GAME_FN(0x465610, THISCALL, void, DeckTable_SortList, (uint32_t self, int32_t row, uint32_t sort_id, int32_t list_sel, int32_t key, int32_t min_key, int32_t max_key, uint32_t recount)) {
+GAME_FN(0x465610, THISCALL, void, DeckTable_SortList, (DeckTable *table, int32_t row, uint32_t sort_id, int32_t list_sel, int32_t key, int32_t min_key, int32_t max_key, uint32_t recount)) {
     OwnedArray sorted;
-    OwnedArray copy;
-    uint32_t cmp = 0;
-    uint32_t list;
-    uint32_t savedPtr;
+    OwnedArray holder;
+    uint32_t comparer = 0;
+    Vector *list;
+    uint32_t saved;
     int i, count;
 
     sorted.vtbl = ADDR(AutoArray_Vtable);
@@ -41,74 +44,70 @@ GAME_FN(0x465610, THISCALL, void, DeckTable_SortList, (uint32_t self, int32_t ro
     sorted.owns = 0;
 
     if (list_sel == 0)
-        list = (uint32_t)(row + 0xb) * 16 + self;
+        list = &table->shown[row];
     else if (list_sel == 1)
-        list = (uint32_t)(row + 7) * 16 + self;
+        list = &table->all[row];
     else
-        list = (uint32_t)list_sel;
+        list = (Vector *)list_sel;
 
-    if ((recount & 0xff) != 0 && FIELD(uint32_t, list, 4) != 0 &&
-        (int32_t)((FIELD(uint32_t, list, 8) - FIELD(uint32_t, list, 4)) & 0xfffffff0u) > 0) {
-        uint32_t first = FIELD(uint32_t, FIELD(uint32_t, list, 4), 4);
-        FIELD(uint32_t, first, 8) = 0;
+    if ((recount & 0xff) != 0 && list->first &&
+        (int32_t)((uint32_t)(list->last - list->first) & 0xfffffff0u) > 0) {
+        CardEntry *head = (CardEntry *)((SharedRef *)list->first)->obj;
+        head->first = 0;
         i = 1;
         for (;;) {
-            uint32_t base = FIELD(uint32_t, list, 4);
-            uint32_t prev, cur;
-            if (base == 0)
+            SharedRef *refs = (SharedRef *)list->first;
+            CardEntry *prev, *cur;
+            if (!refs)
                 count = 0;
             else
-                count = (int)(FIELD(uint32_t, list, 8) - base) >> 4;
+                count = (int)((uint32_t)list->last - (uint32_t)refs) >> 4;
             if (i >= count)
                 break;
-            prev = FIELD(uint32_t, base, i * 16 - 12);
-            cur = FIELD(uint32_t, base, i * 16 + 4);
+            prev = (CardEntry *)refs[i - 1].obj;
+            cur = (CardEntry *)refs[i].obj;
             i++;
-            FIELD(uint32_t, cur, 8) = FIELD(uint32_t, prev, 8) + FIELD(uint32_t, prev, 4);
+            cur->first = prev->first + prev->count;
         }
     }
 
-    if (FIELD(uint32_t, list, 4) != 0) {
-        uint32_t n = (uint32_t)((int)(FIELD(uint32_t, list, 8) - FIELD(uint32_t, list, 4)) >> 4);
+    if (list->first) {
+        uint32_t n = (uint32_t)((int)(list->last - list->first) >> 4);
         if (n > 1) {
-            uint32_t entries = CALL(Mem_Alloc, n * 12);
-            if (entries != 0)
-                CALL(Array_CallEach, entries, 0xc, n, AT_CardEntry_Construct);
+            uint32_t made = CALL(Mem_Alloc, n * sizeof(CardEntry));
+            if (made != 0)
+                CALL(Array_CallEach, made, sizeof(CardEntry), n, AT_CardEntry_Construct);
             else
-                entries = 0;
+                made = 0;
 
-            copy.vtbl = ADDR(AutoArray_Vtable);
-            copy.data = (void *)entries;
-            copy.owns = 1;
-            CALL(OwnedArray_MoveFrom, (uint32_t)&sorted, (uint32_t)&copy);
-            copy.vtbl = ADDR(AutoArray_Vtable);
-            CALL(AutoArray_Free, (uint32_t)&copy);
+            holder.vtbl = ADDR(AutoArray_Vtable);
+            holder.data = (void *)made;
+            holder.owns = 1;
+            CALL(OwnedArray_MoveFrom, &sorted, &holder);
+            holder.vtbl = ADDR(AutoArray_Vtable);
+            CALL(AutoArray_Free, &holder);
 
-            savedPtr = (uint32_t)sorted.data;
+            saved = (uint32_t)sorted.data;
             {
                 int idx = 0;
-                int entry_offset = 0;
-                int ref_offset = 0;
                 for (;;) {
-                    uint32_t base = FIELD(uint32_t, list, 4);
-                    uint32_t src, dst;
-                    if (base == 0)
+                    SharedRef *refs = (SharedRef *)list->first;
+                    CardEntry *src, *dst;
+                    if (!refs)
                         count = 0;
                     else
-                        count = (int)(FIELD(uint32_t, list, 8) - base) >> 4;
+                        count = (int)((uint32_t)list->last - (uint32_t)refs) >> 4;
                     if (idx >= count)
                         break;
-                    src = FIELD(uint32_t, base, ref_offset + 4);
-                    dst = savedPtr + entry_offset;
+                    src = (CardEntry *)refs[idx].obj;
+                    dst = (CardEntry *)saved + idx;
                     idx++;
-                    ref_offset += 0x10;
-                    entry_offset += 0xc;
-                    FIELD(uint32_t, dst, 0) = FIELD(uint32_t, src, 0);
-                    FIELD(uint32_t, dst, 4) = FIELD(uint32_t, src, 4);
-                    FIELD(uint32_t, dst, 8) = FIELD(uint32_t, src, 8);
-                    savedPtr = (uint32_t)sorted.data;
+                    dst->card = src->card;
+                    dst->count = src->count;
+                    dst->first = src->first;
+                    saved = (uint32_t)sorted.data;
                 }
-                savedPtr = (uint32_t)sorted.data;
+                saved = (uint32_t)sorted.data;
             }
 
             {
@@ -117,109 +116,111 @@ GAME_FN(0x465610, THISCALL, void, DeckTable_SortList, (uint32_t self, int32_t ro
                 int end;
 
                 if (key == -2) {
+                    /* sorts each run of cards that compare equal by the old order */
                     int next = 1;
-                    CALL_THIS(AT_Sort_GetComparer, self, FIELD(uint32_t, self, 0x100 + row * 4), (uint32_t)&cmp);
+                    CALL_THIS(AT_Sort_GetComparer, table, table->sort[row], &comparer);
                     for (;;) {
-                        if (next >= ListCount_465610(list))
+                        if (next >= RefCount(list))
                             break;
                         for (;;) {
                             uint32_t result;
-                            if (next >= ListCount_465610(list))
+                            if (next >= RefCount(list))
                                 break;
-                            result = CALL_CDECL(cmp, (uint32_t)sorted.data + start * 12,
-                                (uint32_t)sorted.data + next * 12);
+                            result = CALL_CDECL(comparer, (CardEntry *)sorted.data + start,
+                                (CardEntry *)sorted.data + next);
                             if (result != 0)
                                 break;
                             next++;
                         }
-                        CALL_THIS(AT_Sort_Entries, self, (uint32_t)sorted.data, start, next - 1, sort_id);
+                        CALL_THIS(AT_Sort_Entries, table, sorted.data, start, next - 1, sort_id);
                         start = next;
                         next++;
                     }
                 } else if (key == -1) {
-                    CALL_THIS(AT_Sort_Entries, self, (uint32_t)sorted.data, 0, ListCount_465610(list) - 1, sort_id);
+                    CALL_THIS(AT_Sort_Entries, table, sorted.data, 0, RefCount(list) - 1, sort_id);
                 } else {
+                    /* sorts only the cards whose key is from min_key to max_key */
                     int first = 0;
                     int offset = 0;
                     int value;
 
                     for (;;) {
-                        if (first >= ListCount_465610(list) - 1)
+                        if (first >= RefCount(list) - 1)
                             break;
-                        value = Key_465610(key, FIELD(uint32_t, sorted.data, offset));
+                        value = SortKey(key, FIELD(uint32_t, sorted.data, offset));
                         if (value >= min_key)
                             break;
                         first++;
                         offset += 12;
                     }
                     start = first;
-                    end = ListCount_465610(list) - 1;
+                    end = RefCount(list) - 1;
                     if (end > 0) {
                         int end_offset = end * 12;
                         do {
-                            value = Key_465610(key, FIELD(uint32_t, sorted.data, end_offset));
+                            value = SortKey(key, FIELD(uint32_t, sorted.data, end_offset));
                             if (value <= max_key)
                                 break;
                             end--;
                             end_offset -= 12;
                         } while (end > 0);
                     }
-                    CALL_THIS(AT_Sort_GetComparer, self, (uint32_t)key, (uint32_t)&cmp);
-                    CALL_THIS(AT_Sort_Entries, self, (uint32_t)sorted.data, start, end, sort_id);
+                    CALL_THIS(AT_Sort_GetComparer, table, key, &comparer);
+                    CALL_THIS(AT_Sort_Entries, table, sorted.data, start, end, sort_id);
                 }
 
                 {
                     int idx = 0;
                     int ref_offset = 0;
-                    uint32_t src = entries;
+                    CardEntry *src = (CardEntry *)entries;
                     for (;;) {
                         uint32_t base = FIELD(uint32_t, list, 4);
-                        uint32_t dst;
+                        CardEntry *dst;
                         if (base == 0)
                             count = 0;
                         else
                             count = (int)(FIELD(uint32_t, list, 8) - base) >> 4;
                         if (count <= idx)
                             break;
-                        dst = FIELD(uint32_t, base, ref_offset + 4);
+                        dst = (CardEntry *)((SharedRef *)(base + ref_offset))->obj;
                         idx++;
                         ref_offset += 0x10;
-                        FIELD(uint32_t, dst, 0) = FIELD(uint32_t, src, 0);
-                        FIELD(uint32_t, dst, 4) = FIELD(uint32_t, src, 4);
-                        FIELD(uint32_t, dst, 8) = FIELD(uint32_t, src, 8);
-                        src += 12;
+                        dst->card = src->card;
+                        dst->count = src->count;
+                        dst->first = src->first;
+                        src++;
                     }
                 }
             }
 
             if (row != 3) {
-                uint32_t tiles = (uint32_t)(row + 2) * 16 + self;
+                Vector *tiles = &table->rows[row];
                 int tile_index = 0;
                 int entry_offset = 0;
 
                 for (;;) {
-                    uint32_t entry;
+                    CardEntry *entry;
                     int copy_index;
 
-                    if (tile_index >= ListCount_465610(tiles))
+                    if (tile_index >= RefCount(tiles))
                         break;
-                    entry = FIELD(uint32_t, FIELD(uint32_t, list, 4), entry_offset + 4);
+                    entry = (CardEntry *)((SharedRef *)(FIELD(uint32_t, list, 4) + entry_offset))->obj;
                     copy_index = 0;
-                    if (FIELD(int, entry, 4) > 0) {
-                        uint32_t tile_refs = (uint32_t)row * 16 + self + 0x24;
+                    if (entry->count > 0) {
+                        uint32_t tile_refs = (uint32_t)&table->rows[row].first;
                         int tile_offset = tile_index << 4;
                         do {
-                            uint32_t card = FIELD(uint32_t, entry, 0);
-                            uint32_t tile;
+                            uint32_t card = entry->card;
+                            CardTile *tile;
 
                             copy_index++;
                             tile_index++;
-                            tile = FIELD(uint32_t, FIELD(uint32_t, tile_refs, 0), tile_offset + 4);
+                            tile = (CardTile *)((SharedRef *)(FIELD(uint32_t, tile_refs, 0) + tile_offset))->obj;
                             tile_offset += 0x10;
-                            FIELD(uint32_t, tile, 0x50) = card;
-                            FIELD(uint32_t, tile, 0x14) = card;
-                            entry = FIELD(uint32_t, FIELD(uint32_t, list, 4), entry_offset + 4);
-                        } while (copy_index < FIELD(int, entry, 4));
+                            tile->card = card;
+                            tile->sprite.card = card;
+                            entry = (CardEntry *)((SharedRef *)(FIELD(uint32_t, list, 4) + entry_offset))->obj;
+                        } while (copy_index < entry->count);
                     }
                     entry_offset += 0x10;
                 }
@@ -227,7 +228,7 @@ GAME_FN(0x465610, THISCALL, void, DeckTable_SortList, (uint32_t self, int32_t ro
         }
     }
 
-    FIELD(uint32_t, self, 0x100 + row * 4) = sort_id;
+    table->sort[row] = sort_id;
     sorted.vtbl = ADDR(AutoArray_Vtable);
     if (sorted.data != NULL && sorted.owns != 0)
         CALL(Mem_Free, sorted.data);

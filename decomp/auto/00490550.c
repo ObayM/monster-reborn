@@ -1,83 +1,82 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* constructs a 0x70-byte object with virtual bases (allocated via Mem_Alloc), initializes a shared singleton at DirectSound_Object on first use, returns the adjusted virtual-base pointer */
+/* allocates the music player, sets up the shared DirectSound object on first use,
+ * and returns the pointer to the Music interface */
 GAME_FN(0x490550, CDECLCALL, uint32_t, Music_Create, (void)) {
     volatile uint32_t stack_pad = 0;
-    uint8_t junk = 0;
-    uint32_t esi = CALL(Mem_Alloc, 0x70);
-    if (esi == 0) {
+    Music *music = (Music *)CALL(Mem_Alloc, 0x70);
+    if (music == NULL) {
         return 0;
     }
-    uint32_t edi;
-    uint32_t ecx, eax, edx;
 
-    FIELD(uint32_t, esi, 0x10) = ADDR(Music_Vbtable);
-    FIELD(uint32_t, esi, 0x6c) = ADDR(Music_BaseVtable);
-    CALL(Thread_Init, esi);
-    edi = esi + 0x20;
-    FIELD(uint32_t, edi, 0x4) = 0;
-    FIELD(uint32_t, edi, 0) = ADDR(AudioFactoryRef_Vtable);
-    FIELD(uint32_t, edi, 0xc) = 0;
-    FIELD(uint32_t, edi, 0x8) = 0;
-    FIELD(uint8_t, esi, 0x34) = junk;
-    CALL(String_Tidy, esi + 0x34, 0);
-    ecx = FIELD(uint32_t, esi, 0x10);
-    FIELD(uint32_t, esi, 0) = ADDR(Music_ThreadVtable);
-    edx = FIELD(uint32_t, ecx, 0x4);
-    FIELD(uint32_t, edx + esi, 0x10) = ADDR(Music_Vtable);
-    eax = FIELD(uint32_t, FIELD(uint32_t, esi, 0x10), 0x4);
-    FIELD(uint32_t, eax + esi, 0xc) = eax - 0x5c;
+    music->vbtable = ADDR(Music_Vbtable);
+    music->base_vtbl = ADDR(Music_BaseVtable);
+    CALL(Thread_Init, music);
 
-    eax = DirectSound_Users;
-    DirectSound_Users = eax + 1;
-    if (eax == 0) {
+    SharedRef *factory = &music->factory;
+    factory->obj = NULL;
+    factory->vtbl = ADDR(AudioFactoryRef_Vtable);
+    factory->prev = NULL;
+    factory->next = NULL;
+
+    music->path.alloc = 0;
+    CALL(String_Tidy, &music->path, 0);
+
+    /* read the vbtable before overwriting the thread vtable, and read it again afterwards */
+    uint32_t *vbtable = (uint32_t *)music->vbtable;
+    music->vtbl = ADDR(Music_ThreadVtable);
+    uint32_t vbase_offset = vbtable[1];
+    FIELD(uint32_t, vbase_offset + (uint32_t)music, 0x10) = ADDR(Music_Vtable);
+    vbase_offset = ((uint32_t *)music->vbtable)[1];
+    FIELD(uint32_t, vbase_offset + (uint32_t)music, 0xc) = vbase_offset - 0x5c;
+
+    /* the first user owns the shared DirectSound object */
+    if (DirectSound_Users++ == 0) {
         if (DirectSound_Owned == 0) {
             DirectSound_Owned = 0;
             DirectSound_Object = 0;
         } else {
-            uint32_t p = CALL(OwnedPtr_Detach, ADDR(DirectSound_Owned));
-            if (p != 0) {
-                uint32_t vt = FIELD(uint32_t, p, 0);
-                CALL_THIS(FIELD(uint32_t, vt, 4), p, 1);
+            uint32_t old = CALL(OwnedPtr_Detach, ADDR(DirectSound_Owned));
+            if (old != 0) {
+                VCALL(old, 4, 1);
             }
         }
-        eax = CALL(Mem_Alloc, 0x18);
-        if (eax != 0) {
-            eax = CALL(DirectSound_Construct, eax);
-        } else {
-            eax = 0;
+        uint32_t sound = CALL(Mem_Alloc, 0x18);
+        if (sound != 0) {
+            sound = CALL(DirectSound_Construct, sound);
         }
-        DirectSound_Object = eax;
+        DirectSound_Object = sound;
         DirectSound_Owned = 1;
     }
     (void)stack_pad;
-    eax = DirectSound_Object;
-    FIELD(uint8_t, esi, 0x16) = 0;
-    FIELD(uint32_t, esi, 0x48) = eax;
-    FIELD(uint8_t, esi, 0x15) = 1;
-    FIELD(uint32_t, esi, 0x54) = 0;
-    FIELD(uint32_t, esi, 0x50) = 0;
-    FIELD(uint32_t, esi, 0x58) = 0;
-    FIELD(uint32_t, esi, 0x4c) = 4;
-    FIELD(uint32_t, esi, 0x30) = 0;
-    FIELD(uint32_t, esi, 0x5c) = 0;
-    FIELD(uint8_t, esi, 0x17) = 0;
-    FIELD(uint32_t, esi, 0x64) = 0xfffffffe;
-    FIELD(uint32_t, esi, 0x18) = 0;
-    edx = FIELD(uint32_t, edi, 0);
-    CALL_THIS(FIELD(uint32_t, edx, 4), edi);
-    eax = CALL(Mem_Alloc, 4);
-    if (eax != 0) {
-        FIELD(uint32_t, eax, 0) = ADDR(AudioReaderFactory_Vtable);
-    } else {
-        eax = 0;
+
+    uint32_t device = DirectSound_Object;
+    music->opened = 0;
+    music->device = device;
+    music->looping = 1;
+    music->dsound_buffer = 0;
+    music->stream = NULL;
+    music->last_cursor = 0;
+    music->buffer_ms = 4;
+    music->reader = 0;
+    music->bytes_played = 0;
+    music->prepared = 0;
+    music->total_size = 0xfffffffe;
+    music->start_ms = 0;
+
+    VCALL(factory, 4);
+
+    uint32_t reader_factory = CALL(Mem_Alloc, 4);
+    if (reader_factory != 0) {
+        FIELD(uint32_t, reader_factory, 0) = ADDR(AudioReaderFactory_Vtable);
     }
-    FIELD(uint32_t, edi, 0x4) = eax;
-    FIELD(uint32_t, edi, 0xc) = edi;
-    FIELD(uint32_t, edi, 0x8) = edi;
-    FIELD(uint32_t, esi, 0x1c) = 0;
-    FIELD(uint32_t, esi, 0x44) = 0;
-    eax = FIELD(uint32_t, esi, 0x10);
-    ecx = FIELD(uint32_t, eax, 0x4);
-    return ecx + esi + 0x10;
+    factory->obj = (void *)reader_factory;
+    factory->prev = factory;
+    factory->next = factory;
+
+    music->event = 0;
+    music->volume = 0;
+
+    uint32_t return_offset = ((uint32_t *)music->vbtable)[1];
+    return (uint32_t)music + return_offset + 0x10;
 }

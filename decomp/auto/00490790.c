@@ -1,96 +1,74 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* destructor of an iostream-like object with a virtual base; resets members and runs the base-class dtor */
-GAME_FN(0x490790, THISCALL, uint32_t, Music_Destruct, (uint32_t *self)) {
-    char *base = (char *)self;
-    uint32_t *edi = (uint32_t *)(base + 0x20);
+/* Music destructor: unprepares, releases its DirectSound buffer, reader and stream buffer, drops the
+ * audio factory reference and the shared DirectSound object, then destroys the thread base */
+GAME_FN(0x490790, THISCALL, uint32_t, Music_Destruct, (Music *self)) {
+    uint8_t *base = (uint8_t *)self;
+    SharedRef *factory = &self->factory;
     int32_t off;
-    uint32_t obj, p, cnt;
-    uint8_t c, old;
+    uint32_t obj;
+    uint8_t owned;
 
-    FIELD(uint32_t, base, 0) = ADDR(Music_ThreadVtable);
-    off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
+    self->vtbl = ADDR(Music_ThreadVtable);
+    off = FIELD(int32_t, self->vbtable, 4);
     FIELD(uint32_t, base + off, 0x10) = ADDR(Music_Vtable);
-    off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
+    off = FIELD(int32_t, self->vbtable, 4);
     FIELD(uint32_t, base + off, 0xc) = (uint32_t)(off - 0x5c);
-    off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
-    {
-        char *sub = base + off + 0x10;
-        uint32_t vt = FIELD(uint32_t, sub, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 8), sub, 0);
-    }
+    off = FIELD(int32_t, self->vbtable, 4);
+    uint8_t *virtual_base = base + off + 0x10;
+    VCALL(virtual_base, MUSIC_STOP, 0);
 
-    obj = FIELD(uint32_t, base, 0x54);
+    obj = self->dsound_buffer;
     if (obj != 0) {
-        uint32_t vt = FIELD(uint32_t, obj, 0);
-        CALL_STD(FIELD(uint32_t, vt, 8), obj);
-        FIELD(uint32_t, base, 0x54) = 0;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 8), obj);
+        self->dsound_buffer = 0;
     }
 
-    obj = FIELD(uint32_t, base, 0x30);
+    obj = self->reader;
     if (obj != 0) {
-        uint32_t vt = FIELD(uint32_t, obj, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 4), obj);
-        FIELD(uint32_t, base, 0x30) = 0;
+        VCALL(obj, 4);
+        self->reader = 0;
     }
 
-    obj = FIELD(uint32_t, base, 0x50);
+    obj = (uint32_t)self->stream;
     if (obj != 0) {
-        uint32_t vt = FIELD(uint32_t, obj, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 0), obj, 1);
-        FIELD(uint32_t, base, 0x50) = 0;
+        VCALL(obj, STREAMBUFFER_DELETE, 1);
+        self->stream = NULL;
     }
 
-    FIELD(uint8_t, base, 0x17) = 0;
-    FIELD(uint8_t, base, 0x16) = 0;
+    self->prepared = 0;
+    self->opened = 0;
 
-    cnt = DirectSound_Users - 1;
-    DirectSound_Users = cnt;
-    if (cnt == 0) {
-        old = DirectSound_Owned;
+    if (--DirectSound_Users == 0) {
+        owned = DirectSound_Owned;
         DirectSound_Owned = 0;
-        if (old == 0) {
+        if (owned == 0) {
             DirectSound_Object = 0;
         } else {
-            uint32_t o = DirectSound_Object;
+            uint32_t sound = DirectSound_Object;
             DirectSound_Object = 0;
-            if (o != 0) {
-                uint32_t vt = FIELD(uint32_t, o, 0);
-                CALL_THIS(FIELD(uint32_t, vt, 4), o, 1);
+            if (sound != 0) {
+                VCALL(sound, 4, 1);
             }
         }
     }
 
-    p = FIELD(uint32_t, base, 0x38);
-    if (p != 0) {
-        uint8_t *q = (uint8_t *)(p - 1);
-        c = *q;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, q);
+    char *text = self->path.text;
+    if (text != NULL) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *q = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
+    String_Reset(&self->path);
 
-    FIELD(uint32_t, base, 0x38) = 0;
-    FIELD(uint32_t, base, 0x3c) = 0;
-    FIELD(uint32_t, base, 0x40) = 0;
-    edi[0] = ADDR(AudioFactoryRef_Vtable);
-    if (edi[2] != 0) {
-        if (edi[2] == (uint32_t)edi) {
-            uint32_t o = edi[1];
-            if (o != 0) {
-                uint32_t vt = FIELD(uint32_t, o, 0);
-                CALL_THIS(FIELD(uint32_t, vt, 0), o, 1);
-            }
-        } else {
-            FIELD(uint32_t, edi[2], 0xc) = edi[3];
-            FIELD(uint32_t, edi[3], 8) = edi[2];
-        }
-        edi[3] = 0;
-        edi[2] = 0;
-    }
-    edi[1] = 0;
-    edi[0] = ADDR(BaseRef_Vtable);
-    return CALL(Thread_Destroy, self);
+    factory->vtbl = ADDR(AudioFactoryRef_Vtable);
+    SHARED_REF_LEAVE(factory,
+        VCALL(obj, 0, 1);
+    )
+    factory->vtbl = ADDR(BaseRef_Vtable);
+    return CALL(Thread_Destroy, (uint32_t *)self);
 }

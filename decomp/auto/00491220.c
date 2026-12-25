@@ -1,203 +1,157 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-static uint32_t s491220_rd32(uint32_t a) { return *(volatile uint32_t *)(uintptr_t)a; }
-static void s491220_wr32(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; }
-static uint8_t s491220_rd8(uint32_t a) { return *(volatile uint8_t *)(uintptr_t)a; }
+/* the two buffer pointers, moved around as plain words */
+#define WORD_OF(member) (*(volatile uint32_t *)&(member))
 
-static void s491220_copy(uint32_t dst, uint32_t src, uint32_t n)
-{
-    uint32_t d = n >> 2;
-    while (d != 0) {
-        uint32_t v;
-        d--;
-        v = s491220_rd32(src);
-        s491220_wr32(dst, v);
-        src += 4;
-        dst += 4;
+/* the compiler's rep movs: whole dwords first, then the bytes left over */
+static void copy_forward(uint32_t to, uint32_t from, uint32_t count) {
+    for (uint32_t n = count >> 2; n != 0;) {
+        n--;
+        uint32_t word = *(volatile uint32_t *)from;
+        *(volatile uint32_t *)to = word;
+        from += 4;
+        to += 4;
     }
-    uint32_t b = n & 3;
-    while (b != 0) {
-        b--;
-        *(volatile uint8_t *)(uintptr_t)dst = *(volatile uint8_t *)(uintptr_t)src;
-        src++;
-        dst++;
+    for (uint32_t n = count & 3; n != 0;) {
+        n--;
+        *(volatile uint8_t *)to = *(volatile uint8_t *)from;
+        from++;
+        to++;
     }
 }
 
-/* reads/decompresses bytes from an ACM stream into a caller buffer */
-GAME_FN(0x491220, THISCALL, uint32_t, AcmReader_Read, (uint8_t *self, uint8_t *dest, uint32_t size)) {
-    uint32_t thisp = (uint32_t)(uintptr_t)self;
-    uint32_t destp = (uint32_t)(uintptr_t)dest;
-    uint32_t remaining = size;
-    volatile uint32_t local[2];
-    uint32_t take;
-    uint32_t avail;
+static uint32_t read_word(uint32_t address) {
+    return *(volatile uint32_t *)address;
+}
 
-    if (destp == 0)
+/* reader->looping, read as the single byte it is */
+static uint8_t is_looping(volatile AcmReader *reader) {
+    return *(volatile uint8_t *)((uint32_t)reader + offsetof(AcmReader, looping));
+}
+
+/* the method in an object's vtable slot */
+static uint32_t method(uint32_t object, uint32_t slot) {
+    uint32_t vtable = read_word(object);
+    return read_word(vtable + slot);
+}
+
+/* copies count converted bytes out and forgets the buffer once it's used up */
+static void take_output(volatile AcmReader *reader, uint32_t dest, uint32_t count) {
+    uint32_t from = WORD_OF(reader->output);
+    from += reader->output_position;
+    copy_forward(dest, from, count);
+    uint32_t left = reader->output_left;
+    uint32_t position = reader->output_position;
+    left -= count;
+    position += count;
+    reader->output_left = left;
+    reader->output_position = position;
+    if (left == 0)
+        reader->output_position = 0;
+}
+
+/* allocates a block, or grows the one there is */
+static uint32_t global_fit(uint32_t block, uint32_t size) {
+    uint32_t got;
+    if (block == 0)
+        got = WIN32(GlobalAlloc, 0, size);
+    else if (WIN32(GlobalSize, block) < size)
+        got = WIN32(GlobalReAlloc, block, size, 2);
+    else
+        got = block;
+    if (got == 0)
+        WIN32(GetLastError);
+    return got;
+}
+
+/* Reads converted sound into dest: what's left over from last time first, then more from the source.
+ * self is the reader's virtual base at 0x40. */
+GAME_FN(0x491220, THISCALL, uint32_t, AcmReader_Read, (uint8_t *self, uint8_t *dest, uint32_t size)) {
+    volatile AcmReader *reader = (volatile AcmReader *)(self - 0x40);
+    uint32_t to = (uint32_t)dest;
+    volatile uint32_t sizes[2];    /* what acmStreamSize asks for, and what the source gave */
+
+    if (to == 0)
         return 0;
 
-    avail = s491220_rd32(thisp - 0x1c);
-    take = avail;
-    if (take >= remaining)
-        take = remaining;
-
+    uint32_t take = reader->output_left;
+    if (take >= size)
+        take = size;
     if (take != 0) {
-        uint32_t src = s491220_rd32(thisp - 0x20) + s491220_rd32(thisp - 0x18);
-        s491220_copy(destp, src, take);
-
-        uint32_t old_avail = s491220_rd32(thisp - 0x1c);
-        uint32_t old_off = s491220_rd32(thisp - 0x18);
-        destp += take;
-        remaining -= take;
-        uint32_t new_avail = old_avail - take;
-        uint32_t new_off = old_off + take;
-        s491220_wr32(thisp - 0x1c, new_avail);
-        s491220_wr32(thisp - 0x18, new_off);
-        if (new_avail == 0)
-            s491220_wr32(thisp - 0x18, 0);
+        uint32_t out = to;
+        to += take;
+        size -= take;
+        take_output(reader, out, take);
     }
-
-    if (remaining == 0)
+    if (size == 0)
         return take;
 
-    {
-        uint32_t branch_field = s491220_rd32(thisp - 0x14);
-        uint32_t local_addr = (uint32_t)(uintptr_t)&local[0];
+    uint32_t block = reader->input_size;
+    if (block > size) {
+        uint32_t stream = reader->acm_stream;
+        if (CALL_STD(0x5cff00, stream, block, &sizes[0], 1) != 0)    /* acmStreamSize */
+            return 0;
 
-        if (branch_field > remaining) {
-            uint32_t handle = s491220_rd32(thisp - 0x24);
-            if (CALL_STD(0x5cff00, handle, branch_field, local_addr, 1) != 0)
-                return 0;
+        uint32_t output = WORD_OF(reader->output);
+        uint32_t wanted = reader->input_size;
+        uint32_t got;
+        if (output == 0)
+            got = WIN32(GlobalAlloc, 0, wanted);
+        else if (WIN32(GlobalSize, WORD_OF(reader->input)) < wanted)    /* asks about the other buffer */
+            got = WIN32(GlobalReAlloc, output, wanted, 2);
+        else
+            got = output;
+        if (got == 0)
+            WIN32(GetLastError);
 
-            {
-                uint32_t buf1 = s491220_rd32(thisp - 0x20);
-                uint32_t desired1 = s491220_rd32(thisp - 0x14);
-                uint32_t res1;
+        uint32_t input_size = sizes[0];
+        WORD_OF(reader->output) = got;
+        uint32_t input = global_fit(WORD_OF(reader->input), input_size);
+        WORD_OF(reader->input) = input;
 
-                if (buf1 == 0) {
-                    res1 = WIN32(GlobalAlloc, 0, desired1);
-                } else {
-                    uint32_t gs = WIN32(GlobalSize, s491220_rd32(thisp - 0x10));
-                    if (gs < desired1)
-                        res1 = WIN32(GlobalReAlloc, buf1, desired1, 2);
-                    else
-                        res1 = buf1;
-                }
-                if (res1 == 0)
-                    (void)WIN32(GetLastError);
-
-                uint32_t desired2 = local[0];
-                s491220_wr32(thisp - 0x20, res1);
-
-                uint32_t buf2 = s491220_rd32(thisp - 0x10);
-                uint32_t res2;
-                if (buf2 == 0) {
-                    res2 = WIN32(GlobalAlloc, 0, desired2);
-                } else {
-                    uint32_t gs = WIN32(GlobalSize, buf2);
-                    if (gs < desired2)
-                        res2 = WIN32(GlobalReAlloc, buf2, desired2, 2);
-                    else
-                        res2 = buf2;
-                }
-                if (res2 == 0)
-                    (void)WIN32(GetLastError);
-                s491220_wr32(thisp - 0x10, res2);
-
-                uint32_t stream = s491220_rd32(thisp - 0xc);
-                uint32_t vt = s491220_rd32(stream);
-                uint32_t vret = CALL_THIS(s491220_rd32(vt + 0xc), (void *)(uintptr_t)stream, res2, desired2);
-
-                if (vret != local[0]) {
-                    if (s491220_rd8(thisp - 0x8) != 0) {
-                        uint32_t stream2 = s491220_rd32(thisp - 0xc);
-                        uint32_t vt2 = s491220_rd32(stream2);
-                        (void)CALL_THIS(s491220_rd32(vt2 + 0x10), (void *)(uintptr_t)stream2);
-                    }
-                }
-
-                {
-                    uint32_t arg4 = s491220_rd32(thisp - 0x14);
-                    uint32_t arg3 = s491220_rd32(thisp - 0x20);
-                    uint32_t arg1 = s491220_rd32(thisp - 0x10);
-                    uint32_t out = CALL(AcmReader_Convert, (void *)(uintptr_t)(thisp - 0x40),
-                                            arg1, vret, arg3, arg4);
-                    s491220_wr32(thisp - 0x1c, out);
-                    s491220_wr32(thisp - 0x18, 0);
-
-                    uint32_t take2 = out;
-                    if (take2 >= remaining)
-                        take2 = remaining;
-                    if (take2 == 0)
-                        return 0;
-
-                    uint32_t src2 = s491220_rd32(thisp - 0x20) + s491220_rd32(thisp - 0x18);
-                    s491220_copy(destp, src2, take2);
-
-                    uint32_t old_avail = s491220_rd32(thisp - 0x1c);
-                    uint32_t old_off = s491220_rd32(thisp - 0x18);
-                    uint32_t new_avail = old_avail - take2;
-                    uint32_t new_off = old_off + take2;
-                    s491220_wr32(thisp - 0x1c, new_avail);
-                    s491220_wr32(thisp - 0x18, new_off);
-                    if (new_avail == 0)
-                        s491220_wr32(thisp - 0x18, 0);
-                    return take2;
-                }
-            }
-        } else {
-            uint32_t handle = s491220_rd32(thisp - 0x24);
-            if (CALL_STD(0x5cff00, handle, remaining, local_addr, 1) != 0)
-                return 0;
-
-            {
-                uint32_t buf2 = s491220_rd32(thisp - 0x10);
-                uint32_t desired = local[0];
-                uint32_t res2;
-
-                if (buf2 == 0) {
-                    res2 = WIN32(GlobalAlloc, 0, desired);
-                } else {
-                    uint32_t gs = WIN32(GlobalSize, buf2);
-                    if (gs < desired)
-                        res2 = WIN32(GlobalReAlloc, buf2, desired, 2);
-                    else
-                        res2 = buf2;
-                }
-                if (res2 == 0)
-                    (void)WIN32(GetLastError);
-                s491220_wr32(thisp - 0x10, res2);
-
-                uint32_t stream = s491220_rd32(thisp - 0xc);
-                uint32_t vt = s491220_rd32(stream);
-                uint32_t vret = CALL_THIS(s491220_rd32(vt + 0xc), (void *)(uintptr_t)stream, res2, local[0]);
-
-                {
-                    uint32_t rem2 = remaining;
-                    uint32_t dest2 = destp;
-                    uint32_t buf2b = s491220_rd32(thisp - 0x10);
-                    local[1] = vret;
-
-                    uint32_t res = CALL(AcmReader_Convert, (void *)(uintptr_t)(thisp - 0x40),
-                                             buf2b, vret, dest2, rem2);
-
-                    if (local[1] != local[0] && s491220_rd8(thisp - 0x8) != 0) {
-                        uint32_t stream2 = s491220_rd32(thisp - 0xc);
-                        uint32_t vt2 = s491220_rd32(stream2);
-                        (void)CALL_THIS(s491220_rd32(vt2 + 0x10), (void *)(uintptr_t)stream2);
-
-                        uint32_t obj = s491220_rd32(thisp - 0x40);
-                        uint32_t ecx2 = s491220_rd32(obj + 4);
-                        uint32_t this2 = ecx2 + (thisp - 0x40);
-                        uint32_t vt3 = s491220_rd32(this2);
-                        uint32_t sec = CALL_THIS(s491220_rd32(vt3 + 0xc),
-                                                 (void *)(uintptr_t)this2,
-                                                 dest2 + res, rem2 - res);
-                        return res + sec;
-                    }
-                    return res;
-                }
-            }
+        uint32_t source = reader->source;
+        uint32_t read = CALL_THIS(method(source, 0xc), source, input, input_size);
+        if (read != sizes[0] && is_looping(reader)) {
+            source = reader->source;
+            CALL_THIS(method(source, 0x10), source);
         }
+
+        uint32_t room = reader->input_size;
+        uint32_t out = WORD_OF(reader->output);
+        uint32_t in = WORD_OF(reader->input);
+        uint32_t converted = CALL(AcmReader_Convert, reader, in, read, out, room);
+        reader->output_left = converted;
+        reader->output_position = 0;
+
+        uint32_t rest = converted;
+        if (rest >= size)
+            rest = size;
+        if (rest == 0)
+            return 0;
+        take_output(reader, to, rest);
+        return rest;
+    } else {
+        uint32_t stream = reader->acm_stream;
+        if (CALL_STD(0x5cff00, stream, size, &sizes[0], 1) != 0)
+            return 0;
+
+        uint32_t input = global_fit(WORD_OF(reader->input), sizes[0]);
+        WORD_OF(reader->input) = input;
+
+        uint32_t source = reader->source;
+        uint32_t read = CALL_THIS(method(source, 0xc), source, input, sizes[0]);
+        uint32_t in = WORD_OF(reader->input);
+        sizes[1] = read;
+        uint32_t converted = CALL(AcmReader_Convert, reader, in, read, to, size);
+
+        if (sizes[1] != sizes[0] && is_looping(reader)) {
+            /* the source ran out: rewind it and fill the rest */
+            source = reader->source;
+            CALL_THIS(method(source, 0x10), source);
+            uint32_t vbtable = reader->vbtable;
+            uint32_t base = read_word(vbtable + 4) + (uint32_t)reader;
+            return converted + CALL_THIS(method(base, READER_READ), base, to + converted, size - converted);
+        }
+        return converted;
     }
 }

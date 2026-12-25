@@ -1,122 +1,133 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct VSRef VSRef;
-struct VSRef {
-    void **vtbl;    /* 0x00 */
-    uint32_t obj;   /* 0x04 */
-    VSRef *next;    /* 0x08 */
-    VSRef *prev;    /* 0x0c */
-};
-_Static_assert(offsetof(VSRef, obj) == 4 && offsetof(VSRef, next) == 8 && offsetof(VSRef, prev) == 0xc, "VSRef");
-
-/* make d take over s's object: let go of what d holds, then join d into s's ring */
-static void VSRef_InlineAssign_40c570(VSRef *d, VSRef *s) {
-    CALL_THIS(((uint32_t *)d->vtbl)[1], d);
-    if (s->next) {
-        d->next = s;
-        d->prev = s->prev;
-        s->prev->next = d;
-        s->prev = d;
-    }
-    d->obj = s->obj;
+/* the ref n places before another */
+static SharedRef *ref_before(SharedRef *ref, uint32_t n)
+{
+    return (SharedRef *)((uint32_t)ref - n * 16);
 }
 
-/* vector<SharedRef>::insert(pos, n, value) */
-GAME_FN(0x40c570, THISCALL, void, Vector_InsertEffectRefs, (uint32_t self, VSRef *pos, uint32_t n, VSRef *val)) {
-    VSRef *begin = FIELD(VSRef *, self, 4);
-    VSRef *end = FIELD(VSRef *, self, 8);
-    uint32_t capend = FIELD(uint32_t, self, 0xc);
+/* the ref n places after another */
+static SharedRef *ref_after(SharedRef *ref, uint32_t n)
+{
+    return (SharedRef *)((uint32_t)ref + n * 16);
+}
 
-    if ((uint32_t)((int32_t)(capend - (uint32_t)end) >> 4) >= n) {
-        if ((uint32_t)((int32_t)((uint32_t)end - (uint32_t)pos) >> 4) >= n) {
+/* lets go of what `to` holds and joins it into the ring of `from` */
+static void assign_ref(SharedRef *to, SharedRef *from)
+{
+    VCALL(to, 4);
+    if (from->next) {
+        to->next = from;
+        to->prev = from->prev;
+        from->prev->next = to;
+        from->prev = to;
+    }
+    to->obj = from->obj;
+}
+
+/* how many refs lie between two places in the vector */
+static uint32_t refs_between(SharedRef *from, SharedRef *to)
+{
+    return (uint32_t)((int32_t)((uint32_t)to - (uint32_t)from) >> 4);
+}
+
+/* std::vector<SharedRef>::insert(pos, n, value) */
+GAME_FN(0x40c570, THISCALL, void, Vector_InsertEffectRefs, (Vector *self, SharedRef *pos, uint32_t n, SharedRef *value)) {
+    SharedRef *first = (SharedRef *)self->first;
+    SharedRef *end = (SharedRef *)self->last;
+    SharedRef *room = (SharedRef *)self->end;
+
+    if (refs_between(end, room) >= n) {
+        if (refs_between(pos, end) >= n) {
             if (n == 0) return;
-            VSRef *dst = end;
-            VSRef *src;
-            for (src = (VSRef *)((uint32_t)end - n * 16); src != end; src++) {
+            SharedRef *dst = end;
+            SharedRef *src;
+            for (src = ref_before(end, n); src != end; src++) {
                 CALL(SharedRef_CopyEffect, dst, src);
                 dst++;
             }
-            VSRef *e = FIELD(VSRef *, self, 8);
-            VSRef *s = (VSRef *)((uint32_t)e - n * 16);
-            VSRef *d = e;
+            SharedRef *e = (SharedRef *)self->last;
+            SharedRef *s = ref_before(e, n);
+            SharedRef *d = e;
             while (pos != s) {
                 s--;
                 d--;
-                if (d != s) VSRef_InlineAssign_40c570(d, s);
+                if (d != s) assign_ref(d, s);
             }
-            VSRef *lim = (VSRef *)((uint32_t)pos + n * 16);
-            VSRef *p;
+            SharedRef *lim = ref_after(pos, n);
+            SharedRef *p;
             for (p = pos; p != lim; p++) {
-                if (p != val) VSRef_InlineAssign_40c570(p, val);
+                if (p != value) assign_ref(p, value);
             }
-            FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + n * 16;
+            self->last += n * sizeof(SharedRef);
             return;
         }
-        {
-            VSRef *dst = (VSRef *)((uint32_t)pos + n * 16);
-            VSRef *p;
-            for (p = pos; p != end; p++) {
-                CALL(SharedRef_CopyEffect, dst, p);
-                dst++;
-            }
-            VSRef *e = FIELD(VSRef *, self, 8);
-            uint32_t cnt = n - ((uint32_t)((int32_t)((uint32_t)e - (uint32_t)pos) >> 4));
-            while (cnt != 0) {
-                CALL(SharedRef_CopyEffect, e, val);
-                e++;
-                cnt--;
-            }
-            VSRef *e2 = FIELD(VSRef *, self, 8);
-            for (p = pos; p != e2; p++) {
-                CALL(SharedRef_Assign, p, val);
-            }
-            FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + n * 16;
-            return;
-        }
-    }
 
-    {
-        uint32_t grow = n;
-        uint32_t size = 0;
-        if (begin) {
-            uint32_t sz = (uint32_t)((int32_t)((uint32_t)end - (uint32_t)begin) >> 4);
-            if (n < sz) grow = sz;
-            size = (uint32_t)((int32_t)((uint32_t)end - (uint32_t)begin) >> 4);
-        }
-        int32_t total = (int32_t)(grow + size);
-        int32_t alloc = total < 0 ? 0 : total;
-        uint32_t nb = CALL(Mem_Alloc, (uint32_t)alloc << 4);
-        VSRef *dst = (VSRef *)nb;
-        VSRef *p;
-        for (p = FIELD(VSRef *, self, 4); p != pos; p++) {
+        /* the new refs reach past the old end */
+        SharedRef *dst = ref_after(pos, n);
+        SharedRef *p;
+        for (p = pos; p != end; p++) {
             CALL(SharedRef_CopyEffect, dst, p);
             dst++;
         }
-        VSRef *f = dst;
+        SharedRef *e = (SharedRef *)self->last;
+        uint32_t cnt = n - refs_between(pos, e);
+        while (cnt != 0) {
+            CALL(SharedRef_CopyEffect, e, value);
+            e++;
+            cnt--;
+        }
+        SharedRef *e2 = (SharedRef *)self->last;
+        for (p = pos; p != e2; p++) {
+            CALL(SharedRef_Assign, p, value);
+        }
+        self->last += n * sizeof(SharedRef);
+        return;
+    }
+
+    /* no room: build the new contents in a bigger block */
+    {
+        uint32_t grow = n;
+        uint32_t size = 0;
+        if (first) {
+            uint32_t held = refs_between(first, end);
+            if (n < held) grow = held;
+            size = refs_between(first, end);
+        }
+        int32_t total = (int32_t)(grow + size);
+        int32_t alloc = total < 0 ? 0 : total;
+        uint32_t block = CALL(Mem_Alloc, (uint32_t)alloc << 4);
+        SharedRef *dst = (SharedRef *)block;
+        SharedRef *p;
+        for (p = (SharedRef *)self->first; p != pos; p++) {
+            CALL(SharedRef_CopyEffect, dst, p);
+            dst++;
+        }
+        SharedRef *f = dst;
         uint32_t c;
         for (c = n; c != 0; c--) {
-            CALL(SharedRef_CopyEffect, f, val);
+            CALL(SharedRef_CopyEffect, f, value);
             f++;
         }
-        VSRef *d2 = (VSRef *)((uint32_t)dst + n * 16);
-        VSRef *e = FIELD(VSRef *, self, 8);
+        SharedRef *d2 = ref_after(dst, n);
+        SharedRef *e = (SharedRef *)self->last;
         for (p = pos; p != e; p++) {
             CALL(SharedRef_CopyEffect, d2, p);
             d2++;
         }
-        e = FIELD(VSRef *, self, 8);
-        for (p = FIELD(VSRef *, self, 4); p != e; p++) {
-            CALL_THIS(((uint32_t *)p->vtbl)[0], p, 0);
+        e = (SharedRef *)self->last;
+        for (p = (SharedRef *)self->first; p != e; p++) {
+            VCALL(p, 0, 0);
         }
         CALL(Mem_Free, FIELD(uint32_t, self, 4));
-        uint32_t ob = FIELD(uint32_t, self, 4);
-        FIELD(uint32_t, self, 0xc) = (uint32_t)total * 16 + nb;
-        if (ob == 0) {
-            FIELD(uint32_t, self, 4) = nb;
-            FIELD(uint32_t, self, 8) = n * 16 + nb;
+        uint32_t old_first = FIELD(uint32_t, self, 4);
+        self->end = (uint8_t *)((uint32_t)total * 16 + block);
+        if (old_first == 0) {
+            self->first = (uint8_t *)block;
+            self->last = (uint8_t *)(n * 16 + block);
         } else {
-            FIELD(uint32_t, self, 4) = nb;
-            FIELD(uint32_t, self, 8) = ((uint32_t)((int32_t)(FIELD(uint32_t, self, 8) - ob) >> 4) + n) * 16 + nb;
+            self->first = (uint8_t *)block;
+            self->last = (uint8_t *)(((uint32_t)((int32_t)((uint32_t)self->last - old_first) >> 4) + n) * 16 + block);
         }
     }
 }

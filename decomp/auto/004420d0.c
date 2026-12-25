@@ -1,101 +1,84 @@
+#include "../types/asset_list.h"
 #include "../types/dialogs.h"
+#include "../types/game_mouse.h"
 #include "../types/keys.h"
+#include "../pictures.h"
 
 /* highlights the type cell under the pointer and answers with it once the cell is clicked or KEY_CONFIRM is pressed */
 GAME_FN(0x4420d0, THISCALL, uint32_t, TypeDialog_HandleInput, (TypeDialog *self, void *input))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t result;
-    uint32_t *vtable;
     uint8_t *object;
-    int32_t type;
 
-    vtable = *(uint32_t **)input;
-    CALL_THIS(vtable[1], input,
-              (uint32_t)(uintptr_t)(frame + 0x14),
-              (uint32_t)(uintptr_t)(frame + 0x18));
+    VCALL(input, 4, frame + 0x14, frame + 0x18);
 
-    result = self->selected;
-    self->shown = result;
+    self->shown = self->selected;
     self->selected = -1;
 
-    vtable = *(uint32_t **)self;
-    result = CALL_THIS(vtable[6], self);
-    if ((result & 0xffu) == 0)
+    result = VCALL(self, POPUP_HIT_TEST);
+    if (!(uint8_t)result)
         return result;
 
     /* the shared object the type icons are held through, inside self->icons */
-    object = *(uint8_t **)((uint8_t *)self + 0x138);
-    *(volatile uint32_t *)(frame + 0x2c) = 1u;
-    vtable = *(uint32_t **)object;
-    CALL_THIS(vtable[0], object, (uint32_t)(uintptr_t)(frame + 0x2c));
+    object = FIELD(uint8_t *, self, 0x138);
+    FIELD(volatile uint32_t, frame, 0x2c) = 1;
+    VCALL(object, 0, frame + 0x2c);
 
     {
-        uint32_t index = *(volatile uint32_t *)(frame + 0x2c);
-        vtable = *(uint32_t **)((uint8_t *)self + 0xe8);
-        CALL_THIS(vtable[2], (uint8_t *)self + 0xe8, index, 0xffffffffu);
+        uint32_t index = FIELD(volatile uint32_t, frame, 0x2c);
+        VCALL((uint8_t *)self + 0xe8, ASSETLIST_USE, index, 0xffffffffu);
 
-        index = *(volatile uint32_t *)(frame + 0x2c);
-        *(volatile uint32_t *)(FIELD(uint8_t *, self, 0x110) + index * 4u) = 0;
+        index = FIELD(volatile uint32_t, frame, 0x2c);
+        FIELD(volatile uint32_t *, self, 0x110)[index] = 0;
 
-        index = *(volatile uint32_t *)(frame + 0x2c);
+        index = FIELD(volatile uint32_t, frame, 0x2c);
         object = ((OwnedPtr *)self->icons.list.images.first)[index].ptr;
-        vtable = *(uint32_t **)object;
-        CALL_THIS(vtable[14], object,
-                  (uint32_t)(uintptr_t)(frame + 0x10),
-                  (uint32_t)(uintptr_t)(frame + 0x1c));
+        PICTURE_SIZE((uint32_t)object, frame + 0x10, frame + 0x1c);
     }
 
-    {
-        int32_t cell_width = *(volatile int32_t *)(frame + 0x10);
-        uint32_t divisor = *(volatile uint32_t *)(FIELD(uint8_t *, self, 0xf0) + 0xc);
-        cell_width = cell_width / (int32_t)divisor;
-        *(volatile int32_t *)(frame + 0x10) = cell_width;
-    }
+    /* the strip is names[1].offset cells wide */
+    int32_t width = FIELD(volatile int32_t, frame, 0x10);
+    int32_t columns = FIELD(volatile int32_t, FIELD(uint8_t *, self, 0xf0), 0xc);
+    FIELD(volatile int32_t, frame, 0x10) = width / columns;
 
     result = 0;
-    for (type = 0; type < 20; type++) {
-        int32_t *cell_pos;
-        int32_t cell_x, cell_y, pointer_x, pointer_y, cell_width, cell_height;
-        uint32_t edge;
+    for (int32_t type = 0; type < 20; type++) {
+        volatile int32_t *cell = (volatile int32_t *)CALL(TypeDialog_GetCellPos, self, frame + 0x20, type);
+        int32_t x = cell[0];
+        int32_t y = cell[1];
 
-        cell_pos = (int32_t *)(uintptr_t)CALL(TypeDialog_GetCellPos, self,
-                (uint32_t)(uintptr_t)(frame + 0x20), (uint32_t)type);
-        cell_x = *(volatile int32_t *)cell_pos;
-        cell_y = *((volatile int32_t *)cell_pos + 1);
-
-        pointer_x = *(volatile int32_t *)(frame + 0x14);
-        if (pointer_x < cell_x) { result = (uint32_t)cell_x; continue; }
-
-        cell_width = *(volatile int32_t *)(frame + 0x10);
-        edge = (uint32_t)cell_x + (uint32_t)cell_width * 2u;
-        if (pointer_x >= (int32_t)edge) { result = edge; continue; }
-
-        pointer_y = *(volatile int32_t *)(frame + 0x18);
-        if (pointer_y < cell_y) { result = (uint32_t)pointer_y; continue; }
-
-        cell_height = *(volatile int32_t *)(frame + 0x1c);
-        edge = (uint32_t)cell_y + (uint32_t)cell_height * 2u;
-        if (pointer_y >= (int32_t)edge) { result = (uint32_t)pointer_y; continue; }
+        int32_t pointer_x = FIELD(volatile int32_t, frame, 0x14);
+        if (pointer_x < x) {
+            result = x;
+            continue;
+        }
+        uint32_t right = x + FIELD(volatile int32_t, frame, 0x10) * 2;
+        if (pointer_x >= (int32_t)right) {
+            result = right;
+            continue;
+        }
+        int32_t pointer_y = FIELD(volatile int32_t, frame, 0x18);
+        if (pointer_y < y) {
+            result = pointer_y;
+            continue;
+        }
+        if (pointer_y >= y + FIELD(volatile int32_t, frame, 0x1c) * 2) {
+            result = pointer_y;
+            continue;
+        }
 
         self->selected = type;
 
-        vtable = *(uint32_t **)input;
-        {
-            uint32_t clicked = CALL_THIS(vtable[11], input);
-            if ((clicked & 0xffu) == 0) {
-                uint32_t pressed = CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM);
-                if ((pressed & 0xffu) == 0) {
-                    result = pressed;
-                    continue;
-                }
-            }
+        if (!(uint8_t)VCALL(input, MOUSE_IS_PRESSED2)) {
+            result = CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM);
+            if (!(uint8_t)result)
+                continue;
         }
 
         self->dialog.popup.done = 1;
         self->dialog.popup.answer = type;
-        vtable = *(uint32_t **)input;
-        CALL_THIS(vtable[6], input);
+        VCALL(input, 0x18);
         return CALL(Sound_PlayMenu, 1);
     }
     return result;

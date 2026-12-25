@@ -1,106 +1,89 @@
-#include "../decomp.h"
+#include "../types/font.h"
+#include "../types/list_screen.h"
+#include "../types/text_layout.h"
 
-/* Measures the typed file name with the list's text style, one pixel less for every word in it */
-GAME_FN(0x470e40, THISCALL, int32_t, ListScreen_MeasureName, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    (void)a1; (void)a2; (void)a3; (void)a4;
+/* the locals, with the name that was passed by value above them */
+typedef struct MeasureFrame {
+    uint8_t unknown_00[8];          /* 0x00 */
+    volatile uint32_t width;        /* 0x08 */
+    uint32_t height;                /* 0x0c */
+    Font font;                      /* 0x10 */
+    uint8_t unknown_5c[0x10];       /* 0x5c */
+    uint32_t name_alloc;            /* 0x6c */
+    volatile uint32_t name_text;    /* 0x70 */
+    volatile uint32_t name_length;  /* 0x74 */
+} MeasureFrame;
+_Static_assert(offsetof(MeasureFrame, name_text) == 0x70, "MeasureFrame.name_text");
 
-    uint32_t style = *(uint32_t *)(self + 0xdd8u);
-    uint32_t adjusted = CALL(Language_AdjustId, 0u);
-    *(uint32_t *)(style + 0x1cu) = adjusted;
-
-    CALL(TextStyle_SetSize, *(uint32_t *)(self + 0xdd8u), 0xeu);
-
-    style = *(uint32_t *)(self + 0xdd8u);
-    *(uint32_t *)(style + 0x4u) = 0xe4u;
-    CALL(Font_Construct, (uint32_t)(frame + 0x10));
-
-    uint32_t text = *(volatile uint32_t *)(frame + 0x70);
-    if (text == 0) {
-        text = ADDR(String_Empty);
+/* name[i] the way std::string does it: the text is made unshared before it is looked at */
+static uint8_t *CharAt(MeasureFrame *frame, uint32_t *text, uint32_t *length, uint32_t i)
+{
+    uint32_t count = *length, chars = *text;
+    if (count < i)
+        return (uint8_t *)ADDR(String_Empty);
+    if (!chars)
+        return (uint8_t *)ADDR(String_Empty);
+    uint8_t users = *(uint8_t *)(chars - 1);
+    if (users != 0 && users != 0xff) {
+        CALL(String_Reserve, &frame->name_alloc, count, 0);
+        *length = frame->name_length;
+        *text = chars = frame->name_text;
     }
+    if (chars) {
+        *(volatile uint8_t *)(chars - 1) = 0xff;
+        *length = frame->name_length;
+        *text = chars = frame->name_text;
+    }
+    return (uint8_t *)(chars + i);
+}
 
-    style = *(uint32_t *)(self + 0xdd8u);
-    uint32_t vtable = *(uint32_t *)(self + 0xf84u);
-    uint32_t get_text = *(uint32_t *)(vtable + 0x24u);
-    CALL_THIS(get_text, self + 0xf84u, (uint32_t)(frame + 0x10), style, text);
+/* measures the typed file name with the list's text style, one pixel less for every word in it */
+GAME_FN(0x470e40, THISCALL, int32_t, ListScreen_MeasureName,
+        (ListScreen *self, uint32_t name_alloc, uint32_t name_text, uint32_t name_length, uint32_t name_room)) {
+    MeasureFrame *frame = (MeasureFrame *)guest_frame();
+    (void)name_alloc; (void)name_text; (void)name_length; (void)name_room;
 
-    CALL(Font_Measure, (uint32_t)(frame + 0x10), (uint32_t)(frame + 0x08), (uint32_t)(frame + 0x0c));
+    TextStyle *style = (TextStyle *)self->style.obj;
+    style->font = CALL(Language_AdjustId, 0);
+    CALL(TextStyle_SetSize, self->style.obj, 14);
+    ((TextStyle *)self->style.obj)->width = 228;
 
-    uint32_t length = *(volatile uint32_t *)(frame + 0x74);
+    CALL(Font_Construct, &frame->font);
+    uint32_t name = frame->name_text;
+    if (!name)
+        name = ADDR(String_Empty);
+    style = (TextStyle *)self->style.obj;
+    VCALL(&self->list_text, 0x24, &frame->font, style, name);
+    CALL(Font_Measure, &frame->font, &frame->width, &frame->height);
+
+    uint32_t length = frame->name_length;
     uint32_t words = 0;
     uint8_t after_space = 0;
-    uint32_t i = 0;
-
     if ((int32_t)length > 0) {
-        uint32_t chars = *(volatile uint32_t *)(frame + 0x70);
+        uint32_t text = frame->name_text;
+        uint32_t i = 0;
         do {
-            uint32_t at;
-
-            /* text[i], the way std::string does it: make the text unshared before looking at it */
-            if (after_space != 0) {
-                if ((uint32_t)length < i || chars == 0) {
-                    at = ADDR(String_Empty);
-                } else {
-                    uint8_t users = *(uint8_t *)(chars - 1u);
-                    if (users != 0 && users != 0xffu) {
-                        CALL(String_Reserve, (uint32_t)(frame + 0x6c), length, 0u);
-                        length = *(volatile uint32_t *)(frame + 0x74);
-                        chars = *(volatile uint32_t *)(frame + 0x70);
-                    }
-                    if (chars != 0) {
-                        *(volatile uint8_t *)(chars - 1u) = 0xffu;
-                        length = *(volatile uint32_t *)(frame + 0x74);
-                        chars = *(volatile uint32_t *)(frame + 0x70);
-                    }
-                    at = chars + i;
-                }
-                uint32_t ch = *(uint8_t *)at;
-                if (ch != 0x20u) {
+            if (after_space) {
+                if (*CharAt(frame, &text, &length, i) != ' ') {
                     words++;
                     after_space = 0;
                 }
-            } else {
-                if ((uint32_t)length < i || chars == 0) {
-                    at = ADDR(String_Empty);
-                } else {
-                    uint8_t users = *(uint8_t *)(chars - 1u);
-                    if (users != 0 && users != 0xffu) {
-                        CALL(String_Reserve, (uint32_t)(frame + 0x6c), length, 0u);
-                        length = *(volatile uint32_t *)(frame + 0x74);
-                        chars = *(volatile uint32_t *)(frame + 0x70);
-                    }
-                    if (chars != 0) {
-                        *(volatile uint8_t *)(chars - 1u) = 0xffu;
-                        length = *(volatile uint32_t *)(frame + 0x74);
-                        chars = *(volatile uint32_t *)(frame + 0x70);
-                    }
-                    at = chars + i;
-                }
-                uint32_t ch = *(uint8_t *)at;
-                if (ch == 0x20u) {
-                    after_space = 1;
-                }
+            } else if (*CharAt(frame, &text, &length, i) == ' ') {
+                after_space = 1;
             }
-
             i++;
         } while ((int32_t)i < (int32_t)length);
     }
 
-    uint32_t result = *(volatile uint32_t *)(frame + 0x08) - words - 1u;
-
-    CALL(Font_Destruct, (uint32_t)(frame + 0x10));
-
-    text = *(volatile uint32_t *)(frame + 0x70);
-    if (text != 0) {
-        uint8_t users = *(volatile uint8_t *)(text - 1u);
-        if (users == 0 || users == 0xffu) {
-            text = text - 1u;
-            CALL(Mem_Free, text);
-        } else {
-            *(volatile uint8_t *)(text - 1u) = (uint8_t)(users - 1u);
-        }
+    int32_t width = frame->width - words - 1;
+    CALL(Font_Destruct, &frame->font);
+    name = frame->name_text;
+    if (name) {
+        uint8_t users = *(volatile uint8_t *)(name - 1);
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, name - 1);
+        else
+            *(volatile uint8_t *)(name - 1) = users - 1;
     }
-
-    return (int32_t)result;
+    return width;
 }

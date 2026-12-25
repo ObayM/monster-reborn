@@ -1,37 +1,34 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
+#include "../pictures.h"
 
 /* Releases the label's text and picture list, then tears down the base objects. */
 GAME_FN(0x456240, THISCALL, uint32_t, LayerLabel_Destruct, (uint8_t *self)) {
-    uint32_t p = FIELD(uint32_t, self, 0x98);
-    if (p != 0) {
-        uint8_t *hdr = (uint8_t *)(p - 1);
-        uint8_t c = *hdr;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, hdr);
-        } else {
-            *hdr = (uint8_t)(c - 1);
-        }
+    Layout *layout = (Layout *)(self + 0x18);
+    if (layout->name.text) {
+        uint8_t *users = (uint8_t *)layout->name.text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff)
+            CALL(Mem_Free, users);
+        else
+            *users = count - 1;
     }
-    FIELD(uint32_t, self, 0x98) = 0;
-    FIELD(uint32_t, self, 0x9c) = 0;
-    FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0x18) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x18, 0x7fffffff);
+    String_Reset(&layout->name);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &layout->list, 0x7fffffff);
 
-    uint8_t *begin = (uint8_t *)FIELD(uint32_t, self, 0x78);
-    uint8_t *end = (uint8_t *)FIELD(uint32_t, self, 0x7c);
-    for (uint8_t *q = begin; q != end; q += 8) {
-        CALL(OwnedPtr_Delete, q, 0);
-    }
-    FIELD(uint32_t, self, 0x7c) = (uint32_t)begin;
-    for (uint8_t *q = (uint8_t *)FIELD(uint32_t, self, 0x78); q != begin; q += 8) {
-        CALL(OwnedPtr_Delete, q, 0);
-    }
+    Vector *images = &layout->list.images;
+    OwnedPtr *first = (OwnedPtr *)images->first;
+    OwnedPtr *last = (OwnedPtr *)images->last;
+    for (OwnedPtr *picture = first; picture != last; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    images->last = (uint8_t *)first;
+    for (OwnedPtr *picture = (OwnedPtr *)images->first; picture != first; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
 
-    CALL(Mem_Free, FIELD(uint32_t, self, 0x78));
-    FIELD(uint32_t, self, 0x78) = 0;
-    FIELD(uint32_t, self, 0x7c) = 0;
-    FIELD(uint32_t, self, 0x80) = 0;
-    CALL(AssetList_Destruct, self + 0x18);
+    CALL(Mem_Free, FIELD(uint32_t, images, 4));
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
+    CALL(AssetList_Destruct, &layout->list);
     return CALL(ScreenObject_Destruct, self);
 }

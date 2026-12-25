@@ -1,12 +1,8 @@
 #include "../types/duel.h"
+#include "../types/game_mouse.h"
 #include "../types/keys.h"
+#include "../types/match.h"
 #include "../pictures.h"
-
-#define CELL_W GAME_VAR(int, ADDR(CardArt_FullWidth))
-#define CELL_H GAME_VAR(int, ADDR(CardArt_FullHeight))
-#define WORDS GAME_VAR(uint8_t *, ADDR(CardArt_FullList))
-#define PAD (uint32_t)Keys_Object
-#define INPUT (uint32_t)Mouse_Object
 
 static uint32_t prize_picture(uint8_t *list, int frame)
 {
@@ -19,7 +15,7 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
 {
 #define PUT(pic, x, y) CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, 0, 0, 0)
 #define PLAIN(pic, x, y) CALL_THIS(VIRTUAL(dst, 0xc), dst, pic, x, y, 0, 0, 0)
-    int limit = (FIELD(int, self, 0x1c) + 4) * 0x100;
+    int limit = (((Prize *)self)->count + 4) * 0x100;
     if (FIELD(int, self, 0x14)) {
         FIELD(int, self, 0x14) -= 8;
         if (!FIELD(int, self, 0x14)) {
@@ -40,9 +36,9 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
     uint8_t *list = self + 0x4d8, *title = self + 0x3d8;
     int w, h;
     PICTURE_SIZE((uint32_t)title, &w, &h);
-    int x = 0x190 - w / 2, two = FIELD(int, self, 0x1c) != 1;
+    int x = 0x190 - w / 2, two = ((Prize *)self)->count != 1;
     int y = FIELD(int, FIELD(uint32_t, self, 0x4e0), two * 24 + 4) - h / 2;
-#define KIND_FRAME(n) ((FIELD(int, self, 0x1c) != 1) * 3 + (n))
+#define KIND_FRAME(n) ((((Prize *)self)->count != 1) * 3 + (n))
     if (t <= 0x80) {
         uint32_t pic = prize_picture(list, two * 3);
         CALL(Wipe_RippleWide, dst, pic, x, y, t * 2, 3, 0xff, 0);
@@ -74,31 +70,31 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
     }
 
     int column[3] = { 160, 400, 640 };
-    for (int k = 0; k < FIELD(int, self, 0x1c); k++) {
-        int cx = FIELD(int, self, 0x1c) == 1 ? 400 : column[k];
+    for (int k = 0; k < ((Prize *)self)->count; k++) {
+        int cx = ((Prize *)self)->count == 1 ? 400 : column[k];
         int now = FIELD(int, self, 0x10), cy = FIELD(int, FIELD(uint32_t, self, 0x4e0), 0x4c);
         int id = FIELD(int, self, 0x20 + k * 4), t1 = now - k * 0x100, t2 = now - k * 0x40;
         if (t2 <= 0x80) continue;
         if (t2 < 0x100) {
-            int gw = CELL_W, gh = CELL_H, alpha = (t2 - 0x80) * 2;
-            uint32_t pic = prize_picture(WORDS, 0);
+            int gw = CardArt_FullWidth, gh = CardArt_FullHeight, alpha = (t2 - 0x80) * 2;
+            uint32_t pic = prize_picture((uint8_t *)CardArt_FullList, 0);
             CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, cx - gw / 2, cy - gh / 2, alpha, 0, 0, 0);
         } else if (t1 <= 0x180) {
-            int gw = CELL_W, gh = CELL_H;
-            uint32_t pic = prize_picture(WORDS, 0);
+            int gw = CardArt_FullWidth, gh = CardArt_FullHeight;
+            uint32_t pic = prize_picture((uint8_t *)CardArt_FullList, 0);
             PLAIN(pic, cx - gw / 2, cy - gh / 2);
         } else if (t1 <= 0x200) {
             /* the card turns over: the back, then its own face */
             int turn = t1 * 2 - 0x300;
-            int gw = CELL_W, shown = (EASE(turn) * gw) >> 16;
-            int size[2] = { __builtin_abs(shown), CELL_H };
-            uint32_t pic = prize_picture(WORDS, turn < 0x80 ? 0 : id);
+            int gw = CardArt_FullWidth, shown = (EASE(turn) * gw) >> 16;
+            int size[2] = { __builtin_abs(shown), CardArt_FullHeight };
+            uint32_t pic = prize_picture((uint8_t *)CardArt_FullList, turn < 0x80 ? 0 : id);
             DRAW_PART(dst, pic, cx - size[0] / 2, cy - size[1] / 2, 0, size);
         } else if (t1 <= 0x300) {
             /* its name comes out from under it */
             int u = t1 - 0x200;
-            int gw = CELL_W, gh = CELL_H, hx, hy;
-            uint32_t pic = prize_picture(WORDS, id);
+            int gw = CardArt_FullWidth, gh = CardArt_FullHeight, hx, hy;
+            uint32_t pic = prize_picture((uint8_t *)CardArt_FullList, id);
             hy = gh / 2;
             hx = gw / 2;
             int left = cx - hx, top = cy - hy;
@@ -110,13 +106,13 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
             pic = prize_picture(list, 8);
             CALL_THIS(VIRTUAL(dst, 0xa0), dst, pic, (gw + sw) * u / 256 - hx - sw + cx, top, 0, 0, clip);
         } else if (FIELD(int, self, 0x14)) {
-            int gw = CELL_W, gh = CELL_H;
+            int gw = CardArt_FullWidth, gh = CardArt_FullHeight;
             int drop = ((0x10000 - EASE(FIELD(int, self, 0x14) * 2 - 0x80)) * 600) >> 16;
-            uint32_t pic = prize_picture(WORDS, id);
+            uint32_t pic = prize_picture((uint8_t *)CardArt_FullList, id);
             PLAIN(pic, cx - gw / 2, drop - gh / 2 + cy - 90);
         } else {
-            int gw = CELL_W, gh = CELL_H;
-            uint32_t pic = prize_picture(WORDS, id);
+            int gw = CardArt_FullWidth, gh = CardArt_FullHeight;
+            uint32_t pic = prize_picture((uint8_t *)CardArt_FullList, id);
             int rise = -(gh / 2) - slide * 90 / 256, top = cy + rise;
             PLAIN(pic, cx - gw / 2, top);
             if ((uint16_t)CALL(Language_Get) != 1)
@@ -124,10 +120,10 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
         }
     }
 
-    for (int k = 0; k < FIELD(int, self, 0x1c); k++) {
+    for (int k = 0; k < ((Prize *)self)->count; k++) {
         if (!FIELD(uint32_t, self, 0x2c + k * 4)) continue;
         int t1 = FIELD(int, self, 0x10) - k * 0x100;
-        int cx = FIELD(int, self, 0x1c) == 1 ? 400 : column[k];
+        int cx = ((Prize *)self)->count == 1 ? 400 : column[k];
         int cy = FIELD(int, FIELD(uint32_t, self, 0x4e0), 0x4c);
         if (t1 > 0x300 && t1 <= 0x500) {
             /* the "new" mark: comes in from the left, flashes, then shrinks to where it stays */
@@ -159,7 +155,7 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
         }
         if (t1 >= 0x280 && t1 < 0x300 && !((t1 - 0x280) % 16)) {
             /* a spark somewhere on the card */
-            int gw = CELL_W, gh = CELL_H;
+            int gw = CardArt_FullWidth, gh = CardArt_FullHeight;
             uint32_t sx = gw ? (uint32_t)CALL(Random_Next, ADDR(Rand_Twister)) % (uint32_t)gw : 0;
             int at_x = sx - gw / 2 + cx;
             uint32_t sy = gh ? (uint32_t)CALL(Random_Next, ADDR(Rand_Twister)) % (uint32_t)gh : 0;
@@ -175,7 +171,7 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
     }
 
     if (FIELD(int, self, 0x10) == limit
-        && ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x2c), INPUT) || (uint8_t)CALL(Keys_IsPressed, PAD, KEY_CONFIRM))) {
+        && ((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED2) || (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM))) {
         if (self[0x3c]) {
             CALL(Sound_Play, 0x10000001, 0);
             FIELD(int, self, 0x10) += 8;
@@ -191,8 +187,8 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
     else if (after == limit + 0x40) CALL(Prize_PointAtButton, self, 0);
 
     int mx, my;
-    CALL_THIS(VIRTUAL(INPUT, 4), INPUT, &mx, &my);
-    uint8_t held = CALL_THIS(VIRTUAL(INPUT, 0xc), INPUT);
+    VCALL(Mouse_Object, 4, &mx, &my);
+    uint8_t held = VCALL(Mouse_Object, 0xc);
     int place = FIELD(int, FIELD(uint32_t, self, 0x4e0), 0x64);
     int left = place / 1000, top = 600 - (600 - place % 1000) * slide / 256;
     uint32_t pic = prize_picture(list, 0xc);
@@ -208,13 +204,13 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
         if (mx >= bx && mx < bw + left + at / 1000 && my >= by && my < bh + top + at % 1000) {
             pic = prize_picture(list, held + 0xd + k * 2);
             PUT(pic, bx, by);
-            if ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x38), INPUT) || (uint8_t)CALL(Keys_IsPressed, PAD, KEY_CONFIRM))
+            if ((uint8_t)VCALL(Mouse_Object, MOUSE_IS_RELEASED2) || (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM))
                 choice = k;
         }
     }
-    if ((uint8_t)CALL(Keys_IsPressed, PAD, KEY_LEFT)) CALL(Prize_PointAtButton, self, 0);
-    else if ((uint8_t)CALL(Keys_IsPressed, PAD, KEY_RIGHT)) CALL(Prize_PointAtButton, self, 1);
-    if ((uint8_t)CALL(Keys_IsPressed, PAD, KEY_CANCEL)) choice = 1;
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_LEFT)) CALL(Prize_PointAtButton, self, 0);
+    else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT)) CALL(Prize_PointAtButton, self, 1);
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CANCEL)) choice = 1;
     if (choice == 0) {
         FIELD(int, self, 0x14) = 0x40;
         CALL(Audio_FadeOutMusic, 8);

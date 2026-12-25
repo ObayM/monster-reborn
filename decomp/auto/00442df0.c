@@ -1,133 +1,86 @@
+#include "../types/asset_list.h"
 #include "../types/dialogs.h"
+#include "../pictures.h"
+
+/* the stack frame slots the function uses */
+typedef struct {
+    uint32_t unused_00[4];
+    int32_t width;              /* 0x10  of the strip, then of one icon */
+    uint32_t index;             /* 0x14 */
+    uint32_t alpha;             /* 0x18 */
+    int32_t height;             /* 0x1c */
+    uint32_t x;                 /* 0x20 */
+    uint32_t y;                 /* 0x24 */
+    uint32_t size[2];           /* 0x28 */
+    uint32_t pos[2];            /* 0x30 */
+    uint32_t part[4];           /* 0x38 */
+    uint32_t unused_48;
+    uint32_t target;            /* 0x4c  where the original's argument lies */
+} Scratch;
+
+static void use_icon(AttributeDialog *self, Layout *icons, Scratch *scratch) {
+    void *numbers = self->icons.list.ref.obj;
+    scratch->index = 0;
+    VCALL(numbers, 0, &scratch->index);
+    VCALL(icons, ASSETLIST_USE, scratch->index, 0xffffffffu);
+    FIELD(uint32_t *, self, 0x110)[scratch->index] = 0;
+}
 
 /* Draws the six attribute icons, dimmed when unavailable, then the name of the current one. */
-GAME_FN(0x442df0, THISCALL, uint32_t, AttributeDialog_Draw, (AttributeDialog *self, uint8_t *arg))
-{
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *icon_owner;
-    uint8_t *vtbl;
-    uint8_t *embedded;
-    uint8_t *icon_slots;
-    uint8_t *icon_images;
-    uint8_t *image;
-    uint8_t *names;
-    uint8_t *renderer;
-    uint8_t *renderer_vtbl;
-    uint8_t *name_style_vtbl;
-    uint8_t *slot_pos;
-    uint32_t index;
-    uint32_t i;
-    uint32_t step;
-    uint32_t mask;
-    uint32_t x;
-    uint32_t y;
-    uint32_t text_obj;
-    int32_t width;
-    int32_t columns;
-    int32_t current;
+GAME_FN(0x442df0, THISCALL, uint32_t, AttributeDialog_Draw, (AttributeDialog *self, uint32_t target)) {
+    Scratch *scratch = (Scratch *)guest_frame();
 
-    CALL(Dialog_Draw, self, arg);
+    CALL(Dialog_Draw, self, target);
     if (self->dialog.popup.fade != 0)
-        return (uint32_t)self->dialog.popup.fade;
+        return self->dialog.popup.fade;
 
-    icon_owner = (uint8_t *)self->icons.list.ref.obj;
-    embedded = (uint8_t *)&self->icons;
-    FIELD(uint32_t, frame, 0x14) = 0;
-    vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, icon_owner, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 0), icon_owner, frame + 0x14);
+    Layout *icons = &self->icons;
+    use_icon(self, icons, scratch);
+    uint32_t image = (uint32_t)((OwnedPtr *)self->icons.list.images.first)[scratch->index].ptr;
+    PICTURE_SIZE(image, &scratch->width, &scratch->height);
+    scratch->width = scratch->width / FIELD(int32_t, self->icons.list.names, 4);
 
-    index = FIELD(uint32_t, frame, 0x14);
-    vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, embedded, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 8), embedded, index, 0xffffffffu);
+    for (uint32_t i = 0; i < 6; i++) {
+        uint32_t *pos = (uint32_t *)CALL(AttributeDialog_GetSlotPos, self, scratch->pos, i);
+        uint32_t x = pos[0];
+        uint32_t y = pos[1];
+        scratch->x = x;
+        scratch->y = y;
+        uint32_t width = scratch->width;
+        scratch->part[0] = i * width;
+        scratch->part[3] = scratch->height;
+        scratch->size[0] = width + width;
+        uint32_t height = scratch->height;
+        scratch->size[1] = height + height;
+        scratch->part[1] = 0;
+        scratch->part[2] = (i + 1) * width;
+        scratch->alpha = 0x100;
 
-    icon_slots = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x110);
-    index = FIELD(uint32_t, frame, 0x14);
-    FIELD(uint32_t, icon_slots, index * 4u) = 0;
-
-    icon_images = self->icons.list.images.first;
-    index = FIELD(uint32_t, frame, 0x14);
-    image = (uint8_t *)(uintptr_t)FIELD(uint32_t, icon_images, index * 8u + 4u);
-    vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, image, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 0x38), image, frame + 0x10, frame + 0x1c);
-
-    width = FIELD(int32_t, frame, 0x10);
-    names = (uint8_t *)(uintptr_t)self->icons.list.names;
-    columns = FIELD(int32_t, names, 4);
-    step = (uint32_t)(width / columns);
-    FIELD(uint32_t, frame, 0x10) = step;
-
-    for (i = 0; i < 6u; i++) {
-        slot_pos = (uint8_t *)(uintptr_t)CALL(AttributeDialog_GetSlotPos, self, frame + 0x30, i);
-
-        x = FIELD(uint32_t, slot_pos, 0);
-        y = FIELD(uint32_t, slot_pos, 4);
-        FIELD(uint32_t, frame, 0x20) = x;
-        FIELD(uint32_t, frame, 0x24) = y;
-        step = FIELD(uint32_t, frame, 0x10);
-        FIELD(uint32_t, frame, 0x38) = i * step;
-        FIELD(uint32_t, frame, 0x44) = FIELD(uint32_t, frame, 0x1c);
-        FIELD(uint32_t, frame, 0x28) = step + step;
-        x = FIELD(uint32_t, frame, 0x1c);
-        FIELD(uint32_t, frame, 0x2c) = x + x;
-        FIELD(uint32_t, frame, 0x3c) = 0;
-        FIELD(uint32_t, frame, 0x40) = (i + 1u) * step;
-        FIELD(uint32_t, frame, 0x18) = 0x100u;
-
-        mask = 1u << (i & 31u);
-        if ((((uint32_t)self->dialog.popup.answer & mask) == 0) ||
-            ((FIELD(uint8_t, self, 0x190) & 2u) != 0)) {
-            if ((self->allowed & mask) == 0)
-                FIELD(uint32_t, frame, 0x18) = 0x20u;
+        uint32_t bit = 1u << i;
+        if (!(self->dialog.popup.answer & bit) || (self->chosen_time & 2)) {
+            if (!(self->allowed & bit))
+                scratch->alpha = 0x20;
             else if (i != (uint32_t)self->current)
-                FIELD(uint32_t, frame, 0x18) = 0x80u;
+                scratch->alpha = 0x80;
         }
 
-        icon_owner = (uint8_t *)self->icons.list.ref.obj;
-        FIELD(uint32_t, frame, 0x14) = 0;
-        vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, icon_owner, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0), icon_owner, frame + 0x14);
-
-        index = FIELD(uint32_t, frame, 0x14);
-        vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, embedded, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 8), embedded, index, 0xffffffffu);
-
-        icon_slots = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x110);
-        index = FIELD(uint32_t, frame, 0x14);
-        FIELD(uint32_t, icon_slots, index * 4u) = 0;
-
-        icon_images = self->icons.list.images.first;
-        index = FIELD(uint32_t, frame, 0x14);
-        image = (uint8_t *)(uintptr_t)FIELD(uint32_t, icon_images, index * 8u + 4u);
-        renderer = (uint8_t *)(uintptr_t)FIELD(uint32_t, frame, 0x4c);
-        vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, renderer, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0x48), renderer,
-                  image,
-                  FIELD(uint32_t, frame, 0x20),
-                  FIELD(uint32_t, frame, 0x24),
-                  FIELD(uint32_t, frame, 0x18),
-                  frame + 0x38,
-                  frame + 0x28,
-                  0);
+        use_icon(self, icons, scratch);
+        image = (uint32_t)((OwnedPtr *)self->icons.list.images.first)[scratch->index].ptr;
+        DRAW_FADED(scratch->target, image, scratch->x, scratch->y, scratch->alpha, scratch->part, scratch->size);
     }
 
-    current = self->current;
+    int32_t current = self->current;
     if (current < 0)
-        return (uint32_t)current;
+        return current;
 
-    embedded = (uint8_t *)self->name_style;
-    vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, embedded, 0);
-    image = (uint8_t *)(uintptr_t)CALL_THIS(FIELD(uint32_t, vtbl, 8), embedded);
+    void *name_style = self->name_style;
+    image = VCALL(name_style, 8);
+    PICTURE_SIZE(image, &scratch->width, &scratch->height);
 
-    vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, image, 0);
-    CALL_THIS(FIELD(uint32_t, vtbl, 0x38), image, frame + 0x10, frame + 0x1c);
-
-    width = FIELD(int32_t, frame, 0x10);
-    x = (uint32_t)self->dialog.popup.y + 0x18u;
-    y = (uint32_t)self->dialog.popup.x - (uint32_t)(width / 2);
-
-    renderer = (uint8_t *)(uintptr_t)FIELD(uint32_t, frame, 0x4c);
-    renderer_vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, renderer, 0);
-    name_style_vtbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, embedded, 0);
-    text_obj = CALL_THIS(FIELD(uint32_t, name_style_vtbl, 8), embedded);
-    return CALL_THIS(FIELD(uint32_t, renderer_vtbl, 0x4c), renderer, text_obj, y, x, 0, 0, 0);
+    int32_t y = self->dialog.popup.y + 24;
+    int32_t x = self->dialog.popup.x - scratch->width / 2;
+    uint32_t screen = scratch->target;
+    uint32_t screen_vtbl = FIELD(uint32_t, screen, 0);
+    uint32_t text = VCALL(name_style, 8);
+    return CALL_THIS(FIELD(uint32_t, screen_vtbl, 0x4c), screen, text, x, y, 0, 0, 0);
 }

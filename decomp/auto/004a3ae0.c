@@ -1,5 +1,11 @@
 #include "../types/canvas.h"
 
+/* one pixel: the colour of from, the alpha that to already has */
+static inline void keep_alpha(uint8_t *to, const uint8_t *from) {
+    uint32_t color = *(const uint32_t *)from;
+    *(uint32_t *)to = (color & 0xffffff) | (*(uint32_t *)to & 0xff000000u);
+}
+
 /* blits the source rectangle over the destination, keeping the alpha byte of every destination pixel */
 GAME_FN(0x4a3ae0, THISCALL, uint32_t, Canvas_DrawKeepAlpha,
         (Canvas *self, CanvasRef *source, uint32_t dst_x, uint32_t dst_y, uint32_t *src_rect,
@@ -9,70 +15,67 @@ GAME_FN(0x4a3ae0, THISCALL, uint32_t, Canvas_DrawKeepAlpha,
     if (CALL(Canvas_ClipBlit, self, source, dst_x, dst_y, src_rect, dst_size, clip_rect) != 0)
         return 0;
 
-    uint32_t srcPitch = (uint32_t)src->pitch;
+    uint32_t src_pitch = src->pitch;
     uint32_t width = self->dst_right - self->dst_left;
     uint32_t height = self->dst_bottom - self->dst_top;
-    uint32_t srcLeft4 = self->src_left * 4;
-    uint32_t srcRight4 = self->src_right * 4;
+    uint32_t src_left = self->src_left * 4;
+    uint32_t src_right = self->src_right * 4;
 
-    uint32_t srcRowAdvance = srcPitch - srcRight4 + srcLeft4;
-    uint32_t dstRowAdvance = (uint32_t)self->pitch - width * 4;
-    uint32_t srcAddr = (uint32_t)src->pixels + (uint32_t)self->src_top * srcPitch + srcLeft4;
-    uint32_t dstAddr = (uint32_t)self->pixels
-                     + (uint32_t)self->pitch * (uint32_t)self->dst_top
-                     + (uint32_t)self->dst_left * 4;
+    uint32_t src_gap = src_pitch - src_right + src_left;
+    uint32_t dst_gap = self->pitch - width * 4;
+    uint8_t *from = (uint8_t *)src->pixels + self->src_top * src_pitch + src_left;
+    uint8_t *to = (uint8_t *)self->pixels + self->pitch * self->dst_top + self->dst_left * 4;
 
     if (self->unscaled == 1) {
         uint32_t rows = height;
         do {
             uint32_t cols = width;
             do {
-                uint32_t srcPixel = *(uint32_t *)srcAddr;
-                srcAddr += 4;
-                *(uint32_t *)dstAddr = (srcPixel & 0xffffff) | (*(uint32_t *)dstAddr & 0xff000000u);
-                dstAddr += 4;
+                keep_alpha(to, from);
+                from += 4;
+                to += 4;
             } while (--cols != 0);
-            dstAddr += dstRowAdvance;
-            srcAddr += srcRowAdvance;
+            to += dst_gap;
+            from += src_gap;
         } while (--rows != 0);
         return 0;
     }
 
-    uint32_t rowSrcStep = self->y_step * srcPitch;
-    uint32_t colSrcStep = self->x_step * 4;
-    uint32_t xAccStart = self->x_error;
-    uint32_t xAdd = self->x_add;
-    uint32_t xWrap = self->x_wrap;
-    uint32_t yAcc = self->y_error;
-    uint32_t yAdd = self->y_add;
-    uint32_t yWrap = self->y_wrap;
+    /* stretched: the errors wrap around when it is time to step one pixel or row further */
+    uint32_t row_step = self->y_step * src_pitch;
+    uint32_t col_step = self->x_step * 4;
+    uint32_t x_start = self->x_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t y_error = self->y_error;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
 
     uint32_t rows = height;
     do {
-        uint32_t rowStart = srcAddr;
-        uint32_t xAcc = xAccStart;
+        uint8_t *row = from;
+        uint32_t x_error = x_start;
         uint32_t cols = width;
         do {
-            uint32_t srcPixel = *(uint32_t *)srcAddr;
-            srcAddr += colSrcStep;
-            *(uint32_t *)dstAddr = (srcPixel & 0xffffff) | (*(uint32_t *)dstAddr & 0xff000000u);
-            dstAddr += 4;
-            uint32_t next = xAcc + xAdd;
-            if (next < xAcc) {
-                srcAddr += 4;
-                next -= xWrap;
+            keep_alpha(to, from);
+            from += col_step;
+            to += 4;
+            uint32_t next = x_error + x_add;
+            if (next < x_error) {
+                from += 4;
+                next -= x_wrap;
             }
-            xAcc = next;
+            x_error = next;
         } while (--cols != 0);
-        srcAddr = rowStart;
-        dstAddr += dstRowAdvance;
-        srcAddr += rowSrcStep;
-        uint32_t next = yAcc + yAdd;
-        if (next < yAcc) {
-            srcAddr += srcPitch;
-            next -= yWrap;
+        from = row;
+        to += dst_gap;
+        from += row_step;
+        uint32_t next = y_error + y_add;
+        if (next < y_error) {
+            from += src_pitch;
+            next -= y_wrap;
         }
-        yAcc = next;
+        y_error = next;
     } while (--rows != 0);
     return 0;
 }

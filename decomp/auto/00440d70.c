@@ -1,141 +1,80 @@
+#include "../types/asset_list.h"
 #include "../types/dialogs.h"
+#include "../types/game_mouse.h"
 #include "../types/keys.h"
 #include "../pictures.h"
+#include "../types/surface.h"
+
+/* the stack frame slots the function uses */
+typedef struct {
+    int32_t index;              /* 0x00  the picture of the two coins */
+    int32_t width;              /* 0x04  of the strip, then of one coin */
+    int32_t coin;               /* 0x08 */
+    int32_t pointer_y;          /* 0x0c */
+    int32_t pointer_x;          /* 0x10 */
+    int32_t offset;             /* 0x14  100 for each coin */
+    int32_t height;             /* 0x18 */
+    uint32_t image;             /* 0x1c */
+    uint32_t image_vtbl;        /* 0x20 */
+    uint32_t unused_24;
+    int32_t center_y;           /* 0x28 */
+} Scratch;
+
+static uint32_t coin_picture(CoinDialog *self, int32_t *slot) {
+    *slot = 0;
+    VCALL(self->coins.list.ref.obj, 0, slot);
+    int32_t index = *slot;
+    VCALL(&self->coins, ASSETLIST_USE, index, 0xffffffffu);
+    FIELD(uint32_t *, &self->coins, 0x28)[index] = 0;
+    return (uint32_t)((OwnedPtr *)self->coins.list.images.first)[index].ptr;
+}
 
 /* while the dialog is open, highlights the coin under the pointer and answers with it when it is chosen */
 GAME_FN(0x440d70, THISCALL, void, CoinDialog_HandleInput, (CoinDialog *self, void *input)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t vtable, object, object_vtable, picture, coins_vtable, state_array, image_base, image,
-             image_vtable;
-    uint32_t hit, selected;
-    int32_t divisor, coin_size, x_offset, coin, center_x, factor;
-    int32_t half_height, center_y, half_size, size, left, right;
-    int32_t image_half_height, top, bottom, hit_x, hit_y;
+    Scratch *scratch = (Scratch *)guest_frame();
+    VCALL(input, 4, &scratch->pointer_x, &scratch->pointer_y);
 
-    vtable = FIELD(uint32_t, input, 0x00);
-    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x04), input,
-              (uint32_t *)(frame + 0x10), (uint32_t *)(frame + 0x0c));
+    self->highlighted = -1;
+    if (!(uint8_t)VCALL(self, POPUP_HIT_TEST))
+        return;
 
-    FIELD(uint32_t, self, 0x174) = 0xffffffffu;
-    vtable = FIELD(uint32_t, self, 0x00);
-    if ((uint8_t)CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x18), self) != 0) {
-        FIELD(uint32_t, frame, 0x00) = 0;
+    uint32_t image = coin_picture(self, &scratch->index);
+    PICTURE_SIZE(image, &scratch->width, &scratch->height);
+    int32_t size = scratch->width / FIELD(int32_t, self->coins.list.names, 4);
+    scratch->coin = 0;
+    scratch->offset = 0;
+    scratch->width = size;
 
-        object = FIELD(uint32_t, self, 0x138);
-        object_vtable = FIELD(uint32_t, (void *)(uintptr_t)object, 0x00);
-        CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)object_vtable, 0x00),
-                  (void *)(uintptr_t)object, (uint32_t *)(frame + 0x00));
+    do {
+        int32_t center_x = self->dialog.popup.x + scratch->offset - 50;
+        int32_t center_y = self->dialog.popup.height / 2 + self->dialog.popup.y - 25;
+        int32_t face = scratch->coin != 0 ? 13 : 6;
+        scratch->center_y = center_y;
 
-        picture = FIELD(uint32_t, frame, 0x00);
-        coins_vtable = FIELD(uint32_t, self, 0xe8);
-        CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)coins_vtable, 0x08),
-                  (void *)&self->coins, picture, 0xffffffffu);
+        if (scratch->pointer_x >= center_x - scratch->width / 2
+            && scratch->pointer_x < center_x + scratch->width / 2
+            && scratch->pointer_y >= center_y - scratch->height / 2
+            && scratch->pointer_y < center_y + scratch->height / 2) {
+            image = coin_picture(self, &scratch->index);
+            scratch->image = image;
+            scratch->image_vtbl = FIELD(uint32_t, image, 0);
 
-        state_array = FIELD(uint32_t, self, 0x110);
-        FIELD(uint32_t, (void *)(uintptr_t)state_array, picture * 4u) = 0;
-
-        image_base = FIELD(uint32_t, self, 0x148);
-        image = FIELD(uint32_t, (void *)(uintptr_t)image_base, picture * 8u + 4u);
-        image_vtable = FIELD(uint32_t, (void *)(uintptr_t)image, 0x00);
-        CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)image_vtable, 0x38),
-                  (void *)(uintptr_t)image,
-                  (uint32_t *)(frame + 0x04), (uint32_t *)(frame + 0x18));
-
-        object = FIELD(uint32_t, self, 0xf0);
-        divisor = (int32_t)FIELD(uint32_t, (void *)(uintptr_t)object, 0x04);
-        coin_size = (int32_t)FIELD(uint32_t, frame, 0x04) / divisor;
-
-        FIELD(uint32_t, frame, 0x08) = 0;
-        FIELD(uint32_t, frame, 0x14) = 0;
-        FIELD(uint32_t, frame, 0x04) = (uint32_t)coin_size;
-
-        for (;;) {
-            x_offset = (int32_t)FIELD(uint32_t, frame, 0x14);
-            coin = (int32_t)FIELD(uint32_t, frame, 0x08);
-
-            center_x = (int32_t)((uint32_t)FIELD(uint32_t, self, 0x1c) +
-                                 (uint32_t)x_offset - 50u);
-            half_height = (int32_t)FIELD(uint32_t, self, 0x30) / 2;
-            center_y = (int32_t)((uint32_t)half_height +
-                                 FIELD(uint32_t, self, 0x20) - 25u);
-            factor = (coin != 0 ? 7 : 0) + 6;
-            size = (int32_t)FIELD(uint32_t, frame, 0x04);
-            half_size = size / 2;
-            left = (int32_t)((uint32_t)center_x - (uint32_t)half_size);
-            right = (int32_t)((uint32_t)center_x + (uint32_t)half_size);
-
-            FIELD(uint32_t, frame, 0x28) = (uint32_t)center_y;
-
-            if ((int32_t)FIELD(uint32_t, frame, 0x10) >= left &&
-                (int32_t)FIELD(uint32_t, frame, 0x10) < right) {
-                image_half_height = (int32_t)FIELD(uint32_t, frame, 0x18) / 2;
-                top = (int32_t)((uint32_t)center_y - (uint32_t)image_half_height);
-                bottom = (int32_t)((uint32_t)center_y + (uint32_t)image_half_height);
-
-                if ((int32_t)FIELD(uint32_t, frame, 0x0c) >= top &&
-                    (int32_t)FIELD(uint32_t, frame, 0x0c) < bottom) {
-                    FIELD(uint32_t, frame, 0x00) = 0;
-
-                    object = FIELD(uint32_t, self, 0x138);
-                    object_vtable = FIELD(uint32_t, (void *)(uintptr_t)object, 0x00);
-                    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)object_vtable, 0x00),
-                              (void *)(uintptr_t)object, (uint32_t *)(frame + 0x00));
-
-                    picture = FIELD(uint32_t, frame, 0x00);
-                    coins_vtable = FIELD(uint32_t, self, 0xe8);
-                    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)coins_vtable, 0x08),
-                              (void *)&self->coins, picture, 0xffffffffu);
-
-                    state_array = FIELD(uint32_t, self, 0x110);
-                    FIELD(uint32_t, (void *)(uintptr_t)state_array, picture * 4u) = 0;
-
-                    image_base = FIELD(uint32_t, self, 0x148);
-                    image = FIELD(uint32_t, (void *)(uintptr_t)image_base, picture * 8u + 4u);
-                    FIELD(uint32_t, frame, 0x1c) = image;
-                    image_vtable = FIELD(uint32_t, (void *)(uintptr_t)image, 0x00);
-                    FIELD(uint32_t, frame, 0x20) = image_vtable;
-
-                    image_half_height = (int32_t)FIELD(uint32_t, frame, 0x18) / 2;
-                    hit_y = (int32_t)((uint32_t)FIELD(uint32_t, frame, 0x0c) +
-                                      (uint32_t)image_half_height -
-                                      FIELD(uint32_t, frame, 0x28));
-
-                    size = (int32_t)FIELD(uint32_t, frame, 0x04);
-                    hit_x = (int32_t)((uint32_t)factor * (uint32_t)size +
-                                      (uint32_t)(size / 2) -
-                                      (uint32_t)center_x +
-                                      FIELD(uint32_t, frame, 0x10));
-
-                    image_vtable = FIELD(uint32_t, frame, 0x20);
-                    hit = CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)image_vtable, 0x6c),
-                                    (void *)(uintptr_t)image, hit_x, hit_y);
-
-                    if (hit != 0) {
-                        selected = FIELD(uint32_t, frame, 0x08);
-                        FIELD(uint32_t, self, 0x174) = selected;
-
-                        vtable = FIELD(uint32_t, input, 0x00);
-                        if ((uint8_t)CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x2c),
-                                               input) != 0 ||
-                            (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) != 0) {
-                            FIELD(uint8_t, self, 0x19) = 1;
-                            FIELD(uint32_t, self, 0x10) = selected;
-
-                            vtable = FIELD(uint32_t, input, 0x00);
-                            CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x18), input);
-                            CALL(Sound_PlayMenu, 1);
-                        }
-                    }
+            int32_t hit_y = scratch->pointer_y + scratch->height / 2 - scratch->center_y;
+            int32_t hit_x = face * scratch->width + scratch->width / 2 - center_x + scratch->pointer_x;
+            if (CALL_THIS(FIELD(uint32_t, scratch->image_vtbl, SURFACE_GET_PIXEL_OPACITY), image, hit_x, hit_y)) {
+                int32_t coin = scratch->coin;
+                self->highlighted = coin;
+                if ((uint8_t)VCALL(input, MOUSE_IS_PRESSED2)
+                    || (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM)) {
+                    self->dialog.popup.done = 1;
+                    self->dialog.popup.answer = coin;
+                    VCALL(input, 0x18);
+                    CALL(Sound_PlayMenu, 1);
                 }
             }
-
-            x_offset = (int32_t)((uint32_t)FIELD(uint32_t, frame, 0x14) + 100u);
-            coin = (int32_t)((uint32_t)FIELD(uint32_t, frame, 0x08) + 1u);
-            FIELD(uint32_t, frame, 0x08) = (uint32_t)coin;
-            FIELD(uint32_t, frame, 0x14) = (uint32_t)x_offset;
-            if (x_offset >= 200) {
-                break;
-            }
         }
-    }
+
+        scratch->coin++;
+        scratch->offset += 100;
+    } while (scratch->offset < 200);
 }

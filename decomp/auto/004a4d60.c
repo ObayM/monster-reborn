@@ -1,66 +1,53 @@
-#include "../decomp.h"
+#include "../types/dib.h"
+#include "../types/game_file.h"
 
-typedef struct Obj4a4d60 {
-    uint32_t f00;   /* 0x00 */
-    uint32_t bits;  /* 0x04 */
-    uint32_t width; /* 0x08 */
-    uint32_t f0c;   /* 0x0c */
-    uint32_t f10;   /* 0x10 */
-    uint32_t f14;   /* 0x14 */
-    uint32_t dc;    /* 0x18 */
-} Obj4a4d60;
-_Static_assert(offsetof(Obj4a4d60, bits) == 4 &&
-               offsetof(Obj4a4d60, width) == 8 &&
-               offsetof(Obj4a4d60, dc) == 0x18, "Obj4a4d60");
+/* Text_Release, as a function of its own */
+static void release_text(uint8_t *text) {
+    if (text != 0) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, text - 1);
+        else
+            text[-1] = users - 1;
+    }
+}
 
-/* loads a picture into this Dib through the decoder factory and returns a status code.
- * The file name comes in as a String passed by value and is destroyed here. */
+/* Loads a picture into the Dib through the decoder factory. 0 when that worked, else 1 to 4 for the step that
+ * failed (0 also when the fourth method of the decoder returns 0 for a 32 bit picture).
+ * The four words after self are a String passed by value. */
 GAME_FN(0x4a4d60, THISCALL, uint32_t, Dib_Load,
-        (Obj4a4d60 *self, uint32_t name_alloc, uint32_t name_text, uint32_t name_length, uint32_t name_room,
+        (Dib *self, uint32_t name_alloc, uint8_t *name_text, uint32_t name_length, uint32_t name_room,
          uint32_t bit_count)) {
-    /* name_alloc..name_room are the String's four fields */
-    uint32_t stream[12];
+    GameFile file;
     uint32_t width, height;
 
-    CALL(GameFile_Construct, stream);
-    CALL(GameFile_LoadInSearchPaths, stream, STACK_ARGS(uint32_t, 0));
+    CALL(GameFile_Construct, &file);
+    CALL(GameFile_LoadInSearchPaths, &file, STACK_ARGS(String, 0));
 
     uint32_t factory = Surface_DecoderFactory;
-    uint32_t decoder = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, factory, 0), 0), factory);
+    uint32_t decoder = VCALL(factory, 0);
     int owned = decoder != 0;
     uint32_t code = 0;
 
-    if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, decoder, 0), 0), decoder, stream) != 0) {
+    if (VCALL(decoder, 0, &file) != 0)
         code = 1;
-    } else if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, decoder, 0), 4), decoder, &width, &height) != 0) {
+    else if (VCALL(decoder, 4, &width, &height) != 0)
         code = 2;
-    } else if (CALL(Dib_Create, self, width, height, bit_count) != 0) {
+    else if (CALL(Dib_Create, self, width, height, bit_count) != 0)
         code = 3;
-    }
-    if (code == 0 &&
-        !(bit_count == 0x20 &&
-          CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, decoder, 0), 0xc), decoder, self->bits, self->width << 2) == 0)) {
-        uint32_t result = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, decoder, 0), 8), decoder, self->dc);
-        if (owned) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, decoder, 0), 0x18), decoder, 1);
-        }
-        CALL(GameFile_Destruct, stream);
-        if (name_text != 0) {
-            uint8_t *refcount = (uint8_t *)(name_text - 1);
-            uint8_t users = *refcount;
-            if (users == 0 || users == 0xff) {
-                CALL(Mem_Free, name_text - 1);
-            } else {
-                *refcount = (uint8_t)(users - 1);
-            }
-        }
+
+    if (code == 0 && !(bit_count == 32 && VCALL(decoder, 0xc, self->bits, self->width << 2) == 0)) {
+        uint32_t result = VCALL(decoder, 8, self->dc);
+        if (owned)
+            VCALL(decoder, 0x18, 1);
+        CALL(GameFile_Destruct, &file);
+        release_text(name_text);
         return result != 0 ? 4 : 0;
     }
 
-    if (owned) {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, decoder, 0), 0x18), decoder, 1);
-    }
-    CALL(GameFile_Destruct, stream);
-    CALL(String_Tidy, STACK_ARGS(uint32_t, 0), 1);
+    if (owned)
+        VCALL(decoder, 0x18, 1);
+    CALL(GameFile_Destruct, &file);
+    CALL(String_Tidy, STACK_ARGS(String, 0), 1);
     return code;
 }

@@ -1,103 +1,87 @@
 #include "../types/win_app.h"
 
+/* what WINAPP_GET_SETTINGS fills in, in the original's stack frame */
+typedef struct {
+    uint8_t unknown_00[0x10];
+    String title;               /* 0x10 */
+    String class_name;          /* 0x20 */
+    uint8_t unknown_30[8];      /* 0x30 */
+    uint32_t style;             /* 0x38 */
+} WindowSettings;
+
+/* Text_Release written out, on the text pointer as a word read from the frame */
+#define RELEASE_TEXT(word)                              \
+    do {                                                \
+        uint32_t text = (word);                         \
+        if (text != 0) {                                \
+            uint8_t *block = (uint8_t *)(text - 1);     \
+            uint8_t users = *block;                     \
+            if (users == 0 || users == 0xff)            \
+                CALL(Mem_Free, block);                  \
+            else                                        \
+                *block = (uint8_t)(users - 1);          \
+        }                                               \
+    } while (0)
+
+#define TEXT_WORD(string) (*(volatile uint32_t *)&(string).text)
+
+/* an empty string in the frame, the allocator byte is junk from the stack */
+static void init_string(volatile uint8_t *string, uint8_t allocator) {
+    *string = allocator;
+    CALL(String_Tidy, (String *)string, 0);
+}
+
 /* Creates the window, runs the program and tears the window down. */
-GAME_FN(0x493ab0, THISCALL, void, WinApp_ThreadMain, (uint8_t *self))
-{
-    uint8_t *frame = (uint8_t *)guest_frame();
-    WinApp *app = (WinApp *)(self - 4);
-    uint32_t *vtable;
-    uint32_t text;
-    uint32_t title_text;
-    uint8_t users;
-    uint8_t *block;
+GAME_FN(0x493ab0, THISCALL, void, WinApp_ThreadMain, (uint8_t *self)) {
+    volatile WindowSettings *settings = (volatile WindowSettings *)guest_frame();
+    WinApp *app = (WinApp *)(self - 4);    /* self is the Thread base */
 
-    vtable = *(uint32_t **)app;
-    if (CALL_THIS(vtable[4], app) != 0)
+    if (VCALL(app, 0x10))
         return;
 
-    *(volatile uint8_t *)(frame + 0x10) = ORIG_STACK(uint8_t, 0xf);
-    CALL(String_Tidy, (uint32_t *)(frame + 0x10), 0);
+    init_string((volatile uint8_t *)&settings->title, ORIG_STACK(uint8_t, 0xf));
+    init_string((volatile uint8_t *)&settings->class_name, ORIG_STACK(uint8_t, 0xf));
+    settings->style = 0x10ca0000;
 
-    *(volatile uint8_t *)(frame + 0x20) = ORIG_STACK(uint8_t, 0xf);
-    CALL(String_Tidy, (uint32_t *)(frame + 0x20), 0);
-
-    *(volatile uint32_t *)(frame + 0x38) = 0x10ca0000;
-
-    vtable = *(uint32_t **)app;
-    if (CALL_THIS(vtable[WINAPP_GET_SETTINGS / 4], app, (uint8_t *)(frame + 0x10)) != 0) {
-        CALL(String_Tidy, (uint32_t *)(frame + 0x20), 1);
-        /* Text_Release, kept written out: the string's text is read from the frame again */
-        text = *(volatile uint32_t *)(frame + 0x14);
-        if (text != 0) {
-            block = (uint8_t *)(text - 1);
-            users = *block;
-            if (users == 0 || users == 0xff)
-                CALL(Mem_Free, block);
-            else
-                *block = (uint8_t)(users - 1);
-        }
+    if (VCALL(app, WINAPP_GET_SETTINGS, &settings->title)) {
+        CALL(String_Tidy, &settings->class_name, 1);
+        RELEASE_TEXT(TEXT_WORD(settings->title));
         return;
     }
 
-    if (CALL(Window_Create, self + 0x10, (uint8_t *)(frame + 0x10), 0) != 0) {
-        CALL(String_Tidy, (uint32_t *)(frame + 0x20), 1);
-        CALL(String_Tidy, (uint32_t *)(frame + 0x10), 1);
+    if (CALL(Window_Create, app->window, &settings->title, 0)) {
+        CALL(String_Tidy, &settings->class_name, 1);
+        CALL(String_Tidy, &settings->title, 1);
         return;
     }
 
-    vtable = *(uint32_t **)app;
-    if (CALL_THIS(vtable[6], app) != 0) {
-        CALL(String_Tidy, (uint32_t *)(frame + 0x20), 1);
-        text = *(volatile uint32_t *)(frame + 0x14);
-        if (text != 0) {
-            block = (uint8_t *)(text - 1);
-            users = *block;
-            if (users == 0 || users == 0xff)
-                CALL(Mem_Free, block);
-            else
-                *block = (uint8_t)(users - 1);
-        }
+    if (VCALL(app, 0x18)) {
+        CALL(String_Tidy, &settings->class_name, 1);
+        RELEASE_TEXT(TEXT_WORD(settings->title));
         return;
     }
+
+    volatile uint8_t *in_main_loop = self + offsetof(WinApp, in_main_loop) - 4;
 
     CALL(ThreadTable_AddApp, app);
     CALL(WindowHandlers_AddForCurrentThread, app);
 
-    *(volatile uint8_t *)(self + 0x80) = 1;   /* app->in_main_loop */
-    vtable = *(uint32_t **)app;
-    CALL_THIS(vtable[WINAPP_MAIN_LOOP / 4], app);
-    *(volatile uint8_t *)(self + 0x80) = 0;
+    *in_main_loop = 1;
+    VCALL(app, WINAPP_MAIN_LOOP);
+    *in_main_loop = 0;
+    VCALL(app, 0x1c);
 
-    vtable = *(uint32_t **)app;
-    CALL_THIS(vtable[7], app);
-
-    WIN32(SendMessageA, *(uint32_t *)(self + 0x18), 2, 0, 0);   /* app->hwnd, WM_DESTROY */
+    WIN32(SendMessageA, app->hwnd, 2, 0, 0);    /* WM_DESTROY */
 
     CALL(WindowHandlers_RemoveForCurrentThread, app);
     CALL(ThreadTable_RemoveApp, app);
     CALL(WinApp_Finish, app);
 
-    text = *(volatile uint32_t *)(frame + 0x24);   /* the class name's text */
-    if (text != 0) {
-        block = (uint8_t *)(text - 1);
-        users = *block;
-        if (users == 0 || users == 0xff)
-            CALL(Mem_Free, block);
-        else
-            *block = (uint8_t)(users - 1);
-    }
-
-    title_text = *(volatile uint32_t *)(frame + 0x14);
-    *(volatile uint32_t *)(frame + 0x24) = 0;
-    *(volatile uint32_t *)(frame + 0x28) = 0;
-    *(volatile uint32_t *)(frame + 0x2c) = 0;
-
-    if (title_text != 0) {
-        block = (uint8_t *)(title_text - 1);
-        users = *block;
-        if (users == 0 || users == 0xff)
-            CALL(Mem_Free, block);
-        else
-            *block = (uint8_t)(users - 1);
-    }
+    RELEASE_TEXT(TEXT_WORD(settings->class_name));
+    uint32_t title = TEXT_WORD(settings->title);
+    volatile uint32_t *class_name = (volatile uint32_t *)&settings->class_name.text;
+    class_name[0] = 0;    /* text, length, room */
+    class_name[1] = 0;
+    class_name[2] = 0;
+    RELEASE_TEXT(title);
 }

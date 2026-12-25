@@ -1,402 +1,310 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/image_list.h"
+#include "../pictures.h"
+#include "../types/surface.h"
 
-static uint32_t Load32(uint32_t addr) {
-    return *(uint32_t *)(uintptr_t)addr;
-}
-
-static void Store32(uint32_t addr, uint32_t value) {
-    *(uint32_t *)(uintptr_t)addr = value;
-}
+/* a thrown die */
+typedef struct DiceEffect {
+    uint32_t vtbl;              /* 0x00 */
+    uint8_t active;             /* 0x04 */
+    uint8_t unknown_05[0x0b];
+    int32_t time;               /* 0x10 */
+    int32_t result;             /* 0x14 */
+    int32_t x;                  /* 0x18 */
+    int32_t y;                  /* 0x1c */
+    Layout pictures;            /* 0x20  each sheet's second number is its count of cells */
+} DiceEffect;
+_Static_assert(offsetof(DiceEffect, pictures) == 0x20, "DiceEffect");
 
 static int32_t Mul32(int32_t a, int32_t b) {
     return (int32_t)((uint32_t)a * (uint32_t)b);
 }
 
-/* updates an effect object's coordinates and issues its rendered pieces */
-GAME_FN(0x456b90, THISCALL, void, DiceEffect_Draw, (uint8_t *self, uint32_t arg)) {
-    uint32_t self_addr = (uint32_t)(uintptr_t)self;
-    uint32_t *F = (uint32_t *)(void *)guest_frame();
-    int32_t progress;
-    int32_t y_below_300;
+/* gcc only gives the original code with the effect read and written by address */
+static uint32_t Load32(uint32_t addr) {
+    return *(uint32_t *)addr;
+}
+
+static void Store32(uint32_t addr, uint32_t value) {
+    *(uint32_t *)addr = value;
+}
+
+#define AT(member) (self_addr + offsetof(DiceEffect, member))
+
+typedef struct DiceFrame {
+    uint8_t unknown_00[0x10];
+    int32_t bounce;             /* 0x10 */
+    int32_t roll;               /* 0x14  the sheet rolled, later the alpha */
+    uint32_t number;            /* 0x18 */
+    int32_t height;             /* 0x1c  of the shadow's sheet */
+    int32_t from_bottom;        /* 0x20 */
+    int32_t angle;              /* 0x24  later the die's sheet height */
+    int32_t word_28;            /* 0x28 */
+    int32_t word_2c;            /* 0x2c */
+    int32_t size[2];            /* 0x30  width and height drawn at */
+    int32_t lean_x;             /* 0x38 */
+    int32_t table[14];          /* 0x3c  the two tables by result, with the source rectangle over them */
+    Surface *target;            /* 0x74  the argument's slot */
+} DiceFrame;
+_Static_assert(offsetof(DiceFrame, table) == 0x3c && offsetof(DiceFrame, target) == 0x74, "DiceFrame");
+
+#define LAST_ROLL(result) (frame->table[result])
+#define LAST_ANGLE(result) (frame->table[6 + (result)])
+#define CELL (frame->table + 1)     /* left, top, right, bottom */
+
+/* has the list load the picture for the number in the slot, then marks it as just used.
+ * gcc needs each vtable read before the arguments */
+#define LOAD_PICTURE(n, slot, index) \
+    void *picker##n = (void *)Load32(AT(pictures.list.ref.obj)); \
+    uint32_t pickers##n = *(uint32_t *)picker##n; \
+    CALL_THIS(FIELD(uint32_t, pickers##n, 0), picker##n, slot); \
+    (index) = *(slot); \
+    uint32_t list##n = AT(pictures); \
+    uint32_t lists##n = *(uint32_t *)list##n; \
+    CALL_THIS(FIELD(uint32_t, lists##n, 8), list##n, index, 0xffffffffu); \
+    Store32(Load32(AT(pictures) + 0x28) + index * 4u, 0)
+
+#define PICTURE(index) (((OwnedPtr *)Load32(AT(pictures.list.images.first)))[index].ptr)
+#define CELLS(number) (((AssetEntry *)Load32(AT(pictures.list.names)))[number].priority)
+
+/* throws the die with its shadow from below or above to the middle, then fades out the face it shows */
+GAME_FN(0x456b90, THISCALL, void, DiceEffect_Draw, (DiceEffect *self, uint32_t dst)) {
+    uint32_t self_addr = (uint32_t)self;
+    DiceFrame *frame = (DiceFrame *)guest_frame();
+    uint32_t index;
+    int32_t time;
+    int32_t bottom;
     int32_t sine;
     int32_t scale;
     int32_t current;
-    int32_t vertical_tilt;
+    int32_t shadow_y;
 
-    (void)arg;
+    (void)dst;
 
-    progress = (int32_t)Load32(self_addr + 0x10);
-    y_below_300 = ((int32_t)Load32(self_addr + 0x1c) < 300) ? 1 : 0;
-    F[0x20 / 4] = (uint32_t)y_below_300;
+    time = (int32_t)Load32(AT(time));
+    bottom = ((int32_t)Load32(AT(y)) < 300) ? 1 : 0;
+    frame->from_bottom = bottom;
 
     sine = 0;
-    F[0x10 / 4] = 0;
+    frame->bounce = 0;
 
-    if (progress < 0) {
-        F[0x10 / 4] = 0;
+    if (time < 0) {
+        frame->bounce = 0;
         sine = 0;
-    } else if (progress < 0x100) {
-        uint32_t idx = (((uint32_t)progress & 0xffu) - 0x80u) & 0x1ffu;
-        sine = Math_Cosines[idx] >> 7;
-        F[0x10 / 4] = (uint32_t)sine;
-    } else if (progress < 0x180) {
-        uint32_t idx = ((((uint32_t)progress * 2u) & 0xffu) - 0x80u) & 0x1ffu;
-        sine = Math_Cosines[idx] >> 9;
-        F[0x10 / 4] = (uint32_t)sine;
+    } else if (time < 0x100) {
+        uint32_t at = (((uint32_t)time & 0xffu) - 0x80u) & 0x1ffu;
+        sine = Math_Cosines[at] >> 7;
+        frame->bounce = sine;
+    } else if (time < 0x180) {
+        uint32_t at = ((((uint32_t)time * 2u) & 0xffu) - 0x80u) & 0x1ffu;
+        sine = Math_Cosines[at] >> 9;
+        frame->bounce = sine;
     }
 
     scale = sine / 2 + 0x100;
-    if (progress < -0xc0) {
-        scale = (int32_t)((uint32_t)Mul32(progress, 4) + 0x400u);
+    if (time < -0xc0) {
+        scale = (int32_t)((uint32_t)Mul32(time, 4) + 0x400u);
     }
 
-    if (progress > 0) {
-        if (progress <= 0x180) {
+    if (time > 0) {
+        if (time <= 0x180) {
             int32_t target_x = GAME_VAR(int32_t, 0x5db570);
-            int32_t target_y = 0x16c + (y_below_300 ? -128 : 0);
-            int32_t step = (0x180 - progress) / 8;
-            int32_t old_x = (int32_t)Load32(self_addr + 0x18);
-            int32_t old_y = (int32_t)Load32(self_addr + 0x1c);
+            int32_t target_y = 0x16c + (bottom ? -128 : 0);
+            int32_t step = (0x180 - time) / 8;
+            int32_t old_x = (int32_t)Load32(AT(x));
+            int32_t old_y = (int32_t)Load32(AT(y));
             int32_t divisor = step + 1;
 
-            F[0x34 / 4] = 300;
-            F[0x30 / 4] = (uint32_t)target_x;
+            frame->size[1] = 300;
+            frame->size[0] = target_x;
 
-            Store32(self_addr + 0x18,
-                    (uint32_t)(Mul32(old_x - target_x, step) / divisor + target_x));
-            Store32(self_addr + 0x1c,
-                    (uint32_t)(Mul32(old_y - target_y, step) / divisor + target_y));
-        } else if (progress <= 0x1c0) {
+            Store32(AT(x), Mul32(old_x - target_x, step) / divisor + target_x);
+            Store32(AT(y), Mul32(old_y - target_y, step) / divisor + target_y);
+        } else if (time <= 0x1c0) {
             int32_t target_x = GAME_VAR(int32_t, 0x5db570);
-            Store32(self_addr + 0x18, (uint32_t)target_x);
-            if (y_below_300 != 0) {
-                Store32(self_addr + 0x1c, (uint32_t)(progress - 0x94));
+            Store32(AT(x), target_x);
+            if (bottom != 0) {
+                Store32(AT(y), time - 0x94);
             } else {
-                Store32(self_addr + 0x1c, (uint32_t)(0x2ec - progress));
+                Store32(AT(y), 0x2ec - time);
             }
         }
     }
 
-    current = (int32_t)Load32(self_addr + 0x10);
+    current = (int32_t)Load32(AT(time));
 
     if (current < 0x1c0) {
-        int32_t face_index;
-        int32_t face;
+        int32_t result;
+        int32_t die;
         int32_t base_angle;
-        int32_t next_face;
-        int32_t top_width;
-        int32_t top_crop;
+        int32_t shadow;
+        int32_t cells;
+        int32_t crop;
         int32_t crop_angle;
-        int32_t top_row_height;
-        uint32_t slot_index;
-        uint32_t alloc_obj;
-        uint32_t alloc_vt;
-        uint32_t piece_manager;
-        uint32_t manager_vt;
-        uint32_t free_slots;
-        uint32_t sprite_table;
-        uint32_t sprite;
-        uint32_t sprite_vt;
-        int32_t lean;
+        int32_t cell_width;
+        int32_t tilt;
         int32_t tilt_x;
+        int32_t drop;
         int32_t fit;
-        int32_t renderer_addr;
         int32_t x;
         int32_t y;
-        int32_t bottom_width;
-        int32_t bottom_crop_angle;
-        int32_t bottom_crop;
-        int32_t bottom_row_height;
-        int32_t drop;
+        int32_t surface;
+        uint32_t picture;
 
-        F[0x48 / 4] = 2;
-        F[0x4c / 4] = 2;
-        F[0x50 / 4] = 2;
-        F[0x58 / 4] = 8;
-        F[0x60 / 4] = 8;
-        F[0x40 / 4] = 4;
-        F[0x44 / 4] = 4;
-        F[0x54 / 4] = 4;
-        F[0x5c / 4] = 4;
-        F[0x64 / 4] = 0;
-        F[0x68 / 4] = 4;
-        F[0x6c / 4] = 0;
+        LAST_ROLL(3) = 2;
+        LAST_ROLL(4) = 2;
+        LAST_ROLL(5) = 2;
+        LAST_ANGLE(1) = 8;
+        LAST_ANGLE(3) = 8;
+        LAST_ROLL(1) = 4;
+        LAST_ROLL(2) = 4;
+        LAST_ANGLE(0) = 4;
+        LAST_ANGLE(2) = 4;
+        LAST_ANGLE(4) = 0;
+        LAST_ANGLE(5) = 4;
+        LAST_ANGLE(6) = 0;
 
-        face_index = (int32_t)Load32(self_addr + 0x14);
-        face = 0;
+        result = (int32_t)Load32(AT(result));
+        die = 0;
         if (current > 0x100) {
-            if (face_index == 0) {
-                face = (int32_t)ORIG_STACK(uint32_t, 0x3c);
+            if (result == 0) {
+                die = (int32_t)ORIG_STACK(uint32_t, 0x3c);
             } else {
-                face = (int32_t)F[(0x3c / 4) + face_index];
+                die = LAST_ROLL(result);
             }
         }
-        F[0x14 / 4] = (uint32_t)face;
+        frame->roll = die;
 
-        base_angle = (int32_t)F[(0x54 / 4) + face_index];
-        F[0x24 / 4] = (uint32_t)base_angle;
+        base_angle = LAST_ANGLE(result);
+        frame->angle = base_angle;
 
-        next_face = face + 1;
-        top_width = (int32_t)Load32(Load32(self_addr + 0x28) +
-                                    (uint32_t)next_face * 8u + 4u);
-        F[0x2c / 4] = (uint32_t)top_width;
+        shadow = die + 1;
+        cells = CELLS(shadow);
+        frame->word_2c = cells;
 
-        if (y_below_300 != 0) {
+        if (bottom != 0) {
             crop_angle = current / 8 + base_angle + 0x100;
         } else {
             crop_angle = base_angle - current / 8 + 0xff;
         }
-        top_crop = crop_angle % top_width;
-        F[0x18 / 4] = (uint32_t)next_face;
+        crop = crop_angle % cells;
+        frame->number = shadow;
 
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x18 / 4)));
+        LOAD_PICTURE(1, &frame->number, index);
+        uint32_t sheet1 = (uint32_t)PICTURE(index);
+        uint32_t sized1 = *(uint32_t *)sheet1;
+        CALL_THIS(FIELD(uint32_t, sized1, SURFACE_GET_SIZE), sheet1, &frame->word_28, &frame->height);
 
-        slot_index = F[0x18 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
+        CELL[1] = 0;
+        cell_width = frame->word_28 / frame->word_2c;
+        CELL[3] = frame->height;
+        frame->word_2c = cell_width;
+        CELL[0] = Mul32(cell_width, crop);
+        CELL[2] = Mul32(crop + 1, cell_width);
 
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
+        tilt = Mul32(frame->bounce, 25) / 256;
+        tilt_x = Mul32(scale, 7) / 256 + tilt;
+        frame->lean_x = tilt_x;
 
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        sprite_vt = Load32(sprite);
-        CALL_THIS(Load32(sprite_vt + 0x38), (void *)(uintptr_t)sprite,
-                  (void *)(F + (0x28 / 4)), (void *)(F + (0x1c / 4)));
-
-        F[0x44 / 4] = 0;
-        top_row_height = (int32_t)F[0x28 / 4] / (int32_t)F[0x2c / 4];
-        F[0x4c / 4] = F[0x1c / 4];
-        F[0x2c / 4] = (uint32_t)top_row_height;
-        F[0x40 / 4] = (uint32_t)Mul32(top_row_height, top_crop);
-        F[0x48 / 4] = (uint32_t)Mul32(top_crop + 1, top_row_height);
-
-        lean = Mul32((int32_t)F[0x10 / 4], 25) / 256;
-        tilt_x = Mul32(scale, 7) / 256 + lean;
-        F[0x38 / 4] = (uint32_t)tilt_x;
-
-        vertical_tilt = Mul32(scale, 9) / 256 + lean;
+        shadow_y = Mul32(scale, 9) / 256 + tilt;
 
         fit = (scale < 0x100) ? scale : 0x100;
-        F[0x30 / 4] = (uint32_t)(Mul32(fit, top_row_height) / 256);
-        F[0x34 / 4] = (uint32_t)(Mul32(fit, (int32_t)F[0x1c / 4]) / 256);
+        frame->size[0] = Mul32(fit, cell_width) / 256;
+        frame->size[1] = Mul32(fit, frame->height) / 256;
 
-        F[0x18 / 4] = (uint32_t)(face + 1);
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x18 / 4)));
+        frame->number = die + 1;
+        LOAD_PICTURE(2, &frame->number, index);
 
-        slot_index = F[0x18 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
+        surface = (int32_t)frame->target;
+        frame->word_2c = *(int32_t *)(uint32_t)surface;
 
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
+        y = shadow_y - frame->size[1] / 2 + (int32_t)Load32(AT(y));
+        x = (int32_t)Load32(AT(x)) - frame->size[0] / 2 + frame->lean_x;
 
-        renderer_addr = (int32_t)F[0x74 / 4];
-        F[0x2c / 4] = Load32((uint32_t)renderer_addr);
+        picture = (uint32_t)PICTURE(index);
+        CALL_THIS(FIELD(uint32_t, frame->word_2c, 0x4c), surface, picture, x, y, CELL, frame->size, 0u);
 
-        y = vertical_tilt - (int32_t)F[0x34 / 4] / 2
-            + (int32_t)Load32(self_addr + 0x1c);
-        x = (int32_t)Load32(self_addr + 0x18)
-            - (int32_t)F[0x30 / 4] / 2
-            + (int32_t)F[0x38 / 4];
+        die = frame->roll;
+        cells = CELLS(die);
+        frame->word_28 = cells;
 
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        CALL_THIS(Load32((uint32_t)F[0x2c / 4] + 0x4c),
-                  (void *)(uintptr_t)renderer_addr,
-                  (void *)(uintptr_t)sprite,
-                  x, y,
-                  (void *)(F + (0x40 / 4)),
-                  (void *)(F + (0x30 / 4)),
-                  0u);
-
-        face = (int32_t)F[0x14 / 4];
-        bottom_width = (int32_t)Load32(Load32(self_addr + 0x28) +
-                                       (uint32_t)face * 8u + 4u);
-        F[0x28 / 4] = (uint32_t)bottom_width;
-
-        if (y_below_300 != 0) {
-            bottom_crop_angle = current / 8 + (int32_t)F[0x24 / 4] + 0x100;
+        if (bottom != 0) {
+            crop_angle = current / 8 + frame->angle + 0x100;
         } else {
-            bottom_crop_angle = (int32_t)F[0x24 / 4] - current / 8 + 0xff;
+            crop_angle = frame->angle - current / 8 + 0xff;
         }
-        bottom_crop = bottom_crop_angle % bottom_width;
-        F[0x18 / 4] = (uint32_t)face;
+        crop = crop_angle % cells;
+        frame->number = die;
 
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x18 / 4)));
+        LOAD_PICTURE(3, &frame->number, index);
+        uint32_t sheet2 = (uint32_t)PICTURE(index);
+        uint32_t sized2 = *(uint32_t *)sheet2;
+        CALL_THIS(FIELD(uint32_t, sized2, SURFACE_GET_SIZE), sheet2, &frame->word_2c, &frame->angle);
 
-        slot_index = F[0x18 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
+        CELL[1] = 0;
+        cell_width = frame->word_2c / frame->word_28;
+        CELL[3] = frame->angle;
 
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
+        CELL[0] = Mul32(cell_width, crop);
+        CELL[2] = Mul32(crop + 1, cell_width);
 
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        sprite_vt = Load32(sprite);
-        CALL_THIS(Load32(sprite_vt + 0x38), (void *)(uintptr_t)sprite,
-                  (void *)(F + (0x2c / 4)), (void *)(F + (0x24 / 4)));
+        drop = Mul32(-50, frame->bounce) / 256;
 
-        F[0x44 / 4] = 0;
-        bottom_row_height = (int32_t)F[0x2c / 4] / (int32_t)F[0x28 / 4];
-        F[0x4c / 4] = F[0x24 / 4];
+        frame->size[0] = Mul32(cell_width, scale) / 256;
+        frame->size[1] = Mul32(frame->angle, scale) / 256;
 
-        F[0x40 / 4] = (uint32_t)Mul32(bottom_row_height, bottom_crop);
-        F[0x48 / 4] = (uint32_t)Mul32(bottom_crop + 1, bottom_row_height);
+        frame->number = die;
+        LOAD_PICTURE(4, &frame->number, index);
 
-        drop = Mul32(-50, (int32_t)F[0x10 / 4]) / 256;
+        y = drop - frame->size[0] / 2 + (int32_t)Load32(AT(y));
+        x = (int32_t)Load32(AT(x)) - frame->size[0] / 2;
 
-        F[0x30 / 4] = (uint32_t)(Mul32(bottom_row_height, scale) / 256);
-        F[0x34 / 4] = (uint32_t)(Mul32((int32_t)F[0x24 / 4], scale) / 256);
-
-        F[0x18 / 4] = (uint32_t)face;
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x18 / 4)));
-
-        slot_index = F[0x18 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
-
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
-
-        y = drop - (int32_t)F[0x30 / 4] / 2
-            + (int32_t)Load32(self_addr + 0x1c);
-        x = (int32_t)Load32(self_addr + 0x18)
-            - (int32_t)F[0x30 / 4] / 2;
-
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        CALL_THIS(Load32(Load32((uint32_t)renderer_addr) + 0x4c),
-                  (void *)(uintptr_t)renderer_addr,
-                  (void *)(uintptr_t)sprite,
-                  x, y,
-                  (void *)(F + (0x40 / 4)),
-                  (void *)(F + (0x30 / 4)),
-                  0u);
+        picture = (uint32_t)PICTURE(index);
+        VCALL(surface, 0x4c, picture, x, y, CELL, frame->size, 0u);
     } else {
-        int32_t renderer_addr;
-        int32_t piece;
-        uint32_t alloc_obj;
-        uint32_t alloc_vt;
-        uint32_t piece_manager;
-        uint32_t manager_vt;
-        uint32_t free_slots;
-        uint32_t sprite_table;
-        uint32_t sprite;
-        uint32_t sprite_vt;
-        uint32_t slot_index;
-        int32_t half_size;
+        int32_t sheet;
+        int32_t half;
+        int32_t surface;
+        uint32_t picture;
         int32_t x;
         int32_t y;
 
-        F[0x14 / 4] = 0x100;
+        frame->roll = 0x100;
         if (current > 0x2c0) {
-            F[0x14 / 4] = (uint32_t)Mul32(0x300 - current, 4);
+            frame->roll = Mul32(0x300 - current, 4);
         }
 
-        piece = (int32_t)Load32(self_addr + 0x14) + 6;
-        F[0x18 / 4] = (uint32_t)piece;
+        sheet = (int32_t)Load32(AT(result)) + 6;
+        frame->number = sheet;
 
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x18 / 4)));
+        LOAD_PICTURE(5, &frame->number, index);
+        uint32_t sheet3 = (uint32_t)PICTURE(index);
+        uint32_t sized3 = *(uint32_t *)sheet3;
+        CALL_THIS(FIELD(uint32_t, sized3, SURFACE_GET_SIZE), sheet3, &frame->angle, &frame->word_2c);
 
-        slot_index = F[0x18 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
+        frame->number = 6;
+        LOAD_PICTURE(6, &frame->number, index);
 
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
+        surface = (int32_t)frame->target;
+        half = frame->angle / 2;
+        x = (int32_t)Load32(AT(x)) - half;
+        y = (int32_t)Load32(AT(y)) - half;
 
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        sprite_vt = Load32(sprite);
-        CALL_THIS(Load32(sprite_vt + 0x38), (void *)(uintptr_t)sprite,
-                  (void *)(F + (0x24 / 4)), (void *)(F + (0x2c / 4)));
+        picture = (uint32_t)PICTURE(index);
+        VCALL(surface, SURFACE_DRAW_FADED, picture, x, y, frame->roll, 0u, 0u, 0u);
 
-        F[0x18 / 4] = 6;
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x18 / 4)));
+        *(int32_t *)&frame->target = sheet;
+        LOAD_PICTURE(7, (uint32_t *)&frame->target, index);
 
-        slot_index = F[0x18 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
+        half = frame->angle / 2;
+        x = (int32_t)Load32(AT(x)) - half;
+        y = (int32_t)Load32(AT(y)) - half;
 
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
-
-        renderer_addr = (int32_t)F[0x74 / 4];
-        half_size = (int32_t)F[0x24 / 4] / 2;
-        x = (int32_t)Load32(self_addr + 0x18) - half_size;
-        y = (int32_t)Load32(self_addr + 0x1c) - half_size;
-
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        CALL_THIS(Load32(Load32((uint32_t)renderer_addr) + 0x48),
-                  (void *)(uintptr_t)renderer_addr,
-                  (void *)(uintptr_t)sprite,
-                  x, y,
-                  (int32_t)F[0x14 / 4],
-                  0u, 0u, 0u);
-
-        F[0x74 / 4] = (uint32_t)piece;
-        alloc_obj = Load32(self_addr + 0x70);
-        alloc_vt = Load32(alloc_obj);
-        CALL_THIS(Load32(alloc_vt), (void *)(uintptr_t)alloc_obj,
-                  (void *)(F + (0x74 / 4)));
-
-        slot_index = F[0x74 / 4];
-        piece_manager = self_addr + 0x20;
-        manager_vt = Load32(piece_manager);
-        CALL_THIS(Load32(manager_vt + 8), (void *)(uintptr_t)piece_manager,
-                  slot_index, 0xffffffffu);
-
-        free_slots = Load32(self_addr + 0x48);
-        Store32(free_slots + slot_index * 4u, 0);
-
-        half_size = (int32_t)F[0x24 / 4] / 2;
-        x = (int32_t)Load32(self_addr + 0x18) - half_size;
-        y = (int32_t)Load32(self_addr + 0x1c) - half_size;
-
-        sprite_table = Load32(self_addr + 0x80);
-        sprite = Load32(sprite_table + slot_index * 8u + 4u);
-        CALL_THIS(Load32(Load32((uint32_t)renderer_addr) + 0x48),
-                  (void *)(uintptr_t)renderer_addr,
-                  (void *)(uintptr_t)sprite,
-                  x, y,
-                  (int32_t)F[0x14 / 4],
-                  0u, 0u, 0u);
+        picture = (uint32_t)PICTURE(index);
+        VCALL(surface, SURFACE_DRAW_FADED, picture, x, y, frame->roll, 0u, 0u, 0u);
     }
 
-    current = (int32_t)Load32(self_addr + 0x10);
+    current = (int32_t)Load32(AT(time));
     if (current == 0x100 || current == 0x180) {
         CALL(Sound_Play, 0x1000001c, 0);
     }

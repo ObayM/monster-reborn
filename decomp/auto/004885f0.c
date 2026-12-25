@@ -1,5 +1,14 @@
+#include "../types/asset_list.h"
+#include "../types/game.h"
 #include "../types/keys.h"
-#include "../pictures.h"
+#include "../types/screen.h"
+
+/* the slots of the original frame the drawing part uses */
+typedef struct IntroFrame {
+    uint8_t unused[0xc];
+    int32_t slot;           /* of the step's picture */
+    uint8_t flicker;        /* passed on as 32 bits, the other three bytes are left as they were */
+} IntroFrame;
 
 /* arithmetic shift right, the way the x86 does it */
 static int32_t sar32(int32_t v, unsigned n) {
@@ -61,61 +70,34 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, IntroScreen_Update, (uint8_t *self, uint8_
             }
         }
     } else if (time < 0x1e0) {
-        int32_t remaining = 0x1e0 - time;
-        int32_t quarter = remaining / 4;
-        int32_t half = quarter / 2;
-        uint32_t scaled = ((uint32_t)half << 8) - (uint32_t)half;
-        brightness = (uint32_t)magic_div15((int32_t)scaled);
-
-        int32_t fade_quarter = time / 4;
-        uint32_t m = (uint32_t)fade_quarter & 0x80000001u;
-        if ((int32_t)m < 0) {
-            m = (m - 1u) | 0xfffffffeu;
-            m = m + 1u;
-        }
-        faded = (m == 0u) ? 1 : 0;
-        *(uint8_t *)(frame + 0x10) = faded;
+        brightness = magic_div15((0x1e0 - time) / 4 / 2 * 255);
+        *(uint8_t *)(frame + 0x10) = time / 4 % 2 == 0;
     } else {
-        int32_t step = *(int32_t *)(self + 0x10);
-        uint8_t *layout_vtbl = *(uint8_t **)(self + 0x18);
-        uint32_t entry = *(uint32_t *)(uintptr_t)(ADDR(IntroScreen_StepIds) + (uint32_t)step * 4u);
-        CALL_THIS(*(uint32_t *)(layout_vtbl + 0xc), self + 0x18, entry);
+#define self ((IntroScreen *)self)
+        VCALL(&self->pictures, ASSETLIST_UNLOAD, IntroScreen_StepIds[self->step]);
+        uint32_t next = self->step + 1;
+        self->time = 0;
+        self->step = next;
 
-        uint32_t next_step = *(uint32_t *)(self + 0x10) + 1u;
-        *(uint32_t *)(self + 0x14) = 0;
-        *(uint32_t *)(self + 0x10) = next_step;
-
-        uint8_t *target_vtbl = *(uint8_t **)param;
-        uint32_t result = CALL_THIS(*(uint32_t *)(target_vtbl + 0x44), param, 0);
-        if (*(uint32_t *)(self + 0x10) == 3u) {
-            uint8_t *scenes = *(uint8_t **)(self + 4);
-            uint8_t *scenes_vtbl = *(uint8_t **)scenes;
-            result = CALL_THIS(*(uint32_t *)scenes_vtbl, scenes, 2);
-        }
+        uint32_t result = VCALL(param, SURFACE_FILL_RECT, 0);
+        if (self->step == 3)
+            result = VCALL(self->screen.scenes, 0, SCREEN_TITLE);
         return result;
+#undef self
     }
 
-    int32_t step = *(int32_t *)(self + 0x10);
-    uint8_t *picture_list = *(uint8_t **)(self + 0x68);
-    uint32_t entry = *(uint32_t *)(uintptr_t)(ADDR(IntroScreen_StepIds) + (uint32_t)step * 4u);
-    *(uint32_t *)(frame + 0xc) = entry;
-
-    uint8_t *list_vtbl = *(uint8_t **)picture_list;
-    CALL_THIS(*(uint32_t *)list_vtbl, picture_list, frame + 0xc);
-
-    uint32_t image = *(uint32_t *)(frame + 0xc);
-    uint8_t *layout_vtbl = *(uint8_t **)(self + 0x18);
-    CALL_THIS(*(uint32_t *)(layout_vtbl + 8), self + 0x18, image, 0xffffffffu);
-
-    uint32_t age_array = (uint32_t)(uintptr_t)*(uint8_t **)(self + 0x40);
-    uint32_t flags = *(uint32_t *)(frame + 0x10);
-    image = *(uint32_t *)(frame + 0xc);
-    *(uint32_t *)(uintptr_t)(age_array + image * 4u) = 0;
-
-    uint32_t image_array = (uint32_t)(uintptr_t)*(uint8_t **)(self + 0x78);
-    uint32_t image2 = *(uint32_t *)(frame + 0xc);
-    uint32_t picture = *(uint32_t *)(uintptr_t)(image_array + image2 * 8u + 4u);
-    uint8_t *transition = *(uint8_t **)(self + 0xc) + 0x38c;
-
-    return CALL(Transition_DrawProgress, param, transition, picture, brightness, flags);
+#define self ((IntroScreen *)self)
+    IntroFrame *frame2 = (IntroFrame *)frame;
+#define frame frame2
+    Layout *pictures = &self->pictures;
+    void *mapper = pictures->list.ref.obj;
+    frame->slot = IntroScreen_StepIds[self->step];
+    VCALL(mapper, 0, &frame->slot);
+    VCALL(pictures, 8, frame->slot, 0xffffffff);
+    uint32_t *ages = FIELD(uint32_t *, pictures, 0x28);
+    uint32_t flags = FIELD(uint32_t, frame, 0x10);
+    ages[frame->slot] = 0;
+    void *image = ((OwnedPtr *)pictures->list.images.first)[frame->slot].ptr;
+    Stage *transition = &((Game *)self->screen.game)->stage;
+    return CALL(Transition_DrawProgress, param, transition, image, brightness, flags);
 }

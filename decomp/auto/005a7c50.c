@@ -1,61 +1,63 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x5a7c50, CDECLCALL, uint32_t, Standby_AskMilla, (uint32_t param_1)) {
-    uint32_t t = (uint32_t)((Duel_Seats >> 1) & 3u);
-    if ((t >> (param_1 & 31u)) & 1u)
-        return 1;
+/* the card in a player's place */
+static Card *card_at(uint32_t player, uint32_t place)
+{
+    return (Card *)(ADDR(Place_Card) + place * sizeof(Place) + (player & 1) * sizeof(Player));
+}
 
-    uint32_t val = Duel_ListState;
-    if ((val & 0x7f00u) <= 0x400u) {
-        uint32_t col = (param_1 & 1u) * 0xd44u;
+/* DUEL.list_step, read as the whole Duel_ListState */
+static uint32_t list_step(void)
+{
+    return Duel_ListState >> 8 & 0x7f;
+}
+
+/* whether DUEL.list_step is past the five monster places */
+static uint32_t all_places_asked(void)
+{
+    return (Duel_ListState & 0x7f00) > 0x400;
+}
+
+/* moves DUEL.list_step without touching the rest of the word, state is the word as last read */
+static void add_list_step(uint32_t state, int32_t by)
+{
+    GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)((((state & 0xff00) + by * 0x100) ^ state) & 0x7f00);
+}
+
+/* asks about every Milla the Temporal Magician in the monster places that can be used */
+GAME_FN(0x5a7c50, CDECLCALL, uint32_t, Standby_AskMilla, (uint32_t player)) {
+    if (IS_COMPUTER(player)) return 1;
+
+    if (!all_places_asked()) {
         for (;;) {
-            uint32_t esi = (val >> 8) & 0x7fu;
-            uint32_t entry = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + esi * 0x90u + col);
-            uint32_t edi = entry & 0xfffu;
-
-            if ((uint16_t)CALL(Card_Kind, edi) == 0x243u) {
-                if (CALL(Place_CanUseFaceUp, param_1, esi, edi) != 0) {
-                    uint32_t w = (uint32_t)(*(const uint16_t *)(uintptr_t)(ADDR(Place_Card) + esi * 0x90u + col)) & 0xfffu;
-                    uint32_t a = CALL(Card_Name, w);
-                    uint8_t *dst = (uint8_t *)guest_frame() + 0x10;
-                    CALL(Format_ExpandString, (uint32_t)(uintptr_t)dst, 0xfau, a);
-                    CALL(Dialog_SetText, (uint32_t)(uintptr_t)dst);
-                    CALL(Dialog_SetKind, 1, 0);
-
-                    uint32_t cur = Duel_ListState;
-                    uint16_t x = (uint16_t)((((cur & 0xff00u) + 0x500u) ^ cur) & 0x7f00u);
-                    GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= x;
-                    return 0;
-                }
+            uint32_t place = list_step();
+            Card *monster = card_at(player, place);
+            uint32_t id = monster->id;
+            if ((uint16_t)CALL(Card_Kind, id) == KIND_MILLA_THE_TEMPORAL_MAGICIAN
+                && CALL(Place_CanUseFaceUp, player, place, id) != 0) {
+                uint32_t name = CALL(Card_Name, FIELD(uint16_t, monster, 0) & 0xfff);
+                char *text = (char *)(uintptr_t)(guest_frame() + 0x10);
+                CALL(Format_ExpandString, text, 0xfa, name);
+                CALL(Dialog_SetText, text);
+                CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+                add_list_step(Duel_ListState, 5);
+                return 0;
             }
-
-            {
-                uint32_t cur = Duel_ListState;
-                uint16_t x = (uint16_t)((((cur & 0xff00u) + 0x100u) ^ cur) & 0x7f00u);
-                GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= x;
-            }
-            val = Duel_ListState;
-            if ((val & 0x7f00u) > 0x400u)
-                return 1;
-        }
-    } else {
-        uint32_t e = ((val >> 8) & 0x7fu) - 5u;
-        if (Dialog_Answer != 0) {
-            uint32_t col = (param_1 & 1u) * 0xd44u;
-            uint32_t entry = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + e * 0x90u + col);
-            uint32_t arg2 = ((entry >> 24) & 0x7fu) * 2u + ((entry >> 12) & 1u);
-            uint32_t tmp = ((param_1 << 15) | (e & 0x1fu)) | 0x20u;
-            uint32_t arg1 = (tmp << 16) | (entry & 0xfffu);
-            CALL(Effect_QueueAlways, arg1, arg2);
-            val = Duel_ListState;
-        }
-        {
-            uint16_t x = (uint16_t)((((val & 0xff00u) - 0x301u) ^ val) & 0x7f00u);
-            GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= x;
-        }
-        {
-            uint32_t chk = Duel_ListState & 0x7f00u;
-            return (chk > 0x400u) ? 1u : 0u;
+            add_list_step(Duel_ListState, 1);
+            if (all_places_asked()) return 1;
         }
     }
+
+    /* while the question is up the step is the place asked about plus 5 */
+    uint32_t state = Duel_ListState;
+    uint32_t place = (state >> 8 & 0x7f) - 5;
+    if (Dialog_Answer != 0) {
+        uint32_t card = card_at(player, place)->word;
+        uint32_t serial = Card_Serial(card);
+        uint32_t from = player << 15 | (place & 0x1f) | 0x20;
+        CALL(Effect_QueueAlways, from << 16 | (card & 0xfff), serial);
+        state = Duel_ListState;
+    }
+    add_list_step(state, -4);
+    return all_places_asked();
 }

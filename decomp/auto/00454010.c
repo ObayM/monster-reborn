@@ -1,15 +1,30 @@
+#include "../types/asset_list.h"
 #include "../cards.h"
+#include "../types/image_list.h"
 #include "../pictures.h"
 
-#define SELF(off) FIELD(int, self, off)
+/* the ending for holding all five pieces of Exodia */
+typedef struct ExodiaEffect {
+    uint32_t vtbl;              /* 0x00 */
+    uint8_t active;             /* 0x04 */
+    uint8_t unknown_05[0x0b];
+    int32_t time;               /* 0x10 */
+    uint8_t unknown_14;         /* 0x14  cleared when it's over */
+    uint8_t unknown_15[3];
+    Layout pictures;            /* 0x18  each one's second number is where it goes, as x * 1000 + y */
+    uint8_t unknown_a4[8];
+    Vector sparks;              /* 0xac  of SharedRef to ExodiaSpark */
+} ExodiaEffect;
+_Static_assert(offsetof(ExodiaEffect, pictures) == 0x18 && offsetof(ExodiaEffect, sparks) == 0xac, "ExodiaEffect");
+
 /* where picture n of the animation goes, as x * 1000 + y */
-#define SPOT(n) FIELD(int, FIELD(uint32_t, self, 0x20), (n) * 8 + 4)
-#define PUT(dst, pic, x, y, part, size, clip) CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, part, size, clip)
+#define SPOT(n) (((AssetEntry *)self->pictures.list.names)[n].priority)
+#define PUT(dst, pic, x, y, part, size, clip) VCALL(dst, 0x4c, pic, x, y, part, size, clip)
 #define SOUND(n) CALL(Sound_Play, n, 0)
 
-static uint32_t picture_at(uint8_t *list, int n) { return picture(list, &n); }
+static uint32_t picture_at(Layout *list, int n) { return picture(list, &n); }
 
-static void measure(uint8_t *list, int n, int *w, int *h)
+static void measure(Layout *list, int n, int *w, int *h)
 {
     uint32_t pic = picture_at(list, n);
     PICTURE_SIZE(pic, w, h);
@@ -32,9 +47,9 @@ static uint32_t card_picture(int k)
 }
 
 /* a set's two mirrored halves and its middle picture */
-static void draw_set(uint8_t *self, uint32_t dst, int set, int *w, int *h)
+static void draw_set(ExodiaEffect *self, uint32_t dst, int set, int *w, int *h)
 {
-    uint8_t *list = self + 0x18;
+    Layout *list = &self->pictures;
     int at = SPOT(set * 3 + 4);
     uint32_t pic;
     measure(list, set * 3 + 4, w, h);
@@ -48,7 +63,7 @@ static void draw_set(uint8_t *self, uint32_t dst, int set, int *w, int *h)
     PUT(dst, pic, at / 1000 - *w / 2 + 400, at % 1000 - *h / 2, 0, 0, 0);
 }
 
-static void spawn_sparkle(uint8_t *list, int width, int x, int y, void **made)
+static void spawn_sparkle(Layout *list, int width, int x, int y, void **made)
 {
     void *room = (void *)CALL(Mem_Alloc, 0x20);
     *made = 0;
@@ -59,17 +74,17 @@ static void spawn_sparkle(uint8_t *list, int width, int x, int y, void **made)
 }
 
 /* the five-pieces-of-Exodia ending: the cards appear in a circle and burn up, then the giant shows itself and attacks */
-GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t dst))
+GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (ExodiaEffect *self, uint32_t dst))
 {
     uint32_t back = whole_screen(GAME_VAR(uint8_t *, ADDR(Game_Instance)) + 0x3a0);
     uint32_t shot = whole_screen(GAME_VAR(uint8_t *, ADDR(Game_Instance)) + 0x3b0);
-    uint8_t *list = self + 0x18;
-    int t = SELF(0x10), w, h;
+    Layout *list = &self->pictures;
+    int t = self->time, w, h;
     uint32_t pic;
 
     if (t < 0x13c) {
         DRAW_PART(dst, shot, 0, 0, 0, 0);
-        int age = SELF(0x10) * 0x10;
+        int age = self->time * 0x10;
         measure(list, 0, &w, &h);
         for (int k = 0; k < 5; k++, age -= 0x400) {
             int x, y;
@@ -89,7 +104,7 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
         measure(list, 0, &w, &h);
         int card[2] = { GAME_VAR(int, ADDR(CardArt_FullWidth)) / 2, GAME_VAR(int, ADDR(CardArt_FullHeight)) / 2 };
         int edge = at % 1000;
-        uint32_t first[4], second[4];
+        SharedRef first, second;
         for (int k = 0; k < 5; k++) {
             int x, y;
             circle(k, &x, &y);
@@ -100,19 +115,19 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
             PUT(dst, pic, x - w / 2, y + part.top - h / 2, &part, 0, 0);
             if (edge < part.top && part.top < h - edge) {
                 void *sparkle;
-                uint8_t *sparkles = self + 0xac;
+                Vector *sparks = &self->sparks;
                 spawn_sparkle(list, card[0], x, y + part.top - h / 2, &sparkle);
-                CALL(SharedRef_InitEffect, first, 0, 0);
-                CALL(SharedRef_Set, first, sparkle);
-                CALL(Vector_InsertEffectRef, sparkles, FIELD(uint32_t, sparkles, 8), first);
-                CALL(SharedRef_DestructEffect, first);
+                CALL(SharedRef_InitEffect, &first, 0, 0);
+                CALL(SharedRef_Set, &first, sparkle);
+                CALL(Vector_InsertEffectRef, sparks, sparks->last, &first);
+                CALL(SharedRef_DestructEffect, &first);
                 spawn_sparkle(list, card[0], x, y + part.top - h / 2, &sparkle);
-                CALL(SharedRef_InitEffect, second, 0, 0);
-                CALL(SharedRef_Set, second, sparkle);
-                CALL(Vector_InsertEffectRef, sparkles, FIELD(uint32_t, sparkles, 8), second);
-                second[0] = ADDR(EffectRef_Vtable);
-                CALL(SharedRef_Release, second);
-                second[0] = ADDR(BaseRef_Vtable);
+                CALL(SharedRef_InitEffect, &second, 0, 0);
+                CALL(SharedRef_Set, &second, sparkle);
+                CALL(Vector_InsertEffectRef, sparks, sparks->last, &second);
+                second.vtbl = ADDR(EffectRef_Vtable);
+                CALL(SharedRef_Release, &second);
+                second.vtbl = ADDR(BaseRef_Vtable);
             }
         }
         return;
@@ -142,7 +157,7 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
             int x, y;
             circle(k, &x, &y);
             pic = card_picture(k);
-            CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, x - card[0] / 2, y - card[1] / 2, fade, 0, card, 0);
+            VCALL(dst, 0x18, pic, x - card[0] / 2, y - card[1] / 2, fade, 0, card, 0);
         }
         return;
     }
@@ -179,7 +194,7 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
         if (t == 0) {
             DRAW_PART(back, shot, 0, 0, 0, 0);
             draw_set(self, back, blink, &w, &h);
-            for (int k = 0; k < 3; k++) CALL_THIS(VIRTUAL(list, 0xc), list, k + 3);
+            for (int k = 0; k < 3; k++) VCALL(list, ASSETLIST_UNLOAD, k + 3);
         }
         DRAW_PART(dst, back, 0, 0, 0, 0);
         if (blink) draw_set(self, dst, blink, &w, &h);
@@ -194,7 +209,7 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
     if (t < 0xc0) {
         if (t == 0) {
             SOUND(0x1000001b);
-            for (int k = 0; k < 3; k++) CALL_THIS(VIRTUAL(list, 0xc), list, k + 6);
+            for (int k = 0; k < 3; k++) VCALL(list, ASSETLIST_UNLOAD, k + 6);
             DRAW_PART(back, shot, 0, 0, 0, 0);
             draw_set(self, back, 2, &w, &h);
             int at = SPOT(2);
@@ -232,7 +247,7 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
         CALL(Transition_DrawWipe, dst, back, shot, 0, 0, (0x20 - t) << 3);
         return;
     }
-    self[0x14] = 0;
+    self->unknown_14 = 0;
     DRAW_PART(dst, shot, 0, 0, 0, 0);
-    self[4] = t - 0x20 < 5;
+    self->active = t - 0x20 < 5;
 }

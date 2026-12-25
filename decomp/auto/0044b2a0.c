@@ -1,26 +1,28 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* the assign step of a shared_ptr copy assignment, inlined by the compiler */
-static void SharedRef_AssignInline(uint32_t dst, uint32_t src) {
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dst, 0), 4), dst);
-    if (FIELD(uint32_t, src, 8) != 0) {
-        FIELD(uint32_t, dst, 8) = src;
-        FIELD(uint32_t, dst, 0xc) = FIELD(uint32_t, src, 0xc);
-        FIELD(uint32_t, FIELD(uint32_t, src, 0xc), 8) = dst;
-        FIELD(uint32_t, src, 0xc) = dst;
+/* assigns one shared reference to another, written out by the compiler */
+static void SharedRef_AssignInline(SharedRef *dst, SharedRef *src)
+{
+    VCALL(dst, 4);
+    if (src->next) {
+        dst->next = src;
+        dst->prev = src->prev;
+        src->prev->next = dst;
+        src->prev = dst;
     }
-    FIELD(uint32_t, dst, 4) = FIELD(uint32_t, src, 4);
+    dst->obj = src->obj;
 }
 
-/* vector<SharedRef>::insert(pos, n, value): fill insert, element size 0x10 */
-GAME_FN(0x44b2a0, THISCALL, void, Vector_InsertReplayEvents, (uint32_t self, uint32_t pos, uint32_t n, uint32_t value)) {
+/* std::vector<SharedRef>::insert(pos, n, value) */
+GAME_FN(0x44b2a0, THISCALL, void, Vector_InsertReplayEvents,
+        (Vector *self, uint32_t pos, uint32_t n, uint32_t value)) {
     uint32_t last = FIELD(uint32_t, self, 8);
     if ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xc) - last)) >> 4) < n) {
+        /* no room: everything moves into a new buffer */
         uint32_t first = FIELD(uint32_t, self, 4);
         uint32_t grow;
         int32_t count, alloc_count;
-        uint32_t block, from, fill, out, last2, old_first;
-        uint32_t i;
+        uint32_t block, from, fill, out, old_last, old_first;
         if (first == 0 || n >= (uint32_t)(((int32_t)(last - first)) >> 4))
             grow = n;
         else
@@ -30,89 +32,89 @@ GAME_FN(0x44b2a0, THISCALL, void, Vector_InsertReplayEvents, (uint32_t self, uin
         else
             count = (int32_t)(grow + (uint32_t)(((int32_t)(last - first)) >> 4));
         alloc_count = count;
-        if (alloc_count < 0) alloc_count = 0;
+        if (alloc_count < 0)
+            alloc_count = 0;
         block = CALL(Mem_Alloc, (uint32_t)alloc_count << 4);
         out = block;
-        for (from = FIELD(uint32_t, self, 4); from != pos; from += 0x10) {
+        for (from = FIELD(uint32_t, self, 4); from != pos; from += sizeof(SharedRef)) {
             CALL(SharedRef_CopyReplayEvent, out, from);
-            out += 0x10;
+            out += sizeof(SharedRef);
         }
         fill = out;
-        for (i = n; i != 0; i--) {
+        for (uint32_t i = n; i != 0; i--) {
             CALL(SharedRef_CopyReplayEvent, fill, value);
-            fill += 0x10;
+            fill += sizeof(SharedRef);
         }
         out = (n << 4) + out;
-        last2 = FIELD(uint32_t, self, 8);
-        for (from = pos; from != last2; from += 0x10) {
+        old_last = FIELD(uint32_t, self, 8);
+        for (from = pos; from != old_last; from += sizeof(SharedRef)) {
             CALL(SharedRef_CopyReplayEvent, out, from);
-            out += 0x10;
+            out += sizeof(SharedRef);
         }
-        last2 = FIELD(uint32_t, self, 8);
-        for (from = FIELD(uint32_t, self, 4); from != last2; from += 0x10) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, from, 0), 0), from, 0);
-        }
+        old_last = FIELD(uint32_t, self, 8);
+        for (from = FIELD(uint32_t, self, 4); from != old_last; from += sizeof(SharedRef))
+            VCALL(from, 0, 0);
         CALL(Mem_Free, FIELD(uint32_t, self, 4));
         old_first = FIELD(uint32_t, self, 4);
-        FIELD(uint32_t, self, 0xc) = ((uint32_t)count << 4) + block;
+        FIELD(uint32_t, self, 0xc) = (((uint32_t)count << 4) + block);
         if (old_first != 0) {
             FIELD(uint32_t, self, 4) = block;
-            FIELD(uint32_t, self, 8) = ((((uint32_t)((int32_t)(FIELD(uint32_t, self, 8) - old_first) >> 4)) + n) << 4) + block;
+            FIELD(uint32_t, self, 8) = (((((uint32_t)((int32_t)(FIELD(uint32_t, self, 8) - old_first) >> 4)) + n) << 4)
+                                       + block);
         } else {
             FIELD(uint32_t, self, 4) = block;
-            FIELD(uint32_t, self, 8) = (n << 4) + block;
+            FIELD(uint32_t, self, 8) = ((n << 4) + block);
         }
         return;
     }
     if ((uint32_t)(((int32_t)(last - pos)) >> 4) < n) {
-        /* the shifted tail would run past last: copy what fits, fill the rest with value, assign value over the old tail */
-        uint32_t off = n << 4;
+        /* the moved tail runs past the old end: copy it there, fill the rest, assign over the old tail */
+        uint32_t size = n << 4;
         uint32_t from, to, tail, rest;
-        to = pos + off;
-        for (from = pos; from != last; from += 0x10) {
+        to = pos + size;
+        for (from = pos; from != last; from += sizeof(SharedRef)) {
             CALL(SharedRef_CopyReplayEvent, to, from);
-            to += 0x10;
+            to += sizeof(SharedRef);
         }
         tail = FIELD(uint32_t, self, 8);
         rest = n - (uint32_t)(((int32_t)(tail - pos)) >> 4);
         do {
             CALL(SharedRef_CopyReplayEvent, tail, value);
-            tail += 0x10;
+            tail += sizeof(SharedRef);
             rest--;
         } while (rest != 0);
         tail = FIELD(uint32_t, self, 8);
-        for (from = pos; from != tail; from += 0x10) {
+        for (from = pos; from != tail; from += sizeof(SharedRef))
             CALL(SharedRef_Assign, from, value);
-        }
-        FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + off;
+        FIELD(uint32_t, self, 8) = (FIELD(uint32_t, self, 8) + size);
         return;
     }
     if (n != 0) {
-        /* everything fits: copy the last n elements to the end, shift the rest up by assignment, write value into the gap */
-        uint32_t off = n << 4;
-        uint32_t src = last - off;
+        /* copy the last n to the end, shift the rest up, write value into the gap */
+        uint32_t size = n << 4;
+        uint32_t src = last - size;
         uint32_t dst = last;
-        uint32_t to, from, p, stop;
+        uint32_t to, from;
         while (src != last) {
             CALL(SharedRef_CopyReplayEvent, dst, src);
-            src += 0x10;
-            dst += 0x10;
+            src += sizeof(SharedRef);
+            dst += sizeof(SharedRef);
         }
         to = FIELD(uint32_t, self, 8);
-        from = to - off;
+        from = to - size;
         if (pos != from) {
             do {
-                from -= 0x10;
-                to -= 0x10;
+                from -= sizeof(SharedRef);
+                to -= sizeof(SharedRef);
                 if (to != from)
-                    SharedRef_AssignInline(to, from);
+                    SharedRef_AssignInline((SharedRef *)to, (SharedRef *)from);
             } while (from != pos);
         }
-        stop = pos + off;
-        for (p = pos; p != stop; p += 0x10) {
-            if (p != value)
-                SharedRef_AssignInline(p, value);
+        uint32_t stop = pos + size;
+        for (uint32_t gap = pos; gap != stop; gap += sizeof(SharedRef)) {
+            if (gap != value)
+                SharedRef_AssignInline((SharedRef *)gap, (SharedRef *)value);
         }
-        FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + off;
+        FIELD(uint32_t, self, 8) = (FIELD(uint32_t, self, 8) + size);
     }
 }

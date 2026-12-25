@@ -1,116 +1,83 @@
+#include "../types/asset_list.h"
+#include "../types/deck_table.h"
 #include "../pictures.h"
+#include "../types/trunk_panel.h"
 
-/* draws the trunk panel: frame and column pictures, the scroll bar, then the copies and limit labels of each visible deck row */
-GAME_FN(0x46ddb0, THISCALL, uint32_t, TrunkPanel_Draw, (uint8_t *self, uint32_t view))
+/* a global that is read where it stands, every time */
+#define NOW(v) (*(volatile int32_t *)&(v))
+
+/* v / 128 */
+static int32_t Div128(int32_t v)
 {
+    return (v + ((v >> 31) & 0x7f)) >> 7;
+}
+
+/* draws one of the list's pictures, the screen's table of functions is read before the picture is asked for */
+static void DrawListPicture(TrunkPanel *self, Surface *view, uint32_t number, uint32_t draw, int32_t x, int32_t y)
+{
+    uint32_t *table = FIELD(uint32_t *, view, 0);
+    uint32_t picture = CALL(ImageList_Get, &self->pictures, number);
+    CALL_THIS(table[draw / 4], view, picture, x, y, 0, 0, 0);
+}
+
+/* how many lines of the list have a card, at most 10 */
+static int32_t VisibleLines(TrunkPanel *self)
+{
+    Vector *cards = &((DeckTable *)self->table)->shown[DECK_ROW_TRUNK];
+    if (!cards->first)
+        return 0;
+    if ((int32_t)((cards->last - cards->first) & 0xfffffff0) > 0xa0)
+        return 10;
+    return (int32_t)(cards->last - cards->first) >> 4;
+}
+
+/* draws the trunk panel: frame and column pictures, the scroll bar, then places the copies and limit labels of each line */
+GAME_FN(0x46ddb0, THISCALL, uint32_t, TrunkPanel_Draw, (TrunkPanel *self, Surface *view)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t pictures = (uint32_t)(uintptr_t)(self + 0x11c);
-    uint32_t *vtbl;
-    uint32_t slide;
-    uint32_t picture;
+    struct rect *shown = (struct rect *)(frame + 0x10);
+    volatile uint32_t *slot = (volatile uint32_t *)(frame + 0x24);
 
-    slide = *(volatile uint32_t *)(uintptr_t)ADDR(TrunkPanel_SlideX);
-    *(volatile uint32_t *)(frame + 0x18) = (uint32_t)(0xbd - slide);
-    *(volatile uint32_t *)(frame + 0x10) = 0;
-    *(volatile uint32_t *)(frame + 0x14) = 0;
-    *(volatile uint32_t *)(frame + 0x1c) = 0x258;
+    volatile struct rect *bounds = shown;
+    bounds->right = 0xbd - NOW(TrunkPanel_SlideX);
+    bounds->left = 0;
+    bounds->top = 0;
+    bounds->bottom = 600;
 
-    vtbl = *(uint32_t **)(uintptr_t)view;
-    picture = CALL(ImageList_Get, (void *)(uintptr_t)pictures, 6);
-    CALL_THIS(vtbl[3], (void *)(uintptr_t)view, picture, 0x247, 0, 0, 0, 0);
+    DrawListPicture(self, view, 6, SURFACE_DRAW, 0x247, 0);
+    DrawListPicture(self, view, 7, SURFACE_DRAW, 0x247, 0x255);
+    uint32_t *table = FIELD(uint32_t *, view, 0);
+    int32_t x = NOW(TrunkPanel_SlideX) + 0x2a8;
+    CALL_THIS(table[SURFACE_COPY_KEYED / 4], view, &self->surface, x, 0, shown, 0, 0);
 
-    vtbl = *(uint32_t **)(uintptr_t)view;
-    picture = CALL(ImageList_Get, (void *)(uintptr_t)pictures, 7);
-    CALL_THIS(vtbl[3], (void *)(uintptr_t)view, picture, 0x247, 0x255, 0, 0, 0);
+    int32_t open = self->open - 0x80;
+    int32_t y = Div128((open > 0 ? open : 0) * 39) - 39;
+    DrawListPicture(self, view, 2, SURFACE_COPY_KEYED, 0x26c, y);
 
-    vtbl = *(uint32_t **)(uintptr_t)view;
-    slide = *(volatile uint32_t *)(uintptr_t)ADDR(TrunkPanel_SlideX);
-    CALL_THIS(vtbl[2], (void *)(uintptr_t)view,
-              (uint32_t)(uintptr_t)(self + 0x1a8),
-              slide + 0x2a8,
-              0,
-              (uint32_t)(uintptr_t)(frame + 0x10),
-              0, 0);
+    *slot = 1;
+    VCALL(self->pictures.list.ref.obj, ASSETLIST_LOAD_FROM_FILE, slot);
+    uint32_t number = *slot;
+    VCALL(&self->pictures, ASSETLIST_USE, number, 0xffffffff);
+    number = *slot;
+    ((volatile int32_t *)((AssetList *)&self->pictures)->age.data)[number] = 0;
+    number = *slot;
+    void *picture = ((OwnedPtr *)self->pictures.list.images.first)[number].ptr;
+    VCALL(view, SURFACE_COPY_KEYED, picture, 0x2ff, 0, 0, 0, 0);
 
-    {
-        int32_t open = (int32_t)(*(uint32_t *)(self + 0x104) - 0x80);
-        uint32_t shown = (open > 0) ? (uint32_t)open : 0;
-        int32_t cards_y = (int32_t)(shown * 0x27);
-        cards_y = (cards_y + ((cards_y >> 31) & 0x7f)) >> 7;
-        cards_y -= 0x27;
-        vtbl = *(uint32_t **)(uintptr_t)view;
-        picture = CALL(ImageList_Get, (void *)(uintptr_t)pictures, 2);
-        CALL_THIS(vtbl[2], (void *)(uintptr_t)view, picture, 0x26c, (uint32_t)cards_y, 0, 0, 0);
+    VCALL(&self->scroll, CONTROL_DRAW, view);
+
+    uint32_t end = (uint32_t)&self->copies[0].y;    /* returned, just past the last line placed */
+    for (int32_t line = 0; line < VisibleLines(self); line++, end += sizeof(Label)) {
+        int32_t top = NOW(DeckTable_OriginY);
+        int32_t left = NOW(DeckTable_ListOriginX);
+        int32_t slide = NOW(TrunkPanel_SlideX);
+        NOW(self->copies[line].y) = line * 55 + top + 35;
+        NOW(self->copies[line].x) = left + slide + 15;
+
+        top = NOW(DeckTable_OriginY);
+        left = NOW(DeckTable_ListOriginX);
+        slide = NOW(TrunkPanel_SlideX);
+        NOW(self->limits[line].y) = line * 55 + top - 2;
+        NOW(self->limits[line].x) = left + slide - 1;
     }
-
-    *(volatile uint32_t *)(frame + 0x24) = 1;
-
-    {
-        uint32_t selector = *(uint32_t *)(self + 0x16c);
-        uint32_t *selector_vtbl = *(uint32_t **)(uintptr_t)selector;
-        CALL_THIS(selector_vtbl[0], (void *)(uintptr_t)selector, (uint32_t)(uintptr_t)(frame + 0x24));
-    }
-    {
-        uint32_t row = *(volatile uint32_t *)(frame + 0x24);
-        uint32_t *list_vtbl = *(uint32_t **)(uintptr_t)(self + 0x11c);
-        CALL_THIS(list_vtbl[2], (void *)(uintptr_t)(self + 0x11c), row, 0xffffffff);
-    }
-    {
-        uint32_t row = *(volatile uint32_t *)(frame + 0x24);
-        uint32_t marks = *(uint32_t *)(self + 0x144);
-        *(volatile uint32_t *)(uintptr_t)(marks + row * 4) = 0;
-    }
-    {
-        uint32_t row = *(volatile uint32_t *)(frame + 0x24);
-        uint32_t texts = *(uint32_t *)(self + 0x17c);
-        uint32_t text = *(uint32_t *)(uintptr_t)(texts + row * 8 + 4);
-        uint32_t *text_vtbl = *(uint32_t **)(uintptr_t)view;
-        CALL_THIS(text_vtbl[2], (void *)(uintptr_t)view, text, 0x2ff, 0, 0, 0, 0);
-    }
-    {
-        uint32_t *scroll_vtbl = *(uint32_t **)(uintptr_t)(self + 0x10);
-        CALL_THIS(scroll_vtbl[5], (void *)(uintptr_t)(self + 0x10), view);
-    }
-
-    {
-        uint32_t row = 0;
-        uint32_t row_y = 0;
-        uint32_t labels = (uint32_t)(uintptr_t)self + 0x3d8c;
-        for (;;) {
-            uint32_t table = *(uint32_t *)(self + 0x228);
-            uint32_t first = *(uint32_t *)(uintptr_t)(table + 0xe4);
-            int32_t rows;
-            if (first != 0) {
-                uint32_t size = (*(uint32_t *)(uintptr_t)(table + 0xe8) - first) & 0xfffffff0;
-                if ((int32_t)size > 0xa0)
-                    rows = 10;
-                else
-                    rows = (int32_t)(*(uint32_t *)(uintptr_t)(table + 0xe8) - first) >> 4;
-            } else {
-                rows = 0;
-            }
-            if ((int32_t)row >= rows)
-                break;
-            {
-                uint32_t column_y = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_OriginY);
-                uint32_t column_x = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_ListOriginX);
-                uint32_t open_slide = *(volatile uint32_t *)(uintptr_t)ADDR(TrunkPanel_SlideX);
-                uint32_t limit_y;
-                uint32_t limit_x;
-                row++;
-                *(volatile uint32_t *)(uintptr_t)labels = row_y + column_y + 0x23;
-                *(volatile uint32_t *)(uintptr_t)(labels - 4) = column_x + open_slide + 0xf;
-                column_y = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_OriginY);
-                column_x = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_ListOriginX);
-                open_slide = *(volatile uint32_t *)(uintptr_t)ADDR(TrunkPanel_SlideX);
-                limit_y = row_y + column_y - 2;
-                row_y += 0x37;
-                limit_x = column_x + open_slide - 1;
-                *(volatile uint32_t *)(uintptr_t)(labels + 0x870) = limit_y;
-                *(volatile uint32_t *)(uintptr_t)(labels + 0x86c) = limit_x;
-                labels += 0xd8;
-            }
-        }
-        return labels;
-    }
+    return end;
 }

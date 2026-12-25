@@ -15,14 +15,32 @@ _Static_assert(offsetof(TextImage, font) == 0x0c, "TextImage.font");
 _Static_assert(offsetof(TextImage, draw_x) == 0x58, "TextImage.draw_x");
 _Static_assert(offsetof(TextImage, vertical) == 0x60, "TextImage.vertical");
 
-/* reads a virtual function entry by its byte offset in the object's vtable */
-static uint32_t VTable_Slot(void *obj, uint32_t offset) {
-    return FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, obj, 0), offset);
+enum { TEXTIMAGE_GET_SIZE = 0x38, TEXTIMAGE_CREATE = 0x68 };
+enum { CANVAS_ALPHA_FLAG = 0x90 };
+
+/* The text was just redrawn, so the canvas counts as having no alpha. */
+static void ClearAlphaFlag(Canvas *canvas)
+{
+    uint8_t *flag = (uint8_t *)VCALL(canvas, CANVAS_ALPHA_FLAG);
+    *flag = 0;
+}
+
+static void ReleaseText(uint8_t *text)
+{
+    if (text != NULL) {
+        uint8_t users = *(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
+        } else {
+            *(text - 1) = (uint8_t)(users - 1);
+        }
+    }
 }
 
 /* Redraws the text image. With image->vertical set (vertical text) the text is drawn onto a scratch
  * canvas and copied rotated into the image's own canvas; returns 0, or 1/2 on failure. */
-GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (TextImage *image)) {
+GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (TextImage *image))
+{
     Font *font = &image->font;
     uint32_t width, height, canvas_width, canvas_height;
     uint32_t text[4];       /* the face to restore afterwards, a std::string as raw fields */
@@ -37,58 +55,51 @@ GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (TextImage *image)) {
                 height = 1;
                 width = 1;
             }
-            if (CALL_THIS(VTable_Slot(image, 0x68), image, width, height, 0) != 0)
+            if (VCALL(image, TEXTIMAGE_CREATE, width, height, 0) != 0) {
                 return 1;
+            }
         }
         {
             uint32_t dc = CALL(Canvas_GetDC, image->canvas);
             CALL(Font_DrawText, font, dc, image->draw_x, image->draw_y);
         }
-        {
-            uint8_t *canvas = (uint8_t *)image->canvas;
-            uint8_t *flag = (uint8_t *)CALL_THIS(VTable_Slot(canvas, 0x90), canvas);
-            *flag = 0;
-        }
+        ClearAlphaFlag(image->canvas);
         return 0;
     }
 
     /* copy the face text into a local string, and give the font a face that draws vertically */
     {
-        const uint8_t *src = (const uint8_t *)FIELD(uint32_t, image, 0x38);
+        const uint8_t *src = (const uint8_t *)font->face.text;
         uint32_t length = 0;
         int needs_at_face = 1;
-        if (src == NULL)
+        if (src == NULL) {
             src = (const uint8_t *)ADDR(String_Empty);
+        }
         text[0] = 0;
         CALL(String_Tidy, text, 0);
-        while (src[length] != 0)
+        while (src[length] != 0) {
             length++;
+        }
         if ((uint8_t)CALL(String_Reserve, text, length, 1) != 0) {
             uint8_t *dst = (uint8_t *)text[1];
-            uint32_t i;
-            for (i = 0; i < length; i++)
+            for (uint32_t i = 0; i < length; i++) {
                 dst[i] = src[i];
+            }
             CALL(String_SetLength, text, length);
         }
         if (text[2] != 0) {
             const uint8_t *p = (const uint8_t *)text[1];
-            if (p == NULL)
+            if (p == NULL) {
                 p = (const uint8_t *)ADDR(String_Empty);
-            if (*p == '@')
+            }
+            if (*p == '@') {
                 needs_at_face = 0;
+            }
         }
         if (needs_at_face) {
             uint32_t face = CALL(String_Prepend, at_face, '@', text);
-            uint8_t *users;
             CALL(Font_SetFace, font, face);
-            users = (uint8_t *)at_face[1];
-            if (users != NULL) {
-                uint8_t refs = *(users - 1);
-                if (refs == 0 || refs == 0xff)
-                    CALL(Mem_Free, users - 1);
-                else
-                    *(users - 1) = (uint8_t)(refs - 1);
-            }
+            ReleaseText((uint8_t *)at_face[1]);
         }
     }
 
@@ -99,17 +110,17 @@ GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (TextImage *image)) {
             width = 1;
         }
         /* the canvas is given the text's height and width the other way round */
-        if (CALL_THIS(VTable_Slot(image, 0x68), image, height, width, 0) != 0) {
+        if (VCALL(image, TEXTIMAGE_CREATE, height, width, 0) != 0) {
             result = 1;
             goto done;
         }
     } else {
-        CALL_THIS(VTable_Slot(image, 0x38), image, &width, &height);
+        VCALL(image, TEXTIMAGE_GET_SIZE, &width, &height);
     }
 
     {
-        uint32_t offset_x = FIELD(uint32_t, image, 0x50);
-        uint32_t offset_y = FIELD(uint32_t, image, 0x54);
+        uint32_t offset_x = font->offset_x;
+        uint32_t offset_y = font->offset_y;
         /* the offsets rotate with the text */
         CALL(Font_SetOffset, font, offset_y, -offset_x);
         CALL(CanvasRef_Construct, scratch);
@@ -123,39 +134,24 @@ GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (TextImage *image)) {
             uint32_t dc = CALL(Canvas_GetDC, scratch[2]);
             CALL(Font_DrawText, font, dc, image->draw_x, image->draw_y);
         }
-        CALL_THIS(VTable_Slot(image, 0x38), image, &canvas_width, &canvas_height);
+        VCALL(image, TEXTIMAGE_GET_SIZE, &canvas_width, &canvas_height);
 
         /* copy the scratch canvas into the image's canvas, one rotated column at a time */
-        {
-            int32_t row = 0;
-            if ((int32_t)height > 0) {
-                do {
-                    uint32_t dst_pixels = CALL(Canvas_GetPixels, image->canvas);
-                    uint32_t *dst = (uint32_t *)(dst_pixels + (canvas_width - (uint32_t)row) * 4 - 4);
-                    uint32_t scratch_canvas = scratch[2];
-                    uint32_t bounds = CALL(Canvas_GetBounds, scratch_canvas);
-                    uint32_t src_pixels = CALL(Canvas_GetPixels, scratch_canvas);
-                    uint32_t *src = (uint32_t *)(src_pixels + FIELD(uint32_t, (uint8_t *)bounds, 8) * (uint32_t)row * 4);
-                    int32_t col = 0;
-                    if ((int32_t)width > 0) {
-                        do {
-                            uint32_t pixel = *src;
-                            src++;
-                            *dst = pixel;
-                            col++;
-                            dst += canvas_width;
-                        } while (col < (int32_t)width);
-                    }
-                    row++;
-                } while (row < (int32_t)height);
+        for (int32_t row = 0; row < (int32_t)height; row++) {
+            uint32_t dst_pixels = CALL(Canvas_GetPixels, image->canvas);
+            uint32_t *dst = (uint32_t *)(dst_pixels + (canvas_width - (uint32_t)row) * 4 - 4);
+            uint32_t scratch_canvas = scratch[2];
+            int32_t *bounds = (int32_t *)CALL(Canvas_GetBounds, scratch_canvas);
+            uint32_t src_pixels = CALL(Canvas_GetPixels, scratch_canvas);
+            uint32_t *src = (uint32_t *)(src_pixels + bounds[2] * (uint32_t)row * 4);
+            for (int32_t col = 0; col < (int32_t)width; col++, dst += canvas_width) {
+                uint32_t pixel = *src;
+                src++;
+                *dst = pixel;
             }
         }
         CALL(Font_SetOffset, font, offset_x, offset_y);
-        {
-            uint8_t *canvas = (uint8_t *)image->canvas;
-            uint8_t *flag = (uint8_t *)CALL_THIS(VTable_Slot(canvas, 0x90), canvas);
-            *flag = 0;
-        }
+        ClearAlphaFlag(image->canvas);
         CALL(CanvasRef_Destruct, scratch);
         result = 0;
     }
