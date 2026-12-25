@@ -1,26 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct Card596be0 {
-    uint16_t w00; /* 0x00 */
-    uint8_t  b02; /* 0x02 */
-    uint8_t  b03; /* 0x03 */
-    uint16_t w04; /* 0x04 */
-} Card596be0;
-_Static_assert(offsetof(Card596be0, b02) == 2 && offsetof(Card596be0, w04) == 4, "Card596be0");
-
-static uint32_t Card596be0_Finish(Card596be0 *card, uint32_t uVar2, uint32_t iVar4)
+static uint32_t InsectImitation_Finish(Effect *effect, uint32_t player, uint32_t place)
 {
-    uint32_t offset = iVar4 * 0x90u + (uVar2 & 1u) * 0xd44u;
+    uint32_t offset = place * 0x90u + (player & 1u) * 0xd44u;
     uint16_t *base = &GAME_VAR(uint16_t, ADDR(Place_Card));
     uint16_t raw = *(uint16_t *)((uint8_t *)base + offset);
     uint32_t value = ((uint32_t)raw) & 0xfffu;
     uint32_t result = CALL(Card_Level, value);
     result = result + 1u;
-    CALL(Effect_PushTarget, card, result);
+    CALL(Effect_PushTarget, effect, result);
     return 1;
 }
 
-GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) {
+GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Effect *effect))
+{
     uint8_t state = Ask_TargetStep;
 
     if (state == 0) {
@@ -28,20 +21,20 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) 
         uint32_t shift;
         uint32_t outer;
 
-        card->w04 &= 0x1fff;
+        effect->flags &= 0x1fff;
 
         bits = ((uint32_t)Duel_Seats >> 1) & 3u;
-        shift = (uint32_t)(card->b02 & 1u);
+        shift = (uint32_t)(FIELD(uint8_t, effect, 2) & 1u);
 
         if (((bits >> shift) & 1u) != 0) {
             for (outer = 0; outer < 2u; ++outer) {
-                uint32_t u = ((uint32_t)(card->b02 & 1u)) ^ ((outer == 0u) ? 1u : 0u);
-                uint32_t inner;
+                uint32_t player = ((uint32_t)(FIELD(uint8_t, effect, 2) & 1u)) ^ ((outer == 0u) ? 1u : 0u);
+                uint32_t place;
 
-                for (inner = 0; inner < 5u; ++inner) {
-                    if (CALL(Effect_IsTarget, card, u, inner) != 0) {
-                        CALL(Place_Tribute, u, inner);
-                        return Card596be0_Finish(card, u, inner);
+                for (place = 0; place < 5u; ++place) {
+                    if (CALL(Effect_IsTarget, effect, player, place) != 0) {
+                        CALL(Place_Tribute, player, place);
+                        return InsectImitation_Finish(effect, player, place);
                     }
                 }
             }
@@ -74,20 +67,20 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) 
         }
 
         {
-            uint32_t eax = Cursor_Place;
-            uint32_t ecx = Cursor_Index;
-            uint32_t esi = Cursor_Player;
-            uint32_t edi = eax + ecx;
+            uint32_t cursor_place = Cursor_Place;
+            uint32_t cursor_index = Cursor_Index;
+            uint32_t cursor_player = Cursor_Player;
+            uint32_t place = cursor_place + cursor_index;
 
-            if (CALL(Effect_IsTarget, card, esi, edi) == 0) {
+            if (CALL(Effect_IsTarget, effect, cursor_player, place) == 0) {
                 return 0;
             }
             if (CALL(Pick_IsConfirmed) == 0) {
                 return 0;
             }
 
-            CALL(Place_Tribute, esi, edi);
-            return Card596be0_Finish(card, esi, edi);
+            CALL(Place_Tribute, cursor_player, place);
+            return InsectImitation_Finish(effect, cursor_player, place);
         }
     }
 

@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 typedef struct TreeNode TreeNode;
 struct TreeNode {
@@ -14,16 +14,12 @@ GAME_FN(0x495fc0, THISCALL, uint32_t, ComMap_DestroyNodes, (void *self, TreeNode
 
     CALL(CritSec_Enter, (uint32_t)&lock);
 
-    if (node != (TreeNode *)ComMap_Nil) {
-        do {
-            TreeNode *current = node;
-            TreeNode *next;
-
-            CALL(ComMap_DestroyNodes, (uint32_t)self, (uint32_t)current->child);
-            next = current->next;
-            CALL(Mem_Free, (uint32_t)current);
-            node = next;
-        } while (node != (TreeNode *)ComMap_Nil);
+    while (node != (TreeNode *)ComMap_Nil) {
+        TreeNode *current = node;
+        CALL(ComMap_DestroyNodes, self, current->child);
+        TreeNode *next = current->next;
+        CALL(Mem_Free, current);
+        node = next;
     }
 
     return CALL_THIS(AT_CritSec_Leave, (uint32_t)&lock);

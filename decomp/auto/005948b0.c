@@ -1,64 +1,64 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-static void State_Adjust(int32_t delta) {
-    uint32_t v = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
-    uint8_t lo = (uint8_t)v;
-    uint8_t diff = (uint8_t)((uint8_t)(lo + delta) ^ lo);
-    GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = v ^ (uint32_t)diff;
+static void Adjust_AskStep(int32_t delta)
+{
+    uint32_t step_word = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
+    uint8_t old_step = (uint8_t)step_word;
+    uint8_t new_step = (uint8_t)(old_step + delta);
+    uint8_t changed = new_step ^ old_step;
+    GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = step_word ^ (uint32_t)changed;
 }
 
-GAME_FN(0x5948b0, CDECLCALL, uint32_t, Ask_SevenCompleted, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t probe = ((uint32_t)Duel_Seats >> 1) & 3;
-    probe = (probe >> (FIELD(uint8_t, param_1, 2) & 1)) & 1;
-    if (probe != 0) {
-        CALL(Cpu_AskTarget, param_1, param_2, 0x12c);
-        CALL(Effect_PushTarget, param_1, 1);
+/* Asks for the target and ATK or DEF bonus of 7 Completed. */
+GAME_FN(0x5948b0, CDECLCALL, uint32_t, Ask_SevenCompleted, (Effect *effect, uint32_t link))
+{
+    if (IS_COMPUTER(effect->player)) {
+        CALL(Cpu_AskTarget, effect, link, 0x12c);
+        CALL(Effect_PushTarget, effect, 1);
         return 1;
     }
 
-    uint32_t state = GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) & 0xff;
+    uint8_t state = Ask_TargetStep;
     switch (state) {
-    case 0: {
+    case 0:
         CALL(Dialog_SetText, 0x65);
-        uint16_t v = FIELD(uint16_t, param_1, 4);
-        FIELD(uint16_t, param_1, 4) = (uint16_t)(v & 0x1fff);
+        effect->target_count = 0;
         break;
-    }
     case 1: {
-        if ((Input_Pressed & 0x102) != 0) {
-            State_Adjust(-1);
+        if (Input_Pressed & INPUT_CANCEL) {
+            Adjust_AskStep(-1);
             return 0;
         }
         CALL(Hint_WrongTarget);
-        uint32_t a = CALL(Pick_ClickedOn, 0xe000e0);
-        uint32_t u = Cursor_Player;
-        if (a == 0) {
+        uint32_t clicked = CALL(Pick_ClickedOn, 0xe000e0);
+        uint32_t player = CURSOR.now.player;
+        if (clicked == 0) {
             return 0;
         }
-        uint32_t sum = Cursor_Index + Cursor_Place;
-        uint32_t word = ((uint32_t)(uint8_t)sum << 8) | (uint8_t)u;
-        if (CALL(Target_Equip, param_1, word) == 0) {
+        uint32_t place = CURSOR.now.index + CURSOR.now.place;
+        uint32_t target = ((uint32_t)(uint8_t)place << 8) | (uint8_t)player;
+        if (CALL(Target_Equip, effect, target) == 0) {
             return 0;
         }
-        if (CALL(Ask_ConfirmTarget, param_1, u, sum) == 0) {
+        if (CALL(Ask_ConfirmTarget, effect, player, place) == 0) {
             return 0;
         }
-        State_Adjust(1);
+        Adjust_AskStep(1);
         return 0;
     }
-    case 2: {
+    case 2:
         CALL(Dialog_SetText, 0x7f);
         CALL(Dialog_SetKind, 2, 0);
         break;
-    }
     case 3: {
-        CALL(Effect_PushTarget, param_1, GAME_VAR(uint32_t, ADDR(Dialog_Answer)) + 1);
+        uint32_t answer = GAME_VAR(uint32_t, ADDR(Dialog_Answer));
+        CALL(Effect_PushTarget, effect, answer + 1);
         return 1;
     }
     default:
         return 0;
     }
 
-    State_Adjust(1);
+    Adjust_AskStep(1);
     return 0;
 }

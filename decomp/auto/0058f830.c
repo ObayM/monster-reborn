@@ -1,38 +1,34 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58f830, CDECLCALL, uint32_t, Run_FireFistBear, (uint32_t param_1)) {
-    uint32_t r = CALL(Effect_GetTarget, param_1, 0);
-    uint32_t uVar4 = r & 0xffu;
-    uint32_t uVar3 = (r >> 8) & 0xffu;
-    uint32_t idx = uVar3 * 0x90u + (uVar4 & 1u) * 0xd44u;
-    uint32_t value = *(const uint16_t *)((const uint8_t *)ADDR(Place_Card) + idx) & 0xfffu;
+GAME_FN(0x58f830, CDECLCALL, uint32_t, Run_FireFistBear, (Effect *effect)) {
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot = PLACE_OF(player, place);
+    uint32_t card_id = spot->card.id;
     uint32_t mode = Ask_RunStep;
 
-    if (mode == 0x7eu) {
-        uint32_t eax = CALL(Card_IsEffectMonster, value);
-        if (eax != 0) {
-            eax = CALL(Place_DestroyBy, param_1, uVar4, uVar3);
-            return eax & 0xffff0000u;
-        }
-        eax = CALL(Place_Reveal, uVar4, uVar3, 0);
-        return eax & 0xffff0000u;
+    if (mode == 0x7e) {
+        uint32_t result;
+        if (CALL(Card_IsEffectMonster, card_id) != 0)
+            result = CALL(Place_DestroyBy, effect, player, place);
+        else
+            result = CALL(Place_Reveal, player, place, 0);
+        return result & 0xffff0000u;
     }
-    if (mode == 0x7fu) {
-        CALL(Event_ShowFlip, uVar4, value);
-        uint32_t ev1 = ((uVar4 != 0 ? 0x8000u : 0u) | 0xf1u);
-        uint32_t eax = CALL(Event_Post, ev1, 0xfu, 0, 0);
-        return (eax & 0xffff0000u) | 0x7eu;
+    if (mode == 0x7f) {
+        CALL(Event_ShowFlip, player, card_id);
+        uint32_t event = EVENT_OF(player, EVENT_WAIT);
+        uint32_t result = CALL(Event_Post, event, 0xf, 0, 0);
+        return (result & 0xffff0000u) | 0x7e;
     }
-    if (mode == 0x80u) {
-        uint32_t eax = CALL(Effect_TargetIsThere, param_1, 0, 0);
-        if (eax != 0) {
-            uint16_t flags = *(const uint16_t *)((const uint8_t *)ADDR(Place_Card) + 6 + idx);
-            if ((flags & 2u) == 0 && (flags & 1u) != 0) {
-                eax = CALL(Place_Reveal, uVar4, uVar3, 1);
-                return (eax & 0xffff0000u) | 0x7fu;
-            }
+    if (mode == 0x80) {
+        uint32_t result = CALL(Effect_TargetIsThere, effect, 0, 0);
+        if (result != 0 && !spot->face_up && spot->defense) {
+            result = CALL(Place_Reveal, player, place, 1);
+            return (result & 0xffff0000u) | 0x7f;
         }
-        return eax & 0xffff0000u;
+        return result & 0xffff0000u;
     }
     return 0;
 }

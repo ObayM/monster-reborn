@@ -1,10 +1,3 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* scalar deleting destructor: destroys the screen, then frees it when bit 0 of flags is set */
-GAME_FN(0x4849e0, THISCALL, uint32_t, TrunkScreen_Delete, (uint32_t self, uint32_t flags)) {
-    CALL(TrunkScreen_Destruct, self);
-    if (flags & 1) {
-        CALL(Mem_Free, self);
-    }
-    return self;
-}
+GAME_DELETE(0x4849e0, TrunkScreen_Delete, TrunkScreen_Destruct)

@@ -1,30 +1,31 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
+#include "../pixels.h"
 
-/* releases GDI DC/bitmap and owned buffers, then clears the state fields */
-GAME_FN(0x497550, THISCALL, void, Canvas_Release, (uint8_t *self)) {
-    if (FIELD(uint32_t, self, 0x60) != 0) {
-        WIN32(DeleteDC, FIELD(uint32_t, self, 0x60));
-        FIELD(uint32_t, self, 0x60) = 0;
+/* releases the GDI DC/bitmap and owned buffers, then clears the state fields */
+GAME_FN(0x497550, THISCALL, void, Canvas_Release, (Canvas *self)) {
+    if (self->dc != 0) {
+        WIN32(DeleteDC, self->dc);
+        self->dc = 0;
     }
-    if (FIELD(uint32_t, self, 0x5c) != 0) {
-        WIN32(DeleteObject, FIELD(uint32_t, self, 0x5c));
-        FIELD(uint32_t, self, 0x5c) = 0;
-        FIELD(uint32_t, self, 0x4) = 0;
-    } else if (FIELD(uint32_t, self, 0x4) != 0) {
-        CALL(Mem_Free, FIELD(uint32_t, self, 0x4));
-        FIELD(uint32_t, self, 0x4) = 0;
+    if (self->bitmap != 0) {
+        WIN32(DeleteObject, self->bitmap);
+        self->bitmap = 0;
+        self->memory = 0;
+    } else if (self->memory != 0) {
+        CALL(Mem_Free, self->memory);
+        self->memory = 0;
     }
-    FIELD(uint32_t, self, 0x8) = 0;
-    if (FIELD(uint32_t, self, 0x20) != 0 && FIELD(uint8_t, self, 0x24) != 0) {
-        CALL(Mem_Free, FIELD(uint32_t, self, 0x20));
-        FIELD(uint8_t, self, 0x24) = 0;
+    self->pixels = NULL;
+    if (self->rows.data != 0 && self->rows.owns != 0) {
+        CALL(Mem_Free, self->rows.data);
+        self->rows.owns = 0;
     }
-    FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint8_t, self, 0x64) = 0;
-    FIELD(uint8_t, self, 0xad) = 0;
-    FIELD(uint8_t, self, 0x2c) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
+    self->rows.data = 0;
+    self->loaded = 0;
+    self->has_alpha = 0;
+    self->ready = 0;
+    self->clip_left = 0;
+    self->clip_top = 0;
+    self->clip_right = 0;
+    self->clip_bottom = 0;
 }

@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
-/* clears/invokes an owned object: if enabled and the pointer is non-null, calls its virtual method at vtable+0x8 with 1 */
+/* releases the reader this pointer owns, if the pointer is enabled and set */
 GAME_FN(0x491670, THISCALL, void, AudioReaderPtr_Destruct, (uint8_t *self)) {
     if (self[0] != 0) {
-        uint32_t *p = *(uint32_t **)(self + 4);
-        if (p != NULL) {
-            uint32_t *vt = (uint32_t *)*p;
-            CALL_THIS(vt[2], p, 1);
+        uint32_t reader = FIELD(uint32_t, self, 4);
+        if (reader != 0) {
+            uint32_t vtable = *(uint32_t *)reader;
+            CALL_THIS(*(uint32_t *)(vtable + 8), reader, 1);
         }
     }
 }

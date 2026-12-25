@@ -1,53 +1,39 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, EndPhase_InsectQueen, (uint32_t param_1)) {
-    uint32_t g = Duel_ListState;
-    if ((g & 0x7F00u) >= 0xA00u) {
+GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, EndPhase_InsectQueen, (uint32_t player)) {
+    uint32_t list_state = Duel_ListState;
+    if ((list_state & 0x7f00) >= 0xa00) {
         return 1;
     }
-
-    uint32_t p = param_1;
-
     for (;;) {
-        uint32_t c = (g >> 8) & 0x7Fu;
-        uint32_t q = c / 5u;
-        uint32_t r = c % 5u;
-        uint32_t x = q ^ p;
-        uint32_t bit = x & 1u;
-        uint32_t candidate =
-            *(uint32_t *)((uint8_t *)0x00A55D74u + r * 0x90u + bit * 0xD44u) & 0xFFFu;
-
-        uint32_t ok = 0;
-        if (CALL(Place_HasActive, x, r, 0x2F9u) != 0u) {
-            if (CALL(Place_HasMark, x, r, 0x2F9u) != 0u) {
-                uint32_t t = CALL(Field_FindFreeZone, x);
-                if (!((int32_t)t < 0)) {
-                    if (CALL(Player_CanSpecialSummon, x) != 0u) {
-                        ok = 1;
-                    }
-                }
+        uint32_t entry = (list_state >> 8) & 0x7f;
+        uint32_t place = entry % 5;
+        uint32_t player_to_check = (entry / 5) ^ player;
+        uint32_t candidate = PLACE_OF(player_to_check, place)->card.id;
+        uint32_t can_summon = 0;
+        if (CALL(Place_HasActive, player_to_check, place, KIND_INSECT_QUEEN) != 0 &&
+                CALL(Place_HasMark, player_to_check, place, KIND_INSECT_QUEEN) != 0) {
+            int32_t free_zone = (int32_t)CALL(Field_FindFreeZone, player_to_check);
+            if (free_zone >= 0 && CALL(Player_CanSpecialSummon, player_to_check) != 0) {
+                can_summon = 1;
             }
         }
-
-        if (ok) {
-            uint32_t card_id = CALL(Card_FromKind, 0x780u);
-            uint32_t slotval = (card_id & 0xFFFu) | ((x & 1u) << 12);
+        if (can_summon) {
+            uint32_t card_id = CALL(Card_FromKind, KIND_INSECT_MONSTER_TOKEN);
+            uint32_t slot_value = (card_id & 0xfff) | ((player_to_check & 1) << 12);
             /* the original reuses its incoming argument slot as the buffer passed below */
             uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x14);
-            *slot = slotval;
-
-            CALL(Event_ShowEffect, x, candidate, r);
-            CALL(Summon_Special, x, slot, 1u, 0u, 1u, 0u, 0u);
-            CALL(Place_PostMarkDrop, x, r, 0x2F9u, 0u);
+            *slot = slot_value;
+            CALL(Event_ShowEffect, player_to_check, candidate, place);
+            CALL(Summon_Special, player_to_check, slot, 1, 0, 1, 0, 0);
+            CALL(Place_PostMarkDrop, player_to_check, place, KIND_INSECT_QUEEN, 0);
             return 0;
         }
-
-        uint32_t gg = Duel_ListState;
-        uint32_t mask = ((((gg & 0xFF00u) + 0x100u) ^ gg) & 0x7F00u);
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((uint16_t)gg ^ (uint16_t)mask);
-
-        g = Duel_ListState;
-        if ((g & 0x7F00u) >= 0xA00u) {
+        uint32_t current = Duel_ListState;
+        uint32_t increment = (((current & 0xff00) + 0x100) ^ current) & 0x7f00;
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((uint16_t)current ^ (uint16_t)increment);
+        list_state = Duel_ListState;
+        if ((list_state & 0x7f00) >= 0xa00) {
             return 1;
         }
     }

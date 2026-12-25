@@ -1,78 +1,79 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
 /* Processes the queue entries, clears their slots, then handles the selected entry. */
-GAME_FN(0x48e0b0, THISCALL, uint32_t, TutorialMenu_DrawItems, (uint8_t *self, uint8_t *param)) {
+GAME_FN(0x48e0b0, THISCALL, uint32_t, TutorialMenu_DrawItems, (TutorialMenu *self, void *renderer)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    if (*(int32_t *)(self + 0x18) > 0) {
+    if (self->item_count > 0) {
         *(uint32_t *)(frame + 0x14) = 8u;
-        uint32_t cnt = 0u;
+        uint32_t count = 0u;
         do {
-            uint8_t *arr24 = *(uint8_t **)(self + 0x24);
-            uint32_t off = *(uint32_t *)(frame + 0x14);
-            cnt += 1u;
-            int32_t val = *(int32_t *)(arr24 + off + 4u);
-            uint8_t *obj1 = *(uint8_t **)(self + 0x6c);
-            *(uint32_t *)(frame + 0x1c) = cnt;
-            *(uint32_t *)(frame + 0x10) = cnt;
+            uint8_t *names = (uint8_t *)self->pictures.list.names;
+            uint32_t offset = *(uint32_t *)(frame + 0x14);
+            count += 1u;
+            int32_t value = *(int32_t *)(names + offset + 4u);
+            void *shared = self->pictures.list.ref.obj;
+            *(uint32_t *)(frame + 0x1c) = count;
+            *(uint32_t *)(frame + 0x10) = count;
 
-            uint32_t *vtbl1 = *(uint32_t **)obj1;
-            CALL_THIS(vtbl1[0], obj1, frame + 0x10);
+            uint32_t *shared_vtbl = *(uint32_t **)shared;
+            CALL_THIS(shared_vtbl[0], shared, frame + 0x10);
 
-            uint32_t idx = *(uint32_t *)(frame + 0x10);
-            uint8_t *obj2 = self + 0x1c;
-            uint32_t *vtbl2 = *(uint32_t **)obj2;
-            CALL_THIS(vtbl2[2], obj2, idx, 0xffffffffu);
+            uint32_t item = *(uint32_t *)(frame + 0x10);
+            Layout *pictures = &self->pictures;
+            uint32_t *pictures_vtbl = *(uint32_t **)pictures;
+            CALL_THIS(pictures_vtbl[2], pictures, item, -1);
 
-            uint8_t *arr44 = *(uint8_t **)(self + 0x44);
-            uint32_t idx2 = *(uint32_t *)(frame + 0x10);
-            *(uint32_t *)(arr44 + idx2 * 4u) = 0u;
+            uint32_t *shown = FIELD(uint32_t *, self, 0x44);
+            uint32_t shown_index = *(uint32_t *)(frame + 0x10);
+            shown[shown_index] = 0u;
 
-            uint32_t *vtblP = *(uint32_t **)param;
-            int32_t q = val / 1000;
-            int32_t r = val % 1000;
-            *(uint32_t *)(frame + 0x18) = (uint32_t)vtblP;
+            int32_t high = value / 1000;
+            int32_t low = value % 1000;
+            uint32_t *renderer_vtbl = *(uint32_t **)renderer;
+            *(uint32_t *)(frame + 0x18) = (uint32_t)renderer_vtbl;
 
-            uint8_t *arr7c = *(uint8_t **)(self + 0x7c);
-            uint32_t idx3 = *(uint32_t *)(frame + 0x10);
-            uint32_t arg0 = *(uint32_t *)(arr7c + idx3 * 8u + 4u);
-            CALL_THIS(vtblP[3], param, arg0, (uint32_t)q, (uint32_t)r, 0u, 0u, 0u);
+            OwnedPtr *images = (OwnedPtr *)self->pictures.list.images.first;
+            uint32_t image_index = *(uint32_t *)(frame + 0x10);
+            uint32_t image = (uint32_t)images[image_index].ptr;
+            CALL_THIS(renderer_vtbl[3], renderer, image, high, low, 0u, 0u, 0u);
 
-            off += 8u;
-            *(uint32_t *)(frame + 0x14) = off;
-            cnt = *(uint32_t *)(frame + 0x1c);
-        } while ((int32_t)cnt < *(int32_t *)(self + 0x18));
+            offset += 8u;
+            *(uint32_t *)(frame + 0x14) = offset;
+            count = *(uint32_t *)(frame + 0x1c);
+        } while ((int32_t)count < self->item_count);
     }
 
-    int32_t selected = *(int32_t *)(self + 0x10);
+    int32_t selected = self->selected;
     if (selected >= 0) {
-        int32_t count = *(int32_t *)(self + 0x18);
+        int32_t count = self->item_count;
         if (selected <= count) {
-            uint32_t sel = (uint32_t)selected + (uint32_t)count + 1u;
-            uint8_t *arr24 = *(uint8_t **)(self + 0x24);
-            *(uint32_t *)(frame + 0x24) = sel;
-            int32_t val = *(int32_t *)(arr24 + sel * 8u + 4u);
+            uint32_t slot = (uint32_t)selected + (uint32_t)count + 1u;
+            uint8_t *names = (uint8_t *)self->pictures.list.names;
+            *(uint32_t *)(frame + 0x24) = slot;
+            int32_t value = *(int32_t *)(names + slot * 8u + 4u);
 
-            uint8_t *obj1 = *(uint8_t **)(self + 0x6c);
-            uint32_t *vtbl1 = *(uint32_t **)obj1;
-            CALL_THIS(vtbl1[0], obj1, frame + 0x24);
+            void *shared = self->pictures.list.ref.obj;
+            uint32_t *shared_vtbl = *(uint32_t **)shared;
+            CALL_THIS(shared_vtbl[0], shared, frame + 0x24);
 
-            uint32_t idx = *(uint32_t *)(frame + 0x24);
-            uint8_t *obj2 = self + 0x1c;
-            uint32_t *vtbl2 = *(uint32_t **)obj2;
-            CALL_THIS(vtbl2[2], obj2, idx, 0xffffffffu);
+            uint32_t item = *(uint32_t *)(frame + 0x24);
+            Layout *pictures = &self->pictures;
+            uint32_t *pictures_vtbl = *(uint32_t **)pictures;
+            CALL_THIS(pictures_vtbl[2], pictures, item, -1);
 
-            uint8_t *arr44 = *(uint8_t **)(self + 0x44);
-            uint32_t idx2 = *(uint32_t *)(frame + 0x24);
-            *(uint32_t *)(arr44 + idx2 * 4u) = 0u;
+            uint32_t *shown = FIELD(uint32_t *, self, 0x44);
+            uint32_t shown_index = *(uint32_t *)(frame + 0x24);
+            shown[shown_index] = 0u;
 
-            int32_t q = val / 1000;
-            int32_t r = val % 1000;
-            uint8_t *arr7c = *(uint8_t **)(self + 0x7c);
-            uint32_t *vtblP = *(uint32_t **)param;
-            uint32_t idx3 = *(uint32_t *)(frame + 0x24);
-            uint32_t arg0 = *(uint32_t *)(arr7c + idx3 * 8u + 4u);
-            return CALL_THIS(vtblP[3], param, arg0, (uint32_t)q, (uint32_t)r, 0u, 0u, 0u);
+            int32_t high = value / 1000;
+            int32_t low = value % 1000;
+            uint32_t *renderer_vtbl = *(uint32_t **)renderer;
+
+            OwnedPtr *images = (OwnedPtr *)self->pictures.list.images.first;
+            uint32_t image_index = *(uint32_t *)(frame + 0x24);
+            uint32_t image = (uint32_t)images[image_index].ptr;
+            return CALL_THIS(renderer_vtbl[3], renderer, image, high, low, 0u, 0u, 0u);
         }
     }
 

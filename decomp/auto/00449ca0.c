@@ -2,29 +2,25 @@
 
 /* Screen position of one of the slot marks, x in the low half. */
 GAME_FN(0x449ca0, CDECLCALL, uint64_t, FieldView_GetMarkPos, (int32_t index)) {
-    uint32_t lo, hi;
+    uint32_t x, y;
 
     if (index < 0) {
-        lo = 0x41u;
-        hi = 0x48u;
+        x = 0x41;
+        y = 0x48;
     } else {
-        uint32_t q = (uint32_t)index >> 1;
+        uint32_t half = (uint32_t)index >> 1;
 
-        if ((index & 1) != 0) {
-            int32_t t = (int32_t)q - 9;
-            uint32_t a = (t < 0) ? 0u : (uint32_t)t;
-            uint32_t b = (q > 9u) ? 9u : q;
-            lo = a * 50u + 0x41u;
-            hi = b * 50u + 0x48u;
+        if (index & 1) {
+            int32_t beyond = (int32_t)half - 9;
+            x = (beyond < 0 ? 0u : (uint32_t)beyond) * 50 + 0x41;
+            y = (half > 9 ? 9 : half) * 50 + 0x48;
         } else {
-            int32_t r = (int32_t)q + 1;
-            int32_t t = r - 9;
-            uint32_t a = (r > 9) ? 9u : (uint32_t)r;
-            uint32_t b = (t < 0) ? 0u : (uint32_t)t;
-            lo = a * 50u + 0x41u;
-            hi = b * 50u + 0x48u;
+            int32_t along = (int32_t)half + 1;
+            int32_t beyond = along - 9;
+            x = (along > 9 ? 9u : (uint32_t)along) * 50 + 0x41;
+            y = (beyond < 0 ? 0u : (uint32_t)beyond) * 50 + 0x48;
         }
     }
 
-    return ((uint64_t)hi << 32) | lo;
+    return ((uint64_t)y << 32) | x;
 }

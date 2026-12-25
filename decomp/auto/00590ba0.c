@@ -1,73 +1,45 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* checks selection/mask state against game tables selected by a byte at Ask_RunStep */
-typedef struct Obj590ba0 Obj590ba0;
-struct Obj590ba0 {
-    uint8_t  pad00[4]; /* 0x00 */
-    uint8_t  flags04;  /* 0x04 */
-    uint8_t  pad05;    /* 0x05 */
-    uint16_t w06;      /* 0x06 */
-    uint16_t mask[2];  /* 0x08 */
-};
-_Static_assert(offsetof(Obj590ba0, flags04) == 4, "Obj590ba0.flags04");
-_Static_assert(offsetof(Obj590ba0, w06) == 6, "Obj590ba0.w06");
-_Static_assert(offsetof(Obj590ba0, mask) == 8, "Obj590ba0.mask");
+/* Moves lasting spells tied to the target, or marks them to be destroyed. */
+GAME_FN(0x590ba0, CDECLCALL, uint16_t, Run_CollectedPower, (Effect *effect, Effect *cause)) {
+    if (effect->negated) return 0;
+    if (CALL(Effect_TargetIsThere, effect, 0, 0) == 0) return 0;
 
-typedef struct Ctx590ba0 Ctx590ba0;
-struct Ctx590ba0 {
-    uint8_t  pad00[2]; /* 0x00 */
-    uint16_t w02;      /* 0x02 */
-    uint8_t  pad04[2]; /* 0x04 */
-    uint16_t w06;      /* 0x06 */
-};
-_Static_assert(offsetof(Ctx590ba0, w02) == 2, "Ctx590ba0.w02");
-_Static_assert(offsetof(Ctx590ba0, w06) == 6, "Ctx590ba0.w06");
-
-GAME_FN(0x590ba0, CDECLCALL, uint16_t, Run_CollectedPower, (Obj590ba0 *obj, Ctx590ba0 *ctx)) {
-    uint32_t uVar4;
-    uint32_t b1;
-    uint8_t selector;
-    uint32_t outer;
-    uint32_t j;
-
-    if ((obj->flags04 & 4) != 0) return 0;
-    if (CALL(Effect_TargetIsThere, obj, 0, 0) == 0) return 0;
-
-    uVar4 = CALL(Effect_GetTarget, obj, 0);
-    b1 = (uVar4 >> 8) & 0xff;
-    selector = Ask_RunStep;
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    uint32_t serial = TARGET_SERIAL(target);
+    uint32_t spot = TARGET_PLAYER(target) | (TARGET_PLACE(target) << 4);
+    uint8_t selector = Ask_RunStep;
 
     if (selector == 0x7e) {
-        uint32_t combined = ((uint32_t)obj->mask[1] << 16) | (uint32_t)obj->mask[0];
-        CALL(Field_DestroyBy, obj, combined);
+        uint32_t combined = ((uint32_t)effect->targets[2] << 16) | effect->targets[1];
+        CALL(Field_DestroyBy, effect, combined);
         CALL(Trigger_Release);
         return 0;
     }
     if (selector == 0x7f) {
-        for (outer = 0; outer < 2; outer++) {
-            uint32_t uVar6 = ((uint32_t)Duel_Phase & 1u) ^ outer;
-            uint8_t *rec = (uint8_t *)ADDR(SpellPlace_Card) + uVar6 * 0xd44u;
-            for (j = 5; j < 10; j++, rec += 0x90) {
-                uint32_t v = (uint32_t)(*(uint16_t *)(void *)rec) & 0xfffu;
-                if (v == 0) continue;
-                if (CALL(Card_IsLasting, uVar6, j, v) == 0) continue;
-                if ((int32_t)CALL(Place_FindLink, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
-                if (CALL(Place_EquipFits, uVar6, j, uVar4 & 0xff, b1) == 0) {
-                    obj->mask[uVar6] = (uint16_t)(obj->mask[uVar6] | (uint16_t)(1u << (j & 31)));
-                } else if ((rec[0x8c] & 2) == 0) {
-                    CALL(Place_MoveLinkTo, (j << 8) | uVar6, uVar4);
+        for (uint32_t player = 0; player < 2; player++) {
+            uint32_t side = DUEL.phase.player ^ player;
+            for (uint32_t j = 5; j < 10; j++) {
+                Place *place = PLACE_OF(side, j);
+                uint32_t kind = place->card.id;
+                if (kind == 0) continue;
+                if (CALL(Card_IsLasting, side, j, kind) == 0) continue;
+                if ((int32_t)CALL(Place_FindLink, spot, serial, side, j) >= 0) continue;
+                if (CALL(Place_EquipFits, side, j, spot, serial) == 0) {
+                    effect->targets[1 + side] |= (uint16_t)(1u << j);
+                } else if (!place->in_use) {
+                    CALL(Place_MoveLinkTo, TABLE_SPOT(side, j), target);
                     return 0x7f;
-                } else if (uVar6 == (uint32_t)(ctx->w02 & 1) &&
-                           j == (uint32_t)((ctx->w02 >> 1) & 0x1f)) {
-                    ctx->w06 = obj->w06;
+                } else if (side == cause->player && j == cause->place) {
+                    cause->targets[0] = effect->targets[0];
                 }
             }
         }
         return 0x7e;
     }
     if (selector == 0x80) {
-        obj->mask[0] = 0;
-        obj->mask[1] = 0;
+        effect->targets[1] = 0;
+        effect->targets[2] = 0;
         CALL(Trigger_Hold);
         return 0x7f;
     }

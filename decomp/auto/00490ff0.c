@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* Stores a value into a field of an object after adjusting the pointer by the offset at this[-4]. */
+/* the vtordisp displacement for the secondary base sits at this-4 */
 GAME_FN(0x490ff0, THISCALL, uint32_t, Music_SetStartMs, (uint8_t *self, uint32_t value)) {
-    uint32_t base = (uint32_t)(uintptr_t)self - *(uint32_t *)(self - 4);
-    *(uint32_t *)(uintptr_t)(base - 0x54u) = value;
+    Music *object = (Music *)(self - FIELD(uint32_t, self, -4) - 0x6c);
+    object->start_ms = value;
     return value;
 }

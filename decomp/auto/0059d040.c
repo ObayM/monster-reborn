@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x59d040, CDECLCALL, void, Player_PayChainEnergy, (uint32_t param_1)) {
-    int32_t n = (int32_t)CALL(Field_CountActiveBoth, 0x436);
-    if (n > 0) {
-        uint32_t flags = (param_1 != 0 ? 0x8000u : 0u) | 0x1eu;
-        CALL(Event_Post, flags, 0x436, 1, 0);
-        CALL(Player_PayLife, param_1, (uint32_t)(n * 500));
+/* Pays 500 life for each active Chain Energy */
+GAME_FN(0x59d040, CDECLCALL, void, Player_PayChainEnergy, (uint32_t player)) {
+    int32_t count = CALL(Field_CountActiveBoth, KIND_CHAIN_ENERGY);
+    if (count > 0) {
+        CALL(Event_Post, EVENT_OF(player, EVENT_SHOW_WORKING), KIND_CHAIN_ENERGY, 1, 0);
+        CALL(Player_PayLife, player, (uint32_t)(count * 500));
     }
 }

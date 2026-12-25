@@ -1,29 +1,28 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* scans slots from the current index in the Duel_ListState state word; the first slot passing the checks is processed and 0 is returned, else 1 */
-static void AdvanceSlot_5a6120(void) {
-    uint32_t g = Duel_ListState;
-    uint32_t d = (((g & 0xff00) + 0x100) ^ g) & 0x7f00;
-    GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)d;
+static void AdvanceListSlot(void)
+{
+    uint32_t state = Duel_ListState;
+    uint32_t step = (((state & 0xff00) + 0x100) ^ state) & 0x7f00;
+    *(uint16_t *)&Duel_ListState ^= (uint16_t)step;
 }
 
-GAME_FN(0x5a6120, CDECLCALL, uint32_t, Standby_AxeDragonute, (uint32_t param)) {
+GAME_FN(0x5a6120, CDECLCALL, uint32_t, Standby_AxeDragonute, (uint32_t player)) {
     while ((Duel_ListState & 0x7f00) <= 0x400) {
-        uint32_t idx = (Duel_ListState >> 8) & 0x7f;
-        uint32_t off = (param & 1) * 0xd44 + idx * 0x90;
-        uint32_t val = GAME_VAR(uint32_t, ADDR(Place_Card) + off) & 0xfff;
-        if (CALL(Place_HasActive, param, idx, 0x459) != 0) {
-            if (CALL(Field_CountMonsters, param) == 1) {
-                CALL(Event_ShowEffect, param, val, idx);
-                if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + off) & 1) == 0) {
-                    CALL(Monster_SwitchPositionBy, param, idx, 0, 0, 0);
-                }
-                CALL(Place_ChangeFlag, param, idx, 0x11, 1);
-                AdvanceSlot_5a6120();
-                return 0;
+        uint32_t slot = (Duel_ListState >> 8) & 0x7f;
+        Place *place = PLACE_OF(player, slot);
+        uint32_t kind = place->card.id;
+
+        if (CALL(Place_HasActive, player, slot, KIND_AXE_DRAGONUTE) != 0 && CALL(Field_CountMonsters, player) == 1) {
+            CALL(Event_ShowEffect, player, kind, slot);
+            if (!place->defense) {
+                CALL(Monster_SwitchPositionBy, player, slot, 0, 0, 0);
             }
+            CALL(Place_ChangeFlag, player, slot, PLACE_FLAG_POSITION_LOCKED, 1);
+            AdvanceListSlot();
+            return 0;
         }
-        AdvanceSlot_5a6120();
+        AdvanceListSlot();
     }
     return 1;
 }

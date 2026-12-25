@@ -1,57 +1,60 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
 /* is this card worth stopping for after what just happened? */
-GAME_FN(0x5976f0, CDECLCALL, uint32_t, Chain_FitsMoment, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t id;
-    uint32_t bit;
-    switch (p3) {
-    case 1:
-        bit = ((((Duel_Seats >> 1) & 3) >> (p1 & 31)) & 1);
-        if (bit) return 1;
-        if (p1 == (Duel_Phase & 1)) return 0;
-        return ((uint16_t)CALL(Card_Type, p2) == 0x15) ? 1 : 0;
-    case 3:
-        bit = ((((Duel_Seats >> 1) & 3) >> (p1 & 31)) & 1);
-        if (bit) return 1;
-        return (p1 != (uint32_t)(Duel_Phase & 1)) ? 1 : 0;
-    case 5:
-    case 6:
-        id = CALL(Card_Kind, p2) & 0xffff;
-        if (id > 0x3c9) {
-            if (id == 0x3ea || id == 0x591) return 1;
-        } else {
-            if (id == 0x3c9 || id == 0x2a8 || id == 0x2a9) return 1;
-        }
-        return CALL(Card_IsMonster, p2) != 0 ? 1 : 0;
-    case 7:
-        id = CALL(Card_Kind, p2) & 0xffff;
-        if (id == 0x3c9 || id == 0x52d || id == 0x591) return 1;
-        return CALL(Card_IsMonster, p2) != 0 ? 1 : 0;
-    case 8:
-        return ((uint16_t)CALL(Card_Kind, p2) == 0x52d) ? 1 : 0;
-    case 0xd:
-    case 0xe:
-    case 0x13:
+GAME_FN(0x5976f0, CDECLCALL, uint32_t, Chain_FitsMoment, (uint32_t player, uint32_t card, uint32_t trigger)) {
+    switch (trigger) {
+    case TRIGGER_DRAW_PHASE_OVER:
+        if (IS_COMPUTER(player))
+            return 1;
+        if (player == DUEL.phase.player)
+            return 0;
+        return (uint16_t)CALL(Card_Type, card) == TYPE_TRAP;
+    case TRIGGER_END_PHASE:
+        if (IS_COMPUTER(player))
+            return 1;
+        return player != DUEL.phase.player;
+    case TRIGGER_NORMAL_SUMMON:
+    case TRIGGER_FLIP_SUMMON: {
+        uint32_t kind = (uint16_t)CALL(Card_Kind, card);
+        if (kind == KIND_CHAIN_DESTRUCTION || kind == KIND_TRAP_HOLE || kind == KIND_TORRENTIAL_TRIBUTE
+                || kind == KIND_HOUSE_OF_ADHESIVE_TAPE || kind == KIND_EATGABOON)
+            return 1;
+        return CALL(Card_IsMonster, card) != 0;
+    }
+    case TRIGGER_SPECIAL_SUMMON: {
+        uint32_t kind = (uint16_t)CALL(Card_Kind, card);
+        if (kind == KIND_CHAIN_DESTRUCTION || kind == KIND_SHADOW_OF_EYES || kind == KIND_TORRENTIAL_TRIBUTE)
+            return 1;
+        return CALL(Card_IsMonster, card) != 0;
+    }
+    case TRIGGER_SET_OR_TURNED:
+        return (uint16_t)CALL(Card_Kind, card) == KIND_SHADOW_OF_EYES;
+    case TRIGGER_BATTLE_CALCULATED:
+    case TRIGGER_BATTLE_DAMAGE:
+    case TRIGGER_TARGET_FLIPPED:
     case 0x14:
-    case 0x15:
-        return CALL(Card_CheckIdSet, p2, p3);
-    case 0x10:
-        id = CALL(Card_Kind, p2) & 0xffff;
-        return (id == 0x474 || id == 0x518) ? 1 : 0;
-    case 0x12:
+    case TRIGGER_DESTROYED_IN_BATTLE:
+        return CALL(Card_CheckIdSet, card, trigger);
+    case TRIGGER_EFFECT_DAMAGE: {
+        uint32_t kind = (uint16_t)CALL(Card_Kind, card);
+        return kind == KIND_NUMINOUS_HEALER || kind == KIND_ATTACK_AND_RECEIVE;
+    }
+    case TRIGGER_ATTACK:
         return 1;
-    case 0x16:
-        if (p1 == (uint32_t)(Duel_Phase & 1)) return 0;
-        return ((uint16_t)CALL(Card_Kind, p2) == 0x3f9) ? 1 : 0;
-    case 0x1a:
-        return ((uint16_t)CALL(Card_Kind, p2) == 0x470) ? 1 : 0;
-    case 0x1b:
-        return ((uint16_t)CALL(Card_Kind, p2) == 0x475) ? 1 : 0;
-    case 0x1c:
-        id = CALL(Card_Kind, p2) & 0xffff;
-        return (id == 0x46e || id == 0x46f || id == 0x47d || id == 0x515) ? 1 : 0;
-    case 0x1e:
-        return ((uint16_t)CALL(Card_Kind, p2) == 0x476) ? 1 : 0;
+    case TRIGGER_BATTLE_ENDS:
+        if (player == DUEL.phase.player)
+            return 0;
+        return (uint16_t)CALL(Card_Kind, card) == KIND_ULTIMATE_OFFERING;
+    case TRIGGER_LINKED:
+        return (uint16_t)CALL(Card_Kind, card) == KIND_ARMORED_GLASS;
+    case TRIGGER_DRAWN:
+        return (uint16_t)CALL(Card_Kind, card) == KIND_APPROPRIATE;
+    case TRIGGER_LEFT_TABLE: {
+        uint32_t kind = (uint16_t)CALL(Card_Kind, card);
+        return kind == KIND_GUST || kind == KIND_DRIVING_SNOW || kind == KIND_MAJOR_RIOT || kind == KIND_MICHIZURE;
+    }
+    case TRIGGER_DISCARDED:
+        return (uint16_t)CALL(Card_Kind, card) == KIND_FORCED_REQUISITION;
     default:
         return 0;
     }

@@ -1,24 +1,23 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* initializes a 16-byte list node and links it into the owner's cyclic list */
-GAME_FN(0x490f90, THISCALL, uint32_t, Music_GetFactory, (uint8_t *self, uint8_t *node)) {
-    uint8_t *base = (uint8_t *)((uint32_t)self - *(uint32_t *)(self - 4) - 0x4cu);
-    uint32_t nonempty = *(uint32_t *)(base + 8);
-    *(uint32_t *)node = ADDR(AudioFactoryRef_Vtable);
-    if (nonempty != 0) {
-        *(uint32_t *)(node + 8) = (uint32_t)base;
-        uint32_t t = *(uint32_t *)(base + 0xc);
-        *(uint32_t *)(node + 0xc) = t;
-        uint32_t p = *(uint32_t *)(base + 0xc);
-        *(uint32_t *)((uint8_t *)p + 8) = (uint32_t)node;
-        *(uint32_t *)(base + 0xc) = (uint32_t)node;
-        uint32_t v = *(uint32_t *)(base + 4);
-        *(uint32_t *)(node + 4) = v;
+/* returns a new reference to the factory, linked into the factory's ring of references */
+GAME_FN(0x490f90, THISCALL, uint32_t, Music_GetFactory, (uint8_t *self, SharedRef *node)) {
+    /* the vtordisp displacement for the secondary base sits at this-4 */
+    Music *object = (Music *)(self - FIELD(uint32_t, self, -4) - 0x6c);
+    SharedRef *factory = &object->factory;
+
+    SharedRef *first = factory->next;
+    node->vtbl = ADDR(AudioFactoryRef_Vtable);
+    if (first != 0) {
+        node->next = factory;
+        node->prev = factory->prev;
+        factory->prev->next = node;
+        factory->prev = node;
+        node->obj = factory->obj;
     } else {
-        *(uint32_t *)(node + 8) = 0;
-        *(uint32_t *)(node + 0xc) = 0;
-        uint32_t v = *(uint32_t *)(base + 4);
-        *(uint32_t *)(node + 4) = v;
+        node->next = NULL;
+        node->prev = NULL;
+        node->obj = factory->obj;
     }
     return (uint32_t)node;
 }

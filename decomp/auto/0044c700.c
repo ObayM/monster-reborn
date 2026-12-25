@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/screen.h"
 
-/* byte getter at offset 0x8 */
-GAME_FN(0x44c700, THISCALL, uint8_t, Screen_GetFlag, (uint8_t *self)) {
-    return *(uint8_t *)(self + 0x8);
+/* reads the screen's unknown_08 flag */
+GAME_FN(0x44c700, THISCALL, uint8_t, Screen_GetFlag, (Screen *screen)) {
+    return screen->unknown_08;
 }

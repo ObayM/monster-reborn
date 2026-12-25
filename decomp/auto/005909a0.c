@@ -1,27 +1,23 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5909a0, CDECLCALL, uint16_t, Run_TornadoBird, (uint8_t *base)) {
-    uint16_t flags = FIELD(uint16_t, base, 4);
-    if ((flags & 4u) != 0)
+GAME_FN(0x5909a0, CDECLCALL, uint16_t, Run_TornadoBird, (Effect *effect))
+{
+    if (effect->negated)
         return 0;
-    if ((flags & 0xe000u) != 0x4000u)
+    if (effect->target_count != 2)
         return 0;
-
     uint32_t mask = 0;
     int32_t index = 0;
-    if ((flags & 0xe000u) != 0) {
-        do {
-            uint32_t r = CALL(Effect_GetTarget, base, index);
-            uint32_t present = CALL(Effect_TargetIsThere, base, index, 0);
-            if (present != 0) {
-                uint32_t shift = ((r >> 8) & 0xffu) + (r << 4);
-                mask |= 1u << (shift & 0x1fu);
-            }
-            index++;
-            flags = FIELD(uint16_t, base, 4);
-        } while (index < (int32_t)((uint32_t)flags >> 13));
-    }
-
-    CALL(Field_ReturnToHandBy, base, mask);
+    do {
+        uint32_t target = CALL(Effect_GetTarget, effect, index);
+        uint32_t present = CALL(Effect_TargetIsThere, effect, index, 0);
+        if (present != 0) {
+            uint32_t player = target & 1;
+            uint32_t place = (target >> 8) & 0xff;
+            mask |= 1u << ((place + player * 16) & 0x1f);
+        }
+        index++;
+    } while (index < effect->target_count);
+    CALL(Field_ReturnToHandBy, effect, mask);
     return 0;
 }

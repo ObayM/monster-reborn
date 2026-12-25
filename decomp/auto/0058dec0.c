@@ -1,62 +1,35 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-typedef struct Msg_58dec0 {
-    uint16_t id;     /* 0x00 */
-    uint8_t flags;   /* 0x02 */
-    uint8_t pad03;   /* 0x03 */
-    uint8_t field4;  /* 0x04 */
-} Msg_58dec0;
-_Static_assert(offsetof(Msg_58dec0, id) == 0 &&
-               offsetof(Msg_58dec0, flags) == 2 &&
-               offsetof(Msg_58dec0, field4) == 4, "Msg_58dec0");
-
-GAME_FN(0x58dec0, CDECLCALL, uint16_t, Run_DarkMagicCurtain, (Msg_58dec0 *msg)) {
-    uint32_t mode;
-    uint32_t side;
-    uint32_t card;
-    uint32_t result;
-
-    if ((msg->field4 & 4u) == 0) {
-        mode = (uint32_t)Ask_RunStep;
-
-        if (mode == 0x7e) {
-            uint32_t ev = (((uint32_t)(msg->flags & 1u)) << 15) | 0x60u;
-            CALL(Event_Post, ev, 0u, 0u, 0u);
-            return 0x7du;
+/* Dark Magic Curtain's special summon, stepped by Ask_RunStep. */
+GAME_FN(0x58dec0, CDECLCALL, uint16_t, Run_DarkMagicCurtain, (Effect *effect)) {
+    if (!effect->negated) {
+        switch (Ask_RunStep) {
+        case 0x7e: {
+            CALL(Event_Post, EVENT_OF(effect->player, EVENT_SHUFFLE_DECK), 0, 0, 0);
+            return 0x7d;
         }
-
-        if (mode == 0x7f) {
-            side = msg->flags & 1u;
-            CALL(Summon_SpecialAsk, side, 0x00a582a4u, 1u, 0u, 0x0du, side);
-            return 0x7eu;
+        case 0x7f: {
+            uint32_t side = effect->player;
+            CALL(Summon_SpecialAsk, side, 0x00a582a4, 1, 0, 0x0d, side);
+            return 0x7e;
         }
-
-        if (mode == 0x80) {
-            side = msg->flags & 1u;
-            if (CALL(Player_CanSpecialSummon, side) == 0) {
-                return 0;
-            }
-
-            side = msg->flags & 1u;
-            if (CALL(Field_CountFreeZones, side) == 0) {
-                return 0;
-            }
-
-            side = msg->flags & 1u;
-            if (FIELD(uint32_t, (uint8_t *)&GAME_VAR(uint8_t, ADDR(Player_State)), side * 0xd44u) & 0x10000u) {
-                return 0;
-            }
-
-            card = CALL(Card_Kind, (uint32_t)msg->id);
-            side = msg->flags & 1u;
-            result = CALL(Selection_Build, side, card, 0u);
-            return result ? 0x7fu : 0u;
+        case 0x80: {
+            uint32_t side = effect->player;
+            if (CALL(Player_CanSpecialSummon, side) == 0) return 0;
+            side = effect->player;
+            if (CALL(Field_CountFreeZones, side) == 0) return 0;
+            side = effect->player;
+            if (PLACE_OF(side, PLACE_ITSELF)->normal_summoned) return 0;
+            uint32_t card = CALL(Card_Kind, effect->id);
+            side = effect->player;
+            return CALL(Selection_Build, side, card, 0) ? 0x7f : 0;
+        }
         }
     }
 
-    side = msg->flags & 1u;
-    CALL(Player_ChangeFlag, side, 0x14u, 1u);
-    side = msg->flags & 1u;
-    CALL(Player_ChangeFlag, side, 0x15u, 1u);
+    uint32_t side = effect->player;
+    CALL(Player_ChangeFlag, side, PLAYER_FLAG_NO_NORMAL_SUMMON, 1);
+    side = effect->player;
+    CALL(Player_ChangeFlag, side, PLAYER_FLAG_NO_SPECIAL_SUMMON, 1);
     return 0;
 }

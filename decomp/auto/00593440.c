@@ -1,18 +1,16 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
 /* the usual question for one target */
-GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_t param2)) {
+GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (Effect *effect, Effect *cause)) {
     uint8_t state = Ask_TargetStep;
 
     if (state == 0) {
-        uint16_t *flags = (uint16_t *)((uint8_t *)(uintptr_t)param1 + 4);
-        *flags = (uint16_t)(*flags & 0x1fff);
-        if (CALL(Effect_CountTargets, param1) == 0)
+        effect->target_count = 0;
+        if (CALL(Effect_CountTargets, effect) == 0)
             return 1;
-        CALL(Dialog_AskTarget, param1, param2);
-        state = Ask_TargetStep;
-        uint8_t cl = (uint8_t)((uint8_t)(state + 1) ^ state);
-        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)cl;
+        CALL(Dialog_AskTarget, effect, cause);
+        uint8_t cur = Ask_TargetStep;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)(uint8_t)((cur + 1) ^ cur);
         return 0;
     }
 
@@ -21,22 +19,20 @@ GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_
 
     CALL(Hint_WrongTarget);
     if (CALL(Cursor_IsOnCard) != 0) {
-        uint32_t idx = Cursor_Place;
-        if ((int32_t)idx <= 0xa) {
-            uint32_t base = Cursor_Index;
-            uint32_t esi = Cursor_Player;
-            uint32_t edi = base + idx;
-            if (CALL(Effect_IsTarget, param1, esi, edi) != 0) {
-                if (CALL(Ask_ConfirmTarget, param1, esi, edi) != 0)
-                    return 1;
-            }
+        uint32_t place = Cursor_Place;
+        if ((int32_t)place <= PLACE_FIELD) {
+            uint32_t index = Cursor_Index;
+            uint32_t player = Cursor_Player;
+            uint32_t spot = index + place;
+            if (CALL(Effect_IsTarget, effect, player, spot) != 0 &&
+                CALL(Ask_ConfirmTarget, effect, player, spot) != 0)
+                return 1;
         }
     }
 
-    if (Input_Pressed & 0x102) {
-        state = Ask_TargetStep;
-        uint8_t dl = (uint8_t)((uint8_t)(state - 1) ^ state);
-        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)dl;
+    if (Input_Pressed & INPUT_CANCEL) {
+        uint8_t cur = Ask_TargetStep;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)(uint8_t)((cur - 1) ^ cur);
     }
     return 0;
 }

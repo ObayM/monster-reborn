@@ -1,32 +1,28 @@
-#include "../decomp.h"
+#include "../types/music_player.h"
 
-/* Fades the sub-object at +8 over 25 timer ticks, probes it at -10000, restores the level, clears flags +0x34/+0x35 and returns the probe result's low byte */
-GAME_FN(0x494c10, THISCALL, uint32_t, MusicPlayer_FadeOutAndStop, (void *self)) {
+/* Fades the streaming Music down over 25 timer ticks, sends it to silence, restores the volume,
+ * clears the playing and paused flags and returns the probe result's low byte */
+GAME_FN(0x494c10, THISCALL, uint32_t, MusicPlayer_FadeOutAndStop, (MusicPlayer *self)) {
     uint32_t *timer = (uint32_t *)&ORIG_STACK(uint32_t, 0x10);
-    uint32_t base, step, i;
-    uint32_t res;
-    void **obj;
+    uint32_t start_volume = VCALL(self, MUSICPLAYER_GET_VOLUME);
+    uint32_t fade_step = (uint32_t)((int32_t)(start_volume + 10000u) / 25);
 
-    base = CALL_THIS(((uint32_t *)*(void **)self)[0x38 / 4], self);
-    step = (uint32_t)((int32_t)(base + 10000u) / 25);
     CALL(Timer_Construct, timer);
     CALL(Timer_Reset, timer);
-    i = 0;
-    do {
-        obj = FIELD(void **, self, 8);
-        CALL_THIS(((uint32_t *)*obj)[0x20 / 4], obj, base - i * step);
-        i = CALL(Timer_GetElapsed, timer);
-    } while ((int32_t)i < 0x19);
-    obj = FIELD(void **, self, 8);
-    CALL_THIS(((uint32_t *)*obj)[0x20 / 4], obj, 0xffffd8f0u);
-    obj = FIELD(void **, self, 8);
-    res = CALL_THIS(((uint32_t *)*obj)[0x8 / 4], obj, 0) & 0xffu;
-    obj = FIELD(void **, self, 8);
-    CALL_THIS(((uint32_t *)*obj)[0x20 / 4], obj, base);
-    FIELD(uint8_t, self, 0x34) = 0;
-    FIELD(uint8_t, self, 0x35) = 0;
-    obj = FIELD(void **, self, 8);
-    CALL_THIS(((uint32_t *)*obj)[0x3c / 4], obj, 0);
+    for (uint32_t elapsed = 0; (int32_t)elapsed < 25; elapsed = CALL(Timer_GetElapsed, timer)) {
+        void *music = self->music.ptr;
+        VCALL(music, 0x20, start_volume - elapsed * fade_step);
+    }
+    void *music = self->music.ptr;
+    VCALL(music, 0x20, -10000);
+    music = self->music.ptr;
+    uint32_t result = VCALL(music, 0x08, 0) & 0xffu;
+    music = self->music.ptr;
+    VCALL(music, 0x20, start_volume);
+    self->playing = 0;
+    self->paused = 0;
+    music = self->music.ptr;
+    VCALL(music, 0x3c, 0);
     CALL(Timer_Destroy, timer);
-    return res;
+    return result;
 }

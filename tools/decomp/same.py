@@ -17,7 +17,10 @@ LEVELS = [("gcc -O1", ["gcc", "-O1", "-mincoming-stack-boundary=2"]), ("clang -O
           ("llvm", None), ("clang -Os", [CLANG, "-Os", "-mstack-alignment=4", "-mllvm", "-inline-threshold=5000"])]
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,\s*", re.M)
 # macros of decomp.h that stand for a whole function
-SHORT = {"GAME_DELETE": ("THISCALL", "uint32_t", "(void *self, uint32_t flags)"), "GAME_EMPTY_INIT": ("CDECLCALL", "uint32_t", "(void)")}
+SHORT = {"GAME_DELETE": ("THISCALL", "uint32_t", "(void *self, uint32_t flags)"), "GAME_EMPTY_INIT": ("CDECLCALL", "uint32_t", "(void)"),
+         "GAME_REF_DESTRUCT": ("THISCALL", "void", "(void *self)"), "GAME_REF_RELEASE": ("THISCALL", "void", "(void *self)"),
+         "GAME_REF_CONSTRUCT": ("THISCALL", "uint32_t", "(void *self, void *obj, uint32_t owns)"),
+         "GAME_REF_COPY": ("THISCALL", "uint32_t", "(void *self, void *other)"), "GAME_REF_COPY_TO": ("CDECLCALL", "void", "(void *self, void *other)")}
 LLVM = os.environ.get("LLVM", "clang-19 opt-19 llc-19").split()
 CACHE = os.path.join(tempfile.gettempdir(), "same-cache-" + str(os.getuid()))
 

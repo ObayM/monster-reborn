@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
 /* when Jinzo is summoned */
 GAME_FN(0x59ccf0, CDECLCALL, void, Field_NegateTraps, (void)) {
@@ -6,28 +6,27 @@ GAME_FN(0x59ccf0, CDECLCALL, void, Field_NegateTraps, (void)) {
 
     for (group = 0; group < 2; group++) {
         uint32_t index;
-        uint32_t eax = group & 1u;
-        uint32_t ecx = eax + eax * 2u;
-        uint8_t *ptr;
+        uint32_t player_bit = group & 1;
+        uint32_t offset = player_bit + player_bit * 2;
+        uint8_t *flags;
 
-        ecx = ecx + ecx * 8u;
-        ecx <<= 1;
-        ecx -= eax;
-        ecx <<= 4;
-        ecx += eax;
-        ptr = (uint8_t *)ADDR(SpellPlace_Flags) + ecx * 4u;
+        offset = offset + offset * 8;
+        offset <<= 1;
+        offset -= player_bit;
+        offset <<= 4;
+        offset += player_bit;
+        flags = (uint8_t *)ADDR(SpellPlace_Flags) + offset * 4;
 
         for (index = 5; index < 10; index++) {
-            uint32_t value = *(uint16_t *)(ptr - 6) & 0xfffu;
+            uint32_t kind = *(uint16_t *)(flags - 6) & 0xfff;
 
-            if (value != 0 && (*ptr & 2u) != 0) {
-                if ((uint16_t)CALL(Card_Type, value) == 0x15) {
-                    uint32_t arg1 = (group != 0) ? 0x80b1u : 0xb1u;
-                    CALL(Event_Post, arg1, index, 1, 0);
+            if (kind != 0 && (*flags & 2) != 0) {
+                if ((uint16_t)CALL(Card_Type, kind) == TYPE_TRAP) {
+                    CALL(Event_Post, EVENT_OF(group, EVENT_NEGATE_PLACE), index, 1, 0);
                 }
             }
 
-            ptr += 0x90;
+            flags += 0x90;
         }
     }
 }

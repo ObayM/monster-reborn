@@ -1,44 +1,38 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-static void DeckInit_helper_44c730(uint8_t *edi, uint8_t alloc_byte) {
-    CALL(CardView_Construct, edi, 0);
-    FIELD(uint32_t, edi, 0xb8) = 0;
-    FIELD(uint32_t, edi, 0) = ADDR(Pile_Vtable);
-    FIELD(uint32_t, edi, 0xc) = 0x100;
-    FIELD(uint8_t, edi, 4) = 0;
-    {
-        uint32_t old = Pile_PictureRefs;
-        Pile_PictureRefs = old + 1;
-        if (old == 0) {
-            uint8_t *p = (uint8_t *)CALL(Mem_Alloc, 0x8c);
-            uint8_t *ecx;
-            if (p != NULL) {
-                CALL(ImageList_Construct, p);
-                FIELD(uint8_t, p, 0x7c) = alloc_byte;
-                CALL(String_Tidy, p + 0x7c, 0);
-                FIELD(uint32_t, p, 0) = ADDR(Layout_Vtable);
-                ecx = p;
-            } else {
-                ecx = NULL;
-            }
-            Pile_Pictures = (Layout *)((uint32_t)ecx);
-            CALL(ImageList_LoadGameFile, ecx, (const char *)STR(0x5eba20, "duel/card/deck.txt"));
+/* builds one of the three counted piles and makes sure their shared layout is loaded */
+static void ConstructDeckPile(Pile *pile, uint8_t alloc_byte) {
+    CALL(CardView_Construct, pile, 0);
+    pile->count = 0;
+    pile->vtbl = ADDR(Pile_Vtable);
+    pile->layer = 0x100;
+    pile->active = 0;
+    if (Pile_PictureRefs++ == 0) {
+        Layout *pictures = (Layout *)CALL(Mem_Alloc, 0x8c);
+        if (pictures != NULL) {
+            CALL(ImageList_Construct, pictures);
+            pictures->name.alloc = alloc_byte;
+            CALL(String_Tidy, &pictures->name, 0);
+            pictures->list.vtbl = ADDR(Layout_Vtable);
         }
+        Pile_Pictures = pictures;
+        CALL(ImageList_LoadGameFile, pictures, STR(0x5eba20, "duel/card/deck.txt"));
     }
 }
 
 /* The card views of one player's side. */
-GAME_FN(0x44c730, THISCALL, uint8_t *, SideViews_Construct, (uint8_t *self)) {
+GAME_FN(0x44c730, THISCALL, uint8_t *, SideViews_Construct, (SideViews *side)) {
+    /* the allocator byte is the high byte of the object's own address */
     uint8_t alloc_byte = ORIG_STACK(uint8_t, 0xf);
-    FIELD(uint8_t, self, 0) = alloc_byte;
-    FIELD(uint32_t, self, 4) = 0;
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
-    CALL(Array_ConstructEach, self + 0x10, 0x10, 0x10, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
-    CALL(Array_ConstructEach, self + 0x110, 0x10, 5, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
-    DeckInit_helper_44c730(self + 0x160, alloc_byte);
-    DeckInit_helper_44c730(self + 0x220, alloc_byte);
-    DeckInit_helper_44c730(self + 0x2e0, alloc_byte);
-    CALL(BanishedPile_Construct, self + 0x3a0);
-    return self;
+    side->hand.alloc = alloc_byte;
+    side->hand.first = NULL;
+    side->hand.last = NULL;
+    side->hand.end = NULL;
+    CALL(Array_ConstructEach, side->table, 0x10, 16, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
+    CALL(Array_ConstructEach, side->table + 16, 0x10, 5, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
+    ConstructDeckPile(&side->deck, alloc_byte);
+    ConstructDeckPile(&side->fusion, alloc_byte);
+    ConstructDeckPile(&side->grave, alloc_byte);
+    CALL(BanishedPile_Construct, &side->banished);
+    return (uint8_t *)side;
 }

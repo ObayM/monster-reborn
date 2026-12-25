@@ -19,8 +19,8 @@ MACRO = {"gfx_poly.c": {"POLY": ("CDECL", "Poly_{0}"), "POLY_MIX": ("CDECL", "Po
                     "TREE_ERASE_ALL": ("THIS", "EraseAll_{0}"), "TREE_ERASE": ("THIS", "Erase_{0}")}}
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,", re.M)
 # the two shapes of function that are there hundreds of times: macros of decomp.h that stand for a whole GAME_FN
-SHORT = re.compile(r"^(GAME_DELETE|GAME_EMPTY_INIT)\((0x[0-9a-fA-F]+), (\w+)(?=[,)])", re.M)
-SHORT_CONV = {"GAME_DELETE": "THIS", "GAME_EMPTY_INIT": "CDECL"}
+SHORT = re.compile(r"^(GAME_(?:DELETE|EMPTY_INIT|REF_\w+))\((0x[0-9a-fA-F]+), (\w+)(?=[,)])", re.M)
+SHORT_CONV = {"GAME_EMPTY_INIT": "CDECL", "GAME_REF_COPY_TO": "CDECL"}
 MADE = re.compile(r"^((?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\((0x[0-9a-fA-F]+)\s*,\s*(\w+)", re.M)
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 
@@ -81,7 +81,7 @@ def main():
             a = int(m[1], 16); conv[a] = CONV[m[2]]; defined.setdefault(a, (p, m[4]))   # one is there twice
             if a not in fn and not m[4].startswith("sub_"): fn[a] = (m[4], "")
         for m in SHORT.finditer(t):
-            a = int(m[2], 16); conv[a] = SHORT_CONV[m[1]]; defined.setdefault(a, (p, m[3])); fn.setdefault(a, (m[3], ""))
+            a = int(m[2], 16); conv[a] = SHORT_CONV.get(m[1], "THIS"); defined.setdefault(a, (p, m[3])); fn.setdefault(a, (m[3], ""))
         for m in MADE.finditer(t):
             if how := macro_of(p, m[1]):
                 a = int(m[2], 16); conv[a] = how[0]; made[a] = how[1].format(m[2], m[3])

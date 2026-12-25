@@ -1,12 +1,10 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* looks up a 16-byte entry by index and returns its field at +4, or a default pointer */
+/* the text of a LAN player's name by slot, or an empty one */
 GAME_FN(0x44bab0, CDECLCALL, uint32_t, Lan_GetName, (int32_t index)) {
-    uint32_t p = (uint32_t)index << 4;
-    p += ADDR(Lan_MyName);
-    p = FIELD(uint32_t, p, 0x4);
-    if (p == 0) {
-        p = ADDR(String_Empty);
+    String *entry = (String *)(ADDR(Lan_MyName) + index * 0x10);
+    if (!entry->text) {
+        return ADDR(String_Empty);
     }
-    return p;
+    return (uint32_t)entry->text;
 }

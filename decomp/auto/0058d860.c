@@ -1,28 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58d860, CDECLCALL, uint32_t, Run_MirrorWall, (const uint8_t *param_1)) {
-    uint32_t uVar4 = param_1[0x10];
-    uint32_t ebx = param_1[0x11];
+GAME_FN(0x58d860, CDECLCALL, uint32_t, Run_MirrorWall, (Effect *effect)) {
+    uint32_t side = effect->value & 0xff;
+    uint32_t idx = (effect->value >> 8) & 0xff;
     uint32_t ret = 0;
 
-    *(uint32_t *)((uint8_t *)guest_frame() + 0x10) = uVar4;
+    *(uint32_t *)((uint8_t *)guest_frame() + 0x10) = side;
 
-    if ((param_1[0x04] & 0x04) == 0) {
-        uint16_t uVar1 = *(const uint16_t *)(param_1 + 0x02);
-        uint32_t uVar5 = uVar1 & 1;
-        uint32_t uVar6 = (uVar1 >> 1) & 0x1f;
-        uint32_t entry = ((const uint32_t *)0xa55d74)[uVar6 * 0x24 + uVar5 * 0x351];
-
-        if (((uint16_t)(entry & 0xfff) == *(const uint16_t *)param_1) &&
-            uVar4 != uVar5 &&
-            (uVar1 & 0xfc0) == 0x480) {
-            int32_t r = (int32_t)CALL(Place_FindLink, uVar4, ebx, uVar5, uVar6);
-            if (r >= 0) {
-                ret = (uint32_t)r;
+    if (!effect->negated) {
+        uint32_t card_player = effect->player;
+        uint32_t card_place = effect->place;
+        Place *place = PLACE_OF(card_player, card_place);
+        if (place->card.id == effect->id && side != card_player && effect->index == 0x12) {
+            int32_t link = CALL(Place_FindLink, side, idx, card_player, card_place);
+            if (link >= 0) {
+                ret = (uint32_t)link;
             } else {
-                uint32_t p3 = (ebx << 8) | (uVar4 & 0xff);
-                uint32_t p2 = (uVar6 << 8) | (uVar1 & 1);
-                ret = CALL(Event_AddLink, uVar1 & 1, p2, p3, 6);
+                uint32_t place_spot = TABLE_SPOT(side, idx);
+                uint32_t from_spot = TABLE_SPOT(card_player, card_place);
+                ret = CALL(Event_AddLink, card_player, from_spot, place_spot, LINK_WHILE_OUT);
             }
         }
     }

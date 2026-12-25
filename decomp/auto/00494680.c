@@ -4,18 +4,18 @@
 GAME_FN(0x494680, CDECLCALL, uint32_t, ThreadTable_GetApp, (void)) {
     uint32_t result = 0;
     CALL(Lockable_Enter, 0x5f34a8);
-    uint32_t cur = ThreadTable_First;
-    uint32_t tid = WIN32(GetCurrentThreadId);
-    uint32_t end = ThreadTable_Last;
-    if (cur != end) {
+    uint32_t slot = ThreadTable_First;
+    uint32_t thread_id = WIN32(GetCurrentThreadId);
+    uint32_t last = ThreadTable_Last;
+    if (slot != last) {
         for (;;) {
-            uint32_t entry = FIELD(uint32_t, cur, 4);
-            if (FIELD(uint32_t, entry, 0x10) == tid) {
-                result = FIELD(uint32_t, FIELD(uint32_t, cur, 4), 0);
+            uint32_t entry = FIELD(uint32_t, slot, 4);
+            if (FIELD(uint32_t, entry, 0x10) == thread_id) {
+                result = FIELD(uint32_t, entry, 0);
                 break;
             }
-            cur += 8;
-            if (cur == end) {
+            slot += 8;
+            if (slot == last) {
                 CALL(Lockable_Leave, 0x5f34a8);
                 return 0;
             }

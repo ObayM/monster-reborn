@@ -9,19 +9,14 @@ GAME_FN(0x495e40, THISCALL, uint32_t *, ComMap_EraseRange, (uint8_t *self, uint3
     if (FIELD(uint32_t, self, 0xc) != 0 &&
         first == FIELD(uint32_t, FIELD(uint32_t, self, 4), 0) &&
         last == FIELD(uint32_t, self, 4)) {
-        uint32_t p, q, nxt;
         CALL(CritSec_Enter, lock1);
-        p = FIELD(uint32_t, FIELD(uint32_t, self, 4), 4);
+        uint32_t node = FIELD(uint32_t, FIELD(uint32_t, self, 4), 4);
         CALL(CritSec_Enter, lock2);
-        q = p;
-        if (p != ComMap_Nil) {
-            do {
-                CALL(ComMap_DestroyNodes, self, FIELD(uint32_t, q, 8));
-                nxt = FIELD(uint32_t, q, 0);
-                CALL(Mem_Free, p);
-                p = nxt;
-                q = nxt;
-            } while (nxt != ComMap_Nil);
+        while (node != ComMap_Nil) {
+            CALL(ComMap_DestroyNodes, self, FIELD(uint32_t, node, 8));
+            uint32_t next = FIELD(uint32_t, node, 0);
+            CALL(Mem_Free, node);
+            node = next;
         }
         CALL_THIS(AT_CritSec_Leave, lock2);
         FIELD(uint32_t, FIELD(uint32_t, self, 4), 4) = ComMap_Nil;
@@ -34,9 +29,9 @@ GAME_FN(0x495e40, THISCALL, uint32_t *, ComMap_EraseRange, (uint8_t *self, uint3
     }
 
     while (first != last) {
-        uint32_t old = first;
+        uint32_t node = first;
         CALL(ComMap_NextNode, &first);
-        CALL(ComMap_Erase, self, tmp, old);
+        CALL(ComMap_Erase, self, tmp, node);
     }
     *out = first;
     return out;

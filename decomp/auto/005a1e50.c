@@ -7,15 +7,15 @@ GAME_FN(0x5a1e50, CDECLCALL, uint32_t, BattleStep_AttackCosts, (uint32_t player)
     if (GAME_VAR(uint8_t, ADDR(Battle_State)) & 0x10) return 1;
     GAME_VAR(uint16_t, ADDR(Battle_State)) |= 0x10;
     if (CALL(Monster_IgnoresSpells, player, Battle_State >> 8 & 7)) return 1;
-    int n = CALL(Field_CountActive, side, 0x427);
-    if (n > 0) {
-        send_message(side ? 0x801e : 0x1e, 0x427, 0, 0);
-        CALL(Deck_DiscardTop, player, n, 1);
+    int32_t count = CALL(Field_CountActive, side, KIND_GRAVEKEEPERS_SERVANT);
+    if (count > 0) {
+        send_message(EVENT_OF(side, EVENT_SHOW_WORKING), KIND_GRAVEKEEPERS_SERVANT, 0, 0);
+        CALL(Deck_DiscardTop, player, count, 1);
     }
-    n = CALL(Field_CountActiveBoth, 0x42a);
-    if (n > 0) {
-        send_message(player ? 0x801e : 0x1e, 0x42a, 1, 0);
-        CALL(Player_PayLife, player, n * 500);
+    count = CALL(Field_CountActiveBoth, KIND_ARCHFIEND_INTERCEPTOR);
+    if (count > 0) {
+        send_message(EVENT_OF(player, EVENT_SHOW_WORKING), KIND_ARCHFIEND_INTERCEPTOR, 1, 0);
+        CALL(Player_PayLife, player, count * 500);
     }
     return 1;
 }

@@ -30,6 +30,18 @@ struct SharedRef {
 };
 _Static_assert(sizeof(SharedRef) == 0x10, "SharedRef");
 
+/* leaves the ring. The last one out deletes the object, how is in FREE (what's done with a pointer to it) */
+#define SHARED_REF_LEAVE(self, FREE) \
+    if (self->next) { \
+        if (self->next == self) { if (self->obj) FREE(self->obj); } \
+        else { self->next->prev = self->prev; self->prev->next = self->next; } \
+        self->prev = self->next = NULL; \
+    } \
+    self->obj = NULL;
+#define DELETE_OBJECT(obj) CALL_THIS(**(uint32_t **)(obj), obj, 1)   /* by its virtual destructor, the first in the table */
+#define FREE_OBJECT(obj) CALL(Mem_Free, obj)
+#define DELETE_STRING(obj) { String_Free((String *)obj); CALL(Mem_Free, obj); }
+
 /* a virtual function of an object, by its offset in the table */
 #define VCALL(obj, slot, ...) CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), slot), obj, ##__VA_ARGS__)
 
@@ -48,3 +60,22 @@ static inline void String_Reset(String *s) { s->text = NULL; s->length = 0; s->r
 static inline void String_Free(String *s) { Text_Release(s->text); String_Reset(s); }
 
 static inline const char *String_Text(const String *s) { return s->text ? s->text : (const char *)ADDR(String_Empty); }
+
+/* The compiler made these once for every type of object. owns: the object is there and this is the first to hold it */
+#define GAME_REF_DESTRUCT(addr, name, vtable, FREE) \
+    GAME_FN(addr, THISCALL, void, name, (SharedRef *self)) { self->vtbl = ADDR(vtable); SHARED_REF_LEAVE(self, FREE) self->vtbl = ADDR(BaseRef_Vtable); }
+#define GAME_REF_RELEASE(addr, name, FREE) \
+    GAME_FN(addr, THISCALL, void, name, (SharedRef *self)) { SHARED_REF_LEAVE(self, FREE) }
+#define GAME_REF_CONSTRUCT(addr, name, vtable) \
+    GAME_FN(addr, THISCALL, uint32_t, name, (SharedRef *self, void *obj, uint32_t owns)) { \
+        self->obj = obj; self->vtbl = ADDR(vtable); self->next = self->prev = (uint8_t)owns ? self : NULL; return (uint32_t)self; }
+#define SHARED_REF_JOIN(self, other) \
+    if (other->next) { self->next = other; self->prev = other->prev; other->prev->next = self; other->prev = self; } \
+    else self->next = self->prev = NULL; \
+    self->obj = other->obj;
+#define GAME_REF_COPY(addr, name, vtable) \
+    GAME_FN(addr, THISCALL, uint32_t, name, (SharedRef *self, SharedRef *other)) { \
+        self->vtbl = ADDR(vtable); SHARED_REF_JOIN(self, other) return (uint32_t)self; }
+#define GAME_REF_COPY_TO(addr, name, vtable) \
+    GAME_FN(addr, CDECLCALL, void, name, (SharedRef *self, SharedRef *other)) { \
+        if (self) { self->vtbl = ADDR(vtable); SHARED_REF_JOIN(self, other) } }

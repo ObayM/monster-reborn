@@ -1,12 +1,12 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-/* writes two fields (at 0x14 and 0x18) to out params, or zeros if field 0x08 is null */
-GAME_FN(0x4977d0, THISCALL, void, Canvas_GetSize, (void *self, uint32_t *out_a, uint32_t *out_b)) {
-    if (FIELD(uint32_t, self, 0x8) == 0) {
-        *out_b = 0;
-        *out_a = 0;
+/* writes the size to out params, or zeros if there are no pixels */
+GAME_FN(0x4977d0, THISCALL, void, Canvas_GetSize, (Canvas *canvas, uint32_t *out_width, uint32_t *out_height)) {
+    if (canvas->pixels == 0) {
+        *out_height = 0;
+        *out_width = 0;
         return;
     }
-    *out_a = FIELD(uint32_t, self, 0x14);
-    *out_b = FIELD(uint32_t, self, 0x18);
+    *out_width = (uint32_t)canvas->clip_right;
+    *out_height = (uint32_t)canvas->clip_bottom;
 }

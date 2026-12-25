@@ -10,7 +10,7 @@ funcs = {r["entry"]: int(r["size"]) for r in table("re/ghidra/functions.tsv")
          if r["thunk"] == "0" and not r["name"].startswith(("Unwind@", "Catch@")) and not_c.get(r["entry"]) not in ("part", "data")}
 done = set()
 for path in glob.glob(f"{root}/decomp/**/*.c", recursive=True):
-    done |= {int(a, 16) for a in re.findall(r"^(?:GAME_(?:FN|DELETE|EMPTY_INIT)|(?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\(0x([0-9a-fA-F]+)", open(path).read(), re.M)}
+    done |= {int(a, 16) for a in re.findall(r"^(?:GAME_(?:FN|DELETE|EMPTY_INIT|REF_\w+)|(?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\(0x([0-9a-fA-F]+)", open(path).read(), re.M)}
 done = {f"{a:08x}" for a in done} & funcs.keys()
 n, b, asm = len(done), sum(funcs[a] for a in done), [a for a in funcs if not_c.get(a) == "asm"]
 print(f"decompiled: {n}/{len(funcs)} functions ({100 * n / len(funcs):.2f}%), "

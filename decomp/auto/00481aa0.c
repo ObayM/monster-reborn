@@ -1,9 +1,3 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* sets a one-time init flag, then registers the callback Static_DoNothing */
-GAME_FN(0x481aa0, CDECLCALL, uint32_t, PhaseButtons_StaticInit, (void)) {
-    uint8_t flag = StaticInit_Guard;
-    if ((flag & 1) == 0)
-        StaticInit_Guard = flag | 1;
-    return CALL(Exit_Register, AT_Static_DoNothing);
-}
+GAME_EMPTY_INIT(0x481aa0, PhaseButtons_StaticInit)

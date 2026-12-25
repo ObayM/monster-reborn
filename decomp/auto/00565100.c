@@ -1,9 +1,3 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-GAME_FN(0x565100, CDECLCALL, uint32_t, Thread_StaticInit, (void)) {
-    uint8_t *flag = &StaticInit_Guard;
-    if ((*flag & 1) == 0) {
-        *flag |= 1;
-    }
-    return CALL(Exit_Register, (uint32_t)AT_Static_DoNothing);
-}
+GAME_EMPTY_INIT(0x565100, Thread_StaticInit)

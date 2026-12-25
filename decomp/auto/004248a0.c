@@ -1,66 +1,69 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/surface.h"
+#include "../types/transition.h"
 
-#define VCALL_(o, idx) (((uint32_t *)*(uint32_t *)(o))[(idx)])
-
-/* sets up two 800x600 sub-objects on a2 and draws/clears a1 depending on a4 and a5 */
-GAME_FN(0x4248a0, CDECLCALL, uint32_t, Transition_DrawProgress, (uint32_t a1, uint32_t a2, uint32_t a3, int32_t a4, uint32_t a5)) {
+/* Makes sure the transition's two 800x600 work surfaces exist, then draws or clears the screen
+ * depending on the fade level and the mode flag. */
+GAME_FN(0x4248a0, CDECLCALL, uint32_t, Transition_DrawProgress,
+        (Surface *screen, Transition *trans, Surface *picture, int32_t level, uint32_t flags))
+{
     uint32_t rect[4];
-    uint32_t a, b, p, r;
-    uint32_t chr = a5 & 0xff;
+    uint32_t mode = flags & 0xff;
+    Surface *front;
+    Surface *back;
 
-    if (FIELD(uint32_t, a2, 0x18) == 0) {
-        r = CALL(Surface_MakeNew);
-        p = a2 + 0x14;
-        CALL_THIS(VCALL_(p, 1), p);
-        if (r != 0) {
-            FIELD(uint32_t, p, 4) = r;
-            FIELD(uint32_t, p, 0xc) = p;
-            FIELD(uint32_t, p, 8) = p;
+    if (trans->pictures[1].obj == NULL) {
+        SharedRef *ref = &trans->pictures[1];
+        uint32_t made = CALL(Surface_MakeNew);
+        CALL_THIS(FIELD(uint32_t, ref->vtbl, 4), ref);
+        if (made != 0) {
+            ref->obj = (void *)(uintptr_t)made;
+            ref->prev = ref;
+            ref->next = ref;
         }
-        CALL_THIS(VCALL_(FIELD(uint32_t, a2, 0x18), 0x68 / 4), FIELD(uint32_t, a2, 0x18), 0x320, 0x258, 0);
-        FIELD(uint8_t, FIELD(uint32_t, a2, 0x18), 0x7a) = 1;
+        VCALL(trans->pictures[1].obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        ((Surface *)trans->pictures[1].obj)->keep_pixels = 1;
     }
-    a = FIELD(uint32_t, a2, 0x18);
-    if (FIELD(uint32_t, a2, 0x28) == 0) {
-        r = CALL(Surface_MakeNew);
-        p = a2 + 0x24;
-        CALL_THIS(VCALL_(p, 1), p);
-        if (r != 0) {
-            FIELD(uint32_t, p, 4) = r;
-            FIELD(uint32_t, p, 0xc) = p;
-            FIELD(uint32_t, p, 8) = p;
-        }
-        CALL_THIS(VCALL_(FIELD(uint32_t, a2, 0x28), 0x68 / 4), FIELD(uint32_t, a2, 0x28), 0x320, 0x258, 0);
-        FIELD(uint8_t, FIELD(uint32_t, a2, 0x28), 0x7a) = 1;
-    }
-    b = FIELD(uint32_t, a2, 0x28);
+    front = (Surface *)trans->pictures[1].obj;
 
-    if (a4 <= 0) {
-        if (chr != 0) {
-            CALL_THIS(VCALL_(a, 0x44 / 4), a, 0);
+    if (trans->pictures[2].obj == NULL) {
+        SharedRef *ref = &trans->pictures[2];
+        uint32_t made = CALL(Surface_MakeNew);
+        CALL_THIS(FIELD(uint32_t, ref->vtbl, 4), ref);
+        if (made != 0) {
+            ref->obj = (void *)(uintptr_t)made;
+            ref->prev = ref;
+            ref->next = ref;
         }
-        return CALL_THIS(VCALL_(a1, 0x44 / 4), a1, 0);
+        VCALL(trans->pictures[2].obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        ((Surface *)trans->pictures[2].obj)->keep_pixels = 1;
     }
-    if (a4 >= 0x100) {
-        if (chr != 0) {
-            CALL_THIS(VCALL_(a, 3), a, a3, 0, 0, 0, 0, 0);
-        }
-        return CALL_THIS(VCALL_(a1, 3), a1, a3, 0, 0, 0, 0, 0);
+    back = (Surface *)trans->pictures[2].obj;
+
+    if (level <= 0) {
+        if (mode != 0)
+            VCALL(front, SURFACE_FILL_RECT, 0);
+        return VCALL(screen, SURFACE_FILL_RECT, 0);
     }
-    if (chr == 0) {
+    if (level >= 0x100) {
+        if (mode != 0)
+            VCALL(front, SURFACE_DRAW, picture, 0, 0, 0, 0, 0);
+        return VCALL(screen, SURFACE_DRAW, picture, 0, 0, 0, 0, 0);
+    }
+    if (mode == 0) {
         rect[0] = 0;
         rect[1] = 0;
-        rect[2] = 0x320;
-        rect[3] = 0x12c;
-        CALL_THIS(VCALL_(b, 3), b, a3, 0, 0, 0, 0, 0);
-        CALL(Surface_FadeRect, b, (uint32_t)a4, (uint32_t)rect);
+        rect[2] = 800;
+        rect[3] = 300;
+        VCALL(back, SURFACE_DRAW, picture, 0, 0, 0, 0, 0);
+        CALL(Surface_FadeRect, back, level, rect);
     } else {
         rect[0] = 0;
-        rect[1] = 0x12c;
-        rect[2] = 0x320;
-        rect[3] = 0x258;
-        CALL(Surface_FadeRect, b, (uint32_t)a4, (uint32_t)rect);
-        CALL_THIS(VCALL_(a, 3), a, b, 0, 0, 0, 0, 0);
+        rect[1] = 300;
+        rect[2] = 800;
+        rect[3] = 600;
+        CALL(Surface_FadeRect, back, level, rect);
+        VCALL(front, SURFACE_DRAW, back, 0, 0, 0, 0, 0);
     }
-    return CALL_THIS(VCALL_(a1, 3), a1, a, 0, 0, 0, 0, 0);
+    return VCALL(screen, SURFACE_DRAW, front, 0, 0, 0, 0, 0);
 }

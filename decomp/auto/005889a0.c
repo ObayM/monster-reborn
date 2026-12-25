@@ -1,47 +1,42 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-GAME_FN(0x5889a0, CDECLCALL, uint16_t, Run_InexperiencedSpy, (uint8_t *param)) {
-    if (param[4] & 4)
+GAME_FN(0x5889a0, CDECLCALL, uint16_t, Run_InexperiencedSpy, (Effect *effect)) {
+    if (effect->negated)
         return 0;
-    uint16_t w2 = *(const uint16_t *)(param + 2);
-    if (((param[6] ^ (uint8_t)w2) & 1) == 0)
+    if (((TARGET_PLAYER(effect->targets[0]) ^ effect->player) & 1) == 0)
         return 0;
-    uint32_t sel = 1u - (uint32_t)(w2 & 1);
-    if (*(const uint8_t *)(ADDR(Player_HandCount) + sel * 3396u) == 0)
+    if (PLAYER_OF(1 - effect->player)->hand_count == 0)
         return 0;
-    uint32_t st = Ask_RunStep;
-    if (st == 0x7f) {
-        if (CALL(Pick_ClickedOn, 0x10000u) == 0)
+    uint32_t step = Ask_RunStep;
+    if (step == 0x7f) {
+        if (CALL(Pick_ClickedOn, PICK_HAND << 16) == 0)
             return 0x7f;
         uint32_t r = CALL(Pick_IsConfirmed);
         if (r == 0)
             return 0x7f;
-        uint32_t up = r & 0xFFFF0000u;
-        uint32_t p1 = up | ((uint32_t)(*(const uint16_t *)(param + 2) & 1) << 15) | 8u;
-        uint32_t p2 = (uint32_t)*(const uint16_t *)ADDR(Cursor_Player);
-        uint32_t p3 = up | (uint32_t)*(const uint8_t *)ADDR(Cursor_Place)
-                         | ((uint32_t)*(const uint8_t *)ADDR(Cursor_Index) << 8);
-        CALL(Event_Post, p1, p2, p3, 0u);
-
-        uint32_t a = Cursor_Player;
-        uint32_t b = Cursor_Place;
-        uint32_t c = Cursor_Index;
+        uint32_t up = r & 0xFFFF0000;
+        uint32_t event = up | ((uint32_t)effect->player << 15) | EVENT_LOOK_AT_CARD;
+        uint32_t cursor_player = FIELD(uint16_t, &CURSOR.now.player, 0);
+        uint32_t cursor_target = up | FIELD(uint8_t, &CURSOR.now.place, 0)
+                                     | ((uint32_t)FIELD(uint8_t, &CURSOR.now.index, 0) << 8);
+        CALL(Event_Post, event, cursor_player, cursor_target, 0);
+        uint32_t a = CURSOR.now.player;
+        uint32_t b = CURSOR.now.place;
+        uint32_t c = CURSOR.now.index;
         r = CALL(Card_IdAt, a, b, c);
-        CALL(Event_ShowFlip, 1u - (uint32_t)(param[2] & 1), r);
-
-        a = Cursor_Player;
-        b = Cursor_Place;
-        c = Cursor_Index;
+        CALL(Event_ShowFlip, 1 - effect->player, r);
+        a = CURSOR.now.player;
+        b = CURSOR.now.place;
+        c = CURSOR.now.index;
         r = CALL(Card_IdAt, a, b, c);
         r = CALL(Card_Kind, r);
-
-        uint32_t bit = (uint32_t)(param[2] & 1);
-        uint32_t e1 = ((1u - bit) ? 0x8000u : 0u) | 0x1fu;
-        CALL(Event_Post, e1, r, (uint32_t)(uint16_t)c, 0);
+        CALL(Event_Post, EVENT_OF(1 - effect->player, EVENT_SHOW_HAND_CARD), r,
+             (uint32_t)(uint16_t)c, 0);
         return 0;
     }
-    if (st == 0x80) {
-        CALL(Dialog_SetText, 0xf4u);
+    if (step == 0x80) {
+        CALL(Dialog_SetText, 0xf4);
         return 0x7f;
     }
     return 0;

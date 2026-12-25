@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x590640, CDECLCALL, uint16_t, Run_Bazoo, (uint8_t *card))
-{
-    uint32_t place = FIELD(uint16_t, card, 2), player = place & 1, i = place >> 1 & 0x1f;
-    uint16_t id = FIELD(uint16_t, card, 0);
-    if ((GAME_VAR(uint32_t, ADDR(Place_Card) + player * 0xd44 + i * 0x90) & 0xfff) == id) CALL(Event_AddLink, player, id, i << 8 | player, card[6] << 8 | 0x1c);
+GAME_FN(0x590640, CDECLCALL, uint16_t, Run_Bazoo, (Effect *effect)) {
+    if (PLACE_OF(effect->player, effect->place)->card.id == effect->id) {
+        CALL(Event_AddLink, effect->player, effect->id, TABLE_SPOT(effect->player, effect->place),
+             ((effect->targets[0] & 0xff) << 8) | LINK_STATS_MARK | (1 << 4));
+    }
     return 0;
 }

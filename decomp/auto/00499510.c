@@ -1,122 +1,99 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-static uint32_t BlendPixel_499510(uint32_t src, uint32_t dst) {
-    uint32_t t = (((src & dst) << 1) + ((src ^ dst) & 0xfefefe)) & 0x1010100;
-    t >>= 8;
-    t = (t + 0x7f7f7f) ^ 0x7f7f7f;
-    return ((src + dst) - t) | t;
+/* adds two pixels, each byte clamped at 0xff */
+static uint32_t BlendPixel_Add(uint32_t src, uint32_t dst) {
+    uint32_t carry = ((((src & dst) << 1) + ((src ^ dst) & 0xfefefe)) & 0x1010100) >> 8;
+    carry = (carry + 0x7f7f7f) ^ 0x7f7f7f;
+    return ((src + dst) - carry) | carry;
 }
 
 /* draws a scaled, color-keyed/blended rectangle between two surfaces and returns 0 */
 GAME_FN(0x499510, THISCALL, uint32_t, Canvas_DrawAddKeyed,
-        (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3,
+        (Canvas *self, CanvasRef *arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
-    uint32_t surf = *(uint32_t *)(arg1 + 8);
-    uint32_t width;
-    uint32_t height;
-    uint32_t srcPitch;
-    uint32_t self68x4;
-    uint32_t srcRowAdj;
-    uint32_t dstRowAdj;
-    uint32_t srcPtr;
-    uint32_t dstPtr;
+    Canvas *source = ((CanvasRef *)arg1)->canvas;
 
     if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 
-    width = *(uint32_t *)(self + 0x80) - *(uint32_t *)(self + 0x78);
-    height = *(uint32_t *)(self + 0x84) - *(uint32_t *)(self + 0x7c);
-    srcPitch = *(uint32_t *)(surf + 0x28);
-    self68x4 = *(uint32_t *)(self + 0x68) * 4;
+    uint32_t width = self->dst_right - self->dst_left;
+    uint32_t height = self->dst_bottom - self->dst_top;
+    uint32_t src_pitch = source->pitch;
+    uint32_t src_left_bytes = self->src_left * 4;
+    uint32_t src_row_skip = src_pitch - self->src_right * 4 + src_left_bytes;
+    uint32_t dst_row_skip = self->pitch - width * 4;
 
-    srcRowAdj = srcPitch - *(uint32_t *)(self + 0x70) * 4 + self68x4;
-    dstRowAdj = *(uint32_t *)(self + 0x28) - width * 4;
+    uint8_t *src_pos = (uint8_t *)source->pixels + self->src_top * src_pitch + src_left_bytes;
+    uint8_t *dst_pos = (uint8_t *)self->pixels + self->pitch * self->dst_top + self->dst_left * 4;
+    uint32_t key = source->key_color;
 
-    srcPtr = *(uint32_t *)(self + 0x6c) * srcPitch + *(uint32_t *)(surf + 8) + self68x4;
-    dstPtr = *(uint32_t *)(self + 0x28) * *(uint32_t *)(self + 0x7c)
-           + *(uint32_t *)(self + 0x78) * 4
-           + *(uint32_t *)(self + 8);
-
-    if (*(uint8_t *)(self + 0x89) == 1) {
-        uint32_t key = *(uint32_t *)(surf + 0x50);
-        uint32_t src = srcPtr;
-        uint32_t dst = dstPtr;
-        uint32_t inner = width;
-        uint32_t outer = height;
+    if (self->unscaled == 1) {
+        uint32_t column = width;
+        uint32_t row = height;
 
         do {
             do {
-                uint32_t s = *(uint32_t *)src;
-                src += 4;
-                if (s != key) {
-                    uint32_t d = *(uint32_t *)dst;
-                    *(uint32_t *)dst = BlendPixel_499510(s, d);
+                uint32_t src = *(uint32_t *)src_pos;
+                src_pos += 4;
+                if (src != key) {
+                    *(uint32_t *)dst_pos = BlendPixel_Add(src, *(uint32_t *)dst_pos);
                 }
-                dst += 4;
-            } while (--inner != 0);
+                dst_pos += 4;
+            } while (--column != 0);
 
-            dst += dstRowAdj;
-            src += srcRowAdj;
-            inner = width;
-        } while (--outer != 0);
-
-        return 0;
-    } else {
-        uint32_t key = *(uint32_t *)(surf + 0x50);
-        uint32_t srcStep = *(uint32_t *)(self + 0x98) * 4;
-        uint32_t rowPreAdj = *(uint32_t *)(self + 0xa8) * srcPitch;
-        uint32_t xInit = *(uint32_t *)(self + 0x8c);
-        uint32_t xInc = *(uint32_t *)(self + 0x90);
-        uint32_t xSub = *(uint32_t *)(self + 0x94);
-        uint32_t yAcc = *(uint32_t *)(self + 0x9c);
-        uint32_t yInc = *(uint32_t *)(self + 0xa0);
-        uint32_t ySub = *(uint32_t *)(self + 0xa4);
-        uint32_t src = srcPtr;
-        uint32_t dst = dstPtr;
-        uint32_t inner = width;
-        uint32_t outer = height;
-        uint32_t xAcc;
-
-        do {
-            uint32_t rowSrc = src;
-            xAcc = xInit;
-
-            do {
-                uint32_t s = *(uint32_t *)src;
-                if (s != key) {
-                    uint32_t d = *(uint32_t *)dst;
-                    *(uint32_t *)dst = BlendPixel_499510(s, d);
-                }
-
-                src += srcStep;
-                dst += 4;
-
-                {
-                    uint32_t old = xAcc;
-                    xAcc = old + xInc;
-                    if (xAcc < old) {
-                        src += 4;
-                        xAcc -= xSub;
-                    }
-                }
-            } while (--inner != 0);
-
-            src = rowSrc;
-            dst += dstRowAdj;
-            src += rowPreAdj;
-            inner = width;
-
-            {
-                uint32_t old = yAcc;
-                yAcc = old + yInc;
-                if (yAcc < old) {
-                    src += srcPitch;
-                    yAcc -= ySub;
-                }
-            }
-        } while (--outer != 0);
+            dst_pos += dst_row_skip;
+            src_pos += src_row_skip;
+            column = width;
+        } while (--row != 0);
 
         return 0;
     }
+
+    uint32_t src_step = self->x_step * 4;
+    uint32_t row_skip = self->y_step * src_pitch;
+    uint32_t x_init = self->x_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t y_acc = self->y_error;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
+    uint32_t column = width;
+    uint32_t row = height;
+
+    do {
+        uint8_t *row_src = src_pos;
+        uint32_t x_acc = x_init;
+
+        do {
+            uint32_t src = *(uint32_t *)src_pos;
+            if (src != key) {
+                *(uint32_t *)dst_pos = BlendPixel_Add(src, *(uint32_t *)dst_pos);
+            }
+
+            src_pos += src_step;
+            dst_pos += 4;
+
+            uint32_t next = x_acc + x_add;
+            if (next < x_acc) {
+                src_pos += 4;
+                next -= x_wrap;
+            }
+            x_acc = next;
+        } while (--column != 0);
+
+        src_pos = row_src;
+        dst_pos += dst_row_skip;
+        src_pos += row_skip;
+        column = width;
+
+        uint32_t next = y_acc + y_add;
+        if (next < y_acc) {
+            src_pos += src_pitch;
+            next -= y_wrap;
+        }
+        y_acc = next;
+    } while (--row != 0);
+
+    return 0;
 }

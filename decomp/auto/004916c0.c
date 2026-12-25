@@ -1,45 +1,39 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* scalar deleting destructor for an audio stream object; releases the stream and global buffers */
+/* scalar deleting destructor: restores the vtables, closes the source and the ACM stream, frees the buffers */
 GAME_FN(0x4916c0, THISCALL, uint32_t, AcmReader_Delete, (uint32_t self, uint32_t flags)) {
-    uint32_t adjusted = self - *(uint32_t *)(self - 4u);
-    uint32_t p = adjusted - 0x40u;
+    AcmReader *reader = (AcmReader *)((uint8_t *)self - *(uint32_t *)(self - 4u) - 0x40u);
 
-    uint32_t vt0 = *(uint32_t *)p;
-    uint32_t vtbl_off = *(uint32_t *)(vt0 + 4u);
-    *(uint32_t *)(p + vtbl_off) = ADDR(AcmReader_Vtable);
+    uint32_t *vbtable = (uint32_t *)reader->vbtable;
+    *(uint32_t *)((uint8_t *)reader + vbtable[1]) = ADDR(AcmReader_Vtable);
 
-    uint32_t vt1 = *(uint32_t *)p;
-    uint32_t vtbl_off2 = *(uint32_t *)(vt1 + 4u);
-    *(uint32_t *)(p + vtbl_off2 - 4u) = vtbl_off2 - 0x40u;
+    vbtable = (uint32_t *)reader->vbtable;
+    uint32_t offset = vbtable[1];
+    *(uint32_t *)((uint8_t *)reader + offset - 4) = offset - 0x40;
 
-    uint32_t obj = *(uint32_t *)(p + 0x34u);
-    if (obj != 0u) {
-        uint32_t obj_vtbl = *(uint32_t *)obj;
-        CALL_THIS(*(uint32_t *)(obj_vtbl + 8u), obj, 1u);
+    if (reader->source != 0) {
+        uint32_t source = reader->source;
+        uint32_t vtable = *(uint32_t *)source;
+        CALL_THIS(*(uint32_t *)(vtable + 8), source, 1);
     }
 
-    uint32_t stream = *(uint32_t *)(p + 0x1cu);
-    if (stream != 0u) {
-        CALL_STD(0x5cff24u, stream, 0u);
+    uint32_t stream = reader->acm_stream;
+    if (stream != 0) {
+        CALL_STD(0x5cff24, stream, 0);
     }
 
-    uint32_t mem30 = *(uint32_t *)(p + 0x30u);
-    uint32_t globalFree = IMPORT(GlobalFree);
-    if (mem30 != 0u) {
-        CALL_STD(globalFree, mem30);
+    uint32_t global_free = IMPORT(GlobalFree);
+    if (reader->input != 0) {
+        CALL_STD(global_free, reader->input);
+    }
+    if (reader->output != 0) {
+        CALL_STD(global_free, reader->output);
     }
 
-    uint32_t mem20 = *(uint32_t *)(p + 0x20u);
-    if (mem20 != 0u) {
-        CALL_STD(globalFree, mem20);
+    reader->base_vtbl = ADDR(AudioReader_BaseVtable);
+
+    if (flags & 1) {
+        CALL(Mem_Free, reader);
     }
-
-    *(uint32_t *)(p + 0x40u) = ADDR(AudioReader_BaseVtable);
-
-    if ((flags & 1u) != 0u) {
-        CALL(Mem_Free, p);
-    }
-
-    return p;
+    return (uint32_t)reader;
 }

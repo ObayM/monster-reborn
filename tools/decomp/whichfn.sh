@@ -15,7 +15,7 @@ one() {
 }
 export -f one
 J=${JOBS:-16}; r=0
-if [ $# -gt 0 ]; then printf '%s\n' "$@"; else grep -rhoE 'GAME_(FN|DELETE|EMPTY_INIT)\(0x[0-9a-f]+' $ROOT/decomp --include=*.c | cut -dx -f2; fi | sort -u > $W/list
+if [ $# -gt 0 ]; then printf '%s\n' "$@"; else grep -rhoE 'GAME_(FN|DELETE|EMPTY_INIT|REF_[A-Z_]+)\(0x[0-9a-f]+' $ROOT/decomp --include=*.c | cut -dx -f2; fi | sort -u > $W/list
 while [ $(wc -l < $W/list) -gt 1 ]; do
     r=$((r + 1)); n=$(wc -l < $W/list); split -d -a 3 -n l/$((n < J ? n : J)) --additional-suffix=.txt $W/list $W/r${r}_
     good=$(ls $W/r${r}_*.txt | xargs -n1 basename | sed 's/.txt//' | xargs -P $J -I{} bash -c 'one {}'); echo "round $r, $n functions: agrees without" $good

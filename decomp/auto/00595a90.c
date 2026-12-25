@@ -1,7 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x595a90, CDECLCALL, uint32_t, Ask_SpearCretin, (uint8_t *card, uint32_t a))
+GAME_FN(0x595a90, CDECLCALL, uint32_t, Ask_SpearCretin, (Effect *effect, Effect *cause))
 {
-    if ((FIELD(uint16_t, card, 2) & 0x3000) != 0x2000) return 1;
-    return CALL(Ask_GraveCardForBoth, card, a);
+    if (effect->part != 2) {
+        return 1;
+    }
+    return CALL(Ask_GraveCardForBoth, effect, cause);
 }

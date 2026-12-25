@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* adjusts the this pointer by the word stored just before it, then tail-calls AcmReader_Read with the same two stack args */
-GAME_FN(0x491760, THISCALL, uint32_t, AcmReader_ReadThunk, (uint32_t self, uint32_t arg1, uint32_t arg2)) {
-    uint32_t delta = *(const uint32_t *)(self - 4u);
-    return CALL(AcmReader_Read, self - delta, arg1, arg2);
+/* adjustor thunk: backs this up by the displacement stored at [this-4], then tail-calls the real method */
+GAME_FN(0x491760, THISCALL, uint32_t, AcmReader_ReadThunk, (uint8_t *self, uint8_t *dest, uint32_t size)) {
+    return CALL(AcmReader_Read, self - *(uint32_t *)(self - 4), dest, size);
 }

@@ -1,8 +1,3 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* one-time init: set the guard bit and register a no-op exit callback */
-GAME_FN(0x54a340, CDECLCALL, uint32_t, Memory_StaticInit4, (void)) {
-    if (!(StaticInit_Guard & 1))
-        StaticInit_Guard |= 1;
-    return CALL(Exit_Register, AT_Static_DoNothing);
-}
+GAME_EMPTY_INIT(0x54a340, Memory_StaticInit4)

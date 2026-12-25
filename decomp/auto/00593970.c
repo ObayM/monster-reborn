@@ -1,20 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* the computer only looks at the opponent's side */
-GAME_FN(0x593970, CDECLCALL, uint32_t, Ask_OpponentsMonster, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param_1) & 0xffff;
+GAME_FN(0x593970, CDECLCALL, uint32_t, Ask_OpponentsMonster, (Effect *effect, Effect *cause)) {
+    uint32_t kind = CALL(Card_Kind, effect->id) & 0xffff;
 
-    if (id == 0x534 || id == 0x15c || id == 0x2d9 || id == 0x2da || id == 0x536) {
-        uint32_t bits = *(uint16_t *)(param_1 + 2);
-        uint32_t idx = ((bits >> 1) & 0x1f) * 0x24 + (bits & 1) * 0x351;
-        if ((GAME_VAR(uint32_t, ADDR(Place_Card) + idx * 4) & 0xfff) == 0)
+    if (kind == KIND_BLIZZARD_DRAGON || kind == KIND_SPELLBINDING_CIRCLE ||
+        kind == KIND_DARK_EYES_ILLUSIONIST || kind == KIND_RELINQUISHED ||
+        kind == KIND_THOUSAND_EYES_RESTRICT) {
+        if (PLACE_OF(effect->player, effect->place)->card.id == 0)
             return 1;
     }
 
-    uint32_t flags = ((uint32_t)Duel_Seats >> 1) & 3;
-    uint32_t shift = param_1[2] & 1;
-    if (((flags >> shift) & 1) != 0)
-        return CALL(Cpu_AskTarget, param_1, param_2, 0x5e);
-
-    return CALL(Ask_PickTarget, param_1, param_2);
+    if (IS_COMPUTER(effect->player))
+        return CALL(Cpu_AskTarget, effect, cause, 0x5e);
+    return CALL(Ask_PickTarget, effect, cause);
 }

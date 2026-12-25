@@ -1,10 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 GAME_FN(0x5a0090, CDECLCALL, void, Menu_Refresh, (void)) {
-    uint32_t r = CALL(Menu_FillForCursor);
-    if (r == 0) {
-        Menu_State &= 0xfffe;
-        Menu_Cursor &= 0xff00;
-        Menu_Actions = 0;
+    if (CALL(Menu_FillForCursor) == 0) {
+        DUEL.menu.is_open = 0;
+        DUEL.menu.step = 0;
+        DUEL.menu.actions = 0;
     }
 }

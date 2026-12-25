@@ -1,13 +1,13 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-/* destructor: resets vtables, calls base cleanup, frees owned buffer if flagged */
-GAME_FN(0x497890, THISCALL, void, Canvas_Destruct, (uint32_t *self)) {
-    self[0] = ADDR(Canvas_BaseVtable);
-    CALL(Canvas_Release, self);
-    self[7] = ADDR(OwnedArray_RowsVtable);
-    if (self[8] != 0 && *(uint8_t *)(self + 9) != 0) {
-        CALL(Mem_Free, self[8]);
-        *(uint8_t *)(self + 9) = 0;
+/* destructor: resets vtables, calls base cleanup, frees the row buffer if owned */
+GAME_FN(0x497890, THISCALL, void, Canvas_Destruct, (Canvas *canvas)) {
+    canvas->vtbl = ADDR(Canvas_BaseVtable);
+    CALL(Canvas_Release, canvas);
+    canvas->rows.vtbl = ADDR(OwnedArray_RowsVtable);
+    if (canvas->rows.data != 0 && canvas->rows.owns != 0) {
+        CALL(Mem_Free, canvas->rows.data);
+        canvas->rows.owns = 0;
     }
-    self[8] = 0;
+    canvas->rows.data = 0;
 }

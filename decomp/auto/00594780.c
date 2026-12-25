@@ -1,18 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x594780, CDECLCALL, uint32_t, Ask_LevelUp, (uint8_t *param_1, uint32_t param_2)) {
-    uint16_t word = *(uint16_t *)(param_1 + 2);
+GAME_FN(0x594780, CDECLCALL, uint32_t, Ask_LevelUp, (Effect *effect, Effect *cause)) {
+    if (effect->part == 1) {
+        uint32_t attached = CALL(Place_AttachedTo, effect->player, effect->place) & 0xffff;
 
-    if ((word & 0x3000) == 0x1000) {
-        uint32_t result = CALL(Place_AttachedTo, word & 1u, (word >> 1) & 0x1fu);
-        uint32_t bx = result & 0xffffu;
-
-        word = *(uint16_t *)(param_1 + 2);
-        CALL(Place_Tribute, word & 1u, (word >> 1) & 0x1fu);
-
-        CALL(Place_Tribute, bx & 0xffu, (bx >> 8) & 0xffu);
+        CALL(Place_Tribute, effect->player, effect->place);
+        CALL(Place_Tribute, attached & 0xff, attached >> 8 & 0xff);
         return 1;
     }
 
-    return CALL(Ask_EquipTarget, (uint32_t)param_1, param_2);
+    return CALL(Ask_EquipTarget, effect, cause);
 }

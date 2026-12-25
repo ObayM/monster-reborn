@@ -1,32 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5a6440, CDECLCALL, uint32_t, Standby_WhiteMagicianPikeru, (uint32_t param_1)) {
-    uint32_t g, side_off, slot, val, cx;
+static void AdvanceListSlot(void)
+{
+    uint32_t state = Duel_ListState;
+    uint32_t step = (((state & 0xff00) + 0x100) ^ state) & 0x7f00;
+    *(uint16_t *)&Duel_ListState ^= (uint16_t)step;
+}
 
-    g = Duel_ListState;
-    if ((g & 0x7f00u) <= 0x400u) {
-        side_off = (param_1 & 1u) * 0xd44u;
-        do {
-            slot = (g >> 8) & 0x7fu;
-            val = GAME_VAR(uint32_t, ADDR(Place_Card) + slot * 0x90u + side_off) & 0xfffu;
+GAME_FN(0x5a6440, CDECLCALL, uint32_t, Standby_WhiteMagicianPikeru, (uint32_t player)) {
+    while ((Duel_ListState & 0x7f00) <= 0x400) {
+        uint32_t slot = (Duel_ListState >> 8) & 0x7f;
+        Place *place = PLACE_OF(player, slot);
+        uint32_t kind = place->card.id;
 
-            if (CALL(Place_HasActive, param_1, slot, 0x5a1u) != 0) {
-                CALL(Event_ShowEffect, param_1, val, slot);
-                CALL(Player_GainLife, param_1, 800u);
+        if (CALL(Place_HasActive, player, slot, KIND_WHITE_MAGICIAN_PIKERU) != 0) {
+            CALL(Event_ShowEffect, player, kind, slot);
+            CALL(Player_GainLife, player, 800);
+            AdvanceListSlot();
+            return 0;
+        }
 
-                g = Duel_ListState;
-                cx = ((((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u);
-                GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)cx;
-                return 0;
-            }
-
-            g = Duel_ListState;
-            cx = ((((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u);
-            GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)cx;
-
-            g = Duel_ListState;
-        } while ((g & 0x7f00u) <= 0x400u);
+        AdvanceListSlot();
     }
-
     return 1;
 }

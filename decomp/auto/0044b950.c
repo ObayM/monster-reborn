@@ -1,10 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* True in the game modes 0, 1 and 3. */
+/* true in the modes that keep the duel's result on screen: a duel, a match or a network game */
 GAME_FN(0x44b950, CDECLCALL, uint32_t, Duel_KeepsResult, (void)) {
-    uint32_t val = Duel_Mode;
-    if (val == 0 || val == 1 || val == 3) {
-        return 1;
-    }
-    return 0;
+    return Duel_Mode == MODE_DUEL || Duel_Mode == MODE_MATCH || Duel_Mode == MODE_NETWORK;
 }

@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-/* Grid_GetCell: returns the 32-bit cell at (x, y) in a width*height grid, or 0 if out of bounds */
-GAME_FN(0x497790, THISCALL, uint32_t, Canvas_GetPixel, (uint8_t *self, int32_t x, int32_t y)) {
-    int32_t width = FIELD(int32_t, self, 0x14);
-    int32_t height = FIELD(int32_t, self, 0x18);
+/* returns the pixel at (x, y), or 0 if out of bounds */
+GAME_FN(0x497790, THISCALL, uint32_t, Canvas_GetPixel, (Canvas *canvas, int32_t x, int32_t y)) {
+    int32_t width = canvas->clip_right;
+    int32_t height = canvas->clip_bottom;
     if (x < 0 || y < 0 || x >= width || y >= height) {
         return 0;
     }
-    return ((uint32_t *)FIELD(uint32_t, self, 0x8))[width * y + x];
+    return canvas->pixels[width * y + x];
 }

@@ -1,10 +1,3 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* scalar deleting destructor */
-GAME_FN(0x40c2f0, THISCALL, void *, SharedRef_DeleteEffect, (void *self, uint32_t flags)) {
-    CALL(SharedRef_DestructEffect, self);
-    if (flags & 1) {
-        CALL(Mem_Free, self);
-    }
-    return self;
-}
+GAME_DELETE(0x40c2f0, SharedRef_DeleteEffect, SharedRef_DestructEffect)
