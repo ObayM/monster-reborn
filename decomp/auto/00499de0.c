@@ -1,97 +1,80 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-/* draws/tiles a rectangular region from a source surface into this object, skipping pixels equal to a key color */
+/* draws a mirrored region of the source canvas into this one, skipping pixels equal to the key color */
 GAME_FN(0x499de0, THISCALL, uint32_t, Canvas_FlipKeyed,
-        (void *self, void *arg1, uint32_t arg2, uint32_t arg3,
-         uint32_t arg4, uint32_t arg5, uint32_t arg6))
+        (Canvas *self, CanvasRef *source, int32_t arg2, int32_t arg3,
+         int32_t *arg4, int32_t *arg5, int32_t *arg6))
 {
-    uint8_t *q;
-    uint32_t r, w, h, self28, dstStride, q28, srcBase, dstBase, key;
+    Canvas *src = source->canvas;
 
-    q = (uint8_t *)FIELD(uint32_t, arg1, 0x08);
-    r = CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6);
-    if (r != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, source, arg2, arg3, arg4, arg5, arg6) != 0)
         return 0;
 
-    w = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);
-    h = FIELD(uint32_t, self, 0x84) - FIELD(uint32_t, self, 0x7c);
-    self28 = FIELD(uint32_t, self, 0x28);
-    dstStride = self28 - (w << 2);
-    q28 = FIELD(uint32_t, q, 0x28);
-    srcBase = FIELD(uint32_t, self, 0x6c) * q28
-            + FIELD(uint32_t, self, 0x70) * 4
-            + FIELD(uint32_t, q, 0x08);
-    dstBase = self28 * FIELD(uint32_t, self, 0x7c)
-            + FIELD(uint32_t, self, 0x78) * 4
-            + FIELD(uint32_t, self, 0x08);
-    key = FIELD(uint32_t, q, 0x50);
+    uint32_t width = self->dst_right - self->dst_left;
+    uint32_t height = self->dst_bottom - self->dst_top;
+    uint32_t dst_stride = self->pitch - width * 4;
+    uint32_t src_pitch = src->pitch;
+    uint8_t *src_pos = (uint8_t *)src->pixels + self->src_top * src_pitch + self->src_right * 4;
+    uint8_t *dst_pos = (uint8_t *)self->pixels + self->pitch * self->dst_top + self->dst_left * 4;
+    uint32_t key = src->key_color;
 
-    if (FIELD(uint8_t, self, 0x89) == 1) {
-        uint32_t u = FIELD(uint32_t, self, 0x68);
-        uint32_t srcStep = q28 + (((u << 30) - u + FIELD(uint32_t, self, 0x70)) << 2);
-        uint8_t *src = (uint8_t *)srcBase;
-        uint8_t *dst = (uint8_t *)dstBase;
-        uint32_t rows = h;
+    if (self->unscaled == 1) {
+        uint32_t left = self->src_left;
+        uint32_t src_step = src_pitch + (((left << 30) - left + self->src_right) << 2);
 
+        uint32_t rows = height;
         do {
-            uint32_t cols = w;
+            uint32_t cols = width;
             do {
-                uint32_t val;
-                src -= 4;
-                val = *(uint32_t *)src;
-                if (val != key)
-                    *(uint32_t *)dst = val;
-                dst += 4;
+                src_pos -= 4;
+                uint32_t pixel = *(uint32_t *)src_pos;
+                if (pixel != key)
+                    *(uint32_t *)dst_pos = pixel;
+                dst_pos += 4;
             } while (--cols != 0);
-            dst += dstStride;
-            src += srcStep;
+            dst_pos += dst_stride;
+            src_pos += src_step;
         } while (--rows != 0);
         return 0;
     }
 
-    {
-        uint32_t rowSub = (0u - FIELD(uint32_t, self, 0x98)) << 2;
-        uint32_t rowAdv = FIELD(uint32_t, self, 0xa8) * q28;
-        uint32_t uInit = FIELD(uint32_t, self, 0x8c);
-        uint32_t uInc = FIELD(uint32_t, self, 0x90);
-        uint32_t uAdj = FIELD(uint32_t, self, 0x94);
-        uint32_t v = FIELD(uint32_t, self, 0x9c);
-        uint32_t vInc = FIELD(uint32_t, self, 0xa0);
-        uint32_t vAdj = FIELD(uint32_t, self, 0xa4);
-        uint8_t *srcRow = (uint8_t *)srcBase;
-        uint8_t *dst = (uint8_t *)dstBase;
-        uint32_t rows = h;
+    uint32_t src_x_step = (uint32_t)-self->x_step << 2;
+    uint32_t src_row_step = self->y_step * src_pitch;
+    uint32_t x_error = self->x_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t y_error = self->y_error;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
+
+    uint32_t rows = height;
+    do {
+        uint32_t cols = width;
+        uint8_t *pos = src_pos;
+        uint32_t x = x_error;
 
         do {
-            uint32_t cols = w;
-            uint32_t u = uInit;
-            uint8_t *p = srcRow;
-
-            do {
-                uint32_t val = *(uint32_t *)(p - 4);
-                uint32_t un;
-                p += rowSub;
-                if (val != key)
-                    *(uint32_t *)dst = val;
-                dst += 4;
-                un = u + uInc;
-                if (un < u) {
-                    p -= 4;
-                    un -= uAdj;
-                }
-                u = un;
-            } while (--cols != 0);
-            dst += dstStride;
-            srcRow = srcRow + rowAdv;
-            {
-                uint32_t vn = v + vInc;
-                if (vn < v) {
-                    srcRow += q28;
-                    vn -= vAdj;
-                }
-                v = vn;
+            uint32_t pixel = *(uint32_t *)(pos - 4);
+            pos += src_x_step;
+            if (pixel != key)
+                *(uint32_t *)dst_pos = pixel;
+            dst_pos += 4;
+            uint32_t x_next = x + x_add;
+            if (x_next < x) {
+                pos -= 4;
+                x_next -= x_wrap;
             }
-        } while (--rows != 0);
-        return 0;
-    }
+            x = x_next;
+        } while (--cols != 0);
+
+        dst_pos += dst_stride;
+        src_pos += src_row_step;
+        uint32_t y_next = y_error + y_add;
+        if (y_next < y_error) {
+            src_pos += src_pitch;
+            y_next -= y_wrap;
+        }
+        y_error = y_next;
+    } while (--rows != 0);
+    return 0;
 }

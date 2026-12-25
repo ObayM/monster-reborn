@@ -12,8 +12,8 @@ GAME_FN(0x4a5fb0, THISCALL, Obj_4a5fb0 *, DirectDraw_Construct, (Obj_4a5fb0 *sel
     self->vtbl = (void **)ADDR(DirectDraw_Vtable);
     if (CALL(Com_InitThread) != 0) {
         self->field4 = 0;
-        return self;
+    } else {
+        CALL(DirectDraw_Create, self, arg);
     }
-    CALL(DirectDraw_Create, self, arg);
     return self;
 }

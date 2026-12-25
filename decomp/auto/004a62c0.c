@@ -11,8 +11,8 @@ _Static_assert(offsetof(InterfaceHolder, iface) == 4, "InterfaceHolder");
 GAME_FN(0x4a62c0, THISCALL, void, Clipper_Release, (InterfaceHolder* self)) {
     void* iface = self->iface;
     if (iface) {
-        void** vtbl = *(void***)iface;
-        CALL_STD((uint32_t)vtbl[2], iface);
+        uint32_t *vtbl = *(uint32_t **)iface;
+        CALL_STD(vtbl[2], iface);
         self->iface = NULL;
     }
 }

@@ -21,10 +21,10 @@ GAME_FN(0x4a4af0, THISCALL, uint32_t, List_DestroyNodes, (ClearList *self)) {
     Node *node = head->next;
     while (node != head) {
         Node *next = node->next;
-        node->prev->next = node->next;
-        node->next->prev = node->prev;
+        node->prev->next = next;
+        next->prev = node->prev;
         CALL(Mem_Free, node);
-        self->count = self->count - 1;
+        self->count--;
         node = next;
     }
     CALL(Mem_Free, self->head);

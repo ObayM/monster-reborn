@@ -1,10 +1,3 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* scalar deleting destructor: base cleanup, then optionally free the object */
-GAME_FN(0x55c440, THISCALL, uint32_t *, SceneStack_Delete, (uint32_t *self, uint8_t flags)) {
-    CALL(TextStyle_Destroy, self);
-    if (flags & 1) {
-        CALL(Mem_Free, self);
-    }
-    return self;
-}
+GAME_DELETE(0x55c440, SceneStack_Delete, TextStyle_Destroy)

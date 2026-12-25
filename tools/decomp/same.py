@@ -20,7 +20,8 @@ DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\
 SHORT = {"GAME_DELETE": ("THISCALL", "uint32_t", "(void *self, uint32_t flags)"), "GAME_EMPTY_INIT": ("CDECLCALL", "uint32_t", "(void)"),
          "GAME_REF_DESTRUCT": ("THISCALL", "void", "(void *self)"), "GAME_REF_RELEASE": ("THISCALL", "void", "(void *self)"),
          "GAME_REF_CONSTRUCT": ("THISCALL", "uint32_t", "(void *self, void *obj, uint32_t owns)"),
-         "GAME_REF_COPY": ("THISCALL", "uint32_t", "(void *self, void *other)"), "GAME_REF_COPY_TO": ("CDECLCALL", "void", "(void *self, void *other)")}
+         "GAME_REF_COPY": ("THISCALL", "uint32_t", "(void *self, void *other)"), "GAME_REF_COPY_TO": ("CDECLCALL", "void", "(void *self, void *other)"),
+         "GAME_REF_COPY_NEW": ("CDECLCALL", "uint32_t", "(void *self, void *other)")}
 LLVM = os.environ.get("LLVM", "clang-19 opt-19 llc-19").split()
 CACHE = os.path.join(tempfile.gettempdir(), "same-cache-" + str(os.getuid()))
 
@@ -209,6 +210,8 @@ def compare(old, new, want=None, detail=False):
     for x in want:
         if x not in B or x not in A: res[x] = ("ERROR", "not in " + ("the new" if x not in B else "the old") + " version"); continue
         so, sn = sig(*A[x][2:]), sig(*B[x][2:])
+        # a parameter may get wider: it's a whole stack slot either way, what's read of it is compared
+        so = so[:2] + (tuple(n if n == "p" and o in ("uint8_t", "int8_t", "char", "uint16_t", "int16_t", "short") else o for o, n in zip(so[2], sn[2])),) if len(so[2]) == len(sn[2]) else so
         if so != sn: res[x] = ("ERROR", f"the signature must keep its convention and widths (p = 32 bits or a pointer): was {so}, now {sn}"); continue
         todo[B[x][0]].append(x)
     hho, hhn = headers_hash(old), headers_hash(new)

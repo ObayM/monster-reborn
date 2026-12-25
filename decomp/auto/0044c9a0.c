@@ -1,75 +1,75 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/number_font.h"
 
-/* destructor of a large object: tears down embedded members, then the 0x10-byte element vector at +4 */
-static void Rel3020_44c9a0(void) {
-    GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) = GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) - 1;
-    if (GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) == 0) {
-        uint32_t obj = (uint32_t)Pile_Pictures;
-        if (obj != 0) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj, 1);
-            Pile_Pictures = (Layout *)(0);
-        }
+/* lets go of the shared pile pictures when the last pile that uses them is gone */
+static void ReleasePilePictures(void) {
+    Pile_PictureRefs--;
+    if (Pile_PictureRefs != 0)
+        return;
+    if (Pile_Pictures) {
+        VCALL(Pile_Pictures, IMAGELIST_DELETE, 1);
+        Pile_Pictures = NULL;
     }
 }
 
-static void Rel2fd0_44c9a0(void) {
-    GAME_VAR(int32_t, ADDR(CardView_Refs)) = GAME_VAR(int32_t, ADDR(CardView_Refs)) - 1;
-    if (GAME_VAR(int32_t, ADDR(CardView_Refs)) == 0) {
-        uint32_t a = CardView_BackPictures;
-        if (a != 0) {
-            CALL(CardPictures_Delete, a, 1);
-            CardView_BackPictures = 0;
-        }
-        uint32_t obj = (uint32_t)CardView_Icons;
-        if (obj != 0) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj, 1);
-            CardView_Icons = (Layout *)(0);
-        }
+/* lets go of the shared card back pictures and the icon list when the last card view is gone */
+static void ReleaseCardViewPictures(void) {
+    CardView_Refs--;
+    if (CardView_Refs != 0)
+        return;
+    if (CardView_BackPictures) {
+        CALL(CardPictures_Delete, CardView_BackPictures, 1);
+        CardView_BackPictures = 0;
+    }
+    if (CardView_Icons) {
+        VCALL(CardView_Icons, IMAGELIST_DELETE, 1);
+        CardView_Icons = NULL;
     }
 }
 
-static void Member_44c9a0(uint8_t *p) {
-    FIELD(uint32_t, p, 0) = ADDR(Pile_Vtable);
-    Rel3020_44c9a0();
-    FIELD(uint32_t, p, 0) = ADDR(CardView_Vtable);
-    Rel2fd0_44c9a0();
-    CALL(NumberFont_Destruct, p + 0xac);
-    CALL(CardArt_Destruct, p + 0x54);
-    CALL(ScreenObject_Destruct, p);
+/* destructs one of the piles: its vtable and shared pictures, then the CardView base destructor */
+static void DestructPile(Pile *pile) {
+    pile->vtbl = ADDR(Pile_Vtable);
+    ReleasePilePictures();
+    CALL(CardView_Destruct, pile);
 }
 
-GAME_FN(0x44c9a0, THISCALL, void, SideViews_Destruct, (uint8_t *self)) {
-    uint8_t *p;
+/* the CardView base destructor, which the original wrote out for the grave and fusion piles */
+static void DestructCardViewBase(Pile *pile) {
+    CardView *view = (CardView *)pile;
+    view->vtbl = ADDR(CardView_Vtable);
+    ReleaseCardViewPictures();
+    CALL(NumberFont_Destruct, (NumberFont *)&view->number_vtbl);
+    CALL(CardArt_Destruct, &view->art);
+    CALL(ScreenObject_Destruct, view);
+}
 
-    p = self + 0x3a0;
-    FIELD(uint32_t, p, 0) = ADDR(Pile_Vtable);
-    Rel3020_44c9a0();
-    CALL(CardView_Destruct, p);
+GAME_FN(0x44c9a0, THISCALL, void, SideViews_Destruct, (SideViews *self)) {
+    DestructPile(&self->banished);
 
-    p = self + 0x2e0;
-    Member_44c9a0(p);
+    Pile *pile = &self->grave;
+    pile->vtbl = ADDR(Pile_Vtable);
+    ReleasePilePictures();
+    DestructCardViewBase(pile);
 
-    p = self + 0x220;
-    Member_44c9a0(p);
+    pile = &self->fusion;
+    pile->vtbl = ADDR(Pile_Vtable);
+    ReleasePilePictures();
+    DestructCardViewBase(pile);
 
-    p = self + 0x160;
-    FIELD(uint32_t, p, 0) = ADDR(Pile_Vtable);
-    Rel3020_44c9a0();
-    CALL(CardView_Destruct, p);
+    DestructPile(&self->deck);
 
-    CALL(Array_DestructEach, self + 0x110, 0x10, 5, AT_SharedRef_DestructCardView);
-    CALL(Array_DestructEach, self + 0x10, 0x10, 0x10, AT_SharedRef_DestructCardView);
+    CALL(Array_DestructEach, &self->table[16], 0x10, 5, AT_SharedRef_DestructCardView);
+    CALL(Array_DestructEach, &self->table, 0x10, 0x10, AT_SharedRef_DestructCardView);
 
-    {
-        uint8_t *end = FIELD(uint8_t *, self, 8);
-        uint8_t *cur = FIELD(uint8_t *, self, 4);
-        while (cur != end) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, cur, 0), 0), cur, 0);
-            cur += 0x10;
-        }
+    SharedRef *ref = (SharedRef *)self->hand.first;
+    SharedRef *end = (SharedRef *)self->hand.last;
+    while (ref != end) {
+        VCALL(ref, 0, 0);   /* each reference's own virtual destructor */
+        ref++;
     }
-    CALL(Mem_Free, FIELD(uint32_t, self, 4));
-    FIELD(uint32_t, self, 4) = 0;
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
+    CALL(Mem_Free, self->hand.first);
+    self->hand.first = NULL;
+    self->hand.last = NULL;
+    self->hand.end = NULL;
 }

@@ -1,26 +1,23 @@
 #include "../decomp.h"
 
-/* CoCreateInstance a COM object into this+4, call vtable[0x48/4] on it; on success path releases the pointer by clearing it */
+/* CoCreateInstance a COM object into this+4, then call its vtable slot 0x48; if anything fails the pointer is cleared and 1 returned */
 GAME_FN(0x4a6020, THISCALL, uint32_t, DirectDraw_Create, (uint32_t self, uint32_t flag)) {
-    uint32_t *ppv = (uint32_t *)(self + 4);
-    uint32_t hr = WIN32(CoCreateInstance, 0x5ddc30, 0, 7, 0x5ddc20, ppv);
-    if (hr == 0) {
-        uint32_t *obj = (uint32_t *)*ppv;
-        uint32_t r;
-        if ((flag & 0xff) == 0) {
-            r = CALL_STD(((uint32_t *)obj[0])[0x48 / 4], obj, 0);
-        } else {
-            r = CALL_STD(((uint32_t *)obj[0])[0x48 / 4], obj, 2);
-            if (r == 0) {
-                return 0;
-            }
-            obj = (uint32_t *)*ppv;
-            r = CALL_STD(((uint32_t *)obj[0])[0x48 / 4], obj, 0);
-        }
-        if (r == 0) {
+    uint32_t *com = (uint32_t *)(self + 4);
+    uint32_t hr = WIN32(CoCreateInstance, 0x5ddc30, 0, 7, 0x5ddc20, com);
+    if (hr != 0) {
+        *com = 0;
+        return 1;
+    }
+    uint32_t **iface = (uint32_t **)*com;
+    if ((flag & 0xff) != 0) {
+        if (CALL_STD(iface[0][0x48 / 4], iface, 2) == 0) {
             return 0;
         }
+        iface = (uint32_t **)*com;
     }
-    *ppv = 0;
+    if (CALL_STD(iface[0][0x48 / 4], iface, 0) == 0) {
+        return 0;
+    }
+    *com = 0;
     return 1;
 }

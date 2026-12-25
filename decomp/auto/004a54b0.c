@@ -1,18 +1,17 @@
-#include "../decomp.h"
+#include "../types/file_finder.h"
 
 /* closes find handle, file handle, and deletes owned object */
-GAME_FN(0x4a54b0, THISCALL, void, FileFinder_Close, (void *self)) {
-    if (FIELD(uint32_t, self, 0x24) != 0xffffffff) {
-        WIN32(FindClose, FIELD(uint32_t, self, 0x24));
-        FIELD(uint32_t, self, 0x24) = 0xffffffff;
+GAME_FN(0x4a54b0, THISCALL, void, FileFinder_Close, (FileFinder *self)) {
+    if (self->find != 0xffffffff) {
+        WIN32(FindClose, self->find);
+        self->find = 0xffffffff;
     }
-    if (FIELD(uint32_t, self, 0x34) != 0xffffffff) {
-        WIN32(CloseHandle, FIELD(uint32_t, self, 0x34));
-        FIELD(uint32_t, self, 0x34) = 0xffffffff;
+    if (self->archive != 0xffffffff) {
+        WIN32(CloseHandle, self->archive);
+        self->archive = 0xffffffff;
     }
-    if (FIELD(void *, self, 0x2c) != NULL) {
-        void *obj = FIELD(void *, self, 0x2c);
-        CALL_THIS(*(uint32_t *)*(uint32_t *)obj, obj, 1);
-        FIELD(uint32_t, self, 0x2c) = 0;
+    if (self->child != NULL) {
+        DELETE_OBJECT(self->child);
+        self->child = NULL;
     }
 }

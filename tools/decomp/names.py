@@ -20,7 +20,7 @@ MACRO = {"gfx_poly.c": {"POLY": ("CDECL", "Poly_{0}"), "POLY_MIX": ("CDECL", "Po
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,", re.M)
 # the two shapes of function that are there hundreds of times: macros of decomp.h that stand for a whole GAME_FN
 SHORT = re.compile(r"^(GAME_(?:DELETE|EMPTY_INIT|REF_\w+))\((0x[0-9a-fA-F]+), (\w+)(?=[,)])", re.M)
-SHORT_CONV = {"GAME_EMPTY_INIT": "CDECL", "GAME_REF_COPY_TO": "CDECL"}
+SHORT_CONV = {"GAME_EMPTY_INIT": "CDECL", "GAME_REF_COPY_TO": "CDECL", "GAME_REF_COPY_NEW": "CDECL"}
 MADE = re.compile(r"^((?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\((0x[0-9a-fA-F]+)\s*,\s*(\w+)", re.M)
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 

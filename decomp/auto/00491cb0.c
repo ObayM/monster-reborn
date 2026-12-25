@@ -1,79 +1,45 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* scalar deleting destructor for an object with a virtual base; releases COM-style members */
-GAME_FN(0x491cb0, THISCALL, uint32_t, DShowReader_Delete, (uint8_t *self, uint32_t flags))
-{
+/* releases a COM interface pointer through the Release slot of its vtable and clears the field */
+static void ReleaseComField(uint32_t *field) {
+    uint32_t pointer = *field;
+    if (pointer != 0) {
+        CALL_STD(*(uint32_t *)(*(uint32_t *)pointer + 8), pointer);
+        *field = 0;
+    }
+}
+
+/* scalar deleting destructor: walks from the AudioReader base subobject back to the DShowReader
+ * and releases its COM members */
+GAME_FN(0x491cb0, THISCALL, uint32_t, DShowReader_Delete, (uint8_t *self, uint32_t flags)) {
+    /* self points at the base subobject; the vtordisp in front of it leads back to the complete object */
     uint32_t adjusted = (uint32_t)(uintptr_t)self - *(uint32_t *)(self - 4);
     uint8_t *obj = (uint8_t *)(uintptr_t)(adjusted - 0x3c);
+    DShowReader *reader = (DShowReader *)obj;
 
-    uint32_t vbptr = *(uint32_t *)(uintptr_t)(uint32_t)(uintptr_t)obj;
-    uint32_t vbase_off = *(uint32_t *)(uintptr_t)(vbptr + 4);
-    *(uint32_t *)(obj + vbase_off) = 0x5dbf94u;
-
-    vbptr = *(uint32_t *)(uintptr_t)(uint32_t)(uintptr_t)obj;
-    vbase_off = *(uint32_t *)(uintptr_t)(vbptr + 4);
+    uint32_t vbptr = *(uint32_t *)obj;
+    uint32_t vbase_off = *(uint32_t *)(vbptr + 4);
+    *(uint32_t *)(obj + vbase_off) = 0x5dbf94;
+    vbptr = *(uint32_t *)obj;
+    vbase_off = *(uint32_t *)(vbptr + 4);
     *(uint32_t *)(obj + vbase_off - 4) = vbase_off - 0x3c;
 
-    uint32_t p = *(uint32_t *)(obj + 0x1c);
-    uint32_t pvt = *(uint32_t *)(uintptr_t)p;
-    CALL_STD(*(uint32_t *)(uintptr_t)(pvt + 0x1c), p, 0u);
+    /* the stream interface is released unconditionally, through vtable slot 0x1c */
+    uint32_t stream = reader->stream_1c;
+    CALL_STD(*(uint32_t *)(*(uint32_t *)stream + 0x1c), stream, 0);
 
-    uint32_t q;
+    ReleaseComField(&reader->multimedia_stream);
+    ReleaseComField(&reader->stream_1c);
+    ReleaseComField(&reader->media_stream);
+    ReleaseComField(&reader->audio_stream);
+    ReleaseComField(&reader->audio_data);
+    ReleaseComField(&reader->com_24);
+    ReleaseComField(&reader->sample);
 
-    q = *(uint32_t *)(obj + 0x18);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x18) = 0;
+    reader->base_vtbl = ADDR(AudioReader_BaseVtable);
+
+    if (flags & 1) {
+        CALL(Mem_Free, obj);
     }
-
-    q = *(uint32_t *)(obj + 0x1c);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x1c) = 0;
-    }
-
-    q = *(uint32_t *)(obj + 0x20);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x20) = 0;
-    }
-
-    q = *(uint32_t *)(obj + 0x28);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x28) = 0;
-    }
-
-    q = *(uint32_t *)(obj + 0x2c);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x2c) = 0;
-    }
-
-    q = *(uint32_t *)(obj + 0x24);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x24) = 0;
-    }
-
-    q = *(uint32_t *)(obj + 0x30);
-    if (q != 0) {
-        uint32_t qvt = *(uint32_t *)(uintptr_t)q;
-        CALL_STD(*(uint32_t *)(uintptr_t)(qvt + 8), q);
-        *(uint32_t *)(obj + 0x30) = 0;
-    }
-
-    *(uint32_t *)(obj + 0x3c) = ADDR(AudioReader_BaseVtable);
-
-    if (flags & 1u) {
-        CALL(Mem_Free, (uint32_t)(uintptr_t)obj);
-    }
-
     return (uint32_t)(uintptr_t)obj;
 }

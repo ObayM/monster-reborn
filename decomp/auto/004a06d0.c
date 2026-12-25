@@ -1,29 +1,19 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
 
-/* destructor for a small object: releases an owned buffer and optionally frees itself */
-typedef struct Obj_4a06d0 Obj_4a06d0;
-struct Obj_4a06d0 {
-    uint32_t vtbl;   /* 0x00 */
-    uint32_t buf;    /* 0x04 */
-    uint8_t  owned;  /* 0x08 */
-};
-_Static_assert(offsetof(Obj_4a06d0, vtbl) == 0x00 &&
-               offsetof(Obj_4a06d0, buf) == 0x04 &&
-               offsetof(Obj_4a06d0, owned) == 0x08, "Obj_4a06d0");
-
-GAME_FN(0x4a06d0, THISCALL, uint32_t, OwnedArray_DeleteRows, (Obj_4a06d0 *self, uint32_t flags)) {
-    uint32_t buf = self->buf;
+/* destructor for an owned row array: frees the rows when it owns them, and itself when asked */
+GAME_FN(0x4a06d0, THISCALL, uint32_t, OwnedArray_DeleteRows, (OwnedArray *self, uint32_t flags)) {
+    void *rows = self->data;
 
     self->vtbl = ADDR(OwnedArray_RowsVtable);
 
-    if (buf != 0 && self->owned != 0) {
-        CALL(Mem_Free, buf);
-        self->owned = 0;
+    if (rows != NULL && self->owns != 0) {
+        CALL(Mem_Free, rows);
+        self->owns = 0;
     }
 
-    self->buf = 0;
+    self->data = NULL;
 
-    if ((flags & 1) != 0) {
+    if (flags & 1) {
         CALL(Mem_Free, self);
     }
 

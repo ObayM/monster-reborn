@@ -49,14 +49,14 @@ GAME_FN(0x49b6a0, THISCALL, uint32_t, Canvas_SubColorRect,
     uint32_t rows   = height;
 
     do {
-        uint32_t n = width;
+        uint32_t count = width;
         do {
-            uint32_t e = *(uint32_t *)(uintptr_t)addr;
-            uint32_t t = (((e & ~color) << 1) + ((e ^ ~color) & 0xfefefe)) & 0x1010100;
-            t = ((t >> 8) + 0x7f7f7f) ^ 0x7f7f7f;
-            *(uint32_t *)(uintptr_t)addr = (color | t) - (e | t);
+            uint32_t pixel = *(uint32_t *)(uintptr_t)addr;
+            uint32_t borrow = (((pixel & ~color) << 1) + ((pixel ^ ~color) & 0xfefefe)) & 0x1010100;
+            borrow = ((borrow >> 8) + 0x7f7f7f) ^ 0x7f7f7f;
+            *(uint32_t *)(uintptr_t)addr = (color | borrow) - (pixel | borrow);
             addr += 4;
-        } while (--n != 0);
+        } while (--count != 0);
         addr += gap;
     } while (--rows != 0);
 

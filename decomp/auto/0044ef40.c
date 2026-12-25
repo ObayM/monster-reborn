@@ -1,5 +1,6 @@
 #include "../decomp.h"
 
+/* plays the sound that goes with a menu command id */
 GAME_FN(0x44ef40, CDECLCALL, void, Sound_PlayMenu, (uint32_t id)) {
     switch (id) {
     case 6:
@@ -13,8 +14,6 @@ GAME_FN(0x44ef40, CDECLCALL, void, Sound_PlayMenu, (uint32_t id)) {
         break;
     case 0x19:
         CALL(Sound_Play, 0x1000000a, 0);
-        break;
-    default:
         break;
     }
 }

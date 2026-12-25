@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* constructor: installs the vtable, initializes members, then tail-calls the base constructor */
+/* destructor: installs the vtable, releases DirectDraw, then tail-calls the base destructor */
 GAME_FN(0x4a6010, THISCALL, uint32_t, DirectDraw_Destruct, (uint32_t *self)) {
     *self = ADDR(DirectDraw_Vtable);
     CALL(DirectDraw_Release, self);

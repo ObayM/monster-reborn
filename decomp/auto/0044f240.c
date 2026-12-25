@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
-/* destructor: releases refcounted string at +0xa0, resets vtable at +0x20, destroys the 8-byte element vector at +0x80, then base-destructs */
+/* destructor: frees the card art and the layout's name string, empties the layout's picture list, then the base classes */
 GAME_FN(0x44f240, THISCALL, uint32_t, SetEffect_Destruct, (uint32_t self)) {
-    uint32_t base = self + 0x20;
-    uint32_t str, start, end, p;
-    uint8_t c;
+    uint32_t pictures = self + 0x20;
+    uint32_t text, first, last, slot;
+    uint8_t users;
 
     CALL(CardArt_Destruct, self + 0xac);
 
-    str = FIELD(uint32_t, self, 0xa0);
-    if (str != 0) {
-        c = FIELD(uint8_t, str - 1, 0);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, str - 1);
+    text = FIELD(uint32_t, self, 0xa0);
+    if (text != 0) {
+        users = FIELD(uint8_t, text - 1, 0);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            FIELD(uint8_t, str - 1, 0) = (uint8_t)(c - 1);
+            FIELD(uint8_t, text - 1, 0) = (uint8_t)(users - 1);
         }
     }
     FIELD(uint32_t, self, 0xa0) = 0;
@@ -22,25 +22,25 @@ GAME_FN(0x44f240, THISCALL, uint32_t, SetEffect_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0xa8) = 0;
     FIELD(uint32_t, self, 0x20) = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
 
-    start = FIELD(uint32_t, base, 0x60);
-    end = FIELD(uint32_t, base, 0x64);
-    for (p = start; p != end; p += 8) {
-        CALL(OwnedPtr_Delete, p, 0);
+    first = FIELD(uint32_t, pictures, 0x60);
+    last = FIELD(uint32_t, pictures, 0x64);
+    for (slot = first; slot != last; slot += 8) {
+        CALL(OwnedPtr_Delete, slot, 0);
     }
-    FIELD(uint32_t, base, 0x64) = start;
+    FIELD(uint32_t, pictures, 0x64) = first;
 
-    p = FIELD(uint32_t, base, 0x60);
-    while (p != start) {
-        CALL(OwnedPtr_Delete, p, 0);
-        p += 8;
+    slot = FIELD(uint32_t, pictures, 0x60);
+    while (slot != first) {
+        CALL(OwnedPtr_Delete, slot, 0);
+        slot += 8;
     }
-    CALL(Mem_Free, FIELD(uint32_t, base, 0x60));
-    FIELD(uint32_t, base, 0x60) = 0;
-    FIELD(uint32_t, base, 0x64) = 0;
-    FIELD(uint32_t, base, 0x68) = 0;
+    CALL(Mem_Free, FIELD(uint32_t, pictures, 0x60));
+    FIELD(uint32_t, pictures, 0x60) = 0;
+    FIELD(uint32_t, pictures, 0x64) = 0;
+    FIELD(uint32_t, pictures, 0x68) = 0;
 
-    CALL(AssetList_Destruct, base);
+    CALL(AssetList_Destruct, pictures);
     return CALL(ScreenObject_Destruct, self);
 }

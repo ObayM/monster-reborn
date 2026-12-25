@@ -10,9 +10,9 @@ struct CmpRec {
 _Static_assert(offsetof(CmpRec, key1) == 4 && offsetof(CmpRec, key2) == 8, "CmpRec");
 
 GAME_FN(0x49f660, CDECLCALL, int32_t, CmpRec_Compare, (CmpRec *a, CmpRec *b)) {
-    int32_t d = (int32_t)((uint32_t)a->key2 - (uint32_t)b->key2);
-    if (d == 0) {
-        d = (int32_t)((uint32_t)a->key1 - (uint32_t)b->key1);
+    int32_t diff = (int32_t)((uint32_t)a->key2 - (uint32_t)b->key2);
+    if (diff == 0) {
+        diff = (int32_t)((uint32_t)a->key1 - (uint32_t)b->key1);
     }
-    return d;
+    return diff;
 }

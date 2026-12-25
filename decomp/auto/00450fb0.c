@@ -11,9 +11,7 @@ struct CounterState {
 _Static_assert(offsetof(CounterState, flag) == 0x04 && offsetof(CounterState, value) == 0x10, "CounterState");
 
 GAME_FN(0x450fb0, THISCALL, uint32_t, Effect_AdvanceBy16, (CounterState *self)) {
-    uint32_t v = (uint32_t)self->value + 0x10u;
-    int32_t cmp = (int32_t)v;
-    self->value = (int32_t)v;
-    self->flag = (uint8_t)(cmp < 0x100);
-    return (v & 0xffffff00u) | (uint32_t)self->flag;
+    self->value += 0x10;
+    self->flag = self->value < 0x100;
+    return ((uint32_t)self->value & 0xffffff00u) | self->flag;
 }

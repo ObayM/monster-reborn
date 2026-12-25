@@ -1,84 +1,59 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/screen_effect.h"
+
+/* makes an empty card picture list, or NULL if there was no room */
+static Layout *make_card_list(void *allocator)
+{
+    Layout *list = (Layout *)CALL(Mem_Alloc, sizeof(Layout));
+    if (list) {
+        CALL(ImageList_Construct, list);
+        CALL(Vector_ConstructWithAlloc, &list->name, allocator);
+        list->list.vtbl = ADDR(Layout_Vtable);
+    }
+    return list;
+}
 
 /* An activation effect with a given card's picture. */
-GAME_FN(0x450730, THISCALL, uint32_t, ShowCardEffect_Construct, (uint8_t *self, uint32_t param_2))
+GAME_FN(0x450730, THISCALL, uint32_t, ShowCardEffect_Construct, (uint8_t *self, uint32_t card))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t old, obj1, obj2;
+    ShowCardEffect *effect = (ShowCardEffect *)self;
     uint32_t strbuf[4] = {0, 0, 0, 0};
 
     /* base-constructor descriptor and spilled self */
     FIELD(uint32_t, frame, 0x14) = (uint32_t)(uintptr_t)self;
     FIELD(uint16_t, frame, 0x12) = 0x8016;
-    CALL(ActivateEffect_Construct, self, param_2, (uint32_t)(uintptr_t)(frame + 0x12));
+    CALL(ActivateEffect_Construct, self, card, frame + 0x12);
 
-    FIELD(uint32_t, self, 0x130) = ADDR(CardArt_Vtable);
+    effect->art.vtbl = ADDR(CardArt_Vtable);
 
-    old = CardArt_Users;
-    CardArt_Users = old + 1;
-
-    if (old == 0) {
-        obj1 = CALL(Mem_Alloc, 0x8c);
-        if (obj1 != 0) {
-            uint8_t *p = (uint8_t *)(uintptr_t)obj1;
-            CALL(ImageList_Construct, p);
-            CALL(Vector_ConstructWithAlloc, p + 0x7c,
-                      (uint32_t)(uintptr_t)(frame + 0x2c));
-            FIELD(uint32_t, p, 0) = ADDR(Layout_Vtable);
-        }
-        CardArt_FullList = (Layout *)(obj1);
-
-        obj2 = CALL(Mem_Alloc, 0x8c);
-        if (obj2 != 0) {
-            uint8_t *p = (uint8_t *)(uintptr_t)obj2;
-            CALL(ImageList_Construct, p);
-            CALL(Vector_ConstructWithAlloc, p + 0x7c,
-                      (uint32_t)(uintptr_t)(frame + 0x0f));
-            FIELD(uint32_t, p, 0) = ADDR(Layout_Vtable);
-        }
-        CardArt_MiniList = (Layout *)(obj2);
+    /* the first user of the card pictures has both lists made and loaded */
+    if (CardArt_Users++ == 0) {
+        CardArt_FullList = make_card_list(frame + 0x2c);
+        CardArt_MiniList = make_card_list(frame + 0x0f);
 
         /* first list: "Mege/card/list_card.txt" */
-        CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, STR(0x5eb89c, "Mege/card/list_card.txt"),
-                  (uint32_t)(uintptr_t)(frame + 0x10));
-        {
-            uint32_t o = (uint32_t)CardArt_FullList;
-            uint32_t vt = FIELD(uint32_t, (uint8_t *)(uintptr_t)o, 0);
-            uint32_t fn = FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0);
-            CALL_THIS(fn, o, strbuf[0], strbuf[1], strbuf[2], strbuf[3]);
-        }
+        CALL(String_Construct, strbuf, STR(0x5eb89c, "Mege/card/list_card.txt"), frame + 0x10);
+        VCALL(CardArt_FullList, 0, strbuf[0], strbuf[1], strbuf[2], strbuf[3]);
 
         /* second list: "Mege/mini/list_card.txt" */
-        CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, STR(0x5eb884, "Mege/mini/list_card.txt"),
-                  (uint32_t)(uintptr_t)(frame + 0x11));
-        {
-            uint32_t o = (uint32_t)CardArt_MiniList;
-            uint32_t vt = FIELD(uint32_t, (uint8_t *)(uintptr_t)o, 0);
-            uint32_t fn = FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0);
-            CALL_THIS(fn, o, strbuf[0], strbuf[1], strbuf[2], strbuf[3]);
-        }
+        CALL(String_Construct, strbuf, STR(0x5eb884, "Mege/mini/list_card.txt"), frame + 0x11);
+        VCALL(CardArt_MiniList, 0, strbuf[0], strbuf[1], strbuf[2], strbuf[3]);
 
-        /* register both list objects with the global containers */
-        {
-            uint32_t o = CALL(ImageList_Get, (uint32_t)CardArt_FullList, 0);
-            uint32_t vt = FIELD(uint32_t, (uint8_t *)(uintptr_t)o, 0);
-            uint32_t fn = FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0x38);
-            CALL_THIS(fn, o, 0x5f2ffc, 0x5f3000);
-        }
-        {
-            uint32_t o = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, 0);
-            uint32_t vt = FIELD(uint32_t, (uint8_t *)(uintptr_t)o, 0);
-            uint32_t fn = FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0x38);
-            CALL_THIS(fn, o, 0x5f3004, 0x5f3008);
-        }
+        /* the first picture of each list hands its size to two globals */
+        Surface *picture = (Surface *)CALL(ImageList_Get, CardArt_FullList, 0);
+        VCALL(picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
+
+        picture = (Surface *)CALL(ImageList_Get, CardArt_MiniList, 0);
+        VCALL(picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
     }
 
-    FIELD(uint32_t, self, 0) = ADDR(ShowCardEffect_Vtable);
-    FIELD(uint32_t, self, 0x14) = GAME_VAR(uint32_t, 0x5db570);
-    FIELD(uint32_t, self, 0x18) = 0x12c;
-    FIELD(uint32_t, self, 0xc) = 0x110;
-    FIELD(uint32_t, self, 0x10) = 0xffffff80U;
-    FIELD(uint32_t, self, 0x12c) = param_2;
+    effect->activate.effect.vtbl = ADDR(ShowCardEffect_Vtable);
+    effect->activate.x = GAME_VAR(uint32_t, 0x5db570);
+    effect->activate.y = 0x12c;
+    effect->activate.effect.layer = 0x110;
+    effect->activate.effect.time = -128;
+    effect->card = card;
 
     return (uint32_t)(uintptr_t)self;
 }
