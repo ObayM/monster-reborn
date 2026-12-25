@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* the part of the cursor object this function uses */
 typedef struct SoftCursor {
@@ -23,78 +23,49 @@ _Static_assert(offsetof(SoftCursor, window) == 0x24, "SoftCursor.window");
 _Static_assert(offsetof(SoftCursor, base_x) == 0x3c, "SoftCursor.base_x");
 
 typedef struct Point32 {
-    int32_t x; /* 0x00 */
-    int32_t y; /* 0x04 */
+    int32_t x;
+    int32_t y;
 } Point32;
-_Static_assert(offsetof(Point32, x) == 0 && offsetof(Point32, y) == 4, "Point32");
 
 /* Follows the mouse, hides over the menu or outside the window. */
 GAME_FN(0x54b610, THISCALL, void, SoftCursor_Draw, (SoftCursor *self, uint8_t *target)) {
     Point32 client_origin;
-    Point32 cursor_pos;
-    Point32 menu_pos;
+    Point32 mouse;
+    Point32 menu_mouse;
 
-    if (self->visible == 0) {
+    if (!self->visible)
         return;
-    }
-
     client_origin.x = 0;
     client_origin.y = 0;
+    WIN32(GetCursorPos, &mouse);
 
-    WIN32(GetCursorPos, &cursor_pos);
-
-    if ((uint8_t)CALL(Window_GetFullscreen) == 0) {
+    if (!(uint8_t)CALL(Window_GetFullscreen)) {
         WIN32(ClientToScreen, self->window, &client_origin);
-
-        {
-            uint32_t rel_y = (uint32_t)cursor_pos.y - (uint32_t)client_origin.y;
-            if ((int32_t)rel_y < 0) {
-                CALL(SoftCursor_SetHidden, self, 1);
-                return;
-            }
-        }
-
-        if (WIN32(GetActiveWindow) != self->window) {
+        if (mouse.y - client_origin.y < 0 || WIN32(GetActiveWindow) != self->window) {
             CALL(SoftCursor_SetHidden, self, 1);
             return;
         }
     } else {
-        uint32_t menu_height = 0;
-        uint32_t display;
-
-        WIN32(GetCursorPos, &menu_pos);
-
-        display = CALL(ThreadTable_GetCanvasDisplay);
-        if (display != 0) {
+        int32_t menu_height = 0;
+        WIN32(GetCursorPos, &menu_mouse);
+        uint32_t display = CALL(ThreadTable_GetCanvasDisplay);
+        if (display != 0)
             menu_height = CALL(Window_GetShownMenu, display);
-        }
-
         display = CALL(ThreadTable_GetDisplay);
-        if (display != 0) {
+        if (display != 0)
             menu_height = CALL(Display_GetMenuHeight, display);
-        }
-
-        if (menu_pos.y >= 0 && menu_pos.y < (int32_t)menu_height) {
+        if (menu_mouse.y >= 0 && menu_mouse.y < menu_height) {
             CALL(SoftCursor_SetHidden, self, 1);
             return;
         }
     }
-
     CALL(SoftCursor_SetHidden, self, 0);
 
-    {
-        uint32_t dx = (uint32_t)cursor_pos.x - (uint32_t)self->offset_x;
-        uint32_t dy = (uint32_t)cursor_pos.y - (uint32_t)self->offset_y;
-
-        dx -= (uint32_t)client_origin.x;
-        dy -= (uint32_t)client_origin.y;
-
-        self->x = self->base_x + dx;
-        self->y = self->base_y + dy;
-
-        self->draw_offset_x = dx;
-        self->draw_offset_y = dy;
-
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, target, 0), 0x4c), target, self->image, dx, dy, 0, 0, 0);
-    }
+    int32_t dx = mouse.x - self->offset_x - client_origin.x;
+    int32_t dy = mouse.y - self->offset_y - client_origin.y;
+    self->x = self->base_x + dx;
+    self->y = self->base_y + dy;
+    self->draw_offset_x = dx;
+    self->draw_offset_y = dy;
+    VCALL(target, 0x4c, self->image, dx, dy, 0, 0, 0);
 }

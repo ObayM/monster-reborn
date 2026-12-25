@@ -397,30 +397,32 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         FIELD(uint32_t, shown, 0x108) = state == 2 ? 0xd : 0;
         FIELD(uint8_t, shown, 0x10c) = 1;
     }
-    CALL(DeckTable_StepAnimation, me);
-    BUSY = 0;
-    uint8_t *piece = me + 0x20c;
-    for (int k = 0; k < 8; k++, piece += 0xd8) {
-        uint32_t value = FIELD(uint32_t, me, 0x8cc + k * 4), text[4];
+    CALL(DeckTable_StepAnimation, self);
+    DeckTable_CardsMoving = 0;
+    for (int k = 0; k < 8; k++) {
+        uint32_t value = self->totals[k], text[4];
         CALL(String_Construct, text, STR(0x5ec3c0, "%02d"), &cancel_held);
-        CALL(Label_SetNumber, piece, text[0], text[1], text[2], text[3], value);
+        CALL(Label_SetNumber, &self->counts[k], text[0], text[1], text[2], text[3], value);
     }
-    for (int k = 0; k < OldCount(ROW(3)); k++) {
-        if (k < OldCount((OldRow *)(me + 0xe0))) {
-            uint32_t card = ROW(3)->first[k].obj;
-            if (FIELD(uint8_t, card, 4) && !(GAME_VAR(uint16_t, ADDR(Trunk_Cards) + FIELD(int, card, 0x50) * 2) & 0x4000))
-                CALL(DeckTable_ShowNewBadge, me, k);
-            else CALL(DeckTable_HideNewBadge, me, k);
-        } else CALL(DeckTable_HideNewBadge, me, k);
-        uint32_t big = FIELD(OldItem *, me, 0xa6c)[k].obj;
-        if (big) {
-            NewBadge_Picture = FIELD(uint32_t, big, 0x38);
-            NewBadge_Frame = FIELD(uint32_t, big, 0x30);
-            NewBadge_PictureInfo = FIELD(uint32_t, big, 0x44);
+    for (int k = 0; k < row_count(T_ROW(DECK_ROW_TRUNK)); k++) {
+        if (k < row_count(&self->shown[DECK_ROW_TRUNK])) {
+            CardTile *card = (CardTile *)T_TILES(T_ROW(DECK_ROW_TRUNK))[k].obj;
+            if (card->base.active && !(GAME_VAR(uint16_t, ADDR(Trunk_Cards) + (int)card->card * 2) & 0x4000))
+                CALL(DeckTable_ShowNewBadge, self, k);
+            else
+                CALL(DeckTable_HideNewBadge, self, k);
+        } else {
+            CALL(DeckTable_HideNewBadge, self, k);
+        }
+        void *badge = ((SharedRef *)self->badges.first)[k].obj;
+        if (badge) {
+            NewBadge_Picture = FIELD(uint32_t, badge, 0x38);
+            NewBadge_Frame = FIELD(uint32_t, badge, 0x30);
+            NewBadge_PictureInfo = FIELD(uint32_t, badge, 0x44);
         }
     }
-    FIELD(uint32_t, me, 0xbd0) = FIELD(uint32_t, me, 0x1b4);
-    CALL(SelectBox_Update, me + 0xa78);
-    CALL(DeckTable_RemoveArrived, me + 0xbe0);
+    FIELD(int32_t, &self->select_box, 0x158) = self->columns;
+    CALL(SelectBox_Update, &self->select_box);
+    CALL(DeckTable_RemoveArrived, &self->flying);
     return 0;
 }

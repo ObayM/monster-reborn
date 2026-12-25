@@ -1,5 +1,6 @@
 #include "../types/card_view.h"
 #include "../types/number_font.h"
+#include "../pictures.h"
 
 /* Turns a kind into the index of its icon picture in the icon list and clears that picture's flag */
 static int32_t Pick_Icon(Layout *icons, int32_t kind) {
@@ -14,7 +15,8 @@ static int32_t Pick_Icon(Layout *icons, int32_t kind) {
 /* Draws a counter badge with its number on a table card, and a flashing frame while the card flashes */
 GAME_FN(0x41a3b0, THISCALL, void, CardView_DrawCounterBadge, (CardView *self, void *target)) {
     uint16_t spot = self->spot.word;
-    if ((uint8_t)(spot & 0x3e) >= 10) return;
+    if ((uint8_t)(spot & 0x3e) >= 10)
+        return;
 
     int32_t mini_width = CardArt_MiniWidth;
     int32_t mini_height = CardArt_MiniHeight;
@@ -23,13 +25,14 @@ GAME_FN(0x41a3b0, THISCALL, void, CardView_DrawCounterBadge, (CardView *self, vo
     uint32_t flip = (((uint32_t)~Duel_Seats) & 1) ^ (((uint32_t)~(uint32_t)spot) & 1);
     int32_t y = (1 - (int32_t)(flip * 2)) * (mini_height / 2 - 5) + self->y;
     int32_t counters = (place_flags >> 6) & 7;
-    if (counters == 0 && self->effect != 4) return;
+    if (counters == 0 && self->effect != 4)
+        return;
 
     Layout *icons = CardView_Icons;
     int32_t index = Pick_Icon(icons, 8);
-    Surface *surf = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+    Surface *picture = ((OwnedPtr *)icons->list.images.first)[index].ptr;
     int32_t width, height;
-    VCALL(surf, SURFACE_GET_SIZE, &width, &height);
+    VCALL(picture, SURFACE_GET_SIZE, &width, &height);
     icons = CardView_Icons;
     int32_t frame_w = width / FIELD(int32_t, icons->list.names, 0x44);
     int32_t step;
@@ -46,8 +49,8 @@ GAME_FN(0x41a3b0, THISCALL, void, CardView_DrawCounterBadge, (CardView *self, vo
     rect[3] = height;
     int32_t x = mini_width / 2 + self->x - 3;
     index = Pick_Icon(icons, 8);
-    surf = ((OwnedPtr *)icons->list.images.first)[index].ptr;
-    VCALL(target, 0x4c, surf, x - frame_w - 8, y - height / 2, rect, 0, 0);
+    picture = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+    VCALL(target, 0x4c, picture, x - frame_w - 8, y - height / 2, rect, 0, 0);
 
     NumberFont *font = (NumberFont *)&self->number_vtbl;
     Layout *font_pictures = NumberFont_Pictures;
@@ -62,14 +65,14 @@ GAME_FN(0x41a3b0, THISCALL, void, CardView_DrawCounterBadge, (CardView *self, vo
     int32_t text_height = (int32_t)CALL(NumberFont_GetHeight, font);
     CALL_FAST(AT_NumberFont_Draw, font, target, target, x, y - text_height / 2, counters, 0, 0);
 
-    if (self->effect != 4) return;
-    if (self->effect_timer < 0x100) return;
+    if (self->effect != 4 || self->effect_timer < 0x100)
+        return;
 
     icons = CardView_Icons;
     index = Pick_Icon(icons, 9);
-    surf = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+    picture = ((OwnedPtr *)icons->list.images.first)[index].ptr;
     int32_t flash_width, flash_height;
-    VCALL(surf, SURFACE_GET_SIZE, &flash_width, &flash_height);
+    VCALL(picture, SURFACE_GET_SIZE, &flash_width, &flash_height);
     icons = CardView_Icons;
     int32_t flash_frame_w = flash_width / FIELD(int32_t, icons->list.names, 0x4c);
     int32_t phase = ((-self->effect_timer) >> 4) & 7;
@@ -81,6 +84,6 @@ GAME_FN(0x41a3b0, THISCALL, void, CardView_DrawCounterBadge, (CardView *self, vo
     index = Pick_Icon(icons, 9);
     int32_t flash_y = y - flash_height / 2;
     int32_t flash_x = x - flash_frame_w / 2 - 4;
-    surf = ((OwnedPtr *)icons->list.images.first)[index].ptr;
-    VCALL(target, 0x4c, surf, flash_x, flash_y, flash_rect, 0, 0);
+    picture = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+    VCALL(target, 0x4c, picture, flash_x, flash_y, flash_rect, 0, 0);
 }

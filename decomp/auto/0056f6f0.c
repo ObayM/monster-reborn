@@ -1,103 +1,67 @@
 #include "../types/duel.h"
 
-/* its race if the card put down as number param_3 weren't there */
+/* its race if the card put down as number without_stamp weren't there */
 GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t player, int32_t place, uint32_t without_stamp)) {
-    uint8_t *table = (uint8_t *)ADDR(Place_Card);
-    uint32_t side = player & 1;
     uint32_t best_stamp = 0;
-    int32_t off = place * 0x90 + (int32_t)side * 0xd44;
-    uint32_t id = FIELD(uint16_t, table, off) & 0xfff;
-    int32_t ignores_spells = (int32_t)CALL(Monster_IgnoresSpells, player, place);
-    uint32_t race;
-    if ((uint16_t)id == 0) {
+    Place *monster = PLACE_OF(player, place);
+    uint32_t id = monster->card.id;
+    uint32_t ignores_spells = CALL(Monster_IgnoresSpells, player, place);
+    if ((uint16_t)id == 0)
         return 0;
-    }
-    race = CALL(Card_Type, id);
+    uint32_t race = CALL(Card_Type, id);
     /* only a face-up monster in a monster zone is touched by the cards looked for below */
-    if (place < 5 && (FIELD(uint8_t, table, off + 6) & 2) != 0) {
-        int32_t scanned_side = 0;
+    if (place >= 5 || !monster->face_up)
+        return race;
+    int32_t side = 0;
+    do {
+        int32_t zone = 0;
         do {
-            int32_t zone = 0;
-            int32_t zone_off = 0;
-            uint32_t spot_side = (uint32_t)scanned_side & 1;
-            uint8_t *spot = table + 4 + spot_side * 0xd44;
-            do {
-                uint32_t card_word = FIELD(uint32_t, spot, -4);
-                if ((card_word & 0xfff) != 0 &&
-                        (uint16_t)CALL(Card_Kind, card_word & 0xfff) == KIND_PARASITE_PARACIDE &&
-                        (FIELD(uint8_t, spot, 2) & 2) != 0) {   /* face up */
-                    int32_t mark = (int32_t)CALL(Place_FindMark, scanned_side, zone, KIND_PARASITE_PARACIDE);
-                    if (mark >= 0 &&
-                            /* links[mark].value: the player the Parasite's mark names */
-                            (uint32_t)FIELD(uint8_t, (uint8_t *)ADDR(Place_LinkValue),
-                                            (zone_off + (int32_t)spot_side * 0x6a2 + mark) * 2) == player) {
-                        uint16_t stamp = FIELD(uint16_t, spot, 0);
-                        if (stamp > (uint16_t)best_stamp && (uint32_t)stamp != without_stamp) {
-                            best_stamp = stamp;
-                            race = 0xa; /* Insect */
-                        }
+            Place *other = &PLAYERS[side & 1].places[zone];
+            if (other->card.id != 0 && (uint16_t)CALL(Card_Kind, other->card.id) == KIND_PARASITE_PARACIDE
+                && other->face_up) {
+                int32_t mark = CALL(Place_FindMark, side, zone, KIND_PARASITE_PARACIDE);
+                /* the mark's value is the player the Parasite works for */
+                if (mark >= 0 && other->links[mark].value == player) {
+                    uint16_t stamp = other->stamp;
+                    if (stamp > (uint16_t)best_stamp && stamp != without_stamp) {
+                        best_stamp = stamp;
+                        race = 0xa;     /* Insect */
                     }
                 }
-                card_word = FIELD(uint32_t, spot, 0x2cc);
-                if ((card_word & 0xfff) != 0 &&
-                        (uint16_t)CALL(Card_Kind, card_word & 0xfff) == KIND_DNA_SURGERY) {
-                    uint32_t spell_flags = FIELD(uint16_t, spot, 0x2d2);
-                    if (spell_flags & 2) {   /* face up, not negated, not on the chain */
-                        uint32_t spell_state = FIELD(uint32_t, spot, 0x358);
-                        if (((spell_flags >> 1) & ~(spell_state >> 5) & ~(spell_state >> 1) & 1) != 0) {
-                            uint16_t stamp = FIELD(uint16_t, spot, 0x2d0);
-                            if (stamp > (uint16_t)best_stamp && (uint32_t)stamp != without_stamp) {
-                                uint16_t declared = FIELD(uint16_t, spot, 0x2d4);
-                                if (declared != 0) {
-                                    best_stamp = stamp;
-                                    race = declared;
-                                }
-                            }
-                        }
-                    }
-                }
-                zone_off += 0x48;
-                zone++;
-                spot += 0x90;
-            } while (zone_off < 0x168);
-            scanned_side++;
-        } while (scanned_side < 2);
-
-        {
-            uint32_t link_index = 0;
-            if (FIELD(uint16_t, (uint8_t *)ADDR(Place_LinkCount), off) != 0) {
-                uint8_t *link = (uint8_t *)ADDR(Place_LinkKind) + off;
-                do {
-                    uint16_t from = FIELD(uint16_t, link, -0x40);
-                    uint32_t from_player = from & 0xff;
-                    uint32_t from_place = (from >> 8) & 0xff;
-                    if ((FIELD(uint8_t, link, 0) & 0xf) == LINK_EQUIP) {
-                        uint32_t equip_side = from_player & 1;
-                        uint8_t *equip = table + equip_side * 0xd44 + from_place * 0x90;
-                        if ((FIELD(uint32_t, equip, 0) & 0xfff) != 0 &&
-                                (FIELD(uint8_t, equip, 0x8c) & (1 << PLACE_FLAG_NEGATED)) == 0) {
-                            uint32_t flags = Duel_Flags;
-                            if ((flags & (1 << DUEL_FLAG_NO_EQUIPS_TODAY)) == 0 &&
-                                    (flags & (1 << DUEL_FLAG_NO_EQUIPS)) == 0) {
-                                if (ignores_spells == 0 ||
-                                        (uint16_t)CALL(Card_Type, FIELD(uint16_t, equip, 0) & 0xfff) == TYPE_TRAP) {
-                                    if ((uint16_t)CALL(Card_Kind, FIELD(uint16_t, equip, 0) & 0xfff) ==
-                                            KIND_DRAGONIC_ATTACK) {
-                                        uint16_t stamp = FIELD(uint16_t, equip, 4);
-                                        if (stamp > (uint16_t)best_stamp && (uint32_t)stamp != without_stamp) {
-                                            race = 1; /* Dragon */
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    link_index++;
-                    link += 2;
-                } while ((int32_t)link_index < (int32_t)FIELD(uint16_t, (uint8_t *)ADDR(Place_LinkCount), off));
             }
+            Place *spell = &PLAYERS[side & 1].places[PLACE_SPELL + zone];
+            if (spell->card.id != 0 && (uint16_t)CALL(Card_Kind, spell->card.id) == KIND_DNA_SURGERY
+                && spell->face_up && !spell->negated && !spell->in_use) {
+                uint16_t stamp = spell->stamp;
+                if (stamp > (uint16_t)best_stamp && stamp != without_stamp) {
+                    uint16_t declared = spell->value;
+                    if (declared != 0) {
+                        best_stamp = stamp;
+                        race = declared;
+                    }
+                }
+            }
+        } while (++zone < 5);
+    } while (++side < 2);
+
+    for (int32_t i = 0; i < monster->link_count; i++) {
+        uint16_t from = monster->link_from[i];
+        uint32_t from_player = from & 0xff;
+        uint32_t from_place = from >> 8;
+        if (monster->links[i].type != LINK_EQUIP)
+            continue;
+        Place *equip = PLACE_OF(from_player, from_place);
+        if (equip->card.id == 0 || equip->negated)
+            continue;
+        if (Duel_Flags & (1 << DUEL_FLAG_NO_EQUIPS_TODAY) || Duel_Flags & (1 << DUEL_FLAG_NO_EQUIPS))
+            continue;
+        if (ignores_spells != 0 && (uint16_t)CALL(Card_Type, FIELD(uint16_t, equip, 0) & 0xfff) != TYPE_TRAP)
+            continue;
+        if ((uint16_t)CALL(Card_Kind, FIELD(uint16_t, equip, 0) & 0xfff) == KIND_DRAGONIC_ATTACK) {
+            uint16_t stamp = equip->stamp;
+            if (stamp > (uint16_t)best_stamp && stamp != without_stamp)
+                race = 1;       /* Dragon */
         }
-        return race & 0xffff;
     }
-    return race;
+    return race & 0xffff;
 }

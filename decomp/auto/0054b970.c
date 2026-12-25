@@ -7,7 +7,7 @@ typedef struct NoMovie {
 } NoMovie;
 
 static NoMovie *NoMovie_Create(void) {
-    NoMovie *player = (NoMovie *)CALL(Mem_Alloc, 8);
+    NoMovie *player = (NoMovie *)CALL(Mem_Alloc, sizeof(NoMovie));
     if (!player) return NULL;
     player->vtbl = ADDR(NoMovie_Vtable);
     player->owns = 0;
@@ -42,7 +42,7 @@ GAME_FN(0x54b970, CDECLCALL, void, MovieRef_CreatePlayer, (MovieRef *slot)) {
 
     if (Movie_Backend != 1) return;
 
-    Movie *mem = (Movie *)CALL(Mem_Alloc, 0x1d0);
+    Movie *mem = (Movie *)CALL(Mem_Alloc, sizeof(Movie));
     MovieRef *player = mem ? (MovieRef *)CALL(Movie_Construct, mem) : NULL;
     ReleaseHeldPlayer(slot);
     if (player) {

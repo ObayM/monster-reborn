@@ -47,6 +47,13 @@ static void CopyBytes(uint32_t dst, uint32_t src, uint32_t len)
     }
 }
 
+static void enter_state(LanScreen *self, uint32_t state, int32_t substate)
+{
+    self->state = state;
+    self->substate = substate;
+    self->time = 0;
+}
+
 /* One tick of the screen that connects the two players. A position in the layout file is x * 1000 + y. */
 GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
 {
@@ -60,9 +67,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
 
     switch (self->state) {
     case 0:
-        self->state = 1;
-        self->substate = 0;
-        self->time = 0;
+        enter_state(self, 1, 0);
         input->active = 1;
         input->cursor = input->text.length;
         CALL(LanScreen_PointAtButton, self, 0);
@@ -139,9 +144,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             uint32_t len = TextLength((const uint8_t *)src);
             CALL(String_AssignN, (uint32_t)&self->player_name, src, len);
             input->active = 0;
-            self->state = 2;
-            self->substate = 0;
-            self->time = 0;
+            enter_state(self, 2, 0);
             CALL(Sound_Play, 0x10000001, 0);
         }
 
@@ -178,9 +181,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
         newcnt = (uint32_t)(cnt + 1);
         self->time = newcnt;
         if ((int32_t)newcnt > 31) {
-            self->state = 3;
-            self->substate = 0;
-            self->time = 0;
+            enter_state(self, 3, 0);
         }
         break;
     }
@@ -249,9 +250,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                 self->side = (i == 0) ? 1u : 0u;
                 if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED2)) ||
                     ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6))) {
-                    self->state = 4;
-                    self->substate = 0;
-                    self->time = 0;
+                    enter_state(self, 4, 0);
                     CALL(Sound_Play, 0x10000001, 0);
                 }
             }
@@ -318,9 +317,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             ret = CALL(NetPeer_FindHosts, Net_Object,
                             ptr, self->port);
             if (ret == 0) {
-                self->state = 6;
-                self->substate = 0;
-                self->time = 0;
+                enter_state(self, 6, 0);
                 return;
             }
         }
@@ -329,16 +326,12 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             ret = CALL(NetPeer_Host, Net_Object,
                             ptr, self->port);
             if (ret == 0) {
-                self->state = 7;
-                self->substate = 0;
-                self->time = 0;
+                enter_state(self, 7, 0);
                 return;
             }
         }
 
-        self->state = 4;
-        self->substate = 0xffffffff;
-        self->time = 0;
+        enter_state(self, 4, -1);
         return;
     }
 
@@ -371,12 +364,12 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                     if ((int32_t)FIELD(uint32_t, g, 0x2c) == (int32_t)count) {
                         uint32_t obj;
                         CALL(SharedRef_InitLanGame, (uint32_t)(g + 0x48), 0, 0);
-                        obj = CALL(Mem_Alloc, 0xf0);
+                        obj = CALL(Mem_Alloc, sizeof(LanGame));
                         FIELD(uint32_t, g, 0x10) = obj;
                         if (obj != 0) {
                             *(uint32_t *)obj = 0;
-                            CALL(Vector_ConstructWithAlloc, obj + 4, (uint32_t)(g + 0x27));
-                            CALL(TextSprite_Init, obj + 0x14);
+                            CALL(Vector_ConstructWithAlloc, obj + offsetof(LanGame, name), (uint32_t)(g + 0x27));
+                            CALL(TextSprite_Init, obj + offsetof(LanGame, text_sprite));
                         }
                         else {
                             obj = 0;
@@ -389,14 +382,14 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
 
                     begin = (uint32_t)self->games.first;
                     {
-                        uint32_t entry = *(uint32_t *)(begin + FIELD(uint32_t, g, 0x28) + 4);
+                        LanGame *game = FIELD(LanGame *, begin + FIELD(uint32_t, g, 0x28), 4);
                         uint32_t nodeval;
-                        FIELD(uint32_t, g, 0x10) = entry;
+                        FIELD(LanGame *, g, 0x10) = game;
 
                         nodeval = (FIELD(uint32_t, cur, 0x10) != 0)
                             ? FIELD(uint32_t, cur, 0x14)
                             : 0;
-                        *(uint32_t *)entry = nodeval;
+                        game->unknown_00 = nodeval;
 
                         if (FIELD(uint32_t, cur, 0x10) != 0) {
                             uint32_t obj2 = *(uint32_t *)cur;
@@ -411,26 +404,25 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                             if (srcstr != 0) {
                                 CALL(String_WideToAnsiChecked, (uint32_t)strbuf, srcstr, 0x104);
                             }
-                            existing = *(uint32_t *)(entry + 8);
+                            existing = FIELD(uint32_t, &game->name, 4);
                             if (existing == 0) {
                                 existing = ADDR(String_Empty);
                             }
                             if (TextCompare((const uint8_t *)(uint32_t)existing, strbuf) != 0) {
                                 uint32_t len = TextLength(strbuf);
-                                if (CALL(String_Reserve, entry + 4, len, 1) & 0xff) {
-                                    uint32_t dst = *(uint32_t *)(entry + 8);
-                                    CopyBytes(dst, (uint32_t)strbuf, len);
-                                    CALL(String_SetLength, entry + 4, len);
+                                if (CALL(String_Reserve, &game->name, len, 1) & 0xff) {
+                                    CopyBytes((uint32_t)game->name.text, (uint32_t)strbuf, len);
+                                    CALL(String_SetLength, &game->name, len);
                                 }
                                 {
                                     uint32_t idx = CALL(Language_AdjustId, 1);
-                                    CALL(Font_SetFaceByIndex, entry + 0x94, idx);
-                                    CALL(Font_SetColor, entry + 0x94, 0xff);
-                                    CALL(Font_SetShadowColor, entry + 0x94, 0xffffffff);
-                                    CALL(Font_SetWeight, entry + 0x94, 700);
-                                    CALL(Font_SetHeight, entry + 0x94, 0x12);
-                                    CALL(String_Assign, entry + 0x94, entry + 4);
-                                    CALL(TextSprite_Draw, entry + 0x14);
+                                    CALL(Font_SetFaceByIndex, (uint8_t *)game + 0x94, idx);
+                                    CALL(Font_SetColor, (uint8_t *)game + 0x94, 0xff);
+                                    CALL(Font_SetShadowColor, (uint8_t *)game + 0x94, 0xffffffff);
+                                    CALL(Font_SetWeight, (uint8_t *)game + 0x94, 700);
+                                    CALL(Font_SetHeight, (uint8_t *)game + 0x94, 18);
+                                    CALL(String_Assign, (uint8_t *)game + 0x94, &game->name);
+                                    CALL(TextSprite_Draw, game->text_sprite);
                                 }
                             }
                         }
@@ -438,7 +430,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
 
                     cur = FIELD(uint32_t, cur, 0x18);
                     FIELD(uint32_t, g, 0x2c) = FIELD(uint32_t, g, 0x2c) + 1;
-                    FIELD(uint32_t, g, 0x28) = FIELD(uint32_t, g, 0x28) + 0x10;
+                    FIELD(uint32_t, g, 0x28) = FIELD(uint32_t, g, 0x28) + sizeof(SharedRef);
                     FIELD(uint32_t, g, 0x18) = cur;
                 } while (cur != head);
             }
@@ -451,9 +443,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                 ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))) {
                 CALL(NetPeer_StopSearch, Net_Object);
                 CALL(NetPeer_Close, Net_Object);
-                self->state = 4;
-                self->substate = 0xffffffff;
-                self->time = 0;
+                enter_state(self, 4, -1);
                 CALL(Sound_Play, 0x10000002, 0);
                 return;
             }
@@ -499,7 +489,6 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                 for (;;) {
                     uint32_t begin = (uint32_t)self->games.first;
                     uint32_t total;
-                    uint32_t entry;
                     if (begin == 0) {
                         break;
                     }
@@ -508,15 +497,15 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                     if (idx >= total) {
                         break;
                     }
-                    entry = *(uint32_t *)(begin + off + 4);
-                    if (*(uint32_t *)entry != 0 &&
+                    LanGame *game = FIELD(LanGame *, begin + off, 4);
+                    if (game->unknown_00 != 0 &&
                         my >= y &&
                         my < (int32_t)((uint32_t)y + (uint32_t)h)) {
                         self->pointed_game = idx;
                         break;
                     }
                     idx++;
-                    off += 0x10;
+                    off += sizeof(SharedRef);
                     y = (int32_t)((uint32_t)y + (uint32_t)h);
                 }
             }
@@ -545,20 +534,16 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                 if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED2)) ||
                     ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6))) {
                     uint32_t ptr = (uint32_t)self->player_name.text;
-                    uint32_t eptr;
-                    uint32_t val;
+                    LanGame *game;
                     uint32_t ret;
                     if (ptr == 0) {
                         ptr = ADDR(String_Empty);
                     }
                     begin = (uint32_t)self->games.first;
-                    eptr = *(uint32_t *)(begin + ((uint32_t)d0 << 4) + 4);
-                    val = *(uint32_t *)eptr;
-                    ret = CALL(NetPeer_Join, Net_Object, ptr, val);
+                    game = FIELD(LanGame *, begin + d0 * sizeof(SharedRef), 4);
+                    ret = CALL(NetPeer_Join, Net_Object, ptr, game->unknown_00);
                     if (ret == 0) {
-                        self->state = 7;
-                        self->substate = 0;
-                        self->time = 0;
+                        enter_state(self, 7, 0);
                         CALL(Sound_Play, 0x10000001, 0);
                     }
                 }
@@ -578,9 +563,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED1)) ||
                 ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))) {
                 CALL(NetPeer_Close, Net_Object);
-                self->state = 4;
-                self->substate = 0xffffffff;
-                self->time = 0;
+                enter_state(self, 4, -1);
                 CALL(Sound_Play, 0x10000002, 0);
                 return;
             }
@@ -739,9 +722,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             }
             if (CALL(Net_IsLost) != 0) {
                 CALL(NetPeer_Close, Net_Object);
-                self->state = 8;
-                self->substate = 0;
-                self->time = 0;
+                enter_state(self, 8, 0);
             }
             break;
 

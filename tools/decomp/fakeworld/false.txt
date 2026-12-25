@@ -31,11 +31,11 @@
 5ccc59 ARG # made-up lengths
 5ccdfc MORE CALLS # same
 5cd94e * # same
-gfx_blit * # shares helpers without calling them
-gfx_fill * # same
-gfx_mmx * # same
-gfx_poly * # same
-wipes * # same, and pictures more than 2^30 pixels wide or high
+engine.soft_blit * # shares helpers without calling them
+engine.soft_fill * # same
+engine.soft_blit_mmx * # same
+engine.soft_polygon * # same
+engine.wipes * # same, and pictures more than 2^30 pixels wide or high
 5c7c96 * # half of a 64-bit answer is made up
 5ba4d0 * # stack addresses
 41d6c0 * # pointers into the stack
