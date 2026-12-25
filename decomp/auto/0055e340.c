@@ -34,9 +34,6 @@ static uint32_t MulDiv1000(uint32_t n, uint32_t d) {
 enum { DSOUND_CREATE_BUFFER = 0x0c, DSOUND_DUPLICATE_BUFFER = 0x14 };
 enum { DSBUFFER_GET_FORMAT = 0x14, DSBUFFER_LOCK = 0x2c, DSBUFFER_UNLOCK = 0x4c, DSBUFFER_RESTORE = 0x50 };
 #define DSERR_BUFFERLOST 0x88780096u
-/* a method of a DirectSound COM object */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
 /* Makes the DirectSound buffer for the named sound, sharing that of a sound already loaded from the same file. */
 GAME_FN(0x55e340, THISCALL, uint32_t, Sound_Load, (uint32_t self, uint32_t name_alloc, uint32_t name_text, uint32_t name_length, uint32_t name_room)) {
     uint32_t stored = (uint32_t)&((Sound *)self)->name;

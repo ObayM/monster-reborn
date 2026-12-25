@@ -1,11 +1,6 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* one node of the registry's tree (node: left 0, parent 4, right 8) */
-typedef struct TreeNode {
-    struct TreeNode *left;    /* 0x00 */
-    struct TreeNode *parent;  /* 0x04 */
-    struct TreeNode *right;   /* 0x08 */
-} TreeNode;
 
 /* the tree's shared empty node */
 #define REGISTRY_NIL GAME_VAR(TreeNode *, ADDR(Surface_RegistryNil))

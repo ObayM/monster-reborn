@@ -1,13 +1,6 @@
-#include "../pixels.h"
+#include "../types/std.h"
 
 /* a node of the red-black tree. The head's parent is the root, its left and right the first and last node */
-typedef struct TreeNode TreeNode;
-struct TreeNode {
-    TreeNode *left;
-    TreeNode *parent;
-    TreeNode *right;
-};
-
 typedef struct {
     uint32_t unknown_0;
     TreeNode *head;

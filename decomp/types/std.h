@@ -42,6 +42,19 @@ _Static_assert(sizeof(SharedRef) == 0x10, "SharedRef");
 
 /* a virtual function of an object, by its offset in the table */
 #define VCALL(obj, slot, ...) CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), slot), obj, ##__VA_ARGS__)
+/* the same for a COM object (DirectX and the like) */
+#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
+enum { COM_RELEASE = 0x08 };
+
+/* a node of a std::map or std::set. The tree's head is one too: its parent is the root, left the first and right the last */
+typedef struct TreeNode TreeNode;
+struct TreeNode {
+    TreeNode *left;         /* 0x00 */
+    TreeNode *parent;       /* 0x04 */
+    TreeNode *right;        /* 0x08 */
+    uint32_t key;           /* 0x0c  the value and the color come after it */
+};
+_Static_assert(sizeof(TreeNode) == 0x10, "TreeNode");
 
 /* lets go of a string's text */
 static inline void Text_Release(void *text)

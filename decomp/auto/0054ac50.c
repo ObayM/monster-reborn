@@ -1,12 +1,4 @@
-#include "../decomp.h"
-
-typedef struct TreeNode TreeNode;
-struct TreeNode {
-    TreeNode *left;   /* 0x00 */
-    TreeNode *parent; /* 0x04 */
-    TreeNode *right;  /* 0x08 */
-};
-_Static_assert(offsetof(TreeNode, left) == 0 && offsetof(TreeNode, parent) == 4 && offsetof(TreeNode, right) == 8, "TreeNode");
+#include "../types/std.h"
 
 typedef struct TreeIterator TreeIterator;
 struct TreeIterator {

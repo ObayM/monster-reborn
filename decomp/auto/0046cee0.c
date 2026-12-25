@@ -80,7 +80,7 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
                 for (i = 0; i < 8; i++) {
                     panel->buttons[i].enabled = 0;
                 }
-                panel->sort_order.unknown_b8[0x1d] = 0;
+                panel->sort_order.enabled = 0;
                 return;
             }
 
@@ -90,7 +90,7 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
                     panel->buttons[i].enabled = 1;
                 }
             }
-            panel->sort_order.unknown_b8[0x1d] = 1;
+            panel->sort_order.enabled = 1;
 
             if (panel->buttons[7].clicked != 0) {
                 CALL(TrunkPanel_Toggle, self);
@@ -126,8 +126,8 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
                 CALL(TrunkPanel_SortBy, self, 3u, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
-            if (panel->sort_order.unknown_b8[8] != 0 &&
-                panel->sort_order.unknown_b8[0xb] != 0) {
+            if (panel->sort_order.draws_cell != 0 &&
+                panel->sort_order.clicked != 0) {
                 CALL(TrunkPanel_SortBy, self, panel->sort, 1u);
                 CALL(Sound_Play, 0x10000001u, 0u);
             }
@@ -243,12 +243,12 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
         } else {
             panel->sort_kind.base.active = 1;
             if (clamped == 0x80) {
-                panel->sort_kind.unknown_b8[0x1c] = 0;
+                panel->sort_kind.centered = 0;
             } else {
                 uint32_t idx = ((uint32_t)clamped - 0x80u) & 0x1ffu;
                 int32_t wave = Math_Cosines[idx];
                 if (wave == 0x10000) {
-                    panel->sort_kind.unknown_b8[0x1c] = 0;
+                    panel->sort_kind.centered = 0;
                 } else {
 
                     int32_t width;
@@ -270,9 +270,9 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
 
                     center_x = (int32_t)(0u - (uint32_t)Sar32(width, 1));
                     center_y = (int32_t)(0u - (uint32_t)Sar32(height, 1));
-                    *(int32_t *)&panel->sort_kind.unknown_b8[0] = center_x;
-                    *(int32_t *)&panel->sort_kind.unknown_b8[4] = center_y;
-                    panel->sort_kind.unknown_b8[0x1c] = 1;
+                    panel->sort_kind.offset_x = center_x;
+                    panel->sort_kind.offset_y = center_y;
+                    panel->sort_kind.centered = 1;
                 }
             }
         }

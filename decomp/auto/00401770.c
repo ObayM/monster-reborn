@@ -1,10 +1,7 @@
 #include "../pixels.h"
 #include "../types/session.h"
 
-/* a method of a COM object */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
-enum { COM_RELEASE = 0x08, ADDRESS_DUPLICATE = 0x14 };
+enum { ADDRESS_DUPLICATE = 0x14 };
 
 /* DPN_APPLICATION_DESC */
 typedef struct HostDesc {

@@ -5,8 +5,8 @@ GAME_FN(0x46f970, THISCALL, void, Label_GetCellRect, (Label *self, int32_t index
     if (index == -1) {
         index = 10;
     }
-    out[0] = FIELD(uint32_t, self, 0x90) * (uint32_t)index;
-    out[2] = (uint32_t)(index + 1) * FIELD(uint32_t, self, 0x90);
+    out[0] = self->cell_width * (uint32_t)index;
+    out[2] = (uint32_t)(index + 1) * self->cell_width;
     out[1] = 0;
-    out[3] = FIELD(uint32_t, self, 0x94);
+    out[3] = self->cell_height;
 }

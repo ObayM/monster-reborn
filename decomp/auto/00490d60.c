@@ -2,9 +2,6 @@
 #include "../types/music.h"
 
 enum { DSBUFFER_GET_CURRENT_POSITION = 0x10 };
-/* a method of a DirectSound COM object */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
 /* what it keeps on the original's stack */
 typedef struct CursorFrame {
     uint8_t unused[0xc];

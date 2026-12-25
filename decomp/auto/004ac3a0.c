@@ -2,15 +2,15 @@
 #include "../types/surface.h"
 
 /* tree lookup/insertion returning a node and an insertion flag into out[0..1] */
-typedef struct TreeNode TreeNode;
-struct TreeNode {
+typedef struct SurfaceNode SurfaceNode;
+struct SurfaceNode {
     uint32_t left;   /* 0x00 */
     uint32_t parent; /* 0x04 */
     uint32_t right;  /* 0x08 */
     uint32_t key;    /* 0x0c */
 };
-_Static_assert(offsetof(TreeNode, left) == 0 && offsetof(TreeNode, right) == 8 &&
-               offsetof(TreeNode, key) == 0xc, "TreeNode");
+_Static_assert(offsetof(SurfaceNode, left) == 0 && offsetof(SurfaceNode, right) == 8 &&
+               offsetof(SurfaceNode, key) == 0xc, "SurfaceNode");
 
 typedef struct MapHeader MapHeader;
 struct MapHeader {
@@ -37,13 +37,13 @@ GAME_FN(0x4ac3a0, THISCALL, uint32_t *, SurfaceSet_Insert,
     if (node != sentinel) {
         keyValue = *(uint32_t *)key;
         do {
-            uint32_t nodeKey = ((TreeNode *)node)->key;
+            uint32_t nodeKey = ((SurfaceNode *)node)->key;
             candidate = node;
             less = (uint8_t)(keyValue < nodeKey);
             if (less)
-                node = ((TreeNode *)node)->left;
+                node = ((SurfaceNode *)node)->left;
             else
-                node = ((TreeNode *)node)->right;
+                node = ((SurfaceNode *)node)->right;
         } while (node != sentinel);
     }
 
@@ -73,7 +73,7 @@ GAME_FN(0x4ac3a0, THISCALL, uint32_t *, SurfaceSet_Insert,
         cur = nodeSlot;
     }
 
-    uint32_t curKey = ((TreeNode *)cur)->key;
+    uint32_t curKey = ((SurfaceNode *)cur)->key;
     uint32_t keyNow = *(uint32_t *)key;
     if (curKey < keyNow) {
         uint32_t r = CALL(SurfaceSet_InsertNode, (uint32_t)self, (uint32_t)&keySlot, node,

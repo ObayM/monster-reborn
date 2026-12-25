@@ -1,21 +1,16 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* node of the map's red-black tree: left, parent, right at 0/4/8 */
-typedef struct MapNode {
-    struct MapNode *left;       /* 0x00 */
-    struct MapNode *parent;     /* 0x04 */
-    struct MapNode *right;      /* 0x08 */
-} MapNode;
 
 /* std::map/set iterator operator++ (in-order successor) */
-GAME_FN(0x55fb20, THISCALL, uint32_t, SoundSetIterator_Increment, (MapNode **it)) {
+GAME_FN(0x55fb20, THISCALL, uint32_t, SoundSetIterator_Increment, (TreeNode **it)) {
     uint32_t guard, inner_guard;
     CALL(CritSec_Enter, &guard);
-    MapNode *node = *it;
-    MapNode *nil = (MapNode *)Sound_SetNil;
-    MapNode *right = node->right;
+    TreeNode *node = *it;
+    TreeNode *nil = (TreeNode *)Sound_SetNil;
+    TreeNode *right = node->right;
     if (right == nil) {
-        MapNode *parent = node->parent;
+        TreeNode *parent = node->parent;
         if (*it == parent->right) {
             do {
                 *it = parent;
@@ -27,9 +22,9 @@ GAME_FN(0x55fb20, THISCALL, uint32_t, SoundSetIterator_Increment, (MapNode **it)
         }
     } else {
         CALL(CritSec_Enter, &inner_guard);
-        nil = (MapNode *)Sound_SetNil;
-        MapNode *walk = right;
-        MapNode *child = walk->left;
+        nil = (TreeNode *)Sound_SetNil;
+        TreeNode *walk = right;
+        TreeNode *child = walk->left;
         while (child != nil) {
             walk = child;
             child = walk->left;

@@ -1,8 +1,5 @@
 #include "../types/session.h"
 
-/* a method of a COM interface, by its offset in the table */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
 /* DPN_PLAYER_INFO */
 typedef struct {
     uint32_t size;

@@ -3,9 +3,6 @@
 
 enum { DSBUFFER_LOCK = 0x2c, DSBUFFER_STOP = 0x48, DSBUFFER_UNLOCK = 0x4c, DSBUFFER_RESTORE = 0x50 };
 #define DSERR_BUFFERLOST 0x88780096u
-/* a method of a DirectSound COM object */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
 /* what it keeps on the original's stack */
 typedef struct LockFrame {
     uint32_t unused;

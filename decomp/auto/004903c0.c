@@ -3,9 +3,6 @@
 
 enum { DSBUFFER_PLAY = 0x30, DSBUFFER_SET_CURRENT_POSITION = 0x34, DSBUFFER_STOP = 0x48 };
 enum { THREAD_IS_RUNNING = 0x14, THREAD_SLEEP = 0x1c };
-/* a method of a DirectSound COM object */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
 /* the second, virtual base of a Music: what the rest of the game calls through */
 static inline void *Music_Interface(Music *self) {
     return (void *)(*(uint32_t *)(self->vbtable + 4) + (uint32_t)self + 0x10);

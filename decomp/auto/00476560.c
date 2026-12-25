@@ -22,18 +22,18 @@ static void ConstructNumber(Label *label, uint32_t *label_spill, uint32_t *alloc
     CALL(Surface_Construct, &label->surface);
 
     label->unknown_ac = 1;
-    label->unknown_9c = -1;
-    label->unknown_a8 = -1;
-    FIELD(uint8_t, label, 0xc0) = 0;
-    FIELD(uint8_t, label, 0xc1) = 0;
-    FIELD(uint8_t, label, 0xc2) = 0;
-    FIELD(uint8_t, label, 0xc3) = 0;
-    FIELD(uint8_t, label, 0xc4) = 1;
-    FIELD(uint32_t, label, 0xc8) = 0;
-    FIELD(uint8_t, label, 0xcd) = 1;
-    FIELD(uint8_t, label, 0xce) = 0;
-    FIELD(uint8_t, label, 0xd4) = 0;
-    FIELD(uint8_t, label, 0xd5) = 1;
+    label->shown_picture = -1;
+    label->shown = -1;
+    label->draws_cell = 0;
+    label->held = 0;
+    label->released = 0;
+    label->clicked = 0;
+    label->unknown_c4 = 1;
+    label->held_step = 0;
+    label->takes_left = 1;
+    label->takes_right = 0;
+    label->centered = 0;
+    label->enabled = 1;
     label->base.vtbl = ADDR(Label_Vtable);
     label->y = 0;
     label->x = 0;
@@ -49,8 +49,8 @@ static void ConstructNumber(Label *label, uint32_t *label_spill, uint32_t *alloc
     }
 
     GameMouse *mouse = Mouse_Object;
-    FIELD(uint8_t, label, 0xd6) = 0;
-    FIELD(GameMouse *, label, 0xd0) = mouse;
+    label->opaque = 0;
+    label->mouse = mouse;
 }
 
 /* text is the string passed by value to Label_LoadLayout, alloc its allocator byte */

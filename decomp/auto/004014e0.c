@@ -1,10 +1,5 @@
 #include "../types/session.h"
 
-/* a method of a COM object */
-#define COM_CALL(object, slot, ...) CALL_STD(FIELD(uint32_t, FIELD(uint32_t, object, 0), slot), object, ##__VA_ARGS__)
-
-enum { COM_RELEASE = 0x08 };
-
 /* DPN_APPLICATION_DESC */
 typedef struct AppDesc {
     uint32_t size;              /* 0x00 */

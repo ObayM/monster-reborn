@@ -50,18 +50,18 @@ static void MakeFontPathAssigned(uint32_t address, uint8_t alloc) {
 /* the stores of the Label constructor, which is inlined twice below */
 static void Label_InitFields(Label *label) {
     label->unknown_ac = 1;
-    label->unknown_9c = -1;
-    label->unknown_a8 = -1;
-    label->unknown_b8[8] = 0;
-    label->unknown_b8[9] = 0;
-    label->unknown_b8[0xa] = 0;
-    label->unknown_b8[0xb] = 0;
-    label->unknown_b8[0xc] = 1;
-    *(uint32_t *)&label->unknown_b8[0x10] = 0;
-    label->unknown_b8[0x15] = 1;
-    label->unknown_b8[0x16] = 0;
-    label->unknown_b8[0x1c] = 0;
-    label->unknown_b8[0x1d] = 1;
+    label->shown_picture = -1;
+    label->shown = -1;
+    label->draws_cell = 0;
+    label->held = 0;
+    label->released = 0;
+    label->clicked = 0;
+    label->unknown_c4 = 1;
+    label->held_step = 0;
+    label->takes_left = 1;
+    label->takes_right = 0;
+    label->centered = 0;
+    label->enabled = 1;
     label->base.vtbl = ADDR(Label_Vtable);
     label->y = 0;
     label->x = 0;
@@ -128,8 +128,8 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
         }
     }
     mouse = (uint32_t)Mouse_Object;
-    panel->sort_kind.unknown_b8[0x1e] = 0;
-    *(uint32_t *)&panel->sort_kind.unknown_b8[0x18] = mouse;
+    panel->sort_kind.opaque = 0;
+    panel->sort_kind.mouse = (void *)mouse;
 
     CALL(ScreenObject_Construct, &panel->sort_order, 1);
     CALL(Surface_Construct, &panel->sort_order.surface);
@@ -150,8 +150,8 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
         }
     }
     mouse = (uint32_t)Mouse_Object;
-    panel->sort_order.unknown_b8[0x1e] = 0;
-    *(uint32_t *)&panel->sort_order.unknown_b8[0x18] = mouse;
+    panel->sort_order.opaque = 0;
+    panel->sort_order.mouse = (void *)mouse;
 
     panel->blend = 0;
     CALL(Array_ConstructEach, &panel->copies[0], 0xd8, 0xa, AT_Label_Construct, AT_Label_Destruct);
@@ -207,8 +207,8 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
     panel->sort_order.base.layer = 0x7d1;
     CALL(Label_SetCell, &panel->sort_order, 0);
 
-    panel->sort_order.unknown_b8[8] = 1;
-    *(uint32_t *)&panel->sort_order.unknown_b8[0x10] = 7;
+    panel->sort_order.draws_cell = 1;
+    panel->sort_order.held_step = 7;
 
     for (uint32_t i = 0; i < 10; i++) {
         uint32_t row_offset = i * 0x37;

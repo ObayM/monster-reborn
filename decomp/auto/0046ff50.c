@@ -12,10 +12,9 @@ typedef struct PictureRegistry {
     struct PictureEntry { uint32_t unknown_00; Surface *surface; } *entries; /* 0x60 */
 } PictureRegistry;
 
-/* looks up the entry for an index, clears it, and stores the result into fields 0x90/0x94/0x98 of this */
+/* looks up the entry for an index, clears it, and stores the result in the label */
 GAME_FN(0x46ff50, THISCALL, uint32_t, Label_SetPicture, (Label *self, int32_t idx, int32_t flag)) {
     PictureRegistry *registry = (PictureRegistry *)Label_Pictures;
-    int32_t *marks = (int32_t *)self->unknown_90;
     int32_t slot = idx;
     int32_t width, height;
 
@@ -26,13 +25,13 @@ GAME_FN(0x46ff50, THISCALL, uint32_t, Label_SetPicture, (Label *self, int32_t id
     VCALL(registry->entries[slot].surface, SURFACE_GET_SIZE, &width, &height);
 
     if (flag != 0) {
-        marks[0] = flag;
-        marks[1] = height;
-        marks[2] = idx;
+        self->cell_width = flag;
+        self->cell_height = height;
+        self->picture = idx;
         return (uint32_t)height;
     }
-    marks[2] = idx;
-    marks[0] = width / 11;
-    marks[1] = height;
+    self->picture = idx;
+    self->cell_width = width / 11;
+    self->cell_height = height;
     return (uint32_t)width * 0x2e8ba2e9;
 }

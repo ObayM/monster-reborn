@@ -5,7 +5,7 @@
  * anything that is not a digit. The format string is released */
 GAME_FN(0x46fc10, THISCALL, void, Label_SetNumber,
     (Label *self, uint32_t format_alloc, const char *format, int32_t redraw, uint32_t format_room, int32_t value)) {
-    if (value == self->unknown_a8) {
+    if (value == self->shown) {
         CALL(String_Tidy, (uint32_t)STACK_ARGS(uint32_t, 0), 1);
         return;
     }
@@ -20,7 +20,7 @@ GAME_FN(0x46fc10, THISCALL, void, Label_SetNumber,
         uint32_t length;
         char *at;
 
-        self->unknown_a8 = value;
+        self->shown = value;
         from = format;
         if (from == 0)
             from = (const char *)ADDR(String_Empty);
@@ -35,7 +35,7 @@ GAME_FN(0x46fc10, THISCALL, void, Label_SetNumber,
                 next++;
             } while (c != 0);
         }
-        VCALL(surface, SURFACE_CREATE_CLEARED, FIELD(uint32_t, self, 0x90) * length, FIELD(uint32_t, self, 0x94), 0);
+        VCALL(surface, SURFACE_CREATE_CLEARED, self->cell_width * length, self->cell_height, 0);
 
         if (text[0] != 0) {
             at = text;
@@ -51,18 +51,18 @@ GAME_FN(0x46fc10, THISCALL, void, Label_SetNumber,
                     digit = 10;
 
                 uint32_t pictures = Label_Pictures;
-                uint32_t width = FIELD(uint32_t, self, 0x90);
+                uint32_t width = self->cell_width;
                 cell[1] = 0;
                 cell[0] = (int32_t)(width * (uint32_t)digit);
                 cell[2] = (int32_t)((uint32_t)(digit + 1) * width);
-                cell[3] = FIELD(int32_t, self, 0x94);
-                number = FIELD(uint32_t, self, 0x98);
+                cell[3] = self->cell_height;
+                number = self->picture;
                 VCALL(FIELD(uint32_t, pictures, 0x50), 0, &number);
                 VCALL(pictures, ASSETLIST_USE, number, 0xffffffff);
                 FIELD(uint32_t, FIELD(uint32_t, pictures, 0x28), number * 4) = 0;
                 CALL(Surface_BlitConvert, surface,
                      FIELD(uint32_t, FIELD(uint32_t, pictures, 0x60), number * 8 + 4), x, 0, cell, 0, 0);
-                x += FIELD(uint32_t, self, 0x90);
+                x += self->cell_width;
                 at++;
             } while (*at != 0);
         }
