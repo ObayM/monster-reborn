@@ -6,7 +6,7 @@ GAME_FN(0x4401c0, THISCALL, uint32_t, sub_4401c0, (uint8_t *self, uint8_t *arg))
         uint32_t vt = FIELD(uint32_t, arg, 0);
         uint32_t r = CALL_THIS(*(uint32_t *)(vt + 0x34), arg);
         if ((r & 0xff) == 0) {
-            r = CALL(Keys_IsPressed, (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 0x14);
+            r = CALL(Keys_IsPressed, (uint8_t *)Keys_Object, 0x14);
         }
         if ((r & 0xff) != 0) {
             vt = FIELD(uint32_t, arg, 0);

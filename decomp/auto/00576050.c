@@ -3,7 +3,7 @@
 /* looks up an entry in one of the two card banks whose card id matches, and posts the event if found */
 GAME_FN(0x576050, CDECLCALL, uint32_t, CardBank_FindAndPost, (uint32_t param_1, uint32_t param_2)) {
     uint32_t bank = param_1 & 1;
-    uint8_t *bankbase = &GAME_VAR(uint8_t, Player_HandCount) + bank * 0xd44u;
+    uint8_t *bankbase = &Player_HandCount + bank * 0xd44u;
     uint16_t hdr = *(uint16_t *)bankbase;
     if ((hdr & 0xff00u) == 0)
         return 0;

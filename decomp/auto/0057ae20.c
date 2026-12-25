@@ -10,7 +10,7 @@ GAME_FN(0x57ae20, CDECLCALL, uint32_t, Target_FaceUpMonster, (uint16_t *param_1,
 
     entry = idx * 0x90 + (side & 1) * 0xd44;
 
-    if ((*(uint32_t *)((uint8_t *)Place_Card + entry) & 0xfff) == 0)
+    if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + entry) & 0xfff) == 0)
         return 0;
 
     if (CALL(Place_CanBeTargeted, side, idx) == 0)
@@ -21,5 +21,5 @@ GAME_FN(0x57ae20, CDECLCALL, uint32_t, Target_FaceUpMonster, (uint16_t *param_1,
             return 0;
     }
 
-    return (*(uint8_t *)((uint8_t *)Place_Flags + entry) >> 1) & 1;
+    return (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + entry) >> 1) & 1;
 }

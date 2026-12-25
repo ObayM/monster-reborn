@@ -69,7 +69,7 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
     }
 
     len1 = StrLen_43ba30(param1);
-    remaining = GAME_VAR(uint32_t, String_NoPosition) - mainObj.len;
+    remaining = String_NoPosition - mainObj.len;
     if (remaining <= len1) {
         CALL(Xlen_5c1ad6);
     }
@@ -86,7 +86,7 @@ GAME_FN(0x43ba30, THISCALL, uint32_t, DuelList_Init,
     {
         uint8_t *src = (uint8_t *)(uint32_t)mainObj.data;
         if (src == 0) {
-            src = (uint8_t *)String_Empty;
+            src = (uint8_t *)ADDR(String_Empty);
         }
 
         r1 = CALL(String_Construct, &temp1, src, (uint8_t *)guest_frame() + 0x58);

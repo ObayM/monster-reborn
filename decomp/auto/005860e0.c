@@ -9,8 +9,8 @@ GAME_FN(0x5860e0, CDECLCALL, uint16_t, Run_MorphingJar, (uint8_t *param_1)) {
         return 0;
     }
 
-    phase = GAME_VAR(uint8_t, Ask_RunStep);
-    players = &GAME_VAR(uint8_t, Player_HandCount);
+    phase = Ask_RunStep;
+    players = &Player_HandCount;
 
     switch (phase) {
     case 0x7d:

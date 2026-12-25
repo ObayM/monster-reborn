@@ -13,12 +13,12 @@ GAME_FN(0x43d670, THISCALL, uint32_t, sub_43d670, (uint8_t *self, uint32_t arg))
         return 0;
     }
 
-    uint32_t sel = ((~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u) ^ ((~word) & 1u);
+    uint32_t sel = ((~(uint32_t)Duel_Seats) & 1u) ^ ((~word) & 1u);
     index = 3u + sel * 2u;
 
     int lit = FIELD(uint32_t, self, 0x18) == 1u && FIELD(int32_t, self, 0x1c) < 0x80 &&
               ((FIELD(int32_t, self, 0x1c) / 16) & 1) != 0;
-    if (lit || (GAME_VAR(uint32_t, Cursor_CardObject) == (uint32_t)(uintptr_t)self && GAME_VAR(uint8_t, 0x5f2fe0) != 0)) {
+    if (lit || (Cursor_CardObject == (uint32_t)(uintptr_t)self && GAME_VAR(uint8_t, 0x5f2fe0) != 0)) {
         index++;
     }
 

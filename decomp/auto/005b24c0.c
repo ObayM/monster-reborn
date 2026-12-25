@@ -18,7 +18,7 @@ GAME_FN(0x5b24c0, CDECLCALL, uint32_t, Cpu_WantsTwoProngedAttack, (uint32_t para
     for (i = 0; i < 5; i++) {
         uint32_t sel = -(uint32_t)(*(uint8_t *)(param_1 + 2) & 1);
         uint32_t idx = (sel - 1) & 1;
-        uint8_t *p = (uint8_t *)(Place_Flags + idx * 0xd44 + i * 0x90);
+        uint8_t *p = (uint8_t *)(ADDR(Place_Flags) + idx * 0xd44 + i * 0x90);
         if (*p & 2) {
             uint32_t r = CALL(Monster_Attack, sel + 1, i);
             if ((int32_t)r > (int32_t)best) {

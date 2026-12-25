@@ -5,9 +5,9 @@ GAME_FN(0x56d100, CDECLCALL, int32_t, Hand_FindCard, (uint32_t index, uint32_t *
     uint32_t i;
     uint32_t *p;
 
-    if (*(uint8_t *)(Player_HandCount + esi) == 0)
+    if (*(uint8_t *)(ADDR(Player_HandCount) + esi) == 0)
         return -1;
-    p = (uint32_t *)(Player_Hand + esi);
+    p = (uint32_t *)(ADDR(Player_Hand) + esi);
     for (i = 0; ; i++) {
         uint32_t r = CALL(Duel_GetVersion);
         uint32_t match;
@@ -20,7 +20,7 @@ GAME_FN(0x56d100, CDECLCALL, int32_t, Hand_FindCard, (uint32_t index, uint32_t *
         }
         if (match)
             return (int32_t)i;
-        count = *(uint8_t *)(Player_HandCount + esi);
+        count = *(uint8_t *)(ADDR(Player_HandCount) + esi);
         p++;
         if (!((int32_t)(i + 1) < (int32_t)count))
             return -1;

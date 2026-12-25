@@ -3,8 +3,8 @@
 GAME_FN(0x56d190, CDECLCALL, void, Hand_CloseGaps, (uint32_t side)) {
     uint32_t idx = side & 1;
     uint32_t off = idx * 0xd44;
-    uint16_t *cntp = (uint16_t *)(Player_HandCount + off);
-    uint32_t *p = (uint32_t *)(Player_Hand + off);
+    uint16_t *cntp = (uint16_t *)(ADDR(Player_HandCount) + off);
+    uint32_t *p = (uint32_t *)(ADDR(Player_Hand) + off);
     int32_t i = 0;
     uint32_t w = *cntp;
     if ((w & 0xff) == 0) return;

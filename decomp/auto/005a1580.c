@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
-#define DS_S32 GAME_VAR(uint32_t, Battle_State)
-#define DS_S16 GAME_VAR(uint16_t, Battle_State)
-#define DS_SB1 GAME_VAR(uint8_t, Battle_Places)
-#define DS_R32 GAME_VAR(uint32_t, Duel_PhaseStep)
-#define DS_R16 GAME_VAR(uint16_t, Duel_PhaseStep)
+#define DS_S32 Battle_State
+#define DS_S16 GAME_VAR(uint16_t, ADDR(Battle_State))
+#define DS_SB1 Battle_Places
+#define DS_R32 GAME_VAR(uint32_t, ADDR(Duel_PhaseStep))
+#define DS_R16 Duel_PhaseStep
 
 static uint32_t sub_5a1580_flag(uint32_t v) { return v ? 0x8000u : 0u; }
 static void sub_5a1580_setR(uint32_t mask, uint32_t v) { DS_R16 = (uint16_t)((DS_R32 & mask) | v); }
 static void sub_5a1580_setFB(void) {
-    uint32_t a = GAME_VAR(uint8_t, Duel_Phase);
-    GAME_VAR(uint16_t, Duel_Phase) = (uint16_t)(a | 0x100);
+    uint32_t a = Duel_Phase;
+    GAME_VAR(uint16_t, ADDR(Duel_Phase)) = (uint16_t)(a | 0x100);
 }
 static void sub_5a1580_inc(void) {
     uint32_t r = DS_R32;
@@ -50,7 +50,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
         }
         if (CALL(Monster_AttacksDirectly, p, (DS_S32 >> 8) & 7) == 0) goto set2;
         {
-            uint32_t v = GAME_VAR(uint8_t, Duel_Seats);
+            uint32_t v = Duel_Seats;
             v = (v >> 1) & 3;
             if (((v >> (p & 31)) & 1) != 0) goto set4;
         }
@@ -67,7 +67,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
         return 0;
     }
     case 1:
-        if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
+        if (Dialog_Answer != 0) {
             DS_S16 |= 4;
             sub_5a1580_setR(0xff04, 4);
             return 0;
@@ -75,7 +75,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
         sub_5a1580_inc();
         return 0;
     case 2: {
-        uint32_t v = GAME_VAR(uint8_t, Duel_Seats);
+        uint32_t v = Duel_Seats;
         v = (v >> 1) & 3;
         if (((v >> (p & 31)) & 1) == 0) {
             CALL(sub_413b20);
@@ -89,7 +89,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
             return 0;
         }
         {
-            uint32_t a = GAME_VAR(uint16_t, Cpu_Attack);
+            uint32_t a = Cpu_Attack;
             uint32_t n, a2, a3, a4;
             if (a & 2) {
                 DS_S16 |= 4;
@@ -108,9 +108,9 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
     case 3:
         CALL(Hint_WrongTarget);
         if (CALL(Pick_ClickedOn, 0xf00000) == 0 ||
-            CALL(Monster_CanFight, p, (DS_S32 >> 8) & 7, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index)) == 0 ||
+            CALL(Monster_CanFight, p, (DS_S32 >> 8) & 7, Cursor_Player, Cursor_Index) == 0 ||
             CALL(Pick_IsConfirmed) == 0) {
-            if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
+            if ((Input_Pressed & 0x102) != 0) {
                 CALL(Sound_PlayMenu, 2);
                 CALL(Cursor_Set, p, 0, (DS_S32 >> 8) & 7);
                 DS_R16 &= 0xff00;
@@ -123,7 +123,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, BattleStep_PickTarget, (uint32_t p)) {
             return 0;
         }
         {
-            uint32_t e = GAME_VAR(uint8_t, Cursor_Index) & 7;
+            uint32_t e = GAME_VAR(uint8_t, ADDR(Cursor_Index)) & 7;
             DS_S16 = (uint16_t)((e << 11) | (DS_S32 & 0xc7ff));
         }
         sub_5a1580_inc();

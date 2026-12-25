@@ -9,12 +9,12 @@ GAME_FN(0x5b3b90, CDECLCALL, uint32_t, Cpu_PickChain, (uint32_t param_1, uint16_
             }
         }
     }
-    for (uint32_t entry = 0x5dd308; entry < Cpu_PlayFirst; entry += 8) {
+    for (uint32_t entry = 0x5dd308; entry < ADDR(Cpu_PlayFirst); entry += 8) {
         if (CALL(Cpu_TryResponse, param_1, entry, param_2) != 0) {
             return 1;
         }
     }
-    for (uint32_t entry = Cpu_Responses; entry < 0x5dd308; entry += 8) {
+    for (uint32_t entry = ADDR(Cpu_Responses); entry < 0x5dd308; entry += 8) {
         if (CALL(Cpu_TryResponse, param_1, entry, param_2) != 0) {
             return 1;
         }

@@ -2,8 +2,8 @@
 
 GAME_FN(0x56aa70, CDECLCALL, int32_t, Field_CountSameName, (uint32_t param_1, uint32_t param_2)) {
     uint32_t idx = (param_1 & 1) * 0xd44 + param_2 * 0x90;
-    uint16_t uVar1 = *(uint16_t *)(uintptr_t)(Place_Card + idx);
-    uint8_t cflag = *(uint8_t *)(uintptr_t)(Place_Flags + idx);
+    uint16_t uVar1 = *(uint16_t *)(uintptr_t)(ADDR(Place_Card) + idx);
+    uint8_t cflag = *(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + idx);
 
     uVar1 &= 0xfff;
     if ((cflag & 2) == 0) return 0;
@@ -24,8 +24,8 @@ GAME_FN(0x56aa70, CDECLCALL, int32_t, Field_CountSameName, (uint32_t param_1, ui
             if (doCheck && param_2 == pos) continue;
 
             uint32_t innerIdx = pos * 0x90 + (uVar4 & 1) * 0xd44;
-            uint16_t uVar3 = *(uint16_t *)(uintptr_t)(Place_Card + innerIdx) & 0xfff;
-            if (uVar3 != 0 && (*(uint8_t *)(uintptr_t)(Place_Flags + innerIdx) & 2) != 0) {
+            uint16_t uVar3 = *(uint16_t *)(uintptr_t)(ADDR(Place_Card) + innerIdx) & 0xfff;
+            if (uVar3 != 0 && (*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + innerIdx) & 2) != 0) {
                 if (CALL(Card_SameName, (uint32_t)uVar3, (uint32_t)uVar1) != 0)
                     count++;
             }

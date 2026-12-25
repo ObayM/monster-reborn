@@ -13,7 +13,7 @@ GAME_FN(0x57b7d0, CDECLCALL, uint32_t, Target_AncientLamp, (uint32_t param_1, ui
         return 0;
 
     table_index = idx * 0x24 + (side & 1) * 0x351;
-    table_value = (&GAME_VAR(uint32_t, Place_Card))[table_index];
+    table_value = (&Place_Card)[table_index];
     if ((table_value & 0xfff) == 0)
         return 0;
 

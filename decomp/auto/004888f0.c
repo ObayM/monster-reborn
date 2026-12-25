@@ -14,7 +14,7 @@ static void Probe_4888f0(uint32_t self, uint8_t *frame, uint32_t wpos, uint32_t 
 
 GAME_FN(0x4888f0, THISCALL, int32_t, sub_4888f0, (uint32_t self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t g = GAME_VAR(uint32_t, Pointer_Object);
+    uint32_t g = Pointer_Object;
 
     if (FIELD(uint8_t, g, 0x40) != 0) {
         *(int32_t *)(frame + 0x14) = FIELD(int32_t, g, 0x4c) + FIELD(int32_t, g, 0x44);

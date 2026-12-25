@@ -2,7 +2,7 @@
 
 /* loads the bust-up reaction resource selected by a global flag */
 GAME_FN(0x403b20, CDECLCALL, void, LoadBustUpReaction_403b20, (uint32_t param)) {
-    uint32_t expected = ~(uint32_t)GAME_VAR(uint8_t, Duel_Seats) & 1;
+    uint32_t expected = ~(uint32_t)Duel_Seats & 1;
 
     if (param == expected) {
         uint32_t obj = CALL(Mem_Alloc, 0xbc);

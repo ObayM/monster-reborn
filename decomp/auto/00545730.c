@@ -3,7 +3,7 @@
 /* resets a timer object: records current tick count (timeGetTime or GetTickCount) and clears state fields */
 GAME_FN(0x545730, THISCALL, void, Timer_Reset_545730, (uint32_t *self)) {
     uint32_t t;
-    if (GAME_VAR(uint8_t, Timer_UsesWinmm) != 0) {
+    if (Timer_UsesWinmm != 0) {
         t = WIN32(timeGetTime);
     } else {
         t = WIN32(GetTickCount);

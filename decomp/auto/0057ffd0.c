@@ -14,7 +14,7 @@ GAME_FN(0x57ffd0, CDECLCALL, uint32_t, CanUse_JigenBakudan, (uint8_t *param_1, u
         return 0;
     }
 
-    flag = GAME_VAR(uint8_t, Duel_Phase);
+    flag = Duel_Phase;
     word = *(uint16_t *)(param_1 + 2);
 
     if ((((uint8_t)word ^ flag) & 1) != 0) {
@@ -27,7 +27,7 @@ GAME_FN(0x57ffd0, CDECLCALL, uint32_t, CanUse_JigenBakudan, (uint8_t *param_1, u
     sel = word & 1;
     idx = (word >> 1) & 0x1f;
     table_index = sel * 0xd44 + idx * 0x90;
-    table = (uint8_t *)&GAME_VAR(uint8_t, Place_FlagsHigh);
+    table = (uint8_t *)&Place_FlagsHigh;
 
     if ((table[table_index] & 2) != 0) {
         return 0;

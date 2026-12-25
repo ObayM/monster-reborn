@@ -10,13 +10,13 @@ GAME_FN(0x57ada0, CDECLCALL, uint32_t, Target_WidespreadRuin, (uint8_t *param_1,
         return 0;
     }
     offset = 0x90 * uVar1 + 0xd44 * (param_2 & 1);
-    if ((*(uint32_t *)(Place_Card + offset) & 0xfff) == 0) {
+    if ((*(uint32_t *)(ADDR(Place_Card) + offset) & 0xfff) == 0) {
         return 0;
     }
     if ((param_1[2] & 1) == lo) {
         return 0;
     }
-    w = *(uint16_t *)(Place_Flags + offset);
+    w = *(uint16_t *)(ADDR(Place_Flags) + offset);
     if ((w & 2) == 0) {
         return 0;
     }

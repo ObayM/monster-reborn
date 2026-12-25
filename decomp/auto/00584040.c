@@ -21,9 +21,9 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, Run_CastleOfDarkIllusions, (SlotEntry_584
     idx = ((uint32_t)v >> 1) & 0x1fu;
     off = bank * 0xd44u + idx * 0x90u;
 
-    if ((*(uint32_t *)(uintptr_t)(Place_Card + off) & 0xfffu) != (uint32_t)e->word0)
+    if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + off) & 0xfffu) != (uint32_t)e->word0)
         return 0;
-    if ((*(uint8_t *)(uintptr_t)(Place_Flags + off) & 2u) == 0)
+    if ((*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + off) & 2u) == 0)
         return 0;
 
     CALL(Event_Post, ((uint32_t)v << 15) | 0x94u, ((uint32_t)v >> 1) & 0x1fu, 0u, 0u);
@@ -32,7 +32,7 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, Run_CastleOfDarkIllusions, (SlotEntry_584
     for (b = 0; b < 2; b++) {
         eax = b;
         for (i = 0; i < 5; i++) {
-            uint32_t base = Place_Card + b * 0xd44u + i * 0x90u;
+            uint32_t base = ADDR(Place_Card) + b * 0xd44u + i * 0x90u;
             if ((*(uint32_t *)(uintptr_t)base & 0xfffu) != 0u &&
                 (*(uint8_t *)(uintptr_t)(base + 6u) & 2u) != 0u) {
                 uint32_t r = CALL(Monster_Race, b, i);

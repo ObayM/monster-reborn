@@ -12,7 +12,7 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, Run_DestroySpell, (uint32_t base)) {
     uint32_t hi = (out >> 8) & 0xff;
     uint32_t idx = hi * 0x90 + (lo & 1) * 0xd44;
 
-    uint8_t *tbl = (uint8_t *)Place_Card;
+    uint8_t *tbl = (uint8_t *)ADDR(Place_Card);
     uint32_t val = (uint32_t)(*(uint16_t *)(tbl + idx)) & 0xfff;
     if (val == 0)
         return 0;

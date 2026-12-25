@@ -16,10 +16,10 @@ GAME_FN(0x57a790, CDECLCALL, uint32_t, Target_FaceUpDragon, (uint32_t param_1, u
     parity = low & 1;
     offset = high * 0x90 + parity * 0xd44;
 
-    if ((FIELD(uint32_t, (uint8_t *)Place_Card, offset) & 0xfff) == 0) {
+    if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), offset) & 0xfff) == 0) {
         return 0;
     }
-    if ((FIELD(uint8_t, (uint8_t *)Place_Flags, offset) & 2) == 0) {
+    if ((FIELD(uint8_t, (uint8_t *)ADDR(Place_Flags), offset) & 2) == 0) {
         return 0;
     }
     if (CALL(Place_CanBeTargeted, low, high) == 0) {

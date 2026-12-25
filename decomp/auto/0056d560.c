@@ -7,7 +7,7 @@ GAME_FN(0x56d560, CDECLCALL, uint32_t, Place_FindAbsorbed, (uint32_t param1, uin
     int32_t count = (int32_t)*(volatile uint16_t *)(t + 0x00a55d7eu);
 
     if (count > 0) {
-        uint32_t p = t + Place_LinkKind;
+        uint32_t p = t + ADDR(Place_LinkKind);
         int32_t i = 0;
         do {
             uint8_t flag = *(volatile uint8_t *)p;

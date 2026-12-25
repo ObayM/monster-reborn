@@ -9,14 +9,14 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, Place_MatchesMask, (uint32_t param_1, int
     uint32_t v;
 
     if (param_2 < 10) {
-        p = (uint8_t *)(Place_Card + (uint32_t)(param_3 + param_2) * 0x90 + a * 0xd44);
+        p = (uint8_t *)(ADDR(Place_Card) + (uint32_t)(param_3 + param_2) * 0x90 + a * 0xd44);
         t = CALL(Card_Type, (uint32_t)(*(uint16_t *)p & 0xfff));
     }
 
     switch (param_2) {
     case 0: {
         int b1 = 0, b2 = 0;
-        sh = (param_1 == ((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) << 4;
+        sh = (param_1 == ((uint8_t)~Duel_Seats & 1)) << 4;
         if ((param_4 & (0xf0u << sh)) == 0) return 0;
         if ((*(uint32_t *)p & 0xfff) == 0) return 0;
         if ((param_4 & (0x20u << sh)) && (p[6] & 2)) b2 = 1;
@@ -27,7 +27,7 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, Place_MatchesMask, (uint32_t param_1, int
     }
     case 5: {
         uint32_t u;
-        sh = (param_1 == ((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) << 4;
+        sh = (param_1 == ((uint8_t)~Duel_Seats & 1)) << 4;
         u = (0xeu << sh) & param_4;
         if (u == 0) return 0;
         if ((*(uint32_t *)p & 0xfff) == 0) return 0;
@@ -47,12 +47,12 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, Place_MatchesMask, (uint32_t param_1, int
         return 0;
     }
     case 10: {
-        uint32_t base = FieldPlace_Card + a * 0xd44;
+        uint32_t base = ADDR(FieldPlace_Card) + a * 0xd44;
         uint16_t f;
         int b1 = 0;
-        uint8_t e = GAME_VAR(uint8_t, Duel_Seats);
+        uint8_t e = Duel_Seats;
         if ((*(uint32_t *)base & 0xfff) == 0) return 0;
-        f = (uint16_t)(*(uint16_t *)(FieldPlace_Flags + a * 0xd44) & 2);
+        f = (uint16_t)(*(uint16_t *)(ADDR(FieldPlace_Flags) + a * 0xd44) & 2);
         if (f) {
             sh = (param_1 == ((uint8_t)~e & 1)) << 4;
             if (param_4 & (4u << sh)) b1 = 1;
@@ -65,9 +65,9 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, Place_MatchesMask, (uint32_t param_1, int
         return 0;
     }
     case 0xb:
-        sh = (param_1 == ((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) << 4;
+        sh = (param_1 == ((uint8_t)~Duel_Seats & 1)) << 4;
         if ((param_4 & (1u << sh)) == 0) return 0;
-        v = *(uint8_t *)(Player_HandCount + a * 0xd44);
+        v = *(uint8_t *)(ADDR(Player_HandCount) + a * 0xd44);
         if (param_3 < (int32_t)v) return 1;
         return 0;
     }

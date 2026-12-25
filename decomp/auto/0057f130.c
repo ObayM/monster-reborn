@@ -8,8 +8,8 @@ GAME_FN(0x57f130, CDECLCALL, uint32_t, Hand_HasEnough,
     uint32_t offset = (side & 1u) * 0xd44u;
     uint32_t positive = (probe > 0) ? 1u : 0u;
 
-    if (*(uint8_t *)(Player_HandCount + offset) != 0) {
-        uint32_t *entry = (uint32_t *)(Player_Hand + offset);
+    if (*(uint8_t *)(ADDR(Player_HandCount) + offset) != 0) {
+        uint32_t *entry = (uint32_t *)(ADDR(Player_Hand) + offset);
         uint32_t idx = 0;
         do {
             uint32_t v = *entry & 0xfffu;
@@ -33,7 +33,7 @@ GAME_FN(0x57f130, CDECLCALL, uint32_t, Hand_HasEnough,
             }
             idx++;
             entry++;
-        } while (idx < (uint32_t)*(uint8_t *)(Player_HandCount + offset));
+        } while (idx < (uint32_t)*(uint8_t *)(ADDR(Player_HandCount) + offset));
     }
     return (remaining <= 0) ? 1u : 0u;
 }

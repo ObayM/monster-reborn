@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
-    uint32_t uVar7 = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u)
-                   ^ (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
+    uint32_t uVar7 = (uint32_t)(Duel_Phase & 1u)
+                   ^ (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
 
-    switch (GAME_VAR(uint16_t, Ask_RunStep) & 0xffu) {
+    switch (GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0xffu) {
     case 0x77: {
         uint32_t i;
         for (i = 0; i < 2; i++) {
-            uint32_t idx = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ i;
+            uint32_t idx = (uint32_t)(Duel_Phase & 1u) ^ i;
             CALL(Field_ShuffleSetMonsters, idx, (uint32_t)FIELD(uint16_t, param_1, (idx + 5u) * 2u));
         }
         CALL(Trigger_Release);
@@ -19,19 +19,19 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
         uint32_t uVar6 = CALL(Player_HandIsShown, uVar7);
         CALL(Player_ChangeFlag, uVar7, 3u, uVar6);
 
-        uint16_t oldst = GAME_VAR(uint16_t, Ask_RunStep);
+        uint16_t oldst = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
         uint32_t tmp = ((uint32_t)(oldst & 0xff00u) + 0x100u)
                      ^ (uint32_t)(oldst & 0xffu);
         uint16_t newst = (uint16_t)tmp;
-        GAME_VAR(uint16_t, Ask_RunStep) = newst;
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = newst;
 
         return ((newst & 0xff00u) < 0x200u ? 7u : 0u) + 0x77u;
     }
 
     case 0x7b: {
-        uint32_t idx = GAME_VAR(uint16_t, Question_Result);
+        uint32_t idx = Question_Result;
         uint32_t ch = uVar7 & 1u;
-        uint32_t rec_addr = Player_Hand + (idx + ch * 0x351u) * 4u;
+        uint32_t rec_addr = ADDR(Player_Hand) + (idx + ch * 0x351u) * 4u;
 
         CALL(Summon_Special, uVar7, rec_addr, 0u, 1u, 0u, 0xbu, idx);
 
@@ -61,17 +61,17 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
             int32_t iVar8 = 0;
             uint32_t uStack_8 = 0;
 
-            if (GAME_VAR(uint8_t, Player_HandCount + ch * 0xd44u) != 0) {
+            if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + ch * 0xd44u) != 0) {
                 do {
                     uint16_t uVar2 = (uint16_t)(
-                        GAME_VAR(uint16_t, Player_Hand + ch * 0xd44u + (uint32_t)iVar8 * 4u) & 0xfffu
+                        GAME_VAR(uint16_t, ADDR(Player_Hand) + ch * 0xd44u + (uint32_t)iVar8 * 4u) & 0xfffu
                     );
                     int32_t iVar9 = (int32_t)CALL(Card_IsMonster, (uint32_t)uVar2);
 
                     if (iVar9 != 0) {
                         uint16_t uVar3 = (uint16_t)CALL(Card_Level, (uint32_t)uVar2);
                         if (uVar3 < 5u) {
-                            uint32_t g = (uint32_t)GAME_VAR(uint8_t, Ask_CostStep);
+                            uint32_t g = (uint32_t)GAME_VAR(uint8_t, ADDR(Ask_CostStep));
                             if (((g >> (uVar7 & 0x1fu)) & 1u) != 0) {
                                 iVar9 = (int32_t)CALL(Card_IsSpecialSummonOnly, (uint32_t)uVar2);
                                 if (iVar9 == 0) {
@@ -82,7 +82,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
                     }
 
                     iVar8++;
-                } while (iVar8 < (int32_t)(uint32_t)GAME_VAR(uint8_t, Player_HandCount + ch * 0xd44u));
+                } while (iVar8 < (int32_t)(uint32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + ch * 0xd44u));
             }
 
             uint32_t uVar10 = uStack_8;
@@ -94,7 +94,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
             CALL(Player_ChangeFlag, uVar7, 3u, 1u);
             CALL(Player_ChangeFlag, uVar7, 4u, 1u);
 
-            uint32_t g2 = GAME_VAR(uint32_t, Duel_Seats);
+            uint32_t g2 = GAME_VAR(uint32_t, ADDR(Duel_Seats));
             if (((((g2 >> 1) & 3u) >> (uVar7 & 0x1fu)) & 1u) != 0) {
                 uint32_t arg1 = (uVar7 != 0) ? 0x80f1u : 0x00f1u;
                 CALL(Event_Post, arg1, 0x3cu, 0u, 0u);
@@ -115,20 +115,20 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
     }
 
     case 0x7f: {
-        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) & 0xffu);
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0xffu);
 
         uint8_t bVar1 = (uint8_t)CALL(Player_CanSpecialSummon, 0u);
         uint16_t uVar2 = (uint16_t)CALL(Player_CanSpecialSummon, 1u);
 
-        uint8_t db = GAME_VAR(uint8_t, Ask_CostStep);
-        uint16_t w = GAME_VAR(uint16_t, Ask_CostStep);
-        uint16_t hi = GAME_VAR(uint16_t, Ask_TargetStep);
+        uint8_t db = GAME_VAR(uint8_t, ADDR(Ask_CostStep));
+        uint16_t w = Ask_CostStep;
+        uint16_t hi = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
 
         uint16_t lo = (uint16_t)(
             ((uint16_t)(bVar1 ^ db) ^ w)
             | (uint16_t)((uVar2 & 0x7fu) << 1)
         );
-        GAME_VAR(uint32_t, Ask_CostStep) = ((uint32_t)hi << 16) | (uint32_t)lo;
+        GAME_VAR(uint32_t, ADDR(Ask_CostStep)) = ((uint32_t)hi << 16) | (uint32_t)lo;
 
         CALL(Trigger_Hold);
         return 0x7eu;
@@ -150,7 +150,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, Run_MajorRiot, (uint8_t *param_1)) {
 
                 do {
                     if ((mask & (1u << ((uint32_t)bit & 0x1fu))) != 0) {
-                        uint32_t addr = Place_Card + (ch & 1u) * 0xd44u + (uint32_t)off;
+                        uint32_t addr = ADDR(Place_Card) + (ch & 1u) * 0xd44u + (uint32_t)off;
                         uint32_t uVar10 = GAME_VAR(uint32_t, addr) & 0xfffu;
                         int32_t iVar4 = (int32_t)CALL(Card_IsMonster, uVar10);
 

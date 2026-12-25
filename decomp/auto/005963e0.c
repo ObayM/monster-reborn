@@ -26,7 +26,7 @@ GAME_FN(0x5963e0, CDECLCALL, uint32_t, Ask_MysticBox, (uint8_t *card, uint32_t l
         uint32_t places = ASKED == 1 ? 0xf00000 : 0xf0;
         CALL(Hint_WrongTarget);
         if (!CALL(Pick_ClickedOn, places)) return 0;
-        uint32_t i = GAME_VAR(uint32_t, Cursor_Place) + GAME_VAR(uint32_t, Cursor_Index), player = GAME_VAR(uint32_t, Cursor_Player);
+        uint32_t i = Cursor_Place + Cursor_Index, player = Cursor_Player;
         if (!CALL(Effect_IsTarget, card, player, i) || !CALL(Ask_ConfirmTarget, card, player, i)) return 0;
         break;
     }

@@ -18,7 +18,7 @@ GAME_FN(0x58e850, CDECLCALL, uint32_t, Run_Makiu, (uint8_t *self)) {
     uint32_t slotB = CALL(Monster_Attack, uVar5, byte1);
 
     uint32_t a = (0xffffffffu - uVar5) & 1u;
-    uint8_t *p = (uint8_t *)Place_Flags + a * 0xd44u;
+    uint8_t *p = (uint8_t *)ADDR(Place_Flags) + a * 0xd44u;
 
     uint32_t mask = 0;
     for (int32_t i = 0; i < 5; i++) {

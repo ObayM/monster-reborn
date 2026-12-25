@@ -15,7 +15,7 @@ GAME_FN(0x57c100, CDECLCALL, uint32_t, Target_JamDefender, (uint32_t arg1, uint3
     uint32_t off = hi * 0x90 + bit * 0xd44;
 
     uint32_t id = CALL(Card_FromKind, 0x57d);
-    uint32_t entry = *(uint32_t *)(Place_Card + off);
+    uint32_t entry = *(uint32_t *)(ADDR(Place_Card) + off);
     if ((entry & 0xfff) != (id & 0xffff)) {
         return 0;
     }
@@ -28,5 +28,5 @@ GAME_FN(0x57c100, CDECLCALL, uint32_t, Target_JamDefender, (uint32_t arg1, uint3
         return 0;
     }
 
-    return (*(uint8_t *)(Place_Flags + off) >> 1) & 1;
+    return (*(uint8_t *)(ADDR(Place_Flags) + off) >> 1) & 1;
 }

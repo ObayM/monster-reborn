@@ -93,7 +93,7 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
     CALL(sub_41f0c0, (uint32_t)(uintptr_t)(s + 0x24), *(uint32_t *)(s + 0x20));
 
     {
-        uint8_t d = GAME_VAR(uint8_t, Duel_Seats);
+        uint8_t d = Duel_Seats;
         uint32_t f = (uint32_t)*(uint16_t *)(s + 0x1c);
         uint32_t t = ((f >> 14) & 1u) + ((((~(uint32_t)d) & 1u) ^ ((~f) & 1u)) * 2u);
         uint32_t id = t * 0x5au;

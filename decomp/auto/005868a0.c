@@ -18,8 +18,8 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, Run_AcidTrapHole, (uint8_t *param_1)) {
     uVar3 = uVar2 & 1u;
     idx = uVar6 * 0x90u + uVar3 * 0xd44u;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
-    uVar9 = (uint32_t)FIELD(uint16_t, (uint8_t *)Place_Card, idx) & 0xfffu;
+    mode = Ask_RunStep;
+    uVar9 = (uint32_t)FIELD(uint16_t, (uint8_t *)ADDR(Place_Card), idx) & 0xfffu;
 
     if (mode == 0x7eu) {
         uint32_t v = CALL(Monster_Defense, uVar8, uVar6);
@@ -54,7 +54,7 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, Run_AcidTrapHole, (uint8_t *param_1)) {
         if (CALL(Effect_TargetIsThere, param_1, 0, 0) == 0)
             return 0;
 
-        condw = FIELD(uint16_t, (uint8_t *)Place_Card, idx + 6);
+        condw = FIELD(uint16_t, (uint8_t *)ADDR(Place_Card), idx + 6);
         if ((condw & 1u) == 0 || (condw & 2u) != 0)
             return 0;
 
@@ -66,8 +66,8 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, Run_AcidTrapHole, (uint8_t *param_1)) {
 
         CALL(Place_TurnOverBy, param_1, uVar8, uVar6, 0);
 
-        dw = FIELD(uint32_t, (uint8_t *)Place_Card, idx);
-        b6 = (uint32_t)FIELD(uint8_t, (uint8_t *)Place_Card, idx + 6);
+        dw = FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), idx);
+        b6 = (uint32_t)FIELD(uint8_t, (uint8_t *)ADDR(Place_Card), idx + 6);
         i4 = ((dw >> 12) & 1u) + (((dw >> 24) & 0x7fu) * 2u);
         flagBits = b6 & 3u;
         v = (((flagBits << 4) | (uVar6 & 0xfu)) << 1) | (uVar8 & 1u);

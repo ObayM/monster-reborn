@@ -20,13 +20,13 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (uint16_t *param_1)) {
         PW16(param_1, 4, (uint16_t)(PR16(param_1, 4) & 0x1fff));
         if ((VR32(0xa55c94) & 0x7f00u) != 0) {
             do {
-                uint8_t b1 = VR8(Trigger_Kinds + (uint32_t)i);
+                uint8_t b1 = VR8(ADDR(Trigger_Kinds) + (uint32_t)i);
                 uint16_t old = PR16(param_1, 2);
                 PW16(param_1, 2, (uint16_t)((old & 0xf03f) | ((uint16_t)(b1 & 0x3f) << 6)));
-                uint8_t b = VR8(Trigger_Kinds + (uint32_t)i);
+                uint8_t b = VR8(ADDR(Trigger_Kinds) + (uint32_t)i);
                 if (b == 0x15 || b == 0x1c) {
                     uint32_t v = CALL(Card_IdFromSerial,
-                                            (uint32_t)VR8(Trigger_Places + 4u * (uint32_t)i));
+                                            (uint32_t)VR8(ADDR(Trigger_Places) + 4u * (uint32_t)i));
                     if ((uint32_t)PR16(param_1, 0) == v) matched = 1;
                 } else if (b == 0x1d || b == 0x1e || b == 0x1f) {
                     matched = 1;
@@ -74,7 +74,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (uint16_t *param_1)) {
             if (idx < 0) return -1;
             uint32_t bit_mid = (uint32_t)(PR8(param_1, 2) & 1);
             uint32_t sel = 1u - bit_mid;
-            uint32_t addr = Place_Card + 0x90u * (uint32_t)idx + 0xd44u * sel;
+            uint32_t addr = ADDR(Place_Card) + 0x90u * (uint32_t)idx + 0xd44u * sel;
             uint16_t cell = VR16(addr);
             uint32_t id = CALL(Card_Kind, (uint32_t)(cell & 0xfff));
             if ((uint16_t)id == 0x547) return -1;

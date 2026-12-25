@@ -12,9 +12,9 @@ GAME_FN(0x5907d0, CDECLCALL, uint16_t, Run_SwitchPosition, (uint8_t *base)) {
     uint32_t slot = (v >> 8) & 0xff;
     uint32_t offset = slot * 0x90 + (v & 1) * 0xd44;
 
-    if ((*(uint32_t *)(Place_Card + offset) & 0xfff) == 0)
+    if ((*(uint32_t *)(ADDR(Place_Card) + offset) & 0xfff) == 0)
         return 0;
-    if ((*(uint8_t *)(Place_Flags + offset) & 2) == 0)
+    if ((*(uint8_t *)(ADDR(Place_Flags) + offset) & 2) == 0)
         return 0;
 
     CALL(Place_ChangeFlag, side, slot, 0x11, 1);

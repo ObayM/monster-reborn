@@ -8,7 +8,7 @@ GAME_FN(0x403e10, CDECLCALL, void, sub_403e10, (uint32_t param1, uint32_t param2
     if (CALL(Duel_IsNetGame) != 0) {
         return;
     }
-    if (param1 != ((~GAME_VAR(uint8_t, Duel_Seats)) & 1u)) {
+    if (param1 != ((~Duel_Seats) & 1u)) {
         return;
     }
 

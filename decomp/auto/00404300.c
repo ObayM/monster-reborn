@@ -10,7 +10,7 @@ GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, 
     loc[1] = 0;
     loc[2] = 0;
     loc[3] = 0;
-    CALL(String_AssignSub, loc, src, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, loc, src, 0, String_NoPosition);
 
     p = str;
     while (*p) p++;
@@ -32,7 +32,7 @@ GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, 
     FIELD(uint32_t, dst, 4) = 0;
     FIELD(uint32_t, dst, 8) = 0;
     FIELD(uint32_t, dst, 0xc) = 0;
-    CALL(String_AssignSub, dst, loc, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, dst, loc, 0, String_NoPosition);
 
     if (loc[1] != 0) {
         uint8_t *cnt = (uint8_t *)(loc[1] - 1);

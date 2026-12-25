@@ -8,13 +8,13 @@ GAME_FN(0x5b05a0, CDECLCALL, uint32_t, Cpu_DaresAttack, (uint32_t me, int32_t p2
     uint32_t id;
     int32_t v, r;
 
-    id = (uint16_t)CALL(Card_Kind, FIELD(uint16_t, Place_Card + mside + p2 * 0x90, 0) & 0xfff);
+    id = (uint16_t)CALL(Card_Kind, FIELD(uint16_t, ADDR(Place_Card) + mside + p2 * 0x90, 0) & 0xfff);
 
     if (id > 0x2f9) {
         if (id != 0x540) goto L75c;
         if (big) goto L829;
         {
-            uint16_t fl = FIELD(uint16_t, Place_Flags + oside + p3 * 0x90, 0);
+            uint16_t fl = FIELD(uint16_t, ADDR(Place_Flags) + oside + p3 * 0x90, 0);
             if (!(fl & 2)) return 0;
             if (!(fl & 1)) {
                 v = (int32_t)CALL(Monster_Attack, opp, p3);
@@ -35,9 +35,9 @@ GAME_FN(0x5b05a0, CDECLCALL, uint32_t, Cpu_DaresAttack, (uint32_t me, int32_t p2
             cond = 1;
         } else {
             v = (int32_t)CALL(Monster_Attack, me, p2);
-            cond = v < (int32_t)FIELD(uint16_t, Player_LifePoints + oside, 0);
+            cond = v < (int32_t)FIELD(uint16_t, ADDR(Player_LifePoints) + oside, 0);
         }
-        if (cond && p4 != 0 && FIELD(uint16_t, Player_LifePoints + mside, 0) > 4000) return 0;
+        if (cond && p4 != 0 && FIELD(uint16_t, ADDR(Player_LifePoints) + mside, 0) > 4000) return 0;
         goto L75c;
     } else {
         goto L75c;
@@ -49,7 +49,7 @@ L67f:
         int flag = 0;
         v = (int32_t)CALL(Monster_Attack, me, p2);
         for (i = 0; i < 5; i++) {
-            if ((FIELD(uint32_t, Place_Card + mside + i * 0x90, 0) & 0xfff) != 0) {
+            if ((FIELD(uint32_t, ADDR(Place_Card) + mside + i * 0x90, 0) & 0xfff) != 0) {
                 if ((int32_t)CALL(Monster_Attack, me, i) < v) flag = 1;
             }
         }
@@ -62,10 +62,10 @@ L75c:
 L768:
     {
         uint32_t base = oside + p3 * 0x90;
-        int16_t sid = (int16_t)CALL(Card_Kind, FIELD(uint16_t, Place_Card + base, 0) & 0xfff);
-        if (sid == 0x5f2 && (FIELD(uint8_t, Place_Flags + base, 0) & 2)) {
+        int16_t sid = (int16_t)CALL(Card_Kind, FIELD(uint16_t, ADDR(Place_Card) + base, 0) & 0xfff);
+        if (sid == 0x5f2 && (FIELD(uint8_t, ADDR(Place_Flags) + base, 0) & 2)) {
             int32_t i;
-            uint32_t ptr = Place_Flags + oside;
+            uint32_t ptr = ADDR(Place_Flags) + oside;
             for (i = 0; i < 5; i++) {
                 uint32_t w = FIELD(uint32_t, ptr - 6, 0) & 0xfff;
                 if (w != 0) {
@@ -83,7 +83,7 @@ L768:
 
 L829:
     v = (int32_t)CALL(Monster_Attack, me, p2);
-    if (v >= (int32_t)FIELD(uint16_t, Player_LifePoints + oside, 0)) return 1;
+    if (v >= (int32_t)FIELD(uint16_t, ADDR(Player_LifePoints) + oside, 0)) return 1;
     if (CALL(Monster_CanChangePosition, me, p2) == 0) return 1;
     v = (int32_t)CALL(Monster_Attack, me, p2);
     if (v < 0x12c) return 0;

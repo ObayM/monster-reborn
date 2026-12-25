@@ -35,7 +35,7 @@ GAME_FN(0x44a830, THISCALL, uint32_t, ParseCtx_Run,
     tmp[1] = 0;
     tmp[2] = 0;
     tmp[3] = 0;
-    CALL(String_AssignSub, tmp, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, tmp, STACK_ARGS(uint32_t, 1), 0, String_NoPosition);
 
     ret = CALL(Ref_AssignAndRelease, esi, tmp[0], tmp[1], tmp[2], tmp[3]);
     CALL(Buffer_Reset, esi);

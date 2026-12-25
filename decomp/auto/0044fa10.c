@@ -14,7 +14,7 @@ static uint32_t PickSprite_44fa10(uint32_t list, int32_t *slot)
 GAME_FN(0x44fa10, THISCALL, uint32_t, sub_44fa10, (uint32_t self, uint32_t target)) {
     uint32_t a = FIELD(uint32_t, self, 0x10);
     uint32_t flags = FIELD(uint16_t, self, 0x1c);
-    uint32_t side = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats) & 1u) ^ (~flags & 1u);
+    uint32_t side = (~(uint32_t)Duel_Seats & 1u) ^ (~flags & 1u);
     int32_t angle = (((flags >> 14) & 1u) + side * 2u) << 7;
     int32_t size = (a + 0x40u) << 8;
     int32_t slot;

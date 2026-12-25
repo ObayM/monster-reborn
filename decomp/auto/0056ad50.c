@@ -8,7 +8,7 @@ GAME_FN(0x56ad50, CDECLCALL, void, Prohibition_ForgetCard, (const uint32_t *para
         uint32_t pair = outer & 1;
         int32_t esiVal = 0x168;
         uint32_t middle = 5;
-        uint8_t *base1 = (uint8_t *)SpellPlace_State + pair * 0xd44;
+        uint8_t *base1 = (uint8_t *)ADDR(SpellPlace_State) + pair * 0xd44;
 
         while (esiVal <= 0x2d0) {
             uint32_t id = CALL(Card_Kind, (uint32_t)(*(uint16_t *)(base1 - 0x8c) & 0xfff));
@@ -18,7 +18,7 @@ GAME_FN(0x56ad50, CDECLCALL, void, Prohibition_ForgetCard, (const uint32_t *para
                 if ((((b >> 1) & ~(x >> 5) & ~(x >> 1)) & 1) != 0) {
                     int32_t j = (int32_t)(uint32_t)*(uint16_t *)(base1 - 0x82) - 1;
                     if (j >= 0) {
-                        uint8_t *pb = (uint8_t *)Place_LinkKind + (uint32_t)esiVal * 2 + pair * 0xd44 + (uint32_t)j * 2;
+                        uint8_t *pb = (uint8_t *)ADDR(Place_LinkKind) + (uint32_t)esiVal * 2 + pair * 0xd44 + (uint32_t)j * 2;
                         do {
                             if ((*pb & 0x0f) == 0x0b) {
                                 uint32_t iid = CALL(Card_FromKind, 0x48a);

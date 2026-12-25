@@ -10,7 +10,7 @@ GAME_FN(0x57bb20, CDECLCALL, uint32_t, Target_MonsterRecovery, (UnitSel_57bb20 *
     uint32_t side = param & 0xffu;
     uint32_t idx = (param >> 8) & 0xffu;
     uint32_t parity = param & 1u;
-    uint8_t *entry = (uint8_t *)Place_Card + idx * 0x90u + parity * 0xd44u;
+    uint8_t *entry = (uint8_t *)ADDR(Place_Card) + idx * 0x90u + parity * 0xd44u;
     uint16_t word = *(uint16_t *)entry;
     uint32_t low12 = word & 0xfffu;
     uint32_t flagBit;

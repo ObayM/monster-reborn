@@ -4,8 +4,8 @@
 GAME_FN(0x568ed0, CDECLCALL, void, Deck_PutNearTop, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t idx = param_1 & 1u;
     uint32_t base = 0xd44u * idx; /* 849 entries * 4 bytes */
-    uint16_t *hdr = (uint16_t *)(Player_HandCount + base);
-    uint16_t *arr = (uint16_t *)(Player_Deck + base);
+    uint16_t *hdr = (uint16_t *)(ADDR(Player_HandCount) + base);
+    uint16_t *arr = (uint16_t *)(ADDR(Player_Deck) + base);
     uint32_t i = 0;
 
     if ((*hdr & 0xff00u) == 0)
@@ -28,7 +28,7 @@ GAME_FN(0x568ed0, CDECLCALL, void, Deck_PutNearTop, (uint32_t param_1, uint32_t 
     uint32_t r = CALL(Rand_Range, lim);
 
     uint32_t c849 = 849u * idx;
-    uint32_t a = Player_Deck + (c849 + r) * 4u;
-    uint32_t b = Player_Deck + (c849 + i) * 4u;
+    uint32_t a = ADDR(Player_Deck) + (c849 + r) * 4u;
+    uint32_t b = ADDR(Player_Deck) + (c849 + i) * 4u;
     CALL(Card_Swap, a, b);
 }

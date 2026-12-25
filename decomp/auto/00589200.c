@@ -12,7 +12,7 @@ GAME_FN(0x589200, CDECLCALL, uint16_t, Run_ChangeOfHeart, (uint8_t *p)) {
     hi = (v >> 8) & 0xffu;
 
     if (lo == (uint32_t)(FIELD(uint8_t, p, 2) & 1u)) return 0;
-    if ((*(const uint32_t *)(Place_Card + hi * 0x90u + (lo & 1u) * 0xd44u) & 0xfffu) == 0) return 0;
+    if ((*(const uint32_t *)(ADDR(Place_Card) + hi * 0x90u + (lo & 1u) * 0xd44u) & 0xfffu) == 0) return 0;
     if (CALL(Effect_GetsPastBigShieldGardna, p, lo, hi) == 0) return 0;
 
     card = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;

@@ -12,7 +12,7 @@ GAME_FN(0x54d580, THISCALL, void, sub_54d580, (uint32_t self, uint32_t a0, uint3
     t[0] = (uint8_t)a0;
     t[1] = 0; t[2] = 0; t[3] = 0;
 
-    CALL(String_AssignSub, (uint32_t)t, (uint32_t)s, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, (uint32_t)t, (uint32_t)s, 0, String_NoPosition);
     r = CALL(Mutex_Create, self, t[0], t[1], t[2], t[3]);
     if (r == 0 || r == 1) {
         if (r == 1) {

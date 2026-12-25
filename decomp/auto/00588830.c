@@ -20,13 +20,13 @@ GAME_FN(0x588830, CDECLCALL, uint16_t, Run_BanishFromGrave, (Banner588830 *p)) {
     if (CALL(Player_CanBanishGrave, (uint32_t)(p->flags & 1)) == 0) return 0;
 
     uint16_t cursor;
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x7f:
-        cursor = GAME_VAR(uint16_t, Ask_RunStep);
+        cursor = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
         break;
     case 0x80:
-        cursor = GAME_VAR(uint16_t, Ask_RunStep) & 0xffu;
-        GAME_VAR(uint16_t, Ask_RunStep) = cursor;
+        cursor = GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0xffu;
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = cursor;
         break;
     default:
         return 0;
@@ -49,7 +49,7 @@ GAME_FN(0x588830, CDECLCALL, uint16_t, Run_BanishFromGrave, (Banner588830 *p)) {
         }
     }
 
-    uint16_t g = GAME_VAR(uint16_t, Ask_RunStep);
-    GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)(((g & 0xff00u) + 0x100u) ^ (g & 0xffu));
+    uint16_t g = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+    GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)(((g & 0xff00u) + 0x100u) ^ (g & 0xffu));
     return 0x7f;
 }

@@ -35,16 +35,16 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
     *B = al;
 
     CALL(RefString_Release, B, 0);
-    CALL(String_AssignSub, B, (uint32_t)self, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, B, (uint32_t)self, 0, String_NoPosition);
 
-    sel = (arg2 != 0) ? (uint8_t *)arg2 : (uint8_t *)String_Empty;
+    sel = (arg2 != 0) ? (uint8_t *)arg2 : (uint8_t *)ADDR(String_Empty);
     if (*sel != 0) {
         const uint8_t *lit = (const uint8_t *)0x5ec648;
         uint32_t len = 0;
         while (lit[len] != 0) len++;
 
         {
-            uint32_t cap = GAME_VAR(uint32_t, String_NoPosition);
+            uint32_t cap = String_NoPosition;
             uint32_t cur = *(uint32_t *)(fr + 0x24);
             if ((uint32_t)(cap - cur) <= len) {
                 CALL(Xlen_5c1ad6);
@@ -64,7 +64,7 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
         }
 
         {
-            uint32_t dat = GAME_VAR(uint32_t, String_NoPosition);
+            uint32_t dat = String_NoPosition;
             uint32_t cnt = dat;
             if (arg3 < dat) cnt = arg3;
             {
@@ -79,7 +79,7 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
                 if ((CALL(StrBuf_Reserve, B, newlen, 0) & 0xff) != 0) {
                     uint32_t cur2 = *(uint32_t *)(fr + 0x24);
                     uint8_t *data = *(uint8_t **)(fr + 0x20);
-                    const uint8_t *src = (arg2 != 0) ? (const uint8_t *)arg2 : (const uint8_t *)String_Empty;
+                    const uint8_t *src = (arg2 != 0) ? (const uint8_t *)arg2 : (const uint8_t *)ADDR(String_Empty);
                     copy_fwd_481ff0(data + cur2, src, cnt);
                     CALL(sub_402960, B, newlen);
                 }
@@ -89,7 +89,7 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
 
     {
         uint32_t data = *(uint32_t *)(fr + 0x20);
-        uint32_t key = (data != 0) ? data : String_Empty;
+        uint32_t key = (data != 0) ? data : ADDR(String_Empty);
         status = WIN32(RegCreateKeyExA,
                           0x80000002u, key, 0u, 0u, 0u, 0xf003fu,
                           (uint32_t)(fr + 0x10), arg5, (uint32_t)(fr + 0x0c));

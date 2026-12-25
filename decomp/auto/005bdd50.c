@@ -6,9 +6,9 @@ GAME_FN(0x5bdd50, CDECLCALL, int32_t, Deck_CountCard, (uint32_t index, uint32_t 
     int32_t result = 0;
     uint16_t v = (uint16_t)value;
 
-    count = *(uint16_t *)(Deck_MainCount + off);
+    count = *(uint16_t *)(ADDR(Deck_MainCount) + off);
     if (count != 0) {
-        uint16_t *p = (uint16_t *)(Deck_Main + off);
+        uint16_t *p = (uint16_t *)(ADDR(Deck_Main) + off);
         do {
             if (*p == v)
                 result++;
@@ -17,9 +17,9 @@ GAME_FN(0x5bdd50, CDECLCALL, int32_t, Deck_CountCard, (uint32_t index, uint32_t 
         } while (count != 0);
     }
 
-    count = *(uint16_t *)(Deck_FusionCount + off);
+    count = *(uint16_t *)(ADDR(Deck_FusionCount) + off);
     if (count != 0) {
-        uint16_t *p = (uint16_t *)(Deck_Fusion + off);
+        uint16_t *p = (uint16_t *)(ADDR(Deck_Fusion) + off);
         do {
             if (*p == v)
                 result++;

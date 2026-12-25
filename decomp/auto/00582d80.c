@@ -15,10 +15,10 @@ GAME_FN(0x582d80, CDECLCALL, uint32_t, CanUse_LadyPanther, (const Pair16 *param_
         if (param_2 != 0) {
             return 0;
         }
-        if ((((uint8_t)w1 ^ GAME_VAR(uint8_t, Duel_Phase)) & 1u) != 0) {
+        if ((((uint8_t)w1 ^ Duel_Phase) & 1u) != 0) {
             return 0;
         }
-        if ((GAME_VAR(uint8_t, Duel_Flags) & 1u) != 0) {
+        if ((GAME_VAR(uint8_t, ADDR(Duel_Flags)) & 1u) != 0) {
             return 0;
         }
 

@@ -18,8 +18,8 @@ GAME_FN(0x58f640, CDECLCALL, uint16_t, Run_DrillBug, (CardAction *action)) {
         return 0;
     }
 
-    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) {
-        if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
+    if (Ask_RunStep != 0x80) {
+        if (Dialog_Answer != 0) {
             uint32_t id = CALL(Card_Kind, (uint32_t)action->cardId);
             uint32_t selected = CALL(Selection_Build,
                                            (uint32_t)(action->flags & 1),
@@ -28,7 +28,7 @@ GAME_FN(0x58f640, CDECLCALL, uint16_t, Run_DrillBug, (CardAction *action)) {
                 uint32_t b = (uint32_t)(action->flags & 1);
                 CALL(Event_Post, (b << 15) | 0x60u, 1u, 0u, 0u);
 
-                uint32_t g = GAME_VAR(uint32_t, Selection_Cards);
+                uint32_t g = Selection_Cards;
                 uint32_t p3 = ((g >> 12) & 1u) + ((g >> 24) & 0x7fu) * 2u;
                 b = (uint32_t)(action->flags & 1);
                 CALL(Event_Post, (b << 15) | 0x6cu, 0xdu, p3, 0u);
@@ -55,11 +55,11 @@ GAME_FN(0x58f640, CDECLCALL, uint16_t, Run_DrillBug, (CardAction *action)) {
             return 0;
         }
 
-        uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
+        uint8_t g = Duel_Seats;
         uint32_t bit = (uint32_t)(action->flags & 1);
         uint32_t v = (((uint32_t)g >> 1) & 3u) >> bit;
         if ((v & 1u) != 0) {
-            GAME_VAR(uint16_t, Dialog_Answer) = 1;
+            Dialog_Answer = 1;
             return 0x7f;
         }
 

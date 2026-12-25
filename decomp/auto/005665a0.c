@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 GAME_FN(0x5665a0, CDECLCALL, uint32_t, StaticInit_5665a0, (void)) {
-    uint8_t v = GAME_VAR(uint8_t, StaticInit_Guard);
+    uint8_t v = StaticInit_Guard;
     if ((v & 1) == 0) {
-        GAME_VAR(uint8_t, StaticInit_Guard) = v | 1;
+        StaticInit_Guard = v | 1;
     }
     return CALL(sub_5c387c, 0x4481f0);
 }

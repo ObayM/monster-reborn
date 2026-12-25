@@ -8,7 +8,7 @@ GAME_FN(0x5759a0, CDECLCALL, uint32_t, Hand_Remove, (uint32_t p1, int32_t p2, ui
             CALL(Field_CountMagicThorn, p1, 1);
         }
         CALL(Field_RunForcedRequisition, p1);
-        r = CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1), 0x1e, p1 & 0xff);
+        r = CALL(Trigger_Post, (uint32_t)(Duel_Phase & 1), 0x1e, p1 & 0xff);
     }
     return r;
 }

@@ -5,10 +5,10 @@ GAME_FN(0x5A6630, CDECLCALL, uint32_t, Standby_GraverobbersRetribution, (uint32_
     uint16_t oldw;
     uint32_t *argslot;
 
-    g = GAME_VAR(uint32_t, Duel_ListState);
+    g = Duel_ListState;
     if ((g & 0x7f00u) == 0u) {
-        GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)((g & 0x85ffu) | 0x0500u);
-        g = GAME_VAR(uint32_t, Duel_ListState);
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((g & 0x85ffu) | 0x0500u);
+        g = Duel_ListState;
     }
     if ((g & 0x7f00u) >= 0x0a00u) {
         return 1u;
@@ -31,21 +31,21 @@ GAME_FN(0x5A6630, CDECLCALL, uint32_t, Standby_GraverobbersRetribution, (uint32_
                 scaled = ebp * 100u;
                 CALL(Player_TakeDamage, 1u - ebx, scaled);
 
-                gg = GAME_VAR(uint32_t, Duel_ListState);
+                gg = Duel_ListState;
                 cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);
-                oldw = GAME_VAR(uint16_t, Duel_ListState);
-                GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)(oldw ^ (uint16_t)cx);
+                oldw = GAME_VAR(uint16_t, ADDR(Duel_ListState));
+                GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(oldw ^ (uint16_t)cx);
                 return 0u;
             }
             ebp = *argslot;
         }
 
-        gg = GAME_VAR(uint32_t, Duel_ListState);
+        gg = Duel_ListState;
         cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);
-        oldw = GAME_VAR(uint16_t, Duel_ListState);
-        GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)(oldw ^ (uint16_t)cx);
+        oldw = GAME_VAR(uint16_t, ADDR(Duel_ListState));
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(oldw ^ (uint16_t)cx);
 
-        g = GAME_VAR(uint32_t, Duel_ListState);
+        g = Duel_ListState;
         if ((g & 0x7f00u) < 0x0a00u) {
             continue;
         }

@@ -28,7 +28,7 @@ GAME_FN(0x58d480, CDECLCALL, uint16_t, Run_SolemnJudgment, (void *p1, void *p2))
             uint32_t c = (w >> 9) & 0xfu;
             uint32_t idx = a * 3396u + c * 144u;
 
-            if ((FIELD(uint32_t, (uint8_t *)Place_Card, idx) & 0xfffu) != 0) {
+            if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), idx) & 0xfffu) != 0) {
                 uint32_t r;
                 CALL(Event_Post, ((w & 0xff01u) << 7) | 0xb1u, c, 1u, 0u);
                 w = FIELD(uint16_t, p1, 0x10);

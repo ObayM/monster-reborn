@@ -9,7 +9,7 @@ GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (uint8_t *param_1, uin
     uint16_t w0 = *(uint16_t *)param_1;
     uint16_t w1 = *(uint16_t *)(param_1 + 2);
 
-    uint32_t card_ref = (uint32_t)(*(uint16_t *)(Place_Card + base) & 0xfffu);
+    uint32_t card_ref = (uint32_t)(*(uint16_t *)(ADDR(Place_Card) + base) & 0xfffu);
     uint32_t extra;
     if ((w1 & 0x3eu) <= 0x14u) {
         uint32_t off = ((w1 >> 1) & 0x1fu) * 0x90u + (w1 & 1u) * 0xd44u;
@@ -22,8 +22,8 @@ GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (uint8_t *param_1, uin
     uint16_t s4 = (uint16_t)CALL(Monster_Attribute, low, mid);
 
     if (mid >= 5u) return 0;
-    if ((*(uint32_t *)(Place_Card + base) & 0xfffu) == 0) return 0;
-    if ((*(uint8_t *)(Place_Flags + base) & 2u) == 0) return 0;
+    if ((*(uint32_t *)(ADDR(Place_Card) + base) & 0xfffu) == 0) return 0;
+    if ((*(uint8_t *)(ADDR(Place_Flags) + base) & 2u) == 0) return 0;
 
     uint32_t id_arg = (uint32_t)w0 | ((uint32_t)ORIG_STACK(uint16_t, 0x16) << 16);
     uint32_t id = CALL(Card_Kind, id_arg) & 0xffffu;

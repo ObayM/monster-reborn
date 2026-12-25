@@ -2,7 +2,7 @@
 
 GAME_FN(0x57e160, CDECLCALL, uint32_t, Effect_CanUseAt, (uint16_t *p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
     uint32_t u = p3 & 1;
-    uint32_t ent = Place_Card + u * 0xd44 + p4 * 0x90;
+    uint32_t ent = ADDR(Place_Card) + u * 0xd44 + p4 * 0x90;
     uint16_t old1 = p1[1];
     uint16_t old2;
     uint32_t d;

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 GAME_FN(0x5af600, CDECLCALL, uint32_t, Cpu_ChooseFromSelection, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t count = GAME_VAR(uint32_t, Selection_Count) & 0xffff;
-    uint32_t *cards = (uint32_t *)Selection_Cards;
+    uint32_t count = GAME_VAR(uint32_t, ADDR(Selection_Count)) & 0xffff;
+    uint32_t *cards = (uint32_t *)ADDR(Selection_Cards);
     uint32_t r, id, i, j, cid, v1, v2, val, w;
     uint32_t cand, bestVal, validCount, best2, bestIdx, bit;
     int32_t maxOut1, maxOut2, best, k;
@@ -92,7 +92,7 @@ main_filter:
         if (k >= 0) {
             do {
                 if (CALL(Selection_IsTaken, (uint32_t)k) == 0) {
-                    if ((uint16_t)(cards[k] & 0xfff) == GAME_VAR(uint16_t, Cpu_GraverobberPick))
+                    if ((uint16_t)(cards[k] & 0xfff) == Cpu_GraverobberPick)
                         return (uint32_t)k;
                 }
                 k--;
@@ -118,7 +118,7 @@ main_filter:
     goto filter_select;
 
 table_scan:
-    for (j = 0x5efaf4; j < Cpu_GoodCards; j += 2) {
+    for (j = 0x5efaf4; j < ADDR(Cpu_GoodCards); j += 2) {
         for (i = 0; i < count; i++) {
             if (CALL(Selection_IsTaken, i) == 0) {
                 cid = cards[i] & 0xfff;

@@ -13,6 +13,6 @@ GAME_FN(0x59dbe0, CDECLCALL, int32_t, Effect_Find, (uint32_t idx)) {
         if (id < cur) hi = mid;
         if ((hi + lo) / 2 == mid) lo = hi;
         mid = (hi + lo) / 2;
-        cur = *(uint16_t *)(Effect_Kind + mid * 0x18);
+        cur = *(uint16_t *)(ADDR(Effect_Kind) + mid * 0x18);
     }
 }

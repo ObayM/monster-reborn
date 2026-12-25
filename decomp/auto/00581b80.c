@@ -3,7 +3,7 @@
 GAME_FN(0x581b80, CDECLCALL, uint32_t, CanUse_Ceasefire, (void)) {
     uint32_t s, i;
     for (s = 0; s < 2; s++) {
-        uint32_t base = Place_Flags + (s & 1) * 0xd44;
+        uint32_t base = ADDR(Place_Flags) + (s & 1) * 0xd44;
         for (i = 0; i < 5; i++) {
             uint32_t p = base + i * 0x90;
             if ((*(uint32_t *)(p - 6) & 0xfff) != 0 &&
@@ -14,7 +14,7 @@ GAME_FN(0x581b80, CDECLCALL, uint32_t, CanUse_Ceasefire, (void)) {
         }
     }
     for (s = 0; s < 2; s++) {
-        uint32_t base = Place_Card + (s & 1) * 0xd44;
+        uint32_t base = ADDR(Place_Card) + (s & 1) * 0xd44;
         for (i = 0; i < 5; i++) {
             uint32_t p = base + i * 0x90;
             if ((*(uint32_t *)p & 0xfff) != 0 &&

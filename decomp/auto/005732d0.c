@@ -6,7 +6,7 @@ GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_HandToGrave, (void))
     if (!ARG(2)) return player;
     if (step == 0) return (NEXT_STEP() ^ state) & 0x7f;
     if (step == 1) {
-        uint32_t *card = (uint32_t *)(Player_Hand + player * SIDE + i * 4);
+        uint32_t *card = (uint32_t *)(ADDR(Player_Hand) + player * SIDE + i * 4);
         CALL(Card_Copy, &MOVING, card);
         *card &= ~0xfffu;
         show_move(MOVING, SPOT(player, 0xb, i) | 0x8000, (MOVING >> 12 & 1) | 0x805c);

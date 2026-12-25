@@ -6,7 +6,7 @@ GAME_FN(0x408b20, CDECLCALL, uint32_t, sub_408b20, (uint32_t param)) {
 
     uint32_t obj = CALL(Record_GetSubBlock, param, 0xdu);
     uint32_t vtable = *(uint32_t *)obj;
-    uint32_t masked = (&GAME_VAR(uint32_t, Player_Deck))[(param & 1u) * 0x351u] & 0xfffu;
+    uint32_t masked = (&Player_Deck)[(param & 1u) * 0x351u] & 0xfffu;
     CALL_THIS(*(uint32_t *)(vtable + 0x10u), obj, masked);
 
     uint32_t obj2 = CALL(Record_GetSubBlock, param, 0xdu);

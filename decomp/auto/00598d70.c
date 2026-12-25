@@ -3,7 +3,7 @@
 /* Jinzo, Sorcerer of Dark Magic, Imperial Order, The Emperor's Holiday and Harpie Lady 2 */
 GAME_FN(0x598d70, CDECLCALL, uint32_t, Field_UpdateNegation, (void)) {
     uint32_t uVar5 = 0;
-    uint32_t esi = (GAME_VAR(uint32_t, Duel_Flags) >> 0x13) & 1;
+    uint32_t esi = (Duel_Flags >> 0x13) & 1;
     uint32_t local_8 = 0;
     uint32_t local_4 = 0;
     uint32_t b6 = 0;
@@ -27,7 +27,7 @@ GAME_FN(0x598d70, CDECLCALL, uint32_t, Field_UpdateNegation, (void)) {
     CALL(Duel_ChangeFlag, 5, uVar5);
 
     for (int32_t side = 0; side < 2; side++) {
-        uint32_t base = Place_Card + (uint32_t)(side & 1) * 0x351 * 4;
+        uint32_t base = ADDR(Place_Card) + (uint32_t)(side & 1) * 0x351 * 4;
         for (int32_t i = 0; i <= 10; i++, base += 0x90) {
             uint32_t v = GAME_VAR(uint32_t, base) & 0xfff;
             if (v != 0 && (GAME_VAR(uint8_t, base + 6) & 2) != 0) {

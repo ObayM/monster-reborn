@@ -9,7 +9,7 @@ GAME_FN(0x5be880, CDECLCALL, void, Trunk_AddUpTo, (uint32_t param1, uint32_t par
 
     CALL(sub_5be820, param1);
     esi = param1 & 0xffff;
-    entry = (uint16_t *)(Trunk_Cards + esi * 2);
+    entry = (uint16_t *)(ADDR(Trunk_Cards) + esi * 2);
     si = (uint16_t)param2;
     ax = *entry;
     while ((uint16_t)(ax & 0xff) < si) {

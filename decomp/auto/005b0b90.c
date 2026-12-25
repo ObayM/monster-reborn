@@ -6,8 +6,8 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
     int32_t i, j, k;
     uint32_t p;
 
-    GAME_VAR(uint16_t, Cpu_Attack) = (uint16_t)(GAME_VAR(uint16_t, Cpu_Attack) & 0xf3f9);
-    GAME_VAR(uint16_t, Cpu_AttackGain) = 0;
+    Cpu_Attack = (uint16_t)(Cpu_Attack & 0xf3f9);
+    GAME_VAR(uint16_t, ADDR(Cpu_AttackGain)) = 0;
 
     for (i = 0; i < 5; i++) {
         if (CALL(Monster_CanAttack, param_1, i, 1)) {
@@ -30,7 +30,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
                 for (j = o; j < n; j++) {
                     int32_t c = arr[j];
                     uint32_t r = CALL(Monster_Attack, p, c);
-                    uint32_t w = GAME_VAR(uint16_t, Place_Card + (uint32_t)c * 0x90 + base) & 0xfff;
+                    uint32_t w = GAME_VAR(uint16_t, ADDR(Place_Card) + (uint32_t)c * 0x90 + base) & 0xfff;
                     uint32_t v = CALL(Card_Kind, w) & 0xffff;
                     uint32_t cls = 2;
                     if (v <= 0x2f9) {
@@ -60,7 +60,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
         CALL(Monster_Attack, p, c);
         if (CALL(Cpu_PickAttackTarget, p, c, 1, &param_1)) {
             CALL(MemCopy, 0xa579a6, &param_1, 4);
-            GAME_VAR(uint8_t, Cpu_Attack) |= 4;
+            GAME_VAR(uint8_t, ADDR(Cpu_Attack)) |= 4;
             return 1;
         }
     }

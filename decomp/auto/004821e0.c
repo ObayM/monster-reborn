@@ -8,7 +8,7 @@ GAME_FN(0x4821e0, THISCALL, uint32_t, StringTable_Find, (uint32_t this_, uint32_
 
     while (it != end) {
         uint32_t e = FIELD(uint32_t, it, 4);
-        const uint8_t *s = key ? key : (const uint8_t *)String_Empty;
+        const uint8_t *s = key ? key : (const uint8_t *)ADDR(String_Empty);
         uint32_t len = FIELD(uint32_t, e, 0xc);
         const uint8_t *data = FIELD(const uint8_t *, e, 8);
         uint32_t n = keylen;

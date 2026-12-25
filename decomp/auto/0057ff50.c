@@ -22,6 +22,6 @@ GAME_FN(0x57ff50, CDECLCALL, uint32_t, CanUse_Relinquished, (uint8_t *param1, ui
         return 0;
     }
 
-    entry = *(uint16_t *)((uint8_t *)Place_Flags + selector * 0xd44u + index * 0x90u);
+    entry = *(uint16_t *)((uint8_t *)ADDR(Place_Flags) + selector * 0xd44u + index * 0x90u);
     return ((uint32_t)entry >> 9) & 1u;
 }

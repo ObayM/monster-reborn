@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count, int32_t flag)) {
-    uint32_t cnt = GAME_VAR(uint8_t, Player_HandCount + (p & 1) * 3396);
+    uint32_t cnt = GAME_VAR(uint8_t, ADDR(Player_HandCount) + (p & 1) * 3396);
     uint32_t pk = ((uint32_t)(uint8_t)(1 - (uint8_t)p) << 16) | (p & 0xff);
     uint32_t iv = CALL(Player_HasMark, p, 0x294);
     int bv = 0;
@@ -11,7 +11,7 @@ GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count,
         CALL(Event_ShowCard, 1 - p, t);
     }
     if (count > 0) {
-        uint32_t *cp = (uint32_t *)(Player_Deck + (p & 1) * 3396);
+        uint32_t *cp = (uint32_t *)(ADDR(Player_Deck) + (p & 1) * 3396);
         uint32_t hi = (p != 0) ? 0x8000 : 0;
         do {
             int skip_inc = 0;
@@ -56,7 +56,7 @@ GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count,
     }
     {
         uint32_t i = 5;
-        uint32_t *sp = (uint32_t *)(SpellPlace_Card + ((0xffffffffu - p) & 1) * 3396);
+        uint32_t *sp = (uint32_t *)(ADDR(SpellPlace_Card) + ((0xffffffffu - p) & 1) * 3396);
         do {
             if ((uint16_t)CALL(Card_Kind, *sp & 0xfff) == 0x475) {
                 uint32_t v = sp[0x23];
@@ -78,7 +78,7 @@ GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count,
     CALL(Trigger_Hold);
     CALL(Field_CountSolemnWishes, p);
     if (!bv) {
-        CALL(Trigger_Post, GAME_VAR(uint8_t, Duel_Phase) & 1, 0x1b, pk);
+        CALL(Trigger_Post, Duel_Phase & 1, 0x1b, pk);
     }
     CALL(Trigger_Release);
 }

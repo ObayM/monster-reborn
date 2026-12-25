@@ -34,7 +34,11 @@ enum place {
 };
 enum card_type { TYPE_TRAP = 0x15, TYPE_SPELL = 0x16 };     /* Card_Type(), below that it's a monster's race */
 
-typedef struct Link { uint8_t kind, value; } Link;
+/* what a card's effect does to another card */
+typedef struct Link {
+    uint8_t kind;                   /* low 4 bits: 1 an equip card, ... */
+    uint8_t value;
+} Link;
 
 /* a place on the table */
 typedef struct Place {
@@ -51,7 +55,7 @@ typedef struct Place {
     };
     uint16_t value;                 /* 0x08 */
     uint16_t link_count;            /* 0x0a  effects of other cards on this one */
-    uint16_t link_from[32];         /* 0x0c  the serial number of the card behind each */
+    uint16_t link_from[32];         /* 0x0c  where the card behind each lies: player, place from bit 8 */
     Link links[32];                 /* 0x4c */
     uint32_t state;                 /* 0x8c  flags, see Place_SetFlag */
 } Place;
@@ -69,12 +73,8 @@ typedef struct Player {
     uint16_t can_attack;            /* 0x0a  bit n: the monster in place n */
     uint16_t has_attacked;          /* 0x0c */
     uint16_t unknown_e;
-    Place places[11];               /* 0x10 */
-    uint8_t unknown640[10];
-    uint16_t mark_count;            /* 0x64a  effects that stay after their card is gone */
-    uint16_t mark_from[32];         /* 0x64c */
-    Link marks[32];                 /* 0x68c */
-    uint32_t state;                 /* 0x6cc  flags, see Player_SetFlag */
+    Place places[12];               /* 0x10  the last one is the player, only its links ("marks", effects that stay after
+                                     * their card is gone) and its state (Player_SetFlag) are used */
     Card hand[80];                  /* 0x6d0 */
     Card deck[80];                  /* 0x810 */
     Card fusion[15];                /* 0x950 */
@@ -82,12 +82,12 @@ typedef struct Player {
     Card banished[95];              /* 0xb08 */
     uint16_t banished_how[96];      /* 0xc84 */
 } Player;
-_Static_assert(sizeof(Player) == 0xd44 && offsetof(Player, mark_count) == 0x64a && offsetof(Player, state) == 0x6cc &&
-               offsetof(Player, grave) == 0x98c && offsetof(Player, banished_how) == 0xc84, "Player");
+_Static_assert(sizeof(Player) == 0xd44 && offsetof(Player, hand) == 0x6d0 && offsetof(Player, grave) == 0x98c && offsetof(Player, banished_how) == 0xc84, "Player");
 
 #define PLAYERS ((Player *)0xa55d64)
 /* a player by number, only the lowest bit counts */
 #define PLAYER_OF(player) (&PLAYERS[(player) & 1])
+#define PLACE_ITSELF 11     /* the place that stands for the player */
 #define PLACE_OF(player, place) (&PLAYERS[(player) & 1].places[place])
 
 /* a card's effect on the chain, or waiting to go there */
@@ -119,5 +119,5 @@ typedef struct Effect {
 } Effect;
 _Static_assert(sizeof(Effect) == 0x14 && offsetof(Effect, targets) == 6 && offsetof(Effect, value) == 0x10, "Effect");
 
-#define CHAIN ((Effect *)Chain_Links)
-#define WAITING ((Effect *)Waiting_Effects)
+#define CHAIN ((Effect *)ADDR(Chain_Links))
+#define WAITING ((Effect *)ADDR(Waiting_Effects))

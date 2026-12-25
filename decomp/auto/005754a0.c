@@ -13,7 +13,7 @@ GAME_FN(0x5754a0, CDECLCALL, void, Monster_TurnFaceDownBy, (uint32_t side, int32
     off = (side & 1) * 0xd44 + (uint32_t)idx * 0x90;
 
     if (rIsZero) {
-        uint16_t w = *(uint16_t *)(Place_Flags + off);
+        uint16_t w = *(uint16_t *)(ADDR(Place_Flags) + off);
         if (w & 2) {
             if (w & 1) {
                 CALL(Place_TurnOver, side, idx, 0, param_3);
@@ -24,7 +24,7 @@ GAME_FN(0x5754a0, CDECLCALL, void, Monster_TurnFaceDownBy, (uint32_t side, int32
         }
     }
 
-    if ((*(uint8_t *)(Place_Flags + off) & 1) == 0) {
+    if ((*(uint8_t *)(ADDR(Place_Flags) + off) & 1) == 0) {
         CALL(Monster_SwitchPositionBy, side, idx, 0, 0, param_3);
     }
 }

@@ -4,10 +4,10 @@
 GAME_FN(0x403700, CDECLCALL, void, sub_403700, (uint32_t param_1)) {
     uint32_t v;
     uint32_t obj;
-    if (param_1 != ((uint32_t)(uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) {
+    if (param_1 != ((uint32_t)(uint8_t)~Duel_Seats & 1)) {
         return;
     }
-    v = GAME_VAR(uint32_t, Duel_Turn) & 0xffff;
+    v = GAME_VAR(uint32_t, ADDR(Duel_Turn)) & 0xffff;
     if ((int32_t)v < GAME_VAR(int32_t, 0x5eb558) || GAME_VAR(int32_t, 0x5eb558) + 8 <= (int32_t)v) {
         GAME_VAR(uint32_t, 0x5eb558) = v;
         obj = CALL(Mem_Alloc, 0xbc);

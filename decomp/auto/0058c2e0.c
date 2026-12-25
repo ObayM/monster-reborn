@@ -9,14 +9,14 @@ GAME_FN(0x58c2e0, CDECLCALL, uint32_t, Run_Inspection, (uint8_t *p)) {
 
     w = FIELD(uint16_t, p, 2);
     bit = w & 1;
-    val = *(const uint32_t *)(uintptr_t)(Place_Card + 144u * ((w >> 1) & 0x1f) + 3396u * bit) & 0xfff;
+    val = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + 144u * ((w >> 1) & 0x1f) + 3396u * bit) & 0xfff;
     if ((uint16_t)val != FIELD(uint16_t, p, 0))
         return 0;
     if ((w & 0x3000) != 0x1000)
         return 0;
 
     inv = 1 - bit;
-    qb = *(const uint16_t *)(uintptr_t)(Player_HandCount + 3396u * inv);
+    qb = *(const uint16_t *)(uintptr_t)(ADDR(Player_HandCount) + 3396u * inv);
     if ((qb & 0xff) == 0)
         return 0;
     qb &= 0xff;

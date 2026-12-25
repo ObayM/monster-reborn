@@ -14,24 +14,24 @@ _Static_assert(offsetof(LocalSharedRef_40a230, vtbl) == 0x00 &&
                "LocalSharedRef_40a230");
 
 GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, Command_State);
-    uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t flags = Command_State;
+    uint32_t w2 = (uint32_t)Event_Arg1;
     uint32_t bit = w2 & 1u;
     uint32_t hi = w2 >> 8;
 
     if ((flags & 0x7fu) == 0u) {
         uint32_t newFlags = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = newFlags;
+        Command_State = newFlags;
 
         uint32_t idx = 0x90u * hi + 0xd44u * bit;
-        uint32_t tblDw = *(uint32_t *)(uintptr_t)(Place_Card + idx);
-        uint16_t tblW = *(uint16_t *)(uintptr_t)(Place_Flags + idx);
+        uint32_t tblDw = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx);
+        uint16_t tblW = *(uint16_t *)(uintptr_t)(ADDR(Place_Flags) + idx);
         uint32_t uVar2 = tblDw & 0xfffu;
 
         uint32_t tmp = ((uint32_t)(tblW & 0xfffeu) << 13) | (hi & 0x1fu);
         uint16_t local18 = (uint16_t)((tmp << 1) | bit);
 
-        uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
+        uint32_t d4 = Event_Arg2;
         uint16_t local14 = (uint16_t)(((d4 >> 7) & 0x3eu) | (d4 & 1u));
 
         uint32_t pool = CALL(Mem_Alloc, 0x20u);
@@ -82,14 +82,14 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
             it += 0x10u;
         }
 
-        uint16_t wa4 = GAME_VAR(uint16_t, Event_Arg2);
-        uint16_t wa2 = GAME_VAR(uint16_t, Event_Arg1);
-        uint16_t wa6 = GAME_VAR(uint16_t, Event_Arg3);
+        uint16_t wa4 = GAME_VAR(uint16_t, ADDR(Event_Arg2));
+        uint16_t wa2 = Event_Arg1;
+        uint16_t wa6 = Event_Arg3;
         uint32_t arg3 = (end & 0xffff0000u) | (uint32_t)wa6;
 
         (void)CALL(Place_AddLink, (uint32_t)wa4, (uint32_t)wa2, arg3);
 
-        uint32_t cur = GAME_VAR(uint32_t, Command_State);
-        GAME_VAR(uint32_t, Command_State) = cur & 0xffffbfffu;
+        uint32_t cur = Command_State;
+        Command_State = cur & 0xffffbfffu;
     }
 }

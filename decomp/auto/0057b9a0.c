@@ -5,7 +5,7 @@ GAME_FN(0x57b9a0, CDECLCALL, uint32_t, Target_InsectImitation, (uint8_t *param_1
     uint32_t mid = (param_2 >> 8) & 0xff;
     uint32_t sel = low & 1;
     uint32_t offset = mid * 0x90 + sel * 0xd44;
-    uint32_t code = FIELD(uint16_t, (void *)Place_Card, offset) & 0xfff;
+    uint32_t code = FIELD(uint16_t, (void *)ADDR(Place_Card), offset) & 0xfff;
 
     if (code == 0)
         return 0;
@@ -21,7 +21,7 @@ GAME_FN(0x57b9a0, CDECLCALL, uint32_t, Target_InsectImitation, (uint8_t *param_1
     }
 
     if ((uint32_t)(*(uint8_t *)(param_1 + 2) & 1) != low) {
-        if ((FIELD(uint8_t, (void *)Place_Flags, offset) & 2) == 0)
+        if ((FIELD(uint8_t, (void *)ADDR(Place_Flags), offset) & 2) == 0)
             return 0;
     }
 

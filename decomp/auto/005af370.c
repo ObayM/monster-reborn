@@ -18,8 +18,8 @@ GAME_FN(0x5af370, CDECLCALL, uint32_t, Cpu_PickDiscard, (uint32_t param_1)) {
     }
 
     base = (param_1 & 1) * 0xd44u;
-    cntp = (uint8_t *)Player_HandCount + base;
-    tbl = (uint16_t *)Player_Hand + (base >> 1);
+    cntp = (uint8_t *)ADDR(Player_HandCount) + base;
+    tbl = (uint16_t *)ADDR(Player_Hand) + (base >> 1);
     cnt = *cntp;
     if (cnt != 0) {
         i = 0;

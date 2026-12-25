@@ -7,7 +7,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, Run_TakeBackFromGrave, (uint8_t *param)) 
         uint16_t w0 = FIELD(uint16_t, param, 0);
         uint32_t esi = (((uint32_t)w1 >> 14) & 1u) ^ ((uint32_t)w1 & 1u);
         CALL(Player_AddMark, esi, (uint32_t)w0, 3);
-        uint32_t b = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
+        uint32_t b = ((uint32_t)Duel_Seats >> 1) & 3u;
         uint16_t ax = (uint16_t)b;
         ax = (uint16_t)((uint32_t)ax >> (esi & 31u));
         if (((uint8_t)~ax & 1u) != 0) {
@@ -16,7 +16,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, Run_TakeBackFromGrave, (uint8_t *param)) 
         return 0;
     }
 
-    uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint8_t mode = Ask_RunStep;
     if (mode == 0x7e) {
         uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
         uint32_t diff = id - 0x596u;
@@ -61,7 +61,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, Run_TakeBackFromGrave, (uint8_t *param)) 
         uint32_t built = CALL(Selection_Build, flag, cid, 0);
         if (built == 0) return 0;
         uint16_t w1b = FIELD(uint16_t, param, 2);
-        uint16_t dx = (uint16_t)(((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u);
+        uint16_t dx = (uint16_t)(((uint32_t)Duel_Seats >> 1) & 3u);
         dx = (uint16_t)((uint32_t)dx >> ((uint32_t)w1b & 1u));
         if ((dx & 1u) != 0) {
             uint32_t flag2 = (uint32_t)(w1b & 1u);

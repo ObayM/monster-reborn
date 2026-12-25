@@ -32,20 +32,20 @@ GAME_FN(0x57e880, CDECLCALL, uint32_t, Effect_IsRightTime, (uint16_t *p, uint16_
         if (id == 0x428 || id == 0x1a0 || id == 0x243) goto lab_9a5;
     }
 
-    v = GAME_VAR(uint16_t, Duel_Phase);
+    v = GAME_VAR(uint16_t, ADDR(Duel_Phase));
     if ((v & 1) != esi) goto lab_988;
     v &= 0xe;
     if (v == 4 || v == 8) goto lab_9a5;
 
 lab_988:
-    if (esi != (GAME_VAR(uint32_t, Duel_Seats) & 1)) return 0;
+    if (esi != (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) return 0;
     CALL(Hint_Set, 0x16);
     return 0;
 
 lab_9a5:
-    if ((GAME_VAR(uint8_t, Duel_Flags) & 1) != 0) {
+    if ((GAME_VAR(uint8_t, ADDR(Duel_Flags)) & 1) != 0) {
         if (CALL(Card_CheckIdSet, (uint32_t)p[0], (w1 >> 6) & 0x3f) == 0) {
-            if (esi == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+            if (esi == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                 CALL(Hint_Set, 0x15);
             }
             return 0;

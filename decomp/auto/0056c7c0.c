@@ -2,14 +2,14 @@
 
 GAME_FN(0x56c7c0, CDECLCALL, uint32_t, Grave_TakeAt, (uint32_t param_1, int32_t param_2, uint32_t *out)) {
     uint32_t selector = param_1 & 1u;
-    uint8_t *count_ptr = (uint8_t *)(Player_GraveCount + selector * 0xd44u);
+    uint8_t *count_ptr = (uint8_t *)(ADDR(Player_GraveCount) + selector * 0xd44u);
     uint32_t initial_count = (uint32_t)*count_ptr;
 
     if (param_2 >= (int32_t)initial_count) {
         return 0;
     }
 
-    uint32_t entry_addr = Player_Grave + selector * 0xd44u + 4u * (uint32_t)param_2;
+    uint32_t entry_addr = ADDR(Player_Grave) + selector * 0xd44u + 4u * (uint32_t)param_2;
     CALL(Card_Copy, out, (uint32_t *)entry_addr);
 
     uint16_t oldw = *(uint16_t *)count_ptr;

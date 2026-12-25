@@ -19,7 +19,7 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
     uint32_t obj2[4];
     uint32_t obj3[4];
 
-    if (param1 != (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1)) {
+    if (param1 != (((uint8_t)~Duel_Seats) & 1)) {
         uint32_t idx = (uint32_t)(param3 - 1);
         if (idx <= 4) {
             switch (idx) {
@@ -148,7 +148,7 @@ L383:
 
             a = CALL(sub_402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
             b = CALL(String_ConcatCStr_404300, (uint32_t)obj2, a, 0x5eb55c);
-            CALL(String_AppendSub, (uint32_t)obj1, b, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AppendSub, (uint32_t)obj1, b, 0, String_NoPosition);
 
             if (obj2[1] != 0) Str_Release_403310((uint8_t *)obj2[1]);
             obj2[1] = 0;
@@ -161,7 +161,7 @@ L383:
                 uint32_t res;
                 if (p != 0) {
                     uint32_t name = obj1[1];
-                    if (name == 0) name = String_Empty;
+                    if (name == 0) name = ADDR(String_Empty);
                     res = CALL(Obj_Construct_416a00, p, name, (uint32_t)param3, local_34, 1);
                 } else {
                     res = 0;

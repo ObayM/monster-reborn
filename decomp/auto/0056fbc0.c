@@ -7,7 +7,7 @@ GAME_FN(0x56fbc0, CDECLCALL, uint32_t, Place_KindOfOwnLink, (uint32_t param_1, u
     uint32_t e = param_1 & 1u;
     uint32_t off = param_2 * 0x90u + e * 0xd44u;
 
-    if ((GAME_VAR(uint32_t, Place_Card + off) & 0x0fffu) == 0u)
+    if ((GAME_VAR(uint32_t, ADDR(Place_Card) + off) & 0x0fffu) == 0u)
         return 0u;
 
     for (outer = 0u; outer < 2u; ++outer) {
@@ -16,7 +16,7 @@ GAME_FN(0x56fbc0, CDECLCALL, uint32_t, Place_KindOfOwnLink, (uint32_t param_1, u
             if ((int32_t)r >= 0) {
                 uint32_t sum = r + inner * 0x48u;
                 uint32_t ecx = sum + (outer & 1u) * 0x6a2u;
-                uint8_t v = (uint8_t)(GAME_VAR(uint8_t, Place_LinkKind + ecx * 2u) & 0x0fu);
+                uint8_t v = (uint8_t)(GAME_VAR(uint8_t, ADDR(Place_LinkKind) + ecx * 2u) & 0x0fu);
                 return (sum & 0xffff0000u) | (uint32_t)v;
             }
             last = r;

@@ -11,9 +11,9 @@ GAME_FN(0x57c2b0, CDECLCALL, uint32_t, Target_VanitysFiend, (uint32_t param_1, u
 
     index = high * 0x90 + low * 0xd44;
 
-    if ((GAME_VAR(uint16_t, Place_Card + index) & 0xfff) == 0) {
+    if ((GAME_VAR(uint16_t, ADDR(Place_Card) + index) & 0xfff) == 0) {
         return 0;
     }
 
-    return (GAME_VAR(uint32_t, Place_State + index) >> 3) & 1;
+    return (GAME_VAR(uint32_t, ADDR(Place_State) + index) >> 3) & 1;
 }

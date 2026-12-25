@@ -17,7 +17,7 @@ GAME_FN(0x48df60, THISCALL, uint32_t, sub_48df60, (Dat_48df60 *self, int32_t ind
         int32_t value = (int32_t)FIELD(uint32_t, (void *)table, idx * 8u + 0xcu);
         uint32_t q = (uint32_t)(value / 1000 + 0x40);
         uint32_t r = (uint32_t)(value % 1000 + 0x20);
-        uint32_t ecx = GAME_VAR(uint32_t, Pointer_Object);
+        uint32_t ecx = Pointer_Object;
         return CALL(sub_47fc80, ecx, r, q, r);
     }
     return (uint32_t)index;

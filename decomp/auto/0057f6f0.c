@@ -14,12 +14,12 @@ GAME_FN(0x57f6f0, CDECLCALL, uint32_t, CanUse_LegendaryKnight, (uint8_t *param))
     side = w & 1;
     idx = (w >> 1) & 0x1f;
 
-    tbl = (uint8_t *)&GAME_VAR(uint8_t, Place_FlagsHigh);
+    tbl = (uint8_t *)&Place_FlagsHigh;
     if ((tbl[idx * 0x90 + side * 0xd44] & 2) == 0) {
         return 0;
     }
 
-    dat = GAME_VAR(uint32_t, Battle_State);
+    dat = Battle_State;
 
     if ((dat & 1) != 1 - side) {
         return 0;

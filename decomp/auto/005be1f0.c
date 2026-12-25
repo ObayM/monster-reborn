@@ -2,12 +2,12 @@
 
 static uint32_t Tbl_Get_5be1f0(uint32_t id) {
     uint32_t r = CALL(Card_FromKind, id);
-    return *(uint16_t *)(Trunk_Cards + (r & 0xffff) * 2);
+    return *(uint16_t *)(ADDR(Trunk_Cards) + (r & 0xffff) * 2);
 }
 
 /* counts the other pictures of the card too */
 GAME_FN(0x5be1f0, CDECLCALL, uint32_t, Deck_HasRoomForCopy, (uint32_t param)) {
-    uint32_t t = *(uint16_t *)(Trunk_Cards + (param & 0xffff) * 2);
+    uint32_t t = *(uint16_t *)(ADDR(Trunk_Cards) + (param & 0xffff) * 2);
     int32_t s = (int32_t)(((t >> 12) & 3) + ((t >> 10) & 3) + ((t >> 8) & 3));
     int32_t lim = (int32_t)CALL(Card_GetLimit, param);
     uint32_t id = CALL(Card_Kind, param) & 0xffff;

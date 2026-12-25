@@ -4,8 +4,8 @@
 GAME_FN(0x56cb40, CDECLCALL, int32_t, Grave_FindCard, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t mode = param_1 & 1u;
     uint32_t offset = mode * 0xd44u;
-    volatile uint8_t *countp = (volatile uint8_t *)(Player_GraveCount + offset);
-    volatile uint32_t *entryp = (volatile uint32_t *)(Player_Grave + offset);
+    volatile uint8_t *countp = (volatile uint8_t *)(ADDR(Player_GraveCount) + offset);
+    volatile uint32_t *entryp = (volatile uint32_t *)(ADDR(Player_Grave) + offset);
     uint32_t i = 0;
 
     if (*countp == 0)

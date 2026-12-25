@@ -4,7 +4,7 @@ GAME_FN(0x59ca20, CDECLCALL, void, Field_RunCastleOfDarkIllusions, (uint32_t par
     int32_t n = (int32_t)CALL(Field_CountFaceUpBoth, 0x52);
     if (n <= 0) return;
     for (uint32_t p = 0; (int32_t)p < 2; p++) {
-        uint32_t base = Place_Card + (p & 1) * 0x351 * 4;
+        uint32_t base = ADDR(Place_Card) + (p & 1) * 0x351 * 4;
         uint32_t ev = (p != 0) ? 0x8000 : 0;
         for (int32_t i = 0; i < 5; i++) {
             uint32_t slot = base + (uint32_t)i * 0x90;

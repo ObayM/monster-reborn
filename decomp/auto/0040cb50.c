@@ -2,8 +2,8 @@
 
 /* computes a set of flag bits for the card/slot entry at index idx */
 GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
-    uint32_t *entry = (uint32_t *)(Selection_Cards + idx * 4);
-    uint32_t type = *(uint8_t *)(Selection_Marks + idx * 2) & 0x1f;
+    uint32_t *entry = (uint32_t *)(ADDR(Selection_Cards) + idx * 4);
+    uint32_t type = *(uint8_t *)(ADDR(Selection_Marks) + idx * 2) & 0x1f;
     uint32_t flags = type;
     uint32_t r;
 
@@ -24,7 +24,7 @@ GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
         uint32_t loc = CALL(Card_FindLocation, key);
         if (((loc >> 8) & 0xff) == 0xf) {
             uint32_t index = (loc >> 0x10) + 1698u * (loc & 1);
-            uint8_t b = *(uint8_t *)(Player_BanishedHow + index * 2);
+            uint8_t b = *(uint8_t *)(ADDR(Player_BanishedHow) + index * 2);
             if (b == 0x40) {
                 flags |= 0x200;
             } else if (b == 0x80) {
@@ -32,7 +32,7 @@ GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
             }
         }
     }
-    if (((~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1) == ((*entry >> 0xc) & 1))
+    if (((~(uint32_t)Duel_Seats) & 1) == ((*entry >> 0xc) & 1))
         return flags | 0x800;
     return flags & ~0x800u;
 }

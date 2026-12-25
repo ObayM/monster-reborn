@@ -39,16 +39,16 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
     vt = self->vtbl_e8;
     CALL_THIS(((uint32_t *)vt)[1], obj, self->field_1c, self->field_20);
 
-    if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 3) != 0 ||
-        (uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 4) != 0) {
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 3) != 0 ||
+        (uint8_t)CALL(Keys_IsPressed, Keys_Object, 4) != 0) {
         vt = self->vtbl_e8;
         CALL_THIS(((uint32_t *)vt)[4], obj, p0, p1);
-        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), self->field_20,
+        CALL(sub_47fc80, Pointer_Object, self->field_20,
                   self->field_1c + *p0, *p1 + self->field_20);
         CALL(Sound_PlayMenu, 0);
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 6) != 0) {
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) != 0) {
         CALL(sub_43e5e0, obj);
     }
 

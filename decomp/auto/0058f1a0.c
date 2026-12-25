@@ -10,7 +10,7 @@ GAME_FN(0x58f1a0, CDECLCALL, uint16_t, Run_InsectImitation, (uint32_t param))
     eax = (eax & 0xffff0000u) | (uint32_t)h;
     if (eax & 4u)
         return eax & 0xffff0000u;
-    v = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep) - 0x7cu;
+    v = (uint32_t)Ask_RunStep - 0x7cu;
     if (v > 4u)
         return eax & 0xffff0000u;
     switch (v) {

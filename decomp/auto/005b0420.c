@@ -5,8 +5,8 @@ GAME_FN(0x5b0420, CDECLCALL, int32_t, Cpu_FindGoodCard, (uint32_t slot))
 {
     uint32_t sel = slot & 1u;
     uint32_t base = sel * 0xd44u;
-    const uint8_t *cntp = (const uint8_t *)(Player_HandCount + base);
-    const uint16_t *ep = (const uint16_t *)(Player_Hand + base);
+    const uint8_t *cntp = (const uint8_t *)(ADDR(Player_HandCount) + base);
+    const uint16_t *ep = (const uint16_t *)(ADDR(Player_Hand) + base);
     const uint16_t *tp;
     int32_t i;
     uint16_t w;
@@ -23,7 +23,7 @@ GAME_FN(0x5b0420, CDECLCALL, int32_t, Cpu_FindGoodCard, (uint32_t slot))
         } while (i < (int32_t)(uint32_t)*cntp);
     }
 
-    tp = (const uint16_t *)Cpu_GoodCards;
+    tp = (const uint16_t *)ADDR(Cpu_GoodCards);
     do {
         i = 0;
         if (*cntp != 0) {

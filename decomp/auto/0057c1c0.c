@@ -7,7 +7,7 @@ GAME_FN(0x57c1c0, CDECLCALL, uint32_t, Target_SkullLair, (uint8_t *param_1, uint
     }
     uint32_t bit0 = param_2 & 1;
     uint32_t idx = uVar2 * 0x90 + bit0 * 0xd44;
-    uint8_t *tbl = (uint8_t *)Place_Card;
+    uint8_t *tbl = (uint8_t *)ADDR(Place_Card);
     if ((*(uint32_t *)(tbl + idx) & 0xfff) == 0) {
         return 0;
     }

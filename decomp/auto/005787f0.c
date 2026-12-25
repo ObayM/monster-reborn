@@ -16,7 +16,7 @@ GAME_FN(0x5787f0, CDECLCALL, void, Player_GainLife, (uint32_t param_1, uint32_t 
                1u);
 
     CALL(Trigger_Post,
-               (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u),
+               (uint32_t)(Duel_Phase & 1u),
                0x11u,
                ((param_1 & 0xffffu) << 16) | (param_2 & 0xffffu));
 

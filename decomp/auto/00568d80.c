@@ -2,8 +2,8 @@
 
 GAME_FN(0x568d80, CDECLCALL, void, Deck_Shuffle, (uint32_t param_1, int32_t param_2)) {
     uint32_t idx = param_1 & 1;
-    uint32_t pbase = Player_HandCount + idx * 0xd44;
-    uint32_t tbase = Player_Deck + idx * 0x351 * 4;
+    uint32_t pbase = ADDR(Player_HandCount) + idx * 0xd44;
+    uint32_t tbase = ADDR(Player_Deck) + idx * 0x351 * 4;
 
     if (GAME_VAR(uint8_t, pbase + 1) == 0)
         return;
@@ -16,7 +16,7 @@ GAME_FN(0x568d80, CDECLCALL, void, Deck_Shuffle, (uint32_t param_1, int32_t para
             CALL(Card_Swap, tbase + a * 4, tbase + b * 4);
             cnt--;
         }
-        if (((((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (param_1 & 31)) & 1) != 0) {
+        if (((((Duel_Seats >> 1) & 3) >> (param_1 & 31)) & 1) != 0) {
             CALL(Deck_PutNearTop, 1, 0x10, 0x14);
             CALL(Deck_PutNearTop, 1, 0x11, 0x14);
             CALL(Deck_PutNearTop, 1, 0x12, 0x14);

@@ -54,7 +54,7 @@ GAME_FN(0x578540, CDECLCALL, void, Battle_DealDamage, (uint32_t p1, uint32_t p2,
         if (((s >> 16) & 0xf) != p1) {
             uint32_t i;
             uint32_t sel = (0xffffffffu - p1) & 1;
-            uint32_t base = SpellPlace_Card + sel * 849u * 4u;
+            uint32_t base = ADDR(SpellPlace_Card) + sel * 849u * 4u;
             for (i = 5; (int32_t)i <= 10; i++, base += 0x90) {
                 uint32_t e = GAME_VAR(uint32_t, base) & 0xfff;
                 uint32_t r = CALL(Card_Kind, e);
@@ -86,5 +86,5 @@ GAME_FN(0x578540, CDECLCALL, void, Battle_DealDamage, (uint32_t p1, uint32_t p2,
         }
     }
 
-    CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1), 0xe, s);
+    CALL(Trigger_Post, (uint32_t)(Duel_Phase & 1), 0xe, s);
 }

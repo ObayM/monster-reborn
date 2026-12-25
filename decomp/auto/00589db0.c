@@ -7,9 +7,9 @@ GAME_FN(0x589db0, CDECLCALL, uint16_t, Run_ForcefulSentry, (uint8_t *p)) {
         return 0;
     }
 
-    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t mode = Ask_RunStep;
     if (mode == 0x7f) {
-        uint32_t idx = (uint32_t)GAME_VAR(uint16_t, Question_Result);
+        uint32_t idx = (uint32_t)Question_Result;
         uint32_t result = CALL(Card_At, player, 0xb, idx);
         uint32_t value = *(uint32_t *)result;
 

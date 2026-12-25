@@ -15,16 +15,16 @@ _Static_assert(offsetof(SharedRefLocal, vtbl) == 0 &&
 
 /* checks a flag, may insert an object reference, then scans the object list for a true predicate */
 GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, Command_State);
-    uint32_t esi_val = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
+    uint32_t flags = Command_State;
+    uint32_t esi_val = (uint32_t)Event_Arg1;
 
     if ((flags & 0x7fu) == 0) {
-        uint32_t b = (uint32_t)GAME_VAR(uint8_t, Event_Arg2);
+        uint32_t b = (uint32_t)GAME_VAR(uint8_t, ADDR(Event_Arg2));
         uint32_t ecx = ((flags + 1u) ^ flags) & 0x7fu;
         uint32_t newflags = flags ^ ecx;
-        GAME_VAR(uint32_t, Command_State) = newflags;
+        Command_State = newflags;
 
-        uint16_t a0 = GAME_VAR(uint16_t, Event_Current);
+        uint16_t a0 = GAME_VAR(uint16_t, ADDR(Event_Current));
         uint32_t edx = 0xc000u | (b & 0x1fu);
         edx <<= 1;
         uint16_t w = (uint16_t)(edx | ((uint32_t)a0 >> 15));
@@ -83,8 +83,8 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
         } while (it != end);
     }
 
-    uint32_t f2 = GAME_VAR(uint32_t, Command_State);
+    uint32_t f2 = Command_State;
     f2 &= 0xffffbfffu;
-    GAME_VAR(uint32_t, Command_State) = f2;
+    Command_State = f2;
     return f2;
 }

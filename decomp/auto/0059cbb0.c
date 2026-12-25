@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 GAME_FN(0x59cbb0, CDECLCALL, uint32_t, Field_RunDragonCaptureJar, (void)) {
-    uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1;
+    uint32_t bit = Duel_Phase & 1;
     uint32_t flag = 0;
     int32_t r = (int32_t)CALL(Field_CountActiveBoth, 0x148);
     uint32_t p, i;
     if (r <= 0) return 0;
     for (p = 0; (int32_t)p < 2; p++) {
-        uint32_t addr = Place_Flags + (p & 1) * 0xd44;
+        uint32_t addr = ADDR(Place_Flags) + (p & 1) * 0xd44;
         for (i = 0; (int32_t)i < 5; i++, addr += 0x90) {
             uint16_t w;
             if ((GAME_VAR(uint32_t, addr - 6) & 0xfff) == 0) continue;
@@ -24,7 +24,7 @@ GAME_FN(0x59cbb0, CDECLCALL, uint32_t, Field_RunDragonCaptureJar, (void)) {
         CALL(Event_Post, a, 0x148, 1, 0);
     }
     for (p = 0; (int32_t)p < 2; p++) {
-        uint32_t addr = Place_Flags + (p & 1) * 0xd44;
+        uint32_t addr = ADDR(Place_Flags) + (p & 1) * 0xd44;
         for (i = 0; (int32_t)i < 5; i++, addr += 0x90) {
             uint16_t w;
             if ((GAME_VAR(uint32_t, addr - 6) & 0xfff) == 0) continue;

@@ -7,7 +7,7 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, Run_Scapegoat, (uint8_t *self)) {
     uint32_t t;
 
     if ((self[4] & 4) == 0) {
-        mode = *(volatile uint8_t *)&GAME_VAR(uint8_t, Ask_RunStep);
+        mode = *(volatile uint8_t *)&Ask_RunStep;
         if (mode >= 0x7cu && mode <= 0x80u) {
             if (mode == 0x7cu) {
                 CALL(Trigger_Release);
@@ -28,7 +28,7 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, Run_Scapegoat, (uint8_t *self)) {
                 }
 
                 side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                if ((*(volatile uint32_t *)&GAME_VAR(uint32_t, Player_State + side * 0xd44u)
+                if ((*(volatile uint32_t *)&GAME_VAR(uint32_t, ADDR(Player_State) + side * 0xd44u)
                      & 0x10000u) != 0) {
                     return 0;
                 }
@@ -45,7 +45,7 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, Run_Scapegoat, (uint8_t *self)) {
                     (side << 12) | (r & 0xfffu);
                 CALL(Summon_Special, side, (uint8_t *)guest_frame() + 0x8,
                            1u, 1u, 1u, 0u, 0u);
-                return (uint32_t)(*(volatile uint8_t *)&GAME_VAR(uint8_t, Ask_RunStep)) - 1u;
+                return (uint32_t)(*(volatile uint8_t *)&Ask_RunStep) - 1u;
             }
         }
     }

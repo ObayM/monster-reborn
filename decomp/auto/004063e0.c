@@ -4,10 +4,10 @@
 GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
     uint8_t *fr = (uint8_t *)guest_frame();
 
-    uint32_t bA2 = GAME_VAR(uint8_t, Event_Arg1);
+    uint32_t bA2 = GAME_VAR(uint8_t, ADDR(Event_Arg1));
     uint32_t bA3 = GAME_VAR(uint8_t, 0xa550a3);
-    uint32_t wA4 = GAME_VAR(uint16_t, Event_Arg2);
-    uint32_t bA6 = GAME_VAR(uint8_t, Event_Arg3);
+    uint32_t wA4 = GAME_VAR(uint16_t, ADDR(Event_Arg2));
+    uint32_t bA6 = GAME_VAR(uint8_t, ADDR(Event_Arg3));
     uint32_t bA7 = GAME_VAR(uint8_t, 0xa550a7);
 
     FIELD(uint32_t, fr, 0x1c) = bA2;
@@ -15,7 +15,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
     FIELD(uint32_t, fr, 0x14) = bA7;
     FIELD(uint32_t, fr, 0x24) = bA3;
 
-    uint32_t state = GAME_VAR(uint32_t, Command_State);
+    uint32_t state = Command_State;
     uint32_t sw = state & 0x7fu;
 
     switch (sw) {
@@ -79,10 +79,10 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint32_t fn3 = FIELD(uint32_t, (void *)vtbl3, 0x24);
         CALL_THIS(fn3, (void *)(base3 + 0x3c), locres);
 
-        uint32_t st = GAME_VAR(uint32_t, Command_State);
+        uint32_t st = Command_State;
         st &= 0xffffc07fu;
         st ^= ((st + 1u) ^ st) & 0x7fu;
-        GAME_VAR(uint32_t, Command_State) = st;
+        Command_State = st;
         return st;
     }
 
@@ -90,7 +90,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint32_t t = (state & 0xffffff80u) + 0x80u;
         t = (t ^ state) & 0x3f80u;
         uint32_t st0 = state ^ t;
-        GAME_VAR(uint32_t, Command_State) = st0;
+        Command_State = st0;
 
         uint32_t ret_eax = st0 & 0x3f80u;
         if (ret_eax < 0x400u) {
@@ -99,7 +99,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
 
         uint32_t st1 = st0 & 0xffffc07fu;
         st1 ^= ((st1 + 1u) ^ st1) & 0x7fu;
-        GAME_VAR(uint32_t, Command_State) = st1;
+        Command_State = st1;
         return ret_eax;
     }
 
@@ -156,16 +156,16 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         CALL(Card_PutAt, l20 & 1u, (l20 >> 1) & 0x1fu,
                    packedAB, 0xa558b0u);
 
-        uint32_t rec = GAME_VAR(uint32_t, Moving_Card) & 0xfffu;
+        uint32_t rec = Moving_Card & 0xfffu;
         CALL(sub_40ce10, rec, (uint32_t)(fr + 0x10),
                    (uint32_t)(fr + 0x20));
 
         uint32_t fA3d = FIELD(uint32_t, fr, 0x24);
         CALL(Place_SetFlag, fA2, fA3d, 1u, 1u);
 
-        uint32_t st = GAME_VAR(uint32_t, Command_State);
+        uint32_t st = Command_State;
         st ^= ((st + 1u) ^ st) & 0x7fu;
-        GAME_VAR(uint32_t, Command_State) = st;
+        Command_State = st;
         return st;
     }
 
@@ -186,9 +186,9 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
             idx += 0x10u;
         }
 
-        uint32_t st = GAME_VAR(uint32_t, Command_State);
+        uint32_t st = Command_State;
         st &= 0xffffbfffu;
-        GAME_VAR(uint32_t, Command_State) = st;
+        Command_State = st;
         return endv;
     }
 

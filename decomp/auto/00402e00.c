@@ -47,7 +47,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
 
     r1 = CALL(sub_402fb0, (uint32_t)tmp10, (uint32_t)param_1, (uint32_t)(param_1 >> 31), 2);
     r2 = CALL(String_ConcatCStr_404300, (uint32_t)tmp20, r1, 0x5eb55c);
-    CALL(String_AppendSub, (uint32_t)obj, r2, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AppendSub, (uint32_t)obj, r2, 0, String_NoPosition);
     CALL(RefString_Release, (uint32_t)tmp20, 1);
 
     p = tmp10[1];
@@ -64,7 +64,7 @@ GAME_FN(0x402e00, CDECLCALL, void, sub_402e00, (int32_t param_1, int32_t param_2
     if (mem != 0) {
         s = obj[1];
         if (s == 0) {
-            s = String_Empty;
+            s = ADDR(String_Empty);
         }
         res = CALL(sub_4166f0, mem, s, (uint32_t)param_2, 1);
     } else {

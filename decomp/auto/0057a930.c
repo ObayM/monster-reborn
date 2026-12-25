@@ -11,6 +11,6 @@ GAME_FN(0x57a930, CDECLCALL, uint32_t, Target_Monster, (uint32_t param_1, uint32
         return 0;
 
     uint32_t table_index = idx * 0x24u + (side & 1u) * 0x351u;
-    uint32_t value = ((uint32_t *)&GAME_VAR(uint32_t, Place_Card))[table_index];
+    uint32_t value = ((uint32_t *)&Place_Card)[table_index];
     return (value & 0xfffu) != 0;
 }

@@ -10,18 +10,18 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, Selection_FindOther, (uint32_t param_1)) {
 
     id = CALL(Card_FromKind, param_1) & 0xffff;
     eligible = 0;
-    g = GAME_VAR(uint32_t, Selection_Count);
+    g = GAME_VAR(uint32_t, ADDR(Selection_Count));
 
     if ((uint16_t)g != 0) {
         i = 0;
-        entry = &GAME_VAR(uint32_t, Selection_Cards);
+        entry = &Selection_Cards;
         for (;;) {
             if (CALL(Selection_IsTaken, i) == 0) {
                 if ((*entry & 0xfff) != id) {
                     eligible++;
                 }
             }
-            g = GAME_VAR(uint32_t, Selection_Count);
+            g = GAME_VAR(uint32_t, ADDR(Selection_Count));
             i++;
             entry++;
             if (!((int32_t)i < (int32_t)(g & 0xffff))) break;
@@ -33,7 +33,7 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, Selection_FindOther, (uint32_t param_1)) {
     if ((uint16_t)g == 0) return -1;
     for (;;) {
         if (CALL(Selection_IsTaken, i) == 0) return (int32_t)i;
-        g = GAME_VAR(uint32_t, Selection_Count);
+        g = GAME_VAR(uint32_t, ADDR(Selection_Count));
         i++;
         if (!((int32_t)i < (int32_t)(g & 0xffff))) break;
     }
@@ -42,14 +42,14 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, Selection_FindOther, (uint32_t param_1)) {
 select_eligible:
     r = CALL(Rand_Range, eligible);
     i = 0;
-    if ((uint16_t)GAME_VAR(uint32_t, Selection_Count) == 0) return -1;
-    entry = &GAME_VAR(uint32_t, Selection_Cards);
+    if ((uint16_t)GAME_VAR(uint32_t, ADDR(Selection_Count)) == 0) return -1;
+    entry = &Selection_Cards;
     for (;;) {
         if (CALL(Selection_IsTaken, i) == 0 && (*entry & 0xfff) != id) {
             if (r == 0) return (int32_t)i;
             r--;
         }
-        g = GAME_VAR(uint32_t, Selection_Count);
+        g = GAME_VAR(uint32_t, ADDR(Selection_Count));
         i++;
         entry++;
         if (!((int32_t)i < (int32_t)(g & 0xffff))) break;

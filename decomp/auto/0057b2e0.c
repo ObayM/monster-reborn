@@ -11,7 +11,7 @@ GAME_FN(0x57b2e0, CDECLCALL, uint32_t, Target_EnemyController, (uint8_t *param_1
         return 0;
 
     uint32_t idx = side * 0x90 + (sub & 1) * 0xd44;
-    uint8_t *slot = (uint8_t *)Place_Card + idx;
+    uint8_t *slot = (uint8_t *)ADDR(Place_Card) + idx;
 
     if ((*(uint32_t *)slot & 0xfff) == 0)
         return 0;

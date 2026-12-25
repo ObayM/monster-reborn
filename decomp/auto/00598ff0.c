@@ -2,8 +2,8 @@
 
 GAME_FN(0x598ff0, CDECLCALL, uint32_t, Ritual_HandLevels, (uint32_t selector, uint32_t match)) {
     uint32_t index = (selector & 1u) * 0xd44u;
-    uint8_t *count_ptr = (uint8_t *)(Player_HandCount + index);
-    uint8_t *entry_ptr = (uint8_t *)(Player_Hand + index);
+    uint8_t *count_ptr = (uint8_t *)(ADDR(Player_HandCount) + index);
+    uint8_t *entry_ptr = (uint8_t *)(ADDR(Player_Hand) + index);
     uint16_t target = (uint16_t)match;
 
     if (*count_ptr == 0) {

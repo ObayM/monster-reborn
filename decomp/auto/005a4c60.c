@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 GAME_FN(0x5a4c60, CDECLCALL, uint32_t, EndPhase_Graverobber, (uint32_t param)) {
-    uint32_t g = GAME_VAR(uint32_t, Duel_ListState);
+    uint32_t g = Duel_ListState;
     if ((g & 0x7f00) >= 0x200)
         return 1;
     for (;;) {
         uint32_t key = ((g >> 8) & 0x7f) ^ param;
         if (CALL(Player_HasMark, key, 0x443) == 0) {
-            uint32_t v = GAME_VAR(uint32_t, Duel_ListState);
+            uint32_t v = Duel_ListState;
             uint32_t d = (((v & 0xff00u) + 0x100u) ^ v) & 0x7f00u;
-            GAME_VAR(uint32_t, Duel_ListState) = (v & 0xffff0000u) | ((v ^ d) & 0xffffu);
-            g = GAME_VAR(uint32_t, Duel_ListState);
+            Duel_ListState = (v & 0xffff0000u) | ((v ^ d) & 0xffffu);
+            g = Duel_ListState;
             if ((g & 0x7f00) >= 0x200)
                 return 1;
             continue;
@@ -19,9 +19,9 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, EndPhase_Graverobber, (uint32_t param)) {
         uint32_t a = key & 1;
         uint32_t base = a * 0xd44u;
 
-        int32_t cnt = (int32_t)*(uint8_t *)(Player_HandCount + base) - 1;
+        int32_t cnt = (int32_t)*(uint8_t *)(ADDR(Player_HandCount) + base) - 1;
         if (cnt >= 0) {
-            uint8_t *p = (uint8_t *)(Player_Hand + base) + (uint32_t)cnt * 4;
+            uint8_t *p = (uint8_t *)(ADDR(Player_Hand) + base) + (uint32_t)cnt * 4;
             do {
                 uint32_t val = *(uint32_t *)p;
                 uint32_t arg2 = ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2;
@@ -36,7 +36,7 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, EndPhase_Graverobber, (uint32_t param)) {
         }
 
         {
-            uint8_t *p = (uint8_t *)(SpellPlace_Card + base);
+            uint8_t *p = (uint8_t *)(ADDR(SpellPlace_Card) + base);
             int32_t idx = 5;
             do {
                 uint32_t val = *(uint32_t *)p;
@@ -55,9 +55,9 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, EndPhase_Graverobber, (uint32_t param)) {
         }
 
         {
-            uint32_t v = GAME_VAR(uint32_t, Duel_ListState);
+            uint32_t v = Duel_ListState;
             uint32_t d = (((v & 0xff00u) + 0x100u) ^ v) & 0x7f00u;
-            GAME_VAR(uint32_t, Duel_ListState) = (v & 0xffff0000u) | ((v ^ d) & 0xffffu);
+            Duel_ListState = (v & 0xffff0000u) | ((v ^ d) & 0xffffu);
         }
         return 0;
     }

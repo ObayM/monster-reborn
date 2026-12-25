@@ -44,7 +44,7 @@ GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
-                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, String_NoPosition));
+                CALL(String_AssignSub, tmp, p, 0, String_NoPosition);
                 CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             } else {
                 uint32_t tmp[4];
@@ -53,7 +53,7 @@ GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
-                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, String_NoPosition));
+                CALL(String_AssignSub, tmp, p, 0, String_NoPosition);
                 CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             }
         }

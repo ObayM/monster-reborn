@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 GAME_FN(0x581630, CDECLCALL, uint32_t, CanUse_Graverobber, (uint8_t *obj)) {
-    uint8_t *table8 = (uint8_t *)&GAME_VAR(uint8_t, Player_GraveCount);
-    uint8_t *table16 = (uint8_t *)&GAME_VAR(uint16_t, Player_Grave);
+    uint8_t *table8 = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Player_GraveCount));
+    uint8_t *table16 = (uint8_t *)&GAME_VAR(uint16_t, ADDR(Player_Grave));
 
     uint32_t c = obj[2] & 1u;
     uint32_t block = (-1u - c) & 1u;

@@ -1,25 +1,25 @@
 #include "../decomp.h"
 
 GAME_FN(0x589030, CDECLCALL, uint16_t, Run_CheerfulCoffin, (uint8_t *card, uint32_t target)) {
-#define STATE GAME_VAR(uint16_t, Ask_RunStep)
+#define STATE GAME_VAR(uint16_t, ADDR(Ask_RunStep))
     uint32_t me = card[6] & 1;
     if (card[4] & 4) return 0;
     switch (STATE & 0xff) {
     case 0x80:
         STATE = (STATE & 0xff) | 0x300;
-        if (!(GAME_VAR(uint8_t, Duel_Seats) >> 1 & 3 & 1 << me)) CALL(Dialog_SetText, 0x29);
+        if (!(Duel_Seats >> 1 & 3 & 1 << me)) CALL(Dialog_SetText, 0x29);
         return 0x7d;
     case 0x7f:
         if (STATE >> 8 == 0 || CALL(CanUse_CheerfulCoffin, card, target, 0) == 0) return 0;
-        if (GAME_VAR(uint8_t, Duel_Seats) >> 1 & 3 & 1 << me) {
-            GAME_VAR(uint16_t, Dialog_Answer) = 0;
+        if (Duel_Seats >> 1 & 3 & 1 << me) {
+            Dialog_Answer = 0;
             return 0x7e;
         }
         CALL(Dialog_SetText, 0x28);
         CALL(Dialog_SetKind, 1, 0);
         return 0x7e;
     case 0x7e:
-        return GAME_VAR(uint16_t, Dialog_Answer) != 0 ? 0x7d : 0;
+        return Dialog_Answer != 0 ? 0x7d : 0;
     case 0x7d: {
         CALL(Question_Discard, me, 1, 1, 0);
         uint32_t left = STATE;

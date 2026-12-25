@@ -15,10 +15,10 @@ GAME_FN(0x57fae0, CDECLCALL, uint32_t, CanUse_KunaiWithChain, (uint32_t param_1,
     side = uVar2 & 1;
     off = side * 0xd44u + uVar3 * 0x90u;
 
-    if ((*(const uint32_t *)((const uint8_t *)Place_Card + off) & 0xfff) == 0) {
+    if ((*(const uint32_t *)((const uint8_t *)ADDR(Place_Card) + off) & 0xfff) == 0) {
         return 1;
     }
-    if ((*(const uint8_t *)((const uint8_t *)Place_Flags + off) & 1) != 0) {
+    if ((*(const uint8_t *)((const uint8_t *)ADDR(Place_Flags) + off) & 1) != 0) {
         return 1;
     }
     if (CALL(Place_CanBeTargeted, uVar2, uVar3) == 0) {

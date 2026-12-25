@@ -6,7 +6,7 @@ GAME_FN(0x481a20, THISCALL, int32_t, sub_481a20, (uint8_t *self)) {
     FIELD(int32_t, self, 0x154) = -1;
     r = (int32_t)CALL(sub_4812e0, self);
     if (FIELD(int32_t, self, 0x148) == 2 && r == 3) {
-        if (CALL(Player_CanBattle, GAME_VAR(uint32_t, Duel_Seats) & 1) != 0) {
+        if (CALL(Player_CanBattle, GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1) != 0) {
             FIELD(int32_t, self, 0x154) = r;
         }
     }

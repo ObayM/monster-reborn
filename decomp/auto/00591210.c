@@ -29,10 +29,10 @@ GAME_FN(0x591210, CDECLCALL, uint16_t, Run_DealOfPhantom, (EventSource_591210 *s
     r = CALL(Effect_GetTarget, src, 0);
     idx = (r & 1u) * 0xd44u + ((r >> 8) & 0xffu) * 0x90u;
 
-    if ((FIELD(uint8_t, (void *)Place_Flags, idx) & 2) == 0) {
+    if ((FIELD(uint8_t, (void *)ADDR(Place_Flags), idx) & 2) == 0) {
         return 0;
     }
-    if ((FIELD(uint32_t, (void *)Place_Card, idx) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), idx) & 0xfffu) == 0) {
         return 0;
     }
 

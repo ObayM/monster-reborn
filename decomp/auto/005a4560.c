@@ -6,14 +6,14 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, EndPhase_InfiniteDismissal, (uint32_t par
     uint32_t bitBase;
     int i;
 
-    if ((GAME_VAR(uint32_t, Duel_ListState) & 0x7f00) != 0)
+    if ((Duel_ListState & 0x7f00) != 0)
         return 1;
     if (CALL(Field_CountActiveBoth, 0x52a) == 0)
         return 1;
 
     accum = 0;
     for (outer = 0, bitBase = 0; bitBase < 0x20; outer++, bitBase += 0x10) {
-        uint8_t *p = (uint8_t *)Place_Card + (outer & 1) * 0xd44;
+        uint8_t *p = (uint8_t *)ADDR(Place_Card) + (outer & 1) * 0xd44;
         for (i = 0; i < 5; i++, p += 0x90) {
             uint32_t raw;
             uint16_t r;
@@ -46,9 +46,9 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, EndPhase_InfiniteDismissal, (uint32_t par
         id = CALL(Card_FromKind, 0x52a) & 0xffff;
         /* accum was left on the stack by the previous call's push pair and is the third argument here */
         CALL(Field_Destroy, esi, id, accum);
-        d = GAME_VAR(uint32_t, Duel_ListState);
+        d = Duel_ListState;
         cx = (((d & 0xff00) + 0x100) ^ d) & 0x7f00;
-        GAME_VAR(uint16_t, Duel_ListState) ^= (uint16_t)cx;
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)cx;
     }
     return 0;
 }

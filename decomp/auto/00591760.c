@@ -16,7 +16,7 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, Run_BurialFromDifferentDimension, (Ctx591
         return 0;
     }
 
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x7d: {
         int i = 0;
         do {
@@ -49,9 +49,9 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, Run_BurialFromDifferentDimension, (Ctx591
             return 0;
         }
         {
-            uint16_t w = GAME_VAR(uint16_t, Ask_RunStep);
-            uint8_t b = GAME_VAR(uint8_t, Ask_RunStep);
-            GAME_VAR(uint16_t, Ask_RunStep) =
+            uint16_t w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+            uint8_t b = Ask_RunStep;
+            GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
                 (uint16_t)(w ^ (uint16_t)(uint8_t)((b - 1) ^ b));
         }
     }

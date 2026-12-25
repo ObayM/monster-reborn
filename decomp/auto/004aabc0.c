@@ -63,14 +63,14 @@ GAME_FN(0x4aabc0, THISCALL, uint32_t, Surface_Load, (uint8_t *self, uint32_t nam
     FIELD(uint8_t, ending, 0) = ORIG_STACK(uint8_t, 0x13);
     CALL(RefString_Release, ending, 0);
     uint32_t found = CALL(sub_541a20, made, name);
-    CALL(String_AssignSub, ending, found, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, ending, found, 0, String_NoPosition);
     CALL(RefString_Release, made, 1);
     CALL(String_MakeLower, ending);
     if (!CALL(String_CompareCStr, ending, 0x5ec968)) {   /* yga */
         uint32_t copy[4] = { name[0] & 0xff };
         guest_shift(-0x10);
         CALL(RefString_Release, copy, 0);
-        CALL(String_AssignSub, copy, name, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, copy, name, 0, String_NoPosition);
         guest_shift(0x10);
         error = CALL(sub_4ab460, self, copy[0], copy[1], copy[2], copy[3]);
         if (!error) {

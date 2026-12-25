@@ -9,7 +9,7 @@ static uint32_t FlagBit_589610(uint8_t *p) {
 }
 
 static int CheckCond_589610(uint8_t *p) {
-    uint8_t al = GAME_VAR(volatile uint8_t, Duel_Seats);
+    uint8_t al = GAME_VAR(volatile uint8_t, ADDR(Duel_Seats));
     uint32_t ax;
 
     al >>= 1;
@@ -31,7 +31,7 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, Run_LastWill, (uint8_t *p)) {
         return 0;
     }
 
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x7c:
         t = ((uint32_t)flags << 15) | 0x60;
         CALL(Event_Post, t, 0, 0, 0);

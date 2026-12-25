@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x57bfb0, CDECLCALL, uint32_t, Target_FourStarredLadybug, (uint8_t *param1, uint32_t param2)) {
-    const uint8_t *table = (const uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    const uint8_t *table = (const uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
     uint32_t side = param2 & 0xffu;
     uint32_t idx = (param2 >> 8) & 0xffu;
     uint32_t flag = side & 1u;

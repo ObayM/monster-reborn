@@ -5,20 +5,20 @@ GAME_FN(0x598c40, CDECLCALL, uint32_t, Card_IsNegated, (uint32_t param_1, int32_
     uint32_t flags;
 
     if ((uint16_t)CALL(Card_Type, param_3) == 0x15) {
-        if (GAME_VAR(uint32_t, Duel_Flags) & 8) res = 1;
+        if (Duel_Flags & 8) res = 1;
     } else {
         if (param_2 <= 4) {
-            if (CALL(Card_HasFlipEffect, param_3, 0xffffffff) != 0 && (GAME_VAR(uint32_t, Duel_Flags) & 0x20)) {
+            if (CALL(Card_HasFlipEffect, param_3, 0xffffffff) != 0 && (Duel_Flags & 0x20)) {
                 return 1;
             }
             return 0;
         }
-        if (GAME_VAR(uint32_t, Duel_Flags) & 4) res = 1;
+        if (Duel_Flags & 4) res = 1;
     }
 
     if ((uint16_t)CALL(Card_SpellIcon, param_3) == 3 ||
         CALL(Card_IsLasting, param_1, param_2, param_3) != 0) {
-        flags = GAME_VAR(uint32_t, Duel_Flags);
+        flags = Duel_Flags;
         if ((flags & 0x10) || (flags & 0x10000)) res = 1;
     }
 
@@ -30,13 +30,13 @@ GAME_FN(0x598c40, CDECLCALL, uint32_t, Card_IsNegated, (uint32_t param_1, int32_
         uint32_t t = (uint16_t)CALL(Card_SpellIcon, param_3);
         int set = 0;
         if (t == 2) {
-            if (GAME_VAR(uint32_t, Duel_Flags) & 0x20000) set = 1;
+            if (Duel_Flags & 0x20000) set = 1;
         } else if (t == 4) {
             uint32_t u = (uint16_t)CALL(Card_Type, param_3);
             if (u == 0x15) {
-                if (GAME_VAR(uint32_t, Duel_Flags) & 0x80000) set = 1;
+                if (Duel_Flags & 0x80000) set = 1;
             } else if (u == 0x16) {
-                if (GAME_VAR(uint32_t, Duel_Flags) & 0x40000) set = 1;
+                if (Duel_Flags & 0x40000) set = 1;
             }
         }
         if (set) res = 1;

@@ -2,8 +2,8 @@
 
 GAME_FN(0x5729e0, CDECLCALL, uint32_t, Command_BringToDeckTop, (void))
 {
-    uint32_t player = GAME_VAR(uint16_t, Event_Current) >> 15, i = GAME_VAR(uint16_t, Event_Arg1), card;
-    uint32_t at = CALL(Card_FindLocation, GAME_VAR(uint16_t, Event_Arg2));
+    uint32_t player = GAME_VAR(uint16_t, ADDR(Event_Current)) >> 15, i = Event_Arg1, card;
+    uint32_t at = CALL(Card_FindLocation, GAME_VAR(uint16_t, ADDR(Event_Arg2)));
     if ((at >> 8 & 0xff) == i) { card = *(uint32_t *)CALL(Card_At, at & 0xff, i, at >> 16); CALL(Deck_RemoveCard, player, &card); CALL(Deck_AddOnTop, player, &card); CALL(sub_408b20, player); }
-    return GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
+    return Command_State &= ~0x4000u;
 }

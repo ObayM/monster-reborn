@@ -6,11 +6,11 @@ GAME_FN(0x56f5c0, CDECLCALL, uint32_t, Monster_IsBoostedBy, (uint32_t p1, int32_
         return 0;
     if (p4 >= 5)
         return 0;
-    if ((GAME_VAR(uint8_t, Place_Flags + (p3 & 1) * 0xd44 + p4 * 0x90) & 2) == 0)
+    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (p3 & 1) * 0xd44 + p4 * 0x90) & 2) == 0)
         return 0;
     if (p2 >= 5)
         return 0;
-    if ((GAME_VAR(uint8_t, Place_Flags + (p1 & 1) * 0xd44 + p2 * 0x90) & 2) == 0)
+    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (p1 & 1) * 0xd44 + p2 * 0x90) & 2) == 0)
         return 0;
     uint32_t a = 0x5dcf98;
     uint32_t b = 0x5dcf98 + idx * 2;

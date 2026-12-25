@@ -14,7 +14,7 @@ GAME_FN(0x560aa0, CDECLCALL, void, Int64_ToStringPadded, (uint32_t param1, uint3
         n = param4 - len;
         do {
             uint32_t idx;
-            if ((uint32_t)(GAME_VAR(uint32_t, String_NoPosition) - s[2]) < 2) {
+            if ((uint32_t)(String_NoPosition - s[2]) < 2) {
                 CALL(Xlen_5c1ad6);
             }
             idx = s[2] + 1;
@@ -26,7 +26,7 @@ GAME_FN(0x560aa0, CDECLCALL, void, Int64_ToStringPadded, (uint32_t param1, uint3
         } while (n != 0);
         {
             uint32_t r = CALL(StrCopyAppend_40eed0, t, s, param3);
-            CALL(String_AssignSub, param3, r, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AssignSub, param3, r, 0, String_NoPosition);
         }
         {
             uint32_t p = t[1];
@@ -51,7 +51,7 @@ GAME_FN(0x560aa0, CDECLCALL, void, Int64_ToStringPadded, (uint32_t param1, uint3
     }
     {
         uint32_t r = CALL(String_Substr, param3, t, (uint32_t)(len - param4), (uint32_t)param4);
-        CALL(String_AssignSub, param3, r, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, param3, r, 0, String_NoPosition);
     }
     {
         uint32_t p = t[1];

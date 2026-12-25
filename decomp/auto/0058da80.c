@@ -10,21 +10,21 @@ GAME_FN(0x58da80, CDECLCALL, uint16_t, Run_FairyBox, (void *param_1)) {
         return 0;
 
     v = FIELD(uint16_t, p, 2);
-    val = GAME_VAR(uint32_t, Place_Card + ((v >> 1) & 0x1f) * 0x90u + (v & 1) * 0xd44u);
+    val = GAME_VAR(uint32_t, ADDR(Place_Card) + ((v >> 1) & 0x1f) * 0x90u + (v & 1) * 0xd44u);
     if ((uint16_t)(val & 0xfff) != FIELD(uint16_t, p, 0))
         return 0;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
+    mode = Ask_RunStep;
 
     if (mode == 0x7f) {
         uint32_t r = CALL(Rand_Range, 2);
         uint32_t arg1 = (((r & 0xffff0000u) | v) << 15) | 0xe0u;
-        uint32_t arg2 = (uint32_t)GAME_VAR(uint16_t, Dialog_Answer);
+        uint32_t arg2 = (uint32_t)Dialog_Answer;
         uint32_t arg4 = (v >> 1) & 0x1f;
 
         CALL(Event_Post, arg1, arg2, r, arg4);
 
-        if (r == (uint32_t)GAME_VAR(uint16_t, Dialog_Answer)) {
+        if (r == (uint32_t)Dialog_Answer) {
             uint32_t a1 = v & 1;
             uint32_t a2 = (((v >> 1) & 0x1f) << 8) | (v & 1);
             uint32_t a3 = (uint32_t)FIELD(uint16_t, p, 0x10);
@@ -45,11 +45,11 @@ GAME_FN(0x58da80, CDECLCALL, uint16_t, Run_FairyBox, (void *param_1)) {
         if (f10 == bit)
             return 0;
 
-        g = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
+        g = (uint32_t)Duel_Seats;
         g = ((g >> 1) & 3) >> bit;
         if (g & 1) {
             uint32_t r = CALL(Rand_Range, 2);
-            GAME_VAR(uint16_t, Dialog_Answer) = (uint16_t)r;
+            Dialog_Answer = (uint16_t)r;
         } else {
             CALL(Dialog_SetText, 0x38);
             CALL(Dialog_SetKind, 7, 0);

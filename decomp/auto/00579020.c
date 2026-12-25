@@ -3,12 +3,12 @@
 GAME_FN(0x579020, CDECLCALL, void, Deck_BanishKind,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint32_t off = (param_1 & 1) * 0xd44;
-    uint8_t *base = (uint8_t *)Player_HandCount;
+    uint8_t *base = (uint8_t *)ADDR(Player_HandCount);
     int hit = 0;
     int i;
 
     if ((*(uint16_t *)(base + off) & 0xff00) != 0) {
-        uint32_t *p = (uint32_t *)(Player_Deck + off);
+        uint32_t *p = (uint32_t *)(ADDR(Player_Deck) + off);
         int count = (int)(uint32_t)(*(uint16_t *)(base + off) >> 8);
         for (i = 0; i < count; i++, p++) {
             uint32_t id = CALL(Card_FromKind, param_2);
@@ -25,7 +25,7 @@ GAME_FN(0x579020, CDECLCALL, void, Deck_BanishKind,
     }
 
     if ((*(uint16_t *)(base + off + 2) & 0xff00) != 0) {
-        uint32_t *p = (uint32_t *)(Player_Fusion + off);
+        uint32_t *p = (uint32_t *)(ADDR(Player_Fusion) + off);
         int count = (int)(uint32_t)(*(uint16_t *)(base + off + 2) >> 8);
         for (i = 0; i < count; i++, p++) {
             uint32_t id = CALL(Card_FromKind, param_2);

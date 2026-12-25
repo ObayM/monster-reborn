@@ -7,7 +7,7 @@ GAME_FN(0x585200, CDECLCALL, uint16_t, Run_BindTarget, (uint8_t *base))
     uint16_t flags = *(uint16_t *)(card + 2);
     uint32_t bit0 = flags & 1;
     uint32_t sub = (flags >> 1) & 0x1f;
-    uint32_t table = *(uint32_t *)(Place_Card + sub * 0x90 + bit0 * 0xd44);
+    uint32_t table = *(uint32_t *)(ADDR(Place_Card) + sub * 0x90 + bit0 * 0xd44);
 
     if ((uint16_t)(table & 0xfff) != *(uint16_t *)card)
         return 0;

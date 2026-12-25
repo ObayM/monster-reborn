@@ -66,7 +66,7 @@ GAME_FN(0x45a0b0, THISCALL, void, Text_ParseEntries, (uint8_t *self, uint32_t co
         if (r != 1) {
             do {
                 uint32_t addlen = StrLen_45a0b0((const uint8_t *)&f.ch);
-                uint32_t cap = GAME_VAR(uint32_t, String_NoPosition);
+                uint32_t cap = String_NoPosition;
 
                 if (cap - f.str[2] <= addlen) {
                     CALL(Xlen_5c1ad6);

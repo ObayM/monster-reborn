@@ -5,7 +5,7 @@ GAME_FN(0x57bbf0, CDECLCALL, uint32_t, Target_MagicalHats, (uint32_t param_1, ui
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t bit = side & 1;
 
-    uint32_t value = *(uint16_t *)(Place_Card + idx * 144 + bit * 3396);
+    uint32_t value = *(uint16_t *)(ADDR(Place_Card) + idx * 144 + bit * 3396);
     value &= 0xfff;
 
     if (CALL(Place_CanBeTargeted, side, idx) == 0)

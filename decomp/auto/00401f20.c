@@ -7,7 +7,7 @@ static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 static void append(struct str *s, const char *more, int last)
 {
     int n = len(more), all = s->len + n;
-    if ((uint32_t)(GAME_VAR(int, String_NoPosition) - s->len) <= (uint32_t)n) CALL(Xlen_5c1ad6);
+    if ((uint32_t)(GAME_VAR(int, ADDR(String_NoPosition)) - s->len) <= (uint32_t)n) CALL(Xlen_5c1ad6);
     if (!n || !(uint8_t)CALL(StrBuf_Reserve, s, all, 0)) return;
     __builtin_memcpy(s->text + s->len, more, n);
     if (last) { s->len = all; s->text[all] = 0; }

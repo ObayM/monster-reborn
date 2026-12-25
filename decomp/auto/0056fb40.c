@@ -5,7 +5,7 @@ GAME_FN(0x56fb40, CDECLCALL, uint32_t, Place_AttachedTo, (uint32_t param1, uint3
 {
     uint32_t table_index = param2 * 0x24u + (param1 & 1u) * 0x351u;
 
-    if ((*(uint32_t *)(Place_Card + table_index * 4u) & 0xfffu) != 0u) {
+    if ((*(uint32_t *)(ADDR(Place_Card) + table_index * 4u) & 0xfffu) != 0u) {
         uint32_t outer;
         for (outer = 0; (int32_t)outer < 2; outer++) {
             uint32_t inner;

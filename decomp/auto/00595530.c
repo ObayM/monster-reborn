@@ -1,30 +1,30 @@
 #include "../decomp.h"
 
 GAME_FN(0x595530, CDECLCALL, uint32_t, Ask_Shift, (uint32_t param_1, uint32_t param_2)) {
-    uint8_t mode = GAME_VAR(uint8_t, Ask_TargetStep);
+    uint8_t mode = Ask_TargetStep;
     uint16_t state;
 
     if (mode != 0) {
         if (mode == 0x0a) {
-            uint32_t bits = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3;
+            uint32_t bits = ((uint32_t)Duel_Seats >> 1) & 3;
             uint32_t shift = *(uint8_t *)((uint8_t *)param_1 + 2) & 1;
             if (((bits >> shift) & 1) != 0) {
-                GAME_VAR(uint16_t, Dialog_Answer) = 2;
+                Dialog_Answer = 2;
             } else {
                 CALL(Dialog_SetText, 0x109);
                 CALL(Dialog_SetKind, 1, 0);
-                mode = GAME_VAR(uint8_t, Ask_TargetStep);
+                mode = Ask_TargetStep;
             }
             uint8_t al = (uint8_t)(mode + 1);
             al ^= mode;
-            GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)al;
+            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)al;
             return 0;
         }
         if (mode == 0x0b) {
-            uint16_t w = GAME_VAR(uint16_t, Dialog_Answer);
+            uint16_t w = Dialog_Answer;
             w = (uint16_t)(w + 1);
             *(uint16_t *)((uint8_t *)param_1 + 8) = w;
-            GAME_VAR(uint16_t, Ask_TargetStep) &= 0xff00;
+            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0xff00;
         }
     } else {
         uint32_t r = CALL(CanUse_Shift, param_1, param_2, 0);
@@ -41,8 +41,8 @@ GAME_FN(0x595530, CDECLCALL, uint32_t, Ask_Shift, (uint32_t param_1, uint32_t pa
         }
         if (r_is2) {
             if (flag) {
-                uint16_t cur = GAME_VAR(uint16_t, Ask_TargetStep);
-                GAME_VAR(uint16_t, Ask_TargetStep) = (uint16_t)((cur & 0xff0a) | 0x0a);
+                uint16_t cur = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
+                GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)((cur & 0xff0a) | 0x0a);
                 return 0;
             }
             *(uint16_t *)((uint8_t *)param_1 + 8) = 1;

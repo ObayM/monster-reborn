@@ -14,7 +14,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
 
     uint32_t argLen = arg->len;
     uint8_t *argRaw = arg->data;
-    uint8_t *argEff = argRaw ? argRaw : (uint8_t *)String_Empty;
+    uint8_t *argEff = argRaw ? argRaw : (uint8_t *)ADDR(String_Empty);
     uint32_t selfLen = self->len;
     uint8_t *selfData = self->data;
 
@@ -33,7 +33,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
         return;
     }
 
-    uint32_t maxN = GAME_VAR(uint32_t, String_NoPosition);
+    uint32_t maxN = String_NoPosition;
     uint32_t ebx = argLen;
     if (maxN < ebx) ebx = maxN;
 
@@ -59,7 +59,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
     }
 
     if (ebx != 0 && ebx == argLen) {
-        uint8_t *argTmp = argRaw ? argRaw : (uint8_t *)String_Empty;
+        uint8_t *argTmp = argRaw ? argRaw : (uint8_t *)ADDR(String_Empty);
         if (argTmp[-1] < 0xfe) {
             uint8_t *selfData2 = self->data;
             if (selfData2 != 0) {
@@ -74,7 +74,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
             self->len = 0;
             self->cap = 0;
             uint8_t *newData = arg->data;
-            if (newData == 0) newData = (uint8_t *)String_Empty;
+            if (newData == 0) newData = (uint8_t *)ADDR(String_Empty);
             self->data = newData;
             self->len = arg->len;
             self->cap = arg->cap;
@@ -85,7 +85,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
 
     if ((CALL(StrBuf_Reserve, self, ebx, 1) & 0xff) != 0) {
         uint8_t *src = arg->data;
-        if (src == 0) src = (uint8_t *)String_Empty;
+        if (src == 0) src = (uint8_t *)ADDR(String_Empty);
         uint8_t *dst = self->data;
         uint32_t dw = ebx >> 2;
         for (uint32_t k = 0; k < dw; k++) {

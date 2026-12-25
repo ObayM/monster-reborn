@@ -19,9 +19,9 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     char *s;
     const char *src;
 
-    if (player != (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1u)) return;
+    if (player != (((uint8_t)~Duel_Seats) & 1u)) return;
     if (delta >= 0) return;
-    lp = FIELD(uint16_t, (void *)Player_LifePoints, (player & 1u) * 3396u);
+    lp = FIELD(uint16_t, (void *)ADDR(Player_LifePoints), (player & 1u) * 3396u);
     if (lp == 0) return;
 
     if ((int32_t)((uint32_t)lp + (uint32_t)delta) <= 0) {
@@ -51,7 +51,7 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     v = (uint32_t)FIELD(int32_t, (void *)0x5da3c0, idx * 4);
     r = CALL(sub_402fb0, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
     r = CALL(String_ConcatCStr_404300, &t2, r, 0x5eb55c);
-    CALL(String_AppendSub, &a, r, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AppendSub, &a, r, 0, String_NoPosition);
 
     s = t2.p;
     if (s != 0) {
@@ -72,7 +72,7 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
         r = 0;
     } else {
         const char *nm = a.p;
-        if (nm == 0) nm = (const char *)String_Empty;
+        if (nm == 0) nm = (const char *)ADDR(String_Empty);
         r = CALL(sub_4166f0, tmp, nm, (uint32_t)idx + 0x10000045u, 1);
     }
     CALL(sub_44bad0, r);

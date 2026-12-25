@@ -9,7 +9,7 @@ GAME_FN(0x582ed0, CDECLCALL, uint32_t, CanUse_VanitysFiend, (uint8_t *param1, ui
     }
     idx = param1[2] & 1;
     offset = idx * 3396u;
-    if ((&GAME_VAR(uint8_t, Player_HandCount))[offset] == 0) {
+    if ((&Player_HandCount)[offset] == 0) {
         return 0;
     }
     return (int32_t)CALL(Field_CountActiveBoth, 0x453) <= 0;

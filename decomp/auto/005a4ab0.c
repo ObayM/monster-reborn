@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, EndPhase_InsectQueen, (uint32_t param_1)) {
-    uint32_t g = GAME_VAR(uint32_t, Duel_ListState);
+    uint32_t g = Duel_ListState;
     if ((g & 0x7F00u) >= 0xA00u) {
         return 1;
     }
@@ -42,11 +42,11 @@ GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, EndPhase_InsectQueen, (uint32_t param_1))
             return 0;
         }
 
-        uint32_t gg = GAME_VAR(uint32_t, Duel_ListState);
+        uint32_t gg = Duel_ListState;
         uint32_t mask = ((((gg & 0xFF00u) + 0x100u) ^ gg) & 0x7F00u);
-        GAME_VAR(uint16_t, Duel_ListState) = (uint16_t)((uint16_t)gg ^ (uint16_t)mask);
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((uint16_t)gg ^ (uint16_t)mask);
 
-        g = GAME_VAR(uint32_t, Duel_ListState);
+        g = Duel_ListState;
         if ((g & 0x7F00u) >= 0xA00u) {
             return 1;
         }

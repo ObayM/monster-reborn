@@ -5,7 +5,7 @@ GAME_FN(0x481420, THISCALL, void, DrawPhases_481420, (uint8_t *self, uint32_t ds
 {
 #define DRAW_GLOW(alpha) CALL_THIS(VIRTUAL(dst, 0x18), dst, pic, x, y, alpha, &lit, 0, 0)
     uint8_t *list = self + 0xb8;
-    int mine = FIELD(int, self, 0x144) == (~GAME_VAR(uint8_t, Duel_Seats) & 1), i = 0, time;
+    int mine = FIELD(int, self, 0x144) == (~Duel_Seats & 1), i = 0, time;
     uint32_t pic = picture(list, &i);
     int w = FIELD(int, pic, 0x20) / 2, h = FIELD(int, pic, 0x24) / 2;
     if (FIELD(int, self, 0x150) < 0x200) {

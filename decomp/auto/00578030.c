@@ -6,7 +6,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, Fighter_DestroyBy, (void *card, int32_t i
     int doSound;
     uint16_t x, y, z, z2;
 
-    g = GAME_VAR(uint32_t, Battle_State);
+    g = Battle_State;
     if (idx == 0) {
         g &= 0xffff;
         side = g & 1;
@@ -17,7 +17,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, Fighter_DestroyBy, (void *card, int32_t i
         u7 = (g >> 11) & 7;
     }
 
-    base = Battle_AttackerCard + (uint32_t)idx * 0x90u;
+    base = ADDR(Battle_AttackerCard) + (uint32_t)idx * 0x90u;
     cardid = (*(uint16_t *)base) & 0xfff;
 
     if ((uint16_t)CALL(Card_Type, (uint32_t)*(uint16_t *)card) == 0x16) {
@@ -80,7 +80,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, Fighter_DestroyBy, (void *card, int32_t i
         doSound = (z2 > 0x783) ? 1 : 0;
     }
     if (doSound) {
-        b = GAME_VAR(uint8_t, Duel_Phase) & 1;
+        b = Duel_Phase & 1;
         CALL(Trigger_Post, b, 0x1c, u11);
     }
 

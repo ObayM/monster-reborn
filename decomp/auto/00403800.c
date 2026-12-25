@@ -4,7 +4,7 @@
 GAME_FN(0x403800, CDECLCALL, void, sub_403800, (uint32_t param_1, uint32_t param_2)) {
     uint16_t v;
 
-    if (param_1 == ((~GAME_VAR(uint8_t, Duel_Seats)) & 1)) {
+    if (param_1 == ((~Duel_Seats) & 1)) {
         uint32_t id = CALL(Card_FromKind, param_2);
         v = (uint16_t)CALL(Card_Attack, id);
         if (v < 2000) return;

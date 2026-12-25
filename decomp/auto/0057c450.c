@@ -23,7 +23,7 @@ GAME_FN(0x57c450, CDECLCALL, uint32_t, Card_LifeCost, (uint32_t player, uint32_t
     case 0x404:
     case 0x4bc: {
         uint32_t p = player & 1;
-        uint32_t v = GAME_VAR(uint16_t, Player_LifePoints + p * 3396);
+        uint32_t v = GAME_VAR(uint16_t, ADDR(Player_LifePoints) + p * 3396);
         return CALL(Half_RoundDown, v);
     }
     default:

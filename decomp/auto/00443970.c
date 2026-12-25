@@ -11,7 +11,7 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot, (uint32_t self, uin
     *(volatile uint32_t *)(dst + 0xc) = 0;
 
     uint32_t srcLen = *(volatile uint32_t *)(src + 8);
-    uint32_t global = GAME_VAR(uint32_t, String_NoPosition);
+    uint32_t global = String_NoPosition;
     uint32_t len = srcLen;
     if (global < len) len = global;
 
@@ -46,13 +46,13 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot, (uint32_t self, uin
 
     if (len > 0 && len == srcLen) {
         uint32_t buf = *(volatile uint32_t *)(src + 4);
-        if (buf == 0) buf = String_Empty;
+        if (buf == 0) buf = ADDR(String_Empty);
 
         if (*(volatile uint8_t *)(buf - 1) < 0xfeu) {
             CALL(RefString_Release, dst, 1);
 
             uint32_t buf2 = *(volatile uint32_t *)(src + 4);
-            if (buf2 == 0) buf2 = String_Empty;
+            if (buf2 == 0) buf2 = ADDR(String_Empty);
 
             *(volatile uint32_t *)(dst + 4) = buf2;
             *(volatile uint32_t *)(dst + 8) = *(volatile uint32_t *)(src + 8);
@@ -68,7 +68,7 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot, (uint32_t self, uin
     uint32_t ok = CALL(StrBuf_Reserve, dst, len, 1);
     if (ok & 0xffu) {
         uint32_t srcBuf = *(volatile uint32_t *)(src + 4);
-        if (srcBuf == 0) srcBuf = String_Empty;
+        if (srcBuf == 0) srcBuf = ADDR(String_Empty);
         uint32_t dstBuf = *(volatile uint32_t *)(dst + 4);
 
         uint32_t n = len;

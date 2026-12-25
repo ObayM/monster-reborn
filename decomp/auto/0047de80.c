@@ -2,7 +2,7 @@
 
 /* cursor hit-test against the card grid; updates hover index at +0x42c */
 GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80, (uint8_t *self)) {
-    uint8_t *g = GAME_VAR(uint8_t *, Pointer_Object);
+    uint8_t *g = GAME_VAR(uint8_t *, ADDR(Pointer_Object));
     uint8_t *fr = (uint8_t *)guest_frame();
     int32_t *px = (int32_t *)(fr + 0x10);
     int32_t *py = (int32_t *)(fr + 0x14);
@@ -31,7 +31,7 @@ GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80, (uint8_t *self)) {
                                       (uint32_t)FIELD(int32_t, self, 0x424) * 0x32u);
                 if (k >= 0 && k < FIELD(int32_t, self, 0x434)) {
                     uint32_t v = ((uint32_t *)FIELD(uint32_t, self, 0x448))[k];
-                    if (GAME_VAR(uint8_t, Trunk_Cards + v * 2u) == 0) v = 0;
+                    if (GAME_VAR(uint8_t, ADDR(Trunk_Cards) + v * 2u) == 0) v = 0;
                     CALL_THIS(((uint32_t *)FIELD(uint32_t, self, 0x14))[9], self + 0x14, v);
                     x = *px;
                     y = *py;

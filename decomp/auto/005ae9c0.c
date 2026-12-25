@@ -16,7 +16,7 @@ GAME_FN(0x5ae9c0, CDECLCALL, uint32_t, Cpu_PickCheapTribute, (uint32_t param_1, 
         }
     }
 
-    base = Place_Card + (me & 1) * 0x351 * 4;
+    base = ADDR(Place_Card) + (me & 1) * 0x351 * 4;
 
     p = base;
     for (i = 0; (int32_t)i < 5; i++, p += 0x90) {

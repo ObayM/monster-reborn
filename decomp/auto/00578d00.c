@@ -21,8 +21,8 @@ GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
     arg1_slot = (uint32_t *)((uint8_t *)guest_frame() + 0x10);
     group_off = (p1 & 1u) * 0xd44u;
 
-    if ((GAME_VAR(uint16_t, Player_HandCount + group_off) & 0xff00u) != 0) {
-        uint32_t base = Player_Deck + group_off;
+    if ((GAME_VAR(uint16_t, ADDR(Player_HandCount) + group_off) & 0xff00u) != 0) {
+        uint32_t base = ADDR(Player_Deck) + group_off;
         idx = 0;
         *arg1_slot = base;
 
@@ -78,7 +78,7 @@ GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
             *arg1_slot = base + idx * 4u;
 
             {
-                uint32_t hdr = GAME_VAR(uint16_t, Player_HandCount + group_off);
+                uint32_t hdr = GAME_VAR(uint16_t, ADDR(Player_HandCount) + group_off);
                 if (idx >= (hdr >> 8)) {
                     break;
                 }
@@ -88,8 +88,8 @@ GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
 
     idx = 0;
 
-    if ((GAME_VAR(uint16_t, Player_GraveCount + group_off) & 0xff00u) != 0) {
-        uint32_t base = Player_Fusion + group_off;
+    if ((GAME_VAR(uint16_t, ADDR(Player_GraveCount) + group_off) & 0xff00u) != 0) {
+        uint32_t base = ADDR(Player_Fusion) + group_off;
         idx = 0;
         *arg1_slot = base;
 
@@ -141,7 +141,7 @@ GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
             *arg1_slot = base + idx * 4u;
 
             {
-                uint32_t hdr = GAME_VAR(uint16_t, Player_GraveCount + group_off);
+                uint32_t hdr = GAME_VAR(uint16_t, ADDR(Player_GraveCount) + group_off);
                 if (idx >= (hdr >> 8)) {
                     break;
                 }
@@ -151,7 +151,7 @@ GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
 
     CALL(Field_CountCoffinSeller, p1, count);
     {
-        uint32_t flag = GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        uint32_t flag = Duel_Phase & 1u;
         CALL(Trigger_Post, flag, 0x1du, 0, p1, count);
     }
 }

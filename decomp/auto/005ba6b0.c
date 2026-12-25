@@ -24,7 +24,7 @@ GAME_FN(0x5ba6b0, CDECLCALL, uint32_t, Chain_AddInResponse,
     buf[1] = (uint16_t)edx;
     buf[2] = (uint16_t)((param_2 & 0xff) << 5);
 
-    cfg = GAME_VAR(uint32_t, Trigger_State);
+    cfg = Trigger_State;
     if ((cfg & 0x7f00) == 0) {
         if (CALL(Effect_CanActivate, &buf[0], param_3, param_4) == 0)
             return 0;
@@ -39,13 +39,13 @@ GAME_FN(0x5ba6b0, CDECLCALL, uint32_t, Chain_AddInResponse,
     } else {
         uint32_t i = 0;
         for (;;) {
-            uint8_t  b = ((uint8_t *)&GAME_VAR(uint8_t, Trigger_Kinds))[i];
-            uint32_t t = ((uint32_t *)&GAME_VAR(uint32_t, Trigger_Places))[i];
+            uint8_t  b = ((uint8_t *)&Trigger_Kinds)[i];
+            uint32_t t = ((uint32_t *)&Trigger_Places)[i];
             buf[1] = (uint16_t)((buf[1] & 0xf03f) | (((uint32_t)b & 0x3f) << 6));
             buf[8] = (uint16_t)t;
             buf[9] = (uint16_t)(t >> 16);
             if (CALL(Effect_CanActivate, &buf[0], param_3, param_4) != 0) {
-                uint32_t found = ((uint32_t *)&GAME_VAR(uint32_t, Trigger_Places))[i];
+                uint32_t found = ((uint32_t *)&Trigger_Places)[i];
                 uint32_t x = buf[1];
                 uint32_t c = (x & 0xfc0) | (x << 12);
                 c = (c << 4) | (x & 0x3e);
@@ -56,7 +56,7 @@ GAME_FN(0x5ba6b0, CDECLCALL, uint32_t, Chain_AddInResponse,
             }
             i++;
             {
-                uint32_t lim = (GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f;
+                uint32_t lim = (Trigger_State >> 8) & 0x7f;
                 if ((int32_t)i >= (int32_t)lim)
                     return 0;
             }

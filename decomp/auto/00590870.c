@@ -9,10 +9,10 @@ GAME_FN(0x590870, CDECLCALL, uint16_t, Run_Gilasaurus, (uint8_t *param))
     if (FIELD(uint8_t, param, 4) & 4)
         return 0;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
+    mode = Ask_RunStep;
     if (mode == 0x7e) {
-        uint32_t slot = ((uint32_t)GAME_VAR(uint16_t, Question_Result2) << 16) |
-                        (uint32_t)GAME_VAR(uint16_t, Question_Result);
+        uint32_t slot = ((uint32_t)Question_Result2 << 16) |
+                        (uint32_t)Question_Result;
         uint8_t *p = (uint8_t *)guest_frame() + 8;
         sel = 1u - (uint32_t)(FIELD(uint8_t, param, 2) & 1);
         *(uint32_t *)p = slot;
@@ -20,7 +20,7 @@ GAME_FN(0x590870, CDECLCALL, uint16_t, Run_Gilasaurus, (uint8_t *param))
         return (r & 0xFFFF0000u) | 0x7du;
     }
     if (mode == 0x7f) {
-        if (GAME_VAR(uint16_t, Question_Result) == 0)
+        if (Question_Result == 0)
             return 0;
         sel = 1u - (uint32_t)(FIELD(uint8_t, param, 2) & 1);
         r = CALL(Question_SummonFromGrave, sel, (uint32_t)FIELD(uint16_t, param, 0), 0);

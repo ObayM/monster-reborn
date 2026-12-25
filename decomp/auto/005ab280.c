@@ -13,7 +13,7 @@ GAME_FN(0x5ab280, CDECLCALL, uint32_t, Summon_CheckKnightOfDestiny, (uint32_t ar
         uint16_t rawId = (uint16_t)ids[n];
         uint32_t cardId = CALL(Card_FromKind, (uint32_t)rawId) & 0xffffu;
         int flag = 0;
-        uint32_t baseA = Place_Card + (arg & 1u) * 0xd44u;
+        uint32_t baseA = ADDR(Place_Card) + (arg & 1u) * 0xd44u;
         int32_t i;
 
         for (i = 0; i <= 4; i++) {
@@ -28,7 +28,7 @@ GAME_FN(0x5ab280, CDECLCALL, uint32_t, Summon_CheckKnightOfDestiny, (uint32_t ar
             }
         }
 
-        uint32_t baseB = Place_Flags + ((~arg) & 1u) * 0xd44u;
+        uint32_t baseB = ADDR(Place_Flags) + ((~arg) & 1u) * 0xd44u;
         int matched = 0;
 
         for (i = 0; i <= 4; i++) {

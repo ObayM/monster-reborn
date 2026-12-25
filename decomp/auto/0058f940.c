@@ -12,8 +12,8 @@ GAME_FN(0x58f940, CDECLCALL, uint16_t, Run_LadybugOfDoom, (uint8_t *param)) {
     do {
         uint32_t b = FIELD(uint8_t, param, 2) & 1u;
         uint32_t idx = esi + 0xd44u * (1u - b);
-        uint32_t word = GAME_VAR(uint16_t, Place_Card + idx);
-        uint8_t flags = GAME_VAR(uint8_t, Place_Flags + idx);
+        uint32_t word = GAME_VAR(uint16_t, ADDR(Place_Card) + idx);
+        uint8_t flags = GAME_VAR(uint8_t, ADDR(Place_Flags) + idx);
 
         if ((flags & 2u) != 0) {
             uint32_t r = CALL(Card_Level, word & 0xfffu);

@@ -45,7 +45,7 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (uint8_t *param_1,
     if ((r & 0xffffu) == local1)
         return 0;
 
-    flags = *(volatile uint8_t *)(Place_State + edi_v * 0x90u + (esi_v & 1u) * 0xd44u);
+    flags = *(volatile uint8_t *)(ADDR(Place_State) + edi_v * 0x90u + (esi_v & 1u) * 0xd44u);
     if ((flags & 2u) == 0)
         goto call_fail;
 

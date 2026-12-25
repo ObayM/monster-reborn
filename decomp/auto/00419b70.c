@@ -36,7 +36,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
             uint32_t count = RD16(0xa55d7e, off);
             if ((int32_t)count > 0) {
                 uint32_t j = 0;
-                uint32_t pp = Place_LinkKind + off;
+                uint32_t pp = ADDR(Place_LinkKind) + off;
                 do {
                     if ((RD8(pp, 0) & 0xf) == 9) {
                         int32_t W = (int32_t)GAME_VAR(uint32_t, 0x5f3004);
@@ -64,7 +64,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
 
     s[7] = GAME_VAR(uint32_t, 0x5f3004);
     {
-        uint32_t b = GAME_VAR(uint8_t, Duel_Seats);
+        uint32_t b = Duel_Seats;
         uint32_t w2 = RD16(self, 0x24);
         sign = 1 - 2 * (int32_t)(((~b) & 1) ^ ((~w2) & 1));
     }

@@ -30,7 +30,7 @@ GAME_FN(0x580f70, CDECLCALL, int32_t, CanUse_HornOfHeaven, (uint32_t param_1, ui
         return 0;
     }
 
-    entry = *(const uint32_t *)(uintptr_t)(Place_Card + 144u * uVar1 + 3396u * uVar4);
+    entry = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + 144u * uVar1 + 3396u * uVar4);
     if ((entry & 0xfff) == 0) {
         return 0;
     }

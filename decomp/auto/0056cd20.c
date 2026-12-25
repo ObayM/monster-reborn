@@ -2,8 +2,8 @@
 
 GAME_FN(0x56cd20, CDECLCALL, uint32_t, Banished_RemoveCard, (uint32_t param_1, const uint32_t *param_2)) {
     uint32_t sel = param_1 & 1;
-    uint8_t *counts = (uint8_t *)&GAME_VAR(uint8_t, Player_BanishedCount) + sel * 0xd44;
-    uint32_t *entries = (uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, Player_Banished) + sel * 0xd44);
+    uint8_t *counts = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Player_BanishedCount)) + sel * 0xd44;
+    uint32_t *entries = (uint32_t *)((uint8_t *)&Player_Banished + sel * 0xd44);
     uint8_t count = *counts;
     uint32_t i = 0;
 

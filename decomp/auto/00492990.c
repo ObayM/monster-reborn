@@ -70,7 +70,7 @@ GAME_FN(0x492990, CDECLCALL, uint32_t, String_ConcatCStr_492990, (uint32_t out_a
             uint8_t *tail;
 
             if (saddr == 0) {
-                saddr = String_Empty;
+                saddr = ADDR(String_Empty);
             }
 
             d = (uint32_t *)(tmp.data + tmp.len);
@@ -99,7 +99,7 @@ GAME_FN(0x492990, CDECLCALL, uint32_t, String_ConcatCStr_492990, (uint32_t out_a
     out->len = 0;
     out->cap = 0;
 
-    CALL(String_AssignSub, out, &tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, out, &tmp, 0, String_NoPosition);
 
     if (tmp.data != 0) {
         uint8_t *hdr = (uint8_t *)tmp.data - 1;

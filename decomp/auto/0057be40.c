@@ -14,7 +14,7 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, Target_ShadowOfEyes, (int32_t param_1, ui
     idx = (param_2 >> 8) & 0xff;
     off = (param_2 & 1) * 0xd44 + idx * 0x90;
 
-    if ((*(uint16_t *)(Place_Card + off) & 0xfff) == 0) {
+    if ((*(uint16_t *)(ADDR(Place_Card) + off) & 0xfff) == 0) {
         return 0;
     }
     if (side == ((*(uint8_t *)((uint8_t *)param_1 + 2)) & 1)) {
@@ -24,7 +24,7 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, Target_ShadowOfEyes, (int32_t param_1, ui
         return 0;
     }
 
-    flags = *(uint16_t *)(Place_Flags + off);
+    flags = *(uint16_t *)(ADDR(Place_Flags) + off);
     if (flags & 2) {
         return 0;
     }
@@ -36,17 +36,17 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, Target_ShadowOfEyes, (int32_t param_1, ui
         return 0;
     }
 
-    count = (int32_t)((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f);
+    count = (int32_t)((Trigger_State >> 8) & 0x7f);
     if (count <= 0) {
         return 0;
     }
 
     for (i = 0; i < count; i++) {
-        t = *(uint8_t *)(Trigger_Kinds + (uint32_t)i);
+        t = *(uint8_t *)(ADDR(Trigger_Kinds) + (uint32_t)i);
         if (t != 8 && t != 7) {
             continue;
         }
-        w = *(uint16_t *)(Trigger_Places + (uint32_t)i * 4);
+        w = *(uint16_t *)(ADDR(Trigger_Places) + (uint32_t)i * 4);
         if (side != ((w >> 8) & 1)) {
             continue;
         }

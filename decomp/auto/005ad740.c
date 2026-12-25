@@ -4,15 +4,15 @@ GAME_FN(0x5ad740, CDECLCALL, void, Summon_FromHand, (uint32_t p1, uint32_t p2, u
     uint32_t v, e, idx;
     if ((int32_t)p3 < 0) return;
     v = ((((p2 & 0xff) << 5) | (p3 & 0x1f)) << 1) |
-        ((GAME_VAR(uint32_t, Summon_Target) & 0xffffc000u) ^ (p1 & 1));
+        ((Summon_Target & 0xffffc000u) ^ (p1 & 1));
     if (p5 != 0) {
         v = (v & 0xffff7fffu) | 0x4000;
     } else {
         v = (v & 0xffffbfffu) | 0x8000;
     }
-    GAME_VAR(uint32_t, Summon_Target) = v;
+    Summon_Target = v;
     e = CALL(Field_CountActiveBoth, 0x47f);
-    v = GAME_VAR(uint32_t, Summon_Target);
+    v = Summon_Target;
     if (e != 0) v |= 0x4000;
     if (p4 != 0) {
         uint32_t b0 = p4 & 0xff;
@@ -34,19 +34,19 @@ GAME_FN(0x5ad740, CDECLCALL, void, Summon_FromHand, (uint32_t p1, uint32_t p2, u
         t <<= 2;
         t |= (b0 & 7);
         t <<= 16;
-        GAME_VAR(uint32_t, Summon_Target) = t | (v & 0x8000ffffu);
+        Summon_Target = t | (v & 0x8000ffffu);
     } else {
-        GAME_VAR(uint32_t, Summon_Target) = v & 0xf1ffffffu;
+        Summon_Target = v & 0xf1ffffffu;
     }
     idx = p2 + (p1 & 1) * 0x351 ;
     {
-        uint32_t old84 = GAME_VAR(uint32_t, Summon_Card) & 0xffff0000u;
-        GAME_VAR(uint16_t, Summon_How) = 2;
-        uint32_t w = GAME_VAR(uint16_t, Summon_State);
+        uint32_t old84 = GAME_VAR(uint32_t, ADDR(Summon_Card)) & 0xffff0000u;
+        Summon_How = 2;
+        uint32_t w = Summon_State;
         w = (w & 0xffe7) | 4;
-        uint32_t tv = GAME_VAR(uint32_t, Player_Hand + idx * 4);
-        GAME_VAR(uint16_t, Summon_State) = (uint16_t)w;
-        GAME_VAR(uint32_t, Summon_Card) = (tv & 0xfff) | old84;
+        uint32_t tv = GAME_VAR(uint32_t, ADDR(Player_Hand) + idx * 4);
+        Summon_State = (uint16_t)w;
+        GAME_VAR(uint32_t, ADDR(Summon_Card)) = (tv & 0xfff) | old84;
     }
     CALL(Player_PayChainEnergy, p1);
     CALL(Summon_Start);

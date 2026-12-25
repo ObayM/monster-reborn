@@ -1,18 +1,18 @@
 #include "../cards.h"
 
 /* asks for the target of a card's effect: a message, yes or no, picking it on the table, and then the effect on it. 1 when it's over */
-#define TARGET_STEP GAME_VAR(uint16_t, Chain_AskStep)   /* 0x80: with a card */
+#define TARGET_STEP Chain_AskStep   /* 0x80: with a card */
 #define TARGET_CARD ((uint8_t *)0xa55d14)          /* like the cards whose effect is running */
-#define MENU GAME_VAR(uint16_t, Menu_State)
-#define WHERE GAME_VAR(uint16_t, Menu_Place)
-#define INDEX GAME_VAR(uint8_t, Menu_Index)
+#define MENU Menu_State
+#define WHERE Menu_Place
+#define INDEX GAME_VAR(uint8_t, ADDR(Menu_Index))
 #define STEP_BY(n) (TARGET_STEP = (TARGET_STEP & ~0x7f) | ((TARGET_STEP + (n)) & 0x7f))
 /* asks whether to chain a card to the one just played, lets the player pick it and puts it on the chain. 1 when it's over */
 GAME_FN(0x5986a0, CDECLCALL, uint32_t, Chain_Ask, (void))
 {
     char line[0x100];
     uint32_t with = TARGET_STEP & 0x80, x, y, extra, player, place;
-    uint16_t *card = with ? (uint16_t *)Chain_AnsweredCard : 0, id;
+    uint16_t *card = with ? (uint16_t *)ADDR(Chain_AnsweredCard) : 0, id;
     switch (TARGET_STEP & 0x7f) {
     case 0:
         if (with) {
@@ -28,26 +28,26 @@ GAME_FN(0x5986a0, CDECLCALL, uint32_t, Chain_Ask, (void))
         MENU &= ~3;
         break;
     case 2:
-        if (!CALL(Cursor_IsOnCard) || GAME_VAR(uint8_t, Input_Pressed) & 2) {
+        if (!CALL(Cursor_IsOnCard) || GAME_VAR(uint8_t, ADDR(Input_Pressed)) & 2) {
             MENU &= ~1;
-            GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
+            Menu_Cursor &= 0xff00;
             CALL(Pointer_HideAction);
             if (CANCELLED) TARGET_STEP &= 0xff80;
             return 0;
         }
         if (!CALL(Cursor_HasMoved) && MENU & 1) CALL(Menu_Step);
         else {
-            x = GAME_VAR(uint32_t, Cursor_Player), y = GAME_VAR(uint32_t, Cursor_Place), extra = GAME_VAR(uint32_t, Cursor_Index);
+            x = Cursor_Player, y = Cursor_Place, extra = Cursor_Index;
             uint16_t clicked = CALL(Cursor_GetCard);
             if (y >= 12 && y <= 15 || (!y || y == 5 || y == 10 || y == 11) && clicked && (uint16_t)CALL(Cursor_GetCard)) {
-                GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
+                Menu_Cursor &= 0xff00;
                 uint16_t can = TARGET_STEP & 0x80 ? CALL(Chain_GetActions, card, x, y, extra) : CALL(Chain_CardActions, TARGET_CARD, x, y, extra);
-                GAME_VAR(uint16_t, Menu_Actions) = can;
+                Menu_Actions = can;
                 MENU = (MENU & ~1) | (can != 0);
             }
             CALL(Cursor_Remember);
             if (MENU & 1) CALL(Menu_Step);
-            else { GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00; CALL(Pointer_HideAction); }
+            else { Menu_Cursor &= 0xff00; CALL(Pointer_HideAction); }
         }
         if (!(MENU & 2)) return 0;
         break;

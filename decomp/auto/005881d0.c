@@ -25,7 +25,7 @@ GAME_FN(0x5881d0, CDECLCALL, uint16_t, Run_ShieldAndSword, (ScanCfg_5881d0 *cfg)
     uint32_t outer = 0;
     while (outer < 2) {
         eax_val = outer & 1;
-        uint8_t *base = (uint8_t *)Place_Flags + (outer & 1) * 0x0d44;
+        uint8_t *base = (uint8_t *)ADDR(Place_Flags) + (outer & 1) * 0x0d44;
         uint32_t inner = 0;
         while (inner < 5) {
             uint8_t *p = base + inner * 0x90;

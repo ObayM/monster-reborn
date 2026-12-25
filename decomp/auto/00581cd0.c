@@ -7,7 +7,7 @@ GAME_FN(0x581cd0, CDECLCALL, uint32_t, CanUse_Inspection, (uint8_t *param)) {
         return 1;
     }
 
-    uint8_t al = GAME_VAR(uint8_t, Duel_Phase);
+    uint8_t al = Duel_Phase;
     if ((al & 0xe) != 2) {
         return 0;
     }
@@ -16,12 +16,12 @@ GAME_FN(0x581cd0, CDECLCALL, uint32_t, CanUse_Inspection, (uint8_t *param)) {
     }
 
     uint32_t c = v & 1;
-    if (*(uint16_t *)((uint8_t *)Player_LifePoints + c * 0xd44) <= 0x1f4u) {
+    if (*(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + c * 0xd44) <= 0x1f4u) {
         return 0;
     }
 
     uint32_t d = (0xffffffffu - c) & 1;
-    if (*(uint8_t *)((uint8_t *)Player_HandCount + d * 0xd44) == 0) {
+    if (*(uint8_t *)((uint8_t *)ADDR(Player_HandCount) + d * 0xd44) == 0) {
         return 0;
     }
 

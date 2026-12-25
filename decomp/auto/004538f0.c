@@ -10,7 +10,7 @@ GAME_FN(0x4538f0, THISCALL, uint32_t, sub_4538f0, (uint8_t *self, uint32_t param
 
     int32_t level = FIELD(int32_t, self, 0x10);
     uint32_t alpha = 0xffu - (uint32_t)level;
-    uint8_t odd = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats) ^ word) & 1;
+    uint8_t odd = (uint8_t)(~Duel_Seats ^ word) & 1;
     int32_t shift = odd ? -(level / 4) : level / 4;
 
     uint8_t *obj = FIELD(uint8_t *, self, 0x20);

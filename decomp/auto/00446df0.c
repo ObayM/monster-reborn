@@ -30,7 +30,7 @@ GAME_FN(0x446df0, CDECLCALL, void, sub_446df0, (void)) {
     }
     CALL(sub_4834a0);
 
-    if (GAME_VAR(uint32_t, Duel_Seats) & 0x40) {
+    if (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 0x40) {
         if (GAME_VAR(uint8_t, 0xa54daf) != 1) goto done;
         GAME_VAR(uint8_t, 0xa54db0) = 0;
         goto done;

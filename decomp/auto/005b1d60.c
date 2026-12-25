@@ -3,7 +3,7 @@
 GAME_FN(0x5B1D60, CDECLCALL, uint32_t, Cpu_WantsEarthshaker, (uint8_t *param)) {
     uint32_t found = 0;
     uint32_t off = 0;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint32_t, Place_Card);
+    uint8_t *base = (uint8_t *)&Place_Card;
 
     do {
         uint32_t bank = (param[2] & 1u) ? 0u : 0xd44u;

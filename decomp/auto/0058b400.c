@@ -18,9 +18,9 @@ static void store32(uint8_t *p, uint32_t v) {
 
 GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (uint8_t *param_1)) {
     uint8_t *base = param_1;
-    uint16_t state = GAME_VAR(uint16_t, Ask_RunStep);
+    uint16_t state = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
     uint32_t idx = ((uint32_t)state >> 8) ^
-                   ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u);
+                   ((uint32_t)Duel_Phase & 1u);
     uint32_t cmd = (uint32_t)state & 0xffu;
 
     if ((base[4] & 4u) != 0)
@@ -34,7 +34,7 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (uint8_t *param_1)) {
     if (cmd == 0x7eu) {
         uint16_t v = (uint16_t)((((uint32_t)state & 0xff00u) + 0x100u) ^
                                 ((uint32_t)state & 0xffu));
-        GAME_VAR(uint16_t, Ask_RunStep) = v;
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = v;
         return (((v & 0xff00u) < 0x200u) ? 0x7fu : 0x64u);
     }
 
@@ -43,7 +43,7 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (uint8_t *param_1)) {
         uint32_t r = CALL(Field_CountFreeZones, idx);
 
         if (r != 0 &&
-            (((uint32_t)GAME_VAR(uint8_t, Ask_CostStep) >> (idx & 0x1fu)) & 1u) != 0 &&
+            (((uint32_t)GAME_VAR(uint8_t, ADDR(Ask_CostStep)) >> (idx & 0x1fu)) & 1u) != 0 &&
             load16(base + idx * 4u + 6u) != 0) {
             uint32_t off = idx * 4u + 6u;
             store32(slot, load32(base + off));
@@ -64,20 +64,20 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (uint8_t *param_1)) {
     }
 
     if (cmd == 0x80u) {
-        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)(state & 0xffu);
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)(state & 0xffu);
 
         uint8_t b = (uint8_t)CALL(Player_CanSpecialSummon, 0u);
         uint16_t u = (uint16_t)CALL(Player_CanSpecialSummon, 1u);
 
-        uint8_t oldbyte = GAME_VAR(uint8_t, Ask_CostStep);
-        uint16_t oldlow = GAME_VAR(uint16_t, Ask_CostStep);
-        uint16_t oldhigh = GAME_VAR(uint16_t, Ask_TargetStep);
+        uint8_t oldbyte = GAME_VAR(uint8_t, ADDR(Ask_CostStep));
+        uint16_t oldlow = Ask_CostStep;
+        uint16_t oldhigh = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
 
         uint16_t low = (uint16_t)(
             ((uint16_t)((uint32_t)b ^ (uint32_t)oldbyte) ^ oldlow) |
             (uint16_t)((u & 0x7fu) << 1)
         );
-        GAME_VAR(uint32_t, Ask_CostStep) = ((uint32_t)oldhigh << 16) | (uint32_t)low;
+        GAME_VAR(uint32_t, ADDR(Ask_CostStep)) = ((uint32_t)oldhigh << 16) | (uint32_t)low;
 
         CALL(Trigger_Hold);
         return 0x7fu;

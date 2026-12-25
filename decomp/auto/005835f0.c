@@ -2,14 +2,14 @@
 
 /* Graceful Dice's kind of effect: call it, throw, and the winner may pick one of the other's cards. Returns the next step */
 #define OWN(card) (EFFECT_AT(card) << 15)
-#define PICKED_PLAYER GAME_VAR(uint32_t, Cursor_Player)
-#define PICKED_PLACE (GAME_VAR(uint32_t, Cursor_Place) + GAME_VAR(uint32_t, Cursor_Index))
+#define PICKED_PLAYER Cursor_Player
+#define PICKED_PLACE (Cursor_Place + Cursor_Index)
 GAME_FN(0x5835f0, CDECLCALL, uint16_t, Run_TimeWizard, (uint8_t *effect))
 {
     if (effect[4] & 4) return 0;
     char with[0x100], line[0x100];
     uint32_t id, extra;   /* the owner is read anew each time, calls may change it */
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x80:
         send_message(OWN(effect) | 0x94, EFFECT_AT(effect) >> 1 & 0x1f, 0, 0);
         if (COMPUTER(OWNER(effect))) ANSWER = CALL(Rand_Range, 2);

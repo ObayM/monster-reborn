@@ -35,7 +35,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
             if (CALL(Registry_QueryString, CALL(sub_4117c0, self), W(section2), W(key2), &dir, 0x100)) {
                 Str_410b50 found;
                 uint32_t got = CALL(sub_5412d0, &found);
-                CALL(String_AssignSub, &dir, got, 0, GAME_VAR(uint32_t, String_NoPosition));
+                CALL(String_AssignSub, &dir, got, 0, String_NoPosition);
                 CALL(RefString_Release, &found, 1);
             }
             CALL(Path_StripFileName, &dir);
@@ -43,7 +43,7 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
             uint32_t value[4], key3[4], section3[4];
             *(uint8_t *)value = dir.alloc;
             CALL(RefString_Release, value, 0);
-            CALL(String_AssignSub, value, &dir, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AssignSub, value, &dir, 0, String_NoPosition);
             TEXT(key3, STR(0x5eb728, "CommonDir"), &byte12);
             TEXT(section3, STR(0x5eb720, "system"), &byte13);
             CALL(RegSetValue_482540, CALL(sub_4117c0, self), W(section3), W(key3), W(value));
@@ -52,13 +52,13 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     {
         Str_410b50 path, name;
         CALL(String_ConcatCStr_404300, &path, &dir, STR(0x5eb6e8, "\\system.dat"));
-        const char *text = path.ptr ? path.ptr : (char *)String_Empty;
+        const char *text = path.ptr ? path.ptr : (char *)ADDR(String_Empty);
         name.alloc = byte12;
         CALL(RefString_Release, &name, 0);
         CALL(String_AssignN, &name, text, __builtin_strlen(text));
         uint8_t *config = (uint8_t *)GAME_VAR(uint32_t, 0x5f33fc);
         if (CALL(String_CompareCStr, &name, 0x5f23d4)) {
-            CALL(String_AssignSub, config + 0x34, &name, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AssignSub, config + 0x34, &name, 0, String_NoPosition);
             if (CALL(sub_483440, config)) config[0x30] = 1;
         }
         CALL(RefString_Release, &name, 1);

@@ -10,7 +10,7 @@ GAME_FN(0x57f2f0, CDECLCALL, uint32_t, CanUse_CocoonOfEvolution, (uint8_t *param
     }
 
     slot = (uint32_t)param_1[2] & 1;
-    if ((GAME_VAR(uint32_t, Player_State + slot * 0xd44) & 0x20000) != 0) {
+    if ((GAME_VAR(uint32_t, ADDR(Player_State) + slot * 0xd44) & 0x20000) != 0) {
         return 0;
     }
 

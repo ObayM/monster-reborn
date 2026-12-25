@@ -20,6 +20,6 @@ GAME_FN(0x57a9a0, CDECLCALL, uint32_t, Target_TributeToTheDoomed, (uint16_t *par
             return 0;
     }
 
-    value = (&GAME_VAR(uint32_t, Place_Card))[idx * 0x24u + (side & 1u) * 0x351u];
+    value = (&Place_Card)[idx * 0x24u + (side & 1u) * 0x351u];
     return (value & 0xfffu) != 0 ? 1u : 0u;
 }

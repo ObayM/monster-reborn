@@ -17,7 +17,7 @@ GAME_FN(0x58dec0, CDECLCALL, uint16_t, Run_DarkMagicCurtain, (Msg_58dec0 *msg)) 
     uint32_t result;
 
     if ((msg->field4 & 4u) == 0) {
-        mode = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+        mode = (uint32_t)Ask_RunStep;
 
         if (mode == 0x7e) {
             uint32_t ev = (((uint32_t)(msg->flags & 1u)) << 15) | 0x60u;
@@ -43,7 +43,7 @@ GAME_FN(0x58dec0, CDECLCALL, uint16_t, Run_DarkMagicCurtain, (Msg_58dec0 *msg)) 
             }
 
             side = msg->flags & 1u;
-            if (FIELD(uint32_t, (uint8_t *)&GAME_VAR(uint8_t, Player_State), side * 0xd44u) & 0x10000u) {
+            if (FIELD(uint32_t, (uint8_t *)&GAME_VAR(uint8_t, ADDR(Player_State)), side * 0xd44u) & 0x10000u) {
                 return 0;
             }
 

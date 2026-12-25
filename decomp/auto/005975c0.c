@@ -6,13 +6,13 @@ GAME_FN(0x5975c0, CDECLCALL, uint16_t, Chain_CardActions,
     switch (p3) {
     case 0:
     case 5:
-        if (CALL(Effect_CanUseAt, p1, GAME_VAR(uint32_t, Duel_Seats) & 1u, p2, p3 + p4) != 0)
+        if (CALL(Effect_CanUseAt, p1, GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u, p2, p3 + p4) != 0)
             return 8;
         return 0;
 
     case 0xb: {
         uint32_t elem = p4 + (p2 & 1u) * 0x351u;
-        volatile uint16_t *rec = (volatile uint16_t *)(Player_Hand + elem * 4u);
+        volatile uint16_t *rec = (volatile uint16_t *)(ADDR(Player_Hand) + elem * 4u);
 
         if ((int32_t)CALL(Card_SpellSpeed, (uint32_t)*rec & 0xfffu) <= 0)
             return 0;
@@ -30,8 +30,8 @@ GAME_FN(0x5975c0, CDECLCALL, uint16_t, Chain_CardActions,
     case 0xf: {
         uint32_t a = CALL(Menu_CanViewPile, p2, p3);
         uint32_t b = CALL(Menu_CanUsePile, p1,
-                                GAME_VAR(uint32_t, Cursor_Player),
-                                GAME_VAR(uint32_t, Cursor_Place));
+                                Cursor_Player,
+                                Cursor_Place);
         return ((a & 0xffffu) | (b & 0xffffu)) & 0xffffu;
     }
 

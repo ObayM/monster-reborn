@@ -17,13 +17,13 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
     uint32_t parity = (uint32_t)second & 1u;
     uint32_t index = ((uint32_t)second >> 1) & 0x1fu;
     uint32_t entry = *(volatile uint32_t *)(uintptr_t)(
-        Place_Card + index * 0x90u + parity * 0xd44u);
+        ADDR(Place_Card) + index * 0x90u + parity * 0xd44u);
 
     if ((entry & 0xfffu) != (uint32_t)first) {
         return 0;
     }
 
-    uint32_t state = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t state = (uint32_t)Ask_RunStep;
 
     switch (state - 0x78u) {
     case 0: {
@@ -51,34 +51,34 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
     }
 
     case 5: {
-        uint8_t counter = (uint8_t)(GAME_VAR(uint8_t, Ask_CostStep) + 1u);
-        GAME_VAR(uint8_t, Ask_CostStep) = counter;
+        uint8_t counter = (uint8_t)(GAME_VAR(uint8_t, ADDR(Ask_CostStep)) + 1u);
+        GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = counter;
 
         if (counter < 0x0bu) {
             return 0x7eu;
         }
 
-        uint32_t old = (uint32_t)GAME_VAR(uint8_t, Ask_RunCount);
+        uint32_t old = (uint32_t)Ask_RunCount;
         uint16_t tmp = (uint16_t)(old * 0x100u + 0x100u);
-        GAME_VAR(uint8_t, Ask_RunCount) = (uint8_t)(tmp >> 8);
+        Ask_RunCount = (uint8_t)(tmp >> 8);
         return 0x78u + ((tmp < 0x200u) ? 7u : 0u);
     }
 
     case 6: {
         uint32_t chosen = parity;
-        if (GAME_VAR(uint8_t, Ask_RunCount) == 0) {
+        if (Ask_RunCount == 0) {
             chosen = 1u - parity;
         }
 
         uint32_t col = chosen & 1u;
-        uint32_t row = (uint32_t)GAME_VAR(uint8_t, Ask_CostStep);
+        uint32_t row = (uint32_t)GAME_VAR(uint8_t, ADDR(Ask_CostStep));
         uint32_t raw = *(volatile uint32_t *)(uintptr_t)(
-            Place_Card + row * 0x90u + col * 0xd44u);
+            ADDR(Place_Card) + row * 0x90u + col * 0xd44u);
         uint32_t key = raw & 0xfffu;
 
         if (key != 0u && (chosen != parity || row != index)) {
             uint8_t flags = *(volatile uint8_t *)(uintptr_t)(
-                Place_Flags + row * 0x90u + col * 0xd44u);
+                ADDR(Place_Flags) + row * 0x90u + col * 0xd44u);
 
             if ((flags & 2u) != 0) {
                 uint32_t result = 0;
@@ -100,7 +100,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
                 }
 
                 uint32_t raw2 = *(volatile uint32_t *)(uintptr_t)(
-                    Place_Card + row * 0x90u + col * 0xd44u);
+                    ADDR(Place_Card) + row * 0x90u + col * 0xd44u);
                 uint32_t key2 = raw2 & 0xfffu;
                 uint16_t id2 =
                     (uint16_t)CALL(Card_Kind, key2);
@@ -115,11 +115,11 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
     }
 
     case 7:
-        GAME_VAR(uint8_t, Ask_CostStep) = 5;
+        GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = 5;
         return 0x7eu;
 
     case 8:
-        GAME_VAR(uint8_t, Ask_RunCount) = 0;
+        Ask_RunCount = 0;
         return 0x7fu;
 
     default:

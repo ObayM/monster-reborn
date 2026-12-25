@@ -5,7 +5,7 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t a, int3
     uint32_t off = (uint32_t)b * 0x90 + (a & 1) * 0xd44;
     uint32_t v1, v2, i;
 
-    if ((GAME_VAR(uint32_t, Place_Card + off) & 0xfff) == 0)
+    if ((GAME_VAR(uint32_t, ADDR(Place_Card) + off) & 0xfff) == 0)
         return 0xffffffff;
 
     v1 = CALL(Monster_Race, a, (uint32_t)b) & 0xffff;
@@ -13,18 +13,18 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t a, int3
 
     if (b >= 5)
         return 0xffffffff;
-    if ((GAME_VAR(uint8_t, Place_Flags + off) & 2) == 0)
+    if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + off) & 2) == 0)
         return 0xffffffff;
     if (CALL(Monster_IgnoresSpells, a, (uint32_t)b) != 0)
         return 0xffffffff;
 
     for (i = 0; (int32_t)i < 2; i++) {
         uint32_t o = (i & 1) * 0xd44;
-        uint32_t c = GAME_VAR(uint16_t, FieldPlace_Card + o) & 0xfff;
+        uint32_t c = GAME_VAR(uint16_t, ADDR(FieldPlace_Card) + o) & 0xfff;
         uint32_t id;
         if ((uint16_t)c == 0) continue;
-        if (GAME_VAR(uint8_t, FieldPlace_State + o) & 0x20) continue;
-        if ((GAME_VAR(uint8_t, FieldPlace_Flags + o) & 2) == 0) continue;
+        if (GAME_VAR(uint8_t, ADDR(FieldPlace_State) + o) & 0x20) continue;
+        if ((GAME_VAR(uint8_t, ADDR(FieldPlace_Flags) + o) & 2) == 0) continue;
 
         id = CALL(Card_Kind, c) & 0xffff;
         if ((int32_t)id > 0x42d) {
@@ -37,7 +37,7 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t a, int3
                     return i;
             }
         } else if (id == 0x42d) {
-            if (GAME_VAR(uint8_t, Place_Flags + off) & 1)
+            if (GAME_VAR(uint8_t, ADDR(Place_Flags) + off) & 1)
                 return i;
         } else {
             if ((int32_t)id < 0x149 || (int32_t)id > 0x14e) continue;

@@ -10,14 +10,14 @@ GAME_FN(0x57f810, CDECLCALL, uint32_t, CanUse_BlastJuggler,
 
     if (param_3 != 0) return 0;
 
-    cl = GAME_VAR(uint8_t, Duel_Phase);
+    cl = Duel_Phase;
     ax = *(uint16_t *)((uint8_t *)param_1 + 2);
     if ((((uint8_t)(ax & 0xff) ^ cl) & 1) != 0) return 0;
     if ((cl & 0xe) != 2) return 0;
 
     u0 = (uint32_t)ax & 1;
     u1 = ((uint32_t)ax >> 1) & 0x1f;
-    if ((*(uint8_t *)((uint32_t)Place_Flags + u0 * 0xd44u + u1 * 0x90u) & 2) == 0) return 0;
+    if ((*(uint8_t *)((uint32_t)ADDR(Place_Flags) + u0 * 0xd44u + u1 * 0x90u) & 2) == 0) return 0;
 
     if (CALL(Place_CanTribute, u0, u0, u1) == 0) return 0;
 

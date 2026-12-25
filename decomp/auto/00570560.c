@@ -2,7 +2,7 @@
 
 GAME_FN(0x570560, CDECLCALL, uint32_t, Place_CountCards, (uint32_t side, int32_t what)) {
     uint32_t idx = side & 1;
-    uint8_t *base = (uint8_t *)(Player_HandCount + idx * 0xd44);
+    uint8_t *base = (uint8_t *)(ADDR(Player_HandCount) + idx * 0xd44);
     switch (what) {
     case 0xb:
         return FIELD(uint8_t, base, 0);

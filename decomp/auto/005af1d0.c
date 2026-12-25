@@ -5,7 +5,7 @@ GAME_FN(0x5af1d0, CDECLCALL, uint32_t, Cpu_PickStrongestInHand, (uint8_t *base, 
     uint32_t bestIndex = 0xffffffffu;
     uint32_t esi = (param_2 & 1u) * 0xd44u;
 
-    if (GAME_VAR(uint8_t, Player_HandCount + esi) != 0) {
+    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
         uint32_t i = 0;
         do {
             uint32_t card = (uint32_t)(*(uint16_t *)(base + esi + 0x6d0u + i * 4u)) & 0xfffu;
@@ -28,14 +28,14 @@ GAME_FN(0x5af1d0, CDECLCALL, uint32_t, Cpu_PickStrongestInHand, (uint8_t *base, 
                 }
             }
             i++;
-        } while ((int32_t)i < (int32_t)(uint32_t)GAME_VAR(uint8_t, Player_HandCount + esi));
+        } while ((int32_t)i < (int32_t)(uint32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
 
         if ((int32_t)bestIndex > -1) {
             return bestIndex;
         }
     }
 
-    if (GAME_VAR(uint8_t, Player_HandCount + esi) != 0) {
+    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
         uint32_t i = 0;
         do {
             uint32_t card = (uint32_t)(*(uint16_t *)(base + esi + 0x6d0u + i * 4u)) & 0xfffu;
@@ -55,7 +55,7 @@ GAME_FN(0x5af1d0, CDECLCALL, uint32_t, Cpu_PickStrongestInHand, (uint8_t *base, 
                 }
             }
             i++;
-        } while ((int32_t)i < (int32_t)(uint32_t)GAME_VAR(uint8_t, Player_HandCount + esi));
+        } while ((int32_t)i < (int32_t)(uint32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
     }
 
     return bestIndex;

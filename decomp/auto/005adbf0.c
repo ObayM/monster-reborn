@@ -7,10 +7,10 @@ GAME_FN(0x5adbf0, CDECLCALL, void, Summon_Itself, (uint32_t param_1, uint32_t pa
     uint32_t u = ((uint32_t)(param_5 == 0) << 9) | (param_2 & 0xff) | 0x100;
     u = (u << 5) | (param_3 & 0x1f);
     u <<= 1;
-    uint32_t c = u | ((GAME_VAR(uint32_t, Summon_Target) & 0xffff4000) ^ (param_1 & 1));
+    uint32_t c = u | ((Summon_Target & 0xffff4000) ^ (param_1 & 1));
 
     if (param_4 == 0) {
-        GAME_VAR(uint32_t, Summon_Target) = c & 0xf1ffffff;
+        Summon_Target = c & 0xf1ffffff;
     } else {
         uint32_t b4 = (param_4 >> 8) & 0xff;
         uint32_t b1 = (param_4 >> 16) & 0xff;
@@ -22,19 +22,19 @@ GAME_FN(0x5adbf0, CDECLCALL, void, Summon_Itself, (uint32_t param_1, uint32_t pa
         x = (x << 1) | (param_4 & 0x80);
         x = (x << 2) | (param_4 & 7);
         x <<= 16;
-        GAME_VAR(uint32_t, Summon_Target) = x | (c & 0x8000ffff);
+        Summon_Target = x | (c & 0x8000ffff);
     }
 
     uint32_t index = param_2 + 0x351 * (param_1 & 1);
-    uint32_t src = Player_Hand + index * 4;
+    uint32_t src = ADDR(Player_Hand) + index * 4;
 
-    GAME_VAR(uint32_t, Summon_Card) = (GAME_VAR(uint32_t, Summon_Card) & 0xffff0000)
+    GAME_VAR(uint32_t, ADDR(Summon_Card)) = (GAME_VAR(uint32_t, ADDR(Summon_Card)) & 0xffff0000)
                                  | (*(uint32_t *)src & 0xfff);
     CALL(Card_Copy, (uint32_t)0xa55088, src);
 
-    uint16_t v = GAME_VAR(uint16_t, Summon_State);
-    GAME_VAR(uint16_t, Summon_How) = 5;
-    GAME_VAR(uint16_t, Summon_State) = (uint16_t)((v & 0xfffb) | 0x18);
+    uint16_t v = Summon_State;
+    Summon_How = 5;
+    Summon_State = (uint16_t)((v & 0xfffb) | 0x18);
 
     CALL(Player_PayChainEnergy, param_1);
     CALL(Summon_Start);

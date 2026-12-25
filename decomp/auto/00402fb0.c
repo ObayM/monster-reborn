@@ -15,7 +15,7 @@ GAME_FN(0x402fb0, CDECLCALL, uint8_t *, sub_402fb0, (uint8_t *out, uint32_t a2, 
     FIELD(uint32_t, out, 4) = 0;
     FIELD(uint32_t, out, 8) = 0;
     FIELD(uint32_t, out, 12) = 0;
-    CALL(String_AssignSub, out, tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, out, tmp, 0, String_NoPosition);
     buf = (uint8_t *)FIELD(uint32_t, tmp, 4);
     if (buf != NULL) {
         c = buf[-1];

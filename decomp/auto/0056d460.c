@@ -5,7 +5,7 @@ GAME_FN(0x56d460, CDECLCALL, uint32_t, Hand_Shuffle, (uint32_t param)) {
         return 0;
 
     uint32_t idx = param & 1u;
-    uint8_t count = (&GAME_VAR(uint8_t, Player_HandCount))[idx * 0xd44u];
+    uint8_t count = (&Player_HandCount)[idx * 0xd44u];
     if (count < 2)
         return 0;
 
@@ -14,7 +14,7 @@ GAME_FN(0x56d460, CDECLCALL, uint32_t, Hand_Shuffle, (uint32_t param)) {
         return 1;
 
     uint32_t esi = idx * 0x351u;
-    uint32_t *arr = &GAME_VAR(uint32_t, Player_Hand);
+    uint32_t *arr = &Player_Hand;
     uint32_t *iptr = &arr[esi + n];
     int32_t range = (int32_t)count;
     uint32_t counter = n;

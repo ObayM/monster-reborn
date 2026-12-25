@@ -5,7 +5,7 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32
     uint16_t a, b, c, d;
     uint32_t t, r;
 
-    if ((GAME_VAR(uint32_t, Duel_Seats) & 0x180) == 0x80)
+    if ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 0x180) == 0x80)
         return;
 
     a = (uint16_t)p1;
@@ -39,12 +39,12 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32
         break;
     }
 
-    if (GAME_VAR(uint16_t, Event_Count) < 0x100) {
-        GAME_VAR(uint16_t, Event_List + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = a;
-        GAME_VAR(uint16_t, 0xa550aa + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = b;
-        GAME_VAR(uint16_t, 0xa550ac + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = c;
-        GAME_VAR(uint16_t, 0xa550ae + (GAME_VAR(uint32_t, Event_Count) & 0xffff) * 8) = d;
-        GAME_VAR(uint16_t, Event_Count) = GAME_VAR(uint16_t, Event_Count) + 1;
+    if (Event_Count < 0x100) {
+        GAME_VAR(uint16_t, ADDR(Event_List) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = a;
+        GAME_VAR(uint16_t, 0xa550aa + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = b;
+        GAME_VAR(uint16_t, 0xa550ac + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = c;
+        GAME_VAR(uint16_t, 0xa550ae + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = d;
+        Event_Count = Event_Count + 1;
     }
 
     rec[3] = d;

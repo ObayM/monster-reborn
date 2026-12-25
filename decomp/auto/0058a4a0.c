@@ -17,13 +17,13 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, Run_ReviveWithLink, (ActionSlot *self)) {
     uint32_t flags = self->flags;
     uint32_t bit0 = flags & 1;
     uint32_t idx = (flags >> 1) & 0x1f;
-    uint32_t tableVal = *(const uint32_t *)(Place_Card + idx * 144u + bit0 * 3396u);
+    uint32_t tableVal = *(const uint32_t *)(ADDR(Place_Card) + idx * 144u + bit0 * 3396u);
     uint8_t mode;
 
     if ((tableVal & 0xfff) != self->cardId)
         return 0;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
+    mode = Ask_RunStep;
     if (mode == 0x64) {
         CALL(Trigger_Release);
         return 0;
@@ -33,13 +33,13 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, Run_ReviveWithLink, (ActionSlot *self)) {
         if (id == 0x447) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
-            uint32_t g = (((GAME_VAR(uint32_t, Summon_Target) >> 1) & 0x1f) << 8) | b;
+            uint32_t g = (((Summon_Target >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
             CALL(Event_AddLink, b, l, g, 6);
         } else if (id == 0x488) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
-            uint32_t g = (((GAME_VAR(uint32_t, Summon_Target) >> 1) & 0x1f) << 8) | b;
+            uint32_t g = (((Summon_Target >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
             CALL(Place_LinkEquip, b, l, g);
         }

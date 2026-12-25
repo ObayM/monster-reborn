@@ -4,7 +4,7 @@ GAME_FN(0x58d220, CDECLCALL, uint16_t, Run_MagicArmShield, (uint8_t *p, uint32_t
     uint32_t uVar3 = CALL(Effect_GetTarget, p, 0);
     if (FIELD(uint8_t, p, 4) & 4) return 0;
 
-    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t mode = Ask_RunStep;
     if (mode == 0x7f) {
         CALL(Question_FinishFight, 1);
         return 0;
@@ -13,7 +13,7 @@ GAME_FN(0x58d220, CDECLCALL, uint16_t, Run_MagicArmShield, (uint8_t *p, uint32_t
 
     if (CALL(CanUse_MirrorForce, p, arg2, 0) == 0) return 0;
 
-    uint32_t gflags = GAME_VAR(uint8_t, Duel_Flags);
+    uint32_t gflags = GAME_VAR(uint8_t, ADDR(Duel_Flags));
     if (gflags & 1) return 0;
     if (!(gflags & 2)) return 0;
 

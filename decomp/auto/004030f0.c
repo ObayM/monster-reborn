@@ -6,7 +6,7 @@ GAME_FN(0x4030f0, CDECLCALL, void, sub_4030f0, (uint32_t param_1, uint32_t param
     uint32_t edi = 0;
     uint32_t esi = 0;
 
-    if (param_1 == ((uint32_t)(uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1)) {
+    if (param_1 == ((uint32_t)(uint8_t)(~Duel_Seats) & 1)) {
         if (param_2 == 0x420) {
             edi = 0; esi = 0x1000003f;
         } else if (param_2 == 0x3de) {

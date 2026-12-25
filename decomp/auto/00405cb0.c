@@ -9,8 +9,8 @@ struct SRef_405cb0 {
 };
 
 static void Advance_405cb0(void) {
-    uint32_t v = GAME_VAR(uint32_t, Command_State);
-    GAME_VAR(uint32_t, Command_State) = v ^ (((v + 1) ^ v) & 0x7f);
+    uint32_t v = Command_State;
+    Command_State = v ^ (((v + 1) ^ v) & 0x7f);
 }
 
 static int RunObjs_405cb0(void) {
@@ -31,9 +31,9 @@ static int RunObjs_405cb0(void) {
 
 /* state machine step for a pending card/summon action driven by globals Event_Current/Event_Arg2 and Command_State */
 GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
-    uint32_t l28 = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
-    uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, Event_Current) >> 16));
-    uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
+    uint32_t l28 = (Event_Current & 0xffff) >> 15;
+    uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(Event_Current >> 16));
+    uint32_t d4 = Event_Arg2;
     uint32_t uVar12 = d4 & 0xff;
     uint32_t l24 = (d4 >> 8) & 0xff;
     uint32_t uVar11 = (d4 >> 16) & 0xff;
@@ -45,7 +45,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         l20 = 10;
         l24 = 0;
     }
-    uint32_t st = GAME_VAR(uint32_t, Command_State) & 0x7f;
+    uint32_t st = Command_State & 0x7f;
     if (st > 3) return;
     if (st == 0) {
         if (l14 == 0) {
@@ -62,7 +62,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     }
     if (st == 3) {
         if (RunObjs_405cb0()) return;
-        GAME_VAR(uint32_t, Command_State) &= 0xffffbfff;
+        Command_State &= 0xffffbfff;
         return;
     }
     if (st == 2) {
@@ -105,7 +105,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         uint32_t uStack1c = 0;
         uint16_t uStack2a;
         if (RunObjs_405cb0()) return;
-        CALL(Card_Copy, 0xa558b0, Player_Hand + 4 * (uVar12 + (l28 & 1) * 0x351));
+        CALL(Card_Copy, 0xa558b0, ADDR(Player_Hand) + 4 * (uVar12 + (l28 & 1) * 0x351));
         w1 = (((uVar12 | (uVar11 << 9)) << 6) | (l28 & 1) | 0x16) & 0xffff;
         w2 = (((((l24 & 0xff) | (uVar11 << 9)) << 5) | (l20 & 0x1f)) << 1 | (l28 & 1)) & 0xffff;
         uStack1c = w1;

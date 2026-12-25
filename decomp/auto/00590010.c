@@ -16,7 +16,7 @@ GAME_FN(0x590010, CDECLCALL, uint16_t, Run_CardOfSafeReturn, (TableRecord *recor
         uint32_t lsb = selector & 1;
         uint32_t row = (selector >> 1) & 0x1f;
         uint32_t offset = row * 0x90u + lsb * 0xd44u;
-        uint32_t entry = GAME_VAR(uint32_t, Place_Card + offset) & 0xfffu;
+        uint32_t entry = GAME_VAR(uint32_t, ADDR(Place_Card) + offset) & 0xfffu;
 
         if ((uint16_t)entry == record->value &&
             (selector & 0x3000u) == 0x1000u) {

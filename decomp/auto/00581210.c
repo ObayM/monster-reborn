@@ -25,7 +25,7 @@ GAME_FN(0x581210, CDECLCALL, uint32_t, CanUse_MirrorForce,
     if (id == 0x2adu) {
         uint32_t bit = FIELD(uint8_t, state, 2) & 1u;
         uint32_t sel = (0xffffffffu - bit) & 1u;
-        uint8_t *entry = (uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + sel * 0xd44u;
+        uint8_t *entry = (uint8_t *)&Place_Flags + sel * 0xd44u;
         int i;
 
         for (i = 0; i < 5; ++i, entry += 0x90) {
@@ -51,7 +51,7 @@ GAME_FN(0x581210, CDECLCALL, uint32_t, CanUse_MirrorForce,
     if (id == 0x420u) {
         uint32_t bit = FIELD(uint8_t, state, 2) & 1u;
         uint32_t sel = (0xffffffffu - bit) & 1u;
-        uint8_t *entry = (uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + sel * 0xd44u;
+        uint8_t *entry = (uint8_t *)&Place_Flags + sel * 0xd44u;
         int i;
 
         for (i = 0; i < 5; ++i, entry += 0x90) {

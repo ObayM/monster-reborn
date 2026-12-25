@@ -16,12 +16,12 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, CanUse_Polymerization, (uint32_t param_1)
         return 0;
     }
 
-    if (flag == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+    if (flag == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
         CALL(Hint_Set, 0xe);
     }
 
-    count_word = &GAME_VAR(uint16_t, Player_GraveCount) + flag * 0x6a2;
-    entry = &GAME_VAR(uint16_t, Player_Fusion) + flag * 0x6a2;
+    count_word = &Player_GraveCount + flag * 0x6a2;
+    entry = &Player_Fusion + flag * 0x6a2;
 
     w = *count_word;
     if ((w & 0xff00) == 0) {

@@ -8,7 +8,7 @@ GAME_FN(0x57c250, CDECLCALL, uint32_t, Target_Spiritualism, (uint32_t param1, ui
         return 0;
     }
 
-    uint32_t entry = *(const uint32_t *)(Place_Card
+    uint32_t entry = *(const uint32_t *)(ADDR(Place_Card)
                                          + high_byte * 0x90u
                                          + (low_byte & 1u) * (0x351u * 4u));
 

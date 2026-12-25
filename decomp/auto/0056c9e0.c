@@ -3,7 +3,7 @@
 GAME_FN(0x56c9e0, CDECLCALL, void, Grave_BringSerialToTop, (uint32_t param_1, uint32_t param_2)) {
     uint32_t a = param_1 & 1;
     uint32_t baseIdx = a * 0x351;
-    uint8_t *countp = (uint8_t *)(Player_GraveCount + baseIdx * 4);
+    uint8_t *countp = (uint8_t *)(ADDR(Player_GraveCount) + baseIdx * 4);
 
     uint32_t count = *countp;
     int32_t i = (int32_t)count - 1;
@@ -11,7 +11,7 @@ GAME_FN(0x56c9e0, CDECLCALL, void, Grave_BringSerialToTop, (uint32_t param_1, ui
         return;
 
     uint32_t key = param_2 & 0xffff;
-    uint32_t *p = (uint32_t *)(Player_Grave + (baseIdx + (uint32_t)i) * 4);
+    uint32_t *p = (uint32_t *)(ADDR(Player_Grave) + (baseIdx + (uint32_t)i) * 4);
 
     for (;;) {
         uint32_t v = *p;
@@ -25,8 +25,8 @@ GAME_FN(0x56c9e0, CDECLCALL, void, Grave_BringSerialToTop, (uint32_t param_1, ui
             return;
     }
 
-    uint32_t *entry = (uint32_t *)(Player_Grave + (baseIdx + (uint32_t)i) * 4);
-    uint32_t *last = (uint32_t *)(Player_Grave + (baseIdx + count) * 4);
+    uint32_t *entry = (uint32_t *)(ADDR(Player_Grave) + (baseIdx + (uint32_t)i) * 4);
+    uint32_t *last = (uint32_t *)(ADDR(Player_Grave) + (baseIdx + count) * 4);
     CALL(Card_Swap, entry, last);
 
     uint32_t newCount = *countp;

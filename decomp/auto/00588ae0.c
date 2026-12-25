@@ -12,10 +12,10 @@ GAME_FN(0x588ae0, CDECLCALL, uint16_t, Run_ChangeTargetStats, (uint8_t *arg)) {
     }
     ebx = (uint32_t)(uintptr_t)arg;
     idx = ((ebx >> 8) & 0xff) * 0x90 + (ebx & 1) * 0xd44;
-    if ((FIELD(uint8_t, (void *)Place_Flags, idx) & 2) == 0) {
+    if ((FIELD(uint8_t, (void *)ADDR(Place_Flags), idx) & 2) == 0) {
         return 0;
     }
-    if ((FIELD(uint32_t, (void *)Place_Card, idx) & 0xfff) == 0) {
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), idx) & 0xfff) == 0) {
         return 0;
     }
     bit = FIELD(uint8_t, card, 2) & 1;

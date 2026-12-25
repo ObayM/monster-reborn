@@ -11,7 +11,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, Run_WeatherReport, (State_585f50 *self)) 
     uint32_t mask = 0;
     int32_t off = 0x2d0;
     int32_t slot = 5;
-    uint8_t *table = (uint8_t *)Place_Card;
+    uint8_t *table = (uint8_t *)ADDR(Place_Card);
 
     while (off < 0x5a0) {
         uint32_t side = (uint32_t)(((uint8_t *)self)[2] & 1u);
@@ -37,7 +37,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, Run_WeatherReport, (State_585f50 *self)) 
 
     if (mask != 0u) {
         uint16_t w1 = self->v1;
-        uint8_t g = GAME_VAR(uint8_t, Duel_Phase);
+        uint8_t g = Duel_Phase;
         uint32_t val = (uint32_t)(g & 1u) ^ (uint32_t)(w1 & 1u);
 
         if (((((uint8_t)w1) ^ g) & 1u) == 0u && (g & 0x0eu) == 0x08u) {

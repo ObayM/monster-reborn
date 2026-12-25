@@ -2,9 +2,9 @@
 
 GAME_FN(0x56cef0, CDECLCALL, void, Hand_AddCard, (uint32_t side, uint32_t *entry)) {
     uint32_t idx = side & 1;
-    uint16_t *counter = (uint16_t *)(Player_HandCount + idx * 0x351 * 4);
+    uint16_t *counter = (uint16_t *)(ADDR(Player_HandCount) + idx * 0x351 * 4);
     uint32_t cnt = *(uint8_t *)counter;
-    uint32_t *slot = (uint32_t *)(Player_Hand + (cnt + idx * 0x351) * 4);
+    uint32_t *slot = (uint32_t *)(ADDR(Player_Hand) + (cnt + idx * 0x351) * 4);
     uint32_t v = *entry;
     uint16_t id, t;
 

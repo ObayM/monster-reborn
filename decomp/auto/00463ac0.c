@@ -25,7 +25,7 @@ GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
     uint32_t d2, d1;
 
     *(uint32_t *)(base + 0x14) = this_;
-    s = path ? (const char *)path : (const char *)String_Empty;
+    s = path ? (const char *)path : (const char *)ADDR(String_Empty);
     obj = GAME_VAR(uint32_t, 0x5f3380);
 
     r1 = CALL(String_Construct, base + 0x2c, s, base + 0x12);

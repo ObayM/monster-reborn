@@ -5,15 +5,15 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, Cpu_PickSummonToAttack, (uint32_t param_1,
     uint32_t pl = param_1;
     int32_t best = -1;
     int32_t bestScore = (int32_t)CALL(Cpu_ForecastBattles, pl);
-    uint32_t bestSub = (GAME_VAR(uint8_t, Cpu_BattleLosses) >> 3) & 7;
+    uint32_t bestSub = (GAME_VAR(uint8_t, ADDR(Cpu_BattleLosses)) >> 3) & 7;
     uint32_t off = (pl & 1) * 0xd44;
     int32_t idx = 0;
     uint32_t buf[3];
     uint32_t *pp;
 
-    if (GAME_VAR(uint8_t, Player_HandCount + off) == 0)
+    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + off) == 0)
         return -1;
-    pp = (uint32_t *)(Player_Hand + off);
+    pp = (uint32_t *)(ADDR(Player_Hand) + off);
     do {
         uint32_t card = *(uint16_t *)pp & 0xfff;
         if (CALL(Summon_CheckNormal, pl, card) != 0) {
@@ -51,20 +51,20 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, Cpu_PickSummonToAttack, (uint32_t param_1,
                     CALL(Monster_CalcStats, pl, ret, buf);
                     score = (int32_t)CALL(Cpu_PlayOutBattles, pl);
                     v = CALL(Field_CountMonsters, pl);
-                    GAME_VAR(uint16_t, Cpu_BattleLosses) = (uint16_t)(((v & 7) << 6) | (GAME_VAR(uint16_t, Cpu_BattleLosses) & 0xfe3f));
+                    Cpu_BattleLosses = (uint16_t)(((v & 7) << 6) | (Cpu_BattleLosses & 0xfe3f));
                     v = CALL(Field_CountMonsters, 1 - pl);
-                    GAME_VAR(uint16_t, Cpu_BattleLosses) = (uint16_t)(((v & 7) << 9) | (GAME_VAR(uint16_t, Cpu_BattleLosses) & 0xf1ff));
+                    Cpu_BattleLosses = (uint16_t)(((v & 7) << 9) | (Cpu_BattleLosses & 0xf1ff));
                     CALL(Cpu_RestoreField, pl);
                     if ((int32_t)buf[1] >= 900 &&
                         ((uint32_t)GAME_VAR(uint16_t, 0xa579ac) & (1u << (ret & 31))) != 0) {
                         if (score > bestScore) upd = 1;
                         else if (score == bestScore &&
-                                 (int32_t)bestSub < (int32_t)((GAME_VAR(uint8_t, Cpu_BattleLosses) >> 3) & 7) &&
-                                 (GAME_VAR(uint32_t, Cpu_BattleLosses) & 0x1c0) != 0) upd = 1;
+                                 (int32_t)bestSub < (int32_t)((GAME_VAR(uint8_t, ADDR(Cpu_BattleLosses)) >> 3) & 7) &&
+                                 (GAME_VAR(uint32_t, ADDR(Cpu_BattleLosses)) & 0x1c0) != 0) upd = 1;
                         if (upd) {
                             bestScore = score;
                             best = idx;
-                            bestSub = (GAME_VAR(uint8_t, Cpu_BattleLosses) >> 3) & 7;
+                            bestSub = (GAME_VAR(uint8_t, ADDR(Cpu_BattleLosses)) >> 3) & 7;
                         }
                     }
                 }
@@ -72,6 +72,6 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, Cpu_PickSummonToAttack, (uint32_t param_1,
         }
         idx++;
         pp++;
-    } while (idx < (int32_t)GAME_VAR(uint8_t, Player_HandCount + off));
+    } while (idx < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + off));
     return best;
 }

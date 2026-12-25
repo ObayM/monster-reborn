@@ -97,7 +97,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update, (uint8_t *self)) {
             if (res == 0) {
                 FIELD(uint32_t, self, 0xc0) = 0;
                 FIELD(uint32_t, self, 0xc4) = 3;
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+                CALL(sub_47fcb0, Pointer_Object, FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                 FIELD(uint32_t, GAME_VAR(uint8_t *, 0x5f3390), 0x1ac) = 10;
                 goto set0;
             }
@@ -193,7 +193,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update, (uint8_t *self)) {
             if (FIELD(uint32_t, obj, 0xc4) != 4) return;
             FIELD(uint32_t, self, 0xc0) = 0;
             FIELD(uint32_t, self, 0xc4) = 3;
-            CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+            CALL(sub_47fcb0, Pointer_Object, FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
             Slot_Release_4717f0(self + 0xfc4);
             goto set0;
         }
@@ -213,7 +213,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update, (uint8_t *self)) {
 fe3:
     FIELD(uint32_t, self, 0xc0) = 0;
     FIELD(uint32_t, self, 0xc4) = 3;
-    CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+    CALL(sub_47fcb0, Pointer_Object, FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
 set0:
     FIELD(uint32_t, self, 0x264) = 0;
 }

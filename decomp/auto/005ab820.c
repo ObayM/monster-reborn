@@ -1,15 +1,15 @@
 #include "../cards.h"
 
 /* carries out an attack or a card's move once the question before it is answered: 0 when it's done */
-#define ACTION GAME_VAR(uint16_t, Summon_State)   /* 1 wanted, 2 the other player asks, then the question */
-#define TARGET GAME_VAR(uint32_t, Summon_Target)   /* player, place in bits 1 to 5, then flags */
-#define THEIRS ((GAME_VAR(uint32_t, Duel_Seats) ^ TARGET) & 1)
+#define ACTION Summon_State   /* 1 wanted, 2 the other player asks, then the question */
+#define TARGET Summon_Target   /* player, place in bits 1 to 5, then flags */
+#define THEIRS ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) ^ TARGET) & 1)
 /* one step of the summon that's going on, 0 when it's done */
 GAME_FN(0x5ab820, CDECLCALL, uint32_t, Summon_Run, (void))
 {
     if (!(ACTION & 1)) return 0;
     if (ACTION & 2 && THEIRS) {
-        if (!(GAME_VAR(uint8_t, Pending_Questions) & 0x40)) return 1;
+        if (!(GAME_VAR(uint8_t, ADDR(Pending_Questions)) & 0x40)) return 1;
     } else {
         static const uint32_t questions[] = { AT_Summon_StepNormal, AT_Summon_StepNormalAsk, AT_Summon_StepFlip, AT_Summon_StepSpecial, AT_Summon_StepSpecialAsk, AT_Summon_StepItself };
         uint32_t question = (ACTION >> 2 & 7) - 1;
@@ -26,12 +26,12 @@ GAME_FN(0x5ab820, CDECLCALL, uint32_t, Summon_Run, (void))
         case 1: case 2: how = target & 0x4000 ? 5 : 8; break;
         case 3: how = CALL(Card_IsToon, id) ? 7 : 6; break;
         }
-        if (GAME_VAR(uint8_t, Summon_How) & 0x20) {
+        if (GAME_VAR(uint8_t, ADDR(Summon_How)) & 0x20) {
             uint32_t owner = CARD(PLACE(TARGET, TARGET >> 1 & 0x1f)) >> 12 & 1;
             for (int i = 5; i < 10; i++) {
                 uint8_t *p = PLACE(owner, i);
                 if (KIND(ID(p)) != 0x595) continue;
-                if (GAME_VAR(uint8_t, Trigger_State)) CALL(Event_Post, (owner ? 0x8000 : 0) | 0x88, i, 1, 0);
+                if (GAME_VAR(uint8_t, ADDR(Trigger_State))) CALL(Event_Post, (owner ? 0x8000 : 0) | 0x88, i, 1, 0);
                 else CALL(Effect_Queue, (((how & 0x3f) | owner << 6) << 9 | (i & 0x1f) | 0x20) << 16 | ID(p), SERIAL(CARD(p)), what);
             }
         }

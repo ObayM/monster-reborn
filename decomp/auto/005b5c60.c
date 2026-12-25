@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b5c60, CDECLCALL, uint32_t, Cpu_WantsEyeOfTimaeus, (uint8_t *param)) {
-    uint8_t *tbl = &GAME_VAR(uint8_t, Place_Card);
+    uint8_t *tbl = &GAME_VAR(uint8_t, ADDR(Place_Card));
     uint32_t out[3] = { 0, 0, 0 };
     uint32_t b;
     uint32_t base;

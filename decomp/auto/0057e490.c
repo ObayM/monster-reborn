@@ -4,7 +4,7 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
     uint32_t r, id, g, i;
     uint16_t fl;
 
-    if (((GAME_VAR(uint8_t, Duel_Seats) ^ FIELD(uint8_t, p, 2)) & 1) == 0) {
+    if (((Duel_Seats ^ FIELD(uint8_t, p, 2)) & 1) == 0) {
         CALL(Hint_Set, 4);
     }
     id = p[0];
@@ -14,7 +14,7 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
     {
         uint32_t a = fl & 1;
         uint32_t b = (fl >> 1) & 0x1f;
-        if ((GAME_VAR(uint8_t, Place_Flags + b * 0x90 + a * 0xd44) & 2) == 0) return 0;
+        if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + b * 0x90 + a * 0xd44) & 2) == 0) return 0;
     }
     r = CALL(Card_HasFieldEffect, id);
     if (r == 0) return 0;
@@ -30,12 +30,12 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
         if (CALL(Player_HasMark, 0, 0x520) != 0) {
             uint16_t f = p[1];
             uint16_t v = (uint16_t)(((f >> 14) & 1) ^ (f & 1));
-            if (v == (uint16_t)(GAME_VAR(uint8_t, Duel_Seats) & 1)) {
+            if (v == (uint16_t)(Duel_Seats & 1)) {
                 CALL(Hint_Set, 0x14);
             }
         }
     }
-    g = GAME_VAR(uint32_t, Trigger_State);
+    g = Trigger_State;
     if ((g & 0x7f00) == 0) {
         if (CALL(Effect_IsRightTime, p, arg2) == 0) return 0;
         if (CALL(Effect_CanUse, p, arg2) == 0) return 0;
@@ -43,15 +43,15 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
     }
     i = 0;
     do {
-        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, Trigger_Kinds + i) & 0x3f);
-        uint32_t src = GAME_VAR(uint32_t, Trigger_Places + i * 4);
+        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, ADDR(Trigger_Kinds) + i) & 0x3f);
+        uint32_t src = GAME_VAR(uint32_t, ADDR(Trigger_Places) + i * 4);
         p[1] = (uint16_t)(((uint32_t)al << 6) | (p[1] & 0xf03f));
         p[8] = (uint16_t)src;
-        p[9] = (uint16_t)(GAME_VAR(uint32_t, Trigger_Places + i * 4) >> 16);
+        p[9] = (uint16_t)(GAME_VAR(uint32_t, ADDR(Trigger_Places) + i * 4) >> 16);
         if (CALL(Effect_IsRightTime, p, arg2) != 0) {
             if (CALL(Effect_CanUse, p, arg2) != 0) return 1;
         }
         i++;
-    } while ((int32_t)i < (int32_t)((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f));
+    } while ((int32_t)i < (int32_t)((Trigger_State >> 8) & 0x7f));
     return 0;
 }

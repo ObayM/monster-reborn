@@ -25,8 +25,8 @@ GAME_FN(0x44aa00, THISCALL, uint32_t, sub_44aa00, (void *self, uint32_t a1, uint
     r = CALL(sub_44a920, self, 0, copy[0], copy[1], copy[2], copy[3], 0);
 
     if (r == 0) {
-        uint16_t w = GAME_VAR(uint16_t, Deck_MainCount);
-        if (w > 0x50 || w < 0x28 || GAME_VAR(uint16_t, Deck_SideCount) > 0xf || GAME_VAR(uint16_t, Deck_FusionCount) > 0xf)
+        uint16_t w = Deck_MainCount;
+        if (w > 0x50 || w < 0x28 || Deck_SideCount > 0xf || Deck_FusionCount > 0xf)
             fail = 1;
     } else if (r == 0xb) {
         fail = 1;
@@ -35,7 +35,7 @@ GAME_FN(0x44aa00, THISCALL, uint32_t, sub_44aa00, (void *self, uint32_t a1, uint
         CALL(Deck_RemoveForbidden);
         t[0] = src[0] & 0xff;
         t[1] = 0; t[2] = 0; t[3] = 0;
-        CALL(String_AssignSub, t, src, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, t, src, 0, String_NoPosition);
         CALL(ParseCtx_Run, self, 0, t[0], t[1], t[2], t[3]);
     }
 

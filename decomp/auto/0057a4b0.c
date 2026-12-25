@@ -8,7 +8,7 @@ GAME_FN(0x57a4b0, CDECLCALL, uint32_t, Target_FreeRelinquished, (uint32_t param_
 
     uint32_t uVar2 = param_2 & 1;
     uint32_t off = uVar3 * 0x90 + uVar2 * 0xd44;
-    uint8_t *base = (uint8_t *)Place_Card;
+    uint8_t *base = (uint8_t *)ADDR(Place_Card);
 
     if ((FIELD(uint32_t, base, off) & 0xfff) == 0) {
         return 0;

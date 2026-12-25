@@ -4,7 +4,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
     uint32_t side = param_1 & 1u;
     uint32_t card_offset = param_2 * 0x90u + side * 0xd44u;
-    uint8_t *card = (uint8_t *)(Place_Card + card_offset);
+    uint8_t *card = (uint8_t *)(ADDR(Place_Card) + card_offset);
     uint32_t card_id = FIELD(uint16_t, card, 0) & 0xfffu;
     uint32_t r20 = CALL(Card_Type, param_5);
 
@@ -16,7 +16,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
     }
 
     uint32_t mask = 1u << (((param_1 << 4) + param_2) & 31u);
-    if ((GAME_VAR(uint32_t, Place_Leaving) & mask) != 0u) {
+    if ((Place_Leaving & mask) != 0u) {
         return 0u;
     }
 
@@ -56,7 +56,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
     built <<= 8;
     edi = (edi & 0xff8080ffu) | built;
 
-    GAME_VAR(uint32_t, Place_Leaving) = GAME_VAR(uint32_t, Place_Leaving) | mask;
+    Place_Leaving = Place_Leaving | mask;
 
     if ((param_4 & 0x1000u) != 0u) {
         uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x95u;
@@ -110,7 +110,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
                 if (sel == 0u) {
                     uint32_t sx = x & 1u;
                     edx0 = 0x351u * sx;
-                    bVar10 = *(uint8_t *)(Player_HandCount + sx * 0xd44u);
+                    bVar10 = *(uint8_t *)(ADDR(Player_HandCount) + sx * 0xd44u);
                 } else if (sel == 2u) {
                     edx0 = sel;
                     bVar10 = 0u;
@@ -144,12 +144,12 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
 
         idv = (uint16_t)CALL(Card_Kind, card_id);
         if (idv < 0x780u) {
-            uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+            uint32_t sel = (uint32_t)(Duel_Phase & 1u);
             CALL(Trigger_Post, sel, 0x1cu, edi);
         } else {
             idv = (uint16_t)CALL(Card_Kind, card_id);
             if (idv > 0x783u) {
-                uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+                uint32_t sel = (uint32_t)(Duel_Phase & 1u);
                 CALL(Trigger_Post, sel, 0x1cu, edi);
             }
         }

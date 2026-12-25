@@ -2,18 +2,18 @@
 
 GAME_FN(0x58e3a0, CDECLCALL, uint32_t, Run_Berfomet, (uint32_t param_1))
 {
-    uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint8_t mode = Ask_RunStep;
 
     if (mode == 0x7f) {
         uint16_t w1, w2;
         uint32_t p1, val, r2;
-        if (GAME_VAR(uint16_t, Dialog_Answer) == 0)
+        if (Dialog_Answer == 0)
             return 0;
         if (CALL(CardBank_FindAndPost, *(uint8_t *)(param_1 + 2) & 1u, 0x2eau) == 0)
             return 0;
         w1 = *(uint16_t *)(param_1 + 2);
         p1 = ((uint32_t)w1 << 15) | 0x1fu;
-        val = *(uint8_t *)(Player_HandCount + (uint32_t)(w1 & 1u) * 0xd44u);
+        val = *(uint8_t *)(ADDR(Player_HandCount) + (uint32_t)(w1 & 1u) * 0xd44u);
         CALL(Event_Post, p1, 0x2eau, val, 0u);
         w2 = *(uint16_t *)(param_1 + 2);
         r2 = CALL(Event_Post, ((uint32_t)(w2 & 1u) << 15) | 0x60u, 0u, 0u, 0u);
@@ -25,10 +25,10 @@ GAME_FN(0x58e3a0, CDECLCALL, uint32_t, Run_Berfomet, (uint32_t param_1))
         if (rsel == 0)
             return 0;
         {
-            uint8_t flags = GAME_VAR(uint8_t, Duel_Seats);
+            uint8_t flags = Duel_Seats;
             uint32_t sh = ((uint32_t)(flags >> 1) & 3u) >> (*(uint8_t *)(param_1 + 2) & 1u);
             if (sh & 1u) {
-                GAME_VAR(uint16_t, Dialog_Answer) = 1;
+                Dialog_Answer = 1;
                 return (rsel & 0xffff0000u) | 0x7fu;
             }
             {

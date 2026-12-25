@@ -4,9 +4,9 @@ GAME_FN(0x59cf30, CDECLCALL, uint32_t, Field_RunMagicThorn, (void)) {
     uint32_t result = 0;
     uint32_t n = 0;
     do {
-        uint32_t side = n ^ (GAME_VAR(uint8_t, Duel_Phase) & 1);
+        uint32_t side = n ^ (Duel_Phase & 1);
         uint32_t ebx = 5;
-        uint8_t *p = (uint8_t *)(SpellPlace_State + (side & 1) * 0xd44);
+        uint8_t *p = (uint8_t *)(ADDR(SpellPlace_State) + (side & 1) * 0xd44);
         do {
             uint32_t idx = FIELD(uint32_t, p, -0x8c) & 0xfff;
             uint16_t id = (uint16_t)CALL(Card_Kind, idx);

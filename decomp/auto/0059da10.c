@@ -2,7 +2,7 @@
 
 GAME_FN(0x59da10, CDECLCALL, void, Field_CountRapidFireMagician, (uint32_t param_1)) {
     uint32_t i;
-    uint8_t *p = (uint8_t *)(Place_Card + (param_1 & 1) * 0xd44);
+    uint8_t *p = (uint8_t *)(ADDR(Place_Card) + (param_1 & 1) * 0xd44);
     for (i = 0; i < 5; i++, p += 0x90) {
         uint32_t word = FIELD(uint32_t, p, 0);
         uint32_t idx = word & 0xfff;

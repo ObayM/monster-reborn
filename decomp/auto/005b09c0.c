@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b09c0, CDECLCALL, void, Cpu_TurnToAttack, (uint32_t side)) {
-    volatile uint16_t *p = (volatile uint16_t *)(Place_Flags + (side & 1) * 0xd44);
+    volatile uint16_t *p = (volatile uint16_t *)(ADDR(Place_Flags) + (side & 1) * 0xd44);
     int32_t i;
     for (i = 0; i < 5; i++, p = (volatile uint16_t *)((uint32_t)p + 0x90)) {
         uint32_t id = (uint32_t)*(volatile uint16_t *)((uint32_t)p - 6) & 0xfff;

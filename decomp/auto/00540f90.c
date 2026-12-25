@@ -19,7 +19,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) 
     path = *(uint32_t *)(frame + 4);
     name = path;
     if (name == 0) {
-        name = String_Empty;
+        name = ADDR(String_Empty);
     }
 
     deleted = WIN32(DeleteFileA, name);

@@ -15,13 +15,13 @@ GAME_FN(0x590a20, CDECLCALL, uint16_t, Run_Wroughtweiler, (StateArg590a20 *p)) {
         return 0;
     }
 
-    uint32_t state = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t state = Ask_RunStep;
     uint32_t bit = (uint32_t)p->w1 & 1u;
 
     switch (state) {
     case 0x7c:
     case 0x7d: {
-        uint32_t flags = GAME_VAR(uint8_t, Duel_Seats);
+        uint32_t flags = Duel_Seats;
         if (((((flags >> 1) & 3u) >> bit) & 1u) == 0) {
             CALL(FindEntryByHighByte_40ccb0, (state == 0x7c) + 1);
         } else {
@@ -29,7 +29,7 @@ GAME_FN(0x590a20, CDECLCALL, uint16_t, Run_Wroughtweiler, (StateArg590a20 *p)) {
         }
         uint32_t uVar3 = CALL(Table_GetEntry);
         CALL(Grave_ToHandBy, p, (uint32_t)p->w1 & 1u, uVar3);
-        return (uint32_t)(uint16_t)((int32_t)GAME_VAR(uint8_t, Ask_RunStep) - 1);
+        return (uint32_t)(uint16_t)((int32_t)Ask_RunStep - 1);
     }
     case 0x7e: {
         uint32_t r = CALL(Card_Kind, (uint32_t)p->w0);
@@ -37,7 +37,7 @@ GAME_FN(0x590a20, CDECLCALL, uint16_t, Run_Wroughtweiler, (StateArg590a20 *p)) {
         return 0x7d;
     }
     case 0x7f: {
-        uint32_t flags = GAME_VAR(uint8_t, Duel_Seats);
+        uint32_t flags = Duel_Seats;
         if (((((flags >> 1) & 3u) >> bit) & 1u) == 0) {
             CALL(Dialog_SetText, 0x58);
             return 0x7e;

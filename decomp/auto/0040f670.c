@@ -38,7 +38,7 @@ GAME_FN(0x40f670, THISCALL, void *, GameObj_Ctor, (uint8_t *self)) {
     CALL(sub_40fbb0, q + 0xf4);
     FIELD(uint8_t, q, 0x10d) = 1;
     FIELD(uint32_t, q, 0) = 0x5da594;
-    GAME_VAR(uint32_t, Pointer_Object) = (uint32_t)q;
+    Pointer_Object = (uint32_t)q;
     FIELD(uint8_t, q, 0x40) = 0;
     FIELD(uint8_t, q, 0x41) = 1;
     FIELD(uint32_t, q, 0x108) = 0;

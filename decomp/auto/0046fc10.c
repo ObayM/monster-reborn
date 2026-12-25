@@ -19,7 +19,7 @@ GAME_FN(0x46fc10, THISCALL, void, sub_46fc10, (uint32_t self, uint32_t a1, uint3
 
         FIELD(int32_t, self, 0xa8) = val;
         src = str;
-        if (src == 0) src = String_Empty;
+        if (src == 0) src = ADDR(String_Empty);
         CALL(sprintf_5c43db, (uint32_t)b, src, (uint32_t)val);
         n = 0;
         if (b[0] != 0) {

@@ -1,25 +1,25 @@
 #include "../decomp.h"
 
-#define W802   GAME_VAR(uint16_t, Menu_Card)
-#define W804   GAME_VAR(uint16_t, Menu_State)
-#define D804   GAME_VAR(uint32_t, Menu_State)
-#define W808   GAME_VAR(uint16_t, Menu_Cursor)
-#define B808   GAME_VAR(uint8_t,  Menu_Cursor)
+#define W802   Menu_Card
+#define W804   Menu_State
+#define D804   GAME_VAR(uint32_t, ADDR(Menu_State))
+#define W808   Menu_Cursor
+#define B808   GAME_VAR(uint8_t,  ADDR(Menu_Cursor))
 #define B809   GAME_VAR(uint8_t,  0xa57809)
-#define D808   GAME_VAR(uint32_t, Menu_Cursor)
-#define B80A   GAME_VAR(uint8_t,  Menu_Place)
-#define W80A   GAME_VAR(uint16_t, Menu_Place)
+#define D808   GAME_VAR(uint32_t, ADDR(Menu_Cursor))
+#define B80A   GAME_VAR(uint8_t,  ADDR(Menu_Place))
+#define W80A   Menu_Place
 #define B80B   GAME_VAR(uint8_t,  0xa5780b)
-#define B80C   GAME_VAR(uint8_t,  Menu_Index)
-#define D80C   GAME_VAR(uint32_t, Menu_Index)
-#define B80E   GAME_VAR(uint8_t,  Menu_Serial)
-#define D54E54 GAME_VAR(uint32_t, Input_Pressed)
-#define B54E5C GAME_VAR(uint8_t,  Duel_Seats)
-#define D55080 GAME_VAR(uint32_t, Summon_Target)
-#define D55044 GAME_VAR(uint32_t, Cursor_Player)
-#define D55048 GAME_VAR(uint32_t, Cursor_Place)
-#define D5504C GAME_VAR(uint32_t, Cursor_Index)
-#define W558B4 GAME_VAR(uint16_t, Dialog_Answer)
+#define B80C   GAME_VAR(uint8_t,  ADDR(Menu_Index))
+#define D80C   GAME_VAR(uint32_t, ADDR(Menu_Index))
+#define B80E   GAME_VAR(uint8_t,  ADDR(Menu_Serial))
+#define D54E54 Input_Pressed
+#define B54E5C Duel_Seats
+#define D55080 Summon_Target
+#define D55044 Cursor_Player
+#define D55048 Cursor_Place
+#define D5504C Cursor_Index
+#define W558B4 Dialog_Answer
 #define PLAYER ((uint32_t)(B80B & 1))
 
 static void St_Adv_59df40(void) {
@@ -261,7 +261,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         FIELD(uint16_t, sb, 0) = W802;
         FIELD(uint16_t, sb, 2) = (uint16_t)(B80B & 1);
         r = CALL(Target_GreatMoth, sb,
-                       ((uint32_t)GAME_VAR(uint8_t, Cursor_Index) << 8) | (uint32_t)GAME_VAR(uint8_t, Cursor_Player));
+                       ((uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Index)) << 8) | (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Player)));
         goto L_59ebe9;
 
     case 0x1e:
@@ -281,7 +281,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         cc = D5504C;
         q = pp & 1;
         off = cc * 0x90 + q * 0xd44;
-        w = (uint32_t)GAME_VAR(uint16_t, (Place_Card + off)) & 0xfff;
+        w = (uint32_t)GAME_VAR(uint16_t, (ADDR(Place_Card) + off)) & 0xfff;
         p = PLAYER;
         flag = 0;
         if (!CALL(Field_CountFreeZones, p)) {
@@ -289,7 +289,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             for (i = (int32_t)B80A + 1; i < 3; i++) {
                 w2 = CALL(Card_FromKind, (uint32_t)(i + 0x172)) & 0xffff;
                 for (k = 0; k < 5; k++) {
-                    if ((GAME_VAR(uint32_t, (Place_Card + p * 0xd44 + k * 0x90)) & 0xfff) == w2
+                    if ((GAME_VAR(uint32_t, (ADDR(Place_Card) + p * 0xd44 + k * 0x90)) & 0xfff) == w2
                         && CALL(Place_CanTribute, p, p, k)
                         && CALL(Zone_IsUsable, p, k)) {
                         flag = 0;
@@ -303,7 +303,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         if (flag) {
             if (pp != p) return 0;
             if (!CALL(Zone_IsUsable, pp, cc)) return 0;
-        } else if (pp != p && !(GAME_VAR(uint8_t, (Place_Flags + off)) & 2)) {
+        } else if (pp != p && !(GAME_VAR(uint8_t, (ADDR(Place_Flags) + off)) & 2)) {
             return 0;
         }
         if (!CALL(Pick_IsConfirmed)) return 0;
@@ -342,7 +342,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             for (i = (int32_t)B80A + 1; i < 3; i++) {
                 w2 = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)i * 4))) & 0xffff;
                 for (k = 0; k < 5; k++) {
-                    if ((GAME_VAR(uint32_t, (Place_Card + p * 0xd44 + k * 0x90)) & 0xfff) == w2
+                    if ((GAME_VAR(uint32_t, (ADDR(Place_Card) + p * 0xd44 + k * 0x90)) & 0xfff) == w2
                         && CALL(Place_CanTribute, p, p, k)
                         && CALL(Zone_IsUsable, p, k)) {
                         flag = 0;
@@ -355,16 +355,16 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             side = p;
             base = 0;
             if (!flag) {
-                cnt = GAME_VAR(uint8_t, (Player_HandCount + p * 0xd44));
+                cnt = GAME_VAR(uint8_t, (ADDR(Player_HandCount) + p * 0xd44));
                 for (idx = 0; (int32_t)idx < (int32_t)cnt; idx++) {
-                    if ((GAME_VAR(uint32_t, (Player_Hand + p * 0xd44 + idx * 4)) & 0xfff) == w)
+                    if ((GAME_VAR(uint32_t, (ADDR(Player_Hand) + p * 0xd44 + idx * 4)) & 0xfff) == w)
                         goto L_59f2f2;
                 }
             }
             for (j = 0; j < 2; j++) {
                 side = (uint32_t)(j == 0) ^ p;
                 for (idx = 0; idx < 5; idx++) {
-                    uint32_t addr = Place_Flags + (side & 1) * 0xd44 + idx * 0x90;
+                    uint32_t addr = ADDR(Place_Flags) + (side & 1) * 0xd44 + idx * 0x90;
                     if ((GAME_VAR(uint32_t, (addr - 6)) & 0xfff) == w
                         && CALL(Place_CanTribute, p, side, idx)) {
                         if (side == p || (GAME_VAR(uint8_t, addr) & 2))
@@ -391,7 +391,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
             if (flag) {
                 if (pp != p) return 0;
                 if (!CALL(Zone_IsUsable, pp, k)) return 0;
-            } else if (pp != p && !(GAME_VAR(uint8_t, (Place_Flags + k * 0x90 + (pp & 1) * 0xd44)) & 2)) {
+            } else if (pp != p && !(GAME_VAR(uint8_t, (ADDR(Place_Flags) + k * 0x90 + (pp & 1) * 0xd44)) & 2)) {
                 return 0;
             }
         }
@@ -513,7 +513,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
         pp = D55044;
         k = D55048 + D5504C;
         if (!CALL(Place_CanTribute, PLAYER, pp, k)) return 0;
-        w = (uint32_t)GAME_VAR(uint16_t, (Place_Card + k * 0x90 + (pp & 1) * 0xd44)) & 0xfff;
+        w = (uint32_t)GAME_VAR(uint16_t, (ADDR(Place_Card) + k * 0x90 + (pp & 1) * 0xd44)) & 0xfff;
         if ((uint16_t)CALL(Card_Kind, w) != 0x582) {
             if ((uint16_t)CALL(Card_Kind, w) != 0x584) return 0;
         }
@@ -547,7 +547,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
 
     case 0x5a:
         if (param_1 == 0
-            || GAME_VAR(uint8_t, (Player_HandCount + PLAYER * 0xd44)) != 1
+            || GAME_VAR(uint8_t, (ADDR(Player_HandCount) + PLAYER * 0xd44)) != 1
             || !CALL(Field_CountFreeZones, PLAYER)) {
             W558B4 = 0;
         } else {

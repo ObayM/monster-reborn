@@ -6,7 +6,7 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, Cpu_WantsAttackTrap, (uint8_t *p)) {
     if ((w1 & 0xfc0) != 0x480) return 0;
 
     uint32_t uVar8 = w1 & 1;
-    uint32_t v = GAME_VAR(uint32_t, Battle_State) & 0xffff;
+    uint32_t v = Battle_State & 0xffff;
     uint32_t uVar9 = v & 1;
     uint32_t uVar7 = (v >> 8) & 7;
     uint32_t uVar3 = (v >> 1) & 1;
@@ -19,7 +19,7 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, Cpu_WantsAttackTrap, (uint8_t *p)) {
         iStack_8 = 0;
     } else {
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
-        if (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 1)
+        if (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) & 1)
             iStack_8 = CALL(Monster_Defense, uVar3, uStack_4);
         else
             iStack_8 = CALL(Monster_Attack, uVar3, uStack_4);
@@ -51,10 +51,10 @@ L_gt2ad:
         if (uVar9 != 1 - uVar8) return 0;
         if (bVar1) return 0;
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
-        uint32_t card = *(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff;
+        uint32_t card = *(uint32_t *)((uint8_t *)ADDR(Place_Card) + idx) & 0xfff;
         uint32_t r = CALL(Card_HasFlipEffect, card, 0xffffffff);
         if (r != 0) {
-            return (uint32_t)((*(uint8_t *)((uint8_t *)Place_Flags + idx) >> 1) & 1);
+            return (uint32_t)((*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) >> 1) & 1);
         }
         if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
         if ((int32_t)iStack_8 < 0x708) return 0;
@@ -64,7 +64,7 @@ L_gt2ad:
 L_3c0:
     if (uVar9 != 1 - uVar8) return 0;
     if (bVar1) {
-        uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
+        uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
         if ((int32_t)puVar4 < (int32_t)th) {
             if ((int32_t)puVar4 < 0x5dc) return 0;
             return 1;
@@ -109,7 +109,7 @@ L_15c:
         if (uVar9 != opp) return 0;
         if (CALL(Field_CountActive, uVar8, 0x15c) != 0) return 1;
         if (bVar1) {
-            uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
+            uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
             if ((int32_t)puVar4 < (int32_t)th) return 0;
             return 1;
         } else {
@@ -123,7 +123,7 @@ L_15c:
 L_41f:
     if (uVar9 != 1 - uVar8) return 0;
     if (bVar1) {
-        uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
+        uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
         if ((int32_t)puVar4 >= (int32_t)th) return 1;
         if ((int32_t)puVar4 >= 0x5dc) return 1;
         CALL(Field_CountMonstersIf, 1 - uVar8, 1, 1);
@@ -144,7 +144,7 @@ L_52b:
     if (uVar9 != 1 - uVar8) return 0;
     {
         uint32_t idx = uVar7 * 0x90 + uVar9 * 0xd44;
-        uint16_t card = *(uint16_t *)((uint8_t *)Place_Card + idx);
+        uint16_t card = *(uint16_t *)((uint8_t *)ADDR(Place_Card) + idx);
         card &= 0xfff;
         uint32_t r = CALL(Card_Level, card);
         return ((uint16_t)r >= 4) ? 1 : 0;
@@ -152,11 +152,11 @@ L_52b:
 
 L_4be:
     if (uVar9 == 1 - uVar8) {
-        uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + (1 - uVar8) * 0xd44);
+        uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + (1 - uVar8) * 0xd44);
         if ((int32_t)puVar4 >= (int32_t)th) return 1;
         if ((int32_t)puVar4 > 0x5db) return 1;
         if (bVar1) {
-            uint16_t th2 = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
+            uint16_t th2 = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
             if ((int32_t)puVar4 >= (int32_t)th2) return 1;
         } else {
             if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
@@ -171,8 +171,8 @@ L_525:
         do {
             if (i != uStack_4) {
                 uint32_t idx = off + uVar8 * 0xd44;
-                if ((*(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff) != 0 &&
-                    (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 1) == 0) {
+                if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + idx) & 0xfff) != 0 &&
+                    (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) & 1) == 0) {
                     uint32_t val = CALL(Monster_Attack, uVar8, i);
                     if ((int32_t)puVar4 < (int32_t)val) return 1;
                 }
@@ -195,8 +195,8 @@ L_5f9:
         do {
             if (i != uVar7) {
                 uint32_t idx = off + opp * 0xd44;
-                if ((*(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff) != 0 &&
-                    (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 2) != 0) {
+                if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + idx) & 0xfff) != 0 &&
+                    (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) & 2) != 0) {
                     uint32_t val = CALL(Monster_Attack, opp, i);
                     if ((int32_t)val < (int32_t)iStack_8) return 1;
                 }

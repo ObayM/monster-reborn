@@ -13,22 +13,22 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
         return 1;
     }
 
-    uint16_t state = GAME_VAR(uint16_t, Ask_CostStep);
+    uint16_t state = Ask_CostStep;
     uint32_t phase = (uint32_t)state >> 8;
 
     if (phase == 1) {
-        if (GAME_VAR(uint16_t, Dialog_Answer) == 0) {
+        if (Dialog_Answer == 0) {
             return -1;
         }
-        GAME_VAR(uint16_t, Ask_CostStep) =
-            AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, Ask_CostStep));
+        Ask_CostStep =
+            AdvancePhaseState_57c6e0(Ask_CostStep);
         return 0;
     }
 
     if (phase == 2) {
         CALL(Question_Tribute, (uint32_t)(flags & 1), 0xffffu, 1u);
-        GAME_VAR(uint16_t, Ask_CostStep) =
-            AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, Ask_CostStep));
+        Ask_CostStep =
+            AdvancePhaseState_57c6e0(Ask_CostStep);
         return 0;
     }
 
@@ -40,9 +40,9 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
         return -1;
     }
 
-    uint8_t *gbase = (uint8_t *)&GAME_VAR(uint32_t, Trigger_State);
+    uint8_t *gbase = (uint8_t *)&Trigger_State;
     int found = 0;
-    uint32_t ctl = GAME_VAR(uint32_t, Trigger_State);
+    uint32_t ctl = Trigger_State;
 
     if ((ctl & 0x7f00u) != 0) {
         int32_t i = 0;
@@ -61,7 +61,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
                 }
             }
 
-            uint32_t ctl2 = GAME_VAR(uint32_t, Trigger_State);
+            uint32_t ctl2 = Trigger_State;
             i++;
             if (!(i < (int32_t)((ctl2 >> 8) & 0x7fu))) {
                 break;
@@ -70,7 +70,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
     }
 
     if (!found) {
-        uint32_t g = GAME_VAR(uint8_t, Duel_Seats);
+        uint32_t g = Duel_Seats;
         uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
         if (((~bit) & 1u) != 0) {
             CALL(Dialog_SetText, 0x107u);
@@ -78,7 +78,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
         return -1;
     }
 
-    uint32_t g = GAME_VAR(uint8_t, Duel_Seats);
+    uint32_t g = Duel_Seats;
     uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
     if (bit == 0) {
         uint32_t id = (uint32_t)param_1[0];
@@ -89,10 +89,10 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
         CALL(Dialog_SetKind, 1u, 0u);
     } else {
         uint32_t count = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
-        GAME_VAR(uint16_t, Dialog_Answer) = ((int32_t)count > 1) ? 1 : 0;
+        Dialog_Answer = ((int32_t)count > 1) ? 1 : 0;
     }
 
-    GAME_VAR(uint16_t, Ask_CostStep) =
-        AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, Ask_CostStep));
+    Ask_CostStep =
+        AdvancePhaseState_57c6e0(Ask_CostStep);
     return 0;
 }

@@ -37,5 +37,5 @@ GAME_FN(0x4721b0, THISCALL, uint32_t, sub_4721b0, (uint8_t *self, uint32_t arg))
     v = arg - ret;
     y = v + (loc[3] + (v << 4)) + 0x5d;
 
-    return CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), xpos, y);
+    return CALL(sub_47fcb0, Pointer_Object, xpos, y);
 }

@@ -13,7 +13,7 @@ GAME_FN(0x565520, THISCALL, void, TimerSet_Insert, (uint32_t *self, uint32_t *ou
     uint32_t *r;
 
     CALL(CritSec_Enter, &lock);
-    nil = GAME_VAR(uint32_t *, TimerSet_Nil);
+    nil = GAME_VAR(uint32_t *, ADDR(TimerSet_Nil));
     edi = head;
     if (esi != nil) {
         do {

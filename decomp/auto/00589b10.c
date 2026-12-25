@@ -8,7 +8,7 @@ GAME_FN(0x589b10, CDECLCALL, uint32_t, Run_DelinquentDuo, (uint8_t *param_1)) {
     if ((param_1[4] & 4) != 0) {
         return 0;
     }
-    g = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    g = (uint32_t)Ask_RunStep;
     if (g == 0x7f) {
         r = CALL(Question_Discard, bVar1, 1, 0, 1);
         return (r & 0xffff0000u) | 0x7e;

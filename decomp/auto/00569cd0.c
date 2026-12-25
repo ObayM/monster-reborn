@@ -2,7 +2,7 @@
 
 GAME_FN(0x569cd0, CDECLCALL, int32_t, Field_CountInPosition, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     int32_t count = 0;
-    uint8_t *rec = (uint8_t *)Place_Card + (param1 & 1) * 3396;
+    uint8_t *rec = (uint8_t *)ADDR(Place_Card) + (param1 & 1) * 3396;
     int32_t n = 5;
 
     do {

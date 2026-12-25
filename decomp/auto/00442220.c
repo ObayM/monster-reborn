@@ -22,18 +22,18 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
 
     if (*(uint32_t *)(self + 0x14) == 0) {
         int do_it = 0;
-        if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 3)) {
+        if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 3)) {
             do_it = 1;
-        } else if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 4)) {
+        } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 4)) {
             do_it = 1;
         }
         if (do_it) {
             uint32_t idx, out[2];
-            if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 3)) {
+            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 3)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 1) idx = 0x13;
                 else idx = (uint32_t)(v - 1);
-            } else if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 4)) {
+            } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 4)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 0x13) idx = (uint32_t)(v + 1);
                 else idx = 0;
@@ -43,7 +43,7 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
             uint32_t pair = CALL(Grid_ComputePos, this_, out, idx);
             uint32_t a = *(uint32_t *)(uintptr_t)pair + 0x10;
             uint32_t b = *(uint32_t *)((uintptr_t)pair + 4) + 0x10;
-            CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), 0, a, b);
+            CALL(sub_47fc80, Pointer_Object, 0, a, b);
             CALL(Sound_PlayMenu, 0);
         }
     }

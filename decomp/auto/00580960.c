@@ -36,7 +36,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (uint8_t *param1, u
             uint32_t combo1 = ((uint32_t)(p1flags >> 14) & 1) ^ ((uint32_t)p1flags & 1);
             uint16_t p2f;
 
-            if ((uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1) != 1 - combo1)
+            if ((uint32_t)(Duel_Phase & 1) != 1 - combo1)
                 return 0;
 
             p2f = FIELD(uint16_t, param2, 2);
@@ -68,10 +68,10 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (uint8_t *param1, u
             case 0x42f:
             case 0x435:
                 idx = FIELD(uint8_t, param1, 2) & 1;
-                return FIELD(uint8_t, (uint8_t *)Player_HandCount, idx * 0xd44) != 0;
+                return FIELD(uint8_t, (uint8_t *)ADDR(Player_HandCount), idx * 0xd44) != 0;
             case 0x401:
                 idx = (FIELD(uint8_t, param1, 2) & 1) ^ 1;
-                return FIELD(uint8_t, (uint8_t *)Player_HandCount, idx * 0xd44) != 0;
+                return FIELD(uint8_t, (uint8_t *)ADDR(Player_HandCount), idx * 0xd44) != 0;
             default:
                 return 1;
             }
@@ -117,7 +117,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, CanUse_AgainstEffect, (uint8_t *param1, u
         if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x15)
             return 0;
         idx = FIELD(uint8_t, param1, 2) & 1;
-        return FIELD(uint16_t, (uint8_t *)Player_LifePoints, idx * 0xd44) > 1000;
+        return FIELD(uint16_t, (uint8_t *)ADDR(Player_LifePoints), idx * 0xd44) > 1000;
     default:
         return 0;
     }

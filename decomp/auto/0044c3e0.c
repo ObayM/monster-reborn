@@ -55,7 +55,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor, (uint8_t *self)) {
     FIELD(uint32_t, edi, 0x50) = (uint32_t)edi;
 
     FIELD(uint32_t, self, 0x1000) = 0x5db230;
-    GAME_VAR(uint32_t, Duel_Pointer) = (uint32_t)(self + 0x1000);
+    Duel_Pointer = (uint32_t)(self + 0x1000);
     CALL(DuelPhase_Ctor, self + 0x1008, 0);
     CALL(DuelObj_Construct, self + 0x1160);
     CALL(sub_45e250, self + 0x1230);
@@ -89,7 +89,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x1340) = 0;
 
     FIELD(uint32_t, self, 0x0) = 0x5db1f8;
-    eax_val = GAME_VAR(uint32_t, Phase_Buttons);
+    eax_val = Phase_Buttons;
     edx_val = GAME_VAR(uint32_t, 0x5f328c);
     FIELD(uint32_t, (uint8_t *)eax_val, 0x144) = edx_val;
 

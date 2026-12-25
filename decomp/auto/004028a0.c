@@ -8,7 +8,7 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (uint32_t self, uint8_t *s
     uint32_t i;
     uint8_t *d;
 
-    if (!(GAME_VAR(uint32_t, String_NoPosition) - FIELD(uint32_t, self, 8) > n)) {
+    if (!(String_NoPosition - FIELD(uint32_t, self, 8) > n)) {
         CALL(Xlen_5c1ad6);
     }
     if (n == 0) {

@@ -5,7 +5,7 @@ GAME_FN(0x58f4b0, CDECLCALL, uint32_t, Run_MagicDrain, (uint8_t *p1, uint8_t *p2
         return 0;
     }
 
-    uint32_t mode = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t mode = (uint32_t)Ask_RunStep;
 
     if (mode == 0x7eu) {
         if (p2 != (uint8_t *)0) {
@@ -36,7 +36,7 @@ GAME_FN(0x58f4b0, CDECLCALL, uint32_t, Run_MagicDrain, (uint8_t *p1, uint8_t *p2
     }
 
     if (mode == 0x7fu) {
-        if (GAME_VAR(uint16_t, Question_Result) != 0) {
+        if (Question_Result != 0) {
             uint32_t side = 1u - ((uint32_t)FIELD(uint8_t, p1, 2) & 1u);
             uint32_t result = CALL(Question_DiscardCost, side, 1u, 0u, 1u);
             return result & 0xffff0000u;

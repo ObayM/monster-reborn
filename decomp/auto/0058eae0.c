@@ -2,7 +2,7 @@
 
 GAME_FN(0x58eae0, CDECLCALL, uint32_t, Run_DesGardius, (uint8_t *param_1)) {
     uint32_t uVar2 = CALL(Effect_GetTarget, param_1, 0);
-    uint32_t state = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t state = Ask_RunStep;
 
     switch (state) {
     case 1: {
@@ -19,7 +19,7 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, Run_DesGardius, (uint8_t *param_1)) {
         return (r & 0xffff0000u) | 1u;
     }
     case 0x7e: {
-        uint32_t arg2 = (((uint32_t)GAME_VAR(uint8_t, Ask_RunCount) << 8) |
+        uint32_t arg2 = (((uint32_t)Ask_RunCount << 8) |
                          (uint32_t)param_1[2]) & 0xff01u;
         uint32_t r = CALL(Place_LinkEquip, (uint32_t)(param_1[2] & 1), arg2, uVar2);
         return (r & 0xffff0000u) | 0x7du;
@@ -27,8 +27,8 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, Run_DesGardius, (uint8_t *param_1)) {
     case 0x7f: {
         uint32_t v = CALL(Field_FindFreeSpellZone, (uint32_t)(param_1[2] & 1));
         uint8_t uVar1 = (uint8_t)v;
-        uint32_t oldWord = GAME_VAR(uint16_t, Ask_RunStep);
-        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((oldWord & 0xffu) | ((uint32_t)uVar1 << 8));
+        uint32_t oldWord = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)((oldWord & 0xffu) | ((uint32_t)uVar1 << 8));
         uint32_t r = CALL(Deck_SummonKind, (uint32_t)(param_1[2] & 1), 0x4eau, (uint32_t)uVar1);
         return (r & 0xffff0000u) | 0x7eu;
     }

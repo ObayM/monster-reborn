@@ -52,10 +52,10 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
             if ((uint32_t)cur > 3u) goto dflt;
 
             if (cur == 0) {
-                int32_t n = (int32_t)(GAME_VAR(uint32_t, Deck_MainCount) & 0xffffu);
+                int32_t n = (int32_t)(GAME_VAR(uint32_t, ADDR(Deck_MainCount)) & 0xffffu);
                 CALL(Vec16_Reserve, b, 0, (uint32_t)n);
                 if (n > 0) {
-                    uint32_t p = Deck_Main;
+                    uint32_t p = ADDR(Deck_Main);
                     do {
                         uint32_t id = (uint32_t)GAME_VAR(uint16_t, p);
                         CALL(sub_464930, b, id, (uint32_t)p_idx, 1);
@@ -65,10 +65,10 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                 }
                 CALL(sub_4633d0, b, 0);
             } else if (cur == 1) {
-                int32_t n = (int32_t)(uint32_t)GAME_VAR(uint16_t, Deck_SideCount);
+                int32_t n = (int32_t)(uint32_t)Deck_SideCount;
                 CALL(Vec16_Reserve, b, 1, (uint32_t)n);
                 if (n > 0) {
-                    uint32_t p = Deck_Side;
+                    uint32_t p = ADDR(Deck_Side);
                     do {
                         uint32_t id = (uint32_t)GAME_VAR(uint16_t, p);
                         CALL(sub_464930, b, id, (uint32_t)p_idx, 1);
@@ -78,10 +78,10 @@ GAME_FN(0x463d60, THISCALL, void, sub_463d60, (uint8_t *b, uint32_t mode, uint32
                 }
                 CALL(sub_4633d0, b, 1);
             } else if (cur == 2) {
-                int32_t n = (int32_t)(GAME_VAR(uint32_t, Deck_FusionCount) & 0xffffu);
+                int32_t n = (int32_t)(GAME_VAR(uint32_t, ADDR(Deck_FusionCount)) & 0xffffu);
                 CALL(Vec16_Reserve, b, 2, (uint32_t)n);
                 if (n > 0) {
-                    uint32_t p = Deck_Fusion;
+                    uint32_t p = ADDR(Deck_Fusion);
                     do {
                         uint32_t id = (uint32_t)GAME_VAR(uint16_t, p);
                         CALL(sub_464930, b, id, (uint32_t)p_idx, 1);

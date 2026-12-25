@@ -33,7 +33,7 @@ GAME_FN(0x5b49d0, CDECLCALL, uint32_t, Cpu_WantsGiantTrunade, (uint8_t *p)) {
         {
             uint32_t low = r & 1u;
             uint32_t high = (r >> 8) & 0xffu;
-            uintptr_t addr = (uintptr_t)Place_Card
+            uintptr_t addr = (uintptr_t)ADDR(Place_Card)
                            + (uintptr_t)(high * 0x90u)
                            + (uintptr_t)(low * 0x351u * 4u);
 

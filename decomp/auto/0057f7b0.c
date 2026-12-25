@@ -9,7 +9,7 @@ _Static_assert(offsetof(CardRef, id) == 0 && offsetof(CardRef, flags) == 2, "Car
 GAME_FN(0x57f7b0, CDECLCALL, uint32_t, CanUse_MonsterEye, (CardRef *card)) {
     uint32_t index = card->flags & 1;
 
-    if (FIELD(uint16_t, (uint8_t *)Player_LifePoints, index * 0xd44) < 1000) {
+    if (FIELD(uint16_t, (uint8_t *)ADDR(Player_LifePoints), index * 0xd44) < 1000) {
         return 0;
     }
 

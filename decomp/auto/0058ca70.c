@@ -44,7 +44,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, Run_RollDice, (CardActionParam *param)) {
 
     uint32_t idx = ebx & 1u;
     uint32_t eax_state = idx;
-    uint8_t *p = (uint8_t *)&GAME_VAR(uint8_t, Place_Card) + idx * 0xd44u;
+    uint8_t *p = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card)) + idx * 0xd44u;
 
     for (int i = 0; i < 5; i++, p += 0x90) {
         if ((*(uint8_t *)(p + 6) & 2) != 0 && (*(uint32_t *)p & 0xfffu) != 0) {

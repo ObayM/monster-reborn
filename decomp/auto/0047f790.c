@@ -11,7 +11,7 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
     CALL(sub_47e280, this_);
     CALL(Objects_DispatchByMask, 1);
     bl = 0;
-    r = CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 6);
+    r = CALL(Keys_IsPressed, Keys_Object, 6);
     if ((r & 0xff) != 0) {
         bl = CALL(sub_47f650, this_) & 0xff;
     } else {

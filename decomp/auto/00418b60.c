@@ -23,7 +23,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update, (uint8_t *self)) {
         if (FIELD(uint8_t, self, 0x21) != 0) {
             res = 0;
         } else {
-            uint32_t dl = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1;
+            uint32_t dl = (~(uint32_t)Duel_Seats) & 1;
             uint32_t cx = (~ax) & 1;
             res = (((ax >> 14) & 1) + (dl ^ cx) * 2) << 7;
         }
@@ -67,7 +67,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update, (uint8_t *self)) {
         local4 = 1;
     }
 
-    g_a54e5c = GAME_VAR(uint32_t, Duel_Seats);
+    g_a54e5c = GAME_VAR(uint32_t, ADDR(Duel_Seats));
     mask = (~g_a54e5c) & 0xffff;
     u2 = FIELD(uint16_t, self, 0x24);
     b = (((u1 >> 14) & 1) + (((~u1) ^ mask) & 1) * 2) << 7;

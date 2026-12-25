@@ -40,7 +40,7 @@ GAME_FN(0x48c510, THISCALL, int32_t, sub_48c510, (Self48 *self)) {
         uint32_t obj = GAME_VAR(uint32_t, 0x5f33e0);
         uint32_t ovt = *(uint32_t *)obj;
         if ((uint8_t)CALL_THIS(*(uint32_t *)(ovt + 0x2c), obj) == 0) {
-            if ((uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 6) == 0)
+            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) == 0)
                 goto update;
         }
     }

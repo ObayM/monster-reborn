@@ -1,12 +1,12 @@
 #include "../cards.h"
 
 /* does what the player picked in the table's menu */
-#define PICKED GAME_VAR(uint16_t, Menu_Card)   /* the card */
-#define MENU GAME_VAR(uint16_t, Menu_State)
-#define MENU_STEP GAME_VAR(uint16_t, Menu_Cursor)
-#define WHERE GAME_VAR(uint16_t, Menu_Place)    /* the player in bit 8, the place above it */
-#define INDEX GAME_VAR(uint8_t, Menu_Index)
-#define PICKED_SERIAL GAME_VAR(uint8_t, Menu_Serial)
+#define PICKED Menu_Card   /* the card */
+#define MENU Menu_State
+#define MENU_STEP Menu_Cursor
+#define WHERE Menu_Place    /* the player in bit 8, the place above it */
+#define INDEX GAME_VAR(uint8_t, ADDR(Menu_Index))
+#define PICKED_SERIAL GAME_VAR(uint8_t, ADDR(Menu_Serial))
 GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
 {
     uint32_t player = WHERE >> 8 & 1, place = WHERE >> 9, at, open, theirs, move;
@@ -49,15 +49,15 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
             CALL(Effect_QueueAlways, move, PICKED_SERIAL);
             break;
         case 0:
-            theirs = (WHERE >> 8 ^ GAME_VAR(uint8_t, Duel_Phase)) & 1;
+            theirs = (WHERE >> 8 ^ Duel_Phase) & 1;
             CALL(Effect_QueueAlways, ((WHERE & 0xff00) | theirs << 1) << 23 | (INDEX & 0x1f) << 16 | PICKED | 0x200000, PICKED_SERIAL);
             break;
         case 13: case 14: CALL(Menu_DoSearchCard, 0, player, place); break;
         }
         break;
     case 2:
-        GAME_VAR(uint16_t, Battle_State) = (GAME_VAR(uint16_t, Battle_State) & 0xf8ff) | (INDEX & 7) << 8;
-        GAME_VAR(uint16_t, Duel_PhaseStep) = (GAME_VAR(uint16_t, Duel_PhaseStep) & 0xff02) | 2;
+        GAME_VAR(uint16_t, ADDR(Battle_State)) = (GAME_VAR(uint16_t, ADDR(Battle_State)) & 0xf8ff) | (INDEX & 7) << 8;
+        Duel_PhaseStep = (Duel_PhaseStep & 0xff02) | 2;
         break;
     case 7: GAME_VAR(uint8_t, 0xa577ff)++; break;
     case 8:

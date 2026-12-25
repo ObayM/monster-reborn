@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x58D970, CDECLCALL, uint32_t, Run_RedirectAttack, (uint8_t *base)) {
-    uint32_t g = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t g = Ask_RunStep;
 
     if (g == 0x7Fu) {
         uint32_t r = CALL(Question_FinishFight, 1);

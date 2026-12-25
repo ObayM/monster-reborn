@@ -47,4 +47,4 @@ static inline void String_Reset(String *s) { s->text = NULL; s->length = 0; s->r
 /* the destructor, written out wherever a string goes away */
 static inline void String_Free(String *s) { Text_Release(s->text); String_Reset(s); }
 
-static inline const char *String_Text(const String *s) { return s->text ? s->text : (const char *)String_Empty; }
+static inline const char *String_Text(const String *s) { return s->text ? s->text : (const char *)ADDR(String_Empty); }

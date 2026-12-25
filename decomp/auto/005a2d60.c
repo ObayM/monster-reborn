@@ -2,7 +2,7 @@
 
 /* what the two fighters do right after the damage */
 GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1)) {
-    uint32_t flags = GAME_VAR(uint32_t, Battle_State);
+    uint32_t flags = Battle_State;
     uint32_t flag_a = (flags >> 1) & 1u;
     uint32_t esi;
     uint32_t slot_other;
@@ -15,11 +15,11 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
     slot_other = 0xa57854u - esi;
 
     {
-        uint16_t w44 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(Battle_Fighters + esi), 0);
+        uint16_t w44 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(ADDR(Battle_Fighters) + esi), 0);
         uint16_t w46 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
 
         if (CALL(Card_IsProhibited, (uint32_t)w46, (uint32_t)(w44 >> 8)) == 0) {
-            uint32_t f1 = GAME_VAR(uint32_t, Battle_State);
+            uint32_t f1 = Battle_State;
             uint16_t w46_now = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
             uint32_t code1 = (((f1 & 0x700u) | (param_1 << 0x17) | 0x282000u) << 8) |
                              (uint32_t)w46_now;
@@ -27,12 +27,12 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
 
             if (id <= 0x18eu) {
                 if (id == 0x18eu || id == 0x188u) {
-                    uint32_t f2 = GAME_VAR(uint32_t, Battle_State);
+                    uint32_t f2 = Battle_State;
                     uint16_t w46_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
 
                     CALL(Event_ShowEffect, param_1, (uint32_t)w46_a, (f2 >> 8) & 7u);
 
-                    f2 = GAME_VAR(uint32_t, Battle_State);
+                    f2 = Battle_State;
                     {
                         uint32_t ev = flag_a ? 0x8097u : 0x97u;
                         CALL(Event_Post, ev, (f2 >> 0xb) & 7u, 5u, 0u);
@@ -45,9 +45,9 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                 uint8_t half = FIELD(uint8_t, (uint8_t *)(uintptr_t)slot_other, 0);
 
                 if ((half & 0x10u) != 0) {
-                    uint32_t f2 = GAME_VAR(uint32_t, Battle_State);
+                    uint32_t f2 = Battle_State;
                     uint32_t small = (f2 >> 8) & 7u;
-                    uint32_t table_addr = Place_Card + small * 0x90u +
+                    uint32_t table_addr = ADDR(Place_Card) + small * 0x90u +
                                           (param_1 & 1u) * 0xd44u;
                     uint32_t table_val = FIELD(uint32_t, (uint8_t *)(uintptr_t)table_addr, 0);
 
@@ -59,7 +59,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
 
                         CALL(Event_ShowEffect, param_1, (uint32_t)w46_b, small);
 
-                        b = GAME_VAR(uint8_t, Battle_Places);
+                        b = Battle_Places;
                         packed = (((uint32_t)b & 7u) << 8) | (param_1 & 0xffu);
                         res = CALL(Card_FromKind, 0x5f3u);
                         CALL(Event_AddLink, param_1, res, packed, 0xbu);
@@ -78,7 +78,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
         }
 
         {
-            uint32_t f2 = GAME_VAR(uint32_t, Battle_State);
+            uint32_t f2 = Battle_State;
             uint16_t w2_now = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
             uint32_t code2 = (((f2 & 0x3800u) | (flag_a << 0x1a) | 0x1410000u) << 5) |
                              (uint32_t)w2_now;
@@ -89,12 +89,12 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                     uint8_t b = FIELD(uint8_t, (uint8_t *)(uintptr_t)slot_other, 1);
                     CALL(Effect_Queue, code2, (uint32_t)b, 0u);
                 } else if (id2 == 0x5f3u) {
-                    uint8_t half = FIELD(uint8_t, (uint8_t *)(uintptr_t)(Battle_Fighters + esi), 0);
+                    uint8_t half = FIELD(uint8_t, (uint8_t *)(uintptr_t)(ADDR(Battle_Fighters) + esi), 0);
 
                     if ((half & 0x10u) != 0) {
-                        uint32_t f3 = GAME_VAR(uint32_t, Battle_State);
+                        uint32_t f3 = Battle_State;
                         uint32_t small = (f3 >> 0xb) & 7u;
-                        uint32_t table_addr = Place_Card + small * 0x90u +
+                        uint32_t table_addr = ADDR(Place_Card) + small * 0x90u +
                                               (flag_a & 1u) * 0xd44u;
                         uint32_t table_val = FIELD(uint32_t, (uint8_t *)(uintptr_t)table_addr, 0);
 
@@ -105,7 +105,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
 
                             CALL(Event_ShowEffect, flag_a, (uint32_t)w2_a, small);
 
-                            f3 = GAME_VAR(uint32_t, Battle_State);
+                            f3 = Battle_State;
                             packed = (((f3 >> 0xb) & 7u) << 8) | (flag_a & 0xffu);
                             res = CALL(Card_FromKind, 0x5f3u);
                             CALL(Event_AddLink, flag_a, res, packed, 0xbu);
@@ -113,7 +113,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                     }
                 }
             } else if (id2 == 0x261u) {
-                uint32_t f3 = GAME_VAR(uint32_t, Battle_State);
+                uint32_t f3 = Battle_State;
                 uint32_t r = CALL(Monster_Race, param_1, (f3 >> 8) & 7u);
 
                 if ((r & 0xffffu) != 2u) {
@@ -122,7 +122,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
 
                     CALL(Event_ShowEffect, flag_a, (uint32_t)w2_a, (f3 >> 0xb) & 7u);
 
-                    f4 = GAME_VAR(uint32_t, Battle_State);
+                    f4 = Battle_State;
                     w2_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
                     {
                         uint32_t arg3 = (((f4 >> 8) & 7u) << 8) | (f4 & 1u);
@@ -133,25 +133,25 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                 uint8_t b = FIELD(uint8_t, (uint8_t *)(uintptr_t)slot_other, 1);
                 CALL(Effect_Queue, code2, (uint32_t)b, 0u);
             } else if (id2 == 0x189u) {
-                uint32_t f3 = GAME_VAR(uint32_t, Battle_State);
+                uint32_t f3 = Battle_State;
                 uint32_t r = CALL(Monster_Race, param_1, (f3 >> 8) & 7u);
 
                 if ((r & 0xffffu) != 7u) {
-                    uint32_t f4 = GAME_VAR(uint32_t, Battle_State);
+                    uint32_t f4 = Battle_State;
                     uint16_t w2_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
                     uint8_t b;
                     uint32_t ev;
 
                     CALL(Event_ShowEffect, flag_a, (uint32_t)w2_a, (f4 >> 0xb) & 7u);
 
-                    b = GAME_VAR(uint8_t, Battle_Places);
+                    b = Battle_Places;
                     ev = (param_1 != 0) ? 0x8097u : 0x97u;
                     CALL(Event_Post, ev, (uint32_t)b & 7u, 3u, 0u);
                 }
             }
 
             {
-                uint16_t special_card = GAME_VAR(uint16_t, Battle_FlippedCard);
+                uint16_t special_card = Battle_FlippedCard;
 
                 if (special_card != 0 &&
                     CALL(Card_HasFlipEffect, (uint32_t)special_card, 1u) != 0) {
@@ -165,7 +165,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                     cx &= 0xffffu;
 
                     if (CALL(Effect_CanQueue, code2, cx & 0xffu, cx) != 0) {
-                        uint16_t card2 = GAME_VAR(uint16_t, Battle_FlippedCard);
+                        uint16_t card2 = Battle_FlippedCard;
                         uint32_t card_id = CALL(Card_Kind, (uint32_t)card2);
                         uint32_t ev = flag_a ? 0x80adu : 0xadu;
                         uint8_t b;

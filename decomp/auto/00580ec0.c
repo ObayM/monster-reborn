@@ -21,7 +21,7 @@ GAME_FN(0x580ec0, CDECLCALL, uint32_t, CanUse_SolemnJudgment, (uint32_t param_1,
     eax = (eax >> 9) & 0xfu;
     eax *= 144u;
     edx = ecx * 849u;
-    if ((*(uint32_t *)(Place_Card + eax + edx * 4u) & 0xfffu) != 0)
+    if ((*(uint32_t *)(ADDR(Place_Card) + eax + edx * 4u) & 0xfffu) != 0)
         return 1;
 
 check_param2:

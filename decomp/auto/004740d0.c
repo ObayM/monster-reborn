@@ -73,7 +73,7 @@ GAME_FN(0x4740d0, THISCALL, void, sub_4740d0, (uint8_t *self)) {
 
         int32_t px = *(int32_t *)(item + 0xac) + out1 / 2;
         int32_t py = *(int32_t *)(item + 0xb4) + out2 / 2;
-        CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object),
+        CALL(sub_47fcb0, Pointer_Object,
                   (uint32_t)px, (uint32_t)py);
     }
 }

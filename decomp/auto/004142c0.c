@@ -6,7 +6,7 @@ struct point { int x, y; };
 #define ATTACKER FIELD(int, self, 0x18)         /* the player, and at 0x1c the place */
 #define TARGET FIELD(int, self, 0x20)           /* the same */
 #define PLACE_OF(side) FIELD(int, &(side), 4)
-#define NOT_ON_SCREEN (~GAME_VAR(uint8_t, Duel_Seats) & 1)
+#define NOT_ON_SCREEN (~Duel_Seats & 1)
 /* where a line that goes (x, y) to the right and up points: 0x200 is a full turn */
 #define ANGLE(x, y, half_turn) (int)(int64_t)(atan2l(x, y) * GAME_VAR(double, half_turn) / GAME_VAR(double, 0x5da708))
 #define TURN 0x5da730        /* 256 */
@@ -34,7 +34,7 @@ GAME_FN(0x4142c0, THISCALL, void, Attack_Draw, (uint8_t *self, uint32_t dst))
     if (PHASE) {
         if (PLACE_OF(TARGET) >= 0) to = screen_pos(TARGET, PLACE_OF(TARGET));
         else {
-            int up = ATTACKER != (GAME_VAR(uint32_t, Duel_Seats) & 1);
+            int up = ATTACKER != (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1);
             to = (struct point){ GAME_VAR(int, 0x5db570), up ? 0x218 : 0x40 };
         }
         for (int i = 0; i < 5; i++) {

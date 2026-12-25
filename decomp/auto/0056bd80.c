@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-#define BD80_SLOT(p, i) GAME_VAR(uint32_t, Place_Card + ((uint32_t)(p) & 1) * 0xd44 + (uint32_t)(i) * 0x90)
-#define BD80_FLAG(p, i) GAME_VAR(uint8_t, Place_Flags + ((uint32_t)(p) & 1) * 0xd44 + (uint32_t)(i) * 0x90)
+#define BD80_SLOT(p, i) GAME_VAR(uint32_t, ADDR(Place_Card) + ((uint32_t)(p) & 1) * 0xd44 + (uint32_t)(i) * 0x90)
+#define BD80_FLAG(p, i) GAME_VAR(uint8_t, ADDR(Place_Flags) + ((uint32_t)(p) & 1) * 0xd44 + (uint32_t)(i) * 0x90)
 #define BD80_BITS(v) ((((uint32_t)(v) >> 0xc) & 1) + (((uint32_t)(v) >> 0x18) & 0x7f) * 2)
 
 /* whether the first one may attack the second one */

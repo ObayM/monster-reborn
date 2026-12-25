@@ -50,7 +50,7 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load, (uint32_t self, uint32_t p2, 
     if (RD(GAME_VAR(uint32_t, 0x5f6d64), 4) == 0) goto fail;
 
     CALL_THIS(VT(self, 0x48), self);
-    n = GAME_VAR(uint32_t, String_NoPosition);
+    n = String_NoPosition;
     CALL(Str_Unshare, sbase);
     len = RD(sbase, 8);
     if (len < n) n = len;
@@ -69,14 +69,14 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load, (uint32_t self, uint32_t p2, 
     while (node != GAME_VAR(uint32_t, 0xa536fc)) {
         obj = RD(node, 0xc);
         if (obj != self) {
-            p = p3 ? p3 : String_Empty;
+            p = p3 ? p3 : ADDR(String_Empty);
             r = CALL(String_CompareSub, obj + 8, 0, RD(obj + 8, 8), p, p4);
             if (r == 0) {
                 CALL_THIS(VT(RD(node, 0xc), 0x4c), RD(node, 0xc));
                 ds = RD(GAME_VAR(uint32_t, 0x5f6d64), 4);
                 r = CALL_STD(VT(ds, 0x14), ds, RD(RD(node, 0xc), 4), self + 4);
                 if (r != 0) goto fail;
-                CALL(String_AssignSub, sbase, pstr, 0, GAME_VAR(uint32_t, String_NoPosition));
+                CALL(String_AssignSub, sbase, pstr, 0, String_NoPosition);
                 RD(self, 0x20) = RD(RD(node, 0xc), 0x20);
                 goto okrel;
             }
@@ -96,7 +96,7 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load, (uint32_t self, uint32_t p2, 
         RD(s, 8) = s;
     }
 
-    p = p3 ? p3 : String_Empty;
+    p = p3 ? p3 : ADDR(String_Empty);
     B8(locp, 0) = (uint8_t)p2;
     CALL(RefString_Release, locp, 0);
     len = 0;
@@ -170,17 +170,17 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load, (uint32_t self, uint32_t p2, 
     }
 
     n = p4;
-    vol = GAME_VAR(uint32_t, String_NoPosition);
+    vol = String_NoPosition;
     if (vol < n) n = vol;
     if (sbase == pstr) {
         CALL(String_Erase, sbase, n, vol);
         CALL(String_Erase, sbase, 0, 0);
     } else {
         if (n != 0 && n == p4) {
-            p = p3 ? p3 : String_Empty;
+            p = p3 ? p3 : ADDR(String_Empty);
             if (B8(p, -1) < 0xfe) {
                 CALL(RefString_Release, sbase, 1);
-                p = p3 ? p3 : String_Empty;
+                p = p3 ? p3 : ADDR(String_Empty);
                 RD(sbase, 4) = p;
                 RD(sbase, 8) = p4;
                 RD(sbase, 0xc) = p5;
@@ -190,7 +190,7 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load, (uint32_t self, uint32_t p2, 
         }
         if ((uint8_t)CALL(StrBuf_Reserve, sbase, n, 1)) {
             uint32_t dst;
-            p = p3 ? p3 : String_Empty;
+            p = p3 ? p3 : ADDR(String_Empty);
             dst = RD(sbase, 4);
             for (i = 0; i < n; i++) B8(dst, i) = B8(p, i);
             RD(sbase, 8) = n;

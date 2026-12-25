@@ -18,7 +18,7 @@ GAME_FN(0x448b00, THISCALL, StrObj *, Str_CopyCtor, (StrObj *self, StrObj *src))
     self->ptr = NULL;
     self->len = 0;
     self->res = 0;
-    m = GAME_VAR(uint32_t, String_NoPosition);
+    m = String_NoPosition;
     cnt = src->len;
     n = cnt;
     if (m < n) n = m;
@@ -44,13 +44,13 @@ GAME_FN(0x448b00, THISCALL, StrObj *, Str_CopyCtor, (StrObj *self, StrObj *src))
 
     if (n != 0 && n == cnt) {
         p = src->ptr;
-        if (p == NULL) p = (uint8_t *)String_Empty;
+        if (p == NULL) p = (uint8_t *)ADDR(String_Empty);
         if (p[-1] < 0xfe) {
             self->ptr = NULL;
             self->len = 0;
             self->res = 0;
             p = src->ptr;
-            if (p == NULL) p = (uint8_t *)String_Empty;
+            if (p == NULL) p = (uint8_t *)ADDR(String_Empty);
             self->ptr = p;
             self->len = src->len;
             self->res = src->res;
@@ -63,7 +63,7 @@ GAME_FN(0x448b00, THISCALL, StrObj *, Str_CopyCtor, (StrObj *self, StrObj *src))
         uint8_t *s = src->ptr;
         uint8_t *d;
         uint32_t i;
-        if (s == NULL) s = (uint8_t *)String_Empty;
+        if (s == NULL) s = (uint8_t *)ADDR(String_Empty);
         d = self->ptr;
         for (i = 0; i < n; i++) d[i] = s[i];
         CALL(sub_402960, self, n);

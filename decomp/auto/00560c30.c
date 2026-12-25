@@ -30,7 +30,7 @@ GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, String_Prepend, (LocalStr_560c30
             uint8_t *d;
             uint32_t i;
             if (s == 0) {
-                s = (const uint8_t *)String_Empty;
+                s = (const uint8_t *)ADDR(String_Empty);
             }
             d = tmp.ptr + tmp.len;
             for (i = n >> 2; i != 0; i--) {
@@ -49,7 +49,7 @@ GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, String_Prepend, (LocalStr_560c30
     out->ptr = 0;
     out->len = 0;
     out->cap = 0;
-    CALL(String_AssignSub, out, &tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, out, &tmp, 0, String_NoPosition);
     if (tmp.ptr != 0) {
         uint8_t c = tmp.ptr[-1];
         if (c != 0 && c != 0xff) {

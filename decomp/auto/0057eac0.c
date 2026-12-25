@@ -8,7 +8,7 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Effect_CanUse, (uint16_t *p2, uint16_t *p
     uint32_t id = CALL(Card_Kind, (uint32_t)p2[0]) & 0xffff;
     if (id != 0x51 && id != 0x186) {
         if (CALL(Card_IsProhibited, (uint32_t)p2[0], (uint32_t)((p2[2] >> 5) & 0xff)) != 0) {
-            if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+            if (side == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                 CALL(Hint_Set, 0x10);
             }
             return 0;
@@ -24,7 +24,7 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Effect_CanUse, (uint16_t *p2, uint16_t *p
             blocked = 1;
         }
         if (blocked) {
-            if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+            if (side == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                 CALL(Hint_Set, 0x14);
             }
             return 0;
@@ -42,9 +42,9 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Effect_CanUse, (uint16_t *p2, uint16_t *p
             cost = cost + m * 500;
         }
         {
-            uint32_t lim = GAME_VAR(uint16_t, Player_LifePoints + (side & 1) * 0xd44);
+            uint32_t lim = GAME_VAR(uint16_t, ADDR(Player_LifePoints) + (side & 1) * 0xd44);
             if ((int32_t)lim <= cost) {
-                if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+                if (side == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                     CALL(Hint_Set, 0x17);
                 }
                 return 0;

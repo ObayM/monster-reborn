@@ -19,10 +19,10 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
     uint32_t *slot_14 = (uint32_t *)(F + 0x28);
     uint8_t *ref = F + 0x2c;
 
-    uint16_t w2 = GAME_VAR(uint16_t, Event_Arg1);
-    uint32_t d0 = GAME_VAR(uint32_t, Event_Current);
-    uint16_t w6 = GAME_VAR(uint16_t, Event_Arg3);
-    uint32_t d4raw = GAME_VAR(uint32_t, Event_Arg2);
+    uint16_t w2 = Event_Arg1;
+    uint32_t d0 = Event_Current;
+    uint16_t w6 = Event_Arg3;
+    uint32_t d4raw = Event_Arg2;
 
     uint8_t b2 = (uint8_t)w2;
     uint8_t b3 = (uint8_t)(w2 >> 8);
@@ -61,14 +61,14 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         uVar8 = *slot_24;
     }
 
-    uint32_t ecx = GAME_VAR(uint32_t, Command_State);
+    uint32_t ecx = Command_State;
     uint32_t ebp = ecx & 0x7fu;
     if (ebp > 4u) return;
 
     switch (ebp) {
     case 0:
         ecx = ecx ^ (((ecx + 1) ^ ecx) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = ecx;
+        Command_State = ecx;
         /* fall through */
     case 1: {
         uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
@@ -116,9 +116,9 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         uint32_t vt3 = *(uint32_t *)obj3;
         CALL_THIS(*(uint32_t *)(vt3 + 0x24), obj3, uVar3);
 
-        uint32_t dat = GAME_VAR(uint32_t, Command_State) & 0xffffc07fu;
+        uint32_t dat = Command_State & 0xffffc07fu;
         dat = dat ^ (((dat + 1) ^ dat) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = dat;
+        Command_State = dat;
         return;
     }
     case 2: {
@@ -127,12 +127,12 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         edx ^= ecx;
         edx &= 0x3f80u;
         ecx ^= edx;
-        GAME_VAR(uint32_t, Command_State) = ecx;
+        Command_State = ecx;
         if ((ecx & 0x3f80u) < 0x400u)
             return;
         ecx &= 0xffffc07fu;
         ecx = ecx ^ (((ecx + 1) ^ ecx) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = ecx;
+        Command_State = ecx;
         return;
     }
     case 3: {
@@ -147,9 +147,9 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         *(uint16_t *)slot_2c = (uint16_t)v;
 
         CALL(sub_40ce10, uVar3, (uint32_t)slot_28, (uint32_t)slot_2c);
-        uint32_t dat = GAME_VAR(uint32_t, Command_State);
+        uint32_t dat = Command_State;
         dat = dat ^ (((dat + 1) ^ dat) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = dat;
+        Command_State = dat;
         return;
     }
     case 4: {
@@ -169,9 +169,9 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
         }
         CALL(Hand_CloseGaps, uVar10);
         CALL(Place_PutMonster, uVar10, *slot_14, (uint32_t)slot_18, *slot_1c, *slot_20, uVar10);
-        uint32_t dat = GAME_VAR(uint32_t, Command_State);
+        uint32_t dat = Command_State;
         dat &= 0xffffbfffu;
-        GAME_VAR(uint32_t, Command_State) = dat;
+        Command_State = dat;
         return;
     }
     }

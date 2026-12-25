@@ -7,7 +7,7 @@ GAME_FN(0x5ade40, CDECLCALL, int32_t, Cpu_GetBestAttack, (uint32_t side, int32_t
     uint32_t off = 0;
     do {
         if (i != skip) {
-            uint32_t v = GAME_VAR(uint32_t, Place_Card + (side & 1) * 0xd44 + off);
+            uint32_t v = GAME_VAR(uint32_t, ADDR(Place_Card) + (side & 1) * 0xd44 + off);
             if ((v & 0xfff) != 0) {
                 if (CALL(Monster_MayAttack, side, i, 1) != 0) {
                     CALL(Cpu_GuessStats, side, i, buf);

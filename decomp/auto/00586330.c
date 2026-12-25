@@ -10,10 +10,10 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, Run_MutantMindmaster, (uint8_t *param_1))
     uint32_t idx = (flags >> 1) & 0x1fu;
     uint32_t off = flag * 0xd44u + idx * 0x90u;
 
-    if ((FIELD(uint32_t, (void *)Place_Card, off) & 0xfffu) != FIELD(uint16_t, param_1, 0)) {
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), off) & 0xfffu) != FIELD(uint16_t, param_1, 0)) {
         return 0;
     }
-    if ((FIELD(uint8_t, (void *)Place_Card, off + 6u) & 0x02u) == 0) {
+    if ((FIELD(uint8_t, (void *)ADDR(Place_Card), off + 6u) & 0x02u) == 0) {
         return 0;
     }
 
@@ -37,12 +37,12 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, Run_MutantMindmaster, (uint8_t *param_1))
     }
 
     off = oldflag * 0xd44u + u5 * 0x90u;
-    if ((FIELD(uint32_t, (void *)Place_Card, off) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), off) & 0xfffu) == 0) {
         return 0;
     }
 
     off = (outlow & 1u) * 0xd44u + outhigh * 0x90u;
-    if ((FIELD(uint32_t, (void *)Place_Card, off) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), off) & 0xfffu) == 0) {
         return 0;
     }
 

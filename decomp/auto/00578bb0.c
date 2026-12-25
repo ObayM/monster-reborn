@@ -4,7 +4,7 @@ GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t 
     uint32_t sel = param_1 & 1;
     uint32_t off = sel * 0xd44u;
     int32_t cnt = (int32_t)param_2;
-    int32_t limit = (int32_t)(*(uint16_t *)((uint8_t *)Player_HandCount + off) >> 8);
+    int32_t limit = (int32_t)(*(uint16_t *)((uint8_t *)ADDR(Player_HandCount) + off) >> 8);
     if (cnt >= limit) {
         cnt = limit;
     }
@@ -16,7 +16,7 @@ GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t 
     CALL(Event_Post, flags, (uint32_t)cnt, 0, param_3);
     int32_t moved = 0;
     if (cnt > 0) {
-        uint32_t *p = (uint32_t *)((uint8_t *)Player_Deck + off);
+        uint32_t *p = (uint32_t *)((uint8_t *)ADDR(Player_Deck) + off);
         int32_t n = cnt;
         do {
             uint32_t v = *p;
@@ -45,5 +45,5 @@ GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t 
     cnt -= moved;
     CALL(Field_CountCoffinSeller, param_1, (uint32_t)cnt);
     CALL(Field_CountCoffinSeller, 1 - param_1, (uint32_t)moved);
-    CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1), 0x1d, 0);
+    CALL(Trigger_Post, (uint32_t)(Duel_Phase & 1), 0x1d, 0);
 }

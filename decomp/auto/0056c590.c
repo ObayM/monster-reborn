@@ -3,9 +3,9 @@
 GAME_FN(0x56c590, CDECLCALL, void, Grave_AddCard, (uint32_t *param_1)) {
     uint32_t v = *param_1;
     uint32_t side = (v >> 12) & 1;
-    uint16_t *counter = (uint16_t *)(Player_GraveCount + side * 0xd44);
+    uint16_t *counter = (uint16_t *)(ADDR(Player_GraveCount) + side * 0xd44);
     uint32_t cnt = *(uint8_t *)counter;
-    uint32_t *dst = (uint32_t *)(Player_Grave + (cnt + side * 0x351) * 4);
+    uint32_t *dst = (uint32_t *)(ADDR(Player_Grave) + (cnt + side * 0x351) * 4);
 
     if ((v & 0xfff) != 0) {
         uint16_t id = (uint16_t)CALL(Card_Kind, v & 0xfff);

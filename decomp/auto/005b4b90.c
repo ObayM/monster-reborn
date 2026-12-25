@@ -27,11 +27,11 @@ GAME_FN(0x5b4b90, CDECLCALL, int32_t, Cpu_WantsWindstormOfEtaqua, (uint8_t *obj)
         uint32_t bank = (0xffffffffu - u) & 1u;
         bank *= 0xd44u;
 
-        uint8_t *row = (uint8_t *)(uintptr_t)(Place_Card + bank + (uint32_t)off);
+        uint8_t *row = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + bank + (uint32_t)off);
         if ((FIELD(uint32_t, row, 0) & 0xfffu) != 0u) {
             bank = (0xffffffffu - u) & 1u;
             bank *= 0xd44u;
-            row = (uint8_t *)(uintptr_t)(Place_Card + bank + (uint32_t)off);
+            row = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + bank + (uint32_t)off);
 
             if ((FIELD(uint8_t, row, 6) & 2u) != 0u) {
                 uint32_t player = 1u - u;
@@ -41,7 +41,7 @@ GAME_FN(0x5b4b90, CDECLCALL, int32_t, Cpu_WantsWindstormOfEtaqua, (uint8_t *obj)
                 u = (uint32_t)(obj[2] & 1u);
                 bank = (0xffffffffu - u) & 1u;
                 bank *= 0xd44u;
-                row = (uint8_t *)(uintptr_t)(Place_Card + bank + (uint32_t)off);
+                row = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + bank + (uint32_t)off);
 
                 if ((FIELD(uint8_t, row, 6) & 1u) != 0u) {
                     if (eval.f2 > coord) {

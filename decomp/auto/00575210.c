@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x575210, CDECLCALL, uint32_t, Monster_SwitchPosition, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
-    uint8_t *tbl = &GAME_VAR(uint8_t, Place_Card);
+    uint8_t *tbl = &GAME_VAR(uint8_t, ADDR(Place_Card));
     uint32_t idx = param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
     uint16_t word0 = FIELD(uint16_t, tbl, idx);
     uint32_t cardid = (uint32_t)word0 & 0xfffu;
@@ -76,7 +76,7 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, Monster_SwitchPosition, (uint32_t param_1
     }
 
     if (param_3 != 0 && B != 0) {
-        uint32_t flag = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1u);
+        uint32_t flag = (uint32_t)(Duel_Phase & 1u);
         CALL(Trigger_Post, flag, 8u, (uint32_t)final_word);
     }
 

@@ -3,7 +3,7 @@
 /* The Legendary Fisherman and Aquabizarre under Umi */
 GAME_FN(0x56c460, CDECLCALL, uint32_t, Monster_IgnoresSpells, (uint32_t side, int32_t idx)) {
     uint32_t p = side & 1;
-    uint32_t addr = Place_Card + p * 0xd44 + (uint32_t)idx * 0x90;
+    uint32_t addr = ADDR(Place_Card) + p * 0xd44 + (uint32_t)idx * 0x90;
     uint32_t card = GAME_VAR(uint16_t, addr) & 0xfff;
     if ((uint16_t)card == 0) return 0;
     uint32_t id = CALL(Card_Kind, card) & 0xffff;

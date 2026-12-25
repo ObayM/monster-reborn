@@ -3,12 +3,12 @@
 /* state-machine tick: waits for pending list entries, builds and appends an entry for the queued card, then advances the state */
 GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t hi = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
-    uint32_t arg0 = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
+    uint32_t hi = (uint32_t)Event_Arg1;
+    uint32_t arg0 = (Event_Current & 0xffffu) >> 15;
     uint32_t local14 = CALL(Card_FromKind, hi) & 0xffffu;
-    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
-    uint32_t a4 = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
-    uint32_t kind = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
+    uint32_t state = Command_State & 0x7fu;
+    uint32_t a4 = Event_Arg2 & 0xffffu;
+    uint32_t kind = (uint32_t)Event_Arg3;
     uint32_t buf16p = (uint32_t)(uintptr_t)(frame + 0x16);
     uint32_t ptr10 = (uint32_t)(uintptr_t)(frame + 0x10);
     uint32_t node = (uint32_t)(uintptr_t)(frame + 0x1c);
@@ -17,9 +17,9 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
     *(volatile uint32_t *)(frame + 0x18) = local14;
 
     if (state == 0) {
-        uint32_t c = GAME_VAR(uint32_t, Command_State);
+        uint32_t c = Command_State;
         c ^= ((c + 1) ^ c) & 0x7fu;
-        GAME_VAR(uint32_t, Command_State) = c;
+        Command_State = c;
     } else if (state != 1) {
         if (state != 2) return;
         base = GAME_VAR(uint32_t, 0x5f3280);
@@ -32,7 +32,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
                 p += 0x10;
             } while (p != FIELD(uint32_t, base, 0x1330));
         }
-        GAME_VAR(uint32_t, Command_State) = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
+        Command_State = Command_State & 0xffffbfffu;
         return;
     }
 
@@ -95,8 +95,8 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
         CALL_THIS(FIELD(uint32_t, vtbl, 0x24), g, local14);
     }
     {
-        uint32_t c = GAME_VAR(uint32_t, Command_State);
+        uint32_t c = Command_State;
         c ^= ((c + 1) ^ c) & 0x7fu;
-        GAME_VAR(uint32_t, Command_State) = c;
+        Command_State = c;
     }
 }

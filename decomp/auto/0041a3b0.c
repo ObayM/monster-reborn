@@ -16,8 +16,8 @@ GAME_FN(0x41a3b0, THISCALL, void, sub_41a3b0, (uint8_t *self, void *p)) {
 
     int32_t d4 = GAME_VAR(int32_t, 0x5f3004);
     int32_t d8 = GAME_VAR(int32_t, 0x5f3008);
-    uint32_t di = *(uint16_t *)(Place_Flags + (((v >> 6) & 0xff) + ((v >> 1) & 0x1f)) * 0x90 + (v & 1) * 0xd44);
-    uint32_t flag = (((uint32_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1) ^ (((uint32_t)~(uint32_t)v) & 1);
+    uint32_t di = *(uint16_t *)(ADDR(Place_Flags) + (((v >> 6) & 0xff) + ((v >> 1) & 0x1f)) * 0x90 + (v & 1) * 0xd44);
+    uint32_t flag = (((uint32_t)~Duel_Seats) & 1) ^ (((uint32_t)~(uint32_t)v) & 1);
     int32_t y = (1 - (int32_t)(flag * 2)) * (d8 / 2 - 5) + FIELD(int32_t, self, 0x34);
     int32_t count = (di >> 6) & 7;
     if (count == 0 && FIELD(int32_t, self, 0x18) != 4) return;

@@ -12,7 +12,7 @@ _Static_assert(offsetof(StrObj, f0) == 0x00 && offsetof(StrObj, ptr) == 0x04 &&
                "StrObj");
 
 GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
-    uint8_t *empty = (uint8_t *)String_Empty;
+    uint8_t *empty = (uint8_t *)ADDR(String_Empty);
     uint32_t argAddr = (uint32_t)(uintptr_t)arg;
 
     uint32_t r = CALL(sub_40f650, 0);
@@ -151,7 +151,7 @@ GAME_FN(0x44e420, THISCALL, void, sub_44e420, (uint8_t *self, uint8_t *arg)) {
         } while ((int32_t)counter < (int32_t)outerLen);
     }
 
-    CALL(String_AssignSub, self + 0x18, arg, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, self + 0x18, arg, 0, String_NoPosition);
     CALL(Str_Assign_544f80, self + 0xc0, arg);
     CALL(TextSprite_Draw, self + 0x40);
 

@@ -21,7 +21,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
     a.c = (uint8_t)param_2;
     CALL(RefString_Release, &a, 0);
     r = CALL(Path_StripDir, &t, param_2);
-    CALL(String_AssignSub, &a, r, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, &a, r, 0, String_NoPosition);
     p = t.ptr;
     if (p != 0) {
         cc = p[-1];
@@ -35,10 +35,10 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
     {
         uint8_t *dot = (uint8_t *)guest_frame() + 0x38;
         *dot = 0x2e;
-        pos = CALL(String_RFind, &a, dot, GAME_VAR(uint32_t, String_NoPosition), 1);
+        pos = CALL(String_RFind, &a, dot, String_NoPosition, 1);
     }
 
-    n = GAME_VAR(uint32_t, String_NoPosition);
+    n = String_NoPosition;
     if (pos == n) {
         p = a.ptr;
         if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
@@ -84,7 +84,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
 
     *out = a.c;
     CALL(RefString_Release, out, 0);
-    CALL(String_AssignSub, out, &a, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, out, &a, 0, String_NoPosition);
     CALL(RefString_Release, &a, 1);
     return out;
 }

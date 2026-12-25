@@ -119,7 +119,7 @@ GAME_FN(0x48e210, THISCALL, void, Stage_LoadOrFinish, (uint32_t self, uint32_t p
 
         data = FIELD(uint32_t, (uint32_t)str_buf, 4);
         if (data == 0) {
-            data = String_Empty;
+            data = ADDR(String_Empty);
         }
         CALL(Deck_ModeDispatch, 6, data);
 

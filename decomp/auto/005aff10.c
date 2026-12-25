@@ -8,7 +8,7 @@ GAME_FN(0x5aff10, CDECLCALL, void, Field_GetBestStats, (uint32_t idx, int32_t *o
 
     *outB = 0;
     *outA = 0;
-    p = (uint8_t *)(Place_Flags + (idx & 1) * 0xd44);
+    p = (uint8_t *)(ADDR(Place_Flags) + (idx & 1) * 0xd44);
     for (i = 0; i < 5; i++, p += 0x90) {
         if ((FIELD(uint32_t, p, -6) & 0xfff) != 0) {
             if ((FIELD(uint16_t, p, 0) & 2) != 0) {

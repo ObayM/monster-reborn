@@ -27,16 +27,30 @@ READ = re.compile(r"(\b(?:GAME_VAR|FIELD)\(\w+(?: \w+)*[ *]*, *(?:\([\w *]+\))* 
 COUNTED = re.compile(r"()\b(0x0*[a5][0-9a-fA-F]{5})[uU]?\b(?! *[,)])")
 
 
+TYPE = {}
+
+
+def use(m, var):
+    """a global where its address stood"""
+    a = int(m[2], 16)
+    if a not in var: return m[0]
+    return m[1] + (var[a][0] if TYPE[a].endswith("[]") else f"ADDR({var[a][0]})")
+
+
 def read_list():
     fn, var = {}, {}
     for n, line in enumerate(open(TSV) if os.path.exists(TSV) else [], 1):
         if n == 1 or not line.strip(): continue
-        kind, addr, name, text = (line.rstrip("\n").split("\t") + [""] * 3)[:4]
+        kind, addr, name, text, ty = (line.rstrip("\n").split("\t") + [""] * 4)[:5]
         table = {"fn": fn, "var": var}[kind]; a = int(addr, 16)
         if a in table: sys.exit(f"names.tsv:{n}: {addr} is there twice")
         if not re.fullmatch(r"[A-Za-z_]\w*", name): sys.exit(f"names.tsv:{n}: {name!r} is not a name")
         table[a] = (name, text)
+        if kind == "var": TYPE[a] = ty or "uint32_t"
     return fn, var
+
+
+PLAIN = re.compile(r"\bGAME_VAR\((\w+(?: \*)?), ADDR\((\w+)\)\)")
 
 
 def macro_of(path, name):
@@ -56,7 +70,8 @@ def main():
     files = {p: open(p).read() for p in sorted(glob.glob(f"{root}/decomp/**/*.[ch]", recursive=True)) if p != HEADER}
     before = dict(files); conv, made, old = {}, {}, {}
     if os.path.exists(HEADER):
-        old = {m[2]: int(m[3], 16) for m in re.finditer(r"^([FCV])\((\w+), 0x([0-9a-f]+)", open(HEADER).read(), re.M)}
+        old = {m[2]: int(m[3], 16) for m in re.finditer(r"^([FC])\((\w+), 0x([0-9a-f]+)", open(HEADER).read(), re.M)}
+        old |= {m[1]: int(m[2], 16) for m in re.finditer(r"^#define (\w+) (?:GAME_VAR\(.*?, |\(\(.*? \*\))0x([0-9a-f]+)\)", open(HEADER).read(), re.M)}
     defined = {}
     for p, t in files.items():
         for m in DEF.finditer(t):
@@ -75,6 +90,8 @@ def main():
     moved = {n: m for n, m in {**new_fn, **new_var}.items() if n != m and "_" in n}
     real = {a: n for a, n in name.items() if a in fn}
 
+    types = {n: TYPE[a] for a, (n, _) in var.items()}
+
     def named(m):   # a function's address as a value
         a = int(m[0].rstrip("uU"), 16)
         return "AT_" + real[a] if a in real else m[0]
@@ -91,7 +108,8 @@ def main():
         t = re.sub(r"\bAT_(\w+)", lambda m: "AT_" + new_fn.get(m[1], m[1]), t)
         if pointers: t = re.sub(r"(?<!GAME_FN\()\b0x0*[45][0-9a-fA-F]{5}[uU]?\b", named, t)
         if here: t = re.sub(r"\b\w+\b", lambda m: here.get(m[0], m[0]), t)
-        for where in READ, COUNTED: t = where.sub(lambda m: m[1] + var[int(m[2], 16)][0] if int(m[2], 16) in var else m[0], t)
+        for where in READ, COUNTED: t = where.sub(lambda m: use(m, var), t)
+        t = PLAIN.sub(lambda m: m[2] if types.get(m[2]) == m[1] else m[0], t)
         if gone: t = re.sub(r"\b[A-Z]\w*_\w+\b", lambda m: gone.get(m[0], m[0]), t)
         return t
 
@@ -114,13 +132,13 @@ def main():
 
     rows = [("fn", a, n, d) for a, (n, d) in fn.items() if a not in made] + [("var", a, n, d) for a, (n, d) in var.items()]
     out = {p: t for p, t in files.items() if t != before[p]}
-    out[TSV] = "kind\taddress\tname\tdescription\n" + "".join(f"{k}\t{a:08x}\t{n}\t{d}\n" for k, a, n, d in sorted(rows, key=lambda r: r[1]))
+    out[TSV] = "kind\taddress\tname\tdescription\ttype\n" + "".join(f"{k}\t{a:08x}\t{n}\t{d}\t{TYPE[a] if k == 'var' else ''}\n" for k, a, n, d in sorted(rows, key=lambda r: r[1]))
     out[HEADER] = "".join([
         "/* Made by tools/decomp/names.py from re/names.tsv, change names there.\n",
-        " * F is a function with the convention it's called with, C one that has no C version, V a global */\n#pragma once\n",
-        "#define F(name, addr, conv) AT_##name = addr, CC_##name = CONV_##conv,\n#define C(name, addr) AT_##name = addr,\n#define V(name, addr) name = addr,\nenum {\n",
-        *(f"F({name[a]}, 0x{a:x}, {conv[a]})\n" if a in conv else f"C({name[a]}, 0x{a:x})\n" for a in sorted(name)), "};\nenum {\n",
-        *(f"V({n}, 0x{a:x})" + (f"   /* {d} */" if d else "") + "\n" for a, (n, d) in sorted(var.items())), "};\n#undef F\n#undef C\n#undef V\n"])
+        " * F is a function with the convention it's called with, C one that has no C version */\n#pragma once\n",
+        "#define F(name, addr, conv) AT_##name = addr, CC_##name = CONV_##conv,\n#define C(name, addr) AT_##name = addr,\nenum {\n",
+        *(f"F({name[a]}, 0x{a:x}, {conv[a]})\n" if a in conv else f"C({name[a]}, 0x{a:x})\n" for a in sorted(name)), "};\n#undef F\n#undef C\n\n/* the globals. A type with [] in names.tsv makes an array */\n",
+        *(f"#define {n} " + (f"(({TYPE[a][:-2]} *)0x{a:x})" if TYPE[a].endswith("[]") else f"GAME_VAR({TYPE[a]}, 0x{a:x})") + (f"   /* {d} */" if d else "") + "\n" for a, (n, d) in sorted(var.items()))])
     out = {p: t for p, t in out.items() if not os.path.exists(p) or open(p).read() != t}
     if "--check" in sys.argv: sys.exit(f"{len(out)} files to change" if out else 0)
     for p, t in out.items(): open(p, "w").write(t)

@@ -8,7 +8,7 @@ GAME_FN(0x448220, THISCALL, uint32_t, BuildString_448220, (uint8_t *self, uint32
     third = FIELD(uint32_t, self, 0x2c4);
     FIELD(uint32_t, frame, 4) = 0;
     if (third == 0) {
-        third = String_Empty;
+        third = ADDR(String_Empty);
     }
 
     uint32_t tmp = CALL(String_ConcatCStr_404300,

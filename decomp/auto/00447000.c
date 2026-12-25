@@ -54,7 +54,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
         break;
     case 1:
         CALL_THIS(AT_sub_446df0, self);
-        STATE = GAME_VAR(uint8_t, Duel_Seats) & 0x40 ? 5 : 2;
+        STATE = Duel_Seats & 0x40 ? 5 : 2;
         TIME = 0;
         break;
     case 2:
@@ -158,7 +158,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
         TIME = 0;
         break;
     case 6:
-        if (!(GAME_VAR(uint8_t, Duel_Seats) & 0x40) && GAME_VAR(uint32_t, 0x5f3254) == 1 && !CALL(Duel_IsNetGame)) {
+        if (!(Duel_Seats & 0x40) && GAME_VAR(uint32_t, 0x5f3254) == 1 && !CALL(Duel_IsNetGame)) {
             if (TIME == 0) {
                 self[0x40] = 1;
                 if (!(uint8_t)CALL_THIS(VIRTUAL(self + 0x2c, 4), self + 0x2c)) TIME++;
@@ -187,7 +187,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
         break;
     case 7:
         p = GAME_VAR(uint32_t, 0x5f33e0);
-        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, Keys_Object), 6)) break;
+        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(Keys_IsPressed, Keys_Object, 6)) break;
         STATE = 8;
         TIME = 0;
         break;
@@ -209,7 +209,7 @@ draw:
     screen = FIELD(uint32_t, wipe, 0x18);
     DRAW_PART(screen, dst, 0, 0, 0, 0);
     CALL(sub_55d4f0, FIELD(uint32_t, self, 0xc) + 0x38c, 0x2a, 0x10, 0, 0x100);
-    uint32_t game = FIELD(uint32_t, self, 4), chosen = GAME_VAR(uint32_t, Duel_Mode);
+    uint32_t game = FIELD(uint32_t, self, 4), chosen = Duel_Mode;
     if (chosen == 3) CALL_THIS(VIRTUAL(game, 0), game, 2);
     else if (chosen == 1 && !GAME_VAR(uint32_t, 0x5f3254)) CALL_THIS(VIRTUAL(game, 0), game, 10);
     else if (chosen < 2) {

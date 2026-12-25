@@ -169,7 +169,7 @@ GAME_FN(0x562810, THISCALL, uint32_t, TextImage_DrawDown4x, (uint8_t *self))
     if (saved28 != 0xffffffffu) {
         CALL(TextImage_Init, ctxp);
         CALL(String_AssignSub, ctxp + 0x10, self + 0x10, 0,
-                  GAME_VAR(uint32_t, String_NoPosition));
+                  String_NoPosition);
 
         FIELD(uint32_t, ctxp, 0x20) = FIELD(uint32_t, self, 0x20);
         FIELD(uint32_t, ctxp, 0x28) = FIELD(uint32_t, self, 0x28);
@@ -178,7 +178,7 @@ GAME_FN(0x562810, THISCALL, uint32_t, TextImage_DrawDown4x, (uint8_t *self))
         FIELD(uint32_t, ctxp, 0x30) = FIELD(uint32_t, self, 0x30);
 
         CALL(String_AssignSub, ctxp + 0x34, self + 0x34, 0,
-                  GAME_VAR(uint32_t, String_NoPosition));
+                  String_NoPosition);
 
         FIELD(uint32_t, ctxp, 0x44) = FIELD(uint32_t, self, 0x44);
         FIELD(uint32_t, ctxp, 0x48) = FIELD(uint32_t, self, 0x48);

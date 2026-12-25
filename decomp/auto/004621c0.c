@@ -145,7 +145,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32
         uint32_t fx = FIELD(uint32_t, base, 0x19c) + (uint32_t)hx;
         int32_t hy = (int32_t)arg3Slot / 2;
         uint32_t fy = FIELD(uint32_t, base, 0x1a4) + (uint32_t)hy;
-        uint32_t globalThis = GAME_VAR(uint32_t, Pointer_Object);
+        uint32_t globalThis = Pointer_Object;
         CALL(sub_47fcb0, globalThis, fx, fy);
     }
 

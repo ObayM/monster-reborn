@@ -105,7 +105,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
             if (eax2 != 0) {
                 chosen = eax2;
             } else {
-                chosen = String_Empty;
+                chosen = ADDR(String_Empty);
             }
         }
         FIELD(uint32_t, fr, 0x70) = chosen;

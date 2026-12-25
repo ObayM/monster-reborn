@@ -5,7 +5,7 @@ GAME_FN(0x57b1f0, CDECLCALL, uint32_t, Target_OpponentsFaceUp, (void *param_1, u
     uint32_t side = param_2 & 0xff;
     uint32_t off;
     uint32_t result;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if (idx >= 5)
         return 0;

@@ -27,7 +27,7 @@ GAME_FN(0x4832c0, THISCALL, uint32_t, sub_4832c0, (uint32_t *self, uint32_t arg1
         r2 = CALL_THIS(((uint32_t *)obj[0])[1], obj, (uint32_t)(uintptr_t)&bufcopy, (uint32_t)(uintptr_t)&size);
         if (r2 == 0 || (uint8_t)arg2 == 0) {
             uint32_t *src = (uint32_t *)(uintptr_t)bufcopy;
-            uint32_t *dst = (uint32_t *)Save_Data;
+            uint32_t *dst = (uint32_t *)ADDR(Save_Data);
             int i;
             for (i = 0; i < 0x462; i++) {
                 dst[i] = src[i];

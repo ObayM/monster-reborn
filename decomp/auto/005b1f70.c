@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static uint16_t LookupLimit_5b1f70(uint32_t side) {
-    return *(volatile uint16_t *)(Player_LifePoints + side * 0xd44u);
+    return *(volatile uint16_t *)(ADDR(Player_LifePoints) + side * 0xd44u);
 }
 
 GAME_FN(0x5b1f70, CDECLCALL, uint32_t, Cpu_WantsRingOfDestruction, (uint32_t arg))

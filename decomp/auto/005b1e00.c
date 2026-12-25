@@ -6,7 +6,7 @@ GAME_FN(0x5b1e00, CDECLCALL, uint32_t, Cpu_WantsSebeksBlessing, (uint8_t *param_
 
     if (state < 2) {
         bit = param_1[0x2] & 1;
-        if ((&GAME_VAR(uint16_t, Player_LifePoints))[bit * 0x6a2] > 1000) {
+        if ((&Player_LifePoints)[bit * 0x6a2] > 1000) {
             if (*(uint16_t *)(param_1 + 0x10) < 0x5dc) {
                 return 0;
             }

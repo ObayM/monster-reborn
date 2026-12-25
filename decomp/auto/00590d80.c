@@ -7,7 +7,7 @@ GAME_FN(0x590d80, CDECLCALL, uint32_t, Run_DestinyBoard, (uint8_t *param)) {
 
     uint32_t res = CALL(Field_FindFreeSpellZone, sel);
 
-    uint8_t *entry = (uint8_t *)Place_Card + sel * 0xd44 + idx * 0x90;
+    uint8_t *entry = (uint8_t *)ADDR(Place_Card) + sel * 0xd44 + idx * 0x90;
     uint32_t kind = ((uint32_t)(*(uint8_t *)(entry + 6)) >> 2) & 0xf;
 
     if ((*(uint8_t *)(param + 4) & 4) != 0) {
@@ -39,9 +39,9 @@ GAME_FN(0x590d80, CDECLCALL, uint32_t, Run_DestinyBoard, (uint8_t *param)) {
     }
 
     uint32_t uVar6 = 0;
-    uint8_t count = *(uint8_t *)(Player_HandCount + sel * 0xd44);
+    uint8_t count = *(uint8_t *)(ADDR(Player_HandCount) + sel * 0xd44);
     if (count != 0) {
-        uint8_t *p = (uint8_t *)Player_Hand + sel * 0xd44;
+        uint8_t *p = (uint8_t *)ADDR(Player_Hand) + sel * 0xd44;
         uint32_t i = 0;
         for (;;) {
             uint32_t low = (uint32_t)(*(uint16_t *)p) & 0xfff;
@@ -59,13 +59,13 @@ GAME_FN(0x590d80, CDECLCALL, uint32_t, Run_DestinyBoard, (uint8_t *param)) {
 
         CALL(Event_Post, flag | 0x8bu, idx, 1, 0);
 
-        uint32_t v = *(uint32_t *)((uint8_t *)Player_Hand + sel * 0xd44 + i * 4);
+        uint32_t v = *(uint32_t *)((uint8_t *)ADDR(Player_Hand) + sel * 0xd44 + i * 4);
         uint32_t q = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
         CALL(Event_PutOnField, sel, 0xb, q, sel, res, 1, 0);
 
         CALL(Event_Post, flag | 0xe5u, kind + 1, res, 0);
 
-        uint32_t v2 = *(uint32_t *)((uint8_t *)Player_Hand + sel * 0xd44 + i * 4);
+        uint32_t v2 = *(uint32_t *)((uint8_t *)ADDR(Player_Hand) + sel * 0xd44 + i * 4);
         uint32_t q2 = ((v2 >> 12) & 1) + ((v2 >> 24) & 0x7f) * 2;
         uint32_t j = CALL(Player_FindStolenCard, sel, q2);
         uVar6 = 0;

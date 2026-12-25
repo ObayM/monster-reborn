@@ -23,7 +23,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
     CALL_THIS(FIELD(uint32_t, vt, 0x30), sub);
 
     p = (const char *)FIELD(uint32_t, self, 0x38);
-    if (p == 0) p = (const char *)String_Empty;
+    if (p == 0) p = (const char *)ADDR(String_Empty);
 
     frame[0x24] = ORIG_STACK(uint8_t, 0x13);
     CALL(RefString_Release, str_addr, 0);

@@ -6,7 +6,7 @@ GAME_FN(0x47c660, THISCALL, uint32_t, DrawLife_47c660, (uint8_t *self, uint32_t 
 #define NUMBERS GAME_VAR(uint8_t *, 0x5f33ec)
 #define OFFSET(list, i) FIELD(int, FIELD(uint32_t, list, 8), (i) * 8 + 4)   /* 1000 times how far across, plus how far down */
     uint8_t *list = FIELD(uint8_t *, self, 0x10) + 0x80, *number = self + 0x14;
-    int mine = FIELD(int, self, 0x20) == (~GAME_VAR(uint8_t, Duel_Seats) & 1), i, w, h, offset;
+    int mine = FIELD(int, self, 0x20) == (~Duel_Seats & 1), i, w, h, offset;
     uint32_t pic;
     if (FIELD(int, self, 0x28)) {
         int place = FIELD(int, self, 0x2c);

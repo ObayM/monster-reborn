@@ -15,7 +15,7 @@ GAME_FN(0x585640, CDECLCALL, uint16_t, Run_GaleDogra, (Item_585640 *item)) {
 
     if (item->flags & 4) return 0;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
+    mode = Ask_RunStep;
     if (mode == 0x7e) {
         uint32_t entry = CALL(Table_GetEntry);
         uint32_t idx = (uint32_t)(*(uint16_t *)entry) & 0xfff;
@@ -34,9 +34,9 @@ GAME_FN(0x585640, CDECLCALL, uint16_t, Run_GaleDogra, (Item_585640 *item)) {
         uint8_t tbl;
         uint8_t b;
         bit = item->w2 & 1;
-        tbl = bit ? GAME_VAR(uint8_t, 0xa56aaf) : GAME_VAR(uint8_t, Player_FusionCount);
+        tbl = bit ? GAME_VAR(uint8_t, 0xa56aaf) : Player_FusionCount;
         if (tbl == 0) return 0;
-        b = GAME_VAR(uint8_t, Duel_Seats);
+        b = Duel_Seats;
         if (((((uint32_t)(b >> 1) & 3) >> bit) & 1) != 0) {
             CALL(Cpu_PickCard, bit, (uint32_t)item->w0, 0);
             return 0x7e;

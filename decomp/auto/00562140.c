@@ -120,7 +120,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, TextImage_DrawDown2x, (uint8_t *self))
     if (o28 != 0xffffffffu) {
         CALL(TextImage_Init, (uint32_t)local60);
         CALL(String_AssignSub, (uint32_t)(local60 + 0x10), selfp + 0x10u, 0u,
-                  GAME_VAR(uint32_t, String_NoPosition));
+                  String_NoPosition);
 
         FIELD(uint32_t, local60, 0x20) = FIELD(uint32_t, self, 0x20);
         FIELD(uint32_t, local60, 0x24) = FIELD(uint32_t, self, 0x24);
@@ -129,7 +129,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, TextImage_DrawDown2x, (uint8_t *self))
         FIELD(uint32_t, local60, 0x30) = FIELD(uint32_t, self, 0x30);
 
         CALL(String_AssignSub, (uint32_t)(local60 + 0x34), selfp + 0x34u, 0u,
-                  GAME_VAR(uint32_t, String_NoPosition));
+                  String_NoPosition);
 
         FIELD(uint32_t, local60, 0x44) = FIELD(uint32_t, self, 0x44);
         FIELD(uint32_t, local60, 0x48) = FIELD(uint32_t, self, 0x48);

@@ -10,8 +10,8 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, Run_Ceasefire, (uint8_t *param))
     if ((FIELD(uint8_t, param, 4) & 4) != 0)
         return 0;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
-    table = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    mode = Ask_RunStep;
+    table = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if (mode == 0x7f) {
         uint32_t count = 0;

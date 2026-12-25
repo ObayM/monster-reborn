@@ -12,11 +12,11 @@ GAME_FN(0x584160, CDECLCALL, uint16_t, Run_DestroyTrap, (uint8_t *base)) {
     uint32_t high = (out >> 8) & 0xff;
     uint32_t idx = high * 0x90u + (low & 1u) * 0xd44u;
 
-    uint32_t val = (uint32_t)*(uint16_t *)(Place_Card + idx) & 0xfffu;
+    uint32_t val = (uint32_t)*(uint16_t *)(ADDR(Place_Card) + idx) & 0xfffu;
     if (val == 0)
         return 0;
 
-    if ((*(uint8_t *)(Place_Flags + idx) & 2) != 0) {
+    if ((*(uint8_t *)(ADDR(Place_Flags) + idx) & 2) != 0) {
         uint32_t r = CALL(Card_Type, val);
         if ((uint16_t)r != 0x15)
             return 0;

@@ -10,7 +10,7 @@ GAME_FN(0x5813d0, CDECLCALL, uint32_t, CanUse_FinalDestiny, (uint16_t *param_1, 
         return 0;
 
     for (ebp = 0; ebp < 2; ebp++) {
-        p = &GAME_VAR(uint32_t, Place_Card) + (ebp & 1) * 0x351;
+        p = &Place_Card + (ebp & 1) * 0x351;
         for (edi = 0; edi <= 4; edi++) {
             if ((*p & 0xfff) != 0 && CALL(Monster_IgnoresSpells, ebp, edi) == 0)
                 return 1;

@@ -18,7 +18,7 @@ GAME_FN(0x40eed0, CDECLCALL, uint32_t, StrCopyAppend_40eed0, (uint8_t *out, uint
     loc.ptr = 0;
     loc.len = 0;
     loc.cap = 0;
-    CALL(String_AssignSub, &loc, alloc, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, &loc, alloc, 0, String_NoPosition);
     n = src[2];
     if (n == 0xffffffffu) n = 0xffffffffu;
     if (!((0xffffffffu - loc.len) > n)) {
@@ -30,7 +30,7 @@ GAME_FN(0x40eed0, CDECLCALL, uint32_t, StrCopyAppend_40eed0, (uint8_t *out, uint
             const uint8_t *s = (const uint8_t *)src[1];
             uint8_t *d;
             uint32_t i;
-            if (s == 0) s = (const uint8_t *)String_Empty;
+            if (s == 0) s = (const uint8_t *)ADDR(String_Empty);
             d = loc.ptr + loc.len;
             for (i = 0; i < n; i++) d[i] = s[i];
             loc.len = newlen;
@@ -41,7 +41,7 @@ GAME_FN(0x40eed0, CDECLCALL, uint32_t, StrCopyAppend_40eed0, (uint8_t *out, uint
     FIELD(uint32_t, out, 4) = 0;
     FIELD(uint32_t, out, 8) = 0;
     FIELD(uint32_t, out, 0xc) = 0;
-    CALL(String_AssignSub, out, &loc, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, out, &loc, 0, String_NoPosition);
     p = loc.ptr;
     if (p != 0) {
         uint8_t c = p[-1];

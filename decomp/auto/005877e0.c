@@ -12,7 +12,7 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, Run_Valkyrion, (uint32_t p)) {
         return 0;
     }
 
-    state = GAME_VAR(uint8_t, Ask_RunStep);
+    state = Ask_RunStep;
     if (state == 0x7e) {
         eax = CALL(Trigger_Release);
         return eax & 0xffff0000u;
@@ -48,16 +48,16 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, Run_Valkyrion, (uint32_t p)) {
             return 0;
         }
 
-        GAME_VAR(uint16_t, Ask_RunStep) =
-            (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) & 0x00ffu);
-        a = GAME_VAR(uint8_t, Ask_RunStep);
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
+            (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0x00ffu);
+        a = Ask_RunStep;
         c = (uint8_t)(((uint8_t)(a - 1u)) ^ a);
-        GAME_VAR(uint16_t, Ask_RunStep) =
-            (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) ^ (uint16_t)c);
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
+            (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) ^ (uint16_t)c);
         CALL(Trigger_Hold);
     }
 
-    w = GAME_VAR(uint16_t, Ask_RunStep);
+    w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
     hi = ((uint32_t)w >> 8) & 0xffu;
 
     if (hi == 0) {
@@ -76,10 +76,10 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, Run_Valkyrion, (uint32_t p)) {
         CALL(Summon_SpecialAsk, esi, &p, 1, 0x20, 0xe, esi);
     }
 
-    w = GAME_VAR(uint16_t, Ask_RunStep);
+    w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
     low = (uint32_t)w & 0xffu;
     tmp = (((uint32_t)w & 0xff00u) + 0x100u) ^ low;
-    GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)tmp;
+    GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)tmp;
 
     eax = tmp & 0xff00u;
     return ((eax < 0x300u) ? 1u : 0u) + 0x7eu;

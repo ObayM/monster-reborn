@@ -2,14 +2,14 @@
 
 /* state-machine step: dispatch on mode, scan pending objects or resolve a card zone record */
 GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
-    uint32_t state = GAME_VAR(uint32_t, Command_State);
-    uint32_t local8 = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
-    uint32_t u7 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
-    uint32_t u11 = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    uint32_t state = Command_State;
+    uint32_t local8 = (Event_Current & 0xffffu) >> 15;
+    uint32_t u7 = (uint32_t)Event_Arg1;
+    uint32_t u11 = Event_Arg2 & 0xffffu;
     uint32_t mode = state & 0x7fu;
 
     if (mode > 3u) {
-        GAME_VAR(uint32_t, Command_State) = state & 0xffffbfffu;
+        Command_State = state & 0xffffbfffu;
         return;
     }
 
@@ -29,11 +29,11 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
                 end = *(uint32_t *)(uintptr_t)(base + 0x0c);
                 cur += 0x10;
             } while (cur != end);
-            st = GAME_VAR(uint32_t, Command_State);
+            st = Command_State;
         }
 
         st = st ^ (((st + 1) ^ st) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = st;
+        Command_State = st;
         return;
     }
 
@@ -42,13 +42,13 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         uint32_t w;
         uint32_t st;
 
-        byte = *(uint8_t *)(uintptr_t)(Place_Flags + u7 * 0x90u + (local8 & 1u) * 0xd44u);
+        byte = *(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + u7 * 0x90u + (local8 & 1u) * 0xd44u);
         w = (((byte << 8) | (u7 & 0xffu)) << 6) | (local8 & 1u);
         (void)w;
         (void)CALL(sub_486cc0, local8, u7);
-        st = GAME_VAR(uint32_t, Command_State);
+        st = Command_State;
         st = (st ^ (((st + 1) ^ st) & 0x7fu)) & 0xffffc07fu;
-        GAME_VAR(uint32_t, Command_State) = st;
+        Command_State = st;
         return;
     }
 
@@ -77,16 +77,16 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
                     do_or = 1;
             }
             if (do_or) {
-                *(uint32_t *)(uintptr_t)(Player_State + (local8 & 1u) * 0xd44u) |= 0x1000000u;
+                *(uint32_t *)(uintptr_t)(ADDR(Player_State) + (local8 & 1u) * 0xd44u) |= 0x1000000u;
             }
         }
 
         (void)CALL(Card_Copy, (uint32_t *)0xa558b0, p);
 
         l8 = local8 & 1u;
-        tableword = *(uint16_t *)(uintptr_t)(Place_Flags + u7 * 0x90u + l8 * 0xd44u);
+        tableword = *(uint16_t *)(uintptr_t)(ADDR(Place_Flags) + u7 * 0x90u + l8 * 0xd44u);
         local4_w = (((((uint32_t)tableword << 13) & 0xffffu) | (u7 & 0x1fu)) << 1) | l8;
-        rec = GAME_VAR(uint32_t, Moving_Card);
+        rec = Moving_Card;
         lc_orig = ORIG_STACK(uint32_t, 0x0c);
         t = (((rec >> 12) ^ (lc_orig & 0xffu)) & 1u) ^ lc_orig;
         t &= 0xc041u;
@@ -111,11 +111,11 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         orig4 = ORIG_STACK(uint32_t, 0x14);
         local4_slot = (orig4 & 0xffff0000u) | l4;
 
-        (void)CALL(sub_40ce10, GAME_VAR(uint32_t, Moving_Card) & 0xfffu,
+        (void)CALL(sub_40ce10, Moving_Card & 0xfffu,
                          &local4_slot, &lc);
 
-        st = GAME_VAR(uint32_t, Command_State);
+        st = Command_State;
         st = st ^ (((st + 1) ^ st) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = st;
+        Command_State = st;
     }
 }

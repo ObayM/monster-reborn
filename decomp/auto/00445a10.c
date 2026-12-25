@@ -3,7 +3,7 @@
 #define CELL_W GAME_VAR(int, 0x5f2ffc)
 #define CELL_H GAME_VAR(int, 0x5f3000)
 #define WORDS GAME_VAR(uint8_t *, 0x5f2ff8)
-#define PAD GAME_VAR(uint32_t, Keys_Object)
+#define PAD Keys_Object
 #define INPUT GAME_VAR(uint32_t, 0x5f33e0)
 
 static uint32_t picture_445a10(uint8_t *list, int frame)

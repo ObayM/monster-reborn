@@ -13,7 +13,7 @@ GAME_FN(0x5804f0, CDECLCALL, uint32_t, CanUse_TrapHole, (uint8_t *p))
         return 0;
 
     off = idx * 0x90u + side * 0xd44u;
-    base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if ((*(uint32_t *)(base + off) & 0xfffu) == 0)
         return 0;

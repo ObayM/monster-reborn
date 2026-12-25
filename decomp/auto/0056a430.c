@@ -4,7 +4,7 @@ GAME_FN(0x56a430, CDECLCALL, uint32_t, Field_HasRoomForSpell, (uint32_t param_1,
     uint16_t r = (uint16_t)CALL(Card_SpellIcon, param_2);
     if (r != 2) {
         uint32_t side = param_1 & 1;
-        uint32_t *p = (uint32_t *)(SpellPlace_Card + side * 3396);
+        uint32_t *p = (uint32_t *)(ADDR(SpellPlace_Card) + side * 3396);
         int32_t i = 5;
         while ((*p & 0xfff) != 0) {
             i++;

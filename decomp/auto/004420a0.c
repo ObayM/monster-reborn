@@ -6,5 +6,5 @@ GAME_FN(0x4420a0, THISCALL, uint32_t, Grid_UpdatePos, (uint32_t self)) {
     uint8_t *p = (uint8_t *)CALL(Grid_ComputePos, self, (uint32_t)out, 0);
     uint32_t a = *(uint32_t *)(p + 0) + 0x10;
     uint32_t b = *(uint32_t *)(p + 4) + 0x10;
-    return CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), a, b);
+    return CALL(sub_47fcb0, Pointer_Object, a, b);
 }

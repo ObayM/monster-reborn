@@ -42,7 +42,7 @@ GAME_FN(0x5b0d90, CDECLCALL, uint32_t, Cpu_PickAttackTarget, (uint32_t p1, uint3
             } else {
                 uint32_t idx = (buf >> 7) & 7;
                 uint32_t side = (-1u - p1) & 1;
-                if ((GAME_VAR(uint8_t, Place_Flags + idx * 0x90 + side * 0xd44) & 2) == 0) {
+                if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + idx * 0x90 + side * 0xd44) & 2) == 0) {
                     doCopy = 1;
                 } else {
                     int32_t a = (int32_t)CALL(Monster_Defense, inv, idx);

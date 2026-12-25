@@ -19,6 +19,6 @@ GAME_FN(0x57a820, CDECLCALL, uint32_t, Target_AllMonsters, (const uint16_t *para
         }
     }
 
-    result = GAME_VAR(uint32_t, Place_Card + side * 0x90u + (param_2 & 1u) * 0xd44u);
+    result = GAME_VAR(uint32_t, ADDR(Place_Card) + side * 0x90u + (param_2 & 1u) * 0xd44u);
     return ((result & 0xfffu) != 0) ? 1u : 0u;
 }

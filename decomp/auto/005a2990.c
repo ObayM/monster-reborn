@@ -3,12 +3,12 @@
 /* takes the life points, asks about Kuriboh in the hand first */
 GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
 {
-    uint32_t flags40 = GAME_VAR(uint32_t, Battle_State);
+    uint32_t flags40 = Battle_State;
     uint32_t off = p << 4;
-    uint8_t *recP = (uint8_t *)(Battle_Fighters + off);
+    uint8_t *recP = (uint8_t *)(ADDR(Battle_Fighters) + off);
     uint8_t *recOpp = (uint8_t *)(0x00a57854u - off);
     uint32_t bit1 = (flags40 >> 1) & 1u;
-    uint32_t st = (uint32_t)GAME_VAR(uint16_t, Duel_PhaseStep) & 0xffu;
+    uint32_t st = (uint32_t)Duel_PhaseStep & 0xffu;
 
     if (st > 0x0bu) {
         return 1;
@@ -30,7 +30,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
             {
                 uint32_t row = (0xffffffffu - p) & 1u;
                 uint32_t rowOff = row * 0xd44u;
-                uint8_t *countPtr = (uint8_t *)(Player_HandCount + rowOff);
+                uint8_t *countPtr = (uint8_t *)(ADDR(Player_HandCount) + rowOff);
                 uint32_t *cards;
                 uint32_t i;
 
@@ -38,7 +38,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
                     break;
                 }
 
-                cards = (uint32_t *)(Player_Hand + rowOff);
+                cards = (uint32_t *)(ADDR(Player_Hand) + rowOff);
                 i = 0;
                 for (;;) {
                     uint32_t raw = cards[i];
@@ -81,8 +81,8 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
                                        0x340u);
 
                         if (CALL(Effect_CanUse, (uint32_t)pkt, 0) != 0) {
-                            uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
-                            GAME_VAR(uint16_t, Duel_PhaseStep) =
+                            uint16_t old = Duel_PhaseStep;
+                            Duel_PhaseStep =
                                 (uint16_t)(((uint32_t)old & 0xff0au) | 0x0au);
                             return 0;
                         }
@@ -124,18 +124,18 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
         break;
 
     case 11: {
-        if (GAME_VAR(uint16_t, Question_Result) != 0) {
+        if (Question_Result != 0) {
             uint32_t row = bit1 & 1u;
             uint32_t rowOff = row * 0xd44u;
-            uint8_t *countPtr = (uint8_t *)(Player_HandCount + rowOff);
+            uint8_t *countPtr = (uint8_t *)(ADDR(Player_HandCount) + rowOff);
 
             if (*countPtr != 0) {
-                uint32_t *cards = (uint32_t *)(Player_Hand + rowOff);
+                uint32_t *cards = (uint32_t *)(ADDR(Player_Hand) + rowOff);
                 uint32_t *argslot =
                     (uint32_t *)((uint8_t *)guest_frame() + 0x30u);
                 uint32_t i = 0;
 
-                *argslot = Player_Hand + rowOff;
+                *argslot = ADDR(Player_Hand) + rowOff;
                 for (;;) {
                     uint32_t raw = cards[i];
                     uint32_t id = raw & 0xfffu;
@@ -163,7 +163,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
                     }
 
                     ++i;
-                    *argslot = Player_Hand + rowOff + i * 4u;
+                    *argslot = ADDR(Player_Hand) + rowOff + i * 4u;
                     if (!(i < (uint32_t)*countPtr)) {
                         break;
                     }
@@ -171,8 +171,8 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
             }
         }
         {
-            uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
-            GAME_VAR(uint16_t, Duel_PhaseStep) =
+            uint16_t old = Duel_PhaseStep;
+            Duel_PhaseStep =
                 (uint16_t)(((uint32_t)old & 0xff01u) | 1u);
         }
         return 0;
@@ -183,8 +183,8 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, BattleStep_Damage, (uint32_t p))
     }
 
     {
-        uint16_t old = GAME_VAR(uint16_t, Duel_PhaseStep);
-        GAME_VAR(uint16_t, Duel_PhaseStep) =
+        uint16_t old = Duel_PhaseStep;
+        Duel_PhaseStep =
             (uint16_t)(((uint32_t)old & 0xff00u) |
                        ((((uint32_t)old) + 1u) & 0xffu));
         return 0;

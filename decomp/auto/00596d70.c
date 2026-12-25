@@ -2,18 +2,18 @@
 
 GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
     uint8_t buf[256];
-    uint32_t state = GAME_VAR(uint8_t, Ask_TargetStep);
+    uint32_t state = Ask_TargetStep;
 
     switch (state) {
     case 0: {
         FIELD(uint16_t, param_1, 4) &= 0x1fff;
         uint32_t sel = FIELD(uint8_t, param_1, 2) & 1u;
-        uint32_t flags = GAME_VAR(uint32_t, Duel_Seats);
+        uint32_t flags = GAME_VAR(uint32_t, ADDR(Duel_Seats));
         if (((((flags >> 1) & 3u) >> sel) & 1u) == 0u) {
             CALL(Format_PercentD, (uint32_t)buf, 0x9Bu, 2u);
             CALL(Dialog_SetText, (uint32_t)buf);
-            uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
-            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur + 1u);
+            uint8_t cur = Ask_TargetStep;
+            Ask_TargetStep = (uint8_t)(cur + 1u);
             return 0;
         }
 
@@ -42,60 +42,60 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
     }
 
     case 1: {
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0u) {
-            uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
-            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur - 1u);
+        if ((Input_Pressed & 0x102u) != 0u) {
+            uint8_t cur = Ask_TargetStep;
+            Ask_TargetStep = (uint8_t)(cur - 1u);
             return 0;
         }
 
         CALL(Hint_WrongTarget);
-        uint32_t side = GAME_VAR(uint32_t, Cursor_Player);
-        uint32_t sum = GAME_VAR(uint32_t, Cursor_Place) + GAME_VAR(uint32_t, Cursor_Index);
+        uint32_t side = Cursor_Player;
+        uint32_t sum = Cursor_Place + Cursor_Index;
         int32_t idx = (int32_t)sum;
         if (4 < idx) {
             return 0;
         }
-        uint32_t r = CALL(Zone_IsFree, GAME_VAR(uint32_t, Cursor_Player), (uint32_t)idx);
+        uint32_t r = CALL(Zone_IsFree, Cursor_Player, (uint32_t)idx);
         if (r == 0u) {
             return 0;
         }
 
         CALL(sub_449780, side, (uint32_t)idx);
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x201u) == 0u) {
+        if ((Input_Pressed & 0x201u) == 0u) {
             return 0;
         }
 
         uint32_t low = (((uint32_t)FIELD(uint16_t, param_1, 2) << 15) & 0xffffu) | 8u;
-        uint32_t first = (GAME_VAR(uint32_t, Input_Pressed) & 0xffff0000u) | low;
+        uint32_t first = (Input_Pressed & 0xffff0000u) | low;
         uint32_t third = ((uint32_t)(uint8_t)idx) << 8;
         CALL(Event_Post, first, side, third, 1u);
         uint32_t packed = third | (side & 0xffu);
         CALL(Effect_PushTarget, (uint32_t)param_1, packed);
 
-        uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
-        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur + 1u);
+        uint8_t cur = Ask_TargetStep;
+        Ask_TargetStep = (uint8_t)(cur + 1u);
         return 0;
     }
 
     case 2: {
-        uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
-        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur + 1u);
+        uint8_t cur = Ask_TargetStep;
+        Ask_TargetStep = (uint8_t)(cur + 1u);
         return 0;
     }
 
     case 3: {
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0u) {
+        if ((Input_Pressed & 0x102u) != 0u) {
             return 0;
         }
 
         CALL(Hint_WrongTarget);
-        uint32_t side = GAME_VAR(uint32_t, Cursor_Player);
-        uint32_t sum = GAME_VAR(uint32_t, Cursor_Place) + GAME_VAR(uint32_t, Cursor_Index);
+        uint32_t side = Cursor_Player;
+        uint32_t sum = Cursor_Place + Cursor_Index;
         int32_t idx = (int32_t)sum;
         if (4 < idx) {
             return 0;
         }
-        uint32_t r = CALL(Zone_IsFree, GAME_VAR(uint32_t, Cursor_Player), (uint32_t)idx);
+        uint32_t r = CALL(Zone_IsFree, Cursor_Player, (uint32_t)idx);
         if (r == 0u) {
             return 0;
         }
@@ -107,7 +107,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
         }
 
         CALL(sub_449780, side, (uint32_t)idx);
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x201u) == 0u) {
+        if ((Input_Pressed & 0x201u) == 0u) {
             return 0;
         }
 
@@ -115,8 +115,8 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
         CALL(Event_Post, low, side, third, 1u);
         CALL(Effect_PushTarget, (uint32_t)param_1, packed);
 
-        uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
-        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur + 1u);
+        uint8_t cur = Ask_TargetStep;
+        Ask_TargetStep = (uint8_t)(cur + 1u);
         return 0;
     }
 

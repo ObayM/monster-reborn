@@ -4,7 +4,7 @@ GAME_FN(0x574f70, CDECLCALL, void, Place_TurnOver,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
     uint32_t off = (param_1 & 1u) * 0xd44u + param_2 * 0x90u;
-    uint8_t *rec = (uint8_t *)Place_Card + off;
+    uint8_t *rec = (uint8_t *)ADDR(Place_Card) + off;
     uint32_t card = *(uint16_t *)(rec) & 0x0fffu;
     uint32_t arg4Zero = (param_4 == 0u) ? 1u : 0u;
     uint32_t found = 0u;
@@ -61,7 +61,7 @@ GAME_FN(0x574f70, CDECLCALL, void, Place_TurnOver,
             return;
         CALL(Effect_Queue, esi, (uint32_t)(v & 0xffu), (uint32_t)v);
     } else {
-        uint32_t b = (uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        uint32_t b = (uint32_t)Duel_Phase & 1u;
         CALL(Trigger_Post, b, 8u, (uint32_t)v);
     }
 }

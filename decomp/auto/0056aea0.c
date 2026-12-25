@@ -6,12 +6,12 @@ GAME_FN(0x56aea0, CDECLCALL, void, Field_CountDownMarks, (void)) {
         uint32_t b = c & 1;
         int32_t k = 0;
         int32_t i = 0;
-        uint8_t *p = (uint8_t *)(Place_LinkCount + b * 3396u);
+        uint8_t *p = (uint8_t *)(ADDR(Place_LinkCount) + b * 3396u);
         do {
             if ((*(uint16_t *)(p - 0xa) & 0xfff) != 0 || k == 0x318) {
                 int32_t j = (int32_t)(uint32_t)*(uint16_t *)p - 1;
                 if (j >= 0) {
-                    uint16_t *e = (uint16_t *)(Place_LinkKind + (uint32_t)(k + (int32_t)(b * 1698u) + j) * 2u);
+                    uint16_t *e = (uint16_t *)(ADDR(Place_LinkKind) + (uint32_t)(k + (int32_t)(b * 1698u) + j) * 2u);
                     do {
                         uint32_t t = *(uint8_t *)e & 0xf;
                         if (t == 0) {

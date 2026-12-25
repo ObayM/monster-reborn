@@ -6,7 +6,7 @@ GAME_FN(0x5baa00, CDECLCALL, uint32_t, Chain_GetActions, (uint32_t param_1, uint
     switch (param_3) {
     case 0:
     case 5:
-        res = CALL(Chain_CanUseAt, param_1, GAME_VAR(uint32_t, Duel_Seats) & 1u, param_2, param_3 + param_4);
+        res = CALL(Chain_CanUseAt, param_1, GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u, param_2, param_3 + param_4);
         if (res != 0)
             return (res & 0xFFFF0000u) | 8u;
         return 0;

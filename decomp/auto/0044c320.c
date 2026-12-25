@@ -2,11 +2,11 @@
 
 /* picks a message id from the score difference between the two sides and the game mode, then passes it to the callee */
 GAME_FN(0x44c320, CDECLCALL, uint32_t, sub_44c320, (void)) {
-    uint32_t x = GAME_VAR(uint32_t, Duel_Seats);
+    uint32_t x = GAME_VAR(uint32_t, ADDR(Duel_Seats));
     uint32_t b = x & 1;
     uint32_t a = (~x) & 1;
-    int32_t pa = (int32_t)(uint32_t)GAME_VAR(uint16_t, Player_LifePoints + a * 3396);
-    int32_t pb = (int32_t)(uint32_t)GAME_VAR(uint16_t, Player_LifePoints + b * 3396);
+    int32_t pa = (int32_t)(uint32_t)GAME_VAR(uint16_t, ADDR(Player_LifePoints) + a * 3396);
+    int32_t pb = (int32_t)(uint32_t)GAME_VAR(uint16_t, ADDR(Player_LifePoints) + b * 3396);
     int32_t diff = pa - pb;
     uint32_t mode;
     if (diff >= 3000) {
@@ -15,7 +15,7 @@ GAME_FN(0x44c320, CDECLCALL, uint32_t, sub_44c320, (void)) {
     if (diff <= -3000) {
         return CALL(Sound_Play, 0x20000007, 0xf);
     }
-    mode = GAME_VAR(uint32_t, Duel_Mode);
+    mode = Duel_Mode;
     if (mode == 3) {
         return CALL(Sound_Play, 0x20000006, 0xf);
     }

@@ -2,7 +2,7 @@
 
 GAME_FN(0x5a7100, CDECLCALL, uint32_t, Standby_AskSinisterSerpent, (uint32_t player))
 {
-    uint32_t step = ENDING, *card = (uint32_t *)(Player_Grave + (player & 1) * SIDE);
+    uint32_t step = ENDING, *card = (uint32_t *)(ADDR(Player_Grave) + (player & 1) * SIDE);
     if (step > 1 || step == 1 && !ANSWER) return 1;
     int i = (COUNT(player, 6) & 0xff) - 1;
     for (; i >= 0; i--) if (KIND(card[i] & 0xfff) == 0x1da && !CALL(Card_IsProhibited, card[i] & 0xfff, SERIAL(card[i]))) break;

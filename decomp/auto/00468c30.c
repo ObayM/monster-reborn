@@ -14,7 +14,7 @@ static int find(uint8_t *self, int which, struct str *start, int from)
 }
 GAME_FN(0x468c30, THISCALL, void, TypeAhead_468c30, (uint8_t *self))
 {
-#define POINTER GAME_VAR(uint32_t, Pointer_Object)
+#define POINTER Pointer_Object
     struct str start;
     const char *typed = (const char *)0x5f3298;
     int which, at, w, h, i;
@@ -27,7 +27,7 @@ GAME_FN(0x468c30, THISCALL, void, TypeAhead_468c30, (uint8_t *self))
     } else CALL(String_AssignN, &start, typed, len(typed));
     if (start.text) CALL(sub_44ee30, &start);
     uint8_t *card;
-    if (CALL(sub_5c431d, start.text ? *start.text : GAME_VAR(char, String_Empty)) || !(card = (uint8_t *)CALL(sub_469080, self, &which, &at))) {
+    if (CALL(sub_5c431d, start.text ? *start.text : String_Empty) || !(card = (uint8_t *)CALL(sub_469080, self, &which, &at))) {
         CALL(RefString_Release, &start, 1);
         return;
     }

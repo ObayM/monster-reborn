@@ -9,7 +9,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *p)) {
 
     if (FIELD(uint8_t, p, 4) & 4u) return 0u;
 
-    idx = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep) - 0x7bu;
+    idx = (uint32_t)Ask_RunStep - 0x7bu;
     if (idx > 5u) return 0u;
 
     switch (idx) {
@@ -37,7 +37,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *p)) {
         return 0x7du;
 
     case 4:
-        return (GAME_VAR(uint16_t, Dialog_Answer) != 0u) ? 0x7eu : 0u;
+        return (Dialog_Answer != 0u) ? 0x7eu : 0u;
 
     case 5:
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
@@ -56,7 +56,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *p)) {
         if (chk != 0u) {
             w2 = FIELD(uint16_t, p, 2);
             uvar4 = (chk & 0xffff0000u) | (uint32_t)(w2 & 1u);
-            bit = (((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> (uvar4 & 31u)) & 1u;
+            bit = (((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u) >> (uvar4 & 31u)) & 1u;
             if (bit == 0u) {
                 CALL(Dialog_SetText, 0x2fu);
                 CALL(Dialog_SetKind, 1u, 0u);
@@ -70,7 +70,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *p)) {
             return (sres < 0) ? 0u : 0x7du;
         } else {
             flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-            bit = (((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> flag) & 1u;
+            bit = (((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u) >> flag) & 1u;
             if (bit == 0u) {
                 CALL(Dialog_SetText, 0x15u);
             }

@@ -2,8 +2,8 @@
 
 /* card 0x1da's kind of effect: both players draw a card, see it, and may use it at once */
 #define SIDE_BIT(side) ((side) ? 0x8000 : 0)
-#define WAIT GAME_VAR(uint16_t, Ask_CostStep)
-#define ASKING GAME_VAR(uint16_t, Ask_RunStep)    /* the step, and the player in the upper half */
+#define WAIT Ask_CostStep
+#define ASKING GAME_VAR(uint16_t, ADDR(Ask_RunStep))    /* the step, and the player in the upper half */
 GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
 {
     if (effect[4] & 4) return 0;
@@ -30,7 +30,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
         return 0x7e;
     case 0x7e: {
         if (!(COUNT(side, 4) & 0xff00)) return 0x7a;
-        uint32_t *card = (uint32_t *)(Player_Deck + (side & 1) * SIDE);
+        uint32_t *card = (uint32_t *)(ADDR(Player_Deck) + (side & 1) * SIDE);
         id = *card & 0xfff, owner = *card >> 12 & 1;
         CALL(Event_ShowFlip, side, id);
         if (!CALL(Hand_IsParasite, side, card, side, id)) {
@@ -47,7 +47,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
         return 0x7a;
     }
     case 0x7d:
-        owner = GAME_VAR(uint32_t, Run_Card) >> 12 & 1;
+        owner = GAME_VAR(uint32_t, ADDR(Run_Card)) >> 12 & 1;
         CALL(Summon_SpecialAsk, owner, 0xa55c90, 0, 0, 0xd, side);
         FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, 0xa55c90, 0, 0, 0xd, side) & 31);
         return 0x7a;

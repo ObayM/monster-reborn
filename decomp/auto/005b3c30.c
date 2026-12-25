@@ -27,7 +27,7 @@ _Static_assert(offsetof(CardProbe_5b3c30, id) == 0x00 &&
                sizeof(CardProbe_5b3c30) == 20, "CardProbe_5b3c30");
 
 GAME_FN(0x5b3c30, CDECLCALL, uint32_t, Cpu_HasUsable, (uint32_t param_1, uint32_t param_2)) {
-    uint8_t *p = (uint8_t *)SpellPlace_Card + (param_1 & 1u) * 0xd44u;
+    uint8_t *p = (uint8_t *)ADDR(SpellPlace_Card) + (param_1 & 1u) * 0xd44u;
     int level;
     for (level = 5; level < 10; level++, p += 0x90) {
         uint32_t val = FIELD(uint32_t, p, 0);

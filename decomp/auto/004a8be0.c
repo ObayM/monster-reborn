@@ -24,7 +24,7 @@ GAME_FN(0x4a8be0, THISCALL, uint32_t, sub_4a8be0, (uint8_t *self)) {
         CALL(Window_SetSize, o + 0x14, a, b);
     }
     CALL(ThreadTable_FindCurrent_494680);
-    GAME_VAR(uint8_t, Window_Fullscreen) = FIELD(uint8_t, self, 0xc);
+    Window_Fullscreen = FIELD(uint8_t, self, 0xc);
     {
         uint32_t o = CALL(ThreadTable_FindCurrent_494680);
         CALL(Window_UpdateMode, o + 0x14);

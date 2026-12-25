@@ -2,7 +2,7 @@
 
 GAME_FN(0x56c720, CDECLCALL, uint32_t, Grave_RemoveAt, (uint32_t selector, int32_t index)) {
     uint32_t sel = selector & 1u;
-    uint16_t *countp = &GAME_VAR(uint16_t, Player_GraveCount) + sel * 0x6a2u;
+    uint16_t *countp = &Player_GraveCount + sel * 0x6a2u;
     uint32_t count = (uint32_t)*countp;
 
     if (index >= (int32_t)(count & 0xffu)) {
@@ -17,7 +17,7 @@ GAME_FN(0x56c720, CDECLCALL, uint32_t, Grave_RemoveAt, (uint32_t selector, int32
     }
 
     int32_t i = index;
-    uint32_t addr = Player_Grave + ((uint32_t)i + 849u * sel) * 4u;
+    uint32_t addr = ADDR(Player_Grave) + ((uint32_t)i + 849u * sel) * 4u;
 
     do {
         CALL(Card_Copy, (uint32_t *)addr, (uint32_t *)(addr + 4u));

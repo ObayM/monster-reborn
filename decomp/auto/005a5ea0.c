@@ -8,7 +8,7 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, Standby_InterdimensionalMatter, (uint32_t
     if (CALL(Player_HasMark, param_1, 0x527) == 0)
         return 1;
 
-    area = (uint8_t *)&GAME_VAR(uint8_t, Player_MarkCount) + (param_1 & 1) * 0xd44u;
+    area = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Player_MarkCount)) + (param_1 & 1) * 0xd44u;
     count = FIELD(uint16_t, area, 0);
     if (count == 0)
         return 1;
@@ -31,7 +31,7 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, Standby_InterdimensionalMatter, (uint32_t
 
         uint32_t low = loc & 0xff;
         uint32_t idx = (loc >> 16) + (low & 1) * 0x6a2u;
-        uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, Player_BanishedHow);
+        uint8_t *tbl = (uint8_t *)&Player_BanishedHow;
 
         if (FIELD(uint8_t, tbl, idx * 2) != 0x40)
             continue;

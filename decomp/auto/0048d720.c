@@ -20,7 +20,7 @@ GAME_FN(0x48d720, THISCALL, uint32_t, UpdateFieldAction_48d720, (uint8_t *self))
         *(volatile uint32_t *)(self + 0x220) = (uint32_t)value;
     }
 
-    uint32_t ctx = GAME_VAR(uint32_t, Cursor_CardObject);
+    uint32_t ctx = Cursor_CardObject;
     if (ctx != 0) {
         if (*(volatile uint32_t *)(self + 0x1c) != 0) {
             uint32_t ret = CALL(GetField24_418b50, ctx, (uint16_t *)(frame + 0xc));
@@ -42,7 +42,7 @@ GAME_FN(0x48d720, THISCALL, uint32_t, UpdateFieldAction_48d720, (uint8_t *self))
             uint16_t word = *(volatile uint16_t *)((uint8_t *)(uintptr_t)ret);
             uint16_t diff = (uint16_t)(*(volatile uint16_t *)(self + 0x10) ^ word);
             if ((diff & 0x3fffu) == 0) {
-                uint32_t output = GAME_VAR(uint32_t, Pointer_Object);
+                uint32_t output = Pointer_Object;
                 GAME_VAR(uint8_t, 0x5f2fe0) = 1;
                 uint32_t value = *(volatile uint32_t *)(self + 0x18);
                 *(volatile uint32_t *)((uint8_t *)(uintptr_t)output + 0x108) = value;
@@ -52,7 +52,7 @@ GAME_FN(0x48d720, THISCALL, uint32_t, UpdateFieldAction_48d720, (uint8_t *self))
         }
     }
 
-    uint32_t output = GAME_VAR(uint32_t, Pointer_Object);
+    uint32_t output = Pointer_Object;
     *(volatile uint32_t *)((uint8_t *)(uintptr_t)output + 0x108) = 0;
     *(volatile uint8_t *)((uint8_t *)(uintptr_t)output + 0x10c) = 1;
     return output;

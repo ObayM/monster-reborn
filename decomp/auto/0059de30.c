@@ -6,7 +6,7 @@ GAME_FN(0x59de30, CDECLCALL, uint32_t, Effect_AskCost, (void *param_1, uint32_t 
     if (idx < 0) {
         return 1;
     }
-    uint32_t fn = *(uint32_t *)(Effect_CostFn + (uint32_t)idx * 0x18);
+    uint32_t fn = *(uint32_t *)(ADDR(Effect_CostFn) + (uint32_t)idx * 0x18);
     if (fn == 0) {
         return 1;
     }

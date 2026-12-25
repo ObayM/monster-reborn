@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b2580, CDECLCALL, uint32_t, Cpu_WantsSkullLair, (uint8_t *param_1)) {
-    uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
     int32_t *threshold_slot = (int32_t *)((uint8_t *)guest_frame() + 0x10);
 
     int32_t threshold = (int32_t)CALL(Grave_CountMonsters, (uint32_t)(param_1[2] & 1));

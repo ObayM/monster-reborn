@@ -4,7 +4,7 @@
 GAME_FN(0x402be0, CDECLCALL, uint32_t, sub_402be0, (uint32_t param_1, int32_t param_2)) {
     uint32_t a = 0;
     uint32_t b = 0;
-    if (param_1 == ((~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1)) {
+    if (param_1 == ((~(uint32_t)Duel_Seats) & 1)) {
         if (param_2 == 0x3f0 || param_2 == 0x447 || param_2 == 0x487) {
             b = 0x10000043 + (CALL(MT_Next, (uint32_t *)0x5f25e8) & 1);
         } else if (param_2 == 0x420) {
@@ -16,7 +16,7 @@ GAME_FN(0x402be0, CDECLCALL, uint32_t, sub_402be0, (uint32_t param_1, int32_t pa
             uint32_t id = CALL(Card_FromKind, (uint32_t)param_2);
             uint32_t bits = CALL(Card_Type, id) & 0xffff;
             if (bits == 0x15) {
-                uint8_t f = GAME_VAR(uint8_t, Duel_Phase);
+                uint8_t f = Duel_Phase;
                 uint32_t one = (((f & 1) != param_1) && ((f & 0xe) == 6)) ? 1 : 0;
                 uint32_t mod = one * 3 + 3;
                 uint32_t rem = 0;

@@ -10,11 +10,11 @@ GAME_FN(0x5a7440, CDECLCALL, uint32_t, Standby_LightforceSword, (uint32_t param_
     sel = param_1 & 1;
     base = sel * 0xd44;
 
-    if (*(uint16_t *)(Player_MarkCount + base) == 0)
+    if (*(uint16_t *)(ADDR(Player_MarkCount) + base) == 0)
         return 1;
 
     eax_state = sel;
-    p = (uint8_t *)(Player_MarkKind + base);
+    p = (uint8_t *)(ADDR(Player_MarkKind) + base);
 
     for (i = 0; ; ) {
         uint16_t w = *(uint16_t *)p;
@@ -31,7 +31,7 @@ GAME_FN(0x5a7440, CDECLCALL, uint32_t, Standby_LightforceSword, (uint32_t param_
                     uint32_t r3 = CALL(Card_FromKind, 0x3c4);
                     uint32_t r4 = CALL(Event_ShowCard, param_1, r3);
                     uint32_t p2 = (ch << 8) | ((r2 & 1) | 0x1e);
-                    uint32_t p3 = ((uint32_t)*(uint8_t *)(Player_HandCount + base) << 8) | ((param_1 & 1) | 0x16);
+                    uint32_t p3 = ((uint32_t)*(uint8_t *)(ADDR(Player_HandCount) + base) << 8) | ((param_1 & 1) | 0x16);
                     eax_state = (r4 & 0xffffff00u) | ((param_1 & 1) | 0x16);
                     eax_state = CALL(Event_Post, 0x8e, p2, p3, 0);
                 }
@@ -39,7 +39,7 @@ GAME_FN(0x5a7440, CDECLCALL, uint32_t, Standby_LightforceSword, (uint32_t param_
         }
         i++;
         p += 2;
-        if ((int32_t)i >= (int32_t)*(uint16_t *)(Player_MarkCount + base))
+        if ((int32_t)i >= (int32_t)*(uint16_t *)(ADDR(Player_MarkCount) + base))
             break;
     }
     return 1;

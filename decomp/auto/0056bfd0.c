@@ -3,7 +3,7 @@
 GAME_FN(0x56bfd0, CDECLCALL, uint32_t, Monster_AttacksDirectly, (uint32_t param_1, uint32_t param_2)) {
     uint32_t half = param_1 & 1;
     uint32_t idx = param_2 * 0x24 + half * 0x351;
-    uint32_t packed = FIELD(uint32_t, (void *)Place_Card, idx * 4);
+    uint32_t packed = FIELD(uint32_t, (void *)ADDR(Place_Card), idx * 4);
     uint32_t card = packed & 0xfff;
     uint32_t count = ((packed >> 12) & 1) + ((packed >> 24) & 0x7f) * 2;
 

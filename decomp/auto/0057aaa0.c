@@ -12,9 +12,9 @@ GAME_FN(0x57aaa0, CDECLCALL, uint32_t, Target_KindToDestroy, (uint16_t *param_1,
 
     if (hi < 5) {
         uint32_t off = hi * 0x90 + (lo & 1) * 0xd44;
-        if ((*(uint32_t *)((uint8_t *)Place_Card + off) & 0xfff) != 0
+        if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + off) & 0xfff) != 0
             && CALL(Monster_IgnoresSpells, lo, hi) == 0
-            && (*(uint8_t *)((uint8_t *)Place_Flags + off) & 2) != 0) {
+            && (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + off) & 2) != 0) {
             uint32_t id = CALL(Card_Kind, (uint32_t)card) & 0xffff;
             if (id > 0x296) {
                 if (id == 0x297) return s == 8;

@@ -33,8 +33,8 @@ GAME_FN(0x596910, CDECLCALL, int, Ask_NewAttackTarget, (uint8_t *card))
             CALL(Hint_WrongTarget);
             if (CANCELLED) { ASK_STEP(ASKED - 1); return 0; }
             if (!CALL(Cursor_IsOnCard)) return 0;
-            player = GAME_VAR(int, Cursor_Player);
-            i = GAME_VAR(int, Cursor_Index);
+            player = GAME_VAR(int, ADDR(Cursor_Player));
+            i = GAME_VAR(int, ADDR(Cursor_Index));
         }
         return CALL(Effect_IsTarget, card, player, i) && CALL(Ask_ConfirmTarget, card, player, i);
     }

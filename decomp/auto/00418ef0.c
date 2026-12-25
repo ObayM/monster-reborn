@@ -43,7 +43,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             int32_t v = FIELD(int32_t, self, 0x1c);
             uint32_t g = GAME_VAR(uint32_t, 0x5db570);
             int32_t tb = tbl_418ef0((uint32_t)((v / 2) - 0x80) & 0x1ff);
-            uint32_t flip = (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1) ^ ((~w) & 1);
+            uint32_t flip = (((uint8_t)~Duel_Seats) & 1) ^ ((~w) & 1);
             uint32_t sc = (1 - (flip << 1));
             int32_t ry, rx;
             M[2] = tb;
@@ -57,7 +57,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
                 uint32_t a = ww & 1;
                 uint32_t idx = ((ww >> 6) & 0xff) + a * 849;
                 CALL_THIS(vfn_418ef0((uint32_t)self, 0x10), (uint32_t)self,
-                          GAME_VAR(uint32_t, Player_Hand + idx * 4) & 0xfff);
+                          GAME_VAR(uint32_t, ADDR(Player_Hand) + idx * 4) & 0xfff);
             }
             return;
         } else {
@@ -141,18 +141,18 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             al = 0;
         }
 
-        if (GAME_VAR(uint32_t, Cursor_CardObject) == (uint32_t)self || al != 0) {
+        if (Cursor_CardObject == (uint32_t)self || al != 0) {
             if (GAME_VAR(uint8_t, 0x5f2fe0) != 0 || al != 0) {
                 CALL_THIS(vfn_418ef0(edi, 0xac), edi, obj,
                           (uint32_t)(x - (L[1] / 2)), (uint32_t)(y - (L[0] / 2)), 0x40, 0, 0, 0);
             }
             w = FIELD(uint16_t, self, 0x24);
-            g = GAME_VAR(uint8_t, Duel_Seats);
+            g = Duel_Seats;
             f = ((~w) & 1) ^ (((uint8_t)~g) & 1);
             if ((((w ^ g) & 1) == 0 || (w & 0x8000) != 0) && (w & 0x3e) < 0x20) {
                 uint32_t p = CALL(Card_At, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
                 f = (((~FIELD(uint32_t, (uint8_t *)p, 0)) >> 12) & 1) ^
-                    (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1);
+                    (((uint8_t)~Duel_Seats) & 1);
             }
             g = GAME_VAR(uint32_t, 0x5f2fd8);
             o50 = FIELD(uint32_t, (uint8_t *)g, 0x50);

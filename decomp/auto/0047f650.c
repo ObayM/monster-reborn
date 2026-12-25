@@ -42,7 +42,7 @@ check_state:
             return 0;
 
         entry = *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x448) + idx * 4u);
-        flagAddr = Trunk_Cards + entry * 2u;
+        flagAddr = ADDR(Trunk_Cards) + entry * 2u;
         if (*(volatile uint8_t *)(uintptr_t)flagAddr == 0)
             return 0;
 

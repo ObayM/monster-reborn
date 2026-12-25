@@ -16,7 +16,7 @@ GAME_FN(0x5b0f40, CDECLCALL, void, Cpu_ForecastBattle, (uint32_t side, uint32_t 
     uint32_t other = 1u - side;
     uint32_t sideOppOff = ((1u - side) & 1u) * 0xd44u;
 
-    uint8_t bVar1 = *((uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + (field * 0x90u + sideOppOff));
+    uint8_t bVar1 = *((uint8_t *)&Place_Flags + (field * 0x90u + sideOppOff));
     uint32_t flag = bVar1 & 1u;
 
     CALL(Monster_CalcStatsTurnedUp, side, slot, (uint32_t)&infoA);
@@ -98,13 +98,13 @@ GAME_FN(0x5b0f40, CDECLCALL, void, Cpu_ForecastBattle, (uint32_t side, uint32_t 
         }
     }
 
-    if ((*(uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, Player_State) + sideOppOff) & 0x400000u) != 0) {
+    if ((*(uint32_t *)((uint8_t *)&Player_State + sideOppOff) & 0x400000u) != 0) {
         out[0] = (uint16_t)(out[0] & 0xf7ffu);
         p1 = 0;
     }
 
     uint32_t sideOff = (side & 1u) * 0xd44u;
-    if ((*(uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, Player_State) + sideOff) & 0x400000u) != 0) {
+    if ((*(uint32_t *)((uint8_t *)&Player_State + sideOff) & 0x400000u) != 0) {
         out[0] = (uint16_t)(out[0] & 0xfbffu);
         p3 = 0;
     }

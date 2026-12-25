@@ -11,7 +11,7 @@ GAME_FN(0x5a0800, CDECLCALL, uint32_t, Monster_CanUseEffect, (uint32_t p1, uint3
     for (i = 0; i < 10; i++) rec[i] = 0;
     rec[0] = (uint16_t)p1;
     rec[1] = (uint16_t)((p2 & 1) | ((((uint32_t)p3 & 0x1f) | 0x800) << 1));
-    v = GAME_VAR(uint32_t, Place_Card + (uint32_t)(p3 * 0x24 + (int32_t)(p2 & 1) * 0x351) * 4);
+    v = GAME_VAR(uint32_t, ADDR(Place_Card) + (uint32_t)(p3 * 0x24 + (int32_t)(p2 & 1) * 0x351) * 4);
     rec[2] = (uint16_t)((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5) & 0x1fe0;
     CALL(Hint_Set, 4);
     return CALL(Effect_CanUseFaceUp, (uint32_t)rec, 0);

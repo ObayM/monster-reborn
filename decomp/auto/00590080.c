@@ -12,14 +12,14 @@ _Static_assert(offsetof(MenuParam_590080, byte4) == 4, "MenuParam_590080");
 GAME_FN(0x590080, CDECLCALL, uint16_t, Run_MonsterReincarnation, (MenuParam_590080 *p)) {
     uint32_t mode;
 
-    if ((GAME_VAR(uint8_t, Duel_Phase) & 0x0e) != 0x0a) {
+    if ((Duel_Phase & 0x0e) != 0x0a) {
         if (p->byte4 & 4)
             return 0;
         CALL(Player_AddMark, p->word2 & 1, (uint32_t)p->word0, 3);
         return 0;
     }
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
+    mode = Ask_RunStep;
     if (mode == 0x7e) {
         uint32_t u = CALL(Table_GetEntry);
         CALL(Grave_ToHandBy, p, p->word2 & 1, u);
@@ -35,7 +35,7 @@ GAME_FN(0x590080, CDECLCALL, uint16_t, Run_MonsterReincarnation, (MenuParam_5900
         uint32_t sel = CALL(Selection_Build, p->word2 & 1, id, 0);
         if (sel == 0)
             return 0;
-        if (((((uint32_t)GAME_VAR(uint8_t, Duel_Seats)) >> 1) >> (p->word2 & 1)) & 1) {
+        if (((((uint32_t)Duel_Seats) >> 1) >> (p->word2 & 1)) & 1) {
             CALL(Cpu_PickCard, p->word2 & 1, (uint32_t)p->word0, 0);
             return 0x7e;
         }

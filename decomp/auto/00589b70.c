@@ -20,7 +20,7 @@ GAME_FN(0x589b70, CDECLCALL, uint16_t, Run_DarknessApproaches, (uint32_t param_1
     high = (v >> 8) & 0xff;
     idx = high * 0x90 + (low & 1) * 0xd44;
 
-    if ((*((uint8_t *)Place_Flags + idx) & 2) != 0) {
+    if ((*((uint8_t *)ADDR(Place_Flags) + idx) & 2) != 0) {
         CALL(Place_TurnOverBy, obj, low, high, 0);
     }
 

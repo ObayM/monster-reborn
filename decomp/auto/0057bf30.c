@@ -17,12 +17,12 @@ GAME_FN(0x57bf30, CDECLCALL, uint32_t, Target_FireFistBear, (uint8_t *param_1, u
     p = low & 1u;
     offset = u * 0x90u + p * 0xd44u;
 
-    v = *(const uint16_t *)(Place_Card + offset);
+    v = *(const uint16_t *)(ADDR(Place_Card) + offset);
     if ((v & 0xfffu) == 0) {
         return 0;
     }
 
-    v = *(const uint16_t *)(Place_Flags + offset);
+    v = *(const uint16_t *)(ADDR(Place_Flags) + offset);
     if ((v & 2u) != 0) {
         return 0;
     }

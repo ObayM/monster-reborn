@@ -27,7 +27,7 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
     tmp[2] = 0;
     tmp[3] = 0;
 
-    CALL(String_AssignSub, (uint32_t)tmp, arg1, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, (uint32_t)tmp, arg1, 0, String_NoPosition);
 
     uint32_t edi = (uint32_t)((uint8_t *)self + 0x14);
     uint32_t r = CALL(sub_55da10, edi, (uint32_t)tmp[0], (uint32_t)tmp[1],
@@ -54,9 +54,9 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
             CALL(Buffer_Reset, edi);
             return self->field_88;
         } else {
-            GAME_VAR(uint16_t, Deck_MainCount) = 0;
-            GAME_VAR(uint16_t, Deck_FusionCount) = 0;
-            GAME_VAR(uint16_t, Deck_SideCount) = 0;
+            Deck_MainCount = 0;
+            Deck_FusionCount = 0;
+            Deck_SideCount = 0;
         }
     }
 

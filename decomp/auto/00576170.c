@@ -4,7 +4,7 @@ GAME_FN(0x576170, CDECLCALL, void, Field_ShuffleSetMonsters, (uint32_t param_1, 
     uint32_t r = CALL(rand_5c3c02); /* _rand */
     uint32_t mask = param_2;
     int valid = 0;
-    uint8_t *p = (uint8_t *)(Place_Flags + 0x0d44u * (param_1 & 1u));
+    uint8_t *p = (uint8_t *)(ADDR(Place_Flags) + 0x0d44u * (param_1 & 1u));
 
     for (int i = 0; i < 5; i++) {
         uint32_t d = *(uint32_t *)(p - 6);

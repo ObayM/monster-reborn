@@ -1,17 +1,17 @@
 #include "../decomp.h"
 
 GAME_FN(0x5bc620, THISCALL, uint32_t, Duel_RunTurn, (uint32_t this_val)) {
-    uint8_t cl = GAME_VAR(uint8_t, Duel_Phase);
+    uint8_t cl = Duel_Phase;
     uint32_t bVar1 = cl & 1u;
-    uint32_t v = GAME_VAR(uint32_t, Duel_Seats);
+    uint32_t v = GAME_VAR(uint32_t, ADDR(Duel_Seats));
 
     if ((v & 0x180u) == 0x80u) {
         return (v >> 9) & 1u;
     }
 
     if (((cl & 0x10u) != 0 &&
-         (GAME_VAR(uint8_t, Pending_Questions) & 0x20u) != 0) ||
-        (GAME_VAR(uint8_t, Duel_Terrain) & 0x10u) != 0) {
+         (GAME_VAR(uint8_t, ADDR(Pending_Questions)) & 0x20u) != 0) ||
+        (Duel_Terrain & 0x10u) != 0) {
         return 1;
     }
 
@@ -23,7 +23,7 @@ GAME_FN(0x5bc620, THISCALL, uint32_t, Duel_RunTurn, (uint32_t this_val)) {
     if (CALL(Field_Settle) != 0) return 0;
     if (CALL(Duel_CheckWin) != 0) return 1;
 
-    v = GAME_VAR(uint32_t, Duel_Seats);
+    v = GAME_VAR(uint32_t, ADDR(Duel_Seats));
 
     uint32_t shifted = ((((v & 0xffu) >> 1) & 3u) >> (bVar1 & 31u));
 
@@ -32,7 +32,7 @@ GAME_FN(0x5bc620, THISCALL, uint32_t, Duel_RunTurn, (uint32_t this_val)) {
         return 0;
     }
 
-    if ((GAME_VAR(uint8_t, Duel_Phase) & 0x10u) != 0) {
+    if ((Duel_Phase & 0x10u) != 0) {
         uint32_t inverted = (~v) & 1u;
         if (bVar1 == inverted) {
             CALL_CDECL(AT_Pending_Run);

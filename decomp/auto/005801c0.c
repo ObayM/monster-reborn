@@ -17,7 +17,7 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, CanUse_TimeMachine, (uint8_t *param_1, ui
         return 0;
 
     {
-        uint32_t state = GAME_VAR(uint32_t, Trigger_State);
+        uint32_t state = Trigger_State;
         int32_t count = (int32_t)((state >> 8) & 0x7f);
         int32_t hits = 0;
         int32_t i;
@@ -28,10 +28,10 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, CanUse_TimeMachine, (uint8_t *param_1, ui
         for (i = 0; i < count; ++i) {
             uint32_t entry;
 
-            if ((&GAME_VAR(uint8_t, Trigger_Kinds))[i] != 0x15)
+            if ((&Trigger_Kinds)[i] != 0x15)
                 continue;
 
-            entry = (&GAME_VAR(uint32_t, Trigger_Places))[i];
+            entry = (&Trigger_Places)[i];
             if ((entry & 0x8000) != 0 &&
                 (entry & 0x4000) != 0 &&
                 (entry & 0x3c0000) == 0x380000) {

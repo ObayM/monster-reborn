@@ -2,9 +2,9 @@
 
 GAME_FN(0x568ca0, CDECLCALL, uint32_t, Deck_AddAtBottom, (uint32_t selector, uint32_t *src)) {
     uint32_t idx = selector & 1u;
-    volatile uint16_t *entry = (volatile uint16_t *)(Player_HandCount + idx * 0xd44u);
+    volatile uint16_t *entry = (volatile uint16_t *)(ADDR(Player_HandCount) + idx * 0xd44u);
     uint32_t high = (uint32_t)(*entry >> 8);
-    uint32_t *dst = (uint32_t *)(Player_Deck + idx * 0xd44u + high * 4u);
+    uint32_t *dst = (uint32_t *)(ADDR(Player_Deck) + idx * 0xd44u + high * 4u);
 
     (void)CALL(Card_Copy, dst, src);
 

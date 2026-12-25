@@ -14,22 +14,22 @@ static void BuildMsg_5a08f0(uint8_t *buf, uint32_t p1, uint32_t side, int32_t p3
 
 GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t side, int32_t p3)) {
     uint32_t result = 0;
-    uint8_t *ent = (uint8_t *)(SpellPlace_Card + (uint32_t)p3 * 0x90 + (side & 1) * 0xd44);
+    uint8_t *ent = (uint8_t *)(ADDR(SpellPlace_Card) + (uint32_t)p3 * 0x90 + (side & 1) * 0xd44);
     uint32_t v = *(uint32_t *)ent;
     uint8_t buf[20];
     uint32_t r;
 
-    if (GAME_VAR(int32_t, Cursor_Place) <= 10) {
+    if (GAME_VAR(int32_t, ADDR(Cursor_Place)) <= 10) {
         r = CALL(Card_IsProhibited, p1 & 0xffff, ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2);
         if (r != 0) {
-            if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+            if (side == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                 CALL(Hint_Set, 0x10);
             }
             return 0;
         }
     }
 
-    if (side == ((uint32_t)(uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) {
+    if (side == ((uint32_t)(uint8_t)~Duel_Seats & 1)) {
         if (CALL(Card_IsMonster, p1) == 0 && (ent[6] & 2) != 0 &&
             CALL(Card_IsInSet, p1 & 0xffff) != 0) {
             BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 1);
@@ -68,14 +68,14 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t 
         CALL(Hint_Set, 4);
         if ((ent[7] & 4) == 0) goto end;
         esi = ((CALL(Card_SpellIcon, p1) & 0xffff) == 5) ? 1 : 0;
-        cx = GAME_VAR(uint16_t, Duel_Phase);
+        cx = GAME_VAR(uint16_t, ADDR(Duel_Phase));
         ax = cx & 0xe;
-        if ((ax == 4 || ax == 8) && (((uint8_t)cx ^ GAME_VAR(uint8_t, Duel_Seats)) & 1) == 0) {
+        if ((ax == 4 || ax == 8) && (((uint8_t)cx ^ Duel_Seats) & 1) == 0) {
             esi = 1;
         }
         if (ax == 2) {
             if ((CALL(Card_Kind, p1) & 0xffff) != 0x428) {
-                cx = GAME_VAR(uint16_t, Duel_Phase);
+                cx = GAME_VAR(uint16_t, ADDR(Duel_Phase));
                 goto check_esi;
             }
             goto do_send;

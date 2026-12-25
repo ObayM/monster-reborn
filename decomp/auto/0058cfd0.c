@@ -8,7 +8,7 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, Run_ChainDestruction, (uint8_t *param_1))
         return 0;
     }
 
-    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t mode = Ask_RunStep;
     uint32_t sel = mode - 0x7du;
     if (sel > 3u) {
         return 0;
@@ -26,9 +26,9 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, Run_ChainDestruction, (uint8_t *param_1))
     }
     case 1: {
         uint32_t group = uVar7 & 1u;
-        int32_t n = (int32_t)((*(const uint16_t *)(Player_HandCount + group * 0xd44u)) >> 8) - 1;
+        int32_t n = (int32_t)((*(const uint16_t *)(ADDR(Player_HandCount) + group * 0xd44u)) >> 8) - 1;
         if (n >= 0) {
-            uint8_t *p = (uint8_t *)(Player_Deck + group * 0xd44u + (uint32_t)n * 4u);
+            uint8_t *p = (uint8_t *)(ADDR(Player_Deck) + group * 0xd44u + (uint32_t)n * 4u);
             do {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL(Card_SameName, (uint32_t)(v & 0xfffu), uVar4) != 0) {
@@ -40,9 +40,9 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, Run_ChainDestruction, (uint8_t *param_1))
             } while (n >= 0);
         }
 
-        n = (int32_t)((*(const uint16_t *)(Player_GraveCount + group * 0xd44u)) >> 8) - 1;
+        n = (int32_t)((*(const uint16_t *)(ADDR(Player_GraveCount) + group * 0xd44u)) >> 8) - 1;
         if (n >= 0) {
-            uint8_t *p = (uint8_t *)(Player_Fusion + group * 0xd44u + (uint32_t)n * 4u);
+            uint8_t *p = (uint8_t *)(ADDR(Player_Fusion) + group * 0xd44u + (uint32_t)n * 4u);
             do {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL(Card_SameName, (uint32_t)(v & 0xfffu), uVar4) != 0) {
@@ -57,9 +57,9 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, Run_ChainDestruction, (uint8_t *param_1))
     }
     default: {
         uint32_t group = uVar7 & 1u;
-        int32_t n = (int32_t)*(const uint8_t *)(Player_HandCount + group * 0xd44u) - 1;
+        int32_t n = (int32_t)*(const uint8_t *)(ADDR(Player_HandCount) + group * 0xd44u) - 1;
         if (n >= 0) {
-            uint8_t *p = (uint8_t *)(Player_Hand + group * 0xd44u + (uint32_t)n * 4u);
+            uint8_t *p = (uint8_t *)(ADDR(Player_Hand) + group * 0xd44u + (uint32_t)n * 4u);
             do {
                 uint16_t v = *(const uint16_t *)p;
                 if (CALL(Card_SameName, (uint32_t)(v & 0xfffu), uVar4) != 0) {

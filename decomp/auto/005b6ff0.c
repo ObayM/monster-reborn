@@ -2,7 +2,7 @@
 
 GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, Cpu_Summon, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t a = p1 & 1;
-    uint32_t v = FIELD(uint16_t, (void *)Player_Hand, (p2 + a * 849) * 4) & 0xfff;
+    uint32_t v = FIELD(uint16_t, (void *)ADDR(Player_Hand), (p2 + a * 849) * 4) & 0xfff;
     uint32_t r, A, B, idx, val, t, u;
 
     if (CALL(Player_CanNormalSummon, p1) == 0) {

@@ -2,7 +2,7 @@
 
 static uint32_t Table_GetEntry_57fc70(uint32_t lowbit, uint32_t slot)
 {
-    return (uint32_t)(GAME_VAR(uint16_t, Place_Card + slot * 0x90u + lowbit * 0x0d44u) & 0x0fffu);
+    return (uint32_t)(GAME_VAR(uint16_t, ADDR(Place_Card) + slot * 0x90u + lowbit * 0x0d44u) & 0x0fffu);
 }
 
 GAME_FN(0x57fc70, CDECLCALL, uint32_t, CanUse_FakeTrap, (uint8_t *param1, uint8_t *param2, uint32_t param3))

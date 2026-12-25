@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static void Notify_5aae00(uint32_t p, uint32_t code) {
-    if (p == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+    if (p == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
         CALL(Hint_Set, code);
     }
 }

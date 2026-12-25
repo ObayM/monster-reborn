@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b2450, CDECLCALL, uint32_t, Cpu_WantsTorrentialTribute, (uint32_t param_1)) {
-    uint32_t count = (GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7f;
+    uint32_t count = (Trigger_State >> 8) & 0x7f;
     int32_t i = 0;
 
     if ((int32_t)count > 0) {
-        uint32_t entry = Trigger_Places;
+        uint32_t entry = ADDR(Trigger_Places);
         do {
-            uint8_t b = *(uint8_t *)(Trigger_Kinds + (uint32_t)i);
+            uint8_t b = *(uint8_t *)(ADDR(Trigger_Kinds) + (uint32_t)i);
             if (b >= 5 && b <= 7) {
                 uint8_t p = *(uint8_t *)(param_1 + 2);
                 uint8_t q = *(uint8_t *)(entry + 1);

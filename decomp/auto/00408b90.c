@@ -12,10 +12,10 @@ _Static_assert(offsetof(Ref408b90, vtbl) == 0 && offsetof(Ref408b90, obj) == 4 &
                offsetof(Ref408b90, next) == 8 && offsetof(Ref408b90, prev) == 0xc, "Ref408b90");
 
 GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
-    uint32_t esi = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
-    uint32_t a2 = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
-    uint32_t edi = ((GAME_VAR(uint32_t, Event_Arg2) & 0xffff) << 16) | a2;
-    uint32_t state = GAME_VAR(uint32_t, Command_State) & 0x7f;
+    uint32_t esi = (Event_Current & 0xffff) >> 15;
+    uint32_t a2 = (uint32_t)Event_Arg1;
+    uint32_t edi = ((Event_Arg2 & 0xffff) << 16) | a2;
+    uint32_t state = Command_State & 0x7f;
 
     if (state == 0) {
         uint32_t e = esi & 1;
@@ -25,11 +25,11 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
         idx = idx - e;
         idx = idx << 4;
         idx = idx + e;
-        uint32_t w = (uint32_t)*(uint16_t *)(Player_HandCount + idx * 4);
+        uint32_t w = (uint32_t)*(uint16_t *)(ADDR(Player_HandCount) + idx * 4);
         uint32_t tag = w & 0xff00;
         if (tag < 0x200) {
-            uint32_t v = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
-            GAME_VAR(uint32_t, Command_State) = v;
+            uint32_t v = Command_State & ~0x4000u;
+            Command_State = v;
             return v;
         }
         uint32_t p = CALL(Mem_Alloc, 0xa4);
@@ -57,12 +57,12 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
         CALL(SharedRef_Release, &local);
         uint32_t r = CALL(Record_GetSubBlock, esi, 0xd);
         CALL(sub_43c720, (void *)r);
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
+        uint32_t v = Command_State;
         uint32_t d = v + 1;
         d ^= v;
         d &= 0x7f;
         v ^= d;
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
         return v;
     }
     if (state == 1) {
@@ -86,8 +86,8 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
         CALL(sub_5c3bf5, edi);
         CALL(Deck_Shuffle, esi, 3);
         CALL(sub_408b20, esi);
-        uint32_t v = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
-        GAME_VAR(uint32_t, Command_State) = v;
+        uint32_t v = Command_State & ~0x4000u;
+        Command_State = v;
         return v;
     }
     return state - 1;

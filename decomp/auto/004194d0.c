@@ -38,7 +38,7 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
         return;
     }
     if ((flags & 0x3e) ||
-        ((((GAME_VAR(uint8_t, Duel_Seats) ^ flags) & 1) != 0) && !(flags & 0x8000))) {
+        ((((Duel_Seats ^ flags) & 1) != 0) && !(flags & 0x8000))) {
         FIELD(uint32_t, self, 0x4c) = CALL(Card_Attack, FIELD(uint32_t, self, 0x10)) & 0xffff;
         FIELD(uint32_t, self, 0x50) = CALL(Card_Defense, FIELD(uint32_t, self, 0x10)) & 0xffff;
         goto done;
@@ -68,7 +68,7 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
 
         int32_t h20 = (int32_t)CALL(sub_480200, sb);
         int32_t h = (int32_t)CALL(sub_4801e0, sb);
-        uint32_t sel = (uint32_t)((((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) ^ FIELD(uint8_t, self, 0x24)) & 1);
+        uint32_t sel = (uint32_t)((((uint8_t)~Duel_Seats) ^ FIELD(uint8_t, self, 0x24)) & 1);
         int32_t iVar6 = (int32_t)(((sel ? 0x5cu : 0u) - 0x2eu) + FIELD(uint32_t, self, 0x34)) - h / 2;
 
         v = CALL(Card_Defense, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;

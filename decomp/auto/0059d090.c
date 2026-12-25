@@ -3,8 +3,8 @@
 GAME_FN(0x59d090, CDECLCALL, uint32_t, Field_RunOrichalcosShunoros, (void)) {
     uint32_t n;
     for (n = 0; n < 2; n++) {
-        uint32_t player = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ n;
-        uint32_t base = Place_Card + (player & 1) * 0xd44;
+        uint32_t player = (Duel_Phase & 1) ^ n;
+        uint32_t base = ADDR(Place_Card) + (player & 1) * 0xd44;
         int32_t slot;
         for (slot = 0; slot < 5; slot++) {
             uint32_t v = GAME_VAR(uint32_t, base + slot * 0x90);
@@ -16,7 +16,7 @@ GAME_FN(0x59d090, CDECLCALL, uint32_t, Field_RunOrichalcosShunoros, (void)) {
                 uint32_t c;
                 int32_t shift = 0;
                 for (c = 0; shift < 0x20; c++, shift += 0x10) {
-                    uint32_t b2 = Place_Flags + (c & 1) * 0xd44;
+                    uint32_t b2 = ADDR(Place_Flags) + (c & 1) * 0xd44;
                     int32_t iv;
                     for (iv = 0; iv < 5; iv++, b2 += 0x90) {
                         if ((GAME_VAR(uint32_t, b2 - 6) & 0xfff) != 0 &&
@@ -34,8 +34,8 @@ GAME_FN(0x59d090, CDECLCALL, uint32_t, Field_RunOrichalcosShunoros, (void)) {
                 }
                 if (mask == 0) return 0;
                 {
-                    uint32_t r = CALL(Field_CountActive, GAME_VAR(uint8_t, Duel_Phase) & 1, 0x464);
-                    uint32_t b = GAME_VAR(uint8_t, Duel_Phase) & 1;
+                    uint32_t r = CALL(Field_CountActive, Duel_Phase & 1, 0x464);
+                    uint32_t b = Duel_Phase & 1;
                     uint32_t arg;
                     CALL(Event_Post, 0x1e, 0x464, 1, 0);
                     arg = CALL(Card_FromKind, 0x464) & 0xffff;

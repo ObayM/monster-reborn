@@ -5,7 +5,7 @@ static uint32_t sub_5bea80_pass(uint16_t *list, uint16_t *cnt, uint32_t amask, u
     uint32_t flag = 0;
     int32_t i = 0;
     uint16_t *p = list;
-    uint16_t *tbl = &GAME_VAR(uint16_t, Trunk_Cards);
+    uint16_t *tbl = &Trunk_Cards;
     if (*cnt != 0) {
         do {
             uint32_t idx = *p;
@@ -38,13 +38,13 @@ static uint32_t sub_5bea80_pass(uint16_t *list, uint16_t *cnt, uint32_t amask, u
 
 GAME_FN(0x5bea80, CDECLCALL, uint32_t, Deck_RemoveForbidden, (void)) {
     uint32_t ret = 0;
-    uint16_t *p = &GAME_VAR(uint16_t, Trunk_Cards);
+    uint16_t *p = &Trunk_Cards;
     do {
         *p &= 0xc0ff;
         p++;
     } while ((uint32_t)p < 0xa54ccc);
-    ret |= sub_5bea80_pass(&GAME_VAR(uint16_t, Deck_Main), &GAME_VAR(uint16_t, Deck_MainCount), 0xff00, 8, 0x300);
-    ret |= sub_5bea80_pass(&GAME_VAR(uint16_t, Deck_Fusion), &GAME_VAR(uint16_t, Deck_FusionCount), 0xf000, 12, 0x3000);
-    ret |= sub_5bea80_pass(&GAME_VAR(uint16_t, Deck_Side), &GAME_VAR(uint16_t, Deck_SideCount), 0xfc00, 10, 0xc00);
+    ret |= sub_5bea80_pass(&Deck_Main, &Deck_MainCount, 0xff00, 8, 0x300);
+    ret |= sub_5bea80_pass(&Deck_Fusion, &Deck_FusionCount, 0xf000, 12, 0x3000);
+    ret |= sub_5bea80_pass(&Deck_Side, &Deck_SideCount, 0xfc00, 10, 0xc00);
     return ret;
 }

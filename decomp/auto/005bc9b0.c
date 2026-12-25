@@ -1,13 +1,13 @@
 #include "../cards.h"
 
 /* runs a step of what the player is being asked to do; 0 if there's nothing */
-#define JOB GAME_VAR(uint16_t, Question_State)   /* 1 asked over the net, 2 going on, 4 which player, then what it is */
+#define JOB Question_State   /* 1 asked over the net, 2 going on, 4 which player, then what it is */
 GAME_FN(0x5bc9b0, CDECLCALL, uint32_t, Question_Run, (void))
 {
-    uint32_t done, player = JOB >> 2 & 1, a = GAME_VAR(uint16_t, Question_Arg), b = GAME_VAR(uint16_t, Question_Arg2);
-#define MINE ((JOB >> 2 & 1) == (GAME_VAR(uint8_t, Duel_Seats) & 1))
+    uint32_t done, player = JOB >> 2 & 1, a = Question_Arg, b = Question_Arg2;
+#define MINE ((JOB >> 2 & 1) == (Duel_Seats & 1))
     if (!(JOB & 2)) return 0;
-    if (JOB & 1 && !MINE) done = GAME_VAR(uint32_t, Pending_Questions) >> 14 & 1;
+    if (JOB & 1 && !MINE) done = Pending_Questions >> 14 & 1;
     else switch (JOB >> 3 & 0x3f) {
     case 1: done = CALL(Ask_Discard, player, a, b & 1, b & 2); break;
     case 2: done = CALL(Ask_DiscardCost, player, a, b & 1, b & 4, b & 8); break;

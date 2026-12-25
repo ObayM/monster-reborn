@@ -3,7 +3,7 @@
 GAME_FN(0x57f9b0, CDECLCALL, uint32_t, CanUse_SkullArchfiend, (const uint8_t *param))
 {
     uint32_t sel = param[2] & 1u;
-    uint16_t value = *(const uint16_t *)((const uint8_t *)Player_LifePoints + sel * 0xd44u);
+    uint16_t value = *(const uint16_t *)((const uint8_t *)ADDR(Player_LifePoints) + sel * 0xd44u);
 
     if (value <= 0x1f4u) {
         return 0;

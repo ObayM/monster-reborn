@@ -14,7 +14,7 @@ _Static_assert(offsetof(GameStr, flag) == 0 && offsetof(GameStr, buf) == 4 &&
 
 GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *self, GameStr *out)) {
     GameStr *src = (GameStr *)(self + 8);
-    uint32_t lim = GAME_VAR(uint32_t, String_NoPosition);
+    uint32_t lim = String_NoPosition;
     uint32_t srcLen;
     uint32_t n;
 
@@ -55,11 +55,11 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
     }
 
     if (n != 0 && n == srcLen) {
-        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)String_Empty;
+        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
         if (sbuf[-1] < 0xfe) {
             uint8_t *sbuf2;
             CALL(RefString_Release, out, 1);
-            sbuf2 = src->buf ? src->buf : (uint8_t *)String_Empty;
+            sbuf2 = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
             out->buf = sbuf2;
             out->len = src->len;
             out->cap = src->cap;
@@ -69,7 +69,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
     }
 
     if ((CALL(StrBuf_Reserve, out, n, 1) & 0xff) != 0) {
-        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)String_Empty;
+        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
         uint8_t *dbuf = out->buf;
         uint32_t i;
         for (i = 0; i < n; i++) {

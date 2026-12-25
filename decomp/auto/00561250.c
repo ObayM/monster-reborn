@@ -35,7 +35,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
 
     src = *(uint8_t **)(self + 0x38);
     if (src == 0) {
-        src = (uint8_t *)String_Empty;
+        src = (uint8_t *)ADDR(String_Empty);
     }
 
     tmp1.allocator = (uint8_t)ORIG_STACK(uint8_t, 0xb);
@@ -61,7 +61,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
     if (tmp1.len != 0) {
         p = tmp1.data;
         if (p == 0) {
-            p = (uint8_t *)String_Empty;
+            p = (uint8_t *)ADDR(String_Empty);
         }
         if (*p == '@') {
             skip = 1;

@@ -6,7 +6,7 @@ GAME_FN(0x57a6e0, CDECLCALL, uint32_t, Target_SpellOrFaceDown,
     uint32_t hi = (param_2 >> 8) & 0xff;
     uint32_t sel = low & 1;
     uint32_t off = hi * 0x90 + sel * 0xd44;
-    uint8_t *table = (uint8_t *)Place_Card;
+    uint8_t *table = (uint8_t *)ADDR(Place_Card);
     uint32_t v = FIELD(uint16_t, table, off) & 0xfff;
 
     if (v == 0)

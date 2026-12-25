@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b1e50, CDECLCALL, uint32_t, Cpu_WantsRegulationOfTribe, (uint8_t *param_1)) {
-    uint8_t flags = GAME_VAR(uint8_t, Duel_Phase);
+    uint8_t flags = Duel_Phase;
     uint32_t objBit = param_1[2] & 1;
     uint32_t globalBit = flags & 1;
 

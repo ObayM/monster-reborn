@@ -71,7 +71,7 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, TextSprite_Draw4x, (uint8_t *self)) {
 
     CALL(TextImage_Init, &obj);
 
-    CALL(String_AssignSub, obj.str1, self + 0x84, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, obj.str1, self + 0x84, 0, String_NoPosition);
 
     obj.f20 = FIELD(uint32_t, self, 0x94);
     obj.f24 = FIELD(uint32_t, self, 0x98);
@@ -79,7 +79,7 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, TextSprite_Draw4x, (uint8_t *self)) {
     obj.f2c = FIELD(uint32_t, self, 0xa0);
     obj.f30 = FIELD(uint32_t, self, 0xa4);
 
-    CALL(String_AssignSub, obj.str2, self + 0xa8, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, obj.str2, self + 0xa8, 0, String_NoPosition);
 
     obj.f44 = FIELD(uint32_t, self, 0xb8);
     obj.f48 = FIELD(uint32_t, self, 0xbc);

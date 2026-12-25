@@ -7,7 +7,7 @@ GAME_FN(0x5a7350, CDECLCALL, int32_t, Standby_RevivalJam, (uint32_t cardId)) {
     }
 
     uint32_t parity = cardId & 1u;
-    uint16_t entry = *(uint16_t *)(Player_MarkKind + (uint32_t)slot * 2u + parity * 0xd44u);
+    uint16_t entry = *(uint16_t *)(ADDR(Player_MarkKind) + (uint32_t)slot * 2u + parity * 0xd44u);
 
     if ((entry & 0x00f0u) != 0) {
         return 1;
@@ -31,7 +31,7 @@ GAME_FN(0x5a7350, CDECLCALL, int32_t, Standby_RevivalJam, (uint32_t cardId)) {
     CALL(Event_ShowEffectAt, cardId, 0xe, cardEventId, value);
 
     uint32_t result = CALL(Grave_FindCopy, cardId, value, 1, 1, 0x20, 0xe, cardId);
-    uint32_t target = Player_Grave + (result + parity * 0x351u) * 4u;
+    uint32_t target = ADDR(Player_Grave) + (result + parity * 0x351u) * 4u;
 
     CALL(Summon_Special, cardId, target, 1, 1, 0x20, 0xe, cardId);
     return 0;

@@ -8,7 +8,7 @@ GAME_FN(0x54d460, THISCALL, uint32_t, Mutex_Create, (uint32_t self, uint32_t a2,
     char c;
 
     CALL(Mutex_Release, self);
-    lpName = name ? name : (char *)String_Empty;
+    lpName = name ? name : (char *)ADDR(String_Empty);
     h = WIN32(CreateMutexA, 0, 1, lpName);
     FIELD(uint32_t, self, 4) = h;
     err = WIN32(GetLastError);

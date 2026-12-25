@@ -63,14 +63,14 @@ GAME_FN(0x5b32a0, CDECLCALL, uint32_t, Cpu_WantsToNegate, (const uint8_t *param_
 
 state1:
     idx = (uint32_t)(param_1[2] & 0x01);
-    if (*(const uint16_t *)(Player_LifePoints + 3396u * idx) <= 0x3e8) {
+    if (*(const uint16_t *)(ADDR(Player_LifePoints) + 3396u * idx) <= 0x3e8) {
         return 1;
     }
     return 0;
 
 state2:
     r = CALL(Effect_GetTarget, (uint32_t)param_2, 0);
-    w = *(const uint16_t *)(Place_Card + 144u * ((r >> 8) & 0xff) + 3396u * (r & 1));
+    w = *(const uint16_t *)(ADDR(Place_Card) + 144u * ((r >> 8) & 0xff) + 3396u * (r & 1));
     id = CALL(Card_Kind, w & 0xfff) & 0xffff;
     if (id == 0x136 || id == 0x405) {
         return 0;

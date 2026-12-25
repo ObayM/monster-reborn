@@ -18,7 +18,7 @@ GAME_FN(0x571670, CDECLCALL, uint32_t, Command_MoveToPlace, (void))
     CALL(MemCopy, new, old, 0x90);
     CALL(Card_Copy, new, &MOVING);
     CALL(MemZero, old, 0x90);
-    GAME_VAR(uint32_t, Place_Leaving) &= ~(1u << (player * 16 + i & 31));
+    Place_Leaving &= ~(1u << (player * 16 + i & 31));
     FIELD(uint32_t, new, 0x8c) &= ~0x20000u;
     if (to >= 5) FIELD(uint16_t, new, 6) &= ~1;
     CALL(Field_RepointLinks, i << 8 | player, to << 8 | to_player);

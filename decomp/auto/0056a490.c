@@ -5,7 +5,7 @@ GAME_FN(0x56a490, CDECLCALL, uint32_t, Place_DropLinks, (uint32_t param_1, uint3
     int b, r, i;
 
     for (b = 0; b < 2; b++) {
-        uint8_t *board = (uint8_t *)(Place_LinkCount + (uint32_t)b * 0xd44u);
+        uint8_t *board = (uint8_t *)(ADDR(Place_LinkCount) + (uint32_t)b * 0xd44u);
         for (r = 0; r < 12; r++) {
             uint8_t *row = board + (uint32_t)r * 0x90u;
             i = 0;

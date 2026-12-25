@@ -8,23 +8,23 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, Hand_GetActions, (uint32_t p1, uint32_t p
     uint32_t mode;
     uint32_t arg;
 
-    if (p2 == (uint32_t)((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) {
+    if (p2 == (uint32_t)((uint8_t)~Duel_Seats & 1)) {
         return 0;
     }
     ebp = p1 & 0xffff;
     if (CALL(Card_IsProhibited, ebp, 0xffffffff) != 0) {
-        if (p2 == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+        if (p2 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
             CALL(Hint_Set, 0x10);
         }
         return 0;
     }
     if (CALL(Player_CanPayChainEnergy, p2, ebp) == 0) {
-        if (p2 == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+        if (p2 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
             CALL(Hint_Set, 0x17);
         }
         return 0;
     }
-    mode = (GAME_VAR(uint8_t, Duel_Phase) >> 1) & 7;
+    mode = (Duel_Phase >> 1) & 7;
     if (mode == 3) {
         t = CALL(Card_Type, p1) & 0xffff;
         if (t == 0x15) {
@@ -61,7 +61,7 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, Hand_GetActions, (uint32_t p1, uint32_t p
             if (CALL(Card_IsSpecialSummonOnly, p1) != 0) {
                 arg = 0xd;
                 log = 1;
-            } else if ((GAME_VAR(uint32_t, Player_State + (p2 & 1) * 0xd44) & 0x20000) != 0) {
+            } else if ((GAME_VAR(uint32_t, ADDR(Player_State) + (p2 & 1) * 0xd44) & 0x20000) != 0) {
                 arg = 2;
                 log = 1;
             }
@@ -80,7 +80,7 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, Hand_GetActions, (uint32_t p1, uint32_t p
         }
     }
 L47a:
-    if ((((GAME_VAR(uint8_t, Duel_Phase) ^ GAME_VAR(uint8_t, Duel_Seats)) & 1) == 0)
+    if ((((Duel_Phase ^ Duel_Seats) & 1) == 0)
         && (CALL(Card_Type, p1) & 0xffff) == 0x16
         && (CALL(Card_SpellIcon, p1) & 0xffff) == 5
         && CALL(Field_HasRoomForSpell, p2, p1) != 0

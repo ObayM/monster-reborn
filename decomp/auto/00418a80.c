@@ -13,7 +13,7 @@ GAME_FN(0x418a80, THISCALL, void, sub_418a80, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x2c) = hi;
     if (FIELD(uint8_t, self, 0x21) == 0) {
         uint32_t w2 = *(uint16_t *)(self + 0x24);
-        uint32_t g = (uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1;
+        uint32_t g = (uint8_t)~Duel_Seats & 1;
         uint32_t n = ~w2 & 1;
         v = (((w2 >> 14) & 1) + ((g ^ n) * 2)) << 7;
     } else {

@@ -22,7 +22,7 @@ GAME_FN(0x594f00, CDECLCALL, uint32_t, Ask_BanishFromGrave, (uint8_t *card))
         break;
     case 1:
         if (!ANSWER) return 1;
-        GAME_VAR(uint16_t, Ask_TargetStep) &= 0xff;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0xff;
         if (pays) {
             uint32_t id = CALL(Card_FromKind, 0x60f);
             CALL(Event_ShowCard, OWNER(card), id);
@@ -48,14 +48,14 @@ GAME_FN(0x594f00, CDECLCALL, uint32_t, Ask_BanishFromGrave, (uint8_t *card))
         }
     case 10:
         if ((int)CALL(Field_CountMonsters, OWNER(card)) <= FIELD(uint16_t, card, 4) >> 13) return 1;
-        if (CANCELLED && (GAME_VAR(uint16_t, Ask_TargetStep) & 0xff00 || KIND(EFFECT_ID(card)) == 0x5e7)) return 1;
+        if (CANCELLED && (GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0xff00 || KIND(EFFECT_ID(card)) == 0x5e7)) return 1;
         CALL(Hint_WrongTarget);
         if (!CALL(Pick_ClickedOn, 0xf0)) return 0;
-        if (!ID(PLACE(GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index)))) return 0;
-        if (CALL(Effect_HasTarget, card, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index))) return 0;
-        if (!CALL(Ask_ConfirmTarget, card, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index))) return 0;
-        GAME_VAR(uint16_t, Ask_TargetStep) += 0x100;
-        return GAME_VAR(uint16_t, Ask_TargetStep) >> 8 == most;
+        if (!ID(PLACE(Cursor_Player, Cursor_Index))) return 0;
+        if (CALL(Effect_HasTarget, card, Cursor_Player, Cursor_Index)) return 0;
+        if (!CALL(Ask_ConfirmTarget, card, Cursor_Player, Cursor_Index)) return 0;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) += 0x100;
+        return GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8 == most;
     default: return 1;
     }
     ASK_STEP(ASKED + 1);

@@ -51,20 +51,20 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
     r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, p2, &T1, 0, 2), STR(0x5eca48, "\\\\"));
     CALL(RefString_Release, &T1, 1);
     if (r == 0) {
-        CALL(String_AssignSub, &A, p2, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, &A, p2, 0, String_NoPosition);
     } else {
         c91 = 0x3a;
         pos = CALL(String_Find, p2, (uint32_t)&c91, 0, 1);
-        if (pos != GAME_VAR(uint32_t, String_NoPosition)) {
-            CALL(String_AssignSub, &A, p2, 0, GAME_VAR(uint32_t, String_NoPosition));
+        if (pos != String_NoPosition) {
+            CALL(String_AssignSub, &A, p2, 0, String_NoPosition);
         } else {
             uint32_t rp;
             T1.alloc = c91;
             CALL(RefString_Release, &T1, 0);
             rp = CALL(sub_5412d0, &T2);
-            CALL(String_AssignSub, &T1, rp, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AssignSub, &T1, rp, 0, String_NoPosition);
             CALL(RefString_Release, &T2, 1);
-            CALL(String_AssignSub, &A, p2, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AssignSub, &A, p2, 0, String_NoPosition);
 
             for (;;) {
                 part = (Str *)CALL(String_Substr, &A, &T3, 0, 3);
@@ -123,7 +123,7 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
 
             {
                 uint32_t t = CALL(StrCopyAppend_40eed0, &T3, &T1, &A);
-                CALL(String_AssignSub, &A, t, 0, GAME_VAR(uint32_t, String_NoPosition));
+                CALL(String_AssignSub, &A, t, 0, String_NoPosition);
                 CALL(RefString_Release, &T3, 1);
                 CALL(RefString_Release, &T1, 1);
             }
@@ -150,7 +150,7 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
 
     out->alloc = A.alloc;
     CALL(RefString_Release, out, 0);
-    CALL(String_AssignSub, out, &A, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, out, &A, 0, String_NoPosition);
     if (A.ptr != 0) {
         uint8_t b = A.ptr[-1];
         if (b == 0 || b == 0xff) {

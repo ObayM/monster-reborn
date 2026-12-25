@@ -18,7 +18,7 @@ GAME_FN(0x5885a0, CDECLCALL, uint16_t, Run_RemoveTrap, (uint8_t *base)) {
     uint32_t bit0 = value & 1;
 
     uint32_t offset = high * 0x90 + bit0 * 0xD44;
-    uint8_t *table = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    uint8_t *table = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     uint32_t field = (uint32_t)*(uint16_t *)(table + offset) & 0xfff;
     if (field == 0) {

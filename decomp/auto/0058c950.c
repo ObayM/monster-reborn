@@ -23,12 +23,12 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, Run_Riryoku, (uint8_t *param)) {
     int32_t q = (int32_t)CALL(Half_RoundUp, v);
 
     uint32_t index0 = 144u * hi0 + 3396u * (lo0 & 1u);
-    if (((*(uint8_t *)(Place_Flags + index0)) & 2u) == 0) {
+    if (((*(uint8_t *)(ADDR(Place_Flags) + index0)) & 2u) == 0) {
         return 0;
     }
 
     uint32_t index1 = 144u * hi1 + 3396u * (lo1 & 1u);
-    if (((*(uint8_t *)(Place_Flags + index1)) & 2u) == 0) {
+    if (((*(uint8_t *)(ADDR(Place_Flags) + index1)) & 2u) == 0) {
         return 0;
     }
 

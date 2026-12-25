@@ -16,7 +16,7 @@ GAME_FN(0x583240, CDECLCALL, uint32_t, CanUse_SkullLair, (uint32_t a1, uint32_t 
         if (v != 0) {
             int ebp, ebx;
             for (ebp = 0; ebp < 2; ebp++) {
-                uint8_t *edi = (uint8_t *)(Place_Flags + (uint32_t)(ebp & 1) * 0xd44);
+                uint8_t *edi = (uint8_t *)(ADDR(Place_Flags) + (uint32_t)(ebp & 1) * 0xd44);
                 for (ebx = 0; ebx < 5; ebx++, edi += 0x90) {
                     uint32_t si = *(uint16_t *)(edi - 6) & 0xfff;
                     uint8_t al = *edi;

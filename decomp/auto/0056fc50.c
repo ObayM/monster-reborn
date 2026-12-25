@@ -3,7 +3,7 @@
 GAME_FN(0x56fc50, CDECLCALL, uint32_t, Place_EquipFits, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint32_t local[5];
     uint32_t idx = param_2 * 0x24u + (param_1 & 1u) * 0x351u;
-    uint32_t val = FIELD(uint32_t, (void *)Place_Card, idx * 4u);
+    uint32_t val = FIELD(uint32_t, (void *)ADDR(Place_Card), idx * 4u);
 
     FIELD(uint16_t, local, 0x00) = (uint16_t)(val & 0xfffu);
     FIELD(uint32_t, local, 0x06) = 0;

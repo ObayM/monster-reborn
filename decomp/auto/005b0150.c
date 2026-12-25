@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b0150, CDECLCALL, int32_t, Cpu_PickEquipTarget, (uint16_t *param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
-    uint8_t *base = (uint8_t *)Place_Card;
+    uint8_t *base = (uint8_t *)ADDR(Place_Card);
     int32_t best_score = -1;
     int32_t best_idx = -1;
     int32_t i;

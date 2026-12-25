@@ -5,5 +5,5 @@ GAME_FN(0x59ff50, CDECLCALL, void, Menu_DoSearchCard, (uint32_t param_1, uint32_
     if (found != 0) {
         CALL(Effect_Queue, found, 0, 0);
     }
-    GAME_VAR(uint16_t, Menu_State) &= 0xfffd;
+    Menu_State &= 0xfffd;
 }

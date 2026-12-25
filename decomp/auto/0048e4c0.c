@@ -21,7 +21,7 @@ GAME_FN(0x48e4c0, CDECLCALL, uint8_t, StringLess_48e4c0, (void *a, void *b)) {
 
     uint32_t len1 = FIELD(uint32_t, (void *)(uintptr_t)r1, 8);
     uint32_t data1 = FIELD(uint32_t, (void *)(uintptr_t)r1, 4);
-    if (data1 == 0) data1 = String_Empty;
+    if (data1 == 0) data1 = ADDR(String_Empty);
     uint32_t len2 = FIELD(uint32_t, (void *)(uintptr_t)r2, 8);
     uint32_t data2 = FIELD(uint32_t, (void *)(uintptr_t)r2, 4);
 

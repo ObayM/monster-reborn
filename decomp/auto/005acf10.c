@@ -2,7 +2,7 @@
 
 GAME_FN(0x5acf10, THISCALL, uint32_t, Summon_StepSpecial, (uint32_t self))
 {
-    uint16_t w = GAME_VAR(uint16_t, Summon_State);
+    uint16_t w = Summon_State;
     uint32_t idx = ((uint32_t)w >> 5) & 0x7fu;
 
     if (idx > 4u)
@@ -11,25 +11,25 @@ GAME_FN(0x5acf10, THISCALL, uint32_t, Summon_StepSpecial, (uint32_t self))
     switch (idx) {
     case 0:
         w = (uint16_t)((w & 0xf05fu) | 0x40u);
-        GAME_VAR(uint16_t, Summon_State) = w;
+        Summon_State = w;
         /* fall through */
     case 2: {
-        uint32_t d80 = GAME_VAR(uint32_t, Summon_Target);
+        uint32_t d80 = Summon_Target;
         if (d80 & 0x4000u) {
-            uint32_t arg = (d80 & 0xffff0000u) | (uint32_t)GAME_VAR(uint16_t, Summon_Card);
+            uint32_t arg = (d80 & 0xffff0000u) | (uint32_t)Summon_Card;
             uint32_t r = CALL(Card_Kind, arg);
-            d80 = GAME_VAR(uint32_t, Summon_Target);
+            d80 = Summon_Target;
             CALL(Event_Post, (d80 << 15) | 0xe6u, r, 0u, 4u);
         }
         break;
     }
     case 3: {
-        uint32_t r1 = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, Summon_Card));
+        uint32_t r1 = CALL(Card_Kind, (uint32_t)Summon_Card);
         if ((r1 & 0xffffu) >= 0x780u) {
-            uint32_t r2 = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, Summon_Card));
+            uint32_t r2 = CALL(Card_Kind, (uint32_t)Summon_Card);
             if ((r2 & 0xffffu) <= 0x783u) {
-                uint32_t d80 = GAME_VAR(uint32_t, Summon_Target);
-                uint32_t d88 = GAME_VAR(uint32_t, Summon_CardCopy);
+                uint32_t d80 = Summon_Target;
+                uint32_t d88 = Summon_CardCopy;
                 uint32_t cl = ((d80 >> 14) & 1u) | (((d80 >> 15) & 1u) << 1)
                             | (((d80 >> 1) & 0x0fu) << 4);
                 CALL(Event_Post, (d80 << 15) | 0xa5u, cl << 8,
@@ -38,8 +38,8 @@ GAME_FN(0x5acf10, THISCALL, uint32_t, Summon_StepSpecial, (uint32_t self))
             }
         }
         {
-            uint32_t d80 = GAME_VAR(uint32_t, Summon_Target);
-            uint32_t d88 = GAME_VAR(uint32_t, Summon_CardCopy);
+            uint32_t d80 = Summon_Target;
+            uint32_t d88 = Summon_CardCopy;
             uint32_t arg2 = (((d80 >> 1) & 0x1fu) << 8) | (d80 & 1u);
             uint32_t arg3 = (((d88 >> 24) & 0x7fu) * 2u) + ((d88 >> 12) & 1u);
             uint32_t arg4 = (((d80 >> 15) & 1u) << 8) | ((d80 >> 14) & 1u);
@@ -48,29 +48,29 @@ GAME_FN(0x5acf10, THISCALL, uint32_t, Summon_StepSpecial, (uint32_t self))
         break;
     }
     case 4: {
-        uint32_t d80 = GAME_VAR(uint32_t, Summon_Target);
+        uint32_t d80 = Summon_Target;
         uint32_t n = (d80 >> 1) & 0x1fu;
         uint32_t a = d80 & 1u;
-        uint32_t v = *(const uint32_t *)(Place_Card + n * 0x90u + a * 0xd44u);
+        uint32_t v = *(const uint32_t *)(ADDR(Place_Card) + n * 0x90u + a * 0xd44u);
         if ((v & 0xfffu) == 0u)
             return 1u;
         CALL(Event_Post, (d80 << 15) | 0x92u, n,
-                   (v & 0xffff0000u) | (uint32_t)GAME_VAR(uint16_t, Summon_How), 0u);
-        d80 = GAME_VAR(uint32_t, Summon_Target);
+                   (v & 0xffff0000u) | (uint32_t)Summon_How, 0u);
+        d80 = Summon_Target;
         if (d80 & 0x4000u) {
             uint32_t cl = (((d80 >> 15) & 1u) << 5) | (((d80 >> 1) & 0x0fu) << 1) | (d80 & 1u);
             uint32_t local16 = ((cl << 8) | (self & 0xc0ffu)) & 0xffffu;
             uint32_t n2 = (d80 >> 1) & 0x1fu;
             uint32_t a2 = d80 & 1u;
-            uint32_t v2 = *(const uint32_t *)(Place_Card + n2 * 0x90u + a2 * 0xd44u);
+            uint32_t v2 = *(const uint32_t *)(ADDR(Place_Card) + n2 * 0x90u + a2 * 0xd44u);
             uint32_t av = ((((v2 >> 24) & 0x7fu) * 2u) + ((v2 >> 12) & 1u)) & 0xffu;
             local16 = (local16 & 0xff00u) | av;
             {
-                uint32_t w84 = (uint32_t)GAME_VAR(uint16_t, Summon_Card);
+                uint32_t w84 = (uint32_t)Summon_Card;
                 uint32_t r3 = CALL(Card_Kind, w84) & 0xffffu;
                 if (r3 == 0x4deu || r3 == 0x5f6u) {
-                    uint32_t d80b = GAME_VAR(uint32_t, Summon_Target);
-                    uint32_t w84b = (uint32_t)GAME_VAR(uint16_t, Summon_Card);
+                    uint32_t d80b = Summon_Target;
+                    uint32_t w84b = (uint32_t)Summon_Card;
                     uint32_t arg1 = ((((d80b & 0x3eu) | (d80b << 16) | 0x1c40u) << 15) | w84b);
                     CALL(Effect_Queue, arg1, local16 & 0xffu, local16);
                 }
@@ -83,9 +83,9 @@ GAME_FN(0x5acf10, THISCALL, uint32_t, Summon_StepSpecial, (uint32_t self))
     }
 
     {
-        uint16_t cur = GAME_VAR(uint16_t, Summon_State);
+        uint16_t cur = Summon_State;
         uint32_t t = ((((uint32_t)cur & 0xffe0u) + 0x20u) ^ (uint32_t)cur) & 0xfe0u;
-        GAME_VAR(uint16_t, Summon_State) = (uint16_t)(cur ^ (uint16_t)t);
+        Summon_State = (uint16_t)(cur ^ (uint16_t)t);
     }
     return 0u;
 }

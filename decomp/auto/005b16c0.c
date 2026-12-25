@@ -23,9 +23,9 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, Cpu_PickSummon, (uint32_t player)) {
         }
         {
             uint32_t pp = esi & 1;
-            uint32_t c = GAME_VAR(uint8_t, Player_HandCount + pp * 0xd44);
+            uint32_t c = GAME_VAR(uint8_t, ADDR(Player_HandCount) + pp * 0xd44);
             uint32_t qq = (0xffffffffu - esi) & 1;
-            uint32_t o = GAME_VAR(uint8_t, Player_HandCount + qq * 0xd44);
+            uint32_t o = GAME_VAR(uint8_t, ADDR(Player_HandCount) + qq * 0xd44);
             if (c < 3 || (int32_t)o > (int32_t)(c + 2)) {
                 r = (int32_t)CALL(Hand_FindKind, esi, 0x21b); if (r > -1) return r;
                 r = (int32_t)CALL(Hand_FindKind, esi, 0x24e); if (r > -1) return r;
@@ -61,9 +61,9 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, Cpu_PickSummon, (uint32_t player)) {
     p = esi & 1;
     off = p * 0xd44;
     bestIdx = -1;
-    cnt = GAME_VAR(uint8_t, Player_HandCount + off);
+    cnt = GAME_VAR(uint8_t, ADDR(Player_HandCount) + off);
     if ((uint16_t)cnt != 0) {
-        ptr = Player_Hand + off;
+        ptr = ADDR(Player_Hand) + off;
         i = 0;
         do {
             uint32_t id = GAME_VAR(uint16_t, ptr) & 0xfff;
@@ -93,16 +93,16 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, Cpu_PickSummon, (uint32_t player)) {
             }
             i++;
             ptr += 4;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, Player_HandCount + off));
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + off));
         if (bestIdx > -1) return bestIdx;
     }
 
     if (CALL(Field_CountFreeZones, esi) != 0) {
         uint32_t t = CALL(Cpu_WouldLoseNextTurn, esi);
         uint32_t lvl = (t != 0) ? 1 : 2;
-        cnt = GAME_VAR(uint8_t, Player_HandCount + off);
+        cnt = GAME_VAR(uint8_t, ADDR(Player_HandCount) + off);
         if ((uint16_t)cnt != 0) {
-            ptr = Player_Hand + off;
+            ptr = ADDR(Player_Hand) + off;
             i = 0;
             do {
                 uint32_t id = GAME_VAR(uint16_t, ptr) & 0xfff;
@@ -113,7 +113,7 @@ GAME_FN(0x5b16c0, CDECLCALL, int32_t, Cpu_PickSummon, (uint32_t player)) {
                 }
                 ptr += 4;
                 i++;
-            } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, Player_HandCount + off));
+            } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + off));
         }
     }
     return -1;

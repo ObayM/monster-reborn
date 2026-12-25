@@ -35,7 +35,7 @@ GAME_FN(0x582c70, CDECLCALL, int32_t, CanUse_JamDefender, (uint8_t *param1, uint
     }
 
     index = uVar4 * 144u + ((uVar3 & 1u) * 3396u);
-    if ((FIELD(uint32_t, (uint8_t *)Place_Card, index) & 0xfffu) == 0u) {
+    if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), index) & 0xfffu) == 0u) {
         return 0;
     }
 

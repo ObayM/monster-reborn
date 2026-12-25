@@ -9,7 +9,7 @@ GAME_FN(0x4220c0, THISCALL, uint32_t, String_RFind, (uint8_t *self, const uint8_
         if (pos >= size) return size;
         return pos;
     }
-    if (n > size) return GAME_VAR(uint32_t, String_NoPosition);
+    if (n > size) return String_NoPosition;
     {
         uint32_t off = size - n;
         if (pos < off) off = pos;
@@ -22,7 +22,7 @@ GAME_FN(0x4220c0, THISCALL, uint32_t, String_RFind, (uint8_t *self, const uint8_
             while (i < n && p[i] == s[i]) i++;
             if (i == n) return (uint32_t)(p - base);
         }
-        if (p == base) return GAME_VAR(uint32_t, String_NoPosition);
+        if (p == base) return String_NoPosition;
         p--;
     }
 }

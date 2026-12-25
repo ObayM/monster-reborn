@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x56b250, CDECLCALL, uint32_t, Place_FindEquipped, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t gate = Place_Card + param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
+    uint32_t gate = ADDR(Place_Card) + param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
     if ((*(volatile uint32_t *)gate & 0xfffu) == 0) {
         return (param_2 & 0xffff0000u) | 0xffffu;
     }
@@ -10,7 +10,7 @@ GAME_FN(0x56b250, CDECLCALL, uint32_t, Place_FindEquipped, (uint32_t param_1, ui
     do {
         uint32_t inner = 0;
         do {
-            uint32_t field = Place_Card + (outer & 1u) * 0xd44u + inner * 0x90u;
+            uint32_t field = ADDR(Place_Card) + (outer & 1u) * 0xd44u + inner * 0x90u;
             if ((*(volatile uint32_t *)field & 0xfffu) != 0 &&
                 (*(volatile uint8_t *)(field + 0x06u) & 2u) != 0) {
                 uint32_t count = *(volatile uint16_t *)(field + 0x0au);

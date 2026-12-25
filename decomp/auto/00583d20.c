@@ -13,7 +13,7 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
     if ((cmd->flags & 4) != 0)
         return 0;
 
-    op = GAME_VAR(uint8_t, Ask_RunStep);
+    op = Ask_RunStep;
     if ((uint32_t)(op - 0x64) > 0x1c)
         return 0;
 
@@ -40,7 +40,7 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
             v = *(uint16_t *)(uintptr_t)p;
             msk = v & 0xfff;
             CALL(Event_ShowFlip, cmd->w1 & 1u, msk);
-            idx = ((uint8_t *)&GAME_VAR(uint8_t, Player_HandCount))[(cmd->w1 & 1u) * 0xd44];
+            idx = ((uint8_t *)&Player_HandCount)[(cmd->w1 & 1u) * 0xd44];
             p = CALL(Table_GetEntry);
             v = *(uint16_t *)(uintptr_t)p;
             u = CALL(Card_Kind, v & 0xfff);
@@ -56,12 +56,12 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
     case 0x80: {
         uint32_t r = CALL(Card_Kind, (uint32_t)cmd->w0);
         if (CALL(Selection_Build, b, r, 0) == 0) {
-            m = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3;
+            m = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
             if ((~((uint8_t)(m >> (cmd->w1 & 1u))) & 1) != 0)
                 CALL(Dialog_SetText, 0x15);
             return 0x78;
         }
-        m = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3;
+        m = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
         if (((m >> (int8_t)(cmd->w1 & 1)) & 1) != 0) {
             CALL(Cpu_PickCard, cmd->w1 & 1u, (uint32_t)cmd->w0, 0);
             return 0x7e;

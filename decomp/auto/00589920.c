@@ -4,7 +4,7 @@ GAME_FN(0x589920, CDECLCALL, uint16_t, Run_UpstartGoblin, (uint8_t *param)) {
     if ((FIELD(uint8_t, param, 4) & 4) != 0) {
         return 0;
     }
-    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) {
+    if (Ask_RunStep != 0x80) {
         return 0;
     }
     uint32_t bit = FIELD(uint8_t, param, 2) & 1;

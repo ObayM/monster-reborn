@@ -13,7 +13,7 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, CanUse_UltimateOffering,
     }
 
     field = *(uint16_t *)(card + 2);
-    state = GAME_VAR(uint16_t, Duel_Phase);
+    state = GAME_VAR(uint16_t, ADDR(Duel_Phase));
 
     if ((field ^ state) & 1) {
         if ((state & 0x0e) != 6) {
@@ -27,11 +27,11 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, CanUse_UltimateOffering,
 
     index = field & 1;
     i = 0;
-    count = *(uint8_t *)(Player_HandCount + index * 0xd44);
+    count = *(uint8_t *)(ADDR(Player_HandCount) + index * 0xd44);
 
     if (count != 0) {
         do {
-            uint16_t entry = *(uint16_t *)(Player_Hand + (index * 0x351 + i) * 4);
+            uint16_t entry = *(uint16_t *)(ADDR(Player_Hand) + (index * 0x351 + i) * 4);
             uint32_t arg2 = entry & 0xfff;
 
             if (CALL(Summon_CheckNormal, index, arg2) != 0) {
@@ -40,7 +40,7 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, CanUse_UltimateOffering,
 
             i++;
             index = (*(uint8_t *)(card + 2)) & 1;
-            count = *(uint8_t *)(Player_HandCount + index * 0xd44);
+            count = *(uint8_t *)(ADDR(Player_HandCount) + index * 0xd44);
         } while ((int32_t)i < (int32_t)count);
     }
 

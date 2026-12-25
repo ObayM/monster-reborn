@@ -4,9 +4,9 @@ GAME_FN(0x59d5f0, CDECLCALL, uint32_t, Field_RunSolemnWishes, (void)) {
     uint32_t result = 0;
     uint32_t side;
     for (side = 0; (int32_t)side < 2; side++) {
-        uint32_t who = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ side;
+        uint32_t who = (Duel_Phase & 1) ^ side;
         uint32_t i;
-        uint8_t *p = (uint8_t *)SpellPlace_State + (who & 1) * 0x351 * 4;
+        uint8_t *p = (uint8_t *)ADDR(SpellPlace_State) + (who & 1) * 0x351 * 4;
         for (i = 5; (int32_t)i < 10; i++) {
             uint32_t card = FIELD(uint32_t, p, -0x8c) & 0xfff;
             uint16_t id = (uint16_t)CALL(Card_Kind, card);

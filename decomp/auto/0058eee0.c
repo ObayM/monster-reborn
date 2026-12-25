@@ -16,8 +16,8 @@ GAME_FN(0x58eee0, CDECLCALL, uint16_t, Run_LimiterRemoval, (void *param)) {
         uint32_t off = (uint32_t)off_i + sel * 0xd44;
 
         last_eax = sel;
-        if ((FIELD(uint32_t, (uint8_t *)Place_Card, off) & 0xfff) != 0 &&
-            (FIELD(uint8_t, (uint8_t *)Place_Card, off + 6) & 2) != 0) {
+        if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfff) != 0 &&
+            (FIELD(uint8_t, (uint8_t *)ADDR(Place_Card), off + 6) & 2) != 0) {
             uint32_t r1 = CALL(Monster_Race, sel, (uint32_t)i);
             last_eax = r1;
             if ((uint16_t)r1 == 7) {

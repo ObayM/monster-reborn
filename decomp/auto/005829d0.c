@@ -14,11 +14,11 @@ GAME_FN(0x5829d0, CDECLCALL, uint32_t, CanUse_ChosenOne, (uint8_t *self, uint32_
     if (CALL(Player_CanSpecialSummon, slot) == 0) return 0;
 
     slot = self[2] & 1;
-    count = *(uint8_t *)(Player_HandCount + slot * 0xd44u);
+    count = *(uint8_t *)(ADDR(Player_HandCount) + slot * 0xd44u);
     if (count != 0) {
         i = 0;
         do {
-            uint32_t val = *(uint16_t *)(Player_Hand + i * 4u + slot * 0xd44u) & 0xfff;
+            uint32_t val = *(uint16_t *)(ADDR(Player_Hand) + i * 4u + slot * 0xd44u) & 0xfff;
             if (CALL(Card_IsMonster, val) == 0) {
                 missing++;
             } else {
@@ -29,7 +29,7 @@ GAME_FN(0x5829d0, CDECLCALL, uint32_t, CanUse_ChosenOne, (uint8_t *self, uint32_
             }
             i++;
             slot = self[2] & 1;
-            count = *(uint8_t *)(Player_HandCount + slot * 0xd44u);
+            count = *(uint8_t *)(ADDR(Player_HandCount) + slot * 0xd44u);
         } while ((int32_t)i < (int32_t)count);
     }
 

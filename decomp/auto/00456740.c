@@ -59,7 +59,7 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
     *(uint32_t *)(arr + idx1 * 4u) = 0;
 
     uint32_t w18 = *(uint16_t *)(self + 0x18);
-    uint32_t bglob = GAME_VAR(uint8_t, Duel_Seats);
+    uint32_t bglob = Duel_Seats;
     uint32_t angle = (((~bglob) & 1u) ^ ((~w18) & 1u)) << 8;
     uint32_t arr60 = FIELD(uint32_t, gs, 0x60);
     uint32_t idx2 = *slot10;

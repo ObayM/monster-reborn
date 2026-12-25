@@ -7,7 +7,7 @@ GAME_FN(0x48ddd0, THISCALL, uint32_t, sub_48ddd0, (uint8_t *self)) {
         return v;
 
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *g = (uint8_t *)(uint32_t)GAME_VAR(uint32_t, Pointer_Object);
+    uint8_t *g = (uint8_t *)(uint32_t)Pointer_Object;
 
     if (FIELD(uint8_t, g, 0x40) != 0) {
         uint32_t a = FIELD(uint32_t, g, 0x4c);

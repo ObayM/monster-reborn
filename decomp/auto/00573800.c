@@ -3,7 +3,7 @@
 GAME_FN(0x573800, CDECLCALL, uint32_t, Command_SwapHandCards, (void))
 {
     uint32_t player = PLAYER, other = 1 - player;
-#define HAND(player) (Player_Hand + ((player) & 1) * SIDE)
+#define HAND(player) (ADDR(Player_Hand) + ((player) & 1) * SIDE)
     uint16_t from, to, last;
     switch (STEP) {
     case 0:

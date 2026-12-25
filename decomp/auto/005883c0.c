@@ -2,7 +2,7 @@
 
 /* scans five card slots, selects a special card by signed rank, and posts an event when required */
 static uint32_t sub_5883c0_failcode(void) {
-    return ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0u) ? 0x80u : 0x7fu;
+    return ((Input_Pressed & 0x102u) != 0u) ? 0x80u : 0x7fu;
 }
 
 /* Widespread Ruin takes the strongest, Fissure the weakest */
@@ -52,7 +52,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, Run_DestroyByAttack, (uint8_t *card)) {
     }
 
     if (count > 1) {
-        uint32_t g = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+        uint32_t g = (uint32_t)Ask_RunStep;
 
         if (g == 0x7fu) {
             CALL(Hint_WrongTarget);
@@ -62,9 +62,9 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, Run_DestroyByAttack, (uint8_t *card)) {
             }
 
             {
-                uint32_t a48 = GAME_VAR(uint32_t, Cursor_Place);
-                uint32_t a4c = GAME_VAR(uint32_t, Cursor_Index);
-                uint32_t a44 = GAME_VAR(uint32_t, Cursor_Player);
+                uint32_t a48 = Cursor_Place;
+                uint32_t a4c = Cursor_Index;
+                uint32_t a44 = Cursor_Player;
                 uint32_t sum = a4c + a48;
 
                 if (CALL(Effect_IsTarget, (uint32_t)card, a44, sum) == 0u) {
@@ -83,9 +83,9 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, Run_DestroyByAttack, (uint8_t *card)) {
                     }
 
                     {
-                        uint32_t b48 = (uint32_t)GAME_VAR(uint8_t, Cursor_Place);
-                        uint32_t w44 = (uint32_t)GAME_VAR(uint16_t, Cursor_Player);
-                        uint32_t b4c = (uint32_t)GAME_VAR(uint8_t, Cursor_Index);
+                        uint32_t b48 = (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Place));
+                        uint32_t w44 = (uint32_t)GAME_VAR(uint16_t, ADDR(Cursor_Player));
+                        uint32_t b4c = (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Index));
                         uint32_t high = r & 0xffff0000u;
                         uint32_t p3 = high | (b4c << 8) | b48;
                         uint32_t p2 = w44;
@@ -102,7 +102,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, Run_DestroyByAttack, (uint8_t *card)) {
             }
         } else if (g == 0x80u) {
             uint32_t bit = (uint32_t)(FIELD(uint8_t, card, 2) & 1u);
-            uint32_t v = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
+            uint32_t v = (uint32_t)Duel_Seats;
 
             if (((((v >> 1) & 3u) >> bit) & 1u) == 0u) {
                 CALL(Dialog_SetText, 0x62u);

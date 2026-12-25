@@ -19,11 +19,11 @@ GAME_FN(0x59cd70, CDECLCALL, uint32_t, Field_RunCallOfTheDark, (void)) {
     if (mask == 0)
         return 0;
 
-    arg = (uint32_t)(uint16_t)(GAME_VAR(uint16_t, Duel_Phase) << 15) | 0x1e;
+    arg = (uint32_t)(uint16_t)(GAME_VAR(uint16_t, ADDR(Duel_Phase)) << 15) | 0x1e;
     CALL(Event_Post, arg, 0x402, 1, 0);
 
     for (k = 0; (int32_t)k < 2; k++) {
-        side = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ k;
+        side = (Duel_Phase & 1) ^ k;
         other = 1 - side;
         flag = ((int32_t)CALL(Field_CountActive, other, 0x402) > 0) ? 1 : 0;
         idx = side << 4;

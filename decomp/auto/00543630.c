@@ -14,7 +14,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
     FIELD(uint32_t, dest, 0x0c) = 0;
 
     srcLen = FIELD(uint32_t, self, 0x1c);
-    maxLen = GAME_VAR(uint32_t, String_NoPosition);
+    maxLen = String_NoPosition;
     n = srcLen;
     if (maxLen < n)
         n = maxLen;
@@ -55,7 +55,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
     if (n != 0 && n == srcLen) {
         uint8_t *p = (uint8_t *)FIELD(uint32_t, self, 0x18);
         if (p == 0)
-            p = (uint8_t *)String_Empty;
+            p = (uint8_t *)ADDR(String_Empty);
 
         if (*(uint8_t *)(p - 1) < 0xfe) {
             uint8_t rc;
@@ -64,7 +64,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
 
             p = (uint8_t *)FIELD(uint32_t, self, 0x18);
             if (p == 0)
-                p = (uint8_t *)String_Empty;
+                p = (uint8_t *)ADDR(String_Empty);
 
             FIELD(uint32_t, dest, 0x04) = (uint32_t)p;
             FIELD(uint32_t, dest, 0x08) = FIELD(uint32_t, self, 0x1c);
@@ -82,7 +82,7 @@ GAME_FN(0x543630, THISCALL, uint8_t *, String_AssignLimited, (uint8_t *self, uin
         uint32_t i;
 
         if (p == 0)
-            p = (uint8_t *)String_Empty;
+            p = (uint8_t *)ADDR(String_Empty);
 
         dp = (uint8_t *)FIELD(uint32_t, dest, 0x04);
         for (i = 0; i < n; i++)

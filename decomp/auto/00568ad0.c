@@ -3,13 +3,13 @@
 /* finds a card by its number among the cards of the duel */
 GAME_FN(0x568ad0, CDECLCALL, int, Grave_FindCopy, (uint32_t param_1, int32_t param_2)) {
     uint32_t off = (param_1 & 1u) * 0xd44u;
-    uint32_t count = *(uint8_t *)(Player_GraveCount + off);
+    uint32_t count = *(uint8_t *)(ADDR(Player_GraveCount) + off);
 
     if (count == 0) {
         return -1;
     }
 
-    uint32_t *entry = (uint32_t *)(Player_Grave + off);
+    uint32_t *entry = (uint32_t *)(ADDR(Player_Grave) + off);
     for (uint32_t i = 0; i < count; i++, entry++) {
         uint32_t v = *entry;
         uint32_t packed = ((v >> 12) & 1u) + (((v >> 24) & 0x7fu) * 2u);

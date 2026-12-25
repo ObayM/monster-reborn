@@ -3,7 +3,7 @@
 GAME_FN(0x592a90, CDECLCALL, uint32_t, Effect_AddTarget,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint8_t flag = *(uint8_t *)(param_1 + 2u);
-    if (((GAME_VAR(uint8_t, Duel_Seats) ^ flag) & 1u) == 0u)
+    if (((Duel_Seats ^ flag) & 1u) == 0u)
         CALL(Sound_PlayMenu, 1u);
 
     int32_t p3 = (int32_t)param_3;

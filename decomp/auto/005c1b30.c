@@ -10,7 +10,7 @@ GAME_FN(0x5c1b30, THISCALL, uint32_t, Ctor_5c1b30, (uint32_t self, uint32_t str)
 
     *(uint8_t *)(self + 0xc) = *(uint8_t *)str;
     CALL(RefString_Release, self + 0xc, 0);
-    CALL(String_AssignSub, self + 0xc, str, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, self + 0xc, str, 0, String_NoPosition);
 
     *(uint32_t *)self = 0x5ddc64;
     return self;

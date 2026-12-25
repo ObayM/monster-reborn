@@ -20,11 +20,11 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, Run_MonsterReborn, (State_5886c0 *p, uint
         return 0;
     }
 
-    v = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    v = (uint32_t)Ask_RunStep;
     v -= 0x7fu;
     if (v == 0) {
         uint32_t side = (uint32_t)(self->b2 & 1u);
-        uint32_t p3 = ((uint32_t)GAME_VAR(uint8_t, Ask_RunCount) << 8) | side;
+        uint32_t p3 = ((uint32_t)Ask_RunCount << 8) | side;
         uint32_t r = CALL(Event_AddLink,
                                 (uint32_t)(self->b2 & 1u),
                                 (uint32_t)self->w0,
@@ -62,9 +62,9 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, Run_MonsterReborn, (State_5886c0 *p, uint
 
         cur = *slot;
         combo = ((r56a & 0xffu) << 8) |
-                (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+                (uint32_t)Ask_RunStep;
         bit12 = (cur >> 12) & 1u;
-        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)combo;
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)combo;
 
         r56cb = CALL(Grave_FindCard, bit12, slot);
         if (r56cb != 0) {

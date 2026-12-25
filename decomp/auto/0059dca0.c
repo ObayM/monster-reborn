@@ -10,7 +10,7 @@ GAME_FN(0x59dca0, CDECLCALL, int32_t, Effect_CountTargets, (uint32_t ptr)) {
         return 0;
     }
 
-    callback = *(uint32_t *)(uintptr_t)(Effect_TargetFn + (uint32_t)tableIndex * 0x18);
+    callback = *(uint32_t *)(uintptr_t)(ADDR(Effect_TargetFn) + (uint32_t)tableIndex * 0x18);
     if (callback == 0) {
         return 0;
     }

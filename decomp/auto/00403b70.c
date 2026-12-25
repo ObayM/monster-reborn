@@ -2,7 +2,7 @@
 
 /* Checks a mode flag, allocates an object, and passes it to a registration function. */
 GAME_FN(0x403b70, CDECLCALL, uint32_t, sub_403b70, (uint32_t param_1)) {
-    uint32_t expected = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u;
+    uint32_t expected = (~(uint32_t)Duel_Seats) & 1u;
     uint32_t obj;
 
     if (param_1 != expected) {

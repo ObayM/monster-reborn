@@ -10,8 +10,8 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
     uint32_t r, len;
     const char *name = (const char *)STR(0x5eb6dc, "deck.ydc");
 
-    GAME_VAR(uint32_t, Duel_Mode) = mode;
-    GAME_VAR(uint32_t, Duel_Version) = CALL(sub_40f2e0);
+    Duel_Mode = mode;
+    Duel_Version = CALL(sub_40f2e0);
     if (mode > 7) return result;
 
     switch (mode) {
@@ -46,7 +46,7 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
     case 2: {
         uint32_t v;
         GAME_VAR(uint8_t, 0x5f325b) = (uint8_t)(GAME_VAR(uint8_t, 0x5f325b) + 1);
-        GAME_VAR(uint32_t, Duel_Mode) = 1;
+        Duel_Mode = 1;
         GAME_VAR(uint32_t, 0x5f3288) = 1;
         GAME_VAR(uint32_t, 0x5f3290) = CALL(Time_GetLocal, 0);
         FIELD(uint32_t, self, 0x88) = 0;
@@ -120,9 +120,9 @@ GAME_FN(0x44bee0, CDECLCALL, uint32_t, Deck_ModeDispatch, (uint32_t mode, uint32
         CALL(RefString_Release, tmp, 1);
         if (r != 0) return r;
         src = (uint32_t *)0xa54f42;
-        dst = (uint32_t *)Deck_Main;
+        dst = (uint32_t *)ADDR(Deck_Main);
         for (i = 0; i < 0x38; i++) dst[i] = src[i];
-        *(uint16_t *)(Deck_Main + 0xe0) = *(uint16_t *)(0xa54f42 + 0xe0);
+        *(uint16_t *)(ADDR(Deck_Main) + 0xe0) = *(uint16_t *)(0xa54f42 + 0xe0);
         CALL(String_Construct, s, arg, &dummy);
         result = CALL(sub_44a920, self, 1, s[0], s[1], s[2], s[3], 0);
         if (result != 0) return result;

@@ -8,7 +8,7 @@ GAME_FN(0x581370, CDECLCALL, uint32_t, CanUse_CurseOfFiend, (uint8_t *param1, ui
     if (param3 != 0) {
         return 0;
     }
-    if ((GAME_VAR(uint8_t, Duel_Phase) & 0x0e) != 2) {
+    if ((Duel_Phase & 0x0e) != 2) {
         return 0;
     }
 

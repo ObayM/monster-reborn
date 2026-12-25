@@ -18,7 +18,7 @@ _Static_assert(offsetof(CardSlot, extra) == 0x8c, "extra");
 _Static_assert(sizeof(CardSlot) == 0x90, "size");
 
 static CardSlot *cslot_at(uint32_t side, uint32_t idx) {
-    CardSlot *base = &GAME_VAR(CardSlot, Place_Card);
+    CardSlot *base = &GAME_VAR(CardSlot, ADDR(Place_Card));
     return (CardSlot *)((uint8_t *)base + (side & 1u) * 0xd44u + idx * 0x90u);
 }
 
@@ -41,10 +41,10 @@ GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
 
     uint32_t shifted = param_1 << 4;
     uint32_t bit = 1u << ((shifted + param_2) & 31u);
-    uint32_t cur = GAME_VAR(uint32_t, Place_Leaving);
+    uint32_t cur = Place_Leaving;
     if (cur & bit)
         return;
-    GAME_VAR(uint32_t, Place_Leaving) = cur | bit;
+    Place_Leaving = cur | bit;
 
     uint16_t uVar5 = (uint16_t)CALL(Card_Kind, uVar7);
 
@@ -120,7 +120,7 @@ GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
             CardSlot *s10b = cslot_at(side2, 10);
             if ((s10b->data & 0xfff) == 0 ||
                 (s10b->flags & 2) == 0 ||
-                (GAME_VAR(uint32_t, Place_Leaving) &
+                (Place_Leaving &
                  (1u << ((0x1a - shifted) & 31u))) != 0) {
                 if ((uint16_t)CALL(Card_Kind, uVar7) == 0x14d) {
                     for (uint32_t s = 0; s < 2; s++) {

@@ -51,7 +51,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     CALL(String_AssignN, &B, param_2, nameLen);
 
     uint32_t normalized = CALL(Path_Normalize, &C, &B);
-    CALL(String_AssignSub, &A, normalized, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, &A, normalized, 0, String_NoPosition);
     CALL(RefString_Release, &C, 1);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
@@ -60,7 +60,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
 
     uint32_t srcPtr = A.ptr;
     if (srcPtr == 0) {
-        srcPtr = String_Empty;
+        srcPtr = ADDR(String_Empty);
     }
     WIN32(lstrcpyA, charBuf, (const char *)(uintptr_t)srcPtr);
 

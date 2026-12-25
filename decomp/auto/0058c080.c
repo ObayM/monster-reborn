@@ -14,7 +14,7 @@ _Static_assert(offsetof(Obj58c080, id) == 0x00 && offsetof(Obj58c080, flags) == 
 
 GAME_FN(0x58c080, CDECLCALL, uint16_t, Run_Nobleman, (Obj58c080 *obj)) {
     if ((obj->mode & 4) != 0) return 0;
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x7a:
         CALL(Event_Post, 0x60 | (((obj->flags & 1) == 0) ? 0x8000 : 0), 1, 0, 0);
         return 1;
@@ -45,10 +45,10 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, Run_Nobleman, (Obj58c080 *obj)) {
         esi = out & 0xff;
         ebx = (out >> 8) & 0xff;
         off = 0xd44u * (esi & 1) + 0x90u * ebx;
-        if ((*(uint32_t *)(Place_Card + off) & 0xfff) == 0) return 0;
-        if ((*(uint8_t *)(Place_Flags + off) & 2) != 0) return 0;
+        if ((*(uint32_t *)(ADDR(Place_Card) + off) & 0xfff) == 0) return 0;
+        if ((*(uint8_t *)(ADDR(Place_Flags) + off) & 2) != 0) return 0;
         if (CALL(Effect_GetsPastBigShieldGardna, card, esi, ebx) == 0) return 0;
-        val = *(uint16_t *)(Place_Card + off) & 0xfff;
+        val = *(uint16_t *)(ADDR(Place_Card) + off) & 0xfff;
         card->value = (uint16_t)val;
         CALL(Place_TurnOverBy, card, esi, ebx, 0);
         CALL(Event_ShowFlip, esi, val);

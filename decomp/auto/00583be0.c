@@ -3,7 +3,7 @@
 GAME_FN(0x583be0, CDECLCALL, uint16_t, Run_DragonPiper, (uint8_t *card))
 {
     if (card[4] & 4) return 0;
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x80: {
         uint32_t places = 0;
         for (uint32_t player = 0; player < 2; player++)

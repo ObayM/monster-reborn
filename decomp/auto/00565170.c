@@ -4,6 +4,6 @@
 GAME_FN(0x565170, THISCALL, uint32_t, TimerCaps_Init, (uint32_t self)) {
     int ok = WIN32(timeGetDevCaps, 0xa53730, 8) == 0 && GAME_VAR(uint32_t, 0xa53730) < 10;
     if (!ok) GAME_VAR(uint32_t, 0xa53730) = 1;
-    GAME_VAR(uint8_t, Timer_UsesWinmm) = ok;
+    Timer_UsesWinmm = ok;
     return self;
 }

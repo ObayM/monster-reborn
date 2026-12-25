@@ -4,7 +4,7 @@
 #define TIDY(s, built) CALL(RefString_Release, s, built)
 #define BEGIN_STRING(s, byte) (FIELD(uint8_t, s, 0) = (byte), TIDY(s, 0))
 #define ASSIGN(s, data) CALL(String_AssignN, s, data, __builtin_strlen((char *)(data)))
-#define COPY(s, from) CALL(String_AssignSub, s, from, 0, GAME_VAR(uint32_t, String_NoPosition))
+#define COPY(s, from) CALL(String_AssignSub, s, from, 0, String_NoPosition)
 #define TEXT(p) ((p) ? (uint32_t)(p) : 0x5da40c)
 
 static void release(uint8_t *text)
@@ -206,7 +206,7 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
             uint32_t made = CALL(sub_470e40, self, copy[0], copy[1], copy[2], copy[3]);
             CALL(Vector_InsertN_43c2d0, self + 0x274, FIELD(uint32_t, self, 0x27c), 1, &made);
             uint32_t sum = CALL(String_ConcatCStr_404300, joined, cur, STR(0x5eb5d8, "<BR>"));
-            CALL(String_AppendSub, all, sum, 0, GAME_VAR(uint32_t, String_NoPosition));
+            CALL(String_AppendSub, all, sum, 0, String_NoPosition);
             TIDY(joined, 1);
         }
         TIDY(cur, 1);
@@ -215,7 +215,7 @@ GAME_FN(0x470010, THISCALL, void, OpenMessage_470010, (uint8_t *self, uint32_t k
     {
         const char *end = (const char *)STR(0x5ebe8c, "<HR>");
         uint32_t n = __builtin_strlen(end);
-        if (GAME_VAR(uint32_t, String_NoPosition) - all[2] <= n) CALL(Xlen_5c1ad6);
+        if (String_NoPosition - all[2] <= n) CALL(Xlen_5c1ad6);
         if (n) {
             uint32_t total = all[2] + n;
             if ((uint8_t)CALL(StrBuf_Reserve, all, total, 0)) {

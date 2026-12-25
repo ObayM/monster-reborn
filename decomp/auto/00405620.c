@@ -3,11 +3,11 @@
 /* one step of a scripted update state machine: advances a step counter in the low bits of Command_State and runs the step's action */
 GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t state = GAME_VAR(uint32_t, Command_State);
-    uint32_t w0 = GAME_VAR(uint32_t, Event_Current);
+    uint32_t state = Command_State;
+    uint32_t w0 = Event_Current;
     uint32_t ebx = (w0 & 0xffff) >> 15;
     uint32_t eax = (w0 >> 16) & 0xffff;
-    uint32_t esi = GAME_VAR(uint32_t, Event_Arg2) & 1;
+    uint32_t esi = Event_Arg2 & 1;
 
     *(uint32_t *)(frame + 0x10) = eax;
 
@@ -19,9 +19,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         } else {
             GAME_VAR(uint32_t, 0x5f25d8) = 0;
         }
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
+        uint32_t v = Command_State;
         v = v ^ (((v + 1) ^ v) & 0x7f);
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
         return;
     }
     case 1: {
@@ -35,7 +35,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         edx1 <<= 4;
         edx1 += ecx1;
         ebx &= 1;
-        uint32_t tb = *(uint8_t *)(Place_Flags + idx + edx1 * 4);
+        uint32_t tb = *(uint8_t *)(ADDR(Place_Flags) + idx + edx1 * 4);
         uint32_t c = ((tb & 0xff) << 8) | (eax & 0xff);
         uint32_t l14 = *(uint32_t *)(frame + 0x10);
         c <<= 6;
@@ -83,9 +83,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         CALL(Vector_InsertN_40c570, vec + 0x1328, pos, 1, frame + 0x14);
         *(uint32_t *)(frame + 0x14) = 0x5da438;
         CALL(SharedRef_Release, frame + 0x14);
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
+        uint32_t v = Command_State;
         v = (v ^ (((v + 1) ^ v) & 0x7f)) & 0xffffc07f;
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
         return;
     }
     case 2: {
@@ -93,10 +93,10 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         uint32_t a = (v & 0xffffff80) + 0x80;
         a = (a ^ v) & 0x3f80;
         v ^= a;
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
         if ((v & 0x3f80) > 0x700) {
             v ^= ((v + 1) ^ v) & 0x7f;
-            GAME_VAR(uint32_t, Command_State) = v;
+            Command_State = v;
         }
         return;
     }
@@ -110,9 +110,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         edx1 <<= 4;
         edx1 += ecx1;
         uint32_t edi1 = a + edx1 * 4;
-        CALL(Card_Copy, 0xa558b0, Place_Card + edi1);
-        uint32_t cp = GAME_VAR(uint32_t, Moving_Card);
-        uint32_t d = ((uint32_t)*(uint8_t *)(Place_Flags + edi1)) << 8;
+        CALL(Card_Copy, 0xa558b0, ADDR(Place_Card) + edi1);
+        uint32_t cp = Moving_Card;
+        uint32_t d = ((uint32_t)*(uint8_t *)(ADDR(Place_Flags) + edi1)) << 8;
         ebx &= 1;
         d |= (uint32_t)*(uint8_t *)(frame + 0x10);
         d <<= 6;
@@ -128,9 +128,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         c |= t;
         *(uint16_t *)(frame + 0x0c) = (uint16_t)c;
         CALL(sub_40ce10, first, frame + 0x10, frame + 0x0c);
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
+        uint32_t v = Command_State;
         v = v ^ (((v + 1) ^ v) & 0x7f);
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
         return;
     }
     case 4: {
@@ -138,9 +138,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         uint32_t r = CALL(Card_Kind, arg);
         r &= 0xffff;
         CALL(sub_403cb0, ebx, r);
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
+        uint32_t v = Command_State;
         v = v ^ (((v + 1) ^ v) & 0x7f);
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
         return;
     }
     case 5: {
@@ -148,7 +148,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         uint32_t it = *(uint32_t *)(vec + 0x132c);
         uint32_t end = *(uint32_t *)(vec + 0x1330);
         if (it == end) {
-            GAME_VAR(uint32_t, Command_State) = state & 0xffffbfff;
+            Command_State = state & 0xffffbfff;
             return;
         }
         for (;;) {
@@ -164,8 +164,8 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
                 break;
             }
         }
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
-        GAME_VAR(uint32_t, Command_State) = v & 0xffffbfff;
+        uint32_t v = Command_State;
+        Command_State = v & 0xffffbfff;
         return;
     }
     default:

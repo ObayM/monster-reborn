@@ -38,6 +38,8 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
 #define STACK_ARGS(type, i) ((type *)(uintptr_t)(guest_args() + 4 * (i)))
 /* a global of the original program, by address */
 #define GAME_VAR(type, addr) (*(type *)(uintptr_t)(addr))
+/* the address of a named global. Those are variables with the type they have in names.tsv */
+#define ADDR(global) ((uint32_t)(uintptr_t)&(global))
 /* calls to game code (original or through function pointers) must go through these, so they also
  * work when the original code runs in the interpreter */
 #define CALL(name, ...) GCALL(CC_##name, AT_##name, __VA_ARGS__)   /* a function by its name in names.h */

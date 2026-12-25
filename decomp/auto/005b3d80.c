@@ -19,8 +19,8 @@ GAME_FN(0x5b3d80, CDECLCALL, int32_t, Cpu_PickTarget,
     int32_t idx = 0;
     EvalOut_5b3d80 out;
     uint32_t bankWords = (param_2 & 1u) * 849u; /* 0xd44 / 4 */
-    uint32_t *chk = &GAME_VAR(uint32_t, Place_Card);
-    uint32_t *tbl = &GAME_VAR(uint32_t, Effect_TargetFn);
+    uint32_t *chk = &Place_Card;
+    uint32_t *tbl = &Effect_TargetFn;
 
     for (; off < 0x2d0; off += 0x90, idx++) {
         uint32_t mask;

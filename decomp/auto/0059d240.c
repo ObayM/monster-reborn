@@ -3,7 +3,7 @@
 GAME_FN(0x59d240, CDECLCALL, void, Field_RunForcedRequisition, (uint32_t player)) {
     if (!CALL(Field_CountActive, player, 0x476))
         return;
-    uint32_t base = SpellPlace_State + (player & 1) * 0x351 * 4;
+    uint32_t base = ADDR(SpellPlace_State) + (player & 1) * 0x351 * 4;
     uint32_t slot;
     for (slot = 5; (int32_t)slot <= 10; slot++, base += 0x90) {
         uint32_t v = GAME_VAR(uint32_t, base - 0x8c);

@@ -8,7 +8,7 @@ GAME_FN(0x57b910, CDECLCALL, uint32_t, Target_DarkJeroid, (uint8_t *param_1, uin
         return 0;
 
     uint32_t offset = high * 0x90 + (low & 1) * 0xd44;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if ((*(uint32_t *)(base + offset) & 0xfff) == 0)
         return 0;

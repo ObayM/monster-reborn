@@ -18,6 +18,6 @@ GAME_FN(0x57b680, CDECLCALL, uint32_t, Target_ThousandKnives, (uint16_t *param_1
 
     uint32_t maskedSide = side & 1u;
     uint32_t offset = (uint32_t)idx * 0x90u + maskedSide * 0xd44u;
-    uint32_t entry = *(const uint32_t *)(uintptr_t)(Place_Card + offset);
+    uint32_t entry = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset);
     return ((entry & 0xfffu) != 0) ? 1u : 0u;
 }

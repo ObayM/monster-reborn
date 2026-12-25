@@ -13,7 +13,7 @@ GAME_FN(0x586b30, CDECLCALL, uint16_t, Run_FakeTrap, (uint8_t *p1, uint8_t *p2))
     uint32_t off, word, id, out, bit, row, lowbyte, highbyte, r, ev, cnt;
 
     frame = (uint8_t *)guest_frame();
-    tbl = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    tbl = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if ((FIELD(uint8_t, p1, 4) & 4) != 0) return 0;
     if (p2 == 0) return 0;

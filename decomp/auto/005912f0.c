@@ -16,8 +16,8 @@ GAME_FN(0x5912f0, CDECLCALL, uint16_t, Run_BaitDoll, (uint8_t *p)) {
     uint32_t idx = 0x90u * b5 + 0xd44u * b4;
     *(uint32_t *)((uint8_t *)guest_frame() + 0xc) = idx;
 
-    uint32_t bx = (uint32_t)*(uint16_t *)(uintptr_t)(Place_Card + idx) & 0xfffu;
-    if (bx != 0 && (*(uint8_t *)(uintptr_t)(Place_Flags + idx) & 2) == 0) {
+    uint32_t bx = (uint32_t)*(uint16_t *)(uintptr_t)(ADDR(Place_Card) + idx) & 0xfffu;
+    if (bx != 0 && (*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + idx) & 2) == 0) {
         CALL(Place_TurnOverBy, (uint32_t)p, b7, b5, 0);
         CALL(Event_ShowFlip, b7, bx);
 
@@ -33,7 +33,7 @@ GAME_FN(0x5912f0, CDECLCALL, uint16_t, Run_BaitDoll, (uint8_t *p)) {
                 CALL(Place_DestroyBy, (uint32_t)p, b7, b5);
             } else {
                 CALL(Event_ShowEffect, b7, bx, b5);
-                uint32_t d = *(uint32_t *)(uintptr_t)(Place_Card + idx);
+                uint32_t d = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx);
                 uint32_t B = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
                 uint32_t A = (((b5 & 0x1f) | (b7 << 15)) << 16) | bx16;
                 CALL(Effect_QueueAlways, A, B);
@@ -47,7 +47,7 @@ GAME_FN(0x5912f0, CDECLCALL, uint16_t, Run_BaitDoll, (uint8_t *p)) {
     uint32_t row = word & 1;
     uint32_t col = (word >> 1) & 0x1f;
     uint32_t idx2 = 0x90u * col + 0xd44u * row;
-    uint32_t e = *(uint32_t *)(uintptr_t)(Place_Card + idx2);
+    uint32_t e = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx2);
     if ((e & 0xfff) != 0) {
         CALL(Place_ReturnToDeckBy, (uint32_t)p, row, col);
         uint32_t ev2 = ((((e >> 12) & 1) != 0) ? 0x8000u : 0u) | 0x60u;

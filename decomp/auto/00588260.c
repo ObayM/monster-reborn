@@ -11,12 +11,12 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, Run_GracefulCharity, (uint8_t *p))
     if ((p[4] & 4u) != 0)
         return ((uint32_t)p) & 0xffff0000u;
 
-    w = GAME_VAR(uint16_t, Ask_RunStep);
+    w = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
     low = (uint32_t)(w & 0xffu);
     high = (uint32_t)(w >> 8);
 
-    countTable = &GAME_VAR(uint8_t, Player_HandCount);
-    entryTable = &GAME_VAR(uint32_t, Player_Hand);
+    countTable = &Player_HandCount;
+    entryTable = &Player_Hand;
 
     if (low == 0x7fu) {
         uint32_t byteOffset = side * 0xd44u;
@@ -52,7 +52,7 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, Run_GracefulCharity, (uint8_t *p))
         uint32_t cnt = (uint32_t)countTable[side * 0xd44u];
         uint32_t r;
 
-        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((cnt << 8) | 0x80u);
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)((cnt << 8) | 0x80u);
         r = CALL(Player_Draw, side, 3u);
         return (r & 0xffff0000u) | 0x7fu;
     }

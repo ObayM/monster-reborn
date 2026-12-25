@@ -6,10 +6,10 @@ GAME_FN(0x5a6530, CDECLCALL, uint32_t, Standby_MarieTheFallenOne, (uint32_t play
     }
     uint32_t side = player & 1;
     uint32_t off = side * 0xd44;
-    if ((uint16_t)GAME_VAR(uint8_t, Player_GraveCount + off) == 0) {
+    if ((uint16_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + off) == 0) {
         return 1;
     }
-    uint32_t *p = (uint32_t *)(Player_Grave + off);
+    uint32_t *p = (uint32_t *)(ADDR(Player_Grave) + off);
     int32_t i = 0;
     do {
         uint32_t id = CALL(Card_Kind, (uint32_t)(*(uint16_t *)p & 0xfff));
@@ -25,6 +25,6 @@ GAME_FN(0x5a6530, CDECLCALL, uint32_t, Standby_MarieTheFallenOne, (uint32_t play
         }
         i++;
         p++;
-    } while (i < (int32_t)GAME_VAR(uint8_t, Player_GraveCount + off));
+    } while (i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + off));
     return 1;
 }

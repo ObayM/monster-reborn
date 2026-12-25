@@ -16,7 +16,7 @@ GAME_FN(0x58cdf0, CDECLCALL, uint32_t, Run_EquipToAttacker, (Obj_58cdf0 *param))
         uint32_t w0 = p->w0;
         CALL(Place_Destroy, w2 & 1u, (w2 >> 1) & 0x1fu, 0u, w0);
     } else {
-        uint8_t globalByte = GAME_VAR(uint8_t, Battle_State);
+        uint8_t globalByte = GAME_VAR(uint8_t, ADDR(Battle_State));
         uint32_t retLow = (uint32_t)res & 0xffu;
         uint32_t w2 = p->w2;
         uint32_t b = w2 & 0xffu;
@@ -26,7 +26,7 @@ GAME_FN(0x58cdf0, CDECLCALL, uint32_t, Run_EquipToAttacker, (Obj_58cdf0 *param))
         uint32_t arg1 = w2 & 1u;
         CALL(Place_MoveTo, arg1, arg2, arg3);
 
-        uint32_t globalWord = GAME_VAR(uint16_t, Battle_State);
+        uint32_t globalWord = GAME_VAR(uint16_t, ADDR(Battle_State));
         uint32_t postBit = ((volatile uint8_t *)param)[2] & 1u;
         uint32_t arg3b = globalWord & 0x0701u;
         uint32_t arg2b = (retLow << 8) | ((globalWord >> 1) & 1u);

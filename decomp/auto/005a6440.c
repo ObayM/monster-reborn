@@ -3,28 +3,28 @@
 GAME_FN(0x5a6440, CDECLCALL, uint32_t, Standby_WhiteMagicianPikeru, (uint32_t param_1)) {
     uint32_t g, side_off, slot, val, cx;
 
-    g = GAME_VAR(uint32_t, Duel_ListState);
+    g = Duel_ListState;
     if ((g & 0x7f00u) <= 0x400u) {
         side_off = (param_1 & 1u) * 0xd44u;
         do {
             slot = (g >> 8) & 0x7fu;
-            val = GAME_VAR(uint32_t, Place_Card + slot * 0x90u + side_off) & 0xfffu;
+            val = GAME_VAR(uint32_t, ADDR(Place_Card) + slot * 0x90u + side_off) & 0xfffu;
 
             if (CALL(Place_HasActive, param_1, slot, 0x5a1u) != 0) {
                 CALL(Event_ShowEffect, param_1, val, slot);
                 CALL(Player_GainLife, param_1, 800u);
 
-                g = GAME_VAR(uint32_t, Duel_ListState);
+                g = Duel_ListState;
                 cx = ((((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u);
-                GAME_VAR(uint16_t, Duel_ListState) ^= (uint16_t)cx;
+                GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)cx;
                 return 0;
             }
 
-            g = GAME_VAR(uint32_t, Duel_ListState);
+            g = Duel_ListState;
             cx = ((((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u);
-            GAME_VAR(uint16_t, Duel_ListState) ^= (uint16_t)cx;
+            GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)cx;
 
-            g = GAME_VAR(uint32_t, Duel_ListState);
+            g = Duel_ListState;
         } while ((g & 0x7f00u) <= 0x400u);
     }
 

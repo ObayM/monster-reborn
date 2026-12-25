@@ -15,7 +15,7 @@ GAME_FN(0x59ccf0, CDECLCALL, void, Field_NegateTraps, (void)) {
         ecx -= eax;
         ecx <<= 4;
         ecx += eax;
-        ptr = (uint8_t *)SpellPlace_Flags + ecx * 4u;
+        ptr = (uint8_t *)ADDR(SpellPlace_Flags) + ecx * 4u;
 
         for (index = 5; index < 10; index++) {
             uint32_t value = *(uint16_t *)(ptr - 6) & 0xfffu;

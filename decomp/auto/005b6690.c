@@ -7,13 +7,13 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, Cpu_UseMonsters, (uint32_t p)) {
     uint32_t off;
     uint16_t *ptr;
 
-    for (a = Cpu_MonsterEffects; (int32_t)a < Cpu_PlayLast; a += 8) {
+    for (a = ADDR(Cpu_MonsterEffects); (int32_t)a < ADDR(Cpu_PlayLast); a += 8) {
         if (CALL(Cpu_TryPlay, p, a) != 0) {
             return 1;
         }
     }
     off = (p & 1) * 0xd44;
-    ptr = (uint16_t *)(Place_Flags + off);
+    ptr = (uint16_t *)(ADDR(Place_Flags) + off);
     i = 0;
     for (;;) {
         uint32_t cid = (*(uint32_t *)((uint8_t *)ptr - 6)) & 0xfff;
@@ -28,7 +28,7 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, Cpu_UseMonsters, (uint32_t p)) {
                         if (id == 0x231) mode = 4;
                         else if (id == 0x249) mode = 3;
                         else if (id == 0x24e) {
-                            b = (*(uint8_t *)(Player_HandCount + off) < 5);
+                            b = (*(uint8_t *)(ADDR(Player_HandCount) + off) < 5);
                         }
                     } else if (id == 0x21c) mode = 1;
                     else if (id == 0x53 || id == 0xdf) {
@@ -45,7 +45,7 @@ GAME_FN(0x5b6690, CDECLCALL, uint32_t, Cpu_UseMonsters, (uint32_t p)) {
                 } else if (id == 0x4e7) {
                     b = ((int32_t)CALL(Field_CountRace, 1 - p, 7) > 0);
                 } else if (id == 0x53a) {
-                    uint32_t *q = (uint32_t *)(Place_Card + (((uint32_t)-1 - p) & 1) * 0xd44);
+                    uint32_t *q = (uint32_t *)(ADDR(Place_Card) + (((uint32_t)-1 - p) & 1) * 0xd44);
                     int n;
                     for (n = 5; n != 0; n--) {
                         if (((*q & 0xfff) != 0) && ((*((uint8_t *)q + 6) & 2) != 0)) {

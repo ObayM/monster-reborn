@@ -9,8 +9,8 @@ GAME_FN(0x5690d0, CDECLCALL, uint32_t, Deck_RemoveCard, (uint32_t param_1, uint3
 
     sel = param_1 & 1;
     esi = sel * 3396u;
-    hdr = (uint16_t *)(Player_HandCount + esi);
-    entries = (uint32_t *)(Player_Deck + esi);
+    hdr = (uint16_t *)(ADDR(Player_HandCount) + esi);
+    entries = (uint32_t *)(ADDR(Player_Deck) + esi);
 
     if ((*hdr & 0xff00) == 0)
         return 0;

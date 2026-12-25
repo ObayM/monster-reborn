@@ -13,20 +13,20 @@ _Static_assert(offsetof(SharedRef406b20, vtbl) == 0 && offsetof(SharedRef406b20,
 
 static void StateStep_406b20(void)
 {
-    uint32_t x = GAME_VAR(uint32_t, Command_State);
+    uint32_t x = Command_State;
     x = x ^ (((x + 1) ^ x) & 0x7f);
-    GAME_VAR(uint32_t, Command_State) = x;
+    Command_State = x;
 }
 
 GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
 {
     uint8_t *fr = (uint8_t *)guest_frame();
 
-    uint32_t v0 = GAME_VAR(uint32_t, Event_Current);
+    uint32_t v0 = Event_Current;
     uint32_t esi = (v0 >> 15) & 1;
     uint32_t ebp = CALL(Card_FromKind, v0 >> 16) & 0xffff;
 
-    uint32_t v4 = GAME_VAR(uint32_t, Event_Arg2);
+    uint32_t v4 = Event_Arg2;
     uint32_t ebx = v4 & 0xff;
     uint32_t loc = (v4 >> 8) & 0xff;
     uint32_t edi = (v4 >> 16) & 0xffff;
@@ -44,7 +44,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
             edi = 0xffffffff;
     }
 
-    uint32_t st = GAME_VAR(uint32_t, Command_State) & 0x7f;
+    uint32_t st = Command_State & 0x7f;
 
     if (st == 0) {
         if (ebx == 0xe) {
@@ -53,7 +53,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
                     StateStep_406b20();
                     return;
                 }
-                uint8_t b = *(uint8_t *)(uintptr_t)(Player_GraveCount + (esi & 1) * 0xD44);
+                uint8_t b = *(uint8_t *)(uintptr_t)(ADDR(Player_GraveCount) + (esi & 1) * 0xD44);
                 if (edi == (uint32_t)((int32_t)b - 1)) {
                     StateStep_406b20();
                     return;
@@ -186,10 +186,10 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
         }
 
         {
-            uint32_t sx = GAME_VAR(uint32_t, Command_State);
+            uint32_t sx = Command_State;
             refA->vtbl = 0x5da440;
             sx = sx ^ (((sx + 1) ^ sx) & 0x7f);
-            GAME_VAR(uint32_t, Command_State) = sx;
+            Command_State = sx;
         }
 
         {
@@ -223,7 +223,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
             p += 0x10;
             end = *(uint32_t *)(uintptr_t)(base + 0x1330);
         }
-        GAME_VAR(uint32_t, Command_State) &= ~0x4000u;
+        Command_State &= ~0x4000u;
         return;
     }
     return;

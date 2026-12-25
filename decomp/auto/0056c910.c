@@ -2,8 +2,8 @@
 
 GAME_FN(0x56c910, CDECLCALL, void, Grave_BringToTop, (uint32_t param_1, uint32_t param_2)) {
     uint32_t stride = (param_1 & 1) * 0x351;
-    volatile uint8_t *count_ptr = &GAME_VAR(uint8_t, Player_GraveCount) + stride * 4;
-    uint32_t *table = &GAME_VAR(uint32_t, Player_Grave) + stride;
+    volatile uint8_t *count_ptr = &GAME_VAR(uint8_t, ADDR(Player_GraveCount)) + stride * 4;
+    uint32_t *table = &Player_Grave + stride;
 
     uint32_t count_initial = *count_ptr;
     int32_t idx = (int32_t)count_initial - 1;

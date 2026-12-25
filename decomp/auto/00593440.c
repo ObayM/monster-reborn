@@ -2,7 +2,7 @@
 
 /* the usual question for one target */
 GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_t param2)) {
-    uint8_t state = GAME_VAR(uint8_t, Ask_TargetStep);
+    uint8_t state = Ask_TargetStep;
 
     if (state == 0) {
         uint16_t *flags = (uint16_t *)((uint8_t *)(uintptr_t)param1 + 4);
@@ -10,9 +10,9 @@ GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_
         if (CALL(Effect_CountTargets, param1) == 0)
             return 1;
         CALL(Dialog_AskTarget, param1, param2);
-        state = GAME_VAR(uint8_t, Ask_TargetStep);
+        state = Ask_TargetStep;
         uint8_t cl = (uint8_t)((uint8_t)(state + 1) ^ state);
-        GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)cl;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)cl;
         return 0;
     }
 
@@ -21,10 +21,10 @@ GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_
 
     CALL(Hint_WrongTarget);
     if (CALL(Cursor_IsOnCard) != 0) {
-        uint32_t idx = GAME_VAR(uint32_t, Cursor_Place);
+        uint32_t idx = Cursor_Place;
         if ((int32_t)idx <= 0xa) {
-            uint32_t base = GAME_VAR(uint32_t, Cursor_Index);
-            uint32_t esi = GAME_VAR(uint32_t, Cursor_Player);
+            uint32_t base = Cursor_Index;
+            uint32_t esi = Cursor_Player;
             uint32_t edi = base + idx;
             if (CALL(Effect_IsTarget, param1, esi, edi) != 0) {
                 if (CALL(Ask_ConfirmTarget, param1, esi, edi) != 0)
@@ -33,10 +33,10 @@ GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_
         }
     }
 
-    if (GAME_VAR(uint32_t, Input_Pressed) & 0x102) {
-        state = GAME_VAR(uint8_t, Ask_TargetStep);
+    if (Input_Pressed & 0x102) {
+        state = Ask_TargetStep;
         uint8_t dl = (uint8_t)((uint8_t)(state - 1) ^ state);
-        GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)dl;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)dl;
     }
     return 0;
 }

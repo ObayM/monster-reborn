@@ -1,7 +1,7 @@
 #include "../cards.h"
 
 /* the start of a turn, one step at a time: what the cards on the table cost or do then. 1 when it's over */
-#define UPKEEP GAME_VAR(uint16_t, Duel_TurnStep)   /* the step in the upper half */
+#define UPKEEP Duel_TurnStep   /* the step in the upper half */
 #define GO_TO(step) (UPKEEP = (UPKEEP & 0xff) | (step) << 8)
 #define NEXT_CARD() ENDING_STEP(ENDING + 1)
 #define LIFE(player) COUNT(player, 0)
@@ -10,24 +10,24 @@
 GAME_FN(0x5a8090, CDECLCALL, uint32_t, StandbyPhase_Run, (void))
 {
     char text[0x80], line[0x100];
-    uint32_t player = TURN_OF, flags = GAME_VAR(uint32_t, Player_State + player * SIDE), skip = flags & 0x800004, id, kind, i, cost;
+    uint32_t player = TURN_OF, flags = GAME_VAR(uint32_t, ADDR(Player_State) + player * SIDE), skip = flags & 0x800004, id, kind, i, cost;
     switch (UPKEEP >> 8) {
     case 0:
         if (skip) { GO_TO(0xc8); return 0; }
         CALL(Event_Post, SIDE_BIT(player) | 0x51, 0, 0, 0);
-        GAME_VAR(uint16_t, Duel_ListState) &= 0x8000;
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x8000;
         UPKEEP += 0x100;
         return 0;
     case 1:
-        while (GAME_VAR(uint8_t, Duel_ListState) < 0x1b) {
-            if (!CALL_CDECL(GAME_VAR(uint32_t, StandbyPhase_List + GAME_VAR(uint8_t, Duel_ListState) * 4), player)) return 0;
-            GAME_VAR(uint16_t, Duel_ListState) &= 0x80ff;
-            GAME_VAR(uint8_t, Duel_ListState)++;
+        while (GAME_VAR(uint8_t, ADDR(Duel_ListState)) < 0x1b) {
+            if (!CALL_CDECL(GAME_VAR(uint32_t, ADDR(StandbyPhase_List) + GAME_VAR(uint8_t, ADDR(Duel_ListState)) * 4), player)) return 0;
+            GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x80ff;
+            GAME_VAR(uint8_t, ADDR(Duel_ListState))++;
         }
         GO_TO(0x64);
         return 0;
     case 0x64:
-        GAME_VAR(uint16_t, Duel_ListState) &= 0x80ff;
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x80ff;
         UPKEEP += 0x100;
     case 0x65:
         for (; ENDING < 10; NEXT_CARD()) {
@@ -94,9 +94,9 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, StandbyPhase_Run, (void))
     case 0x7a: {
         if (CANCELLED) { GO_TO(0x78); return 0; }
         if (!CALL(Pick_ClickedOn, 0xf000f0)) return 0;
-        uint32_t side = GAME_VAR(uint32_t, Cursor_Player), place = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+        uint32_t side = Cursor_Player, place = Cursor_Index + Cursor_Place;
         if (!CALL(Place_CanTribute, player, side, place) || side == player && place == ENDING || !CALL(Pick_IsConfirmed)) return 0;
-        CALL(Place_Tribute, GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index));
+        CALL(Place_Tribute, Cursor_Player, Cursor_Index);
         NEXT_CARD();
         GO_TO(0x65);
         return 0;

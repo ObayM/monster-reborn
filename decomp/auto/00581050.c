@@ -9,10 +9,10 @@ GAME_FN(0x581050, CDECLCALL, uint32_t, CanUse_LastWill, (void *param_1, int32_t 
     if (param_2 != 0)
         return 0;
 
-    if ((((uint8_t)flags ^ GAME_VAR(uint8_t, Duel_Phase)) & 1u) != 0)
+    if ((((uint8_t)flags ^ Duel_Phase) & 1u) != 0)
         return 0;
 
-    if ((GAME_VAR(uint8_t, Duel_Flags) & 1u) != 0)
+    if ((GAME_VAR(uint8_t, ADDR(Duel_Flags)) & 1u) != 0)
         return 0;
 
     if (CALL(Player_CanSpecialSummon, flags & 1u) == 0)
@@ -26,7 +26,7 @@ GAME_FN(0x581050, CDECLCALL, uint32_t, CanUse_LastWill, (void *param_1, int32_t 
 
     {
         uint32_t bit = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-        if ((*(uint32_t *)(Player_State + bit * 0xd44u) & 0x01000000u) == 0)
+        if ((*(uint32_t *)(ADDR(Player_State) + bit * 0xd44u) & 0x01000000u) == 0)
             return 0;
     }
 

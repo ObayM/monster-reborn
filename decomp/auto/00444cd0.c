@@ -18,7 +18,7 @@ static int Predicate_444cd0(void) {
     uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 0x2c), obj);
     if ((r & 0xffu) != 0) return 1;
 
-    obj = GAME_VAR(uint32_t, Keys_Object);
+    obj = Keys_Object;
     r = CALL(Keys_IsPressed, obj, 6);
     return (r & 0xffu) != 0;
 }

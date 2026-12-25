@@ -76,7 +76,7 @@ GAME_FN(0x450fd0, THISCALL, uint32_t, sub_450fd0, (uint8_t *self, uint8_t *arg))
     }
 
     uint32_t flags = (uint32_t)FIELD(uint16_t, self, 0x1c);
-    uint32_t g = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
+    uint32_t g = (uint32_t)Duel_Seats;
     uint32_t bit = ((~g) & 1u) ^ ((~flags) & 1u);
     uint32_t id = ((flags >> 14) & 1u) + bit * 2u;
     uint32_t param = id * 0x5au;

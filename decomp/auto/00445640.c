@@ -79,7 +79,7 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
                             continue;
                     }
                     {
-                        uint8_t bl = *(uint8_t *)(Trunk_Cards + pick[i] * 2u);
+                        uint8_t bl = *(uint8_t *)(ADDR(Trunk_Cards) + pick[i] * 2u);
                         uint32_t f = (bl == 0) ? 1u : 0u;
                         flagv[i] = f;
                         anyflag |= f;

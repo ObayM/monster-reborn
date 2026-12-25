@@ -39,31 +39,31 @@ static void CommitScanSuccess(uint32_t idx, uint32_t entryAddr, uint32_t player,
     int32_t s;
     uint32_t q;
 
-    GAME_VAR(uint16_t, Menu_Cursor) = (uint16_t)(GAME_VAR(uint16_t, Menu_Cursor) & 0x00ffu);
-    GAME_VAR(uint16_t, Menu_Card) = (uint16_t)id;
+    Menu_Cursor = (uint16_t)(Menu_Cursor & 0x00ffu);
+    Menu_Card = (uint16_t)id;
 
     entry = GAME_VAR(uint32_t, entryAddr);
     val = ExtractEntryValue(entry);
 
-    old0e = GAME_VAR(uint8_t, Menu_Serial);
+    old0e = GAME_VAR(uint8_t, ADDR(Menu_Serial));
     dx0e = (uint16_t)((val ^ (uint32_t)old0e) & 0xffu);
-    GAME_VAR(uint16_t, Menu_Serial) = (uint16_t)(GAME_VAR(uint16_t, Menu_Serial) ^ dx0e);
+    Menu_Serial = (uint16_t)(Menu_Serial ^ dx0e);
 
     s = (int32_t)idx;
     q = (uint32_t)(s / 5);
-    old0a = GAME_VAR(uint8_t, Menu_Place);
+    old0a = GAME_VAR(uint8_t, ADDR(Menu_Place));
     cx = ((player & 1u) << 8) | old0a;
     cx ^= (q * 5u) << 9;
-    GAME_VAR(uint16_t, Menu_Place) = (uint16_t)cx;
+    Menu_Place = (uint16_t)cx;
 
     rem = (uint32_t)(s % 5);
-    old0c = GAME_VAR(uint8_t, Menu_Index);
+    old0c = GAME_VAR(uint8_t, ADDR(Menu_Index));
     dx0c = (uint16_t)(((rem & 0xffu) ^ old0c) & 0xffu);
-    GAME_VAR(uint16_t, Menu_Index) = (uint16_t)(GAME_VAR(uint16_t, Menu_Index) ^ dx0c);
+    Menu_Index = (uint16_t)(Menu_Index ^ dx0c);
 
-    v4 = GAME_VAR(uint32_t, Menu_State);
+    v4 = GAME_VAR(uint32_t, ADDR(Menu_State));
     v4 = (v4 & 0xff9fu) | 0x1au;
-    GAME_VAR(uint16_t, Menu_State) = (uint16_t)v4;
+    Menu_State = (uint16_t)v4;
 }
 
 GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
@@ -79,9 +79,9 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
         return 0;
     }
 
-    count = GAME_VAR(uint32_t, Chain_Count) & 0xffffu;
+    count = GAME_VAR(uint32_t, ADDR(Chain_Count)) & 0xffffu;
     if ((int32_t)count > 0) {
-        p = Chain_Links;
+        p = ADDR(Chain_Links);
         i = 0;
         do {
             if (((uint32_t)(GAME_VAR(uint8_t, p + 2) & 1u)) == player) {
@@ -97,7 +97,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
     if (CALL(Card_IsMonster, id) != 0) {
         uint32_t pbit = player & 1u;
         uint32_t poff = pbit * 0xd44u;
-        uint32_t ptr = Place_Card + poff;
+        uint32_t ptr = ADDR(Place_Card) + poff;
         int32_t idx;
 
         for (idx = 0; idx <= 4; ++idx, ptr += 0x90u) {
@@ -120,7 +120,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
     } else {
         uint32_t pbit = player & 1u;
         uint32_t poff = pbit * 0xd44u;
-        uint32_t ptr = SpellPlace_Card + poff;
+        uint32_t ptr = ADDR(SpellPlace_Card) + poff;
         int32_t idx;
 
         for (idx = 5; idx <= 10; ++idx, ptr += 0x90u) {
@@ -156,7 +156,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
             if (found < 0) return 0;
 
             tblIndex = (uint32_t)found + pbit * 0x351u;
-            entryAddr = Player_Hand + tblIndex * 4u;
+            entryAddr = ADDR(Player_Hand) + tblIndex * 4u;
             entry = GAME_VAR(uint32_t, entryAddr);
 
             InitCardAction(&act, id, pbit | 0x16u, entry);
@@ -164,18 +164,18 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
             if (CALL(Effect_CanUseSet, (uint32_t)&act, arg3) == 0) return 0;
             if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) return 0;
 
-            GAME_VAR(uint16_t, Menu_Cursor) =
-                (uint16_t)(GAME_VAR(uint16_t, Menu_Cursor) & 0x00ffu);
-            GAME_VAR(uint16_t, Menu_Card) = (uint16_t)id;
+            Menu_Cursor =
+                (uint16_t)(Menu_Cursor & 0x00ffu);
+            Menu_Card = (uint16_t)id;
 
             {
                 uint32_t entry2 = GAME_VAR(uint32_t, entryAddr);
                 uint32_t val = ExtractEntryValue(entry2);
-                uint8_t old0e = GAME_VAR(uint8_t, Menu_Serial);
+                uint8_t old0e = GAME_VAR(uint8_t, ADDR(Menu_Serial));
                 uint16_t dx0e = (uint16_t)((val ^ (uint32_t)old0e) & 0xffu);
-                uint8_t old0c = GAME_VAR(uint8_t, Menu_Index);
-                uint8_t old0a = GAME_VAR(uint8_t, Menu_Place);
-                uint32_t v4 = GAME_VAR(uint32_t, Menu_State);
+                uint8_t old0c = GAME_VAR(uint8_t, ADDR(Menu_Index));
+                uint8_t old0a = GAME_VAR(uint8_t, ADDR(Menu_Place));
+                uint32_t v4 = GAME_VAR(uint32_t, ADDR(Menu_State));
                 uint16_t ax0a = (uint16_t)(
                     (((uint32_t)((player & 1u) | 0x16u)) << 8) | (uint32_t)old0a
                 );
@@ -183,14 +183,14 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, Cpu_TryResponse,
                     ((((uint32_t)found) & 0xffu) ^ (uint32_t)old0c) & 0xffu
                 );
 
-                GAME_VAR(uint16_t, Menu_Place) = ax0a;
-                GAME_VAR(uint16_t, Menu_Serial) =
-                    (uint16_t)(GAME_VAR(uint16_t, Menu_Serial) ^ dx0e);
-                GAME_VAR(uint16_t, Menu_Index) =
-                    (uint16_t)(GAME_VAR(uint16_t, Menu_Index) ^ dx0c);
+                Menu_Place = ax0a;
+                Menu_Serial =
+                    (uint16_t)(Menu_Serial ^ dx0e);
+                Menu_Index =
+                    (uint16_t)(Menu_Index ^ dx0c);
 
                 v4 = (v4 & 0xff9fu) | 0x1au;
-                GAME_VAR(uint16_t, Menu_State) = (uint16_t)v4;
+                Menu_State = (uint16_t)v4;
             }
 
             return 1;

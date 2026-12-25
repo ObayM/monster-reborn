@@ -20,7 +20,7 @@ GAME_FN(0x5ada20, CDECLCALL, uint32_t, Summon_Special, (uint32_t param_1, uint32
     }
     ecxVar &= 1;
 
-    uint32_t eax80 = GAME_VAR(uint32_t, Summon_Target);
+    uint32_t eax80 = Summon_Target;
     eax80 &= 0xffffffc0u;
     eax80 ^= (param_1 & 1u);
     eax80 |= (uVar1 & 0x1fu) << 1;
@@ -30,28 +30,28 @@ GAME_FN(0x5ada20, CDECLCALL, uint32_t, Summon_Special, (uint32_t param_1, uint32
     esi = (esi << 6) & 0x3fc0u;
     esi ^= eax80;
 
-    uint32_t old84 = GAME_VAR(uint32_t, Summon_Card);
+    uint32_t old84 = GAME_VAR(uint32_t, ADDR(Summon_Card));
     uint32_t t = (param_4 & 1u) << 1;
     t |= ecxVar;
     t <<= 14;
     esi |= t;
 
-    GAME_VAR(uint32_t, Summon_Target) = esi;
+    Summon_Target = esi;
 
     uint32_t srcFirst = *param_2;
-    GAME_VAR(uint32_t, Summon_Card) = (old84 & 0xffff0000u) | (srcFirst & 0xfffu);
+    GAME_VAR(uint32_t, ADDR(Summon_Card)) = (old84 & 0xffff0000u) | (srcFirst & 0xfffu);
 
     (void)CALL(Card_Copy, (uint32_t *)0xa55088, param_2);
 
-    uint16_t v = GAME_VAR(uint16_t, Summon_State);
+    uint16_t v = Summon_State;
     v = (uint16_t)((v & 0xfff3u) | 0x10u);
-    GAME_VAR(uint16_t, Summon_State) = v;
+    Summon_State = v;
 
     uint16_t v5 = (uint16_t)(param_5 | 4u);
-    GAME_VAR(uint16_t, Summon_How) = v5;
+    Summon_How = v5;
     if (p6 == 0xe) {
         v5 = (uint16_t)(v5 | 0x20u);
-        GAME_VAR(uint16_t, Summon_How) = v5;
+        Summon_How = v5;
     }
 
     return CALL(Summon_Start);

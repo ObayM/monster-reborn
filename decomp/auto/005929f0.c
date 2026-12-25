@@ -13,7 +13,7 @@ GAME_FN(0x5929f0, CDECLCALL, uint32_t, Effect_PushPlace, (uint32_t param_1, uint
     tableOff <<= 4;
 
     uint8_t lo = (uint8_t)(((param_3 & 0xff) << 4) | (param_2 & 0xf));
-    uint32_t value = *(uint32_t *)(Place_Card + tableOff + idx * 4);
+    uint32_t value = *(uint32_t *)(ADDR(Place_Card) + tableOff + idx * 4);
 
     uint8_t hi = (uint8_t)((value >> 24) & 0x7f);
     hi = (uint8_t)(hi << 1);

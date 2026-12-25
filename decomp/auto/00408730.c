@@ -2,16 +2,16 @@
 
 /* polls active object list, updates tile state and queues a shared ref object */
 static uint32_t sub_408730_inc7(void) {
-    uint32_t v = GAME_VAR(uint32_t, Command_State);
+    uint32_t v = Command_State;
     v ^= (((v + 1u) ^ v) & 0x7fu);
-    GAME_VAR(uint32_t, Command_State) = v;
+    Command_State = v;
     return v;
 }
 
 static uint32_t sub_408730_clr14(void) {
-    uint32_t v = GAME_VAR(uint32_t, Command_State);
+    uint32_t v = Command_State;
     v &= 0xffffbfffu;
-    GAME_VAR(uint32_t, Command_State) = v;
+    Command_State = v;
     return v;
 }
 
@@ -25,10 +25,10 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
 
     base = (uint8_t *)guest_frame();
 
-    a0 = GAME_VAR(uint32_t, Event_Current);
+    a0 = Event_Current;
     side = (a0 & 0xffffu) >> 15;
-    slot = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
-    hi = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
+    slot = (uint32_t)Event_Arg1;
+    hi = (uint32_t)Event_Arg3;
     FIELD(uint32_t, base, 0x14) = hi;
 
     P = GAME_VAR(uint32_t, 0x5f3280);
@@ -45,20 +45,20 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
         } while (p != FIELD(uint32_t, P, 0x1330));
     }
 
-    if ((GAME_VAR(uint32_t, Command_State) & 0x7fu) != 0 ||
+    if ((Command_State & 0x7fu) != 0 ||
         (int32_t)slot > 10) {
         return sub_408730_clr14();
     }
 
     idx = slot * 0x90u + side * 0xd44u;
-    if ((FIELD(uint32_t, Place_Card, idx) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, ADDR(Place_Card), idx) & 0xfffu) == 0) {
         return sub_408730_clr14();
     }
 
-    setv = GAME_VAR(uint32_t, Event_Arg2) & 0xffffu;
+    setv = Event_Arg2 & 0xffffu;
     CALL(Place_SetFlag, side, slot, 5, setv);
 
-    if ((uint16_t)GAME_VAR(uint32_t, Event_Arg2) == 0) {
+    if ((uint16_t)Event_Arg2 == 0) {
         return sub_408730_inc7();
     }
     if (FIELD(uint32_t, base, 0x14) != 0) {
@@ -87,7 +87,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
         rem = slot % 5u;
     }
 
-    tablebyte = (uint32_t)FIELD(uint8_t, Place_Flags, idx);
+    tablebyte = (uint32_t)FIELD(uint8_t, ADDR(Place_Flags), idx);
     x = (((tablebyte << 8) | (rem & 0xffu)) << 6) |
         ((uint32_t)FIELD(uint8_t, base, 0x10) & 0x3fu);
     FIELD(uint16_t, base, 0x10) = (uint16_t)x;

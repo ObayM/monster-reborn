@@ -5,7 +5,7 @@ typedef struct { uint8_t alloc, pad[3]; char *ptr; uint32_t len, res; } Str_4a9f
 /* std::string's assignment: shares the other one's text when it can, else copies it */
 static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
 {
-    uint32_t n = from->len, npos = GAME_VAR(uint32_t, String_NoPosition);
+    uint32_t n = from->len, npos = String_NoPosition;
     if (npos < n) n = npos;
     if (to == from) {
         CALL(String_Erase, to, n, npos);
@@ -13,10 +13,10 @@ static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
         return;
     }
     if (n && n == from->len) {
-        char *text = from->ptr ? from->ptr : (char *)String_Empty;
+        char *text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
         if ((uint8_t)text[-1] < 0xfe) {
             CALL(RefString_Release, to, 1);
-            text = from->ptr ? from->ptr : (char *)String_Empty;
+            text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
             to->ptr = text;
             to->len = from->len;
             to->res = from->res;
@@ -25,7 +25,7 @@ static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
         }
     }
     if ((uint8_t)CALL(StrBuf_Reserve, to, n, 1)) {
-        const char *text = from->ptr ? from->ptr : (char *)String_Empty;
+        const char *text = from->ptr ? from->ptr : (char *)ADDR(String_Empty);
         char *room = to->ptr;
         for (uint32_t i = 0; i < n; i++) room[i] = text[i];
         CALL(sub_402960, to, n);

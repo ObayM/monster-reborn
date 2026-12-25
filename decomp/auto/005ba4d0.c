@@ -26,7 +26,7 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, Effect_QueueInResponse, (uint32_t param_1
     buf[8] = 0;
     buf[9] = 0;
 
-    g = GAME_VAR(uint32_t, Trigger_State);
+    g = Trigger_State;
     if ((g & 0x7f00u) == 0) {
         if (CALL(Effect_CanActivate, buf, 0u, param_3) == 0)
             return 0;
@@ -83,7 +83,7 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, Effect_QueueInResponse, (uint32_t param_1
             return CALL(Chain_Add, 0u, edx, param_2, arr_post);
         }
 
-        g = GAME_VAR(uint32_t, Trigger_State);
+        g = Trigger_State;
         i++;
         count = (g >> 8) & 0x7f;
         if ((int32_t)i >= (int32_t)count)

@@ -5,7 +5,7 @@ GAME_FN(0x57c3b0, CDECLCALL, uint32_t, Target_DeFusion, (uint32_t param_1, uint3
     uint32_t idx = (param_2 >> 8) & 0xffu;
     uint32_t low = param_2 & 0xffu;
     uint32_t off = idx * 0x90u + side * 0xd44u;
-    uint32_t code = *(uint16_t *)(Place_Card + off) & 0xfffu;
+    uint32_t code = *(uint16_t *)(ADDR(Place_Card) + off) & 0xfffu;
 
     (void)param_1;
 
@@ -15,7 +15,7 @@ GAME_FN(0x57c3b0, CDECLCALL, uint32_t, Target_DeFusion, (uint32_t param_1, uint3
     if (code == 0) {
         return 0;
     }
-    if ((*(uint8_t *)(Place_Flags + off) & 2u) == 0) {
+    if ((*(uint8_t *)(ADDR(Place_Flags) + off) & 2u) == 0) {
         return 0;
     }
     if (CALL(Place_CanBeTargeted, low, idx) == 0) {

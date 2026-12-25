@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x56a780, CDECLCALL, uint32_t, Field_HasActiveToon, (uint32_t param)) {
-    uint8_t *p = (uint8_t *)(Place_Card + (param & 1u) * 0x0d44u);
+    uint8_t *p = (uint8_t *)(ADDR(Place_Card) + (param & 1u) * 0x0d44u);
     uint32_t i;
 
     for (i = 0; i < 5; i++, p += 0x90) {

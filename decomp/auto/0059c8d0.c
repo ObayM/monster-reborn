@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x59c8d0, CDECLCALL, void, Standby_CastleOfDarkIllusions, (uint32_t param_1, uint32_t param_2)) {
-    const uint8_t *base0 = (const uint8_t *)Place_Flags;
+    const uint8_t *base0 = (const uint8_t *)ADDR(Place_Flags);
     uint32_t u = param_1 & 1;
     uint32_t idx = param_2 * 0x90 + u * 0xd44;
     uint16_t w = *(const uint16_t *)(base0 + idx);
@@ -13,12 +13,12 @@ GAME_FN(0x59c8d0, CDECLCALL, void, Standby_CastleOfDarkIllusions, (uint32_t para
 
     uint32_t code = ((param_1 != 0) ? 0x8000 : 0) | 0x8b;
 
-    if ((*(const uint8_t *)(base0 + (Place_State - 0xa55d7a) + idx) & 0x20) != 0) {
+    if ((*(const uint8_t *)(base0 + (ADDR(Place_State) - 0xa55d7a) + idx) & 0x20) != 0) {
         CALL(Event_Post, code, param_2, 1, 0);
         return;
     }
 
-    uint32_t m = *(const uint16_t *)(base0 + (Place_Card - 0xa55d7a) + idx) & 0xfff;
+    uint32_t m = *(const uint16_t *)(base0 + (ADDR(Place_Card) - 0xa55d7a) + idx) & 0xfff;
     CALL(Event_ShowEffect, param_1, m, param_2);
     CALL(Event_Post, code, param_2, 1, 0);
 

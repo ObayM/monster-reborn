@@ -4,7 +4,7 @@ GAME_FN(0x568610, CDECLCALL, void, Place_PutMonster, (uint32_t side, int32_t idx
     uint32_t a = side & 1;
     uint32_t sideOff = a * 0xd44;
     uint32_t off = (uint32_t)idx * 0x90 + sideOff;
-    uint8_t *slot = (uint8_t *)(Place_Card + off);
+    uint8_t *slot = (uint8_t *)(ADDR(Place_Card) + off);
     uint32_t cmp;
     uint16_t w;
     uint32_t t;
@@ -12,17 +12,17 @@ GAME_FN(0x568610, CDECLCALL, void, Place_PutMonster, (uint32_t side, int32_t idx
     CALL(MemZero, slot, 0x90);
     CALL(Card_Copy, slot, src);
 
-    FIELD(uint16_t, slot, 4) = GAME_VAR(uint16_t, Place_NextStamp);
-    GAME_VAR(uint16_t, Place_NextStamp) = (uint16_t)(GAME_VAR(uint16_t, Place_NextStamp) + 1);
+    FIELD(uint16_t, slot, 4) = Place_NextStamp;
+    Place_NextStamp = (uint16_t)(Place_NextStamp + 1);
 
     w = FIELD(uint16_t, slot, 6);
     t = ((p5 & 1) | 0x100) << 1;
     FIELD(uint16_t, slot, 6) = (uint16_t)(((w & 0xfffc) ^ (p4 & 1)) | t);
 
-    FIELD(uint32_t, (uint8_t *)(Place_State + off), 0) |= 0x20000;
+    FIELD(uint32_t, (uint8_t *)(ADDR(Place_State) + off), 0) |= 0x20000;
 
     cmp = (side != ((*src >> 12) & 1)) ? 1 : 0;
     CALL(Place_SetFlag, side, idx, 0, cmp);
 
-    GAME_VAR(uint16_t, Player_Attacked + sideOff) &= (uint16_t)~(1u << ((uint32_t)idx & 31));
+    GAME_VAR(uint16_t, ADDR(Player_Attacked) + sideOff) &= (uint16_t)~(1u << ((uint32_t)idx & 31));
 }

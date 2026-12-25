@@ -4,8 +4,8 @@ GAME_FN(0x5791d0, CDECLCALL, uint32_t, Deck_SummonKind, (uint32_t param1, uint32
 {
     uint32_t side = param1 & 1;
     uint32_t off = side * 0xd44;
-    uint32_t cur = Player_Deck + off;
-    uint32_t w0 = (uint32_t)*(volatile uint16_t *)(Player_HandCount + off);
+    uint32_t cur = ADDR(Player_Deck) + off;
+    uint32_t w0 = (uint32_t)*(volatile uint16_t *)(ADDR(Player_HandCount) + off);
     int32_t i = 0;
 
     if ((w0 & 0xff00) == 0) {
@@ -22,7 +22,7 @@ GAME_FN(0x5791d0, CDECLCALL, uint32_t, Deck_SummonKind, (uint32_t param1, uint32
             return 1;
         }
         {
-            uint32_t w = (uint32_t)*(volatile uint16_t *)(Player_HandCount + off);
+            uint32_t w = (uint32_t)*(volatile uint16_t *)(ADDR(Player_HandCount) + off);
             i = i + 1;
             cur = cur + 4;
             if (!(i < (int32_t)(w >> 8))) {

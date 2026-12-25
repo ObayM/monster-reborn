@@ -10,8 +10,8 @@ GAME_FN(0x56a320, CDECLCALL, uint32_t, Field_CountSpells, (uint32_t player, int3
         uint32_t idx = i;
         for (;;) {
             uint32_t off = idx * 0x90 + base;
-            if ((GAME_VAR(uint32_t, Place_Card + off) & 0xfff) != 0) {
-                uint32_t bit = GAME_VAR(uint8_t, Place_Flags + off) & 2;
+            if ((GAME_VAR(uint32_t, ADDR(Place_Card) + off) & 0xfff) != 0) {
+                uint32_t bit = GAME_VAR(uint8_t, ADDR(Place_Flags) + off) & 2;
                 int inc;
                 if (a == 0) {
                     if (b == 0) inc = 1;

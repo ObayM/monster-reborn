@@ -4,7 +4,7 @@ GAME_FN(0x57af30, CDECLCALL, uint32_t, Target_DarknessApproaches, (uint16_t *par
     uint32_t side = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t off = idx * 0x90 + (param_2 & 1) * 0xd44;
-    uint32_t id = FIELD(uint16_t, (void *)Place_Card, off) & 0xfff;
+    uint32_t id = FIELD(uint16_t, (void *)ADDR(Place_Card), off) & 0xfff;
 
     if (idx >= 5)
         return 0;
@@ -24,5 +24,5 @@ GAME_FN(0x57af30, CDECLCALL, uint32_t, Target_DarknessApproaches, (uint16_t *par
             return 0;
     }
 
-    return ((uint32_t)FIELD(uint8_t, (void *)Place_Flags, off) >> 1) & 1;
+    return ((uint32_t)FIELD(uint8_t, (void *)ADDR(Place_Flags), off) >> 1) & 1;
 }

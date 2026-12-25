@@ -49,7 +49,7 @@ GAME_FN(0x5445c0, THISCALL, uint32_t, Path_Set, (uint32_t self, uint32_t param))
     }
 
     path = CALL(Path_StripDir, obj2, obj1);
-    CALL(String_AssignSub, self, path, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, self, path, 0, String_NoPosition);
 
     ReleaseRef(FIELD(uint32_t, obj2, 4));
     data1 = FIELD(uint32_t, obj1, 4);

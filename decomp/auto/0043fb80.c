@@ -27,7 +27,7 @@ GAME_FN(0x43fb80, THISCALL, void, sub_43fb80, (uint8_t *self)) {
               FIELD(uint32_t, self, 0x20));
 
     if ((uint8_t)CALL(Keys_IsPressed,
-                           (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 3) != 0) {
+                           (uint8_t *)Keys_Object, 3) != 0) {
         low = (uint32_t *)((uint8_t *)guest_frame() + 4);
         high = (uint32_t *)((uint8_t *)guest_frame() + 8);
 
@@ -37,10 +37,10 @@ GAME_FN(0x43fb80, THISCALL, void, sub_43fb80, (uint8_t *self)) {
         x = FIELD(uint32_t, self, 0x1c) + *low;
         y = *high + FIELD(uint32_t, self, 0x20);
 
-        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), 0, x, y);
+        CALL(sub_47fc80, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     } else if ((uint8_t)CALL(Keys_IsPressed,
-                                  (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 4) != 0) {
+                                  (uint8_t *)Keys_Object, 4) != 0) {
         low = (uint32_t *)((uint8_t *)guest_frame() + 4);
         high = (uint32_t *)((uint8_t *)guest_frame() + 8);
 
@@ -50,19 +50,19 @@ GAME_FN(0x43fb80, THISCALL, void, sub_43fb80, (uint8_t *self)) {
         x = FIELD(uint32_t, self, 0x1c) + *high;
         y = *low + FIELD(uint32_t, self, 0x20);
 
-        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), 0, x, y);
+        CALL(sub_47fc80, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
 
     if (FIELD(uint32_t, self, 0x148) == 0) {
         if ((uint8_t)CALL(Keys_IsPressed,
-                               (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 6) != 0) {
+                               (uint8_t *)Keys_Object, 6) != 0) {
             CALL(sub_43e5e0, self + 0xe8);
         }
     }
     if (FIELD(uint32_t, self, 0x148) != 0) {
         if ((uint8_t)CALL(Keys_IsPressed,
-                               (uint8_t *)GAME_VAR(uint32_t, Keys_Object), 6) != 0) {
+                               (uint8_t *)Keys_Object, 6) != 0) {
             CALL(sub_43e5e0, self + 0x120);
         }
     }

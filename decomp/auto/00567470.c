@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 GAME_FN(0x567470, CDECLCALL, uint32_t, StaticInit_567470, (void)) {
-    if ((GAME_VAR(uint8_t, StaticInit_Guard) & 1) == 0) {
-        GAME_VAR(uint8_t, StaticInit_Guard) |= 1;
+    if ((StaticInit_Guard & 1) == 0) {
+        StaticInit_Guard |= 1;
     }
     return CALL(sub_5c387c, 0x4481f0);
 }

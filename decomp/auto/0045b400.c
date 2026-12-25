@@ -12,7 +12,7 @@ GAME_FN(0x45b400, THISCALL, uint32_t, sub_45b400, (uint32_t self, uint32_t p2, u
 
     CALL(TextImage_Init, A);
     str = FIELD(uint32_t, p3, 4);
-    if (str == 0) str = String_Empty;
+    if (str == 0) str = ADDR(String_Empty);
     CALL(sub_45aab0, self, B, p2, str);
     L[28] = 0;
     esi = FIELD(int32_t, p2, 0x20);

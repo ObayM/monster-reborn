@@ -3,7 +3,7 @@
 GAME_FN(0x586290, CDECLCALL, uint32_t, Run_FangOfCritias, (uint16_t *p)) {
     uint32_t u = p[1];
     uint32_t idx = ((u >> 1) & 0x1fu) * 0x24u + (u & 1u) * 0x351u;
-    uint32_t v = FIELD(uint32_t, (void *)Place_Card, idx * 4u) & 0xfffu;
+    uint32_t v = FIELD(uint32_t, (void *)ADDR(Place_Card), idx * 4u) & 0xfffu;
 
     if ((uint16_t)v == p[0]) {
         uint32_t p1 = (u << 15) | 0x94u;
@@ -12,7 +12,7 @@ GAME_FN(0x586290, CDECLCALL, uint32_t, Run_FangOfCritias, (uint16_t *p)) {
 
         CALL(Event_Post, p1, p2, 0u, 0u);
 
-        g = GAME_VAR(uint8_t, Duel_Turn);
+        g = GAME_VAR(uint8_t, ADDR(Duel_Turn));
         uint32_t a3 = (((u >> 1) & 0x1fu) << 8) | (u & 1u);
         uint32_t a4 = ((uint32_t)(uint8_t)(g << 1) << 8) | 0xbu;
         uint32_t r = CALL(Event_AddLink, u & 1u, (uint32_t)p[0], a3, a4);

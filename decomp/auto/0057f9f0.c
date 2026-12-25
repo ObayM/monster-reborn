@@ -13,7 +13,7 @@ GAME_FN(0x57f9f0, CDECLCALL, uint32_t, CanUse_Milla,
     if (param_3 != 0)
         return 0;
 
-    global_byte = GAME_VAR(uint8_t, Duel_Phase);
+    global_byte = Duel_Phase;
     value = *(uint16_t *)((uint8_t *)param_1 + 2);
 
     if ((((uint8_t)value ^ global_byte) & 0x01) != 0)
@@ -24,7 +24,7 @@ GAME_FN(0x57f9f0, CDECLCALL, uint32_t, CanUse_Milla,
     offset = ((uint32_t)value & 0x01u) * 0x0d44u
            + (((uint32_t)value >> 1) & 0x1fu) * 0x0090u;
 
-    entry = *(uint16_t *)((uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + offset);
+    entry = *(uint16_t *)((uint8_t *)&Place_Flags + offset);
     if ((entry & 0x02) == 0)
         return 0;
 

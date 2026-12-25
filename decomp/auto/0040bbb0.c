@@ -2,8 +2,8 @@
 
 /* updates per-side field state and stamps a side's rolling byte into a card's high byte, clearing a global pending bit */
 GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
-    uint32_t d0 = GAME_VAR(uint32_t, Event_Current);
-    uint32_t d4 = GAME_VAR(uint32_t, Event_Arg2);
+    uint32_t d0 = Event_Current;
+    uint32_t d4 = Event_Arg2;
     uint32_t side = (d0 & 0xffffu) >> 15;
     uint32_t esi = (d0 >> 16) & 0xffffu;
     uint32_t ebp = d4 & 0xffffu;
@@ -73,7 +73,7 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
         *(uint16_t *)pb = (uint16_t)(*(uint16_t *)pb + 1u);
     }
 
-    uint32_t eax = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
-    GAME_VAR(uint32_t, Command_State) = eax;
+    uint32_t eax = Command_State & ~0x4000u;
+    Command_State = eax;
     return eax;
 }

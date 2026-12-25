@@ -22,7 +22,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
         uint32_t data;
 
         if (len < idx || (data = *(uint32_t *)(uintptr_t)(self + 4)) == 0) {
-            c = *(uint8_t *)(uintptr_t)String_Empty;
+            c = *(uint8_t *)(uintptr_t)ADDR(String_Empty);
         } else {
             uint8_t ref;
             ref = *(uint8_t *)(uintptr_t)(data - 1);
@@ -64,7 +64,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
 
     sub_ptr = CALL(String_Substr, self, (uint32_t)(uintptr_t)local_str, pos, n);
     sub_len = *(uint32_t *)(uintptr_t)(sub_ptr + 8);
-    limit = GAME_VAR(uint32_t, String_NoPosition);
+    limit = String_NoPosition;
     min_len = sub_len;
     if (limit < min_len) {
         min_len = limit;
@@ -78,7 +78,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
         if (min_len != 0 && min_len == sub_len) {
             uint32_t sd = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
             if (sd == 0) {
-                sd = String_Empty;
+                sd = ADDR(String_Empty);
             }
             if (*(uint8_t *)(uintptr_t)(sd - 1) < 0xfe) {
                 uint32_t d;
@@ -87,7 +87,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
                 CALL(RefString_Release, self, 1);
                 d = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
                 if (d == 0) {
-                    d = String_Empty;
+                    d = ADDR(String_Empty);
                 }
                 *(uint32_t *)(uintptr_t)(self + 4) = d;
                 sl = *(uint32_t *)(uintptr_t)(sub_ptr + 8);
@@ -105,7 +105,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
                 uint32_t src, dst, cnt, dw, k;
                 src = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
                 if (src == 0) {
-                    src = String_Empty;
+                    src = ADDR(String_Empty);
                 }
                 dst = *(uint32_t *)(uintptr_t)(self + 4);
                 cnt = min_len;

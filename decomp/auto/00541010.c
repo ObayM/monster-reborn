@@ -48,9 +48,9 @@ GAME_FN(0x541010, THISCALL, uint32_t, sub_541010, (Obj541010 *self)) {
         FIELD(uint32_t, objA, 8) = 0;
         FIELD(uint32_t, objA, 0xc) = 0;
 
-        CALL(String_AssignSub, objA, self->str14, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, objA, self->str14, 0, String_NoPosition);
         CALL_THIS(FIELD(uint32_t *, self, 0)[3], self);
-        CALL(String_AssignSub, self->str14, objA, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, self->str14, objA, 0, String_NoPosition);
 
         ReleaseStackRefString_541010(objA);
         return 0;
@@ -72,7 +72,7 @@ GAME_FN(0x541010, THISCALL, uint32_t, sub_541010, (Obj541010 *self)) {
 
         CALL_THIS(FIELD(uint32_t *, self, 0)[3], self);
         self->b25 = 1;
-        CALL(String_AssignSub, self->str14, objB, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, self->str14, objB, 0, String_NoPosition);
 
         ReleaseStackRefString_541010(objB);
         return 0;

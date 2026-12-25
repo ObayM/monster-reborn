@@ -13,13 +13,13 @@ GAME_FN(0x5b9e50, CDECLCALL, uint32_t, Duel_Reset, (void)) {
     if (CALL(Duel_IsNetGame) == 0) {
         CALL(MemZero, 0xa57f60, 0x33c);
     } else {
-        GAME_VAR(uint8_t, Duel_Phase) |= 0x10;
+        Duel_Phase |= 0x10;
     }
     CALL(Deck_PutAllCards, 0);
     CALL(Deck_PutAllCards, 1);
-    CALL(Deck_Shuffle, (GAME_VAR(uint32_t, Duel_Seats) >> 3) & 1, 8);
-    CALL(Deck_Shuffle, 1 - ((GAME_VAR(uint32_t, Duel_Seats) >> 3) & 1), 8);
-    GAME_VAR(uint16_t, Player_LifePoints) = 8000;
+    CALL(Deck_Shuffle, (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 3) & 1, 8);
+    CALL(Deck_Shuffle, 1 - ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 3) & 1), 8);
+    Player_LifePoints = 8000;
     GAME_VAR(uint16_t, 0xa56aa8) = 8000;
     return 1;
 }

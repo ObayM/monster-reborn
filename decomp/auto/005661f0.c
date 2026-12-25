@@ -9,7 +9,7 @@ GAME_FN(0x5661f0, THISCALL, uint32_t *, TimerSet_UpperBound, (uint8_t *self, uin
     CALL(CritSec_Enter, &guard);
     best = FIELD(uint32_t *, self, 4);
     node = (uint32_t *)best[1];
-    nil = GAME_VAR(uint32_t *, TimerSet_Nil);
+    nil = GAME_VAR(uint32_t *, ADDR(TimerSet_Nil));
     if (node != nil) {
         do {
             if (*key < node[3]) {

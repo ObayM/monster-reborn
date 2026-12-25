@@ -30,7 +30,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
     out->atk = 0;
     out->def = 0;
     off14 = (uint32_t)idx * 0x90 + side * 0xd44;
-    slot0 = Place_Card + off14;
+    slot0 = ADDR(Place_Card) + off14;
     sd = side * 0xd44;
     out->id = DM16(slot0) & 0xfff;
     if (out->id == 0) return;
@@ -56,7 +56,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 int32_t q = (int32_t)CALL(Place_FindMark, player, idx, 0x267);
                 if (q >= 0) {
                     uint32_t ix = (uint32_t)q + (uint32_t)idx * 0x48 + side * 0x6a2;
-                    if (DM8(Place_LinkValue + ix * 2) == 1) {
+                    if (DM8(ADDR(Place_LinkValue) + ix * 2) == 1) {
                         out->atk = (int32_t)((CALL(Card_Attack, (uint32_t)out->id) & 0xffff) << 1);
                         out->def = (int32_t)((CALL(Card_Defense, (uint32_t)out->id) & 0xffff) << 1);
                         break;
@@ -92,15 +92,15 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             break;
         }
         case 0x16f:
-            if ((uint16_t)DM8(Player_GraveCount + sd) != 0) {
-                uint32_t p = Player_Grave + sd;
+            if ((uint16_t)DM8(ADDR(Player_GraveCount) + sd) != 0) {
+                uint32_t p = ADDR(Player_Grave) + sd;
                 int32_t i = 0;
                 do {
                     uint32_t v = CALL(Card_Type, DM16(p) & 0xfff);
                     if ((uint16_t)v < 0x15) ebx += 100;
                     i++;
                     p += 4;
-                } while (i < (int32_t)DM8(Player_GraveCount + sd));
+                } while (i < (int32_t)DM8(ADDR(Player_GraveCount) + sd));
             }
             break;
         case 0x196: {
@@ -113,7 +113,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             ebx = (int32_t)CALL(Monster_CountEquips, player, idx) * 500;
             break;
         case 0x203:
-            ebx = (int32_t)DM8(Player_HandCount + sd) * 300;
+            ebx = (int32_t)DM8(ADDR(Player_HandCount) + sd) * 300;
             v18 = ebx;
             break;
         case 0x229:
@@ -129,15 +129,15 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             int32_t k;
             for (k = 0; k < 2; k++) {
                 uint32_t so = ((uint32_t)k & 1) * 0xd44;
-                if ((uint16_t)DM8(Player_GraveCount + so) != 0) {
-                    uint32_t p = Player_Grave + so;
+                if ((uint16_t)DM8(ADDR(Player_GraveCount) + so) != 0) {
+                    uint32_t p = ADDR(Player_Grave) + so;
                     int32_t i = 0;
                     do {
                         uint32_t g = CALL(Card_Kind, DM16(p) & 0xfff) & 0xffff;
                         if (g == 0x4ba || g == 0x22 || g == 0x2d1 || g == 0x7f2) ebx += 300;
                         i++;
                         p += 4;
-                    } while (i < (int32_t)DM8(Player_GraveCount + so));
+                    } while (i < (int32_t)DM8(ADDR(Player_GraveCount) + so));
                 }
             }
             break;
@@ -146,22 +146,22 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             uint32_t o = (0xffffffffu - player) & 1;
             uint32_t so = o * 0xd44;
             int32_t q;
-            if ((uint16_t)DM8(Player_GraveCount + so) != 0) {
-                uint32_t p = Player_Grave + so;
+            if ((uint16_t)DM8(ADDR(Player_GraveCount) + so) != 0) {
+                uint32_t p = ADDR(Player_Grave) + so;
                 int32_t i = 0;
                 do {
                     uint32_t v = CALL(Card_Type, DM16(p) & 0xfff);
                     if ((uint16_t)v == 1) ebx += 500;
                     i++;
                     p += 4;
-                } while (i < (int32_t)DM8(Player_GraveCount + so));
+                } while (i < (int32_t)DM8(ADDR(Player_GraveCount) + so));
             }
             q = (int32_t)CALL(Field_CountRace, 1 - player, 1);
             ebx += q * 500;
             break;
         }
         case 0x457:
-            ebx = (int32_t)DM8(Player_HandCount + sd) * -400;
+            ebx = (int32_t)DM8(ADDR(Player_HandCount) + sd) * -400;
             v18 = ebx;
             break;
         case 0x45e: {
@@ -246,8 +246,8 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         v34 = 0;
         for (k = 0; k < 2; k++) {
             uint32_t so = ((uint32_t)k & 1) * 0xd44;
-            uint32_t c12 = DM16(FieldPlace_Card + so) & 0xfff;
-            if (c12 != 0 && (DM8(FieldPlace_State + so) & 0x20) == 0 && (DM8(FieldPlace_Flags + so) & 2) != 0) {
+            uint32_t c12 = DM16(ADDR(FieldPlace_Card) + so) & 0xfff;
+            if (c12 != 0 && (DM8(ADDR(FieldPlace_State) + so) & 0x20) == 0 && (DM8(ADDR(FieldPlace_Flags) + so) & 2) != 0) {
                 uint32_t g = CALL(Card_Kind, c12);
                 uint32_t h = CALL(Terrain_FromKind, g);
                 if ((uint16_t)(DM8(0xa577f4) & 0xf) == (uint16_t)h) {
@@ -295,9 +295,9 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         int32_t i = 0;
         do {
             uint32_t o = ((uint32_t)i + L4) * 2;
-            uint8_t tb = DM8(Place_LinkKind + o);
-            uint32_t w = DM16(Place_LinkFrom + o);
-            uint32_t bp = DM8(Place_LinkValue + o);
+            uint8_t tb = DM8(ADDR(Place_LinkKind) + o);
+            uint32_t w = DM16(ADDR(Place_LinkFrom) + o);
+            uint32_t bp = DM8(ADDR(Place_LinkValue) + o);
             uint32_t type = tb & 0xf;
             uint32_t hi = (w >> 8) & 0xff;
             uint32_t lo = w & 0xff;
@@ -306,7 +306,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             case 1: {
                 uint32_t s2 = lo & 1;
                 uint32_t sdo = s2 * 0xd44;
-                uint32_t pp = Place_Card + hi * 0x90 + sdo;
+                uint32_t pp = ADDR(Place_Card) + hi * 0x90 + sdo;
                 if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 6) & 2) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
                     (DM32(0xa577ec) & 0x10000) == 0 && (DM32(0xa577ec) & 0x10) == 0 &&
                     (v38 == 0 || (uint16_t)CALL(Card_Type, DM16(pp) & 0xfff) == 0x15)) {
@@ -375,10 +375,10 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                     } else if (id == 0x290) {
                         uint32_t o2 = (0xffffffffu - lo) & 1;
                         uint32_t oo = o2 * 0xd44;
-                        if (DM16(Player_LifePoints + sdo) < DM16(Player_LifePoints + oo)) {
+                        if (DM16(ADDR(Player_LifePoints) + sdo) < DM16(ADDR(Player_LifePoints) + oo)) {
                             out->atk = (int32_t)((CALL(Card_Attack, (uint32_t)out->id) & 0xffff) << 1);
                         }
-                        if (DM16(Player_LifePoints + sdo) > DM16(Player_LifePoints + oo)) {
+                        if (DM16(ADDR(Player_LifePoints) + sdo) > DM16(ADDR(Player_LifePoints) + oo)) {
                             out->atk = (int32_t)CALL(Half_RoundUp, CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
                         }
                     } else if (id > 0x147) {
@@ -403,7 +403,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             case 7:
             case 8: {
                 uint32_t s2 = lo & 1;
-                uint32_t pp = Place_Card + hi * 0x90 + s2 * 0xd44;
+                uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
                 uint32_t ww = DM32(pp);
                 if ((ww & 0xfff) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
                     CALL(Card_IsProhibited, ww & 0xfff, ((ww >> 12) & 1) + ((ww >> 24) & 0x7f) * 2) == 0) {
@@ -533,7 +533,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             }
             case 4: {
                 uint32_t s2 = lo & 1;
-                uint32_t pp = Place_Card + hi * 0x90 + s2 * 0xd44;
+                uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
                 if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
                     (DM32(0xa577ec) & 0x10000) == 0 && (DM32(0xa577ec) & 0x10) == 0) {
                     v14 += 200;
@@ -544,7 +544,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 uint32_t id = CALL(Card_Kind, (uint32_t)out->id) & 0xffff;
                 if (id == 0x2da || id == 0x536) {
                     uint32_t s2 = lo & 1;
-                    uint32_t pp = Place_Card + hi * 0x90 + s2 * 0xd44;
+                    uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
                     if ((DM8(pp + 6) & 2) != 0) {
                         out->atk = (int32_t)(CALL(Card_Attack, DM16(pp) & 0xfff) & 0xffff);
                         out->def = (int32_t)(CALL(Card_Defense, DM16(pp) & 0xfff) & 0xffff);

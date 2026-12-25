@@ -93,7 +93,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
                     CALL(sub_544b40, b, 0xffffffff);
                     CALL(sub_544b70, b, 700);
                     CALL(sub_544b20, b, 0x12);
-                    s = String_Empty;
+                    s = ADDR(String_Empty);
                     if (*q != 0) s = *q;
                     X.alloc = j2;
                     X.ptr = 0;

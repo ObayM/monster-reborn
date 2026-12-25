@@ -4,7 +4,7 @@
 GAME_FN(0x56bce0, CDECLCALL, uint32_t, Race_IsForbidden, (uint32_t param)) {
     uint32_t side;
     for (side = 0; side < 2; side++) {
-        uint8_t *p = (uint8_t *)SpellPlace_State + (side & 1) * 0x351 * 4;
+        uint8_t *p = (uint8_t *)ADDR(SpellPlace_State) + (side & 1) * 0x351 * 4;
         int i;
         for (i = 5; i < 10; i++, p += 0x90) {
             if ((FIELD(uint32_t, p, -0x8c) & 0xfff) != 0) {

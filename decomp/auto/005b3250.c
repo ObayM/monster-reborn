@@ -12,6 +12,6 @@ GAME_FN(0x5b3250, CDECLCALL, uint32_t, Cpu_WantsGraverobberFirst, (uint8_t *para
     if ((uint16_t)id != 0x1ab) {
         return 0;
     }
-    GAME_VAR(uint16_t, Cpu_GraverobberPick) = (uint16_t)(*(uint16_t *)(param_2 + 6) & 0xfff);
+    Cpu_GraverobberPick = (uint16_t)(*(uint16_t *)(param_2 + 6) & 0xfff);
     return 1;
 }

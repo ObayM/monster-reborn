@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x59d560, CDECLCALL, void, Field_CountSolemnWishes, (uint32_t side)) {
-    uint32_t p = SpellPlace_State + (side & 1) * 0x351 * 4;
+    uint32_t p = ADDR(SpellPlace_State) + (side & 1) * 0x351 * 4;
     int32_t i;
     for (i = 5; i < 10; i++) {
         uint32_t id = CALL(Card_Kind, FIELD(uint32_t, p, -0x8c) & 0xfff);

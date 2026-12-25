@@ -4,9 +4,9 @@ GAME_FN(0x59dab0, CDECLCALL, uint32_t, Field_RunRapidFireMagician, (void)) {
     uint32_t outer = 0;
     uint32_t result = 0;
     for (;;) {
-        uint32_t p = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ outer;
+        uint32_t p = (Duel_Phase & 1) ^ outer;
         uint32_t pi = p & 1;
-        uint8_t *base = (uint8_t *)Place_State + pi * 0x351 * 4;
+        uint8_t *base = (uint8_t *)ADDR(Place_State) + pi * 0x351 * 4;
         int32_t slot = 0;
         do {
             uint32_t ebx = FIELD(uint32_t, base, -0x8c) & 0xfff;

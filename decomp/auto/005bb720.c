@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 static void ToggleState_5bb720(void) {
-    uint16_t w = GAME_VAR(uint16_t, Chain_ResolveState);
+    uint16_t w = Chain_ResolveState;
     uint8_t b = (uint8_t)w;
     uint8_t m = (uint8_t)((((uint8_t)((w & 0xfffeu) + 2u)) ^ b) & 0xfeu);
-    GAME_VAR(uint16_t, Chain_ResolveState) = (uint16_t)(w ^ (uint16_t)m);
+    Chain_ResolveState = (uint16_t)(w ^ (uint16_t)m);
 }
 
 static void SetStateC8_5bb720(void) {
-    uint16_t w = GAME_VAR(uint16_t, Chain_ResolveState);
-    GAME_VAR(uint16_t, Chain_ResolveState) = (uint16_t)((w & 0xffc9u) | 0xc8u);
+    uint16_t w = Chain_ResolveState;
+    Chain_ResolveState = (uint16_t)((w & 0xffc9u) | 0xc8u);
 }
 
 static void EmitEvent_5bb720(uint32_t prev_eax, uint32_t block) {
@@ -22,16 +22,16 @@ static void EmitEvent_5bb720(uint32_t prev_eax, uint32_t block) {
 
 static void RunCase66_5bb720(void) {
     GAME_VAR(uint8_t, 0xa55c95) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c95) | 0x80u);
-    uint32_t count = GAME_VAR(uint16_t, Chain_Length);
+    uint32_t count = Chain_Length;
     for (uint32_t i = count; i != 0u; --i) {
-        uint32_t block = Chain_Links + (i - 1u) * 0x14u;
+        uint32_t block = ADDR(Chain_Links) + (i - 1u) * 0x14u;
         uint16_t field = *(uint16_t *)(uintptr_t)(block + 2u);
         if ((uint8_t)(field & 0x3eu) <= 0x14u) {
             uint32_t p = (uint32_t)(field & 1u);
             uint32_t idx = (uint32_t)((field >> 1) & 0x1fu);
             uint32_t off = p * 0xd44u + idx * 0x90u;
-            if ((*(uint32_t *)(uintptr_t)(Place_Card + off) & 0xfffu) != 0u &&
-                (*(uint8_t *)(uintptr_t)(Place_State + off) & 4u) != 0u) {
+            if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + off) & 0xfffu) != 0u &&
+                (*(uint8_t *)(uintptr_t)(ADDR(Place_State) + off) & 4u) != 0u) {
                 CALL(Place_SendToGraveBy, block, p, idx);
             }
         }
@@ -40,18 +40,18 @@ static void RunCase66_5bb720(void) {
 }
 
 GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
-    uint32_t idx = (uint32_t)GAME_VAR(uint16_t, Chain_Count);
+    uint32_t idx = (uint32_t)Chain_Count;
     uint32_t esi = 0xa55b2cu + idx * 0x14u;
     uint32_t edi = (idx >= 2u) ? (0xa55b18u + idx * 0x14u) : 0u;
-    uint32_t selector = (GAME_VAR(uint32_t, Chain_ResolveState) >> 1) & 0x7fu;
+    uint32_t selector = (GAME_VAR(uint32_t, ADDR(Chain_ResolveState)) >> 1) & 0x7fu;
 
     switch (selector) {
     case 0: {
-        GAME_VAR(uint16_t, Trigger_State) = (uint16_t)(GAME_VAR(uint16_t, Trigger_State) & 0x80ffu);
-        GAME_VAR(uint16_t, Chain_AskState) = (uint16_t)(GAME_VAR(uint16_t, Chain_AskState) & 0xdfffu);
+        GAME_VAR(uint16_t, ADDR(Trigger_State)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Trigger_State)) & 0x80ffu);
+        Chain_AskState = (uint16_t)(Chain_AskState & 0xdfffu);
         if (idx < 2u) {
-            uint16_t w = GAME_VAR(uint16_t, Chain_ResolveState);
-            GAME_VAR(uint16_t, Chain_ResolveState) = (uint16_t)((w & 0xff09u) | 8u);
+            uint16_t w = Chain_ResolveState;
+            Chain_ResolveState = (uint16_t)((w & 0xff09u) | 8u);
         } else {
             ToggleState_5bb720();
         }
@@ -118,8 +118,8 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
             uint16_t field = *(uint16_t *)(uintptr_t)(esi + 2u);
             if ((field & 0x3000u) != 0x2000u &&
                 (*(uint8_t *)(uintptr_t)(esi + 4u) & 2u) != 0u) {
-                uint32_t block = Chain_Links +
-                    (uint32_t)GAME_VAR(uint16_t, Chain_Count) * 0x14u;
+                uint32_t block = ADDR(Chain_Links) +
+                    (uint32_t)Chain_Count * 0x14u;
                 CALL(Place_DestroyNegated,
                     block,
                     (uint32_t)(field & 1u),
@@ -127,7 +127,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
                 );
                 SetStateC8_5bb720();
             } else {
-                GAME_VAR(uint16_t, Ask_RunStep) = 0x0080u;
+                GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = 0x0080u;
                 ToggleState_5bb720();
             }
         }
@@ -138,18 +138,18 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
         uint16_t card = *(uint16_t *)(uintptr_t)esi;
         int32_t ci = (int32_t)CALL(Effect_Find, (self & 0xffff0000u) | (uint32_t)card);
         if (ci < 0 ||
-            *(uint32_t *)(uintptr_t)(Effect_RunFn + (uint32_t)ci * 24u) == 0u) {
-            GAME_VAR(uint32_t, Pending_Questions) = GAME_VAR(uint32_t, Pending_Questions) | 0x100000u;
+            *(uint32_t *)(uintptr_t)(ADDR(Effect_RunFn) + (uint32_t)ci * 24u) == 0u) {
+            Pending_Questions = Pending_Questions | 0x100000u;
             {
-                uint16_t w = GAME_VAR(uint16_t, Chain_ResolveState);
-                GAME_VAR(uint16_t, Chain_ResolveState) = (uint16_t)((w & 0xff0fu) | 0x0eu);
+                uint16_t w = Chain_ResolveState;
+                Chain_ResolveState = (uint16_t)((w & 0xff0fu) | 0x0eu);
             }
             return 1u;
         }
 
         if (CALL(Chain_IsTheirs, esi) != 0u) {
             uint8_t *frame = (uint8_t *)guest_frame();
-            uint16_t g80 = GAME_VAR(uint16_t, Chain_Count);
+            uint16_t g80 = Chain_Count;
             uint32_t len = 0x16u;
 
             *(uint16_t *)(frame + 0x14) = g80;
@@ -158,7 +158,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
                 esi,
                 0x14u
             );
-            if (GAME_VAR(uint16_t, Chain_Count) > 1u) {
+            if (Chain_Count > 1u) {
                 CALL(MemCopy,
                     (uint32_t)(uintptr_t)(frame + 0x2a),
                     edi,
@@ -173,8 +173,8 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
             );
         }
 
-        GAME_VAR(uint32_t, Pending_Questions) =
-            GAME_VAR(uint32_t, Pending_Questions) & 0xffefffffu;
+        Pending_Questions =
+            Pending_Questions & 0xffefffffu;
         ToggleState_5bb720();
         return 1u;
     }
@@ -186,21 +186,21 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
         }
 
         uint32_t r = CALL(Effect_Run, esi, edi);
-        uint8_t old = GAME_VAR(uint8_t, Ask_RunStep);
+        uint8_t old = Ask_RunStep;
         uint32_t v = ((r & 0xffu) ^ (uint32_t)old) & 0xffu;
-        GAME_VAR(uint16_t, Ask_RunStep) =
-            (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) ^ (uint16_t)v);
-        if (GAME_VAR(uint8_t, Ask_RunStep) != 0u) {
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
+            (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) ^ (uint16_t)v);
+        if (Ask_RunStep != 0u) {
             return 1u;
         }
 
-        GAME_VAR(uint32_t, Pending_Questions) = GAME_VAR(uint32_t, Pending_Questions) | 0x100000u;
+        Pending_Questions = Pending_Questions | 0x100000u;
         ToggleState_5bb720();
         return 1u;
     }
 
     case 7: {
-        if ((GAME_VAR(uint32_t, Pending_Questions) & 0x100000u) == 0u) {
+        if ((Pending_Questions & 0x100000u) == 0u) {
             return 1u;
         }
 
@@ -257,7 +257,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
             uint32_t p = (uint32_t)(field & 1u);
             uint32_t idx2 = (uint32_t)((field >> 1) & 0x1fu);
             uint32_t off = p * 0xd44u + idx2 * 0x90u;
-            if ((*(uint8_t *)(uintptr_t)(Place_State + off) & 2u) != 0u) {
+            if ((*(uint8_t *)(uintptr_t)(ADDR(Place_State) + off) & 2u) != 0u) {
                 CALL(Place_ChangeFlag, p, idx2, 1u, 0u);
                 return 1u;
             }
@@ -272,15 +272,15 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
     case 0x65: {
         CALL(Duel_CheckWin);
         {
-            uint16_t n = (uint16_t)(GAME_VAR(uint16_t, Chain_Count) - 1u);
-            GAME_VAR(uint16_t, Chain_Count) = n;
+            uint16_t n = (uint16_t)(Chain_Count - 1u);
+            Chain_Count = n;
             if (n != 0u) {
-                uint32_t st = GAME_VAR(uint32_t, Chain_ResolveState);
-                GAME_VAR(uint16_t, Trigger_State) =
-                    (uint16_t)(GAME_VAR(uint16_t, Trigger_State) & 0x80ffu);
-                GAME_VAR(uint16_t, Chain_AskState) =
-                    (uint16_t)(GAME_VAR(uint16_t, Chain_AskState) & 0xdfffu);
-                GAME_VAR(uint16_t, Chain_ResolveState) =
+                uint32_t st = GAME_VAR(uint32_t, ADDR(Chain_ResolveState));
+                GAME_VAR(uint16_t, ADDR(Trigger_State)) =
+                    (uint16_t)(GAME_VAR(uint16_t, ADDR(Trigger_State)) & 0x80ffu);
+                Chain_AskState =
+                    (uint16_t)(Chain_AskState & 0xdfffu);
+                Chain_ResolveState =
                     (uint16_t)((st & 0xff03u) | 2u);
                 return 1u;
             }
@@ -297,15 +297,15 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
 
     case 0x67:
         if (CALL(Field_Settle) == 0u) {
-            GAME_VAR(uint16_t, Trigger_State) =
-                (uint16_t)(GAME_VAR(uint16_t, Trigger_State) & 0x7fffu);
+            GAME_VAR(uint16_t, ADDR(Trigger_State)) =
+                (uint16_t)(GAME_VAR(uint16_t, ADDR(Trigger_State)) & 0x7fffu);
             ToggleState_5bb720();
         }
         return 1u;
 
     default:
-        GAME_VAR(uint16_t, Chain_ResolveState) =
-            (uint16_t)(GAME_VAR(uint16_t, Chain_ResolveState) & 0xfffeu);
+        Chain_ResolveState =
+            (uint16_t)(Chain_ResolveState & 0xfffeu);
         return 1u;
     }
 }

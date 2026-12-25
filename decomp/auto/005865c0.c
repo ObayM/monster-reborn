@@ -22,11 +22,11 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, Run_CrushCard, (uint8_t *p)) {
     if (low == 0x7fu) {
         uint32_t a = esi & 1u;
         uint32_t idx0 = (g >> 8) & 0xffu;
-        uint32_t cnt = (uint32_t)*(uint8_t *)(Player_HandCount + 0xd44u * a);
+        uint32_t cnt = (uint32_t)*(uint8_t *)(ADDR(Player_HandCount) + 0xd44u * a);
         if (idx0 >= cnt) {
             return 0x7eu;
         }
-        uint32_t card = (uint32_t)(*(uint16_t *)(Player_Hand + 0xd44u * a + 4u * idx0)) & 0xfffu;
+        uint32_t card = (uint32_t)(*(uint16_t *)(ADDR(Player_Hand) + 0xd44u * a + 4u * idx0)) & 0xfffu;
         CALL(Event_ShowFlip, esi, card);
         uint32_t idx1 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
         uint32_t id = CALL(Card_Kind, card);
@@ -46,13 +46,13 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, Run_CrushCard, (uint8_t *p)) {
         uint32_t gg = (uint32_t)(*(uint16_t *)0xa55c8a);
         uint32_t hi = (gg & 0xff00u) + 0x100u;
         uint32_t lo = gg & 0xffu;
-        *(uint16_t *)Ask_RunStep = (uint16_t)(hi ^ lo);
+        *(uint16_t *)ADDR(Ask_RunStep) = (uint16_t)(hi ^ lo);
         return 0x7fu;
     }
 
     if (low == 0x80u) {
         uint32_t a = esi & 1u;
-        uint8_t *slot = (uint8_t *)(Place_Flags + 0xd44u * a);
+        uint8_t *slot = (uint8_t *)(ADDR(Place_Flags) + 0xd44u * a);
         for (uint32_t i = 0; i < 5u; i++) {
             uint32_t entry = (uint32_t)(*(uint16_t *)(slot - 6)) & 0xfffu;
             if (entry != 0) {
@@ -81,7 +81,7 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, Run_CrushCard, (uint8_t *p)) {
             }
             slot += 0x90;
         }
-        *(uint16_t *)Ask_RunStep = (uint16_t)((*(uint16_t *)0xa55c8a) & 0x00ffu);
+        *(uint16_t *)ADDR(Ask_RunStep) = (uint16_t)((*(uint16_t *)0xa55c8a) & 0x00ffu);
         return 0x7fu;
     }
 

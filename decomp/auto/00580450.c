@@ -11,7 +11,7 @@ GAME_FN(0x580450, CDECLCALL, uint32_t, CanUse_ChainDestruction, (void *param)) {
     uint32_t side = (flags >> 8) & 1;
 
     uint32_t off = idx * 0x90 + side * 0xd44;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if ((FIELD(uint32_t, base, off) & 0xfff) == 0) {
         return 0;

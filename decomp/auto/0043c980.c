@@ -305,7 +305,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
             *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
         }
 
-        uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
+        uint8_t g = Duel_Seats;
         uint32_t ww = *(uint16_t *)(self + 0x24);
         uint32_t bit = (((uint32_t)(uint8_t)~g) & 1u) ^ (((uint32_t)(uint8_t)~ww) & 1u);
         uint32_t rot = (((bit * 5u) * 9u) << 2);
@@ -348,7 +348,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
                 *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
             }
 
-            uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
+            uint8_t g = Duel_Seats;
             uint32_t ww = *(uint16_t *)(self + 0x24);
             uint32_t bit = (((uint32_t)(uint8_t)~g) & 1u) ^ (((uint32_t)(uint8_t)~ww) & 1u);
             uint32_t rot = (((bit * 5u) * 9u) << 2);

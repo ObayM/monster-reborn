@@ -8,7 +8,7 @@ static uint32_t Helper_EDX_45c3b0(uint32_t a, uint32_t b) {
 }
 
 GAME_FN(0x45c3f0, CDECLCALL, uint32_t, sub_45c3f0, (int32_t x, int32_t y)) {
-    uint32_t g = GAME_VAR(uint32_t, Duel_Seats);
+    uint32_t g = GAME_VAR(uint32_t, ADDR(Duel_Seats));
     uint32_t side;
     int32_t w, esi, ecx, h, idx, q;
     uint32_t edx1, edx2, edx3;
@@ -21,17 +21,17 @@ GAME_FN(0x45c3f0, CDECLCALL, uint32_t, sub_45c3f0, (int32_t x, int32_t y)) {
     }
     w = (int32_t)GAME_VAR(uint32_t, 0x5db568) - (int32_t)GAME_VAR(uint32_t, 0x5db560);
     edx1 = Helper_EDX_45c3b0(g & 1, 5);
-    edx2 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, Duel_Seats) & 1, 0);
+    edx2 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1, 0);
     h = (int32_t)(edx1 - edx2);
     esi = w / 2 - (int32_t)GAME_VAR(uint32_t, 0x5db560) + x;
-    edx3 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, Duel_Seats) & 1, 0);
+    edx3 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1, 0);
     ecx = h / 2 - (int32_t)edx3 + y;
 
     if (esi <= -w || esi >= w * 6 || ecx >= h * 2) {
         return 0xffffffffu;
     }
     idx = (esi + w) / w - 1;
-    if (side == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1)) {
+    if (side == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1)) {
         idx = 4 - idx;
     }
     if (idx == -1) {

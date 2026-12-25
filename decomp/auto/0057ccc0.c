@@ -10,7 +10,7 @@ GAME_FN(0x57ccc0, CDECLCALL, uint32_t, Cost_ParasiteParacide, (uint8_t *param)) 
 
         if (found >= 0) {
             uint32_t idx = side + (uint32_t)found + side * 0x350u;
-            uint32_t key = Player_Hand + idx * 4u;
+            uint32_t key = ADDR(Player_Hand) + idx * 4u;
             uint32_t slot = CALL(Hand_IsParasite, side, key);
 
             if (slot != 0) {

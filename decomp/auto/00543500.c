@@ -28,14 +28,14 @@ GAME_FN(0x543500, STDCALL, uint32_t, File_SaveData, (uint32_t param1, uint32_t p
 
     ret = (StrRef *)CALL(Path_Normalize, str, param1);
     path = ret->data;
-    if (path == 0) path = (char *)String_Empty;
+    if (path == 0) path = (char *)ADDR(String_Empty);
     hFile = WIN32(CreateFileA, path, 0x40000000, 0, 0, 5, 0x80, 0);
     Str_ReleaseRef_543500(str->data);
 
     if (hFile == 0xffffffff) {
         ret = (StrRef *)CALL(Path_Normalize, str, param1);
         path = ret->data;
-        if (path == 0) path = (char *)String_Empty;
+        if (path == 0) path = (char *)ADDR(String_Empty);
         hFile = WIN32(CreateFileA, path, 0x40000000, 0, 0, 1, 0x80, 0);
         Str_ReleaseRef_543500(str->data);
         if (hFile == 0xffffffff) return 1;

@@ -22,7 +22,7 @@ GAME_FN(0x580360, CDECLCALL, uint32_t, CanUse_FluteOfSummoningDragon, (uint32_t 
     }
 
     a = *(volatile uint8_t *)(param + 2) & 1u;
-    count = *(volatile uint8_t *)(Player_HandCount + 0xd44u * a);
+    count = *(volatile uint8_t *)(ADDR(Player_HandCount) + 0xd44u * a);
     if (count == 0) {
         return 0;
     }
@@ -30,7 +30,7 @@ GAME_FN(0x580360, CDECLCALL, uint32_t, CanUse_FluteOfSummoningDragon, (uint32_t 
     i = 0;
     for (;;) {
         a = *(volatile uint8_t *)(param + 2) & 1u;
-        w = *(volatile uint16_t *)(Player_Hand + 4u * (i + 0x351u * a));
+        w = *(volatile uint16_t *)(ADDR(Player_Hand) + 4u * (i + 0x351u * a));
         v = w & 0xfffu;
 
         if ((CALL(Card_Type, v) & 0xffffu) == 1u) {
@@ -41,7 +41,7 @@ GAME_FN(0x580360, CDECLCALL, uint32_t, CanUse_FluteOfSummoningDragon, (uint32_t 
 
         i++;
         a = *(volatile uint8_t *)(param + 2) & 1u;
-        count = *(volatile uint8_t *)(Player_HandCount + 0xd44u * a);
+        count = *(volatile uint8_t *)(ADDR(Player_HandCount) + 0xd44u * a);
         if ((int32_t)i >= (int32_t)count) {
             break;
         }

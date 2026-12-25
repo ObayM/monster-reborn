@@ -17,7 +17,7 @@ static void RbRotL_565d30(uint32_t this_, RbNode *x) {
     CALL(CritSec_Enter, g);
     y = x->right;
     x->right = y->left;
-    if (y->left != GAME_VAR(RbNode *, TimerSet_Nil)) y->left->parent = x;
+    if (y->left != GAME_VAR(RbNode *, ADDR(TimerSet_Nil))) y->left->parent = x;
     y->parent = x->parent;
     if (x == head->parent) head->parent = y;
     else if (x == x->parent->left) x->parent->left = y;
@@ -34,7 +34,7 @@ static void RbRotR_565d30(uint32_t this_, RbNode *x) {
     CALL(CritSec_Enter, g);
     y = x->left;
     x->left = y->right;
-    if (y->right != GAME_VAR(RbNode *, TimerSet_Nil)) y->right->parent = x;
+    if (y->right != GAME_VAR(RbNode *, ADDR(TimerSet_Nil))) y->right->parent = x;
     y->parent = x->parent;
     if (x == head->parent) head->parent = y;
     else if (x == x->parent->right) x->parent->right = y;
@@ -53,12 +53,12 @@ GAME_FN(0x565d30, THISCALL, uint32_t *, TimerSet_InsertNode, (uint32_t this_, ui
     n = (RbNode *)CALL(Mem_Alloc, 0x14);
     n->parent = parent;
     n->color = 0;
-    n->left = GAME_VAR(RbNode *, TimerSet_Nil);
-    n->right = GAME_VAR(RbNode *, TimerSet_Nil);
+    n->left = GAME_VAR(RbNode *, ADDR(TimerSet_Nil));
+    n->right = GAME_VAR(RbNode *, ADDR(TimerSet_Nil));
     CALL(sub_4138d0, &n->key, key);
     FIELD(uint32_t, this_, 0xc) = FIELD(uint32_t, this_, 0xc) + 1;
     head = FIELD(RbNode *, this_, 4);
-    if (parent == head || flag != GAME_VAR(uint32_t, TimerSet_Nil) || *key < parent->key) {
+    if (parent == head || flag != TimerSet_Nil || *key < parent->key) {
         parent->left = n;
         head = FIELD(RbNode *, this_, 4);
         if (parent == head) {

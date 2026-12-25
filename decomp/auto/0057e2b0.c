@@ -29,7 +29,7 @@ GAME_FN(0x57e2b0, CDECLCALL, uint32_t, Chain_CanUseAt,
 {
     Buf57e2b0 st;
     uint32_t idx = param4 * 0x90u + (param3 & 1u) * 0xd44u;
-    const uint8_t *tbl = (const uint8_t *)(uint32_t)(Place_Card + idx);
+    const uint8_t *tbl = (const uint8_t *)(uint32_t)(ADDR(Place_Card) + idx);
 
     uint16_t w0 = *(const uint16_t *)tbl;
     uint32_t ne = (param2 != param3) ? 1u : 0u;

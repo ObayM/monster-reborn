@@ -8,14 +8,14 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
         return 0;
     }
 
-    state = (uint16_t)(GAME_VAR(uint16_t, Ask_RunStep) & 0xFF);
+    state = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) & 0xFF);
 
     switch (state) {
     case 0x76: {
         uint32_t idx, v, r;
         uint16_t *p;
 
-        idx = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
+        idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
         v = (uint32_t)param_1[idx + 3];
         p = (uint16_t *)CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
         r = CALL(Card_IsMonster, (uint32_t)(*p & 0xFFF));
@@ -35,12 +35,12 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
         i = 0;
         pu = param_1 + 3;
         do {
-            if (i != (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8)) {
+            if (i != (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8)) {
                 v = (uint32_t)*pu;
                 u = CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
                 CALL(Hand_SendToGrave, (uint32_t)(pb[2] & 1), u, 0);
 
-                idx = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
+                idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
                 cur = param_1[idx + 3];
                 puval = *pu;
                 param_1[idx + 3] = (uint16_t)(cur - (uint16_t)(puval < cur ? 1 : 0));
@@ -55,7 +55,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
         uint32_t idx, u;
         uint8_t *buf;
 
-        idx = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
+        idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
         u = CALL(Card_IdAt, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)param_1[idx + 3]);
         u = CALL(Card_Name, u);
         buf = (uint8_t *)guest_frame() + 0xC;
@@ -75,10 +75,10 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
         do {
             uint32_t r;
             r = CALL(Card_IdAt, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)*pu);
-            if ((uint16_t)r == GAME_VAR(uint16_t, Question_Result)) {
+            if ((uint16_t)r == Question_Result) {
                 uint16_t oldw;
-                oldw = GAME_VAR(uint16_t, Ask_RunStep);
-                GAME_VAR(uint16_t, Ask_RunStep) =
+                oldw = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+                GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
                     (uint16_t)(((uint16_t)(uint8_t)i << 8) | (oldw & 0xFF));
                 hi = 0;
                 break;
@@ -90,7 +90,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
 
         {
             uint32_t idx, concat, arg1, b;
-            idx = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
+            idx = (uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8);
             concat = ((uint32_t)hi << 16) | (uint32_t)param_1[1];
             arg1 = (concat << 15) | 8;
             b = (uint32_t)pb[2 * (idx + 3)];
@@ -129,7 +129,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
             return 0x7B;
         }
 
-        idxval = GAME_VAR(uint32_t, Cursor_Index);
+        idxval = Cursor_Index;
         a = (uint32_t)(pb[2] & 1);
         item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
         r = CALL(Card_IsMonster, (uint32_t)(*item & 0xFFF));
@@ -137,7 +137,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
             return 0x7B;
         }
 
-        if (GAME_VAR(uint32_t, Cursor_Index) == (uint32_t)param_1[4]) {
+        if (Cursor_Index == (uint32_t)param_1[4]) {
             return 0x7B;
         }
 
@@ -150,11 +150,11 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
             uint32_t concat, arg1;
             concat = ((uint32_t)(uint16_t)(r >> 16) << 16) | (uint32_t)param_1[1];
             arg1 = (concat << 15) | 8;
-            idxval = GAME_VAR(uint32_t, Cursor_Index);
+            idxval = Cursor_Index;
             CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1),
                        ((idxval & 0xFF) << 8) | 0xB, 0);
         }
-        param_1[5] = (uint16_t)GAME_VAR(uint32_t, Cursor_Index);
+        param_1[5] = (uint16_t)Cursor_Index;
         return 0x7A;
     }
 
@@ -162,14 +162,14 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
         uint32_t idxval, a, r;
         uint16_t *item;
 
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
+        if ((Input_Pressed & 0x102) != 0) {
             return 0x7E;
         }
         if (CALL(Pick_ClickedOn, 1) == 0) {
             return 0x7D;
         }
 
-        idxval = GAME_VAR(uint32_t, Cursor_Index);
+        idxval = Cursor_Index;
         a = (uint32_t)(pb[2] & 1);
         item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
         r = CALL(Card_IsMonster, (uint32_t)(*item & 0xFFF));
@@ -182,10 +182,10 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
             uint32_t concat, arg1;
             concat = ((uint32_t)(uint16_t)(r >> 16) << 16) | (uint32_t)param_1[1];
             arg1 = (concat << 15) | 8;
-            idxval = GAME_VAR(uint32_t, Cursor_Index);
+            idxval = Cursor_Index;
             CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1),
                        ((idxval & 0xFF) << 8) | 0xB, 0);
-            param_1[4] = (uint16_t)GAME_VAR(uint32_t, Cursor_Index);
+            param_1[4] = (uint16_t)Cursor_Index;
             return 0x7B;
         }
         return 0x7D;
@@ -204,13 +204,13 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
         uint16_t uv;
         uint16_t *item;
 
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
+        if ((Input_Pressed & 0x102) != 0) {
             return 0x80;
         }
 
         r = CALL(Pick_ClickedOn, 1);
         if (r != 0) {
-            idxval = GAME_VAR(uint32_t, Cursor_Index);
+            idxval = Cursor_Index;
             a = (uint32_t)(pb[2] & 1);
             item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
             uv = *item;
@@ -226,10 +226,10 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32
                         concat = ((uint32_t)(uint16_t)(r >> 16) << 16) |
                                  (uint32_t)param_1[1];
                         arg1 = (concat << 15) | 8;
-                        idxval = GAME_VAR(uint32_t, Cursor_Index);
+                        idxval = Cursor_Index;
                         CALL(Event_Post, arg1, (uint32_t)(pb[2] & 1),
                                    ((idxval & 0xFF) << 8) | 0xB, 0);
-                        param_1[3] = (uint16_t)GAME_VAR(uint32_t, Cursor_Index);
+                        param_1[3] = (uint16_t)Cursor_Index;
                         return 0x7E;
                     }
                 }

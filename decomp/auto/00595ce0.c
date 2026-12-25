@@ -2,7 +2,7 @@
 
 GAME_FN(0x595ce0, CDECLCALL, uint32_t, Ask_DeclareType, (uint8_t *p))
 {
-    uint8_t mode = GAME_VAR(uint8_t, Ask_TargetStep);
+    uint8_t mode = Ask_TargetStep;
 
     if (mode == 0) {
         FIELD(uint16_t, p, 4) &= 0x1fff;
@@ -10,7 +10,7 @@ GAME_FN(0x595ce0, CDECLCALL, uint32_t, Ask_DeclareType, (uint8_t *p))
         uint32_t a1 = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
         CALL(Question_MonsterType, a1, a2);
     } else if (mode == 1) {
-        uint32_t globalword = (uint32_t)GAME_VAR(uint16_t, Question_Result);
+        uint32_t globalword = (uint32_t)Question_Result;
         uint32_t a3 = (uint16_t)(globalword + 1u);
 
         uint32_t w = (uint32_t)FIELD(uint16_t, p, 2);
@@ -23,8 +23,8 @@ GAME_FN(0x595ce0, CDECLCALL, uint32_t, Ask_DeclareType, (uint8_t *p))
         return 1;
     }
 
-    uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
+    uint8_t cur = Ask_TargetStep;
     uint16_t delta = (uint16_t)(((uint32_t)(uint8_t)(cur + 1u) ^ (uint32_t)cur) & 0xffu);
-    GAME_VAR(uint16_t, Ask_TargetStep) ^= delta;
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= delta;
     return 0;
 }

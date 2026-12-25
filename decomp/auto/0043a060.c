@@ -105,7 +105,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     uint32_t list_len = StrLen_43a060((const uint8_t *)list_str);
     CALL(String_AppendN, (uint32_t)str28, list_str, list_len);
 
-    uint8_t gbyte = GAME_VAR(uint8_t, Duel_Seats);
+    uint8_t gbyte = Duel_Seats;
     uint32_t cmpv = (uint32_t)((uint8_t)(~gbyte)) & 1u;
     uint8_t dl2 = (*(uint32_t *)(o + 0x34) == cmpv) ? (uint8_t)0x32 : (uint8_t)0x31;
     *(uint8_t *)arg1slot = dl2;
@@ -115,7 +115,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
     CALL(String_AppendN, (uint32_t)str28, 0x5eb55c, txt_len);
 
     uint32_t src_field = *(uint32_t *)(str28 + 4);
-    if (src_field == 0) src_field = String_Empty;
+    if (src_field == 0) src_field = ADDR(String_Empty);
     uint32_t ret48 = CALL(String_Construct, (uint32_t)str48, src_field, (uint32_t)arg1slot);
     uint32_t ret38b = CALL(String_Construct, (uint32_t)str38, STR(0x5eb5e0, "Mege/y/"), (uint32_t)arg2slot);
 

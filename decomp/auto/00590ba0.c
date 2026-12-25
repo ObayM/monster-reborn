@@ -35,7 +35,7 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, Run_CollectedPower, (Obj590ba0 *obj, Ctx5
 
     uVar4 = CALL(Effect_GetTarget, obj, 0);
     b1 = (uVar4 >> 8) & 0xff;
-    selector = GAME_VAR(uint8_t, Ask_RunStep);
+    selector = Ask_RunStep;
 
     if (selector == 0x7e) {
         uint32_t combined = ((uint32_t)obj->mask[1] << 16) | (uint32_t)obj->mask[0];
@@ -45,8 +45,8 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, Run_CollectedPower, (Obj590ba0 *obj, Ctx5
     }
     if (selector == 0x7f) {
         for (outer = 0; outer < 2; outer++) {
-            uint32_t uVar6 = ((uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u) ^ outer;
-            uint8_t *rec = (uint8_t *)SpellPlace_Card + uVar6 * 0xd44u;
+            uint32_t uVar6 = ((uint32_t)Duel_Phase & 1u) ^ outer;
+            uint8_t *rec = (uint8_t *)ADDR(SpellPlace_Card) + uVar6 * 0xd44u;
             for (j = 5; j < 10; j++, rec += 0x90) {
                 uint32_t v = (uint32_t)(*(uint16_t *)(void *)rec) & 0xfffu;
                 if (v == 0) continue;

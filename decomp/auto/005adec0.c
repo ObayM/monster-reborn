@@ -4,8 +4,8 @@
 GAME_FN(0x5adec0, CDECLCALL, uint32_t, Cpu_PickPosition, (uint32_t p, uint32_t slot)) {
     uint32_t side = p & 1;
     uint32_t off = slot * 0x90 + side * 0xd44;
-    uint32_t id = FIELD(uint32_t, (uint8_t *)Place_Card, off) & 0xfff;
-    uint16_t *flags = (uint16_t *)((uint8_t *)Place_Flags + off);
+    uint32_t id = FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfff;
+    uint16_t *flags = (uint16_t *)((uint8_t *)ADDR(Place_Flags) + off);
     uint32_t loc[3];
     uint32_t cid = CALL(Card_Kind, id) & 0xffff;
     int common = 0;
@@ -26,7 +26,7 @@ GAME_FN(0x5adec0, CDECLCALL, uint32_t, Cpu_PickPosition, (uint32_t p, uint32_t s
         if ((*(uint8_t *)flags & 2) == 0) {
             uint32_t any = 0;
             uint32_t other = ((uint32_t)-1 - p) & 1;
-            uint8_t *q = (uint8_t *)Place_State + other * 0xd44;
+            uint8_t *q = (uint8_t *)ADDR(Place_State) + other * 0xd44;
             int i;
             for (i = 0; i < 5; i++) {
                 if ((FIELD(uint32_t, q, -0x8c) & 0xfff) != 0 && (*q & 8) != 0)
@@ -34,7 +34,7 @@ GAME_FN(0x5adec0, CDECLCALL, uint32_t, Cpu_PickPosition, (uint32_t p, uint32_t s
                 q += 0x90;
             }
             if (any) {
-                q = (uint8_t *)Place_State + side * 0xd44;
+                q = (uint8_t *)ADDR(Place_State) + side * 0xd44;
                 for (i = 0; i < 5; i++) {
                     if ((FIELD(uint32_t, q, -0x8c) & 0xfff) != 0 && (*q & 8) != 0)
                         any = 0;

@@ -11,7 +11,7 @@ GAME_FN(0x580de0, CDECLCALL, uint32_t, CanUse_CheerfulCoffin, (uint8_t *param)) 
         return 0;
     i = 0;
     for (;;) {
-        uint16_t w = *(uint16_t *)(Player_Hand + 4u * (i + 849u * flag));
+        uint16_t w = *(uint16_t *)(ADDR(Player_Hand) + 4u * (i + 849u * flag));
         uint16_t r = (uint16_t)CALL(Card_Type, (uint32_t)(w & 0xfff));
         if (r < 0x15)
             return 1;

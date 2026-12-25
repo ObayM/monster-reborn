@@ -5,11 +5,11 @@ GAME_FN(0x56c210, CDECLCALL, uint32_t, Monster_GetController, (uint32_t a, uint3
     uint32_t *pp = (uint32_t *)CALL(Card_At, a, 0, b);
     uint32_t side = a & 1;
     uint32_t off = b * 0x90 + side * 0xd44;
-    uint32_t res = ((*pp >> 12) & 1) ^ (GAME_VAR(uint32_t, Place_State + off) & 1);
+    uint32_t res = ((*pp >> 12) & 1) ^ (GAME_VAR(uint32_t, ADDR(Place_State) + off) & 1);
     uint32_t flag = CALL(Monster_IgnoresSpells, a, b);
     int32_t i = 0;
-    if (GAME_VAR(uint16_t, Place_LinkCount + off) != 0) {
-        uint32_t p = Place_LinkKind + off;
+    if (GAME_VAR(uint16_t, ADDR(Place_LinkCount) + off) != 0) {
+        uint32_t p = ADDR(Place_LinkKind) + off;
         do {
             uint32_t bx = GAME_VAR(uint16_t, p - 0x40);
             uint8_t b1 = GAME_VAR(uint8_t, p + 1);
@@ -19,23 +19,23 @@ GAME_FN(0x56c210, CDECLCALL, uint32_t, Monster_GetController, (uint32_t a, uint3
             if (kind == 1) {
                 uint32_t s = lo & 1;
                 uint32_t o2 = hi * 0x90 + s * 0xd44;
-                if ((GAME_VAR(uint32_t, Place_Card + o2) & 0xfff) != 0
-                    && (GAME_VAR(uint8_t, Place_Flags + o2) & 2) != 0
-                    && (GAME_VAR(uint8_t, Place_State + o2) & 0x20) == 0) {
-                    uint32_t g = GAME_VAR(uint32_t, Duel_Flags);
+                if ((GAME_VAR(uint32_t, ADDR(Place_Card) + o2) & 0xfff) != 0
+                    && (GAME_VAR(uint8_t, ADDR(Place_Flags) + o2) & 2) != 0
+                    && (GAME_VAR(uint8_t, ADDR(Place_State) + o2) & 0x20) == 0) {
+                    uint32_t g = Duel_Flags;
                     if ((g & 0x10000) == 0 && (g & 0x10) == 0) {
                         if (flag != 0) {
-                            uint32_t v = GAME_VAR(uint16_t, Place_Card + o2) & 0xfff;
+                            uint32_t v = GAME_VAR(uint16_t, ADDR(Place_Card) + o2) & 0xfff;
                             if ((uint16_t)CALL(Card_Type, v) != 0x15)
                                 goto next;
                         }
                         {
-                            uint32_t v = GAME_VAR(uint16_t, Place_Card + o2) & 0xfff;
+                            uint32_t v = GAME_VAR(uint16_t, ADDR(Place_Card) + o2) & 0xfff;
                             uint32_t id = CALL(Card_Kind, v) & 0xffff;
                             if (id == 0x42c || id == 0x5ea) {
                                 res = lo;
                             } else if (id == 0x4ea) {
-                                res = GAME_VAR(uint16_t, Place_Value + o2);
+                                res = GAME_VAR(uint16_t, ADDR(Place_Value) + o2);
                             }
                         }
                     }
@@ -61,7 +61,7 @@ GAME_FN(0x56c210, CDECLCALL, uint32_t, Monster_GetController, (uint32_t a, uint3
         next:
             i++;
             p += 2;
-        } while (i < (int32_t)GAME_VAR(uint16_t, Place_LinkCount + off));
+        } while (i < (int32_t)GAME_VAR(uint16_t, ADDR(Place_LinkCount) + off));
     }
     return res;
 }

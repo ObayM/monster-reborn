@@ -9,7 +9,7 @@ GAME_FN(0x57ad50, CDECLCALL, uint32_t, Target_AcidTrapHole, (uint32_t unused, ui
         return 0;
     }
 
-    flags = *(uint16_t *)(Place_Flags + idx * 0x90 + channel * 0xd44);
+    flags = *(uint16_t *)(ADDR(Place_Flags) + idx * 0x90 + channel * 0xd44);
     if (flags & 2) {
         return 0;
     }

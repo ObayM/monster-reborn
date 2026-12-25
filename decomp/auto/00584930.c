@@ -6,7 +6,7 @@ GAME_FN(0x584930, CDECLCALL, uint16_t, Run_StopDefense, (uint8_t *card))
     if (card[4] & 4 || !CALL(Effect_TargetIsThere, card, 0, &place)) return 0;
     uint32_t player = place & 0xff, i = place >> 8 & 0xff;
     if (!CALL(Effect_GetsPastBigShieldGardna, card, player, i)) return 0;
-    uint32_t flags = GAME_VAR(uint16_t, Place_Flags + (player & 1) * 0xd44 + i * 0x90);
+    uint32_t flags = GAME_VAR(uint16_t, ADDR(Place_Flags) + (player & 1) * 0xd44 + i * 0x90);
     if (flags & 1) CALL(Effect_SwitchPosition, card, player, i, !(flags & 2), 1);
     return 0;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (uint8_t *param)) {
-    uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t mode = Ask_RunStep;
     uint32_t v, esi, edi, off, r;
     uint16_t w;
     uint8_t b1;
@@ -16,7 +16,7 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (uint8_t *para
     if ((FIELD(uint8_t, param, 4) & 4) != 0)
         return 0;
 
-    r = GAME_VAR(uint8_t, Duel_Flags);
+    r = GAME_VAR(uint8_t, ADDR(Duel_Flags));
     if ((r & 1) != 0 || (r & 2) == 0)
         return 0;
 
@@ -28,9 +28,9 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (uint8_t *para
     edi = (v >> 8) & 0xff;
     off = edi * 0x90u + (v & 1u) * 0xd44u;
 
-    if ((FIELD(uint8_t, (uint8_t *)Place_Flags, off) & 2) == 0)
+    if ((FIELD(uint8_t, (uint8_t *)ADDR(Place_Flags), off) & 2) == 0)
         return 0;
-    if ((FIELD(uint32_t, (uint8_t *)Place_Card, off) & 0xfff) == 0)
+    if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfff) == 0)
         return 0;
 
     CALL(Event_Post,
@@ -39,7 +39,7 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (uint8_t *para
                1u, 0u);
     CALL(Duel_ChangeFlag, 1u, 0u);
 
-    if ((FIELD(uint8_t, (uint8_t *)Place_Flags, off) & 1) != 0)
+    if ((FIELD(uint8_t, (uint8_t *)ADDR(Place_Flags), off) & 1) != 0)
         CALL(Effect_SwitchPosition, param, esi, edi, 0u, 0u);
 
     w = FIELD(uint16_t, param, 0x12);

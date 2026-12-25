@@ -9,14 +9,14 @@ GAME_FN(0x58dfe0, CDECLCALL, uint16_t, Run_MysticBox, (uint8_t *obj)) {
         uint32_t row = (u1 >> 8) & 0xff;
         uint32_t u2lo = u2 & 0xff;
         uint32_t hi = (u2 >> 8) & 0xff;
-        uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+        uint32_t mode = Ask_RunStep;
         if (mode == 0x7f) {
             uint32_t w0 = FIELD(uint16_t, obj, 0);
             uint32_t s = FIELD(uint8_t, obj, 2) & 1;
             CALL(Event_AddLink, s, (u2 & 0xffff0000u) | w0, u2, (c << 8) | 0xd);
             if (CALL(Monster_IgnoresSpells, u2lo, hi) == 0) {
                 uint32_t ebx = row;
-                uint32_t *tbl = &GAME_VAR(uint32_t, Place_Card);
+                uint32_t *tbl = &Place_Card;
                 uint32_t idx = row * 0x24 + (c & 1) * 0x351;
                 if (tbl[idx] & 0xfff) {
                     ebx = CALL(Field_FindFreeZone, c);

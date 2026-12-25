@@ -2,7 +2,7 @@
 
 GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1, uint32_t param_2))
 {
-    uint32_t state = GAME_VAR(uint32_t, Ask_TargetStep);
+    uint32_t state = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
     uint32_t uStack_104 = 0;
     uint32_t uVar2 = 0;
     uint32_t iVar3 = 0;
@@ -27,13 +27,13 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1,
         if (iVar3 == 0) {
             return 0;
         }
-        if ((((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3) >> (*(uint8_t *)(param_1 + 2) & 1) & 1) == 0) {
+        if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (*(uint8_t *)(param_1 + 2) & 1) & 1) == 0) {
             CALL(Dialog_SetText, 0x8b);
         } else {
             iVar3 = CALL(Cpu_AskTarget, param_1, param_2, 0);
             if (iVar3 != 0) {
-                GAME_VAR(uint32_t, Ask_TargetStep) =
-                    (GAME_VAR(uint32_t, Ask_TargetStep) & 0xffffff02u) | 2u;
+                GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) =
+                    (GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) & 0xffffff02u) | 2u;
                 return 0;
             }
         }
@@ -42,13 +42,13 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1,
     case 1:
         CALL(Hint_WrongTarget);
         iVar3 = CALL(Pick_ClickedOn, 0xff00ff);
-        uVar2 = GAME_VAR(uint32_t, Cursor_Player);
+        uVar2 = Cursor_Player;
         if (iVar3 == 0) {
             return 0;
         }
-        iVar3 = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+        iVar3 = Cursor_Index + Cursor_Place;
         iVar4 = CALL(Target_TailorOfTheFickle, param_1,
-                           ((uint32_t)(uint8_t)GAME_VAR(uint32_t, Cursor_Player)) |
+                           ((uint32_t)(uint8_t)Cursor_Player) |
                            ((iVar3 & 0xffu) << 8));
         break;
 
@@ -73,7 +73,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1,
             return 1;
         }
 
-        if ((((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3) >> (*(uint8_t *)(param_1 + 2) & 1) & 1) != 0) {
+        if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (*(uint8_t *)(param_1 + 2) & 1) & 1) != 0) {
             uStack_104 = CALL(Effect_GetTarget, param_1, 0);
             uStack_104 = uStack_104 & 0xffu;
             ret2 = CALL(Effect_GetTarget, param_1, 0);
@@ -99,7 +99,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1,
         r = CALL(Effect_GetTarget, param_1, 0);
         idx1 = (r >> 8) & 0xffu;
         idx2 = r & 1u;
-        addr = Place_Card + idx1 * 0x90u + idx2 * 0xd44u;
+        addr = ADDR(Place_Card) + idx1 * 0x90u + idx2 * 0xd44u;
         val = *(uint16_t *)addr;
         uVar2 = CALL(Card_Name, (uint32_t)(val & 0xfffu));
         buf = (uint8_t *)guest_frame() + 0x14;
@@ -110,13 +110,13 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1,
     case 3:
         CALL(Hint_WrongTarget);
         iVar3 = CALL(Pick_ClickedOn, 0xe000e0);
-        uVar2 = GAME_VAR(uint32_t, Cursor_Player);
+        uVar2 = Cursor_Player;
         if (iVar3 == 0) {
             return 0;
         }
-        iVar3 = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+        iVar3 = Cursor_Index + Cursor_Place;
         iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
-                           ((uint32_t)(uint8_t)GAME_VAR(uint32_t, Cursor_Player)) |
+                           ((uint32_t)(uint8_t)Cursor_Player) |
                            ((iVar3 & 0xffu) << 8));
         break;
 
@@ -133,9 +133,9 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1,
     }
 
 LAB_inc:
-    g = GAME_VAR(uint32_t, Ask_TargetStep);
+    g = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
     b = (uint8_t)g;
     diff = (uint8_t)((uint8_t)(b + 1) ^ b);
-    GAME_VAR(uint32_t, Ask_TargetStep) = g ^ (uint32_t)diff;
+    GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = g ^ (uint32_t)diff;
     return 0;
 }

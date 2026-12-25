@@ -10,7 +10,7 @@ GAME_FN(0x575d50, CDECLCALL, uint32_t, Grave_ToHandBy, (uint8_t *param_1, uint32
     uint32_t flag  = ((param_1[2] & 1) != param_2) ? 1u : 0u;
 
     uint32_t card  = *(uint16_t *)param_3 & 0xfffu;
-    uint8_t  tbl1  = *(uint8_t *)(Player_HandCount + side * 0xd44);
+    uint8_t  tbl1  = *(uint8_t *)(ADDR(Player_HandCount) + side * 0xd44);
     uint32_t r1    = CALL(Card_IsFusion, card);
 
     uint32_t val   = *param_3;
@@ -25,7 +25,7 @@ GAME_FN(0x575d50, CDECLCALL, uint32_t, Grave_ToHandBy, (uint8_t *param_1, uint32
     if (r2 == 0) {
         uint32_t side2 = param_1[2] & 1;
         uint32_t card3 = *(uint16_t *)param_3 & 0xfffu;
-        uint8_t  tbl2  = *(uint8_t *)(Player_HandCount + side2 * 0xd44);
+        uint8_t  tbl2  = *(uint8_t *)(ADDR(Player_HandCount) + side2 * 0xd44);
         uint32_t id    = CALL(Card_Kind, card3);
         uint16_t w2    = *(uint16_t *)(param_1 + 2);
         uint32_t p1b   = ((uint32_t)(w2 & 1) << 15) | 0x1fu;

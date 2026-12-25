@@ -8,11 +8,11 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
     uint32_t state;
     uint32_t r;
 
-    callParam = ((GAME_VAR(uint32_t, Event_Arg2) & 0xffffu) << 16) |
-                (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
-    flags = GAME_VAR(uint16_t, Event_Arg3);
-    v = (GAME_VAR(uint32_t, Event_Current) & 0xffffu) >> 15;
-    state = GAME_VAR(uint32_t, Command_State) & 0x7fu;
+    callParam = ((Event_Arg2 & 0xffffu) << 16) |
+                (uint32_t)Event_Arg1;
+    flags = Event_Arg3;
+    v = (Event_Current & 0xffffu) >> 15;
+    state = Command_State & 0x7fu;
 
     if (state == 0) {
         uint32_t A[5];
@@ -45,8 +45,8 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
         }
 
         if (count < 2) {
-            g = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
-            GAME_VAR(uint32_t, Command_State) = g;
+            g = Command_State & 0xffffbfffu;
+            Command_State = g;
             return g;
         }
 
@@ -73,14 +73,14 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             off = B[j] * 0x90u;
             CALL(MemCopy,
                        (uint32_t *)(localC + off),
-                       (uint32_t *)(Place_Card + base + off),
+                       (uint32_t *)(ADDR(Place_Card) + base + off),
                        0x90u);
         }
 
         for (i = 0; i < count; i++) {
             off = A[i] * 0x90u;
             CALL(MemCopy,
-                       (uint32_t *)(Place_Card + base + off),
+                       (uint32_t *)(ADDR(Place_Card) + base + off),
                        (uint32_t *)(localC + B[i] * 0x90u),
                        0x90u);
         }
@@ -97,7 +97,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
                 if (entryAddr != 0) {
                     entry = (uint32_t *)entryAddr;
                     vtbl = (uint32_t *)entry[0];
-                    val = *(uint32_t *)(Place_Card + base + (uint32_t)i * 0x90u) & 0xfffu;
+                    val = *(uint32_t *)(ADDR(Place_Card) + base + (uint32_t)i * 0x90u) & 0xfffu;
                     CALL_THIS(vtbl[4], entry, val);
                     entry[6] = 5;
                     entry[7] = 0x200;
@@ -105,9 +105,9 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             }
         }
 
-        g = GAME_VAR(uint32_t, Command_State);
+        g = Command_State;
         nx = g ^ (((g + 1u) ^ g) & 0x7fu);
-        GAME_VAR(uint32_t, Command_State) = nx;
+        Command_State = nx;
         return nx;
     } else if (state == 1) {
         uint32_t g;
@@ -117,8 +117,8 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             return r;
         }
 
-        g = GAME_VAR(uint32_t, Command_State) & 0xffffbfffu;
-        GAME_VAR(uint32_t, Command_State) = g;
+        g = Command_State & 0xffffbfffu;
+        Command_State = g;
         return g;
     }
 

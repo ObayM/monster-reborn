@@ -2,7 +2,7 @@
 
 GAME_FN(0x5b5290, CDECLCALL, uint32_t, Cpu_WantsMrVolcano, (uint8_t *param))
 {
-    uint8_t *table = (uint8_t *)&GAME_VAR(uint32_t, Place_Card);
+    uint8_t *table = (uint8_t *)&Place_Card;
     uint32_t sel = 1u - (uint32_t)(param[2] & 1u);
     uint32_t base = sel * 0xd44u;
     uint32_t i;

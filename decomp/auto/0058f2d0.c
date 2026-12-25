@@ -9,7 +9,7 @@ GAME_FN(0x58f2d0, CDECLCALL, uint16_t, Run_MatterTransporter, (uint8_t *param_1)
     uint32_t edi = (v >> 8) & 0xff;
     if (CALL(Effect_GetsPastBigShieldGardna, param_1, esi, edi) == 0) return 0;
 
-    uint8_t *entry_ptr = (uint8_t *)Place_Card + edi * 0x90 + (esi & 1) * 0xd44;
+    uint8_t *entry_ptr = (uint8_t *)ADDR(Place_Card) + edi * 0x90 + (esi & 1) * 0xd44;
     uint32_t entry = *(const uint32_t *)entry_ptr;
     if ((entry & 0xfff) == 0) return entry & 0xffff0000u;
 

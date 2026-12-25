@@ -2,10 +2,10 @@
 
 GAME_FN(0x589a90, CDECLCALL, uint32_t, Run_Confiscation, (uint8_t *param)) {
     if ((param[4] & 4) == 0) {
-        uint32_t b = *(uint8_t *)Ask_RunStep;
+        uint32_t b = *(uint8_t *)ADDR(Ask_RunStep);
         if (b == 0x7f) {
             uint32_t d = param[2] & 1;
-            uint32_t w = *(uint16_t *)Question_Result;
+            uint32_t w = *(uint16_t *)ADDR(Question_Result);
             uint32_t r = CALL(Hand_Discard, 1 - d, w, 1);
             return r & 0xffff0000u;
         }

@@ -9,7 +9,7 @@ GAME_FN(0x57aca0, CDECLCALL, int32_t, Target_CrushCard, (uint8_t *card, uint32_t
         return 0;
 
     if ((uint32_t)(card[2] & 1) != lo) {
-        uint32_t addr = Place_Flags + hi * 0x90 + (lo & 1) * 0xd44;
+        uint32_t addr = ADDR(Place_Flags) + hi * 0x90 + (lo & 1) * 0xd44;
         if ((*(uint8_t *)addr & 2) == 0)
             return 0;
     }

@@ -6,8 +6,8 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_Prohibition, (uint8_t *card))
     case 0:
         if (COMPUTER(OWNER(card))) {
             uint32_t other = -1 - OWNER(card) & 1, count = COUNT(other, 4) & 0xff;
-            ANSWER = count ? GAME_VAR(uint16_t, Player_Hand + other * SIDE + CALL(Rand_Range, count) * 4) & 0xfff : CALL(Card_FromKind, 0x3f0);
-            GAME_VAR(uint16_t, Ask_TargetStep) = (GAME_VAR(uint16_t, Ask_TargetStep) & 0xff05) | 5;
+            ANSWER = count ? GAME_VAR(uint16_t, ADDR(Player_Hand) + other * SIDE + CALL(Rand_Range, count) * 4) & 0xfff : CALL(Card_FromKind, 0x3f0);
+            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0xff05) | 5;
             return 0;
         }
         FIELD(uint16_t, card, 4) &= 0x1fff;

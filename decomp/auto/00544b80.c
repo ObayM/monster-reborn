@@ -33,13 +33,13 @@ GAME_FN(0x544b80, THISCALL, void, Font_SetByIndex, (uint32_t self, uint32_t idx)
     }
 
     p = (char *)obj[1];
-    if (p == 0) p = (char *)String_Empty;
+    if (p == 0) p = (char *)ADDR(String_Empty);
     r = CALL(String_CompareSub, sub, 0, FIELD(uint32_t, sub, 8), (uint32_t)p, obj[2]);
     if (r == 0) {
         CALL(RefString_Release, (uint32_t)obj, 1);
     } else {
         char *q;
-        CALL(String_AssignSub, sub, (uint32_t)obj, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, sub, (uint32_t)obj, 0, String_NoPosition);
         q = (char *)obj[1];
         if (q != 0) {
             uint8_t c = (uint8_t)q[-1];

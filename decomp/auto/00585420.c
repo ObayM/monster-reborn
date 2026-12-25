@@ -19,7 +19,7 @@ GAME_FN(0x585420, CDECLCALL, uint16_t, Run_CyberStein, (CardAction *p))
     if ((p->flags & 4) != 0)
         return 0;
 
-    mode = GAME_VAR(uint8_t, Ask_RunStep);
+    mode = Ask_RunStep;
     sel = p->field2 & 1;
 
     if (mode == 0x7e) {
@@ -34,13 +34,13 @@ GAME_FN(0x585420, CDECLCALL, uint16_t, Run_CyberStein, (CardAction *p))
         return 0x7e;
     }
     if (mode == 0x80) {
-        if (GAME_VAR(uint8_t, Player_FusionCount + sel * 0xd44) == 0)
+        if (GAME_VAR(uint8_t, ADDR(Player_FusionCount) + sel * 0xd44) == 0)
             return 0;
         if (CALL(Field_CountFreeZones, sel) == 0)
             return 0;
         if (CALL(Player_CanSpecialSummon, sel) == 0)
             return 0;
-        if ((((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> sel) & 1) {
+        if ((((Duel_Seats >> 1) & 3) >> sel) & 1) {
             CALL(Cpu_PickCard, sel, (uint32_t)p->id, 0);
             return 0x7e;
         }

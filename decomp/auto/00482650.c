@@ -28,7 +28,7 @@ GAME_FN(0x482650, THISCALL, uint32_t, RegKey_SetBinary,
     (void)CALL(sub_482440, self, temp[0], temp[1], temp[2], temp[3], &out);
 
     uint32_t name_arg = a6;
-    name = (name_arg != 0) ? name_arg : String_Empty;
+    name = (name_arg != 0) ? name_arg : ADDR(String_Empty);
 
     status = WIN32(RegSetValueExA, out, name, 0, 3, a9, a10);
 

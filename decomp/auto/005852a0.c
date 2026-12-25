@@ -3,8 +3,8 @@
 GAME_FN(0x5852a0, CDECLCALL, uint16_t, Run_DarkPiercingLight, (uint8_t *p)) {
     uint32_t esi;
     int32_t ebp;
-    uint8_t *const table = (uint8_t *)Place_Card;
-    uint8_t *const flags = (uint8_t *)Place_Flags;
+    uint8_t *const table = (uint8_t *)ADDR(Place_Card);
+    uint8_t *const flags = (uint8_t *)ADDR(Place_Flags);
 
     if ((p[4] & 4) != 0) {
         return 0;

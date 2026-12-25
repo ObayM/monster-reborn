@@ -9,10 +9,10 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, Cpu_PickWeakestInHand, (uint32_t param_1,
     uint32_t i;
 
     /* pass 1: global array at Player_Hand + esi, strictest filter */
-    if (GAME_VAR(uint8_t, Player_HandCount + esi) != 0) {
+    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
         i = 0;
         do {
-            uint32_t id = (uint32_t)GAME_VAR(uint16_t, Player_Hand + esi + i * 4u) & 0xfffu;
+            uint32_t id = (uint32_t)GAME_VAR(uint16_t, ADDR(Player_Hand) + esi + i * 4u) & 0xfffu;
             if (id != 0) {
                 uint16_t t1 = (uint16_t)CALL(Card_Type, id);
                 if (t1 < 0x15) {
@@ -33,14 +33,14 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, Cpu_PickWeakestInHand, (uint32_t param_1,
                 }
             }
             i++;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, Player_HandCount + esi));
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
         if ((int32_t)best > -1)
             return best;
     }
 
     /* pass 2: param_1 array at +0x6d0, drops the Card_Frame check */
     bestCost = 9999u;
-    if (GAME_VAR(uint8_t, Player_HandCount + esi) != 0) {
+    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
         i = 0;
         do {
             uint32_t id = (uint32_t)GAME_VAR(uint16_t, param_1 + esi + 0x6d0u + i * 4u) & 0xfffu;
@@ -61,14 +61,14 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, Cpu_PickWeakestInHand, (uint32_t param_1,
                 }
             }
             i++;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, Player_HandCount + esi));
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
     }
     if ((int32_t)best > -1)
         return best;
 
     /* pass 3: param_1 array at +0x6d0, no id/filter checks at all */
     bestCost = 9999u;
-    if (GAME_VAR(uint8_t, Player_HandCount + esi) != 0) {
+    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
         i = 0;
         do {
             uint32_t id = (uint32_t)GAME_VAR(uint16_t, param_1 + esi + 0x6d0u + i * 4u) & 0xfffu;
@@ -84,7 +84,7 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, Cpu_PickWeakestInHand, (uint32_t param_1,
                 }
             }
             i++;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, Player_HandCount + esi));
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
     }
     return best;
 }

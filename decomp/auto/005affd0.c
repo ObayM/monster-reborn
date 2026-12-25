@@ -7,7 +7,7 @@ GAME_FN(0x5affd0, CDECLCALL, int32_t, Cpu_GetBestStat, (uint32_t p1, uint32_t p2
     uint32_t off = 0;
     do {
         if (i != p3 &&
-            (GAME_VAR(uint32_t, Place_Card + (p2 & 1) * 0xd44 + off) & 0xfff) != 0) {
+            (GAME_VAR(uint32_t, ADDR(Place_Card) + (p2 & 1) * 0xd44 + off) & 0xfff) != 0) {
             int32_t v = 0;
             if (p1 == p2) {
                 CALL(Monster_CalcStatsTurnedUp, p2, (uint32_t)i, (uint32_t)out);

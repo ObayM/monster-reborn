@@ -36,7 +36,7 @@ GAME_FN(0x43d4d0, THISCALL, uint32_t, sub_43d4d0, (uint8_t *self, uint32_t param
     stamp_lo = (uint32_t)stamp;
     stamp_hi = (uint32_t)(stamp >> 32);
 
-    global_bit = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1;
+    global_bit = (~(uint32_t)Duel_Seats) & 1;
     flags_now = *(uint16_t *)(self + 0x24);
     key = ((global_bit ^ ((~(uint32_t)flags_now) & 1)) + 1) * 3;
 

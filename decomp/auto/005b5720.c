@@ -4,9 +4,9 @@ static int Slot_IsUsable_5b5720(uint32_t side, uint32_t idx)
 {
     uint32_t off = side * 0xd44u + idx * 0x90u;
 
-    if ((FIELD(uint32_t, (uint8_t *)Place_Card, off) & 0xfffu) == 0)
+    if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfffu) == 0)
         return 0;
-    if ((FIELD(uint8_t, (uint8_t *)Place_Flags, off) & 1u) != 0)
+    if ((FIELD(uint8_t, (uint8_t *)ADDR(Place_Flags), off) & 1u) != 0)
         return 0;
     return 1;
 }

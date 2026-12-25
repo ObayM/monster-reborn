@@ -9,8 +9,8 @@ GAME_FN(0x5990a0, CDECLCALL, uint32_t, Ritual_TableLevels, (uint32_t param_1)) {
             if (CALL(Place_CanTribute, param_1, outer, (uint32_t)inner) != 0) {
                 uint32_t idx = (outer & 1) * 0xd44 + off;
                 if (param_1 == outer ||
-                    (*(uint8_t *)(Place_Flags + idx) & 2) != 0) {
-                    uint32_t value = (uint32_t)(*(uint16_t *)(Place_Card + idx) & 0xfff);
+                    (*(uint8_t *)(ADDR(Place_Flags) + idx) & 2) != 0) {
+                    uint32_t value = (uint32_t)(*(uint16_t *)(ADDR(Place_Card) + idx) & 0xfff);
                     sum += CALL(Card_Level, value) & 0xffff;
                 }
             }

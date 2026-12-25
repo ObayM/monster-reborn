@@ -12,7 +12,7 @@ struct TargetObj {
 _Static_assert(offsetof(TargetObj, flags) == 0x02 && offsetof(TargetObj, mask) == 0x04, "TargetObj");
 
 GAME_FN(0x593cf0, CDECLCALL, uint32_t, Ask_BlastJuggler, (TargetObj *self)) {
-    uint8_t b = GAME_VAR(uint8_t, Duel_Seats);
+    uint8_t b = Duel_Seats;
     uint32_t sel = ((uint32_t)b >> 1) & 3;
 
     if ((sel >> (self->flags & 1)) & 1) {
@@ -39,28 +39,28 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, Ask_BlastJuggler, (TargetObj *self)) {
         return 1;
     }
 
-    switch (GAME_VAR(uint8_t, Ask_TargetStep)) {
+    switch (Ask_TargetStep) {
     case 0:
         self->mask = (uint16_t)(self->mask & 0x1fff);
         if ((int32_t)CALL(Effect_CountTargets, self) < 2)
             return 1;
-        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
+        Ask_TargetStep = (uint8_t)(Ask_TargetStep + 1);
         return 0;
     case 1:
         CALL(Dialog_SetText, 0x69);
-        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
+        Ask_TargetStep = (uint8_t)(Ask_TargetStep + 1);
         return 0;
     case 2: {
         uint32_t v44, sum, arg, s;
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
-            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) - 1);
+        if ((Input_Pressed & 0x102) != 0) {
+            Ask_TargetStep = (uint8_t)(Ask_TargetStep - 1);
             return 0;
         }
         CALL(Hint_WrongTarget);
         if (CALL(Pick_ClickedOn, 0xe000e0) == 0)
             return 0;
-        v44 = GAME_VAR(uint32_t, Cursor_Player);
-        sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+        v44 = Cursor_Player;
+        sum = Cursor_Index + Cursor_Place;
         arg = ((sum & 0xff) << 8) | (v44 & 0xff);
         if (CALL(Target_BlastJuggler, self, arg) == 0)
             return 0;
@@ -69,26 +69,26 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, Ask_BlastJuggler, (TargetObj *self)) {
         s = CALL(Field_CountMonsters, 1);
         s += CALL(Field_CountMonsters, 0);
         if (s != 1) {
-            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
+            Ask_TargetStep = (uint8_t)(Ask_TargetStep + 1);
             return 0;
         }
         return 1;
     }
     case 3:
         CALL(Dialog_SetText, 0x6a);
-        GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) + 1);
+        Ask_TargetStep = (uint8_t)(Ask_TargetStep + 1);
         return 0;
     case 4: {
         uint32_t v44, sum, arg;
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
-            GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(GAME_VAR(uint8_t, Ask_TargetStep) - 1);
+        if ((Input_Pressed & 0x102) != 0) {
+            Ask_TargetStep = (uint8_t)(Ask_TargetStep - 1);
             return 0;
         }
         CALL(Hint_WrongTarget);
         if (CALL(Pick_ClickedOn, 0xe000e0) == 0)
             return 0;
-        v44 = GAME_VAR(uint32_t, Cursor_Player);
-        sum = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+        v44 = Cursor_Player;
+        sum = Cursor_Index + Cursor_Place;
         arg = ((sum & 0xff) << 8) | (v44 & 0xff);
         if (CALL(Effect_GetTarget, self, 0) == arg)
             return 0;

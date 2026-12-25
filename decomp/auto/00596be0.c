@@ -11,7 +11,7 @@ _Static_assert(offsetof(Card596be0, b02) == 2 && offsetof(Card596be0, w04) == 4,
 static uint32_t Card596be0_Finish(Card596be0 *card, uint32_t uVar2, uint32_t iVar4)
 {
     uint32_t offset = iVar4 * 0x90u + (uVar2 & 1u) * 0xd44u;
-    uint16_t *base = &GAME_VAR(uint16_t, Place_Card);
+    uint16_t *base = &GAME_VAR(uint16_t, ADDR(Place_Card));
     uint16_t raw = *(uint16_t *)((uint8_t *)base + offset);
     uint32_t value = ((uint32_t)raw) & 0xfffu;
     uint32_t result = CALL(Card_Level, value);
@@ -21,7 +21,7 @@ static uint32_t Card596be0_Finish(Card596be0 *card, uint32_t uVar2, uint32_t iVa
 }
 
 GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) {
-    uint8_t state = GAME_VAR(uint8_t, Ask_TargetStep);
+    uint8_t state = Ask_TargetStep;
 
     if (state == 0) {
         uint32_t bits;
@@ -30,7 +30,7 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) 
 
         card->w04 &= 0x1fff;
 
-        bits = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
+        bits = ((uint32_t)Duel_Seats >> 1) & 3u;
         shift = (uint32_t)(card->b02 & 1u);
 
         if (((bits >> shift) & 1u) != 0) {
@@ -51,19 +51,19 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) 
         CALL(Dialog_SetText, 0x9au);
 
         {
-            uint8_t al = GAME_VAR(uint8_t, Ask_TargetStep);
+            uint8_t al = Ask_TargetStep;
             uint8_t dl = (uint8_t)(al + 1u);
             dl = (uint8_t)(dl ^ al);
-            GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)dl;
+            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)dl;
         }
         return 0;
     }
 
     if (state == 1) {
-        if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102u) != 0) {
+        if ((Input_Pressed & 0x102u) != 0) {
             uint8_t dl = (uint8_t)(state - 1u);
             dl = (uint8_t)(dl ^ state);
-            GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)dl;
+            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)dl;
             return 0;
         }
 
@@ -74,9 +74,9 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) 
         }
 
         {
-            uint32_t eax = GAME_VAR(uint32_t, Cursor_Place);
-            uint32_t ecx = GAME_VAR(uint32_t, Cursor_Index);
-            uint32_t esi = GAME_VAR(uint32_t, Cursor_Player);
+            uint32_t eax = Cursor_Place;
+            uint32_t ecx = Cursor_Index;
+            uint32_t esi = Cursor_Player;
             uint32_t edi = eax + ecx;
 
             if (CALL(Effect_IsTarget, card, esi, edi) == 0) {

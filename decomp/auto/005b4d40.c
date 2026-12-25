@@ -16,8 +16,8 @@ GAME_FN(0x5b4d40, CDECLCALL, uint32_t, Cpu_WantsMesmericControl, (uint8_t *param
         uint32_t a = (0u - bb - 1u) & 1u;
         uint32_t off = esi + a * 0xd44u;
 
-        if ((*(uint32_t *)(Place_Card + off) & 0xfffu) != 0 &&
-            (*(uint8_t *)(Place_Flags + off) & 1u) == 0) {
+        if ((*(uint32_t *)(ADDR(Place_Card) + off) & 0xfffu) != 0 &&
+            (*(uint8_t *)(ADDR(Place_Flags) + off) & 1u) == 0) {
             uint32_t r = CALL(Monster_Attack, a, idx);
             if ((int32_t)r < (int32_t)threshold) {
                 return 1;

@@ -34,8 +34,8 @@ GAME_FN(0x5b3fa0, CDECLCALL, uint32_t, Cpu_AskTarget, (uint8_t *s, uint32_t para
 
 L403a:
     ecx = *(uint8_t *)(s + 2) & 1;
-    if (*(uint16_t *)((uint8_t *)Player_LifePoints + ecx * 0xd44u)
-        <= *(uint16_t *)((uint8_t *)Player_LifePoints + (1 - ecx) * 0xd44u))
+    if (*(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + ecx * 0xd44u)
+        <= *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + (1 - ecx) * 0xd44u))
         goto L4095;
     goto L408e;
 
@@ -88,7 +88,7 @@ L416c:
     bit = *(uint8_t *)(s + 2) & 1;
     player = 1 - bit;
     {
-        uint8_t *ent = (uint8_t *)Place_Card + player * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)ADDR(Place_Card) + player * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) == 0) goto L41da;
         if ((*(uint8_t *)(ent + 0x8c) & 2) == 0) goto L41da;
         card = (uint32_t)(*(uint16_t *)ent) & 0xfff;
@@ -113,7 +113,7 @@ L41f3:
     bit = *(uint8_t *)(s + 2) & 1;
     player = 1 - bit;
     {
-        uint8_t *ent = (uint8_t *)Place_Card + player * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)ADDR(Place_Card) + player * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) == 0) goto L423d;
         if ((*(uint8_t *)(ent + 6) & 2) == 0) goto L423d;
         if ((*(uint8_t *)(ent + 0x8c) & 2) != 0) goto L423d;
@@ -143,7 +143,7 @@ L42a2:
     bit = *(uint8_t *)(s + 2) & 1;
     player = 1 - bit;
     {
-        uint8_t *ent = (uint8_t *)Place_Card + player * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)ADDR(Place_Card) + player * 0xd44u + edi;
         eax = *(uint32_t *)ent & 0xfff;
         if (eax == 0) goto L4307;
         if ((*(uint8_t *)(ent + 6) & 2) != 0) goto L4307;
@@ -212,7 +212,7 @@ L44ef:
         edi = *(uint8_t *)(s + 0x11);
     else
         edi = *(uint8_t *)(s + 0x13);
-    if ((*(uint8_t *)((uint8_t *)Place_Flags + bit * 0xd44u + edi * 0x90u) & 1) != 0)
+    if ((*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + bit * 0xd44u + edi * 0x90u) & 1) != 0)
         goto L456a;
     if (CALL(Effect_IsTarget, (uint32_t)s, bit, edi) == 0)
         goto L456a;
@@ -225,7 +225,7 @@ L4456:
         edi = *(uint8_t *)(s + 0x11);
     else
         edi = *(uint8_t *)(s + 0x13);
-    if ((*(uint8_t *)((uint8_t *)Place_Flags + bit * 0xd44u + edi * 0x90u) & 1) == 0)
+    if ((*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + bit * 0xd44u + edi * 0x90u) & 1) == 0)
         goto L456a;
     if (CALL(Effect_IsTarget, (uint32_t)s, bit, edi) == 0)
         goto L456a;
@@ -244,7 +244,7 @@ L4582:
         edi = *(uint8_t *)(s + 0x11);
     else
         edi = *(uint8_t *)(s + 0x13);
-    if ((*(uint8_t *)((uint8_t *)Place_Flags + player * 0xd44u + edi * 0x90u) & 1) == 0)
+    if ((*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + player * 0xd44u + edi * 0x90u) & 1) == 0)
         goto L4316;
     if (CALL(Effect_IsTarget, (uint32_t)s, player, edi) == 0)
         goto L4316;
@@ -267,7 +267,7 @@ L4647:
 L464d:
     bit = *(uint8_t *)(s + 2) & 1;
     {
-        uint8_t *ent = (uint8_t *)Place_Card + bit * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)ADDR(Place_Card) + bit * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) != 0 && (*(uint8_t *)(ent + 6) & 1) == 0) {
             eax = CALL(Monster_Attack, bit, ebx);
             if ((int32_t)ebp <= (int32_t)eax) {
@@ -311,7 +311,7 @@ L4742:
         for (;;) {
             bit = *(uint8_t *)(s + 2) & 1;
             player = 1 - bit;
-            edi = *(uint32_t *)((uint8_t *)Place_Card + player * 0xd44u + ebp) & 0xfff;
+            edi = *(uint32_t *)((uint8_t *)ADDR(Place_Card) + player * 0xd44u + ebp) & 0xfff;
             if (edi != 0) {
                 if (CALL(Effect_IsTarget, (uint32_t)s, player, i) != 0) {
                     eax = CALL(Card_Attack, edi) & 0xffff;

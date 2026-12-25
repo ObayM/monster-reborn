@@ -8,7 +8,7 @@ GAME_FN(0x589860, CDECLCALL, uint16_t, Run_CurseOfFiend, (uint8_t *state)) {
     do {
         uint32_t side = (outer == 0) ? (uint32_t)(state[2] & 1)
                                      : 1u - (uint32_t)(state[2] & 1);
-        uint32_t base = Place_Flags + (side & 1) * 0xd44;
+        uint32_t base = ADDR(Place_Flags) + (side & 1) * 0xd44;
         for (int32_t slot = 0; slot < 5; slot++) {
             uint8_t *p = (uint8_t *)(uintptr_t)(base + (uint32_t)slot * 0x90);
             if ((*(uint32_t *)(p - 6) & 0xfff) != 0) {

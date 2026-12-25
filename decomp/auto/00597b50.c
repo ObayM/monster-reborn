@@ -20,7 +20,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
     int code;
 
     *param_1 = 0;
-    sel = GAME_VAR(uint32_t, Trigger_State);
+    sel = Trigger_State;
     if ((sel & 0x7f00u) == 0)
         goto done;
 
@@ -44,7 +44,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
     case 7:
     case 8:
         base = (type == 5) ? 0xfcu : (type == 6) ? 0xfeu : (type == 7) ? 0x100u : 0xafu;
-        code = (int)(base + (((value >> 8) & 1u) ^ (GAME_VAR(uint32_t, Duel_Seats) & 1u)));
+        code = (int)(base + (((value >> 8) & 1u) ^ (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u)));
         break;
     case 0x0a:
         code = 0xb2;
@@ -56,30 +56,30 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
         code = 0xb4;
         break;
     case 0x0d:
-        h = GAME_VAR(uint32_t, Battle_State);
+        h = Battle_State;
         if ((h & 0x3800u) < 0x2001u) {
             CALL(Format_PercentD, buf, 0x10a, value & 0xffffu);
             CALL(Format_PercentD, param_1, buf, value >> 16);
         }
         goto br;
     case 0x0e:
-        code = (int)(0xbau - (((((~GAME_VAR(uint32_t, Duel_Seats)) & 1u) != ((value >> 24) & 0xfu)) ? 1u : 0u)));
+        code = (int)(0xbau - (((((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u) != ((value >> 24) & 0xfu)) ? 1u : 0u)));
         break;
     case 0x10:
-        code = (int)(0xbdu + (((((value >> 16) & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
+        code = (int)(0xbdu + (((((value >> 16) & 0xffu) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u)) ? 1u : 0u)));
         break;
     case 0x12:
-        code = (int)(0xb6u + ((GAME_VAR(uint32_t, Duel_Seats) & 1u) ^ (GAME_VAR(uint32_t, Battle_State) & 1u)));
+        code = (int)(0xb6u + ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u) ^ (Battle_State & 1u)));
         break;
     case 0x13:
-        h = GAME_VAR(uint32_t, Battle_State);
+        h = Battle_State;
         if ((h & 0x3800u) < 0x2001u) {
             u = h & 0xffffu;
             sel4 = (u >> 1) & 1u;
             sel2 = (u >> 11) & 7u;
             off = sel4 * 0xd44u + sel2 * 0x90u;
-            id = *(const uint16_t *)(Place_Card + off) & 0xfffu;
-            if (id != 0 && (*(const uint8_t *)(Place_Flags + off) & 2u) != 0) {
+            id = *(const uint16_t *)(ADDR(Place_Card) + off) & 0xfffu;
+            if (id != 0 && (*(const uint8_t *)(ADDR(Place_Flags) + off) & 2u) != 0) {
                 r = CALL(Card_Name, id);
                 CALL(Format_ExpandString, param_1, 0xb1, r);
             }
@@ -104,7 +104,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
         code = 0xc4;
         break;
     case 0x1b:
-        code = (int)(0xc5u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
+        code = (int)(0xc5u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u)) ? 1u : 0u)));
         break;
     case 0x1c:
         if ((value & 0x4000u) != 0) {
@@ -123,7 +123,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
         code = 0xc8;
         break;
     case 0x1e:
-        code = (int)(0xc9u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
+        code = (int)(0xc9u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u)) ? 1u : 0u)));
         break;
     default:
         goto br;

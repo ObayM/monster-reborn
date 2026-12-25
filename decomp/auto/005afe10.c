@@ -16,6 +16,6 @@ GAME_FN(0x5afe10, CDECLCALL, uint32_t, Cpu_PickCards, (uint32_t p1, uint32_t p2,
         }
     }
 
-    GAME_VAR(uint16_t, Dialog_Answer) = (uint16_t)count;
+    Dialog_Answer = (uint16_t)count;
     return (uint32_t)count;
 }

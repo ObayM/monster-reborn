@@ -32,7 +32,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
 
     frame = (uint8_t *)guest_frame();
 
-    if ((uint8_t)CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 1) != 0) {
+    if ((uint8_t)CALL(Keys_IsPressed, (void *)Keys_Object, 1) != 0) {
         int32_t idx = FIELD(int32_t, self, 0xec);
         uint32_t base;
         uint32_t item;
@@ -55,10 +55,10 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         baseY = FIELD(uint32_t, self, 0x20);
         y = baseY + dy;
 
-        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), 0, x, y);
+        CALL(sub_47fc80, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
-    else if ((uint8_t)CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 2) != 0) {
+    else if ((uint8_t)CALL(Keys_IsPressed, (void *)Keys_Object, 2) != 0) {
         int32_t limit = (int32_t)((uint32_t)FIELD(int32_t, self, 0xe8) - 1u);
         int32_t idx = FIELD(int32_t, self, 0xec);
         uint32_t base;
@@ -82,7 +82,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         baseY = FIELD(uint32_t, self, 0x20);
         y = baseY + dy;
 
-        CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), 0, x, y);
+        CALL(sub_47fc80, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
 
@@ -92,7 +92,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         uint32_t item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
 
         if (*(uint32_t *)(item + 0x28) != 0) {
-            if ((uint8_t)CALL(Keys_IsPressed, (void *)GAME_VAR(uint32_t, Keys_Object), 6) != 0) {
+            if ((uint8_t)CALL(Keys_IsPressed, (void *)Keys_Object, 6) != 0) {
                 base = FIELD(uint32_t, self, 0xf8);
                 item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
                 CALL(sub_43e5e0, (void *)item);

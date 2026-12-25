@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x593530, CDECLCALL, uint32_t, Ask_GraveCard, (uint16_t *p)) {
-    uint32_t g = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
+    uint32_t g = (uint32_t)Duel_Seats;
     uint32_t d = (g >> 1) & 3u;
     uint32_t w1 = (uint32_t)p[1];
     d >>= (w1 & 1u);
@@ -11,24 +11,24 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, Ask_GraveCard, (uint16_t *p)) {
         int32_t r = (int32_t)CALL(Cpu_PickCard, w1 & 1u, w0, 0);
         if (r >= 0) {
             uint32_t idx = (uint32_t)r * 4u;
-            uint32_t e = *(uint32_t *)(uintptr_t)(Selection_Cards + idx);
+            uint32_t e = *(uint32_t *)(uintptr_t)(ADDR(Selection_Cards) + idx);
             uint32_t ebp = (e >> 12) & 1u;
             uint32_t esi = ebp ? 0x8000u : 0u;
             uint32_t sel = ((e >> 12) & 1u) + ((e >> 24) & 0x7fu) * 2u;
-            uint32_t low = (uint32_t)(*(uint16_t *)(uintptr_t)(Selection_Cards + idx)) & 0xfffu;
+            uint32_t low = (uint32_t)(*(uint16_t *)(uintptr_t)(ADDR(Selection_Cards) + idx)) & 0xfffu;
             uint32_t id = CALL(Card_Kind, low, sel, 0);
             CALL(Event_Post, esi | 0xdfu, id, sel, 0);
             esi |= 8u;
             CALL(Event_Post, esi, ebp, 0xeu, 0);
-            uint32_t wlow = (uint32_t)(*(uint16_t *)(uintptr_t)(Selection_Cards + idx));
+            uint32_t wlow = (uint32_t)(*(uint16_t *)(uintptr_t)(ADDR(Selection_Cards) + idx));
             CALL(Effect_PushTarget, (uint32_t)(uintptr_t)p, wlow);
-            uint32_t ehigh = (*(uint32_t *)(uintptr_t)(Selection_Cards + idx)) >> 16;
+            uint32_t ehigh = (*(uint32_t *)(uintptr_t)(ADDR(Selection_Cards) + idx)) >> 16;
             CALL(Effect_PushTarget, (uint32_t)(uintptr_t)p, ehigh);
         }
         return 1;
     }
     {
-        uint32_t st = (uint32_t)GAME_VAR(uint8_t, Ask_TargetStep);
+        uint32_t st = (uint32_t)Ask_TargetStep;
         if (st == 0) {
             uint32_t w0 = (uint32_t)p[0];
             p[2] = (uint16_t)(p[2] & 0x1fffu);
@@ -67,9 +67,9 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, Ask_GraveCard, (uint16_t *p)) {
         }
     }
     {
-        uint32_t al = (uint32_t)GAME_VAR(uint8_t, Ask_TargetStep);
+        uint32_t al = (uint32_t)Ask_TargetStep;
         uint32_t x = (((al + 1u) & 0xffu) ^ al) & 0xffu;
-        GAME_VAR(uint16_t, Ask_TargetStep) = (uint16_t)(GAME_VAR(uint16_t, Ask_TargetStep) ^ (uint16_t)x);
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^ (uint16_t)x);
     }
     return 0;
 }

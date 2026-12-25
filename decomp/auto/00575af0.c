@@ -35,6 +35,6 @@ GAME_FN(0x575af0, CDECLCALL, void, Hand_SendToGrave, (uint32_t p1, uint32_t *p2,
 
     v = *p2;
     uint32_t e = (((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) & 0xffff;
-    uint32_t c = GAME_VAR(uint8_t, Duel_Phase) & 1;
+    uint32_t c = Duel_Phase & 1;
     CALL(Trigger_Post, c, 0x1f, e | ((odd != 0 ? 1u : 0u) << 16));
 }

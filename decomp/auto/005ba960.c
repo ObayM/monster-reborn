@@ -9,11 +9,11 @@ GAME_FN(0x5ba960, CDECLCALL, uint32_t, Chain_Receive, (uint32_t selector, uint32
     uint32_t eax;
 
     if (selector != 0) {
-        idx = GAME_VAR(uint32_t, Chain_Count) & 0xffffu;
-        base = (uint8_t *)(Chain_Links + idx * 0x14u);
+        idx = GAME_VAR(uint32_t, ADDR(Chain_Count)) & 0xffffu;
+        base = (uint8_t *)(ADDR(Chain_Links) + idx * 0x14u);
     } else {
-        idx = GAME_VAR(uint32_t, Waiting_Count) & 0xffffu;
-        base = (uint8_t *)(Waiting_Effects + idx * 0x14u);
+        idx = GAME_VAR(uint32_t, ADDR(Waiting_Count)) & 0xffffu;
+        base = (uint8_t *)(ADDR(Waiting_Effects) + idx * 0x14u);
     }
 
     ret = CALL(MemCopy, (uint32_t)base, src, 0x14u);
@@ -22,9 +22,9 @@ GAME_FN(0x5ba960, CDECLCALL, uint32_t, Chain_Receive, (uint32_t selector, uint32
     FIELD(uint16_t, base, 4) = (uint16_t)(FIELD(uint16_t, base, 4) & 0xffe0u);
 
     if (selector != 0) {
-        GAME_VAR(uint16_t, Chain_Count) = (uint16_t)(GAME_VAR(uint16_t, Chain_Count) + 1u);
+        Chain_Count = (uint16_t)(Chain_Count + 1u);
     } else {
-        GAME_VAR(uint16_t, Waiting_Count) = (uint16_t)(GAME_VAR(uint16_t, Waiting_Count) + 1u);
+        Waiting_Count = (uint16_t)(Waiting_Count + 1u);
     }
 
     u = FIELD(uint16_t, base, 2);

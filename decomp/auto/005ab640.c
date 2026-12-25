@@ -20,7 +20,7 @@ GAME_FN(0x5ab640, CDECLCALL, uint32_t, Summon_CheckBanishing, (uint32_t param_1,
         need = 1;
 
     if (flag != 0) {
-        const uint8_t *base = (const uint8_t *)(Place_Card + (param_1 & 1u) * 0xd44u);
+        const uint8_t *base = (const uint8_t *)(ADDR(Place_Card) + (param_1 & 1u) * 0xd44u);
         for (int i = 0; i < 5; i++) {
             const uint8_t *entry = base + (uint32_t)i * 0x90u;
             if ((*(const uint32_t *)entry & 0xfffu) != 0) {

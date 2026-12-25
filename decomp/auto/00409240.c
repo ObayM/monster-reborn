@@ -3,9 +3,9 @@
 /* updates a packed game record and advances the low 7-bit state counter */
 GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t orig0c = ORIG_STACK(uint32_t, 0x0c);
-    uint32_t wA = (uint32_t)GAME_VAR(uint16_t, Event_Arg2);
-    uint32_t pWord = (uint32_t)GAME_VAR(uint16_t, Event_Arg1);
-    uint32_t q = (uint32_t)GAME_VAR(uint16_t, Event_Arg3);
+    uint32_t wA = (uint32_t)GAME_VAR(uint16_t, ADDR(Event_Arg2));
+    uint32_t pWord = (uint32_t)Event_Arg1;
+    uint32_t q = (uint32_t)Event_Arg3;
 
     uint32_t pPlayer = wA & 1u;
     uint32_t field = (wA >> 1) & 0x7fu;
@@ -20,11 +20,11 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     }
     uint32_t wAhigh = wA >> 8;
 
-    uint32_t state = GAME_VAR(uint32_t, Command_State);
+    uint32_t state = Command_State;
     uint32_t mode = state & 0x7fu;
     if (mode != 0u) {
         if (mode == 1u) {
-            GAME_VAR(uint32_t, Command_State) = state & 0xffffbfffu;
+            Command_State = state & 0xffffbfffu;
         }
         return;
     }
@@ -45,7 +45,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
                 set = (id > 0x783u);
             }
             if (set) {
-                uint32_t *ps = (uint32_t *)(Player_State + pb * 0xd44u);
+                uint32_t *ps = (uint32_t *)(ADDR(Player_State) + pb * 0xd44u);
                 *ps = *ps | 0x01000000u;
             }
         }
@@ -60,27 +60,27 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t ebx = wAhigh;
     switch (field) {
     case 0xbu:
-        ebx = (uint32_t)*(uint8_t *)(Player_HandCount + pPlayer * 0xd44u);
+        ebx = (uint32_t)*(uint8_t *)(ADDR(Player_HandCount) + pPlayer * 0xd44u);
         CALL(Player_SetFlag, pPlayer, 4, 1);
         break;
     case 0xcu:
         if (ebx != 0u) {
-            ebx = ((uint32_t)*(uint16_t *)(Player_GraveCount + pPlayer * 0xd44u)) >> 8;
+            ebx = ((uint32_t)*(uint16_t *)(ADDR(Player_GraveCount) + pPlayer * 0xd44u)) >> 8;
         }
         break;
     case 0xdu:
         if (ebx != 0u) {
-            ebx = ((uint32_t)*(uint16_t *)(Player_HandCount + pPlayer * 0xd44u)) >> 8;
+            ebx = ((uint32_t)*(uint16_t *)(ADDR(Player_HandCount) + pPlayer * 0xd44u)) >> 8;
         }
         break;
     case 0xeu:
         if (ebx != 0u) {
-            ebx = (uint32_t)*(uint8_t *)(Player_GraveCount + pPlayer * 0xd44u);
+            ebx = (uint32_t)*(uint8_t *)(ADDR(Player_GraveCount) + pPlayer * 0xd44u);
         }
         break;
     case 0xfu:
         if (ebx != 0u) {
-            ebx = (uint32_t)*(uint8_t *)(Player_BanishedCount + pPlayer * 0xd44u);
+            ebx = (uint32_t)*(uint8_t *)(ADDR(Player_BanishedCount) + pPlayer * 0xd44u);
         }
         break;
     }
@@ -124,9 +124,9 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0x7fffu) | (r << 15));
 
-    CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Moving_Card) & 0xfffu, &L1, &L2);
+    CALL(Command_ShowCardMove, Moving_Card & 0xfffu, &L1, &L2);
 
-    uint32_t st = GAME_VAR(uint32_t, Command_State);
+    uint32_t st = Command_State;
     st = st ^ (((st + 1u) ^ st) & 0x7fu);
-    GAME_VAR(uint32_t, Command_State) = st;
+    Command_State = st;
 }

@@ -4,7 +4,7 @@
 GAME_FN(0x58d660, CDECLCALL, uint32_t, Run_AgainstAttacker, (uint8_t *param_1)) {
     uint32_t esi = param_1[0x10];
     uint32_t edi = param_1[0x11];
-    uint8_t *tbl = &GAME_VAR(uint8_t, Place_Card);
+    uint8_t *tbl = &GAME_VAR(uint8_t, ADDR(Place_Card));
     uint32_t id, t, off, r;
 
     if (param_1[0x4] & 4)
@@ -27,7 +27,7 @@ GAME_FN(0x58d660, CDECLCALL, uint32_t, Run_AgainstAttacker, (uint8_t *param_1)) 
     }
 
     if (id == 0x4be) {
-        uint32_t g = GAME_VAR(uint8_t, Duel_Flags);
+        uint32_t g = GAME_VAR(uint8_t, ADDR(Duel_Flags));
         if ((g & 1) != 0 || (g & 2) == 0)
             return 0;
         t = esi & 1;
@@ -57,7 +57,7 @@ GAME_FN(0x58d660, CDECLCALL, uint32_t, Run_AgainstAttacker, (uint8_t *param_1)) 
 
     id -= 0x44a;
     if (id == 0) {
-        uint32_t g = GAME_VAR(uint8_t, Duel_Flags);
+        uint32_t g = GAME_VAR(uint8_t, ADDR(Duel_Flags));
         if ((g & 1) != 0 || (g & 2) == 0)
             return 0;
         t = esi & 1;

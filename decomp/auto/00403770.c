@@ -2,7 +2,7 @@
 
 /* allocates a 0xbc-byte object and populates it from reaction04/05.txt depending on a flag and param_1 */
 GAME_FN(0x403770, CDECLCALL, uint32_t, sub_403770, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t expected = (uint32_t)(uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1u;
+    uint32_t expected = (uint32_t)(uint8_t)(~Duel_Seats) & 1u;
     uint32_t mem;
     uint32_t result;
 

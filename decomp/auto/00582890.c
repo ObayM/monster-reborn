@@ -26,7 +26,7 @@ GAME_FN(0x582890, CDECLCALL, uint32_t, CanUse_BrainCrusher, (uint8_t *param_1)) 
     a = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1u);
     value = CALL(Card_FindLocation,
                        (uint32_t)*(volatile uint8_t *)(uintptr_t)(
-                           Player_MarkValue + (uint32_t)index * 2u + a * 0xd44u));
+                           ADDR(Player_MarkValue) + (uint32_t)index * 2u + a * 0xd44u));
 
     {
         uint32_t low = value & 0xffu;

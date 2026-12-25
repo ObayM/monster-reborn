@@ -14,10 +14,10 @@ GAME_FN(0x57b5a0, CDECLCALL, uint32_t, Target_NoblemanOfCrossout, (uint32_t para
 
     offset = hi * 0x90 + (param_2 & 1) * 0xd44;
 
-    if ((*(uint32_t *)((uint8_t *)&GAME_VAR(uint8_t, Place_Card) + offset) & 0xfff) == 0) {
+    if ((*(uint32_t *)((uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card)) + offset) & 0xfff) == 0) {
         return 0;
     }
 
-    raw = *(uint8_t *)((uint8_t *)&GAME_VAR(uint8_t, Place_Card) + offset + 6);
+    raw = *(uint8_t *)((uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card)) + offset + 6);
     return (((uint32_t)(uint8_t)(~raw)) >> 1) & 1;
 }

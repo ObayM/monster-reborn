@@ -5,8 +5,8 @@ GAME_FN(0x59dd90, CDECLCALL, uint32_t, Effect_CanActivate, (uint16_t *p, uint32_
     if (idx < 0) {
         return 0;
     }
-    uint32_t fnB = GAME_VAR(uint32_t, Effect_ConditionFn + idx * 0x18);
-    uint32_t fnA = GAME_VAR(uint32_t, Effect_TargetFn + idx * 0x18);
+    uint32_t fnB = GAME_VAR(uint32_t, ADDR(Effect_ConditionFn) + idx * 0x18);
+    uint32_t fnA = GAME_VAR(uint32_t, ADDR(Effect_TargetFn) + idx * 0x18);
     if (fnB != 0) {
         int32_t r = (int32_t)CALL_CDECL(fnB, p, a2, a3);
         if (r == 0) {

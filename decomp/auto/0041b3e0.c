@@ -48,7 +48,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     StrAssign_41b3e0(s3, (const char *)STR(0x5eb8fc, "<FONT color=\"#"));
     n = CALL(StrCopyAppend_40eed0, r1, s3, s2);
     n = CALL(StrCopyAppend_40eed0, r2, n, s1);
-    CALL(String_AssignSub, str, n, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, str, n, 0, String_NoPosition);
     StrFree_41b3e0(r2);
     StrFree_41b3e0(r1);
     StrFree_41b3e0(s3);
@@ -69,7 +69,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         StrAssign_41b3e0(s3, (const char *)STR(0x5eb8fc, "<FONT color=\"#"));
         n = CALL(StrCopyAppend_40eed0, r1, s3, s2);
         n = CALL(StrCopyAppend_40eed0, r2, n, s1);
-        CALL(String_AppendSub, str, n, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AppendSub, str, n, 0, String_NoPosition);
         StrFree_41b3e0(r2);
         StrFree_41b3e0(r1);
         StrFree_41b3e0(s3);
@@ -90,7 +90,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     StrAssign_41b3e0(s3, (const char *)STR(0x5eb8fc, "<FONT color=\"#"));
     n = CALL(StrCopyAppend_40eed0, r1, s3, s2);
     n = CALL(StrCopyAppend_40eed0, r2, n, s1);
-    CALL(String_AppendSub, str, n, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AppendSub, str, n, 0, String_NoPosition);
     StrFree_41b3e0(r2);
     StrFree_41b3e0(r1);
     StrFree_41b3e0(s3);
@@ -102,7 +102,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
 
     n = CLen_41b3e0((const char *)STR(0x5eb8c8, "</FONT><HR>"));
     cur = FIELD(uint32_t, str, 8);
-    if (!((GAME_VAR(uint32_t, String_NoPosition) - cur) > n)) {
+    if (!((String_NoPosition - cur) > n)) {
         CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
@@ -118,7 +118,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
 
     {
         uint32_t b = FIELD(uint32_t, str, 4);
-        uint32_t arg = String_Empty;
+        uint32_t arg = ADDR(String_Empty);
         uint8_t *obj;
         if (b != 0) arg = b;
         CALL(sub_563110, FIELD(uint32_t, me, 0xbc), arg);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5be100, CDECLCALL, uint32_t, Save_UpdateChecksum, (void)) {
-    uint16_t *p = (uint16_t *)Save_Data;
+    uint16_t *p = (uint16_t *)ADDR(Save_Data);
     uint16_t sum = 0;
     int n = 0x8c2;
     GAME_VAR(uint16_t, 0xa54e42) = 0xfba5;

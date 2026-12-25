@@ -13,7 +13,7 @@ GAME_FN(0x5ab580, CDECLCALL, uint32_t, Summon_CheckDesGardius, (uint32_t param_1
         for (uint32_t inner = 0, off = 0; off <= 0x240; off += 0x90, inner++) {
             if (CALL(Place_CanTribute, param_1, key, (int32_t)inner) != 0) {
                 uint32_t index =
-                    *(uint16_t *)(Place_Card + off + (key & 1) * 0xd44) & 0xfff;
+                    *(uint16_t *)(ADDR(Place_Card) + off + (key & 1) * 0xd44) & 0xfff;
                 uint32_t id = CALL(Card_Kind, index) & 0xffff;
 
                 if (id == 0x582 || id == 0x584)

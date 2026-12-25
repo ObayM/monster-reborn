@@ -23,11 +23,11 @@ GAME_FN(0x58d380, CDECLCALL, uint16_t, Run_TrapHole, (CardRec *card)) {
     }
 
     uint32_t off = 0x90u * slot + 0xd44u * player;
-    uint32_t tv = *(uint32_t *)(Place_Card + off);
+    uint32_t tv = *(uint32_t *)(ADDR(Place_Card) + off);
     if ((tv & 0xfffu) == 0) {
         return tv & 0xffff0000u;
     }
-    if ((*(uint8_t *)(Place_Flags + off) & 2) == 0) {
+    if ((*(uint8_t *)(ADDR(Place_Flags) + off) & 2) == 0) {
         return tv & 0xffff0000u;
     }
     uint32_t computed = ((tv >> 12) & 1u) + ((tv >> 24) & 0x7fu) * 2u;

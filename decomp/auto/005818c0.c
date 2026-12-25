@@ -70,7 +70,7 @@ GAME_FN(0x5818c0, CDECLCALL, uint32_t, CanUse_OnTrigger,
     case 0x475:
         flags = FIELD(uint16_t, param_1, 0x02);
         if ((uint32_t)bVar1 != (uint32_t)(flags & 1u) &&
-            (GAME_VAR(uint8_t, Duel_Phase) & 0x0eu) != 0) {
+            (Duel_Phase & 0x0eu) != 0) {
             return (flags & 0xfc0u) == 0x6c0u;
         }
         return 0;

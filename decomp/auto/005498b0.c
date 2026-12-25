@@ -72,7 +72,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
 
         f.slot = P5498B0(f.line);
         t = CALL(Token_Read, P5498B0(&f.tmp), P5498B0(&f.slot));
-        CALL(String_AssignSub, FIELD(uint32_t, self, 0x40) + edi, t, 0, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, FIELD(uint32_t, self, 0x40) + edi, t, 0, String_NoPosition);
         CALL(RefString_Release, P5498B0(&f.tmp), 1);
         r = CALL(Parse_Int, P5498B0(&f.slot), P5498B0(&f.local244));
         if (r == 0) {
@@ -81,7 +81,7 @@ GAME_FN(0x5498b0, THISCALL, uint32_t, List_LoadFromFile, (uint8_t *self, uint32_
             *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 + 4) = 0;
         }
         p = *(uint32_t *)(FIELD(uint32_t, self, 0x40) + edi + 4);
-        if (p == 0) p = String_Empty;
+        if (p == 0) p = ADDR(String_Empty);
         ebp++;
         edi += 0x10;
         *(uint32_t *)(FIELD(uint32_t, self, 0x34) + ebp * 8 - 8) = p;

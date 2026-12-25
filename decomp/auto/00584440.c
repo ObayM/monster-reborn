@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x584440, CDECLCALL, uint32_t, Run_GraveIntoDeck, (void *param)) {
-    uint32_t eax = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t eax = (uint32_t)Ask_RunStep;
     eax = (eax & 0xFFu) - 0x7Eu;
     if (eax == 0) {
         uint16_t w = FIELD(uint16_t, param, 2);

@@ -24,9 +24,9 @@ GAME_FN(0x582790, CDECLCALL, uint32_t, CanUse_ShadowOfEyes, (uint8_t *desc, uint
     if (side == (uint32_t)(sel & 1u)) return 0;
 
     tableIndex = side * 0x0d44u + idx * 0x90u;
-    if ((FIELD(uint32_t, (void *)Place_Card, tableIndex) & 0x0fffu) == 0) return 0;
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), tableIndex) & 0x0fffu) == 0) return 0;
 
-    rule = FIELD(uint16_t, (void *)Place_Flags, tableIndex);
+    rule = FIELD(uint16_t, (void *)ADDR(Place_Flags), tableIndex);
     if ((rule & 1u) == 0) return 0;
     if ((rule & 2u) != 0) return 0;
 

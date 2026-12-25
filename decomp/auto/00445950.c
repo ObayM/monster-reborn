@@ -26,5 +26,5 @@ GAME_FN(0x445950, THISCALL, uint32_t, sub_445950, (uint8_t *self, uint32_t param
     uint32_t a = (uint32_t)(d / 1000 + (int32_t)out1 / 2);
     uint32_t b = (uint32_t)(d % 1000 + (int32_t)out2 / 2);
     uint32_t edx_arg = ((int32_t)out2 < 0) ? 0xffffffffu : 0u;
-    return CALL(sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), edx_arg, a, b);
+    return CALL(sub_47fc80, Pointer_Object, edx_arg, a, b);
 }

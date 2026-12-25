@@ -5,7 +5,7 @@ GAME_FN(0x5aed60, CDECLCALL, uint32_t, Cpu_PickTribute, (uint32_t param_1, uint3
     uint32_t best = 0xffffffffu;
     uint32_t result = CALL(Cpu_PickCheapTribute, param_1, param_2, param_3);
     if (result == 0xffffffffu) {
-        const uint16_t *cur = (const uint16_t *)(Place_Card + (param_1 & 1u) * 0xd44u);
+        const uint16_t *cur = (const uint16_t *)(ADDR(Place_Card) + (param_1 & 1u) * 0xd44u);
         for (uint32_t i = 0; i < 5; i++) {
             uint32_t v = (uint32_t)cur[i * 0x48u] & 0xfffu;
             if (v != 0) {

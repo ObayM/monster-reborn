@@ -19,7 +19,7 @@ GAME_FN(0x595690, CDECLCALL, uint32_t, Target_NewEquipHolder, (uint32_t param_1,
         return 0;
     }
 
-    if ((*(uint8_t *)(Place_State + b1 * 0x90 + (b0 & 1) * 0xd44) & 2) != 0 && ebp_val == 0xffff) {
+    if ((*(uint8_t *)(ADDR(Place_State) + b1 * 0x90 + (b0 & 1) * 0xd44) & 2) != 0 && ebp_val == 0xffff) {
         uint32_t r5 = CALL(Effect_GetTarget, param_2, 0);
         uint32_t mask = (high << 8) | low;
         if (r5 == mask) {

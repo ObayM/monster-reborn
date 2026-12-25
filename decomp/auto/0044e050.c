@@ -4,7 +4,7 @@
 GAME_FN(0x44e050, THISCALL, uint32_t, Object_GetData_44e050, (int this)) {
     uint32_t p = *(uint32_t *)(this + 4);
     if (p == 0) {
-        p = String_Empty;
+        p = ADDR(String_Empty);
     }
     return p;
 }

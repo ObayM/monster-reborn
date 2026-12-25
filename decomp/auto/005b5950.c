@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x5b5950, CDECLCALL, uint32_t, Cpu_WantsMegamorph, (uint8_t *param_1)) {
-    uint16_t *tbl = (uint16_t *)Player_LifePoints;
+    uint16_t *tbl = (uint16_t *)ADDR(Player_LifePoints);
     uint32_t bit = param_1[2] & 1;
     uint32_t other = bit ^ 1;
     uint16_t self_val = tbl[bit * 0x6a2];

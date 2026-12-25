@@ -11,7 +11,7 @@ GAME_FN(0x48e7f0, THISCALL, uint32_t, Module_LoadFromPath, (uint32_t self, uint3
 
     CALL(Module_Release, self);
     normalized = CALL(Path_Normalize, (uint32_t)local_str, path);
-    CALL(String_AssignSub, (uint32_t)(self + 8), normalized, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, (uint32_t)(self + 8), normalized, 0, String_NoPosition);
 
     p = FIELD(uint32_t, local_str, 4);
     if (p != 0) {
@@ -26,7 +26,7 @@ GAME_FN(0x48e7f0, THISCALL, uint32_t, Module_LoadFromPath, (uint32_t self, uint3
 
     libname = FIELD(uint32_t, (void *)self, 0xc);
     if (libname == 0) {
-        libname = String_Empty;
+        libname = ADDR(String_Empty);
     }
     hmodule = WIN32(LoadLibraryA, libname);
     FIELD(uint32_t, (void *)self, 4) = hmodule;

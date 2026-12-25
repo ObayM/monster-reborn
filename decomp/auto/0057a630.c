@@ -5,7 +5,7 @@ GAME_FN(0x57a630, CDECLCALL, uint32_t, Target_BlastJuggler, (uint32_t param_1, u
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t bit = side & 1;
     uint32_t off = idx * 0x90 + bit * 0xd44;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
 
     if ((*(uint32_t *)(base + off) & 0xfff) == 0) {
         return 0;

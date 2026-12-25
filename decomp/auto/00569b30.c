@@ -4,7 +4,7 @@
 GAME_FN(0x569b30, CDECLCALL, int32_t, Field_CountActiveBelow, (uint32_t player, int32_t id, int32_t limit)) {
     int32_t count = 0;
     int i;
-    uint8_t *p = (uint8_t *)(SpellPlace_Card + (player & 1) * 0xd44);
+    uint8_t *p = (uint8_t *)(ADDR(SpellPlace_Card) + (player & 1) * 0xd44);
     for (i = 6; i != 0; i--, p += 0x90) {
         uint32_t v = *(uint32_t *)p;
         uint32_t idx = v & 0xfff;

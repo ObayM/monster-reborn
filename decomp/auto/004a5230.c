@@ -5,7 +5,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
     uint32_t ebp = self + 4;
     uint32_t esi, ebx, eax;
     CALL(sub_4a54b0, self);
-    esi = GAME_VAR(uint32_t, String_NoPosition);
+    esi = String_NoPosition;
     eax = FIELD(uint32_t, other, 8);
     ebx = eax;
     if (esi < ebx) ebx = esi;
@@ -32,7 +32,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
     }
     if (ebx != 0 && ebx == eax) {
         uint32_t p = FIELD(uint32_t, other, 4);
-        if (p == 0) p = String_Empty;
+        if (p == 0) p = ADDR(String_Empty);
         if (FIELD(uint8_t, p - 1, 0) < 0xfe) {
             uint32_t old = FIELD(uint32_t, ebp, 4);
             if (old != 0) {
@@ -47,7 +47,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
             FIELD(uint32_t, ebp, 8) = 0;
             FIELD(uint32_t, ebp, 0xc) = 0;
             p = FIELD(uint32_t, other, 4);
-            if (p == 0) p = String_Empty;
+            if (p == 0) p = ADDR(String_Empty);
             FIELD(uint32_t, ebp, 4) = p;
             FIELD(uint32_t, ebp, 8) = FIELD(uint32_t, other, 8);
             FIELD(uint32_t, ebp, 0xc) = FIELD(uint32_t, other, 0xc);
@@ -58,7 +58,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
     if ((uint8_t)CALL(StrBuf_Reserve, ebp, ebx, 1) != 0) {
         uint32_t src = FIELD(uint32_t, other, 4);
         uint32_t dst, i;
-        if (src == 0) src = String_Empty;
+        if (src == 0) src = ADDR(String_Empty);
         dst = FIELD(uint32_t, ebp, 4);
         for (i = 0; i < ebx; i++) {
             FIELD(uint8_t, dst, i) = FIELD(uint8_t, src, i);

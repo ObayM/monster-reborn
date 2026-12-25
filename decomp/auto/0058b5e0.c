@@ -14,7 +14,7 @@ _Static_assert(offsetof(CardCheckArg_58b5e0, word0) == 0 &&
 GAME_FN(0x58b5e0, CDECLCALL, uint16_t, Run_NegateByIcon, (CardCheckArg_58b5e0 *param)) {
     if (param->flags & 4) return 0;
 
-    uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint8_t mode = Ask_RunStep;
 
     if (mode == 0x7f) {
         uint32_t id = CALL(Card_Kind, (uint32_t)param->word0) & 0xffff;
@@ -33,7 +33,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, Run_NegateByIcon, (CardCheckArg_58b5e0 *p
 
     if (mode != 0x80) return 0;
 
-    uint8_t *base0 = &GAME_VAR(uint8_t, SpellPlace_Flags);
+    uint8_t *base0 = &SpellPlace_Flags;
     for (uint32_t i = 0; i < 2; i++) {
         uint32_t player;
         if (i == 0) player = 1u - (uint32_t)(param->word1 & 1);

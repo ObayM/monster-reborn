@@ -12,7 +12,7 @@ GAME_FN(0x480b40, THISCALL, void, sub_480b40, (uint8_t *self, uint32_t a, int32_
         int32_t i = 1;
         uint8_t *obj = self + 0x10;
         do {
-            uint8_t b = (uint8_t)~GAME_VAR(uint8_t, Duel_Seats);
+            uint8_t b = (uint8_t)~Duel_Seats;
             uint32_t eq = (a == (uint32_t)(b & 1u)) ? 1u : 0u;
             uint32_t fn = ((uint32_t *)FIELD(uint32_t, obj, 0))[2];
             CALL_THIS(fn, obj, eq * 7u + (uint32_t)i + 0xcu, 0xffffffffu);

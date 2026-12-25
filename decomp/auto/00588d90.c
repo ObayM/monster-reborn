@@ -14,7 +14,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, Run_NegateAndDestroy, (uint16_t *param_1,
 
     if ((param_1[2] & 4) != 0) return 0;
     if (param_2 == 0) return 0;
-    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) return 0;
+    if (Ask_RunStep != 0x80) return 0;
 
     r = CALL(Card_Kind, (uint32_t)param_1[0]);
     id = r & 0xffffu;
@@ -30,7 +30,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, Run_NegateAndDestroy, (uint16_t *param_1,
         w = param_1[1];
         bit = w & 1u;
         slot = (w >> 1) & 0x1fu;
-        tv = *(const uint32_t *)(uintptr_t)(Place_Card + slot * 0x90u + bit * 0xd44u);
+        tv = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + slot * 0x90u + bit * 0xd44u);
         if ((tv & 0xfffu) != (uint32_t)param_1[0]) return 0;
         r = CALL(Card_HasFlipEffect, (uint32_t)param_2[0], 0xffffffffu);
         if (r == 0) return 0;

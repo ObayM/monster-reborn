@@ -13,7 +13,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (uint16_t *param_1, ui
     if (FIELD(uint8_t, param_1, 4) & 4)
         return 0;
 
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 100:
         w1 = FIELD(uint16_t, param_1, 2);
         CALL(Event_Post, 0x60u | (((uint32_t)w1 << 15) & 0xffffu), 1u, 0u, 0u);
@@ -26,20 +26,20 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (uint16_t *param_1, ui
 
     case 123:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, Question_Result));
+        v = CALL(Card_Kind, (uint32_t)Question_Result);
         CALL(CardBank_FindAndPost, bit, v);
-        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, Question_Result));
+        v = CALL(Card_Kind, (uint32_t)Question_Result);
         w1 = FIELD(uint16_t, param_1, 2);
         CALL(Event_Post,
                    (v & 0xffff0000u) | (((uint32_t)w1 << 15) & 0xffffu) | 0x1fu,
-                   v, (uint32_t)GAME_VAR(uint8_t, Player_HandCount + bit * 0xd44u), 0u);
+                   v, (uint32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + bit * 0xd44u), 0u);
         return 122;
 
     case 124:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        t = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
+        t = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
         if (((t >> bit) & 1u) == 0u) {
-            v = CALL(Card_Name, (uint32_t)GAME_VAR(uint16_t, Question_Result));
+            v = CALL(Card_Name, (uint32_t)Question_Result);
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x108u, v);
             CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
         }
@@ -47,7 +47,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (uint16_t *param_1, ui
 
     case 125:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        base = Player_Deck + bit * 0xd44u;
+        base = ADDR(Player_Deck) + bit * 0xd44u;
         for (i = 0; i < 6; ++i) {
             arr[i] = (uint16_t)(GAME_VAR(uint16_t, base + (uint32_t)i * 4u) & 0x0fffu);
         }
@@ -73,7 +73,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (uint16_t *param_1, ui
         v = CALL(CanUse_PainfulChoice, (uint32_t)(uintptr_t)param_1, param_2, 0u);
         if (v != 0u) {
             bit = FIELD(uint8_t, param_1, 2) & 1u;
-            t = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
+            t = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
             if (((t >> bit) & 1u) == 0u) {
                 CALL(Dialog_SetText, 0x2bu);
             }

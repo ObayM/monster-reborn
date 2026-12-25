@@ -3,17 +3,17 @@
 /* state machine that tries to set up/activate a card for player 0/1 and fills UI globals when found */
 
 static void State_Inc_5b62f0(void) {
-    uint32_t a = GAME_VAR(uint8_t, Cpu_SubStep);
+    uint32_t a = Cpu_SubStep;
     uint32_t cx = (uint8_t)(a ^ (uint8_t)(a + 1));
-    GAME_VAR(uint16_t, Cpu_SubStep) = (uint16_t)(GAME_VAR(uint16_t, Cpu_SubStep) ^ cx);
+    GAME_VAR(uint16_t, ADDR(Cpu_SubStep)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Cpu_SubStep)) ^ cx);
 }
 
 GAME_FN(0x5b62f0, CDECLCALL, uint32_t, Cpu_StepPlayFirst, (void)) {
-    uint32_t state = GAME_VAR(uint8_t, Cpu_SubStep);
-    uint32_t player = GAME_VAR(uint8_t, Duel_Phase) & 1u;
+    uint32_t state = Cpu_SubStep;
+    uint32_t player = Duel_Phase & 1u;
 
     if (state == 0) {
-        uint32_t addr = Cpu_PlayFirst;
+        uint32_t addr = ADDR(Cpu_PlayFirst);
         do {
             if (CALL(Cpu_TryPlay, player, addr) != 0)
                 return 0;
@@ -46,7 +46,7 @@ L1: {
         dval = ((card >> 24) & 0x7f) * 2 + ((card >> 12) & 1);
         arg1 = (CALL(Card_FromKind, 0x1a8) & 0xffff) | (player << 31) | 0x4e0000;
         CALL(Effect_QueueAlways, arg1, dval);
-        GAME_VAR(uint16_t, Cpu_SubStep) &= 0xff00;
+        GAME_VAR(uint16_t, ADDR(Cpu_SubStep)) &= 0xff00;
         return 0;
     }
 }
@@ -55,10 +55,10 @@ L1_Fail:
 
 L2: {
     uint32_t baseOff = player * 0xd44;
-    uint32_t count = *(uint8_t *)(Player_HandCount + baseOff);
+    uint32_t count = *(uint8_t *)(ADDR(Player_HandCount) + baseOff);
     uint32_t i;
     for (i = 0; i < count; i++) {
-        uint32_t cardid = ((uint32_t *)(Player_Hand + baseOff))[i] & 0xfff;
+        uint32_t cardid = ((uint32_t *)(ADDR(Player_Hand) + baseOff))[i] & 0xfff;
         uint32_t t = CALL(Card_Kind, cardid) & 0xffff;
         int match = 0;
         if (t <= 0x546) {
@@ -82,25 +82,25 @@ L2: {
                     val = 0;
                 else
                     val = CALL(Cpu_PickSummonPosition, player, cardid, 1, 0);
-                GAME_VAR(uint16_t, Menu_Cursor) &= 0x00ff;
-                GAME_VAR(uint16_t, Menu_Card) = (uint16_t)cardid;
+                Menu_Cursor &= 0x00ff;
+                Menu_Card = (uint16_t)cardid;
                 d = ((uint32_t *)0xa56434)[i + 0x351 * player];
                 f = ((d >> 24) & 0x7f) * 2 + ((d >> 12) & 1);
-                old0e = GAME_VAR(uint8_t, Menu_Serial);
+                old0e = GAME_VAR(uint8_t, ADDR(Menu_Serial));
                 x = (f ^ old0e) & 0xff;
-                GAME_VAR(uint16_t, Menu_Serial) ^= (uint16_t)x;
-                old0c = GAME_VAR(uint8_t, Menu_Index);
+                Menu_Serial ^= (uint16_t)x;
+                old0c = GAME_VAR(uint8_t, ADDR(Menu_Index));
                 y = (old0c ^ (i & 0xff)) & 0xff;
-                GAME_VAR(uint16_t, Menu_Index) ^= (uint16_t)y;
-                w0a = GAME_VAR(uint16_t, Menu_Place);
-                GAME_VAR(uint16_t, Menu_Place) = (uint16_t)(((player | 0x16) << 8) | (w0a & 0xff));
-                w04 = GAME_VAR(uint16_t, Menu_State);
+                Menu_Index ^= (uint16_t)y;
+                w0a = Menu_Place;
+                Menu_Place = (uint16_t)(((player | 0x16) << 8) | (w0a & 0xff));
+                w04 = Menu_State;
                 tmp = ((val != 0) ? 1u : 0u) + 10u;
                 tmp &= 0xf;
                 tmp <<= 3;
                 tmp |= (w04 & 0xff87);
                 tmp |= 6;
-                GAME_VAR(uint16_t, Menu_State) = (uint16_t)tmp;
+                Menu_State = (uint16_t)tmp;
                 return 0;
             }
         }

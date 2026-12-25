@@ -6,7 +6,7 @@ static uint64_t Pack64_45c280(uint32_t lo, uint32_t hi) {
 }
 
 GAME_FN(0x45c280, CDECLCALL, uint64_t, sub_45c280, (uint32_t a1, int32_t a2, int32_t a3)) {
-    uint32_t sel = (a1 == ((~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u)) ? 1u : 0u;
+    uint32_t sel = (a1 == ((~(uint32_t)Duel_Seats) & 1u)) ? 1u : 0u;
     int32_t sum = (int32_t)((uint32_t)a2 + (uint32_t)a3);
     int32_t idx = a2;
     int32_t off = a3;

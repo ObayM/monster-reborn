@@ -12,7 +12,7 @@ GAME_FN(0x59dc50, CDECLCALL, uint32_t, Effect_IsTarget, (uint16_t *card, uint32_
     if (idx < 0) {
         return 1;
     }
-    fn = FIELD(uint32_t, (void *)Effect_TargetFn, (uint32_t)idx * 0x18u);
+    fn = FIELD(uint32_t, (void *)ADDR(Effect_TargetFn), (uint32_t)idx * 0x18u);
     if (fn == 0) {
         return 1;
     }

@@ -27,12 +27,12 @@ GAME_FN(0x5bd0f0, CDECLCALL, uint32_t, Net_CountUnanswered, (uint32_t param_1, u
     case 0xf092:
     case 0xf0a1:
     case 0xf0a2: {
-        uint32_t g = GAME_VAR(uint32_t, Pending_Questions);
+        uint32_t g = Pending_Questions;
         uint32_t shl = (g & 0xffe00000u) << 7;
         uint32_t sar = (shl >> 7) | ((shl & 0x80000000u) ? 0xfe000000u : 0u);
         uint32_t delta = (param_2 != 0) ? (sar + 0x200000u) : (sar - 0x200000u);
         uint32_t result = g ^ ((delta ^ g) & 0x1e00000u);
-        GAME_VAR(uint32_t, Pending_Questions) = result;
+        Pending_Questions = result;
         return result;
     }
     default:

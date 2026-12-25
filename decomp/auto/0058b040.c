@@ -18,11 +18,11 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, Run_SummonCopies, (ActionParam *param)) {
         return 0;
     }
 
-    state = GAME_VAR(uint8_t, Ask_RunStep);
+    state = Ask_RunStep;
     switch (state) {
     case 0x1a:
     case 0x7e:
-        if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
+        if (Dialog_Answer != 0) {
             uint32_t p = (uint32_t)(param->value & 1);
             uint32_t id = (uint32_t)param->id;
             CALL(Deck_GetCard, p, id, 0xa55c90u);
@@ -88,7 +88,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, Run_SummonCopies, (ActionParam *param)) {
         return 0;
     }
     {
-        uint32_t x = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
+        uint32_t x = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
         int idx = (int)(param->value & 1);
         if (((x >> (idx & 31)) & 1u) == 0) {
             uint32_t r = CALL(Card_Kind, (uint32_t)param->id);
@@ -109,10 +109,10 @@ LAB_0058b167:
         if (CALL(Selection_Build, (uint32_t)(param->value & 1), r, 0) == 0) {
             goto LAB_0058b25a;
         }
-        uint32_t x = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
+        uint32_t x = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
         int idx = (int)(param->value & 1);
         if (((x >> (idx & 31)) & 1u) != 0) {
-            GAME_VAR(uint16_t, Dialog_Answer) = 1;
+            Dialog_Answer = 1;
             return 0x7e;
         }
         {
@@ -135,8 +135,8 @@ LAB_0058b167:
 LAB_0058b21f:
     CALL(Dialog_SetText, (uint32_t)(uintptr_t)buffer);
     CALL(Dialog_SetKind, 1, 0);
-    return (uint32_t)GAME_VAR(uint8_t, Ask_RunStep) - 1;
+    return (uint32_t)Ask_RunStep - 1;
 
 LAB_0058b25a:
-    return (uint32_t)((GAME_VAR(uint8_t, Ask_RunStep) < 100) + 99);
+    return (uint32_t)((Ask_RunStep < 100) + 99);
 }

@@ -6,7 +6,7 @@ static void NavMv_5aa490(uint32_t s, uint32_t t, uint32_t i) {
 }
 
 static uint32_t NavCount_5aa490(uint32_t s) {
-    return (uint32_t)GAME_VAR(uint16_t, Player_HandCount + (s & 1) * 0xd44) & 0xff;
+    return (uint32_t)GAME_VAR(uint16_t, ADDR(Player_HandCount) + (s & 1) * 0xd44) & 0xff;
 }
 
 static void NavDown_5aa490(uint32_t s, uint32_t cur, int32_t idx) {
@@ -101,10 +101,10 @@ static void NavB_5aa490(uint32_t s, uint32_t cur, uint32_t idx) {
 }
 
 GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
-    uint32_t flags = GAME_VAR(uint32_t, Input_Pressed);
-    uint32_t cur = GAME_VAR(uint32_t, Cursor_Place);
-    uint32_t side = GAME_VAR(uint32_t, Cursor_Player);
-    uint32_t idx = GAME_VAR(uint32_t, Cursor_Index);
+    uint32_t flags = Input_Pressed;
+    uint32_t cur = Cursor_Place;
+    uint32_t side = Cursor_Player;
+    uint32_t idx = Cursor_Index;
     uint32_t lc4;
     uint32_t local_8;
 
@@ -113,7 +113,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
         cur = GAME_VAR(uint32_t, 0xa55054);
         idx = GAME_VAR(uint32_t, 0xa55058);
     }
-    lc4 = (side == (uint32_t)((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) ? 1 : 0;
+    lc4 = (side == (uint32_t)((uint8_t)~Duel_Seats & 1)) ? 1 : 0;
     GAME_VAR(uint8_t, 0xa55040) |= 1;
 
     if (CALL(Duel_IsNetGame) == 0) {

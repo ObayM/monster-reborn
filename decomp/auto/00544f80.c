@@ -2,7 +2,7 @@
 
 /* string assign(const string &other): other is the string subobject at this+4 */
 GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *other)) {
-    uint32_t npos = GAME_VAR(uint32_t, String_NoPosition);
+    uint32_t npos = String_NoPosition;
     uint8_t *s = self + 4;
     uint32_t olen = FIELD(uint32_t, other, 8);
     uint32_t n = olen;
@@ -30,7 +30,7 @@ GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *ot
 
     if (n != 0 && n == olen) {
         uint8_t *p = FIELD(uint8_t *, other, 4);
-        if (p == NULL) p = (uint8_t *)String_Empty;
+        if (p == NULL) p = (uint8_t *)ADDR(String_Empty);
         if (p[-1] < 0xfe) {
             uint8_t *old = FIELD(uint8_t *, s, 4);
             if (old != NULL) {
@@ -45,7 +45,7 @@ GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *ot
             FIELD(uint32_t, s, 8) = 0;
             FIELD(uint32_t, s, 0xc) = 0;
             p = FIELD(uint8_t *, other, 4);
-            if (p == NULL) p = (uint8_t *)String_Empty;
+            if (p == NULL) p = (uint8_t *)ADDR(String_Empty);
             FIELD(uint8_t *, s, 4) = p;
             FIELD(uint32_t, s, 8) = FIELD(uint32_t, other, 8);
             FIELD(uint32_t, s, 0xc) = FIELD(uint32_t, other, 0xc);
@@ -57,7 +57,7 @@ GAME_FN(0x544f80, THISCALL, void, Str_Assign_544f80, (uint8_t *self, uint8_t *ot
 
     if ((uint8_t)CALL(StrBuf_Reserve, s, n, 1)) {
         uint8_t *src = FIELD(uint8_t *, other, 4);
-        if (src == NULL) src = (uint8_t *)String_Empty;
+        if (src == NULL) src = (uint8_t *)ADDR(String_Empty);
         uint8_t *dst = FIELD(uint8_t *, s, 4);
         for (uint32_t i = 0; i < n; i++) dst[i] = src[i];
         uint8_t *buf = FIELD(uint8_t *, s, 4);

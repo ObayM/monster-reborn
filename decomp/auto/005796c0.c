@@ -4,10 +4,10 @@
 GAME_FN(0x5796c0, CDECLCALL, uint32_t, Hand_ActivateSpell, (uint32_t side, int32_t idx, uint32_t extra)) {
     uint32_t res = CALL(Field_FindFreeSpellZone, side);
     uint32_t s = side & 1;
-    uint32_t card = GAME_VAR(uint32_t, Player_Hand + (uint32_t)(idx + (int32_t)(s * 0x351)) * 4) & 0xfff;
+    uint32_t card = GAME_VAR(uint32_t, ADDR(Player_Hand) + (uint32_t)(idx + (int32_t)(s * 0x351)) * 4) & 0xfff;
     if ((uint16_t)CALL(Card_Type, card) == 0x16) {
         if ((uint16_t)CALL(Card_SpellIcon, card) == 2) {
-            if (GAME_VAR(uint32_t, FieldPlace_Card + s * 0x351 * 4) & 0xfff) {
+            if (GAME_VAR(uint32_t, ADDR(FieldPlace_Card) + s * 0x351 * 4) & 0xfff) {
                 CALL(Place_Destroy, side, 10, 0, card);
             }
             res = 10;

@@ -20,8 +20,8 @@ GAME_FN(0x586fb0, CDECLCALL, uint16_t, Run_Relinquished, (uint32_t p))
     w1 = FIELD(uint16_t, (void *)p, 2);
     offset = (w1 & 1) * 0xd44 + ((w1 >> 1) & 0x1f) * 0x90;
 
-    if ((FIELD(uint32_t, (void *)Place_Card, offset) & 0xfff) != 0 &&
-        (FIELD(uint8_t, (void *)Place_Flags, offset) & 2) != 0 &&
+    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), offset) & 0xfff) != 0 &&
+        (FIELD(uint8_t, (void *)ADDR(Place_Flags), offset) & 2) != 0 &&
         ebx >= 0) {
         (void)CALL(Place_SendBy, p, out & 0xff, (out >> 8) & 0xff,
                          1 - (out & 0xff), (uint32_t)ebx);

@@ -3,7 +3,7 @@
 GAME_FN(0x57bd90, CDECLCALL, uint32_t, Target_MatterTransporter, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xff;
     uint32_t high = (param_2 >> 8) & 0xff;
-    uint32_t table_word = *(const uint16_t *)(Place_Card + high * 0x90u + (param_2 & 1u) * 0xd44u);
+    uint32_t table_word = *(const uint16_t *)(ADDR(Place_Card) + high * 0x90u + (param_2 & 1u) * 0xd44u);
     uint32_t table_bits = table_word & 0xfff;
 
     if (CALL(Place_CanBeTargeted, low, high) == 0) {

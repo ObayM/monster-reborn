@@ -11,7 +11,7 @@ GAME_FN(0x56d3f0, CDECLCALL, uint32_t, Player_HandIsShown, (uint32_t param_1)) {
     if (r > 0) {
         return 1;
     }
-    if (param_1 == (GAME_VAR(uint8_t, Duel_Phase) & 1)) {
+    if (param_1 == (Duel_Phase & 1)) {
         r = (int32_t)CALL(Field_CountActiveBoth, 0x480);
         if (r > 0) {
             return 1;

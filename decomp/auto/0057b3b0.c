@@ -13,7 +13,7 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, Target_TailorOfTheFickle, (uint32_t unuse
     }
 
     idx = 0x90u * uVar4 + 0xd44u * (uVar6 & 1u);
-    tableVal = FIELD(uint32_t, (void *)Place_Card, idx) & 0xfffu;
+    tableVal = FIELD(uint32_t, (void *)ADDR(Place_Card), idx) & 0xfffu;
     if (tableVal == 0) {
         return 0;
     }
@@ -23,7 +23,7 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, Target_TailorOfTheFickle, (uint32_t unuse
     }
 
     uVar1 = CALL(Place_AttachedTo, uVar6, uVar4);
-    flags = FIELD(uint8_t, (void *)Place_State, idx);
+    flags = FIELD(uint8_t, (void *)ADDR(Place_State), idx);
 
     if ((flags & 2u) && (uint16_t)uVar1 == 0xffffu) {
         uint32_t count = 0;

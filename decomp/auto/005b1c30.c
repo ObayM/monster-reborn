@@ -3,11 +3,11 @@
 GAME_FN(0x5b1c30, CDECLCALL, uint32_t, Cpu_WantsTimeMachine, (uint32_t param_1)) {
     int32_t i = 0;
 
-    if ((GAME_VAR(uint32_t, Trigger_State) & 0x7f00u) != 0) {
+    if ((Trigger_State & 0x7f00u) != 0) {
         do {
-            if ((&GAME_VAR(uint8_t, Trigger_Kinds))[i] == 0x15) {
+            if ((&Trigger_Kinds)[i] == 0x15) {
                 uint32_t loc = CALL(Card_FindLocation,
-                    (&GAME_VAR(uint32_t, Trigger_Places))[i] & 0xffu);
+                    (&Trigger_Places)[i] & 0xffu);
 
                 if (loc != 0x1000u) {
                     uint32_t obj = CALL(Card_At,
@@ -15,7 +15,7 @@ GAME_FN(0x5b1c30, CDECLCALL, uint32_t, Cpu_WantsTimeMachine, (uint32_t param_1))
                         (loc >> 8) & 0xffu,
                         loc >> 16);
 
-                    if (((((&GAME_VAR(uint32_t, Trigger_Places))[i] >> 8) & 1u) ^
+                    if (((((&Trigger_Places)[i] >> 8) & 1u) ^
                          (((uint32_t)*(uint8_t *)(param_1 + 2)) & 1u)) == 0) {
                         uint32_t attr = (uint32_t)*(uint16_t *)obj & 0xfffu;
                         if ((uint16_t)CALL(Card_Level, attr) > 4u)
@@ -39,7 +39,7 @@ GAME_FN(0x5b1c30, CDECLCALL, uint32_t, Cpu_WantsTimeMachine, (uint32_t param_1))
             }
 
             i = i + 1;
-        } while (i < (int32_t)((GAME_VAR(uint32_t, Trigger_State) >> 8) & 0x7fu));
+        } while (i < (int32_t)((Trigger_State >> 8) & 0x7fu));
     }
 
     return 0;

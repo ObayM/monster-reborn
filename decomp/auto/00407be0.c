@@ -2,14 +2,14 @@
 
 /* per-frame tick: periodically calls 0x403c20, then polls the objects in the list at +0x132c until one returns nonzero */
 GAME_FN(0x407be0, CDECLCALL, void, sub_407be0, (void)) {
-    if ((GAME_VAR(uint8_t, Command_State) & 0x7f) == 0) {
-        uint32_t a = GAME_VAR(uint32_t, Event_Current);
-        uint32_t c = GAME_VAR(uint16_t, Event_Arg1);
-        uint32_t e = GAME_VAR(uint16_t, Event_Arg3);
+    if ((GAME_VAR(uint8_t, ADDR(Command_State)) & 0x7f) == 0) {
+        uint32_t a = Event_Current;
+        uint32_t c = Event_Arg1;
+        uint32_t e = Event_Arg3;
         CALL(sub_403c20, (a & 0xffff) >> 15, c, e);
-        uint32_t v = GAME_VAR(uint32_t, Command_State);
+        uint32_t v = Command_State;
         v ^= ((v + 1) ^ v) & 0x7f;
-        GAME_VAR(uint32_t, Command_State) = v;
+        Command_State = v;
     }
     uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
     uint32_t it = FIELD(uint32_t, g, 0x132c);
@@ -28,5 +28,5 @@ GAME_FN(0x407be0, CDECLCALL, void, sub_407be0, (void)) {
         } while (it != end);
     }
     CALL(sub_44ba00);
-    GAME_VAR(uint32_t, Command_State) = GAME_VAR(uint32_t, Command_State) & 0xffffbfff;
+    Command_State = Command_State & 0xffffbfff;
 }

@@ -14,12 +14,12 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, Run_SummonerOfIllusions, (StateObj_5904b0
         return 0;
     }
 
-    switch (GAME_VAR(uint8_t, Ask_RunStep)) {
+    switch (Ask_RunStep) {
     case 0x7a:
         CALL(Event_AddLink,
                    (uint32_t)(self->flag & 1),
                    (uint32_t)self->value,
-                   ((uint32_t)GAME_VAR(uint8_t, Ask_RunCount) << 8) | (uint32_t)(self->flag & 1),
+                   ((uint32_t)Ask_RunCount << 8) | (uint32_t)(self->flag & 1),
                    0xc);
         return 0x78;
 
@@ -28,7 +28,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, Run_SummonerOfIllusions, (StateObj_5904b0
         uint8_t b;
         uint32_t p;
         b = (uint8_t)CALL(Field_FindFreeZone, (uint32_t)(self->flag & 1));
-        GAME_VAR(uint8_t, Ask_RunCount) = b;
+        Ask_RunCount = b;
         uint32_t side = self->flag & 1;
         p = CALL(Table_GetEntry);
         CALL(Summon_SpecialAsk, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);
@@ -53,7 +53,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, Run_SummonerOfIllusions, (StateObj_5904b0
                     uint32_t f;
                     uint32_t g;
                     f = (uint32_t)(self->flag & 1);
-                    g = GAME_VAR(uint32_t, Duel_Seats);
+                    g = GAME_VAR(uint32_t, ADDR(Duel_Seats));
                     if (((((g >> 1) & 3) >> f) & 1) != 0) {
                         CALL(Cpu_PickCard,
                                    (uint32_t)(self->flag & 1),

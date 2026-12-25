@@ -21,7 +21,7 @@ GAME_FN(0x583f40, CDECLCALL, uint32_t, Run_SummonNextForm, (uint8_t *self)) {
         return target & 0xffff0000u;
     }
 
-    mode = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    mode = (uint32_t)Ask_RunStep;
     if (mode == 0x7eu) {
         uint32_t p1 = (uVar5 != 0u ? 0x8000u : 0u) | 0x60u;
         uint32_t r = CALL(Event_Post, p1, 0u, 0u, 0u);

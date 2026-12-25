@@ -29,7 +29,7 @@ GAME_FN(0x461610, THISCALL, void, sub_461610, (uint32_t self))
                 CALL_THIS(sub461610_ld32(vt + 0x38), r, (uint32_t)&l4, (uint32_t)&l0);
                 uint32_t x = sub461610_ld32(first + 0xac) + (uint32_t)((int32_t)l4 / 2);
                 uint32_t y = sub461610_ld32(first + 0xb4) + (uint32_t)((int32_t)l0 / 2);
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), x, y);
+                CALL(sub_47fcb0, Pointer_Object, x, y);
                 return;
             } else {
                 uint32_t nobj = sub461610_ld32(sub461610_ld32(next + 4));
@@ -39,7 +39,7 @@ GAME_FN(0x461610, THISCALL, void, sub_461610, (uint32_t self))
                 CALL_THIS(sub461610_ld32(vt + 0x38), r, (uint32_t)&l0, (uint32_t)&l4);
                 uint32_t x = sub461610_ld32(nobj + 0xac) + (uint32_t)((int32_t)l0 / 2);
                 uint32_t y = sub461610_ld32(nobj + 0xb4) + (uint32_t)((int32_t)l4 / 2);
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), x, y);
+                CALL(sub_47fcb0, Pointer_Object, x, y);
                 return;
             }
         }
@@ -63,6 +63,6 @@ GAME_FN(0x461610, THISCALL, void, sub_461610, (uint32_t self))
         CALL_THIS(sub461610_ld32(evt + 0x38), elem, (uint32_t)&l4, (uint32_t)&l8);
         uint32_t x = sub461610_ld32(first + 0xac) + (uint32_t)((int32_t)l4 / 2);
         uint32_t y = sub461610_ld32(first + 0xb4) + (uint32_t)((int32_t)l8 / 2);
-        CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), x, y);
+        CALL(sub_47fcb0, Pointer_Object, x, y);
     }
 }

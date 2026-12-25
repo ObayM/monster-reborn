@@ -8,7 +8,7 @@ GAME_FN(0x581fc0, CDECLCALL, uint32_t, CanUse_DarkMagicCurtain, (uint8_t *entry)
     if (CALL(Player_CanSpecialSummon, slot) == 0)
         return 0;
 
-    uint8_t *table = (uint8_t *)&GAME_VAR(uint32_t, Player_State) + slot * 0xd44;
+    uint8_t *table = (uint8_t *)&Player_State + slot * 0xd44;
     if ((*(uint32_t *)table & 0x10000) != 0)
         return 0;
 

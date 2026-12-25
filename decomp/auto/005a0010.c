@@ -16,7 +16,7 @@ GAME_FN(0x5a0010, CDECLCALL, uint32_t, Menu_CanViewPile, (uint32_t param_1, uint
         }
     }
     {
-        uint32_t flag = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1;
+        uint32_t flag = (uint8_t)(~Duel_Seats) & 1;
         r = param_1;
         if (param_1 == flag) {
             r = CALL(Duel_CanViewAll);

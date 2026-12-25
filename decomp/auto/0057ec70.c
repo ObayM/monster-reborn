@@ -18,7 +18,7 @@ GAME_FN(0x57ec70, CDECLCALL, uint32_t, Place_CanUseFaceUp, (uint32_t param_1, ui
     ebx = (uint32_t)local[2];
 
     idx = param_2 * 0x24u + a * 0x351u;
-    v = *(uint32_t *)(Place_Card + idx * 4u);
+    v = *(uint32_t *)(ADDR(Place_Card) + idx * 4u);
 
     field = (v >> 24) & 0x7fu;
     bit = (v >> 12) & 1u;

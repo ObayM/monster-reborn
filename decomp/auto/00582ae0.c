@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x582ae0, CDECLCALL, uint32_t, CanUse_MaskOfWeakness, (void *param)) {
-    uint32_t flags = GAME_VAR(uint32_t, Battle_State);
+    uint32_t flags = Battle_State;
     uint32_t side = flags & 1u;
     uint32_t group = (flags >> 8) & 7u;
     uint32_t type = ((uint32_t)FIELD(uint16_t, param, 2) >> 6) & 0x3fu;
@@ -13,10 +13,10 @@ GAME_FN(0x582ae0, CDECLCALL, uint32_t, CanUse_MaskOfWeakness, (void *param)) {
 
     offset = group * 0x90u + side * 0xd44u;
 
-    if ((*(uint32_t *)((uint8_t *)(uintptr_t)Place_Card + offset) & 0xfffu) == 0) {
+    if ((*(uint32_t *)((uint8_t *)(uintptr_t)ADDR(Place_Card) + offset) & 0xfffu) == 0) {
         return 0;
     }
-    if ((*(uint8_t *)((uint8_t *)(uintptr_t)Place_Flags + offset) & 2u) == 0) {
+    if ((*(uint8_t *)((uint8_t *)(uintptr_t)ADDR(Place_Flags) + offset) & 2u) == 0) {
         return 0;
     }
 

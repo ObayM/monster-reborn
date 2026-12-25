@@ -60,6 +60,6 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
     FIELD(uint32_t, param_1, 4) = 0;
     FIELD(uint32_t, param_1, 8) = 0;
     FIELD(uint32_t, param_1, 0xc) = 0;
-    CALL(String_AssignSub, param_1, 0x5f6db0, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, param_1, 0x5f6db0, 0, String_NoPosition);
     return param_1;
 }

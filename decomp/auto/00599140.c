@@ -8,24 +8,24 @@ _Static_assert(offsetof(CardRef, value) == 0 && offsetof(CardRef, side) == 2, "C
 
 /* can this card be given up, with the rest still able to make up the levels? */
 GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, uint32_t b, uint32_t c)) {
-    uint32_t local_b0 = GAME_VAR(uint32_t, Ask_CostStep) & 0xff;
-    uint32_t uVar10 = (uint32_t)GAME_VAR(uint16_t, Ask_RunStep) >> 8;
+    uint32_t local_b0 = GAME_VAR(uint32_t, ADDR(Ask_CostStep)) & 0xff;
+    uint32_t uVar10 = (uint32_t)GAME_VAR(uint16_t, ADDR(Ask_RunStep)) >> 8;
     uint32_t card = 0;
     uint32_t idx;
 
     idx = CALL(Ritual_Find, (uint32_t)p->value);
-    uint32_t named = FIELD(uint32_t, &GAME_VAR(uint32_t, Ritual_List), idx * 4) & 0x1fff;
+    uint32_t named = FIELD(uint32_t, &Ritual_List, idx * 4) & 0x1fff;
 
     if (b == 0) {
         uint32_t off = ((a & 1) * 0xd44) + c * 0x90;
 
-        card = FIELD(uint16_t, &GAME_VAR(uint16_t, Place_Card), off) & 0xfff;
+        card = FIELD(uint16_t, &GAME_VAR(uint16_t, ADDR(Place_Card)), off) & 0xfff;
 
         if (CALL(Place_CanTribute, (uint32_t)(p->side & 1), a, c) == 0) {
             return 0;
         }
         if (a != (uint32_t)(p->side & 1)) {
-            if ((FIELD(uint8_t, &GAME_VAR(uint8_t, Place_Flags), off) & 2) == 0) {
+            if ((FIELD(uint8_t, &Place_Flags, off) & 2) == 0) {
                 return 0;
             }
         }
@@ -40,7 +40,7 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, u
     } else if (b == 0xb) {
         uint32_t index = ((a & 1) * 0x351) + c;
 
-        card = FIELD(uint16_t, &GAME_VAR(uint16_t, Player_Hand), index * 4) & 0xfff;
+        card = FIELD(uint16_t, &GAME_VAR(uint16_t, ADDR(Player_Hand)), index * 4) & 0xfff;
 
         if (a != (uint32_t)(p->side & 1)) {
             return 0;
@@ -82,12 +82,12 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, u
     uint32_t outCount = 0;
 
     uint32_t side = (uint32_t)(p->side & 1);
-    uint32_t count = FIELD(uint8_t, &GAME_VAR(uint8_t, Player_HandCount), side * 0xd44);
+    uint32_t count = FIELD(uint8_t, &Player_HandCount, side * 0xd44);
     if (count != 0) {
         uint32_t i = 0;
         do {
             if (!(b == 0xb && c == i)) {
-                card = FIELD(uint16_t, &GAME_VAR(uint16_t, Player_Hand),
+                card = FIELD(uint16_t, &GAME_VAR(uint16_t, ADDR(Player_Hand)),
                              side * 0xd44 + i * 4) & 0xfff;
 
                 uint32_t id = CALL(Card_Kind, card);
@@ -101,7 +101,7 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, u
 
             i++;
             side = (uint32_t)(p->side & 1);
-            count = FIELD(uint8_t, &GAME_VAR(uint8_t, Player_HandCount), side * 0xd44);
+            count = FIELD(uint8_t, &Player_HandCount, side * 0xd44);
         } while (i < count);
     }
 
@@ -119,7 +119,7 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, u
                     }
                 } else {
                     uint32_t os = outer & 1;
-                    if ((FIELD(uint8_t, &GAME_VAR(uint8_t, Place_Flags),
+                    if ((FIELD(uint8_t, &Place_Flags,
                                rowOff + os * 0xd44) & 2) != 0) {
                         include = 1;
                     }
@@ -127,7 +127,7 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, u
 
                 if (include && outCount < 0x2a) {
                     uint32_t os = outer & 1;
-                    uint16_t raw = FIELD(uint16_t, &GAME_VAR(uint16_t, Place_Card),
+                    uint16_t raw = FIELD(uint16_t, &GAME_VAR(uint16_t, ADDR(Place_Card)),
                                          rowOff + os * 0xd44);
                     local_a8[outCount] = CALL(Card_Level, (uint32_t)(raw & 0xfff)) & 0xffff;
                     outCount++;

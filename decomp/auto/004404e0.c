@@ -35,7 +35,7 @@ GAME_FN(0x4404e0, THISCALL, uint8_t *, sub_4404e0, (uint8_t *self, uint32_t para
 
         b = (i == 0) ? 1u : (param_4 & 1u);
         w = (uint16_t)(((((b & 1u) << 1) | (i & 1u)) << 14) |
-                       (GAME_VAR(uint8_t, Duel_Seats) & 1u) | 0x3eu);
+                       (Duel_Seats & 1u) | 0x3eu);
 
         wslot = (uint16_t *)((uint8_t *)guest_frame() + 0x28);
         *wslot = w;

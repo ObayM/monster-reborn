@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static uint8_t LookupBit_5b2e60(uint32_t player, uint32_t slot) {
-    return ((const uint8_t *)&GAME_VAR(uint8_t, Place_Flags))[slot * 0x90 + player * 0xd44];
+    return ((const uint8_t *)&Place_Flags)[slot * 0x90 + player * 0xd44];
 }
 
 static uint32_t PositiveNeg_5b2e60(uint32_t x) {
@@ -21,7 +21,7 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, Cpu_WantsBattleBoost, (uint8_t *param)) {
     }
 
     uint32_t cardFlag = flags & 1u;
-    uint32_t g = GAME_VAR(uint32_t, Battle_State) & 0xffffu;
+    uint32_t g = Battle_State & 0xffffu;
     uint32_t bit0 = g & 1u;
     uint32_t bit1 = (g >> 1) & 1u;
     uint32_t bits8 = (g >> 8) & 7u;

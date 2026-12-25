@@ -2,12 +2,12 @@
 
 GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t param_2, uint32_t param_3, uint32_t param_4)) {
     GAME_VAR(uint16_t, 0x00a582a0) = (uint16_t)(((uint32_t)param_2 << 1) | (param_1 & 1u));
-    GAME_VAR(uint16_t, Selection_Picked) = 0;
+    Selection_Picked = 0;
 
     CALL(MemZero, 0x00a582a4u, 0x200u);
     CALL(MemZero, 0x00a584a4u, 0x100u);
 
-    uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u) >> (param_1 & 31u)) & 1u;
+    uint32_t bit = ((((uint32_t)Duel_Seats >> 1) & 3u) >> (param_1 & 31u)) & 1u;
     if (param_2 < 6 || bit == 0) {
         CALL(Selection_Build, param_1, param_3, param_4);
 

@@ -4,9 +4,9 @@ GAME_FN(0x59d8f0, CDECLCALL, uint32_t, Field_RunCardOfSafeReturn, (void)) {
     uint32_t result = 0;
     uint32_t i = 0;
     do {
-        uint32_t ebp = (GAME_VAR(uint8_t, Duel_Phase) & 1) ^ i;
+        uint32_t ebp = (Duel_Phase & 1) ^ i;
         uint32_t slot = ebp & 1;
-        uint32_t *p = (uint32_t *)(SpellPlace_State + slot * 0x351 * 4);
+        uint32_t *p = (uint32_t *)(ADDR(SpellPlace_State) + slot * 0x351 * 4);
         uint32_t n = 5;
         do {
             uint32_t raw = FIELD(uint32_t, p, -0x8c);

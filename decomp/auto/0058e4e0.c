@@ -4,7 +4,7 @@ GAME_FN(0x58e4e0, CDECLCALL, uint16_t, Run_Chimera, (uint8_t *param_1, uint32_t 
     uint8_t *p = param_1;
     if ((*(uint8_t *)(p + 4) & 0x4) != 0)
         return 0;
-    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80)
+    if (Ask_RunStep != 0x80)
         return 0;
     uint32_t r = CALL(Effect_CanActivate, (uint32_t)p, param_2, 0);
     if (r == 0)

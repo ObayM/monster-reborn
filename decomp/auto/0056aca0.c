@@ -19,15 +19,15 @@ GAME_FN(0x56aca0, CDECLCALL, uint32_t, Place_RemoveMarksFrom, (uint32_t param_1,
     uint32_t offset = edx;
     uint32_t eax_state = eax;
 
-    if (GAME_VAR(uint16_t, Place_LinkCount + offset) == 0) {
+    if (GAME_VAR(uint16_t, ADDR(Place_LinkCount) + offset) == 0) {
         return eax_state;
     }
 
     uint32_t ebx = 0;
 
     for (;;) {
-        uint8_t al = GAME_VAR(uint8_t, Place_LinkKind + offset + ebx * 2u) & 0x0fu;
-        uint16_t cx = GAME_VAR(uint16_t, Place_LinkFrom + offset + ebx * 2u);
+        uint8_t al = GAME_VAR(uint8_t, ADDR(Place_LinkKind) + offset + ebx * 2u) & 0x0fu;
+        uint16_t cx = GAME_VAR(uint16_t, ADDR(Place_LinkFrom) + offset + ebx * 2u);
 
         eax_state = (eax_state & 0xffffff00u) | (uint32_t)al;
 
@@ -58,7 +58,7 @@ GAME_FN(0x56aca0, CDECLCALL, uint32_t, Place_RemoveMarksFrom, (uint32_t param_1,
 
     bottom_check:
         {
-            uint16_t curcount = GAME_VAR(uint16_t, Place_LinkCount + offset);
+            uint16_t curcount = GAME_VAR(uint16_t, ADDR(Place_LinkCount) + offset);
             if ((int32_t)ebx < (int32_t)(uint32_t)curcount) {
                 continue;
             }

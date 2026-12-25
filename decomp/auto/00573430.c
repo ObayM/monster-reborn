@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 GAME_FN(0x573430, CDECLCALL, void, Command_HandToBanished, (void)) {
-#define STATE GAME_VAR(uint32_t, Command_State)
-#define CARD GAME_VAR(uint32_t, Moving_Card)
-    uint32_t side = GAME_VAR(uint16_t, Event_Current) >> 15, place = GAME_VAR(uint16_t, Event_Arg1), flags = GAME_VAR(uint16_t, Event_Arg3);
-    if (GAME_VAR(uint16_t, Event_Arg2) == 0) return;
+#define STATE Command_State
+#define CARD Moving_Card
+    uint32_t side = GAME_VAR(uint16_t, ADDR(Event_Current)) >> 15, place = Event_Arg1, flags = Event_Arg3;
+    if (GAME_VAR(uint16_t, ADDR(Event_Arg2)) == 0) return;
     switch (STATE & 0x7f) {
     case 0:
         STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
         break;
     case 1: {
-        uint32_t *slot = (uint32_t *)(Player_Hand + side * 0xd44 + place * 4);
+        uint32_t *slot = (uint32_t *)(ADDR(Player_Hand) + side * 0xd44 + place * 4);
         uint16_t how[2];
         CALL(Card_Copy, 0xa558b0, slot);
         *slot &= 0xfffff000;
@@ -22,7 +22,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_HandToBanished, (void)) {
     }
     case 2:
         if (CALL(List_AnyPredicateTrue_44ba10) != 0) return;
-        if (GAME_VAR(uint16_t, Event_Arg2) != 0) CALL(Hand_CloseGaps, side);
+        if (GAME_VAR(uint16_t, ADDR(Event_Arg2)) != 0) CALL(Hand_CloseGaps, side);
         if (flags & 0x10) CARD = (CARD & 0xffefffff) | 0x80000;
         if (flags & 0x20) CARD = (CARD & 0xfff7ffff) | 0x100000;
         if (flags & 1) CARD |= 0x400000;

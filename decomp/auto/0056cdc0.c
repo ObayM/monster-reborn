@@ -3,12 +3,12 @@
 GAME_FN(0x56cdc0, CDECLCALL, int32_t, Grave_CountMonsters, (uint32_t param_1)) {
     uint32_t idx = param_1 & 1;
     uint32_t stride = idx * 3396u; /* 0xd44 */
-    uint32_t count = *(volatile uint8_t *)(Player_GraveCount + stride);
+    uint32_t count = *(volatile uint8_t *)(ADDR(Player_GraveCount) + stride);
     int32_t result = 0;
 
     if (count != 0) {
         uint32_t i = 0;
-        uint32_t addr = Player_Grave + stride;
+        uint32_t addr = ADDR(Player_Grave) + stride;
 
         for (;;) {
             uint32_t value = (uint32_t)(*(volatile uint16_t *)addr) & 0xfff;
@@ -17,7 +17,7 @@ GAME_FN(0x56cdc0, CDECLCALL, int32_t, Grave_CountMonsters, (uint32_t param_1)) {
                 result++;
             }
 
-            count = *(volatile uint8_t *)(Player_GraveCount + stride);
+            count = *(volatile uint8_t *)(ADDR(Player_GraveCount) + stride);
             i++;
             addr += 4;
             if ((int32_t)i >= (int32_t)count) {

@@ -10,18 +10,18 @@ struct CardSlot {
 _Static_assert(offsetof(CardSlot, id) == 0 && offsetof(CardSlot, flags) == 2 && offsetof(CardSlot, bits) == 4, "CardSlot");
 
 GAME_FN(0x595360, CDECLCALL, uint32_t, Ask_FairysHandMirror, (CardSlot *a, CardSlot *b)) {
-    if (GAME_VAR(uint8_t, Ask_TargetStep) == 0) {
+    if (Ask_TargetStep == 0) {
         a->bits &= 0x1fff;
-        uint32_t bit = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1);
+        uint32_t bit = (((uint32_t)Duel_Seats >> 1) & 3) >> (a->flags & 1);
         if ((bit & 1) == 0) {
             uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0x14);
             uint32_t id = CALL(Card_Name, (uint32_t)b->id);
             CALL(Format_ExpandString, buf, 0x8a, id);
             CALL(Dialog_SetText, buf);
         }
-        uint32_t al = GAME_VAR(uint8_t, Ask_TargetStep);
+        uint32_t al = Ask_TargetStep;
         uint32_t val = ((al + 1) & 0xff) ^ al;
-        GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)val;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)val;
         return 0;
     }
 
@@ -35,7 +35,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, Ask_FairysHandMirror, (CardSlot *a, CardS
         esi_val = ORIG_STACK(uint32_t, 0x10);
     }
 
-    uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1)) & 1;
+    uint32_t bit = ((((uint32_t)Duel_Seats >> 1) & 3) >> (a->flags & 1)) & 1;
     if (bit != 0) {
         for (uint32_t ebx = 0; ebx < 2; ebx++) {
             uint32_t edi = (uint32_t)(((uint32_t)a->flags & 1) ^ ebx);
@@ -54,9 +54,9 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, Ask_FairysHandMirror, (CardSlot *a, CardS
 
     CALL(Hint_WrongTarget);
     if (CALL(Pick_ClickedOn, esi_val) != 0) {
-        uint32_t t0 = GAME_VAR(uint32_t, Cursor_Place);
-        uint32_t t1 = GAME_VAR(uint32_t, Cursor_Index);
-        uint32_t t2 = GAME_VAR(uint32_t, Cursor_Player);
+        uint32_t t0 = Cursor_Place;
+        uint32_t t1 = Cursor_Index;
+        uint32_t t2 = Cursor_Player;
         uint32_t sum = t1 + t0;
         if (CALL(Effect_CanRetarget, (uint32_t)b, t2, sum) != 0) {
             if (CALL(Ask_ConfirmTarget, (uint32_t)a, t2, sum) != 0) {
@@ -64,10 +64,10 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, Ask_FairysHandMirror, (CardSlot *a, CardS
             }
         }
     }
-    if ((GAME_VAR(uint32_t, Input_Pressed) & 0x102) != 0) {
-        uint32_t al = GAME_VAR(uint8_t, Ask_TargetStep);
+    if ((Input_Pressed & 0x102) != 0) {
+        uint32_t al = Ask_TargetStep;
         uint32_t val = ((al - 1) & 0xff) ^ al;
-        GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)val;
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)val;
     }
     return 0;
 }

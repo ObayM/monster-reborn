@@ -17,7 +17,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
     if ((cmd->attr & 4) != 0)
         return 0;
 
-    state = GAME_VAR(uint8_t, Ask_RunStep);
+    state = Ask_RunStep;
     idx = state - 100u;
     if (idx > 0x1cu)
         return 0;
@@ -37,7 +37,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
     }
 
     case 0x7d: {
-        uint16_t flag = GAME_VAR(uint16_t, Dialog_Answer);
+        uint16_t flag = Dialog_Answer;
         return (flag != 0) ? 0x7fu : 100u;
     }
 
@@ -54,10 +54,10 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
         if (cmp < 1)
             return 100;
 
-        field = GAME_VAR(uint32_t, Duel_Seats);
+        field = GAME_VAR(uint32_t, ADDR(Duel_Seats));
         bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
         if (((((field >> 1) & 3u) >> bit) & 1u) != 0) {
-            GAME_VAR(uint16_t, Dialog_Answer) = 1;
+            Dialog_Answer = 1;
             return 0x7d;
         }
 
@@ -78,7 +78,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
         if (present != 0) {
             uint16_t w = cmd->flags;
             uint32_t table_index = (uint32_t)(w & 1u);
-            uint32_t table_value = GAME_VAR(uint8_t, Player_HandCount + table_index * 0xd44u);
+            uint32_t table_value = GAME_VAR(uint8_t, ADDR(Player_HandCount) + table_index * 0xd44u);
             uint32_t arg = ((uint32_t)w << 15) | 0x1fu;
             uint8_t low;
             uint16_t old_word;
@@ -86,11 +86,11 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
 
             CALL(Event_Post, arg, 0x1a8, table_value, 0);
 
-            low = GAME_VAR(uint8_t, Ask_RunStep);
-            old_word = GAME_VAR(uint16_t, Ask_RunStep);
+            low = Ask_RunStep;
+            old_word = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
             new_word = (uint16_t)((uint16_t)(uint8_t)(~low) ^
                                   (uint16_t)((old_word & 0xff00u) - 1u));
-            GAME_VAR(uint16_t, Ask_RunStep) = new_word;
+            GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = new_word;
 
             return ((new_word & 0xff00u) != 0) ? 0x7eu : 100u;
         }
@@ -98,8 +98,8 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
     }
 
     case 0x80: {
-        uint8_t current = GAME_VAR(uint8_t, Ask_RunStep);
-        GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((2u << 8) | current);
+        uint8_t current = Ask_RunStep;
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)((2u << 8) | current);
         return 0x7f;
     }
 

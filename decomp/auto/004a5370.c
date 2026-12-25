@@ -6,7 +6,7 @@ GAME_FN(0x4a5370, THISCALL, void, String_AssignTrimSlash, (uint32_t self, uint32
     uint32_t p, ebp, ebx, edi, saved, eax, ecx;
     uint8_t c;
 
-    CALL(String_AssignSub, s, str, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, s, str, 0, String_NoPosition);
     if (FIELD(uint32_t, self, 0x1c) == 0) return;
 
     p = FIELD(uint32_t, s, 4);

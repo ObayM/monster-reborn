@@ -40,7 +40,7 @@ GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (uint8_t *self)) {
         uint32_t len = 0;
         int convert = 1;
         if (src == NULL)
-            src = (const uint8_t *)String_Empty;
+            src = (const uint8_t *)ADDR(String_Empty);
         strA[0] = 0;
         CALL(RefString_Release, strA, 0);
         while (src[len] != 0)
@@ -55,7 +55,7 @@ GAME_FN(0x560ed0, THISCALL, uint32_t, TextImage_Draw, (uint8_t *self)) {
         if (strA[2] != 0) {
             const uint8_t *p = (const uint8_t *)strA[1];
             if (p == NULL)
-                p = (const uint8_t *)String_Empty;
+                p = (const uint8_t *)ADDR(String_Empty);
             if (*p == 0x40)
                 convert = 0;
         }

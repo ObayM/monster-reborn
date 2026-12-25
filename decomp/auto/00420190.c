@@ -14,7 +14,7 @@ GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings, (uint8_t *self
     t1[0] = self[0xa8];
     CALL(RefString_Release, t1, 0);
 
-    uint32_t limit = GAME_VAR(uint32_t, String_NoPosition);
+    uint32_t limit = String_NoPosition;
     CALL(String_AssignSub, t1, self + 0xa8, 0, limit);
 
     CALL(String_Construct, t2, (const char *)STR(0x5eb978, "PlayerName"), alloc + 0);
@@ -30,7 +30,7 @@ GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings, (uint8_t *self
     scratch[10] = 0;
     scratch[11] = 0;
 
-    limit = GAME_VAR(uint32_t, String_NoPosition);
+    limit = String_NoPosition;
     CALL(String_AssignSub, t1, self + 0xbc, 0, limit);
 
     CALL(String_Construct, t2, (const char *)STR(0x5eb960, "HostName"), alloc + 1);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
-    uint32_t g = GAME_VAR(uint32_t, Ask_TargetStep);
+    uint32_t g = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
     switch ((uint8_t)(g & 0xffu)) {
     case 0: {
         uint16_t *p4 = (uint16_t *)(param_1 + 4);
@@ -11,7 +11,7 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
         break;
     }
     case 1: {
-        uint8_t v = (uint8_t)((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u);
+        uint8_t v = (uint8_t)((Duel_Seats >> 1) & 3u);
         uint8_t shifted = (uint8_t)(v >> (param_1[2] & 1));
         if ((uint8_t)(~shifted) & 1u)
             CALL(Dialog_SetText, 0x37);
@@ -19,9 +19,9 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
     }
     case 2: {
         CALL(Selection_Open, (uint32_t)(param_1[2] & 1), 0x1a, 0x47b, 0);
-        uint32_t g2 = GAME_VAR(uint32_t, Ask_TargetStep);
+        uint32_t g2 = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
         uint16_t low = (uint16_t)(uint8_t)((uint8_t)(g2 & 0xffu) + 1u);
-        GAME_VAR(uint32_t, Ask_TargetStep) = (g2 & 0xffff0000u) | (uint32_t)low;
+        GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = (g2 & 0xffff0000u) | (uint32_t)low;
         return 0;
     }
     case 3: {
@@ -30,9 +30,9 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
         uint16_t u2 = (uint16_t)(u1 ^ (uint16_t)a);
         uint8_t b = (uint8_t)((g >> 8) & 0xffu);
 
-        GAME_VAR(uint32_t, Ask_TargetStep) = (g & 0xffff0000u) | (uint32_t)u2;
+        GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = (g & 0xffff0000u) | (uint32_t)u2;
 
-        if ((uint16_t)b < GAME_VAR(uint16_t, Dialog_Answer)) {
+        if ((uint16_t)b < Dialog_Answer) {
             uint32_t pu = CALL(sub_40cd00, (uint32_t)(u1 >> 8));
             uint32_t *pu32 = (uint32_t *)(uintptr_t)pu;
             uint32_t v = *pu32;
@@ -58,16 +58,16 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
 
         uint8_t bVar = (uint8_t)((uint8_t)(a + 1u) ^ a);
         uint16_t low = (uint16_t)(u2 ^ (uint16_t)bVar);
-        GAME_VAR(uint32_t, Ask_TargetStep) = (g & 0xffff0000u) | (uint32_t)low;
+        GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = (g & 0xffff0000u) | (uint32_t)low;
         return 0;
     }
     default:
         return 1;
     }
 
-    uint32_t gg = GAME_VAR(uint32_t, Ask_TargetStep);
+    uint32_t gg = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
     uint8_t a = (uint8_t)(gg & 0xffu);
     uint8_t bVar = (uint8_t)((uint8_t)(a + 1u) ^ a);
-    GAME_VAR(uint32_t, Ask_TargetStep) = gg ^ (uint32_t)bVar;
+    GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = gg ^ (uint32_t)bVar;
     return 0;
 }

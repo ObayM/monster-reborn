@@ -7,7 +7,7 @@ GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t p
     uint64_t r;
     uint32_t lo, hi;
 
-    loc[0] = GAME_VAR(uint32_t, Pointer_Object);
+    loc[0] = Pointer_Object;
     CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&loc[2], (uint32_t)(uintptr_t)&loc[1]);
 
     if (p2 - 0xb > 3) {

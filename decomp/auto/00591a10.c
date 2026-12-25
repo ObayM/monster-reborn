@@ -6,9 +6,9 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, Fusion_FindMaterial, (uint32_t param_1, u
     uint16_t p2 = (uint16_t)param_2;
     uint16_t p3 = (uint16_t)param_3;
     uint16_t p4 = (uint16_t)param_4;
-    uint8_t *tblA = (uint8_t *)Place_Card + ebp;
-    uint8_t *tblB = (uint8_t *)Player_Hand + ebp;
-    uint8_t *cntp = (uint8_t *)Player_HandCount + ebp;
+    uint8_t *tblA = (uint8_t *)ADDR(Place_Card) + ebp;
+    uint8_t *tblB = (uint8_t *)ADDR(Player_Hand) + ebp;
+    uint8_t *cntp = (uint8_t *)ADDR(Player_HandCount) + ebp;
     uint32_t i, entry, id, code, res;
 
     for (i = 0; i < 5; i++) {

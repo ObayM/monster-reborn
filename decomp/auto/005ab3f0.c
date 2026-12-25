@@ -12,8 +12,8 @@ GAME_FN(0x5ab3f0, CDECLCALL, uint32_t, Summon_CheckValkyrion, (uint32_t player))
     for (k = 0; k < 3; k++) {
         uint32_t id = ids[k];
         uint32_t cardId = CALL(Card_FromKind, (uint32_t)(uint16_t)id) & 0xffffu;
-        uint32_t baseA = Place_Card + (player & 1u) * 0xd44u;
-        uint32_t baseB = Place_Card + ((1u - (player & 1u)) & 1u) * 0xd44u;
+        uint32_t baseA = ADDR(Place_Card) + (player & 1u) * 0xd44u;
+        uint32_t baseB = ADDR(Place_Card) + ((1u - (player & 1u)) & 1u) * 0xd44u;
         uint32_t flag = 0;
         uint32_t i;
 

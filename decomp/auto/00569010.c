@@ -2,7 +2,7 @@
 
 GAME_FN(0x569010, CDECLCALL, uint32_t, Deck_TakeAt, (uint32_t side, int32_t idx, uint32_t out)) {
     uint32_t s = side & 1;
-    uint16_t *hdr = (uint16_t *)(Player_HandCount + s * 0xd44);
+    uint16_t *hdr = (uint16_t *)(ADDR(Player_HandCount) + s * 0xd44);
     uint32_t *p;
     uint32_t cl;
     uint16_t nh;
@@ -11,7 +11,7 @@ GAME_FN(0x569010, CDECLCALL, uint32_t, Deck_TakeAt, (uint32_t side, int32_t idx,
     if (idx >= (int32_t)(*hdr >> 8)) {
         return 0;
     }
-    p = (uint32_t *)(Player_Deck + (idx + s * 0x351) * 4);
+    p = (uint32_t *)(ADDR(Player_Deck) + (idx + s * 0x351) * 4);
     CALL(Card_Copy, out, p);
     cl = *hdr;
     nh = (uint16_t)((((~cl) & 0xff)) ^ ((cl & 0xff00) - 1));

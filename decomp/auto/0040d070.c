@@ -66,7 +66,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
                 a = e & 1u;
                 kind = (e >> 6) & 0xffu;
                 {
-                    uint8_t bv = GAME_VAR(uint8_t, Player_GraveCount + 3396u * a);
+                    uint8_t bv = GAME_VAR(uint8_t, ADDR(Player_GraveCount) + 3396u * a);
                     bad = (((uint32_t)bv ^ kind) & 0xffffu) != 0;
                 }
             } else {

@@ -21,7 +21,7 @@ GAME_FN(0x57ee80, CDECLCALL, uint32_t, Effect_CanQueue, (uint32_t p1, uint32_t p
     if ((v & 0x3000) == 0x1000 && (v & 0x3e) <= 0x14) {
         idx = (v >> 1) & 0x1f;
         bit = v & 1;
-        if ((GAME_VAR(uint8_t, Place_State + idx * 0x90 + bit * 0xd44) & 0x20) != 0)
+        if ((GAME_VAR(uint8_t, ADDR(Place_State) + idx * 0x90 + bit * 0xd44) & 0x20) != 0)
             return 0;
     }
     return CALL(Effect_CanUse, (uint32_t)(uintptr_t)s, 0);

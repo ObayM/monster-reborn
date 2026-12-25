@@ -88,11 +88,11 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, Pile_DestroyCard,
         for (;;) {
             uint32_t u = (outer == 0u) ? side : (1u - side);
             uint32_t base = (u & 1u) * 0xd44u;
-            uint32_t flag_addr = Place_Flags + base + outer * 0x90u;
+            uint32_t flag_addr = ADDR(Place_Flags) + base + outer * 0x90u;
             int32_t j;
             *slot_ptr = flag_addr;
             for (j = 0; j < 5; j++) {
-                uint32_t word_addr = Place_Card + base + (uint32_t)j * 0x90u;
+                uint32_t word_addr = ADDR(Place_Card) + base + (uint32_t)j * 0x90u;
                 uint32_t flagp = *slot_ptr;
                 uint16_t cw16 = *(volatile uint16_t *)(uintptr_t)word_addr;
                 uint32_t cid = (uint32_t)cw16 & 0xfffu;
@@ -129,7 +129,7 @@ done:
     {
         uint32_t w = *(volatile uint32_t *)pcard;
         uint32_t val = (((w >> 12) & 1u) + ((w >> 24) & 0x7fu) * 2u) & 0xffffu;
-        uint32_t c = (uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        uint32_t c = (uint32_t)Duel_Phase & 1u;
         uint32_t hi = ((int32_t)a5 > 0) ? 1u : 0u;
         return (uint32_t)CALL(Trigger_Post, c, 0x1fu, val | (hi << 16));
     }

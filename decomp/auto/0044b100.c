@@ -12,7 +12,7 @@ GAME_FN(0x44b100, THISCALL, uint32_t, sub_44b100,
     copy[1] = 0;
     copy[2] = 0;
     copy[3] = 0;
-    CALL(String_AssignSub, copy, str, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, copy, str, 0, String_NoPosition);
 
     edi = CALL(sub_55da10, self + 0x14, copy[0], copy[1], copy[2], copy[3]);
 

@@ -3,7 +3,7 @@
 /* gives the monster to the player who should have it, or destroys it when there's no room */
 GAME_FN(0x5743f0, CDECLCALL, uint32_t, Monster_SettleController, (uint32_t p1, int32_t p2)) {
     uint32_t a = p1 & 1;
-    uint32_t flags = FIELD(uint32_t, Place_Card, ((uint32_t)p2 * 0x24 + a * 0x351) * 4);
+    uint32_t flags = FIELD(uint32_t, ADDR(Place_Card), ((uint32_t)p2 * 0x24 + a * 0x351) * 4);
     if ((flags & 0xfff) == 0) {
         return 0;
     }

@@ -5,10 +5,10 @@ GAME_FN(0x58e1f0, CDECLCALL, uint16_t, Run_CardDestruction, (uint8_t *param_1)) 
         return 0;
     }
 
-    uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
+    uint8_t mode = Ask_RunStep;
 
     if (mode == 0x7e) {
-        uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        uint32_t bit = Duel_Phase & 1u;
         uint32_t word = *(uint16_t *)(param_1 + (4u - bit) * 2u);
         CALL(Player_Draw, 1u - bit, word);
         CALL(Trigger_Release);
@@ -17,7 +17,7 @@ GAME_FN(0x58e1f0, CDECLCALL, uint16_t, Run_CardDestruction, (uint8_t *param_1)) 
 
     if (mode == 0x7f) {
         CALL(Trigger_Hold);
-        uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        uint32_t bit = Duel_Phase & 1u;
         uint32_t word = *(uint16_t *)(param_1 + 6u + bit * 2u);
         CALL(Player_Draw, bit, word);
         return 0x7e;
@@ -25,9 +25,9 @@ GAME_FN(0x58e1f0, CDECLCALL, uint16_t, Run_CardDestruction, (uint8_t *param_1)) 
 
     if (mode == 0x80) {
         for (uint32_t ebp = 0; ebp < 2; ebp++) {
-            uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1u;
+            uint32_t bit = Duel_Phase & 1u;
             uint32_t esi = bit ^ ebp;
-            volatile uint8_t *table = (volatile uint8_t *)(Player_HandCount + esi * 0xD44u);
+            volatile uint8_t *table = (volatile uint8_t *)(ADDR(Player_HandCount) + esi * 0xD44u);
 
             uint8_t first = *table;
             *(uint16_t *)(param_1 + 6u + esi * 2u) = (uint16_t)first;

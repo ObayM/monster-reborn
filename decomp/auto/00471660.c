@@ -52,15 +52,15 @@ GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
 
         uint32_t list = FIELD(uint32_t, self, 0xdc8);
         uint32_t elemStr = FIELD(uint32_t, list + off, 4);
-        CALL(String_AssignSub, (uint32_t)&s, elemStr, 0u, GAME_VAR(uint32_t, String_NoPosition));
+        CALL(String_AssignSub, (uint32_t)&s, elemStr, 0u, String_NoPosition);
         CALL_THIS(AT_Str_ExtractFilename, self, (uint32_t)&s);
 
         uint32_t other = FIELD(uint32_t, self, 0x2c4);
         if (other == 0)
-            other = String_Empty;
+            other = ADDR(String_Empty);
         uint32_t sp = (uint32_t)s.ptr;
         if (sp == 0)
-            sp = String_Empty;
+            sp = ADDR(String_Empty);
 
         if (CALL(StrICmp_5cdb20, sp, other) == 0) {
             LocalStr_Release(&s);

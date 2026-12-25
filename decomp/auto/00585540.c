@@ -29,18 +29,18 @@ GAME_FN(0x585540, CDECLCALL, uint16_t, Run_ClawOfHermos, (EventSlot *slot)) {
         return 0u;
     }
 
-    mode = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    mode = (uint32_t)Ask_RunStep;
 
     if (mode == 0x7fu) {
         rand_val = CALL(Rand_Range, 2);
         w1 = FIELD(uint16_t, slot, 2);
-        global_word = GAME_VAR(uint16_t, Dialog_Answer);
+        global_word = Dialog_Answer;
         p1 = ((((rand_val & 0xffff0000u) | (uint32_t)w1) << 15) | 0xe0u);
         p4 = ((uint32_t)(uint8_t)w1 >> 1) & 0x1fu;
         CALL(Event_Post, p1, (uint32_t)global_word, rand_val, p4);
 
         w1b = FIELD(uint16_t, slot, 2);
-        global_word2 = GAME_VAR(uint16_t, Dialog_Answer);
+        global_word2 = Dialog_Answer;
         w0 = FIELD(uint16_t, slot, 0);
         b = (uint32_t)(uint8_t)w1b;
         eq = (rand_val == (uint32_t)global_word2) ? 1u : 0u;
@@ -54,12 +54,12 @@ GAME_FN(0x585540, CDECLCALL, uint16_t, Run_ClawOfHermos, (EventSlot *slot)) {
     }
 
     if (mode == 0x80u) {
-        uint32_t bits = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats)) >> 1) & 3u;
+        uint32_t bits = (((uint32_t)Duel_Seats) >> 1) & 3u;
         uint32_t shift = (uint32_t)FIELD(uint8_t, slot, 2) & 1u;
 
         if (((bits >> shift) & 1u) != 0u) {
             rand_val = CALL(Rand_Range, 2);
-            GAME_VAR(uint16_t, Dialog_Answer) = (uint16_t)rand_val;
+            Dialog_Answer = (uint16_t)rand_val;
             return 0x7fu;
         }
         CALL(Dialog_SetText, 0x38);

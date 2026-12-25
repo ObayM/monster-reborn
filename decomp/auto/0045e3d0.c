@@ -16,7 +16,7 @@ GAME_FN(0x45e3d0, THISCALL, uint32_t, sub_45e3d0, (State_45e3d0 *self)) {
     int32_t old14 = self->f14;
     self->f14 = (int32_t)((uint32_t)old14 + (old14 < 0x100 ? 4u : 0u));
 
-    uint32_t src = GAME_VAR(uint32_t, Cursor_CardObject);
+    uint32_t src = Cursor_CardObject;
     if (src == 0 || GAME_VAR(uint8_t, 0x5f2fe0) != 0) {
         self->f10 = -1;
         GAME_VAR(int32_t, 0x5ebee4) = -1;
@@ -55,7 +55,7 @@ GAME_FN(0x45e3d0, THISCALL, uint32_t, sub_45e3d0, (State_45e3d0 *self)) {
             return (uint32_t)g;
         }
         if (g != 9) {
-            uint8_t cl = (uint8_t)(GAME_VAR(uint8_t, Duel_Seats) ^ (uint8_t)bx);
+            uint8_t cl = (uint8_t)(Duel_Seats ^ (uint8_t)bx);
             if (cl & 1) {
                 GAME_VAR(int32_t, 0x5ebee4) = -1;
                 return (uint32_t)g;
@@ -68,7 +68,7 @@ GAME_FN(0x45e3d0, THISCALL, uint32_t, sub_45e3d0, (State_45e3d0 *self)) {
         uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
         uint8_t ok = (uint8_t)CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x2c), obj);
         if (ok == 0) {
-            uint32_t self2 = GAME_VAR(uint32_t, Keys_Object);
+            uint32_t self2 = Keys_Object;
             uint32_t r2 = CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)self2, 6);
             if ((uint8_t)r2 == 0) {
                 GAME_VAR(int32_t, 0x5ebee4) = -1;

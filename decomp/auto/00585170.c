@@ -8,11 +8,11 @@ GAME_FN(0x585170, CDECLCALL, uint16_t, Run_SwordsOfRevealingLight, (uint8_t *par
     if ((FIELD(uint8_t, param_1, 4) & 0x4) != 0) {
         return 0;
     }
-    if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80) {
+    if (Ask_RunStep != 0x80) {
         return 0;
     }
 
-    base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
+    base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
     offset = 0;
     index = 0;
 

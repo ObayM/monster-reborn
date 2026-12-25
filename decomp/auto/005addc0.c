@@ -5,8 +5,8 @@ GAME_FN(0x5addc0, CDECLCALL, void, Cpu_GuessStats, (uint32_t player, int32_t idx
     uint32_t sel = player & 1u;
     uint32_t off = (uint32_t)idx * 0x90u + sel * 0xd44u;
 
-    if ((*((uint8_t *)Place_Flags + off) & 2) == 0) {
-        uint16_t raw = *(uint16_t *)((uint8_t *)Place_Card + off);
+    if ((*((uint8_t *)ADDR(Place_Flags) + off) & 2) == 0) {
+        uint16_t raw = *(uint16_t *)((uint8_t *)ADDR(Place_Card) + off);
         uint16_t r = (uint16_t)CALL(Card_Level, (uint32_t)(raw & 0xfffu));
         uint32_t v = (r <= 4u) ? 1000u : 0x76cu;
         *(uint32_t *)(out + 4) = v;

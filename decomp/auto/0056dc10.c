@@ -4,14 +4,14 @@ GAME_FN(0x56dc10, CDECLCALL, int32_t, Place_FindLink, (uint32_t sel_in, uint32_t
     uint32_t sel = sel_in & 1u;
     uint32_t base = rec * 0x90u + sel * 0xd44u;
 
-    if ((*(uint32_t *)(uintptr_t)(Place_Card + base) & 0xfffu) == 0)
+    if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + base) & 0xfffu) == 0)
         return -1;
 
-    uint32_t count = *(uint16_t *)(uintptr_t)(Place_LinkCount + base);
+    uint32_t count = *(uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + base);
     if (count == 0)
         return -1;
 
-    uint8_t *p = (uint8_t *)(uintptr_t)(Place_LinkKind + base);
+    uint8_t *p = (uint8_t *)(uintptr_t)(ADDR(Place_LinkKind) + base);
     for (uint32_t i = 0; i < count; i++) {
         uint16_t w = *(uint16_t *)(p - 0x40);
         uint8_t b = *p;

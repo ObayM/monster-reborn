@@ -27,6 +27,6 @@ GAME_FN(0x579c40, CDECLCALL, uint32_t, Target_OpponentsMonster, (uint8_t *param_
     }
 
     uint32_t s = low & 1;
-    uint32_t val = *(uint32_t *)(Place_Card + idx * 0x24u * 4u + s * 0x351u * 4u);
+    uint32_t val = *(uint32_t *)(ADDR(Place_Card) + idx * 0x24u * 4u + s * 0x351u * 4u);
     return (val & 0xfff) != 0 ? 1 : 0;
 }

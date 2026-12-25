@@ -12,7 +12,7 @@ static void cp_4a5540(uint8_t *d, const uint8_t *s, uint32_t n) {
 }
 
 static uint32_t dflt_4a5540(uint32_t p) {
-    return p ? p : String_Empty;
+    return p ? p : ADDR(String_Empty);
 }
 
 /* inline refcount release of a string temp's buffer (pointer at +4) */
@@ -98,7 +98,7 @@ top:
                 uint32_t b = dflt_4a5540(FIELD(uint32_t, s, 4));
                 if (CALL(WildcardMatch_4a5ed0, b, a) & 0xff) {
                     tmp = CALL(StrCopyAppend_40eed0, tA, t + 0x40, s);
-                    CALL(String_AssignSub, s, tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
+                    CALL(String_AssignSub, s, tmp, 0, String_NoPosition);
                     CALL(RefString_Release, tA, 1);
                     if (!(CALL_THIS(AT_File_CanOpen, t, s) & 0xff)) return 0;
                 }
@@ -185,8 +185,8 @@ top:
                     uint8_t ch = 0x2e;
                     uint32_t dat;
                     uint32_t oldp;
-                    pos = CALL(String_RFind, s, &ch, GAME_VAR(uint32_t, String_NoPosition), 1);
-                    lim = GAME_VAR(uint32_t, String_NoPosition);
+                    pos = CALL(String_RFind, s, &ch, String_NoPosition, 1);
+                    lim = String_NoPosition;
                     if (FIELD(uint32_t, s, 8) < pos) CALL(Xran_5c1d02);
                     oldp = FIELD(uint32_t, s, 4);
                     if (oldp != 0 && *(uint8_t *)(oldp - 1) != 0 && *(uint8_t *)(oldp - 1) != 0xff) {
@@ -207,7 +207,7 @@ top:
                     tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
                     tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
                     tmp = CALL(String_ConcatCStr_404300, tC, tmp, 0x5ec648);
-                    CALL(String_AssignSub, t + 0x40, tmp, 0, GAME_VAR(uint32_t, String_NoPosition));
+                    CALL(String_AssignSub, t + 0x40, tmp, 0, String_NoPosition);
                     tmprel_4a5540(tC, 1);
                     tmprel_4a5540(tB, 1);
                     tmprel_4a5540(tA, 1);
@@ -228,7 +228,7 @@ top:
     tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
     {
         uint32_t tl = FIELD(uint32_t, tmp, 8);
-        uint32_t dat = GAME_VAR(uint32_t, String_NoPosition);
+        uint32_t dat = String_NoPosition;
         n = tl;
         if (dat < n) n = dat;
         if ((uint32_t)s == tmp) {

@@ -31,7 +31,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
     uint32_t t2 = FIELD(uint32_t, (void *)0xa52ee8u, idx2 * 4u);
     int32_t ebp = Sar32(t2 * 0xb0u, 16);
 
-    uint32_t gbit = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u;
+    uint32_t gbit = (~(uint32_t)Duel_Seats) & 1u;
     uint32_t w = FIELD(uint16_t, self, 0x1c);
     uint32_t wc = (~w) & 1u;
     uint32_t bit14 = (w >> 14) & 1u;

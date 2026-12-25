@@ -5,7 +5,7 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Monster_MayAttack, (uint32_t p1, uint32_t
     uint32_t buf[3];
     uint32_t pl = p1 & 1;
     uint32_t idx = pl * 0x351 + p2 * 0x24;
-    uint32_t w = GAME_VAR(uint32_t, Place_Card + idx * 4);
+    uint32_t w = GAME_VAR(uint32_t, ADDR(Place_Card) + idx * 4);
     uint32_t uVar5 = w & 0xfff;
     uint32_t iVar6 = CALL(Monster_IgnoresSpells, p1, p2);
     uint32_t uVar1, copy4;
@@ -13,12 +13,12 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Monster_MayAttack, (uint32_t p1, uint32_t
     int32_t cost;
     uint32_t id;
 
-    if (GAME_VAR(uint32_t, Place_State + idx * 4) & 0x40000)
+    if (GAME_VAR(uint32_t, ADDR(Place_State) + idx * 4) & 0x40000)
         goto fail;
 
-    w = GAME_VAR(uint32_t, Place_Card + idx * 4);
+    w = GAME_VAR(uint32_t, ADDR(Place_Card) + idx * 4);
     if (CALL(Card_IsProhibited, uVar5, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2) != 0) {
-        if (p1 != (GAME_VAR(uint32_t, Duel_Seats) & 1))
+        if (p1 != (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
             return 0;
         CALL(Hint_Set, 0x10);
         return 0;
@@ -54,9 +54,9 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Monster_MayAttack, (uint32_t p1, uint32_t
     if (CALL(Field_CountActiveBoth, 0x602) != 0) {
         r = (int32_t)CALL(Player_FindMark, p1, 0x602);
         if (r >= 0) {
-            uint32_t w2 = GAME_VAR(uint32_t, Place_Card + idx * 4);
+            uint32_t w2 = GAME_VAR(uint32_t, ADDR(Place_Card) + idx * 4);
             uint32_t exp = ((w2 >> 12) & 1) + ((w2 >> 24) & 0x7f) * 2;
-            uint32_t got = GAME_VAR(uint8_t, Player_MarkValue + (uint32_t)r * 2 + pl * 0xd44);
+            uint32_t got = GAME_VAR(uint8_t, ADDR(Player_MarkValue) + (uint32_t)r * 2 + pl * 0xd44);
             if (got != exp) goto fail;
         }
     }
@@ -96,16 +96,16 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Monster_MayAttack, (uint32_t p1, uint32_t
 
     if (iVar6 == 0) {
         int32_t a = (int32_t)CALL(Field_CountActive, 1 - p1, 0x427);
-        uint32_t lim = GAME_VAR(uint16_t, Player_HandCount + pl * 0xd44) >> 8;
+        uint32_t lim = GAME_VAR(uint16_t, ADDR(Player_HandCount) + pl * 0xd44) >> 8;
         if ((int32_t)lim < a) goto fail;
         a = (int32_t)CALL(Field_CountActiveBoth, 0x42a);
         cost = cost + a * 500;
     }
-    if ((int32_t)GAME_VAR(uint16_t, Player_LifePoints + pl * 0xd44) > cost)
+    if ((int32_t)GAME_VAR(uint16_t, ADDR(Player_LifePoints) + pl * 0xd44) > cost)
         return 1;
 
 fail:
-    if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
+    if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
         CALL(Hint_Set, 0x13);
     return 0;
 }

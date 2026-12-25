@@ -80,7 +80,7 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
     esi = self + 0x14;
     CALL(Buffer_Read4_55d910, esi, 0x5f3284u);
     r = (int32_t)CALL(sub_40f2e0);
-    v = (int32_t)GAME_VAR(uint32_t, Duel_Version);
+    v = (int32_t)Duel_Version;
     if (v > r) {
         return 2;
     }
@@ -93,9 +93,9 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint
     CALL(Buffer_Read4_44b5e0, esi, 0x5f3290u);
 
     idx = (GAME_VAR(uint32_t, 0x5f3288) != 0) ? 1u : 0u;
-    CALL(Stream_XferRecord, esi, Deck_Main + idx * 0xe2u);
+    CALL(Stream_XferRecord, esi, ADDR(Deck_Main) + idx * 0xe2u);
     idx = (GAME_VAR(uint32_t, 0x5f3288) != 1) ? 1u : 0u;
-    CALL(Stream_XferRecord, esi, Deck_Main + idx * 0xe2u);
+    CALL(Stream_XferRecord, esi, ADDR(Deck_Main) + idx * 0xe2u);
     CALL(sub_44a3d0, esi, self + 4);
 
     return 0;

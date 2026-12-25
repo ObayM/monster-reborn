@@ -16,7 +16,7 @@ GAME_FN(0x4686e0, THISCALL, void, sub_4686e0, (uint8_t *self, uint32_t arg1, uin
                 CALL(sub_4757c0, GAME_VAR(uint32_t, 0x5f3384) + 0x61d4,
                           0xa, 0x190, 0x12c);
                 CALL(Sound_Play, 0x10000001u, 0);
-                uint32_t g = GAME_VAR(uint32_t, Pointer_Object);
+                uint32_t g = Pointer_Object;
                 FIELD(uint32_t, (void *)g, 0x108) = 0;
                 FIELD(uint8_t, (void *)g, 0x10c) = 1;
             }

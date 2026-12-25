@@ -2,7 +2,7 @@
 
 /* what was tied to a card that leaves: its equips, Toon monsters, Destiny Board */
 GAME_FN(0x577280, CDECLCALL, void, Place_DestroyDependents, (uint32_t *param_1, uint32_t param_2, int32_t param_3, uint32_t param_4)) {
-    uint8_t *base = (uint8_t *)Place_Card;
+    uint8_t *base = (uint8_t *)ADDR(Place_Card);
     uint32_t id = *param_1 & 0xfffu;
     uint32_t uVar12 = (param_4 >> 1) & 1u;
     param_4 = param_4 & 0x10000u;
@@ -88,7 +88,7 @@ LAB_57755e:
                 doEvent = 1;
             } else {
                 uint32_t bit = 1u << ((0x1au - (param_2 << 4)) & 31u);
-                doEvent = (GAME_VAR(uint32_t, Place_Leaving) & bit) != 0;
+                doEvent = (Place_Leaving & bit) != 0;
             }
             if (doEvent) {
                 CALL(Event_Post, (param_2 != 0 ? 0x8000u : 0u) | 0x11u, 0, 0, 0);

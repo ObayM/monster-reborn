@@ -11,7 +11,7 @@ _Static_assert(offsetof(Cmd, w0) == 0 && offsetof(Cmd, w1) == 2 && offsetof(Cmd,
 GAME_FN(0x58add0, CDECLCALL, uint16_t, Run_SearchDeck, (Cmd *cmd)) {
     if ((cmd->flags & 4) != 0) return 0;
 
-    uint32_t op = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);
+    uint32_t op = (uint32_t)Ask_RunStep;
     uint32_t idx = op - 0x7cu;
     if (idx > 4) return 0;
 
@@ -31,7 +31,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, Run_SearchDeck, (Cmd *cmd)) {
             CALL(Event_ShowFlip, (uint32_t)(((uint8_t *)cmd)[2] & 1u),
                        (uint32_t)(*p & 0xfffu));
             uint32_t tab = ((uint32_t)(((uint8_t *)cmd)[2] & 1u)) * 0xd44u;
-            uint32_t b = (uint32_t)(*(uint8_t *)((uint8_t *)Player_HandCount + tab));
+            uint32_t b = (uint32_t)(*(uint8_t *)((uint8_t *)ADDR(Player_HandCount) + tab));
             p = (uint16_t *)CALL(Table_GetEntry);
             uint32_t uv2 = (uint32_t)(*p & 0xfffu);
             uv2 = CALL(Card_Kind, uv2);
@@ -48,7 +48,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, Run_SearchDeck, (Cmd *cmd)) {
         return 0x7d;
     }
     case 3: {
-        if (GAME_VAR(uint16_t, Dialog_Answer) != 0) {
+        if (Dialog_Answer != 0) {
             CALL(Dialog_SetText, 0x33u);
             return 0x7e;
         }
@@ -61,7 +61,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, Run_SearchDeck, (Cmd *cmd)) {
         uint32_t cond = CALL(Selection_Build, sel, res, 0u);
         if (cond != 0) {
             uint32_t sel2 = ((uint32_t)cmd->w1) & 1u;
-            uint32_t bits = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
+            uint32_t bits = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
             if (((bits >> (sel2 & 31u)) & 1u) != 0) {
                 uint32_t sel3 = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
                 CALL(Cpu_PickCard, sel3, (uint32_t)cmd->w0, 0u);
@@ -82,7 +82,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, Run_SearchDeck, (Cmd *cmd)) {
             return 0x7f;
         } else {
             uint32_t sel2 = ((uint32_t)cmd->w1) & 1u;
-            uint32_t bits = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
+            uint32_t bits = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
             if (((bits >> (sel2 & 31u)) & 1u) == 0) {
                 CALL(Dialog_SetText, 0x15u);
                 return 1;

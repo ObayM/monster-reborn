@@ -1,6 +1,6 @@
 #include "../pictures.h"
 
-#define KEYS GAME_VAR(uint32_t, Keys_Object)
+#define KEYS Keys_Object
 #define PRESSED(key) (uint8_t)CALL(Keys_IsPressed, KEYS, key)
 #define HELD(key) (uint8_t)CALL(Keys_IsHeld, KEYS, key)
 #define INT(off) FIELD(int, self, off)
@@ -49,7 +49,7 @@ static void go_to_panel(uint8_t *self, uint8_t *panel, int focus)
     FOCUS = focus;
     uint32_t pic = CALL(sub_417f40, panel + 0x10, 0);
     PICTURE_SIZE(pic, &w, &h);
-    CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), FIELD(int, panel, 0xac) + w / 2, FIELD(int, panel, 0xb4) + h / 2);
+    CALL(sub_47fcb0, Pointer_Object, FIELD(int, panel, 0xac) + w / 2, FIELD(int, panel, 0xb4) + h / 2);
     self[0x2bc] = 0;
 }
 
@@ -104,7 +104,7 @@ GAME_FN(0x472560, THISCALL, void, ListScreen_Update, (uint8_t *self))
             if (!self[0xc8] && !(uint8_t)CALL_THIS(VIRTUAL(self, 4), self)) {
                 INT(0xc0) = 0;
                 INT(0xc4) = 5;
-                CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object), INT(0xb0), INT(0xb4));
+                CALL(sub_47fcb0, Pointer_Object, INT(0xb0), INT(0xb4));
             }
             CALL(Sound_Play, 0x10000002, 0);
         }

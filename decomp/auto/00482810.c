@@ -20,7 +20,7 @@ GAME_FN(0x482810, THISCALL, uint32_t, Registry_QueryString, (uint32_t self, uint
     CALL(Str_CopyCtor, tmp, src);
     CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &hkey);
 
-    name = valueName ? valueName : (const char *)String_Empty;
+    name = valueName ? valueName : (const char *)ADDR(String_Empty);
     result = WIN32(RegQueryValueExA, hkey, name, 0, &type, data, &cbData);
 
     if (result == 0) {

@@ -73,7 +73,7 @@ GAME_FN(0x41e7b0, THISCALL, void, sub_41e7b0, (uint8_t *self)) {
                 FIELD(uint32_t, o2, 0xc) = off + 0x200;
                 o3 = FIELD(uint8_t *, FIELD(uint8_t *, base, 4), off + 4);
                 val = *(uint16_t *)CALL(GetField24_418b50, o3, &tmp16);
-                if (player == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+                if (player == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                     cond = 1;
                 } else {
                     uint32_t rr = CALL(Player_HandIsOpen, player);

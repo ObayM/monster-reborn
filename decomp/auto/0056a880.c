@@ -2,7 +2,7 @@
 
 GAME_FN(0x56a880, CDECLCALL, uint32_t, Field_CountFaceUpSpells, (uint32_t param_1)) {
     uint32_t count = 0;
-    uint8_t *entry = (uint8_t *)(SpellPlace_Card + (param_1 & 1u) * 0xd44u);
+    uint8_t *entry = (uint8_t *)(ADDR(SpellPlace_Card) + (param_1 & 1u) * 0xd44u);
 
     for (uint32_t i = 0; i < 5; i++, entry += 0x90) {
         if ((FIELD(uint32_t, entry, 0) & 0xfffu) != 0 &&

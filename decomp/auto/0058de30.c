@@ -14,9 +14,9 @@ GAME_FN(0x58de30, CDECLCALL, uint32_t, Run_DestructionPunch, (Unk58de30 *p)) {
     uint32_t eax;
 
     if ((p->b4 & 4) == 0) {
-        uint32_t sel = (uint32_t)GAME_VAR(uint8_t, Duel_Phase) & 1u;
+        uint32_t sel = (uint32_t)Duel_Phase & 1u;
         uint16_t w = *(uint16_t *)(0xa57854u - (sel << 4));
-        uint32_t val = *(uint32_t *)(Place_Card
+        uint32_t val = *(uint32_t *)(ADDR(Place_Card)
                           + (((uint32_t)((w >> 1) & 7)) * 0x90u)
                           + (((uint32_t)(w & 1)) * 0xD44u));
 

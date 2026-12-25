@@ -2,7 +2,7 @@
 
 GAME_FN(0x5870c0, CDECLCALL, uint16_t, Run_JigenBakudan, (uint8_t *effect)) {
     if (effect[4] & 4) return 0;
-    uint8_t turn = GAME_VAR(uint8_t, Duel_Phase);
+    uint8_t turn = Duel_Phase;
     if (((effect[2] ^ turn) & 1) || (turn & 0xe) != 2) {
         uint32_t at = EFFECT_AT(effect);
         CALL(Event_Post, at << 15 | 0x94, at >> 1 & 0x1f, 0, 0);

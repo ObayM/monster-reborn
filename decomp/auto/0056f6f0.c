@@ -2,7 +2,7 @@
 
 /* its race if the card put down as number param_3 weren't there */
 GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t param_1, int32_t param_2, uint32_t param_3)) {
-    uint8_t *base = (uint8_t *)Place_Card;
+    uint8_t *base = (uint8_t *)ADDR(Place_Card);
     uint32_t p = param_1 & 1;
     uint32_t local_10 = 0;
     int32_t off = param_2 * 0x90 + (int32_t)p * 0xd44;
@@ -27,7 +27,7 @@ GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t param_1, i
                     (FIELD(uint8_t, esi, 2) & 2) != 0) {
                     int32_t r = (int32_t)CALL(Place_FindMark, local_c, j, 0x2fa);
                     if (r >= 0 &&
-                        (uint32_t)FIELD(uint8_t, (uint8_t *)Place_LinkValue, (ebp + (int32_t)p2 * 0x6a2 + r) * 2) == param_1) {
+                        (uint32_t)FIELD(uint8_t, (uint8_t *)ADDR(Place_LinkValue), (ebp + (int32_t)p2 * 0x6a2 + r) * 2) == param_1) {
                         uint16_t v = FIELD(uint16_t, esi, 0);
                         if (v > (uint16_t)local_10 && (uint32_t)v != param_3) {
                             local_10 = v;
@@ -62,8 +62,8 @@ GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t param_1, i
 
         {
             uint32_t idx = 0;
-            if (FIELD(uint16_t, (uint8_t *)Place_LinkCount, off) != 0) {
-                uint8_t *edi = (uint8_t *)Place_LinkKind + off;
+            if (FIELD(uint16_t, (uint8_t *)ADDR(Place_LinkCount), off) != 0) {
+                uint8_t *edi = (uint8_t *)ADDR(Place_LinkKind) + off;
                 do {
                     uint16_t cx = FIELD(uint16_t, edi, -0x40);
                     uint32_t u9 = cx & 0xff;
@@ -73,7 +73,7 @@ GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t param_1, i
                         uint8_t *slot = base + s9 * 0xd44 + u10 * 0x90;
                         if ((FIELD(uint32_t, slot, 0) & 0xfff) != 0 &&
                             (FIELD(uint8_t, slot, 0x8c) & 0x20) == 0) {
-                            uint32_t g = GAME_VAR(uint32_t, Duel_Flags);
+                            uint32_t g = Duel_Flags;
                             if ((g & 0x10000) == 0 && (g & 0x10) == 0) {
                                 if (iVar7 == 0 ||
                                     (uint16_t)CALL(Card_Type, FIELD(uint16_t, slot, 0) & 0xfff) == 0x15) {
@@ -89,7 +89,7 @@ GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t param_1, i
                     }
                     idx++;
                     edi += 2;
-                } while ((int32_t)idx < (int32_t)FIELD(uint16_t, (uint8_t *)Place_LinkCount, off));
+                } while ((int32_t)idx < (int32_t)FIELD(uint16_t, (uint8_t *)ADDR(Place_LinkCount), off));
             }
         }
         return result & 0xffff;

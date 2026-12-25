@@ -62,7 +62,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
 
     srcAddr = pair.field2c;
     if (srcAddr == 0) {
-        srcAddr = String_Empty;
+        srcAddr = ADDR(String_Empty);
     }
     src = (uint8_t *)(uint32_t)srcAddr;
 
@@ -90,7 +90,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         if (str1.len != 0) {
             p = (uint8_t *)(uint32_t)str1.buf;
             if (p == 0) {
-                p = (uint8_t *)String_Empty;
+                p = (uint8_t *)ADDR(String_Empty);
             }
             if (*p == 0x40) {
                 add = 0;

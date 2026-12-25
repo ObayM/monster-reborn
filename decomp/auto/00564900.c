@@ -28,13 +28,13 @@ GAME_FN(0x564900, THISCALL, uint32_t, TextSprite_Draw, (uint32_t self)) {
         }
     }
     CALL(TextImage_Init, (uint32_t)&FIELD(uint32_t, buf, 0x10));
-    CALL(String_AssignSub, (uint32_t)&FIELD(uint32_t, buf, 0x20), self + 0x84, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, (uint32_t)&FIELD(uint32_t, buf, 0x20), self + 0x84, 0, String_NoPosition);
     FIELD(uint32_t, buf, 0x30) = FIELD(uint32_t, self, 0x94);
     FIELD(uint32_t, buf, 0x38) = FIELD(uint32_t, self, 0x9c);
     FIELD(uint32_t, buf, 0x3c) = FIELD(uint32_t, self, 0xa0);
     FIELD(uint32_t, buf, 0x34) = FIELD(uint32_t, self, 0x98);
     FIELD(uint32_t, buf, 0x40) = FIELD(uint32_t, self, 0xa4);
-    CALL(String_AssignSub, (uint32_t)&FIELD(uint32_t, buf, 0x44), self + 0xa8, 0, GAME_VAR(uint32_t, String_NoPosition));
+    CALL(String_AssignSub, (uint32_t)&FIELD(uint32_t, buf, 0x44), self + 0xa8, 0, String_NoPosition);
     FIELD(uint32_t, buf, 0x58) = FIELD(uint32_t, self, 0xbc);
     FIELD(uint32_t, buf, 0x54) = FIELD(uint32_t, self, 0xb8);
     FIELD(uint8_t, buf, 0x5e) = FIELD(uint8_t, self, 0xc2);

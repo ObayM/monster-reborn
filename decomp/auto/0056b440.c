@@ -6,7 +6,7 @@ GAME_FN(0x56b440, CDECLCALL, uint32_t, Card_IsProhibited, (uint32_t a1, uint32_t
     if (cnt == 0) return 0;
     for (side = 0; (int32_t)side < 2; side++) {
         uint32_t ebp = 0x168;
-        uint32_t pa = SpellPlace_State + (side & 1) * 0x351 * 4;
+        uint32_t pa = ADDR(SpellPlace_State) + (side & 1) * 0x351 * 4;
         do {
             uint32_t r = CALL(Card_Kind, (uint32_t)(GAME_VAR(uint16_t, pa - 0x8c) & 0xfff));
             if ((uint16_t)r == 0x48a) {
@@ -19,8 +19,8 @@ GAME_FN(0x56b440, CDECLCALL, uint32_t, Card_IsProhibited, (uint32_t a1, uint32_t
                         uint32_t t;
                         if (k >= (int32_t)GAME_VAR(uint16_t, pa - 0x82)) return 1;
                         idx = ebp + (side & 1) * 0x6a2 + (uint32_t)k;
-                        wa = Place_LinkFrom + idx * 2;
-                        fa = Place_LinkKind + idx * 2;
+                        wa = ADDR(Place_LinkFrom) + idx * 2;
+                        fa = ADDR(Place_LinkKind) + idx * 2;
                         t = GAME_VAR(uint8_t, fa) & 0xf;
                         if (t == 9) {
                             uint32_t rr = CALL(Card_SameName, a1, (uint32_t)GAME_VAR(uint16_t, wa));

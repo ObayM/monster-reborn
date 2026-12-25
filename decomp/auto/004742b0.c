@@ -27,7 +27,7 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
                 if ((r4 & 0xff) == 0) {
                     FIELD(uint32_t, self, 0xc0) = 0;
                     FIELD(uint32_t, self, 0xc4) = 5;
-                    CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object),
+                    CALL(sub_47fcb0, Pointer_Object,
                               FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                 }
             }
@@ -72,7 +72,7 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
                         FIELD(uint32_t, self, 0x1b8 + edi * 4u) = (uint32_t)i;
                         FIELD(uint32_t, self, 0xc0) = 0;
                         FIELD(uint32_t, self, 0xc4) = 3;
-                        CALL(sub_47fcb0, GAME_VAR(uint32_t, Pointer_Object),
+                        CALL(sub_47fcb0, Pointer_Object,
                                   FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                         CALL(Sound_Play, 0x10000001u, 0);
                         break;
@@ -85,9 +85,9 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, sub_4742b0, (uint8_t *self))
         }
     }
 
-    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, Keys_Object), 4) & 0xff) != 0)
+    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)Keys_Object, 4) & 0xff) != 0)
         CALL(sub_461610, self);
-    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, Keys_Object), 3) & 0xff) != 0)
+    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)Keys_Object, 3) & 0xff) != 0)
         CALL(sub_461780, self);
     return CALL(sub_461ab0, self);
 }

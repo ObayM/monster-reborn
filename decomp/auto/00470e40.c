@@ -21,7 +21,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
 
     str = *(volatile uint32_t *)(frame + 0x70);
     if (str == 0) {
-        str = String_Empty;
+        str = ADDR(String_Empty);
     }
 
     obj = *(uint32_t *)(self + 0xdd8u);
@@ -43,7 +43,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
 
             if (afterSpace != 0) {
                 if ((uint32_t)edx < index || eax == 0) {
-                    ecx = String_Empty;
+                    ecx = ADDR(String_Empty);
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
@@ -65,7 +65,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
                 }
             } else {
                 if ((uint32_t)edx < index || eax == 0) {
-                    ecx = String_Empty;
+                    ecx = ADDR(String_Empty);
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {

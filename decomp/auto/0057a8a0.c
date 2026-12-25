@@ -22,6 +22,6 @@ GAME_FN(0x57a8a0, CDECLCALL, uint32_t, Target_Raigeki, (uint8_t *p1, uint32_t pa
     }
 
     uint32_t sidebit = low & 1u;
-    uint32_t value = FIELD(uint32_t, (uint8_t *)Place_Card, idx * 144u + sidebit * 3396u);
+    uint32_t value = FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), idx * 144u + sidebit * 3396u);
     return (value & 0xfffu) != 0;
 }

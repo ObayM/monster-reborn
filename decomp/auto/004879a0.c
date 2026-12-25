@@ -28,7 +28,7 @@ GAME_FN(0x4879a0, THISCALL, void, ItemList_Add, (ListOwner *self, uint32_t param
     uint32_t a = param_2 & 1;
     uint32_t v;
     if ((int32_t)u < 5) {
-        uint32_t addr = Place_Flags + 0xd44u * a + 0x90u * u;
+        uint32_t addr = ADDR(Place_Flags) + 0xd44u * a + 0x90u * u;
         v = *(const uint8_t *)addr & 1;
     } else {
         v = 0;

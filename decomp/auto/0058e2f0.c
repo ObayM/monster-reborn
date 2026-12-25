@@ -16,7 +16,7 @@ GAME_FN(0x58e2f0, CDECLCALL, uint16_t, Run_Multiply, (uint8_t *param))
         return 0;
     }
 
-    state = GAME_VAR(uint8_t, Ask_RunStep);
+    state = Ask_RunStep;
     if (state == 0x7e) {
         CALL(Trigger_Release);
         return 0;

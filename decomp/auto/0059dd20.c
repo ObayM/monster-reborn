@@ -4,7 +4,7 @@ GAME_FN(0x59dd20, CDECLCALL, int32_t, Effect_CountTargetsOf, (uint16_t *card, ui
     int32_t idx = (int32_t)CALL(Effect_Find, (uint32_t)(*card));
     if (idx < 0)
         return 0;
-    uint32_t fn = *(uint32_t *)(Effect_TargetFn + idx * 0x18);
+    uint32_t fn = *(uint32_t *)(ADDR(Effect_TargetFn) + idx * 0x18);
     if (fn == 0)
         return 0;
 

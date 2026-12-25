@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 GAME_FN(0x57d8f0, CDECLCALL, uint32_t, Cost_Multiply, (uint16_t *card)) {
-    uint32_t state = (uint32_t)GAME_VAR(uint16_t, Ask_CostStep) >> 8;
+    uint32_t state = (uint32_t)Ask_CostStep >> 8;
 
     if (state == 0) {
-        uint32_t flags = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3;
+        uint32_t flags = ((uint32_t)Duel_Seats >> 1) & 3;
         uint32_t sel = ((uint32_t)((volatile uint8_t *)card)[2]) & 1;
 
         if ((flags >> (sel & 31)) & 1) {
@@ -30,16 +30,16 @@ GAME_FN(0x57d8f0, CDECLCALL, uint32_t, Cost_Multiply, (uint16_t *card)) {
             CALL(Format_ExpandString, buf, 0x13, v);
             CALL(Dialog_SetText, buf);
             {
-                uint16_t old = GAME_VAR(uint16_t, Ask_CostStep);
+                uint16_t old = Ask_CostStep;
                 uint32_t next = ((old & 0xff00u) + 0x100u) ^ (old & 0xffu);
-                GAME_VAR(uint16_t, Ask_CostStep) = (uint16_t)next;
+                Ask_CostStep = (uint16_t)next;
             }
         }
         return 0;
     } else if (state == 1) {
         if (CALL(Pick_ClickedOn, 0xe000e0) != 0) {
-            uint32_t esi = GAME_VAR(uint32_t, Cursor_Player);
-            uint32_t edi = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
+            uint32_t esi = Cursor_Player;
+            uint32_t edi = Cursor_Index + Cursor_Place;
             if (CALL(Effect_IsTarget, card, esi, edi) != 0) {
                 if (CALL(Pick_IsConfirmed) != 0) {
                     CALL(Place_Tribute, esi, edi);

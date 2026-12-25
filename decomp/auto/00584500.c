@@ -14,7 +14,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, Run_Equip, (Obj584500 *obj)) {
     uint16_t w2 = obj->bits;
     uint32_t b = ((uint32_t)w2 >> 1) & 0x1f;
     uint32_t bit0 = (uint32_t)w2 & 1;
-    uint32_t cell = *(uint32_t *)(Place_Card + b * 144u + bit0 * 3396u) & 0xfff;
+    uint32_t cell = *(uint32_t *)(ADDR(Place_Card) + b * 144u + bit0 * 3396u) & 0xfff;
     uint32_t slot;
 
     if ((uint16_t)cell != obj->id)
