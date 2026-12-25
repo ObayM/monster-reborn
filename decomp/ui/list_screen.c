@@ -29,7 +29,7 @@ GAME_FN(0x448220, THISCALL, uint32_t, ListScreen_GetFilePath, (ListScreen *self,
     CALL(String_ConcatCStr, dst, temp, suffix);
 
     /* let go of the temporary string's text, written out so it compiles like the original */
-    uint8_t *text = FIELD(char *, frame, 0xc);
+    uint8_t *text = (uint8_t *)FIELD(char *, frame, 0xc);
     if (text) {
         uint8_t *users = text - 1;
         uint8_t count = *users;
@@ -769,7 +769,7 @@ GAME_FN(0x471460, THISCALL, void, ListScreen_SetName, (ListScreen *self, uint32_
     CALL(ListScreen_CutToBaseName, name);
     CALL(TextInput_SetText, &self->name, name);
 
-    uint8_t *text = name->text;
+    uint8_t *text = (uint8_t *)name->text;
     if (text != NULL) {
         uint8_t users = text[-1];
         if (users != 0 && users != 0xff) {

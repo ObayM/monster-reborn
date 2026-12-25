@@ -67,7 +67,7 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (String *self, uint8_t *sr
     if (newlen > 0xfffffffd)
         CALL(String_ThrowLengthError);
 
-    uint8_t *text = self->text;
+    uint8_t *text = (uint8_t *)self->text;
     uint8_t users;
     if (text == NULL || (users = text[-1]) == 0 || users == 0xff) {
         if (newlen == 0) {
@@ -87,7 +87,7 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (String *self, uint8_t *sr
         CALL(String_Grow, self, newlen);
     }
 
-    uint8_t *dst = self->text + self->length;
+    uint8_t *dst = (uint8_t *)self->text + self->length;
     for (uint32_t i = n >> 2; i != 0; i--) {
         *(uint32_t *)dst = *(uint32_t *)src;
         src += 4;
@@ -95,7 +95,7 @@ GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (String *self, uint8_t *sr
     }
     for (uint32_t i = n & 3; i != 0; i--)
         *dst++ = *src++;
-    text = self->text;
+    text = (uint8_t *)self->text;
     self->length = newlen;
     text[newlen] = 0;
     return (uint32_t)(uintptr_t)self;
@@ -117,7 +117,7 @@ GAME_FN(0x402980, THISCALL, uint8_t, String_Reserve, (String *self, uint32_t len
     if (len > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
-    text = self->text;
+    text = (uint8_t *)self->text;
 
     /* a buffer shared through a real reference count: copy it on write, or drop it */
     if (text != 0 && text[-1] != 0 && text[-1] != 0xff) {
@@ -575,7 +575,7 @@ GAME_FN(0x40eed0, CDECLCALL, uint32_t, String_Concat, (String *out, String *allo
     out->alloc = str.alloc;
     String_Reset(out);
     CALL(String_AssignSub, out, &str, 0, String_NoPosition);
-    uint8_t *p = str.text;
+    uint8_t *p = (uint8_t *)str.text;
     if (p) {
         uint8_t users = p[-1];
         if (users == 0 || users == 0xff) {
@@ -604,7 +604,7 @@ GAME_FN(0x40fef0, THISCALL, void, String_AssignValue, (String *self, uint32_t re
         uint32_t keep = no_position;
         if (tail < keep) keep = tail;
         if (keep != 0) {
-            uint8_t *base = self->text + count;
+            uint8_t *base = (uint8_t *)self->text + count;
             CALL(Mem_MoveBytes, base, base + keep, tail - keep);
             uint32_t new_length = self->length - keep;
             if ((uint8_t)CALL(String_Reserve, self, new_length, 0) != 0) {
@@ -619,7 +619,7 @@ GAME_FN(0x40fef0, THISCALL, void, String_AssignValue, (String *self, uint32_t re
             if (text[-1] < 0xfe) {
                 CALL(String_Tidy, self, 1);
                 text = src ? src : (uint8_t *)ADDR(String_Empty);
-                self->text = text;
+                self->text = (char *)text;
                 self->length = len;
                 self->room = extra;
                 text[-1]++;
@@ -629,7 +629,7 @@ GAME_FN(0x40fef0, THISCALL, void, String_AssignValue, (String *self, uint32_t re
         if (do_copy) {
             if ((uint8_t)CALL(String_Reserve, self, count, 1) != 0) {
                 uint8_t *from = src ? src : (uint8_t *)ADDR(String_Empty);
-                uint8_t *to = self->text;
+                uint8_t *to = (uint8_t *)self->text;
                 uint32_t i;
                 for (i = count >> 2; i != 0; i--) {
                     *(uint32_t *)to = *(uint32_t *)from;
@@ -697,7 +697,7 @@ GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN, (uint32_t self, const uint
     if (n > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
-    text = s->text;
+    text = (uint8_t *)s->text;
     if (text == NULL || (users = text[-1]) == 0 || users == 0xff) {
         if (n == 0) {
             CALL(String_Tidy, self, 1);
@@ -826,7 +826,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (String *self, String *dest
         uint32_t tail = dest->length - count;
         if (tail < keep) keep = tail;
         if (keep != 0) {
-            uint8_t *text = dest->text;
+            uint8_t *text = (uint8_t *)dest->text;
             CALL(Mem_MoveBytes, text + count, text + count + keep, tail - keep);
             uint32_t newLen = dest->length - keep;
             if (CALL(String_Reserve, dest, newLen, 0) & 0xff) {
@@ -837,7 +837,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (String *self, String *dest
         uint32_t head = dest->length;
         count = pos < head ? pos : head;
         if (count != 0) {
-            uint8_t *text = dest->text;
+            uint8_t *text = (uint8_t *)dest->text;
             CALL(Mem_MoveBytes, text, text + count, head - count);
             uint32_t newLen = dest->length - count;
             if (CALL(String_Reserve, dest, newLen, 0) & 0xff) {
@@ -852,7 +852,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (String *self, String *dest
         if (text[-1] < 0xfe) {
             CALL(String_Tidy, dest, 1);
             text = (uint8_t *)String_Text(self);
-            dest->text = text;
+            dest->text = (char *)text;
             dest->length = self->length;
             dest->room = self->room;
             text[-1]++;
@@ -861,7 +861,7 @@ GAME_FN(0x421d20, THISCALL, uint32_t, String_Substr, (String *self, String *dest
     }
     if (CALL(String_Reserve, dest, count, 1) & 0xff) {
         const uint8_t *src = (uint8_t *)String_Text(self) + pos;
-        uint8_t *out = dest->text;
+        uint8_t *out = (uint8_t *)dest->text;
         for (uint32_t i = 0; i < count; i++) out[i] = src[i];
         dest->length = count;
         dest->text[count] = 0;
@@ -960,7 +960,7 @@ GAME_FN(0x448b00, THISCALL, String *, String_CopyConstruct, (String *self, Strin
         if (tail < limit)
             limit = tail;
         if (limit != 0) {
-            uint8_t *base = self->text + count;
+            uint8_t *base = (uint8_t *)self->text + count;
             CALL(Mem_MoveBytes, base, base + limit, tail - limit);
             count = self->length - limit;
             if ((uint8_t)CALL(String_Reserve, self, count, 0) != 0)
@@ -971,17 +971,17 @@ GAME_FN(0x448b00, THISCALL, String *, String_CopyConstruct, (String *self, Strin
     }
 
     if (count != 0 && count == source_length) {
-        text = src->text;
+        text = (uint8_t *)src->text;
         if (text == NULL)
             text = (uint8_t *)ADDR(String_Empty);
         if (text[-1] < 0xfe) {
             self->text = NULL;
             self->length = 0;
             self->room = 0;
-            text = src->text;
+            text = (uint8_t *)src->text;
             if (text == NULL)
                 text = (uint8_t *)ADDR(String_Empty);
-            self->text = text;
+            self->text = (char *)text;
             self->length = src->length;
             self->room = src->room;
             text[-1] = (uint8_t)(text[-1] + 1);
@@ -990,12 +990,12 @@ GAME_FN(0x448b00, THISCALL, String *, String_CopyConstruct, (String *self, Strin
     }
 
     if ((uint8_t)CALL(String_Reserve, self, count, 1) != 0) {
-        uint8_t *from = src->text;
+        uint8_t *from = (uint8_t *)src->text;
         uint8_t *to;
         uint32_t i;
         if (from == NULL)
             from = (uint8_t *)ADDR(String_Empty);
-        to = self->text;
+        to = (uint8_t *)self->text;
         for (i = 0; i < count; i++)
             to[i] = from[i];
         CALL(String_SetLength, self, count);
@@ -1005,13 +1005,13 @@ GAME_FN(0x448b00, THISCALL, String *, String_CopyConstruct, (String *self, Strin
 
 /* Unshares the text and marks it as not to be shared. */
 GAME_FN(0x44ee30, THISCALL, void, String_Freeze, (String *self)) {
-    uint8_t *text = self->text;
+    uint8_t *text = (uint8_t *)self->text;
     if (text != NULL && text[-1] != 0 && text[-1] != 0xff) {
         uint32_t len = self->length;
         if (len > 0xfffffffdu) {
             CALL(String_ThrowLengthError);
         }
-        text = self->text;
+        text = (uint8_t *)self->text;
         if (text != NULL && text[-1] != 0 && text[-1] != 0xff) {
             if (len == 0) {
                 text[-1]--;
@@ -1029,7 +1029,7 @@ GAME_FN(0x44ee30, THISCALL, void, String_Freeze, (String *self)) {
             CALL(String_Grow, self, len);
         }
     }
-    text = self->text;
+    text = (uint8_t *)self->text;
     if (text != NULL) {
         text[-1] = 0xff;
     }

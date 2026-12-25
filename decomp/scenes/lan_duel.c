@@ -194,7 +194,7 @@ GAME_FN(0x420310, THISCALL, uint32_t, LanScreen_Open, (LanScreen *self))
 
         uint32_t reserved = CALL(String_Reserve, &folder_copy, len, 1);
         if ((reserved & 0xffu) != 0) {
-            uint8_t *dst = folder_copy.text;
+            uint8_t *dst = (uint8_t *)folder_copy.text;
             for (uint32_t i = 0; i < len; i++) dst[i] = (uint8_t)path[i];
             CALL(String_SetLength, &folder_copy, len);
         }

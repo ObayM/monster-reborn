@@ -175,7 +175,7 @@ static void StrAssign(String *s, const char *src) {
     if (len > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
-    uint8_t *text = s->text;
+    uint8_t *text = (uint8_t *)s->text;
     uint8_t users = text ? text[-1] : 0;
     int copy = 1;
     int grow = 0;
@@ -203,10 +203,10 @@ static void StrAssign(String *s, const char *src) {
     if (grow) {
         CALL(String_Grow, s, len);
     }
-    uint8_t *dst = s->text;
+    uint8_t *dst = (uint8_t *)s->text;
     for (uint32_t i = 0; i < len; i++) dst[i] = (uint8_t)src[i];
     s->length = len;
-    dst = s->text;
+    dst = (uint8_t *)s->text;
     dst[len] = 0;
 }
 

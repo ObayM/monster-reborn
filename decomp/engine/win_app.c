@@ -83,7 +83,7 @@ static void AssignLiteral(String *s, const char *lit)
         CALL(String_ThrowLengthError);
     }
 
-    buffer = s->text;
+    buffer = (uint8_t *)s->text;
     if (buffer != NULL) {
         users = buffer[-1];
         if (users != 0 && users != 0xff) {
@@ -112,10 +112,10 @@ grow:
     CALL(String_Grow, s, count);
 
 copy:
-    buffer = s->text;
+    buffer = (uint8_t *)s->text;
     CopyBytes(buffer, (const uint8_t *)lit, count);
     s->length = count;
-    buffer = s->text;
+    buffer = (uint8_t *)s->text;
     buffer[count] = '\0';
 }
 

@@ -421,13 +421,13 @@ GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu,
 
         if (alpha == 0x100) {
             alpha = 0x22;
-            Surface *picture = Title_Picture(self, &alpha);
+            Surface *picture = Title_Picture(self, (int32_t *)&alpha);
             VCALL(target, SURFACE_DRAW, picture, position / 1000, position % 1000, 0, 0, 0);
 
             if (choice >= 0 && choice < 2) {
                 alpha = choice + 0x23;
                 int32_t offset = Layout_Position(&self->pictures, alpha) + Layout_Position(&self->pictures, 0x22);
-                picture = Title_Picture(self, &alpha);
+                picture = Title_Picture(self, (int32_t *)&alpha);
                 VCALL(target, SURFACE_DRAW, picture, offset / 1000, offset % 1000, 0, 0, 0);
             }
         } else {
@@ -493,14 +493,14 @@ GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu,
                 if (level < previous) {
                     int32_t wave = EASE(fade / 2);
                     alpha = ((~(uint32_t)time >> 4) & 1) + 0x1c;
-                    picture = Title_Picture(self, &alpha);
+                    picture = Title_Picture(self, (int32_t *)&alpha);
                     int32_t rest = 0x100 - fade;
                     VCALL(target, SURFACE_DRAW_FADED, picture, first / 1000 + spacing * marks,
                           ((0x10000 - wave) >> 12) + first % 1000, rest, 0, 0, 0);
 
                     int32_t word = Layout_Position(&self->pictures, 0x20);
                     alpha = 0x20;
-                    picture = Title_Picture(self, &alpha);
+                    picture = Title_Picture(self, (int32_t *)&alpha);
                     VCALL(target, SURFACE_DRAW_FADED, picture, word / 1000 + rest / 2, word % 1000, fade, 0, 0, 0);
                 } else if (level > previous) {
                     int32_t mark = 0x1b;
@@ -508,13 +508,13 @@ GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu,
                         mark = ((~(uint32_t)time >> 4) & 1) + 0x1e;
                     int32_t wave = EASE(fade - 0x80);
                     alpha = mark;
-                    picture = Title_Picture(self, &alpha);
+                    picture = Title_Picture(self, (int32_t *)&alpha);
                     VCALL(target, SURFACE_DRAW_FADED, picture, first / 1000 + spacing * marks, first % 1000 - (wave >> 13), fade,
                           0, 0, 0);
 
                     int32_t word = Layout_Position(&self->pictures, 0x21);
                     alpha = 0x21;
-                    picture = Title_Picture(self, &alpha);
+                    picture = Title_Picture(self, (int32_t *)&alpha);
                     VCALL(target, SURFACE_DRAW_FADED, picture, word / 1000 + (0x100 - fade) / 2, word % 1000, fade, 0, 0, 0);
                 }
             }

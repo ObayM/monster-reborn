@@ -2268,7 +2268,7 @@ GAME_FN(0x4ac2d0, THISCALL, uint32_t, SurfaceSet_Construct, (SurfaceSet *self, u
     self->less = *less_src;
     self->multi = 0;
     CALL(CritSec_Enter, &lock);
-    if (Surface_RegistryNil == NULL) {
+    if (!Surface_RegistryNil) {
         uint32_t *empty_node = (uint32_t *)CALL(Mem_Alloc, 0x14);
         empty_node[1] = 0;
         empty_node[4] = 1;
@@ -3343,7 +3343,7 @@ GAME_FN(0x55f140, THISCALL, uint32_t *, SoundSet_EraseRange, (uint32_t *self, ui
         CALL(CritSec_Enter, lock);
         uint32_t *node = (uint32_t *)((uint32_t *)self[1])[1];
         CALL(CritSec_Enter, &last);
-        while (Sound_SetNil != node) {
+        while (Sound_SetNil != (uint32_t)node) {
             uint32_t *next;
             CALL(SoundSet_EraseSubtree, self, node[2]);
             next = (uint32_t *)node[0];

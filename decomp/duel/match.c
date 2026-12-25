@@ -172,7 +172,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
         for (len = 0; prefix[len] != 0; len++) {
         }
         if ((uint8_t)CALL(String_Reserve, name, len, 1)) {
-            uint8_t *dest = name->text;
+            uint8_t *dest = (uint8_t *)name->text;
             uint32_t i;
             for (i = 0; i < len; i++) {
                 dest[i] = (uint8_t)prefix[i];
@@ -200,7 +200,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
             total = name->length + add;
             if ((uint8_t)CALL(String_Reserve, name, total, 0)) {
                 uint32_t oldLen = name->length;
-                uint8_t *base = name->text;
+                uint8_t *base = (uint8_t *)name->text;
                 uint32_t i;
                 for (i = 0; i < add; i++) {
                     base[oldLen + i] = (uint8_t)ext[i];
@@ -215,7 +215,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
         String_Reset(result);
         CALL(String_AssignSub, result, name, 0, String_NoPosition);
 
-        uint8_t *text = name->text;
+        uint8_t *text = (uint8_t *)name->text;
         if (text != 0) {
             uint8_t users = text[-1];
             if (users != 0 && users != 0xff) {

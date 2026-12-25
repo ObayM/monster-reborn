@@ -148,7 +148,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, GameFile_DeleteOnDisk, (String *path)) {
 
 /* Lets go of the one reference a stack std::string holds to its buffer. */
 static void ReleaseStackString(String *temp) {
-    uint8_t *text = temp->text;
+    uint8_t *text = (uint8_t *)temp->text;
     if (text != NULL) {
         uint8_t users = text[-1];
         if (users == 0 || users == 0xff) {
@@ -719,7 +719,7 @@ GAME_FN(0x543170, THISCALL, uint32_t, GameFile_LoadInSearchPaths, (GameFile *sel
         full = CALL(String_Concat, &fullPath, withSlash, name);
         res = CALL(GameFile_Load, self, full);
 
-        text = fullPath.text;
+        text = (uint8_t *)fullPath.text;
         if (text != 0) {
             users = text[-1];
             if (users == 0 || users == 0xff) {
@@ -732,7 +732,7 @@ GAME_FN(0x543170, THISCALL, uint32_t, GameFile_LoadInSearchPaths, (GameFile *sel
         fullPath.length = 0;
         fullPath.room = 0;
 
-        text = dirPath.text;
+        text = (uint8_t *)dirPath.text;
         if (text != 0) {
             users = text[-1];
             if (users == 0 || users == 0xff) {
@@ -942,7 +942,7 @@ GAME_FN(0x543630, THISCALL, String *, GameFile_GetPath, (GameFile *self, String 
 
     if ((uint8_t)CALL(String_Reserve, dest, count, 1)) {
         const char *text = String_Text(source);
-        uint8_t *out = dest->text;
+        uint8_t *out = (uint8_t *)dest->text;
         for (uint32_t i = 0; i < count; i++)
             out[i] = text[i];
 
@@ -964,7 +964,7 @@ GAME_FN(0x543760, THISCALL, void, GameFile_Rewind, (GameFile *self)) {
  * returns 0 on line end, 1 at EOF, 2 if truncated, 3 if no cursor */
 GAME_FN(0x543790, THISCALL, uint32_t, GameFile_ReadLine, (GameFile *self, char *dst, int32_t size))
 {
-    char *cursor = self->data;
+    char *cursor = (char *)self->data;
     if (cursor == NULL)
         return 3;
     if ((uint32_t)cursor >= (uint32_t)self->memory + self->size)
@@ -974,7 +974,7 @@ GAME_FN(0x543790, THISCALL, uint32_t, GameFile_ReadLine, (GameFile *self, char *
     int32_t limit = size - 1;
     if (limit > 0) {
         do {
-            char *read = self->data;
+            char *read = (char *)self->data;
             char c = *read;
             if ((c == '\r' && read[1] == '\n') ||
                 (uint32_t)read >= (uint32_t)self->memory + self->size) {

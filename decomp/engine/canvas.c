@@ -51,7 +51,7 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Canvas_Create, (Canvas *self, int32_t widt
         self->pixels = (uint32_t *)((row + 7) & 0xfffffff8u);
     }
 
-    rect = &self->clip_left;
+    rect = (uint32_t *)&self->clip_left;
     WIN32(SetRect, (uint32_t)rect, 0, 0, (uint32_t)width, (uint32_t)height);
     self->pitch = self->clip_right << 2;
     CALL(AutoArray_Allocate, (uint8_t *)&self->rows, height);
@@ -65,7 +65,7 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Canvas_Create, (Canvas *self, int32_t widt
     self->locked_pixels = self->pixels;
     self->locked_pitch = self->pitch;
 
-    locked = self->locked_rect;
+    locked = (uint32_t *)self->locked_rect;
     locked[0] = rect[0];
     locked[1] = rect[1];
     locked[2] = rect[2];

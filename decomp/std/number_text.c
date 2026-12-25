@@ -167,7 +167,7 @@ GAME_FN(0x560c30, CDECLCALL, String *, String_Prepend, (String *out, uint32_t ch
         uint32_t newLen = copy.length + count;
         if ((uint8_t)CALL(String_Reserve, &copy, newLen, 0) != 0) {
             const uint8_t *from = (const uint8_t *)String_Text(src);
-            uint8_t *to = copy.text + copy.length;
+            uint8_t *to = (uint8_t *)copy.text + copy.length;
             uint32_t i;
             for (i = count >> 2; i != 0; i--) {
                 *(uint32_t *)to = *(const uint32_t *)from;
@@ -210,7 +210,7 @@ GAME_FN(0x560d60, THISCALL, String *, String_AssignFill, (String *self, uint32_t
         CALL(String_ThrowLengthError);
     }
 
-    uint8_t *text = self->text;
+    uint8_t *text = (uint8_t *)self->text;
     if (text == NULL || text[-1] == 0 || text[-1] == 0xff) {
         if (count == 0) {
             CALL(String_Tidy, self, 1);
@@ -233,7 +233,7 @@ GAME_FN(0x560d60, THISCALL, String *, String_AssignFill, (String *self, uint32_t
         CALL(String_Grow, self, count);
     }
 
-    text = self->text;
+    text = (uint8_t *)self->text;
     uint32_t word = (uint32_t)fillByte | ((uint32_t)fillByte << 8);
     word = word | (word << 16);
 

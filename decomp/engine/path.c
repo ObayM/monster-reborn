@@ -455,7 +455,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (String *out, uint32_
     CALL(String_Tidy, &work, 0);
     stripped = CALL(Path_StripDir, &file, src);
     CALL(String_AssignSub, &work, stripped, 0, String_NoPosition);
-    text = file.text;
+    text = (uint8_t *)file.text;
     if (text != 0) {
         users = text[-1];
         if (users == 0 || users == 0xff) {
@@ -474,14 +474,14 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (String *out, uint32_
 
     cut = String_NoPosition;
     if (dot_pos == cut) {
-        text = work.text;
+        text = (uint8_t *)work.text;
         if (text != 0 && text[-1] != 0 && text[-1] != 0xff) {
             CALL(String_Tidy, &work, 1);
             scan = text;
             length = 0;
             while (*scan++ != 0) length++;
             CALL(String_AssignN, &work, text, length);
-            text = work.text;
+            text = (uint8_t *)work.text;
         }
         length = work.length;
         if (length < cut) cut = length;
@@ -489,13 +489,13 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (String *out, uint32_
             CALL(Mem_MoveBytes, text, text + cut, length - cut);
             rest = work.length - cut;
             if ((uint8_t)CALL(String_Reserve, &work, rest, 0) != 0) {
-                text = work.text;
+                text = (uint8_t *)work.text;
                 work.length = rest;
                 text[rest] = 0;
             }
         }
     } else {
-        text = work.text;
+        text = (uint8_t *)work.text;
         cut = dot_pos + 1;
         if (text != 0 && text[-1] != 0 && text[-1] != 0xff) {
             CALL(String_Tidy, &work, 1);
@@ -503,7 +503,7 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, Path_GetExtension, (String *out, uint32_
             length = 0;
             while (*scan++ != 0) length++;
             CALL(String_AssignN, &work, text, length);
-            text = work.text;
+            text = (uint8_t *)work.text;
         }
         length = work.length;
         if (length < cut) cut = length;

@@ -324,7 +324,7 @@ struct ExplosionEffect {
 _Static_assert(offsetof(ExplosionEffect, layout) == 0x20, "ExplosionEffect.layout");
 
 GAME_FN(0x451390, THISCALL, uint32_t, ExplosionEffect_Destruct, (ExplosionEffect *self)) {
-    uint8_t *text = self->layout.name.text;
+    uint8_t *text = (uint8_t *)self->layout.name.text;
     if (text != 0) {
         uint8_t users = text[-1];
         if (users == 0 || users == 0xff) {
@@ -378,7 +378,7 @@ _Static_assert(offsetof(Explosion, pictures) == 0x20 && offsetof(Explosion, imag
     void *picker = self->picker; \
     VCALL(picker, 0, number); \
     uint32_t id = (uint32_t)*(number); \
-    void *list = &self->pictures; \
+    void *list = (void *)&self->pictures; \
     uint32_t *table = self->pictures; \
     CALL_THIS(table[2], list, id, 0xffffffff); \
     id = (uint32_t)*(number)

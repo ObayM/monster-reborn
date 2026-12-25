@@ -118,7 +118,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
 
     while (name[name_len]) name_len++;
     if ((uint8_t)CALL(String_Reserve, name_string, name_len, 1)) {
-        uint8_t *text = name_string->text;
+        uint8_t *text = (uint8_t *)name_string->text;
         uint32_t i;
         for (i = 0; i < name_len; i++) text[i] = (uint8_t)name[i];
         name_string->length = name_len;
@@ -131,14 +131,14 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
     CALL(String_AssignN, &mode, mode_text, mode_text_len);
 
     open_result = VCALL(stream, 0, name_string, &mode);
-    ReleaseText(mode.text);
+    ReleaseText((uint8_t *)mode.text);
 
     if (open_result != 0) {
         uint32_t joined;
         joined = CALL(String_ConcatCStrString, &open_error, STR(0x5ec930, "kmMmioFile::open "), name_string);
         CALL(String_ConcatCStr, error_message, joined, 0x5ec910);
         CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, error_message[0], error_message[1], error_message[2], error_message[3]);
-        ReleaseText(open_error.text);
+        ReleaseText((uint8_t *)open_error.text);
         return 1;
     }
 

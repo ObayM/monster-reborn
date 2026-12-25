@@ -150,7 +150,7 @@ GAME_FN(0x565450, THISCALL, uint8_t *, TimerSet_Init, (uint8_t *self, uint8_t *a
     FIELD(uint8_t, self, 1) = *a;
     FIELD(uint8_t, self, 8) = 0;
     CALL(CritSec_Enter, guard);
-    if (TimerSet_Nil == NULL) {
+    if (!TimerSet_Nil) {
         nil = (uint32_t *)CALL(Mem_Alloc, 0x14);
         nil[1] = 0;
         nil[4] = 1;

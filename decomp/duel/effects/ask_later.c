@@ -62,8 +62,8 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_Prohibition, (Effect *effect))
 }
 
 GAME_FN(0x5961c0, CDECLCALL, uint32_t, Ask_Riryoku, (uint8_t *card)) {
-#define STEP GAME_VAR(uint16_t, ADDR(Ask_TargetStep))
-#define SET_STEP(to) (STEP ^= ((to) ^ STEP) & 0xff)
+#define TARGET_STEP GAME_VAR(uint16_t, ADDR(Ask_TargetStep))
+#define SET_STEP(to) (TARGET_STEP ^= ((to) ^ TARGET_STEP) & 0xff)
     uint32_t player, place;
     switch (Ask_TargetStep) {
     case 0: {
@@ -82,27 +82,27 @@ GAME_FN(0x5961c0, CDECLCALL, uint32_t, Ask_Riryoku, (uint8_t *card)) {
             return 1;
         }
         CALL(Dialog_SetText, 0x92);
-        SET_STEP(STEP + 1);
+        SET_STEP(TARGET_STEP + 1);
         return 0;
     }
     case 1:
         if (Input_Pressed & 0x102) {
-            SET_STEP(STEP - 1);
+            SET_STEP(TARGET_STEP - 1);
             return 0;
         }
         CALL(Hint_WrongTarget);
         if (CALL(Pick_ClickedOn, 0xe000e0) == 0) return 0;
         player = Cursor_Player;
         place = Cursor_Index + Cursor_Place;
-        if (CALL(Effect_IsTarget, card, player, place) != 0 && CALL(Ask_ConfirmTarget, card, player, place) != 0) SET_STEP(STEP + 1);
+        if (CALL(Effect_IsTarget, card, player, place) != 0 && CALL(Ask_ConfirmTarget, card, player, place) != 0) SET_STEP(TARGET_STEP + 1);
         return 0;
     case 2:
         CALL(Dialog_SetText, 0x93);
-        SET_STEP(STEP + 1);
+        SET_STEP(TARGET_STEP + 1);
         return 0;
     case 3:
         if (Input_Pressed & 0x102) {
-            SET_STEP(STEP - 1);
+            SET_STEP(TARGET_STEP - 1);
             return 0;
         }
         CALL(Hint_WrongTarget);

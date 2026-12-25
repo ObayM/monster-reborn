@@ -100,7 +100,7 @@ GAME_FN(0x4a4c50, THISCALL, uint32_t, Dib_Create, (Dib *self, int32_t width, int
     bitmap = WIN32(CreateDIBSection, screenDc, (uint32_t)&bmi, 0, (uint32_t)&self->bits, 0, 0);
     self->bitmap = bitmap;
     WIN32(ReleaseDC, 0, screenDc);
-    if (self->bitmap == NULL) {
+    if (!self->bitmap) {
         return 1;
     }
 

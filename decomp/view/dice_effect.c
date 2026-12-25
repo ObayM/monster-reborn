@@ -45,7 +45,7 @@ GAME_FN(0x4568c0, THISCALL, uint32_t, DiceEffect_Construct, (uint8_t *self, uint
 
     CALL(String_Tidy, &prefix, 1u);
 
-    uint8_t *text = path.text;
+    uint8_t *text = (uint8_t *)path.text;
     if (text != 0) {
         uint8_t users = *(uint8_t *)(text - 1);
         if (users == 0 || users == 0xff) {

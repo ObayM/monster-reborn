@@ -40,7 +40,7 @@ GAME_FN(0x444490, THISCALL, uint32_t, Match_DrawLastResult, (struct ResultPanel 
         return lost;
     }
 
-    uint32_t slot = (uint32_t)result;
+    int32_t slot = result;
     uint32_t entry = picture(self->pictures, &slot);
     return VCALL(arg, 0x50, entry, 400, 300, 0, fade);
 }

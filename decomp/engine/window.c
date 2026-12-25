@@ -663,9 +663,7 @@ GAME_FN(0x567300, THISCALL, uint32_t, WindowHandlers_Add, (uint32_t self, uint32
     node[1] = (uint32_t)tail;
     head[1] = (uint32_t)node;
     *(uint32_t *)node[1] = (uint32_t)node;
-    if (node + 2 != NULL) {
-        node[2] = handler;
-    }
+    node[2] = handler;
     FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 1;
     return CALL(Lockable_Leave, cs);
 }

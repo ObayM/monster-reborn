@@ -133,9 +133,7 @@ GAME_FN(0x5493a0, THISCALL, void, List_PushBack, (uint32_t *self, uint32_t value
     node[1] = tail ? (uint32_t)tail : (uint32_t)node;
     sentinel[1] = (uint32_t)node;
     *(uint32_t *)node[1] = (uint32_t)node;
-    if (node + 2 != NULL) {
-        node[2] = value;
-    }
+    node[2] = value;
     self[2] = self[2] + 1;
 }
 
