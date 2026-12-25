@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* applies a per-channel palette delta indexed by delta[3], then clears alpha */
 GAME_FN(0x4ee160, THISCALL, void, Pixel32_MixSourceAlphaBgr, (uint8_t *self, uint8_t *delta)) {
-    const uint8_t *table = (const uint8_t *)0x0060ef03;
+    const uint8_t *table = (const uint8_t *)DIFF_TABLE;
     uint8_t d0 = delta[0];
     uint8_t mode = delta[3];
     int32_t base = (int32_t)mode * 0x200;

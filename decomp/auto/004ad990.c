@@ -1,11 +1,9 @@
 #include "../decomp.h"
 
-/* sets bit 0 of a global flag and registers a callback via Exit_Register */
+/* one-time guard for the blitter's static data: set the flag and register the do-nothing cleanup */
 GAME_FN(0x4ad990, CDECLCALL, uint32_t, Blit_StaticInit, (void)) {
-    uint8_t cl = StaticInit_Guard;
-    uint8_t al = 1;
-    if ((al & cl) == 0) {
-        StaticInit_Guard = cl | al;
+    if ((StaticInit_Guard & 1) == 0) {
+        StaticInit_Guard |= 1;
     }
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

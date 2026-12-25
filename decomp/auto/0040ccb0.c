@@ -1,20 +1,13 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-/* finds the first table entry whose high byte matches param and stores its index in a global; 0xffff if none */
-GAME_FN(0x40ccb0, CDECLCALL, void, Selection_FindIndexByNumber, (uint32_t param)) {
-    int32_t count = (int32_t)(GAME_VAR(uint32_t, ADDR(Selection_Count)) & 0xffff);
-    int32_t i = 0;
-    if (count > 0) {
-        uint32_t addr = ADDR(Selection_Marks);
-        do {
-            uint32_t entry = (uint32_t)GAME_VAR(uint16_t, addr);
-            if (param == (entry >> 8)) {
-                Selection_Picked = (uint16_t)i;
-                return;
-            }
-            i = i + 1;
-            addr = addr + 2;
-        } while (i < count);
+/* picks the first card that was picked at the given number, 0xffff if there is none */
+GAME_FN(0x40ccb0, CDECLCALL, void, Selection_FindIndexByNumber, (uint32_t number)) {
+    uint32_t count = SELECTION.count;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (SELECTION.marks[i].number == number) {
+            SELECTION.picked = i;
+            return;
+        }
     }
-    Selection_Picked = 0xffff;
+    SELECTION.picked = 0xffff;
 }

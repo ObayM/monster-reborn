@@ -1,17 +1,18 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
-GAME_FN(0x563090, THISCALL, void, TextStyle_Destroy, (uint32_t *self)) {
-    self[0] = 0x5dccb8;
-    CALL(Mem_Free, self[0x13]);
-    self[0x13] = 0;
-    self[0x14] = 0;
-    self[0x15] = 0;
-    CALL(Mem_Free, self[0xf]);
-    self[0xf] = 0;
-    self[0x10] = 0;
-    self[0x11] = 0;
-    CALL(Mem_Free, self[0xb]);
-    self[0xb] = 0;
-    self[0xc] = 0;
-    self[0xd] = 0;
+/* Lets go of the three word lists and resets the vtable. */
+GAME_FN(0x563090, THISCALL, void, TextStyle_Destroy, (TextStyle *style)) {
+    style->vtbl = 0x5dccb8;
+    CALL(Mem_Free, style->unknown_48.first);
+    style->unknown_48.first = NULL;
+    style->unknown_48.last = NULL;
+    style->unknown_48.end = NULL;
+    CALL(Mem_Free, style->unknown_38.first);
+    style->unknown_38.first = NULL;
+    style->unknown_38.last = NULL;
+    style->unknown_38.end = NULL;
+    CALL(Mem_Free, style->unknown_28.first);
+    style->unknown_28.first = NULL;
+    style->unknown_28.last = NULL;
+    style->unknown_28.end = NULL;
 }

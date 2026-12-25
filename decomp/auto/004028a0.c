@@ -1,56 +1,46 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* std::string-style append(const char *s, size_t n) on a refcounted string: [4]=data, [8]=len, [12]=cap */
-GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (uint32_t self, uint8_t *src, uint32_t n)) {
-    uint32_t newlen;
-    uint8_t *ptr;
-    uint8_t rc;
-    uint32_t i;
-    uint8_t *d;
+/* std::string-style append(src, n) on a ref-counted string */
+GAME_FN(0x4028a0, THISCALL, uint32_t, String_AppendN, (String *self, uint8_t *src, uint32_t n)) {
+    if (!(String_NoPosition - self->length > n))
+        CALL(String_ThrowLengthError);
+    if (n == 0)
+        return (uint32_t)(uintptr_t)self;
 
-    if (!(String_NoPosition - FIELD(uint32_t, self, 8) > n)) {
+    uint32_t newlen = n + self->length;
+    if (newlen > 0xfffffffd)
         CALL(String_ThrowLengthError);
-    }
-    if (n == 0) {
-        return self;
-    }
-    newlen = n + FIELD(uint32_t, self, 8);
-    if (newlen > 0xfffffffd) {
-        CALL(String_ThrowLengthError);
-    }
-    ptr = FIELD(uint8_t *, self, 4);
-    if (ptr == 0 || (rc = ptr[-1]) == 0 || rc == 0xff) {
+
+    uint8_t *text = self->text;
+    uint8_t users;
+    if (text == NULL || (users = text[-1]) == 0 || users == 0xff) {
         if (newlen == 0) {
-            if (ptr == 0) {
-                return self;
-            }
+            if (text == NULL)
+                return (uint32_t)(uintptr_t)self;
             CALL(String_SetLength, self, 0);
-            return self;
+            return (uint32_t)(uintptr_t)self;
         }
-        if (FIELD(uint32_t, self, 12) < newlen) {
+        if (self->room < newlen)
             CALL(String_Grow, self, newlen);
-        }
     } else {
         if (newlen == 0) {
-            ptr[-1] = (uint8_t)(rc - 1);
-            FIELD(uint32_t, self, 4) = 0;
-            FIELD(uint32_t, self, 8) = 0;
-            FIELD(uint32_t, self, 12) = 0;
-            return self;
+            text[-1] = (uint8_t)(users - 1);
+            String_Reset(self);
+            return (uint32_t)(uintptr_t)self;
         }
         CALL(String_Grow, self, newlen);
     }
-    d = FIELD(uint8_t *, self, 4) + FIELD(uint32_t, self, 8);
-    for (i = n >> 2; i != 0; i--) {
-        *(uint32_t *)d = *(uint32_t *)src;
+
+    uint8_t *dst = self->text + self->length;
+    for (uint32_t i = n >> 2; i != 0; i--) {
+        *(uint32_t *)dst = *(uint32_t *)src;
         src += 4;
-        d += 4;
+        dst += 4;
     }
-    for (i = n & 3; i != 0; i--) {
-        *d++ = *src++;
-    }
-    ptr = FIELD(uint8_t *, self, 4);
-    FIELD(uint32_t, self, 8) = newlen;
-    ptr[newlen] = 0;
-    return self;
+    for (uint32_t i = n & 3; i != 0; i--)
+        *dst++ = *src++;
+    text = self->text;
+    self->length = newlen;
+    text[newlen] = 0;
+    return (uint32_t)(uintptr_t)self;
 }

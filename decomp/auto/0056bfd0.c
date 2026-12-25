@@ -1,42 +1,40 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56bfd0, CDECLCALL, uint32_t, Monster_AttacksDirectly, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t half = param_1 & 1;
-    uint32_t idx = param_2 * 0x24 + half * 0x351;
-    uint32_t packed = FIELD(uint32_t, (void *)ADDR(Place_Card), idx * 4);
-    uint32_t card = packed & 0xfff;
-    uint32_t count = ((packed >> 12) & 1) + ((packed >> 24) & 0x7f) * 2;
+/* whether the monster attacks the player directly */
+GAME_FN(0x56bfd0, CDECLCALL, uint32_t, Monster_AttacksDirectly, (uint32_t player, uint32_t place)) {
+    Place *self = PLACE_OF(player, place);
+    uint32_t id = self->card.id;
 
-    if (CALL(Card_IsProhibited, card, count) != 0) {
+    if (CALL(Card_IsProhibited, id, Card_Serial(self->card.word)) != 0) {
         return 0;
     }
 
-    uint32_t id = CALL(Card_Kind, card) & 0xffff;
+    uint32_t kind = (uint16_t)CALL(Card_Kind, id);
 
-    if (id < 0x27a) {
-        switch (id) {
-        case 0x182:
-        case 0x18c:
-        case 0x18d:
-        case 0x1a5:
-        case 0x1e7:
+    if (kind < KIND_GOBLIN_BLACK_OPS) {
+        switch (kind) {
+        case KIND_GEAR_GOLEM_THE_MOVING_FORTRESS:
+        case KIND_WATTGIRAFFE:
+        case KIND_SONIC_SHOOTER:
+        case KIND_JINZO_RETURNER:
+        case KIND_SUBMARINEROID:
             return 1;
         default:
             return 0;
         }
     }
-    if (id == 0x27a) {
+    if (kind == KIND_GOBLIN_BLACK_OPS) {
         return 1;
     }
 
-    switch (id) {
-    case 0x2d6:
-    case 0x2d7:
-    case 0x2d8:
-    case 0x2fe:
-        return CALL(Field_HasActiveToon, 1 - param_1) == 0;
-    case 0x32c:
-        return CALL(Field_LetsDrillagoPass, 1 - param_1);
+    switch (kind) {
+    case KIND_TOON_DARK_MAGICIAN_GIRL:
+    case KIND_TOON_GEMINI_ELF:
+    case KIND_TOON_SUMMONED_SKULL:
+    case KIND_BLUE_EYES_TOON_DRAGON:
+        return CALL(Field_HasActiveToon, 1 - player) == 0;
+    case KIND_DRILLAGO:
+        return CALL(Field_LetsDrillagoPass, 1 - player);
     default:
         return 0;
     }

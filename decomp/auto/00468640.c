@@ -1,33 +1,29 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
+#include "../types/side_balance.h"
 
-/* Checks a movement/command result against a signed range and applies the corresponding direction change. */
-GAME_FN(0x468640, THISCALL, uint32_t, DeckTable_ChangeSideBalance, (void *self, uint32_t param_2, uint32_t param_3, uint32_t *param_4)) {
-    uint32_t sub;
-    uint32_t esi;
-    uint32_t eax;
-    int32_t sx;
+/* Moves count cards between the main and side deck rows, refusing to unbalance the side deck by more than 15. */
+GAME_FN(0x468640, THISCALL, uint32_t, DeckTable_ChangeSideBalance,
+    (DeckTable *self, int32_t from_row, int32_t count, uint32_t *opened_dialog)) {
+    CALL(DeckTable_HasRoom, self, from_row, count);
 
-    CALL(DeckTable_HasRoom, self, param_2, param_3);
-
-    if (FIELD(uint32_t, self, 0x8ec) != 1 || param_2 == 3) {
+    if (self->mode != 1 || from_row == DECK_ROW_TRUNK) {
         return 0;
     }
 
-    esi = (param_2 != 0 ? 1u : 0xffffffffu) * param_3;
-    sub = FIELD(uint32_t, self, 0xa5c);
-    eax = FIELD(uint32_t, (void *)sub, 0x9c) + esi;
-    sx = (int32_t)eax;
+    int32_t delta = (from_row != 0 ? 1 : -1) * count;
+    SideBalance *balance = (SideBalance *)self->side_counter.obj;
+    int32_t new_balance = balance->balance + delta;
 
-    if (sx <= 15 && sx >= -15) {
-        if ((int32_t)esi > 0) {
-            CALL(SideBalance_Add, sub, param_3);
-        } else if ((int32_t)esi < 0) {
-            CALL(SideBalance_Subtract, sub, param_3);
+    if (new_balance <= 15 && new_balance >= -15) {
+        if (delta > 0) {
+            CALL(SideBalance_Add, balance, count);
+        } else if (delta < 0) {
+            CALL(SideBalance_Subtract, balance, count);
         }
         return 1;
     }
 
     CALL(WindowStack_Open, DialogList_Current, 6, 400, 300);
-    *param_4 = 1;
+    *opened_dialog = 1;
     return 0;
 }

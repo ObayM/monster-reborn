@@ -1,6 +1,5 @@
 #include "../decomp.h"
 
-/* unlinks a node from a circular doubly linked list, destroys it, decrements the owner count, and outputs its next link */
 typedef struct ListNode ListNode;
 struct ListNode {
     ListNode *next; /* 0x00 */
@@ -16,16 +15,17 @@ struct CountedList {
 };
 _Static_assert(offsetof(CountedList, count) == 8, "CountedList");
 
+/* unlinks a node from a circular doubly linked list, destroys it, and outputs its next link */
 GAME_FN(0x567290, THISCALL, uint32_t, WindowHandlers_RemoveNode, (CountedList *self, uint32_t *out_next, ListNode *node)) {
-    uint32_t saved_next = (uint32_t)node->next;
+    ListNode *next = node->next;
 
     node->prev->next = node->next;
     node->next->prev = node->prev;
 
     CALL(Mem_Free, node);
 
-    self->count = self->count - 1;
-    *out_next = saved_next;
+    self->count -= 1;
+    *out_next = (uint32_t)next;
 
     return (uint32_t)out_next;
 }

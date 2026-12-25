@@ -1,66 +1,58 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* per-frame state machine: builds card/UI data and advances a 7-bit step counter in Command_State */
 GAME_FN(0x4049c0, CDECLCALL, void, Command_PutToken, (void)) {
-    uint32_t w_a2 = Event_Arg1;
-    uint32_t local_4 = w_a2 & 0xff;
-    uint32_t b3 = (w_a2 >> 8) & 0xff;
-    uint32_t local_8 = (b3 >> 1) & 1;
-    uint32_t uVar6 = b3 & 1;
+    /* arg 1: the place, face up in bit 8 and defense in bit 9; args 2 and 3: the card */
+    uint32_t arg = Event_Arg1;
+    uint32_t place = arg & 0xff;
+    uint32_t how = (arg >> 8) & 0xff;
+    uint32_t defense = (how >> 1) & 1;
+    uint32_t face_up = how & 1;
+    uint32_t player = (Event_Current & 0xffff) >> 15;
 
-    uint32_t side = (Event_Current & 0xffff) >> 15;
+    uint32_t card = ((uint32_t)Event_Arg3 << 16) | (Event_Arg2 & 0xffff);
+    uint32_t id = CALL(Card_FromKind, card & 0xfff);
+    card = (card & 0xfffff000) | (id & 0xfff);
 
-    uint32_t local_c = ((uint32_t)Event_Arg3 << 16) |
-                       (Event_Arg2 & 0xffff);
+    uint32_t state = Command_State;
+    uint32_t step = state & 0x7f;
 
-    uint32_t id = CALL(Card_FromKind, local_c & 0xfff);
-    local_c = (local_c & 0xfffff000) | (id & 0xfff);
-
-    uint32_t stateword = Command_State;
-    uint32_t st = stateword & 0x7f;
-
-    if (st != 0) {
-        if (st == 1) {
-            uint32_t d = ((stateword + 1) ^ stateword) & 0x7f;
-            Command_State = stateword ^ d;
+    if (step != 0) {
+        if (step == 1) {
+            Command_State = state ^ (((state + 1) ^ state) & 0x7f);
             return;
         }
-        if (st == 2) {
-            uint32_t base = (uint32_t)DuelField_Instance;
-            uint32_t itr = FIELD(uint32_t, (void *)base, 0x132c);
-            uint32_t end = FIELD(uint32_t, (void *)base, 0x1330);
-            if (itr != end) {
+        if (step == 2) {
+            /* wait until every watcher on the duel screen says it is done */
+            uint32_t field = (uint32_t)DuelField_Instance;
+            uint32_t entry = FIELD(uint32_t, (void *)field, 0x132c);
+            uint32_t end = FIELD(uint32_t, (void *)field, 0x1330);
+            if (entry != end) {
                 do {
-                    uint32_t obj = FIELD(uint32_t, (void *)itr, 4);
-                    uint32_t vtbl = *(uint32_t *)obj;
-                    uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), obj);
-                    if ((r & 0xff) != 0) {
-                        return;
-                    }
-                    itr += 0x10;
-                } while (itr != FIELD(uint32_t, (void *)base, 0x1330));
+                    void *object = (void *)FIELD(uint32_t, (void *)entry, 4);
+                    if ((VCALL(object, 0x4) & 0xff) != 0) return;
+                    entry += 0x10;
+                } while (entry != FIELD(uint32_t, (void *)field, 0x1330));
             }
-            uint32_t v = Command_State;
-            uint32_t d = ((v + 1) ^ v) & 0x7f;
-            Command_State = v ^ d;
+            state = Command_State;
+            Command_State = state ^ (((state + 1) ^ state) & 0x7f);
             return;
         }
-        Command_State = stateword & 0xffffbfff;
+        Command_State = state & ~0x4000u;
         return;
     }
 
-    CALL(Place_PutMonster, side, local_4, &local_c, local_8, uVar6);
+    CALL(Place_PutMonster, player, place, &card, defense, face_up);
 
-    uint32_t eax = (local_8 & 1) | (uVar6 * 2);
-    eax <<= 13;
-    eax |= local_4 & 0x1f;
-    eax <<= 1;
-    eax |= side & 1;
-    uint16_t local_e = (uint16_t)eax;
+    uint32_t spot = (defense & 1) | (face_up * 2);
+    spot <<= 13;
+    spot |= place & 0x1f;
+    spot <<= 1;
+    spot |= player & 1;
+    uint16_t view = (uint16_t)spot;
 
-    CALL(CardViews_Create, Duel_CardViews, local_c & 0xfff, &local_e);
+    CALL(CardViews_Create, Duel_CardViews, card & 0xfff, &view);
 
-    uint32_t v = Command_State;
-    uint32_t d = ((v + 1) ^ v) & 0x7f;
-    Command_State = v ^ d;
+    state = Command_State;
+    Command_State = state ^ (((state + 1) ^ state) & 0x7f);
 }

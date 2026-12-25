@@ -1,87 +1,81 @@
-#include "../decomp.h"
+#include "../types/session.h"
 
-static int GuidMatch16_4014e0(const uint32_t *a, uint32_t baddr) {
-    const uint32_t *b = (const uint32_t *)baddr;
+/* Creates two DirectPlay address objects for the chosen provider and asks the peer to search the network for hosts. */
+static int Guid_IsEqual(const uint32_t *a, uint32_t b_addr) {
+    const uint32_t *b = (const uint32_t *)b_addr;
     return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
 }
 
-/* initializes game/com objects, configures media info and invokes the outer object */
-GAME_FN(0x4014e0, THISCALL, int32_t, Session_EnumHosts, (uint8_t *self, uint32_t arg))
+GAME_FN(0x4014e0, THISCALL, int32_t, Session_EnumHosts, (Session *self, uint32_t arg))
 {
-    uint32_t objFirst = 0;
-    uint32_t objSecond = 0;
+    uint32_t address_device = 0;
+    uint32_t address_host = 0;
     int32_t hr;
-    uint32_t *guid = (uint32_t *)(self + 0x290);
+    uint32_t *guid = self->provider;
 
-    *(uint32_t *)(self + 0x270) = 1;
+    self->hosts_changed = 1;
 
-    hr = (int32_t)WIN32(CoCreateInstance,
-                           0x5ddb20, 0, 7, 0x5ddb10, &objFirst);
+    hr = (int32_t)WIN32(CoCreateInstance, 0x5ddb20, 0, 7, 0x5ddb10, &address_device);
     if (hr < 0) goto cleanup;
 
-    hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)objFirst + 0x34),
-                           objFirst, guid);
+    hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_device + ADDRESS_SET_SP),
+                           address_device, guid);
     if (hr < 0) goto cleanup;
 
-    hr = (int32_t)WIN32(CoCreateInstance,
-                           0x5ddb20, 0, 7, 0x5ddb10, &objSecond);
+    hr = (int32_t)WIN32(CoCreateInstance, 0x5ddb20, 0, 7, 0x5ddb10, &address_host);
     if (hr < 0) goto cleanup;
 
-    hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)objSecond + 0x34),
-                           objSecond, guid);
+    hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + ADDRESS_SET_SP),
+                           address_host, guid);
     if (hr < 0) goto cleanup;
 
-    if (!GuidMatch16_4014e0(guid, 0x5ddae0) &&
-        !GuidMatch16_4014e0(guid, 0x5ddad0) &&
-        !GuidMatch16_4014e0(guid, 0x5ddab0)) {
-        if (CALL(Multibyte_CompareLocale, self + 0x14c, 0x5f23d4) != 0) {
-            uint16_t buf[0x104];
-            uint32_t len;
-            CALL(String_AnsiToWideChecked, buf, self + 0x14c, 0x104);
-            len = CALL(WideStr_Len, buf);
-            hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)objSecond + 0x48),
-                                   objSecond, 0x5eb430, buf, len * 2 + 2, 1);
+    if (!Guid_IsEqual(guid, 0x5ddae0) && !Guid_IsEqual(guid, 0x5ddad0) && !Guid_IsEqual(guid, 0x5ddab0)) {
+        if (CALL(Multibyte_CompareLocale, self->host_name, 0x5f23d4) != 0) {
+            uint16_t name_wide[0x104];
+            uint32_t name_length;
+            CALL(String_AnsiToWideChecked, name_wide, self->host_name, 0x104);
+            name_length = CALL(WideStr_Len, name_wide);
+            hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + ADDRESS_ADD_COMPONENT),
+                                   address_host, 0x5eb430, name_wide, name_length * 2 + 2, 1);
             if (hr < 0) goto cleanup;
         }
-        if (*(uint32_t *)(self + 0x44) != 0) {
-            hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)objSecond + 0x48),
-                                   objSecond, 0x5eb424, self + 0x44, 4, 2);
+        if (self->port != 0) {
+            hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + ADDRESS_ADD_COMPONENT),
+                                   address_host, 0x5eb424, &self->port, 4, 2);
             if (hr < 0) goto cleanup;
         }
     }
 
     {
-        uint32_t info[18] = {0};
-        uint32_t flag = 0;
-        uint32_t outer;
-        uint32_t fn;
+        uint32_t desc[18] = {0};
+        uint32_t known_provider = 0;
+        uint32_t peer;
+        uint32_t enum_hosts;
 
-        info[0] = 0x48;
-        info[6] = *(uint32_t *)(self + 0x20);
-        info[7] = *(uint32_t *)(self + 0x24);
-        info[8] = *(uint32_t *)(self + 0x28);
-        info[9] = *(uint32_t *)(self + 0x2c);
+        desc[0] = 0x48;
+        desc[6] = self->app_guid[0];
+        desc[7] = self->app_guid[1];
+        desc[8] = self->app_guid[2];
+        desc[9] = self->app_guid[3];
 
-        if (GuidMatch16_4014e0(guid, 0x5ddae0) ||
-            GuidMatch16_4014e0(guid, 0x5ddad0) ||
-            GuidMatch16_4014e0(guid, 0x5ddab0)) {
-            flag = 1;
+        if (Guid_IsEqual(guid, 0x5ddae0) || Guid_IsEqual(guid, 0x5ddad0) || Guid_IsEqual(guid, 0x5ddab0)) {
+            known_provider = 1;
         }
 
-        outer = *(uint32_t *)(self + 4);
-        fn = *(uint32_t *)(*(uint32_t *)outer + 0x64);
-        hr = (int32_t)CALL_STD(fn, outer, info, objSecond, objFirst,
-                                0, 0, 0xffffffffu, 0, 0xffffffffu, 0,
-                                self + 0x274, flag);
+        peer = self->peer;
+        enum_hosts = *(uint32_t *)(*(uint32_t *)peer + PEER_ENUM_HOSTS);
+        hr = (int32_t)CALL_STD(enum_hosts, peer, desc, address_host, address_device,
+                               0, 0, 0xffffffff, 0, 0xffffffff, 0,
+                               &self->search_handle, known_provider);
     }
 
 cleanup:
-    if (objSecond != 0) {
-        CALL_STD(*(uint32_t *)(*(uint32_t *)objSecond + 0x8), objSecond);
-        objSecond = 0;
+    if (address_host != 0) {
+        CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + 8), address_host);
+        address_host = 0;
     }
-    if (objFirst != 0) {
-        CALL_STD(*(uint32_t *)(*(uint32_t *)objFirst + 0x8), objFirst);
+    if (address_device != 0) {
+        CALL_STD(*(uint32_t *)(*(uint32_t *)address_device + 8), address_device);
     }
     return hr;
 }

@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/deck_card_info.h"
 
-/* scalar deleting destructor: run destructor, free if bit 0 set, return this */
-GAME_FN(0x46ef90, THISCALL, uint32_t, DeckCardInfo_Delete, (uint32_t self, uint32_t flags)) {
+/* Scalar deleting destructor: lets go of the object, frees it when asked to. */
+GAME_FN(0x46ef90, THISCALL, DeckCardInfo *, DeckCardInfo_Delete, (DeckCardInfo *self, uint32_t flags)) {
     CALL(DeckCardInfo_Destruct, self);
     if ((flags & 1) != 0) {
         CALL(Mem_Free, self);

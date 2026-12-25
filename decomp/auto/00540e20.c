@@ -1,21 +1,22 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* constructor: zero-initialises an object and sets its vtable; byte at 0x14 gets the top byte of `this` (uninitialised-stack quirk reproduced) */
+/* constructor: zero-initialises a GameFile; the path's allocator byte gets the top byte of `this` (uninitialised-stack quirk reproduced) */
 GAME_FN(0x540e20, THISCALL, uint32_t, GameFile_Construct, (uint32_t self)) {
-    FIELD(uint8_t, self, 0x14) = (uint8_t)(self >> 24);
-    FIELD(uint32_t, self, 0x18) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(GameFile_Vtable);
-    FIELD(uint32_t, self, 0x04) = 0;
-    FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint8_t, self, 0x24) = 0;
-    FIELD(uint8_t, self, 0x25) = 0;
-    FIELD(uint8_t, self, 0x26) = 0;
-    FIELD(uint8_t, self, 0x27) = 0;
-    FIELD(uint32_t, self, 0x28) = 0;
-    FIELD(uint32_t, self, 0x2c) = 0;
+    GameFile *file = (GameFile *)self;
+    file->path.alloc = (uint8_t)(self >> 24);
+    file->path.text = NULL;
+    file->path.length = 0;
+    file->path.room = 0;
+    file->vtbl = ADDR(GameFile_Vtable);
+    file->handle = 0;
+    file->memory = NULL;
+    file->size = 0;
+    file->data = NULL;
+    file->encoded = 0;
+    file->temporary = 0;
+    file->in_archive = 0;
+    file->in_memory = 0;
+    file->unpacked_size = 0;
+    file->archive_offset = 0;
     return self;
 }

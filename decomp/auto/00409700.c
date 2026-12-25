@@ -1,82 +1,83 @@
 #include "../decomp.h"
 
+/* EVENT_PUT_ON_FIELD: takes the card the event names out of its pile and lays it on the table */
 GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
-    uint32_t w2 = (uint32_t)Event_Arg1;
-    uint32_t A = (w2 >> 1) & 0x7f;
-    uint32_t key = w2 >> 8;
-    uint32_t b0 = w2 & 1;
+    uint32_t pile_card = (uint32_t)Event_Arg1;      /* player | place << 1 | serial << 8 of a card in a pile */
+    uint32_t zone = (pile_card >> 1) & 0x7f;
+    uint32_t serial = pile_card >> 8;
+    uint32_t player = pile_card & 1;
 
-    uint32_t findret = CALL(Card_FindLocation, key);
-    uint16_t B = (uint16_t)(findret >> 16);
+    uint32_t found = CALL(Card_FindLocation, serial);
+    uint16_t to = (uint16_t)(found >> 16);          /* first its index in the pile, then the spot it goes to */
 
-    uint32_t w4 = Event_Arg2 & 0xffff;
-    uint32_t C = w4 & 1;
-    uint32_t edi = w4 >> 8;
-    uint32_t esi = (w4 >> 1) & 0x7f;
+    uint32_t target = Event_Arg2 & 0xffff;          /* the player and place to put it on */
+    uint32_t to_player = target & 1;
+    uint32_t zone_extra = target >> 8;
+    uint32_t to_zone = (target >> 1) & 0x7f;
 
-    uint16_t w6 = (uint16_t)Event_Arg3;
-    uint32_t E = w6 & 0xff;
-    uint32_t F = (w6 >> 8) & 0xff;
+    uint16_t how = (uint16_t)Event_Arg3;            /* face up in the low byte, defense in the high one */
+    uint32_t face_up = how & 0xff;
+    uint32_t defense = (how >> 8) & 0xff;
 
-    uint32_t state = Command_State & 0x7f;
+    uint32_t step = Command_State & 0x7f;
 
-    if (state == 0) {
-        uint32_t gate = CALL(CardViews_AnyMoving, Duel_CardViews);
-        if ((gate & 0xff) == 0) {
-            uint32_t ptr = CALL(Card_At, b0, A, (uint32_t)B);
-            uint32_t field = *(uint32_t *)ptr;
-            field &= 0xff1fffff;
-            *(uint32_t *)ptr = field;
-            CALL(Card_Copy, 0xa558b0, ptr);
+    if (step == 0) {
+        uint32_t moving = CALL(CardViews_AnyMoving, Duel_CardViews);
+        if ((moving & 0xff) == 0) {
+            uint32_t card = CALL(Card_At, player, zone, (uint32_t)to);
+            uint32_t word = *(uint32_t *)card;
+            word &= 0xff1fffff;
+            *(uint32_t *)card = word;
+            CALL(Card_Copy, 0xa558b0, card);        /* 0xa558b0: &Moving_Card */
 
-            uint32_t temp = ((((B & 0xff) << 5) | (A & 0x1f)) << 1);
-            uint32_t t = b0;
-            t ^= (A & 0xff);
-            t &= 1;
-            t ^= A;
-            t &= 0xc001;
-            uint16_t H = (uint16_t)(temp | t);
+            uint32_t base = ((((to & 0xff) << 5) | (zone & 0x1f)) << 1);
+            uint32_t player_bit = player;
+            player_bit ^= (zone & 0xff);
+            player_bit &= 1;
+            player_bit ^= zone;
+            player_bit &= 0xc001;
+            uint16_t from = (uint16_t)(base | player_bit);
 
-            uint32_t r3 = CALL(Card_IsInDefense,
-                                     (uint32_t)(H & 1),
-                                     (uint32_t)((H >> 1) & 0x1f),
-                                     (uint32_t)((H >> 6) & 0xff));
-            H = (uint16_t)((H & 0xbfff) | ((r3 & 1) << 14));
+            uint32_t is_defense = CALL(Card_IsInDefense,
+                                     (uint32_t)(from & 1),
+                                     (uint32_t)((from >> 1) & 0x1f),
+                                     (uint32_t)((from >> 6) & 0xff));
+            from = (uint16_t)((from & 0xbfff) | ((is_defense & 1) << 14));
 
-            uint32_t r4 = CALL(Card_IsFaceUp,
-                                     (uint32_t)(H & 1),
-                                     (uint32_t)((H >> 1) & 0x1f),
-                                     (uint32_t)((H >> 6) & 0xff));
-            H = (uint16_t)((H & 0x7fff) | ((r4 & 1) << 15));
+            uint32_t is_face_up = CALL(Card_IsFaceUp,
+                                     (uint32_t)(from & 1),
+                                     (uint32_t)((from >> 1) & 0x1f),
+                                     (uint32_t)((from >> 6) & 0xff));
+            from = (uint16_t)((from & 0x7fff) | ((is_face_up & 1) << 15));
 
-            uint32_t ax = ((C ^ (B & 0xff)) & 1);
-            B = (uint16_t)(B ^ ax);
+            uint32_t toggle = ((to_player ^ (to & 0xff)) & 1);
+            to = (uint16_t)(to ^ toggle);
 
-            uint32_t edx_val = (((edi + esi) << 1) & 0x3e) ^ (B & 1);
-            uint32_t ecx_val = ((E << 1) | (F & 1)) << 14;
-            B = (uint16_t)((edx_val | ecx_val) & 0xffff);
+            uint32_t place_bits = (((zone_extra + to_zone) << 1) & 0x3e) ^ (to & 1);
+            uint32_t face_bits = ((face_up << 1) | (defense & 1)) << 14;
+            to = (uint16_t)((place_bits | face_bits) & 0xffff);
 
             CALL(Card_TakeAway,
-                       (uint32_t)(H & 1),
-                       (uint32_t)((H >> 1) & 0x1f),
-                       (uint32_t)((H >> 6) & 0xff));
+                       (uint32_t)(from & 1),
+                       (uint32_t)((from >> 1) & 0x1f),
+                       (uint32_t)((from >> 6) & 0xff));
 
-            uint32_t b32 = (uint32_t)B;
+            uint32_t to32 = (uint32_t)to;
             CALL(Card_PutAt,
-                       b32 & 1,
-                       (b32 >> 1) & 0x1f,
-                       (F << 8) | E,
+                       to32 & 1,
+                       (to32 >> 1) & 0x1f,
+                       (defense << 8) | face_up,
                        0xa558b0);
 
-            uint32_t rec = Moving_Card & 0xfff;
-            CALL(Command_ShowCardMove, rec, (uint32_t)&H, (uint32_t)&B);
+            uint32_t kind = Moving_Card & 0xfff;
+            CALL(Command_ShowCardMove, kind, (uint32_t)&from, (uint32_t)&to);
 
-            uint32_t old = Command_State;
-            uint32_t flip = ((old + 1) ^ old) & 0x7f;
-            Command_State = old ^ flip;
+            uint32_t prev = Command_State;
+            uint32_t bump = ((prev + 1) ^ prev) & 0x7f;
+            Command_State = prev ^ bump;
         }
-    } else if (state == 1) {
-        uint32_t old = Command_State;
-        Command_State = old & 0xffffbfff;
+    } else if (step == 1) {
+        uint32_t prev = Command_State;
+        Command_State = prev & 0xffffbfff;
     }
 }

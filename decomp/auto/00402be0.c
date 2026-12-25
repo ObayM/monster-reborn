@@ -1,46 +1,54 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* card-id event dispatcher: selects an event code and forwards it to BustUp_Play */
-GAME_FN(0x402be0, CDECLCALL, uint32_t, BustUp_OnCardActivated, (uint32_t param_1, int32_t param_2)) {
-    uint32_t a = 0;
-    uint32_t b = 0;
-    if (param_1 == ((~(uint32_t)Duel_Seats) & 1)) {
-        if (param_2 == 0x3f0 || param_2 == 0x447 || param_2 == 0x487) {
-            b = 0x10000043 + (CALL(Random_Next, (uint32_t *)0x5f25e8) & 1);
-        } else if (param_2 == 0x420) {
-            a = 5;
-            b = 0x10000037;
-        } else if (param_2 != 0x28a && param_2 != 0x3c7 && param_2 != 0x3de &&
-                   param_2 != 0x438 && param_2 != 0x443 && param_2 != 0x4b3 &&
-                   param_2 != 0x4b4 && param_2 != 0x4de && param_2 != 0x76e) {
-            uint32_t id = CALL(Card_FromKind, (uint32_t)param_2);
-            uint32_t bits = CALL(Card_Type, id) & 0xffff;
-            if (bits == 0x15) {
-                uint8_t f = Duel_Phase;
-                uint32_t one = (((f & 1) != param_1) && ((f & 0xe) == 6)) ? 1 : 0;
-                uint32_t mod = one * 3 + 3;
-                uint32_t rem = 0;
-                if (mod != 0) {
-                    rem = CALL(Random_Next, (uint32_t *)0x5f25e8) % mod;
-                    if (rem > 5) rem = 0xffffffff;
+GAME_FN(0x402be0, CDECLCALL, uint32_t, BustUp_OnCardActivated, (uint32_t player, int32_t kind)) {
+    uint32_t variant = 0;
+    uint32_t sound = 0;
+    if (player == (~Duel_Seats & 1)) {
+        switch (kind) {
+        case KIND_MONSTER_REBORN:
+        case KIND_CALL_OF_THE_HAUNTED:
+        case KIND_THE_SHALLOW_GRAVE:
+            sound = 0x10000043 + (CALL(Random_Next, (uint32_t *)0x5f25e8) & 1);
+            break;
+        case KIND_MIRROR_FORCE:
+            variant = 5;
+            sound = 0x10000037;
+            break;
+        case KIND_KUNAI_WITH_CHAIN:
+        case KIND_SHIELD_SWORD:
+        case KIND_MAGIC_ARM_SHIELD:
+        case KIND_GIANT_TRUNADE:
+        case KIND_GRAVEROBBER:
+        case KIND_GRACEFUL_DICE:
+        case KIND_SKULL_DICE:
+        case KIND_COPYCAT:
+        case KIND_SCAPEGOAT:
+            break;
+        default: {
+            uint32_t card_id = CALL(Card_FromKind, kind);
+            uint32_t type = CALL(Card_Type, card_id) & 0xffff;
+            if (type == TYPE_TRAP) {
+                uint32_t phase = Duel_Phase;
+                uint32_t line_count = ((phase & 1) != player && (phase >> 1 & 7) == PHASE_BATTLE) ? 6 : 3;
+                uint32_t pick = CALL(Random_Next, (uint32_t *)0x5f25e8) % line_count;
+                switch (pick) {
+                case 0: variant = 2; sound = 0x10000033; break;
+                case 1: sound = 0x10000036; break;
+                case 2: variant = 2; sound = 0x10000038; break;
+                case 3: variant = 1; sound = 0x10000034; break;
+                case 4: variant = 5; sound = 0x10000037; break;
+                default: variant = 10; sound = 0x10000039; break;
                 }
-                if (rem <= 5) {
-                    switch (rem) {
-                    case 0: a = 2; b = 0x10000033; break;
-                    case 1: a = 0; b = 0x10000036; break;
-                    case 2: a = 2; b = 0x10000038; break;
-                    case 3: a = 1; b = 0x10000034; break;
-                    case 4: a = 5; b = 0x10000037; break;
-                    default: a = 10; b = 0x10000039; break;
-                    }
-                }
-            } else if (bits == 0x16) {
-                uint32_t id2 = CALL(Card_FromKind, (uint32_t)param_2);
-                uint32_t r = CALL(Card_SpellIcon, id2);
-                a = 7;
-                b = ((uint16_t)r == 2) ? 0x10000051 : 0x1000003a;
+            } else if (type == TYPE_SPELL) {
+                uint32_t spell_id = CALL(Card_FromKind, kind);
+                uint32_t icon = CALL(Card_SpellIcon, spell_id);
+                variant = 7;
+                sound = (uint16_t)icon == 2 ? 0x10000051 : 0x1000003a;
             }
+            break;
+        }
         }
     }
-    return CALL(BustUp_Play, a, b);
+    return CALL(BustUp_Play, variant, sound);
 }

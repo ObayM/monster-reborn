@@ -1,26 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56dc10, CDECLCALL, int32_t, Place_FindLink, (uint32_t sel_in, uint32_t rec, uint32_t b0, uint32_t b1)) {
-    uint32_t sel = sel_in & 1u;
-    uint32_t base = rec * 0x90u + sel * 0xd44u;
-
-    if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + base) & 0xfffu) == 0)
+/* finds on a card the link to the card lying at the given place */
+GAME_FN(0x56dc10, CDECLCALL, int32_t, Place_FindLink,
+        (uint32_t side, uint32_t idx, uint32_t target_player, uint32_t target_place))
+{
+    Place *place = PLACE_OF(side, idx);
+    if (place->card.id == 0)
         return -1;
 
-    uint32_t count = *(uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + base);
-    if (count == 0)
-        return -1;
-
-    uint8_t *p = (uint8_t *)(uintptr_t)(ADDR(Place_LinkKind) + base);
-    for (uint32_t i = 0; i < count; i++) {
-        uint16_t w = *(uint16_t *)(p - 0x40);
-        uint8_t b = *p;
-        uint32_t nib = b & 0xfu;
-        if (nib == 1 || nib == 2 || (nib >= 4 && nib <= 8)) {
-            if ((uint32_t)(w & 0xff) == b0 && (uint32_t)(w >> 8) == b1)
+    for (uint32_t i = 0; i < place->link_count; i++) {
+        uint32_t type = place->links[i].type;
+        if (type == LINK_EQUIP || type == LINK_TARGET || (type >= 4 && type <= 8)) {
+            uint32_t spot = place->link_from[i];
+            if ((spot & 0xff) == target_player && (spot >> 8) == target_place)
                 return (int32_t)i;
         }
-        p += 2;
     }
     return -1;
 }

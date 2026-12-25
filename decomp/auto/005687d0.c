@@ -1,84 +1,89 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-static uint32_t Key_5687d0(uint32_t v) {
-    return ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
+/* the serial number that tells a card word apart: twice the copy number, plus the owner bit */
+static uint32_t Card_WordSerial(uint32_t word) {
+    return ((word >> 12) & 1) + ((word >> 24) & 0x7f) * 2;
 }
 
-/* finds the location code of the card entry whose key (bit12 + bits24..30*2) equals param */
+/* finds where the card with this serial number lies: the player, where it lies, and in a pile its index.
+ * 0x1000 if it is nowhere */
 GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
-    uint32_t i, j;
-    uint32_t k = (uint32_t)key;
+    uint32_t serial = (uint32_t)key;
+    uint32_t player, place;
 
-    for (i = 0; i < 2; i++) {
-        uint32_t *p = (uint32_t *)(ADDR(Place_Card) + (i & 1) * 0xd44);
-        for (j = 0; j <= 10; j++, p += 0x24) {
-            uint32_t v = *p;
-            if ((v & 0xfff) != 0 && Key_5687d0(v) == k)
-                return ((j & 0xff) << 8) | (i & 0xff);
+    /* the eleven places on the table */
+    for (player = 0; player < 2; player++) {
+        uint32_t *word = (uint32_t *)(ADDR(Place_Card) + (player & 1) * 0xd44);
+        for (place = 0; place <= 10; place++, word += 0x24) {
+            uint32_t card = *word;
+            if ((card & 0xfff) != 0 && Card_WordSerial(card) == serial)
+                return ((place & 0xff) << 8) | (player & 0xff);
         }
     }
 
-    for (i = 0; i < 2; i++) {
-        uint32_t base = (i & 1) * 0xd44;
-        uint16_t w = *(uint16_t *)(ADDR(Player_GraveCount) + base);
-        int32_t n;
-        int32_t c;
-        uint32_t *p;
+    /* the piles, in this order. Player_GraveCount holds the graveyard's count in its low byte and the
+     * fusion pile's in its high byte, the high byte over Player_HandCount is the deck's */
+    for (player = 0; player < 2; player++) {
+        uint32_t base = (player & 1) * 0xd44;
+        uint16_t pile_counts = *(uint16_t *)(ADDR(Player_GraveCount) + base);
+        uint32_t *word;
+        int32_t count, index;
 
-        n = w & 0xff;
-        p = (uint32_t *)(ADDR(Player_Grave) + base);
-        for (c = 0; c < n; c++, p++)
-            if (Key_5687d0(*p) == k)
-                return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xe00;
+        count = pile_counts & 0xff;
+        word = (uint32_t *)(ADDR(Player_Grave) + base);
+        for (index = 0; index < count; index++, word++)
+            if (Card_WordSerial(*word) == serial)
+                return ((uint32_t)(index & 0xffff) << 16) | (player & 0xff) | PLACE_GRAVE << 8;
 
-        n = *(uint8_t *)(ADDR(Player_BanishedCount) + base);
-        p = (uint32_t *)(ADDR(Player_Banished) + base);
-        for (c = 0; c < n; c++, p++)
-            if (Key_5687d0(*p) == k)
-                return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xf00;
+        count = *(uint8_t *)(ADDR(Player_BanishedCount) + base);
+        word = (uint32_t *)(ADDR(Player_Banished) + base);
+        for (index = 0; index < count; index++, word++)
+            if (Card_WordSerial(*word) == serial)
+                return ((uint32_t)(index & 0xffff) << 16) | (player & 0xff) | PLACE_BANISHED << 8;
 
-        n = (*(uint16_t *)(ADDR(Player_HandCount) + base)) >> 8;
-        p = (uint32_t *)(ADDR(Player_Deck) + base);
-        for (c = 0; c < n; c++, p++)
-            if (Key_5687d0(*p) == k)
-                return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xd00;
+        count = (*(uint16_t *)(ADDR(Player_HandCount) + base)) >> 8;
+        word = (uint32_t *)(ADDR(Player_Deck) + base);
+        for (index = 0; index < count; index++, word++)
+            if (Card_WordSerial(*word) == serial)
+                return ((uint32_t)(index & 0xffff) << 16) | (player & 0xff) | PLACE_DECK << 8;
 
-        n = w >> 8;
-        p = (uint32_t *)(ADDR(Player_Fusion) + base);
-        for (c = 0; c < n; c++, p++)
-            if (Key_5687d0(*p) == k)
-                return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xc00;
+        count = pile_counts >> 8;
+        word = (uint32_t *)(ADDR(Player_Fusion) + base);
+        for (index = 0; index < count; index++, word++)
+            if (Card_WordSerial(*word) == serial)
+                return ((uint32_t)(index & 0xffff) << 16) | (player & 0xff) | PLACE_FUSION << 8;
     }
 
-    for (i = 0; i < 2; i++) {
-        uint32_t base = (i & 1) * 0xd44;
-        int32_t n = *(uint8_t *)(ADDR(Player_HandCount) + base);
-        int32_t c;
-        uint32_t *p = (uint32_t *)(ADDR(Player_Hand) + base);
-        for (c = 0; c < n; c++, p++)
-            if (Key_5687d0(*p) == k)
-                return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xb00;
+    /* the hands, checked after the piles */
+    for (player = 0; player < 2; player++) {
+        uint32_t base = (player & 1) * 0xd44;
+        int32_t count = *(uint8_t *)(ADDR(Player_HandCount) + base);
+        uint32_t *word = (uint32_t *)(ADDR(Player_Hand) + base);
+        for (int32_t index = 0; index < count; index++, word++)
+            if (Card_WordSerial(*word) == serial)
+                return ((uint32_t)(index & 0xffff) << 16) | (player & 0xff) | PLACE_HAND << 8;
     }
 
+    /* the two copies the fight keeps: the attacker, then its target */
     {
-        uint32_t *p = (uint32_t *)ADDR(Battle_AttackerCard);
-        uint32_t idx = 0;
-        while ((int32_t)(uintptr_t)p < 0xa57984) {
-            if (Key_5687d0(*p) == k) {
-                uint32_t s = Battle_State & 0xffff;
-                uint32_t lo, hi;
-                if (idx == 0) {
-                    lo = s & 1;
-                    hi = s >> 8;
+        uint32_t *word = (uint32_t *)ADDR(Battle_AttackerCard);
+        uint32_t which = 0;
+        while ((int32_t)(uintptr_t)word < 0xa57984) {
+            if (Card_WordSerial(*word) == serial) {
+                uint32_t state = Battle_State & 0xffff;
+                uint32_t spot_player, spot;
+                if (which == 0) {
+                    spot_player = state & 1;
+                    spot = state >> 8;
                 } else {
-                    lo = (s >> 1) & 1;
-                    hi = s >> 11;
+                    spot_player = (state >> 1) & 1;
+                    spot = state >> 11;
                 }
-                hi &= 7;
-                return 0xffff0000 | (hi << 8) | lo;
+                spot &= 7;
+                return 0xffff0000 | (spot << 8) | spot_player;
             }
-            p += 0x24;
-            idx++;
+            word += 0x24;
+            which++;
         }
     }
     return 0x1000;

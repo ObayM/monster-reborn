@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-GAME_FN(0x56a650, CDECLCALL, void, Place_MoveToGraveOrBanished, (uint32_t a, uint32_t b, uint32_t flag)) {
-    if (flag != 0) {
-        CALL(Place_MoveToBanished, a, b);
+GAME_FN(0x56a650, CDECLCALL, void, Place_MoveToGraveOrBanished, (uint32_t player, uint32_t place, uint32_t banished)) {
+    if (banished != 0) {
+        CALL(Place_MoveToBanished, player, place);
         return;
     }
-    CALL(Place_MoveToGrave, a, b);
+    CALL(Place_MoveToGrave, player, place);
 }

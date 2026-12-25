@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
+/* draws the sprite with the routine its mode field asks for */
 GAME_FN(0x5648d0, THISCALL, uint32_t, TextSprite_Redraw, (void *self)) {
-    uint32_t state = *(uint32_t *)((uint8_t *)self + 0xd8);
-    switch (state) {
+    switch (FIELD(uint32_t, self, 0xd8)) {
     case 1:
         return CALL(TextSprite_Draw, self);
     case 2:

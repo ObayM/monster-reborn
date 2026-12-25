@@ -1,20 +1,20 @@
-#include "../decomp.h"
+#include "../types/display.h"
 
-/* walks the window chain until it finds the game's stored window handle */
-GAME_FN(0x4a9630, THISCALL, uint32_t, Display_OwnsWindow, (void *self, uint32_t hwnd)) {
-    uint32_t h = WIN32(GetWindow, hwnd, 4);
+/* walks the owner chain until it finds the game's stored window handle */
+GAME_FN(0x4a9630, THISCALL, uint32_t, Display_OwnsWindow, (Display *self, uint32_t hwnd)) {
+    uint32_t owner = WIN32(GetWindow, hwnd, 4); /* GW_OWNER */
 
-    if (h != FIELD(uint32_t, self, 0x1b4)) {
+    if (owner != self->window) {
         for (;;) {
-            if (h == 0) {
+            if (owner == 0) {
                 return 0;
             }
-            h = WIN32(GetWindow, h, 4);
-            if (h == FIELD(uint32_t, self, 0x1b4)) {
+            owner = WIN32(GetWindow, owner, 4); /* GW_OWNER */
+            if (owner == self->window) {
                 break;
             }
         }
     }
     /* original sets only AL, leaving the upper bits of the handle in EAX */
-    return (h & 0xffffff00u) | 1u;
+    return (owner & 0xffffff00u) | 1u;
 }

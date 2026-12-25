@@ -1,80 +1,72 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* advances the per-player slot state machine based on the current input flags */
+/* Changing a monster's position: first the cue, then the flip animation, then the card itself is turned over */
 GAME_FN(0x407e60, CDECLCALL, uint32_t, Command_ChangePosition, (void)) {
-    uint32_t a0 = Event_Current;
-    uint32_t uVar7 = (a0 & 0xffffu) >> 15;
-    uint32_t uVar2 = (uint32_t)Event_Arg1;
-    uint32_t w6 = (uint32_t)Event_Arg3;
-    uint32_t bit0 = w6 & 1u;
-    uint32_t flagbit = w6 & 2u;
-    uint32_t a7 = (uint32_t)GAME_VAR(uint8_t, 0xa550a7);
-    uint32_t a4_low = Event_Arg2 & 0xffu;
-    uint8_t *slot = (uint8_t *)(ADDR(Place_Card) + uVar2 * 0x90u + uVar7 * 0xd44u);
+    uint32_t player = (Event_Current & 0xffffu) >> 15;  /* whose place it is: the first argument's top bit */
+    uint32_t place = (uint32_t)Event_Arg1;
+    uint32_t options = (uint32_t)Event_Arg3;            /* bit 0: play the seat cue, bit 1: set the place's flag */
+    uint32_t play_cue = options & 1u;
+    uint32_t set_flag = options & 2u;
+    /* the top byte of the second argument: the new facing comes with the event */
+    uint32_t face_up_given = (uint32_t)GAME_VAR(uint8_t, 0xa550a7);
+    uint32_t face_up_arg = Event_Arg2 & 0xffu;          /* its low byte: the facing to show */
+    uint8_t *slot = (uint8_t *)(ADDR(Place_Card) + place * 0x90u + player * SIDE);
 
-    if ((FIELD(uint32_t, slot, 0) & 0xfffu) == 0) {
-        uint32_t f = Command_State & 0xffffbfffu;
-        Command_State = f;
-        return f;
-    }
+    if (ID(slot) == 0)
+        return END_COMMAND();
 
-    uint32_t mode = Command_State & 0x7fu;
+    uint32_t step = Command_State & 0x7fu;
 
-    if (mode == 0) {
-        if (bit0 != 0) {
-            CALL(Duel_PlaySeatCue, uVar7);
+    if (step == 0) {
+        if (play_cue != 0) {
+            CALL(Duel_PlaySeatCue, player);
         }
-        uint32_t f = Command_State;
-        uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
-        Command_State = nf;
-        return nf;
+        uint32_t state = Command_State;
+        uint32_t next = state ^ (((state + 1u) ^ state) & 0x7fu);   /* on to the next step */
+        Command_State = next;
+        return next;
     }
 
-    if (mode == 1) {
-        uint8_t b6 = FIELD(uint8_t, slot, 6);
-        uint32_t high;
-        if (a7 != 0) {
-            high = a4_low;
+    if (step == 1) {
+        uint8_t flags_byte = FIELD(uint8_t, slot, 6);   /* bit 0: it lies in defense, bit 1: face up */
+        uint32_t face_up;
+        if (face_up_given != 0) {
+            face_up = face_up_arg;
         } else {
-            high = 1u - (((uint32_t)b6 >> 1) & 1u);
+            face_up = 1u - (((uint32_t)flags_byte >> 1) & 1u);  /* the other way up than it lies now */
         }
-        uint32_t payload = uVar7
-                         | ((uVar2 & 0xffu) << 8)
-                         | (((uint32_t)b6 & 1u) << 16)
-                         | (high << 24);
+        uint32_t payload = player
+                         | ((place & 0xffu) << 8)
+                         | (((uint32_t)flags_byte & 1u) << 16)
+                         | (face_up << 24);
         CALL(CardAnim_Start, 2u, payload);
-        if (flagbit != 0) {
-            CALL(Place_SetFlag, uVar7, uVar2, 1u, 1u);
+        if (set_flag != 0) {
+            CALL(Place_SetFlag, player, place, 1u, 1u);
         }
-        uint32_t f = Command_State;
-        uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
-        Command_State = nf;
-        return nf;
+        uint32_t state = Command_State;
+        uint32_t next = state ^ (((state + 1u) ^ state) & 0x7fu);
+        Command_State = next;
+        return next;
     }
 
-    if (mode == 2) {
-        if (a7 != 0) {
-            uint32_t f = Command_State & 0xffffbfffu;
-            Command_State = f;
-            return f;
-        }
+    if (step == 2) {
+        if (face_up_given != 0)
+            return END_COMMAND();
 
-        uint16_t w = FIELD(uint16_t, slot, 6);
-        uint16_t nw = (uint16_t)(w ^ 2u);
-        FIELD(uint16_t, slot, 6) = nw;
+        uint16_t flags = FIELD(uint16_t, slot, 6);
+        flags ^= 2u;
+        FIELD(uint16_t, slot, 6) = flags;
 
-        if ((nw & 2u) != 0) {
-            uint16_t seq = Place_NextStamp;
-            FIELD(uint16_t, slot, 4) = seq;
-            Place_NextStamp = (uint16_t)(seq + 1u);
+        if ((flags & 2u) != 0) {
+            uint16_t stamp = Place_NextStamp;
+            FIELD(uint16_t, slot, 4) = stamp;
+            Place_NextStamp = (uint16_t)(stamp + 1u);
         } else {
-            CALL(Monster_ResetFaceDown, uVar7, uVar2);
+            CALL(Monster_ResetFaceDown, player, place);
         }
 
-        uint32_t f = Command_State & 0xffffbfffu;
-        Command_State = f;
-        return f;
+        return END_COMMAND();
     }
 
-    return mode - 2u;
+    return step - 2u;
 }

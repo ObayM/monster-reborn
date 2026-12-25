@@ -1,75 +1,70 @@
-#include "../decomp.h"
+#include "../types/duel.h"
+#include "../types/std.h"
 
-typedef struct SRef_4059c0 SRef_4059c0;
-struct SRef_4059c0 {
-    uint32_t vtbl;       /* 0x00 */
-    uint32_t obj;        /* 0x04 */
-    SRef_4059c0 *next;   /* 0x08 */
-    SRef_4059c0 *prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SRef_4059c0, vtbl) == 0 && offsetof(SRef_4059c0, obj) == 4 &&
-               offsetof(SRef_4059c0, next) == 8 && offsetof(SRef_4059c0, prev) == 0xc, "SRef_4059c0");
-
-/* per-frame state machine step driven by the low 7 bits of the state word at Command_State */
+/* Puts a monster from the hand onto the table, one step of the command at a time:
+ * 1 take it out of the hand and put it down, 2 a set card files its flip effect with the duel
+ * screen, 3 wait until every effect on the table has finished. The animation spots pack the
+ * player in bit 0, the place in bits 1 to 5, an index from bit 6, and face up in bit 15
+ * (defense in bit 14). */
 GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
-    uint32_t a = (Event_Current & 0xffff) >> 15;
-    uint32_t v = CALL(Card_FromKind, (a << 16) | (uint32_t)Event_Arg1);
-    uint32_t dw = Event_Arg2;
-    uint32_t b0 = dw & 0xff;
-    uint32_t b1 = (dw >> 8) & 0xff;
-    uint32_t b2 = (dw >> 16) & 0xff;
-    uint32_t b3 = (dw >> 24) & 0xff;
+    uint32_t player = (Event_Current & 0xffff) >> 15;
+    uint32_t card_id = CALL(Card_FromKind, (player << 16) | Event_Arg1);
+    uint32_t summon_args = Event_Arg2;
+    uint32_t hand_card = summon_args & 0xff;            /* which card of the hand */
+    uint32_t slot = (summon_args >> 8) & 0xff;          /* which monster zone */
+    uint32_t face_up = (summon_args >> 16) & 0xff;
+    uint32_t defense = (summon_args >> 24) & 0xff;
     uint32_t state = Command_State;
-    uint32_t aa = a & 1;
+    uint32_t player_bit = player & 1;
 
     switch (state & 0x7f) {
     case 1: {
-        uint32_t idx = b0 + aa * 0x351;
-        uint32_t l18, t, dl;
-        uint16_t l26, w;
-        CALL(Card_Copy, 0xa558b0, ADDR(Player_Hand) + idx * 4);
-        t = ((b0 | (b2 << 9)) << 6) | aa;
-        t |= 0x16;
-        w = (uint16_t)t;
-        l18 = w;
-        dl = (b3 & 1) | ((b2 << 1) & 0xff);
-        l26 = (uint16_t)((((dl << 8) | b1) << 6) | aa);
-        CALL(Card_TakeAway, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
-        CALL(Place_PutMonster, a, b1, 0xa558b0, b3, b2);
-        CALL(Command_ShowCardMove, v, (uint32_t)&l18, (uint32_t)&l26);
-        if (b2 != 0) {
-            CALL(Place_SetFlag, a, b1, 1, 1);
+        uint32_t hand_pos = hand_card + player_bit * 0x351;
+        uint32_t spot, from_spot, to_flags;
+        uint16_t from, to_spot;
+        CALL(Card_Copy, 0xa558b0, ADDR(Player_Hand) + hand_pos * 4);    /* 0xa558b0: the game's scratch card */
+        spot = ((hand_card | (face_up << 9)) << 6) | player_bit;
+        spot |= PLACE_HAND << 1;
+        from = (uint16_t)spot;
+        from_spot = from;
+        to_flags = (defense & 1) | ((face_up << 1) & 0xff);
+        to_spot = (uint16_t)((((to_flags << 8) | slot) << 6) | player_bit);
+        CALL(Card_TakeAway, (uint32_t)(from & 1), (uint32_t)((from >> 1) & 0x1f), (uint32_t)((from >> 6) & 0xff));
+        CALL(Place_PutMonster, player, slot, 0xa558b0, defense, face_up);
+        CALL(Command_ShowCardMove, card_id, (uint16_t *)&from_spot, (uint16_t *)&to_spot);
+        if (face_up != 0) {
+            CALL(Place_SetFlag, player, slot, 1, 1);    /* it lies face up */
         }
         state = Command_State;
-        Command_State = state ^ (((state + 1) ^ state) & 0x7f);
+        Command_State = state ^ (((state + 1) ^ state) & 0x7f);     /* NEXT_STEP */
         return;
     }
     case 2:
-        if (b2 == 0) {
-            uint32_t l14 = (uint16_t)(((((b3 & 1) << 8) | b1) << 6) | aa);
-            uint32_t r = CALL(Mem_Alloc, 0x144);
-            uint32_t esi;
-            uint32_t g;
-            SRef_4059c0 o;
-            if (r != 0) {
-                esi = CALL(SetEffect_Construct, r, v & 0xffff, (uint32_t)&l14);
+        /* only a set card: build the flip effect it will get and file it with the duel screen */
+        if (face_up == 0) {
+            uint32_t set_spot = (uint16_t)(((((defense & 1) << 8) | slot) << 6) | player_bit);
+            uint32_t effect = CALL(Mem_Alloc, 0x144);       /* a SetEffect object */
+            uint32_t field;
+            SharedRef ref;
+            if (effect != 0) {
+                effect = CALL(SetEffect_Construct, effect, card_id & 0xffff, (uint16_t *)&set_spot);
             } else {
-                esi = 0;
+                effect = 0;
             }
-            g = (uint32_t)DuelField_Instance;
-            o.obj = 0;
-            o.vtbl = ADDR(EffectRef_Vtable);
-            o.prev = 0;
-            o.next = 0;
-            CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)&o);
-            if (esi != 0) {
-                o.obj = esi;
-                o.prev = &o;
-                o.next = &o;
+            field = (uint32_t)DuelField_Instance;
+            ref.obj = NULL;
+            ref.vtbl = ADDR(EffectRef_Vtable);
+            ref.prev = NULL;
+            ref.next = NULL;
+            CALL_THIS(EffectRef_Vtable[1], (uint32_t)&ref);     /* the ref's constructor slot */
+            if (effect != 0) {
+                ref.obj = (void *)effect;
+                ref.prev = &ref;
+                ref.next = &ref;
             }
-            CALL(Vector_InsertEffectRef, g + 0x1328, FIELD(uint32_t, g + 0x1328, 8), (uint32_t)&o);
-            o.vtbl = ADDR(EffectRef_Vtable);
-            CALL(SharedRef_Release, (uint32_t)&o);
+            CALL(Vector_InsertEffectRef, field + 0x1328, FIELD(uint32_t, field + 0x1328, 8), (uint32_t)&ref);
+            ref.vtbl = ADDR(EffectRef_Vtable);
+            CALL(SharedRef_Release, (uint32_t)&ref);
             state = Command_State;
         }
         Command_State = state ^ (((state + 1) ^ state) & 0x7f);
@@ -78,19 +73,18 @@ GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
         Command_State = state ^ (((state + 1) ^ state) & 0x7f);
         return;
     case 3: {
-        uint32_t g = (uint32_t)DuelField_Instance;
-        uint32_t it = FIELD(uint32_t, g, 0x132c);
-        while (it != FIELD(uint32_t, g, 0x1330)) {
-            uint32_t obj = FIELD(uint32_t, it, 4);
-            uint32_t vt = FIELD(uint32_t, obj, 0);
-            uint32_t r = CALL_THIS(FIELD(uint32_t, vt, 4), obj);
-            if ((r & 0xff) != 0) {
+        /* wait until every effect ref on the duel screen says it is done */
+        uint32_t field = (uint32_t)DuelField_Instance;
+        uint32_t ref = FIELD(uint32_t, field, 0x132c);
+        while (ref != FIELD(uint32_t, field, 0x1330)) {
+            void *effect = FIELD(void *, ref, 4);
+            if ((VCALL(effect, 4) & 0xff) != 0) {
                 return;
             }
-            it += 0x10;
+            ref += 0x10;
         }
         state = Command_State;
-        Command_State = state & 0xffffbfff;
+        Command_State = state & 0xffffbfff;     /* clear the busy bit: the summon is done */
         return;
     }
     default:

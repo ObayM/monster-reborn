@@ -1,20 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a290, CDECLCALL, int32_t, Field_CountTributes, (uint32_t param_1, uint32_t param_2)) {
-    int32_t iVar3 = 0;
-    if ((int32_t)CALL(Field_CountActiveBoth, 0x58a) > 0)
+GAME_FN(0x56a290, CDECLCALL, int32_t, Field_CountTributes, (uint32_t effect, uint32_t skip_spot)) {
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) > 0) {
         return 0;
-    for (uint32_t outer = 0; outer < 2; outer++) {
-        uint32_t *puVar4 = (uint32_t *)(ADDR(Place_Card) + (outer & 1) * 0xd44);
-        for (int32_t inner = 0; inner < 5; inner++) {
-            if ((*puVar4 & 0xfff) != 0) {
-                uint32_t key = ((uint32_t)inner << 8) | (outer & 0xff);
-                if (key != param_2) {
-                    iVar3 += (int32_t)CALL(Place_CanTribute, param_1, outer, inner);
-                }
+    }
+    int32_t count = 0;
+    for (int32_t player = 0; player < 2; player++) {
+        for (int32_t place = 0; place < 5; place++) {
+            if (PLACE_OF(player, place)->card.id == 0) {
+                continue;
             }
-            puVar4 += 0x24;
+            if (TABLE_SPOT(player, place) == skip_spot) {
+                continue;
+            }
+            count += (int32_t)CALL(Place_CanTribute, effect, player, place);
         }
     }
-    return iVar3;
+    return count;
 }

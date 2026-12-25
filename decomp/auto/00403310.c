@@ -1,178 +1,181 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
+#include "../types/duel.h"
 
-static void Str_Release_403310(uint8_t *p) {
-    uint8_t c = p[-1];
-    if (c == 0 || c == 0xff) {
-        CALL(Mem_Free, (uint32_t)(p - 1));
+/* lets go of a string's text */
+static void Release_String_Text(uint8_t *text) {
+    uint8_t users = text[-1];
+    if (users == 0 || users == 0xff) {
+        CALL(Mem_Free, (uint32_t)(text - 1));
     } else {
-        p[-1] = (uint8_t)(c - 1);
+        text[-1] = (uint8_t)(users - 1);
     }
 }
 
-/* picks a reaction/bust-up event for (param1, param2, param3) and dispatches it */
-GAME_FN(0x403310, CDECLCALL, void, BustUp_OnCardResult, (uint32_t param1, int32_t param2, int32_t param3)) {
-    uint32_t local_34 = 0;
-    uint32_t ebx = 0;
-    uint32_t bvar1 = 0;
-    int32_t esi, edi;
-    uint32_t obj1[4];
-    uint32_t obj2[4];
-    uint32_t obj3[4];
+/* picks the bust-up, reaction or voice line for a card result and plays it */
+GAME_FN(0x403310, CDECLCALL, void, BustUp_OnCardResult, (uint32_t player, int32_t kind, int32_t how)) {
+    uint32_t sound = 0;
+    uint32_t bust_up = 0;
+    uint32_t special = 0;
+    int32_t shown_kind, shown_how;
+    String file_name;
+    String suffix;
+    String number;
 
-    if (param1 != (((uint8_t)~Duel_Seats) & 1)) {
-        uint32_t idx = (uint32_t)(param3 - 1);
-        if (idx <= 4) {
-            switch (idx) {
+    /* this player isn't on the screen: only a few plain voice lines */
+    if (player != (((uint8_t)~Duel_Seats) & 1)) {
+        uint32_t step = (uint32_t)(how - 1);
+        if (step <= 4) {
+            switch (step) {
             case 0:
             case 1: {
-                uint32_t r = CALL(Card_FromKind, (uint32_t)param2);
-                r = CALL(Card_Attack, r);
-                if ((uint16_t)r >= 0x7d0) ebx = 1;
-                local_34 = 0x10000054;
+                uint32_t attack = CALL(Card_FromKind, (uint32_t)kind);
+                attack = CALL(Card_Attack, attack);
+                if ((uint16_t)attack >= 2000) bust_up = 1;
+                sound = 0x10000054;
                 break;
             }
             case 3:
                 CALL(Sound_Play, 0x10000058, 0);
                 break;
             case 4:
-                ebx = 1;
-                local_34 = 0x10000055;
+                bust_up = 1;
+                sound = 0x10000055;
                 break;
             default:
                 break;
             }
         }
-        goto final;
+        goto play;
     }
 
-    esi = param2;
-    edi = param3;
+    shown_kind = kind;
+    shown_how = how;
 
-    if (esi > 0x2ef) {
-        if (esi > 0x4cf) {
-            if (esi == 0x52e) bvar1 = 1;
-            goto L4035ae;
+    if (shown_kind > KIND_JINZO) {
+        if (shown_kind > KIND_ROCKET_WARRIOR) {
+            if (shown_kind == KIND_THE_LEGENDARY_FISHERMAN) special = 1;
+            goto maybe_voice;
         }
-        if (esi == 0x4cf) {
-            local_34 = 0x10000062;
-            goto L383;
+        if (shown_kind == KIND_ROCKET_WARRIOR) {
+            sound = 0x10000062;
+            goto build_reaction;
         }
-        if (esi == 0x2f8) {
-            local_34 = 0x10000063;
-            goto L383;
+        if (shown_kind == KIND_ALLIGATORS_SWORD) {
+            sound = 0x10000063;
+            goto build_reaction;
         }
-        if (esi == 0x2f9) {
-            bvar1 = 1;
-            local_34 = 0x1000002e;
-            goto L383;
+        if (shown_kind == KIND_INSECT_QUEEN) {
+            special = 1;
+            sound = 0x1000002e;
+            goto build_reaction;
         }
-        goto L4035ae;
+        goto maybe_voice;
     }
-    if (esi == 0x2ef) {
-        bvar1 = 1;
-        if (edi == 1 || edi == 2) local_34 = 0x10000065;
-        else local_34 = 0x1000002f;
-        goto L383;
+    if (shown_kind == KIND_JINZO) {
+        special = 1;
+        if (shown_how == 1 || shown_how == 2) sound = 0x10000065;
+        else sound = 0x1000002f;
+        goto build_reaction;
     }
-    if (esi > 0x51) {
-        if (esi == 0x2e8) goto L4034ef;
-        goto L4035ae;
+    if (shown_kind > KIND_RED_EYES_B_DRAGON) {
+        if (shown_kind == KIND_PANTHER_WARRIOR) goto show_summon;
+        goto maybe_voice;
     }
-    if (esi == 0x51) goto L4034ef;
-    if (esi == 0xf) {
-        local_34 = 0x10000061;
-        goto L383;
+    if (shown_kind == KIND_RED_EYES_B_DRAGON) goto show_summon;
+    if (shown_kind == KIND_TIME_WIZARD) {
+        sound = 0x10000061;
+        goto build_reaction;
     }
-    if (esi == 0x44) {
-        ebx = 2;
-        local_34 = 0x10000032;
-        goto L383;
+    if (shown_kind == KIND_THOUSAND_DRAGON) {
+        bust_up = 2;
+        sound = 0x10000032;
+        goto build_reaction;
     }
-    goto L4035ae;
+    goto maybe_voice;
 
-L4034ef: {
-        uint32_t p = CALL(Mem_Alloc, 0xa4);
-        if (p == ebx) {
+show_summon: {
+        uint32_t summon = CALL(Mem_Alloc, sizeof(BustUpSummon));
+        if (summon == bust_up) {   /* bust_up is still 0 here */
             CALL(DuelField_AddOverlay, 0);
             return;
         }
-        p = CALL(BustUpSummon_Construct, p, (uint32_t)(esi == 0x2e8));
-        CALL(DuelField_AddOverlay, p);
+        summon = CALL(BustUpSummon_Construct, summon, (uint32_t)(shown_kind == KIND_PANTHER_WARRIOR));
+        CALL(DuelField_AddOverlay, summon);
         return;
     }
 
-L4035ae:
-    if (edi == 3) {
-        local_34 = 0x1000004d;
-        goto final;
+maybe_voice:
+    if (shown_how == 3) {
+        sound = 0x1000004d;
+        goto play;
     }
 
-L383:
-    if (edi == 1 || edi == 2) {
-        uint32_t r = CALL(Card_FromKind, (uint32_t)esi);
-        r = CALL(Card_Attack, r);
-        if ((uint16_t)r >= 0x73a) {
-            uint32_t rr, len, i;
+build_reaction:
+    if (shown_how == 1 || shown_how == 2) {
+        uint32_t attack = CALL(Card_FromKind, shown_kind);
+        attack = CALL(Card_Attack, attack);
+        if ((uint16_t)attack >= 1850) {
+            uint32_t roll, length, index;
             const char *src = (const char *)STR(0x5eb564, "bust_up/reaction");
-            uint32_t newp3;
-            uint32_t a, b;
+            uint32_t voice;
+            uint32_t digits, suffix_text;
 
-            rr = CALL(Random_Next, 0x5f25e8);
-            ebx = 0xd;
-            newp3 = (rr & 1) * 2 + 0x10000028;
-            param3 = (int32_t)newp3;
-            if (local_34 == 0) {
-                local_34 = 0x1000002c + (uint32_t)(-(int32_t)(edi != 1));
+            roll = CALL(Random_Next, 0x5f25e8);
+            bust_up = 13;
+            voice = (roll & 1) * 2 + 0x10000028;
+            how = (int32_t)voice;
+            if (sound == 0) {
+                sound = 0x1000002c + (uint32_t)(-(int32_t)(shown_how != 1));
             }
-            if (bvar1) {
-                ebx = 8;
-                param3 = 0x10000029;
+            if (special) {
+                bust_up = 8;
+                how = 0x10000029;
             }
-            if (local_34 == 0x10000065) {
-                param3 = 0x10000065;
-                local_34 = 0;
+            if (sound == 0x10000065) {
+                how = 0x10000065;
+                sound = 0;
             }
             CALL(Sound_Play, 0x2000000c, 0);
-            ((uint8_t *)obj1)[0] = (uint8_t)param3;
-            CALL(String_Tidy, (uint32_t)obj1, 0);
+            file_name.alloc = (uint8_t)how;
+            CALL(String_Tidy, &file_name, 0);
 
-            len = 0;
-            while (src[len] != 0) len++;
-            if ((CALL(String_Reserve, (uint32_t)obj1, len, 1) & 0xff) != 0) {
-                uint8_t *dst = (uint8_t *)obj1[1];
-                for (i = 0; i < (len >> 2) * 4; i++) dst[i] = (uint8_t)src[i];
-                for (; i < len; i++) dst[i] = (uint8_t)src[i];
-                obj1[2] = len;
-                ((uint8_t *)obj1[1])[len] = 0;
+            length = 0;
+            while (src[length] != 0) length++;
+            if ((CALL(String_Reserve, &file_name, length, 1) & 0xff) != 0) {
+                uint8_t *dst = (uint8_t *)file_name.text;
+                for (index = 0; index < (length >> 2) * 4; index++) dst[index] = (uint8_t)src[index];
+                for (; index < length; index++) dst[index] = (uint8_t)src[index];
+                file_name.length = length;
+                file_name.text[length] = 0;
             }
 
-            a = CALL(String_FromInt64, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
-            b = CALL(String_ConcatCStr, (uint32_t)obj2, a, 0x5eb55c);
-            CALL(String_AppendSub, (uint32_t)obj1, b, 0, String_NoPosition);
+            digits = CALL(String_FromInt64, &number, bust_up, (uint32_t)((int32_t)bust_up >> 31), 2);
+            suffix_text = CALL(String_ConcatCStr, &suffix, digits, 0x5eb55c);
+            CALL(String_AppendSub, &file_name, suffix_text, 0, String_NoPosition);
 
-            if (obj2[1] != 0) Str_Release_403310((uint8_t *)obj2[1]);
-            obj2[1] = 0;
-            obj2[2] = 0;
-            obj2[3] = 0;
-            if (obj3[1] != 0) Str_Release_403310((uint8_t *)obj3[1]);
+            if (suffix.text != 0) Release_String_Text((uint8_t *)suffix.text);
+            suffix.text = 0;
+            suffix.length = 0;
+            suffix.room = 0;
+            if (number.text != 0) Release_String_Text((uint8_t *)number.text);
 
             {
-                uint32_t p = CALL(Mem_Alloc, 0xbc);
-                uint32_t res;
-                if (p != 0) {
-                    uint32_t name = obj1[1];
-                    if (name == 0) name = ADDR(String_Empty);
-                    res = CALL(BustUpReaction_ConstructTwoSounds, p, name, (uint32_t)param3, local_34, 1);
+                uint32_t reaction = CALL(Mem_Alloc, sizeof(BustUpReaction));
+                uint32_t overlay;
+                if (reaction != 0) {
+                    const char *text = file_name.text;
+                    if (text == 0) text = (const char *)ADDR(String_Empty);
+                    overlay = CALL(BustUpReaction_ConstructTwoSounds, reaction, text, (uint32_t)how, sound, 1);
                 } else {
-                    res = 0;
+                    overlay = 0;
                 }
-                CALL(DuelField_AddOverlay, res);
+                CALL(DuelField_AddOverlay, overlay);
             }
-            if (obj1[1] != 0) Str_Release_403310((uint8_t *)obj1[1]);
+            if (file_name.text != 0) Release_String_Text((uint8_t *)file_name.text);
             return;
         }
     }
 
-final:
-    CALL(BustUp_Play, ebx, local_34);
+play:
+    CALL(BustUp_Play, bust_up, sound);
 }

@@ -2,29 +2,29 @@
 
 /* adds two 15-bit RGB555 colors with per-channel saturation and stores the result in self */
 GAME_FN(0x51e830, THISCALL, uint16_t *, Color555_AddSat, (uint16_t *self, uint16_t *other)) {
-    uint16_t s = *self;
-    uint16_t o = *other;
+    uint16_t self_color = *self;
+    uint16_t other_color = *other;
 
-    uint16_t a = (uint16_t)(((s >> 7) & 0xF8) + ((o >> 7) & 0xF8));
-    if (a > 0xFF) {
-        a = 0xFF;
+    uint16_t red = (uint16_t)(((self_color >> 7) & 0xF8) + ((other_color >> 7) & 0xF8));
+    if (red > 0xFF) {
+        red = 0xFF;
     }
-    uint8_t a8 = (uint8_t)a & 0xF8;
+    uint8_t red_out = (uint8_t)red & 0xF8;
 
-    uint16_t b = (uint16_t)(((s >> 2) & 0xF8) + ((o >> 2) & 0xF8));
-    if (b > 0xFF) {
-        b = 0xFF;
+    uint16_t green = (uint16_t)(((self_color >> 2) & 0xF8) + ((other_color >> 2) & 0xF8));
+    if (green > 0xFF) {
+        green = 0xFF;
     }
-    uint8_t b8 = (uint8_t)b & 0xF8;
+    uint8_t green_out = (uint8_t)green & 0xF8;
 
-    uint8_t cs = (uint8_t)((uint8_t)s << 3);
-    uint8_t co = (uint8_t)((uint8_t)o << 3);
-    uint16_t c = (uint16_t)((uint16_t)cs + (uint16_t)co);
-    if (c > 0xFF) {
-        c = 0xFF;
+    uint8_t blue_self = (uint8_t)self_color << 3;
+    uint8_t blue_other = (uint8_t)other_color << 3;
+    uint16_t blue = (uint16_t)((uint16_t)blue_self + (uint16_t)blue_other);
+    if (blue > 0xFF) {
+        blue = 0xFF;
     }
-    uint8_t c5 = (uint8_t)((uint8_t)c >> 3);
+    uint8_t blue_out = (uint8_t)(blue >> 3);
 
-    *self = (uint16_t)(((uint32_t)a8 << 7) | ((uint32_t)b8 << 2) | c5);
+    *self = (uint16_t)(((uint32_t)red_out << 7) | ((uint32_t)green_out << 2) | blue_out);
     return self;
 }

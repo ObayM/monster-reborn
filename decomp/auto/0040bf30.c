@@ -1,12 +1,9 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-// Updates two subsystem globals from a 16-bit flag and clears bit 14 of a status word
+/* Shows the attacking card and waits for a target to be picked */
 GAME_FN(0x40bf30, CDECLCALL, uint32_t, Command_PointAttack, (void)) {
-    uint32_t value = Event_Arg1;
-    CALL(AttackDisplay_SetAttacker, value);
+    uint16_t attacker = Event_Arg1;
+    CALL(AttackDisplay_SetAttacker, attacker);
     CALL(AttackDisplay_AwaitTarget);
-    value = Command_State;
-    value &= 0xffffbfff;
-    Command_State = value;
-    return value;
+    return END_COMMAND();
 }

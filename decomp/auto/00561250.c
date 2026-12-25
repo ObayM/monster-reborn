@@ -17,12 +17,12 @@ _Static_assert(offsetof(TempString, allocator) == 0 &&
 /* drawn at twice the size and shrunk, for smooth edges */
 GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
 {
-    TempString tmp1;
-    TempString tmp2;
-    uint32_t len;
-    uint32_t ok;
-    uint32_t outRet;
-    uint32_t result;
+    TempString face;
+    TempString atFace;
+    uint32_t length;
+    uint32_t reserved;
+    uint32_t prepended;
+    uint32_t drawn;
     uint32_t i;
     uint8_t skip;
     uint8_t *src;
@@ -38,28 +38,28 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
         src = (uint8_t *)ADDR(String_Empty);
     }
 
-    tmp1.allocator = (uint8_t)ORIG_STACK(uint8_t, 0xb);
+    face.allocator = (uint8_t)ORIG_STACK(uint8_t, 0xb);
 
-    (void)CALL(String_Tidy, &tmp1, 0);
+    (void)CALL(String_Tidy, &face, 0);
 
-    len = 0;
-    while (src[len] != 0) {
-        len++;
+    length = 0;
+    while (src[length] != 0) {
+        length++;
     }
 
-    ok = CALL(String_Reserve, &tmp1, len, 1);
-    if ((uint8_t)ok != 0) {
-        dst = tmp1.data;
-        for (i = 0; i < len; i++) {
+    reserved = CALL(String_Reserve, &face, length, 1);
+    if ((uint8_t)reserved != 0) {
+        dst = face.data;
+        for (i = 0; i < length; i++) {
             dst[i] = src[i];
         }
-        tmp1.len = len;
-        dst[len] = 0;
+        face.len = length;
+        dst[length] = 0;
     }
 
     skip = 0;
-    if (tmp1.len != 0) {
-        p = tmp1.data;
+    if (face.len != 0) {
+        p = face.data;
         if (p == 0) {
             p = (uint8_t *)ADDR(String_Empty);
         }
@@ -69,10 +69,10 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
     }
 
     if (!skip) {
-        outRet = CALL(String_Prepend, &tmp2, 0x40, &tmp1);
-        (void)CALL(Font_SetFace, self + 0xc, outRet);
+        prepended = CALL(String_Prepend, &atFace, 0x40, &face);
+        (void)CALL(Font_SetFace, self + 0xc, prepended);
 
-        p = tmp2.data;
+        p = atFace.data;
         if (p != 0) {
             uint8_t rc = *(p - 1);
             if (rc == 0 || rc == 0xff) {
@@ -83,10 +83,10 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
         }
     }
 
-    result = CALL(TextImage_DrawDown2x, self);
-    (void)CALL(Font_SetFace, self + 0xc, &tmp1);
+    drawn = CALL(TextImage_DrawDown2x, self);
+    (void)CALL(Font_SetFace, self + 0xc, &face);
 
-    p = tmp1.data;
+    p = face.data;
     if (p != 0) {
         uint8_t rc = *(p - 1);
         if (rc == 0 || rc == 0xff) {
@@ -96,5 +96,5 @@ GAME_FN(0x561250, THISCALL, uint32_t, TextImage_Draw2x, (uint8_t *self))
         }
     }
 
-    return result;
+    return drawn;
 }

@@ -1,31 +1,29 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* checks two type/ID values against a game-data lookup and reports whether the pair is allowed */
-GAME_FN(0x467920, THISCALL, uint32_t, DeckTable_CanMoveCard, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3)) {
-    uint32_t eax;
-
-    if (a2 == a3) {
-        return a2 & 0xffffff00u;
+/* 1 if a card may move between these rows: fusion cards only into fusion or trunk, and the copy limit must hold */
+GAME_FN(0x467920, THISCALL, uint32_t, DeckTable_CanMoveCard, (void *self, uint32_t card, uint32_t from_row, uint32_t to_row)) {
+    if (from_row == to_row) {
+        return from_row & 0xffffff00u;
     }
 
-    if (a3 != 3) {
-        if ((CALL_THIS(AT_DeckTable_IsDeckRow, self, a2) & 0xffu) == 0 ||
-            (CALL_THIS(AT_DeckTable_IsDeckRow, self, a3) & 0xffu) == 0) {
-            if (CALL(DeckTable_IsUnderCopyLimit, self, a1) == 0) {
+    if (to_row != DECK_ROW_TRUNK) {
+        if ((CALL_THIS(AT_DeckTable_IsDeckRow, self, from_row) & 0xffu) == 0 ||
+            (CALL_THIS(AT_DeckTable_IsDeckRow, self, to_row) & 0xffu) == 0) {
+            if (CALL(DeckTable_IsUnderCopyLimit, self, card) == 0) {
                 return 0;
             }
         }
     }
 
-    eax = (CALL(Card_Frame, a1) & 0xffffu) - 2u;
+    uint32_t frame = (CALL(Card_Frame, card) & 0xffffu) - 2u;
 
-    if (eax == 0) {
-        if (a3 != 2 && a3 != 3) {
+    if (frame == 0) {
+        if (to_row != DECK_ROW_FUSION && to_row != DECK_ROW_TRUNK) {
             return 0;
         }
-    } else if (a3 == 2) {
-        return eax & 0xffffff00u;
+    } else if (to_row == DECK_ROW_FUSION) {
+        return frame & 0xffffff00u;
     }
 
-    return (eax & 0xffffff00u) | 1u;
+    return (frame & 0xffffff00u) | 1u;
 }

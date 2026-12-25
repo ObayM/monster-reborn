@@ -1,22 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x567990, CDECLCALL, uint32_t, Card_IsEffectMonster, (uint32_t param)) {
-    uint32_t v1;
-    uint32_t edi;
-
-    v1 = CALL(Card_Type, param) & 0xffff;
-    if (v1 >= 0x15) {
-        return 0;
-    }
-
-    edi = 0;
-    if ((CALL(Card_Frame, param) & 0xffff) == 1) {
-        edi = 1;
-    }
-
-    v1 = CALL(Card_Kind, param) & 0xffff;
-    if (v1 == 0x4d9 || v1 == 0x2da || v1 == 0x32c || v1 == 0x536 || v1 == 0x5f6) {
-        edi = 1;
-    }
-    return edi;
+GAME_FN(0x567990, CDECLCALL, uint32_t, Card_IsEffectMonster, (uint32_t card)) {
+    if ((uint16_t)CALL(Card_Type, card) >= TYPE_TRAP) return 0;
+    uint32_t is_effect = (uint16_t)CALL(Card_Frame, card) == 1;
+    uint32_t kind = CALL(Card_Kind, card) & 0xffff;
+    if (kind == KIND_RELINQUISHED || kind == KIND_DRILLAGO ||
+        kind == KIND_CHIMERA_THE_FLYING_MYTHICAL_BEAST || kind == KIND_THOUSAND_EYES_RESTRICT ||
+        kind == KIND_THE_LAST_WARRIOR_FROM_ANOTHER_PLANET)
+        is_effect = 1;
+    return is_effect;
 }

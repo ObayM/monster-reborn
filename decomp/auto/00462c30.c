@@ -1,17 +1,18 @@
-#include "../decomp.h"
+#include "../types/panel.h"
 
-/* advances a small state/counter (clamped to 2) and resets sub-state fields when it drops below 1 */
-GAME_FN(0x462c30, THISCALL, uint32_t, SortPanel_NextPage, (uint8_t *self)) {
-    int32_t v = *(int32_t *)(self + 0xbc) + 1;
-    if (v >= 2) {
-        v = 2;
+/* advances the page (clamped to 2); while it is still below 1, builds the buttons and starts opening */
+GAME_FN(0x462c30, THISCALL, uint32_t, SortPanel_NextPage, (SortPanel *self)) {
+    int32_t page = self->panel.page + 1;
+    if (page >= 2) {
+        page = 2;
     }
-    *(int32_t *)(self + 0xbc) = v;
-    if (v < 1) {
-        uint32_t ret = CALL(SortPanel_BuildButtons, self);
-        *(uint32_t *)(self + 0xc0) = 0;
-        *(uint32_t *)(self + 0xc4) = 1;
-        return ret;
+    self->panel.page = page;
+
+    if (page < 1) {
+        uint32_t result = CALL(SortPanel_BuildButtons, self);
+        self->panel.progress = 0;
+        self->panel.state = PANEL_OPENING;
+        return result;
     }
-    return (uint32_t)v;
+    return (uint32_t)page;
 }

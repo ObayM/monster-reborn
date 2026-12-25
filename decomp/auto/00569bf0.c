@@ -1,18 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x569bf0, CDECLCALL, uint32_t, Field_CountRace, (uint32_t param1, uint32_t param2)) {
+GAME_FN(0x569bf0, CDECLCALL, uint32_t, Field_CountRace, (uint32_t player, uint32_t race)) {
     uint32_t count = 0;
-    uint32_t i = 0;
-    uint8_t *p = (uint8_t *)(ADDR(Place_Flags) + (param1 & 1) * 0xd44);
-    do {
-        if ((*p & 2) != 0) {
-            uint32_t r = CALL(Monster_Race, param1, i);
-            if ((uint16_t)r == (uint16_t)param2) {
-                count++;
-            }
-        }
-        i++;
-        p += 0x90;
-    } while ((int32_t)i < 5);
+    for (uint32_t place = PLACE_MONSTER; place < 5; place++) {
+        Place *spot = PLACE_OF(player, place);
+        if (!spot->face_up) continue;
+        if ((uint16_t)CALL(Monster_Race, player, place) == (uint16_t)race) count++;
+    }
     return count;
 }

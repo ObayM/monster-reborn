@@ -1,49 +1,41 @@
 #include "../decomp.h"
 
 /* fill a rectangle on a 32-bit-stride surface, writing the low 3 bytes of each pixel from a color */
-GAME_FN(0x4c2b30, CDECLCALL, uint32_t, Surface_FillRect24In32, (uint32_t unused, uint8_t *surf, uint32_t color, uint32_t arg4)) {
-    uint32_t buf[4];
-    int32_t *r = (int32_t *)CALL(Canvas_ClipRect, surf, buf, arg4);
-    int32_t x0 = r[0];
-    int32_t y0 = r[1];
-    int32_t width = r[2] - x0;
-    int32_t y1 = r[3];
-    uint8_t *base = FIELD(uint8_t *, surf, 4);
-    int32_t pitch = FIELD(int32_t, surf, 8);
-    int32_t rem = width & 7;
-    int32_t n8 = width >> 3;
-    uint16_t lo = (uint16_t)color;
-    uint8_t hi = (uint8_t)(color >> 16);
+GAME_FN(0x4c2b30, CDECLCALL, uint32_t, Surface_FillRect24In32,
+        (uint32_t unused, uint8_t *surface, uint32_t color, int32_t *clipRect))
+{
+    int32_t rect[4];
+    int32_t *clip = (int32_t *)CALL(Canvas_ClipRect, surface, rect, clipRect);
+    int32_t left = clip[0];
+    int32_t top = clip[1];
+    int32_t width = clip[2] - left;
+    int32_t bottom = clip[3];
+    int32_t pitch = FIELD(int32_t, surface, 8);
+    int32_t groups = width >> 3;
+    int32_t rest = width & 7;
+    uint16_t low = (uint16_t)color;
+    uint8_t high = (uint8_t)(color >> 16);
 
-    if (y0 < y1) {
-        int32_t rows = y1 - y0;
-        uint8_t *row = base + y0 * pitch + x0 * 4;
-        do {
-            uint8_t *p = row;
-            int32_t i;
-            if (n8 > 0) {
-                int32_t b = n8;
-                do {
-                    for (i = 0; i < 8; i++) {
-                        *(uint16_t *)(p + i * 4) = lo;
-                        p[i * 4 + 2] = hi;
-                    }
-                    p += 0x20;
-                    b--;
-                } while (b != 0);
+    if (top >= bottom)
+        return 0;
+
+    uint8_t *row = FIELD(uint8_t *, surface, 4) + top * pitch + left * 4;
+
+    for (int32_t y = top; y < bottom; ++y) {
+        uint8_t *p = row;
+        for (int32_t i = 0; i < groups; ++i) {
+            for (int k = 0; k < 8; ++k) {
+                *(uint16_t *)(p + k * 4) = low;
+                p[k * 4 + 2] = high;
             }
-            if (rem > 0) {
-                int32_t c = rem;
-                do {
-                    *(uint16_t *)p = lo;
-                    p[2] = hi;
-                    p += 4;
-                    c--;
-                } while (c != 0);
-            }
-            row += pitch;
-            rows--;
-        } while (rows != 0);
+            p += 0x20;
+        }
+        for (int32_t i = 0; i < rest; ++i) {
+            *(uint16_t *)p = low;
+            p[2] = high;
+            p += 4;
+        }
+        row += pitch;
     }
     return 0;
 }

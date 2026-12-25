@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* sets bits 0..9 to a 10-bit value and bits 16..25 to the same value from a 5-bit input, clearing the rest */
+/* Sets the red field (bits 10..14) of both packed 555 pixels from bits 3..7 and duplicates the low word */
 GAME_FN(0x4ee750, THISCALL, uint32_t, PixelPair555_SetRed, (uint32_t *self, uint32_t param)) {
-    uint32_t v = ((param & 0xf8u) << 7) | (*self & 0x3ffu);
-    *self = v * 0x10001u;
-    return v;
+    uint32_t value = ((param & 0xf8) << 7) | (*self & 0x3ff);
+    *self = value * 0x10001;
+    return value;
 }

@@ -229,7 +229,7 @@ class Function:
         for n, d in self.defs.items():
             if d.startswith("phi "): ty = split(d)[0]; self.phis[n] = [(m[1].strip(), m[2]) for m in re.finditer(rf"\[ (.+?), ({NAME}) \]", d)]
         self.affine, self.phase, self.phihash, self.vals = {}, 0, {}, {}
-        self.epoch, self.order, self.allocas = {}, {self.entry: 0}, {}
+        self.epoch, self.order, self.allocas, self.pieces = {}, {self.entry: 0}, {}, {}
         self.lists = self.argument_lists()
         # loop counters: phase 0 treats every phi as itself
         for n, inc in self.phis.items():
@@ -378,7 +378,9 @@ class Function:
             return from_bits([("x", 0, (("m", Lin(32, 0, at.t).key(), epoch, at.c * 8 + i),)) for i in range(bits)])
         if op in ("call", "tail", "notail", "musttail"):
             if m := re.search(r"@llvm\.([\w.]+?)(?:\.[fip]\d*\w*)*\((.*)\)$", d):
-                if m[1] in PURE: return ("pure", m[1], bits, tuple(self.arg(a) for a in split(m[2])))
+                if m[1] in PURE:
+                    a = [self.arg(a) for a in split(m[2])]
+                    return ("pure", m[1], bits, tuple(sorted(a, key=repr) if m[1] in ("umin", "umax", "smin", "smax") else a))
             return ("result", self.epoch.get(v, 0) if self.phase else v)
         if op == "phi": raise ValueError("phi")
         return (op, re.sub(NAME, lambda m: str(H(self.value(m[0]))), re.sub(r"@[-\w$.]+", lambda m: str(self.mod.symbol(m[0])), rest)))
@@ -459,17 +461,49 @@ class Function:
             state[k] = start
         for b in order:
             n = far = 0
+            done = [self.plain(d) for _, d in self.blocks[b] if self.is_effect(d)]; runs = self.runs(done); cuts = set()
             for name, d in self.blocks[b]:
-                for x in re.findall(NAME, d):
+                for x in re.findall(NAME, d) if "@llvm.lifetime" not in d else ():
                     if self.defs.get(x, "").startswith("alloca") and x not in self.listed: ids.setdefault(x, len(ids))
                 if self.is_effect(d):
                     n += 1; far += not (d.startswith("store ") and self.local_store(d))
                     if name: epoch[name] = (order[b], "call", far)
                 elif d.startswith("load "):
-                    k = self.private(self.lin(split(d[5:])[1][4:], 32)); m = far if k else n
+                    # as if read before the stores that don't touch it, but after a whole run of them, never inside
+                    ty, p = split(d[5:])[:2]; s = self.piece(p, ty); k, j = s[3], n
+                    while j and done[j - 1] and self.apart(s, done[j - 1]): j -= 1
+                    if inside := next((q for p, q in runs if p < j < q), 0):
+                        if inside <= n: j = inside
+                        else: cuts.add(j)
+                    m = sum(not (e and e[2]) for e in done[:j]) if k else j
                     epoch[name] = ("far" if k else "all", (order[b], m) if m else state[k][b])
+            self.pieces[b] = [sum(p < c <= i for c in cuts for p, q in runs if p <= i < q) + (1 + p) * 1000 if (p := next((p for p, q in runs if p <= i < q), None)) is not None else 0 for i in range(len(done))]
         changed |= epoch != self.epoch or ids != self.allocas; self.epoch, self.allocas, self.vals = epoch, ids, {}
         return changed
+
+    def piece(self, p, ty):
+        """a piece of memory: address, size, whether it's a whole local or part of one, whether it can't be"""
+        a = self.lin(p[4:], 32); return a, self.mod.layout.of(ty)[0], len(a.t) == 1 and next(iter(a.t))[0][2][0][1][0] == "local", self.private(a)
+
+    def plain(self, d):
+        """what an ordinary store writes to"""
+        if not d.startswith("store ") or "volatile" in d: return None
+        x, p = split(d[6:])[:2]; return self.piece(p, x.partition(" ")[0])
+
+    def apart(self, x, y):
+        """two pieces of memory that surely don't touch"""
+        (a, n, la, pa), (b, k, lb, pb) = x, y
+        if la and pb or lb and pa or la and lb and a.t != b.t: return True
+        d = signed((b.c - a.c) & 0xffffffff, 32); return a.t == b.t and (d >= n or -d >= k)
+
+    def runs(self, done):
+        """stores in a row that don't touch each other, they can happen in any order"""
+        out, p = [], 0
+        for i in range(len(done) + 1):
+            if i == len(done) or not done[i] or any(not self.apart(done[i], o) for o in done[p:i]):
+                if i - p > 1: out.append((p, i))
+                p = i if i < len(done) and done[i] else i + 1
+        return out
 
     def local_store(self, d):
         a = self.lin(split(d[6:])[1][4:], 32); return len(a.t) == 1 and next(iter(a.t))[0][2][0][1][0] == "local"
@@ -481,8 +515,11 @@ class Function:
         return False
 
     def form(self):
-        for _ in range(6):
+        self.phihash = {p: p for p in self.phis}   # only the same one is the same
+        for _ in range(9):
             if not self.number(): break
+        else: raise ValueError("doesn't settle")
+        self.phihash, self.vals = {}, {}
         rounds = len([p for p in self.phis if p not in self.affine and self.home[p] in self.order])
         for _ in range(min(rounds, 60) + 2):
             new = {p: H((self.order[self.home[p]], self.typ(self.defs[p][4:].split(" ")[0]), sorted(((self.order[b], self.value(v, self.bits(self.defs[p][4:].split(" ")[0]))) for v, b in inc if b in self.order), key=repr)))
@@ -490,18 +527,16 @@ class Function:
             self.phihash, self.vals = new, {}
         out = []
         for b in self.order:
-            effects, run = [], {}
+            effects, run, i, piece = [], {}, -1, 0
             def flush():
                 effects.extend(sorted(run.values(), key=repr)); run.clear()
             for name, d in self.blocks[b][:-1]:
                 if not self.is_effect(d): continue
+                i += 1
+                if self.pieces[b][i] != piece or not piece: flush(); piece = self.pieces[b][i]
                 if d.startswith("store ") and "volatile" not in d:
                     x, p = split(d[6:])[:2]; ty, _, v = x.partition(" "); e = ("store", self.typ(ty), self.value(v, self.bits(ty)), self.lin(p[4:], 32).key())
-                    if self.local_store(d):
-                        if any(self.overlap(e, o) for o in run.values()): flush()
-                        run[len(run)] = e; continue
-                    flush(); effects.append(e); continue
-                flush()
+                    run[len(run)] = e; continue
                 if m := re.match(r"(?:(?:tail|notail|musttail) )?call (.*)", d):
                     if (args := self.lists.get(id(d))) is not None:
                         fn, conv, *_ = split(re.search(r"@guest_call(?:64)?\((.*)\)$", d)[1]); effects.append(("guest_call", "guest_call64" in d, self.arg(fn), self.arg(conv), tuple(self.value(x, 32) for x in args))); continue
@@ -513,6 +548,3 @@ class Function:
             flush(); t, to = self.term(self.blocks[b][-1][1]); out.append((tuple(effects), t, tuple(self.order[x] for x in to)))
         self.out = out
         return ("function", H(out))
-
-    def overlap(self, a, b):
-        x, y = a[3], b[3]; return x[3] != y[3] or not (x[2] + 4 <= y[2] or y[2] + 4 <= x[2]) or "64" in a[1] + b[1] or a[1][0] not in "i" or b[1][0] not in "i"

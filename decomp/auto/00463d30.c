@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* an empty vector; the allocator byte is what happened to be on the stack */
-GAME_FN(0x463d30, THISCALL, uint8_t *, TypeAhead_Construct, (uint8_t *self))
+/* starts an empty search string; the allocator byte is the empty allocator's leftover, here the high byte of self */
+GAME_FN(0x463d30, THISCALL, TypeAhead *, TypeAhead_Construct, (TypeAhead *self))
 {
-    self[4] = (uint32_t)self >> 24;
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
+    self->typed.alloc = (uint8_t)((uint32_t)self >> 24);
+    self->typed.text = NULL;
+    self->typed.length = 0;
+    self->typed.room = 0;
     return self;
 }

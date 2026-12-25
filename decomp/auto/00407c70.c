@@ -1,80 +1,64 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* Processes a per-state machine step for an indexed game state entry */
+/* Turns a card on the table over: sound and animation first, its flags change once they are done */
 GAME_FN(0x407c70, CDECLCALL, void, Command_FlipCard, (void)) {
-    uint32_t d0 = Event_Current;
-    uint32_t d4 = Event_Arg2;
+    uint32_t current = Event_Current;   /* low half: whose event it is, high half: the place */
+    uint32_t rest = Event_Arg2;         /* low half: 1 to turn it over, high half: 1 to show it */
+    uint32_t player = (current >> 15) & 1;
+    uint32_t place = current >> 16;
+    uint32_t turn_over = rest & 0xffff;
+    uint32_t show = rest >> 16;
+    Place *card = PLACE_OF(player, place);
 
-    uint32_t b      = (d0 & 0xffff) >> 15;  /* esi: 0 or 1 */
-    uint32_t ebxVal = d0 >> 16;             /* word at Event_Arg1 */
-    uint32_t uVar7  = d4 & 0xffff;          /* word at Event_Arg2 (ecx) */
-    uint32_t uVar5  = d4 >> 16;             /* word at Event_Arg3 (ebp) */
-
-    uint32_t edx = b * 3;
-    edx = edx * 9;
-    edx <<= 1;
-    edx -= b;
-    edx <<= 4;
-    edx += b;
-    uint32_t eax = (ebxVal * 9) << 4;
-    uint32_t edi = ADDR(Place_Card) + eax + edx * 4;
-
-    if ((*(uint16_t *)edi & 0xfff) == 0) {
-        uint32_t s = Command_State;
-        Command_State = s & 0xffffbfff;
+    if (card->card.id == 0) {
+        END_COMMAND();
         return;
     }
 
-    uint32_t st  = Command_State;
-    uint32_t sel = st & 0x7f;
+    uint32_t state = Command_State;
 
-    if (sel == 0) {
-        if (uVar5 != 0 && uVar7 == 0) {
-            uint32_t byte6 = *(uint8_t *)(edi + 6);
-            CALL(Sound_CreateEventObject, b, 1 - (byte6 & 1));
-            st = Command_State;
+    switch (state & 0x7f) {
+    case 0:
+        if (show != 0 && turn_over == 0) {
+            uint8_t flags = FIELD(uint8_t, card, 6);
+            CALL(Sound_CreateEventObject, player, 1 - (flags & 1));
+            state = Command_State;
         }
-        Command_State = st ^ (((st + 1) ^ st) & 0x7f);
+        Command_State = state ^ (((state + 1) ^ state) & 0x7f);
         return;
-    }
 
-    if (sel == 1) {
-        uint32_t base  = (uint32_t)DuelField_Instance;
-        uint32_t entry = *(uint32_t *)(base + 0x132c);
-        while (entry != *(uint32_t *)(base + 0x1330)) {
-            uint32_t thisptr = *(uint32_t *)(entry + 4);
-            uint32_t vtbl    = *(uint32_t *)thisptr;
-            uint32_t r = CALL_THIS(((uint32_t *)vtbl)[1], (void *)thisptr);
-            if ((r & 0xff) != 0) {
-                return;
-            }
+    case 1: {
+        /* wait until every animation on the duel screen has finished */
+        uint8_t *field = (uint8_t *)DuelField_Instance;
+        uint32_t entry = FIELD(uint32_t, field, 0x132c);
+        while (entry != FIELD(uint32_t, field, 0x1330)) {
+            void *animation = FIELD(void *, entry, 4);
+            if ((VCALL(animation, 4) & 0xff) != 0) return;
             entry += 0x10;
         }
 
-        uint32_t byte6   = *(uint8_t *)(edi + 6);
-        uint32_t lowbyte = (uint32_t)(1 - (byte6 & 1)) & 0xff;
-        uint32_t hi      = (((uint32_t)byte6 >> 1) & 1) ^ (uVar7 & 0xff);
-        uint32_t arg     = (hi << 24) | (lowbyte << 16) | ((ebxVal & 0xff) << 8) | (b & 0xff);
-        CALL(CardAnim_Start, 1, arg);
-        if (uVar5 != 0 && uVar7 != 0) {
-            CALL(Place_SetFlag, b, ebxVal, 1, 1);
+        uint8_t flags = FIELD(uint8_t, card, 6);
+        uint32_t face_up = ((flags >> 1) & 1) ^ (turn_over & 0xff);
+        uint32_t flip = (face_up << 24) | ((1 - (flags & 1)) << 16) | ((place & 0xff) << 8) | (player & 0xff);
+        CALL(CardAnim_Start, 1, flip);
+        if (show != 0 && turn_over != 0) {
+            CALL(Place_SetFlag, player, place, 1, 1);
         }
-        st = Command_State;
-        Command_State = st ^ (((st + 1) ^ st) & 0x7f);
+        state = Command_State;
+        Command_State = state ^ (((state + 1) ^ state) & 0x7f);
         return;
     }
 
-    if (sel == 2) {
-        uint16_t w   = *(uint16_t *)(edi + 6);
-        uint32_t nb0 = (w & 1) ^ 1;
-        uint32_t nb1 = (uint32_t)((w >> 1) & 1) ^ (uVar7 & 1);
-        uint16_t nw  = (uint16_t)((w & 0xfffc) | nb0 | (nb1 << 1));
-        *(uint16_t *)(edi + 6) = nw;
-        if ((nw & 2) == 0 && uVar7 != 0) {
-            CALL(Monster_ResetFaceDown, b, ebxVal);
+    case 2: {
+        uint16_t flags = card->flags;
+        flags = (flags & 0xfffc) | ((flags & 1) ^ 1) | ((((flags >> 1) & 1) ^ (turn_over & 1)) << 1);
+        card->flags = flags;
+        if ((flags & 2) == 0 && turn_over != 0) {
+            CALL(Monster_ResetFaceDown, player, place);
         }
-        uint32_t s = Command_State;
-        Command_State = s & 0xffffbfff;
+        END_COMMAND();
         return;
+    }
     }
 }

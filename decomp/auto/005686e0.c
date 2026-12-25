@@ -1,27 +1,22 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5686e0, CDECLCALL, void, Place_PutSpell, (uint32_t side, int32_t idx, uint32_t *src, int32_t flag)) {
-    uint8_t *e = (uint8_t *)ADDR(Place_Card) + (uint32_t)idx * 0x90 + (side & 1) * 0xd44;
-    uint32_t id = (uint16_t)(FIELD(uint16_t, src, 0) & 0xfff);
-    uint16_t t;
-    uint16_t v;
+/* lays a spell or trap card down in one of the zones */
+GAME_FN(0x5686e0, CDECLCALL, void, Place_PutSpell, (uint32_t player, int32_t idx, Card *src, int32_t flag)) {
+    Place *place = (Place *)((uint8_t *)ADDR(Place_Card) + (uint32_t)idx * 0x90 + (player & 1) * 0xd44);
+    uint32_t kind = (uint16_t)(FIELD(uint16_t, src, 0) & 0xfff);
 
-    CALL(MemZero, e, 0x90);
-    CALL(Card_Copy, e, src);
-    FIELD(uint16_t, e, 4) = Place_NextStamp;
+    CALL(MemZero, place, 0x90);
+    CALL(Card_Copy, place, src);
+    place->stamp = Place_NextStamp;
     Place_NextStamp = (uint16_t)(Place_NextStamp + 1);
-    t = FIELD(uint16_t, e, 6);
-    v = (uint16_t)((((uint32_t)flag & 1) << 1) | (t & 0xfbc0));
-    FIELD(uint16_t, e, 8) = 0;
-    FIELD(uint16_t, e, 6) = v;
-    CALL(Place_SetFlag, side, (uint32_t)idx, 0, (uint32_t)(side != ((*src >> 12) & 1)));
-    if (flag == 0) {
-        if ((uint16_t)CALL(Card_Type, id) == 0x16) {
-            if ((uint16_t)CALL(Card_SpellIcon, id) != 5) {
-                if (CALL(Field_CountActiveBoth, 0x49c) == 0) {
-                    FIELD(uint8_t, e, 7) = (uint8_t)(FIELD(uint8_t, e, 7) | 4);
-                }
-            }
-        }
+    uint16_t flags = place->flags;
+    place->value = 0;
+    /* keeps the other flags (may_use among them), sets face_up */
+    place->flags = (uint16_t)((flags & 0xfbc0) | (flag & 1) << 1);
+    CALL(Place_SetFlag, player, idx, PLACE_FLAG_STOLEN, (uint32_t)(player != src->owner));
+    if (flag == 0 && (uint16_t)CALL(Card_Type, kind) == TYPE_SPELL
+        && (uint16_t)CALL(Card_SpellIcon, kind) != 5    /* not quick-play */
+        && CALL(Field_CountActiveBoth, KIND_ANTI_SPELL_FRAGRANCE) == 0) {
+        place->may_use = 1;
     }
 }

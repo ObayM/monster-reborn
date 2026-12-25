@@ -18,64 +18,64 @@ _Static_assert(offsetof(Surf51, pixels) == 4 && offsetof(Surf51, stride) == 8, "
 
 /* recolors a clamped rectangle of a 32bpp surface through a 256-entry palette table, zeroing alpha */
 GAME_FN(0x51c870, CDECLCALL, int32_t, Surface_FadeRectRgb32,
-        (uint32_t unused1, Surf51 *surf, uint32_t palette, uint32_t inRect))
+        (uint32_t unused, Surf51 *surf, uint32_t palette, uint32_t inRect))
 {
     Rect4 out;
-    Rect4 *rc = (Rect4 *)CALL(Canvas_ClipRect, surf, &out, (int32_t *)inRect);
+    Rect4 *rect = (Rect4 *)CALL(Canvas_ClipRect, surf, &out, (int32_t *)inRect);
 
-    int32_t a = rc->left;
-    int32_t b = rc->top;
-    int32_t c = rc->right;
-    int32_t d = rc->bottom;
+    int32_t left = rect->left;
+    int32_t top = rect->top;
+    int32_t right = rect->right;
+    int32_t bottom = rect->bottom;
     uint8_t *pixels = surf->pixels;
     int32_t stride = surf->stride;
 
-    int32_t width = (int32_t)((uint32_t)c - (uint32_t)a);
+    int32_t width = (int32_t)((uint32_t)right - (uint32_t)left);
     int32_t blocks = width >> 3;
-    uint32_t rem = (uint32_t)width & 7;
+    uint32_t rest = (uint32_t)width & 7;
 
-    if (b >= d) {
+    if (top >= bottom) {
         return 0;
     }
 
-    int32_t rows = (int32_t)((uint32_t)d - (uint32_t)b);
-    uint8_t *rowptr = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)pixels
-                                            + (uint32_t)b * (uint32_t)stride
-                                            + (uint32_t)a * 4u);
-    const uint8_t *tbl = (const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + ((uint32_t)palette << 8));
+    int32_t rows = (int32_t)((uint32_t)bottom - (uint32_t)top);
+    uint8_t *row = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)pixels
+                                          + (uint32_t)top * (uint32_t)stride
+                                          + (uint32_t)left * 4u);
+    const uint8_t *table = (const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + ((uint32_t)palette << 8));
 
     do {
-        uint8_t *ps = rowptr;
+        uint8_t *pixel = row;
 
         if (blocks > 0) {
             int32_t i = blocks;
             do {
-                uint8_t *q = ps;
+                uint8_t *q = pixel;
                 int k = 8;
                 do {
-                    q[2] = tbl[q[2]];
-                    q[1] = tbl[q[1]];
-                    q[0] = tbl[q[0]];
+                    q[2] = table[q[2]];
+                    q[1] = table[q[1]];
+                    q[0] = table[q[0]];
                     q[3] = 0;
                     q += 4;
                 } while (--k != 0);
-                ps += 32;
+                pixel += 32;
             } while (--i != 0);
         }
 
-        if (rem != 0) {
-            uint8_t *q = ps;
-            uint32_t k = rem;
+        if (rest != 0) {
+            uint8_t *q = pixel;
+            uint32_t k = rest;
             do {
-                q[2] = tbl[q[2]];
-                q[1] = tbl[q[1]];
-                q[0] = tbl[q[0]];
+                q[2] = table[q[2]];
+                q[1] = table[q[1]];
+                q[0] = table[q[0]];
                 q[3] = 0;
                 q += 4;
             } while (--k != 0);
         }
 
-        rowptr += stride;
+        row += stride;
     } while (--rows != 0);
 
     return 0;

@@ -10,62 +10,62 @@ struct TmpList {
 _Static_assert(offsetof(TmpList, vtbl) == 0 && offsetof(TmpList, node) == 4 &&
                offsetof(TmpList, next) == 8 && offsetof(TmpList, prev) == 0xc, "TmpList");
 
-/* builds two single-node temp lists holding (a,b,-1) and passes them to calls on two sub-objects of this */
-GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, uint32_t idx, uint32_t a, uint32_t b)) {
+/* builds two single-node temp lists holding (card,count,-1) and inserts them into the shown list and the backing list of a row */
+GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, uint32_t row, uint32_t card, uint32_t count)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    TmpList *l1 = (TmpList *)(frame + 0x24);
-    TmpList *l2 = (TmpList *)(frame + 0x14);
+    TmpList *shown_ref = (TmpList *)(frame + 0x24);
+    TmpList *all_ref = (TmpList *)(frame + 0x14);
     TmpList *next;
-    uint32_t *n;
-    uint8_t *obj;
+    uint32_t *entry;
+    uint8_t *vector;
 
-    n = (uint32_t *)CALL(Mem_Alloc, 0xc);
-    if (n) {
-        n[0] = a;
-        n[1] = b;
-        n[2] = 0xffffffffu;
+    entry = (uint32_t *)CALL(Mem_Alloc, 0xc);
+    if (entry) {
+        entry[0] = card;
+        entry[1] = count;
+        entry[2] = 0xffffffffu;
     }
-    obj = self + (idx + 0xbu) * 0x10u;
-    l1->node = NULL;
-    l1->prev = NULL;
-    l1->next = NULL;
-    l1->vtbl = ADDR(ArrayRef_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db834), l1);
-    if (n) {
-        l1->node = n;
-        l1->prev = l1;
-        l1->next = l1;
+    vector = self + (row + 0xbu) * 0x10u;
+    shown_ref->node = NULL;
+    shown_ref->prev = NULL;
+    shown_ref->next = NULL;
+    shown_ref->vtbl = ADDR(ArrayRef_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5db834), shown_ref);
+    if (entry) {
+        shown_ref->node = entry;
+        shown_ref->prev = shown_ref;
+        shown_ref->next = shown_ref;
     }
-    CALL(Vector_InsertArrayRef, obj, FIELD(uint32_t, obj, 8), l1);
-    l1->vtbl = ADDR(ArrayRef_Vtable);
-    CALL(SurfaceFactoryRef_Release, l1);
+    CALL(Vector_InsertArrayRef, vector, FIELD(uint32_t, vector, 8), shown_ref);
+    shown_ref->vtbl = ADDR(ArrayRef_Vtable);
+    CALL(SurfaceFactoryRef_Release, shown_ref);
 
-    n = (uint32_t *)CALL(Mem_Alloc, 0xc);
-    if (n) {
-        n[0] = a;
-        n[1] = b;
-        n[2] = 0xffffffffu;
+    entry = (uint32_t *)CALL(Mem_Alloc, 0xc);
+    if (entry) {
+        entry[0] = card;
+        entry[1] = count;
+        entry[2] = 0xffffffffu;
     }
-    obj = self + (idx + 7u) * 0x10u;
-    l2->node = NULL;
-    l2->vtbl = ADDR(ArrayRef_Vtable);
-    l2->prev = NULL;
-    l2->next = NULL;
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db834), l2);
-    if (n) {
-        l2->node = n;
-        l2->prev = l2;
-        l2->next = l2;
+    vector = self + (row + 7u) * 0x10u;
+    all_ref->node = NULL;
+    all_ref->vtbl = ADDR(ArrayRef_Vtable);
+    all_ref->prev = NULL;
+    all_ref->next = NULL;
+    CALL_THIS(GAME_VAR(uint32_t, 0x5db834), all_ref);
+    if (entry) {
+        all_ref->node = entry;
+        all_ref->prev = all_ref;
+        all_ref->next = all_ref;
     }
-    CALL(Vector8_InsertCopies, obj, FIELD(uint32_t, obj, 8), 1, l2);
-    next = l2->next;
-    l2->vtbl = ADDR(ArrayRef_Vtable);
+    CALL(Vector8_InsertCopies, vector, FIELD(uint32_t, vector, 8), 1, all_ref);
+    next = all_ref->next;
+    all_ref->vtbl = ADDR(ArrayRef_Vtable);
     if (next) {
-        if (next == l2) {
-            CALL(Mem_Free, l2->node);
+        if (next == all_ref) {
+            CALL(Mem_Free, all_ref->node);
             return;
         }
-        next->prev = l2->prev;
-        l2->prev->next = next;
+        next->prev = all_ref->prev;
+        all_ref->prev->next = next;
     }
 }

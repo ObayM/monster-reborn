@@ -1,52 +1,42 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* validates the active card/record against state Event_Current..a550a4 and dispatches error notifications */
+/* Shows the grave card the event names: if it isn't the grave's top card yet, brings it there and animates the pile */
+static void animate_grave_top(uint32_t player, uint32_t id)
+{
+    uint32_t pile = CALL(CardViews_GetPile, player, PLACE_GRAVE);
+    CALL(Pile_StartNewTop, pile, id);
+    void *field_pile = (uint8_t *)DuelField_Instance + 0x3c;
+    VCALL(field_pile, 0x24, id);
+}
+
 GAME_FN(0x407160, CDECLCALL, void, Command_ShowGraveCard, (void)) {
-    uint32_t esi = (Event_Current & 0xffffu) >> 15;
-    uint32_t edi = CALL(Card_FromKind, (uint32_t)Event_Arg1) & 0xffffu;
-    uint32_t cur = Event_Arg2 & 0xffffu;
-    uint32_t state = Command_State & 0x7fu;
+    uint32_t player = PLAYER;
+    uint32_t id = CALL(Card_FromKind, Event_Arg1) & 0xffff;
+    uint32_t serial = Event_Arg2 & 0xffff;
+    uint32_t state = STEP;
 
     if (state == 0) {
-        if (cur != 0) {
-            uint32_t x = esi & 1u;
-            uint8_t b = *(uint8_t *)(ADDR(Player_GraveCount) + 0xd44u * x);
-            uint32_t v = *(uint32_t *)(0xa566ecu + 4u * (uint32_t)b + 0xd44u * x);
-            uint32_t expect = ((v >> 12) & 1u) + ((v >> 24) & 0x7fu) * 2u;
-            if (expect != cur) {
-                CALL(Grave_BringSerialToTop, esi, cur);
+        if (serial != 0) {
+            Player *self = PLAYER_OF(player);
+            if (Card_Serial(self->grave[self->grave_count - 1].word) != serial) {
+                CALL(Grave_BringSerialToTop, player, serial);
                 CALL(Sound_PlayMenu, 7);
-                uint32_t r = CALL(CardViews_GetPile, esi, 0xe);
-                CALL(Pile_StartNewTop, r, edi);
-                uint32_t obj = (uint32_t)DuelField_Instance + 0x3c;
-                uint32_t vt = *(uint32_t *)obj;
-                CALL_THIS(*(uint32_t *)(vt + 0x24), obj, edi);
+                animate_grave_top(player, id);
             }
         } else {
-            uint32_t r = CALL(CardViews_GetPile, esi, 0xe);
-            if (*(uint32_t *)(r + 0x10) != edi) {
-                CALL(Grave_BringToTop, esi, edi);
+            uint32_t pile = CALL(CardViews_GetPile, player, PLACE_GRAVE);
+            if (FIELD(uint32_t, pile, 0x10) != id) {
+                CALL(Grave_BringToTop, player, id);
                 CALL(Sound_PlayMenu, 7);
-                uint32_t r2 = CALL(CardViews_GetPile, esi, 0xe);
-                CALL(Pile_StartNewTop, r2, edi);
-                uint32_t obj = (uint32_t)DuelField_Instance + 0x3c;
-                uint32_t vt = *(uint32_t *)obj;
-                CALL_THIS(*(uint32_t *)(vt + 0x24), obj, edi);
+                animate_grave_top(player, id);
             }
         }
-        {
-            uint32_t a = Command_State;
-            Command_State = a ^ (((a + 1u) ^ a) & 0x7fu);
-        }
+        NEXT_STEP();
     } else if (state != 1) {
         return;
     }
 
-    {
-        uint32_t r = CALL(CardViews_AnyMoving, Duel_CardViews);
-        if ((r & 0xffu) == 0) {
-            uint32_t v = Command_State;
-            Command_State = v & 0xffffbfffu;
-        }
-    }
+    if ((CALL(CardViews_AnyMoving, Duel_CardViews) & 0xff) == 0)
+        END_COMMAND();
 }

@@ -1,11 +1,12 @@
 #include "../decomp.h"
 
-static uint32_t BlendPixel_4f6ed0(uint32_t x, uint32_t c)
+/* adds a color to one pixel with saturation, byte by byte */
+static uint32_t BlendPixel(uint32_t pixel, uint32_t color)
 {
-    uint32_t m = ((x ^ c) & 0xfefefeu) + (x & c) * 2u;
-    m = (m >> 8) & 0x10101u;
-    m = (m + 0x7f7f7fu) ^ 0x7f7f7fu;
-    return ((x - m) + c) | m;
+    uint32_t carry = ((pixel ^ color) & 0xfefefeu) + (pixel & color) * 2u;
+    carry = (carry >> 8) & 0x10101u;
+    carry = (carry + 0x7f7f7fu) ^ 0x7f7f7fu;
+    return ((pixel - carry) + color) | carry;
 }
 
 /* blends a color into the clamped region of a surface's pixel buffer */
@@ -13,49 +14,48 @@ GAME_FN(0x4f6ed0, CDECLCALL, int32_t, Surface_LightenRect32, (uint32_t unused, u
 {
     int32_t rect[4];
     uint32_t ret = CALL(Canvas_ClipRect, surf, rect, inRect);
-    int32_t *r = (int32_t *)ret;
+    int32_t *clipped = (int32_t *)ret;
 
-    int32_t x0 = r[0];
-    int32_t y0 = r[1];
-    int32_t x1 = r[2];
-    int32_t y1 = r[3];
+    int32_t left = clipped[0];
+    int32_t top = clipped[1];
+    int32_t right = clipped[2];
+    int32_t bottom = clipped[3];
 
-    uint32_t width = (uint32_t)x1 - (uint32_t)x0;
-    int32_t rem = (int32_t)(width & 7u);
+    uint32_t width = (uint32_t)right - (uint32_t)left;
+    int32_t tail = (int32_t)(width & 7u);
     int32_t groups = ((int32_t)width < 0) ? -1 : ((int32_t)width >> 3);
 
-    if (y0 >= y1)
+    if (top >= bottom)
         return 0;
 
-    uint32_t height = (uint32_t)y1 - (uint32_t)y0;
+    uint32_t height = (uint32_t)bottom - (uint32_t)top;
     uint32_t base = FIELD(uint32_t, surf, 4);
     uint32_t stride = FIELD(uint32_t, surf, 8);
 
-    uint32_t rowPtr = base + (uint32_t)y0 * stride + (uint32_t)x0 * 4u;
+    uint32_t rowStart = base + (uint32_t)top * stride + (uint32_t)left * 4u;
 
-    for (uint32_t row = 0; row < height; row++) {
-        uint32_t p = rowPtr;
+    for (uint32_t y = 0; y < height; y++) {
+        uint32_t at = rowStart;
         if (groups > 0) {
             for (int32_t g = 0; g < groups; g++) {
-                uint32_t *pp = (uint32_t *)p;
-                pp[0] = BlendPixel_4f6ed0(pp[0], color);
-                pp[1] = BlendPixel_4f6ed0(pp[1], color);
-                pp[2] = BlendPixel_4f6ed0(pp[2], color);
-                pp[3] = BlendPixel_4f6ed0(pp[3], color);
-                pp[4] = BlendPixel_4f6ed0(pp[4], color);
-                pp[5] = BlendPixel_4f6ed0(pp[5], color);
-                pp[6] = BlendPixel_4f6ed0(pp[6], color);
-                pp[7] = BlendPixel_4f6ed0(pp[7], color);
-                p += 32u;
+                uint32_t *px = (uint32_t *)at;
+                px[0] = BlendPixel(px[0], color);
+                px[1] = BlendPixel(px[1], color);
+                px[2] = BlendPixel(px[2], color);
+                px[3] = BlendPixel(px[3], color);
+                px[4] = BlendPixel(px[4], color);
+                px[5] = BlendPixel(px[5], color);
+                px[6] = BlendPixel(px[6], color);
+                px[7] = BlendPixel(px[7], color);
+                at += 32u;
             }
         }
-        if (rem > 0) {
-            uint32_t *pp = (uint32_t *)p;
-            for (int32_t i = 0; i < rem; i++) {
-                pp[i] = BlendPixel_4f6ed0(pp[i], color);
-            }
+        if (tail > 0) {
+            uint32_t *px = (uint32_t *)at;
+            for (int32_t i = 0; i < tail; i++)
+                px[i] = BlendPixel(px[i], color);
         }
-        rowPtr += stride;
+        rowStart += stride;
     }
     return 0;
 }

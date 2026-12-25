@@ -1,26 +1,28 @@
 #include "../decomp.h"
 
+/* Prepares a timer set: copies two flag bytes, then under the global critical section creates
+ * the shared Nil sentinel (once) and an empty root node whose children point at itself. */
 GAME_FN(0x565450, THISCALL, uint8_t *, TimerSet_Init, (uint8_t *self, uint8_t *a, uint8_t *b)) {
     uint32_t guard[2];
-    uint32_t *head;
-    uint32_t *node;
+    uint32_t *nil;
     uint32_t *parent;
+    uint32_t *node;
 
     guard[0] = 0;
     FIELD(uint8_t, self, 0) = *b;
     FIELD(uint8_t, self, 1) = *a;
     FIELD(uint8_t, self, 8) = 0;
     CALL(CritSec_Enter, guard);
-    if (GAME_VAR(uint32_t *, ADDR(TimerSet_Nil)) == NULL) {
-        head = (uint32_t *)CALL(Mem_Alloc, 0x14);
-        head[1] = 0;
-        head[4] = 1;
-        GAME_VAR(uint32_t *, ADDR(TimerSet_Nil)) = head;
-        head[0] = 0;
-        GAME_VAR(uint32_t *, ADDR(TimerSet_Nil))[2] = 0;
+    if (TimerSet_Nil == NULL) {
+        nil = (uint32_t *)CALL(Mem_Alloc, 0x14);
+        nil[1] = 0;
+        nil[4] = 1;
+        TimerSet_Nil = (uint32_t)nil;
+        nil[0] = 0;
+        ((uint32_t *)TimerSet_Nil)[2] = 0;
     }
-    TimerSet_NilRefs = TimerSet_NilRefs + 1;
-    parent = GAME_VAR(uint32_t *, ADDR(TimerSet_Nil));
+    TimerSet_NilRefs++;
+    parent = (uint32_t *)TimerSet_Nil;
     node = (uint32_t *)CALL(Mem_Alloc, 0x14);
     node[1] = (uint32_t)parent;
     node[4] = 0;

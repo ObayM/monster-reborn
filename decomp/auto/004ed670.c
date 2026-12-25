@@ -9,14 +9,12 @@ GAME_FN(0x4ed670, THISCALL, void, Pixel555_MixPattern,
     uint32_t b0 = ((uint8_t *)(uintptr_t)base)[idx];
     uint32_t b1 = *((uint8_t *)pIn + 2);
     uint32_t t = (b0 << 4) + b1;
-    uint8_t tableByte = ((uint8_t *)&GAME_VAR(uint8_t, ADDR(Pixel_MulTable)))[t << 4];
-    uint32_t sel = ((uint32_t)(tableByte & 0xf0)) << 12;
+    uint8_t tableByte = (&GAME_VAR(uint8_t, ADDR(Pixel_MulTable)))[t << 4];
+    uint32_t sel = (uint32_t)(tableByte & 0xf0) << 12;
 
-    uint32_t oldOut = *pOut;
-    uint32_t oldIn = *pIn;
-    uint32_t idx1 = (sel ^ 0xf0000) + oldOut;
+    uint32_t idx1 = (sel ^ 0xf0000) + *pOut;
     uint16_t v1 = (&GAME_VAR(uint16_t, ADDR(Pixel_Scale555)))[idx1];
-    uint32_t idx2 = sel + oldIn;
+    uint32_t idx2 = sel + *pIn;
     uint16_t v2 = (&GAME_VAR(uint16_t, ADDR(Pixel_Scale555)))[idx2];
 
     *pOut = (uint16_t)(v1 + v2);

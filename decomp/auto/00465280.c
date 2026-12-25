@@ -1,31 +1,26 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* counts elements across three vectors (16-byte entries) whose pointed-to object has a nonzero field at 0x44 */
-GAME_FN(0x465280, THISCALL, int32_t, DeckTable_CountPicked, (uint32_t this_)) {
+/* counts the tiles being picked up in the main, side and fusion rows: one counts when its card kind (tile field 0x44) is set */
+GAME_FN(0x465280, THISCALL, int32_t, DeckTable_CountPicked, (DeckTable *self)) {
     int32_t count = 0;
-    uint32_t vec = this_ + 0x20;
-    int32_t n = 3;
+    Vector *rows = self->rows;
+    int32_t left = 3;
     do {
-        uint32_t begin = FIELD(uint32_t, vec, 4);
+        SharedRef *cards = (SharedRef *)rows->first;
         int32_t i = 0;
-        uint32_t off = 0;
+        uint32_t offset = 0;
         for (;;) {
-            int32_t size;
-            if (begin == 0) {
-                size = 0;
-            } else {
-                size = ((int32_t)(FIELD(uint32_t, vec, 8) - begin)) >> 4;
-            }
+            int32_t size = cards ? (int32_t)(rows->last - (uint8_t *)cards) >> 4 : 0;
             if (i >= size) break;
-            uint32_t obj = FIELD(uint32_t, begin + off, 4);
-            if (FIELD(uint32_t, obj, 0x44) != 0) {
+            uint32_t tile = FIELD(uint32_t, (uint8_t *)cards + offset, 4);
+            if (FIELD(uint32_t, tile, 0x44) != 0) {
                 count++;
             }
             i++;
-            off += 0x10;
+            offset += 0x10;
         }
-        vec += 0x10;
-        n--;
-    } while (n != 0);
+        rows++;
+        left--;
+    } while (left != 0);
     return count;
 }

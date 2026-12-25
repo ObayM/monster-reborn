@@ -1,11 +1,12 @@
-#include "../decomp.h"
+#include "../types/display.h"
 
-/* keeps its settings and starts */
-GAME_FN(0x4a8cd0, THISCALL, uint32_t, Display_SetMode, (uint8_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d))
+/* Keeps its settings and starts */
+GAME_FN(0x4a8cd0, THISCALL, uint32_t, Display_SetMode,
+    (Display *self, uint32_t fullscreen, uint32_t width, uint32_t height, uint32_t depth))
 {
-    if (b) FIELD(uint32_t, self, 0x10) = b;
-    if (c) FIELD(uint32_t, self, 0x14) = c;
-    FIELD(uint32_t, self, 0x18) = d ? d : 0x10;
-    CALL(Display_ChangeMode, self, a);
+    if (width != 0) self->width = width;
+    if (height != 0) self->height = height;
+    self->depth = depth != 0 ? depth : 0x10;
+    CALL(Display_ChangeMode, self, fullscreen);
     return 0;
 }

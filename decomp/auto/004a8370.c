@@ -1,72 +1,72 @@
-#include "../decomp.h"
+#include "../types/display.h"
 
 /* constructor: sets up a window/app object with default 640x480x16 settings and sub-objects */
-GAME_FN(0x4a8370, THISCALL, void *, Display_Construct, (uint8_t *self)) {
-    uint8_t g = 0;
-    uint32_t r1[4];
-    uint32_t r2[4];
-    uint32_t p;
-    uint8_t *q;
-    int32_t h;
+GAME_FN(0x4a8370, THISCALL, void *, Display_Construct, (Display *self)) {
+    self->vtbl = ADDR(MessageHandler_Vtable);
+    CALL(DirectDraw_Construct, &self->ddraw, Display_EmulationOnly);
+    CALL(Surface_Construct, &self->primary);
+    CALL(Surface_Construct, &self->staging);
+    CALL(Surface_Construct, &self->back);
+    CALL(Clipper_Construct, &self->clipper);
 
-    FIELD(uint32_t, self, 0) = ADDR(MessageHandler_Vtable);
-    CALL(DirectDraw_Construct, self + 4, (uint32_t)Display_EmulationOnly);
-    CALL(Surface_Construct, self + 0x20);
-    CALL(Surface_Construct, self + 0xa0);
-    CALL(Surface_Construct, self + 0x120);
-    CALL(Clipper_Construct, self + 0x1a0);
-    FIELD(uint8_t, self, 0x1bc) = g;
-    p = CALL(Mem_Alloc, 0xc);
-    FIELD(uint32_t, (uint8_t *)p, 0) = p;
-    FIELD(uint32_t, (uint8_t *)p, 4) = p;
-    FIELD(uint32_t, self, 0x1c0) = p;
-    FIELD(uint32_t, self, 0x1c4) = 0;
-    q = self + 0x1c8;
-    FIELD(uint8_t, q, 0) = g;
-    FIELD(uint32_t, q, 4) = CALL_THIS(AT_List_NewNode, q, 0, 0);
-    FIELD(uint32_t, q, 8) = 0;
-    FIELD(uint8_t, self, 0x1d4) = g;
-    p = CALL(Mem_Alloc, 0xc);
-    FIELD(uint32_t, (uint8_t *)p, 0) = p;
-    FIELD(uint32_t, (uint8_t *)p, 4) = p;
-    FIELD(uint32_t, self, 0x1d8) = p;
-    FIELD(uint32_t, self, 0x1dc) = 0;
-    q = self + 0x1e4;
-    FIELD(uint32_t, q, 8) = 0;
-    FIELD(uint32_t, q, 0xc) = 0;
-    FIELD(uint32_t, q, 0x10) = 0;
-    FIELD(uint32_t, q, 0x14) = 0;
-    FIELD(uint32_t, q, 0x18) = 0;
-    FIELD(uint32_t, q, 4) = ADDR(RectArray_Vtable);
-    CALL(ScoreArray_Construct, q + 0x1c);
-    CALL(Vector_Construct, q + 0x3c);
-    FIELD(uint32_t, q, 0) = ADDR(RectList_Vtable);
-    CALL(RectList_Reserve, q, 5);
-    FIELD(uint32_t, q, 0x34) = 0;
-    CALL(Vector_ClearSharedRefs, q + 0x3c);
-    FIELD(uint32_t, self, 0) = ADDR(Display_Vtable);
-    FIELD(uint32_t, self, 0x10) = 0x280;
-    FIELD(uint32_t, self, 0x14) = 0x1e0;
-    FIELD(uint32_t, self, 0x18) = 0x10;
-    FIELD(uint8_t, self, 0xc) = 0;
-    WIN32(SetRect, r1, 0, 0, 0, 0);
-    WIN32(SetRect, r2, 0, 0, 0, 0);
-    WIN32(AdjustWindowRect, r1, 0xc80000, 1);
-    WIN32(AdjustWindowRect, r2, 0xc00000, 0);
-    h = (int32_t)(((r2[1] - r2[3]) - r1[1]) + r1[3]);
-    FIELD(uint32_t, self, 0x1ac) = 0;
-    FIELD(uint32_t, self, 0x1b0) = 0;
-    FIELD(uint32_t, self, 0x1a8) = 0x100;
-    FIELD(int32_t, self, 0x1b8) = h;
-    FIELD(uint8_t, self, 0x1e0) = 0;
-    FIELD(uint8_t, self, 0x1e) = 0;
-    FIELD(uint32_t, self, 0x1b4) = CALL(WinApp_GetCurrentWindow);
+    self->before_dc.alloc = 0;
+    uint32_t node = CALL(Mem_Alloc, 0xc);
+    FIELD(uint32_t, node, 0) = node;
+    FIELD(uint32_t, node, 4) = node;
+    self->before_dc.head = node;
+    self->before_dc.count = 0;
+
+    self->after_dc.alloc = 0;
+    self->after_dc.head = CALL_THIS(AT_List_NewNode, &self->after_dc, 0, 0);
+    self->after_dc.count = 0;
+
+    self->dc_painters.alloc = 0;
+    node = CALL(Mem_Alloc, 0xc);
+    FIELD(uint32_t, node, 0) = node;
+    FIELD(uint32_t, node, 4) = node;
+    self->dc_painters.head = node;
+    self->dc_painters.count = 0;
+
+    self->dirty.work.data = 0;
+    self->dirty.work.stride = 0;
+    self->dirty.work.count = 0;
+    self->dirty.work.next = 0;
+    self->dirty.work.prev = 0;
+    self->dirty.work.vtbl = ADDR(RectArray_Vtable);
+    CALL(ScoreArray_Construct, &self->dirty.scores);
+    CALL(Vector_Construct, &self->dirty.rects);
+    self->dirty.vtbl = ADDR(RectList_Vtable);
+    CALL(RectList_Reserve, &self->dirty, 5);
+    self->dirty.count = 0;
+    CALL(Vector_ClearSharedRefs, &self->dirty.rects);
+
+    self->vtbl = ADDR(Display_Vtable);
+    self->width = 640;
+    self->height = 480;
+    self->depth = 16;
+    self->fullscreen = 0;
+
+    uint32_t with_menu[4];
+    uint32_t without_menu[4];
+    WIN32(SetRect, with_menu, 0, 0, 0, 0);
+    WIN32(SetRect, without_menu, 0, 0, 0, 0);
+    WIN32(AdjustWindowRect, with_menu, 0xc80000, 1);
+    WIN32(AdjustWindowRect, without_menu, 0xc00000, 0);
+    int32_t menu_height = (int32_t)(((without_menu[1] - without_menu[3]) - with_menu[1]) + with_menu[3]);
+
+    self->scroll_x = 0;
+    self->scroll_y = 0;
+    self->fade_level = 0x100;
+    self->menu_height = menu_height;
+    self->lost = 0;
+    self->no_erase = 0;
+    self->window = CALL(WinApp_GetCurrentWindow);
     CALL(ThreadTable_SetDisplay, self);
     CALL(WindowHandlers_AddForCurrentThread, self);
-    CALL(Surface_SetSystemMemory, self + 0x20, 0);
-    FIELD(uint8_t, self, 0x19a) = 1;
+    CALL(Surface_SetSystemMemory, &self->primary, 0);
+    self->back.keep_pixels = 1;
     CALL(Blit_BuildColorTables);
     CALL(Timer_Init);
-    FIELD(uint8_t, self, 0x230) = 0;
+    self->menu_shown = 0;
     return self;
 }

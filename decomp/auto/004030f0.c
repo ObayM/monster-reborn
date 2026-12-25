@@ -1,53 +1,39 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* picks a message id based on a flag and a card id, then forwards it to BustUp_Play */
-GAME_FN(0x4030f0, CDECLCALL, void, BustUp_OnCardPlayed, (uint32_t param_1, uint32_t param_2))
+/* Plays a voice line for a played card: a fixed one for the player on this screen, otherwise
+ * a reaction to a trap or spell by the other one. */
+GAME_FN(0x4030f0, CDECLCALL, void, BustUp_OnCardPlayed, (uint32_t player, uint32_t kind))
 {
-    uint32_t edi = 0;
-    uint32_t esi = 0;
+    uint32_t character = 0;
+    uint32_t sound = 0;
 
-    if (param_1 == ((uint32_t)(uint8_t)(~Duel_Seats) & 1)) {
-        if (param_2 == 0x420) {
-            edi = 0; esi = 0x1000003f;
-        } else if (param_2 == 0x3de) {
-            edi = 7; esi = 0x1000006c;
-        } else if (param_2 == 0x14f) {
-            edi = 0; esi = 0x1000003b;
-        } else if (param_2 == 0x28a) {
-            edi = 2; esi = 0x10000035;
-        } else if (param_2 == 0x3c7) {
-            edi = 7; esi = 0x10000068;
-        } else if (param_2 == 0x3ea) {
-            edi = 0; esi = 0x1000003e;
-        } else if (param_2 == 0x3f0) {
-            edi = 0; esi = 0x1000003d;
-        } else if (param_2 == 0x403) {
-            edi = 0; esi = 0x1000003c;
-        } else if (param_2 == 0x4b4) {
-            edi = 7; esi = 0x1000006a;
-        } else if (param_2 == 0x438) {
-            edi = 2; esi = 0x10000069;
-        } else if (param_2 == 0x443) {
-            edi = 2; esi = 0x1000006b;
-        } else if (param_2 == 0x4b3) {
-            edi = 7; esi = 0x10000066;
-        } else if (param_2 == 0x4de) {
-            edi = 5; esi = 0x1000006d;
-        } else if (param_2 == 0x76e) {
-            edi = 7; esi = 0x10000067;
+    if (player == (~Duel_Seats & 1)) {
+        switch (kind) {
+        case KIND_MIRROR_FORCE:       sound = 0x1000003f; break;
+        case KIND_MAGIC_ARM_SHIELD:   character = 7; sound = 0x1000006c; break;
+        case KIND_DARK_HOLE:          sound = 0x1000003b; break;
+        case KIND_KUNAI_WITH_CHAIN:   character = 2; sound = 0x10000035; break;
+        case KIND_SHIELD_SWORD:       character = 7; sound = 0x10000068; break;
+        case KIND_TRAP_HOLE:          sound = 0x1000003e; break;
+        case KIND_MONSTER_REBORN:     sound = 0x1000003d; break;
+        case KIND_CHANGE_OF_HEART:    sound = 0x1000003c; break;
+        case KIND_SKULL_DICE:         character = 7; sound = 0x1000006a; break;
+        case KIND_GIANT_TRUNADE:      character = 2; sound = 0x10000069; break;
+        case KIND_GRAVEROBBER:        character = 2; sound = 0x1000006b; break;
+        case KIND_GRACEFUL_DICE:      character = 7; sound = 0x10000066; break;
+        case KIND_COPYCAT:            character = 5; sound = 0x1000006d; break;
+        case KIND_SCAPEGOAT:          character = 7; sound = 0x10000067; break;
         }
     } else {
-        uint32_t id = CALL(Card_FromKind, param_2);
-        uint32_t kind = CALL(Card_Type, id) & 0xffff;
-        if (kind == 0x15) {
-            uint32_t r;
-            edi = 4;
-            r = CALL(Random_Next, (uint32_t *)0x5f25e8);
-            esi = (r & 1) + 0x10000052;
-        } else if (kind == 0x16) {
+        uint32_t id = CALL(Card_FromKind, kind);
+        uint32_t type = CALL(Card_Type, id) & 0xffff;
+        if (type == TYPE_TRAP) {
+            character = 4;
+            sound = (CALL(Random_Next, (uint32_t *)0x5f25e8) & 1) + 0x10000052;
+        } else if (type == TYPE_SPELL) {
             CALL(BustUp_Play, 4, 0x10000057);
             return;
         }
     }
-    CALL(BustUp_Play, edi, esi);
+    CALL(BustUp_Play, character, sound);
 }

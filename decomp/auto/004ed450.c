@@ -1,30 +1,31 @@
 #include "../decomp.h"
 
+/* a 24-bit source pixel, split into the color word and its third byte */
 typedef struct {
-    uint16_t v;    /* 0x00 */
-    uint8_t b;     /* 0x02 */
-} ColorEntry_4ed450;
-_Static_assert(offsetof(ColorEntry_4ed450, v) == 0 && offsetof(ColorEntry_4ed450, b) == 2, "ColorEntry_4ed450");
+    uint16_t color; /* 0x00 */
+    uint8_t byte;   /* 0x02 */
+} SrcPixel24;
+_Static_assert(offsetof(SrcPixel24, color) == 0 && offsetof(SrcPixel24, byte) == 2, "SrcPixel24");
 
+/* the "this" of the keyed 565 routine: the key color and two blend levels */
 typedef struct {
-    uint16_t v;    /* 0x00 */
-    uint16_t pad;  /* 0x02 */
-    uint32_t a;    /* 0x04 */
-    uint32_t b;    /* 0x08 */
-} PaletteCtx_4ed450;
-_Static_assert(offsetof(PaletteCtx_4ed450, v) == 0 && offsetof(PaletteCtx_4ed450, a) == 4 && offsetof(PaletteCtx_4ed450, b) == 8, "PaletteCtx_4ed450");
+    uint16_t key;    /* 0x00 */
+    uint16_t pad;    /* 0x02 */
+    uint32_t level;  /* 0x04 */
+    uint32_t level2; /* 0x08 */
+} KeyedBlendCtx;
+_Static_assert(offsetof(KeyedBlendCtx, level) == 4 && offsetof(KeyedBlendCtx, level2) == 8, "KeyedBlendCtx");
 
-/* remaps an input color through two lookup tables and accumulates it into the output color */
-GAME_FN(0x4ed450, THISCALL, void, Keyed565_MixTwoAlphas, (PaletteCtx_4ed450 *self, uint16_t *out, ColorEntry_4ed450 *in)) {
-    uint16_t inVal = in->v;
-    if (inVal != self->v) {
-        uint32_t idx1 = ((self->a << 4) + (uint32_t)in->b) << 4;
-        uint32_t t1 = ((const uint8_t *)0xa2ee04)[idx1];
-        uint32_t i1 = ((t1 & 0xf0) << 12) + (uint32_t)inVal;
-        uint16_t sum = ((const uint16_t *)0x62ee04)[i1];
-        uint32_t t2 = ((const uint8_t *)0xa2eef4)[self->b << 8];
-        uint32_t i2 = ((t2 & 0xf0) << 12) + (uint32_t)*out;
-        sum = (uint16_t)(sum + ((const uint16_t *)0x62ee04)[i2]);
-        *out = sum;
-    }
+/* the precomputed blend results, indexed by the multiply result's high nibble and the color */
+#define BLEND_TABLE ((const uint16_t *)0x62ee04)
+
+/* remaps the source pixel through two blend tables and adds it into the destination color */
+GAME_FN(0x4ed450, THISCALL, void, Keyed565_MixTwoAlphas, (KeyedBlendCtx *self, uint16_t *out, SrcPixel24 *src)) {
+    if (src->color == self->key) return;
+
+    uint32_t mul = Pixel_MulTable[((self->level << 4) + src->byte) << 4];
+    uint16_t srcPart = BLEND_TABLE[((mul & 0xf0) << 12) + src->color];
+
+    uint32_t mulOut = Pixel_MulTable[0xf0 + (self->level2 << 8)];
+    *out = srcPart + BLEND_TABLE[((mulOut & 0xf0) << 12) + *out];
 }

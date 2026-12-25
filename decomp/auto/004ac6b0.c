@@ -1,4 +1,5 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/surface.h"
 
 typedef struct MNode MNode;
 struct MNode {
@@ -8,185 +9,189 @@ struct MNode {
     int val;       /* 0x0c */
     int color;     /* 0x10  0 = red, 1 = black */
 };
-_Static_assert(offsetof(MNode, left) == 0 && offsetof(MNode, parent) == 4 && offsetof(MNode, right) == 8 && offsetof(MNode, color) == 0x10, "MNode");
+_Static_assert(offsetof(MNode, left) == 0 && offsetof(MNode, parent) == 4
+    && offsetof(MNode, right) == 8 && offsetof(MNode, color) == 0x10, "MNode");
 
 #define MNIL (GAME_VAR(MNode *, ADDR(Surface_RegistryNil)))
 
-static void MRotL_4ac6b0(MNode *head, MNode *p) {
-    uint32_t lk;
-    MNode *r;
-    CALL(CritSec_Enter, &lk);
-    r = p->right;
-    p->right = r->left;
-    if (r->left != MNIL) r->left->parent = p;
-    r->parent = p->parent;
-    if (p == head->parent) head->parent = r;
-    else if (p == p->parent->left) p->parent->left = r;
-    else p->parent->right = r;
-    r->left = p;
-    p->parent = r;
-    CALL_THIS(AT_CritSec_Leave, &lk);
+/* one rotation step of the red-black tree, under the registry's lock */
+static void Tree_RotateLeft(MNode *head, MNode *place) {
+    uint32_t lock;
+    MNode *raised;
+    CALL(CritSec_Enter, &lock);
+    raised = place->right;
+    place->right = raised->left;
+    if (raised->left != MNIL) raised->left->parent = place;
+    raised->parent = place->parent;
+    if (place == head->parent) head->parent = raised;
+    else if (place == place->parent->left) place->parent->left = raised;
+    else place->parent->right = raised;
+    raised->left = place;
+    place->parent = raised;
+    CALL_THIS(AT_CritSec_Leave, &lock);
 }
 
-static void MRotR_4ac6b0(MNode *head, MNode *p) {
-    uint32_t lk;
-    MNode *r;
-    CALL(CritSec_Enter, &lk);
-    r = p->left;
-    p->left = r->right;
-    if (r->right != MNIL) r->right->parent = p;
-    r->parent = p->parent;
-    if (p == head->parent) head->parent = r;
-    else if (p == p->parent->right) p->parent->right = r;
-    else p->parent->left = r;
-    r->right = p;
-    p->parent = r;
-    CALL_THIS(AT_CritSec_Leave, &lk);
+static void Tree_RotateRight(MNode *head, MNode *place) {
+    uint32_t lock;
+    MNode *raised;
+    CALL(CritSec_Enter, &lock);
+    raised = place->left;
+    place->left = raised->right;
+    if (raised->right != MNIL) raised->right->parent = place;
+    raised->parent = place->parent;
+    if (place == head->parent) head->parent = raised;
+    else if (place == place->parent->right) place->parent->right = raised;
+    else place->parent->left = raised;
+    raised->right = place;
+    place->parent = raised;
+    CALL_THIS(AT_CritSec_Leave, &lock);
 }
 
 /* std::map (red-black tree) erase(iterator): returns the iterator after the erased node via out */
-GAME_FN(0x4ac6b0, THISCALL, uint32_t *, SurfaceSet_Erase, (uint8_t *self, uint32_t *out, MNode *it)) {
-    MNode *z = it;
-    MNode *iter = it;
-    MNode *y, *x, *s, *w, *head;
-    uint32_t lk0, lk1;
+GAME_FN(0x4ac6b0, THISCALL, uint32_t *, SurfaceSet_Erase, (SurfaceSet *self, uint32_t *out, MNode *it)) {
+    MNode *erased = it;
+    MNode *next = it;
+    MNode *moved, *child, *node, *sibling, *head;
+    uint32_t lock, min_lock;
 
-    CALL(SurfaceSet_IterNext, &iter);
-    CALL(CritSec_Enter, &lk0);
+    CALL(SurfaceSet_IterNext, &next);
+    CALL(CritSec_Enter, &lock);
 
-    y = z;
-    x = z->left;
-    if (x == MNIL) {
-        x = z->right;
+    moved = erased;
+    child = erased->left;
+    if (child == MNIL) {
+        child = erased->right;
     } else {
-        s = z->right;
-        if (s != MNIL) {
-            CALL(CritSec_Enter, &lk1);
-            while (s->left != MNIL) s = s->left;
-            CALL_THIS(AT_CritSec_Leave, &lk1);
-            x = s->right;
-            y = s;
-            if (y != z) {
-                head = FIELD(MNode *, self, 4);
-                z->left->parent = y;
-                y->left = z->left;
-                if (y == z->right) {
-                    x->parent = y;
+        node = erased->right;
+        if (node != MNIL) {
+            CALL(CritSec_Enter, &min_lock);
+            while (node->left != MNIL) node = node->left;
+            CALL_THIS(AT_CritSec_Leave, &min_lock);
+            child = node->right;
+            moved = node;
+            if (moved != erased) {
+                /* erased has two children and its successor sits deeper: move the successor into erased's place */
+                head = (MNode *)self->head;
+                erased->left->parent = moved;
+                moved->left = erased->left;
+                if (moved == erased->right) {
+                    child->parent = moved;
                 } else {
-                    x->parent = y->parent;
-                    y->parent->left = x;
-                    y->right = z->right;
-                    z->right->parent = y;
+                    child->parent = moved->parent;
+                    moved->parent->left = child;
+                    moved->right = erased->right;
+                    erased->right->parent = moved;
                 }
-                if (head->parent == z) head->parent = y;
-                else if (z->parent->left == z) z->parent->left = y;
-                else z->parent->right = y;
-                y->parent = z->parent;
+                if (head->parent == erased) head->parent = moved;
+                else if (erased->parent->left == erased) erased->parent->left = moved;
+                else erased->parent->right = moved;
+                moved->parent = erased->parent;
                 {
-                    int c = y->color;
-                    y->color = z->color;
-                    z->color = c;
+                    int color = moved->color;
+                    moved->color = erased->color;
+                    erased->color = color;
                 }
-                y = z;
+                moved = erased;
                 goto fixup;
             }
         }
     }
 
-    x->parent = y->parent;
-    head = FIELD(MNode *, self, 4);
-    if (head->parent == z) {
-        head->parent = x;
-    } else if (z->parent->left == z) {
-        z->parent->left = x;
+    /* unlink erased, with child taking its place */
+    child->parent = moved->parent;
+    head = (MNode *)self->head;
+    if (head->parent == erased) {
+        head->parent = child;
+    } else if (erased->parent->left == erased) {
+        erased->parent->left = child;
     } else {
-        z->parent->right = x;
+        erased->parent->right = child;
     }
-    head = FIELD(MNode *, self, 4);
-    if (head->left == z) {
-        if (z->right == MNIL) {
-            head->left = z->parent;
+    head = (MNode *)self->head;
+    if (head->left == erased) {
+        if (erased->right == MNIL) {
+            head->left = erased->parent;
         } else {
-            CALL(CritSec_Enter, &lk1);
-            s = x;
-            while (s->left != MNIL) s = s->left;
-            CALL_THIS(AT_CritSec_Leave, &lk1);
-            FIELD(MNode *, self, 4)->left = s;
+            CALL(CritSec_Enter, &min_lock);
+            node = child;
+            while (node->left != MNIL) node = node->left;
+            CALL_THIS(AT_CritSec_Leave, &min_lock);
+            ((MNode *)self->head)->left = node;
         }
     }
-    head = FIELD(MNode *, self, 4);
-    if (head->right == z) {
-        if (z->left == MNIL) {
-            head->right = z->parent;
+    head = (MNode *)self->head;
+    if (head->right == erased) {
+        if (erased->left == MNIL) {
+            head->right = erased->parent;
         } else {
-            CALL(CritSec_Enter, &lk1);
-            s = x;
-            while (s->right != MNIL) s = s->right;
-            CALL_THIS(AT_CritSec_Leave, &lk1);
-            FIELD(MNode *, self, 4)->right = s;
+            CALL(CritSec_Enter, &min_lock);
+            node = child;
+            while (node->right != MNIL) node = node->right;
+            CALL_THIS(AT_CritSec_Leave, &min_lock);
+            ((MNode *)self->head)->right = node;
         }
     }
 
 fixup:
-    head = FIELD(MNode *, self, 4);
-    if (y->color == 1) {
-        while (x != head->parent && x->color == 1) {
-            MNode *p = x->parent;
-            if (x == p->left) {
-                w = p->right;
-                if (w->color == 0) {
-                    w->color = 1;
-                    x->parent->color = 0;
-                    MRotL_4ac6b0(head, x->parent);
-                    w = x->parent->right;
+    head = (MNode *)self->head;
+    if (moved->color == 1) {
+        while (child != head->parent && child->color == 1) {
+            MNode *parent = child->parent;
+            if (child == parent->left) {
+                sibling = parent->right;
+                if (sibling->color == 0) {
+                    sibling->color = 1;
+                    child->parent->color = 0;
+                    Tree_RotateLeft(head, child->parent);
+                    sibling = child->parent->right;
                 }
-                if (w->left->color == 1 && w->right->color == 1) {
-                    w->color = 0;
+                if (sibling->left->color == 1 && sibling->right->color == 1) {
+                    sibling->color = 0;
                 } else {
-                    if (w->right->color == 1) {
-                        w->left->color = 1;
-                        w->color = 0;
-                        MRotR_4ac6b0(head, w);
-                        w = x->parent->right;
+                    if (sibling->right->color == 1) {
+                        sibling->left->color = 1;
+                        sibling->color = 0;
+                        Tree_RotateRight(head, sibling);
+                        sibling = child->parent->right;
                     }
-                    w->color = x->parent->color;
-                    x->parent->color = 1;
-                    w->right->color = 1;
-                    MRotL_4ac6b0(head, x->parent);
+                    sibling->color = child->parent->color;
+                    child->parent->color = 1;
+                    sibling->right->color = 1;
+                    Tree_RotateLeft(head, child->parent);
                     break;
                 }
             } else {
-                w = p->left;
-                if (w->color == 0) {
-                    w->color = 1;
-                    x->parent->color = 0;
-                    MRotR_4ac6b0(head, x->parent);
-                    w = x->parent->left;
+                sibling = parent->left;
+                if (sibling->color == 0) {
+                    sibling->color = 1;
+                    child->parent->color = 0;
+                    Tree_RotateRight(head, child->parent);
+                    sibling = child->parent->left;
                 }
-                if (w->right->color == 1 && w->left->color == 1) {
-                    w->color = 0;
+                if (sibling->right->color == 1 && sibling->left->color == 1) {
+                    sibling->color = 0;
                 } else {
-                    if (w->left->color == 1) {
-                        w->right->color = 1;
-                        w->color = 0;
-                        MRotL_4ac6b0(head, w);
-                        w = x->parent->left;
+                    if (sibling->left->color == 1) {
+                        sibling->right->color = 1;
+                        sibling->color = 0;
+                        Tree_RotateLeft(head, sibling);
+                        sibling = child->parent->left;
                     }
-                    w->color = x->parent->color;
-                    x->parent->color = 1;
-                    w->left->color = 1;
-                    MRotR_4ac6b0(head, x->parent);
+                    sibling->color = child->parent->color;
+                    child->parent->color = 1;
+                    sibling->left->color = 1;
+                    Tree_RotateRight(head, child->parent);
                     break;
                 }
             }
-            x = x->parent;
+            child = child->parent;
         }
-        x->color = 1;
+        child->color = 1;
     }
 
-    CALL(Mem_Free, z);
-    FIELD(int, self, 0xc) = FIELD(int, self, 0xc) - 1;
-    *out = (uint32_t)iter;
-    CALL_THIS(AT_CritSec_Leave, &lk0);
+    CALL(Mem_Free, erased);
+    self->count -= 1;
+    *out = (uint32_t)next;
+    CALL_THIS(AT_CritSec_Leave, &lock);
     return out;
 }

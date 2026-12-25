@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/pace.h"
 
-/* resets a timer object: records current tick count (timeGetTime or GetTickCount) and clears state fields */
-GAME_FN(0x545730, THISCALL, void, Pace_Reset, (uint32_t *self)) {
-    uint32_t t;
+/* records the current tick count and clears the lateness counters */
+GAME_FN(0x545730, THISCALL, void, Pace_Reset, (Pace *self)) {
+    uint32_t now;
     if (Timer_UsesWinmm != 0) {
-        t = WIN32(timeGetTime);
+        now = WIN32(timeGetTime);
     } else {
-        t = WIN32(GetTickCount);
+        now = WIN32(GetTickCount);
     }
-    FIELD(uint32_t, self, 0x8) = t;
-    FIELD(uint8_t, self, 0x120) = 0;
-    FIELD(uint32_t, self, 0x124) = 0;
-    FIELD(uint32_t, self, 0x128) = 0;
+    self->last = now;
+    self->late = 0;
+    self->late_before = 0;
+    self->lates = 0;
 }

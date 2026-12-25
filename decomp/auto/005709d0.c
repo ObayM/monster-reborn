@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5709d0, CDECLCALL, uint32_t, Player_HasMark, (uint32_t a, uint32_t b)) {
-    int32_t r = (int32_t)CALL(Place_FindMark, a, 0xb, b);
-    return r >= 0;
+/* a lasting mark names its card and stays after the card is gone */
+GAME_FN(0x5709d0, CDECLCALL, uint32_t, Player_HasMark, (uint32_t player, uint32_t id)) {
+    return (int32_t)CALL(Place_FindMark, player, PLACE_ITSELF, id) >= 0;
 }

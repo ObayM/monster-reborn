@@ -5,66 +5,66 @@
 typedef struct PixelBuf PixelBuf;
 struct PixelBuf {
     uint32_t unknown; /* 0x00 */
-    uint8_t *base;    /* 0x04 */
+    uint8_t *pixels;  /* 0x04 */
     int32_t stride;   /* 0x08 */
 };
-_Static_assert(offsetof(PixelBuf, base) == 4 && offsetof(PixelBuf, stride) == 8, "PixelBuf");
+_Static_assert(offsetof(PixelBuf, pixels) == 4 && offsetof(PixelBuf, stride) == 8, "PixelBuf");
 
-static uint8_t remap_lookup_51cae0(uint32_t off, uint8_t v)
+static uint8_t MulTable_Lookup(uint32_t tableOffset, uint8_t value)
 {
-    return *(const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + off + (uint32_t)v);
+    return *(const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + tableOffset + (uint32_t)value);
 }
 
-static void remap_pixel_51cae0(uint8_t *p, uint32_t off)
+static void MulTable_Pixel(uint8_t *pixel, uint32_t tableOffset)
 {
-    uint8_t v;
-    v = remap_lookup_51cae0(off, p[0]);
-    p[0] = v;
-    v = remap_lookup_51cae0(off, p[1]);
-    p[1] = v;
-    v = remap_lookup_51cae0(off, p[2]);
-    p[3] = 0;
-    p[2] = v;
+    uint8_t remapped;
+    remapped = MulTable_Lookup(tableOffset, pixel[0]);
+    pixel[0] = remapped;
+    remapped = MulTable_Lookup(tableOffset, pixel[1]);
+    pixel[1] = remapped;
+    remapped = MulTable_Lookup(tableOffset, pixel[2]);
+    pixel[3] = 0;
+    pixel[2] = remapped;
 }
 
 GAME_FN(0x51cae0, CDECLCALL, uint32_t, Surface_FadeRectBgr32,
-        (uint32_t unused, PixelBuf *buf, int32_t tableIndex, int32_t *rectIn))
+        (uint32_t unused, PixelBuf *surf, int32_t palette, int32_t *inRect))
 {
-    int32_t rectLocal[4];
-    uint32_t ret = CALL(Canvas_ClipRect, (uint8_t *)buf, (int32_t *)rectLocal, rectIn);
-    int32_t *r = (int32_t *)(uintptr_t)ret;
-    int32_t left = r[0];
-    int32_t stride = buf->stride;
-    uint8_t *base = buf->base;
-    int32_t top = r[1];
-    int32_t width = r[2] - left;
-    int32_t bottom = r[3];
-    int32_t groups = width >> 3;
-    int32_t rem = width & 7;
-    uint32_t off;
+    int32_t clampedRect[4];
+    uint32_t clipped = CALL(Canvas_ClipRect, (uint8_t *)surf, (int32_t *)clampedRect, inRect);
+    int32_t *rect = (int32_t *)(uintptr_t)clipped;
+    int32_t left = rect[0];
+    int32_t stride = surf->stride;
+    uint8_t *pixels = surf->pixels;
+    int32_t top = rect[1];
+    int32_t width = rect[2] - left;
+    int32_t bottom = rect[3];
+    int32_t blocks = width >> 3;
+    int32_t leftover = width & 7;
+    uint32_t tableOffset;
     int32_t rows;
     uint8_t *row;
 
     if (top >= bottom)
         return 0;
 
-    off = (uint32_t)tableIndex << 8;
+    tableOffset = (uint32_t)palette << 8;
     rows = bottom - top;
-    row = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)base
+    row = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)pixels
                                  + (uint32_t)top * (uint32_t)stride
                                  + (uint32_t)left * 4u);
     do {
-        uint8_t *p = row;
-        int32_t g, i;
-        for (g = groups; g > 0; --g) {
+        uint8_t *pixel = row;
+        int32_t block, i;
+        for (block = blocks; block > 0; --block) {
             for (i = 0; i < 8; ++i) {
-                remap_pixel_51cae0(p + i * 4, off);
+                MulTable_Pixel(pixel + i * 4, tableOffset);
             }
-            p += 32;
+            pixel += 32;
         }
-        for (i = rem; i > 0; --i) {
-            remap_pixel_51cae0(p, off);
-            p += 4;
+        for (i = leftover; i > 0; --i) {
+            MulTable_Pixel(pixel, tableOffset);
+            pixel += 4;
         }
         row = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)row + (uint32_t)stride);
         --rows;

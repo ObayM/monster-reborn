@@ -1,8 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x570ac0, CDECLCALL, uint32_t, Player_CanSetMonster, (uint32_t param)) {
-    if (CALL(Field_CountActiveBoth, 0x47f) != 0) {
-        return CALL(Player_CanNormalSummon, param);
+/* Light of Intervention forbids setting monsters */
+GAME_FN(0x570ac0, CDECLCALL, uint32_t, Player_CanSetMonster, (uint32_t player)) {
+    if (CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) != 0) {
+        return CALL(Player_CanNormalSummon, player);
     }
     return 1;
 }

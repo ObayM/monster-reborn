@@ -1,25 +1,22 @@
 #include "../decomp.h"
 
-/* Updates a 16-bit value using a banked table lookup unless the key matches self. */
-GAME_FN(0x51dde0, THISCALL, void, Keyed555_SubFaded, (uint16_t *self, uint16_t *dst, uint16_t *src)) {
-    uint16_t key = *src;
+/* subtracts a faded copy of the source pixel from the destination, unless the source matches the key colour */
+GAME_FN(0x51dde0, THISCALL, void, Keyed555_SubFaded, (uint16_t *self, uint16_t *dest, uint16_t *src)) {
+    const uint16_t *fadeTable = (const uint16_t *)0x82ee04;
 
-    if (key == *self) {
+    uint16_t key = src[0];
+    if (key == *self)
         return;
-    }
 
-    uint32_t bank = ((uint32_t)(*(uint8_t *)((uint8_t *)src + 2)) & 0xFu) << 16;
-    uint32_t d = *dst;
-    uint32_t index = bank + (uint32_t)key;
-    uint16_t tableVal = ((const uint16_t *)0x82ee04u)[index];
+    /* the byte after the colour picks one of 16 fade banks */
+    uint32_t bank = (uint32_t)(FIELD(uint8_t, src, 2) & 0xf) << 16;
+    uint32_t faded = fadeTable[bank + key];
+    uint32_t pixel = *dest;
 
-    uint32_t inv = ~d;
-    uint32_t a = (inv ^ (uint32_t)tableVal) & 0x7bdeu;
-    uint32_t b = (inv & (uint32_t)tableVal) << 1;
-    uint32_t temp = (a + b) >> 5;
+    uint32_t inverted = ~pixel;
+    uint32_t mask = ((inverted ^ faded) & 0x7bde) + ((inverted & faded) << 1);
+    mask = (mask >> 5) & 0x421;
+    mask = (mask + 0x3def) ^ 0x3def;
 
-    temp &= 0x421u;
-    temp = (temp + 0x3defu) ^ 0x3defu;
-
-    *dst = (uint16_t)((temp | d) - (temp | (uint32_t)tableVal));
+    *dest = (uint16_t)((mask | pixel) - (mask | faded));
 }

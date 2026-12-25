@@ -1,16 +1,12 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* conditionally rearranges packed byte data, then tail-calls Command_PlaySpell */
+/* unpacks the packed spell arguments, then carries out Command_PlaySpell */
 GAME_FN(0x405c60, CDECLCALL, uint32_t, Command_PlaySpellPacked, (void)) {
-    if ((GAME_VAR(uint8_t, ADDR(Command_State)) & 0x7f) == 0) {
-        uint8_t a4 = GAME_VAR(uint8_t, ADDR(Event_Arg2));
-        uint8_t a5 = GAME_VAR(uint8_t, 0xa550a5);
-        uint8_t a6 = GAME_VAR(uint8_t, ADDR(Event_Arg3));
-
-        GAME_VAR(uint16_t, ADDR(Event_Arg2)) =
-            (uint16_t)(((uint16_t)(a4 & 0x0f) << 8) | (uint16_t)(a4 >> 4));
-        Event_Arg3 =
-            (uint16_t)(((uint16_t)a6 << 8) | (uint16_t)(a5 & 1));
+    if ((STATE & 0x7f) == 0) {
+        uint16_t packed = ARG(2);
+        uint16_t extra = ARG(3) & 0xff;
+        ARG(2) = (uint16_t)((packed & 0x0f) << 8 | (packed & 0xf0) >> 4);
+        ARG(3) = (uint16_t)((packed >> 8 & 1) | extra << 8);
     }
     return CALL(Command_PlaySpell);
 }

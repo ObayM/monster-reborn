@@ -1,26 +1,25 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* checks whether a count derived from an internal buffer plus param_3 fits a per-mode table limit */
-GAME_FN(0x4679b0, THISCALL, uint8_t, DeckTable_HasRoom, (uint8_t *self, int32_t param_2, int32_t param_3)) {
-    if (param_2 == -1) {
+/* checks whether a row can take count more cards under the limit for the current mode */
+GAME_FN(0x4679b0, THISCALL, uint8_t, DeckTable_HasRoom, (DeckTable *self, int32_t row, int32_t count)) {
+    if (row == -1) {
         return 0;
     }
-    if (param_2 == 3) {
+    if (row == DECK_ROW_TRUNK) {
         return 1;
     }
-    uint32_t off = ((uint32_t)(param_2 + 2)) << 4;
-    uint32_t begin = FIELD(uint32_t, self + off, 4);
-    int32_t cnt;
+    uint8_t *bytes = (uint8_t *)self;
+    uint32_t off = ((uint32_t)(row + 2)) << 4;
+    uint32_t begin = FIELD(uint32_t, bytes + off, 4);
+    int32_t in_row;
     if (begin == 0) {
-        cnt = 0;
+        in_row = 0;
     } else {
-        cnt = (int32_t)(FIELD(uint32_t, self + off, 8) - begin) >> 4;
+        in_row = (int32_t)(FIELD(uint32_t, bytes + off, 8) - begin) >> 4;
     }
-    uint32_t mode = FIELD(uint32_t, self, 0x8ec);
-    uint32_t t = (uint32_t)param_2 + mode * 2;
-    uint32_t idx = mode + t;
-    uint32_t total = (uint32_t)cnt + (uint32_t)param_3;
-    int32_t *tbl = &GAME_VAR(int32_t, ADDR(DeckTable_RowLimits));
-    uint32_t le = (uint32_t)((int32_t)total <= tbl[idx]);
-    return (total & ~0xffu) | le;
+    uint32_t mode = self->mode;
+    uint32_t index = mode + ((uint32_t)row + mode * 2);
+    uint32_t total = (uint32_t)in_row + (uint32_t)count;
+    uint32_t fits = (uint32_t)((int32_t)total <= DeckTable_RowLimits[index]);
+    return (total & ~0xffu) | fits;
 }

@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* sets up a color-conversion context: stores the source format, converts it, and keeps the result pixel format id */
-GAME_FN(0x4ac140, THISCALL, uint32_t, Surface_SetKeyColor, (uint8_t *self, uint32_t format)) {
-    uint32_t result;
+/* converts the key color to this surface's pixel format and stores the pixel */
+GAME_FN(0x4ac140, THISCALL, uint32_t, Surface_SetKeyColor, (Surface *self, uint32_t color)) {
+    uint32_t pixel;
 
-    *(uint8_t *)(self + 0x55) = 0;
-    *(uint32_t *)(self + 0x58) = format;
-    result = CALL(Surface_PackColor, self, format);
-    if (result == 0xffffffff) {
+    self->key_from_pixel = 0;
+    self->key_rgb = color;
+    pixel = CALL(Surface_PackColor, self, color);
+    if (pixel == 0xffffffff) {
         return 0xffffffff;
     }
-    *(uint32_t *)(self + 0x64) = result;
+    self->key_pixel = pixel;
     return 0;
 }

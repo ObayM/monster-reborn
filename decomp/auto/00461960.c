@@ -1,42 +1,37 @@
-#include "../decomp.h"
+#include "../types/panel.h"
+#include "../pictures.h"
 
-/* clears an entry, updates two sub-objects, and accumulates half-offsets into two output values */
-GAME_FN(0x461960, THISCALL, void, Panel_GetCenter, (uint8_t *self, uint32_t *arg1, uint32_t *arg2)) {
+/* Reports the point in the middle of the panel's current picture. */
+GAME_FN(0x461960, THISCALL, void, Panel_GetCenter, (Panel *self, uint32_t *outX, uint32_t *outY)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *slot0 = (uint32_t *)(frame + 0x0c);
-    uint32_t *slot1 = (uint32_t *)(frame + 0x10);
-    uint32_t *slot2 = (uint32_t *)(frame + 0x14);
-    uint8_t *sub = self + 0x10;
+    uint32_t *index = (uint32_t *)(frame + 0x0c);
+    uint32_t *width = (uint32_t *)(frame + 0x10);
+    uint32_t *height = (uint32_t *)(frame + 0x14);
+    Layout *pictures = &self->pictures;
 
-    uint32_t *objA = (uint32_t *)FIELD(uint32_t, self, 0x60);
-    *slot0 = 0;
-    CALL_THIS(((uint32_t *)*objA)[0], objA, slot0);
+    uint8_t *shared = (uint8_t *)pictures->list.ref.obj;
+    *index = 0;
+    uint32_t *shared_vtbl = *(uint32_t **)shared;
+    CALL_THIS(shared_vtbl[0], shared, index);
 
-    uint32_t idx = *slot0;
-    uint32_t *vtblB = (uint32_t *)*(uint32_t *)sub;
-    CALL_THIS(vtblB[2], sub, idx, 0xffffffffu);
+    uint32_t slot = *index;
+    uint32_t *pictures_vtbl = *(uint32_t **)pictures;
+    CALL_THIS(pictures_vtbl[2], pictures, slot, 0xffffffff);
 
-    uint32_t *arr = (uint32_t *)FIELD(uint32_t, sub, 0x28);
-    uint32_t idx2 = *slot0;
-    arr[idx2] = 0;
+    uint32_t *entries = FIELD(uint32_t *, pictures, 0x28);
+    entries[*index] = 0;
 
-    uint32_t *base = (uint32_t *)FIELD(uint32_t, sub, 0x60);
-    uint32_t idx3 = *slot0;
-    uint32_t *objC = (uint32_t *)FIELD(uint32_t, (uint8_t *)base + idx3 * 8, 4);
-    uint32_t *vtblC = (uint32_t *)*objC;
-    CALL_THIS(vtblC[0x38 / 4], objC, slot1, slot2);
+    OwnedPtr *images = (OwnedPtr *)pictures->list.images.first;
+    uint8_t *picture = (uint8_t *)images[*index].ptr;
+    uint32_t *picture_vtbl = *(uint32_t **)picture;
+    CALL_THIS(picture_vtbl[14], picture, width, height);
 
-    uint32_t *p1 = arg1;
-    uint32_t *p2 = arg2;
-    CALL(Panel_GetPosition, self, p1, p2);
+    CALL(Panel_GetPosition, self, outX, outY);
 
-    uint32_t l1 = *slot1;
-    uint32_t a1 = p1[0];
-    uint32_t h1 = (uint32_t)((int32_t)l1 / 2);
-    uint32_t t1 = a1 + h1;
-    uint32_t l2 = *slot2;
-    p1[0] = t1;
-    uint32_t a2 = p2[0];
-    uint32_t h2 = (uint32_t)((int32_t)l2 / 2);
-    p2[0] = a2 + h2;
+    uint32_t picture_width = *width;
+    uint32_t x = *outX;
+    uint32_t picture_height = *height;
+    *outX = x + (uint32_t)((int32_t)picture_width / 2);
+    uint32_t y = *outY;
+    *outY = y + (uint32_t)((int32_t)picture_height / 2);
 }

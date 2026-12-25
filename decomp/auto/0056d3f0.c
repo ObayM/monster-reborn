@@ -1,19 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* Eye of Truth, Ceremonial Bell and Respect Play */
-GAME_FN(0x56d3f0, CDECLCALL, uint32_t, Player_HandIsShown, (uint32_t param_1)) {
-    int32_t r;
-    r = (int32_t)CALL(Field_CountActive, 1 - param_1, 0x445);
-    if (r > 0) {
+GAME_FN(0x56d3f0, CDECLCALL, uint32_t, Player_HandIsShown, (uint32_t player))
+{
+    int32_t count;
+    count = (int32_t)CALL(Field_CountActive, 1 - player, KIND_THE_EYE_OF_TRUTH);
+    if (count > 0) {
         return 1;
     }
-    r = (int32_t)CALL(Field_CountActiveBoth, 0x461);
-    if (r > 0) {
+    count = (int32_t)CALL(Field_CountActiveBoth, KIND_CEREMONIAL_BELL);
+    if (count > 0) {
         return 1;
     }
-    if (param_1 == (Duel_Phase & 1)) {
-        r = (int32_t)CALL(Field_CountActiveBoth, 0x480);
-        if (r > 0) {
+    if (player == (Duel_Phase & 1)) {
+        count = (int32_t)CALL(Field_CountActiveBoth, KIND_RESPECT_PLAY);
+        if (count > 0) {
             return 1;
         }
     }

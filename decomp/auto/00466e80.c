@@ -1,55 +1,53 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* updates an entity's state or invokes a position callback based on a global vtable query */
-GAME_FN(0x466e80, THISCALL, void, DeckTable_MoveTile, (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
-    uint32_t arg2_orig = arg2;
-    uint32_t base = *(uint32_t *)(arg2_orig + 4);
-    uint32_t uVar1 = *(uint32_t *)(base + 0x50);
+/* moves a card tile into another row, keeping the trunk count up to date */
+GAME_FN(0x466e80, THISCALL, void, DeckTable_MoveTile,
+    (DeckTable *self, int32_t from_row, SharedRef *tile_ref, int32_t *to_row, uint32_t dragged))
+{
+    void *tile = tile_ref->obj;
+    uint32_t card = FIELD(uint32_t, tile, 0x50);
 
-    uint32_t local4 = self;
-    uint32_t slot_arg2 = arg2_orig;
+    /* the mouse object reports the cursor position through these two slots */
+    uint32_t cursor_x = (uint32_t)self;
+    uint32_t cursor_y = (uint32_t)tile_ref;
+    CALL_THIS(*(uint32_t *)(*(uint32_t *)Mouse_Object + 4), Mouse_Object, &cursor_x, &cursor_y);
 
-    uint32_t obj = (uint32_t)Mouse_Object;
-    uint32_t vtbl = *(uint32_t *)obj;
-    uint32_t fn = *(uint32_t *)(vtbl + 4);
-    CALL_THIS(fn, obj, &local4, &slot_arg2);
-
-    if (*(uint32_t *)arg3 == 3) {
-        CALL(DeckTable_ChangeCount, self, uVar1, 3, 1);
-        if ((uint8_t)arg4 == 0) {
-            uint32_t b2 = *(uint32_t *)(arg2_orig + 4);
-            CALL(DeckTable_AddFlyingTile, self + 0xbe0, uVar1,
-                      *(uint32_t *)(b2 + 0x54),
-                      *(uint32_t *)(b2 + 0x58), 0x384, 0x12c);
+    if (*to_row == DECK_ROW_TRUNK) {
+        CALL(DeckTable_ChangeCount, self, card, DECK_ROW_TRUNK, 1);
+        if ((uint8_t)dragged == 0) {
+            tile = tile_ref->obj;
+            uint32_t spot_x = FIELD(uint32_t, tile, 0x54);
+            uint32_t spot_y = FIELD(uint32_t, tile, 0x58);
+            CALL(DeckTable_AddFlyingTile, &self->flying, card, spot_x, spot_y, 0x384, 0x12c);
         }
     } else {
-        uint32_t iVar3 = CALL(DeckTable_AddTile, self, uVar1, arg3, 1);
-        if (*(uint32_t *)arg3 != arg1) {
-            uint32_t v5 = *(uint32_t *)(arg2_orig + 4);
-            uint32_t x, y;
-            if ((uint8_t)arg4 == 0) {
-                y = *(uint32_t *)(v5 + 0x58);
-                x = *(uint32_t *)(v5 + 0x54);
+        uint8_t *new_tile = (uint8_t *)CALL(DeckTable_AddTile, self, card, to_row, 1);
+        if (*to_row != from_row) {
+            tile = tile_ref->obj;
+            uint32_t place_x, place_y;
+            if ((uint8_t)dragged == 0) {
+                place_y = FIELD(uint32_t, tile, 0x58);
+                place_x = FIELD(uint32_t, tile, 0x54);
             } else {
-                y = *(uint32_t *)(v5 + 0x8c) + slot_arg2;
-                x = *(uint32_t *)(v5 + 0x88) + local4;
+                place_y = FIELD(uint32_t, tile, 0x8c) + cursor_y;
+                place_x = FIELD(uint32_t, tile, 0x88) + cursor_x;
             }
-            *(uint32_t *)(iVar3 + 0x20) = 0;
-            *(uint8_t *)(iVar3 + 0x84) = 1;
-            *(uint32_t *)(iVar3 + 0x5c) = x;
-            *(uint32_t *)(iVar3 + 0x54) = x;
-            *(uint32_t *)(iVar3 + 0x64) = x;
-            *(uint32_t *)(iVar3 + 0x60) = y;
-            *(uint32_t *)(iVar3 + 0x58) = y;
-            *(uint32_t *)(iVar3 + 0x68) = y;
-            *(uint32_t *)(iVar3 + 0x80) = 0x100;
-            *(uint8_t *)(iVar3 + 0x1d) = 1;
+            FIELD(uint32_t, new_tile, 0x20) = 0;
+            FIELD(uint8_t, new_tile, 0x84) = 1;
+            FIELD(uint32_t, new_tile, 0x5c) = place_x;
+            FIELD(uint32_t, new_tile, 0x54) = place_x;
+            FIELD(uint32_t, new_tile, 0x64) = place_x;
+            FIELD(uint32_t, new_tile, 0x60) = place_y;
+            FIELD(uint32_t, new_tile, 0x58) = place_y;
+            FIELD(uint32_t, new_tile, 0x68) = place_y;
+            FIELD(uint32_t, new_tile, 0x80) = 0x100;
+            FIELD(uint8_t, new_tile, 0x1d) = 1;
         }
     }
 
-    if (arg1 == 3) {
-        CALL(DeckTable_ChangeCount, self, uVar1, 3, 0xffffffff);
-    } else if (*(uint32_t *)arg3 != arg1) {
-        CALL(DeckTable_RemoveTile, self, arg2_orig, arg1);
+    if (from_row == DECK_ROW_TRUNK) {
+        CALL(DeckTable_ChangeCount, self, card, DECK_ROW_TRUNK, -1);
+    } else if (*to_row != from_row) {
+        CALL(DeckTable_RemoveTile, self, tile_ref, from_row);
     }
 }

@@ -1,24 +1,20 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-/* Combines a 32-bit color at *self with table-transformed bytes of *src */
+/* Adds *src to *self byte by byte, with src's channels first faded through the mul table by its alpha byte */
 GAME_FN(0x500b30, THISCALL, uint32_t, Pixel32_AddFaded, (uint32_t *self, uint32_t *src))
 {
-    const uint8_t *tbl = (const uint8_t *)ADDR(Pixel_MulTable);
-    uint32_t raw = *src;
-    uint32_t hi = (raw >> 24) & 0xff;
-    uint32_t base = hi << 8;
+    uint32_t faded = *src;
+    uint32_t base = (faded >> 24) << 8;
+    uint32_t added = TAB8(MUL_TABLE, base + (faded & 0xff))
+        | TAB8(MUL_TABLE, base + (faded >> 8 & 0xff)) << 8
+        | TAB8(MUL_TABLE, base + (faded >> 16 & 0xff)) << 16;
 
-    uint8_t t0 = tbl[base + ((raw >> 0) & 0xff)];
-    uint8_t t1 = tbl[base + ((raw >> 8) & 0xff)];
-    uint8_t t2 = tbl[base + ((raw >> 16) & 0xff)];
+    uint32_t held = *self;
+    /* per-byte saturating add of held and added, done with the carry trick */
+    uint32_t carry = ((held ^ added) & 0xfefefe) + ((held & added) << 1);
+    carry = (carry >> 8) & 0x010101;
+    carry = (carry + 0x7f7f7f) ^ 0x7f7f7f;
 
-    uint32_t b = (uint32_t)t0 | ((uint32_t)t1 << 8) | ((uint32_t)t2 << 16);
-
-    uint32_t a = *self;
-    uint32_t e = ((a ^ b) & 0x00fefefeU) + ((a & b) << 1);
-    e = (e >> 8) & 0x00010101U;
-    e = (e + 0x007f7f7fU) ^ 0x007f7f7fU;
-
-    *self = ((a - e) + b) | e;
+    *self = (held - carry) + added | carry;
     return (uint32_t)self;
 }

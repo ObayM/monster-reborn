@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* calls the base cleanup, then frees the object if the low flag bit is set; returns self */
-GAME_FN(0x540e60, THISCALL, uint32_t, GameFile_Delete, (uint32_t *self, uint32_t flags)) {
-    CALL(GameFile_Destruct, self);
+/* calls the destructor, then frees the object if the delete flag is set */
+GAME_FN(0x540e60, THISCALL, uint32_t, GameFile_Delete, (GameFile *file, uint32_t flags)) {
+    CALL(GameFile_Destruct, file);
     if (flags & 1) {
-        CALL(Mem_Free, self);
+        CALL(Mem_Free, file);
     }
-    return (uint32_t)self;
+    return (uint32_t)file;
 }

@@ -1,57 +1,60 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* Surface pixel read: returns the pixel at (x, y) converted to 0xRRGGBB-style 24-bit value, 0xffffffff if out of range */
-GAME_FN(0x4aa660, THISCALL, uint32_t, Surface_GetPixel, (void *self, int32_t x, int32_t y)) {
+/* Reads the pixel at (x, y) as a 24-bit color, 0xffffffff when outside the clip rectangle */
+GAME_FN(0x4aa660, THISCALL, uint32_t, Surface_GetPixel, (Surface *self, int32_t x, int32_t y)) {
     if (CALL(Surface_Lock, self) != 0) {
         return 0;
     }
-    if (x < 0 || y < 0 || x >= FIELD(int32_t, self, 0x20) || y >= FIELD(int32_t, self, 0x24)) {
+    if (x < 0 || y < 0 || x >= self->clip_right || y >= self->clip_bottom) {
         CALL(Surface_Unlock, self);
         return 0xffffffffu;
     }
-    uint32_t fmt = FIELD(uint32_t, self, 0x74);
-    uint8_t *row = (uint8_t *)(uintptr_t)(FIELD(uint32_t, self, 0x10) + (uint32_t)(FIELD(int32_t, self, 0x14) * y));
-    uint32_t r = 0;
+
+    uint32_t format = self->format;
+    uint8_t *row = self->pixels + (uint32_t)(self->pitch * y);
+    uint32_t pixel = 0;
     uint8_t *p;
     uint32_t v;
-    switch (fmt) {
-    case 3:
-    case 10:
-        p = row + (uint32_t)x * (fmt == 3 ? 2u : 4u);
+
+    switch (format) {
+    case PIXELS_565:
+    case PIXELS_ALPHA565:
+        p = row + (uint32_t)x * (format == PIXELS_565 ? 2u : 4u);
         v = *(uint16_t *)p;
-        r = ((((v >> 3) & 0xfc) | (((v << 3) & 0xff) << 8)) << 8) | ((v >> 8) & 0xf8);
+        pixel = ((((v >> 3) & 0xfc) | (((v << 3) & 0xff) << 8)) << 8) | ((v >> 8) & 0xf8);
         break;
-    case 4:
-    case 0xb:
-        p = row + (uint32_t)x * (fmt == 4 ? 2u : 4u);
+    case PIXELS_555:
+    case PIXELS_ALPHA555:
+        p = row + (uint32_t)x * (format == PIXELS_555 ? 2u : 4u);
         v = *(uint16_t *)p;
-        r = ((((v >> 2) & 0xf8) | (((v << 3) & 0xff) << 8)) << 8) | ((v >> 7) & 0xf8);
+        pixel = ((((v >> 2) & 0xf8) | (((v << 3) & 0xff) << 8)) << 8) | ((v >> 7) & 0xf8);
         break;
-    case 5:
+    case PIXELS_RGB24:
         p = row + (uint32_t)x * 3u;
-        r = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2];
+        pixel = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2];
         break;
-    case 6:
+    case PIXELS_BGR24:
         p = row + (uint32_t)x * 3u;
-        r = ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
+        pixel = ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
         break;
-    case 7:
+    case PIXELS_RGB32:
         p = row + (uint32_t)x * 4u;
-        r = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2];
+        pixel = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2];
         break;
-    case 0xc:
+    case PIXELS_RGBA32:
         p = row + (uint32_t)x * 4u;
-        r = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2];
+        pixel = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2];
         break;
-    case 8:
-    case 0xd:
+    case PIXELS_BGR32:
+    case PIXELS_BGRA32:
         p = row + (uint32_t)x * 4u;
-        r = ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
+        pixel = ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
         break;
     default:
-        r = 0;
+        pixel = 0;
         break;
     }
+
     CALL(Surface_Unlock, self);
-    return r;
+    return pixel;
 }

@@ -2,15 +2,13 @@
 
 /* elapsed time of a timer: stored delta if running count > 0, else current tick minus start */
 GAME_FN(0x5653e0, THISCALL, int32_t, Timer_GetElapsed, (uint8_t *self)) {
-    if (FIELD(int32_t, self, 0xc) > 0) {
+    if (FIELD(int32_t, self, 0xc) > 0)
         return FIELD(int32_t, self, 8) - FIELD(int32_t, self, 4);
-    }
-    if (Timer_UsesWinmm != 0) {
-        uint32_t t = WIN32(timeGetTime);
-        return (int32_t)(t - FIELD(uint32_t, self, 4));
-    }
-    {
-        uint32_t t = WIN32(GetTickCount);
-        return (int32_t)(t - FIELD(uint32_t, self, 4));
-    }
+
+    uint32_t now;
+    if (Timer_UsesWinmm != 0)
+        now = WIN32(timeGetTime);
+    else
+        now = WIN32(GetTickCount);
+    return (int32_t)(now - FIELD(uint32_t, self, 4));
 }

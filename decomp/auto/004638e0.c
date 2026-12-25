@@ -1,13 +1,14 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
+#include "../types/label.h"
 
 /* initialises an object (vtable Label_Vtable) and lazily creates the shared manager at Label_Pictures */
-GAME_FN(0x4638e0, THISCALL, uint32_t *, Label_Construct, (uint32_t *self)) {
+GAME_FN(0x4638e0, THISCALL, uint32_t *, Label_Construct, (Label *self)) {
     CALL(ScreenObject_Construct, self, 1);
-    CALL(Surface_Construct, (uint8_t *)self + 0x10);
+    CALL(Surface_Construct, &self->surface);
 
-    FIELD(uint8_t,  self, 0xac) = 1;
-    FIELD(uint32_t, self, 0x9c) = 0xffffffff;
-    FIELD(uint32_t, self, 0xa8) = 0xffffffff;
+    self->unknown_ac = 1;
+    self->unknown_9c = -1;
+    self->unknown_a8 = -1;
     FIELD(uint8_t,  self, 0xc0) = 0;
     FIELD(uint8_t,  self, 0xc1) = 0;
     FIELD(uint8_t,  self, 0xc2) = 0;
@@ -18,42 +19,38 @@ GAME_FN(0x4638e0, THISCALL, uint32_t *, Label_Construct, (uint32_t *self)) {
     FIELD(uint8_t,  self, 0xce) = 0;
     FIELD(uint8_t,  self, 0xd4) = 0;
     FIELD(uint8_t,  self, 0xd5) = 1;
-    FIELD(uint32_t, self, 0x00) = ADDR(Label_Vtable);
-    FIELD(uint32_t, self, 0xa4) = 0;
-    FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0xb4) = 0x10000;
-    FIELD(uint32_t, self, 0xb0) = 0x10000;
+    self->base.vtbl = ADDR(Label_Vtable);
+    self->y = 0;
+    self->x = 0;
+    self->scale_y = 0x10000;
+    self->scale_x = 0x10000;
 
-    {
-        int32_t old = GAME_VAR(int32_t, ADDR(Label_Users));
-        GAME_VAR(int32_t, ADDR(Label_Users)) = old + 1;
-        if (old == 0) {
-            uint32_t p = CALL(Mem_Alloc, 0x8c);
-            if (p != 0) {
-                CALL(AssetList_Construct, p);
-                uint8_t b = ORIG_STACK(uint8_t, 0xb);
-                FIELD(uint8_t,  p, 0x5c) = b;
-                FIELD(uint32_t, p, 0x60) = 0;
-                FIELD(uint32_t, p, 0x64) = 0;
-                FIELD(uint32_t, p, 0x68) = 0;
-                FIELD(uint8_t,  p, 0x6c) = 0;
-                FIELD(uint32_t, p, 0x78) = 0;
-                FIELD(uint32_t, p, 0x74) = 0;
-                FIELD(uint32_t, p, 0x70) = 0;
-                FIELD(uint8_t,  p, 0x7c) = b;
-                FIELD(uint32_t, p, 0x80) = 0;
-                FIELD(uint32_t, p, 0x84) = 0;
-                FIELD(uint32_t, p, 0x88) = 0;
-                FIELD(uint32_t, p, 0x00) = ADDR(Layout_Vtable);
-            }
-            Label_Pictures = p;
+    uint32_t old = Label_Users;
+    Label_Users = old + 1;
+    if (old == 0) {
+        uint32_t pictures = CALL(Mem_Alloc, sizeof(Layout));
+        if (pictures != 0) {
+            Layout *layout = (Layout *)pictures;
+            CALL(AssetList_Construct, layout);
+            uint8_t b = ORIG_STACK(uint8_t, 0xb);
+            layout->list.images.alloc = b;
+            layout->list.images.first = NULL;
+            layout->list.images.last = NULL;
+            layout->list.images.end = NULL;
+            layout->list.has_load_options = 0;
+            layout->list.load_option_c = 0;
+            layout->list.load_option_b = 0;
+            layout->list.load_option_a = 0;
+            layout->name.alloc = b;
+            layout->name.text = NULL;
+            layout->name.length = 0;
+            layout->name.room = 0;
+            layout->list.vtbl = ADDR(Layout_Vtable);
         }
+        Label_Pictures = pictures;
     }
 
-    {
-        uint32_t g = (uint32_t)Mouse_Object;
-        FIELD(uint8_t,  self, 0xd6) = 0;
-        FIELD(uint32_t, self, 0xd0) = g;
-    }
-    return self;
+    FIELD(uint32_t, self, 0xd0) = (uint32_t)Mouse_Object;
+    FIELD(uint8_t,  self, 0xd6) = 0;
+    return (uint32_t *)self;
 }

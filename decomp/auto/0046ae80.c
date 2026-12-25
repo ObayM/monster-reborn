@@ -1,20 +1,20 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
 
-/* initializes a game entity after a (re)spawn: stores parameters, resets state, randomizes direction */
-GAME_FN(0x46ae80, THISCALL, uint32_t, CardTile_SpiralTo, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3)) {
-    FIELD(uint32_t, self, 0x64) = a1;
-    FIELD(uint32_t, self, 0x68) = a2;
-    FIELD(uint32_t, self, 0x20) = 2;
-    FIELD(uint8_t, self, 0x84) = 1;
-    FIELD(uint32_t, self, 0x5c) = FIELD(uint32_t, self, 0x54);
-    FIELD(uint32_t, self, 0x60) = FIELD(uint32_t, self, 0x58);
+/* Starts a spiral move to a new target, ending at a given scale, with a random spin */
+GAME_FN(0x46ae80, THISCALL, uint32_t, CardTile_SpiralTo, (CardTile *self, int32_t to_x, int32_t to_y, int32_t end_scale)) {
+    self->to_x = to_x;
+    self->to_y = to_y;
+    self->motion = TILE_SPIRAL;
+    self->moving = 1;
+    self->from_x = self->x;
+    self->from_y = self->y;
 
-    uint32_t r1 = CALL(Random_Next, 0x5f25e8);
-    uint32_t r2 = CALL(Random_Next, 0x5f25e8);
+    uint32_t flip = CALL(Random_Next, 0x5f25e8);
+    uint32_t spin = CALL(Random_Next, 0x5f25e8);
 
-    FIELD(uint32_t, self, 0x3c) = a3;
-    FIELD(int32_t, self, 0x38) = (((r1 & 1) != 0) ? 1 : -1) * (int32_t)(r2 & 0x7f);
-    FIELD(uint32_t, self, 0x40) = FIELD(uint32_t, self, 0x78);
+    self->end_scale = end_scale;
+    self->spin = ((flip & 1) ? 1 : -1) * (int32_t)(spin & 0x7f);
+    self->start_scale = self->scale;
 
     return CALL(CardTile_AimSpiral, self);
 }

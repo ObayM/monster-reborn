@@ -1,64 +1,64 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
 /* probes the format-dependent pixel value at (x, y), comparing it with the stored key or returning packed bits */
-GAME_FN(0x4aaa50, THISCALL, uint32_t, Surface_GetPixelOpacity, (uint8_t *self, int32_t x, int32_t y)) {
-    uint32_t stride;
+GAME_FN(0x4aaa50, THISCALL, uint32_t, Surface_GetPixelOpacity, (Surface *self, int32_t x, int32_t y)) {
+    uint32_t pitch;
     uint32_t row;
-    uint32_t mode;
+    uint32_t format;
     uint32_t result;
-    uint8_t *p;
+    uint8_t *pixel;
 
     if (CALL(Surface_Lock, self) != 0) {
         return 0;
     }
 
     if (x < 0 || y < 0 ||
-        x >= FIELD(int32_t, self, 0x20) ||
-        y >= FIELD(int32_t, self, 0x24)) {
+        x >= self->clip_right ||
+        y >= self->clip_bottom) {
         CALL(Surface_Unlock, self);
         return 0;
     }
 
-    stride = FIELD(uint32_t, self, 0x14);
-    row = FIELD(uint32_t, self, 0x10) + stride * (uint32_t)y;
-    mode = FIELD(uint32_t, self, 0x74);
+    pitch = (uint32_t)self->pitch;
+    row = (uint32_t)self->pixels + pitch * (uint32_t)y;
+    format = self->format;
 
-    switch (mode) {
-    case 3:
-    case 4:
-        p = (uint8_t *)(uintptr_t)(row + (uint32_t)x * 2u);
-        result = (uint32_t)FIELD(uint16_t, p, 0);
-        result = (result != FIELD(uint32_t, self, 0x64)) ? 0xffu : 0u;
+    switch (format) {
+    case PIXELS_565:
+    case PIXELS_555:
+        pixel = (uint8_t *)(row + (uint32_t)x * 2u);
+        result = *(uint16_t *)pixel;
+        result = (result != self->key_pixel) ? 0xffu : 0u;
         CALL(Surface_Unlock, self);
         return result;
 
-    case 5:
-    case 6:
-        p = (uint8_t *)(uintptr_t)(row + (uint32_t)x * 3u);
-        result = FIELD(uint32_t, p, 0) & 0xffffffu;
-        result = (result != FIELD(uint32_t, self, 0x64)) ? 0xffu : 0u;
+    case PIXELS_RGB24:
+    case PIXELS_BGR24:
+        pixel = (uint8_t *)(row + (uint32_t)x * 3u);
+        result = *(uint32_t *)pixel & 0xffffffu;
+        result = (result != self->key_pixel) ? 0xffu : 0u;
         CALL(Surface_Unlock, self);
         return result;
 
-    case 7:
-    case 8:
-        p = (uint8_t *)(uintptr_t)(row + (uint32_t)x * 4u);
-        result = FIELD(uint32_t, p, 0);
-        result = (result != FIELD(uint32_t, self, 0x64)) ? 0xffu : 0u;
+    case PIXELS_RGB32:
+    case PIXELS_BGR32:
+        pixel = (uint8_t *)(row + (uint32_t)x * 4u);
+        result = *(uint32_t *)pixel;
+        result = (result != self->key_pixel) ? 0xffu : 0u;
         CALL(Surface_Unlock, self);
         return result;
 
-    case 10:
-    case 11:
-        p = (uint8_t *)(uintptr_t)(row + 2u + (uint32_t)x * 4u);
-        result = (uint32_t)FIELD(uint8_t, p, 0) << 4;
+    case PIXELS_ALPHA565:
+    case PIXELS_ALPHA555:
+        pixel = (uint8_t *)(row + 2u + (uint32_t)x * 4u);
+        result = (uint32_t)*pixel << 4;
         CALL(Surface_Unlock, self);
         return result;
 
-    case 12:
-    case 13:
-        p = (uint8_t *)(uintptr_t)(row + 3u + (uint32_t)x * 4u);
-        result = (uint32_t)FIELD(uint8_t, p, 0);
+    case PIXELS_RGBA32:
+    case PIXELS_BGRA32:
+        pixel = (uint8_t *)(row + 3u + (uint32_t)x * 4u);
+        result = *pixel;
         CALL(Surface_Unlock, self);
         return result;
 

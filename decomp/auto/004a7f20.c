@@ -1,28 +1,8 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* vector insert: inserts n copies of val before pos, preserving SharedRef link sharing */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t *vtbl;    /* 0x00 */
-    uint32_t obj;      /* 0x04 */
-    SharedRef *next;   /* 0x08 */
-    SharedRef *prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &&
-               offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc,
-               "SharedRef");
+/* std::vector<SharedRef>::insert: puts count copies of val before pos, moving nodes together with their ring links */
 
-typedef struct RefVec RefVec;
-struct RefVec {
-    uint32_t unknown;  /* 0x00 */
-    SharedRef *begin;  /* 0x04 */
-    SharedRef *end;    /* 0x08 */
-    SharedRef *cap;    /* 0x0c */
-};
-_Static_assert(offsetof(RefVec, begin) == 4 && offsetof(RefVec, end) == 8 &&
-               offsetof(RefVec, cap) == 0xc,
-               "RefVec");
-
+/* arithmetic shift right by 4: the number of 16-byte nodes between two pointers */
 static int32_t ArithShift4(uint32_t x) {
     if (x & 0x80000000u) {
         return (int32_t)((x >> 4) | 0xf0000000u);
@@ -31,192 +11,194 @@ static int32_t ArithShift4(uint32_t x) {
 }
 
 GAME_FN(0x4a7f20, THISCALL, void, Vector_InsertSharedRefs,
-        (RefVec *self, SharedRef *pos, uint32_t n, SharedRef *val))
+        (Vector *self, SharedRef *pos, uint32_t count, SharedRef *val))
 {
-    SharedRef *initial_end = self->end;
-    int32_t free_cnt = ArithShift4((uint32_t)self->cap - (uint32_t)initial_end);
+    SharedRef *last = (SharedRef *)self->last;
+    int32_t free_slots = ArithShift4((uint32_t)self->end - (uint32_t)last);
 
-    if ((uint32_t)free_cnt >= n) {
-        int32_t after_pos = ArithShift4((uint32_t)initial_end - (uint32_t)pos);
+    if ((uint32_t)free_slots >= count) {
+        int32_t slots_after = ArithShift4((uint32_t)last - (uint32_t)pos);
 
-        if ((uint32_t)after_pos >= n) {
-            if (n != 0) {
-                uint32_t nbytes = n << 4;
-                SharedRef *old_end = self->end;
+        if ((uint32_t)slots_after >= count) {
+            if (count != 0) {
+                uint32_t bytes = count << 4;
+                SharedRef *old_last = (SharedRef *)self->last;
 
-                SharedRef *src = (SharedRef *)((uint32_t)old_end - nbytes);
-                SharedRef *dst = old_end;
-                if (src != old_end) {
+                /* move the last count nodes out of the way, to the end */
+                SharedRef *src = (SharedRef *)((uint32_t)old_last - bytes);
+                SharedRef *dst = old_last;
+                if (src != old_last) {
                     do {
                         CALL(SharedRef_ConstructCopy, dst, src);
                         src = (SharedRef *)((uint32_t)src + 16);
                         dst = (SharedRef *)((uint32_t)dst + 16);
-                    } while (src != old_end);
+                    } while (src != old_last);
                 }
 
-                SharedRef *cur_end = self->end;
-                SharedRef *src2 = (SharedRef *)((uint32_t)cur_end - nbytes);
-                SharedRef *dst2 = cur_end;
-                if (pos != src2) {
+                /* shift everything from pos up, linking the moved nodes into val's ring */
+                SharedRef *end = (SharedRef *)self->last;
+                src = (SharedRef *)((uint32_t)end - bytes);
+                dst = end;
+                if (pos != src) {
                     do {
-                        src2 = (SharedRef *)((uint32_t)src2 - 16);
-                        dst2 = (SharedRef *)((uint32_t)dst2 - 16);
-                        if (dst2 != src2) {
-                            CALL_THIS(dst2->vtbl[1], dst2);
-                            if (src2->next != 0) {
-                                dst2->next = src2;
-                                dst2->prev = src2->prev;
-                                src2->prev->next = dst2;
-                                src2->prev = dst2;
+                        src = (SharedRef *)((uint32_t)src - 16);
+                        dst = (SharedRef *)((uint32_t)dst - 16);
+                        if (dst != src) {
+                            VCALL(dst, 4);
+                            if (src->next != 0) {
+                                dst->next = src;
+                                dst->prev = src->prev;
+                                src->prev->next = dst;
+                                src->prev = dst;
                             }
-                            dst2->obj = src2->obj;
+                            dst->obj = src->obj;
                         }
-                    } while (src2 != pos);
+                    } while (src != pos);
                 }
 
-                SharedRef *fill = pos;
-                SharedRef *fill_end = (SharedRef *)((uint32_t)pos + nbytes);
-                if (pos != fill_end) {
+                /* fill the gap at pos with copies of val */
+                dst = pos;
+                SharedRef *dst_end = (SharedRef *)((uint32_t)pos + bytes);
+                if (pos != dst_end) {
                     do {
-                        if (fill != val) {
-                            CALL_THIS(fill->vtbl[1], fill);
+                        if (dst != val) {
+                            VCALL(dst, 4);
                             if (val->next != 0) {
-                                fill->next = val;
-                                fill->prev = val->prev;
-                                val->prev->next = fill;
-                                val->prev = fill;
+                                dst->next = val;
+                                dst->prev = val->prev;
+                                val->prev->next = dst;
+                                val->prev = dst;
                             }
-                            fill->obj = val->obj;
+                            dst->obj = val->obj;
                         }
-                        fill = (SharedRef *)((uint32_t)fill + 16);
-                    } while (fill != fill_end);
+                        dst = (SharedRef *)((uint32_t)dst + 16);
+                    } while (dst != dst_end);
                 }
 
-                self->end = (SharedRef *)((uint32_t)self->end + nbytes);
+                self->last = (uint8_t *)((uint32_t)self->last + bytes);
             }
             return;
         }
 
         {
-            uint32_t nbytes = n << 4;
-            SharedRef *old_end = self->end;
+            /* only part of the new run fits before the end: shift the tail up and fill the rest */
+            uint32_t bytes = count << 4;
+            SharedRef *old_last = (SharedRef *)self->last;
             SharedRef *src = pos;
-            SharedRef *dst = (SharedRef *)((uint32_t)pos + nbytes);
+            SharedRef *dst = (SharedRef *)((uint32_t)pos + bytes);
 
-            if (pos != old_end) {
+            if (pos != old_last) {
                 do {
                     CALL(SharedRef_ConstructCopy, dst, src);
                     src = (SharedRef *)((uint32_t)src + 16);
                     dst = (SharedRef *)((uint32_t)dst + 16);
-                } while (src != old_end);
+                } while (src != old_last);
             }
 
-            SharedRef *end2 = self->end;
-            int32_t tail_cnt = ArithShift4((uint32_t)end2 - (uint32_t)pos);
-            uint32_t remaining = n - (uint32_t)tail_cnt;
-            SharedRef *fill = end2;
+            SharedRef *end = (SharedRef *)self->last;
+            int32_t tail_slots = ArithShift4((uint32_t)end - (uint32_t)pos);
+            uint32_t left = count - (uint32_t)tail_slots;
+            SharedRef *fill = end;
 
-            if (remaining != 0) {
+            if (left != 0) {
                 do {
                     CALL(SharedRef_ConstructCopy, fill, val);
                     fill = (SharedRef *)((uint32_t)fill + 16);
-                    remaining--;
-                } while (remaining != 0);
+                    left--;
+                } while (left != 0);
             }
 
-            SharedRef *end3 = self->end;
-            SharedRef *p = pos;
-            if (p != end3) {
+            end = (SharedRef *)self->last;
+            SharedRef *node = pos;
+            if (node != end) {
                 do {
-                    CALL(SharedRef_Assign, p, val);
-                    p = (SharedRef *)((uint32_t)p + 16);
-                } while (p != end3);
+                    CALL(SharedRef_Assign, node, val);
+                    node = (SharedRef *)((uint32_t)node + 16);
+                } while (node != end);
             }
 
-            self->end = (SharedRef *)((uint32_t)end3 + nbytes);
+            self->last = (uint8_t *)((uint32_t)end + bytes);
             return;
         }
     }
 
     {
-        SharedRef *orig_begin = self->begin;
-        uint32_t maxcnt;
+        /* not enough room: allocate a fresh buffer and rebuild the vector around the insert */
+        SharedRef *first = (SharedRef *)self->first;
+        uint32_t max_count;
 
-        if (orig_begin != 0) {
-            int32_t sz = ArithShift4((uint32_t)initial_end - (uint32_t)orig_begin);
-            if (n < (uint32_t)sz) {
-                maxcnt = (uint32_t)sz;
+        if (first != 0) {
+            int32_t size = ArithShift4((uint32_t)last - (uint32_t)first);
+            if (count < (uint32_t)size) {
+                max_count = (uint32_t)size;
             } else {
-                maxcnt = n;
+                max_count = count;
             }
         } else {
-            maxcnt = n;
+            max_count = count;
         }
 
         uint32_t extra = 0;
-        if (orig_begin != 0) {
-            extra = (uint32_t)ArithShift4((uint32_t)initial_end - (uint32_t)orig_begin);
+        if (first != 0) {
+            extra = (uint32_t)ArithShift4((uint32_t)last - (uint32_t)first);
         }
 
-        uint32_t alloc_count = maxcnt + extra;
+        uint32_t alloc_count = max_count + extra;
         if (alloc_count & 0x80000000u) {
             alloc_count = 0;
         }
 
-        SharedRef *newbuf =
-            (SharedRef *)CALL(Mem_Alloc, alloc_count << 4);
+        SharedRef *new_first = (SharedRef *)CALL(Mem_Alloc, alloc_count << 4);
 
-        SharedRef *dst = newbuf;
-        SharedRef *copy_src = orig_begin;
-        while (copy_src != pos) {
-            CALL(SharedRef_ConstructCopy, dst, copy_src);
-            copy_src = (SharedRef *)((uint32_t)copy_src + 16);
+        SharedRef *dst = new_first;
+        SharedRef *src = first;
+        while (src != pos) {
+            CALL(SharedRef_ConstructCopy, dst, src);
+            src = (SharedRef *)((uint32_t)src + 16);
             dst = (SharedRef *)((uint32_t)dst + 16);
         }
 
-        SharedRef *fill_dst = dst;
-        if (n != 0) {
-            uint32_t cnt = n;
+        SharedRef *fill = dst;
+        if (count != 0) {
+            uint32_t left = count;
             do {
-                CALL(SharedRef_ConstructCopy, fill_dst, val);
-                fill_dst = (SharedRef *)((uint32_t)fill_dst + 16);
-                cnt--;
-            } while (cnt != 0);
+                CALL(SharedRef_ConstructCopy, fill, val);
+                fill = (SharedRef *)((uint32_t)fill + 16);
+                left--;
+            } while (left != 0);
         }
 
-        SharedRef *suffix_dst =
-            (SharedRef *)((uint32_t)dst + (n << 4));
+        SharedRef *suffix_dst = (SharedRef *)((uint32_t)dst + (count << 4));
         SharedRef *suffix_src = pos;
-        SharedRef *old_end = self->end;
-        if (suffix_src != old_end) {
+        SharedRef *old_last = (SharedRef *)self->last;
+        if (suffix_src != old_last) {
             SharedRef *sdst = suffix_dst;
             do {
                 CALL(SharedRef_ConstructCopy, sdst, suffix_src);
                 suffix_src = (SharedRef *)((uint32_t)suffix_src + 16);
                 sdst = (SharedRef *)((uint32_t)sdst + 16);
-            } while (suffix_src != old_end);
+            } while (suffix_src != old_last);
         }
 
-        SharedRef *d = self->begin;
-        SharedRef *dend = self->end;
-        while (d != dend) {
-            CALL_THIS(d->vtbl[0], d, 0);
-            d = (SharedRef *)((uint32_t)d + 16);
+        SharedRef *node = (SharedRef *)self->first;
+        SharedRef *old_end = (SharedRef *)self->last;
+        while (node != old_end) {
+            VCALL(node, 0, 0);
+            node = (SharedRef *)((uint32_t)node + 16);
         }
 
-        CALL(Mem_Free, orig_begin);
+        CALL(Mem_Free, first);
 
-        self->cap = (SharedRef *)((uint32_t)newbuf + (alloc_count << 4));
+        self->end = (uint8_t *)((uint32_t)new_first + (alloc_count << 4));
 
-        if (orig_begin != 0) {
+        if (first != 0) {
             uint32_t old_size =
-                (uint32_t)ArithShift4((uint32_t)self->end - (uint32_t)orig_begin);
-            self->begin = newbuf;
-            self->end =
-                (SharedRef *)((uint32_t)newbuf + ((old_size + n) << 4));
+                (uint32_t)ArithShift4((uint32_t)self->last - (uint32_t)first);
+            self->first = (uint8_t *)new_first;
+            self->last = (uint8_t *)((uint32_t)new_first + ((old_size + count) << 4));
         } else {
-            self->begin = newbuf;
-            self->end = (SharedRef *)((uint32_t)newbuf + (n << 4));
+            self->first = (uint8_t *)new_first;
+            self->last = (uint8_t *)((uint32_t)new_first + (count << 4));
         }
     }
 }

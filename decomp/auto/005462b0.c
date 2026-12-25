@@ -1,13 +1,13 @@
-#include "../decomp.h"
+#include "../types/picture.h"
 
-GAME_FN(0x5462b0, THISCALL, uint32_t, Picture_Construct, (uint8_t *self)) {
-    FIELD(uint32_t, self, 0) = ADDR(Picture_Vtable);
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 4) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x28) = 0;
-    FIELD(uint32_t, self, 0x2c) = 0;
+GAME_FN(0x5462b0, THISCALL, uint32_t, Picture_Construct, (Picture *self)) {
+    self->vtbl = ADDR(Picture_Vtable);
+    self->bmp_info = 0;
+    self->bmp = 0;
+    self->bmp_bits = 0;
+    self->ole = 0;
+    self->module = 0;
+    self->bits_handle = 0;
+    self->info_handle = 0;
     return (uint32_t)self;
 }

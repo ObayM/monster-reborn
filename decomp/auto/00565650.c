@@ -1,7 +1,8 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
+/* erases the timers in [first, last); when that is the whole set, empties the tree in one pass */
 GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, uint32_t *out, uint32_t first, uint32_t last)) {
-    uint32_t lock1, retbuf;
+    uint32_t lock, erased;
 
     if (self[3] != 0) {
         uint32_t *head = (uint32_t *)self[1];
@@ -9,7 +10,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
             uint32_t *node;
             uint32_t *next;
 
-            CALL(CritSec_Enter, &lock1);
+            CALL(CritSec_Enter, &lock);
             node = (uint32_t *)((uint32_t *)self[1])[1];
             CALL(CritSec_Enter, &last);
             if (node != GAME_VAR(uint32_t *, ADDR(TimerSet_Nil))) {
@@ -30,7 +31,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
             head[2] = (uint32_t)head;
             *out = *(uint32_t *)self[1];
 
-            CALL_THIS(AT_CritSec_Leave, &lock1);
+            CALL_THIS(AT_CritSec_Leave, &lock);
             return out;
         }
     }
@@ -40,7 +41,7 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
         while (cur != last) {
             uint32_t prev = cur;
             CALL(TimerSet_Next, &first);
-            CALL(Erase_0x565780, self, &retbuf, prev);
+            CALL(Erase_0x565780, self, &erased, prev);
             cur = first;
         }
         *out = cur;

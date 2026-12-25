@@ -1,12 +1,11 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* frees the buffer at this+4 (if any) and clears the pointer; returns the free call's result, or 0 */
-GAME_FN(0x5428b0, THISCALL, uint32_t, GameFile_CloseHandle, (uint8_t *self)) {
-    uint32_t r;
-    if (FIELD(uint32_t, self, 4) != 0) {
-        r = CALL(Crt_FClose, FIELD(uint32_t, self, 4));
-        FIELD(uint32_t, self, 4) = 0;
-        return r;
+/* closes the open file (if any) and clears the handle; returns the close call's result, or 0 */
+GAME_FN(0x5428b0, THISCALL, uint32_t, GameFile_CloseHandle, (GameFile *self)) {
+    if (self->handle == 0) {
+        return 0;
     }
-    return 0;
+    uint32_t result = CALL(Crt_FClose, self->handle);
+    self->handle = 0;
+    return result;
 }

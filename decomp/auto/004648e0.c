@@ -1,13 +1,13 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* calls DeckTable_CountCard, then DeckTable_AddToList if the third argument is positive or DeckTable_TakeFromList if it is negative */
-GAME_FN(0x4648e0, THISCALL, void, DeckTable_ChangeCount, (uint32_t self, uint32_t a, uint32_t b, int32_t c)) {
-    CALL(DeckTable_CountCard, self, a, b, c);
-    if (c > 0) {
-        CALL(DeckTable_AddToList, self, b, a, 1);
+/* updates the totals and moves one copy between the trunk and its row */
+GAME_FN(0x4648e0, THISCALL, void, DeckTable_ChangeCount, (DeckTable *self, uint32_t card, uint32_t row, int32_t amount)) {
+    CALL(DeckTable_CountCard, self, card, row, amount);
+    if (amount > 0) {
+        CALL(DeckTable_AddToList, self, row, card, 1);
         return;
     }
-    if (c < 0) {
-        CALL(DeckTable_TakeFromList, self, b, a, 1);
+    if (amount < 0) {
+        CALL(DeckTable_TakeFromList, self, row, card, 1);
     }
 }

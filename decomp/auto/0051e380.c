@@ -1,31 +1,27 @@
-#include "../decomp.h"
+#include "../types/pixel.h"
 
-/* transforms a 24-bit source colour through the object's palette tables and blends it into *dst */
-GAME_FN(0x51e380, THISCALL, uint32_t, Tinted24_AddKeyed, (uint8_t *self, uint32_t *dst, uint32_t *src)) {
-    uint32_t s = *src;
-    if (((FIELD(uint32_t, self, 4) ^ s) & 0x00ffffffu) == 0) {
-        return s;
-    }
+/* blends one 24-bit pixel through the object's palette tables unless it matches the key */
+GAME_FN(0x51e380, THISCALL, uint32_t, Tinted24_AddKeyed, (Tint *tint, uint32_t *dst, uint32_t *src))
+{
+    uint32_t color = *src;
+    if (((tint->key ^ color) & 0xffffff) == 0)
+        return color;
 
-    uint32_t base = FIELD(uint32_t, self, 0) << 8;
-    const uint8_t *tbl1 = (const uint8_t *)ADDR(Pixel_MulTable);
-    const uint8_t *tbl2 = (const uint8_t *)ADDR(Pixel_AlphaTable);
+    const uint8_t *mul = (const uint8_t *)ADDR(Pixel_MulTable);
+    const uint8_t *alpha = (const uint8_t *)ADDR(Pixel_AlphaTable);
 
-    uint8_t a0 = tbl1[base + (uint8_t)s];
-    uint8_t a1 = tbl1[base + (uint8_t)(s >> 8)];
-    uint8_t a2 = tbl1[base + (uint8_t)(s >> 16)];
+    uint32_t base = tint->level << 8;
+    uint32_t tinted = alpha[mul[base + (uint8_t)color]]
+                   | (alpha[mul[base + (uint8_t)(color >> 8)]] << 8)
+                   | (alpha[mul[base + (uint8_t)(color >> 16)]] << 16);
 
-    uint32_t x = (uint32_t)tbl2[a0]
-               | ((uint32_t)tbl2[a1] << 8)
-               | ((uint32_t)tbl2[a2] << 16);
+    uint32_t prev = *dst & 0xffffff;
+    uint32_t half = ((tinted ^ prev) & 0xfefefe) + ((tinted & prev) << 1);
+    half = ((half >> 8) & 0x010101) + 0x7f7f7f;
+    half ^= 0x7f7f7f;
 
-    uint32_t d = *dst & 0x00ffffffu;
-    uint32_t v = ((x ^ d) & 0x00fefefeu) + ((x & d) * 2u);
-    v = (v >> 8) & 0x00010101u;
-    v = (v + 0x007f7f7fu) ^ 0x007f7f7fu;
-
-    uint32_t r = ((x - v) + d) | v;
-    FIELD(uint16_t, dst, 0) = (uint16_t)r;
-    FIELD(uint8_t, dst, 2) = (uint8_t)(r >> 16);
-    return r >> 16;
+    uint32_t result = ((tinted - half) + prev) | half;
+    FIELD(uint16_t, dst, 0) = (uint16_t)result;
+    FIELD(uint8_t, dst, 2) = (uint8_t)(result >> 16);
+    return result >> 16;
 }

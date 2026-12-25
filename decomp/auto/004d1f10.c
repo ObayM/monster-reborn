@@ -1,19 +1,19 @@
 #include "../decomp.h"
 
-/* updates a 3-byte state in place using a table lookup keyed by src[i] - 2*state[i] */
+/* moves each of the 3 bytes one step toward the source, through a table indexed by src - 2*self */
 GAME_FN(0x4d1f10, THISCALL, uint8_t *, Pixel24_StepTowards, (uint8_t *self, uint8_t *src, uint32_t unused)) {
-    uint32_t a0 = self[0];
-    uint32_t b0 = src[0];
-    uint8_t t0 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (b0 - a0 * 2));
-    uint32_t a1 = self[1];
-    self[0] = (uint8_t)(t0 + a0);
-    uint32_t b1 = src[1];
-    uint8_t t1 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (b1 - a1 * 2));
-    uint32_t a2 = self[2];
-    self[1] = (uint8_t)(t1 + a1);
-    uint32_t b2 = src[2];
-    uint8_t t2 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (b2 - a2 * 2));
-    self[2] = (uint8_t)(t2 + a2);
+    uint32_t old0 = self[0];
+    uint32_t goal0 = src[0];
+    uint8_t step0 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (goal0 - old0 * 2));
+    uint32_t old1 = self[1];
+    self[0] = (uint8_t)(step0 + old0);
+    uint32_t goal1 = src[1];
+    uint8_t step1 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (goal1 - old1 * 2));
+    uint32_t old2 = self[2];
+    self[1] = (uint8_t)(step1 + old1);
+    uint32_t goal2 = src[2];
+    uint8_t step2 = *(uint8_t *)(uintptr_t)(0x0060ef03u + (goal2 - old2 * 2));
+    self[2] = (uint8_t)(step2 + old2);
     (void)unused;
     return self;
 }

@@ -1,62 +1,60 @@
-#include "../decomp.h"
+#include "../types/panel.h"
 
 /* per-frame update: tracks the owner object's position/state and advances counters */
 #define VT(o, off) (((uint32_t *)FIELD(uint32_t, (o), 0))[(off) / 4])
 
-GAME_FN(0x461ab0, THISCALL, void, Panel_Update, (uint32_t *self)) {
+GAME_FN(0x461ab0, THISCALL, void, Panel_Update, (Panel *self)) {
     int32_t x = 0, y = 0;
-    uint32_t obj = FIELD(uint32_t, self, 0x9c);
-    int32_t oldx, oldy;
+    uint32_t mouse = self->mouse;
+    int32_t old_mouse_x, old_mouse_y;
 
-    CALL_THIS(VT(obj, 4), obj, &x, &y);
-    if ((uint8_t)CALL_THIS(VT(self, 0x18), self) &&
-        (uint8_t)CALL_THIS(VT(FIELD(uint32_t, self, 0x9c), 0x2c), FIELD(uint32_t, self, 0x9c))) {
-        FIELD(int32_t, self, 0xa8) = FIELD(int32_t, self, 0xa0) - x;
-        FIELD(uint8_t, self, 0xb8) = 1;
-        FIELD(int32_t, self, 0xac) = FIELD(int32_t, self, 0xa4) - y;
-    } else if (FIELD(uint8_t, self, 0xb8) != 0) {
-        uint32_t o = FIELD(uint32_t, self, 0x9c);
-        if ((uint8_t)CALL_THIS(VT(o, 0x38), o)) {
-            FIELD(int32_t, self, 0xa0) = FIELD(int32_t, self, 0xa8) + x;
-            FIELD(uint8_t, self, 0xb8) = 0;
-            FIELD(int32_t, self, 0xa4) = FIELD(int32_t, self, 0xac) + y;
+    CALL_THIS(VT(mouse, 0x04), mouse, &x, &y);
+    if ((uint8_t)CALL_THIS(VT(self, PANEL_HIT_TEST), self) &&
+        (uint8_t)CALL_THIS(VT(self->mouse, 0x2c), self->mouse)) {
+        self->drag_x = self->x - x;
+        self->dragging = 1;
+        self->drag_y = self->y - y;
+    } else if (self->dragging != 0) {
+        mouse = self->mouse;
+        if ((uint8_t)CALL_THIS(VT(mouse, 0x38), mouse)) {
+            self->x = self->drag_x + x;
+            self->dragging = 0;
+            self->y = self->drag_y + y;
         }
     }
 
-    if (FIELD(int32_t, self, 0xc0) < 0x80) {
-        FIELD(int32_t, self, 0xc0) += 0xc;
+    if (self->progress < 0x80) {
+        self->progress += 0xc;
     } else {
-        int32_t s = FIELD(int32_t, self, 0xc4);
-        if (s == 1) {
-            FIELD(int32_t, self, 0xc4) = 2;
-            CALL_THIS(VT(self, 0x10), self);
-        } else if (s == 3 || s == 5) {
-            FIELD(int32_t, self, 0xc4) = 4;
-            CALL_THIS(VT(self, 0x14), self);
+        int32_t state = self->state;
+        if (state == PANEL_OPENING) {
+            self->state = PANEL_OPEN;
+            CALL_THIS(VT(self, PANEL_ON_OPENED), self);
+        } else if (state == PANEL_SWITCHING || state == PANEL_CLOSING) {
+            self->state = PANEL_CLOSED;
+            CALL_THIS(VT(self, PANEL_ON_CLOSED), self);
         }
     }
 
-    obj = FIELD(uint32_t, self, 0x9c);
-    oldx = FIELD(int32_t, self, 0xd0);
-    oldy = FIELD(int32_t, self, 0xd4);
-    FIELD(uint8_t, self, 0xc8) = 0;
-    FIELD(uint8_t, self, 0xd8) = 0;
-    CALL_THIS(VT(obj, 4), obj, &x, &y);
-    {
-        int32_t cnt = FIELD(int32_t, self, 0xcc);
-        FIELD(int32_t, self, 0xd0) = x;
-        obj = FIELD(uint32_t, self, 0x9c);
-        FIELD(int32_t, self, 0xd4) = y;
-        FIELD(int32_t, self, 0xcc) = cnt + 1;
-    }
-    if ((uint8_t)CALL_THIS(VT(obj, 0x2c), obj)) {
-        if (FIELD(int32_t, self, 0xcc) < 0xc) {
-            FIELD(uint8_t, self, 0xd8) = 1;
-            FIELD(int32_t, self, 0xcc) = 0xc;
+    mouse = self->mouse;
+    old_mouse_x = self->last_mouse_x;
+    old_mouse_y = self->last_mouse_y;
+    self->unknown_c8 = 0;
+    self->unknown_d8 = 0;
+    CALL_THIS(VT(mouse, 0x04), mouse, &x, &y);
+    int32_t idle = self->idle_frames;
+    self->last_mouse_x = x;
+    mouse = self->mouse;
+    self->last_mouse_y = y;
+    self->idle_frames = idle + 1;
+    if ((uint8_t)CALL_THIS(VT(mouse, 0x2c), mouse)) {
+        if (self->idle_frames < 0xc) {
+            self->unknown_d8 = 1;
+            self->idle_frames = 0xc;
         }
-        FIELD(int32_t, self, 0xcc) = 0;
+        self->idle_frames = 0;
     }
-    if (oldx != x || oldy != y) {
-        FIELD(int32_t, self, 0xcc) = 0xc;
+    if (old_mouse_x != x || old_mouse_y != y) {
+        self->idle_frames = 0xc;
     }
 }

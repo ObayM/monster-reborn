@@ -1,5 +1,6 @@
 #include "../decomp.h"
 
+/* a card goes to the bottom of its owner's deck */
 GAME_FN(0x572980, CDECLCALL, uint32_t, Command_AddUnderDeck, (void))
 {
     uint32_t card = GAME_VAR(uint16_t, ADDR(Event_Arg2)) << 16 | Event_Arg1;

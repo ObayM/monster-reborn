@@ -1,49 +1,39 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* constructor-like setup that installs two vtables and releases the shared subobject at offset 0x10 */
+/* the object behind a "new card" badge: screen object base, its SharedRef ring node and its surface */
 typedef struct Node Node;
 struct Node {
-    uint32_t vtbl;      /* 0x00 */
+    uint32_t vtbl;          /* 0x00 */
     uint8_t pad04[0x0c];
-    uint32_t vtbl2;     /* 0x10 */
-    uint32_t obj;       /* 0x14 */
-    uint32_t next;      /* 0x18 */
-    uint32_t prev;      /* 0x1c */
+    SharedRef ref;          /* 0x10 */
     uint8_t pad20[0x28];
-    uint32_t field48;   /* 0x48 */
+    Surface surface;        /* 0x48 */
 };
-_Static_assert(offsetof(Node, vtbl) == 0x00 &&
-               offsetof(Node, vtbl2) == 0x10 &&
-               offsetof(Node, obj) == 0x14 &&
-               offsetof(Node, next) == 0x18 &&
-               offsetof(Node, prev) == 0x1c &&
-               offsetof(Node, field48) == 0x48, "Node464450");
+_Static_assert(offsetof(Node, ref) == 0x10 && offsetof(Node, surface) == 0x48, "Node");
 
-GAME_FN(0x464450, THISCALL, uint32_t, NewBadge_Destruct, (Node *self)) {
+GAME_FN(0x464450, THISCALL, uint32_t, NewBadge_Destruct, (Node *self))
+{
+    SharedRef *ref = &self->ref;
+
     self->vtbl = ADDR(NewBadge_Vtable);
-    CALL(Surface_Destruct, (uint32_t *)((uint8_t *)self + 0x48));
-    self->vtbl2 = ADDR(BadgeRef_Vtable);
+    CALL(Surface_Destruct, &self->surface);
+    ref->vtbl = ADDR(BadgeRef_Vtable);
 
-    uint32_t n = self->next;
-    if (n != 0) {
-        if (n == (uint32_t)(uintptr_t)&self->vtbl2) {
-            uint32_t obj = self->obj;
+    if (ref->next != 0) {
+        if (ref->next == ref) {
+            void *obj = ref->obj;
             if (obj != 0) {
-                uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
-                uint32_t fn = *(uint32_t *)(uintptr_t)vtbl;
-                CALL_THIS(fn, (void *)(uintptr_t)obj, 1);
+                uint32_t vtbl = *(uint32_t *)obj;
+                CALL_THIS(FIELD(uint32_t, (void *)vtbl, 0), obj, 1);
             }
         } else {
-            uint32_t ecx = self->prev;
-            FIELD(uint32_t, (void *)(uintptr_t)n, 0xc) = ecx;
-            uint32_t edx = self->prev;
-            uint32_t eax = self->next;
-            FIELD(uint32_t, (void *)(uintptr_t)edx, 0x8) = eax;
+            ref->next->prev = ref->prev;
+            ref->prev->next = ref->next;
         }
-        self->prev = 0;
-        self->next = 0;
+        ref->prev = NULL;
+        ref->next = NULL;
     }
-    self->obj = 0;
-    self->vtbl2 = ADDR(BaseRef_Vtable);
-    return CALL(ScreenObject_Destruct, (uint32_t *)self);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(BaseRef_Vtable);
+    return CALL(ScreenObject_Destruct, self);
 }

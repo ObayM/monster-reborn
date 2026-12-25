@@ -1,34 +1,29 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* periodic update: advances a phase or polls queued objects and clears a flag when done */
-GAME_FN(0x4089c0, CDECLCALL, uint32_t, Command_PlayReaction, (void)) {
-    if ((Command_State & 0x7f) == 0) {
-        uint32_t arg = (Event_Current & 0xffff) >> 15;
-        CALL(Reaction_PlayLine02, arg);
-
-        uint32_t v = Command_State;
-        uint32_t flip = ((v + 1) ^ v) & 0x7f;
-        v ^= flip;
-        Command_State = v;
-        return v;
+/* plays the reaction line of the command's player, then polls the queued objects of the duel
+ * screen until none is busy any more, and ends the command */
+GAME_FN(0x4089c0, CDECLCALL, uint32_t, Command_PlayReaction, (void))
+{
+    if (STEP == 0) {
+        uint32_t player = (Event_Current >> 15) & 1;
+        CALL(Reaction_PlayLine02, player);
+        NEXT_STEP();
+        return Command_State;
     }
 
-    uint32_t base = (uint32_t)DuelField_Instance;
-    uint32_t p = *(uint32_t *)(base + 0x132c);
-    if (p != *(uint32_t *)(base + 0x1330)) {
+    uint32_t screen = (uint32_t)DuelField_Instance;
+    SharedRef *ref = FIELD(SharedRef *, screen, 0x132c);
+    if (ref != FIELD(SharedRef *, screen, 0x1330)) {
         do {
-            uint32_t obj = *(uint32_t *)(p + 4);
-            uint32_t vtbl = *(uint32_t *)obj;
-            uint32_t fn = *(uint32_t *)(vtbl + 4);
-            uint32_t r = CALL_THIS(fn, obj);
-            if ((uint8_t)r != 0)
-                return r;
-            p += 0x10;
-        } while (p != *(uint32_t *)(base + 0x1330));
+            void *obj = ref->obj;
+            uint32_t busy = VCALL(obj, 4);
+            if ((uint8_t)busy != 0)
+                return busy;
+            ref++;
+        } while (ref != FIELD(SharedRef *, screen, 0x1330));
     }
 
-    uint32_t v = Command_State;
-    v &= 0xffffbfff;
-    Command_State = v;
-    return v;
+    END_COMMAND();
+    return Command_State;
 }

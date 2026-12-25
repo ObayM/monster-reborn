@@ -1,11 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* leaves a gap, Hand_CloseGaps comes later */
-GAME_FN(0x56cfc0, CDECLCALL, void, Hand_EmptySlot, (uint32_t side, int32_t idx)) {
-    uint32_t s = side & 1;
-    uint32_t cnt = GAME_VAR(uint8_t, ADDR(Player_HandCount) + s * 0xd44);
-    if (idx < (int32_t)cnt) {
-        uint32_t *p = (uint32_t *)(ADDR(Player_Hand) + (uint32_t)(idx + s * 0x351) * 4);
-        *p &= 0xfffff000;
-    }
+/* empties one hand slot, leaving a gap until Hand_CloseGaps runs */
+GAME_FN(0x56cfc0, CDECLCALL, void, Hand_EmptySlot, (uint32_t player, int32_t slot)) {
+    Player *self = PLAYER_OF(player);
+    if (slot < (int32_t)self->hand_count)
+        self->hand[slot].id = 0;
 }

@@ -1,35 +1,35 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5708d0, CDECLCALL, void, Card_PutAt, (uint32_t a, int32_t op, uint32_t c, uint32_t *rec)) {
-    switch (op) {
-    case 0xb:
-        CALL(Hand_AddCard, a, rec);
+GAME_FN(0x5708d0, CDECLCALL, void, Card_PutAt, (uint32_t player, int32_t place, uint32_t flags, uint32_t *card)) {
+    switch (place) {
+    case PLACE_HAND:
+        CALL(Hand_AddCard, player, card);
         break;
-    case 0xc:
-        CALL(Fusion_AddCard, a, rec);
+    case PLACE_FUSION:
+        CALL(Fusion_AddCard, player, card);
         break;
-    case 0xd:
-        if (c == 0) {
-            CALL(Deck_AddOnTop, a, rec);
+    case PLACE_DECK:
+        if (flags == 0) {
+            CALL(Deck_AddOnTop, player, card);
         } else {
-            CALL(Deck_AddAtBottom, a, rec);
+            CALL(Deck_AddAtBottom, player, card);
         }
         break;
-    case 0xe:
-        CALL(Grave_AddCard, rec);
+    case PLACE_GRAVE:
+        CALL(Grave_AddCard, card);
         break;
-    case 0xf:
-        CALL(Banished_AddCard, rec, c);
+    case PLACE_BANISHED:
+        CALL(Banished_AddCard, card, flags);
         break;
     default:
-        if (op < 5) {
-            CALL(Place_PutMonster, a, op, rec, (c >> 8) & 0xff, c & 0xff);
+        if (place < PLACE_SPELL) {
+            CALL(Place_PutMonster, player, place, card, (flags >> 8) & 0xff, flags & 0xff);
         } else {
-            CALL(Place_PutSpell, a, op, rec, c & 0xff);
+            CALL(Place_PutSpell, player, place, card, flags & 0xff);
         }
         break;
     }
-    if ((((*rec >> 12) & 1) == a) && op != 0xe && op > 10) {
-        CALL(Prohibition_ForgetCard, rec);
+    if (((*card >> 12) & 1) == player && place != PLACE_GRAVE && place > PLACE_FIELD) {
+        CALL(Prohibition_ForgetCard, card);
     }
 }

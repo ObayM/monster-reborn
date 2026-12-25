@@ -1,17 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56dcc0, CDECLCALL, uint32_t, Field_CountAffected, (uint32_t param_1, uint32_t param_2)) {
-    int i;
+// Counts the player's face up table cards the given effect reaches.
+GAME_FN(0x56dcc0, CDECLCALL, uint32_t, Field_CountAffected, (uint32_t player, uint32_t value)) {
     uint32_t count = 0;
-    uint8_t *p = (uint8_t *)(ADDR(Place_Flags) + (param_1 & 1) * 0xd44);
 
-    for (i = 0; i < 5; i++) {
-        if ((*(uint32_t *)(p - 6) & 0xfff) != 0 && (p[0] & 2) != 0) {
-            if (CALL(Place_CountAffecting, param_1, (uint32_t)i, param_2) != 0) {
+    for (uint32_t place = 0; place < 5; place++) {
+        Place *spot = PLACE_OF(player, place);
+        if (spot->card.id != 0 && spot->face_up) {
+            if (CALL(Place_CountAffecting, player, place, value) != 0) {
                 count++;
             }
         }
-        p += 0x90;
     }
     return count;
 }

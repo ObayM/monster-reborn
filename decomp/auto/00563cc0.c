@@ -1,54 +1,36 @@
-#include "../decomp.h"
-
-typedef struct LocalStr {
-    uint8_t alloc[4]; /* 0x00 */
-    uint32_t buf;     /* 0x04 */
-    uint32_t len;     /* 0x08 */
-    uint32_t cap;     /* 0x0c */
-} LocalStr;
-_Static_assert(offsetof(LocalStr, alloc) == 0 && offsetof(LocalStr, buf) == 4 &&
-               offsetof(LocalStr, len) == 8 && offsetof(LocalStr, cap) == 0xc, "LocalStr");
-
-typedef struct PairObj {
-    uint8_t data[0x2c]; /* 0x00 */
-    uint32_t field2c;   /* 0x2c */
-    uint8_t tail[0x1c]; /* 0x30 */
-} PairObj;
-_Static_assert(offsetof(PairObj, field2c) == 0x2c && sizeof(PairObj) == 0x4c, "PairObj");
+#include "../types/font.h"
 
 /* Reads the next letter or picture and gives its size, 1 to 3 for a tag or the end, -1 if it fails. */
 GAME_FN(0x563cc0, THISCALL, int32_t, Text_MeasureNext, (uint8_t *self, void *rect)) {
-    LocalStr str1 = {0};
-    LocalStr str2 = {0};
-    PairObj pair = {0};
-    uint32_t local_80 = 0, local_7c = 0;
-    uint32_t r, diff, item, obj, srcAddr, tmp, len, i;
+    String face_name = {0};
+    String at_name = {0};
+    Font font = {0};
+    uint32_t height = 0, width = 0;
+    uint32_t result, neg_index, entry_addr, styled_addr, text_ptr, length, i;
     uint32_t bottom, right;
-    uint8_t *basep, *src, *dst, *p;
-    uint8_t c;
+    uint8_t *list, *styled, *dst, *start, *entry;
+    uint8_t refcount;
     int32_t avail;
-    int add;
+    int need_at;
 
     FIELD(uint8_t, self, 0x4) = 0;
 
-    r = CALL(TextParser_NextToken, self, self + 0x37c);
-    if (r != 0) {
-        return (int32_t)r;
+    result = CALL(TextParser_NextToken, self, self + 0x37c);
+    if (result != 0) {
+        return (int32_t)result;
     }
 
-    diff = 0xffffffffu - FIELD(uint32_t, self, 0x37c);
-    avail = (int32_t)diff;
+    neg_index = 0xffffffffu - FIELD(uint32_t, self, 0x37c);
+    avail = (int32_t)neg_index;
 
     if (avail >= 0) {
-        basep = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x390);
-        if (FIELD(int32_t, basep, 0x20) > avail) {
-            item = FIELD(uint32_t, basep, 0x8) + (uint32_t)avail * 20u;
-            obj = CALL(Array_GetElem, (uint8_t *)(uint32_t)item, 0);
+        list = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x390);
+        if (FIELD(int32_t, list, 0x20) > avail) {
+            entry_addr = FIELD(uint32_t, list, 0x8) + (uint32_t)avail * 20u;
+            entry = (uint8_t *)CALL(Array_GetElem, entry_addr, 0);
 
-            bottom = FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0x10) -
-                     FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0x8);
-            right = FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0xc) -
-                    FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0x4) + 2u;
+            bottom = FIELD(uint32_t, entry, 0x10) - FIELD(uint32_t, entry, 0x8);
+            right = FIELD(uint32_t, entry, 0xc) - FIELD(uint32_t, entry, 0x4) + 2u;
 
             WIN32(SetRect, rect, 0, 0, right, bottom);
             FIELD(uint8_t, self, 0x4) = 1;
@@ -57,99 +39,99 @@ GAME_FN(0x563cc0, THISCALL, int32_t, Text_MeasureNext, (uint8_t *self, void *rec
         return -1;
     }
 
-    CALL(Font_Construct, &pair);
-    CALL(Text_ApplyStyle, self, &pair, self + 0x7c, self + 0x37c);
+    CALL(Font_Construct, &font);
+    CALL(Text_ApplyStyle, self, &font, self + 0x7c, self + 0x37c);
 
-    srcAddr = pair.field2c;
-    if (srcAddr == 0) {
-        srcAddr = ADDR(String_Empty);
+    styled_addr = (uint32_t)font.face.text;
+    if (styled_addr == 0) {
+        styled_addr = ADDR(String_Empty);
     }
-    src = (uint8_t *)(uint32_t)srcAddr;
+    styled = (uint8_t *)(uint32_t)styled_addr;
 
-    c = ORIG_STACK(uint8_t, 0xf);
-    str1.alloc[0] = c;
-    CALL(String_Tidy, &str1, 0);
+    refcount = ORIG_STACK(uint8_t, 0xf); /* the empty allocator's byte, whatever was on the stack */
+    face_name.alloc = refcount;
+    CALL(String_Tidy, &face_name, 0);
 
-    len = 0;
-    while (src[len] != 0) {
-        len++;
+    length = 0;
+    while (styled[length] != 0) {
+        length++;
     }
 
-    r = CALL(String_Reserve, &str1, len, 1);
-    if ((r & 0xffu) != 0) {
-        dst = (uint8_t *)(uint32_t)str1.buf;
-        for (i = 0; i < len; i++) {
-            dst[i] = src[i];
+    result = CALL(String_Reserve, &face_name, length, 1);
+    if ((result & 0xff) != 0) {
+        dst = (uint8_t *)(uint32_t)face_name.text;
+        for (i = 0; i < length; i++) {
+            dst[i] = styled[i];
         }
-        str1.len = len;
-        dst[len] = 0;
+        face_name.length = length;
+        dst[length] = 0;
     }
 
     if (FIELD(uint8_t, self, 0x3b0) != 0) {
-        add = 1;
-        if (str1.len != 0) {
-            p = (uint8_t *)(uint32_t)str1.buf;
-            if (p == 0) {
-                p = (uint8_t *)ADDR(String_Empty);
+        need_at = 1;
+        if (face_name.length != 0) {
+            start = (uint8_t *)(uint32_t)face_name.text;
+            if (start == 0) {
+                start = (uint8_t *)ADDR(String_Empty);
             }
-            if (*p == 0x40) {
-                add = 0;
+            if (*start == 0x40) {
+                need_at = 0;
             }
         }
-        if (add) {
-            r = CALL(String_Prepend, &str2, 0x40, &str1);
-            CALL(Font_SetFace, &pair, r);
+        if (need_at) {
+            result = CALL(String_Prepend, &at_name, 0x40, &face_name);
+            CALL(Font_SetFace, &font, result);
 
-            tmp = str2.buf;
-            if (tmp != 0) {
-                c = *(uint8_t *)(tmp - 1u);
-                if (c != 0 && c != 0xff) {
-                    *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
+            text_ptr = (uint32_t)at_name.text;
+            if (text_ptr != 0) {
+                refcount = *(uint8_t *)(text_ptr - 1u);
+                if (refcount != 0 && refcount != 0xff) {
+                    *(uint8_t *)(text_ptr - 1u) = (uint8_t)(refcount - 1);
                 } else {
-                    CALL(Mem_Free, tmp - 1u);
+                    CALL(Mem_Free, text_ptr - 1u);
                 }
             }
-            str2.buf = 0;
-            str2.len = 0;
-            str2.cap = 0;
+            at_name.text = 0;
+            at_name.length = 0;
+            at_name.room = 0;
         }
     }
 
-    r = CALL(Font_Measure, &pair, &local_7c, &local_80);
-    if (r == 0) {
-        WIN32(SetRect, rect, 0, 0, local_7c, local_80);
-        CALL(Font_SetFace, &pair, &str1);
+    result = CALL(Font_Measure, &font, &width, &height);
+    if (result == 0) {
+        WIN32(SetRect, rect, 0, 0, width, height);
+        CALL(Font_SetFace, &font, &face_name);
 
-        tmp = str1.buf;
-        if (tmp != 0) {
-            c = *(uint8_t *)(tmp - 1u);
-            if (c != 0 && c != 0xff) {
-                *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
+        text_ptr = (uint32_t)face_name.text;
+        if (text_ptr != 0) {
+            refcount = *(uint8_t *)(text_ptr - 1u);
+            if (refcount != 0 && refcount != 0xff) {
+                *(uint8_t *)(text_ptr - 1u) = (uint8_t)(refcount - 1);
             } else {
-                CALL(Mem_Free, tmp - 1u);
+                CALL(Mem_Free, text_ptr - 1u);
             }
         }
-        str1.buf = 0;
-        str1.len = 0;
-        str1.cap = 0;
+        face_name.text = 0;
+        face_name.length = 0;
+        face_name.room = 0;
 
-        CALL(Font_Destruct, &pair);
+        CALL(Font_Destruct, &font);
         return 0;
     }
 
-    tmp = str1.buf;
-    if (tmp != 0) {
-        c = *(uint8_t *)(tmp - 1u);
-        if (c != 0 && c != 0xff) {
-            *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
+    text_ptr = (uint32_t)face_name.text;
+    if (text_ptr != 0) {
+        refcount = *(uint8_t *)(text_ptr - 1u);
+        if (refcount != 0 && refcount != 0xff) {
+            *(uint8_t *)(text_ptr - 1u) = (uint8_t)(refcount - 1);
         } else {
-            CALL(Mem_Free, tmp - 1u);
+            CALL(Mem_Free, text_ptr - 1u);
         }
     }
-    str1.buf = 0;
-    str1.len = 0;
-    str1.cap = 0;
+    face_name.text = 0;
+    face_name.length = 0;
+    face_name.room = 0;
 
-    CALL(Font_Destruct, &pair);
+    CALL(Font_Destruct, &font);
     return -1;
 }

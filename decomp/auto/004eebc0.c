@@ -1,23 +1,21 @@
 #include "../decomp.h"
 
-/* updates a 16-bit word in place using a bit-mixed transform of itself and another word */
+/* Subtracts one packed 565 pixel from another, channel by channel, clamping each at zero */
 GAME_FN(0x4eebc0, THISCALL, uint32_t, Pixel565_SubSat, (uint16_t *self, uint16_t *param))
 {
-    uint16_t a = *self;
-    uint16_t b = *param;
+    uint16_t minuend = *self;
+    uint16_t subtrahend = *param;
 
-    uint32_t d1 = (~(uint32_t)a >> 1) & 0x7befu;
-    uint32_t d2 = ((uint32_t)b >> 1) & 0x7befu;
-    uint16_t nota = (uint16_t)(~a);
+    uint32_t half_minuend = (~(uint32_t)minuend >> 1) & 0x7bef;
+    uint32_t half_subtrahend = ((uint32_t)subtrahend >> 1) & 0x7bef;
+    uint16_t not_minuend = ~minuend;
 
-    uint16_t t = (uint16_t)(((d1 ^ d2) + ((uint32_t)nota & (uint32_t)b)) & 0x8410u);
-    uint16_t x = (uint16_t)(t + 0x3df0u);
+    uint16_t clamp = (uint16_t)(((half_minuend ^ half_subtrahend) + (not_minuend & subtrahend)) & 0x8410);
+    uint16_t shifted = clamp + 0x3df0;
 
-    uint16_t shifted = (x & 0x8000u) ? (uint16_t)((x >> 5) | 0xf800u) : (uint16_t)(x >> 5);
-    uint32_t u = (uint32_t)(shifted & 0xfbffu);
-    uint16_t v = (uint16_t)(((u + 0x200u) ^ 0x3efu));
+    shifted = (shifted & 0x8000) ? (uint16_t)((shifted >> 5) | 0xf800) : (uint16_t)(shifted >> 5);
+    uint16_t mask = (uint16_t)(((shifted & 0xfbff) + 0x200) ^ 0x3ef);
 
-    *self = (uint16_t)((uint16_t)(v | a) - (uint16_t)(v | b));
-
+    *self = (mask | minuend) - (mask | subtrahend);
     return (uint32_t)self;
 }

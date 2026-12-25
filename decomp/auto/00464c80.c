@@ -1,62 +1,59 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* adds param_4 to the count of the entry with the given key in the per-type list, creating the entry if missing; returns the new count (0 for the type-3 fast path) */
-GAME_FN(0x464c80, THISCALL, uint32_t, DeckTable_AddToList, (uint32_t self, int32_t type, int32_t key, int32_t amount)) {
-    int32_t i, n;
-    uint32_t begin, vec, obj;
-    uint32_t local[4];
+/* adds amount to the count of the entry with the given card in that row's shown list, creating the entry if missing;
+ * returns the new count, or 0 when the trunk already lists the card */
+GAME_FN(0x464c80, THISCALL, uint32_t, DeckTable_AddToList, (DeckTable *self, int32_t type, int32_t card, int32_t amount)) {
+    Vector *list = &self->shown[type];
+    SharedRef *entries;
+    int32_t count;
 
-    if (type == 3) {
-        i = 0;
+    if (type == DECK_ROW_TRUNK) {
+        Vector *trunk = &self->all[DECK_ROW_TRUNK];
+        int32_t i = 0;
         for (;;) {
-            begin = FIELD(uint32_t, self, 0xa4);
-            if (begin == 0) n = 0;
-            else n = ((int32_t)(FIELD(uint32_t, self, 0xa8) - begin)) >> 4;
-            if (i >= n) break;
-            obj = FIELD(uint32_t, FIELD(uint32_t, self, 0xa4) + i * 16, 4);
-            if (FIELD(int32_t, obj, 0) == key) {
-                obj = FIELD(uint32_t, FIELD(uint32_t, self, 0xa4) + i * 16, 4);
-                FIELD(int32_t, obj, 4) = FIELD(int32_t, obj, 4) + amount;
+            entries = (SharedRef *)trunk->first;
+            count = entries ? (int32_t)((uint8_t *)trunk->last - (uint8_t *)entries) >> 4 : 0;
+            if (i >= count) break;
+            CardEntry *entry = entries[i].obj;
+            if (entry->card == card) {
+                entry->count = entry->count + amount;
                 return 0;
             }
             i++;
         }
     }
 
-    vec = self + (type + 0xb) * 0x10;
-    i = 0;
+    int32_t i = 0;
     for (;;) {
-        begin = FIELD(uint32_t, vec, 4);
-        if (begin == 0) n = 0;
-        else n = ((int32_t)(FIELD(uint32_t, vec, 8) - begin)) >> 4;
-        if (i >= n) break;
-        obj = FIELD(uint32_t, FIELD(uint32_t, self, 0xb4 + type * 0x10) + i * 16, 4);
-        if (FIELD(int32_t, obj, 0) == key) break;
+        entries = (SharedRef *)list->first;
+        count = entries ? (int32_t)((uint8_t *)list->last - (uint8_t *)entries) >> 4 : 0;
+        if (i >= count) break;
+        if (((CardEntry *)entries[i].obj)->card == card) break;
         i++;
     }
 
-    begin = FIELD(uint32_t, vec, 4);
-    if (begin == 0) n = 0;
-    else n = ((int32_t)(FIELD(uint32_t, vec, 8) - begin)) >> 4;
+    entries = (SharedRef *)list->first;
+    count = entries ? (int32_t)((uint8_t *)list->last - (uint8_t *)entries) >> 4 : 0;
 
-    if (i == n) {
-        uint32_t p = CALL(Mem_Alloc, 0xc);
-        if (p != 0) {
-            FIELD(uint32_t, p, 4) = 1;
-            FIELD(int32_t, p, 0) = key;
-            FIELD(int32_t, p, 8) = -1;
+    if (i == count) {
+        CardEntry *entry = (CardEntry *)CALL(Mem_Alloc, 0xc);
+        if (entry != NULL) {
+            entry->count = 1;
+            entry->card = card;
+            entry->first = -1;
         }
-        local[1] = 0;
-        local[0] = ADDR(ArrayRef_Vtable);
-        local[3] = 0;
-        local[2] = 0;
-        CALL(SharedRef_Set, (uint32_t)&local[0], p);
-        CALL(Vector_InsertArrayRef, vec, FIELD(uint32_t, vec, 8), (uint32_t)&local[0]);
-        CALL(SharedRef_DestructArray, (uint32_t)&local[0]);
+        SharedRef ref;
+        ref.obj = NULL;
+        ref.vtbl = ADDR(ArrayRef_Vtable);
+        ref.prev = NULL;
+        ref.next = NULL;
+        CALL(SharedRef_Set, &ref, entry);
+        CALL(Vector_InsertArrayRef, list, list->last, &ref);
+        CALL(SharedRef_DestructArray, &ref);
     } else {
-        obj = FIELD(uint32_t, FIELD(uint32_t, self, 0xb4 + type * 0x10) + i * 16, 4);
-        FIELD(int32_t, obj, 4) = FIELD(int32_t, obj, 4) + amount;
+        CardEntry *entry = entries[i].obj;
+        entry->count = entry->count + amount;
     }
-    obj = FIELD(uint32_t, FIELD(uint32_t, self, 0xb4 + type * 0x10) + i * 16, 4);
-    return FIELD(uint32_t, obj, 4);
+    entries = (SharedRef *)list->first;
+    return ((CardEntry *)entries[i].obj)->count;
 }

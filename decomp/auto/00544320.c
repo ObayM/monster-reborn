@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* returns the count of 16-byte elements between the end and begin pointers kept at +8/+4, or 0 if empty */
-GAME_FN(0x544320, THISCALL, int32_t, Vector_CountRefs, (uint8_t *self))
+/* number of 16-byte elements between the vector's first and last pointers, 0 when empty */
+GAME_FN(0x544320, THISCALL, int32_t, Vector_CountRefs, (Vector *self))
 {
-    uint32_t begin = *(uint32_t *)(self + 4);
-    if (begin == 0) {
+    uint8_t *begin = self->first;
+    if (begin == NULL) {
         return 0;
     }
-    return (int32_t)(*(uint32_t *)(self + 8) - begin) >> 4;
+    return (int32_t)(self->last - begin) >> 4;
 }

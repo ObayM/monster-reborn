@@ -1,29 +1,20 @@
-#include "../decomp.h"
+#include "../types/trunk_panel.h"
 
-/* constructs a 16-byte temporary string in the real outgoing stack slot, then passes it plus val to a method */
-GAME_FN(0x46ca60, THISCALL, uint32_t, TrunkPanel_SetCount, (uint8_t *self, uint32_t idx, uint32_t val)) {
-    uint32_t byval[5];
+/* Formats a copy count for one of the trunk list's ten lines; the line's label is switched off when the count is zero */
+GAME_FN(0x46ca60, THISCALL, uint32_t, TrunkPanel_SetCount, (TrunkPanel *self, uint32_t idx, uint32_t val)) {
+    uint32_t outgoing[5];
+    String *text = (String *)outgoing;
+    uint32_t *val_slot = &outgoing[4];
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *buf = (uint8_t *)byval;
-    uint8_t *val_slot = ((uint8_t *)byval + 16);
-    uint8_t *arg2_slot = frame + 0x10;
-    uint32_t saved_val = val;
-    uint32_t saved_idx = idx;
-    uint32_t esi_addr;
+    Label *label = &self->copies[idx];
 
-    *(uint32_t *)val_slot = saved_val;
+    *val_slot = val;
+    /* a slot of the original's own frame that String_Construct is handed */
+    *(uint32_t *)(frame + 0x10) = (uint32_t)(uintptr_t)text;
+    label->base.active = (val != 0);
 
-    esi_addr = (uint32_t)(uintptr_t)self + saved_idx * 0xd8u;
-    *(uint32_t *)arg2_slot = (uint32_t)(uintptr_t)buf;
-    *(uint8_t *)(uintptr_t)(esi_addr + 0x3cecu) = (saved_val != 0) ? 1 : 0;
+    CALL(String_Construct, text, STR(0x5ec404, "%2d"), frame + 0x10);
 
-    CALL(String_Construct, (uint32_t)(uintptr_t)buf, STR(0x5ec404, "%2d"), (uint32_t)(uintptr_t)arg2_slot);
-
-    {
-        uint32_t *w = (uint32_t *)buf;
-        uint32_t last = *(uint32_t *)val_slot;
-        return CALL(Label_SetNumber,
-                         (uint32_t)(uintptr_t)(esi_addr + 0x3ce8u),
-                         w[0], w[1], w[2], w[3], last);
-    }
+    uint32_t *words = (uint32_t *)text;
+    return CALL(Label_SetNumber, label, words[0], words[1], words[2], words[3], *val_slot);
 }

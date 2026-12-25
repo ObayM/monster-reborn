@@ -1,5 +1,6 @@
 #include "../decomp.h"
 
+/* constructs a text sprite: Surface base with its own vtable, an embedded Font and the mode fields behind it */
 GAME_FN(0x564860, THISCALL, uint8_t *, TextSprite_Init, (uint8_t *self)) {
     CALL(Surface_Construct, self);
     CALL(Font_Construct, self + 0x80);

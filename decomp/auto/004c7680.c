@@ -1,12 +1,9 @@
 #include "../decomp.h"
 
-/* expands an RGB565 word into left-aligned 5/6/5-bit bytes at self[0..2] */
+/* expands a 565 pixel into three bytes in red, green, blue order */
 GAME_FN(0x4c7680, THISCALL, void, Pixel24_From565, (uint8_t *self, const uint16_t *src)) {
-    uint8_t lo = *(const uint8_t *)src;
-    uint16_t v = *(const uint16_t *)src;
-    uint8_t blue = (uint8_t)(lo << 3);
-
-    self[1] = (uint8_t)((v >> 3) & 0xfc);
-    self[0] = (uint8_t)((v >> 8) & 0xf8);
-    self[2] = blue;
+    uint16_t v = *src;
+    self[1] = (v >> 3) & 0xfc;
+    self[0] = (v >> 8) & 0xf8;
+    self[2] = v << 3;
 }

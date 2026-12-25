@@ -1,16 +1,14 @@
 #include "../decomp.h"
 
-/* removes every node whose value (+8) equals the argument from a circular list under a critical section */
-GAME_FN(0x567360, THISCALL, uint32_t, WindowHandlers_Remove, (uint8_t *self, uint32_t value)) {
+/* removes every node of the handler list whose object is the given one */
+GAME_FN(0x567360, THISCALL, uint32_t, WindowHandlers_Remove, (uint8_t *self, uint32_t handler)) {
     uint8_t *cs = self + 0xc;
-    uint32_t *sentinel;
-    uint32_t *node;
     CALL(Lockable_Enter, cs);
-    sentinel = FIELD(uint32_t *, self, 4);
-    node = (uint32_t *)sentinel[0];
+    uint32_t *sentinel = FIELD(uint32_t *, self, 4);
+    uint32_t *node = (uint32_t *)sentinel[0];
     if (node != sentinel) {
         do {
-            if (node[2] == value) {
+            if (node[2] == handler) {
                 uint32_t *next = (uint32_t *)node[0];
                 *(uint32_t *)node[1] = (uint32_t)next;
                 FIELD(uint32_t, (uint8_t *)node[0], 4) = node[1];

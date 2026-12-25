@@ -1,6 +1,7 @@
 /* The table and the command being carried out */
 #pragma once
 #include "types/duel.h"
+#include "types/events.h"
 
 #define SIDE 0xd44   /* bytes per player */
 #define COUNT(player, off) GAME_VAR(uint16_t, ADDR(Player_LifePoints) + (off) + ((player) & 1) * SIDE)

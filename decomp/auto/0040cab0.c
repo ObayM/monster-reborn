@@ -1,7 +1,6 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-/* returns a pointer to a 4-byte-stride table entry indexed by the 16-bit count at Selection_Picked */
+/* the card word the selection currently points at */
 GAME_FN(0x40cab0, CDECLCALL, uint32_t, Table_GetEntry, (void)) {
-    uint32_t idx = *(uint16_t *)ADDR(Selection_Picked);
-    return (uint32_t)(ADDR(Selection_Cards) + idx * 4);
+    return (uint32_t)(uintptr_t)&SELECTION.cards[SELECTION.picked];
 }

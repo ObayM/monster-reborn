@@ -1,52 +1,52 @@
 #include "../decomp.h"
 
 /* Inverts 24-bit RGB pixels inside a clamped rectangle of a strided surface. */
-static void InvertRGB24_4e6980(uint8_t *p) {
-    uint32_t v = (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16);
-    v = (~v) & 0xffffffu;
-    p[0] = (uint8_t)v;
-    p[1] = (uint8_t)(v >> 8);
-    p[2] = (uint8_t)(v >> 16);
+static void InvertPixel24(uint8_t *p) {
+    uint32_t color = (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16);
+    color = (~color) & 0xffffffu;
+    p[0] = (uint8_t)color;
+    p[1] = (uint8_t)(color >> 8);
+    p[2] = (uint8_t)(color >> 16);
 }
 
 GAME_FN(0x4e6980, CDECLCALL, uint32_t, Surface_InvertRect24,
-        (uint32_t param_1, uint8_t *param_2, uint32_t param_3, int32_t *param_4)) {
+        (uint32_t unused_param, uint8_t *surface, uint32_t unused_param2, int32_t *in_rect)) {
     int32_t rect[4];
-    int32_t *pr;
-    int32_t stride;
+    int32_t *clamped;
+    int32_t pitch;
     int32_t left, top, right, bottom, width, groups, rem;
-    uint32_t base_addr, row_addr, rows;
+    uint32_t pixels, row, rows;
 
-    pr = (int32_t *)CALL(Canvas_ClipRect, param_2, rect, param_4);
+    clamped = (int32_t *)CALL(Canvas_ClipRect, surface, rect, in_rect);
 
-    left = pr[0];
-    stride = *(int32_t *)(param_2 + 8);
-    base_addr = *(uint32_t *)(param_2 + 4);
-    top = pr[1];
-    right = pr[2];
+    left = clamped[0];
+    pitch = FIELD(int32_t, surface, 8);
+    pixels = FIELD(uint32_t, surface, 4);
+    top = clamped[1];
+    right = clamped[2];
     width = (int32_t)((uint32_t)right - (uint32_t)left);
-    bottom = pr[3];
+    bottom = clamped[3];
 
     groups = width >> 3;
     rem = width & 7;
 
     if (top >= bottom) return 0;
 
-    row_addr = base_addr + (uint32_t)top * (uint32_t)stride + (uint32_t)left * 3u;
+    row = pixels + (uint32_t)top * (uint32_t)pitch + (uint32_t)left * 3u;
     rows = (uint32_t)bottom - (uint32_t)top;
     do {
-        uint8_t *p = (uint8_t *)row_addr;
+        uint8_t *p = (uint8_t *)row;
         if (groups > 0) {
             int32_t g = groups;
             do {
-                InvertRGB24_4e6980(p);
-                InvertRGB24_4e6980(p + 3);
-                InvertRGB24_4e6980(p + 6);
-                InvertRGB24_4e6980(p + 9);
-                InvertRGB24_4e6980(p + 12);
-                InvertRGB24_4e6980(p + 15);
-                InvertRGB24_4e6980(p + 18);
-                InvertRGB24_4e6980(p + 21);
+                InvertPixel24(p);
+                InvertPixel24(p + 3);
+                InvertPixel24(p + 6);
+                InvertPixel24(p + 9);
+                InvertPixel24(p + 12);
+                InvertPixel24(p + 15);
+                InvertPixel24(p + 18);
+                InvertPixel24(p + 21);
                 p += 24;
                 g--;
             } while (g != 0);
@@ -54,12 +54,12 @@ GAME_FN(0x4e6980, CDECLCALL, uint32_t, Surface_InvertRect24,
         if (rem > 0) {
             int32_t r = rem;
             do {
-                InvertRGB24_4e6980(p);
+                InvertPixel24(p);
                 p += 3;
                 r--;
             } while (r != 0);
         }
-        row_addr += (uint32_t)stride;
+        row += (uint32_t)pitch;
         rows--;
     } while (rows != 0);
 

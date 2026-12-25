@@ -1,22 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* finds a card by its number among the cards of the duel */
-GAME_FN(0x568ad0, CDECLCALL, int, Grave_FindCopy, (uint32_t param_1, int32_t param_2)) {
-    uint32_t off = (param_1 & 1u) * 0xd44u;
-    uint32_t count = *(uint8_t *)(ADDR(Player_GraveCount) + off);
+/* the index of a card with this serial number in a player's graveyard, or -1 */
+GAME_FN(0x568ad0, CDECLCALL, int, Grave_FindCopy, (uint32_t player, int32_t serial)) {
+    Player *self = PLAYER_OF(player);
+    uint8_t count = self->grave_count;
 
     if (count == 0) {
         return -1;
     }
-
-    uint32_t *entry = (uint32_t *)(ADDR(Player_Grave) + off);
-    for (uint32_t i = 0; i < count; i++, entry++) {
-        uint32_t v = *entry;
-        uint32_t packed = ((v >> 12) & 1u) + (((v >> 24) & 0x7fu) * 2u);
-        if (packed == (uint32_t)param_2) {
+    for (uint32_t i = 0; i < count; i++) {
+        if (Card_Serial(self->grave[i].word) == (uint32_t)serial) {
             return (int)i;
         }
     }
-
     return -1;
 }

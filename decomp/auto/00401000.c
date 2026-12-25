@@ -1,46 +1,49 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/session.h"
 
 /* The DirectPlay session, searching for, hosting and joining games. */
-GAME_FN(0x401000, THISCALL, uint32_t, Session_Construct, (uint8_t *self, uint32_t param_2, uint32_t param_3, uint32_t *param_4)) {
-    uint32_t counter;
-    int i;
+static void Clear_Host(SessionHost *host) {
+    host->desc = 0;
+    host->host_address = 0;
+    host->device_address = 0;
+    host->heard_at = 0;
+    host->active = 0;
+    host->id = 0;
+    host->next = NULL;
+}
 
-    for (i = 0; i < 7; i++) {
-        FIELD(uint32_t, self, 0x254 + i * 4) = 0;
-    }
+GAME_FN(0x401000, THISCALL, uint32_t, Session_Construct,
+        (Session *self, uint32_t unknown_38, uint32_t unknown_3c, uint32_t *guid)) {
+    Clear_Host(&self->hosts);
+    Session_NextHostId = Session_NextHostId + 1;
+    self->hosts.id = Session_NextHostId;
+    self->vtbl = ADDR(Session_Vtable);
+    Session_Instance = self;
+    self->unknown_38 = unknown_38;
+    self->unknown_3c = unknown_3c;
+    self->peer = 0;
 
-    counter = Session_NextHostId + 1;
-    Session_NextHostId = counter;
-    FIELD(uint32_t, self, 0x268) = counter;
-    FIELD(uint32_t, self, 0x0) = ADDR(Session_Vtable);
-    Session_Instance = (Session *)((uint32_t)(uintptr_t)self);
-    FIELD(uint32_t, self, 0x38) = param_2;
-    FIELD(uint32_t, self, 0x3c) = param_3;
-    FIELD(uint32_t, self, 0x4) = 0;
+    self->app_guid[0] = guid[0];
+    self->app_guid[1] = guid[1];
+    self->app_guid[2] = guid[2];
+    self->unknown_34 = 0;
+    self->app_guid[3] = guid[3];
 
-    FIELD(uint32_t, self, 0x20) = param_4[0];
-    FIELD(uint32_t, self, 0x24) = param_4[1];
-    FIELD(uint32_t, self, 0x28) = param_4[2];
-    FIELD(uint32_t, self, 0x34) = 0;
-    FIELD(uint32_t, self, 0x2c) = param_4[3];
+    self->joining = 0;
+    self->join_handle = 0;
+    self->search_handle = 0;
+    self->port = 0;
+    self->host_timeout = 0;
+    self->provider[0] = 0;
+    self->provider[1] = 0;
+    self->provider[2] = 0;
+    self->provider[3] = 0;
 
-    FIELD(uint32_t, self, 0x280) = 0;
-    FIELD(uint32_t, self, 0x284) = 0;
-    FIELD(uint32_t, self, 0x274) = 0;
-    FIELD(uint32_t, self, 0x44) = 0;
-    FIELD(uint32_t, self, 0x27c) = 0;
-    FIELD(uint32_t, self, 0x290) = 0;
-    FIELD(uint32_t, self, 0x294) = 0;
-    FIELD(uint32_t, self, 0x298) = 0;
-    FIELD(uint32_t, self, 0x29c) = 0;
+    self->max_players = 0;
+    CALL(Multibyte_CopyN, self->host_name, 0x5f23d4, 0x103);
+    WIN32(InitializeCriticalSection, self->lock);
 
-    FIELD(uint32_t, self, 0x40) = 0;
-    CALL(Multibyte_CopyN, (uint32_t)(uintptr_t)(self + 0x14c), 0x5f23d4, 0x103);
-    WIN32(InitializeCriticalSection, (uint32_t)(uintptr_t)(self + 8));
-
-    for (i = 0; i < 7; i++) {
-        FIELD(uint32_t, self, 0x254 + i * 4) = 0;
-    }
-    FIELD(uint32_t, self, 0x26c) = (uint32_t)(uintptr_t)(self + 0x254);
+    Clear_Host(&self->hosts);
+    self->hosts.next = &self->hosts;
     return (uint32_t)(uintptr_t)self;
 }

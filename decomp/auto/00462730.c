@@ -1,41 +1,29 @@
-#include "../decomp.h"
+#include "../types/panel.h"
 
 /* clears the old button range and rebuilds the deck filter buttons for the current category */
-GAME_FN(0x462730, THISCALL, void, SortPanel_BuildButtons, (uint8_t *self))
+GAME_FN(0x462730, THISCALL, void, SortPanel_BuildButtons, (SortPanel *self))
 {
-    uint32_t begin = FIELD(uint32_t, self, 0xe0);
-    uint32_t end = FIELD(uint32_t, self, 0xe4);
+    uint8_t *begin = self->panel.buttons.first;
+    uint8_t *end = self->panel.buttons.last;
 
     CALL(Vector_DestroyRefs, begin, end);
-    FIELD(uint32_t, self, 0xe4) = begin;
+    self->panel.buttons.last = begin;
 
-    int32_t i = 0;
-    int32_t count = *(int32_t *)(ADDR(SortPanel_ButtonCounts) + (uint32_t)FIELD(int32_t, self, 0xbc) * 4u);
-    if (count > 0) {
-        uint8_t *elem = self + 0xf0;
-        do {
-            uint32_t val = CALL(Panel_GetMouse, self);
+    for (int32_t i = 0; i < SortPanel_ButtonCounts[self->panel.page]; i++) {
+        Button *button = &self->buttons[i];
+        uint32_t mouse = CALL(Panel_GetMouse, self);
 
-            uint32_t idx1 = (uint32_t)FIELD(int32_t, self, 0xbc);
-            uint32_t str = *(uint32_t *)(ADDR(SortPanel_ButtonFiles) + (idx1 * 7u + (uint32_t)i) * 4u);
-            CALL(Button_Load, elem, str, 0x5db008, val, 0, 0);
+        uint32_t file = SortPanel_ButtonFiles[self->panel.page * 7 + i];
+        CALL(Button_Load, button, file, 0x5db008, mouse, 0, 0);
 
-            uint32_t idx2 = (uint32_t)FIELD(int32_t, self, 0xbc);
-            uint32_t vtbl = FIELD(uint32_t, elem, 0);
-            uint32_t p = idx2 * 7u + (uint32_t)i;
-            int32_t px = *(int32_t *)(ADDR(SortPanel_ButtonPositions) + p * 8u) + FIELD(int32_t, self, 0xa0);
-            int32_t py = *(int32_t *)(0x5db724u + p * 8u) + FIELD(int32_t, self, 0xa4);
-            CALL_THIS(*(uint32_t *)(vtbl + 0x10), elem, px, py);
+        int32_t px = SortPanel_ButtonPositions[(self->panel.page * 7 + i) * 2] + self->panel.x;
+        int32_t py = SortPanel_ButtonPositions[(self->panel.page * 7 + i) * 2 + 1] + self->panel.y;
+        VCALL(button, BUTTON_SET_POS, px, py);
 
-            FIELD(uint32_t, elem, 0xc) = 0xbba;
-            FIELD(uint8_t, elem, 0xc3) = 1;
-            CALL(Panel_AddButton, self, elem);
-
-            i++;
-            elem += 0xc8;
-            count = *(int32_t *)(ADDR(SortPanel_ButtonCounts) + (uint32_t)FIELD(int32_t, self, 0xbc) * 4u);
-        } while (i < count);
+        ((ScreenObject *)button)->layer = 0xbba;
+        button->enabled = 1;
+        CALL(Panel_AddButton, self, button);
     }
 
-    FIELD(uint32_t, self, 0x668) = 0xffffffff;
+    self->chosen = -1;
 }

@@ -1,20 +1,25 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* Harpie Lady and Cyber Harpie Lady count as one, and so on */
 GAME_FN(0x5674e0, CDECLCALL, uint32_t, Card_SameName, (uint32_t a, uint32_t b)) {
-    uint16_t x = (uint16_t)CALL(Card_Kind, a);
-    uint16_t y = (uint16_t)CALL(Card_Kind, b);
+    uint16_t first = (uint16_t)CALL(Card_Kind, a);
+    uint16_t second = (uint16_t)CALL(Card_Kind, b);
 
-    if (x >= 0x7d0) x = (uint16_t)(x - 2000);
-    if (y >= 0x7d0) y = (uint16_t)(y - 2000);
+    if (first >= KIND_BLUE_EYES_BABY_DRAGON) first = (uint16_t)(first - 2000);
+    if (second >= KIND_BLUE_EYES_BABY_DRAGON) second = (uint16_t)(second - 2000);
 
-    if (x == y) return 1;
+    if (first == second) return 1;
 
-    if (x == 0x22 || x == 0x4ba) return (y == 0x22 || y == 0x4ba) ? 1 : 0;
-    if (x == 0x39 || x == 0x76d) return (y == 0x39 || y == 0x76d) ? 1 : 0;
-    if (x == 0x3d || x == 0x4e1) return (y == 0x3d || y == 0x4e1) ? 1 : 0;
-    if (x == 0x3eb || x == 0x40a) return (y == 0x3eb || y == 0x40a) ? 1 : 0;
-    if (x == 0x4dd || x == 0x76e) return (y == 0x4dd || y == 0x76e) ? 1 : 0;
+    if (first == KIND_DARK_MAGICIAN || first == KIND_SKILLED_DARK_MAGICIAN)
+        return (second == KIND_DARK_MAGICIAN || second == KIND_SKILLED_DARK_MAGICIAN) ? 1 : 0;
+    if (first == KIND_KURIBOH || first == KIND_ARCANA_FORCE_XIV_THE_TEMPERANCE)
+        return (second == KIND_KURIBOH || second == KIND_ARCANA_FORCE_XIV_THE_TEMPERANCE) ? 1 : 0;
+    if (first == KIND_HARPIE_LADY || first == KIND_CYBER_HARPIE_LADY)
+        return (second == KIND_HARPIE_LADY || second == KIND_CYBER_HARPIE_LADY) ? 1 : 0;
+    if (first == KIND_POLYMERIZATION || first == KIND_SUPER_POLYMERIZATION)
+        return (second == KIND_POLYMERIZATION || second == KIND_SUPER_POLYMERIZATION) ? 1 : 0;
+    if (first == 0x4dd || first == KIND_SCAPEGOAT)
+        return (second == 0x4dd || second == KIND_SCAPEGOAT) ? 1 : 0;
 
     return 0;
 }

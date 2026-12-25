@@ -1,15 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a700, CDECLCALL, uint32_t, Place_MoveToDeck, (uint32_t a, int32_t b)) {
-    uint32_t idx = a & 1;
-    uint32_t *slot = (uint32_t *)(ADDR(Place_Card) + (uint32_t)b * 0x90u + idx * 0xd44u);
-    uint32_t id = *(uint16_t *)slot & 0xfffu;
-    uint32_t r = CALL(Card_IsFusion, id);
-    if (r == 0) {
-        CALL(Deck_AddOnTop, (*slot >> 12) & 1, slot);
+GAME_FN(0x56a700, CDECLCALL, uint32_t, Place_MoveToDeck, (uint32_t player, int32_t place)) {
+    Card *card = &PLACE_OF(player, place)->card;
+
+    if (CALL(Card_IsFusion, card->id) == 0) {
+        CALL(Deck_AddOnTop, card->owner, card);
     } else {
-        CALL(Fusion_AddCard, (*slot >> 12) & 1, slot);
+        CALL(Fusion_AddCard, card->owner, card);
     }
-    CALL(Place_DropLinks, a, b);
-    return CALL(Place_Clear, a, b);
+
+    CALL(Place_DropLinks, player, place);
+    return CALL(Place_Clear, player, place);
 }

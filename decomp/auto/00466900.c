@@ -1,10 +1,7 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* initializes three entries by calling DeckTable_ArrangeRow */
-GAME_FN(0x466900, THISCALL, void, DeckTable_LayoutDeckRows, (uint32_t self)) {
-    int i = 0;
-    do {
-        CALL(DeckTable_ArrangeRow, self, i, 0, 0);
-        i = i + 1;
-    } while (i < 3);
+/* stands the main, side and fusion rows back up */
+GAME_FN(0x466900, THISCALL, void, DeckTable_LayoutDeckRows, (DeckTable *self)) {
+    for (int32_t row = 0; row < 3; row++)
+        CALL(DeckTable_ArrangeRow, self, row, 0, 0);
 }

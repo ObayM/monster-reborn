@@ -1,5 +1,6 @@
 #include "../cards.h"
 
+/* a card from the deck goes to the graveyard, or to the banished zone when asked to */
 GAME_FN(0x5725f0, CDECLCALL, uint32_t, Command_DeckToGrave, (void))
 {
     uint32_t card = card_arg(1), player = PLAYER, away = ARG(3) & 1, step = STEP;
@@ -12,6 +13,7 @@ GAME_FN(0x5725f0, CDECLCALL, uint32_t, Command_DeckToGrave, (void))
     }
     uint32_t busy = CALL(DuelField_IsBusy);
     if (busy) return busy;
-    if (away) CALL(Banished_AddCard, &MOVING, 0); else CALL(Grave_AddCard, &MOVING);
+    if (away) CALL(Banished_AddCard, &MOVING, 0);
+    else CALL(Grave_AddCard, &MOVING);
     return END_COMMAND();
 }

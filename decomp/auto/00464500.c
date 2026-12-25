@@ -1,9 +1,8 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* calls virtual method vtable[1] on the element at index in the 16-byte-stride array at this+0xa6c,
-   passing the element's own address as `this` */
-GAME_FN(0x464500, THISCALL, uint32_t, DeckTable_HideNewBadge, (uint8_t *self, int index)) {
-    uint8_t *entry = (uint8_t *)(*(int *)(self + 0xa6c) + index * 0x10);
-    uint32_t vtbl = *(uint32_t *)entry;
-    return CALL_THIS(*(uint32_t *)(vtbl + 4), entry);
+/* calls the slot-4 virtual of a slot's badge ref, with the ref itself as this */
+GAME_FN(0x464500, THISCALL, uint32_t, DeckTable_HideNewBadge, (DeckTable *self, int32_t slot))
+{
+    SharedRef *entry = (SharedRef *)self->badges.first + slot;
+    return CALL_THIS(FIELD(uint32_t, (void *)entry->vtbl, 4), entry);
 }

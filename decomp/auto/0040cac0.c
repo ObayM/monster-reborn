@@ -1,7 +1,6 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
+/* what the picked card was offered for, without the higher bits */
 GAME_FN(0x40cac0, CDECLCALL, uint32_t, Selection_GetPickedType, (void)) {
-    uint32_t idx = Selection_Picked;
-    uint32_t b = GAME_VAR(uint8_t, ADDR(Selection_Marks) + idx * 2);
-    return b & 0x1f;
+    return SELECTION.marks[SELECTION.picked].reason & 0x1f;
 }

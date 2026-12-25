@@ -1,28 +1,18 @@
 #include "../decomp.h"
 
-/* Updates the low 24 bits of a packed color using another packed color */
+/* Per-byte saturating subtract of *other from *self; only the low 3 bytes are written */
 GAME_FN(0x505630, THISCALL, uint32_t, Pixel24_SubSat, (uint8_t *self, const uint32_t *other)) {
-    uint32_t c = FIELD(uint32_t, self, 0) & 0xffffff;
-    uint32_t s = FIELD(uint32_t, other, 0) & 0xffffff;
-    uint32_t edx = ~c;
-    uint32_t edi = edx;
+    uint32_t held = FIELD(uint32_t, self, 0) & 0xffffff;
+    uint32_t taken = *other & 0xffffff;
 
-    edx ^= s;
-    edi &= s;
-    edx &= 0xfefefe;
-    edx += edi * 2;
-    edx >>= 8;
-    edx &= 0x10101;
-    edx += 0x7f7f7f;
-    edx ^= 0x7f7f7f;
+    /* borrow trick: t gathers the per-byte borrows, mask becomes 0xff where a byte had to clamp */
+    uint32_t t = ((~held ^ taken) & 0xfefefe) + (~held & taken) * 2;
+    uint32_t mask = (t >> 8) & 0x010101;
+    mask = (mask + 0x7f7f7f) ^ 0x7f7f7f;
 
-    edi = edx;
-    edx |= c;
-    edi |= s;
-    edx -= edi;
+    uint32_t result = (held | mask) - (taken | mask);
 
-    FIELD(uint16_t, self, 0) = (uint16_t)edx;
-    FIELD(uint8_t, self, 2) = (uint8_t)(edx >> 16);
-
+    FIELD(uint16_t, self, 0) = (uint16_t)result;
+    self[2] = (uint8_t)(result >> 16);
     return (uint32_t)self;
 }

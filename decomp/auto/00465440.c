@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* sort order by 4027b0, highest first */
+/* descending sort order by attack, highest first */
 GAME_FN(0x465440, CDECLCALL, int32_t, Compare_CardAttackDesc, (uint32_t *a, uint32_t *b))
 {
     uint32_t x = *a;

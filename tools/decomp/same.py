@@ -89,7 +89,7 @@ def headers_hash(root):
 def compile_(root, hh, rel, level):
     name, cmd = LEVELS[level]
     src = open(f"{root}/{rel}", "rb").read()
-    key = hashlib.sha1(b"11" + src + hh.encode() + name.encode() + rel.encode()).hexdigest()
+    key = hashlib.sha1(b"12" + src + hh.encode() + name.encode() + rel.encode()).hexdigest()
     obj = f"{CACHE}/{key}.o"
     if not os.path.exists(obj):
         os.makedirs(CACHE, exist_ok=True); tmp = f"{obj}.{os.getpid()}.{id(src)}"

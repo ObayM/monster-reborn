@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* sets byte field at offset 0x68 on this object */
-GAME_FN(0x4ac100, THISCALL, uint32_t, Surface_SetSystemMemory, (uint32_t self, uint8_t value)) {
-    *(uint8_t *)(self + 0x68) = value;
+/* chooses whether the surface lives in system memory */
+GAME_FN(0x4ac100, THISCALL, uint32_t, Surface_SetSystemMemory, (Surface *self, uint8_t value)) {
+    self->system_memory = value;
     return 0;
 }

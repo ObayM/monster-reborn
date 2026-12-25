@@ -1,45 +1,45 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
 /* clears the alpha byte (offset 3 of each 32-bit pixel) in a rect of the surface when the format is 7 or 8 */
-GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect, (uint8_t *self)) {
+GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect, (Surface *self)) {
     uint32_t buf[4];
-    uint32_t r = CALL(Surface_Lock, self);
-    if (r != 0) {
-        return r;
+    uint32_t error = CALL(Surface_Lock, self);
+    if (error != 0) {
+        return error;
     }
-    int32_t fmt = FIELD(int32_t, self, 0x74);
-    if (fmt == 7 || fmt == 8) {
-        int32_t *rc = (int32_t *)CALL(Canvas_ClipRect, self + 0xc, buf, 0);
-        int32_t pitch = FIELD(int32_t, self, 0x14);
-        uint8_t *base = FIELD(uint8_t *, self, 0x10);
-        int32_t left = rc[0];
-        int32_t top = rc[1];
-        int32_t w = rc[2] - left;
-        int32_t bottom = rc[3];
-        int32_t rem = w & 7;
-        int32_t n8 = w >> 3;
+    int32_t format = self->format;
+    if (format == PIXELS_RGB32 || format == PIXELS_BGR32) {
+        int32_t *rect = (int32_t *)CALL(Canvas_ClipRect, &self->ready, buf, 0);
+        int32_t pitch = self->pitch;
+        uint8_t *pixels = self->pixels;
+        int32_t left = rect[0];
+        int32_t top = rect[1];
+        int32_t width = rect[2] - left;
+        int32_t bottom = rect[3];
+        int32_t rest = width & 7;
+        int32_t whole = width >> 3;
         if (top < bottom) {
-            uint8_t *row = base + top * pitch + left * 4;
+            uint8_t *row = pixels + top * pitch + left * 4;
             int32_t rows = bottom - top;
             do {
                 uint8_t *p = row;
-                if (n8 > 0) {
-                    int32_t n = n8;
+                if (whole > 0) {
+                    int32_t count = whole;
                     do {
                         p[3] = 0; p[7] = 0; p[0xb] = 0; p[0xf] = 0;
                         p[0x13] = 0; p[0x17] = 0; p[0x1b] = 0; p[0x1f] = 0;
                         p += 0x20;
-                        n--;
-                    } while (n != 0);
+                        count--;
+                    } while (count != 0);
                 }
-                if (rem > 0) {
+                if (rest > 0) {
                     uint8_t *q = p + 3;
-                    int32_t n = rem;
+                    int32_t count = rest;
                     do {
                         *q = 0;
                         q += 4;
-                        n--;
-                    } while (n != 0);
+                        count--;
+                    } while (count != 0);
                 }
                 row += pitch;
                 rows--;

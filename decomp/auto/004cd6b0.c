@@ -8,8 +8,8 @@ GAME_FN(0x4cd6b0, THISCALL, uint32_t, Palette_BuildRamp,
         self[i] = (uint8_t)color0;
 
     for (int32_t i = start + 1; i < end && i < 0x100; i++) {
-        int32_t v = (color1 - color0) * (i - start) / (end - start) + color0;
-        self[i] = v < 0 ? 0 : v > 0xff ? 0xff : (uint8_t)v;
+        int32_t value = (color1 - color0) * (i - start) / (end - start) + color0;
+        self[i] = value < 0 ? 0 : value > 0xff ? 0xff : (uint8_t)value;
     }
 
     for (int32_t i = end < 0 ? 0 : end; i < 0x100; i++)

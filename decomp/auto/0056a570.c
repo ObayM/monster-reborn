@@ -1,8 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a570, CDECLCALL, uint32_t, Place_MoveToGrave, (uint32_t param_1, int32_t param_2)) {
-    uint32_t slot = ADDR(Place_Card) + (uint32_t)param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
-    CALL(Grave_AddCard, slot);
-    CALL(Place_DropLinks, param_1, param_2);
-    return CALL(Place_Clear, param_1, param_2);
+GAME_FN(0x56a570, CDECLCALL, uint32_t, Place_MoveToGrave, (uint32_t player, int32_t place)) {
+    CALL(Grave_AddCard, &PLACE_OF(player, place)->card.word);
+    CALL(Place_DropLinks, player, place);
+    return CALL(Place_Clear, player, place);
 }

@@ -1,21 +1,21 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* returns 1 if card id is in a specific set of ids, else 0 */
+/* returns 1 if the card is one of a specific set of kinds, else 0 */
 GAME_FN(0x568310, CDECLCALL, uint32_t, Card_IsInSet, (uint32_t idx)) {
-    uint32_t id = CALL(Card_Kind, idx) & 0xffff;
-    if (id == 0x596) return 1;
-    if (id > 0x596) {
-        switch (id) {
-        case 0x599:
-        case 0x59f:
-        case 0x5a4:
-        case 0x60b:
+    uint32_t kind = KIND(idx);
+    if (kind == KIND_LADY_PANTHER) return 1;
+    if (kind > KIND_LADY_PANTHER) {
+        switch (kind) {
+        case KIND_CRIMSON_SENTRY:
+        case KIND_EMPEROR_SEM:
+        case KIND_THE_FORGIVING_MAIDEN:
+        case KIND_FUSION_GATE:
             return 1;
         default:
             return 0;
         }
     }
-    if (id == 0x28b || id == 0x51 || id == 0x186) return 1;
-    if (id > 0x28b) return id == 0x34d;
+    if (kind == KIND_LEVEL_UP || kind == KIND_RED_EYES_B_DRAGON || kind == KIND_ZOA) return 1;
+    if (kind > KIND_LEVEL_UP) return kind == KIND_VALKYRION_THE_MAGNA_WARRIOR;
     return 0;
 }

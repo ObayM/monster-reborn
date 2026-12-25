@@ -1,22 +1,45 @@
-#include "../decomp.h"
+#include "../cards.h"
 
 /* the player can use its effect while it lies face up */
 GAME_FN(0x568030, CDECLCALL, uint32_t, Card_HasFieldEffect, (uint32_t idx)) {
-    uint32_t id = CALL(Card_Kind, idx) & 0xffff;
-    switch (id) {
-    case 0xf: case 0x51: case 0x58: case 0x105:
-    case 0x172: case 0x173: case 0x174:
-    case 0x186: case 0x191: case 0x1a0: case 0x1a3:
-    case 0x1ac: case 0x1f9: case 0x1ff: case 0x243:
-    case 0x28b: case 0x2da: case 0x2e6:
-    case 0x34d: case 0x3f9: case 0x458: case 0x489:
-    case 0x52c: case 0x536:
-    case 0x594: case 0x596: case 0x598: case 0x599:
-    case 0x59f:
-    case 0x5a2: case 0x5a4: case 0x5e6: case 0x5e9:
-    case 0x5f5: case 0x5fc: case 0x60b:
+    switch (KIND(idx)) {
+    case KIND_TIME_WIZARD:
+    case KIND_RED_EYES_B_DRAGON:
+    case KIND_CATAPULT_TURTLE:
+    case KIND_JURRAC_TYRANNUS:
+    case KIND_LEGENDARY_KNIGHT_TIMAEUS:
+    case KIND_LEGENDARY_KNIGHT_CRITIAS:
+    case KIND_LEGENDARY_KNIGHT_HERMOS:
+    case KIND_ZOA:
+    case KIND_MONSTER_EYE:
+    case KIND_BLAST_JUGGLER:
+    case KIND_CYBER_STEIN:
+    case KIND_THE_CLAW_OF_HERMOS:
+    case KIND_GALE_DOGRA:
+    case KIND_CANNON_SOLDIER:
+    case KIND_MILLA_THE_TEMPORAL_MAGICIAN:
+    case KIND_LEVEL_UP:
+    case KIND_RELINQUISHED:
+    case KIND_BARREL_DRAGON:
+    case KIND_VALKYRION_THE_MAGNA_WARRIOR:
+    case KIND_ULTIMATE_OFFERING:
+    case KIND_THE_EYE_OF_TIMAEUS:
+    case KIND_INSPECTION:
+    case KIND_TYPE_ZERO_MAGIC_CRUSHER:
+    case KIND_THOUSAND_EYES_RESTRICT:
+    case KIND_JAM_DEFENDER:
+    case KIND_LADY_PANTHER:
+    case KIND_SUPER_CONDUCTOR_TYRANNO:
+    case KIND_CRIMSON_SENTRY:
+    case KIND_EMPEROR_SEM:
+    case KIND_HYSTERIC_FAIRY:
+    case KIND_THE_FORGIVING_MAIDEN:
+    case KIND_VANITYS_FIEND:
+    case KIND_BAZOO_THE_SOUL_EATER:
+    case KIND_BREAKER_THE_MAGICAL_WARRIOR:
+    case KIND_SKULL_LAIR:
+    case KIND_FUSION_GATE:
         return 1;
-    default:
-        return 0;
     }
+    return 0;
 }

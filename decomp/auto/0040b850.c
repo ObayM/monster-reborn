@@ -1,50 +1,48 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* advances a 7-bit frame counter and feeds either display-restraint or centered geometry to the renderer sub-object */
+/* the tutorial's spotlight: on the first step it shows a rectangle or a circle taken from the event's arguments */
 GAME_FN(0x40b850, CDECLCALL, void, Command_TutorialFrame, (void)) {
-    uint32_t flags = Command_State;
-    if (flags & 0x7f) {
-        uint32_t obj = *(uint32_t *)((uint32_t)DuelField_Instance + 0x133c);
-        uint32_t vtbl = *(uint32_t *)obj;
-        uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), obj);
-        if ((r & 0xff) == 0) {
-            uint32_t f = Command_State;
-            Command_State = f & 0xffffbfff;
-        }
+    if (STEP) {
+        void *dialog = FIELD(void *, DuelField_Instance, 0x133c);
+        if ((VCALL(dialog, 4) & 0xff) == 0)
+            END_COMMAND();
         return;
     }
-    Command_State = flags ^ (((flags + 1) ^ flags) & 0x7f);
+    NEXT_STEP();
 
-    uint32_t g = Event_Current;
-    uint32_t h = Event_Arg2;
-    uint32_t sub = *(uint32_t *)((uint32_t)DuelField_Instance + 0x133c) + 0x224;
-    uint8_t *sp = (uint8_t *)guest_frame();
+    uint32_t current = Event_Current;
+    uint32_t args = Event_Arg2;
+    uint8_t *spotlight = FIELD(uint8_t *, DuelField_Instance, 0x133c) + 0x224;
+    uint8_t *frame = (uint8_t *)guest_frame();
 
-    if (g & 0x8000) {
-        int32_t a = (int32_t)((g >> 16) & 0xffff);
-        int32_t b = (int32_t)(h & 0xffff);
-        int32_t c = (int32_t)((h >> 16) & 0xffff);
-        int32_t qa = a / 10;
-        int32_t ra = a % 10;
-        int32_t qb = b / 100;
-        int32_t rb = b % 100;
-        int32_t qc = c / 1000;
-        int32_t rc = c % 1000;
-        int32_t e = qc + 10 * rb;
-        int32_t f = qb + 100 * ra;
-        int32_t halfA = (e - qa) / 2;
-        int32_t halfB = (rc - f) / 2;
-        *(uint32_t *)(sp + 0x0) = (uint32_t)halfA;
-        *(uint32_t *)(sp + 0x8) = (uint32_t)(qa + halfA);
-        *(uint32_t *)(sp + 0x4) = (uint32_t)halfB;
-        *(uint32_t *)(sp + 0xc) = (uint32_t)(f + halfB);
-        CALL(Spotlight_ShowRect, sub, (uint32_t)(sp + 0x8), (uint32_t)(sp + 0x0));
+    if (current & 0x8000) {
+        int32_t arg1 = (int32_t)((current >> 16) & 0xffff);
+        int32_t arg2 = (int32_t)(args & 0xffff);
+        int32_t arg3 = (int32_t)((args >> 16) & 0xffff);
+        int32_t arg1_tens = arg1 / 10;
+        int32_t arg1_ones = arg1 % 10;
+        int32_t arg2_hundreds = arg2 / 100;
+        int32_t arg2_low = arg2 % 100;
+        int32_t arg3_thousands = arg3 / 1000;
+        int32_t arg3_low = arg3 % 1000;
+        int32_t x = arg3_thousands + 10 * arg2_low;
+        int32_t y = arg2_hundreds + 100 * arg1_ones;
+        int32_t left = (x - arg1_tens) / 2;
+        int32_t right = arg1_tens + left;
+        int32_t top = (arg3_low - y) / 2;
+        int32_t bottom = y + top;
+        *(uint32_t *)(frame + 0x0) = (uint32_t)left;
+        *(uint32_t *)(frame + 0x8) = (uint32_t)right;
+        *(uint32_t *)(frame + 0x4) = (uint32_t)top;
+        *(uint32_t *)(frame + 0xc) = (uint32_t)bottom;
+        CALL(Spotlight_ShowRect, spotlight, frame + 0x8, frame + 0x0);
     } else {
-        uint32_t a = (g >> 16) & 0xffff;
-        uint32_t b = h & 0xffff;
-        uint32_t c = (h >> 16) & 0xffff;
-        *(uint32_t *)(sp + 0xc) = b;
-        *(uint32_t *)(sp + 0x8) = a;
-        CALL(Spotlight_ShowCircle, sub, (uint32_t)(sp + 0x8), c);
+        uint32_t x = (current >> 16) & 0xffff;
+        uint32_t y = args & 0xffff;
+        uint32_t radius = (args >> 16) & 0xffff;
+        *(uint32_t *)(frame + 0xc) = y;
+        *(uint32_t *)(frame + 0x8) = x;
+        CALL(Spotlight_ShowCircle, spotlight, frame + 0x8, radius);
     }
 }

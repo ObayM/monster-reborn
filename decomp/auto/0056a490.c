@@ -1,23 +1,18 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a490, CDECLCALL, uint32_t, Place_DropLinks, (uint32_t param_1, uint32_t param_2)) {
-    uint16_t match = (uint16_t)((param_1 & 0xff) | ((param_2 & 0xff) << 8));
-    int b, r, i;
+/* Removes every link on the table whose card lies at the given place. */
+GAME_FN(0x56a490, CDECLCALL, uint32_t, Place_DropLinks, (uint32_t player, uint32_t place)) {
+    uint16_t match = (uint16_t)((player & 0xff) | ((place & 0xff) << 8));
 
-    for (b = 0; b < 2; b++) {
-        uint8_t *board = (uint8_t *)(ADDR(Place_LinkCount) + (uint32_t)b * 0xd44u);
-        for (r = 0; r < 12; r++) {
-            uint8_t *row = board + (uint32_t)r * 0x90u;
-            i = 0;
-            while (i < (int)FIELD(uint16_t, row, 0x00)) {
-                uint8_t type = (uint8_t)(FIELD(uint8_t, row, 0x42 + i * 2) & 0x0f);
-                if (type >= 1 && type <= 8 && type != 3) {
-                    if (FIELD(uint16_t, row, 0x02 + i * 2) == match) {
-                        CALL(Place_RemoveLink, (uint32_t)b, (uint32_t)r, (uint32_t)i);
-                        i--;
-                    }
+    for (uint32_t side = 0; side < 2; side++) {
+        for (uint32_t spot = 0; spot < 12; spot++) {
+            Place *here = PLACE_OF(side, spot);
+            for (int i = 0; i < here->link_count; i++) {
+                uint8_t type = here->links[i].type;
+                if (type >= LINK_EQUIP && type <= LINK_FIELD && type != LINK_MARK && here->link_from[i] == match) {
+                    CALL(Place_RemoveLink, side, spot, i);
+                    i--;
                 }
-                i++;
             }
         }
     }

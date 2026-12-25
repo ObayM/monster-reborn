@@ -1,65 +1,45 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;        /* 0x00 */
-    void **obj;         /* 0x04 */
-    SharedRef *next;    /* 0x08 */
-    SharedRef *prev;    /* 0x0c */
-};
-
-/* per-frame tick: every 128 ticks queue a new object on the game's list, otherwise poll list entries */
+/* step 0: post the duel's result as a DuelEndEffect on the field screen's list, then wait in later
+ * steps until every effect there reports it is done */
 GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
-    if ((Command_State & 0x7f) == 0) {
-        uint16_t w = Event_Arg1;
-        if (w < 3) {
-            int32_t s = w;
-            uint8_t a = (uint8_t)(~Duel_Seats) & 1;
-            uint8_t c = (uint8_t)(GAME_VAR(uint16_t, ADDR(Event_Current)) >> 15);
-            if (c == a) {
-                if (s < 2) s = (s == 0);
-                else s = 2;
+    if (STEP == 0) {
+        uint16_t result = Event_Arg1;
+        if (result < 3) {
+            int32_t shown = result;
+            uint8_t other = ~Duel_Seats & 1;        /* the player not on this screen */
+            uint32_t event_player = EVENTS.current.player;
+            if (event_player == other) {
+                if (shown < 2) shown = (shown == 0);
+                else shown = 2;
             }
-            uint32_t mem = CALL(Mem_Alloc, 0xa8);
-            uint32_t obj;
-            if (mem != 0) obj = CALL(DuelEndEffect_Construct, mem, (uint32_t)s, 0);
-            else obj = 0;
-            uint32_t g = (uint32_t)DuelField_Instance;
-            SharedRef local;
-            uint32_t list = g + 0x1328;
-            local.prev = NULL;
-            local.vtbl = (void **)ADDR(EffectRef_Vtable);
-            local.next = NULL;
-            local.obj = NULL;
-            CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
-            if (obj != 0) {
-                local.obj = (void **)obj;
-                local.prev = &local;
-                local.next = &local;
+            uint32_t object = CALL(Mem_Alloc, 0xa8);
+            if (object) object = CALL(DuelEndEffect_Construct, object, (uint32_t)shown, 0);
+            Vector *list = (Vector *)((uint8_t *)DuelField_Instance + 0x1328);
+            SharedRef ref;
+            ref.prev = NULL;
+            ref.vtbl = ADDR(EffectRef_Vtable);
+            ref.next = NULL;
+            ref.obj = NULL;
+            CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
+            if (object) {
+                ref.obj = (void *)object;
+                ref.prev = &ref;
+                ref.next = &ref;
             }
-            CALL(Vector_InsertEffectRef, list, FIELD(uint32_t, list, 8), &local);
-            local.vtbl = (void **)ADDR(EffectRef_Vtable);
-            CALL(SharedRef_Release, &local);
+            CALL(Vector_InsertEffectRef, list, list->last, &ref);
+            ref.vtbl = ADDR(EffectRef_Vtable);
+            CALL(SharedRef_Release, &ref);
         }
-        {
-            uint32_t v = Command_State;
-            uint32_t d = ((v + 1) ^ v) & 0x7f;
-            Command_State = v ^ d;
-        }
+        NEXT_STEP();
         return;
-    } else {
-        uint32_t g = (uint32_t)DuelField_Instance;
-        uint32_t it = FIELD(uint32_t, g, 0x132c);
-        uint32_t endp = g + 0x1330;
-        uint32_t end = FIELD(uint32_t, g, 0x1330);
-        while (it != end) {
-            uint32_t o = FIELD(uint32_t, it, 4);
-            uint32_t vt = FIELD(uint32_t, o, 0);
-            uint32_t r = CALL_THIS(FIELD(uint32_t, vt, 4), o);
-            if ((r & 0xff) != 0) return;
-            end = FIELD(uint32_t, endp, 0);
-            it += 0x10;
-        }
-        Command_State = Command_State & 0xffffbfff;
     }
+    Vector *list = (Vector *)((uint8_t *)DuelField_Instance + 0x1328);
+    for (SharedRef *entry = (SharedRef *)list->first; entry != (SharedRef *)list->last; entry++) {
+        void *effect = entry->obj;
+        uint32_t busy = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, effect, 0), 4), effect);
+        if (busy & 0xff) return;
+    }
+    END_COMMAND();
 }

@@ -1,11 +1,9 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* calls helper on each 16-byte element of an array */
-GAME_FN(0x40c890, STDCALL, void, SharedRef_FillEffect, (uint32_t base, uint32_t count, uint32_t arg)) {
-    uint32_t i;
-    if (count == 0) return;
-    for (i = count; i != 0; i--) {
-        CALL(SharedRef_CopyEffect, base, arg);
-        base += 0x10;
+/* fills count fresh shared references, all pointing at the same object */
+GAME_FN(0x40c890, STDCALL, void, SharedRef_FillEffect, (SharedRef *node, uint32_t count, uint32_t obj)) {
+    for (uint32_t i = count; i != 0; i--) {
+        CALL(SharedRef_CopyEffect, node, obj);
+        node += 1;
     }
 }

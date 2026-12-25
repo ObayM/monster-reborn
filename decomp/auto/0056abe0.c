@@ -1,31 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56abe0, CDECLCALL, void, Place_RemoveLinksFrom,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t lo = param_1 & 0xff;
-    uint32_t hi = (param_1 >> 8) & 0xff;
-    uint32_t sel = lo & 1;
-    uint32_t off = sel * 0xd44 + hi * 0x90;
-    uint8_t *slot = (uint8_t *)(uintptr_t)(ADDR(Place_LinkCount) + off);
-    int32_t i = 0;
+/* Removes the links of a place to another one; with all zero, only the first */
+GAME_FN(0x56abe0, CDECLCALL, void, Place_RemoveLinksFrom, (uint32_t spot, uint32_t from, uint32_t all)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = (spot >> 8) & 0xff;
+    Place *self = PLACE_OF(player, place);
 
-    if (*(uint16_t *)slot == 0) {
-        return;
-    }
-
-    do {
-        uint8_t *entry = slot + 2 + (uint32_t)i * 2;
-        uint8_t type = (*(uint8_t *)(entry + 0x40)) & 0xf;
-
-        if (type >= 1 && type <= 8 && type != 3 &&
-            *(uint16_t *)entry == (uint16_t)param_2) {
-            CALL(Place_RemoveLink, lo, hi, (uint32_t)i);
-            if (param_3 == 0) {
-                return;
-            }
-            continue;
+    if (self->link_count == 0) return;
+    for (int32_t i = 0; i < (int32_t)self->link_count; ) {
+        uint8_t type = self->links[i].type;
+        if (type >= LINK_EQUIP && type <= LINK_FIELD && type != LINK_MARK &&
+            self->link_from[i] == (uint16_t)from) {
+            CALL(Place_RemoveLink, player, place, (uint32_t)i);
+            if (all == 0) return;
+            continue;   /* the list has shifted, look at the same index again */
         }
-
         i++;
-    } while (i < (int32_t)*(uint16_t *)slot);
+    }
 }

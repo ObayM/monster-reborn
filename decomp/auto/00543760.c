@@ -1,9 +1,8 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* re-syncs the object's cached value: releases the resource at +4 via Crt_FSeek, then stores the result of virtual method 0x2c into +0x10 */
-GAME_FN(0x543760, THISCALL, void, GameFile_Rewind, (uint32_t *self)) {
-    if (self[1] != 0) {
-        CALL(Crt_FSeek, self[1], self[0xb], 0);
-    }
-    self[4] = CALL_THIS(((uint32_t *)self[0])[0x2c / 4], self);
+/* seeks the file handle back to the file's start and refreshes the cached data pointer */
+GAME_FN(0x543760, THISCALL, void, GameFile_Rewind, (GameFile *self)) {
+    if (self->handle != 0)
+        CALL(Crt_FSeek, self->handle, self->archive_offset, 0);
+    self->data = (uint8_t *)VCALL(self, GAMEFILE_GET_DATA);
 }

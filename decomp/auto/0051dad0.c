@@ -1,56 +1,27 @@
 #include "../decomp.h"
 
-/* mixes an indexed palette/table value with a 16-bit pixel value */
-GAME_FN(0x51dad0, THISCALL, uint32_t, Tinted565_Add, (uint8_t *self, uint16_t *param_2, uint32_t *param_3)) {
-    uint32_t u32 = *param_3;
-    uint32_t base = ((uint32_t)*self) << 8;
+/* tints the source pixel by this's level, fades it by its alpha nibble and adds it to dst */
+GAME_FN(0x51dad0, THISCALL, uint32_t, Tinted565_Add, (uint8_t *self, uint16_t *dst, uint32_t *src)) {
+    uint32_t src_pixel = *src;
+    uint32_t row = (uint32_t)*self << 8;
 
-    uint32_t off1 = (u32 >> 8) & 0xf8u;
-    uint8_t t1 = *((uint8_t *)(ADDR(Pixel_MulTable) + base + off1));
-    uint32_t v1 = (uint32_t)(t1 & 0xf8u);
+    /* the tinted 565 colour: each channel scaled through the multiply table */
+    uint32_t tinted = (uint32_t)(Pixel_MulTable[row + ((src_pixel >> 8) & 0xf8)] & 0xf8) << 5
+                    | (Pixel_MulTable[row + ((src_pixel >> 3) & 0xfc)] & 0xfc);
+    tinted = (tinted << 3) | (Pixel_MulTable[row + (((src_pixel & 0xff) << 3) & 0xff)] >> 3);
 
-    uint32_t off2 = (u32 >> 3) & 0xfcu;
-    uint8_t t2 = *((uint8_t *)(ADDR(Pixel_MulTable) + base + off2));
-    uint32_t v2 = (uint32_t)(t2 & 0xfcu);
+    uint32_t alpha = (src_pixel >> 16) & 0xf;
+    uint32_t idx = (alpha << 16) | (tinted & 0xffff);
+    uint32_t faded = (alpha << 16) | GAME_VAR(uint16_t, 0x62ee04 + idx * 2);
 
-    uint32_t idx = (v1 << 5) | v2;
+    uint32_t dst_pixel = *dst;
+    uint32_t carry = ((((faded ^ dst_pixel) >> 1) & 0x7bef) + (faded & dst_pixel)) & 0xffff8410;
+    uint16_t ax = (uint16_t)carry;
+    ax = (uint16_t)(ax + 0x3df0);
+    ax = (uint16_t)((ax >> 5) | ((ax & 0x8000) ? 0xf800 : 0));
+    uint32_t v = ((ax & 0xfbff) + 0x200) ^ 0x3ef;
 
-    uint32_t off3 = ((u32 & 0xffu) << 3) & 0xffu;
-    uint8_t t3 = *((uint8_t *)(ADDR(Pixel_MulTable) + base + off3));
-    idx = (idx << 3) | (uint32_t)(t3 >> 3);
-
-    uint32_t nib = (u32 >> 16) & 0xfu;
-    uint32_t table_index = (nib << 16) | (idx & 0xffffu);
-    uint16_t tableword = *((uint16_t *)(0x62ee04u + table_index * 2u));
-    uint32_t ecx = (table_index & 0xffff0000u) | (uint32_t)tableword;
-
-    uint16_t u1 = *param_2;
-    uint32_t edx = (uint32_t)u1;
-    uint32_t eax = ecx;
-    uint32_t edi = ecx;
-
-    eax ^= edx;
-    edi &= edx;
-    eax >>= 1;
-    eax &= 0x7befu;
-    eax += edi;
-    eax &= 0xffff8410u;
-
-    uint16_t ax = (uint16_t)eax;
-    ax = (uint16_t)(ax + 0x3df0u);
-    ax = (uint16_t)((ax >> 5) | ((ax & 0x8000u) ? 0xf800u : 0u));
-
-    eax = (uint32_t)ax;
-    eax &= 0xfbffu;
-    eax += 0x200u;
-    eax ^= 0x3efu;
-    uint32_t u4 = eax;
-
-    uint32_t out = ecx;
-    out -= u4;
-    out += edx;
-    out |= u4;
-    *param_2 = (uint16_t)out;
-
-    return u4;
+    uint32_t out = (faded - v + dst_pixel) | v;
+    *dst = (uint16_t)out;
+    return v;
 }

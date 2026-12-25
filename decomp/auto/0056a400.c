@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-GAME_FN(0x56a400, CDECLCALL, int32_t, Field_FindFreeSpellZone, (uint32_t param_1)) {
-    int32_t i = 5;
-    do {
-        if (CALL(Place_IsEmpty, param_1, i) != 0) {
-            return i;
+/* the first free spell zone of a player, -1 when all five are taken */
+GAME_FN(0x56a400, CDECLCALL, int32_t, Field_FindFreeSpellZone, (uint32_t player)) {
+    for (int32_t place = 5; place < 10; place++) {
+        if (CALL(Place_IsEmpty, player, place) != 0) {
+            return place;
         }
-        i++;
-    } while (i < 10);
+    }
     return -1;
 }

@@ -1,9 +1,8 @@
 #include "../decomp.h"
 
-/* sets bits 10..14 of a 16-bit packed word from the top 5 bits of a byte, preserving bits 0..9 */
+/* replaces the red bits 10..14 of a 555 word with the top 5 bits of param, keeping the low 10 bits */
 GAME_FN(0x4ee5c0, THISCALL, uint32_t, Pixel555_SetRed, (uint16_t *self, uint32_t param)) {
-    uint32_t old = *self;
-    uint32_t v = ((param & 0xf8) << 7) | (old & 0x3ff);
-    *self = (uint16_t)v;
+    uint16_t old = *self;
+    *self = (uint16_t)(((param & 0xf8) << 7) | (old & 0x3ff));
     return old & 0x3ff;
 }

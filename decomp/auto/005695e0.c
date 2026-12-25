@@ -1,24 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5695e0, CDECLCALL, void, Place_RemoveLink, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
-    uint8_t *base = (uint8_t *)(uintptr_t)(ADDR(Place_Card) + (param_1 & 1) * 0xd44u + param_2 * 0x90u);
-    uint16_t count = FIELD(uint16_t, base, 0xa);
-    if (param_3 < (int32_t)(uint32_t)count) {
-        uint16_t newcount = (uint16_t)(count - 1);
-        FIELD(uint16_t, base, 0xa) = newcount;
-        if (param_3 < (int32_t)(uint32_t)newcount) {
-            uint32_t p = (uint32_t)(uintptr_t)base + 0xcu + (uint32_t)param_3 * 2u;
-            int32_t i = param_3;
-            do {
-                uint16_t w = *(uint16_t *)(uintptr_t)(p + 2u);
-                *(uint16_t *)(uintptr_t)p = w;
-                w = *(uint16_t *)(uintptr_t)(p + 0x42u);
-                *(uint16_t *)(uintptr_t)(p + 0x40u) = w;
-                i = i + 1;
-                uint16_t cur = FIELD(uint16_t, base, 0xa);
-                p = p + 2u;
-                if (i >= (int32_t)(uint32_t)cur) break;
-            } while (1);
+/* drops one of the effects on a card and closes the gap behind it */
+GAME_FN(0x5695e0, CDECLCALL, void, Place_RemoveLink, (uint32_t player, uint32_t place, int32_t index)) {
+    Place *spot = PLACE_OF(player, place);
+    uint16_t count = spot->link_count;
+    if (index < (int32_t)(uint32_t)count) {
+        count--;
+        spot->link_count = count;
+        for (int32_t i = index; i < (int32_t)(uint32_t)spot->link_count; i++) {
+            spot->link_from[i] = spot->link_from[i + 1];
+            spot->links[i] = spot->links[i + 1];
         }
     }
 }

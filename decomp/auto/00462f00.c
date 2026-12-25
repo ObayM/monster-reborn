@@ -20,38 +20,39 @@ _Static_assert(offsetof(CopyList, begin) == 4 && offsetof(CopyList, end) == 8 &&
                offsetof(CopyList, cap) == 0xc, "CopyList");
 
 /* Copies the list of cards, taking ownership from the source. */
-GAME_FN(0x462f00, THISCALL, CopyList *, UndoStep_MoveCards, (CopyList *self, CopyList *src)) {
-    int32_t count;
-    uint32_t size;
-    uintptr_t sp, ep, dp;
+GAME_FN(0x462f00, THISCALL, CopyList *, UndoStep_MoveCards, (CopyList *self, CopyList *source)) {
+    self->flag = source->flag;
 
-    self->flag = src->flag;
-    if (src->begin == NULL) {
+    int32_t count;
+    if (source->begin == NULL) {
         count = 0;
     } else {
-        int32_t diff = (int32_t)((uint32_t)src->end - (uint32_t)src->begin);
+        int32_t diff = (int32_t)((uint32_t)source->end - (uint32_t)source->begin);
         count = diff >> 3;
     }
     if (count < 0) {
         count = 0;
     }
-    size = (uint32_t)count * 8u;
-    dp = (uintptr_t)CALL(Mem_Alloc, size);
-    self->begin = (CopyEntry *)dp;
-    ep = (uintptr_t)src->end;
-    sp = (uintptr_t)src->begin;
-    while (sp != ep) {
-        if (dp != 0) {
-            uint8_t f = *(uint8_t *)sp;
-            *(uint8_t *)dp = f;
-            uint32_t v = *(uint32_t *)(sp + 4);
-            *(uint8_t *)sp = 0;
-            *(uint32_t *)(dp + 4) = v;
+
+    uint32_t size = (uint32_t)count * 8u;
+    uintptr_t dest = (uintptr_t)CALL(Mem_Alloc, size);
+    self->begin = (CopyEntry *)dest;
+
+    uintptr_t src_entry = (uintptr_t)source->begin;
+    uintptr_t src_end = (uintptr_t)source->end;
+    while (src_entry != src_end) {
+        if (dest != 0) {
+            uint8_t flag = *(uint8_t *)src_entry;
+            *(uint8_t *)dest = flag;
+            uint32_t value = *(uint32_t *)(src_entry + 4);
+            *(uint8_t *)src_entry = 0;
+            *(uint32_t *)(dest + 4) = value;
         }
-        sp += 8;
-        dp += 8;
+        src_entry += 8;
+        dest += 8;
     }
-    self->end = (CopyEntry *)dp;
-    self->cap = (CopyEntry *)dp;
+
+    self->end = (CopyEntry *)dest;
+    self->cap = (CopyEntry *)dest;
     return self;
 }

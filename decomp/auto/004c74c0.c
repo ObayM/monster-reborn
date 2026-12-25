@@ -1,18 +1,11 @@
 #include "../decomp.h"
 
-/* repacks an RGB565-style 16-bit color (which leaves the value unchanged) and stores it only if it differs */
-GAME_FN(0x4c74c0, THISCALL, void, Keyed565_Copy, (void *self, void *dst, void *src)) {
-    uint16_t v = FIELD(uint16_t, src, 0);
-    if (v != FIELD(uint16_t, self, 0)) {
-        uint32_t eax = v;
-        uint32_t ecx = (uint32_t)((uint8_t)(v >> 8) & 0xf8);
-        uint8_t dl = (uint8_t)(v & 0x1f);
-
-        ecx <<= 5;
-        eax = (eax >> 3) & 0xfc;
-        ecx |= eax;
-        ecx <<= 3;
-        ecx |= dl;
-        FIELD(uint16_t, dst, 0) = (uint16_t)ecx;
+/* stores the source pixel at dst only when it differs from this key, repacking it on the way (a no-op for 565) */
+GAME_FN(0x4c74c0, THISCALL, void, Keyed565_Copy, (uint16_t *self, uint16_t *dst, const uint16_t *src)) {
+    uint32_t v = *src;
+    if (v != *self) {
+        uint32_t red = (v >> 8) & 0xf8;
+        uint32_t green = (v >> 3) & 0xfc;
+        FIELD(uint16_t, dst, 0) = red << 8 | green << 3 | (v & 0x1f);
     }
 }

@@ -1,17 +1,13 @@
-#include "../decomp.h"
+#include "../types/font.h"
 
-/* constructor: initializes two vector-like members, sets vtable Font_Vtable, and applies default settings */
-GAME_FN(0x544940, THISCALL, uint32_t, Font_Construct, (uint32_t self)) {
+/* constructor: empties the two strings, sets vtable Font_Vtable, and applies default settings */
+GAME_FN(0x544940, THISCALL, uint32_t, Font_Construct, (Font *self)) {
     uint8_t pad = ORIG_STACK(uint8_t, 0xb);
-    FIELD(uint8_t, self, 0x4) = pad;
-    FIELD(uint32_t, self, 0x8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint8_t, self, 0x28) = pad;
-    FIELD(uint32_t, self, 0x2c) = 0;
-    FIELD(uint32_t, self, 0x30) = 0;
-    FIELD(uint32_t, self, 0x34) = 0;
-    FIELD(uint32_t, self, 0) = ADDR(Font_Vtable);
+    self->text.alloc = pad;
+    String_Reset(&self->text);
+    self->face.alloc = pad;
+    String_Reset(&self->face);
+    self->unknown_00 = ADDR(Font_Vtable);
     CALL(Font_SetHeight, self, 0x10);
     CALL(Font_SetLineHeight, self, 0x14);
     CALL(Font_SetFaceByIndex, self, 0);
@@ -24,5 +20,5 @@ GAME_FN(0x544940, THISCALL, uint32_t, Font_Construct, (uint32_t self)) {
     CALL(Font_SetUnderline, self, 0);
     CALL(Font_SetStrikeout, self, 0);
     CALL(Font_SetOffset, self, 2, 2);
-    return self;
+    return (uint32_t)(uintptr_t)self;
 }

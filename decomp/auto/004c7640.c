@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Converts a 16-bit RGB565 color to three bytes (B, G, R) at self, returning self */
+/* expands a 565 pixel into three bytes in blue, green, red order, returning self */
 GAME_FN(0x4c7640, THISCALL, uint32_t, Pixel24_Bgr565, (uint8_t *self, const uint16_t *src)) {
     uint16_t v = *src;
     self[1] = (uint8_t)((v >> 3) & 0xfc);

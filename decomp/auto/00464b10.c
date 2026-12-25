@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
 
-/* returns true if the field at this+0x80 differs from 0x100 */
-GAME_FN(0x464b10, THISCALL, uint32_t, CardTile_IsMoving, (uint8_t *self)) {
-    return FIELD(uint32_t, self, 0x80) != 0x100;
+/* the tile keeps moving until its time counter has reached 0x100 */
+GAME_FN(0x464b10, THISCALL, uint32_t, CardTile_IsMoving, (CardTile *self)) {
+    return self->time != 0x100;
 }

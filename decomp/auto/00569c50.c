@@ -1,8 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x569c50, CDECLCALL, uint32_t, Field_CountKind, (uint32_t player, uint32_t kind))
-{
-    uint32_t n = 0;
-    for (uint32_t i = 0; i < 11; i++) if ((uint16_t)CALL(Card_Kind, GAME_VAR(uint16_t, ADDR(Place_Card) + (player & 1) * 0xd44 + i * 0x90) & 0xfff) == (uint16_t)kind) n++;
-    return n;
+GAME_FN(0x569c50, CDECLCALL, uint32_t, Field_CountKind, (uint32_t player, uint32_t kind)) {
+    uint32_t count = 0;
+    for (uint32_t place = 0; place < 11; place++) {
+        uint32_t idx = PLACE_OF(player, place)->card.id;
+        if ((uint16_t)CALL(Card_Kind, idx) == (uint16_t)kind) count++;
+    }
+    return count;
 }

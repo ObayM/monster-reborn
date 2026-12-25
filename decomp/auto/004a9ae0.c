@@ -4,10 +4,8 @@
 GAME_FN(0x4a9ae0, THISCALL, void, Vector_ClearSharedRefs, (uint32_t self)) {
     uint32_t begin = FIELD(uint32_t, self, 4);
     uint32_t end = FIELD(uint32_t, self, 8);
-    uint32_t p;
-    for (p = begin; p != end; p += 0x10) {
-        uint32_t vt = FIELD(uint32_t, p, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 0), p, 0);
-    }
+    uint32_t item;
+    for (item = begin; item != end; item += 0x10)
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, item, 0), 0), item, 0);
     FIELD(uint32_t, self, 8) = begin;
 }

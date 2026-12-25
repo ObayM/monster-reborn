@@ -1,18 +1,18 @@
-#include "../decomp.h"
+#include "../types/deck_card_info.h"
 
 /* Editing or side deck change, loads the matching layout. */
-GAME_FN(0x46f1d0, THISCALL, void, DeckCardInfo_SetMode, (uint8_t *self, int32_t mode)) {
-    FIELD(int32_t, self, 0x1e0) = mode;
+GAME_FN(0x46f1d0, THISCALL, void, DeckCardInfo_SetMode, (DeckCardInfo *self, int32_t mode)) {
+    self->mode = mode;
     const char *name;
-    if (mode - 1 == 0) {
+    if (mode == 1) {
         name = (const char *)STR(0x5ec478, "deck_c/kaban_swap.txt");
     } else {
         name = (const char *)STR(0x5ec490, "deck_c/kaban_detail.txt");
     }
-    CALL(ImageList_LoadGameFile, self + 0x1f0, name);
+    CALL(ImageList_LoadGameFile, &self->pictures, name);
     Game_FrameCount = 0;
-    FIELD(uint32_t, self, 0x1cc) = 0x7e3510;
-    FIELD(uint32_t, self, 0x1d0) = 0x7e;
-    FIELD(uint32_t, self, 0x1d4) = 0x101010;
-    FIELD(uint32_t, self, 0x1d8) = 0x101010;
+    self->info.name_color = 0x7e3510;
+    self->info.type_color = 0x7e;
+    self->info.text_color = 0x101010;
+    self->info.stats_color = 0x101010;
 }

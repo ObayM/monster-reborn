@@ -1,46 +1,47 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56b360, CDECLCALL, uint32_t, Field_RepointLinks, (uint32_t param_1, uint32_t param_2))
+/* Rewrite the links that point at a card so they point at its new place, for when the card moves */
+GAME_FN(0x56b360, CDECLCALL, uint32_t, Field_RepointLinks, (uint32_t old_spot, uint32_t new_spot))
 {
-    uint32_t low = param_1 & 0xff;
-    uint32_t high = (param_1 >> 8) & 0xff;
-    uint16_t value = (uint16_t)param_2;
-    uint32_t outer;
+    uint32_t old_player = old_spot & 0xff;
+    uint32_t old_place = (old_spot >> 8) & 0xff;
+    uint16_t new_target = (uint16_t)new_spot;
+    uint32_t player;
 
-    for (outer = 0; outer < 2; outer++) {
-        uint8_t *block = (uint8_t *)ADDR(Place_LinkCount) + (outer & 1) * 0xd44;
-        uint32_t k;
+    for (player = 0; player < 2; player++) {
+        uint8_t *table = (uint8_t *)ADDR(Place_LinkCount) + (player & 1) * 0xd44;
+        uint32_t place;
 
-        for (k = 0; k < 11; k++) {
-            uint8_t *edi = block + k * 0x90;
-            uint8_t *flags = edi - 0xa;
+        for (place = 0; place < 11; place++) {
+            uint8_t *link_count = table + place * 0x90;
+            uint8_t *card = link_count - 0xa;
             uint32_t count;
             uint32_t i;
-            uint8_t *ecx;
+            uint8_t *from;
 
-            if ((FIELD(uint32_t, flags, 0) & 0xfff) == 0)
+            if ((FIELD(uint32_t, card, 0) & 0xfff) == 0)
                 continue;
 
-            count = FIELD(uint16_t, edi, 0);
+            count = FIELD(uint16_t, link_count, 0);
             if (count == 0)
                 continue;
 
             i = 0;
-            ecx = edi + 2;
+            from = link_count + 2;
             do {
-                uint16_t w = FIELD(uint16_t, ecx, 0);
-                uint32_t lo = (uint32_t)(w & 0xff);
-                uint32_t hi = (uint32_t)((w >> 8) & 0xff);
-                uint8_t type = (uint8_t)(FIELD(uint8_t, ecx, 0x40) & 0x0f);
+                uint16_t target = FIELD(uint16_t, from, 0);
+                uint32_t target_player = target & 0xff;
+                uint32_t target_place = (target >> 8) & 0xff;
+                uint8_t type = FIELD(uint8_t, from, 0x40) & 0x0f;   /* links[i].kind; 6 and 7 are the kinds that follow a card around */
 
-                if ((type == 2 || (type > 5 && type <= 7)) &&
-                    lo == low && hi == high) {
-                    FIELD(uint16_t, ecx, 0) = value;
+                if ((type == LINK_TARGET || (type > 5 && type <= 7)) &&
+                    target_player == old_player && target_place == old_place) {
+                    FIELD(uint16_t, from, 0) = new_target;
                 }
 
                 i++;
-                count = FIELD(uint16_t, edi, 0);
-                ecx += 2;
+                count = FIELD(uint16_t, link_count, 0);
+                from += 2;
             } while ((int32_t)i < (int32_t)count);
         }
     }

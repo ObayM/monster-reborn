@@ -1,29 +1,15 @@
 #include "../decomp.h"
 
-/* blends a 4-byte color entry toward another using a table selected by an index */
-GAME_FN(0x4d7790, THISCALL, uint32_t, Pixel32_Mix,
-        (uint8_t *self, const uint8_t *other, uint32_t tableIndex))
-{
-    uint32_t offset = tableIndex << 9;
-    uint8_t c, d;
+/* blends the color bytes of a 4-byte pixel toward another through a table, then clears the fourth byte */
+GAME_FN(0x4d7790, THISCALL, uint32_t, Pixel32_Mix, (uint8_t *self, const uint8_t *other, uint32_t level)) {
+    const uint8_t *table = (const uint8_t *)0x60ef03;
+    uint32_t base = level << 9;
 
-    c = self[2];
-    d = other[2];
-    self[2] = (uint8_t)(*(const uint8_t *)(uint32_t)(
-        0x0060ef03u + offset + ((uint32_t)d - (uint32_t)c)) + c);
-
-    c = self[1];
-    d = other[1];
-    self[1] = (uint8_t)(*(const uint8_t *)(uint32_t)(
-        0x0060ef03u + offset + ((uint32_t)d - (uint32_t)c)) + c);
-
-    c = self[0];
-    d = other[0];
-    d = (uint8_t)(*(const uint8_t *)(uint32_t)(
-        0x0060ef03u + offset + ((uint32_t)d - (uint32_t)c)) + c);
-
+    self[2] = (uint8_t)(self[2] + table[base + other[2] - self[2]]);
+    self[1] = (uint8_t)(self[1] + table[base + other[1] - self[1]]);
+    uint8_t new0 = (uint8_t)(self[0] + table[base + other[0] - self[0]]);
     self[3] = 0;
-    self[0] = d;
+    self[0] = new0;
 
-    return (uint32_t)self;
+    return (uint32_t)(uintptr_t)self;
 }

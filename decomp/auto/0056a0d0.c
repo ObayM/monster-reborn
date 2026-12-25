@@ -1,10 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56a0d0, CDECLCALL, uint32_t, Place_CanTributeForSummon, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint16_t v = GAME_VAR(uint16_t, ADDR(Place_Card) + p3 * 0x90 + (p2 & 1) * 0xd44);
-    uint32_t id = CALL(Card_Kind, (uint32_t)(v & 0xfff)) & 0xffff;
-    if ((int32_t)id >= 0x781 && (int32_t)id <= 0x782) {
+/* tokens may not be tributed for a summon */
+GAME_FN(0x56a0d0, CDECLCALL, uint32_t, Place_CanTributeForSummon, (uint32_t player, uint32_t side, uint32_t idx)) {
+    uint32_t kind = CALL(Card_Kind, PLACE_OF(side, idx)->card.id) & 0xffff;
+    if (kind == KIND_KURIBOH_TOKEN || kind == KIND_SHEEP_TOKEN)
         return 0;
-    }
-    return CALL(Place_CanTribute, p1, p2, p3);
+    return CALL(Place_CanTribute, player, side, idx);
 }

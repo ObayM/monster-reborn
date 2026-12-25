@@ -1,22 +1,31 @@
 #include "../decomp.h"
 
-/* looks up two table-based 16-bit remaps and writes their sum when the source word differs from self's word */
-GAME_FN(0x4ed4c0, THISCALL, void, Keyed555_MixTwoAlphas, (uint8_t *self, uint8_t *dst, uint8_t *src)) {
-    uint16_t src_word = *(uint16_t *)src;
-    if (src_word == *(uint16_t *)self) {
-        return;
-    }
+/* a 24-bit source pixel, split into the color word and its third byte */
+typedef struct {
+    uint16_t color; /* 0x00 */
+    uint8_t byte;   /* 0x02 */
+} SrcPixel24;
+_Static_assert(offsetof(SrcPixel24, color) == 0 && offsetof(SrcPixel24, byte) == 2, "SrcPixel24");
 
-    uint32_t idx1 = ((*(uint32_t *)(self + 4) << 4) + (uint32_t)src[2]) << 4;
-    uint32_t table_idx1 =
-        ((((uint32_t)((uint8_t *)0x00a2ee04)[idx1] & 0xf0u) << 12) + (uint32_t)src_word);
-    uint16_t value1 = ((uint16_t *)0x0082ee04)[table_idx1];
+/* the "this" of the keyed 555 routine: the key color and two blend levels */
+typedef struct {
+    uint16_t key;    /* 0x00 */
+    uint16_t pad;    /* 0x02 */
+    uint32_t level;  /* 0x04 */
+    uint32_t level2; /* 0x08 */
+} KeyedBlendCtx;
+_Static_assert(offsetof(KeyedBlendCtx, level) == 4 && offsetof(KeyedBlendCtx, level2) == 8, "KeyedBlendCtx");
 
-    uint32_t idx2 = *(uint32_t *)(self + 8) << 8;
-    uint32_t table_idx2 =
-        ((((uint32_t)((uint8_t *)0x00a2eef4)[idx2] & 0xf0u) << 12) +
-         (uint32_t)*(uint16_t *)dst);
-    uint16_t value2 = ((uint16_t *)0x0082ee04)[table_idx2];
+/* the precomputed blend results, indexed by the multiply result's high nibble and the color */
+#define BLEND_TABLE ((const uint16_t *)0x82ee04)
 
-    *(uint16_t *)dst = (uint16_t)(value1 + value2);
+/* remaps the source pixel through two blend tables and writes the sum of both to the destination */
+GAME_FN(0x4ed4c0, THISCALL, void, Keyed555_MixTwoAlphas, (KeyedBlendCtx *self, uint16_t *out, SrcPixel24 *src)) {
+    if (src->color == self->key) return;
+
+    uint32_t mul = Pixel_MulTable[((self->level << 4) + src->byte) << 4];
+    uint16_t srcPart = BLEND_TABLE[((mul & 0xf0) << 12) + src->color];
+
+    uint32_t mulOut = Pixel_MulTable[0xf0 + (self->level2 << 8)];
+    *out = srcPart + BLEND_TABLE[((mulOut & 0xf0) << 12) + *out];
 }

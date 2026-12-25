@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/pace.h"
 
-/* initializes a timing/rate object: resets state, sets rate and derives a period from it */
-GAME_FN(0x5456e0, THISCALL, void, Pace_Init, (uint32_t *self, uint32_t rate)) {
+/* resets state, sets the rate and derives the period: a second in 16.16 fixed point */
+GAME_FN(0x5456e0, THISCALL, void, Pace_Init, (Pace *self, uint32_t rate)) {
     CALL(Pace_Reset, self);
     CALL(Pace_ClearSlept, self);
-    FIELD(uint32_t, self, 0x11c) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x118) = 0;
-    FIELD(uint32_t, self, 0x0) = rate;
+    self->frames = 0;
+    self->unknown_14 = 0;
+    self->sample = 0;
+    self->rate = rate;
     if (rate != 0) {
-        FIELD(uint32_t, self, 0xc) = 0;
-        FIELD(uint32_t, self, 0x4) = 0x3e80000u / rate;
+        self->part = 0;
+        self->period = 0x3e80000 / rate;
     }
 }

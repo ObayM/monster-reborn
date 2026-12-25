@@ -1,22 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* face-down cards on this side that may be turned up now, of one kind or all */
 GAME_FN(0x56a960, CDECLCALL, int32_t, Field_CountSetReadyIn, (uint32_t unused, uint32_t side, int32_t want)) {
+    uint16_t wanted = (uint16_t)want;
     int32_t count = 0;
-    int32_t n = 11;
-    uint8_t *p = (uint8_t *)(ADDR(Place_Flags) + (side & 1) * 0xd44);
-    uint16_t w = (uint16_t)want;
-    do {
-        uint32_t id = *(uint16_t *)(p - 6) & 0xfff;
-        if (id != 0) {
-            uint16_t flags = *(uint16_t *)p;
-            if ((flags & 2) == 0 && (p[0x86] & 0x20) == 0 && (flags & 0x400) != 0) {
-                if (w == 0 || (uint16_t)CALL(Card_Kind, id) == w) {
-                    count++;
-                }
-            }
-        }
-        p += 0x90;
-        n--;
-    } while (n != 0);
+    for (uint32_t place = 0; place < 11; place++) {
+        Place *spot = PLACE_OF(side, place);
+        if (spot->card.id == 0 || spot->face_up || spot->negated || !spot->may_use)
+            continue;
+        if (wanted == 0 || (uint16_t)CALL(Card_Kind, spot->card.id) == wanted)
+            count++;
+    }
     return count;
 }

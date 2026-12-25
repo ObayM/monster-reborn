@@ -1,12 +1,8 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* compares two 16-bit globals, optionally calls Command_JumpToLabel, then clears bit 14 of a status dword */
+/* Jumps to the event's label if the dialog was answered with the wanted value */
 GAME_FN(0x40bfc0, CDECLCALL, uint32_t, Command_JumpIfAnswer, (void)) {
-    if (Dialog_Answer == GAME_VAR(uint16_t, ADDR(Event_Arg2))) {
+    if (Dialog_Answer == ARG(2))
         CALL(Command_JumpToLabel);
-    }
-    uint32_t v = Command_State;
-    v &= ~0x4000u;
-    Command_State = v;
-    return v;
+    return END_COMMAND();
 }

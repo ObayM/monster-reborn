@@ -1,49 +1,28 @@
-#include "../decomp.h"
+#include "../types/pixel.h"
 
-/* low-24-bit key check, then blends dst through two byte tables and an xor mask */
-typedef struct ColorTransformState {
-    uint32_t tableRow; /* 0x00 */
-    uint32_t keyXor;   /* 0x04 */
-} ColorTransformState;
-_Static_assert(offsetof(ColorTransformState, tableRow) == 0 &&
-               offsetof(ColorTransformState, keyXor) == 4, "ColorTransformState");
-
+/* blends a 24-bit source pixel through two byte tables, keyed on the low 24 bits */
 GAME_FN(0x51e650, THISCALL, uint32_t, Tinted24_SubKeyed,
-        (ColorTransformState *self, uint32_t *dst, const uint32_t *src))
+        (Tint *self, uint32_t *dst, const uint32_t *src))
 {
-    uint32_t u = *src;
+    uint32_t pixel = *src;
+    if (((self->key ^ pixel) & 0x00ffffff) == 0)
+        return pixel;
 
-    if (((self->keyXor ^ u) & 0x00ffffffu) == 0) {
-        return u;
-    }
+    uint32_t row = self->level << 8;
+    uint8_t red = Pixel_MulTable[row + (uint8_t)pixel];
+    uint8_t green = Pixel_MulTable[row + (uint8_t)(pixel >> 8)];
+    uint8_t blue = Pixel_MulTable[row + (uint8_t)(pixel >> 16)];
 
-    uint32_t row = self->tableRow << 8;
-    uint8_t b0 = (uint8_t)u;
-    uint8_t b1 = (uint8_t)(u >> 8);
-    uint8_t b2 = (uint8_t)(u >> 16);
+    uint32_t color = (uint32_t)Pixel_AlphaTable[red]
+        | (uint32_t)Pixel_AlphaTable[green] << 8
+        | (uint32_t)Pixel_AlphaTable[blue] << 16;
 
-    uint8_t t0 = *(const uint8_t *)(ADDR(Pixel_MulTable) + row + b0);
-    uint8_t t1 = *(const uint8_t *)(ADDR(Pixel_MulTable) + row + b1);
-    uint8_t t2 = *(const uint8_t *)(ADDR(Pixel_MulTable) + row + b2);
+    uint32_t old = *dst & 0x00ffffff;
+    uint32_t d = (((~old ^ color) & 0x00fefefe) + (~old & color) * 2) >> 8;
+    d = ((d & 0x00010101) + 0x007f7f7f) ^ 0x007f7f7f;
 
-    uint8_t c0 = *(const uint8_t *)(ADDR(Pixel_AlphaTable) + t0);
-    uint8_t c1 = *(const uint8_t *)(ADDR(Pixel_AlphaTable) + t1);
-    uint8_t c2 = *(const uint8_t *)(ADDR(Pixel_AlphaTable) + t2);
-
-    uint32_t y = (uint32_t)c0 | ((uint32_t)c1 << 8) | ((uint32_t)c2 << 16);
-    uint32_t x = (*dst) & 0x00ffffffu;
-
-    uint32_t inv = ~x;
-    uint32_t d = ((inv ^ y) & 0x00fefefeu) + ((inv & y) * 2u);
-    d >>= 8;
-    d &= 0x00010101u;
-    d += 0x007f7f7fu;
-    d ^= 0x007f7f7fu;
-
-    uint32_t result = (x | d) - (y | d);
-
-    *(uint16_t *)dst = (uint16_t)result;
-    *((uint8_t *)dst + 2) = (uint8_t)(result >> 16);
-
-    return result >> 16;
+    uint32_t out = (old | d) - (color | d);
+    *(uint16_t *)dst = (uint16_t)out;
+    *((uint8_t *)dst + 2) = (uint8_t)(out >> 16);
+    return out >> 16;
 }

@@ -1,14 +1,11 @@
-#include "../decomp.h"
+#include "../types/window_finder.h"
 
-/* compares a window's title against a stored string; if it matches, activates the window and returns 0, else 1 */
-GAME_FN(0x544750, THISCALL, uint32_t, WindowFinder_ActivateIfSameExe, (uint32_t *self, uint32_t hwnd)) {
-    char buf[260];
-    if (CALL(WindowFinder_GetExeName, self, hwnd, (uint32_t)buf, 0x104) == 0) {
-        const char *s = (const char *)FIELD(uint32_t, self, 4);
-        if (s == NULL) {
-            s = (const char *)ADDR(String_Empty);
-        }
-        if (WIN32(lstrcmpA, (uint32_t)s, (uint32_t)buf) == 0) {
+/* compares a window's title against the stored exe name; if it matches, activates the window and returns 0, else 1 */
+GAME_FN(0x544750, THISCALL, uint32_t, WindowFinder_ActivateIfSameExe, (WindowFinder *self, uint32_t hwnd)) {
+    char title[260];
+    if (CALL(WindowFinder_GetExeName, self, hwnd, title, 260) == 0) {
+        const char *exe_name = String_Text(&self->exe_name);
+        if (WIN32(lstrcmpA, exe_name, title) == 0) {
             WIN32(ShowWindow, hwnd, 1);
             WIN32(SetForegroundWindow, hwnd);
             return 0;

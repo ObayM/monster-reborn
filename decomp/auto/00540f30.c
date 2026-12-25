@@ -1,31 +1,29 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
 /* Also frees the loaded data and deletes a temporary copy. */
-GAME_FN(0x540f30, THISCALL, uint32_t, GameFile_Close, (uint32_t *self)) {
-    uint32_t r;
-    char *b = (char *)self;
-    if (self[1] != 0) {
-        r = CALL(Crt_FClose, self[1]);
-        self[1] = 0;
-        return r;
+GAME_FN(0x540f30, THISCALL, uint32_t, GameFile_Close, (GameFile *file)) {
+    if (file->handle != 0) {
+        uint32_t result = CALL(Crt_FClose, file->handle);
+        file->handle = 0;
+        return result;
     }
-    if (b[0x27] != 0) {
-        self[2] = 0;
-        self[3] = 0;
-        self[4] = 0;
-        b[0x27] = 0;
+    if (file->in_memory) {
+        file->memory = NULL;
+        file->size = 0;
+        file->data = NULL;
+        file->in_memory = 0;
     }
-    if (self[2] != 0) {
-        WIN32(GlobalFree, self[2]);
-        self[2] = 0;
-        self[3] = 0;
-        self[4] = 0;
+    if (file->memory != NULL) {
+        WIN32(GlobalFree, file->memory);
+        file->memory = NULL;
+        file->size = 0;
+        file->data = NULL;
     }
-    if (b[0x25] != 0) {
-        uint32_t fn = ((uint32_t *)self[0])[0x50 / 4];
-        b[0x25] = 0;
-        CALL_THIS(fn, self, (uint32_t)(self + 5));
+    if (file->temporary) {
+        uint32_t fn = FIELD(uint32_t, FIELD(uint32_t, file, 0), GAMEFILE_DELETE_ON_DISK);
+        file->temporary = 0;
+        CALL_THIS(fn, file, &file->path);
     }
-    b[0x26] = 0;
+    file->in_archive = 0;
     return 0;
 }

@@ -1,32 +1,33 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/surface.h"
 
-/* sets up a 0x6c-byte request struct and calls a vtable method on the object from singleton ThreadTable_GetDisplay, then stores two values into this+0x3c/0x40 */
-GAME_FN(0x4abe30, THISCALL, uint32_t, Surface_CreatePrimary, (uint32_t *self, char *flag, uint32_t a, uint32_t b)) {
-    uint32_t buf[27];
-    uint32_t *obj;
+/* fills a DirectDraw surface description and asks the display's DirectDraw to create the primary surface in self, then records its size */
+GAME_FN(0x4abe30, THISCALL, uint32_t, Surface_CreatePrimary, (Surface *self, char *flag, uint32_t width, uint32_t height)) {
+    uint32_t desc[27];
+    uint32_t *ddraw;
     uint32_t i;
 
-    CALL_THIS(((uint32_t *)*self)[0x5c / 4], self);
-    CALL_THIS(((uint32_t *)*self)[0xd8 / 4], self);
-    obj = (uint32_t *)FIELD(uint32_t, CALL(ThreadTable_GetDisplay), 8);
-    if (obj == NULL) {
+    CALL_THIS(VIRTUAL(self, SURFACE_RELEASE), self);
+    CALL_THIS(VIRTUAL(self, SURFACE_RESET_KEY_COLOR), self);
+    ddraw = (uint32_t *)FIELD(uint32_t, CALL(ThreadTable_GetDisplay), 8);
+    if (ddraw == NULL) {
         return 1;
     }
     if ((uint8_t)CALL(Display_IsFullscreen, CALL(ThreadTable_GetDisplay)) == 0) {
         *flag = 0;
     }
     for (;;) {
-        for (i = 0; i < 27; i++) buf[i] = 0;
-        buf[0] = 0x6c;
+        for (i = 0; i < 27; i++) desc[i] = 0;
+        desc[0] = 0x6c;
         if (*flag != 0) {
-            buf[1] = 0x21;
-            buf[26] = 0x218;
-            buf[5] = 1;
+            desc[1] = 0x21;
+            desc[26] = 0x218;
+            desc[5] = 1;
         } else {
-            buf[1] = 1;
-            buf[26] = 0x200;
+            desc[1] = 1;
+            desc[26] = 0x200;
         }
-        if (CALL_STD(((uint32_t *)*obj)[0x18 / 4], obj, buf, self + 1, 0) == 0) {
+        if (CALL_STD(VIRTUAL(ddraw, 0x18), ddraw, desc, &self->ddraw, 0) == 0) {
             break;
         }
         if (*flag == 0) {
@@ -34,15 +35,15 @@ GAME_FN(0x4abe30, THISCALL, uint32_t, Surface_CreatePrimary, (uint32_t *self, ch
         }
         *flag = 0;
     }
-    if (a != 0 && b != 0) {
-        self[0x3c / 4] = a;
-        self[0x40 / 4] = b;
+    if (width != 0 && height != 0) {
+        self->width = width;
+        self->height = height;
     } else {
-        CALL(Display_GetSize, CALL(ThreadTable_GetDisplay), self + 0x3c / 4, self + 0x40 / 4);
+        CALL(Display_GetSize, CALL(ThreadTable_GetDisplay), &self->width, &self->height);
     }
     CALL(Surface_InitFromDirectDraw, self);
-    if (self[0x74 / 4] == 2) {
-        FIELD(uint8_t, self, 0x7c) = 1;
+    if (self->format == PIXELS_PALETTE) {
+        self->direct_to_screen = 1;
     }
     return 0;
 }

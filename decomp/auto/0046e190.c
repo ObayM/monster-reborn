@@ -1,56 +1,39 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
+#include "../types/duel_list.h"
+#include "../types/game_mouse.h"
 
-/* In-range mouse/coordinate guard: polls the device twice, nudges a counter, then refreshes via ScrollBar_Update */
-typedef struct Obj46e190 {
-    uint8_t pad_00[0x3c];        /* 0x00 */
-    uint8_t flag_3c;             /* 0x3c */
-    uint8_t pad_3d[0x54 - 0x3d]; /* 0x3d */
-    int32_t field_54;            /* 0x54 */
-    int32_t field_58;            /* 0x58 */
-    int32_t field_5c;            /* 0x5c */
-} Obj46e190;
-_Static_assert(offsetof(Obj46e190, flag_3c) == 0x3c &&
-               offsetof(Obj46e190, field_54) == 0x54 &&
-               offsetof(Obj46e190, field_58) == 0x58 &&
-               offsetof(Obj46e190, field_5c) == 0x5c, "Obj46e190");
-
-GAME_FN(0x46e190, THISCALL, uint32_t, TrunkBar_HandleWheel, (Obj46e190 *self)) {
-    uint8_t *base;
-    uint8_t *frame;
-    uint32_t obj;
-    uint32_t *vt;
-    int32_t a, b, r;
-
+/* Trunk scroll bar wheel: turns the value while the pointer is over the card field and nothing is animating */
+GAME_FN(0x46e190, THISCALL, uint32_t, TrunkBar_HandleWheel, (ScrollBar *self)) {
     if (DeckTable_CardsMoving != 0)
         return 0;
-    base = (uint8_t *)(uint32_t)DeckTable_Current;
-    if (*(uint32_t *)(base + 0x1ac) != 0)
+    DeckTable *table = DeckTable_Current;
+    if (table->anim_state != 0)
         return 0;
-    if (*(uint32_t *)(base + 0xbf4) != 0)
+    if (table->held != 0)
         return 0;
 
-    frame = (uint8_t *)guest_frame();
-    obj = (uint32_t)Mouse_Object;
-    vt = *(uint32_t **)obj;
-    CALL_THIS(vt[1], (void *)obj, (void *)(frame + 4), (void *)(frame + 8));
+    uint8_t *frame = (uint8_t *)guest_frame();
+    GameMouse *mouse = Mouse_Object;
+    uint32_t vtbl = *(uint32_t *)mouse;
+    CALL_THIS(*(uint32_t *)(vtbl + 4), mouse, frame + 4, frame + 8);
+    int32_t x = *(int32_t *)(frame + 4);
+    int32_t y = *(int32_t *)(frame + 8);
 
-    a = *(int32_t *)(frame + 4);
-    b = *(int32_t *)(frame + 8);
-    if (a > 0xde && a < 0x307 && b > 0x32 && b < 0x22d) {
-        obj = (uint32_t)Mouse_Object;
-        vt = *(uint32_t **)obj;
-        r = (int32_t)CALL_THIS(vt[0x11], (void *)obj);
-        if (r < 0) {
-            if (self->flag_3c != 0) {
-                int32_t v = self->field_54;
-                uint32_t d = (v < self->field_5c) ? 1u : 0u;
-                self->field_54 = (int32_t)((uint32_t)v + d);
+    if (x > 0xde && x < 0x307 && y > 0x32 && y < 0x22d) {
+        mouse = Mouse_Object;
+        vtbl = *(uint32_t *)mouse;
+        int32_t wheel = (int32_t)CALL_THIS(*(uint32_t *)(vtbl + 0x44), mouse);
+        if (wheel < 0) {
+            if (self->shown != 0) {
+                int32_t value = self->value;
+                uint32_t step = (value < self->maximum) ? 1u : 0u;
+                self->value = (int32_t)((uint32_t)value + step);
             }
-        } else if (r > 0) {
-            if (self->flag_3c != 0) {
-                int32_t v = self->field_54;
-                uint32_t d = (v > self->field_58) ? 1u : 0u;
-                self->field_54 = (int32_t)((uint32_t)v - d);
+        } else if (wheel > 0) {
+            if (self->shown != 0) {
+                int32_t value = self->value;
+                uint32_t step = (value > self->minimum) ? 1u : 0u;
+                self->value = (int32_t)((uint32_t)value - step);
                 CALL(ScrollBar_Update, self);
                 return 0;
             }

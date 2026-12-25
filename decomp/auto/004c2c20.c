@@ -3,35 +3,35 @@
 /* fills a clamped rectangle of a surface with a constant value */
 typedef struct Surface_4c2c20 {
     uint32_t unknown0;   /* 0x00 */
-    uint32_t *data;      /* 0x04 */
+    uint32_t *pixels;    /* 0x04 */
     int32_t stride;      /* 0x08 */
 } Surface_4c2c20;
-_Static_assert(offsetof(Surface_4c2c20, data) == 4 && offsetof(Surface_4c2c20, stride) == 8, "Surface_4c2c20");
+_Static_assert(offsetof(Surface_4c2c20, pixels) == 4 && offsetof(Surface_4c2c20, stride) == 8, "Surface_4c2c20");
 
 GAME_FN(0x4c2c20, CDECLCALL, uint32_t, Surface_FillRect32, (uint32_t unused, Surface_4c2c20 *surf, uint32_t value, int32_t *clipIn)) {
     int32_t rect[4];
-    uint32_t *pr = (uint32_t *)(uintptr_t)CALL(Canvas_ClipRect, surf, rect, clipIn);
-    int32_t x0 = (int32_t)pr[0];
-    int32_t y0 = (int32_t)pr[1];
-    int32_t x1 = (int32_t)pr[2];
-    int32_t y1 = (int32_t)pr[3];
+    uint32_t *clip = (uint32_t *)(uintptr_t)CALL(Canvas_ClipRect, surf, rect, clipIn);
+    int32_t left = (int32_t)clip[0];
+    int32_t top = (int32_t)clip[1];
+    int32_t right = (int32_t)clip[2];
+    int32_t bottom = (int32_t)clip[3];
     int32_t stride = surf->stride;
-    uint32_t *data = surf->data;
-    uint32_t w = (uint32_t)x1 - (uint32_t)x0;
-    int32_t q = (int32_t)w >> 3;
-    uint32_t rem = w & 7u;
+    uint32_t *pixels = surf->pixels;
+    uint32_t width = (uint32_t)right - (uint32_t)left;
+    int32_t chunks = (int32_t)width >> 3;
+    uint32_t rest = width & 7;
     uint32_t rows;
-    uint32_t rowAddr;
+    uint32_t row;
 
-    if (y0 >= y1) {
+    if (top >= bottom) {
         return 0;
     }
-    rows = (uint32_t)y1 - (uint32_t)y0;
-    rowAddr = (uint32_t)(uintptr_t)data + (uint32_t)y0 * (uint32_t)stride + ((uint32_t)x0 << 2);
+    rows = (uint32_t)bottom - (uint32_t)top;
+    row = (uint32_t)(uintptr_t)pixels + (uint32_t)top * (uint32_t)stride + ((uint32_t)left << 2);
     do {
-        uint32_t *p = (uint32_t *)(uintptr_t)rowAddr;
-        if (q > 0) {
-            int32_t n = q;
+        uint32_t *p = (uint32_t *)(uintptr_t)row;
+        if (chunks > 0) {
+            int32_t n = chunks;
             do {
                 p[0] = value;
                 p[1] = value;
@@ -44,10 +44,10 @@ GAME_FN(0x4c2c20, CDECLCALL, uint32_t, Surface_FillRect32, (uint32_t unused, Sur
                 p += 8;
             } while (--n != 0);
         }
-        for (uint32_t i = rem; i != 0; i--) {
+        for (uint32_t i = rest; i != 0; i--) {
             *p++ = value;
         }
-        rowAddr += (uint32_t)stride;
+        row += (uint32_t)stride;
     } while (--rows != 0);
     return 0;
 }

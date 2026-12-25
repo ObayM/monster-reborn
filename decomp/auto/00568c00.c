@@ -1,22 +1,25 @@
 #include "../decomp.h"
 
-GAME_FN(0x568c00, CDECLCALL, uint32_t, Deck_AddOnTop, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t sel = param_1 & 1;
-    uint16_t *countp = &GAME_VAR(uint16_t, ADDR(Player_HandCount)) + sel * 0x6a2;
-    uint32_t *base = &Player_Deck + sel * 0x351;
-    uint32_t count = (uint32_t)*countp >> 8;
+/* puts a card on top of a player's deck, shifting the others down */
+GAME_FN(0x568c00, CDECLCALL, uint32_t, Deck_AddOnTop, (uint32_t player, uint32_t *card)) {
+    uint32_t side = player & 1;
+    /* the word at Player_HandCount holds hand_count in its low byte and deck_count in its high
+     * byte; one Player is 0x6a2 uint16s, and 0x351 uint32s, apart */
+    uint16_t *counts = &GAME_VAR(uint16_t, ADDR(Player_HandCount)) + side * 0x6a2;
+    uint32_t *deck = &Player_Deck + side * 0x351;
+    uint32_t count = (uint32_t)*counts >> 8;
 
     if (count != 0) {
         uint32_t i = count;
         do {
-            CALL(Card_Copy, (uint32_t)(base + i), (uint32_t)(base + i - 1));
+            CALL(Card_Copy, (uint32_t)(deck + i), (uint32_t)(deck + i - 1));
             i--;
         } while (i != 0);
     }
 
-    uint32_t w = *countp;
-    uint32_t val = ((w & 0xff00) + 0x100) ^ (w & 0xff);
-    *countp = (uint16_t)val;
+    /* adding 0x100 to the word counts the deck up without touching the hand count */
+    uint32_t word = *counts;
+    *counts = (uint16_t)(((word & 0xff00) + 0x100) ^ (word & 0xff));
 
-    return CALL(Card_Copy, (uint32_t)base, param_2);
+    return CALL(Card_Copy, (uint32_t)deck, (uint32_t)card);
 }

@@ -1,22 +1,14 @@
-#include "../decomp.h"
+#include "../types/display.h"
 
-/* asks the accessor at self+0x20 for a handler; if the handler accepts, forwards self[0x0c] */
-GAME_FN(0x4a8d50, THISCALL, uint32_t, Display_RestoreIfLost, (uint8_t *self))
+/* asks the primary surface's DirectDraw object to restore itself, then puts the screen mode back */
+GAME_FN(0x4a8d50, THISCALL, uint32_t, Display_RestoreIfLost, (Display *self))
 {
-    uint32_t obj;
-    uint32_t tbl;
-    uint32_t fn;
-    uint8_t flag;
-
-    obj = CALL(Surface_GetDirectDraw, (uint32_t)(self + 0x20));
-    if (obj == 0) {
+    uint32_t ddraw = CALL(Surface_GetDirectDraw, &self->primary);
+    if (ddraw == 0)
         return 0;
-    }
-    tbl = FIELD(uint32_t, (void *)obj, 0);
-    fn = FIELD(uint32_t, (void *)tbl, 0x60);
-    if (CALL_THIS(fn, tbl, obj) == 0) {
+    uint32_t vtbl = FIELD(uint32_t, (void *)ddraw, 0);
+    uint32_t restore = FIELD(uint32_t, (void *)vtbl, 0x60);
+    if (CALL_THIS(restore, vtbl, ddraw) == 0)
         return 0;
-    }
-    flag = FIELD(uint8_t, self, 0xc);
-    return CALL(Display_ChangeMode, (uint32_t)self, (uint32_t)flag);
+    return CALL(Display_ChangeMode, self, self->fullscreen);
 }

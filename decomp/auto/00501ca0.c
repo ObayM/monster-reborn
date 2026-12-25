@@ -1,11 +1,13 @@
 #include "../decomp.h"
 
-/* mixes a 32-bit value from *other into *self using a bitwise blend */
+/* Per-byte saturating add of two packed pairs of RGB555 pixels, written back into *self */
 GAME_FN(0x501ca0, THISCALL, uint32_t, PixelPair555_AddSat, (uint32_t *self, uint32_t *other)) {
-    uint32_t uVar1 = *other;
-    uint32_t uVar2 = *self;
-    uint32_t t = ((((uVar1 ^ uVar2) & 0x7bde7bdeu) + (uVar1 & uVar2) * 2u) >> 5) & 0x04210421u;
-    t = (t + 0x3def3defu) ^ 0x3def3defu;
-    *self = (uVar1 - t + uVar2) | t;
+    uint32_t pair = *other;
+    uint32_t held = *self;
+
+    uint32_t carry = (((pair ^ held) & 0x7bde7bde) + (pair & held) * 2) >> 5 & 0x04210421;
+    carry = (carry + 0x3def3def) ^ 0x3def3def;
+
+    *self = (pair - carry) + held | carry;
     return (uint32_t)self;
 }

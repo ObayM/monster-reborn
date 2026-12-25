@@ -1,8 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56b220, CDECLCALL, uint32_t, Terrain_Is, (uint32_t param_1)) {
-    uint32_t r = CALL(Terrain_FromKind, param_1);
-    uint16_t ax = (uint16_t)r;
-    uint32_t cx = Duel_Terrain & 0xf;
-    return ((uint16_t)cx == ax) ? 1 : 0;
+/* Whether the terrain a field spell of this kind makes is the one in play */
+GAME_FN(0x56b220, CDECLCALL, uint32_t, Terrain_Is, (uint32_t kind)) {
+    uint16_t terrain = (uint16_t)CALL(Terrain_FromKind, kind);
+    return DUEL.terrain == terrain;
 }

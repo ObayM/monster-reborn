@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/deck_card_info.h"
 
-/* sets two fields of the object from the caller's argument */
-GAME_FN(0x46ef70, THISCALL, uint32_t, DeckCardInfo_SetCard, (uint8_t *self, uint32_t value)) {
-    FIELD(uint32_t, self, 0x10) = value;
-    FIELD(uint32_t, self, 0x350) = 0;
-    return value;
+/* Shows a card and puts the text scroll bar back to the top. */
+GAME_FN(0x46ef70, THISCALL, uint32_t, DeckCardInfo_SetCard, (DeckCardInfo *self, uint32_t card)) {
+    self->info.card = card;
+    self->scroll.value = 0;
+    return card;
 }

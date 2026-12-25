@@ -1,24 +1,14 @@
 #include "../decomp.h"
 
-/* mixes the low three bytes of self with src through the lookup table at Pixel_MulTable and sets self[3] to 0xff */
-GAME_FN(0x4ee040, THISCALL, uint32_t, Pixel32_MixBothAlphasBgr, (uint8_t *self, uint8_t *src, uint32_t a, uint32_t b)) {
+/* blends the low three bytes of self with src through Pixel_MulTable, each side weighted by its own alpha, and makes self opaque */
+GAME_FN(0x4ee040, THISCALL, uint32_t, Pixel32_MixBothAlphasBgr, (uint8_t *self, uint8_t *src, uint32_t srcLevel, uint32_t dstLevel)) {
     uint8_t *tbl = (uint8_t *)ADDR(Pixel_MulTable);
-    uint32_t hi_src = (uint32_t)tbl[((uint32_t)src[3] << 8) + a] << 8;
-    uint32_t hi_self = (uint32_t)tbl[((uint32_t)self[3] << 8) + b] << 8;
-    uint8_t x, y;
+    uint32_t srcRow = (uint32_t)tbl[(src[3] << 8) + srcLevel] << 8;
+    uint32_t dstRow = (uint32_t)tbl[(self[3] << 8) + dstLevel] << 8;
 
-    x = src[0];
-    y = self[0];
-    self[0] = (uint8_t)(tbl[hi_src + x] + tbl[hi_self + y]);
-
-    y = self[1];
-    x = src[1];
-    self[1] = (uint8_t)(tbl[hi_src + x] + tbl[hi_self + y]);
-
-    x = src[2];
-    y = self[2];
-    self[2] = (uint8_t)(tbl[hi_src + x] + tbl[hi_self + y]);
-
+    self[0] = tbl[srcRow + src[0]] + tbl[dstRow + self[0]];
+    self[1] = tbl[srcRow + src[1]] + tbl[dstRow + self[1]];
+    self[2] = tbl[srcRow + src[2]] + tbl[dstRow + self[2]];
     self[3] = 0xff;
     return (uint32_t)self;
 }

@@ -1,66 +1,67 @@
 #include "../decomp.h"
 
-/* rebuilds the vector at slot (idx+0xb) from the entries of slot (idx+7), either all of them or those whose id matches */
+/* refills shown[idx] from all[idx]: every entry when id is -1, otherwise the consecutive entries
+ * from the first one with this card id on, stopping at the first that does not match */
 GAME_FN(0x466010, THISCALL, void, DeckTable_FilterList, (uint8_t *self, int32_t idx, uint32_t id)) {
-    uint8_t *vec = self + (idx + 0xb) * 16;
-    uint8_t *vec7 = self + (idx + 7) * 16;
-    uint32_t nb = CALL(Vector_AssignRefs, FIELD(uint32_t, vec, 8), FIELD(uint32_t, vec, 8), FIELD(uint32_t, vec, 4));
-    CALL_THIS(AT_Vector_DestroyRefs, vec, nb, FIELD(uint32_t, vec, 8));
-    FIELD(uint32_t, vec, 8) = nb;
+    uint8_t *shown = self + (idx + 0xb) * 16;   /* &self->shown[idx], a Vector: 0x4 first, 0x8 last, 0xc end */
+    uint8_t *all = self + (idx + 7) * 16;       /* &self->all[idx] */
+    uint32_t new_last = CALL(Vector_AssignRefs, FIELD(uint32_t, shown, 8), FIELD(uint32_t, shown, 8), FIELD(uint32_t, shown, 4));
+    CALL_THIS(AT_Vector_DestroyRefs, shown, new_last, FIELD(uint32_t, shown, 8));
+    FIELD(uint32_t, shown, 8) = new_last;
     if (id == 0xffffffff) {
-        int32_t i = 0;
-        uint32_t off = 0;
+        int32_t index = 0;
+        uint32_t offset = 0;
         for (;;) {
-            int32_t cnt;
-            uint32_t first = FIELD(uint32_t, vec7, 4);
-            if (first == 0) cnt = 0;
-            else cnt = (int32_t)(FIELD(uint32_t, vec7, 8) - first) >> 4;
-            if (i >= cnt) break;
-            CALL(Vector8_InsertCopies, vec, FIELD(uint32_t, vec, 8), 1, FIELD(uint32_t, self, idx * 16 + 0x74) + off);
-            i++;
-            off += 0x10;
+            int32_t count;
+            uint32_t first = FIELD(uint32_t, all, 4);
+            if (first == 0) count = 0;
+            else count = (int32_t)(FIELD(uint32_t, all, 8) - first) >> 4;
+            if (index >= count) break;
+            CALL(Vector8_InsertCopies, shown, FIELD(uint32_t, shown, 8), 1, FIELD(uint32_t, self, idx * 16 + 0x74) + offset);
+            index++;
+            offset += 0x10;
         }
     } else {
-        int32_t i = (int32_t)CALL(DeckTable_FindEntry, self, idx, 7, id, 1);
-        uint32_t off = (uint32_t)i << 4;
+        int32_t index = (int32_t)CALL(DeckTable_FindEntry, self, idx, 7, id, 1);
+        uint32_t offset = (uint32_t)index << 4;
         for (;;) {
-            int32_t cnt;
-            uint32_t first = FIELD(uint32_t, vec7, 4);
-            uint32_t r, last, elem;
-            if (first == 0) cnt = 0;
-            else cnt = (int32_t)(FIELD(uint32_t, vec7, 8) - first) >> 4;
-            if (i >= cnt) break;
-            r = CALL(Card_Frame, *(uint32_t *)FIELD(uint32_t, (uint8_t *)(FIELD(uint32_t, self, idx * 16 + 0x74) + off), 4));
-            if ((r & 0xffff) != id) return;
-            last = FIELD(uint32_t, vec, 8);
-            elem = off + FIELD(uint32_t, self, idx * 16 + 0x74);
-            if ((uint32_t)((int32_t)(FIELD(uint32_t, vec, 0xc) - last) >> 4) < 1) {
-                uint32_t a, add, tot, sz, nbuf, rr;
-                a = CALL(Vector_CountRefs, vec);
-                if (a <= 1) add = 1;
-                else add = CALL(Vector_CountRefs, vec);
-                tot = CALL(Vector_CountRefs, vec) + add;
-                sz = ((int32_t)tot < 0) ? 0 : tot;
-                nbuf = CALL(Mem_Alloc, sz << 4);
-                rr = CALL_THIS(AT_Vector_CopyArrayRefs, vec, FIELD(uint32_t, vec, 4), last, nbuf);
-                CALL_THIS(AT_Vector_FillArrayRefs, vec, rr, 1, elem);
-                CALL_THIS(AT_Vector_CopyArrayRefs, vec, last, FIELD(uint32_t, vec, 8), rr + 0x10);
-                CALL_THIS(AT_Vector_DestroyRefs, vec, FIELD(uint32_t, vec, 4), FIELD(uint32_t, vec, 8));
-                CALL(Mem_Free, FIELD(uint32_t, vec, 4));
-                FIELD(uint32_t, vec, 0xc) = (tot << 4) + nbuf;
-                a = CALL(Vector_CountRefs, vec);
-                FIELD(uint32_t, vec, 4) = nbuf;
-                FIELD(uint32_t, vec, 8) = (a + 1) * 16 + nbuf;
+            int32_t count;
+            uint32_t first = FIELD(uint32_t, all, 4);
+            uint32_t frame, last, entry;
+            if (first == 0) count = 0;
+            else count = (int32_t)(FIELD(uint32_t, all, 8) - first) >> 4;
+            if (index >= count) break;
+            frame = CALL(Card_Frame, *(uint32_t *)FIELD(uint32_t, (uint8_t *)(FIELD(uint32_t, self, idx * 16 + 0x74) + offset), 4));
+            if ((frame & 0xffff) != id) return;
+            last = FIELD(uint32_t, shown, 8);
+            entry = offset + FIELD(uint32_t, self, idx * 16 + 0x74);
+            if ((uint32_t)((int32_t)(FIELD(uint32_t, shown, 0xc) - last) >> 4) < 1) {
+                uint32_t ref_count, extra, total, room, buffer, insert_at;
+                ref_count = CALL(Vector_CountRefs, shown);
+                if (ref_count <= 1) extra = 1;
+                else extra = CALL(Vector_CountRefs, shown);
+                total = CALL(Vector_CountRefs, shown) + extra;
+                room = ((int32_t)total < 0) ? 0 : total;
+                buffer = CALL(Mem_Alloc, room << 4);
+                insert_at = CALL_THIS(AT_Vector_CopyArrayRefs, shown, FIELD(uint32_t, shown, 4), last, buffer);
+                CALL_THIS(AT_Vector_FillArrayRefs, shown, insert_at, 1, entry);
+                CALL_THIS(AT_Vector_CopyArrayRefs, shown, last, FIELD(uint32_t, shown, 8), insert_at + 0x10);
+                CALL_THIS(AT_Vector_DestroyRefs, shown, FIELD(uint32_t, shown, 4), FIELD(uint32_t, shown, 8));
+                CALL(Mem_Free, FIELD(uint32_t, shown, 4));
+                FIELD(uint32_t, shown, 0xc) = (total << 4) + buffer;
+                ref_count = CALL(Vector_CountRefs, shown);
+                FIELD(uint32_t, shown, 4) = buffer;
+                FIELD(uint32_t, shown, 8) = (ref_count + 1) * 16 + buffer;
             } else {
-                uint32_t l2;
-                CALL_THIS(AT_Vector_CopyArrayRefs, vec, last, last, last + 0x10);
-                l2 = FIELD(uint32_t, vec, 8);
-                CALL_THIS(AT_Vector_FillArrayRefs, vec, l2, 1 - ((int32_t)(l2 - last) >> 4), elem);
-                CALL(SharedRef_FillRange, last, FIELD(uint32_t, vec, 8), elem);
-                FIELD(uint32_t, vec, 8) += 0x10;
+                uint32_t moved_last;
+                CALL_THIS(AT_Vector_CopyArrayRefs, shown, last, last, last + 0x10);
+                moved_last = FIELD(uint32_t, shown, 8);
+                CALL_THIS(AT_Vector_FillArrayRefs, shown, moved_last, 1 - ((int32_t)(moved_last - last) >> 4), entry);
+                CALL(SharedRef_FillRange, last, FIELD(uint32_t, shown, 8), entry);
+                FIELD(uint32_t, shown, 8) += 0x10;
             }
-            i++;
-            off += 0x10;
+            index++;
+            offset += 0x10;
         }
     }
 }

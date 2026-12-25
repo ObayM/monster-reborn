@@ -1,23 +1,23 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56bf20, CDECLCALL, uint32_t, Monster_CanHitPlayer, (uint32_t p1, int32_t p2)) {
-    uint32_t side = (~p1) & 1;
-    uint32_t base = ADDR(Place_Card) + side * 0xd44;
-    int32_t i;
-    for (i = 0; i < 5; i++) {
-        uint32_t id = GAME_VAR(uint32_t, base) & 0xfff;
-        if (id != 0) {
-            uint32_t r = CALL(Card_Kind, id);
-            if ((r & 0xffff) != 0x52e) return 0;
-            if (CALL(Terrain_Is, 0x14d) == 0) return 0;
-            if ((GAME_VAR(uint8_t, base + 6) & 2) == 0) return 0;
+/* whether the monster may attack the player directly: the other side must be unable to block */
+GAME_FN(0x56bf20, CDECLCALL, uint32_t, Monster_CanHitPlayer, (uint32_t player, int32_t place)) {
+    uint32_t other = ~player & 1;
+    for (int32_t i = 0; i < 5; i++) {
+        uint32_t id = PLACE_OF(other, i)->card.id;
+        if (id == 0) {
+            continue;
         }
-        base += 0x90;
+        if ((uint16_t)CALL(Card_Kind, id) != KIND_THE_LEGENDARY_FISHERMAN) {
+            return 0;
+        }
+        if (CALL(Terrain_Is, KIND_UMI) == 0) {
+            return 0;
+        }
+        if (!PLACE_OF(other, i)->face_up) {
+            return 0;
+        }
     }
-    {
-        uint32_t addr = ADDR(Place_Card) + (uint32_t)p2 * 0x90 + (p1 & 1) * 0xd44;
-        uint32_t v = GAME_VAR(uint16_t, addr) & 0xfff;
-        uint32_t r = CALL(Card_Kind, v);
-        return (r & 0xffff) != 0x5f3;
-    }
+    Place *attacker = PLACE_OF(player, place);
+    return (uint16_t)CALL(Card_Kind, attacker->card.id) != KIND_ZOMBYRA_THE_DARK;
 }

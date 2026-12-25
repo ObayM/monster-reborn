@@ -1,15 +1,17 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
+#include "../types/font.h"
 
+/* Draws the sprite's text at twice the size through a temporary TextImage, which comes out shrunk for smooth edges. */
 GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
-    uint32_t out4 = ORIG_STACK(uint32_t, 0x04);
-    uint32_t out8 = ORIG_STACK(uint32_t, 0x08);
-    uint32_t scratch = ORIG_STACK(uint32_t, 0x0c);
+    Font *font = &FIELD(Font, self, 0x80);
+    uint32_t width = ORIG_STACK(uint32_t, 0x04);
+    uint32_t height = ORIG_STACK(uint32_t, 0x08);
+    uint32_t vertical = ORIG_STACK(uint32_t, 0x0c);
+    /* a TextImage built on the stack for this one draw: a CanvasRef head, then the Font at 0x0c */
     uint32_t obj[25];
     uint8_t *ob = (uint8_t *)obj;
-    uint32_t vt;
-    uint32_t r;
-    uint32_t n1;
-    uint32_t n2;
+    CanvasRef *image = (CanvasRef *)ob;
+    Font *image_font = (Font *)(ob + 0x0c);
 
     obj[0]  = ORIG_STACK(uint32_t, 0x10);
     obj[1]  = ORIG_STACK(uint32_t, 0x14);
@@ -36,62 +38,54 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
     obj[22] = ORIG_STACK(uint32_t, 0x68);
     obj[23] = ORIG_STACK(uint32_t, 0x6c);
 
-    vt = FIELD(uint32_t, self, 0x00);
-    r = CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0x3c), self);
-    if ((uint8_t)r == 0) {
-        CALL(Font_Measure, self + 0x80, &out4, &out8);
+    if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x3c), self) == 0) {
+        CALL(Font_Measure, font, &width, &height);
 
-        if (out4 == 0 || out8 == 0) {
-            out4 = 1;
-            out8 = 1;
+        if (width == 0 || height == 0) {
+            width = 1;
+            height = 1;
         }
 
         if (FIELD(uint8_t, self, 0xd4) != 0) {
-            uint32_t tmp = out4;
-            out4 = out8;
-            out8 = tmp;
+            uint32_t swapped = width;
+            width = height;
+            height = swapped;
         }
 
-        vt = FIELD(uint32_t, self, 0x00);
-        r = CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0x68), self, out4, out8, 1);
-        if (r != 0) {
+        if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x68), self, width, height, 1) != 0)
             return 1;
-        }
     }
 
-    CALL(TextImage_Init, ob);
+    CALL(TextImage_Init, image);
 
-    n1 = String_NoPosition;
-    CALL(String_AssignSub, ob + 0x10, self + 0x84, 0, n1);
+    CALL(String_AssignSub, &image_font->text, &font->text, 0, String_NoPosition);
+    image_font->quality = font->quality;
+    image_font->color1 = font->color1;
+    image_font->back_color = font->back_color;
+    image_font->color2 = font->color2;
+    image_font->height = font->height;
 
-    FIELD(uint32_t, ob, 0x20) = FIELD(uint32_t, self, 0x94);
-    FIELD(uint32_t, ob, 0x28) = FIELD(uint32_t, self, 0x9c);
-    n2 = String_NoPosition;
-    FIELD(uint32_t, ob, 0x2c) = FIELD(uint32_t, self, 0xa0);
-    FIELD(uint32_t, ob, 0x24) = FIELD(uint32_t, self, 0x98);
-    FIELD(uint32_t, ob, 0x30) = FIELD(uint32_t, self, 0xa4);
+    CALL(String_AssignSub, &image_font->face, &font->face, 0, String_NoPosition);
 
-    CALL(String_AssignSub, ob + 0x34, self + 0xa8, 0, n2);
-
-    FIELD(uint32_t, ob, 0x48) = FIELD(uint32_t, self, 0xbc);
-    FIELD(uint32_t, ob, 0x44) = FIELD(uint32_t, self, 0xb8);
-    FIELD(uint8_t,  ob, 0x4e) = FIELD(uint8_t,  self, 0xc2);
-    FIELD(uint8_t,  ob, 0x4c) = FIELD(uint8_t,  self, 0xc0);
+    image_font->weight = font->weight;
+    image_font->line_height = font->line_height;
+    image_font->strikeout = font->strikeout;
+    image_font->italic = font->italic;
     FIELD(uint32_t, ob, 0x58) = FIELD(uint32_t, self, 0xcc);
-    FIELD(uint8_t,  ob, 0x4d) = FIELD(uint8_t,  self, 0xc1);
-    scratch = (scratch & 0xffffff00u) | (uint32_t)FIELD(uint8_t, self, 0xd4);
-    FIELD(uint32_t, ob, 0x50) = FIELD(uint32_t, self, 0xc4);
-    FIELD(uint32_t, ob, 0x54) = FIELD(uint32_t, self, 0xc8);
+    image_font->underline = font->underline;
+    vertical = (vertical & 0xffffff00) | FIELD(uint8_t, self, 0xd4);
+    image_font->offset_x = font->offset_x;
+    image_font->offset_y = font->offset_y;
     FIELD(uint32_t, ob, 0x5c) = FIELD(uint32_t, self, 0xd0);
 
-    CALL(TextImage_SetVertical, ob, scratch);
-    CALL(TextImage_Draw2x, ob);
-    CALL(Blit_DispatchByMode, self, ob, 0, 0, 0, 0, 0);
+    CALL(TextImage_SetVertical, image, vertical);
+    CALL(TextImage_Draw2x, image);
+    CALL(Blit_DispatchByMode, self, image, 0, 0, 0, 0, 0);
 
     FIELD(uint32_t, self, 0xd8) = 2;
-    FIELD(uint32_t, ob, 0x00) = ADDR(TextImage_Vtable);
-    CALL(Font_Destruct, ob + 0x0c);
-    CALL(CanvasRef_Destruct, ob);
+    image->vtbl = ADDR(TextImage_Vtable);
+    CALL(Font_Destruct, image_font);
+    CALL(CanvasRef_Destruct, image);
 
     return 0;
 }

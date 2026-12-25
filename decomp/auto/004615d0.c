@@ -1,12 +1,12 @@
-#include "../decomp.h"
+#include "../types/panel.h"
 
-/* allocates a 4-byte node holding a value and passes it to the method on the member at +0xdc */
-GAME_FN(0x4615d0, THISCALL, void, Panel_AddButton, (uint32_t self, uint32_t value)) {
+/* adds a value to the panel's button list, wrapped in a freshly allocated node */
+GAME_FN(0x4615d0, THISCALL, void, Panel_AddButton, (Panel *self, uint32_t value)) {
     uint32_t *node = (uint32_t *)CALL(Mem_Alloc, 4);
     if (node) {
         *node = value;
-        CALL(Vector_PushNumberRef, self + 0xdc, (uint32_t)node);
+        CALL(Vector_PushNumberRef, &self->buttons, (uint32_t)node);
         return;
     }
-    CALL(Vector_PushNumberRef, self + 0xdc, 0);
+    CALL(Vector_PushNumberRef, &self->buttons, 0);
 }

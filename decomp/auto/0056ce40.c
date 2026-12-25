@@ -1,30 +1,18 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56ce40, CDECLCALL, uint32_t, Banished_CountMonsters, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t sel = param_1 & 1;
-    uint32_t off = sel * 3396u;
-    uint32_t result = 0;
-    uint32_t i;
-    uint8_t count = *(uint8_t *)(uintptr_t)(ADDR(Player_BanishedCount) + off);
-
-    if (count == 0) {
-        return 0;
-    }
-    for (i = 0; ; i++) {
-        uint8_t b = *(uint8_t *)(uintptr_t)(ADDR(Player_BanishedHow) + off + 2 * i);
-        if (b == 0x80) {
-            if (param_2 != 0) {
-                result++;
-            }
+/* Counts the monsters among a player's banished cards; ones marked 0x80 in banished_how count only when asked for. */
+GAME_FN(0x56ce40, CDECLCALL, uint32_t, Banished_CountMonsters, (uint32_t player, uint32_t include_marked)) {
+    Player *self = PLAYER_OF(player);
+    uint32_t monsters = 0;
+    for (uint32_t i = 0; i < self->banished_count; i++) {
+        if ((uint8_t)self->banished_how[i] == 0x80) {
+            if (include_marked)
+                monsters++;
         } else {
-            uint32_t w = *(uint16_t *)(uintptr_t)(ADDR(Player_Banished) + off + 4 * i);
-            uint32_t r = CALL(Card_Type, w & 0xfff);
-            if ((uint16_t)r < 0x15) {
-                result++;
-            }
+            uint32_t type = CALL(Card_Type, self->banished[i].id);
+            if ((uint16_t)type < TYPE_TRAP)
+                monsters++;
         }
-        uint32_t end = *(uint8_t *)(uintptr_t)(ADDR(Player_BanishedCount) + off);
-        if (!((int32_t)(i + 1) < (int32_t)end)) break;
     }
-    return result;
+    return monsters;
 }

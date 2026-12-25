@@ -1,14 +1,13 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-/* remaps an RGB565 pixel through a selected 256-byte gamma table and stores it as RGB555 */
-GAME_FN(0x504340, THISCALL, void, Pixel555_FadeChannels, (uint16_t *p, uint32_t param_2)) {
-    uint32_t base = (param_2 & 0xffu) << 8;
-    uint32_t v = *p;
-    uint32_t ri = (v & 0x7c00u) >> 7;
-    uint32_t gi = (v & 0x03e0u) >> 2;
-    uint32_t bi = ((v & 0xffu) << 3) & 0xffu;
-    uint32_t r = *(const uint8_t *)(ADDR(Pixel_MulTable) + base + ri) & 0xf8u;
-    uint32_t g = *(const uint8_t *)(ADDR(Pixel_MulTable) + base + gi) & 0xf8u;
-    uint32_t b = *(const uint8_t *)(ADDR(Pixel_MulTable) + base + bi) >> 3;
-    *p = (uint16_t)((((r << 5) | g) << 2) | b);
+/* Fades each channel of an RGB555 pixel through the mul table, selected by the low byte of level */
+GAME_FN(0x504340, THISCALL, void, Pixel555_FadeChannels, (uint16_t *self, uint32_t level)) {
+    uint32_t base = (level & 0xff) << 8;
+    uint16_t pixel = *self;
+
+    uint32_t r = TAB8(MUL_TABLE, base + ((pixel & 0x7c00) >> 7)) & 0xf8;
+    uint32_t g = TAB8(MUL_TABLE, base + ((pixel & 0x03e0) >> 2)) & 0xf8;
+    uint32_t b = TAB8(MUL_TABLE, base + ((pixel & 0x00ff) << 3 & 0xff)) >> 3;
+
+    *self = (uint16_t)(((r << 5) | g) << 2 | b);
 }

@@ -4,84 +4,84 @@
 GAME_FN(0x4e6800, CDECLCALL, int32_t, Surface_MosaicRect24In32,
         (uint32_t unused_param, uint8_t *surface, int32_t step, int32_t *in_rect))
 {
-    int32_t rect[4];
-    int32_t *clamped = (int32_t *)(uint32_t)CALL(Canvas_ClipRect, surface, rect, in_rect);
-    int32_t stride = FIELD(int32_t, surface, 8);
-    uint8_t *base = FIELD(uint8_t *, surface, 4);
-    int32_t x0 = clamped[0];
-    int32_t y0 = clamped[1];
-    int32_t x1 = clamped[2];
-    int32_t y1 = clamped[3];
+    int32_t out_rect[4];
+    int32_t *clamped = (int32_t *)(uint32_t)CALL(Canvas_ClipRect, surface, out_rect, in_rect);
+    int32_t pitch = FIELD(int32_t, surface, 8);
+    uint8_t *pixels = FIELD(uint8_t *, surface, 4);
+    int32_t left = clamped[0];
+    int32_t top = clamped[1];
+    int32_t right = clamped[2];
+    int32_t bottom = clamped[3];
 
-    if (y0 >= y1) {
+    if (top >= bottom) {
         return 0;
     }
 
-    uint32_t rowOffset = (uint32_t)y0 * (uint32_t)stride;
-    uint32_t strideStep = (uint32_t)stride * (uint32_t)step;
-    int32_t remainingY = (int32_t)((uint32_t)y1 - (uint32_t)y0);
-    int32_t y = y0;
+    uint32_t row_offset = (uint32_t)top * (uint32_t)pitch;
+    uint32_t pitch_step = (uint32_t)pitch * (uint32_t)step;
+    int32_t rows_left = (int32_t)((uint32_t)bottom - (uint32_t)top);
+    int32_t y = top;
 
     for (;;) {
         y = (int32_t)((uint32_t)y + (uint32_t)step);
 
-        int32_t blockH = remainingY;
-        if (y <= y1) {
-            blockH = step;
+        int32_t block_height = rows_left;
+        if (y <= bottom) {
+            block_height = step;
         }
 
-        if (x0 < x1) {
-            int32_t x = x0;
-            uint32_t offset = rowOffset + (uint32_t)x0 * 4u;
-            uint8_t *p = base + offset;
-            int32_t remainingX = (int32_t)((uint32_t)x1 - (uint32_t)x0);
+        if (left < right) {
+            int32_t x = left;
+            uint32_t offset = row_offset + (uint32_t)left * 4u;
+            uint8_t *block = pixels + offset;
+            int32_t columns_left = (int32_t)((uint32_t)right - (uint32_t)left);
 
             for (;;) {
                 x = (int32_t)((uint32_t)x + (uint32_t)step);
 
-                int32_t blockW;
-                if (x <= x1) {
-                    blockW = step;
+                int32_t block_width;
+                if (x <= right) {
+                    block_width = step;
                 } else {
-                    blockW = remainingX;
+                    block_width = columns_left;
                 }
 
-                uint16_t c16 = *(uint16_t *)p;
-                uint8_t c8 = *(uint8_t *)(p + 2);
+                uint16_t color_low = *(uint16_t *)block;
+                uint8_t color_high = *(uint8_t *)(block + 2);
 
-                if (blockH > 0) {
-                    int32_t h = blockH;
-                    uint8_t *row = p;
+                if (block_height > 0) {
+                    int32_t rows = block_height;
+                    uint8_t *row = block;
                     do {
-                        if (blockW > 0) {
-                            uint8_t *q = row;
-                            int32_t cnt = blockW;
+                        if (block_width > 0) {
+                            uint8_t *pixel = row;
+                            int32_t count = block_width;
                             do {
-                                *(uint16_t *)q = c16;
-                                *(uint8_t *)(q + 2) = c8;
-                                q = q + 4u;
-                                cnt = cnt - 1;
-                            } while (cnt != 0);
+                                *(uint16_t *)pixel = color_low;
+                                *(uint8_t *)(pixel + 2) = color_high;
+                                pixel = pixel + 4u;
+                                count = count - 1;
+                            } while (count != 0);
                         }
-                        row = row + (uint32_t)stride;
-                        h = h - 1;
-                    } while (h != 0);
+                        row = row + (uint32_t)pitch;
+                        rows = rows - 1;
+                    } while (rows != 0);
                 }
 
-                p = p + (uint32_t)step * 4u;
-                remainingX = (int32_t)((uint32_t)remainingX - (uint32_t)step);
+                block = block + (uint32_t)step * 4u;
+                columns_left = (int32_t)((uint32_t)columns_left - (uint32_t)step);
 
-                if (x < x1) {
+                if (x < right) {
                     continue;
                 }
                 break;
             }
         }
 
-        remainingY = (int32_t)((uint32_t)remainingY - (uint32_t)step);
-        rowOffset = rowOffset + strideStep;
+        rows_left = (int32_t)((uint32_t)rows_left - (uint32_t)step);
+        row_offset = row_offset + pitch_step;
 
-        if (y < y1) {
+        if (y < bottom) {
             continue;
         }
         break;
