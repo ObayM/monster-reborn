@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* builds a packed 20-byte record from three packed args, returns 0 if the table flag at 0xa55e00 blocks it, else calls 0x57eac0 on it */
+/* builds a packed 20-byte record from three packed args, returns 0 if the table flag at 0xa55e00 blocks it, else calls Card_TryPlay on it */
 GAME_FN(0x57ee80, CDECLCALL, uint32_t, sub_57ee80, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint16_t s[10];
     uint16_t v;
@@ -25,5 +25,5 @@ GAME_FN(0x57ee80, CDECLCALL, uint32_t, sub_57ee80, (uint32_t p1, uint32_t p2, ui
         if ((GAME_VAR(uint8_t, 0xa55e00 + idx * 0x90 + bit * 0xd44) & 0x20) != 0)
             return 0;
     }
-    return CALL_CDECL(0x57eac0, (uint32_t)(uintptr_t)s, 0);
+    return CALL(Card_TryPlay, (uint32_t)(uintptr_t)s, 0);
 }

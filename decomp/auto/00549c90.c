@@ -9,7 +9,7 @@ struct ThresholdList {
 };
 _Static_assert(offsetof(ThresholdList, values) == 0x28, "ThresholdList");
 
-GAME_FN(0x549c90, THISCALL, void, ThresholdList_DispatchRange_549c90,
+GAME_FN(0x549c90, THISCALL, void, ThresholdList_DispatchRange,
         (ThresholdList *self, int32_t start, int32_t end, int32_t threshold)) {
     for (int32_t i = start; i < end; i++) {
         if (self->values[i] >= threshold) {

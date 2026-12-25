@@ -9,8 +9,8 @@ struct SharedRefLocal {
 };
 _Static_assert(offsetof(SharedRefLocal, obj) == 4 && offsetof(SharedRefLocal, next) == 8 && offsetof(SharedRefLocal, prev) == 0xc, "SharedRefLocal");
 
-/* builds a temporary shared ref around param, calls 0x40c570 with it, then releases it */
-GAME_FN(0x448c50, THISCALL, void, sub_448c50_448c50, (uint32_t self, void **param)) {
+/* builds a temporary shared ref around param, calls Vector_InsertN_40c570 with it, then releases it */
+GAME_FN(0x448c50, THISCALL, void, sub_448c50, (uint32_t self, void **param)) {
     SharedRefLocal ref;
     ref.obj = NULL;
     ref.vtbl = (void *)0x5da438;
@@ -22,7 +22,7 @@ GAME_FN(0x448c50, THISCALL, void, sub_448c50_448c50, (uint32_t self, void **para
         ref.prev = &ref;
         ref.next = &ref;
     }
-    CALL_THIS(0x40c570, self, FIELD(uint32_t, self, 8), 1, &ref);
+    CALL(Vector_InsertN_40c570, self, FIELD(uint32_t, self, 8), 1, &ref);
     ref.vtbl = (void *)0x5da438;
     if (ref.next != NULL) {
         if (ref.next == &ref) {

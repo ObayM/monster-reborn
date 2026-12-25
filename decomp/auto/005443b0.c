@@ -19,7 +19,7 @@ typedef struct LocalStr_5443b0 {
 } LocalStr_5443b0;
 _Static_assert(offsetof(LocalStr_5443b0, str) == 0x04, "LocalStr_5443b0");
 
-GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar_5443b0,
+GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar,
         (uint8_t *param1, uint8_t *param2, uint32_t param3))
 {
     LocalStr_5443b0 local;
@@ -34,14 +34,14 @@ GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar_5443b0,
     s->len = 0;
     s->cap = 0;
 
-    CALL_THIS(0x403f40, s, param2, 0, npos);
+    CALL(String_AssignSub, s, param2, 0, npos);
 
     uint32_t max_len = GAME_VAR(uint32_t, 0x5da354);
     if ((uint32_t)(max_len - s->len) <= 1)
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
 
     uint32_t new_len = s->len + 1;
-    if (CALL_THIS(0x402980, s, new_len, 0) & 0xff) {
+    if (CALL(StrBuf_Reserve, s, new_len, 0) & 0xff) {
         uint32_t data1 = s->data;
         uint32_t len1 = s->len;
         *(uint8_t *)(data1 + len1) = (uint8_t)param3;
@@ -57,14 +57,14 @@ GAME_FN(0x5443b0, CDECLCALL, uint8_t *, String_CopyAppendChar_5443b0,
     out->len = 0;
     out->cap = 0;
 
-    CALL_THIS(0x403f40, out, s, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, s, 0, GAME_VAR(uint32_t, 0x5da354));
 
     uint32_t data = s->data;
     if (data != 0) {
         uint8_t *ref = (uint8_t *)(data - 1);
         uint8_t value = *ref;
         if (value == 0 || value == 0xff) {
-            CALL_CDECL(0x54a2d0, ref);
+            CALL(sub_54a2d0, ref);
         } else {
             *ref = (uint8_t)(value - 1);
         }

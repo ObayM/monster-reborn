@@ -11,13 +11,13 @@ GAME_FN(0x57b9a0, CDECLCALL, uint32_t, sub_57b9a0, (uint8_t *param_1, uint32_t p
     if (code == 0)
         return 0;
 
-    if (CALL_CDECL(0x56a140, (uint32_t)(*(uint8_t *)(param_1 + 2) & 1), low, mid) == 0)
+    if (CALL(sub_56a140, (uint32_t)(*(uint8_t *)(param_1 + 2) & 1), low, mid) == 0)
         return 0;
 
-    if (CALL_CDECL(0x56a000, (uint32_t)(*(uint8_t *)(param_1 + 2) & 1)) == 0) {
+    if (CALL(CountActiveSlots_56a000, (uint32_t)(*(uint8_t *)(param_1 + 2) & 1)) == 0) {
         if ((uint32_t)(*(uint8_t *)(param_1 + 2) & 1) != low)
             return 0;
-        if (CALL_CDECL(0x569e10, low, mid) == 0)
+        if (CALL(sub_569e10, low, mid) == 0)
             return 0;
     }
 
@@ -26,12 +26,12 @@ GAME_FN(0x57b9a0, CDECLCALL, uint32_t, sub_57b9a0, (uint8_t *param_1, uint32_t p
             return 0;
     }
 
-    if ((uint16_t)CALL_CDECL(0x4026c0, code) == 0)
+    if ((uint16_t)CALL(sub_4026c0, code) == 0)
         return 0;
 
     {
-        uint32_t value = CALL_CDECL(0x4026c0, code) & 0xffff;
-        uint32_t result = CALL_CDECL(0x599e30,
+        uint32_t value = CALL(sub_4026c0, code) & 0xffff;
+        uint32_t result = CALL(Selection_Build,
                                      (uint32_t)(*(uint8_t *)(param_1 + 2) & 1),
                                      0x526,
                                      value + 1);

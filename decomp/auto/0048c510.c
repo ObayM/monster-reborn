@@ -19,7 +19,7 @@ _Static_assert(offsetof(Self48, f10) == 0x10 && offsetof(Self48, f11) == 0x11 &&
                offsetof(Self48, counter) == 0x14 && offsetof(Self48, inner) == 0xa4, "Self48");
 
 /* ticks an inner state machine, conditionally advances it, and bumps a mod-36 counter */
-GAME_FN(0x48c510, THISCALL, int32_t, sub_48c510_48c510, (Self48 *self)) {
+GAME_FN(0x48c510, THISCALL, int32_t, sub_48c510, (Self48 *self)) {
     Inner48 *inner = &self->inner;
     uint32_t vt;
 
@@ -40,7 +40,7 @@ GAME_FN(0x48c510, THISCALL, int32_t, sub_48c510_48c510, (Self48 *self)) {
         uint32_t obj = GAME_VAR(uint32_t, 0x5f33e0);
         uint32_t ovt = *(uint32_t *)obj;
         if ((uint8_t)CALL_THIS(*(uint32_t *)(ovt + 0x2c), obj) == 0) {
-            if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) == 0)
+            if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) == 0)
                 goto update;
         }
     }

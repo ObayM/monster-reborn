@@ -33,33 +33,33 @@ GAME_FN(0x48edd0, THISCALL, uint32_t, Map_FindOrInsert_48edd0, (MapHolder *self,
     uint32_t last = (uint32_t)map;
     uint32_t lock, it, flag;
 
-    CALL_THIS(0x5c1e2d, &lock);
+    CALL(CritSec_Enter, &lock);
     uint32_t k = *(volatile uint32_t *)&key;
 
     while (cur != GAME_VAR(uint32_t, 0x5f3448)) {
         last = cur;
-        went_left = (uint8_t)CALL_CDECL(0x48e4c0, k, cur + 0xc);
+        went_left = (uint8_t)CALL(StringLess_48e4c0, k, cur + 0xc);
         if (went_left != 0)
             cur = ((TreeNode *)cur)->left;
         else
             cur = ((TreeNode *)cur)->right;
     }
 
-    CALL_THIS(0x5c1ec9, &lock);
+    CALL_THIS(AT_sub_5c1ec9, &lock);
 
     int do_insert = 1;
     if (self->forceInsert == 0) {
         it = last;
         if (went_left == 0 || last != self->map->first) {
             if (went_left != 0)
-                CALL_THIS(0x48f9c0, &it);
-            do_insert = (uint8_t)CALL_CDECL(0x48e4c0, it + 0xc, k) != 0;
+                CALL(Previous_0x48f9c0, &it);
+            do_insert = (uint8_t)CALL(StringLess_48e4c0, it + 0xc, k) != 0;
         }
     }
 
     uint32_t node;
     if (do_insert) {
-        node = *(uint32_t *)CALL_THIS(0x48f6b0, self, &key, cur, last, k);
+        node = *(uint32_t *)CALL(Tree_Insert, self, &key, cur, last, k);
         *(uint8_t *)&flag = 1;
     } else {
         node = it;

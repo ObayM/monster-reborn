@@ -32,7 +32,7 @@ GAME_FN(0x40c570, THISCALL, void, Vector_InsertN_40c570, (uint32_t self, VSRef *
             VSRef *dst = end;
             VSRef *src;
             for (src = (VSRef *)((uint32_t)end - n * 16); src != end; src++) {
-                CALL_CDECL(0x40c8c0, dst, src);
+                CALL(ListNode_Link_40c8c0, dst, src);
                 dst++;
             }
             VSRef *e = FIELD(VSRef *, self, 8);
@@ -55,19 +55,19 @@ GAME_FN(0x40c570, THISCALL, void, Vector_InsertN_40c570, (uint32_t self, VSRef *
             VSRef *dst = (VSRef *)((uint32_t)pos + n * 16);
             VSRef *p;
             for (p = pos; p != end; p++) {
-                CALL_CDECL(0x40c8c0, dst, p);
+                CALL(ListNode_Link_40c8c0, dst, p);
                 dst++;
             }
             VSRef *e = FIELD(VSRef *, self, 8);
             uint32_t cnt = n - ((uint32_t)((int32_t)((uint32_t)e - (uint32_t)pos) >> 4));
             while (cnt != 0) {
-                CALL_CDECL(0x40c8c0, e, val);
+                CALL(ListNode_Link_40c8c0, e, val);
                 e++;
                 cnt--;
             }
             VSRef *e2 = FIELD(VSRef *, self, 8);
             for (p = pos; p != e2; p++) {
-                CALL_THIS(0x4433f0, p, val);
+                CALL(SharedRef_Assign, p, val);
             }
             FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + n * 16;
             return;
@@ -84,30 +84,30 @@ GAME_FN(0x40c570, THISCALL, void, Vector_InsertN_40c570, (uint32_t self, VSRef *
         }
         int32_t total = (int32_t)(grow + size);
         int32_t alloc = total < 0 ? 0 : total;
-        uint32_t nb = CALL_CDECL(0x54a1d0, (uint32_t)alloc << 4);
+        uint32_t nb = CALL(new_54a1d0, (uint32_t)alloc << 4);
         VSRef *dst = (VSRef *)nb;
         VSRef *p;
         for (p = FIELD(VSRef *, self, 4); p != pos; p++) {
-            CALL_CDECL(0x40c8c0, dst, p);
+            CALL(ListNode_Link_40c8c0, dst, p);
             dst++;
         }
         VSRef *f = dst;
         uint32_t c;
         for (c = n; c != 0; c--) {
-            CALL_CDECL(0x40c8c0, f, val);
+            CALL(ListNode_Link_40c8c0, f, val);
             f++;
         }
         VSRef *d2 = (VSRef *)((uint32_t)dst + n * 16);
         VSRef *e = FIELD(VSRef *, self, 8);
         for (p = pos; p != e; p++) {
-            CALL_CDECL(0x40c8c0, d2, p);
+            CALL(ListNode_Link_40c8c0, d2, p);
             d2++;
         }
         e = FIELD(VSRef *, self, 8);
         for (p = FIELD(VSRef *, self, 4); p != e; p++) {
             CALL_THIS(((uint32_t *)p->vtbl)[0], p, 0);
         }
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 4));
+        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
         uint32_t ob = FIELD(uint32_t, self, 4);
         FIELD(uint32_t, self, 0xc) = (uint32_t)total * 16 + nb;
         if (ob == 0) {

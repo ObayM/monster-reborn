@@ -7,6 +7,6 @@ GAME_FN(0x583340, CDECLCALL, uint32_t, sub_583340, (uint32_t param_1, uint32_t p
     if (param_3 != 0) {
         return 0;
     }
-    iVar1 = (int32_t)CALL_CDECL(0x56cdc0, FIELD(uint8_t, param_1, 2) & 1);
+    iVar1 = (int32_t)CALL(sub_56cdc0, FIELD(uint8_t, param_1, 2) & 1);
     return (uint32_t)(0 < iVar1);
 }

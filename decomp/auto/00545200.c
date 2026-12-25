@@ -43,7 +43,7 @@ _Static_assert(offsetof(FontDrawObj, unk04) == 0x04 &&
 
 
 /* Creates the object's font, draws up to two colored text passes, then restores and deletes the font. */
-GAME_FN(0x545200, THISCALL, void, Font_DrawText_545200,
+GAME_FN(0x545200, THISCALL, void, Font_DrawText,
         (FontDrawObj *self, uint32_t hdc, int32_t x, int32_t y)) {
     const char *face;
     uint32_t hfont;
@@ -90,7 +90,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText_545200,
         first_pending = 0;
         draw_y = (int32_t)((uint32_t)ybase + (uint32_t)y);
         draw_x = (int32_t)((uint32_t)xbase + (uint32_t)x);
-        CALL_THIS(0x545570, self, hdc, draw_x, draw_y, (uint32_t)&self->unk04);
+        CALL(Text_DrawLines, self, hdc, draw_x, draw_y, (uint32_t)&self->unk04);
     }
 
     if (self->color2 != 0xffffffffu) {
@@ -108,7 +108,7 @@ GAME_FN(0x545200, THISCALL, void, Font_DrawText_545200,
         }
 
         CALL_STD(GAME_VAR(uint32_t, 0x5da030), hdc, self->color2);
-        CALL_THIS(0x545570, self, hdc, x, y, (uint32_t)&self->unk04);
+        CALL(Text_DrawLines, self, hdc, x, y, (uint32_t)&self->unk04);
     }
 
     CALL_STD(GAME_VAR(uint32_t, 0x5da048), hdc, oldobj);

@@ -31,7 +31,7 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
     uint32_t vt;
     uint8_t *obj;
 
-    CALL_THIS(0x4880e0, self);
+    CALL(sub_4880e0, self);
     if (self->field_19 != 0) return;
     if (self->field_14 != 0) return;
 
@@ -39,22 +39,22 @@ GAME_FN(0x43f630, THISCALL, void, sub_43f630, (GameObj43f630 *self)) {
     vt = self->vtbl_e8;
     CALL_THIS(((uint32_t *)vt)[1], obj, self->field_1c, self->field_20);
 
-    if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) != 0 ||
-        (uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) != 0) {
+    if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) != 0 ||
+        (uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) != 0) {
         vt = self->vtbl_e8;
         CALL_THIS(((uint32_t *)vt)[4], obj, p0, p1);
-        CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), self->field_20,
+        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), self->field_20,
                   self->field_1c + *p0, *p1 + self->field_20);
-        CALL_CDECL(0x44ef40, 0);
+        CALL(Event_Dispatch, 0);
     }
 
-    if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
-        CALL_THIS(0x43e5e0, obj);
+    if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+        CALL(sub_43e5e0, obj);
     }
 
     if (self->field_10e != 0) {
         self->field_19 = 1;
         self->field_10 = 1;
-        CALL_CDECL(0x44ef40, 1);
+        CALL(Event_Dispatch, 1);
     }
 }

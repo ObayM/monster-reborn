@@ -18,7 +18,7 @@ GAME_FN(0x47c310, THISCALL, uint32_t *, sub_47c310, (uint32_t *self)) {
     uint32_t oldcnt, a, b, w0, w1, w2, w3;
     uint32_t *p;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
     self[4] = 0;
     self[5] = 0x5da720;
 
@@ -26,10 +26,10 @@ GAME_FN(0x47c310, THISCALL, uint32_t *, sub_47c310, (uint32_t *self)) {
     GAME_VAR(uint32_t, 0x5f33e8) = oldcnt + 1;
 
     if (oldcnt == 0) {
-        p = (uint32_t *)CALL_CDECL(0x54a1d0, 0x8c);
+        p = (uint32_t *)CALL(new_54a1d0, 0x8c);
         if (p != NULL) {
-            CALL_THIS(0x417f80, p);
-            CALL_THIS(0x44c710, (uint8_t *)p + 0x5c);
+            CALL(sub_417f80, p);
+            CALL(sub_44c710, (uint8_t *)p + 0x5c);
 
             p[0] = 0x5da4b0;
             *((uint8_t *)p + 0x6c) = 0;
@@ -37,14 +37,14 @@ GAME_FN(0x47c310, THISCALL, uint32_t *, sub_47c310, (uint32_t *self)) {
             p[0x1d] = 0;
             p[0x1c] = 0;
 
-            CALL_THIS(0x486050, (uint8_t *)p + 0x7c, alloc1);
+            CALL(sub_486050, (uint8_t *)p + 0x7c, alloc1);
             p[0] = 0x5da45c;
         }
         GAME_VAR(uint32_t *, 0x5f33ec) = p;
 
-        a = CALL_THIS(0x40e960, s1, (const char *)0x5eb7d4, alloc2);
-        b = CALL_THIS(0x40e960, s2, (const char *)0x5eb5e0, alloc3);
-        CALL_CDECL(0x40eed0, tmp, b, a);
+        a = CALL(String_Construct, s1, (const char *)0x5eb7d4, alloc2);
+        b = CALL(String_Construct, s2, (const char *)0x5eb5e0, alloc3);
+        CALL(StrCopyAppend_40eed0, tmp, b, a);
 
         w0 = load_le32(tmp + 0);
         w1 = load_le32(tmp + 4);
@@ -53,8 +53,8 @@ GAME_FN(0x47c310, THISCALL, uint32_t *, sub_47c310, (uint32_t *self)) {
 
         CALL_THIS(*(uint32_t *)p[0], p, w0, w1, w2, w3);
 
-        CALL_THIS(0x402850, (uint32_t *)s2, 1);
-        CALL_THIS(0x402850, (uint32_t *)s1, 1);
+        CALL(RefString_Release, (uint32_t *)s2, 1);
+        CALL(RefString_Release, (uint32_t *)s1, 1);
     }
 
     self[6] = 0;

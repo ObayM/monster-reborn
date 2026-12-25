@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* Decides whether a card effect/action can be used; returns 1/0 or the result of sub_5ae0a0 */
-GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0_5adec0, (uint32_t p, uint32_t slot)) {
+GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0, (uint32_t p, uint32_t slot)) {
     uint32_t side = p & 1;
     uint32_t off = slot * 0x90 + side * 0xd44;
     uint32_t id = FIELD(uint32_t, (uint8_t *)0xa55d74, off) & 0xfff;
     uint16_t *flags = (uint16_t *)((uint8_t *)0xa55d7a + off);
     uint32_t loc[3];
-    uint32_t cid = CALL_CDECL(0x4022e0, id) & 0xffff;
+    uint32_t cid = CALL(Card_GetId, id) & 0xffff;
     int common = 0;
 
     if (cid <= 0x4db) {
@@ -17,8 +17,8 @@ GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0_5adec0, (uint32_t p, uint32_t 
         }
     } else if (cid == 0x59e) {
         if (*(uint8_t *)flags & 2) {
-            if (CALL_CDECL(0x569d50, 1 - p) == 0) {
-                if ((int32_t)CALL_CDECL(0x569d50, p) > 1)
+            if (CALL(CountActiveSlots_569d50, 1 - p) == 0) {
+                if ((int32_t)CALL(CountActiveSlots_569d50, p) > 1)
                     return 1;
             }
         }
@@ -47,18 +47,18 @@ GAME_FN(0x5adec0, CDECLCALL, uint32_t, sub_5adec0_5adec0, (uint32_t p, uint32_t 
     }
     (void)common;
 
-    if (CALL_CDECL(0x567620, id, 0xffffffff) != 0 && (*(uint8_t *)flags & 2) == 0)
+    if (CALL(Card_IsSpecial_567620, id, 0xffffffff) != 0 && (*(uint8_t *)flags & 2) == 0)
         return 1;
 
     {
         uint16_t f = *flags;
         if (f & 2) {
-            CALL_CDECL(0x56dd30, p, slot, (uint32_t)loc);
+            CALL(Duel_CalcCardValue, p, slot, (uint32_t)loc);
         } else {
             *flags = f | 2;
-            CALL_CDECL(0x56dd30, p, slot, (uint32_t)loc);
+            CALL(Duel_CalcCardValue, p, slot, (uint32_t)loc);
             *flags &= 0xfffd;
         }
     }
-    return CALL_CDECL(0x5ae0a0, p, loc[1], loc[2]);
+    return CALL(sub_5ae0a0, p, loc[1], loc[2]);
 }

@@ -14,16 +14,16 @@ GAME_FN(0x547a20, THISCALL, int32_t, sub_547a20, (uint8_t *self)) {
         return 2;
     }
     if (type >= 0 && type <= 2) {
-        mem = CALL_CDECL(0x54a1d0, 0x228);
+        mem = CALL(new_54a1d0, 0x228);
         if (mem != 0) {
-            obj = CALL_THIS(0x547bf0, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
+            obj = CALL(sub_547bf0, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
         } else {
             obj = 0;
         }
     } else if (type >= 3 && type <= 0x12) {
-        mem = CALL_CDECL(0x54a1d0, 0x4a4);
+        mem = CALL(new_54a1d0, 0x4a4);
         if (mem != 0) {
-            obj = CALL_THIS(0x548390, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
+            obj = CALL(Obj_Ctor, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
         } else {
             obj = 0;
         }

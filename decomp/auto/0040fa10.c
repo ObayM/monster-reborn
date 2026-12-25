@@ -11,7 +11,7 @@ GAME_FN(0x40fa10, THISCALL, uint32_t, sub_40fa10, (uint8_t *self)) {
     FIELD(uint8_t, self, 0x20) = 0;
     FIELD(uint32_t, self, 0x28) = old24;
     FIELD(uint32_t, self, 0x30) = cnt + 1;
-    CALL_THIS(0x54b100, self);
+    CALL(sub_54b100, self);
     if (a != FIELD(uint32_t, self, 0x14) || b != FIELD(uint32_t, self, 0x18) || c != FIELD(uint32_t, self, 0x10)) {
         FIELD(uint32_t, self, 0x30) = 0;
     }

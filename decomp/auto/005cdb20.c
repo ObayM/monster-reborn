@@ -38,7 +38,7 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
     GAME_VAR(int32_t, 0xa5994c) += 1;
     if (GAME_VAR(int32_t, 0xa59948) > 0) {
         GAME_VAR(int32_t, 0xa5994c) -= 1;
-        CALL_CDECL(0x5c646e, 0x13);
+        CALL(CrtLock_5c646e, 0x13);
         locked = 1;
     } else {
         locked = 0;
@@ -50,8 +50,8 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
         w2 = (w2 & ~0xffu) | *s2++;
         w1 = (w1 & ~0xffu) | *s1++;
         if ((uint8_t)w1 == (uint8_t)w2) continue;
-        w1 = CALL_CDECL(0x5c4202, w1);
-        w2 = CALL_CDECL(0x5c4202, w2);
+        w1 = CALL(CRT_ToLower_5c4202, w1);
+        w2 = CALL(CRT_ToLower_5c4202, w2);
         if ((uint8_t)w1 == (uint8_t)w2) continue;
         w2 = (uint8_t)w1 < (uint8_t)w2 ? 0xffffffffu : 1;
         break;
@@ -61,7 +61,7 @@ GAME_FN(0x5cdb20, CDECLCALL, int32_t, StrICmp_5cdb20, (const uint8_t *s1, const 
     if (locked == 0) {
         GAME_VAR(int32_t, 0xa5994c) -= 1;
     } else {
-        CALL_CDECL(0x5c64cf, 0x13);
+        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x13);
     }
     return res;
 }

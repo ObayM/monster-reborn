@@ -6,7 +6,7 @@ GAME_FN(0x44cce0, THISCALL, uint32_t *, sub_44cce0, (uint32_t *self, uint32_t fl
     self[0] = 0x5db234;
     GAME_VAR(uint32_t, 0x5f3400) = 0;
     if ((al & 1) != 0) {
-        CALL_CDECL(0x54a2d0, (uint32_t)self);
+        CALL(sub_54a2d0, (uint32_t)self);
     }
     return self;
 }

@@ -56,15 +56,15 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
             uint8_t *p = (uint8_t *)FIELD(uint32_t, vec, 4) + idx * 16 + 0x10;
             uint8_t *end = (uint8_t *)FIELD(uint32_t, vec, 8);
             while (p != end) {
-                CALL_THIS(0x4433f0, p - 0x10, p);
+                CALL(SharedRef_Assign, p - 0x10, p);
                 p += 0x10;
             }
             end = (uint8_t *)FIELD(uint32_t, vec, 8);
-            CALL_THIS(0x478450, vec, end - 0x10, end);
+            CALL_THIS(AT_Array_DestroyRange, vec, end - 0x10, end);
             FIELD(uint32_t, vec, 8) = (uint32_t)(FIELD(uint32_t, vec, 8) - 0x10);
         }
-        CALL_CDECL(0x45c840, (uint32_t)(w & 1), (uint32_t)((w >> 6) & 0xff));
-        CALL_THIS(0x41e360, self);
+        CALL(Vec8_RemoveAt, (uint32_t)(w & 1), (uint32_t)((w >> 6) & 0xff));
+        CALL(sub_41e360, self);
     } else if ((w & 0x3e) < 10 && (w & 0x3fc0) >= 0x400) {
         e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
         SRef_CopyFrom_41d6c0(L, e);
@@ -92,9 +92,9 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
             v[3] = 0;
         }
         v[1] = (uint32_t)L->obj;
-        CALL_THIS(0x41e990, self + (*(uint8_t *)p3 & 1) * 0x460, v[0], v[1], v[2], v[3]);
-        CALL_CDECL(0x45c640, (uint32_t)(*(uint8_t *)p3 & 1));
-        CALL_THIS(0x41e360, self);
+        CALL(sub_41e990, self + (*(uint8_t *)p3 & 1) * 0x460, v[0], v[1], v[2], v[3]);
+        CALL(Vec8_PushSlot, (uint32_t)(*(uint8_t *)p3 & 1));
+        CALL(sub_41e360, self);
     } else {
         if ((w & 0x3e) < 10 && (w & 0x3fc0) >= 0x400) {
             e = (SRef *)(self + (((w >> 1) & 0x1f) + 0x11 + (uint32_t)(w & 1) * 0x46) * 16);
@@ -113,7 +113,7 @@ GAME_FN(0x41d6c0, THISCALL, void, sub_41d6c0, (uint8_t *self, uint16_t *p2, uint
         }
     }
 
-    CALL_THIS(0x4189d0, L->obj, p3);
+    CALL(sub_4189d0, L->obj, p3);
 
     L->vtbl = 0x5da440;
     if (L->next != NULL) {

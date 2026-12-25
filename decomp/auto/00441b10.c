@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes an object's placement state and lays out its entries in a loop */
-GAME_FN(0x441b10, THISCALL, void, sub_441b10_441b10, (void *self, uint32_t arg))
+GAME_FN(0x441b10, THISCALL, void, sub_441b10, (void *self, uint32_t arg))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t objA, vtbl, fn, retObj, arr, obj;
@@ -9,7 +9,7 @@ GAME_FN(0x441b10, THISCALL, void, sub_441b10_441b10, (void *self, uint32_t arg))
     int32_t delta, base;
     uint32_t i, countNow, coord, y, offset;
 
-    CALL_THIS(0x488100, self, arg);
+    CALL(sub_488100, self, arg);
 
     if (FIELD(uint32_t, self, 0x14) != 0) {
         return;
@@ -77,7 +77,7 @@ GAME_FN(0x441b10, THISCALL, void, sub_441b10_441b10, (void *self, uint32_t arg))
 
         FIELD(uint32_t, frame, 0x28) = y;
 
-        high = CALL_CDECL(0x599840);
+        high = CALL(GetHighByte_a55c8a);
         ecxVal = FIELD(uint32_t, self, 0x174) - high;
         cond = ((int32_t)i >= (int32_t)ecxVal) ? 1u : 0u;
 

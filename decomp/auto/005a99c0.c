@@ -2,15 +2,15 @@
 
 /* picks up to N card-type bits for a player, filling leftover bits from random slots */
 GAME_FN(0x5a99c0, CDECLCALL, uint32_t, sub_5a99c0, (uint32_t player, uint32_t param_2)) {
-    uint32_t mode_bit = (((uint32_t)GAME_VAR(uint8_t, 0xA54E5C) >> 1) & 3) >> (player & 31) & 1;
+    uint32_t mode_bit = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (player & 31) & 1;
     if (mode_bit == 0) {
         uint16_t cfg = GAME_VAR(uint16_t, 0xA57810);
         if ((cfg & 0xfe00) != 0) {
             GAME_VAR(uint16_t, 0xA57822) = GAME_VAR(uint16_t, 0xA558B4);
             return 1;
         }
-        CALL_CDECL(0x5bf800, 0xf2);
-        CALL_CDECL(0x5bf9a0, 5, param_2);
+        CALL(sub_5bf800, 0xf2);
+        CALL(SetGlobalPair_5bf9a0, 5, param_2);
         cfg = GAME_VAR(uint16_t, 0xA57810);
         GAME_VAR(uint16_t, 0xA57810) = (uint16_t)(((cfg & 0xfe00) + 0x200) ^ (cfg & 0x1ff));
         return 0;
@@ -23,11 +23,11 @@ GAME_FN(0x5a99c0, CDECLCALL, uint32_t, sub_5a99c0, (uint32_t player, uint32_t pa
     uint32_t alt = 1 - player;
     int32_t iters = 2;
     do {
-        slot = (int32_t)CALL_CDECL(0x5b0090, player, alt, slot, 1, 0);
+        slot = (int32_t)CALL(Slot_PickBest, player, alt, slot, 1, 0);
         if (slot >= 0) {
             uint32_t bank = (uint32_t)((-1 - player) & 1);
             uint16_t raw = FIELD(uint16_t, (void *)0xa55d74, (uint32_t)slot * 0x90 + bank * 0xd44);
-            uint32_t u = CALL_CDECL(0x402650, (uint32_t)(raw & 0xfff)) & 0xffff;
+            uint32_t u = CALL(sub_402650, (uint32_t)(raw & 0xfff)) & 0xffff;
             if (u > 0 && u < 7) {
                 uint32_t bit = 1u << ((u - 1) & 31);
                 if ((want & bit) != 0 && need != 0) {
@@ -42,7 +42,7 @@ GAME_FN(0x5a99c0, CDECLCALL, uint32_t, sub_5a99c0, (uint32_t player, uint32_t pa
     if ((int32_t)need > 0) {
         int32_t cnt = (int32_t)need;
         do {
-            int32_t r = (int32_t)CALL_CDECL(0x5bddb0, 6);
+            int32_t r = (int32_t)CALL(Rand_Range, 6);
             int32_t j = 0;
             for (;;) {
                 uint32_t bit = 1u << (((j + r) % 6) & 31);

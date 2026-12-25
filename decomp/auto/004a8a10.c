@@ -7,7 +7,7 @@ GAME_FN(0x4a8a10, THISCALL, void, sub_4a8a10, (uint8_t *self)) {
     if (FIELD(uint32_t, self, 0x8) != 0) {
         uint32_t vt = FIELD(uint32_t, self, 0xa0);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0x5c), self + 0xa0);
-        CALL_THIS(0x4a62c0, self + 0x1a0);
+        CALL(ReleaseInterface_4a62c0, self + 0x1a0);
         vt = FIELD(uint32_t, self, 0x20);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0x5c), self + 0x20);
         if (FIELD(uint8_t, self, 0xc) != 0) {

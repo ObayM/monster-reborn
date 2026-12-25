@@ -42,7 +42,7 @@ GAME_FN(0x55c4a0, THISCALL, uint32_t *, sub_55c4a0, (uint32_t *self, uint32_t a0
     args[0] = 0x5da670;
     if (edx != 0) {
         if (edx == (uint32_t *)args) {
-            CALL_CDECL(0x54a2d0, args[1]);
+            CALL(sub_54a2d0, args[1]);
         } else {
             edx[3] = args[3];
             ((uint32_t *)args[3])[2] = args[2];

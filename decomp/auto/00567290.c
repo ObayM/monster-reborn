@@ -16,13 +16,13 @@ struct CountedList {
 };
 _Static_assert(offsetof(CountedList, count) == 8, "CountedList");
 
-GAME_FN(0x567290, THISCALL, uint32_t, List_RemoveNode_567290, (CountedList *self, uint32_t *out_next, ListNode *node)) {
+GAME_FN(0x567290, THISCALL, uint32_t, List_RemoveNode, (CountedList *self, uint32_t *out_next, ListNode *node)) {
     uint32_t saved_next = (uint32_t)node->next;
 
     node->prev->next = node->next;
     node->next->prev = node->prev;
 
-    CALL_CDECL(0x54a2d0, node);
+    CALL(sub_54a2d0, node);
 
     self->count = self->count - 1;
     *out_next = saved_next;

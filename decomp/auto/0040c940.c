@@ -5,17 +5,17 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
     GAME_VAR(uint16_t, 0x00a582a0) = (uint16_t)(((uint32_t)param_2 << 1) | (param_1 & 1u));
     GAME_VAR(uint16_t, 0x00a582a2) = 0;
 
-    CALL_CDECL(0x005bddf0, 0x00a582a4u, 0x200u);
-    CALL_CDECL(0x005bddf0, 0x00a584a4u, 0x100u);
+    CALL(MemZero_5bddf0, 0x00a582a4u, 0x200u);
+    CALL(MemZero_5bddf0, 0x00a584a4u, 0x100u);
 
-    uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, 0x00a54e5c) >> 1) & 3u) >> (param_1 & 31u)) & 1u;
+    uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u) >> (param_1 & 31u)) & 1u;
     if (param_2 < 6 || bit == 0) {
-        CALL_CDECL(0x00599e30, param_1, param_3, param_4);
+        CALL(Selection_Build, param_1, param_3, param_4);
 
-        uint32_t alloc = CALL_CDECL(0x0054a1d0, 0x2b4u);
+        uint32_t alloc = CALL(new_54a1d0, 0x2b4u);
         uint32_t item = 0;
         if (alloc != 0) {
-            item = CALL_THIS(0x0043a060, alloc, param_1, (uint32_t)param_2);
+            item = CALL(DuelList_Construct, alloc, param_1, (uint32_t)param_2);
         }
 
         uint32_t base = GAME_VAR(uint32_t, 0x005f3280);
@@ -33,8 +33,8 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
     }
 
     if (param_2 == 6) {
-        uint32_t r = CALL_CDECL(0x00402460, param_3);
-        CALL_CDECL(0x005af5a0, param_1, r, param_4);
+        uint32_t r = CALL(Card_GetIntID, param_3);
+        CALL(sub_5af5a0, param_1, r, param_4);
         return;
     }
 
@@ -47,6 +47,6 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
         shifted = (uint32_t)(param_2 - 0x17);
     }
 
-    uint32_t r = CALL_CDECL(0x00402460, param_3);
-    CALL_CDECL(0x005afe10, param_1, r, param_4, shifted);
+    uint32_t r = CALL(Card_GetIntID, param_3);
+    CALL(NumberMatchingCards_5afe10, param_1, r, param_4, shifted);
 }

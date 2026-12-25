@@ -1,12 +1,12 @@
 #include "../decomp.h"
 
 /* scans a player's list of entries, returning a flag/value picked from the last matching entry */
-GAME_FN(0x56c210, CDECLCALL, uint32_t, sub_56c210_56c210, (uint32_t a, uint32_t b)) {
-    uint32_t *pp = (uint32_t *)CALL_CDECL(0x5700f0, a, 0, b);
+GAME_FN(0x56c210, CDECLCALL, uint32_t, sub_56c210, (uint32_t a, uint32_t b)) {
+    uint32_t *pp = (uint32_t *)CALL(sub_5700f0, a, 0, b);
     uint32_t side = a & 1;
     uint32_t off = b * 0x90 + side * 0xd44;
     uint32_t res = ((*pp >> 12) & 1) ^ (GAME_VAR(uint32_t, 0xa55e00 + off) & 1);
-    uint32_t flag = CALL_CDECL(0x56c460, a, b);
+    uint32_t flag = CALL(sub_56c460, a, b);
     int32_t i = 0;
     if (GAME_VAR(uint16_t, 0xa55d7e + off) != 0) {
         uint32_t p = 0xa55dc0 + off;
@@ -26,12 +26,12 @@ GAME_FN(0x56c210, CDECLCALL, uint32_t, sub_56c210_56c210, (uint32_t a, uint32_t 
                     if ((g & 0x10000) == 0 && (g & 0x10) == 0) {
                         if (flag != 0) {
                             uint32_t v = GAME_VAR(uint16_t, 0xa55d74 + o2) & 0xfff;
-                            if ((uint16_t)CALL_CDECL(0x4025d0, v) != 0x15)
+                            if ((uint16_t)CALL(Bits_Get20, v) != 0x15)
                                 goto next;
                         }
                         {
                             uint32_t v = GAME_VAR(uint16_t, 0xa55d74 + o2) & 0xfff;
-                            uint32_t id = CALL_CDECL(0x4022e0, v) & 0xffff;
+                            uint32_t id = CALL(Card_GetId, v) & 0xffff;
                             if (id == 0x42c || id == 0x5ea) {
                                 res = lo;
                             } else if (id == 0x4ea) {
@@ -42,15 +42,15 @@ GAME_FN(0x56c210, CDECLCALL, uint32_t, sub_56c210_56c210, (uint32_t a, uint32_t 
                 }
             } else if (kind == 3 || kind == 0xd) {
                 if (flag != 0) {
-                    if ((uint16_t)CALL_CDECL(0x4025d0, bx) == 0x16)
+                    if ((uint16_t)CALL(Bits_Get20, bx) == 0x16)
                         goto next;
                 }
-                if (CALL_CDECL(0x567620, bx, 0xffffffff) != 0) {
-                    if (CALL_CDECL(0x569b00, 0x5fa) != 0)
+                if (CALL(Card_IsSpecial_567620, bx, 0xffffffff) != 0) {
+                    if (CALL(sub_569b00, 0x5fa) != 0)
                         goto next;
                 }
                 {
-                    uint32_t id = CALL_CDECL(0x4022e0, bx) & 0xffff;
+                    uint32_t id = CALL(Card_GetId, bx) & 0xffff;
                     if (id == 0x42c || id == 0x3de || id == 0x228 || id == 0x280 ||
                         id == 0x403 || id == 0x4ea || id == 0x4bd || id == 0x4e7 ||
                         id == 0x5ea) {

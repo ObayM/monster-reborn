@@ -12,5 +12,5 @@ GAME_FN(0x405c60, CDECLCALL, uint32_t, sub_405c60, (void)) {
         GAME_VAR(uint16_t, 0xa550a6) =
             (uint16_t)(((uint16_t)a6 << 8) | (uint16_t)(a5 & 1));
     }
-    return CALL_CDECL(0x405cb0);
+    return CALL(sub_405cb0);
 }

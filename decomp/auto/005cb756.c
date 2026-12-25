@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT _read (read_nolock): reads from a file handle, translating CRLF to LF in text mode */
-GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read_5cb756, (int32_t fh, char *buf, uint32_t count)) {
+GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read, (int32_t fh, char *buf, uint32_t count)) {
     uint32_t *pi;
     uint32_t off;
     uint32_t nread;
@@ -31,11 +31,11 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read_5cb756, (int32_t fh, char *buf, u
     if (CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, *pi, off), (uint32_t)rd, count, (uint32_t)&nread, 0) == 0) {
         err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
         if (err == 5) {
-            FIELD(uint32_t, CALL_CDECL(0x5c8513), 0) = 9;
-            FIELD(uint32_t, CALL_CDECL(0x5c851c), 0) = 5;
+            FIELD(uint32_t, CALL(sub_5c8513), 0) = 9;
+            FIELD(uint32_t, CALL(sub_5c851c), 0) = 5;
         } else {
             if (err == 0x6d) return 0;
-            CALL_CDECL(0x5c84a0, err);
+            CALL(DosMapErr_5c84a0, err);
         }
         return -1;
     }
@@ -74,7 +74,7 @@ GAME_FN(0x5cb756, CDECLCALL, int32_t, CRT_Read_5cb756, (int32_t fh, char *buf, u
                         if (dst == buf && c2 == '\n') {
                             *dst++ = '\n';
                         } else {
-                            CALL_CDECL(0x5cb3e6, (uint32_t)fh, 0xffffffff, 1);
+                            CALL(CRT_lseek, (uint32_t)fh, 0xffffffff, 1);
                             if (c2 != '\n') *dst++ = '\r';
                         }
                     } else {

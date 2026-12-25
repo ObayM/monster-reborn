@@ -5,11 +5,11 @@ static void RemapPixel3(uint8_t *p, uint8_t *table)
     uint32_t t0 = table[p[0]];
     uint32_t t1 = table[p[1]];
     uint32_t t2 = table[p[2]];
-    CALL_THIS(0x4d9c90, p, t0, t1, t2);
+    CALL(sub_4d9c90, p, t0, t1, t2);
 }
 
 /* Remaps the pixels of the clamped rectangle through a 256-byte table selected by pal_id */
-GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect_51c600,
+GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect,
         (uint32_t param_1, uint8_t *img, int32_t pal_id, int32_t *rect_in))
 {
     int32_t local_rect[4];
@@ -25,7 +25,7 @@ GAME_FN(0x51c600, CDECLCALL, uint32_t, ImgBuf_RemapRect_51c600,
     uint8_t *row;
 
     (void)param_1;
-    rect = (int32_t *)CALL_THIS(0x496c10, img, local_rect, rect_in);
+    rect = (int32_t *)CALL(Rect_Clamp, img, local_rect, rect_in);
     base = FIELD(uint32_t, img, 4);
     stride = FIELD(int32_t, img, 8);
     left = rect[0];

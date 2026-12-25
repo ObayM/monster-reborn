@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks a per-unit flag/status word and advances a global 2-byte state machine */
-GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420_57d420, (uint32_t param_1)) {
+GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420, (uint32_t param_1)) {
     uint16_t unit = *(const volatile uint16_t *)(param_1 + 2);
     uint32_t bit = (uint32_t)unit & 1u;
     uint32_t flags = ((uint32_t)*(volatile uint8_t *)0xa54e5c >> 1) & 3u;
@@ -16,8 +16,8 @@ GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420_57d420, (uint32_t param_1)) {
     }
     uint32_t state = (*(volatile uint32_t *)0xa55c8c & 0xffffu) >> 8;
     if (state == 0) {
-        CALL_CDECL(0x5bf800, 0x1d);
-        CALL_CDECL(0x5bf9a0, 1, 0);
+        CALL(sub_5bf800, 0x1d);
+        CALL(SetGlobalPair_5bf9a0, 1, 0);
         uint32_t d = *(volatile uint32_t *)0xa55c8c;
         uint32_t hi = (d & 0xff00u) + 0x100u;
         uint32_t lo = d & 0xffu;
@@ -26,7 +26,7 @@ GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420_57d420, (uint32_t param_1)) {
     }
     if (state == 1) {
         if (*(volatile uint16_t *)0xa558b4 != 0) {
-            CALL_CDECL(0x578460, bit, 2000);
+            CALL(sub_578460, bit, 2000);
             return 1;
         }
         return -1;

@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* checks a per-state table and card id to see if the condition matching the encoded state byte param_2 holds for card *param_1 */
-GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0_57aaa0, (uint16_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0, (uint16_t *param_1, uint32_t param_2)) {
     uint16_t card = *param_1;
     uint32_t lo = param_2 & 0xff;
     uint32_t hi = (param_2 >> 8) & 0xff;
-    uint32_t r = CALL_CDECL(0x56f6d0, lo, hi);
+    uint32_t r = CALL(sub_56f6d0, lo, hi);
     /* original spills the call result over its dead first-argument stack slot */
     *(uint32_t *)((uint8_t *)guest_frame() + 0x14) = r;
     uint16_t s = (uint16_t)r;
@@ -13,9 +13,9 @@ GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0_57aaa0, (uint16_t *param_1, ui
     if (hi < 5) {
         uint32_t off = hi * 0x90 + (lo & 1) * 0xd44;
         if ((*(uint32_t *)((uint8_t *)0xa55d74 + off) & 0xfff) != 0
-            && CALL_CDECL(0x56c460, lo, hi) == 0
+            && CALL(sub_56c460, lo, hi) == 0
             && (*(uint8_t *)((uint8_t *)0xa55d7a + off) & 2) != 0) {
-            uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)card) & 0xffff;
+            uint32_t id = CALL(Card_GetId, (uint32_t)card) & 0xffff;
             if (id > 0x296) {
                 if (id == 0x297) return s == 8;
                 if (id == 0x40c) return s == 0x12;
@@ -25,7 +25,7 @@ GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0_57aaa0, (uint16_t *param_1, ui
             if (id == 0x296) return s == 6;
             switch (id) {
             case 0x28c: return s == 0xf;
-            case 0x28f: return (int32_t)CALL_CDECL(0x56d5c0, lo, hi) > 0;
+            case 0x28f: return (int32_t)CALL(sub_56d5c0, lo, hi) > 0;
             case 0x293: return s == 7;
             case 0x295: return s == 10;
             default: return 0;

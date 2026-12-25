@@ -19,7 +19,7 @@ GAME_FN(0x584d00, CDECLCALL, uint16_t, sub_584d00, (CardInfo *p)) {
     uint32_t bit = (uint32_t)(p->flags06 & 1);
 
     if ((p->flags04 & 4) == 0) {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)p->id) & 0xffff;
+        uint32_t id = CALL(Card_GetId, (uint32_t)p->id) & 0xffff;
         uint32_t val = 0;
 
         if (id == 0x3ee) {
@@ -33,7 +33,7 @@ GAME_FN(0x584d00, CDECLCALL, uint16_t, sub_584d00, (CardInfo *p)) {
             case 4: val = 1000; break;
             }
         }
-        eax = CALL_CDECL(0x5787f0, bit, val);
+        eax = CALL(sub_5787f0, bit, val);
     } else {
         eax = (uint32_t)(uintptr_t)p;
     }

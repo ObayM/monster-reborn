@@ -11,7 +11,7 @@ _Static_assert(offsetof(Unk58de30, w0) == 0 &&
                offsetof(Unk58de30, b4) == 4, "Unk58de30");
 
 /* conditionally posts an event based on a table entry selected by a per-player word */
-GAME_FN(0x58de30, CDECLCALL, uint32_t, Event_PostFromTable_58de30, (Unk58de30 *p)) {
+GAME_FN(0x58de30, CDECLCALL, uint32_t, Event_PostFromTable, (Unk58de30 *p)) {
     uint32_t eax;
 
     if ((p->b4 & 4) == 0) {
@@ -25,7 +25,7 @@ GAME_FN(0x58de30, CDECLCALL, uint32_t, Event_PostFromTable_58de30, (Unk58de30 *p
             uint32_t arg1 = (uint32_t)(p->b2 & 1);
             uint32_t arg2 = (uint32_t)p->w0;
             uint32_t arg3 = ((((uint32_t)w >> 1) & 7u) << 8) | (uint32_t)(w & 1u);
-            eax = CALL_CDECL(0x5747e0, arg1, arg2, arg3, 3);
+            eax = CALL(Event_Post_Flag, arg1, arg2, arg3, 3);
         } else {
             eax = val;
         }

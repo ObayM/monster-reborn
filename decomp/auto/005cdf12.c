@@ -19,7 +19,7 @@ GAME_FN(0x5cdf12, CDECLCALL, uint32_t, SetOsfHandle_5cdf12, (uint32_t fd, uint32
             return 0;
         }
     }
-    *(uint32_t *)CALL_CDECL(0x5c8513) = 9;
-    *(uint32_t *)CALL_CDECL(0x5c851c) = 0;
+    *(uint32_t *)CALL(sub_5c8513) = 9;
+    *(uint32_t *)CALL(sub_5c851c) = 0;
     return 0xffffffff;
 }

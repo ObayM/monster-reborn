@@ -9,7 +9,7 @@ GAME_FN(0x56c870, CDECLCALL, uint32_t, sub_56c870, (uint32_t param_1, const uint
         return 0;
     p = (uint32_t *)(0xa566f0 + sel * 0xd44 + (uint32_t)idx * 4);
     for (;;) {
-        uint32_t r = CALL_CDECL(0x44baa0);
+        uint32_t r = CALL(sub_44baa0);
         int match;
         if ((int32_t)r > 1000) {
             match = (*param_2 == *p);
@@ -17,7 +17,7 @@ GAME_FN(0x56c870, CDECLCALL, uint32_t, sub_56c870, (uint32_t param_1, const uint
             match = (((*p ^ *param_2) & 0xfff) == 0);
         }
         if (match)
-            return CALL_CDECL(0x56c720, param_1, (uint32_t)idx);
+            return CALL(Bank_RemoveIndex, param_1, (uint32_t)idx);
         idx--;
         p--;
         if (idx < 0)

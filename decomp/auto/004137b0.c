@@ -10,7 +10,7 @@ struct ZeroObj {
 };
 _Static_assert(offsetof(ZeroObj, f0) == 0 && offsetof(ZeroObj, f4) == 4 && offsetof(ZeroObj, f8) == 8 && offsetof(ZeroObj, fc) == 0xc, "ZeroObj");
 
-GAME_FN(0x4137b0, THISCALL, ZeroObj *, Obj_ZeroInit_4137b0, (ZeroObj *self)) {
+GAME_FN(0x4137b0, THISCALL, ZeroObj *, Obj_ZeroInit, (ZeroObj *self)) {
     self->f0 = 0;
     self->f4 = 0;
     self->f8 = 0;

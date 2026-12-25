@@ -9,9 +9,9 @@ GAME_FN(0x5b5830, CDECLCALL, uint32_t, sub_5b5830, (uint32_t arg))
     uint8_t *obj = (uint8_t *)(uintptr_t)arg;
 
     bit1 = obj[2] & 1;
-    CALL_CDECL(0x5aff10, 1u - bit1, &arg, &slot0, 1);
+    CALL(sub_5aff10, 1u - bit1, &arg, &slot0, 1);
     bit2 = obj[2] & 1;
-    CALL_CDECL(0x5aff10, bit2, &slot4, &slot8, 1);
+    CALL(sub_5aff10, bit2, &slot4, &slot8, 1);
 
     x1 = (int32_t)arg;
     y1 = slot0;

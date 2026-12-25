@@ -45,7 +45,7 @@ typedef struct VtblObj {
 } VtblObj;
 
 /* handles a pointer event against the 5-slot grid, updating the hit slot's state and scores */
-GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, VtblObj *param2)) {
+GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj *param2)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t pos = 0;
     int32_t delta, idx, mode, oldv, j, n, t, minv, ebx2, vv, vv2;
@@ -68,7 +68,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, 
             uint32_t inc = ((int32_t)a < (int32_t)b) ? 1u : 0u;
             self->field214 = a + inc;
         }
-        CALL_CDECL(0x44ba90);
+        CALL(sub_44ba90);
     } else if (delta > 0) {
         if (self->field1fc != 0) {
             uint32_t a = self->field214;
@@ -76,7 +76,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, 
             uint32_t dec = ((int32_t)a > (int32_t)b) ? 1u : 0u;
             self->field214 = a - dec;
         }
-        CALL_CDECL(0x44ba90);
+        CALL(sub_44ba90);
     }
 
     idx = 0;
@@ -105,10 +105,10 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, 
     }
     if (mode >= 0x28) goto pathC;
 
-    if ((int32_t)CALL_CDECL(0x40cc90, pos) == 0) {
-        CALL_CDECL(0x4182d0);
+    if ((int32_t)CALL(sub_40cc90, pos) == 0) {
+        CALL(SetFlag_4182d0);
         if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
-            (uint8_t)CALL_THIS(0x5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+            (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
             mode = self->field38;
             ebx2 = (int32_t)((uint32_t)mode - 6u);
             if (mode >= 0x17) ebx2 = (int32_t)((uint32_t)mode - 0x17u);
@@ -117,10 +117,10 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, 
             *(uint32_t *)(obj2 + 0x1c) = 0x100;
             v = self->field1bc + 1u;
             self->field1bc = v;
-            CALL_CDECL(0x40cc60, pos, v);
-            t = (int32_t)CALL_CDECL(0x40cae0);
+            CALL(sub_40cc60, pos, v);
+            t = (int32_t)CALL(sub_40cae0);
             if (ebx2 < t) minv = ebx2;
-            else minv = (int32_t)CALL_CDECL(0x40cae0);
+            else minv = (int32_t)CALL(sub_40cae0);
             cur = self->field1bc;
             if ((int32_t)cur >= minv) {
                 CALL_THIS(VtableFn((uint32_t)self, 0x30), self, cur);
@@ -132,20 +132,20 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, 
     }
 
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
-        (uint8_t)CALL_THIS(0x5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
-        oldv = (int32_t)CALL_CDECL(0x40cc90, pos);
-        CALL_CDECL(0x40cc60, pos, 0);
+        (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+        oldv = (int32_t)CALL(sub_40cc90, pos);
+        CALL(sub_40cc60, pos, 0);
         j = 0;
-        n = (int32_t)CALL_THIS(0x43ab10, self);
+        n = (int32_t)CALL(sub_43ab10, self);
         if (n > 0) {
             do {
-                vv = (int32_t)CALL_CDECL(0x40cc90, (uint32_t)j);
+                vv = (int32_t)CALL(sub_40cc90, (uint32_t)j);
                 if (vv > oldv) {
-                    vv2 = (int32_t)CALL_CDECL(0x40cc90, (uint32_t)j);
-                    CALL_CDECL(0x40cc60, (uint32_t)j, (uint32_t)vv2 - 1u);
+                    vv2 = (int32_t)CALL(sub_40cc90, (uint32_t)j);
+                    CALL(sub_40cc60, (uint32_t)j, (uint32_t)vv2 - 1u);
                 }
                 j++;
-                n = (int32_t)CALL_THIS(0x43ab10, self);
+                n = (int32_t)CALL(sub_43ab10, self);
             } while (j < n);
         }
         self->field1bc = self->field1bc - 1u;
@@ -155,17 +155,17 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent_43ad90, (MapState *self, 
     goto fallback;
 
 pathC:
-    CALL_CDECL(0x4182d0);
+    CALL(SetFlag_4182d0);
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
-        (uint8_t)CALL_THIS(0x5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+        (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
         obj2 = self->entries[idx].obj;
         *(uint32_t *)(obj2 + 0x18) = 1;
         *(uint32_t *)(obj2 + 0x1c) = 0x100;
         CALL_THIS(VtableFn((uint32_t)self, 0x30), self, pos);
-        CALL_CDECL(0x40caa0, pos);
+        CALL(sub_40caa0, pos);
         v = self->field1bc + 1u;
         self->field1bc = v;
-        CALL_CDECL(0x40cc60, pos, v);
+        CALL(sub_40cc60, pos, v);
         CALL_THIS(VtableFn((uint32_t)param2, 0x18), param2);
         return;
     }
@@ -173,10 +173,10 @@ pathC:
 
 fallback:
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x34), param2) != 0 ||
-        (uint8_t)CALL_THIS(0x5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 0x14) != 0) {
+        (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 0x14) != 0) {
         mode = self->field38;
         if (mode <= 5) {
-            CALL_THIS(0x43e0a0, self, 0);
+            CALL(sub_43e0a0, self, 0);
             CALL_THIS(VtableFn((uint32_t)param2, 0x18), param2);
             return;
         }

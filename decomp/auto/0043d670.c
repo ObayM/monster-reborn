@@ -5,7 +5,7 @@ GAME_FN(0x43d670, THISCALL, uint32_t, sub_43d670, (uint8_t *self, uint32_t arg))
     uint32_t word = (uint32_t)FIELD(uint16_t, self, 0x24);
     uint32_t index, rem, lo, hi;
 
-    uint64_t pos = CALL_CDECL64(0x45c280, word & 1u, (word >> 1) & 0x1fu, 0u);
+    uint64_t pos = CALL64(sub_45c280, word & 1u, (word >> 1) & 0x1fu, 0u);
     lo = (uint32_t)pos;
     hi = (uint32_t)(pos >> 32);
 
@@ -13,7 +13,7 @@ GAME_FN(0x43d670, THISCALL, uint32_t, sub_43d670, (uint8_t *self, uint32_t arg))
         return 0;
     }
 
-    uint32_t sel = ((~(uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) & 1u) ^ ((~word) & 1u);
+    uint32_t sel = ((~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u) ^ ((~word) & 1u);
     index = 3u + sel * 2u;
 
     int lit = FIELD(uint32_t, self, 0x18) == 1u && FIELD(int32_t, self, 0x1c) < 0x80 &&
@@ -52,6 +52,6 @@ GAME_FN(0x43d670, THISCALL, uint32_t, sub_43d670, (uint8_t *self, uint32_t arg))
     }
     FIELD(uint32_t, self, 0xb4) = id;
 
-    return CALL_THIS(0x480690, self + 0xac, target, lo, hi - 1u,
+    return CALL(sub_480690, self + 0xac, target, lo, hi - 1u,
                      FIELD(uint32_t, self, 0xb8), 0u, 7u);
 }

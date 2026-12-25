@@ -17,18 +17,18 @@ typedef struct {
 static int read_5cbb67(Scan_5cbb67 *s)
 {
     s->taken++;
-    return CALL_CDECL(0x5cc5c3, s->file);
+    return CALL(Stream_GetByte_5cc5c3, s->file);
 }
 
 static void put_back_5cbb67(Scan_5cbb67 *s, int c)
 {
     s->taken--;
-    CALL_CDECL(0x5cc5dd, c, s->file);
+    CALL(sub_5cc5dd, c, s->file);
 }
 
 static int is_5cbb67(int c, int kind)
 {
-    if (GAME_VAR(int, 0x5f11f4) > 1) return CALL_CDECL(0x5c7b09, c, kind);
+    if (GAME_VAR(int, 0x5f11f4) > 1) return CALL(Char_GetTypeMask, c, kind);
     return GAME_VAR(uint8_t *, 0x5f0fe8)[c * 2] & kind;
 }
 
@@ -95,7 +95,7 @@ static int64_t number_5cbb67(Scan_5cbb67 *s, int base, int is64)
             put_back_5cbb67(s, s->last);
             return value;
         }
-        if (base == 16) s->last = CALL_CDECL(0x5cc58c, s->last);
+        if (base == 16) s->last = CALL(sub_5cc58c, s->last);
         value = (is64 ? value : (uint32_t)value) * base + (s->last - '0');
         s->digits++;
         if (s->has_width && --s->width == 0) return value;
@@ -108,7 +108,7 @@ static int64_t number_5cbb67(Scan_5cbb67 *s, int base, int is64)
 static const uint8_t *text_5cbb67(Scan_5cbb67 *s, char kind, const uint8_t *set, uint8_t unwanted)
 {
     uint8_t in_set[32], previous = 0;
-    CALL_CDECL(0x5c9b50, in_set, 0, 32);
+    CALL(memset_5c9b50, in_set, 0, 32);
     if (kind == '{' && *set == ']') {
         previous = *set++;
         in_set[']' >> 3] = 1 << (']' & 7);
@@ -140,7 +140,7 @@ static const uint8_t *text_5cbb67(Scan_5cbb67 *s, char kind, const uint8_t *set,
         if (s->wide_out) {
             s->bytes[0] = c;
             if (is_first_half_5cbb67(c)) s->bytes[1] = read_5cbb67(s);
-            CALL_CDECL(0x5ce432, &s->character, s->bytes, GAME_VAR(int, 0x5f11f4));
+            CALL(sub_5ce432, &s->character, s->bytes, GAME_VAR(int, 0x5f11f4));
             *(uint16_t *)s->out = s->character;
             s->out += 2;
         } else {
@@ -159,8 +159,8 @@ GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *f
     while (*format) {
         if (is_5cbb67(*format, SPACE)) {
             s.taken--;
-            CALL_CDECL(0x5cc5dd, CALL_CDECL(0x5cc5f4, &s.taken, file), file);
-            while (CALL_CDECL(0x5c42f5, *++format));
+            CALL(sub_5cc5dd, CALL(sub_5cc5f4, &s.taken, file), file);
+            while (CALL(Flags_HasBit8, *++format));
         }
         if (*format != '%') {
             s.last = read_5cbb67(&s);
@@ -200,7 +200,7 @@ GAME_FN(0x5cbb67, CDECLCALL, int, input_5cbb67, (uint32_t file, const uint8_t *f
 
             char kind = *format | 0x20;   /* this also makes [ into { */
             if (kind == 'c' || kind == '{') s.last = read_5cbb67(&s);
-            else if (kind != 'n') s.last = CALL_CDECL(0x5cc5f4, &s.taken, file);
+            else if (kind != 'n') s.last = CALL(sub_5cc5f4, &s.taken, file);
             if (s.has_width && !s.width) {
                 put_back_5cbb67(&s, s.last);
                 break;

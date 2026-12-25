@@ -6,7 +6,7 @@ GAME_FN(0x43bc70, THISCALL, void, sub_43bc70, (uint32_t *self)) {
     uint32_t frame_addr = (uint32_t)(uintptr_t)frame;
 
     if (self[0x3c] != 1) {
-        CALL_THIS(0x4867f0, self);
+        CALL(HitTest_SetRegion, self);
         return;
     }
 

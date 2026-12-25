@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances a 7-bit frame counter and feeds either display-restraint or centered geometry to the renderer sub-object */
-GAME_FN(0x40b850, CDECLCALL, void, sub_40b850_40b850, (void)) {
+GAME_FN(0x40b850, CDECLCALL, void, sub_40b850, (void)) {
     uint32_t flags = GAME_VAR(uint32_t, 0xa558ac);
     if (flags & 0x7f) {
         uint32_t obj = *(uint32_t *)(GAME_VAR(uint32_t, 0x5f3280) + 0x133c);
@@ -38,13 +38,13 @@ GAME_FN(0x40b850, CDECLCALL, void, sub_40b850_40b850, (void)) {
         *(uint32_t *)(sp + 0x8) = (uint32_t)(qa + halfA);
         *(uint32_t *)(sp + 0x4) = (uint32_t)halfB;
         *(uint32_t *)(sp + 0xc) = (uint32_t)(f + halfB);
-        CALL_THIS(0x48d0f0, sub, (uint32_t)(sp + 0x8), (uint32_t)(sp + 0x0));
+        CALL(Game_SetVec, sub, (uint32_t)(sp + 0x8), (uint32_t)(sp + 0x0));
     } else {
         uint32_t a = (g >> 16) & 0xffff;
         uint32_t b = h & 0xffff;
         uint32_t c = (h >> 16) & 0xffff;
         *(uint32_t *)(sp + 0xc) = b;
         *(uint32_t *)(sp + 0x8) = a;
-        CALL_THIS(0x48d190, sub, (uint32_t)(sp + 0x8), c);
+        CALL(sub_48d190, sub, (uint32_t)(sp + 0x8), c);
     }
 }

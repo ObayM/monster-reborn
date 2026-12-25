@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Builds the source quad and the rotated/scaled destination quad for an object's vtable size, then submits them to 0x51ebd0 */
+/* Builds the source quad and the rotated/scaled destination quad for an object's vtable size, then submits them to Surface_DrawPolygon */
 GAME_FN(0x422540, CDECLCALL, uint32_t, sub_422540,
         (uint32_t ctx, uint32_t obj, uint32_t p, uint32_t q, uint32_t mode, uint32_t scale))
 {
@@ -74,5 +74,5 @@ GAME_FN(0x422540, CDECLCALL, uint32_t, sub_422540,
         A[7] = H + q - 1;
     }
 
-    return CALL_THIS(0x51ebd0, (void *)ctx, (void *)ebx, &B[0], &A[0], 0, 0, 4);
+    return CALL(Surface_DrawPolygon, (void *)ctx, (void *)ebx, &B[0], &A[0], 0, 0, 4);
 }

@@ -9,14 +9,14 @@ struct OwnedArr {
 };
 _Static_assert(offsetof(OwnedArr, ptr) == 4 && offsetof(OwnedArr, owns) == 8, "OwnedArr");
 
-GAME_FN(0x549f30, THISCALL, OwnedArr *, OwnedArr_MoveAssign_549f30, (OwnedArr *self, OwnedArr *src)) {
+GAME_FN(0x549f30, THISCALL, OwnedArr *, OwnedArr_MoveAssign, (OwnedArr *self, OwnedArr *src)) {
     if (self != src) {
         uint8_t *p = self->ptr;
         if (p != NULL && self->owns != 0) {
             if (p != NULL) {
                 uint32_t cnt = *(uint32_t *)(p - 4);
-                CALL_STD(0x5c3c2d, p, 0x10, cnt, 0x55dc70);
-                CALL_CDECL(0x54a2d0, p - 4);
+                CALL(VectorDtorIterator_5c3c2d, p, 0x10, cnt, AT_RefStr_Release);
+                CALL(sub_54a2d0, p - 4);
             }
             self->owns = 0;
         }

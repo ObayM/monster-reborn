@@ -12,29 +12,29 @@ GAME_FN(0x5a0150, CDECLCALL, uint32_t, sub_5a0150, (uint32_t param_1)) {
     switch (mode) {
     case 0:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL_CDECL(0x5a0530, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
+        return CALL(Duel_GetCardActionFlags, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
     case 5:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL_CDECL(0x5a08f0, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
+        return CALL(sub_5a08f0, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
     case 10:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL_CDECL(0x5a08f0, param_1, GAME_VAR(uint32_t, 0xa55044), 5);
+        return CALL(sub_5a08f0, param_1, GAME_VAR(uint32_t, 0xa55044), 5);
     case 0xb:
         if ((uint16_t)param_1 == 0) return param_1;
-        return CALL_CDECL(0x5a02a0, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
+        return CALL(sub_5a02a0, param_1, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
     case 0xc:
     case 0xd:
     case 0xe:
     case 0xf: {
-        esi = CALL_CDECL(0x5a0010, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa55048));
-        eax = CALL_CDECL(0x5a0070, 0, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa55048));
+        esi = CALL(sub_5a0010, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa55048));
+        eax = CALL(sub_5a0070, 0, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa55048));
         esi |= eax;
-        eax = GAME_VAR(uint32_t, 0xa54e5c) & 1;
+        eax = GAME_VAR(uint32_t, Duel_Seats) & 1;
         if (GAME_VAR(uint32_t, 0xa55044) == eax && GAME_VAR(uint32_t, 0xa55048) == 0xd) {
             if ((uint16_t)esi != 0) {
                 esi |= 0x100;
             } else {
-                eax = CALL_CDECL(0x5aa480);
+                eax = CALL(sub_5aa480);
                 if (eax != 0) {
                     esi |= 0x100;
                 }

@@ -8,5 +8,5 @@ GAME_FN(0x493e50, THISCALL, uint32_t, sub_493e50, (char *self)) {
             CALL_STD(GAME_VAR(uint32_t, 0x5da264), hwnd, 0x10, 0, 0);
         }
     }
-    return CALL_THIS(0x565070, self);
+    return CALL(sub_565070, self);
 }

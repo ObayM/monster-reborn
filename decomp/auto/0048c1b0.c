@@ -9,12 +9,12 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, sub_48c1b0, (uint8_t *self)) {
     uint8_t firstString[0x10];
     uint32_t argsBuf[4];
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
     FIELD(uint32_t, self, 0x14) = 0;
 
-    CALL_THIS(0x549520, self + 0x18);
+    CALL(sub_549520, self + 0x18);
     FIELD(uint32_t, self, 0x18) = 0x5da504;
-    CALL_THIS(0x44c710, self + 0x74);
+    CALL(sub_44c710, self + 0x74);
     FIELD(uint32_t, self, 0x18) = 0x5da4b0;
     FIELD(uint8_t, self, 0x84) = 0;
     FIELD(uint32_t, self, 0x90) = 0;
@@ -22,7 +22,7 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, sub_48c1b0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x88) = 0;
 
     FIELD(uint8_t, self, 0x94) = stack12;
-    CALL_THIS(0x402850, self + 0x94, 0);
+    CALL(RefString_Release, self + 0x94, 0);
     FIELD(uint32_t, self, 0x18) = 0x5da45c;
 
     FIELD(uint32_t, self, 0xac) = 0;
@@ -34,30 +34,30 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, sub_48c1b0, (uint8_t *self)) {
     uint32_t globalObj = GAME_VAR(uint32_t, 0x5f33d4);
     uint32_t vtable = *(uint32_t *)globalObj;
     uint32_t ret = CALL_THIS(((uint32_t *)vtable)[1], globalObj, (uint32_t)temp);
-    CALL_THIS(0x4433f0, self + 0xa8, ret);
+    CALL(SharedRef_Assign, self + 0xa8, ret);
     *(uint32_t *)temp = 0x5da9f0;
-    CALL_THIS(0x443050, temp);
+    CALL(SharedRef_Release, temp);
     *(uint32_t *)temp = 0x5da448;
 
     FIELD(uint32_t, self, 0x00) = 0x5dbda4;
     FIELD(uint32_t, self, 0x0c) = 0x701;
-    uint32_t firstStr = CALL_THIS(0x40e960, firstString, 0x5ec808, (uint32_t)&stack12);
-    uint32_t secondStr = CALL_THIS(0x40e960, secondString, 0x5eb5e0, (uint32_t)&stack13);
+    uint32_t firstStr = CALL(String_Construct, firstString, 0x5ec808, (uint32_t)&stack12);
+    uint32_t secondStr = CALL(String_Construct, secondString, 0x5eb5e0, (uint32_t)&stack13);
 
-    CALL_CDECL(0x40eed0, (uint32_t)argsBuf, secondStr, firstStr);
+    CALL(StrCopyAppend_40eed0, (uint32_t)argsBuf, secondStr, firstStr);
 
     uint32_t subVtbl = FIELD(uint32_t, self, 0x18);
     uint32_t subFn = *(uint32_t *)subVtbl;
     CALL_THIS(subFn, self + 0x18, argsBuf[0], argsBuf[1], argsBuf[2], argsBuf[3]);
 
-    CALL_THIS(0x402850, secondString, 1);
+    CALL(RefString_Release, secondString, 1);
 
     uint32_t p = *(uint32_t *)(firstString + 4);
     if (p != 0) {
         uint8_t *ref = (uint8_t *)(p - 1);
         uint8_t c = *ref;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)ref);
+            CALL(sub_54a2d0, (uint32_t)ref);
         } else {
             *ref = (uint8_t)(c - 1);
         }

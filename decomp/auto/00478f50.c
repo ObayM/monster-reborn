@@ -37,7 +37,7 @@ static void Elem_AssignInline(Elem *dst, Elem *src) {
 }
 
 /* inserts count copies of value at pos into a vector of 16-byte reference nodes */
-GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
+GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies,
         (Container *self, Elem *pos, uint32_t count, Elem *value))
 {
     Elem *finish = self->finish;
@@ -53,7 +53,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
 
             if (pos != finish) {
                 do {
-                    CALL_CDECL(0x479450, dst, src);
+                    CALL(ListNode_CopyLink, dst, src);
                     src += 1;
                     dst += 1;
                 } while (src != finish);
@@ -67,7 +67,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
 
             if (remaining != 0) {
                 do {
-                    CALL_CDECL(0x479450, p, val);
+                    CALL(ListNode_CopyLink, p, val);
                     p += 1;
                     remaining--;
                 } while (remaining != 0);
@@ -77,7 +77,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
             Elem *q = pos;
             if (q != assignEnd) {
                 do {
-                    CALL_THIS(0x4433f0, q, val);
+                    CALL(SharedRef_Assign, q, val);
                     q += 1;
                 } while (q != assignEnd);
             }
@@ -95,7 +95,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
 
             if (copySrc != finish) {
                 do {
-                    CALL_CDECL(0x479450, copyDst, copySrc);
+                    CALL(ListNode_CopyLink, copyDst, copySrc);
                     copySrc += 1;
                     copyDst += 1;
                 } while (copySrc != finish);
@@ -147,12 +147,12 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
         int32_t totalSigned = (int32_t)rawTotal;
         uint32_t allocCount = (totalSigned < 0) ? 0 : (uint32_t)totalSigned;
 
-        Elem *newBuf = (Elem *)CALL_CDECL(0x54a1d0, allocCount << 4);
+        Elem *newBuf = (Elem *)CALL(new_54a1d0, allocCount << 4);
 
         Elem *dst = newBuf;
         Elem *src = self->begin;
         while (src != pos) {
-            CALL_CDECL(0x479450, dst, src);
+            CALL(ListNode_CopyLink, dst, src);
             src += 1;
             dst += 1;
         }
@@ -161,7 +161,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
             Elem *fill = dst;
             uint32_t n = count;
             do {
-                CALL_CDECL(0x479450, fill, value);
+                CALL(ListNode_CopyLink, fill, value);
                 fill += 1;
                 n--;
             } while (n != 0);
@@ -175,7 +175,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
         if (tailSrc != oldFinish) {
             Elem *write = tailDest;
             do {
-                CALL_CDECL(0x479450, write, tailSrc);
+                CALL(ListNode_CopyLink, write, tailSrc);
                 tailSrc += 1;
                 write += 1;
             } while (tailSrc != oldFinish);
@@ -189,7 +189,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertCopies_478f50,
         }
 
         oldBegin = self->begin;
-        CALL_CDECL(0x54a2d0, oldBegin);
+        CALL(sub_54a2d0, oldBegin);
 
         self->endcap = (Elem *)((uint32_t)newBuf + (rawTotal << 4));
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* builds and sends a batch of UI/effect commands for the current step of a state machine; arg is the sink object */
-GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50_47ed50, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50, (uint8_t *self, uint8_t *arg)) {
     int32_t tbl[32] = {
         0,0,0,0,0,0,0,0,
         2,2,0,1,0,1,0,1,
@@ -18,8 +18,8 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50_47ed50, (uint8_t *self, uint8_t
     cnt = FIELD(int32_t, self, 0x40c) + 1;
     FIELD(int32_t, self, 0x40c) = cnt;
     if ((uint8_t)cnt == 0x10) {
-        uint32_t r1 = CALL_THIS(0x55c140, 0x5f25e8);
-        uint32_t r2 = CALL_THIS(0x55c140, 0x5f25e8);
+        uint32_t r1 = CALL(MT_Next, 0x5f25e8);
+        uint32_t r2 = CALL(MT_Next, 0x5f25e8);
         FIELD(int32_t, self, 0x40c) = FIELD(int32_t, self, 0x40c) + (int32_t)(((r1 & 3) << 8) + (r2 & 0x7f));
     }
     v2 = FIELD(int32_t, self, 0x40c);
@@ -122,11 +122,11 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, sub_47ed50_47ed50, (uint8_t *self, uint8_t
         int32_t c = FIELD(int32_t, self, 0x424);
         if (c < 0) c = FIELD(int32_t, self, 0x428);
         c++;
-        CALL_THIS(0x480690, self + 0x370, arg, a / 1000, a % 1000, c, 0, 0);
+        CALL(sub_480690, self + 0x370, arg, a / 1000, a % 1000, c, 0, 0);
     }
     {
         int32_t b = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x24);
         int32_t c = FIELD(int32_t, self, 0x438);
-        return CALL_THIS(0x480690, self + 0x370, arg, b / 1000, b % 1000, c, 0, 0);
+        return CALL(sub_480690, self + 0x370, arg, b / 1000, b % 1000, c, 0, 0);
     }
 }

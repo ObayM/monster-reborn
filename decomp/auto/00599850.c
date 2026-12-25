@@ -15,9 +15,9 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, sub_599850, (CardQuery *q)) {
     uint32_t entry;
     uint32_t e;
 
-    if (CALL_CDECL(0x570b40, (uint32_t)(q->flags & 1)) == 0)
+    if (CALL(sub_570b40, (uint32_t)(q->flags & 1)) == 0)
         return 0;
-    if (CALL_CDECL(0x5699c0, 0x58a) != 0)
+    if (CALL(sub_5699c0, 0x58a) != 0)
         return 0;
 
     if ((GAME_VAR(uint32_t, 0x5ed060) & 0x1fff) == 0)
@@ -25,7 +25,7 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, sub_599850, (CardQuery *q)) {
 
     idx = 0;
     for (;;) {
-        uint16_t wanted = (uint16_t)CALL_CDECL(0x4022e0, (uint32_t)q->id);
+        uint16_t wanted = (uint16_t)CALL(Card_GetId, (uint32_t)q->id);
         entry = GAME_VAR(uint32_t, 0x5ed060 + (uint32_t)idx * 4);
         if ((uint16_t)((entry >> 13) & 0x1fff) == wanted)
             break;
@@ -34,10 +34,10 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, sub_599850, (CardQuery *q)) {
             return 0;
     }
 
-    if (CALL_CDECL(0x598f30, (uint32_t)(q->flags & 1), (uint32_t)idx) == 0)
+    if (CALL(Side_HasMatchingCard, (uint32_t)(q->flags & 1), (uint32_t)idx) == 0)
         return 0;
 
-    if ((int32_t)CALL_CDECL(0x56a030, (uint32_t)(q->flags & 1)) < 0) {
+    if ((int32_t)CALL(sub_56a030, (uint32_t)(q->flags & 1)) < 0) {
         int i;
         for (i = 0; i < 5; i++) {
             uint32_t s = (uint32_t)(q->flags & 1);
@@ -48,8 +48,8 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, sub_599850, (CardQuery *q)) {
                 lo = GAME_VAR(uint8_t, 0xa55c8a);
                 GAME_VAR(uint16_t, 0xa55c8a) =
                     (uint16_t)(lo | (((entry >> 26) & 0x3fu) << 8));
-                if (CALL_CDECL(0x599140, (uint32_t)q, (uint32_t)(q->flags & 1), 0, (uint32_t)i) != 0) {
-                    if (CALL_CDECL(0x569e10, (uint32_t)(q->flags & 1), (uint32_t)i) != 0)
+                if (CALL(sub_599140, (uint32_t)q, (uint32_t)(q->flags & 1), 0, (uint32_t)i) != 0) {
+                    if (CALL(sub_569e10, (uint32_t)(q->flags & 1), (uint32_t)i) != 0)
                         return 1;
                 }
             }
@@ -59,9 +59,9 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, sub_599850, (CardQuery *q)) {
 
     e = GAME_VAR(uint32_t, 0x5ed060 + (uint32_t)idx * 4);
     {
-        uint32_t intid = CALL_CDECL(0x402460, e & 0x1fff);
-        uint32_t r1 = CALL_CDECL(0x598ff0, (uint32_t)(q->flags & 1), intid);
-        uint32_t r2 = CALL_CDECL(0x5990a0, (uint32_t)(q->flags & 1));
+        uint32_t intid = CALL(Card_GetIntID, e & 0x1fff);
+        uint32_t r1 = CALL(Table_SumLookup, (uint32_t)(q->flags & 1), intid);
+        uint32_t r2 = CALL(sub_5990a0, (uint32_t)(q->flags & 1));
         uint32_t cnt = GAME_VAR(uint32_t, 0x5ed060 + (uint32_t)idx * 4) >> 26;
         uint32_t sum = r1 + r2;
         return (uint32_t)((int32_t)sum >= (int32_t)cnt);

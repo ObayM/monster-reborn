@@ -22,12 +22,12 @@ static void SharedRefDtor_484e50(uint32_t *p, uint32_t vt) {
 }
 
 static void SubObjDtor_484e50(uint32_t esi) {
-    CALL_THIS(0x402850, esi + 0x7c, 1);
+    CALL(RefString_Release, esi + 0x7c, 1);
     FIELD(uint32_t, esi, 0) = 0x5da4b0;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
-    CALL_THIS(0x41cdc0, esi + 0x5c);
-    CALL_THIS(0x41cd70, esi + 0x5c);
-    CALL_THIS(0x549630, esi);
+    CALL(Vec_ClearOwned, esi + 0x5c);
+    CALL(OwnVec_Clear, esi + 0x5c);
+    CALL(sub_549630, esi);
 }
 
 GAME_FN(0x484e50, THISCALL, void, sub_484e50, (uint32_t self)) {
@@ -35,7 +35,7 @@ GAME_FN(0x484e50, THISCALL, void, sub_484e50, (uint32_t self)) {
     SharedRefDtor_484e50((uint32_t *)(self + 0x1a4), 0x5dbc78);
     FIELD(uint32_t, self, 0x13c) = 0x5daa98;
     FIELD(uint32_t, self, 0x140) = 0x5daa58;
-    CALL_THIS(0x448db0, self + 0x140);
+    CALL(SharedRef_Release_448db0, self + 0x140);
     FIELD(uint32_t, self, 0x140) = 0x5da448;
     SubObjDtor_484e50(self + 0xb0);
     SubObjDtor_484e50(self + 0x24);

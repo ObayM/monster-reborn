@@ -6,14 +6,14 @@ GAME_FN(0x4401c0, THISCALL, uint32_t, sub_4401c0, (uint8_t *self, uint8_t *arg))
         uint32_t vt = FIELD(uint32_t, arg, 0);
         uint32_t r = CALL_THIS(*(uint32_t *)(vt + 0x34), arg);
         if ((r & 0xff) == 0) {
-            r = CALL_THIS(0x5664a0, (uint8_t *)GAME_VAR(uint32_t, 0x5f33bc), 0x14);
+            r = CALL(sub_5664a0, (uint8_t *)GAME_VAR(uint32_t, 0x5f33bc), 0x14);
         }
         if ((r & 0xff) != 0) {
             vt = FIELD(uint32_t, arg, 0);
             CALL_THIS(*(uint32_t *)(vt + 0x18), arg);
             uint32_t value = FIELD(uint32_t, self, 0xf0);
-            CALL_THIS(0x43e0a0, self, value);
-            return CALL_CDECL(0x44ef40, 2);
+            CALL(sub_43e0a0, self, value);
+            return CALL(Event_Dispatch, 2);
         }
     }
 

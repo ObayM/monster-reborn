@@ -10,11 +10,11 @@ _Static_assert(offsetof(BitmapSurface_4e6ca0, pixels) == 4 &&
                "BitmapSurface_4e6ca0");
 
 /* Inverts the low 24 bits of each pixel in a clipped rectangle of a bitmap surface. */
-GAME_FN(0x4e6ca0, CDECLCALL, int32_t, Bitmap_InvertClippedRect_4e6ca0,
+GAME_FN(0x4e6ca0, CDECLCALL, int32_t, Bitmap_InvertClippedRect,
         (uint32_t unused0, BitmapSurface_4e6ca0 *surface, uint32_t unused2, int32_t *clip))
 {
     int32_t rect_buf[4];
-    int32_t *rect = (int32_t *)(uintptr_t)CALL_THIS(0x496c10, (uint8_t *)surface, rect_buf, clip);
+    int32_t *rect = (int32_t *)(uintptr_t)CALL(Rect_Clamp, (uint8_t *)surface, rect_buf, clip);
 
     int32_t left = rect[0];
     uint32_t stride = (uint32_t)surface->stride;

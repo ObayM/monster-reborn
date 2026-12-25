@@ -16,7 +16,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
     uint8_t mode = GAME_VAR(uint8_t, 0xa55c8a);
 
     if (mode == 0x7f) {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)param->word0) & 0xffff;
+        uint32_t id = CALL(Card_GetId, (uint32_t)param->word0) & 0xffff;
         uint32_t t = id - 0x470;
         if (t <= 3) {
             uint32_t ev;
@@ -25,7 +25,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
             else if (t == 2) ev = 0x18;
             else ev = 0x17;
             uint32_t p1 = (((uint32_t)(param->word1 & 1)) << 15) | ev;
-            CALL_CDECL(0x5b9170, p1, 1u, 0u, 0u);
+            CALL(Event_Post_5b9170, p1, 1u, 0u, 0u);
         }
         return 0;
     }
@@ -47,34 +47,34 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
             if (cardId == 0) continue;
             if ((p[0] & 2) == 0) continue;
 
-            uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)param->word0) & 0xffff;
+            uint32_t id = CALL(Card_GetId, (uint32_t)param->word0) & 0xffff;
             uint32_t t = id - 0x470;
             if (t > 3) continue;
 
             int match = 0;
             if (t == 0) {
-                if ((uint16_t)CALL_CDECL(0x402700, cardId) == 3) {
+                if ((uint16_t)CALL(sub_402700, cardId) == 3) {
                     match = 1;
-                } else if ((uint16_t)CALL_CDECL(0x4025d0, cardId) < 0x15) {
+                } else if ((uint16_t)CALL(Bits_Get20, cardId) < 0x15) {
                     match = 1;
                 }
             } else if (t == 1) {
-                if ((uint16_t)CALL_CDECL(0x402700, cardId) == 2 &&
-                    (uint16_t)CALL_CDECL(0x4025d0, cardId) == 0x16)
+                if ((uint16_t)CALL(sub_402700, cardId) == 2 &&
+                    (uint16_t)CALL(Bits_Get20, cardId) == 0x16)
                     match = 1;
             } else if (t == 2) {
-                if ((uint16_t)CALL_CDECL(0x402700, cardId) == 4 &&
-                    (uint16_t)CALL_CDECL(0x4025d0, cardId) == 0x16)
+                if ((uint16_t)CALL(sub_402700, cardId) == 4 &&
+                    (uint16_t)CALL(Bits_Get20, cardId) == 0x16)
                     match = 1;
             } else {
-                if ((uint16_t)CALL_CDECL(0x402700, cardId) == 4 &&
-                    (uint16_t)CALL_CDECL(0x4025d0, cardId) == 0x15)
+                if ((uint16_t)CALL(sub_402700, cardId) == 4 &&
+                    (uint16_t)CALL(Bits_Get20, cardId) == 0x15)
                     match = 1;
             }
             if (match) {
                 uint32_t p1 = (player != 0) ? 0x8000u : 0u;
                 p1 |= 0xb1u;
-                CALL_CDECL(0x5b9170, p1, slot, 1u, 0u);
+                CALL(Event_Post_5b9170, p1, slot, 1u, 0u);
             }
         }
     }

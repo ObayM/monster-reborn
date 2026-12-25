@@ -16,7 +16,7 @@ typedef struct OwnVec {
 _Static_assert(offsetof(OwnVec, begin) == 4 && offsetof(OwnVec, end) == 8 && offsetof(OwnVec, cap) == 0xc, "OwnVec");
 _Static_assert(offsetof(VecEntry, obj) == 4, "VecEntry");
 
-GAME_FN(0x41cd70, THISCALL, void, OwnVec_Clear_41cd70, (OwnVec *self)) {
+GAME_FN(0x41cd70, THISCALL, void, OwnVec_Clear, (OwnVec *self)) {
     VecEntry *end = self->end;
     VecEntry *p;
     for (p = self->begin; p != end; p++) {
@@ -24,7 +24,7 @@ GAME_FN(0x41cd70, THISCALL, void, OwnVec_Clear_41cd70, (OwnVec *self)) {
             CALL_THIS(((uint32_t *)*p->obj)[0], p->obj, 1);
         }
     }
-    CALL_CDECL(0x54a2d0, self->begin);
+    CALL(sub_54a2d0, self->begin);
     self->begin = NULL;
     self->end = NULL;
     self->cap = 0;

@@ -2,7 +2,7 @@
 
 /* Opens an MP3 file, skips an ID3v2 tag if present, validates the frame header,
    and fills a WAVEFORMAT(EX)-style description in the surrounding object. */
-GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load_492d00, (uint8_t *self, const char *path))
+GAME_FN(0x492d00, THISCALL, uint32_t, Music_Load, (uint8_t *self, const char *path))
 {
     static const uint32_t kBitrate[7][16] = {
         {0},

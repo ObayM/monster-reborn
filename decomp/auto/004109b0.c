@@ -4,14 +4,14 @@ static void StrRelease_4109b0(uint32_t p) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
     }
 }
 
-/* tries up to 6 random dummy-file locations until one passes the check, then calls 0x5c0080 on the chosen path and returns its low byte */
+/* tries up to 6 random dummy-file locations until one passes the check, then calls FileSystem_Init on the chosen path and returns its low byte */
 GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
     union {
         uint8_t b[0x60];
@@ -26,20 +26,20 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
     uint32_t r;
     uint32_t p;
 
-    CALL_THIS(0x540e20, (uint32_t)obj);
+    CALL(sub_540e20, (uint32_t)obj);
     str[0] = 0;
-    CALL_THIS(0x402850, (uint32_t)str, 0);
+    CALL(RefString_Release, (uint32_t)str, 0);
     i = 0;
     for (;;) {
-        int32_t v = (int32_t)(((uint32_t)CALL_CDECL(0x5be130) & 0xffff) + (uint32_t)i);
-        uint32_t tmp = CALL_CDECL(0x40f300, (uint32_t)t1, (uint32_t)(v % 6));
-        CALL_THIS(0x403f40, (uint32_t)str, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+        int32_t v = (int32_t)(((uint32_t)CALL(sub_5be130) & 0xffff) + (uint32_t)i);
+        uint32_t tmp = CALL(sub_40f300, (uint32_t)t1, (uint32_t)(v % 6));
+        CALL(String_AssignSub, (uint32_t)str, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
         StrRelease_4109b0(FIELD(uint32_t, t1, 4));
         FIELD(uint32_t, t1, 4) = 0;
         FIELD(uint32_t, t1, 8) = 0;
         FIELD(uint32_t, t1, 12) = 0;
-        r = CALL_CDECL(0x404300, (uint32_t)t2, (uint32_t)str, 0x5eb678);
-        flag = (uint8_t)(CALL_THIS(0x543170, (uint32_t)obj, r) == 0);
+        r = CALL(String_ConcatCStr_404300, (uint32_t)t2, (uint32_t)str, 0x5eb678);
+        flag = (uint8_t)(CALL(sub_543170, (uint32_t)obj, r) == 0);
         StrRelease_4109b0(FIELD(uint32_t, t2, 4));
         FIELD(uint32_t, t2, 4) = 0;
         FIELD(uint32_t, t2, 8) = 0;
@@ -51,11 +51,11 @@ GAME_FN(0x4109b0, CDECLCALL, uint32_t, sub_4109b0, (void)) {
 
     p = FIELD(uint32_t, str, 4);
     if (p == 0) p = 0x5da40c;
-    r = CALL_CDECL(0x5c0080, p) & 0xff;
+    r = CALL(FileSystem_Init, p) & 0xff;
     StrRelease_4109b0(FIELD(uint32_t, str, 4));
     FIELD(uint32_t, str, 4) = 0;
     FIELD(uint32_t, str, 8) = 0;
     FIELD(uint32_t, str, 12) = 0;
-    CALL_THIS(0x540e80, (uint32_t)obj);
+    CALL(sub_540e80, (uint32_t)obj);
     return r;
 }

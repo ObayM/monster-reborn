@@ -38,7 +38,7 @@ GAME_FN(0x55a0c0, CDECLCALL, uint32_t, DrawTiledTransformed_55a0c0,
         uint32_t boundsVt = *(uint32_t *)boundsObj;
         CALL_THIS(((uint32_t *)boundsVt)[14], boundsObj,
                   (uint32_t)(frame + 0x14), (uint32_t)(frame + 0x04));
-        CALL_CDECL(0x558bc0);
+        CALL(sub_558bc0);
 
         uint32_t width = *(uint32_t *)(frame + 0x14);
         uint32_t height = *(uint32_t *)(frame + 0x04);

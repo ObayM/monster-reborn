@@ -8,7 +8,7 @@ GAME_FN(0x5c78e5, CDECLCALL, int, crtLCMapStringA_5c78e5, (uint32_t locale, uint
         else if (CALL_STD(GAME_VAR(uint32_t, 0x5da118), 0, 0x100, 0x5f3298, 1, 0, 0)) *mode = 2;
         else return 0;
     }
-    if (length > 0) length = CALL_CDECL(0x5cfa98, text, length);
+    if (length > 0) length = CALL(strnlen_5cfa98, text, length);
     if (*mode == 2) return CALL_STD(GAME_VAR(uint32_t, 0x5da118), locale, flags, text, length, out, out_length);
     if (*mode != 1) return 0;
 

@@ -14,7 +14,7 @@ GAME_FN(0x56d240, CDECLCALL, int32_t, sub_56d240, (uint32_t param)) {
     for (;;) {
         uint32_t v = *(uint16_t *)addr & 0xfffu;
         if (v != 0) {
-            uint32_t r = CALL_CDECL(0x4025d0, v);
+            uint32_t r = CALL(Bits_Get20, v);
             if ((uint16_t)r == 0x16) {
                 return i;
             }

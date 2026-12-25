@@ -16,7 +16,7 @@ static void ReleaseSharedChar_54c1f0(uint32_t ptr) {
         uint8_t *hdr = (uint8_t *)(uintptr_t)(ptr - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)hdr);
+            CALL(sub_54a2d0, (uint32_t)(uintptr_t)hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -39,20 +39,20 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     CALL_THIS(*(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0) + 8), self);
 
     B.first = ORIG_STACK(uint8_t, 0x13);
-    CALL_THIS(0x402850, &B, 0);
+    CALL(RefString_Release, &B, 0);
 
     A.first = ORIG_STACK(uint8_t, 0x13);
-    CALL_THIS(0x402850, &A, 0);
+    CALL(RefString_Release, &A, 0);
 
     uint32_t nameLen = 0;
     while (param_2[nameLen] != '\0') {
         ++nameLen;
     }
-    CALL_THIS(0x412b10, &B, param_2, nameLen);
+    CALL(String_AssignN, &B, param_2, nameLen);
 
-    uint32_t normalized = CALL_CDECL(0x5422c0, &C, &B);
-    CALL_THIS(0x403f40, &A, normalized, 0, GAME_VAR(uint32_t, 0x5da354));
-    CALL_THIS(0x402850, &C, 1);
+    uint32_t normalized = CALL(Path_Normalize, &C, &B);
+    CALL(String_AssignSub, &A, normalized, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(RefString_Release, &C, 1);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
         ((volatile uint8_t *)charBuf)[i] = 0;
@@ -70,34 +70,34 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
     CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), 0, 0, charBuf, 0xffffffffu, wideBuf, 0x104);
 
     uint32_t limit = GAME_VAR(uint32_t, 0x5dcc8c);
-    CALL_THIS(0x54d090, self + 0x160);
+    CALL(WideStr_DetachCOW, self + 0x160);
 
     uint32_t curLen = FIELD(uint32_t, self, 0x168);
     uint32_t count = (curLen < limit) ? curLen : limit;
     if (count != 0) {
         uint32_t strPtr = FIELD(uint32_t, self, 0x164);
         uint32_t remain = curLen - count;
-        CALL_CDECL(0x54c510, strPtr, strPtr + count * 2, remain);
+        CALL(MemMove16_54c510, strPtr, strPtr + count * 2, remain);
 
         uint32_t newLen = FIELD(uint32_t, self, 0x168) - count;
-        if ((uint8_t)CALL_THIS(0x54cf60, self + 0x160, newLen, 0) != 0) {
+        if ((uint8_t)CALL(sub_54cf60, self + 0x160, newLen, 0) != 0) {
             uint32_t p = FIELD(uint32_t, self, 0x164);
             FIELD(uint32_t, self, 0x168) = newLen;
             *(uint16_t *)(uintptr_t)(p + newLen * 2) = 0;
         }
     }
 
-    uint32_t wideLen = CALL_CDECL(0x5c360e, wideBuf);
-    CALL_THIS(0x54d1c0, self + 0x160, wideBuf, wideLen);
-    CALL_THIS(0x54c010, self);
+    uint32_t wideLen = CALL(StrLenW_5c360e, wideBuf);
+    CALL(Str54_Assign, self + 0x160, wideBuf, wideLen);
+    CALL(CallThrough_54c010, self);
 
     if (FIELD(uint8_t, self, 0x179) == 0 || FIELD(uint32_t, self, 0x1a8) == 0) {
-        CALL_THIS(0x402850, &A, 1);
-        CALL_THIS(0x402850, &B, 1);
+        CALL(RefString_Release, &A, 1);
+        CALL(RefString_Release, &B, 1);
         return 0xffffffffu;
     }
 
-    CALL_THIS(0x54c030, self);
+    CALL(sub_54c030, self);
 
     uint32_t widePtr = FIELD(uint32_t, self, 0x164);
     if (widePtr == 0) {
@@ -122,7 +122,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, sub_54c1f0, (uint8_t *self, const char *pa
         return 0xffffffffu;
     }
 
-    CALL_THIS(0x54c0a0, self);
+    CALL(sub_54c0a0, self);
 
     iface = ORIG_STACK(uint32_t, 0x24);
     obj = FIELD(uint32_t, self, 0x1a8);

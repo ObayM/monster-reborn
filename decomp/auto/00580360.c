@@ -9,16 +9,16 @@ GAME_FN(0x580360, CDECLCALL, uint32_t, CheckSlotEntries_580360, (uint32_t param)
     uint32_t w;
 
     a = *(volatile uint8_t *)(param + 2) & 1u;
-    if (CALL_CDECL(0x56a000, a) == 0) {
+    if (CALL(CountActiveSlots_56a000, a) == 0) {
         return 0;
     }
 
     a = *(volatile uint8_t *)(param + 2) & 1u;
-    if (CALL_CDECL(0x570b40, a) == 0) {
+    if (CALL(sub_570b40, a) == 0) {
         return 0;
     }
 
-    if ((int32_t)CALL_CDECL(0x5699c0, 0x2e4u) <= 0) {
+    if ((int32_t)CALL(sub_5699c0, 0x2e4u) <= 0) {
         return 0;
     }
 
@@ -34,8 +34,8 @@ GAME_FN(0x580360, CDECLCALL, uint32_t, CheckSlotEntries_580360, (uint32_t param)
         w = *(volatile uint16_t *)(0xa56434u + 4u * (i + 0x351u * a));
         v = w & 0xfffu;
 
-        if ((CALL_CDECL(0x4025d0, v) & 0xffffu) == 1u) {
-            if (CALL_CDECL(0x567a00, v) == 0) {
+        if ((CALL(Bits_Get20, v) & 0xffffu) == 1u) {
+            if (CALL(sub_567a00, v) == 0) {
                 return 1;
             }
         }

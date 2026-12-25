@@ -23,18 +23,18 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
     case 0: {
         uint32_t val = *(uint32_t *)(0xa56430 + (a & 1u) * 0xd44u);
         if ((val & 2u) != 0 || (val & 0x800000u) != 0) {
-            CALL_CDECL(0x579930, a, 1u, 0u);
+            CALL(Player_SetFlagBit_579930, a, 1u, 0u);
             return 1u;
         }
         {
             uint32_t mask = (a != 0 ? 0x8000u : 0u) | 0x50u;
-            CALL_CDECL(0x5b9170, mask, 0u, 0u, 0u);
+            CALL(Event_Post_5b9170, mask, 0u, 0u, 0u);
         }
         State_Advance_5a41c0();
         return 0u;
     }
     case 1: {
-        int32_t res = (int32_t)CALL_CDECL(0x5709f0, a, 0x520u);
+        int32_t res = (int32_t)CALL(sub_5709f0, a, 0x520u);
         uint32_t b;
         uint32_t cnt;
         if (res < 0) {
@@ -51,16 +51,16 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
             State_Advance_5a41c0();
             return 0u;
         }
-        (void)CALL_CDECL(0x5797c0, 0u, 0x520u, 0u);
-        (void)CALL_CDECL(0x5797c0, 1u, 0x520u, 0u);
+        (void)CALL(sub_5797c0, 0u, 0x520u, 0u);
+        (void)CALL(sub_5797c0, 1u, 0x520u, 0u);
         return 0u;
     }
     case 2:
-        (void)CALL_CDECL(0x578b60, a, 1u);
+        (void)CALL(sub_578b60, a, 1u);
         State_Advance_5a41c0();
         return 0u;
     case 3:
-        (void)CALL_CDECL(0x598590, a, 1u, 0u);
+        (void)CALL(sub_598590, a, 1u, 0u);
         State_Advance_5a41c0();
         return 0u;
     }

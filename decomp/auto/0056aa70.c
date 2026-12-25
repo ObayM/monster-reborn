@@ -27,7 +27,7 @@ GAME_FN(0x56aa70, CDECLCALL, int32_t, sub_56aa70, (uint32_t param_1, uint32_t pa
             uint32_t innerIdx = pos * 0x90 + (uVar4 & 1) * 0xd44;
             uint16_t uVar3 = *(uint16_t *)(uintptr_t)(0xa55d74 + innerIdx) & 0xfff;
             if (uVar3 != 0 && (*(uint8_t *)(uintptr_t)(0xa55d7a + innerIdx) & 2) != 0) {
-                if (CALL_CDECL(0x5674e0, (uint32_t)uVar3, (uint32_t)uVar1) != 0)
+                if (CALL(Card_Compatible, (uint32_t)uVar3, (uint32_t)uVar1) != 0)
                     count++;
             }
         }

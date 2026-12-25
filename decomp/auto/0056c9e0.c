@@ -28,7 +28,7 @@ GAME_FN(0x56c9e0, CDECLCALL, void, sub_56c9e0, (uint32_t param_1, uint32_t param
 
     uint32_t *entry = (uint32_t *)(0x00a566f0 + (baseIdx + (uint32_t)i) * 4);
     uint32_t *last = (uint32_t *)(0x00a566f0 + (baseIdx + count) * 4);
-    CALL_CDECL(0x5675d0, entry, last);
+    CALL(SwapDwords_5675d0, entry, last);
 
     uint32_t newCount = *countp;
     int32_t j = i;
@@ -37,7 +37,7 @@ GAME_FN(0x56c9e0, CDECLCALL, void, sub_56c9e0, (uint32_t param_1, uint32_t param
 
     uint32_t *cur = entry;
     do {
-        CALL_CDECL(0x5675c0, cur, cur + 1);
+        CALL(CopyWord_5675c0, cur, cur + 1);
         newCount = *countp;
         j++;
         cur++;

@@ -6,11 +6,11 @@ GAME_FN(0x5be9c0, CDECLCALL, void, sub_5be9c0, (uint32_t param)) {
     uint16_t uVar1;
     uint32_t ret;
 
-    CALL_CDECL(0x5be820, param);
+    CALL(sub_5be820, param);
 
     uVar1 = (&GAME_VAR(uint16_t, 0xa53ccc))[idx];
 
-    ret = CALL_CDECL(0x5be190, param);
+    ret = CALL(Card_LookupTable, param);
 
     if (((int32_t)((uVar1 >> 12) & 3) < (int32_t)ret) &&
         (GAME_VAR(uint16_t, 0xa54f40) < 0xf)) {

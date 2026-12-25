@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copies a 16-byte string entry from an indexed slot in a table */
-GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot_443970, (uint32_t self, uint32_t dst, uint32_t idx)) {
+GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot, (uint32_t self, uint32_t dst, uint32_t idx)) {
     uint32_t src = self + ((idx + 5u) << 4);
     uint8_t kind = *(volatile uint8_t *)(src);
 
@@ -18,9 +18,9 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot_443970, (uint32_t se
     if (dst == src) {
         uint32_t limit = global;
         if (len > 0) {
-            CALL_CDECL(0x5c1d02);
+            CALL(Xran_5c1d02);
         }
-        CALL_THIS(0x404230, dst);
+        CALL(Str_Unshare, dst);
 
         uint32_t rem = *(volatile uint32_t *)(dst + 8);
         rem -= len;
@@ -30,17 +30,17 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot_443970, (uint32_t se
             uint32_t count = rem - limit;
             uint32_t buf = *(volatile uint32_t *)(dst + 4);
             uint32_t base = len + buf;
-            CALL_CDECL(0x5c38c0, base, base + limit, count);
+            CALL(memmove_5c38c0, base, base + limit, count);
 
             uint32_t newLen = *(volatile uint32_t *)(dst + 8);
             newLen -= limit;
-            uint32_t ok = CALL_THIS(0x402980, dst, newLen, 0);
+            uint32_t ok = CALL(StrBuf_Reserve, dst, newLen, 0);
             if (ok & 0xffu) {
-                CALL_THIS(0x402960, dst, newLen);
+                CALL(sub_402960, dst, newLen);
             }
         }
 
-        CALL_THIS(0x404230, dst);
+        CALL(Str_Unshare, dst);
         return dst;
     }
 
@@ -49,7 +49,7 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot_443970, (uint32_t se
         if (buf == 0) buf = 0x5da40cu;
 
         if (*(volatile uint8_t *)(buf - 1) < 0xfeu) {
-            CALL_THIS(0x402850, dst, 1);
+            CALL(RefString_Release, dst, 1);
 
             uint32_t buf2 = *(volatile uint32_t *)(src + 4);
             if (buf2 == 0) buf2 = 0x5da40cu;
@@ -65,7 +65,7 @@ GAME_FN(0x443970, THISCALL, uint32_t, StrEntry_CopyFromSlot_443970, (uint32_t se
         }
     }
 
-    uint32_t ok = CALL_THIS(0x402980, dst, len, 1);
+    uint32_t ok = CALL(StrBuf_Reserve, dst, len, 1);
     if (ok & 0xffu) {
         uint32_t srcBuf = *(volatile uint32_t *)(src + 4);
         if (srcBuf == 0) srcBuf = 0x5da40cu;

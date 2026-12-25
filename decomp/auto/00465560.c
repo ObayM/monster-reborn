@@ -4,7 +4,7 @@
 GAME_FN(0x465560, CDECLCALL, int32_t, sub_465560, (uint32_t *param_1, uint32_t *param_2)) {
     uint32_t uVar1 = *param_1;
     uint32_t uVar2 = *param_2;
-    uint32_t v2 = CALL_CDECL(0x402700, uVar2);
-    uint32_t v1 = CALL_CDECL(0x402700, uVar1);
+    uint32_t v2 = CALL(sub_402700, uVar2);
+    uint32_t v1 = CALL(sub_402700, uVar1);
     return (int32_t)((v1 & 0xffff) - (v2 & 0xffff));
 }

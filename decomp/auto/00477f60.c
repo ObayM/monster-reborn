@@ -10,7 +10,7 @@ GAME_FN(0x477f60, STDCALL, uint32_t, CopyRange_477f60, (uint32_t begin, uint32_t
     }
 
     do {
-        CALL_CDECL(0x479430, out, cur);
+        CALL(sub_479430, out, cur);
         cur += 8;
         out += 8;
     } while (cur != end);

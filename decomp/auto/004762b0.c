@@ -21,7 +21,7 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
         uint32_t old = *(uint32_t *)(self + 0x514);
         *(uint32_t *)(self + 0x514) = old + 1;
         if (old == 3 || GAME_VAR(uint32_t, 0x5f3398) != 0) {
-            int32_t r = (int32_t)CALL_THIS(0x476230, (uint32_t)(uintptr_t)self);
+            int32_t r = (int32_t)CALL(sub_476230, (uint32_t)(uintptr_t)self);
             if (r > 0 && r < 0x45b) {
                 uint32_t g3398 = GAME_VAR(uint32_t, 0x5f3398);
                 if (*(uint8_t *)(uintptr_t)(g3398 + 4) != 0) {
@@ -55,33 +55,33 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
         }
     }
 
-    CALL_CDECL(0x45d040, 1);
-    CALL_THIS(0x475fd0, (uint32_t)(uintptr_t)(self + 0x1124));
+    CALL(Objects_DispatchByMask, 1);
+    CALL(sub_475fd0, (uint32_t)(uintptr_t)(self + 0x1124));
 
     {
         uint32_t argvt = *(uint32_t *)arg;
         uint32_t rect[4] = {0, 0, 0x1d3, 0x258};
         uint32_t o1, o2, o3, vt, v_arg2;
 
-        o1 = CALL_THIS(0x417f40, (uint32_t)(uintptr_t)(self + 0x10), 0);
+        o1 = CALL(sub_417f40, (uint32_t)(uintptr_t)(self + 0x10), 0);
         CALL_THIS(*(uint32_t *)(uintptr_t)(argvt + 0x0c),
                   (uint32_t)(uintptr_t)arg,
                   o1, 0xd9, 0, (uint32_t)(uintptr_t)&rect[0], 0, 0);
 
-        o2 = CALL_THIS(0x417f40, (uint32_t)(uintptr_t)(self + 0x10), 0x12);
+        o2 = CALL(sub_417f40, (uint32_t)(uintptr_t)(self + 0x10), 0x12);
         vt = *(uint32_t *)(uintptr_t)o2;
         CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x38), o2,
                   (uint32_t)(uintptr_t)&crd[0],
                   (uint32_t)(uintptr_t)&crd[1]);
 
-        o3 = CALL_THIS(0x417f40, (uint32_t)(uintptr_t)(self + 0x10), 0x12);
+        o3 = CALL(sub_417f40, (uint32_t)(uintptr_t)(self + 0x10), 0x12);
         v_arg2 = *(uint32_t *)arg;
         CALL_THIS(*(uint32_t *)(uintptr_t)(v_arg2 + 0x0c),
                   (uint32_t)(uintptr_t)arg,
                   o3, (uint32_t)(800u - crd[0]), 0, 0, 0, 0);
     }
 
-    CALL_CDECL(0x45d170, (uint32_t)(uintptr_t)arg, 1);
+    CALL(ObjList_DispatchMasked, (uint32_t)(uintptr_t)arg, 1);
 
     if (*(uint8_t *)(self + 0x120c) != 0) {
         uint32_t g2;
@@ -89,7 +89,7 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
 
         *(uint8_t *)(self + 0x120c) = 0;
         g2 = GAME_VAR(uint32_t, 0x5f3390);
-        r2 = (int32_t)CALL_THIS(0x4671b0, g2);
+        r2 = (int32_t)CALL(sub_4671b0, g2);
 
         if (r2 == 0) {
             uint32_t g3 = GAME_VAR(uint32_t, 0x5f3390);
@@ -97,12 +97,12 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
             uint32_t ob, vto, ob2, ob3, vto3;
             uint32_t base2, app, vapp, g4;
 
-            CALL_THIS(0x467240, g3);
+            CALL(sub_467240, g3);
             base = *(uint32_t *)(self + 0x0c) + 0x38c;
 
             if (*(uint32_t *)(uintptr_t)(base + 0x18) == 0) {
-                uint32_t res = CALL_CDECL(0x54d760);
-                CALL_THIS(0x544120, base + 0x14, res);
+                uint32_t res = CALL(sub_54d760);
+                CALL(SharedRef_Set, base + 0x14, res);
 
                 ob = *(uint32_t *)(uintptr_t)(base + 0x18);
                 vto = *(uint32_t *)(uintptr_t)ob;
@@ -118,9 +118,9 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
                       (uint32_t)(uintptr_t)arg, 0, 0, 0, 0, 0);
 
             base2 = *(uint32_t *)(self + 0x0c) + 0x38c;
-            CALL_THIS(0x55d4f0, base2, 0x13, 0x10, 0, 0x100);
+            CALL(sub_55d4f0, base2, 0x13, 0x10, 0, 0x100);
 
-            CALL_CDECL(0x44bee0, 2, 0);
+            CALL(Deck_ModeDispatch, 2, 0);
 
             app = *(uint32_t *)(self + 4);
             vapp = *(uint32_t *)(uintptr_t)app;
@@ -129,12 +129,12 @@ GAME_FN(0x4762b0, THISCALL, void, sub_4762b0, (uint8_t *self, uint8_t *arg))
             g4 = GAME_VAR(uint32_t, 0x5f2fb8);
             *(uint8_t *)(uintptr_t)(g4 + 0x389) = 1;
 
-            CALL_CDECL(0x5c03d0, 0x10000001, 0);
+            CALL(sub_5c03d0, 0x10000001, 0);
             return;
         }
 
-        CALL_THIS(0x4757c0, (uint32_t)(uintptr_t)(self + 0x1124),
+        CALL(sub_4757c0, (uint32_t)(uintptr_t)(self + 0x1124),
                   4, 0x190, 0x12c);
-        CALL_CDECL(0x5c03d0, 0x10000003, 0);
+        CALL(sub_5c03d0, 0x10000003, 0);
     }
 }

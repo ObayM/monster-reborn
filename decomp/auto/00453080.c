@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like cleanup: release refcounted name, reset vtable/base, destroy and free vector, then call base dtors */
-GAME_FN(0x453080, THISCALL, uint32_t, sub_453080_453080, (uint8_t *self)) {
+GAME_FN(0x453080, THISCALL, uint32_t, sub_453080, (uint8_t *self)) {
     uint8_t *base = self + 0x18;
     uint32_t p = FIELD(uint32_t, self, 0x98);
 
@@ -9,7 +9,7 @@ GAME_FN(0x453080, THISCALL, uint32_t, sub_453080_453080, (uint8_t *self)) {
         uint8_t *rc = (uint8_t *)(p - 1);
         uint8_t v = *rc;
         if (v == 0 || v == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)rc);
+            CALL(sub_54a2d0, (uint32_t)rc);
         } else {
             *rc = (uint8_t)(v - 1);
         }
@@ -28,17 +28,17 @@ GAME_FN(0x453080, THISCALL, uint32_t, sub_453080_453080, (uint8_t *self)) {
         uint8_t *q = (uint8_t *)begin;
         uint8_t *qend = (uint8_t *)end;
         while (q != qend) {
-            CALL_THIS(0x40f0a0, q, 0);
+            CALL(Obj_ScalarDelete_40f0a0, q, 0);
             q += 8;
         }
         FIELD(uint32_t, base, 0x64) = begin;
-        for (uint32_t c = FIELD(uint32_t, base, 0x60); c != begin; c += 8) CALL_THIS(0x40f0a0, c, 0);
+        for (uint32_t c = FIELD(uint32_t, base, 0x60); c != begin; c += 8) CALL(Obj_ScalarDelete_40f0a0, c, 0);
     }
 
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, base, 0x60));
+    CALL(sub_54a2d0, FIELD(uint32_t, base, 0x60));
     FIELD(uint32_t, base, 0x60) = 0;
     FIELD(uint32_t, base, 0x64) = 0;
     FIELD(uint32_t, base, 0x68) = 0;
-    CALL_THIS(0x549630, base);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, base);
+    return CALL(sub_45cfe0, self);
 }

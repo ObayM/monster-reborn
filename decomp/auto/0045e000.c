@@ -4,7 +4,7 @@
 GAME_FN(0x45e000, THISCALL, uint32_t, MapIter_Inc_45e000, (uint32_t *it)) {
     uint32_t lock1, lock2;
     uint32_t nil;
-    CALL_THIS(0x5c1e2d, &lock1);
+    CALL(CritSec_Enter, &lock1);
     nil = GAME_VAR(uint32_t, 0x5f3338);
     uint32_t esi = FIELD(uint32_t, *it, 8);
     if (esi == nil) {
@@ -19,7 +19,7 @@ GAME_FN(0x45e000, THISCALL, uint32_t, MapIter_Inc_45e000, (uint32_t *it)) {
             *it = p;
         }
     } else {
-        CALL_THIS(0x5c1e2d, &lock2);
+        CALL(CritSec_Enter, &lock2);
         uint32_t l = FIELD(uint32_t, esi, 0);
         nil = GAME_VAR(uint32_t, 0x5f3338);
         if (l != nil) {
@@ -28,8 +28,8 @@ GAME_FN(0x45e000, THISCALL, uint32_t, MapIter_Inc_45e000, (uint32_t *it)) {
                 l = FIELD(uint32_t, esi, 0);
             } while (l != nil);
         }
-        CALL_THIS(0x5c1ec9, &lock2);
+        CALL_THIS(AT_sub_5c1ec9, &lock2);
         *it = esi;
     }
-    return CALL_THIS(0x5c1ec9, &lock1);
+    return CALL_THIS(AT_sub_5c1ec9, &lock1);
 }

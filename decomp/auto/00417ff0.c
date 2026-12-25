@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes a shared reference from one of three sources and inserts it into a container */
-GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert_417ff0, (uint8_t *self)) {
+GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert, (uint8_t *self)) {
     uint32_t owner;
     uint32_t sub;
     uint32_t vtbl;
@@ -16,7 +16,7 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert_417ff0, (uint8_t *self)) {
     uint8_t *self14;
 
     owner = FIELD(uint32_t, self, 0x0c);
-    CALL_THIS(0x5664f0, (void *)(owner + 0x410));
+    CALL(sub_5664f0, (void *)(owner + 0x410));
 
     owner = FIELD(uint32_t, self, 0x0c);
     sub = owner + 0x248;
@@ -30,7 +30,7 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert_417ff0, (uint8_t *self)) {
     sel = GAME_VAR(uint32_t, 0x5f2fcc);
 
     if (sel == 0) {
-        ebx = CALL_CDECL(0x415130);
+        ebx = CALL(Object_New);
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
@@ -48,12 +48,12 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert_417ff0, (uint8_t *self)) {
         }
 
         pos = FIELD(uint32_t, self, 0x1c);
-        CALL_THIS(0x40c3e0, self14, pos, slot);
+        CALL(Vec16_Insert_40c3e0, self14, pos, slot);
 
         FIELD(uint32_t, frame, 0x14) = 0x5da438;
-        CALL_THIS(0x443050, slot);
+        CALL(SharedRef_Release, slot);
     } else if (sel == 1) {
-        ebx = CALL_CDECL(0x415af0);
+        ebx = CALL(sub_415af0);
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
@@ -71,16 +71,16 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert_417ff0, (uint8_t *self)) {
         }
 
         pos = FIELD(uint32_t, self, 0x1c);
-        CALL_THIS(0x40c3e0, self14, pos, slot);
+        CALL(Vec16_Insert_40c3e0, self14, pos, slot);
 
         FIELD(uint32_t, frame, 0x14) = 0x5da438;
-        CALL_THIS(0x443050, slot);
+        CALL(SharedRef_Release, slot);
     } else if (sel == 2) {
-        alloc = CALL_CDECL(0x54a1d0, 0xa0);
+        alloc = CALL(new_54a1d0, 0xa0);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         if (alloc != 0) {
-            ebx = CALL_THIS(0x417a50, (void *)alloc);
+            ebx = CALL(GameObj_Construct, (void *)alloc);
         } else {
             ebx = 0;
         }
@@ -102,9 +102,9 @@ GAME_FN(0x417ff0, THISCALL, void, VSRef_InitAndInsert_417ff0, (uint8_t *self)) {
         }
 
         pos = FIELD(uint32_t, self, 0x1c);
-        CALL_THIS(0x40c570, self14, pos, 1, slot);
+        CALL(Vector_InsertN_40c570, self14, pos, 1, slot);
 
         FIELD(uint32_t, frame, 0x14) = 0x5da438;
-        CALL_THIS(0x443050, slot);
+        CALL(SharedRef_Release, slot);
     }
 }

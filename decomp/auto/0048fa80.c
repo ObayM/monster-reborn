@@ -11,7 +11,7 @@ _Static_assert(offsetof(ListNode, vtbl) == 0 && offsetof(ListNode, owner) == 4 &
                offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
 
 /* initializes a list node and links it into a list, or leaves it unlinked */
-GAME_FN(0x48fa80, CDECLCALL, void, List_Init_48fa80, (ListNode *node, ListNode *list)) {
+GAME_FN(0x48fa80, CDECLCALL, void, List_Init, (ListNode *node, ListNode *list)) {
     if (node == NULL) {
         return;
     }

@@ -37,7 +37,7 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, sub_5632f0, (uint8_t *self)) {
         if (next == (uint32_t)(uintptr_t)p) {
             obj = FIELD(uint32_t, p, 0x4);
             if (obj != 0) {
-                CALL_THIS(0x543fc0, (uint8_t *)(uintptr_t)obj, 1);
+                CALL(StringArray_Destroy, (uint8_t *)(uintptr_t)obj, 1);
             }
         } else {
             prev = FIELD(uint32_t, p, 0xc);
@@ -54,44 +54,44 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, sub_5632f0, (uint8_t *self)) {
 
     p = self + 0x38c;
     FIELD(uint32_t, p, 0x0) = 0x5db480;
-    CALL_THIS(0x443050, p);
+    CALL(SharedRef_Release, p);
     FIELD(uint32_t, p, 0x0) = 0x5da448;
 
-    CALL_THIS(0x402850, self + 0x364, 1);
+    CALL(RefString_Release, self + 0x364, 1);
 
     {
         uint32_t v = FIELD(uint32_t, self, 0x358);
-        CALL_CDECL(0x54a2d0, v);
+        CALL(sub_54a2d0, v);
         FIELD(uint32_t, self, 0x358) = 0;
         FIELD(uint32_t, self, 0x35c) = 0;
         FIELD(uint32_t, self, 0x360) = 0;
     }
     {
         uint32_t v = FIELD(uint32_t, self, 0x200);
-        CALL_CDECL(0x54a2d0, v);
+        CALL(sub_54a2d0, v);
         FIELD(uint32_t, self, 0x200) = 0;
         FIELD(uint32_t, self, 0x204) = 0;
         FIELD(uint32_t, self, 0x208) = 0;
     }
 
-    CALL_STD(0x5c3c2d, (uint32_t)(uintptr_t)(self + 0xfc), 0x10, 0x10, 0x45b9f0);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0xfc), 0x10, 0x10, AT_Buffer_Free_45b9f0);
 
     {
         uint8_t *it = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xf0);
         uint8_t *end = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0xf4);
         while (it != end) {
-            CALL_THIS(0x494810, it);
+            CALL(sub_494810, it);
             it += 8;
         }
         {
             uint32_t v = FIELD(uint32_t, self, 0xf0);
-            CALL_CDECL(0x54a2d0, v);
+            CALL(sub_54a2d0, v);
             FIELD(uint32_t, self, 0xf0) = 0;
             FIELD(uint32_t, self, 0xf4) = 0;
             FIELD(uint32_t, self, 0xf8) = 0;
         }
     }
 
-    CALL_THIS(0x563090, self + 0x7c);
-    return CALL_THIS(0x563090, self + 0xc);
+    CALL(sub_563090, self + 0x7c);
+    return CALL(sub_563090, self + 0xc);
 }

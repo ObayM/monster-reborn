@@ -9,7 +9,7 @@ struct PixelBuf {
 };
 _Static_assert(offsetof(PixelBuf, data) == 4 && offsetof(PixelBuf, stride) == 8, "PixelBuf");
 
-GAME_FN(0x51c390, CDECLCALL, uint32_t, PixelBuf_RemapRect_51c390,
+GAME_FN(0x51c390, CDECLCALL, uint32_t, PixelBuf_RemapRect,
         (uint32_t unused, PixelBuf *pb, int32_t tableIdx, int32_t *rect)) {
     int32_t outRect[4];
     uint32_t ret;
@@ -19,7 +19,7 @@ GAME_FN(0x51c390, CDECLCALL, uint32_t, PixelBuf_RemapRect_51c390,
 
     (void)unused;
 
-    ret = CALL_THIS(0x496c10, pb, outRect, rect);
+    ret = CALL(Rect_Clamp, pb, outRect, rect);
     r = (int32_t *)(uintptr_t)ret;
 
     left = r[0];
@@ -58,7 +58,7 @@ GAME_FN(0x51c390, CDECLCALL, uint32_t, PixelBuf_RemapRect_51c390,
                     uint32_t m2 = *(uint8_t *)(uintptr_t)(tblBase + b2);
                     uint32_t edxVal = (i == 0) ? m1 : (uint32_t)b2;
 
-                    CALL_FAST(0x4db580, (uint8_t *)(uintptr_t)p, edxVal, m2, m1, m0);
+                    CALL_FAST(AT_SetColorRGB_4db580, (uint8_t *)(uintptr_t)p, edxVal, m2, m1, m0);
                 }
                 groupBase += 0x18u;
                 g--;

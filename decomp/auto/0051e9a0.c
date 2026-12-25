@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* component-wise positive RGB565 difference of two colors, stored into the first */
-GAME_FN(0x51e9a0, THISCALL, uint16_t *, Color565_PosSub_51e9a0, (uint16_t *self, uint16_t *other)) {
+GAME_FN(0x51e9a0, THISCALL, uint16_t *, Color565_PosSub, (uint16_t *self, uint16_t *other)) {
     uint32_t selfVal = *self;
     uint32_t otherVal = *other;
 

@@ -7,13 +7,13 @@ GAME_FN(0x408ab0, CDECLCALL, uint32_t, sub_408ab0, (void)) {
         uint32_t a1 = (d0 & 0xffff) >> 0xf;
         uint32_t a2 = (uint32_t)(uint16_t)GAME_VAR(uint16_t, 0xa550a2);
         uint32_t a3 = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
-        CALL_CDECL(0x41f550, a1, a2, a3);
+        CALL(sub_41f550, a1, a2, a3);
         uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t nv = old ^ (((old + 1) ^ old) & 0x7f);
         GAME_VAR(uint32_t, 0xa558ac) = nv;
         return nv;
     } else {
-        uint32_t r = CALL_CDECL(0x41f570);
+        uint32_t r = CALL(List_AnyPredicateTrue_41f570);
         if (r == 0) {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfff;
             GAME_VAR(uint32_t, 0xa558ac) = v;

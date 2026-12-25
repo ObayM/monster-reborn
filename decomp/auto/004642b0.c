@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* ensures the object for slot param_2 exists, then configures it */
-GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject_4642b0, (void *self, int32_t param_2))
+GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject, (void *self, int32_t param_2))
 {
     uint32_t off = (uint32_t)param_2 << 4;
     char *arr = (char *)FIELD(uint32_t, self, 0xa6c);
@@ -11,17 +11,17 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject_4642b0, (void *self, int32
     if (existing != 0)
         return existing;
 
-    char *obj = (char *)CALL_CDECL(0x54a1d0, 0xe0);
+    char *obj = (char *)CALL(new_54a1d0, 0xe0);
     if (obj != 0) {
-        CALL_THIS(0x45cf80, obj, 1);
-        CALL_THIS(0x477760, obj + 0x10, 0, 0);
+        CALL(sub_45cf80, obj, 1);
+        CALL(Node477760_Init, obj + 0x10, 0, 0);
         FIELD(uint32_t, obj, 0x24) = 0;
         FIELD(uint32_t, obj, 0x28) = 1;
         FIELD(uint32_t, obj, 0x2c) = 0;
         FIELD(uint32_t, obj, 0x30) = 0;
         FIELD(uint32_t, obj, 0x40) = 0;
         FIELD(uint32_t, obj, 0x44) = 0;
-        CALL_THIS(0x4a9cc0, obj + 0x48);
+        CALL(sub_4a9cc0, obj + 0x48);
         FIELD(uint8_t, obj, 0xc8) = 1;
         FIELD(uint32_t, obj, 0xdc) = 0xffffffff;
         FIELD(uint32_t, obj, 0x00) = 0x5db810;
@@ -42,7 +42,7 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, Slot_InitObject_4642b0, (void *self, int32
 
     char *o = (char *)FIELD(uint32_t, entry, 4);
     FIELD(uint32_t, o, 0x20) = (uint32_t)((char *)self + 0x114);
-    CALL_THIS(0x475460, o, 0x13, 5, 5, 4, 0, 0);
+    CALL(sub_475460, o, 0x13, 5, 5, 4, 0, 0);
 
     {
         uint32_t g694 = GAME_VAR(uint32_t, 0x5db694);

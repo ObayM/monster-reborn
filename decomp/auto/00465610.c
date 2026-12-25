@@ -11,10 +11,10 @@ static int ListCount_465610(uint32_t l) {
 static int Key_465610(int kind, uint32_t v) {
     uint32_t addr;
     switch (kind) {
-    case 1: addr = 0x402540; break;
+    case 1: addr = AT_GetWord_402540; break;
     case 2: addr = 0x4027b0; break;
     case 3: addr = 0x402800; break;
-    case 4: addr = 0x4025d0; break;
+    case 4: addr = AT_Bits_Get20; break;
     case 5: addr = 0x402650; break;
     case 6: addr = 0x4026c0; break;
     case 7: addr = 0x402740; break;
@@ -25,7 +25,7 @@ static int Key_465610(int kind, uint32_t v) {
 }
 
 /* sorts/re-orders a list of 12-byte entries and writes them back, then updates linked records */
-GAME_FN(0x465610, THISCALL, void, sub_465610_465610, (uint32_t self, int32_t a2, uint32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, uint32_t a8)) {
+GAME_FN(0x465610, THISCALL, void, sub_465610, (uint32_t self, int32_t a2, uint32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, uint32_t a8)) {
     Holder_465610 o1, o2;
     uint32_t cmp = 0;
     uint32_t list;
@@ -60,18 +60,18 @@ GAME_FN(0x465610, THISCALL, void, sub_465610_465610, (uint32_t self, int32_t a2,
     if (FIELD(uint32_t, list, 4) != 0) {
         uint32_t n = (uint32_t)((int)(FIELD(uint32_t, list, 8) - FIELD(uint32_t, list, 4)) >> 4);
         if (n > 1) {
-            uint32_t p = CALL_CDECL(0x54a1d0, n * 12);
+            uint32_t p = CALL(new_54a1d0, n * 12);
             if (p != 0) {
-                CALL_STD(0x477e40, p, 0xc, n, 0x465c20);
+                CALL(ArrayForEach_477e40, p, 0xc, n, 0x465c20);
             } else {
                 p = 0;
             }
             o2.vtbl = 0x5db838;
             o2.ptr = p;
             o2.flag = 1;
-            CALL_THIS(0x5440d0, (uint32_t)&o1, (uint32_t)&o2);
+            CALL(OwnPtr_MoveAssign, (uint32_t)&o1, (uint32_t)&o2);
             o2.vtbl = 0x5db838;
-            CALL_THIS(0x477e70, (uint32_t)&o2);
+            CALL(Resource_Release, (uint32_t)&o2);
 
             savedPtr = o1.ptr;
             {
@@ -100,7 +100,7 @@ GAME_FN(0x465610, THISCALL, void, sub_465610_465610, (uint32_t self, int32_t a2,
                 int ebx;
                 if (a5 == -2) {
                     int si = 1;
-                    CALL_THIS(0x465340, self, FIELD(uint32_t, self, 0x100 + a2 * 4), (uint32_t)&cmp);
+                    CALL_THIS(AT_Handler_Select, self, FIELD(uint32_t, self, 0x100 + a2 * 4), (uint32_t)&cmp);
                     for (;;) {
                         if (si >= ListCount_465610(list)) break;
                         for (;;) {
@@ -110,12 +110,12 @@ GAME_FN(0x465610, THISCALL, void, sub_465610_465610, (uint32_t self, int32_t a2,
                             if (r != 0) break;
                             si++;
                         }
-                        CALL_THIS(0x465590, self, o1.ptr, prevIdx, si - 1, a3);
+                        CALL_THIS(AT_sub_465590, self, o1.ptr, prevIdx, si - 1, a3);
                         prevIdx = si;
                         si++;
                     }
                 } else if (a5 == -1) {
-                    CALL_THIS(0x465590, self, o1.ptr, 0, ListCount_465610(list) - 1, a3);
+                    CALL_THIS(AT_sub_465590, self, o1.ptr, 0, ListCount_465610(list) - 1, a3);
                 } else {
                     int s = 0;
                     int off = 0;
@@ -138,8 +138,8 @@ GAME_FN(0x465610, THISCALL, void, sub_465610_465610, (uint32_t self, int32_t a2,
                             o -= 12;
                         } while (ebx > 0);
                     }
-                    CALL_THIS(0x465340, self, (uint32_t)a5, (uint32_t)&cmp);
-                    CALL_THIS(0x465590, self, o1.ptr, prevIdx, ebx, a3);
+                    CALL_THIS(AT_Handler_Select, self, (uint32_t)a5, (uint32_t)&cmp);
+                    CALL_THIS(AT_sub_465590, self, o1.ptr, prevIdx, ebx, a3);
                 }
 
                 {
@@ -195,6 +195,6 @@ GAME_FN(0x465610, THISCALL, void, sub_465610_465610, (uint32_t self, int32_t a2,
     FIELD(uint32_t, self, 0x100 + a2 * 4) = a3;
     o1.vtbl = 0x5db838;
     if (o1.ptr != 0 && o1.flag != 0) {
-        CALL_CDECL(0x54a2d0, o1.ptr);
+        CALL(sub_54a2d0, o1.ptr);
     }
 }

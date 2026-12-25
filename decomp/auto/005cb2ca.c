@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* initializes one of two 4KB buffered streams backed by shared global buffers */
-GAME_FN(0x5cb2ca, CDECLCALL, uint32_t, Stream_Init_5cb2ca, (uint8_t *self)) {
+GAME_FN(0x5cb2ca, CDECLCALL, uint32_t, Stream_Init, (uint8_t *self)) {
     uint32_t idx;
     uint32_t *slot;
 
-    if (CALL_CDECL(0x5cd72b, FIELD(uint32_t, self, 0x10)) == 0)
+    if (CALL(sub_5cd72b, FIELD(uint32_t, self, 0x10)) == 0)
         return 0;
     if (self == (uint8_t *)0x5f1c38) {
         idx = 0;
@@ -19,7 +19,7 @@ GAME_FN(0x5cb2ca, CDECLCALL, uint32_t, Stream_Init_5cb2ca, (uint8_t *self)) {
         return 0;
     slot = &GAME_VAR(uint32_t, 0x0a53b58) + idx;
     if (*slot == 0) {
-        uint32_t p = CALL_CDECL(0x5c5b32, (uint32_t)0x1000);
+        uint32_t p = CALL(malloc_5c5b32, (uint32_t)0x1000);
         *slot = p;
         if (p == 0) {
             uint32_t inline_buf = (uint32_t)(self + 0x14);

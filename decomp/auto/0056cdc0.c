@@ -13,7 +13,7 @@ GAME_FN(0x56cdc0, CDECLCALL, int32_t, sub_56cdc0, (uint32_t param_1)) {
 
         for (;;) {
             uint32_t value = (uint32_t)(*(volatile uint16_t *)addr) & 0xfff;
-            uint32_t r = CALL_CDECL(0x4025d0, value);
+            uint32_t r = CALL(Bits_Get20, value);
             if ((uint16_t)r < 0x15) {
                 result++;
             }

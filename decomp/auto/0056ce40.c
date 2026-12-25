@@ -19,7 +19,7 @@ GAME_FN(0x56ce40, CDECLCALL, uint32_t, sub_56ce40, (uint32_t param_1, uint32_t p
             }
         } else {
             uint32_t w = *(uint16_t *)(uintptr_t)(0xa5686c + off + 4 * i);
-            uint32_t r = CALL_CDECL(0x4025d0, w & 0xfff);
+            uint32_t r = CALL(Bits_Get20, w & 0xfff);
             if ((uint16_t)r < 0x15) {
                 result++;
             }

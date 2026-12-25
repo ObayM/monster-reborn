@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* returns the result of 0x5498b0 after replacing '?' handling: finds '?' in this+0x7c, writes two marker bytes there and calls 0x5498b0 with string copies; then releases the by-value string argument */
+/* returns the result of List_LoadFromFile after replacing '?' handling: finds '?' in this+0x7c, writes two marker bytes there and calls List_LoadFromFile with string copies; then releases the by-value string argument */
 static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
     uint32_t len = FIELD(uint32_t, s, 8);
     uint8_t *p = FIELD(uint8_t *, s, 4);
@@ -9,7 +9,7 @@ static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
     }
     uint8_t c = p[-1];
     if (c != 0 && c != 0xff) {
-        CALL_THIS(0x402980, s, len, 0);
+        CALL(StrBuf_Reserve, s, len, 0);
     }
     p = FIELD(uint8_t *, s, 4);
     if (p != NULL) {
@@ -26,10 +26,10 @@ GAME_FN(0x481d00, THISCALL, uint32_t, sub_481d00, (uint8_t *self, uint32_t a1, u
     uint32_t pos, ret;
     uint8_t *p;
 
-    CALL_THIS(0x403f40, s, str, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, s, str, 0, GAME_VAR(uint32_t, 0x5da354));
 
     ch = 0x3f;
-    pos = CALL_THIS(0x4127a0, s, &ch, 0, 1);
+    pos = CALL(String_Find, s, &ch, 0, 1);
     ret = (uint32_t)(uintptr_t)self;
 
     if (pos != GAME_VAR(uint32_t, 0x5da354)) {
@@ -38,8 +38,8 @@ GAME_FN(0x481d00, THISCALL, uint32_t, sub_481d00, (uint8_t *self, uint32_t a1, u
     }
 
     *(uint8_t *)tmp = *s; tmp[1] = 0; tmp[2] = 0; tmp[3] = 0;
-    CALL_THIS(0x403f40, tmp, s, 0, GAME_VAR(uint32_t, 0x5da354));
-    ret = CALL_THIS(0x5498b0, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL(String_AssignSub, tmp, s, 0, GAME_VAR(uint32_t, 0x5da354));
+    ret = CALL(List_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     if (pos != GAME_VAR(uint32_t, 0x5da354) && ret != 0) {
         uint8_t v;
@@ -47,17 +47,17 @@ GAME_FN(0x481d00, THISCALL, uint32_t, sub_481d00, (uint8_t *self, uint32_t a1, u
         v = GAME_VAR(uint8_t, 0x5f33f4);
         *p = v;
         *(uint8_t *)tmp = *s; tmp[1] = 0; tmp[2] = 0; tmp[3] = 0;
-        CALL_THIS(0x403f40, tmp, s, 0, GAME_VAR(uint32_t, 0x5da354));
-        ret = CALL_THIS(0x5498b0, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+        CALL(String_AssignSub, tmp, s, 0, GAME_VAR(uint32_t, 0x5da354));
+        ret = CALL(List_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
     }
 
-    CALL_CDECL(0x5416d0, s);
+    CALL(Path_StripFileName, s);
 
     uint32_t buf = str[1];
     if (buf != 0) {
         uint8_t c = *(uint8_t *)(buf - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, buf - 1);
+            CALL(sub_54a2d0, buf - 1);
         } else {
             *(uint8_t *)(buf - 1) = (uint8_t)(c - 1);
         }

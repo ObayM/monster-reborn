@@ -28,7 +28,7 @@ GAME_FN(0x564690, THISCALL, uint32_t, ApplyTextAndStyle_564690,
     local.len = 0;
     local.cap = 0;
 
-    if ((CALL_THIS(0x402980, &local, len, 1) & 0xffu) != 0) {
+    if ((CALL(StrBuf_Reserve, &local, len, 1) & 0xffu) != 0) {
         uint8_t *dst = (uint8_t *)local.buf;
         const uint8_t *s = (const uint8_t *)str;
         for (i = 0; i < len; i++)
@@ -37,13 +37,13 @@ GAME_FN(0x564690, THISCALL, uint32_t, ApplyTextAndStyle_564690,
         dst[len] = '\0';
     }
 
-    CALL_THIS(0x544f80, target, &local);
+    CALL(Str_Assign_544f80, target, &local);
 
     if (local.buf != NULL) {
         uint8_t *b = (uint8_t *)local.buf;
         uint8_t c = b[-1];
         if (c == 0 || c == 0xff)
-            CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)(b - 1));
+            CALL(sub_54a2d0, (uint32_t)(uintptr_t)(b - 1));
         else
             b[-1] = (uint8_t)(c - 1);
     }
@@ -51,32 +51,32 @@ GAME_FN(0x564690, THISCALL, uint32_t, ApplyTextAndStyle_564690,
     local.len = 0;
     local.cap = 0;
 
-    CALL_THIS(0x544b70, target, FIELD(uint8_t, src, 0x58) != 0 ? 700u : 400u);
+    CALL(sub_544b70, target, FIELD(uint8_t, src, 0x58) != 0 ? 700u : 400u);
 
     edx_val = FIELD(uint32_t, src, 0x20);
-    CALL_THIS(0x544b20, target, edx_val);
-    CALL_THIS(0x544b80, target, FIELD(uint32_t, src, 0x1c));
+    CALL(sub_544b20, target, edx_val);
+    CALL(Font_SetByIndex, target, FIELD(uint32_t, src, 0x1c));
 
     if (FIELD(uint8_t, self, 0x380) == 0) {
-        CALL_THIS(0x544b30, target, FIELD(uint32_t, src, 0x24));
+        CALL(Obj_SetField18, target, FIELD(uint32_t, src, 0x24));
         edx_val = FIELD(uint32_t, src, 0x14);
-        CALL_THIS(0x544b40, target, edx_val);
+        CALL(sub_544b40, target, edx_val);
     } else {
-        CALL_THIS(0x544b30, target, FIELD(uint32_t, self, 0x384));
-        CALL_THIS(0x544b40, target, FIELD(uint32_t, self, 0x388));
+        CALL(Obj_SetField18, target, FIELD(uint32_t, self, 0x384));
+        CALL(sub_544b40, target, FIELD(uint32_t, self, 0x388));
     }
 
     {
         uint32_t arg7 = (edx_val & 0xffffff00u) | (uint32_t)FIELD(uint8_t, src, 0x59);
-        uint32_t ret7 = CALL_THIS(0x5451b0, target, arg7);
+        uint32_t ret7 = CALL(sub_5451b0, target, arg7);
         uint32_t arg8 = (ret7 & 0xffffff00u) | (uint32_t)FIELD(uint8_t, src, 0x5a);
-        CALL_THIS(0x5451c0, target, arg8);
+        CALL(SetByte_5451c0, target, arg8);
         {
             uint32_t arg9 = ((uint32_t)(uintptr_t)target & 0xffffff00u) |
                             (uint32_t)FIELD(uint8_t, src, 0x5b);
-            CALL_THIS(0x5451d0, target, arg9);
+            CALL(SetField42_5451d0, target, arg9);
         }
     }
 
-    return CALL_THIS(0x544ac0, target, 4);
+    return CALL(Obj_SetMode, target, 4);
 }

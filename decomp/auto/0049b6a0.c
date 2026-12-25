@@ -16,7 +16,7 @@ _Static_assert(offsetof(BlitSurface, base) == 0x08 &&
                offsetof(BlitSurface, clip) == 0x68, "BlitSurface");
 
 /* fills the clipped rectangle of a surface's pixels by blending them with a color */
-GAME_FN(0x49b6a0, THISCALL, uint32_t, Surface_FillClipped_49b6a0,
+GAME_FN(0x49b6a0, THISCALL, uint32_t, Surface_FillClipped,
         (BlitSurface *self, uint32_t color, const int32_t *clipIn)) {
     int32_t *clip = self->clip;
 

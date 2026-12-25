@@ -23,7 +23,7 @@ GAME_FN(0x57c060, CDECLCALL, uint32_t, sub_57c060, (uint8_t *param_1, uint32_t p
     }
 
     w = FIELD(uint16_t, base, off);
-    r = CALL_CDECL(0x4025d0, (uint32_t)(w & 0xfff));
+    r = CALL(Bits_Get20, (uint32_t)(w & 0xfff));
     if ((uint16_t)r == 0x15) {
         return 0;
     }

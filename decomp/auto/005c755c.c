@@ -19,7 +19,7 @@ GAME_FN(0x5c755c, CDECLCALL, uint8_t*, FormatFloatStr_5c755c,
         uint8_t *start = buf;
         if (info->sign == 0x2d)
             start = buf + 1;
-        (void)CALL_CDECL(0x5c77fe, start, count > 0 ? 1 : 0);
+        (void)CALL(Str_CopyToOffset, start, count > 0 ? 1 : 0);
     }
 
     uint8_t *p = buf;
@@ -39,7 +39,7 @@ GAME_FN(0x5c755c, CDECLCALL, uint8_t*, FormatFloatStr_5c755c,
     uint32_t extra = (compact == 0) ? 1u : 0u;
     uint8_t *dst = (uint8_t *)((uint32_t)(uintptr_t)q + (uint32_t)count + extra);
 
-    uint8_t *ret = (uint8_t *)(uintptr_t)CALL_CDECL(0x5c91b0, dst, (const uint8_t *)0x5dde68);
+    uint8_t *ret = (uint8_t *)(uintptr_t)CALL(strcpy_5c91b0, dst, (const uint8_t *)0x5dde68);
 
     if (upper != 0)
         ret[0] = 0x45;

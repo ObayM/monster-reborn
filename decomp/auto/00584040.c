@@ -26,7 +26,7 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, sub_584040, (SlotEntry_584040 *e)) {
     if ((*(uint8_t *)(uintptr_t)(0xa55d7au + off) & 2u) == 0)
         return 0;
 
-    CALL_CDECL(0x5b9170, ((uint32_t)v << 15) | 0x94u, ((uint32_t)v >> 1) & 0x1fu, 0u, 0u);
+    CALL(Event_Post_5b9170, ((uint32_t)v << 15) | 0x94u, ((uint32_t)v >> 1) & 0x1fu, 0u, 0u);
 
     eax = 0;
     for (b = 0; b < 2; b++) {
@@ -35,14 +35,14 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, sub_584040, (SlotEntry_584040 *e)) {
             uint32_t base = 0xa55d74u + b * 0xd44u + i * 0x90u;
             if ((*(uint32_t *)(uintptr_t)base & 0xfffu) != 0u &&
                 (*(uint8_t *)(uintptr_t)(base + 6u) & 2u) != 0u) {
-                uint32_t r = CALL_CDECL(0x56f6d0, b, i);
+                uint32_t r = CALL(sub_56f6d0, b, i);
                 eax = r;
                 if ((uint16_t)r == 2) {
                     uint16_t v2 = e->word1;
                     uint32_t a1 = (uint32_t)v2 & 1u;
                     uint32_t a2 = ((((uint32_t)v2 >> 1) & 0x1fu) << 8) | ((uint32_t)v2 & 1u);
                     uint32_t a3 = (i << 8) | b;
-                    eax = CALL_CDECL(0x5747e0, a1, a2, a3, 6u);
+                    eax = CALL(Event_Post_Flag, a1, a2, a3, 6u);
                 }
             }
         }

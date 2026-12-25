@@ -47,7 +47,7 @@ GAME_FN(0x54f170, CDECLCALL, uint32_t, sub_54f170,
 
     for (int32_t y = 0; y < height; y = (int32_t)((uint32_t)y + 2u)) {
         for (int32_t x = 0; x < width; x = (int32_t)((uint32_t)x + 4u)) {
-            uint32_t r = CALL_CDECL(0x5c3c02);
+            uint32_t r = CALL(rand_5c3c02);
             int32_t rlow = (int32_t)(r & 0xffu);
             int32_t numerator = (int32_t)(((uint32_t)height - (uint32_t)y - 1u) << 8);
             int32_t threshold = (int32_t)((uint32_t)(numerator / height) +

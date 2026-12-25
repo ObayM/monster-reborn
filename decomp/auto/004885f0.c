@@ -50,7 +50,7 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, sub_4885f0, (uint8_t *self, uint8_t *param
                 *(uint32_t *)(self + 0x14) = 0x164;
             } else {
                 uint8_t *base2 = *(uint8_t **)(self + 0xc);
-                uint32_t r2 = CALL_THIS(0x5664a0, base2 + 0x410, 6);
+                uint32_t r2 = CALL(sub_5664a0, base2 + 0x410, 6);
                 if ((r2 & 0xffu) != 0) {
                     *(uint32_t *)(self + 0x14) = 0x164;
                 }
@@ -113,5 +113,5 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, sub_4885f0, (uint8_t *self, uint8_t *param
     uint32_t arg3 = *(uint32_t *)(uintptr_t)(array2_addr + local0b * 8u + 4u);
     uint8_t *arg2 = *(uint8_t **)(self + 0xc) + 0x38c;
 
-    return CALL_CDECL(0x4248a0, param, arg2, arg3, ebx, flag32);
+    return CALL(sub_4248a0, param, arg2, arg3, ebx, flag32);
 }

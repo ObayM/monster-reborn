@@ -42,7 +42,7 @@ GAME_FN(0x49a8a0, THISCALL, uint32_t, BlitBlend_49a8a0,
          uint32_t p7, uint32_t p8))
 {
     uint32_t S = FIELD(uint32_t, (uint8_t *)p1, 8);
-    if (CALL_THIS(0x497c60, self, p1, p2, p3, p6, p7, p8) != 0) {
+    if (CALL(Rect_UpdateClipped, self, p1, p2, p3, p6, p7, p8) != 0) {
         return 0;
     }
 

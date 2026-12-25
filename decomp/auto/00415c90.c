@@ -12,20 +12,20 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
     uint8_t *nameAlloc, *megeAlloc;
     uint32_t val;
 
-    CALL_THIS(0x45cf80, self, 2);
+    CALL(sub_45cf80, self, 2);
     self[4] = 0;
-    CALL_THIS(0x417f80, sub);
-    CALL_THIS(0x44c710, (uint8_t *)sub + 0x5c);
+    CALL(sub_417f80, sub);
+    CALL(sub_44c710, (uint8_t *)sub + 0x5c);
     sub[0] = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
-    CALL_THIS(0x486050, (uint8_t *)sub + 0x7c, &al11);
+    CALL(sub_486050, (uint8_t *)sub + 0x7c, &al11);
     sub[0] = 0x5da45c;
     self[0] = 0x5da830;
 
-    r = CALL_CDECL(0x44b9f0);
+    r = CALL(sub_44b9f0);
     if (r == 2) {
         name = (const char *)0x5eb828;
         nameAlloc = &al13;
@@ -43,12 +43,12 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
         val = 0x1000005d;
     }
 
-    a = CALL_THIS(0x40e960, bufA, name, nameAlloc);
-    b = CALL_THIS(0x40e960, bufB, (const char *)0x5eb5e0, megeAlloc);
-    CALL_CDECL(0x40eed0, tmp, b, a);
+    a = CALL(String_Construct, bufA, name, nameAlloc);
+    b = CALL(String_Construct, bufB, (const char *)0x5eb5e0, megeAlloc);
+    CALL(StrCopyAppend_40eed0, tmp, b, a);
     CALL_THIS(((uint32_t *)sub[0])[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
-    CALL_THIS(0x402850, bufB, 1);
-    CALL_THIS(0x402850, bufA, 1);
+    CALL(RefString_Release, bufB, 1);
+    CALL(RefString_Release, bufA, 1);
     self[5] = val;
 
     i = 0;
@@ -65,7 +65,7 @@ GAME_FN(0x415c90, THISCALL, uint32_t *, sub_415c90, (uint32_t *self)) {
     if (rem == 0) {
         self[6] = 0;
     } else {
-        uint32_t v = CALL_THIS(0x55c140, 0x5f25e8);
+        uint32_t v = CALL(MT_Next, 0x5f25e8);
         self[6] = v % rem;
     }
 

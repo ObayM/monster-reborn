@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* UI control update: fetch cursor, validate against window/menu, update offsets and notify owner */
-GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t param_2))
+GAME_FN(0x47fe90, THISCALL, void, sub_47fe90, (uint8_t *self, uint32_t param_2))
 {
     uint8_t *gf = (uint8_t *)guest_frame();
     uint32_t idx;
@@ -11,8 +11,8 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
     uint32_t objp;
     uint32_t buf[4] = {0, 0, 0, 0};
 
-    CALL_CDECL(0x45d040, 4);
-    CALL_CDECL(0x45d170, param_2, 4);
+    CALL(Objects_DispatchByMask, 4);
+    CALL(ObjList_DispatchMasked, param_2, 4);
 
     if (*(uint8_t *)(self + 0x10) == 0)
         return;
@@ -44,19 +44,19 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
         rem = (uint32_t)(val % 1000);
     }
 
-    r130 = CALL_THIS(0x480130, (uint8_t *)(self + 0x68), idx);
-    CALL_THIS(0x480180, (uint8_t *)buf, r130, 0);
-    CALL_THIS(0x54b390, self, buf[0], buf[1], buf[2], buf[3], quo, rem);
+    r130 = CALL(sub_480130, (uint8_t *)(self + 0x68), idx);
+    CALL(SharedRef_Init_480180, (uint8_t *)buf, r130, 0);
+    CALL(sub_54b390, self, buf[0], buf[1], buf[2], buf[3], quo, rem);
 
     {
         uint8_t *g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33e0);
-        uint32_t r = CALL_THIS(0x54b240, g);
+        uint32_t r = CALL(sub_54b240, g);
         if ((uint8_t)r != 0) {
             GAME_VAR(uint32_t, 0x5f329c) = (uint32_t)(uintptr_t)(self + 0x68);
             if (*(uint8_t *)(self + 0x10d) != 0) {
-                alloc = CALL_CDECL(0x54a1d0, 0x1c);
+                alloc = CALL(new_54a1d0, 0x1c);
                 if (alloc != 0) {
-                    objp = CALL_THIS(0x451f70, (uint8_t *)(uintptr_t)alloc,
+                    objp = CALL(sub_451f70, (uint8_t *)(uintptr_t)alloc,
                                      *(uint32_t *)(gf + 0x14),
                                      *(uint32_t *)(gf + 0x10));
                 } else {
@@ -75,7 +75,7 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
                 }
                 {
                     uint32_t pos = *(uint32_t *)(self + 0x100);
-                    CALL_THIS(0x40c570, (uint8_t *)(self + 0xf8), pos, 1,
+                    CALL(Vector_InsertN_40c570, (uint8_t *)(self + 0xf8), pos, 1,
                               (uint8_t *)(gf + 0x1c));
                 }
 
@@ -107,30 +107,30 @@ GAME_FN(0x47fe90, THISCALL, void, sub_47fe90_47fe90, (uint8_t *self, uint32_t pa
         }
     }
 
-    if ((uint8_t)CALL_CDECL(0x494030) == 0) {
+    if ((uint8_t)CALL(sub_494030) == 0) {
         if ((int32_t)*(uint32_t *)(gf + 0x10) < 0) {
-            CALL_THIS(0x54b5e0, self, 1);
+            CALL(Flag_Set, self, 1);
             return;
         }
         if (CALL_STD(GAME_VAR(uint32_t, 0x5da24c)) != *(uint32_t *)(self + 0x24)) {
-            CALL_THIS(0x54b5e0, self, 1);
+            CALL(Flag_Set, self, 1);
             return;
         }
     } else {
         uint32_t field = 0;
-        uint32_t th = CALL_CDECL(0x494470);
+        uint32_t th = CALL(ThreadTable_FindCurrent_494470);
         if (th != 0) {
-            field = CALL_THIS(0x4a89f0, (uint8_t *)(uintptr_t)th);
+            field = CALL(Window_GetMenuField, (uint8_t *)(uintptr_t)th);
         }
         {
             int32_t y = (int32_t)*(uint32_t *)(gf + 0x10);
             if (y >= 0 && y < (int32_t)field) {
-                CALL_THIS(0x54b5e0, self, 1);
+                CALL(Flag_Set, self, 1);
                 return;
             }
         }
     }
-    CALL_THIS(0x54b5e0, self, 0);
+    CALL(Flag_Set, self, 0);
 
     {
         uint32_t x = *(uint32_t *)(gf + 0x14);

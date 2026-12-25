@@ -3,7 +3,7 @@
 static void Str_Release_403310(uint8_t *p) {
     uint8_t c = p[-1];
     if (c == 0 || c == 0xff) {
-        CALL_CDECL(0x54a2d0, (uint32_t)(p - 1));
+        CALL(sub_54a2d0, (uint32_t)(p - 1));
     } else {
         p[-1] = (uint8_t)(c - 1);
     }
@@ -19,20 +19,20 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
     uint32_t obj2[4];
     uint32_t obj3[4];
 
-    if (param1 != (((uint8_t)~GAME_VAR(uint8_t, 0xa54e5c)) & 1)) {
+    if (param1 != (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1)) {
         uint32_t idx = (uint32_t)(param3 - 1);
         if (idx <= 4) {
             switch (idx) {
             case 0:
             case 1: {
-                uint32_t r = CALL_CDECL(0x402460, (uint32_t)param2);
-                r = CALL_CDECL(0x4027b0, r);
+                uint32_t r = CALL(Card_GetIntID, (uint32_t)param2);
+                r = CALL(sub_4027b0, r);
                 if ((uint16_t)r >= 0x7d0) ebx = 1;
                 local_34 = 0x10000054;
                 break;
             }
             case 3:
-                CALL_CDECL(0x5c03d0, 0x10000058, 0);
+                CALL(sub_5c03d0, 0x10000058, 0);
                 break;
             case 4:
                 ebx = 1;
@@ -91,13 +91,13 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
     goto L4035ae;
 
 L4034ef: {
-        uint32_t p = CALL_CDECL(0x54a1d0, 0xa4);
+        uint32_t p = CALL(new_54a1d0, 0xa4);
         if (p == ebx) {
-            CALL_CDECL(0x44bad0, 0);
+            CALL(sub_44bad0, 0);
             return;
         }
-        p = CALL_THIS(0x414a20, p, (uint32_t)(esi == 0x2e8));
-        CALL_CDECL(0x44bad0, p);
+        p = CALL(BustUpSummon_Construct, p, (uint32_t)(esi == 0x2e8));
+        CALL(sub_44bad0, p);
         return;
     }
 
@@ -109,15 +109,15 @@ L4035ae:
 
 L383:
     if (edi == 1 || edi == 2) {
-        uint32_t r = CALL_CDECL(0x402460, (uint32_t)esi);
-        r = CALL_CDECL(0x4027b0, r);
+        uint32_t r = CALL(Card_GetIntID, (uint32_t)esi);
+        r = CALL(sub_4027b0, r);
         if ((uint16_t)r >= 0x73a) {
             uint32_t rr, len, i;
             const char *src = (const char *)0x5eb564;
             uint32_t newp3;
             uint32_t a, b;
 
-            rr = CALL_THIS(0x55c140, 0x5f25e8);
+            rr = CALL(MT_Next, 0x5f25e8);
             ebx = 0xd;
             newp3 = (rr & 1) * 2 + 0x10000028;
             param3 = (int32_t)newp3;
@@ -132,13 +132,13 @@ L383:
                 param3 = 0x10000065;
                 local_34 = 0;
             }
-            CALL_CDECL(0x5c03d0, 0x2000000c, 0);
+            CALL(sub_5c03d0, 0x2000000c, 0);
             ((uint8_t *)obj1)[0] = (uint8_t)param3;
-            CALL_THIS(0x402850, (uint32_t)obj1, 0);
+            CALL(RefString_Release, (uint32_t)obj1, 0);
 
             len = 0;
             while (src[len] != 0) len++;
-            if ((CALL_THIS(0x402980, (uint32_t)obj1, len, 1) & 0xff) != 0) {
+            if ((CALL(StrBuf_Reserve, (uint32_t)obj1, len, 1) & 0xff) != 0) {
                 uint8_t *dst = (uint8_t *)obj1[1];
                 for (i = 0; i < (len >> 2) * 4; i++) dst[i] = (uint8_t)src[i];
                 for (; i < len; i++) dst[i] = (uint8_t)src[i];
@@ -146,9 +146,9 @@ L383:
                 ((uint8_t *)obj1[1])[len] = 0;
             }
 
-            a = CALL_CDECL(0x402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
-            b = CALL_CDECL(0x404300, (uint32_t)obj2, a, 0x5eb55c);
-            CALL_THIS(0x404140, (uint32_t)obj1, b, 0, GAME_VAR(uint32_t, 0x5da354));
+            a = CALL(sub_402fb0, (uint32_t)obj3, ebx, (uint32_t)((int32_t)ebx >> 31), 2);
+            b = CALL(String_ConcatCStr_404300, (uint32_t)obj2, a, 0x5eb55c);
+            CALL(String_AppendSub, (uint32_t)obj1, b, 0, GAME_VAR(uint32_t, 0x5da354));
 
             if (obj2[1] != 0) Str_Release_403310((uint8_t *)obj2[1]);
             obj2[1] = 0;
@@ -157,16 +157,16 @@ L383:
             if (obj3[1] != 0) Str_Release_403310((uint8_t *)obj3[1]);
 
             {
-                uint32_t p = CALL_CDECL(0x54a1d0, 0xbc);
+                uint32_t p = CALL(new_54a1d0, 0xbc);
                 uint32_t res;
                 if (p != 0) {
                     uint32_t name = obj1[1];
                     if (name == 0) name = 0x5da40c;
-                    res = CALL_THIS(0x416a00, p, name, (uint32_t)param3, local_34, 1);
+                    res = CALL(Obj_Construct_416a00, p, name, (uint32_t)param3, local_34, 1);
                 } else {
                     res = 0;
                 }
-                CALL_CDECL(0x44bad0, res);
+                CALL(sub_44bad0, res);
             }
             if (obj1[1] != 0) Str_Release_403310((uint8_t *)obj1[1]);
             return;
@@ -174,5 +174,5 @@ L383:
     }
 
 final:
-    CALL_CDECL(0x402e00, ebx, local_34);
+    CALL(sub_402e00, ebx, local_34);
 }

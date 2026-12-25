@@ -8,7 +8,7 @@ GAME_FN(0x43d090, THISCALL, uint32_t *, sub_43d090, (uint32_t *self)) {
     uint32_t *obj;
     uint32_t r1, r2, old;
 
-    CALL_THIS(0x4182e0, self, 0);
+    CALL(sub_4182e0, self, 0);
     self[0x2e] = 0;
     self[0] = 0x5dac94;
     self[3] = 0x100;
@@ -21,27 +21,27 @@ GAME_FN(0x43d090, THISCALL, uint32_t *, sub_43d090, (uint32_t *self)) {
         uint8_t *empty2 = (uint8_t *)guest_frame() + 0x13;
         uint8_t emptyByte = ORIG_STACK(uint8_t, 0x12);
 
-        obj = (uint32_t *)CALL_CDECL(0x54a1d0, 0x8c);
+        obj = (uint32_t *)CALL(new_54a1d0, 0x8c);
         if (obj != NULL) {
-            CALL_THIS(0x417f80, obj);
-            CALL_THIS(0x44c710, (uint8_t *)obj + 0x5c);
+            CALL(sub_417f80, obj);
+            CALL(sub_44c710, (uint8_t *)obj + 0x5c);
             obj[0] = 0x5da4b0;
             *(uint8_t *)(obj + 0x1b) = 0;
             obj[0x1e] = 0;
             obj[0x1d] = 0;
             obj[0x1c] = 0;
             *(uint8_t *)(obj + 0x1f) = emptyByte;
-            CALL_THIS(0x402850, obj + 0x1f, 0);
+            CALL(RefString_Release, obj + 0x1f, 0);
             obj[0] = 0x5da45c;
         }
         GAME_VAR(uint32_t *, 0x5f3024) = obj;
 
-        r1 = CALL_THIS(0x40e960, strA, (const char *)0x5eba20, empty1);
-        r2 = CALL_THIS(0x40e960, strB, (const char *)0x5eb5e0, empty2);
-        CALL_CDECL(0x40eed0, arg, r2, r1);
+        r1 = CALL(String_Construct, strA, (const char *)0x5eba20, empty1);
+        r2 = CALL(String_Construct, strB, (const char *)0x5eb5e0, empty2);
+        CALL(StrCopyAppend_40eed0, arg, r2, r1);
         CALL_THIS(((uint32_t *)obj[0])[0], obj, arg[0], arg[1], arg[2], arg[3]);
-        CALL_THIS(0x402850, strB, 1);
-        CALL_THIS(0x402850, strA, 1);
+        CALL(RefString_Release, strB, 1);
+        CALL(RefString_Release, strA, 1);
     }
 
     self[0] = 0x5dac74;

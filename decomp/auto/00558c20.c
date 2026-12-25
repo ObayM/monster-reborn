@@ -41,7 +41,7 @@ GAME_FN(0x558c20, CDECLCALL, uint32_t, DrawPattern_558c20, (void *dstObj, void *
     fn = FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x38);
     CALL_THIS(fn, srcObj, (void *)(frame + 0x10), (void *)(frame + 0x08));
 
-    CALL_CDECL(0x558bc0);
+    CALL(sub_558bc0);
 
     {
         int32_t width = FIELD(int32_t, frame, 0x10);

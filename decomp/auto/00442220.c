@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &
 GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
     uint32_t this_ = (uint32_t)(uintptr_t)self;
 
-    CALL_THIS(0x4880e0, this_);
+    CALL(sub_4880e0, this_);
 
     if (self[0x19] != 0) {
         uint32_t v = *(uint32_t *)(self + 0x190) + 1;
@@ -22,29 +22,29 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
 
     if (*(uint32_t *)(self + 0x14) == 0) {
         int do_it = 0;
-        if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
+        if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
             do_it = 1;
-        } else if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4)) {
+        } else if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4)) {
             do_it = 1;
         }
         if (do_it) {
             uint32_t idx, out[2];
-            if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
+            if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 1) idx = 0x13;
                 else idx = (uint32_t)(v - 1);
-            } else if ((uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4)) {
+            } else if ((uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4)) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 0x13) idx = (uint32_t)(v + 1);
                 else idx = 0;
             } else {
                 idx = out[0];   /* never set */
             }
-            uint32_t pair = CALL_THIS(0x442050, this_, out, idx);
+            uint32_t pair = CALL(Grid_ComputePos, this_, out, idx);
             uint32_t a = *(uint32_t *)(uintptr_t)pair + 0x10;
             uint32_t b = *(uint32_t *)((uintptr_t)pair + 4) + 0x10;
-            CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, a, b);
-            CALL_CDECL(0x44ef40, 0);
+            CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, a, b);
+            CALL(Event_Dispatch, 0);
         }
     }
 
@@ -53,22 +53,22 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
         if (v188 >= 0 && v188 != *(int32_t *)(self + 0x18c)) {
             SharedRef ref, *sr = &ref;
 
-            CALL_CDECL(0x41af00, (uint32_t)(uintptr_t)sr);
+            CALL(sub_41af00, (uint32_t)(uintptr_t)sr);
 
             uint32_t arg = *(uint32_t *)(self + 0x188) + 1;
             uint32_t data_ptr = *(volatile uint32_t *)&ref.obj;
-            uint32_t r = CALL_CDECL(0x402590, arg);
-            CALL_THIS(0x563110, data_ptr, r);
+            uint32_t r = CALL(sub_402590, arg);
+            CALL(sub_563110, data_ptr, r);
 
             uint32_t dp1 = *(volatile uint32_t *)&ref.obj;
-            uint32_t r2 = CALL_CDECL(0x40f650, 1);
+            uint32_t r2 = CALL(sub_40f650, 1);
             *(uint32_t *)((uint8_t *)(uintptr_t)dp1 + 0x1c) = r2;
 
             uint32_t dp2 = *(volatile uint32_t *)&ref.obj;
             *(uint8_t *)((uint8_t *)(uintptr_t)dp2 + 0x58) = 1;
 
             uint32_t dp3 = *(volatile uint32_t *)&ref.obj;
-            CALL_THIS(0x5630f0, dp3, 0x12);
+            CALL(sub_5630f0, dp3, 0x12);
 
             uint32_t dp4 = *(volatile uint32_t *)&ref.obj;
             *(uint32_t *)((uint8_t *)(uintptr_t)dp4 + 0x24) = 0x80ff80;

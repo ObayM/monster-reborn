@@ -46,38 +46,38 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         }
         FIELD(uint32_t, fr, 0x68) = mapped;
 
-        alloc = CALL_CDECL(0x54a1d0, 0xfec);
+        alloc = CALL(new_54a1d0, 0xfec);
         obj = (uint8_t *)alloc;
         FIELD(uint32_t, fr, 0x14) = alloc;
 
         if (alloc != 0) {
             g = GAME_VAR(uint32_t, 0x5f33e0);
 
-            CALL_THIS(0x461480, obj);
-            CALL_THIS(0x4482d0, obj + 0xf0);
-            CALL_THIS(0x4a9cc0, obj + 0x1e0);
+            CALL(sub_461480, obj);
+            CALL(Ctor_4482d0, obj + 0xf0);
+            CALL(sub_4a9cc0, obj + 0x1e0);
 
             FIELD(uint32_t, obj, 0x264) = 0;
             FIELD(uint32_t, obj, 0x268) = 0xffffffffu;
-            CALL_THIS(0x486050, obj + 0x274, fr + 0x70);
-            CALL_THIS(0x486050, obj + 0x288, fr + 0x6c);
-            CALL_THIS(0x486050, obj + 0x298, fr + 0x13);
+            CALL(sub_486050, obj + 0x274, fr + 0x70);
+            CALL(sub_486050, obj + 0x288, fr + 0x6c);
+            CALL(sub_486050, obj + 0x298, fr + 0x13);
 
-            CALL_THIS(0x44e200, obj + 0x2a8);
-            CALL_THIS(0x44c710, obj + 0xdc4);
+            CALL(sub_44e200, obj + 0x2a8);
+            CALL(sub_44c710, obj + 0xdc4);
 
-            CALL_THIS(0x448c20, obj + 0xdd4, 0, 0);
-            CALL_THIS(0x448c20, obj + 0xde4, 0, 0);
+            CALL(ListNode_Init_448c20, obj + 0xdd4, 0, 0);
+            CALL(ListNode_Init_448c20, obj + 0xde4, 0, 0);
 
-            CALL_THIS(0x447960, obj + 0xdf4);
-            CALL_THIS(0x447960, obj + 0xebc);
+            CALL(sub_447960, obj + 0xdf4);
+            CALL(sub_447960, obj + 0xebc);
 
-            CALL_THIS(0x43f880, obj + 0xf84);
-            CALL_THIS(0x43f880, obj + 0xf98);
+            CALL(RefWrapper_Ctor, obj + 0xf84);
+            CALL(RefWrapper_Ctor, obj + 0xf98);
 
-            CALL_THIS(0x448e30, obj + 0xfb4, 0, 0);
-            CALL_THIS(0x448ee0, obj + 0xfc4, 0, 0);
-            CALL_THIS(0x448e00, obj + 0xfd4, 0, 0);
+            CALL(ListNode_Init_448e30, obj + 0xfb4, 0, 0);
+            CALL(ListNode_Init_448ee0, obj + 0xfc4, 0, 0);
+            CALL(SharedRefNode_Init, obj + 0xfd4, 0, 0);
 
             FIELD(uint32_t, obj, 0x000) = 0x5dafbc;
             FIELD(uint32_t, obj, 0xfe8) = 0;
@@ -88,15 +88,15 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
 
         b0 = FIELD(uint8_t, fr, 0x70);
         FIELD(uint8_t, fr, 0x18) = b0;
-        CALL_THIS(0x402850, fr + 0x18, 0);
+        CALL(RefString_Release, fr + 0x18, 0);
 
         len = CStrLen_4757c0((const uint8_t *)0x5ec678);
-        CALL_THIS(0x412b10, fr + 0x18, (const uint8_t *)0x5ec678, len);
+        CALL(String_AssignN, fr + 0x18, (const uint8_t *)0x5ec678, len);
 
         len = CStrLen_4757c0((const uint8_t *)0x5ebc84);
-        CALL_THIS(0x4028a0, fr + 0x18, (const uint8_t *)0x5ebc84, len);
+        CALL(String_AppendN, fr + 0x18, (const uint8_t *)0x5ebc84, len);
 
-        r = CALL_CDECL(0x4834c0);
+        r = CALL(sub_4834c0);
         if (r == 0) {
             chosen = 0x5ebb00;
         } else {
@@ -112,14 +112,14 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
 
         b1 = FIELD(uint8_t, fr, 0x70);
         FIELD(uint8_t, fr, 0x38) = b1;
-        CALL_THIS(0x402850, fr + 0x38, 0);
+        CALL(RefString_Release, fr + 0x38, 0);
 
         len = CStrLen_4757c0((const uint8_t *)chosen);
-        CALL_THIS(0x412b10, fr + 0x38, (const uint8_t *)chosen, len);
+        CALL(String_AssignN, fr + 0x38, (const uint8_t *)chosen, len);
 
-        CALL_THIS(0x448b00, tmpA, fr + 0x38);
-        CALL_THIS(0x448b00, tmpB, fr + 0x18);
-        CALL_THIS(0x470010, obj, FIELD(uint32_t, fr, 0x68),
+        CALL(Str_CopyCtor, tmpA, fr + 0x38);
+        CALL(Str_CopyCtor, tmpB, fr + 0x18);
+        CALL(OpenMessage_470010, obj, FIELD(uint32_t, fr, 0x68),
                    tmpB[0], tmpB[1], tmpB[2], tmpB[3],
                    tmpA[0], tmpA[1], tmpA[2], tmpA[3],
                    0x190, 0x12c);
@@ -128,13 +128,13 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         FIELD(uint32_t, obj, 0xc0) = 0;
         FIELD(uint32_t, obj, 0xc4) = 1;
 
-        CALL_THIS(0x448e00, fr + 0x48, 0, 0);
-        CALL_THIS(0x544120, fr + 0x48, obj);
-        CALL_THIS(0x478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x48);
-        CALL_THIS(0x448fd0, fr + 0x48);
+        CALL(SharedRefNode_Init, fr + 0x48, 0, 0);
+        CALL(SharedRef_Set, fr + 0x48, obj);
+        CALL(Vec16_Insert_478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x48);
+        CALL(RefNode_Destroy_448fd0, fr + 0x48);
 
-        CALL_THIS(0x402850, fr + 0x38, 1);
-        CALL_THIS(0x402850, fr + 0x18, 1);
+        CALL(RefString_Release, fr + 0x38, 1);
+        CALL(RefString_Release, fr + 0x18, 1);
 
         (void)p;
         return (uint32_t)obj;
@@ -156,18 +156,18 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
             n = 3;
         }
 
-        alloc = CALL_CDECL(0x54a1d0, 0x1c0);
+        alloc = CALL(new_54a1d0, 0x1c0);
         FIELD(uint32_t, fr, 0x68) = alloc;
 
         if (alloc != 0) {
-            edi = CALL_THIS(0x473da0, (uint8_t *)alloc,
+            edi = CALL(sub_473da0, (uint8_t *)alloc,
                             GAME_VAR(uint32_t, 0x5f33e0), n, arg2, arg3);
         }
 
-        CALL_THIS(0x448e00, fr + 0x48, 0, 0);
-        CALL_THIS(0x544120, fr + 0x48, edi);
-        CALL_THIS(0x478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x48);
-        CALL_THIS(0x448fd0, fr + 0x48);
+        CALL(SharedRefNode_Init, fr + 0x48, 0, 0);
+        CALL(SharedRef_Set, fr + 0x48, edi);
+        CALL(Vec16_Insert_478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x48);
+        CALL(RefNode_Destroy_448fd0, fr + 0x48);
 
         p = FIELD(uint32_t, self, 0x18);
         return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
@@ -178,19 +178,19 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         uint32_t edi = 0;
         uint32_t p;
 
-        alloc = CALL_CDECL(0x54a1d0, 0x670);
+        alloc = CALL(new_54a1d0, 0x670);
         FIELD(uint32_t, fr, 0x68) = alloc;
 
         if (alloc != 0) {
-            edi = CALL_THIS(0x4621c0, (uint8_t *)alloc,
+            edi = CALL(DeckFilter_Ctor, (uint8_t *)alloc,
                             GAME_VAR(uint32_t, 0x5f33e0), arg2, arg3);
         }
 
-        CALL_THIS(0x448e00, fr + 0x38, 0, 0);
-        CALL_THIS(0x544120, fr + 0x38, edi);
-        CALL_THIS(0x478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x38);
+        CALL(SharedRefNode_Init, fr + 0x38, 0, 0);
+        CALL(SharedRef_Set, fr + 0x38, edi);
+        CALL(Vec16_Insert_478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x38);
         FIELD(uint32_t, fr, 0x38) = 0x5db058;
-        CALL_THIS(0x443050, fr + 0x38);
+        CALL(SharedRef_Release, fr + 0x38);
 
         p = FIELD(uint32_t, self, 0x18);
         return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
@@ -205,22 +205,22 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         uint32_t p;
 
         if (selector == 9) {
-            alloc = CALL_CDECL(0x54a1d0, 0x288);
+            alloc = CALL(new_54a1d0, 0x288);
             FIELD(uint32_t, fr, 0x68) = alloc;
             if (alloc != 0) {
-                edi = CALL_THIS(0x4734c0, (uint8_t *)alloc,
+                edi = CALL(UiObject_Init, (uint8_t *)alloc,
                                 1, GAME_VAR(uint32_t, 0x5f33e0), arg2, arg3);
             }
         } else {
-            alloc = CALL_CDECL(0x54a1d0, 0x1c0);
+            alloc = CALL(new_54a1d0, 0x1c0);
             FIELD(uint32_t, fr, 0x68) = alloc;
             if (alloc != 0) {
-                edi = CALL_THIS(0x473da0, (uint8_t *)alloc,
+                edi = CALL(sub_473da0, (uint8_t *)alloc,
                                 GAME_VAR(uint32_t, 0x5f33e0), 4, arg2, arg3);
             }
         }
 
-        CALL_THIS(0x448e00, fr + 0x18, 0, 0);
+        CALL(SharedRefNode_Init, fr + 0x18, 0, 0);
 
         vt = FIELD(uint32_t, fr, 0x18);
         fn = FIELD(uint32_t, (uint8_t *)vt, 4);
@@ -232,8 +232,8 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
             FIELD(uint32_t, fr, 0x20) = (uint32_t)(fr + 0x18);
         }
 
-        CALL_THIS(0x478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x18);
-        CALL_THIS(0x448fd0, fr + 0x18);
+        CALL(Vec16_Insert_478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x18);
+        CALL(RefNode_Destroy_448fd0, fr + 0x18);
 
         p = FIELD(uint32_t, self, 0x18);
         return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
@@ -244,11 +244,11 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         uint32_t ctor = 0;
         uint32_t p;
 
-        alloc = CALL_CDECL(0x54a1d0, 0x1c0);
+        alloc = CALL(new_54a1d0, 0x1c0);
         FIELD(uint32_t, fr, 0x68) = alloc;
 
         if (alloc != 0) {
-            ctor = CALL_THIS(0x473da0, (uint8_t *)alloc,
+            ctor = CALL(sub_473da0, (uint8_t *)alloc,
                              GAME_VAR(uint32_t, 0x5f33e0), 5, arg2, arg3);
         }
 
@@ -257,9 +257,9 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, sub_4757c0,
         FIELD(uint32_t, fr, 0x34) = 0;
         FIELD(uint32_t, fr, 0x30) = 0;
 
-        CALL_THIS(0x544120, fr + 0x28, ctor);
-        CALL_THIS(0x478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x28);
-        CALL_THIS(0x448fd0, fr + 0x28);
+        CALL(SharedRef_Set, fr + 0x28, ctor);
+        CALL(Vec16_Insert_478ae0, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x28);
+        CALL(RefNode_Destroy_448fd0, fr + 0x28);
 
         p = FIELD(uint32_t, self, 0x18);
         return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);

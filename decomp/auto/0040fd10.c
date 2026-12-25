@@ -24,14 +24,14 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     *(uint32_t *)(thisp + 0xf4) = 0x5da604;
     arg = (uint32_t)(uintptr_t)esi_sub;
 
-    result1 = CALL_THIS(0x413640, (void *)0x5f3328, &out1, &arg);
-    result2 = CALL_THIS(0x413620, (void *)0x5f3328, &out2, &arg);
+    result1 = CALL(sub_413640, (void *)0x5f3328, &out1, &arg);
+    result2 = CALL(sub_413620, (void *)0x5f3328, &out2, &arg);
     uVar2 = *(uint32_t *)(uintptr_t)result2;
     local10 = *(uint32_t *)(uintptr_t)result1;
 
     count = 0;
-    CALL_CDECL(0x413a30, uVar2, local10, &count, out2);
-    CALL_THIS(0x412cd0, (void *)0x5f3328, &out3, uVar2, local10);
+    CALL(Iter_CountDistance, uVar2, local10, &count, out2);
+    CALL(Tree_EraseRange_412cd0, (void *)0x5f3328, &out3, uVar2, local10);
 
     if ((uint32_t)(uintptr_t)esi_sub != 0)
         base = (uint32_t)(uintptr_t)esi_sub + 4;
@@ -47,7 +47,7 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
         p += 0x10;
     }
 
-    CALL_CDECL(0x54a2d0, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(base + 4));
+    CALL(sub_54a2d0, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(base + 4));
     *(uint32_t *)(uintptr_t)(base + 4) = 0;
     *(uint32_t *)(uintptr_t)(base + 8) = 0;
     *(uint32_t *)(uintptr_t)(base + 0xc) = 0;
@@ -57,7 +57,7 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     if (ptr != 0) {
         uint8_t b = *(uint8_t *)(uintptr_t)(ptr - 1);
         if (b == 0 || b == 0xff) {
-            CALL_CDECL(0x54a2d0, (void *)(uintptr_t)(ptr - 1));
+            CALL(sub_54a2d0, (void *)(uintptr_t)(ptr - 1));
         } else {
             *(uint8_t *)(uintptr_t)(ptr - 1) = (uint8_t)(b - 1);
         }
@@ -72,17 +72,17 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, sub_40fd10, (void *self)) {
     esi2 = edi68 + 0x5c;
     first = *(uint32_t *)(esi2 + 4);
     last = *(uint32_t *)(esi2 + 8);
-    CALL_THIS(0x413950, (void *)esi2, first, last);
+    CALL(Vec_Erase, (void *)esi2, first, last);
 
     first = *(uint32_t *)(esi2 + 4);
     last = *(uint32_t *)(esi2 + 8);
-    CALL_THIS(0x413a00, (void *)esi2, first, last);
+    CALL_THIS(AT_Range_DestroyObjects, (void *)esi2, first, last);
 
-    CALL_CDECL(0x54a2d0, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(esi2 + 4));
+    CALL(sub_54a2d0, (void *)(uintptr_t)*(uint32_t *)(uintptr_t)(esi2 + 4));
     *(uint32_t *)(esi2 + 4) = 0;
     *(uint32_t *)(esi2 + 8) = 0;
     *(uint32_t *)(esi2 + 0xc) = 0;
 
-    CALL_THIS(0x549630, (void *)edi68);
-    return CALL_THIS(0x54b510, (void *)thisp);
+    CALL(sub_549630, (void *)edi68);
+    return CALL(sub_54b510, (void *)thisp);
 }

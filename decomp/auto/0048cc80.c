@@ -11,13 +11,13 @@ static uint8_t *p32(uint32_t a) {
 }
 
 /* draws/updates up to three gauge pieces using accumulated time and selection values */
-GAME_FN(0x48cc80, THISCALL, void, Gauge_DrawSegments_48cc80, (uint8_t *self, uint8_t *param)) {
+GAME_FN(0x48cc80, THISCALL, void, Gauge_DrawSegments, (uint8_t *self, uint8_t *param)) {
     if (*(int32_t *)(self + 0x14) <= 0x10) return;
 
     uint8_t *gf = (uint8_t *)guest_frame();
     uint8_t *esi = self + 0x28;
 
-    uint8_t *objA = p32(CALL_THIS(0x417f40, esi, 0));
+    uint8_t *objA = p32(CALL(sub_417f40, esi, 0));
     uint32_t vtA = *(uint32_t *)objA;
     CALL_THIS(*(uint32_t *)p32(vtA + 0x38), objA, gf + 0x1c, gf + 0x24);
 
@@ -55,7 +55,7 @@ GAME_FN(0x48cc80, THISCALL, void, Gauge_DrawSegments_48cc80, (uint8_t *self, uin
     uint32_t vt_param = *(uint32_t *)param;
     uint8_t *slot_idx = gf + 0x5c;
 
-    uint8_t *objB = p32(CALL_THIS(0x417f40, esi, 0));
+    uint8_t *objB = p32(CALL(sub_417f40, esi, 0));
     CALL_THIS(*(uint32_t *)p32(vt_param + 0x4c), param, objB,
               (uint32_t)newtime, (uint32_t)rem0, 0, 0, 0);
 
@@ -70,7 +70,7 @@ GAME_FN(0x48cc80, THISCALL, void, Gauge_DrawSegments_48cc80, (uint8_t *self, uin
     else sel = 0;
     *(int32_t *)(gf + 0x18) = sel;
 
-    uint8_t *objC = p32(CALL_THIS(0x417f40, esi, 1));
+    uint8_t *objC = p32(CALL(sub_417f40, esi, 1));
     uint8_t *srcC = objC + 0x18;
     *(uint32_t *)(gf + 0x28) = *(uint32_t *)(srcC + 0);
     *(uint32_t *)(gf + 0x2c) = *(uint32_t *)(srcC + 4);

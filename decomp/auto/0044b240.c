@@ -16,7 +16,7 @@ GAME_FN(0x44b240, THISCALL, void, SharedRef_Dtor_44b240, (SharedRef2 *self)) {
     if (n != NULL) {
         if (n == self) {
             if (self->obj != 0) {
-                CALL_CDECL(0x54a2d0, self->obj);
+                CALL(sub_54a2d0, self->obj);
                 self->prev = NULL;
                 self->next = NULL;
                 self->obj = 0;

@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* checks whether a card slot may be activated/used by player; signals reason code 0x10/0x13 to the UI on failure */
-GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate_56b7d0, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t buf[3];
     uint32_t pl = p1 & 1;
     uint32_t idx = pl * 0x351 + p2 * 0x24;
     uint32_t w = GAME_VAR(uint32_t, 0xa55d74 + idx * 4);
     uint32_t uVar5 = w & 0xfff;
-    uint32_t iVar6 = CALL_CDECL(0x56c460, p1, p2);
+    uint32_t iVar6 = CALL(sub_56c460, p1, p2);
     uint32_t uVar1, copy4;
     int32_t r;
     int32_t cost;
@@ -17,42 +17,42 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate_56b7d0, (uint32_t p1, ui
         goto fail;
 
     w = GAME_VAR(uint32_t, 0xa55d74 + idx * 4);
-    if (CALL_CDECL(0x56b440, uVar5, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2) != 0) {
-        if (p1 != (GAME_VAR(uint32_t, 0xa54e5c) & 1))
+    if (CALL(sub_56b440, uVar5, ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2) != 0) {
+        if (p1 != (GAME_VAR(uint32_t, Duel_Seats) & 1))
             return 0;
-        CALL_CDECL(0x45e240, 0x10);
+        CALL(sub_45e240, 0x10);
         return 0;
     }
 
-    CALL_CDECL(0x56dd30, p1, p2, buf);
+    CALL(Duel_CalcCardValue, p1, p2, buf);
     uVar1 = ((buf[0] >> 16) & 0xffff) & 0xff;
     copy4 = buf[1];
 
     if (iVar6 == 0) {
-        if (CALL_CDECL(0x569b30, p1, 0x4ce, 2) != 0) goto fail;
-        if (CALL_CDECL(0x569b30, 1 - p1, 0x4ce, 2) != 0) goto fail;
-        if (CALL_CDECL(0x56d790, p1, p2, 0x60c) != 0) goto fail;
-        if (CALL_CDECL(0x56d790, p1, p2, 0x58b) != 0) goto fail;
+        if (CALL(sub_569b30, p1, 0x4ce, 2) != 0) goto fail;
+        if (CALL(sub_569b30, 1 - p1, 0x4ce, 2) != 0) goto fail;
+        if (CALL(sub_56d790, p1, p2, 0x60c) != 0) goto fail;
+        if (CALL(sub_56d790, p1, p2, 0x58b) != 0) goto fail;
     }
-    if (CALL_CDECL(0x56d790, p1, p2, 0x4dc) != 0) goto fail;
-    if (CALL_CDECL(0x56d790, p1, p2, 0x15c) != 0) goto fail;
-    if (CALL_CDECL(0x56d790, p1, p2, 0x2d9) != 0) goto fail;
-    if (CALL_CDECL(0x56d790, p1, p2, 0x534) != 0) goto fail;
+    if (CALL(sub_56d790, p1, p2, 0x4dc) != 0) goto fail;
+    if (CALL(sub_56d790, p1, p2, 0x15c) != 0) goto fail;
+    if (CALL(sub_56d790, p1, p2, 0x2d9) != 0) goto fail;
+    if (CALL(sub_56d790, p1, p2, 0x534) != 0) goto fail;
 
-    if ((int32_t)CALL_CDECL(0x5699c0, 0x52b) > 0) {
-        if (((uint16_t)CALL_CDECL(0x4026c0, uVar5)) >= 4) goto fail;
+    if ((int32_t)CALL(sub_5699c0, 0x52b) > 0) {
+        if (((uint16_t)CALL(sub_4026c0, uVar5)) >= 4) goto fail;
     }
-    if ((uint16_t)CALL_CDECL(0x4022e0, uVar5) == 0x5f3) {
-        if (CALL_CDECL(0x569d50, 1 - p1) == 0) goto fail;
+    if ((uint16_t)CALL(Card_GetId, uVar5) == 0x5f3) {
+        if (CALL(CountActiveSlots_569d50, 1 - p1) == 0) goto fail;
     }
-    id = (uint16_t)CALL_CDECL(0x4022e0, uVar5);
-    r = (int32_t)CALL_CDECL(0x5699c0, 0x536);
+    id = (uint16_t)CALL(Card_GetId, uVar5);
+    r = (int32_t)CALL(sub_5699c0, 0x536);
     if (r - (int32_t)(id == 0x536) > 0) goto fail;
 
-    if (CALL_CDECL(0x56db30, p1, p2, 0x261) != 0) goto fail;
+    if (CALL(sub_56db30, p1, p2, 0x261) != 0) goto fail;
 
-    if (CALL_CDECL(0x5699c0, 0x602) != 0) {
-        r = (int32_t)CALL_CDECL(0x5709f0, p1, 0x602);
+    if (CALL(sub_5699c0, 0x602) != 0) {
+        r = (int32_t)CALL(sub_5709f0, p1, 0x602);
         if (r >= 0) {
             uint32_t w2 = GAME_VAR(uint32_t, 0xa55d74 + idx * 4);
             uint32_t exp = ((w2 >> 12) & 1) + ((w2 >> 24) & 0x7f) * 2;
@@ -65,16 +65,16 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate_56b7d0, (uint32_t p1, ui
         return 1;
 
     if (iVar6 == 0) {
-        if (CALL_CDECL(0x569b30, 1 - p1, 0x15b, 3) != 0) goto fail;
-        if (CALL_CDECL(0x56d790, p1, p2, 0x417) != 0 && uVar1 != 7) goto fail;
-        if ((int32_t)CALL_CDECL(0x5699c0, 0x46b) > 0 && copy4 >= 0x5dc) goto fail;
-        if ((int32_t)CALL_CDECL(0x5699a0, 1 - p1, 0x548) > 0 && uVar1 == 10) goto fail;
+        if (CALL(sub_569b30, 1 - p1, 0x15b, 3) != 0) goto fail;
+        if (CALL(sub_56d790, p1, p2, 0x417) != 0 && uVar1 != 7) goto fail;
+        if ((int32_t)CALL(sub_5699c0, 0x46b) > 0 && copy4 >= 0x5dc) goto fail;
+        if ((int32_t)CALL(sub_5699a0, 1 - p1, 0x548) > 0 && uVar1 == 10) goto fail;
     }
 
-    if (CALL_CDECL(0x56bce0, uVar1) != 0) goto fail;
+    if (CALL(Field_HasCard47a, uVar1) != 0) goto fail;
 
     cost = 0;
-    id = (uint16_t)CALL_CDECL(0x4022e0, uVar5);
+    id = (uint16_t)CALL(Card_GetId, uVar5);
     switch (id) {
     case 0x226:
         cost = 1000;
@@ -87,7 +87,7 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate_56b7d0, (uint32_t p1, ui
         break;
     case 0x2e8:
     case 0x2f9:
-        if (CALL_CDECL(0x56a290, p1, ((p2 & 0xff) << 8) | (p1 & 0xff)) == 0)
+        if (CALL(sub_56a290, p1, ((p2 & 0xff) << 8) | (p1 & 0xff)) == 0)
             return 0;
         break;
     default:
@@ -95,17 +95,17 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Card_CanActivate_56b7d0, (uint32_t p1, ui
     }
 
     if (iVar6 == 0) {
-        int32_t a = (int32_t)CALL_CDECL(0x5699a0, 1 - p1, 0x427);
+        int32_t a = (int32_t)CALL(sub_5699a0, 1 - p1, 0x427);
         uint32_t lim = GAME_VAR(uint16_t, 0xa55d68 + pl * 0xd44) >> 8;
         if ((int32_t)lim < a) goto fail;
-        a = (int32_t)CALL_CDECL(0x5699c0, 0x42a);
+        a = (int32_t)CALL(sub_5699c0, 0x42a);
         cost = cost + a * 500;
     }
     if ((int32_t)GAME_VAR(uint16_t, 0xa55d64 + pl * 0xd44) > cost)
         return 1;
 
 fail:
-    if (p1 == (GAME_VAR(uint32_t, 0xa54e5c) & 1))
-        CALL_CDECL(0x45e240, 0x13);
+    if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
+        CALL(sub_45e240, 0x13);
     return 0;
 }

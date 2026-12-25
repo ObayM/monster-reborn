@@ -24,13 +24,13 @@ GAME_FN(0x5A6630, CDECLCALL, uint32_t, sub_5a6630, (uint32_t param_1)) {
         esi = (g >> 8) & 0x7fu;
         edi = (*(const uint32_t *)(0x00A55D74u + ebp + esi * 0x90u)) & 0x0fffu;
 
-        r = CALL_CDECL(0x00569790, ebx, esi, 0x5fdu);
+        r = CALL(sub_569790, ebx, esi, 0x5fdu);
         if (r != 0u) {
-            ebp = CALL_CDECL(0x0056CE40, 1u - ebx, 1u);
+            ebp = CALL(sub_56ce40, 1u - ebx, 1u);
             if (ebp != 0u) {
-                CALL_CDECL(0x00578390, ebx, edi, esi);
+                CALL(sub_578390, ebx, edi, esi);
                 scaled = ebp * 100u;
-                CALL_CDECL(0x005784E0, 1u - ebx, scaled);
+                CALL(sub_5784e0, 1u - ebx, scaled);
 
                 gg = GAME_VAR(uint32_t, 0x00A57800);
                 cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);

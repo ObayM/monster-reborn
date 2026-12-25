@@ -35,7 +35,7 @@ static void sbh_insert_5caace(uint32_t *hdr, uint32_t region, uint32_t grp, uint
 }
 
 /* small block heap: try to resize a block in place */
-GAME_FN(0x5caace, CDECLCALL, uint32_t, Sbh_ResizeBlock_5caace, (uint32_t *hdr, uint32_t pv, int32_t newsize)) {
+GAME_FN(0x5caace, CDECLCALL, uint32_t, Sbh_ResizeBlock, (uint32_t *hdr, uint32_t pv, int32_t newsize)) {
     uint32_t region = hdr[4];
     int32_t want = (int32_t)(((uint32_t)newsize + 0x17) & 0xfffffff0u);
     uint32_t grp = (pv - hdr[3]) >> 15;

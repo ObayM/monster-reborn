@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copy-assign a range of 16-byte list-node elements from [first,last) into dest; returns dest end */
-GAME_FN(0x4793d0, CDECLCALL, int *, NodeRange_Copy_4793d0, (int *first, int *last, int *dest)) {
+GAME_FN(0x4793d0, CDECLCALL, int *, NodeRange_Copy, (int *first, int *last, int *dest)) {
     if (first == last) {
         return dest;
     }

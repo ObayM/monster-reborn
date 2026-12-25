@@ -14,11 +14,11 @@ GAME_FN(0x5c50f2, CDECLCALL, void *, calloc_5c50f2, (int count, int size)) {
         p = 0;
         if (rounded < 0xffffffe1u) {
             if (total <= GAME_VAR(uint32_t, 0x5f1c14)) {
-                CALL_CDECL(0x5c646e, 9);
-                p = CALL_CDECL(0x5ca619, total);
-                CALL_CDECL(0x5c64cf, 9);
+                CALL(CrtLock_5c646e, 9);
+                p = CALL(SbhAllocBlock_5ca619, total);
+                CALL(LeaveCriticalSectionByIndex_5c64cf, 9);
                 if (p != 0) {
-                    CALL_CDECL(0x5c9b50, p, 0, total);
+                    CALL(memset_5c9b50, p, 0, total);
                     return (void *)p;
                 }
             }
@@ -26,6 +26,6 @@ GAME_FN(0x5c50f2, CDECLCALL, void *, calloc_5c50f2, (int count, int size)) {
             if (p != 0) return (void *)p;
         }
         if (GAME_VAR(uint32_t, 0xa53b4c) == 0) return (void *)p;
-        if (CALL_CDECL(0x5cadc4, rounded) == 0) return (void *)0;
+        if (CALL(sub_5cadc4, rounded) == 0) return (void *)0;
     }
 }

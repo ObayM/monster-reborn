@@ -21,7 +21,7 @@ _Static_assert(offsetof(RefWrapper, vtbl) == 0, "RefWrapper.vtbl");
 _Static_assert(offsetof(RefWrapper, ref) == 4, "RefWrapper.ref");
 
 /* constructs a ref-counted wrapper, initializing its shared ref from the global object's getter */
-GAME_FN(0x43f880, THISCALL, RefWrapper *, RefWrapper_Ctor_43f880, (RefWrapper *self)) {
+GAME_FN(0x43f880, THISCALL, RefWrapper *, RefWrapper_Ctor, (RefWrapper *self)) {
     SharedRef *inner = &self->ref;
 
     inner->obj = 0;

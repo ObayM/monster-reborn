@@ -12,5 +12,5 @@ GAME_FN(0x44cc40, THISCALL, uint32_t, sub_44cc40, (uint32_t self)) {
             GAME_VAR(uint32_t, 0x5f33ec) = 0;
         }
     }
-    return CALL_THIS(0x45cfe0, self);
+    return CALL(sub_45cfe0, self);
 }

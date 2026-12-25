@@ -19,11 +19,11 @@ GAME_FN(0x57c3b0, CDECLCALL, uint32_t, sub_57c3b0, (uint32_t param_1, uint32_t p
     if ((*(uint8_t *)(0x00a55d7au + off) & 2u) == 0) {
         return 0;
     }
-    if (CALL_CDECL(0x56c510, low, idx) == 0) {
+    if (CALL(sub_56c510, low, idx) == 0) {
         return 0;
     }
-    if ((uint16_t)CALL_CDECL(0x4025d0, code) >= 0x15u) {
+    if ((uint16_t)CALL(Bits_Get20, code) >= 0x15u) {
         return 0;
     }
-    return ((uint16_t)CALL_CDECL(0x402740, code) == 2u) ? 1u : 0u;
+    return ((uint16_t)CALL(sub_402740, code) == 2u) ? 1u : 0u;
 }

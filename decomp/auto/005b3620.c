@@ -74,9 +74,9 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
     uint32_t p;
     int32_t i;
 
-    id = CALL_CDECL(0x402460, (uint32_t)GAME_VAR(uint16_t, card)) & 0xffffu;
+    id = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, card)) & 0xffffu;
 
-    if (CALL_CDECL(0x598c40, player, 5u, id) != 0) {
+    if (CALL(sub_598c40, player, 5u, id) != 0) {
         return 0;
     }
 
@@ -95,7 +95,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
         } while (i < (int32_t)count);
     }
 
-    if (CALL_CDECL(0x402690, id) != 0) {
+    if (CALL(sub_402690, id) != 0) {
         uint32_t pbit = player & 1u;
         uint32_t poff = pbit * 0xd44u;
         uint32_t ptr = 0xa55d74u + poff;
@@ -111,7 +111,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
             InitCardAction(&act, id,
                            pbit | (((uint32_t)idx & 0x1fu) << 1), entry);
 
-            if (CALL_CDECL(0x57e490, (uint32_t)&act, arg3) == 0) continue;
+            if (CALL(sub_57e490, (uint32_t)&act, arg3) == 0) continue;
             if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) continue;
 
             CommitScanSuccess((uint32_t)idx, ptr, player, id);
@@ -135,9 +135,9 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
                            pbit | (((uint32_t)idx & 0x1fu) << 1), entry);
 
             if ((GAME_VAR(uint8_t, ptr + 6) & 2u) != 0) {
-                helperret = CALL_CDECL(0x57e490, (uint32_t)&act, arg3);
+                helperret = CALL(sub_57e490, (uint32_t)&act, arg3);
             } else {
-                helperret = CALL_CDECL(0x57e650, (uint32_t)&act, arg3);
+                helperret = CALL(sub_57e650, (uint32_t)&act, arg3);
             }
             if (helperret == 0) continue;
             if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) continue;
@@ -148,7 +148,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
 
         {
             uint32_t raw = GAME_VAR(uint16_t, card);
-            int32_t found = (int32_t)CALL_CDECL(0x56d340, player, raw);
+            int32_t found = (int32_t)CALL(Player_FindCardById, player, raw);
             uint32_t tblIndex;
             uint32_t entryAddr;
             uint32_t entry;
@@ -162,7 +162,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
 
             InitCardAction(&act, id, pbit | 0x16u, entry);
 
-            if (CALL_CDECL(0x57e650, (uint32_t)&act, arg3) == 0) return 0;
+            if (CALL(sub_57e650, (uint32_t)&act, arg3) == 0) return 0;
             if (CALL_CDECL(GAME_VAR(uint32_t, card + 4), (uint32_t)&act, arg3) == 0) return 0;
 
             GAME_VAR(uint16_t, 0xa57808) =

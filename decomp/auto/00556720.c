@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* blits clipped 8x8 pattern cells through an object's virtual draw methods */
-GAME_FN(0x556720, CDECLCALL, uint32_t, Tile_DrawPattern_556720,
+GAME_FN(0x556720, CDECLCALL, uint32_t, Tile_DrawPattern,
         (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, int32_t a5,
          uint32_t a6, uint32_t a7, uint32_t a8))
 {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes a node's vtable and links it into the doubly linked list owned by param_2 */
-GAME_FN(0x4a8240, CDECLCALL, uint32_t, List_LinkNode_4a8240, (uint32_t *node, uint32_t *owner)) {
+GAME_FN(0x4a8240, CDECLCALL, uint32_t, List_LinkNode, (uint32_t *node, uint32_t *owner)) {
     if (node != NULL) {
         node[0] = 0x5dc6c8;
         if (owner[2] != 0) {

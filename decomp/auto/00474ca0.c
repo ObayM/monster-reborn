@@ -54,7 +54,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     strObj[2] = p2;
     strObj[3] = p3;
 
-    CALL_THIS(0x477ea0, self + 0xdc,
+    CALL(Vec16_Erase, self + 0xdc,
               *(uint32_t *)(self + 0xe0),
               *(uint32_t *)(self + 0xe4));
 
@@ -63,10 +63,10 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
         i = 0;
         esi = self + 0x1e8;
         do {
-            ret590 = CALL_THIS(0x462590, self);
+            ret590 = CALL(sub_462590, self);
             text = *(uint32_t *)(0x5ebfe8 +
                                  ((uint32_t)*(int32_t *)(self + 0xbc) + (uint32_t)i) * 4);
-            CALL_THIS(0x462430, esi, text, 0x5db008, ret590, 0, 0);
+            CALL(sub_462430, esi, text, 0x5db008, ret590, 0, 0);
 
             ptr = *(uint32_t *)(esi + 0x18);
             raw = *(int32_t *)(ptr + 4);
@@ -82,7 +82,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
 
             *(uint32_t *)(esi + 0x0c) = 0xbbc;
             *(uint8_t *)(esi + 0xc3) = 1;
-            CALL_THIS(0x4615d0, self, esi);
+            CALL(sub_4615d0, self, esi);
 
             *(uint8_t *)(esi + 0x04) = 0;
             i++;
@@ -92,7 +92,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     }
 
     ui = self + 0xf0;
-    CALL_THIS(0x5be820, ui);
+    CALL_THIS(AT_sub_5be820, ui);
 
     if (*(uint8_t *)(ui + 0x3c) != 1) {
         *(uint8_t *)(ui + 0x3c) = 1;
@@ -109,21 +109,21 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     while (*(uint8_t *)(0x5ebe8c + len) != 0) {
         len++;
     }
-    CALL_THIS(0x4028a0, (uint32_t)strObj, 0x5ebe8c, len);
+    CALL(String_AppendN, (uint32_t)strObj, 0x5ebe8c, len);
 
-    CALL_CDECL(0x41af00, (uint32_t)&ref);
+    CALL(sub_41af00, (uint32_t)&ref);
 
     eax = strObj[1];
     if (eax == 0) {
         eax = 0x5da40c;
     }
-    CALL_THIS(0x563110, ref.obj, eax);
+    CALL(sub_563110, ref.obj, eax);
 
     object = ref.obj;
-    ret40 = (int32_t)CALL_CDECL(0x40f650, 0);
+    ret40 = (int32_t)CALL(sub_40f650, 0);
     *(uint32_t *)(object + 0x1c) = (uint32_t)ret40;
 
-    CALL_THIS(0x5630f0, ref.obj, 0x0e);
+    CALL(sub_5630f0, ref.obj, 0x0e);
 
     eax = ref.obj;
     *(uint32_t *)(eax + 0x04) = 0xdc;
@@ -167,7 +167,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
         *(uint32_t *)(ui + 0x34) = 0xffffffff;
     }
 
-    ret417 = CALL_THIS(0x417f40, self + 0x1f8, 0);
+    ret417 = CALL(sub_417f40, self + 0x1f8, 0);
     vt = *(uint32_t *)ret417;
     fn = *(uint32_t *)(vt + 0x38);
     CALL_THIS(fn, ret417, (uint32_t)&out10, (uint32_t)&out14);
@@ -177,7 +177,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     posX = *(uint32_t *)(self + 0x294) + (uint32_t)halfW;
     posY = *(uint32_t *)(self + 0x29c) + (uint32_t)halfH;
 
-    CALL_THIS(0x47fcb0, GAME_VAR(uint32_t, 0x5f33e4), posX, posY);
+    CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), posX, posY);
 
     ref.vtbl = 0x5da904;
     nextRef = ref.next;
@@ -205,7 +205,7 @@ GAME_FN(0x474ca0, THISCALL, void, sub_474ca0, (uint32_t self, uint32_t p0, uint3
     if (strPtr != 0) {
         uint8_t c = *(uint8_t *)(strPtr - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, strPtr - 1);
+            CALL(sub_54a2d0, strPtr - 1);
         } else {
             *(uint8_t *)(strPtr - 1) = (uint8_t)(c - 1);
         }

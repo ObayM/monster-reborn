@@ -66,7 +66,7 @@ GAME_FN(0x453560, THISCALL, uint32_t, sub_453560, (uint8_t *self, uint8_t *argOb
 
         if (state >= 0x40 && state <= 0x100) {
             if ((state & 0x3f) == 0) {
-                CALL_CDECL(0x5c03d0, 0x1000000fu, 0);
+                CALL(sub_5c03d0, 0x1000000fu, 0);
             }
 
             FIELD(uint32_t, S, 0x10) = 0;
@@ -108,7 +108,7 @@ GAME_FN(0x453560, THISCALL, uint32_t, sub_453560, (uint8_t *self, uint8_t *argOb
                 return CALL_THIS(fn, argObj, (void *)obj2, x2, y2, 0, 0, 0);
             }
         } else {
-            uint64_t r = CALL_CDECL64(0x45c140, FIELD(uint32_t, self, 0x10), 0xd, 0);
+            uint64_t r = CALL64(sub_45c140, FIELD(uint32_t, self, 0x10), 0xd, 0);
             int32_t state2 = FIELD(int32_t, self, 0x14);
             uint32_t lo = (uint32_t)r;
             uint32_t hi = (uint32_t)(r >> 32);

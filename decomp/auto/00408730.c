@@ -56,7 +56,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     }
 
     setv = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    CALL_CDECL(0x570710, side, slot, 5, setv);
+    CALL(Flags_SetBit_570710, side, slot, 5, setv);
 
     if ((uint16_t)GAME_VAR(uint32_t, 0xa550a4) == 0) {
         return sub_408730_inc7();
@@ -119,11 +119,11 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     ax ^= (uint16_t)e;
     FIELD(uint16_t, base, 0x14) = ax;
 
-    mem = CALL_CDECL(0x54a1d0, 0xa4);
+    mem = CALL(new_54a1d0, 0xa4);
     if (mem == 0) {
         objref = 0;
     } else {
-        objref = CALL_THIS(0x452f20, mem, (uint32_t)(base + 0x14));
+        objref = CALL(Ctor_452f20, mem, (uint32_t)(base + 0x14));
     }
 
     P2 = GAME_VAR(uint32_t, 0x5f3280);
@@ -142,7 +142,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     }
 
     pos = FIELD(uint32_t, P2, 0x1330);
-    CALL_THIS(0x40c570, P2 + 0x1328, pos, 1, (uint32_t)(base + 0x18));
+    CALL(Vector_InsertN_40c570, P2 + 0x1328, pos, 1, (uint32_t)(base + 0x18));
 
     next = FIELD(uint32_t, base, 0x20);
     FIELD(uint32_t, base, 0x18) = 0x5da438;

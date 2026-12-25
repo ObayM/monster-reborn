@@ -19,7 +19,7 @@ GAME_FN(0x450100, THISCALL, void, sub_450100, (uint8_t *self, void *target)) {
         int32_t half0c = (int32_t)(*slot_0c) / 2;
         uint32_t x = *(uint32_t *)(self + 0x14) - (uint32_t)half10;
         uint32_t y = *(uint32_t *)(self + 0x18) - (uint32_t)half0c;
-        CALL_CDECL(0x54e890, (uint32_t)(uintptr_t)target,
+        CALL(sub_54e890, (uint32_t)(uintptr_t)target,
                    (uint32_t)(uintptr_t)(self + 0x108), x, y, width, 0u, 0xffu, 0u);
     }
 

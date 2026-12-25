@@ -8,7 +8,7 @@ GAME_FN(0x473d50, THISCALL, void, sub_473d50, (uint32_t self)) {
     }
     FIELD(int32_t, self, 0xbc) = v;
     if (v < 1) {
-        CALL_THIS(0x473800, self, 0);
+        CALL(sub_473800, self, 0);
         FIELD(uint32_t, self, 0xc0) = 0;
         FIELD(uint32_t, self, 0xc4) = 1;
     }

@@ -7,7 +7,7 @@ GAME_FN(0x468640, THISCALL, uint32_t, sub_468640, (void *self, uint32_t param_2,
     uint32_t eax;
     int32_t sx;
 
-    CALL_THIS(0x4679b0, self, param_2, param_3);
+    CALL(sub_4679b0, self, param_2, param_3);
 
     if (FIELD(uint32_t, self, 0x8ec) != 1 || param_2 == 3) {
         return 0;
@@ -20,14 +20,14 @@ GAME_FN(0x468640, THISCALL, uint32_t, sub_468640, (void *self, uint32_t param_2,
 
     if (sx <= 15 && sx >= -15) {
         if ((int32_t)esi > 0) {
-            CALL_THIS(0x476d20, sub, param_3);
+            CALL(Counter_Adjust, sub, param_3);
         } else if ((int32_t)esi < 0) {
-            CALL_THIS(0x476db0, sub, param_3);
+            CALL(sub_476db0, sub, param_3);
         }
         return 1;
     }
 
-    CALL_THIS(0x4757c0, GAME_VAR(uint32_t, 0x5f337c), 6, 400, 300);
+    CALL(sub_4757c0, GAME_VAR(uint32_t, 0x5f337c), 6, 400, 300);
     *param_4 = 1;
     return 0;
 }

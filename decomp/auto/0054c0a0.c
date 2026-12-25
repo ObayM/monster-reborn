@@ -41,7 +41,7 @@ GAME_FN(0x54c0a0, THISCALL, uint32_t, sub_54c0a0, (uint8_t *self))
     volatile LocalRect rect;
     CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)&rect, 0, 0, val_eax, val_ecx);
 
-    CALL_THIS(0x4ac100, (uint32_t)(self + 0x14), 1);
+    CALL(sub_4ac100, (uint32_t)(self + 0x14), 1);
 
     int32_t w = (int32_t)((uint32_t)rect.right - (uint32_t)rect.left);
     if (w > 0) {
@@ -57,14 +57,14 @@ GAME_FN(0x54c0a0, THISCALL, uint32_t, sub_54c0a0, (uint8_t *self))
             uint8_t *objOld = (uint8_t *)objOld_addr;
             uint32_t savedVt = FIELD(uint32_t, objOld, 0x00);
 
-            uint32_t r4ac = CALL_THIS(0x4ac0f0, (uint32_t)sub14);
+            uint32_t r4ac = CALL(sub_4ac0f0, (uint32_t)sub14);
 
             uint32_t objNew_addr = FIELD(uint32_t, self, 0x1b4);
             uint32_t fnOuter = FIELD(uint32_t, (uint8_t *)savedVt, 0x34);
             CALL_STD(fnOuter, objNew_addr, r4ac, (uint32_t)&rect, 1,
                      (uint32_t)(self + 0x1b8));
 
-            CALL_THIS(0x496c80, FIELD(uint32_t, self, 0x11c), 1);
+            CALL(Object_SetByte58, FIELD(uint32_t, self, 0x11c), 1);
 
             uint8_t *sub114 = self + 0x114;
             uint32_t a2 = FIELD(uint32_t, self, 0x180);

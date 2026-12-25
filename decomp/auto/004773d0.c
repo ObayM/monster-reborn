@@ -24,5 +24,5 @@ GAME_FN(0x4773d0, THISCALL, uint32_t, DrawLine_4773d0, (uint8_t *self, uint32_t 
     int angle = (int)(int64_t)(atan2l(dy, dx) * GAME_VAR(double, 0x5da730) / GAME_VAR(double, 0x5db640));
     i = 0;
     uint32_t pic = picture(list, &i);
-    return CALL_THIS(0x520b90, dst, pic, x1, y1, angle, 0x10000, 0, &part, 0);
+    return CALL(Sprite_DrawRotatedScaled, dst, pic, x1, y1, angle, 0x10000, 0, &part, 0);
 }

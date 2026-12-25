@@ -69,16 +69,16 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 CALL_STD(GAME_VAR(uint32_t, 0x5da280), FIELD(uint32_t, self, 0x1b4), &ps);
 
                 if (FIELD(uint8_t, self, 0x1e0) != 0) {
-                    uint32_t thread = CALL_CDECL(0x494680);
-                    if ((uint8_t)CALL_THIS(0x493d50, (void *)thread) == 0) {
+                    uint32_t thread = CALL(ThreadTable_FindCurrent_494680);
+                    if ((uint8_t)CALL(MessagePump_493d50, (void *)thread) == 0) {
                         return 0;
                     }
-                    CALL_THIS(0x4a8d50, self);
+                    CALL(sub_4a8d50, self);
                     FIELD(uint8_t, self, 0x1e0) = 0;
                 }
 
-                if ((uint8_t)CALL_CDECL(0x494030) == 0) {
-                    CALL_THIS(0x4a8f80, self, &rc);
+                if ((uint8_t)CALL(sub_494030) == 0) {
+                    CALL(Display_Present, self, &rc);
                     return 0;
                 }
 
@@ -92,11 +92,11 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 uint8_t *vec = sub + 0x3c;
 
                 FIELD(uint32_t, sub, 0x34) = 0;
-                CALL_THIS(0x477ea0, vec,
+                CALL(Vec16_Erase, vec,
                           FIELD(uint32_t, vec, 0x04),
                           FIELD(uint32_t, vec, 0x08));
 
-                CALL_THIS(0x4a6d20, sub,
+                CALL(RectList_AddMerge, sub,
                           rc.left, rc.top, rc.right, rc.bottom, 5);
 
                 PaintEnumCtx ctx;
@@ -108,9 +108,9 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                 ctx.end = 0;
                 ctx.cap = 0;
 
-                if ((uint8_t)CALL_THIS(0x4a9670, self, &ctx) != 0) {
-                    CALL_THIS(0x4a8f80, self, &rc);
-                    CALL_CDECL(0x54a2d0, ctx.begin);
+                if ((uint8_t)CALL(ScanWindows_4a9670, self, &ctx) != 0) {
+                    CALL(Display_Present, self, &rc);
+                    CALL(sub_54a2d0, ctx.begin);
                     return 0;
                 }
 
@@ -141,19 +141,19 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
                             (FIELD(uint32_t, entries, off + 0x08) -
                              FIELD(uint32_t, entries, off + 0x00)) + pt.x;
 
-                        CALL_THIS(0x4a6fd0, sub, pt.x, pt.y, endX, endY);
+                        CALL(sub_4a6fd0, sub, pt.x, pt.y, endX, endY);
 
                         off += 0x10;
                         --count;
                     }
                 }
 
-                CALL_THIS(0x4a70e0, sub);
+                CALL(RegionList_Process, sub);
 
                 uint8_t *vtbl = (uint8_t *)FIELD(uint32_t, self, 0);
                 CALL_THIS(FIELD(uint32_t, vtbl, 8), self, sub, 1);
 
-                CALL_CDECL(0x54a2d0, ctx.begin);
+                CALL(sub_54a2d0, ctx.begin);
             }
         }
         else if (msg == 0x14) {
@@ -161,10 +161,10 @@ GAME_FN(0x4a9780, THISCALL, uint32_t, WindowProc_4a9780,
         }
     }
     else if (msg == 0x211) {
-        FIELD(uint8_t, self, 0x230) = (uint8_t)CALL_THIS(0x4a8d40, self);
+        FIELD(uint8_t, self, 0x230) = (uint8_t)CALL(sub_4a8d40, self);
     }
     else if (msg == 0x311) {
-        CALL_CDECL(0x547020);
+        CALL(BuildNearestPaletteTable_547020);
     }
 
     return 0;

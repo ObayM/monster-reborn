@@ -25,7 +25,7 @@ static void ReleaseStackRefString_541010(uint8_t *obj) {
         uint8_t *hdr = (uint8_t *)(uintptr_t)(p - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -48,9 +48,9 @@ GAME_FN(0x541010, THISCALL, uint32_t, sub_541010, (Obj541010 *self)) {
         FIELD(uint32_t, objA, 8) = 0;
         FIELD(uint32_t, objA, 0xc) = 0;
 
-        CALL_THIS(0x403f40, objA, self->str14, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, objA, self->str14, 0, GAME_VAR(uint32_t, 0x5da354));
         CALL_THIS(FIELD(uint32_t *, self, 0)[3], self);
-        CALL_THIS(0x403f40, self->str14, objA, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, self->str14, objA, 0, GAME_VAR(uint32_t, 0x5da354));
 
         ReleaseStackRefString_541010(objA);
         return 0;
@@ -59,20 +59,20 @@ GAME_FN(0x541010, THISCALL, uint32_t, sub_541010, (Obj541010 *self)) {
         uint8_t dl = ORIG_STACK(uint8_t, 0xb);
         objB[0] = dl;
 
-        CALL_THIS(0x402850, objB, 0);
+        CALL(RefString_Release, objB, 0);
 
-        if (CALL_CDECL(0x5411b0, objB) != 0) {
-            CALL_THIS(0x402850, objB, 1);
+        if (CALL(TempName_Assign, objB) != 0) {
+            CALL(RefString_Release, objB, 1);
             return 2;
         }
         if (CALL_THIS(FIELD(uint32_t *, self, 0)[0x48 / 4], self, objB) != 0) {
-            CALL_THIS(0x402850, objB, 1);
+            CALL(RefString_Release, objB, 1);
             return 2;
         }
 
         CALL_THIS(FIELD(uint32_t *, self, 0)[3], self);
         self->b25 = 1;
-        CALL_THIS(0x403f40, self->str14, objB, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, self->str14, objB, 0, GAME_VAR(uint32_t, 0x5da354));
 
         ReleaseStackRefString_541010(objB);
         return 0;

@@ -14,16 +14,16 @@ GAME_FN(0x41bb40, THISCALL, uint32_t, sub_41bb40, (uint32_t self, uint32_t p)) {
 
     CALL_THIS(VTS(U32(self + 0x1dc), 0x14), U32(self + 0x1dc), p);
     w = *(uint16_t *)(self + 0x14);
-    if (CALL_CDECL(0x402690, w) != 0) {
+    if (CALL(sub_402690, w) != 0) {
         sub = self + 0xdc;
         CALL_THIS(VTS(sub, 0x38), sub, (uint32_t)&s[1], (uint32_t)&s[3]);
         CALL_THIS(VTS(self, 0x20), self, p, U32(self + 0x1c8) - U32(self + 0x1b8) - 1);
-        r = (uint16_t)CALL_CDECL(0x5be130);
+        r = (uint16_t)CALL(sub_5be130);
         eax2 = (uint32_t)(r == 0) - U32(self + 0x1b8) + U32(self + 0x1c8);
         CALL_THIS(VTS(p, 8), p, sub, U32(self + 0x1c4) - s[1], eax2, 0, 0, 0);
 
         w = *(uint16_t *)(self + 0x14);
-        n = CALL_CDECL(0x402650, w) & 0xffff;
+        n = CALL(sub_402650, w) & 0xffff;
         obj2 = self + 0x1c;
         tmp = 0;
         CALL_THIS(VTS(U32(self + 0x6c), 0), U32(self + 0x6c), (uint32_t)&tmp);
@@ -47,7 +47,7 @@ GAME_FN(0x41bb40, THISCALL, uint32_t, sub_41bb40, (uint32_t self, uint32_t p)) {
                   U32(self + 0x1c8) - U32(self + 0x1b8), (uint32_t)&s[4], 0, 0);
 
         w = *(uint16_t *)(self + 0x14);
-        n = CALL_CDECL(0x4025d0, w) & 0xffff;
+        n = CALL(Bits_Get20, w) & 0xffff;
         tmp = 1;
         o5 = U32(obj2 + 0x50);
         CALL_THIS(VTS(o5, 0), o5, (uint32_t)&tmp);
@@ -78,7 +78,7 @@ GAME_FN(0x41bb40, THISCALL, uint32_t, sub_41bb40, (uint32_t self, uint32_t p)) {
         CALL_THIS(VTS(o4, 0x38), o4, (uint32_t)&s[3], (uint32_t)&tmp);
         w = *(uint16_t *)(self + 0x14);
         h = U32(self + 0x1c8) - U32(self + 0x1c0);
-        if (CALL_CDECL(0x402690, w) != 0) {
+        if (CALL(sub_402690, w) != 0) {
             h += 0xffffffffu - U32(self + 0x1b8);
         }
         s[5] = U32(self + 0x1c0);

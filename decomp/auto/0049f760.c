@@ -38,7 +38,7 @@ GAME_FN(0x49f760, THISCALL, uint32_t, DrawQuad_49f760, (uint8_t *self, uint8_t *
         c[i].x = at[i * 2];
         c[i].y = at[i * 2 + 1];
     }
-    CALL_CDECL(0x5c3ee9, c, 4, 12, 0x49f660);
+    CALL(Qsort_5c3ee9, c, 4, 12, AT_CmpRec_Compare);
     int first = c[0].i, x0 = c[0].x, y0 = c[0].y, y1 = c[1].y, y2 = c[2].y;
     int dy1 = y1 - y0, dy2 = y2 - y1, dy3 = c[3].y - y2;
 

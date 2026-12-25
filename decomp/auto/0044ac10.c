@@ -14,7 +14,7 @@ _Static_assert(offsetof(PathStr, len) == 8, "PathStr");
 _Static_assert(offsetof(PathStr, cap) == 0xc, "PathStr");
 _Static_assert(sizeof(PathStr) == 0x10, "PathStr");
 
-GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen_44ac10, (uint8_t *self, PathStr *src)) {
+GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen, (uint8_t *self, PathStr *src)) {
     PathStr local;
     const char *suffix = (const char *)0x5ebb3c; /* "/trunk.ydt" */
     uint32_t i;
@@ -26,34 +26,34 @@ GAME_FN(0x44ac10, THISCALL, int32_t, Path_BuildAndOpen_44ac10, (uint8_t *self, P
     local.len = 0;
     local.cap = 0;
 
-    CALL_THIS(0x403f40, &local, src, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, &local, src, 0, GAME_VAR(uint32_t, 0x5da354));
 
     while (suffix[suflen] != '\0') suflen++;
 
     if ((uint32_t)(GAME_VAR(uint32_t, 0x5da354) - (uint32_t)local.len) <= suflen) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     if (suflen != 0) {
         uint32_t newlen = (uint32_t)local.len + suflen;
-        if ((uint8_t)CALL_THIS(0x402980, &local, newlen, 0) != 0) {
+        if ((uint8_t)CALL(StrBuf_Reserve, &local, newlen, 0) != 0) {
             char *dst = local.data + local.len;
             for (i = 0; i < suflen; i++) dst[i] = suffix[i];
-            CALL_THIS(0x402960, &local, newlen);
+            CALL(sub_402960, &local, newlen);
         }
     }
 
-    handle = (int32_t)CALL_THIS(0x483460, (void *)GAME_VAR(uint32_t, 0x5f33fc), &local);
+    handle = (int32_t)CALL(sub_483460, (void *)GAME_VAR(uint32_t, 0x5f33fc), &local);
     if (handle == 0) {
-        CALL_THIS(0x403f40, self + 0x78, src, 0, GAME_VAR(uint32_t, 0x5da354));
-        CALL_FAST(0x44ab40, (void *)GAME_VAR(uint32_t, 0x5f3248), 0, &local);
+        CALL(String_AssignSub, self + 0x78, src, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL_FAST(AT_sub_44ab40, (void *)GAME_VAR(uint32_t, 0x5f3248), 0, &local);
     }
 
     if (local.data != (char *)0) {
         uint8_t *p = (uint8_t *)local.data;
         uint8_t ref = *(p - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(p - 1));
+            CALL(sub_54a2d0, (uint32_t)(p - 1));
         } else {
             *(p - 1) = (uint8_t)(ref - 1);
         }

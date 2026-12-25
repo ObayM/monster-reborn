@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns 0 if a matching card/effect is present for the given player/slot, else 1 */
-GAME_FN(0x569e10, CDECLCALL, uint32_t, sub_569e10_569e10, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x569e10, CDECLCALL, uint32_t, sub_569e10, (uint32_t param_1, uint32_t param_2)) {
     uint32_t p = param_1 & 1;
     uint32_t off = p * 0xd44;
     int32_t i = 0;
@@ -13,7 +13,7 @@ GAME_FN(0x569e10, CDECLCALL, uint32_t, sub_569e10_569e10, (uint32_t param_1, uin
                 uint32_t lo = (w & 0xff) & 1;
                 uint32_t hi = (w >> 8) & 0xff;
                 uint32_t e = hi * 0x90 + lo * 0xd44;
-                uint32_t id = CALL_CDECL(0x4022e0, GAME_VAR(uint16_t, 0xa55d74 + e) & 0xfff);
+                uint32_t id = CALL(Card_GetId, GAME_VAR(uint16_t, 0xa55d74 + e) & 0xfff);
                 if ((uint16_t)id == 0x528 && param_2 == GAME_VAR(uint8_t, pb + 1)) {
                     uint32_t d = GAME_VAR(uint32_t, 0xa55e00 + e);
                     uint8_t c = GAME_VAR(uint8_t, 0xa55d7a + e);

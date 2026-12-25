@@ -9,7 +9,7 @@ typedef struct JStr {
     uint32_t cap;       /* 0x0c */
 } JStr;
 
-GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
+GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
     uint8_t j1, j2;
     uint32_t A[4], B[4], C[4];
     JStr X;
@@ -19,16 +19,16 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
     uint8_t *obj;
 
     p = FIELD(uint8_t *, self, 0xc);
-    CALL_THIS(0x5664f0, p + 0x410);
+    CALL(sub_5664f0, p + 0x410);
     p = FIELD(uint8_t *, self, 0xc);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, p, 0x248), 0x18), p + 0x248);
 
-    uint32_t a = CALL_THIS(0x40e960, A, 0x5ebefc, &j1);
-    uint32_t b = CALL_THIS(0x40e960, B, 0x5eb5e0, &j2);
-    CALL_CDECL(0x40eed0, C, b, a);
+    uint32_t a = CALL(String_Construct, A, 0x5ebefc, &j1);
+    uint32_t b = CALL(String_Construct, B, 0x5eb5e0, &j2);
+    CALL(StrCopyAppend_40eed0, C, b, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0x10), 0), self + 0x10, C[0], C[1], C[2], C[3]);
-    CALL_THIS(0x402850, B, 1);
-    CALL_THIS(0x402850, A, 1);
+    CALL(RefString_Release, B, 1);
+    CALL(RefString_Release, A, 1);
 
     FIELD(uint32_t, self, 0xe8) = 0;
     FIELD(uint32_t, self, 0xec) = 0xc8;
@@ -38,11 +38,11 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xfc) = 0x15e;
     FIELD(uint32_t, self, 0x100) = 0x226;
 
-    obj = (uint8_t *)CALL_THIS(0x417f40, self + 0x10, 0x19);
+    obj = (uint8_t *)CALL(sub_417f40, self + 0x10, 0x19);
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, obj, 0), 0x38), obj, self + 0xe0, self + 0xe4);
 
     FIELD(uint32_t, self, 0xbc) = 0;
-    r = CALL_THIS(0x55c140, 0x5f25e8);
+    r = CALL(MT_Next, 0x5f25e8);
     w = FIELD(uint32_t, self, 0xe0);
     FIELD(uint32_t, self, 0xd4) = 0;
     FIELD(uint32_t, self, 0xac) = ((r % 3 + 5) * w) << 8;
@@ -53,13 +53,13 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xcc) = 0xffffffff;
     FIELD(uint32_t, self, 0xd8) = 0xffffffff;
     FIELD(uint8_t, self, 0xdc) = 0;
-    CALL_CDECL(0x5c03d0, 0x20000002, 0xf);
+    CALL(sub_5c03d0, 0x20000002, 0xf);
 
     {
         int ok = 0;
         uint32_t cnt = 0;
         uint32_t m = 0;
-        if (CALL_CDECL(0x44b970) != 0) {
+        if (CALL(sub_44b970) != 0) {
             cnt = GAME_VAR(uint8_t, 0x5f325b);
             if (cnt > 1) {
                 m = GAME_VAR(uint8_t, 0x5f3256 + cnt);
@@ -78,21 +78,21 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
             FIELD(uint32_t, self, 0xac) = (uint32_t)v;
             FIELD(uint32_t, self, 0xc8) = 7;
             FIELD(uint32_t, self, 0xc4) = 7;
-            r = CALL_THIS(0x55c140, 0x5f25e8);
+            r = CALL(MT_Next, 0x5f25e8);
             FIELD(uint32_t, self, 0xa0) = 6;
             FIELD(uint32_t, self, 0xd8) = r & 1;
         } else {
-            if (CALL_CDECL(0x44b980) != 0) {
+            if (CALL(sub_44b980) != 0) {
                 uint8_t *b = self + 0x184;
                 q = (uint32_t *)0x5f3264;
                 do {
                     uint32_t s, len, i;
-                    uint32_t v1 = CALL_CDECL(0x40f650, 1);
-                    CALL_THIS(0x544b80, b, v1);
-                    CALL_THIS(0x544b30, b, 0xffff);
-                    CALL_THIS(0x544b40, b, 0xffffffff);
-                    CALL_THIS(0x544b70, b, 700);
-                    CALL_THIS(0x544b20, b, 0x12);
+                    uint32_t v1 = CALL(sub_40f650, 1);
+                    CALL(Font_SetByIndex, b, v1);
+                    CALL(Obj_SetField18, b, 0xffff);
+                    CALL(sub_544b40, b, 0xffffffff);
+                    CALL(sub_544b70, b, 700);
+                    CALL(sub_544b20, b, 0x12);
                     s = 0x5da40c;
                     if (*q != 0) s = *q;
                     X.alloc = j2;
@@ -101,17 +101,17 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
                     X.cap = 0;
                     len = 0;
                     while (((const uint8_t *)s)[len] != 0) len++;
-                    if ((uint8_t)CALL_THIS(0x402980, &X, len, 1) != 0) {
+                    if ((uint8_t)CALL(StrBuf_Reserve, &X, len, 1) != 0) {
                         for (i = 0; i < len; i++)
                             ((uint8_t *)X.ptr)[i] = ((const uint8_t *)s)[i];
-                        CALL_THIS(0x402960, &X, len);
+                        CALL(sub_402960, &X, len);
                     }
-                    CALL_THIS(0x544f80, b, &X);
+                    CALL(Str_Assign_544f80, b, &X);
                     if (X.ptr != 0) {
                         uint8_t *rc = (uint8_t *)X.ptr - 1;
                         uint8_t c = *rc;
                         if (c == 0 || c == 0xff) {
-                            CALL_CDECL(0x54a2d0, rc);
+                            CALL(sub_54a2d0, rc);
                         } else {
                             *rc = (uint8_t)(c - 1);
                         }
@@ -119,7 +119,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init_45e670, (uint8_t *self)) {
                     X.ptr = 0;
                     X.len = 0;
                     X.cap = 0;
-                    CALL_THIS(0x564900, b - 0x80);
+                    CALL(sub_564900, b - 0x80);
                     q += 4;
                     b += 0xdc;
                 } while ((int32_t)(uintptr_t)q < 0x5f3284);

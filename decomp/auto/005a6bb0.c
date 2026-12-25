@@ -12,10 +12,10 @@ GAME_FN(0x5a6bb0, CDECLCALL, uint32_t, sub_5a6bb0, (uint32_t param_1)) {
         g = GAME_VAR(uint32_t, 0xa57800);
         slot = ((g >> 8) & 0x7f) + 5;
         edi = *(uint32_t *)((uint8_t *)0xa55d74 + slot * 0x90 + ebp) & 0xfff;
-        if (CALL_CDECL(0x569790, ebx, slot, 0x445) != 0) {
-            if (CALL_CDECL(0x56d240, 1 - ebx) != 0xffffffffU) {
-                CALL_CDECL(0x578390, ebx, edi, slot);
-                CALL_CDECL(0x5787f0, 1 - ebx, 1000);
+        if (CALL(sub_569790, ebx, slot, 0x445) != 0) {
+            if (CALL(sub_56d240, 1 - ebx) != 0xffffffffU) {
+                CALL(sub_578390, ebx, edi, slot);
+                CALL(sub_5787f0, 1 - ebx, 1000);
                 g = GAME_VAR(uint32_t, 0xa57800);
                 mask = (((g & 0xff00) + 0x100) ^ g) & 0x7f00;
                 GAME_VAR(uint16_t, 0xa57800) ^= (uint16_t)mask;

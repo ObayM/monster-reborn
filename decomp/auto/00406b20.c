@@ -18,13 +18,13 @@ static void StateStep_406b20(void)
     GAME_VAR(uint32_t, 0xa558ac) = x;
 }
 
-GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
+GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
 {
     uint8_t *fr = (uint8_t *)guest_frame();
 
     uint32_t v0 = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t esi = (v0 >> 15) & 1;
-    uint32_t ebp = CALL_CDECL(0x402460, v0 >> 16) & 0xffff;
+    uint32_t ebp = CALL(Card_GetIntID, v0 >> 16) & 0xffff;
 
     uint32_t v4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t ebx = v4 & 0xff;
@@ -34,13 +34,13 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
     FIELD(uint32_t, fr, 0x10) = loc;
 
     if (loc != 0) {
-        uint32_t r = CALL_CDECL(0x5687d0, loc);
+        uint32_t r = CALL(Card_FindLocation, loc);
         edi = 0xffffffff;
         if ((r & 0xff) == esi && ((r >> 8) & 0xff) == ebx)
             edi = r >> 16;
     } else if (ebx == 0xe) {
-        uint32_t id = CALL_CDECL(0x4022e0, ebp);
-        if (CALL_CDECL(0x56cbd0, esi, id) == 0)
+        uint32_t id = CALL(Card_GetId, ebp);
+        if (CALL(Player_CountCardsWithId_56cbd0, esi, id) == 0)
             edi = 0xffffffff;
     }
 
@@ -58,32 +58,32 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
                     StateStep_406b20();
                     return;
                 }
-                CALL_CDECL(0x56c9e0, esi, loc);
+                CALL(sub_56c9e0, esi, loc);
             } else {
-                uint32_t id = CALL_CDECL(0x4022e0, ebp);
-                if (CALL_CDECL(0x56cbd0, esi, id) == 0) {
+                uint32_t id = CALL(Card_GetId, ebp);
+                if (CALL(Player_CountCardsWithId_56cbd0, esi, id) == 0) {
                     StateStep_406b20();
                     return;
                 }
-                uint32_t sb = CALL_CDECL(0x41cf60, esi, 0xe);
+                uint32_t sb = CALL(Record_GetSubBlock, esi, 0xe);
                 if (*(uint32_t *)(uintptr_t)(sb + 0x10) == ebp) {
                     StateStep_406b20();
                     return;
                 }
-                CALL_CDECL(0x56c910, esi, ebp);
+                CALL(sub_56c910, esi, ebp);
             }
-            CALL_CDECL(0x44ef40, 7);
-            uint32_t sb2 = CALL_CDECL(0x41cf60, esi, 0xe);
-            CALL_THIS(0x43c730, (void *)(uintptr_t)sb2, ebp);
+            CALL(Event_Dispatch, 7);
+            uint32_t sb2 = CALL(Record_GetSubBlock, esi, 0xe);
+            CALL(sub_43c730, (void *)(uintptr_t)sb2, ebp);
         }
         StateStep_406b20();
         return;
     } else if (st == 1) {
-        if ((CALL_THIS(0x41d050, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f300c)) & 0xff) != 0)
+        if ((CALL(sub_41d050, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f300c)) & 0xff) != 0)
             return;
-        if (CALL_CDECL(0x402690, ebp) != 0) {
-            uint32_t id = CALL_CDECL(0x4022e0, ebp) & 0xffff;
-            CALL_CDECL(0x403bf0, esi, id);
+        if (CALL(sub_402690, ebp) != 0) {
+            uint32_t id = CALL(Card_GetId, ebp) & 0xffff;
+            CALL(sub_403bf0, esi, id);
         }
         StateStep_406b20();
         return;
@@ -106,14 +106,14 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
         }
 
         SharedRef406b20 *refA = (SharedRef406b20 *)(fr + 0x1c);
-        uint32_t o = CALL_CDECL(0x41cf60, esi, ebx);
+        uint32_t o = CALL(Record_GetSubBlock, esi, ebx);
         refA->obj = o;
         refA->vtbl = 0x5da440;
         refA->prev = 0;
         refA->next = 0;
 
         if (o == 0) {
-            uint32_t r = CALL_CDECL(0x41cee0, esi, ebx, edi);
+            uint32_t r = CALL(Slot_GetEntry, esi, ebx, edi);
             FIELD(uint32_t, fr, 0x18) = r;
             CALL_THIS(*(uint32_t *)(uintptr_t)(refA->vtbl + 4), refA);
             r = FIELD(uint32_t, fr, 0x18);
@@ -126,7 +126,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
         if (o == 0) {
             int32_t sum = (int32_t)ebx + (int32_t)edi;
             if (sum <= 4) {
-                uint32_t r = CALL_CDECL(0x41cee0, esi, (uint32_t)sum, 0xff);
+                uint32_t r = CALL(Slot_GetEntry, esi, (uint32_t)sum, 0xff);
                 CALL_THIS(*(uint32_t *)(uintptr_t)(refA->vtbl + 4), refA);
                 refA->obj = r;
                 refA->prev = 0;
@@ -138,16 +138,16 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
         SharedRef406b20 *refB = (SharedRef406b20 *)(fr + 0x2c);
 
         if (edi != 0xffffffff && o != 0 && *(uint32_t *)(uintptr_t)(o + 0x10) == ebp) {
-            uint32_t a = CALL_CDECL(0x54a1d0, 0x12c);
+            uint32_t a = CALL(new_54a1d0, 0x12c);
             uint32_t v = 0;
             if (a != 0) {
-                uint32_t r = CALL_THIS(0x418b50, (void *)(uintptr_t)o,
+                uint32_t r = CALL(GetField24_418b50, (void *)(uintptr_t)o,
                                        (uint32_t)(uintptr_t)(fr + 0x10));
-                v = CALL_THIS(0x450260, (void *)(uintptr_t)a, ebp, r);
+                v = CALL(DuelEffect_Construct_450260, (void *)(uintptr_t)a, ebp, r);
             }
 
             uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
-            CALL_THIS(0x40c3b0, refB, 0, 0);
+            CALL(ListNode_Init_40c3b0, refB, 0, 0);
             CALL_THIS(*(uint32_t *)(uintptr_t)(refB->vtbl + 4), refB);
             if (v != 0) {
                 refB->obj = v;
@@ -156,26 +156,26 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20_406b20, (void))
             }
 
             uint32_t end2 = *(uint32_t *)(uintptr_t)(base2 + 0x1330);
-            CALL_THIS(0x40c3e0, (void *)(uintptr_t)(base2 + 0x1328), end2,
+            CALL(Vec16_Insert_40c3e0, (void *)(uintptr_t)(base2 + 0x1328), end2,
                       (uint32_t)(uintptr_t)refB);
-            CALL_THIS(0x40c240, refB);
+            CALL(SharedRef_Dtor_40c240, refB);
         } else {
-            uint32_t a = CALL_CDECL(0x54a1d0, 0x134);
+            uint32_t a = CALL(new_54a1d0, 0x134);
             uint32_t v = 0;
             if (a != 0)
-                v = CALL_THIS(0x450730, (void *)(uintptr_t)a, ebp);
+                v = CALL(CardListMgr_Ctor, (void *)(uintptr_t)a, ebp);
 
             uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
             refB->obj = 0;
             refB->vtbl = 0x5da438;
             refB->prev = 0;
             refB->next = 0;
-            CALL_THIS(0x544120, refB, v);
+            CALL(SharedRef_Set, refB, v);
 
             uint32_t end2 = *(uint32_t *)(uintptr_t)(base2 + 0x1330);
-            CALL_THIS(0x40c3e0, (void *)(uintptr_t)(base2 + 0x1328), end2,
+            CALL(Vec16_Insert_40c3e0, (void *)(uintptr_t)(base2 + 0x1328), end2,
                       (uint32_t)(uintptr_t)refB);
-            CALL_THIS(0x40c240, refB);
+            CALL(SharedRef_Dtor_40c240, refB);
         }
 
         {

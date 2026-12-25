@@ -12,12 +12,12 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
     volatile uint32_t *slot1c = (volatile uint32_t *)(fr + 0x1c);
 
     uint32_t w = *(uint16_t *)(self + 0x1a);
-    uint64_t r1 = CALL_CDECL64(0x45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+    uint64_t r1 = CALL64(sub_45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
     uint32_t lo1 = (uint32_t)r1;
     *slot1c = (uint32_t)(r1 >> 32);
 
     w = *(uint16_t *)(self + 0x18);
-    uint64_t r2 = CALL_CDECL64(0x45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+    uint64_t r2 = CALL64(sub_45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
     uint32_t lo2 = (uint32_t)r2;
     uint32_t hi2 = (uint32_t)(r2 >> 32);
 
@@ -59,17 +59,17 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
     *(uint32_t *)(arr + idx1 * 4u) = 0;
 
     uint32_t w18 = *(uint16_t *)(self + 0x18);
-    uint32_t bglob = GAME_VAR(uint8_t, 0xa54e5c);
+    uint32_t bglob = GAME_VAR(uint8_t, Duel_Seats);
     uint32_t angle = (((~bglob) & 1u) ^ ((~w18) & 1u)) << 8;
     uint32_t arr60 = FIELD(uint32_t, gs, 0x60);
     uint32_t idx2 = *slot10;
     uint32_t a2 = *(uint32_t *)(arr60 + idx2 * 8u + 4u);
 
-    CALL_CDECL(0x422c00, arg, a2, x, y, angle, iStackC << 6, iStackC << 6, 0x80u);
+    CALL(sub_422c00, arg, a2, x, y, angle, iStackC << 6, iStackC << 6, 0x80u);
 
     uint32_t cur = *(uint32_t *)(self + 0x10);
     if (cur == 0xc0u) {
-        uint32_t r = CALL_CDECL(0x5c03d0, 0x1000000au, 0);
+        uint32_t r = CALL(sub_5c03d0, 0x1000000au, 0);
         *(uint8_t *)(self + 4) = 0;
         return r;
     }

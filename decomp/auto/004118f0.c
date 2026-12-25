@@ -5,18 +5,18 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
     while (FIELD(uint32_t, self, 0x5c) != 0) {
         uint32_t old = FIELD(uint32_t, self, 0x3c);
         FIELD(uint32_t, self, 0x3c) = old + 0x14;
-        CALL_THIS(0x412340, old);
+        CALL(SharedRef_Detach, old);
 
         uint32_t n = FIELD(uint32_t, self, 0x5c) - 1;
         FIELD(uint32_t, self, 0x5c) = n;
         if (n == 0 || FIELD(uint32_t, self, 0x3c) == FIELD(uint32_t, self, 0x38)) {
             uint32_t p = FIELD(uint32_t, self, 0x40);
             FIELD(uint32_t, self, 0x40) = p + 4;
-            CALL_CDECL(0x54a2d0, FIELD(uint32_t, p, 0));
+            CALL(sub_54a2d0, FIELD(uint32_t, p, 0));
 
             if (FIELD(uint32_t, self, 0x5c) == 0) {
                 uint32_t tmp[4];
-                CALL_THIS(0x4137b0, tmp);
+                CALL(Obj_ZeroInit, tmp);
                 FIELD(uint32_t, self, 0x34) = tmp[0];
                 FIELD(uint32_t, self, 0x38) = tmp[1];
                 FIELD(uint32_t, self, 0x3c) = tmp[2];
@@ -25,11 +25,11 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
                 FIELD(uint32_t, self, 0x48) = tmp[1];
                 FIELD(uint32_t, self, 0x4c) = tmp[2];
                 FIELD(uint32_t, self, 0x50) = tmp[3];
-                CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x54));
+                CALL(sub_54a2d0, FIELD(uint32_t, self, 0x54));
             } else {
                 uint32_t q = FIELD(uint32_t, self, 0x40);
                 uint32_t tmp[4];
-                CALL_THIS(0x4137c0, tmp, FIELD(uint32_t, q, 0), q);
+                CALL(Obj_4137c0_Init, tmp, FIELD(uint32_t, q, 0), q);
                 FIELD(uint32_t, self, 0x34) = tmp[0];
                 FIELD(uint32_t, self, 0x38) = tmp[1];
                 FIELD(uint32_t, self, 0x3c) = tmp[2];
@@ -63,7 +63,7 @@ GAME_FN(0x4118f0, THISCALL, void, sub_4118f0, (uint32_t self)) {
     FIELD(uint32_t, self, 0x04) = 0x005da670;
     if (c != 0) {
         if (c == self + 0x04) {
-            CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x08));
+            CALL(sub_54a2d0, FIELD(uint32_t, self, 0x08));
         } else {
             FIELD(uint32_t, c, 0x0c) = FIELD(uint32_t, self, 0x10);
             uint32_t d2 = FIELD(uint32_t, self, 0x10);

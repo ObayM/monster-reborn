@@ -16,7 +16,7 @@ GAME_FN(0x57c310, CDECLCALL, uint32_t, sub_57c310, (uint32_t param_1, uint32_t p
     if (*(uint8_t *)(base + idx + 6) & 2) return 0;
 
     val = *(uint16_t *)(base + idx) & 0xfff;
-    if (CALL_CDECL(0x402690, val) != 0) return 0;
+    if (CALL(sub_402690, val) != 0) return 0;
 
     w = *(uint16_t *)(param_1 + 2);
     if (edi != (w & 1)) return 1;

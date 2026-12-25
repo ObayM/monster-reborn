@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 /* constructor/initializer for a large game object, setting up vtables, subobjects, and fields */
-GAME_FN(0x4591d0, THISCALL, uint32_t, sub_4591d0_4591d0, (uint8_t *self)) {
+GAME_FN(0x4591d0, THISCALL, uint32_t, sub_4591d0, (uint8_t *self)) {
     uint8_t u1, u2;
     uint32_t i;
 
     FIELD(uint32_t, self, 0x00) = 0x5da8dc;
-    CALL_THIS(0x562ff0, self + 0x0c);
+    CALL(sub_562ff0, self + 0x0c);
     FIELD(uint32_t, self, 0x0c) = 0x5db488;
     FIELD(uint32_t, self, 0x1c) = 0;
 
-    CALL_THIS(0x562ff0, self + 0x7c);
+    CALL(sub_562ff0, self + 0x7c);
     FIELD(uint32_t, self, 0x7c) = 0x5db488;
     FIELD(uint32_t, self, 0x8c) = 0;
 
@@ -20,7 +20,7 @@ GAME_FN(0x4591d0, THISCALL, uint32_t, sub_4591d0_4591d0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xf4) = 0;
     FIELD(uint32_t, self, 0xf8) = 0;
 
-    CALL_STD(0x5c3e67, self + 0xfc, 0x10, 0x10, 0x4597b0, 0x45b9f0);
+    CALL(Array_ForEachStride, self + 0xfc, 0x10, 0x10, 0x4597b0, AT_Buffer_Free_45b9f0);
 
     u2 = ORIG_STACK(uint8_t, 0x0f);
     FIELD(uint8_t, self, 0x1fc) = u2;

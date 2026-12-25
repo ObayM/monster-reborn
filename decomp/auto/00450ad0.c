@@ -91,7 +91,7 @@ GAME_FN(0x450ad0, THISCALL, uint32_t, sub_450ad0, (uint8_t *self, uint8_t *arg))
 
     int32_t f10 = FIELD(int32_t, self, 0x10);
     if (f10 >= 0 && f10 <= 0x100) {
-        return CALL_THIS(0x4505d0, self, (uint32_t)(uintptr_t)arg);
+        return CALL(sub_4505d0, self, (uint32_t)(uintptr_t)arg);
     }
     return (uint32_t)f10;
 }

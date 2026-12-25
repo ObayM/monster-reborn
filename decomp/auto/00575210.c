@@ -31,26 +31,26 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
 
     uint16_t final_word = (uint16_t)(uvar8 ^ (uint16_t)calc);
 
-    CALL_CDECL(0x5b9170,
+    CALL(Event_Post_5b9170,
                ((param_1 != 0) ? 0x8000u : 0u) | 0x7fu,
                param_2,
                param_3,
                param_5);
 
     if (param_5 != 0) {
-        CALL_CDECL(0x579990, param_1, param_2, 0x11u, 1u);
+        CALL(Flags_CheckAndUpdate, param_1, param_2, 0x11u, 1u);
     }
 
     if ((param_3 == 0 && B != 0) || (param_3 != 0 && B == 0)) {
         int do_call = 0;
 
         if (A == 0) {
-            uint32_t id = CALL_CDECL(0x4022e0, cardid);
+            uint32_t id = CALL(Card_GetId, cardid);
             if ((uint16_t)id == 0x5eu) {
                 do_call = 1;
             }
         } else {
-            uint32_t id = CALL_CDECL(0x4022e0, cardid) & 0xffffu;
+            uint32_t id = CALL(Card_GetId, cardid) & 0xffffu;
             if (id == 0x77u || id == 0xa1u || id == 0x1f0u) {
                 do_call = 1;
             }
@@ -58,7 +58,7 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
 
         if (do_call) {
             uint32_t arg1 = ((((param_2 & 0x1fu) | (param_1 << 15)) | 0x1420u) << 16) | cardid;
-            CALL_CDECL(0x5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
+            CALL(sub_5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
         }
     }
 
@@ -67,10 +67,10 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
             return 1;
         }
         if (B == 0) {
-            if (CALL_CDECL(0x567620, cardid, 0) != 0) {
-                if (CALL_CDECL(0x5699c0, 0x5fau) == 0) {
+            if (CALL(Card_IsSpecial_567620, cardid, 0) != 0) {
+                if (CALL(sub_5699c0, 0x5fau) == 0) {
                     uint32_t arg1 = ((((param_2 & 0x1fu) | (param_1 << 15)) | 0x1420u) << 16) | cardid;
-                    CALL_CDECL(0x5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
+                    CALL(sub_5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
                 }
             }
         }
@@ -78,7 +78,7 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
 
     if (param_3 != 0 && B != 0) {
         uint32_t flag = (uint32_t)(GAME_VAR(uint8_t, 0x00a577fa) & 1u);
-        CALL_CDECL(0x598590, flag, 8u, (uint32_t)final_word);
+        CALL(sub_598590, flag, 8u, (uint32_t)final_word);
     }
 
     return 1;

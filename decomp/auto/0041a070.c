@@ -5,7 +5,7 @@ GAME_FN(0x41a070, THISCALL, void, sub_41a070, (char *self, uint32_t *param)) {
     uint32_t cx = *(uint16_t *)(self + 0x24);
     uint32_t idx = (((cx >> 6) & 0xff) + ((cx >> 1) & 0x1f)) * 0x90 + (cx & 1) * 0xd44;
     int32_t tile = (FIELD(uint8_t, (char *)0xa55d7a, idx) >> 2) & 0xf;
-    int32_t flip = ((~GAME_VAR(uint8_t, 0xa54e5c)) & 1) ^ ((~cx) & 1);
+    int32_t flip = ((~GAME_VAR(uint8_t, Duel_Seats)) & 1) ^ ((~cx) & 1);
     int32_t e = GAME_VAR(int32_t, 0x5f3004);
     int32_t edi = (1 - flip * 2) * (GAME_VAR(int32_t, 0x5f3008) / 2 - 5) + FIELD(int32_t, self, 0x34);
     int32_t a, b, c, d, esi, cell;
@@ -49,14 +49,14 @@ GAME_FN(0x41a070, THISCALL, void, sub_41a070, (char *self, uint32_t *param)) {
               esi, edi - (d + 1) / 2, (uint32_t)rect, 0, 0);
 
     esi += b;
-    FIELD(uint32_t, self, 0xb0) = CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f33ec), 8);
+    FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 8);
     {
         uint32_t t = FIELD(uint32_t, FIELD(char *, GAME_VAR(char *, 0x5f33ec), 8), 0x44);
         FIELD(uint32_t, self, 0xb4) = t;
         if (t == 0) t = 10;
         FIELD(uint32_t, self, 0xb4) = t;
     }
-    CALL_THIS(0x480690, (uint32_t)(self + 0xac), (uint32_t)param, esi + 6, edi, c, 0, 0);
+    CALL(sub_480690, (uint32_t)(self + 0xac), (uint32_t)param, esi + 6, edi, c, 0, 0);
 
     if (FIELD(int32_t, self, 0x18) == 3 && FIELD(int32_t, self, 0x1c) >= 0x100) {
         uint32_t *g2 = GAME_VAR(uint32_t *, 0x5f2fd8);

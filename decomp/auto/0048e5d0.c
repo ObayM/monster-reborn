@@ -33,9 +33,9 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         uint32_t rem;
         uint32_t cnt;
         if (n != 0) {
-            CALL_CDECL(0x5c1d02);
+            CALL(Xran_5c1d02);
         }
-        CALL_THIS(0x404230, out);
+        CALL(Str_Unshare, out);
         rem = out->len - n;
         cnt = lim;
         if (rem < cnt) {
@@ -44,13 +44,13 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         if (cnt != 0) {
             uint8_t *buf = out->buf;
             uint32_t newlen;
-            CALL_CDECL(0x5c38c0, buf + n, buf + n + cnt, rem - cnt);
+            CALL(memmove_5c38c0, buf + n, buf + n + cnt, rem - cnt);
             newlen = out->len - cnt;
-            if ((CALL_THIS(0x402980, out, newlen, 0) & 0xff) != 0) {
-                CALL_THIS(0x402960, out, newlen);
+            if ((CALL(StrBuf_Reserve, out, newlen, 0) & 0xff) != 0) {
+                CALL(sub_402960, out, newlen);
             }
         }
-        CALL_THIS(0x404230, out);
+        CALL(Str_Unshare, out);
         return out;
     }
 
@@ -58,7 +58,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)0x5da40c;
         if (sbuf[-1] < 0xfe) {
             uint8_t *sbuf2;
-            CALL_THIS(0x402850, out, 1);
+            CALL(RefString_Release, out, 1);
             sbuf2 = src->buf ? src->buf : (uint8_t *)0x5da40c;
             out->buf = sbuf2;
             out->len = src->len;
@@ -68,7 +68,7 @@ GAME_FN(0x48e5d0, THISCALL, GameStr *, CopyTruncatedString_48e5d0, (uint8_t *sel
         }
     }
 
-    if ((CALL_THIS(0x402980, out, n, 1) & 0xff) != 0) {
+    if ((CALL(StrBuf_Reserve, out, n, 1) & 0xff) != 0) {
         uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)0x5da40c;
         uint8_t *dbuf = out->buf;
         uint32_t i;

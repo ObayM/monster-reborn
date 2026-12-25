@@ -18,11 +18,11 @@ GAME_FN(0x5c85b6, CDECLCALL, uint32_t, sub_5c85b6, (uint32_t base)) {
         return 0xffffffff;
     }
     for (i = 0; i < 39; i++) {
-        r |= CALL_CDECL(0x5cd816, 1, a, (uint32_t)tab[i][0], base + tab[i][1]);
+        r |= CALL(sub_5cd816, 1, a, (uint32_t)tab[i][0], base + tab[i][1]);
     }
-    r |= CALL_CDECL(0x5cd816, 1, a, 0x29, base + 0x9c);
-    r |= CALL_CDECL(0x5cd816, 1, b, 0x1f, base + 0xa0);
-    r |= CALL_CDECL(0x5cd816, 1, b, 0x20, base + 0xa4);
-    r |= CALL_CDECL(0x5cd816, 1, b, 0x1003, base + 0xa8);
+    r |= CALL(sub_5cd816, 1, a, 0x29, base + 0x9c);
+    r |= CALL(sub_5cd816, 1, b, 0x1f, base + 0xa0);
+    r |= CALL(sub_5cd816, 1, b, 0x20, base + 0xa4);
+    r |= CALL(sub_5cd816, 1, b, 0x1003, base + 0xa8);
     return r;
 }

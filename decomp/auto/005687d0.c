@@ -5,7 +5,7 @@ static uint32_t Key_5687d0(uint32_t v) {
 }
 
 /* finds the location code of the card entry whose key (bit12 + bits24..30*2) equals param */
-GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation_5687d0, (int32_t key)) {
+GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
     uint32_t i, j;
     uint32_t k = (uint32_t)key;
 

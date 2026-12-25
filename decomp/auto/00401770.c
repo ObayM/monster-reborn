@@ -145,7 +145,7 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
                 next = node->next;
             }
 
-            nn = (Node *)(uintptr_t)CALL_CDECL(0x54a1d0, 0x1c);
+            nn = (Node *)(uintptr_t)CALL(new_54a1d0, 0x1c);
             if (nn != NULL) {
                 for (i = 0; i < 7; i++) {
                     ((uint32_t *)nn)[i] = 0;
@@ -166,11 +166,11 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
 
     if (node->data != NULL) {
         if (node->data->field30 != 0) {
-            CALL_CDECL(0x54a2d0, node->data->field30);
+            CALL(sub_54a2d0, node->data->field30);
             node->data->field30 = 0;
         }
         if (node->data != NULL) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)node->data);
+            CALL(sub_54a2d0, (uint32_t)(uintptr_t)node->data);
             node->data = NULL;
         }
     }
@@ -201,7 +201,7 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
     fn = *(uint32_t *)(uintptr_t)(vtbl + 0x14);
     CALL_STD(fn, obj, (uint32_t)(uintptr_t)&node->obj2);
 
-    node->data = (Data48 *)(uintptr_t)CALL_CDECL(0x54a1d0, 0x48);
+    node->data = (Data48 *)(uintptr_t)CALL(new_54a1d0, 0x48);
     copySrc = param2->data;
     dst = (uint32_t *)(uintptr_t)node->data;
     src = (uint32_t *)(uintptr_t)copySrc;
@@ -211,15 +211,15 @@ GAME_FN(0x401770, THISCALL, uint32_t, sub_401770, (ThisObj *self, Param2 *param2
 
     sd = param2->data;
     if (sd->field30 != 0) {
-        len = CALL_CDECL(0x5c360e, sd->field30);
+        len = CALL(StrLenW_5c360e, sd->field30);
         allocSize = len * 2 + 2;
-        newStr = CALL_CDECL(0x54a1d0, allocSize);
+        newStr = CALL(new_54a1d0, allocSize);
         node->data->field30 = newStr;
 
         sd = param2->data;
         srcStr = sd->field30;
         destStr = node->data->field30;
-        CALL_CDECL(0x5c36da, destStr, srcStr);
+        CALL(WideStrCpy_5c36da, destStr, srcStr);
     }
 
     t = CALL_STD(GAME_VAR(uint32_t, 0x5da330));

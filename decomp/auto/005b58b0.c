@@ -9,10 +9,10 @@ GAME_FN(0x5b58b0, CDECLCALL, uint32_t, sub_5b58b0, (uint8_t *obj)) {
         return 0;
     }
 
-    if ((int32_t)CALL_CDECL(0x5b0420, 1u - u) >= 0) {
+    if ((int32_t)CALL(Slot_CardScan, 1u - u) >= 0) {
         return 1;
     }
 
     uint32_t u2 = obj[2] & 1u;
-    return CALL_CDECL(0x5699a0, u2, 0x40eu) != 0;
+    return CALL(sub_5699a0, u2, 0x40eu) != 0;
 }

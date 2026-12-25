@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates the timer display value for the selected mode/index */
-GAME_FN(0x420590, THISCALL, void, sub_420590_420590, (uint8_t *self, uint32_t param)) {
+GAME_FN(0x420590, THISCALL, void, sub_420590, (uint8_t *self, uint32_t param)) {
     /* the original also uses its argument slot as scratch and as an output */
     int32_t a, b;
     uint32_t d, x, y, half;
@@ -9,12 +9,12 @@ GAME_FN(0x420590, THISCALL, void, sub_420590_420590, (uint8_t *self, uint32_t pa
     if (param == 0) {
         d = FIELD(uint32_t, self, 0x18);
         int32_t sum = (int32_t)(FIELD(uint32_t, d, 0x2c) + FIELD(uint32_t, d, 0x24));
-        CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), sum / 1000, sum / 1000, sum % 1000);
+        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), sum / 1000, sum / 1000, sum % 1000);
         return;
     }
 
     if (param == 1) {
-        uint32_t obj = CALL_THIS(0x417f40, self + 0x10, 6);
+        uint32_t obj = CALL(sub_417f40, self + 0x10, 6);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x38), obj, &a, &param);
 
         int32_t t = FIELD(int32_t, FIELD(uint32_t, self, 0x18), 0x34);
@@ -57,5 +57,5 @@ GAME_FN(0x420590, THISCALL, void, sub_420590_420590, (uint8_t *self, uint32_t pa
         half = (uint32_t)(left >> 31);
     }
 
-    CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), half, x, y);
+    CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), half, x, y);
 }

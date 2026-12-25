@@ -13,13 +13,13 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
     uint32_t subp = selfp + 12u;
     uint32_t vt, t;
 
-    CALL_THIS(0x545350, subp, (uint32_t)&v10, (uint32_t)&v14);
+    CALL(Font_Measure, subp, (uint32_t)&v10, (uint32_t)&v14);
     if (v10 == 0u || v14 == 0u) {
         v14 = 1u;
         v10 = 1u;
     }
 
-    t = CALL_THIS(0x4975d0, FIELD(uint32_t, self, 0x08));
+    t = CALL(GetFlag_4975d0, FIELD(uint32_t, self, 0x08));
     vt = FIELD(uint32_t, self, 0x00);
     if ((t & 0xffu) == 0u) {
         if (CALL_THIS(FIELD(uint32_t, (void *)vt, 0x68), selfp, v14, v10, 0u) != 0u)
@@ -30,41 +30,41 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
 
     o24 = FIELD(uint32_t, self, 0x24);
     o28 = FIELD(uint32_t, self, 0x28);
-    CALL_THIS(0x544b40, subp, 0xffffffffu);
-    CALL_THIS(0x544b30, subp, 0x00ffffffu);
+    CALL(sub_544b40, subp, 0xffffffffu);
+    CALL(Obj_SetField18, subp, 0x00ffffffu);
     o20 = FIELD(uint32_t, self, 0x20);
-    CALL_THIS(0x544ac0, subp, 4u);
+    CALL(Obj_SetMode, subp, 4u);
     o30 = FIELD(uint32_t, self, 0x30);
     o44 = FIELD(uint32_t, self, 0x44);
-    CALL_THIS(0x544b20, subp, o30 * 2u);
-    CALL_THIS(0x544b60, subp, o44 * 2u);
+    CALL(sub_544b20, subp, o30 * 2u);
+    CALL(SetField38_544b60, subp, o44 * 2u);
 
-    CALL_THIS(0x496760, (uint32_t)obj1);
-    CALL_THIS(0x496c80, FIELD(uint32_t, obj1, 0x08), 1u);
-    CALL_THIS(0x545350, subp, (uint32_t)&v28, (uint32_t)&v2c);
+    CALL(OwnerHolder_Ctor, (uint32_t)obj1);
+    CALL(Object_SetByte58, FIELD(uint32_t, obj1, 0x08), 1u);
+    CALL(Font_Measure, subp, (uint32_t)&v28, (uint32_t)&v2c);
     if (v28 == 0u || v2c == 0u) {
         v2c = 1u;
         v28 = 1u;
     }
-    if (CALL_THIS(0x496a80, FIELD(uint32_t, obj1, 0x08), v28, v2c) != 0u) {
-        CALL_THIS(0x4969f0, (uint32_t)obj1);
+    if (CALL(Surface_CreateAndClear, FIELD(uint32_t, obj1, 0x08), v28, v2c) != 0u) {
+        CALL(sub_4969f0, (uint32_t)obj1);
         return 2u;
     }
 
-    t = CALL_THIS(0x496c90, FIELD(uint32_t, obj1, 0x08));
-    CALL_THIS(0x545200, subp, t,
+    t = CALL(sub_496c90, FIELD(uint32_t, obj1, 0x08));
+    CALL(Font_DrawText, subp, t,
               FIELD(uint32_t, self, 0x58) * 2u,
               FIELD(uint32_t, self, 0x5c) * 2u);
 
     o50 = FIELD(uint32_t, self, 0x50);
     o54 = FIELD(uint32_t, self, 0x54);
-    CALL_THIS(0x5451e0, subp, o54, 0u - o50);
+    CALL(sub_5451e0, subp, o54, 0u - o50);
 
-    CALL_THIS(0x496760, (uint32_t)obj2);
-    CALL_THIS(0x496c80, FIELD(uint32_t, obj2, 0x08), 1u);
-    if (CALL_THIS(0x496a80, FIELD(uint32_t, obj2, 0x08), v10, v14) != 0u) {
-        CALL_THIS(0x4969f0, (uint32_t)obj2);
-        CALL_THIS(0x4969f0, (uint32_t)obj1);
+    CALL(OwnerHolder_Ctor, (uint32_t)obj2);
+    CALL(Object_SetByte58, FIELD(uint32_t, obj2, 0x08), 1u);
+    if (CALL(Surface_CreateAndClear, FIELD(uint32_t, obj2, 0x08), v10, v14) != 0u) {
+        CALL(sub_4969f0, (uint32_t)obj2);
+        CALL(sub_4969f0, (uint32_t)obj1);
         return 2u;
     }
 
@@ -81,17 +81,17 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         int32_t row = 0;
 
         while ((int32_t)v14 > 0 && row < (int32_t)v14) {
-            uint32_t ts2 = CALL_THIS(0x496c00, FIELD(uint32_t, obj2, 0x08));
-            uint32_t bs2 = CALL_THIS(0x497810, FIELD(uint32_t, obj2, 0x08));
+            uint32_t ts2 = CALL(sub_496c00, FIELD(uint32_t, obj2, 0x08));
+            uint32_t bs2 = CALL(sub_497810, FIELD(uint32_t, obj2, 0x08));
             uint32_t outptr =
                 bs2 + FIELD(uint32_t, (void *)ts2, 0x08) * (uint32_t)row * 4u;
 
-            uint32_t t1 = CALL_THIS(0x496c00, FIELD(uint32_t, obj1, 0x08));
-            uint32_t b1 = CALL_THIS(0x497810, FIELD(uint32_t, obj1, 0x08));
+            uint32_t t1 = CALL(sub_496c00, FIELD(uint32_t, obj1, 0x08));
+            uint32_t b1 = CALL(sub_497810, FIELD(uint32_t, obj1, 0x08));
             uint32_t ptr_s =
                 b1 + FIELD(uint32_t, (void *)t1, 0x08) * (uint32_t)row * 8u;
 
-            uint32_t t2 = CALL_THIS(0x496c00, FIELD(uint32_t, obj1, 0x08));
+            uint32_t t2 = CALL(sub_496c00, FIELD(uint32_t, obj1, 0x08));
             uint32_t ptr_c =
                 ptr_s + FIELD(uint32_t, (void *)t2, 0x08) * 4u;
 
@@ -115,12 +115,12 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         }
     }
 
-    CALL_THIS(0x544b20, subp, o30);
-    CALL_THIS(0x544b60, subp, o44);
+    CALL(sub_544b20, subp, o30);
+    CALL(SetField38_544b60, subp, o44);
 
     if (o28 != 0xffffffffu) {
-        CALL_THIS(0x560e50, (uint32_t)local60);
-        CALL_THIS(0x403f40, (uint32_t)(local60 + 0x10), selfp + 0x10u, 0u,
+        CALL(sub_560e50, (uint32_t)local60);
+        CALL(String_AssignSub, (uint32_t)(local60 + 0x10), selfp + 0x10u, 0u,
                   GAME_VAR(uint32_t, 0x5da354));
 
         FIELD(uint32_t, local60, 0x20) = FIELD(uint32_t, self, 0x20);
@@ -129,7 +129,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         FIELD(uint32_t, local60, 0x2c) = FIELD(uint32_t, self, 0x2c);
         FIELD(uint32_t, local60, 0x30) = FIELD(uint32_t, self, 0x30);
 
-        CALL_THIS(0x403f40, (uint32_t)(local60 + 0x34), selfp + 0x34u, 0u,
+        CALL(String_AssignSub, (uint32_t)(local60 + 0x34), selfp + 0x34u, 0u,
                   GAME_VAR(uint32_t, 0x5da354));
 
         FIELD(uint32_t, local60, 0x44) = FIELD(uint32_t, self, 0x44);
@@ -140,26 +140,26 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         FIELD(uint8_t,  local60, 0x4e) = FIELD(uint8_t,  self, 0x4e);
         FIELD(uint32_t, local60, 0x54) = FIELD(uint32_t, self, 0x54);
 
-        CALL_THIS(0x544b30, (uint32_t)(local60 + 0x0c), o28);
-        CALL_THIS(0x544b40, (uint32_t)(local60 + 0x0c), 0xffffffffu);
+        CALL(Obj_SetField18, (uint32_t)(local60 + 0x0c), o28);
+        CALL(sub_544b40, (uint32_t)(local60 + 0x0c), 0xffffffffu);
 
         FIELD(uint32_t, local60, 0x5c) = FIELD(uint32_t, local60, 0x54);
         FIELD(uint32_t, local60, 0x58) = FIELD(uint32_t, local60, 0x50);
 
-        CALL_THIS(0x561250, (uint32_t)local60);
+        CALL(sub_561250, (uint32_t)local60);
 
         {
             int32_t row = 0;
             while ((int32_t)v14 > 0 && row < (int32_t)v14) {
                 uint32_t p2 = FIELD(uint32_t, obj2, 0x08);
-                uint32_t ta = CALL_THIS(0x496c00, p2);
-                uint32_t ba = CALL_THIS(0x497810, p2);
+                uint32_t ta = CALL(sub_496c00, p2);
+                uint32_t ba = CALL(sub_497810, p2);
                 uint32_t ptrA =
                     ba + FIELD(uint32_t, (void *)ta, 0x08) * (uint32_t)row * 4u;
 
                 uint32_t pb = FIELD(uint32_t, local60, 0x08);
-                uint32_t tb = CALL_THIS(0x496c00, pb);
-                uint32_t bb = CALL_THIS(0x497810, pb);
+                uint32_t tb = CALL(sub_496c00, pb);
+                uint32_t bb = CALL(sub_497810, pb);
                 uint32_t ptrB =
                     bb + FIELD(uint32_t, (void *)tb, 0x08) * (uint32_t)row * 4u;
 
@@ -209,13 +209,13 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         }
 
         FIELD(uint32_t, local60, 0x00) = 0x005db48cu;
-        CALL_THIS(0x544a40, (uint32_t)(local60 + 0x0c));
-        CALL_THIS(0x4969f0, (uint32_t)local60);
+        CALL(StrPair_Destroy, (uint32_t)(local60 + 0x0c));
+        CALL(sub_4969f0, (uint32_t)local60);
     }
 
-    CALL_THIS(0x544ac0, subp, o20);
-    CALL_THIS(0x544b30, subp, o24);
-    CALL_THIS(0x544b40, subp, o28);
+    CALL(Obj_SetMode, subp, o20);
+    CALL(Obj_SetField18, subp, o24);
+    CALL(sub_544b40, subp, o28);
 
     vt = FIELD(uint32_t, self, 0x00);
     CALL_THIS(FIELD(uint32_t, (void *)vt, 0x38), selfp,
@@ -225,13 +225,13 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         int32_t row = 0;
         while ((int32_t)v14 > 0 && row < (int32_t)v14) {
             uint32_t dest_obj = FIELD(uint32_t, self, 0x08);
-            uint32_t dest_base = CALL_THIS(0x497810, dest_obj);
+            uint32_t dest_base = CALL(sub_497810, dest_obj);
             uint32_t dest_off = v1c - (uint32_t)row;
             uint32_t destp = dest_base + dest_off * 4u - 4u;
 
             uint32_t src_obj = FIELD(uint32_t, obj2, 0x08);
-            uint32_t tsrc = CALL_THIS(0x496c00, src_obj);
-            uint32_t src_base = CALL_THIS(0x497810, src_obj);
+            uint32_t tsrc = CALL(sub_496c00, src_obj);
+            uint32_t src_base = CALL(sub_497810, src_obj);
             uint32_t srcp =
                 src_base + FIELD(uint32_t, (void *)tsrc, 0x08) * (uint32_t)row * 4u;
 
@@ -249,7 +249,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         }
     }
 
-    CALL_THIS(0x5451e0, subp, o50, o54);
+    CALL(sub_5451e0, subp, o50, o54);
 
     {
         uint32_t obj8 = FIELD(uint32_t, self, 0x08);
@@ -258,7 +258,7 @@ GAME_FN(0x562140, THISCALL, uint32_t, sub_562140, (uint8_t *self))
         *(uint8_t *)ret = 1;
     }
 
-    CALL_THIS(0x4969f0, (uint32_t)obj2);
-    CALL_THIS(0x4969f0, (uint32_t)obj1);
+    CALL(sub_4969f0, (uint32_t)obj2);
+    CALL(sub_4969f0, (uint32_t)obj1);
     return 0u;
 }

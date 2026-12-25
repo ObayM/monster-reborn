@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like: sets vtable, releases two refcounted string buffers (CString-style) and clears them */
-GAME_FN(0x544a40, THISCALL, void, StrPair_Destroy_544a40, (uint32_t *self)) {
+GAME_FN(0x544a40, THISCALL, void, StrPair_Destroy, (uint32_t *self)) {
     uint32_t p;
     uint8_t *h;
     uint8_t c;
@@ -13,7 +13,7 @@ GAME_FN(0x544a40, THISCALL, void, StrPair_Destroy_544a40, (uint32_t *self)) {
         h = (uint8_t *)(p - 1);
         c = *h;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, h);
+            CALL(sub_54a2d0, h);
         } else {
             *h = (uint8_t)(c - 1);
         }
@@ -27,7 +27,7 @@ GAME_FN(0x544a40, THISCALL, void, StrPair_Destroy_544a40, (uint32_t *self)) {
         h = (uint8_t *)(p - 1);
         c = *h;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, h);
+            CALL(sub_54a2d0, h);
         } else {
             *h = (uint8_t)(c - 1);
         }

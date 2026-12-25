@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* drops the current thread's COM init refcount; on reaching zero calls CoUninitialize and erases the entry */
-GAME_FN(0x495690, CDECLCALL, void, ComThread_Release_495690, (void)) {
+GAME_FN(0x495690, CDECLCALL, void, ComThread_Release, (void)) {
     uint32_t tid;
     uint32_t local_8;
     uint32_t local_4;
@@ -11,8 +11,8 @@ GAME_FN(0x495690, CDECLCALL, void, ComThread_Release_495690, (void)) {
     int32_t cnt;
 
     tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
-    CALL_THIS(0x496670, 0x5f34f8);
-    local_8 = CALL_THIS(0x496350, 0x5f34e0, &tid);
+    CALL(CriticalSection_Enter, 0x5f34f8);
+    local_8 = CALL(Map_LowerBound_496350, 0x5f34e0, &tid);
     end = GAME_VAR(uint32_t, 0x5f34e4);
     if (local_8 == end || tid < FIELD(uint32_t, local_8, 0xc)) {
         local_4 = end;
@@ -26,8 +26,8 @@ GAME_FN(0x495690, CDECLCALL, void, ComThread_Release_495690, (void)) {
         FIELD(int32_t, node, 0x10) = cnt;
         if (cnt == 0) {
             CALL_STD(GAME_VAR(uint32_t, 0x5da340));
-            CALL_THIS(0x495920, 0x5f34e0, &local_4, node);
+            CALL(Map_Erase_495920, 0x5f34e0, &local_4, node);
         }
-        CALL_THIS(0x496680, 0x5f34f8);
+        CALL(CriticalSection_Leave, 0x5f34f8);
     }
 }

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* checks whether a card id (and a mode value) falls in a hardcoded set of card ids */
-GAME_FN(0x5683f0, CDECLCALL, uint32_t, Card_CheckIdSet_5683f0, (uint32_t card, uint32_t mode)) {
-    uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffff;
+GAME_FN(0x5683f0, CDECLCALL, uint32_t, Card_CheckIdSet, (uint32_t card, uint32_t mode)) {
+    uint32_t id = CALL(Card_GetId, card) & 0xffff;
 
     if (id > 0x5f5) {
         if (id == 0x5fb) return 1;
@@ -16,16 +16,16 @@ GAME_FN(0x5683f0, CDECLCALL, uint32_t, Card_CheckIdSet_5683f0, (uint32_t card, u
 
     switch (mode) {
     case 0xd:
-        id = CALL_CDECL(0x4022e0, card) & 0xffff;
+        id = CALL(Card_GetId, card) & 0xffff;
         if (id < 0x172) return 0;
         if (id <= 0x174) return 1;
         return id == 0x5ff;
     case 0xe:
-        id = CALL_CDECL(0x4022e0, card) & 0xffff;
+        id = CALL(Card_GetId, card) & 0xffff;
         if (id == 0x474 || id == 0x49b || id == 0x518) return 1;
         return 0;
     case 0x13:
-        id = CALL_CDECL(0x4022e0, card) & 0xffff;
+        id = CALL(Card_GetId, card) & 0xffff;
         if (id > 0x49a) {
             if (id > 0x522) {
                 if (id == 0x587) return 1;
@@ -51,7 +51,7 @@ GAME_FN(0x5683f0, CDECLCALL, uint32_t, Card_CheckIdSet_5683f0, (uint32_t card, u
         if (id == 0x28a || id == 0x291 || id == 0x2b0) return 1;
         return 0;
     case 0x15:
-        id = CALL_CDECL(0x4022e0, card) & 0xffff;
+        id = CALL(Card_GetId, card) & 0xffff;
         if (id == 0x3b6) return 1;
         return id == 0x515;
     default:

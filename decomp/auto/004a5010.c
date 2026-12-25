@@ -27,8 +27,8 @@ GAME_FN(0x4a5010, THISCALL, uint32_t, sub_4a5010, (uint32_t self)) {
     len = 0;
     while (src[len] != 0) len++;
 
-    if (CALL_THIS(0x404220, ebx) < len) {
-        CALL_CDECL(0x5c1ad6);
+    if (CALL_THIS(AT_sub_404220, ebx) < len) {
+        CALL(Xlen_5c1ad6);
     }
 
     {
@@ -37,12 +37,12 @@ GAME_FN(0x4a5010, THISCALL, uint32_t, sub_4a5010, (uint32_t self)) {
         int needAlloc = 0;
         if (ptr == 0 || FIELD(uint8_t, ptr, -1) == 0 || FIELD(uint8_t, ptr, -1) == 0xff) {
             if (len == 0) {
-                CALL_THIS(0x402850, ebx, 1);
+                CALL(RefString_Release, ebx, 1);
                 docopy = 0;
             } else {
                 uint32_t cap = FIELD(uint32_t, ebx, 0xc);
                 if (cap > 0x1f || cap < len) {
-                    CALL_THIS(0x402850, ebx, 1);
+                    CALL(RefString_Release, ebx, 1);
                     needAlloc = 1;
                 }
             }
@@ -50,7 +50,7 @@ GAME_FN(0x4a5010, THISCALL, uint32_t, sub_4a5010, (uint32_t self)) {
             uint8_t rc = FIELD(uint8_t, ptr, -1);
             if (len == 0) {
                 FIELD(uint8_t, ptr, -1) = (uint8_t)(rc - 1);
-                CALL_THIS(0x402850, ebx, 0);
+                CALL(RefString_Release, ebx, 0);
                 docopy = 0;
             } else {
                 needAlloc = 1;
@@ -59,13 +59,13 @@ GAME_FN(0x4a5010, THISCALL, uint32_t, sub_4a5010, (uint32_t self)) {
         if (docopy) {
             uint32_t dst;
             if (needAlloc) {
-                CALL_THIS(0x402aa0, ebx, len);
+                CALL(String_Copy, ebx, len);
             }
             dst = FIELD(uint32_t, ebx, 4);
             for (i = 0; i < len; i++) {
                 FIELD(uint8_t, dst, i) = (uint8_t)src[i];
             }
-            CALL_THIS(0x402960, ebx, len);
+            CALL(sub_402960, ebx, len);
         }
     }
 

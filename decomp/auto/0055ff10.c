@@ -2,7 +2,7 @@
 
 /* constructor: calls base ctor, stores the top byte of `this` at 0x5c (a quirk of the original), zeroes three fields, sets vtable */
 GAME_FN(0x55ff10, THISCALL, uint32_t, sub_55ff10, (uint32_t *self)) {
-    CALL_THIS(0x549520, self);
+    CALL(sub_549520, self);
     FIELD(uint8_t, self, 0x5c) = (uint8_t)((uint32_t)self >> 24);
     FIELD(uint32_t, self, 0x60) = 0;
     FIELD(uint32_t, self, 0x64) = 0;

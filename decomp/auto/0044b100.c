@@ -12,14 +12,14 @@ GAME_FN(0x44b100, THISCALL, uint32_t, sub_44b100,
     copy[1] = 0;
     copy[2] = 0;
     copy[3] = 0;
-    CALL_THIS(0x403f40, copy, str, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, copy, str, 0, GAME_VAR(uint32_t, 0x5da354));
 
-    edi = CALL_THIS(0x55da10, self + 0x14, copy[0], copy[1], copy[2], copy[3]);
+    edi = CALL(sub_55da10, self + 0x14, copy[0], copy[1], copy[2], copy[3]);
 
     if (edi == 0) {
         *(uint8_t *)(self + 0x28) = 0;
         *(uint32_t *)(self + 0x2c) = 0;
-        edi = CALL_THIS(0x44ad50, self, arg5);
+        edi = CALL(Stream_ProcessRecord, self, arg5);
         if (edi == 0) {
             uint32_t v = *(uint32_t *)(self + 0x8);
             *(uint8_t *)(self + 0x8c) = 1;
@@ -27,13 +27,13 @@ GAME_FN(0x44b100, THISCALL, uint32_t, sub_44b100,
         }
     }
 
-    CALL_THIS(0x55d890, self + 0x14);
+    CALL(Buffer_Reset, self + 0x14);
 
     uint32_t refptr = str[1];
     if (refptr != 0) {
         uint8_t c = *(uint8_t *)(refptr - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, refptr - 1);
+            CALL(sub_54a2d0, refptr - 1);
         } else {
             *(uint8_t *)(refptr - 1) = (uint8_t)(c - 1);
         }

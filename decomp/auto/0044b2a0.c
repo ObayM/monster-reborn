@@ -12,7 +12,7 @@ static void SRVec_AssignInline_44b2a0(uint32_t d, uint32_t s) {
     FIELD(uint32_t, d, 4) = FIELD(uint32_t, s, 4);
 }
 
-GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill_44b2a0, (uint32_t self, uint32_t pos, uint32_t n, uint32_t value)) {
+GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill, (uint32_t self, uint32_t pos, uint32_t n, uint32_t value)) {
     uint32_t end = FIELD(uint32_t, self, 8);
     if ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xc) - end)) >> 4) < n) {
         uint32_t begin = FIELD(uint32_t, self, 4);
@@ -30,28 +30,28 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill_44b2a0, (uint32_t self, uint3
             count = (int32_t)(grow + (uint32_t)(((int32_t)(end - begin)) >> 4));
         allocn = count;
         if (allocn < 0) allocn = 0;
-        nb = CALL_CDECL(0x54a1d0, (uint32_t)allocn << 4);
+        nb = CALL(new_54a1d0, (uint32_t)allocn << 4);
         cur = nb;
         for (p = FIELD(uint32_t, self, 4); p != pos; p += 0x10) {
-            CALL_CDECL(0x44b640, cur, p);
+            CALL(SharedRef_CopyConstruct, cur, p);
             cur += 0x10;
         }
         q = cur;
         for (i = n; i != 0; i--) {
-            CALL_CDECL(0x44b640, q, value);
+            CALL(SharedRef_CopyConstruct, q, value);
             q += 0x10;
         }
         cur = (n << 4) + cur;
         e2 = FIELD(uint32_t, self, 8);
         for (p = pos; p != e2; p += 0x10) {
-            CALL_CDECL(0x44b640, cur, p);
+            CALL(SharedRef_CopyConstruct, cur, p);
             cur += 0x10;
         }
         e2 = FIELD(uint32_t, self, 8);
         for (p = FIELD(uint32_t, self, 4); p != e2; p += 0x10) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
         }
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 4));
+        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
         b2 = FIELD(uint32_t, self, 4);
         FIELD(uint32_t, self, 0xc) = ((uint32_t)count << 4) + nb;
         if (b2 != 0) {
@@ -68,19 +68,19 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill_44b2a0, (uint32_t self, uint3
         uint32_t p, q, e, cnt;
         q = pos + off;
         for (p = pos; p != end; p += 0x10) {
-            CALL_CDECL(0x44b640, q, p);
+            CALL(SharedRef_CopyConstruct, q, p);
             q += 0x10;
         }
         e = FIELD(uint32_t, self, 8);
         cnt = n - (uint32_t)(((int32_t)(e - pos)) >> 4);
         do {
-            CALL_CDECL(0x44b640, e, value);
+            CALL(SharedRef_CopyConstruct, e, value);
             e += 0x10;
             cnt--;
         } while (cnt != 0);
         e = FIELD(uint32_t, self, 8);
         for (p = pos; p != e; p += 0x10) {
-            CALL_THIS(0x4433f0, p, value);
+            CALL(SharedRef_Assign, p, value);
         }
         FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + off;
         return;
@@ -91,7 +91,7 @@ GAME_FN(0x44b2a0, THISCALL, void, SRVec_InsertFill_44b2a0, (uint32_t self, uint3
         uint32_t dst = end;
         uint32_t d, s, p, lim;
         while (src != end) {
-            CALL_CDECL(0x44b640, dst, src);
+            CALL(SharedRef_CopyConstruct, dst, src);
             src += 0x10;
             dst += 0x10;
         }

@@ -4,16 +4,16 @@
 GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
     uint32_t arg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t idx = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    CALL_CDECL(0x402460, arg);
+    CALL(Card_GetIntID, arg);
 
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
     uint32_t kind = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
 
     if (state == 0) {
-        uint32_t rec = CALL_CDECL(0x41cf60, idx, kind);
+        uint32_t rec = CALL(Record_GetSubBlock, idx, kind);
         if (rec != 0) {
-            CALL_CDECL(0x44ef40, 6);
-            CALL_THIS(0x43c750, rec);
+            CALL(Event_Dispatch, 6);
+            CALL(sub_43c750, rec);
         }
         uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t delta = ((old + 1u) ^ old) & 0x7fu;
@@ -27,7 +27,7 @@ GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
     }
 
     {
-        uint32_t r = CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((uint8_t)r != 0) {
             return r;
         }

@@ -30,7 +30,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     }
 
     uint32_t qbits = (((q >> 5) & 1u) << 1) | ((q >> 4) & 1u);
-    uint32_t *pu = (uint32_t *)CALL_CDECL(0x5700f0, pb, C, Z);
+    uint32_t *pu = (uint32_t *)CALL(sub_5700f0, pb, C, Z);
     uint32_t oldv = *pu;
     uint32_t newv = (((((q & 1u) << 3) | (qbits & 3u)) << 19) |
                      (oldv & 0xff07ffffu));
@@ -38,10 +38,10 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
 
     if (pb == pPlayer && (int32_t)C < 5 && field == 0xeu) {
         if ((q & 8u) == 0u) {
-            uint32_t id = (uint16_t)CALL_CDECL(0x4022e0, newv & 0xfffu);
+            uint32_t id = (uint16_t)CALL(Card_GetId, newv & 0xfffu);
             int set = (id < 0x780u);
             if (!set) {
-                id = (uint16_t)CALL_CDECL(0x4022e0, (*pu) & 0xfffu);
+                id = (uint16_t)CALL(Card_GetId, (*pu) & 0xfffu);
                 set = (id > 0x783u);
             }
             if (set) {
@@ -55,13 +55,13 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
         *pu = newv & 0xffe7bfffu;
     }
 
-    CALL_CDECL(0x5675c0, (uint32_t *)0x00a558b0, pu);
+    CALL(CopyWord_5675c0, (uint32_t *)0x00a558b0, pu);
 
     uint32_t ebx = wAhigh;
     switch (field) {
     case 0xbu:
         ebx = (uint32_t)*(uint8_t *)(0x00a55d68u + pPlayer * 0xd44u);
-        CALL_CDECL(0x5706b0, pPlayer, 4, 1);
+        CALL(Player_SetFlagBit_5706b0, pPlayer, 4, 1);
         break;
     case 0xcu:
         if (ebx != 0u) {
@@ -89,11 +89,11 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t base1 = (((Z & 0xffu) << 5) | (C & 0x1fu)) << 1;
     uint16_t L1 = (uint16_t)(base1 | ecx0);
 
-    uint32_t r = CALL_CDECL(0x5703a0, L1 & 1u, (L1 >> 1) & 0x1fu,
+    uint32_t r = CALL(sub_5703a0, L1 & 1u, (L1 >> 1) & 0x1fu,
                             (L1 >> 6) & 0xffu);
     L1 = (uint16_t)((L1 & 0xbfffu) | ((r & 1u) << 14));
 
-    r = CALL_CDECL(0x570420, L1 & 1u, (L1 >> 1) & 0x1fu,
+    r = CALL(sub_570420, L1 & 1u, (L1 >> 1) & 0x1fu,
                    (L1 >> 6) & 0xffu);
     L1 = (uint16_t)((L1 & 0x7fffu) | (r << 15));
 
@@ -101,7 +101,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t bits2 = ((((pPlayer ^ (Z & 0xffu)) & 1u) ^ Z) & 0xc001u);
     uint16_t L2 = (uint16_t)(base2 | bits2);
 
-    CALL_CDECL(0x570790, L1 & 1u, (L1 >> 1) & 0x1fu,
+    CALL(sub_570790, L1 & 1u, (L1 >> 1) & 0x1fu,
                (L1 >> 6) & 0xffu);
 
     uint32_t cval = (field == 0xfu) ? 0u : (((uint32_t)L2 >> 6) & 0xffu);
@@ -113,18 +113,18 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
         cval = ((uint32_t)al << 8) | 0x40u;
     }
 
-    CALL_CDECL(0x5708d0, L2 & 1u, (L2 >> 1) & 0x1fu, cval,
+    CALL(sub_5708d0, L2 & 1u, (L2 >> 1) & 0x1fu, cval,
                (uint32_t *)0x00a558b0);
 
-    r = CALL_CDECL(0x5703a0, L2 & 1u, (L2 >> 1) & 0x1fu,
+    r = CALL(sub_5703a0, L2 & 1u, (L2 >> 1) & 0x1fu,
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0xbfffu) | ((r & 1u) << 14));
 
-    r = CALL_CDECL(0x570420, L2 & 1u, (L2 >> 1) & 0x1fu,
+    r = CALL(sub_570420, L2 & 1u, (L2 >> 1) & 0x1fu,
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0x7fffu) | (r << 15));
 
-    CALL_CDECL(0x40cdb0, GAME_VAR(uint32_t, 0xa558b0) & 0xfffu, &L1, &L2);
+    CALL(sub_40cdb0, GAME_VAR(uint32_t, 0xa558b0) & 0xfffu, &L1, &L2);
 
     uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
     st = st ^ (((st + 1u) ^ st) & 0x7fu);

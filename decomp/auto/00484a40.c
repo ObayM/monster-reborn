@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Releases the object's shared-reference, string, and container members before the final subobject cleanup. */
-GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40_484a40, (uint8_t *self)) {
+GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40, (uint8_t *self)) {
     uint32_t next;
     uint32_t obj32;
     uint32_t x, y, z;
@@ -46,7 +46,7 @@ GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40_484a40, (uint8_t *self)) {
         hdr = s - 1;
         c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, hdr);
+            CALL(sub_54a2d0, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -60,22 +60,22 @@ GAME_FN(0x484a40, THISCALL, uint32_t, sub_484a40_484a40, (uint8_t *self)) {
     val78 = FIELD(uint32_t, sub, 0x60);
     val7c = FIELD(uint32_t, sub, 0x64);
     vec = sub + 0x5c;
-    res = CALL_CDECL(0x479750, val7c, val7c, val78);
+    res = CALL(Range_MoveFlagPtr, val7c, val7c, val78);
     old_end = FIELD(uint32_t, vec, 0x8);
-    CALL_THIS(0x413a00, vec, res, old_end);
+    CALL_THIS(AT_Range_DestroyObjects, vec, res, old_end);
     FIELD(uint32_t, vec, 0x8) = res;
 
     limit = (uint8_t *)res;
     cur = (uint8_t *)FIELD(uint32_t, vec, 0x4);
     while (cur != limit) {
-        CALL_THIS(0x40f0a0, cur, 0);
+        CALL(Obj_ScalarDelete_40f0a0, cur, 0);
         cur += 8;
     }
     p = FIELD(uint32_t, vec, 0x4);
-    CALL_CDECL(0x54a2d0, p);
+    CALL(sub_54a2d0, p);
     FIELD(uint32_t, vec, 0x4) = 0;
     FIELD(uint32_t, vec, 0x8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;
-    CALL_THIS(0x549630, sub);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, sub);
+    return CALL(sub_45cfe0, self);
 }

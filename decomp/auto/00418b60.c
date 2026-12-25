@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-frame update of a card flip/move animation: interpolates scale, angle, flip and position toward the target state */
-GAME_FN(0x418b60, THISCALL, void, Anim_Update_418b60, (uint8_t *self)) {
+GAME_FN(0x418b60, THISCALL, void, Anim_Update, (uint8_t *self)) {
     uint32_t g_a54e5c;
     int32_t p, div, scale, local4, idx, half;
     uint32_t u1, u2, mask, a, b, d;
@@ -9,7 +9,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update_418b60, (uint8_t *self)) {
 
     if (FIELD(uint8_t, self, 0x22) == 0) {
         uint32_t v = FIELD(uint16_t, self, 0x24);
-        uint64_t r = CALL_CDECL64(0x45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
+        uint64_t r = CALL64(sub_45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
         FIELD(uint32_t, self, 0x38) = (uint32_t)r;
         FIELD(uint32_t, self, 0x3c) = (uint32_t)(r >> 32);
     }
@@ -23,7 +23,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update_418b60, (uint8_t *self)) {
         if (FIELD(uint8_t, self, 0x21) != 0) {
             res = 0;
         } else {
-            uint32_t dl = (~(uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) & 1;
+            uint32_t dl = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1;
             uint32_t cx = (~ax) & 1;
             res = (((ax >> 14) & 1) + (dl ^ cx) * 2) << 7;
         }
@@ -67,7 +67,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update_418b60, (uint8_t *self)) {
         local4 = 1;
     }
 
-    g_a54e5c = GAME_VAR(uint32_t, 0xa54e5c);
+    g_a54e5c = GAME_VAR(uint32_t, Duel_Seats);
     mask = (~g_a54e5c) & 0xffff;
     u2 = FIELD(uint16_t, self, 0x24);
     b = (((u1 >> 14) & 1) + (((~u1) ^ mask) & 1) * 2) << 7;

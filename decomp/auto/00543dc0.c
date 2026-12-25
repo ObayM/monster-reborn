@@ -9,11 +9,11 @@ struct ObjHolder {
 };
 _Static_assert(offsetof(ObjHolder, obj) == 4 && offsetof(ObjHolder, owned) == 8, "ObjHolder");
 
-GAME_FN(0x543dc0, THISCALL, uint32_t, ObjHolder_Clear_543dc0, (ObjHolder *self)) {
+GAME_FN(0x543dc0, THISCALL, uint32_t, ObjHolder_Clear, (ObjHolder *self)) {
     uint32_t eax = self->obj;
     self->vtbl = 0x5dc8a8;
     if (eax != 0 && self->owned != 0) {
-        eax = CALL_THIS(0x54a2d0, self, eax);
+        eax = CALL_THIS(AT_sub_54a2d0, self, eax);
         self->owned = 0;
     }
     self->obj = 0;

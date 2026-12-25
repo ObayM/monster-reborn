@@ -27,24 +27,24 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
             uint32_t arg3;
 
             i += 1;
-            addr = CALL_CDECL(0x40cd00, (uint32_t)i);
+            addr = CALL(sub_40cd00, (uint32_t)i);
             data = *(uint32_t *)addr;
             flag = (uint32_t)(ctx->flag2 & 1);
             arg2 = (((uint32_t)(uint8_t)((int8_t)(data >> 24) * 2 +
                                          (int)((data >> 12) & 1))) << 8) |
                    flag | 0x1eu;
             arg3 = (addr & 0xffff0000u) | flag | 0x11cu;
-            CALL_CDECL(0x5b9170, 0x8e, arg2, arg3, 0);
+            CALL(Event_Post_5b9170, 0x8e, arg2, arg3, 0);
         } while (i < 3);
         return 0;
     }
     case 0x7e: {
-        uint32_t v = CALL_CDECL(0x4022e0, (uint32_t)ctx->word0) & 0xffffu;
-        CALL_CDECL(0x40c940, (uint32_t)(ctx->flag2 & 1), 9, v, 0);
+        uint32_t v = CALL(Card_GetId, (uint32_t)ctx->word0) & 0xffffu;
+        CALL(sub_40c940, (uint32_t)(ctx->flag2 & 1), 9, v, 0);
         return 0x7d;
     }
     case 0x80: {
-        uint32_t r = CALL_CDECL(0x583400, ctx, param_2, 0);
+        uint32_t r = CALL(sub_583400, ctx, param_2, 0);
         if (r == 0) {
             return 0;
         }
@@ -56,9 +56,9 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
         }
     }
     case 0x7f: {
-        uint32_t r = CALL_CDECL(0x599e30, (uint32_t)(ctx->flag2 & 1), 0x60d, 0);
+        uint32_t r = CALL(Selection_Build, (uint32_t)(ctx->flag2 & 1), 0x60d, 0);
         if (r != 0) {
-            CALL_CDECL(0x5bf800, 0x5a);
+            CALL(sub_5bf800, 0x5a);
             return 0x7e;
         }
         break;

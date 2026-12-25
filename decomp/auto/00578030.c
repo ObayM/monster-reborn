@@ -21,24 +21,24 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
     base = 0xa57864u + (uint32_t)idx * 0x90u;
     cardid = (*(uint16_t *)base) & 0xfff;
 
-    if ((uint16_t)CALL_CDECL(0x4025d0, (uint32_t)*(uint16_t *)card) == 0x16) {
-        if (CALL_CDECL(0x56c460, side, u7) != 0)
+    if ((uint16_t)CALL(Bits_Get20, (uint32_t)*(uint16_t *)card) == 0x16) {
+        if (CALL(sub_56c460, side, u7) != 0)
             return 0;
     }
     if (cardid == 0)
         return 0;
 
-    r = (int32_t)CALL_CDECL(0x5699c0, 0x453);
+    r = (int32_t)CALL(sub_5699c0, 0x453);
     pos = (r > 0) ? 1u : 0u;
 
     if (pos != 0) {
         bFlag = 0;
     } else {
-        x = (uint16_t)CALL_CDECL(0x4022e0, cardid);
+        x = (uint16_t)CALL(Card_GetId, cardid);
         if (x < 0x780) {
             bFlag = 1;
         } else {
-            y = (uint16_t)CALL_CDECL(0x4022e0, cardid);
+            y = (uint16_t)CALL(Card_GetId, cardid);
             bFlag = (y > 0x783) ? 1u : 0u;
         }
     }
@@ -63,28 +63,28 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
     p1 = (side != 0) ? 0x8079u : 0x79u;
     p2 = (u7 << 8) | 0xffu;
     p3 = (pos != 0) ? 0x10u : 1u;
-    CALL_CDECL(0x5b9170, p1, p2, p3, state);
+    CALL(Event_Post_5b9170, p1, p2, p3, state);
 
     if (bFlag != 0) {
         d2 = *(uint32_t *)base;
-        CALL_CDECL(0x59d6e0, (d2 >> 12) & 1, 1);
+        CALL(sub_59d6e0, (d2 >> 12) & 1, 1);
     }
 
-    CALL_CDECL(0x576f40, u11, base);
+    CALL(sub_576f40, u11, base);
 
     doSound = 0;
-    z = (uint16_t)CALL_CDECL(0x4022e0, cardid);
+    z = (uint16_t)CALL(Card_GetId, cardid);
     if (z < 0x780) {
         doSound = 1;
     } else {
-        z2 = (uint16_t)CALL_CDECL(0x4022e0, cardid);
+        z2 = (uint16_t)CALL(Card_GetId, cardid);
         doSound = (z2 > 0x783) ? 1 : 0;
     }
     if (doSound) {
         b = GAME_VAR(uint8_t, 0xa577fa) & 1;
-        CALL_CDECL(0x598590, b, 0x1c, u11);
+        CALL(sub_598590, b, 0x1c, u11);
     }
 
-    CALL_CDECL(0x577280, base, side, u7, state);
+    CALL(sub_577280, base, side, u7, state);
     return 1;
 }

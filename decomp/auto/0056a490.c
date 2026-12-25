@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans 2 boards x 12 rows and removes entries matching the two-byte value for selected entry types */
-GAME_FN(0x56a490, CDECLCALL, uint32_t, Board_RemoveMatching_56a490, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56a490, CDECLCALL, uint32_t, Board_RemoveMatching, (uint32_t param_1, uint32_t param_2)) {
     uint16_t match = (uint16_t)((param_1 & 0xff) | ((param_2 & 0xff) << 8));
     int b, r, i;
 
@@ -14,7 +14,7 @@ GAME_FN(0x56a490, CDECLCALL, uint32_t, Board_RemoveMatching_56a490, (uint32_t pa
                 uint8_t type = (uint8_t)(FIELD(uint8_t, row, 0x42 + i * 2) & 0x0f);
                 if (type >= 1 && type <= 8 && type != 3) {
                     if (FIELD(uint16_t, row, 0x02 + i * 2) == match) {
-                        CALL_CDECL(0x5695e0, (uint32_t)b, (uint32_t)r, (uint32_t)i);
+                        CALL(TableSlot_Remove, (uint32_t)b, (uint32_t)r, (uint32_t)i);
                         i--;
                     }
                 }

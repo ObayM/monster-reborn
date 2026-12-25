@@ -34,7 +34,7 @@ GAME_FN(0x49a500, THISCALL, uint32_t, BlendSurface_49a500,
 {
     uint32_t srcObj = *(uint32_t *)((uint8_t *)p2 + 8);
 
-    if (CALL_THIS(0x497c60, self, p2, p3, p4, p7, p8, p9) != 0)
+    if (CALL(Rect_UpdateClipped, self, p2, p3, p4, p7, p8, p9) != 0)
         return 0;
 
     uint32_t this78 = *(uint32_t *)(self + 0x78);

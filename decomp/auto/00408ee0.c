@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* per-frame state step: builds packed words from globals, updates a table entry and calls the writer */
-GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
+GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
     uint32_t w = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t l18 = (w >> 1) & 0x7f;
     uint32_t ebx = w & 1;
-    uint32_t l1c = CALL_CDECL(0x5687d0, w >> 8);
+    uint32_t l1c = CALL(Card_FindLocation, w >> 8);
     uint32_t l10 = l1c >> 16;
     uint32_t d = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
     uint32_t l8 = d & 1;
@@ -15,10 +15,10 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
 
     if (state == 0) {
-        if ((uint8_t)CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
+        if ((uint8_t)CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
             return;
         if ((l1c & 0xff) == ebx && ((l1c >> 8) & 0xff) == l18) {
-            uint32_t *p = (uint32_t *)CALL_CDECL(0x5700f0, ebx, l18, l10);
+            uint32_t *p = (uint32_t *)CALL(sub_5700f0, ebx, l18, l10);
             uint32_t v = *p;
             uint32_t ecx = ((l4 & 1) << 22) | (v & 0xff1fffff);
             uint32_t r;
@@ -29,7 +29,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
             if ((int32_t)l14 >= 0xb && (int32_t)l14 <= 0xd) {
                 *p &= 0xffe7bfff;
             }
-            CALL_CDECL(0x5675c0, 0xa558b0, p);
+            CALL(CopyWord_5675c0, 0xa558b0, p);
             if (l14 == 0xb) {
                 lc = GAME_VAR(uint8_t, 0xa55d68 + (l8 & 1) * 3396);
             }
@@ -40,13 +40,13 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
             }
             {
                 uint32_t a = l18 & 0xffff;
-                r = CALL_CDECL(0x5703a0, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(sub_5703a0, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = ((r & 1) << 14) | (l18 & 0xbfff);
                 l18 = (l18 & 0xffff0000) | (t & 0xffff);
             }
             {
                 uint32_t a = l18 & 0xffff;
-                r = CALL_CDECL(0x570420, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(sub_570420, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = (r << 15) | (l18 & 0x7fff);
                 l18 = (l18 & 0xffff0000) | (t & 0xffff);
             }
@@ -57,7 +57,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
             }
             {
                 uint32_t a = l18 & 0xffff;
-                CALL_CDECL(0x570790, a & 1, (a >> 1) & 0x1f, l10);
+                CALL(sub_570790, a & 1, (a >> 1) & 0x1f, l10);
             }
             {
                 uint32_t u;
@@ -69,21 +69,21 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
                 if (l4 & 0x80)
                     u = 0x80;
                 a = l1c & 0xffff;
-                CALL_CDECL(0x5708d0, a & 1, (a >> 1) & 0x1f, u, 0xa558b0);
+                CALL(sub_5708d0, a & 1, (a >> 1) & 0x1f, u, 0xa558b0);
             }
             {
                 uint32_t a = l1c & 0xffff;
-                r = CALL_CDECL(0x5703a0, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(sub_5703a0, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = ((r & 1) << 14) | (l1c & 0xbfff);
                 l1c = (l1c & 0xffff0000) | (t & 0xffff);
             }
             {
                 uint32_t a = l1c & 0xffff;
-                r = CALL_CDECL(0x570420, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(sub_570420, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = (r << 15) | (l1c & 0x7fff);
                 l1c = (l1c & 0xffff0000) | (t & 0xffff);
             }
-            CALL_CDECL(0x40cdb0, GAME_VAR(uint32_t, 0xa558b0) & 0xfff, &l18, &l1c);
+            CALL(sub_40cdb0, GAME_VAR(uint32_t, 0xa558b0) & 0xfff, &l18, &l1c);
             {
                 uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
                 GAME_VAR(uint32_t, 0xa558ac) = s ^ (((s + 1) ^ s) & 0x7f);
@@ -93,7 +93,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0_408ee0, (void)) {
     } else {
         if (state != 1)
             return;
-        if ((uint8_t)CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
+        if ((uint8_t)CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
             return;
     }
     GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfff;

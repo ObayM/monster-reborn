@@ -29,16 +29,16 @@ GAME_FN(0x4482d0, THISCALL, uint32_t, Ctor_4482d0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x5c) = 0x70;
     FIELD(uint32_t, self, 0x54) = 0;
 
-    r = CALL_CDECL(0x41c370);
+    r = CALL(sub_41c370);
 
     tmp[0] = 0x5daa58u;
     tmp[1] = r;
     tmp[2] = 0;
     tmp[3] = 0;
-    CALL_THIS(0x41c0c0, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL(sub_41c0c0, self, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     edi = self + 0x64;
-    CALL_THIS(0x549520, edi);
+    CALL(sub_549520, edi);
 
     b = ORIG_STACK(uint8_t, 0x0f);
     FIELD(uint32_t, edi, 0x60) = 0;
@@ -53,7 +53,7 @@ GAME_FN(0x4482d0, THISCALL, uint32_t, Ctor_4482d0, (uint8_t *self)) {
 
     b = ORIG_STACK(uint8_t, 0x0f);
     FIELD(uint8_t, edi, 0x7c) = b;
-    CALL_THIS(0x402850, edi + 0x7c, 0);
+    CALL(RefString_Release, edi + 0x7c, 0);
 
     FIELD(uint32_t, edi, 0x00) = 0x5da45cu;
     FIELD(uint32_t, self, 0x00) = 0x5db010u;

@@ -12,8 +12,8 @@ typedef struct { uint32_t pad; Item_4690e0 *first, *end, *cap; } Row_4690e0;
 #define LAST GAME_VAR(uint8_t *, 0x5f3398)
 #define CHOSEN GAME_VAR(uint8_t, 0x5f3395)
 #define BUSY GAME_VAR(uint8_t, 0x5f3394)
-#define KEY(k) CALL_THIS(0x566450, GAME_VAR(uint32_t, 0x5f33bc), k)
-#define PRESSED(b) CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), b)
+#define KEY(k) CALL(sub_566450, GAME_VAR(uint32_t, 0x5f33bc), k)
+#define PRESSED(b) CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), b)
 
 static int count_4690e0(Row_4690e0 *row)
 {
@@ -45,18 +45,18 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, input, 0), 4), input, &x, &y);
     uint32_t key15 = KEY(0x15);
     uint8_t key16 = KEY(0x16), key14 = KEY(0x14);
-    int hit = CALL_THIS(0x46a880, self, x, y);
+    int hit = CALL(Pos_Classify, self, x, y);
     if (!HELD) LAST = 0;
 
     if (!BUSY && (uint8_t)KEY(0x16)) {
-        uint32_t pad = CALL_THIS(0x566350, GAME_VAR(uint32_t, 0x5f33bc), 0);
+        uint32_t pad = CALL(Array_Get, GAME_VAR(uint32_t, 0x5f33bc), 0);
         if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x2c)) {
             uint32_t way = KEY(0x15);
-            CALL_THIS(0x4689c0, self, way);
+            CALL(sub_4689c0, self, way);
         } else {
-            pad = CALL_THIS(0x566350, GAME_VAR(uint32_t, 0x5f33bc), 0);
+            pad = CALL(Array_Get, GAME_VAR(uint32_t, 0x5f33bc), 0);
             if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x15))
-                CALL_THIS(0x4689c0, self, 1);
+                CALL(sub_4689c0, self, 1);
         }
     }
 
@@ -69,12 +69,12 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
             Item_4690e0 *at = &r->first[i];
             uint8_t *card = (uint8_t *)at->obj;
             if (card[0x1c]) {
-                CALL_CDECL(0x4793d0, at + 1, r->end, at);
-                CALL_STD(0x478450, r->end - 1, r->end);
+                CALL(NodeRange_Copy, at + 1, r->end, at);
+                CALL(Array_DestroyRange, r->end - 1, r->end);
                 r->end--;
                 continue;
             }
-            if (!on_selected && (uint8_t)CALL_THIS(0x46aef0, card, x, y)) {
+            if (!on_selected && (uint8_t)CALL(Widget_HitTest, card, x, y)) {
                 item = &r->first[i];
                 found = 1;
                 on_selected = SEL == (uint8_t *)item->obj;
@@ -97,7 +97,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     if (click && !BUSY && !FIELD(uint32_t, self, 0x1ac)) {
         if (found && FIELD(uint8_t, item->obj, 4)) {
             mark_seen_4690e0((uint8_t *)item->obj);
-            if (FIELD(int, self, 0xbdc) != hit) CALL_THIS(0x4652d0, self);
+            if (FIELD(int, self, 0xbdc) != hit) CALL(sub_4652d0, self);
             if (!key16) FIELD(int, self, 0xbdc) = hit;
             if (found_row != 3) {
                 if (!(uint8_t)key15 && !key16) CHOSEN = 1;
@@ -105,18 +105,18 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
                 if (FIELD(uint32_t, item->obj, 0x4c) && !(uint8_t)key15) CHOSEN = 1;
                 uint32_t card = item->obj;
                 uint8_t few = FIELD(int, card, 0x4c) < 2;
-                CALL_THIS(0x466920, self, 3, FIELD(uint32_t, card, 0x50), found_i, few);
+                CALL(sub_466920, self, 3, FIELD(uint32_t, card, 0x50), found_i, few);
             }
             FIELD(int, self, 0x204) = found_row;
             FIELD(int, self, 0x1bc) = 2;
             FIELD(int, self, 0x200) = found_i;
-            if (!(uint8_t)key15 && !key16 && (uint8_t *)item->obj == LAST && !CALL_THIS(0x465280, self) && !HELD) {
+            if (!(uint8_t)key15 && !key16 && (uint8_t *)item->obj == LAST && !CALL(CountActiveEntries_465280, self) && !HELD) {
                 uint8_t *card = (uint8_t *)item->obj;
                 SEL = card;
                 HELD = card;
                 self[0x208] = 1;
                 took = 1;
-                CALL_THIS(0x467130, self, FIELD(uint32_t, self, 0x204), item);
+                CALL(sub_467130, self, FIELD(uint32_t, self, 0x204), item);
             }
             uint8_t *held = HELD;
             if ((uint8_t *)item->obj != held) self[0xbf0] = 0;
@@ -166,7 +166,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
                         moved = 1;
                     }
                 } else if (!chosen && SEL != (uint8_t *)item->obj && !FIELD(uint32_t, item->obj, 0x44)) {
-                    CALL_THIS(0x4652d0, self);
+                    CALL(sub_4652d0, self);
                     uint8_t *card = (uint8_t *)item->obj;
                     SEL = card;
                     HELD = card;
@@ -175,7 +175,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
                     GAME_VAR(uint8_t, 0x5f339c) = 1;
                     FIELD(int, self, 0x200) = found_i;
                     FIELD(int, self, 0x204) = found_row;
-                    CALL_THIS(0x467130, self, found_row, item);
+                    CALL(sub_467130, self, found_row, item);
                     moved = 1;
                 }
                 if (moved) {
@@ -209,7 +209,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
             self[0xbf0] = 0;
             if (hit >= 0 && hit <= 2) {
                 if (!key16) {
-                    CALL_THIS(0x4652d0, self);
+                    CALL(sub_4652d0, self);
                     SEL = 0;
                     HELD = 0;
                     self[0x208] = 0;
@@ -225,7 +225,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         HELD = 0;
         self[0x208] = 0;
         self[0xbf0] = 0;
-        CALL_THIS(0x4652d0, self);
+        CALL(sub_4652d0, self);
     }
 
     if (!BUSY && !FIELD(uint32_t, self, 0x1ac)) {
@@ -242,11 +242,11 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
                 FIELD(int, self, 0x200) = found_i;
                 FIELD(int, self, 0x204) = found_row;
                 if (found_row != 3 || (FIELD(uint8_t, item->obj, 4) && FIELD(uint32_t, item->obj, 0x4c)))
-                    CALL_THIS(0x4686e0, self, &target, &chosen, &state, (uint8_t)key15);
-                CALL_THIS(0x4652d0, self);
+                    CALL(sub_4686e0, self, &target, &chosen, &state, (uint8_t)key15);
+                CALL(sub_4652d0, self);
             }
         } else {
-            CALL_THIS(0x467ae0, self);
+            CALL(Menu_HandleInput, self);
         }
     }
 
@@ -254,7 +254,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         if (found && (uint8_t *)item->obj == SEL) self[0xbf0] ^= 1;
         if (!self[0xbf0]) drop_4690e0(self);
         CHOSEN = 0;
-        CALL_THIS(0x466d70, self, 3);
+        CALL(sub_466d70, self, 3);
         FIELD(uint32_t, self, 0xa78) = 3;
         FIELD(uint32_t, self, 0x1bc) = 0xa;
     }
@@ -264,7 +264,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         if (!FIELD(uint32_t, menu, 0x14) || !((FIELD(uint32_t, menu, 0x18) - FIELD(uint32_t, menu, 0x14)) & 0xfffffff0)) {
             if (!BUSY) {
                 if (!HELD && !CHOSEN && !FIELD(uint32_t, self, 0xa4c) && !FIELD(uint32_t, self, 0xa78)) {
-                    uint32_t made = CALL_THIS(0x4757c0, menu, 5, 0x190, 0x12c);
+                    uint32_t made = CALL(sub_4757c0, menu, 5, 0x190, 0x12c);
                     uint8_t *link = self + 0xa48;
                     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, link, 0), 4), link);
                     FIELD(uint32_t, link, 4) = made;
@@ -273,7 +273,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
                 } else {
                     drop_4690e0(self);
                     CHOSEN = 0;
-                    CALL_THIS(0x4652d0, self);
+                    CALL(sub_4652d0, self);
                     FIELD(uint32_t, self, 0xa78) = 3;
                     self[0xbf0] = 0;
                 }
@@ -282,7 +282,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
     }
 
     if (FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33c0), 0x11c) == 2 && !second && !other && !click && !cancel)
-        CALL_THIS(0x468c30, self);
+        CALL(TypeAhead_468c30, self);
 
     /* the four labels get their text back after 15 frames */
     for (int k = 0; k < 4; k++) {
@@ -291,7 +291,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         FIELD(uint32_t, label, -8) = age;
         if ((int)age <= 0xf) continue;
         uint32_t len = __builtin_strlen((char *)0x5f23d4);
-        if ((uint8_t)CALL_THIS(0x402980, label - 4, len, 1)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, label - 4, len, 1)) {
             char *text = FIELD(char *, label, 0);
             for (uint32_t c = 0; c < len; c++) text[c] = ((char *)0x5f23d4)[c];
             text = FIELD(char *, label, 0);
@@ -300,10 +300,10 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         }
     }
 
-    int now = CALL_THIS(0x46a880, self, x, y);
+    int now = CALL(Pos_Classify, self, x, y);
     if (chosen) {
         if (FIELD(int, self, 0x8f0) != now) {
-            uint32_t n = CALL_THIS(0x467a10, self, FIELD(uint32_t, self, 0x204));
+            uint32_t n = CALL(CountActiveEntries_467a10, self, FIELD(uint32_t, self, 0x204));
             int src = FIELD(int, self, 0x204);
             Row_4690e0 *r = ROW(src);
             /* whether what is dragged is refused there */
@@ -311,8 +311,8 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
             for (Item_4690e0 *at = r->first; at != r->end; at++) {
                 uint8_t *card = (uint8_t *)at->obj;
                 if (FIELD(uint32_t, card, 0x44) || LAST == card) {
-                    refused = !(now != src && (uint8_t)CALL_THIS(0x4679b0, self, now, n)
-                                && (uint8_t)CALL_THIS(0x467920, self, FIELD(uint32_t, at->obj, 0x50), FIELD(uint32_t, self, 0x204), now));
+                    refused = !(now != src && (uint8_t)CALL(sub_4679b0, self, now, n)
+                                && (uint8_t)CALL(sub_467920, self, FIELD(uint32_t, at->obj, 0x50), FIELD(uint32_t, self, 0x204), now));
                     break;
                 }
             }
@@ -333,7 +333,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
 
     if (!cancel && !click && !other) {
         if (!second && !BUSY && !FIELD(uint32_t, self, 0x1ac) && HELD && key16) {
-            uint32_t pad = CALL_THIS(0x566350, GAME_VAR(uint32_t, 0x5f33bc), 0);
+            uint32_t pad = CALL(Array_Get, GAME_VAR(uint32_t, 0x5f33bc), 0);
             if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x1e)) {
                 Row_4690e0 *r = ROW(FIELD(uint32_t, self, 0x1a8));
                 for (int k = 0; k < count_4690e0(r); k++) FIELD(uint32_t, r->first[k].obj, 0x44) = 1;
@@ -350,7 +350,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
             if (now != -1
                 && (((uint8_t)key15 && src == 3 && HELD && FIELD(uint32_t, ROW(3)->first[FIELD(int, self, 0x200)].obj, 0x4c))
                     || chosen)) {
-                CALL_THIS(0x4686e0, self, &now, &chosen, &state, (uint8_t)key15);
+                CALL(sub_4686e0, self, &now, &chosen, &state, (uint8_t)key15);
                 self[0xbf0] = 0;
                 if (FIELD(uint32_t, self, 0x204) == 3) LAST = 0;
             }
@@ -363,21 +363,21 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         FIELD(uint32_t, shown, 0x108) = state == 2 ? 0xd : 0;
         FIELD(uint8_t, shown, 0x10c) = 1;
     }
-    CALL_THIS(0x469fc0, self);
+    CALL(Layout_StateStep, self);
     BUSY = 0;
     uint8_t *piece = self + 0x20c;
     for (int k = 0; k < 8; k++, piece += 0xd8) {
         uint32_t value = FIELD(uint32_t, self, 0x8cc + k * 4), text[4];
-        CALL_THIS(0x40e960, text, 0x5ec3c0, &key14);
-        CALL_THIS(0x46fc10, piece, text[0], text[1], text[2], text[3], value);
+        CALL(String_Construct, text, 0x5ec3c0, &key14);
+        CALL(sub_46fc10, piece, text[0], text[1], text[2], text[3], value);
     }
     for (int k = 0; k < count_4690e0(ROW(3)); k++) {
         if (k < count_4690e0((Row_4690e0 *)(self + 0xe0))) {
             uint32_t card = ROW(3)->first[k].obj;
             if (FIELD(uint8_t, card, 4) && !(GAME_VAR(uint16_t, 0xa53ccc + FIELD(int, card, 0x50) * 2) & 0x4000))
-                CALL_THIS(0x4642b0, self, k);
-            else CALL_THIS(0x464500, self, k);
-        } else CALL_THIS(0x464500, self, k);
+                CALL(Slot_InitObject, self, k);
+            else CALL(sub_464500, self, k);
+        } else CALL(sub_464500, self, k);
         uint32_t big = FIELD(Item_4690e0 *, self, 0xa6c)[k].obj;
         if (big) {
             GAME_VAR(uint32_t, 0x5ebf14) = FIELD(uint32_t, big, 0x38);
@@ -386,7 +386,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, sub_4690e0, (uint8_t *self))
         }
     }
     FIELD(uint32_t, self, 0xbd0) = FIELD(uint32_t, self, 0x1b4);
-    CALL_THIS(0x46aa80, self + 0xa78);
-    CALL_THIS(0x462fe0, self + 0xbe0);
+    CALL(sub_46aa80, self + 0xa78);
+    CALL(sub_462fe0, self + 0xbe0);
     return 0;
 }

@@ -7,9 +7,9 @@ GAME_FN(0x5b0330, CDECLCALL, int32_t, sub_5b0330, (uint32_t a, uint32_t b)) {
     int32_t i = 0;
     do {
         if (a == b) {
-            CALL_CDECL(0x5add60, b, i, buf);
+            CALL(Slot_CallGuarded, b, i, buf);
         } else {
-            CALL_CDECL(0x5addc0, b, i, buf);
+            CALL(sub_5addc0, b, i, buf);
         }
         sum += (int32_t)buf[1];
         i++;

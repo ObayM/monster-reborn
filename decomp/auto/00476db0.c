@@ -11,9 +11,9 @@ GAME_FN(0x476db0, THISCALL, uint32_t, sub_476db0, (uint8_t *self, int32_t param)
             int32_t v = FIELD(int32_t, self, 0x228);
             FIELD(int32_t, self, 0x22c) = v;
             FIELD(int32_t, self, 0x228) = (int32_t)(((uint32_t)v - 1u) & 1u);
-            CALL_THIS(0x476bb0, self, 0, (diff == 0) ? 3 : 4);
+            CALL(Ui_HandleEvent, self, 0, (diff == 0) ? 3 : 4);
             int32_t c = FIELD(int32_t, self, 0x9c);
-            CALL_THIS(0x476bb0, self, 1, (c == 0) ? 6 : 5);
+            CALL(Ui_HandleEvent, self, 1, (c == 0) ? 6 : 5);
             FIELD(int32_t, self, 0xa4) = 0;
         }
         int32_t c2 = FIELD(int32_t, self, 0x9c);

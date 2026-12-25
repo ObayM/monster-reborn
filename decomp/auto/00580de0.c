@@ -13,7 +13,7 @@ GAME_FN(0x580de0, CDECLCALL, uint32_t, sub_580de0, (uint8_t *param)) {
     i = 0;
     for (;;) {
         uint16_t w = *(uint16_t *)(0xa56434 + 4u * (i + 849u * flag));
-        uint16_t r = (uint16_t)CALL_CDECL(0x4025d0, (uint32_t)(w & 0xfff));
+        uint16_t r = (uint16_t)CALL(Bits_Get20, (uint32_t)(w & 0xfff));
         if (r < 0x15)
             return 1;
         i++;

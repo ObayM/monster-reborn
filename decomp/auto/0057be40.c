@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a firing/target request against the per-side/index tables and the active list */
-GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40_57be40, (int32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40, (int32_t param_1, uint32_t param_2)) {
     uint32_t side;
     uint32_t idx;
     uint32_t off;
@@ -33,7 +33,7 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40_57be40, (int32_t param_1, uint
         return 0;
     }
 
-    if (CALL_CDECL(0x56c510, side, idx) == 0) {
+    if (CALL(sub_56c510, side, idx) == 0) {
         return 0;
     }
 

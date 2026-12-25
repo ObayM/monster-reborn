@@ -8,10 +8,10 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     if ((param[4] & 4) != 0) {
         return 0;
     }
-    if (CALL_CDECL(0x583470, param, 0, &slot0) == 0) {
+    if (CALL(sub_583470, param, 0, &slot0) == 0) {
         return 0;
     }
-    if (CALL_CDECL(0x583470, param, 1, &slot1) == 0) {
+    if (CALL(sub_583470, param, 1, &slot1) == 0) {
         return 0;
     }
 
@@ -20,8 +20,8 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     uint32_t lo1 = slot1 & 0xff;
     uint32_t hi1 = (slot1 >> 8) & 0xff;
 
-    uint32_t v = CALL_CDECL(0x56f690, lo0, hi0);
-    int32_t q = (int32_t)CALL_CDECL(0x5be050, v);
+    uint32_t v = CALL(sub_56f690, lo0, hi0);
+    int32_t q = (int32_t)CALL(sub_5be050, v);
 
     uint32_t index0 = 144u * hi0 + 3396u * (lo0 & 1u);
     if (((*(uint8_t *)(0xa55d7a + index0)) & 2u) == 0) {
@@ -36,7 +36,7 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     uint32_t key = (uint32_t)(q / 5) | 0x4000u;
     uint32_t flag = param[2] & 1u;
 
-    CALL_CDECL(0x574810, flag, key, slot0, 0x0cu);
-    CALL_CDECL(0x574810, param[2] & 1u, key, slot1, 0x10cu);
+    CALL(Message6_574810, flag, key, slot0, 0x0cu);
+    CALL(Message6_574810, param[2] & 1u, key, slot1, 0x10cu);
     return 0;
 }

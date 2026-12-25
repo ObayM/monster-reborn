@@ -24,13 +24,13 @@ GAME_FN(0x5c59d2, CDECLCALL, uint32_t, fread_5c59d2, (uint8_t *buf, uint32_t siz
             if (!(remaining < cnt)) {
                 n = cnt;
             }
-            CALL_CDECL(0x5c6110, dst, s[0], n);
+            CALL(memmove_5c6110, dst, s[0], n);
             remaining -= n;
             s[1] -= n;
             s[0] += n;
             dst += n;
         } else if (remaining < bufsize) {
-            int32_t c = (int32_t)CALL_CDECL(0x5cb615, s);
+            int32_t c = (int32_t)CALL(Filbuf_5cb615, s);
             if (c == -1) {
                 return (total - remaining) / size;
             }
@@ -44,7 +44,7 @@ GAME_FN(0x5c59d2, CDECLCALL, uint32_t, fread_5c59d2, (uint8_t *buf, uint32_t siz
             if (bufsize != 0) {
                 n = remaining - (remaining % bufsize);
             }
-            r = (int32_t)CALL_CDECL(0x5cb6f1, s[4], dst, n);
+            r = (int32_t)CALL(sub_5cb6f1, s[4], dst, n);
             if (r == 0) {
                 s[3] |= 0x10;
                 return (total - remaining) / size;

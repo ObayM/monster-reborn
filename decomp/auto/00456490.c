@@ -7,7 +7,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
     uint32_t temp[4];
     uint8_t *obj;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
     *(uint32_t *)(self + 0x10) = 0;
     *(uint32_t *)(self + 0x1c) = 0x5da888;
 
@@ -18,31 +18,31 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
         if (old == 0) {
             uint8_t *p;
 
-            p = (uint8_t *)CALL_CDECL(0x54a1d0, 0x8c);
+            p = (uint8_t *)CALL(new_54a1d0, 0x8c);
             if (p == 0) {
                 GAME_VAR(uint8_t *, 0x5f2ff8) = 0;
             } else {
-                CALL_THIS(0x413890, p);
+                CALL(Ctor_413890, p);
                 p[0x7c] = (uint8_t)(uint32_t)arg4;
-                CALL_THIS(0x402850, p + 0x7c, 0);
+                CALL(RefString_Release, p + 0x7c, 0);
                 *(uint32_t *)p = 0x5da45c;
                 GAME_VAR(uint8_t *, 0x5f2ff8) = p;
             }
 
-            p = (uint8_t *)CALL_CDECL(0x54a1d0, 0x8c);
+            p = (uint8_t *)CALL(new_54a1d0, 0x8c);
             if (p == 0) {
                 p = 0;
             } else {
                 uint8_t alloc_dummy = ORIG_STACK(uint8_t, 0x13);
-                CALL_THIS(0x413890, p);
-                CALL_THIS(0x486050, p + 0x7c, &alloc_dummy);
+                CALL(Ctor_413890, p);
+                CALL(sub_486050, p + 0x7c, &alloc_dummy);
                 *(uint32_t *)p = 0x5da45c;
             }
             GAME_VAR(uint8_t *, 0x5f2ff4) = p;
 
             ((uint8_t *)temp)[0] = (uint8_t)(uint32_t)arg4;
-            CALL_THIS(0x402850, temp, 0);
-            CALL_THIS(0x412b10, temp, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
+            CALL(RefString_Release, temp, 0);
+            CALL(String_AssignN, temp, 0x5eb89c, __builtin_strlen((char *)0x5eb89c));
             obj = GAME_VAR(uint8_t *, 0x5f2ff8);
             {
                 uint32_t vtbl = *(uint32_t *)obj;
@@ -51,8 +51,8 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
             }
 
             ((uint8_t *)temp)[0] = (uint8_t)(uint32_t)arg4;
-            CALL_THIS(0x402850, temp, 0);
-            CALL_THIS(0x412b10, temp, 0x5eb884, __builtin_strlen((char *)0x5eb884));
+            CALL(RefString_Release, temp, 0);
+            CALL(String_AssignN, temp, 0x5eb884, __builtin_strlen((char *)0x5eb884));
             obj = GAME_VAR(uint8_t *, 0x5f2ff4);
             {
                 uint32_t vtbl = *(uint32_t *)obj;
@@ -62,7 +62,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
 
             obj = GAME_VAR(uint8_t *, 0x5f2ff8);
             {
-                uint8_t *r = (uint8_t *)CALL_THIS(0x417f40, obj, 0);
+                uint8_t *r = (uint8_t *)CALL(sub_417f40, obj, 0);
                 uint32_t vtbl = *(uint32_t *)r;
                 uint32_t fn = *(uint32_t *)(vtbl + 0x38);
                 CALL_THIS(fn, r, (uint32_t *)0x5f2ffc, (uint32_t *)0x5f3000);
@@ -70,7 +70,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, CardList_Init_456490,
 
             obj = GAME_VAR(uint8_t *, 0x5f2ff4);
             {
-                uint8_t *r = (uint8_t *)CALL_THIS(0x417f40, obj, 0);
+                uint8_t *r = (uint8_t *)CALL(sub_417f40, obj, 0);
                 uint32_t vtbl = *(uint32_t *)r;
                 uint32_t fn = *(uint32_t *)(vtbl + 0x38);
                 CALL_THIS(fn, r, (uint32_t *)0x5f3004, (uint32_t *)0x5f3008);

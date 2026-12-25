@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* checks a flag bit / state for a player slot, dispatching on a request type (11-15, else card index) */
-GAME_FN(0x570420, CDECLCALL, uint32_t, sub_570420_570420, (uint32_t p1, uint32_t p2, int32_t p3)) {
+GAME_FN(0x570420, CDECLCALL, uint32_t, sub_570420, (uint32_t p1, uint32_t p2, int32_t p3)) {
     switch (p2) {
     case 0xb:
-        if (p1 != (GAME_VAR(uint32_t, 0xa54e5c) & 1)) {
-            if (CALL_CDECL(0x56d3c0, p1) == 0)
+        if (p1 != (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+            if (CALL(Player_GetFlagBit3, p1) == 0)
                 return 0;
         }
         return 1;
@@ -13,7 +13,7 @@ GAME_FN(0x570420, CDECLCALL, uint32_t, sub_570420_570420, (uint32_t p1, uint32_t
         return 0;
     case 0xd: {
         uint32_t a = p1 & 1;
-        return CALL_CDECL(0x570be0, p1, 0xa56574 + ((uint32_t)p3 + a * 849) * 4);
+        return CALL(Field_FindSlot, p1, 0xa56574 + ((uint32_t)p3 + a * 849) * 4);
     }
     case 0xe:
         return 1;

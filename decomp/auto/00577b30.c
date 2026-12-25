@@ -29,6 +29,6 @@ GAME_FN(0x577b30, CDECLCALL, uint32_t, CheckFlag_577b30, (uint32_t param_1, uint
     local.a = 0;
     local.f = 0;
 
-    result = CALL_CDECL(0x576960, (uint32_t)&local, mask, 0xe, 0x1000);
+    result = CALL(sub_576960, (uint32_t)&local, mask, 0xe, 0x1000);
     return (result & mask) != 0;
 }

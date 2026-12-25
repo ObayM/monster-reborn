@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* iterates the global list, calling a virtual method on each entry and advancing the iterator */
-GAME_FN(0x55eef0, CDECLCALL, uint32_t, List_ProcessAll_55eef0, (void)) {
+GAME_FN(0x55eef0, CDECLCALL, uint32_t, List_ProcessAll, (void)) {
     uint32_t sentinel = GAME_VAR(uint32_t, 0xa536fc);
     uint32_t it = FIELD(uint32_t, (void *)sentinel, 0x0);
 
@@ -11,7 +11,7 @@ GAME_FN(0x55eef0, CDECLCALL, uint32_t, List_ProcessAll_55eef0, (void)) {
         uint32_t method = FIELD(uint32_t, (void *)vtbl, 0x4c);
 
         CALL_THIS(method, (void *)obj);
-        CALL_THIS(0x55fb20, &it);
+        CALL(MapIter_Increment_55fb20, &it);
 
         sentinel = GAME_VAR(uint32_t, 0xa536fc);
     }

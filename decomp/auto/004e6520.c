@@ -5,7 +5,7 @@ GAME_FN(0x4e6520, CDECLCALL, uint32_t, Surface_FillBlocks_4e6520,
         (uint32_t unused, uint8_t *surf, int32_t step, void *rectIn))
 {
     int32_t out[4];
-    int32_t *pi = (int32_t *)(uintptr_t)CALL_THIS(0x496c10, surf, out, rectIn);
+    int32_t *pi = (int32_t *)(uintptr_t)CALL(Rect_Clamp, surf, out, rectIn);
     int32_t stride = (int32_t)FIELD(uint32_t, surf, 8);
     int32_t x0 = pi[0];
     int32_t y0 = pi[1];

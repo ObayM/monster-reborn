@@ -3,7 +3,7 @@
 /* advances a counter at +0x10 by 0x10, initializing it via an error/log call if unset, and flags whether the result is <= 0x180 */
 GAME_FN(0x450a90, THISCALL, uint32_t, sub_450a90, (void *self)) {
     if (FIELD(uint32_t, self, 0x10) == 0) {
-        CALL_CDECL(0x5c03d0, 0x1000000d, 0);
+        CALL(sub_5c03d0, 0x1000000d, 0);
     }
     uint32_t nv = FIELD(uint32_t, self, 0x10) + 0x10;
     FIELD(uint32_t, self, 0x10) = nv;

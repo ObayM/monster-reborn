@@ -11,7 +11,7 @@ GAME_FN(0x569cd0, CDECLCALL, int32_t, sub_569cd0, (uint32_t param1, uint32_t par
         if ((f0 & 0xfff) != 0) {
             uint16_t f6 = *(uint16_t *)(rec + 0x6);
             if ((f6 & 2) != 0 && (uint16_t)(f6 & 1) == (uint16_t)param3) {
-                uint32_t id = CALL_CDECL(0x4022e0, f0 & 0xfff);
+                uint32_t id = CALL(Card_GetId, f0 & 0xfff);
                 if ((uint16_t)id == (uint16_t)param2) {
                     count = count + 1;
                 }

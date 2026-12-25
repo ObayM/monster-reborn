@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 /* queue/send an event: forward via 0x5bd090 when flag set, else push into a small queue at 0xa55c94 */
-GAME_FN(0x598590, CDECLCALL, void, sub_598590_598590, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x598590, CDECLCALL, void, sub_598590, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint8_t flags = GAME_VAR(uint8_t, 0xa577fa);
-    if ((flags & 0x10) && ((((uint8_t)~GAME_VAR(uint8_t, 0xa54e5c)) ^ flags) & 1) == 0) {
+    if ((flags & 0x10) && ((((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) ^ flags) & 1) == 0) {
         uint16_t buf[4];
         buf[1] = (uint16_t)p2;
         buf[2] = (uint16_t)p3;
         buf[0] = (uint16_t)p1;
         buf[3] = (uint16_t)(p3 >> 16);
-        CALL_CDECL(0x5bd090, 0xf057, (uint32_t)(uintptr_t)buf, 8);
+        CALL(sub_5bd090, 0xf057, (uint32_t)(uintptr_t)buf, 8);
         return;
     }
     {

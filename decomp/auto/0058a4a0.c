@@ -13,7 +13,7 @@ _Static_assert(offsetof(ActionSlot, cardId) == 0 && offsetof(ActionSlot, flags) 
                offsetof(ActionSlot, f8) == 8, "ActionSlot");
 
 /* validates a card action slot table entry and dispatches on the current game mode byte */
-GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0_58a4a0, (ActionSlot *self)) {
+GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
     uint32_t flags = self->flags;
     uint32_t bit0 = flags & 1;
     uint32_t idx = (flags >> 1) & 0x1f;
@@ -25,23 +25,23 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0_58a4a0, (ActionSlot *self)) {
 
     mode = GAME_VAR(uint8_t, 0xa55c8a);
     if (mode == 0x64) {
-        CALL_CDECL(0x579890);
+        CALL(sub_579890);
         return 0;
     }
     if (mode == 0x7f) {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)self->cardId) & 0xffff;
+        uint32_t id = CALL(Card_GetId, (uint32_t)self->cardId) & 0xffff;
         if (id == 0x447) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
             uint32_t g = (((GAME_VAR(uint32_t, 0xa55080) >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
-            CALL_CDECL(0x5747e0, b, l, g, 6);
+            CALL(Event_Post_Flag, b, l, g, 6);
         } else if (id == 0x488) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
             uint32_t g = (((GAME_VAR(uint32_t, 0xa55080) >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
-            CALL_CDECL(0x574990, b, l, g);
+            CALL(sub_574990, b, l, g);
         }
         return 100;
     }
@@ -51,19 +51,19 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0_58a4a0, (ActionSlot *self)) {
         uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
         *slot = combined;
         if ((w4 & 4) == 0 && (w4 & 0xe000) == 0x4000) {
-            if (CALL_CDECL(0x56cb40, bit0, (uint32_t)slot) != 0) {
-                if (CALL_CDECL(0x56a000, (uint32_t)(self->flags & 1)) != 0) {
-                    if (CALL_CDECL(0x570b40, (uint32_t)(self->flags & 1)) != 0) {
+            if (CALL(sub_56cb40, bit0, (uint32_t)slot) != 0) {
+                if (CALL(CountActiveSlots_56a000, (uint32_t)(self->flags & 1)) != 0) {
+                    if (CALL(sub_570b40, (uint32_t)(self->flags & 1)) != 0) {
                         uint32_t b;
-                        CALL_CDECL(0x579810);
+                        CALL(sub_579810);
                         b = self->flags & 1;
-                        CALL_CDECL(0x5ada20, b, (uint32_t)slot, 1, 0, 0x20, 0xe, b);
+                        CALL(sub_5ada20, b, (uint32_t)slot, 1, 0, 0x20, 0xe, b);
                         return 0x7f;
                     }
                 }
             }
         }
-        if ((CALL_CDECL(0x402700, (uint32_t)self->cardId) & 0xffff) == 3)
+        if ((CALL(sub_402700, (uint32_t)self->cardId) & 0xffff) == 3)
             *(uint8_t *)((uint8_t *)self + 4) |= 8;
         return 0;
     }

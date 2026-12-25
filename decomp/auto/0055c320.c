@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets state fields and sets current value from one of two sources depending on flag at 0x1c */
-GAME_FN(0x55c320, THISCALL, uint32_t, sub_55c320_55c320, (uint8_t *self)) {
+GAME_FN(0x55c320, THISCALL, uint32_t, sub_55c320, (uint8_t *self)) {
     uint8_t flag = FIELD(uint8_t, self, 0x1c);
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint8_t, self, 0x18) = 0;

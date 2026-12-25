@@ -9,16 +9,16 @@ GAME_FN(0x477fa0, THISCALL, uint32_t, Vec16_Insert_477fa0, (uint8_t *self, uint3
 
     if ((uint32_t)(((int32_t)(cap - end)) >> 4) >= 1) {
         if ((uint32_t)(((int32_t)(end - pos)) >> 4) < 1) {
-            CALL_STD(0x478130, pos, end, pos + 0x10);
+            CALL(Range_Copy16, pos, end, pos + 0x10);
             uint32_t e = FIELD(uint32_t, self, 8);
             int32_t n = 1 - (((int32_t)(e - pos)) >> 4);
-            CALL_STD(0x479230, e, (uint32_t)n, val);
-            CALL_CDECL(0x5444c0, pos, FIELD(uint32_t, self, 8), val);
+            CALL(sub_479230, e, (uint32_t)n, val);
+            CALL(sub_5444c0, pos, FIELD(uint32_t, self, 8), val);
         } else {
-            CALL_STD(0x478130, end - 0x10, end, end);
+            CALL(Range_Copy16, end - 0x10, end, end);
             uint32_t e = FIELD(uint32_t, self, 8);
-            CALL_CDECL(0x4794a0, pos, e - 0x10, e);
-            CALL_CDECL(0x5444c0, pos, pos + 0x10, val);
+            CALL(sub_4794a0, pos, e - 0x10, e);
+            CALL(sub_5444c0, pos, pos + 0x10, val);
         }
         FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 0x10;
         return ((uint32_t)idx << 4) + FIELD(uint32_t, self, 4);
@@ -32,19 +32,19 @@ GAME_FN(0x477fa0, THISCALL, uint32_t, Vec16_Insert_477fa0, (uint8_t *self, uint3
     int32_t bytesCount = total;
     if (total < 0) bytesCount = 0;
 
-    uint32_t nbuf = CALL_CDECL(0x54a1d0, (uint32_t)bytesCount << 4);
+    uint32_t nbuf = CALL(new_54a1d0, (uint32_t)bytesCount << 4);
     uint32_t dst = nbuf;
     for (uint32_t src = FIELD(uint32_t, self, 4); src != pos; src += 0x10) {
-        CALL_CDECL(0x479500, dst, src);
+        CALL(ListNode_Link_479500, dst, src);
         dst += 0x10;
     }
-    CALL_CDECL(0x479500, dst, val);
+    CALL(ListNode_Link_479500, dst, val);
     dst += 0x10;
-    CALL_STD(0x478130, pos, FIELD(uint32_t, self, 8), dst);
-    CALL_STD(0x478450, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 4));
+    CALL(Range_Copy16, pos, FIELD(uint32_t, self, 8), dst);
+    CALL(Array_DestroyRange, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
+    CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
     FIELD(uint32_t, self, 0xc) = ((uint32_t)total << 4) + nbuf;
-    uint32_t r = CALL_THIS(0x544320, self);
+    uint32_t r = CALL(sub_544320, self);
     FIELD(uint32_t, self, 4) = nbuf;
     FIELD(uint32_t, self, 8) = ((r + 1) << 4) + nbuf;
     return ((uint32_t)idx << 4) + nbuf;

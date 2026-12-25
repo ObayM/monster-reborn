@@ -7,12 +7,12 @@ static void copy_style(uint8_t *self)
 {
     uint32_t *to = (uint32_t *)(self + 0x80), *from = (uint32_t *)(self + 0x10);
     for (int i = 0; i < 9; i++) to[i] = from[i];
-    for (int i = 0x34; i < 0x64; i += 0x10) CALL_THIS(0x45b5d0, self + 0x70 + i, self + i);
+    for (int i = 0x34; i < 0x64; i += 0x10) CALL(Vector32_Assign, self + 0x70 + i, self + i);
     for (int i = 0x64; i < 0x68; i++) self[0x70 + i] = self[i];
     for (int i = 0x68; i < 0x7c; i += 4) FIELD(uint32_t, self, 0x70 + i) = FIELD(uint32_t, self, i);
 }
 
-GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set_5634c0, (uint8_t *self, int sign))
+GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set, (uint8_t *self, int sign))
 {
     uint8_t *style = self + 0x7c;
     struct list bold, raised;
@@ -22,23 +22,23 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set_5634c0, (uint8_t *self, int sign)
     uint32_t end, code;
 
     copy_style(self);
-    CALL_THIS(0x43c4e0, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
+    CALL(Vec_CopyDownSetEnd, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
     FIELD(uint32_t, self, 0x310) = 0;
-    CALL_THIS(0x45bb20, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
-    CALL_THIS(0x43c4e0, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
+    CALL(Vec8_EraseMove, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
+    CALL(Vec_CopyDownSetEnd, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
     bold.made = raised.made = (uint8_t)sign;
     bold.first = bold.last = bold.end = raised.first = raised.last = raised.end = 0;
     for (;;) {
         int align = FIELD(int, style, 0x5c);
-        end = CALL_THIS(0x563cc0, self, &box);
-        uint8_t breaks = CALL_THIS(0x563c60, self, FIELD(uint32_t, self, 0x37c));
+        end = CALL(sub_563cc0, self, &box);
+        uint8_t breaks = CALL(String_ContainsToken, self, FIELD(uint32_t, self, 0x37c));
         uint8_t full = box.right + line_w + indent > FIELD(int, style, 4);
         if (!end && full && breaks && !broken) {
-            code = CALL_THIS(0x5641f0, self, &next);
+            code = CALL(TextParser_NextToken, self, &next);
             if (code) next = -1;
             FIELD(int, self, 0x374) = next;
             FIELD(uint32_t, self, 0x378) = code;
-            if (code || !(uint8_t)CALL_THIS(0x563c60, self, next)) {
+            if (code || !(uint8_t)CALL(String_ContainsToken, self, next)) {
                 broken = 1;
                 full = 0;
             }
@@ -90,11 +90,11 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set_5634c0, (uint8_t *self, int sign)
         int tall = self[4] ? box.bottom + 2 : box.bottom;
         if (line_h < tall) line_h = tall;
         if (line_h < FIELD(int, style, 0xc)) line_h = FIELD(int, style, 0xc);
-        at = (struct rect *)(uintptr_t)CALL_CDECL(0x54a1d0, 0x10);
+        at = (struct rect *)(uintptr_t)CALL(new_54a1d0, 0x10);
         *at = box;
-        CALL_THIS(0x45b990, self + 0xec, at != 0, at);
-        CALL_THIS(0x45bc20, &bold, bold.last, 1, self + 4);
-        CALL_THIS(0x43c2d0, &raised, raised.last, 1, style + 0x60);
+        CALL(sub_45b990, self + 0xec, at != 0, at);
+        CALL(Vector_InsertN_45bc20, &bold, bold.last, 1, self + 4);
+        CALL(Vector_InsertN_43c2d0, &raised, raised.last, 1, style + 0x60);
     }
     code = end;
     if (end == 2) {
@@ -106,11 +106,11 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set_5634c0, (uint8_t *self, int sign)
                 CALL_THIS(VIRTUAL(self, 0xc), self, w, h);
                 copy_style(self);
                 uint8_t *kept = self + 0x1fc;
-                uint32_t last = CALL_CDECL(0x564800, FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 4));
-                CALL_THIS(0x45c9d0, kept, last, FIELD(uint32_t, kept, 8));
+                uint32_t last = CALL(CopyDwords_564800, FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 8), FIELD(uint32_t, kept, 4));
+                CALL_THIS(AT_sub_45c9d0, kept, last, FIELD(uint32_t, kept, 8));
                 FIELD(uint32_t, kept, 8) = last;
                 for (struct rect **place = FIELD(struct rect **, self, 0xf0) + 1;;) {
-                    code = CALL_THIS(0x5641f0, self, &sign);
+                    code = CALL(TextParser_NextToken, self, &sign);
                     if (code == 1) continue;
                     if (code) { if (code == 2) code = 0; break; }
                     at = *place;
@@ -126,7 +126,7 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set_5634c0, (uint8_t *self, int sign)
                     else {
                         uint32_t pics = FIELD(uint32_t, self, 0x390);
                         if (FIELD(int, pics, 0x20) <= own) { code = 1; break; }
-                        uint32_t pic = CALL_THIS(0x560360, FIELD(uint32_t, pics, 8) + own * 20, 0);
+                        uint32_t pic = CALL(Array_GetElem, FIELD(uint32_t, pics, 8) + own * 20, 0);
                         at = *place;
                         CALL_THIS(VIRTUAL(self, 0x10), self, pic, at->left, at->top);
                     }
@@ -134,16 +134,16 @@ GAME_FN(0x5634c0, THISCALL, uint32_t, Text_Set_5634c0, (uint8_t *self, int sign)
                 }
             } else {
                 uint8_t *signs = self + 0xec;
-                uint32_t last = CALL_CDECL(0x479370, FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 4));
-                CALL_THIS(0x45bbd0, signs, last, FIELD(uint32_t, signs, 8));
+                uint32_t last = CALL(MoveEntries_479370, FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 8), FIELD(uint32_t, signs, 4));
+                CALL_THIS(AT_Range_CleanupEntries, signs, last, FIELD(uint32_t, signs, 8));
                 FIELD(uint32_t, signs, 8) = last;
                 CALL_THIS(VIRTUAL(self, 0xc), self, 1, 1);
             }
         }
     }
-    CALL_CDECL(0x54a2d0, raised.first);
+    CALL(sub_54a2d0, raised.first);
     guest_shift(-4);
-    CALL_CDECL(0x54a2d0, bold.first);
+    CALL(sub_54a2d0, bold.first);
     guest_shift(4);
     return code;
 }

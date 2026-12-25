@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans both players' 5 board slots, validates each occupied slot and updates its flags */
-GAME_FN(0x589860, CDECLCALL, uint16_t, Board_ValidateSlots_589860, (uint8_t *state)) {
+GAME_FN(0x589860, CDECLCALL, uint16_t, Board_ValidateSlots, (uint8_t *state)) {
     if ((state[4] & 4) != 0) {
         return 0;
     }
@@ -15,8 +15,8 @@ GAME_FN(0x589860, CDECLCALL, uint16_t, Board_ValidateSlots_589860, (uint8_t *sta
             if ((*(uint32_t *)(p - 6) & 0xfff) != 0) {
                 uint16_t w = *(uint16_t *)p;
                 uint32_t flag = ((w & 1) != 0 && (w & 2) == 0) ? 1u : 0u;
-                if (CALL_CDECL(0x5751e0, state, side, (uint32_t)slot, flag, 1) != 0) {
-                    CALL_CDECL(0x579990, side, (uint32_t)slot, 0x11, 1);
+                if (CALL(sub_5751e0, state, side, (uint32_t)slot, flag, 1) != 0) {
+                    CALL(Flags_CheckAndUpdate, side, (uint32_t)slot, 0x11, 1);
                 }
             }
         }

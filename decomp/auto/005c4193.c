@@ -12,12 +12,12 @@ GAME_FN(0x5c4193, CDECLCALL, int32_t, CRT_ToLower_5c4193, (int32_t c)) {
     CALL_STD(GAME_VAR(uint32_t, 0x5da1d4), 0xa5994c);
     if (GAME_VAR(uint32_t, 0xa59948) != 0) {
         CALL_STD(GAME_VAR(uint32_t, 0x5da1d8), 0xa5994c);
-        CALL_CDECL(0x5c646e, 0x13);
+        CALL(CrtLock_5c646e, 0x13);
         locked = 1;
     }
-    c = (int32_t)CALL_CDECL(0x5c4202, c);
+    c = (int32_t)CALL(CRT_ToLower_5c4202, c);
     if (locked) {
-        CALL_CDECL(0x5c64cf, 0x13);
+        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x13);
     } else {
         CALL_STD(GAME_VAR(uint32_t, 0x5da1d8), 0xa5994c);
     }

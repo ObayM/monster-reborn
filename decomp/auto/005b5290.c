@@ -12,7 +12,7 @@ GAME_FN(0x5b5290, CDECLCALL, uint32_t, sub_5b5290, (uint8_t *param))
 
         if ((*(uint32_t *)p & 0xfffu) != 0) {
             if ((p[6] & 2u) != 0) {
-                if ((int32_t)CALL_CDECL(0x56f690, sel, i) >= 0x708) {
+                if ((int32_t)CALL(sub_56f690, sel, i) >= 0x708) {
                     return 1;
                 }
             }

@@ -7,5 +7,5 @@ GAME_FN(0x45d290, CDECLCALL, uint32_t, sub_45d290, (void)) {
     slot[1] = ORIG_STACK(uint8_t, 1);
     slot[2] = ORIG_STACK(uint8_t, 2);
     slot[3] = ORIG_STACK(uint8_t, 3);
-    return CALL_THIS(0x45d420, (uint8_t *)0x5f3328, &slot[3], &slot[2]);
+    return CALL(sub_45d420, (uint8_t *)0x5f3328, &slot[3], &slot[2]);
 }

@@ -45,26 +45,26 @@ GAME_FN(0x46cab0, THISCALL, void, sub_46cab0, (uint8_t *self, int32_t param_2, u
         break;
     }
 
-    CALL_THIS(0x46fe30, self + 0x3b34, idx);
-    CALL_THIS(0x46fe30, self + 0x3c0c, edi - 1);
+    CALL(Widget_SetIndex, self + 0x3b34, idx);
+    CALL(Widget_SetIndex, self + 0x3c0c, edi - 1);
 
     obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x228);
 
     if (param_2 != -1) {
-        CALL_THIS(0x4655d0, obj, 3u, 7u, 0u, 0u);
-        CALL_THIS(0x466010, obj, 3, (uint32_t)param_2);
+        CALL(sub_4655d0, obj, 3u, 7u, 0u, 0u);
+        CALL(sub_466010, obj, 3, (uint32_t)param_2);
         FIELD(int32_t, obj, 0x10c) = 0;
-        CALL_THIS(0x4655d0, obj, 3u, (uint32_t)edi, 0u, 0u);
-        CALL_THIS(0x4655d0, obj, 3u, (edi == 2) ? 6u : 2u, 0u, 1u);
+        CALL(sub_4655d0, obj, 3u, (uint32_t)edi, 0u, 0u);
+        CALL(sub_4655d0, obj, 3u, (edi == 2) ? 6u : 2u, 0u, 1u);
     } else {
-        CALL_THIS(0x466010, obj, 3, 0xffffffffu);
+        CALL(sub_466010, obj, 3, 0xffffffffu);
         if (edi == 1) {
-            CALL_THIS(0x465610, obj, 3u, 1u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
+            CALL(sub_465610, obj, 3u, 1u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
         } else {
-            CALL_THIS(0x465610, obj, 3u, 7u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
-            CALL_THIS(0x465610, obj, 3u, 1u, 0u, (uint32_t)-2, (uint32_t)-1, (uint32_t)-1, 0u);
+            CALL(sub_465610, obj, 3u, 7u, 0u, (uint32_t)-1, (uint32_t)-1, (uint32_t)-1, 0u);
+            CALL(sub_465610, obj, 3u, 1u, 0u, (uint32_t)-2, (uint32_t)-1, (uint32_t)-1, 0u);
             if (edi != 7) {
-                CALL_THIS(0x465610, obj, 3u, (uint32_t)edi, 0u, 7u, 0u, 6u, 0u);
+                CALL(sub_465610, obj, 3u, (uint32_t)edi, 0u, 7u, 0u, 6u, 0u);
             }
         }
     }
@@ -74,5 +74,5 @@ GAME_FN(0x46cab0, THISCALL, void, sub_46cab0, (uint8_t *self, int32_t param_2, u
     GAME_VAR(uint8_t, 0x5f33ae) = 1;
     FIELD(int32_t, self, 0x114) = param_2;
     FIELD(int32_t, self, 0x118) = edi;
-    CALL_THIS(0x46cdc0, self, 1u);
+    CALL(sub_46cdc0, self, 1u);
 }

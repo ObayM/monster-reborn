@@ -8,6 +8,6 @@ GAME_FN(0x57f490, CDECLCALL, uint32_t, sub_57f490, (uint8_t *param1, uint32_t pa
         return 0;
     }
 
-    result = (int32_t)CALL_CDECL(0x56a290, (uint32_t)(param1[2] & 1), 0xffffffffu);
+    result = (int32_t)CALL(sub_56a290, (uint32_t)(param1[2] & 1), 0xffffffffu);
     return result > 0 ? 1u : 0u;
 }

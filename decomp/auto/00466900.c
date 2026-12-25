@@ -4,7 +4,7 @@
 GAME_FN(0x466900, THISCALL, void, sub_466900, (uint32_t self)) {
     int i = 0;
     do {
-        CALL_THIS(0x466290, self, i, 0, 0);
+        CALL(sub_466290, self, i, 0, 0);
         i = i + 1;
     } while (i < 3);
 }

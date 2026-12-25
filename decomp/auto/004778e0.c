@@ -6,7 +6,7 @@ GAME_FN(0x4778e0, THISCALL, void, SharedRef_Dtor_4778e0, (uint32_t *self)) {
     self[0] = 0x5db9a8;
     if (next != NULL) {
         if (next == self) {
-            CALL_CDECL(0x54a2d0, self[1]);
+            CALL(sub_54a2d0, self[1]);
             self[3] = 0;
             self[2] = 0;
             self[1] = 0;

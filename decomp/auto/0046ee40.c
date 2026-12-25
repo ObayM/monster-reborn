@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* Constructor for the deck object and its embedded subobjects. */
-GAME_FN(0x46ee40, THISCALL, uint8_t *, Deck_Ctor_46ee40, (uint8_t *self)) {
+GAME_FN(0x46ee40, THISCALL, uint8_t *, Deck_Ctor, (uint8_t *self)) {
     uint8_t *edi;
     uint8_t *ebp;
     uint8_t *ebxPtr;
     uint8_t al;
 
-    CALL_THIS(0x41a800, self);
+    CALL(CardList_Init_41a800, self);
 
     edi = self + 0x1f0;
     FIELD(uint32_t, self, 0x1e0) = 0;
@@ -15,9 +15,9 @@ GAME_FN(0x46ee40, THISCALL, uint8_t *, Deck_Ctor_46ee40, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x1e8) = 0;
     FIELD(uint32_t, self, 0x1ec) = 0xffffffff;
 
-    CALL_THIS(0x549520, edi);
+    CALL(sub_549520, edi);
     FIELD(uint32_t, edi, 0x00) = 0x5da504;
-    CALL_THIS(0x44c710, edi + 0x5c);
+    CALL(sub_44c710, edi + 0x5c);
     FIELD(uint32_t, edi, 0x00) = 0x5da4b0;
     FIELD(uint8_t, edi, 0x6c) = 0;
     FIELD(uint32_t, edi, 0x78) = 0;
@@ -26,17 +26,17 @@ GAME_FN(0x46ee40, THISCALL, uint8_t *, Deck_Ctor_46ee40, (uint8_t *self)) {
 
     al = ORIG_STACK(uint8_t, 0x13);
     FIELD(uint8_t, edi, 0x7c) = al;
-    CALL_THIS(0x402850, edi + 0x7c, 0);
+    CALL(RefString_Release, edi + 0x7c, 0);
     FIELD(uint32_t, edi, 0x00) = 0x5da45c;
 
     edi = self + 0x27c;
-    CALL_THIS(0x4a9cc0, edi);
+    CALL(sub_4a9cc0, edi);
 
     ebp = self + 0x2fc;
-    CALL_THIS(0x46e960, ebp);
+    CALL(DeckDetailBar_Ctor, ebp);
 
     FIELD(uint32_t, self, 0x00) = 0x5db8c0;
-    CALL_THIS(0x46f1d0, self, 1);
+    CALL(Deck_SetKabanMode, self, 1);
 
     {
         uint32_t vtbl = FIELD(uint32_t, edi, 0x00);

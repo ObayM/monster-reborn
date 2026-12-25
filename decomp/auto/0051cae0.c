@@ -27,11 +27,11 @@ static void remap_pixel_51cae0(uint8_t *p, uint32_t off)
     p[2] = v;
 }
 
-GAME_FN(0x51cae0, CDECLCALL, uint32_t, PixelRemap_Rect_51cae0,
+GAME_FN(0x51cae0, CDECLCALL, uint32_t, PixelRemap_Rect,
         (uint32_t unused, PixelBuf *buf, int32_t tableIndex, int32_t *rectIn))
 {
     int32_t rectLocal[4];
-    uint32_t ret = CALL_THIS(0x496c10u, (uint8_t *)buf, (int32_t *)rectLocal, rectIn);
+    uint32_t ret = CALL(Rect_Clamp, (uint8_t *)buf, (int32_t *)rectLocal, rectIn);
     int32_t *r = (int32_t *)(uintptr_t)ret;
     int32_t left = r[0];
     int32_t stride = buf->stride;

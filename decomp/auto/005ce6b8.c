@@ -12,8 +12,8 @@ GAME_FN(0x5ce6b8, CDECLCALL, int, raise_5ce6b8, (int signal)) {
     case 4:
     case 8:
     case 11:
-        thread = CALL_CDECL(0x5c6db3);
-        slot = (uint32_t *)(CALL_CDECL(0x5ce83a, signal, FIELD(uint32_t, thread, 0x50)) + 8);
+        thread = CALL(getptd_5c6db3);
+        slot = (uint32_t *)(CALL(Array_FindByField, signal, FIELD(uint32_t, thread, 0x50)) + 8);
         locked = 0;
         error = 1;
         break;
@@ -21,15 +21,15 @@ GAME_FN(0x5ce6b8, CDECLCALL, int, raise_5ce6b8, (int signal)) {
         return -1;
     }
     uint32_t handler = *slot;
-    if (locked) CALL_CDECL(0x5c646e, 1);
+    if (locked) CALL(CrtLock_5c646e, 1);
 
     if (handler == 1) {
-        if (locked) CALL_CDECL(0x5c64cf, 1);
+        if (locked) CALL(LeaveCriticalSectionByIndex_5c64cf, 1);
         return 0;
     }
     if (handler == 0) {
-        if (locked) CALL_CDECL(0x5c64cf, 1);
-        CALL_CDECL(0x5c7042, 3);
+        if (locked) CALL(LeaveCriticalSectionByIndex_5c64cf, 1);
+        CALL(quick_exit, 3);
     }
 
     if (error) {
@@ -44,7 +44,7 @@ GAME_FN(0x5ce6b8, CDECLCALL, int, raise_5ce6b8, (int signal)) {
     } else {
         *slot = 0;
     }
-    if (locked) CALL_CDECL(0x5c64cf, 1);
+    if (locked) CALL(LeaveCriticalSectionByIndex_5c64cf, 1);
 
     if (signal == 8) CALL_CDECL(handler, 8, FIELD(uint32_t, thread, 0x58));
     else CALL_CDECL(handler, signal);

@@ -10,7 +10,7 @@ struct Vec16 {
 };
 _Static_assert(offsetof(Vec16, first) == 4 && offsetof(Vec16, last) == 8 && offsetof(Vec16, end) == 0xc, "Vec16");
 
-GAME_FN(0x477960, THISCALL, Vec16 *, Vec16_Copy_477960, (Vec16 *self, Vec16 *src)) {
+GAME_FN(0x477960, THISCALL, Vec16 *, Vec16_Copy, (Vec16 *self, Vec16 *src)) {
     int32_t n;
     uint8_t *dst;
     uint8_t *p;
@@ -24,12 +24,12 @@ GAME_FN(0x477960, THISCALL, Vec16 *, Vec16_Copy_477960, (Vec16 *self, Vec16 *src
     if (n < 0) {
         n = 0;
     }
-    dst = (uint8_t *)CALL_CDECL(0x54a1d0, (uint32_t)(n << 4));
+    dst = (uint8_t *)CALL(new_54a1d0, (uint32_t)(n << 4));
     self->first = dst;
     e = src->last;
     p = src->first;
     for (; p != e; p += 0x10) {
-        CALL_CDECL(0x479450, (uint32_t)dst, (uint32_t)p);
+        CALL(ListNode_CopyLink, (uint32_t)dst, (uint32_t)p);
         dst += 0x10;
     }
     self->last = dst;

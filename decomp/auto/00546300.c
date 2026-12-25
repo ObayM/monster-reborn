@@ -2,6 +2,6 @@
 
 /* Calls a helper and then tail-calls the next routine. */
 GAME_FN(0x546300, CDECLCALL, uint32_t, sub_546300, (void)) {
-    CALL_CDECL(0x546310);
-    return CALL_CDECL(0x546320);
+    CALL(sub_546310);
+    return CALL(sub_546320);
 }

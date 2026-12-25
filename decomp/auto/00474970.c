@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* Releases a refcounted buffer, tears down the sub-objects at +0x64 and +0x04, and resets their vtables */
-GAME_FN(0x474970, THISCALL, void, sub_474970_474970, (uint8_t *self)) {
+GAME_FN(0x474970, THISCALL, void, sub_474970, (uint8_t *self)) {
     uint32_t v = FIELD(uint32_t, self, 0xe4);
     if (v != 0) {
         uint8_t *p = (uint8_t *)(uintptr_t)(v - 1);
         uint8_t c = *p;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, v - 1);
+            CALL(sub_54a2d0, v - 1);
         } else {
             *p = (uint8_t)(c - 1);
         }
@@ -19,9 +19,9 @@ GAME_FN(0x474970, THISCALL, void, sub_474970_474970, (uint8_t *self)) {
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x64, 0x7fffffff);
     uint32_t last  = FIELD(uint32_t, self, 0xc8);
     uint32_t first = FIELD(uint32_t, self, 0xc4);
-    CALL_THIS(0x413950, self + 0xc0, first, last);
-    CALL_THIS(0x41cd70, self + 0xc0);
-    CALL_THIS(0x549630, self + 0x64);
+    CALL(Vec_Erase, self + 0xc0, first, last);
+    CALL(OwnVec_Clear, self + 0xc0);
+    CALL(sub_549630, self + 0x64);
     FIELD(uint32_t, self, 0x0) = 0x5daa98;
     FIELD(uint32_t, self, 0x4) = 0x5daa58;
     uint32_t eax = FIELD(uint32_t, self, 0xc);

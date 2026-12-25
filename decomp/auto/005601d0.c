@@ -16,10 +16,10 @@ GAME_FN(0x5601d0, THISCALL, uint32_t, sub_5601d0, (uint8_t *self, int32_t idx)) 
     } else {
         FIELD(uint32_t, slots, off + 4) = 0;
     }
-    uint32_t mem = CALL_CDECL(0x54a1d0, 0x38);
+    uint32_t mem = CALL(new_54a1d0, 0x38);
     uint32_t created;
     if (mem != 0) {
-        created = CALL_THIS(0x55de50, mem);
+        created = CALL(sub_55de50, mem);
     } else {
         created = 0;
     }
@@ -35,12 +35,12 @@ GAME_FN(0x5601d0, THISCALL, uint32_t, sub_5601d0, (uint8_t *self, int32_t idx)) 
     tmp[1] = 0;
     tmp[2] = 0;
     tmp[3] = 0;
-    if ((uint8_t)CALL_THIS(0x402980, (uint8_t *)tmp, len, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, (uint8_t *)tmp, len, 1) != 0) {
         uint8_t *dst = (uint8_t *)tmp[1];
         for (uint32_t i = 0; i < len; i++) dst[i] = src[i];
-        CALL_THIS(0x402960, (uint8_t *)tmp, len);
+        CALL(sub_402960, (uint8_t *)tmp, len);
     }
-    uint32_t a = CALL_THIS(0x40f050, self + 0x5c, idx);
-    uint32_t *o = (uint32_t *)CALL_THIS(0x477c20, a);
+    uint32_t a = CALL(Array_GetAt, self + 0x5c, idx);
+    uint32_t *o = (uint32_t *)CALL(sub_477c20, a);
     return CALL_THIS(((uint32_t *)*o)[0x44 / 4], o, tmp[0], tmp[1], tmp[2], tmp[3]);
 }

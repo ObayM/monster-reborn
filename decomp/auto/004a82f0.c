@@ -2,7 +2,7 @@
 
 /* attaches an object to the current thread context and runs its initialization chain, returning a stage code */
 GAME_FN(0x4a82f0, THISCALL, uint32_t, sub_4a82f0, (uint32_t self, uint32_t arg1, uint32_t arg2)) {
-    uint32_t thread = CALL_CDECL(0x494470);
+    uint32_t thread = CALL(ThreadTable_FindCurrent_494470);
     uint32_t obj = *(uint32_t *)(thread + 8);
     if (obj == 0) {
         return 1;
@@ -24,7 +24,7 @@ GAME_FN(0x4a82f0, THISCALL, uint32_t, sub_4a82f0, (uint32_t self, uint32_t arg1,
         return 3;
     }
 
-    uint32_t manager = CALL_THIS(0x4ac0f0, arg1);
+    uint32_t manager = CALL(sub_4ac0f0, arg1);
     uint32_t field = *(uint32_t *)(self + 4);
     uint32_t vtbl3 = *(uint32_t *)manager;
     uint32_t fn3 = *(uint32_t *)(vtbl3 + 0x70);

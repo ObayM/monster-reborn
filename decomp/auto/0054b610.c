@@ -21,20 +21,20 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
 
     CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)&cursor);
 
-    if ((uint8_t)CALL_CDECL(0x494030) == 0) {
+    if ((uint8_t)CALL(sub_494030) == 0) {
         uint32_t hwnd = FIELD(uint32_t, self, 0x24);
         CALL_STD(GAME_VAR(uint32_t, 0x5da28c), hwnd, (uint32_t)&origin);
 
         {
             uint32_t diff = (uint32_t)cursor.y - (uint32_t)origin.y;
             if ((int32_t)diff < 0) {
-                (void)CALL_THIS(0x54b5e0, self, 1);
+                (void)CALL(Flag_Set, self, 1);
                 return;
             }
         }
 
         if (CALL_STD(GAME_VAR(uint32_t, 0x5da24c)) != FIELD(uint32_t, self, 0x24)) {
-            (void)CALL_THIS(0x54b5e0, self, 1);
+            (void)CALL(Flag_Set, self, 1);
             return;
         }
     } else {
@@ -43,23 +43,23 @@ GAME_FN(0x54b610, THISCALL, void, sub_54b610, (uint8_t *self, uint8_t *target)) 
 
         CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)&cursor2);
 
-        obj = CALL_CDECL(0x494620);
+        obj = CALL(ThreadTable_FindCurrent_494620);
         if (obj != 0) {
-            limit = CALL_THIS(0x4a4b80, (void *)obj);
+            limit = CALL(Window_GetMenuOrHandle, (void *)obj);
         }
 
-        obj = CALL_CDECL(0x494470);
+        obj = CALL(ThreadTable_FindCurrent_494470);
         if (obj != 0) {
-            limit = CALL_THIS(0x4a89f0, (void *)obj);
+            limit = CALL(Window_GetMenuField, (void *)obj);
         }
 
         if (cursor2.y >= 0 && cursor2.y < (int32_t)limit) {
-            (void)CALL_THIS(0x54b5e0, self, 1);
+            (void)CALL(Flag_Set, self, 1);
             return;
         }
     }
 
-    (void)CALL_THIS(0x54b5e0, self, 0);
+    (void)CALL(Flag_Set, self, 0);
 
     {
         uint32_t dx = (uint32_t)cursor.x - FIELD(uint32_t, self, 0x4);

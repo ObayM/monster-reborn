@@ -14,5 +14,5 @@ GAME_FN(0x41f780, THISCALL, uint32_t, sub_41f780, (uint32_t *self)) {
         }
     }
 
-    return CALL_THIS(0x45cfe0, self);
+    return CALL(sub_45cfe0, self);
 }

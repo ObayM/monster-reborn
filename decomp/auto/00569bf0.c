@@ -7,7 +7,7 @@ GAME_FN(0x569bf0, CDECLCALL, uint32_t, CountMatching_569bf0, (uint32_t param1, u
     uint8_t *p = (uint8_t *)(0xa55d7a + (param1 & 1) * 0xd44);
     do {
         if ((*p & 2) != 0) {
-            uint32_t r = CALL_CDECL(0x56f6d0, param1, i);
+            uint32_t r = CALL(sub_56f6d0, param1, i);
             if ((uint16_t)r == (uint16_t)param2) {
                 count++;
             }

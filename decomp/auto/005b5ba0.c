@@ -9,5 +9,5 @@ GAME_FN(0x5b5ba0, CDECLCALL, uint32_t, CheckSideThreshold_5b5ba0, (uint8_t *para
     if (value <= 0x4b0) {
         return 1;
     }
-    return (int32_t)CALL_CDECL(0x569d50, side) > 2;
+    return (int32_t)CALL(CountActiveSlots_569d50, side) > 2;
 }

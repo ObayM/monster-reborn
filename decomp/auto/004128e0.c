@@ -10,7 +10,7 @@ GAME_FN(0x4128e0, THISCALL, uint32_t *, Map_InsertUnique_4128e0, (uint32_t *self
     edi = head;
     bl = 1;
     esi = (uint32_t *)head[1];
-    CALL_THIS(0x5c1e2d, (uint32_t)&loc[1]);
+    CALL(CritSec_Enter, (uint32_t)&loc[1]);
     nil = GAME_VAR(uint32_t *, 0x5f2fc0);
     if (esi != nil) {
         uint32_t k = *key;
@@ -21,9 +21,9 @@ GAME_FN(0x4128e0, THISCALL, uint32_t *, Map_InsertUnique_4128e0, (uint32_t *self
             else esi = (uint32_t *)edi[2];
         } while (esi != nil);
     }
-    CALL_CDECL(0x5c1ec9);
+    CALL(sub_5c1ec9);
     if (FIELD(uint8_t, self, 8) != 0) {
-        ret = (uint32_t *)CALL_THIS(0x412e00, self, &key, esi, edi, key);
+        ret = (uint32_t *)CALL(RBTree_Insert_412e00, self, &key, esi, edi, key);
         ((uint8_t *)&loc[2])[0] = 1;
         out[0] = *ret;
         out[1] = loc[2];
@@ -34,17 +34,17 @@ GAME_FN(0x4128e0, THISCALL, uint32_t *, Map_InsertUnique_4128e0, (uint32_t *self
         loc[0] = (uint32_t)edi;
         if (bl) {
             if (edi == *(uint32_t **)self[1]) {
-                ret = (uint32_t *)CALL_THIS(0x412e00, self, &key, esi, edi, key);
+                ret = (uint32_t *)CALL(RBTree_Insert_412e00, self, &key, esi, edi, key);
                 ((uint8_t *)&loc[2])[0] = 1;
                 out[0] = *ret;
                 out[1] = loc[2];
                 return out;
             }
-            CALL_THIS(0x4136f0, &loc[0]);
+            CALL(MapIter_Decrement_4136f0, &loc[0]);
             cur = (uint32_t *)loc[0];
         }
         if (cur[3] < *key) {
-            ret = (uint32_t *)CALL_THIS(0x412e00, self, &key, esi, edi, key);
+            ret = (uint32_t *)CALL(RBTree_Insert_412e00, self, &key, esi, edi, key);
             ((uint8_t *)&loc[2])[0] = 1;
             out[0] = *ret;
             out[1] = loc[2];

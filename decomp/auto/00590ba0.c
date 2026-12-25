@@ -23,7 +23,7 @@ struct Ctx590ba0 {
 _Static_assert(offsetof(Ctx590ba0, w02) == 2, "Ctx590ba0.w02");
 _Static_assert(offsetof(Ctx590ba0, w06) == 6, "Ctx590ba0.w06");
 
-GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0_590ba0, (Obj590ba0 *obj, Ctx590ba0 *ctx)) {
+GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *ctx)) {
     uint32_t uVar4;
     uint32_t b1;
     uint8_t selector;
@@ -31,16 +31,16 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0_590ba0, (Obj590ba0 *obj, Ctx59
     uint32_t j;
 
     if ((obj->flags04 & 4) != 0) return 0;
-    if (CALL_CDECL(0x583470, obj, 0, 0) == 0) return 0;
+    if (CALL(sub_583470, obj, 0, 0) == 0) return 0;
 
-    uVar4 = CALL_CDECL(0x583440, obj, 0);
+    uVar4 = CALL(sub_583440, obj, 0);
     b1 = (uVar4 >> 8) & 0xff;
     selector = GAME_VAR(uint8_t, 0xa55c8a);
 
     if (selector == 0x7e) {
         uint32_t combined = ((uint32_t)obj->mask[1] << 16) | (uint32_t)obj->mask[0];
-        CALL_CDECL(0x576940, obj, combined);
-        CALL_CDECL(0x579890);
+        CALL(sub_576940, obj, combined);
+        CALL(sub_579890);
         return 0;
     }
     if (selector == 0x7f) {
@@ -50,12 +50,12 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0_590ba0, (Obj590ba0 *obj, Ctx59
             for (j = 5; j < 10; j++, rec += 0x90) {
                 uint32_t v = (uint32_t)(*(uint16_t *)(void *)rec) & 0xfffu;
                 if (v == 0) continue;
-                if (CALL_CDECL(0x598b50, uVar6, j, v) == 0) continue;
-                if ((int32_t)CALL_CDECL(0x56dc10, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
-                if (CALL_CDECL(0x56fc50, uVar6, j, uVar4 & 0xff, b1) == 0) {
+                if (CALL(sub_598b50, uVar6, j, v) == 0) continue;
+                if ((int32_t)CALL(FindTableEntry_56dc10, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
+                if (CALL(sub_56fc50, uVar6, j, uVar4 & 0xff, b1) == 0) {
                     obj->mask[uVar6] = (uint16_t)(obj->mask[uVar6] | (uint16_t)(1u << (j & 31)));
                 } else if ((rec[0x8c] & 2) == 0) {
-                    CALL_CDECL(0x574ac0, (j << 8) | uVar6, uVar4);
+                    CALL(Send_574ac0, (j << 8) | uVar6, uVar4);
                     return 0x7f;
                 } else if (uVar6 == (uint32_t)(ctx->w02 & 1) &&
                            j == (uint32_t)((ctx->w02 >> 1) & 0x1f)) {
@@ -68,7 +68,7 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0_590ba0, (Obj590ba0 *obj, Ctx59
     if (selector == 0x80) {
         obj->mask[0] = 0;
         obj->mask[1] = 0;
-        CALL_CDECL(0x579810);
+        CALL(sub_579810);
         return 0x7f;
     }
     return 0;

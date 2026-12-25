@@ -23,7 +23,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
             if (((FIELD(uint32_t, (uint8_t *)0x00a55d74, idx) & 0xfffu) != 0) &&
                 ((FIELD(uint8_t, (uint8_t *)0x00a55d7a, idx) & 1u) == 0) &&
                 ((uint32_t)(FIELD(uint8_t, obj, 0x02) & 1u) != b1)) {
-                CALL_CDECL(0x5751e0, (uint32_t)(uintptr_t)obj, b1, b2, 0u, 0u);
+                CALL(sub_5751e0, (uint32_t)(uintptr_t)obj, b1, b2, 0u, 0u);
             }
         }
         return 0x7f;
@@ -34,7 +34,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
         return 0;
     }
 
-    uint32_t v = CALL_CDECL(0x583440, (uint32_t)(uintptr_t)obj, 0u);
+    uint32_t v = CALL(sub_583440, (uint32_t)(uintptr_t)obj, 0u);
     uint32_t lo = v & 0xffu;
     uint32_t hi = (v >> 8) & 0xffu;
     uint32_t idx = hi * 0x90u + (lo & 1u) * 0xd44u;
@@ -44,7 +44,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
         uint32_t f2 = FIELD(uint8_t, obj, 0x02);
         if ((f2 & 1u) == lo) {
             uint32_t arg2 = (((f2 >> 1) & 0x1fu) << 8) | (f2 & 1u);
-            CALL_CDECL(0x574990, f2 & 1u, arg2, v);
+            CALL(sub_574990, f2 & 1u, arg2, v);
             return 0;
         }
     }

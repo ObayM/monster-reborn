@@ -31,13 +31,13 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
     uint32_t t2 = FIELD(uint32_t, (void *)0xa52ee8u, idx2 * 4u);
     int32_t ebp = Sar32(t2 * 0xb0u, 16);
 
-    uint32_t gbit = (~(uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) & 1u;
+    uint32_t gbit = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u;
     uint32_t w = FIELD(uint16_t, self, 0x1c);
     uint32_t wc = (~w) & 1u;
     uint32_t bit14 = (w >> 14) & 1u;
     uint32_t sel = (bit14 + 2u * (gbit ^ wc)) * 0x5au;
 
-    uint32_t gameobj = CALL_THIS(0x41f2e0, self + 0xac, sel);
+    uint32_t gameobj = CALL(sub_41f2e0, self + 0xac, sel);
 
     uint32_t gvt = FIELD(uint32_t, (void *)(uint32_t)gameobj, 0);
     uint32_t gfn38 = FIELD(uint32_t, (void *)(uint32_t)gvt, 0x38);
@@ -74,7 +74,7 @@ GAME_FN(0x44f390, THISCALL, void, sub_44f390, (uint8_t *self, uint8_t *arg)) {
     uint32_t slotptr = FIELD(uint32_t, (void *)(uint32_t)slot, L10 * 8u + 4u);
     uint32_t f14 = FIELD(uint32_t, self, 0x14);
     uint32_t f18 = FIELD(uint32_t, self, 0x18);
-    CALL_CDECL(0x422c00, arg, (void *)(uint32_t)slotptr, f14, f18,
+    CALL(sub_422c00, arg, (void *)(uint32_t)slotptr, f14, f18,
                L24, L20, L20, (uint32_t)ebp);
 
     L10 = 2u;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adjusts the RGB bytes of a 4-byte color using lookup tables and clears the alpha byte */
-GAME_FN(0x4ed8a0, THISCALL, uint32_t, Color_AdjustByTable_4ed8a0, (uint8_t *self, const uint8_t *src, uint32_t index)) {
+GAME_FN(0x4ed8a0, THISCALL, uint32_t, Color_AdjustByTable, (uint8_t *self, const uint8_t *src, uint32_t index)) {
     uint32_t v = *(const uint8_t *)(uintptr_t)(0xa2ee04u + ((uint32_t)src[3] << 8) + index);
     uint32_t blk = v << 9;
 

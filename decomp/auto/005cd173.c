@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Converts a 12-byte extended-format value into packed 32- or 64-bit float bits using the supplied format descriptor. */
-GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert_5cd173, (uint8_t *src, uint32_t *out, uint8_t *cfg)) {
+GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert, (uint8_t *src, uint32_t *out, uint8_t *cfg)) {
     uint32_t signWord;
     uint32_t signMask;
     int32_t ebx;
@@ -30,18 +30,18 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert_5cd173, (uint8_t *src, u
 
     if (ebx == -0x3fff) {
         esi = 0u;
-        if (CALL_CDECL(0x5cd0cb, mant) != 0u) {
+        if (CALL(Triple_IsAllZero, mant) != 0u) {
             ret = 0u;
             goto pack;
         }
-        CALL_CDECL(0x5cd0bf, mant);
+        CALL(ZeroTriple_5cd0bf, mant);
         ret = 2u;
         goto pack;
     }
 
-    CALL_CDECL(0x5cd0a4, saved, mant);
+    CALL(MemCopy3Dwords_5cd0a4, saved, mant);
 
-    if (CALL_CDECL(0x5cd018, mant, FIELD(uint32_t, cfg, 0x08)) != 0u) {
+    if (CALL(Bitmap_ClearAt, mant, FIELD(uint32_t, cfg, 0x08)) != 0u) {
         ebx = ebx + 1;
     }
 
@@ -50,7 +50,7 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert_5cd173, (uint8_t *src, u
     diff = f4 - f8;
 
     if (ebx < (int32_t)diff) {
-        CALL_CDECL(0x5cd0bf, mant);
+        CALL(ZeroTriple_5cd0bf, mant);
         esi = 0u;
         ret = 2u;
         goto pack;
@@ -62,14 +62,14 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert_5cd173, (uint8_t *src, u
             esi = FIELD(uint32_t, cfg, 0x14);
             mant[0] &= 0x7fffffffu;
             esi = esi + (uint32_t)ebx;
-            CALL_CDECL(0x5cd0e6, mant, f3);
+            CALL(ShiftRight_5cd0e6, mant, f3);
             ret = 0u;
             goto pack;
         } else {
-            CALL_CDECL(0x5cd0bf, mant);
+            CALL(ZeroTriple_5cd0bf, mant);
             f3 = FIELD(uint32_t, cfg, 0x0c);
             mant[0] |= 0x80000000u;
-            CALL_CDECL(0x5cd0e6, mant, f3);
+            CALL(ShiftRight_5cd0e6, mant, f3);
             esi = FIELD(uint32_t, cfg, 0x14);
             esi = esi + FIELD(uint32_t, cfg, 0x00);
             ret = 1u;
@@ -78,10 +78,10 @@ GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert_5cd173, (uint8_t *src, u
     }
 
     esi = f4 - (uint32_t)ebx;
-    CALL_CDECL(0x5cd0a4, mant, saved);
-    CALL_CDECL(0x5cd0e6, mant, esi);
-    CALL_CDECL(0x5cd018, mant, FIELD(uint32_t, cfg, 0x08));
-    CALL_CDECL(0x5cd0e6, mant, FIELD(uint32_t, cfg, 0x0c) + 1u);
+    CALL(MemCopy3Dwords_5cd0a4, mant, saved);
+    CALL(ShiftRight_5cd0e6, mant, esi);
+    CALL(Bitmap_ClearAt, mant, FIELD(uint32_t, cfg, 0x08));
+    CALL(ShiftRight_5cd0e6, mant, FIELD(uint32_t, cfg, 0x0c) + 1u);
     esi = 0u;
     ret = 2u;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes an indexed slot: replaces old payload, allocates/constructs a new object, and invokes virtuals with the constructed stack struct */
-GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init_40ec00, (uint8_t *self, uint32_t index)) {
+GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init, (uint8_t *self, uint32_t index)) {
     uint32_t idx = index;
     uint32_t table = FIELD(uint32_t, self, 0x60);
     uint8_t *entry = (uint8_t *)(table + idx * 8u);
@@ -17,7 +17,7 @@ GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init_40ec00, (uint8_t *self, uint32_t
     uint32_t result;
 
     if (FIELD(uint8_t, entry, 0) != 0) {
-        uint32_t old = CALL_THIS(0x40f060, entry);
+        uint32_t old = CALL(sub_40f060, entry);
         if (old != 0) {
             uint32_t old_vtbl = FIELD(uint32_t, (uint8_t *)old, 0);
             CALL_THIS(FIELD(uint32_t, (uint8_t *)old_vtbl, 0), (uint8_t *)old, 1u);
@@ -27,11 +27,11 @@ GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init_40ec00, (uint8_t *self, uint32_t
         FIELD(uint32_t, entry, 4) = 0;
     }
 
-    alloc_ptr = CALL_CDECL(0x54a1d0, 0x80u);
+    alloc_ptr = CALL(new_54a1d0, 0x80u);
     *arg_slot = alloc_ptr;
 
     if (alloc_ptr != 0) {
-        ctor_ret = CALL_THIS(0x4a9cc0, (uint8_t *)alloc_ptr);
+        ctor_ret = CALL(sub_4a9cc0, (uint8_t *)alloc_ptr);
     } else {
         ctor_ret = 0;
     }
@@ -47,10 +47,10 @@ GAME_FN(0x40ec00, THISCALL, uint32_t, Slot_Init_40ec00, (uint8_t *self, uint32_t
     argbuf[2] = ORIG_STACK(uint32_t, -0x0c);
     argbuf[3] = ORIG_STACK(uint32_t, -0x08);
 
-    CALL_THIS(0x40e960, (uint8_t *)argbuf, (uint8_t *)src, (uint8_t *)arg_slot);
+    CALL(String_Construct, (uint8_t *)argbuf, (uint8_t *)src, (uint8_t *)arg_slot);
 
-    array_ret = CALL_THIS(0x40f050, self + 0x5c, idx);
-    obj = (uint8_t *)CALL_THIS(0x477c20, (uint8_t *)array_ret);
+    array_ret = CALL(Array_GetAt, self + 0x5c, idx);
+    obj = (uint8_t *)CALL(sub_477c20, (uint8_t *)array_ret);
     vtbl = FIELD(uint32_t, obj, 0);
     result = CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x54), obj,
                        argbuf[0], argbuf[1], argbuf[2], argbuf[3], 1u);

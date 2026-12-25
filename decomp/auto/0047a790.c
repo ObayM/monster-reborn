@@ -24,7 +24,7 @@ GAME_FN(0x47a790, THISCALL, void, TypeKey_47a790, (uint8_t *self))
     FIELD(uint32_t, self, 0x124) = key;
     CALL_STD(GAME_VAR(uint32_t, 0x5da238), key, FIELD(uint32_t, self, 0x10) >> 16, self + 0x14, out, 0);
     out[0] &= 0xff;
-    uint16_t special = CALL_THIS(0x47a370, self, out, self[0x10], 0);
+    uint16_t special = CALL(Accented_47a370, self, out, self[0x10], 0);
     if (special) out[0] = special;
     if (out[0] < 0x20) goto done;
 
@@ -48,9 +48,9 @@ GAME_FN(0x47a790, THISCALL, void, TypeKey_47a790, (uint8_t *self))
     if (WAITING && !accent) {
         alone = 1;
         if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') {
-            int small = CALL_CDECL(0x5c42cd, c) != 0;
+            int small = CALL(sub_5c42cd, c) != 0;
             /* flat: a row past its end runs into the next one */
-            int row = CALL_THIS(0x47a040, self, WAITING);
+            int row = CALL_THIS(AT_CountTrailingZeros_47a040, self, WAITING);
             uint16_t with = (&accented[0][0])[52 * row + (int)out[0] - 'A' - 6 * small];
             if (with != out[0]) { out[0] = with; alone = 0; }
         }
@@ -59,9 +59,9 @@ GAME_FN(0x47a790, THISCALL, void, TypeKey_47a790, (uint8_t *self))
     if (accent) out[1] = out[0];
     else if (WAITING && alone) {
         out[1] = out[0];
-        out[0] = GAME_VAR(uint16_t, 0x5db9b8 + CALL_THIS(0x47a040, self, WAITING) * 4);
+        out[0] = GAME_VAR(uint16_t, 0x5db9b8 + CALL_THIS(AT_CountTrailingZeros_47a040, self, WAITING) * 4);
     } else out[1] = 0;
-    CALL_CDECL(0x5c442d, TYPED, out, 3);
+    CALL(sub_5c442d, TYPED, out, 3);
     FIELD(uint32_t, self, 0x11c) = 2;
     WAITING = 0;
 done:

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor: tears down members at +0xac (shared ref), +0x20 (string-like), +0x7c (vector), then base dtor */
-GAME_FN(0x416890, THISCALL, uint32_t, sub_416890_416890, (uint8_t *self)) {
+GAME_FN(0x416890, THISCALL, uint32_t, sub_416890, (uint8_t *self)) {
     uint8_t *ref = self + 0xac;
     uint8_t *sub = self + 0x20;
     uint8_t *vec = sub + 0x5c;
@@ -30,7 +30,7 @@ GAME_FN(0x416890, THISCALL, uint32_t, sub_416890_416890, (uint8_t *self)) {
     if (cur != 0) {
         cnt = FIELD(uint8_t, cur - 1, 0);
         if (cnt == 0 || cnt == 0xff) {
-            CALL_CDECL(0x54a2d0, cur - 1);
+            CALL(sub_54a2d0, cur - 1);
         } else {
             FIELD(uint8_t, cur - 1, 0) = (uint8_t)(cnt - 1);
         }
@@ -46,18 +46,18 @@ GAME_FN(0x416890, THISCALL, uint32_t, sub_416890_416890, (uint8_t *self)) {
     begin = FIELD(uint32_t, sub, 0x60);
     (void)end;
 
-    CALL_THIS(0x413a00, vec, begin, FIELD(uint32_t, vec, 8));
+    CALL_THIS(AT_Range_DestroyObjects, vec, begin, FIELD(uint32_t, vec, 8));
     FIELD(uint32_t, vec, 8) = begin;
     p = FIELD(uint32_t, vec, 4);
     while (p != begin) {
-        CALL_THIS(0x40f0a0, p, 0);
+        CALL(Obj_ScalarDelete_40f0a0, p, 0);
         p += 8;
     }
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, vec, 4));
+    CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
     FIELD(uint32_t, vec, 4) = 0;
     FIELD(uint32_t, vec, 8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;
 
-    CALL_THIS(0x549630, sub);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, sub);
+    return CALL(sub_45cfe0, self);
 }

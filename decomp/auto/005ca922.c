@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT small-block heap: allocate a new region descriptor (0x14 bytes) with its 0x41c4 header and 1MB reserved address range */
-GAME_FN(0x5ca922, CDECLCALL, uint32_t *, sbh_AllocNewRegion_5ca922, (void)) {
+GAME_FN(0x5ca922, CDECLCALL, uint32_t *, sbh_AllocNewRegion, (void)) {
     uint32_t *r;
     uint32_t cnt = GAME_VAR(uint32_t, 0xa596f4);
     uint32_t cap = GAME_VAR(uint32_t, 0xa596e4);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* move-assign a range of 8-byte {flag, owner ptr} elements from [first,last) to dest; returns dest end */
-GAME_FN(0x479750, CDECLCALL, char *, Range_MoveFlagPtr_479750, (char *first, char *last, char *dest)) {
+GAME_FN(0x479750, CDECLCALL, char *, Range_MoveFlagPtr, (char *first, char *last, char *dest)) {
     if (first == last) {
         return dest;
     }

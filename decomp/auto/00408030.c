@@ -21,8 +21,8 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     }
 
     if (state == 0u) {
-        uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffffu;
-        CALL_CDECL(0x403bc0, side, id);
+        uint32_t id = CALL(Card_GetId, card) & 0xffffu;
+        CALL(sub_403bc0, side, id);
 
         uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = x ^ (((x + 1u) ^ x) & 0x7fu);
@@ -56,7 +56,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
             uint32_t arg = (side & 0xffu) | (rowLow << 8) |
                            (bit0 << 16) | ((1u - bit1) << 24);
 
-            CALL_THIS(0x40cd70, rowLow << 8, 2u, arg);
+            CALL_THIS(AT_sub_40cd70, rowLow << 8, 2u, arg);
         }
 
         uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
@@ -71,10 +71,10 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
         FIELD(uint16_t, entry, 4) = counter;
         GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(counter + 1u);
 
-        CALL_CDECL(0x570710, side, row, 1u, 1u);
+        CALL(Flags_SetBit_570710, side, row, 1u, 1u);
 
-        uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffffu;
-        CALL_CDECL(0x403bf0, side, id);
+        uint32_t id = CALL(Card_GetId, card) & 0xffffu;
+        CALL(sub_403bf0, side, id);
 
         uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = x ^ (((x + 1u) ^ x) & 0x7fu);

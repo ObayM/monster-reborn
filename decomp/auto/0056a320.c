@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* counts slots 5..(10 or 11) of a player's table (player = param1&1) that are occupied and match flag-bit filters */
-GAME_FN(0x56a320, CDECLCALL, uint32_t, sub_56a320_56a320, (uint32_t player, int32_t a, int32_t b, int32_t extra)) {
+GAME_FN(0x56a320, CDECLCALL, uint32_t, sub_56a320, (uint32_t player, int32_t a, int32_t b, int32_t extra)) {
     uint32_t count = 0;
     int32_t limit = (extra != 0) + 10;
     uint32_t i = 5;

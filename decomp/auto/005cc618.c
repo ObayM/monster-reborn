@@ -2,8 +2,8 @@
 
 /* MSVC exception handler: locates the active handler record and dispatches the filter or handler. */
 GAME_FN(0x5cc618, CDECLCALL, int32_t, ExceptHandler_5cc618, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t *ptd = (uint32_t *)CALL_CDECL(0x5c6db3);
-    uint32_t *ctx = (uint32_t *)CALL_CDECL(0x5cc756, param_1,
+    uint32_t *ptd = (uint32_t *)CALL(getptd_5c6db3);
+    uint32_t *ctx = (uint32_t *)CALL(FindEntry_5cc756, param_1,
                                            FIELD(uint32_t, ptd, 0x50));
 
     if (ctx == NULL) {

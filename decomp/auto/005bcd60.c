@@ -17,6 +17,6 @@ GAME_FN(0x5bcd60, CDECLCALL, uint32_t, sub_5bcd60,
     GAME_VAR(uint16_t, 0xa57810) = (uint16_t)value;
 
     bytes = (uint32_t)count * 2u;
-    CALL_CDECL(0x5bde10, 0xa57812, param3, bytes);
-    return CALL_CDECL(0x5bccc0);
+    CALL(MemCopy_5bde10, 0xa57812, param3, bytes);
+    return CALL(sub_5bccc0);
 }

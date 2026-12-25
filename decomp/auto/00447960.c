@@ -3,8 +3,8 @@
 /* constructor: two bases, then the vtables and its own fields */
 GAME_FN(0x447960, THISCALL, uint8_t *, sub_447960, (uint8_t *self)) {
     uint8_t *picture = self + 0x10, unused[2] = { 0 };
-    CALL_THIS(0x45cf80, self, 1);
-    CALL_THIS(0x549520, picture);
+    CALL(sub_45cf80, self, 1);
+    CALL(sub_549520, picture);
     FIELD(uint8_t, picture, 0x5c) = unused[0];
     FIELD(uint32_t, picture, 0x60) = 0;
     FIELD(uint32_t, picture, 0x64) = 0;

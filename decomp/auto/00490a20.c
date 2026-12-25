@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Assigns a string to a reference-counted string member and checks the adjusted object. */
-GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign_490a20,
+GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign,
         (uint8_t *self, const char *str, uint32_t flag)) {
     uint32_t base = (uint32_t)self - *(uint32_t *)(self - 4);
 
@@ -20,7 +20,7 @@ GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign_490a20,
         len++;
     }
     if (len > 0xfffffffdU) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     uint8_t *strObj = (uint8_t *)(base - 0x38U);
@@ -40,21 +40,21 @@ GAME_FN(0x490a20, THISCALL, uint32_t, RefString_Assign_490a20,
     }
 
     if (len == 0) {
-        CALL_THIS(0x402850, strObj, 1);
+        CALL(RefString_Release, strObj, 1);
         goto done;
     }
 
     {
         uint32_t cap = *(uint32_t *)((uint8_t *)base - 0x2cU);
         if (cap > 0x1fU || cap < len) {
-            CALL_THIS(0x402850, strObj, 1);
+            CALL(RefString_Release, strObj, 1);
             goto string_copy;
         }
         goto manual_copy;
     }
 
 string_copy:
-    CALL_THIS(0x402aa0, strObj, len);
+    CALL(String_Copy, strObj, len);
 
 manual_copy:
     {
@@ -88,7 +88,7 @@ manual_copy:
 
 done:
     {
-        uint32_t result = CALL_THIS(0x48ffe0, (uint8_t *)(base - 0x6cU));
+        uint32_t result = CALL(sub_48ffe0, (uint8_t *)(base - 0x6cU));
         if (result != 0) {
             *(uint8_t *)((uint8_t *)base - 0x56U) = 0;
             return result & 0xffffff00U;

@@ -7,49 +7,49 @@ GAME_FN(0x485a70, THISCALL, void, sub_485a70, (uint8_t *self)) {
     uint32_t vt;
 
     FIELD(uint32_t, self, 0x11e4) = 0x5db008;
-    CALL_THIS(0x448db0, self + 0x11e4);
+    CALL(SharedRef_Release_448db0, self + 0x11e4);
     FIELD(uint32_t, self, 0x11e4) = 0x5da448;
 
-    CALL_THIS(0x402850, self + 0x11d4, 1);
-    CALL_THIS(0x40eb30, self + 0x1158);
-    CALL_THIS(0x45cfe0, self + 0x1148);
+    CALL(RefString_Release, self + 0x11d4, 1);
+    CALL(sub_40eb30, self + 0x1158);
+    CALL(sub_45cfe0, self + 0x1148);
 
-    CALL_THIS(0x43ffd0, self + 0x1134);
+    CALL(Vector_DestroyAll, self + 0x1134);
     FIELD(uint32_t, self, 0x1124) = 0x5db058;
-    CALL_THIS(0x443050, self + 0x1124);
+    CALL(SharedRef_Release, self + 0x1124);
     FIELD(uint32_t, self, 0x1124) = 0x5da448;
 
     FIELD(uint32_t, self, 0x1114) = 0x5dbc78;
-    CALL_THIS(0x443050, self + 0x1114);
+    CALL(SharedRef_Release, self + 0x1114);
     FIELD(uint32_t, self, 0x1114) = 0x5da448;
 
     FIELD(uint32_t, self, 0x518) = 0x5db7ec;
-    CALL_THIS(0x43ffd0, self + 0x10f8);
-    CALL_THIS(0x46a930, self + 0xf94);
-    CALL_THIS(0x43ffd0, self + 0xf80);
+    CALL(Vector_DestroyAll, self + 0x10f8);
+    CALL(Object_Cleanup_46a930, self + 0xf94);
+    CALL(Vector_DestroyAll, self + 0xf80);
 
     FIELD(uint32_t, self, 0xf70) = 0x5db7f0;
-    CALL_THIS(0x443050, self + 0xf70);
+    CALL(SharedRef_Release, self + 0xf70);
     FIELD(uint32_t, self, 0xf70) = 0x5da448;
-    CALL_THIS(0x448fd0, self + 0xf60);
+    CALL(RefNode_Destroy_448fd0, self + 0xf60);
 
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0xe7c), 0x18, 9, 0x4941c0);
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0xe0c), 0x1c, 4, 0x482db0);
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0x724), 0xd8, 8, 0x463a40);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0xe7c), 0x18, 9, AT_Vector_FreeEntries);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0xe0c), 0x1c, 4, AT_Holder_ReleaseData);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x724), 0xd8, 8, AT_Obj_Destroy_463a40);
 
-    CALL_THIS(0x40ddb0, self + 0x62c);
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0x5c8), 0x10, 4, 0x43ffd0);
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0x588), 0x10, 4, 0x43ffd0);
-    CALL_THIS(0x477a00, self + 0x578);
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0x538), 0x10, 4, 0x43ffd0);
+    CALL(sub_40ddb0, self + 0x62c);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x5c8), 0x10, 4, AT_Vector_DestroyAll);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x588), 0x10, 4, AT_Vector_DestroyAll);
+    CALL(SharedRef_Dtor_477a00, self + 0x578);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x538), 0x10, 4, AT_Vector_DestroyAll);
 
-    CALL_THIS(0x4a9db0, self + 0x48c);
+    CALL(sub_4a9db0, self + 0x48c);
 
-    CALL_THIS(0x40ddb0, self + 0x400);
-    CALL_THIS(0x41c2a0, self + 0x39c);
-    CALL_THIS(0x4a9db0, self + 0x31c);
-    CALL_THIS(0x40ddb0, self + 0x290);
-    CALL_THIS(0x41b080, self + 0xa0);
+    CALL(sub_40ddb0, self + 0x400);
+    CALL(SharedRefHolder_Dtor, self + 0x39c);
+    CALL(sub_4a9db0, self + 0x31c);
+    CALL(sub_40ddb0, self + 0x290);
+    CALL(sub_41b080, self + 0xa0);
 
     FIELD(uint32_t, self, 0x9c) = 0x5da888;
 
@@ -70,7 +70,7 @@ GAME_FN(0x485a70, THISCALL, void, sub_485a70, (uint8_t *self)) {
         }
     }
 
-    CALL_THIS(0x402850, self + 0x8c, 1);
-    CALL_THIS(0x40eb30, self + 0x10);
+    CALL(RefString_Release, self + 0x8c, 1);
+    CALL(sub_40eb30, self + 0x10);
     FIELD(uint32_t, self, 0x0) = 0x5db258;
 }

@@ -19,13 +19,13 @@ GAME_FN(0x404460, CDECLCALL, void, sub_404460, (void)) {
             return;
         }
         if (v & 2) {
-            CALL_CDECL(0x449780, a, idx + kind);
+            CALL(sub_449780, a, idx + kind);
         }
         return;
     }
 
     if (kind == 0xe) {
-        uint32_t rec = CALL_CDECL(0x41cf60, a, 0xe);
+        uint32_t rec = CALL(Record_GetSubBlock, a, 0xe);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         if ((v & 0x7f) == 0) {
             uint32_t t = ((v + 1) ^ v) & 0x7f;
@@ -48,7 +48,7 @@ GAME_FN(0x404460, CDECLCALL, void, sub_404460, (void)) {
     }
 
     {
-        uint32_t rec = CALL_CDECL(0x41cee0, a, kind, idx);
+        uint32_t rec = CALL(Slot_GetEntry, a, kind, idx);
         if (rec != 0) {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
             if ((v & 0x7f) == 0) {

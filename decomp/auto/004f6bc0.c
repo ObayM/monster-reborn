@@ -10,7 +10,7 @@ static uint32_t BlendAdd_4f6bc0(uint32_t c, uint32_t p) {
 
 GAME_FN(0x4f6bc0, CDECLCALL, uint32_t, sub_4f6bc0, (uint32_t unused, uint8_t *surface, uint32_t colour, int32_t *rect)) {
     int32_t buf[4];
-    int32_t *r = (int32_t *)CALL_THIS(0x496c10, surface, buf, rect);
+    int32_t *r = (int32_t *)CALL(Rect_Clamp, surface, buf, rect);
     int32_t stride = (int32_t)FIELD(uint32_t, surface, 8);
     uint32_t base = FIELD(uint32_t, surface, 4);
     int32_t x0 = r[0];
@@ -33,7 +33,7 @@ GAME_FN(0x4f6bc0, CDECLCALL, uint32_t, sub_4f6bc0, (uint32_t unused, uint8_t *su
                     uint8_t *pp = (uint8_t *)(p + (uint32_t)k * 3u);
                     uint32_t pix = (uint32_t)pp[0] | ((uint32_t)pp[1] << 8) | ((uint32_t)pp[2] << 16);
                     uint32_t v = BlendAdd_4f6bc0(c, pix);
-                    CALL_THIS(0x4f6bb0, pp, v);
+                    CALL(sub_4f6bb0, pp, v);
                 }
                 for (k = 5; k < 8; k++) {
                     uint8_t *pp = (uint8_t *)(p + (uint32_t)k * 3u);

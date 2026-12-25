@@ -12,7 +12,7 @@ GAME_FN(0x5ad740, CDECLCALL, void, sub_5ad740, (uint32_t p1, uint32_t p2, uint32
         v = (v & 0xffffbfffu) | 0x8000;
     }
     GAME_VAR(uint32_t, 0xa55080) = v;
-    e = CALL_CDECL(0x5699c0, 0x47f);
+    e = CALL(sub_5699c0, 0x47f);
     v = GAME_VAR(uint32_t, 0xa55080);
     if (e != 0) v |= 0x4000;
     if (p4 != 0) {
@@ -49,6 +49,6 @@ GAME_FN(0x5ad740, CDECLCALL, void, sub_5ad740, (uint32_t p1, uint32_t p2, uint32
         GAME_VAR(uint16_t, 0xa5508e) = (uint16_t)w;
         GAME_VAR(uint32_t, 0xa55084) = (tv & 0xfff) | old84;
     }
-    CALL_CDECL(0x59d040, p1);
-    CALL_CDECL(0x5ad8c0);
+    CALL(sub_59d040, p1);
+    CALL(sub_5ad8c0);
 }

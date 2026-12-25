@@ -20,7 +20,7 @@ static void Copy5Dwords(uint32_t dst, uint32_t src) {
 }
 
 /* Inserts count copies of a 20-byte value at pos in a vector, growing the buffer if needed. */
-GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN_548bd0,
+GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN,
         (Vec20 *self, uint32_t pos, uint32_t count, uint32_t value)) {
     uint32_t end0 = self->end;
     uint32_t rem_cap = (uint32_t)((int32_t)(self->cap - end0) / 20);
@@ -39,7 +39,7 @@ GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN_548bd0,
 
         uint32_t raw_cap = size + maxcnt;
         uint32_t alloc_cap = ((int32_t)raw_cap < 0) ? 0u : raw_cap;
-        uint32_t newbuf = CALL_CDECL(0x54a1d0, alloc_cap * 20u);
+        uint32_t newbuf = CALL(new_54a1d0, alloc_cap * 20u);
 
         uint32_t src = begin0;
         uint32_t dst = newbuf;
@@ -72,7 +72,7 @@ GAME_FN(0x548bd0, THISCALL, uint32_t, Vec20_InsertN_548bd0,
             }
         }
 
-        CALL_CDECL(0x54a2d0, begin0);
+        CALL(sub_54a2d0, begin0);
         self->cap = newbuf + raw_cap * 20u;
 
         if (begin0 == 0) {

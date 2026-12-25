@@ -11,7 +11,7 @@ _Static_assert(offsetof(Obj_4137c0, field04) == 4 && offsetof(Obj_4137c0, field0
                offsetof(Obj_4137c0, field0c) == 0xc, "Obj_4137c0");
 
 /* initializes a small descriptor object from two arguments */
-GAME_FN(0x4137c0, THISCALL, Obj_4137c0 *, Obj_4137c0_Init_4137c0, (Obj_4137c0 *self, uint32_t a, uint32_t *b)) {
+GAME_FN(0x4137c0, THISCALL, Obj_4137c0 *, Obj_4137c0_Init, (Obj_4137c0 *self, uint32_t a, uint32_t *b)) {
     uint32_t v;
     self->field00 = *b;
     v = *b + 0xff0;

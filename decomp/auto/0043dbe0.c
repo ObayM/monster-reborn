@@ -7,11 +7,11 @@ GAME_FN(0x43dbe0, THISCALL, void, DrawSummon_43dbe0, (uint8_t *self, uint32_t ds
     int time = FIELD(int, self, 0x10) + 8, i, w, h, size[2];
     uint32_t spot = FIELD(uint16_t, self, 0x18), pic;
     FIELD(int, self, 0x10) = time;
-    uint64_t at = CALL_CDECL64(0x45c140, spot & 1, spot >> 1 & 0x1f, spot >> 6 & 0xff);
+    uint64_t at = CALL64(sub_45c140, spot & 1, spot >> 1 & 0x1f, spot >> 6 & 0xff);
     int x = (uint32_t)at, y = at >> 32, card_w = GAME_VAR(int, 0x5f3004), card_h = GAME_VAR(int, 0x5f3008);
     if (FIELD(int, self, 0x10) < 0x80) {
-        pic = CALL_THIS(0x417f40, PICTURES, FIELD(uint32_t, self, 0x14));
-        CALL_CDECL(0x4226c0, dst, pic, x - card_w / 2, y - card_h / 2, ((GAME_VAR(uint8_t, 0xa54e5c) ^ FIELD(uint16_t, self, 0x18)) & 1) * 180, 0x10000);
+        pic = CALL(sub_417f40, PICTURES, FIELD(uint32_t, self, 0x14));
+        CALL(Sprite_DrawRotated, dst, pic, x - card_w / 2, y - card_h / 2, ((GAME_VAR(uint8_t, Duel_Seats) ^ FIELD(uint16_t, self, 0x18)) & 1) * 180, 0x10000);
     }
     if (FIELD(int, self, 0x10) > 0x80) {
         i = 2;

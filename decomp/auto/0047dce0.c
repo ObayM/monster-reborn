@@ -32,7 +32,7 @@ GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
         snap[off] = g[off];
     }
 
-    CALL_THIS(0x54d420, (uint32_t)&obj);
+    CALL(Object_Ctor_54d420, (uint32_t)&obj);
 
     allocbyte = (uint32_t)ORIG_STACK(uint8_t, 0x13);
 
@@ -47,7 +47,7 @@ GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
         len++;
     }
 
-    ok = CALL_THIS(0x402980, (uint32_t)&tmp, len, 1u);
+    ok = CALL(StrBuf_Reserve, (uint32_t)&tmp, len, 1u);
     if ((ok & 0xffu) != 0) {
         uint8_t *dst = (uint8_t *)tmp.ptr;
         const char *src = (const char *)0x5ebac4;
@@ -59,9 +59,9 @@ GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
         dst[len] = 0;
     }
 
-    CALL_THIS(0x54d580, (uint32_t)&obj, allocbyte, tmp.ptr, tmp.len, tmp.res);
+    CALL(sub_54d580, (uint32_t)&obj, allocbyte, tmp.ptr, tmp.len, tmp.res);
 
-    CALL_CDECL(0x4834a0);
+    CALL(sub_4834a0);
 
     for (off = 0; off < 0x8b6; off += 2) {
         if ((snap[off >> 1] & 0x4000u) != 0) {
@@ -72,5 +72,5 @@ GAME_FN(0x47dce0, CDECLCALL, uint32_t, sub_47dce0, (void)) {
     CALL_CDECL(0x5be090);
 
     CALL_THIS(0x54d660, (uint32_t)&obj);
-    return CALL_THIS(0x54d450, (uint32_t)&obj);
+    return CALL(sub_54d450, (uint32_t)&obj);
 }

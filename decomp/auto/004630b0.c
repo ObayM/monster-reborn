@@ -25,7 +25,7 @@ static void ReleaseRef32(uint32_t p) {
         if (b != 0 && b != 0xff) {
             *(uint8_t *)(p - 1) = (uint8_t)(b - 1);
         } else {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         }
     }
 }
@@ -42,20 +42,20 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
     uint32_t offset;
 
     if (self->str.len == 0) {
-        CALL_THIS(0x403f40, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
+        CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
     } else {
         uint32_t thisEnd;
         uint32_t argEnd;
         uint8_t c1;
         uint8_t c2;
 
-        CALL_THIS(0x44ee30, (uint32_t)&self->str);
+        CALL(sub_44ee30, (uint32_t)&self->str);
         thisEnd = self->str.ptr;
         if (thisEnd != 0) {
             thisEnd += self->str.len;
         }
 
-        CALL_THIS(0x44ee30, (uint32_t)argStr);
+        CALL(sub_44ee30, (uint32_t)argStr);
         argEnd = argStr->ptr;
         if (argEnd != 0) {
             argEnd += argStr->len;
@@ -65,15 +65,15 @@ GAME_FN(0x4630b0, THISCALL, int32_t, FindMatchIndex_4630b0,
         c2 = *(uint8_t *)(argEnd - 1);
 
         if (c1 == c2 || self->field0 >= 15) {
-            CALL_THIS(0x403f40, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
         } else {
-            CALL_THIS(0x404140, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
+            CALL(String_AppendSub, (uint32_t)&self->str, (uint32_t)argStr, 0, GAME_VAR(uint32_t, 0x5da354));
         }
     }
 
     *(uint8_t *)temp1 = (uint8_t)startIndex;
     self->field0 = 0;
-    CALL_THIS(0x402850, (uint32_t)temp1, 0);
+    CALL(RefString_Release, (uint32_t)temp1, 0);
 
     {
         uint32_t begin = *(uint32_t *)(self->field18 + 4);
@@ -113,14 +113,14 @@ scan_again:
             id = *(uint32_t *)(elem + 0x50);
         }
 
-        pStr = CALL_CDECL(0x402290, id);
+        pStr = CALL(sub_402290, id);
         n = 0;
         while (*(uint8_t *)(pStr + n) != 0) {
             n++;
         }
-        CALL_THIS(0x412b10, (uint32_t)temp1, pStr, n);
+        CALL(String_AssignN, (uint32_t)temp1, pStr, n);
 
-        CALL_CDECL(0x47a060, (uint32_t)temp1);
+        CALL(String_MapHighChars, (uint32_t)temp1);
 
         eaxLen = temp1->len;
         if ((int32_t)eaxLen > 0) {
@@ -133,7 +133,7 @@ scan_again:
                 if (eaxLen < i || ecx == 0) {
                     src = (uint8_t *)0x5da40c;
                 } else {
-                    CALL_THIS(0x44ee30, (uint32_t)temp1);
+                    CALL(sub_44ee30, (uint32_t)temp1);
                     ecx = temp1->ptr;
                     eaxLen = temp1->len;
                     src = (uint8_t *)(ecx + i);
@@ -142,13 +142,13 @@ scan_again:
                 if (eaxLen < i || ecx == 0) {
                     dst = (uint8_t *)0x5da40c;
                 } else {
-                    CALL_THIS(0x44ee30, (uint32_t)temp1);
+                    CALL(sub_44ee30, (uint32_t)temp1);
                     dst = (uint8_t *)(temp1->ptr + i);
                 }
 
                 {
                     int8_t ch = (int8_t)*src;
-                    uint32_t lc = CALL_CDECL(0x5c4193, (uint32_t)(int32_t)ch);
+                    uint32_t lc = CALL(CRT_ToLower_5c4193, (uint32_t)(int32_t)ch);
                     *dst = (uint8_t)lc;
                 }
 
@@ -157,8 +157,8 @@ scan_again:
             } while ((int32_t)eaxLen > (int32_t)i);
         }
 
-        CALL_THIS(0x421d20, (uint32_t)temp1, (uint32_t)temp2, 0, self->str.len);
-        retPtr = CALL_THIS(0x421d20, (uint32_t)temp1, (uint32_t)temp3, 0, self->str.len);
+        CALL(String_Substr, (uint32_t)temp1, (uint32_t)temp2, 0, self->str.len);
+        retPtr = CALL(String_Substr, (uint32_t)temp1, (uint32_t)temp3, 0, self->str.len);
 
         tlen = *(uint32_t *)(retPtr + 8);
         tptr = *(uint32_t *)(retPtr + 4);
@@ -166,18 +166,18 @@ scan_again:
             tptr = 0x5da40c;
         }
 
-        cmpResult = CALL_THIS(0x4796e0, (uint32_t)&self->str, 0, self->str.len, tptr, tlen);
+        cmpResult = CALL(String_CompareSub, (uint32_t)&self->str, 0, self->str.len, tptr, tlen);
 
-        CALL_THIS(0x402850, (uint32_t)temp3, 1);
+        CALL(RefString_Release, (uint32_t)temp3, 1);
 
         if (cmpResult == 0) {
-            CALL_THIS(0x402850, (uint32_t)temp2, 1);
-            CALL_THIS(0x402850, (uint32_t)temp1, 1);
+            CALL(RefString_Release, (uint32_t)temp2, 1);
+            CALL(RefString_Release, (uint32_t)temp1, 1);
             ReleaseRef32(argStr->ptr);
             return curIndex;
         }
 
-        CALL_THIS(0x402850, (uint32_t)temp2, 1);
+        CALL(RefString_Release, (uint32_t)temp2, 1);
 
         {
             int32_t newCur = (int32_t)((uint32_t)curIndex + 1);

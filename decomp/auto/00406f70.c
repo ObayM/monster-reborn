@@ -13,17 +13,17 @@ _Static_assert(offsetof(LocalSharedRef_406f70, vtbl) == 0x00 &&
                offsetof(LocalSharedRef_406f70, prev) == 0x0c,
                "LocalSharedRef_406f70");
 
-GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70_406f70, (void)) {
+GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
     uint32_t cardArg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, 0xa550a0)) >> 15;
 
-    uint32_t cardId = CALL_CDECL(0x402460, cardArg) & 0xffffu;
+    uint32_t cardId = CALL(Card_GetIntID, cardArg) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
 
     if (state == 0) {
-        if (CALL_CDECL(0x402690, cardId) != 0) {
-            uint32_t playedId = CALL_CDECL(0x4022e0, cardId) & 0xffffu;
-            CALL_CDECL(0x403bf0, playerBit, playedId, cardId);
+        if (CALL(sub_402690, cardId) != 0) {
+            uint32_t playedId = CALL(Card_GetId, cardId) & 0xffffu;
+            CALL(sub_403bf0, playerBit, playedId, cardId);
         }
 
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
@@ -50,12 +50,12 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70_406f70, (void)) {
             it += 0x10;
         }
 
-        uint32_t allocated = CALL_CDECL(0x54a1d0, 0x134);
+        uint32_t allocated = CALL(new_54a1d0, 0x134);
         uint32_t newObj;
         if (allocated == 0) {
             newObj = 0;
         } else {
-            newObj = CALL_THIS(0x450730, (void *)allocated, cardId);
+            newObj = CALL(CardListMgr_Ctor, (void *)allocated, cardId);
         }
 
         uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
@@ -78,10 +78,10 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70_406f70, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(vecSelf + 8);
-        CALL_THIS(0x40c3e0, (void *)vecSelf, pos, (uint32_t)slot);
+        CALL(Vec16_Insert_40c3e0, (void *)vecSelf, pos, (uint32_t)slot);
 
         s[0] = 0x5da438u;
-        CALL_THIS(0x443050, (void *)slot);
+        CALL(SharedRef_Release, (void *)slot);
 
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t t = ((v + 1) ^ v) & 0x7fu;

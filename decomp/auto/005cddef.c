@@ -8,11 +8,11 @@ GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
     uint32_t tbl = 0xa585c0;
     uint32_t p;
 
-    CALL_CDECL(0x5c646e, 0x12);
+    CALL(CrtLock_5c646e, 0x12);
     for (;;) {
         p = GAME_VAR(uint32_t, tbl);
         if (p == 0) {
-            uint32_t m = CALL_CDECL(0x5c5b32, 0x480);
+            uint32_t m = CALL(malloc_5c5b32, 0x480);
             if (m != 0) {
                 uint32_t q = m;
                 GAME_VAR(uint32_t, 0xa586c0) += 0x20;
@@ -26,7 +26,7 @@ GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
                     q += 0x24;
                 }
                 result = idx << 5;
-                CALL_CDECL(0x5ce04f, result);
+                CALL(CRT_LockIndexed, result);
             }
             break;
         }
@@ -35,12 +35,12 @@ GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
             while (p < GAME_VAR(uint32_t, tbl) + 0x480) {
                 if ((FIELD(uint8_t, p, 4) & 1) == 0) {
                     if (FIELD(uint32_t, p, 8) == 0) {
-                        CALL_CDECL(0x5c646e, 0x11);
+                        CALL(CrtLock_5c646e, 0x11);
                         if (FIELD(uint32_t, p, 8) == 0) {
                             CALL_STD(GAME_VAR(uint32_t, 0x5da1b8), p + 0xc);
                             FIELD(uint32_t, p, 8) += 1;
                         }
-                        CALL_CDECL(0x5c64cf, 0x11);
+                        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x11);
                     }
                     CALL_STD(GAME_VAR(uint32_t, 0x5da1fc), p + 0xc);
                     if ((FIELD(uint8_t, p, 4) & 1) == 0) {
@@ -60,6 +60,6 @@ GAME_FN(0x5cddef, CDECLCALL, int32_t, AllocIoSlot_5cddef, (void)) {
         idx++;
         if ((int32_t)tbl >= (int32_t)0xa586c0) break;
     }
-    CALL_CDECL(0x5c64cf, 0x12);
+    CALL(LeaveCriticalSectionByIndex_5c64cf, 0x12);
     return result;
 }

@@ -7,7 +7,7 @@ typedef struct VecElem413950 {
 _Static_assert(offsetof(VecElem413950, obj) == 4 && sizeof(VecElem413950) == 8, "VecElem413950");
 
 /* vector<{flag,obj*}>::erase(first, last): shifts the tail down and deletes the leftover owned objects */
-GAME_FN(0x413950, THISCALL, VecElem413950 *, Vec_Erase_413950, (void *self, VecElem413950 *first, VecElem413950 *last)) {
+GAME_FN(0x413950, THISCALL, VecElem413950 *, Vec_Erase, (void *self, VecElem413950 *first, VecElem413950 *last)) {
     VecElem413950 *end = FIELD(VecElem413950 *, self, 8);
     VecElem413950 *dst = first;
     VecElem413950 *src = last;

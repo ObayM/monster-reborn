@@ -6,7 +6,7 @@ GAME_FN(0x417cf0, THISCALL, uint32_t, sub_417cf0, (uint8_t *self)) {
     uint8_t *sub = g + 0x38c;
 
     if (*(uint32_t *)(sub + 0x28) == 0) {
-        uint32_t objret = CALL_CDECL(0x54d760);
+        uint32_t objret = CALL(sub_54d760);
         uint8_t *emb = sub + 0x24;
         uint8_t *vt = *(uint8_t **)emb;
         CALL_THIS(*(uint32_t *)(vt + 4), emb);

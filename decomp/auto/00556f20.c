@@ -48,8 +48,8 @@ GAME_FN(0x556f20, CDECLCALL, uint32_t, sub_556f20,
     flags = GAME_VAR(uint8_t, 0xa52ecd);
     if ((flags & 1u) == 0) {
         GAME_VAR(uint8_t, 0xa52ecd) = (uint8_t)(flags | 1u);
-        CALL_THIS(0x55dcf0, (void *)(uintptr_t)0xa52ecc);
-        CALL_CDECL(0x5c387c, 0x5571e0u);
+        CALL(Cosines_Init, (void *)(uintptr_t)0xa52ecc);
+        CALL(sub_5c387c, 0x5571e0u);
     }
 
     height = FIELD(int32_t, frame, 4);

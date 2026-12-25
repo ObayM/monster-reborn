@@ -5,7 +5,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t hi = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t arg0 = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    uint32_t local14 = CALL_CDECL(0x402460, hi) & 0xffffu;
+    uint32_t local14 = CALL(Card_GetIntID, hi) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
     uint32_t a4 = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     uint32_t kind = (uint32_t)GAME_VAR(uint16_t, 0xa550a6);
@@ -48,34 +48,34 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
         } while (p != FIELD(uint32_t, base, 0x1330));
     }
 
-    r = CALL_CDECL(0x41cee0, arg0, a4, 0);
-    e = CALL_THIS(0x418b50, r, buf16p);
+    r = CALL(Slot_GetEntry, arg0, a4, 0);
+    e = CALL(GetField24_418b50, r, buf16p);
     *(volatile uint16_t *)(frame + 0x10) = *(volatile uint16_t *)(uintptr_t)e;
 
     if (kind == 2) {
-        o = CALL_CDECL(0x54a1d0, 0x188);
+        o = CALL(new_54a1d0, 0x188);
         if (o != 0) {
-            v = CALL_THIS(0x44fcc0, o, local14, ptr10);
+            v = CALL(EffectSummonCtor_44fcc0, o, local14, ptr10);
         } else {
             v = 0;
         }
         base = GAME_VAR(uint32_t, 0x5f3280);
         lst = base + 0x1328;
-        CALL_THIS(0x40c3b0, node, 0, 0);
-        CALL_THIS(0x544120, node, v);
-        CALL_THIS(0x40c3e0, lst, FIELD(uint32_t, lst, 8), node);
+        CALL(ListNode_Init_40c3b0, node, 0, 0);
+        CALL(SharedRef_Set, node, v);
+        CALL(Vec16_Insert_40c3e0, lst, FIELD(uint32_t, lst, 8), node);
         *(volatile uint32_t *)(frame + 0x1c) = 0x5da438;
-        CALL_THIS(0x443050, node);
+        CALL(SharedRef_Release, node);
     } else {
-        o = CALL_CDECL(0x54a1d0, 0xb4);
+        o = CALL(new_54a1d0, 0xb4);
         if (o != 0) {
-            v = CALL_THIS(0x44f630, o, local14, ptr10);
+            v = CALL(sub_44f630, o, local14, ptr10);
         } else {
             v = 0;
         }
         base = GAME_VAR(uint32_t, 0x5f3280);
         lst = base + 0x1328;
-        CALL_THIS(0x40c3b0, node, 0, 0);
+        CALL(ListNode_Init_40c3b0, node, 0, 0);
         {
             uint32_t vtbl = FIELD(uint32_t, node, 0);
             CALL_THIS(FIELD(uint32_t, vtbl, 4), node);
@@ -85,8 +85,8 @@ GAME_FN(0x4061b0, CDECLCALL, void, sub_4061b0, (void)) {
             *(volatile uint32_t *)(frame + 0x28) = node;
             *(volatile uint32_t *)(frame + 0x24) = node;
         }
-        CALL_THIS(0x40c3e0, lst, FIELD(uint32_t, lst, 8), node);
-        CALL_THIS(0x40c240, node);
+        CALL(Vec16_Insert_40c3e0, lst, FIELD(uint32_t, lst, 8), node);
+        CALL(SharedRef_Dtor_40c240, node);
     }
 
     {

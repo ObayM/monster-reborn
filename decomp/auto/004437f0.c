@@ -9,6 +9,6 @@ GAME_FN(0x4437f0, THISCALL, uint32_t, sub_4437f0, (void *self, uint32_t param_2,
         return 0;
     }
     FIELD(uint32_t, obj, 0x44) = param_3;
-    r = CALL_CDECL(0x494020, param_2);
-    return CALL_THIS(0x4012e0, obj, r, param_2);
+    r = CALL(sub_494020, param_2);
+    return CALL(sub_4012e0, obj, r, param_2);
 }

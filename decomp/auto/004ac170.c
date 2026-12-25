@@ -9,8 +9,8 @@ GAME_FN(0x4ac170, THISCALL, uint32_t, sub_4ac170, (void *self, uint32_t a, uint3
     *(uint8_t *)(p + 0x55) = 1;
     *(uint32_t *)(p + 0x5c) = a;
 
-    pixel = CALL_THIS(0x4aa660, self, (int32_t)a, (int32_t)b);
-    pixel = CALL_THIS(0x4aa8d0, self, pixel);
+    pixel = CALL(Surface_GetPixel, self, (int32_t)a, (int32_t)b);
+    pixel = CALL(Color_ConvertToPixelFormat, self, pixel);
 
     if (pixel == 0xffffffff) {
         return 0xffffffff;

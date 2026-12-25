@@ -13,12 +13,12 @@ GAME_FN(0x57ff50, CDECLCALL, uint32_t, sub_57ff50, (uint8_t *param1, uint32_t pa
         return 0;
     }
 
-    lookup = CALL_CDECL(0x56d560, selector, index);
+    lookup = CALL(Table_Lookup_56d560, selector, index);
     if ((uint16_t)lookup != 0xffffu) {
         return 0;
     }
 
-    tableIndex = CALL_CDECL(0x56a400, selector);
+    tableIndex = CALL(sub_56a400, selector);
     if (tableIndex == 0xffffffffu) {
         return 0;
     }

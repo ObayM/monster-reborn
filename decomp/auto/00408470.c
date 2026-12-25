@@ -13,7 +13,7 @@ GAME_FN(0x408470, CDECLCALL, void, sub_408470, (int32_t param)) {
     case 0:
         g = GAME_VAR(uint32_t, 0x5f3280);
         if (((*(uint8_t *)(g + 0xed8)) | (*(uint8_t *)(g + 0xe98))) == 0) {
-            CALL_THIS(0x47c4f0, (side << 6) + g + 0xe68, amt, 0xffffffff, 1);
+            CALL(sub_47c4f0, (side << 6) + g + 0xe68, amt, 0xffffffff, 1);
             v = GAME_VAR(uint32_t, 0xa558ac);
         }
         GAME_VAR(uint32_t, 0xa558ac) = v ^ (((v + 1) ^ v) & 0x7f);
@@ -26,7 +26,7 @@ GAME_FN(0x408470, CDECLCALL, void, sub_408470, (int32_t param)) {
         b = CALL_THIS(((uint32_t *)*(uint32_t *)base)[1], base) & 0xff;
         if ((a | b) != 0) return;
         if (flag) {
-            CALL_CDECL(0x403ce0, side, amt);
+            CALL(sub_403ce0, side, amt);
         }
         v = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = ((((v + 1) ^ v) & 0x7f) ^ v) & 0xffffc07f;
@@ -54,7 +54,7 @@ GAME_FN(0x408470, CDECLCALL, void, sub_408470, (int32_t param)) {
     }
     case 3:
         g = GAME_VAR(uint32_t, 0x5f3280);
-        CALL_THIS(0x47c4f0, (side << 6) + g + 0xe68, amt, 0xffffffff, 0);
+        CALL(sub_47c4f0, (side << 6) + g + 0xe68, amt, 0xffffffff, 0);
         v = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = v ^ (((v + 1) ^ v) & 0x7f);
         return;
@@ -65,7 +65,7 @@ GAME_FN(0x408470, CDECLCALL, void, sub_408470, (int32_t param)) {
         a = CALL_THIS(((uint32_t *)*(uint32_t *)base)[1], base) & 0xff;
         b = CALL_THIS(((uint32_t *)*(uint32_t *)(base + 0x40))[1], base + 0x40) & 0xff;
         if ((a | b) == 0) {
-            CALL_CDECL(0x44ba00);
+            CALL(sub_44ba00);
             GAME_VAR(uint32_t, 0xa558ac) = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
         }
         return;

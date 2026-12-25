@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef2, obj) == 4 && offsetof(SharedRef2, next) == 8
 GAME_FN(0x54db00, THISCALL, void, SharedRef_Release_54db00, (SharedRef2 *self)) {
     if (self->next) {
         if (self->next == self) {
-            CALL_CDECL(0x54a2d0, self->obj);
+            CALL(sub_54a2d0, self->obj);
             self->prev = NULL; self->next = NULL; self->obj = NULL;
             return;
         }

@@ -24,5 +24,5 @@ GAME_FN(0x440470, THISCALL, uint32_t, sub_440470, (void *self, uint32_t target))
         } while (i < FIELD(int32_t, self, 0xe8));
     }
 
-    return CALL_THIS(0x488080, self, target);
+    return CALL(Widget_PlaceCentered, self, target);
 }

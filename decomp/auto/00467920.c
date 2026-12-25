@@ -9,15 +9,15 @@ GAME_FN(0x467920, THISCALL, uint32_t, sub_467920, (uint32_t self, uint32_t a1, u
     }
 
     if (a3 != 3) {
-        if ((CALL_THIS(0x467900, self, a2) & 0xffu) == 0 ||
-            (CALL_THIS(0x467900, self, a3) & 0xffu) == 0) {
-            if (CALL_THIS(0x4673b0, self, a1) == 0) {
+        if ((CALL_THIS(AT_IsValidIndex_467900, self, a2) & 0xffu) == 0 ||
+            (CALL_THIS(AT_IsValidIndex_467900, self, a3) & 0xffu) == 0) {
+            if (CALL(CheckCardCounts_4673b0, self, a1) == 0) {
                 return 0;
             }
         }
     }
 
-    eax = (CALL_CDECL(0x402740, a1) & 0xffffu) - 2u;
+    eax = (CALL(sub_402740, a1) & 0xffffu) - 2u;
 
     if (eax == 0) {
         if (a3 != 2 && a3 != 3) {

@@ -21,61 +21,61 @@ static uint32_t Ydc_Load_4717f0(uint8_t *self, int withFlag) {
     uint32_t tmp[4] = {0, 0, 0, 0};
     uint32_t r1, r2, r3, ctx, res;
 
-    r1 = CALL_CDECL(0x404300, (uint32_t)t1, (uint32_t)(self + 0x288), 0x5ec648);
-    r2 = CALL_THIS(0x472050, self + 0x2a8);
-    r3 = CALL_CDECL(0x404300, (uint32_t)t2, r1, r2);
-    CALL_CDECL(0x404300, (uint32_t)tmp, r3, 0x5ebc84);
+    r1 = CALL(String_ConcatCStr_404300, (uint32_t)t1, (uint32_t)(self + 0x288), 0x5ec648);
+    r2 = CALL(sub_472050, self + 0x2a8);
+    r3 = CALL(String_ConcatCStr_404300, (uint32_t)t2, r1, r2);
+    CALL(String_ConcatCStr_404300, (uint32_t)tmp, r3, 0x5ebc84);
 
-    ctx = CALL_CDECL(0x447870);
+    ctx = CALL(sub_447870);
     if (withFlag) {
-        res = CALL_THIS(0x44a920, ctx, 0, tmp[0], tmp[1], tmp[2], tmp[3], 1);
+        res = CALL(sub_44a920, ctx, 0, tmp[0], tmp[1], tmp[2], tmp[3], 1);
     } else {
-        res = CALL_THIS(0x44a830, ctx, 0, tmp[0], tmp[1], tmp[2], tmp[3]);
+        res = CALL(ParseCtx_Run, ctx, 0, tmp[0], tmp[1], tmp[2], tmp[3]);
     }
 
-    CALL_THIS(0x402850, (uint32_t)t2, 1);
-    CALL_THIS(0x402850, (uint32_t)t1, 1);
+    CALL(RefString_Release, (uint32_t)t2, 1);
+    CALL(RefString_Release, (uint32_t)t1, 1);
     return res;
 }
 
 /* creates a 0x348 dialog object with string id and installs it in the slot at 0xfd4 */
 static void Dlg348_Make_4717f0(uint8_t *self, uint32_t id) {
-    uint32_t obj = CALL_CDECL(0x54a1d0, 0x348);
+    uint32_t obj = CALL(new_54a1d0, 0x348);
     uint32_t res = 0;
     if (obj) {
         uint32_t o16[4] = {0, 0, 0, 0};
         uint8_t dummy = 0;
         uint32_t s, t;
-        s = CALL_CDECL(0x402560, id);
-        CALL_THIS(0x40e960, (uint32_t)o16, s, (uint32_t)&dummy);
-        t = CALL_THIS(0x462590, self);
-        res = CALL_THIS(0x474680, obj, t, o16[0], o16[1], o16[2], o16[3], 0x190, 0x12c);
+        s = CALL(sub_402560, id);
+        CALL(String_Construct, (uint32_t)o16, s, (uint32_t)&dummy);
+        t = CALL(sub_462590, self);
+        res = CALL(sub_474680, obj, t, o16[0], o16[1], o16[2], o16[3], 0x190, 0x12c);
     }
     Slot_Replace_4717f0(self + 0xfd4, res);
 }
 
 /* creates a 0x1c0 object and installs it in the slot at off */
 static void Obj1c0_Make_4717f0(uint8_t *self, uint32_t off) {
-    uint32_t obj = CALL_CDECL(0x54a1d0, 0x1c0);
+    uint32_t obj = CALL(new_54a1d0, 0x1c0);
     uint32_t res = 0;
     if (obj) {
-        res = CALL_THIS(0x473da0, obj, FIELD(uint32_t, self, 0x9c), 0, 0x190, 0x12c);
+        res = CALL(sub_473da0, obj, FIELD(uint32_t, self, 0x9c), 0, 0x190, 0x12c);
     }
     Slot_Replace_4717f0(self + off, res);
 }
 
 /* creates a 0x288 object and installs it in the slot at 0xfb4 */
 static void Obj288_Make_4717f0(uint8_t *self, uint32_t vx, uint32_t vy) {
-    uint32_t obj = CALL_CDECL(0x54a1d0, 0x288);
+    uint32_t obj = CALL(new_54a1d0, 0x288);
     uint32_t res = 0;
     if (obj) {
-        res = CALL_THIS(0x4734c0, obj, 0, FIELD(uint32_t, self, 0x9c), vx, vy);
+        res = CALL(UiObject_Init, obj, 0, FIELD(uint32_t, self, 0x9c), vx, vy);
     }
     Slot_Replace_4717f0(self + 0xfb4, res);
 }
 
 /* per-frame state machine for a load/save style screen */
-GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
+GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update, (uint8_t *self)) {
     uint32_t state = FIELD(uint32_t, self, 0x264);
     uint32_t sub, r, res, obj, vx, vy;
 
@@ -86,7 +86,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
         sub = FIELD(uint32_t, self, 0x260);
         switch (sub) {
         case 0:
-            r = CALL_THIS(0x471660, self);
+            r = CALL(sub_471660, self);
             if (r == 0) goto set0;
             res = Ydc_Load_4717f0(self, 1);
             FIELD(uint32_t, GAME_VAR(uint8_t *, 0x5f3390), 0xa40) = 0;
@@ -97,7 +97,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
             if (res == 0) {
                 FIELD(uint32_t, self, 0xc0) = 0;
                 FIELD(uint32_t, self, 0xc4) = 3;
-                CALL_THIS(0x47fcb0, GAME_VAR(uint32_t, 0x5f33e4), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+                CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
                 FIELD(uint32_t, GAME_VAR(uint8_t *, 0x5f3390), 0x1ac) = 10;
                 goto set0;
             }
@@ -113,33 +113,33 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
             }
             return;
         case 1:
-            r = CALL_THIS(0x471660, self);
+            r = CALL(sub_471660, self);
             if (r == 0) {
-                CALL_THIS(0x467240, GAME_VAR(uint32_t, 0x5f3390));
+                CALL(sub_467240, GAME_VAR(uint32_t, 0x5f3390));
                 Ydc_Load_4717f0(self, 0);
                 Obj1c0_Make_4717f0(self, 0xfc4);
                 FIELD(uint32_t, self, 0x264) = FIELD(uint32_t, self, 0x264) + 2;
                 return;
             }
             vx = 0; vy = 0;
-            CALL_THIS(0x461960, self, (uint32_t)&vx, (uint32_t)&vy);
+            CALL(sub_461960, self, (uint32_t)&vx, (uint32_t)&vy);
             Obj288_Make_4717f0(self, vx, vy);
             FIELD(uint32_t, self, 0x264) = FIELD(uint32_t, self, 0x264) + 1;
             return;
         case 3:
         case 5:
-            r = CALL_THIS(0x471660, self);
+            r = CALL(sub_471660, self);
             if (r == 0) goto set0;
             FIELD(uint32_t, self, 0xfe4) = 0;
             goto fe3;
         case 4:
-            r = CALL_THIS(0x471660, self);
+            r = CALL(sub_471660, self);
             if (r == 0) {
                 FIELD(uint32_t, self, 0x264) = FIELD(uint32_t, self, 0x264) + 2;
                 return;
             }
             vx = 0; vy = 0;
-            CALL_THIS(0x461960, self, (uint32_t)&vx, (uint32_t)&vy);
+            CALL(sub_461960, self, (uint32_t)&vx, (uint32_t)&vy);
             Obj288_Make_4717f0(self, vx, vy);
             FIELD(uint32_t, self, 0x264) = FIELD(uint32_t, self, 0x264) + 1;
             return;
@@ -153,7 +153,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
             if (obj == 0) return;
             if (FIELD(uint32_t, obj, 0xc4) != 4) return;
             if (FIELD(uint32_t, obj, 0x280) == 0) {
-                CALL_THIS(0x467240, GAME_VAR(uint32_t, 0x5f3390));
+                CALL(sub_467240, GAME_VAR(uint32_t, 0x5f3390));
                 res = Ydc_Load_4717f0(self, 0);
                 if (res == 0) {
                     Obj1c0_Make_4717f0(self, 0xfc4);
@@ -193,7 +193,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
             if (FIELD(uint32_t, obj, 0xc4) != 4) return;
             FIELD(uint32_t, self, 0xc0) = 0;
             FIELD(uint32_t, self, 0xc4) = 3;
-            CALL_THIS(0x47fcb0, GAME_VAR(uint32_t, 0x5f33e4), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+            CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
             Slot_Release_4717f0(self + 0xfc4);
             goto set0;
         }
@@ -213,7 +213,7 @@ GAME_FN(0x4717f0, THISCALL, void, ScreenState_Update_4717f0, (uint8_t *self)) {
 fe3:
     FIELD(uint32_t, self, 0xc0) = 0;
     FIELD(uint32_t, self, 0xc4) = 3;
-    CALL_THIS(0x47fcb0, GAME_VAR(uint32_t, 0x5f33e4), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+    CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
 set0:
     FIELD(uint32_t, self, 0x264) = 0;
 }

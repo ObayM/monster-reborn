@@ -12,5 +12,5 @@ GAME_FN(0x581c90, CDECLCALL, uint32_t, sub_581c90, (uint32_t param_1, uint32_t p
     if (*(uint16_t *)(0x00a55d64u + ecx * 4u) <= 0x320u) {
         return 0;
     }
-    return CALL_CDECL(0x5816e0u, param_1, param_2, param_3);
+    return CALL(sub_5816e0, param_1, param_2, param_3);
 }

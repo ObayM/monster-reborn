@@ -9,9 +9,9 @@ GAME_FN(0x585970, CDECLCALL, uint32_t, sub_585970, (uint32_t param_1)) {
     } else {
         uint16_t state = FIELD(uint16_t, (void *)param_1, 2);
         if ((state & 0x3000) != 0x2000) {
-            eax = CALL_CDECL(0x5787f0, (uint32_t)(state & 1), 3000);
+            eax = CALL(sub_5787f0, (uint32_t)(state & 1), 3000);
         } else {
-            eax = CALL_CDECL(0x5784a0, (uint32_t)(state & 1), 5000);
+            eax = CALL(Message43_5784a0, (uint32_t)(state & 1), 5000);
         }
     }
     return eax & 0xffff0000;

@@ -5,5 +5,5 @@
 GAME_FN(0x545960, THISCALL, uint32_t, sub_545960, (uint32_t this_)) {
     uint8_t local[4];
     *(uint32_t *)local = this_;
-    return CALL_THIS(0x545a20, (void *)0x5f6dd8, &local[3], &local[2]);
+    return CALL(sub_545a20, (void *)0x5f6dd8, &local[3], &local[2]);
 }

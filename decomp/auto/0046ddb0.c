@@ -16,11 +16,11 @@ GAME_FN(0x46ddb0, THISCALL, uint32_t, sub_46ddb0, (uint8_t *self, uint32_t param
     *(volatile uint32_t *)(frame + 0x1c) = 0x258u;
 
     vt = *(uint32_t **)(uintptr_t)param2;
-    v = CALL_THIS(0x417f40, (void *)(uintptr_t)edi_obj, 6u);
+    v = CALL(sub_417f40, (void *)(uintptr_t)edi_obj, 6u);
     CALL_THIS(vt[3], (void *)(uintptr_t)param2, v, 0x247u, 0u, 0u, 0u, 0u);
 
     vt = *(uint32_t **)(uintptr_t)param2;
-    v = CALL_THIS(0x417f40, (void *)(uintptr_t)edi_obj, 7u);
+    v = CALL(sub_417f40, (void *)(uintptr_t)edi_obj, 7u);
     CALL_THIS(vt[3], (void *)(uintptr_t)param2, v, 0x247u, 0x255u, 0u, 0u, 0u);
 
     vt = *(uint32_t **)(uintptr_t)param2;
@@ -39,7 +39,7 @@ GAME_FN(0x46ddb0, THISCALL, uint32_t, sub_46ddb0, (uint8_t *self, uint32_t param
         t = (t + ((t >> 31) & 0x7f)) >> 7;
         t -= 0x27;
         vt = *(uint32_t **)(uintptr_t)param2;
-        v = CALL_THIS(0x417f40, (void *)(uintptr_t)edi_obj, 2u);
+        v = CALL(sub_417f40, (void *)(uintptr_t)edi_obj, 2u);
         CALL_THIS(vt[2], (void *)(uintptr_t)param2, v, 0x26cu, (uint32_t)t, 0u, 0u, 0u);
     }
 

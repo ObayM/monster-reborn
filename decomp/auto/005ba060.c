@@ -5,31 +5,31 @@ GAME_FN(0x5ba060, CDECLCALL, uint32_t, sub_5ba060, (void)) {
     uint32_t s, i, p, slot;
     uint8_t a = GAME_VAR(uint8_t, 0xa577fa);
 
-    if ((a & 0x10) && (((GAME_VAR(uint8_t, 0xa54e5c) ^ a) & 1) != 0)) {
+    if ((a & 0x10) && (((GAME_VAR(uint8_t, Duel_Seats) ^ a) & 1) != 0)) {
         return 0;
     }
-    if (CALL_CDECL(0x598d70)) return 1;
-    CALL_CDECL(0x59ca20, 0xffffffff);
-    if (CALL_CDECL(0x59cbb0)) return 1;
-    if (CALL_CDECL(0x59d5f0)) return 1;
-    if (CALL_CDECL(0x59cf30)) return 1;
-    if (CALL_CDECL(0x59d790)) return 1;
-    if (CALL_CDECL(0x59dab0)) return 1;
-    if (CALL_CDECL(0x59d8f0)) return 1;
-    if (CALL_CDECL(0x59cd70)) return 1;
+    if (CALL(sub_598d70)) return 1;
+    CALL(sub_59ca20, 0xffffffff);
+    if (CALL(sub_59cbb0)) return 1;
+    if (CALL(sub_59d5f0)) return 1;
+    if (CALL(sub_59cf30)) return 1;
+    if (CALL(sub_59d790)) return 1;
+    if (CALL(sub_59dab0)) return 1;
+    if (CALL(sub_59d8f0)) return 1;
+    if (CALL(sub_59cd70)) return 1;
     if ((GAME_VAR(uint8_t, 0xa577ec) & 1) == 0) {
-        if (CALL_CDECL(0x59d090)) return 1;
+        if (CALL(sub_59d090)) return 1;
     }
 
     for (i = 0; (int32_t)i < 2; i++) {
         s = (GAME_VAR(uint8_t, 0xa577fa) & 1) ^ i;
-        if (CALL_CDECL(0x56d3f0, s)) {
-            CALL_CDECL(0x579930, s, 3, 1);
-            CALL_CDECL(0x579930, s, 4, 1);
+        if (CALL(sub_56d3f0, s)) {
+            CALL(Player_SetFlagBit_579930, s, 3, 1);
+            CALL(Player_SetFlagBit_579930, s, 4, 1);
         } else {
-            CALL_CDECL(0x579930, s, 3, 0);
+            CALL(Player_SetFlagBit_579930, s, 3, 0);
             if (GAME_VAR(uint8_t, 0xa56430 + (s & 1) * 0xd44) & 0x10) {
-                CALL_CDECL(0x5797e0, s);
+                CALL(sub_5797e0, s);
             }
         }
     }
@@ -40,10 +40,10 @@ GAME_FN(0x5ba060, CDECLCALL, uint32_t, sub_5ba060, (void)) {
         for (slot = 0; (int32_t)slot < 5; slot++) {
             if ((GAME_VAR(uint32_t, addr - 6) & 0xfff) != 0) {
                 if ((GAME_VAR(uint8_t, addr) & 2) == 0) {
-                    CALL_CDECL(0x574b80, pl, slot);
+                    CALL(sub_574b80, pl, slot);
                 }
-                CALL_CDECL(0x574480, pl, slot);
-                if (CALL_CDECL(0x5743f0, pl, slot)) return 1;
+                CALL(sub_574480, pl, slot);
+                if (CALL(sub_5743f0, pl, slot)) return 1;
             }
             addr += 0x90;
         }

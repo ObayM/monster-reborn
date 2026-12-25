@@ -29,20 +29,20 @@ GAME_FN(0x5cf57f, CDECLCALL, void, ld12mul_5cf57f, (uint8_t *a, const uint8_t *b
         p.left = 5 - i;
         for (int j = 0; p.left; j++, p.left--) {
             uint32_t *sum = (uint32_t *)(p.byte + 2 * i);
-            if (CALL_CDECL(0x5ce877, *sum, FIELD(uint16_t, a, 2 * (i + j)) * (uint32_t)FIELD(uint16_t, b, 8 - 2 * j), sum))
+            if (CALL(AddOverflow_5ce877, *sum, FIELD(uint16_t, a, 2 * (i + j)) * (uint32_t)FIELD(uint16_t, b, 8 - 2 * j), sum))
                 ++*(uint16_t *)(sum + 1);
         }
     }
     exponent += 0xc002;
     while ((int16_t)exponent > 0 && !(p.byte[11] & 0x80)) {
-        CALL_CDECL(0x5ce8f6, &p);
+        CALL(UInt96_Shl1, &p);
         exponent--;
     }
     if ((int16_t)exponent <= 0) {
         int lost = 0;
         for (exponent--; (int16_t)exponent < 0; exponent++) {
             lost |= p.byte[0] & 1;
-            CALL_CDECL(0x5ce924, &p);
+            CALL(ShiftRight96_5ce924, &p);
         }
         p.byte[0] |= lost;
     }

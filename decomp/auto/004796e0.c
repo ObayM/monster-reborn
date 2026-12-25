@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* std::string-style compare(pos, n, const char *s, len): compares a substring against a buffer */
-GAME_FN(0x4796e0, THISCALL, uint32_t, String_CompareSub_4796e0, (uint8_t *self, uint32_t pos, uint32_t n, const uint8_t *s, uint32_t len)) {
+GAME_FN(0x4796e0, THISCALL, uint32_t, String_CompareSub, (uint8_t *self, uint32_t pos, uint32_t n, const uint8_t *s, uint32_t len)) {
     uint32_t size = FIELD(uint32_t, self, 8);
     uint8_t *data;
     const uint8_t *p;
     uint32_t cnt, rem, res;
 
     if (size < pos) {
-        CALL_CDECL(0x5c1d02);
+        CALL(Xran_5c1d02);
     }
     rem = FIELD(uint32_t, self, 8) - pos;
     if (rem < n) {

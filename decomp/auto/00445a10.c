@@ -21,8 +21,8 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     if (FIELD(int, self, 0x14)) {
         FIELD(int, self, 0x14) -= 8;
         if (!FIELD(int, self, 0x14)) {
-            CALL_THIS(0x445640, self);
-            CALL_THIS(0x4453d0, self);
+            CALL(PickState_Update, self);
+            CALL(InitCardList_4453d0, self);
             self[0x3c] = 0;
         }
     } else if (FIELD(int, self, 0x10) != limit) FIELD(int, self, 0x10) += 8;
@@ -33,7 +33,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         slide = 0x100;
         if ((t - limit) * 4 <= 0x100) slide = (t - limit) * 4;
     }
-    if (t == 8) CALL_CDECL(0x5c03d0, 0x2000000d, 0);
+    if (t == 8) CALL(sub_5c03d0, 0x2000000d, 0);
 
     uint8_t *list = self + 0x4d8, *title = self + 0x3d8;
     int w, h;
@@ -43,7 +43,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
 #define KIND_FRAME(n) ((FIELD(int, self, 0x1c) != 1) * 3 + (n))
     if (t <= 0x80) {
         uint32_t pic = picture_445a10(list, two * 3);
-        CALL_CDECL(0x558fb0, dst, pic, x, y, t * 2, 3, 0xff, 0);
+        CALL(Wipe_RippleWide, dst, pic, x, y, t * 2, 3, 0xff, 0);
     } else if (t < 0x100) {
         int u = t - 0x80;
         uint32_t pic = picture_445a10(list, two * 3 + 1);
@@ -55,9 +55,9 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         uint32_t pic = picture_445a10(list, two * 3 + 2);
         int pw, ph;
         PICTURE_SIZE(pic, &pw, &ph);
-        CALL_THIS(0x4b1160, title, 0);
+        CALL(Surface_FillRect_4b1160, title, 0);
         pic = picture_445a10(list, 6);
-        CALL_THIS(0x4ad9c0, title, pic, (pw + w) * u / 256 - pw, 0, 0, 0, 0);
+        CALL(Surface_BlitConvert, title, pic, (pw + w) * u / 256 - pw, 0, 0, 0, 0);
         pic = picture_445a10(list, KIND_FRAME(2));
         CALL_THIS(VIRTUAL(title, 0x94), title, pic, 0, 0xff, 0, 0xff, 0);
         pic = picture_445a10(list, KIND_FRAME(1));
@@ -117,7 +117,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
             uint32_t pic = picture_445a10(WORDS, id);
             int rise = -(gh / 2) - slide * 90 / 256, top = cy + rise;
             PLAIN(pic, cx - gw / 2, top);
-            if ((uint16_t)CALL_CDECL(0x5be130) != 1)
+            if ((uint16_t)CALL(sub_5be130) != 1)
                 CALL_THIS(VIRTUAL(dst, 0x50), dst, self + 0x40 + k * 0xdc, cx, top - 16, 0, 0x100);
         }
     }
@@ -136,10 +136,10 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
             PICTURE_SIZE(pic, &pw, &ph);
             int gone = (0x100 - a) * pw / 256;
             pic = picture_445a10(list, 0xb);
-            CALL_THIS(0x4ad9c0, mark, pic, -gone, 0, 0, 0, 0);
+            CALL(Surface_BlitConvert, mark, pic, -gone, 0, 0, 0, 0);
             if (pw - gone < bw) {
                 pic = picture_445a10(list, 0xb);
-                CALL_THIS(0x4ad9c0, mark, pic, pw - gone, 0, 0, 0, 0);
+                CALL(Surface_BlitConvert, mark, pic, pw - gone, 0, 0, 0, 0);
             }
             pic = picture_445a10(list, 0xa);
             CALL_THIS(VIRTUAL(mark, 0x94), mark, pic, 0, 0xff, 0, 0xff, 0);
@@ -158,9 +158,9 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         if (t1 >= 0x280 && t1 < 0x300 && !((t1 - 0x280) % 16)) {
             /* a spark somewhere on the card */
             int gw = CELL_W, gh = CELL_H;
-            uint32_t sx = gw ? (uint32_t)CALL_THIS(0x55c140, 0x5f25e8) % (uint32_t)gw : 0;
+            uint32_t sx = gw ? (uint32_t)CALL(MT_Next, 0x5f25e8) % (uint32_t)gw : 0;
             int at_x = sx - gw / 2 + cx;
-            uint32_t sy = gh ? (uint32_t)CALL_THIS(0x55c140, 0x5f25e8) % (uint32_t)gh : 0;
+            uint32_t sy = gh ? (uint32_t)CALL(MT_Next, 0x5f25e8) % (uint32_t)gh : 0;
             int at_y = sy - gh / 2 + cy;
             uint32_t pic = picture_445a10(list, 7);
             uint8_t *spark = self + 0x2d4 + (t1 - 0x280) / 16 % 8 * 0x20;
@@ -173,12 +173,12 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     }
 
     if (FIELD(int, self, 0x10) == limit
-        && ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x2c), INPUT) || (uint8_t)CALL_THIS(0x5664a0, PAD, 6))) {
+        && ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x2c), INPUT) || (uint8_t)CALL(sub_5664a0, PAD, 6))) {
         if (self[0x3c]) {
-            CALL_CDECL(0x5c03d0, 0x10000001, 0);
+            CALL(sub_5c03d0, 0x10000001, 0);
             FIELD(int, self, 0x10) += 8;
         } else {
-            CALL_THIS(0x445840, self);
+            CALL(sub_445840, self);
             self[0x18] = 0;
         }
     }
@@ -186,7 +186,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     int after = FIELD(int, self, 0x10);
     if (after <= limit) return;
     if (FIELD(int, self, 0x14)) slide = FIELD(int, self, 0x14) * 4;
-    else if (after == limit + 0x40) CALL_THIS(0x445950, self, 0);
+    else if (after == limit + 0x40) CALL(sub_445950, self, 0);
 
     int mx, my;
     CALL_THIS(VIRTUAL(INPUT, 4), INPUT, &mx, &my);
@@ -206,17 +206,17 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         if (mx >= bx && mx < bw + left + at / 1000 && my >= by && my < bh + top + at % 1000) {
             pic = picture_445a10(list, held + 0xd + k * 2);
             PUT(pic, bx, by);
-            if ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x38), INPUT) || (uint8_t)CALL_THIS(0x5664a0, PAD, 6)) choice = k;
+            if ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x38), INPUT) || (uint8_t)CALL(sub_5664a0, PAD, 6)) choice = k;
         }
     }
-    if ((uint8_t)CALL_THIS(0x5664a0, PAD, 3)) CALL_THIS(0x445950, self, 0);
-    else if ((uint8_t)CALL_THIS(0x5664a0, PAD, 4)) CALL_THIS(0x445950, self, 1);
-    if ((uint8_t)CALL_THIS(0x5664a0, PAD, 0x14)) choice = 1;
+    if ((uint8_t)CALL(sub_5664a0, PAD, 3)) CALL(sub_445950, self, 0);
+    else if ((uint8_t)CALL(sub_5664a0, PAD, 4)) CALL(sub_445950, self, 1);
+    if ((uint8_t)CALL(sub_5664a0, PAD, 0x14)) choice = 1;
     if (choice == 0) {
         FIELD(int, self, 0x14) = 0x40;
-        CALL_CDECL(0x5c0460, 8);
+        CALL(sub_5c0460, 8);
     } else if (choice == 1) {
-        CALL_THIS(0x445840, self);
+        CALL(sub_445840, self);
         self[0x18] = 0;
     }
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* links a new list node into the global doubly-linked list rooted at 0x5f6dc0 */
-GAME_FN(0x542140, CDECLCALL, uint32_t *, List_InsertFront_542140, (uint32_t *node)) {
+GAME_FN(0x542140, CDECLCALL, uint32_t *, List_InsertFront, (uint32_t *node)) {
     uint32_t zero = 0;
 
     node[0] = 0x5db478;

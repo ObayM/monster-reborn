@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Expands four dwords into an eight-dword stack block and forwards it to 0x49f760. */
+/* Expands four dwords into an eight-dword stack block and forwards it to DrawQuad_49f760. */
 GAME_FN(0x49f700, THISCALL, uint32_t, sub_49f700, (void *self, uint32_t param1, uint32_t param2, const uint32_t *param3, uint32_t param4)) {
     volatile uint32_t *src = (volatile uint32_t *)param3;
     uint32_t a = src[0];
@@ -18,5 +18,5 @@ GAME_FN(0x49f700, THISCALL, uint32_t, sub_49f700, (void *self, uint32_t param1, 
     block[3] = b;
     block[6] = c;
 
-    return CALL_THIS(0x49f760, self, param1, param2, (void *)block, param4, 1);
+    return CALL(DrawQuad_49f760, self, param1, param2, (void *)block, param4, 1);
 }

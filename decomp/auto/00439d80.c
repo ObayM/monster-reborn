@@ -8,7 +8,7 @@ GAME_FN(0x439d80, THISCALL, uint32_t, Unpack_439d80, (void *self, const uint8_t 
         int n = (count & 0xffff) - group * 8;
         for (int i = 0; i < (n > 8 ? 8 : n); i++) {
             const uint8_t *p = from + group * 9 + i;
-            *to++ = CALL_THIS(0x439c00, self, ((p[1] << 8 | p[0]) & 0x1ff << i) >> i, a, b);
+            *to++ = CALL_THIS(AT_ModPow16_439c00, self, ((p[1] << 8 | p[0]) & 0x1ff << i) >> i, a, b);
         }
     }
     return group;

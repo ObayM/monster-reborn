@@ -29,6 +29,6 @@ GAME_FN(0x577b90, CDECLCALL, uint32_t, BitTest_577b90, (uint32_t param_1, uint32
     st.d2 = 0;
     st.d3 = 0;
     st.d4 = 0;
-    r = CALL_CDECL(0x576960, &st, mask, 0xe, 0x20);
+    r = CALL(sub_576960, &st, mask, 0xe, 0x20);
     return ((r & mask) != 0) ? 1u : 0u;
 }

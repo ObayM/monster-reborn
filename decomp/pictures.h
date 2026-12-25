@@ -26,7 +26,7 @@ static inline uint32_t picture(void *list, int *i)
 static inline uint32_t whole_screen(uint8_t *held)
 {
     if (!FIELD(uint32_t, held, 4)) {
-        uint32_t made = CALL_CDECL(0x54d760);
+        uint32_t made = CALL(sub_54d760);
         CALL_THIS(VIRTUAL(held, 4), held);
         if (made) {
             FIELD(uint32_t, held, 4) = made;

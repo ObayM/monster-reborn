@@ -11,7 +11,7 @@ struct Range_5476c0 {
 };
 _Static_assert(offsetof(Range_5476c0, start) == 0 && offsetof(Range_5476c0, cur) == 4 && offsetof(Range_5476c0, a) == 8 && offsetof(Range_5476c0, b) == 0xc && offsetof(Range_5476c0, c) == 0x10, "Range_5476c0");
 
-GAME_FN(0x5476c0, THISCALL, void, Range_Init_5476c0, (Range_5476c0 *self, uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x5476c0, THISCALL, void, Range_Init, (Range_5476c0 *self, uint32_t p1, uint32_t p2, uint32_t p3)) {
     self->cur = p1;
     self->start = p1;
     self->a = p2;

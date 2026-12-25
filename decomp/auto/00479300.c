@@ -6,7 +6,7 @@ GAME_FN(0x479300, STDCALL, uint32_t, sub_479300, (uint32_t p1, uint32_t p2, uint
         return p3;
     }
     do {
-        CALL_CDECL(0x479640, p3, p1);
+        CALL(List_InsertNode_479640, p3, p1);
         p1 += 0x10;
         p3 += 0x10;
     } while (p1 != p2);

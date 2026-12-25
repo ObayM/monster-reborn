@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resize a vector of 8-byte owned entries at self+0x60 to the count at self+4 */
-GAME_FN(0x560000, THISCALL, void, Vec_Resize_560000, (uint32_t *self)) {
+GAME_FN(0x560000, THISCALL, void, Vec_Resize, (uint32_t *self)) {
     uint8_t *tmp = (uint8_t *)guest_frame() + 0x08;
     uint32_t begin;
     uint32_t n;
@@ -26,7 +26,7 @@ GAME_FN(0x560000, THISCALL, void, Vec_Resize_560000, (uint32_t *self)) {
     }
 
     if (size < n) {
-        CALL_THIS(0x55d580, (uint32_t)self + 0x5c, FIELD(uint32_t, self, 0x64), n - size, tmp);
+        CALL(Vec8_InsertFill, (uint32_t)self + 0x5c, FIELD(uint32_t, self, 0x64), n - size, tmp);
     } else if (begin != 0) {
         end = FIELD(uint32_t, self, 0x64);
         size = (uint32_t)(((int32_t)(end - begin)) >> 3);

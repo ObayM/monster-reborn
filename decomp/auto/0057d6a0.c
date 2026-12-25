@@ -1,22 +1,22 @@
 #include "../decomp.h"
 
 /* state-machine tick driven by the 16-bit state word at 0xa55c8c; updates the state word and returns a status */
-GAME_FN(0x57d6a0, CDECLCALL, uint32_t, sub_57d6a0_57d6a0, (uint32_t param1, uint32_t param2)) {
+GAME_FN(0x57d6a0, CDECLCALL, uint32_t, sub_57d6a0, (uint32_t param1, uint32_t param2)) {
     uint32_t phase = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8c) >> 8) & 0xff;
 
     if (phase == 0) {
         if ((*(uint8_t *)(param1 + 3) & 0x30) != 0) {
             GAME_VAR(uint16_t, 0xa558b4) = 1;
         } else {
-            uint32_t r = CALL_CDECL(0x580870, param1, param2, 0);
+            uint32_t r = CALL(Card_CheckPlayable_580870, param1, param2, 0);
             if (r == 2) {
-                uint32_t a = GAME_VAR(uint8_t, 0xa54e5c);
+                uint32_t a = GAME_VAR(uint8_t, Duel_Seats);
                 uint32_t b = *(uint8_t *)(param1 + 2) & 1;
                 if ((((a >> 1) & 3) >> (b & 31)) & 1) {
                     GAME_VAR(uint16_t, 0xa558b4) = 0;
                 } else {
-                    CALL_CDECL(0x5bf800, 0x10e);
-                    CALL_CDECL(0x5bf9a0, 1, 0);
+                    CALL(sub_5bf800, 0x10e);
+                    CALL(SetGlobalPair_5bf9a0, 1, 0);
                 }
                 uint32_t oldv = GAME_VAR(uint16_t, 0xa55c8c);
                 GAME_VAR(uint16_t, 0xa55c8c) = (uint16_t)(((oldv & 0xff00) + 0x100) ^ (oldv & 0xff));
@@ -33,7 +33,7 @@ GAME_FN(0x57d6a0, CDECLCALL, uint32_t, sub_57d6a0_57d6a0, (uint32_t param1, uint
         uint16_t v = GAME_VAR(uint16_t, 0xa558b4);
         *(uint16_t *)(param1 + 6) = v;
         if (v != 0) {
-            CALL_CDECL(0x57c5c0, param1, param2);
+            CALL(Effect_57c5c0, param1, param2);
         }
         return 1;
     }

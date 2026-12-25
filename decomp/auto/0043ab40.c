@@ -7,5 +7,5 @@ GAME_FN(0x43ab40, THISCALL, uint32_t, sub_43ab40, (uint8_t *self, uint32_t index
         uint8_t *table = *(uint8_t **)(self + 0x1ac);
         return *(uint32_t *)(table + index * 4);
     }
-    return CALL_CDECL(0x40caf0, index);
+    return CALL(sub_40caf0, index);
 }

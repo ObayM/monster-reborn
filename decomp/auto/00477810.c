@@ -22,11 +22,11 @@ GAME_FN(0x477810, THISCALL, void, sub_477810, (uint32_t self, uint32_t param)) {
         ref.prev = &ref;
         ref.next = &ref;
     }
-    CALL_THIS(0x478c70, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&ref);
+    CALL(sub_478c70, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&ref);
     ref.vtbl = (void *)0x5db9a8;
     if (ref.next != NULL) {
         if (ref.next == &ref) {
-            CALL_CDECL(0x54a2d0, ref.obj);
+            CALL(sub_54a2d0, ref.obj);
             return;
         }
         ref.next->prev = ref.prev;

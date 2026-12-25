@@ -58,6 +58,6 @@ GAME_FN(0x444c10, THISCALL, void, sub_444c10, (uint8_t *self)) {
             uint8_t *base = *(uint8_t **)(self + 0x7c);
             entry = *(uint8_t **)(base + idx * 8 + 4);
         }
-        CALL_THIS(0x4446d0, self, (uint32_t)(uintptr_t)entry, (uint32_t)i, 0, 0, 0);
+        CALL(sub_4446d0, self, (uint32_t)(uintptr_t)entry, (uint32_t)i, 0, 0, 0);
     }
 }

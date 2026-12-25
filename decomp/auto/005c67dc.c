@@ -8,7 +8,7 @@ GAME_FN(0x5c67dc, CDECLCALL, uint32_t, sub_5c67dc, (const uint8_t *a, const uint
 
     uint8_t *p2 = *(uint8_t **)(b + 4);
     if (p1 != p2) {
-        if (CALL_CDECL(0x5c6f80, p1 + 8, p2 + 8) != 0)
+        if (CALL(strcmp_5c6f80, p1 + 8, p2 + 8) != 0)
             return 0;
     }
 

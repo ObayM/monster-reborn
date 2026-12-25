@@ -14,7 +14,7 @@ static void StrObj_Release_5613c0(char *p) {
         uint8_t *hdr = (uint8_t *)p - 1;
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, hdr);
+            CALL(sub_54a2d0, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -28,20 +28,20 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, sub_5613c0, (uint8_t *self)) {
     int skip;
 
     if (FIELD(uint8_t, self, 0x60) == 0)
-        return CALL_THIS(0x561ad0, self);
+        return CALL(RenderSurface_561ad0, self);
 
     src = (char *)FIELD(uint32_t, self, 0x38);
     if (src == 0)
         src = (char *)0x5da40c;
 
     a.alloc = ORIG_STACK(uint8_t, 0xb);
-    CALL_THIS(0x402850, &a, 0);
+    CALL(RefString_Release, &a, 0);
 
     len = 0;
     while (src[len] != '\0')
         len++;
 
-    ok = CALL_THIS(0x402980, &a, len, 1);
+    ok = CALL(StrBuf_Reserve, &a, len, 1);
     if ((ok & 0xff) != 0) {
         char *dst = a.ptr;
         uint32_t i;
@@ -62,13 +62,13 @@ GAME_FN(0x5613c0, THISCALL, uint32_t, sub_5613c0, (uint8_t *self)) {
     }
 
     if (!skip) {
-        r = CALL_CDECL(0x560c30, &b, 0x40, &a);
-        CALL_THIS(0x544e00, self + 0xc, r);
+        r = CALL(sub_560c30, &b, 0x40, &a);
+        CALL(Str_Assign_544e00, self + 0xc, r);
         StrObj_Release_5613c0(b.ptr);
     }
 
-    res = CALL_THIS(0x562810, self);
-    CALL_THIS(0x544e00, self + 0xc, &a);
+    res = CALL(RenderImage_562810, self);
+    CALL(Str_Assign_544e00, self + 0xc, &a);
     StrObj_Release_5613c0(a.ptr);
     return res;
 }

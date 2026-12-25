@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Checks whether a unit's flags match the current side and queries its availability */
-GAME_FN(0x5811b0, CDECLCALL, uint32_t, sub_5811b0_5811b0, (uint32_t param_1)) {
+GAME_FN(0x5811b0, CDECLCALL, uint32_t, sub_5811b0, (uint32_t param_1)) {
     uint16_t flags = *(const uint16_t *)(param_1 + 2);
 
     if ((flags & 0xfc0) == 0x480) {
@@ -10,7 +10,7 @@ GAME_FN(0x5811b0, CDECLCALL, uint32_t, sub_5811b0_5811b0, (uint32_t param_1)) {
 
         if (side == 1 - (flags & 1)) {
             uint32_t idx = ((global & 0xffff) >> 8) & 7;
-            if (CALL_CDECL(0x56c510, side, idx) != 0) {
+            if (CALL(sub_56c510, side, idx) != 0) {
                 return 1;
             }
         }

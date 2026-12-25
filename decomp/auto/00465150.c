@@ -37,7 +37,7 @@ static int32_t EntList_Count(EntList *l) {
     return (int32_t)(diff >> 4);
 }
 
-GAME_FN(0x465150, THISCALL, uint32_t, SlotList_Consume_465150, (uint8_t *self, int32_t slot, uint32_t key, int32_t amount)) {
+GAME_FN(0x465150, THISCALL, uint32_t, SlotList_Consume, (uint8_t *self, int32_t slot, uint32_t key, int32_t amount)) {
     EntList *list = (EntList *)(self + (uint32_t)(slot + 0xb) * 0x10u);
     int32_t idx = 0;
     uint32_t off = 0;
@@ -81,7 +81,7 @@ GAME_FN(0x465150, THISCALL, uint32_t, SlotList_Consume_465150, (uint8_t *self, i
             if (src != end) {
                 EntElem *dst = src - 1;
                 do {
-                    CALL_THIS(0x4433f0, (uint32_t)dst, (uint32_t)src);
+                    CALL(SharedRef_Assign, (uint32_t)dst, (uint32_t)src);
                     src++;
                     dst++;
                 } while (src != end);

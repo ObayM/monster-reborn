@@ -10,17 +10,17 @@ GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, 
     loc[1] = 0;
     loc[2] = 0;
     loc[3] = 0;
-    CALL_THIS(0x403f40, loc, src, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, loc, src, 0, GAME_VAR(uint32_t, 0x5da354));
 
     p = str;
     while (*p) p++;
     n = (uint32_t)(p - str);
     if (0xffffffffu - loc[2] <= n) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (n > 0) {
         newlen = loc[2] + n;
-        if ((uint8_t)CALL_THIS(0x402980, loc, newlen, 0)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, loc, newlen, 0)) {
             uint8_t *d = (uint8_t *)(loc[1] + loc[2]);
             uint32_t i;
             for (i = 0; i < n; i++) d[i] = (uint8_t)str[i];
@@ -32,7 +32,7 @@ GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, 
     FIELD(uint32_t, dst, 4) = 0;
     FIELD(uint32_t, dst, 8) = 0;
     FIELD(uint32_t, dst, 0xc) = 0;
-    CALL_THIS(0x403f40, dst, loc, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, dst, loc, 0, GAME_VAR(uint32_t, 0x5da354));
 
     if (loc[1] != 0) {
         uint8_t *cnt = (uint8_t *)(loc[1] - 1);
@@ -41,7 +41,7 @@ GAME_FN(0x404300, CDECLCALL, uint32_t, String_ConcatCStr_404300, (uint8_t *dst, 
             *cnt = (uint8_t)(c - 1);
             return (uint32_t)dst;
         }
-        CALL_CDECL(0x54a2d0, cnt);
+        CALL(sub_54a2d0, cnt);
     }
     return (uint32_t)dst;
 }

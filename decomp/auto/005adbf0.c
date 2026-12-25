@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes a handful of frame/palette globals from parameters and refreshes state */
-GAME_FN(0x5adbf0, CDECLCALL, void, sub_5adbf0_5adbf0, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
+GAME_FN(0x5adbf0, CDECLCALL, void, sub_5adbf0, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
     if ((int32_t)param_3 < 0)
         return;
 
@@ -31,12 +31,12 @@ GAME_FN(0x5adbf0, CDECLCALL, void, sub_5adbf0_5adbf0, (uint32_t param_1, uint32_
 
     GAME_VAR(uint32_t, 0xa55084) = (GAME_VAR(uint32_t, 0xa55084) & 0xffff0000)
                                  | (*(uint32_t *)src & 0xfff);
-    CALL_CDECL(0x5675c0, (uint32_t)0xa55088, src);
+    CALL(CopyWord_5675c0, (uint32_t)0xa55088, src);
 
     uint16_t v = GAME_VAR(uint16_t, 0xa5508e);
     GAME_VAR(uint16_t, 0xa5508c) = 5;
     GAME_VAR(uint16_t, 0xa5508e) = (uint16_t)((v & 0xfffb) | 0x18);
 
-    CALL_CDECL(0x59d040, param_1);
-    CALL_CDECL(0x5ad8c0);
+    CALL(sub_59d040, param_1);
+    CALL(sub_5ad8c0);
 }

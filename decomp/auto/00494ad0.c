@@ -28,7 +28,7 @@ GAME_FN(0x494ad0, THISCALL, uint32_t, sub_494ad0, (uint32_t *self))
     }
 
     if (len > 0xfffffffdU) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     str = (uint32_t *)((uint8_t *)self + 0x1c);
@@ -39,23 +39,23 @@ GAME_FN(0x494ad0, THISCALL, uint32_t, sub_494ad0, (uint32_t *self))
         if (pref != 0 && pref != 0xff) {
             if (len == 0) {
                 *(uint8_t *)(data - 1) = (uint8_t)(pref - 1);
-                CALL_THIS(0x402850, str, 0);
+                CALL(RefString_Release, str, 0);
                 return sub_494ad0_notify(self);
             }
-            CALL_THIS(0x402aa0, str, len);
+            CALL(String_Copy, str, len);
             goto do_copy;
         }
     }
 
     if (len == 0) {
-        CALL_THIS(0x402850, str, 1);
+        CALL(RefString_Release, str, 1);
         return sub_494ad0_notify(self);
     }
 
     cap = str[3];
     if (cap > 0x1fU || cap < len) {
-        CALL_THIS(0x402850, str, 1);
-        CALL_THIS(0x402aa0, str, len);
+        CALL(RefString_Release, str, 1);
+        CALL(String_Copy, str, len);
     }
 
 do_copy:

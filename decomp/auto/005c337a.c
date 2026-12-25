@@ -9,7 +9,7 @@ GAME_FN(0x5c337a, CDECLCALL, uint32_t, sub_5c337a, (uint32_t *p1, uint32_t p2, u
     ctx[0] = (uint32_t)p1;
     ctx[1] = p3;
     arg0 = *p1;
-    ptd = (uint32_t *)CALL_CDECL(0x5c6db3);
+    ptd = (uint32_t *)CALL(getptd_5c6db3);
     CALL_CDECL(FIELD(uint32_t, ptd, 0x68), arg0, (uint32_t)ctx);
     return 0;
 }

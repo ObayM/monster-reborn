@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* initializes a 16-byte list node and links it into the owner's cyclic list */
-GAME_FN(0x490f90, THISCALL, uint32_t, List_InitNode_490f90, (uint8_t *self, uint8_t *node)) {
+GAME_FN(0x490f90, THISCALL, uint32_t, List_InitNode, (uint8_t *self, uint8_t *node)) {
     uint8_t *base = (uint8_t *)((uint32_t)self - *(uint32_t *)(self - 4) - 0x4cu);
     uint32_t nonempty = *(uint32_t *)(base + 8);
     *(uint32_t *)node = 0x5dbe40u;

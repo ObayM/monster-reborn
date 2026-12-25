@@ -34,7 +34,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     uint32_t a2 = (w0 >> 1) & 0x1fu;
 
     *s18 = seed;
-    uint64_t q = CALL_CDECL64(0x45c280, a1, a2, 0);
+    uint64_t q = CALL64(sub_45c280, a1, a2, 0);
     uint32_t qlo = (uint32_t)q;
     uint32_t qhi = (uint32_t)(q >> 32);
 
@@ -50,7 +50,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     *s24 = adjy;
 
     uint8_t *mgr = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3024);
-    uint32_t r417 = CALL_THIS(0x417f40, mgr, 1);
+    uint32_t r417 = CALL(sub_417f40, mgr, 1);
     uint8_t *p417 = (uint8_t *)(uintptr_t)(r417 + 0x18u);
 
     *s10 = seed;
@@ -93,8 +93,8 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     if (type == 6) {
         uint16_t *wp = (uint16_t *)(self + 0x24);
         *wp = (uint16_t)(*wp & 0x7fffu);
-        CALL_THIS(0x4189d0, self, wp);
-        CALL_THIS(0x418a80, self);
+        CALL(sub_4189d0, self, wp);
+        CALL(sub_418a80, self);
         int32_t angle = *(int32_t *)(self + 0x1c);
         int32_t ev;
         if (angle < 0x40) {
@@ -244,7 +244,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
     uint32_t w1 = *(uint16_t *)(self + 0x24);
     uint32_t a1b = w1 & 1u;
     uint32_t a2b = (w1 >> 1) & 0x1fu;
-    uint64_t q2 = CALL_CDECL64(0x45c280, a1b, a2b, 0);
+    uint64_t q2 = CALL64(sub_45c280, a1b, a2b, 0);
     uint32_t low2 = (uint32_t)q2;
     uint32_t high2 = (uint32_t)(q2 >> 32);
 
@@ -285,7 +285,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
 
         int call_before = (angle >= 0x80);
         if (call_before) {
-            CALL_THIS(0x418ef0, self, argp);
+            CALL(Sprite_Draw, self, argp);
         }
 
         uint8_t *m3 = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2ff4);
@@ -305,7 +305,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
             *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
         }
 
-        uint8_t g = GAME_VAR(uint8_t, 0x00a54e5c);
+        uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
         uint32_t ww = *(uint16_t *)(self + 0x24);
         uint32_t bit = (((uint32_t)(uint8_t)~g) & 1u) ^ (((uint32_t)(uint8_t)~ww) & 1u);
         uint32_t rot = (((bit * 5u) * 9u) << 2);
@@ -319,10 +319,10 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
 
         uint32_t tbl = *(uint32_t *)(m3 + 0x60);
         uint32_t obj = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix * 8u + 4u);
-        CALL_CDECL(0x4226c0, argp, obj, x, y, rot, 0x10000);
+        CALL(Sprite_DrawRotated, argp, obj, x, y, rot, 0x10000);
 
         if (!call_before) {
-            CALL_THIS(0x418ef0, self, argp);
+            CALL(Sprite_Draw, self, argp);
         }
     } else if (type2 == 8) {
         if ((int32_t)*s10 > 1) {
@@ -348,7 +348,7 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
                 *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
             }
 
-            uint8_t g = GAME_VAR(uint8_t, 0x00a54e5c);
+            uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
             uint32_t ww = *(uint16_t *)(self + 0x24);
             uint32_t bit = (((uint32_t)(uint8_t)~g) & 1u) ^ (((uint32_t)(uint8_t)~ww) & 1u);
             uint32_t rot = (((bit * 5u) * 9u) << 2);
@@ -361,11 +361,11 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
 
             uint32_t tbl = *(uint32_t *)(m3 + 0x60);
             uint32_t obj = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix * 8u + 4u);
-            CALL_CDECL(0x4226c0, argp, obj, x, y, rot, 0x10000);
+            CALL(Sprite_DrawRotated, argp, obj, x, y, rot, 0x10000);
         }
-        CALL_THIS(0x418ef0, self, argp);
+        CALL(Sprite_Draw, self, argp);
     } else {
-        CALL_THIS(0x418ef0, self, argp);
+        CALL(Sprite_Draw, self, argp);
     }
 
     uint16_t ax2 = *(uint16_t *)(self + 0x24);
@@ -410,6 +410,6 @@ GAME_FN(0x43c980, THISCALL, void, sub_43c980, (uint8_t *self, uint32_t arg)) {
         int32_t width_half = width / 2;
         int32_t xarg = width_half + (int32_t)*s20 + 7;
 
-        CALL_THIS(0x4803c0, self + 0xac, argp, xarg, yarg, *s10, 0, 7);
+        CALL(sub_4803c0, self + 0xac, argp, xarg, yarg, *s10, 0, 7);
     }
 }

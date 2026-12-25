@@ -27,25 +27,25 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
 
     switch (state - 0x78u) {
     case 0: {
-        uint16_t id = (uint16_t)CALL_CDECL(0x4022e0, (uint32_t)first);
+        uint16_t id = (uint16_t)CALL(Card_GetId, (uint32_t)first);
 
         if (id < 0x483u) {
             if (id == 0x482u) {
                 uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
                 uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x1au;
-                CALL_CDECL(0x5b9170, code, 1u, 0u, 0u);
+                CALL(Event_Post_5b9170, code, 1u, 0u, 0u);
                 return 0;
             }
             if (id == 0x2efu || id == 0x409u) {
                 uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
                 uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x19u;
-                CALL_CDECL(0x5b9170, code, 1u, 0u, 0u);
+                CALL(Event_Post_5b9170, code, 1u, 0u, 0u);
                 return 0;
             }
         } else if (id == 0x601u) {
             uint16_t cur = *(volatile uint16_t *)((uint8_t *)p + 2);
             uint32_t code = ((uint32_t)(cur & 1u) << 15) | 0x1bu;
-            CALL_CDECL(0x5b9170, code, 1u, 0u, 0u);
+            CALL(Event_Post_5b9170, code, 1u, 0u, 0u);
         }
         return 0;
     }
@@ -83,31 +83,31 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
             if ((flags & 2u) != 0) {
                 uint32_t result = 0;
                 uint16_t id =
-                    (uint16_t)CALL_CDECL(0x4022e0, (uint32_t)first);
+                    (uint16_t)CALL(Card_GetId, (uint32_t)first);
 
                 if (id < 0x483u) {
                     if (id == 0x482u) {
                         uint16_t r =
-                            (uint16_t)CALL_CDECL(0x4025d0, key);
+                            (uint16_t)CALL(Bits_Get20, key);
                         result = (r != 0x15u);
                     } else if (id == 0x2efu || id == 0x409u) {
                         uint16_t r =
-                            (uint16_t)CALL_CDECL(0x4025d0, key);
+                            (uint16_t)CALL(Bits_Get20, key);
                         result = (r == 0x15u);
                     }
                 } else if (id == 0x601u) {
-                    result = CALL_CDECL(0x598b50, chosen, row, key);
+                    result = CALL(sub_598b50, chosen, row, key);
                 }
 
                 uint32_t raw2 = *(volatile uint32_t *)(uintptr_t)(
                     0xa55d74u + row * 0x90u + col * 0xd44u);
                 uint32_t key2 = raw2 & 0xfffu;
                 uint16_t id2 =
-                    (uint16_t)CALL_CDECL(0x4022e0, key2);
+                    (uint16_t)CALL(Card_GetId, key2);
 
                 if (id2 != 0x603u && result != 0u) {
                     uint32_t code = (chosen << 15) | 0xb1u;
-                    CALL_CDECL(0x5b9170, code, row, 1u, 0u);
+                    CALL(Event_Post_5b9170, code, row, 1u, 0u);
                 }
             }
         }

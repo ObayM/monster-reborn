@@ -9,7 +9,7 @@ GAME_FN(0x56a880, CDECLCALL, uint32_t, CountKind16Entries_56a880, (uint32_t para
         if ((FIELD(uint32_t, entry, 0) & 0xfffu) != 0 &&
             (FIELD(uint8_t, entry, 6) & 2u) != 0) {
             uint32_t value = (uint32_t)FIELD(uint16_t, entry, 0) & 0xfffu;
-            if ((CALL_CDECL(0x4025d0, value) & 0xffffu) == 0x16u) {
+            if ((CALL(Bits_Get20, value) & 0xffffu) == 0x16u) {
                 count++;
             }
         }

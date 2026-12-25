@@ -20,12 +20,12 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     const char *p;
 
     a.alloc = (uint8_t)(uintptr_t)name;
-    CALL_THIS(0x402850, &a, 0);
+    CALL(RefString_Release, &a, 0);
 
     n = 0;
     p = (const char *)0x5ec6f8;
     while (p[n] != 0) n++;
-    if ((uint8_t)CALL_THIS(0x402980, &a, n, 1)) {
+    if ((uint8_t)CALL(StrBuf_Reserve, &a, n, 1)) {
         for (i = 0; i < n; i++) a.ptr[i] = p[i];
         a.len = n;
         a.ptr[n] = 0;
@@ -34,29 +34,29 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     m = 0;
     while (name[m] != 0) m++;
     if (!(GAME_VAR(uint32_t, 0x5da354) - a.len > m)) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (m != 0) {
         newlen = a.len + m;
-        if ((uint8_t)CALL_THIS(0x402980, &a, newlen, 0)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, &a, newlen, 0)) {
             char *dst = a.ptr + a.len;
             for (i = 0; i < m; i++) dst[i] = name[i];
-            CALL_THIS(0x402960, &a, newlen);
+            CALL(sub_402960, &a, newlen);
         }
     }
 
     {
         const char *s = a.ptr ? a.ptr : (const char *)0x5da40c;
-        uint32_t rb = CALL_THIS(0x40e960, b, s, frame + 0x58);
-        uint32_t rc = CALL_THIS(0x40e960, c, (const char *)0x5eb5e0, frame + 0x13);
-        CALL_CDECL(0x40eed0, d, rc, rb);
+        uint32_t rb = CALL(String_Construct, b, s, frame + 0x58);
+        uint32_t rc = CALL(String_Construct, c, (const char *)0x5eb5e0, frame + 0x13);
+        CALL(StrCopyAppend_40eed0, d, rc, rb);
     }
     {
         uint32_t *vt = *(uint32_t **)(self + 0x64);
         CALL_THIS(vt[0], self + 0x64, d[0], d[1], d[2], d[3]);
     }
-    CALL_THIS(0x402850, c, 1);
-    CALL_THIS(0x402850, b, 1);
+    CALL(RefString_Release, c, 1);
+    CALL(RefString_Release, b, 1);
 
     {
         uint8_t *q = FIELD(uint8_t *, self, 0x6c);
@@ -72,7 +72,7 @@ GAME_FN(0x47d360, THISCALL, void, sub_47d360, (uint8_t *self, const char *name))
     if (a.ptr != NULL) {
         char cl = a.ptr[-1];
         if (cl == 0 || cl == (char)0xff) {
-            CALL_CDECL(0x54a2d0, a.ptr - 1);
+            CALL(sub_54a2d0, a.ptr - 1);
         } else {
             a.ptr[-1] = (char)(cl - 1);
         }

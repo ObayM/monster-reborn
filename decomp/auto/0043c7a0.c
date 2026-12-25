@@ -7,7 +7,7 @@ GAME_FN(0x43c7a0, THISCALL, uint32_t, sub_43c7a0, (uint8_t *self, int32_t x, int
     uint32_t flags = FIELD(uint16_t, self, 0x24);
     uint32_t a = flags & 1;
     uint32_t b = (flags >> 1) & 0x1f;
-    uint64_t pos = CALL_CDECL64(0x45c280, a, b, 0);
+    uint64_t pos = CALL64(sub_45c280, a, b, 0);
     uint32_t lo = (uint32_t)pos, hi = (uint32_t)(pos >> 32);
     int32_t w = GAME_VAR(int32_t, 0x5f3004);
     int32_t h = GAME_VAR(int32_t, 0x5f3008);

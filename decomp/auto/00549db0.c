@@ -9,15 +9,15 @@ struct VecHolder {
 };
 _Static_assert(offsetof(VecHolder, data) == 4 && offsetof(VecHolder, owned) == 8, "VecHolder");
 
-GAME_FN(0x549db0, THISCALL, void, VecHolder_Destroy_549db0, (VecHolder *self)) {
+GAME_FN(0x549db0, THISCALL, void, VecHolder_Destroy, (VecHolder *self)) {
     uint32_t data = (uint32_t)self->data;
     self->vtbl = (void *)0x5dca48;
     if (data != 0 && self->owned != 0) {
         if (data != 0) {
             uint32_t count = FIELD(uint32_t, (void *)(data - 4), 0);
             uint32_t base = data - 4;
-            CALL_STD(0x5c3c2d, data, 0x10, count, 0x55dc70);
-            CALL_CDECL(0x54a2d0, base);
+            CALL(VectorDtorIterator_5c3c2d, data, 0x10, count, AT_RefStr_Release);
+            CALL(sub_54a2d0, base);
         }
         self->owned = 0;
     }

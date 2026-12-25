@@ -6,7 +6,7 @@ GAME_FN(0x496460, THISCALL, uint32_t, MapIter_Inc_496460, (uint32_t *self)) {
     uint32_t esi;
     uint32_t eax;
 
-    CALL_THIS(0x5c1e2d, &guardB);
+    CALL(CritSec_Enter, &guardB);
     esi = FIELD(uint32_t, *self, 8);
     if (esi == GAME_VAR(uint32_t, 0x5f3514)) {
         eax = FIELD(uint32_t, *self, 4);
@@ -20,7 +20,7 @@ GAME_FN(0x496460, THISCALL, uint32_t, MapIter_Inc_496460, (uint32_t *self)) {
             *self = eax;
         }
     } else {
-        CALL_THIS(0x5c1e2d, &guardA);
+        CALL(CritSec_Enter, &guardA);
         eax = *(uint32_t *)esi;
         if (eax != GAME_VAR(uint32_t, 0x5f3514)) {
             do {
@@ -28,8 +28,8 @@ GAME_FN(0x496460, THISCALL, uint32_t, MapIter_Inc_496460, (uint32_t *self)) {
                 eax = *(uint32_t *)esi;
             } while (eax != GAME_VAR(uint32_t, 0x5f3514));
         }
-        CALL_THIS(0x5c1ec9, &guardA);
+        CALL_THIS(AT_sub_5c1ec9, &guardA);
         *self = esi;
     }
-    return CALL_THIS(0x5c1ec9, &guardB);
+    return CALL_THIS(AT_sub_5c1ec9, &guardB);
 }

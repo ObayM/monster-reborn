@@ -10,9 +10,9 @@ struct Str54 {
 };
 _Static_assert(offsetof(Str54, buf) == 4 && offsetof(Str54, len) == 8 && offsetof(Str54, cap) == 0xc, "Str54");
 
-GAME_FN(0x54d1c0, THISCALL, uint32_t, Str54_Assign_54d1c0, (Str54 *self, const uint16_t *src, uint32_t len)) {
+GAME_FN(0x54d1c0, THISCALL, uint32_t, Str54_Assign, (Str54 *self, const uint16_t *src, uint32_t len)) {
     if (len > 0x7ffffffd) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (self->buf != NULL) {
         uint8_t ref = ((uint8_t *)self->buf)[-1];
@@ -24,17 +24,17 @@ GAME_FN(0x54d1c0, THISCALL, uint32_t, Str54_Assign_54d1c0, (Str54 *self, const u
                 self->cap = 0;
                 return (uint32_t)self;
             }
-            CALL_THIS(0x54d270, self, len);
+            CALL(WideStr_Alloc, self, len);
             goto Copy;
         }
     }
     if (len == 0) {
-        CALL_THIS(0x54d170, self, 1);
+        CALL(RefHolder_Release, self, 1);
         return (uint32_t)self;
     }
     if (!(self->cap <= 0x1f && self->cap >= len)) {
-        CALL_THIS(0x54d170, self, 1);
-        CALL_THIS(0x54d270, self, len);
+        CALL(RefHolder_Release, self, 1);
+        CALL(WideStr_Alloc, self, len);
     }
 Copy:
     {

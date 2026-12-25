@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* returns total width of the decimal digits of a number (each digit costs `step`), plus one extra step when the flag is set and field+8 >= 12 */
-GAME_FN(0x480230, THISCALL, int32_t, sub_480230_480230, (uint32_t self, int32_t value, uint32_t flag, int32_t step)) {
+GAME_FN(0x480230, THISCALL, int32_t, sub_480230, (uint32_t self, int32_t value, uint32_t flag, int32_t step)) {
     int32_t total = 0;
     if (step == 0) {
-        step = (int32_t)CALL_THIS(0x480200, self);
+        step = (int32_t)CALL(sub_480200, self);
     }
     do {
         total += step;

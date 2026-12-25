@@ -2,7 +2,7 @@
 
 /* checks a card's category against a threshold selected by bits 0 and 14 of the second input word */
 GAME_FN(0x580780, CDECLCALL, uint32_t, CheckCardThreshold_580780, (const uint8_t *param)) {
-    uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)*(const uint16_t *)param) & 0xffffu;
+    uint32_t id = CALL(Card_GetId, (uint32_t)*(const uint16_t *)param) & 0xffffu;
     uint32_t threshold;
 
     if (id == 0x3c8u) {

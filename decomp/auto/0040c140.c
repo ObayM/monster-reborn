@@ -7,18 +7,18 @@ GAME_FN(0x40c140, CDECLCALL, uint32_t, sub_40c140, (void)) {
 
     if (sel - 1 == 0) {
         int esi = 0;
-        int count = (int)CALL_CDECL(0x40cae0);
+        int count = (int)CALL(sub_40cae0);
         if (count > 0) {
             do {
-                uint32_t v = CALL_CDECL(0x40cc90, (uint32_t)esi);
+                uint32_t v = CALL(sub_40cc90, (uint32_t)esi);
                 if (v == edi) {
-                    uint32_t x = CALL_CDECL(0x40caf0, (uint32_t)esi);
-                    uint32_t id = CALL_CDECL(0x4022e0, x);
+                    uint32_t x = CALL(sub_40caf0, (uint32_t)esi);
+                    uint32_t id = CALL(Card_GetId, x);
                     GAME_VAR(uint16_t, 0xa558b4) = (uint16_t)id;
                     break;
                 }
                 esi = esi + 1;
-                count = (int)CALL_CDECL(0x40cae0);
+                count = (int)CALL(sub_40cae0);
             } while (esi < count);
         }
     }

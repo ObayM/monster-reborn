@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Checks side/unit state and returns a one-bit flag derived from game data. */
-GAME_FN(0x57b2e0, CDECLCALL, uint32_t, sub_57b2e0_57b2e0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57b2e0, CDECLCALL, uint32_t, sub_57b2e0, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t side = (param_2 >> 8) & 0xff;
     uint32_t sub = param_2 & 0xff;
 
@@ -20,14 +20,14 @@ GAME_FN(0x57b2e0, CDECLCALL, uint32_t, sub_57b2e0_57b2e0, (uint8_t *param_1, uin
     if ((slot[6] & 2) == 0)
         return 0;
 
-    uint32_t r = CALL_CDECL(0x56c510, sub, side);
+    uint32_t r = CALL(sub_56c510, sub, side);
     if (r == 0)
         return 0;
 
     uint32_t value = (r & 0xffff0000u) | (uint32_t)*(uint16_t *)param_1;
-    uint32_t bits = CALL_CDECL(0x4025d0, value);
+    uint32_t bits = CALL(Bits_Get20, value);
     if ((uint16_t)bits == 0x16) {
-        if (CALL_CDECL(0x56c460, sub, side) != 0)
+        if (CALL(sub_56c460, sub, side) != 0)
             return 0;
     }
 

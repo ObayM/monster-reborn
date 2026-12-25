@@ -9,11 +9,11 @@ typedef struct OwnerHolder {
 _Static_assert(offsetof(OwnerHolder, owns) == 4 && offsetof(OwnerHolder, obj) == 8, "OwnerHolder");
 
 static void OwnerHolder_Make_496760(OwnerHolder *self, uint32_t vt) {
-    uint32_t *p = (uint32_t *)CALL_CDECL(0x54a1d0, 0xb0);
+    uint32_t *p = (uint32_t *)CALL(new_54a1d0, 0xb0);
     uint8_t old;
     uint32_t *prev;
     if (p) {
-        CALL_THIS(0x497820, p);
+        CALL(Obj_Init_497820, p);
         *p = vt;
     }
     old = self->owns;
@@ -33,12 +33,12 @@ static void OwnerHolder_Make_496760(OwnerHolder *self, uint32_t vt) {
     }
 }
 
-GAME_FN(0x496760, THISCALL, OwnerHolder *, OwnerHolder_Ctor_496760, (OwnerHolder *self)) {
+GAME_FN(0x496760, THISCALL, OwnerHolder *, OwnerHolder_Ctor, (OwnerHolder *self)) {
     uint32_t t;
     self->owns = 0;
     self->obj = NULL;
     self->vtbl = (void *)0x5dc4b0;
-    t = CALL_CDECL(0x496560);
+    t = CALL(processor_496560);
     switch (t) {
     case 1:
     case 2:

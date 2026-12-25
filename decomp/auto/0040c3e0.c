@@ -11,13 +11,13 @@ GAME_FN(0x40c3e0, THISCALL, uint32_t, Vec16_Insert_40c3e0, (uint8_t *self, uint3
     if ((uint32_t)room >= 1) {
         int32_t after = ((int32_t)(end - pos)) >> 4;
         if ((uint32_t)after >= 1) {
-            CALL_THIS(0x40c850, self, end - 0x10, end, end);
-            CALL_CDECL(0x4794a0, pos, FIELD(uint32_t, self, 8) - 0x10, FIELD(uint32_t, self, 8));
-            CALL_CDECL(0x5444c0, pos, pos + 0x10, value);
+            CALL_THIS(AT_UninitCopy16_40c850, self, end - 0x10, end, end);
+            CALL(sub_4794a0, pos, FIELD(uint32_t, self, 8) - 0x10, FIELD(uint32_t, self, 8));
+            CALL(sub_5444c0, pos, pos + 0x10, value);
         } else {
-            CALL_THIS(0x40c850, self, pos, end, pos + 0x10);
-            CALL_THIS(0x40c890, self, FIELD(uint32_t, self, 8), (uint32_t)(1 - (((int32_t)(FIELD(uint32_t, self, 8) - pos)) >> 4)), value);
-            CALL_CDECL(0x5444c0, pos, FIELD(uint32_t, self, 8), value);
+            CALL_THIS(AT_UninitCopy16_40c850, self, pos, end, pos + 0x10);
+            CALL_THIS(AT_Array_ForEach16, self, FIELD(uint32_t, self, 8), (uint32_t)(1 - (((int32_t)(FIELD(uint32_t, self, 8) - pos)) >> 4)), value);
+            CALL(sub_5444c0, pos, FIELD(uint32_t, self, 8), value);
         }
         FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + 0x10;
         return (uint32_t)idx * 16 + FIELD(uint32_t, self, 4);
@@ -35,20 +35,20 @@ GAME_FN(0x40c3e0, THISCALL, uint32_t, Vec16_Insert_40c3e0, (uint8_t *self, uint3
         total = cnt + c;
         n = total;
         if (n < 0) n = 0;
-        mem = CALL_CDECL(0x54a1d0, (uint32_t)n << 4);
+        mem = CALL(new_54a1d0, (uint32_t)n << 4);
         dst = mem;
         for (p = FIELD(uint32_t, self, 4); p != pos; p += 0x10) {
-            CALL_CDECL(0x40c8c0, dst, p);
+            CALL(ListNode_Link_40c8c0, dst, p);
             dst += 0x10;
         }
-        CALL_CDECL(0x40c8c0, dst, value);
+        CALL(ListNode_Link_40c8c0, dst, value);
         dst += 0x10;
-        CALL_THIS(0x40c850, self, pos, FIELD(uint32_t, self, 8), dst);
-        CALL_THIS(0x478450, self, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 4));
+        CALL_THIS(AT_UninitCopy16_40c850, self, pos, FIELD(uint32_t, self, 8), dst);
+        CALL_THIS(AT_Array_DestroyRange, self, FIELD(uint32_t, self, 4), FIELD(uint32_t, self, 8));
+        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
         FIELD(uint32_t, self, 0xc) = (uint32_t)total * 16 + mem;
         {
-            int32_t r = (int32_t)CALL_THIS(0x544320, self);
+            int32_t r = (int32_t)CALL(sub_544320, self);
             FIELD(uint32_t, self, 4) = mem;
             FIELD(uint32_t, self, 8) = (uint32_t)(r + 1) * 16 + mem;
         }

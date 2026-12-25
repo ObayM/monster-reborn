@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* compares a counted string (ptr at +4, length at +8) against a NUL-terminated C string; returns -1, 0 or 1 */
-GAME_FN(0x4138f0, THISCALL, int32_t, String_CompareCStr_4138f0, (void *self, const uint8_t *str)) {
+GAME_FN(0x4138f0, THISCALL, int32_t, String_CompareCStr, (void *self, const uint8_t *str)) {
     const uint8_t *data = FIELD(const uint8_t *, self, 4);
     uint32_t len = FIELD(uint32_t, self, 8);
     uint32_t slen = 0;

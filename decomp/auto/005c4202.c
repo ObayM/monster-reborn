@@ -18,7 +18,7 @@ GAME_FN(0x5c4202, CDECLCALL, int32_t, CRT_ToLower_5c4202, (int32_t c)) {
 
     if (c < 0x100) {
         if (GAME_VAR(int32_t, 0x5f11f4) > 1) {
-            r = CALL_CDECL(0x5c7b09, c, 1);
+            r = CALL(Char_GetTypeMask, c, 1);
         } else {
             r = GAME_VAR(uint8_t *, 0x5f0fe8)[c * 2] & 1;
         }
@@ -37,7 +37,7 @@ GAME_FN(0x5c4202, CDECLCALL, int32_t, CRT_ToLower_5c4202, (int32_t c)) {
         len = 1;
     }
 
-    r = CALL_CDECL(0x5c78e5, GAME_VAR(uint32_t, 0xa539dc), 0x100, buf, len, out, 3, 0, 1);
+    r = CALL(crtLCMapStringA_5c78e5, GAME_VAR(uint32_t, 0xa539dc), 0x100, buf, len, out, 3, 0, 1);
     if (r == 0)
         return c;
     if (r == 1)

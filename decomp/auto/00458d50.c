@@ -6,7 +6,7 @@ GAME_FN(0x458d50, STDCALL, uint32_t, sub_458d50, (uint8_t *param)) {
     uint8_t *edi = base + 0x38c;
 
     if (FIELD(uint32_t, edi, 0x28) == 0) {
-        uint32_t obj = CALL_CDECL(0x54d760);
+        uint32_t obj = CALL(sub_54d760);
         uint8_t *esi = edi + 0x24;
         CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 4), esi);
         if (obj != 0) {

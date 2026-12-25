@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Joystick init: probes device caps/position, stores axis thresholds, clears state block */
-GAME_FN(0x547cf0, THISCALL, uint32_t, Joystick_Init_547cf0, (uint8_t *self)) {
+GAME_FN(0x547cf0, THISCALL, uint32_t, Joystick_Init, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *joycaps = (uint32_t *)(frame + 0x1c);
     uint32_t r;

@@ -26,9 +26,9 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
             if ((b & 0xf) == 1) {
                 uint32_t idx = hi * 0x90 + (lo & 1) * 0xd44;
                 uint32_t cid = *(uint16_t *)(0xa55d74 + idx) & 0xfff;
-                if ((CALL_CDECL(0x4022e0, cid) & 0xffff) == 0x60c) {
+                if ((CALL(Card_GetId, cid) & 0xffff) == 0x60c) {
                     uint32_t ev = 0x8a | ((lo != 0) ? 0x8000 : 0);
-                    CALL_CDECL(0x5b9170, ev, hi, 0, 0);
+                    CALL(Event_Post_5b9170, ev, hi, 0, 0);
                 }
             }
             i++;
@@ -38,26 +38,26 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
 
     {
         uint32_t cid = *(uint16_t *)(0xa55d74 + base) & 0xfff;
-        uint32_t id = CALL_CDECL(0x4022e0, cid) & 0xffff;
+        uint32_t id = CALL(Card_GetId, cid) & 0xffff;
 
         if (id == 0x1e3) {
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
             if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
             cid2 = *(uint16_t *)(0xa55d74 + base) & 0xfff;
-            CALL_CDECL(0x578390, lo2, cid2, hi2);
-            CALL_CDECL(0x5784e0, lo2, 2000);
+            CALL(sub_578390, lo2, cid2, hi2);
+            CALL(sub_5784e0, lo2, 2000);
             ev = 0x94 | ((lo2 != 0) ? 0x8000 : 0);
-            CALL_CDECL(0x5b9170, ev, hi2, 0, 0);
+            CALL(Event_Post_5b9170, ev, hi2, 0, 0);
         } else if (id == 0x222) {
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
             if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
             cid2 = *(uint16_t *)(0xa55d74 + base) & 0xfff;
-            CALL_CDECL(0x578390, lo2, cid2, hi2);
-            CALL_CDECL(0x5787f0, lo1, 3000);
+            CALL(sub_578390, lo2, cid2, hi2);
+            CALL(sub_5787f0, lo1, 3000);
             ev = 0x94 | ((lo2 != 0) ? 0x8000 : 0);
-            CALL_CDECL(0x5b9170, ev, hi2, 0, 0);
+            CALL(Event_Post_5b9170, ev, hi2, 0, 0);
         }
     }
 }

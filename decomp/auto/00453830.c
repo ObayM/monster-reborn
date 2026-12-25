@@ -31,20 +31,20 @@ GAME_FN(0x453830, THISCALL, CtorObj453830 *, Ctor_453830,
     uint32_t f;
     uint64_t v;
 
-    CALL_THIS(0x45cf80, (uint32_t)self, 1);
+    CALL(sub_45cf80, (uint32_t)self, 1);
 
     self->f10 = 0;
     self->vtbl = (void *)0x5db394;
     self->f20 = arg;
 
-    p = CALL_THIS(0x418b50, arg, (uint16_t *)&arg);
+    p = CALL(GetField24_418b50, arg, (uint16_t *)&arg);
     u = (uint32_t)*(uint16_t *)p;
 
     a3 = (u >> 6) & 0xff;
     a2 = (u >> 1) & 0x1f;
     a1 = u & 1;
 
-    v = CALL_CDECL64(0x45c140, a1, a2, a3);
+    v = CALL64(sub_45c140, a1, a2, a3);
     f = (a3 << 4) + 0x201;
 
     self->lo18 = (uint32_t)v;

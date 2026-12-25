@@ -16,7 +16,7 @@ _Static_assert(offsetof(State48cc10, value) == 0x14 &&
                offsetof(State48cc10, counter) == 0x20,
                "State48cc10");
 
-GAME_FN(0x48cc10, THISCALL, uint32_t, State48cc10_Step_48cc10, (State48cc10 *self)) {
+GAME_FN(0x48cc10, THISCALL, uint32_t, State48cc10_Step, (State48cc10 *self)) {
     if (self->flag == 0) {
         uint32_t v = (uint32_t)self->value;
         uint32_t sub = (self->value > 0) ? 0x10u : 0u;
@@ -30,7 +30,7 @@ GAME_FN(0x48cc10, THISCALL, uint32_t, State48cc10_Step_48cc10, (State48cc10 *sel
     self->index = (self->index + 1u) & 0xffu;
     self->counter = self->counter + 1u;
 
-    uint32_t r = CALL_THIS(0x55c140, (uint32_t *)0x5f25e8);
+    uint32_t r = CALL(MT_Next, (uint32_t *)0x5f25e8);
     r &= 0x3fu;
     if (r == 0) {
         self->counter = 0;

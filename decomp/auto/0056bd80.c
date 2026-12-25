@@ -11,21 +11,21 @@ GAME_FN(0x56bd80, CDECLCALL, uint32_t, sub_56bd80, (uint32_t p1, uint32_t p2, ui
     if (b == 0) {
         return 0;
     }
-    if ((int16_t)CALL_CDECL(0x4022e0, b) == 0x52e
-        && CALL_CDECL(0x56b220, 0x14d) != 0
+    if ((int16_t)CALL(Card_GetId, b) == 0x52e
+        && CALL(sub_56b220, 0x14d) != 0
         && (BD80_FLAG(p3, p4) & 2) != 0
-        && CALL_CDECL(0x56b440, b, BD80_BITS(BD80_SLOT(p3, p4))) == 0) {
+        && CALL(sub_56b440, b, BD80_BITS(BD80_SLOT(p3, p4))) == 0) {
         return 0;
     }
-    if (CALL_CDECL(0x56c460, p1, p2) == 0 && (int32_t)CALL_CDECL(0x56dcc0, p3, 0x422) > 0) {
-        return CALL_CDECL(0x56d740, p3, p4, 0x422);
+    if (CALL(sub_56c460, p1, p2) == 0 && (int32_t)CALL(sub_56dcc0, p3, 0x422) > 0) {
+        return CALL(sub_56d740, p3, p4, 0x422);
     }
-    if (CALL_CDECL(0x5675f0, a) != 0
-        && CALL_CDECL(0x56b440, a, BD80_BITS(BD80_SLOT(p1, p2))) == 0
-        && CALL_CDECL(0x56a780, p3) != 0) {
+    if (CALL(Card_IsSpecial_5675f0, a) != 0
+        && CALL(sub_56b440, a, BD80_BITS(BD80_SLOT(p1, p2))) == 0
+        && CALL(sub_56a780, p3) != 0) {
         if ((BD80_FLAG(p3, p4) & 2) != 0
-            && CALL_CDECL(0x5675f0, b) != 0
-            && CALL_CDECL(0x56b440, b, BD80_BITS(BD80_SLOT(p3, p4))) == 0) {
+            && CALL(Card_IsSpecial_5675f0, b) != 0
+            && CALL(sub_56b440, b, BD80_BITS(BD80_SLOT(p3, p4))) == 0) {
             return 1;
         }
         return 0;

@@ -11,7 +11,7 @@ _Static_assert(offsetof(MosaicSurface, pixels) == 4 && offsetof(MosaicSurface, s
 
 GAME_FN(0x4e66a0, CDECLCALL, int32_t, MosaicFill_4e66a0, (uint32_t unused, MosaicSurface *surface, int32_t step, int32_t *rect)) {
     int32_t clipped[4];
-    int32_t *r = (int32_t *)CALL_THIS(0x496c10, surface, clipped, rect);
+    int32_t *r = (int32_t *)CALL(Rect_Clamp, surface, clipped, rect);
 
     int32_t stride = surface->stride;
     int32_t x1 = r[0];

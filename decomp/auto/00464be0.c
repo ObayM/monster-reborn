@@ -8,7 +8,7 @@ GAME_FN(0x464be0, THISCALL, uint32_t, sub_464be0, (uint32_t self, uint32_t param
 
     tmp_eax = *(uint32_t *)(param2 + 4);
     tmp_ecx = *(uint32_t *)(tmp_eax + 0x50);
-    CALL_THIS(0x4648e0, self, tmp_ecx, (uint32_t)param3, 0xffffffffu);
+    CALL(sub_4648e0, self, tmp_ecx, (uint32_t)param3, 0xffffffffu);
 
     edi = (((uint32_t)param3 + 2u) << 4) + self;
     ebp_end = *(uint32_t *)(edi + 8);

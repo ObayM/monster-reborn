@@ -33,7 +33,7 @@ GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
                 uint8_t c = GAME_VAR(uint8_t, 0xa55c96 + i);
                 if (c == 0x15 || c == 0x1c) {
                     uint32_t key = GAME_VAR(uint32_t, 0xa55ca8 + i * 4u) & 0xffu;
-                    uint32_t mv = CALL_CDECL(0x568b90, key);
+                    uint32_t mv = CALL(Card_GetMappedValue, key);
                     if (mv == (uint32_t)param_1[0])
                         found = 1;
                 }
@@ -42,25 +42,25 @@ GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
         }
 
         if (found) {
-            uint32_t v = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u;
+            uint32_t v = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
             uint32_t bit = (uint32_t)param_1[1] & 1u;
             if ((v >> bit) & 1u) {
                 GAME_VAR(uint16_t, 0xa558b4) = 1;
             } else {
                 char buf[256] = {0};
-                uint32_t r = CALL_CDECL(0x402290, (uint32_t)param_1[0]);
-                CALL_CDECL(0x5bdf40, (uint32_t)(uintptr_t)buf, 0x18u, r);
-                CALL_CDECL(0x5bf800, (uint32_t)(uintptr_t)buf);
-                CALL_CDECL(0x5bf9a0, 1u, 0u);
+                uint32_t r = CALL(sub_402290, (uint32_t)param_1[0]);
+                CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x18u, r);
+                CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
+                CALL(SetGlobalPair_5bf9a0, 1u, 0u);
             }
             sub_57c910_advance_state(GAME_VAR(uint32_t, 0xa55c8c));
             return 0;
         }
 
-        uint32_t v = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u;
+        uint32_t v = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
         uint32_t bit = (uint32_t)param_1[1] & 1u;
         if (((v >> bit) & 1u) == 0)
-            CALL_CDECL(0x5bf800, 0x107u);
+            CALL(sub_5bf800, 0x107u);
         return 0xffffffffu;
     }
 
@@ -72,7 +72,7 @@ GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
     }
 
     if (st == 2) {
-        CALL_CDECL(0x578460, w2 & 1u, 500u);
+        CALL(sub_578460, w2 & 1u, 500u);
         sub_57c910_advance_state(GAME_VAR(uint32_t, 0xa55c8c));
         return 0;
     }

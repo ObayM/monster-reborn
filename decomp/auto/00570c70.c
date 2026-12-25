@@ -15,7 +15,7 @@ GAME_FN(0x570c70, CDECLCALL, int32_t, sub_570c70, (uint32_t param_1, uint32_t pa
 
     for (;;) {
         if ((p[0] & 0xf) == 3) {
-            uint16_t id = (uint16_t)CALL_CDECL(0x402460, 0x443);
+            uint16_t id = (uint16_t)CALL(Card_GetIntID, 0x443);
             if (*(uint16_t *)(p - 0x40) == id) {
                 uint16_t v = (uint16_t)p[1];
                 if (v == key) {

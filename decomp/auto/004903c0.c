@@ -14,7 +14,7 @@ GAME_FN(0x4903c0, THISCALL, void, sub_4903c0, (uint8_t *self)) {
     }
 
     if (FIELD(uint8_t, self, 0x17) == 0) {
-        if (CALL_THIS(0x4901e0, self) != 0) {
+        if (CALL(sub_4901e0, self) != 0) {
             arg18 = FIELD(uint32_t, self, 0x1c);
             FIELD(uint8_t, self, 0x16) = 0;
             CALL_STD(GAME_VAR(uint32_t, 0x5da1c4), arg18);
@@ -78,7 +78,7 @@ GAME_FN(0x4903c0, THISCALL, void, sub_4903c0, (uint8_t *self)) {
     cond = (uint8_t)CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
 
     while (cond != 0) {
-        i6 = CALL_THIS(0x490260, self);
+        i6 = CALL(sub_490260, self);
 
         p10 = FIELD(uint32_t, self, 0x10);
         base = *(uint32_t *)(p10 + 4);

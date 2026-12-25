@@ -25,7 +25,7 @@ GAME_FN(0x49b300, THISCALL, uint32_t, BlitBlend_49b300,
     uint32_t src_desc_bits = FIELD(uint32_t, arg1, 8);
     uint8_t *src_desc = (uint8_t *)(uintptr_t)src_desc_bits;
 
-    if (CALL_THIS(0x497c60, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

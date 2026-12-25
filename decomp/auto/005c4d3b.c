@@ -6,7 +6,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
     uint32_t r;
     if (dest == NULL) {
         if (GAME_VAR(uint32_t, 0xa539dc) == 0) {
-            return CALL_CDECL(0x5c6070, src);
+            return CALL(strlen_5c6070, src);
         }
         r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), GAME_VAR(uint32_t, 0xa539ec), 9, src, -1, 0, 0);
         if (r != 0) {
@@ -59,7 +59,7 @@ GAME_FN(0x5c4d3b, CDECLCALL, uint32_t, sub_5c4d3b, (uint16_t *dest, const uint8_
         }
     }
     {
-        uint32_t *e = (uint32_t *)CALL_CDECL(0x5c8513);
+        uint32_t *e = (uint32_t *)CALL(sub_5c8513);
         *e = 0x2a;
     }
     return 0xffffffff;

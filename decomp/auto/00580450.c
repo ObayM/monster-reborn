@@ -21,10 +21,10 @@ GAME_FN(0x580450, CDECLCALL, uint32_t, sub_580450, (void *param)) {
         return 0;
     }
 
-    if (CALL_CDECL(0x56c510, side, idx) == 0) {
+    if (CALL(sub_56c510, side, idx) == 0) {
         return 0;
     }
 
-    uint32_t value = CALL_CDECL(0x56f690, side, idx);
+    uint32_t value = CALL(sub_56f690, side, idx);
     return ((int32_t)value <= 0x7d0) ? 2u : 0u;
 }

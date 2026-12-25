@@ -40,7 +40,7 @@ GAME_FN(0x564af0, THISCALL, uint32_t, sub_564af0, (uint8_t *self)) {
     vt = FIELD(uint32_t, self, 0x00);
     r = CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0x3c), self);
     if ((uint8_t)r == 0) {
-        CALL_THIS(0x545350, self + 0x80, &out4, &out8);
+        CALL(Font_Measure, self + 0x80, &out4, &out8);
 
         if (out4 == 0 || out8 == 0) {
             out4 = 1;
@@ -60,10 +60,10 @@ GAME_FN(0x564af0, THISCALL, uint32_t, sub_564af0, (uint8_t *self)) {
         }
     }
 
-    CALL_THIS(0x560e50, ob);
+    CALL(sub_560e50, ob);
 
     n1 = GAME_VAR(uint32_t, 0x5da354);
-    CALL_THIS(0x403f40, ob + 0x10, self + 0x84, 0, n1);
+    CALL(String_AssignSub, ob + 0x10, self + 0x84, 0, n1);
 
     FIELD(uint32_t, ob, 0x20) = FIELD(uint32_t, self, 0x94);
     FIELD(uint32_t, ob, 0x28) = FIELD(uint32_t, self, 0x9c);
@@ -72,7 +72,7 @@ GAME_FN(0x564af0, THISCALL, uint32_t, sub_564af0, (uint8_t *self)) {
     FIELD(uint32_t, ob, 0x24) = FIELD(uint32_t, self, 0x98);
     FIELD(uint32_t, ob, 0x30) = FIELD(uint32_t, self, 0xa4);
 
-    CALL_THIS(0x403f40, ob + 0x34, self + 0xa8, 0, n2);
+    CALL(String_AssignSub, ob + 0x34, self + 0xa8, 0, n2);
 
     FIELD(uint32_t, ob, 0x48) = FIELD(uint32_t, self, 0xbc);
     FIELD(uint32_t, ob, 0x44) = FIELD(uint32_t, self, 0xb8);
@@ -85,14 +85,14 @@ GAME_FN(0x564af0, THISCALL, uint32_t, sub_564af0, (uint8_t *self)) {
     FIELD(uint32_t, ob, 0x54) = FIELD(uint32_t, self, 0xc8);
     FIELD(uint32_t, ob, 0x5c) = FIELD(uint32_t, self, 0xd0);
 
-    CALL_THIS(0x560ec0, ob, scratch);
-    CALL_THIS(0x561250, ob);
-    CALL_THIS(0x4b3170, self, ob, 0, 0, 0, 0, 0);
+    CALL(sub_560ec0, ob, scratch);
+    CALL(sub_561250, ob);
+    CALL(Blit_DispatchByMode, self, ob, 0, 0, 0, 0, 0);
 
     FIELD(uint32_t, self, 0xd8) = 2;
     FIELD(uint32_t, ob, 0x00) = 0x5db48c;
-    CALL_THIS(0x544a40, ob + 0x0c);
-    CALL_THIS(0x4969f0, ob);
+    CALL(StrPair_Destroy, ob + 0x0c);
+    CALL(sub_4969f0, ob);
 
     return 0;
 }

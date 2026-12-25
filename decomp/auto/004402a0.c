@@ -6,7 +6,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
     uint8_t *frame;
     uint32_t vt;
 
-    CALL_THIS(0x43e280, self);
+    CALL(sub_43e280, self);
 
     if (FIELD(uint8_t, self, 0x19) != 0) {
         return;
@@ -32,7 +32,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
 
     frame = (uint8_t *)guest_frame();
 
-    if ((uint8_t)CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 1) != 0) {
+    if ((uint8_t)CALL(sub_5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 1) != 0) {
         int32_t idx = FIELD(int32_t, self, 0xec);
         uint32_t base;
         uint32_t item;
@@ -55,10 +55,10 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         baseY = FIELD(uint32_t, self, 0x20);
         y = baseY + dy;
 
-        CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, x, y);
-        CALL_CDECL(0x44ef40, 0);
+        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, x, y);
+        CALL(Event_Dispatch, 0);
     }
-    else if ((uint8_t)CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 2) != 0) {
+    else if ((uint8_t)CALL(sub_5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 2) != 0) {
         int32_t limit = (int32_t)((uint32_t)FIELD(int32_t, self, 0xe8) - 1u);
         int32_t idx = FIELD(int32_t, self, 0xec);
         uint32_t base;
@@ -82,8 +82,8 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         baseY = FIELD(uint32_t, self, 0x20);
         y = baseY + dy;
 
-        CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, x, y);
-        CALL_CDECL(0x44ef40, 0);
+        CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), 0, x, y);
+        CALL(Event_Dispatch, 0);
     }
 
     i = 0;
@@ -92,10 +92,10 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         uint32_t item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
 
         if (*(uint32_t *)(item + 0x28) != 0) {
-            if ((uint8_t)CALL_THIS(0x5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+            if ((uint8_t)CALL(sub_5664a0, (void *)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
                 base = FIELD(uint32_t, self, 0xf8);
                 item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
-                CALL_THIS(0x43e5e0, (void *)item);
+                CALL(sub_43e5e0, (void *)item);
                 break;
             }
         }
@@ -110,7 +110,7 @@ GAME_FN(0x4402a0, THISCALL, void, sub_4402a0, (uint8_t *self)) {
         if (*(uint8_t *)(item + 0x26) != 0) {
             FIELD(uint8_t, self, 0x19) = 1;
             FIELD(uint32_t, self, 0x10) = (uint32_t)i;
-            CALL_CDECL(0x44ef40, 1);
+            CALL(Event_Dispatch, 1);
         }
         i++;
     }

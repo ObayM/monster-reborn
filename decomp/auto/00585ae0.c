@@ -4,6 +4,6 @@
 GAME_FN(0x585ae0, CDECLCALL, uint32_t, sub_585ae0, (const uint8_t *obj)) {
     uint32_t arg1 = (uint32_t)obj[2] & 1u;
     uint32_t arg2 = ((uint32_t)*(const uint16_t *)(obj + 4) >> 5) & 0xffu;
-    uint32_t result = CALL_CDECL(0x575900, arg1, arg2, 1u);
+    uint32_t result = CALL(sub_575900, arg1, arg2, 1u);
     return result & 0xffff0000u;
 }

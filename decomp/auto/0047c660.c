@@ -6,25 +6,25 @@ GAME_FN(0x47c660, THISCALL, uint32_t, DrawLife_47c660, (uint8_t *self, uint32_t 
 #define NUMBERS GAME_VAR(uint8_t *, 0x5f33ec)
 #define OFFSET(list, i) FIELD(int, FIELD(uint32_t, list, 8), (i) * 8 + 4)   /* 1000 times how far across, plus how far down */
     uint8_t *list = FIELD(uint8_t *, self, 0x10) + 0x80, *number = self + 0x14;
-    int mine = FIELD(int, self, 0x20) == (~GAME_VAR(uint8_t, 0xa54e5c) & 1), i, w, h, offset;
+    int mine = FIELD(int, self, 0x20) == (~GAME_VAR(uint8_t, Duel_Seats) & 1), i, w, h, offset;
     uint32_t pic;
     if (FIELD(int, self, 0x28)) {
         int place = FIELD(int, self, 0x2c);
-        uint64_t at = CALL_CDECL64(0x45c140, FIELD(uint32_t, self, 0x20), place < 0 ? 5 : place, place < 0 ? 2 : 0);
+        uint64_t at = CALL64(sub_45c140, FIELD(uint32_t, self, 0x20), place < 0 ? 5 : place, place < 0 ? 2 : 0);
         i = FIELD(int, self, 0x28) > 0 ? 7 : 6;
-        FIELD(uint32_t, number, 4) = CALL_THIS(0x417f40, NUMBERS, i);
+        FIELD(uint32_t, number, 4) = CALL(sub_417f40, NUMBERS, i);
         int gap = OFFSET(NUMBERS, i);
         FIELD(int, number, 8) = gap;
         FIELD(int, number, 8) = gap ? gap : 10;
-        int x = (int)(uint32_t)at + (int)CALL_THIS(0x480230, number, FIELD(int, self, 0x28), 1, 0) / 2;
-        int y = (int)(at >> 32) - (int)CALL_THIS(0x4801e0, number) / 2;
-        CALL_THIS(0x4806f0, number, dst, x, y, FIELD(int, self, 0x28), FIELD(int, self, 0x34) * 2, 1, 0);
+        int x = (int)(uint32_t)at + (int)CALL(sub_480230, number, FIELD(int, self, 0x28), 1, 0) / 2;
+        int y = (int)(at >> 32) - (int)CALL(sub_4801e0, number) / 2;
+        CALL(sub_4806f0, number, dst, x, y, FIELD(int, self, 0x28), FIELD(int, self, 0x34) * 2, 1, 0);
     }
     offset = OFFSET(list, mine + 3);
-    pic = CALL_THIS(0x417f40, list, mine + 3);
+    pic = CALL(sub_417f40, list, mine + 3);
     DRAW_PART(dst, pic, offset / 1000, offset % 1000, 0, 0);
 
-    PICTURE_SIZE(CALL_THIS(0x417f40, list, mine + 5), &w, &h);
+    PICTURE_SIZE(CALL(sub_417f40, list, mine + 5), &w, &h);
     int life = FIELD(int, self, 0x24);
     if (life > 8000) life = 8000;
     struct rect part = { 0, 0, life * w / 8000, h };
@@ -38,9 +38,9 @@ GAME_FN(0x47c660, THISCALL, uint32_t, DrawLife_47c660, (uint8_t *self, uint32_t 
     pic = picture(list, &i);
     FIELD(int, number, 8) = 10;
     FIELD(uint32_t, number, 4) = pic;
-    CALL_THIS(0x4803c0, number, dst, offset / 1000000, (mine ? offset / 1000 : offset) % 1000, FIELD(int, self, 0x24), 0, 0);
+    CALL(sub_4803c0, number, dst, offset / 1000000, (mine ? offset / 1000 : offset) % 1000, FIELD(int, self, 0x24), 0, 0);
 
-    if (CALL_CDECL(0x44b970)) {
+    if (CALL(sub_44b970)) {
         const uint8_t *digits = (const uint8_t *)0x5f3258;
         uint8_t *table = FIELD(uint8_t *, self, 0x10) + 0x10c;
         int places = OFFSET(table, 0), rows = OFFSET(table, 1), n = digits[3];

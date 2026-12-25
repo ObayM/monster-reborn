@@ -12,7 +12,7 @@ GAME_FN(0x4a0d40, THISCALL, uint32_t, sub_4a0d40, (uint8_t *self, uint8_t *arg1,
     uint32_t dst;
     uint32_t mask;
 
-    if (CALL_THIS(0x4978d0, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

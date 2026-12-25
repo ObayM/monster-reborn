@@ -50,9 +50,9 @@ static void copy_fwd_repmovs(uint8_t *dst, const uint8_t *src, uint32_t count) {
 }
 
 /* string replace: removes n chars at pos and inserts count bytes from src */
-GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, uint32_t pos, uint32_t n, const uint8_t *src, uint32_t count)) {
+GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace, (GameString *self, uint32_t pos, uint32_t n, const uint8_t *src, uint32_t count)) {
     if (self->len < pos) {
-        CALL_CDECL(0x5c1d02);
+        CALL(Xran_5c1d02);
     }
 
     uint32_t cur_len = self->len;
@@ -65,16 +65,16 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
 
     uint32_t maxsize = GAME_VAR(uint32_t, 0x5da354);
     if (maxsize - count <= cur_len - n_clamped) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     uint8_t *saved_old = self->data;
     if (saved_old != NULL) {
         uint8_t h = saved_old[-1];
         if (h != 0 && h != 0xFF) {
-            CALL_THIS(0x402850, self, 1);
+            CALL(RefString_Release, self, 1);
             uint32_t old_len = scan_len_fwd(saved_old);
-            if ((CALL_THIS(0x402980, self, old_len, 1) & 0xFF) != 0) {
+            if ((CALL(StrBuf_Reserve, self, old_len, 1) & 0xFF) != 0) {
                 if (old_len != 0) {
                     copy_fwd_repmovs(self->data, saved_old, old_len);
                 }
@@ -88,7 +88,7 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
     uint32_t tail = self->len - pos - n_clamped;
     if (count < n_clamped) {
         uint32_t base = (uint32_t)self->data + pos;
-        CALL_CDECL(0x5c38c0, base + count, base + n_clamped, tail);
+        CALL(memmove_5c38c0, base + count, base + n_clamped, tail);
     }
 
     if (count == 0 && n_clamped == 0) {
@@ -97,7 +97,7 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
 
     uint32_t new_len = (count - n_clamped) + self->len;
     if (new_len > 0xFFFFFFFDu) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     uint8_t *d = self->data;
@@ -105,10 +105,10 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
         if (new_len == 0) {
             uint8_t old_h = d[-1];
             d[-1] = (uint8_t)(old_h - 1);
-            CALL_THIS(0x402850, self, 0);
+            CALL(RefString_Release, self, 0);
             return (uint32_t)self;
         }
-        CALL_THIS(0x402aa0, self, new_len);
+        CALL(String_Copy, self, new_len);
     } else {
         if (new_len == 0) {
             if (d == NULL) {
@@ -119,13 +119,13 @@ GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace_5bfcf0, (GameString *self, 
             return (uint32_t)self;
         }
         if (self->cap < new_len) {
-            CALL_THIS(0x402aa0, self, new_len);
+            CALL(String_Copy, self, new_len);
         }
     }
 
     if (n_clamped < count) {
         uint32_t base = (uint32_t)self->data + pos;
-        CALL_CDECL(0x5c38c0, base + count, base + n_clamped, tail);
+        CALL(memmove_5c38c0, base + count, base + n_clamped, tail);
     }
 
     if (count != 0) {

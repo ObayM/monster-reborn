@@ -13,7 +13,7 @@ static int32_t SlotCount_46da60(uint8_t *a) {
 
 #define VT46(obj, idx) (((uint32_t *)FIELD(uint32_t, (obj), 0))[(idx)])
 
-GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots_46da60, (uint8_t *self, uint8_t *dev, int32_t mode)) {
+GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots, (uint8_t *self, uint8_t *dev, int32_t mode)) {
     uint32_t rect[4];
     rect[0] = 0;
     rect[1] = 0;
@@ -35,7 +35,7 @@ GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots_46da60, (uint8_t *self, uint8_t 
             uint32_t yy = y + GAME_VAR(uint32_t, 0x5db69c) + 9;
             uint32_t xx = GAME_VAR(uint32_t, 0x5db698) + 0x2b;
             CALL_THIS(VT46(dev, 0x13), dev, q, xx, yy, 0, 0, rect);
-            if ((uint16_t)CALL_CDECL(0x402740, val) < 7) {
+            if ((uint16_t)CALL(sub_402740, val) < 7) {
                 FIELD(uint32_t, p, -4) = GAME_VAR(uint32_t, 0x5db698) + 0x2a;
                 FIELD(uint32_t, p, 0) = y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c;
                 FIELD(uint32_t, p, 0x86c) = GAME_VAR(uint32_t, 0x5db698) + 0x48;
@@ -43,7 +43,7 @@ GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots_46da60, (uint8_t *self, uint8_t 
                 CALL_THIS(VT46(p - 0xa4, 3), p - 0xa4, dev);
                 CALL_THIS(VT46(p + 0x7cc, 3), p + 0x7cc, dev);
                 uint8_t *e = self + 0x11c;
-                uint32_t r = CALL_THIS(0x417f40, e, 4);
+                uint32_t r = CALL(sub_417f40, e, 4);
                 CALL_THIS(VT46(dev, 2), dev, r, GAME_VAR(uint32_t, 0x5db698) + 0x42,
                           y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c, 0, 0, 0);
                 CALL_THIS(VT46(p + 0x211c, 3), p + 0x211c, dev);
@@ -76,7 +76,7 @@ GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots_46da60, (uint8_t *self, uint8_t 
             uint8_t *a = FIELD(uint8_t *, self, 0x228);
             if (SlotCount_46da60(a) <= idx) break;
             uint8_t *item = FIELD(uint8_t *, FIELD(uint8_t *, a, 0x54), off + 4);
-            if ((uint16_t)CALL_CDECL(0x402740, FIELD(uint32_t, item, 0x50)) < 7) {
+            if ((uint16_t)CALL(sub_402740, FIELD(uint32_t, item, 0x50)) < 7) {
                 FIELD(uint32_t, p, -4) = GAME_VAR(uint32_t, 0x5db698) + 0x2d;
                 FIELD(uint32_t, p, 0) = y + GAME_VAR(uint32_t, 0x5db69c) + 0xc;
                 FIELD(uint32_t, p, 0x86c) = GAME_VAR(uint32_t, 0x5db698) + 0x2d;

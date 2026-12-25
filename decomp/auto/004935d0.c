@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances the stream position by the given byte count and updates the logical offset */
-GAME_FN(0x4935d0, THISCALL, uint32_t, Stream_Seek_4935d0, (uint8_t *self, uint32_t distance)) {
+GAME_FN(0x4935d0, THISCALL, uint32_t, Stream_Seek, (uint8_t *self, uint32_t distance)) {
     self = self - *(uint32_t *)(self - 4);
     if (distance == 0) {
         return 0;

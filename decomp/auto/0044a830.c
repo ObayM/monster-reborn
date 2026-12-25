@@ -14,37 +14,37 @@ _Static_assert(offsetof(ParseCtx, str_begin) == 0x1c && offsetof(ParseCtx, str_e
                offsetof(ParseCtx, flag) == 0x28 && offsetof(ParseCtx, count) == 0x2c, "ParseCtx");
 
 /* resets the context's buffer, runs the mode-specific step, then feeds a small string descriptor to the buffer */
-GAME_FN(0x44a830, THISCALL, uint32_t, ParseCtx_Run_44a830,
+GAME_FN(0x44a830, THISCALL, uint32_t, ParseCtx_Run,
         (ParseCtx *self, uint32_t mode, uint32_t arg2, uint32_t ref, uint32_t a4, uint32_t a5)) {
     uint8_t *esi = (uint8_t *)self + 0x14;
     uint32_t tmp[4];
     uint32_t ret;
 
-    CALL_THIS(0x55d890, esi);
+    CALL(Buffer_Reset, esi);
     self->flag = 1;
     self->count = 0;
     self->str_end = self->str_begin;
 
     if (mode == 0) {
-        CALL_THIS(0x44a550, self, 0);
+        CALL(sub_44a550, self, 0);
     } else if (mode == 1) {
-        CALL_THIS(0x44a690, self);
+        CALL(sub_44a690, self);
     }
 
     tmp[0] = (uint32_t)(uint8_t)arg2;
     tmp[1] = 0;
     tmp[2] = 0;
     tmp[3] = 0;
-    CALL_THIS(0x403f40, tmp, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, tmp, STACK_ARGS(uint32_t, 1), 0, GAME_VAR(uint32_t, 0x5da354));
 
-    ret = CALL_THIS(0x55d970, esi, tmp[0], tmp[1], tmp[2], tmp[3]);
-    CALL_THIS(0x55d890, esi);
+    ret = CALL(Ref_AssignAndRelease, esi, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL(Buffer_Reset, esi);
 
     if (ref != 0) {
         uint8_t *p = (uint8_t *)ref;
         uint8_t v = p[-1];
         if (v == 0 || v == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             p[-1] = (uint8_t)(v - 1);
         }

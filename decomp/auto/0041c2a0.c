@@ -17,7 +17,7 @@ struct DObj {
 _Static_assert(offsetof(DObj, ref) == 4, "DObj");
 
 /* destructor: resets vtables and releases the shared reference held at +4 */
-GAME_FN(0x41c2a0, THISCALL, void, SharedRefHolder_Dtor_41c2a0, (DObj *self)) {
+GAME_FN(0x41c2a0, THISCALL, void, SharedRefHolder_Dtor, (DObj *self)) {
     DRef *r = &self->ref;
     self->vtbl = (void **)0x5daa98;
     r->vtbl = (void **)0x5daa58;

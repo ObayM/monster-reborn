@@ -12,16 +12,16 @@ GAME_FN(0x5c6968, CDECLCALL, uint32_t, sub_5c6968,
 
     (void)saved_arg2_prev;
 
-    ptd = (uint8_t *)CALL_CDECL(0x5c6db3);
+    ptd = (uint8_t *)CALL(getptd_5c6db3);
     saved_6c = FIELD(uint32_t, ptd, 0x6c);
 
-    ptd = (uint8_t *)CALL_CDECL(0x5c6db3);
+    ptd = (uint8_t *)CALL(getptd_5c6db3);
     saved_70 = FIELD(uint32_t, ptd, 0x70);
 
-    ptd = (uint8_t *)CALL_CDECL(0x5c6db3);
+    ptd = (uint8_t *)CALL(getptd_5c6db3);
     FIELD(uint32_t, ptd, 0x6c) = a1;
 
-    ptd = (uint8_t *)CALL_CDECL(0x5c6db3);
+    ptd = (uint8_t *)CALL(getptd_5c6db3);
     FIELD(uint32_t, ptd, 0x70) = a3;
 
     result = CALL_CDECL(0x5c3301, a2, a4, a5, a6, a7);

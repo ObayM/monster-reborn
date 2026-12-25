@@ -34,60 +34,60 @@ GAME_FN(0x4595c0, THISCALL, uint32_t, sub_4595c0, (uint8_t *self)) {
 
         if (src_count <= dst_count) {
             uint32_t src_end = FIELD(uint32_t, src, 0x08);
-            uint32_t new_end = CALL_CDECL(0x564800, src_begin, src_end, dst_begin);
+            uint32_t new_end = CALL(CopyDwords_564800, src_begin, src_end, dst_begin);
             uint32_t old_end = FIELD(uint32_t, dst, 0x08);
-            CALL_STD(0x45c9d0, new_end, old_end);
+            CALL(sub_45c9d0, new_end, old_end);
 
-            uint32_t src_size2 = CALL_THIS(0x44ee10, src);
+            uint32_t src_size2 = CALL(Vector_Size, src);
             uint32_t begin2 = FIELD(uint32_t, dst, 0x04);
             FIELD(uint32_t, dst, 0x08) = begin2 + src_size2 * 4;
         } else {
-            uint32_t needed = CALL_THIS(0x44ee10, src);
-            uint32_t capacity = CALL_THIS(0x45bb00, dst);
+            uint32_t needed = CALL(Vector_Size, src);
+            uint32_t capacity = CALL(PtrArray_GetCount, dst);
 
             if (needed <= capacity) {
                 uint32_t first_begin = FIELD(uint32_t, src, 0x04);
-                uint32_t dst_size = CALL_THIS(0x44ee10, dst);
+                uint32_t dst_size = CALL(Vector_Size, dst);
                 uint32_t copy_dst = FIELD(uint32_t, dst, 0x04);
                 uint32_t copy_src = FIELD(uint32_t, src, 0x04);
                 uint32_t midpoint = first_begin + dst_size * 4;
 
-                CALL_CDECL(0x564800, copy_src, midpoint, copy_dst);
+                CALL(CopyDwords_564800, copy_src, midpoint, copy_dst);
 
                 uint32_t old_dst_end = FIELD(uint32_t, dst, 0x08);
                 uint32_t src_end = FIELD(uint32_t, src, 0x08);
-                CALL_STD(0x44eeb0, midpoint, src_end, old_dst_end);
+                CALL(DwordRangeCopy_44eeb0, midpoint, src_end, old_dst_end);
 
-                uint32_t src_size2 = CALL_THIS(0x44ee10, src);
+                uint32_t src_size2 = CALL(Vector_Size, src);
                 uint32_t begin2 = FIELD(uint32_t, dst, 0x04);
                 FIELD(uint32_t, dst, 0x08) = begin2 + src_size2 * 4;
             } else {
                 uint32_t old_end = FIELD(uint32_t, dst, 0x08);
                 uint32_t old_begin = FIELD(uint32_t, dst, 0x04);
-                CALL_STD(0x45c9d0, old_begin, old_end);
+                CALL(sub_45c9d0, old_begin, old_end);
 
                 uint32_t old_begin2 = FIELD(uint32_t, dst, 0x04);
-                CALL_CDECL(0x54a2d0, old_begin2);
+                CALL(sub_54a2d0, old_begin2);
 
-                int32_t count = (int32_t)CALL_THIS(0x44ee10, src);
+                int32_t count = (int32_t)CALL(Vector_Size, src);
                 if (count < 0) {
                     count = 0;
                 }
                 uint32_t alloc_size = (uint32_t)count * 4;
-                uint32_t alloc = CALL_CDECL(0x54a1d0, alloc_size);
+                uint32_t alloc = CALL(new_54a1d0, alloc_size);
                 FIELD(uint32_t, dst, 0x04) = alloc;
 
                 uint32_t src_end = FIELD(uint32_t, src, 0x08);
                 uint32_t src_begin2 = FIELD(uint32_t, src, 0x04);
-                uint32_t new_end = CALL_STD(0x44eeb0, src_begin2, src_end, alloc);
+                uint32_t new_end = CALL(DwordRangeCopy_44eeb0, src_begin2, src_end, alloc);
                 FIELD(uint32_t, dst, 0x08) = new_end;
                 FIELD(uint32_t, dst, 0x0c) = new_end;
             }
         }
     }
 
-    CALL_THIS(0x45b5d0, self + 0x44, self + 0xb4);
-    CALL_THIS(0x45b5d0, self + 0x54, self + 0xc4);
+    CALL(Vector32_Assign, self + 0x44, self + 0xb4);
+    CALL(Vector32_Assign, self + 0x54, self + 0xc4);
 
     FIELD(uint8_t, self, 0x64) = FIELD(uint8_t, self, 0xd4);
     FIELD(uint8_t, self, 0x65) = FIELD(uint8_t, self, 0xd5);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* writes a character to a CRT stream, with putc-style flag and buffer handling */
-GAME_FN(0x5ce57f, CDECLCALL, uint32_t, Stream_PutChar_5ce57f, (uint32_t ch, uint32_t *stream)) {
+GAME_FN(0x5ce57f, CDECLCALL, uint32_t, Stream_PutChar, (uint32_t ch, uint32_t *stream)) {
     uint32_t flags;
     uint32_t p;
 
@@ -17,7 +17,7 @@ GAME_FN(0x5ce57f, CDECLCALL, uint32_t, Stream_PutChar_5ce57f, (uint32_t ch, uint
     }
 
     if (FIELD(uint32_t, stream, 0x08) == 0) {
-        CALL_CDECL(0x5cd6e7, stream);
+        CALL(CRT_GetBuf, stream);
     }
 
     p = FIELD(uint32_t, stream, 0x00);

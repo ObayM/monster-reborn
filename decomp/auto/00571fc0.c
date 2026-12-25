@@ -10,13 +10,13 @@ GAME_FN(0x571fc0, CDECLCALL, uint32_t, Command_571fc0, (void))
         return state & 0x3f80 ? NEXT_STEP() : END_COMMAND();
     }
     if (step == 1) {
-        if (!CALL_CDECL(0x569010, player, 0, &MOVING)) return END_COMMAND();
+        if (!CALL(List_RemoveAt, player, 0, &MOVING)) return END_COMMAND();
         if (mark) MOVING |= 0x400000;
         show_move(MOVING, player | 0x801a, ((away ? 0xf : 0xe) | 0xc020) << 1 | (MOVING >> 12 & 1));
         return NEXT_STEP();
     }
     if (step > 2) { END_COMMAND(); return count; }
-    if (away) CALL_CDECL(0x56c640, &MOVING, 0); else CALL_CDECL(0x56c590, &MOVING);
+    if (away) CALL(CardRecord_Add, &MOVING, 0); else CALL(Card_AppendEntry, &MOVING);
     state = STATE;
     STATE = (state & ~0x3f80u) | (((state & ~0x7fu) - 1) & 0x3f80);
     return GO_TO_STEP(STATE & 0x3f80 ? STATE - 1 : STATE + 1);

@@ -32,7 +32,7 @@ check_param2:
 
     /* mov cx preserves the upper half of ecx, which differs by incoming path */
     ecx = (ecx & 0xffff0000u) | (uint32_t)*(uint16_t *)esi;
-    eax = CALL_CDECL(0x4025d0, ecx);
+    eax = CALL(Bits_Get20, ecx);
     if ((uint16_t)eax < 0x15u)
         return 0;
 
@@ -44,6 +44,6 @@ check_param2:
 
     /* only the low 16 bits are replaced; the upper half still comes from the first call */
     eax = (eax & 0xffff0000u) | (uint32_t)*(uint16_t *)esi;
-    eax = CALL_CDECL(0x4022e0, eax);
+    eax = CALL(Card_GetId, eax);
     return ((uint16_t)eax != 0x603u) ? 1u : 0u;
 }

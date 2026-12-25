@@ -31,7 +31,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
             cnt = (uint32_t)((int32_t)(rd32_44a3d0(list_v, 0x08) - begin) >> 4);
         }
         *(uint32_t *)(frame + 0x2c) = cnt;
-        CALL_THIS(0x55d910, self_v, (uint32_t)(uintptr_t)(frame + 0x2c));
+        CALL(Buffer_Read4_55d910, self_v, (uint32_t)(uintptr_t)(frame + 0x2c));
 
         {
             uint32_t cur = rd32_44a3d0(list_v, 0x04);
@@ -46,7 +46,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
                         uint32_t i;
                         for (i = 0; i < 8; i++) {
                             uint32_t ctx = rd32_44a3d0(self_v, 0x0c);
-                            CALL_THIS(0x44b690, self_v + 4, ctx, data + i);
+                            CALL(CharVec_Insert, self_v + 4, ctx, data + i);
                         }
                     } else {
                         uint32_t n = 0;
@@ -72,11 +72,11 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
         uint32_t end;
         int32_t k;
 
-        CALL_THIS(0x55d910, self_v, (uint32_t)(uintptr_t)(frame + 0x10));
+        CALL(Buffer_Read4_55d910, self_v, (uint32_t)(uintptr_t)(frame + 0x10));
 
         begin = rd32_44a3d0(list_v, 0x04);
         end = rd32_44a3d0(list_v, 0x08);
-        CALL_STD(0x478450, begin, end);
+        CALL(Array_DestroyRange, begin, end);
         wr32_44a3d0(list_v, 0x08, begin);
 
         if ((int32_t)*(uint32_t *)(frame + 0x10) <= 0) {
@@ -89,7 +89,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
                 uint32_t i;
                 for (i = 0; i < 8; i++) {
                     uint32_t ctx = rd32_44a3d0(self_v, 0x0c);
-                    CALL_THIS(0x44b690, self_v + 4, ctx,
+                    CALL(CharVec_Insert, self_v + 4, ctx,
                               (uint32_t)(uintptr_t)(frame + 0x14 + i));
                 }
             } else {
@@ -104,7 +104,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
                 } while ((int32_t)n < 8);
             }
 
-            CALL_CDECL(0x449d50, (uint32_t)(uintptr_t)(frame + 0x14));
+            CALL(sub_449d50, (uint32_t)(uintptr_t)(frame + 0x14));
             k++;
         } while (k < (int32_t)*(uint32_t *)(frame + 0x10));
         return self_v;

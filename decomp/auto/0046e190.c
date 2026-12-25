@@ -51,11 +51,11 @@ GAME_FN(0x46e190, THISCALL, uint32_t, sub_46e190, (Obj46e190 *self)) {
                 int32_t v = self->field_54;
                 uint32_t d = (v > self->field_58) ? 1u : 0u;
                 self->field_54 = (int32_t)((uint32_t)v - d);
-                CALL_THIS(0x4869a0, self);
+                CALL(sub_4869a0, self);
                 return 0;
             }
         }
     }
-    CALL_THIS(0x4869a0, self);
+    CALL(sub_4869a0, self);
     return 0;
 }

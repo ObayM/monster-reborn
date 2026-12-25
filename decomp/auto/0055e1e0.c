@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor-like teardown: resets vtable, unregisters from lookup store, releases shared ref and refcounted string */
-GAME_FN(0x55e1e0, THISCALL, void, sub_55e1e0_55e1e0, (void *self)) {
+GAME_FN(0x55e1e0, THISCALL, void, sub_55e1e0, (void *self)) {
     uint32_t loc24;
     uint32_t loc20;
     uint32_t loc14;
@@ -12,17 +12,17 @@ GAME_FN(0x55e1e0, THISCALL, void, sub_55e1e0_55e1e0, (void *self)) {
     uint32_t cur;
 
     FIELD(uint32_t, self, 0) = 0x5dcd08;
-    CALL_THIS(0x55e8b0, self);
+    CALL(sub_55e8b0, self);
     loc24 = (uint32_t)self;
-    r1 = (uint32_t *)CALL_THIS(0x55fbf0, 0xa536f8, (uint32_t)&loc1c, (uint32_t)&loc24);
-    r2 = (uint32_t *)CALL_THIS(0x55fbd0, 0xa536f8, (uint32_t)&loc14, (uint32_t)&loc24);
+    r1 = (uint32_t *)CALL(sub_55fbf0, 0xa536f8, (uint32_t)&loc1c, (uint32_t)&loc24);
+    r2 = (uint32_t *)CALL(LookupStore_55fbd0, 0xa536f8, (uint32_t)&loc14, (uint32_t)&loc24);
     b = *r1;
     a = *r2;
     loc20 = 0;
-    CALL_CDECL(0x55fd70, a, b, (uint32_t)&loc20, loc14);
+    CALL(Iter_AdvanceCount, a, b, (uint32_t)&loc20, loc14);
     {
         uint32_t loc10;
-        CALL_THIS(0x55f140, 0xa536f8, (uint32_t)&loc10, a, b);
+        CALL(Tree_EraseRange_55f140, 0xa536f8, (uint32_t)&loc10, a, b);
     }
 
     GAME_VAR(uint32_t, 0x5f6d68) = GAME_VAR(uint32_t, 0x5f6d68) - 1;
@@ -63,7 +63,7 @@ GAME_FN(0x55e1e0, THISCALL, void, sub_55e1e0_55e1e0, (void *self)) {
     if (cur != 0) {
         uint8_t c = FIELD(uint8_t, cur - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, cur - 1);
+            CALL(sub_54a2d0, cur - 1);
         } else {
             FIELD(uint8_t, cur - 1, 0) = (uint8_t)(c - 1);
         }

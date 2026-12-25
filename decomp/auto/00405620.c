@@ -13,7 +13,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
 
     switch (state & 0x7f) {
     case 0: {
-        uint32_t r = CALL_CDECL(0x41cee0, ebx, eax, 0);
+        uint32_t r = CALL(Slot_GetEntry, ebx, eax, 0);
         if (r != 0) {
             GAME_VAR(uint32_t, 0x5f25d8) = *(uint32_t *)(r + 0x10);
         } else {
@@ -63,10 +63,10 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         a ^= d;
         *(uint16_t *)(frame + 0x10) = (uint16_t)a;
 
-        uint32_t pool = CALL_CDECL(0x54a1d0, 0xac);
+        uint32_t pool = CALL(new_54a1d0, 0xac);
         uint32_t edi1 = 0;
         if (pool != 0) {
-            edi1 = CALL_THIS(0x4511d0, pool, GAME_VAR(uint32_t, 0x5f25d8), frame + 0x10);
+            edi1 = CALL(ExplosionEffect_Construct, pool, GAME_VAR(uint32_t, 0x5f25d8), frame + 0x10);
         }
         uint32_t vec = GAME_VAR(uint32_t, 0x5f3280);
         *(uint32_t *)(frame + 0x18) = 0;
@@ -80,9 +80,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
             *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x14);
         }
         uint32_t pos = *(uint32_t *)(vec + 0x1330);
-        CALL_THIS(0x40c570, vec + 0x1328, pos, 1, frame + 0x14);
+        CALL(Vector_InsertN_40c570, vec + 0x1328, pos, 1, frame + 0x14);
         *(uint32_t *)(frame + 0x14) = 0x5da438;
-        CALL_THIS(0x443050, frame + 0x14);
+        CALL(SharedRef_Release, frame + 0x14);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         v = (v ^ (((v + 1) ^ v) & 0x7f)) & 0xffffc07f;
         GAME_VAR(uint32_t, 0xa558ac) = v;
@@ -110,7 +110,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         edx1 <<= 4;
         edx1 += ecx1;
         uint32_t edi1 = a + edx1 * 4;
-        CALL_CDECL(0x5675c0, 0xa558b0, 0xa55d74 + edi1);
+        CALL(CopyWord_5675c0, 0xa558b0, 0xa55d74 + edi1);
         uint32_t cp = GAME_VAR(uint32_t, 0xa558b0);
         uint32_t d = ((uint32_t)*(uint8_t *)(0xa55d7a + edi1)) << 8;
         ebx &= 1;
@@ -127,7 +127,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         c <<= 1;
         c |= t;
         *(uint16_t *)(frame + 0x0c) = (uint16_t)c;
-        CALL_CDECL(0x40ce10, first, frame + 0x10, frame + 0x0c);
+        CALL(sub_40ce10, first, frame + 0x10, frame + 0x0c);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         v = v ^ (((v + 1) ^ v) & 0x7f);
         GAME_VAR(uint32_t, 0xa558ac) = v;
@@ -135,9 +135,9 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
     }
     case 4: {
         uint32_t arg = (state & 0xffff0000) | (uint16_t)GAME_VAR(uint32_t, 0x5f25d8);
-        uint32_t r = CALL_CDECL(0x4022e0, arg);
+        uint32_t r = CALL(Card_GetId, arg);
         r &= 0xffff;
-        CALL_CDECL(0x403cb0, ebx, r);
+        CALL(sub_403cb0, ebx, r);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         v = v ^ (((v + 1) ^ v) & 0x7f);
         GAME_VAR(uint32_t, 0xa558ac) = v;

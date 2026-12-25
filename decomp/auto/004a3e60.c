@@ -10,7 +10,7 @@ GAME_FN(0x4a3e60, THISCALL, uint32_t, sub_4a3e60, (void *self, void *arg1, uint3
     uint32_t arg1_addr = (uint32_t)arg1;
     uint32_t tile = read32(arg1_addr + 8);
 
-    if (CALL_THIS(0x497c60, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

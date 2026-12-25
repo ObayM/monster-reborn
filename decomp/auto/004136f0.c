@@ -6,7 +6,7 @@ GAME_FN(0x4136f0, THISCALL, uint32_t, MapIter_Decrement_4136f0, (uint32_t *self)
     uint32_t lockB[2];
     uint32_t *node;
 
-    CALL_THIS(0x5c1e2d, &lockA[0]);
+    CALL(CritSec_Enter, &lockA[0]);
     node = (uint32_t *)*self;
     if (node[4] == 0 && ((uint32_t *)node[1])[1] == (uint32_t)node) {
         *self = node[2];
@@ -24,7 +24,7 @@ GAME_FN(0x4136f0, THISCALL, uint32_t, MapIter_Decrement_4136f0, (uint32_t *self)
         } else {
             uint32_t esi = n;
             uint32_t eax;
-            CALL_THIS(0x5c1e2d, &lockB[0]);
+            CALL(CritSec_Enter, &lockB[0]);
             eax = ((uint32_t *)esi)[2];
             if (eax != GAME_VAR(uint32_t, 0x5f2fc0)) {
                 do {
@@ -32,9 +32,9 @@ GAME_FN(0x4136f0, THISCALL, uint32_t, MapIter_Decrement_4136f0, (uint32_t *self)
                     eax = ((uint32_t *)esi)[2];
                 } while (eax != GAME_VAR(uint32_t, 0x5f2fc0));
             }
-            CALL_THIS(0x5c1ec9, &lockB[0]);
+            CALL_THIS(AT_sub_5c1ec9, &lockB[0]);
             *self = esi;
         }
     }
-    return CALL_THIS(0x5c1ec9, &lockA[0]);
+    return CALL_THIS(AT_sub_5c1ec9, &lockA[0]);
 }

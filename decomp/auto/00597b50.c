@@ -44,7 +44,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
     case 7:
     case 8:
         base = (type == 5) ? 0xfcu : (type == 6) ? 0xfeu : (type == 7) ? 0x100u : 0xafu;
-        code = (int)(base + (((value >> 8) & 1u) ^ (GAME_VAR(uint32_t, 0xa54e5c) & 1u)));
+        code = (int)(base + (((value >> 8) & 1u) ^ (GAME_VAR(uint32_t, Duel_Seats) & 1u)));
         break;
     case 0x0a:
         code = 0xb2;
@@ -58,18 +58,18 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
     case 0x0d:
         h = GAME_VAR(uint32_t, 0xa57840);
         if ((h & 0x3800u) < 0x2001u) {
-            CALL_CDECL(0x5bdfc0, buf, 0x10a, value & 0xffffu);
-            CALL_CDECL(0x5bdfc0, param_1, buf, value >> 16);
+            CALL(Format_PercentD, buf, 0x10a, value & 0xffffu);
+            CALL(Format_PercentD, param_1, buf, value >> 16);
         }
         goto br;
     case 0x0e:
-        code = (int)(0xbau - (((((~GAME_VAR(uint32_t, 0xa54e5c)) & 1u) != ((value >> 24) & 0xfu)) ? 1u : 0u)));
+        code = (int)(0xbau - (((((~GAME_VAR(uint32_t, Duel_Seats)) & 1u) != ((value >> 24) & 0xfu)) ? 1u : 0u)));
         break;
     case 0x10:
-        code = (int)(0xbdu + (((((value >> 16) & 0xffu) == ((~GAME_VAR(uint32_t, 0xa54e5c)) & 1u)) ? 1u : 0u)));
+        code = (int)(0xbdu + (((((value >> 16) & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
         break;
     case 0x12:
-        code = (int)(0xb6u + ((GAME_VAR(uint32_t, 0xa54e5c) & 1u) ^ (GAME_VAR(uint32_t, 0xa57840) & 1u)));
+        code = (int)(0xb6u + ((GAME_VAR(uint32_t, Duel_Seats) & 1u) ^ (GAME_VAR(uint32_t, 0xa57840) & 1u)));
         break;
     case 0x13:
         h = GAME_VAR(uint32_t, 0xa57840);
@@ -80,8 +80,8 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
             off = sel4 * 0xd44u + sel2 * 0x90u;
             id = *(const uint16_t *)(0xa55d74u + off) & 0xfffu;
             if (id != 0 && (*(const uint8_t *)(0xa55d7au + off) & 2u) != 0) {
-                r = CALL_CDECL(0x402290, id);
-                CALL_CDECL(0x5bdf40, param_1, 0xb1, r);
+                r = CALL(sub_402290, id);
+                CALL(Format_ExpandString, param_1, 0xb1, r);
             }
         }
         goto br;
@@ -104,7 +104,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
         code = 0xc4;
         break;
     case 0x1b:
-        code = (int)(0xc5u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, 0xa54e5c)) & 1u)) ? 1u : 0u)));
+        code = (int)(0xc5u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
         break;
     case 0x1c:
         if ((value & 0x4000u) != 0) {
@@ -123,15 +123,15 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
         code = 0xc8;
         break;
     case 0x1e:
-        code = (int)(0xc9u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, 0xa54e5c)) & 1u)) ? 1u : 0u)));
+        code = (int)(0xc9u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, Duel_Seats)) & 1u)) ? 1u : 0u)));
         break;
     default:
         goto br;
     }
 
-    CALL_CDECL(0x5bde30, param_1, code);
+    CALL(Str_CopyResolveIndex, param_1, code);
 br:
-    CALL_CDECL(0x5bde70, param_1, (const char *)0x5eb5d8);
+    CALL(StrCat_5bde70, param_1, (const char *)0x5eb5d8);
 done:
-    return CALL_CDECL(0x5bde70, param_1, 0x10du);
+    return CALL(StrCat_5bde70, param_1, 0x10du);
 }

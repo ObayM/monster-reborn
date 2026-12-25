@@ -19,7 +19,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
     uint8_t cl;
 
     if (n > 0x7ffffffdu) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     eax = self->data;
@@ -33,7 +33,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
                 self->capacity = 0;
                 return eax & 0xffffff00u;
             }
-            ret = CALL_THIS(0x54d270, self, n);
+            ret = CALL(WideStr_Alloc, self, n);
             return (ret & 0xffffff00u) | 1u;
         }
     }
@@ -54,7 +54,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
 
         cl = *(uint8_t *)(eax - 1);
         if (cl == 0 || cl == 0xff) {
-            eax = CALL_CDECL(0x54a2d0, eax - 2);
+            eax = CALL(sub_54a2d0, eax - 2);
             goto zero_fields_n0;
         }
 
@@ -84,16 +84,16 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
                 self->data = 0;
                 self->length = 0;
                 self->capacity = 0;
-                ret = CALL_THIS(0x54d270, self, n);
+                ret = CALL(WideStr_Alloc, self, n);
                 return (ret & 0xffffff00u) | 1u;
             }
-            eax = CALL_CDECL(0x54a2d0, eax - 2);
+            eax = CALL(sub_54a2d0, eax - 2);
         }
 
         self->data = 0;
         self->length = 0;
         self->capacity = 0;
-        ret = CALL_THIS(0x54d270, self, n);
+        ret = CALL(WideStr_Alloc, self, n);
         return (ret & 0xffffff00u) | 1u;
     }
 
@@ -101,7 +101,7 @@ GAME_FN(0x54cf60, THISCALL, uint32_t, sub_54cf60,
         goto return_one;
     }
 
-    ret = CALL_THIS(0x54d270, self, n);
+    ret = CALL(WideStr_Alloc, self, n);
     return (ret & 0xffffff00u) | 1u;
 
 return_one:

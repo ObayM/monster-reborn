@@ -2,12 +2,12 @@
 
 /* allocates and initializes an inner game object, then fills the small wrapper structure */
 GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
-    uint8_t *obj = (uint8_t *)CALL_CDECL(0x54a1d0, 0x454);
+    uint8_t *obj = (uint8_t *)CALL(new_54a1d0, 0x454);
     uint8_t *inner = (uint8_t *)0;
     uint32_t s[4];
 
     if (obj != (uint8_t *)0) {
-        CALL_THIS(0x563140, obj);
+        CALL(sub_563140, obj);
 
         inner = obj + 0x3c4;
         FIELD(uint32_t, obj, 0x3c4) = 0x5da8dc;
@@ -27,17 +27,17 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, sub_47b8d0, (uint8_t *out)) {
             ++len;
         }
 
-        uint32_t ok = CALL_THIS(0x402980, s, len, 1);
+        uint32_t ok = CALL(StrBuf_Reserve, s, len, 1);
         if ((ok & 0xffu) != 0) {
             uint8_t *dst = (uint8_t *)s[1];
             for (uint32_t i = 0; i < len; ++i) {
                 dst[i] = lit[i];
             }
-            CALL_THIS(0x402960, s, len);
+            CALL(sub_402960, s, len);
         }
 
-        CALL_THIS(0x47ba00, obj, s[0], s[1], s[2], s[3]);
-        CALL_THIS(0x4a9cc0, obj + 0x3d4);
+        CALL(Str_Assign_47ba00, obj, s[0], s[1], s[2], s[3]);
+        CALL(sub_4a9cc0, obj + 0x3d4);
         FIELD(uint32_t, obj, 0x0) = 0x5dba4c;
         FIELD(uint32_t, inner, 0x0) = 0x5dba24;
     }

@@ -7,13 +7,13 @@ GAME_FN(0x5baa00, CDECLCALL, uint32_t, sub_5baa00, (uint32_t param_1, uint32_t p
     switch (param_3) {
     case 0:
     case 5:
-        res = CALL_CDECL(0x57e2b0, param_1, GAME_VAR(uint32_t, 0xa54e5c) & 1u, param_2, param_3 + param_4);
+        res = CALL(sub_57e2b0, param_1, GAME_VAR(uint32_t, Duel_Seats) & 1u, param_2, param_3 + param_4);
         if (res != 0)
             return (res & 0xFFFF0000u) | 8u;
         return 0;
 
     case 0xb:
-        res = CALL_CDECL(0x57e3c0, param_1, param_2, param_4);
+        res = CALL(sub_57e3c0, param_1, param_2, param_4);
         if (res != 0)
             return (res & 0xFFFF0000u) | 8u;
         return 0;
@@ -22,7 +22,7 @@ GAME_FN(0x5baa00, CDECLCALL, uint32_t, sub_5baa00, (uint32_t param_1, uint32_t p
     case 0xd:
     case 0xe:
     case 0xf:
-        return CALL_CDECL(0x5a0010, param_2, param_3);
+        return CALL(sub_5a0010, param_2, param_3);
 
     default:
         return param_3 & 0xFFFF0000u;

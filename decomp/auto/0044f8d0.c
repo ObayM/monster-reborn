@@ -9,7 +9,7 @@ GAME_FN(0x44f8d0, THISCALL, uint32_t, sub_44f8d0, (uint32_t this_)) {
     if (p != 0) {
         uint8_t c = FIELD(uint8_t, p - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
         }
@@ -21,9 +21,9 @@ GAME_FN(0x44f8d0, THISCALL, uint32_t, sub_44f8d0, (uint32_t this_)) {
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
 
     edi = esi + 0x5c;
-    CALL_THIS(0x413950, edi, FIELD(uint32_t, esi, 0x60), FIELD(uint32_t, esi, 0x64));
-    CALL_THIS(0x41cd70, edi);
-    CALL_THIS(0x549630, esi);
+    CALL(Vec_Erase, edi, FIELD(uint32_t, esi, 0x60), FIELD(uint32_t, esi, 0x64));
+    CALL(OwnVec_Clear, edi);
+    CALL(sub_549630, esi);
 
     FIELD(uint32_t, this_, 0x24) = 0x5da888;
     GAME_VAR(uint32_t, 0x5f2ff0) = GAME_VAR(uint32_t, 0x5f2ff0) - 1;
@@ -39,5 +39,5 @@ GAME_FN(0x44f8d0, THISCALL, uint32_t, sub_44f8d0, (uint32_t this_)) {
             GAME_VAR(uint32_t, 0x5f2ff4) = 0;
         }
     }
-    return CALL_THIS(0x45cfe0, this_);
+    return CALL(sub_45cfe0, this_);
 }

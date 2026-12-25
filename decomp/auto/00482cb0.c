@@ -21,8 +21,8 @@ GAME_FN(0x482cb0, THISCALL, void, SharedRef_Release_482cb0, (SharedRef *self)) {
     if (next == self) {
         uint32_t obj = self->obj;
         if (obj != 0) {
-            CALL_THIS(0x482db0, (void *)obj);
-            CALL_CDECL(0x54a2d0, obj);
+            CALL(Holder_ReleaseData, (void *)obj);
+            CALL(sub_54a2d0, obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;

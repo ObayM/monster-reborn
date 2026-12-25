@@ -18,13 +18,13 @@ static uint32_t BlendPixel_49ae80(uint32_t s, uint32_t d) {
 }
 
 /* blended rectangular surface copy with optional fractional stepping */
-GAME_FN(0x49ae80, THISCALL, uint32_t, Surface_BlitBlend_49ae80,
+GAME_FN(0x49ae80, THISCALL, uint32_t, Surface_BlitBlend,
         (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
          uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
     uint32_t srcObj = FIELD(uint32_t, arg1, 8);
 
-    if (CALL_THIS(0x497c60, self, (uint32_t)arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Rect_UpdateClipped, self, (uint32_t)arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

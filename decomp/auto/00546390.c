@@ -10,7 +10,7 @@ struct BmpLoader {
 };
 _Static_assert(offsetof(BmpLoader, data) == 0x04 && offsetof(BmpLoader, bits) == 0x08 && offsetof(BmpLoader, data_end) == 0x0c, "BmpLoader");
 
-GAME_FN(0x546390, THISCALL, uint32_t, BmpLoader_InitFromStream_546390, (BmpLoader *self, void *stream)) {
+GAME_FN(0x546390, THISCALL, uint32_t, BmpLoader_InitFromStream, (BmpLoader *self, void *stream)) {
     uint32_t *vtbl = *(uint32_t **)stream;
     uint32_t data = CALL_THIS(vtbl[0x2c / 4], stream);
     self->data = (void *)data;

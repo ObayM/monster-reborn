@@ -20,7 +20,7 @@ GAME_FN(0x56abe0, CDECLCALL, void, sub_56abe0,
 
         if (type >= 1 && type <= 8 && type != 3 &&
             *(uint16_t *)entry == (uint16_t)param_2) {
-            CALL_CDECL(0x5695e0, lo, hi, (uint32_t)i);
+            CALL(TableSlot_Remove, lo, hi, (uint32_t)i);
             if (param_3 == 0) {
                 return;
             }

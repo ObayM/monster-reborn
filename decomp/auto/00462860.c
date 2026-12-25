@@ -3,7 +3,7 @@
 /* per-frame update: syncs timing values, processes the active state and sub-objects, then polls timers */
 GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
     uint32_t outA = 0, outB = 0;
-    CALL_THIS(0x4618f0, self, &outA, &outB);
+    CALL(sub_4618f0, self, &outA, &outB);
 
     FIELD(uint32_t, self, 0xa4) = outB;
     uint32_t stateDiff = FIELD(uint32_t, self, 0xc4);
@@ -12,7 +12,7 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
 
     if (stateDiff == 0) {
         uint32_t ctx = GAME_VAR(uint32_t, 0x5f2fb8) + 0x410u;
-        uint32_t r = CALL_THIS(0x5664a0, (void *)(uintptr_t)ctx, 0x14);
+        uint32_t r = CALL(sub_5664a0, (void *)(uintptr_t)ctx, 0x14);
         uint32_t cond = ((uint8_t)r != 0);
 
         if (!cond) {
@@ -34,10 +34,10 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
                     FIELD(uint32_t, self, 0xc4) = 5;
                     uint32_t arg2 = FIELD(uint32_t, self, 0xb4);
                     uint32_t arg1 = FIELD(uint32_t, self, 0xb0);
-                    CALL_THIS(0x47fcb0, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33e4), arg1, arg2);
+                    CALL(sub_47fcb0, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33e4), arg1, arg2);
                 }
             }
-            CALL_CDECL(0x5c03d0, 0x10000002u, 0);
+            CALL(sub_5c03d0, 0x10000002u, 0);
         }
 
         uint32_t type = FIELD(uint32_t, self, 0xbc);
@@ -77,8 +77,8 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
                     FIELD(uint32_t, self, 0xc4) = 3;
                     uint32_t arg2 = FIELD(uint32_t, self, 0xb4);
                     uint32_t arg1 = FIELD(uint32_t, self, 0xb0);
-                    CALL_THIS(0x47fcb0, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33e4), arg1, arg2);
-                    CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+                    CALL(sub_47fcb0, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33e4), arg1, arg2);
+                    CALL(sub_5c03d0, 0x10000001u, 0);
                     break;
                 }
                 j++;
@@ -88,29 +88,29 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
     }
 
     uint32_t g = GAME_VAR(uint32_t, 0x5f33bc);
-    uint32_t r = CALL_THIS(0x5664a0, (void *)(uintptr_t)g, 2);
+    uint32_t r = CALL(sub_5664a0, (void *)(uintptr_t)g, 2);
     if ((uint8_t)r != 0) {
-        CALL_THIS(0x461610, self);
+        CALL(sub_461610, self);
     } else {
         g = GAME_VAR(uint32_t, 0x5f33bc);
-        r = CALL_THIS(0x5664a0, (void *)(uintptr_t)g, 4);
+        r = CALL(sub_5664a0, (void *)(uintptr_t)g, 4);
         if ((uint8_t)r != 0) {
-            CALL_THIS(0x461610, self);
+            CALL(sub_461610, self);
         }
     }
 
     g = GAME_VAR(uint32_t, 0x5f33bc);
-    r = CALL_THIS(0x5664a0, (void *)(uintptr_t)g, 1);
+    r = CALL(sub_5664a0, (void *)(uintptr_t)g, 1);
     if ((uint8_t)r != 0) {
-        CALL_THIS(0x461780, self);
+        CALL(sub_461780, self);
     } else {
         g = GAME_VAR(uint32_t, 0x5f33bc);
-        r = CALL_THIS(0x5664a0, (void *)(uintptr_t)g, 3);
+        r = CALL(sub_5664a0, (void *)(uintptr_t)g, 3);
         if ((uint8_t)r != 0) {
-            CALL_THIS(0x461780, self);
+            CALL(sub_461780, self);
         }
     }
 
-    CALL_THIS(0x461ab0, self);
-    return CALL_THIS(0x466d80, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3390));
+    CALL(sub_461ab0, self);
+    return CALL(sub_466d80, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f3390));
 }

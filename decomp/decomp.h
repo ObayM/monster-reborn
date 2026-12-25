@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <math.h>
 #include "../core/gcall.h"
+#include "names.h"
 
 /* the FPU's own numbers. The game keeps it at double precision, so without one a double gives the same results */
 #ifdef __i386__
@@ -38,6 +39,9 @@ struct ygo_hook { uint32_t addr; void *fn; const char *name; };
 #define GAME_VAR(type, addr) (*(type *)(uintptr_t)(addr))
 /* calls to game code (original or through function pointers) must go through these, so they also
  * work when the original code runs in the interpreter */
+#define CALL(name, ...) GCALL(CC_##name, AT_##name, __VA_ARGS__)   /* a function by its name in names.h */
+#define CALL64(name, ...) GCALL_(guest_call64, CC_##name, AT_##name, ##__VA_ARGS__)
+/* the same for function pointers, and for the few calls that don't go by the function's own convention */
 #define CALL_THIS(fn, ...) GCALL(CONV_THIS, fn, __VA_ARGS__)
 #define CALL_STD(fn, ...) GCALL(CONV_STD, fn, __VA_ARGS__)
 #define CALL_CDECL(fn, ...) GCALL(CONV_CDECL, fn, __VA_ARGS__)

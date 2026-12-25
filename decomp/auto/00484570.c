@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destroys each stored 16-byte object, frees their buffer, clears the container, and releases the shared reference */
-GAME_FN(0x484570, THISCALL, void, Container_Destroy_484570, (uint8_t *self)) {
+GAME_FN(0x484570, THISCALL, void, Container_Destroy, (uint8_t *self)) {
     uint32_t end = FIELD(uint32_t, self, 0x18);
     uint32_t cur = FIELD(uint32_t, self, 0x14);
     while (cur != end) {
@@ -11,7 +11,7 @@ GAME_FN(0x484570, THISCALL, void, Container_Destroy_484570, (uint8_t *self)) {
         CALL_THIS(dtor, item, 0);
         cur += 0x10;
     }
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x14));
+    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x14));
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;

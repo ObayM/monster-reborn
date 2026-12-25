@@ -39,7 +39,7 @@ GAME_FN(0x494e40, THISCALL, void, sub_494e40, (uint8_t *self, uint32_t arg1, uin
     tmp[1] = *(uint32_t *)(node + 4);
 
     {
-        uint32_t obj = CALL_THIS(0x477c20, self + 4);
+        uint32_t obj = CALL(sub_477c20, self + 4);
         uint32_t ovt = *(uint32_t *)obj;
         CALL_THIS(*(uint32_t *)(ovt + 0x34), (uint8_t *)obj,
                   (uint32_t)tmp[0], (uint32_t)tmp[1], (uint32_t)tmp[2], (uint32_t)tmp[3]);

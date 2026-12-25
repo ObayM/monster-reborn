@@ -16,17 +16,17 @@ GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, sub_560c30, (LocalStr_560c30 *ou
     tmp.ptr = 0;
     tmp.len = 0;
     tmp.cap = 0;
-    CALL_THIS(0x560d60, &tmp, 1, arg2);
+    CALL(String_AssignFill, &tmp, 1, arg2);
     n = 0xffffffff;
     if (FIELD(uint32_t, src, 8) < 0xffffffffu) {
         n = FIELD(uint32_t, src, 8);
     }
     if (!((0xffffffffu - tmp.len) > n)) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
         newlen = tmp.len + n;
-        if ((uint8_t)CALL_THIS(0x402980, &tmp, newlen, 0) != 0) {
+        if ((uint8_t)CALL(StrBuf_Reserve, &tmp, newlen, 0) != 0) {
             const uint8_t *s = FIELD(uint8_t *, src, 4);
             uint8_t *d;
             uint32_t i;
@@ -50,14 +50,14 @@ GAME_FN(0x560c30, CDECLCALL, LocalStr_560c30 *, sub_560c30, (LocalStr_560c30 *ou
     out->ptr = 0;
     out->len = 0;
     out->cap = 0;
-    CALL_THIS(0x403f40, out, &tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, &tmp, 0, GAME_VAR(uint32_t, 0x5da354));
     if (tmp.ptr != 0) {
         uint8_t c = tmp.ptr[-1];
         if (c != 0 && c != 0xff) {
             tmp.ptr[-1] = (uint8_t)(c - 1);
             return out;
         }
-        CALL_CDECL(0x54a2d0, tmp.ptr - 1);
+        CALL(sub_54a2d0, tmp.ptr - 1);
     }
     return out;
 }

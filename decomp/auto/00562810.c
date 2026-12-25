@@ -39,13 +39,13 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
 
     ctxp = (uint8_t *)ctx;
 
-    CALL_THIS(0x545350, self + 0xc, &local10, &local14);
+    CALL(Font_Measure, self + 0xc, &local10, &local14);
     if (local10 == 0 || local14 == 0) {
         local14 = 1;
         local10 = 1;
     }
 
-    rv = CALL_THIS(0x4975d0, (uint8_t *)FIELD(uint32_t, self, 8));
+    rv = CALL(GetFlag_4975d0, (uint8_t *)FIELD(uint32_t, self, 8));
     if ((rv & 0xffu) == 0) {
         vt = (uint32_t *)FIELD(uint32_t, self, 0);
         if (CALL_THIS(vt[0x68 / 4], self, local14, local10, 0) != 0) {
@@ -58,46 +58,46 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
 
     saved24 = FIELD(uint32_t, self, 0x24);
     saved28 = FIELD(uint32_t, self, 0x28);
-    CALL_THIS(0x544b40, self + 0xc, 0xffffffffu);
-    CALL_THIS(0x544b30, self + 0xc, 0x00ffffffu);
+    CALL(sub_544b40, self + 0xc, 0xffffffffu);
+    CALL(Obj_SetField18, self + 0xc, 0x00ffffffu);
     saved20 = FIELD(uint32_t, self, 0x20);
-    CALL_THIS(0x544ac0, self + 0xc, 4);
+    CALL(Obj_SetMode, self + 0xc, 4);
     saved30 = FIELD(uint32_t, self, 0x30);
     saved44 = FIELD(uint32_t, self, 0x44);
-    CALL_THIS(0x544b20, self + 0xc, saved30 * 4u);
-    CALL_THIS(0x544b60, self + 0xc, saved44 * 4u);
+    CALL(sub_544b20, self + 0xc, saved30 * 4u);
+    CALL(SetField38_544b60, self + 0xc, saved44 * 4u);
 
-    CALL_THIS(0x496760, (uint8_t *)holder1);
+    CALL(OwnerHolder_Ctor, (uint8_t *)holder1);
     h1v = FIELD(uint32_t, (uint8_t *)holder1, 8);
-    CALL_THIS(0x496c80, (uint8_t *)h1v, 1);
+    CALL(Object_SetByte58, (uint8_t *)h1v, 1);
 
-    CALL_THIS(0x545350, self + 0xc, &local28, &local2c);
+    CALL(Font_Measure, self + 0xc, &local28, &local2c);
     if (local28 == 0 || local2c == 0) {
         local2c = 1;
         local28 = 1;
     }
 
-    if (CALL_THIS(0x496a80, (uint8_t *)h1v, local28, local2c) != 0) {
-        CALL_THIS(0x4969f0, (uint8_t *)holder1);
+    if (CALL(Surface_CreateAndClear, (uint8_t *)h1v, local28, local2c) != 0) {
+        CALL(sub_4969f0, (uint8_t *)holder1);
         return 2;
     }
 
-    rv = CALL_THIS(0x496c90, (uint8_t *)h1v);
-    CALL_THIS(0x545200, self + 0xc, rv,
+    rv = CALL(sub_496c90, (uint8_t *)h1v);
+    CALL(Font_DrawText, self + 0xc, rv,
               FIELD(uint32_t, self, 0x58) * 4u,
               FIELD(uint32_t, self, 0x5c) * 4u);
 
     saved50 = FIELD(uint32_t, self, 0x50);
     saved54 = FIELD(uint32_t, self, 0x54);
-    CALL_THIS(0x5451e0, self + 0xc, saved54, 0u - saved50);
+    CALL(sub_5451e0, self + 0xc, saved54, 0u - saved50);
 
-    CALL_THIS(0x496760, (uint8_t *)holder2);
+    CALL(OwnerHolder_Ctor, (uint8_t *)holder2);
     h2v = FIELD(uint32_t, (uint8_t *)holder2, 8);
-    CALL_THIS(0x496c80, (uint8_t *)h2v, 1);
+    CALL(Object_SetByte58, (uint8_t *)h2v, 1);
 
-    if (CALL_THIS(0x496a80, (uint8_t *)h2v, local10, local14) != 0) {
-        CALL_THIS(0x4969f0, (uint8_t *)holder2);
-        CALL_THIS(0x4969f0, (uint8_t *)holder1);
+    if (CALL(Surface_CreateAndClear, (uint8_t *)h2v, local10, local14) != 0) {
+        CALL(sub_4969f0, (uint8_t *)holder2);
+        CALL(sub_4969f0, (uint8_t *)holder1);
         return 2;
     }
 
@@ -124,24 +124,24 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         y = 0;
         do {
             h2v = FIELD(uint32_t, (uint8_t *)holder2, 8);
-            objv = CALL_THIS(0x496c00, (uint8_t *)h2v);
-            basev = CALL_THIS(0x497810, (uint8_t *)h2v);
+            objv = CALL(sub_496c00, (uint8_t *)h2v);
+            basev = CALL(sub_497810, (uint8_t *)h2v);
             stridev = FIELD(uint32_t, (uint8_t *)objv, 8);
             destv = basev + ((stridev * y) * 4u);
 
             h1v = FIELD(uint32_t, (uint8_t *)holder1, 8);
-            objv = CALL_THIS(0x496c00, (uint8_t *)h1v);
-            basev = CALL_THIS(0x497810, (uint8_t *)h1v);
+            objv = CALL(sub_496c00, (uint8_t *)h1v);
+            basev = CALL(sub_497810, (uint8_t *)h1v);
             stridev = FIELD(uint32_t, (uint8_t *)objv, 8);
             row0 = basev + ((stridev * y) << 4);
 
-            objv = CALL_THIS(0x496c00, (uint8_t *)h1v);
+            objv = CALL(sub_496c00, (uint8_t *)h1v);
             row1 = row0 + FIELD(uint32_t, (uint8_t *)objv, 8) * 4u;
 
-            objv = CALL_THIS(0x496c00, (uint8_t *)h1v);
+            objv = CALL(sub_496c00, (uint8_t *)h1v);
             row2 = row1 + FIELD(uint32_t, (uint8_t *)objv, 8) * 4u;
 
-            objv = CALL_THIS(0x496c00, (uint8_t *)h1v);
+            objv = CALL(sub_496c00, (uint8_t *)h1v);
             row3 = row2 + FIELD(uint32_t, (uint8_t *)objv, 8) * 4u;
 
             if ((int32_t)local10 > 0) {
@@ -164,12 +164,12 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         } while ((int32_t)y < (int32_t)local14);
     }
 
-    CALL_THIS(0x544b20, self + 0xc, saved30);
-    CALL_THIS(0x544b60, self + 0xc, saved44);
+    CALL(sub_544b20, self + 0xc, saved30);
+    CALL(SetField38_544b60, self + 0xc, saved44);
 
     if (saved28 != 0xffffffffu) {
-        CALL_THIS(0x560e50, ctxp);
-        CALL_THIS(0x403f40, ctxp + 0x10, self + 0x10, 0,
+        CALL(sub_560e50, ctxp);
+        CALL(String_AssignSub, ctxp + 0x10, self + 0x10, 0,
                   GAME_VAR(uint32_t, 0x5da354));
 
         FIELD(uint32_t, ctxp, 0x20) = FIELD(uint32_t, self, 0x20);
@@ -178,7 +178,7 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         FIELD(uint32_t, ctxp, 0x2c) = FIELD(uint32_t, self, 0x2c);
         FIELD(uint32_t, ctxp, 0x30) = FIELD(uint32_t, self, 0x30);
 
-        CALL_THIS(0x403f40, ctxp + 0x34, self + 0x34, 0,
+        CALL(String_AssignSub, ctxp + 0x34, self + 0x34, 0,
                   GAME_VAR(uint32_t, 0x5da354));
 
         FIELD(uint32_t, ctxp, 0x44) = FIELD(uint32_t, self, 0x44);
@@ -189,27 +189,27 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         FIELD(uint8_t, ctxp, 0x4e) = FIELD(uint8_t, self, 0x4e);
         FIELD(uint32_t, ctxp, 0x50) = FIELD(uint32_t, self, 0x50);
 
-        CALL_THIS(0x544b30, ctxp + 0xc, saved28);
-        CALL_THIS(0x544b40, ctxp + 0xc, 0xffffffffu);
+        CALL(Obj_SetField18, ctxp + 0xc, saved28);
+        CALL(sub_544b40, ctxp + 0xc, 0xffffffffu);
 
         FIELD(uint32_t, ctxp, 0x58) = FIELD(uint32_t, ctxp, 0x50);
         FIELD(uint32_t, ctxp, 0x5c) = FIELD(uint32_t, ctxp, 0x54);
 
-        CALL_THIS(0x5613c0, ctxp);
+        CALL(sub_5613c0, ctxp);
 
         var20 = 0;
         if ((int32_t)local14 > 0) {
             y = 0;
             do {
                 h2v = FIELD(uint32_t, (uint8_t *)holder2, 8);
-                objv = CALL_THIS(0x496c00, (uint8_t *)h2v);
-                basev = CALL_THIS(0x497810, (uint8_t *)h2v);
+                objv = CALL(sub_496c00, (uint8_t *)h2v);
+                basev = CALL(sub_497810, (uint8_t *)h2v);
                 stridev = FIELD(uint32_t, (uint8_t *)objv, 8);
                 var18 = basev + ((stridev * y) * 4u);
 
                 tmpv = FIELD(uint32_t, ctxp, 8);
-                objv = CALL_THIS(0x496c00, (uint8_t *)tmpv);
-                basev = CALL_THIS(0x497810, (uint8_t *)tmpv);
+                objv = CALL(sub_496c00, (uint8_t *)tmpv);
+                basev = CALL(sub_497810, (uint8_t *)tmpv);
                 stridev = FIELD(uint32_t, (uint8_t *)objv, 8);
                 var1c = basev + ((stridev * y) * 4u);
 
@@ -256,13 +256,13 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         }
 
         FIELD(uint32_t, ctxp, 0) = 0x5db48cu;
-        CALL_THIS(0x544a40, ctxp + 0xc);
-        CALL_THIS(0x4969f0, ctxp);
+        CALL(StrPair_Destroy, ctxp + 0xc);
+        CALL(sub_4969f0, ctxp);
     }
 
-    CALL_THIS(0x544ac0, self + 0xc, saved20);
-    CALL_THIS(0x544b30, self + 0xc, saved24);
-    CALL_THIS(0x544b40, self + 0xc, saved28);
+    CALL(Obj_SetMode, self + 0xc, saved20);
+    CALL(Obj_SetField18, self + 0xc, saved24);
+    CALL(sub_544b40, self + 0xc, saved28);
 
     vt = (uint32_t *)FIELD(uint32_t, self, 0);
     CALL_THIS(vt[0x38 / 4], self, &var20, &var18);
@@ -270,12 +270,12 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
     if ((int32_t)local14 > 0) {
         y = 0;
         do {
-            basev = CALL_THIS(0x497810, (uint8_t *)FIELD(uint32_t, self, 8));
+            basev = CALL(sub_497810, (uint8_t *)FIELD(uint32_t, self, 8));
             destv = basev + ((var20 - y) * 4u) - 4u;
 
             h2v = FIELD(uint32_t, (uint8_t *)holder2, 8);
-            objv = CALL_THIS(0x496c00, (uint8_t *)h2v);
-            basev = CALL_THIS(0x497810, (uint8_t *)h2v);
+            objv = CALL(sub_496c00, (uint8_t *)h2v);
+            basev = CALL(sub_497810, (uint8_t *)h2v);
             stridev = FIELD(uint32_t, (uint8_t *)objv, 8);
             tmpv = basev + ((stridev * y) * 4u);
 
@@ -294,14 +294,14 @@ GAME_FN(0x562810, THISCALL, uint32_t, RenderImage_562810, (uint8_t *self))
         } while ((int32_t)y < (int32_t)local14);
     }
 
-    CALL_THIS(0x5451e0, self + 0xc, saved50, saved54);
+    CALL(sub_5451e0, self + 0xc, saved50, saved54);
 
     tmpv = FIELD(uint32_t, self, 8);
     vt = (uint32_t *)FIELD(uint32_t, (uint8_t *)tmpv, 0);
     rv = CALL_THIS(vt[0x90 / 4], (uint8_t *)tmpv);
     FIELD(uint8_t, (uint8_t *)rv, 0) = 1;
 
-    CALL_THIS(0x4969f0, (uint8_t *)holder2);
-    CALL_THIS(0x4969f0, (uint8_t *)holder1);
+    CALL(sub_4969f0, (uint8_t *)holder2);
+    CALL(sub_4969f0, (uint8_t *)holder1);
     return 0;
 }

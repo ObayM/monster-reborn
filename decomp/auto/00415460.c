@@ -9,7 +9,7 @@ GAME_FN(0x415460, THISCALL, uint32_t, sub_415460, (uint8_t *self)) {
         uint8_t *p = (uint8_t *)(ref - 1);
         uint8_t c = *p;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p);
+            CALL(sub_54a2d0, p);
         } else {
             *p = (uint8_t)(c - 1);
         }
@@ -26,23 +26,23 @@ GAME_FN(0x415460, THISCALL, uint32_t, sub_415460, (uint8_t *self)) {
     uint32_t end = *(uint32_t *)(sub + 0x64);
 
     for (uint32_t p = begin; p != end; p += 8) {
-        CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
+        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
     }
 
     *(uint32_t *)(sub + 0x64) = begin;
 
     uint32_t begin2 = *(uint32_t *)(sub + 0x60);
     for (uint32_t p = begin2; p != begin; p += 8) {
-        CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
+        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
     }
 
     uint32_t to_free = *(uint32_t *)(sub + 0x60);
-    CALL_CDECL(0x54a2d0, to_free);
+    CALL(sub_54a2d0, to_free);
 
     *(uint32_t *)(sub + 0x60) = 0;
     *(uint32_t *)(sub + 0x64) = 0;
     *(uint32_t *)(sub + 0x68) = 0;
 
-    CALL_THIS(0x549630, sub);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, sub);
+    return CALL(sub_45cfe0, self);
 }

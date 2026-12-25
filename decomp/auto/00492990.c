@@ -34,7 +34,7 @@ GAME_FN(0x492990, CDECLCALL, uint32_t, String_ConcatCStr_492990, (uint32_t out_a
     tmp.len = 0;
     tmp.cap = 0;
 
-    if ((uint8_t)CALL_THIS(0x402980, &tmp, len, 1)) {
+    if ((uint8_t)CALL(StrBuf_Reserve, &tmp, len, 1)) {
         uint32_t *d = (uint32_t *)tmp.data;
         const uint32_t *s = (const uint32_t *)src;
         uint32_t n = len >> 2;
@@ -49,18 +49,18 @@ GAME_FN(0x492990, CDECLCALL, uint32_t, String_ConcatCStr_492990, (uint32_t out_a
             *d8++ = *s8++;
             --n;
         }
-        CALL_THIS(0x402960, &tmp, len);
+        CALL(sub_402960, &tmp, len);
     }
 
     rhs_len = rhs->len;
 
     if ((uint32_t)(0xffffffffu - tmp.len) <= rhs_len) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     if (rhs_len > 0) {
         uint32_t new_len = tmp.len + rhs_len;
-        if ((uint8_t)CALL_THIS(0x402980, &tmp, new_len, 0)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, &tmp, new_len, 0)) {
             uint32_t saddr = rhs->data;
             uint32_t *d;
             const uint32_t *s;
@@ -99,7 +99,7 @@ GAME_FN(0x492990, CDECLCALL, uint32_t, String_ConcatCStr_492990, (uint32_t out_a
     out->len = 0;
     out->cap = 0;
 
-    CALL_THIS(0x403f40, out, &tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, &tmp, 0, GAME_VAR(uint32_t, 0x5da354));
 
     if (tmp.data != 0) {
         uint8_t *hdr = (uint8_t *)tmp.data - 1;
@@ -107,7 +107,7 @@ GAME_FN(0x492990, CDECLCALL, uint32_t, String_ConcatCStr_492990, (uint32_t out_a
         if (ref != 0 && ref != 0xff) {
             *hdr = (uint8_t)(ref - 1);
         } else {
-            CALL_CDECL(0x54a2d0, hdr);
+            CALL(sub_54a2d0, hdr);
         }
     }
 

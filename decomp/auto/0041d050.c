@@ -4,7 +4,7 @@
 GAME_FN(0x41d050, THISCALL, uint32_t, sub_41d050, (uint32_t self)) {
     uint32_t p;
     int i;
-    if (CALL_THIS(0x41d0c0, self) & 0xff) {
+    if (CALL(sub_41d0c0, self) & 0xff) {
         return 1;
     }
     p = self + 0x220;

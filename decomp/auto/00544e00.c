@@ -39,22 +39,22 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
 
     if (self == arg) {
         if (self->len < ebx) {
-            CALL_CDECL(0x5c1d02);
+            CALL(Xran_5c1d02);
         }
-        CALL_THIS(0x404230, self);
+        CALL(Str_Unshare, self);
         uint32_t rem = self->len - ebx;
         uint32_t chunk = maxN;
         if (rem < maxN) chunk = rem;
         if (chunk != 0) {
             uint8_t *data = self->data;
             uint32_t count = rem - chunk;
-            CALL_CDECL(0x5c38c0, data + ebx, data + ebx + chunk, count);
+            CALL(memmove_5c38c0, data + ebx, data + ebx + chunk, count);
             uint32_t newLen = self->len - chunk;
-            if ((CALL_THIS(0x402980, self, newLen, 0) & 0xff) != 0) {
-                CALL_THIS(0x402960, self, newLen);
+            if ((CALL(StrBuf_Reserve, self, newLen, 0) & 0xff) != 0) {
+                CALL(sub_402960, self, newLen);
             }
         }
-        CALL_THIS(0x404230, self);
+        CALL(Str_Unshare, self);
         return;
     }
 
@@ -65,7 +65,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
             if (selfData2 != 0) {
                 uint8_t ref = selfData2[-1];
                 if (ref == 0 || ref == 0xff) {
-                    CALL_CDECL(0x54a2d0, selfData2 - 1);
+                    CALL(sub_54a2d0, selfData2 - 1);
                 } else {
                     selfData2[-1] = (uint8_t)(ref - 1);
                 }
@@ -83,7 +83,7 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
         }
     }
 
-    if ((CALL_THIS(0x402980, self, ebx, 1) & 0xff) != 0) {
+    if ((CALL(StrBuf_Reserve, self, ebx, 1) & 0xff) != 0) {
         uint8_t *src = arg->data;
         if (src == 0) src = (uint8_t *)0x5da40c;
         uint8_t *dst = self->data;
@@ -96,6 +96,6 @@ GAME_FN(0x544e00, THISCALL, void, Str_Assign_544e00, (uint8_t *thisPtr, StrObj *
         for (uint32_t k = 0; k < remb; k++) {
             dst[bi + k] = src[bi + k];
         }
-        CALL_THIS(0x402960, self, ebx);
+        CALL(sub_402960, self, ebx);
     }
 }

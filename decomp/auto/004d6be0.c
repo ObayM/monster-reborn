@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adds per-channel deltas from a 512-byte-stride lookup table to a 3-byte color */
-GAME_FN(0x4d6be0, THISCALL, uint32_t, Color_ApplyDeltaTable_4d6be0,
+GAME_FN(0x4d6be0, THISCALL, uint32_t, Color_ApplyDeltaTable,
         (uint8_t *self, const uint8_t *other, uint32_t level))
 {
     const uint8_t *table = (const uint8_t *)0x60ef03;

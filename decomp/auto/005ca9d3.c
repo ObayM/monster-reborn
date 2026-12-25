@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT small-block heap: commit a new 32KB group in a region and initialise its headers and free lists */
-GAME_FN(0x5ca9d3, CDECLCALL, int32_t, sbh_AllocNewGroup_5ca9d3, (uint32_t region)) {
+GAME_FN(0x5ca9d3, CDECLCALL, int32_t, sbh_AllocNewGroup, (uint32_t region)) {
     uint32_t esi = FIELD(uint32_t, region, 0x10);
     uint32_t mask = FIELD(uint32_t, region, 0x8);
     uint32_t ebx = 0;

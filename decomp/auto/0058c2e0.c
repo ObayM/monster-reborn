@@ -22,17 +22,17 @@ GAME_FN(0x58c2e0, CDECLCALL, uint32_t, sub_58c2e0, (uint8_t *p)) {
         return 0;
     qb &= 0xff;
 
-    rnd = CALL_CDECL(0x5bddb0, qb);
-    tmp = CALL_CDECL(0x570230, inv, 0xb, rnd);
+    rnd = CALL(Rand_Range, qb);
+    tmp = CALL(sub_570230, inv, 0xb, rnd);
     edi = tmp & 0xffff;
 
-    r1 = CALL_CDECL(0x5b9170, bit == 0 ? 0x8021u : 0x21u, 0, 0, 0);
+    r1 = CALL(Event_Post_5b9170, bit == 0 ? 0x8021u : 0x21u, 0, 0, 0);
     p1 = (((r1 & 0xffff0000u) | w) << 15) | 8u;
-    CALL_CDECL(0x5b9170, p1, inv, ((rnd & 0xffu) << 8) | 0xbu, 0);
+    CALL(Event_Post_5b9170, p1, inv, ((rnd & 0xffu) << 8) | 0xbu, 0);
 
-    CALL_CDECL(0x578430, inv, edi);
-    card = CALL_CDECL(0x4022e0, edi, rnd, 0);
+    CALL(sub_578430, inv, edi);
+    card = CALL(Card_GetId, edi, rnd, 0);
 
-    r3 = CALL_CDECL(0x5b9170, bit == 0 ? 0x801fu : 0x1fu, card, rnd, 0);
+    r3 = CALL(Event_Post_5b9170, bit == 0 ? 0x801fu : 0x1fu, card, rnd, 0);
     return r3 & 0xffff0000u;
 }

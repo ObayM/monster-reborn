@@ -9,15 +9,15 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
     int32_t n;
     int32_t r;
 
-    CALL_CDECL(0x5c646e, 0xc);
+    CALL(CrtLock_5c646e, 0xc);
     GAME_VAR(int32_t, 0x5f1b98) = -1;
     GAME_VAR(int32_t, 0x5f1b88) = -1;
     GAME_VAR(int32_t, 0xa53a60) = 0;
-    str = (char *)CALL_CDECL(0x5cdcf1, 0x5de5ac);
+    str = (char *)CALL(Getenv_5cdcf1, 0x5de5ac);
 
     if (str == NULL) {
         int32_t v, bias;
-        CALL_CDECL(0x5c64cf, 0xc);
+        CALL(LeaveCriticalSectionByIndex_5c64cf, 0xc);
         r = (int32_t)CALL_STD(GAME_VAR(uint32_t, 0x5da178), 0xa53a68);
         if (r == -1)
             return;
@@ -55,23 +55,23 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
 
     if (*str != 0) {
         if (GAME_VAR(uint32_t, 0xa53b14) == 0 ||
-            (int32_t)CALL_CDECL(0x5c6f80, str, GAME_VAR(uint32_t, 0xa53b14)) != 0) {
+            (int32_t)CALL(strcmp_5c6f80, str, GAME_VAR(uint32_t, 0xa53b14)) != 0) {
             char *m;
-            CALL_CDECL(0x5c50aa, GAME_VAR(uint32_t, 0xa53b14));
-            n = (int32_t)CALL_CDECL(0x5c6070, str);
-            m = (char *)CALL_CDECL(0x5c5b32, n + 1);
+            CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0xa53b14));
+            n = (int32_t)CALL(strlen_5c6070, str);
+            m = (char *)CALL(malloc_5c5b32, n + 1);
             GAME_VAR(char *, 0xa53b14) = m;
             if (m != NULL) {
-                CALL_CDECL(0x5c91b0, m, str);
-                CALL_CDECL(0x5c64cf, 0xc);
-                CALL_CDECL(0x5c3700, GAME_VAR(uint32_t, 0x5f1b7c), str, 3);
+                CALL(strcpy_5c91b0, m, str);
+                CALL(LeaveCriticalSectionByIndex_5c64cf, 0xc);
+                CALL(strncpy_5c3700, GAME_VAR(uint32_t, 0x5f1b7c), str, 3);
                 p = str + 3;
                 GAME_VAR(char *, 0x5f1b7c)[3] = 0;
                 if (*p == '-') {
                     neg = 1;
                     p++;
                 }
-                n = (int32_t)CALL_CDECL(0x5c4345, p);
+                n = (int32_t)CALL(atoi_5c4345, p);
                 GAME_VAR(int32_t, 0x5f1af0) = n * 0xe10;
                 for (;;) {
                     signed char c = (signed char)*p;
@@ -82,13 +82,13 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
                 }
                 if (*p == ':') {
                     p++;
-                    n = (int32_t)CALL_CDECL(0x5c4345, p);
+                    n = (int32_t)CALL(atoi_5c4345, p);
                     GAME_VAR(int32_t, 0x5f1af0) = GAME_VAR(int32_t, 0x5f1af0) + n * 0x3c;
                     while ((signed char)*p >= '0' && (signed char)*p <= '9')
                         p++;
                     if (*p == ':') {
                         p++;
-                        n = (int32_t)CALL_CDECL(0x5c4345, p);
+                        n = (int32_t)CALL(atoi_5c4345, p);
                         GAME_VAR(int32_t, 0x5f1af0) = GAME_VAR(int32_t, 0x5f1af0) + n;
                         while ((signed char)*p >= '0' && (signed char)*p <= '9')
                             p++;
@@ -100,7 +100,7 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
                 n = (int32_t)(signed char)*p;
                 GAME_VAR(int32_t, 0x5f1af4) = n;
                 if (n != 0) {
-                    CALL_CDECL(0x5c3700, GAME_VAR(uint32_t, 0x5f1b80), p, 3);
+                    CALL(strncpy_5c3700, GAME_VAR(uint32_t, 0x5f1b80), p, 3);
                     GAME_VAR(char *, 0x5f1b80)[3] = 0;
                     return;
                 }
@@ -109,5 +109,5 @@ GAME_FN(0x5c9bd6, CDECLCALL, void, tzset_5c9bd6, (void)) {
             }
         }
     }
-    CALL_CDECL(0x5c64cf, 0xc);
+    CALL(LeaveCriticalSectionByIndex_5c64cf, 0xc);
 }

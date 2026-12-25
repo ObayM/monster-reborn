@@ -16,7 +16,7 @@ GAME_FN(0x5cd94e, CDECLCALL, uint32_t, crtGetStringTypeW_5cd94e, (uint32_t info,
     uint32_t size = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), codepage, 0x220, text, length, 0, 0, 0, 0);
     if (!size) return 0;
     char *bytes = __builtin_alloca((size + 3) & ~3u);
-    CALL_CDECL(0x5c9b50, bytes, 0, size);
+    CALL(memset_5c9b50, bytes, 0, size);
     if (!CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), codepage, 0x220, text, length, bytes, size, 0, 0)) return 0;
 
     /* one type more than there should be: if anything lands there, a character took two bytes */
@@ -26,6 +26,6 @@ GAME_FN(0x5cd94e, CDECLCALL, uint32_t, crtGetStringTypeW_5cd94e, (uint32_t info,
     found[length - 1] = 0xffff;
     uint32_t result = CALL_STD(GAME_VAR(uint32_t, 0x5da0e0), locale, info, bytes, size, found);
     if (found[length - 1] == 0xffff || found[length] != 0xffff) return 0;
-    CALL_CDECL(0x5c38c0, types, found, length * 2);
+    CALL(memmove_5c38c0, types, found, length * 2);
     return result;
 }

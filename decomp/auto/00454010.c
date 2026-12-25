@@ -4,7 +4,7 @@
 /* where picture n of the animation goes, as x * 1000 + y */
 #define SPOT(n) FIELD(int, FIELD(uint32_t, self, 0x20), (n) * 8 + 4)
 #define PUT(dst, pic, x, y, part, size, clip) CALL_THIS(VIRTUAL(dst, 0x4c), dst, pic, x, y, part, size, clip)
-#define SOUND(n) CALL_CDECL(0x5c03d0, n, 0)
+#define SOUND(n) CALL(sub_5c03d0, n, 0)
 
 static uint32_t picture_at(uint8_t *list, int n) { return picture(list, &n); }
 
@@ -26,7 +26,7 @@ static void circle(int k, int *x, int *y)
 
 static uint32_t card_picture(int k)
 {
-    int id = (uint16_t)CALL_CDECL(0x402460, GAME_VAR(uint16_t, 0x5db2b0 + k * 4));
+    int id = (uint16_t)CALL(Card_GetIntID, GAME_VAR(uint16_t, 0x5db2b0 + k * 4));
     return picture((void *)GAME_VAR(uint32_t, 0x5f2ff8), &id);
 }
 
@@ -49,11 +49,11 @@ static void draw_set(uint8_t *self, uint32_t dst, int set, int *w, int *h)
 
 static void spawn_sparkle(uint8_t *list, int width, int x, int y, void **made)
 {
-    void *room = (void *)CALL_CDECL(0x54a1d0, 0x20);
+    void *room = (void *)CALL(new_54a1d0, 0x20);
     *made = 0;
     if (room) {
-        uint32_t r = width ? CALL_THIS(0x55c140, 0x5f25e8) % (uint32_t)width : 0;
-        *made = (void *)CALL_THIS(0x453a10, room, list, r - width / 2 + x, y);
+        uint32_t r = width ? CALL(MT_Next, 0x5f25e8) % (uint32_t)width : 0;
+        *made = (void *)CALL(sub_453a10, room, list, r - width / 2 + x, y);
     }
 }
 
@@ -101,16 +101,16 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
                 void *sparkle;
                 uint8_t *sparkles = self + 0xac;
                 spawn_sparkle(list, card[0], x, y + part.top - h / 2, &sparkle);
-                CALL_THIS(0x40c3b0, first, 0, 0);
-                CALL_THIS(0x544120, first, sparkle);
-                CALL_THIS(0x40c3e0, sparkles, FIELD(uint32_t, sparkles, 8), first);
-                CALL_THIS(0x40c240, first);
+                CALL(ListNode_Init_40c3b0, first, 0, 0);
+                CALL(SharedRef_Set, first, sparkle);
+                CALL(Vec16_Insert_40c3e0, sparkles, FIELD(uint32_t, sparkles, 8), first);
+                CALL(SharedRef_Dtor_40c240, first);
                 spawn_sparkle(list, card[0], x, y + part.top - h / 2, &sparkle);
-                CALL_THIS(0x40c3b0, second, 0, 0);
-                CALL_THIS(0x544120, second, sparkle);
-                CALL_THIS(0x40c3e0, sparkles, FIELD(uint32_t, sparkles, 8), second);
+                CALL(ListNode_Init_40c3b0, second, 0, 0);
+                CALL(SharedRef_Set, second, sparkle);
+                CALL(Vec16_Insert_40c3e0, sparkles, FIELD(uint32_t, sparkles, 8), second);
                 second[0] = 0x5da438;
-                CALL_THIS(0x443050, second);
+                CALL(SharedRef_Release, second);
                 second[0] = 0x5da448;
             }
         }
@@ -228,7 +228,7 @@ GAME_FN(0x454010, THISCALL, void, DrawExodia_454010, (uint8_t *self, uint32_t ds
     }
     t -= 0xc0;
     if (t < 0x20) {
-        CALL_CDECL(0x4246f0, dst, back, shot, 0, 0, (0x20 - t) << 3);
+        CALL(sub_4246f0, dst, back, shot, 0, 0, (0x20 - t) << 3);
         return;
     }
     self[0x14] = 0;

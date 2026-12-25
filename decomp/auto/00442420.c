@@ -11,7 +11,7 @@ static uint32_t Vfn_442420(uint32_t obj, uint32_t off) {
 GAME_FN(0x442420, THISCALL, uint32_t, sub_442420, (uint32_t self, uint32_t child)) {
     uint32_t gf = (uint32_t)guest_frame();
 
-    CALL_THIS(0x488100, self, child);
+    CALL(sub_488100, self, child);
 
     uint32_t cond = Rd32_442420(self + 0x14);
     if (cond != 0) {
@@ -44,7 +44,7 @@ GAME_FN(0x442420, THISCALL, uint32_t, sub_442420, (uint32_t self, uint32_t child
 
     int32_t i = 0;
     for (;;) {
-        uint32_t gridret = CALL_THIS(0x442050, self, gf + 0x2c, (uint32_t)i);
+        uint32_t gridret = CALL(Grid_ComputePos, self, gf + 0x2c, (uint32_t)i);
 
         uint32_t p0 = Rd32_442420(gridret);
         Wr32_442420(gf + 0x1c, p0);

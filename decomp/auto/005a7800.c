@@ -19,14 +19,14 @@ GAME_FN(0x5a7800, CDECLCALL, uint32_t, sub_5a7800, (uint32_t param_1)) {
         idx = field + 5u;
         val = FIELD(uint32_t, (uint8_t *)0xa55d74, side_off + idx * 0x90u) & 0xfffu;
 
-        if (CALL_CDECL(0x569790, param_1, idx, 0x592) != 0 &&
-            CALL_CDECL(0x570af0, param_1) != 0 &&
-            CALL_CDECL(0x56a000, param_1) != 0) {
-            id = CALL_CDECL(0x402460, 0x783) & 0xfffu;
+        if (CALL(sub_569790, param_1, idx, 0x592) != 0 &&
+            CALL(sub_570af0, param_1) != 0 &&
+            CALL(CountActiveSlots_56a000, param_1) != 0) {
+            id = CALL(Card_GetIntID, 0x783) & 0xfffu;
             card = id | (side << 12);
             *slotptr = card;
-            CALL_CDECL(0x578390, param_1, val, idx);
-            CALL_CDECL(0x5ada20, param_1, (uint32_t)slotptr, 1, 0, 1, 0, 0);
+            CALL(sub_578390, param_1, val, idx);
+            CALL(sub_5ada20, param_1, (uint32_t)slotptr, 1, 0, 1, 0, 0);
 
             dat = GAME_VAR(uint32_t, 0xa57800);
             c = (((dat & 0xff00u) + 0x100u) ^ dat) & 0x7f00u;

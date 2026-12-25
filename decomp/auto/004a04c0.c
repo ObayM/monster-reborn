@@ -58,8 +58,8 @@ GAME_FN(0x4a04c0, THISCALL, uint32_t, TransformRect_4a04c0,
     uint8_t flag = GAME_VAR(uint8_t, 0x5f3531);
     if ((flag & 1u) == 0u) {
         GAME_VAR(uint8_t, 0x5f3531) = (uint8_t)(flag | 1u);
-        (void)CALL_THIS(0x55dcf0, 0x5f3530u);
-        (void)CALL_CDECL(0x5c387c, 0x4a0680u);
+        (void)CALL(Cosines_Init, 0x5f3530u);
+        (void)CALL(sub_5c387c, AT_Nothing_4a0680);
     }
 
     uint32_t negAngle = 0u - arg5;

@@ -28,16 +28,16 @@ GAME_FN(0x422170, THISCALL, void *, Vec16_Insert_422170, (Vec16_422170 *self, ui
     if (capCount >= 1u) {
         uint32_t toEnd = Sar4_u_422170(end - (uint32_t)pos);
         if (toEnd == 0u) {
-            CALL_STD(0x422300, pos, (uint8_t *)end, (uint8_t *)((uint32_t)pos + 0x10u));
+            CALL(CopyRange_422300, pos, (uint8_t *)end, (uint8_t *)((uint32_t)pos + 0x10u));
             uint32_t e = (uint32_t)self->end;
             uint32_t cnt = Sar4_u_422170(e - (uint32_t)pos);
-            CALL_STD(0x422340, (uint8_t *)e, 1u - cnt, val);
-            CALL_CDECL(0x5444c0, pos, self->end, val);
+            CALL(Array_ForEach, (uint8_t *)e, 1u - cnt, val);
+            CALL(sub_5444c0, pos, self->end, val);
         } else {
-            CALL_STD(0x422300, (uint8_t *)(end - 0x10u), (uint8_t *)end, (uint8_t *)end);
+            CALL(CopyRange_422300, (uint8_t *)(end - 0x10u), (uint8_t *)end, (uint8_t *)end);
             uint32_t e = (uint32_t)self->end;
-            CALL_CDECL(0x4794a0, pos, (uint8_t *)(e - 0x10u), (uint8_t *)e);
-            CALL_CDECL(0x5444c0, pos, (uint8_t *)((uint32_t)pos + 0x10u), val);
+            CALL(sub_4794a0, pos, (uint8_t *)(e - 0x10u), (uint8_t *)e);
+            CALL(sub_5444c0, pos, (uint8_t *)((uint32_t)pos + 0x10u), val);
         }
         self->end = (uint8_t *)((uint32_t)self->end + 0x10u);
         return (void *)((index << 4) + (uint32_t)self->begin);
@@ -54,23 +54,23 @@ GAME_FN(0x422170, THISCALL, void *, Vec16_Insert_422170, (Vec16_422170 *self, ui
     uint32_t total = oldCount + grow;
     uint32_t allocTotal = (total & 0x80000000u) ? 0u : total;
 
-    uint8_t *newBase = (uint8_t *)CALL_CDECL(0x54a1d0, allocTotal << 4);
+    uint8_t *newBase = (uint8_t *)CALL(new_54a1d0, allocTotal << 4);
     uint8_t *cursor = newBase;
     uint32_t p = (uint32_t)self->begin;
     while (p != (uint32_t)pos) {
-        CALL_CDECL(0x422370, cursor, (uint8_t *)p);
+        CALL(List_InsertNode_422370, cursor, (uint8_t *)p);
         p += 0x10u;
         cursor += 0x10;
     }
-    CALL_CDECL(0x422370, cursor, val);
+    CALL(List_InsertNode_422370, cursor, val);
     cursor += 0x10;
 
-    CALL_STD(0x422300, pos, self->end, cursor);
-    CALL_STD(0x478450, self->begin, self->end);
-    CALL_CDECL(0x54a2d0, self->begin);
+    CALL(CopyRange_422300, pos, self->end, cursor);
+    CALL(Array_DestroyRange, self->begin, self->end);
+    CALL(sub_54a2d0, self->begin);
 
     self->capEnd = (uint8_t *)((total << 4) + (uint32_t)newBase);
-    uint32_t r = CALL_THIS(0x544320, self);
+    uint32_t r = CALL(sub_544320, self);
     self->begin = newBase;
     self->end = (uint8_t *)(((r + 1u) << 4) + (uint32_t)newBase);
     return (void *)((index << 4) + (uint32_t)newBase);

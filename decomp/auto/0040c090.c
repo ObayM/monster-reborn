@@ -32,5 +32,5 @@ GAME_FN(0x40c090, CDECLCALL, uint32_t, sub_40c090, (void)) {
     GAME_VAR(uint32_t, 0xa558ac) = edx;
     if (eax == 0)
         eax = (esi != 0xaau) ? 6u : 11u;
-    return CALL_CDECL(0x40c940, ecx, eax, esi, edi);
+    return CALL(sub_40c940, ecx, eax, esi, edi);
 }

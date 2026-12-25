@@ -22,16 +22,16 @@ GAME_FN(0x582d80, CDECLCALL, uint32_t, sub_582d80, (const Pair16 *param_1, int32
             return 0;
         }
 
-        uint32_t id1 = CALL_CDECL(0x4022e0, (uint32_t)param_1->w0);
+        uint32_t id1 = CALL(Card_GetId, (uint32_t)param_1->w0);
         uint32_t bit1 = (uint32_t)(param_1->w1 & 1u);
-        uint32_t r1 = CALL_CDECL(0x5709d0, bit1, id1);
+        uint32_t r1 = CALL(sub_5709d0, bit1, id1);
         if (r1 == 0) {
             return 0;
         }
 
-        uint32_t id2 = CALL_CDECL(0x4022e0, (uint32_t)param_1->w0);
+        uint32_t id2 = CALL(Card_GetId, (uint32_t)param_1->w0);
         uint32_t bit2 = (uint32_t)(param_1->w1 & 1u);
-        uint32_t r2 = CALL_CDECL(0x599e30, bit2, id2, 0u);
+        uint32_t r2 = CALL(Selection_Build, bit2, id2, 0u);
         if (r2 == 0) {
             return 0;
         }
@@ -40,7 +40,7 @@ GAME_FN(0x582d80, CDECLCALL, uint32_t, sub_582d80, (const Pair16 *param_1, int32
         uint32_t a = ((v >> 14) & 1u) ^ (v & 1u);
         uint32_t b = v & 1u;
         uint32_t c = (v >> 1) & 0x1fu;
-        uint32_t r = CALL_CDECL(0x56a140, a, b, c);
+        uint32_t r = CALL(sub_56a140, a, b, c);
         if (r == 0) {
             return 0;
         }

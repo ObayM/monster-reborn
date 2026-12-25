@@ -4,7 +4,7 @@
 GAME_FN(0x560620, CDECLCALL, int32_t, ParseQuotedHexColor_560620, (char **pp, uint32_t *out)) {
     uint32_t v;
     uint32_t ret;
-    if (CALL_CDECL(0x5604d0, pp) != 0) {
+    if (CALL(SkipSpace_5604d0, pp) != 0) {
         return -1;
     }
     if (**pp != '"') {
@@ -27,7 +27,7 @@ GAME_FN(0x560620, CDECLCALL, int32_t, ParseQuotedHexColor_560620, (char **pp, ui
             v = (v << 4) + (uint32_t)((int32_t)c - 0x30);
             *pp = *pp + 1;
         } else {
-            int32_t r = (int32_t)CALL_CDECL(0x5c517f, (int32_t)c);
+            int32_t r = (int32_t)CALL(toupper_5c517f, (int32_t)c);
             v = (v << 4) + (uint32_t)(r - 0x37);
             *pp = *pp + 1;
         }

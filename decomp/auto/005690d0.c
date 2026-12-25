@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* searches a per-slot entry table for a value matching param_2; on a hit removes the entry, compacts the table, and returns 1 */
-GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove_5690d0, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t sel;
     uint32_t esi;
     uint16_t *hdr;
@@ -21,7 +21,7 @@ GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove_5690d0, (uint32_t par
         uint32_t v;
         int eq;
 
-        v = CALL_CDECL(0x44baa0);
+        v = CALL(sub_44baa0);
         if ((int32_t)v <= 0x3e8) {
             eq = (((entries[index] ^ *param_2) & 0xfff) == 0);
         } else {
@@ -47,7 +47,7 @@ GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove_5690d0, (uint32_t par
                 counter = index;
                 p = entries + index;
                 while (counter < (int32_t)newhi) {
-                    CALL_CDECL(0x5675c0, (uint32_t)p, (uint32_t)(p + 1));
+                    CALL(CopyWord_5675c0, (uint32_t)p, (uint32_t)(p + 1));
                     counter++;
                     p++;
                     newhi = ((uint32_t)(*hdr) & 0xffffu) >> 8;

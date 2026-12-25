@@ -4,13 +4,13 @@
 GAME_FN(0x4a0840, THISCALL, uint32_t, SetAlpha_4a0840, (uint8_t *self, uint8_t *mask, int low, int high, int from_alpha, int to_alpha, uint32_t part))
 {
     uint32_t *table = (uint32_t *)0x5f6534;
-    uint8_t *a = (uint8_t *)CALL_THIS(0x496c00, FIELD(uint32_t, mask, 8)), *b = (uint8_t *)CALL_THIS(0x496c00, self);
+    uint8_t *a = (uint8_t *)CALL(sub_496c00, FIELD(uint32_t, mask, 8)), *b = (uint8_t *)CALL(sub_496c00, self);
     if (FIELD(int, a, 8) != FIELD(int, b, 8)) return 1;
-    a = (uint8_t *)CALL_THIS(0x496c00, FIELD(uint32_t, mask, 8)), b = (uint8_t *)CALL_THIS(0x496c00, self);
+    a = (uint8_t *)CALL(sub_496c00, FIELD(uint32_t, mask, 8)), b = (uint8_t *)CALL(sub_496c00, self);
     if (FIELD(int, a, 0xc) != FIELD(int, b, 0xc)) return 1;
-    struct rect clipped, r = *(struct rect *)CALL_THIS(0x496c10, self, &clipped, part);
-    int width = FIELD(int, CALL_THIS(0x496c00, self), 8);
-    uint32_t *values = (uint32_t *)CALL_THIS(0x497810, FIELD(uint32_t, mask, 8)), *pixels = (uint32_t *)CALL_THIS(0x497810, self);
+    struct rect clipped, r = *(struct rect *)CALL(Rect_Clamp, self, &clipped, part);
+    int width = FIELD(int, CALL(sub_496c00, self), 8);
+    uint32_t *values = (uint32_t *)CALL(sub_497810, FIELD(uint32_t, mask, 8)), *pixels = (uint32_t *)CALL(sub_497810, self);
     for (int i = 0; i <= low && i < 256; i++) table[i] = (uint32_t)from_alpha << 24;
     for (int i = low + 1 < 0 ? 0 : low + 1, step = 1; i < high && i < 256; i++, step++)
         table[i] = (uint32_t)((int)((uint32_t)(to_alpha - from_alpha) * step) / (high - low) + from_alpha) << 24;

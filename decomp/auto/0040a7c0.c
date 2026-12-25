@@ -24,9 +24,9 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
         *(uint16_t *)color = (uint16_t)v;
 
         uint32_t res;
-        uint32_t alloc = CALL_CDECL(0x54a1d0, 0x134);
+        uint32_t alloc = CALL(new_54a1d0, 0x134);
         if (alloc != 0) {
-            res = CALL_THIS(0x4571d0, alloc, (uint32_t)color, flag_a4, flag_a2, 1u);
+            res = CALL(sub_4571d0, alloc, (uint32_t)color, flag_a4, flag_a2, 1u);
         } else {
             res = 0;
         }
@@ -47,10 +47,10 @@ GAME_FN(0x40a7c0, CDECLCALL, void, sub_40a7c0, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(vec + 8);
-        CALL_THIS(0x40c3e0, vec, pos, (uint32_t)ref);
+        CALL(Vec16_Insert_40c3e0, vec, pos, (uint32_t)ref);
 
         *(uint32_t *)(ref + 0) = 0x5da438;
-        CALL_THIS(0x443050, (uint32_t)ref);
+        CALL(SharedRef_Release, (uint32_t)ref);
     }
 
     uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);

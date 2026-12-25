@@ -17,13 +17,13 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
 
     uint32_t state = GAME_VAR(uint8_t, 0xa55c8a);
     if (state == 0x7f) {
-        uint32_t r = CALL_CDECL(0x5bddb0, 2);
+        uint32_t r = CALL(Rand_Range, 2);
         uint32_t raw = (r & 0xffff0000u) | (uint32_t)p->w2;
         uint32_t ev1 = (raw << 15) | 0xe0u;
         uint32_t ev2 = GAME_VAR(uint16_t, 0xa558b4);
         uint32_t cnt = (((uint32_t)p->w2 & 0xffu) >> 1) & 0x1fu;
 
-        CALL_CDECL(0x5b9170, ev1, ev2, r, cnt);
+        CALL(Event_Post_5b9170, ev1, ev2, r, cnt);
 
         uint32_t stored = GAME_VAR(uint16_t, 0xa558b4);
         if (r == stored) {
@@ -31,13 +31,13 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
             uint16_t val = *(uint16_t *)(uintptr_t)(0xa55d68u + b * 0xd44u);
             uint32_t v8 = (uint32_t)val & 0xffu;
             if (v8 < 5u) {
-                CALL_CDECL(0x578b60, b, 5u - v8);
+                CALL(sub_578b60, b, 5u - v8);
             }
             return 0xa;
         } else {
             uint32_t b = (uint32_t)p->w2 & 1u;
             uint32_t w0 = (uint32_t)p->w0;
-            CALL_CDECL(0x579790, b, w0, 0x23);
+            CALL(Dispatch_579790, b, w0, 0x23);
             return 0xa;
         }
     }
@@ -46,15 +46,15 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
         return 0;
     }
 
-    uint32_t v = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u;
+    uint32_t v = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
     uint32_t sh = (uint32_t)p->w2 & 1u;
     if (((v >> (sh & 31u)) & 1u) != 0) {
-        uint32_t r = CALL_CDECL(0x5bddb0, 2);
+        uint32_t r = CALL(Rand_Range, 2);
         GAME_VAR(uint16_t, 0xa558b4) = (uint16_t)r;
         return 0x7f;
     }
 
-    CALL_CDECL(0x5bf800, 0x38);
-    CALL_CDECL(0x5bf9a0, 7, 0);
+    CALL(sub_5bf800, 0x38);
+    CALL(SetGlobalPair_5bf9a0, 7, 0);
     return 0x7f;
 }

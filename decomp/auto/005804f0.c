@@ -21,26 +21,26 @@ GAME_FN(0x5804f0, CDECLCALL, uint32_t, sub_5804f0, (uint8_t *p))
     if ((base[off + 6] & 2u) == 0)
         return 0;
 
-    if (CALL_CDECL(0x56c510, side, idx) == 0)
+    if (CALL(sub_56c510, side, idx) == 0)
         return 0;
 
     if (side == (FIELD(uint16_t, p, 0x2) & 1u))
         return 0;
 
     {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
+        uint32_t id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
         uint32_t v;
 
         if (id == 0x2a8u) {
-            v = CALL_CDECL(0x56f6b0, side, idx);
+            v = CALL(Duel_GetCardValue, side, idx);
             return (int32_t)v <= 500;
         }
         if (id == 0x2a9u) {
-            v = CALL_CDECL(0x56f690, side, idx);
+            v = CALL(sub_56f690, side, idx);
             return (int32_t)v <= 500;
         }
         if (id == 0x3eau) {
-            v = CALL_CDECL(0x56f690, side, idx);
+            v = CALL(sub_56f690, side, idx);
             return (int32_t)v >= 1000;
         }
         return 0;

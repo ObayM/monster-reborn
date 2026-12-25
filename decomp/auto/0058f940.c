@@ -17,7 +17,7 @@ GAME_FN(0x58f940, CDECLCALL, uint16_t, sub_58f940, (uint8_t *param)) {
         uint8_t flags = GAME_VAR(uint8_t, 0xa55d7au + idx);
 
         if ((flags & 2u) != 0) {
-            uint32_t r = CALL_CDECL(0x4026c0, word & 0xfffu);
+            uint32_t r = CALL(sub_4026c0, word & 0xfffu);
             if ((r & 0xffffu) == 4u) {
                 uint32_t b2 = FIELD(uint8_t, param, 2) & 1u;
                 uint32_t shift = (i + 0x10u - (b2 << 4)) & 31u;
@@ -29,6 +29,6 @@ GAME_FN(0x58f940, CDECLCALL, uint16_t, sub_58f940, (uint8_t *param)) {
         ++i;
     } while ((int32_t)esi < 0x2d0);
 
-    CALL_CDECL(0x576940, param, mask);
+    CALL(sub_576940, param, mask);
     return 0;
 }

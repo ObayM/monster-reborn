@@ -15,7 +15,7 @@ GAME_FN(0x5b62f0, CDECLCALL, uint32_t, sub_5b62f0, (void)) {
     if (state == 0) {
         uint32_t addr = 0x5dd3c8;
         do {
-            if (CALL_CDECL(0x5b5e00, player, addr) != 0)
+            if (CALL(sub_5b5e00, player, addr) != 0)
                 return 0;
             addr += 8;
         } while ((int32_t)addr < 0x5dd4c0);
@@ -29,23 +29,23 @@ GAME_FN(0x5b62f0, CDECLCALL, uint32_t, sub_5b62f0, (void)) {
     }
 
 L1: {
-    uint32_t id = CALL_CDECL(0x402460, 0x1a8) & 0xffff;
-    if (CALL_CDECL(0x570a10, player, id) == 0)
+    uint32_t id = CALL(Card_GetIntID, 0x1a8) & 0xffff;
+    if (CALL(sub_570a10, player, id) == 0)
         goto L1_Fail;
-    if (CALL_CDECL(0x56d2c0, player, 0x1a8) == 0)
+    if (CALL(Player_CountCardsWithId_56d2c0, player, 0x1a8) == 0)
         goto L1_Fail;
-    if ((int32_t)CALL_CDECL(0x599e30, player, 0x1a8, 0) <= 0)
+    if ((int32_t)CALL(Selection_Build, player, 0x1a8, 0) <= 0)
         goto L1_Fail;
     {
-        uint32_t idx = CALL_CDECL(0x56d340, player, 0x1a8);
+        uint32_t idx = CALL(Player_FindCardById, player, 0x1a8);
         uint32_t card, dval, arg1;
         GAME_VAR(uint8_t, 0xa55c95) |= 0x80;
-        CALL_CDECL(0x59d040, player);
-        CALL_CDECL(0x575a10, player, idx);
+        CALL(sub_59d040, player);
+        CALL(sub_575a10, player, idx);
         card = ((uint32_t *)0xa56434)[idx + 0x351 * player];
         dval = ((card >> 24) & 0x7f) * 2 + ((card >> 12) & 1);
-        arg1 = (CALL_CDECL(0x402460, 0x1a8) & 0xffff) | (player << 31) | 0x4e0000;
-        CALL_CDECL(0x5ba860, arg1, dval);
+        arg1 = (CALL(Card_GetIntID, 0x1a8) & 0xffff) | (player << 31) | 0x4e0000;
+        CALL(sub_5ba860, arg1, dval);
         GAME_VAR(uint16_t, 0xa579a2) &= 0xff00;
         return 0;
     }
@@ -59,7 +59,7 @@ L2: {
     uint32_t i;
     for (i = 0; i < count; i++) {
         uint32_t cardid = ((uint32_t *)(0xa56434 + baseOff))[i] & 0xfff;
-        uint32_t t = CALL_CDECL(0x4022e0, cardid) & 0xffff;
+        uint32_t t = CALL(Card_GetId, cardid) & 0xffff;
         int match = 0;
         if (t <= 0x546) {
             if (t == 0x546 || t == 0x17a || t == 0x34d)
@@ -67,11 +67,11 @@ L2: {
         } else {
             if (t >= 0x5ea && t <= 0x5ef)
                 match = 1;
-            else if (t == 0x5f0 && CALL_CDECL(0x56cdc0, 1 - player) == 0)
+            else if (t == 0x5f0 && CALL(sub_56cdc0, 1 - player) == 0)
                 match = 1;
         }
         if (match) {
-            uint32_t act = CALL_CDECL(0x5aae00, player, cardid);
+            uint32_t act = CALL(CanActivate_5aae00, player, cardid);
             if (act != 0) {
                 uint32_t val;
                 uint32_t d, f;
@@ -81,7 +81,7 @@ L2: {
                 else if ((act & 0x800) == 0)
                     val = 0;
                 else
-                    val = CALL_CDECL(0x5ae270, player, cardid, 1, 0);
+                    val = CALL(sub_5ae270, player, cardid, 1, 0);
                 GAME_VAR(uint16_t, 0xa57808) &= 0x00ff;
                 GAME_VAR(uint16_t, 0xa57802) = (uint16_t)cardid;
                 d = ((uint32_t *)0xa56434)[i + 0x351 * player];

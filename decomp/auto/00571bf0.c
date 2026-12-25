@@ -4,6 +4,6 @@
 GAME_FN(0x571bf0, CDECLCALL, uint32_t, Command_571bf0, (void))
 {
     uint32_t place = GAME_VAR(uint16_t, 0xa550a2);
-    CALL_CDECL(0x56b1c0, (place & 0xff) << 8 | GAME_VAR(uint16_t, 0xa550a0) >> 15, place >> 8, GAME_VAR(uint16_t, 0xa550a4), GAME_VAR(uint16_t, 0xa550a6));
+    CALL(sub_56b1c0, (place & 0xff) << 8 | GAME_VAR(uint16_t, 0xa550a0) >> 15, place >> 8, GAME_VAR(uint16_t, 0xa550a4), GAME_VAR(uint16_t, 0xa550a6));
     return GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
 }

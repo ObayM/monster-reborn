@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor for a bust-up summon object; loads resource strings, initializes subobjects, and registers with global 0x5f3400 */
-GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct_414a20, (uint8_t *self, uint32_t mode)) {
+GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, uint32_t mode)) {
     uint8_t *esi;
     uint8_t *p;
     uint8_t *q;
@@ -17,13 +17,13 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct_414a20, (uint8_t *s
     int32_t i;
     uint32_t count;
 
-    CALL_THIS(0x45cf80, self, 2);
+    CALL(sub_45cf80, self, 2);
 
     esi = self + 0x18;
     FIELD(uint32_t, self, 0x14) = 0;
 
-    CALL_THIS(0x417f80, esi);
-    CALL_THIS(0x44c710, esi + 0x5c);
+    CALL(sub_417f80, esi);
+    CALL(sub_44c710, esi + 0x5c);
 
     FIELD(uint32_t, esi, 0x00) = 0x5da4b0;
     FIELD(uint8_t, esi, 0x6c) = 0;
@@ -32,7 +32,7 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct_414a20, (uint8_t *s
     FIELD(uint32_t, esi, 0x70) = 0;
 
     FIELD(uint8_t, esi, 0x7c) = (uint8_t)mode;
-    CALL_THIS(0x402850, esi + 0x7c, 0);
+    CALL(RefString_Release, esi + 0x7c, 0);
 
     FIELD(uint32_t, esi, 0x00) = 0x5da45c;
     FIELD(uint32_t, self, 0x00) = 0x5da7f0;
@@ -42,16 +42,16 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct_414a20, (uint8_t *s
     alloc1 = ORIG_STACK(uint8_t, 0x12);
     alloc2 = ORIG_STACK(uint8_t, 0x13);
 
-    uVar2 = CALL_THIS(0x40e960, strPath, path, &alloc1);
-    uVar3 = CALL_THIS(0x40e960, strMege, (const char *)0x5eb5e0, &alloc2);
+    uVar2 = CALL(String_Construct, strPath, path, &alloc1);
+    uVar3 = CALL(String_Construct, strMege, (const char *)0x5eb5e0, &alloc2);
 
-    CALL_CDECL(0x40eed0, tmp, (uint8_t *)uVar3, (uint32_t *)uVar2);
+    CALL(StrCopyAppend_40eed0, tmp, (uint8_t *)uVar3, (uint32_t *)uVar2);
 
     vtbl = FIELD(uint32_t, esi, 0x00);
     CALL_THIS(((uint32_t *)vtbl)[0], esi, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-    CALL_THIS(0x402850, strMege, 1);
-    CALL_THIS(0x402850, strPath, 1);
+    CALL(RefString_Release, strMege, 1);
+    CALL(RefString_Release, strPath, 1);
 
     vtbl = FIELD(uint32_t, esi, 0x00);
     i = 0;
@@ -83,8 +83,8 @@ GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct_414a20, (uint8_t *s
         }
     }
 
-    CALL_CDECL(0x5c0460, 0);
-    CALL_CDECL(0x5c03d0, 0x2000000bu, 0);
+    CALL(sub_5c0460, 0);
+    CALL(sub_5c03d0, 0x2000000bu, 0);
 
     return (uint32_t)self;
 }

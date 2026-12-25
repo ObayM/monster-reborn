@@ -19,16 +19,16 @@ GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t
     if ((uint32_t)freecnt >= 1) {
         int32_t after = ((int32_t)end - (int32_t)pos) >> 4;
         if ((uint32_t)after >= 1) {
-            CALL_THIS(0x479300, self, end - 0x10, end, end);
+            CALL_THIS(AT_sub_479300, self, end - 0x10, end, end);
             end = self->end;
-            CALL_CDECL(0x4794a0, pos, end - 0x10, end);
-            CALL_CDECL(0x5444c0, pos, pos + 0x10, val);
+            CALL(sub_4794a0, pos, end - 0x10, end);
+            CALL(sub_5444c0, pos, pos + 0x10, val);
         } else {
-            CALL_THIS(0x479300, self, pos, end, pos + 0x10);
+            CALL_THIS(AT_sub_479300, self, pos, end, pos + 0x10);
             end = self->end;
-            CALL_THIS(0x479340, self, end, (uint32_t)(1 - (((int32_t)end - (int32_t)pos) >> 4)), val);
+            CALL_THIS(AT_Array_ApplyStride16, self, end, (uint32_t)(1 - (((int32_t)end - (int32_t)pos) >> 4)), val);
             end = self->end;
-            CALL_CDECL(0x5444c0, pos, end, val);
+            CALL(sub_5444c0, pos, end, val);
         }
         self->end = self->end + 0x10;
         return (uint32_t)index * 0x10 + (uint32_t)self->begin;
@@ -60,21 +60,21 @@ GAME_FN(0x478ae0, THISCALL, uint32_t, Vec16_Insert_478ae0, (Vec16 *self, uint8_t
         if (eax < 0) eax = 0;
         size = (uint32_t)eax << 4;
 
-        newbuf = (uint8_t *)CALL_CDECL(0x54a1d0, size);
+        newbuf = (uint8_t *)CALL(new_54a1d0, size);
         dst = newbuf;
         it = self->begin;
         while (it != pos) {
-            CALL_CDECL(0x479640, dst, it);
+            CALL(List_InsertNode_479640, dst, it);
             it += 0x10;
             dst += 0x10;
         }
-        CALL_CDECL(0x479640, dst, val);
+        CALL(List_InsertNode_479640, dst, val);
         dst += 0x10;
-        CALL_THIS(0x479300, self, pos, self->end, dst);
-        CALL_THIS(0x478450, self, self->begin, self->end);
-        CALL_CDECL(0x54a2d0, self->begin);
+        CALL_THIS(AT_sub_479300, self, pos, self->end, dst);
+        CALL_THIS(AT_Array_DestroyRange, self, self->begin, self->end);
+        CALL(sub_54a2d0, self->begin);
         self->cap = newbuf + ((uint32_t)newcap << 4);
-        oldsize = (int32_t)CALL_THIS(0x544320, self);
+        oldsize = (int32_t)CALL(sub_544320, self);
         self->begin = newbuf;
         self->end = newbuf + ((uint32_t)(oldsize + 1) << 4);
         return (uint32_t)index * 0x10 + (uint32_t)newbuf;

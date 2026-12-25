@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* takes a std::string by value, builds a substring temp from it, passes that to 0x54d460, and runs 0x54d540 if that returns 0 or 1; then releases the argument's refcounted buffer */
-GAME_FN(0x54d580, THISCALL, void, sub_54d580_54d580, (uint32_t self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)) {
+/* takes a std::string by value, builds a substring temp from it, passes that to Mutex_Create, and runs Thread_Wait if that returns 0 or 1; then releases the argument's refcounted buffer */
+GAME_FN(0x54d580, THISCALL, void, sub_54d580, (uint32_t self, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)) {
     uint32_t s[4];
     uint32_t t[4];
     uint32_t r;
@@ -12,11 +12,11 @@ GAME_FN(0x54d580, THISCALL, void, sub_54d580_54d580, (uint32_t self, uint32_t a0
     t[0] = (uint8_t)a0;
     t[1] = 0; t[2] = 0; t[3] = 0;
 
-    CALL_THIS(0x403f40, (uint32_t)t, (uint32_t)s, 0, GAME_VAR(uint32_t, 0x5da354));
-    r = CALL_THIS(0x54d460, self, t[0], t[1], t[2], t[3]);
+    CALL(String_AssignSub, (uint32_t)t, (uint32_t)s, 0, GAME_VAR(uint32_t, 0x5da354));
+    r = CALL(Mutex_Create, self, t[0], t[1], t[2], t[3]);
     if (r == 0 || r == 1) {
         if (r == 1) {
-            CALL_THIS(0x54d540, self);
+            CALL(Thread_Wait, self);
         }
     }
     p = s[1];
@@ -26,6 +26,6 @@ GAME_FN(0x54d580, THISCALL, void, sub_54d580_54d580, (uint32_t self, uint32_t a0
             FIELD(uint8_t, p, (uint32_t)-1) = (uint8_t)(c - 1);
             return;
         }
-        CALL_CDECL(0x54a2d0, p - 1);
+        CALL(sub_54a2d0, p - 1);
     }
 }

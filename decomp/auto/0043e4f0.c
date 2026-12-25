@@ -18,7 +18,7 @@ struct GameObj {
 };
 _Static_assert(offsetof(GameObj, ref) == 4, "GameObj");
 
-GAME_FN(0x43e4f0, THISCALL, void, GameObj_Destructor_43e4f0, (GameObj *self)) {
+GAME_FN(0x43e4f0, THISCALL, void, GameObj_Destructor, (GameObj *self)) {
     SharedRef *r = &self->ref;
     int32_t count;
 

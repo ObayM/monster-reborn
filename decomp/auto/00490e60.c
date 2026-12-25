@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* tears down/clears sub-object members (virtual calls and deletes), then zeroes two flag bytes; returns 0 */
-GAME_FN(0x490e60, THISCALL, uint32_t, sub_490e60_490e60, (uint8_t *self)) {
+GAME_FN(0x490e60, THISCALL, uint32_t, sub_490e60, (uint8_t *self)) {
     uint32_t base = FIELD(uint32_t, self, -0x5c);
     uint32_t off = FIELD(uint32_t, base, 4);
     uint8_t *sub = (uint8_t *)(off + (uint32_t)self - 0x5c);

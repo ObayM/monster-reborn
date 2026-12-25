@@ -6,7 +6,7 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
     int32_t *rc;
     uint32_t v;
 
-    if (CALL_THIS(0x4ac200, self) != 0) {
+    if (CALL(Surface_Lock, self) != 0) {
         return 1;
     }
 
@@ -18,7 +18,7 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
         int32_t left, top, right, bottom, w, n8, r, words, rows, pitch;
         int odd, tail;
         uint8_t *base, *rowp, *p;
-        rc = (int32_t *)CALL_THIS(0x496c10, self + 0xc, buf, param);
+        rc = (int32_t *)CALL(Rect_Clamp, self + 0xc, buf, param);
         pitch = FIELD(int32_t, self, 0x14);
         base = FIELD(uint8_t *, self, 0x10);
         left = rc[0]; top = rc[1]; right = rc[2]; bottom = rc[3];
@@ -74,8 +74,8 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
         src[2] = (uint8_t)(v >> 16);
-        CALL_THIS(0x4b1720, col, src);
-        rc = (int32_t *)CALL_THIS(0x496c10, self + 0xc, buf, param);
+        CALL(TripleByte_Copy, col, src);
+        rc = (int32_t *)CALL(Rect_Clamp, self + 0xc, buf, param);
         pitch = FIELD(int32_t, self, 0x14);
         base = FIELD(uint8_t *, self, 0x10);
         left = rc[0]; top = rc[1]; right = rc[2]; bottom = rc[3];
@@ -89,14 +89,14 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
                 if (n8 > 0) {
                     int32_t k = n8;
                     do {
-                        CALL_THIS(0x4b1720, p, col);
-                        CALL_THIS(0x4b1720, p + 3, col);
-                        CALL_THIS(0x4b1720, p + 6, col);
-                        CALL_THIS(0x4b1720, p + 9, col);
-                        CALL_THIS(0x4b1720, p + 12, col);
-                        CALL_THIS(0x4b1720, p + 15, col);
-                        CALL_THIS(0x4b1720, p + 18, col);
-                        CALL_THIS(0x4b1720, p + 21, col);
+                        CALL(TripleByte_Copy, p, col);
+                        CALL(TripleByte_Copy, p + 3, col);
+                        CALL(TripleByte_Copy, p + 6, col);
+                        CALL(TripleByte_Copy, p + 9, col);
+                        CALL(TripleByte_Copy, p + 12, col);
+                        CALL(TripleByte_Copy, p + 15, col);
+                        CALL(TripleByte_Copy, p + 18, col);
+                        CALL(TripleByte_Copy, p + 21, col);
                         p += 24;
                         k--;
                     } while (k != 0);
@@ -104,7 +104,7 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
                 if (r > 0) {
                     int32_t k = r;
                     do {
-                        CALL_THIS(0x4b1720, p, col);
+                        CALL(TripleByte_Copy, p, col);
                         p += 3;
                         k--;
                     } while (k != 0);
@@ -123,36 +123,36 @@ GAME_FN(0x4b1160, THISCALL, uint32_t, Surface_FillRect_4b1160, (uint8_t *self, u
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
         src[2] = (uint8_t)(v >> 16);
-        CALL_THIS(0x4b1740, col, src);
+        CALL(Copy3Bytes_4b1740, col, src);
         a0 = (param & 0xffffffu) | (((uint32_t)(uintptr_t)(self + 0xc)) & 0xff000000u);
         a2 = (uint32_t)col[0] | ((uint32_t)col[1] << 8) | ((uint32_t)col[2] << 16);
-        CALL_CDECL(0x4c2a30, a0, self + 0xc, a2, param);
+        CALL(Surface_FillRectRGB, a0, self + 0xc, a2, param);
         break;
     }
     case 7:
     case 8:
-        CALL_CDECL(0x4c2c20, param, self + 0xc, FIELD(uint32_t, self, 0x70), param);
+        CALL(Surface_FillRect_4c2c20, param, self + 0xc, FIELD(uint32_t, self, 0x70), param);
         break;
     case 10:
     case 11: {
         uint8_t src[4] = {0, 0, 0, 0};
-        uint32_t c;   /* 0x4b1700 copies three bytes, the fourth stays unset */
+        uint32_t c;   /* Copy3Bytes_4b1700 copies three bytes, the fourth stays unset */
         v = FIELD(uint16_t, self, 0x70);
         src[0] = (uint8_t)v;
         src[1] = (uint8_t)(v >> 8);
-        CALL_THIS(0x4b1700, &c, src);
-        CALL_CDECL(0x4c2b30, param, self + 0xc, c, param);
+        CALL(Copy3Bytes_4b1700, &c, src);
+        CALL(Surface_FillRect24, param, self + 0xc, c, param);
         break;
     }
     case 12:
     case 13:
         v = FIELD(uint32_t, self, 0x70) & 0xffffffu;
-        CALL_CDECL(0x4c2c20, param, self + 0xc, v, param);
+        CALL(Surface_FillRect_4c2c20, param, self + 0xc, v, param);
         break;
     default:
         break;
     }
 
-    CALL_THIS(0x4ac2b0, self);
+    CALL(sub_4ac2b0, self);
     return 0;
 }

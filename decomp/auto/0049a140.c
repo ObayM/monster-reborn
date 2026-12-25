@@ -2,12 +2,12 @@
 
 /* Blends a source bitmap (found through p1) into this surface's pixel buffer,
    with a fast 1:1 path and a general fractional-stepped path. Always returns 0. */
-GAME_FN(0x49a140, THISCALL, uint32_t, Bitmap_Blend_49a140,
+GAME_FN(0x49a140, THISCALL, uint32_t, Bitmap_Blend,
         (uint8_t *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6))
 {
     uint32_t srcObj = *(uint32_t *)(p1 + 8); /* captured before the call, as edi is */
 
-    if (CALL_THIS(0x497c60, self, p1, p2, p3, p4, p5, p6) != 0)
+    if (CALL(Rect_UpdateClipped, self, p1, p2, p3, p4, p5, p6) != 0)
         return 0;
 
     uint32_t W = *(uint32_t *)(self + 0x80) - *(uint32_t *)(self + 0x78);

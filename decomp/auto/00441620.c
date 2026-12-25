@@ -11,7 +11,7 @@ _Static_assert(offsetof(Size2_441620, halfW) == 0 && offsetof(Size2_441620, half
 
 /* lays out a row of items using half-screen extents, passing the center size pair to a draw callback */
 GAME_FN(0x441620, THISCALL, void, sub_441620, (uint32_t self, uint32_t arg)) {
-    CALL_THIS(0x488100, self, arg);
+    CALL(sub_488100, self, arg);
     if (rd32_441620(self + 0x14) != 0)
         return;
 
@@ -20,7 +20,7 @@ GAME_FN(0x441620, THISCALL, void, sub_441620, (uint32_t self, uint32_t arg)) {
     int32_t halfW = W / 2;
     int32_t halfH = H / 2;
     int32_t step = halfH;
-    int32_t count = (int32_t)CALL_CDECL(0x5a9050);
+    int32_t count = (int32_t)CALL(sub_5a9050);
 
     {
         uint32_t twoW = (uint32_t)W + (uint32_t)W;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs the main object and its embedded container, then initializes a global mode */
-GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
+GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct, (void *self_))
 {
     uint32_t byval[4];
     uint8_t *self = (uint8_t *)self_;
@@ -18,16 +18,16 @@ GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
     uint8_t *gp;
 
     FIELD(uint32_t, frame, 0x14) = (uint32_t)(uintptr_t)self;
-    CALL_THIS(0x45cf80, self, 2);
+    CALL(sub_45cf80, self, 2);
 
     sub = self + 0x14;
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)sub;
 
-    CALL_THIS(0x549520, sub);
+    CALL(sub_549520, sub);
     FIELD(uint32_t, sub, 0) = 0x5da504;
 
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_44c710, sub + 0x5c);
     FIELD(uint32_t, sub, 0) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
@@ -35,15 +35,15 @@ GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
     FIELD(uint32_t, sub, 0x70) = 0;
 
     FIELD(uint8_t, sub, 0x7c) = FIELD(uint8_t, frame, 0x12);
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = 0x5da45c;
 
     FIELD(uint32_t, self, 0) = 0x5da858;
-    titleRet = (uint8_t *)CALL_THIS(0x40e960, frame + 0x2c, (const char *)0x5eb860, frame + 0x12);
-    megeRet = (uint8_t *)CALL_THIS(0x40e960, frame + 0x1c, (const char *)0x5eb5e0, frame + 0x13);
+    titleRet = (uint8_t *)CALL(String_Construct, frame + 0x2c, (const char *)0x5eb860, frame + 0x12);
+    megeRet = (uint8_t *)CALL(String_Construct, frame + 0x1c, (const char *)0x5eb5e0, frame + 0x13);
 
     FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)tmp;
-    CALL_CDECL(0x40eed0, tmp, megeRet, titleRet);
+    CALL(StrCopyAppend_40eed0, tmp, megeRet, titleRet);
 
     vt = (uint8_t *)FIELD(uint32_t, sub, 0);
     fn = FIELD(uint32_t, vt, 0);
@@ -53,8 +53,8 @@ GAME_FN(0x417a50, THISCALL, uint32_t, GameObj_Construct_417a50, (void *self_))
     a3 = FIELD(uint32_t, tmp, 12);
     CALL_THIS(fn, sub, a0, a1, a2, a3);
 
-    CALL_THIS(0x402850, frame + 0x1c, 1);
-    CALL_THIS(0x402850, frame + 0x2c, 1);
+    CALL(RefString_Release, frame + 0x1c, 1);
+    CALL(RefString_Release, frame + 0x2c, 1);
 
     vt = (uint8_t *)FIELD(uint32_t, sub, 0);
     fn = FIELD(uint32_t, vt, 0x24);

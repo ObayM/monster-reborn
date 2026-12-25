@@ -10,7 +10,7 @@ GAME_FN(0x416260, THISCALL, void, DrawEntrance_416260, (uint8_t *self, uint32_t 
     DRAW_PART(dst, table, 0, 0, 0, 0);
     if (FIELD(int, self, 0x10) >= 0x40) {
         int to = OFFSET(3), x, y = to % 1000;
-        PICTURE_SIZE(CALL_THIS(0x417f40, list, 3), &w, &h);
+        PICTURE_SIZE(CALL(sub_417f40, list, 3), &w, &h);
         time = FIELD(int, self, 0x10) - 0x40;
         if (time > 32) time = 32;
         if (OFFSET(0) / 1000 & 1) x = to / 1000 - (time * w >> 5) + w;

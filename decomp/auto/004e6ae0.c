@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* XORs the 24-bit color words in a clamped rectangle of a strided surface with 0xFFFFFF. */
-GAME_FN(0x4e6ae0, CDECLCALL, uint32_t, Surface_XorRect_4e6ae0,
+GAME_FN(0x4e6ae0, CDECLCALL, uint32_t, Surface_XorRect,
         (uint32_t unused0, uint8_t *self, uint32_t unused2, int32_t *inRect)) {
     int32_t local_rect[4];
-    uint32_t ret = CALL_THIS(0x496c10, self, local_rect, inRect);
+    uint32_t ret = CALL(Rect_Clamp, self, local_rect, inRect);
     int32_t *r = (int32_t *)ret;
 
     int32_t x0 = r[0];

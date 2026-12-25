@@ -6,17 +6,17 @@ GAME_FN(0x566030, THISCALL, uint32_t, MapIter_Increment_566030, (uint32_t *self)
     uint32_t nil;
     uint32_t node, esi, p;
 
-    CALL_THIS(0x5c1e2d, &g1);
+    CALL(CritSec_Enter, &g1);
     node = *self;
     nil = GAME_VAR(uint32_t, 0xa53744);
     esi = FIELD(uint32_t, node, 8);
     if (esi != nil) {
-        CALL_THIS(0x5c1e2d, &g2);
+        CALL(CritSec_Enter, &g2);
         nil = GAME_VAR(uint32_t, 0xa53744);
         while (FIELD(uint32_t, esi, 0) != nil) {
             esi = FIELD(uint32_t, esi, 0);
         }
-        CALL_THIS(0x5c1ec9, &g2);
+        CALL_THIS(AT_sub_5c1ec9, &g2);
         *self = esi;
     } else {
         p = FIELD(uint32_t, node, 4);
@@ -28,5 +28,5 @@ GAME_FN(0x566030, THISCALL, uint32_t, MapIter_Increment_566030, (uint32_t *self)
             *self = p;
         }
     }
-    return CALL_THIS(0x5c1ec9, &g1);
+    return CALL_THIS(AT_sub_5c1ec9, &g1);
 }

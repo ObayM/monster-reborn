@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* per-frame update: when no size is cached, queries a slot's two dimensions (scaled, maybe swapped) and passes them to vtable+0x68; then, if the flag at +0x88 is set, clears it and calls 0x4226c0 */
-GAME_FN(0x41ed80, THISCALL, uint32_t, sub_41ed80_41ed80, (uint32_t *self)) {
+/* per-frame update: when no size is cached, queries a slot's two dimensions (scaled, maybe swapped) and passes them to vtable+0x68; then, if the flag at +0x88 is set, clears it and calls Sprite_DrawRotated */
+GAME_FN(0x41ed80, THISCALL, uint32_t, sub_41ed80, (uint32_t *self)) {
     uint8_t *s = (uint8_t *)self;
     uint32_t idx, w, h;
     if (FIELD(uint32_t, s, 0x74) == 0) {
@@ -43,7 +43,7 @@ GAME_FN(0x41ed80, THISCALL, uint32_t, sub_41ed80_41ed80, (uint32_t *self)) {
         CALL_THIS(((uint32_t *)*sub)[0], sub, &idx2);
         CALL_THIS(((uint32_t *)FIELD(uint32_t, o, 0))[2], o, idx2, 0xffffffff);
         FIELD(uint32_t, FIELD(uint8_t *, o, 0x28), idx2 * 4) = 0;
-        CALL_CDECL(0x4226c0, self,
+        CALL(Sprite_DrawRotated, self,
                    FIELD(uint32_t, FIELD(uint8_t *, o, 0x60), idx2 * 8 + 4),
                    0, 0, FIELD(uint32_t, s, 0x80), FIELD(uint32_t, s, 0x84));
     }

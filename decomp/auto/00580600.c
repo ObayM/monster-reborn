@@ -13,12 +13,12 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, sub_580600, (uint32_t param_1)) {
     flags = *(uint16_t *)(uintptr_t)(param_1 + 2);
     flag = (((uint32_t)flags >> 14) & 1) ^ ((uint32_t)flags & 1);
 
-    if (CALL_CDECL(0x570b40, flag) == 0) {
+    if (CALL(sub_570b40, flag) == 0) {
         return 0;
     }
 
-    if (flag == (GAME_VAR(uint32_t, 0xa54e5c) & 1)) {
-        CALL_CDECL(0x45e240, 0xe);
+    if (flag == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+        CALL(sub_45e240, 0xe);
     }
 
     count_word = &GAME_VAR(uint16_t, 0xa55d6a) + flag * 0x6a2;
@@ -32,7 +32,7 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, sub_580600, (uint32_t param_1)) {
     i = 0;
     for (;;) {
         uint16_t value = *entry;
-        if (CALL_CDECL(0x591d10, flag, (uint32_t)value & 0xfff,
+        if (CALL(sub_591d10, flag, (uint32_t)value & 0xfff,
                        (uint32_t)(uintptr_t)local_8) != 0) {
             return 1;
         }

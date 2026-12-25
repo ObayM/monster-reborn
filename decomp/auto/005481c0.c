@@ -14,7 +14,7 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, sub_5481c0, (uint32_t *self))
     old_begin = GAME_VAR(uint32_t, 0xa3ee14);
     /* original has a rep-movsd element shift loop here whose source equals its limit (never runs) */
 
-    CALL_FAST(0x45c9d0, 0xa3ee10, end_val, old_begin, end_val);
+    CALL_FAST(AT_sub_45c9d0, 0xa3ee10, end_val, old_begin, end_val);
 
     new_begin = GAME_VAR(uint32_t, 0xa3ee14);
     GAME_VAR(uint32_t, 0xa3ee18) = old_begin;
@@ -25,10 +25,10 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, sub_5481c0, (uint32_t *self))
     } else {
         q = (uint32_t)((int32_t)(old_begin - new_begin) / 20);
         if (q >= 0x10u) {
-            uint32_t r = CALL_FAST(0x548ba0, 0xa3ee10, q);
+            uint32_t r = CALL_FAST(AT_List_Count, 0xa3ee10, q);
             if (r > 0x10u) {
                 uint32_t b2 = GAME_VAR(uint32_t, 0xa3ee14) + 0x140;
-                CALL_FAST(0x548ed0, 0xa3ee10, b2, b2, GAME_VAR(uint32_t, 0xa3ee18));
+                CALL_FAST(AT_Vector_EraseRange, 0xa3ee10, b2, b2, GAME_VAR(uint32_t, 0xa3ee18));
             }
         } else {
             do_insert = 1;
@@ -36,7 +36,7 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, sub_5481c0, (uint32_t *self))
     }
 
     if (do_insert) {
-        CALL_FAST(0x548bd0, 0xa3ee10, q, old_begin, 0x10u - q, (uint32_t)(uintptr_t)buf);
+        CALL_FAST(AT_Vec20_InsertN, 0xa3ee10, q, old_begin, 0x10u - q, (uint32_t)(uintptr_t)buf);
     }
 
     {
@@ -56,7 +56,7 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, sub_5481c0, (uint32_t *self))
         GAME_VAR(uint32_t, 0xa3ee2c) = 0;
         GAME_VAR(uint32_t, 0x5f6d50) = old + 1;
         if (old == 0) {
-            CALL_THIS(0x548b20, 0x5f6d48);
+            CALL(LazyRef_Reset, 0x5f6d48);
         }
     }
 
@@ -66,7 +66,7 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, sub_5481c0, (uint32_t *self))
         if (obj != 0) {
             uint32_t vtbl = *(uint32_t *)obj;
             uint32_t target = *(uint32_t *)(vtbl + 0x10);
-            CALL_STD(target, obj, 4, 0x548160, (uint32_t)self, 1);
+            CALL_STD(target, obj, 4, AT_GlobalArray_Add, (uint32_t)self, 1);
             *(uint8_t *)((uint8_t *)self + 4) = 1;
         }
     }

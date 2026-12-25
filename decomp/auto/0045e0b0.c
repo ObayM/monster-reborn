@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* map/tree iterator decrement: moves *it to the in-order predecessor node */
-GAME_FN(0x45e0b0, THISCALL, uint32_t, TreeIter_Decrement_45e0b0, (uint32_t **it)) {
+GAME_FN(0x45e0b0, THISCALL, uint32_t, TreeIter_Decrement, (uint32_t **it)) {
     uint32_t lock;
     uint32_t *node;
     uint32_t nil;
-    CALL_THIS(0x5c1e2d, &lock);
+    CALL(CritSec_Enter, &lock);
     node = *it;
     if (node[4] == 0 && ((uint32_t *)((uint32_t *)node[1])[1]) == node) {
         *it = (uint32_t *)node[2];
@@ -15,7 +15,7 @@ GAME_FN(0x45e0b0, THISCALL, uint32_t, TreeIter_Decrement_45e0b0, (uint32_t **it)
         if ((uint32_t)left != nil) {
             uint32_t *esi = left;
             uint32_t *r;
-            CALL_THIS(0x5c1e2d, &lock);
+            CALL(CritSec_Enter, &lock);
             r = (uint32_t *)esi[2];
             if ((uint32_t)r != GAME_VAR(uint32_t, 0x5f3338)) {
                 uint32_t n2 = GAME_VAR(uint32_t, 0x5f3338);
@@ -24,7 +24,7 @@ GAME_FN(0x45e0b0, THISCALL, uint32_t, TreeIter_Decrement_45e0b0, (uint32_t **it)
                     r = (uint32_t *)esi[2];
                 } while ((uint32_t)r != n2);
             }
-            CALL_THIS(0x5c1ec9, &lock);
+            CALL_THIS(AT_sub_5c1ec9, &lock);
             *it = esi;
         } else {
             uint32_t *p = (uint32_t *)node[1];
@@ -37,5 +37,5 @@ GAME_FN(0x45e0b0, THISCALL, uint32_t, TreeIter_Decrement_45e0b0, (uint32_t **it)
             *it = p;
         }
     }
-    return CALL_THIS(0x5c1ec9, &lock);
+    return CALL_THIS(AT_sub_5c1ec9, &lock);
 }

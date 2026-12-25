@@ -16,9 +16,9 @@ static uint32_t String_GetElemPtr_47a060(StringLike *s, uint32_t i, uint32_t len
 
     uint8_t ref = *(uint8_t *)(s->buf - 1);
     if (ref != 0 && ref != 0xff) {
-        uint32_t v = CALL_THIS(0x404220, s);
+        uint32_t v = CALL_THIS(AT_sub_404220, s);
         if (v < len) {
-            CALL_CDECL(0x5c1ad6);
+            CALL(Xlen_5c1ad6);
         }
 
         uint32_t cur = s->buf;
@@ -27,20 +27,20 @@ static uint32_t String_GetElemPtr_47a060(StringLike *s, uint32_t i, uint32_t len
             if (r2 != 0 && r2 != 0xff) {
                 if (len == 0) {
                     *(uint8_t *)(cur - 1) = (uint8_t)(r2 - 1);
-                    CALL_THIS(0x402850, s, 0);
+                    CALL(RefString_Release, s, 0);
                 } else {
-                    CALL_THIS(0x402aa0, s, len);
+                    CALL(String_Copy, s, len);
                 }
             } else {
                 if (len == 0) {
-                    CALL_THIS(0x402960, s, 0);
+                    CALL(sub_402960, s, 0);
                 } else if (s->cap < len) {
-                    CALL_THIS(0x402aa0, s, len);
+                    CALL(String_Copy, s, len);
                 }
             }
         } else {
             if (len != 0 && s->cap < len) {
-                CALL_THIS(0x402aa0, s, len);
+                CALL(String_Copy, s, len);
             }
         }
     }
@@ -51,7 +51,7 @@ static uint32_t String_GetElemPtr_47a060(StringLike *s, uint32_t i, uint32_t len
     return s->buf + i;
 }
 
-GAME_FN(0x47a060, CDECLCALL, uint32_t, String_MapHighChars_47a060, (StringLike *self)) {
+GAME_FN(0x47a060, CDECLCALL, uint32_t, String_MapHighChars, (StringLike *self)) {
     uint16_t table[64] = {
         0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x43,
         0x45, 0x45, 0x45, 0x45, 0x49, 0x49, 0x49, 0x49,

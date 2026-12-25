@@ -21,13 +21,13 @@ GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
             end = *(uint32_t *)(base + 0x1330);
             it += 0x10;
         }
-        CALL_CDECL(0x5c3bf5, edi);
-        if (CALL_CDECL(0x56d460, esi) != 0) {
+        CALL(sub_5c3bf5, edi);
+        if (CALL(Player_ShuffleWords, esi) != 0) {
             uint32_t off = (esi & 1) * 0xd44;
             if (*(uint8_t *)(0xa55d68 + off) != 0) {
                 uint32_t i = 0;
                 do {
-                    uint32_t e = CALL_CDECL(0x41cee0, esi, 0xb, i);
+                    uint32_t e = CALL(Slot_GetEntry, esi, 0xb, i);
                     if (e != 0) {
                         *(uint32_t *)(e + 0x18) = 5;
                         *(uint32_t *)(e + 0x1c) = 0x200;
@@ -47,7 +47,7 @@ GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
             GAME_VAR(uint32_t, 0xa558ac) = eax ^ edx;
         }
     } else if (state == 1) {
-        if ((CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c)) & 0xff) == 0) {
+        if ((CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) & 0xff) == 0) {
             GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
         }
     }

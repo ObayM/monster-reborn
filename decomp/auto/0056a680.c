@@ -5,14 +5,14 @@ GAME_FN(0x56a680, CDECLCALL, uint32_t, sub_56a680, (uint32_t param_1, uint32_t p
     uint32_t *entry = (uint32_t *)(0xa55d74 + param_2 * 0x24 * 4 + (param_1 & 1) * 0x351 * 4);
     uint32_t field = *(uint16_t *)entry & 0xfff;
 
-    if (CALL_CDECL(0x567ad0, field) == 0) {
+    if (CALL(sub_567ad0, field) == 0) {
         uint32_t side = (*entry >> 12) & 1;
-        CALL_CDECL(0x56cef0, side, entry);
+        CALL(sub_56cef0, side, entry);
     } else {
         uint32_t side = (*entry >> 12) & 1;
-        CALL_CDECL(0x568d10, side, entry);
+        CALL(CopyWordAndIncHigh_568d10, side, entry);
     }
 
-    CALL_CDECL(0x56a490, param_1, param_2);
-    return CALL_CDECL(0x56a5c0, param_1, param_2);
+    CALL(Board_RemoveMatching, param_1, param_2);
+    return CALL(ClearSlot_56a5c0, param_1, param_2);
 }

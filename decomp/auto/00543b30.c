@@ -18,16 +18,16 @@ _Static_assert(offsetof(Reader, vtable) == 0x00 &&
                offsetof(Reader, capacity) == 0x28, "Reader");
 
 /* Reads len bytes from this reader into dst, with stream-buffer fallback. */
-GAME_FN(0x543b30, THISCALL, uint32_t, Reader_Read_543b30, (Reader *self, void *dst, uint32_t len)) {
+GAME_FN(0x543b30, THISCALL, uint32_t, Reader_Read, (Reader *self, void *dst, uint32_t len)) {
     if (self->buffer != 0) {
         uint32_t pos = CALL_THIS(self->vtable[5], self);
         if ((uint32_t)(pos + len) <= self->capacity) {
-            return CALL_CDECL(0x5c59a3, dst, 1, len, self->buffer);
+            return CALL(sub_5c59a3, dst, 1, len, self->buffer);
         } else {
             uint32_t src = self->buffer;
             uint32_t pos2 = CALL_THIS(self->vtable[5], self);
             uint32_t count = self->capacity - pos2;
-            return CALL_CDECL(0x5c59a3, dst, 1, count, src);
+            return CALL(sub_5c59a3, dst, 1, count, src);
         }
     }
 

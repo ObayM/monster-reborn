@@ -9,38 +9,38 @@ GAME_FN(0x598d70, CDECLCALL, uint32_t, sub_598d70, (void)) {
     uint32_t b6 = 0;
     uint32_t b7 = 0;
 
-    if (CALL_CDECL(0x5699c0, 0x2ef) != 0) {
+    if (CALL(sub_5699c0, 0x2ef) != 0) {
         local_4 = 1;
     } else if (esi == 0) {
-        if (CALL_CDECL(0x569b00, 0x409) != 0) {
+        if (CALL(sub_569b00, 0x409) != 0) {
             local_4 = 1;
         } else {
-            if (CALL_CDECL(0x569b00, 0x482) != 0) b6 = 1;
-            if (CALL_CDECL(0x569b00, 0x601) != 0) b7 = 1;
-            if (CALL_CDECL(0x569b00, 0x5fa) != 0) uVar5 = 1;
+            if (CALL(sub_569b00, 0x482) != 0) b6 = 1;
+            if (CALL(sub_569b00, 0x601) != 0) b7 = 1;
+            if (CALL(sub_569b00, 0x5fa) != 0) uVar5 = 1;
         }
     }
 
-    CALL_CDECL(0x5798f0, 3, local_4);
-    CALL_CDECL(0x5798f0, 2, b6);
-    CALL_CDECL(0x5798f0, 4, b7);
-    CALL_CDECL(0x5798f0, 5, uVar5);
+    CALL(sub_5798f0, 3, local_4);
+    CALL(sub_5798f0, 2, b6);
+    CALL(sub_5798f0, 4, b7);
+    CALL(sub_5798f0, 5, uVar5);
 
     for (int32_t side = 0; side < 2; side++) {
         uint32_t base = 0xa55d74 + (uint32_t)(side & 1) * 0x351 * 4;
         for (int32_t i = 0; i <= 10; i++, base += 0x90) {
             uint32_t v = GAME_VAR(uint32_t, base) & 0xfff;
             if (v != 0 && (GAME_VAR(uint8_t, base + 6) & 2) != 0) {
-                uint32_t r = CALL_CDECL(0x598c40, side, i, v);
+                uint32_t r = CALL(sub_598c40, side, i, v);
                 uint8_t al = GAME_VAR(uint8_t, base + 0x8c);
                 if (r == 0) {
                     if (al & 0x20) {
-                        CALL_CDECL(0x579990, side, i, 5, 0);
+                        CALL(Flags_CheckAndUpdate, side, i, 5, 0);
                         local_8 = 1;
-                        CALL_CDECL(0x59d370, side, i);
+                        CALL(Card_DispatchEvent, side, i);
                     }
                 } else if (!(al & 0x20)) {
-                    CALL_CDECL(0x579990, side, i, 5, 1);
+                    CALL(Flags_CheckAndUpdate, side, i, 5, 1);
                     local_8 = 1;
                 }
             }

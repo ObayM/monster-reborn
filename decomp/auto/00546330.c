@@ -7,6 +7,6 @@ GAME_FN(0x546330, THISCALL, void, InitOnce_546330, (void *self)) {
 
     if ((*flags & 1) == 0) {
         *flags = (uint8_t)(*flags | 1);
-        CALL_THIS(0x546ce0, (void *)0x5f6df8);
+        CALL(sub_546ce0, (void *)0x5f6df8);
     }
 }

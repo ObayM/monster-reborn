@@ -78,12 +78,12 @@ static inline uint16_t mix555(uint16_t s, uint16_t d, uint8_t a) {
 struct object { uint32_t vtable, unk4, unk8; struct surface s; uint8_t unk28[0x4c]; uint32_t format; };
 _Static_assert(offsetof(struct object, s) == 0xc && offsetof(struct object, format) == 0x74, "object");
 static inline int lock(struct object *dst, struct object *src) {
-    if (CALL_THIS(0x4ac200, dst)) return 0;
-    if (!CALL_THIS(0x4ac200, src)) return 1;
-    CALL_THIS(0x4ac2b0, dst);
+    if (CALL(Surface_Lock, dst)) return 0;
+    if (!CALL(Surface_Lock, src)) return 1;
+    CALL(sub_4ac2b0, dst);
     return 0;
 }
-static inline uint32_t unlock(struct object *dst, struct object *src, uint32_t result) { CALL_THIS(0x4ac2b0, src); CALL_THIS(0x4ac2b0, dst); return result; }
+static inline uint32_t unlock(struct object *dst, struct object *src, uint32_t result) { CALL(sub_4ac2b0, src); CALL(sub_4ac2b0, dst); return result; }
 static inline uint32_t color_key(struct object *src) { return CALL_THIS(GAME_VAR(uint32_t, src->vtable + 0x74), src); }
 
 #endif

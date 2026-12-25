@@ -20,7 +20,7 @@ GAME_FN(0x4744a0, THISCALL, void, sub_4744a0, (uint8_t *self, uint8_t *arg)) {
 
     frame = (uint8_t *)guest_frame();
 
-    CALL_THIS(0x461c40, self,
+    CALL(sub_461c40, self,
               (uint32_t)(uintptr_t)(frame + 0x18),
               (uint32_t)(uintptr_t)(frame + 0x28),
               (uint32_t)(uintptr_t)(frame + 0x20),

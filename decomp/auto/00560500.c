@@ -7,7 +7,7 @@ GAME_FN(0x560500, CDECLCALL, uint32_t, ParseQuotedInt_560500, (uint32_t *param_1
     int32_t sign;
     uint8_t c;
 
-    r = CALL_CDECL(0x5604d0, param_1);
+    r = CALL(SkipSpace_5604d0, param_1);
     if (r != 0) {
         return 0xffffffffu;
     }

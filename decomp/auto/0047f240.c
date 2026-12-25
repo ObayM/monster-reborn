@@ -45,7 +45,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
     FIELD(uint32_t *, (uint8_t *)esi, 0x28)[v14] = 0;
     elem = FIELD(uint32_t *, (uint8_t *)esi, 0x60)[v14 * 2 + 1];
     CALL_THIS(vfn_47f240(elem, 0x38 / 4), elem, (uint32_t)&v34, (uint32_t)&v18);
-    r = CALL_THIS(0x4801e0, (uint32_t)ebx);
+    r = CALL(sub_4801e0, (uint32_t)ebx);
     {
         int32_t d = (int32_t)v18 - (int32_t)r;
         v24 = (uint32_t)(-(d / 2));
@@ -53,7 +53,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
 
     p = arg;
     if (GAME_VAR(uint8_t, 0x5f2fb4) & 0x40) {
-        r = CALL_FAST(0x4803c0, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
+        r = CALL_FAST(AT_sub_4803c0, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
                       FIELD(uint32_t, self, 0x434), 0, 0);
         v10 = r - v1c;
         CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0, 0, v1c, v18);
@@ -66,7 +66,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
         FIELD(uint32_t *, (uint8_t *)esi, 0x28)[v14] = 0;
         elem = FIELD(uint32_t *, (uint8_t *)esi, 0x60)[v14 * 2 + 1];
         CALL_THIS(vfn_47f240(p, 2), p, elem, v10, v24 + (uint32_t)ebp, (uint32_t)rect, 0, 0);
-        return CALL_FAST(0x4803c0, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
+        return CALL_FAST(AT_sub_4803c0, (uint32_t)ebx, p, p, v10, (uint32_t)ebp,
                          FIELD(uint32_t, self, 0x430), 0, 0);
     } else {
         int32_t q = (int32_t)(FIELD(uint32_t, self, 0x430) * 1000u) / FIELD(int32_t, self, 0x434);
@@ -87,7 +87,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
         v24 = v24 + (uint32_t)ebp;
         elem = FIELD(uint32_t *, (uint8_t *)esi, 0x60)[v14 * 2 + 1];
         CALL_THIS(vfn_47f240(p, 2), p, elem, v10, v24, (uint32_t)rect, 0, 0);
-        r = CALL_FAST(0x4803c0, (uint32_t)ebx, v10, p, v10, (uint32_t)ebp,
+        r = CALL_FAST(AT_sub_4803c0, (uint32_t)ebx, v10, p, v10, (uint32_t)ebp,
                       (uint32_t)(q % 10), 0, 0);
         v10 = r - v28;
         CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, v1c, 0, v30, v18);
@@ -100,7 +100,7 @@ GAME_FN(0x47f240, THISCALL, uint32_t, sub_47f240, (uint8_t *self, uint32_t arg))
         FIELD(uint32_t *, (uint8_t *)esi, 0x28)[arg] = 0;
         elem = FIELD(uint32_t *, (uint8_t *)esi, 0x60)[arg * 2 + 1];
         CALL_THIS(vfn_47f240(p, 2), p, elem, v10, v24, (uint32_t)rect, 0, 0);
-        return CALL_FAST(0x4803c0, (uint32_t)ebx, (uint32_t)(q / 10), p, v10, (uint32_t)ebp,
+        return CALL_FAST(AT_sub_4803c0, (uint32_t)ebx, (uint32_t)(q / 10), p, v10, (uint32_t)ebp,
                          (uint32_t)(q / 10), 0, 0);
     }
 }

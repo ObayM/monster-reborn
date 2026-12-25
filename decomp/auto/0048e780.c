@@ -15,14 +15,14 @@ _Static_assert(offsetof(RefObj, vtbl) == 0x00 &&
                offsetof(RefObj, field_14) == 0x14, "RefObj");
 
 /* destructor/cleanup: reset vtable, release refcounted object, clear fields */
-GAME_FN(0x48e780, THISCALL, void, RefObj_Cleanup_48e780, (RefObj *self)) {
+GAME_FN(0x48e780, THISCALL, void, RefObj_Cleanup, (RefObj *self)) {
     self->vtbl = 0x5dbdf4;
-    CALL_THIS(0x48e890, self);
+    CALL(Module_Release, self);
     if (self->refptr != 0) {
         uint8_t *p = (uint8_t *)self->refptr - 1;
         uint8_t c = *p;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p);
+            CALL(sub_54a2d0, p);
         } else {
             *p = (uint8_t)(c - 1);
         }

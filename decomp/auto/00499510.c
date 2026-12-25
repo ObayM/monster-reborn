@@ -21,7 +21,7 @@ GAME_FN(0x499510, THISCALL, uint32_t, sub_499510,
     uint32_t srcPtr;
     uint32_t dstPtr;
 
-    if (CALL_THIS(0x4978d0, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* hit test: is point (x, y) inside this widget's centered rect (3/10-narrower on the far side in mode 3) */
-GAME_FN(0x46aef0, THISCALL, uint8_t, Widget_HitTest_46aef0, (uint32_t *self, int32_t x, int32_t y)) {
+GAME_FN(0x46aef0, THISCALL, uint8_t, Widget_HitTest, (uint32_t *self, int32_t x, int32_t y)) {
     int32_t idx, w, h, cx, cy, hw, hh;
     uint32_t mgr;
     uint32_t obj;

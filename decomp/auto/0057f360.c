@@ -20,15 +20,15 @@ GAME_FN(0x57f360, CDECLCALL, uint32_t, sub_57f360, (volatile uint16_t *param_1, 
     if ((w & 0x3000) == 0x2000) return 0;
 
     bits = (w >> 1) & 0x1f;
-    if (CALL_CDECL(0x56a140, sel, bit0, bits) == 0) return 0;
-    if (CALL_CDECL(0x570b40, sel) == 0) return 0;
+    if (CALL(sub_56a140, sel, bit0, bits) == 0) return 0;
+    if (CALL(sub_570b40, sel) == 0) return 0;
 
     w = param_1[1];
     bit0 = w & 1;
     bits = (w >> 1) & 0x1f;
-    if (CALL_CDECL(0x56d660, bit0, bits, 0x291) == 0) return 0;
+    if (CALL(sub_56d660, bit0, bits, 0x291) == 0) return 0;
 
-    id = CALL_CDECL(0x4022e0, (uint32_t)param_1[0]) & 0xffff;
+    id = CALL(Card_GetId, (uint32_t)param_1[0]) & 0xffff;
     lookup = 0;
     if (id == 0x51) {
         lookup = 0x2e5;
@@ -36,16 +36,16 @@ GAME_FN(0x57f360, CDECLCALL, uint32_t, sub_57f360, (volatile uint16_t *param_1, 
         lookup = 0x187;
     }
 
-    intid = CALL_CDECL(0x402460, lookup) & 0xffff;
-    if (CALL_CDECL(0x56b440, intid, 0xffffffff) != 0) return 0;
-    if (CALL_CDECL(0x569300, sel, lookup) == 0) return 0;
-    if (CALL_CDECL(0x56a000, sel) != 0) return 1;
+    intid = CALL(Card_GetIntID, lookup) & 0xffff;
+    if (CALL(sub_56b440, intid, 0xffffffff) != 0) return 0;
+    if (CALL(sub_569300, sel, lookup) == 0) return 0;
+    if (CALL(CountActiveSlots_56a000, sel) != 0) return 1;
 
     w = param_1[1];
     bit0 = w & 1;
     if (bit0 != sel) return 0;
 
     bits = (w >> 1) & 0x1f;
-    if (CALL_CDECL(0x569e10, bit0, bits) != 0) return 1;
+    if (CALL(sub_569e10, bit0, bits) != 0) return 1;
     return 0;
 }

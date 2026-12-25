@@ -6,15 +6,15 @@ GAME_FN(0x580d60, CDECLCALL, uint32_t, sub_580d60, (uint8_t *param_1)) {
     uint32_t result;
 
     side = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1);
-    if (CALL_CDECL(0x570bb0, side) == 0) {
+    if (CALL(sub_570bb0, side) == 0) {
         return 0;
     }
 
     side = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1);
-    result = CALL_CDECL(0x5709d0, side, 0x60f);
+    result = CALL(sub_5709d0, side, 0x60f);
     if (result != 0) {
         side = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1);
-        result = CALL_CDECL(0x569d50, side);
+        result = CALL(CountActiveSlots_569d50, side);
         return ((int32_t)result > 0) ? 1 : 0;
     }
 

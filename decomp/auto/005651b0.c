@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* timer resolution init: queries timeGetDevCaps, refcounts and calls timeBeginPeriod */
-GAME_FN(0x5651b0, CDECLCALL, uint32_t, Timer_Init_5651b0, (void)) {
+GAME_FN(0x5651b0, CDECLCALL, uint32_t, Timer_Init, (void)) {
     uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da31c), 0xa53730, 8);
     if (r != 0) {
         GAME_VAR(uint8_t, 0xa53738) = 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates scroll state, clears previous entries, and blits the newly selected layers */
-GAME_FN(0x47d160, THISCALL, uint32_t, Scroll_UpdateAndBlit_47d160, (uint8_t *self)) {
+GAME_FN(0x47d160, THISCALL, uint32_t, Scroll_UpdateAndBlit, (uint8_t *self)) {
     uint8_t *esi;
     uint8_t *edi;
     uint8_t *edi2;
@@ -18,7 +18,7 @@ GAME_FN(0x47d160, THISCALL, uint32_t, Scroll_UpdateAndBlit_47d160, (uint8_t *sel
     int32_t quot;
     int32_t rem;
 
-    CALL_THIS(0x41b250, self);
+    CALL(Scroll_Update, self);
 
     if (*(uint32_t *)(self + 0x14) == *(uint32_t *)(self + 0x10))
         return *(uint32_t *)(self + 0x14);
@@ -80,5 +80,5 @@ GAME_FN(0x47d160, THISCALL, uint32_t, Scroll_UpdateAndBlit_47d160, (uint8_t *sel
     idx = *slotB;
     blitSelf = *(uint8_t **)(arr + idx * 8 + 4);
 
-    return CALL_THIS(0x4ad9c0, blitSelf, edi2, quot, rem, 0, 0, 0);
+    return CALL(Surface_BlitConvert, blitSelf, edi2, quot, rem, 0, 0, 0);
 }

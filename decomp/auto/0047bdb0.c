@@ -6,7 +6,7 @@ GAME_FN(0x47bdb0, THISCALL, void, sub_47bdb0, (uint8_t *self, uint32_t param_2))
     uint8_t *stream = self - 0x3c4;
     if (self[0xc] == 0) return;
     while (count != 0) {
-        uint32_t r = CALL_THIS(0x5641f0, stream, &param_2);
+        uint32_t r = CALL(TextParser_NextToken, stream, &param_2);
         if (r == 1) continue;
         if (r != 0) {
             self[0xc] = 0;

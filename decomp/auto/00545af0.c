@@ -8,16 +8,16 @@ GAME_FN(0x545af0, THISCALL, uint32_t *, Tree_EraseRange_545af0, (uint32_t *self,
     if (self[3] != 0 && first == hdr[0] && last == (uint32_t)hdr) {
         uint32_t *node;
         uint32_t *next;
-        CALL_THIS(0x5c1e2d, tmp);
+        CALL(CritSec_Enter, tmp);
         node = (uint32_t *)((uint32_t *)self[1])[1];
-        CALL_THIS(0x5c1e2d, &last);
+        CALL(CritSec_Enter, &last);
         while ((uint32_t)node != GAME_VAR(uint32_t, 0x5f6de8)) {
-            CALL_THIS(0x546140, self, node[2]);
+            CALL(EraseAll_0x546140, self, node[2]);
             next = (uint32_t *)node[0];
-            CALL_CDECL(0x54a2d0, node);
+            CALL(sub_54a2d0, node);
             node = next;
         }
-        CALL_THIS(0x5c1ec9, &last);
+        CALL_THIS(AT_sub_5c1ec9, &last);
         ((uint32_t *)self[1])[1] = GAME_VAR(uint32_t, 0x5f6de8);
         self[3] = 0;
         hdr = (uint32_t *)self[1];
@@ -25,13 +25,13 @@ GAME_FN(0x545af0, THISCALL, uint32_t *, Tree_EraseRange_545af0, (uint32_t *self,
         hdr = (uint32_t *)self[1];
         hdr[2] = (uint32_t)hdr;
         *out = *(uint32_t *)self[1];
-        CALL_THIS(0x5c1ec9, tmp);
+        CALL_THIS(AT_sub_5c1ec9, tmp);
         return out;
     }
     while (first != last) {
         uint32_t old = first;
-        CALL_THIS(0x5461d0, &first);
-        CALL_THIS(0x545c20, self, it, old);
+        CALL(Next_0x5461d0, &first);
+        CALL(Erase_0x545c20, self, it, old);
     }
     *out = first;
     return out;

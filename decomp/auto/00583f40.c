@@ -4,7 +4,7 @@
 GAME_FN(0x583f40, CDECLCALL, uint32_t, sub_583f40, (uint8_t *self)) {
     uint32_t w1 = (uint32_t)FIELD(uint16_t, self, 2);
     uint32_t uVar5 = ((w1 >> 14) & 1u) ^ (w1 & 1u);
-    uint32_t card = CALL_CDECL(0x4022e0, (uint32_t)FIELD(uint16_t, self, 0)) & 0xffffu;
+    uint32_t card = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, self, 0)) & 0xffffu;
     uint32_t target;
     uint32_t mode;
 
@@ -25,25 +25,25 @@ GAME_FN(0x583f40, CDECLCALL, uint32_t, sub_583f40, (uint8_t *self)) {
     mode = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
     if (mode == 0x7eu) {
         uint32_t p1 = (uVar5 != 0u ? 0x8000u : 0u) | 0x60u;
-        uint32_t r = CALL_CDECL(0x5b9170, p1, 0u, 0u, 0u);
+        uint32_t r = CALL(Event_Post_5b9170, p1, 0u, 0u, 0u);
         return r & 0xffff0000u;
     }
     if (mode == 0x7fu) {
-        uint32_t uVar4 = CALL_CDECL(0x402460, target);
+        uint32_t uVar4 = CALL(Card_GetIntID, target);
         uint32_t r;
-        (void)CALL_CDECL(0x568fa0, uVar5, uVar4, 0xa55c90u);
-        r = CALL_CDECL(0x5adb10, uVar5, 0xa55c90u, 1u, 1u, 0xdu, uVar5);
+        (void)CALL(Table_FindAndCopy, uVar5, uVar4, 0xa55c90u);
+        r = CALL(sub_5adb10, uVar5, 0xa55c90u, 1u, 1u, 0xdu, uVar5);
         return (r & 0xffff0000u) | 0x7eu;
     }
     if (mode == 0x80u) {
         uint32_t r;
-        if (CALL_CDECL(0x569300, uVar5, target) == 0u) {
+        if (CALL(sub_569300, uVar5, target) == 0u) {
             return 0u;
         }
-        if (CALL_CDECL(0x570b40, uVar5) == 0u) {
+        if (CALL(sub_570b40, uVar5) == 0u) {
             return 0u;
         }
-        r = CALL_CDECL(0x56a000, uVar5);
+        r = CALL(CountActiveSlots_56a000, uVar5);
         return (r != 0u) ? 0x7fu : 0u;
     }
 

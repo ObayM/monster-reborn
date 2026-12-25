@@ -10,10 +10,10 @@ GAME_FN(0x548510, THISCALL, uint32_t, sub_548510, (uint32_t *self)) {
     self[0] = 0x5dc968;
     *(uint32_t *)((uint8_t *)self + 0x208) = 0x5dc964;
 
-    CALL_THIS(0x548660, self);
+    CALL(sub_548660, self);
 
     arg = (-(uint32_t)(self != NULL)) & ((uint32_t)self + 0x208);
-    CALL_CDECL(0x494000, arg);
+    CALL(sub_494000, arg);
 
     count = GAME_VAR(uint32_t, 0xa3ee28) - 1;
     GAME_VAR(uint32_t, 0xa3ee28) = count;
@@ -47,5 +47,5 @@ GAME_FN(0x548510, THISCALL, uint32_t, sub_548510, (uint32_t *self)) {
         }
     }
 
-    return CALL_THIS(0x5477c0, self);
+    return CALL(SetVtable_5477c0, self);
 }

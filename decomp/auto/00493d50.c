@@ -15,7 +15,7 @@ GAME_FN(0x493d50, THISCALL, uint8_t, MessagePump_493d50, (uint8_t *self)) {
             CALL_STD(GAME_VAR(uint32_t, 0x5da25c), msg);
         }
     }
-    CALL_CDECL(0x4940d0);
+    CALL(sub_4940d0);
     if (self[0x85] != 0) {
         while (self[0x80] != 0) {
             uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da254), msg, 0, 0, 0);

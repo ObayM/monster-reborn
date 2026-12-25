@@ -22,8 +22,8 @@ _Static_assert(offsetof(Obj_548390, vtbl) == 0x00 &&
                offsetof(Obj_548390, f_22c) == 0x22c &&
                offsetof(Obj_548390, f_4a0) == 0x4a0, "Obj_548390");
 
-GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor_548390, (Obj_548390 *self, uint32_t arg1, uint32_t arg2)) {
-    CALL_THIS(0x547780, self);
+GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor, (Obj_548390 *self, uint32_t arg1, uint32_t arg2)) {
+    CALL(Obj_Init_547780, self);
 
     self->vtbl_208 = (void *)0x5da5fc;
     self->vtbl = (void *)0x5dc968;
@@ -49,9 +49,9 @@ GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor_548390, (Obj_548390 *self, ui
                     CALL_THIS(((uint32_t *)*old)[0], old, 1);
                 }
             }
-            uint32_t mem = CALL_CDECL(0x54a1d0, 0x10);
+            uint32_t mem = CALL(new_54a1d0, 0x10);
             if (mem != 0) {
-                mem = CALL_THIS(0x4a63c0, (void *)mem);
+                mem = CALL(sub_4a63c0, (void *)mem);
             }
             GAME_VAR(uint32_t, 0x5f6d4c) = mem;
             GAME_VAR(uint8_t, 0x5f6d48) = 1;
@@ -73,16 +73,16 @@ GAME_FN(0x548390, THISCALL, Obj_548390 *, Obj_Ctor_548390, (Obj_548390 *self, ui
                     CALL_THIS(((uint32_t *)*old)[0], old, 1);
                 }
             }
-            uint32_t mem = CALL_CDECL(0x54a1d0, 8);
+            uint32_t mem = CALL(new_54a1d0, 8);
             if (mem != 0) {
-                mem = CALL_THIS(0x5481c0, (void *)mem);
+                mem = CALL(sub_5481c0, (void *)mem);
             }
             GAME_VAR(uint32_t, 0xa3ee24) = mem;
             GAME_VAR(uint8_t, 0xa3ee20) = 1;
         }
     }
 
-    CALL_CDECL(0x493fe0, self != 0 ? (uint32_t)(uintptr_t)self + 0x208 : 0);
-    CALL_THIS(0x5486b0, self);
+    CALL(sub_493fe0, self != 0 ? (uint32_t)(uintptr_t)self + 0x208 : 0);
+    CALL(sub_5486b0, self);
     return self;
 }

@@ -6,22 +6,22 @@ GAME_FN(0x40cf20, CDECLCALL, uint32_t, sub_40cf20, (void)) {
     if (b & 1) {
         switch ((b >> 1) & 0x7f) {
         case 1:
-            CALL_CDECL(0x40cfa0);
+            CALL(sub_40cfa0);
             return 1;
         case 2:
-            CALL_CDECL(0x40cfa0);
+            CALL(sub_40cfa0);
             return 1;
         case 3:
-            CALL_CDECL(0x40d070);
+            CALL(sub_40d070);
             return 1;
         case 4:
-            CALL_CDECL(0x40d550);
+            CALL(sub_40d550);
             return 1;
         case 5:
-            CALL_CDECL(0x40d840);
+            CALL_CDECL(AT_sub_40d840);
             return 1;
         case 6:
-            CALL_CDECL(0x40d900);
+            CALL(sub_40d900);
             return 1;
         }
     }

@@ -11,13 +11,13 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
     FIELD(uint8_t, S, 0x13) = ORIG_STACK(uint8_t, 0x13);
     FIELD(uint32_t, S, 0x18) = (uint32_t)self;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
 
     FIELD(uint32_t, S, 0x14) = (uint32_t)edi;
-    CALL_THIS(0x549520, edi);
+    CALL(sub_549520, edi);
     FIELD(uint32_t, edi, 0x00) = 0x5da504u;
 
-    CALL_THIS(0x44c710, edi + 0x5c);
+    CALL(sub_44c710, edi + 0x5c);
     FIELD(uint32_t, edi, 0x00) = 0x5da4b0u;
     FIELD(uint8_t, edi, 0x6c) = 0;
     FIELD(uint32_t, edi, 0x78) = 0;
@@ -25,11 +25,11 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
     FIELD(uint32_t, edi, 0x70) = 0;
 
     FIELD(uint8_t, edi, 0x7c) = FIELD(uint8_t, S, 0x12);
-    CALL_THIS(0x402850, edi + 0x7c, 0);
+    CALL(RefString_Release, edi + 0x7c, 0);
 
     FIELD(uint32_t, edi, 0x00) = 0x5da45cu;
 
-    CALL_THIS(0x4a9cc0, ebp_obj);
+    CALL(sub_4a9cc0, ebp_obj);
 
     FIELD(uint32_t, self, 0x130) = 0;
     FIELD(uint8_t, self, 0x148) = 1;
@@ -37,18 +37,18 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x10) = (uint32_t)self;
 
     {
-        uint32_t res1 = CALL_THIS(0x40e960, (uint8_t *)(S + 0x30), (const char *)0x5ec67c, (uint8_t *)(S + 0x12));
+        uint32_t res1 = CALL(String_Construct, (uint8_t *)(S + 0x30), (const char *)0x5ec67c, (uint8_t *)(S + 0x12));
         FIELD(uint32_t, S, 0x14) = res1;
     }
 
     {
-        uint32_t res2 = CALL_THIS(0x40e960, (uint8_t *)(S + 0x20), (const char *)0x5eb5e0, (uint8_t *)(S + 0x13));
+        uint32_t res2 = CALL(String_Construct, (uint8_t *)(S + 0x20), (const char *)0x5eb5e0, (uint8_t *)(S + 0x13));
         uint8_t *tmp = (uint8_t *)byval;
         uint32_t src1;
 
         FIELD(uint32_t, S, 0x1c) = (uint32_t)tmp;
         src1 = FIELD(uint32_t, S, 0x14);
-        CALL_CDECL(0x40eed0, tmp, res2, src1);
+        CALL(StrCopyAppend_40eed0, tmp, res2, src1);
     }
 
     {
@@ -58,8 +58,8 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
                   FIELD(uint32_t, (uint8_t *)byval, 0x08), FIELD(uint32_t, (uint8_t *)byval, 0x0c));
     }
 
-    CALL_THIS(0x402850, S + 0x20, 1);
-    CALL_THIS(0x402850, S + 0x30, 1);
+    CALL(RefString_Release, S + 0x20, 1);
+    CALL(RefString_Release, S + 0x30, 1);
 
     {
         uint32_t vt_ebp = FIELD(uint32_t, ebp_obj, 0x00);
@@ -91,7 +91,7 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, sub_4771a0, (uint8_t *self)) {
         idx = FIELD(uint32_t, S, 0x14);
         base = FIELD(uint32_t, edi, 0x60);
         sprite = FIELD(uint32_t, (uint8_t *)base, idx * 8 + 4);
-        CALL_THIS(0x520b90, ebp_obj, sprite, 0, 0, 0x80, 0x10000, 0, 0, 0);
+        CALL(Sprite_DrawRotatedScaled, ebp_obj, sprite, 0, 0, 0x80, 0x10000, 0, 0, 0);
     }
 
     FIELD(uint8_t, self, 0x04) = 0;

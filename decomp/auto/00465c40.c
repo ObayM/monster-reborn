@@ -10,14 +10,14 @@ _Static_assert(offsetof(SmartObj, ptr) == 4 && offsetof(SmartObj, owned) == 8 &&
 
 static uint32_t ExtractAt(uint32_t sel, uint32_t addr) {
     switch (sel) {
-    case 0: return CALL_CDECL(0x402540, *(volatile uint32_t *)addr) & 0xffffu;
-    case 1: return CALL_CDECL(0x4027b0, *(volatile uint32_t *)addr) & 0xffffu;
-    case 2: return CALL_CDECL(0x402800, *(volatile uint32_t *)addr) & 0xffffu;
-    case 3: return CALL_CDECL(0x4025d0, *(volatile uint32_t *)addr) & 0xffffu;
-    case 4: return CALL_CDECL(0x402650, *(volatile uint32_t *)addr) & 0xffffu;
-    case 5: return CALL_CDECL(0x4026c0, *(volatile uint32_t *)addr) & 0xffffu;
-    case 6: return CALL_CDECL(0x402740, *(volatile uint32_t *)addr) & 0xffffu;
-    case 7: return CALL_CDECL(0x402700, *(volatile uint32_t *)addr) & 0xffffu;
+    case 0: return CALL(GetWord_402540, *(volatile uint32_t *)addr) & 0xffffu;
+    case 1: return CALL(sub_4027b0, *(volatile uint32_t *)addr) & 0xffffu;
+    case 2: return CALL(sub_402800, *(volatile uint32_t *)addr) & 0xffffu;
+    case 3: return CALL(Bits_Get20, *(volatile uint32_t *)addr) & 0xffffu;
+    case 4: return CALL(sub_402650, *(volatile uint32_t *)addr) & 0xffffu;
+    case 5: return CALL(sub_4026c0, *(volatile uint32_t *)addr) & 0xffffu;
+    case 6: return CALL(sub_402740, *(volatile uint32_t *)addr) & 0xffffu;
+    case 7: return CALL(sub_402700, *(volatile uint32_t *)addr) & 0xffffu;
     default: return 0;
     }
 }
@@ -51,7 +51,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
         else count = (int32_t)(*(uint32_t *)(vecp + 8) - beg) >> 4;
     }
 
-    alloc = (uint32_t)CALL_CDECL(0x54a1d0, (uint32_t)count * 12u);
+    alloc = (uint32_t)CALL(new_54a1d0, (uint32_t)count * 12u);
     if (alloc == 0) {
         tmp = 0;
     } else {
@@ -60,18 +60,18 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
             uint32_t n = (uint32_t)last + 1u;
             uint32_t p = alloc;
             do {
-                CALL_THIS(0x465c20, (void *)p);
+                CALL(sub_465c20, (void *)p);
                 p += 0xc;
             } while (--n != 0);
         }
         tmp = alloc;
     }
 
-    tmp = (uint32_t)CALL_THIS(0x478480, (void *)&B, tmp);
-    CALL_THIS(0x5440d0, (void *)&A, tmp);
+    tmp = (uint32_t)CALL(sub_478480, (void *)&B, tmp);
+    CALL(OwnPtr_MoveAssign, (void *)&A, tmp);
 
     B.tag = 0x5db838;
-    CALL_THIS(0x477e70, (void *)&B);
+    CALL(Resource_Release, (void *)&B);
 
     {
         int32_t i = 0;
@@ -93,13 +93,13 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
         }
     }
 
-    CALL_THIS(0x465340, (void *)self, param_3, (uint32_t)&param_5);
+    CALL_THIS(AT_Handler_Select, (void *)self, param_3, (uint32_t)&param_5);
 
     sel = param_3 - 1u;
     val = ExtractAt(sel, A.ptr);
     if (val == param_4) {
         A.tag = 0x5db838;
-        CALL_THIS(0x477e70, (void *)&A);
+        CALL(Resource_Release, (void *)&A);
         return 0;
     }
 
@@ -133,7 +133,7 @@ GAME_FN(0x465c40, THISCALL, int32_t, FindEntry_465c40,
         uint32_t b = A.ptr;
         A.tag = 0x5db838;
         if (b != 0 && A.owned != 0) {
-            CALL_CDECL(0x54a2d0, b);
+            CALL(sub_54a2d0, b);
         }
     }
     return pos;

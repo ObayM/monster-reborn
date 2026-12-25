@@ -4,15 +4,15 @@
 GAME_FN(0x5971a0, CDECLCALL, uint32_t, sub_5971a0, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t state = (uint32_t)GAME_VAR(uint8_t, 0xa55c8e);
     if (state <= 1) {
-        if (CALL_CDECL(0x593a20, (uint32_t)param_1, param_2) == 0)
+        if (CALL(Ask_593a20, (uint32_t)param_1, param_2) == 0)
             return 0;
     } else if (state == 2) {
-        uint32_t r = CALL_CDECL(0x583440, (uint32_t)param_1, 0);
-        uint32_t sel = CALL_CDECL(0x56f9e0, r & 0xff, (r >> 8) & 0xff);
+        uint32_t r = CALL(sub_583440, (uint32_t)param_1, 0);
+        uint32_t sel = CALL(sub_56f9e0, r & 0xff, (r >> 8) & 0xff);
         uint32_t sh = (((sel & 0xff) - 1u) & 31u);
         uint32_t mask = (1u << sh) ^ 0xffu;
         uint32_t bit = (uint32_t)(param_1[2] & 1);
-        CALL_CDECL(0x5bcf80, bit, 1, mask);
+        CALL(sub_5bcf80, bit, 1, mask);
     } else {
         uint32_t v = (uint32_t)GAME_VAR(uint16_t, 0xa57822);
         uint32_t idx = 1;
@@ -23,7 +23,7 @@ GAME_FN(0x5971a0, CDECLCALL, uint32_t, sub_5971a0, (uint8_t *param_1, uint32_t p
                 ecx++;
             } while ((v & (1u << (ecx & 31))) == 0);
         }
-        CALL_CDECL(0x592a50, (uint32_t)param_1, idx);
+        CALL(sub_592a50, (uint32_t)param_1, idx);
         return 1;
     }
     {

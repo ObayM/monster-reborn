@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Scans a 2x5 table of entries and calls 0x574810 for each entry whose flags pass the checks. */
+/* Scans a 2x5 table of entries and calls Message6_574810 for each entry whose flags pass the checks. */
 typedef struct {
     uint16_t value; /* 0x00 */
     uint8_t id;     /* 0x02 */
@@ -11,7 +11,7 @@ _Static_assert(offsetof(ScanCfg_5881d0, value) == 0x00, "value");
 _Static_assert(offsetof(ScanCfg_5881d0, id) == 0x02, "id");
 _Static_assert(offsetof(ScanCfg_5881d0, flags) == 0x04, "flags");
 
-GAME_FN(0x5881d0, CDECLCALL, uint16_t, ScanCfg_Scan_5881d0, (ScanCfg_5881d0 *cfg)) {
+GAME_FN(0x5881d0, CDECLCALL, uint16_t, ScanCfg_Scan, (ScanCfg_5881d0 *cfg)) {
     if ((cfg->flags & 4) != 0) {
         return 0;
     }
@@ -31,7 +31,7 @@ GAME_FN(0x5881d0, CDECLCALL, uint16_t, ScanCfg_Scan_5881d0, (ScanCfg_5881d0 *cfg
             uint8_t *p = base + inner * 0x90;
             if ((FIELD(uint32_t, p - 6, 0) & 0x00000fff) != 0 &&
                 (FIELD(uint8_t, p, 0) & 2) != 0) {
-                eax_val = CALL_CDECL(0x574810,
+                eax_val = CALL(Message6_574810,
                                      (uint32_t)(cfg->id & 1),
                                      (uint32_t)cfg->value,
                                      ((inner & 0xff) << 8) | (outer & 0xff),

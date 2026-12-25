@@ -9,7 +9,7 @@ GAME_FN(0x57cd40, THISCALL, uint32_t, sub_57cd40, (uint32_t self))
     if ((param[1] & 0x3000u) != 0x1000u)
         return 1;
 
-    v = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u;
+    v = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
     if (((v >> (param[1] & 1u)) & 1u) != 0)
         return 1;
 
@@ -19,11 +19,11 @@ GAME_FN(0x57cd40, THISCALL, uint32_t, sub_57cd40, (uint32_t self))
         if (hi == 0) {
             uint8_t *buf = (uint8_t *)guest_frame();
             uint32_t id = (self & 0xffff0000u) | (uint32_t)(uint16_t)param[0];
-            uint32_t r = CALL_CDECL(0x402290, id);
+            uint32_t r = CALL(sub_402290, id);
 
-            CALL_CDECL(0x5bdf40, (uint32_t)(uintptr_t)buf, 0xfa, r);
-            CALL_CDECL(0x5bf800, (uint32_t)(uintptr_t)buf);
-            CALL_CDECL(0x5bf9a0, 1, 0);
+            CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0xfa, r);
+            CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
+            CALL(SetGlobalPair_5bf9a0, 1, 0);
             {
                 uint32_t w = (uint32_t)GAME_VAR(uint16_t, 0xa55c8c);
                 GAME_VAR(uint16_t, 0xa55c8c) =

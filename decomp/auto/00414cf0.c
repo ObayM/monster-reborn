@@ -21,7 +21,7 @@ _Static_assert(offsetof(GenCtx, state) == 0x10 && offsetof(GenCtx, counter) == 0
 
 GAME_FN(0x414cf0, THISCALL, uint32_t, sub_414cf0, (GenCtx *self)) {
     if (self->counter == 0) {
-        CALL_CDECL(0x5c03d0, 0x1000000b, 0);
+        CALL(sub_5c03d0, 0x1000000b, 0);
     }
     self->counter = self->counter + 4;
 
@@ -29,7 +29,7 @@ GAME_FN(0x414cf0, THISCALL, uint32_t, sub_414cf0, (GenCtx *self)) {
         uint32_t base = GAME_VAR(uint32_t, 0x5f2fb8);
         GenSlot *slot = (GenSlot *)(uintptr_t)(base + 0x3b0);
         if (slot->obj == 0) {
-            uint32_t obj = CALL_CDECL(0x54d760);
+            uint32_t obj = CALL(sub_54d760);
             uint32_t vtbl = slot->vtbl;
             CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), slot);
             if (obj != 0) {
@@ -48,11 +48,11 @@ GAME_FN(0x414cf0, THISCALL, uint32_t, sub_414cf0, (GenCtx *self)) {
     uint32_t handle = 0x1000002d + (self->state != 0 ? 0x37 : 0);
     uint32_t cur = self->counter;
     if (cur == 0x60) {
-        CALL_CDECL(0x5c03d0, handle, 0);
+        CALL(sub_5c03d0, handle, 0);
     }
     cur = self->counter;
     if ((int32_t)cur > 0x160 && (int32_t)cur < 0x10000) {
-        uint32_t r = CALL_CDECL(0x5c0490, handle);
+        uint32_t r = CALL(Handle_Dispatch, handle);
         if ((uint8_t)r != 0) {
             self->counter = 0x10000;
         }

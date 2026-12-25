@@ -20,5 +20,5 @@ GAME_FN(0x5929f0, CDECLCALL, uint32_t, sub_5929f0, (uint32_t param_1, uint32_t p
     hi = (uint8_t)(hi + (uint8_t)((value >> 12) & 1));
 
     uint32_t packed = ((uint32_t)hi << 8) | lo;
-    return CALL_CDECL(0x592a50, param_1, packed);
+    return CALL(sub_592a50, param_1, packed);
 }

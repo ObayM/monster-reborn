@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns pointer to a sub-block of the 0x460-byte record at index, selected by kind 0xc-0xf; NULL otherwise */
-GAME_FN(0x41cf60, CDECLCALL, uint32_t, Record_GetSubBlock_41cf60, (int32_t index, uint32_t kind)) {
+GAME_FN(0x41cf60, CDECLCALL, uint32_t, Record_GetSubBlock, (int32_t index, uint32_t kind)) {
     uint32_t base = (uint32_t)index * 0x460 + GAME_VAR(uint32_t, 0x5f300c);
     switch (kind) {
     case 0xc: return base + 0x220;

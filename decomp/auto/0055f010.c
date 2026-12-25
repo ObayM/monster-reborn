@@ -13,7 +13,7 @@ GAME_FN(0x55f010, THISCALL, uint32_t, Tree_InsertUnique_55f010, (uint32_t *self,
     uint32_t *res;
     uint32_t **keyslot = &key;
 
-    CALL_THIS(0x5c1e2d, &lock);
+    CALL(CritSec_Enter, &lock);
     nil = GAME_VAR(uint32_t, 0xa53708);
     if ((uint32_t)cur != nil) {
         do {
@@ -23,10 +23,10 @@ GAME_FN(0x55f010, THISCALL, uint32_t, Tree_InsertUnique_55f010, (uint32_t *self,
             else cur = (uint32_t *)cur[2];
         } while ((uint32_t)cur != nil);
     }
-    CALL_THIS(0x5c1ec9, &lock);
+    CALL_THIS(AT_sub_5c1ec9, &lock);
 
     if (*((uint8_t *)self + 8) != 0) {
-        res = (uint32_t *)CALL_THIS(0x55f820, self, keyslot, cur, parent, key);
+        res = (uint32_t *)CALL(RBTree_InsertNode, self, keyslot, cur, parent, key);
         *(uint8_t *)&flag = 1;
         out[0] = *res;
         out[1] = flag;
@@ -35,16 +35,16 @@ GAME_FN(0x55f010, THISCALL, uint32_t, Tree_InsertUnique_55f010, (uint32_t *self,
     iter = parent;
     if (goleft & 0xff) {
         if (parent == *(uint32_t **)self[1]) {
-            res = (uint32_t *)CALL_THIS(0x55f820, self, keyslot, cur, parent, key);
+            res = (uint32_t *)CALL(RBTree_InsertNode, self, keyslot, cur, parent, key);
             *(uint8_t *)&flag = 1;
             out[0] = *res;
             out[1] = flag;
             return (uint32_t)out;
         }
-        CALL_THIS(0x55fc10, &iter);
+        CALL(MapIter_Next, &iter);
     }
     if (iter[3] < *key) {
-        res = (uint32_t *)CALL_THIS(0x55f820, self, keyslot, cur, parent, key);
+        res = (uint32_t *)CALL(RBTree_InsertNode, self, keyslot, cur, parent, key);
         *(uint8_t *)&flag = 1;
         out[0] = *res;
         out[1] = flag;

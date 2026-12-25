@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a record against a table and lookup helper */
-GAME_FN(0x57ffd0, CDECLCALL, uint32_t, sub_57ffd0_57ffd0, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x57ffd0, CDECLCALL, uint32_t, sub_57ffd0, (uint8_t *param_1, uint32_t param_2, int32_t param_3)) {
     uint8_t flag;
     uint32_t word;
     uint32_t sel;
@@ -34,7 +34,7 @@ GAME_FN(0x57ffd0, CDECLCALL, uint32_t, sub_57ffd0_57ffd0, (uint8_t *param_1, uin
         return 0;
     }
 
-    if (CALL_CDECL(0x56a140, sel, sel, idx) == 0) {
+    if (CALL(sub_56a140, sel, sel, idx) == 0) {
         return 0;
     }
     return 1;

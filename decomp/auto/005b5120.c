@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* Scans the entries of one of two side-tables; returns 1 if an entry satisfies a set of filter checks */
-GAME_FN(0x5b5120, CDECLCALL, uint32_t, sub_5b5120_5b5120, (uint8_t *param_1)) {
+GAME_FN(0x5b5120, CDECLCALL, uint32_t, sub_5b5120, (uint8_t *param_1)) {
     uint32_t bit = param_1[2] & 1;
-    if ((int32_t)CALL_CDECL(0x56a200, 1 - bit, 0xffffffffu) <= 0)
+    if ((int32_t)CALL(sub_56a200, 1 - bit, 0xffffffffu) <= 0)
         return 0;
 
     bit = param_1[2] & 1;
@@ -19,15 +19,15 @@ GAME_FN(0x5b5120, CDECLCALL, uint32_t, sub_5b5120_5b5120, (uint8_t *param_1)) {
         uint16_t w = GAME_VAR(uint16_t, 0xa56434 + off + 4 * i);
         uint32_t id = (uint32_t)w & 0xfff;
 
-        if (CALL_CDECL(0x402690, id) != 0) {
-            if (CALL_CDECL(0x567a00, id) == 0) {
-                uint32_t v1 = CALL_CDECL(0x4026c0, id);
+        if (CALL(sub_402690, id) != 0) {
+            if (CALL(sub_567a00, id) == 0) {
+                uint32_t v1 = CALL(sub_4026c0, id);
                 if ((uint16_t)v1 > 4) {
-                    uint32_t v2 = CALL_CDECL(0x4026c0, id);
+                    uint32_t v2 = CALL(sub_4026c0, id);
                     if ((uint16_t)v2 < 7)
                         return 1;
                     bit = param_1[2] & 1;
-                    if (CALL_CDECL(0x569d50, bit) != 0)
+                    if (CALL(CountActiveSlots_569d50, bit) != 0)
                         return 1;
                 }
             }

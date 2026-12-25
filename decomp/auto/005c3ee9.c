@@ -17,7 +17,7 @@ GAME_FN(0x5c3ee9, CDECLCALL, void, Qsort_5c3ee9, (uint32_t base, uint32_t num, u
 top:
     size = (hi - lo) / width + 1;
     if (size > 8) {
-        CALL_CDECL(0x5c408b, (size >> 1) * width + lo, lo, width);
+        CALL(MemSwap_5c408b, (size >> 1) * width + lo, lo, width);
         loguy = lo;
         higuy = hi + width;
         for (;;) {
@@ -34,7 +34,7 @@ top:
         }
         for (;;) {
             if (higuy >= loguy) {
-                CALL_CDECL(0x5c408b, loguy, higuy, width);
+                CALL(MemSwap_5c408b, loguy, higuy, width);
                 for (;;) {
                     loguy += width;
                     if (loguy > hi) break;
@@ -51,7 +51,7 @@ top:
             }
             break;
         }
-        CALL_CDECL(0x5c408b, lo, higuy, width);
+        CALL(MemSwap_5c408b, lo, higuy, width);
         if ((int32_t)((higuy - lo) - 1) >= (int32_t)(hi - loguy)) {
             if (lo + width < higuy) {
                 stkptr++;
@@ -78,7 +78,7 @@ top:
             }
         }
     } else {
-        CALL_CDECL(0x5c403d, lo, hi, width, comp);
+        CALL(Qsort_ShortSort, lo, hi, width, comp);
     }
     stkptr--;
     lostk--;

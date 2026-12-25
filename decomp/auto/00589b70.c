@@ -9,11 +9,11 @@ GAME_FN(0x589b70, CDECLCALL, uint16_t, sub_589b70, (uint32_t param_1)) {
     if ((*(uint8_t *)(obj + 4) & 4) != 0)
         return 0;
 
-    if (CALL_CDECL(0x5699c0, 0x47f) != 0)
+    if (CALL(sub_5699c0, 0x47f) != 0)
         return 0;
 
     slot = obj;
-    if (CALL_CDECL(0x583470, obj, 0, &slot) == 0)
+    if (CALL(sub_583470, obj, 0, &slot) == 0)
         return 0;
 
     v = slot;
@@ -22,7 +22,7 @@ GAME_FN(0x589b70, CDECLCALL, uint16_t, sub_589b70, (uint32_t param_1)) {
     idx = high * 0x90 + (low & 1) * 0xd44;
 
     if ((*((uint8_t *)0xa55d7a + idx) & 2) != 0) {
-        CALL_CDECL(0x574f40, obj, low, high, 0);
+        CALL(sub_574f40, obj, low, high, 0);
     }
 
     return 0;

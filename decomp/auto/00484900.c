@@ -19,7 +19,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
 _Static_assert(offsetof(SharedRefHolder, vtbl) == 0 && offsetof(SharedRefHolder, ref) == 4, "SharedRefHolder");
 
 /* resets vtables and detaches the embedded shared reference, deleting its object if it is the last owner */
-GAME_FN(0x484900, THISCALL, void, SharedRefHolder_Release_484900, (SharedRefHolder *self)) {
+GAME_FN(0x484900, THISCALL, void, SharedRefHolder_Release, (SharedRefHolder *self)) {
     SharedRef *ref = &self->ref;
     SharedRef *next;
 

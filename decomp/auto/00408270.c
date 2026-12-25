@@ -14,13 +14,13 @@ _Static_assert(offsetof(SharedRef16, obj) == 0x04 && offsetof(SharedRef16, next)
 GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
     uint32_t v = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t uVar5 = (v & 0xffff) >> 15;
-    uint32_t uVar4 = CALL_CDECL(0x402460, (v >> 16) & 0xffff) & 0xffff;
+    uint32_t uVar4 = CALL(Card_GetIntID, (v >> 16) & 0xffff) & 0xffff;
     uint32_t st = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
     uint32_t vp, i, o, vt, r, p, newobj, s, vecbase, ptr2, endv;
 
     if (st == 0) {
-        uint32_t id = CALL_CDECL(0x4022e0, uVar4) & 0xffff;
-        CALL_CDECL(0x403d40, uVar5, id);
+        uint32_t id = CALL(Card_GetId, uVar4) & 0xffff;
+        CALL(sub_403d40, uVar5, id);
         s = GAME_VAR(uint32_t, 0xa558ac);
         s ^= ((s + 1) ^ s) & 0x7f;
         GAME_VAR(uint32_t, 0xa558ac) = s;
@@ -56,14 +56,14 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
         } while (i != *(uint32_t *)(vp + 0x1330));
     }
 
-    p = CALL_CDECL(0x54a1d0, 0xc4);
+    p = CALL(new_54a1d0, 0xc4);
     if (p == 0) {
         newobj = 0;
     } else {
         uint32_t a5 = GAME_VAR(uint32_t, 0x5f25e0);
         uint32_t a4 = GAME_VAR(uint32_t, 0x5f25dc);
         uint32_t a3 = GAME_VAR(uint32_t, 0x5f25d8);
-        newobj = CALL_THIS(0x4520e0, p, uVar5, uVar4, a3, a4, a5);
+        newobj = CALL(sub_4520e0, p, uVar5, uVar4, a3, a4, a5);
     }
 
     ptr2 = GAME_VAR(uint32_t, 0x5f3280);
@@ -85,10 +85,10 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, sub_408270, (void)) {
         }
 
         endv = *(uint32_t *)(vecbase + 8);
-        CALL_THIS(0x40c3e0, vecbase, endv, (uint32_t)&local);
+        CALL(Vec16_Insert_40c3e0, vecbase, endv, (uint32_t)&local);
 
         local.vtbl = 0x5da438;
-        CALL_THIS(0x443050, (uint32_t)&local);
+        CALL(SharedRef_Release, (uint32_t)&local);
     }
 
     s = GAME_VAR(uint32_t, 0xa558ac);

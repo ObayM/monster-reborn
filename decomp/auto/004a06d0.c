@@ -17,14 +17,14 @@ GAME_FN(0x4a06d0, THISCALL, uint32_t, Obj_Destroy_4a06d0, (Obj_4a06d0 *self, uin
     self->vtbl = 0x5dc690;
 
     if (buf != 0 && self->owned != 0) {
-        CALL_CDECL(0x54a2d0, buf);
+        CALL(sub_54a2d0, buf);
         self->owned = 0;
     }
 
     self->buf = 0;
 
     if ((flags & 1) != 0) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
 
     return (uint32_t)self;

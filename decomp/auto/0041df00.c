@@ -28,7 +28,7 @@ static void SaveRef_41df00(RefNode_41df00 *dst, RefNode_41df00 *src)
 }
 
 /* rebinds two token-selected shared references and releases the temporary reference */
-GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00_41df00,
+GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00,
         (uint8_t *self, uint16_t *param_2, uint16_t *param_3))
 {
     RefNode_41df00 local;
@@ -66,14 +66,14 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00_41df00,
                 *(RefNode_41df00 **)(self + side * 0x460u + 8u);
             RefNode_41df00 *cur = base + grp + 1u;
             while (cur != end) {
-                CALL_THIS(0x4433f0, cur - 1, cur);
+                CALL(SharedRef_Assign, cur - 1, cur);
                 cur++;
             }
         }
         {
             RefNode_41df00 *end =
                 *(RefNode_41df00 **)(self + side * 0x460u + 8u);
-            CALL_STD(0x478450, (uint8_t *)(end - 1), (uint8_t *)end);
+            CALL(Array_DestroyRange, (uint8_t *)(end - 1), (uint8_t *)end);
         }
         {
             RefNode_41df00 *end =
@@ -81,8 +81,8 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00_41df00,
             *(RefNode_41df00 **)(self + side * 0x460u + 8u) = end - 1;
         }
         tok = (uint32_t)*param_2;
-        CALL_CDECL(0x45c840, tok & 1u, (tok >> 6) & 0xffu);
-        CALL_THIS(0x41e360, self);
+        CALL(Vec8_RemoveAt, tok & 1u, (tok >> 6) & 0xffu);
+        CALL(sub_41e360, self);
     } else if (kind < 0x0a && (tok & 0x3fc0u) >= 0x400u) {
         side = tok & 1u;
         slot = (RefNode_41df00 *)(self +
@@ -134,12 +134,12 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00_41df00,
         temp.obj = local.obj;
 
         side = (uint32_t)(*(uint8_t *)param_3) & 1u;
-        CALL_THIS(0x41e990, self + side * 0x460u,
+        CALL(sub_41e990, self + side * 0x460u,
                   temp.vtbl, temp.obj, temp.next, temp.prev);
 
         side = (uint32_t)(*(uint8_t *)param_3) & 1u;
-        CALL_CDECL(0x45c640, side);
-        CALL_THIS(0x41e360, self);
+        CALL(Vec8_PushSlot, side);
+        CALL(sub_41e360, self);
     } else {
         if (kind < 0x0a && (tok & 0x3fc0u) >= 0x400u) {
             side = tok & 1u;
@@ -170,10 +170,10 @@ GAME_FN(0x41df00, THISCALL, uint32_t, sub_41df00_41df00,
 
     {
         void *obj = local.obj;
-        CALL_THIS(0x4189d0, obj, param_3);
-        CALL_THIS(0x418a80, obj);
+        CALL(sub_4189d0, obj, param_3);
+        CALL(sub_418a80, obj);
     }
 
     local.vtbl = (void **)0x5da440;
-    return CALL_THIS(0x443050, &local);
+    return CALL(SharedRef_Release, &local);
 }

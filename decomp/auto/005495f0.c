@@ -4,7 +4,7 @@
 GAME_FN(0x5495f0, THISCALL, uint32_t *, ScalarDeletingDtor_5495f0, (uint32_t *self, uint8_t flags)) {
     self[0] = 0x5dc9f4;
     if (flags & 1) {
-        CALL_CDECL(0x54a2d0, (uint32_t)self);
+        CALL(sub_54a2d0, (uint32_t)self);
     }
     return self;
 }

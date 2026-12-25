@@ -7,7 +7,7 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
     uint32_t key = w2 >> 8;
     uint32_t b0 = w2 & 1;
 
-    uint32_t findret = CALL_CDECL(0x5687d0, key);
+    uint32_t findret = CALL(Card_FindLocation, key);
     uint16_t B = (uint16_t)(findret >> 16);
 
     uint32_t w4 = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
@@ -22,13 +22,13 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7f;
 
     if (state == 0) {
-        uint32_t gate = CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t gate = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((gate & 0xff) == 0) {
-            uint32_t ptr = CALL_CDECL(0x5700f0, b0, A, (uint32_t)B);
+            uint32_t ptr = CALL(sub_5700f0, b0, A, (uint32_t)B);
             uint32_t field = *(uint32_t *)ptr;
             field &= 0xff1fffff;
             *(uint32_t *)ptr = field;
-            CALL_CDECL(0x5675c0, 0xa558b0, ptr);
+            CALL(CopyWord_5675c0, 0xa558b0, ptr);
 
             uint32_t temp = ((((B & 0xff) << 5) | (A & 0x1f)) << 1);
             uint32_t t = b0;
@@ -38,13 +38,13 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
             t &= 0xc001;
             uint16_t H = (uint16_t)(temp | t);
 
-            uint32_t r3 = CALL_CDECL(0x5703a0,
+            uint32_t r3 = CALL(sub_5703a0,
                                      (uint32_t)(H & 1),
                                      (uint32_t)((H >> 1) & 0x1f),
                                      (uint32_t)((H >> 6) & 0xff));
             H = (uint16_t)((H & 0xbfff) | ((r3 & 1) << 14));
 
-            uint32_t r4 = CALL_CDECL(0x570420,
+            uint32_t r4 = CALL(sub_570420,
                                      (uint32_t)(H & 1),
                                      (uint32_t)((H >> 1) & 0x1f),
                                      (uint32_t)((H >> 6) & 0xff));
@@ -57,20 +57,20 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
             uint32_t ecx_val = ((E << 1) | (F & 1)) << 14;
             B = (uint16_t)((edx_val | ecx_val) & 0xffff);
 
-            CALL_CDECL(0x570790,
+            CALL(sub_570790,
                        (uint32_t)(H & 1),
                        (uint32_t)((H >> 1) & 0x1f),
                        (uint32_t)((H >> 6) & 0xff));
 
             uint32_t b32 = (uint32_t)B;
-            CALL_CDECL(0x5708d0,
+            CALL(sub_5708d0,
                        b32 & 1,
                        (b32 >> 1) & 0x1f,
                        (F << 8) | E,
                        0xa558b0);
 
             uint32_t rec = GAME_VAR(uint32_t, 0xa558b0) & 0xfff;
-            CALL_CDECL(0x40cdb0, rec, (uint32_t)&H, (uint32_t)&B);
+            CALL(sub_40cdb0, rec, (uint32_t)&H, (uint32_t)&B);
 
             uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
             uint32_t flip = ((old + 1) ^ old) & 0x7f;

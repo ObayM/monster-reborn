@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* applies a per-palette delta lookup to three color bytes in place */
-GAME_FN(0x4ed710, THISCALL, void, Palette_ApplyDelta_4ed710, (uint8_t *dst_param, const uint8_t *src_param, int32_t index)) {
+GAME_FN(0x4ed710, THISCALL, void, Palette_ApplyDelta, (uint8_t *dst_param, const uint8_t *src_param, int32_t index)) {
     volatile uint8_t *dst = dst_param;
     const volatile uint8_t *src = src_param;
     uint32_t table;

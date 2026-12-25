@@ -20,7 +20,7 @@ static int32_t EcdCdaqAbs(int32_t v) {
     return (int32_t)(((uint32_t)v ^ (uint32_t)s) - (uint32_t)s);
 }
 
-GAME_FN(0x44ecd0, THISCALL, int32_t, Ecd_SelectNearestIndex_44ecd0, (EcdIndexObj *self, int32_t param)) {
+GAME_FN(0x44ecd0, THISCALL, int32_t, Ecd_SelectNearestIndex, (EcdIndexObj *self, int32_t param)) {
     int32_t target = (int32_t)((uint32_t)param - (uint32_t)self->base);
     int32_t bestIndex = 0;
     int32_t i = 0;

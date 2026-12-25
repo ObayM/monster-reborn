@@ -2,15 +2,15 @@
 
 #define SELF(off) FIELD(int, self, off)
 #define BOARD FIELD(uint8_t *, self, 0xc)
-#define PRESSED(n) (uint8_t)CALL_THIS(0x5664a0, BOARD + 0x410, n)
+#define PRESSED(n) (uint8_t)CALL(sub_5664a0, BOARD + 0x410, n)
 #define CLICKED(n) ((uint8_t)CALL_THIS(VIRTUAL(BOARD + 0x248, 0x2c), BOARD + 0x248) || PRESSED(n))
-#define PLAY(sound) CALL_THIS(0x461210, self, sound)
-#define MOVE_TO(x, y) CALL_THIS(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), x, y)
+#define PLAY(sound) CALL(sub_461210, self, sound)
+#define MOVE_TO(x, y) CALL_THIS(AT_sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), x, y)
 
 static void draw_row(uint8_t *self, uint32_t dst)
 {
-    CALL_THIS(0x45e9f0, self, dst);
-    CALL_THIS(0x45f0f0, self, dst);
+    CALL(sub_45e9f0, self, dst);
+    CALL(Scene_DrawStrip, self, dst);
 }
 
 static void next_state(uint8_t *self)
@@ -22,7 +22,7 @@ static void next_state(uint8_t *self)
 static void draw_area(uint8_t *self, uint32_t dst)
 {
     struct rect area = { SELF(0xec), SELF(0xf4), SELF(0xf0), SELF(0x100) };
-    CALL_THIS(0x45fa60, self, dst, &area);
+    CALL(sub_45fa60, self, dst, &area);
 }
 
 /* the three-card shuffle screen: the reel spins, one is picked, they swap about, then the player guesses top or bottom */
@@ -95,7 +95,7 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
                 SELF(0xc0) = 0;
                 SELF(0xb0) = target << 8;
                 PLAY(0xfc65);
-                CALL_CDECL(0x5c03d0, 0x10000000, 0);
+                CALL(sub_5c03d0, 0x10000000, 0);
             }
         }
         int round = SELF(0xe0) * 0x300;
@@ -151,14 +151,14 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
                 FIELD(uint8_t, pic, 0x7a) = 1;
                 n = card;
                 pic = picture(self + 0x10, &n);
-                CALL_THIS(0x4f64e0, pic, 0xa0, 0);
+                CALL(sub_4f64e0, pic, 0xa0, 0);
             }
         }
         break;
     case 5:
         SELF(0xa8) += 0x10;
         draw_area(self, dst);
-        CALL_THIS(0x460200, self, dst);
+        CALL(sub_460200, self, dst);
         draw_row(self, dst);
         if (SELF(0xa8) >= 0x100) {
             if (SELF(0xd0) != 2) MOVE_TO(400, SELF(0xe4) / 2 + SELF(0xf4));
@@ -173,7 +173,7 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
                 if (SELF(0xfc) <= y && y < SELF(0x100)) SELF(0xd8) = GAME_VAR(int, 0x5f3288) == 0;
             }
         }
-        CALL_THIS(0x460200, self, dst);
+        CALL(sub_460200, self, dst);
         draw_row(self, dst);
         if (SELF(0xd0) == 2) {
             if (SELF(0xd8) < 0) break;
@@ -184,11 +184,11 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
             PLAY(0xfc66);
         }
         next_state(self);
-        CALL_CDECL(0x5c03d0, 0x10000001, 0);
+        CALL(sub_5c03d0, 0x10000001, 0);
         break;
     case 7:
         SELF(0xa8) += 8;
-        CALL_THIS(0x460200, self, dst);
+        CALL(sub_460200, self, dst);
         draw_row(self, dst);
         if (SELF(0xa8) == 0x180) {
             PLAY(0xfc67);
@@ -196,19 +196,19 @@ GAME_FN(0x460640, THISCALL, void, ShuffleScreen_460640, (uint8_t *self, uint32_t
             GAME_VAR(int, 0x5f328c) = SELF(0xd8);
             uint32_t screen = whole_screen(BOARD + 0x3a0);
             DRAW_PART(screen, dst, 0, 0, 0, 0);
-            CALL_THIS(0x55d4f0, BOARD + 0x38c, 0x2a, 0x10, 0, 0x100);
+            CALL(sub_55d4f0, BOARD + 0x38c, 0x2a, 0x10, 0, 0x100);
             CALL_THIS(VIRTUAL(FIELD(uint32_t, self, 4), 0), FIELD(uint32_t, self, 4), 3);
         }
         break;
     }
 
-    if ((uint8_t)CALL_THIS(0x461370, self)) return;
+    if ((uint8_t)CALL(sub_461370, self)) return;
     uint32_t screen = whole_screen(BOARD + 0x3a0);
     DRAW_PART(screen, dst, 0, 0, 0, 0);
     screen = whole_screen(BOARD + 0x3b0);
     DRAW_PART(screen, dst, 0, 0, 0, 0);
     screen = whole_screen(BOARD + 0x3b0);
-    CALL_THIS(0x4f64e0, screen, 0x80, 0);
-    CALL_THIS(0x55d4f0, BOARD + 0x38c, 0x2a, 0x10, 0, 0x100);
+    CALL(sub_4f64e0, screen, 0x80, 0);
+    CALL(sub_55d4f0, BOARD + 0x38c, 0x2a, 0x10, 0, 0x100);
     CALL_THIS(VIRTUAL(FIELD(uint32_t, self, 4), 0), FIELD(uint32_t, self, 4), 4);
 }

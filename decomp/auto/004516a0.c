@@ -13,18 +13,18 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
     uint8_t *p;
     uint8_t c;
 
-    CALL_THIS(0x45cf80, self, 2);
+    CALL(sub_45cf80, self, 2);
     FIELD(uint32_t, self, 0x10) = 0;
-    CALL_THIS(0x549520, sub);
+    CALL(sub_549520, sub);
     FIELD(uint32_t, sub, 0) = 0x5da504;
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_44c710, sub + 0x5c);
     FIELD(uint32_t, sub, 0) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = dummy1;
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = 0x5da45c;
     FIELD(uint32_t, self, 0) = 0x5db334;
 
@@ -35,9 +35,9 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
         FIELD(uint32_t, (uint8_t *)GAME_VAR(uint32_t, 0x5f3400), 0x10) = 0x20;
     }
 
-    a = CALL_THIS(0x40e960, &buf[4], (const char *)0x5ebd64, &dummy1);
-    b = CALL_THIS(0x40e960, &buf[0], (const char *)0x5eb5e0, &dummy2);
-    CALL_CDECL(0x40eed0, tmp, b, a);
+    a = CALL(String_Construct, &buf[4], (const char *)0x5ebd64, &dummy1);
+    b = CALL(String_Construct, &buf[0], (const char *)0x5eb5e0, &dummy2);
+    CALL(StrCopyAppend_40eed0, tmp, b, a);
 
     vt = FIELD(uint32_t, sub, 0);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0), sub, tmp[0], tmp[1], tmp[2], tmp[3]);
@@ -46,7 +46,7 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
     if (p != 0) {
         c = p[-1];
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             p[-1] = (uint8_t)(c - 1);
         }
@@ -59,7 +59,7 @@ GAME_FN(0x4516a0, THISCALL, uint32_t, sub_4516a0, (uint8_t *self)) {
     if (p != 0) {
         c = p[-1];
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             p[-1] = (uint8_t)(c - 1);
         }

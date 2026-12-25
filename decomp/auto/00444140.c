@@ -15,12 +15,12 @@ _Static_assert(offsetof(SharedBuf, data) == 0x04 && offsetof(SharedBuf, unk08) =
                offsetof(SharedBuf, len) == 0x0c && offsetof(SharedBuf, next) == 0x10 &&
                offsetof(SharedBuf, prev) == 0x14, "SharedBuf offsets");
 
-GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy_444140, (uint32_t *dst)) {
+GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy, (uint32_t *dst)) {
     SharedBuf local;
     uint32_t count;
     uint32_t i, n;
 
-    CALL_THIS(0x443f80, GAME_VAR(uint32_t, 0x5f3234), &local);
+    CALL(SharedRef_PopAndCopy, GAME_VAR(uint32_t, 0x5f3234), &local);
 
     count = local.len;
     if (count == 0) {
@@ -28,7 +28,7 @@ GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy_444140, (uint32_t *dst)) {
         local.vtbl = 0x5daf40;
         if (next != NULL) {
             if (next == &local) {
-                CALL_CDECL(0x54a2d0, local.data);
+                CALL(sub_54a2d0, local.data);
                 return 0;
             }
             next->prev = local.prev;
@@ -55,7 +55,7 @@ GAME_FN(0x444140, CDECLCALL, uint32_t, Buffer_GetCopy_444140, (uint32_t *dst)) {
         local.vtbl = 0x5daf40;
         if (next != NULL) {
             if (next == &local) {
-                CALL_CDECL(0x54a2d0, local.data);
+                CALL(sub_54a2d0, local.data);
                 return ret;
             }
             next->prev = local.prev;

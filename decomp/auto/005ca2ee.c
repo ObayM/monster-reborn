@@ -50,7 +50,7 @@ static void bucket_set(uint32_t arena, uint32_t base, uint32_t page, uint32_t id
 }
 
 /* returns a block to the pool's free lists and releases its page when the group empties */
-GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock_5ca2ee, (uint32_t arena, uint32_t block))
+GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock, (uint32_t arena, uint32_t block))
 {
     uint32_t base = ld32(arena + 0x10u);
     uint32_t page = (block - ld32(arena + 0xcu)) >> 15;
@@ -167,7 +167,7 @@ GAME_FN(0x5ca2ee, CDECLCALL, uint32_t, Pool_FreeBlock_5ca2ee, (uint32_t arena, u
             uint32_t scaled = (f4 * 5u) * 4u;
             uint32_t p2 = GAME_VAR(uint32_t, 0xa596f0);
             uint32_t bytes = scaled - p2 + f8 - 0x14u;
-            CALL_CDECL(0x5c38c0, p2, p2 + 0x14u, bytes);
+            CALL(memmove_5c38c0, p2, p2 + 0x14u, bytes);
 
             GAME_VAR(uint32_t, 0xa596f4) -= 1u;
             uint32_t ret = arena;

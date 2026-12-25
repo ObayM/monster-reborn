@@ -6,7 +6,7 @@ GAME_FN(0x5c6839, CDECLCALL, void, sub_5c6839, (uint8_t *state, uint32_t unused,
 
     while (idx != target) {
         if ((int32_t)idx <= -1 || (int32_t)idx >= FIELD(int32_t, table, 4)) {
-            CALL_CDECL(0x5c6f1b);
+            CALL(inconsistency_5c6f1b);
         }
 
         uint8_t *base = (uint8_t *)FIELD(uint32_t, table, 8);

@@ -5,8 +5,8 @@ GAME_FN(0x5bd090, CDECLCALL, uint32_t, sub_5bd090, (uint32_t param_1, uint32_t p
     uint8_t *buf = (uint8_t *)guest_frame() + 8;
     *(uint16_t *)(void *)buf = (uint16_t)param_1;
     if (param_3 > 0) {
-        CALL_CDECL(0x5bde10, (uint32_t)(uintptr_t)(buf + 2), param_2, (uint32_t)param_3);
+        CALL(MemCopy_5bde10, (uint32_t)(uintptr_t)(buf + 2), param_2, (uint32_t)param_3);
     }
-    CALL_CDECL(0x5bd0f0, param_1 & 0xffffu, 1u);
-    return CALL_CDECL(0x443e40, (uint32_t)(uintptr_t)buf, (uint32_t)param_3 + 2u);
+    CALL(sub_5bd0f0, param_1 & 0xffffu, 1u);
+    return CALL(sub_443e40, (uint32_t)(uintptr_t)buf, (uint32_t)param_3 + 2u);
 }

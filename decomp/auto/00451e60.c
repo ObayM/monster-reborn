@@ -42,7 +42,7 @@ GAME_FN(0x451e60, THISCALL, uint32_t, sub_451e60, (Obj *self, void *iface))
     GfxRoot *root = (GfxRoot *)g;
 
     if (root->sub.device == 0) {
-        uint32_t created = CALL_CDECL(0x54d760);
+        uint32_t created = CALL(sub_54d760);
         uint32_t sub_vt = root->sub.vtbl;
         CALL_THIS(((uint32_t *)sub_vt)[1], &root->sub);
         if (created != 0) {

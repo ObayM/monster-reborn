@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* builds a malloc'd copy of a NULL-terminated array, converting each element via 0x5cfe01 */
-GAME_FN(0x5cfca2, CDECLCALL, uint32_t *, Array_ConvertCopy_5cfca2, (uint32_t *src)) {
+/* builds a malloc'd copy of a NULL-terminated array, converting each element via Str_Duplicate */
+GAME_FN(0x5cfca2, CDECLCALL, uint32_t *, Array_ConvertCopy, (uint32_t *src)) {
     uint32_t count = 0;
     uint32_t *dst;
     uint32_t *p;
@@ -21,16 +21,16 @@ GAME_FN(0x5cfca2, CDECLCALL, uint32_t *, Array_ConvertCopy_5cfca2, (uint32_t *sr
         } while (v != 0);
     }
 
-    dst = (uint32_t *)CALL_CDECL(0x5c5b32, count * 4 + 4);
+    dst = (uint32_t *)CALL(malloc_5c5b32, count * 4 + 4);
     if (dst == NULL) {
-        CALL_CDECL(0x5c5f60, 9);
+        CALL(amsg_exit, 9);
     }
 
     p = dst;
     v = src[0];
     while (v != 0) {
         src++;
-        *p = CALL_CDECL(0x5cfe01, v);
+        *p = CALL(Str_Duplicate, v);
         v = src[0];
         p++;
     }

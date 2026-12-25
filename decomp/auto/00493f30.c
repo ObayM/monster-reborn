@@ -4,6 +4,6 @@
 GAME_FN(0x493f30, THISCALL, void *, Object_Init_493f30, (void *self))
 {
     *(uint32_t *)self = 0x5dc0e0;
-    CALL_CDECL(0x494350, self);
+    CALL(ThreadTable_SetCurrentThreadValue, self);
     return self;
 }

@@ -10,7 +10,7 @@ static void Sub4a1920_Store32(uint32_t addr, uint32_t val) {
 
 GAME_FN(0x4a1920, THISCALL, uint32_t, sub_4a1920, (uint8_t *self, uint8_t *a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6)) {
     uint32_t obj8 = FIELD(uint32_t, a1, 0x8);
-    uint32_t r = CALL_THIS(0x497c60, self, a1, a2, a3, a4, a5, a6);
+    uint32_t r = CALL(Rect_UpdateClipped, self, a1, a2, a3, a4, a5, a6);
     if (r != 0) {
         return 0;
     }

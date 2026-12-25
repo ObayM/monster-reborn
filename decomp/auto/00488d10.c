@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* UI helper: computes a position from a selector (2/3, 8, 4) and calls 0x47fc80 */
-GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
+GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10,
         (uint8_t *self, int32_t p2_arg, int32_t p3_arg)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     int32_t *local_slot = (int32_t *)(frame + 0x08);
@@ -30,7 +30,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
         tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x2c);
         idx = (p2 == 2) ? 7 : 14;
         v = FIELD(int32_t, tbl, (uint32_t)idx * 8u + 0xcu);
-        obj = CALL_THIS(0x417f40, self + 0x24, (uint32_t)(idx + 1));
+        obj = CALL(sub_417f40, self + 0x24, (uint32_t)(idx + 1));
         vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)(uintptr_t)obj, 0);
         CALL_THIS(FIELD(uint32_t, vt, 0x38), (uint8_t *)(uintptr_t)obj, local_slot, p2_slot);
         p2div = (*p2_slot) / 5;
@@ -38,7 +38,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
         p3v = *p3_slot;
         rem = v % 1000;
         prod = ((uint32_t)p3v + 1u) * (uint32_t)p2div;
-        return CALL_FAST(0x47fc80, global, (uint32_t)rem, 400u,
+        return CALL(sub_47fc80, global, (uint32_t)rem, 400u,
                          prod + (uint32_t)rem - 1u);
     }
 
@@ -58,7 +58,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
 
             idx = (uint32_t)p3v - 1u;
             v = FIELD(int32_t, tbl, idx * 8u + 4u);
-            obj = CALL_THIS(0x417f40, self + 0xb0, idx);
+            obj = CALL(sub_417f40, self + 0xb0, idx);
             vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, (uint8_t *)(uintptr_t)obj, 0);
             CALL_THIS(FIELD(uint32_t, vt, 0x38), (uint8_t *)(uintptr_t)obj, p3_slot, p2_slot);
             p3n = *p3_slot;
@@ -66,7 +66,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
             first = (uint32_t)(v / 1000) + (uint32_t)(p3n / 2);
             second = (uint32_t)(v % 1000) + (uint32_t)(p2n / 2);
             edx_arg = (p2n < 0) ? 0xffffffffu : 0u;
-            return CALL_FAST(0x47fc80, global, edx_arg, first, second);
+            return CALL(sub_47fc80, global, edx_arg, first, second);
         } else {
             int32_t base;
             int32_t v, w;
@@ -78,7 +78,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
             first = (uint32_t)(w / 1000) + (uint32_t)((v / 1000) / 2);
             second = (uint32_t)((v % 1000) / 2) + (uint32_t)(w % 1000);
             edx_arg = (uint32_t)(w % 1000);
-            return CALL_FAST(0x47fc80, global, edx_arg, first, second);
+            return CALL(sub_47fc80, global, edx_arg, first, second);
         }
     }
 
@@ -130,7 +130,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, sub_488d10_488d10,
             first = (uint32_t)(v / 1000) + (uint32_t)(p2n / 2);
             second = (uint32_t)(v % 1000) + (uint32_t)(lv / 2);
             edx_arg = (lv < 0) ? 0xffffffffu : 0u;
-            return CALL_FAST(0x47fc80, global, edx_arg, first, second);
+            return CALL(sub_47fc80, global, edx_arg, first, second);
         }
     }
 

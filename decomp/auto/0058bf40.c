@@ -26,7 +26,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
                 if ((FIELD(uint32_t, rec, 0) & 0xfff) != 0) {
                     if ((FIELD(uint8_t, rec, 6) & 2) != 0) {
                         uint32_t id = FIELD(uint16_t, rec, 0) & 0xfff;
-                        if (CALL_CDECL(0x567990, id) != 0)
+                        if (CALL(Card_CheckPredicate, id) != 0)
                             count++;
                     }
                 }
@@ -35,7 +35,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
 
         if (count > 0) {
             uint32_t side = 1u - (FIELD(uint8_t, param, 2) & 1u);
-            CALL_CDECL(0x5784e0, side, (int32_t)(count * 500u));
+            CALL(sub_5784e0, side, (int32_t)(count * 500u));
         }
         return 0;
     }
@@ -59,7 +59,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
                     uint16_t flags = FIELD(uint16_t, rec, 6);
 
                     if ((flags & 2u) == 0 && (flags & 1u) != 0) {
-                        CALL_CDECL(0x574f40, (uint32_t)(uintptr_t)param, side, i, 0u);
+                        CALL(sub_574f40, (uint32_t)(uintptr_t)param, side, i, 0u);
                     }
                 }
             }

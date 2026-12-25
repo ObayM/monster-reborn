@@ -10,7 +10,7 @@ static uint32_t Sar16(uint32_t x) {
 }
 
 /* draws scanlines of a source region using the selected alpha/blend mode */
-GAME_FN(0x5574a0, CDECLCALL, uint32_t, Surface_BlitRows_5574a0,
+GAME_FN(0x5574a0, CDECLCALL, uint32_t, Surface_BlitRows,
         (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, int32_t arg5,
          uint32_t arg6, uint32_t arg7, uint32_t arg8))
 {
@@ -46,8 +46,8 @@ GAME_FN(0x5574a0, CDECLCALL, uint32_t, Surface_BlitRows_5574a0,
         if ((flags & 1u) == 0) {
             flags |= 1u;
             GAME_VAR(uint8_t, 0x00a52ec9) = flags;
-            CALL_THIS(0x0055dcf0, (void *)(uintptr_t)0x00a52ec8);
-            CALL_CDECL(0x005c387c, 0x00557750u);
+            CALL(Cosines_Init, (void *)(uintptr_t)0x00a52ec8);
+            CALL(sub_5c387c, 0x00557750u);
         }
     }
 

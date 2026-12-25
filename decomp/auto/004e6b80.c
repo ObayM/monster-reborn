@@ -9,7 +9,7 @@ struct Surface4e6b80 {
 _Static_assert(offsetof(Surface4e6b80, base) == 4 && offsetof(Surface4e6b80, stride) == 8, "Surface4e6b80");
 
 /* Inverts each pixel's low 16-bit word and sets its third byte to 0x0f over the clipped rectangle. */
-GAME_FN(0x4e6b80, CDECLCALL, uint32_t, Surface_InvertRect_4e6b80,
+GAME_FN(0x4e6b80, CDECLCALL, uint32_t, Surface_InvertRect,
         (uint32_t unused1, Surface4e6b80 *surface, uint32_t unused3, int32_t *in_rect))
 {
     int32_t rect[4];
@@ -21,7 +21,7 @@ GAME_FN(0x4e6b80, CDECLCALL, uint32_t, Surface_InvertRect_4e6b80,
     (void)unused1;
     (void)unused3;
 
-    r = (int32_t *)CALL_THIS(0x496c10, surface, rect, in_rect);
+    r = (int32_t *)CALL(Rect_Clamp, surface, rect, in_rect);
     x0 = r[0];
     stride = surface->stride;
     base = surface->base;

@@ -19,17 +19,17 @@ GAME_FN(0x58eee0, CDECLCALL, uint16_t, sub_58eee0, (void *param)) {
         last_eax = sel;
         if ((FIELD(uint32_t, (uint8_t *)0xa55d74, off) & 0xfff) != 0 &&
             (FIELD(uint8_t, (uint8_t *)0xa55d74, off + 6) & 2) != 0) {
-            uint32_t r1 = CALL_CDECL(0x56f6d0, sel, (uint32_t)i);
+            uint32_t r1 = CALL(sub_56f6d0, sel, (uint32_t)i);
             last_eax = r1;
             if ((uint16_t)r1 == 7) {
                 uint32_t s1 = FIELD(uint8_t, p, 2) & 1;
-                uint32_t edi = CALL_CDECL(0x56f690, s1, (uint32_t)i);
+                uint32_t edi = CALL(sub_56f690, s1, (uint32_t)i);
                 uint32_t q = (uint32_t)((int32_t)edi / 5);
                 uint32_t arg2 = q | 0x8000u;
                 uint32_t s2 = FIELD(uint8_t, p, 2) & 1;
                 uint32_t arg3 = (((uint32_t)i & 0xffu) << 8) | s2;
                 uint32_t s3 = FIELD(uint8_t, p, 2) & 1;
-                last_eax = CALL_CDECL(0x574810, s3, arg2, arg3, 0xc);
+                last_eax = CALL(Message6_574810, s3, arg2, arg3, 0xc);
             }
         }
     }

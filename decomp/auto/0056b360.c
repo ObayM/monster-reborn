@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Scans two tables of unit slots and replaces a matching 16-bit entry */
-GAME_FN(0x56b360, CDECLCALL, uint32_t, UnitTable_ReplaceId_56b360, (uint32_t param_1, uint32_t param_2))
+GAME_FN(0x56b360, CDECLCALL, uint32_t, UnitTable_ReplaceId, (uint32_t param_1, uint32_t param_2))
 {
     uint32_t low = param_1 & 0xff;
     uint32_t high = (param_1 >> 8) & 0xff;

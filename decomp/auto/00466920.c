@@ -10,14 +10,14 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
     uint32_t x, y;
 
     if (FIELD(uint32_t, self, 0x64) == 0) {
-        uint8_t *esi = (uint8_t *)CALL_CDECL(0x54a1d0, 0x90);
+        uint8_t *esi = (uint8_t *)CALL(new_54a1d0, 0x90);
         uint8_t *ebp;
         /* original also spills the allocation result into the frame slot at esp+0x18 */
         FIELD(uint32_t, (uint8_t *)guest_frame(), 0x18) = (uint32_t)esi;
         if (esi != NULL) {
             uint16_t cx, dx;
-            CALL_THIS(0x45cf80, esi, 1);
-            CALL_THIS(0x466b10, esi + 0x10, 0xffffffff);
+            CALL(sub_45cf80, esi, 1);
+            CALL(MegeList_Init, esi + 0x10, 0xffffffff);
             cx = FIELD(uint16_t, esi, 0x6e);
             dx = FIELD(uint16_t, esi, 0x6c);
             FIELD(uint32_t, esi, 0x64) = 0;
@@ -75,7 +75,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, sub_466920, (uint8_t *self, uint32_t a1, u
     else
         arg = 0;
 
-    r = CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
+    r = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
     CALL_THIS(((uint32_t *)FIELD(uint32_t, r, 0))[0x38 / 4], r,
               (uint32_t)((uint8_t *)guest_frame() + 0x14),
               (uint32_t)((uint8_t *)guest_frame() + 0x10));

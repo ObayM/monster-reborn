@@ -19,13 +19,13 @@ GAME_FN(0x5bdc50, CDECLCALL, void, sub_5bdc50, (void)) {
             word = *(uint16_t *)addr;
             addr += 4;
             eaxv = (eaxv & 0xffff0000u) | word;
-            ret = CALL_CDECL(0x402460, eaxv);
+            ret = CALL(Card_GetIntID, eaxv);
             esi = ret & 0xffffu;
             idx = (uint32_t)GAME_VAR(uint16_t, 0xa54f3c);
             *(uint16_t *)(0xa54e60u + idx * 2u) = (uint16_t)esi;
             GAME_VAR(uint16_t, 0xa54f3c) = (uint16_t)(GAME_VAR(uint16_t, 0xa54f3c) + 1);
-            r2 = CALL_CDECL(0x5bdd50, 0u, esi);
-            r3 = CALL_CDECL(0x5be880, esi, r2);
+            r2 = CALL(CountEntryMatches_5bdd50, 0u, esi);
+            r3 = CALL(sub_5be880, esi, r2);
             *(uint16_t *)(0xa53cccu + esi * 2u) |= 0x4000;
             eaxv = r3;
         }
@@ -40,13 +40,13 @@ GAME_FN(0x5bdc50, CDECLCALL, void, sub_5bdc50, (void)) {
             word = *(uint16_t *)addr;
             addr += 4;
             eaxv = (eaxv & 0xffff0000u) | word;
-            ret = CALL_CDECL(0x402460, eaxv);
+            ret = CALL(Card_GetIntID, eaxv);
             esi = ret & 0xffffu;
             idx = (uint32_t)GAME_VAR(uint16_t, 0xa54f40);
             *(uint16_t *)(0xa54f1eu + idx * 2u) = (uint16_t)esi;
             GAME_VAR(uint16_t, 0xa54f40) = (uint16_t)(GAME_VAR(uint16_t, 0xa54f40) + 1);
-            r2 = CALL_CDECL(0x5bdd50, 0u, esi);
-            r3 = CALL_CDECL(0x5be880, esi, r2);
+            r2 = CALL(CountEntryMatches_5bdd50, 0u, esi);
+            r3 = CALL(sub_5be880, esi, r2);
             *(uint16_t *)(0xa53cccu + esi * 2u) |= 0x4000;
             eaxv = r3;
         }

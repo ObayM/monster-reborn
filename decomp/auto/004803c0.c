@@ -12,7 +12,7 @@ GAME_FN(0x4803c0, THISCALL, int32_t, sub_4803c0, (uint32_t self, uint32_t *targe
     rect[1] = FIELD(int32_t, inner, 0x1c);
     rect[2] = FIELD(int32_t, inner, 0x20);
     rect[3] = FIELD(int32_t, inner, 0x24);
-    w = (int32_t)CALL_THIS(0x480200, self);
+    w = (int32_t)CALL(sub_480200, self);
     if (step == 0) step = w;
     do {
         x = x - step;

@@ -17,11 +17,11 @@ typedef struct Surf51 {
 _Static_assert(offsetof(Surf51, pixels) == 4 && offsetof(Surf51, stride) == 8, "Surf51");
 
 /* recolors a clamped rectangle of a 32bpp surface through a 256-entry palette table, zeroing alpha */
-GAME_FN(0x51c870, CDECLCALL, int32_t, Surface_RecolorRect_51c870,
+GAME_FN(0x51c870, CDECLCALL, int32_t, Surface_RecolorRect,
         (uint32_t unused1, Surf51 *surf, uint32_t palette, uint32_t inRect))
 {
     Rect4 out;
-    Rect4 *rc = (Rect4 *)CALL_THIS(0x496c10, surf, &out, (int32_t *)inRect);
+    Rect4 *rc = (Rect4 *)CALL(Rect_Clamp, surf, &out, (int32_t *)inRect);
 
     int32_t a = rc->left;
     int32_t b = rc->top;

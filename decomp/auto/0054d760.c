@@ -8,16 +8,16 @@ GAME_FN(0x54d760, CDECLCALL, uint32_t, sub_54d760, (void)) {
     if (obj != NULL) {
         return CALL_THIS(((uint32_t *)obj[0])[0], obj);
     }
-    kind = CALL_CDECL(0x4946e0);
+    kind = CALL(sub_4946e0);
     if (kind == 2) {
-        mem = CALL_CDECL(0x54a1d0, 0xc);
+        mem = CALL(new_54a1d0, 0xc);
         if (mem != 0) {
-            return CALL_THIS(0x496760, mem);
+            return CALL(OwnerHolder_Ctor, mem);
         }
     } else if (kind == 3) {
-        mem = CALL_CDECL(0x54a1d0, 0x80);
+        mem = CALL(new_54a1d0, 0x80);
         if (mem != 0) {
-            return CALL_THIS(0x4a9cc0, mem);
+            return CALL(sub_4a9cc0, mem);
         }
     }
     return 0;

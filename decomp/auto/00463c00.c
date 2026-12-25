@@ -2,14 +2,14 @@
 
 /* cleanup/destructor: releases a refcounted object, resets the base at +0x18, frees the array at +0x78, then runs two sub-cleanups */
 GAME_FN(0x463c00, THISCALL, uint32_t, sub_463c00, (uint8_t *self)) {
-    CALL_THIS(0x4a9db0, self + 0xa4);
+    CALL(sub_4a9db0, self + 0xa4);
 
     uint32_t obj = *(uint32_t *)(self + 0x98);
     if (obj != 0) {
         uint8_t *ref = (uint8_t *)(obj - 1);
         uint8_t c = *ref;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, ref);
+            CALL(sub_54a2d0, ref);
         } else {
             *ref = (uint8_t)(c - 1);
         }
@@ -24,15 +24,15 @@ GAME_FN(0x463c00, THISCALL, uint32_t, sub_463c00, (uint8_t *self)) {
 
     uint32_t begin = *(uint32_t *)(self + 0x78);
     uint32_t end = *(uint32_t *)(self + 0x7c);
-    CALL_STD(0x413a00, begin, end);
+    CALL(Range_DestroyObjects, begin, end);
     *(uint32_t *)(self + 0x7c) = begin;
 
     uint32_t arr = *(uint32_t *)(self + 0x78);
-    CALL_CDECL(0x54a2d0, arr);
+    CALL(sub_54a2d0, arr);
     *(uint32_t *)(self + 0x78) = 0;
     *(uint32_t *)(self + 0x7c) = 0;
     *(uint32_t *)(self + 0x80) = 0;
 
-    CALL_THIS(0x549630, self + 0x18);
-    return CALL_THIS(0x45cfe0, self + 0x4);
+    CALL(sub_549630, self + 0x18);
+    return CALL(sub_45cfe0, self + 0x4);
 }

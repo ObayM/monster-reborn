@@ -8,5 +8,5 @@ GAME_FN(0x492350, THISCALL, uint32_t, ScaleValue_492350, (uint8_t *self)) {
     uint32_t container = FIELD(uint32_t, self, -0x10);
     uint32_t divisor = FIELD(uint32_t, container, 8);
     uint64_t product = (uint64_t)value * 1000u;
-    return CALL_STD(0x5c4ed0, (uint32_t)product, (uint32_t)(product >> 32), divisor, 0u);
+    return CALL(aulldiv_5c4ed0, (uint32_t)product, (uint32_t)(product >> 32), divisor, 0u);
 }

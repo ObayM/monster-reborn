@@ -64,7 +64,7 @@ GAME_FN(0x46cdc0, THISCALL, void, sub_46cdc0, (uint8_t *self, uint32_t flag)) {
     uint8_t *global = (uint8_t *)(uint32_t)GAME_VAR(uint32_t, 0x5f3398);
     if (global != 0) {
         if (FIELD(uint32_t, global, 0x18) == 3) {
-            CALL_THIS(0x46ccb0, self);
+            CALL(sub_46ccb0, self);
         }
         return;
     }
@@ -73,5 +73,5 @@ GAME_FN(0x46cdc0, THISCALL, void, sub_46cdc0, (uint8_t *self, uint32_t flag)) {
     if (FIELD(uint32_t, obj, 0x1a0) == 0xffffffffu) {
         return;
     }
-    CALL_THIS(0x46ccb0, self);
+    CALL(sub_46ccb0, self);
 }

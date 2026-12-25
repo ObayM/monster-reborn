@@ -62,7 +62,7 @@ GAME_FN(0x43e780, THISCALL, uint8_t, sub_43e780, (uint8_t *self))
             SharedRef_ReleaseLocal_43e780(r);
             if ((bl & 0xff) != 0) {
                 *(uint8_t *)(self + 0x25) = 0;
-                CALL_THIS(0x43e5e0, self);
+                CALL(sub_43e5e0, self);
             }
         }
         tmp = CALL_THIS((*(uint32_t **)self)[0x24 / 4], self, r);

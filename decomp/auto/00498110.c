@@ -19,7 +19,7 @@ _Static_assert(
     "ImageFilter");
 
 /* Applies the packed-pixel neighborhood filter to the clipped rectangle of an image. */
-GAME_FN(0x498110, THISCALL, uint32_t, Image_BlurRect_498110, (ImageFilter *self, int32_t *rect)) {
+GAME_FN(0x498110, THISCALL, uint32_t, Image_BlurRect, (ImageFilter *self, int32_t *rect)) {
     int32_t xmin, ymin, xmax, ymax;
 
     if (rect == NULL) {
@@ -61,7 +61,7 @@ GAME_FN(0x498110, THISCALL, uint32_t, Image_BlurRect_498110, (ImageFilter *self,
         return 2;
     }
 
-    uint32_t *buf = (uint32_t *)CALL_CDECL(0x54a1d0, (uint32_t)width * 4u);
+    uint32_t *buf = (uint32_t *)CALL(new_54a1d0, (uint32_t)width * 4u);
     uint32_t stride = (uint32_t)self->right;
     uint8_t *base = (uint8_t *)self->pixels;
 
@@ -149,7 +149,7 @@ GAME_FN(0x498110, THISCALL, uint32_t, Image_BlurRect_498110, (ImageFilter *self,
     }
 
     if (buf != NULL) {
-        CALL_CDECL(0x54a2d0, (uint32_t)buf);
+        CALL(sub_54a2d0, (uint32_t)buf);
     }
 
     return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* removes an entry from one of two 4-byte-word banks, shifting later entries down */
-GAME_FN(0x56c720, CDECLCALL, uint32_t, Bank_RemoveIndex_56c720, (uint32_t selector, int32_t index)) {
+GAME_FN(0x56c720, CDECLCALL, uint32_t, Bank_RemoveIndex, (uint32_t selector, int32_t index)) {
     uint32_t sel = selector & 1u;
     uint16_t *countp = &GAME_VAR(uint16_t, 0xa55d6a) + sel * 0x6a2u;
     uint32_t count = (uint32_t)*countp;
@@ -21,7 +21,7 @@ GAME_FN(0x56c720, CDECLCALL, uint32_t, Bank_RemoveIndex_56c720, (uint32_t select
     uint32_t addr = 0x00a566f0u + ((uint32_t)i + 849u * sel) * 4u;
 
     do {
-        CALL_CDECL(0x5675c0, (uint32_t *)addr, (uint32_t *)(addr + 4u));
+        CALL(CopyWord_5675c0, (uint32_t *)addr, (uint32_t *)(addr + 4u));
         uint32_t new_count = (uint32_t)(*countp & 0xffu);
         i++;
         addr += 4u;

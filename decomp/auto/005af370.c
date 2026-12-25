@@ -8,11 +8,11 @@ GAME_FN(0x5af370, CDECLCALL, uint32_t, sub_5af370, (uint32_t param_1)) {
     uint32_t i;
     uint8_t cnt;
 
-    if (((int32_t)CALL_CDECL(0x56d340, param_1, 0x3f0) >= 0) ||
-        ((int32_t)CALL_CDECL(0x56d340, param_1, 0x488) >= 0) ||
-        (CALL_CDECL(0x5b3c30, param_1, 0x447) != 0)) {
-        if ((int32_t)CALL_CDECL(0x56a000, param_1) > 0) {
-            uint32_t r = CALL_CDECL(0x5af1d0, 0x00a55d64u, param_1);
+    if (((int32_t)CALL(Player_FindCardById, param_1, 0x3f0) >= 0) ||
+        ((int32_t)CALL(Player_FindCardById, param_1, 0x488) >= 0) ||
+        (CALL(CardProbe_Check, param_1, 0x447) != 0)) {
+        if ((int32_t)CALL(CountActiveSlots_56a000, param_1) > 0) {
+            uint32_t r = CALL(SelectBestEntry_5af1d0, 0x00a55d64u, param_1);
             if ((int32_t)r >= 0)
                 return r;
         }
@@ -26,7 +26,7 @@ GAME_FN(0x5af370, CDECLCALL, uint32_t, sub_5af370, (uint32_t param_1)) {
         i = 0;
         for (;;) {
             uint32_t v = tbl[i * 2] & 0xfff;
-            uint32_t id = CALL_CDECL(0x4022e0, v);
+            uint32_t id = CALL(Card_GetId, v);
             if ((uint16_t)id == 0x1da)
                 return i;
             cnt = *cntp;
@@ -35,5 +35,5 @@ GAME_FN(0x5af370, CDECLCALL, uint32_t, sub_5af370, (uint32_t param_1)) {
                 break;
         }
     }
-    return CALL_CDECL(0x5aef60, 0x00a55d64u, param_1);
+    return CALL(sub_5aef60, 0x00a55d64u, param_1);
 }

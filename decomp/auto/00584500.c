@@ -22,16 +22,16 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         return 0;
 
     slot = (uint32_t)(uintptr_t)obj;
-    if (CALL_CDECL(0x583470, obj, 0, &slot) == 0) {
+    if (CALL(sub_583470, obj, 0, &slot) == 0) {
         FIELD(uint8_t, obj, 0x04) |= 8;
         return 0;
     }
-    if (CALL_CDECL(0x57a470, obj, slot) == 0) {
+    if (CALL(Pair_Check, obj, slot) == 0) {
         FIELD(uint8_t, obj, 0x04) |= 8;
         return 0;
     }
 
-    uint32_t bitsres = CALL_CDECL(0x4025d0, (uint32_t)obj->id);
+    uint32_t bitsres = CALL(Bits_Get20, (uint32_t)obj->id);
     if ((uint16_t)bitsres == 0x15) {
         uint16_t f = obj->flags;
         if (f & 4) {
@@ -44,11 +44,11 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         uint16_t w2b = obj->bits;
         uint32_t b2 = ((uint32_t)w2b >> 1) & 0x1f;
         uint32_t l0 = (uint32_t)w2b & 1;
-        (void)CALL_CDECL(0x574990, l0, (b2 << 8) | l0, slot);
+        (void)CALL(sub_574990, l0, (b2 << 8) | l0, slot);
     }
 
     {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)obj->id) & 0xffff;
+        uint32_t id = CALL(Card_GetId, (uint32_t)obj->id) & 0xffff;
         if (id != 0x3c2 && id != 0x5a8)
             return 0;
     }
@@ -58,7 +58,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         uint32_t a1 = ((uint32_t)w2c << 15) | 0x88u;
         uint32_t a2 = ((uint32_t)w2c >> 1) & 0x1f;
         uint32_t a3 = (uint32_t)obj->field08;
-        uint32_t r = CALL_CDECL(0x5b9170, a1, a2, a3, 0);
+        uint32_t r = CALL(Event_Post_5b9170, a1, a2, a3, 0);
         return r & 0xffff0000u;
     }
 }

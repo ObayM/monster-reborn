@@ -35,9 +35,9 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
         *w_slot = w;
 
         uint32_t res_esi;
-        uint32_t alloc = CALL_CDECL(0x54a1d0, 0xacu);
+        uint32_t alloc = CALL(new_54a1d0, 0xacu);
         if (alloc != 0) {
-            res_esi = CALL_THIS(0x4568c0, alloc, w_slot, esi_val);
+            res_esi = CALL(DiceEffect_Ctor, alloc, w_slot, esi_val);
         } else {
             res_esi = 0;
         }
@@ -59,10 +59,10 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, sub_40a6a0, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(vec + 8u);
-        CALL_THIS(0x40c3e0, vec, pos, local);
+        CALL(Vec16_Insert_40c3e0, vec, pos, local);
 
         local->vtbl = 0x5da438u;
-        CALL_THIS(0x443050, local);
+        CALL(SharedRef_Release, local);
     }
 
     uint32_t gp2 = GAME_VAR(uint32_t, 0x5f3280);

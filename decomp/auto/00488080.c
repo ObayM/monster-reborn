@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* places a widget using the size reported by the object at this+0x48, centred on (this+0x1c, this+0x20) */
-GAME_FN(0x488080, THISCALL, uint32_t, Widget_PlaceCentered_488080, (uint32_t self, uint32_t target)) {
+GAME_FN(0x488080, THISCALL, uint32_t, Widget_PlaceCentered, (uint32_t self, uint32_t target)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t obj = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0x48), 8), self + 0x48);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x38), obj,

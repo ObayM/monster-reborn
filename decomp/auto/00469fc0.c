@@ -16,8 +16,8 @@ static void Prelude_469fc0(uint32_t self) {
     uint32_t g = GAME_VAR(uint32_t, 0x5f33b4);
     int32_t cnt;
     uint32_t d;
-    CALL_THIS(0x463d60, self, 0, 1);
-    CALL_THIS(0x46cab0, g, *(uint32_t *)(g + 0x114), 0);
+    CALL(sub_463d60, self, 0, 1);
+    CALL(sub_46cab0, g, *(uint32_t *)(g + 0x114), 0);
     d = GAME_VAR(uint32_t, 0x5f3390);
     if (*(uint32_t *)(d + 0xe4) == 0) cnt = 0;
     else cnt = (int32_t)(*(uint32_t *)(d + 0xe8) - *(uint32_t *)(d + 0xe4)) >> 4;
@@ -47,7 +47,7 @@ static int AllIdle_469fc0(uint32_t self) {
 }
 
 /* state machine step for a three-row card layout animation (state at +0x1ac) */
-GAME_FN(0x469fc0, THISCALL, void, Layout_StateStep_469fc0, (uint32_t self)) {
+GAME_FN(0x469fc0, THISCALL, void, Layout_StateStep, (uint32_t self)) {
     int32_t state = *(int32_t *)(self + 0x1ac);
     int32_t i, j;
     switch (state) {
@@ -61,7 +61,7 @@ GAME_FN(0x469fc0, THISCALL, void, Layout_StateStep_469fc0, (uint32_t self)) {
                 uint32_t item = Item_469fc0(self, i, j);
                 int32_t x = ((GAME_VAR(int32_t, 0x5f33a8) - l) + r) / 2 + l;
                 int32_t y = (b - t) / 2 + t;
-                CALL_THIS(0x46ae80, item, x, y, 0x800);
+                CALL(sub_46ae80, item, x, y, 0x800);
             }
         }
         *(int32_t *)(self + 0x1ac) = *(int32_t *)(self + 0x1ac) + 1;
@@ -86,7 +86,7 @@ GAME_FN(0x469fc0, THISCALL, void, Layout_StateStep_469fc0, (uint32_t self)) {
                 *(int32_t *)(item + 0x54) = x;
                 y = (b - t) / 2 + t;
                 *(int32_t *)(item + 0x58) = y;
-                CALL_THIS(0x46adf0, Item_469fc0(self, i, j));
+                CALL(sub_46adf0, Item_469fc0(self, i, j));
             }
         }
         GAME_VAR(uint8_t, 0x5f33ad) = 1;

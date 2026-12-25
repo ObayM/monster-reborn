@@ -15,7 +15,7 @@ GAME_FN(0x498700, THISCALL, uint32_t, sub_498700,
     uint32_t v1 = FIELD(uint32_t, (uint8_t *)(uintptr_t)a1, 8);
     uint32_t ret;
 
-    ret = CALL_THIS(0x4978d0, self, a1, a2, a3, a4, a5, a6);
+    ret = CALL(Rect_AdjustSource, self, a1, a2, a3, a4, a5, a6);
     if (ret != 0) {
         return 0;
     }

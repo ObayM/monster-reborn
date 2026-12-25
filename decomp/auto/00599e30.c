@@ -21,7 +21,7 @@ static void push_entry(uint32_t val, uint16_t type) {
     GAME_VAR(uint16_t, 0xa585a4) = (uint16_t)cnt;
 }
 
-GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
+GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         (uint32_t param1, uint32_t param2, uint32_t param3)) {
     uint32_t sel = param2 & 0xffffu;
     int flag1 = 0;
@@ -66,7 +66,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < GAME_VAR(uint16_t, 0xa585a4); i++) {
             uint32_t dst = (uint32_t)(uintptr_t)((uint32_t *)0xa582a4 + i);
             uint32_t src = (uint32_t)(uintptr_t)((uint32_t *)(src_base + side_off(side)) + i);
-            CALL_CDECL(0x5675c0, dst, src);
+            CALL(CopyWord_5675c0, dst, src);
             ((uint16_t *)0xa584a4)[i] = (uint16_t)type;
         }
         return GAME_VAR(uint16_t, 0xa585a4);
@@ -78,13 +78,13 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d68, s); i++) {
             uint32_t e = get_list_entry(0xa56434, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4022e0, id) == 0x4b2u)
+            if ((uint16_t)CALL(Card_GetId, id) == 0x4b2u)
                 push_entry(get_list_entry(0xa56434, s, i), 1);
         }
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4022e0, id) == 0x4b2u)
+            if ((uint16_t)CALL(Card_GetId, id) == 0x4b2u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -95,8 +95,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                (uint16_t)CALL_CDECL(0x4027b0, id) <= 0x5dcu)
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -106,7 +106,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) == 0x15u)
+            if ((uint16_t)CALL(Bits_Get20, id) == 0x15u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -125,13 +125,13 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d68, s); i++) {
             uint32_t e = get_list_entry(0xa56434, s, i);
-            uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
             if (r > 0x3cu && (r < 0x3fu || r == 0x4e1u))
                 push_entry(get_list_entry(0xa56434, s, i), 1);
         }
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
             if (r > 0x3cu && (r < 0x3fu || r == 0x4e1u))
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -141,7 +141,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
             if (r == 0x3ebu || r == 0x40au)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -159,7 +159,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu) == 0x1a8u)
+            if ((uint16_t)CALL(Card_GetId, e & 0xfffu) == 0x1a8u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -168,7 +168,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) == 0x16u)
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -179,8 +179,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                (uint16_t)CALL_CDECL(0x402800, id) <= 0x5dcu)
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                (uint16_t)CALL(sub_402800, id) <= 0x5dcu)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -190,8 +190,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL_CDECL(0x402690, id) == 0) {
-                uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, id);
+            if (CALL(sub_402690, id) == 0) {
+                uint32_t r = (uint16_t)CALL(Card_GetId, id);
                 if (r < 0x605u || r > 0x608u)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
@@ -205,7 +205,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6b, s); i++) {
             uint32_t e = get_list_entry(0xa566b4, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL_CDECL(0x591d10, param1, id, (uint32_t)(uintptr_t)local_8) != 0)
+            if (CALL(sub_591d10, param1, id, (uint32_t)(uintptr_t)local_8) != 0)
                 push_entry(get_list_entry(0xa566b4, s, i), 8);
         }
         break;
@@ -217,8 +217,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
             for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
                 uint32_t e = get_list_entry(0xa566f0, s, i);
                 uint32_t id = e & 0xfffu;
-                if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                    CALL_CDECL(0x599e00, x, i) != 0)
+                if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                    CALL(sub_599e00, x, i) != 0)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
             }
         }
@@ -229,7 +229,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = (~param1) & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if (CALL_CDECL(0x402690, e & 0xfffu) != 0)
+            if (CALL(sub_402690, e & 0xfffu) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -258,7 +258,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
             if (r == 0x3ebu || r == 0x40au)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -269,9 +269,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                (uint16_t)CALL_CDECL(0x4027b0, id) <= 0x5dcu &&
-                CALL_CDECL(0x570b70, param1, id) != 0)
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu &&
+                CALL(sub_570b70, param1, id) != 0)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -303,7 +303,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = (~param1) & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) == 0x16u)
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -316,8 +316,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                CALL_CDECL(0x599e00, param1, i) != 0)
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                CALL(sub_599e00, param1, i) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -332,9 +332,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                (uint16_t)CALL_CDECL(0x4027b0, id) <= 0x5dcu) {
-                uint16_t r = (uint16_t)CALL_CDECL(0x402650, id);
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu) {
+                uint16_t r = (uint16_t)CALL(sub_402650, id);
                 int ok = 0;
                 switch (sel) {
                 case 0x0454: ok = (r == 5); break;
@@ -344,7 +344,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
                 case 0x0460: ok = (r == 6); break;
                 case 0x0463: ok = (r == 2); break;
                 }
-                if (CALL_CDECL(0x570b70, param1, id) != 0 && ok)
+                if (CALL(sub_570b70, param1, id) != 0 && ok)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
         }
@@ -355,8 +355,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u &&
-                (uint16_t)CALL_CDECL(0x402740, id) == 3u)
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                (uint16_t)CALL(sub_402740, id) == 3u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -367,7 +367,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu) == (uint16_t)param2)
+            if ((uint16_t)CALL(Card_GetId, e & 0xfffu) == (uint16_t)param2)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -377,8 +377,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL_CDECL(0x402690, id) != 0 &&
-                CALL_CDECL(0x599e00, param1, i) != 0) {
+            if (CALL(sub_402690, id) != 0 &&
+                CALL(sub_599e00, param1, i) != 0) {
                 uint32_t x = ((e >> 12) & 1u) + ((e >> 24) & 0x7fu) * 2u;
                 if (x != param3)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
@@ -391,8 +391,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) == 0x16u &&
-                (uint16_t)CALL_CDECL(0x402700, id) == 6u)
+            if ((uint16_t)CALL(Bits_Get20, id) == 0x16u &&
+                (uint16_t)CALL(sub_402700, id) == 6u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -402,9 +402,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL_CDECL(0x402690, id) != 0 &&
-                (uint16_t)CALL_CDECL(0x4027b0, id) <= 0x5dcu &&
-                CALL_CDECL(0x567990, id) == 0)
+            if (CALL(sub_402690, id) != 0 &&
+                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu &&
+                CALL(Card_CheckPredicate, id) == 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -413,7 +413,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) == 0x16u)
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -422,7 +422,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
             if (r == 0x22u || r == 0x4bau || r == 0x7f2u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -432,7 +432,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu) == 0x2eau)
+            if ((uint16_t)CALL(Card_GetId, e & 0xfffu) == 0x2eau)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -441,7 +441,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            uint32_t r = (uint16_t)CALL_CDECL(0x4022e0, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
             if (r == 0x2eau || r == 0x4d8u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -452,9 +452,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) == 10u) {
-                uint32_t r = (uint32_t)(uint16_t)CALL_CDECL(0x4026c0, id);
-                if (r == param3 && CALL_CDECL(0x570b70, param1, id) != 0)
+            if ((uint16_t)CALL(Bits_Get20, id) == 10u) {
+                uint32_t r = (uint32_t)(uint16_t)CALL(sub_4026c0, id);
+                if (r == param3 && CALL(sub_570b70, param1, id) != 0)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
         }
@@ -465,9 +465,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4022e0, id) == 0x2fau) {
+            if ((uint16_t)CALL(Card_GetId, id) == 0x2fau) {
                 uint32_t ptr = (uint32_t)(uintptr_t)((uint32_t *)(0xa56574u + side_off(s)) + i);
-                if (CALL_CDECL(0x570be0, param1, ptr) == 0)
+                if (CALL(Field_FindSlot, param1, ptr) == 0)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
         }
@@ -490,7 +490,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if (CALL_CDECL(0x402690, e & 0xfffu) != 0 && (e & 0x200000u) != 0)
+            if (CALL(sub_402690, e & 0xfffu) != 0 && (e & 0x200000u) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -499,7 +499,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) == 0x16u &&
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u &&
                 (get_list_entry(0xa566f0, s, i) & 0x400000u) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -510,7 +510,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = (~param1) & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if (CALL_CDECL(0x402690, e & 0xfffu) != 0)
+            if (CALL(sub_402690, e & 0xfffu) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -520,7 +520,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) < 0x15u)
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) < 0x15u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -530,7 +530,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) == 3u)
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 3u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -545,10 +545,10 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u) {
-                uint32_t tmp = CALL_CDECL(0x402460, param2);
-                uint16_t a = (uint16_t)CALL_CDECL(0x402650, tmp);
-                uint16_t b = (uint16_t)CALL_CDECL(0x402650, id);
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u) {
+                uint32_t tmp = CALL(Card_GetIntID, param2);
+                uint16_t a = (uint16_t)CALL(sub_402650, tmp);
+                uint16_t b = (uint16_t)CALL(sub_402650, id);
                 if (a == b)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
             }
@@ -569,13 +569,13 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL_CDECL(0x4025d0, e & 0xfffu) < 0x15u)
+            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) < 0x15u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
     }
     case 0x060a: {
-        int32_t k = (int32_t)CALL_CDECL(0x5919b0, param3) - 1;
+        int32_t k = (int32_t)CALL(sub_5919b0, param3) - 1;
         if (k >= 0) {
             uint32_t s = param1 & 1u;
             uint32_t local_flag = 0;
@@ -585,10 +585,10 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
                     for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
                         uint32_t e = get_list_entry(0xa566f0, s, i);
                         uint32_t id = e & 0xfffu;
-                        if (CALL_CDECL(0x599e00, param1, i) != 0 &&
+                        if (CALL(sub_599e00, param1, i) != 0 &&
                             (get_list_entry(0xa566f0, s, i) & 0x180000u) != 0) {
-                            uint32_t tmp = CALL_CDECL(0x5918c0, param3, (uint32_t)k);
-                            if (CALL_CDECL(0x5674e0, id, tmp) != 0) {
+                            uint32_t tmp = CALL(sub_5918c0, param3, (uint32_t)k);
+                            if (CALL(Card_Compatible, id, tmp) != 0) {
                                 uint32_t total = GAME_VAR(uint16_t, 0xa585a4);
                                 uint32_t j = 0;
                                 if (total != 0) {
@@ -609,9 +609,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
                         for (uint32_t i2 = 0; i2 < get_list_count(0xa55d6a, s); i2++) {
                             uint32_t e2 = get_list_entry(0xa566f0, s, i2);
                             uint32_t id2 = e2 & 0xfffu;
-                            if (CALL_CDECL(0x599e00, param1, i2) != 0 &&
+                            if (CALL(sub_599e00, param1, i2) != 0 &&
                                 (get_list_entry(0xa566f0, s, i2) & 0x180000u) != 0) {
-                                if (CALL_CDECL(0x568580, id2) != 0) {
+                                if (CALL(Card_IsSpecialId_568580, id2) != 0) {
                                     local_flag = 1;
                                     push_entry(get_list_entry(0xa566f0, s, i2), 4);
                                     break;
@@ -631,7 +631,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         for (uint32_t i = 0; i < get_list_count(0xa55d6c, s); i++) {
             uint32_t e = get_list_entry(0xa5686c, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL_CDECL(0x4025d0, id) < 0x15u) {
+            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u) {
                 uint8_t b = *(uint8_t *)(0xa569e8u + side_off(s) + i * 2u);
                 if (b != 0x80u)
                     push_entry(e, 0x10);
@@ -652,10 +652,10 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
         uint16_t *types = (uint16_t *)0xa584a4;
 
         if (!flag1) {
-            if (CALL_CDECL(0x569cb0, param1) == 0) {
+            if (CALL(sub_569cb0, param1) == 0) {
                 uint32_t i = 0;
                 while (i < *count) {
-                    if (CALL_CDECL(0x5675f0, ids[i] & 0xfffu) != 0) {
+                    if (CALL(Card_IsSpecial_5675f0, ids[i] & 0xfffu) != 0) {
                         for (int32_t j = (int32_t)i; j < (int32_t)*count - 1; j++) {
                             ids[j] = ids[j + 1];
                             types[j] = types[j + 1];
@@ -672,7 +672,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build_599e30,
             uint32_t i = 0;
             while (i < *count) {
                 if (types[i] == 2 &&
-                    CALL_CDECL(0x570be0, param1,
+                    CALL(Field_FindSlot, param1,
                                (uint32_t)(uintptr_t)(ids + i)) != 0) {
                     for (uint32_t j = i; j < *count; j++) {
                         ids[j] = ids[j + 1];

@@ -22,7 +22,7 @@ GAME_FN(0x49b0c0, THISCALL, uint32_t, sub_49b0c0,
     uint8_t *srcDesc = (uint8_t *)(uint32_t)FIELD(uint32_t, param2, 0x08);
     uint32_t r;
 
-    r = CALL_THIS(0x497c60, self, param2, param3, param4, param5, param6, param7);
+    r = CALL(Rect_UpdateClipped, self, param2, param3, param4, param5, param6, param7);
     if (r != 0) {
         return 0;
     }

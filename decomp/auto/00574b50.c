@@ -6,7 +6,7 @@ GAME_FN(0x574b50, CDECLCALL, void, sub_574b50, (uint8_t a, uint8_t b)) {
     int32_t i, j;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            CALL_CDECL(0x574890, i, j, packed, 1);
+            CALL(sub_574890, i, j, packed, 1);
         }
     }
 }

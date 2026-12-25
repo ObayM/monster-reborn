@@ -17,5 +17,5 @@ GAME_FN(0x491e40, THISCALL, uint32_t, sub_491e40, (uint32_t self)) {
         return 0;
     }
 
-    return CALL_STD(0x5c5000, buf[0], buf[1], 0x2710, 0);
+    return CALL(alldiv_5c5000, buf[0], buf[1], 0x2710, 0);
 }

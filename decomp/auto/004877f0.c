@@ -69,7 +69,7 @@ GAME_FN(0x4877f0, THISCALL, uint32_t, sub_4877f0, (void *self_, uint32_t arg)) {
     uint32_t a2 = *(uint32_t *)(uintptr_t)(arr84 + idx * 8u + 4u);
     uint32_t angle = 0u - acc;
 
-    uint32_t ret = CALL_CDECL(0x422c00, arg, a2, (uint32_t)local1, (uint32_t)local2,
+    uint32_t ret = CALL(sub_422c00, arg, a2, (uint32_t)local1, (uint32_t)local2,
                               angle, (uint32_t)iVar2, (uint32_t)iVar2, (uint32_t)iVar3);
     return ret;
 }

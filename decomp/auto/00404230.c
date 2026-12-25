@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copy-on-write string: detach from a shared buffer by making a private copy of the contents */
-GAME_FN(0x404230, THISCALL, void, Str_Unshare_404230, (uint32_t self)) {
+GAME_FN(0x404230, THISCALL, void, Str_Unshare, (uint32_t self)) {
     char *src = FIELD(char *, self, 4);
     uint32_t len;
     char *p;
@@ -23,29 +23,29 @@ GAME_FN(0x404230, THISCALL, void, Str_Unshare_404230, (uint32_t self)) {
     while (*p++ != 0) len++;
 
     if (len > 0xfffffffdu) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     p = FIELD(char *, self, 4);
     if (p == 0 || (uint8_t)p[-1] == 0 || (uint8_t)p[-1] == 0xff) {
         if (len == 0) {
-            CALL_THIS(0x402850, self, 1);
+            CALL(RefString_Release, self, 1);
             return;
         }
         {
             uint32_t cap = FIELD(uint32_t, self, 0xc);
             if (!(cap <= 0x1f && cap >= len)) {
-                CALL_THIS(0x402850, self, 1);
-                CALL_THIS(0x402aa0, self, len);
+                CALL(RefString_Release, self, 1);
+                CALL(String_Copy, self, len);
             }
         }
     } else {
         if (len == 0) {
             p[-1] = (char)((uint8_t)p[-1] - 1);
-            CALL_THIS(0x402850, self, 0);
+            CALL(RefString_Release, self, 0);
             return;
         }
-        CALL_THIS(0x402aa0, self, len);
+        CALL(String_Copy, self, len);
     }
 
     dst = FIELD(char *, self, 4);

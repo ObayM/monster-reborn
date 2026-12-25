@@ -39,12 +39,12 @@ GAME_FN(0x5ca619, CDECLCALL, uint32_t, SbhAllocBlock_5ca619, (uint32_t n)) {
                     while (p < scan && p[2] == 0)
                         p += 5;
                     if (p == scan) {
-                        p = (uint32_t *)CALL_CDECL(0x5ca922);
+                        p = (uint32_t *)CALL(sbh_AllocNewRegion);
                         if (p == NULL)
                             return 0;
                     }
                 }
-                v = CALL_CDECL(0x5ca9d3, p);
+                v = CALL(sbh_AllocNewGroup, p);
                 *(uint32_t *)p[4] = v;
                 if (*(int32_t *)p[4] == -1)
                     return 0;

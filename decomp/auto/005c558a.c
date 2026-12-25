@@ -33,11 +33,11 @@ GAME_FN(0x5c558a, CDECLCALL, void, CrtSetCtypeTables_5c558a, (void)) {
                 } while (al != 0);
             }
         }
-        CALL_CDECL(0x5cb181, 1, (uint32_t)(uintptr_t)buf, 0x100, (uint32_t)(uintptr_t)ctype,
+        CALL(GetStringTypeA_5cb181, 1, (uint32_t)(uintptr_t)buf, 0x100, (uint32_t)(uintptr_t)ctype,
                    GAME_VAR(uint32_t, 0xa59714), GAME_VAR(uint32_t, 0xa59944), 0);
-        CALL_CDECL(0x5c78e5, GAME_VAR(uint32_t, 0xa59944), 0x100, (uint32_t)(uintptr_t)buf, 0x100,
+        CALL(crtLCMapStringA_5c78e5, GAME_VAR(uint32_t, 0xa59944), 0x100, (uint32_t)(uintptr_t)buf, 0x100,
                    (uint32_t)(uintptr_t)up, 0x100, GAME_VAR(uint32_t, 0xa59714), 0);
-        CALL_CDECL(0x5c78e5, GAME_VAR(uint32_t, 0xa59944), 0x200, (uint32_t)(uintptr_t)buf, 0x100,
+        CALL(crtLCMapStringA_5c78e5, GAME_VAR(uint32_t, 0xa59944), 0x200, (uint32_t)(uintptr_t)buf, 0x100,
                    (uint32_t)(uintptr_t)lo, 0x100, GAME_VAR(uint32_t, 0xa59714), 0);
         for (i = 0; i < 0x100; i++) {
             if (ctype[i] & 1) {

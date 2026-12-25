@@ -25,7 +25,7 @@ GAME_FN(0x491ea0, THISCALL, uint32_t, Timer_GetMs_491ea0, (uint8_t *self)) {
         return 0xffffffffu;
     }
 
-    return CALL_STD(0x5c5000,
+    return CALL(alldiv_5c5000,
                     *(uint32_t *)(frame + 0x04),
                     *(uint32_t *)(frame + 0x08),
                     0x2710u, 0);

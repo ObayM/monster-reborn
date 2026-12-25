@@ -17,7 +17,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
 
     switch (GAME_VAR(uint8_t, 0xa55c8a)) {
     case 0x7a:
-        CALL_CDECL(0x5747e0,
+        CALL(Event_Post_Flag,
                    (uint32_t)(self->flag & 1),
                    (uint32_t)self->value,
                    ((uint32_t)GAME_VAR(uint8_t, 0xa55c8b) << 8) | (uint32_t)(self->flag & 1),
@@ -28,41 +28,41 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
     case 0x7c: {
         uint8_t b;
         uint32_t p;
-        b = (uint8_t)CALL_CDECL(0x56a030, (uint32_t)(self->flag & 1));
+        b = (uint8_t)CALL(sub_56a030, (uint32_t)(self->flag & 1));
         GAME_VAR(uint8_t, 0xa55c8b) = b;
         uint32_t side = self->flag & 1;
-        p = CALL_CDECL(0x40cab0);
-        CALL_CDECL(0x5adb10, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);
+        p = CALL(Table_GetEntry);
+        CALL(sub_5adb10, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);
         return 0x7a;
     }
 
     case 0x7d: {
         uint32_t v;
-        v = CALL_CDECL(0x4022e0, (uint32_t)self->value);
-        CALL_CDECL(0x40c940, (uint32_t)(self->flag & 1), 6, v & 0xffff, 0);
+        v = CALL(Card_GetId, (uint32_t)self->value);
+        CALL(sub_40c940, (uint32_t)(self->flag & 1), 6, v & 0xffff, 0);
         return 0x7c;
     }
 
     case 0x80:
-        if (CALL_CDECL(0x570b40, (uint32_t)(self->flag & 1)) != 0) {
-            if (CALL_CDECL(0x56a000, (uint32_t)(self->flag & 1)) != 0) {
+        if (CALL(sub_570b40, (uint32_t)(self->flag & 1)) != 0) {
+            if (CALL(CountActiveSlots_56a000, (uint32_t)(self->flag & 1)) != 0) {
                 uint32_t v;
                 uint32_t r;
-                v = CALL_CDECL(0x4022e0, (uint32_t)self->value);
-                r = CALL_CDECL(0x599e30, (uint32_t)(self->flag & 1), v, 0);
+                v = CALL(Card_GetId, (uint32_t)self->value);
+                r = CALL(Selection_Build, (uint32_t)(self->flag & 1), v, 0);
                 if (r != 0) {
                     uint32_t f;
                     uint32_t g;
                     f = (uint32_t)(self->flag & 1);
-                    g = GAME_VAR(uint32_t, 0xa54e5c);
+                    g = GAME_VAR(uint32_t, Duel_Seats);
                     if (((((g >> 1) & 3) >> f) & 1) != 0) {
-                        CALL_CDECL(0x5af5a0,
+                        CALL(sub_5af5a0,
                                    (uint32_t)(self->flag & 1),
                                    (uint32_t)self->value,
                                    0);
                         return 0x7c;
                     }
-                    CALL_CDECL(0x5bf800, 0x1a);
+                    CALL(sub_5bf800, 0x1a);
                     return 0x7d;
                 }
             }

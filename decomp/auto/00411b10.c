@@ -9,7 +9,7 @@ GAME_FN(0x411b10, THISCALL, uint32_t, sub_411b10, (uint8_t *self, uint32_t arg0,
         eax = (eax & 0xffffff00u) | new_value;
         self[0x1060] = new_value;
         if (new_value != old) {
-            CALL_CDECL(0x5c0360, eax);
+            CALL(sub_5c0360, eax);
         }
     }
     return 0;

@@ -6,11 +6,11 @@ GAME_FN(0x5c64e4, CDECLCALL, uint32_t, sub_5c64e4,
          uint32_t *param_5, uint32_t param_6, uint32_t param_7, uint32_t param_8))
 {
     if (param_5[0] != 0x19930520u) {
-        CALL_CDECL(0x5c6f1b);
+        CALL(inconsistency_5c6f1b);
     }
     if ((*(uint8_t *)((uint8_t *)param_1 + 4) & 0x66) != 0) {
         if (param_5[1] != 0 && param_6 == 0) {
-            CALL_CDECL(0x5c6839, param_2, param_4, (uint32_t)param_5, 0xffffffffu);
+            CALL(sub_5c6839, param_2, param_4, (uint32_t)param_5, 0xffffffffu);
         }
     } else {
         if (param_5[3] != 0) {
@@ -23,7 +23,7 @@ GAME_FN(0x5c64e4, CDECLCALL, uint32_t, sub_5c64e4,
                     return r;
                 }
             }
-            CALL_CDECL(0x5c657f, (uint32_t)param_1, param_2, param_3, param_4,
+            CALL(sub_5c657f, (uint32_t)param_1, param_2, param_3, param_4,
                        (uint32_t)param_5, param_8, param_6, param_7);
         }
     }

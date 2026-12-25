@@ -39,7 +39,7 @@ GAME_FN(0x4a1ea0, THISCALL, uint32_t, sub_4a1ea0,
 {
     uint32_t img2 = FIELD(uint32_t, arg1, 0x08);
 
-    if (CALL_THIS(0x497c60, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
+    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
         return 0;
 
     uint32_t v84 = FIELD(uint32_t, self, 0x84);

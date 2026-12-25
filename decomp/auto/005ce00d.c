@@ -9,7 +9,7 @@ GAME_FN(0x5ce00d, CDECLCALL, uint32_t, osfhandle_5ce00d, (uint32_t fd)) {
             return FIELD(uint32_t, ent, 0);
         }
     }
-    *(uint32_t *)CALL_CDECL(0x5c8513) = 9;
-    *(uint32_t *)CALL_CDECL(0x5c851c) = 0;
+    *(uint32_t *)CALL(sub_5c8513) = 9;
+    *(uint32_t *)CALL(sub_5c851c) = 0;
     return 0xffffffff;
 }

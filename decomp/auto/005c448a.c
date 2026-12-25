@@ -10,7 +10,7 @@ GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint1
     uint32_t unknown = 0, n = 0, len;
 
     if (!dest) {
-        if (!SYSTEM_LOCALE) return CALL_CDECL(0x5c360e, src);
+        if (!SYSTEM_LOCALE) return CALL(StrLenW_5c360e, src);
         len = CALL_STD(WideCharToMultiByte, CODE_PAGE, 0x220, src, -1, 0, 0, 0, &unknown);
         if (len && !unknown) return len - 1;
         goto fail;
@@ -27,7 +27,7 @@ GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint1
     }
 
     if (MAX_CHAR_BYTES == 1) {
-        count = CALL_CDECL(0x5c4639, src, count);
+        count = CALL(WStrLenBounded_5c4639, src, count);
         len = CALL_STD(WideCharToMultiByte, CODE_PAGE, 0x220, src, count, dest, count, 0, &unknown);
         if (!len || unknown) goto fail;
         return dest[len - 1] ? len : len - 1;
@@ -53,6 +53,6 @@ GAME_FN(0x5c448a, CDECLCALL, uint32_t, wcstombs_5c448a, (char *dest, const uint1
     return n;
 
 fail:
-    *(uint32_t *)CALL_CDECL(0x5c8513) = 42;   /* EILSEQ */
+    *(uint32_t *)CALL(sub_5c8513) = 42;   /* EILSEQ */
     return -1;
 }

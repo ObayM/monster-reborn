@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a record's format/flags against global settings and a helper lookup */
-GAME_FN(0x581d60, CDECLCALL, uint32_t, sub_581d60_581d60, (uint8_t *param_1)) {
+GAME_FN(0x581d60, CDECLCALL, uint32_t, sub_581d60, (uint8_t *param_1)) {
     uint16_t hi = FIELD(uint16_t, param_1, 0x12);
     uint16_t lo = FIELD(uint16_t, param_1, 0x10);
     uint32_t combined = ((uint32_t)hi << 16) | lo;
@@ -21,7 +21,7 @@ GAME_FN(0x581d60, CDECLCALL, uint32_t, sub_581d60_581d60, (uint8_t *param_1)) {
         return 0;
     }
 
-    if (CALL_CDECL(0x56c510, global & 1, (global >> 8) & 7) == 0) {
+    if (CALL(sub_56c510, global & 1, (global >> 8) & 7) == 0) {
         return 0;
     }
 

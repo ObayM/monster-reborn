@@ -49,20 +49,20 @@ GAME_FN(0x4446d0, THISCALL, uint32_t, sub_4446d0,
         uint32_t y1 = i3 + q1a2 + a4;
         uint32_t op1 = (kind == 1) ? 4u : 2u;
 
-        (void)CALL_THIS(0x444540, self, a1, op1, x1, y1, a5);
+        (void)CALL(sub_444540, self, a1, op1, x1, y1, a5);
 
         uint32_t x2 = rem1a2 + (uint32_t)q2 + i2 + a3;
         uint32_t y2 = q1a2 + (uint32_t)rem2 + i3 + a4;
         uint32_t op2 = (kind == 1) ? 1u : 3u;
 
-        return CALL_THIS(0x444540, self, a1, op2, x2, y2, a5);
+        return CALL(sub_444540, self, a1, op2, x2, y2, a5);
     }
 
     if (kind == 3) {
         uint32_t x3 = (uint32_t)(q2 / 2) + i2 + rem1a2 + a3;
         uint32_t y3 = (uint32_t)(rem2 / 2) + i3 + q1a2 + a4;
 
-        return CALL_THIS(0x444540, self, a1, 5u, x3, y3, a5);
+        return CALL(sub_444540, self, a1, 5u, x3, y3, a5);
     }
 
     return (uint32_t)kind - 3u;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* converts a packed 0x00BBGGRR colour to the pixel format selected by this+0x74 */
-GAME_FN(0x4aa8d0, THISCALL, uint32_t, Color_ConvertToPixelFormat_4aa8d0, (uint8_t *self, uint32_t c)) {
+GAME_FN(0x4aa8d0, THISCALL, uint32_t, Color_ConvertToPixelFormat, (uint8_t *self, uint32_t c)) {
     uint32_t r, g, b, t;
     if (c == 0xffffffff) return 0xffffffff;
     r = c & 0xff;

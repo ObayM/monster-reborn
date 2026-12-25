@@ -9,7 +9,7 @@ struct HoldObj {
 };
 _Static_assert(offsetof(HoldObj, obj) == 4, "HoldObj");
 
-GAME_FN(0x495170, THISCALL, void, HoldObj_Dispose_495170, (HoldObj *self)) {
+GAME_FN(0x495170, THISCALL, void, HoldObj_Dispose, (HoldObj *self)) {
     if (self->active != 0 && self->obj != NULL) {
         void *obj = self->obj;
         uint32_t *vtbl = *(uint32_t **)obj;

@@ -2,11 +2,11 @@
 
 /* blends a source scanline buffer onto a destination buffer, skipping a key color,
    either by straight row-major traversal or by fractional-stepped traversal */
-GAME_FN(0x498a40, THISCALL, uint32_t, Blit_BlendAvg_498a40,
+GAME_FN(0x498a40, THISCALL, uint32_t, Blit_BlendAvg,
         (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6))
 {
     void *obj = (void *)(size_t)FIELD(uint32_t, (void *)(size_t)a1, 8);
-    uint32_t rc = CALL_THIS(0x4978d0, self, a1, a2, a3, a4, a5, a6);
+    uint32_t rc = CALL(Rect_AdjustSource, self, a1, a2, a3, a4, a5, a6);
     uint32_t iVar8, dx, dy, stride1, stride2, src0, dst0, key;
     uint8_t mode;
 

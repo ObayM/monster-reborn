@@ -5,16 +5,16 @@ GAME_FN(0x4797e0, THISCALL, uint32_t, sub_4797e0, (uint32_t *self)) {
     uint32_t this_ = (uint32_t)self;
     uint32_t a = this_ + 0x5cc;
     uint32_t b = this_ + 0x7e0;
-#define BIND(x, w, c) CALL_THIS(0x566420, this_, (x), (w), (c))
-    CALL_THIS(0x566270, this_);
-    CALL_THIS(0x4a6580, a);
-    CALL_THIS(0x547810, b);
+#define BIND(x, w, c) CALL(sub_566420, this_, (x), (w), (c))
+    CALL(sub_566270, this_);
+    CALL(sub_4a6580, a);
+    CALL(sub_547810, b);
     FIELD(uint32_t, self, 0) = 0x5db9b0;
     GAME_VAR(uint32_t, 0x5f33bc) = this_;
     FIELD(uint32_t, self, 0x9f8) = 0;
-    CALL_THIS(0x566330, this_, a);
+    CALL(PtrArray_Push, this_, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, b, 0), 0x18), b, 0xf);
-    CALL_THIS(0x566330, this_, b);
+    CALL(PtrArray_Push, this_, b);
     BIND(0, a, 1);
     BIND(1, a, 0x48);
     BIND(1, a, 0xc8);

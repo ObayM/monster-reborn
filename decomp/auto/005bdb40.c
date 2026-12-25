@@ -4,13 +4,13 @@
 GAME_FN(0x5bdb40, CDECLCALL, uint32_t, sub_5bdb40, (void)) {
     uint32_t v, t;
 
-    if (CALL_CDECL(0x5bd2d0) == 0) {
+    if (CALL(sub_5bd2d0) == 0) {
         return 1;
     }
     v = GAME_VAR(uint32_t, 0xa58260);
     switch (v & 7) {
     case 0:
-        CALL_CDECL(0x5bd210);
+        CALL(Packet_Build);
         goto update_zero;
     case 1:
         if ((v & 8) == 0) {
@@ -20,8 +20,8 @@ GAME_FN(0x5bdb40, CDECLCALL, uint32_t, sub_5bdb40, (void)) {
         GAME_VAR(uint32_t, 0xa58260) = v ^ t;
         return 0;
     case 2:
-        if (CALL_CDECL(0x444210) != 0) {
-            CALL_CDECL(0x5bd2a0);
+        if (CALL(sub_444210) != 0) {
+            CALL(Net_SendCmd_f005);
             goto update_zero;
         }
         v = GAME_VAR(uint32_t, 0xa58260);

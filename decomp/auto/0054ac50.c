@@ -15,11 +15,11 @@ struct TreeIterator {
 _Static_assert(offsetof(TreeIterator, node) == 0, "TreeIterator");
 
 /* advances an RB-tree iterator to its in-order successor */
-GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next_54ac50, (TreeIterator *self)) {
+GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next, (TreeIterator *self)) {
     uint32_t lock1, lock2;
     TreeNode *cur, *sentinel, *right;
 
-    CALL_THIS(0x5c1e2d, &lock1);
+    CALL(CritSec_Enter, &lock1);
 
     cur = self->node;
     sentinel = GAME_VAR(TreeNode *, 0xa52e88);
@@ -28,7 +28,7 @@ GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next_54ac50, (TreeIterator *s
     if (right != sentinel) {
         TreeNode *p, *n, *sent2;
 
-        CALL_THIS(0x5c1e2d, &lock2);
+        CALL(CritSec_Enter, &lock2);
         p = right;
         n = p->left;
         sent2 = GAME_VAR(TreeNode *, 0xa52e88);
@@ -36,7 +36,7 @@ GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next_54ac50, (TreeIterator *s
             p = n;
             n = p->left;
         }
-        CALL_THIS(0x5c1ec9, &lock2);
+        CALL_THIS(AT_sub_5c1ec9, &lock2);
         self->node = p;
         cur = p;
     } else {
@@ -54,5 +54,5 @@ GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next_54ac50, (TreeIterator *s
         }
     }
 
-    return CALL_THIS(0x5c1ec9, &lock1);
+    return CALL_THIS(AT_sub_5c1ec9, &lock1);
 }

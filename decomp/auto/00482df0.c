@@ -29,7 +29,7 @@ static void SVElem_AssignInline_482df0(SVElem *d, SVElem *s) {
 }
 
 /* vector<SharedRef>::insert(pos, n, value) */
-GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN_482df0, (SVec *self, SVElem *pos, uint32_t n, SVElem *val)) {
+GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN, (SVec *self, SVElem *pos, uint32_t n, SVElem *val)) {
     SVElem *end = self->end;
     if (n <= (uint32_t)(((int32_t)((char *)self->cap - (char *)end)) >> 4)) {
         if (n <= (uint32_t)(((int32_t)((char *)end - (char *)pos)) >> 4)) {
@@ -37,7 +37,7 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN_482df0, (SVec *self, SVEl
                 SVElem *d = end;
                 SVElem *s;
                 for (s = end - n; s != end; s++) {
-                    CALL_CDECL(0x4830d0, d, s);
+                    CALL(ShRef_CopyConstruct, d, s);
                     d++;
                 }
                 end = self->end;
@@ -64,18 +64,18 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN_482df0, (SVec *self, SVEl
             SVElem *d;
             int32_t cnt;
             for (q = pos; q != end; q++) {
-                CALL_CDECL(0x4830d0, p, q);
+                CALL(ShRef_CopyConstruct, p, q);
                 p++;
             }
             d = self->end;
             cnt = (int32_t)n - (((int32_t)((char *)d - (char *)pos)) >> 4);
             for (; cnt != 0; cnt--) {
-                CALL_CDECL(0x4830d0, d, val);
+                CALL(ShRef_CopyConstruct, d, val);
                 d++;
             }
             end = self->end;
             for (; pos != end; pos++) {
-                CALL_THIS(0x4433f0, pos, val);
+                CALL(SharedRef_Assign, pos, val);
             }
             self->end = (SVElem *)((char *)self->end + n * 16);
             return;
@@ -96,26 +96,26 @@ GAME_FN(0x482df0, THISCALL, void, SharedRefVec_InsertN_482df0, (SVec *self, SVEl
         newcap = (int32_t)len + oldlen;
         alloc = newcap;
         if (alloc < 0) alloc = 0;
-        mem = (SVElem *)CALL_CDECL(0x54a1d0, (uint32_t)alloc << 4);
+        mem = (SVElem *)CALL(new_54a1d0, (uint32_t)alloc << 4);
         d = mem;
         for (s = self->begin; s != pos; s++) {
-            CALL_CDECL(0x4830d0, d, s);
+            CALL(ShRef_CopyConstruct, d, s);
             d++;
         }
         for (cnt = n; cnt != 0; cnt--) {
-            CALL_CDECL(0x4830d0, d, val);
+            CALL(ShRef_CopyConstruct, d, val);
             d++;
         }
         e = self->end;
         for (s = pos; s != e; s++) {
-            CALL_CDECL(0x4830d0, d, s);
+            CALL(ShRef_CopyConstruct, d, s);
             d++;
         }
         e = self->end;
         for (s = self->begin; s != e; s++) {
             CALL_THIS(((uint32_t *)s->vtbl)[0], s, 0);
         }
-        CALL_CDECL(0x54a2d0, self->begin);
+        CALL(sub_54a2d0, self->begin);
         {
             SVElem *ob = self->begin;
             self->cap = (SVElem *)((char *)mem + (uint32_t)newcap * 16);

@@ -14,6 +14,6 @@ GAME_FN(0x487060, THISCALL, uint32_t, sub_487060, (uint8_t *self)) {
     FIELD(uint8_t, self, 0x4) = ((int32_t)newValue <= 0x180) ? 1 : 0;
 
     if (newValue == 0x88)
-        return CALL_CDECL(0x5c03d0, 0x1000000c, 0);
+        return CALL(sub_5c03d0, 0x1000000c, 0);
     return newValue;
 }

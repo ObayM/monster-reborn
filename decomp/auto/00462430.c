@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
 /* builds a string, updates two timers, and passes a shared ref to a virtual method */
-GAME_FN(0x462430, THISCALL, void, sub_462430_462430, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
+GAME_FN(0x462430, THISCALL, void, sub_462430, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)) {
     /* a2..a5 are a list node passed by value: table, object, next, prev */
     volatile uint32_t *node = STACK_ARGS(uint32_t, 1);
     uint32_t s1[4], s2[4], v[4];
     volatile uint32_t ref[4];
     uint8_t alloc;
 
-    uint32_t r1 = CALL_THIS(0x40e960, s1, a1, &a1);
-    uint32_t r2 = CALL_THIS(0x40e960, s2, 0x5eb5e0, &alloc);
-    CALL_CDECL(0x40eed0, v, r2, r1);
+    uint32_t r1 = CALL(String_Construct, s1, a1, &a1);
+    uint32_t r2 = CALL(String_Construct, s2, 0x5eb5e0, &alloc);
+    CALL(StrCopyAppend_40eed0, v, r2, r1);
 
     {
         uint32_t edi = self + 0x10;
@@ -19,8 +19,8 @@ GAME_FN(0x462430, THISCALL, void, sub_462430_462430, (uint32_t self, uint32_t a1
         CALL_THIS(fn, edi, v[0], v[1], v[2], v[3]);
     }
 
-    CALL_THIS(0x402850, s2, 1);
-    CALL_THIS(0x402850, s1, 1);
+    CALL(RefString_Release, s2, 1);
+    CALL(RefString_Release, s1, 1);
 
     {
         uint32_t p = *(volatile uint32_t *)(self + 0x18);

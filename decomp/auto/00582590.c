@@ -3,26 +3,26 @@
 /* checks a word-array object against an orientation/state record; returns 0, 1, or 2 */
 GAME_FN(0x582590, CDECLCALL, uint32_t, sub_582590, (uint32_t param_1, uint32_t param_2)) {
     if (param_2 != 0) {
-        uint32_t r = CALL_CDECL(0x567c90, param_2);
+        uint32_t r = CALL(InList_567c90, param_2);
         if (r != 0) {
             uint16_t w2 = *(const uint16_t *)(param_2 + 2);
             uint16_t side = (uint16_t)(*(const uint8_t *)(param_1 + 2) & 1);
             uint16_t bits = (uint16_t)(((w2 >> 14) & 1) ^ (w2 & 1));
             if (bits != side) {
                 uint32_t low = *(const uint16_t *)param_2;
-                if (CALL_CDECL(0x402690, low) == 0) {
-                    uint32_t r1 = CALL_CDECL(0x583440, param_2, 0);
+                if (CALL(sub_402690, low) == 0) {
+                    uint32_t r1 = CALL(sub_583440, param_2, 0);
                     uint8_t side8 = (uint8_t)(*(const uint8_t *)(param_1 + 2) & 1);
                     if ((uint8_t)r1 == side8) {
-                        uint32_t r2 = CALL_CDECL(0x583440, param_2, 0);
+                        uint32_t r2 = CALL(sub_583440, param_2, 0);
                         uint8_t ah = (uint8_t)((r2 >> 8) & 0xff);
                         if (ah <= 4) {
                             int32_t i;
                             for (i = 0; i < 5; i++) {
                                 uint32_t s = *(const uint8_t *)(param_1 + 2) & 1u;
-                                if (CALL_CDECL(0x56c510, s, (uint32_t)i) != 0) {
+                                if (CALL(sub_56c510, s, (uint32_t)i) != 0) {
                                     s = *(const uint8_t *)(param_1 + 2) & 1u;
-                                    if (CALL_CDECL(0x582520, param_2, s, (uint32_t)i) != 0) {
+                                    if (CALL(Check_582520, param_2, s, (uint32_t)i) != 0) {
                                         return 2;
                                     }
                                 }

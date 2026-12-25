@@ -5,7 +5,7 @@ static void ReleaseData_48e4c0(uint32_t p) {
         uint8_t *q = (uint8_t *)(uintptr_t)(p - 1);
         uint8_t c = *q;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)q);
+            CALL(sub_54a2d0, (uint32_t)(uintptr_t)q);
         } else {
             *q = (uint8_t)(c - 1);
         }
@@ -16,8 +16,8 @@ static void ReleaseData_48e4c0(uint32_t p) {
 GAME_FN(0x48e4c0, CDECLCALL, uint8_t, StringLess_48e4c0, (void *a, void *b)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    uint32_t r1 = CALL_THIS(0x48e5d0, FIELD(uint32_t, b, 4), (uint32_t)(uintptr_t)(frame + 0x1c));
-    uint32_t r2 = CALL_THIS(0x48e5d0, FIELD(uint32_t, a, 4), (uint32_t)(uintptr_t)(frame + 0x0c));
+    uint32_t r1 = CALL(CopyTruncatedString_48e5d0, FIELD(uint32_t, b, 4), (uint32_t)(uintptr_t)(frame + 0x1c));
+    uint32_t r2 = CALL(CopyTruncatedString_48e5d0, FIELD(uint32_t, a, 4), (uint32_t)(uintptr_t)(frame + 0x0c));
 
     uint32_t len1 = FIELD(uint32_t, (void *)(uintptr_t)r1, 8);
     uint32_t data1 = FIELD(uint32_t, (void *)(uintptr_t)r1, 4);

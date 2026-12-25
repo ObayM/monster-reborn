@@ -4,11 +4,11 @@
 GAME_FN(0x403cb0, CDECLCALL, uint32_t, sub_403cb0, (uint32_t param_1, uint32_t param_2)) {
     uint32_t r;
 
-    r = CALL_CDECL(0x44b9b0);
+    r = CALL(State_Is6);
     if (r != 0) {
         return r;
     }
-    r = CALL_CDECL(0x44b980);
+    r = CALL(sub_44b980);
     if (r != 0) {
         return r;
     }

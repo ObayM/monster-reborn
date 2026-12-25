@@ -13,12 +13,12 @@ _Static_assert(offsetof(Obj403090, flag) == 4 &&
 
 /* Advances/clears the current entry if the handle dispatch succeeds. */
 GAME_FN(0x403090, THISCALL, void, sub_403090, (Obj403090 *self)) {
-    if ((uint8_t)CALL_CDECL(0x5c0490, self->cur) != 0) {
+    if ((uint8_t)CALL(Handle_Dispatch, self->cur) != 0) {
         uint32_t next = self->next;
         if (next != 0) {
             self->next = 0;
             self->cur = next;
-            CALL_CDECL(0x5c03d0, next, 0);
+            CALL(sub_5c03d0, next, 0);
         } else {
             self->flag = 0;
         }

@@ -60,7 +60,7 @@ GAME_FN(0x499190, THISCALL, uint32_t, sub_499190, (uint8_t *self, uint32_t arg1,
     uint32_t self_addr = (uint32_t)(uintptr_t)self;
     uint32_t child = load32_499190(arg1 + 8);
 
-    if (CALL_THIS(0x4978d0, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
+    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
         return 0;
 
     uint32_t width = load32_499190(self_addr + 0x80) - load32_499190(self_addr + 0x78);

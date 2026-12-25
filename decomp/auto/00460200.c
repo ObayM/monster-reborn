@@ -37,7 +37,7 @@ GAME_FN(0x460200, THISCALL, void, sub_460200, (uint32_t self, uint32_t rd)) {
 
         tval = (uint32_t)FIELD(int32_t, self, 0xf4) -
                (uint32_t)FIELD(int32_t, self, 0xe4) + (uint32_t)ebp;
-        CALL_THIS(0x45ffa0, self, obj, 0, FIELD(uint32_t, self, 0xec), tval, 0x100);
+        CALL(sub_45ffa0, self, obj, 0, FIELD(uint32_t, self, 0xec), tval, 0x100);
 
         clamp = 0xff;
         a8 = FIELD(int32_t, self, 0xa8);
@@ -58,7 +58,7 @@ GAME_FN(0x460200, THISCALL, void, sub_460200, (uint32_t self, uint32_t rd)) {
                   FIELD(uint32_t, self, 0xec), FIELD(uint32_t, self, 0xf8),
                   (uint32_t)clamp, 0, 0, 0);
 
-        CALL_THIS(0x45ffa0, self, obj, 1, FIELD(uint32_t, self, 0xec),
+        CALL(sub_45ffa0, self, obj, 1, FIELD(uint32_t, self, 0xec),
                   (uint32_t)FIELD(int32_t, self, 0x100) - (uint32_t)ebp, 0x100);
         return;
     }
@@ -71,7 +71,7 @@ GAME_FN(0x460200, THISCALL, void, sub_460200, (uint32_t self, uint32_t rd)) {
         FIELD(int32_t, self, 0x9c) +=
             (int32_t)((uint32_t)(flag == 1) - (uint32_t)(flag == 0));
 
-        CALL_THIS(0x45ffa0, self, obj, 0, FIELD(uint32_t, self, 0xec),
+        CALL(sub_45ffa0, self, obj, 0, FIELD(uint32_t, self, 0xec),
                   FIELD(uint32_t, self, 0xf4), 0x100);
 
         *tmp_slot = 7;
@@ -89,7 +89,7 @@ GAME_FN(0x460200, THISCALL, void, sub_460200, (uint32_t self, uint32_t rd)) {
                   FIELD(uint32_t, self, 0xec), FIELD(uint32_t, self, 0xf8),
                   0, 0, 0);
 
-        CALL_THIS(0x45ffa0, self, obj, 1, FIELD(uint32_t, self, 0xec),
+        CALL(sub_45ffa0, self, obj, 1, FIELD(uint32_t, self, 0xec),
                   FIELD(uint32_t, self, 0xfc), 0x100);
         return;
     }
@@ -180,7 +180,7 @@ GAME_FN(0x460200, THISCALL, void, sub_460200, (uint32_t self, uint32_t rd)) {
         p = flag ? FIELD(uint32_t, self, 0xf4) : FIELD(uint32_t, self, 0xfc);
         alpha = ((uint32_t)0x80 - (uint32_t)a8) << 1;
 
-        CALL_THIS(0x45ffa0, self, obj, zeroF, FIELD(uint32_t, self, 0xec),
+        CALL(sub_45ffa0, self, obj, zeroF, FIELD(uint32_t, self, 0xec),
                   p, alpha);
 
         c = flag ? FIELD(int32_t, self, 0xfc) : FIELD(int32_t, self, 0xf4);
@@ -191,7 +191,7 @@ GAME_FN(0x460200, THISCALL, void, sub_460200, (uint32_t self, uint32_t rd)) {
                       (uint32_t)clamp);
         t = t / 128;
 
-        CALL_THIS(0x45ffa0, self, obj, flag, FIELD(uint32_t, self, 0xec),
+        CALL(sub_45ffa0, self, obj, flag, FIELD(uint32_t, self, 0xec),
                   (uint32_t)t + (uint32_t)c, 0x100);
     }
 }

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0_5865c0, (uint8_t *p)) {
+GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
     uint32_t w = (uint32_t)(*(uint16_t *)(p + 2));
     uint32_t esi = 1u - (w & 1u);
     if (*(uint8_t *)(p + 4) & 4u) {
@@ -15,7 +15,7 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0_5865c0, (uint8_t *p)) {
         al = (al + 4u) & 0xfu;
         uint32_t a3 = (al << 4) | 3u;
         uint32_t a2 = (uint32_t)(*(uint16_t *)p);
-        CALL_CDECL(0x579790, esi, a2, a3);
+        CALL(Dispatch_579790, esi, a2, a3);
         return 0;
     }
 
@@ -27,19 +27,19 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0_5865c0, (uint8_t *p)) {
             return 0x7eu;
         }
         uint32_t card = (uint32_t)(*(uint16_t *)(0xa56434u + 0xd44u * a + 4u * idx0)) & 0xfffu;
-        CALL_CDECL(0x578430, esi, card);
+        CALL(sub_578430, esi, card);
         uint32_t idx1 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
-        uint32_t id = CALL_CDECL(0x4022e0, card);
+        uint32_t id = CALL(Card_GetId, card);
         uint32_t p1 = (esi ? 0x8000u : 0u) | 0x1fu;
-        CALL_CDECL(0x5b9170, p1, id, idx1, 0u);
-        uint32_t v = CALL_CDECL(0x4025d0, card);
+        CALL(Event_Post_5b9170, p1, id, idx1, 0u);
+        uint32_t v = CALL(Bits_Get20, card);
         if ((uint16_t)v < 0x15u) {
-            uint32_t v2 = CALL_CDECL(0x4027b0, card);
+            uint32_t v2 = CALL(sub_4027b0, card);
             if ((uint16_t)v2 >= 0x5dcu) {
                 uint32_t idx2 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
-                uint32_t r = CALL_CDECL(0x5700f0, esi, 0xbu, idx2);
+                uint32_t r = CALL(sub_5700f0, esi, 0xbu, idx2);
                 uint32_t idx3 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
-                CALL_CDECL(0x579310, esi, idx3, r, 1u);
+                CALL(sub_579310, esi, idx3, r, 1u);
                 return 0x7fu;
             }
         }
@@ -60,22 +60,22 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0_5865c0, (uint8_t *p)) {
                 uint32_t b2 = (b >> 1) & 1u;
                 uint32_t ww = (uint32_t)(*(uint16_t *)(p + 2));
                 uint32_t p1 = ((ww & 1u) << 15) | 8u;
-                CALL_CDECL(0x5b9170, p1, esi, i << 8, 0u);
+                CALL(Event_Post_5b9170, p1, esi, i << 8, 0u);
                 if (b2 == 0) {
-                    CALL_CDECL(0x575160, esi, i, 1u);
-                    CALL_CDECL(0x578430, esi, entry);
+                    CALL(sub_575160, esi, i, 1u);
+                    CALL(sub_578430, esi, entry);
                     uint32_t ev = (esi ? 0x8000u : 0u) | 0xf1u;
-                    CALL_CDECL(0x5b9170, ev, 0x1eu, 0u, 0u);
-                    uint32_t v = CALL_CDECL(0x4027b0, entry);
+                    CALL(Event_Post_5b9170, ev, 0x1eu, 0u, 0u);
+                    uint32_t v = CALL(sub_4027b0, entry);
                     if ((uint16_t)v < 0x5dcu) {
-                        CALL_CDECL(0x575160, esi, i, 0u);
+                        CALL(sub_575160, esi, i, 0u);
                     } else {
-                        CALL_CDECL(0x577880, (uint32_t)p, esi, i);
+                        CALL(BitFlag_Test, (uint32_t)p, esi, i);
                     }
                 } else {
-                    uint32_t v = CALL_CDECL(0x56f690, esi, i);
+                    uint32_t v = CALL(sub_56f690, esi, i);
                     if ((int32_t)v >= 0x5dc) {
-                        CALL_CDECL(0x577880, (uint32_t)p, esi, i);
+                        CALL(BitFlag_Test, (uint32_t)p, esi, i);
                     }
                 }
             }

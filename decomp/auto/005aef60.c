@@ -15,15 +15,15 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, sub_5aef60, (uint32_t param_1, uint32_t p
         do {
             uint32_t id = (uint32_t)GAME_VAR(uint16_t, 0xa56434 + esi + i * 4u) & 0xfffu;
             if (id != 0) {
-                uint16_t t1 = (uint16_t)CALL_CDECL(0x4025d0, id);
+                uint16_t t1 = (uint16_t)CALL(Bits_Get20, id);
                 if (t1 < 0x15) {
-                    uint16_t t2 = (uint16_t)CALL_CDECL(0x402740, id);
+                    uint16_t t2 = (uint16_t)CALL(sub_402740, id);
                     if (t2 == 0) {
-                        uint32_t cid = CALL_CDECL(0x4022e0, id);
-                        uint32_t r = CALL_CDECL(0x5ae3e0, param_2, 1, cid, id);
+                        uint32_t cid = CALL(Card_GetId, id);
+                        uint32_t r = CALL(sub_5ae3e0, param_2, 1, cid, id);
                         if (r == 0) {
-                            uint32_t v1 = (uint32_t)(uint16_t)CALL_CDECL(0x402800, id);
-                            uint32_t v2 = CALL_CDECL(0x4027b0, id) & 0xffffu;
+                            uint32_t v1 = (uint32_t)(uint16_t)CALL(sub_402800, id);
+                            uint32_t v2 = CALL(sub_4027b0, id) & 0xffffu;
                             uint32_t cost = v1 + v2;
                             if ((int32_t)cost < (int32_t)bestCost) {
                                 bestCost = cost;
@@ -46,13 +46,13 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, sub_5aef60, (uint32_t param_1, uint32_t p
         do {
             uint32_t id = (uint32_t)GAME_VAR(uint16_t, param_1 + esi + 0x6d0u + i * 4u) & 0xfffu;
             if (id != 0) {
-                uint16_t t1 = (uint16_t)CALL_CDECL(0x4025d0, id);
+                uint16_t t1 = (uint16_t)CALL(Bits_Get20, id);
                 if (t1 < 0x15) {
-                    uint32_t cid = CALL_CDECL(0x4022e0, id);
-                    uint32_t r = CALL_CDECL(0x5ae3e0, param_2, 1, cid, id);
+                    uint32_t cid = CALL(Card_GetId, id);
+                    uint32_t r = CALL(sub_5ae3e0, param_2, 1, cid, id);
                     if (r == 0) {
-                        uint32_t v1 = (uint32_t)(uint16_t)CALL_CDECL(0x402800, id);
-                        uint32_t v2 = CALL_CDECL(0x4027b0, id) & 0xffffu;
+                        uint32_t v1 = (uint32_t)(uint16_t)CALL(sub_402800, id);
+                        uint32_t v2 = CALL(sub_4027b0, id) & 0xffffu;
                         uint32_t cost = v1 + v2;
                         if ((int32_t)cost < (int32_t)bestCost) {
                             bestCost = cost;
@@ -73,11 +73,11 @@ GAME_FN(0x5aef60, CDECLCALL, uint32_t, sub_5aef60, (uint32_t param_1, uint32_t p
         i = 0;
         do {
             uint32_t id = (uint32_t)GAME_VAR(uint16_t, param_1 + esi + 0x6d0u + i * 4u) & 0xfffu;
-            uint32_t cid = CALL_CDECL(0x4022e0, id);
-            uint32_t r = CALL_CDECL(0x5ae3e0, param_2, 1, cid, id);
+            uint32_t cid = CALL(Card_GetId, id);
+            uint32_t r = CALL(sub_5ae3e0, param_2, 1, cid, id);
             if (r == 0) {
-                uint32_t v1 = (uint32_t)(uint16_t)CALL_CDECL(0x402800, id);
-                uint32_t v2 = CALL_CDECL(0x4027b0, id) & 0xffffu;
+                uint32_t v1 = (uint32_t)(uint16_t)CALL(sub_402800, id);
+                uint32_t v2 = CALL(sub_4027b0, id) & 0xffffu;
                 uint32_t cost = v1 + v2;
                 if ((int32_t)cost < (int32_t)bestCost) {
                     bestCost = cost;

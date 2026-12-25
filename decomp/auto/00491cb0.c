@@ -72,7 +72,7 @@ GAME_FN(0x491cb0, THISCALL, uint32_t, ScalarDeletingDestructor_491cb0, (uint8_t 
     *(uint32_t *)(obj + 0x3c) = 0x5dbf58u;
 
     if (flags & 1u) {
-        CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)obj);
+        CALL(sub_54a2d0, (uint32_t)(uintptr_t)obj);
     }
 
     return (uint32_t)(uintptr_t)obj;

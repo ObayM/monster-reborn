@@ -36,7 +36,7 @@ GAME_FN(0x55ab20, CDECLCALL, uint32_t, DrawRotated_55ab20,
 
     uint32_t *src_vt = (uint32_t *)*src;
     CALL_THIS(src_vt[0x38 / 4], src, frame + 0x14, frame + 0x0c);
-    CALL_CDECL(0x558bc0);
+    CALL(sub_558bc0);
 
     int32_t outer_count = *(int32_t *)(frame + 0x0c);
     uint32_t uVar4 = ((uint32_t)0x100u - (uint32_t)angle) * 2u;

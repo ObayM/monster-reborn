@@ -4,7 +4,7 @@
 GAME_FN(0x413890, THISCALL, uint32_t, Ctor_413890, (uint32_t self)) {
     uint8_t high;
 
-    CALL_THIS(0x549520, self);
+    CALL(sub_549520, self);
     high = (uint8_t)(self >> 24);
     *(uint8_t *)(self + 0x5c) = high;
     *(uint32_t *)(self + 0x60) = 0;

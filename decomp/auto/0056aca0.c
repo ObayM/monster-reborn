@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* scans a per-byte table and calls 0x5695e0 for entries matching param_2 */
+/* scans a per-byte table and calls TableSlot_Remove for entries matching param_2 */
 GAME_FN(0x56aca0, CDECLCALL, uint32_t, sub_56aca0, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
     uint32_t esi = param_1 & 0xffu;
     uint32_t edi = (param_1 >> 8) & 0xffu;
@@ -44,7 +44,7 @@ GAME_FN(0x56aca0, CDECLCALL, uint32_t, sub_56aca0, (uint32_t param_1, uint32_t p
             }
 
             if ((uint16_t)ecx == (uint16_t)param_2) {
-                CALL_CDECL(0x5695e0, esi, edi, ebx);
+                CALL(TableSlot_Remove, esi, edi, ebx);
                 eax_state = (uint32_t)param_3;
 
                 if (param_3 == 0) {

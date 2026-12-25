@@ -9,7 +9,7 @@ GAME_FN(0x40f0a0, THISCALL, void *, Obj_ScalarDelete_40f0a0, (uint8_t *self, uin
         }
     }
     if (flags & 1) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
     return self;
 }

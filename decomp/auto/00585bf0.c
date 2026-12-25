@@ -6,15 +6,15 @@ GAME_FN(0x585bf0, CDECLCALL, uint16_t, sub_585bf0, (uint32_t param)) {
         return 0;
     {
         uint32_t obj = param;
-        if (CALL_CDECL(0x583470, obj, 0, &param) != 0) {
+        if (CALL(sub_583470, obj, 0, &param) != 0) {
             uint32_t v = param;
             uint32_t lo = v & 0xffu;
             uint32_t hi = (v >> 8) & 0xffu;
             uint32_t off = hi * 0x90u + (lo & 1u) * 0xd44u;
             if ((*(const uint32_t *)(uintptr_t)(0xa55d74u + off) & 0xfffu) != 0 &&
                 (*(const uint8_t *)(uintptr_t)(0xa55d7au + off) & 2u) != 0) {
-                if ((uint16_t)CALL_CDECL(0x56f6d0, lo, hi) == 1u)
-                    CALL_CDECL(0x577880, obj, lo, hi);
+                if ((uint16_t)CALL(sub_56f6d0, lo, hi) == 1u)
+                    CALL(BitFlag_Test, obj, lo, hi);
             }
         }
     }

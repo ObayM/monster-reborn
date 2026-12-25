@@ -16,19 +16,19 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
     uint32_t state;
     uint32_t r;
 
-    edi = CALL_CDECL(0x5709d0, p->flags & 1, 0x60f);
+    edi = CALL(sub_5709d0, p->flags & 1, 0x60f);
     d = GAME_VAR(uint32_t, 0xa55c8c);
     if (((d & 0xffffu) >> 8) == 0) {
         uint32_t eax = (d & 0xffff0000u) | (uint32_t)p->flags;
         uint32_t ecx = ((uint32_t)(p->flags & 0xffu) >> 1) & 0x1fu;
         eax = (eax << 15) | 0x94u;
-        CALL_CDECL(0x5b9170, eax, ecx, 0, 0);
+        CALL(Event_Post_5b9170, eax, ecx, 0, 0);
         p->count = 0;
-        r = CALL_CDECL(0x570bb0, p->flags & 1);
+        r = CALL(sub_570bb0, p->flags & 1);
         if (r == 0) return 0xffffffffu;
         if (edi == 0) {
-            uint32_t cid = CALL_CDECL(0x4022e0, (r & 0xffff0000u) | (uint32_t)p->id);
-            uint32_t ok = CALL_CDECL(0x599e30, p->flags & 1, cid, 0);
+            uint32_t cid = CALL(Card_GetId, (r & 0xffff0000u) | (uint32_t)p->id);
+            uint32_t ok = CALL(Selection_Build, p->flags & 1, cid, 0);
             if (ok == 0) return 0xffffffffu;
             goto dispatch_b;
         }
@@ -39,24 +39,24 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
 dispatch_a:
     state = (GAME_VAR(uint32_t, 0xa55c8c) & 0xffffu) >> 8;
     if (state == 0) {
-        uint32_t cid = CALL_CDECL(0x402460, 0x60f);
-        CALL_CDECL(0x578400, p->flags & 1, cid);
-        CALL_CDECL(0x5bf800, 0x50);
+        uint32_t cid = CALL(Card_GetIntID, 0x60f);
+        CALL(sub_578400, p->flags & 1, cid);
+        CALL(sub_5bf800, 0x50);
         goto update_state;
     }
     if (state == 1) {
         uint32_t a, b, idx, v;
-        if (CALL_CDECL(0x569d50, p->flags & 1) == 0) return 1;
+        if (CALL(CountActiveSlots_569d50, p->flags & 1) == 0) return 1;
         if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0 && p->count != 0) return 1;
-        CALL_CDECL(0x5929d0);
-        if (CALL_CDECL(0x5aa440, 0xf0) == 0) return 0;
+        CALL(sub_5929d0);
+        if (CALL(sub_5aa440, 0xf0) == 0) return 0;
         a = GAME_VAR(uint32_t, 0xa55044) & 1u;
         b = GAME_VAR(uint32_t, 0xa5504c);
         idx = a * 0x351u + b * 0x24u;
         v = *(uint32_t *)(uintptr_t)(0xa55d74u + idx * 4u);
         if ((v & 0xfffu) == 0) return 0;
-        if (CALL_CDECL(0x5aa480) == 0) return 0;
-        CALL_CDECL(0x577950, (uint32_t)(uintptr_t)p,
+        if (CALL(sub_5aa480) == 0) return 0;
+        CALL(sub_577950, (uint32_t)(uintptr_t)p,
                    GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c), 0);
         p->count = (uint16_t)(p->count + 1);
         if (p->count != 3) return 0;
@@ -67,13 +67,13 @@ dispatch_a:
 dispatch_b:
     state = (GAME_VAR(uint32_t, 0xa55c8c) & 0xffffu) >> 8;
     if (state == 0) {
-        CALL_CDECL(0x5bf800, 0x56);
+        CALL(sub_5bf800, 0x56);
         goto update_state;
     }
     if (state == 1) {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)p->id);
+        uint32_t id = CALL(Card_GetId, (uint32_t)p->id);
         id &= 0xffffu;
-        CALL_CDECL(0x40c940, p->flags & 1, 0x1a, id, 0);
+        CALL(sub_40c940, p->flags & 1, 0x1a, id, 0);
         goto update_state;
     }
     if (state == 2) {
@@ -83,8 +83,8 @@ dispatch_b:
             do {
                 uint32_t v;
                 i = i + 1;
-                v = CALL_CDECL(0x40cd00, i);
-                CALL_CDECL(0x575fe0, p->flags & 1, v, 0);
+                v = CALL(sub_40cd00, i);
+                CALL(sub_575fe0, p->flags & 1, v, 0);
                 cnt = GAME_VAR(uint16_t, 0xa558b4);
                 if (!((int32_t)i < (int32_t)(uint32_t)cnt)) break;
             } while (1);

@@ -28,7 +28,7 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
         arg = 0;
     else
         arg = FIELD(uint32_t, P466290(it), 0x14);
-    uint32_t obj = CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
+    uint32_t obj = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
     uint32_t fn = FIELD(uint32_t, P466290(FIELD(uint32_t, P466290(obj), 0)), 0x38);
     CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&local_50, (uint32_t)(uintptr_t)&local_54);
 
@@ -121,14 +121,14 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
         int32_t n = 0;
         if (FIELD(int32_t, v48, 4) != 0)
             n = (FIELD(int32_t, v48, 8) - FIELD(int32_t, v48, 4)) >> 4;
-        uint32_t mem = CALL_CDECL(0x54a1d0, (uint32_t)(n * 8));
+        uint32_t mem = CALL(new_54a1d0, (uint32_t)(n * 8));
         Buf_466290 buf28;
         buf28.vtbl = 0x5db83c;
         buf28.ptr = mem;
         buf28.owns = 1;
-        CALL_THIS(0x5440d0, (uint32_t)(uintptr_t)&buf34, (uint32_t)(uintptr_t)&buf28);
+        CALL(OwnPtr_MoveAssign, (uint32_t)(uintptr_t)&buf34, (uint32_t)(uintptr_t)&buf28);
         buf28.vtbl = 0x5db83c;
-        CALL_THIS(0x477e70, (uint32_t)(uintptr_t)&buf28);
+        CALL(Resource_Release, (uint32_t)(uintptr_t)&buf28);
 
         int32_t sx = 0, sy = 0;
         for (int32_t i = 0; i < n; i++) {
@@ -229,5 +229,5 @@ GAME_FN(0x466290, THISCALL, void, sub_466290, (uint32_t self, int32_t idx, uint3
 
     buf34.vtbl = 0x5db83c;
     if (buf34.ptr != 0 && buf34.owns != 0)
-        CALL_CDECL(0x54a2d0, buf34.ptr);
+        CALL(sub_54a2d0, buf34.ptr);
 }

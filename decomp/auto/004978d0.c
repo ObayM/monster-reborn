@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* fits a source rectangle into a destination/limit rectangle and updates the internal rects */
-GAME_FN(0x4978d0, THISCALL, uint32_t, Rect_AdjustSource_4978d0,
+GAME_FN(0x4978d0, THISCALL, uint32_t, Rect_AdjustSource,
         (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
          uint8_t *arg4, uint32_t *arg5, uint32_t *arg6))
 {

@@ -10,12 +10,12 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
     uint32_t retA, retB, vtbl, vfn, pval;
     uint8_t u;
 
-    CALL_THIS(0x45cf80, self, 4);
+    CALL(sub_45cf80, self, 4);
 
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, self, 0x14) = 0;
 
-    CALL_THIS(0x549520, (uint8_t *)self + 0x18);
+    CALL(sub_549520, (uint8_t *)self + 0x18);
 
     u = ORIG_STACK(uint8_t, 0x12);
     allocs[0] = u;
@@ -37,10 +37,10 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x00) = 0x5db3d4;
 
-    retA = CALL_THIS(0x40e960, strA, (uint8_t *)0x5ebdf8, &allocs[0]);
-    retB = CALL_THIS(0x40e960, strB, (uint8_t *)0x5eb5e0, &allocs[1]);
+    retA = CALL(String_Construct, strA, (uint8_t *)0x5ebdf8, &allocs[0]);
+    retB = CALL(String_Construct, strB, (uint8_t *)0x5eb5e0, &allocs[1]);
 
-    CALL_CDECL(0x40eed0, (uint8_t *)temp, retB, retA);
+    CALL(StrCopyAppend_40eed0, (uint8_t *)temp, retB, retA);
 
     vtbl = FIELD(uint32_t, self, 0x18);
     vfn = FIELD(uint32_t, (void *)vtbl, 0);
@@ -52,14 +52,14 @@ GAME_FN(0x456100, THISCALL, uint32_t, sub_456100, (uint8_t *self)) {
         CALL_THIS(vfn, (uint8_t *)self + 0x18, t0, t1, t2, t3);
     }
 
-    CALL_THIS(0x402850, strB, 1);
+    CALL(RefString_Release, strB, 1);
 
     pval = strs[5];
     if (pval != 0) {
         uint8_t *p = (uint8_t *)(pval - 1);
         uint8_t c = *p;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p);
+            CALL(sub_54a2d0, p);
         } else {
             *p = (uint8_t)(c - 1);
         }

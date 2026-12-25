@@ -34,10 +34,10 @@ GAME_FN(0x494fc0, THISCALL, void, sub_494fc0, (uint8_t *self)) {
     len = 0;
     while (src[len] != 0) len++;
 
-    if ((uint8_t)CALL_THIS(0x402980, sb, len, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, sb, len, 1) != 0) {
         uint8_t *dst = (uint8_t *)FIELD(uint32_t, sb, 4);
         for (i = 0; i < len; i++) dst[i] = src[i];
-        CALL_THIS(0x402960, sb, len);
+        CALL(sub_402960, sb, len);
     }
 
     {
@@ -54,7 +54,7 @@ GAME_FN(0x494fc0, THISCALL, void, sub_494fc0, (uint8_t *self)) {
         uint8_t *rc = (uint8_t *)(data - 1);
         uint8_t c = *rc;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, rc);
+            CALL(sub_54a2d0, rc);
         } else {
             *rc = (uint8_t)(c - 1);
         }

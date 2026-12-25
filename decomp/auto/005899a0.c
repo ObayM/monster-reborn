@@ -13,7 +13,7 @@ GAME_FN(0x5899a0, CDECLCALL, uint16_t, sub_5899a0, (uint8_t *base))
 
     uint8_t *obj = base;
     uint32_t *out = (uint32_t *)&base;   /* the looked-up value lands in the argument slot */
-    if (CALL_CDECL(0x583470u, obj, 0, out) == 0)
+    if (CALL(sub_583470, obj, 0, out) == 0)
         return 0;
 
     w2 = FIELD(uint16_t, obj, 2);
@@ -32,7 +32,7 @@ GAME_FN(0x5899a0, CDECLCALL, uint16_t, sub_5899a0, (uint8_t *base))
 
     uint32_t arg2 = (((w2 >> 1) & 0x1fu) << 8) | (w2 & 1u);
     uint32_t arg3 = newval & 0xffffu;
-    CALL_CDECL(0x574990u, bit2, arg2, arg3);
+    CALL(sub_574990, bit2, arg2, arg3);
     return 0;
 
 fail:

@@ -12,5 +12,5 @@ GAME_FN(0x43ad50, THISCALL, uint32_t, sub_43ad50, (uint8_t *self)) {
     }
     uint32_t obj = FIELD(uint32_t, self, 0x1c0);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)obj, 0x34), self + 0x1c0);
-    return CALL_THIS(0x43e140, self);
+    return CALL(sub_43e140, self);
 }

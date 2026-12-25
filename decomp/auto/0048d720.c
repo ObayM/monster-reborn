@@ -23,7 +23,7 @@ GAME_FN(0x48d720, THISCALL, uint32_t, UpdateFieldAction_48d720, (uint8_t *self))
     uint32_t ctx = GAME_VAR(uint32_t, 0x5f2fdc);
     if (ctx != 0) {
         if (*(volatile uint32_t *)(self + 0x1c) != 0) {
-            uint32_t ret = CALL_THIS(0x418b50, ctx, (uint16_t *)(frame + 0xc));
+            uint32_t ret = CALL(GetField24_418b50, ctx, (uint16_t *)(frame + 0xc));
             uint16_t word = *(volatile uint16_t *)((uint8_t *)(uintptr_t)ret);
             *(volatile uint16_t *)(frame + 0xc) = word;
             uint32_t u = *(volatile uint32_t *)(frame + 0xc) & 0xffffu;
@@ -31,14 +31,14 @@ GAME_FN(0x48d720, THISCALL, uint32_t, UpdateFieldAction_48d720, (uint8_t *self))
             uint32_t bits = *(volatile uint32_t *)(self + 0x1c);
             if (bits & (1u << (index & 31u))) {
                 GAME_VAR(uint8_t, 0x5f2fe0) = 1;
-                if (CALL_CDECL(0x5bf180) != 0) {
-                    CALL_CDECL(0x5bfcc0, index);
+                if (CALL(Flags_TestBit0or9) != 0) {
+                    CALL(sub_5bfcc0, index);
                     *(volatile uint32_t *)(self + 0x1c) = 0;
                 }
             }
         }
         if (*(volatile uint32_t *)(self + 0x18) != 0) {
-            uint32_t ret = CALL_THIS(0x418b50, ctx, (uint16_t *)(frame + 0xc));
+            uint32_t ret = CALL(GetField24_418b50, ctx, (uint16_t *)(frame + 0xc));
             uint16_t word = *(volatile uint16_t *)((uint8_t *)(uintptr_t)ret);
             uint16_t diff = (uint16_t)(*(volatile uint16_t *)(self + 0x10) ^ word);
             if ((diff & 0x3fffu) == 0) {

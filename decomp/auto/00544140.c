@@ -12,10 +12,10 @@ struct SharedHandle {
 };
 _Static_assert(offsetof(SharedHandle, obj) == 4 && offsetof(SharedHandle, field_c) == 0xc && offsetof(SharedHandle, next) == 0x10 && offsetof(SharedHandle, prev) == 0x14, "SharedHandle");
 
-GAME_FN(0x544140, THISCALL, void, SharedHandle_Release_544140, (SharedHandle *self)) {
+GAME_FN(0x544140, THISCALL, void, SharedHandle_Release, (SharedHandle *self)) {
     if (self->next) {
         if (self->next == self) {
-            CALL_CDECL(0x54a2d0, self->obj);
+            CALL(sub_54a2d0, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = NULL;

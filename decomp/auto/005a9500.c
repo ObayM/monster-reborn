@@ -16,7 +16,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
 
     switch (state) {
     case 0:
-        if (CALL_CDECL(0x56a290, param_1, param_2) == 0) {
+        if (CALL(sub_56a290, param_1, param_2) == 0) {
             return 1;
         }
         {
@@ -29,10 +29,10 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
 
     case 1:
         {
-            uint32_t v = (((uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) >> 1) & 3u;
+            uint32_t v = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats)) >> 1) & 3u;
             uint32_t shifted = v >> (param_1 & 0x1fu);
             if ((shifted & 1u) == 0) {
-                CALL_CDECL(0x5bf800, 0xecu);
+                CALL(sub_5bf800, 0xecu);
             }
         }
         w = GAME_VAR(uint16_t, 0xa57810);
@@ -41,28 +41,28 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
 
     case 2:
         {
-            uint32_t v = (((uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) >> 1) & 3u;
+            uint32_t v = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats)) >> 1) & 3u;
             uint32_t shifted = v >> (param_1 & 0x1fu);
             if (shifted & 1u) {
-                uint32_t r = CALL_CDECL(0x5aed60, param_1, param_2, 0);
+                uint32_t r = CALL(sub_5aed60, param_1, param_2, 0);
                 GAME_VAR(uint16_t, 0xa57822) = (uint16_t)r;
                 w = GAME_VAR(uint16_t, 0xa57810);
                 GAME_VAR(uint16_t, 0xa57810) = state_advance_5a9500(w);
                 return 0;
             }
         }
-        CALL_CDECL(0x5929d0);
-        if (CALL_CDECL(0x5aa440, 0xf000f0u) != 0) {
+        CALL(sub_5929d0);
+        if (CALL(sub_5aa440, 0xf000f0u) != 0) {
             uint32_t b = GAME_VAR(uint32_t, 0xa55048);
             uint32_t c = GAME_VAR(uint32_t, 0xa5504c);
             uint32_t a = GAME_VAR(uint32_t, 0xa55044);
             uint32_t sum = c + b;
-            uint32_t r = CALL_CDECL(0x56a140, param_1, a, sum);
+            uint32_t r = CALL(sub_56a140, param_1, a, sum);
             if (r != 0) {
                 uint32_t lowb = sum & 0xffu;
                 uint32_t combined = (lowb << 8) | (a & 0xffu);
                 if (combined != param_2) {
-                    if (CALL_CDECL(0x5aa480) != 0) {
+                    if (CALL(sub_5aa480) != 0) {
                         GAME_VAR(uint16_t, 0xa57822) = (uint16_t)combined;
                         w = GAME_VAR(uint16_t, 0xa57810);
                         GAME_VAR(uint16_t, 0xa57810) = state_advance_5a9500(w);
@@ -80,7 +80,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
         if (param_3 != 0) {
             uint32_t lo = GAME_VAR(uint8_t, 0xa57822);
             uint32_t hi = GAME_VAR(uint8_t, 0xa57823);
-            CALL_CDECL(0x577b30, lo, hi);
+            CALL(CheckFlag_577b30, lo, hi);
         }
         {
             uint32_t old = GAME_VAR(uint32_t, 0xa55d3c);

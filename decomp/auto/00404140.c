@@ -1,22 +1,22 @@
 #include "../decomp.h"
 
 /* std::string::append(const string &str, size_t pos, size_t n) (MSVC 6 refcounted basic_string) */
-GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub_404140, (uint8_t *self, uint8_t *str, uint32_t pos, uint32_t n)) {
+GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub, (uint8_t *self, uint8_t *str, uint32_t pos, uint32_t n)) {
     uint32_t rem, newlen, i, cnt;
     uint8_t *p, *src, *dst;
 
     if (FIELD(uint32_t, str, 8) < pos) {
-        CALL_CDECL(0x5c1d02);
+        CALL(Xran_5c1d02);
     }
     rem = FIELD(uint32_t, str, 8) - pos;
     if (rem < n) n = rem;
     if (GAME_VAR(uint32_t, 0x5da354) - FIELD(uint32_t, self, 8) <= n) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (n == 0) return (uint32_t)self;
     newlen = FIELD(uint32_t, self, 8) + n;
     if (newlen > 0xfffffffd) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     p = FIELD(uint8_t *, self, 4);
     if (p == 0 || p[-1] == 0 || p[-1] == 0xff) {
@@ -27,15 +27,15 @@ GAME_FN(0x404140, THISCALL, uint32_t, String_AppendSub_404140, (uint8_t *self, u
             return (uint32_t)self;
         }
         if (FIELD(uint32_t, self, 0xc) < newlen) {
-            CALL_THIS(0x402aa0, self, newlen);
+            CALL(String_Copy, self, newlen);
         }
     } else {
         if (newlen == 0) {
             p[-1] = (uint8_t)(p[-1] - 1);
-            CALL_THIS(0x402850, self, 0);
+            CALL(RefString_Release, self, 0);
             return (uint32_t)self;
         }
-        CALL_THIS(0x402aa0, self, newlen);
+        CALL(String_Copy, self, newlen);
     }
     src = FIELD(uint8_t *, str, 4);
     if (src == 0) src = (uint8_t *)0x5da40c;

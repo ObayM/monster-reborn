@@ -18,7 +18,7 @@ GAME_FN(0x5ad960, CDECLCALL, uint32_t, sub_5ad960, (uint32_t param_1, uint32_t p
 
     uint16_t old8e = GAME_VAR(uint16_t, 0xa5508e);
     GAME_VAR(uint16_t, 0xa5508e) = (uint16_t)((old8e & 0xffef) | 0xc);
-    if (CALL_CDECL(0x5675f0, (uint32_t)(w & 0xfff)) != 0)
+    if (CALL(Card_IsSpecial_5675f0, (uint32_t)(w & 0xfff)) != 0)
         GAME_VAR(uint16_t, 0xa5508c) = 4;
-    return CALL_CDECL(0x5ad8c0);
+    return CALL(sub_5ad8c0);
 }

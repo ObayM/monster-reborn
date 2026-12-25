@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef_45ba80, vtbl) == 0x00 &&
                offsetof(SharedRef_45ba80, prev) == 0x0c,
                "SharedRef_45ba80");
 
-GAME_FN(0x45ba80, THISCALL, uint32_t, SharedRef_Destructor_45ba80, (SharedRef_45ba80 *self)) {
+GAME_FN(0x45ba80, THISCALL, uint32_t, SharedRef_Destructor, (SharedRef_45ba80 *self)) {
     uint32_t eax;
 
     self->vtbl = 0x5db470;

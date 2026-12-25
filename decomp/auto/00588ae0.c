@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* validates a slot/table entry and triggers an action through 0x574810 */
+/* validates a slot/table entry and triggers an action through Message6_574810 */
 GAME_FN(0x588ae0, CDECLCALL, uint16_t, sub_588ae0, (uint8_t *arg)) {
     uint8_t *card = arg;
     uint32_t ebx, idx, bit, word;
@@ -8,7 +8,7 @@ GAME_FN(0x588ae0, CDECLCALL, uint16_t, sub_588ae0, (uint8_t *arg)) {
     if (FIELD(uint8_t, card, 4) & 4) {
         return 0;
     }
-    if (CALL_CDECL(0x583470, card, 0, &arg) == 0) {
+    if (CALL(sub_583470, card, 0, &arg) == 0) {
         return 0;
     }
     ebx = (uint32_t)(uintptr_t)arg;
@@ -21,6 +21,6 @@ GAME_FN(0x588ae0, CDECLCALL, uint16_t, sub_588ae0, (uint8_t *arg)) {
     }
     bit = FIELD(uint8_t, card, 2) & 1;
     word = FIELD(uint16_t, card, 0);
-    CALL_CDECL(0x574810, bit, word, ebx, 0xc);
+    CALL(Message6_574810, bit, word, ebx, 0xc);
     return 0;
 }

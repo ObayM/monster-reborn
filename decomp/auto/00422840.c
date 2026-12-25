@@ -23,7 +23,7 @@ static int32_t Frame_Read32_422840(uint8_t *frame, uint32_t off) {
 }
 
 /* draws a rotated, scaled sprite and submits the resulting quad to Surface_DrawPolygon */
-GAME_FN(0x422840, CDECLCALL, uint32_t, Sprite_DrawRotScaled_422840, (uint32_t ctx, uint32_t *obj, int32_t x, int32_t y, uint32_t angle, int32_t sx, int32_t sy, uint32_t extra)) {
+GAME_FN(0x422840, CDECLCALL, uint32_t, Sprite_DrawRotScaled, (uint32_t ctx, uint32_t *obj, int32_t x, int32_t y, uint32_t angle, int32_t sx, int32_t sy, uint32_t extra)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t vtable;
     uint32_t vfn;
@@ -98,7 +98,7 @@ GAME_FN(0x422840, CDECLCALL, uint32_t, Sprite_DrawRotScaled_422840, (uint32_t ct
     p = (int32_t)((uint32_t)RotAdd16_422840(h2, cs, nw, sn) + (uint32_t)y);
     Frame_Write32_422840(frame, 0x34, p);
 
-    return CALL_THIS(0x51ebd0, ctx,
+    return CALL(Surface_DrawPolygon, ctx,
                      (uint32_t)(uintptr_t)obj,
                      (uint32_t)(uintptr_t)(frame + 0x38),
                      (uint32_t)(uintptr_t)(frame + 0x18),

@@ -3,7 +3,7 @@
 /* Tears down sub-object members: destroys arrays, releases refcounted buffer, frees vectors. */
 GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
 {
-    CALL_STD(0x5c3c2d, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 7, 0x448080);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 7, 0x448080);
 
     uint8_t *it = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe0);
     uint8_t *end = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe4);
@@ -13,7 +13,7 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
         it += 0x10;
     }
 
-    CALL_CDECL(0x54a2d0, *(uint32_t *)(self + 0xe0));
+    CALL(sub_54a2d0, *(uint32_t *)(self + 0xe0));
     *(uint32_t *)(self + 0xe0) = 0;
     *(uint32_t *)(self + 0xe4) = 0;
     *(uint32_t *)(self + 0xe8) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
     if (buf != 0) {
         uint8_t c = *(uint8_t *)(uintptr_t)(buf - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, buf - 1);
+            CALL(sub_54a2d0, buf - 1);
         } else {
             *(uint8_t *)(uintptr_t)(buf - 1) = (uint8_t)(c - 1);
         }
@@ -37,22 +37,22 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, sub_4625c0, (uint8_t *self))
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
 
     uint32_t *vec = (uint32_t *)(sub + 0x5c);
-    uint32_t res = CALL_CDECL(0x479750, vec[2], vec[2], vec[1]);
+    uint32_t res = CALL(Range_MoveFlagPtr, vec[2], vec[2], vec[1]);
     uint32_t oldend = vec[2];
-    CALL_STD(0x413a00, res, oldend);
+    CALL(Range_DestroyObjects, res, oldend);
     vec[2] = res;
 
     uint32_t cur = vec[1];
     while (cur != res) {
-        CALL_THIS(0x40f0a0, (uint8_t *)(uintptr_t)cur, 0);
+        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)(uintptr_t)cur, 0);
         cur += 8;
     }
 
-    CALL_CDECL(0x54a2d0, vec[1]);
+    CALL(sub_54a2d0, vec[1]);
     vec[1] = 0;
     vec[2] = 0;
     vec[3] = 0;
 
-    CALL_THIS(0x549630, sub);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, sub);
+    return CALL(sub_45cfe0, self);
 }

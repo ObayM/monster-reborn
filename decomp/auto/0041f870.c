@@ -18,7 +18,7 @@ GAME_FN(0x41f870, THISCALL, void, sub_41f870, (uint32_t self, uint32_t arg1)) {
 
     if (count <= 0x80) {
         uint32_t w = (uint32_t)rd16_41f870(self + 0x1a);
-        uint64_t res = CALL_CDECL64(0x45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+        uint64_t res = CALL64(sub_45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
         int32_t low = (int32_t)(uint32_t)res;
         int32_t high = (int32_t)(uint32_t)(res >> 32);
         wr32_41f870(frame + 0x28, (uint32_t)low);
@@ -110,7 +110,7 @@ GAME_FN(0x41f870, THISCALL, void, sub_41f870, (uint32_t self, uint32_t arg1)) {
         return;
     } else {
         uint32_t w = (uint32_t)rd16_41f870(self + 0x1a);
-        uint64_t res = CALL_CDECL64(0x45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+        uint64_t res = CALL64(sub_45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
         int32_t low = (int32_t)(uint32_t)res;
         int32_t high = (int32_t)(uint32_t)(res >> 32);
         wr32_41f870(frame + 0x30, (uint32_t)low);

@@ -12,8 +12,8 @@ GAME_FN(0x579bc0, CDECLCALL, uint32_t, sub_579bc0, (uint32_t param_1, uint32_t p
     if ((int32_t)u >= 10) return 0;
 
     if (*(uint8_t *)(0xa55d7a + base) & 2) {
-        uint32_t r = CALL_CDECL(0x4025d0, value);
+        uint32_t r = CALL(Bits_Get20, value);
         return ((r & 0xffff) == 0x15) ? 1 : 0;
     }
-    return (CALL_CDECL(0x402690, value) == 0) ? 1 : 0;
+    return (CALL(sub_402690, value) == 0) ? 1 : 0;
 }

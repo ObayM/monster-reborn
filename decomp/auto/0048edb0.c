@@ -2,9 +2,9 @@
 
 /* scalar deleting destructor: destroys the object and frees it when the delete flag is set */
 GAME_FN(0x48edb0, THISCALL, uint32_t, sub_48edb0, (uint32_t self, uint32_t flags)) {
-    CALL_THIS(0x48ed30, self);
+    CALL(SharedRef_Dtor_48ed30, self);
     if ((flags & 1) != 0) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
     return self;
 }

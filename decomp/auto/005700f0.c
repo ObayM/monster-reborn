@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns pointer to a per-player slot record, chosen by zone (param2) and index (param3) */
-GAME_FN(0x5700f0, CDECLCALL, uint32_t, sub_5700f0_5700f0, (uint32_t player, uint32_t zone, int32_t idx)) {
+GAME_FN(0x5700f0, CDECLCALL, uint32_t, sub_5700f0, (uint32_t player, uint32_t zone, int32_t idx)) {
     uint32_t p = player & 1;
     switch (zone) {
     case 0xb:

@@ -6,7 +6,7 @@ GAME_FN(0x46eb80, THISCALL, void, Obj_Dtor_46eb80, (uint8_t *self)) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -21,10 +21,10 @@ GAME_FN(0x46eb80, THISCALL, void, Obj_Dtor_46eb80, (uint8_t *self)) {
     {
         uint32_t end = FIELD(uint32_t, self, 0xc8);
         uint32_t begin = FIELD(uint32_t, self, 0xc4);
-        CALL_THIS(0x413950, self + 0xc0, begin, end);
+        CALL(Vec_Erase, self + 0xc0, begin, end);
     }
-    CALL_THIS(0x41cd70, self + 0xc0);
-    CALL_THIS(0x549630, self + 0x64);
+    CALL(OwnVec_Clear, self + 0xc0);
+    CALL(sub_549630, self + 0x64);
 
     FIELD(uint32_t, self, 0x00) = 0x5daa98;
     FIELD(uint32_t, self, 0x04) = 0x5daa58;

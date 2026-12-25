@@ -16,17 +16,17 @@ _Static_assert(offsetof(RefBuf, data) == 0x04 &&
                offsetof(RefBuf, next) == 0x10 &&
                offsetof(RefBuf, prev) == 0x14, "RefBuf");
 
-GAME_FN(0x4a7990, THISCALL, void, RefBuf_Init_4a7990, (RefBuf *self, uint32_t count)) {
+GAME_FN(0x4a7990, THISCALL, void, RefBuf_Init, (RefBuf *self, uint32_t count)) {
     uint32_t data;
 
     self->prev = NULL;
     self->next = NULL;
 
-    data = CALL_CDECL(0x54a1d0, count << 4);
+    data = CALL(new_54a1d0, count << 4);
 
     if (self->next != NULL) {
         if (self->next == self) {
-            CALL_CDECL(0x54a2d0, self->data);
+            CALL(sub_54a2d0, self->data);
         } else {
             self->next->prev = self->prev;
             self->prev->next = self->next;

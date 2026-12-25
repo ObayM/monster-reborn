@@ -32,7 +32,7 @@ GAME_FN(0x4a12a0, THISCALL, uint32_t, sub_4a12a0,
     uint32_t iv1_val = FIELD(uint32_t, p2, 0x8);
     uint8_t *iv1 = (uint8_t *)(uintptr_t)iv1_val;
 
-    if (CALL_THIS(0x4978d0, self, (uint32_t)(uintptr_t)p2, p3, p4, p7, p8, p9) != 0) {
+    if (CALL(Rect_AdjustSource, self, (uint32_t)(uintptr_t)p2, p3, p4, p7, p8, p9) != 0) {
         return 0;
     }
 

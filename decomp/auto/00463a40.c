@@ -16,6 +16,6 @@ GAME_FN(0x463a40, THISCALL, uint32_t, Obj_Destroy_463a40, (Obj_463a40 *self)) {
         CALL_THIS(*(uint32_t *)(vtbl + 0x34), obj, 1);
         GAME_VAR(uint32_t, 0x5f3380) = 0;
     }
-    CALL_THIS(0x4a9db0, (uint32_t *)((uint8_t *)self + 0x10));
-    return CALL_THIS(0x45cfe0, (uint32_t *)self);
+    CALL(sub_4a9db0, (uint32_t *)((uint8_t *)self + 0x10));
+    return CALL(sub_45cfe0, (uint32_t *)self);
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs a duel-dialog button and initializes the shared dialog singleton on first use */
-GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor_43e2d0,
+GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor,
         (uint32_t *self, uint32_t arg1, uint32_t arg2))
 {
     uint32_t argslots[2];
@@ -31,18 +31,18 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor_43e2d0,
     GAME_VAR(uint32_t, 0x5f3028) = old + 1;
 
     if (old == 0) {
-        uint8_t *obj = (uint8_t *)(uintptr_t)CALL_CDECL(0x54a1d0, 0x8c);
+        uint8_t *obj = (uint8_t *)(uintptr_t)CALL(new_54a1d0, 0x8c);
         argslots[1] = (uint32_t)(uintptr_t)obj;
 
         if (obj != 0) {
-            CALL_THIS(0x417f80, obj);
-            CALL_THIS(0x44c710, obj + 0x5c);
+            CALL(sub_417f80, obj);
+            CALL(sub_44c710, obj + 0x5c);
             FIELD(uint32_t, obj, 0x00) = 0x5da4b0;
             FIELD(uint8_t, obj, 0x6c) = 0;
             FIELD(uint32_t, obj, 0x78) = 0;
             FIELD(uint32_t, obj, 0x74) = 0;
             FIELD(uint32_t, obj, 0x70) = 0;
-            CALL_THIS(0x486050, obj + 0x7c, (void *)&argslots[0]);
+            CALL(sub_486050, obj + 0x7c, (void *)&argslots[0]);
             FIELD(uint32_t, obj, 0x00) = 0x5da45c;
         } else {
             obj = 0;
@@ -58,24 +58,24 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor_43e2d0,
         uint32_t vtbl;
         uint32_t fn;
 
-        r1 = CALL_THIS(0x40e960, str1, (const char *)0x5eba50,
+        r1 = CALL(String_Construct, str1, (const char *)0x5eba50,
                        (void *)&argslots[0]);
-        r2 = CALL_THIS(0x40e960, str2, (const char *)0x5eb5e0,
+        r2 = CALL(String_Construct, str2, (const char *)0x5eb5e0,
                        (void *)&argslots[1]);
 
-        CALL_CDECL(0x40eed0, (void *)local16, (void *)(uintptr_t)r2,
+        CALL(StrCopyAppend_40eed0, (void *)local16, (void *)(uintptr_t)r2,
                    (void *)(uintptr_t)r1);
 
         vtbl = FIELD(uint32_t, obj, 0x00);
         fn = *(uint32_t *)(uintptr_t)vtbl;
         CALL_THIS(fn, obj, local16[0], local16[1], local16[2], local16[3]);
 
-        CALL_THIS(0x402850, str2, 1);
-        CALL_THIS(0x402850, str1, 1);
+        CALL(RefString_Release, str2, 1);
+        CALL(RefString_Release, str1, 1);
     }
 
     {
-        uint32_t returned = CALL_CDECL(0x41c370);
+        uint32_t returned = CALL(sub_41c370);
         uint32_t local4[4];
 
         argslots[0] = (uint32_t)(uintptr_t)local4;
@@ -83,7 +83,7 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DuelDialogButton_Ctor_43e2d0,
         local4[0] = 0x5daa58;
         local4[3] = 0;
         local4[2] = 0;
-        CALL_THIS(0x41c0c0, self, local4[0], local4[1], local4[2], local4[3]);
+        CALL(sub_41c0c0, self, local4[0], local4[1], local4[2], local4[3]);
     }
 
     {

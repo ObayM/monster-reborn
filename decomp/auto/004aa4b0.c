@@ -9,7 +9,7 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
     uint32_t vt = FIELD(uint32_t, self, 0);
 
     CALL_THIS(FIELD(uint32_t, vt, 0xd8), self);
-    CALL_THIS(0x448b00, tmp, STACK_ARGS(uint32_t, 0));
+    CALL(Str_CopyCtor, tmp, STACK_ARGS(uint32_t, 0));
     result = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0xdc), self, tmp[0], tmp[1], tmp[2], tmp[3], a5);
 
     if (result == 0) {
@@ -19,26 +19,26 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
 
         if ((uint32_t)mem == (uint32_t)STACK_ARGS(uint32_t, 0)) {
             if (FIELD(uint32_t, mem, 8) < n) {
-                CALL_CDECL(0x5c1d02);
+                CALL(Xran_5c1d02);
             }
-            CALL_THIS(0x404230, mem);
+            CALL(Str_Unshare, mem);
             rem = FIELD(uint32_t, mem, 8) - n;
             if (rem < npos) npos = rem;
             if (npos != 0) {
                 uint32_t base = n + FIELD(uint32_t, mem, 4);
-                CALL_CDECL(0x5c38c0, base, base + npos, rem - npos);
+                CALL(memmove_5c38c0, base, base + npos, rem - npos);
                 t = FIELD(uint32_t, mem, 8) - npos;
-                if ((uint8_t)CALL_THIS(0x402980, mem, t, 0)) {
-                    CALL_THIS(0x402960, mem, t);
+                if ((uint8_t)CALL(StrBuf_Reserve, mem, t, 0)) {
+                    CALL(sub_402960, mem, t);
                 }
             }
-            CALL_THIS(0x412bb0, mem, 0, 0);
+            CALL(String_Erase, mem, 0, 0);
         } else {
             if (n != 0 && n == a3) {
                 uint32_t p = a2;
                 if (p == 0) p = 0x5da40c;
                 if (FIELD(uint8_t, p, -1) < 0xfe) {
-                    CALL_THIS(0x402850, mem, 1);
+                    CALL(RefString_Release, mem, 1);
                     p = a2;
                     if (p == 0) p = 0x5da40c;
                     FIELD(uint32_t, mem, 4) = p;
@@ -48,14 +48,14 @@ GAME_FN(0x4aa4b0, THISCALL, uint32_t, sub_4aa4b0, (uint8_t *self, uint32_t a1, u
                     goto done;
                 }
             }
-            if ((uint8_t)CALL_THIS(0x402980, mem, n, 1)) {
+            if ((uint8_t)CALL(StrBuf_Reserve, mem, n, 1)) {
                 uint8_t *src = (uint8_t *)a2;
                 uint8_t *dst;
                 uint32_t i;
                 if (src == 0) src = (uint8_t *)0x5da40c;
                 dst = (uint8_t *)FIELD(uint32_t, mem, 4);
                 for (i = 0; i < n; i++) dst[i] = src[i];
-                CALL_THIS(0x402960, mem, n);
+                CALL(sub_402960, mem, n);
             }
         }
 done:
@@ -65,7 +65,7 @@ done:
     if (a2 != 0) {
         uint8_t c = FIELD(uint8_t, a2, -1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, a2 - 1);
+            CALL(sub_54a2d0, a2 - 1);
         } else {
             FIELD(uint8_t, a2, -1) = (uint8_t)(c - 1);
         }

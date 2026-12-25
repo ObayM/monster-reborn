@@ -4,7 +4,7 @@ static void ReleaseStringRef(uint32_t p) {
     if (p != 0) {
         uint8_t b = *(uint8_t *)(p - 1);
         if (b == 0 || b == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(b - 1);
         }
@@ -22,8 +22,8 @@ GAME_FN(0x482540, THISCALL, uint32_t, RegSetValue_482540, (
     uint32_t tmp[4];
     uint32_t slot = (uint32_t)(uintptr_t)tmp;
 
-    CALL_THIS(0x448b00, tmp, str);
-    CALL_THIS(0x482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &slot);
+    CALL(Str_CopyCtor, tmp, str);
+    CALL(sub_482440, self, tmp[0], tmp[1], tmp[2], tmp[3], &slot);
 
     uint32_t name = arg5;
     uint32_t data = arg9;

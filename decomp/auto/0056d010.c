@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* removes the first entry in per-set list matching a key (low-12-bit compare when counter <= 1000), shifting later entries down */
-GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch_56d010, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t sel = param_1 & 1;
     uint32_t stride = sel * 0xd44;
     uint8_t *countp = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d68) + stride;
@@ -13,7 +13,7 @@ GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch_56d010, (uint32_t p
 
     uint32_t i = 0;
     do {
-        uint32_t rv = CALL_CDECL(0x44baa0);
+        uint32_t rv = CALL(sub_44baa0);
         uint32_t match;
         if ((int32_t)rv <= 0x3e8) {
             match = ((entries[i] ^ *param_2) & 0xfff) == 0;
@@ -27,7 +27,7 @@ GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch_56d010, (uint32_t p
 
             uint32_t j = i;
             while (j < (uint32_t)countp[0]) {
-                CALL_CDECL(0x5675c0, &entries[j], &entries[j + 1]);
+                CALL(CopyWord_5675c0, &entries[j], &entries[j + 1]);
                 j++;
             }
             return 1;

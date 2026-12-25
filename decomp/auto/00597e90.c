@@ -11,12 +11,12 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
     v = (ST32 >> 5) & 0x3f;
     switch (v) {
     case 0:
-        if (CALL_CDECL(0x5bc050) != 0) return 1;
+        if (CALL(sub_5bc050) != 0) return 1;
         ST16 &= 0xbfff;
-        CALL_CDECL(0x5bddf0, 0xa55d00, 0x14);
+        CALL(MemZero_5bddf0, 0xa55d00, 0x14);
         t = (uint32_t)(GAME_VAR(uint16_t, 0xa55d02) & 0xfffe);
         GAME_VAR(uint16_t, 0xa55d02) = (uint16_t)(((ST32 >> 0xb) & 1u) | t);
-        r = CALL_CDECL(0x597a00, (ST32 >> 0xb) & 1u);
+        r = CALL(sub_597a00, (ST32 >> 0xb) & 1u);
         if (r == 0) goto set640;
         t = ST32;
         ST16 ^= (uint16_t)((((t & 0xffe0u) + 0x20u) ^ t) & 0x7e0u);
@@ -25,10 +25,10 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
     case1: {
         uint32_t edx = ST32;
         uint32_t esi = (edx >> 0xb) & 1u;
-        uint32_t a54e5c = GAME_VAR(uint32_t, 0xa54e5c);
+        uint32_t a54e5c = GAME_VAR(uint32_t, Duel_Seats);
         uint16_t bx = (uint16_t)(((a54e5c & 0xffu) >> 1) & 3u);
         if (((bx >> (esi & 15u)) & 1u) != 0) {
-            r = CALL_CDECL(0x5b3b50, (ST32 >> 0xb) & 1u);
+            r = CALL(Table_MatchAny, (ST32 >> 0xb) & 1u);
             if (r != 0) {
                 ST16 = (uint16_t)((ST32 & 0xf97fu) | 0x160u);
                 return 0;
@@ -41,9 +41,9 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             ST16 = (uint16_t)((edx & 0xfa9fu) | 0x280u);
             return 0;
         }
-        CALL_CDECL(0x597b50, (uint32_t)(uintptr_t)buf);
-        CALL_CDECL(0x5bf800, (uint32_t)(uintptr_t)buf);
-        CALL_CDECL(0x5bf9a0, 1, 0);
+        CALL(sub_597b50, (uint32_t)(uintptr_t)buf);
+        CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
+        CALL(SetGlobalPair_5bf9a0, 1, 0);
         t = ST32;
         ST16 ^= (uint16_t)((((t & 0xffe0u) + 0x20u) ^ t) & 0x7e0u);
         return 0;
@@ -54,16 +54,16 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
         ST16 = (uint16_t)((ST32 & 0xf95fu) | 0x140u);
         return 0;
     case 10:
-        r = CALL_CDECL(0x5beed0);
+        r = CALL(sub_5beed0);
         if (r == 0 || (GAME_VAR(uint8_t, 0xa54e54) & 2u) != 0) {
             GAME_VAR(uint16_t, 0xa57804) &= 0xfffe;
             GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
-            CALL_CDECL(0x5bf4b0);
+            CALL(sub_5bf4b0);
             if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) == 0) return 0;
             ST16 = (uint16_t)((ST32 & 0xf83fu) | 0x20u);
             return 0;
         }
-        r = CALL_CDECL(0x5b88d0);
+        r = CALL(sub_5b88d0);
         if (r != 0 || (GAME_VAR(uint8_t, 0xa57804) & 1u) == 0) {
             uint32_t esi = GAME_VAR(uint32_t, 0xa55048);
             uint32_t edi = GAME_VAR(uint32_t, 0xa55044);
@@ -71,7 +71,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             int body = 0;
             switch (esi) {
             case 0: case 5: case 10: case 0xb:
-                if ((uint16_t)CALL_CDECL(0x5beeb0) != 0 && CALL_CDECL(0x5beed0) != 0) body = 1;
+                if ((uint16_t)CALL(sub_5beeb0) != 0 && CALL(sub_5beed0) != 0) body = 1;
                 break;
             case 0xc: case 0xd: case 0xe: case 0xf:
                 body = 1;
@@ -82,20 +82,20 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             if (body) {
                 uint16_t ax;
                 GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
-                ax = (uint16_t)CALL_CDECL(0x5975c0, 0xa55d00, edi, esi, ebp);
+                ax = (uint16_t)CALL(sub_5975c0, 0xa55d00, edi, esi, ebp);
                 GAME_VAR(uint16_t, 0xa57806) = ax;
                 t = (((ax != 0) ? 1u : 0u) ^ (uint32_t)GAME_VAR(uint8_t, 0xa57804)) & 1u;
                 GAME_VAR(uint16_t, 0xa57804) ^= (uint16_t)t;
             }
-            CALL_CDECL(0x5b88a0);
+            CALL(sub_5b88a0);
             if ((GAME_VAR(uint8_t, 0xa57804) & 1u) == 0) {
                 GAME_VAR(uint16_t, 0xa57808) &= 0xff00;
-                CALL_CDECL(0x5bf4b0);
+                CALL(sub_5bf4b0);
             } else {
-                CALL_CDECL(0x5b8910);
+                CALL(sub_5b8910);
             }
         } else {
-            CALL_CDECL(0x5b8910);
+            CALL(sub_5b8910);
         }
         if ((GAME_VAR(uint8_t, 0xa57804) & 2u) == 0) return 0;
         t = ST32;
@@ -105,9 +105,9 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
         uint32_t bp, edi;
         if ((GAME_VAR(uint8_t, 0xa57804) & 0x78u) == 0x60u) {
             uint32_t ax = GAME_VAR(uint16_t, 0xa5780a);
-            CALL_CDECL(0x41cea0, (ax >> 8) & 1u, ax >> 9);
+            CALL(sub_41cea0, (ax >> 8) & 1u, ax >> 9);
             ax = GAME_VAR(uint16_t, 0xa5780a);
-            CALL_CDECL(0x40c940, (ax >> 8) & 1u, (ax >> 9) - 0xbu, 0xffffffffu, ax >> 9);
+            CALL(sub_40c940, (ax >> 8) & 1u, (ax >> 9) - 0xbu, 0xffffffffu, ax >> 9);
             GAME_VAR(uint16_t, 0xa57804) &= 0xfffd;
             t = ST32;
             ST16 ^= (uint16_t)(((((t & 0xffe0u) - 1u)) ^ t) & 0x7e0u);
@@ -123,7 +123,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             idx = (edx & 0xffu) + edi;
             flag = (GAME_VAR(uint8_t, 0xa55d7a + idx * 0x90 + side * 0xd44) & 2u) ? 1u : 0u;
             if (!flag) {
-                CALL_CDECL(0x5b9170, ((bp & 0xff01u) << 7) | 0x91u,
+                CALL(Event_Post_5b9170, ((bp & 0xff01u) << 7) | 0x91u,
                            (edx & 0xffu) + (bp >> 9), 0, 0);
                 edx = GAME_VAR(uint32_t, 0xa5780c);
                 bp = GAME_VAR(uint16_t, 0xa5780a);
@@ -135,12 +135,12 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
                  (uint32_t)GAME_VAR(uint16_t, 0xa57802);
             tv = GAME_VAR(uint32_t, 0xa55d74 + idx * 0x90 + side * 0xd44);
             a2 = ((tv >> 0xcu) & 1u) + ((tv >> 0x18) & 0x7fu) * 2u;
-            CALL_CDECL(0x5ba4d0, a1, a2, 0);
+            CALL(sub_5ba4d0, a1, a2, 0);
         } else if (edi == 0xb) {
-            CALL_CDECL(0x59fd60, 1, 0, 0xa55d00);
+            CALL(sub_59fd60, 1, 0, 0xa55d00);
             if ((GAME_VAR(uint8_t, 0xa57804) & 2u) != 0) return 0;
         } else if (edi == 0xdu || edi == 0xeu) {
-            CALL_CDECL(0x59ff50, 0, (bp >> 8) & 1u, edi);
+            CALL(sub_59ff50, 0, (bp >> 8) & 1u, edi);
         }
         ST16 = (uint16_t)((ST32 & 0xdfffu) | 0x4000u);
         return 1;
@@ -156,8 +156,8 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             *(uint32_t *)(buf + p) = GAME_VAR(uint32_t, 0xa55ca8 + i * 4);
             p += 4;
         }
-        CALL_CDECL(0x5bd090, 0xf059, (uint32_t)(uintptr_t)buf, p);
-        CALL_CDECL(0x5bd090, 0xf051, 0, 0);
+        CALL(sub_5bd090, 0xf059, (uint32_t)(uintptr_t)buf, p);
+        CALL(sub_5bd090, 0xf051, 0, 0);
         ST16 &= 0xbfff;
         GAME_VAR(uint32_t, 0xa58260) &= 0xfffffbffu;
         t = ST32;

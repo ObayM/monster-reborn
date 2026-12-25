@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Draws the mode-dependent time/status overlays and updates global UI state. */
-GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus_414dc0, (uint8_t *self, uint8_t *arg))
+GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus, (uint8_t *self, uint8_t *arg))
 {
     if (FIELD(int32_t, self, 0x14) == 4) return;
 
@@ -9,7 +9,7 @@ GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus_414dc0, (uint8_t *self, uint8_
     uint8_t *g = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2fb8);
 
     if (FIELD(uint32_t, g, 0x3b4) == 0) {
-        uint32_t r = CALL_CDECL(0x54d760);
+        uint32_t r = CALL(sub_54d760);
         uint8_t *field3b0 = g + 0x3b0;
         uint32_t vt0 = FIELD(uint32_t, g, 0x3b0);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt0, 4), field3b0);
@@ -40,7 +40,7 @@ GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus_414dc0, (uint8_t *self, uint8_
         FIELD(uint32_t, frame, 0x14) = vt1;
         FIELD(uint32_t, frame, 0xc) = (uint32_t)rem1;
 
-        uint32_t r1 = CALL_THIS(0x417f40, self + 0x18, 2);
+        uint32_t r1 = CALL(sub_417f40, self + 0x18, 2);
         uint32_t vt1b = FIELD(uint32_t, frame, 0x14);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt1b, 0x4c),
                   arg, r1, (uint32_t)q1, (uint32_t)rem1, 0, 0, 0);
@@ -64,7 +64,7 @@ GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus_414dc0, (uint8_t *self, uint8_
             uint32_t qSum = (uint32_t)q2 + oldQ;
             uint32_t typ2 = FIELD(uint32_t, frame, 0x14);
 
-            uint32_t r2 = CALL_THIS(0x417f40, self + 0x18, typ2);
+            uint32_t r2 = CALL(sub_417f40, self + 0x18, typ2);
             CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vt2, 0x4c),
                       arg, r2, qSum, remSum, 0, 0, 0);
         }
@@ -204,7 +204,7 @@ GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus_414dc0, (uint8_t *self, uint8_
         uint32_t p78b = FIELD(uint32_t, self, 0x78);
         uint32_t tex2 = FIELD(uint32_t, (uint8_t *)(uintptr_t)p78b, outIdx3 * 8u + 4u);
 
-        CALL_CDECL(0x424e80, (uint32_t)(uintptr_t)arg, tex2, arg3, arg4, corner);
+        CALL(sub_424e80, (uint32_t)(uintptr_t)arg, tex2, arg3, arg4, corner);
     }
 
     int32_t modeEnd = FIELD(int32_t, self, 0x14);
@@ -212,6 +212,6 @@ GAME_FN(0x414dc0, THISCALL, void, Game_DrawStatus_414dc0, (uint8_t *self, uint8_
         FIELD(uint8_t, self, 4) = 0;
         uint32_t p = GAME_VAR(uint32_t, 0x5f3400);
         if (p != 0) FIELD(uint8_t, (uint8_t *)(uintptr_t)p, 5) = 0;
-        CALL_CDECL(0x44ba00);
+        CALL(sub_44ba00);
     }
 }

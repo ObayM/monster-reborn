@@ -14,7 +14,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     uint32_t bit15 = (word0 & 0x8000u) >> 15;
     FIELD(uint32_t, frame, 0x2c) = bit15;
 
-    uint32_t id = CALL_CDECL(0x402460, word0 >> 16) & 0xffffu;
+    uint32_t id = CALL(Card_GetIntID, word0 >> 16) & 0xffffu;
 
     FIELD(uint32_t, frame, 0x28) = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     FIELD(uint32_t, frame, 0x14) = id;
@@ -22,9 +22,9 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
 
     if (state == 0) {
-        if (CALL_CDECL(0x402690, id) != 0) {
-            uint32_t cid = CALL_CDECL(0x4022e0, id) & 0xffffu;
-            CALL_CDECL(0x403bf0, bit15, cid);
+        if (CALL(sub_402690, id) != 0) {
+            uint32_t cid = CALL(Card_GetId, id) & 0xffffu;
+            CALL(sub_403bf0, bit15, cid);
         }
         return BumpTickState_40aa40();
     }
@@ -43,7 +43,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
         }
 
         FIELD(uint32_t, frame, 0x20) = 0;
-        if (CALL_CDECL(0x402690, id) != 0) {
+        if (CALL(sub_402690, id) != 0) {
             FIELD(uint32_t, frame, 0x1c) = 0;
             FIELD(uint32_t, frame, 0x18) = 4;
         } else {
@@ -70,14 +70,14 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                             uint32_t a = *(uint32_t *)p;
                             uint32_t b = *(uint8_t *)(p - 0x86);
                             if ((((b >> 1) & ~(a >> 5) & ~(a >> 1)) & 1u) != 0) {
-                                uint32_t slot = CALL_CDECL(0x41cee0, (uint32_t)ii, (uint32_t)k, 0);
+                                uint32_t slot = CALL(Slot_GetEntry, (uint32_t)ii, (uint32_t)k, 0);
                                 if (slot != 0) {
-                                    uint32_t pobj = CALL_CDECL(0x54a1d0, 0x12cu);
+                                    uint32_t pobj = CALL(new_54a1d0, 0x12cu);
                                     uint32_t obj;
                                     if (pobj != 0) {
-                                        uint32_t field = CALL_THIS(0x418b50, slot,
+                                        uint32_t field = CALL(GetField24_418b50, slot,
                                             (uint32_t)(uintptr_t)(frame + 0x12));
-                                        obj = CALL_THIS(0x450260, pobj, id, field);
+                                        obj = CALL(DuelEffect_Construct_450260, pobj, id, field);
                                     } else {
                                         obj = 0;
                                     }
@@ -86,7 +86,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                                     uint32_t vec = base + 0x1328u;
                                     uint8_t *node = frame + 0x30;
 
-                                    CALL_THIS(0x40c3b0, (uint32_t)(uintptr_t)node, 0, 0);
+                                    CALL(ListNode_Init_40c3b0, (uint32_t)(uintptr_t)node, 0, 0);
                                     uint32_t nvt = *(uint32_t *)node;
                                     CALL_THIS(*(uint32_t *)(nvt + 4), (uint32_t)(uintptr_t)node);
 
@@ -97,8 +97,8 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                                     }
 
                                     uint32_t vecEnd = *(uint32_t *)(vec + 8);
-                                    CALL_THIS(0x40c3e0, vec, vecEnd, (uint32_t)(uintptr_t)node);
-                                    CALL_THIS(0x40c240, (uint32_t)(uintptr_t)node);
+                                    CALL(Vec16_Insert_40c3e0, vec, vecEnd, (uint32_t)(uintptr_t)node);
+                                    CALL(SharedRef_Dtor_40c240, (uint32_t)(uintptr_t)node);
 
                                     FIELD(uint32_t, frame, 0x20) =
                                         FIELD(uint32_t, frame, 0x20) + 1;
@@ -118,10 +118,10 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
         }
 
         if (FIELD(uint32_t, frame, 0x20) == 0) {
-            uint32_t pobj = CALL_CDECL(0x54a1d0, 0x134u);
+            uint32_t pobj = CALL(new_54a1d0, 0x134u);
             uint32_t obj;
             if (pobj != 0) {
-                obj = CALL_THIS(0x450730, pobj, id);
+                obj = CALL(CardListMgr_Ctor, pobj, id);
             } else {
                 obj = 0;
             }
@@ -135,11 +135,11 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
             FIELD(uint32_t, node, 0x08) = 0;
             FIELD(uint32_t, node, 0x00) = 0x5da438u;
 
-            CALL_THIS(0x544120, (uint32_t)(uintptr_t)node, obj);
+            CALL(SharedRef_Set, (uint32_t)(uintptr_t)node, obj);
 
             uint32_t vecEnd = *(uint32_t *)(vec + 8);
-            CALL_THIS(0x40c3e0, vec, vecEnd, (uint32_t)(uintptr_t)node);
-            CALL_THIS(0x40c240, (uint32_t)(uintptr_t)node);
+            CALL(Vec16_Insert_40c3e0, vec, vecEnd, (uint32_t)(uintptr_t)node);
+            CALL(SharedRef_Dtor_40c240, (uint32_t)(uintptr_t)node);
         }
 
         {

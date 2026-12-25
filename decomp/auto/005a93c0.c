@@ -16,16 +16,16 @@ GAME_FN(0x5a93c0, CDECLCALL, uint32_t, sub_5a93c0, (uint32_t param_1, uint32_t p
         if ((v3c & 0xffu) == 0) {
             return 1;
         }
-        int32_t r = (int32_t)CALL_CDECL(0x5bddb0, (uint32_t)b);
+        int32_t r = (int32_t)CALL(Rand_Range, (uint32_t)b);
         uint32_t hi = (param_1 != 0) ? 0x8000u : 0u;
-        CALL_CDECL(0x5b9170, hi | 0x21u, 0u, 0u, 0u);
-        CALL_CDECL(0x5b9170, hi | 0x8u, param_1, (((uint32_t)r & 0xffu) << 8) | 0xbu, 0u);
+        CALL(Event_Post_5b9170, hi | 0x21u, 0u, 0u, 0u);
+        CALL(Event_Post_5b9170, hi | 0x8u, param_1, (((uint32_t)r & 0xffu) << 8) | 0xbu, 0u);
         if (p3z != 0) {
             GAME_VAR(uint16_t, 0xa57822) = (uint16_t)r;
             return 1;
         }
         uint32_t addr = 0xa56434u + 4u * ((uint32_t)r + 0x351u * idx);
-        CALL_CDECL(0x575a80, param_1, addr, (param_2 != 0) ? 1u : 0u);
+        CALL(sub_575a80, param_1, addr, (param_2 != 0) ? 1u : 0u);
         uint32_t old = GAME_VAR(uint32_t, 0xa55d3c);
         GAME_VAR(uint32_t, 0xa55d3c) = old ^ (((old - 1u) ^ old) & 0xffu);
         return 0;

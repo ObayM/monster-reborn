@@ -14,12 +14,12 @@ GAME_FN(0x5791d0, CDECLCALL, uint32_t, sub_5791d0, (uint32_t param1, uint32_t pa
     }
 
     for (;;) {
-        uint32_t intId = CALL_CDECL(0x402460, param2);
+        uint32_t intId = CALL(Card_GetIntID, param2);
         uint32_t id = (uint32_t)*(volatile uint16_t *)(cur) & 0xfff;
-        if (CALL_CDECL(0x5674e0, id, intId) != 0) {
+        if (CALL(Card_Compatible, id, intId) != 0) {
             uint32_t entry = *(volatile uint32_t *)(cur);
             uint32_t value = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-            CALL_CDECL(0x576110, param1, 0xd, value, param1, param3, 1, 0);
+            CALL(sub_576110, param1, 0xd, value, param1, param3, 1, 0);
             return 1;
         }
         {

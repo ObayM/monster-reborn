@@ -4,12 +4,12 @@
 static void Call45c140_Ret64(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, uint32_t *hi)
 {
     unsigned long long r =
-        CALL_CDECL64(0x45c140, a, b, c);
+        CALL64(sub_45c140, a, b, c);
     *lo = (uint32_t)r;
     *hi = (uint32_t)(r >> 32);
 }
 
-GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init_4580f0,
+GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init,
         (uint32_t *self, int32_t arg1, uint16_t *arg2, uint32_t arg3))
 {
     uint8_t *base = (uint8_t *)self;
@@ -25,11 +25,11 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init_4580f0,
     uint32_t index;
     uint8_t bl;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
 
     edi = base + 0x24;
-    CALL_THIS(0x417f80, edi);
-    CALL_THIS(0x44c710, edi + 0x5c);
+    CALL(sub_417f80, edi);
+    CALL(sub_44c710, edi + 0x5c);
 
     FIELD(uint32_t, edi, 0x00) = 0x5da4b0;
     FIELD(uint8_t, edi, 0x6c) = 0;
@@ -37,11 +37,11 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init_4580f0,
     FIELD(uint32_t, edi, 0x74) = 0;
     FIELD(uint32_t, edi, 0x70) = 0;
 
-    CALL_THIS(0x486050, edi + 0x7c, &ORIG_STACK(uint8_t, 0x12));
+    CALL(sub_486050, edi + 0x7c, &ORIG_STACK(uint8_t, 0x12));
     FIELD(uint32_t, edi, 0x00) = 0x5da45c;
 
     ebp = base + 0xb0;
-    CALL_THIS(0x4a9cc0, ebp);
+    CALL(sub_4a9cc0, ebp);
 
     FIELD(uint32_t, self, 0x00) = 0x5db414;
 
@@ -55,18 +55,18 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init_4580f0,
                          (uint32_t *)(base + 0x20));
     }
 
-    s1ret = CALL_THIS(0x40e960, str1, (const char *)0x5ebe2c, &ORIG_STACK(uint8_t, 0x12));
-    s2ret = CALL_THIS(0x40e960, str2, (const char *)0x5eb5e0, &ORIG_STACK(uint8_t, 0x13));
+    s1ret = CALL(String_Construct, str1, (const char *)0x5ebe2c, &ORIG_STACK(uint8_t, 0x12));
+    s2ret = CALL(String_Construct, str2, (const char *)0x5eb5e0, &ORIG_STACK(uint8_t, 0x13));
 
-    CALL_CDECL(0x40eed0, tmp, s2ret, s1ret);
+    CALL(StrCopyAppend_40eed0, tmp, s2ret, s1ret);
 
     {
         uint8_t *vt = (uint8_t *)FIELD(uint32_t, edi, 0x00);
         CALL_THIS(FIELD(uint32_t, vt, 0x00), edi, tmp[0], tmp[1], tmp[2], tmp[3]);
     }
 
-    CALL_THIS(0x402850, str2, 1);
-    CALL_THIS(0x402850, str1, 1);
+    CALL(RefString_Release, str2, 1);
+    CALL(RefString_Release, str1, 1);
 
     {
         int32_t rem = arg1 % 5;
@@ -134,7 +134,7 @@ GAME_FN(0x4580f0, THISCALL, uint32_t *, Effect_Init_4580f0,
 
     FIELD(uint8_t, self, 0x12a) = 1;
 
-    CALL_CDECL(0x5c03d0, 0x10000022u + (bl != 0 ? 1u : 0u), 0);
+    CALL(sub_5c03d0, 0x10000022u + (bl != 0 ? 1u : 0u), 0);
 
     return self;
 }

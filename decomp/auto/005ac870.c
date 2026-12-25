@@ -15,23 +15,23 @@ GAME_FN(0x5ac870, THISCALL, uint32_t, sub_5ac870, (uint32_t self))
 
     if (state == 0) {
         uint32_t v80 = GAME_VAR(uint32_t, 0x0a55080);
-        uint32_t sel = ((uint32_t)GAME_VAR(uint8_t, 0x0a54e5c) >> 1) & 3u;
+        uint32_t sel = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
         sel >>= (v80 & 1u);
 
         if (sel & 1u) {
             uint32_t arg1 = v80 & 1u;
             uint32_t arg3 = (v80 >> 14) & 1u;
             uint32_t arg2 = GAME_VAR(uint32_t, 0x0a55084) & 0xffffu;
-            uint32_t r = CALL_CDECL(0x5ae270, arg1, arg2, arg3, 0u);
+            uint32_t r = CALL(sub_5ae270, arg1, arg2, arg3, 0u);
             GAME_VAR(uint16_t, 0x0a558b4) = (uint16_t)r;
         } else {
-            CALL_CDECL(0x5bf800, 0xf7u);
+            CALL(sub_5bf800, 0xf7u);
             uint32_t arg = (uint32_t)GAME_VAR(uint16_t, 0x0a55084);
-            uint32_t id = CALL_CDECL(0x4022e0, arg) & 0xffffu;
+            uint32_t id = CALL(Card_GetId, arg) & 0xffffu;
             uint32_t now80 = GAME_VAR(uint32_t, 0x0a55080);
             uint32_t high = ((~now80) >> 14) & 1u;
             uint32_t pair_val = id | (high << 16);
-            CALL_CDECL(0x5bf9a0, 6u, pair_val);
+            CALL(SetGlobalPair_5bf9a0, 6u, pair_val);
         }
 
         GAME_VAR(uint16_t, 0x0a5508e) =
@@ -51,8 +51,8 @@ GAME_FN(0x5ac870, THISCALL, uint32_t, sub_5ac870, (uint32_t self))
             GAME_VAR(uint32_t, 0x0a55080) = new80;
         }
 
-        return CALL_THIS(0x5abd00, ecx_val);
+        return CALL(sub_5abd00, ecx_val);
     }
 
-    return CALL_THIS(0x5abd00, self);
+    return CALL(sub_5abd00, self);
 }

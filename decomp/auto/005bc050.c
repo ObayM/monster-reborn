@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* checks which player's turn state wins a comparison (bits 0x100/0x200/0x400 flags, then a value), sets result bits in the status words */
-GAME_FN(0x5bc050, CDECLCALL, uint32_t, sub_5bc050_5bc050, (void)) {
-    uint32_t a = GAME_VAR(uint32_t, 0xa54e5c);
+GAME_FN(0x5bc050, CDECLCALL, uint32_t, sub_5bc050, (void)) {
+    uint32_t a = GAME_VAR(uint32_t, Duel_Seats);
     uint8_t cl = GAME_VAR(uint8_t, 0xa577fa);
     uint16_t w;
     uint32_t i, n, r;
@@ -28,13 +28,13 @@ GAME_FN(0x5bc050, CDECLCALL, uint32_t, sub_5bc050_5bc050, (void)) {
         goto end;
     }
 
-    r = CALL_CDECL(0x5bbf70, a & 1);
-    a = GAME_VAR(uint32_t, 0xa54e5c);
+    r = CALL(sub_5bbf70, a & 1);
+    a = GAME_VAR(uint32_t, Duel_Seats);
     i = a & 1;
     n = (~a) & 1;
     PF(i) = (uint16_t)(((r & 1) << 9) | (PF(i) & 0xfdff));
-    r = CALL_CDECL(0x5bbf70, n);
-    a = GAME_VAR(uint32_t, 0xa54e5c);
+    r = CALL(sub_5bbf70, n);
+    a = GAME_VAR(uint32_t, Duel_Seats);
     i = a & 1;
     n = (~a) & 1;
     PF(n) = (uint16_t)(((r & 1) << 9) | (PF(n) & 0xfdff));
@@ -54,13 +54,13 @@ GAME_FN(0x5bc050, CDECLCALL, uint32_t, sub_5bc050_5bc050, (void)) {
         return 1;
     }
 
-    r = CALL_CDECL(0x5bbfd0, a & 1);
-    a = GAME_VAR(uint32_t, 0xa54e5c);
+    r = CALL(sub_5bbfd0, a & 1);
+    a = GAME_VAR(uint32_t, Duel_Seats);
     i = a & 1;
     n = (~a) & 1;
     PF(i) = (uint16_t)(((r & 1) << 10) | (PF(i) & 0xfbff));
-    r = CALL_CDECL(0x5bbfd0, n);
-    a = GAME_VAR(uint32_t, 0xa54e5c);
+    r = CALL(sub_5bbfd0, n);
+    a = GAME_VAR(uint32_t, Duel_Seats);
     i = a & 1;
     n = (~a) & 1;
     PF(n) = (uint16_t)(((r & 1) << 10) | (PF(n) & 0xfbff));

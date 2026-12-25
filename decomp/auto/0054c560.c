@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* resets a few flags and releases up to five owned sub-objects */
-GAME_FN(0x54c560, THISCALL, uint32_t, sub_54c560_ADDR, (uint8_t *self)) {
+GAME_FN(0x54c560, THISCALL, uint32_t, sub_54c560, (uint8_t *self)) {
     uint32_t vtable = *(uint32_t *)self;
     CALL_THIS(*(uint32_t *)(vtable + 0x14), self);
 

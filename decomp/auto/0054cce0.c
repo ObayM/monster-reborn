@@ -5,7 +5,7 @@ GAME_FN(0x54cce0, THISCALL, void, DrawFrameOn_54cce0, (uint8_t *self, uint8_t *d
 {
     if (!dst || !next_frame(self)) return;
     uint8_t *frame = self + 0x110;
-    CALL_THIS(0x4b3b70, self + 0x10, frame, 0, 0, 0, 0, 0);
+    CALL(Surface_CopyTo32Bit, self + 0x10, frame, 0, 0, 0, 0, 0);
     struct rect part = { 0, 0, FIELD(int, self, 0x178), FIELD(int, self, 0x17c) };
     int w = FIELD(int, self, 0x180), h = FIELD(int, self, 0x184), x = 0, y = 0, size[2], *stretch = 0;
     if (self[0x188]) {

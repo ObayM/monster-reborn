@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* returns nonzero if the object referenced by *param is in a usable/active state */
-GAME_FN(0x5c15e0, CDECLCALL, uint32_t, State_IsUsable_5c15e0, (uint32_t *param)) {
+GAME_FN(0x5c15e0, CDECLCALL, uint32_t, State_IsUsable, (uint32_t *param)) {
     uint32_t eax;
 
-    eax = CALL_CDECL(0x5c1a30, param);
+    eax = CALL(sub_5c1a30, param);
     if ((int32_t)eax < 0) {
         return eax & 0xffffff00u;
     }

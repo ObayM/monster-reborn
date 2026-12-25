@@ -17,7 +17,7 @@ _Static_assert(offsetof(Unk469080, mode) == 0x04 && offsetof(Unk469080, idx0c) =
                offsetof(Unk469080, slot24) == 0x24 && offsetof(Unk469080, tbl54) == 0x54, "Unk469080");
 
 /* looks up an entry value (field at +4 of a 0x10-stride table) selected by a mode and indices */
-GAME_FN(0x469080, THISCALL, uint32_t, sub_469080_469080,
+GAME_FN(0x469080, THISCALL, uint32_t, sub_469080,
         (Unk469080 *self, uint32_t *outA, uint32_t *outB)) {
     uint32_t ret = 0;
     int32_t idx = self->idx1c;

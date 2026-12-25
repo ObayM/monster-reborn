@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans two groups of five board slots for active flagged cards and posts event 0x52a when any qualify */
-GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated_5a4560, (uint32_t param_1)) {
+GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated, (uint32_t param_1)) {
     uint32_t accum;
     uint32_t outer;
     uint32_t bitBase;
@@ -9,7 +9,7 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated_5a4560, (uint32_t par
 
     if ((GAME_VAR(uint32_t, 0xa57800) & 0x7f00) != 0)
         return 1;
-    if (CALL_CDECL(0x5699c0, 0x52a) == 0)
+    if (CALL(sub_5699c0, 0x52a) == 0)
         return 1;
 
     accum = 0;
@@ -23,7 +23,7 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated_5a4560, (uint32_t par
             if ((p[6] & 2) == 0)
                 continue;
             raw = (uint32_t)*(uint16_t *)p & 0xfff;
-            r = (uint16_t)CALL_CDECL(0x4026c0, raw);
+            r = (uint16_t)CALL(sub_4026c0, raw);
             if (r > 3)
                 continue;
             if ((*(uint32_t *)(p + 0x8c) & 0x10000) == 0)
@@ -40,13 +40,13 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated_5a4560, (uint32_t par
         uint32_t id;
         uint32_t d, cx;
 
-        if (CALL_CDECL(0x5699a0, esi, 0x52a) == 0)
+        if (CALL(sub_5699a0, esi, 0x52a) == 0)
             esi = param_1;
         eventArg = (esi != 0) ? 0x801e : 0x1e;
-        CALL_CDECL(0x5b9170, eventArg, 0x52a, 1, 0);
-        id = CALL_CDECL(0x402460, 0x52a) & 0xffff;
+        CALL(Event_Post_5b9170, eventArg, 0x52a, 1, 0);
+        id = CALL(Card_GetIntID, 0x52a) & 0xffff;
         /* accum was left on the stack by the previous call's push pair and is the third argument here */
-        CALL_CDECL(0x5777f0, esi, id, accum);
+        CALL(sub_5777f0, esi, id, accum);
         d = GAME_VAR(uint32_t, 0xa57800);
         cx = (((d & 0xff00) + 0x100) ^ d) & 0x7f00;
         GAME_VAR(uint16_t, 0xa57800) ^= (uint16_t)cx;

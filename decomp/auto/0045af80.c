@@ -8,6 +8,6 @@ struct ForwardTarget {
 };
 _Static_assert(offsetof(ForwardTarget, target) == 8, "ForwardTarget");
 
-GAME_FN(0x45af80, THISCALL, uint32_t, Forward_SetColorAt_45af80, (ForwardTarget *self, int32_t x, int32_t y)) {
-    return CALL_THIS(0x4976c0, self->target, x, y);
+GAME_FN(0x45af80, THISCALL, uint32_t, Forward_SetColorAt, (ForwardTarget *self, int32_t x, int32_t y)) {
+    return CALL(Rect_SetColorAt, self->target, x, y);
 }

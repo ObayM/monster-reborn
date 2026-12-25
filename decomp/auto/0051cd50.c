@@ -8,14 +8,14 @@ static void ConvertPixel_4d3420(uint32_t addr, uint32_t base) {
     uint32_t blue  = tbl[base + (((uint32_t)v << 3) & 0xffu)];
     uint32_t green = tbl[base + (((uint32_t)v >> 3) & 0xfcu)];
     uint32_t red   = tbl[base + (((uint32_t)v >> 8) & 0xf8u)];
-    CALL_THIS(0x4d3420, (void *)addr, red, green, blue);
+    CALL(PackRGB565_4d3420, (void *)addr, red, green, blue);
 }
 
-GAME_FN(0x51cd50, CDECLCALL, uint32_t, Surface_ConvertRect_51cd50,
+GAME_FN(0x51cd50, CDECLCALL, uint32_t, Surface_ConvertRect,
         (uint32_t unused, uint8_t *self, uint32_t palette, int32_t *in))
 {
     uint32_t out[4];
-    uint32_t *res = (uint32_t *)CALL_THIS(0x496c10, self, out, in);
+    uint32_t *res = (uint32_t *)CALL(Rect_Clamp, self, out, in);
     uint32_t x0 = res[0];
     int32_t stride = *(int32_t *)(self + 8);
     uint32_t base_addr = *(uint32_t *)(self + 4);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* remaps three color channels through a 256x256 byte table, then blends them in place with the existing 24-bit color */
-GAME_FN(0x500400, THISCALL, uint8_t *, Color24_BlendTable_500400, (uint8_t *self, const uint8_t *src)) {
+GAME_FN(0x500400, THISCALL, uint8_t *, Color24_BlendTable, (uint8_t *self, const uint8_t *src)) {
     const uint8_t *tbl = (const uint8_t *)0xa2ee04;
     uint32_t old = *(const uint32_t *)self & 0xffffffu;
     uint32_t row = (uint32_t)src[3] << 8;

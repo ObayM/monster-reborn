@@ -21,7 +21,7 @@ GAME_FN(0x5c1360, CDECLCALL, uint32_t, sub_5c1360, (int32_t *p)) {
     local = t;
     {
         uint32_t *vtbl = (uint32_t *)*obj;
-        uint32_t arg = CALL_CDECL(0x5c0f40, &local);
+        uint32_t arg = CALL(sub_5c0f40, &local);
         r = CALL_THIS(vtbl[0x34 / 4], GAME_VAR(void *, 0xa538ac), arg);
     }
     if (r != 0) {

@@ -33,7 +33,7 @@ static int32_t Vec_Count(uint32_t objAddr) {
 }
 
 /* per-frame update of board/UI state */
-GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
+GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     if (GAME_VAR(uint8_t, 0x005f3394) == 0) {
@@ -67,43 +67,43 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
             FIELD(uint8_t, self, 0x3ce1) = 1;
 
             if (FIELD(uint8_t, self, 0x868) != 0) {
-                CALL_THIS(0x46cea0, self);
+                CALL(sub_46cea0, self);
             }
 
             if (FIELD(uint8_t, self, 0x2f0) != 0) {
-                CALL_THIS(0x46cab0, self, 0xffffffffu, 1u);
+                CALL(sub_46cab0, self, 0xffffffffu, 1u);
                 GAME_VAR(uint8_t, 0x005f33ad) = 1;
                 GAME_VAR(uint8_t, 0x005f33ae) = 1;
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x3b8) != 0) {
-                CALL_THIS(0x46cab0, self, 0u, 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, 0u, 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x480) != 0) {
-                CALL_THIS(0x46cab0, self, 1u, 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, 1u, 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x548) != 0) {
-                CALL_THIS(0x46cab0, self, 2u, 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, 2u, 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x610) != 0) {
-                CALL_THIS(0x46cab0, self, 7u, 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, 7u, 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x6d8) != 0) {
-                CALL_THIS(0x46cab0, self, 8u, 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, 8u, 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x7a0) != 0) {
-                CALL_THIS(0x46cab0, self, 3u, 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, 3u, 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
             if (FIELD(uint8_t, self, 0x3ccc) != 0 &&
                 FIELD(uint8_t, self, 0x3ccf) != 0) {
-                CALL_THIS(0x46cab0, self, FIELD(uint32_t, self, 0x114), 1u);
-                CALL_CDECL(0x5c03d0, 0x10000001u, 0u);
+                CALL(sub_46cab0, self, FIELD(uint32_t, self, 0x114), 1u);
+                CALL(sub_5c03d0, 0x10000001u, 0u);
             }
         }
     }
@@ -283,7 +283,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
                 uint32_t esi;
 
                 while (idx < Vec_CountCap10(FIELD(uint32_t, self, 0x228))) {
-                    CALL_THIS(0x46d980, self, (uint32_t)idx);
+                    CALL(sub_46d980, self, (uint32_t)idx);
                     idx++;
                 }
 
@@ -302,7 +302,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
                     arr = FIELD(uint32_t, (void *)obj, 0x54);
                     p = FIELD(uint32_t, (void *)arr, esi + 4u);
                     FIELD(uint8_t, (void *)p, 4) = 0;
-                    CALL_THIS(0x46ca60, self, (uint32_t)idx, 0u);
+                    CALL(sub_46ca60, self, (uint32_t)idx, 0u);
 
                     idx++;
                     esi += 0x10u;
@@ -318,7 +318,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
             if (GAME_VAR(uint8_t, 0x005f33ae) != 0) {
                 uint32_t obj = FIELD(uint32_t, self, 0x228);
                 uint32_t flag = (FIELD(uint32_t, (void *)obj, 0xbf4) != 0) ? 1u : 0u;
-                CALL_THIS(0x46cdc0, self, flag);
+                CALL(sub_46cdc0, self, flag);
             }
 
             outerPtr = (uint32_t)(self + 0x1974);
@@ -362,22 +362,22 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
                 entryPtr = FIELD(uint32_t, (void *)(begin + entryIndex * 16u), 4);
                 cardId = FIELD(uint32_t, (void *)entryPtr, 0);
 
-                lookup = CALL_CDECL(0x5be190, cardId);
+                lookup = CALL(Card_LookupTable, cardId);
                 value = (lookup == 0) ? 0xf4u : 0x47daffu;
                 baseObj = FIELD(uint32_t, frame, 0x14);
-                CALL_THIS(0x544b30, (void *)baseObj, value);
+                CALL(Obj_SetField18, (void *)baseObj, value);
 
-                strPtr = CALL_CDECL(0x402290, cardId);
+                strPtr = CALL(sub_402290, cardId);
 
                 FIELD(uint32_t, frame, 0x2c) = strPtr;
                 FIELD(uint8_t, frame, 0x30) = ORIG_STACK(uint8_t, 0x12);
-                CALL_THIS(0x402850, (void *)(frame + 0x30), 0u);
+                CALL(RefString_Release, (void *)(frame + 0x30), 0u);
 
                 len = 0;
                 while (((const char *)strPtr)[len] != '\0') len++;
                 FIELD(uint32_t, frame, 0x28) = len;
 
-                res = CALL_THIS(0x402980, (void *)(frame + 0x30), len, 1u);
+                res = CALL(StrBuf_Reserve, (void *)(frame + 0x30), len, 1u);
                 if ((res & 0xffu) != 0) {
                     uint32_t src = FIELD(uint32_t, frame, 0x2c);
                     uint32_t dst = FIELD(uint32_t, frame, 0x34);
@@ -386,66 +386,66 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
                     for (k = 0; k < n; k++) {
                         FIELD(uint8_t, (void *)dst, k) = FIELD(uint8_t, (void *)src, k);
                     }
-                    CALL_THIS(0x402960, (void *)(frame + 0x30), n);
+                    CALL(sub_402960, (void *)(frame + 0x30), n);
                 }
 
                 baseObj = FIELD(uint32_t, frame, 0x14);
-                CALL_THIS(0x544f80, (void *)baseObj, (void *)(frame + 0x30));
-                CALL_THIS(0x402850, (void *)(frame + 0x30), 1u);
+                CALL(Str_Assign_544f80, (void *)baseObj, (void *)(frame + 0x30));
+                CALL(RefString_Release, (void *)(frame + 0x30), 1u);
 
-                CALL_THIS(0x564900, (void *)(baseObj - 0x80u));
+                CALL(sub_564900, (void *)(baseObj - 0x80u));
 
-                val1 = CALL_CDECL(0x4027b0, cardId) & 0xffffu;
+                val1 = CALL(sub_4027b0, cardId) & 0xffffu;
                 tmp = frame - 0x14;
                 FIELD(uint32_t, frame - 4, 0) = val1;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
-                CALL_THIS(0x40e960, (void *)tmp, 0x005ec408u, (void *)(frame + 0x12));
-                CALL_THIS(0x46fc10, (void *)(outerPtr - 0x870u),
+                CALL(String_Construct, (void *)tmp, 0x005ec408u, (void *)(frame + 0x12));
+                CALL(sub_46fc10, (void *)(outerPtr - 0x870u),
                           FIELD(uint32_t, tmp, 0),
                           FIELD(uint32_t, tmp, 4),
                           FIELD(uint32_t, tmp, 8),
                           FIELD(uint32_t, tmp, 12),
                           val1);
 
-                val2 = CALL_CDECL(0x402800, cardId) & 0xffffu;
+                val2 = CALL(sub_402800, cardId) & 0xffffu;
                 tmp = frame - 0x14;
                 FIELD(uint32_t, frame - 4, 0) = val2;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
-                CALL_THIS(0x40e960, (void *)tmp, 0x005ec408u, (void *)(frame + 0x13));
-                CALL_THIS(0x46fc10, (void *)outerPtr,
+                CALL(String_Construct, (void *)tmp, 0x005ec408u, (void *)(frame + 0x13));
+                CALL(sub_46fc10, (void *)outerPtr,
                           FIELD(uint32_t, tmp, 0),
                           FIELD(uint32_t, tmp, 4),
                           FIELD(uint32_t, tmp, 8),
                           FIELD(uint32_t, tmp, 12),
                           val2);
 
-                v = CALL_CDECL(0x402650, cardId);
+                v = CALL(sub_402650, cardId);
                 widx = (int32_t)((v & 0xffffu) - 1u);
-                CALL_THIS(0x46fe30, (void *)(outerPtr + 0x870u), (uint32_t)widx);
+                CALL(Widget_SetIndex, (void *)(outerPtr + 0x870u), (uint32_t)widx);
 
-                if (CALL_CDECL(0x402690, cardId) != 0) {
+                if (CALL(sub_402690, cardId) != 0) {
                     widgetPtr = (uint8_t *)outerPtr + 0x10e0;
-                    CALL_THIS(0x46ff50, widgetPtr, 8u, 0x10u);
+                    CALL(sub_46ff50, widgetPtr, 8u, 0x10u);
 
-                    v = CALL_CDECL(0x4025d0, cardId);
+                    v = CALL(Bits_Get20, cardId);
                     widx = (int32_t)((v & 0xffffu) - 1u);
-                    CALL_THIS(0x46fe30, widgetPtr, (uint32_t)widx);
+                    CALL(Widget_SetIndex, widgetPtr, (uint32_t)widx);
 
-                    v = CALL_CDECL(0x4026c0, cardId);
+                    v = CALL(sub_4026c0, cardId);
                     widx = (int32_t)((v & 0xffffu) - 1u);
-                    CALL_THIS(0x46fe30, (void *)(outerPtr + 0x1950u), (uint32_t)widx);
+                    CALL(Widget_SetIndex, (void *)(outerPtr + 0x1950u), (uint32_t)widx);
 
                     FIELD(uint8_t, (void *)outerPtr, 0x118c) = 1;
                     FIELD(uint8_t, (void *)outerPtr, 0x19fc) = 1;
                 } else {
-                    v = CALL_CDECL(0x402700, cardId);
+                    v = CALL(sub_402700, cardId);
                     if ((uint16_t)v != 0) {
                         widgetPtr = (uint8_t *)outerPtr + 0x10e0;
-                        CALL_THIS(0x46ff50, widgetPtr, 9u, 0x10u);
+                        CALL(sub_46ff50, widgetPtr, 9u, 0x10u);
 
-                        v = CALL_CDECL(0x402700, cardId);
+                        v = CALL(sub_402700, cardId);
                         widx = (int32_t)((v & 0xffffu) - 1u);
-                        CALL_THIS(0x46fe30, widgetPtr, (uint32_t)widx);
+                        CALL(Widget_SetIndex, widgetPtr, (uint32_t)widx);
 
                         FIELD(uint8_t, (void *)outerPtr, 0x118c) = 1;
                     } else {
@@ -454,7 +454,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
                 }
 
                 idx = (int32_t)FIELD(uint32_t, frame, 0x18);
-                CALL_THIS(0x46d980, self, (uint32_t)idx);
+                CALL(sub_46d980, self, (uint32_t)idx);
 
                 baseObj = FIELD(uint32_t, frame, 0x14);
                 idx++;
@@ -476,7 +476,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
                     uint32_t p = FIELD(uint32_t, (void *)arr, esi + 4u);
 
                     FIELD(uint8_t, (void *)p, 4) = 0;
-                    CALL_THIS(0x46ca60, self, (uint32_t)idx, 0u);
+                    CALL(sub_46ca60, self, (uint32_t)idx, 0u);
                     FIELD(uint8_t, ediPtr, 0) = 0;
 
                     esi += 0x10u;
@@ -534,11 +534,11 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update_46cee0, (uint8_t *self)) {
             arr17c = FIELD(uint32_t, self, 0x17c);
             idx2 = FIELD(uint32_t, frame, 0x14);
             entryPtr = FIELD(uint32_t, (void *)arr17c, idx2 * 8u + 4u);
-            CALL_THIS(0x4b1760, (void *)(self + 0x1a8),
+            CALL(Surface_CopyKeyed, (void *)(self + 0x1a8),
                       entryPtr, 0u, 0u, 0u, 0u, 0u);
 
             mode = (FIELD(uint32_t, self, 0x104) == 0) ? 1u : 0u;
-            CALL_THIS(0x46da60, self, (void *)(self + 0x1a8), mode);
+            CALL(Gui_DrawSlots, self, (void *)(self + 0x1a8), mode);
 
             FIELD(uint32_t, self, 0x110) =
                 (FIELD(uint32_t, self, 0x104) != 0) ? 1u : 0u;

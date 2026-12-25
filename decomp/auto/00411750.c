@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* returns the lazily created object in slot idx (16-byte slots), creating and initializing it at 800x600 on first use */
-GAME_FN(0x411750, THISCALL, uint32_t, sub_411750_411750, (uint32_t self, uint32_t idx)) {
+GAME_FN(0x411750, THISCALL, uint32_t, sub_411750, (uint32_t self, uint32_t idx)) {
     uint32_t edi = self + (idx << 4);
     if (FIELD(uint32_t, edi, 8) == 0) {
-        uint32_t obj = CALL_CDECL(0x54d760);
+        uint32_t obj = CALL(sub_54d760);
         uint32_t esi = edi + 4;
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, edi, 4), 4), esi);
         if (obj != 0) {

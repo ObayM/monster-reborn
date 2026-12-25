@@ -4,7 +4,7 @@
 static void RB_RotL_55f820(uint32_t *self, uint32_t *x) {
     uint32_t lk[2];
     uint32_t *y, *h;
-    CALL_THIS(0x5c1e2d, lk);
+    CALL(CritSec_Enter, lk);
     y = (uint32_t *)x[2];
     x[2] = y[0];
     if (y[0] != GAME_VAR(uint32_t, 0xa53708)) ((uint32_t *)y[0])[1] = (uint32_t)x;
@@ -19,13 +19,13 @@ static void RB_RotL_55f820(uint32_t *self, uint32_t *x) {
     }
     y[0] = (uint32_t)x;
     x[1] = (uint32_t)y;
-    CALL_THIS(0x5c1ec9, lk);
+    CALL_THIS(AT_sub_5c1ec9, lk);
 }
 
 static void RB_RotR_55f820(uint32_t *self, uint32_t *x) {
     uint32_t lk[2];
     uint32_t *y, *h;
-    CALL_THIS(0x5c1e2d, lk);
+    CALL(CritSec_Enter, lk);
     y = (uint32_t *)x[0];
     x[0] = y[2];
     if (y[2] != GAME_VAR(uint32_t, 0xa53708)) ((uint32_t *)y[2])[1] = (uint32_t)x;
@@ -40,19 +40,19 @@ static void RB_RotR_55f820(uint32_t *self, uint32_t *x) {
     }
     y[2] = (uint32_t)x;
     x[1] = (uint32_t)y;
-    CALL_THIS(0x5c1ec9, lk);
+    CALL_THIS(AT_sub_5c1ec9, lk);
 }
 
-GAME_FN(0x55f820, THISCALL, uint32_t *, RBTree_InsertNode_55f820, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *par, uint32_t *key)) {
+GAME_FN(0x55f820, THISCALL, uint32_t *, RBTree_InsertNode, (uint32_t *self, uint32_t *out, uint32_t flag, uint32_t *par, uint32_t *key)) {
     uint32_t outer[2];
     uint32_t *n, *x, *h;
-    CALL_THIS(0x5c1e2d, outer);
-    n = (uint32_t *)CALL_CDECL(0x54a1d0, 0x14);
+    CALL(CritSec_Enter, outer);
+    n = (uint32_t *)CALL(new_54a1d0, 0x14);
     n[1] = (uint32_t)par;
     n[4] = 0;
     n[0] = GAME_VAR(uint32_t, 0xa53708);
     n[2] = GAME_VAR(uint32_t, 0xa53708);
-    CALL_CDECL(0x4138d0, n + 3, key);
+    CALL(sub_4138d0, n + 3, key);
     self[3] = self[3] + 1;
     if (par == (uint32_t *)self[1] || flag != GAME_VAR(uint32_t, 0xa53708) || *key < par[3]) {
         par[0] = (uint32_t)n;
@@ -112,6 +112,6 @@ GAME_FN(0x55f820, THISCALL, uint32_t *, RBTree_InsertNode_55f820, (uint32_t *sel
     }
     ((uint32_t *)((uint32_t *)self[1])[1])[4] = 1;
     *out = (uint32_t)n;
-    CALL_THIS(0x5c1ec9, outer);
+    CALL_THIS(AT_sub_5c1ec9, outer);
     return out;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Checks a side/index-specific condition and returns whether a flag bit is set. */
-GAME_FN(0x57b0e0, CDECLCALL, uint32_t, sub_57b0e0_57b0e0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x57b0e0, CDECLCALL, uint32_t, sub_57b0e0, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xffu;
     uint32_t index = (param_2 >> 8) & 0xffu;
     uint32_t byte_offset;
@@ -18,7 +18,7 @@ GAME_FN(0x57b0e0, CDECLCALL, uint32_t, sub_57b0e0_57b0e0, (uint8_t *param_1, uin
     if ((FIELD(uint32_t, (void *)0xa55d74, byte_offset) & 0xfffu) == 0)
         return 0;
 
-    result = CALL_CDECL(0x56c510, side, index);
+    result = CALL(sub_56c510, side, index);
     if (result == 0)
         return 0;
 

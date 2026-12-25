@@ -7,12 +7,12 @@ GAME_FN(0x583240, CDECLCALL, uint32_t, CheckState_583240, (uint32_t a1, uint32_t
     if (a3 != 0) {
         return 0;
     }
-    if (CALL_CDECL(0x570bb0, (uint32_t)(p[2] & 1)) != 0) {
+    if (CALL(sub_570bb0, (uint32_t)(p[2] & 1)) != 0) {
         uint32_t v;
-        if (CALL_CDECL(0x5709d0, (uint32_t)(p[2] & 1), 0x60f) != 0) {
-            v = CALL_CDECL(0x569d50, (uint32_t)(p[2] & 1));
+        if (CALL(sub_5709d0, (uint32_t)(p[2] & 1), 0x60f) != 0) {
+            v = CALL(CountActiveSlots_569d50, (uint32_t)(p[2] & 1));
         } else {
-            v = CALL_CDECL(0x56cdc0, (uint32_t)(p[2] & 1));
+            v = CALL(sub_56cdc0, (uint32_t)(p[2] & 1));
         }
         if (v != 0) {
             int ebp, ebx;
@@ -22,8 +22,8 @@ GAME_FN(0x583240, CDECLCALL, uint32_t, CheckState_583240, (uint32_t a1, uint32_t
                     uint32_t si = *(uint16_t *)(edi - 6) & 0xfff;
                     uint8_t al = *edi;
                     if ((al & 2) != 0 && si != 0) {
-                        if ((uint16_t)CALL_CDECL(0x4026c0, si) != 0) {
-                            uint32_t r = CALL_CDECL(0x4026c0, si) & 0xffff;
+                        if ((uint16_t)CALL(sub_4026c0, si) != 0) {
+                            uint32_t r = CALL(sub_4026c0, si) & 0xffff;
                             if ((int32_t)r <= (int32_t)v) {
                                 return 2;
                             }

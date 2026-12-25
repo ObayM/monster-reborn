@@ -101,7 +101,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         arr60 = FIELD(uint32_t, objE, 0x60);
         idx = FIELD(uint32_t, frame, 0x10);
         uint32_t src = FIELD(uint32_t, arr60, (idx * 8u + 4u));
-        CALL_THIS(0x4ad9c0u, self + 0x27c, src, 0, 0, 0, 0, 0);
+        CALL(Surface_BlitConvert, self + 0x27c, src, 0, 0, 0, 0, 0);
 
         g = GAME_VAR(uint32_t, 0x5f2ff8);
         FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x1ec);
@@ -120,7 +120,7 @@ GAME_FN(0x46f390, THISCALL, void, sub_46f390, (uint32_t self, uint32_t argObj)) 
         arr60 = FIELD(uint32_t, g, 0x60);
         idx = FIELD(uint32_t, frame, 0x10);
         src = FIELD(uint32_t, arr60, (idx * 8u + 4u));
-        CALL_THIS(0x4ad9c0u, self + 0x27c, src, 7, 0x59, 0, 0, 0);
+        CALL(Surface_BlitConvert, self + 0x27c, src, 7, 0x59, 0, 0, 0);
 
         vt = FIELD(uint32_t, argObj, 0);
         CALL_THIS(FIELD(uint32_t, vt, 0x0c), argObj, self + 0x27c, 0, 0, 0, 0, 0);

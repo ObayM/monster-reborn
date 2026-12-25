@@ -20,8 +20,8 @@ struct ListOwner {
 };
 _Static_assert(offsetof(ListOwner, vec) == 4 && offsetof(ListOwner, pos) == 0xc, "ListOwner");
 
-GAME_FN(0x4879a0, THISCALL, void, ItemList_Add_4879a0, (ListOwner *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    if (CALL_THIS(0x487930, self, param_2, param_3, param_4) != 0)
+GAME_FN(0x4879a0, THISCALL, void, ItemList_Add, (ListOwner *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+    if (CALL(FindTaggedMatch_487930, self, param_2, param_3, param_4) != 0)
         return;
 
     uint32_t u = param_3 + param_4;
@@ -36,10 +36,10 @@ GAME_FN(0x4879a0, THISCALL, void, ItemList_Add_4879a0, (ListOwner *self, uint32_
     uint32_t w = (((v | 0xfffeu) << 13) | (u & 0x1f)) << 1 | a;
     uint32_t p4 = (param_4 & 0xffff0000u) | (w & 0xffffu);
 
-    uint32_t alloc = CALL_CDECL(0x54a1d0, 0xf4);
+    uint32_t alloc = CALL(new_54a1d0, 0xf4);
     uint32_t obj = 0;
     if (alloc != 0)
-        obj = CALL_THIS(0x486d80, alloc, &p4, 0);
+        obj = CALL(EffectCtor_486d80, alloc, &p4, 0);
 
     VSRef S;
     S.obj = NULL;
@@ -52,7 +52,7 @@ GAME_FN(0x4879a0, THISCALL, void, ItemList_Add_4879a0, (ListOwner *self, uint32_
         S.prev = &S;
         S.next = &S;
     }
-    CALL_THIS(0x40c570, &self->vec, self->pos, 1, &S);
+    CALL(Vector_InsertN_40c570, &self->vec, self->pos, 1, &S);
     S.vtbl = 0x5da438;
     if (S.next != NULL) {
         if (S.next == &S) {

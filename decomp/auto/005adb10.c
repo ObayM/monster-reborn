@@ -3,14 +3,14 @@
 /* builds the 0xa55080..0xa5508f state block from the given parameters and applies it */
 GAME_FN(0x5adb10, CDECLCALL, void, sub_5adb10,
         (uint32_t side, uint32_t *src, uint32_t param3, uint32_t param4, int32_t param5, uint32_t param6)) {
-    int32_t res = (int32_t)CALL_CDECL(0x56a030, side);
+    int32_t res = (int32_t)CALL(sub_56a030, side);
     if (res >= 0) {
         uint32_t uVar1 = (uint32_t)res;
         if (param5 == -1) {
             param5 = 0;
             uVar1 = param6;
         }
-        int32_t c = (int32_t)CALL_CDECL(0x5699c0, 0x47f);
+        int32_t c = (int32_t)CALL(sub_5699c0, 0x47f);
         uint32_t uVar3 = (c == 0) ? param3 : 1;
 
         uint32_t eax = GAME_VAR(uint32_t, 0xa55080) & 0xffffffc0;
@@ -31,7 +31,7 @@ GAME_FN(0x5adb10, CDECLCALL, void, sub_5adb10,
         uint32_t lo = (*src) & 0xfff;
         GAME_VAR(uint32_t, 0xa55084) = lo | edx;
 
-        CALL_CDECL(0x5675c0, (uint32_t *)0xa55088, src);
+        CALL(CopyWord_5675c0, (uint32_t *)0xa55088, src);
 
         uint16_t w = GAME_VAR(uint16_t, 0xa5508e);
         w = (uint16_t)((w & 0xfff7) | 0x14);
@@ -44,6 +44,6 @@ GAME_FN(0x5adb10, CDECLCALL, void, sub_5adb10,
             GAME_VAR(uint16_t, 0xa5508c) = v;
         }
 
-        CALL_CDECL(0x5ad8c0);
+        CALL(sub_5ad8c0);
     }
 }

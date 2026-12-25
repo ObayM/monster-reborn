@@ -10,7 +10,7 @@ GAME_FN(0x58cc00, CDECLCALL, uint32_t, sub_58cc00, (uint32_t param_1)) {
         uint16_t entry = *(uint16_t *)(0xa57844 + index);
 
         if (entry & 0x10) {
-            result = CALL_CDECL(0x578250, param_1, i, 0);
+            result = CALL(DestroyFighter_578250, param_1, i, 0);
         } else {
             uint32_t bit = entry & 1;
             uint32_t kind = (entry >> 1) & 7;
@@ -18,7 +18,7 @@ GAME_FN(0x58cc00, CDECLCALL, uint32_t, sub_58cc00, (uint32_t param_1)) {
             uint32_t value = *(uint32_t *)(0xa55d74 + kind * 0x90 + bit * 0xd44);
 
             if ((((value >> 24) & 0x7f) * 2 + ((value >> 12) & 1)) == id) {
-                result = CALL_CDECL(0x577950, param_1, bit, kind, 0);
+                result = CALL(sub_577950, param_1, bit, kind, 0);
             } else {
                 result = id;
             }

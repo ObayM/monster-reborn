@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* reads a block via two global objects' vtable methods, then calls this->vtbl[1](param, buf, size) and returns its result */
-GAME_FN(0x483150, THISCALL, uint32_t, sub_483150_483150, (uint32_t *self, uint32_t param)) {
+GAME_FN(0x483150, THISCALL, uint32_t, sub_483150, (uint32_t *self, uint32_t param)) {
     int32_t a;
     volatile uint32_t b[4];   /* list nodes, read again after each store */
     volatile uint32_t c[6];
@@ -22,7 +22,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150_483150, (uint32_t *self, uint32
     c[0] = 0x5daf40;
     c[5] = (uint32_t)c;
     c[4] = (uint32_t)c;
-    buf = CALL_CDECL(0x54a1d0, size);
+    buf = CALL(new_54a1d0, size);
     c[1] = buf;
     c[2] = 1;
     c[3] = size;
@@ -35,7 +35,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150_483150, (uint32_t *self, uint32
     c[0] = 0x5daf40;
     if (c[4] != 0) {
         if (c[4] == (uint32_t)c) {
-            CALL_CDECL(0x54a2d0, c[1]);
+            CALL(sub_54a2d0, c[1]);
         } else {
             FIELD(uint32_t, c[4], 0x14) = c[5];
             FIELD(uint32_t, c[5], 0x10) = c[4];
@@ -50,7 +50,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, sub_483150_483150, (uint32_t *self, uint32
     b[0] = 0x5db618;
     if (b[2] != 0) {
         if (b[2] == (uint32_t)b) {
-            CALL_CDECL(0x54a2d0, b[1]);
+            CALL(sub_54a2d0, b[1]);
         } else {
             FIELD(uint32_t, b[2], 0xc) = b[3];
             FIELD(uint32_t, b[3], 0x8) = b[2];

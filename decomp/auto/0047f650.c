@@ -14,22 +14,22 @@ GAME_FN(0x47f650, THISCALL, uint8_t, sub_47f650, (uint8_t *self)) {
 
     if (FIELD(uint8_t, self, 0x43c) != 0) {
         if (FIELD(int32_t, self, 0x42c) == -3) {
-            CALL_THIS(0x47f610, self, 0xffffffffu, 1u);
-            (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+            CALL(sub_47f610, self, 0xffffffffu, 1u);
+            (void)CALL(sub_5c03d0, 0x10000001u, 0);
         }
         if (FIELD(uint8_t, self, 0x43c) != 0)
             goto check_state;
     }
 
     if (FIELD(int32_t, self, 0x42c) == -2) {
-        CALL_THIS(0x47f610, self, 0xffffffffu, 1u);
-        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        CALL(sub_47f610, self, 0xffffffffu, 1u);
+        (void)CALL(sub_5c03d0, 0x10000001u, 0);
     }
 
 check_state:
     state = FIELD(int32_t, self, 0x42c);
     if (state == -1) {
-        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        (void)CALL(sub_5c03d0, 0x10000001u, 0);
         return 1;
     }
 
@@ -63,8 +63,8 @@ check_state:
         if (current <= 0)
             return 0;
         v = (uint32_t)current - 1u;
-        CALL_THIS(0x47f610, self, v, 0u);
-        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        CALL(sub_47f610, self, v, 0u);
+        (void)CALL(sub_5c03d0, 0x10000001u, 0);
         (void)ZeroOf_47f650(v);
         return 0;
     }
@@ -76,8 +76,8 @@ check_state:
         if (current >= limit)
             return 0;
         v = (uint32_t)current + 1u;
-        CALL_THIS(0x47f610, self, v, 1u);
-        (void)CALL_CDECL(0x5c03d0, 0x10000001u, 0);
+        CALL(sub_47f610, self, v, 1u);
+        (void)CALL(sub_5c03d0, 0x10000001u, 0);
         (void)ZeroOf_47f650(v);
         return 0;
     }

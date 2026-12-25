@@ -43,7 +43,7 @@ GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
         ref = (uint8_t *)(uintptr_t)(eax - 1);
         al = *ref;
         if (al == 0 || al == 0xff) {
-            CALL_CDECL(0x54a2d0, ref);
+            CALL(sub_54a2d0, ref);
         } else {
             *ref = (uint8_t)(al - 1);
         }
@@ -55,22 +55,22 @@ GAME_FN(0x442860, THISCALL, uint32_t, sub_442860, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xe8) = 0x5da4b0;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)esi, 0x7fffffff);
 
-    CALL_THIS(0x41cdc0, (void *)(self + 0x144));
-    CALL_THIS(0x41cd70, (void *)(self + 0x144));
-    CALL_THIS(0x549630, (void *)esi);
+    CALL(Vec_ClearOwned, (void *)(self + 0x144));
+    CALL(OwnVec_Clear, (void *)(self + 0x144));
+    CALL(sub_549630, (void *)esi);
 
-    CALL_THIS(0x402850, (void *)(self + 0xd8), 1);
+    CALL(RefString_Release, (void *)(self + 0xd8), 1);
     FIELD(uint32_t, self, 0x5c) = 0x5da4b0;
-    CALL_THIS(0x40ee40, (void *)(self + 0x5c));
-    CALL_THIS(0x41cd70, (void *)(self + 0xb8));
-    CALL_THIS(0x549630, (void *)(self + 0x5c));
+    CALL(sub_40ee40, (void *)(self + 0x5c));
+    CALL(OwnVec_Clear, (void *)(self + 0xb8));
+    CALL(sub_549630, (void *)(self + 0x5c));
 
     FIELD(uint32_t, self, 0x4c) = 0x5da9f0;
-    CALL_THIS(0x443050, (void *)(self + 0x4c));
+    CALL(SharedRef_Release, (void *)(self + 0x4c));
     FIELD(uint32_t, self, 0x4c) = 0x5da448;
     FIELD(uint32_t, self, 0x48) = 0x5da8dc;
-    CALL_THIS(0x402850, (void *)(self + 0x34), 1);
+    CALL(RefString_Release, (void *)(self + 0x34), 1);
 
     FIELD(uint32_t, self, 0x0) = 0x5dac44;
-    return CALL_THIS(0x45cfe0, self);
+    return CALL(sub_45cfe0, self);
 }

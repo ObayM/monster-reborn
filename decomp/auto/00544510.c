@@ -10,7 +10,7 @@ struct RefNode {
 };
 _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && offsetof(RefNode, prev) == 0xc, "RefNode");
 
-GAME_FN(0x544510, CDECLCALL, void, RefNode_Init_544510, (RefNode *self, RefNode *src)) {
+GAME_FN(0x544510, CDECLCALL, void, RefNode_Init, (RefNode *self, RefNode *src)) {
     if (self == NULL) return;
     self->vtbl = (void *)0x5dc8a0;
     if (src->next != NULL) {

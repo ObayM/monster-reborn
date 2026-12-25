@@ -27,7 +27,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
     uint32_t fn;
     MsgRef local;
 
-    cardid = CALL_CDECL(0x402460, (uint32_t)GAME_VAR(uint16_t, 0xa550a6)) & 0xffffu;
+    cardid = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, 0xa550a6)) & 0xffffu;
     g = GAME_VAR(uint32_t, 0xa558ac);
     if ((g & 0x7fu) != 0) {
         heap = GAME_VAR(uint32_t, 0x5f3280);
@@ -47,7 +47,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
                 p += 0x10;
             } while (p != end);
         }
-        CALL_CDECL(0x56ab60,
+        CALL(sub_56ab60,
                    (uint32_t)GAME_VAR(uint16_t, 0xa550a4),
                    (uint32_t)GAME_VAR(uint16_t, 0xa550a2),
                    1);
@@ -64,9 +64,9 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
     v2 = (v2 & 1u) | ((v2 >> 7) & 0x3eu);
     v4 = (v4 & 1u) | ((v4 >> 7) & 0x3eu);
 
-    obj = CALL_CDECL(0x54a1d0, 0x20);
+    obj = CALL(new_54a1d0, 0x20);
     if (obj != 0) {
-        payload = CALL_THIS(0x456490, obj, cardid, (uint32_t)&v4, (uint32_t)&v2);
+        payload = CALL(CardList_Init_456490, obj, cardid, (uint32_t)&v4, (uint32_t)&v2);
     } else {
         payload = 0;
     }
@@ -84,6 +84,6 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
         local.next = (uint32_t)&local;
     }
     end = FIELD(uint32_t, (void *)heap, 0x1330);
-    CALL_THIS(0x40c3e0, heap + 0x1328, end, (uint32_t)&local);
-    return CALL_THIS(0x40c240, (uint32_t)&local);
+    CALL(Vec16_Insert_40c3e0, heap + 0x1328, end, (uint32_t)&local);
+    return CALL(SharedRef_Dtor_40c240, (uint32_t)&local);
 }

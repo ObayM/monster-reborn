@@ -16,10 +16,10 @@ GAME_FN(0x5c43db, CDECLCALL, int32_t, sprintf_5c43db, (char *buf, const char *fm
     f.ptr = buf;
     f.flag = 0x42;
     f.cnt = 0x7fffffff;
-    r = (int32_t)CALL_CDECL(0x5c7c96, &f, fmt, (uint32_t)STACK_ARGS(uint32_t, 2));
+    r = (int32_t)CALL(Output_5c7c96, &f, fmt, (uint32_t)STACK_ARGS(uint32_t, 2));
     f.cnt--;
     if (f.cnt < 0) {
-        CALL_CDECL(0x5c7b7e, 0, &f);
+        CALL(CRT_Fputc, 0, &f);
     } else {
         *f.ptr = 0;
     }

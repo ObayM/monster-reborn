@@ -13,7 +13,7 @@ GAME_FN(0x58b930, CDECLCALL, uint32_t, sub_58b930, (const uint8_t *param_1)) {
         eax = value & 0xfff;
         if ((uint16_t)eax == *(const uint16_t *)param_1 &&
             (w & 0x3000) == 0x1000) {
-            eax = CALL_CDECL(0x578b60, parity, 2);
+            eax = CALL(sub_578b60, parity, 2);
         }
     }
 

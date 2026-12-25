@@ -10,7 +10,7 @@ _Static_assert(offsetof(Slot494, ptr) == 4 && sizeof(Slot494) == 8, "Slot494");
 /* Removes the entries owned by the given key from a locked global array, shifting later entries down and releasing the vacated tail */
 GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
     uint32_t tid = CALL_STD(GAME_VAR(uint32_t, 0x5da18c));
-    CALL_THIS(0x496670, 0x5f34a8);
+    CALL(CriticalSection_Enter, 0x5f34a8);
     Slot494 *b = GAME_VAR(Slot494 *, 0x5f34cc);
     Slot494 *e = GAME_VAR(Slot494 *, 0x5f34d0);
     if (b != e) {
@@ -28,7 +28,7 @@ GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
                         d->flag = 0;
                     } else {
                         if (s->flag != 0) {
-                            CALL_CDECL(0x54a2d0, s->ptr);
+                            CALL(sub_54a2d0, s->ptr);
                         }
                         s->flag = d->flag;
                         d->flag = 0;
@@ -38,7 +38,7 @@ GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
                 e = GAME_VAR(Slot494 *, 0x5f34d0);
                 for (Slot494 *s = e - 1; s != e; s++) {
                     if (s->flag != 0) {
-                        CALL_CDECL(0x54a2d0, s->ptr);
+                        CALL(sub_54a2d0, s->ptr);
                     }
                 }
                 e = GAME_VAR(Slot494 *, 0x5f34d0);
@@ -49,5 +49,5 @@ GAME_FN(0x4944d0, CDECLCALL, uint32_t, sub_4944d0, (uint32_t key)) {
             }
         } while (b != e);
     }
-    return CALL_THIS(0x496680, 0x5f34a8);
+    return CALL(CriticalSection_Leave, 0x5f34a8);
 }

@@ -15,11 +15,11 @@ GAME_FN(0x57b860, CDECLCALL, uint32_t, sub_57b860, (uint32_t param_1, uint32_t p
     if ((*(uint8_t *)(uintptr_t)(0xa55d7a + off) & 2) == 0) return 0;
     if (idx == 0) return 0;
 
-    if (CALL_CDECL(0x56c510, low, side) == 0) return 0;
+    if (CALL(sub_56c510, low, side) == 0) return 0;
 
-    if ((uint16_t)CALL_CDECL(0x4022e0, idx) == 0x15) return 1;
+    if ((uint16_t)CALL(Card_GetId, idx) == 0x15) return 1;
 
-    if ((uint16_t)CALL_CDECL(0x56f6d0, low, side) == 0x13) return 1;
+    if ((uint16_t)CALL(sub_56f6d0, low, side) == 0x13) return 1;
 
     return 0;
 }

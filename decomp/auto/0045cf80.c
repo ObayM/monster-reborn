@@ -8,6 +8,6 @@ GAME_FN(0x45cf80, THISCALL, uint8_t *, sub_45cf80, (uint8_t *self, uint32_t valu
     FIELD(uint8_t, self, 4) = 1;
     FIELD(uint32_t, self, 8) = value;
     FIELD(uint32_t, self, 0xc) = 0;
-    CALL_THIS(0x45d4f0, 0x5f3318, place, &key);
+    CALL(set_insert, 0x5f3318, place, &key);
     return self;
 }

@@ -76,16 +76,16 @@ GAME_FN(0x450fd0, THISCALL, uint32_t, sub_450fd0, (uint8_t *self, uint8_t *arg))
     }
 
     uint32_t flags = (uint32_t)FIELD(uint16_t, self, 0x1c);
-    uint32_t g = (uint32_t)GAME_VAR(uint8_t, 0xa54e5c);
+    uint32_t g = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
     uint32_t bit = ((~g) & 1u) ^ ((~flags) & 1u);
     uint32_t id = ((flags >> 14) & 1u) + bit * 2u;
     uint32_t param = id * 0x5au;
 
     uint32_t selected;
     if ((flags & 0x3eu) == 0x16u) {
-        selected = CALL_THIS(0x41f130, self + 0xac, param);
+        selected = CALL(sub_41f130, self + 0xac, param);
     } else {
-        selected = CALL_THIS(0x41f2e0, self + 0xac, param);
+        selected = CALL(sub_41f2e0, self + 0xac, param);
     }
 
     uint32_t vtSel = FIELD(uint32_t, (uint8_t *)selected, 0);
@@ -102,5 +102,5 @@ GAME_FN(0x450fd0, THISCALL, uint32_t, sub_450fd0, (uint8_t *self, uint8_t *arg))
     uint32_t cy = FIELD(uint32_t, self, 0x18) - (uint32_t)halfY;
     uint32_t cx = FIELD(uint32_t, self, 0x14) - (uint32_t)halfX;
 
-    return CALL_CDECL(0x558fb0, arg, selected, cx, cy, alpha, 0u, 0xffu, 0u);
+    return CALL(Wipe_RippleWide, arg, selected, cx, cy, alpha, 0u, 0xffu, 0u);
 }

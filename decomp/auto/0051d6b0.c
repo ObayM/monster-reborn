@@ -20,7 +20,7 @@ static void RemapOnePixel(uint8_t *p, const uint8_t *pal) {
 GAME_FN(0x51d6b0, CDECLCALL, uint32_t, Surface_RemapRect_51d6b0,
         (uint32_t unused, SurfaceView *surface, uint32_t paletteIndex, int32_t *inRect)) {
     int32_t rectbuf[4];
-    uint32_t ret = CALL_THIS(0x496c10, surface, rectbuf, inRect);
+    uint32_t ret = CALL(Rect_Clamp, surface, rectbuf, inRect);
     int32_t *rect = (int32_t *)(uintptr_t)ret;
 
     int32_t left = rect[0];

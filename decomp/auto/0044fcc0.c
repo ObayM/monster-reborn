@@ -6,9 +6,9 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t tmp[4] = {0, 0, 0, 0};
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
     *(uint32_t *)(s + 0x10) = 0;
-    CALL_THIS(0x418560, (uint32_t)(uintptr_t)(s + 0x24));
+    CALL(CardList_EnsureInit, (uint32_t)(uintptr_t)(s + 0x24));
 
     *(uint32_t *)(s + 0x28) = 0xffffffffu;
     *(uint32_t *)(s + 0x30) = 0;
@@ -16,13 +16,13 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
     *(uint32_t *)(s + 0x38) = 0;
     *(uint32_t *)(s + 0x34) = 0;
 
-    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x3c), 0, 0);
-    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x4c), 0, 0);
-    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x5c), 0, 0);
-    CALL_THIS(0x41a700, (uint32_t)(uintptr_t)(s + 0x6c), 0, 0);
+    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x3c), 0, 0);
+    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x4c), 0, 0);
+    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x5c), 0, 0);
+    CALL(ListNode_Init_41a700, (uint32_t)(uintptr_t)(s + 0x6c), 0, 0);
 
-    CALL_THIS(0x417f80, (uint32_t)(uintptr_t)(s + 0x7c));
-    CALL_THIS(0x486050, (uint32_t)(uintptr_t)(s + 0xd8), (uint32_t)(uintptr_t)(frame + 0x13));
+    CALL(sub_417f80, (uint32_t)(uintptr_t)(s + 0x7c));
+    CALL(sub_486050, (uint32_t)(uintptr_t)(s + 0xd8), (uint32_t)(uintptr_t)(frame + 0x13));
 
     *(uint32_t *)(s + 0x7c) = 0x5da4b0u;
     *(uint8_t  *)(s + 0xe8) = 0;
@@ -31,17 +31,17 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
     *(uint32_t *)(s + 0xec) = 0;
 
     *(uint8_t  *)(s + 0xf8) = (uint8_t)param3;
-    CALL_THIS(0x402850, (uint32_t)(uintptr_t)(s + 0xf8), 0);
+    CALL(RefString_Release, (uint32_t)(uintptr_t)(s + 0xf8), 0);
 
     *(uint32_t *)(s + 0x7c) = 0x5da45cu;
-    CALL_THIS(0x4a9cc0, (uint32_t)(uintptr_t)(s + 0x108));
+    CALL(sub_4a9cc0, (uint32_t)(uintptr_t)(s + 0x108));
 
     *(uint32_t *)(s) = 0x5db2e4u;
     *(uint32_t *)(s + 0xc) = 0x110;
 
     {
         uint32_t v = (uint32_t)*(uint16_t *)(uintptr_t)param3;
-        uint64_t r = CALL_CDECL64(0x45c140, v & 1u, (v >> 1) & 0x1fu, (v >> 6) & 0xffu);
+        uint64_t r = CALL64(sub_45c140, v & 1u, (v >> 1) & 0x1fu, (v >> 6) & 0xffu);
         *(uint32_t *)(s + 0x14) = (uint32_t)r;
         *(uint32_t *)(s + 0x18) = (uint32_t)(r >> 32);
         *(uint16_t *)(s + 0x1c) = (uint16_t)v;
@@ -49,16 +49,16 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
     }
 
     {
-        uint32_t r1 = CALL_THIS(0x40e960, (uint32_t)(uintptr_t)(frame + 0x38), 0x5ebcf8u, (uint32_t)(uintptr_t)(frame + 0x5c));
-        uint32_t r2 = CALL_THIS(0x40e960, (uint32_t)(uintptr_t)(frame + 0x28), 0x5eb5e0u, (uint32_t)(uintptr_t)(frame + 0x58));
+        uint32_t r1 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x38), 0x5ebcf8u, (uint32_t)(uintptr_t)(frame + 0x5c));
+        uint32_t r2 = CALL(String_Construct, (uint32_t)(uintptr_t)(frame + 0x28), 0x5eb5e0u, (uint32_t)(uintptr_t)(frame + 0x58));
         uint32_t vt;
 
-        CALL_CDECL(0x40eed0, (uint32_t)(uintptr_t)tmp, r2, r1);
+        CALL(StrCopyAppend_40eed0, (uint32_t)(uintptr_t)tmp, r2, r1);
 
         vt = *(uint32_t *)(s + 0x7c);
         CALL_THIS(*(uint32_t *)(uintptr_t)vt, (uint32_t)(uintptr_t)(s + 0x7c), tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        CALL_THIS(0x402850, (uint32_t)(uintptr_t)(frame + 0x28), 1);
+        CALL(RefString_Release, (uint32_t)(uintptr_t)(frame + 0x28), 1);
 
         {
             uint32_t buf = *(uint32_t *)(frame + 0x3c);
@@ -66,7 +66,7 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
                 uint8_t *p = (uint8_t *)(uintptr_t)(buf - 1);
                 uint8_t c = *p;
                 if (c == 0 || c == 0xff) {
-                    CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)p);
+                    CALL(sub_54a2d0, (uint32_t)(uintptr_t)p);
                 } else {
                     *p = (uint8_t)(c - 1);
                 }
@@ -90,14 +90,14 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
         }
     }
 
-    CALL_THIS(0x41f0c0, (uint32_t)(uintptr_t)(s + 0x24), *(uint32_t *)(s + 0x20));
+    CALL(sub_41f0c0, (uint32_t)(uintptr_t)(s + 0x24), *(uint32_t *)(s + 0x20));
 
     {
-        uint8_t d = GAME_VAR(uint8_t, 0xa54e5c);
+        uint8_t d = GAME_VAR(uint8_t, Duel_Seats);
         uint32_t f = (uint32_t)*(uint16_t *)(s + 0x1c);
         uint32_t t = ((f >> 14) & 1u) + ((((~(uint32_t)d) & 1u) ^ ((~f) & 1u)) * 2u);
         uint32_t id = t * 0x5au;
-        uint32_t res = CALL_THIS(0x41f2e0, (uint32_t)(uintptr_t)(s + 0x24), id);
+        uint32_t res = CALL(sub_41f2e0, (uint32_t)(uintptr_t)(s + 0x24), id);
         uint32_t vt = *(uint32_t *)(uintptr_t)res;
         uint32_t *p1c = (uint32_t *)(frame + 0x1c);
         uint32_t *p18 = (uint32_t *)(frame + 0x18);
@@ -109,13 +109,13 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
             uint32_t b = *p18;
             uint32_t vt108 = *(uint32_t *)(s + 0x108);
             CALL_THIS(*(uint32_t *)(uintptr_t)(vt108 + 0x68u), (uint32_t)(uintptr_t)(s + 0x108), a, b, 0);
-            CALL_THIS(0x4ad9c0, (uint32_t)(uintptr_t)(s + 0x108), res, 0, 0, 0, 0, 0);
+            CALL(Surface_BlitConvert, (uint32_t)(uintptr_t)(s + 0x108), res, 0, 0, 0, 0, 0);
             vt108 = *(uint32_t *)(s + 0x108);
             CALL_THIS(*(uint32_t *)(uintptr_t)(vt108 + 0xacu), (uint32_t)(uintptr_t)(s + 0x108), res, 0, 0, 0x40, 0, 0, 0);
         }
     }
 
-    CALL_CDECL(0x5c03d0, 0x1000000eu, 0);
+    CALL(sub_5c03d0, 0x1000000eu, 0);
 
     return self;
 }

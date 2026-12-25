@@ -13,8 +13,8 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
     uint32_t idx;
     uint32_t *arg1_slot;
 
-    if (CALL_CDECL(0x5699c0, 0x453u) != 0) {
-        CALL_CDECL(0x579020, p1, p2, p3, p4);
+    if (CALL(sub_5699c0, 0x453u) != 0) {
+        CALL(sub_579020, p1, p2, p3, p4);
         return;
     }
 
@@ -30,8 +30,8 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
         for (;;) {
             uint32_t entry_addr = base + idx * 4u;
             uint32_t low12 = GAME_VAR(uint16_t, entry_addr) & 0xfffu;
-            uint32_t card_id = CALL_CDECL(0x402460, p2);
-            uint32_t match = CALL_CDECL(0x5674e0, low12, card_id, p2);
+            uint32_t card_id = CALL(Card_GetIntID, p2);
+            uint32_t match = CALL(Card_Compatible, low12, card_id, p2);
 
             if (match != 0) {
                 uint32_t entry = GAME_VAR(uint32_t, entry_addr);
@@ -55,7 +55,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                         uint32_t ev_p3 = t | 0x11cu;
                         uint32_t card_low = p2 & 0xffffu;
 
-                        CALL_CDECL(0x5b9170, 0x8eu, ev_p2, ev_p3, arg4);
+                        CALL(Event_Post_5b9170, 0x8eu, ev_p2, ev_p3, arg4);
 
                         if (card_low == 0x412u ||
                             card_low == 0x1deu ||
@@ -64,12 +64,12 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                             uint32_t trigger_entry = GAME_VAR(uint32_t, entry_addr);
                             uint32_t index = ((trigger_entry >> 12) & 1u)
                                            + ((trigger_entry >> 24) & 0x7fu) * 2u;
-                            uint32_t id = CALL_CDECL(0x402460, p2, index, 0);
+                            uint32_t id = CALL(Card_GetIntID, p2, index, 0);
                             uint32_t value = (id & 0xffffu)
                                            | (p1 << 31)
                                            | 0x3a4e0000u;
 
-                            CALL_CDECL(0x5ba490, value, index, 0);
+                            CALL(sub_5ba490, value, index, 0);
                         }
                     }
                 }
@@ -97,8 +97,8 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
         for (;;) {
             uint32_t entry_addr = base + idx * 4u;
             uint32_t low12 = GAME_VAR(uint16_t, entry_addr) & 0xfffu;
-            uint32_t card_id = CALL_CDECL(0x402460, p2);
-            uint32_t match = CALL_CDECL(0x5674e0, low12, card_id, p2);
+            uint32_t card_id = CALL(Card_GetIntID, p2);
+            uint32_t match = CALL(Card_Compatible, low12, card_id, p2);
 
             if (match != 0) {
                 if (p3 == 0 && count != 0) {
@@ -119,7 +119,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                     uint32_t ev_p3 = (p4 & 0xffff0000u) | t | 0x11cu;
                     uint32_t card_low = p2 & 0xffffu;
 
-                    CALL_CDECL(0x5b9170, 0x8eu, ev_p2, ev_p3, arg4);
+                    CALL(Event_Post_5b9170, 0x8eu, ev_p2, ev_p3, arg4);
 
                     if (card_low == 0x412u ||
                         card_low == 0x1deu ||
@@ -128,12 +128,12 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                         uint32_t trigger_entry = GAME_VAR(uint32_t, entry_addr);
                         uint32_t index = ((trigger_entry >> 12) & 1u)
                                        + ((trigger_entry >> 24) & 0x7fu) * 2u;
-                        uint32_t id = CALL_CDECL(0x402460, p2, index, 0);
+                        uint32_t id = CALL(Card_GetIntID, p2, index, 0);
                         uint32_t value = (id & 0xffffu)
                                        | (p1 << 31)
                                        | 0x3a4e0000u;
 
-                        CALL_CDECL(0x5ba490, value, index, 0);
+                        CALL(sub_5ba490, value, index, 0);
                     }
                 }
             }
@@ -150,9 +150,9 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
         }
     }
 
-    CALL_CDECL(0x59d6e0, p1, count);
+    CALL(sub_59d6e0, p1, count);
     {
         uint32_t flag = GAME_VAR(uint8_t, 0xa577fau) & 1u;
-        CALL_CDECL(0x598590, flag, 0x1du, 0, p1, count);
+        CALL(sub_598590, flag, 0x1du, 0, p1, count);
     }
 }

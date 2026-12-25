@@ -28,10 +28,10 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
         uint32_t cut;
 
         if (FIELD(uint32_t, obj, 8) < n) {
-            CALL_CDECL(0x5c1d02);
+            CALL(Xran_5c1d02);
         }
 
-        CALL_THIS(0x404230, obj);
+        CALL(Str_Unshare, obj);
 
         rem = FIELD(uint32_t, obj, 8) - n;
         cut = limit;
@@ -44,22 +44,22 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
             uint8_t *dst = base + n;
             uint32_t newlen;
 
-            CALL_CDECL(0x5c38c0, dst, dst + cut, rem - cut);
+            CALL(memmove_5c38c0, dst, dst + cut, rem - cut);
 
             newlen = FIELD(uint32_t, obj, 8) - cut;
-            if ((uint8_t)CALL_THIS(0x402980, obj, newlen, 0) != 0) {
-                CALL_THIS(0x402960, obj, newlen);
+            if ((uint8_t)CALL(StrBuf_Reserve, obj, newlen, 0) != 0) {
+                CALL(sub_402960, obj, newlen);
             }
         }
 
-        CALL_THIS(0x412bb0, obj, 0, 0);
+        CALL(String_Erase, obj, 0, 0);
     } else {
         if (n != 0 && n == len) {
             uint8_t *p = src != 0 ? src : (uint8_t *)0x5da40c;
             if (*(p - 1) < 0xfe) {
                 uint8_t *p2;
 
-                CALL_THIS(0x402850, obj, 1);
+                CALL(RefString_Release, obj, 1);
 
                 p2 = src != 0 ? src : (uint8_t *)0x5da40c;
                 FIELD(uint8_t *, obj, 4) = p2;
@@ -70,12 +70,12 @@ GAME_FN(0x47ba00, THISCALL, void, Str_Assign_47ba00,
             }
         }
 
-        if ((uint8_t)CALL_THIS(0x402980, obj, n, 1) != 0) {
+        if ((uint8_t)CALL(StrBuf_Reserve, obj, n, 1) != 0) {
             uint8_t *s = src != 0 ? src : (uint8_t *)0x5da40c;
             uint8_t *d = FIELD(uint8_t *, obj, 4);
 
             Str_RepCopy_47ba00(d, s, n);
-            CALL_THIS(0x402960, obj, n);
+            CALL(sub_402960, obj, n);
         }
     }
 
@@ -83,7 +83,7 @@ cleanup:
     if (src != 0) {
         uint8_t ref = *(src - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL_CDECL(0x54a2d0, src - 1);
+            CALL(sub_54a2d0, src - 1);
         } else {
             *(src - 1) = (uint8_t)(ref - 1);
         }

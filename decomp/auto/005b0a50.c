@@ -8,9 +8,9 @@ GAME_FN(0x5b0a50, CDECLCALL, int32_t, sub_5b0a50, (uint32_t param_1)) {
 
     GAME_VAR(uint16_t, 0xa579aa) = GAME_VAR(uint16_t, 0xa579aa) & 0xffc0;
     FIELD(uint16_t, 0xa55d70, base) = 0;
-    if (CALL_CDECL(0x5a0dd0, param_1) == 0)
+    if (CALL(sub_5a0dd0, param_1) == 0)
         return 0;
-    if (CALL_CDECL(0x5b0b90, param_1) == 0)
+    if (CALL(sub_5b0b90, param_1) == 0)
         return 0;
     do {
         uint32_t flags = GAME_VAR(uint32_t, 0xa579a6);
@@ -38,6 +38,6 @@ GAME_FN(0x5b0a50, CDECLCALL, int32_t, sub_5b0a50, (uint32_t param_1)) {
             }
         }
         total += (int32_t)GAME_VAR(int16_t, 0xa579a8);
-    } while (CALL_CDECL(0x5b0b90, param_1) != 0);
+    } while (CALL(sub_5b0b90, param_1) != 0);
     return total;
 }

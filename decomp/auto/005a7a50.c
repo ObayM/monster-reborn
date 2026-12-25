@@ -21,9 +21,9 @@ GAME_FN(0x5a7a50, CDECLCALL, uint32_t, sub_5a7a50, (uint32_t param_1)) {
         ea = param_1 & 1;
         idx = nr * 0x24 + ea * 0x351;
         id = ((uint32_t *)0xa55d74)[idx] & 0xfff;
-        CALL_CDECL(0x5b9170, (param_1 != 0 ? 0x8000u : 0u) | 0x91u, nr, 0, 0);
+        CALL(Event_Post_5b9170, (param_1 != 0 ? 0x8000u : 0u) | 0x91u, nr, 0, 0);
         val = ((uint32_t *)0xa55d74)[idx];
-        CALL_CDECL(0x5ba860,
+        CALL(sub_5ba860,
                    ((((nr & 0x1f) | (param_1 << 15)) << 16) | id),
                    ((val >> 12) & 1) + (((val >> 24) & 0x7f) << 1));
         g = GAME_VAR(uint32_t, 0xa57800);
@@ -40,11 +40,11 @@ GAME_FN(0x5a7a50, CDECLCALL, uint32_t, sub_5a7a50, (uint32_t param_1)) {
         nr = (g >> 8) & 0x7f;
         idx = nr * 0x24 + ea * 0x351;
         id = ((uint32_t *)0xa55d74)[idx] & 0xfff;
-        r = CALL_CDECL(0x4022e0, id);
+        r = CALL(Card_GetId, id);
         if ((uint16_t)r == 0x428) {
-            r = CALL_CDECL(0x57ed20, param_1, nr, id);
+            r = CALL(sub_57ed20, param_1, nr, id);
             if (r != 0) {
-                uint8_t b = GAME_VAR(uint8_t, 0xa54e5c);
+                uint8_t b = GAME_VAR(uint8_t, Duel_Seats);
                 e = (uint32_t)(b >> 1) & 3u;
                 if ((e >> (param_1 & 31)) & 1u) {
                     GAME_VAR(uint16_t, 0xa558b4) = 1;
@@ -52,10 +52,10 @@ GAME_FN(0x5a7a50, CDECLCALL, uint32_t, sub_5a7a50, (uint32_t param_1)) {
                 }
                 w = *(uint16_t *)((uint32_t *)0xa55d74 + idx);
                 id = w & 0xfff;
-                r = CALL_CDECL(0x402290, id);
-                CALL_CDECL(0x5bdf40, buf, 0xfa, r);
-                CALL_CDECL(0x5bf800, buf);
-                CALL_CDECL(0x5bf9a0, 1, 0);
+                r = CALL(sub_402290, id);
+                CALL(Format_ExpandString, buf, 0xfa, r);
+                CALL(sub_5bf800, buf);
+                CALL(SetGlobalPair_5bf9a0, 1, 0);
                 return 0;
             }
         }

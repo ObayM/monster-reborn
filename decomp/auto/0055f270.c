@@ -5,7 +5,7 @@
 
 static void RbRotL_55f270(uint32_t head, uint32_t x) {
     uint32_t lk, y;
-    CALL_THIS(0x5c1e2d, &lk);
+    CALL(CritSec_Enter, &lk);
     y = W(x, 2);
     W(x, 2) = W(y, 0);
     if (W(y, 0) != NIL_A3708) W(W(y, 0), 1) = x;
@@ -18,12 +18,12 @@ static void RbRotL_55f270(uint32_t head, uint32_t x) {
     }
     W(y, 0) = x;
     W(x, 1) = y;
-    CALL_THIS(0x5c1ec9, &lk);
+    CALL_THIS(AT_sub_5c1ec9, &lk);
 }
 
 static void RbRotR_55f270(uint32_t head, uint32_t x) {
     uint32_t lk, y;
-    CALL_THIS(0x5c1e2d, &lk);
+    CALL(CritSec_Enter, &lk);
     y = W(x, 0);
     W(x, 0) = W(y, 2);
     if (W(y, 2) != NIL_A3708) W(W(y, 2), 1) = x;
@@ -36,7 +36,7 @@ static void RbRotR_55f270(uint32_t head, uint32_t x) {
     }
     W(y, 2) = x;
     W(x, 1) = y;
-    CALL_THIS(0x5c1ec9, &lk);
+    CALL_THIS(AT_sub_5c1ec9, &lk);
 }
 
 /* std::map (red-black tree) erase(iterator): returns the iterator following the erased node via ret */
@@ -44,8 +44,8 @@ GAME_FN(0x55f270, THISCALL, uint32_t *, Map_Erase_55f270, (uint32_t this_, uint3
     uint32_t lk0, lk1;
     uint32_t x = node, edi, esi, eax, head, s;
 
-    CALL_THIS(0x55fb20, &node);
-    CALL_THIS(0x5c1e2d, &lk0);
+    CALL(MapIter_Increment_55fb20, &node);
+    CALL(CritSec_Enter, &lk0);
     edi = W(x, 0);
     if (edi == NIL_A3708) {
         edi = W(x, 2);
@@ -54,13 +54,13 @@ GAME_FN(0x55f270, THISCALL, uint32_t *, Map_Erase_55f270, (uint32_t this_, uint3
     esi = W(x, 2);
     if (esi == NIL_A3708) goto repl;
 
-    CALL_THIS(0x5c1e2d, &lk1);
+    CALL(CritSec_Enter, &lk1);
     eax = W(esi, 0);
     while (eax != NIL_A3708) {
         esi = eax;
         eax = W(esi, 0);
     }
-    CALL_THIS(0x5c1ec9, &lk1);
+    CALL_THIS(AT_sub_5c1ec9, &lk1);
     edi = W(esi, 2);
     if (esi == x) goto repl;
 
@@ -104,13 +104,13 @@ repl:
             W(head, 0) = W(x, 1);
         } else {
             esi = edi;
-            CALL_THIS(0x5c1e2d, &lk1);
+            CALL(CritSec_Enter, &lk1);
             eax = W(edi, 0);
             while (eax != NIL_A3708) {
                 esi = eax;
                 eax = W(esi, 0);
             }
-            CALL_THIS(0x5c1ec9, &lk1);
+            CALL_THIS(AT_sub_5c1ec9, &lk1);
             W(W(this_, 1), 0) = esi;
         }
     }
@@ -120,13 +120,13 @@ repl:
             W(head, 2) = W(x, 1);
         } else {
             esi = edi;
-            CALL_THIS(0x5c1e2d, &lk1);
+            CALL(CritSec_Enter, &lk1);
             eax = W(edi, 2);
             while (eax != NIL_A3708) {
                 esi = eax;
                 eax = W(esi, 2);
             }
-            CALL_THIS(0x5c1ec9, &lk1);
+            CALL_THIS(AT_sub_5c1ec9, &lk1);
             W(W(this_, 1), 2) = esi;
         }
     }
@@ -191,9 +191,9 @@ fix:
         }
         W(edi, 4) = 1;
     }
-    CALL_CDECL(0x54a2d0, x);
+    CALL(sub_54a2d0, x);
     W(this_, 3) = W(this_, 3) - 1;
     *ret = node;
-    CALL_THIS(0x5c1ec9, &lk0);
+    CALL_THIS(AT_sub_5c1ec9, &lk0);
     return ret;
 }

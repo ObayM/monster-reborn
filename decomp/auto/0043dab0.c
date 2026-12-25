@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* Releases a refcounted pointer, clears the object's fields, and tears down its subobjects and global singletons. */
-GAME_FN(0x43dab0, THISCALL, uint32_t, sub_43dab0_43dab0, (uint8_t *self)) {
+GAME_FN(0x43dab0, THISCALL, uint32_t, sub_43dab0, (uint8_t *self)) {
     uint8_t *esi = self + 0x20;
     uint32_t p = FIELD(uint32_t, self, 0xa0);
     if (p != 0) {
         uint8_t *hdr = (uint8_t *)p - 1;
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, hdr);
+            CALL(sub_54a2d0, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -23,10 +23,10 @@ GAME_FN(0x43dab0, THISCALL, uint32_t, sub_43dab0_43dab0, (uint8_t *self)) {
         uint32_t last = FIELD(uint32_t, esi, 0x64);
         uint32_t first = FIELD(uint32_t, esi, 0x60);
         uint8_t *edi = esi + 0x5c;
-        CALL_THIS(0x413950, edi, first, last);
-        CALL_THIS(0x41cd70, edi);
+        CALL(Vec_Erase, edi, first, last);
+        CALL(OwnVec_Clear, edi);
     }
-    CALL_THIS(0x549630, esi);
+    CALL(sub_549630, esi);
     FIELD(uint32_t, self, 0x1c) = 0x5da888;
 
     uint32_t count = GAME_VAR(uint32_t, 0x5f2ff0);
@@ -46,5 +46,5 @@ GAME_FN(0x43dab0, THISCALL, uint32_t, sub_43dab0_43dab0, (uint8_t *self)) {
             GAME_VAR(uint32_t, 0x5f2ff4) = 0;
         }
     }
-    return CALL_THIS(0x45cfe0, self);
+    return CALL(sub_45cfe0, self);
 }

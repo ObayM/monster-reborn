@@ -9,14 +9,13 @@ GAME_FN(0x5b49d0, CDECLCALL, uint32_t, sub_5b49d0, (uint8_t *p)) {
     uint32_t raw;
     uint32_t id;
 
-    ret = (int32_t)CALL_CDECL(0x569720u, ((uint32_t)vp[2]) & 1u, 0x488u);
+    ret = (int32_t)CALL(FindCardSlot_569720, ((uint32_t)vp[2]) & 1u, 0x488u);
     if (ret >= 0)
         return 1;
 
-    if (CALL_CDECL(0x569d50u, 1u - (((uint32_t)vp[2]) & 1u)) == 0) {
-        if (CALL_CDECL(0x569d50u, ((uint32_t)vp[2]) & 1u) != 0) {
-            ret = (int32_t)CALL_CDECL(
-                0x56a320u,
+    if (CALL(CountActiveSlots_569d50, 1u - (((uint32_t)vp[2]) & 1u)) == 0) {
+        if (CALL(CountActiveSlots_569d50, ((uint32_t)vp[2]) & 1u) != 0) {
+            ret = (int32_t)CALL(sub_56a320,
                 1u - (((uint32_t)vp[2]) & 1u),
                 0u, 0u, 1u);
             if (ret > 0)
@@ -24,11 +23,11 @@ GAME_FN(0x5b49d0, CDECLCALL, uint32_t, sub_5b49d0, (uint8_t *p)) {
         }
     }
 
-    found = CALL_CDECL(0x569720u, ((uint32_t)vp[2]) & 1u, 0x447u);
+    found = CALL(FindCardSlot_569720, ((uint32_t)vp[2]) & 1u, 0x447u);
     if ((int32_t)found >= 0) {
         uint32_t side = ((uint32_t)vp[2]) & 1u;
 
-        r = CALL_CDECL(0x56b250u, side, found);
+        r = CALL(sub_56b250, side, found);
         if ((uint16_t)r == 0xffffu)
             return 1;
 
@@ -42,7 +41,7 @@ GAME_FN(0x5b49d0, CDECLCALL, uint32_t, sub_5b49d0, (uint8_t *p)) {
             raw = *(uint16_t *)addr;
         }
 
-        id = CALL_CDECL(0x4022e0u, raw & 0xfffu);
+        id = CALL(Card_GetId, raw & 0xfffu);
         id &= 0xffffu;
 
         if (id == 0x2fu || id == 0x23du)

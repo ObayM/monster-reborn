@@ -16,7 +16,7 @@ static void stream_decode_44ad50(uint8_t *self, uint8_t *dst, int n) {
     int i;
     for (i = 0; i < n; i++) {
         uint32_t a = FIELD(uint32_t, self, 0x20);
-        CALL_THIS(0x44b690, self + 0x18, a, dst + i);
+        CALL(CharVec_Insert, self + 0x18, a, dst + i);
     }
 }
 
@@ -32,7 +32,7 @@ static int magic_equal_44ad50(const uint8_t *expect, const uint8_t *actual) {
     }
 }
 
-GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord_44ad50, (uint8_t *self, uint32_t param_2)) {
+GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord, (uint8_t *self, uint32_t param_2)) {
     uint8_t buf4[4];
     union { uint8_t b[8]; uint32_t w[2]; } buf8;
     uint32_t key;
@@ -59,7 +59,7 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord_44ad50, (uint8_t *sel
         }
         if ((param_2 & 0xff) == 0) {
             key = GAME_VAR(uint32_t, 0x5f32f0);
-            if (CALL_THIS(0x45cd20, key, buf8.b) != 0) {
+            if (CALL(Key_NotEqual, key, buf8.b) != 0) {
                 return 0xa;
             }
         }
@@ -78,8 +78,8 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord_44ad50, (uint8_t *sel
     }
 
     esi = self + 0x14;
-    CALL_THIS(0x55d910, esi, 0x5f3284u);
-    r = (int32_t)CALL_CDECL(0x40f2e0);
+    CALL(Buffer_Read4_55d910, esi, 0x5f3284u);
+    r = (int32_t)CALL(sub_40f2e0);
     v = (int32_t)GAME_VAR(uint32_t, 0x5f3284);
     if (v > r) {
         return 2;
@@ -87,16 +87,16 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, Stream_ProcessRecord_44ad50, (uint8_t *sel
     if (v <= 0x3e8) {
         GAME_VAR(uint32_t, 0x5f3288) = 0;
     } else {
-        CALL_THIS(0x55d910, esi, 0x5f3288u);
+        CALL(Buffer_Read4_55d910, esi, 0x5f3288u);
     }
-    CALL_THIS(0x55d910, esi, 0x5f328cu);
-    CALL_THIS(0x44b5e0, esi, 0x5f3290u);
+    CALL(Buffer_Read4_55d910, esi, 0x5f328cu);
+    CALL(Buffer_Read4_44b5e0, esi, 0x5f3290u);
 
     idx = (GAME_VAR(uint32_t, 0x5f3288) != 0) ? 1u : 0u;
-    CALL_CDECL(0x449ef0, esi, 0xa54e60u + idx * 0xe2u);
+    CALL(Stream_XferRecord, esi, 0xa54e60u + idx * 0xe2u);
     idx = (GAME_VAR(uint32_t, 0x5f3288) != 1) ? 1u : 0u;
-    CALL_CDECL(0x449ef0, esi, 0xa54e60u + idx * 0xe2u);
-    CALL_CDECL(0x44a3d0, esi, self + 4);
+    CALL(Stream_XferRecord, esi, 0xa54e60u + idx * 0xe2u);
+    CALL(sub_44a3d0, esi, self + 4);
 
     return 0;
 }

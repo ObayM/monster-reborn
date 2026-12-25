@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* allocates a new buffer, copies a stored vector into it at an offset, and replaces the old buffer */
-GAME_FN(0x55d200, THISCALL, uint32_t, Buffer_ResizeCopy_55d200, (void *self, uint32_t param))
+GAME_FN(0x55d200, THISCALL, uint32_t, Buffer_ResizeCopy, (void *self, uint32_t param))
 {
     uint32_t size = param * 4;
     if ((int32_t)size < 0) {
         size = 0;
     }
-    uint32_t base = CALL_CDECL(0x54a1d0, size);
+    uint32_t base = CALL(new_54a1d0, size);
     uint32_t result = base + ((param >> 2) << 2);
 
     uint32_t src = FIELD(uint32_t, self, 0x10);
@@ -20,7 +20,7 @@ GAME_FN(0x55d200, THISCALL, uint32_t, Buffer_ResizeCopy_55d200, (void *self, uin
         dst += 4;
     }
 
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x24));
+    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x24));
     FIELD(uint32_t, self, 0x24) = base;
     FIELD(uint32_t, self, 0x28) = param;
 

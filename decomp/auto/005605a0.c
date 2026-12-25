@@ -4,7 +4,7 @@
 GAME_FN(0x5605a0, CDECLCALL, int32_t, ParseInt_5605a0, (char **pp, int32_t *out)) {
     int32_t sign;
     int32_t ret;
-    if (CALL_CDECL(0x5604d0, pp) != 0) {
+    if (CALL(SkipSpace_5604d0, pp) != 0) {
         return -1;
     }
     sign = 1;

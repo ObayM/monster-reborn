@@ -6,7 +6,7 @@ static int charClass4_(uint32_t ch)
         uint8_t *tbl = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f0fe8);
         return (tbl[ch * 2] & 4) != 0;
     }
-    return CALL_CDECL(0x5c7b09, ch, 4) != 0;
+    return CALL(Char_GetTypeMask, ch, 4) != 0;
 }
 
 static int isExpMarker_(uint8_t ch)
@@ -344,7 +344,7 @@ end_label:
         goto check_special;
     }
 
-    (void)CALL_CDECL(0x5ce951, (uint32_t)(uintptr_t)digits, count,
+    (void)CALL(sub_5ce951, (uint32_t)(uintptr_t)digits, count,
                      (uint32_t)(uintptr_t)temp);
 
     {
@@ -370,7 +370,7 @@ end_label:
             goto check_special;
         }
 
-        (void)CALL_CDECL(0x5cf79f, (uint32_t)(uintptr_t)temp, eax, mode);
+        (void)CALL(sub_5cf79f, (uint32_t)(uintptr_t)temp, eax, mode);
 
         r_dx = FIELD(uint16_t, temp, 0);
         r_bx = FIELD(uint32_t, temp, 2);

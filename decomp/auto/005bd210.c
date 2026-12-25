@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5bd210, CDECLCALL, uint32_t, Packet_Build_5bd210, (void)) {
+GAME_FN(0x5bd210, CDECLCALL, uint32_t, Packet_Build, (void)) {
     uint32_t a = GAME_VAR(uint32_t, 0xa54f3c);
     uint32_t b = GAME_VAR(uint32_t, 0xa54f40);
     uint32_t acount = a & 0xffffu;
@@ -42,5 +42,5 @@ GAME_FN(0x5bd210, CDECLCALL, uint32_t, Packet_Build_5bd210, (void)) {
         }
     }
 
-    return CALL_CDECL(0x443e40, 0xa58160u, (acount + bcount + 2u) * 2u);
+    return CALL(sub_443e40, 0xa58160u, (acount + bcount + 2u) * 2u);
 }

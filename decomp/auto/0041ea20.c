@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<16-byte element>::insert(pos, n, const &value): fill-insert of n copies */
-GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN_41ea20, (uint32_t this_, uint32_t pos, uint32_t n, uint32_t val)) {
+GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN, (uint32_t this_, uint32_t pos, uint32_t n, uint32_t val)) {
     uint32_t end = FIELD(uint32_t, this_, 8);
     if (n <= (uint32_t)(((int32_t)(FIELD(uint32_t, this_, 0xc) - end)) >> 4)) {
         if (n <= (uint32_t)(((int32_t)(end - pos)) >> 4)) {
@@ -10,7 +10,7 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN_41ea20, (uint32_t this_, uint32_
                 uint32_t src = end - n * 16;
                 uint32_t e, s, p, q;
                 while (src != end) {
-                    CALL_CDECL(0x41ed00, dst, src);
+                    CALL(ListNode_Init_41ed00, dst, src);
                     dst += 16;
                     src += 16;
                 }
@@ -53,21 +53,21 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN_41ea20, (uint32_t this_, uint32_
             uint32_t p = pos;
             uint32_t e, cnt, stop;
             while (p != end) {
-                CALL_CDECL(0x41ed00, dst, p);
+                CALL(ListNode_Init_41ed00, dst, p);
                 dst += 16;
                 p += 16;
             }
             e = FIELD(uint32_t, this_, 8);
             cnt = n - (uint32_t)(((int32_t)(e - pos)) >> 4);
             while (cnt != 0) {
-                CALL_CDECL(0x41ed00, e, val);
+                CALL(ListNode_Init_41ed00, e, val);
                 e += 16;
                 cnt--;
             }
             stop = FIELD(uint32_t, this_, 8);
             p = pos;
             while (p != stop) {
-                CALL_THIS(0x4433f0, p, val);
+                CALL(SharedRef_Assign, p, val);
                 p += 16;
             }
             FIELD(uint32_t, this_, 8) = FIELD(uint32_t, this_, 8) + n * 16;
@@ -87,18 +87,18 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN_41ea20, (uint32_t this_, uint32_
         total = m + sz;
         t = (int32_t)total;
         if (t < 0) t = 0;
-        alloc = CALL_CDECL(0x54a1d0, (uint32_t)t << 4);
+        alloc = CALL(new_54a1d0, (uint32_t)t << 4);
         nb = alloc;
         d = alloc;
         for (p = FIELD(uint32_t, this_, 4); p != pos; p += 16) {
-            CALL_CDECL(0x41ed00, d, p);
+            CALL(ListNode_Init_41ed00, d, p);
             d += 16;
         }
         {
             uint32_t f = d;
             uint32_t c = n;
             while (c != 0) {
-                CALL_CDECL(0x41ed00, f, val);
+                CALL(ListNode_Init_41ed00, f, val);
                 f += 16;
                 c--;
             }
@@ -106,14 +106,14 @@ GAME_FN(0x41ea20, THISCALL, void, Vec16_InsertN_41ea20, (uint32_t this_, uint32_
         d = n * 16 + d;
         e = FIELD(uint32_t, this_, 8);
         for (p = pos; p != e; p += 16) {
-            CALL_CDECL(0x41ed00, d, p);
+            CALL(ListNode_Init_41ed00, d, p);
             d += 16;
         }
         e = FIELD(uint32_t, this_, 8);
         for (p = FIELD(uint32_t, this_, 4); p != e; p += 16) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
         }
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, this_, 4));
+        CALL(sub_54a2d0, FIELD(uint32_t, this_, 4));
         begin = FIELD(uint32_t, this_, 4);
         FIELD(uint32_t, this_, 0xc) = total * 16 + nb;
         if (begin != 0) {

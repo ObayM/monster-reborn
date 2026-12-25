@@ -4,7 +4,7 @@
 GAME_FN(0x412220, THISCALL, uint32_t, sub_412220, (uint32_t *self, uint32_t flags)) {
     CALL_THIS(0x412250, self);
     if ((flags & 1) != 0) {
-        CALL_CDECL(0x54a2d0, (uint32_t)(self - 1));
+        CALL(sub_54a2d0, (uint32_t)(self - 1));
     }
     return (uint32_t)(self - 1);
 }

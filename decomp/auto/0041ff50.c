@@ -41,7 +41,7 @@ static void Identity_CopyCStrIncludingNull(uint8_t *dst, const uint8_t *src) {
 }
 
 /* initializes player name, host name and port from the registry or fallbacks */
-GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity_41ff50, (GameIdentity *client)) {
+GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity, (GameIdentity *client)) {
     uint32_t registry = GAME_VAR(uint32_t, 0x5f33f8);
     uint8_t nameBuf[256];
     uint8_t allocDummy = 0;
@@ -49,10 +49,10 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity_41ff50, (GameIdentity 
     uint32_t tmpSystem[4] = {0, 0, 0, 0};
     uint32_t tmpPort[4] = {0, 0, 0, 0};
 
-    CALL_THIS(0x40e960, tmpName, (uint32_t)0x5eb978, (uint32_t)&allocDummy);
-    CALL_THIS(0x40e960, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpName, (uint32_t)0x5eb978, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
 
-    if (CALL_THIS(0x482810, registry,
+    if (CALL(Registry_QueryString, registry,
                   tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
                   tmpName[0], tmpName[1], tmpName[2], tmpName[3],
                   (uint32_t)&client->playerRes, 0x100) != 0) {
@@ -64,7 +64,7 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity_41ff50, (GameIdentity 
         }
 
         uint32_t len = Identity_StrLen(nameBuf);
-        uint8_t ok = (uint8_t)CALL_THIS(0x402980, &client->playerRes, len, 1);
+        uint8_t ok = (uint8_t)CALL(StrBuf_Reserve, &client->playerRes, len, 1);
         if (ok != 0) {
             uint8_t *dst = client->playerName;
             Identity_CopyBytes(dst, nameBuf, len);
@@ -73,16 +73,16 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity_41ff50, (GameIdentity 
         }
     }
 
-    CALL_THIS(0x40e960, tmpName, (uint32_t)0x5eb960, (uint32_t)&allocDummy);
-    CALL_THIS(0x40e960, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpName, (uint32_t)0x5eb960, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
 
-    if (CALL_THIS(0x482810, registry,
+    if (CALL(Registry_QueryString, registry,
                   tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
                   tmpName[0], tmpName[1], tmpName[2], tmpName[3],
                   (uint32_t)&client->hostRes, 0x100) != 0) {
         const uint8_t *src = (const uint8_t *)0x5f23d4;
         uint32_t len = Identity_StrLen(src);
-        uint8_t ok = (uint8_t)CALL_THIS(0x402980, &client->hostRes, len, 1);
+        uint8_t ok = (uint8_t)CALL(StrBuf_Reserve, &client->hostRes, len, 1);
         if (ok != 0) {
             uint8_t *dst = client->hostName;
             Identity_CopyBytes(dst, src, len);
@@ -91,10 +91,10 @@ GAME_FN(0x41ff50, THISCALL, uint32_t, Client_InitIdentity_41ff50, (GameIdentity 
         }
     }
 
-    CALL_THIS(0x40e960, tmpPort, (uint32_t)0x5eb958, (uint32_t)&allocDummy);
-    CALL_THIS(0x40e960, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpPort, (uint32_t)0x5eb958, (uint32_t)&allocDummy);
+    CALL(String_Construct, tmpSystem, (uint32_t)0x5eb720, (uint32_t)&allocDummy);
 
-    uint32_t portResult = CALL_THIS(0x482a70, registry,
+    uint32_t portResult = CALL(RegKey_QueryValue, registry,
                                     tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
                                     tmpPort[0], tmpPort[1], tmpPort[2], tmpPort[3],
                                     (uint32_t)&client->port);

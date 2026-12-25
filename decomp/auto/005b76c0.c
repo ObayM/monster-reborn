@@ -7,12 +7,12 @@ static void sub_5b76c0_toggleState(uint32_t state_cl) {
     GAME_VAR(uint16_t, 0xa579a2) = (uint16_t)(old ^ (uint16_t)dx);
 }
 
-GAME_FN(0x5b76c0, CDECLCALL, uint32_t, sub_5b76c0_5b76c0, (void)) {
+GAME_FN(0x5b76c0, CDECLCALL, uint32_t, sub_5b76c0, (void)) {
     uint8_t state = GAME_VAR(uint8_t, 0xa579a2);
 
     if (state == 0) {
         uint32_t arg = GAME_VAR(uint8_t, 0xa577fa) & 1u;
-        if (CALL_CDECL(0x5b6690, arg) == 0) {
+        if (CALL(sub_5b6690, arg) == 0) {
             uint32_t cur_state = GAME_VAR(uint8_t, 0xa579a2);
             GAME_VAR(uint16_t, 0xa579a0) =
                 (uint16_t)(GAME_VAR(uint16_t, 0xa579a0) & 0x00ffu);
@@ -28,7 +28,7 @@ GAME_FN(0x5b76c0, CDECLCALL, uint32_t, sub_5b76c0_5b76c0, (void)) {
                 uint32_t high = (cur_x >> 8) & 0xffu;
                 uint32_t arg = GAME_VAR(uint8_t, 0xa577fa) & 1u;
 
-                if (CALL_CDECL(0x5b77f0, arg, high, 0) != 0)
+                if (CALL(sub_5b77f0, arg, high, 0) != 0)
                     return 0;
 
                 cur_x = GAME_VAR(uint16_t, 0xa579a0);
@@ -49,7 +49,7 @@ GAME_FN(0x5b76c0, CDECLCALL, uint32_t, sub_5b76c0_5b76c0, (void)) {
 
     if (state == 2) {
         uint32_t arg = GAME_VAR(uint8_t, 0xa577fa) & 1u;
-        if (CALL_CDECL(0x5b6690, arg) == 0) {
+        if (CALL(sub_5b6690, arg) == 0) {
             uint32_t cur_state = GAME_VAR(uint8_t, 0xa579a2);
             sub_5b76c0_toggleState(cur_state);
         }

@@ -10,7 +10,7 @@ GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32
             dl = (uint8_t)(dl ^ al);
             GAME_VAR(uint16_t, 0xa55c8e) ^= (uint16_t)dl;
 
-            if (CALL_CDECL(0x593530, (uint32_t)p, arg2) != 0) {
+            if (CALL(sub_593530, (uint32_t)p, arg2) != 0) {
                 return 1;
             }
 
@@ -48,7 +48,7 @@ GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32
                 type = *(volatile uint8_t *)(0xa55c96 + i);
                 if (type == 0x15 || type == 0x1cu) {
                     uint32_t key = (*(volatile uint32_t *)(0xa55ca8 + i * 4u)) & 0xffu;
-                    uint32_t mapped = CALL_CDECL(0x568b90, key);
+                    uint32_t mapped = CALL(Card_GetMappedValue, key);
                     if ((uint32_t)p[0] == mapped) {
                         found = 1;
                     }
@@ -60,13 +60,13 @@ GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32
         }
 
         if (found != 0) {
-            uint8_t g = GAME_VAR(uint8_t, 0xa54e5c);
+            uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
             uint32_t shift = (uint32_t)(*(volatile uint8_t *)((volatile uint8_t *)p + 2) & 1u);
             uint32_t bit = (((uint32_t)g >> 1) & 3u) >> shift;
 
             if ((bit & 1u) == 0) {
-                CALL_CDECL(0x5bf800, 0x2fu);
-                CALL_CDECL(0x5bf9a0, 1u, 0u);
+                CALL(sub_5bf800, 0x2fu);
+                CALL(SetGlobalPair_5bf9a0, 1u, 0u);
             } else {
                 GAME_VAR(uint16_t, 0xa558b4) = 1;
             }
@@ -81,12 +81,12 @@ GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32
         }
 
         {
-            uint8_t g = GAME_VAR(uint8_t, 0xa54e5c);
+            uint8_t g = GAME_VAR(uint8_t, Duel_Seats);
             uint32_t shift = (uint32_t)(*(volatile uint8_t *)((volatile uint8_t *)p + 2) & 1u);
             uint32_t bit = (((uint32_t)g >> 1) & 3u) >> shift;
 
             if ((bit & 1u) == 0) {
-                CALL_CDECL(0x5bf800, 0x107u);
+                CALL(sub_5bf800, 0x107u);
             }
         }
     }

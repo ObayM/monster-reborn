@@ -18,7 +18,7 @@ GAME_FN(0x416050, THISCALL, uint32_t, sub_416050, (uint8_t *self))
     uint32_t v10;
 
     if (FIELD(uint32_t, base, 0x28) == 0) {
-        uint32_t r = CALL_CDECL(0x54d760);
+        uint32_t r = CALL(sub_54d760);
         uint32_t vt = FIELD(uint32_t, base, 0x24);
         CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 4), base + 0x24);
         if (r != 0) {
@@ -129,13 +129,13 @@ GAME_FN(0x416050, THISCALL, uint32_t, sub_416050, (uint8_t *self))
                   val2, q2, rem2, 0, 0, 0);
 
         sum14_18 = FIELD(uint32_t, self, 0x14) + FIELD(uint32_t, self, 0x18);
-        CALL_CDECL(0x5c03d0, sum14_18, 0);
+        CALL(sub_5c03d0, sum14_18, 0);
     }
 
     v10 = FIELD(uint32_t, self, 0x10);
     if ((int32_t)v10 > 0x1e0 && (int32_t)v10 < 0x10000) {
         uint32_t s = FIELD(uint32_t, self, 0x18) + FIELD(uint32_t, self, 0x14);
-        uint32_t r = CALL_CDECL(0x5c0490, s);
+        uint32_t r = CALL(Handle_Dispatch, s);
         if ((r & 0xff) != 0) {
             FIELD(uint32_t, self, 0x10) = 0x10000;
         }

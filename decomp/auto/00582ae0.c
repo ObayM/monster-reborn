@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks whether the current side/state allows the queried unit type and passes a lookup check */
-GAME_FN(0x582ae0, CDECLCALL, uint32_t, sub_582ae0_582ae0, (void *param)) {
+GAME_FN(0x582ae0, CDECLCALL, uint32_t, sub_582ae0, (void *param)) {
     uint32_t flags = GAME_VAR(uint32_t, 0xa57840);
     uint32_t side = flags & 1u;
     uint32_t group = (flags >> 8) & 7u;
@@ -21,5 +21,5 @@ GAME_FN(0x582ae0, CDECLCALL, uint32_t, sub_582ae0_582ae0, (void *param)) {
         return 0;
     }
 
-    return CALL_CDECL(0x56c510, side, group) != 0 ? 1u : 0u;
+    return CALL(sub_56c510, side, group) != 0 ? 1u : 0u;
 }

@@ -15,7 +15,7 @@ _Static_assert(
     "SharedRef");
 
 /* tears down a shared reference, freeing the owned object or unlinking it from its peers */
-GAME_FN(0x477b90, THISCALL, void, SharedRef_Cleanup_477b90, (SharedRef *self)) {
+GAME_FN(0x477b90, THISCALL, void, SharedRef_Cleanup, (SharedRef *self)) {
     SharedRef *next = self->next;
     self->vtbl = (void *)0x5db8e8;
 
@@ -28,7 +28,7 @@ GAME_FN(0x477b90, THISCALL, void, SharedRef_Cleanup_477b90, (SharedRef *self)) {
                     uint8_t *counter = (uint8_t *)(ref - 1);
                     uint8_t c = *counter;
                     if (c == 0 || c == 0xff) {
-                        CALL_CDECL(0x54a2d0, (uint32_t)counter);
+                        CALL(sub_54a2d0, (uint32_t)counter);
                     } else {
                         *counter = (uint8_t)(c - 1);
                     }
@@ -36,7 +36,7 @@ GAME_FN(0x477b90, THISCALL, void, SharedRef_Cleanup_477b90, (SharedRef *self)) {
                 FIELD(uint32_t, obj, 4) = 0;
                 FIELD(uint32_t, obj, 8) = 0;
                 FIELD(uint32_t, obj, 0xc) = 0;
-                CALL_CDECL(0x54a2d0, (uint32_t)obj);
+                CALL(sub_54a2d0, (uint32_t)obj);
             }
         } else {
             SharedRef *prev = self->prev;

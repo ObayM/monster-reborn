@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* destructor of an iostream-like object with a virtual base; resets members and runs the base-class dtor */
-GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor_490790, (uint32_t *self)) {
+GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor, (uint32_t *self)) {
     char *base = (char *)self;
     uint32_t *edi = (uint32_t *)(base + 0x20);
     int32_t off;
@@ -66,7 +66,7 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor_490790, (uint32_t *self)) {
         uint8_t *q = (uint8_t *)(p - 1);
         c = *q;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, q);
+            CALL(sub_54a2d0, q);
         } else {
             *q = (uint8_t)(c - 1);
         }
@@ -92,5 +92,5 @@ GAME_FN(0x490790, THISCALL, uint32_t, StreamObj_Dtor_490790, (uint32_t *self)) {
     }
     edi[1] = 0;
     edi[0] = 0x5da448;
-    return CALL_THIS(0x564fa0, self);
+    return CALL(Ctor_564fa0, self);
 }

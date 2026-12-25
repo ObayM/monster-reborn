@@ -54,7 +54,7 @@ GAME_FN(0x4a0ee0, THISCALL, uint32_t, BlitBlendScaled_4a0ee0,
 {
     uint32_t image = FIELD(uint32_t, (uint8_t *)(uintptr_t)arg1, 8);
 
-    if (CALL_THIS(0x4978d0, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Rect_AdjustSource, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 

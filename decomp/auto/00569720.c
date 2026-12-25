@@ -10,7 +10,7 @@ GAME_FN(0x569720, CDECLCALL, int32_t, FindCardSlot_569720, (uint32_t param_1, ui
     do {
         uint16_t id = *(uint16_t *)(p - 6) & 0xfff;
         if (id != 0 && (p[0] & 2) != 0) {
-            uint16_t got = (uint16_t)CALL_CDECL(0x4022e0, (uint32_t)id);
+            uint16_t got = (uint16_t)CALL(Card_GetId, (uint32_t)id);
             if (got == (uint16_t)param_2) {
                 return i;
             }

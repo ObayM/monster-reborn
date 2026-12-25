@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT _write: writes to an fd table entry, with text-mode LF->CRLF translation, append seek and Ctrl-Z EOF handling */
-GAME_FN(0x5cd55c, CDECLCALL, int32_t, CRT_write_5cd55c, (uint32_t fd, char *buf, uint32_t count))
+GAME_FN(0x5cd55c, CDECLCALL, int32_t, CRT_write, (uint32_t fd, char *buf, uint32_t count))
 {
     uint32_t writtenTotal = 0;  /* [ebp-0x8] */
     uint32_t newlineCount = 0;  /* [ebp-0x10] */
@@ -18,7 +18,7 @@ GAME_FN(0x5cd55c, CDECLCALL, int32_t, CRT_write_5cd55c, (uint32_t fd, char *buf,
     off = (fd & 0x1fu) * 0x24u;
 
     if (*(uint8_t *)(*(uint32_t *)tblSlot + off + 4) & 0x20)
-        CALL_CDECL(0x5cb3e6, fd, 0, 2);
+        CALL(CRT_lseek, fd, 0, 2);
 
     {
         uint32_t entry = *(uint32_t *)tblSlot + off;
@@ -65,16 +65,16 @@ GAME_FN(0x5cd55c, CDECLCALL, int32_t, CRT_write_5cd55c, (uint32_t fd, char *buf,
         return (int32_t)(writtenTotal - newlineCount);
     if (err != 0) {
         if (err == 5) {
-            *(uint32_t *)CALL_CDECL(0x5c8513) = 9;
-            *(uint32_t *)CALL_CDECL(0x5c851c) = 5;
+            *(uint32_t *)CALL(sub_5c8513) = 9;
+            *(uint32_t *)CALL(sub_5c851c) = 5;
         } else {
-            CALL_CDECL(0x5c84a0, err);
+            CALL(DosMapErr_5c84a0, err);
         }
         return -1;
     }
     if ((*(uint8_t *)(*(uint32_t *)tblSlot + off + 4) & 0x40) && (*(uint8_t *)buf == 0x1a))
         return 0;
-    *(uint32_t *)CALL_CDECL(0x5c8513) = 0x1c;
-    *(uint32_t *)CALL_CDECL(0x5c851c) = 0;
+    *(uint32_t *)CALL(sub_5c8513) = 0x1c;
+    *(uint32_t *)CALL(sub_5c851c) = 0;
     return -1;
 }

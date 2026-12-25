@@ -30,7 +30,7 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, sub_588260, (uint8_t *p))
             int32_t i = 0;
 
             do {
-                uint32_t r = CALL_CDECL(0x570be0, side, (uint32_t)entry);
+                uint32_t r = CALL(Field_FindSlot, side, (uint32_t)entry);
                 if (r != 0)
                     found++;
                 entry++;
@@ -43,7 +43,7 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, sub_588260, (uint8_t *p))
             remaining += 1 - found;
 
         if (remaining > 0) {
-            uint32_t r = CALL_CDECL(0x5bcdc0, side, (uint32_t)remaining, 0u, 0u);
+            uint32_t r = CALL(sub_5bcdc0, side, (uint32_t)remaining, 0u, 0u);
             return (r & 0xffff0000u) | 0x7eu;
         }
         return 0x7eu;
@@ -54,7 +54,7 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, sub_588260, (uint8_t *p))
         uint32_t r;
 
         GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)((cnt << 8) | 0x80u);
-        r = CALL_CDECL(0x578b60, side, 3u);
+        r = CALL(sub_578b60, side, 3u);
         return (r & 0xffff0000u) | 0x7fu;
     }
 

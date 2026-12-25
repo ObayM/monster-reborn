@@ -16,11 +16,11 @@ _Static_assert(offsetof(SharedRefNode, vtbl) == 0x00 &&
                offsetof(SharedRefNode, next) == 0x10 &&
                offsetof(SharedRefNode, prev) == 0x14, "SharedRefNode");
 
-GAME_FN(0x4a9a20, THISCALL, void, SharedRefNode_Destroy_4a9a20, (SharedRefNode *self)) {
+GAME_FN(0x4a9a20, THISCALL, void, SharedRefNode_Destroy, (SharedRefNode *self)) {
     self->vtbl = 0x5dc6e4;
     if (self->next != 0) {
         if (self->next == self) {
-            CALL_CDECL(0x54a2d0, self->obj);
+            CALL(sub_54a2d0, self->obj);
         } else {
             self->next->prev = self->prev;
             self->prev->next = self->next;

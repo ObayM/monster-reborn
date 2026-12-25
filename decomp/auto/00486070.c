@@ -10,7 +10,7 @@ struct LinkNode {
 };
 _Static_assert(offsetof(LinkNode, value) == 4 && offsetof(LinkNode, next) == 8 && offsetof(LinkNode, prev) == 0xc, "LinkNode");
 
-GAME_FN(0x486070, THISCALL, LinkNode *, LinkNode_Init_486070, (LinkNode *self, uint32_t value, uint32_t flag)) {
+GAME_FN(0x486070, THISCALL, LinkNode *, LinkNode_Init, (LinkNode *self, uint32_t value, uint32_t flag)) {
     self->value = value;
     self->vtbl = (void *)0x5dbc78;
     if ((uint8_t)flag != 0) {

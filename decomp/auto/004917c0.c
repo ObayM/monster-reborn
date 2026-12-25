@@ -4,5 +4,5 @@
 GAME_FN(0x4917c0, THISCALL, uint32_t, sub_4917c0, (uint32_t self)) {
     uint32_t owner = self - *(uint32_t *)(self - 4);
     guest_shift(4);   /* a jmp */
-    return CALL_THIS(0x4917d0, owner);
+    return CALL(sub_4917d0, owner);
 }

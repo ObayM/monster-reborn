@@ -21,61 +21,61 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, 
     uint32_t r;
 
     if (GAME_VAR(int32_t, 0xa55048) <= 10) {
-        r = CALL_CDECL(0x56b440, p1 & 0xffff, ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2);
+        r = CALL(sub_56b440, p1 & 0xffff, ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2);
         if (r != 0) {
-            if (side == (GAME_VAR(uint32_t, 0xa54e5c) & 1)) {
-                CALL_CDECL(0x45e240, 0x10);
+            if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
+                CALL(sub_45e240, 0x10);
             }
             return 0;
         }
     }
 
-    if (side == ((uint32_t)(uint8_t)~GAME_VAR(uint8_t, 0xa54e5c) & 1)) {
-        if (CALL_CDECL(0x402690, p1) == 0 && (ent[6] & 2) != 0 &&
-            CALL_CDECL(0x568310, p1 & 0xffff) != 0) {
+    if (side == ((uint32_t)(uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) {
+        if (CALL(sub_402690, p1) == 0 && (ent[6] & 2) != 0 &&
+            CALL(Card_IsInSet, p1 & 0xffff) != 0) {
             BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 1);
-            CALL_CDECL(0x45e240, 4);
-            if (CALL_CDECL(0x57e490, buf, 0) != 0) return 8;
+            CALL(sub_45e240, 4);
+            if (CALL(sub_57e490, buf, 0) != 0) return 8;
             return 0;
         }
         return 0;
     }
 
-    r = CALL_CDECL(0x4025d0, p1) & 0xffff;
+    r = CALL(Bits_Get20, p1) & 0xffff;
     if (r == 0x15) {
         if ((ent[6] & 2) == 0) {
-            CALL_CDECL(0x45e240, 4);
+            CALL(sub_45e240, 4);
             if ((ent[7] & 4) == 0) {
-                CALL_CDECL(0x45e240, 1);
+                CALL(sub_45e240, 1);
                 goto end;
             }
             goto send_ed20;
         }
-        if (CALL_CDECL(0x402690, p1) != 0) goto end;
-        if (CALL_CDECL(0x568030, p1 & 0xffff) == 0) goto end;
+        if (CALL(sub_402690, p1) != 0) goto end;
+        if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) goto end;
         BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 0);
-        CALL_CDECL(0x45e240, 4);
-        if (CALL_CDECL(0x57e490, buf, 0) != 0) result = 8;
+        CALL(sub_45e240, 4);
+        if (CALL(sub_57e490, buf, 0) != 0) result = 8;
     } else if (r == 0x16) {
         uint32_t esi;
         uint16_t cx, ax;
         if ((ent[6] & 2) != 0) {
-            if (CALL_CDECL(0x402690, p1) != 0) goto end;
-            if (CALL_CDECL(0x568030, p1 & 0xffff) == 0) goto end;
-            CALL_CDECL(0x45e240, 4);
-            if (CALL_CDECL(0x57ec70, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
+            if (CALL(sub_402690, p1) != 0) goto end;
+            if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) goto end;
+            CALL(sub_45e240, 4);
+            if (CALL(sub_57ec70, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
             goto end;
         }
-        CALL_CDECL(0x45e240, 4);
+        CALL(sub_45e240, 4);
         if ((ent[7] & 4) == 0) goto end;
-        esi = ((CALL_CDECL(0x402700, p1) & 0xffff) == 5) ? 1 : 0;
+        esi = ((CALL(sub_402700, p1) & 0xffff) == 5) ? 1 : 0;
         cx = GAME_VAR(uint16_t, 0xa577fa);
         ax = cx & 0xe;
-        if ((ax == 4 || ax == 8) && (((uint8_t)cx ^ GAME_VAR(uint8_t, 0xa54e5c)) & 1) == 0) {
+        if ((ax == 4 || ax == 8) && (((uint8_t)cx ^ GAME_VAR(uint8_t, Duel_Seats)) & 1) == 0) {
             esi = 1;
         }
         if (ax == 2) {
-            if ((CALL_CDECL(0x4022e0, p1) & 0xffff) != 0x428) {
+            if ((CALL(Card_GetId, p1) & 0xffff) != 0x428) {
                 cx = GAME_VAR(uint16_t, 0xa577fa);
                 goto check_esi;
             }
@@ -84,22 +84,22 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, sub_5a08f0, (uint32_t p1, uint32_t side, 
     check_esi:
         if (esi == 0) {
             if ((cx & 0xe) == 6) {
-                CALL_CDECL(0x45e240, 5);
+                CALL(sub_45e240, 5);
             }
             goto end;
         }
     do_send:
-        if ((CALL_CDECL(0x402700, p1) & 0xffff) == 3) {
-            CALL_CDECL(0x45e240, 10);
+        if ((CALL(sub_402700, p1) & 0xffff) == 3) {
+            CALL(sub_45e240, 10);
         }
     send_ed20:
-        if (CALL_CDECL(0x57ed20, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
+        if (CALL(sub_57ed20, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
     } else {
         goto end;
     }
 
 end:
-    if (CALL_CDECL(0x402690, p1) == 0 && CALL_CDECL(0x56db30, side, 0xb, 0x520) != 0) {
+    if (CALL(sub_402690, p1) == 0 && CALL(sub_56db30, side, 0xb, 0x520) != 0) {
         result &= 0xfff7;
     }
     return result & 0xffff;

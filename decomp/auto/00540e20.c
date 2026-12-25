@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor: zero-initialises an object and sets its vtable; byte at 0x14 gets the top byte of `this` (uninitialised-stack quirk reproduced) */
-GAME_FN(0x540e20, THISCALL, uint32_t, sub_540e20_540e20, (uint32_t self)) {
+GAME_FN(0x540e20, THISCALL, uint32_t, sub_540e20, (uint32_t self)) {
     FIELD(uint8_t, self, 0x14) = (uint8_t)(self >> 24);
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;

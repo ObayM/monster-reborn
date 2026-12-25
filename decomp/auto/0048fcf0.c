@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Locks a DirectSound buffer, zeroes the locked region, and unlocks it; recovers from a lost buffer and reports status. */
-GAME_FN(0x48fcf0, THISCALL, uint32_t, DirectSound_LockAndClear_48fcf0, (void *self))
+GAME_FN(0x48fcf0, THISCALL, uint32_t, DirectSound_LockAndClear, (void *self))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     volatile uint32_t *slotBytes = (volatile uint32_t *)(frame + 4);
@@ -22,7 +22,7 @@ GAME_FN(0x48fcf0, THISCALL, uint32_t, DirectSound_LockAndClear_48fcf0, (void *se
                            0, 0, 0);
 
     if ((uint32_t)hr == 0x88780096u) {
-        CALL_THIS(0x4a6cb0, FIELD(uint32_t, self, 0x4));
+        CALL(Object_Check, FIELD(uint32_t, self, 0x4));
 
         obj = FIELD(uint32_t, self, 0x8);
         vtbl = FIELD(uint32_t, (void *)(uint32_t)obj, 0);

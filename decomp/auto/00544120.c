@@ -10,7 +10,7 @@ struct SharedRef {
 _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
 /* releases current reference and takes ownership of a new object if non-null */
-GAME_FN(0x544120, THISCALL, void, SharedRef_Set_544120, (SharedRef *self, void **obj)) {
+GAME_FN(0x544120, THISCALL, void, SharedRef_Set, (SharedRef *self, void **obj)) {
     CALL_THIS(self->vtbl[1], self);
     if (obj) {
         self->obj = obj;

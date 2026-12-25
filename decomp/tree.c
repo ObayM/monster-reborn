@@ -7,8 +7,8 @@ enum { RED, BLACK };
 
 #define COLOR(n) FIELD(uint32_t, n, color)
 #define INLINE static inline __attribute__((always_inline))
-#define LOCK uint32_t lock; CALL_THIS(0x5c1e2d, &lock)
-#define UNLOCK CALL_THIS(0x5c1ec9, &lock)
+#define LOCK uint32_t lock; CALL(CritSec_Enter, &lock)
+#define UNLOCK CALL_THIS(AT_sub_5c1ec9, &lock)
 
 INLINE struct node *first(struct node *n, struct node *const *nil) { LOCK; while (n->left != *nil) n = n->left; UNLOCK; return n; }
 INLINE struct node *last(struct node *n, struct node *const *nil) { LOCK; while (n->right != *nil) n = n->right; UNLOCK; return n; }
@@ -146,7 +146,7 @@ INLINE struct node **erase(struct tree *t, struct node **out, struct node *at, s
         COLOR(n) = BLACK;
     }
     if (destroy) CALL_THIS(FIELD(uint32_t, gone->pair[0], 0), gone->pair, 0);
-    CALL_CDECL(0x54a2d0, gone);
+    CALL(sub_54a2d0, gone);
     t->size--;
     *out = at;
     UNLOCK;
@@ -161,7 +161,7 @@ INLINE void erase_all(struct tree *t, struct node *n, struct node *const *nil, u
         CALL_THIS(self, t, n->right);
         left = n->left;
         if (destroy) CALL_THIS(FIELD(uint32_t, n->pair[0], 0), n->pair, 0);
-        CALL_CDECL(0x54a2d0, n);
+        CALL(sub_54a2d0, n);
         n = left;
     }
     UNLOCK;

@@ -8,5 +8,5 @@ GAME_FN(0x51e760, CDECLCALL, uint32_t, sub_51e760, (void)) {
         cl |= al;
         GAME_VAR(uint8_t, 0xa585a8) = cl;
     }
-    return CALL_CDECL(0x5c387c, 0x4481f0);
+    return CALL(sub_5c387c, 0x4481f0);
 }

@@ -21,7 +21,7 @@ static void tmprel_4a5540(uint32_t *t, int zero) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -47,7 +47,7 @@ top:
     {
         uint32_t c = FIELD(uint32_t, t, 0x2c);
         if (c != 0) {
-            r = CALL_THIS(0x4a5540, c, s);
+            r = CALL(sub_4a5540, c, s);
             if (r == 0) return 0;
             c = FIELD(uint32_t, t, 0x2c);
             if (c != 0) {
@@ -69,7 +69,7 @@ top:
                     goto top;
                 }
                 len = sl_4a5540(buf1);
-                CALL_THIS(0x412b10, s, buf1, len);
+                CALL(String_AssignN, s, buf1, len);
             } else if (mode == 1) {
                 r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), buf2, 0x2c, &nread, 0);
                 if (r == 0) {
@@ -78,7 +78,7 @@ top:
                     goto top;
                 }
                 len = sl_4a5540(buf2);
-                CALL_THIS(0x412b10, s, buf2, len);
+                CALL(String_AssignN, s, buf2, len);
             } else if (mode == 2) {
                 r = CALL_STD(GAME_VAR(uint32_t, 0x5da198), FIELD(uint32_t, t, 0x34), buf3, 0x10c, &nread, 0);
                 if (r == 0) {
@@ -86,21 +86,21 @@ top:
                     FIELD(uint32_t, t, 0x34) = 0xFFFFFFFF;
                     goto top;
                 }
-                src = CALL_CDECL(0x4a5ea0, buf3);
+                src = CALL(Str_SwapNibbles, buf3);
                 len = sl_4a5540((const uint8_t *)src);
-                if (CALL_THIS(0x402980, s, len, 1) & 0xff) {
+                if (CALL(StrBuf_Reserve, s, len, 1) & 0xff) {
                     cp_4a5540((uint8_t *)FIELD(uint32_t, s, 4), (const uint8_t *)src, len);
-                    CALL_THIS(0x402960, s, len);
+                    CALL(sub_402960, s, len);
                 }
             }
             {
                 uint32_t a = dflt_4a5540(FIELD(uint32_t, t, 8));
                 uint32_t b = dflt_4a5540(FIELD(uint32_t, s, 4));
-                if (CALL_CDECL(0x4a5ed0, b, a) & 0xff) {
-                    tmp = CALL_CDECL(0x40eed0, tA, t + 0x40, s);
-                    CALL_THIS(0x403f40, s, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
-                    CALL_THIS(0x402850, tA, 1);
-                    if (!(CALL_THIS(0x4a5500, t, s) & 0xff)) return 0;
+                if (CALL(WildcardMatch_4a5ed0, b, a) & 0xff) {
+                    tmp = CALL(StrCopyAppend_40eed0, tA, t + 0x40, s);
+                    CALL(String_AssignSub, s, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+                    CALL(RefString_Release, tA, 1);
+                    if (!(CALL_THIS(AT_File_CanOpen, t, s) & 0xff)) return 0;
                 }
             }
             k = FIELD(uint32_t, t, 0x38);
@@ -112,54 +112,54 @@ top:
 
     h = FIELD(uint32_t, t, 0x24);
     if (h == 0xFFFFFFFF) {
-        tmp = CALL_CDECL(0x404300, tA, t + 0x14, 0x5eca00);
+        tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5eca00);
         p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
         h = CALL_STD(GAME_VAR(uint32_t, 0x5da180), p, fd);
         FIELD(uint32_t, t, 0x24) = h;
-        CALL_THIS(0x402850, tA, 1);
+        CALL(RefString_Release, tA, 1);
         if (FIELD(uint32_t, t, 0x24) == 0xFFFFFFFF) goto done;
     } else {
         r = CALL_STD(GAME_VAR(uint32_t, 0x5da184), h, fd);
         if (r == 0) goto done;
     }
     len = sl_4a5540(fd + 0x2c);
-    if (CALL_THIS(0x402980, s, len, 1) & 0xff) {
+    if (CALL(StrBuf_Reserve, s, len, 1) & 0xff) {
         cp_4a5540((uint8_t *)FIELD(uint32_t, s, 4), fd + 0x2c, len);
-        CALL_THIS(0x402960, s, len);
+        CALL(sub_402960, s, len);
     }
 
     if (FIELD(uint8_t, t, 0x30) == 0 && (FIELD(uint32_t, fd, 0) & 0x10)) {
         len = sl_4a5540((const uint8_t *)0x5ebb00);
-        r = CALL_THIS(0x4796e0, s, 0, FIELD(uint32_t, s, 8), 0x5ebb00, len);
+        r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), 0x5ebb00, len);
         if (r == 0) goto top;
         len = sl_4a5540((const uint8_t *)0x5ec9fc);
-        r = CALL_THIS(0x4796e0, s, 0, FIELD(uint32_t, s, 8), 0x5ec9fc, len);
+        r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), 0x5ec9fc, len);
         if (r == 0) goto top;
         if (FIELD(uint8_t, t, 0x28) == 0) goto top;
-        p = CALL_CDECL(0x54a1d0, 0x54);
-        if (p != 0) p = CALL_THIS(0x4a5010, p);
+        p = CALL(new_54a1d0, 0x54);
+        if (p != 0) p = CALL(sub_4a5010, p);
         FIELD(uint32_t, t, 0x2c) = p;
         FIELD(uint8_t, p, 0x28) = FIELD(uint8_t, t, 0x28);
         FIELD(uint8_t, FIELD(uint32_t, t, 0x2c), 0x29) = FIELD(uint8_t, t, 0x29);
-        CALL_THIS(0x4a5230, FIELD(uint32_t, t, 0x2c), t + 4);
-        tmp = CALL_CDECL(0x404300, tA, t + 0x14, 0x5ec648);
-        tmp = CALL_CDECL(0x40eed0, tB, tmp, s);
-        CALL_THIS(0x4a5370, FIELD(uint32_t, t, 0x2c), tmp);
-        CALL_THIS(0x402850, tB, 1);
-        CALL_THIS(0x402850, tA, 1);
+        CALL(Str_Assign_4a5230, FIELD(uint32_t, t, 0x2c), t + 4);
+        tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
+        tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
+        CALL(String_AssignTrimSlash, FIELD(uint32_t, t, 0x2c), tmp);
+        CALL(RefString_Release, tB, 1);
+        CALL(RefString_Release, tA, 1);
         goto top;
     }
 
     if ((int32_t)FIELD(uint32_t, t, 0x3c) >= 1 && FIELD(uint8_t, t, 0x28) != 0) {
         p = dflt_4a5540(FIELD(uint32_t, s, 4));
-        if (CALL_CDECL(0x4a5ed0, p, 0x5ec9f4) & 0xff) {
-            tmp = CALL_CDECL(0x404300, tA, t + 0x14, 0x5ec648);
-            tmp = CALL_CDECL(0x40eed0, tB, tmp, s);
+        if (CALL(WildcardMatch_4a5ed0, p, 0x5ec9f4) & 0xff) {
+            tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
+            tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
             p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
             h = CALL_STD(GAME_VAR(uint32_t, 0x5da190), p, 0x80000000, 1, 0, 3, 0x80, 0);
             FIELD(uint32_t, t, 0x34) = h;
-            CALL_THIS(0x402850, tB, 1);
-            CALL_THIS(0x402850, tA, 1);
+            CALL(RefString_Release, tB, 1);
+            CALL(RefString_Release, tA, 1);
         }
     }
 
@@ -185,29 +185,29 @@ top:
                     uint8_t ch = 0x2e;
                     uint32_t dat;
                     uint32_t oldp;
-                    pos = CALL_THIS(0x4220c0, s, &ch, GAME_VAR(uint32_t, 0x5da354), 1);
+                    pos = CALL(String_RFind, s, &ch, GAME_VAR(uint32_t, 0x5da354), 1);
                     lim = GAME_VAR(uint32_t, 0x5da354);
-                    if (FIELD(uint32_t, s, 8) < pos) CALL_CDECL(0x5c1d02);
+                    if (FIELD(uint32_t, s, 8) < pos) CALL(Xran_5c1d02);
                     oldp = FIELD(uint32_t, s, 4);
                     if (oldp != 0 && *(uint8_t *)(oldp - 1) != 0 && *(uint8_t *)(oldp - 1) != 0xff) {
-                        CALL_THIS(0x402850, s, 1);
+                        CALL(RefString_Release, s, 1);
                         len = sl_4a5540((const uint8_t *)oldp);
-                        CALL_THIS(0x412b10, s, oldp, len);
+                        CALL(String_AssignN, s, oldp, len);
                     }
                     dat = FIELD(uint32_t, s, 8) - pos;
                     if (dat < lim) lim = dat;
                     if (lim != 0) {
                         uint32_t sp = FIELD(uint32_t, s, 4);
-                        CALL_CDECL(0x5c38c0, sp + pos, sp + lim + pos, FIELD(uint32_t, s, 8) - lim - pos);
+                        CALL(memmove_5c38c0, sp + pos, sp + lim + pos, FIELD(uint32_t, s, 8) - lim - pos);
                         n = FIELD(uint32_t, s, 8) - lim;
-                        if (CALL_THIS(0x402980, s, n, 0) & 0xff) {
-                            CALL_THIS(0x402960, s, n);
+                        if (CALL(StrBuf_Reserve, s, n, 0) & 0xff) {
+                            CALL(sub_402960, s, n);
                         }
                     }
-                    tmp = CALL_CDECL(0x404300, tA, t + 0x14, 0x5ec648);
-                    tmp = CALL_CDECL(0x40eed0, tB, tmp, s);
-                    tmp = CALL_CDECL(0x404300, tC, tmp, 0x5ec648);
-                    CALL_THIS(0x403f40, t + 0x40, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
+                    tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
+                    tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
+                    tmp = CALL(String_ConcatCStr_404300, tC, tmp, 0x5ec648);
+                    CALL(String_AssignSub, t + 0x40, tmp, 0, GAME_VAR(uint32_t, 0x5da354));
                     tmprel_4a5540(tC, 1);
                     tmprel_4a5540(tB, 1);
                     tmprel_4a5540(tA, 1);
@@ -221,24 +221,24 @@ top:
     {
         uint32_t a = dflt_4a5540(FIELD(uint32_t, t, 8));
         uint32_t b = dflt_4a5540(FIELD(uint32_t, s, 4));
-        if (!(CALL_CDECL(0x4a5ed0, b, a) & 0xff)) goto top;
+        if (!(CALL(WildcardMatch_4a5ed0, b, a) & 0xff)) goto top;
     }
 
-    tmp = CALL_CDECL(0x404300, tA, t + 0x14, 0x5ec648);
-    tmp = CALL_CDECL(0x40eed0, tB, tmp, s);
+    tmp = CALL(String_ConcatCStr_404300, tA, t + 0x14, 0x5ec648);
+    tmp = CALL(StrCopyAppend_40eed0, tB, tmp, s);
     {
         uint32_t tl = FIELD(uint32_t, tmp, 8);
         uint32_t dat = GAME_VAR(uint32_t, 0x5da354);
         n = tl;
         if (dat < n) n = dat;
         if ((uint32_t)s == tmp) {
-            CALL_THIS(0x412bb0, s, n, dat);
-            CALL_THIS(0x412bb0, s, 0, 0);
+            CALL(String_Erase, s, n, dat);
+            CALL(String_Erase, s, 0, 0);
         } else {
             if (n != 0 && n == tl) {
                 p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
                 if (*(uint8_t *)(p - 1) < 0xfe) {
-                    CALL_THIS(0x402850, s, 1);
+                    CALL(RefString_Release, s, 1);
                     p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
                     FIELD(uint32_t, s, 4) = p;
                     FIELD(uint32_t, s, 8) = FIELD(uint32_t, tmp, 8);
@@ -247,10 +247,10 @@ top:
                     goto cleanup;
                 }
             }
-            if (CALL_THIS(0x402980, s, n, 1) & 0xff) {
+            if (CALL(StrBuf_Reserve, s, n, 1) & 0xff) {
                 src = dflt_4a5540(FIELD(uint32_t, tmp, 4));
                 cp_4a5540((uint8_t *)FIELD(uint32_t, s, 4), (const uint8_t *)src, n);
-                CALL_THIS(0x402960, s, n);
+                CALL(sub_402960, s, n);
             }
         }
     }
@@ -261,6 +261,6 @@ cleanup:
     return 0;
 
 done:
-    CALL_THIS(0x4a54b0, t);
+    CALL(sub_4a54b0, t);
     return 1;
 }

@@ -6,6 +6,6 @@ GAME_FN(0x5c4e3b, CDECLCALL, uint32_t, Itoa_5c4e3b, (int32_t value, uint32_t buf
     if (radix == 10 && value < 0) {
         neg = 1;
     }
-    CALL_CDECL(0x5c4e68, value, buf, radix, neg);
+    CALL(Xtoa_5c4e68, value, buf, radix, neg);
     return buf;
 }

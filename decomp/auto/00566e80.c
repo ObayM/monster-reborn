@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes a window rect for a client size, adjusting for the menu bar only if one exists */
-GAME_FN(0x566e80, THISCALL, uint32_t, Window_AdjustRect_566e80, (uint8_t *self, void *rect, uint8_t *info)) {
+GAME_FN(0x566e80, THISCALL, uint32_t, Window_AdjustRect, (uint8_t *self, void *rect, uint8_t *info)) {
     uint32_t style;
     uint32_t menu;
     CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0, 0, FIELD(uint32_t, info, 0x20), FIELD(uint32_t, info, 0x24));

@@ -27,7 +27,7 @@ static Node *Tree_GetNil_48f6b0(void) {
 }
 
 /* Inserts a new node into a red-black tree and rebalances it. */
-GAME_FN(0x48f6b0, THISCALL, void *, Tree_Insert_48f6b0,
+GAME_FN(0x48f6b0, THISCALL, void *, Tree_Insert,
         (Tree *self, Node **out, Node *arg2, Node *arg3, void *arg4)) {
     uint32_t lock0;
     uint32_t lock30;
@@ -35,20 +35,20 @@ GAME_FN(0x48f6b0, THISCALL, void *, Tree_Insert_48f6b0,
     uint32_t lock2c;
     uint32_t lock10;
 
-    CALL_THIS(0x5c1e2d, &lock0);
+    CALL(CritSec_Enter, &lock0);
 
-    Node *node = (Node *)(uintptr_t)CALL_CDECL(0x54a1d0, 0x20);
+    Node *node = (Node *)(uintptr_t)CALL(new_54a1d0, 0x20);
     node->parent = arg3;
     node->color = 0;
     node->left = Tree_GetNil_48f6b0();
     node->right = Tree_GetNil_48f6b0();
-    CALL_CDECL(0x48fa80, (void *)&node->value, arg4);
+    CALL(List_Init, (void *)&node->value, arg4);
 
     self->count = self->count + 1;
 
     Node *header = self->header;
     if (arg3 != header && arg2 == Tree_GetNil_48f6b0()) {
-        if ((uint8_t)CALL_CDECL(0x48e4c0, arg4, (void *)&arg3->value) == 0) {
+        if ((uint8_t)CALL(StringLess_48e4c0, arg4, (void *)&arg3->value) == 0) {
             arg3->right = node;
             header = self->header;
             if (arg3 == header->right) {
@@ -86,7 +86,7 @@ inserted: ;
             } else {
                 if (x == p->right) {
                     x = p;
-                    CALL_THIS(0x5c1e2d, &lock30);
+                    CALL(CritSec_Enter, &lock30);
 
                     Node *pc = x;
                     Node *r = pc->right;
@@ -111,7 +111,7 @@ inserted: ;
                     r->left = pc;
                     pc->parent = r;
 
-                    CALL_THIS(0x5c1ec9, &lock30);
+                    CALL_THIS(AT_sub_5c1ec9, &lock30);
                 }
 
                 Node *px = x->parent;
@@ -121,7 +121,7 @@ inserted: ;
                 gg->color = 0;
 
                 Node *gcur = x->parent->parent;
-                CALL_THIS(0x5c1e2d, &lock34);
+                CALL(CritSec_Enter, &lock34);
 
                 Node *l = gcur->left;
                 gcur->left = l->right;
@@ -145,7 +145,7 @@ inserted: ;
                 l->right = gcur;
                 gcur->parent = l;
 
-                CALL_THIS(0x5c1ec9, &lock34);
+                CALL_THIS(AT_sub_5c1ec9, &lock34);
             }
         } else {
             Node *u = g->left;
@@ -157,7 +157,7 @@ inserted: ;
             } else {
                 if (x == p->left) {
                     x = p;
-                    CALL_THIS(0x5c1e2d, &lock2c);
+                    CALL(CritSec_Enter, &lock2c);
 
                     Node *pc = x;
                     Node *l = pc->left;
@@ -182,7 +182,7 @@ inserted: ;
                     l->right = pc;
                     pc->parent = l;
 
-                    CALL_THIS(0x5c1ec9, &lock2c);
+                    CALL_THIS(AT_sub_5c1ec9, &lock2c);
                 }
 
                 Node *px = x->parent;
@@ -192,7 +192,7 @@ inserted: ;
                 gg->color = 0;
 
                 Node *gcur = x->parent->parent;
-                CALL_THIS(0x5c1e2d, &lock10);
+                CALL(CritSec_Enter, &lock10);
 
                 Node *r = gcur->right;
                 gcur->right = r->left;
@@ -216,7 +216,7 @@ inserted: ;
                 r->left = gcur;
                 gcur->parent = r;
 
-                CALL_THIS(0x5c1ec9, &lock10);
+                CALL_THIS(AT_sub_5c1ec9, &lock10);
             }
         }
     }
@@ -226,6 +226,6 @@ inserted: ;
     root->color = 1;
     *out = node;
 
-    CALL_THIS(0x5c1ec9, &lock0);
+    CALL_THIS(AT_sub_5c1ec9, &lock0);
     return out;
 }

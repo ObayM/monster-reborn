@@ -7,7 +7,7 @@ static void Blit_32to16_4b3170(uint32_t fn, uint8_t *self, uint8_t *obj, uint32_
     uint32_t sPitch, dPitch, sp, dp;
     int32_t width, height;
 
-    if (CALL_CDECL(0x547180, (uint32_t)D, (uint32_t)S, a2, a3, (uint32_t)out, a4, a5, a6) != 0)
+    if (CALL(Blit_ClipSetup, (uint32_t)D, (uint32_t)S, a2, a3, (uint32_t)out, a4, a5, a6) != 0)
         return;
 
     width = (int32_t)(out[7] - out[5]);
@@ -96,83 +96,83 @@ static void Blit_32to16_4b3170(uint32_t fn, uint8_t *self, uint8_t *obj, uint32_
 }
 
 /* Blit this object's surface onto the target surface, dispatching on blit mode at this+0x74 */
-GAME_FN(0x4b3170, THISCALL, uint32_t, Blit_DispatchByMode_4b3170, (uint8_t *self, uint8_t *obj, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6)) {
+GAME_FN(0x4b3170, THISCALL, uint32_t, Blit_DispatchByMode, (uint8_t *self, uint8_t *obj, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6)) {
     if (*(uint8_t *)(FIELD(uint32_t, obj, 8) + 0x2c) == 0)
         return 1;
-    if (CALL_THIS(0x4ac200, self) != 0)
+    if (CALL(Surface_Lock, self) != 0)
         return 1;
 
     switch (FIELD(uint32_t, self, 0x74)) {
     case 3:
-        Blit_32to16_4b3170(0x4c77b0, self, obj, a2, a3, a4, a5, a6);
+        Blit_32to16_4b3170(AT_Pack565_4c77b0, self, obj, a2, a3, a4, a5, a6);
         break;
     case 4:
-        Blit_32to16_4b3170(0x4c77f0, self, obj, a2, a3, a4, a5, a6);
+        Blit_32to16_4b3170(AT_RGB555_Pack, self, obj, a2, a3, a4, a5, a6);
         break;
     case 5: {
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
         uint32_t d = (uint32_t)self + 0xc;
         uint32_t x = (d & 0xff000000u) | ((uint32_t)self & 0x00ffffffu);
-        CALL_CDECL(0x4b89f0, 0, s, x, d, 0, a2, a3, a4, a5, a6);
+        CALL(Blit_0x4b89f0, 0, s, x, d, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 6: {
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
         uint32_t d = (uint32_t)self + 0xc;
         uint32_t x = (d & 0xff000000u) | ((uint32_t)self & 0x00ffffffu);
-        CALL_CDECL(0x4b8d40, 0, s, x, d, 0, a2, a3, a4, a5, a6);
+        CALL(Blit_0x4b8d40, 0, s, x, d, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 7: {
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
-        CALL_CDECL(0x4ba020, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+        CALL(Blit_0x4ba020, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 8: {
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
-        CALL_CDECL(0x4c0940, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+        CALL(Blit_0x4c0940, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 10: {
         uint32_t r = CALL_THIS(((uint32_t *)FIELD(uint32_t, obj, 0))[0x10], obj);
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
         if ((uint8_t)r != 0)
-            CALL_CDECL(0x4c0d10, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4c0d10, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         else
-            CALL_CDECL(0x4c6870, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4c6870, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 11: {
         uint32_t r = CALL_THIS(((uint32_t *)FIELD(uint32_t, obj, 0))[0x10], obj);
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
         if ((uint8_t)r != 0)
-            CALL_CDECL(0x4ad0e0, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4ad0e0, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         else
-            CALL_CDECL(0x4c6cb0, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4c6cb0, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 12: {
         uint32_t r = CALL_THIS(((uint32_t *)FIELD(uint32_t, obj, 0))[0x10], obj);
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
         if ((uint8_t)r != 0)
-            CALL_CDECL(0x4ba020, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4ba020, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         else
-            CALL_CDECL(0x4b9090, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4b9090, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         break;
     }
     case 13: {
         uint32_t r = CALL_THIS(((uint32_t *)FIELD(uint32_t, obj, 0))[0x10], obj);
         uint32_t s = FIELD(uint32_t, obj, 8) + 0x2c;
         if ((uint8_t)r != 0)
-            CALL_CDECL(0x4ad580, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4ad580, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         else
-            CALL_CDECL(0x4c70f0, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
+            CALL(Blit_0x4c70f0, 0, s, 0, (uint32_t)self + 0xc, 0, a2, a3, a4, a5, a6);
         break;
     }
     default:
         break;
     }
 
-    CALL_THIS(0x4ac2b0, self);
+    CALL(sub_4ac2b0, self);
     return 0;
 }

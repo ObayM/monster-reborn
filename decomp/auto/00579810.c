@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* per-tick counter step on the byte at 0xa55c94; sends message 0xf058 when the flag bits differ */
-GAME_FN(0x579810, CDECLCALL, void, sub_579810_579810, (void)) {
+GAME_FN(0x579810, CDECLCALL, void, sub_579810, (void)) {
     uint32_t v = GAME_VAR(uint32_t, 0xa55c94);
     if ((v & 0x8000) == 0) {
         uint8_t a = GAME_VAR(uint8_t, 0xa577fa);
-        if ((a & 0x10) != 0 && (((GAME_VAR(uint8_t, 0xa54e5c) ^ a) & 1) != 0)) {
+        if ((a & 0x10) != 0 && (((GAME_VAR(uint8_t, Duel_Seats) ^ a) & 1) != 0)) {
             uint32_t local = 1;
-            CALL_CDECL(0x5bd090, 0xf058, &local, 2);
+            CALL(sub_5bd090, 0xf058, &local, 2);
             return;
         }
         uint8_t lo = (uint8_t)v;

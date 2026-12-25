@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* parse next token/char from the HTML-like text cursor; 0=char, 1=BR, 2=end/HR, 3=error */
-GAME_FN(0x5641f0, THISCALL, uint32_t, TextParser_NextToken_5641f0, (uint8_t *self, uint32_t *out))
+GAME_FN(0x5641f0, THISCALL, uint32_t, TextParser_NextToken, (uint8_t *self, uint32_t *out))
 {
     uint32_t *pcursor;
     uint32_t r;
@@ -37,35 +37,35 @@ main_loop:
     if (*(uint8_t *)(*pcursor) == 0)
         return 2;
 
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5eb5d8) & 0xffu) != 0)
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5eb5d8) & 0xffu) != 0)
         return 1;
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe94) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe94) & 0xffu) != 0) {
         FIELD(uint32_t, self, 0xd8) = 0;
         return 1;
     }
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe8c) & 0xffu) != 0)
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe8c) & 0xffu) != 0)
         return 2;
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe88) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe88) & 0xffu) != 0) {
         FIELD(uint8_t, self, 0xd4) = 1;
         goto main_loop;
     }
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe80) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe80) & 0xffu) != 0) {
         FIELD(uint8_t, self, 0xd4) = 0;
         goto main_loop;
     }
 
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe78) & 0xffu) != 0) {
-        CALL_THIS(0x43c2d0, (uint32_t *)(self + 0xa4), (uint32_t *)FIELD(uint32_t, self, 0xac), 1u, (uint32_t *)(self + 0x98));
-        CALL_THIS(0x43c2d0, (uint32_t *)(self + 0xb4), (uint32_t *)FIELD(uint32_t, self, 0xbc), 1u, (uint32_t *)(self + 0x9c));
-        CALL_THIS(0x43c2d0, (uint32_t *)(self + 0xc4), (uint32_t *)FIELD(uint32_t, self, 0xcc), 1u, (uint32_t *)(self + 0xa0));
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe78) & 0xffu) != 0) {
+        CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xa4), (uint32_t *)FIELD(uint32_t, self, 0xac), 1u, (uint32_t *)(self + 0x98));
+        CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xb4), (uint32_t *)FIELD(uint32_t, self, 0xbc), 1u, (uint32_t *)(self + 0x9c));
+        CALL(Vector_InsertN_43c2d0, (uint32_t *)(self + 0xc4), (uint32_t *)FIELD(uint32_t, self, 0xcc), 1u, (uint32_t *)(self + 0xa0));
 
         for (;;) {
-            if (CALL_STD(0x564680, pcursor) != 0)
+            if (CALL(sub_564680, pcursor) != 0)
                 return 3;
-            if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe70) & 0xffu) != 0) {
+            if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe70) & 0xffu) != 0) {
                 uint32_t sz, u;
                 int32_t v;
-                if (CALL_STD(0x45aa70, pcursor, &local) != 0)
+                if (CALL(sub_45aa70, pcursor, &local) != 0)
                     return 3;
                 sz = FIELD(uint32_t, self, 0x94);
                 if ((uint32_t)local + 4u > 8u) {
@@ -88,18 +88,18 @@ main_loop:
                 FIELD(uint32_t, self, 0x9c) = u;
                 continue;
             }
-            if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe68) & 0xffu) != 0) {
-                if (CALL_STD(0x45aa90, pcursor, (uint32_t *)(self + 0xa0)) != 0)
+            if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe68) & 0xffu) != 0) {
+                if (CALL(sub_45aa90, pcursor, (uint32_t *)(self + 0xa0)) != 0)
                     return 3;
                 continue;
             }
-            if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe64) & 0xffu) != 0)
+            if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe64) & 0xffu) != 0)
                 break;
         }
         goto main_loop;
     }
 
-    if ((CALL_STD(0x45aa50, pcursor, (const char *)0x5ebe5c) & 0xffu) != 0) {
+    if ((CALL(sub_45aa50, pcursor, (const char *)0x5ebe5c) & 0xffu) != 0) {
         uint32_t first = FIELD(uint32_t, self, 0xa8);
         if (first != 0) {
             uint32_t last = FIELD(uint32_t, self, 0xac);

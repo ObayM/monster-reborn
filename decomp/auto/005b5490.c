@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Queries two id lookups for the struct and tests the resulting values against table thresholds */
-GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490_5b5490, (uint8_t *p))
+GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
 {
     uint32_t esi;
 
@@ -10,19 +10,19 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490_5b5490, (uint8_t *p))
     uint32_t bit0 = byte0 & 1;
 
     esi = 0;
-    int32_t r = (int32_t)CALL_CDECL(0x5af5a0, (uint32_t)(1 - bit0), (uint32_t)word0, 0);
+    int32_t r = (int32_t)CALL(sub_5af5a0, (uint32_t)(1 - bit0), (uint32_t)word0, 0);
     if (r >= 0) {
-        uint32_t entry = CALL_CDECL(0x40cab0);
+        uint32_t entry = CALL(Table_GetEntry);
         uint32_t id = (*(uint32_t *)entry) & 0xfff;
-        uint32_t a = CALL_CDECL(0x402800, id);
-        uint32_t b = CALL_CDECL(0x4027b0, id);
+        uint32_t a = CALL(sub_402800, id);
+        uint32_t b = CALL(sub_4027b0, id);
         uint16_t A = (uint16_t)a;
         uint16_t B = (uint16_t)b;
         uint32_t chosen;
         if (B <= A) {
-            chosen = CALL_CDECL(0x402800, id);
+            chosen = CALL(sub_402800, id);
         } else {
-            chosen = CALL_CDECL(0x4027b0, id);
+            chosen = CALL(sub_4027b0, id);
         }
         esi = chosen & 0xffff;
     }
@@ -30,19 +30,19 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490_5b5490, (uint8_t *p))
     uint8_t byte1 = *((volatile uint8_t *)p + 2);
     uint16_t word1 = *(volatile uint16_t *)p;
     uint32_t bit1 = byte1 & 1;
-    r = (int32_t)CALL_CDECL(0x5af5a0, bit1, (uint32_t)word1, 0);
+    r = (int32_t)CALL(sub_5af5a0, bit1, (uint32_t)word1, 0);
     if (r < 0) {
         return 0;
     }
 
-    uint32_t entry2 = CALL_CDECL(0x40cab0);
+    uint32_t entry2 = CALL(Table_GetEntry);
     uint8_t byte2 = *((volatile uint8_t *)p + 2);
     uint32_t id2 = (*(uint32_t *)entry2) & 0xfff;
     uint32_t bit2 = byte2 & 1;
 
     /* the original reuses its argument slot for the first output */
     int32_t va = (int32_t)(uintptr_t)p, vb;
-    CALL_CDECL(0x5aff10, (uint32_t)(1 - bit2), &va, &vb, 1);
+    CALL(sub_5aff10, (uint32_t)(1 - bit2), &va, &vb, 1);
 
     int32_t edx = (va > vb) ? va : vb;
     int32_t s = (int32_t)esi;
@@ -51,14 +51,14 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490_5b5490, (uint8_t *p))
     }
     esi = (uint32_t)s;
 
-    uint32_t v = CALL_CDECL(0x4027b0, id2);
+    uint32_t v = CALL(sub_4027b0, id2);
     if ((uint16_t)v > 0x6a4) {
-        uint32_t u = CALL_CDECL(0x402800, id2) & 0xffff;
+        uint32_t u = CALL(sub_402800, id2) & 0xffff;
         if ((int32_t)u >= (int32_t)esi) {
             return 1;
         }
     }
-    uint32_t w = CALL_CDECL(0x402740, id2);
+    uint32_t w = CALL(sub_402740, id2);
     if ((uint16_t)w == 1) {
         return 1;
     }

@@ -6,6 +6,6 @@ GAME_FN(0x5c7004, CDECLCALL, uint32_t, sub_5c7004, (void)) {
     if (fn != 0) {
         CALL_CDECL(fn);
     }
-    CALL_CDECL(0x5c710a, 0x5eb3e8, 0x5eb3fc);
-    return CALL_CDECL(0x5c710a, 0x5eb000, 0x5eb3e4);
+    CALL(CallAllPtrs_5c710a, 0x5eb3e8, 0x5eb3fc);
+    return CALL(CallAllPtrs_5c710a, 0x5eb000, 0x5eb3e4);
 }

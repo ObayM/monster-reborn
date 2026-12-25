@@ -26,7 +26,7 @@ _Static_assert(offsetof(SlotArrayOwner, begin) == 0x48 &&
                offsetof(SlotArrayOwner, count) == 0x5c, "SlotArrayOwner");
 
 /* Inserts a shared-reference slot into the owner's circular slot storage. */
-GAME_FN(0x55cbb0, THISCALL, void, List_Emplace_55cbb0, (SlotArrayOwner *self, uint32_t value)) {
+GAME_FN(0x55cbb0, THISCALL, void, List_Emplace, (SlotArrayOwner *self, uint32_t value)) {
     SharedSlotRef temp;
     temp.vtbl = (uint32_t *)0x5da678;
     temp.obj = NULL;
@@ -43,15 +43,15 @@ GAME_FN(0x55cbb0, THISCALL, void, List_Emplace_55cbb0, (SlotArrayOwner *self, ui
                 self->end = (uint8_t *)next_val;
                 *(uint32_t *)((uint8_t *)guest_frame() + 0x34) = end_val;
                 if (end_val != 0) {
-                    CALL_THIS(0x55d360, (uint8_t *)end_val, &temp);
+                    CALL(Node_Insert, (uint8_t *)end_val, &temp);
                 }
-                CALL_THIS(0x55d010, (uint8_t *)self + 0x30);
+                CALL(sub_55d010, (uint8_t *)self + 0x30);
                 goto common;
             } else {
                 *(uint32_t *)((uint8_t *)guest_frame() + 0x34) = end_val;
                 self->end = (uint8_t *)next_val;
                 if (end_val != 0) {
-                    CALL_THIS(0x55d3d0, (uint8_t *)end_val, &temp);
+                    CALL(RefNode_Link, (uint8_t *)end_val, &temp);
                     FIELD(uint32_t, (uint8_t *)end_val, 0x10) = temp.value;
                 }
                 goto common;
@@ -59,11 +59,11 @@ GAME_FN(0x55cbb0, THISCALL, void, List_Emplace_55cbb0, (SlotArrayOwner *self, ui
         }
     }
 
-    CALL_THIS(0x55d010, (uint8_t *)self + 0x30);
+    CALL(sub_55d010, (uint8_t *)self + 0x30);
     {
         uint32_t old_end = (uint32_t)self->end;
         self->end = (uint8_t *)(old_end + 0x14);
-        CALL_CDECL(0x55d310, (uint8_t *)old_end, &temp);
+        CALL(sub_55d310, (uint8_t *)old_end, &temp);
     }
 
 common:

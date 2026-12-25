@@ -7,12 +7,12 @@ GAME_FN(0x596910, CDECLCALL, int, Ask_596910, (uint8_t *card))
     switch (ASKED) {
     case 0:
         FIELD(uint16_t, card, 4) &= 0x1fff;
-        if (!CALL_CDECL(0x59dca0, card)) return -1;
+        if (!CALL(sub_59dca0, card)) return -1;
         if (COMPUTER(OWNER(card))) {
             player = (KIND(EFFECT_ID(card)) == 0x4db) ^ OWNER(card);
-            i = CALL_CDECL(0x5b0090, OWNER(card), player, -1, 1, 0);
-            if (i < 0 || !CALL_CDECL(0x59dc50, card, player, i)) i = CALL_CDECL(0x5b0090, OWNER(card), player, i, 1, 0);
-            if (i >= 0 && CALL_CDECL(0x59dc50, card, player, i)) { CALL_CDECL(0x592a90, card, player, i); return 1; }
+            i = CALL(Slot_PickBest, OWNER(card), player, -1, 1, 0);
+            if (i < 0 || !CALL(Card_DispatchHandler, card, player, i)) i = CALL(Slot_PickBest, OWNER(card), player, i, 1, 0);
+            if (i >= 0 && CALL(Card_DispatchHandler, card, player, i)) { CALL(sub_592a90, card, player, i); return 1; }
         }
         switch (KIND(EFFECT_ID(card))) {
         case 0x4db:
@@ -28,16 +28,16 @@ GAME_FN(0x596910, CDECLCALL, int, Ask_596910, (uint8_t *card))
     case 1:
         if (!ANSWER) return -1;
         if (COMPUTER(OWNER(card))) {
-            player = CALL_CDECL(0x5bddb0, 2);
-            i = CALL_CDECL(0x5bddb0, 5);
+            player = CALL(Rand_Range, 2);
+            i = CALL(Rand_Range, 5);
         } else {
-            CALL_CDECL(0x5929d0);
+            CALL(sub_5929d0);
             if (CANCELLED) { ASK_STEP(ASKED - 1); return 0; }
-            if (!CALL_CDECL(0x5beed0)) return 0;
+            if (!CALL(sub_5beed0)) return 0;
             player = GAME_VAR(int, 0xa55044);
             i = GAME_VAR(int, 0xa5504c);
         }
-        return CALL_CDECL(0x59dc50, card, player, i) && CALL_CDECL(0x592b00, card, player, i);
+        return CALL(Card_DispatchHandler, card, player, i) && CALL(sub_592b00, card, player, i);
     }
     return 1;
 }

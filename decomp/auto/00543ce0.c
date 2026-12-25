@@ -16,7 +16,7 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
         name = 0x5da40c;
     }
 
-    uint32_t handle = CALL_CDECL(0x5c5aeb, name, 0x5eca74);
+    uint32_t handle = CALL(sub_5c5aeb, name, 0x5eca74);
     if (handle == 0) {
         return 1;
     }
@@ -30,7 +30,7 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
                 entry_name = 0x5da40c;
             }
 
-            int32_t result = (int32_t)CALL_CDECL(0x5c572b, handle, entry_name);
+            int32_t result = (int32_t)CALL(Output_Printf, handle, entry_name);
             if (result < 0) {
                 return 2;
             }
@@ -40,6 +40,6 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, sub_543ce0, (uint8_t *param_1, uint8_t *par
         } while (i < count);
     }
 
-    CALL_CDECL(0x5c52ba, handle);
+    CALL(fclose_5c52ba, handle);
     return 0;
 }

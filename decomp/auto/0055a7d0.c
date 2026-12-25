@@ -35,7 +35,7 @@ GAME_FN(0x55a7d0, CDECLCALL, uint32_t, sub_55a7d0, (uint32_t arg1, uint32_t arg2
     }
 
     CALL_THIS(((uint32_t *)*(uint32_t *)arg2)[14], arg2, &dimA, &dimB);
-    CALL_CDECL(0x558bc0);
+    CALL(sub_558bc0);
 
     phase = ((uint32_t)0x100u - (uint32_t)count) << 1;
 

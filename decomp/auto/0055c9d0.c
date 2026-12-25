@@ -27,23 +27,23 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, sub_55c9d0, (uint8_t *self, uint32_t param
                 uint32_t vt = *(uint32_t *)(self + 0x1c);
                 CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 4), (void *)(self + 0x1c));
 
-                CALL_THIS(0x55cd10, (void *)(gf + 0x20), ebx, ebx);
+                CALL(sub_55cd10, (void *)(gf + 0x20), ebx, ebx);
 
                 uint32_t eax = *(uint32_t *)(self + 0x2c);
                 *(volatile uint32_t *)(gf + 0x30) = eax;
-                CALL_THIS(0x55cd40, (void *)(self + 0x30), (void *)(gf + 0x20));
+                CALL(Deque20_PushBack, (void *)(self + 0x30), (void *)(gf + 0x20));
 
                 uint32_t arg = *(uint32_t *)(self + 0x18);
                 uint32_t vself = *(uint32_t *)self;
                 CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
 
                 *(volatile uint32_t *)(gf + 0x20) = 0x5da678u;
-                CALL_THIS(0x4123c0, (void *)(gf + 0x20));
+                CALL(SharedRef_Release_4123c0, (void *)(gf + 0x20));
                 *(volatile uint32_t *)(gf + 0x20) = 0x5da448u;
                 break;
             }
             case 2: {
-                CALL_THIS(0x55cd40, (void *)(self + 0x30), (void *)(self + 0x1c));
+                CALL(Deque20_PushBack, (void *)(self + 0x30), (void *)(self + 0x1c));
 
                 uint32_t arg = *(uint32_t *)(self + 0x18);
                 uint32_t vself = *(uint32_t *)self;
@@ -61,29 +61,29 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, sub_55c9d0, (uint8_t *self, uint32_t param
                     *(volatile uint32_t *)(gf + 0x18) = *(uint32_t *)(self + 0x4c);
                     *(volatile uint32_t *)(gf + 0x1c) = *(uint32_t *)(self + 0x50);
 
-                    CALL_THIS(0x55d270, (void *)(gf + 0x10), 0xffffffffu);
+                    CALL(BlockCursor_Seek, (void *)(gf + 0x10), 0xffffffffu);
 
                     uint32_t v18 = *(volatile uint32_t *)(gf + 0x18);
                     ebx = v18;
-                    CALL_THIS(0x4433f0, (void *)(self + 0x1c), v18);
+                    CALL(SharedRef_Assign, (void *)(self + 0x1c), v18);
 
                     *(uint32_t *)(self + 0x2c) =
                         *(uint32_t *)((uint8_t *)(uintptr_t)ebx + 0x10);
 
                     if (*(uint32_t *)(self + 0x4c) == *(uint32_t *)(self + 0x44)) {
-                        CALL_THIS(0x55d170, (void *)(self + 0x30));
+                        CALL(sub_55d170, (void *)(self + 0x30));
                     }
 
                     if (*(uint32_t *)(self + 0x5c) != 0) {
                         uint32_t newptr = *(uint32_t *)(self + 0x4c) - 0x14u;
                         *(uint32_t *)(self + 0x4c) = newptr;
-                        CALL_THIS(0x55d3b0, (void *)(uintptr_t)newptr, 0);
+                        CALL(sub_55d3b0, (void *)(uintptr_t)newptr, 0);
                     }
 
                     uint32_t count = *(uint32_t *)(self + 0x5c) - 1u;
                     *(uint32_t *)(self + 0x5c) = count;
                     if (count == 0) {
-                        CALL_THIS(0x55d170, (void *)(self + 0x30));
+                        CALL(sub_55d170, (void *)(self + 0x30));
                     }
 
                     uint32_t obj_raw = *(uint32_t *)(self + 0x20);

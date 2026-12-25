@@ -5,7 +5,7 @@ static void release_buf_481ff0(uint32_t p) {
     uint8_t *q = (uint8_t *)p;
     uint8_t al = *(q - 1);
     if (al == 0 || al == 0xff) {
-        CALL_CDECL(0x54a2d0, (uint32_t)(q - 1));
+        CALL(sub_54a2d0, (uint32_t)(q - 1));
     } else {
         *(q - 1) = (uint8_t)(al - 1);
     }
@@ -34,8 +34,8 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
     *(uint32_t *)(fr + 0x18) = 1;
     *B = al;
 
-    CALL_THIS(0x402850, B, 0);
-    CALL_THIS(0x403f40, B, (uint32_t)self, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(RefString_Release, B, 0);
+    CALL(String_AssignSub, B, (uint32_t)self, 0, GAME_VAR(uint32_t, 0x5da354));
 
     sel = (arg2 != 0) ? (uint8_t *)arg2 : (uint8_t *)0x5da40c;
     if (*sel != 0) {
@@ -47,13 +47,13 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
             uint32_t cap = GAME_VAR(uint32_t, 0x5da354);
             uint32_t cur = *(uint32_t *)(fr + 0x24);
             if ((uint32_t)(cap - cur) <= len) {
-                CALL_CDECL(0x5c1ad6);
+                CALL(Xlen_5c1ad6);
             }
         }
         if (len != 0) {
             uint32_t cur = *(uint32_t *)(fr + 0x24);
             uint32_t newlen = cur + len;
-            if ((CALL_THIS(0x402980, B, newlen, 0) & 0xff) != 0) {
+            if ((CALL(StrBuf_Reserve, B, newlen, 0) & 0xff) != 0) {
                 uint32_t cur2 = *(uint32_t *)(fr + 0x24);
                 uint8_t *data = *(uint8_t **)(fr + 0x20);
                 copy_fwd_481ff0(data + cur2, lit, len);
@@ -70,18 +70,18 @@ GAME_FN(0x481ff0, THISCALL, int32_t, RegCreateKey_481ff0,
             {
                 uint32_t cur = *(uint32_t *)(fr + 0x24);
                 if ((uint32_t)(dat - cur) <= cnt) {
-                    CALL_CDECL(0x5c1ad6);
+                    CALL(Xlen_5c1ad6);
                 }
             }
             if (cnt != 0) {
                 uint32_t cur = *(uint32_t *)(fr + 0x24);
                 uint32_t newlen = cur + cnt;
-                if ((CALL_THIS(0x402980, B, newlen, 0) & 0xff) != 0) {
+                if ((CALL(StrBuf_Reserve, B, newlen, 0) & 0xff) != 0) {
                     uint32_t cur2 = *(uint32_t *)(fr + 0x24);
                     uint8_t *data = *(uint8_t **)(fr + 0x20);
                     const uint8_t *src = (arg2 != 0) ? (const uint8_t *)arg2 : (const uint8_t *)0x5da40c;
                     copy_fwd_481ff0(data + cur2, src, cnt);
-                    CALL_THIS(0x402960, B, newlen);
+                    CALL(sub_402960, B, newlen);
                 }
             }
         }

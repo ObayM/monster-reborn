@@ -6,7 +6,7 @@ typedef uint32_t U45d750;
 static void rotL_45d750(U45d750 *self, U45d750 *x) {
     U45d750 slot;
     U45d750 *y;
-    CALL_THIS(0x5c1e2d, &slot);
+    CALL(CritSec_Enter, &slot);
     y = (U45d750 *)x[2];
     x[2] = y[0];
     if (y[0] != NIL45d750) ((U45d750 *)y[0])[1] = (U45d750)x;
@@ -21,13 +21,13 @@ static void rotL_45d750(U45d750 *self, U45d750 *x) {
     }
     y[0] = (U45d750)x;
     x[1] = (U45d750)y;
-    CALL_CDECL(0x5c1ec9);
+    CALL(sub_5c1ec9);
 }
 
 static void rotR_45d750(U45d750 *self, U45d750 *x) {
     U45d750 slot;
     U45d750 *y;
-    CALL_THIS(0x5c1e2d, &slot);
+    CALL(CritSec_Enter, &slot);
     y = (U45d750 *)x[0];
     x[0] = y[2];
     if (y[2] != NIL45d750) ((U45d750 *)y[2])[1] = (U45d750)x;
@@ -42,18 +42,18 @@ static void rotR_45d750(U45d750 *self, U45d750 *x) {
     }
     y[2] = (U45d750)x;
     x[1] = (U45d750)y;
-    CALL_CDECL(0x5c1ec9);
+    CALL(sub_5c1ec9);
 }
 
 /* red-black tree (std::map/set) erase of one node; writes the iterator to *ret and returns ret */
-GAME_FN(0x45d750, THISCALL, U45d750 *, RbTree_Erase_45d750, (U45d750 *self, U45d750 *ret, U45d750 *it)) {
+GAME_FN(0x45d750, THISCALL, U45d750 *, RbTree_Erase, (U45d750 *self, U45d750 *ret, U45d750 *it)) {
     U45d750 lockOuter, lockA;
     U45d750 *node, *x, *esi, *local1c, *head;
 
     node = it;
-    CALL_THIS(0x45e000, &it);
+    CALL(MapIter_Inc_45e000, &it);
     local1c = node;
-    CALL_THIS(0x5c1e2d, &lockOuter);
+    CALL(CritSec_Enter, &lockOuter);
     x = (U45d750 *)node[0];
     if (x == (U45d750 *)NIL45d750) {
         x = (U45d750 *)node[2];
@@ -61,7 +61,7 @@ GAME_FN(0x45d750, THISCALL, U45d750 *, RbTree_Erase_45d750, (U45d750 *self, U45d
     }
     esi = (U45d750 *)node[2];
     if (esi == (U45d750 *)NIL45d750) goto A;
-    CALL_THIS(0x5c1e2d, &lockA);
+    CALL(CritSec_Enter, &lockA);
     {
         U45d750 e = esi[0];
         if (e != NIL45d750) {
@@ -71,7 +71,7 @@ GAME_FN(0x45d750, THISCALL, U45d750 *, RbTree_Erase_45d750, (U45d750 *self, U45d
             } while (e != NIL45d750);
         }
     }
-    CALL_CDECL(0x5c1ec9);
+    CALL(sub_5c1ec9);
     x = (U45d750 *)esi[2];
     local1c = esi;
     if (esi == node) goto A;
@@ -120,7 +120,7 @@ A:
         } else {
             U45d750 e;
             esi = x;
-            CALL_THIS(0x5c1e2d, &lockA);
+            CALL(CritSec_Enter, &lockA);
             e = x[0];
             if (e != NIL45d750) {
                 do {
@@ -128,7 +128,7 @@ A:
                     e = esi[0];
                 } while (e != NIL45d750);
             }
-            CALL_CDECL(0x5c1ec9);
+            CALL(sub_5c1ec9);
             ((U45d750 *)self[1])[0] = (U45d750)esi;
         }
     }
@@ -139,7 +139,7 @@ A:
         } else {
             U45d750 e;
             esi = x;
-            CALL_THIS(0x5c1e2d, &lockA);
+            CALL(CritSec_Enter, &lockA);
             e = x[2];
             if (e != NIL45d750) {
                 do {
@@ -147,7 +147,7 @@ A:
                     e = esi[2];
                 } while (e != NIL45d750);
             }
-            CALL_CDECL(0x5c1ec9);
+            CALL(sub_5c1ec9);
             ((U45d750 *)self[1])[2] = (U45d750)esi;
         }
     }
@@ -208,9 +208,9 @@ C:
         }
         x[4] = 1;
     }
-    CALL_CDECL(0x54a2d0, local1c);
+    CALL(sub_54a2d0, local1c);
     self[3] = self[3] - 1;
     *ret = (U45d750)it;
-    CALL_CDECL(0x5c1ec9);
+    CALL(sub_5c1ec9);
     return ret;
 }

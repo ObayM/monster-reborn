@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Builds a bit mask from up to two looked-up values and applies it through sub_577a40 */
-GAME_FN(0x5861f0, CDECLCALL, uint16_t, sub_5861f0_5861f0, (uint8_t *self))
+GAME_FN(0x5861f0, CDECLCALL, uint16_t, sub_5861f0, (uint8_t *self))
 {
     uint8_t *obj = self;
     uint32_t flags = FIELD(uint16_t, obj, 0x4);
@@ -17,7 +17,7 @@ GAME_FN(0x5861f0, CDECLCALL, uint16_t, sub_5861f0_5861f0, (uint8_t *self))
         uint32_t *out = (uint32_t *)&self;   /* the looked-up value lands in the argument slot */
         do {
             if (i >= 2) break;
-            if (CALL_CDECL(0x583470, obj, i, out) != 0) {
+            if (CALL(sub_583470, obj, i, out) != 0) {
                 uint32_t v = *out;
                 uint32_t sh = (((v >> 8) & 0xffu) + (v << 4)) & 0x1fu;
                 mask |= 1u << sh;
@@ -26,6 +26,6 @@ GAME_FN(0x5861f0, CDECLCALL, uint16_t, sub_5861f0_5861f0, (uint8_t *self))
         } while (i < (int32_t)((uint32_t)FIELD(uint16_t, obj, 0x4) >> 13));
     }
 
-    CALL_CDECL(0x577a40, obj, mask);
+    CALL(sub_577a40, obj, mask);
     return 0;
 }

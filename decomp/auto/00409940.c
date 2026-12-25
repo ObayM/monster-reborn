@@ -27,10 +27,10 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
         uint32_t wordv = (ecx1 & 0xc00bu) | (((uint32_t)rem & 0xffu) << 6) | 0xau;
         uint32_t local_s = (orig & 0xffff0000u) | (wordv & 0xffffu);
 
-        uint32_t obj = CALL_CDECL(0x54a1d0, 0x130);
+        uint32_t obj = CALL(new_54a1d0, 0x130);
         uint32_t edi2;
         if (obj != 0) {
-            edi2 = CALL_THIS(0x4580f0, obj, esi0, &local_s, 0);
+            edi2 = CALL(Effect_Init, obj, esi0, &local_s, 0);
         } else {
             edi2 = 0;
         }
@@ -52,10 +52,10 @@ GAME_FN(0x409940, CDECLCALL, void, sub_409940, (void)) {
         }
 
         uint32_t pos = *(uint32_t *)(container + 8);
-        CALL_THIS(0x40c3e0, container, pos, &ref);
+        CALL(Vec16_Insert_40c3e0, container, pos, &ref);
 
         ref.f0 = 0x5da438;
-        CALL_THIS(0x443050, &ref);
+        CALL(SharedRef_Release, &ref);
 
         uint32_t old = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t t = ((old + 1) ^ old) & 0x7fu;

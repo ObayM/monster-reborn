@@ -11,7 +11,7 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
 
     switch (state) {
     case 100:
-        (void)CALL_CDECL(0x00579890);
+        (void)CALL(sub_579890);
         return 0;
 
     case 0x7d: {
@@ -29,7 +29,7 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
             if ((GAME_VAR(uint32_t, 0x00a54e54) & 0x102u) != 0) {
                 return 0x7f;
             }
-            if (CALL_CDECL(0x005aa440, 1u) == 0) {
+            if (CALL(sub_5aa440, 1u) == 0) {
                 return 0x7e;
             }
 
@@ -37,20 +37,20 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
                   + (uint32_t)(param_1[2] & 1) * 0x351u);
             u1 = *(uint16_t *)(uintptr_t)ptr;
 
-            if ((int16_t)CALL_CDECL(0x004025d0, (uint32_t)(u1 & 0xfffu)) != 1) {
+            if ((int16_t)CALL(Bits_Get20, (uint32_t)(u1 & 0xfffu)) != 1) {
                 return 0x7e;
             }
-            if ((int32_t)CALL_CDECL(0x00567a00, (uint32_t)(u1 & 0xfffu)) != 0) {
+            if ((int32_t)CALL(sub_567a00, (uint32_t)(u1 & 0xfffu)) != 0) {
                 return 0x7e;
             }
-            if (CALL_CDECL(0x005aa480) == 0) {
+            if (CALL(sub_5aa480) == 0) {
                 return 0x7e;
             }
 
             {
                 uint32_t idx = (uint32_t)(param_1[2] & 1);
                 ptr = 0x00a56434u + 4 * (GAME_VAR(uint32_t, 0x00a5504c) + idx * 0x351u);
-                (void)CALL_CDECL(0x005adb10, idx, ptr, 1u, 0u, 0xbu,
+                (void)CALL(sub_5adb10, idx, ptr, 1u, 0u, 0xbu,
                                  GAME_VAR(uint32_t, 0x00a5504c));
             }
             return 0x7d;
@@ -65,20 +65,20 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
         d = (uint8_t)((b - 1) ^ b);
         GAME_VAR(uint16_t, 0x00a55c8a) ^= (uint16_t)d;
 
-        (void)CALL_CDECL(0x00579810);
+        (void)CALL(sub_579810);
     }
         /* fall through */
 
     case 0x7f: {
-        int32_t r = (int32_t)CALL_CDECL(0x00580360, (uint32_t)(uintptr_t)param_1, 0u, 0u);
+        int32_t r = (int32_t)CALL(CheckSlotEntries_580360, (uint32_t)(uintptr_t)param_1, 0u, 0u);
         if (r != 0) {
             if (GAME_VAR(uint8_t, 0x00a55c8b) != 0) {
-                (void)CALL_CDECL(0x005bf800, 0x23u);
-                (void)CALL_CDECL(0x005bf9a0, 1u, 0u);
+                (void)CALL(sub_5bf800, 0x23u);
+                (void)CALL(SetGlobalPair_5bf9a0, 1u, 0u);
                 return 0x7e;
             }
-            (void)CALL_CDECL(0x005bdf40, (uint32_t)(uintptr_t)buf, 0x24u, 0x1f5u);
-            (void)CALL_CDECL(0x005bf800, (uint32_t)(uintptr_t)buf);
+            (void)CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x24u, 0x1f5u);
+            (void)CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
             GAME_VAR(uint16_t, 0x00a558b4) = 1;
             return 0x7e;
         }

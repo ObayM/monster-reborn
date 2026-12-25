@@ -19,7 +19,7 @@ GAME_FN(0x49ac40, THISCALL, uint32_t, sub_49ac40, (uint8_t *self, uint8_t *arg1,
     surf_addr = FIELD(uint32_t, arg1, 8);
     surface = (uint8_t *)(uintptr_t)surf_addr;
 
-    if (CALL_THIS(0x497c60, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0)
+    if (CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0)
         return 0;
 
     width = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);

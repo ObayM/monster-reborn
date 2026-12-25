@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Picks two UI entry indices, computes their geometry, and issues draw callbacks through arg's vtable */
-GAME_FN(0x441000, THISCALL, void, sub_441000_441000, (uint8_t *self, uint8_t *arg)) {
+GAME_FN(0x441000, THISCALL, void, sub_441000, (uint8_t *self, uint8_t *arg)) {
     int32_t idx = 0;    /* esp0+0x10 */
     int32_t q = 0;      /* esp0+0x0c */
     int32_t h = 0;      /* esp0+0x14 */
@@ -16,7 +16,7 @@ GAME_FN(0x441000, THISCALL, void, sub_441000_441000, (uint8_t *self, uint8_t *ar
     uint32_t *vt;
     uint32_t *vtarg;
 
-    CALL_THIS(0x488100, self, arg);
+    CALL(sub_488100, self, arg);
 
     if (*(uint32_t *)(self + 0x14) != 0)
         return;

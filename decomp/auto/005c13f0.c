@@ -16,7 +16,7 @@ GAME_FN(0x5c13f0, CDECLCALL, uint32_t, sub_5c13f0, (uint32_t *param_1)) {
 
         int32_t value = quotient2;
         uint32_t vtable = *(volatile uint32_t *)obj;
-        uint32_t helper_result = CALL_CDECL(0x5c0f40, &value);
+        uint32_t helper_result = CALL(sub_5c0f40, &value);
         uint32_t this_addr = GAME_VAR(uint32_t, 0xa538ac);
         uint32_t callback = *(volatile uint32_t *)(vtable + 0x34);
         uint32_t result = CALL_THIS(callback, (void *)this_addr, helper_result);

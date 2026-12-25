@@ -20,10 +20,10 @@ GAME_FN(0x5a6240, CDECLCALL, uint32_t, sub_5a6240, (uint32_t param_1)) {
         ebx = slot * 0x90 + side_offset;
         edi = (*(uint32_t *)(0x00a55d74 + ebx)) & 0xfff;
 
-        r = CALL_CDECL(0x569790, param_1, slot, 0x59d);
+        r = CALL(sub_569790, param_1, slot, 0x59d);
         if (r != 0 && ((*(uint8_t *)(0x00a55d7a + ebx)) & 1) == 0) {
-            CALL_CDECL(0x578390, param_1, edi, slot);
-            CALL_CDECL(0x5787f0, param_1, 1000);
+            CALL(sub_578390, param_1, edi, slot);
+            CALL(sub_5787f0, param_1, 1000);
 
             g = GAME_VAR(uint32_t, 0x00a57800);
             ecx = (((g & 0xff00) + 0x100) ^ g) & 0x7f00;

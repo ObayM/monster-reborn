@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks whether the unit at param_1 can attack the target described by param_2 */
-GAME_FN(0x579a00, CDECLCALL, uint32_t, Unit_CheckAttack_579a00, (void *param_1, uint32_t param_2)) {
+GAME_FN(0x579a00, CDECLCALL, uint32_t, Unit_CheckAttack, (void *param_1, uint32_t param_2)) {
     uint32_t edi = param_2 & 0xffu;
     uint32_t h = (param_2 >> 8) & 0xffu;
     uint32_t e = param_2 & 1u;
@@ -16,9 +16,9 @@ GAME_FN(0x579a00, CDECLCALL, uint32_t, Unit_CheckAttack_579a00, (void *param_1, 
     if (targetId == 0) return 0;
 
     side = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-    if (CALL_CDECL(0x56a140, side, edi, h) == 0) return 0;
+    if (CALL(sub_56a140, side, edi, h) == 0) return 0;
 
-    id = CALL_CDECL(0x4022e0, (uint32_t)*(uint16_t *)param_1) & 0xffffu;
+    id = CALL(Card_GetId, (uint32_t)*(uint16_t *)param_1) & 0xffffu;
     if (id == 0x37) {
         level = 1;
     } else if (id == 0x38) {
@@ -29,7 +29,7 @@ GAME_FN(0x579a00, CDECLCALL, uint32_t, Unit_CheckAttack_579a00, (void *param_1, 
         return 0;
     }
 
-    id = CALL_CDECL(0x4022e0, targetId) & 0xffffu;
+    id = CALL(Card_GetId, targetId) & 0xffffu;
     if ((uint16_t)id != 0x115) return 0;
 
     count = *(uint16_t *)(0xa55d7eu + idx);
@@ -43,16 +43,16 @@ GAME_FN(0x579a00, CDECLCALL, uint32_t, Unit_CheckAttack_579a00, (void *param_1, 
             uint32_t e2 = w & 1u;
             uint32_t h2 = ((uint32_t)w >> 8) & 0xffu;
             uint32_t idx2 = e2 * 0xd44u + h2 * 0x90u;
-            uint32_t id2 = CALL_CDECL(0x4022e0, *(uint16_t *)(0xa55d74u + idx2) & 0xfffu) & 0xffffu;
+            uint32_t id2 = CALL(Card_GetId, *(uint16_t *)(0xa55d74u + idx2) & 0xfffu) & 0xffffu;
 
             if (id2 == 0x47) {
                 uint32_t v = (*(uint8_t *)(0xa55d7au + idx2) >> 2) & 0xfu;
                 if ((int32_t)v > level) {
                     side = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-                    if (CALL_CDECL(0x56a000, side) != 0) return 1;
+                    if (CALL(CountActiveSlots_56a000, side) != 0) return 1;
                     side = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
                     if (side == edi) {
-                        if (CALL_CDECL(0x569e10, edi, h) != 0) return 1;
+                        if (CALL(sub_569e10, edi, h) != 0) return 1;
                     }
                 }
             }

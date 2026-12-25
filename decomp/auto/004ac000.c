@@ -8,16 +8,16 @@ GAME_FN(0x4ac000, THISCALL, uint32_t, sub_4ac000, (uint8_t *self)) {
     uint32_t r;
     int i;
 
-    obj = CALL_THIS(0x4ac0f0, self);
-    FIELD(uint32_t, self, 0x74) = CALL_CDECL(0x4a6120, obj);
+    obj = CALL(sub_4ac0f0, self);
+    FIELD(uint32_t, self, 0x74) = CALL(Surface_GetPixelFormatType, obj);
 
     for (i = 1; i < 27; i++) desc[i] = 0;
     desc[0] = 0x6c;
 
-    obj = CALL_THIS(0x4ac0f0, self);
+    obj = CALL(sub_4ac0f0, self);
     r = CALL_STD(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x64), obj, 0, (uint32_t)(uintptr_t)desc, 0, 0);
     while (r == 0x8876021c) {
-        obj = CALL_THIS(0x4ac0f0, self);
+        obj = CALL(sub_4ac0f0, self);
         r = CALL_STD(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x64), obj, 0, (uint32_t)(uintptr_t)desc, 0, 0);
     }
     if (r != 0) {
@@ -37,7 +37,7 @@ GAME_FN(0x4ac000, THISCALL, uint32_t, sub_4ac000, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x20) = rect[2];
     FIELD(uint32_t, self, 0x24) = rect[3];
 
-    obj = CALL_THIS(0x4ac0f0, self);
+    obj = CALL(sub_4ac0f0, self);
     CALL_STD(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x80), obj, 0);
     return 0;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Gets the mouse cursor position relative to the client area; clears two flag bytes if it is outside it */
-GAME_FN(0x54ae20, THISCALL, uint32_t, Mouse_GetClientPos_54ae20, (uint8_t *self, int32_t *outX, int32_t *outY)) {
+GAME_FN(0x54ae20, THISCALL, uint32_t, Mouse_GetClientPos, (uint8_t *self, int32_t *outX, int32_t *outY)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     volatile int32_t *cur = (volatile int32_t *)(frame + 0x0c);
     volatile int32_t *org = (volatile int32_t *)(frame + 0x14);
@@ -14,12 +14,12 @@ GAME_FN(0x54ae20, THISCALL, uint32_t, Mouse_GetClientPos_54ae20, (uint8_t *self,
     org[0] = 0;
     org[1] = 0;
     CALL_STD(GAME_VAR(uint32_t, 0x5da27c), (uint32_t)(void *)cur);
-    if ((CALL_CDECL(0x494030) & 0xff) != 0) {
+    if ((CALL(sub_494030) & 0xff) != 0) {
         *voutX = cur[0];
         *voutY = cur[1];
         return 0;
     }
-    hwnd = CALL_CDECL(0x494020);
+    hwnd = CALL(sub_494020);
     CALL_STD(GAME_VAR(uint32_t, 0x5da28c), hwnd, (uint32_t)(void *)org);
     *voutX = cur[0] - org[0];
     *voutY = cur[1] - org[1];

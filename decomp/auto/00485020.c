@@ -33,27 +33,27 @@ GAME_FN(0x485020, THISCALL, void, sub_485020, (uint32_t *self)) {
 
     edi = self + 0xb;
     esi = edi + 6;
-    CALL_THIS(0x402850, (uint32_t)(esi + 0x1f), 1);
+    CALL(RefString_Release, (uint32_t)(esi + 0x1f), 1);
     esi[0] = 0x5da4b0;
-    CALL_THIS(0x40ee40, (uint32_t)esi);
-    CALL_THIS(0x41cd70, (uint32_t)(esi + 0x17));
-    CALL_THIS(0x549630, (uint32_t)esi);
-    CALL_THIS(0x45cfe0, (uint32_t)edi);
+    CALL(sub_40ee40, (uint32_t)esi);
+    CALL(OwnVec_Clear, (uint32_t)(esi + 0x17));
+    CALL(sub_549630, (uint32_t)esi);
+    CALL(sub_45cfe0, (uint32_t)edi);
 
     esi = self + 6;
     esi[0] = 0x5da604;
     {
         uint32_t *tmp = esi;
         local = tmp;
-        CALL_THIS(0x412a10, 0x5f3328, (uint32_t)&local);
+        CALL(sub_412a10, 0x5f3328, (uint32_t)&local);
     }
     if (esi != 0) {
         esi = esi + 1;
     } else {
         esi = 0;
     }
-    CALL_THIS(0x478450, (uint32_t)esi, esi[1], esi[2]);
-    CALL_CDECL(0x54a2d0, esi[1]);
+    CALL_THIS(AT_Array_DestroyRange, (uint32_t)esi, esi[1], esi[2]);
+    CALL(sub_54a2d0, esi[1]);
     esi[1] = 0;
     esi[2] = 0;
     esi[3] = 0;

@@ -16,11 +16,11 @@ _Static_assert(offsetof(Obj_4a9a90, vtbl) == 0x00 &&
                offsetof(Obj_4a9a90, f10) == 0x10 &&
                offsetof(Obj_4a9a90, f14) == 0x14, "Obj_4a9a90");
 
-GAME_FN(0x4a9a90, THISCALL, void, Obj_ResetLinks_4a9a90, (Obj_4a9a90 *self)) {
+GAME_FN(0x4a9a90, THISCALL, void, Obj_ResetLinks, (Obj_4a9a90 *self)) {
     self->vtbl = (void *)0x5dc6e8;
     if (self->f10 != NULL) {
         if (self->f10 == self) {
-            CALL_CDECL(0x54a2d0, self->f04);
+            CALL(sub_54a2d0, self->f04);
         } else {
             self->f10->f14 = self->f14;
             self->f14->f10 = self->f10;

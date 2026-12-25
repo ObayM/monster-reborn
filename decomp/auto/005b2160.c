@@ -10,7 +10,7 @@ GAME_FN(0x5b2160, CDECLCALL, uint32_t, sub_5b2160, (uint8_t *param_1)) {
             uint32_t v = *(const uint32_t *)(base + j * 0x90u);
             uint32_t card = v & 0xfffu;
             if (card != 0) {
-                if (CALL_CDECL(0x567990, card) != 0) {
+                if (CALL(Card_CheckPredicate, card) != 0) {
                     count++;
                 }
             }
@@ -40,7 +40,7 @@ GAME_FN(0x5b2160, CDECLCALL, uint32_t, sub_5b2160, (uint8_t *param_1)) {
         if ((*(const uint32_t *)(0x00a55d74u + off2) & 0xfffu) != 0 &&
             (*(const uint8_t *)(0x00a55d7au + off2) & 2u) == 0) {
             uint32_t card = *(const uint16_t *)(0x00a55d74u + off2) & 0xfffu;
-            if (CALL_CDECL(0x567620, card, 0xffffffffu) != 0) {
+            if (CALL(Card_IsSpecial_567620, card, 0xffffffffu) != 0) {
                 return 0;
             }
         }

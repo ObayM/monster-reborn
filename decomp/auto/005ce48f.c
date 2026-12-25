@@ -41,7 +41,7 @@ GAME_FN(0x5ce48f, CDECLCALL, uint32_t, ConvertCharToWide_5ce48f, (uint16_t *out,
     if (in[1] != 0) return v;
 
 fail:
-    p = CALL_CDECL(0x5c8513);
+    p = CALL(sub_5c8513);
     *(uint32_t *)p = 0x2a;
     return 0xffffffffu;
 }

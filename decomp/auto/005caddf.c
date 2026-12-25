@@ -6,9 +6,9 @@ GAME_FN(0x5caddf, CDECLCALL, void, InitStdio_5caddf, (void)) {
 #define FILES GAME_VAR(uint32_t *, 0xa586c4)
     if (NSTREAM == 0) NSTREAM = 512;
     else if (NSTREAM < 20) NSTREAM = 20;
-    if ((FILES = (uint32_t *)CALL_CDECL(0x5c50f2, NSTREAM, 4)) == NULL) {
+    if ((FILES = (uint32_t *)CALL(calloc_5c50f2, NSTREAM, 4)) == NULL) {
         NSTREAM = 20;
-        if ((FILES = (uint32_t *)CALL_CDECL(0x5c50f2, 20, 4)) == NULL) CALL_CDECL(0x5c5f60, 0x1a);
+        if ((FILES = (uint32_t *)CALL(calloc_5c50f2, 20, 4)) == NULL) CALL(amsg_exit, 0x1a);
     }
     for (int i = 0; i < 20; i++) FILES[i] = 0x5f1c18 + i * 0x20;
     for (int i = 0; i < 3; i++) {

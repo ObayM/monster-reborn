@@ -25,30 +25,30 @@ GAME_FN(0x5c4a82, CDECLCALL, uint32_t, sub_5c4a82,
         return param_2;
     }
 
-    if (CALL_CDECL(0x5c6f80, 0x5f0cecu, param_1) != 0) {
-        if (CALL_CDECL(0x5c6f80, 0x5f0c68u, param_1) != 0) {
-            if (CALL_CDECL(0x5c4bbf, (uint32_t)local, param_1) != 0) {
+    if (CALL(strcmp_5c6f80, 0x5f0cecu, param_1) != 0) {
+        if (CALL(strcmp_5c6f80, 0x5f0c68u, param_1) != 0) {
+            if (CALL(sub_5c4bbf, (uint32_t)local, param_1) != 0) {
                 return 0;
             }
-            if (CALL_CDECL(0x5c92a0, (uint32_t)local, 0xa53910u, (uint32_t)local) == 0) {
+            if (CALL(GetQualifiedLocale_5c92a0, (uint32_t)local, 0xa53910u, (uint32_t)local) == 0) {
                 return 0;
             }
             GAME_VAR(uint32_t, 0xa53918) = (uint32_t)GAME_VAR(uint16_t, 0xa53914);
-            CALL_CDECL(0x5c4c8b, 0x5f0cecu, (uint32_t)local);
+            CALL(sub_5c4c8b, 0x5f0cecu, (uint32_t)local);
             if (((uint8_t *)param_1)[0] == 0) {
-                CALL_CDECL(0x5c91b0, 0x5f0c68u, 0x5f0cecu);
+                CALL(strcpy_5c91b0, 0x5f0c68u, 0x5f0cecu);
             } else {
-                CALL_CDECL(0x5c91b0, 0x5f0c68u, param_1);
+                CALL(strcpy_5c91b0, 0x5f0c68u, param_1);
             }
         }
     }
 
     if (param_3 != 0) {
-        CALL_CDECL(0x5c6110, param_3, 0xa53910u, 6);
+        CALL(memmove_5c6110, param_3, 0xa53910u, 6);
     }
     if (param_4 != 0) {
-        CALL_CDECL(0x5c6110, param_4, 0xa53918u, 4);
+        CALL(memmove_5c6110, param_4, 0xa53918u, 4);
     }
-    CALL_CDECL(0x5c91b0, param_2, 0x5f0cecu);
+    CALL(strcpy_5c91b0, param_2, 0x5f0cecu);
     return 0x5f0cecu;
 }

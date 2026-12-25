@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* repositions each of 10 child objects (stride 0x10 in the table at this+0xa6c) from their index and global offsets */
-GAME_FN(0x464520, THISCALL, void, sub_464520_464520, (uint32_t self)) {
+GAME_FN(0x464520, THISCALL, void, sub_464520, (uint32_t self)) {
     int32_t off;
     for (off = 0; off < 0xa0; off += 0x10) {
         uint32_t tbl = FIELD(uint32_t, self, 0xa6c);

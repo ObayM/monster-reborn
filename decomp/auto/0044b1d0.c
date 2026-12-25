@@ -10,12 +10,12 @@ struct Ref {
 };
 _Static_assert(offsetof(Ref, obj) == 4 && offsetof(Ref, next) == 8 && offsetof(Ref, prev) == 0xc, "Ref");
 
-GAME_FN(0x44b1d0, THISCALL, void, Ref_Release_44b1d0, (Ref *self)) {
+GAME_FN(0x44b1d0, THISCALL, void, Ref_Release, (Ref *self)) {
     Ref *next = self->next;
     if (next != NULL) {
         if (next == self) {
             if (self->obj != NULL) {
-                CALL_CDECL(0x54a2d0, (uint32_t)self->obj);
+                CALL(sub_54a2d0, (uint32_t)self->obj);
                 self->prev = NULL;
                 self->next = NULL;
                 self->obj = NULL;

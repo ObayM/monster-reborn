@@ -24,8 +24,8 @@ GAME_FN(0x543ea0, THISCALL, void, SharedRef_Release_543ea0, (SharedRef_543ea0 *s
     if (n == self) {
         void *o = self->obj;
         if (o != NULL) {
-            CALL_THIS(0x543f00, o);
-            CALL_CDECL(0x54a2d0, o);
+            CALL(sub_543f00, o);
+            CALL(sub_54a2d0, o);
             self->prev = NULL;
             self->next = NULL;
             self->obj = NULL;

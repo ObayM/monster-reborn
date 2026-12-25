@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* assigns a refcounted string buffer to *this, sharing the source buffer when possible */
-GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_t a0, uint8_t *src, uint32_t len, uint32_t extra)) {
+GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef, (uint32_t *self, uint32_t a0, uint8_t *src, uint32_t len, uint32_t extra)) {
     uint32_t maxlen = GAME_VAR(uint32_t, 0x5da354);
     uint32_t n = len;
     uint32_t cnt = maxlen;
@@ -11,29 +11,29 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_
 
     if ((uint32_t *)self == (uint32_t *)((uint8_t *)guest_frame() + 0x20)) {
         if (self[2] < n) {
-            CALL_CDECL(0x5c1d02);
+            CALL(Xran_5c1d02);
         }
-        CALL_THIS(0x404230, self);
+        CALL(Str_Unshare, self);
         {
             uint32_t rem = self[2] - n;
             if (rem < cnt) cnt = rem;
             if (cnt != 0) {
                 uint32_t base = n + self[1];
                 uint32_t e;
-                CALL_CDECL(0x5c38c0, base, cnt + base, rem - cnt);
+                CALL(memmove_5c38c0, base, cnt + base, rem - cnt);
                 e = self[2] - cnt;
-                if ((uint8_t)CALL_THIS(0x402980, self, e, 0) != 0) {
-                    CALL_THIS(0x402960, self, e);
+                if ((uint8_t)CALL(StrBuf_Reserve, self, e, 0) != 0) {
+                    CALL(sub_402960, self, e);
                 }
             }
         }
-        CALL_THIS(0x412bb0, self, 0, 0);
+        CALL(String_Erase, self, 0, 0);
     } else {
         int do_copy = 1;
         if (n != 0 && n == len) {
             uint8_t *p = src ? src : (uint8_t *)0x5da40c;
             if (p[-1] < 0xfe) {
-                CALL_THIS(0x402850, self, 1);
+                CALL(RefString_Release, self, 1);
                 p = src ? src : (uint8_t *)0x5da40c;
                 self[1] = (uint32_t)p;
                 self[2] = len;
@@ -43,7 +43,7 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_
             }
         }
         if (do_copy) {
-            if ((uint8_t)CALL_THIS(0x402980, self, n, 1) != 0) {
+            if ((uint8_t)CALL(StrBuf_Reserve, self, n, 1) != 0) {
                 uint8_t *s = src;
                 uint8_t *d;
                 uint32_t i;
@@ -57,7 +57,7 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_
                 for (i = n & 3; i != 0; i--) {
                     *d++ = *s++;
                 }
-                CALL_THIS(0x402960, self, n);
+                CALL(sub_402960, self, n);
             }
         }
     }
@@ -65,7 +65,7 @@ GAME_FN(0x40fef0, THISCALL, void, Str_AssignRef_40fef0, (uint32_t *self, uint32_
     if (src != 0) {
         uint8_t c = src[-1];
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(src - 1));
+            CALL(sub_54a2d0, (uint32_t)(src - 1));
         } else {
             src[-1] = (uint8_t)(c - 1);
         }

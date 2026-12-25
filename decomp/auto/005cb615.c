@@ -9,11 +9,11 @@ GAME_FN(0x5cb615, CDECLCALL, uint32_t, Filbuf_5cb615, (uint32_t *fp)) {
             flags |= 1;
             fp[3] = flags;
             if ((flags & 0x10c) == 0) {
-                CALL_CDECL(0x5cd6e7, fp);
+                CALL(CRT_GetBuf, fp);
             } else {
                 fp[0] = fp[2];
             }
-            cnt = CALL_CDECL(0x5cb6f1, fp[4], fp[2], fp[6]);
+            cnt = CALL(sub_5cb6f1, fp[4], fp[2], fp[6]);
             fp[1] = cnt;
             if (cnt != 0 && cnt != 0xffffffffu) {
                 if ((fp[3] & 0x82) == 0) {

@@ -78,7 +78,7 @@ GAME_FN(0x5cb92f, CDECLCALL, uint32_t *, Crt_OpenFile_5cb92f, (uint32_t path, co
         }
     }
 
-    fd = (int32_t)CALL_CDECL(0x5ce163, path, oflag, shflag, 0x1a4);
+    fd = (int32_t)CALL(CRT_OpenFile_5ce163, path, oflag, shflag, 0x1a4);
     if (fd < 0)
         return (uint32_t *)0;
     GAME_VAR(uint32_t, 0xa53b50)++;

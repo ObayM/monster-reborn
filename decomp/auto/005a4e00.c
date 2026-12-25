@@ -8,23 +8,23 @@ GAME_FN(0x5a4e00, CDECLCALL, uint32_t, sub_5a4e00, (uint32_t param_1)) {
 
     for (;;) {
         uint32_t esi = ((g >> 8) & 0x7fu) ^ param_1;
-        int32_t slot = (int32_t)CALL_CDECL(0x56da10, esi, 0xbu, 0x5eau);
+        int32_t slot = (int32_t)CALL(Field_FindSlotByCardId, esi, 0xbu, 0x5eau);
 
         if (slot >= 0) {
             uint32_t uVar1 = *(const uint8_t *)(0xa563f1u
                                                 + (uint32_t)slot * 2u
                                                 + (esi & 1u) * 0xd44u);
-            uint32_t r = CALL_CDECL(0x5687d0, uVar1);
+            uint32_t r = CALL(Card_FindLocation, uVar1);
 
             if (((r >> 8) & 0xffu) == 0xeu) {
-                uint32_t id = CALL_CDECL(0x402460, 0x5eau);
+                uint32_t id = CALL(Card_GetIntID, 0x5eau);
                 uint32_t composed = (id & 0xffffu)
                                   | ((esi & 1u) << 31)
                                   | 0x084e0000u;
-                CALL_CDECL(0x5ba490, composed, uVar1, 0u);
+                CALL(sub_5ba490, composed, uVar1, 0u);
             }
 
-            CALL_CDECL(0x5797c0, esi, 0x5eau, 0u);
+            CALL(sub_5797c0, esi, 0x5eau, 0u);
             return 0;
         }
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::string::find(const char *s, size_type pos, size_type n) */
-GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find_4127a0, (uint8_t *self, const char *s, uint32_t pos, uint32_t n)) {
+GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find, (uint8_t *self, const char *s, uint32_t pos, uint32_t n)) {
     uint32_t len;
     uint32_t count;
     const char *p;
@@ -17,7 +17,7 @@ GAME_FN(0x4127a0, THISCALL, uint32_t, String_Find_4127a0, (uint8_t *self, const 
         count = (len - pos) + (1 - n);
         p = (const char *)(FIELD(uint32_t, self, 4) + pos);
         for (;;) {
-            found = (const char *)CALL_CDECL(0x5c3d10, p, (int32_t)(int8_t)*s, count);
+            found = (const char *)CALL(memchr_5c3d10, p, (int32_t)(int8_t)*s, count);
             if (found == NULL) {
                 break;
             }

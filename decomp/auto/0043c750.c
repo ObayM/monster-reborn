@@ -3,7 +3,7 @@
 /* initializes two state fields and forwards a masked complement of a 16-bit value to a helper */
 GAME_FN(0x43c750, THISCALL, uint32_t, sub_43c750, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t outPtr = CALL_THIS(0x418b50, self, (uint16_t *)(frame + 6));
+    uint32_t outPtr = CALL(GetField24_418b50, self, (uint16_t *)(frame + 6));
     uint16_t value = *(uint16_t *)outPtr;
 
     FIELD(uint32_t, self, 0x18) = 8;
@@ -16,5 +16,5 @@ GAME_FN(0x43c750, THISCALL, uint32_t, sub_43c750, (uint8_t *self)) {
     uint32_t edx = ((inv ^ temp) & 0x7fffu) ^ inv;
 
     FIELD(uint16_t, frame, 8) = (uint16_t)edx;
-    return CALL_THIS(0x4189d0, self, (uint16_t *)(frame + 8));
+    return CALL(sub_4189d0, self, (uint16_t *)(frame + 8));
 }

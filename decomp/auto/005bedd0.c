@@ -6,11 +6,11 @@ GAME_FN(0x5bedd0, CDECLCALL, uint32_t, sub_5bedd0, (void)) {
     uint32_t p = 0xa53cce;
     do {
         if (GAME_VAR(uint8_t, p) != 0) {
-            uint32_t a = CALL_CDECL(0x4024e0, i);
-            uint32_t b = CALL_CDECL(0x5bea60);
+            uint32_t a = CALL(CardPack_GetEntry, i);
+            uint32_t b = CALL(sub_5bea60);
             if (((a & b) & 0xffff) != 0) {
-                uint32_t c = CALL_CDECL(0x4024e0, i);
-                uint32_t d = CALL_CDECL(0x5bea40);
+                uint32_t c = CALL(CardPack_GetEntry, i);
+                uint32_t d = CALL(sub_5bea40);
                 if (((c & d) & 0xffff) == 0) {
                     return 1;
                 }

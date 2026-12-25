@@ -12,5 +12,5 @@ GAME_FN(0x57ed20, CDECLCALL, uint32_t, sub_57ed20, (uint32_t a, uint32_t b, uint
     v = GAME_VAR(uint32_t, 0xa55d74 + (a & 1) * 0xd44 + b * 0x90);
     t = (uint16_t)(((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5) & 0x1fe0);
     loc[2] = t;
-    return CALL_CDECL(0x57e650, (uint32_t)loc, 0);
+    return CALL(sub_57e650, (uint32_t)loc, 0);
 }

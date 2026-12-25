@@ -13,41 +13,41 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
 
     args[0] = a1; args[1] = a2; args[2] = a3; args[3] = a4;
 
-    CALL_THIS(0x496760, A);
-    CALL_THIS(0x496c80, A[2], 1);
-    CALL_THIS(0x448b00, tmp, (uint32_t)args);
-    rc = CALL_THIS(0x45aea0, A, tmp[0], tmp[1], tmp[2], tmp[3], 0);
+    CALL(OwnerHolder_Ctor, A);
+    CALL(Object_SetByte58, A[2], 1);
+    CALL(Str_CopyCtor, tmp, (uint32_t)args);
+    rc = CALL(sub_45aea0, A, tmp[0], tmp[1], tmp[2], tmp[3], 0);
     if (rc != 0) {
-        CALL_THIS(0x4969f0, A);
-        CALL_THIS(0x402850, (uint32_t)args, 1);
+        CALL(sub_4969f0, A);
+        CALL(RefString_Release, (uint32_t)args, 1);
         return rc;
     }
 
-    CALL_THIS(0x4977d0, A[2], (uint32_t)&v50, (uint32_t)&v58);
+    CALL(sub_4977d0, A[2], (uint32_t)&v50, (uint32_t)&v58);
     {
         uint32_t vt = *(uint32_t *)self;
         CALL_THIS(*(uint32_t *)(vt + 0xe0), (uint32_t)self, v50, v58, 1, 0);
     }
-    rc = CALL_THIS(0x4ac200, (uint32_t)self);
+    rc = CALL(Surface_Lock, (uint32_t)self);
     if (rc == 0) {
         ebx = A[2] + 0x2c;
         mode = FIELD(uint32_t, self, 0x74);
         if (*(uint8_t *)ebx == 0) {
-            CALL_THIS(0x4ac2b0, (uint32_t)self);
-            CALL_THIS(0x4969f0, A);
-            CALL_THIS(0x402850, (uint32_t)args, 1);
+            CALL(sub_4ac2b0, (uint32_t)self);
+            CALL(sub_4969f0, A);
+            CALL(RefString_Release, (uint32_t)args, 1);
             return 1;
         }
     } else {
-        CALL_THIS(0x4969f0, A);
-        CALL_THIS(0x402850, (uint32_t)args, 1);
+        CALL(sub_4969f0, A);
+        CALL(RefString_Release, (uint32_t)args, 1);
         return 1;
     }
 
     switch (mode - 10) {
     case 0: {
         uint32_t dstobj = (uint32_t)self + 0xc;
-        int r = (int)CALL_CDECL(0x547180, dstobj, ebx, 0, 0, (uint32_t)bs, 0, 0, 0);
+        int r = (int)CALL(Blit_ClipSetup, dstobj, ebx, 0, 0, (uint32_t)bs, 0, 0, 0);
         if (r == 0) {
             uint32_t W = bs[7] - bs[5];
             int32_t H = (int32_t)(bs[8] - bs[6]);
@@ -70,7 +70,7 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
                             do {
                                 int k;
                                 for (k = 0; k < 8; k++)
-                                    CALL_THIS(0x4ab950, dst + 4 * k, src + 4 * k);
+                                    CALL(Color_Pack_4ab950, dst + 4 * k, src + 4 * k);
                                 dst += 0x20;
                                 src += 0x20;
                                 n--;
@@ -81,7 +81,7 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
                             uint32_t s = src;
                             uint32_t n = rem;
                             do {
-                                CALL_THIS(0x4ab950, d, s);
+                                CALL(Color_Pack_4ab950, d, s);
                                 d += 4;
                                 s += 4;
                                 n--;
@@ -122,7 +122,7 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
                                     src += 4;
                                     xerr -= xwrap;
                                 }
-                                CALL_THIS(0x4ab950, d, src);
+                                CALL(Color_Pack_4ab950, d, src);
                                 src += dstep;
                                 d += 4;
                                 n--;
@@ -138,26 +138,26 @@ GAME_FN(0x4ab460, THISCALL, uint32_t, sub_4ab460, (uint8_t *self, uint32_t a1, u
         break;
     }
     case 1:
-        CALL_CDECL(0x4ad0e0, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
+        CALL(Blit_0x4ad0e0, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
         break;
     case 2:
-        CALL_CDECL(0x4ba020, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
+        CALL(Blit_0x4ba020, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
         break;
     case 3:
-        CALL_CDECL(0x4ad580, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
+        CALL(Blit_0x4ad580, (uint32_t)tmp, ebx, (uint32_t)tmp, (uint32_t)self + 0xc, (uint32_t)tmp, 0, 0, 0, 0, 0);
         break;
     default:
         break;
     }
 
-    CALL_THIS(0x4ac2b0, (uint32_t)self);
-    CALL_THIS(0x4969f0, A);
+    CALL(sub_4ac2b0, (uint32_t)self);
+    CALL(sub_4969f0, A);
     {
         uint32_t s = args[1];
         if (s != 0) {
             uint8_t c = *(uint8_t *)(s - 1);
             if (c == 0 || c == 0xff) {
-                CALL_CDECL(0x54a2d0, s - 1);
+                CALL(sub_54a2d0, s - 1);
             } else {
                 *(uint8_t *)(s - 1) = (uint8_t)(c - 1);
             }

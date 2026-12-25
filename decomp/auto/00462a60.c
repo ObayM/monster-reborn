@@ -48,7 +48,7 @@ GAME_FN(0x462a60, THISCALL, void, sub_462a60, (GameActor *self, uint32_t arg))
 
     frame = (uint8_t *)guest_frame();
 
-    CALL_THIS(0x461c40, self,
+    CALL(sub_461c40, self,
               (uint32_t)(frame + 0x18),
               (uint32_t)(frame + 0x28),
               (uint32_t)(frame + 0x20),

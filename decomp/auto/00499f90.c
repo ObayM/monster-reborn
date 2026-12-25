@@ -34,7 +34,7 @@ GAME_FN(0x499f90, THISCALL, uint32_t, sub_499f90, (uint32_t self, uint32_t a1, u
 
     src_info = ld32_499f90(a1 + 8);
 
-    if (CALL_THIS(0x497c60, self, a1, a2, a3, a4, a5, a6) != 0) {
+    if (CALL(Rect_UpdateClipped, self, a1, a2, a3, a4, a5, a6) != 0) {
         return 0;
     }
 

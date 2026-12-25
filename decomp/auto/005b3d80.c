@@ -12,7 +12,7 @@ _Static_assert(offsetof(EvalOut_5b3d80, f2) == 8, "f2");
 /* scans five candidate slots and returns the best matching slot index */
 GAME_FN(0x5b3d80, CDECLCALL, int32_t, sub_5b3d80,
         (uint16_t *param_1, uint32_t param_2, int32_t param_3, int32_t param_4, int32_t param_5)) {
-    int32_t cardIdx = (int32_t)CALL_CDECL(0x59dbe0, (uint32_t)(*param_1));
+    int32_t cardIdx = (int32_t)CALL(Card_FindIndex, (uint32_t)(*param_1));
     int32_t bestVal = -1;
     int32_t bestIndex = -1;
     int32_t off = 0;
@@ -39,7 +39,7 @@ GAME_FN(0x5b3d80, CDECLCALL, int32_t, sub_5b3d80,
             }
         }
 
-        CALL_CDECL(0x56dd30, param_2, (uint32_t)idx, (uint32_t)(uintptr_t)&out);
+        CALL(Duel_CalcCardValue, param_2, (uint32_t)idx, (uint32_t)(uintptr_t)&out);
 
         if (param_3 != 0) {
             val = out.f1;

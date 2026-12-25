@@ -60,7 +60,7 @@ GAME_FN(0x54f410, CDECLCALL, uint32_t, DrawSparseRects_54f410,
             FIELD(uint32_t, gf, 0x08) = (uint32_t)y << 8;
 
             do {
-                uint32_t rv = CALL_CDECL(0x5c3c02);
+                uint32_t rv = CALL(rand_5c3c02);
                 int32_t rb = (int32_t)(rv & 0xffu);
 
                 int32_t num = (int32_t)FIELD(uint32_t, gf, 0x08);

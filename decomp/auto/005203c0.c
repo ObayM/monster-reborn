@@ -33,11 +33,11 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
     uint32_t typeA, typeB, fn;
     int mode;
 
-    if (CALL_THIS(0x4ac200, self) != 0) {
+    if (CALL(Surface_Lock, self) != 0) {
         return 1;
     }
-    if (CALL_THIS(0x4ac200, other) != 0) {
-        CALL_THIS(0x4ac2b0, self);
+    if (CALL(Surface_Lock, other) != 0) {
+        CALL(sub_4ac2b0, self);
         return 1;
     }
 
@@ -69,8 +69,8 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
         default:
             break;
         }
-        CALL_THIS(0x4ac2b0, other);
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, other);
+        CALL(sub_4ac2b0, self);
         return 0;
     }
 
@@ -121,8 +121,8 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
     }
 
     if (fn == 0) {
-        CALL_THIS(0x4ac2b0, other);
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, other);
+        CALL(sub_4ac2b0, self);
         return 2;
     }
 
@@ -132,7 +132,7 @@ GAME_FN(0x5203c0, THISCALL, uint32_t, sub_5203c0, (uint8_t *self, uint8_t *other
         CallTypeA(fn, self, other, a2, a3, a4, a5, a6);
     }
 
-    CALL_THIS(0x4ac2b0, other);
-    CALL_THIS(0x4ac2b0, self);
+    CALL(sub_4ac2b0, other);
+    CALL(sub_4ac2b0, self);
     return 0;
 }

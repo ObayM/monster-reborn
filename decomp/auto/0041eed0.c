@@ -61,7 +61,7 @@ GAME_FN(0x41eed0, THISCALL, void, Obj_Destroy_41eed0, (uint32_t *self)) {
     InlineSharedRefRelease_41eed0(base + 0x18);
 
     StoreU32_41eed0(base + 8, 0x5da880);
-    CALL_THIS(0x443050, base + 8);
+    CALL(SharedRef_Release, base + 8);
     StoreU32_41eed0(base + 8, 0x5da448);
 
     StoreU32_41eed0(base, 0x5da888);

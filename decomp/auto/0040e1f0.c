@@ -10,7 +10,7 @@ GAME_FN(0x40e1f0, THISCALL, uint32_t, sub_40e1f0,
 
     if (FIELD(uint32_t, self, 0x128) != (uint32_t)param4) {
         FIELD(uint32_t, self, 0x128) = (uint32_t)param4;
-        CALL_THIS(0x40e040, self, param4);
+        CALL(Surface_DrawTiles, self, param4);
     }
 
     idx = (FIELD(uint32_t, self, 0x10) - 0x80u) & 0x1ffu;

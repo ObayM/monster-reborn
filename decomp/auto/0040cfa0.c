@@ -13,7 +13,7 @@ GAME_FN(0x40cfa0, CDECLCALL, uint32_t, sub_40cfa0, (void)) {
     if (((w0 >> 8) & 0xff) == 0) {         /* byte 0xa5506b */
         uint32_t byte6a = w0 & 0xff;
         GAME_VAR(uint16_t, 0xa5506a) = (uint16_t)((byte6a & 0xff) ^ 0x100);
-        CALL_CDECL(0x44ef40, 6);
+        CALL(Event_Dispatch, 6);
 
         uint32_t ebx = b6e & 1;
         ebx |= b6f * 2;
@@ -23,10 +23,10 @@ GAME_FN(0x40cfa0, CDECLCALL, uint32_t, sub_40cfa0, (void)) {
         ebx |= local_4 & 1;
         local_8 = (uint32_t)(uint16_t)ebx;
 
-        return CALL_THIS(0x41d580, obj, &local_8);
+        return CALL(sub_41d580, obj, &local_8);
     }
 
-    uint32_t ret = CALL_THIS(0x41d0c0, obj);
+    uint32_t ret = CALL(sub_41d0c0, obj);
     if ((ret & 0xff) == 0) {
         GAME_VAR(uint16_t, 0xa5506a) &= 0xfffeu;
     }

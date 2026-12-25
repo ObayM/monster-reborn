@@ -10,12 +10,12 @@ static void Vec16_Reserve_464fc0(uint8_t *vec, uint32_t n) {
     }
     if (cur < n) {
         uint32_t cnt = ((int32_t)n < 0) ? 0 : n;
-        uint32_t nb = CALL_CDECL(0x54a1d0, cnt << 4);
+        uint32_t nb = CALL(new_54a1d0, cnt << 4);
         uint32_t end = FIELD(uint32_t, vec, 8);
         uint32_t src = FIELD(uint32_t, vec, 4);
         uint32_t dst = nb;
         while (src != end) {
-            CALL_CDECL(0x479500, dst, src);
+            CALL(ListNode_Link_479500, dst, src);
             src += 0x10;
             dst += 0x10;
         }
@@ -25,7 +25,7 @@ static void Vec16_Reserve_464fc0(uint8_t *vec, uint32_t n) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, src, 0), 0), src, 0);
             src += 0x10;
         }
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, vec, 4));
+        CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
         FIELD(uint32_t, vec, 0xc) = (n << 4) + nb;
         uint32_t sz;
         if (FIELD(uint32_t, vec, 4) == 0) {

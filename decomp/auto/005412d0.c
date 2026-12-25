@@ -30,7 +30,7 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
         s.len = 0;
         s.cap = 0;
 
-        r = CALL_THIS(0x402980, (uint8_t *)&s, n, 1);
+        r = CALL(StrBuf_Reserve, (uint8_t *)&s, n, 1);
         if ((uint8_t)r != 0) {
             uint32_t i;
             char *d = (char *)s.ptr;
@@ -39,13 +39,13 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
             d[n] = 0;
         }
 
-        CALL_CDECL(0x5414e0, &s);
+        CALL(Path_NormalizeGlobal, &s);
 
         if (s.ptr != 0) {
             uint8_t *rc = (uint8_t *)s.ptr - 1;
             uint8_t c = *rc;
             if (c == 0 || c == 0xff) {
-                CALL_CDECL(0x54a2d0, rc);
+                CALL(sub_54a2d0, rc);
             } else {
                 *rc = (uint8_t)(c - 1);
             }
@@ -60,6 +60,6 @@ GAME_FN(0x5412d0, CDECLCALL, uint8_t *, sub_5412d0, (uint8_t *param_1)) {
     FIELD(uint32_t, param_1, 4) = 0;
     FIELD(uint32_t, param_1, 8) = 0;
     FIELD(uint32_t, param_1, 0xc) = 0;
-    CALL_THIS(0x403f40, param_1, 0x5f6db0, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, param_1, 0x5f6db0, 0, GAME_VAR(uint32_t, 0x5da354));
     return param_1;
 }

@@ -26,7 +26,7 @@ static void SlotProcess_476e80(uint8_t *self, uint32_t arg, uint32_t *idx_slot,
     CALL_THIS(fnArg, (void *)(uintptr_t)arg, v, a2, a3, 0u, 0u, 0u);
 }
 
-GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80_ADDR, (uint8_t *self, uint32_t arg))
+GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80, (uint8_t *self, uint32_t arg))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *idx_slot = (uint32_t *)(frame + 0x18);
@@ -37,7 +37,7 @@ GAME_FN(0x476e80, THISCALL, uint32_t, sub_476e80_ADDR, (uint8_t *self, uint32_t 
     else if (v9c < 0) sel = 4;
     else sel = 3;
 
-    uint32_t obj1 = CALL_THIS(0x417f40, (void *)(self + 0x10), sel);
+    uint32_t obj1 = CALL(sub_417f40, (void *)(self + 0x10), sel);
     uint32_t vt1 = FIELD(uint32_t, (void *)(uintptr_t)obj1, 0);
     uint32_t fn1 = FIELD(uint32_t, (void *)(uintptr_t)vt1, 0x38);
     CALL_THIS(fn1, (void *)(uintptr_t)obj1, (void *)(frame + 0xc), (void *)(frame + 0x10));

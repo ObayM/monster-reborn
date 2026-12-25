@@ -13,31 +13,31 @@ GAME_FN(0x58e2f0, CDECLCALL, uint16_t, sub_58e2f0, (uint8_t *param))
     }
 
     bit = param[2] & 1;
-    if (CALL_CDECL(0x570b40, bit) == 0) {
+    if (CALL(sub_570b40, bit) == 0) {
         return 0;
     }
 
     state = GAME_VAR(uint8_t, 0xa55c8a);
     if (state == 0x7e) {
-        CALL_CDECL(0x579890);
+        CALL(sub_579890);
         return 0;
     }
 
     if (state != 0x7f) {
         if (state == 0x80) {
-            CALL_CDECL(0x579810);
+            CALL(sub_579810);
             return 0x7f;
         }
         return 0;
     }
 
-    if (CALL_CDECL(0x56a000, bit) == 0) {
+    if (CALL(CountActiveSlots_56a000, bit) == 0) {
         return 0x7e;
     }
 
-    id = CALL_CDECL(0x402460, 0x781);
+    id = CALL(Card_GetIntID, 0x781);
     slot = (bit << 12) | (id & 0xfff);
 
-    CALL_CDECL(0x5ada20, bit, (uint32_t)&slot, 1, 1, 1, 0, 0, 0x781);
+    CALL(sub_5ada20, bit, (uint32_t)&slot, 1, 1, 1, 0, 0, 0x781);
     return 0x7f;
 }

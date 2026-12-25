@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sets up four stored fields and picks state 6 or 7 depending on flags */
-GAME_FN(0x4140b0, THISCALL, void, sub_4140b0_4140b0, (uint8_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
+GAME_FN(0x4140b0, THISCALL, void, sub_4140b0, (uint8_t *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)) {
     FIELD(uint32_t, self, 0x28) = a;
     FIELD(uint32_t, self, 0x30) = c;
     uint32_t e = FIELD(uint32_t, self, 0x24);

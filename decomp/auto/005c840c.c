@@ -4,7 +4,7 @@
 GAME_FN(0x5c840c, CDECLCALL, void, sub_5c840c, (uint32_t a, int32_t n, uint32_t c, int32_t *p4)) {
     while (n > 0) {
         n--;
-        CALL_CDECL(0x5c83d7, a, c, p4);
+        CALL(Stream_PutCharCount, a, c, p4);
         if (*p4 == -1) {
             return;
         }

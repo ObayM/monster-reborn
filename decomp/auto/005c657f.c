@@ -24,7 +24,7 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
     index = (int32_t)FIELD(uint32_t, (void *)param_2, 0x08);
 
     if (index < -1 || index >= (int32_t)FIELD(uint32_t, (void *)param_5, 0x04)) {
-        CALL_CDECL(0x5c6f1b);
+        CALL(inconsistency_5c6f1b);
     }
 
     if (FIELD(uint32_t, (void *)exrec, 0x00) != 0xe06d7363u) {
@@ -36,21 +36,21 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
         FIELD(uint32_t, (void *)exrec, 0x1c) == 0u) {
         uint32_t ptd;
 
-        ptd = CALL_CDECL(0x5c6db3);
+        ptd = CALL(getptd_5c6db3);
         if (FIELD(uint32_t, (void *)ptd, 0x6c) == 0u) {
             return;
         }
 
-        ptd = CALL_CDECL(0x5c6db3);
+        ptd = CALL(getptd_5c6db3);
         exrec = FIELD(uint32_t, (void *)ptd, 0x6c);
 
-        ptd = CALL_CDECL(0x5c6db3);
+        ptd = CALL(getptd_5c6db3);
         param3_cur = FIELD(uint32_t, (void *)ptd, 0x70);
 
         flag = (flag & 0xffffff00u) | 1u;
 
-        if (CALL_CDECL(0x5ccdac, exrec, 1u) == 0u) {
-            CALL_CDECL(0x5c6f1b);
+        if (CALL(Memory_IsReadable, exrec, 1u) == 0u) {
+            CALL(inconsistency_5c6f1b);
         }
 
         if (FIELD(uint32_t, (void *)exrec, 0x00) != 0xe06d7363u) {
@@ -60,7 +60,7 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
         if (FIELD(uint32_t, (void *)exrec, 0x10) == 3u &&
             FIELD(uint32_t, (void *)exrec, 0x14) == 0x19930520u &&
             FIELD(uint32_t, (void *)exrec, 0x1c) == 0u) {
-            CALL_CDECL(0x5c6f1b);
+            CALL(inconsistency_5c6f1b);
         }
     }
 
@@ -68,7 +68,7 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
     if (FIELD(uint32_t, (void *)exrec, 0x10) != 3u) goto label_6707;
     if (FIELD(uint32_t, (void *)exrec, 0x14) != 0x19930520u) goto label_6707;
 
-    rec = CALL_CDECL(0x5c34a5, param_5, param_7, (uint32_t)index, &local_4, &local_18);
+    rec = CALL(sub_5c34a5, param_5, param_7, (uint32_t)index, &local_4, &local_18);
 
     while (local_4 < local_18) {
         if ((int32_t)FIELD(uint32_t, (void *)rec, 0x00) <= index &&
@@ -84,9 +84,9 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
 
                 while (inner > 0) {
                     inner_val = FIELD(uint32_t, (void *)inner_ptr, 0x00);
-                    if (CALL_CDECL(0x5c67dc, handler, inner_val,
+                    if (CALL(sub_5c67dc, handler, inner_val,
                                    FIELD(uint32_t, (void *)exrec, 0x1c)) != 0u) {
-                        CALL_CDECL(0x5c68ed, exrec, param_2, param3_cur, param_4,
+                        CALL(sub_5c68ed, exrec, param_2, param3_cur, param_4,
                                    param_5, handler, inner_val, rec, param_7,
                                    param_8, flag);
                         goto next_record;
@@ -106,16 +106,16 @@ GAME_FN(0x5c657f, CDECLCALL, void, sub_5c657f,
     }
 
     if ((param_6 & 0xffu) != 0u) {
-        CALL_CDECL(0x5c6c71, exrec, 1u);
+        CALL(Obj_RunCleanup, exrec, 1u);
     }
     return;
 
 label_6707:
     if ((param_6 & 0xffu) != 0u) {
-        CALL_CDECL(0x5c6eba);
+        CALL(terminate_5c6eba);
         return;
     }
 
-    CALL_CDECL(0x5c6732, exrec, param_2, param3_cur, param_4, param_5,
+    CALL(sub_5c6732, exrec, param_2, param3_cur, param_4, param_5,
                (uint32_t)index, param_7, param_8);
 }

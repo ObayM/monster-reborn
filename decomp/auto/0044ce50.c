@@ -20,15 +20,15 @@ GAME_FN(0x44ce50, THISCALL, uint32_t, Obj_Destructor_44ce50, (uint32_t *self)) {
     self[0] = 0x5da604;
 
     key = (uint32_t)(uintptr_t)self;
-    upper = CALL_THIS(0x413840, (uint32_t *)0x5f3328, &key);
-    lower = CALL_THIS(0x4137f0, (uint32_t *)0x5f3328, &key);
+    upper = CALL(Map_UpperBound_413840, (uint32_t *)0x5f3328, &key);
+    lower = CALL(Map_LowerBound_4137f0, (uint32_t *)0x5f3328, &key);
 
     iter = lower;
     while (iter != upper) {
-        CALL_THIS(0x412a60, &iter);
+        CALL(TreeIter_Next_412a60, &iter);
     }
 
-    CALL_THIS(0x412cd0, (uint32_t *)0x5f3328, &out, lower, upper);
+    CALL(Tree_EraseRange_412cd0, (uint32_t *)0x5f3328, &out, lower, upper);
 
     vec = self ? (Vec44ce50 *)((char *)self + 4) : (Vec44ce50 *)0;
     end = vec->end;
@@ -40,7 +40,7 @@ GAME_FN(0x44ce50, THISCALL, uint32_t, Obj_Destructor_44ce50, (uint32_t *self)) {
     }
 
     begin = vec->begin;
-    ret = CALL_CDECL(0x54a2d0, begin);
+    ret = CALL(sub_54a2d0, begin);
     vec->begin = 0;
     vec->end = 0;
     vec->cap = 0;

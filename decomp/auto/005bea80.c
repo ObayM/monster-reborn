@@ -9,12 +9,12 @@ static uint32_t sub_5bea80_pass(uint16_t *list, uint16_t *cnt, uint32_t amask, u
     if (*cnt != 0) {
         do {
             uint32_t idx = *p;
-            uint32_t a = CALL_CDECL(0x4024e0, idx);
-            uint32_t b = CALL_CDECL(0x5bea60);
+            uint32_t a = CALL(CardPack_GetEntry, idx);
+            uint32_t b = CALL(sub_5bea60);
             uint32_t v;
             int ok = 0;
             if ((uint16_t)(a & b) != 0) {
-                if (CALL_CDECL(0x5be1f0, idx) != 0) {
+                if (CALL(Card_LinkedCheck, idx) != 0) {
                     v = tbl[idx];
                     if (((v >> shift) & 3) < (v & 0xff)) {
                         ok = 1;

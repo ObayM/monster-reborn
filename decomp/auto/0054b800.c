@@ -9,7 +9,7 @@ struct FwdObj {
 };
 _Static_assert(offsetof(FwdObj, obj) == 8, "FwdObj");
 
-GAME_FN(0x54b800, THISCALL, uint32_t, FwdObj_ForwardMethod_54b800, (FwdObj *self, uint32_t arg)) {
+GAME_FN(0x54b800, THISCALL, uint32_t, FwdObj_ForwardMethod, (FwdObj *self, uint32_t arg)) {
     void *obj = self->obj;
     uint32_t vtbl = *(uint32_t *)obj;
     return CALL_THIS(*(uint32_t *)(vtbl + 0x2c), obj, arg);

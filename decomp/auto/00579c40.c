@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks side/target validity for some list entry and returns whether a table slot flag is set */
-GAME_FN(0x579c40, CDECLCALL, uint32_t, sub_579c40_579c40, (uint8_t *param_1, uint32_t param_2))
+GAME_FN(0x579c40, CDECLCALL, uint32_t, sub_579c40, (uint8_t *param_1, uint32_t param_2))
 {
     uint32_t low = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
@@ -13,15 +13,15 @@ GAME_FN(0x579c40, CDECLCALL, uint32_t, sub_579c40_579c40, (uint8_t *param_1, uin
         return 0;
     }
 
-    uint32_t r = CALL_CDECL(0x56c510, low, idx);
+    uint32_t r = CALL(sub_56c510, low, idx);
     if (r == 0) {
         return 0;
     }
 
     uint32_t v = (r & 0xffff0000u) | (uint32_t)(*(uint16_t *)param_1);
-    uint32_t r2 = CALL_CDECL(0x4025d0, v);
+    uint32_t r2 = CALL(Bits_Get20, v);
     if ((uint16_t)r2 == 0x16) {
-        uint32_t r3 = CALL_CDECL(0x56c460, low, idx);
+        uint32_t r3 = CALL(sub_56c460, low, idx);
         if (r3 != 0) {
             return 0;
         }

@@ -17,16 +17,16 @@ GAME_FN(0x5ce951, CDECLCALL, uint32_t, sub_5ce951, (char *str, uint32_t count, u
             tmp[1] = out[1];
             tmp[2] = out[2];
 
-            CALL_CDECL(0x5ce8f6, out);
-            CALL_CDECL(0x5ce8f6, out);
-            CALL_CDECL(0x5ce898, out, tmp);
-            CALL_CDECL(0x5ce8f6, out);
+            CALL(UInt96_Shl1, out);
+            CALL(UInt96_Shl1, out);
+            CALL(add_12, out, tmp);
+            CALL(UInt96_Shl1, out);
 
             tmp[1] = 0;
             tmp[2] = 0;
             tmp[0] = (uint32_t)(int32_t)(*(signed char *)str);
 
-            eax_val = CALL_CDECL(0x5ce898, out, tmp);
+            eax_val = CALL(add_12, out, tmp);
 
             str++;
             remaining--;
@@ -51,7 +51,7 @@ GAME_FN(0x5ce951, CDECLCALL, uint32_t, sub_5ce951, (char *str, uint32_t count, u
     }
 
     while ((out[2] & 0x8000u) == 0) {
-        eax_val = CALL_CDECL(0x5ce8f6, out);
+        eax_val = CALL(UInt96_Shl1, out);
         exp += 0xffffu;
     }
 

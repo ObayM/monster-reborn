@@ -26,7 +26,7 @@ GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
         slot8[0] = (uint16_t)((((uint32_t)slot8[0] ^ (uint32_t)slot4[0]) & 0x3fffu) ^ (uint32_t)slot4[0]);
 
         uint32_t arg1 = *(uint16_t *)(0xa55d74u + idx) & 0xfffu;
-        CALL_CDECL(0x40ce10, arg1, slot4, slot8);
+        CALL(sub_40ce10, arg1, slot4, slot8);
 
         {
             uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
@@ -35,14 +35,14 @@ GAME_FN(0x405020, CDECLCALL, void, sub_405020, (void)) {
         }
     } else if (state == 1) {
         uint32_t idx, src, dst;
-        CALL_CDECL(0x56a490, a, ebx);
+        CALL(Board_RemoveMatching, a, ebx);
 
         idx = ebx * 0x90u + a * 0xd44u;
         src = 0xa55d74u + idx;
         dst = 0xa57864u + edi * 0x90u;
 
-        CALL_CDECL(0x5bde10, dst, src, 0x90);
-        CALL_CDECL(0x5bddf0, src, 0x90);
+        CALL(MemCopy_5bde10, dst, src, 0x90);
+        CALL(MemZero_5bddf0, src, 0x90);
 
         GAME_VAR(uint32_t, 0xa577f0) &= ~(1u << (((a << 4) + ebx) & 31u));
         GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;

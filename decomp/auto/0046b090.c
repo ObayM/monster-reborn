@@ -46,7 +46,7 @@ GAME_FN(0x46b090, THISCALL, uint32_t, MoveCard_46b090, (uint8_t *self))
     } else if (MODE == 1) {
         TIME += 0x20;
         if (TIME == 0x100 && away(TO_X - X) < 4 && away(TO_Y - Y) < 4) { X = TO_X; Y = TO_Y; MODE = 0; }
-        else { if (TIME == 0x100) CALL_THIS(0x46ad90, self); jump(self); }
+        else { if (TIME == 0x100) CALL(sub_46ad90, self); jump(self); }
     } else if (MODE == 2) {
         int time = TIME += 8;
         if (time == 0x100) { X = TO_X; Y = TO_Y; FIELD(int, self, 0x7c) = FIELD(int, self, 0x38); MODE = 0; }

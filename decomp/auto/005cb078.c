@@ -10,12 +10,12 @@ typedef struct CrtFile {
 } CrtFile;
 _Static_assert(offsetof(CrtFile, ptr) == 0 && offsetof(CrtFile, cnt) == 4 && offsetof(CrtFile, base) == 8 && offsetof(CrtFile, flag) == 0xc && offsetof(CrtFile, file) == 0x10, "CrtFile");
 
-GAME_FN(0x5cb078, CDECLCALL, int32_t, Crt_Flush_5cb078, (CrtFile *f)) {
+GAME_FN(0x5cb078, CDECLCALL, int32_t, Crt_Flush, (CrtFile *f)) {
     int32_t ret = 0;
     if ((f->flag & 3) == 2 && (f->flag & 0x108) != 0) {
         int32_t n = (int32_t)(f->ptr - f->base);
         if (n > 0) {
-            int32_t w = (int32_t)CALL_CDECL(0x5cd4f7, f->file, f->base, n);
+            int32_t w = (int32_t)CALL(IndexedTable_CallLocked, f->file, f->base, n);
             if (w == n) {
                 if (f->flag & 0x80) {
                     f->flag &= 0xfffffffd;

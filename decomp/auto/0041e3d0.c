@@ -11,14 +11,14 @@ GAME_FN(0x41e3d0, THISCALL, void, sub_41e3d0, (uint32_t self, uint32_t p2, int32
     uint32_t sel, base, obj, i, y;
     int32_t n;
 
-    y = CALL_CDECL64(0x45c280, GAME_VAR(uint32_t, 0xa54e5c) & 1, 0xd, 0) >> 32;
+    y = CALL64(sub_45c280, GAME_VAR(uint32_t, Duel_Seats) & 1, 0xd, 0) >> 32;
     a = GAME_VAR(int32_t, 0x5f3008);
     thr = (a / 2) + (int32_t)y;
     if (p3 < 300) {
-        sel = (uint32_t)((uint8_t)~GAME_VAR(uint8_t, 0xa54e5c)) & 1;
+        sel = (uint32_t)((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1;
         x = 600 - p3;
     } else {
-        sel = GAME_VAR(uint32_t, 0xa54e5c) & 1;
+        sel = GAME_VAR(uint32_t, Duel_Seats) & 1;
         x = p3;
     }
     base = sel * 0x460 + self;

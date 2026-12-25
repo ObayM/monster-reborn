@@ -22,13 +22,13 @@ GAME_FN(0x485200, THISCALL, uint32_t, sub_485200, (uint32_t *self)) {
     f.sub = (uint32_t)sub;
     *sub = 0x5da604;
     f.key = (uint32_t)sub;
-    pa = (uint32_t *)CALL_THIS(0x413640, 0x5f3328, &f.it_a, (uint32_t)&f.key);
-    pb = (uint32_t *)CALL_THIS(0x413620, 0x5f3328, &f.it_b, (uint32_t)&f.key);
+    pa = (uint32_t *)CALL(sub_413640, 0x5f3328, &f.it_a, (uint32_t)&f.key);
+    pb = (uint32_t *)CALL(sub_413620, 0x5f3328, &f.it_b, (uint32_t)&f.key);
     last = *pa;
     first = *pb;
     f.count = 0;
-    CALL_CDECL(0x413a30, first, last, &f.count, f.it_b);
-    CALL_THIS(0x412cd0, 0x5f3328, &f.it_c, first, last);
+    CALL(Iter_CountDistance, first, last, &f.count, f.it_b);
+    CALL(Tree_EraseRange_412cd0, 0x5f3328, &f.it_c, first, last);
     if (sub == 0) {
         vec = 0;
     } else {
@@ -38,7 +38,7 @@ GAME_FN(0x485200, THISCALL, uint32_t, sub_485200, (uint32_t *self)) {
     for (p = (uint32_t *)vec[1]; p != end; p += 4) {
         CALL_THIS(*(uint32_t *)*p, p, 0);
     }
-    r = CALL_CDECL(0x54a2d0, vec[1]);
+    r = CALL(sub_54a2d0, vec[1]);
     vec[1] = 0;
     vec[2] = 0;
     vec[3] = 0;

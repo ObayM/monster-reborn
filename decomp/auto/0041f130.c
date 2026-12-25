@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Lazily creates the 0x94-byte object for slot 0x3c (or 0x4c when id==0xb4), links its list head, then calls 41ed80 on it */
-GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130_41f130, (uint8_t *self, int32_t id)) {
+GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130, (uint8_t *self, int32_t id)) {
     uint8_t *obj;
     uint8_t *head;
     uint32_t vt;
@@ -10,11 +10,11 @@ GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130_41f130, (uint8_t *self, int32_t
     if (id == 0xb4) {
         cur = FIELD(uint32_t, self, 0x4c);
         if (cur == 0) {
-            obj = (uint8_t *)CALL_CDECL(0x54a1d0, 0x94);
+            obj = (uint8_t *)CALL(new_54a1d0, 0x94);
             if (obj != NULL) {
                 uint32_t owner = FIELD(uint32_t, self, 0x4);
                 uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);
-                CALL_THIS(0x4a9cc0, obj);
+                CALL(sub_4a9cc0, obj);
                 FIELD(uint32_t, obj, 0x80) = 0xb4;
                 FIELD(uint32_t, obj, 0x84) = 0x8000;
                 FIELD(uint8_t, obj, 0x88) = 1;
@@ -31,15 +31,15 @@ GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130_41f130, (uint8_t *self, int32_t
                 FIELD(uint32_t, head, 8) = (uint32_t)head;
             }
         }
-        return CALL_THIS(0x41ed80, (void *)FIELD(uint32_t, self, 0x4c));
+        return CALL(sub_41ed80, (void *)FIELD(uint32_t, self, 0x4c));
     } else {
         cur = FIELD(uint32_t, self, 0x3c);
         if (cur == 0) {
-            obj = (uint8_t *)CALL_CDECL(0x54a1d0, 0x94);
+            obj = (uint8_t *)CALL(new_54a1d0, 0x94);
             if (obj != NULL) {
                 uint32_t owner = FIELD(uint32_t, self, 0x4);
                 uint32_t g = GAME_VAR(uint32_t, 0x5f2ff8);
-                CALL_THIS(0x4a9cc0, obj);
+                CALL(sub_4a9cc0, obj);
                 FIELD(uint32_t, obj, 0x80) = 0;
                 FIELD(uint32_t, obj, 0x84) = 0x8000;
                 FIELD(uint8_t, obj, 0x88) = 1;
@@ -56,6 +56,6 @@ GAME_FN(0x41f130, THISCALL, uint32_t, sub_41f130_41f130, (uint8_t *self, int32_t
                 FIELD(uint32_t, head, 8) = (uint32_t)head;
             }
         }
-        return CALL_THIS(0x41ed80, (void *)FIELD(uint32_t, self, 0x3c));
+        return CALL(sub_41ed80, (void *)FIELD(uint32_t, self, 0x3c));
     }
 }

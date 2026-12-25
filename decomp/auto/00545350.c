@@ -2,7 +2,7 @@
 
 
 /* measures the wrapped ANSI text using the configured font and returns the required width and height */
-GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure_545350,
+GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure,
         (uint8_t *self, uint32_t *outWidth, uint32_t *outHeight)) {
     uint8_t narrow[256];
     uint16_t wide[256];
@@ -56,8 +56,8 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure_545350,
         *dst = ch;
         if (ch == 0x0a) {
             *dst = 0;
-            CALL_CDECL(0x5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
-            len = CALL_CDECL(0x5c360e, (uint32_t)wide);
+            CALL(sub_5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
+            len = CALL(StrLenW_5c360e, (uint32_t)wide);
             CALL_STD(GAME_VAR(uint32_t, 0x5da024), hdc, (uint32_t)wide, len, (uint32_t)extent);
 
             totalHeight += FIELD(uint32_t, self, 0x38);
@@ -76,8 +76,8 @@ GAME_FN(0x545350, THISCALL, uint32_t, Font_Measure_545350,
         }
     }
 
-    CALL_CDECL(0x5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
-    len = CALL_CDECL(0x5c360e, (uint32_t)wide);
+    CALL(sub_5c4cde, (uint32_t)wide, (uint32_t)narrow, 0x100);
+    len = CALL(StrLenW_5c360e, (uint32_t)wide);
     CALL_STD(GAME_VAR(uint32_t, 0x5da024), hdc, (uint32_t)wide, len, (uint32_t)extent);
 
     totalHeight += (uint32_t)extent[1];

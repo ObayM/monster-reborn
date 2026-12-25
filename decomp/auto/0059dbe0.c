@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* binary search of the card table (stride 0x18) for the card's id; returns the index or -1 */
-GAME_FN(0x59dbe0, CDECLCALL, int32_t, Card_FindIndex_59dbe0, (uint32_t idx)) {
-    uint16_t id = (uint16_t)CALL_CDECL(0x4022e0, idx);
+GAME_FN(0x59dbe0, CDECLCALL, int32_t, Card_FindIndex, (uint32_t idx)) {
+    uint16_t id = (uint16_t)CALL(Card_GetId, idx);
     uint16_t cur = GAME_VAR(uint16_t, 0x5ee560);
     int32_t lo = 0;
     int32_t hi = 0x1ba;

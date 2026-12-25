@@ -7,8 +7,8 @@ GAME_FN(0x408670, CDECLCALL, uint32_t, sub_408670, (void)) {
 
     *(uint32_t *)(0xa57860u - (sel << 4)) = 0;
 
-    CALL_THIS(0x47c550, (void *)(object + 0xe68));
-    CALL_THIS(0x47c550, (void *)(object + 0xe68 + 0x40));
+    CALL(sub_47c550, (void *)(object + 0xe68));
+    CALL(sub_47c550, (void *)(object + 0xe68 + 0x40));
 
     uint32_t flags = GAME_VAR(uint32_t, 0xa558ac);
     flags &= ~0x4000u;

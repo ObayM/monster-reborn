@@ -687,12 +687,12 @@ GAME_FN(0x4ccd40, THISCALL, uint32_t, Surface_AlphaFromBlue, (struct object *dst
 
 /* onto 32-bit pixels in memory */
 GAME_FN(0x4b3b70, THISCALL, uint32_t, Surface_CopyTo32Bit, (struct object *src, uint32_t to, int x, int y, struct Rect *from, int *size, struct Rect *clip)) {
-    if (CALL_THIS(0x4ac200, src)) return 1;
+    if (CALL(Surface_Lock, src)) return 1;
     struct surface *dst = (struct surface *)(uintptr_t)(GAME_VAR(uint32_t, to + 8) + 0x2c);
-    if (!(uint8_t)dst->unk0) { CALL_THIS(0x4ac2b0, src); return 1; }
+    if (!(uint8_t)dst->unk0) { CALL(sub_4ac2b0, src); return 1; }
     int format = has_alpha(src->format) ? RGBA32 : RGB32;
     const struct routine *r = src->format == RGB32 || src->format == RGBA32 ? find(COPY, RGB32, RGB32) : find(COPY, format, src->format);
     if (r) r->draw(&src->s, dst, (struct how){ 0 }, x, y, from, size, clip);
-    CALL_THIS(0x4ac2b0, src);
+    CALL(sub_4ac2b0, src);
     return 0;
 }

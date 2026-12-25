@@ -13,7 +13,7 @@ static void ReleaseRefHandle_482730(uint32_t p) {
         uint8_t *hdr = (uint8_t *)(p - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(p - 1));
+            CALL(sub_54a2d0, (uint32_t)(p - 1));
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -21,7 +21,7 @@ static void ReleaseRefHandle_482730(uint32_t p) {
 }
 
 /* copies the by-value string object from the stack arguments, resolves a registry key, writes arg9 as a DWORD, then releases two refcounted handles */
-GAME_FN(0x482730, THISCALL, int32_t, Reg_SetValue_482730,
+GAME_FN(0x482730, THISCALL, int32_t, Reg_SetValue,
         (uint32_t self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4,
          uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9))
 {
@@ -29,9 +29,9 @@ GAME_FN(0x482730, THISCALL, int32_t, Reg_SetValue_482730,
     uint32_t buf[4];
     uint32_t hkey = (uint32_t)(uintptr_t)buf;
 
-    CALL_THIS(0x448b00, buf, str);
+    CALL(Str_CopyCtor, buf, str);
 
-    CALL_THIS(0x482440, self, buf[0], buf[1], buf[2], buf[3], &hkey);
+    CALL(sub_482440, self, buf[0], buf[1], buf[2], buf[3], &hkey);
 
     uint32_t name = arg6;
 

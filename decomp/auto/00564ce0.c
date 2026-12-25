@@ -51,7 +51,7 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
     uint32_t vt = FIELD(uint32_t, self, 0x00);
     if ((CALL_THIS(*(const uint32_t *)(vt + 0x3c), self) & 0xffu) == 0) {
         uint32_t s4, s8;
-        CALL_THIS(0x545350, self + 0x80, &s4, &s8);
+        CALL(Font_Measure, self + 0x80, &s4, &s8);
         if (s4 == 0 || s8 == 0) {
             s4 = 1;
             s8 = 1;
@@ -69,9 +69,9 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
 
     TempObj564ce0 obj;
 
-    CALL_THIS(0x560e50, &obj);
+    CALL(sub_560e50, &obj);
 
-    CALL_THIS(0x403f40, obj.str1, self + 0x84, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, obj.str1, self + 0x84, 0, GAME_VAR(uint32_t, 0x5da354));
 
     obj.f20 = FIELD(uint32_t, self, 0x94);
     obj.f24 = FIELD(uint32_t, self, 0x98);
@@ -79,7 +79,7 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
     obj.f2c = FIELD(uint32_t, self, 0xa0);
     obj.f30 = FIELD(uint32_t, self, 0xa4);
 
-    CALL_THIS(0x403f40, obj.str2, self + 0xa8, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, obj.str2, self + 0xa8, 0, GAME_VAR(uint32_t, 0x5da354));
 
     obj.f44 = FIELD(uint32_t, self, 0xb8);
     obj.f48 = FIELD(uint32_t, self, 0xbc);
@@ -93,14 +93,14 @@ GAME_FN(0x564ce0, THISCALL, uint32_t, sub_564ce0, (uint8_t *self)) {
 
     uint32_t val = (ORIG_STACK(uint32_t, 0x0c) & 0xffffff00u) | (uint32_t)FIELD(uint8_t, self, 0xd4);
 
-    CALL_THIS(0x560ec0, &obj, val);
-    CALL_THIS(0x5613c0, &obj);
-    CALL_THIS(0x4b3170, self, &obj, 0, 0, 0, 0, 0);
+    CALL(sub_560ec0, &obj, val);
+    CALL(sub_5613c0, &obj);
+    CALL(Blit_DispatchByMode, self, &obj, 0, 0, 0, 0, 0);
 
     FIELD(uint32_t, self, 0xd8) = 3;
     obj.vtbl = 0x5db48c;
 
-    CALL_THIS(0x544a40, &obj.f0c);
-    CALL_THIS(0x4969f0, &obj);
+    CALL(StrPair_Destroy, &obj.f0c);
+    CALL(sub_4969f0, &obj);
     return 0;
 }

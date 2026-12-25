@@ -19,7 +19,7 @@ struct CopyList {
 _Static_assert(offsetof(CopyList, begin) == 4 && offsetof(CopyList, end) == 8 &&
                offsetof(CopyList, cap) == 0xc, "CopyList");
 
-GAME_FN(0x462f00, THISCALL, CopyList *, CopyList_Clone_462f00, (CopyList *self, CopyList *src)) {
+GAME_FN(0x462f00, THISCALL, CopyList *, CopyList_Clone, (CopyList *self, CopyList *src)) {
     int32_t count;
     uint32_t size;
     uintptr_t sp, ep, dp;
@@ -35,7 +35,7 @@ GAME_FN(0x462f00, THISCALL, CopyList *, CopyList_Clone_462f00, (CopyList *self, 
         count = 0;
     }
     size = (uint32_t)count * 8u;
-    dp = (uintptr_t)CALL_CDECL(0x54a1d0, size);
+    dp = (uintptr_t)CALL(new_54a1d0, size);
     self->begin = (CopyEntry *)dp;
     ep = (uintptr_t)src->end;
     sp = (uintptr_t)src->begin;

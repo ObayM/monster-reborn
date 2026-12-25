@@ -19,7 +19,7 @@ GAME_FN(0x464e20, THISCALL, void, sub_464e20, (uint8_t *self, uint32_t idx, uint
     uint32_t *n;
     uint8_t *obj;
 
-    n = (uint32_t *)CALL_CDECL(0x54a1d0, 0xc);
+    n = (uint32_t *)CALL(new_54a1d0, 0xc);
     if (n) {
         n[0] = a;
         n[1] = b;
@@ -36,11 +36,11 @@ GAME_FN(0x464e20, THISCALL, void, sub_464e20, (uint8_t *self, uint32_t idx, uint
         l1->prev = l1;
         l1->next = l1;
     }
-    CALL_THIS(0x477fa0, obj, FIELD(uint32_t, obj, 8), l1);
+    CALL(Vec16_Insert_477fa0, obj, FIELD(uint32_t, obj, 8), l1);
     l1->vtbl = 0x5db830u;
-    CALL_THIS(0x54db00, l1);
+    CALL(SharedRef_Release_54db00, l1);
 
-    n = (uint32_t *)CALL_CDECL(0x54a1d0, 0xc);
+    n = (uint32_t *)CALL(new_54a1d0, 0xc);
     if (n) {
         n[0] = a;
         n[1] = b;
@@ -57,12 +57,12 @@ GAME_FN(0x464e20, THISCALL, void, sub_464e20, (uint8_t *self, uint32_t idx, uint
         l2->prev = l2;
         l2->next = l2;
     }
-    CALL_THIS(0x478670, obj, FIELD(uint32_t, obj, 8), 1, l2);
+    CALL(Vector_InsertN_478670, obj, FIELD(uint32_t, obj, 8), 1, l2);
     next = l2->next;
     l2->vtbl = 0x5db830u;
     if (next) {
         if (next == l2) {
-            CALL_CDECL(0x54a2d0, l2->node);
+            CALL(sub_54a2d0, l2->node);
             return;
         }
         next->prev = l2->prev;

@@ -47,7 +47,7 @@ GAME_FN(0x45e4a0, THISCALL, uint32_t, sub_45e4a0, (uint8_t *self, uint8_t *arg))
     }
 
     u = *(uint16_t *)(self + 0x18);
-    r = CALL_CDECL64(0x45c140,
+    r = CALL64(sub_45c140,
                      (uint32_t)(u & 1u),
                      (uint32_t)((u >> 1) & 0x1fu),
                      (uint32_t)((u >> 6) & 0xffu));

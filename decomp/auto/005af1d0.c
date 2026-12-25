@@ -11,14 +11,14 @@ GAME_FN(0x5af1d0, CDECLCALL, uint32_t, SelectBestEntry_5af1d0, (uint8_t *base, u
         do {
             uint32_t card = (uint32_t)(*(uint16_t *)(base + esi + 0x6d0u + i * 4u)) & 0xfffu;
             if (card != 0) {
-                uint32_t v = (uint16_t)CALL_CDECL(0x4025d0, card);
+                uint32_t v = (uint16_t)CALL(Bits_Get20, card);
                 if (v < 0x15u) {
-                    if (CALL_CDECL(0x567a00, card) == 0) {
-                        uint32_t id = CALL_CDECL(0x4022e0, card);
-                        if (CALL_CDECL(0x5ae3e0, param_2, 1u, id) == 0) {
-                            uint32_t score = (uint32_t)(uint16_t)CALL_CDECL(0x4027b0, card);
+                    if (CALL(sub_567a00, card) == 0) {
+                        uint32_t id = CALL(Card_GetId, card);
+                        if (CALL(sub_5ae3e0, param_2, 1u, id) == 0) {
+                            uint32_t score = (uint32_t)(uint16_t)CALL(sub_4027b0, card);
                             if ((int32_t)bestScore < (int32_t)score) {
-                                uint32_t attr = (uint32_t)(uint16_t)CALL_CDECL(0x4026c0, card);
+                                uint32_t attr = (uint32_t)(uint16_t)CALL(sub_4026c0, card);
                                 if (attr > 4u) {
                                     bestScore = score;
                                     bestIndex = i;
@@ -41,12 +41,12 @@ GAME_FN(0x5af1d0, CDECLCALL, uint32_t, SelectBestEntry_5af1d0, (uint8_t *base, u
         do {
             uint32_t card = (uint32_t)(*(uint16_t *)(base + esi + 0x6d0u + i * 4u)) & 0xfffu;
             if (card != 0) {
-                uint32_t v = (uint16_t)CALL_CDECL(0x4025d0, card);
+                uint32_t v = (uint16_t)CALL(Bits_Get20, card);
                 if (v < 0x15u) {
-                    if (CALL_CDECL(0x567a00, card) == 0) {
-                        uint32_t id = CALL_CDECL(0x4022e0, card);
-                        if (CALL_CDECL(0x5ae3e0, param_2, 1u, id) == 0) {
-                            uint32_t score = (uint32_t)(uint16_t)CALL_CDECL(0x4027b0, card);
+                    if (CALL(sub_567a00, card) == 0) {
+                        uint32_t id = CALL(Card_GetId, card);
+                        if (CALL(sub_5ae3e0, param_2, 1u, id) == 0) {
+                            uint32_t score = (uint32_t)(uint16_t)CALL(sub_4027b0, card);
                             if ((int32_t)bestScore < (int32_t)score) {
                                 bestScore = score;
                                 bestIndex = i;

@@ -10,7 +10,7 @@ struct RefNode {
 _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && offsetof(RefNode, prev) == 0xc, "RefNode");
 
 /* assigns a by-value ref node from the argument area into this+0x70, then releases the temporary node */
-GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x411610, THISCALL, void, RefNode_Assign, (uint32_t self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     /* the four arguments are the source node */
     RefNode *s = (RefNode *)STACK_ARGS(uint32_t, 0);
     RefNode *dst = (RefNode *)(uintptr_t)(self + 0x70);
@@ -63,19 +63,19 @@ GAME_FN(0x411610, THISCALL, void, RefNode_Assign_411610, (uint32_t self, uint32_
         uint32_t p4;
 
         while (*(uint32_t *)(uintptr_t)(p30 + 0x2c) != 0) {
-            CALL_THIS(0x412830, p30);
+            CALL(Cursor_Advance, p30);
         }
 
         p1c = edi + 0x1c;
         *(uint32_t *)(uintptr_t)p1c = 0x5da678;
-        CALL_THIS(0x4123c0, p1c);
+        CALL(SharedRef_Release_4123c0, p1c);
         *(uint32_t *)(uintptr_t)p1c = 0x5da448;
 
         p4 = edi + 4;
         *(uint32_t *)(uintptr_t)p4 = 0x5da670;
-        CALL_THIS(0x54db00, p4);
+        CALL(SharedRef_Release_54db00, p4);
         *(uint32_t *)(uintptr_t)p4 = 0x5da448;
 
-        CALL_CDECL(0x54a2d0, edi);
+        CALL(sub_54a2d0, edi);
     }
 }

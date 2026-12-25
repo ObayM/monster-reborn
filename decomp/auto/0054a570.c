@@ -11,19 +11,19 @@ GAME_FN(0x54a570, THISCALL, uint32_t *, Tree_EraseRange_54a570, (uint32_t *self,
     if (self[3] != 0 && cur == head[0] && last == (uint32_t)head) {
         uint32_t node;
         uint32_t next;
-        CALL_THIS(0x5c1e2d, tmpA);
+        CALL(CritSec_Enter, tmpA);
         node = ((uint32_t *)self[1])[1];
-        CALL_THIS(0x5c1e2d, tmpB);
+        CALL(CritSec_Enter, tmpB);
         next = node;
         if (node != GAME_VAR(uint32_t, 0xa52e88)) {
             do {
-                CALL_THIS(0x54abc0, self, ((uint32_t *)node)[2]);
+                CALL(EraseAll_0x54abc0, self, ((uint32_t *)node)[2]);
                 next = ((uint32_t *)node)[0];
-                CALL_CDECL(0x54a2d0, node);
+                CALL(sub_54a2d0, node);
                 node = next;
             } while (next != GAME_VAR(uint32_t, 0xa52e88));
         }
-        CALL_THIS(0x5c1ec9, tmpB);
+        CALL_THIS(AT_sub_5c1ec9, tmpB);
         ((uint32_t *)self[1])[1] = GAME_VAR(uint32_t, 0xa52e88);
         self[3] = 0;
         head = (uint32_t *)self[1];
@@ -31,14 +31,14 @@ GAME_FN(0x54a570, THISCALL, uint32_t *, Tree_EraseRange_54a570, (uint32_t *self,
         head = (uint32_t *)self[1];
         head[2] = (uint32_t)head;
         *out = ((uint32_t *)self[1])[0];
-        CALL_THIS(0x5c1ec9, tmpA);
+        CALL_THIS(AT_sub_5c1ec9, tmpA);
         return out;
     }
 
     while (cur != last) {
         uint32_t old = cur;
-        CALL_THIS(0x54ac50, &cur);
-        CALL_THIS(0x54a6a0, self, tmpC, old);
+        CALL(TreeIterator_Next, &cur);
+        CALL(Erase_0x54a6a0, self, tmpC, old);
     }
     *out = cur;
     return out;

@@ -66,7 +66,7 @@ GAME_FN(0x4a1ad0, THISCALL, uint32_t, BlitBlend_4a1ad0,
 {
     uint32_t ctx = *(uint32_t *)((uint8_t *)a1 + 8);
 
-    if (CALL_THIS(0x497c60, self, a1, a2, a3, a4, a5, a6) != 0)
+    if (CALL(Rect_UpdateClipped, self, a1, a2, a3, a4, a5, a6) != 0)
         return 0;
 
     uint8_t *sb = (uint8_t *)self;

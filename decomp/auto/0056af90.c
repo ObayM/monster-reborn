@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Scans the two board groups indexed by (a & 1, b), calls 0x5695e0 for matching entries,
+/* Scans the two board groups indexed by (a & 1, b), calls TableSlot_Remove for matching entries,
    then masks a flag word and conditionally sets a card-id-dependent bit. */
 GAME_FN(0x56af90, CDECLCALL, void, sub_56af90, (uint32_t a, uint32_t b)) {
     uint32_t bit = a & 1u;
@@ -21,7 +21,7 @@ GAME_FN(0x56af90, CDECLCALL, void, sub_56af90, (uint32_t a, uint32_t b)) {
         p = (uint8_t *)(uintptr_t)(0xa55dc0u + off * 2u);
         t = (uint32_t)*p & 0xfu;
         if (t == 6u || t == 8u || t == 0xbu || t == 0xcu)
-            CALL_CDECL(0x5695e0, a, b, (uint32_t)n);
+            CALL(TableSlot_Remove, a, b, (uint32_t)n);
         n--;
     }
 
@@ -36,7 +36,7 @@ GAME_FN(0x56af90, CDECLCALL, void, sub_56af90, (uint32_t a, uint32_t b)) {
                 if ((e[0x40] & 0xfu) == 8u) {
                     want = (uint16_t)((a & 0xffu) | ((b & 0xffu) << 8));
                     if (*(uint16_t *)(void *)e == want)
-                        CALL_CDECL(0x5695e0, (uint32_t)g, (uint32_t)i, (uint32_t)k);
+                        CALL(TableSlot_Remove, (uint32_t)g, (uint32_t)i, (uint32_t)k);
                 }
                 k--;
             }
@@ -48,7 +48,7 @@ GAME_FN(0x56af90, CDECLCALL, void, sub_56af90, (uint32_t a, uint32_t b)) {
 
     {
         uint32_t id = (uint32_t)*(uint16_t *)(uintptr_t)(0xa55d74u + idx) & 0xfffu;
-        uint32_t r = CALL_CDECL(0x4022e0, id) & 0xffffu;
+        uint32_t r = CALL(Card_GetId, id) & 0xffffu;
         if (r == 0xfu || r == 0x62u || (r >= 0x172u && r <= 0x174u) ||
             r == 0x1acu || r == 0x1cdu || r == 0x243u || r == 0x2dau ||
             r == 0x2e6u || r == 0x458u || r == 0x45cu || r == 0x4e6u ||

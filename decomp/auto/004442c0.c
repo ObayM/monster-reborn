@@ -28,12 +28,12 @@ GAME_FN(0x4442c0, THISCALL, uint32_t, List_Clear_4442c0, (ListHead *self)) {
         node->next->prev = node->prev;
         void **vtbl = (void **)node->vtbl;
         CALL_THIS(vtbl[0], &node->vtbl, 0);
-        CALL_CDECL(0x54a2d0, node);
+        CALL(sub_54a2d0, node);
         self->count--;
         node = next;
     }
 
-    CALL_CDECL(0x54a2d0, self->sentinel);
+    CALL(sub_54a2d0, self->sentinel);
     self->sentinel = NULL;
     self->count = 0;
     return 0;

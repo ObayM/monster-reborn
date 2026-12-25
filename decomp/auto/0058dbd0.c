@@ -5,7 +5,7 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
     uint32_t mode = GAME_VAR(uint8_t, 0xa55c8a);
 
     if (mode == 0x7f) {
-        CALL_CDECL(0x5bd030, 1);
+        CALL(PostE_5bd030, 1);
         return 0;
     }
     if (mode != 0x80)
@@ -25,11 +25,11 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
     if ((flags & 1u) != 0 || (flags & 2u) == 0)
         return 0;
 
-    if (CALL_CDECL(0x583470, param, 0, 0) == 0)
+    if (CALL(sub_583470, param, 0, 0) == 0)
         return 0;
 
-    uint32_t v2 = CALL_CDECL(0x583440, param, 0);
-    uint64_t v3 = CALL_CDECL64(0x57c100, param, v2);
+    uint32_t v2 = CALL(sub_583440, param, 0);
+    uint64_t v3 = CALL64(sub_57c100, param, v2);
     if ((uint32_t)v3 == 0)
         return 0;
 
@@ -41,6 +41,6 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
     uint32_t arg2 = FIELD(uint8_t, param, 0x11);
     uint32_t arg1 = (FIELD(uint8_t, param, 0x10) != 0 ? 0x8000u : 0u) | 0x33u;
 
-    CALL_CDECL(0x5b9170, arg1, arg2, arg3, arg4);
+    CALL(Event_Post_5b9170, arg1, arg2, arg3, arg4);
     return 0x7f;
 }

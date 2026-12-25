@@ -51,7 +51,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
     switch (g & 0x7fu) {
     case 0:
         if ((g & 0x3f80u) == 0) {
-            CALL_CDECL(0x403f00, idx);
+            CALL(sub_403f00, idx);
         }
         {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
@@ -62,7 +62,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
 
     case 1: {
         Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
-        uint32_t r = CALL_THIS(0x40a0a0, (uint8_t *)m + 0x1324);
+        uint32_t r = CALL(Container_AnyVirtualTrue, (uint8_t *)m + 0x1324);
         if ((uint8_t)r != 0) return;
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         v ^= ((v + 1) ^ v) & 0x7fu;
@@ -84,30 +84,30 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
             if (count > 0) {
                 int32_t i;
                 for (i = 0; i < count; i++) {
-                    uint32_t ent = CALL_CDECL(0x41cee0, idx, 0xbu, (uint32_t)i);
+                    uint32_t ent = CALL(Slot_GetEntry, idx, 0xbu, (uint32_t)i);
                     SlotEntry *se = (SlotEntry *)ent;
                     uint32_t gs = GAME_VAR(uint32_t, 0xa558ac);
                     uint32_t sel = (gs >> 11) & 7u;
                     uint16_t word = *(uint16_t *)(0x5da424u + sel * 4u);
                     uint32_t saved = se->field10;
                     uint32_t arg = (ent & 0xffff0000u) | (uint32_t)word;
-                    uint32_t r = CALL_CDECL(0x402460, arg) & 0xffffu;
+                    uint32_t r = CALL(Card_GetIntID, arg) & 0xffffu;
                     if (saved == r) {
                         se->field20 = 0;
-                        uint32_t p = CALL_CDECL(0x54a1d0, 0x24u);
+                        uint32_t p = CALL(new_54a1d0, 0x24u);
                         uint32_t obj;
                         if (p != 0) {
-                            obj = CALL_THIS(0x453830, (void *)p, ent);
+                            obj = CALL(Ctor_453830, (void *)p, ent);
                         } else {
                             obj = 0;
                         }
                         Mgr *m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
                         RefNode16 local;
-                        CALL_THIS(0x40c3b0, &local, 0, 0);
-                        CALL_THIS(0x544120, &local, obj);
+                        CALL(ListNode_Init_40c3b0, &local, 0, 0);
+                        CALL(SharedRef_Set, &local, obj);
                         uint32_t pos = m->vecEnd;
-                        CALL_THIS(0x40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
-                        CALL_THIS(0x40c240, &local);
+                        CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
+                        CALL(SharedRef_Dtor_40c240, &local);
                         break;
                     }
                 }
@@ -140,10 +140,10 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
                 if (cur == end) break;
             }
         }
-        uint32_t p = CALL_CDECL(0x54a1d0, 0x18u);
+        uint32_t p = CALL(new_54a1d0, 0x18u);
         uint32_t obj2;
         if (p != 0) {
-            CALL_THIS(0x45cf80, (void *)p, 1);
+            CALL(sub_45cf80, (void *)p, 1);
             Obj18 *o = (Obj18 *)p;
             o->f10 = 0;
             o->f14 = 0;
@@ -156,11 +156,11 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         m = (Mgr *)GAME_VAR(uint32_t, 0x5f3280);
         {
             RefNode16 local;
-            CALL_THIS(0x40c3b0, &local, 0, 0);
-            CALL_THIS(0x544120, &local, obj2);
+            CALL(ListNode_Init_40c3b0, &local, 0, 0);
+            CALL(SharedRef_Set, &local, obj2);
             uint32_t pos = m->vecEnd;
-            CALL_THIS(0x40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
-            CALL_THIS(0x40c240, &local);
+            CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
+            CALL(SharedRef_Dtor_40c240, &local);
         }
         {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
@@ -194,10 +194,10 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
     }
 
     case 5: {
-        uint32_t p = CALL_CDECL(0x54a1d0, 0xbcu);
+        uint32_t p = CALL(new_54a1d0, 0xbcu);
         uint32_t obj;
         if (p != 0) {
-            obj = CALL_THIS(0x453b60, (void *)p);
+            obj = CALL(GameResource_Init, (void *)p);
         } else {
             obj = 0;
         }
@@ -207,10 +207,10 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
         local.vtbl = 0x5da438;
         local.prev = 0;
         local.next = 0;
-        CALL_THIS(0x544120, &local, obj);
+        CALL(SharedRef_Set, &local, obj);
         uint32_t pos = m->vecEnd;
-        CALL_THIS(0x40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
-        CALL_THIS(0x40c240, &local);
+        CALL(Vec16_Insert_40c3e0, (uint8_t *)m + 0x1328, pos, (uint32_t)&local);
+        CALL(SharedRef_Dtor_40c240, &local);
         {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
             v ^= ((v + 1) ^ v) & 0x7fu;

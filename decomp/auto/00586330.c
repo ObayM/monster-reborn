@@ -18,7 +18,7 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     }
 
     uint8_t *frame = (uint8_t *)guest_frame();
-    int32_t r = (int32_t)CALL_CDECL(0x583470, param_1, 0, (void *)(frame + 0x0c));
+    int32_t r = (int32_t)CALL(sub_583470, param_1, 0, (void *)(frame + 0x0c));
     if (r == 0) {
         return 0;
     }
@@ -47,26 +47,26 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     }
 
     uint32_t card = FIELD(uint16_t, param_1, 0);
-    uint32_t cid1 = CALL_CDECL(0x4022e0, card) & 0xffffu;
-    CALL_CDECL(0x574900, oldflag, u5, cid1, 1u);
+    uint32_t cid1 = CALL(Card_GetId, card) & 0xffffu;
+    CALL(sub_574900, oldflag, u5, cid1, 1u);
 
     card = FIELD(uint16_t, param_1, 0);
-    uint32_t cid2 = CALL_CDECL(0x4022e0, card) & 0xffffu;
-    uint32_t ret2 = CALL_CDECL(0x574900, outlow, outhigh, cid2, 1u);
+    uint32_t cid2 = CALL(Card_GetId, card) & 0xffffu;
+    uint32_t ret2 = CALL(sub_574900, outlow, outhigh, cid2, 1u);
 
     *(uint16_t *)(frame + 0x10) = (uint16_t)outlow;
 
     uint32_t p2_ev1 = (ret2 & 0xffff0000u) | FIELD(uint16_t, param_1, 0);
     uint32_t p3_ev1 = (u5 << 8) | oldflag;
     uint32_t p4_ev1 = (outlow << 8) | 0x0du;
-    uint32_t ret3 = CALL_CDECL(0x5747e0, oldflag, p2_ev1, p3_ev1, p4_ev1);
+    uint32_t ret3 = CALL(Event_Post_Flag, oldflag, p2_ev1, p3_ev1, p4_ev1);
 
     uint32_t p1_ev2 = *(uint32_t *)(frame + 0x18);
     uint32_t p2_ev2 = (ret3 & 0xffff0000u) | FIELD(uint16_t, param_1, 0);
     uint32_t p3_ev2 = (outhigh << 8) | *(uint32_t *)(frame + 0x10);
     uint32_t p4_ev2 = (oldflag << 8) | 0x0du;
-    CALL_CDECL(0x5747e0, p1_ev2, p2_ev2, p3_ev2, p4_ev2);
+    CALL(Event_Post_Flag, p1_ev2, p2_ev2, p3_ev2, p4_ev2);
 
-    CALL_CDECL(0x575800, oldflag, p3_ev1, p3_ev2);
+    CALL(Event_PostValidatedPair, oldflag, p3_ev1, p3_ev2);
     return 0;
 }

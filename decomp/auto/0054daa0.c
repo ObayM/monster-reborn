@@ -15,7 +15,7 @@ GAME_FN(0x54daa0, THISCALL, void, SharedRef_Dtor_54daa0, (SharedRef54 *self)) {
     FIELD(uint32_t, self, 0) = 0x5dcc94;
     if (n != NULL) {
         if (n == self) {
-            CALL_CDECL(0x54a2d0, self->obj);
+            CALL(sub_54a2d0, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;

@@ -20,22 +20,22 @@ GAME_FN(0x5b0150, CDECLCALL, int32_t, SelectCard_5b0150, (uint16_t *param_1, uin
             continue;
         if ((FIELD(uint8_t, base, idx + 6) & 2) == 0)
             continue;
-        if (CALL_CDECL(0x57a470, (uint32_t)(uintptr_t)param_1,
+        if (CALL(Pair_Check, (uint32_t)(uintptr_t)param_1,
                        (((uint32_t)i & 0xff) << 8) | (param_2 & 0xff)) == 0)
             continue;
-        score = (int32_t)CALL_CDECL(0x56f690, param_2, (uint32_t)i);
-        if (CALL_CDECL(0x56db30, param_2, (uint32_t)i, 0x403) != 0)
+        score = (int32_t)CALL(sub_56f690, param_2, (uint32_t)i);
+        if (CALL(sub_56db30, param_2, (uint32_t)i, 0x403) != 0)
             continue;
-        if (CALL_CDECL(0x56b7d0, param_2, (uint32_t)i, 1) == 0)
+        if (CALL(Card_CanActivate, param_2, (uint32_t)i, 1) == 0)
             continue;
-        id = CALL_CDECL(0x4022e0, (uint32_t)(FIELD(uint16_t, base, idx) & 0xfff)) & 0xffff;
+        id = CALL(Card_GetId, (uint32_t)(FIELD(uint16_t, base, idx) & 0xfff)) & 0xffff;
         if ((int32_t)id > 0x1ec) {
             if (id == 0x547)
                 score = -1;
         } else if (id == 0x1ec) {
             score += 0x1f4;
         } else if (id == 0x51 || id == 0x186) {
-            if ((CALL_CDECL(0x4022e0, (uint32_t)*param_1) & 0xffff) == 0x291)
+            if ((CALL(Card_GetId, (uint32_t)*param_1) & 0xffff) == 0x291)
                 return i;
         }
         if (best_score < score) {
@@ -55,7 +55,7 @@ GAME_FN(0x5b0150, CDECLCALL, int32_t, SelectCard_5b0150, (uint16_t *param_1, uin
                 continue;
             if ((FIELD(uint8_t, base, idx + 6) & 2) == 0)
                 continue;
-            if (CALL_CDECL(0x57a470, (uint32_t)(uintptr_t)param_1,
+            if (CALL(Pair_Check, (uint32_t)(uintptr_t)param_1,
                            (((uint32_t)i & 0xff) << 8) | (param_2 & 0xff)) != 0)
                 return i;
         }

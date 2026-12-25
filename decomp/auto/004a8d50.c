@@ -8,7 +8,7 @@ GAME_FN(0x4a8d50, THISCALL, uint32_t, sub_4a8d50, (uint8_t *self))
     uint32_t fn;
     uint8_t flag;
 
-    obj = CALL_THIS(0x4ac0f0, (uint32_t)(self + 0x20));
+    obj = CALL(sub_4ac0f0, (uint32_t)(self + 0x20));
     if (obj == 0) {
         return 0;
     }
@@ -18,5 +18,5 @@ GAME_FN(0x4a8d50, THISCALL, uint32_t, sub_4a8d50, (uint8_t *self))
         return 0;
     }
     flag = FIELD(uint8_t, self, 0xc);
-    return CALL_THIS(0x4a8c70, (uint32_t)self, (uint32_t)flag);
+    return CALL(sub_4a8c70, (uint32_t)self, (uint32_t)flag);
 }

@@ -2,7 +2,7 @@
 
 /* Maps a card's ID (plus a 0/1/2 slot selector) to an entry in two ID tables and converts it to an int ID */
 GAME_FN(0x5918c0, CDECLCALL, uint16_t, sub_5918c0, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t v = CALL_CDECL(0x4022e0, param_1);
+    uint32_t v = CALL(Card_GetId, param_1);
     if ((uint16_t)v >= 0x7d0) {
         v += 0xf830;
     }
@@ -12,10 +12,10 @@ GAME_FN(0x5918c0, CDECLCALL, uint16_t, sub_5918c0, (uint32_t param_1, uint32_t p
         uint32_t edx = 0x5ecf10 + esi * 6;
         if ((uint16_t)v == *(uint16_t *)edx) {
             if (sel == 0) {
-                return CALL_CDECL(0x402460, (uint32_t)*(uint16_t *)(0x5ecf12 + esi * 6));
+                return CALL(Card_GetIntID, (uint32_t)*(uint16_t *)(0x5ecf12 + esi * 6));
             }
             if (sel == 1) {
-                return CALL_CDECL(0x402460, *(uint16_t *)(0x5ecf14 + esi * 6));
+                return CALL(Card_GetIntID, *(uint16_t *)(0x5ecf14 + esi * 6));
             }
         }
     }
@@ -24,13 +24,13 @@ GAME_FN(0x5918c0, CDECLCALL, uint16_t, sub_5918c0, (uint32_t param_1, uint32_t p
         uint32_t edx = 0x5ed048 + esi * 8;
         if ((uint16_t)v == *(uint16_t *)edx) {
             if (sel == 0) {
-                return CALL_CDECL(0x402460, (uint32_t)*(uint16_t *)(0x5ed04a + esi * 8));
+                return CALL(Card_GetIntID, (uint32_t)*(uint16_t *)(0x5ed04a + esi * 8));
             }
             if (sel == 1) {
-                return CALL_CDECL(0x402460, *(uint16_t *)(0x5ed04c + esi * 8));
+                return CALL(Card_GetIntID, *(uint16_t *)(0x5ed04c + esi * 8));
             }
             if (sel == 2) {
-                return CALL_CDECL(0x402460, *(uint16_t *)(0x5ed04e + esi * 8));
+                return CALL(Card_GetIntID, *(uint16_t *)(0x5ed04e + esi * 8));
             }
         }
     }

@@ -9,9 +9,9 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
     uint32_t hptr;
     int32_t idx;
 
-    p = CALL_CDECL(0x5c5b32, 0x480);
+    p = CALL(malloc_5c5b32, 0x480);
     if (p == 0) {
-        CALL_CDECL(0x5c5f60, 0x1b);
+        CALL(amsg_exit, 0x1b);
     }
     GAME_VAR(uint32_t, 0xa585c0) = p;
     GAME_VAR(int32_t, 0xa586c0) = 0x20;
@@ -34,7 +34,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, _ioinit_5cb459, (void)) {
         if (GAME_VAR(int32_t, 0xa586c0) < count) {
             slot = (uint32_t *)0xa585c4;
             for (;;) {
-                q = CALL_CDECL(0x5c5b32, 0x480);
+                q = CALL(malloc_5c5b32, 0x480);
                 if (q == 0) {
                     count = GAME_VAR(int32_t, 0xa586c0);
                     break;

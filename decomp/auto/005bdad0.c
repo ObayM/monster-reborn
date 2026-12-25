@@ -14,7 +14,7 @@ GAME_FN(0x5bdad0, CDECLCALL, uint32_t, CheckCondition_5bdad0, (void)) {
         if ((al & 0x10) == 0) {
             eax = 0;
         } else {
-            uint8_t cl = (uint8_t)~GAME_VAR(uint8_t, 0xa54e5c);
+            uint8_t cl = (uint8_t)~GAME_VAR(uint8_t, Duel_Seats);
             cl ^= al;
             if ((cl & 0x01) != 0) {
                 eax = 0;

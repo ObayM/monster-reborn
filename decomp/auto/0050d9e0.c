@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Maps the input bytes through a selected 256-byte table and blends the result into the low 24 bits of *self */
-GAME_FN(0x50d9e0, THISCALL, uint32_t *, Color_TransformPalette_50d9e0, (uint32_t *self, const uint8_t *in)) {
+GAME_FN(0x50d9e0, THISCALL, uint32_t *, Color_TransformPalette, (uint32_t *self, const uint8_t *in)) {
     uint32_t b0 = FIELD(uint8_t, in, 0);
     uint32_t b1 = FIELD(uint8_t, in, 1);
     uint32_t b2 = FIELD(uint8_t, in, 2);

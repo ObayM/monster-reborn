@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Updates calendar/time-of-day globals from date and time components given as arguments */
-GAME_FN(0x5ca02a, CDECLCALL, uint32_t, Calendar_SetTime_5ca02a,
+GAME_FN(0x5ca02a, CDECLCALL, uint32_t, Calendar_SetTime,
         (int32_t param_1, int32_t param_2, uint32_t param_3, int32_t param_4,
          int32_t param_5, int32_t param_6, int32_t param_7, int32_t param_8,
          int32_t param_9, int32_t param_10, int32_t param_11))

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* writes network settings (PlayerName, HostName, PortNo) to the "system" config section */
-GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings_420190, (uint8_t *self)) {
+GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings, (uint8_t *self)) {
     uint32_t scratch[12] = {0};
     uint8_t *sb = (uint8_t *)scratch;
     uint32_t manager = GAME_VAR(uint32_t, 0x5f33f8);
@@ -12,15 +12,15 @@ GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings_420190, (uint8_
     uint8_t *t1 = sb + 0x20;
 
     t1[0] = self[0xa8];
-    CALL_THIS(0x402850, t1, 0);
+    CALL(RefString_Release, t1, 0);
 
     uint32_t limit = GAME_VAR(uint32_t, 0x5da354);
-    CALL_THIS(0x403f40, t1, self + 0xa8, 0, limit);
+    CALL(String_AssignSub, t1, self + 0xa8, 0, limit);
 
-    CALL_THIS(0x40e960, t2, (const char *)0x5eb978, alloc + 0);
-    CALL_THIS(0x40e960, t3, (const char *)0x5eb720, alloc + 1);
+    CALL(String_Construct, t2, (const char *)0x5eb978, alloc + 0);
+    CALL(String_Construct, t3, (const char *)0x5eb720, alloc + 1);
 
-    CALL_THIS(0x482540, (void *)manager,
+    CALL(RegSetValue_482540, (void *)manager,
               scratch[0], scratch[1], scratch[2], scratch[3],
               scratch[4], scratch[5], scratch[6], scratch[7],
               scratch[8], scratch[9], scratch[10], scratch[11]);
@@ -31,12 +31,12 @@ GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings_420190, (uint8_
     scratch[11] = 0;
 
     limit = GAME_VAR(uint32_t, 0x5da354);
-    CALL_THIS(0x403f40, t1, self + 0xbc, 0, limit);
+    CALL(String_AssignSub, t1, self + 0xbc, 0, limit);
 
-    CALL_THIS(0x40e960, t2, (const char *)0x5eb960, alloc + 1);
-    CALL_THIS(0x40e960, t3, (const char *)0x5eb720, alloc + 0);
+    CALL(String_Construct, t2, (const char *)0x5eb960, alloc + 1);
+    CALL(String_Construct, t3, (const char *)0x5eb720, alloc + 0);
 
-    CALL_THIS(0x482540, (void *)manager,
+    CALL(RegSetValue_482540, (void *)manager,
               scratch[0], scratch[1], scratch[2], scratch[3],
               scratch[4], scratch[5], scratch[6], scratch[7],
               scratch[8], scratch[9], scratch[10], scratch[11]);
@@ -46,10 +46,10 @@ GAME_FN(0x420190, THISCALL, uint32_t, Config_SaveNetworkSettings_420190, (uint8_
     uint8_t *u1 = sb + 0x1c;
     uint8_t *u2 = sb + 0x0c;
 
-    CALL_THIS(0x40e960, u1, (const char *)0x5eb958, alloc + 2);
-    CALL_THIS(0x40e960, u2, (const char *)0x5eb720, alloc + 3);
+    CALL(String_Construct, u1, (const char *)0x5eb958, alloc + 2);
+    CALL(String_Construct, u2, (const char *)0x5eb720, alloc + 3);
 
-    return CALL_THIS(0x482730, (void *)manager,
+    return CALL(Reg_SetValue, (void *)manager,
                      scratch[3], scratch[4], scratch[5], scratch[6],
                      scratch[7], scratch[8], scratch[9], scratch[10],
                      scratch[11]);

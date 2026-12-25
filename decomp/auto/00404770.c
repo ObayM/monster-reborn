@@ -9,20 +9,20 @@ struct SharedRef {
 };
 
 /* per-frame tick: every 128 ticks queue a new object on the game's list, otherwise poll list entries */
-GAME_FN(0x404770, CDECLCALL, void, sub_404770_404770, (void)) {
+GAME_FN(0x404770, CDECLCALL, void, sub_404770, (void)) {
     if ((GAME_VAR(uint32_t, 0xa558ac) & 0x7f) == 0) {
         uint16_t w = GAME_VAR(uint16_t, 0xa550a2);
         if (w < 3) {
             int32_t s = w;
-            uint8_t a = (uint8_t)(~GAME_VAR(uint8_t, 0xa54e5c)) & 1;
+            uint8_t a = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1;
             uint8_t c = (uint8_t)(GAME_VAR(uint16_t, 0xa550a0) >> 15);
             if (c == a) {
                 if (s < 2) s = (s == 0);
                 else s = 2;
             }
-            uint32_t mem = CALL_CDECL(0x54a1d0, 0xa8);
+            uint32_t mem = CALL(new_54a1d0, 0xa8);
             uint32_t obj;
-            if (mem != 0) obj = CALL_THIS(0x451b80, mem, (uint32_t)s, 0);
+            if (mem != 0) obj = CALL(sub_451b80, mem, (uint32_t)s, 0);
             else obj = 0;
             uint32_t g = GAME_VAR(uint32_t, 0x5f3280);
             SharedRef local;
@@ -37,9 +37,9 @@ GAME_FN(0x404770, CDECLCALL, void, sub_404770_404770, (void)) {
                 local.prev = &local;
                 local.next = &local;
             }
-            CALL_THIS(0x40c3e0, list, FIELD(uint32_t, list, 8), &local);
+            CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), &local);
             local.vtbl = (void **)0x5da438;
-            CALL_THIS(0x443050, &local);
+            CALL(SharedRef_Release, &local);
         }
         {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac);

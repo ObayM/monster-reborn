@@ -2,8 +2,8 @@
 
 /* initialises an object (vtable 0x5db800) and lazily creates the shared manager at 0x5f3380 */
 GAME_FN(0x4638e0, THISCALL, uint32_t *, sub_4638e0, (uint32_t *self)) {
-    CALL_THIS(0x45cf80, self, 1);
-    CALL_THIS(0x4a9cc0, (uint8_t *)self + 0x10);
+    CALL(sub_45cf80, self, 1);
+    CALL(sub_4a9cc0, (uint8_t *)self + 0x10);
 
     FIELD(uint8_t,  self, 0xac) = 1;
     FIELD(uint32_t, self, 0x9c) = 0xffffffff;
@@ -28,9 +28,9 @@ GAME_FN(0x4638e0, THISCALL, uint32_t *, sub_4638e0, (uint32_t *self)) {
         int32_t old = GAME_VAR(int32_t, 0x5f33a4);
         GAME_VAR(int32_t, 0x5f33a4) = old + 1;
         if (old == 0) {
-            uint32_t p = CALL_CDECL(0x54a1d0, 0x8c);
+            uint32_t p = CALL(new_54a1d0, 0x8c);
             if (p != 0) {
-                CALL_THIS(0x549520, p);
+                CALL(sub_549520, p);
                 uint8_t b = ORIG_STACK(uint8_t, 0xb);
                 FIELD(uint8_t,  p, 0x5c) = b;
                 FIELD(uint32_t, p, 0x60) = 0;

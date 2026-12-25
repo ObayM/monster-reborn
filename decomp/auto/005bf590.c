@@ -22,45 +22,45 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)
     const char *p;
 
     if ((arg & 0xfffe0000) == 0)
-        s = (char *)CALL_CDECL(0x402560, arg);
-    if (CALL_CDECL(0x5c5e20, s, 0x5efd40, 2) == 0)
+        s = (char *)CALL(sub_402560, arg);
+    if (CALL(strncmp_5c5e20, s, 0x5efd40, 2) == 0)
         s += 2;
 
     loc.c = (uint8_t)arg;
-    CALL_THIS(0x402850, &loc, 0);
+    CALL(RefString_Release, &loc, 0);
     n = slen_5bf590(s);
-    if ((uint8_t)CALL_THIS(0x402980, &loc, n, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, &loc, n, 1) != 0) {
         char *d = loc.ptr;
         for (i = 0; i < n; i++) d[i] = s[i];
-        CALL_THIS(0x402960, &loc, n);
+        CALL(sub_402960, &loc, n);
     }
 
     pos = GAME_VAR(uint32_t, 0x5da354);
     for (;;) {
-        pos = CALL_THIS(0x4220c0, &loc, 0x5efd3c, pos, slen_5bf590((const char *)0x5efd3c));
+        pos = CALL(String_RFind, &loc, 0x5efd3c, pos, slen_5bf590((const char *)0x5efd3c));
         if (pos == GAME_VAR(uint32_t, 0x5da354)) break;
         if (loc.len < pos + 1 || loc.ptr == 0) {
             p = (const char *)0x5da40c;
         } else {
-            CALL_THIS(0x44ee30, &loc);
+            CALL(sub_44ee30, &loc);
             p = loc.ptr + pos + 1;
         }
         {
             int32_t c = (int32_t)(int8_t)*p;
             if (c >= 0x30 && c <= 0x39) {
                 char *s2 = GAME_VAR(char *, 0x5dd9ac + c * 4);
-                CALL_THIS(0x5bfcf0, &loc, pos, 2, s2, slen_5bf590(s2));
+                CALL(String_Replace, &loc, pos, 2, s2, slen_5bf590(s2));
             }
         }
         pos = pos - (pos != 0);
     }
 
     for (;;) {
-        pos = CALL_THIS(0x4220c0, &loc, 0x5ec804, pos, slen_5bf590((const char *)0x5ec804));
+        pos = CALL(String_RFind, &loc, 0x5ec804, pos, slen_5bf590((const char *)0x5ec804));
         if (pos == GAME_VAR(uint32_t, 0x5da354)) break;
         {
             int doRep = 1;
-            uint16_t r16 = (uint16_t)CALL_CDECL(0x5be130);
+            uint16_t r16 = (uint16_t)CALL(sub_5be130);
             if (r16 == 0) {
                 const char *q;
                 const char *a;
@@ -70,18 +70,18 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)
                 } else {
                     uint8_t cl = (uint8_t)loc.ptr[-1];
                     if (cl != 0 && cl != 0xff)
-                        CALL_THIS(0x402980, &loc, l, 0);
+                        CALL(StrBuf_Reserve, &loc, l, 0);
                     if (loc.ptr)
                         loc.ptr[-1] = (char)0xff;
                     q = loc.ptr + pos;
                 }
                 a = loc.ptr;
                 if (a == 0) a = (const char *)0x5da40c;
-                if (CALL_CDECL(0x5c5dbb, a, q) != 0)
+                if (CALL(sub_5c5dbb, a, q) != 0)
                     doRep = 0;
             }
             if (doRep)
-                CALL_THIS(0x5bfcf0, &loc, pos, 1, 0x5eb5d8, slen_5bf590((const char *)0x5eb5d8));
+                CALL(String_Replace, &loc, pos, 1, 0x5eb5d8, slen_5bf590((const char *)0x5eb5d8));
         }
         pos = pos - (pos != 0);
     }
@@ -90,14 +90,14 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)
     FIELD(uint32_t, out, 4) = 0;
     FIELD(uint32_t, out, 8) = 0;
     FIELD(uint32_t, out, 0xc) = 0;
-    CALL_THIS(0x403f40, out, &loc, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, out, &loc, 0, GAME_VAR(uint32_t, 0x5da354));
     if (loc.ptr != 0) {
         uint8_t cl = (uint8_t)loc.ptr[-1];
         if (cl != 0 && cl != 0xff) {
             loc.ptr[-1] = (char)(cl - 1);
             return out;
         }
-        CALL_CDECL(0x54a2d0, loc.ptr - 1);
+        CALL(sub_54a2d0, loc.ptr - 1);
     }
     return out;
 }

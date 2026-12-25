@@ -11,14 +11,14 @@ struct StdString {
 _Static_assert(offsetof(StdString, field0) == 0x0 && offsetof(StdString, buf) == 0x4 &&
                offsetof(StdString, len) == 0x8 && offsetof(StdString, cap) == 0xc, "StdString");
 
-GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill_43c200, (StdString *self, uint32_t count, uint32_t ch)) {
+GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill, (StdString *self, uint32_t count, uint32_t ch)) {
     if (GAME_VAR(uint32_t, 0x5da354) - self->len <= count)
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     if (count == 0)
         return self;
     uint32_t newLen = self->len + count;
     if (newLen > 0xfffffffdu)
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
 
     int needCheck = 1;
     if (self->buf != NULL) {
@@ -31,7 +31,7 @@ GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill_43c200, (StdString
                 self->cap = 0;
                 return self;
             }
-            CALL_THIS(0x402aa0, self, newLen);
+            CALL(String_Copy, self, newLen);
             needCheck = 0;
         }
     }
@@ -39,11 +39,11 @@ GAME_FN(0x43c200, THISCALL, StdString *, StdString_AppendFill_43c200, (StdString
         if (newLen == 0) {
             if (self->buf == NULL)
                 return self;
-            CALL_THIS(0x402960, self, 0);
+            CALL(sub_402960, self, 0);
             return self;
         }
         if (self->cap < newLen)
-            CALL_THIS(0x402aa0, self, newLen);
+            CALL(String_Copy, self, newLen);
     }
 
     uint8_t fill = (uint8_t)ch;

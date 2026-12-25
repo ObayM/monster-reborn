@@ -32,11 +32,11 @@ static void MakeRect(Rect *r, int32_t left, int32_t top, int32_t right, int32_t 
 }
 
 static void VecAppend(Vec16 *v, void *elem) {
-    CALL_THIS(0x4a7c10, v, v->end, 1, elem);
+    CALL(Vec16_Insert_4a7c10, v, v->end, 1, elem);
 }
 
 /* merges overlapping/close rectangles, clips them against pending records, and rebuilds the rectangle list */
-GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process_4a70e0, (uint8_t *self)) {
+GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process, (uint8_t *self)) {
     uint32_t rectBase = FIELD(uint32_t, self, 0x08);
     uint32_t rectStride = FIELD(uint32_t, self, 0x0c);
     uint32_t scoreBase = FIELD(uint32_t, self, 0x20);
@@ -274,36 +274,36 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process_4a70e0, (uint8_t *self)) {
                             : (((int32_t)(B.end - B.begin)) >> 4);
 
                         if ((uint32_t)countA > (uint32_t)countB) {
-                            uint32_t asize = CALL_THIS(0x544320, &A);
-                            uint32_t bcap = CALL_THIS(0x4a7ba0, &B);
+                            uint32_t asize = CALL(sub_544320, &A);
+                            uint32_t bcap = CALL(ByteRange_Count, &B);
 
                             if (asize > bcap) {
                                 uint32_t newbuf;
                                 int32_t sz;
                                 uint32_t newend;
 
-                                CALL_THIS(0x45c9d0, &B, B.begin, B.end);
-                                CALL_CDECL(0x54a2d0, B.begin);
+                                CALL_THIS(AT_sub_45c9d0, &B, B.begin, B.end);
+                                CALL(sub_54a2d0, B.begin);
 
-                                sz = (int32_t)CALL_THIS(0x544320, &A);
+                                sz = (int32_t)CALL(sub_544320, &A);
                                 if (sz < 0)
                                     sz = 0;
 
-                                newbuf = CALL_CDECL(0x54a1d0, (uint32_t)sz << 4);
+                                newbuf = CALL(new_54a1d0, (uint32_t)sz << 4);
                                 B.begin = newbuf;
 
-                                newend = CALL_THIS(0x4a7bc0, &B, A.begin, A.end, newbuf);
+                                newend = CALL_THIS(AT_Mem_Copy16, &B, A.begin, A.end, newbuf);
                                 B.end = newend;
                                 B.cap = newend;
                             } else {
-                                uint32_t bsize = CALL_THIS(0x544320, &B);
+                                uint32_t bsize = CALL(sub_544320, &B);
                                 uint32_t bytes = bsize << 4;
                                 uint32_t asize2;
 
-                                CALL_CDECL(0x4a8200, A.begin, A.begin + bytes, B.begin);
-                                CALL_THIS(0x4a7bc0, &B, A.begin + bytes, A.end, B.end);
+                                CALL(sub_4a8200, A.begin, A.begin + bytes, B.begin);
+                                CALL_THIS(AT_Mem_Copy16, &B, A.begin + bytes, A.end, B.end);
 
-                                asize2 = CALL_THIS(0x544320, &A);
+                                asize2 = CALL(sub_544320, &A);
                                 B.end = B.begin + (asize2 << 4);
                             }
                         } else {
@@ -330,7 +330,7 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process_4a70e0, (uint8_t *self)) {
                         }
                     }
 
-                    CALL_CDECL(0x54a2d0, A.begin);
+                    CALL(sub_54a2d0, A.begin);
                     A.begin = 0;
                     A.end = 0;
                     A.cap = 0;
@@ -372,8 +372,8 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process_4a70e0, (uint8_t *self)) {
                         FIELD(uint32_t, self, 0x18) = 0;
                         FIELD(uint32_t, self, 0x14) = 0;
 
-                        buf1 = CALL_CDECL(0x54a1d0, (uint32_t)allocCount << 4);
-                        CALL_THIS(0x544140, self + 0x04);
+                        buf1 = CALL(new_54a1d0, (uint32_t)allocCount << 4);
+                        CALL(SharedHandle_Release, self + 0x04);
 
                         if (buf1 != 0) {
                             FIELD(uint32_t, self, 0x08) = buf1;
@@ -386,8 +386,8 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process_4a70e0, (uint8_t *self)) {
                         FIELD(uint32_t, self, 0x30) = 0;
                         FIELD(uint32_t, self, 0x2c) = 0;
 
-                        buf2 = CALL_CDECL(0x54a1d0, (uint32_t)allocCount << 2);
-                        CALL_THIS(0x544140, self + 0x1c);
+                        buf2 = CALL(new_54a1d0, (uint32_t)allocCount << 2);
+                        CALL(SharedHandle_Release, self + 0x1c);
 
                         if (buf2 != 0) {
                             FIELD(uint32_t, self, 0x20) = buf2;
@@ -411,14 +411,14 @@ GAME_FN(0x4a70e0, THISCALL, void, RegionList_Process_4a70e0, (uint8_t *self)) {
                             int32_t right = (int32_t)ReadU32(bb + off + 0x08);
                             int32_t bottom = (int32_t)ReadU32(bb + off + 0x0c);
 
-                            CALL_THIS(0x4a6d20, self, left, top, right, bottom, finalCount);
+                            CALL(RectList_AddMerge, self, left, top, right, bottom, finalCount);
 
                             off += 0x10;
                             cnt--;
                         } while (cnt != 0);
                     }
 
-                    CALL_CDECL(0x54a2d0, B.begin);
+                    CALL(sub_54a2d0, B.begin);
                 }
             }
         }

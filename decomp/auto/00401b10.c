@@ -23,13 +23,13 @@ GAME_FN(0x401b10, THISCALL, void, List_Clear_401b10, (uint8_t *self)) {
         if (p != (uint8_t *)0) {
             uint32_t inner = FIELD(uint32_t, p, 0x30);
             if (inner != 0) {
-                CALL_CDECL(0x54a2d0, inner);
+                CALL(sub_54a2d0, inner);
                 p = FIELD(uint8_t *, entry, 0x00);
                 FIELD(uint32_t, p, 0x30) = 0;
             }
             p = FIELD(uint8_t *, entry, 0x00);
             if (p != (uint8_t *)0) {
-                CALL_CDECL(0x54a2d0, p);
+                CALL(sub_54a2d0, p);
                 FIELD(uint8_t *, entry, 0x00) = (uint8_t *)0;
             }
         }
@@ -53,13 +53,13 @@ GAME_FN(0x401b10, THISCALL, void, List_Clear_401b10, (uint8_t *self)) {
             if (p != (uint8_t *)0) {
                 uint32_t inner = FIELD(uint32_t, p, 0x30);
                 if (inner != 0) {
-                    CALL_CDECL(0x54a2d0, inner);
+                    CALL(sub_54a2d0, inner);
                     p = FIELD(uint8_t *, entry, 0x00);
                     FIELD(uint32_t, p, 0x30) = 0;
                 }
                 p = FIELD(uint8_t *, entry, 0x00);
                 if (p != (uint8_t *)0) {
-                    CALL_CDECL(0x54a2d0, p);
+                    CALL(sub_54a2d0, p);
                     FIELD(uint8_t *, entry, 0x00) = (uint8_t *)0;
                 }
             }
@@ -78,7 +78,7 @@ GAME_FN(0x401b10, THISCALL, void, List_Clear_401b10, (uint8_t *self)) {
                 FIELD(uint8_t *, entry, 0x08) = (uint8_t *)0;
             }
 
-            CALL_CDECL(0x54a2d0, entry);
+            CALL(sub_54a2d0, entry);
         }
 
         entry = next;

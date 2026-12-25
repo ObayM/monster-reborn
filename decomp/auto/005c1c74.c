@@ -3,6 +3,6 @@
 /* destructor for an exception-derived object: sets its vtable, releases the member at +0xc, then destroys the base */
 GAME_FN(0x5c1c74, THISCALL, uint32_t, sub_5c1c74, (uint8_t *self)) {
     *(uint32_t *)self = 0x5ddc64;
-    CALL_THIS(0x402850, self + 0xc, 1);
-    return CALL_THIS(0x5c604c, self);
+    CALL(RefString_Release, self + 0xc, 1);
+    return CALL(exception_destructor, self);
 }

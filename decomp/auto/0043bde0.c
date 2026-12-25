@@ -33,16 +33,16 @@ GAME_FN(0x43bde0, THISCALL, uint32_t, sub_43bde0, (uint8_t *self, uint32_t ctx))
     uint32_t y = FIELD(uint32_t, self, 0x20) + FIELD(uint32_t, self, 0x1c);
 
     int32_t width, height;
-    uint32_t image = CALL_THIS(0x417f40, list, 0);
+    uint32_t image = CALL(sub_417f40, list, 0);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, image, 0), 0x38), image, &width, &height);
-    image = CALL_THIS(0x417f40, list, 0);
+    image = CALL(sub_417f40, list, 0);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ctx, 0), 0x4c), ctx, image,
               FIELD(uint32_t, self, 0x14) - (uint32_t)(width / 2), y, 0, 0, 0);
 
     uint32_t style = FIELD(uint32_t, self, 0xf0);
     if (style == 1) {
         uint32_t w2, h2;
-        image = CALL_THIS(0x417f40, list, 1);
+        image = CALL(sub_417f40, list, 1);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, image, 0), 0x38), image, &w2, &h2);
 
         int32_t track = (int32_t)(FIELD(uint32_t, self, 0x4c) - FIELD(uint32_t, self, 0x48));
@@ -52,9 +52,9 @@ GAME_FN(0x43bde0, THISCALL, uint32_t, sub_43bde0, (uint8_t *self, uint32_t ctx))
         int32_t bob = (int32_t)((uint32_t)GAME_VAR(int32_t, 0xa52ee8 + (turn & 0x1ff) * 4) << 3) >> 16;
         uint32_t knob = (uint32_t)Knob_43bde0(self, track);
 
-        image = CALL_THIS(0x417f40, list, 1);
+        image = CALL(sub_417f40, list, 1);
         uint32_t x = (uint32_t)(S32(0x48) / 2) + knob + left + FIELD(uint32_t, self, 0x44);
-        CALL_CDECL(0x422840, ctx, image, x, (uint32_t)bob + y + 0x3d, val / -14, 0x10000, 0x10000, 0);
+        CALL(Sprite_DrawRotScaled, ctx, image, x, (uint32_t)bob + y + 0x3d, val / -14, 0x10000, 0x10000, 0);
     } else {
         uint32_t clip[4];
         clip[3] = 600;

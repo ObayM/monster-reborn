@@ -5,11 +5,11 @@ GAME_FN(0x58f9f0, CDECLCALL, uint32_t, sub_58f9f0, (uint8_t *param_1)) {
     uint32_t eax;
     uint32_t edx;
 
-    eax = CALL_CDECL(0x570b40, (uint32_t)(FIELD(uint8_t, param_1, 2) & 1));
+    eax = CALL(sub_570b40, (uint32_t)(FIELD(uint8_t, param_1, 2) & 1));
     if (eax == 0)
         goto done;
 
-    eax = CALL_CDECL(0x56a000, (uint32_t)(FIELD(uint8_t, param_1, 2) & 1));
+    eax = CALL(CountActiveSlots_56a000, (uint32_t)(FIELD(uint8_t, param_1, 2) & 1));
     if (eax == 0)
         goto done;
 
@@ -17,7 +17,7 @@ GAME_FN(0x58f9f0, CDECLCALL, uint32_t, sub_58f9f0, (uint8_t *param_1)) {
     if (edx != 0x2000)
         goto done;
 
-    eax = CALL_CDECL(0x5687d0, (uint32_t)FIELD(uint16_t, param_1, 6));
+    eax = CALL(Card_FindLocation, (uint32_t)FIELD(uint16_t, param_1, 6));
     if (((eax >> 8) & 0xff) != 0xe)
         goto done;
 
@@ -28,7 +28,7 @@ GAME_FN(0x58f9f0, CDECLCALL, uint32_t, sub_58f9f0, (uint8_t *param_1)) {
         uint32_t ptr = 0xa566f0u + index * 4u;
         uint32_t reloaded_bit = (uint32_t)(FIELD(uint8_t, param_1, 2) & 1);
 
-        eax = CALL_CDECL(0x5adb10, reloaded_bit, ptr, 1u, 0x20u, 0xeu, low);
+        eax = CALL(sub_5adb10, reloaded_bit, ptr, 1u, 0x20u, 0xeu, low);
     }
 
 done:

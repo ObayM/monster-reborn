@@ -11,12 +11,12 @@ struct RefHolder {
 _Static_assert(offsetof(RefHolder, buf) == 4 && offsetof(RefHolder, field_08) == 8 &&
                offsetof(RefHolder, field_0c) == 0xc, "RefHolder");
 
-GAME_FN(0x54cf20, THISCALL, void, RefHolder_Clear_54cf20, (RefHolder *self)) {
+GAME_FN(0x54cf20, THISCALL, void, RefHolder_Clear, (RefHolder *self)) {
     uint8_t *p = self->buf;
     if (p != NULL) {
         uint8_t c = p[-1];
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(p - 2));
+            CALL(sub_54a2d0, (uint32_t)(p - 2));
         } else {
             p[-1] = (uint8_t)(c - 1);
         }

@@ -9,28 +9,28 @@ GAME_FN(0x577cf0, CDECLCALL, uint32_t, sub_577cf0, (uint32_t param_1, int32_t pa
     if ((val & 0xfffu) == 0) return val;
     if (param_2 >= 5) return val;
 
-    id = (uint16_t)CALL_CDECL(0x4022e0, val & 0xfffu);
+    id = (uint16_t)CALL(Card_GetId, val & 0xfffu);
     if (id >= 0x780u) {
-        id = (uint16_t)CALL_CDECL(0x4022e0, (*param_3) & 0xfffu);
+        id = (uint16_t)CALL(Card_GetId, (*param_3) & 0xfffu);
         if (id <= 0x783u) {
             uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
-            CALL_CDECL(0x5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
+            CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
             goto L_f98;
         }
     }
 
-    if (CALL_CDECL(0x5699c0, 0x453u) != 0) {
+    if (CALL(sub_5699c0, 0x453u) != 0) {
         uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
-        CALL_CDECL(0x5b9170, p1, (uint32_t)param_2, 1u, (uint32_t)(param_4 != 0));
+        CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 1u, (uint32_t)(param_4 != 0));
         goto L_f98;
     }
 
     {
         uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
-        CALL_CDECL(0x5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
+        CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
     }
-    CALL_CDECL(0x59d6e0, ((*param_3) >> 12) & 1u, 1u);
-    id = (uint16_t)CALL_CDECL(0x4022e0, (*param_3) & 0xfffu);
+    CALL(sub_59d6e0, ((*param_3) >> 12) & 1u, 1u);
+    id = (uint16_t)CALL(Card_GetId, (*param_3) & 0xfffu);
 
     if (id > 0x454u) goto L_e7f;
     if (id == 0x454u) goto L_ec9;
@@ -91,13 +91,13 @@ L_f0a:
         if (param_1 != bit12) goto L_f98;
         if (param_4 == 0) goto L_f98;
         cnt = bit12 + ((val >> 24) & 0x7fu) * 2u;
-        if (CALL_CDECL(0x56b440, val & 0xfffu, cnt) != 0) goto L_f98;
+        if (CALL(sub_56b440, val & 0xfffu, cnt) != 0) goto L_f98;
         val = *param_3;
         cnt = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
-        CALL_CDECL(0x5783c0, param_1, 0xeu, val & 0xfffu, cnt);
+        CALL(Event_PostCardEvent, param_1, 0xeu, val & 0xfffu, cnt);
         val = *param_3;
         clval = ((((val >> 24) & 0x7fu) * 2u) + ((val >> 12) & 1u)) & 0xffu;
-        CALL_CDECL(0x579790, param_1, val & 0xfffu, (clval << 8) | 3u);
+        CALL(Dispatch_579790, param_1, val & 0xfffu, (clval << 8) | 3u);
         goto L_f98;
     }
 
@@ -111,19 +111,19 @@ L_ec9:
         val = *param_3;
         arg1 = ((val & 0xfffff549u) << 19) | (val & 0xfffu) | 0x2a4e0000u;
         arg2 = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
-        CALL_CDECL(0x5ba490, arg1, arg2, param_5);
+        CALL(sub_5ba490, arg1, arg2, param_5);
     }
     goto L_f98;
 
 L_f98:
     val = *param_3;
-    if ((uint16_t)CALL_CDECL(0x4022e0, val & 0xfffu) == 0x4d9u) {
+    if ((uint16_t)CALL(Card_GetId, val & 0xfffu) == 0x4d9u) {
         uint32_t arg1, arg2;
         val = *param_3;
         arg1 = (val & 0xfffu) | (param_1 << 31) | 0x2a5f0000u;
         arg2 = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
-        CALL_CDECL(0x5ba490, arg1, arg2, param_5);
+        CALL(sub_5ba490, arg1, arg2, param_5);
     }
-    CALL_CDECL(0x598590, (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u), 0x15u, param_5);
-    return CALL_CDECL(0x577280, param_3, param_1, (uint32_t)param_2, (uint32_t)(param_4 != 0) + 6u);
+    CALL(sub_598590, (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u), 0x15u, param_5);
+    return CALL(sub_577280, param_3, param_1, (uint32_t)param_2, (uint32_t)(param_4 != 0) + 6u);
 }

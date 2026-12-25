@@ -42,17 +42,17 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
         Obj412 *obj = (Obj412 *)self->obj;
         if (obj != NULL) {
             while (obj->field_5c != 0) {
-                CALL_THIS(0x412830, &obj->pad_30[0]);
+                CALL(Cursor_Advance, &obj->pad_30[0]);
             }
             obj->ref1c.vtbl = 0x5da678;
-            CALL_THIS(0x4123c0, &obj->ref1c);
+            CALL(SharedRef_Release_4123c0, &obj->ref1c);
             obj->ref1c.vtbl = 0x5da448;
 
             next = (Ref412 *)obj->ref04.next;
             obj->ref04.vtbl = 0x5da670;
             if (next != NULL) {
                 if (next == &obj->ref04) {
-                    CALL_CDECL(0x54a2d0, obj->ref04.obj);
+                    CALL(sub_54a2d0, obj->ref04.obj);
                 } else {
                     next->prev = obj->ref04.prev;
                     obj->ref04.prev->next = obj->ref04.next;
@@ -62,7 +62,7 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_Release_412410, (Ref412 *self))
             }
             obj->ref04.obj = NULL;
             obj->ref04.vtbl = 0x5da448;
-            CALL_CDECL(0x54a2d0, obj);
+            CALL(sub_54a2d0, obj);
         }
     }
     self->prev = NULL;

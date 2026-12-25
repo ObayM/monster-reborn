@@ -7,7 +7,7 @@ GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) 
     uint32_t nil;
     uint32_t node, n, p;
 
-    CALL_THIS(0x5c1e2d, &lockA);
+    CALL(CritSec_Enter, &lockA);
     node = *it;
     nil = GAME_VAR(uint32_t, 0xa53708);
     n = FIELD(uint32_t, node, 8);
@@ -23,7 +23,7 @@ GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) 
             *it = p;
         }
     } else {
-        CALL_THIS(0x5c1e2d, &lockB);
+        CALL(CritSec_Enter, &lockB);
         {
             uint32_t l = FIELD(uint32_t, n, 0);
             nil = GAME_VAR(uint32_t, 0xa53708);
@@ -32,8 +32,8 @@ GAME_FN(0x55fb20, THISCALL, uint32_t, MapIter_Increment_55fb20, (uint32_t *it)) 
                 l = FIELD(uint32_t, n, 0);
             }
         }
-        CALL_THIS(0x5c1ec9, &lockB);
+        CALL_THIS(AT_sub_5c1ec9, &lockB);
         *it = n;
     }
-    return CALL_THIS(0x5c1ec9, &lockA);
+    return CALL_THIS(AT_sub_5c1ec9, &lockA);
 }

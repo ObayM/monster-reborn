@@ -14,12 +14,12 @@ GAME_FN(0x581370, CDECLCALL, uint32_t, sub_581370, (uint8_t *param1, uint32_t pa
     }
 
     side = param1[2] & 1;
-    count = CALL_CDECL(0x569d50, side);
+    count = CALL(CountActiveSlots_569d50, side);
     if ((int32_t)count > 0) {
         return 1;
     }
 
     side = 1 - (param1[2] & 1);
-    count = CALL_CDECL(0x569d50, side);
+    count = CALL(CountActiveSlots_569d50, side);
     return ((int32_t)count > 0) ? 1 : 0;
 }

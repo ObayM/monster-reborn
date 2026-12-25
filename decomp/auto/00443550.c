@@ -8,19 +8,19 @@ GAME_FN(0x443550, THISCALL, void, sub_443550, (uint32_t *self)) {
     uint32_t *node;
 
     self[0] = 0x5daf30;
-    CALL_THIS(0x443960, self);
-    CALL_CDECL(0x495690);
-    CALL_STD(0x5c3c2d, (uint32_t)(self + 0x14), 0x10, 2, 0x55dc70);
-    CALL_THIS(0x496650, self + 9);
+    CALL(sub_443960, self);
+    CALL(ComThread_Release);
+    CALL(VectorDtorIterator_5c3c2d, (uint32_t)(self + 0x14), 0x10, 2, AT_RefStr_Release);
+    CALL(sub_496650, self + 9);
 
     head = (uint32_t *)self[7];
     node = (uint32_t *)*head;
     while (node != head) {
         uint32_t *next = (uint32_t *)*node;
-        CALL_THIS(0x4443b0, self + 6, &tmp, node);
+        CALL(sub_4443b0, self + 6, &tmp, node);
         node = next;
     }
-    CALL_CDECL(0x54a2d0, self[7]);
+    CALL(sub_54a2d0, self[7]);
     self[7] = 0;
     self[8] = 0;
 

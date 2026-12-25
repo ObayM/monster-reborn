@@ -8,6 +8,6 @@ GAME_FN(0x54adc0, THISCALL, uint32_t, sub_54adc0, (uint8_t *self)) {
     FIELD(uint8_t, self, 5) = 0;
     FIELD(uint8_t, self, 6) = 0;
     FIELD(uint8_t, self, 7) = 0;
-    CALL_CDECL(0x493fe0, (uint32_t)self);
+    CALL(sub_493fe0, (uint32_t)self);
     return (uint32_t)self;
 }

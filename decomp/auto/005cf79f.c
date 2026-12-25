@@ -25,6 +25,6 @@ GAME_FN(0x5cf79f, CDECLCALL, void, sub_5cf79f, (uint16_t *out, int32_t power, in
             FIELD(uint32_t, copy, 2) -= 1u;
             factor = (uint32_t)(uintptr_t)copy;
         }
-        CALL_CDECL(0x5cf57f, out, factor);
+        CALL(ld12mul_5cf57f, out, factor);
     }
 }

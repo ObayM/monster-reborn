@@ -17,7 +17,7 @@ static void ReleaseStringRef_546460(uint32_t p) {
         uint8_t *rc = (uint8_t *)(uint32_t)(p - 1);
         uint8_t c = *rc;
         if (c == 0 || c == 0xff) {
-            (void)CALL_CDECL(0x54a2d0, p - 1);
+            (void)CALL(sub_54a2d0, p - 1);
         } else {
             *rc = (uint8_t)(c - 1);
         }
@@ -25,7 +25,7 @@ static void ReleaseStringRef_546460(uint32_t p) {
 }
 
 /* initializes the SPI/IF picture device, constructs its module path and resolves entry points */
-GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init_546460, (uint8_t *self, uint8_t *param2)) {
+GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init, (uint8_t *self, uint8_t *param2)) {
     StrSlot A = {0}, B = {0}, C = {0}, D = {0};
     uint32_t vt;
     uint32_t v1, v2, v3;
@@ -34,32 +34,32 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init_546460, (uint8_t *self,
     uint8_t low = (uint8_t)(uint32_t)param2;
 
     B.byte0 = low;
-    (void)CALL_THIS(0x402850, (uint32_t)&B, 0u);
+    (void)CALL(RefString_Release, (uint32_t)&B, 0u);
 
     vt = FIELD(uint32_t, param2, 0x00);
     v1 = CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0x28), (uint32_t)param2, (uint32_t)&C);
-    (void)CALL_THIS(0x403f40, (uint32_t)&B, v1, 0u, GAME_VAR(uint32_t, 0x5da354));
-    (void)CALL_THIS(0x402850, (uint32_t)&C, 1u);
+    (void)CALL(String_AssignSub, (uint32_t)&B, v1, 0u, GAME_VAR(uint32_t, 0x5da354));
+    (void)CALL(RefString_Release, (uint32_t)&C, 1u);
 
     A.byte0 = low;
-    (void)CALL_THIS(0x402850, (uint32_t)&A, 0u);
+    (void)CALL(RefString_Release, (uint32_t)&A, 0u);
 
-    v2 = CALL_CDECL(0x492990, (uint32_t)&D, (uint32_t)0x5ecb40, (uint32_t)&B);
-    v3 = CALL_CDECL(0x404300, (uint32_t)&C, v2, (uint32_t)0x5ecb38);
-    (void)CALL_THIS(0x403f40, (uint32_t)&A, v3, 0u, GAME_VAR(uint32_t, 0x5da354));
+    v2 = CALL(String_ConcatCStr_492990, (uint32_t)&D, (uint32_t)0x5ecb40, (uint32_t)&B);
+    v3 = CALL(String_ConcatCStr_404300, (uint32_t)&C, v2, (uint32_t)0x5ecb38);
+    (void)CALL(String_AssignSub, (uint32_t)&A, v3, 0u, GAME_VAR(uint32_t, 0x5da354));
 
-    (void)CALL_THIS(0x402850, (uint32_t)&C, 1u);
-    (void)CALL_THIS(0x402850, (uint32_t)&D, 1u);
-    (void)CALL_CDECL(0x5422c0, (uint32_t)&D, (uint32_t)&A);
-    (void)CALL_THIS(0x402850, (uint32_t)&D, 1u);
+    (void)CALL(RefString_Release, (uint32_t)&C, 1u);
+    (void)CALL(RefString_Release, (uint32_t)&D, 1u);
+    (void)CALL(Path_Normalize, (uint32_t)&D, (uint32_t)&A);
+    (void)CALL(RefString_Release, (uint32_t)&D, 1u);
 
     filename = (A.ptr != 0) ? A.ptr : 0x5da40c;
     hmod = CALL_STD(GAME_VAR(uint32_t, 0x5da1d0), filename);
     FIELD(uint32_t, self, 0x14) = hmod;
 
     if (hmod == 0) {
-        (void)CALL_THIS(0x402850, (uint32_t)&A, 1u);
-        (void)CALL_THIS(0x402850, (uint32_t)&B, 1u);
+        (void)CALL(RefString_Release, (uint32_t)&A, 1u);
+        (void)CALL(RefString_Release, (uint32_t)&B, 1u);
         return 1;
     }
 
@@ -74,7 +74,7 @@ GAME_FN(0x546460, THISCALL, uint32_t, PictureDevice_Init_546460, (uint8_t *self,
     vt = FIELD(uint32_t, param2, 0x00);
     r = CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0x30), (uint32_t)param2);
     if (r < 0x800u) {
-        (void)CALL_THIS(0x402850, (uint32_t)&A, 1u);
+        (void)CALL(RefString_Release, (uint32_t)&A, 1u);
         bp = B.ptr;
         ReleaseStringRef_546460(bp);
         return 1;

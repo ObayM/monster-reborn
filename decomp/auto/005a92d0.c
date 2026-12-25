@@ -22,12 +22,12 @@ GAME_FN(0x5a92d0, CDECLCALL, uint32_t, sub_5a92d0, (uint32_t param_1, uint32_t p
     if ((GAME_VAR(uint32_t, 0xa55d3c) & 0xff) == 0)
         return 1;
 
-    uint32_t r = CALL_CDECL(0x5bddb0, (uint32_t)(w & 0xff));
+    uint32_t r = CALL(Rand_Range, (uint32_t)(w & 0xff));
     uint32_t base = (param_1 != 0) ? 0x8000 : 0;
 
-    CALL_CDECL(0x5b9170, base | 0x21, 0, 0, 0);
-    CALL_CDECL(0x5b9170, base | 0x8, param_1, ((r & 0xff) << 8) | 0xb, 0);
-    CALL_CDECL(0x575970, param_1, r, param_2);
+    CALL(Event_Post_5b9170, base | 0x21, 0, 0, 0);
+    CALL(Event_Post_5b9170, base | 0x8, param_1, ((r & 0xff) << 8) | 0xb, 0);
+    CALL(sub_575970, param_1, r, param_2);
 
     uint32_t old2 = GAME_VAR(uint32_t, 0xa55d3c);
     GAME_VAR(uint32_t, 0xa55d3c) = old2 ^ (((old2 - 1) ^ old2) & 0xff);

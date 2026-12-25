@@ -14,7 +14,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) 
     }
 
     frame = (uint8_t *)guest_frame();
-    CALL_CDECL(0x5422c0, frame, obj);
+    CALL(Path_Normalize, frame, obj);
 
     path = *(uint32_t *)(frame + 4);
     name = path;
@@ -31,7 +31,7 @@ GAME_FN(0x540f90, STDCALL, uint32_t, DeleteFileResolved_540f90, (uint8_t *obj)) 
             *(uint8_t *)(str - 1) = (uint8_t)(ref - 1);
             return (deleted == 0) ? 1u : 0u;
         }
-        CALL_CDECL(0x54a2d0, str - 1);
+        CALL(sub_54a2d0, str - 1);
     }
 
     return (deleted == 0) ? 1u : 0u;

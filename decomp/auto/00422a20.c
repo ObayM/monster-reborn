@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws a rotated, scaled quad: builds dest/src quads and calls the blit routine at 0x5203c0 */
-GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated_422a20, (void *target, void *obj, int32_t x, int32_t y, uint32_t angle, int32_t sw, int32_t sh, uint32_t a8)) {
+GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated, (void *target, void *obj, int32_t x, int32_t y, uint32_t angle, int32_t sw, int32_t sh, uint32_t a8)) {
     int32_t out[2] = {0, 0};
     int32_t dst[8];
     int32_t src[8];
@@ -51,5 +51,5 @@ GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated_422a20, (void *target
 #undef MUL
     }
 
-    return CALL_THIS(0x5203c0, target, obj, src, dst, a8, 0, 4);
+    return CALL(sub_5203c0, target, obj, src, dst, a8, 0, 4);
 }

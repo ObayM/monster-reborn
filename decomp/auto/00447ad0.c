@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* moves the by-value reference in the arguments {vtable, object, next, prev} into self+0x9c, then destroys it */
-GAME_FN(0x447ad0, THISCALL, void, SharedRef_Replace_447ad0,
+GAME_FN(0x447ad0, THISCALL, void, SharedRef_Replace,
         (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
     uint32_t *ref = STACK_ARGS(uint32_t, 0);

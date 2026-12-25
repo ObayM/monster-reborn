@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* links a node onto the circular list whose sentinel lives at this+0x4c (detaches it if the list is empty) */
-GAME_FN(0x40dd30, THISCALL, uint32_t, Node_Link_40dd30, (uint8_t *self, uint32_t *node)) {
+GAME_FN(0x40dd30, THISCALL, uint32_t, Node_Link, (uint8_t *self, uint32_t *node)) {
     uint32_t *hdr = (uint32_t *)(self + 0x4c);
     node[0] = 0x5da558;
     if (hdr[2] != 0) {

@@ -13,7 +13,7 @@ GAME_FN(0x5cfd09, CDECLCALL, int32_t, sub_5cfd09, (int32_t idx, int32_t mode)) {
     } else if (mode == 0x4000) {
         now = (uint8_t)(old | 0x80);
     } else {
-        uint32_t err = CALL_CDECL(0x5c8513);
+        uint32_t err = CALL(sub_5c8513);
         *(uint32_t *)err = 0x16;
         return -1;
     }

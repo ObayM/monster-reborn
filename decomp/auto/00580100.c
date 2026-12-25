@@ -12,27 +12,27 @@ GAME_FN(0x580100, CDECLCALL, int32_t, sub_580100, (uint32_t param_1, uint32_t pa
     }
 
     uint32_t field = (flags >> 1) & 0x1fu;
-    if (CALL_CDECL(0x56a140, selector, bit0, field) == 0) {
+    if (CALL(sub_56a140, selector, bit0, field) == 0) {
         return 0;
     }
 
-    int32_t active = (int32_t)CALL_CDECL(0x56a000, selector);
+    int32_t active = (int32_t)CALL(CountActiveSlots_56a000, selector);
     uint32_t currentBit0 = (uint32_t)FIELD(uint8_t, (uint8_t *)param_1, 2) & 1u;
     int32_t needed = (int32_t)((selector != currentBit0 ? 1u : 0u) + 2u);
     if (active < needed) {
         return 0;
     }
 
-    if (CALL_CDECL(0x570b40, selector) == 0) {
+    if (CALL(sub_570b40, selector) == 0) {
         return 0;
     }
-    if (CALL_CDECL(0x56cbd0, selector, 0x2e1) == 0) {
+    if (CALL(Player_CountCardsWithId_56cbd0, selector, 0x2e1) == 0) {
         return 0;
     }
-    if (CALL_CDECL(0x56cbd0, selector, 0x2f4) == 0) {
+    if (CALL(Player_CountCardsWithId_56cbd0, selector, 0x2f4) == 0) {
         return 0;
     }
 
-    uint32_t count = CALL_CDECL(0x56cbd0, selector, 0x320);
+    uint32_t count = CALL(Player_CountCardsWithId_56cbd0, selector, 0x320);
     return (count != 0) ? 2 : 0;
 }

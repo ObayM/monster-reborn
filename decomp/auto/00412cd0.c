@@ -10,33 +10,33 @@ GAME_FN(0x412cd0, THISCALL, uint32_t *, Tree_EraseRange_412cd0, (uint32_t *self,
         first == FIELD(uint32_t, FIELD(uint32_t, self, 4), 0) &&
         last == FIELD(uint32_t, self, 4)) {
         uint32_t node, cur;
-        CALL_THIS(0x5c1e2d, &tmpA[0]);
+        CALL(CritSec_Enter, &tmpA[0]);
         node = FIELD(uint32_t, FIELD(uint32_t, self, 4), 4);
-        CALL_THIS(0x5c1e2d, &last);
+        CALL(CritSec_Enter, &last);
         nil = GAME_VAR(uint32_t, 0x5f2fc0);
         cur = node;
         if (node != nil) {
             do {
-                CALL_THIS(0x413660, self, FIELD(uint32_t, cur, 8));
+                CALL(Tree_Erase_413660, self, FIELD(uint32_t, cur, 8));
                 cur = FIELD(uint32_t, cur, 0);
-                CALL_CDECL(0x54a2d0, node);
+                CALL(sub_54a2d0, node);
                 node = cur;
             } while (cur != GAME_VAR(uint32_t, 0x5f2fc0));
         }
-        CALL_THIS(0x5c1ec9, &last);
+        CALL_THIS(AT_sub_5c1ec9, &last);
         FIELD(uint32_t, FIELD(uint32_t, self, 4), 4) = GAME_VAR(uint32_t, 0x5f2fc0);
         FIELD(uint32_t, self, 0xc) = 0;
         FIELD(uint32_t, FIELD(uint32_t, self, 4), 0) = FIELD(uint32_t, self, 4);
         FIELD(uint32_t, FIELD(uint32_t, self, 4), 8) = FIELD(uint32_t, self, 4);
         *out = FIELD(uint32_t, FIELD(uint32_t, self, 4), 0);
-        CALL_THIS(0x5c1ec9, &tmpA[0]);
+        CALL_THIS(AT_sub_5c1ec9, &tmpA[0]);
         return out;
     }
 
     while (first != last) {
         uint32_t prev = first;
-        CALL_THIS(0x412a60, &first);
-        CALL_THIS(0x413100, self, &tmpB[0], prev);
+        CALL(TreeIter_Next_412a60, &first);
+        CALL(Tree_Erase_413100, self, &tmpB[0], prev);
     }
     *out = first;
     return out;

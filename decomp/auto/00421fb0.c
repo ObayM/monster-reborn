@@ -18,8 +18,8 @@ GAME_FN(0x421fb0, THISCALL, void, SharedRef_Release_421fb0, (SharedRef *self)) {
     if (self->next == self) {
         uint32_t obj = self->obj;
         if (obj != 0) {
-            CALL_THIS(0x422030, obj);
-            CALL_CDECL(0x54a2d0, obj);
+            CALL(Obj_Free, obj);
+            CALL(sub_54a2d0, obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;

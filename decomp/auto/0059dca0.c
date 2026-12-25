@@ -6,7 +6,7 @@ GAME_FN(0x59dca0, CDECLCALL, int32_t, sub_59dca0, (uint32_t ptr)) {
     uint32_t callback;
     int32_t count;
 
-    tableIndex = (int32_t)CALL_CDECL(0x59dbe0, (uint32_t)*(uint16_t *)ptr);
+    tableIndex = (int32_t)CALL(Card_FindIndex, (uint32_t)*(uint16_t *)ptr);
     if (tableIndex < 0) {
         return 0;
     }

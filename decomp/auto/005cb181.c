@@ -29,7 +29,7 @@ GAME_FN(0x5cb181, CDECLCALL, uint32_t, GetStringTypeA_5cb181, (uint32_t dwInfoTy
         n = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), codePage, flags, str, len, 0, 0);
         if (n == 0) return 0;
         buf = __builtin_alloca((n * 2 + 3) & ~3u);
-        CALL_CDECL(0x5c9b50, buf, 0, n * 2);
+        CALL(memset_5c9b50, buf, 0, n * 2);
         r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f4), codePage, 1, str, len, buf, n);
         if (r == 0) return 0;
         return CALL_STD(GAME_VAR(uint32_t, 0x5da0dc), dwInfoType, buf, r, charType);

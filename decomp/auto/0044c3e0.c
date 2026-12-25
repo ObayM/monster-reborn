@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs the duel subsystem, initialising every embedded sub-object and registering it in globals */
-GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor_44c3e0, (uint8_t *self)) {
+GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor, (uint8_t *self)) {
     uint8_t *p10;
     uint8_t *edi;
     uint8_t *ebp;
@@ -26,29 +26,29 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor_44c3e0, (uint8_t *self
     FIELD(uint32_t, p10, 0x20) = 0;
     FIELD(uint32_t, p10, 0x1c) = 0;
 
-    CALL_THIS(0x41be80, self + 0x3c);
-    CALL_THIS(0x449330, self + 0x310);
+    CALL(DuelDetail_Ctor, self + 0x3c);
+    CALL(sub_449330, self + 0x310);
 
     edi = self + 0x47c;
-    CALL_STD(0x5c3e67, edi, 0x460, 2, 0x44c730, 0x44c9a0);
-    CALL_THIS(0x40dac0, edi + 0x8c0);
+    CALL(Array_ForEachStride, edi, 0x460, 2, AT_DeckHolder_Ctor, 0x44c9a0);
+    CALL(sub_40dac0, edi + 0x8c0);
     GAME_VAR(uint32_t, 0x5f300c) = (uint32_t)edi;
-    CALL_THIS(0x43c550, edi + 0x160, 0, 0xd, 0);
-    CALL_THIS(0x43c550, edi + 0x220, 0, 0xc, 0);
-    CALL_THIS(0x43c550, edi + 0x2e0, 0, 0xe, 0);
-    CALL_THIS(0x43c550, edi + 0x3a0, 0, 0xf, 0);
-    CALL_THIS(0x43c550, edi + 0x5c0, 1, 0xd, 0);
-    CALL_THIS(0x43c550, edi + 0x680, 1, 0xc, 0);
-    CALL_THIS(0x43c550, edi + 0x740, 1, 0xe, 0);
-    CALL_THIS(0x43c550, edi + 0x800, 1, 0xf, 0);
+    CALL(sub_43c550, edi + 0x160, 0, 0xd, 0);
+    CALL(sub_43c550, edi + 0x220, 0, 0xc, 0);
+    CALL(sub_43c550, edi + 0x2e0, 0, 0xe, 0);
+    CALL(sub_43c550, edi + 0x3a0, 0, 0xf, 0);
+    CALL(sub_43c550, edi + 0x5c0, 1, 0xd, 0);
+    CALL(sub_43c550, edi + 0x680, 1, 0xc, 0);
+    CALL(sub_43c550, edi + 0x740, 1, 0xe, 0);
+    CALL(sub_43c550, edi + 0x800, 1, 0xf, 0);
 
     edi = self + 0xe68;
-    CALL_STD(0x5c3e67, edi, 0x40, 2, 0x47c310, 0x44cc40);
+    CALL(Array_ForEachStride, edi, 0x40, 2, 0x47c310, 0x44cc40);
     ebp = edi + 0x80;
-    CALL_THIS(0x41ae80, ebp);
-    CALL_THIS(0x41ae80, edi + 0x10c);
-    CALL_THIS(0x413db0, ebp, 0x5ebcb4);
-    CALL_THIS(0x413db0, edi + 0x10c, 0x5ebca0);
+    CALL(sub_41ae80, ebp);
+    CALL(sub_41ae80, edi + 0x10c);
+    CALL(sub_413db0, ebp, 0x5ebcb4);
+    CALL(sub_413db0, edi + 0x10c, 0x5ebca0);
     FIELD(uint32_t, edi, 0x20) = 0;
     FIELD(uint32_t, edi, 0x10) = (uint32_t)edi;
     FIELD(uint32_t, edi, 0x60) = 1;
@@ -56,17 +56,17 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor_44c3e0, (uint8_t *self
 
     FIELD(uint32_t, self, 0x1000) = 0x5db230;
     GAME_VAR(uint32_t, 0xa53754) = (uint32_t)(self + 0x1000);
-    CALL_THIS(0x481040, self + 0x1008, 0);
-    CALL_THIS(0x413bc0, self + 0x1160);
-    CALL_THIS(0x45e250, self + 0x1230);
-    CALL_THIS(0x40fbb0, self + 0x12d8);
+    CALL(DuelPhase_Ctor, self + 0x1008, 0);
+    CALL(DuelObj_Construct, self + 0x1160);
+    CALL(sub_45e250, self + 0x1230);
+    CALL(sub_40fbb0, self + 0x12d8);
     FIELD(uint32_t, self, 0x12d8) = 0x5db22c;
     GAME_VAR(uint32_t, 0x5f3404) = (uint32_t)(self + 0x12d8);
-    CALL_THIS(0x40fbb0, self + 0x12ec);
+    CALL(sub_40fbb0, self + 0x12ec);
     FIELD(uint32_t, self, 0x12ec) = 0x5db228;
     GAME_VAR(uint32_t, 0x5f3018) = (uint32_t)(self + 0x12ec);
 
-    CALL_THIS(0x5bfeb0, self + 0x1300,
+    CALL(sub_5bfeb0, self + 0x1300,
               GAME_VAR(uint32_t, 0x5f3288),
               GAME_VAR(uint32_t, 0x5f328c),
               GAME_VAR(uint32_t, 0x5f3290));
@@ -78,10 +78,10 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelSubsystem_Ctor_44c3e0, (uint8_t *self
     edi = self + 0x1324;
     local_14[0] = ORIG_STACK(uint32_t, 0x1c);
     local_14[1] = ORIG_STACK(uint32_t, 0x20);
-    CALL_THIS(0x44c710, edi + 4);
+    CALL(sub_44c710, edi + 4);
     FIELD(uint32_t, edi, 0x0) = 0x5da604;
     local_20 = (uint32_t)edi;
-    CALL_THIS(0x44e060, (uint8_t *)0x5f3328, (uint32_t)local_14, (uint32_t)&local_20);
+    CALL(sub_44e060, (uint8_t *)0x5f3328, (uint32_t)local_14, (uint32_t)&local_20);
 
     FIELD(uint32_t, self, 0x133c) = 0;
     FIELD(uint32_t, self, 0x1338) = 0x5db218;

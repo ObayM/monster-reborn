@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adds two 15-bit RGB555 colors with per-channel saturation and stores the result in self */
-GAME_FN(0x51e830, THISCALL, uint16_t *, Color555_AddSaturate_51e830, (uint16_t *self, uint16_t *other)) {
+GAME_FN(0x51e830, THISCALL, uint16_t *, Color555_AddSaturate, (uint16_t *self, uint16_t *other)) {
     uint16_t s = *self;
     uint16_t o = *other;
 

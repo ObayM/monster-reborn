@@ -2,7 +2,7 @@
 
 /* Handles a mode-dependent scripted action, walking per-group slot lists for matching entries. */
 GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
-    uint32_t uVar7 = CALL_CDECL(0x583440, param_1, 0u) & 0xffu;
+    uint32_t uVar7 = CALL(sub_583440, param_1, 0u) & 0xffu;
     uint32_t uVar4 = (uint32_t)*(const uint16_t *)(param_1 + 8);
 
     if ((param_1[4] & 4u) != 0) {
@@ -17,11 +17,11 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
 
     switch (sel) {
     case 0: {
-        uint32_t r = CALL_CDECL(0x567ad0, uVar4);
+        uint32_t r = CALL(sub_567ad0, uVar4);
         if (r == 0) {
             uint32_t t = (uVar7 != 0) ? 0x8000u : 0u;
-            CALL_CDECL(0x5b9170, (t & 0xffffff00u) | 0xf1u, 10u, 0u, 0u);
-            CALL_CDECL(0x5b9170, t | 0x60u, 0u, 0u, 0u);
+            CALL(Event_Post_5b9170, (t & 0xffffff00u) | 0xf1u, 10u, 0u, 0u);
+            CALL(Event_Post_5b9170, t | 0x60u, 0u, 0u, 0u);
         }
         return 0x78u;
     }
@@ -32,8 +32,8 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
             uint8_t *p = (uint8_t *)(0xa56574u + group * 0xd44u + (uint32_t)n * 4u);
             do {
                 uint16_t v = *(const uint16_t *)p;
-                if (CALL_CDECL(0x5674e0, (uint32_t)(v & 0xfffu), uVar4) != 0) {
-                    CALL_CDECL(0x579660, uVar7, (uint32_t)n,
+                if (CALL(Card_Compatible, (uint32_t)(v & 0xfffu), uVar4) != 0) {
+                    CALL(sub_579660, uVar7, (uint32_t)n,
                                (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
@@ -46,8 +46,8 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
             uint8_t *p = (uint8_t *)(0xa566b4u + group * 0xd44u + (uint32_t)n * 4u);
             do {
                 uint16_t v = *(const uint16_t *)p;
-                if (CALL_CDECL(0x5674e0, (uint32_t)(v & 0xfffu), uVar4) != 0) {
-                    CALL_CDECL(0x579690, uVar7, (uint32_t)n,
+                if (CALL(Card_Compatible, (uint32_t)(v & 0xfffu), uVar4) != 0) {
+                    CALL(sub_579690, uVar7, (uint32_t)n,
                                (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
@@ -63,9 +63,9 @@ GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
             uint8_t *p = (uint8_t *)(0xa56434u + group * 0xd44u + (uint32_t)n * 4u);
             do {
                 uint16_t v = *(const uint16_t *)p;
-                if (CALL_CDECL(0x5674e0, (uint32_t)(v & 0xfffu), uVar4) != 0) {
-                    uint32_t uVar3 = CALL_CDECL(0x5700f0, uVar7, 0xbu, (uint32_t)n);
-                    CALL_CDECL(0x579310, uVar7, (uint32_t)n, uVar3, (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
+                if (CALL(Card_Compatible, (uint32_t)(v & 0xfffu), uVar4) != 0) {
+                    uint32_t uVar3 = CALL(sub_5700f0, uVar7, 0xbu, (uint32_t)n);
+                    CALL(sub_579310, uVar7, (uint32_t)n, uVar3, (uint32_t)(uVar7 != (uint32_t)(param_1[2] & 1u)));
                 }
                 n--;
                 p -= 4;

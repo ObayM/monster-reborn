@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* allocates and initializes a 0x30-byte PcT object */
-GAME_FN(0x546d20, CDECLCALL, uint32_t, PcT_Alloc_546d20, (void)) {
-    uint32_t p = CALL_CDECL(0x54a1d0, 0x30);
+GAME_FN(0x546d20, CDECLCALL, uint32_t, PcT_Alloc, (void)) {
+    uint32_t p = CALL(new_54a1d0, 0x30);
     if (p != 0) {
         *(uint32_t *)(p + 0x00) = 0x5dc8b4;
         *(uint32_t *)(p + 0x08) = 0;

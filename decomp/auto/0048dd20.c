@@ -2,7 +2,7 @@
 
 /* returns whether entry param_1 in the table at 0x5f340c+0x1b8 is greater than zero, if initialized */
 GAME_FN(0x48dd20, CDECLCALL, uint32_t, sub_48dd20, (int32_t index)) {
-    if (CALL_CDECL(0x44b980) == 0) {
+    if (CALL(sub_44b980) == 0) {
         return 0;
     }
     {

@@ -26,14 +26,14 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
         return 0;
 
     cardw = FIELD(uint16_t, param2, 0);
-    id = CALL_CDECL(0x4022e0, (uint32_t)cardw) & 0xffffu;
+    id = CALL(Card_GetId, (uint32_t)cardw) & 0xffffu;
 
     if (id > 0x426u) {
         if (id > 0x46fu) {
             if (id != 0x609u)
                 return 0;
 
-            res = CALL_CDECL(0x583440, (uint32_t)(uintptr_t)param2, 0);
+            res = CALL(sub_583440, (uint32_t)(uintptr_t)param2, 0);
             low = res & 0xffu;
             high = (res >> 8) & 0xffu;
             entry = Table_GetEntry_57fc70(low & 1u, high);
@@ -46,10 +46,10 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
             if (low == p1low && high == p1slot)
                 return 0;
 
-            if ((uint16_t)CALL_CDECL(0x4025d0, entry) == 0x15u)
+            if ((uint16_t)CALL(Bits_Get20, entry) == 0x15u)
                 return 1;
 
-            (void)CALL_CDECL(0x57ed20, low, high, entry);
+            (void)CALL(sub_57ed20, low, high, entry);
             return 0;
         }
 
@@ -85,7 +85,7 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
         return 0;
 
 common_single:
-    res = CALL_CDECL(0x583440, (uint32_t)(uintptr_t)param2, 0);
+    res = CALL(sub_583440, (uint32_t)(uintptr_t)param2, 0);
     low = res & 0xffu;
     high = (res >> 8) & 0xffu;
     entry = Table_GetEntry_57fc70(low & 1u, high);
@@ -98,7 +98,7 @@ common_single:
     if (low == p1low && high == p1slot)
         return 0;
 
-    return ((uint16_t)CALL_CDECL(0x4025d0, entry) == 0x15u) ? 1u : 0u;
+    return ((uint16_t)CALL(Bits_Get20, entry) == 0x15u) ? 1u : 0u;
 
 scan_slots:
     {
@@ -110,7 +110,7 @@ scan_slots:
 
             entry = Table_GetEntry_57fc70(p1low, slot);
             if (entry != 0 && slot != p1slot) {
-                if ((uint16_t)CALL_CDECL(0x4025d0, entry) == 0x15u)
+                if ((uint16_t)CALL(Bits_Get20, entry) == 0x15u)
                     return 1;
             }
         }
@@ -121,7 +121,7 @@ loop_249:
     {
         uint32_t i;
         for (i = 0; i < 2; ++i) {
-            res = CALL_CDECL(0x583440, (uint32_t)(uintptr_t)param2, i);
+            res = CALL(sub_583440, (uint32_t)(uintptr_t)param2, i);
             low = res & 0xffu;
             high = (res >> 8) & 0xffu;
             entry = Table_GetEntry_57fc70(low & 1u, high);
@@ -132,7 +132,7 @@ loop_249:
                 p1slot = (p1w >> 1) & 0x1fu;
 
                 if (!(low == p1low && high == p1slot)) {
-                    if ((uint16_t)CALL_CDECL(0x4025d0, entry) == 0x15u)
+                    if ((uint16_t)CALL(Bits_Get20, entry) == 0x15u)
                         return 1;
                 }
             }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks 6 timed entries against the current (a, b) clock pair; returns index of the first one in the 3..56 window, else -1 */
-GAME_FN(0x4812e0, THISCALL, int32_t, sub_4812e0_4812e0, (void *self)) {
+GAME_FN(0x4812e0, THISCALL, int32_t, sub_4812e0, (void *self)) {
     int32_t a = 0, b = 0;
     uint32_t *vt = *(uint32_t **)self;
     if ((uint8_t)CALL_THIS(vt[1], self) != 0)

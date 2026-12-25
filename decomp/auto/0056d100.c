@@ -2,7 +2,7 @@
 
 /* searches the count-entry table selected by (index & 1) for a value matching key;
    compares only the low 12 bits when the clock returned by 0x44baa0 is <= 1000, else the full word */
-GAME_FN(0x56d100, CDECLCALL, int32_t, Table_FindMatch_56d100, (uint32_t index, uint32_t *key)) {
+GAME_FN(0x56d100, CDECLCALL, int32_t, Table_FindMatch, (uint32_t index, uint32_t *key)) {
     uint32_t esi = (index & 1) * 0xd44u;
     uint32_t i;
     uint32_t *p;
@@ -11,7 +11,7 @@ GAME_FN(0x56d100, CDECLCALL, int32_t, Table_FindMatch_56d100, (uint32_t index, u
         return -1;
     p = (uint32_t *)(0x00a56434u + esi);
     for (i = 0; ; i++) {
-        uint32_t r = CALL_CDECL(0x44baa0);
+        uint32_t r = CALL(sub_44baa0);
         uint32_t match;
         uint32_t count;
 

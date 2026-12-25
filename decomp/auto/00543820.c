@@ -46,7 +46,7 @@ static void ReadLine_CopyForward_543820(uint32_t dst_addr, uint32_t src_addr, ui
     }
 }
 
-GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine_543820, (ReadLineCtx_543820 *self, ReadLineOut_543820 *out))
+GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine, (ReadLineCtx_543820 *self, ReadLineOut_543820 *out))
 {
     uint32_t p = self->ptr;
     if (p == 0) {
@@ -70,7 +70,7 @@ GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine_543820, (ReadLineCtx_54382
         count++;
     }
 
-    uint32_t alloc = CALL_CDECL(0x54a1d0, count + 1);
+    uint32_t alloc = CALL(new_54a1d0, count + 1);
     uint32_t src = self->ptr - count;
     ReadLine_CopyForward_543820(alloc, src, count);
     *(uint8_t *)(uintptr_t)(alloc + count) = 0;
@@ -84,7 +84,7 @@ GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine_543820, (ReadLineCtx_54382
     }
 
     if (len > 0xfffffffd) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     uint32_t outptr = out->ptr;
@@ -103,17 +103,17 @@ GAME_FN(0x543820, THISCALL, uint32_t, Parser_ReadLine_543820, (ReadLineCtx_54382
     }
 
     if (len == 0) {
-        CALL_THIS(0x402850, out, 1);
+        CALL(RefString_Release, out, 1);
         goto cleanup;
     }
     if (out->cap > 0x1f || out->cap < len) {
-        CALL_THIS(0x402850, out, 1);
+        CALL(RefString_Release, out, 1);
         goto do_resize;
     }
     goto do_copy;
 
 do_resize:
-    CALL_THIS(0x402aa0, out, len);
+    CALL(String_Copy, out, len);
 do_copy:
     {
         uint32_t dst = out->ptr;
@@ -123,7 +123,7 @@ do_copy:
     }
 
 cleanup:
-    CALL_CDECL(0x54a2d0, alloc);
+    CALL(sub_54a2d0, alloc);
     self->ptr = self->ptr + 2;
     return 0;
 }

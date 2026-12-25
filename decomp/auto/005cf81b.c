@@ -17,8 +17,8 @@ GAME_FN(0x5cf81b, CDECLCALL, int, crtCompareStringA_5cf81b, (uint32_t locale, ui
         else if (CALL_STD(GAME_VAR(uint32_t, 0x5da0a0), 0, 0, 0x5f3298, 1, 0x5f3298, 1)) *mode = 2;
         else return 0;
     }
-    if (a_length > 0) a_length = CALL_CDECL(0x5cfa98, a, a_length);
-    if (b_length > 0) b_length = CALL_CDECL(0x5cfa98, b, b_length);
+    if (a_length > 0) a_length = CALL(strnlen_5cfa98, a, a_length);
+    if (b_length > 0) b_length = CALL(strnlen_5cfa98, b, b_length);
     if (*mode == 2) return CALL_STD(GAME_VAR(uint32_t, 0x5da0a0), locale, flags, a, a_length, b, b_length);
     if (*mode != 1) return 0;
     if (codepage == 0) codepage = GAME_VAR(uint32_t, 0xa539ec);

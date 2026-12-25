@@ -29,7 +29,7 @@ static int32_t Sar32(int32_t v, unsigned n) {
 }
 
 /* Writes one character to a CRT FILE stream, handling buffering and flushing. */
-GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc_5c7b7e, (uint32_t c, GameFile *file)) {
+GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, GameFile *file)) {
     uint32_t flag0 = file->flag;
     uint32_t fd = file->fd;
     uint32_t cslot = c;
@@ -61,18 +61,18 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc_5c7b7e, (uint32_t c, GameFile *
         if ((f2 & 0x10c) == 0) {
             int skip = 0;
             if (file == (GameFile *)0x5f1c38 || file == (GameFile *)0x5f1c58) {
-                if (CALL_CDECL(0x5cd72b, fd) != 0)
+                if (CALL(sub_5cd72b, fd) != 0)
                     skip = 1;
             }
             if (!skip) {
-                CALL_CDECL(0x5cd6e7, file);
+                CALL(CRT_GetBuf, file);
             }
         }
     }
 
     if ((file->flag & 0x108) == 0) {
         edi = 1;
-        written = CALL_CDECL(0x5cd4f7, fd, (uint32_t)&cslot, 1);
+        written = CALL(IndexedTable_CallLocked, fd, (uint32_t)&cslot, 1);
     } else {
         uint32_t base = file->base;
         uint32_t ptr = file->ptr;
@@ -82,7 +82,7 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc_5c7b7e, (uint32_t c, GameFile *
         file->cnt = file->bufsiz - 1u;
 
         if (edi > 0) {
-            written = CALL_CDECL(0x5cd4f7, fd, base, (uint32_t)edi);
+            written = CALL(IndexedTable_CallLocked, fd, base, (uint32_t)edi);
         } else {
             uint32_t eax;
             if (fd == 0xffffffff) {
@@ -94,7 +94,7 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc_5c7b7e, (uint32_t c, GameFile *
                 eax = entry + off * 0x24u;
             }
             if ((*(uint8_t *)(uintptr_t)(eax + 4u) & 0x20) != 0) {
-                CALL_CDECL(0x5cb381, fd, 0, 2);
+                CALL(sub_5cb381, fd, 0, 2);
             }
         }
 

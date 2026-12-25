@@ -12,12 +12,12 @@ _Static_assert(offsetof(CardSlot, id) == 0 && offsetof(CardSlot, flags) == 2 && 
 GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
     if (GAME_VAR(uint8_t, 0xa55c8e) == 0) {
         a->bits &= 0x1fff;
-        uint32_t bit = (((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3) >> (a->flags & 1);
+        uint32_t bit = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1);
         if ((bit & 1) == 0) {
             uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0x14);
-            uint32_t id = CALL_CDECL(0x402290, (uint32_t)b->id);
-            CALL_CDECL(0x5bdf40, buf, 0x8a, id);
-            CALL_CDECL(0x5bf800, buf);
+            uint32_t id = CALL(sub_402290, (uint32_t)b->id);
+            CALL(Format_ExpandString, buf, 0x8a, id);
+            CALL(sub_5bf800, buf);
         }
         uint32_t al = GAME_VAR(uint8_t, 0xa55c8e);
         uint32_t val = ((al + 1) & 0xff) ^ al;
@@ -25,7 +25,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         return 0;
     }
 
-    uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)a->id) & 0xffff;
+    uint32_t id = CALL(Card_GetId, (uint32_t)a->id) & 0xffff;
     uint32_t esi_val;
     if (id == 0x431) {
         esi_val = 0xf000f0;
@@ -35,31 +35,31 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         esi_val = ORIG_STACK(uint32_t, 0x10);
     }
 
-    uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3) >> (a->flags & 1)) & 1;
+    uint32_t bit = ((((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1)) & 1;
     if (bit != 0) {
         for (uint32_t ebx = 0; ebx < 2; ebx++) {
             uint32_t edi = (uint32_t)(((uint32_t)a->flags & 1) ^ ebx);
             for (uint32_t i = 0; i < 5; i++) {
-                if (CALL_CDECL(0x582520, (uint32_t)b, edi, i) != 0) {
-                    CALL_CDECL(0x592a90, (uint32_t)a, edi, i);
+                if (CALL(Check_582520, (uint32_t)b, edi, i) != 0) {
+                    CALL(sub_592a90, (uint32_t)a, edi, i);
                     return 1;
                 }
             }
-            if ((CALL_CDECL(0x4022e0, (uint32_t)a->id) & 0xffff) == 0x525) {
+            if ((CALL(Card_GetId, (uint32_t)a->id) & 0xffff) == 0x525) {
                 return 1;
             }
         }
         return 1;
     }
 
-    CALL_CDECL(0x5929d0);
-    if (CALL_CDECL(0x5aa440, esi_val) != 0) {
+    CALL(sub_5929d0);
+    if (CALL(sub_5aa440, esi_val) != 0) {
         uint32_t t0 = GAME_VAR(uint32_t, 0xa55048);
         uint32_t t1 = GAME_VAR(uint32_t, 0xa5504c);
         uint32_t t2 = GAME_VAR(uint32_t, 0xa55044);
         uint32_t sum = t1 + t0;
-        if (CALL_CDECL(0x582520, (uint32_t)b, t2, sum) != 0) {
-            if (CALL_CDECL(0x592b00, (uint32_t)a, t2, sum) != 0) {
+        if (CALL(Check_582520, (uint32_t)b, t2, sum) != 0) {
+            if (CALL(sub_592b00, (uint32_t)a, t2, sum) != 0) {
                 return 1;
             }
         }

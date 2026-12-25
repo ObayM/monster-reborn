@@ -17,7 +17,7 @@ GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst)
         int ease = t >= 0 && t < 0x100 ? EASE(t - 0x80) >> 7 : 0;
         int scale = ease / 2 + 0x100, x, y;
 
-        if (t == 0) CALL_CDECL(0x5c03d0, 0x1000001d, 0);
+        if (t == 0) CALL(sub_5c03d0, 0x1000001d, 0);
         if (t < 0) {
             y = FIELD(int, self, 0x24);
             x = FIELD(int, self, 0x20);
@@ -84,9 +84,9 @@ GAME_FN(0x457520, THISCALL, void, DrawDeal_457520, (uint8_t *self, uint32_t dst)
                 PICTURE_SIZE(pic, &shine_w, &shine_h);
                 pic = picture_at(list, 4);
                 PICTURE_SIZE(pic, &glint_w, &glint_h);
-                CALL_THIS(0x4b1160, canvas, 0);
+                CALL(Surface_FillRect_4b1160, canvas, 0);
                 pic = picture_at(list, 4);
-                CALL_THIS(0x4ad9c0, canvas, pic, (shine_w + glint_w) * (base * 2 + 0x280) / 256 - glint_w, 0, 0, 0, 0);
+                CALL(Surface_BlitConvert, canvas, pic, (shine_w + glint_w) * (base * 2 + 0x280) / 256 - glint_w, 0, 0, 0, 0);
                 pic = picture_at(list, 3);
                 CALL_THIS(VIRTUAL(canvas, 0x94), canvas, pic, 0, 0xff, 0, 0xff, 0);
                 CALL_THIS(VIRTUAL(dst, 0xa0), dst, canvas, x - shine_w / 2, y - shine_w / 2, 0, 0, 0);

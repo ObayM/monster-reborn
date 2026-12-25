@@ -9,12 +9,12 @@ GAME_FN(0x46ae80, THISCALL, uint32_t, sub_46ae80, (uint8_t *self, uint32_t a1, u
     FIELD(uint32_t, self, 0x5c) = FIELD(uint32_t, self, 0x54);
     FIELD(uint32_t, self, 0x60) = FIELD(uint32_t, self, 0x58);
 
-    uint32_t r1 = CALL_THIS(0x55c140, 0x5f25e8);
-    uint32_t r2 = CALL_THIS(0x55c140, 0x5f25e8);
+    uint32_t r1 = CALL(MT_Next, 0x5f25e8);
+    uint32_t r2 = CALL(MT_Next, 0x5f25e8);
 
     FIELD(uint32_t, self, 0x3c) = a3;
     FIELD(int32_t, self, 0x38) = (((r1 & 1) != 0) ? 1 : -1) * (int32_t)(r2 & 0x7f);
     FIELD(uint32_t, self, 0x40) = FIELD(uint32_t, self, 0x78);
 
-    return CALL_THIS(0x46ae10, self);
+    return CALL(StartMove_46ae10, self);
 }

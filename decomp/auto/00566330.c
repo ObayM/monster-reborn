@@ -9,7 +9,7 @@ struct PtrArray {
 };
 _Static_assert(offsetof(PtrArray, count) == 4 && offsetof(PtrArray, items) == 8, "PtrArray");
 
-GAME_FN(0x566330, THISCALL, void, PtrArray_Push_566330, (PtrArray *self, uint32_t value)) {
+GAME_FN(0x566330, THISCALL, void, PtrArray_Push, (PtrArray *self, uint32_t value)) {
     /* the store may land on count itself, which is then read again */
     FIELD(uint32_t, self, 8 + (uint32_t)self->count * 4) = value;
     self->count = self->count + 1;

@@ -6,7 +6,7 @@ GAME_FN(0x407be0, CDECLCALL, void, sub_407be0, (void)) {
         uint32_t a = GAME_VAR(uint32_t, 0xa550a0);
         uint32_t c = GAME_VAR(uint16_t, 0xa550a2);
         uint32_t e = GAME_VAR(uint16_t, 0xa550a6);
-        CALL_CDECL(0x403c20, (a & 0xffff) >> 15, c, e);
+        CALL(sub_403c20, (a & 0xffff) >> 15, c, e);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         v ^= ((v + 1) ^ v) & 0x7f;
         GAME_VAR(uint32_t, 0xa558ac) = v;
@@ -27,6 +27,6 @@ GAME_FN(0x407be0, CDECLCALL, void, sub_407be0, (void)) {
             it += 0x10;
         } while (it != end);
     }
-    CALL_CDECL(0x44ba00);
+    CALL(sub_44ba00);
     GAME_VAR(uint32_t, 0xa558ac) = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfff;
 }

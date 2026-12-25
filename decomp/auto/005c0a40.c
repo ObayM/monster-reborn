@@ -2,7 +2,7 @@
 
 /* checks whether the object in slot idx of the table at 0xa5388c returns true from vtable[7]; returns 1 if it does not, 0 if it does or idx < 0 */
 GAME_FN(0x5c0a40, CDECLCALL, uint32_t, sub_5c0a40, (uint32_t param_1)) {
-    int32_t idx = (int32_t)CALL_CDECL(0x5c0f00, param_1);
+    int32_t idx = (int32_t)CALL(Handle_GetIndex, param_1);
     uint32_t r = (uint32_t)idx;
     if (idx < 0) {
         return r & ~0xffu;

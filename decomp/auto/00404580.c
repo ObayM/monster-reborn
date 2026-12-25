@@ -8,39 +8,39 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
     uint32_t list;
 
     if ((GAME_VAR(uint8_t, 0xa558ac) & 0x7f) == 0) {
-        obj = CALL_CDECL(0x54a1d0, 0xa0);
-        if (obj != 0) obj = CALL_THIS(0x4516a0, obj);
+        obj = CALL(new_54a1d0, 0xa0);
+        if (obj != 0) obj = CALL(sub_4516a0, obj);
         ctx = GAME_VAR(uint32_t, 0x5f3280);
         list = ctx + 0x1328;
-        CALL_THIS(0x40c3b0, (uint32_t)loc, 0, 0);
+        CALL(ListNode_Init_40c3b0, (uint32_t)loc, 0, 0);
         CALL_THIS(((uint32_t *)loc[0])[1], (uint32_t)loc);
         if (obj != 0) {
             loc[1] = obj;
             loc[3] = (uint32_t)loc;
             loc[2] = (uint32_t)loc;
         }
-        CALL_THIS(0x40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
-        CALL_THIS(0x40c240, (uint32_t)loc);
+        CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
+        CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
 
-        if (CALL_CDECL(0x44b990) != 0) {
-            obj = CALL_CDECL(0x54a1d0, 0xa0);
-            if (obj != 0) obj = CALL_THIS(0x455d90, obj);
+        if (CALL(GameMode_Is5Or7) != 0) {
+            obj = CALL(new_54a1d0, 0xa0);
+            if (obj != 0) obj = CALL(EffectLayer_Construct, obj);
             ctx = GAME_VAR(uint32_t, 0x5f3280);
             list = ctx + 0x1328;
-            CALL_THIS(0x40c3b0, (uint32_t)loc, 0, 0);
+            CALL(ListNode_Init_40c3b0, (uint32_t)loc, 0, 0);
             CALL_THIS(((uint32_t *)loc[0])[1], (uint32_t)loc);
             if (obj != 0) {
                 loc[1] = obj;
                 loc[3] = (uint32_t)loc;
                 loc[2] = (uint32_t)loc;
             }
-            CALL_THIS(0x40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
-            CALL_THIS(0x40c240, (uint32_t)loc);
+            CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
+            CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
         }
 
-        if (CALL_CDECL(0x44b980) != 0) {
-            obj = CALL_CDECL(0x54a1d0, 0xa4);
-            if (obj != 0) obj = CALL_THIS(0x456100, obj);
+        if (CALL(sub_44b980) != 0) {
+            obj = CALL(new_54a1d0, 0xa4);
+            if (obj != 0) obj = CALL(sub_456100, obj);
             ctx = GAME_VAR(uint32_t, 0x5f3280);
             loc[1] = 0;
             loc[0] = 0x5da438;
@@ -53,8 +53,8 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
                 loc[3] = (uint32_t)loc;
                 loc[2] = (uint32_t)loc;
             }
-            CALL_THIS(0x40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
-            CALL_THIS(0x40c240, (uint32_t)loc);
+            CALL(Vec16_Insert_40c3e0, list, FIELD(uint32_t, list, 8), (uint32_t)loc);
+            CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
         }
 
         {

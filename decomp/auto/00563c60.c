@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Scans the character string on the object and returns whether any token matches the supplied value. */
-GAME_FN(0x563c60, THISCALL, uint32_t, String_ContainsToken_563c60, (void *self, uint32_t token)) {
+GAME_FN(0x563c60, THISCALL, uint32_t, String_ContainsToken, (void *self, uint32_t token)) {
     uint32_t eax = FIELD(uint32_t, self, 0x36c);
     uint8_t *p;
 

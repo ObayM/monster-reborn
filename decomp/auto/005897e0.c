@@ -4,9 +4,9 @@
 GAME_FN(0x5897e0, CDECLCALL, uint16_t, sub_5897e0, (uint8_t *p)) {
     if ((p[4] & 4) == 0) {
         uint32_t b = (*(volatile uint8_t *)(p + 2)) & 1;
-        if (CALL_CDECL(0x56a290, 1u - b, 0xffffffffu) != 0) {
+        if (CALL(sub_56a290, 1u - b, 0xffffffffu) != 0) {
             uint32_t b2 = (*(volatile uint8_t *)(p + 2)) & 1;
-            (void)CALL_CDECL(0x5bcf00, 1u - b2, 0xffffu, 1u);
+            (void)CALL(sub_5bcf00, 1u - b2, 0xffffu, 1u);
         }
     }
     return 0;

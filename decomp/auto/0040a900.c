@@ -39,9 +39,9 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         *(volatile uint16_t *)(frame + 0x8) = (uint16_t)edx;
 
         key_addr = (uint32_t)(uintptr_t)(frame + 0x8);
-        alloc = CALL_CDECL(0x54a1d0, 0x134u);
+        alloc = CALL(new_54a1d0, 0x134u);
         if (alloc != 0) {
-            res = CALL_THIS(0x4571d0, alloc, key_addr, notw, flag, 3u);
+            res = CALL(sub_4571d0, alloc, key_addr, notw, flag, 3u);
         } else {
             res = 0;
         }
@@ -62,9 +62,9 @@ GAME_FN(0x40a900, CDECLCALL, void, sub_40a900, (void)) {
         }
         vec = base + 0x1328u;
         pos = *(uint32_t *)(vec + 8u);
-        CALL_THIS(0x40c3e0, vec, pos, ref_addr);
+        CALL(Vec16_Insert_40c3e0, vec, pos, ref_addr);
         s->vtbl = 0x5da438u;
-        CALL_THIS(0x443050, ref_addr);
+        CALL(SharedRef_Release, ref_addr);
     }
 
     base2 = GAME_VAR(uint32_t, 0x5f3280);

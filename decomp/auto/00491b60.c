@@ -2,7 +2,7 @@
 
 /* constructs a DirectShow wrapper object, optionally binding to a caller-supplied interface */
 GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)) {
-    uint32_t obj = CALL_CDECL(0x54a1d0, 0x40);
+    uint32_t obj = CALL(new_54a1d0, 0x40);
     if (obj == 0) {
         return 0;
     }
@@ -29,14 +29,14 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)
     uint32_t outptr = obj + 0x18u;
 
     if (param_1 == 0) {
-        if ((uint8_t)CALL_THIS(0x491990, obj) != 0) {
+        if ((uint8_t)CALL(sub_491990, obj) != 0) {
             goto success;
         }
         {
             /* original passes &[ebp-0x18] on the guest stack; esp after prologue is ebp-0x28 */
             uint8_t *slot = (uint8_t *)guest_frame() + 0x10;
             *(volatile uint32_t *)slot = 0x5ec8f8u;
-            outptr = CALL_STD(0x5c4fb9, (uint32_t)slot, 0x5e6b98u);
+            outptr = CALL(CxxThrowException_5c4fb9, (uint32_t)slot, 0x5e6b98u);
         }
     }
 
@@ -46,7 +46,7 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, InitDirectShow_491b60, (uint32_t param_1)
         *(volatile uint32_t *)(obj + 0x1c) = param_1;
         uint32_t vtbl2 = *(volatile uint32_t *)param_1;
         CALL_STD(((uint32_t *)vtbl2)[1], param_1);
-        CALL_THIS(0x491a00, obj + 0x3c, 0u);
+        CALL(NetConn_Setup, obj + 0x3c, 0u);
     }
 
 success:

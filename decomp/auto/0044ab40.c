@@ -27,10 +27,10 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
     tmp[2] = 0;
     tmp[3] = 0;
 
-    CALL_THIS(0x403f40, (uint32_t)tmp, arg1, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, (uint32_t)tmp, arg1, 0, GAME_VAR(uint32_t, 0x5da354));
 
     uint32_t edi = (uint32_t)((uint8_t *)self + 0x14);
-    uint32_t r = CALL_THIS(0x55da10, edi, (uint32_t)tmp[0], (uint32_t)tmp[1],
+    uint32_t r = CALL(sub_55da10, edi, (uint32_t)tmp[0], (uint32_t)tmp[1],
                            (uint32_t)tmp[2], (uint32_t)tmp[3]);
     self->field_88 = r;
 
@@ -47,11 +47,11 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
         if (len > 0x13c6) {
             uint32_t cnt = 0x13c6;
             do {
-                CALL_THIS(0x55d8d0, edi, (uint32_t)&arg1);
+                CALL(Stream_GetByte_55d8d0, edi, (uint32_t)&arg1);
                 cnt--;
             } while (cnt != 0);
-            self->field_88 = CALL_THIS(0x44a550, (uint32_t)self, 1);
-            CALL_THIS(0x55d890, edi);
+            self->field_88 = CALL(sub_44a550, (uint32_t)self, 1);
+            CALL(Buffer_Reset, edi);
             return self->field_88;
         } else {
             GAME_VAR(uint16_t, 0xa54f3c) = 0;
@@ -60,6 +60,6 @@ GAME_FN(0x44ab40, THISCALL, uint32_t, sub_44ab40, (Obj44ab40 *self, uint32_t arg
         }
     }
 
-    CALL_THIS(0x55d890, edi);
+    CALL(Buffer_Reset, edi);
     return self->field_88;
 }

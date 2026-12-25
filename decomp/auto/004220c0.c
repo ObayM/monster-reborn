@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::string::rfind(const char *s, size_t pos, size_t n) */
-GAME_FN(0x4220c0, THISCALL, uint32_t, String_RFind_4220c0, (uint8_t *self, const uint8_t *s, uint32_t pos, uint32_t n)) {
+GAME_FN(0x4220c0, THISCALL, uint32_t, String_RFind, (uint8_t *self, const uint8_t *s, uint32_t pos, uint32_t n)) {
     uint32_t size = FIELD(uint32_t, self, 8);
     uint8_t *base;
     uint8_t *p;

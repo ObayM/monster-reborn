@@ -17,8 +17,8 @@ GAME_FN(0x4abdd0, THISCALL, uint32_t, sub_4abdd0, (void *self, uint32_t a, uint3
     r = CALL_THIS(vtbl[0xe0 / 4], self, a, b, flag, 0);
     ORIG_STACK(uint32_t, -20) = 0x4abe0a;
     if (r == 0) {
-        CALL_THIS(0x4ac110, self);
-        CALL_THIS(0x4ac1b0, self, 0);
+        CALL(sub_4ac110, self);
+        CALL(sub_4ac1b0, self, 0);
         ORIG_STACK(uint32_t, -8) = 0x4abe1e;
         return 0;
     }

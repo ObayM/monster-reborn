@@ -30,10 +30,10 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
     s.ref = 0;
     s.prev = 0;
     s.type = 0x5dc8ac;
-    CALL_THIS(0x544140, &s);
+    CALL(SharedHandle_Release, &s);
 
     s.size = size;
-    s.data = CALL_CDECL(0x54a1d0, size);
+    s.data = CALL(new_54a1d0, size);
     s.flag = 1;
     s.prev = (uint32_t)&s;
     s.ref = (uint32_t)&s;
@@ -42,12 +42,12 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
     vtbl = *(uint32_t *)self;
     if (CALL_THIS(*(uint32_t *)(vtbl + 0x38), self, s.data, 0x100) != 0) {
         s.type = 0x5dc8ac;
-        CALL_THIS(0x544140, &s);
+        CALL(SharedHandle_Release, &s);
         return 1;
     }
     if (CALL_STD(GAME_VAR(uint32_t, 0x5da070), s.data, (const char *)0x5eca6c) == 0) {
         s.type = 0x5dc8ac;
-        CALL_THIS(0x544140, &s);
+        CALL(SharedHandle_Release, &s);
         return 1;
     }
 
@@ -73,7 +73,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
                 s.type = 0x5dc8ac;
                 if (ref != 0) {
                     if (ref == (uint32_t)&s) {
-                        CALL_CDECL(0x54a2d0, s.data);
+                        CALL(sub_54a2d0, s.data);
                     } else {
                         uint32_t p, a, b;
                         p = s.prev;
@@ -93,7 +93,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, ReadQuotedArg_543960, (void *self, char *o
             s.type = 0x5dc8ac;
             if (ref != 0) {
                 if (ref == (uint32_t)&s) {
-                    CALL_CDECL(0x54a2d0, s.data);
+                    CALL(sub_54a2d0, s.data);
                     return 1;
                 } else {
                     uint32_t p, a, b;

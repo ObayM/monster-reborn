@@ -27,7 +27,7 @@ GAME_FN(0x493ce0, THISCALL, void, sub_493ce0, (Obj_493ce0 *self)) {
     if (p != 0) {
         c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -46,7 +46,7 @@ GAME_FN(0x493ce0, THISCALL, void, sub_493ce0, (Obj_493ce0 *self)) {
             self->p0c = 0;
             return;
         }
-        CALL_CDECL(0x54a2d0, p - 1);
+        CALL(sub_54a2d0, p - 1);
     }
     self->p04 = 0;
     self->p08 = 0;

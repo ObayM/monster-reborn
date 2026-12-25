@@ -66,7 +66,7 @@ typedef struct WndClassExRaw {
 } WndClassExRaw;
 _Static_assert(offsetof(WndClassExRaw, hIconSm) == 0x2c, "WndClassExRaw");
 
-GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
+GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
         (uint8_t *selfRaw, uint8_t *infoRaw, uint32_t parent)) {
     WinObj *self = (WinObj *)selfRaw;
     WinInfo *info = (WinInfo *)infoRaw;
@@ -76,11 +76,11 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
     self->mode = GAME_VAR(uint8_t, 0xa5374c);
 
     lim = GAME_VAR(uint32_t, 0x5da354);
-    CALL_THIS(0x403f40, (uint32_t)(uintptr_t)&self->strA,
+    CALL(String_AssignSub, (uint32_t)(uintptr_t)&self->strA,
               (uint32_t)(uintptr_t)&info->strA, 0, lim);
 
     lim = GAME_VAR(uint32_t, 0x5da354);
-    CALL_THIS(0x403f40, (uint32_t)(uintptr_t)&self->strB,
+    CALL(String_AssignSub, (uint32_t)(uintptr_t)&self->strB,
               (uint32_t)(uintptr_t)&info->strB, 0, lim);
 
     self->width = info->field20;
@@ -91,12 +91,12 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
         Str16 tmp;
         *(uint8_t *)&tmp = (uint8_t)info->strB.tag;   /* the rest stays unset */
 
-        CALL_THIS(0x402850, (uint32_t)(uintptr_t)&tmp, 0);
+        CALL(RefString_Release, (uint32_t)(uintptr_t)&tmp, 0);
         lim = GAME_VAR(uint32_t, 0x5da354);
-        CALL_THIS(0x403f40, (uint32_t)(uintptr_t)&tmp,
+        CALL(String_AssignSub, (uint32_t)(uintptr_t)&tmp,
                   (uint32_t)(uintptr_t)&info->strB, 0, lim);
 
-        uint32_t standard = CALL_THIS(0x566f30, (uint32_t)(uintptr_t)self,
+        uint32_t standard = CALL_THIS(AT_WndClass_IsStandard, (uint32_t)(uintptr_t)self,
                                       tmp.tag, tmp.buf, tmp.len, tmp.cap);
         if ((uint8_t)standard == 0) {
             GAME_VAR(uint8_t, 0x5eceb8) = 0;
@@ -104,7 +104,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
             WndClassExRaw wc;
             wc.cbSize = 0x30;
             wc.style = 0;
-            wc.lpfnWndProc = 0x567110;
+            wc.lpfnWndProc = AT_WndProc_Dispatch;
             wc.cbClsExtra = 0;
             wc.cbWndExtra = 0;
             wc.hInstance = hInstance;
@@ -138,7 +138,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
 
     if (self->mode != 0) {
         uint32_t screenW;
-        CALL_CDECL(0x566c70, &screenW, &infoRaw);   /* the height goes into info's slot */
+        CALL(GetScreenResolution_566c70, &screenW, &infoRaw);   /* the height goes into info's slot */
         uint32_t screenH = (uint32_t)infoRaw;
 
         uint32_t title = (info->strA.buf != 0) ? info->strA.buf : 0x5da40c;
@@ -151,7 +151,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
         self->hwnd = hwnd;
     } else {
         Rect32 rect;
-        CALL_THIS(0x566e80, (uint32_t)(uintptr_t)self,
+        CALL(Window_AdjustRect, (uint32_t)(uintptr_t)self,
                   (uint32_t)(uintptr_t)&rect,
                   (uint32_t)(uintptr_t)info);
 
@@ -174,12 +174,12 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
 
     if (!(self->mode == 0 && self->width == 0)) {
         if (self->mode == 0 && self->width != 0 && self->height != 0) {
-            CALL_CDECL(0x566c70, &parent, &infoRaw);   /* both arguments' slots are reused */
+            CALL(GetScreenResolution_566c70, &parent, &infoRaw);   /* both arguments' slots are reused */
 
             int32_t ux = (int32_t)(parent - (uint32_t)self->width) >> 1;
             int32_t uy = (int32_t)((uint32_t)infoRaw - (uint32_t)self->height) >> 1;
 
-            CALL_THIS(0x566c90, (uint32_t)(uintptr_t)self, ux, uy);
+            CALL(Window_SetPos, (uint32_t)(uintptr_t)self, ux, uy);
         }
 
         if (self->width != 0 && self->height != 0) {
@@ -211,9 +211,9 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
 
         if ((uint32_t)(uintptr_t)&tmp == (uint32_t)(uintptr_t)src) {
             if (n != 0) {
-                CALL_CDECL(0x5c1d02);
+                CALL(Xran_5c1d02);
             }
-            CALL_THIS(0x404230, (uint32_t)(uintptr_t)&tmp);
+            CALL(Str_Unshare, (uint32_t)(uintptr_t)&tmp);
 
             uint32_t rem = tmp.len - n;
             uint32_t count = (rem < limit) ? rem : limit;
@@ -224,20 +224,20 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
                 uint32_t bytes = rem - count;
                 uint32_t newLen;
 
-                CALL_CDECL(0x5c38c0, dst, srcPtr, bytes);
+                CALL(memmove_5c38c0, dst, srcPtr, bytes);
                 newLen = tmp.len - count;
 
-                if ((uint8_t)CALL_THIS(0x402980, (uint32_t)(uintptr_t)&tmp,
+                if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)(uintptr_t)&tmp,
                                        newLen, 0) != 0) {
-                    CALL_THIS(0x402960, (uint32_t)(uintptr_t)&tmp, newLen);
+                    CALL(sub_402960, (uint32_t)(uintptr_t)&tmp, newLen);
                 }
             }
-            CALL_THIS(0x412bb0, (uint32_t)(uintptr_t)&tmp, 0, 0);
+            CALL(String_Erase, (uint32_t)(uintptr_t)&tmp, 0, 0);
         } else {
             if (n != 0 && n == srcLen) {
                 uint32_t data = (src->buf != 0) ? src->buf : 0x5da40c;
                 if (*(uint8_t *)(uintptr_t)(data - 1) < 0xfe) {
-                    CALL_THIS(0x402850, (uint32_t)(uintptr_t)&tmp, 1);
+                    CALL(RefString_Release, (uint32_t)(uintptr_t)&tmp, 1);
 
                     data = (src->buf != 0) ? src->buf : 0x5da40c;
                     tmp.buf = data;
@@ -248,7 +248,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
                 }
             }
 
-            if ((uint8_t)CALL_THIS(0x402980, (uint32_t)(uintptr_t)&tmp, n, 1) != 0) {
+            if ((uint8_t)CALL(StrBuf_Reserve, (uint32_t)(uintptr_t)&tmp, n, 1) != 0) {
                 uint32_t data = (src->buf != 0) ? src->buf : 0x5da40c;
                 uint8_t *dstp = (uint8_t *)(uintptr_t)tmp.buf;
                 uint8_t *srcp = (uint8_t *)(uintptr_t)data;
@@ -263,18 +263,18 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create_566850,
         }
 
 temp_assigned:
-        uint32_t standard2 = CALL_THIS(0x566f30, (uint32_t)(uintptr_t)self,
+        uint32_t standard2 = CALL_THIS(AT_WndClass_IsStandard, (uint32_t)(uintptr_t)self,
                                        tmp.tag, tmp.buf, tmp.len, tmp.cap);
         if ((uint8_t)standard2 != 0) {
             uint32_t old = CALL_STD(GAME_VAR(uint32_t, 0x5da2e8),
-                                    self->hwnd, 0xfffffffcu, 0x567110);
+                                    self->hwnd, 0xfffffffcu, AT_WndProc_Dispatch);
             self->oldProc = old;
         } else {
             self->oldProc = 0;
         }
     }
 
-    CALL_THIS(0x567300, (uint32_t)(uintptr_t)&self->list,
+    CALL(List_PushBack_567300, (uint32_t)(uintptr_t)&self->list,
               (uint32_t)(uintptr_t)self);
     return 0;
 }

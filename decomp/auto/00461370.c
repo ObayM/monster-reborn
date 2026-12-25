@@ -6,20 +6,20 @@ GAME_FN(0x461370, THISCALL, uint8_t, sub_461370, (uint32_t *self_)) {
     uint16_t buf[16];
     uint32_t r, idx, v;
 
-    r = CALL_CDECL(0x44b980);
+    r = CALL(sub_44b980);
     if (r == 0) {
         return 1;
     }
     if (FIELD(uint8_t, self, 0xdc) != 0) {
         return (r & 0xffffff00u) | 1;
     }
-    r = CALL_CDECL(0x444220);
+    r = CALL(sub_444220);
     if (r == 0) {
-        CALL_CDECL(0x444230);
-        r = CALL_CDECL(0x5bdab0);
+        CALL(sub_444230);
+        r = CALL(SetFlagBit20_5bdab0);
         return r & 0xffffff00u;
     }
-    r = CALL_CDECL(0x444140, buf);
+    r = CALL(Buffer_GetCopy, buf);
     if (r == 0) {
         return 1;
     }

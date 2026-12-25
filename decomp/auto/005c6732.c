@@ -18,24 +18,24 @@ _Static_assert(offsetof(RangeRecord, lo) == 0x00 &&
 GAME_FN(0x5c6732, CDECLCALL, uint32_t, sub_5c6732, (uint32_t p1, uint32_t p2, uint32_t p3,
                                                    uint32_t p4, uint32_t p5, int32_t p6,
                                                    uint32_t p7, uint32_t p8)) {
-    uint8_t *ptd = (uint8_t *)CALL_CDECL(0x5c6db3);
+    uint8_t *ptd = (uint8_t *)CALL(getptd_5c6db3);
     uint32_t start, end;
     RangeRecord *rec;
 
     if (*(uint32_t *)(ptd + 0x68) != 0) {
-        uint32_t r = CALL_CDECL(0x5c337a, p1, p2, p3, p4, p5, p7, p8);
+        uint32_t r = CALL(sub_5c337a, p1, p2, p3, p4, p5, p7, p8);
         if (r != 0) {
             return r;
         }
     }
 
-    rec = (RangeRecord *)CALL_CDECL(0x5c34a5, p5, p7, (uint32_t)p6, &start, &end);
+    rec = (RangeRecord *)CALL(sub_5c34a5, p5, p7, (uint32_t)p6, &start, &end);
     while (start < end) {
         if (rec->lo <= p6 && p6 <= rec->hi) {
             uint32_t computed = (rec->index << 4) + rec->base;
             uint32_t checked = *(uint32_t *)(computed - 0xc);
             if (checked == 0 || *(uint8_t *)(checked + 8) == 0) {
-                CALL_CDECL(0x5c68ed, 
+                CALL(sub_5c68ed, 
                     p1, p2, p3, p4, p5, computed - 0x10, 0, (uint32_t)rec, p7, p8, 1);
             }
         }

@@ -24,7 +24,7 @@ GAME_FN(0x586b30, CDECLCALL, uint16_t, sub_586b30, (uint8_t *p1, uint8_t *p2)) {
     word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
     if ((uint16_t)word != FIELD(uint16_t, p1, 0)) return 0;
 
-    id = CALL_CDECL(0x4022e0, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
+    id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
 
     if (id > 0x426u) {
         if (id > 0x46fu) {
@@ -50,7 +50,7 @@ loop2:
     FIELD(uint32_t, frame, 0x1c) = 0;
     for (;;) {
         cnt = FIELD(uint32_t, frame, 0x1c);
-        CALL_CDECL(0x583470, (uint32_t)(uintptr_t)p2, cnt, (uint32_t)(uintptr_t)(frame + 0x10));
+        CALL(sub_583470, (uint32_t)(uintptr_t)p2, cnt, (uint32_t)(uintptr_t)(frame + 0x10));
         out = FIELD(uint32_t, frame, 0x10);
         lowbyte = out & 0xffu;
         highbyte = (out >> 8) & 0xffu;
@@ -58,13 +58,13 @@ loop2:
         off = cell_off_586b30(bit, highbyte);
         FIELD(uint32_t, frame, 0x14) = off;
         word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-        if (word != 0 && (CALL_CDECL(0x4025d0, word) & 0xffffu) == 0x15u
+        if (word != 0 && (CALL(Bits_Get20, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-            CALL_CDECL(0x575160, lowbyte, highbyte, 1);
-            r = CALL_CDECL(0x578430, (uint32_t)v & 1u, word);
+            CALL(sub_575160, lowbyte, highbyte, 1);
+            r = CALL(sub_578430, (uint32_t)v & 1u, word);
             ev = (r & 0xffff0000u) | ((((uint32_t)v << 15) & 0xffffu) | 0xf1u);
-            CALL_CDECL(0x5b9170, ev, 0xf, 0, 0);
-            CALL_CDECL(0x575160, lowbyte, highbyte, 0);
+            CALL(Event_Post_5b9170, ev, 0xf, 0, 0);
+            CALL(sub_575160, lowbyte, highbyte, 0);
         }
         cnt = FIELD(uint32_t, frame, 0x1c) + 1u;
         FIELD(uint32_t, frame, 0x1c) = cnt;
@@ -77,20 +77,20 @@ loop6:
     for (row = 5; row <= 10; row++) {
         off = cell_off_586b30((uint32_t)v & 1u, row);
         word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-        if (word != 0 && (CALL_CDECL(0x4025d0, word) & 0xffffu) == 0x15u
+        if (word != 0 && (CALL(Bits_Get20, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-            CALL_CDECL(0x575160, (uint32_t)v & 1u, row, 1);
-            CALL_CDECL(0x578430, (uint32_t)v & 1u, word);
+            CALL(sub_575160, (uint32_t)v & 1u, row, 1);
+            CALL(sub_578430, (uint32_t)v & 1u, word);
             ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
-            CALL_CDECL(0x5b9170, ev, 0xf, 0, 0);
-            CALL_CDECL(0x575160, (uint32_t)v & 1u, row, 0);
+            CALL(Event_Post_5b9170, ev, 0xf, 0, 0);
+            CALL(sub_575160, (uint32_t)v & 1u, row, 0);
         }
     }
     FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
     return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;
 
 single:
-    CALL_CDECL(0x583470, (uint32_t)(uintptr_t)p2, 0, (uint32_t)(uintptr_t)(frame + 0x10));
+    CALL(sub_583470, (uint32_t)(uintptr_t)p2, 0, (uint32_t)(uintptr_t)(frame + 0x10));
     out = FIELD(uint32_t, frame, 0x10);
     lowbyte = out & 0xffu;
     highbyte = (out >> 8) & 0xffu;
@@ -100,15 +100,15 @@ single:
     word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
     if (word == 0) return 0;
     if (lowbyte == ((uint32_t)v & 1u) && highbyte == (((uint32_t)v >> 1) & 0x1fu)) return 0;
-    if ((CALL_CDECL(0x4025d0, word) & 0xffffu) != 0x15u) goto single_setflag;
+    if ((CALL(Bits_Get20, word) & 0xffffu) != 0x15u) goto single_setflag;
     if ((FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
-        CALL_CDECL(0x575160, lowbyte, highbyte, 1);
-        CALL_CDECL(0x578430, (uint32_t)v & 1u, word);
+        CALL(sub_575160, lowbyte, highbyte, 1);
+        CALL(sub_578430, (uint32_t)v & 1u, word);
         ev = (((uint32_t)v << 15) & 0xffffu) | 0xf1u;
-        CALL_CDECL(0x5b9170, ev, 0xf, 0, 0);
-        CALL_CDECL(0x575160, lowbyte, highbyte, 0);
+        CALL(Event_Post_5b9170, ev, 0xf, 0, 0);
+        CALL(sub_575160, lowbyte, highbyte, 0);
     }
-    CALL_CDECL(0x577880, (uint32_t)(uintptr_t)p1, (uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
+    CALL(BitFlag_Test, (uint32_t)(uintptr_t)p1, (uint32_t)v & 1u, ((uint32_t)v >> 1) & 0x1fu);
 single_setflag:
     FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x10);
     return ((uint32_t)(uintptr_t)p2) & 0xffff0000u;

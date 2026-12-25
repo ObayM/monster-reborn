@@ -15,5 +15,5 @@ GAME_FN(0x54bc40, THISCALL, uint32_t, sub_54bc40, (ObjVtblRef *self)) {
         CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 8), (void *)(uintptr_t)vtbl, obj);
         self->obj = 0;
     }
-    return CALL_CDECL(0x495690);
+    return CALL(ComThread_Release);
 }

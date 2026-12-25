@@ -5,14 +5,14 @@ GAME_FN(0x4012e0, THISCALL, uint32_t, sub_4012e0, (uint32_t *self, uint32_t arg1
     uint32_t result;
 
     *(uint32_t *)((uint8_t *)self + 0x250) = 1;
-    CALL_CDECL(0x5c31a0, (uint8_t *)self + 0x14c, arg2, 0x103);
+    CALL(Mbsncpy_5c31a0, (uint8_t *)self + 0x14c, arg2, 0x103);
 
-    result = CALL_THIS(0x401260, self);
+    result = CALL(sub_401260, self);
     if ((int32_t)result < 0) {
         return result;
     }
 
-    result = CALL_THIS(0x4014e0, self, arg1);
+    result = CALL(sub_4014e0, self, arg1);
     if ((int32_t)result < 0) {
         return result;
     }

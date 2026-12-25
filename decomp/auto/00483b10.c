@@ -10,32 +10,32 @@ GAME_FN(0x483b10, THISCALL, uint32_t, DuelEffect_Construct_483b10, (uint8_t *sel
     uint8_t *esi = self + 0x18;
     uint32_t s1, s2, p, vt;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint8_t, self, 0x14) = 0;
-    CALL_THIS(0x549520, esi);
+    CALL(sub_549520, esi);
     FIELD(uint32_t, esi, 0) = 0x5da504;
-    CALL_THIS(0x44c710, esi + 0x5c);
+    CALL(sub_44c710, esi + 0x5c);
     FIELD(uint32_t, esi, 0) = 0x5da4b0;
     FIELD(uint8_t, esi, 0x6c) = 0;
     FIELD(uint32_t, esi, 0x78) = 0;
     FIELD(uint32_t, esi, 0x74) = 0;
     FIELD(uint32_t, esi, 0x70) = 0;
     FIELD(uint8_t, esi, 0x7c) = a12;
-    CALL_THIS(0x402850, esi + 0x7c, 0);
+    CALL(RefString_Release, esi + 0x7c, 0);
     FIELD(uint32_t, esi, 0) = 0x5da45c;
     FIELD(uint32_t, self, 0) = 0x5dbc48;
-    s1 = CALL_THIS(0x40e960, (uint32_t)(uintptr_t)str1, (const char *)0x5ebd80, (uint32_t)(uintptr_t)&a12);
-    s2 = CALL_THIS(0x40e960, (uint32_t)(uintptr_t)str2, (const char *)0x5eb5e0, (uint32_t)(uintptr_t)&a13);
-    CALL_CDECL(0x40eed0, (uint32_t)(uintptr_t)t3, s2, s1);
+    s1 = CALL(String_Construct, (uint32_t)(uintptr_t)str1, (const char *)0x5ebd80, (uint32_t)(uintptr_t)&a12);
+    s2 = CALL(String_Construct, (uint32_t)(uintptr_t)str2, (const char *)0x5eb5e0, (uint32_t)(uintptr_t)&a13);
+    CALL(StrCopyAppend_40eed0, (uint32_t)(uintptr_t)t3, s2, s1);
     vt = FIELD(uint32_t, esi, 0);
     CALL_THIS(FIELD(uint32_t, vt, 0), esi, t3[0], t3[1], t3[2], t3[3]);
-    CALL_THIS(0x402850, (uint32_t)(uintptr_t)str2, 1);
+    CALL(RefString_Release, (uint32_t)(uintptr_t)str2, 1);
     p = str1[1];
     if (p != 0) {
         uint8_t c = FIELD(uint8_t, p, -1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             FIELD(uint8_t, p, -1) = (uint8_t)(c - 1);
         }

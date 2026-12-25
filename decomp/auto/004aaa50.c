@@ -8,14 +8,14 @@ GAME_FN(0x4aaa50, THISCALL, uint32_t, sub_4aaa50, (uint8_t *self, int32_t x, int
     uint32_t result;
     uint8_t *p;
 
-    if (CALL_THIS(0x4ac200, self) != 0) {
+    if (CALL(Surface_Lock, self) != 0) {
         return 0;
     }
 
     if (x < 0 || y < 0 ||
         x >= FIELD(int32_t, self, 0x20) ||
         y >= FIELD(int32_t, self, 0x24)) {
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return 0;
     }
 
@@ -29,7 +29,7 @@ GAME_FN(0x4aaa50, THISCALL, uint32_t, sub_4aaa50, (uint8_t *self, int32_t x, int
         p = (uint8_t *)(uintptr_t)(row + (uint32_t)x * 2u);
         result = (uint32_t)FIELD(uint16_t, p, 0);
         result = (result != FIELD(uint32_t, self, 0x64)) ? 0xffu : 0u;
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return result;
 
     case 5:
@@ -37,7 +37,7 @@ GAME_FN(0x4aaa50, THISCALL, uint32_t, sub_4aaa50, (uint8_t *self, int32_t x, int
         p = (uint8_t *)(uintptr_t)(row + (uint32_t)x * 3u);
         result = FIELD(uint32_t, p, 0) & 0xffffffu;
         result = (result != FIELD(uint32_t, self, 0x64)) ? 0xffu : 0u;
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return result;
 
     case 7:
@@ -45,25 +45,25 @@ GAME_FN(0x4aaa50, THISCALL, uint32_t, sub_4aaa50, (uint8_t *self, int32_t x, int
         p = (uint8_t *)(uintptr_t)(row + (uint32_t)x * 4u);
         result = FIELD(uint32_t, p, 0);
         result = (result != FIELD(uint32_t, self, 0x64)) ? 0xffu : 0u;
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return result;
 
     case 10:
     case 11:
         p = (uint8_t *)(uintptr_t)(row + 2u + (uint32_t)x * 4u);
         result = (uint32_t)FIELD(uint8_t, p, 0) << 4;
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return result;
 
     case 12:
     case 13:
         p = (uint8_t *)(uintptr_t)(row + 3u + (uint32_t)x * 4u);
         result = (uint32_t)FIELD(uint8_t, p, 0);
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return result;
 
     default:
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return 0xffu;
     }
 }

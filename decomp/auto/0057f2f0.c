@@ -15,11 +15,11 @@ GAME_FN(0x57f2f0, CDECLCALL, uint32_t, sub_57f2f0, (uint8_t *param_1, uint32_t p
         return 0;
     }
 
-    if (CALL_CDECL(0x56a000, slot) == 0) {
+    if (CALL(CountActiveSlots_56a000, slot) == 0) {
         return 0;
     }
 
     slot = (uint32_t)param_1[2] & 1;
     id = (uint32_t)*(uint16_t *)param_1;
-    return (CALL_CDECL(0x56a430, slot, id) != 0) ? 1u : 0u;
+    return (CALL(sub_56a430, slot, id) != 0) ? 1u : 0u;
 }

@@ -8,7 +8,7 @@ GAME_FN(0x4531c0, THISCALL, uint32_t, sub_4531c0, (uint8_t *self, uint32_t ctx))
     uint32_t *slot18 = (uint32_t *)(frame + 0x18);
 
     uint16_t flags = FIELD(uint16_t, self, 0x14);
-    uint64_t r = CALL_CDECL64(0x45c140,
+    uint64_t r = CALL64(sub_45c140,
                               (uint32_t)(flags & 1),
                               (uint32_t)((flags >> 1) & 0x1f),
                               (uint32_t)((flags >> 6) & 0xff));
@@ -46,7 +46,7 @@ GAME_FN(0x4531c0, THISCALL, uint32_t, sub_4531c0, (uint8_t *self, uint32_t ctx))
         int32_t out14 = (int32_t)*slot14;
         uint32_t x = low - (uint32_t)(out14 / 2);
         uint32_t y = high - (uint32_t)(out18 / 2);
-        return CALL_CDECL(0x422540, ctx, objB, x, y, 0x5a, 0x10000);
+        return CALL(sub_422540, ctx, objB, x, y, 0x5a, 0x10000);
     } else {
         int32_t out14 = (int32_t)*slot14;
         int32_t out18 = (int32_t)*slot18;

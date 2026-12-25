@@ -2,7 +2,7 @@
 
 /* builds a shared rep with an 8-byte header (this[1], this[2]) followed by p2's buffer bytes,
    bumps *p3 by 8, and swaps the rep into p2 (freeing the temporary rep if it was not moved) */
-GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader_45cbc0, (uint32_t *self, uint32_t *p2, uint32_t *p3)) {
+GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader, (uint32_t *self, uint32_t *p2, uint32_t *p3)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t local_addr = (uint32_t)(frame + 0x10);
     volatile uint32_t *loc = (volatile uint32_t *)(frame + 0x10);
@@ -13,7 +13,7 @@ GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader_45cbc0, (uint32_t *self,
     uint32_t *s, *d;
     uint8_t *sb, *db;
 
-    buf = (uint32_t *)CALL_CDECL(0x54a1d0, *len + 8);
+    buf = (uint32_t *)CALL(new_54a1d0, *len + 8);
     loc[1] = (uint32_t)buf;
     loc[0] = 0x5db618;
     loc[3] = local_addr;
@@ -57,7 +57,7 @@ GAME_FN(0x45cbc0, THISCALL, uint32_t, Rep_PrependHeader_45cbc0, (uint32_t *self,
 
     if (ax != 0) {
         if (ax == local_addr) {
-            CALL_CDECL(0x54a2d0, loc[1]);
+            CALL(sub_54a2d0, loc[1]);
             return 0;
         }
         *(volatile uint32_t *)(ax + 0xc) = loc[3];

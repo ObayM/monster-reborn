@@ -11,7 +11,7 @@ _Static_assert(offsetof(BlitRect, left) == 0x00 && offsetof(BlitRect, top) == 0x
                offsetof(BlitRect, right) == 0x08 && offsetof(BlitRect, bottom) == 0x0c, "BlitRect");
 
 /* draws wrapped/normal tile strips through the surface blitter using recycled index slots */
-GAME_FN(0x40e040, THISCALL, uint32_t, Surface_DrawTiles_40e040, (uint8_t *self, uint32_t param)) {
+GAME_FN(0x40e040, THISCALL, uint32_t, Surface_DrawTiles, (uint8_t *self, uint32_t param)) {
     uint32_t out18, out1c, out20;
     int32_t out14;
     uint32_t tempIdx;
@@ -91,7 +91,7 @@ GAME_FN(0x40e040, THISCALL, uint32_t, Surface_DrawTiles_40e040, (uint8_t *self, 
         arr78 = FIELD(uint32_t, self, 0x78);
         item = FIELD(uint32_t, (uint8_t *)arr78, tempIdx * 8 + 4);
 
-        CALL_THIS(0x4ad9c0, self + 0xa4, item, 0, (uint32_t)diff,
+        CALL(Surface_BlitConvert, self + 0xa4, item, 0, (uint32_t)diff,
                   (uint32_t)&rect34, 0, 0);
 
         rect24.bottom = out14;
@@ -112,7 +112,7 @@ GAME_FN(0x40e040, THISCALL, uint32_t, Surface_DrawTiles_40e040, (uint8_t *self, 
 
     arr78 = FIELD(uint32_t, self, 0x78);
     item = FIELD(uint32_t, (uint8_t *)arr78, tempIdx * 8 + 4);
-    CALL_THIS(0x4ad9c0, self + 0xa4, item, 0, 0, (uint32_t)&rect24, 0, 0);
+    CALL(Surface_BlitConvert, self + 0xa4, item, 0, 0, (uint32_t)&rect24, 0, 0);
 
     slot = param;
     obj68 = FIELD(uint32_t, self, 0x68);

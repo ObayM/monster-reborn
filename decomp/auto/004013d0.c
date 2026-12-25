@@ -43,7 +43,7 @@ typedef struct LocalDesc {
 _Static_assert(offsetof(LocalDesc, buf) == 0x08, "LocalDesc");
 
 /* finds the queued job with the given id, copies its path and locks a buffer through the interface */
-GAME_FN(0x4013d0, THISCALL, int32_t, Queue_StartJob_4013d0, (QueueObj *self, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x4013d0, THISCALL, int32_t, Queue_StartJob, (QueueObj *self, uint32_t param_2, uint32_t param_3)) {
     uint16_t buf[0x104];
     LocalDesc desc;
     JobNode *sent = &self->sentinel;
@@ -63,7 +63,7 @@ GAME_FN(0x4013d0, THISCALL, int32_t, Queue_StartJob_4013d0, (QueueObj *self, uin
         hr = (int32_t)0x80004005;
     } else {
         self->f280 = 1;
-        CALL_CDECL(0x401d10, (uint32_t)buf, (uint32_t)self->path, 0x104);
+        CALL(sub_401d10, (uint32_t)buf, (uint32_t)self->path, 0x104);
         desc.size = 0x18;
         desc.flags = 1;
         desc.buf = buf;

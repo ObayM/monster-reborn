@@ -17,7 +17,7 @@ GAME_FN(0x48d260, THISCALL, void, sub_48d260, (uint8_t *self, uint32_t *arg)) {
     g = GAME_VAR(uint32_t, 0x5f2fb8);
 
     if (*(uint32_t *)(g + 0x3b4) == 0) {
-        uint32_t res = CALL_CDECL(0x54d760);
+        uint32_t res = CALL(sub_54d760);
         v = *(uint32_t *)(g + 0x3b0);
         CALL_THIS(*(uint32_t *)(v + 4), (void *)(g + 0x3b0));
         if (res != 0) {

@@ -14,12 +14,12 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t p
     for (i = 0; i < 5; i++) {
         id = *(uint32_t *)(tblA + i * 0x90) & 0xfff;
         if (id == 0) continue;
-        if (CALL_CDECL(0x56c460, param_1, i) != 0) continue;
+        if (CALL(sub_56c460, param_1, i) != 0) continue;
         entry = *(uint32_t *)(tblA + i * 0x90);
         code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-        if (CALL_CDECL(0x56b440, id, code) != 0) continue;
-        if ((CALL_CDECL(0x4022e0, id) & 0xffff) != p2 &&
-            (CALL_CDECL(0x4022e0, id) & 0xffff) != (uint32_t)(p2 + 2000)) continue;
+        if (CALL(sub_56b440, id, code) != 0) continue;
+        if ((CALL(Card_GetId, id) & 0xffff) != p2 &&
+            (CALL(Card_GetId, id) & 0xffff) != (uint32_t)(p2 + 2000)) continue;
         res = i + 0x4000;
         if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
     }
@@ -31,9 +31,9 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t p
             id = entry & 0xfff;
             if (id != 0) {
                 code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-                if (CALL_CDECL(0x56b440, id, code) == 0) {
-                    if ((CALL_CDECL(0x4022e0, id) & 0xffff) == p2 ||
-                        (CALL_CDECL(0x4022e0, id) & 0xffff) == (uint32_t)(p2 + 2000)) {
+                if (CALL(sub_56b440, id, code) == 0) {
+                    if ((CALL(Card_GetId, id) & 0xffff) == p2 ||
+                        (CALL(Card_GetId, id) & 0xffff) == (uint32_t)(p2 + 2000)) {
                         res = i + 0x8000;
                         if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
                     }
@@ -46,11 +46,11 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t p
     for (i = 0; i < 5; i++) {
         id = *(uint32_t *)(tblA + i * 0x90) & 0xfff;
         if (id == 0) continue;
-        if (CALL_CDECL(0x56c460, param_1, i) != 0) continue;
+        if (CALL(sub_56c460, param_1, i) != 0) continue;
         entry = *(uint32_t *)(tblA + i * 0x90);
         code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-        if (CALL_CDECL(0x56b440, id, code) != 0) continue;
-        if (CALL_CDECL(0x568580, id) == 0) continue;
+        if (CALL(sub_56b440, id, code) != 0) continue;
+        if (CALL(Card_IsSpecialId_568580, id) == 0) continue;
         res = i + 0x4000;
         if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
     }
@@ -62,8 +62,8 @@ GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t p
             id = entry & 0xfff;
             if (id != 0) {
                 code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-                if (CALL_CDECL(0x56b440, id, code) == 0) {
-                    if (CALL_CDECL(0x568580, id) != 0) {
+                if (CALL(sub_56b440, id, code) == 0) {
+                    if (CALL(Card_IsSpecialId_568580, id) != 0) {
                         res = i + 0x8000;
                         if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
                     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* cursor hit-test against the card grid; updates hover index at +0x42c */
-GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80_47de80, (uint8_t *self)) {
+GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80, (uint8_t *self)) {
     uint8_t *g = GAME_VAR(uint8_t *, 0x5f33e4);
     uint8_t *fr = (uint8_t *)guest_frame();
     int32_t *px = (int32_t *)(fr + 0x10);
@@ -47,34 +47,34 @@ GAME_FN(0x47de80, THISCALL, uint32_t, sub_47de80_47de80, (uint8_t *self)) {
     FIELD(int32_t, self, 0x42c) = (int32_t)0xfffffff7;
 
     if (FIELD(uint8_t, self, 0x43d) != 0) {
-        r = CALL_THIS(0x47ddc0, self, x, y, 0xd);
+        r = CALL(sub_47ddc0, self, x, y, 0xd);
         if ((uint8_t)r) {
             FIELD(int32_t, self, 0x42c) = (int32_t)0xfffffffd;
             return r;
         }
-        r = CALL_THIS(0x47ddc0, self, x, y, 0x10);
+        r = CALL(sub_47ddc0, self, x, y, 0x10);
         if ((uint8_t)r) {
             FIELD(int32_t, self, 0x42c) = (int32_t)0xfffffffe;
             return r;
         }
     }
 
-    r = CALL_THIS(0x47ddc0, self, x, y, 1);
+    r = CALL(sub_47ddc0, self, x, y, 1);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = (int32_t)0xffffffff;
         return r;
     }
-    r = CALL_THIS(0x47ddc0, self, x, y, 1);
+    r = CALL(sub_47ddc0, self, x, y, 1);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = (int32_t)0xffffffff;
         return r;
     }
-    r = CALL_THIS(0x47ddc0, self, x, y, 5);
+    r = CALL(sub_47ddc0, self, x, y, 5);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = 0x32;
         return r;
     }
-    r = CALL_THIS(0x47ddc0, self, x, y, 7);
+    r = CALL(sub_47ddc0, self, x, y, 7);
     if ((uint8_t)r) {
         FIELD(int32_t, self, 0x42c) = 0x33;
         return r;

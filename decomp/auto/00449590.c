@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destructor-like teardown of a game object, releasing embedded containers and refcounted strings */
-GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor_449590, (uint32_t self)) {
+GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor, (uint32_t self)) {
     FIELD(uint32_t, self, 0x15c) = 0x5da700;
 
     {
@@ -29,14 +29,14 @@ GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor_449590, (uint32_t self))
     FIELD(uint32_t, self, 0x160) = 0;
     FIELD(uint32_t, self, 0x15c) = 0x5da448;
 
-    CALL_THIS(0x45cfe0, self + 0x140);
+    CALL(sub_45cfe0, self + 0x140);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0x134);
         if (p != 0) {
             uint8_t c = *(uint8_t *)(p - 1);
             if (c == 0 || c == 0xff) {
-                CALL_CDECL(0x54a2d0, p - 1);
+                CALL(sub_54a2d0, p - 1);
             } else {
                 *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
             }
@@ -49,16 +49,16 @@ GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor_449590, (uint32_t self))
     FIELD(uint32_t, self, 0xb4) = 0x5da4b0;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0xb4, 0x7fffffff);
 
-    CALL_THIS(0x41cdc0, self + 0x110);
-    CALL_THIS(0x41cd70, self + 0x110);
-    CALL_THIS(0x549630, self + 0xb4);
+    CALL(Vec_ClearOwned, self + 0x110);
+    CALL(OwnVec_Clear, self + 0x110);
+    CALL(sub_549630, self + 0xb4);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0xa8);
         if (p != 0) {
             uint8_t c = *(uint8_t *)(p - 1);
             if (c == 0 || c == 0xff) {
-                CALL_CDECL(0x54a2d0, p - 1);
+                CALL(sub_54a2d0, p - 1);
             } else {
                 *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
             }
@@ -74,10 +74,10 @@ GAME_FN(0x449590, THISCALL, uint32_t, Object_Destructor_449590, (uint32_t self))
     {
         uint32_t last = FIELD(uint32_t, self, 0x8c);
         uint32_t first = FIELD(uint32_t, self, 0x88);
-        CALL_THIS(0x413950, self + 0x84, first, last);
+        CALL(Vec_Erase, self + 0x84, first, last);
     }
-    CALL_THIS(0x41cd70, self + 0x84);
-    CALL_THIS(0x549630, self + 0x28);
+    CALL(OwnVec_Clear, self + 0x84);
+    CALL(sub_549630, self + 0x28);
 
-    return CALL_THIS(0x45cfe0, self);
+    return CALL(sub_45cfe0, self);
 }

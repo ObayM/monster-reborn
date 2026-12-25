@@ -43,12 +43,12 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                 for (;;) {
                     uint32_t raw = cards[i];
                     uint32_t id = raw & 0xfffu;
-                    uint32_t r = CALL_CDECL(0x4022e0, id);
+                    uint32_t r = CALL(Card_GetId, id);
                     uint32_t matched = ((uint16_t)r == 0x39u);
 
                     if (!matched) {
                         id = cards[i] & 0xfffu;
-                        r = CALL_CDECL(0x4022e0, id);
+                        r = CALL(Card_GetId, id);
                         matched = ((uint16_t)r == 0x76du);
                     }
 
@@ -80,7 +80,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                             (uint16_t)((FIELD(uint32_t, pkt, 0x02) & 0xc37fu) |
                                        0x340u);
 
-                        if (CALL_CDECL(0x57eac0, (uint32_t)pkt, 0) != 0) {
+                        if (CALL(Card_TryPlay, (uint32_t)pkt, 0) != 0) {
                             uint16_t old = GAME_VAR(uint16_t, 0xa577fc);
                             GAME_VAR(uint16_t, 0xa577fc) =
                                 (uint16_t)(((uint32_t)old & 0xff0au) | 0x0au);
@@ -101,26 +101,26 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
     case 1: {
         uint32_t a1, a2;
 
-        CALL_CDECL(0x579810);
+        CALL(sub_579810);
 
         a1 = (((uint32_t)FIELD(uint8_t, recP, 0) >> 6) & 1u) ^ p;
         a2 = FIELD(uint32_t, recP, 0x0c);
-        CALL_CDECL(0x578540, a1, a2, (uint32_t)recOpp, (uint32_t)recP);
+        CALL(sub_578540, a1, a2, (uint32_t)recOpp, (uint32_t)recP);
 
         a1 = (((uint32_t)FIELD(uint8_t, recOpp, 0) >> 6) & 1u) ^ bit1;
         a2 = FIELD(uint32_t, recOpp, 0x0c);
-        CALL_CDECL(0x578540, a1, a2, (uint32_t)recP, (uint32_t)recOpp);
+        CALL(sub_578540, a1, a2, (uint32_t)recP, (uint32_t)recOpp);
 
-        CALL_CDECL(0x579890);
+        CALL(sub_579890);
         break;
     }
 
     case 2:
-        CALL_CDECL(0x59d090);
+        CALL(sub_59d090);
         break;
 
     case 10:
-        CALL_CDECL(0x5bcf40, bit1, 0x39u);
+        CALL(sub_5bcf40, bit1, 0x39u);
         break;
 
     case 11: {
@@ -139,11 +139,11 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                 for (;;) {
                     uint32_t raw = cards[i];
                     uint32_t id = raw & 0xfffu;
-                    uint32_t r = CALL_CDECL(0x4022e0, id);
+                    uint32_t r = CALL(Card_GetId, id);
                     uint32_t matched = ((uint16_t)r == 0x39u);
 
                     if (!matched) {
-                        r = CALL_CDECL(0x4022e0, id);
+                        r = CALL(Card_GetId, id);
                         matched = ((uint16_t)r == 0x76du);
                     }
 
@@ -154,11 +154,11 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                         uint32_t value = bit12 + top * 2u;
                         uint32_t ev = bit1 ? 0x80eau : 0x00eau;
 
-                        CALL_CDECL(0x5783c0, bit1, 0x0bu, id, value);
+                        CALL(Event_PostCardEvent, bit1, 0x0bu, id, value);
                         FIELD(uint32_t, recOpp, 0x0c) = 0;
-                        CALL_CDECL(0x5b9170, ev, 0, 0, 0);
-                        CALL_CDECL(0x575a10, bit1, i);
-                        CALL_CDECL(0x59d040, bit1);
+                        CALL(Event_Post_5b9170, ev, 0, 0, 0);
+                        CALL(sub_575a10, bit1, i);
+                        CALL(sub_59d040, bit1);
                         break;
                     }
 

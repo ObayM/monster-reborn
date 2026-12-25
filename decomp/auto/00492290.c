@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* write/read helper: calls the underlying stream's vtable[3](buf,count); on a short result with the flag set, calls vtable[4]() and retries for the remainder */
-GAME_FN(0x492290, THISCALL, int32_t, Stream_Transfer_492290, (uint8_t *self, uint32_t buf, uint32_t count)) {
+GAME_FN(0x492290, THISCALL, int32_t, Stream_Transfer, (uint8_t *self, uint32_t buf, uint32_t count)) {
     uint32_t *obj;
     uint32_t done, more;
     if (count == 0 || buf == 0) {

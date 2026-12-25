@@ -66,17 +66,17 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile_5ce163, (const char *path, u
     else if (oflag & 0x10)
         attrs |= 0x10000000;
 
-    fd = CALL_CDECL(0x5cddef);
+    fd = CALL(AllocIoSlot_5cddef);
     if (fd == 0xffffffff) {
-        *(uint32_t *)CALL_CDECL(0x5c8513) = 0x18;
-        *(uint32_t *)CALL_CDECL(0x5c851c) = 0;
+        *(uint32_t *)CALL(sub_5c8513) = 0x18;
+        *(uint32_t *)CALL(sub_5c851c) = 0;
         return 0xffffffff;
     }
 
     handle = CALL_STD(GAME_VAR(uint32_t, 0x5da190), path, access, share, &sa, disp, attrs, 0);
     if (handle == 0xffffffff) {
         uint32_t err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
-        CALL_CDECL(0x5c84a0, err);
+        CALL(DosMapErr_5c84a0, err);
         result = 0xffffffff;
         goto done;
     }
@@ -85,14 +85,14 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile_5ce163, (const char *path, u
         uint32_t err;
         CALL_STD(GAME_VAR(uint32_t, 0x5da1c0), handle);
         err = CALL_STD(GAME_VAR(uint32_t, 0x5da1b0));
-        CALL_CDECL(0x5c84a0, err);
+        CALL(DosMapErr_5c84a0, err);
         result = 0xffffffff;
         goto done;
     }
     if (ftype == 2) flags |= 0x40;
     else if (ftype == 3) flags |= 8;
 
-    CALL_CDECL(0x5cdf12, fd, handle);
+    CALL(SetOsfHandle_5cdf12, fd, handle);
     flags |= 1;
     tmp = flags & 0x48;
     entry = (uint8_t *)(GAME_VAR(uint32_t *, 0xa585c0)[(int32_t)fd >> 5] + (fd & 0x1f) * 0x24 + 4);
@@ -101,26 +101,26 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile_5ce163, (const char *path, u
     *entry = flags;
 
     if (tmp == 0 && (flags & 0x80) && (oflag & 2)) {
-        pos = CALL_CDECL(0x5cb3e6, fd, 0xffffffff, 2);
+        pos = CALL(CRT_lseek, fd, 0xffffffff, 2);
         if (pos == 0xffffffff) {
-            if (*(uint32_t *)CALL_CDECL(0x5c851c) != 0x83) {
-                CALL_CDECL(0x5caf3f, fd);
+            if (*(uint32_t *)CALL(sub_5c851c) != 0x83) {
+                CALL(CRT_Close, fd);
                 result = 0xffffffff;
                 goto done;
             }
         } else {
             uint32_t r;
             ch = 0;
-            r = CALL_CDECL(0x5cb756, fd, &ch, 1);
+            r = CALL(CRT_Read, fd, &ch, 1);
             if (r == 0 && ch == 0x1a) {
-                if (CALL_CDECL(0x5cf45a, fd, pos) == 0xffffffff) {
-                    CALL_CDECL(0x5caf3f, fd);
+                if (CALL(File_SetLength, fd, pos) == 0xffffffff) {
+                    CALL(CRT_Close, fd);
                     result = 0xffffffff;
                     goto done;
                 }
             }
-            if (CALL_CDECL(0x5cb3e6, fd, 0, 0) == 0xffffffff) {
-                CALL_CDECL(0x5caf3f, fd);
+            if (CALL(CRT_lseek, fd, 0, 0) == 0xffffffff) {
+                CALL(CRT_Close, fd);
                 result = 0xffffffff;
                 goto done;
             }
@@ -132,11 +132,11 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile_5ce163, (const char *path, u
     }
     result = fd;
 done:
-    CALL_CDECL(0x5ce0ae, fd);
+    CALL(CRT_LeaveLock, fd);
     return result;
 
 bad:
-    *(uint32_t *)CALL_CDECL(0x5c8513) = 0x16;
-    *(uint32_t *)CALL_CDECL(0x5c851c) = 0;
+    *(uint32_t *)CALL(sub_5c8513) = 0x16;
+    *(uint32_t *)CALL(sub_5c851c) = 0;
     return 0xffffffff;
 }

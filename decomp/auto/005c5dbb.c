@@ -5,7 +5,7 @@ GAME_FN(0x5c5dbb, CDECLCALL, uint32_t, sub_5c5dbb, (uint8_t *param_1, uint8_t *p
     if (GAME_VAR(uint32_t, 0xa5972c) != 0) {
         uint32_t p = (uint32_t)param_1;
         uint32_t end = (uint32_t)param_2;
-        CALL_CDECL(0x5c646e, 0x19);
+        CALL(CrtLock_5c646e, 0x19);
         for (;;) {
             uint8_t c;
             if (p > end)
@@ -19,16 +19,16 @@ GAME_FN(0x5c5dbb, CDECLCALL, uint32_t, sub_5c5dbb, (uint8_t *param_1, uint8_t *p
             }
             p++;
             if (p == end) {
-                CALL_CDECL(0x5c64cf, 0x19);
+                CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
                 return 0xffffffffu;
             }
             if (*(uint8_t *)p == 0) {
-                CALL_CDECL(0x5c64cf, 0x19);
+                CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
                 return 0;
             }
             p++;
         }
-        CALL_CDECL(0x5c64cf, 0x19);
+        CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
     }
     return 0;
 }

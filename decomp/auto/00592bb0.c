@@ -2,11 +2,11 @@
 
 /* maps a 16-bit card code to a message id (or formatted message) and displays it */
 static uint32_t ShowCardMsg_592bb0(uint32_t id) {
-    return CALL_CDECL(0x5bf800, id);
+    return CALL(sub_5bf800, id);
 }
 
-GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage_592bb0, (const uint16_t *code)) {
-    uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)*code) & 0xffffu;
+GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code)) {
+    uint32_t id = CALL(Card_GetId, (uint32_t)*code) & 0xffffu;
     uint8_t buf1[256];
     uint8_t buf2[256];
     uint32_t v;
@@ -26,8 +26,8 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage_592bb0, (const uint16_t 
     case 0x1d4:
     case 0x3f1: return ShowCardMsg_592bb0(0x6b);
     case 0x1f3:
-        CALL_CDECL(0x5bdf40, (uint32_t)buf1, 0x6c, 0x1f5);
-        return CALL_CDECL(0x5bf800, (uint32_t)buf1);
+        CALL(Format_ExpandString, (uint32_t)buf1, 0x6c, 0x1f5);
+        return CALL(sub_5bf800, (uint32_t)buf1);
     case 0x1f4:
     case 0x3ff:
     case 0x4bb:
@@ -61,23 +61,23 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage_592bb0, (const uint16_t 
     case 0x4c4: return ShowCardMsg_592bb0(0x96);
     case 0x4de: return ShowCardMsg_592bb0(0x44);
     case 0x4e0:
-        v = CALL_CDECL(0x402460, 0x15);
-        v = CALL_CDECL(0x402290, v);
-        CALL_CDECL(0x5bdf40, (uint32_t)buf2, 0x97, v);
-        CALL_CDECL(0x5bdf40, (uint32_t)buf1, (uint32_t)buf2, 0x207);
-        return CALL_CDECL(0x5bf800, (uint32_t)buf1);
+        v = CALL(Card_GetIntID, 0x15);
+        v = CALL(sub_402290, v);
+        CALL(Format_ExpandString, (uint32_t)buf2, 0x97, v);
+        CALL(Format_ExpandString, (uint32_t)buf1, (uint32_t)buf2, 0x207);
+        return CALL(sub_5bf800, (uint32_t)buf1);
     case 0x4e7:
-        CALL_CDECL(0x5bdf40, (uint32_t)buf1, 0x98, 0x1fb);
-        return CALL_CDECL(0x5bf800, (uint32_t)buf1);
+        CALL(Format_ExpandString, (uint32_t)buf1, 0x98, 0x1fb);
+        return CALL(sub_5bf800, (uint32_t)buf1);
     case 0x524: return ShowCardMsg_592bb0(0x7d);
     case 0x527: return ShowCardMsg_592bb0(0x7e);
     case 0x539: return ShowCardMsg_592bb0(0x9d);
     case 0x589: return ShowCardMsg_592bb0(0x9e);
     case 0x594:
-        v = CALL_CDECL(0x402460, 0x57d);
-        v = CALL_CDECL(0x402290, v);
-        CALL_CDECL(0x5bdf40, (uint32_t)buf1, 0x99, v);
-        return CALL_CDECL(0x5bf800, (uint32_t)buf1);
+        v = CALL(Card_GetIntID, 0x57d);
+        v = CALL(sub_402290, v);
+        CALL(Format_ExpandString, (uint32_t)buf1, 0x99, v);
+        return CALL(sub_5bf800, (uint32_t)buf1);
     case 0x5ed:
     case 0x5ef: return ShowCardMsg_592bb0(0x57);
     case 0x5f9: return ShowCardMsg_592bb0(0xa3);

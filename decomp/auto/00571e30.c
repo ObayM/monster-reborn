@@ -10,8 +10,8 @@ GAME_FN(0x571e30, CDECLCALL, uint32_t, Command_571e30, (void))
         return player * SIDE;
     }
     if (step == 1) {
-        CALL_CDECL(0x5675c0, &MOVING, 0xa56574 + player * SIDE);
-        CALL_CDECL(0x5691d0, player, ARG(1));
+        CALL(CopyWord_5675c0, &MOVING, 0xa56574 + player * SIDE);
+        CALL(sub_5691d0, player, ARG(1));
         show_move(MOVING, player | 0x1a, PILE_SPOT(player, 0xb, COUNT(player, 4) - 1));
         return NEXT_STEP();
     }

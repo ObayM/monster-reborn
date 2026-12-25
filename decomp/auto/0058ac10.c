@@ -6,7 +6,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
     uint16_t w0, w2;
     int32_t sres;
 
-    CALL_CDECL(0x40cab0u);
+    CALL(Table_GetEntry);
 
     if (FIELD(uint8_t, p, 4) & 4u) return 0u;
 
@@ -17,14 +17,14 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
     case 0:
         w2 = FIELD(uint16_t, p, 2);
         arg = (((uint32_t)w2 << 15) & 0xffffu) | 0x60u;
-        CALL_CDECL(0x5b9170u, arg, 0u, 0u, 0u);
+        CALL(Event_Post_5b9170, arg, 0u, 0u, 0u);
         return 100u;
 
     case 1:
         bit = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL_CDECL(0x40cab0u);
+        r = CALL(Table_GetEntry);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL_CDECL(0x5ada20u, flag, r, 1u, 0u, 0u, 0xdu, bit);
+        CALL(sub_5ada20, flag, r, 1u, 0u, 0u, 0xdu, bit);
         return 0x7bu;
 
     case 2:
@@ -32,9 +32,9 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
 
     case 3:
         w0 = FIELD(uint16_t, p, 0);
-        r = CALL_CDECL(0x4022e0u, (uint32_t)w0);
+        r = CALL(Card_GetId, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL_CDECL(0x40c940u, flag, 6u, r & 0xffffu, 0u);
+        CALL(sub_40c940, flag, 6u, r & 0xffffu, 0u);
         return 0x7du;
 
     case 4:
@@ -42,38 +42,38 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
 
     case 5:
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL_CDECL(0x56a000u, flag);
+        r = CALL(CountActiveSlots_56a000, flag);
         if (r == 0u) return 0u;
 
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL_CDECL(0x570b40u, flag);
+        r = CALL(sub_570b40, flag);
         if (r == 0u) return 0u;
 
         w0 = FIELD(uint16_t, p, 0);
-        obj = CALL_CDECL(0x4022e0u, (uint32_t)w0);
+        obj = CALL(Card_GetId, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        chk = CALL_CDECL(0x599e30u, flag, obj, 0u);
+        chk = CALL(Selection_Build, flag, obj, 0u);
 
         if (chk != 0u) {
             w2 = FIELD(uint16_t, p, 2);
             uvar4 = (chk & 0xffff0000u) | (uint32_t)(w2 & 1u);
-            bit = (((GAME_VAR(uint32_t, 0xa54e5c) >> 1) & 3u) >> (uvar4 & 31u)) & 1u;
+            bit = (((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> (uvar4 & 31u)) & 1u;
             if (bit == 0u) {
-                CALL_CDECL(0x5bf800u, 0x2fu);
-                CALL_CDECL(0x5bf9a0u, 1u, 0u);
+                CALL(sub_5bf800, 0x2fu);
+                CALL(SetGlobalPair_5bf9a0, 1u, 0u);
                 return 0x7fu;
             }
 
             flag = (uint32_t)(FIELD(uint16_t, p, 2) & 1u);
             w0 = FIELD(uint16_t, p, 0);
-            r = CALL_CDECL(0x5af5a0u, flag, (uint32_t)w0, 0u);
+            r = CALL(sub_5af5a0, flag, (uint32_t)w0, 0u);
             sres = (int32_t)r;
             return (sres < 0) ? 0u : 0x7du;
         } else {
             flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-            bit = (((GAME_VAR(uint32_t, 0xa54e5c) >> 1) & 3u) >> flag) & 1u;
+            bit = (((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> flag) & 1u;
             if (bit == 0u) {
-                CALL_CDECL(0x5bf800u, 0x15u);
+                CALL(sub_5bf800, 0x15u);
             }
             return 1u;
         }

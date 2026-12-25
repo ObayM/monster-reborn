@@ -34,7 +34,7 @@ _Static_assert(offsetof(JoyPollInfoEx, dwSize) == 0 &&
                "JoyPollInfoEx");
 
 /* Polls the configured joystick and records its directional/button state into the active input slot */
-GAME_FN(0x547e60, THISCALL, uint32_t, Joystick_Poll_547e60, (uint8_t *self)) {
+GAME_FN(0x547e60, THISCALL, uint32_t, Joystick_Poll, (uint8_t *self)) {
     if (FIELD(uint8_t, self, 0x208) == 0) {
         return 1;
     }

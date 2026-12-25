@@ -3,7 +3,7 @@
 #define SELF(off) FIELD(int, self, off)
 #define CENTRE_X GAME_VAR(int, 0x5db278)
 #define CENTRE_Y GAME_VAR(int, 0x5db27c)
-#define BLIT(pic, spin, w, h, alpha) CALL_CDECL(0x422c00, dst, pic, CENTRE_X, CENTRE_Y, spin, w, h, alpha)
+#define BLIT(pic, spin, w, h, alpha) CALL(sub_422c00, dst, pic, CENTRE_X, CENTRE_Y, spin, w, h, alpha)
 
 /* the fusion animation: a title zooms in, symbols swirl out, the materials circle into the middle and the new card appears */
 GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t dst))
@@ -12,7 +12,7 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
     int t = SELF(0x14);
     uint32_t screen = whole_screen(board + 0x3b0);
     DRAW_PART(dst, screen, 0, 0, 0, 0);
-    if (SELF(0x14) == 4) CALL_CDECL(0x5c03d0, 0x10000020, 0);
+    if (SELF(0x14) == 4) CALL(sub_5c03d0, 0x10000020, 0);
 
     int size, alpha;
     if (t < 0x80) {
@@ -37,7 +37,7 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
     int i = 1;
     uint32_t pic = picture(list, &i);
     BLIT(pic, SELF(0x18), size, size, alpha);
-    if (SELF(0x14) == 0x180) CALL_CDECL(0x5c03d0, 0x10000021, 0);
+    if (SELF(0x14) == 0x180) CALL(sub_5c03d0, 0x10000021, 0);
 
     if (t >= 0x180 && t < 0x1c0) {
         i = 2;
@@ -115,11 +115,11 @@ GAME_FN(0x4524f0, THISCALL, void, DrawFusion_4524f0, (uint8_t *self, uint32_t ds
         DRAW_PART(dst, pic, CENTRE_X - w / 2, CENTRE_Y - h / 2, 0, 0);
     }
 
-    CALL_CDECL(0x403d70, SELF(0x10), SELF(0x14));
+    CALL(sub_403d70, SELF(0x10), SELF(0x14));
     if (SELF(0x14) >= 0x280) {
         FIELD(uint8_t, self, 4) = 0;
         uint32_t panel = GAME_VAR(uint32_t, 0x5f3400);
         if (panel) FIELD(uint8_t, panel, 5) = 0;
-        CALL_CDECL(0x44ba00);
+        CALL(sub_44ba00);
     }
 }

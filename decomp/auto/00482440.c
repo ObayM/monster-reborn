@@ -11,7 +11,7 @@ static void DStr_Release_482440(uint32_t p) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -27,20 +27,20 @@ GAME_FN(0x482440, THISCALL, uint32_t, sub_482440, (uint32_t self, uint32_t p1, u
 
     s.a = p1 & 0xff;
     s.ptr = 0; s.len = 0; s.cap = 0;
-    CALL_THIS(0x403f40, &s, (uint32_t)&arg, 0, GAME_VAR(uint32_t, 0x5da354));
-    r = CALL_THIS(0x4821e0, self, s.a, s.ptr, s.len, s.cap);
+    CALL(String_AssignSub, &s, (uint32_t)&arg, 0, GAME_VAR(uint32_t, 0x5da354));
+    r = CALL(StringTable_Find, self, s.a, s.ptr, s.len, s.cap);
     *out = (int32_t)r;
     if (r == 0) {
-        CALL_THIS(0x448b00, &s2, (uint32_t)&arg);
-        r2 = CALL_THIS(0x481ff0, self, s2.a, s2.ptr, s2.len, s2.cap, (uint32_t)out);
+        CALL(Str_CopyCtor, &s2, (uint32_t)&arg);
+        r2 = CALL(RegCreateKey_481ff0, self, s2.a, s2.ptr, s2.len, s2.cap, (uint32_t)out);
         if (r2 != 0) {
             DStr_Release_482440(arg.ptr);
             return r2;
         }
         {
             uint32_t v = (uint32_t)*out;
-            CALL_THIS(0x448b00, &s3, (uint32_t)&arg);
-            CALL_THIS(0x4822c0, self, s3.a, s3.ptr, s3.len, s3.cap, v);
+            CALL(Str_CopyCtor, &s3, (uint32_t)&arg);
+            CALL(sub_4822c0, self, s3.a, s3.ptr, s3.len, s3.cap, v);
         }
     }
     DStr_Release_482440(arg.ptr);

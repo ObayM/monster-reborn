@@ -12,7 +12,7 @@ GAME_FN(0x47fd20, THISCALL, uint8_t, MovePointer_47fd20, (uint8_t *self, uint8_t
         if (at_x != x || at_y != y) { self[0x40] = 0; return 0; }
     }
     uint8_t going = FIELD(int, self, 0x54) != FIELD(int, self, 0x5c);
-    if (going) CALL_THIS(0x5476f0, self + 0x54); else self[0x40] = 0;
+    if (going) CALL(NextFrame_5476f0, self + 0x54); else self[0x40] = 0;
     if (show) CALL_THIS(VIRTUAL(MANAGER, 0x1c), MANAGER, EASED(self, 0x44, 0x4c), EASED(self, 0x48, 0x50));
     return going;
 }

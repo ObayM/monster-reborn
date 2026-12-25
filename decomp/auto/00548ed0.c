@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Erase a range from a contiguous container of 20-byte elements, shifting the tail left. */
-GAME_FN(0x548ed0, THISCALL, uint32_t, Vector_EraseRange_548ed0,
+GAME_FN(0x548ed0, THISCALL, uint32_t, Vector_EraseRange,
         (uint8_t *self, uint32_t first, uint32_t last)) {
     uint32_t end = *(uint32_t *)(self + 8);
     uint32_t dst = first;

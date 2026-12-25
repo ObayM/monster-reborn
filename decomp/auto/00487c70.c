@@ -12,7 +12,7 @@ _Static_assert(offsetof(VsRef, vtbl) == 0x00 && offsetof(VsRef, obj) == 0x04 &&
 
 /* builds a lookup key from the arguments, creates a wrapped object and inserts a ref into a vector */
 GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param2, uint32_t param3, uint32_t param4)) {
-    uint32_t r = CALL_THIS(0x487930, self, param2, param3, param4);
+    uint32_t r = CALL(FindTaggedMatch_487930, self, param2, param3, param4);
     if (r != 0) {
         return r;
     }
@@ -32,10 +32,10 @@ GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param
     val |= (param2 & 1u);
     uint32_t key = (param3 & 0xffff0000u) | (val & 0xffffu);
 
-    uint32_t pool = CALL_CDECL(0x54a1d0, 0xb0u);
+    uint32_t pool = CALL(new_54a1d0, 0xb0u);
     uint32_t edi;
     if (pool != 0) {
-        edi = CALL_THIS(0x4874c0, pool, &key, 0u);
+        edi = CALL(FusionEffect_Ctor, pool, &key, 0u);
     } else {
         edi = 0;
     }
@@ -55,7 +55,7 @@ GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param
     }
 
     uint32_t pos = FIELD(uint32_t, self, 0xc);
-    CALL_THIS(0x40c570, self + 4, pos, 1u, &L);
+    CALL(Vector_InsertN_40c570, self + 4, pos, 1u, &L);
 
     L.vtbl = 0x5da438u;
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates per-side field state and stamps a side's rolling byte into a card's high byte, clearing a global pending bit */
-GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0_40bbb0, (void)) {
+GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
     uint32_t d0 = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t side = (d0 & 0xffffu) >> 15;
@@ -9,7 +9,7 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0_40bbb0, (void)) {
     uint32_t ebp = d4 & 0xffffu;
     uint32_t w = (d4 >> 16) & 0xffffu;
 
-    uint32_t r0 = CALL_CDECL(0x402460, ebp);
+    uint32_t r0 = CALL(Card_GetIntID, ebp);
     uint32_t slotA = ((r0 & 0xfffu) | ((side & 1u) << 12)) | 0x4000u;
 
     uint32_t ptr = 0;
@@ -34,11 +34,11 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0_40bbb0, (void)) {
         built = (built << 1) | (side & 1u);
         slotB = (slotB & 0xffff0000u) | (built & 0xffffu);
 
-        uint32_t r2 = CALL_CDECL(0x402460, ebp) & 0xffffu;
-        CALL_THIS(0x41d160, thisPtr, r2, (uint32_t)&slotB);
-        CALL_CDECL(0x568610, side, (uint32_t)((int32_t)esi % 5),
+        uint32_t r2 = CALL(Card_GetIntID, ebp) & 0xffffu;
+        CALL(sub_41d160, thisPtr, r2, (uint32_t)&slotB);
+        CALL(sub_568610, side, (uint32_t)((int32_t)esi % 5),
                    (uint32_t)&slotA, slotC, slot4);
-        ptr = CALL_CDECL(0x5700f0, side, esi, 0);
+        ptr = CALL(sub_5700f0, side, esi, 0);
         do_tail = 1;
     } else if (!((int32_t)esi > 10)) {
         uint32_t flag = (w == 0) ? 1u : 0u;
@@ -58,10 +58,10 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0_40bbb0, (void)) {
         built = (built << 1) | (side & 1u);
         uint16_t slot4 = (uint16_t)(built & 0xffffu);
 
-        uint32_t r2 = CALL_CDECL(0x402460, ebp) & 0xffffu;
-        CALL_THIS(0x41d160, thisPtr, r2, (uint32_t)&slot4);
-        CALL_CDECL(0x5686e0, side, esi, (uint32_t)&slotA, flag);
-        ptr = CALL_CDECL(0x5700f0, side, esi, 0);
+        uint32_t r2 = CALL(Card_GetIntID, ebp) & 0xffffu;
+        CALL(sub_41d160, thisPtr, r2, (uint32_t)&slot4);
+        CALL(sub_5686e0, side, esi, (uint32_t)&slotA, flag);
+        ptr = CALL(sub_5700f0, side, esi, 0);
         do_tail = 1;
     }
 

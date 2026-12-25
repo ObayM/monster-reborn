@@ -7,7 +7,7 @@ typedef struct UnitSel_57bb20 {
 _Static_assert(offsetof(UnitSel_57bb20, id) == 0 && offsetof(UnitSel_57bb20, flags) == 2, "UnitSel_57bb20");
 
 /* validates a side/index pair against a global placement table and the selection's flags */
-GAME_FN(0x57bb20, CDECLCALL, uint32_t, UnitSel_Check_57bb20, (UnitSel_57bb20 *sel, uint32_t param)) {
+GAME_FN(0x57bb20, CDECLCALL, uint32_t, UnitSel_Check, (UnitSel_57bb20 *sel, uint32_t param)) {
     uint32_t side = param & 0xffu;
     uint32_t idx = (param >> 8) & 0xffu;
     uint32_t parity = param & 1u;
@@ -16,10 +16,10 @@ GAME_FN(0x57bb20, CDECLCALL, uint32_t, UnitSel_Check_57bb20, (UnitSel_57bb20 *se
     uint32_t low12 = word & 0xfffu;
     uint32_t flagBit;
 
-    if (CALL_CDECL(0x56c510, side, idx) == 0)
+    if (CALL(sub_56c510, side, idx) == 0)
         return 0;
-    if ((uint16_t)CALL_CDECL(0x4025d0, (uint32_t)sel->id) == 0x16) {
-        if (CALL_CDECL(0x56c460, side, idx) != 0)
+    if ((uint16_t)CALL(Bits_Get20, (uint32_t)sel->id) == 0x16) {
+        if (CALL(sub_56c460, side, idx) != 0)
             return 0;
     }
     flagBit = sel->flags & 1u;

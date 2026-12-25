@@ -62,7 +62,7 @@ GAME_FN(0x5bafd0, THISCALL, uint32_t, sub_5bafd0, (uint32_t ecx_in)) {
 L_case0:
     GAME_VAR(uint32_t, 0xa55c94) = GAME_VAR(uint32_t, 0xa55c94) | 0x8000u;
     GAME_VAR(uint16_t, 0xa55c86) = (uint16_t)(state0 & 0x00ffu);
-    if (CALL_CDECL(0x5bc050) != 0) return 1;
+    if (CALL(sub_5bc050) != 0) return 1;
     if ((GAME_VAR(uint8_t, 0xa577fa) & 0x10u) != 0) {
         val = GAME_VAR(uint32_t, 0xa55c94);
         n = (val >> 8) & 0x7fu;
@@ -78,7 +78,7 @@ L_case0:
             packet[plen + 3] = (uint8_t)(val >> 24);
             plen += 4;
         }
-        CALL_CDECL(0x5bd090, 0xf059u, (uint32_t)(uintptr_t)packet, plen);
+        CALL(sub_5bd090, 0xf059u, (uint32_t)(uintptr_t)packet, plen);
     }
     advance_state_low(2);
     case1_hi = 0;
@@ -87,7 +87,7 @@ L_case0:
 L_case1:
     f2 = entry_cur->f2;
     f1 = entry_cur->f1;
-    CALL_CDECL(0x5783c0,
+    CALL(Event_PostCardEvent,
                (uint32_t)(f1 & 1u),
                (uint32_t)((f1 >> 1) & 0x1fu),
                case1_hi | (uint32_t)entry_cur->f0,
@@ -100,7 +100,7 @@ L_case1:
     goto L_adv2_ret;
 
 L_case2:
-    r = CALL_CDECL(0x59dbe0, (uint32_t)entry_cur->f0);
+    r = CALL(Card_FindIndex, (uint32_t)entry_cur->f0);
     f1 = entry_cur->f1;
     if ((f1 & 0x8000u) != 0u ||
         (int32_t)r == -1 ||
@@ -109,23 +109,23 @@ L_case2:
         advance_state_low(4);
         return 1;
     }
-    if (CALL_CDECL(0x5ba2d0, (uint32_t)(uintptr_t)entry_cur) != 0) {
-        CALL_CDECL(0x5bde10, (uint32_t)(uintptr_t)localbuf, (uint32_t)(uintptr_t)entry_cur, 0x14u);
+    if (CALL(sub_5ba2d0, (uint32_t)(uintptr_t)entry_cur) != 0) {
+        CALL(MemCopy_5bde10, (uint32_t)(uintptr_t)localbuf, (uint32_t)(uintptr_t)entry_cur, 0x14u);
         val = 0x14u;
         if (entry_prev != (Entry20 *)0) {
-            CALL_CDECL(0x5bde10, (uint32_t)(uintptr_t)(localbuf + 0x14), (uint32_t)(uintptr_t)entry_prev, 0x14u);
+            CALL(MemCopy_5bde10, (uint32_t)(uintptr_t)(localbuf + 0x14), (uint32_t)(uintptr_t)entry_prev, 0x14u);
             val = 0x28u;
         }
-        CALL_CDECL(0x5bd090, 0xf091u, (uint32_t)(uintptr_t)localbuf, val);
+        CALL(sub_5bd090, 0xf091u, (uint32_t)(uintptr_t)localbuf, val);
     }
     advance_state_low(2);
     GAME_VAR(uint16_t, 0xa55c8e) = (uint16_t)(GAME_VAR(uint16_t, 0xa55c8e) & 0x00ffu);
     goto L_case3;
 
 L_case3:
-    r = CALL_CDECL(0x5ba2d0, (uint32_t)(uintptr_t)entry_cur);
+    r = CALL(sub_5ba2d0, (uint32_t)(uintptr_t)entry_cur);
     if (r == 0) {
-        r = CALL_CDECL(0x59de30, (uint32_t)(uintptr_t)entry_cur, (uint32_t)(uintptr_t)entry_prev);
+        r = CALL(Card_InvokeHandler, (uint32_t)(uintptr_t)entry_cur, (uint32_t)(uintptr_t)entry_prev);
         if (r != 0) {
             f1 = entry_cur->f1;
             entry_cur->f1 = (uint16_t)((f1 & 0x7fffu) | (((int32_t)r > 0) ? 0x8000u : 0u));
@@ -137,7 +137,7 @@ L_case3:
     goto L_adv2_ret;
 
 L_case4:
-    r = CALL_CDECL(0x59dbe0, (uint32_t)entry_cur->f0);
+    r = CALL(Card_FindIndex, (uint32_t)entry_cur->f0);
     f2 = entry_cur->f2;
     if ((f2 & 1u) != 0u ||
         (int32_t)r == -1 ||
@@ -146,23 +146,23 @@ L_case4:
         advance_state_low(4);
         return 1;
     }
-    if (CALL_CDECL(0x5ba2d0, (uint32_t)(uintptr_t)entry_cur) != 0) {
-        CALL_CDECL(0x5bde10, (uint32_t)(uintptr_t)localbuf, (uint32_t)(uintptr_t)entry_cur, 0x14u);
+    if (CALL(sub_5ba2d0, (uint32_t)(uintptr_t)entry_cur) != 0) {
+        CALL(MemCopy_5bde10, (uint32_t)(uintptr_t)localbuf, (uint32_t)(uintptr_t)entry_cur, 0x14u);
         val = 0x14u;
         if (entry_prev != (Entry20 *)0) {
-            CALL_CDECL(0x5bde10, (uint32_t)(uintptr_t)(localbuf + 0x14), (uint32_t)(uintptr_t)entry_prev, 0x14u);
+            CALL(MemCopy_5bde10, (uint32_t)(uintptr_t)(localbuf + 0x14), (uint32_t)(uintptr_t)entry_prev, 0x14u);
             val = 0x28u;
         }
-        CALL_CDECL(0x5bd090, 0xf081u, (uint32_t)(uintptr_t)localbuf, val);
+        CALL(sub_5bd090, 0xf081u, (uint32_t)(uintptr_t)localbuf, val);
     }
     advance_state_low(2);
     GAME_VAR(uint16_t, 0xa55c8e) = (uint16_t)(GAME_VAR(uint16_t, 0xa55c8e) & 0x00ffu);
     goto L_case5;
 
 L_case5:
-    r = CALL_CDECL(0x5ba2d0, (uint32_t)(uintptr_t)entry_cur);
+    r = CALL(sub_5ba2d0, (uint32_t)(uintptr_t)entry_cur);
     if (r == 0) {
-        r = CALL_CDECL(0x59de70, (uint32_t)(uintptr_t)entry_cur, (uint32_t)(uintptr_t)entry_prev);
+        r = CALL(Card_Dispatch_59de70, (uint32_t)(uintptr_t)entry_cur, (uint32_t)(uintptr_t)entry_prev);
         if (r != 0) {
             f2 = entry_cur->f2;
             entry_cur->f2 = (uint16_t)((f2 & 0xfffeu) | (((int32_t)r > 0) ? 1u : 0u));
@@ -183,7 +183,7 @@ L_case6:
     }
 
     if ((f1 & 0x3eu) <= 0x14u) {
-        CALL_CDECL(0x579990,
+        CALL(Flags_CheckAndUpdate,
                    (uint32_t)(f1 & 1u),
                    (uint32_t)((f1 >> 1) & 0x1fu),
                    1u,
@@ -204,7 +204,7 @@ L_case6:
     cnt = GAME_VAR(uint16_t, 0xa55c80);
     while ((int32_t)i < (int32_t)cnt) {
         p = (Entry20 *)(uintptr_t)(0xa55b40u + i * 20u);
-        CALL_CDECL(0x5bde10, (uint32_t)(uintptr_t)p, (uint32_t)(uintptr_t)(p + 1), 0x14u);
+        CALL(MemCopy_5bde10, (uint32_t)(uintptr_t)p, (uint32_t)(uintptr_t)(p + 1), 0x14u);
         cnt = GAME_VAR(uint16_t, 0xa55c80);
         ++i;
     }
@@ -216,19 +216,19 @@ L_case6_check:
     goto L_case7;
 
 L_case7:
-    if (CALL_CDECL(0x5ba060) != 0) return 1;
-    if (CALL_CDECL(0x5bc050) != 0) return 1;
+    if (CALL(sub_5ba060) != 0) return 1;
+    if (CALL(sub_5bc050) != 0) return 1;
     if ((uint32_t)GAME_VAR(uint16_t, 0xa55c80) >= 2u) goto L_adv2_ret;
     tmp = GAME_VAR(uint16_t, 0xa55c86);
     GAME_VAR(uint16_t, 0xa55c86) = (uint16_t)((tmp & 0xff17u) | 0x0016u);
     return 1;
 
 L_case8:
-    CALL_CDECL(0x5ba230, 0xa55b40u, 0u);
+    CALL(sub_5ba230, 0xa55b40u, 0u);
     goto L_adv2_ret;
 
 L_case9:
-    if (CALL_CDECL(0x5ba2c0) == 0) return 1;
+    if (CALL(sub_5ba2c0) == 0) return 1;
     goto L_adv2_ret;
 
 L_case10:
@@ -237,7 +237,7 @@ L_case10:
 
 L_case11_check:
     if ((uint32_t)GAME_VAR(uint16_t, 0xa55c80) >= 0x10u) goto L_default;
-    r = CALL_CDECL(0x57ef90,
+    r = CALL(sub_57ef90,
                    (uint32_t)(uintptr_t)entry_last,
                    1u - (uint32_t)(entry_last->f1 & 1u));
     if (r == 0) {
@@ -253,7 +253,7 @@ L_case12:
     goto L_call_aab0;
 
 L_case13:
-    r = CALL_CDECL(0x57ef90,
+    r = CALL(sub_57ef90,
                    (uint32_t)(uintptr_t)entry_last,
                    (uint32_t)(entry_last->f1 & 1u));
     if (r == 0) {
@@ -269,7 +269,7 @@ L_case14:
     goto L_call_aab0;
 
 L_call_aab0:
-    if (CALL_CDECL(0x5baab0, (uint32_t)(uintptr_t)entry_last, val) == 0) return 1;
+    if (CALL(StateStep_5baab0, (uint32_t)(uintptr_t)entry_last, val) == 0) return 1;
     if ((GAME_VAR(uint16_t, 0xa55ce8) & 0x4000u) != 0u) goto L_ret_686;
     goto L_adv2_ret;
 

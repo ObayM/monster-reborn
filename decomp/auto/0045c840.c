@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* removes entry idx2 (8-byte elements) from the idx-th vector, shifts the rest down, shrinks it and calls the follow-up fixup */
-GAME_FN(0x45c840, CDECLCALL, uint32_t, Vec8_RemoveAt_45c840, (uint32_t idx, uint32_t pos)) {
+GAME_FN(0x45c840, CDECLCALL, uint32_t, Vec8_RemoveAt, (uint32_t idx, uint32_t pos)) {
     uint32_t off = idx << 4;
     uint32_t dst = GAME_VAR(uint32_t, 0x5f32ac + off) + pos * 8;
     uint32_t end = GAME_VAR(uint32_t, 0x5f32b0 + off);
@@ -20,5 +20,5 @@ GAME_FN(0x45c840, CDECLCALL, uint32_t, Vec8_RemoveAt_45c840, (uint32_t idx, uint
     GAME_VAR(uint32_t, 0x5f32b0 + off) = newend;
     cnt = GAME_VAR(uint32_t, 0x5f32c8 + idx * 4) - 1;
     GAME_VAR(uint32_t, 0x5f32c8 + idx * 4) = cnt;
-    return CALL_CDECL(0x45c600, idx, cnt);
+    return CALL(sub_45c600, idx, cnt);
 }

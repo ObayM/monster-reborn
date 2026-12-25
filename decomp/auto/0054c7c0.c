@@ -12,5 +12,5 @@ GAME_FN(0x54c7c0, THISCALL, uint32_t, sub_54c7c0, (void *self)) {
     CALL_STD(method, obj, (uint32_t)buf);
     uint32_t hi = *(uint32_t *)(buf + 4);
     uint32_t lo = *(uint32_t *)buf;
-    return CALL_STD(0x5c5000, lo, hi, 0x2710u, 0);
+    return CALL(alldiv_5c5000, lo, hi, 0x2710u, 0);
 }

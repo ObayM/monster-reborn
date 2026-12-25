@@ -4,15 +4,15 @@
 GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    CALL_THIS(0x4207d0, self);
+    CALL(sub_4207d0, self);
 
     uint32_t arg_vtbl0 = FIELD(uint32_t, arg1, 0);
-    uint32_t r0 = CALL_THIS(0x417f40, self + 0x10, 0);
+    uint32_t r0 = CALL(sub_417f40, self + 0x10, 0);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)arg_vtbl0, 0xc), arg1, r0, 0, 0, 0, 0, 0);
 
     uint32_t obj18 = FIELD(uint32_t, self, 0x18);
     int32_t time0 = (int32_t)FIELD(uint32_t, (uint8_t *)obj18, 0xc);
-    uint32_t r1 = CALL_THIS(0x417f40, self + 0x10, 1);
+    uint32_t r1 = CALL(sub_417f40, self + 0x10, 1);
     uint32_t arg_vtbl1 = FIELD(uint32_t, arg1, 0);
     FIELD(uint32_t, frame, 0x24) = arg_vtbl1;
     int32_t q0 = time0 / 1000;
@@ -20,9 +20,9 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
     uint32_t vt1 = FIELD(uint32_t, frame, 0x24);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)vt1, 0xc), arg1, r1, (uint32_t)q0, cc0, 0, 0, 0);
 
-    CALL_THIS(0x44ed60, self + 0xdc, arg1);
+    CALL(sub_44ed60, self + 0xdc, arg1);
 
-    uint32_t o6 = CALL_THIS(0x417f40, self + 0x10, 6);
+    uint32_t o6 = CALL(sub_417f40, self + 0x10, 6);
     uint32_t o6vt = FIELD(uint32_t, (uint8_t *)o6, 0);
     CALL_THIS(FIELD(uint32_t, (uint8_t *)o6vt, 0x38), (uint8_t *)o6, frame + 0x24, frame + 0x30);
 
@@ -50,7 +50,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
     FIELD(uint32_t, frame, 0x3c) = s24val;
     FIELD(uint32_t, frame, 0x40) = thigh;
 
-    uint32_t o6b = CALL_THIS(0x417f40, self + 0x10, 6);
+    uint32_t o6b = CALL(sub_417f40, self + 0x10, 6);
     FIELD(uint32_t, frame, 0x20) = o6b;
 
     int32_t q34 = time34 / 1000;
@@ -64,7 +64,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
     if (d4 >= 0) {
         uint32_t tidx2 = (d4 == 0) ? 10u : 9u;
         FIELD(uint32_t, frame, 0x24) = tidx2;
-        uint32_t o9 = CALL_THIS(0x417f40, self + 0x10, tidx2);
+        uint32_t o9 = CALL(sub_417f40, self + 0x10, tidx2);
         uint32_t o9vt = FIELD(uint32_t, (uint8_t *)o9, 0);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)o9vt, 0x38), (uint8_t *)o9,
                   frame + 0x2c, frame + 0x30);
@@ -80,7 +80,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
 
         uint32_t arg_vtbl3 = FIELD(uint32_t, arg1, 0);
         FIELD(uint32_t, frame, 0x24) = arg_vtbl3;
-        uint32_t u9 = CALL_THIS(0x417f40, self + 0x10, tidx2);
+        uint32_t u9 = CALL(sub_417f40, self + 0x10, tidx2);
         uint32_t vt9 = FIELD(uint32_t, frame, 0x24);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)vt9, 0xc), arg1, u9,
                   (uint32_t)sumQ, sumRem, 0, 0, 0);
@@ -244,7 +244,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
             FIELD(uint32_t, frame, 0x48) = arg_vtbl4;
             int32_t q64 = time64 / 1000;
             int32_t r64 = time64 % 1000;
-            uint32_t u12 = CALL_THIS(0x417f40, self + 0x10, 0xc);
+            uint32_t u12 = CALL(sub_417f40, self + 0x10, 0xc);
             uint32_t vt4 = FIELD(uint32_t, frame, 0x48);
             CALL_THIS(FIELD(uint32_t, (uint8_t *)vt4, 0x8), arg1, u12,
                       (uint32_t)q64, (uint32_t)r64, 0, 0, 0);
@@ -288,7 +288,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
         uint8_t *ctr = (uint8_t *)FIELD(uint32_t, self, 0xc) + 0x38c;
 
         if (FIELD(uint32_t, ctr, 0x18) == 0) {
-            uint32_t alloc = CALL_CDECL(0x54d760);
+            uint32_t alloc = CALL(sub_54d760);
             FIELD(uint32_t, frame, 0x48) = alloc;
             uint32_t vt14 = FIELD(uint32_t, ctr, 0x14);
             CALL_THIS(FIELD(uint32_t, (uint8_t *)vt14, 4), ctr + 0x14);
@@ -313,7 +313,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
 
         if ((int32_t)FIELD(uint32_t, self, 0xd8) == 4) {
             if (FIELD(uint32_t, ctr, 0x28) == 0) {
-                uint32_t alloc2 = CALL_CDECL(0x54d760);
+                uint32_t alloc2 = CALL(sub_54d760);
                 FIELD(uint32_t, frame, 0x48) = alloc2;
                 uint32_t vt24 = FIELD(uint32_t, ctr, 0x24);
                 CALL_THIS(FIELD(uint32_t, (uint8_t *)vt24, 4), ctr + 0x24);
@@ -338,7 +338,7 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
 
             ctr = (uint8_t *)FIELD(uint32_t, self, 0xc) + 0x38c;
             if (FIELD(uint32_t, ctr, 0x28) == 0) {
-                uint32_t alloc3 = CALL_CDECL(0x54d760);
+                uint32_t alloc3 = CALL(sub_54d760);
                 uint32_t vt24b = FIELD(uint32_t, ctr, 0x24);
                 CALL_THIS(FIELD(uint32_t, (uint8_t *)vt24b, 4), ctr + 0x24);
                 if (alloc3 != 0) {
@@ -355,21 +355,21 @@ GAME_FN(0x421630, THISCALL, void, sub_421630, (uint8_t *self, uint8_t *arg1))
             }
 
             uint32_t object4 = FIELD(uint32_t, ctr, 0x28);
-            CALL_THIS(0x4f64e0, (uint8_t *)object4, 0x80, 0);
+            CALL(sub_4f64e0, (uint8_t *)object4, 0x80, 0);
         }
 
         ctr = (uint8_t *)FIELD(uint32_t, self, 0xc) + 0x38c;
-        CALL_THIS(0x55d4f0, ctr, 0x20, 0x10, 0, 0x100);
+        CALL(sub_55d4f0, ctr, 0x20, 0x10, 0, 0x100);
 
         uint8_t *obj4 = (uint8_t *)FIELD(uint32_t, self, 4);
         uint32_t obj4vt = FIELD(uint32_t, obj4, 0);
         CALL_THIS(FIELD(uint32_t, (uint8_t *)obj4vt, 0), obj4,
                   FIELD(uint32_t, self, 0xd8));
 
-        uint32_t rv = CALL_CDECL(0x4834c0);
+        uint32_t rv = CALL(sub_4834c0);
         if (rv == 0) {
-            CALL_THIS(0x420190, self);
+            CALL(Config_SaveNetworkSettings, self);
         }
-        CALL_CDECL(0x4834a0);
+        CALL(sub_4834a0);
     }
 }

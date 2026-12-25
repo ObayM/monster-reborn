@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* initializes a large game object: embedded subobjects, buffers and vtables */
-GAME_FN(0x563140, THISCALL, uint8_t *, sub_563140_563140, (uint8_t *self)) {
+GAME_FN(0x563140, THISCALL, uint8_t *, sub_563140, (uint8_t *self)) {
     uint8_t unknown;
 
-    CALL_THIS(0x562ff0, self + 0xc);
-    CALL_THIS(0x562ff0, self + 0x7c);
+    CALL(sub_562ff0, self + 0xc);
+    CALL(sub_562ff0, self + 0x7c);
 
     unknown = ORIG_STACK(uint8_t, 0xf);
     FIELD(uint32_t, self, 0xf0) = 0;
@@ -13,7 +13,7 @@ GAME_FN(0x563140, THISCALL, uint8_t *, sub_563140_563140, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xf4) = 0;
     FIELD(uint32_t, self, 0xf8) = 0;
 
-    CALL_STD(0x5c3e67, (uint32_t)(self + 0xfc), 0x10, 0x10, 0x4597b0, 0x45b9f0);
+    CALL(Array_ForEachStride, (uint32_t)(self + 0xfc), 0x10, 0x10, 0x4597b0, AT_Buffer_Free_45b9f0);
 
     unknown = ORIG_STACK(uint8_t, 0xf);
     FIELD(uint8_t, self, 0x1fc) = unknown;

@@ -10,7 +10,7 @@ GAME_FN(0x40b9c0, CDECLCALL, uint32_t, sub_40b9c0, (void)) {
 
         uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t target = *(uint32_t *)(base + 0x133c) + 0x224;
-        return CALL_FAST(0x48d230, target, base);
+        return CALL_FAST(AT_sub_48d230, target, base);
     } else {
         uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t obj = *(uint32_t *)(base + 0x133c);

@@ -13,7 +13,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
     uint32_t local_c = ((uint32_t)GAME_VAR(uint16_t, 0xa550a6) << 16) |
                        (GAME_VAR(uint32_t, 0xa550a4) & 0xffff);
 
-    uint32_t id = CALL_CDECL(0x402460, local_c & 0xfff);
+    uint32_t id = CALL(Card_GetIntID, local_c & 0xfff);
     local_c = (local_c & 0xfffff000) | (id & 0xfff);
 
     uint32_t stateword = GAME_VAR(uint32_t, 0xa558ac);
@@ -49,7 +49,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
         return;
     }
 
-    CALL_CDECL(0x568610, side, local_4, &local_c, local_8, uVar6);
+    CALL(sub_568610, side, local_4, &local_c, local_8, uVar6);
 
     uint32_t eax = (local_8 & 1) | (uVar6 * 2);
     eax <<= 13;
@@ -58,7 +58,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, sub_4049c0, (void)) {
     eax |= side & 1;
     uint16_t local_e = (uint16_t)eax;
 
-    CALL_THIS(0x41d160, GAME_VAR(uint32_t, 0x5f300c), local_c & 0xfff, &local_e);
+    CALL(sub_41d160, GAME_VAR(uint32_t, 0x5f300c), local_c & 0xfff, &local_e);
 
     uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
     uint32_t d = ((v + 1) ^ v) & 0x7f;

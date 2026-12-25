@@ -6,5 +6,5 @@ GAME_FN(0x43ab70, THISCALL, uint32_t, sub_43ab70, (uint32_t thisPtr, uint32_t pa
     if (v >= 0x2a && v <= 0x2e) {
         return 0;
     }
-    return CALL_CDECL(0x40cb50, param_2);
+    return CALL(sub_40cb50, param_2);
 }

@@ -12,5 +12,5 @@ GAME_FN(0x5bdec0, CDECLCALL, uint32_t, FormatInt_5bdec0, (uint32_t arg1, int32_t
         buf[esi] = (uint8_t)(rem + 0x30);
         v = v / 10;
     } while (v != 0);
-    return CALL_CDECL(0x5bde70, arg1, (uint32_t)(buf + esi));
+    return CALL(StrCat_5bde70, arg1, (uint32_t)(buf + esi));
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* maps a 32-bit color through two palette tables and blends it into a 16-bit pixel */
-GAME_FN(0x51df20, THISCALL, uint32_t, Color_Blend16_51df20,
+GAME_FN(0x51df20, THISCALL, uint32_t, Color_Blend16,
         (const uint8_t *self, uint16_t *dst, const uint32_t *src))
 {
     uint32_t v = *src;

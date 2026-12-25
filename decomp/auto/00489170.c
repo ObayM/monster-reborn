@@ -18,11 +18,11 @@ static uint32_t Sprite_489170(uint8_t *list, int32_t slot)
 }
 
 /* updates the transition sprites/slots for an object, driven by the phase value */
-GAME_FN(0x489170, THISCALL, void, sub_489170_489170, (uint8_t *self, uint8_t *obj, int32_t val)) {
+GAME_FN(0x489170, THISCALL, void, sub_489170, (uint8_t *self, uint8_t *obj, int32_t val)) {
     uint8_t *list = self + 0x24;
     uint32_t objvt = FIELD(uint32_t, obj, 0);
 
-    uint32_t idx = CALL_THIS(0x417f40, list, 5u);
+    uint32_t idx = CALL(sub_417f40, list, 5u);
     CALL_THIS(FIELD(uint32_t, objvt, 0xc), obj, idx, 0u, 0u, 0u, 0u, 0u);
 
     if (val >= 0x80) {
@@ -65,11 +65,11 @@ GAME_FN(0x489170, THISCALL, void, sub_489170_489170, (uint8_t *self, uint8_t *ob
 
         int32_t q = time / 1000;
         int32_t blend = ((q - x) * weight + (q + 0x230) * rest) / 256;
-        CALL_THIS(0x4b1160, sprite, 0u);
+        CALL(Surface_FillRect_4b1160, sprite, 0u);
 
         slot = row;
         SelectSlot_489170(list, &slot);
-        CALL_THIS(0x4ad9c0, sprite, Sprite_489170(list, slot), q - blend, 0u, 0u, 0u, 0u);
+        CALL(Surface_BlitConvert, sprite, Sprite_489170(list, slot), q - blend, 0u, 0u, 0u, 0u);
 
         slot = row + 1;
         SelectSlot_489170(list, &slot);

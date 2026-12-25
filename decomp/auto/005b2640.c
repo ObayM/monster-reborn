@@ -13,23 +13,23 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, sub_5b2640, (uint8_t *p)) {
     uint32_t uStack_4 = (v >> 11) & 7;
     int bVar1 = (uStack_4 >= 5);
 
-    uint32_t puVar4 = CALL_CDECL(0x56f690, uVar9, uVar7);
+    uint32_t puVar4 = CALL(sub_56f690, uVar9, uVar7);
     uint32_t iStack_8;
     if (bVar1) {
         iStack_8 = 0;
     } else {
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
         if (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 1)
-            iStack_8 = CALL_CDECL(0x56f6b0, uVar3, uStack_4);
+            iStack_8 = CALL(Duel_GetCardValue, uVar3, uStack_4);
         else
-            iStack_8 = CALL_CDECL(0x56f690, uVar3, uStack_4);
+            iStack_8 = CALL(sub_56f690, uVar3, uStack_4);
     }
 
-    uint32_t id = CALL_CDECL(0x4022e0, *(uint16_t *)p) & 0xffff;
+    uint32_t id = CALL(Card_GetId, *(uint16_t *)p) & 0xffff;
 
     if ((int32_t)id > 0x44a) goto L_gt44a;
     if (id == 0x44a) {
-        if (CALL_CDECL(0x5aef10, uVar8) == 0) return 0;
+        if (CALL(Check_5aef10, uVar8) == 0) return 0;
         goto L_15c;
     }
     if ((int32_t)id > 0x3c0) goto L_gt3c0;
@@ -42,7 +42,7 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, sub_5b2640, (uint8_t *p)) {
     if (uVar9 != 1 - uVar8) return 0;
     if (bVar1) return 0;
     if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
-    if (CALL_CDECL(0x569d90, uVar8, 1, 0) == 0) return 0;
+    if (CALL(CountSlots_569d90, uVar8, 1, 0) == 0) return 0;
     return 1;
 
 L_gt2ad:
@@ -52,7 +52,7 @@ L_gt2ad:
         if (bVar1) return 0;
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
         uint32_t card = *(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff;
-        uint32_t r = CALL_CDECL(0x567620, card, 0xffffffff);
+        uint32_t r = CALL(Card_IsSpecial_567620, card, 0xffffffff);
         if (r != 0) {
             return (uint32_t)((*(uint8_t *)((uint8_t *)0xa55d7a + idx) >> 1) & 1);
         }
@@ -107,14 +107,14 @@ L_15c:
     {
         uint32_t opp = 1 - uVar8;
         if (uVar9 != opp) return 0;
-        if (CALL_CDECL(0x5699a0, uVar8, 0x15c) != 0) return 1;
+        if (CALL(sub_5699a0, uVar8, 0x15c) != 0) return 1;
         if (bVar1) {
             uint16_t th = *(uint16_t *)((uint8_t *)0xa55d64 + uVar8 * 0xd44);
             if ((int32_t)puVar4 < (int32_t)th) return 0;
             return 1;
         } else {
             uint32_t attack = (uint32_t)p, place = uStack_4;
-            CALL_CDECL(0x5aff10, opp, &attack, &place, 1);
+            CALL(sub_5aff10, opp, &attack, &place, 1);
             if (puVar4 != attack) return 0;
             return 1;
         }
@@ -126,18 +126,18 @@ L_41f:
         uint16_t th = *(uint16_t *)((uint8_t *)0xa55d64 + uVar8 * 0xd44);
         if ((int32_t)puVar4 >= (int32_t)th) return 1;
         if ((int32_t)puVar4 >= 0x5dc) return 1;
-        CALL_CDECL(0x569d90, 1 - uVar8, 1, 1);
+        CALL(CountSlots_569d90, 1 - uVar8, 1, 1);
         return 1;
     } else {
         if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
-        if (CALL_CDECL(0x5b3d30, uVar8) != 0) return 1;
+        if (CALL(sub_5b3d30, uVar8) != 0) return 1;
         return 0;
     }
 
 L_447:
     if (uVar9 != 1 - uVar8) return 0;
     if (!bVar1) return 0;
-    if (CALL_CDECL(0x569d50, (*(uint8_t *)(p + 2)) & 1) != 0) return 0;
+    if (CALL(CountActiveSlots_569d50, (*(uint8_t *)(p + 2)) & 1) != 0) return 0;
     return 1;
 
 L_52b:
@@ -146,7 +146,7 @@ L_52b:
         uint32_t idx = uVar7 * 0x90 + uVar9 * 0xd44;
         uint16_t card = *(uint16_t *)((uint8_t *)0xa55d74 + idx);
         card &= 0xfff;
-        uint32_t r = CALL_CDECL(0x4026c0, card);
+        uint32_t r = CALL(sub_4026c0, card);
         return ((uint16_t)r >= 4) ? 1 : 0;
     }
 
@@ -173,7 +173,7 @@ L_525:
                 uint32_t idx = off + uVar8 * 0xd44;
                 if ((*(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff) != 0 &&
                     (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 1) == 0) {
-                    uint32_t val = CALL_CDECL(0x56f690, uVar8, i);
+                    uint32_t val = CALL(sub_56f690, uVar8, i);
                     if ((int32_t)puVar4 < (int32_t)val) return 1;
                 }
             }
@@ -197,7 +197,7 @@ L_5f9:
                 uint32_t idx = off + opp * 0xd44;
                 if ((*(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff) != 0 &&
                     (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 2) != 0) {
-                    uint32_t val = CALL_CDECL(0x56f690, opp, i);
+                    uint32_t val = CALL(sub_56f690, opp, i);
                     if ((int32_t)val < (int32_t)iStack_8) return 1;
                 }
             }

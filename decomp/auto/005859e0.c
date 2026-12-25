@@ -6,7 +6,7 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
         return 0;
 
     uint32_t out = base;
-    if (CALL_CDECL(0x583470, base, 0, &out) == 0)
+    if (CALL(sub_583470, base, 0, &out) == 0)
         return 0;
 
     uint32_t lo = out & 0xff;
@@ -19,21 +19,21 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
         return 0;
 
     if ((tbl[idx + 6] & 2) != 0) {
-        uint32_t r = CALL_CDECL(0x4025d0, val);
+        uint32_t r = CALL(Bits_Get20, val);
         if ((r & 0xffff) == 0x15)
             return 0;
-        CALL_CDECL(0x577880, base, lo, hi);
+        CALL(BitFlag_Test, base, lo, hi);
         return 0;
     }
 
-    CALL_CDECL(0x575160, lo, hi, 1);
-    CALL_CDECL(0x578430, lo, val);
-    CALL_CDECL(0x5b9170, (lo != 0) ? 0x80f1 : 0x00f1, 0xf, 0, 0);
-    uint32_t r = CALL_CDECL(0x4025d0, val);
+    CALL(sub_575160, lo, hi, 1);
+    CALL(sub_578430, lo, val);
+    CALL(Event_Post_5b9170, (lo != 0) ? 0x80f1 : 0x00f1, 0xf, 0, 0);
+    uint32_t r = CALL(Bits_Get20, val);
     if ((r & 0xffff) != 0x15) {
-        CALL_CDECL(0x577880, base, lo, hi);
+        CALL(BitFlag_Test, base, lo, hi);
         return 0;
     }
-    CALL_CDECL(0x575160, lo, hi, 0);
+    CALL(sub_575160, lo, hi, 0);
     return 0;
 }

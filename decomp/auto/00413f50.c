@@ -23,7 +23,7 @@ GAME_FN(0x413f50, THISCALL, uint32_t, Obj_Dtor_413f50, (uint8_t *self)) {
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -38,20 +38,20 @@ GAME_FN(0x413f50, THISCALL, uint32_t, Obj_Dtor_413f50, (uint8_t *self)) {
     begin = *(uint32_t *)(self + 0x98);
     end = *(uint32_t *)(self + 0x9c);
 
-    CALL_STD(0x413a00, begin, end);
+    CALL(Range_DestroyObjects, begin, end);
     *(uint32_t *)(self + 0x9c) = begin;
 
     p = *(uint32_t *)(self + 0x98);
     while (p != begin) {
-        CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
+        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
         p += 8;
     }
 
-    CALL_CDECL(0x54a2d0, *(uint32_t *)(self + 0x98));
+    CALL(sub_54a2d0, *(uint32_t *)(self + 0x98));
     *(uint32_t *)(self + 0x98) = 0;
     *(uint32_t *)(self + 0x9c) = 0;
     *(uint32_t *)(self + 0xa0) = 0;
 
-    CALL_THIS(0x549630, self + 0x38);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, self + 0x38);
+    return CALL(sub_45cfe0, self);
 }

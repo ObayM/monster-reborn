@@ -14,17 +14,17 @@ static void player_joined_443aa0(uint8_t *self, uint32_t player)
     } while (result == 0x80158150);
     if (result != 0x80158100) return;
 
-    PlayerInfo_443aa0 *info = (PlayerInfo_443aa0 *)CALL_CDECL(0x54a1d0, size);
+    PlayerInfo_443aa0 *info = (PlayerInfo_443aa0 *)CALL(new_54a1d0, size);
     __builtin_memset(info, 0, size);
     info->size = 0x18;
     uint32_t peer = FIELD(uint32_t, self, 4);
     if ((int)CALL_STD(VIRTUAL(peer, 0x54), peer, player, info, &size, 0) >= 0) {
         char name[0x100];
-        CALL_CDECL(0x401d40, name, info->name, 0x100);
+        CALL(ValidateAndCall_401d40, name, info->name, 0x100);
         int other = !(info->player_flags & 2);
         uint8_t *shown = self + 0x50 + other * 0x10;
         uint32_t length = __builtin_strlen(name);
-        if ((uint8_t)CALL_THIS(0x402980, shown, length, 1)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, shown, length, 1)) {
             __builtin_memcpy(FIELD(char *, shown, 4), name, length);
             FIELD(uint32_t, shown, 8) = length;
             FIELD(char *, shown, 4)[length] = 0;
@@ -33,31 +33,31 @@ static void player_joined_443aa0(uint8_t *self, uint32_t player)
         if (info->player_flags & 2) GAME_VAR(uint32_t, 0x5f3238) = player;
         if (info->player_flags & 4) GAME_VAR(uint32_t, 0x5f323c) = player;
     }
-    if (info) CALL_CDECL(0x54a2d0, info);
+    if (info) CALL(sub_54a2d0, info);
 }
 
 static void data_came_443aa0(uint8_t *self, const uint8_t *data)
 {
     uint32_t size = FIELD(uint16_t, data, 5);
     Packet_443aa0 packet = { .vtable = 0x5daf40, .next = &packet, .prev = &packet };
-    packet.data = CALL_CDECL(0x54a1d0, size);
+    packet.data = CALL(new_54a1d0, size);
     packet.owned = 1;
     packet.size = size;
     __builtin_memcpy((void *)packet.data, data + 7, size);
 
-    CALL_THIS(0x496670, self + 0x24);
+    CALL(CriticalSection_Enter, self + 0x24);
     uint32_t *list = FIELD(uint32_t *, self, 0x1c), last = list[1];
-    uint32_t *node = (uint32_t *)CALL_CDECL(0x54a1d0, 0x20);
+    uint32_t *node = (uint32_t *)CALL(new_54a1d0, 0x20);
     node[0] = list ? (uint32_t)list : (uint32_t)node;
     node[1] = last ? last : (uint32_t)node;
     list[1] = (uint32_t)node;
     *(uint32_t *)node[1] = (uint32_t)node;
-    CALL_CDECL(0x444400, node + 2, &packet);
+    CALL(sub_444400, node + 2, &packet);
     FIELD(uint32_t, self, 0x20)++;
-    CALL_THIS(0x496680, self + 0x24);
+    CALL(CriticalSection_Leave, self + 0x24);
 
     if (packet.next == &packet) {
-        CALL_CDECL(0x54a2d0, packet.data);
+        CALL(sub_54a2d0, packet.data);
     } else if (packet.next) {
         packet.next->prev = packet.prev;
         packet.prev->next = packet.next;
@@ -86,5 +86,5 @@ GAME_FN(0x443aa0, STDCALL, uint32_t, NetworkMessage_443aa0, (uint8_t *self, uint
         break;
     }
     uint32_t next = FIELD(uint32_t, self, 0xc);
-    return next ? CALL_STD(0x401c00, next, context, kind, message) : 0;
+    return next ? CALL(sub_401c00, next, context, kind, message) : 0;
 }

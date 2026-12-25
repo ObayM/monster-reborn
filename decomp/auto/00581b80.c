@@ -21,7 +21,7 @@ GAME_FN(0x581b80, CDECLCALL, uint32_t, sub_581b80, (void)) {
             if ((*(uint32_t *)p & 0xfff) != 0 &&
                 (*(uint8_t *)(p + 6) & 2) != 0) {
                 uint32_t v = *(uint16_t *)p & 0xfff;
-                if (CALL_CDECL(0x567990, v) != 0)
+                if (CALL(Card_CheckPredicate, v) != 0)
                     return 1;
             }
         }

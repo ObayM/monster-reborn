@@ -26,7 +26,7 @@ _Static_assert(offsetof(ManagerObj, comObject) == 0x04 &&
                offsetof(ManagerObj, field48) == 0x48 &&
                offsetof(ManagerObj, field4c) == 0x4c, "ManagerObj");
 
-GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize_443650, (ManagerObj *self)) {
+GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize, (ManagerObj *self)) {
     uint32_t hr;
     uint32_t com;
     uint32_t vtable;
@@ -40,7 +40,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize_443650, (ManagerObj *se
     void *newObj;
     uint8_t flag;
 
-    CALL_THIS(0x443960, self);
+    CALL(sub_443960, self);
 
     CALL_STD(GAME_VAR(uint32_t, 0x5da1dc), (uint32_t)&self->counter44, 0u);
     flag = self->flag40;
@@ -63,12 +63,12 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize_443650, (ManagerObj *se
         return hr;
     }
 
-    newObj = (void *)CALL_CDECL(0x54a1d0, 0x2a0u);
+    newObj = (void *)CALL(new_54a1d0, 0x2a0u);
     iVar5 = 0;
     if (newObj != NULL) {
         uVar1 = GAME_VAR(uint32_t, 0x5f3484);
-        uVar4 = CALL_CDECL(0x494020, 0x5ebaa0u);
-        iVar5 = CALL_THIS(0x401000, newObj, uVar1, uVar4, 0x5ebaa0u);
+        uVar4 = CALL(sub_494020, 0x5ebaa0u);
+        iVar5 = CALL(sub_401000, newObj, uVar1, uVar4, 0x5ebaa0u);
     }
 
     sub = (uint32_t)&self->vptr08;
@@ -83,7 +83,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, Manager_Initialize_443650, (ManagerObj *se
 
     com2 = self->comObject;
     mgr = self->obj0c;
-    CALL_THIS(0x401220, (void *)mgr, com2);
+    CALL(SetPtr_401220, (void *)mgr, com2);
 
     mgr2 = self->obj0c;
     *(uint32_t *)(mgr2 + 0x40) = 2;

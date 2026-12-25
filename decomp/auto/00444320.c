@@ -16,12 +16,12 @@ _Static_assert(offsetof(SharedRefNode, vtable) == 0x00 &&
                offsetof(SharedRefNode, next) == 0x10 &&
                offsetof(SharedRefNode, prev) == 0x14, "SharedRefNode");
 
-GAME_FN(0x444320, THISCALL, void, SharedRefNode_Reset_444320, (SharedRefNode *self)) {
+GAME_FN(0x444320, THISCALL, void, SharedRefNode_Reset, (SharedRefNode *self)) {
     SharedRefNode *next = self->next;
     self->vtable = 0x5daf40;
     if (next != NULL) {
         if (next == self) {
-            CALL_CDECL(0x54a2d0, self->obj);
+            CALL(sub_54a2d0, self->obj);
         } else {
             uint32_t prev = (uint32_t)self->prev;
             next->prev = (SharedRefNode *)prev;

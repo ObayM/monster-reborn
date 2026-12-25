@@ -38,7 +38,7 @@ GAME_FN(0x4916c0, THISCALL, uint32_t, sub_4916c0, (uint32_t self, uint32_t flags
     *(uint32_t *)(p + 0x40u) = 0x5dbf58u;
 
     if ((flags & 1u) != 0u) {
-        CALL_CDECL(0x54a2d0u, p);
+        CALL(sub_54a2d0, p);
     }
 
     return p;

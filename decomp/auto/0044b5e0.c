@@ -9,7 +9,7 @@ GAME_FN(0x44b5e0, THISCALL, uint8_t *, Buffer_Read4_44b5e0, (uint8_t *self, uint
         do {
             uint8_t *pos = FIELD(uint8_t *, vec, 8);
             uint8_t *val = (uint8_t *)((uint32_t)dst + i);
-            CALL_THIS(0x45bc20, vec, pos, 1, val);
+            CALL(Vector_InsertN_45bc20, vec, pos, 1, val);
             i += 1;
         } while (i < 4);
         return self;

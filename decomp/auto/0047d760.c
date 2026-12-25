@@ -6,7 +6,7 @@ GAME_FN(0x47d760, THISCALL, uint32_t, DrawScrollBar_47d760, (uint8_t *self, uint
     if (!self[0x3c]) return 0;
     uint8_t *list = self + 0x64;
     int x = FIELD(int, self, 0x18) + FIELD(int, self, 0x14), y = FIELD(int, self, 0x20) + FIELD(int, self, 0x1c), i;
-    uint32_t pic = CALL_THIS(0x417f40, list, 0);
+    uint32_t pic = CALL(sub_417f40, list, 0);
     DRAW_PICTURE(dst, pic, x, FIELD(int, self, 0x44) + y, 0);
 
 #define OFFSET(i) FIELD(int, FIELD(uint32_t, self, 0x6c), (i) * 8 + 4)   /* 1000 times how far left, plus how far up */

@@ -57,17 +57,17 @@ GAME_FN(0x48c3a0, THISCALL, void, sub_48c3a0,
         CALL_THIS(fn2, obj2, (uint32_t)&param1, (uint32_t)&param2);
     }
 
-    CALL_CDECL(0x41af00, (uint32_t)&ref);
+    CALL(sub_41af00, (uint32_t)&ref);
 
-    CALL_THIS(0x563110, ref.obj, param3);
+    CALL(sub_563110, ref.obj, param3);
 
     {
         uint32_t obj = ref.obj;
-        uint32_t r = CALL_CDECL(0x40f650, 1);
+        uint32_t r = CALL(sub_40f650, 1);
         *(uint32_t *)(obj + 0x1c) = r;
     }
 
-    CALL_THIS(0x5630f0, ref.obj, 0x18);
+    CALL(sub_5630f0, ref.obj, 0x18);
 
     {
         uint32_t objA = ref.obj;

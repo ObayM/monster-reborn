@@ -50,8 +50,8 @@ GAME_FN(0x5571f0, CDECLCALL, uint32_t, DrawShadedScanlines_5571f0,
     uint8_t flags = GAME_VAR(uint8_t, 0xa52ecb);
     if ((flags & 1u) == 0) {
         GAME_VAR(uint8_t, 0xa52ecb) = (uint8_t)(flags | 1u);
-        CALL_THIS(0x55dcf0, (void *)(uintptr_t)0xa52eca);
-        CALL_CDECL(0x5c387c, (const char *)0x557490);
+        CALL(Cosines_Init, (void *)(uintptr_t)0xa52eca);
+        CALL(sub_5c387c, (const char *)AT_Nothing_557490);
     }
 
     if (FIELD(int32_t, frame, 0x00) > 0) {

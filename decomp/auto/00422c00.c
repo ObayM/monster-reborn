@@ -20,7 +20,7 @@ GAME_FN(0x422c00, CDECLCALL, uint32_t, sub_422c00,
     int32_t v6, v7, v8, v9;
 
     if (flag >= 0x100) {
-        return CALL_CDECL(0x422840, a1, a2, x, y, angle, scx, scy, 0);
+        return CALL(Sprite_DrawRotScaled, a1, a2, x, y, angle, scx, scy, 0);
     }
 
     frame = (uint8_t *)guest_frame();
@@ -67,5 +67,5 @@ GAME_FN(0x422c00, CDECLCALL, uint32_t, sub_422c00,
     P[7] = add_lo(sar16_i32(add_lo(mul_lo(hy1, cs), mul_lo(hx0, sn))), y);
     P[6] = add_lo(sar16_i32(sub_lo(mul_lo(hx0, cs), mul_lo(hy1, sn))), x);
 
-    return CALL_CDECL(0x422e30, a1, a2, (uint32_t)flag & 0xffu, S, P, 0, 0, 4);
+    return CALL(Surface_MixPolygon, a1, a2, (uint32_t)flag & 0xffu, S, P, 0, 0, 4);
 }

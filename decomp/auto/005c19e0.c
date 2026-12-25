@@ -7,6 +7,6 @@ GAME_FN(0x5c19e0, CDECLCALL, uint8_t, sub_5c19e0, (void)) {
         uint32_t *vtbl = (uint32_t *)FIELD(uint32_t, (void *)obj, 0);
         CALL_THIS(vtbl[0x14 / 4], (void *)obj);
     }
-    CALL_CDECL(0x5c1a00);
+    CALL(sub_5c1a00);
     return 1;
 }

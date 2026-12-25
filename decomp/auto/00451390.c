@@ -27,7 +27,7 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
     if (p != 0) {
         uint8_t c = ((uint8_t *)p)[-1];
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             ((uint8_t *)p)[-1] = (uint8_t)(c - 1);
         }
@@ -43,7 +43,7 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
         uint32_t e = start;
         if (e != end) {
             do {
-                CALL_THIS(0x40f0a0, (uint8_t *)e, 0);
+                CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)e, 0);
                 e += 8;
             } while (e != end);
         }
@@ -51,15 +51,15 @@ GAME_FN(0x451390, THISCALL, uint32_t, sub_451390, (Obj451390 *self)) {
         {
             uint32_t e2 = self->vecBegin;
             while (e2 != start) {
-                CALL_THIS(0x40f0a0, (uint8_t *)e2, 0);
+                CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)e2, 0);
                 e2 += 8;
             }
         }
-        CALL_CDECL(0x54a2d0, self->vecBegin);
+        CALL(sub_54a2d0, self->vecBegin);
         self->vecBegin = 0;
         self->vecEnd = 0;
         self->vecCap = 0;
     }
-    CALL_THIS(0x549630, (uint8_t *)self + 0x20);
-    return CALL_THIS(0x45cfe0, (uint32_t *)self);
+    CALL(sub_549630, (uint8_t *)self + 0x20);
+    return CALL(sub_45cfe0, (uint32_t *)self);
 }

@@ -12,7 +12,7 @@ static int32_t sar32_415840(int32_t x, unsigned n)
 }
 
 /* updates layered map/display offsets and clears the finished state */
-GAME_FN(0x415840, THISCALL, void, sub_415840_415840, (uint8_t *self, uint32_t arg2))
+GAME_FN(0x415840, THISCALL, void, sub_415840, (uint8_t *self, uint32_t arg2))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f2fb8);
@@ -23,7 +23,7 @@ GAME_FN(0x415840, THISCALL, void, sub_415840_415840, (uint8_t *self, uint32_t ar
     FIELD(uint32_t, frame, 0x1c) = (uint32_t)thisp;
 
     if (FIELD(uint32_t, g, 0x3b4) == 0) {
-        uint32_t alloc = CALL_CDECL(0x54d760);
+        uint32_t alloc = CALL(sub_54d760);
         uint32_t vto = FIELD(uint32_t, g, 0x3b0);
         uint32_t fno = FIELD(uint32_t, (uint8_t *)vto, 4);
         CALL_THIS(fno, (void *)(g + 0x3b0));
@@ -52,7 +52,7 @@ GAME_FN(0x415840, THISCALL, void, sub_415840_415840, (uint8_t *self, uint32_t ar
     }
 
     {
-        uint32_t retObj = CALL_THIS(0x417f40, (void *)(thisp + 0x18), 2u);
+        uint32_t retObj = CALL(sub_417f40, (void *)(thisp + 0x18), 2u);
         uint32_t rvt = FIELD(uint32_t, (uint8_t *)retObj, 0);
         uint32_t rfn = FIELD(uint32_t, (uint8_t *)rvt, 0x38);
         CALL_THIS(rfn, (void *)retObj,

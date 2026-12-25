@@ -8,15 +8,15 @@ GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_5718c0, (void))
     switch (STEP) {
     case 0: {
         if (!ID(a) || !ID(b)) return END_COMMAND();
-        CALL_CDECL(0x5bde10, keep, b, 0x90);
-        CALL_CDECL(0x5bde10, b, a, 0x90);
-        CALL_CDECL(0x5bde10, a, keep, 0x90);
+        CALL(MemCopy_5bde10, keep, b, 0x90);
+        CALL(MemCopy_5bde10, b, a, 0x90);
+        CALL(MemCopy_5bde10, a, keep, 0x90);
         FIELD(uint32_t, a, 0x8c) &= ~0x20000u;
         FIELD(uint32_t, b, 0x8c) &= ~0x20000u;
         uint32_t at = i << 8 | player, at2 = i2 << 8 | player2, spare = i2 << 8 | ((player2 + 2) & 0xff);
-        CALL_CDECL(0x56b360, at, spare);
-        CALL_CDECL(0x56b360, at2, at);
-        CALL_CDECL(0x56b360, spare, at2);
+        CALL(UnitTable_ReplaceId, at, spare);
+        CALL(UnitTable_ReplaceId, at2, at);
+        CALL(UnitTable_ReplaceId, spare, at2);
         /* both places stay empty while the cards fly: their ids wait in the command */
         MOVING = (MOVING & ~0xfffu) | ID(b);
         ARG(3) = ID(a);
@@ -26,7 +26,7 @@ GAME_FN(0x5718c0, CDECLCALL, uint32_t, Command_5718c0, (void))
     }
     case 1: {
         uint16_t from = (a[6] << 8 | i) << 6 | (player & 1), to = (b[6] << 8 | i2) << 6 | (player2 & 1);
-        CALL_CDECL(0x40ced0, &from, &to);
+        CALL(sub_40ced0, &from, &to);
         return NEXT_STEP();
     }
     case 2:

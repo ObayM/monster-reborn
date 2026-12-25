@@ -15,7 +15,7 @@ GAME_FN(0x5c1480, CDECLCALL, uint32_t, sub_5c1480, (uint32_t *handle, uint32_t a
         return 0;
     }
 
-    limit = CALL_CDECL(0x5c15b0);
+    limit = CALL(sub_5c15b0);
     if ((v & 0x0fffffffu) >= limit) {
         return 0;
     }
@@ -31,7 +31,7 @@ GAME_FN(0x5c1480, CDECLCALL, uint32_t, sub_5c1480, (uint32_t *handle, uint32_t a
 
     slot = (uint32_t *)((uint8_t *)guest_frame() + 8);
     *slot = 0xa538a4u;
-    if ((uint8_t)CALL_CDECL(0x5c1500, slot, a2) == 0) {
+    if ((uint8_t)CALL(sub_5c1500, slot, a2) == 0) {
         return 0;
     }
 

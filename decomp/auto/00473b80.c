@@ -28,7 +28,7 @@ GAME_FN(0x473b80, THISCALL, void, sub_473b80, (uint8_t *self, uint8_t *arg)) {
     if (FIELD(uint32_t, self, 0xbc) == 1)
         return;
 
-    CALL_THIS(0x461c40, self,
+    CALL(sub_461c40, self,
               d, c, b, &a);
 
     uint32_t sw = FIELD(uint32_t, self, 0xc4);

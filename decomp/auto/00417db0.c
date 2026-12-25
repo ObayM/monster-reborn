@@ -5,7 +5,7 @@ GAME_FN(0x417db0, THISCALL, void, sub_417db0, (uint8_t *self, uint8_t *arg)) {
     uint8_t *base = (uint8_t *)(uintptr_t)GAME_VAR(uint32_t, 0x5f2fb8);
 
     if (FIELD(uint32_t, base, 0x3b4) == 0) {
-        uint32_t v = CALL_CDECL(0x54d760);
+        uint32_t v = CALL(sub_54d760);
         uint32_t vtbl = FIELD(uint32_t, base, 0x3b0);
         uint32_t objaddr = (uint32_t)(uintptr_t)(base + 0x3b0);
         CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), objaddr);

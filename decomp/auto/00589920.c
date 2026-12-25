@@ -9,8 +9,8 @@ GAME_FN(0x589920, CDECLCALL, uint16_t, sub_589920, (uint8_t *param)) {
         return 0;
     }
     uint32_t bit = FIELD(uint8_t, param, 2) & 1;
-    CALL_CDECL(0x578b60, bit, 1u);
+    CALL(sub_578b60, bit, 1u);
     uint32_t bit2 = FIELD(uint8_t, param, 2) & 1;
-    CALL_CDECL(0x5787f0, 1u - bit2, 1000u);
+    CALL(sub_5787f0, 1u - bit2, 1000u);
     return 0x7fu;
 }

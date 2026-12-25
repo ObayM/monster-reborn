@@ -13,12 +13,12 @@ GAME_FN(0x5a6870, CDECLCALL, uint32_t, sub_5a6870, (uint32_t param_1))
             uint32_t esi = ((g >> 8) & 0x7f) + 5;
             uint32_t ebx = (&GAME_VAR(uint32_t, 0xa55d74))[esi * 0x24 + side * 0x351] & 0xfff;
 
-            if (CALL_CDECL(0x569790, edi, esi, 0x589) != 0) {
-                edi = CALL_CDECL(0x56fb40, edi, esi) & 0xffff;
+            if (CALL(sub_569790, edi, esi, 0x589) != 0) {
+                edi = CALL(sub_56fb40, edi, esi) & 0xffff;
 
                 if (edi != 0xffff) {
-                    CALL_CDECL(0x578390, param_1, ebx, esi);
-                    CALL_CDECL(0x5784e0, edi & 0xff, 500);
+                    CALL(sub_578390, param_1, ebx, esi);
+                    CALL(sub_5784e0, edi & 0xff, 500);
 
                     g = GAME_VAR(uint32_t, 0xa57800);
                     {

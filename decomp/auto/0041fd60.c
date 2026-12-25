@@ -22,7 +22,7 @@ _Static_assert(offsetof(RefContainer, begin) == 0x08 &&
                offsetof(RefContainer, end) == 0x0c, "RefContainer");
 
 /* If no existing entry matches the target, allocates one and inserts a shared reference */
-GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing_41fd60,
+GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing,
         (RefContainer *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t target = param_4;
@@ -39,12 +39,12 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing_41fd60,
     uint32_t packed16 = ((((param_3 & 0x1Fu) | 0xC000u) << 1) | (param_2 & 1u)) & 0xFFFFu;
     FIELD(uint16_t, frame, 0x34) = (uint16_t)packed16;
 
-    uint32_t alloc = CALL_CDECL(0x54a1d0, 0x1c);
+    uint32_t alloc = CALL(new_54a1d0, 0x1c);
     FIELD(uint32_t, frame, 0x30) = alloc;
 
     uint32_t new_obj = 0;
     if (alloc != 0) {
-        new_obj = CALL_THIS(0x41f5c0, alloc, frame + 0x34, target);
+        new_obj = CALL(Chain_Construct, alloc, frame + 0x34, target);
     }
 
     SharedRef *local = (SharedRef *)(frame + 0x0c);
@@ -61,7 +61,7 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, RefContainer_InsertIfMissing_41fd60,
         local->next = local;
     }
 
-    CALL_THIS(0x40c570, (uint32_t)((uint8_t *)self + 4), self->end, 1, local);
+    CALL(Vector_InsertN_40c570, (uint32_t)((uint8_t *)self + 4), self->end, 1, local);
 
     local->vtbl = (void **)0x5da438u;
 

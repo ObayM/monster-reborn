@@ -19,7 +19,7 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     char *s;
     const char *src;
 
-    if (player != (((uint8_t)~GAME_VAR(uint8_t, 0xa54e5c)) & 1u)) return;
+    if (player != (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1u)) return;
     if (delta >= 0) return;
     lp = FIELD(uint16_t, (void *)0xa55d64, (player & 1u) * 3396u);
     if (lp == 0) return;
@@ -38,44 +38,44 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
     }
 
     FIELD(uint8_t, &a, 0) = (uint8_t)player;
-    CALL_THIS(0x402850, &a, 0);
+    CALL(RefString_Release, &a, 0);
     src = (const char *)0x5eb564;
     len = 0;
     while (src[len] != 0) len++;
-    if ((uint8_t)CALL_THIS(0x402980, &a, len, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, &a, len, 1) != 0) {
         for (i = 0; i < len; i++) a.p[i] = src[i];
         a.len = len;
         a.p[len] = 0;
     }
 
     v = (uint32_t)FIELD(int32_t, (void *)0x5da3c0, idx * 4);
-    r = CALL_CDECL(0x402fb0, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
-    r = CALL_CDECL(0x404300, &t2, r, 0x5eb55c);
-    CALL_THIS(0x404140, &a, r, 0, GAME_VAR(uint32_t, 0x5da354));
+    r = CALL(sub_402fb0, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
+    r = CALL(String_ConcatCStr_404300, &t2, r, 0x5eb55c);
+    CALL(String_AppendSub, &a, r, 0, GAME_VAR(uint32_t, 0x5da354));
 
     s = t2.p;
     if (s != 0) {
         uint8_t c = (uint8_t)s[-1];
-        if (c == 0 || c == 0xff) CALL_CDECL(0x54a2d0, s - 1);
+        if (c == 0 || c == 0xff) CALL(sub_54a2d0, s - 1);
         else s[-1] = (char)(c - 1);
     }
     s = t1.p;
     t2.p = 0; t2.len = 0; t2.cap = 0;
     if (s != 0) {
         uint8_t c = (uint8_t)s[-1];
-        if (c == 0 || c == 0xff) CALL_CDECL(0x54a2d0, s - 1);
+        if (c == 0 || c == 0xff) CALL(sub_54a2d0, s - 1);
         else s[-1] = (char)(c - 1);
     }
 
-    tmp = CALL_CDECL(0x54a1d0, 0xbc);
+    tmp = CALL(new_54a1d0, 0xbc);
     if (tmp == 0) {
         r = 0;
     } else {
         const char *nm = a.p;
         if (nm == 0) nm = (const char *)0x5da40c;
-        r = CALL_THIS(0x4166f0, tmp, nm, (uint32_t)idx + 0x10000045u, 1);
+        r = CALL(sub_4166f0, tmp, nm, (uint32_t)idx + 0x10000045u, 1);
     }
-    CALL_CDECL(0x44bad0, r);
+    CALL(sub_44bad0, r);
 
     s = a.p;
     if (s != 0) {
@@ -84,6 +84,6 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
             s[-1] = (char)(c - 1);
             return;
         }
-        CALL_CDECL(0x54a2d0, s - 1);
+        CALL(sub_54a2d0, s - 1);
     }
 }

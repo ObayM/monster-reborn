@@ -50,10 +50,10 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             return g;
         }
 
-        CALL_CDECL(0x5c3bf5, callParam);
+        CALL(sub_5c3bf5, callParam);
 
         for (i = count - 1; i > 0; i--) {
-            rnd = (int32_t)CALL_CDECL(0x5bddb0, (uint32_t)(i + 1));
+            rnd = (int32_t)CALL(Rand_Range, (uint32_t)(i + 1));
             tmp = A[i];
             A[i] = A[rnd];
             A[rnd] = tmp;
@@ -64,14 +64,14 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             eax = (prevEax & 0xffff0000u) | (B[j] & 0xffu);
             eax <<= 8;
             arg2 = eax | (v + 2u);
-            prevEax = CALL_CDECL(0x56b360, eax | v, arg2);
+            prevEax = CALL(UnitTable_ReplaceId, eax | v, arg2);
         }
 
         base = v * 0xd44u;
 
         for (j = 0; j < count; j++) {
             off = B[j] * 0x90u;
-            CALL_CDECL(0x5bde10,
+            CALL(MemCopy_5bde10,
                        (uint32_t *)(localC + off),
                        (uint32_t *)(0x00a55d74u + base + off),
                        0x90u);
@@ -79,21 +79,21 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
 
         for (i = 0; i < count; i++) {
             off = A[i] * 0x90u;
-            CALL_CDECL(0x5bde10,
+            CALL(MemCopy_5bde10,
                        (uint32_t *)(0x00a55d74u + base + off),
                        (uint32_t *)(localC + B[i] * 0x90u),
                        0x90u);
         }
 
         for (i = 0; i < count; i++) {
-            CALL_CDECL(0x56b360,
+            CALL(UnitTable_ReplaceId,
                        (B[i] << 8) | (v + 2u),
                        (A[i] << 8) | v);
         }
 
         for (i = 0; i < 5; i++) {
             if ((((uint32_t)flags >> i) & 1u) != 0) {
-                entryAddr = CALL_CDECL(0x41cee0, v, 0u, (uint32_t)i);
+                entryAddr = CALL(Slot_GetEntry, v, 0u, (uint32_t)i);
                 if (entryAddr != 0) {
                     entry = (uint32_t *)entryAddr;
                     vtbl = (uint32_t *)entry[0];
@@ -112,7 +112,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
     } else if (state == 1) {
         uint32_t g;
 
-        r = CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c));
+        r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((r & 0xffu) != 0) {
             return r;
         }

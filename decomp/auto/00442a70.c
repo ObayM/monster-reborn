@@ -53,7 +53,7 @@ GAME_FN(0x442a70, THISCALL, void, sub_442a70, (uint8_t *self, uint8_t *arg2)) {
 
     i = 0;
     for (;;) {
-        addr = CALL_THIS(0x442a10, self, frame + 0x0c, (uint32_t)i);
+        addr = CALL(sub_442a10, self, frame + 0x0c, (uint32_t)i);
 
         px = *(int32_t *)(frame + 0x18);
         rx = *(int32_t *)(uintptr_t)addr;
@@ -78,7 +78,7 @@ GAME_FN(0x442a70, THISCALL, void, sub_442a70, (uint8_t *self, uint8_t *arg2)) {
                             ret = CALL_THIS(fn, arg2);
                             if ((uint8_t)ret == 0) {
                                 global_ctx = GAME_VAR(uint32_t, 0x5f33bc);
-                                ret = CALL_THIS(0x5664a0,
+                                ret = CALL(sub_5664a0,
                                                 (uint8_t *)(uintptr_t)global_ctx,
                                                 6);
                             }
@@ -122,5 +122,5 @@ success:
     fn = *(uint32_t *)(uintptr_t)(vtbl + 0x18u);
     CALL_THIS(fn, arg2);
 
-    CALL_CDECL(0x44ef40, 1);
+    CALL(Event_Dispatch, 1);
 }

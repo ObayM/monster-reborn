@@ -9,7 +9,7 @@ struct LazyRef {
 _Static_assert(offsetof(LazyRef, active) == 0 && offsetof(LazyRef, obj) == 4, "LazyRef");
 
 /* Destroys the current lazy object, allocates and constructs a replacement, and marks it active. */
-GAME_FN(0x548b20, THISCALL, uint32_t, LazyRef_Reset_548b20, (LazyRef *self)) {
+GAME_FN(0x548b20, THISCALL, uint32_t, LazyRef_Reset, (LazyRef *self)) {
     uint8_t old = self->active;
     self->active = 0;
 
@@ -25,10 +25,10 @@ GAME_FN(0x548b20, THISCALL, uint32_t, LazyRef_Reset_548b20, (LazyRef *self)) {
         self->obj = 0;
     }
 
-    uint32_t mem = CALL_CDECL(0x54a1d0, 0x10);
+    uint32_t mem = CALL(new_54a1d0, 0x10);
     uint32_t obj = 0;
     if (mem != 0) {
-        obj = CALL_THIS(0x4a63c0, mem);
+        obj = CALL(sub_4a63c0, mem);
     }
 
     self->obj = obj;

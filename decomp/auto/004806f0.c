@@ -14,7 +14,7 @@ GAME_FN(0x4806f0, THISCALL, int32_t, sub_4806f0, (void *self, uint32_t *obj, int
         return x;
     }
     if (anim >= 0x100) {
-        return (int32_t)CALL_FAST(0x4803c0, self, obj, obj, x, y, num, flag, step_x);
+        return (int32_t)CALL_FAST(AT_sub_4803c0, self, obj, obj, x, y, num, flag, step_x);
     }
     sgn = (uint32_t)(num >> 31);
     absv = (int32_t)(((uint32_t)num ^ sgn) - sgn);
@@ -33,8 +33,8 @@ GAME_FN(0x4806f0, THISCALL, int32_t, sub_4806f0, (void *self, uint32_t *obj, int
             n++;
         }
     }
-    w = (int32_t)CALL_THIS(0x480200, self);
-    h = (int32_t)CALL_THIS(0x4801e0, self);
+    w = (int32_t)CALL(sub_480200, self);
+    h = (int32_t)CALL(sub_4801e0, self);
     if (step_x == 0) {
         step_x = w;
     }

@@ -51,7 +51,7 @@ GAME_FN(0x484720, THISCALL, Obj484720 *, Obj_Construct_484720, (Obj484720 *self)
     self->field0c = 0;
     self->vtbl = 0x5db238;
 
-    CALL_THIS(0x549520, (void *)((uint8_t *)self + 0x10));
+    CALL(sub_549520, (void *)((uint8_t *)self + 0x10));
 
     u = ORIG_STACK(uint8_t, 0xf);
     self->field6c = u;

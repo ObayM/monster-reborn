@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* CRT helper: returns a malloc'd ANSI copy of the process environment block (double-NUL terminated) */
-GAME_FN(0x5ccaee, CDECLCALL, char *, GetEnvironmentStringsA_Copy_5ccaee, (void)) {
+GAME_FN(0x5ccaee, CDECLCALL, char *, GetEnvironmentStringsA_Copy, (void)) {
     uint32_t state = GAME_VAR(uint32_t, 0xa53c64);
     uint16_t *w = 0;
     char *n = 0;
@@ -45,12 +45,12 @@ wide:
         size = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), 0, 0, w, len, 0, 0, 0, 0);
         res = 0;
         if (size != 0) {
-            char *buf = (char *)CALL_CDECL(0x5c5b32, size);
+            char *buf = (char *)CALL(malloc_5c5b32, size);
             if (buf != 0) {
                 uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0x5da1f0), 0, 0, w, len, buf, size, 0, 0);
                 res = buf;
                 if (r == 0) {
-                    CALL_CDECL(0x5c50aa, buf);
+                    CALL(CrtFree_5c50aa, buf);
                     res = 0;
                 }
             }
@@ -79,9 +79,9 @@ narrow:
             }
         }
         size = (uint32_t)(p - n) + 1;
-        res = (char *)CALL_CDECL(0x5c5b32, size);
+        res = (char *)CALL(malloc_5c5b32, size);
         if (res != 0) {
-            CALL_CDECL(0x5c6110, res, n, size);
+            CALL(memmove_5c6110, res, n, size);
         }
         CALL_STD(GAME_VAR(uint32_t, 0x5da0c8), n);
         return res;

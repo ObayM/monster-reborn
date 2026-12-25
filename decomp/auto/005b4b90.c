@@ -11,12 +11,12 @@ _Static_assert(offsetof(DuelEvalOut3_5b4b90, f0) == 0x00 &&
                "DuelEvalOut3_5b4b90");
 
 /* Returns 1 when the coordinate from sub_5aff10 lies inside an active evaluated card range. */
-GAME_FN(0x5b4b90, CDECLCALL, int32_t, Duel_CheckRange_5b4b90, (uint8_t *obj)) {
+GAME_FN(0x5b4b90, CDECLCALL, int32_t, Duel_CheckRange, (uint8_t *obj)) {
     int32_t coord = (int32_t)(uintptr_t)obj;
     int32_t outB;
     DuelEvalOut3_5b4b90 eval;
 
-    CALL_CDECL(0x5aff10, (uint32_t)(obj[2] & 1u),
+    CALL(sub_5aff10, (uint32_t)(obj[2] & 1u),
                (uint32_t)(uintptr_t)&coord,
                (uint32_t)(uintptr_t)&outB, 1u);
 
@@ -36,7 +36,7 @@ GAME_FN(0x5b4b90, CDECLCALL, int32_t, Duel_CheckRange_5b4b90, (uint8_t *obj)) {
 
             if ((FIELD(uint8_t, row, 6) & 2u) != 0u) {
                 uint32_t player = 1u - u;
-                CALL_CDECL(0x56dd30, player, (uint32_t)idx,
+                CALL(Duel_CalcCardValue, player, (uint32_t)idx,
                            (uint32_t)(uintptr_t)&eval);
 
                 u = (uint32_t)(obj[2] & 1u);

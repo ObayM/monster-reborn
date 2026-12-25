@@ -59,7 +59,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
 
     if (state == 0) {
         if ((GAME_VAR(uint8_t, 0x00a55070) & 0x3e) == 0x1c) {
-            int32_t n = (int32_t)CALL_CDECL(0x44baa0);
+            int32_t n = (int32_t)CALL(sub_44baa0);
             bad = 0;
             if (n > 0x3e8) {
                 e = GAME_VAR(uint32_t, 0x00a55070);
@@ -73,18 +73,18 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
                 e = GAME_VAR(uint32_t, 0x00a55070) & 0xffffu;
                 a = e & 1u;
                 kind = (e >> 1) & 0x1fu;
-                rec = CALL_CDECL(0x41cf60, a, kind);
+                rec = CALL(Record_GetSubBlock, a, kind);
                 bad = *(uint32_t *)(rec + 0x10) != GAME_VAR(uint32_t, 0x00a5506c);
             }
 
             if (bad) {
-                CALL_CDECL(0x44ef40, 7);
+                CALL(Event_Dispatch, 7);
                 e = GAME_VAR(uint32_t, 0x00a55070) & 0xffffu;
                 a = e & 1u;
                 kind = (e >> 1) & 0x1fu;
                 cur = GAME_VAR(uint32_t, 0x00a5506c);
-                rec = CALL_CDECL(0x41cf60, a, kind);
-                CALL_THIS(0x43c730, rec, cur);
+                rec = CALL(Record_GetSubBlock, a, kind);
+                CALL(sub_43c730, rec, cur);
                 st = GAME_VAR(uint16_t, 0x00a5506a);
                 GAME_VAR(uint16_t, 0x00a5506a) = AdvanceStateWord_40d070(st);
                 return;
@@ -97,7 +97,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
     }
 
     if (state == 0x11) {
-        if ((uint8_t)CALL_THIS(0x41d0c0, obj) != 0) {
+        if ((uint8_t)CALL(sub_41d0c0, obj) != 0) {
             return;
         }
         st = GAME_VAR(uint16_t, 0x00a55072);
@@ -110,7 +110,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
                 flag = (GAME_VAR(uint16_t, 0x00a55072) & 0x3fc0u) != 0;
             }
             if (flag) {
-                rec = CALL_CDECL(0x41cf60, (uint32_t)st & 1u, kind);
+                rec = CALL(Record_GetSubBlock, (uint32_t)st & 1u, kind);
                 *(uint32_t *)(rec + 0x0c) = 0x100u;
             }
         }
@@ -126,7 +126,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
     }
 
 state_10:
-    if ((uint8_t)CALL_THIS(0x41d0c0, obj) != 0) {
+    if ((uint8_t)CALL(sub_41d0c0, obj) != 0) {
         return;
     }
 
@@ -140,7 +140,7 @@ state_10:
             flag = (GAME_VAR(uint16_t, 0x00a55072) & 0x3fc0u) != 0;
         }
         if (flag) {
-            rec = CALL_CDECL(0x41cf60, (uint32_t)st & 1u, kind);
+            rec = CALL(Record_GetSubBlock, (uint32_t)st & 1u, kind);
             *(uint32_t *)(rec + 0x0c) = 0x810u;
         }
     }
@@ -150,7 +150,7 @@ state_10:
     kind = ((a >> 1) & 0x1fu);
 
     if (kind < 0xc || kind > 0xf) {
-        res = CALL_CDECL(0x41cee0, (uint32_t)(a & 1u), kind, (a >> 6) & 0xffu);
+        res = CALL(Slot_GetEntry, (uint32_t)(a & 1u), kind, (a >> 6) & 0xffu);
         if (res == 0) {
             GAME_VAR(uint16_t, 0x00a5506a) =
                 (uint16_t)(GAME_VAR(uint16_t, 0x00a5506a) & 0xfffeu);
@@ -158,26 +158,26 @@ state_10:
         }
     } else {
         FrameTransform_40d070(&w[0], (uint16_t)a, 1);
-        CALL_THIS(0x41d160, obj, GAME_VAR(uint32_t, 0x00a5506c), (uint32_t)&w[0]);
+        CALL(sub_41d160, obj, GAME_VAR(uint32_t, 0x00a5506c), (uint32_t)&w[0]);
     }
 
     {
-        uint16_t cid = (uint16_t)CALL_CDECL(0x4022e0, saved_g6c);
+        uint16_t cid = (uint16_t)CALL(Card_GetId, saved_g6c);
         if (cid >= 0x780) {
-            cid = (uint16_t)CALL_CDECL(0x4022e0, saved_g6c);
+            cid = (uint16_t)CALL(Card_GetId, saved_g6c);
             if (cid <= 0x783) {
                 uint32_t k = ((uint32_t)GAME_VAR(uint8_t, 0x00a55072) >> 1) & 0x1fu;
                 if (k >= 0xc && k <= 0xf) {
                     e = GAME_VAR(uint32_t, 0x00a55070);
                     FrameTransform_40d070(&w[2], (uint16_t)e, 1);
-                    CALL_THIS(0x41d3f0, obj, (uint32_t)&w[2]);
+                    CALL(sub_41d3f0, obj, (uint32_t)&w[2]);
                     return;
                 }
             }
         }
     }
 
-    CALL_CDECL(0x44ef40, 7);
+    CALL(Event_Dispatch, 7);
     {
         uint16_t g72w = GAME_VAR(uint16_t, 0x00a55072);
         uint16_t mix1 = FrameTransform_40d070(&w[6], g72w, 0);
@@ -185,7 +185,7 @@ state_10:
         e = GAME_VAR(uint32_t, 0x00a55070);
         FrameTransform_40d070(&w[6], (uint16_t)e, 1);
     }
-    CALL_THIS(0x41d6c0, obj, (uint32_t)&w[6], (uint32_t)&w[5]);
+    CALL(sub_41d6c0, obj, (uint32_t)&w[6], (uint32_t)&w[5]);
     st = GAME_VAR(uint16_t, 0x00a5506a);
     GAME_VAR(uint16_t, 0x00a5506a) = AdvanceStateWord_40d070(st);
 }

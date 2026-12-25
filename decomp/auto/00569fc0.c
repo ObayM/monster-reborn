@@ -8,12 +8,12 @@ GAME_FN(0x569fc0, CDECLCALL, uint32_t, sub_569fc0, (void)) {
     do {
         int32_t col = 0;
         do {
-            uint32_t r = CALL_CDECL(0x569e10, row, col);
+            uint32_t r = CALL(sub_569e10, row, col);
             mask |= (uint32_t)(r == 0) << (bit & 31);
             col++;
             bit++;
         } while (col < 5);
         row++;
     } while (bit < 10);
-    return CALL_CDECL(0x4497b0, mask);
+    return CALL(sub_4497b0, mask);
 }

@@ -12,27 +12,27 @@ struct string { uint32_t made, text, length, room; };
 static uint32_t new_room(uint32_t mouse)
 {
     char unused[3] = { 0 };
-    uint8_t *p = (uint8_t *)(uintptr_t)CALL_CDECL(0x54a1d0, 0xfec);
+    uint8_t *p = (uint8_t *)(uintptr_t)CALL(new_54a1d0, 0xfec);
     if (!p) return 0;
-    CALL_THIS(0x461480, p);
-    CALL_THIS(0x4482d0, p + 0xf0);
-    CALL_THIS(0x4a9cc0, p + 0x1e0);
+    CALL(sub_461480, p);
+    CALL(Ctor_4482d0, p + 0xf0);
+    CALL(sub_4a9cc0, p + 0x1e0);
     FIELD(uint32_t, p, 0x264) = 0;
     FIELD(uint32_t, p, 0x268) = -1;
-    CALL_THIS(0x486050, p + 0x274, &unused[0]);
-    CALL_THIS(0x486050, p + 0x288, &unused[1]);
-    CALL_THIS(0x486050, p + 0x298, &unused[2]);
-    CALL_THIS(0x44e200, p + 0x2a8);
-    CALL_THIS(0x44c710, p + 0xdc4);
-    CALL_THIS(0x448c20, p + 0xdd4, 0, 0);
-    CALL_THIS(0x448c20, p + 0xde4, 0, 0);
-    CALL_THIS(0x447960, p + 0xdf4);
-    CALL_THIS(0x447960, p + 0xebc);
-    CALL_THIS(0x43f880, p + 0xf84);
-    CALL_THIS(0x43f880, p + 0xf98);
-    CALL_THIS(0x448e30, p + 0xfb4, 0, 0);
-    CALL_THIS(0x448ee0, p + 0xfc4, 0, 0);
-    CALL_THIS(0x448e00, p + 0xfd4, 0, 0);
+    CALL(sub_486050, p + 0x274, &unused[0]);
+    CALL(sub_486050, p + 0x288, &unused[1]);
+    CALL(sub_486050, p + 0x298, &unused[2]);
+    CALL(sub_44e200, p + 0x2a8);
+    CALL(sub_44c710, p + 0xdc4);
+    CALL(ListNode_Init_448c20, p + 0xdd4, 0, 0);
+    CALL(ListNode_Init_448c20, p + 0xde4, 0, 0);
+    CALL(sub_447960, p + 0xdf4);
+    CALL(sub_447960, p + 0xebc);
+    CALL(RefWrapper_Ctor, p + 0xf84);
+    CALL(RefWrapper_Ctor, p + 0xf98);
+    CALL(ListNode_Init_448e30, p + 0xfb4, 0, 0);
+    CALL(ListNode_Init_448ee0, p + 0xfc4, 0, 0);
+    CALL(SharedRefNode_Init, p + 0xfd4, 0, 0);
     FIELD(uint32_t, p, 0x9c) = mouse;
     FIELD(uint32_t, p, 0xfe8) = 0;
     FIELD(uint32_t, p, 0) = 0x5dafbc;
@@ -41,7 +41,7 @@ static uint32_t new_room(uint32_t mouse)
     return (uint32_t)(uintptr_t)p;
 }
 
-GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t dst))
+GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
 {
     uint32_t base = guest_frame(), p, made;
     struct string *top = (struct string *)(uintptr_t)base;
@@ -49,19 +49,19 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
     char unused[2] = { 0 };
     switch (STATE) {
     case 0:
-        STATE = CALL_CDECL(0x5bdac0) ? 7 : 1;
+        STATE = CALL(sub_5bdac0) ? 7 : 1;
         TIME = 0;
         break;
     case 1:
-        CALL_THIS(0x446df0, self);
-        STATE = GAME_VAR(uint8_t, 0xa54e5c) & 0x40 ? 5 : 2;
+        CALL_THIS(AT_sub_446df0, self);
+        STATE = GAME_VAR(uint8_t, Duel_Seats) & 0x40 ? 5 : 2;
         TIME = 0;
         break;
     case 2:
         window = self + 0xd0;
         if (!TIME++) {
-            p = CALL_CDECL(0x54a1d0, 0x288);
-            made = p ? CALL_THIS(0x4734c0, p, 1, GAME_VAR(uint32_t, 0x5f33e0), 0x190, 0x1cc) : 0;
+            p = CALL(new_54a1d0, 0x288);
+            made = p ? CALL(UiObject_Init, p, 1, GAME_VAR(uint32_t, 0x5f33e0), 0x190, 0x1cc) : 0;
             HOLD(window, made);
         }
         p = FIELD(uint32_t, window, 4);
@@ -77,21 +77,21 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
             HOLD(window, made);
             struct string name;
             FIELD(uint8_t, &name, 0) = (uint8_t)dst;
-            CALL_THIS(0x402850, &name, 0);
-            CALL_THIS(0x412b10, &name, 0x5ebb04, __builtin_strlen((char *)0x5ebb04));
+            CALL(RefString_Release, &name, 0);
+            CALL(String_AssignN, &name, 0x5ebb04, __builtin_strlen((char *)0x5ebb04));
             guest_shift(-0x18);
-            CALL_THIS(0x40e960, base - 0x18, 0x5ebb00, &unused[0]);
+            CALL(String_Construct, base - 0x18, 0x5ebb00, &unused[0]);
             guest_shift(-0x10);
-            CALL_THIS(0x448b00, base - 0x28, &name);
+            CALL(Str_CopyCtor, base - 0x28, &name);
             guest_shift(-4);
-            p = CALL_THIS(0x477c20, window);
+            p = CALL(sub_477c20, window);
             guest_shift(0x2c);
             struct string a = FIELD(struct string, base, -0x28), b = FIELD(struct string, base, -0x18);
-            CALL_THIS(0x470010, p, 4, a.made, a.text, a.length, a.room, b.made, b.text, b.length, b.room, 0x190, 0x12c);
+            CALL(OpenMessage_470010, p, 4, a.made, a.text, a.length, a.room, b.made, b.text, b.length, b.room, 0x190, 0x12c);
             p = FIELD(uint32_t, window, 4);
             FIELD(uint32_t, p, 0xc0) = 0;
             FIELD(uint32_t, p, 0xc4) = 1;
-            CALL_THIS(0x402850, &name, 1);
+            CALL(RefString_Release, &name, 1);
         }
         if (FIELD(uint32_t, FIELD(uint32_t, window, 4), 0xc4) != 4) break;
         STATE = 5;
@@ -99,16 +99,16 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
         if (!FIELD(uint32_t, FIELD(uint32_t, window, 4), 0xfe4)) {
             struct string text;
             guest_shift(-4);
-            p = CALL_THIS(0x477c20, window);
+            p = CALL(sub_477c20, window);
             guest_shift(4);
-            p = CALL_THIS(0x448220, p, &text);
+            p = CALL(BuildString_448220, p, &text);
             guest_shift(-0x10);
-            CALL_CDECL(0x404300, base - 0x10, p, 0x5ebaf8);
-            p = CALL_CDECL(0x447870);
+            CALL(String_ConcatCStr_404300, base - 0x10, p, 0x5ebaf8);
+            p = CALL(sub_447870);
             guest_shift(0x10);
             struct string a = FIELD(struct string, base, -0x10);
-            made = CALL_THIS(0x44aff0, p, a.made, a.text, a.length, a.room);
-            CALL_THIS(0x402850, &text, 1);
+            made = CALL(sub_44aff0, p, a.made, a.text, a.length, a.room);
+            CALL(RefString_Release, &text, 1);
             if (made) {
                 STATE = 4;
                 TIME = 0;
@@ -119,16 +119,16 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
     case 4:
         window = self + 0xe0;
         if (!TIME++) {
-            p = CALL_CDECL(0x54a1d0, 0x348);
+            p = CALL(new_54a1d0, 0x348);
             made = 0;
             if (p) {
                 guest_shift(-0x18);
-                uint32_t title = CALL_CDECL(0x402560, 0x102c);
-                CALL_THIS(0x40e960, base - 0x18, title, &unused[1]);
-                made = CALL_CDECL(0x41c370);
+                uint32_t title = CALL(sub_402560, 0x102c);
+                CALL(String_Construct, base - 0x18, title, &unused[1]);
+                made = CALL(sub_41c370);
                 guest_shift(0x18);
                 struct string a = FIELD(struct string, base, -0x18);
-                made = CALL_THIS(0x474680, p, made, a.made, a.text, a.length, a.room, 0x190, 0x12c);
+                made = CALL(sub_474680, p, made, a.made, a.text, a.length, a.room, 0x190, 0x12c);
             }
             HOLD(window, made);
         }
@@ -138,27 +138,27 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
         DROP(window);
         break;
     case 5:
-        if (!TIME++ && CALL_CDECL(0x44b970)) {
+        if (!TIME++ && CALL(sub_44b970)) {
             self[0x40] = 1;
-            p = CALL_CDECL(0x54a1d0, 0xa8);
+            p = CALL(new_54a1d0, 0xa8);
             if (p) {
-                CALL_THIS(0x45cf80, p, 1);
+                CALL(sub_45cf80, p, 1);
                 FIELD(uint32_t, p, 0x10) = 0;
                 FIELD(uint32_t, p, 0x14) = 0;
                 FIELD(uint8_t, p, 0x18) = 1;
-                CALL_THIS(0x41ae80, p + 0x1c);
+                CALL(sub_41ae80, p + 0x1c);
                 FIELD(uint32_t, p, 0) = 0x5dafac;
-                CALL_THIS(0x413db0, p + 0x1c, 0x5ebae0);
+                CALL(sub_413db0, p + 0x1c, 0x5ebae0);
                 FIELD(uint32_t, p, 0xc) = 0x700;
             }
-            CALL_THIS(0x448c50, self + 0x1c, p);
+            CALL(sub_448c50, self + 0x1c, p);
         }
-        if ((uint8_t)CALL_THIS(0x40a0a0, self + 0x18)) break;
+        if ((uint8_t)CALL(Container_AnyVirtualTrue, self + 0x18)) break;
         STATE = 6;
         TIME = 0;
         break;
     case 6:
-        if (!(GAME_VAR(uint8_t, 0xa54e5c) & 0x40) && GAME_VAR(uint32_t, 0x5f3254) == 1 && !CALL_CDECL(0x44b980)) {
+        if (!(GAME_VAR(uint8_t, Duel_Seats) & 0x40) && GAME_VAR(uint32_t, 0x5f3254) == 1 && !CALL(sub_44b980)) {
             if (TIME == 0) {
                 self[0x40] = 1;
                 if (!(uint8_t)CALL_THIS(VIRTUAL(self + 0x2c, 4), self + 0x2c)) TIME++;
@@ -167,12 +167,12 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
             if (TIME == 1) {
                 uint32_t held[4];
                 TIME = 2;
-                p = CALL_CDECL(0x54a1d0, 0x564);
-                made = p ? CALL_THIS(0x444eb0, p) : 0;
-                CALL_THIS(0x40c3b0, held, 0, 0);
-                CALL_THIS(0x544120, held, made);
-                CALL_THIS(0x40c3e0, self + 0x1c, FIELD(uint32_t, self, 0x24), held);
-                CALL_THIS(0x40c240, held);
+                p = CALL(new_54a1d0, 0x564);
+                made = p ? CALL(Object_Ctor_444eb0, p) : 0;
+                CALL(ListNode_Init_40c3b0, held, 0, 0);
+                CALL(SharedRef_Set, held, made);
+                CALL(Vec16_Insert_40c3e0, self + 0x1c, FIELD(uint32_t, self, 0x24), held);
+                CALL(SharedRef_Dtor_40c240, held);
                 break;
             }
             if (TIME != 2) break;
@@ -187,28 +187,28 @@ GAME_FN(0x447000, THISCALL, void, Title_Step_447000, (uint8_t *self, uint32_t ds
         break;
     case 7:
         p = GAME_VAR(uint32_t, 0x5f33e0);
-        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6)) break;
+        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6)) break;
         STATE = 8;
         TIME = 0;
         break;
     }
 draw:
-    CALL_CDECL(0x45d040, 1);
+    CALL(Objects_DispatchByMask, 1);
     uint32_t screen = whole_screen((uint8_t *)(uintptr_t)(GAME_VAR(uint32_t, 0x5f2fb8) + 0x3b0));
     DRAW_PART(dst, screen, 0, 0, 0, 0);
-    CALL_CDECL(0x45d170, dst, 1);
+    CALL(ObjList_DispatchMasked, dst, 1);
     if (STATE != 8) return;
 
-    CALL_CDECL(0x444230);
+    CALL(sub_444230);
     uint32_t wipe = FIELD(uint32_t, self, 0xc) + 0x38c;
     if (!FIELD(uint32_t, wipe, 0x18)) {
-        CALL_THIS(0x544120, wipe + 0x14, CALL_CDECL(0x54d760));
+        CALL(SharedRef_Set, wipe + 0x14, CALL(sub_54d760));
         CALL_THIS(VIRTUAL(FIELD(uint32_t, wipe, 0x18), 0x68), FIELD(uint32_t, wipe, 0x18), 800, 600, 0);
         FIELD(uint8_t, FIELD(uint32_t, wipe, 0x18), 0x7a) = 1;
     }
     screen = FIELD(uint32_t, wipe, 0x18);
     DRAW_PART(screen, dst, 0, 0, 0, 0);
-    CALL_THIS(0x55d4f0, FIELD(uint32_t, self, 0xc) + 0x38c, 0x2a, 0x10, 0, 0x100);
+    CALL(sub_55d4f0, FIELD(uint32_t, self, 0xc) + 0x38c, 0x2a, 0x10, 0, 0x100);
     uint32_t game = FIELD(uint32_t, self, 4), chosen = GAME_VAR(uint32_t, 0x5f3294);
     if (chosen == 3) CALL_THIS(VIRTUAL(game, 0), game, 2);
     else if (chosen == 1 && !GAME_VAR(uint32_t, 0x5f3254)) CALL_THIS(VIRTUAL(game, 0), game, 10);

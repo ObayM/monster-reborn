@@ -10,8 +10,8 @@ GAME_FN(0x45aea0, THISCALL, uint32_t, sub_45aea0, (uint32_t self, uint32_t a1, u
     uint8_t *rc;
 
     src[0] = a1; src[1] = a2; src[2] = a3; src[3] = a4;
-    CALL_THIS(0x448b00, (uint32_t)temp, (uint32_t)src);
-    obj = (uint32_t *)CALL_THIS(0x477c20, self + 4);
+    CALL(Str_CopyCtor, (uint32_t)temp, (uint32_t)src);
+    obj = (uint32_t *)CALL(sub_477c20, self + 4);
     fn = *(uint32_t *)obj[0];
     ret = CALL_THIS(fn, (uint32_t)obj, temp[0], temp[1], temp[2], temp[3], a5);
     if (src[1] != 0) {
@@ -20,7 +20,7 @@ GAME_FN(0x45aea0, THISCALL, uint32_t, sub_45aea0, (uint32_t self, uint32_t a1, u
             *rc = (uint8_t)(*rc - 1);
             return ret;
         }
-        CALL_CDECL(0x54a2d0, (uint32_t)rc);
+        CALL(sub_54a2d0, (uint32_t)rc);
     }
     return ret;
 }

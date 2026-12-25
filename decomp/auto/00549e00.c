@@ -9,18 +9,18 @@ struct BufOwner {
 };
 _Static_assert(offsetof(BufOwner, buf) == 4 && offsetof(BufOwner, ownsBuf) == 8, "BufOwner");
 
-GAME_FN(0x549e00, THISCALL, BufOwner *, BufOwner_Destructor_549e00, (BufOwner *self, uint32_t flags)) {
+GAME_FN(0x549e00, THISCALL, BufOwner *, BufOwner_Destructor, (BufOwner *self, uint32_t flags)) {
     self->vtbl = (uint32_t *)0x5dca4c;
 
     if (self->buf != NULL && self->ownsBuf != 0) {
-        CALL_CDECL(0x54a2d0, self->buf);
+        CALL(sub_54a2d0, self->buf);
         self->ownsBuf = 0;
     }
 
     self->buf = NULL;
 
     if ((flags & 1) != 0) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
 
     return self;

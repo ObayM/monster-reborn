@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
 /* releases a refcounted string buffer, resets a virtual base, clears/frees a vector and calls two teardown helpers */
-GAME_FN(0x456240, THISCALL, uint32_t, sub_456240_456240, (uint8_t *self)) {
+GAME_FN(0x456240, THISCALL, uint32_t, sub_456240, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0x98);
     if (p != 0) {
         uint8_t *hdr = (uint8_t *)(p - 1);
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, hdr);
+            CALL(sub_54a2d0, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -21,17 +21,17 @@ GAME_FN(0x456240, THISCALL, uint32_t, sub_456240_456240, (uint8_t *self)) {
     uint8_t *begin = (uint8_t *)FIELD(uint32_t, self, 0x78);
     uint8_t *end = (uint8_t *)FIELD(uint32_t, self, 0x7c);
     for (uint8_t *q = begin; q != end; q += 8) {
-        CALL_THIS(0x40f0a0, q, 0);
+        CALL(Obj_ScalarDelete_40f0a0, q, 0);
     }
     FIELD(uint32_t, self, 0x7c) = (uint32_t)begin;
     for (uint8_t *q = (uint8_t *)FIELD(uint32_t, self, 0x78); q != begin; q += 8) {
-        CALL_THIS(0x40f0a0, q, 0);
+        CALL(Obj_ScalarDelete_40f0a0, q, 0);
     }
 
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x78));
+    CALL(sub_54a2d0, FIELD(uint32_t, self, 0x78));
     FIELD(uint32_t, self, 0x78) = 0;
     FIELD(uint32_t, self, 0x7c) = 0;
     FIELD(uint32_t, self, 0x80) = 0;
-    CALL_THIS(0x549630, self + 0x18);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, self + 0x18);
+    return CALL(sub_45cfe0, self);
 }

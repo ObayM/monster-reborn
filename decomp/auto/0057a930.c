@@ -8,7 +8,7 @@ GAME_FN(0x57a930, CDECLCALL, uint32_t, sub_57a930, (uint32_t param_1, uint32_t p
     if (idx >= 5)
         return 0;
 
-    if (CALL_CDECL(0x56c510, side, idx) == 0)
+    if (CALL(sub_56c510, side, idx) == 0)
         return 0;
 
     uint32_t table_index = idx * 0x24u + (side & 1u) * 0x351u;

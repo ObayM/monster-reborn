@@ -10,21 +10,21 @@ GAME_FN(0x5666b0, THISCALL, void, sub_5666b0, (uint32_t *self)) {
     uint8_t c;
 
     FIELD(uint32_t, base, 0) = 0x5dcdfc;
-    CALL_THIS(0x567360, list, base);
+    CALL(List_RemoveByValue, list, base);
     if (FIELD(uint32_t, base, 8) != 0) {
         CALL_STD(GAME_VAR(uint32_t, 0x5da2ec), FIELD(uint32_t, base, 8));
         FIELD(uint32_t, base, 8) = 0;
     }
     local_10 = (uint32_t)list;
-    CALL_THIS(0x496650, (uint8_t *)list + 0xc);
+    CALL(sub_496650, (uint8_t *)list + 0xc);
     head = (uint32_t *)list[1];
     node = (uint32_t *)*head;
     while (node != head) {
         next = (uint32_t *)*node;
-        CALL_THIS(0x567290, list, &local_10, node);
+        CALL(List_RemoveNode, list, &local_10, node);
         node = next;
     }
-    CALL_CDECL(0x54a2d0, list[1]);
+    CALL(sub_54a2d0, list[1]);
     list[1] = 0;
     list[2] = 0;
 
@@ -32,7 +32,7 @@ GAME_FN(0x5666b0, THISCALL, void, sub_5666b0, (uint32_t *self)) {
         p = (uint8_t *)FIELD(uint32_t, base, 0x24) - 1;
         c = *p;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p);
+            CALL(sub_54a2d0, p);
         } else {
             *p = (uint8_t)(c - 1);
         }
@@ -45,7 +45,7 @@ GAME_FN(0x5666b0, THISCALL, void, sub_5666b0, (uint32_t *self)) {
         p = (uint8_t *)FIELD(uint32_t, base, 0x14) - 1;
         c = *p;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p);
+            CALL(sub_54a2d0, p);
         } else {
             *p = (uint8_t)(c - 1);
         }

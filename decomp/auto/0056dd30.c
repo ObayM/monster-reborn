@@ -15,7 +15,7 @@ _Static_assert(offsetof(EvalOut, id) == 0 && offsetof(EvalOut, flags) == 2 && of
 #define DMS16(a) (*(int16_t *)(uintptr_t)(a))
 
 /* computes the attack/defense value pair for a card slot on the field, applying effect modifiers */
-GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, int32_t idx, EvalOut *out)) {
+GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue, (uint32_t player, int32_t idx, EvalOut *out)) {
     int32_t ebx = 0;
     int32_t v10 = 0, v14 = 0, v18 = 0, v1c = 0, v20 = 0, v28 = 0, v30 = 0, v34 = 0;
     uint32_t v38;
@@ -25,7 +25,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
     int32_t r;
     uint32_t fl;
 
-    v38 = CALL_CDECL(0x56c460, player, idx);
+    v38 = CALL(sub_56c460, player, idx);
     side = player & 1;
     out->flags = 0;
     out->atk = 0;
@@ -38,50 +38,50 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
     if (idx >= 5) return;
 
     {
-        uint8_t b = (uint8_t)CALL_CDECL(0x56f6d0, player, idx);
+        uint8_t b = (uint8_t)CALL(sub_56f6d0, player, idx);
         out->flags = (uint16_t)(((uint8_t)(b ^ (uint8_t)out->flags)) ^ out->flags);
-        uint8_t b2 = (uint8_t)CALL_CDECL(0x56f9e0, player, idx);
+        uint8_t b2 = (uint8_t)CALL(sub_56f9e0, player, idx);
         out->flags = (uint16_t)(((uint32_t)b2 << 8) | (uint8_t)out->flags);
     }
-    out->atk = (int32_t)(CALL_CDECL(0x4027b0, (uint32_t)out->id) & 0xffff);
-    out->def = (int32_t)(CALL_CDECL(0x402800, (uint32_t)out->id) & 0xffff);
+    out->atk = (int32_t)(CALL(sub_4027b0, (uint32_t)out->id) & 0xffff);
+    out->def = (int32_t)(CALL(sub_402800, (uint32_t)out->id) & 0xffff);
     if ((DM8(slot0 + 6) & 2) == 0) return;
 
     w0 = DM32(slot0);
-    r = (int32_t)CALL_CDECL(0x56b440, (uint32_t)out->id, ((w0 >> 12) & 1) + ((w0 >> 24) & 0x7f) * 2);
+    r = (int32_t)CALL(sub_56b440, (uint32_t)out->id, ((w0 >> 12) & 1) + ((w0 >> 24) & 0x7f) * 2);
     if (r == 0) {
-        c = CALL_CDECL(0x4022e0, (uint32_t)out->id) & 0xffff;
+        c = CALL(Card_GetId, (uint32_t)out->id) & 0xffff;
         switch (c) {
         case 0x267:
             if ((DM8(slot0 + 7) & 2) == 0) {
-                int32_t q = (int32_t)CALL_CDECL(0x56da10, player, idx, 0x267);
+                int32_t q = (int32_t)CALL(Field_FindSlotByCardId, player, idx, 0x267);
                 if (q >= 0) {
                     uint32_t ix = (uint32_t)q + (uint32_t)idx * 0x48 + side * 0x6a2;
                     if (DM8(0xa55dc1 + ix * 2) == 1) {
-                        out->atk = (int32_t)((CALL_CDECL(0x4027b0, (uint32_t)out->id) & 0xffff) << 1);
-                        out->def = (int32_t)((CALL_CDECL(0x402800, (uint32_t)out->id) & 0xffff) << 1);
+                        out->atk = (int32_t)((CALL(sub_4027b0, (uint32_t)out->id) & 0xffff) << 1);
+                        out->def = (int32_t)((CALL(sub_402800, (uint32_t)out->id) & 0xffff) << 1);
                         break;
                     }
                 }
-                out->atk = (int32_t)CALL_CDECL(0x5be050, CALL_CDECL(0x4027b0, (uint32_t)out->id) & 0xffff);
-                out->def = (int32_t)CALL_CDECL(0x5be050, CALL_CDECL(0x402800, (uint32_t)out->id) & 0xffff);
+                out->atk = (int32_t)CALL(sub_5be050, CALL(sub_4027b0, (uint32_t)out->id) & 0xffff);
+                out->def = (int32_t)CALL(sub_5be050, CALL(sub_402800, (uint32_t)out->id) & 0xffff);
             }
             break;
         case 0x181: {
-            int32_t a = (int32_t)CALL_CDECL(0x569b00, 0x4e1);
-            int32_t b = (int32_t)CALL_CDECL(0x569b00, 0x3d);
+            int32_t a = (int32_t)CALL(sub_569b00, 0x4e1);
+            int32_t b = (int32_t)CALL(sub_569b00, 0x3d);
             ebx = (a + b) * 300;
             v18 = ebx;
             break;
         }
         case 0xea: {
-            int32_t a = (int32_t)CALL_CDECL(0x569bf0, 0, 0xd);
-            int32_t b = (int32_t)CALL_CDECL(0x569bf0, 1, 0xd);
+            int32_t a = (int32_t)CALL(CountMatching_569bf0, 0, 0xd);
+            int32_t b = (int32_t)CALL(CountMatching_569bf0, 1, 0xd);
             ebx = a * 100 + b * 100;
             break;
         }
         case 0xb:
-            ebx = (int32_t)CALL_CDECL(0x569ae0, player, 0x229) * 500;
+            ebx = (int32_t)CALL(Card_CountMatchingAll, player, 0x229) * 500;
             break;
         case 0x62: {
             uint32_t cx = DM16(slot0 + 6);
@@ -97,7 +97,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                 uint32_t p = 0xa566f0 + sd;
                 int32_t i = 0;
                 do {
-                    uint32_t v = CALL_CDECL(0x4025d0, DM16(p) & 0xfff);
+                    uint32_t v = CALL(Bits_Get20, DM16(p) & 0xfff);
                     if ((uint16_t)v < 0x15) ebx += 100;
                     i++;
                     p += 4;
@@ -105,24 +105,24 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
             }
             break;
         case 0x196: {
-            int32_t a = (int32_t)CALL_CDECL(0x569bf0, 0, 7);
-            int32_t b = (int32_t)CALL_CDECL(0x569bf0, 1, 7);
+            int32_t a = (int32_t)CALL(CountMatching_569bf0, 0, 7);
+            int32_t b = (int32_t)CALL(CountMatching_569bf0, 1, 7);
             ebx = a * 100 + b * 100;
             break;
         }
         case 0x1ec:
-            ebx = (int32_t)CALL_CDECL(0x56d5c0, player, idx) * 500;
+            ebx = (int32_t)CALL(sub_56d5c0, player, idx) * 500;
             break;
         case 0x203:
             ebx = (int32_t)DM8(0xa55d68 + sd) * 300;
             v18 = ebx;
             break;
         case 0x229:
-            ebx = (int32_t)CALL_CDECL(0x569ae0, player, 0xb) * 500;
+            ebx = (int32_t)CALL(Card_CountMatchingAll, player, 0xb) * 500;
             break;
         case 0x2f9: {
-            int32_t a = (int32_t)CALL_CDECL(0x569bf0, 0, 10);
-            int32_t b = (int32_t)CALL_CDECL(0x569bf0, 1, 10);
+            int32_t a = (int32_t)CALL(CountMatching_569bf0, 0, 10);
+            int32_t b = (int32_t)CALL(CountMatching_569bf0, 1, 10);
             ebx = a * 200 + b * 200;
             break;
         }
@@ -134,7 +134,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                     uint32_t p = 0xa566f0 + so;
                     int32_t i = 0;
                     do {
-                        uint32_t g = CALL_CDECL(0x4022e0, DM16(p) & 0xfff) & 0xffff;
+                        uint32_t g = CALL(Card_GetId, DM16(p) & 0xfff) & 0xffff;
                         if (g == 0x4ba || g == 0x22 || g == 0x2d1 || g == 0x7f2) ebx += 300;
                         i++;
                         p += 4;
@@ -151,13 +151,13 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                 uint32_t p = 0xa566f0 + so;
                 int32_t i = 0;
                 do {
-                    uint32_t v = CALL_CDECL(0x4025d0, DM16(p) & 0xfff);
+                    uint32_t v = CALL(Bits_Get20, DM16(p) & 0xfff);
                     if ((uint16_t)v == 1) ebx += 500;
                     i++;
                     p += 4;
                 } while (i < (int32_t)DM8(0xa55d6a + so));
             }
-            q = (int32_t)CALL_CDECL(0x569bf0, 1 - player, 1);
+            q = (int32_t)CALL(CountMatching_569bf0, 1 - player, 1);
             ebx += q * 500;
             break;
         }
@@ -166,12 +166,12 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
             v18 = ebx;
             break;
         case 0x45e: {
-            int32_t q = (int32_t)CALL_CDECL(0x569d50, 1 - player);
+            int32_t q = (int32_t)CALL(CountActiveSlots_569d50, 1 - player);
             if (q > 0) ebx = -1000;
             break;
         }
         case 0x4e6: {
-            int32_t q = (int32_t)CALL_CDECL(0x569b00, 0x5fa);
+            int32_t q = (int32_t)CALL(sub_569b00, 0x5fa);
             if (q == 0 && (DM8(slot0 + 7) & 2) == 0) {
                 ebx = 500;
                 v18 = 500;
@@ -179,7 +179,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
             break;
         }
         case 0x585: {
-            int32_t q = (int32_t)CALL_CDECL(0x569d50, 1 - player);
+            int32_t q = (int32_t)CALL(CountActiveSlots_569d50, 1 - player);
             ebx = q * -200;
             break;
         }
@@ -202,9 +202,9 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
 
     fl = out->flags;
     if ((fl & 0xff) != 0 && (fl & 0xff) < 0x15 && (uint8_t)fl == 0xd) {
-        int32_t a = (int32_t)CALL_CDECL(0x569cd0, player, 0x4e4, 1);
+        int32_t a = (int32_t)CALL(sub_569cd0, player, 0x4e4, 1);
         ebx += a * 500;
-        int32_t b = (int32_t)CALL_CDECL(0x569cd0, player, 0x4e4, 1);
+        int32_t b = (int32_t)CALL(sub_569cd0, player, 0x4e4, 1);
         v18 += b * 500;
     }
 
@@ -213,14 +213,14 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
         int32_t edi = 0;
         uint32_t esi = 0x5dcf98;
         do {
-            int32_t a = (int32_t)CALL_CDECL(0x5699c0, (uint32_t)(int32_t)DMS16(esi));
+            int32_t a = (int32_t)CALL(sub_5699c0, (uint32_t)(int32_t)DMS16(esi));
             esi += 0x10;
             uint32_t ix = ((uint32_t)out->flags >> 8) + (uint32_t)edi;
             edi += 8;
             ebx += (int32_t)DMS16(0x5dcf98 + ix * 2) * a;
         } while ((int32_t)esi < 0x5dcff8);
         if ((out->flags & 0xff00) == 0x300) {
-            int32_t a = (int32_t)CALL_CDECL(0x5699c0, 0x58e);
+            int32_t a = (int32_t)CALL(sub_5699c0, 0x58e);
             ebx += a * -500;
         }
     }
@@ -228,13 +228,13 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
     {
         uint8_t al = DM8(0xa577fa);
         if (player == (uint32_t)(al & 1) && (al & 0xe) == 6) {
-            int32_t a = (int32_t)CALL_CDECL(0x5699a0, 1 - player, 0x5eb);
+            int32_t a = (int32_t)CALL(sub_5699a0, 1 - player, 0x5eb);
             ebx += a * -300;
         }
     }
 
     {
-        int32_t e = (int32_t)CALL_CDECL(0x56d520, player, idx) * 500;
+        int32_t e = (int32_t)CALL(sub_56d520, player, idx) * 500;
         ebx += e;
         v18 += e;
     }
@@ -249,17 +249,17 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
             uint32_t so = ((uint32_t)k & 1) * 0xd44;
             uint32_t c12 = DM16(0xa56314 + so) & 0xfff;
             if (c12 != 0 && (DM8(0xa563a0 + so) & 0x20) == 0 && (DM8(0xa5631a + so) & 2) != 0) {
-                uint32_t g = CALL_CDECL(0x4022e0, c12);
-                uint32_t h = CALL_CDECL(0x569660, g);
+                uint32_t g = CALL(Card_GetId, c12);
+                uint32_t h = CALL(Id_ToIndex, g);
                 if ((uint16_t)(DM8(0xa577f4) & 0xf) == (uint16_t)h) {
-                    uint32_t id = CALL_CDECL(0x4022e0, c12) & 0xffff;
+                    uint32_t id = CALL(Card_GetId, c12) & 0xffff;
                     uint32_t f2 = out->flags;
                     if (id > 0x42d) {
                         if (id >= 0x465 && id <= 0x46a && (f2 & 0xff00) != 0 && (f2 & 0xff00) < 0x700) {
-                            uint32_t i1 = CALL_CDECL(0x4022e0, c12) & 0xffff;
+                            uint32_t i1 = CALL(Card_GetId, c12) & 0xffff;
                             int32_t ix1 = (int32_t)(((uint32_t)out->flags >> 8) + i1 * 8) - 0x2328;
                             v34 = (int32_t)DMS16(0x5dcf38 + (uint32_t)ix1 * 2) * 500;
-                            uint32_t i2 = CALL_CDECL(0x4022e0, c12) & 0xffff;
+                            uint32_t i2 = CALL(Card_GetId, c12) & 0xffff;
                             int32_t ix2 = (int32_t)(((uint32_t)out->flags >> 8) + i2 * 8) - 0x2328;
                             edi = (int32_t)DMS16(0x5dcf38 + (uint32_t)ix2 * 2) * -400;
                             v30 = edi;
@@ -270,14 +270,14 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                             v30 = edi;
                         }
                     } else if (id >= 0x149 && id <= 0x14e && (f2 & 0xff) != 0 && (f2 & 0xff) < 0x15) {
-                        uint32_t i1 = CALL_CDECL(0x4022e0, c12) & 0xffff;
+                        uint32_t i1 = CALL(Card_GetId, c12) & 0xffff;
                         v34 = (int32_t)DMS16(0x5dce18 + (((uint32_t)(out->flags & 0xff)) + (i1 - 0x149) * 24) * 2);
-                        uint32_t i2 = CALL_CDECL(0x4022e0, c12) & 0xffff;
+                        uint32_t i2 = CALL(Card_GetId, c12) & 0xffff;
                         edi = (int32_t)DMS16(0x5dce18 + (((uint32_t)(out->flags & 0xff)) + (i2 - 0x149) * 24) * 2);
                         v30 = edi;
                     }
                     {
-                        int32_t q = (int32_t)CALL_CDECL(0x56dc10, player, idx, k, 10);
+                        int32_t q = (int32_t)CALL(FindTableEntry_56dc10, player, idx, k, 10);
                         if (q == -1) {
                             v18 += edi;
                             v1c += v34;
@@ -310,23 +310,23 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                 uint32_t pp = 0xa55d74 + hi * 0x90 + sdo;
                 if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 6) & 2) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
                     (DM32(0xa577ec) & 0x10000) == 0 && (DM32(0xa577ec) & 0x10) == 0 &&
-                    (v38 == 0 || (uint16_t)CALL_CDECL(0x4025d0, DM16(pp) & 0xfff) == 0x15)) {
-                    uint32_t id = CALL_CDECL(0x4022e0, DM16(pp) & 0xfff) & 0xffff;
+                    (v38 == 0 || (uint16_t)CALL(Bits_Get20, DM16(pp) & 0xfff) == 0x15)) {
+                    uint32_t id = CALL(Card_GetId, DM16(pp) & 0xfff) & 0xffff;
                     int dc = 0;
                     if (id >= 0x417) {
                         if (id > 0x58e) {
                             switch (id) {
                             case 0x5a9: {
-                                int32_t a = (int32_t)CALL_CDECL(0x569d90, lo, 1, 0);
+                                int32_t a = (int32_t)CALL(CountSlots_569d90, lo, 1, 0);
                                 v14 += a * 800;
-                                int32_t b = (int32_t)CALL_CDECL(0x569d90, lo, 1, 0);
+                                int32_t b = (int32_t)CALL(CountSlots_569d90, lo, 1, 0);
                                 v28 += b * 800;
                                 break;
                             }
                             case 0x5aa: {
-                                int32_t a = (int32_t)CALL_CDECL(0x56a320, lo, 0, 0, 1);
+                                int32_t a = (int32_t)CALL(sub_56a320, lo, 0, 0, 1);
                                 v14 += a * 500;
-                                int32_t b = (int32_t)CALL_CDECL(0x56a320, lo, 0, 0, 1);
+                                int32_t b = (int32_t)CALL(sub_56a320, lo, 0, 0, 1);
                                 v28 += b * 500;
                                 break;
                             }
@@ -334,7 +334,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                                 dc = 1;
                                 break;
                             case 0x60e: {
-                                uint32_t q = CALL_CDECL(0x56f6f0, player, idx, (uint32_t)DM16(pp + 4));
+                                uint32_t q = CALL(sub_56f6f0, player, idx, (uint32_t)DM16(pp + 4));
                                 if ((uint16_t)q == 0xf) {
                                     v14 += 500;
                                     v28 += 500;
@@ -377,10 +377,10 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                         uint32_t o2 = (0xffffffffu - lo) & 1;
                         uint32_t oo = o2 * 0xd44;
                         if (DM16(0xa55d64 + sdo) < DM16(0xa55d64 + oo)) {
-                            out->atk = (int32_t)((CALL_CDECL(0x4027b0, (uint32_t)out->id) & 0xffff) << 1);
+                            out->atk = (int32_t)((CALL(sub_4027b0, (uint32_t)out->id) & 0xffff) << 1);
                         }
                         if (DM16(0xa55d64 + sdo) > DM16(0xa55d64 + oo)) {
-                            out->atk = (int32_t)CALL_CDECL(0x5be050, CALL_CDECL(0x4027b0, (uint32_t)out->id) & 0xffff);
+                            out->atk = (int32_t)CALL(sub_5be050, CALL(sub_4027b0, (uint32_t)out->id) & 0xffff);
                         }
                     } else if (id > 0x147) {
                         if (id == 0x28a || id == 0x28d) dc = 1;
@@ -388,12 +388,12 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                         if (id >= 0x140 || (id >= 0x12c && (id <= 0x13c || id == 0x13e))) dc = 1;
                     }
                     if (dc) {
-                        CALL_CDECL(0x56fd40, (uint32_t)(uintptr_t)out, DM32(pp) & 0xfff,
+                        CALL(CardAdjustOutcome_56fd40, (uint32_t)(uintptr_t)out, DM32(pp) & 0xfff,
                                    (uint32_t)(uintptr_t)&v14, (uint32_t)(uintptr_t)&v28);
                     }
                 }
-                if ((uint16_t)CALL_CDECL(0x4022e0, (uint32_t)out->id) == 0x115 &&
-                    (uint16_t)CALL_CDECL(0x4022e0, DM16(pp) & 0xfff) == 0x47) {
+                if ((uint16_t)CALL(Card_GetId, (uint32_t)out->id) == 0x115 &&
+                    (uint16_t)CALL(Card_GetId, DM16(pp) & 0xfff) == 0x47) {
                     out->atk = 0;
                     out->def = 2000;
                 }
@@ -407,8 +407,8 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                 uint32_t pp = 0xa55d74 + hi * 0x90 + s2 * 0xd44;
                 uint32_t ww = DM32(pp);
                 if ((ww & 0xfff) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
-                    CALL_CDECL(0x56b440, ww & 0xfff, ((ww >> 12) & 1) + ((ww >> 24) & 0x7f) * 2) == 0) {
-                    uint32_t id = CALL_CDECL(0x4022e0, DM16(pp) & 0xfff) & 0xffff;
+                    CALL(sub_56b440, ww & 0xfff, ((ww >> 12) & 1) + ((ww >> 24) & 0x7f) * 2) == 0) {
+                    uint32_t id = CALL(Card_GetId, DM16(pp) & 0xfff) & 0xffff;
                     int ec = 0;
                     if (id > 0x46a) {
                         if (id == 0x4dc) {
@@ -453,10 +453,10 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                     }
                 } else if (t3 == 0x6000) {
                     uint32_t m = w & 0x1fff;
-                    out->atk = (int32_t)(CALL_CDECL(0x4027b0, m) & 0xffff);
-                    out->def = (int32_t)(CALL_CDECL(0x402800, m) & 0xffff);
+                    out->atk = (int32_t)(CALL(sub_4027b0, m) & 0xffff);
+                    out->def = (int32_t)(CALL(sub_402800, m) & 0xffff);
                 } else if (t3 == 0) {
-                    uint32_t id = CALL_CDECL(0x4022e0, w) & 0xffff;
+                    uint32_t id = CALL(Card_GetId, w) & 0xffff;
                     if (id > 0x458) {
                         if (id > 0x587) {
                             if (id == 0x5e9) v10 += (int32_t)bp * 300;
@@ -490,7 +490,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                             }
                         }
                     } else if (id == 0x458) {
-                        out->atk = (int32_t)((CALL_CDECL(0x4027b0, (uint32_t)out->id) & 0xffff) << 1);
+                        out->atk = (int32_t)((CALL(sub_4027b0, (uint32_t)out->id) & 0xffff) << 1);
                     } else if (id > 0x3f8) {
                         if (id == 0x433) v10 += 700;
                         else if (id == 0x434) v20 += 700;
@@ -502,7 +502,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                     } else if (id == 0x1ac) {
                         if (bp == 0) {
                             int32_t sum = out->atk + v1c + v10 + v14;
-                            out->atk = (int32_t)CALL_CDECL(0x5be050, (uint32_t)sum);
+                            out->atk = (int32_t)CALL(sub_5be050, (uint32_t)sum);
                             v10 = 0;
                             v14 = 0;
                             v1c = 0;
@@ -542,13 +542,13 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
                 break;
             }
             case 5: {
-                uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)out->id) & 0xffff;
+                uint32_t id = CALL(Card_GetId, (uint32_t)out->id) & 0xffff;
                 if (id == 0x2da || id == 0x536) {
                     uint32_t s2 = lo & 1;
                     uint32_t pp = 0xa55d74 + hi * 0x90 + s2 * 0xd44;
                     if ((DM8(pp + 6) & 2) != 0) {
-                        out->atk = (int32_t)(CALL_CDECL(0x4027b0, DM16(pp) & 0xfff) & 0xffff);
-                        out->def = (int32_t)(CALL_CDECL(0x402800, DM16(pp) & 0xfff) & 0xffff);
+                        out->atk = (int32_t)(CALL(sub_4027b0, DM16(pp) & 0xfff) & 0xffff);
+                        out->def = (int32_t)(CALL(sub_402800, DM16(pp) & 0xfff) & 0xffff);
                         v20 = 0;
                         v10 = 0;
                     } else {
@@ -568,7 +568,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
     }
 
     {
-        uint32_t q = CALL_CDECL(0x56daa0, player, idx, 0x3c7);
+        uint32_t q = CALL(Zone_CountCardId, player, idx, 0x3c7);
         if ((q & 1) != 0) {
             int32_t t = out->atk;
             out->atk = out->def;
@@ -591,10 +591,10 @@ GAME_FN(0x56dd30, CDECLCALL, void, Duel_CalcCardValue_56dd30, (uint32_t player, 
     if (out->def < 0) out->def = 0;
 
     {
-        int32_t n = (int32_t)CALL_CDECL(0x56d740, player, idx, 0x44b);
+        int32_t n = (int32_t)CALL(sub_56d740, player, idx, 0x44b);
         if (n - 1 >= 0) {
             do {
-                out->atk = (int32_t)CALL_CDECL(0x5be050, (uint32_t)out->atk);
+                out->atk = (int32_t)CALL(sub_5be050, (uint32_t)out->atk);
                 n--;
             } while (n != 0);
         }

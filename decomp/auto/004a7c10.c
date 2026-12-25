@@ -138,7 +138,7 @@ GAME_FN(0x4a7c10, THISCALL, void, Vec16_Insert_4a7c10,
         uint32_t newcap = size + max_ns;
         uint32_t alloc_count = ((int32_t)newcap >= 0) ? newcap : 0;
         uint32_t alloc_bytes = alloc_count << 4;
-        uint32_t newbuf = CALL_CDECL(0x54a1d0, alloc_bytes);
+        uint32_t newbuf = CALL(new_54a1d0, alloc_bytes);
 
         uint32_t dst = newbuf;
         uint32_t src = self->first;
@@ -188,7 +188,7 @@ GAME_FN(0x4a7c10, THISCALL, void, Vec16_Insert_4a7c10,
         }
 
         uint32_t old_first_call = self->first;
-        CALL_CDECL(0x54a2d0, old_first_call);
+        CALL(sub_54a2d0, old_first_call);
 
         uint32_t first_after = self->first;
         uint32_t newcap_saved = newcap;

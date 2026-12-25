@@ -7,7 +7,7 @@
 static void StrRelPtr_55e340(uint32_t p) {
     uint8_t c = B8(p, -1);
     if (c == 0 || c == 0xff) {
-        CALL_CDECL(0x54a2d0, p - 1);
+        CALL(sub_54a2d0, p - 1);
     } else {
         B8(p, -1) = (uint8_t)(c - 1);
     }
@@ -34,7 +34,7 @@ static uint32_t MulDiv1000_55e340(uint32_t n, uint32_t d) {
 }
 
 /* CSound::Load - creates a DirectSound buffer for the sound and fills it */
-GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5)) {
+GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load, (uint32_t self, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5)) {
     uint32_t sbase = self + 8;
     uint32_t pstr = (uint32_t)STACK_ARGS(uint32_t, 0);
     volatile uint32_t local_54 = 0;
@@ -51,14 +51,14 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32
 
     CALL_THIS(VT(self, 0x48), self);
     n = GAME_VAR(uint32_t, 0x5da354);
-    CALL_THIS(0x404230, sbase);
+    CALL(Str_Unshare, sbase);
     len = RD(sbase, 8);
     if (len < n) n = len;
     if (n != 0) {
         p = RD(sbase, 4);
-        CALL_CDECL(0x5c38c0, p, p + n, len - n);
+        CALL(memmove_5c38c0, p, p + n, len - n);
         e = RD(sbase, 8) - n;
-        if ((uint8_t)CALL_THIS(0x402980, sbase, e, 0)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, sbase, e, 0)) {
             RD(sbase, 8) = e;
             B8(RD(sbase, 4), e) = 0;
         }
@@ -70,24 +70,24 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32
         obj = RD(node, 0xc);
         if (obj != self) {
             p = p3 ? p3 : 0x5da40c;
-            r = CALL_THIS(0x4796e0, obj + 8, 0, RD(obj + 8, 8), p, p4);
+            r = CALL(String_CompareSub, obj + 8, 0, RD(obj + 8, 8), p, p4);
             if (r == 0) {
                 CALL_THIS(VT(RD(node, 0xc), 0x4c), RD(node, 0xc));
                 ds = RD(GAME_VAR(uint32_t, 0x5f6d64), 4);
                 r = CALL_STD(VT(ds, 0x14), ds, RD(RD(node, 0xc), 4), self + 4);
                 if (r != 0) goto fail;
-                CALL_THIS(0x403f40, sbase, pstr, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL(String_AssignSub, sbase, pstr, 0, GAME_VAR(uint32_t, 0x5da354));
                 RD(self, 0x20) = RD(RD(node, 0xc), 0x20);
                 goto okrel;
             }
         }
-        CALL_THIS(0x55fb20, (uint32_t)&node);
+        CALL(MapIter_Increment_55fb20, (uint32_t)&node);
     }
 
     if (RD(self, 0x2c) == 0) {
         uint32_t s = self + 0x28;
         CALL_THIS(RD(RD(self, 0x28), 4), s);
-        p = CALL_CDECL(0x54a1d0, 4);
+        p = CALL(new_54a1d0, 4);
         if (p) {
             RD(p, 0) = 0x5dbe48;
         }
@@ -98,23 +98,23 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32
 
     p = p3 ? p3 : 0x5da40c;
     B8(locp, 0) = (uint8_t)p2;
-    CALL_THIS(0x402850, locp, 0);
+    CALL(RefString_Release, locp, 0);
     len = 0;
     while (B8(p, len) != 0) len++;
-    if ((uint8_t)CALL_THIS(0x402980, locp, len, 1)) {
+    if ((uint8_t)CALL(StrBuf_Reserve, locp, len, 1)) {
         uint32_t dst = RD(locp, 4);
         for (i = 0; i < len; i++) B8(dst, i) = B8(p, i);
-        CALL_THIS(0x402960, locp, len);
+        CALL(sub_402960, locp, len);
     }
     obj = RD(self, 0x2c);
     snd = CALL_THIS(VT(obj, 4), obj, locp);
-    CALL_THIS(0x402850, locp, 1);
+    CALL(RefString_Release, locp, 1);
     if (snd == 0) {
-        r = CALL_CDECL(0x492990, locp, 0x5ecea4, pstr);
+        r = CALL(String_ConcatCStr_492990, locp, 0x5ecea4, pstr);
         blk[0] = 0; blk[1] = 0; blk[2] = 0; blk[3] = 0;
-        CALL_CDECL(0x404300, (uint32_t)blk, r, 0x5ec910);
-        CALL_THIS(0x492cd0, 0x5f6d6c, blk[0], blk[1], blk[2], blk[3]);
-        CALL_THIS(0x402850, locp, 1);
+        CALL(String_ConcatCStr_404300, (uint32_t)blk, r, 0x5ec910);
+        CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, blk[0], blk[1], blk[2], blk[3]);
+        CALL(RefString_Release, locp, 1);
         goto fail;
     }
 
@@ -173,13 +173,13 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32
     vol = GAME_VAR(uint32_t, 0x5da354);
     if (vol < n) n = vol;
     if (sbase == pstr) {
-        CALL_THIS(0x412bb0, sbase, n, vol);
-        CALL_THIS(0x412bb0, sbase, 0, 0);
+        CALL(String_Erase, sbase, n, vol);
+        CALL(String_Erase, sbase, 0, 0);
     } else {
         if (n != 0 && n == p4) {
             p = p3 ? p3 : 0x5da40c;
             if (B8(p, -1) < 0xfe) {
-                CALL_THIS(0x402850, sbase, 1);
+                CALL(RefString_Release, sbase, 1);
                 p = p3 ? p3 : 0x5da40c;
                 RD(sbase, 4) = p;
                 RD(sbase, 8) = p4;
@@ -188,7 +188,7 @@ GAME_FN(0x55e340, THISCALL, uint32_t, CSound_Load_55e340, (uint32_t self, uint32
                 goto tail;
             }
         }
-        if ((uint8_t)CALL_THIS(0x402980, sbase, n, 1)) {
+        if ((uint8_t)CALL(StrBuf_Reserve, sbase, n, 1)) {
             uint32_t dst;
             p = p3 ? p3 : 0x5da40c;
             dst = RD(sbase, 4);
@@ -204,9 +204,9 @@ tail:
     return 0;
 
 okrel:
-    CALL_THIS(0x402850, pstr, 1);
+    CALL(RefString_Release, pstr, 1);
     return 0;
 fail:
-    CALL_THIS(0x402850, pstr, 1);
+    CALL(RefString_Release, pstr, 1);
     return 1;
 }

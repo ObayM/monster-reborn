@@ -20,7 +20,7 @@ GAME_FN(0x56d660, CDECLCALL, int32_t, sub_56d660, (uint32_t param_1, int32_t par
                 + 0x90u * (uint32_t)((w >> 8) & 0xff)
                 + 0xd44u * (uint32_t)(w & 1));
             idx &= 0xfff;
-            uint32_t id = CALL_CDECL(0x4022e0, idx);
+            uint32_t id = CALL(Card_GetId, idx);
             if ((uint16_t)id == target)
                 matches++;
         }

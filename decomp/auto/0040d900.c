@@ -6,7 +6,7 @@ GAME_FN(0x40d900, CDECLCALL, uint32_t, sub_40d900, (void)) {
     void *self = (void *)GAME_VAR(uint32_t, 0x5f300c);
 
     if ((flags & 0xff00U) != 0) {
-        uint32_t r = CALL_THIS(0x41d0c0, self);
+        uint32_t r = CALL(sub_41d0c0, self);
         if ((uint8_t)r == 0)
             GAME_VAR(uint16_t, 0xa5506a) &= 0xfffeU;
         return r;
@@ -15,12 +15,12 @@ GAME_FN(0x40d900, CDECLCALL, uint32_t, sub_40d900, (void)) {
     GAME_VAR(uint16_t, 0xa5506a) = (uint16_t)((flags & 0xffU) ^ 0x100U);
 
     uint32_t w1_first = GAME_VAR(uint32_t, 0xa55070) & 0xffffU;
-    uint32_t r1 = CALL_CDECL(0x41cee0, w1_first & 1U, (w1_first >> 1) & 0x1fU, (w1_first >> 6) & 0xffU);
+    uint32_t r1 = CALL(Slot_GetEntry, w1_first & 1U, (w1_first >> 1) & 0x1fU, (w1_first >> 6) & 0xffU);
     if (r1 == 0)
         return 0;
 
     uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa55072);
-    uint32_t r2 = CALL_CDECL(0x41cee0, w2 & 1U, (w2 >> 1) & 0x1fU, (w2 >> 6) & 0xffU);
+    uint32_t r2 = CALL(Slot_GetEntry, w2 & 1U, (w2 >> 1) & 0x1fU, (w2 >> 6) & 0xffU);
     if (r2 == 0)
         return 0;
 
@@ -72,5 +72,5 @@ GAME_FN(0x40d900, CDECLCALL, uint32_t, sub_40d900, (void)) {
     uint16_t out1 = (uint16_t)((((uint32_t)(uint8_t)w1 ^ (uint32_t)(uint8_t)ax2) & 0x3eU) ^ (uint32_t)ax2);
     *pA = out1;
 
-    return CALL_THIS(0x41db40, self, (void *)(frame + 8), (void *)(frame + 6));
+    return CALL(sub_41db40, self, (void *)(frame + 8), (void *)(frame + 6));
 }

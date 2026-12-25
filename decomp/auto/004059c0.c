@@ -13,7 +13,7 @@ _Static_assert(offsetof(SRef_4059c0, vtbl) == 0 && offsetof(SRef_4059c0, obj) ==
 /* per-frame state machine step driven by the low 7 bits of the state word at 0xa558ac */
 GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
     uint32_t a = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
-    uint32_t v = CALL_CDECL(0x402460, (a << 16) | (uint32_t)GAME_VAR(uint16_t, 0xa550a2));
+    uint32_t v = CALL(Card_GetIntID, (a << 16) | (uint32_t)GAME_VAR(uint16_t, 0xa550a2));
     uint32_t dw = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t b0 = dw & 0xff;
     uint32_t b1 = (dw >> 8) & 0xff;
@@ -27,18 +27,18 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
         uint32_t idx = b0 + aa * 0x351;
         uint32_t l18, t, dl;
         uint16_t l26, w;
-        CALL_CDECL(0x5675c0, 0xa558b0, 0xa56434 + idx * 4);
+        CALL(CopyWord_5675c0, 0xa558b0, 0xa56434 + idx * 4);
         t = ((b0 | (b2 << 9)) << 6) | aa;
         t |= 0x16;
         w = (uint16_t)t;
         l18 = w;
         dl = (b3 & 1) | ((b2 << 1) & 0xff);
         l26 = (uint16_t)((((dl << 8) | b1) << 6) | aa);
-        CALL_CDECL(0x570790, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
-        CALL_CDECL(0x568610, a, b1, 0xa558b0, b3, b2);
-        CALL_CDECL(0x40cdb0, v, (uint32_t)&l18, (uint32_t)&l26);
+        CALL(sub_570790, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
+        CALL(sub_568610, a, b1, 0xa558b0, b3, b2);
+        CALL(sub_40cdb0, v, (uint32_t)&l18, (uint32_t)&l26);
         if (b2 != 0) {
-            CALL_CDECL(0x570710, a, b1, 1, 1);
+            CALL(Flags_SetBit_570710, a, b1, 1, 1);
         }
         state = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = state ^ (((state + 1) ^ state) & 0x7f);
@@ -47,12 +47,12 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
     case 2:
         if (b2 == 0) {
             uint32_t l14 = (uint16_t)(((((b3 & 1) << 8) | b1) << 6) | aa);
-            uint32_t r = CALL_CDECL(0x54a1d0, 0x144);
+            uint32_t r = CALL(new_54a1d0, 0x144);
             uint32_t esi;
             uint32_t g;
             SRef_4059c0 o;
             if (r != 0) {
-                esi = CALL_THIS(0x44efd0, r, v & 0xffff, (uint32_t)&l14);
+                esi = CALL(DuelEffect_Ctor, r, v & 0xffff, (uint32_t)&l14);
             } else {
                 esi = 0;
             }
@@ -67,9 +67,9 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
                 o.prev = &o;
                 o.next = &o;
             }
-            CALL_THIS(0x40c3e0, g + 0x1328, FIELD(uint32_t, g + 0x1328, 8), (uint32_t)&o);
+            CALL(Vec16_Insert_40c3e0, g + 0x1328, FIELD(uint32_t, g + 0x1328, 8), (uint32_t)&o);
             o.vtbl = 0x5da438;
-            CALL_THIS(0x443050, (uint32_t)&o);
+            CALL(SharedRef_Release, (uint32_t)&o);
             state = GAME_VAR(uint32_t, 0xa558ac);
         }
         GAME_VAR(uint32_t, 0xa558ac) = state ^ (((state + 1) ^ state) & 0x7f);

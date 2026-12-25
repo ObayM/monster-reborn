@@ -38,6 +38,6 @@ GAME_FN(0x580f70, CDECLCALL, int32_t, sub_580f70, (uint32_t param_1, uint32_t pa
 
     a = w & 1;
     b = ((uVar1 & 0xff) << 8) | (uVar4 & 0xff);
-    r = (int32_t)CALL_CDECL(0x56a290, a, b);
+    r = (int32_t)CALL(sub_56a290, a, b);
     return r != 0 ? 1 : 0;
 }

@@ -3,7 +3,7 @@
 /* checks player slot table entries against a zone/state field, returning 0 on mismatch */
 GAME_FN(0x582440, CDECLCALL, uint32_t, sub_582440, (uint8_t *param)) {
     uint32_t side = param[2] & 1;
-    if (CALL_CDECL(0x569d50, side) == 0) {
+    if (CALL(CountActiveSlots_569d50, side) == 0) {
         return 0;
     }
 
@@ -18,7 +18,7 @@ GAME_FN(0x582440, CDECLCALL, uint32_t, sub_582440, (uint8_t *param)) {
 
             if (entry_field != param_field) {
                 side = param[2] & 1;
-                uint32_t slot_ptr = CALL_CDECL(0x5700f0, side, 0xb, i);
+                uint32_t slot_ptr = CALL(sub_5700f0, side, 0xb, i);
                 uint32_t slot = *(uint32_t *)(uintptr_t)slot_ptr;
                 if (((slot >> 12) & 1) != side) {
                     return 0;

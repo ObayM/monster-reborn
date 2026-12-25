@@ -4,27 +4,27 @@ GAME_FN(0x595690, CDECLCALL, uint32_t, sub_595690, (uint32_t param_1, uint32_t p
     uint32_t low = param_3 & 0xff;
     uint32_t high = (param_3 >> 8) & 0xff;
 
-    uint32_t r1 = CALL_CDECL(0x583440, param_1, 0);
+    uint32_t r1 = CALL(sub_583440, param_1, 0);
     uint32_t b0 = r1 & 0xff;
 
-    uint32_t r2 = CALL_CDECL(0x583440, param_1, 0);
+    uint32_t r2 = CALL(sub_583440, param_1, 0);
     uint32_t b1 = (r2 >> 8) & 0xff;
 
-    uint32_t r3 = CALL_CDECL(0x56fb40, b0, b1);
+    uint32_t r3 = CALL(sub_56fb40, b0, b1);
     uint32_t ebp_val = r3 & 0xffff;
 
-    uint32_t r4 = CALL_CDECL(0x56c510, low, high);
+    uint32_t r4 = CALL(sub_56c510, low, high);
     if (r4 == 0) {
         return 0;
     }
 
     if ((*(uint8_t *)(0xa55e00 + b1 * 0x90 + (b0 & 1) * 0xd44) & 2) != 0 && ebp_val == 0xffff) {
-        uint32_t r5 = CALL_CDECL(0x583440, param_2, 0);
+        uint32_t r5 = CALL(sub_583440, param_2, 0);
         uint32_t mask = (high << 8) | low;
         if (r5 == mask) {
             return 0;
         }
-        if (CALL_CDECL(0x56fc50, b0, b1, low, high) != 0) {
+        if (CALL(sub_56fc50, b0, b1, low, high) != 0) {
             return 1;
         }
         return 0;
@@ -33,7 +33,7 @@ GAME_FN(0x595690, CDECLCALL, uint32_t, sub_595690, (uint32_t param_1, uint32_t p
         if (ebp_val == mask) {
             return 0;
         }
-        if (CALL_CDECL(0x56fc50, b0, b1, low, high) != 0) {
+        if (CALL(sub_56fc50, b0, b1, low, high) != 0) {
             return 1;
         }
         return 0;

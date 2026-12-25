@@ -16,7 +16,7 @@ GAME_FN(0x5b32a0, CDECLCALL, uint32_t, sub_5b32a0, (const uint8_t *param_1, cons
         return 0;
     }
 
-    v = CALL_CDECL(0x4022e0, (uint32_t)*(const uint16_t *)param_2) & 0xffff;
+    v = CALL(Card_GetId, (uint32_t)*(const uint16_t *)param_2) & 0xffff;
 
     if (v > 0x40f) {
         if (v > 0x46f) {
@@ -70,9 +70,9 @@ state1:
     return 0;
 
 state2:
-    r = CALL_CDECL(0x583440, (uint32_t)param_2, 0);
+    r = CALL(sub_583440, (uint32_t)param_2, 0);
     w = *(const uint16_t *)(0xa55d74u + 144u * ((r >> 8) & 0xff) + 3396u * (r & 1));
-    id = CALL_CDECL(0x4022e0, w & 0xfff) & 0xffff;
+    id = CALL(Card_GetId, w & 0xfff) & 0xffff;
     if (id == 0x136 || id == 0x405) {
         return 0;
     }

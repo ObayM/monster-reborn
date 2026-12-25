@@ -30,6 +30,6 @@ GAME_FN(0x5778f0, CDECLCALL, uint32_t, sub_5778f0, (uint32_t param_1, uint32_t p
     state.word0 = 0;
     state.dword10 = 0;
 
-    result = CALL_CDECL(0x576960, (uint16_t *)&state, mask, 0xf, param_3);
+    result = CALL(sub_576960, (uint16_t *)&state, mask, 0xf, param_3);
     return ((result & mask) != 0);
 }

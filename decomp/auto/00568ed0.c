@@ -13,7 +13,7 @@ GAME_FN(0x568ed0, CDECLCALL, void, sub_568ed0, (uint32_t param_1, uint32_t param
 
     for (;;) {
         uint16_t v = arr[i * 2];
-        uint16_t id = (uint16_t)CALL_CDECL(0x4022e0u, (uint32_t)(v & 0xfffu));
+        uint16_t id = (uint16_t)CALL(Card_GetId, (uint32_t)(v & 0xfffu));
         if (id == (uint16_t)param_2)
             break;
         i++;
@@ -25,10 +25,10 @@ GAME_FN(0x568ed0, CDECLCALL, void, sub_568ed0, (uint32_t param_1, uint32_t param
     uint32_t cnt = (uint32_t)((*hdr >> 8) & 0xffu);
     uint32_t p3 = param_3 & 0xffffu;
     uint32_t lim = (p3 < cnt) ? p3 : cnt;
-    uint32_t r = CALL_CDECL(0x5bddb0u, lim);
+    uint32_t r = CALL(Rand_Range, lim);
 
     uint32_t c849 = 849u * idx;
     uint32_t a = 0xa56574u + (c849 + r) * 4u;
     uint32_t b = 0xa56574u + (c849 + i) * 4u;
-    CALL_CDECL(0x5675d0u, a, b);
+    CALL(SwapDwords_5675d0, a, b);
 }

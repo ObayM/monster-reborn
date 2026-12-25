@@ -27,22 +27,22 @@ GAME_FN(0x55e8b0, THISCALL, uint32_t, sub_55e8b0, (uint32_t *self)) {
         self[4] = 0;
         self[5] = 0;
         while (p[l] != 0) l++;
-        CALL_THIS(0x412b10, self + 2, buf, l);
+        CALL(String_AssignN, self + 2, buf, l);
     }
     len = self[4];
     if (len < n) n = len;
     if (n == 0) return 0;
-    CALL_CDECL(0x5c38c0, self[3], self[3] + n, len - n);
+    CALL(memmove_5c38c0, self[3], self[3] + n, len - n);
     rem = self[4] - n;
-    if (rem > 0xfffffffd) CALL_CDECL(0x5c1ad6);
+    if (rem > 0xfffffffd) CALL(Xlen_5c1ad6);
     buf = self[3];
     if (buf != 0 && (c = FIELD(uint8_t, buf, -1)) != 0 && c != 0xff) {
         if (rem == 0) {
             FIELD(uint8_t, buf, -1) = (uint8_t)(c - 1);
-            CALL_THIS(0x402850, self + 2, 0);
+            CALL(RefString_Release, self + 2, 0);
             return 0;
         }
-        CALL_THIS(0x402aa0, self + 2, rem);
+        CALL(String_Copy, self + 2, rem);
     } else {
         if (rem == 0) {
             if (buf == 0) return 0;
@@ -50,7 +50,7 @@ GAME_FN(0x55e8b0, THISCALL, uint32_t, sub_55e8b0, (uint32_t *self)) {
             FIELD(uint8_t, buf, 0) = 0;
             return 0;
         }
-        if (self[5] < rem) CALL_THIS(0x402aa0, self + 2, rem);
+        if (self[5] < rem) CALL(String_Copy, self + 2, rem);
     }
     self[4] = rem;
     FIELD(uint8_t, self[3], rem) = 0;

@@ -25,7 +25,7 @@ _Static_assert(offsetof(AcmStreamHeader, cbDstLength) == 0x20, "cbDstLength");
 _Static_assert(offsetof(AcmStreamHeader, cbDstLengthUsed) == 0x24, "cbDstLengthUsed");
 
 /* Runs an ACM stream conversion and fills silent audio when no destination bytes were produced. */
-GAME_FN(0x4914b0, THISCALL, uint32_t, AcmStream_Convert_4914b0,
+GAME_FN(0x4914b0, THISCALL, uint32_t, AcmStream_Convert,
         (uint8_t *self, uint32_t pbSrc, uint32_t cbSrcLength, uint32_t pbDst, uint32_t cbDstLength))
 {
     AcmStreamHeader hdr;

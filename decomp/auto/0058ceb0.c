@@ -3,10 +3,10 @@
 /* 5ada20 for the chosen card if it's still in pile 0xe */
 GAME_FN(0x58ceb0, CDECLCALL, uint16_t, Effect_58ceb0, (uint8_t *card))
 {
-    if (card[4] & 4 || !CALL_CDECL(0x56a000, card[2] & 1) || !CALL_CDECL(0x570b40, card[2] & 1)) return 0;
-    uint32_t chosen = FIELD(uint16_t, card, 0x12) << 16 | FIELD(uint16_t, card, 0x10), at = CALL_CDECL(0x5687d0, chosen & 0xff);
+    if (card[4] & 4 || !CALL(CountActiveSlots_56a000, card[2] & 1) || !CALL(sub_570b40, card[2] & 1)) return 0;
+    uint32_t chosen = FIELD(uint16_t, card, 0x12) << 16 | FIELD(uint16_t, card, 0x10), at = CALL(Card_FindLocation, chosen & 0xff);
     if ((at >> 8 & 0xff) != 0xe) return 0;
-    uint32_t there = CALL_CDECL(0x5700f0, at & 0xff, 0xe, at >> 16);
-    CALL_CDECL(0x5ada20, chosen >> 8 & 1, there, 1, chosen >> 13 & 1, 0x20, 0xe, at & 0xff);
+    uint32_t there = CALL(sub_5700f0, at & 0xff, 0xe, at >> 16);
+    CALL(sub_5ada20, chosen >> 8 & 1, there, 1, chosen >> 13 & 1, 0x20, 0xe, at & 0xff);
     return 0;
 }

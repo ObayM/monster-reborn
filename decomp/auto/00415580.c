@@ -13,7 +13,7 @@ GAME_FN(0x415580, THISCALL, uint32_t, sub_415580, (uint8_t *self)) {
     uint8_t *globalObj;
 
     if (FIELD(uint32_t, mgr, 0x28) == 0) {
-        uint32_t created = CALL_CDECL(0x54d760);
+        uint32_t created = CALL(sub_54d760);
         uint8_t *obj3b0 = mgr + 0x24;
         CALL_THIS(ReadVtMethod(obj3b0, 4), obj3b0);
         if (created != 0) {
@@ -141,13 +141,13 @@ GAME_FN(0x415580, THISCALL, uint32_t, sub_415580, (uint8_t *self)) {
         CALL_THIS(ReadVtMethod(obj18, 0x0c), obj18, keyArg);
 
         uint32_t handle = FIELD(uint32_t, self, 0x10) + 0x10000025;
-        CALL_CDECL(0x5c03d0, handle, 0);
+        CALL(sub_5c03d0, handle, 0);
     }
 
     int32_t state = (int32_t)FIELD(uint32_t, self, 0x14);
     if (state < 0x10000 && state > 0x180) {
         uint32_t handle = FIELD(uint32_t, self, 0x10) + 0x10000025;
-        uint32_t result = CALL_CDECL(0x5c0490, handle);
+        uint32_t result = CALL(Handle_Dispatch, handle);
         if ((uint8_t)result != 0) {
             FIELD(uint32_t, self, 0x14) = 0x10000;
             return result;

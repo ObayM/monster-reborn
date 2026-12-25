@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws a multi-line ANSI string from param_5->str with TextOutW, advancing y by this->lineHeight per line */
-GAME_FN(0x545570, THISCALL, void, Text_DrawLines_545570, (uint32_t self, uint32_t hdc, int32_t x, int32_t y, uint32_t arg)) {
+GAME_FN(0x545570, THISCALL, void, Text_DrawLines, (uint32_t self, uint32_t hdc, int32_t x, int32_t y, uint32_t arg)) {
     char buf[256];
     uint16_t wbuf[256];
     const char *src;
@@ -23,8 +23,8 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines_545570, (uint32_t self, uint32_
         *dst = c;
         if (c == '\n') {
             *dst = 0;
-            CALL_CDECL(0x5c4cde, wbuf, buf, 0x100);
-            len = (int32_t)CALL_CDECL(0x5c360e, wbuf);
+            CALL(sub_5c4cde, wbuf, buf, 0x100);
+            len = (int32_t)CALL(StrLenW_5c360e, wbuf);
             CALL_STD(GAME_VAR(uint32_t, 0x5da04c), hdc, x, y, wbuf, len);
             y += FIELD(int32_t, self, 0x38);
             dst = buf;
@@ -34,7 +34,7 @@ GAME_FN(0x545570, THISCALL, void, Text_DrawLines_545570, (uint32_t self, uint32_
             dst++;
         }
     }
-    CALL_CDECL(0x5c4cde, wbuf, buf, 0x100);
-    len = (int32_t)CALL_CDECL(0x5c360e, wbuf);
+    CALL(sub_5c4cde, wbuf, buf, 0x100);
+    len = (int32_t)CALL(StrLenW_5c360e, wbuf);
     CALL_STD(GAME_VAR(uint32_t, 0x5da04c), hdc, x, y, wbuf, len);
 }

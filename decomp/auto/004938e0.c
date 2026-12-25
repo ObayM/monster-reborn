@@ -25,7 +25,7 @@ static void AssignLiteral_4938e0(uint8_t *obj, const char *lit)
     uint8_t ref;
 
     if (n > 0xfffffffdU) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     raw = FIELD(uint32_t, obj, 0x04);
@@ -37,25 +37,25 @@ static void AssignLiteral_4938e0(uint8_t *obj, const char *lit)
                 goto alloc_copy;
             }
             ptr[-1] = (uint8_t)(ref - 1);
-            CALL_THIS(0x402850, obj, (uint32_t)0);
+            CALL(RefString_Release, obj, (uint32_t)0);
             return;
         }
     }
 
     if (n == 0) {
-        CALL_THIS(0x402850, obj, (uint32_t)1);
+        CALL(RefString_Release, obj, (uint32_t)1);
         return;
     }
 
     raw = FIELD(uint32_t, obj, 0x0c);
     if (raw > 0x1fU || raw < n) {
-        CALL_THIS(0x402850, obj, (uint32_t)1);
+        CALL(RefString_Release, obj, (uint32_t)1);
         goto alloc_copy;
     }
     goto copy_direct;
 
 alloc_copy:
-    CALL_THIS(0x402aa0, obj, n);
+    CALL(String_Copy, obj, n);
 
 copy_direct:
     ptr = (uint8_t *)FIELD(uint32_t, obj, 0x04);
@@ -66,7 +66,7 @@ copy_direct:
 }
 
 /* initializes caption/classname strings and fixed dimensions of a configuration object */
-GAME_FN(0x4938e0, STDCALL, uint32_t, Config_Init_4938e0, (uint8_t *obj))
+GAME_FN(0x4938e0, STDCALL, uint32_t, Config_Init, (uint8_t *obj))
 {
     AssignLiteral_4938e0(obj, (const char *)0x5ec954);
     AssignLiteral_4938e0(obj + 0x10, (const char *)0x5ec948);

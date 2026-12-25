@@ -8,11 +8,11 @@ GAME_FN(0x56bfd0, CDECLCALL, uint32_t, sub_56bfd0, (uint32_t param_1, uint32_t p
     uint32_t card = packed & 0xfff;
     uint32_t count = ((packed >> 12) & 1) + ((packed >> 24) & 0x7f) * 2;
 
-    if (CALL_CDECL(0x56b440, card, count) != 0) {
+    if (CALL(sub_56b440, card, count) != 0) {
         return 0;
     }
 
-    uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffff;
+    uint32_t id = CALL(Card_GetId, card) & 0xffff;
 
     if (id < 0x27a) {
         switch (id) {
@@ -35,9 +35,9 @@ GAME_FN(0x56bfd0, CDECLCALL, uint32_t, sub_56bfd0, (uint32_t param_1, uint32_t p
     case 0x2d7:
     case 0x2d8:
     case 0x2fe:
-        return CALL_CDECL(0x56a780, 1 - param_1) == 0;
+        return CALL(sub_56a780, 1 - param_1) == 0;
     case 0x32c:
-        return CALL_CDECL(0x56a810, 1 - param_1);
+        return CALL(sub_56a810, 1 - param_1);
     default:
         return 0;
     }

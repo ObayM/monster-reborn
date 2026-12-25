@@ -10,12 +10,12 @@ GAME_FN(0x41fea0, THISCALL, void, sub_41fea0, (uint32_t *self, uint32_t arg1, ui
             uint32_t v = (uint32_t)uVar1;
             if (arg1 == (v & 1) &&
                 arg2 == ((v >> 6) & 0xff) + ((v >> 1) & 0x1f)) {
-                CALL_THIS(0x41f800, *(uint32_t *)(cur + 4));
+                CALL(sub_41f800, *(uint32_t *)(cur + 4));
                 return;
             }
         }
         if (*(uint32_t *)(*(uint32_t *)(cur + 4) + 0x14) == arg3) {
-            CALL_THIS(0x41f800, *(uint32_t *)(cur + 4));
+            CALL(sub_41f800, *(uint32_t *)(cur + 4));
             return;
         }
         cur += 0x10;

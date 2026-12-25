@@ -6,7 +6,7 @@ static void StrRelease_4926e0(uint8_t *ptr) {
         uint8_t *rc = ptr - 1;
         uint8_t c = *rc;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, rc);
+            CALL(sub_54a2d0, rc);
         } else {
             *rc = (uint8_t)(c - 1);
         }
@@ -15,7 +15,7 @@ static void StrRelease_4926e0(uint8_t *ptr) {
 
 #define VT_4926E0(obj, off) (*(uint32_t *)(*(uint32_t *)(obj) + (off)))
 
-GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const char *name)) {
+GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *name)) {
     uint8_t *str = self - 0x50;
     uint8_t *io = self - 0x34;
     uint32_t n = 0;
@@ -26,7 +26,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const 
     uint32_t en = 0;
 
     while (name[n]) n++;
-    if ((uint8_t)CALL_THIS(0x402980, str, n, 1)) {
+    if ((uint8_t)CALL(StrBuf_Reserve, str, n, 1)) {
         uint8_t *d = FIELD(uint8_t *, str, 4);
         uint32_t i;
         for (i = 0; i < n; i++) d[i] = (uint8_t)name[i];
@@ -39,16 +39,16 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const 
     FIELD(uint32_t, L, 4) = 0;
     FIELD(uint32_t, L, 8) = 0;
     FIELD(uint32_t, L, 0xc) = 0;
-    CALL_THIS(0x412b10, L, 0x5ec944, en);
+    CALL(String_AssignN, L, 0x5ec944, en);
 
     ok = CALL_THIS(VT_4926E0(io, 0), io, str, L);
     StrRelease_4926e0(FIELD(uint8_t *, L, 4));
 
     if (ok != 0) {
         uint32_t r;
-        r = CALL_CDECL(0x492990, out, 0x5ec930, str);
-        CALL_CDECL(0x404300, msg, r, 0x5ec910);
-        CALL_THIS(0x492cd0, 0x5f6d6c, msg[0], msg[1], msg[2], msg[3]);
+        r = CALL(String_ConcatCStr_492990, out, 0x5ec930, str);
+        CALL(String_ConcatCStr_404300, msg, r, 0x5ec910);
+        CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, msg[0], msg[1], msg[2], msg[3]);
         StrRelease_4926e0(FIELD(uint8_t *, out, 4));
         return 1;
     }
@@ -72,7 +72,7 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open_4926e0, (uint8_t *self, const 
             uint32_t sz = size;
             uint32_t buf;
             if (sz < 0x12) sz = 0x12;
-            buf = CALL_CDECL(0x5c50f2, 1, sz);
+            buf = CALL(calloc_5c50f2, 1, sz);
             FIELD(uint32_t, self, -0x3c) = buf;
             CALL_THIS(VT_4926E0(io, 0x44), io, buf, size);
             buf = FIELD(uint32_t, self, -0x3c);

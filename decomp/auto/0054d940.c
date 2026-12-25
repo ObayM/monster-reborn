@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
 /* builds a shared-reference node in caller storage and links it with a temporary sentinel */
-GAME_FN(0x54d940, THISCALL, uint32_t, SharedRef_BuildInto_54d940, (uint32_t self, uint32_t outAddr)) {
+GAME_FN(0x54d940, THISCALL, uint32_t, SharedRef_BuildInto, (uint32_t self, uint32_t outAddr)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t out;
     uint32_t next, obj, prev, vtbl;
     uint32_t s8, s4, n2;
 
     *(uint32_t *)(frame + 0x0c) = 0;
-    *(uint32_t *)(frame + 0x14) = CALL_CDECL(0x54d760);
+    *(uint32_t *)(frame + 0x14) = CALL(sub_54d760);
     *(uint32_t *)(frame + 0x10) = 0x5da700;
     *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x10);
     *(uint32_t *)(frame + 0x18) = (uint32_t)(frame + 0x10);

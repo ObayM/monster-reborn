@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* gathers active objects from the global list whose flags match the mask, sorts them, and calls virtual method 3 on each */
-GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked_45d170, (uint32_t arg, uint32_t mask)) {
+GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked, (uint32_t arg, uint32_t mask)) {
     uint32_t *begin = GAME_VAR(uint32_t *, 0x5f3304);
     uint32_t *end = GAME_VAR(uint32_t *, 0x5f3308);
     uint32_t count = GAME_VAR(uint32_t, 0x5f3324);
@@ -15,12 +15,12 @@ GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked_45d170, (uint32_t arg,
         *val_slot = 0;
         size = begin ? (uint32_t)(((int32_t)end - (int32_t)begin) >> 2) : 0;
         if (size < count) {
-            uint32_t sz = CALL_THIS(0x44ee10, 0x5f3300);
-            CALL_THIS(0x43c2d0, 0x5f3300, end, count - sz, val_slot);
+            uint32_t sz = CALL(Vector_Size, 0x5f3300);
+            CALL(Vector_InsertN_43c2d0, 0x5f3300, end, count - sz, val_slot);
         } else {
-            uint32_t sz = CALL_THIS(0x44ee10, 0x5f3300);
+            uint32_t sz = CALL(Vector_Size, 0x5f3300);
             if (count < sz) {
-                CALL_THIS(0x43c4e0, 0x5f3300, GAME_VAR(uint32_t *, 0x5f3304) + count, GAME_VAR(uint32_t *, 0x5f3308));
+                CALL(Vec_CopyDownSetEnd, 0x5f3300, GAME_VAR(uint32_t *, 0x5f3304) + count, GAME_VAR(uint32_t *, 0x5f3308));
             }
         }
         begin = GAME_VAR(uint32_t *, 0x5f3304);
@@ -39,11 +39,11 @@ GAME_FN(0x45d170, CDECLCALL, void, ObjList_DispatchMasked_45d170, (uint32_t arg,
                 n++;
                 out++;
             }
-            CALL_THIS(0x45e000, iter_slot);
+            CALL(MapIter_Inc_45e000, iter_slot);
         }
     }
 
-    CALL_CDECL(0x5c3ee9, begin, (uint32_t)n, 4, 0x45d150);
+    CALL(Qsort_5c3ee9, begin, (uint32_t)n, 4, 0x45d150);
 
     if (n > 0) {
         uint32_t *p = begin;

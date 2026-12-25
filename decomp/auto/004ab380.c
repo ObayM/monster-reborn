@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 /* clears the alpha byte (offset 3 of each 32-bit pixel) in a rect of the surface when the format is 7 or 8 */
-GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect_4ab380, (uint8_t *self)) {
+GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect, (uint8_t *self)) {
     uint32_t buf[4];
-    uint32_t r = CALL_THIS(0x4ac200, self);
+    uint32_t r = CALL(Surface_Lock, self);
     if (r != 0) {
         return r;
     }
     int32_t fmt = FIELD(int32_t, self, 0x74);
     if (fmt == 7 || fmt == 8) {
-        int32_t *rc = (int32_t *)CALL_THIS(0x496c10, self + 0xc, buf, 0);
+        int32_t *rc = (int32_t *)CALL(Rect_Clamp, self + 0xc, buf, 0);
         int32_t pitch = FIELD(int32_t, self, 0x14);
         uint8_t *base = FIELD(uint8_t *, self, 0x10);
         int32_t left = rc[0];
@@ -46,5 +46,5 @@ GAME_FN(0x4ab380, THISCALL, uint32_t, Surface_ClearAlphaRect_4ab380, (uint8_t *s
             } while (rows != 0);
         }
     }
-    return CALL_THIS(0x4ac2b0, self);
+    return CALL(sub_4ac2b0, self);
 }

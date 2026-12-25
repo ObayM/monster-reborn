@@ -45,7 +45,7 @@ GAME_FN(0x54f950, CDECLCALL, uint32_t, DrawPatternRects_54f950,
         dst = 0;
         if (w > 0) {
             do {
-                uint32_t rv = CALL_CDECL(0x5c3c02);
+                uint32_t rv = CALL(rand_5c3c02);
                 w = (int32_t)src;
                 int32_t q = (int32_t)(dst << 8) / w;
                 int32_t limit = (int32_t)((uint32_t)score * 2u - 0x100u);

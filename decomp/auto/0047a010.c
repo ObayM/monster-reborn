@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* handles a keyboard-down notification and captures the current keyboard state */
-GAME_FN(0x47a010, THISCALL, uint32_t, Keyboard_UpdateState_47a010,
+GAME_FN(0x47a010, THISCALL, uint32_t, Keyboard_UpdateState,
         (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
     if (arg2 == 0x100) {

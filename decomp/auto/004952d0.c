@@ -22,7 +22,7 @@ GAME_FN(0x4952d0, THISCALL, uint32_t, sub_4952d0,
         s5_1 = rd32_4952d0(arg5 + 4);
     }
 
-    if (CALL_THIS(0x4978d0, self, arg1, arg3, arg4, arg5, 0, arg6) != 0)
+    if (CALL(Rect_AdjustSource, self, arg1, arg3, arg4, arg5, 0, arg6) != 0)
         return 0;
 
     uint32_t v84 = rd32_4952d0(self + 0x84);
@@ -35,7 +35,7 @@ GAME_FN(0x4952d0, THISCALL, uint32_t, sub_4952d0,
     uint32_t v7c = rd32_4952d0(self + 0x7c);
     uint32_t v6c = rd32_4952d0(self + 0x6c);
 
-    uint32_t ret0 = CALL_THIS(0x4952b0, arg2);
+    uint32_t ret0 = CALL(sub_4952b0, arg2);
 
     uint32_t diffA = s5_0 - v68;
     uint32_t diffB = s5_1 - v6c;

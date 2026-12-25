@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* MSVC CRT qsort shortsort: selection sort of [lo, hi] with element width and comparator */
-GAME_FN(0x5c403d, CDECLCALL, void, Qsort_ShortSort_5c403d, (uint32_t lo, uint32_t hi, uint32_t width, uint32_t comp)) {
+GAME_FN(0x5c403d, CDECLCALL, void, Qsort_ShortSort, (uint32_t lo, uint32_t hi, uint32_t width, uint32_t comp)) {
     uint32_t first;
     uint32_t max;
     uint32_t p;
@@ -19,7 +19,7 @@ GAME_FN(0x5c403d, CDECLCALL, void, Qsort_ShortSort_5c403d, (uint32_t lo, uint32_
             }
             p += width;
         }
-        CALL_CDECL(0x5c408b, max, hi, width);
+        CALL(MemSwap_5c408b, max, hi, width);
         hi -= width;
     } while (hi > lo);
 }

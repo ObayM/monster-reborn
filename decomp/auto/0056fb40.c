@@ -10,7 +10,7 @@ GAME_FN(0x56fb40, CDECLCALL, uint32_t, sub_56fb40, (uint32_t param1, uint32_t pa
         for (outer = 0; (int32_t)outer < 2; outer++) {
             uint32_t inner;
             for (inner = 0; inner <= 10u; inner++) {
-                int32_t result = (int32_t)CALL_CDECL(0x56dc10, outer, inner, param1, param2);
+                int32_t result = (int32_t)CALL(FindTableEntry_56dc10, outer, inner, param1, param2);
                 if (result >= 0) {
                     return (inner << 8) | outer;
                 }

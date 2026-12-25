@@ -14,7 +14,7 @@ GAME_FN(0x5b1f70, CDECLCALL, uint32_t, sub_5b1f70, (uint32_t arg))
     uint32_t limit_a;
     uint32_t limit_b;
 
-    CALL_CDECL(0x5aff10,
+    CALL(sub_5aff10,
                1u - (((volatile uint8_t *)obj)[2] & 1u),
                &arg,
                &other,
@@ -37,7 +37,7 @@ GAME_FN(0x5b1f70, CDECLCALL, uint32_t, sub_5b1f70, (uint32_t arg))
     }
 
     side = ((volatile uint8_t *)obj)[2] & 1u;
-    CALL_CDECL(0x5aff10,
+    CALL(sub_5aff10,
                side,
                &arg,
                &other,

@@ -6,11 +6,11 @@ GAME_FN(0x44baf0, CDECLCALL, void, sub_44baf0, (uint32_t param_1)) {
     int32_t i, diff;
     uint8_t cnt;
 
-    if (CALL_CDECL(0x44b950) == 0) {
+    if (CALL(sub_44b950) == 0) {
         return;
     }
     FIELD(uint8_t, (uint8_t *)0x5f3257, GAME_VAR(uint8_t, 0x5f325b)) = (uint8_t)param_1;
-    if ((int32_t)CALL_CDECL(0x44b970) == 0) {
+    if ((int32_t)CALL(sub_44b970) == 0) {
         GAME_VAR(uint32_t, 0x5f3254) = param_1;
         return;
     }

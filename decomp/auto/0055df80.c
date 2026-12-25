@@ -51,7 +51,7 @@ GAME_FN(0x55df80, THISCALL, uint32_t, sub_55df80, (uint32_t *self, uint8_t *src)
     len = (~rcx) - 1u;
 
     if (len > 0xfffffffdU) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     ptr = (uint8_t *)Obj_Read_55df80(obj, 4);
@@ -61,25 +61,25 @@ GAME_FN(0x55df80, THISCALL, uint32_t, sub_55df80, (uint32_t *self, uint8_t *src)
             if (len != 0) goto L_alloc_copy;
             al = (uint8_t)(al - 1);
             *(ptr - 1) = al;
-            CALL_THIS(0x402850, obj, 0u);
+            CALL(RefString_Release, obj, 0u);
             goto L_notify;
         }
     }
 
     if (len == 0) {
-        CALL_THIS(0x402850, obj, 1u);
+        CALL(RefString_Release, obj, 1u);
         goto L_notify;
     }
 
     cap = Obj_Read_55df80(obj, 12);
     if (cap > 0x1fu || cap < len) {
-        CALL_THIS(0x402850, obj, 1u);
+        CALL(RefString_Release, obj, 1u);
         goto L_alloc_copy;
     }
     goto L_copy;
 
 L_alloc_copy:
-    CALL_THIS(0x402aa0, obj, len);
+    CALL(String_Copy, obj, len);
 
 L_copy:
     dst = (uint8_t *)Obj_Read_55df80(obj, 4);

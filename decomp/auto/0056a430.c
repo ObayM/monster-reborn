@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* returns 1 if the check at 0x402700 yields 2, or a slot 5..9 in the selected side's table has no low-12-bit value; else 0 */
-GAME_FN(0x56a430, CDECLCALL, uint32_t, sub_56a430_56a430, (uint32_t param_1, uint32_t param_2)) {
-    uint16_t r = (uint16_t)CALL_CDECL(0x402700, param_2);
+GAME_FN(0x56a430, CDECLCALL, uint32_t, sub_56a430, (uint32_t param_1, uint32_t param_2)) {
+    uint16_t r = (uint16_t)CALL(sub_402700, param_2);
     if (r != 2) {
         uint32_t side = param_1 & 1;
         uint32_t *p = (uint32_t *)(0xa56044 + side * 3396);

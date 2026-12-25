@@ -155,20 +155,20 @@ static void Blit_PerPixel_4ad9c0(uint32_t fn, int32_t ds, uint8_t *dsurf, uint8_
     }
 }
 
-GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert_4ad9c0, (uint8_t *self, uint8_t *src, int32_t x, int32_t y, uint32_t srcRect, uint32_t sizePtr, uint32_t clipRect)) {
+GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert, (uint8_t *self, uint8_t *src, int32_t x, int32_t y, uint32_t srcRect, uint32_t sizePtr, uint32_t clipRect)) {
     uint32_t kind = 0, fn = 0, a1 = 0, a3 = 0;
     int32_t ds = 0;
     int32_t o[21];
     uint32_t s, t;
 
-    if (CALL_THIS(0x4ac200, self) != 0)
+    if (CALL(Surface_Lock, self) != 0)
         return 1;
     if (src == 0) {
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, self);
         return 1;
     }
-    if (CALL_THIS(0x4ac200, src) != 0) {
-        CALL_THIS(0x4ac2b0, self);
+    if (CALL(Surface_Lock, src) != 0) {
+        CALL(sub_4ac2b0, self);
         return 1;
     }
 
@@ -183,20 +183,20 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert_4ad9c0, (uint8_t *self
     case 3:
         switch (t) {
         case 3: kind = 1; break;
-        case 4: PX_(0x4c7600, 2); break;
-        case 5: PX_(0x4c7640, 3); break;
-        case 6: PX_(0x4c7680, 3); break;
-        case 7: PX_(0x4c76c0, 4); break;
-        case 8: PX_(0x4c7700, 4); break;
+        case 4: PX_(AT_Color_Convert_4c7600, 2); break;
+        case 5: PX_(AT_Color565ToBgr24_4c7640, 3); break;
+        case 6: PX_(AT_Color565ToRGB888_4c7680, 3); break;
+        case 7: PX_(AT_PackWord_4c76c0, 4); break;
+        case 8: PX_(AT_Color_Unpack16, 4); break;
         case 10: PX_(0x4b1120, 4); break;
         }
         break;
     case 4:
         switch (t) {
         case 2: PX_(0x4b1140, 1); break;
-        case 3: PX_(0x4c7740, 2); break;
+        case 3: PX_(AT_ConvertColor_4c7740, 2); break;
         case 4: kind = 1; break;
-        case 5: PX_(0x4c7780, 3); break;
+        case 5: PX_(AT_RGB555ToRGB24_4c7780, 3); break;
         case 6: EX_(0x4b4170, 1, 0); break;
         case 7: EX_(0x4b4580, 1, 1); break;
         case 8: EX_(0x4b49b0, 1, 1); break;
@@ -314,21 +314,21 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert_4ad9c0, (uint8_t *self
 #undef EX_
 
     if (kind == 0) {
-        CALL_THIS(0x4ac2b0, src);
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, src);
+        CALL(sub_4ac2b0, self);
         return 2;
     }
 
     if (kind == 5) {
-        CALL_THIS(0x4ac2b0, src);
-        CALL_THIS(0x4ac2b0, self);
+        CALL(sub_4ac2b0, src);
+        CALL(sub_4ac2b0, self);
     } else if (kind == 3) {
         CALL_CDECL(fn, a1, (uint32_t)(uintptr_t)(src + 0xc), a3, (uint32_t)(uintptr_t)(self + 0xc),
                            (uint32_t)(uintptr_t)self, (uint32_t)x, (uint32_t)y, srcRect, sizePtr, clipRect);
     } else {
         uint8_t *dsurf = self + 0xc;
         uint8_t *ssurf = src + 0xc;
-        if (CALL_CDECL(0x547180, (uint32_t)(uintptr_t)dsurf, (uint32_t)(uintptr_t)ssurf, (uint32_t)x, (uint32_t)y,
+        if (CALL(Blit_ClipSetup, (uint32_t)(uintptr_t)dsurf, (uint32_t)(uintptr_t)ssurf, (uint32_t)x, (uint32_t)y,
                        (uint32_t)(uintptr_t)o, srcRect, sizePtr, clipRect) == 0) {
             if (kind == 1)
                 Blit_Copy16_4ad9c0(dsurf, ssurf, o);
@@ -337,7 +337,7 @@ GAME_FN(0x4ad9c0, THISCALL, uint32_t, Surface_BlitConvert_4ad9c0, (uint8_t *self
         }
     }
 
-    CALL_THIS(0x4ac2b0, src);
-    CALL_THIS(0x4ac2b0, self);
+    CALL(sub_4ac2b0, src);
+    CALL(sub_4ac2b0, self);
     return 0;
 }

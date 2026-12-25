@@ -9,7 +9,7 @@ struct TimedObj {
 };
 _Static_assert(offsetof(TimedObj, field18) == 0x18 && offsetof(TimedObj, field1c) == 0x1c, "TimedObj");
 
-GAME_FN(0x43c710, THISCALL, void, TimedObj_Init_43c710, (TimedObj *self)) {
+GAME_FN(0x43c710, THISCALL, void, TimedObj_Init, (TimedObj *self)) {
     self->field18 = 9;
     self->field1c = 8;
 }

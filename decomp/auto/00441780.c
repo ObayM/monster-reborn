@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor for the ritual dialog object, initializing base classes, subobjects and strings */
-GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct_441780,
+GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct,
         (uint8_t *self, uint32_t arg1, uint32_t arg2))
 {
     uint32_t byval[4];
@@ -19,7 +19,7 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct_441780,
     gf = (uint8_t *)guest_frame();
 
     FIELD(uint32_t, gf, 0x10) = (uint32_t)self;
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
 
     FIELD(uint32_t, self, 0x00) = 0x5dac44;
     FIELD(uint32_t, self, 0x10) = 0;
@@ -29,20 +29,20 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct_441780,
     FIELD(uint32_t, self, 0x14) = 0x100;
 
     FIELD(uint8_t, self, 0x34) = (uint8_t)arg1;
-    CALL_THIS(0x402850, self + 0x34, 0);
+    CALL(RefString_Release, self + 0x34, 0);
 
-    CALL_THIS(0x43f880, self + 0x48);
-    CALL_THIS(0x41ae80, self + 0x5c);
+    CALL(RefWrapper_Ctor, self + 0x48);
+    CALL(sub_41ae80, self + 0x5c);
 
     FIELD(uint32_t, self, 0x00) = 0x5dad30;
-    CALL_THIS(0x487e70, self, arg1, 0);
+    CALL(sub_487e70, self, arg1, 0);
 
     sub = self + 0xe8;
     FIELD(uint32_t, gf, 0x48) = (uint32_t)sub;
-    CALL_THIS(0x549520, sub);
+    CALL(sub_549520, sub);
 
     FIELD(uint32_t, sub, 0x00) = 0x5da504;
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_44c710, sub + 0x5c);
 
     FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
@@ -50,34 +50,34 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct_441780,
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = (uint8_t)(uint32_t)sub;
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0x00) = 0x5da45c;
 
     FIELD(uint32_t, self, 0x00) = 0x5dae88;
     FIELD(uint32_t, self, 0x174) = arg2;
 
-    ret1 = CALL_THIS(0x40e960, gf + 0x28, (const char *)0x5eba84, gf + 0x48);
-    ret2 = CALL_THIS(0x40e960, gf + 0x18, (const char *)0x5eb5e0, gf + 0x4c);
+    ret1 = CALL(String_Construct, gf + 0x28, (const char *)0x5eba84, gf + 0x48);
+    ret2 = CALL(String_Construct, gf + 0x18, (const char *)0x5eb5e0, gf + 0x4c);
 
     local[0] = FIELD(uint32_t, (uint8_t *)byval, 0);
     local[1] = FIELD(uint32_t, (uint8_t *)byval, 4);
     local[2] = FIELD(uint32_t, (uint8_t *)byval, 8);
     local[3] = FIELD(uint32_t, (uint8_t *)byval, 12);
     FIELD(uint32_t, gf, 0x14) = (uint32_t)((uint8_t *)byval);
-    CALL_CDECL(0x40eed0, (uint32_t)local, ret2, ret1);
+    CALL(StrCopyAppend_40eed0, (uint32_t)local, ret2, ret1);
 
     vtbl = FIELD(uint32_t, sub, 0);
     vfn = FIELD(uint32_t, (uint8_t *)vtbl, 0);
     CALL_THIS(vfn, sub, local[0], local[1], local[2], local[3]);
 
-    CALL_THIS(0x402850, gf + 0x18, 1);
+    CALL(RefString_Release, gf + 0x18, 1);
 
     p = FIELD(uint32_t, gf, 0x2c);
     if (p != 0) {
         ref = (uint8_t *)(p - 1);
         c = FIELD(uint8_t, ref, 0);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, ref);
+            CALL(sub_54a2d0, ref);
         } else {
             FIELD(uint8_t, ref, 0) = (uint8_t)(c - 1);
         }
@@ -85,7 +85,7 @@ GAME_FN(0x441780, THISCALL, uint32_t, RitualDlg_Construct_441780,
 
     a1 = FIELD(uint32_t, self, 0x2c);
     a2 = FIELD(uint32_t, self, 0x30) + 0x28;
-    CALL_THIS(0x488140, self, a1, a2);
+    CALL(sub_488140, self, a1, a2);
 
     x = (int32_t)FIELD(uint32_t, self, 0x30);
     half = x / 2;

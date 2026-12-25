@@ -10,7 +10,7 @@ struct StringArray {
 };
 _Static_assert(offsetof(StringArray, begin) == 4 && offsetof(StringArray, end) == 8 && offsetof(StringArray, cap) == 0xc, "StringArray");
 
-GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy_543fc0, (StringArray *self, uint32_t flags)) {
+GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy, (StringArray *self, uint32_t flags)) {
     uint32_t p = self->begin;
     uint32_t end = self->end;
 
@@ -19,7 +19,7 @@ GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy_543fc0, (StringArray *
         if (str != 0) {
             uint8_t *refcount = (uint8_t *)(str - 1);
             if (*refcount == 0 || *refcount == 0xff) {
-                CALL_CDECL(0x54a2d0, (uint32_t)refcount);
+                CALL(sub_54a2d0, (uint32_t)refcount);
             } else {
                 *refcount = (uint8_t)(*refcount - 1);
             }
@@ -30,13 +30,13 @@ GAME_FN(0x543fc0, THISCALL, uint32_t, StringArray_Destroy_543fc0, (StringArray *
         p += 0x10;
     }
 
-    CALL_CDECL(0x54a2d0, self->begin);
+    CALL(sub_54a2d0, self->begin);
     self->begin = 0;
     self->end = 0;
     self->cap = 0;
 
     if ((flags & 1) != 0) {
-        CALL_CDECL(0x54a2d0, (uint32_t)self);
+        CALL(sub_54a2d0, (uint32_t)self);
     }
 
     return (uint32_t)self;

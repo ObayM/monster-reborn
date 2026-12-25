@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* is the point on the card? */
-GAME_FN(0x418e10, THISCALL, uint8_t, Card_Contains_418e10, (uint8_t *self, int x, int y))
+GAME_FN(0x418e10, THISCALL, uint8_t, Card_Contains, (uint8_t *self, int x, int y))
 {
     int w, h;
     if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 4), self)) return 0;

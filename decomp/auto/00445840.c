@@ -29,7 +29,7 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     uint32_t i;
     int32_t n;
 
-    CALL_THIS(0x54d420, obj);
+    CALL(Object_Ctor_54d420, obj);
 
     while (src[len] != 0) len++;
 
@@ -39,23 +39,23 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     sb.len = 0;
     sb.res = 0;
 
-    if ((uint8_t)CALL_THIS(0x402980, &sb, len, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, &sb, len, 1) != 0) {
         uint8_t *dst = (uint8_t *)sb.ptr;
         for (i = 0; i < len; i++) dst[i] = src[i];
         sb.len = len;
         dst[len] = 0;
     }
 
-    CALL_THIS(0x54d580, obj, (uint32_t)sb.alloc, sb.ptr, sb.len, sb.res);
+    CALL(sub_54d580, obj, (uint32_t)sb.alloc, sb.ptr, sb.len, sb.res);
 
-    CALL_CDECL(0x4834a0);
+    CALL(sub_4834a0);
 
     n = self->count;
     i = 0;
     while ((int32_t)i < n) {
         uint16_t w = *(const uint16_t *)((const uint8_t *)self + 0x20 + i * 4);
         uint32_t arg = ((uint32_t)n & 0xffff0000u) | (uint32_t)w;
-        CALL_CDECL(0x5be830, arg);
+        CALL(sub_5be830, arg);
         n = self->count;
         i++;
     }
@@ -63,5 +63,5 @@ GAME_FN(0x445840, THISCALL, uint32_t, sub_445840, (SaveCtx *self)) {
     GAME_VAR(uint8_t, 0xa54dad) = self->flag38;
     CALL_CDECL(0x5be090);
     CALL_THIS(0x54d660, obj);
-    return CALL_THIS(0x54d450, obj);
+    return CALL(sub_54d450, obj);
 }

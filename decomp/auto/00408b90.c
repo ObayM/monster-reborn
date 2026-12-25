@@ -11,7 +11,7 @@ struct Ref408b90 {
 _Static_assert(offsetof(Ref408b90, vtbl) == 0 && offsetof(Ref408b90, obj) == 4 &&
                offsetof(Ref408b90, next) == 8 && offsetof(Ref408b90, prev) == 0xc, "Ref408b90");
 
-GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update_408b90, (void)) {
+GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
     uint32_t esi = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
     uint32_t a2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t edi = ((GAME_VAR(uint32_t, 0xa550a4) & 0xffff) << 16) | a2;
@@ -32,12 +32,12 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update_408b90, (void)) {
             GAME_VAR(uint32_t, 0xa558ac) = v;
             return v;
         }
-        uint32_t p = CALL_CDECL(0x54a1d0, 0xa4);
+        uint32_t p = CALL(new_54a1d0, 0xa4);
         uint32_t ebx;
         if (p == 0) {
             ebx = 0;
         } else {
-            ebx = CALL_THIS(0x4532c0, (void *)p, esi);
+            ebx = CALL(DuelEffectShuffle_Construct, (void *)p, esi);
         }
         uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
         Ref408b90 local;
@@ -52,11 +52,11 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update_408b90, (void)) {
             local.next = &local;
         }
         uint32_t pos = *(uint32_t *)(base + 0x1330);
-        CALL_THIS(0x40c3e0, (void *)(base + 0x1328), pos, (uint32_t)&local);
+        CALL(Vec16_Insert_40c3e0, (void *)(base + 0x1328), pos, (uint32_t)&local);
         local.vtbl = 0x5da438;
-        CALL_THIS(0x443050, &local);
-        uint32_t r = CALL_CDECL(0x41cf60, esi, 0xd);
-        CALL_THIS(0x43c720, (void *)r);
+        CALL(SharedRef_Release, &local);
+        uint32_t r = CALL(Record_GetSubBlock, esi, 0xd);
+        CALL(sub_43c720, (void *)r);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t d = v + 1;
         d ^= v;
@@ -83,9 +83,9 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update_408b90, (void)) {
                 cur += 0x10;
             } while (cur != end);
         }
-        CALL_CDECL(0x5c3bf5, edi);
-        CALL_CDECL(0x568d80, esi, 3);
-        CALL_CDECL(0x408b20, esi);
+        CALL(sub_5c3bf5, edi);
+        CALL(sub_568d80, esi, 3);
+        CALL(sub_408b20, esi);
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;
         GAME_VAR(uint32_t, 0xa558ac) = v;
         return v;

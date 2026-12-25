@@ -6,7 +6,7 @@ static void ReleaseStringRef_463ac0(uint8_t *p)
         uint8_t *hdr = p - 1;
         uint8_t c = *hdr;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, hdr);
+            CALL(sub_54a2d0, hdr);
         } else {
             *hdr = (uint8_t)(c - 1);
         }
@@ -28,11 +28,11 @@ GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
     s = path ? (const char *)path : (const char *)0x5da40c;
     obj = GAME_VAR(uint32_t, 0x5f3380);
 
-    r1 = CALL_THIS(0x40e960, base + 0x2c, s, base + 0x12);
-    r2 = CALL_THIS(0x40e960, base + 0x1c, (const char *)0x5eb5e0, base + 0x13);
+    r1 = CALL(String_Construct, base + 0x2c, s, base + 0x12);
+    r2 = CALL(String_Construct, base + 0x1c, (const char *)0x5eb5e0, base + 0x13);
 
     *(uint32_t *)(base + 0x18) = (uint32_t)(base - 0x10);
-    CALL_CDECL(0x40eed0, (uint8_t *)byval, r2, r1);
+    CALL(StrCopyAppend_40eed0, (uint8_t *)byval, r2, r1);
 
     t0 = byval[0];
     t1 = byval[1];
@@ -51,6 +51,6 @@ GAME_FN(0x463ac0, THISCALL, void, sub_463ac0,
     *(uint32_t *)(base + 0x28) = 0;
     ReleaseStringRef_463ac0((uint8_t *)d1);
 
-    CALL_THIS(0x46ff50, *(uint32_t *)(base + 0x14), 0, 0);
+    CALL(sub_46ff50, *(uint32_t *)(base + 0x14), 0, 0);
     ReleaseStringRef_463ac0(path);
 }

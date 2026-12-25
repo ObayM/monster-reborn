@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* ensures the object at +0x214 exists (creating it via 0x547a20 if needed), then calls its vtable[0]; returns -1 on creation failure */
-GAME_FN(0x547950, THISCALL, uint32_t, sub_547950_547950, (uint8_t *self)) {
+GAME_FN(0x547950, THISCALL, uint32_t, sub_547950, (uint8_t *self)) {
     if (FIELD(uint32_t, self, 0x214) == 0) {
-        if (CALL_THIS(0x547a20, self) != 0) {
+        if (CALL(sub_547a20, self) != 0) {
             return 0xffffffff;
         }
     }

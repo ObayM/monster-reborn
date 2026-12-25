@@ -24,7 +24,7 @@ static void SharedRef_AssignLocal_41db40(SharedRef *dst, SharedRef *src) {
 }
 
 /* Processes two encoded slot ids, moving shared references between dynamic and fixed tables. */
-GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
+GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
     uint32_t byval[4];
     uint8_t *base = (uint8_t *)guest_frame();
     uint16_t *ids = (uint16_t *)(base + 0x14);
@@ -38,7 +38,7 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_
 
     ids[0] = *p1;
     ids[1] = *p2;
-    CALL_STD(0x5c3e67, nodes, 0x10, 2, 0x41def0, 0x40c330);
+    CALL(Array_ForEachStride, nodes, 0x10, 2, AT_ListNode_InitDefault_41def0, AT_SharedRef_Dtor_40c330);
 
     for (i = 0; i < 2; ++i) {
         pid = &ids[i];
@@ -64,7 +64,7 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_
                 uint8_t *cur = begin + idx * 0x10;
                 uint8_t *nxt = cur + 0x10;
                 while (nxt != end) {
-                    CALL_THIS(0x4433f0, (SharedRef *)cur, (SharedRef *)nxt);
+                    CALL(SharedRef_Assign, (SharedRef *)cur, (SharedRef *)nxt);
                     cur += 0x10;
                     nxt += 0x10;
                 }
@@ -79,8 +79,8 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_
             FIELD(uint32_t, block, 8) = FIELD(uint32_t, block, 8) - 0x10;
 
             id = *pid;
-            CALL_CDECL(0x45c840, (uint32_t)(id & 1), (uint32_t)((id >> 6) & 0xff));
-            CALL_THIS(0x41e360, self);
+            CALL(Vec8_RemoveAt, (uint32_t)(id & 1), (uint32_t)((id >> 6) & 0xff));
+            CALL(sub_41e360, self);
         } else {
             SharedRef *target;
             uint32_t sel;
@@ -127,12 +127,12 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_
 
             sel = id & 1;
             block = self + sel * 0x460;
-            CALL_THIS(0x41e990, block, argref->vptr, argref->obj,
+            CALL(sub_41e990, block, argref->vptr, argref->obj,
                       argref->next, argref->prev);
 
             id = *pid;
-            CALL_CDECL(0x45c640, (uint32_t)(id & 1));
-            CALL_THIS(0x41e360, self);
+            CALL(Vec8_PushSlot, (uint32_t)(id & 1));
+            CALL(sub_41e360, self);
         } else {
             SharedRef *target;
             uint32_t sel;
@@ -146,8 +146,8 @@ GAME_FN(0x41db40, THISCALL, uint32_t, sub_41db40_41db40, (uint8_t *self, uint16_
             SharedRef_AssignLocal_41db40(target, node);
         }
 
-        CALL_THIS(0x4189d0, node->obj, pid);
+        CALL(sub_4189d0, node->obj, pid);
     }
 
-    return CALL_STD(0x5c3c2d, nodes, 0x10, 2, 0x40c330);
+    return CALL(VectorDtorIterator_5c3c2d, nodes, 0x10, 2, AT_SharedRef_Dtor_40c330);
 }

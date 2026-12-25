@@ -11,7 +11,7 @@ GAME_FN(0x5c5842, CDECLCALL, int32_t, ftell_5c5842, (uint8_t *stream)) {
     if (FIELD(int32_t, stream, 4) < 0) {
         FIELD(int32_t, stream, 4) = 0;
     }
-    filepos = (int32_t)CALL_CDECL(0x5cb381, fd, 0, 1);
+    filepos = (int32_t)CALL(sub_5cb381, fd, 0, 1);
     if (filepos < 0) {
         return -1;
     }
@@ -31,7 +31,7 @@ GAME_FN(0x5c5842, CDECLCALL, int32_t, ftell_5c5842, (uint8_t *stream)) {
         }
     } else {
         if ((flag & 0x80) == 0) {
-            *(uint32_t *)CALL_CDECL(0x5c8513) = 0x16;
+            *(uint32_t *)CALL(sub_5c8513) = 0x16;
             return -1;
         }
     }
@@ -47,7 +47,7 @@ GAME_FN(0x5c5842, CDECLCALL, int32_t, ftell_5c5842, (uint8_t *stream)) {
             uint32_t idx = (uint32_t)(fd & 0x1f) * 0x24;
             uint32_t slot = 0xa585c0 + (uint32_t)(fd >> 5) * 4;
             if ((GAME_VAR(uint8_t *, slot)[idx + 4] & 0x80) != 0) {
-                int32_t endpos = (int32_t)CALL_CDECL(0x5cb381, fd, 0, 2);
+                int32_t endpos = (int32_t)CALL(sub_5cb381, fd, 0, 2);
                 int nz;
                 if (endpos == filepos) {
                     uint8_t *q = FIELD(uint8_t *, stream, 8);
@@ -59,7 +59,7 @@ GAME_FN(0x5c5842, CDECLCALL, int32_t, ftell_5c5842, (uint8_t *stream)) {
                 } else {
                     uint32_t v;
                     uint32_t f2;
-                    CALL_CDECL(0x5cb381, fd, filepos, 0);
+                    CALL(sub_5cb381, fd, filepos, 0);
                     v = 0x200;
                     f2 = FIELD(uint32_t, stream, 0xc);
                     if (tmp > 0x200 || (f2 & 8) == 0 || (f2 & 0x400) != 0) {

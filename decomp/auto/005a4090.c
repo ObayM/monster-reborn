@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* dispatches through a handler table indexed by the high byte of a state word; on nonzero result advances that state */
-GAME_FN(0x5a4090, CDECLCALL, uint32_t, sub_5a4090_5a4090, (uint32_t param_1)) {
+GAME_FN(0x5a4090, CDECLCALL, uint32_t, sub_5a4090, (uint32_t param_1)) {
     uint32_t idx = (uint32_t)GAME_VAR(uint16_t, 0xa577fa) >> 8;
     uint32_t fn = GAME_VAR(uint32_t, 0x5efa68 + idx * 4);
     if (fn == 0) {

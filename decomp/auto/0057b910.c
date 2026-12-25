@@ -20,5 +20,5 @@ GAME_FN(0x57b910, CDECLCALL, uint32_t, sub_57b910, (uint8_t *param_1, uint32_t p
     if ((*(uint8_t *)(base + offset + 6) & 2) == 0)
         return 0;
 
-    return (uint16_t)CALL_CDECL(0x56f6d0, low, high) == 7;
+    return (uint16_t)CALL(sub_56f6d0, low, high) == 7;
 }

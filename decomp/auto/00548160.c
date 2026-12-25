@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* copies four dwords from src+4 into the next free slot of a 16-entry global array */
-GAME_FN(0x548160, STDCALL, uint32_t, GlobalArray_Add_548160, (void *src, uint32_t unused))
+GAME_FN(0x548160, STDCALL, uint32_t, GlobalArray_Add, (void *src, uint32_t unused))
 {
     uint32_t count = GAME_VAR(uint32_t, 0xa3ee2c);
 

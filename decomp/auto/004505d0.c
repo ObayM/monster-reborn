@@ -36,7 +36,7 @@ GAME_FN(0x4505d0, THISCALL, uint32_t, sub_4505d0, (uint8_t *self, uint32_t arg1)
     CALL_THIS(fn, self + 0x20, idx, 0xffffffffu);
     *(uint32_t *)(*(uint32_t *)(self + 0x48) + idx * 4) = 0;
     a2 = *(uint32_t *)(*(uint32_t *)(self + 0x80) + idx * 8 + 4);
-    CALL_CDECL(0x422c00, arg1, a2,
+    CALL(sub_422c00, arg1, a2,
                *(int32_t *)(self + 0x14), *(int32_t *)(self + 0x18),
                *(int32_t *)(self + 0x10) / 2, ebx, ebx, flag);
 
@@ -57,7 +57,7 @@ GAME_FN(0x4505d0, THISCALL, uint32_t, sub_4505d0, (uint8_t *self, uint32_t arg1)
     CALL_THIS(fn, self + 0x20, idx, 0xffffffffu);
     *(uint32_t *)(*(uint32_t *)(self + 0x48) + idx * 4) = 0;
     a2 = *(uint32_t *)(*(uint32_t *)(self + 0x80) + idx * 8 + 4);
-    return CALL_CDECL(0x422c00, arg1, a2,
+    return CALL(sub_422c00, arg1, a2,
                       *(int32_t *)(self + 0x14), *(int32_t *)(self + 0x18),
                       *(int32_t *)(self + 0x10), ebx, ebx, flag);
 }

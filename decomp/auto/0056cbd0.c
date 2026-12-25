@@ -9,7 +9,7 @@ GAME_FN(0x56cbd0, CDECLCALL, int32_t, Player_CountCardsWithId_56cbd0, (uint32_t 
         return 0;
     do {
         uint16_t w = FIELD(uint16_t, (uint8_t *)0xa566f0 + off, i * 4);
-        uint16_t r = (uint16_t)CALL_CDECL(0x4022e0, (uint32_t)(w & 0xfff));
+        uint16_t r = (uint16_t)CALL(Card_GetId, (uint32_t)(w & 0xfff));
         if (r == (uint16_t)id)
             count++;
         i++;

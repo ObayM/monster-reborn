@@ -12,7 +12,7 @@ static uint32_t blend_pixels_499750(uint32_t s, uint32_t d)
 GAME_FN(0x499750, THISCALL, uint32_t, sub_499750, (uint8_t *self, uint8_t *p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6))
 {
     uint8_t *srcSurf = (uint8_t *)(uint32_t)FIELD(uint32_t, p1, 0x8);
-    uint32_t r = CALL_THIS(0x4978d0, self, p1, p2, p3, p4, p5, p6);
+    uint32_t r = CALL(Rect_AdjustSource, self, p1, p2, p3, p4, p5, p6);
     if (r != 0)
         return 0;
 

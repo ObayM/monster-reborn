@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* computes a position in ms from a cursor and ring-buffer-like state; falls back to field -0x54 */
-GAME_FN(0x490d60, THISCALL, int32_t, sub_490d60_490d60, (uint8_t *self)) {
+GAME_FN(0x490d60, THISCALL, int32_t, sub_490d60, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t slot_hi, ret1c, ebx, edi, r;
     uint32_t *obj18 = FIELD(uint32_t *, self, -0x18);

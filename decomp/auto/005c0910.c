@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* Checks all active entries of a global list against a key via callback 0x5c0a90 */
-GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey_5c0910, (int32_t *arg)) {
-    uint32_t count = CALL_CDECL(0x5c09f0);
+GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey, (int32_t *arg)) {
+    uint32_t count = CALL(GetGlobal_a53880);
     if ((int32_t)count <= 0) {
         return (count & 0xffffff00u) | 1u;
     }
@@ -18,7 +18,7 @@ GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey_5c0910, (int32_t 
         if ((vret & 0xffu) != 0 && *(uint32_t *)(elem + 8) == 1) {
             int32_t local;
             local = (int32_t)elem;
-            uint32_t r = CALL_CDECL(0x5c0a90, &local, arg);
+            uint32_t r = CALL(sub_5c0a90, &local, arg);
             if ((r & 0xffu) == 0) {
                 return r & 0xffffff00u;
             }
@@ -26,7 +26,7 @@ GAME_FN(0x5c0910, CDECLCALL, uint32_t, List_ValidateAgainstKey_5c0910, (int32_t 
 
         idx++;
         off += 0x18;
-        count = CALL_CDECL(0x5c09f0);
+        count = CALL(GetGlobal_a53880);
     } while ((int32_t)idx < (int32_t)count);
 
     return (count & 0xffffff00u) | 1u;

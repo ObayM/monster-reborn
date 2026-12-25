@@ -15,7 +15,7 @@ static int Slot_IsUsable_5b5720(uint32_t side, uint32_t idx)
 GAME_FN(0x5b5720, CDECLCALL, uint32_t, sub_5b5720, (uint8_t *param))
 {
     uint32_t side = param[2] & 1u;
-    int32_t count = (int32_t)CALL_CDECL(0x569d50, 1u - side);
+    int32_t count = (int32_t)CALL(CountActiveSlots_569d50, 1u - side);
 
     if (count > 0) {
         int32_t best = 0;
@@ -24,10 +24,10 @@ GAME_FN(0x5b5720, CDECLCALL, uint32_t, sub_5b5720, (uint8_t *param))
         for (i = 0; i < 5; ++i) {
             side = param[2] & 1u;
             if (Slot_IsUsable_5b5720(side, i)) {
-                int32_t v = (int32_t)CALL_CDECL(0x56f690, side, i);
+                int32_t v = (int32_t)CALL(sub_56f690, side, i);
                 if (best <= v) {
                     uint32_t side_again = param[2] & 1u;
-                    best = (int32_t)CALL_CDECL(0x56f690, side_again, i);
+                    best = (int32_t)CALL(sub_56f690, side_again, i);
                 }
             }
         }
@@ -39,7 +39,7 @@ GAME_FN(0x5b5720, CDECLCALL, uint32_t, sub_5b5720, (uint8_t *param))
             side = param[2] & 1u;
             other = 1u - side;
             if (Slot_IsUsable_5b5720(other, i)) {
-                (void)CALL_CDECL(0x56dd30, other, i, out);
+                (void)CALL(Duel_CalcCardValue, other, i, out);
                 if ((int32_t)FIELD(uint32_t, out, 4) >= best &&
                     (int32_t)FIELD(uint32_t, out, 8) < best) {
                     return 1u;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-tick animation step: advances counters at 0x150 and 0x14c, fires a callback when 0x150 reaches 0x200 */
-GAME_FN(0x481370, THISCALL, void, sub_481370_481370, (uint32_t self)) {
+GAME_FN(0x481370, THISCALL, void, sub_481370, (uint32_t self)) {
     int32_t v = FIELD(int32_t, self, 0x150);
     if (v < 0x200) {
         v += 8;
@@ -11,7 +11,7 @@ GAME_FN(0x481370, THISCALL, void, sub_481370_481370, (uint32_t self)) {
             CALL_THIS(FIELD(uint32_t, obj, 0x14), self + 0xb8, 0);
             int32_t id = FIELD(int32_t, self, 0x148);
             if (id != -1) {
-                CALL_THIS(0x480b40, self + 0x10, FIELD(uint32_t, self, 0x144), (uint32_t)id);
+                CALL(sub_480b40, self + 0x10, FIELD(uint32_t, self, 0x144), (uint32_t)id);
                 FIELD(int32_t, self, 0x14c) = 0;
                 return;
             }

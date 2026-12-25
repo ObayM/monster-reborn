@@ -8,7 +8,7 @@ GAME_FN(0x491780, THISCALL, uint32_t, sub_491780, (uint8_t *self)) {
     uint32_t vtable = FIELD(uint32_t, (void *)obj, 0x00);
     uint32_t v = CALL_THIS(FIELD(uint32_t, (void *)vtable, 0x24), (void *)obj);
 
-    uint32_t lo = CALL_STD(0x5c4f40, v, 0, 1000, 0);
+    uint32_t lo = CALL(allmul_5c4f40, v, 0, 1000, 0);
 
     uint32_t vlow16 = v & 0xFFFFu;
     uint32_t vhigh16 = v >> 16;
@@ -18,5 +18,5 @@ GAME_FN(0x491780, THISCALL, uint32_t, sub_491780, (uint8_t *self)) {
     uint32_t hi = mid >> 16;
 
     uint32_t divisor = FIELD(uint32_t, self, -0x30);
-    return CALL_STD(0x5c4ed0, lo, hi, divisor, 0);
+    return CALL(aulldiv_5c4ed0, lo, hi, divisor, 0);
 }

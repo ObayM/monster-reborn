@@ -19,7 +19,7 @@ GAME_FN(0x5c1960, CDECLCALL, uint8_t, sub_5c1960, (int32_t *param_1)) {
     } else {
         v = (int32_t)CALL_THIS(((uint32_t *)*obj)[0x38 / 4], obj);
         if (v <= -5000) {
-            CALL_CDECL(0x5c19e0);
+            CALL(sub_5c19e0);
             return 1;
         }
     }

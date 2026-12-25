@@ -7,7 +7,7 @@ GAME_FN(0x560460, CDECLCALL, uint8_t, StrMatchAdvance_560460, (char **pp, const 
         return 0;
     }
     cur = *pp;
-    CALL_CDECL(0x5604d0, &cur);
+    CALL(SkipSpace_5604d0, &cur);
     for (;;) {
         char c1 = *str;
         char c2;
@@ -19,8 +19,8 @@ GAME_FN(0x560460, CDECLCALL, uint8_t, StrMatchAdvance_560460, (char **pp, const 
         c2 = *cur;
         cur++;
         str++;
-        a = (int32_t)CALL_CDECL(0x5c517f, (int32_t)c1);
-        b = (int32_t)CALL_CDECL(0x5c517f, (int32_t)c2);
+        a = (int32_t)CALL(toupper_5c517f, (int32_t)c1);
+        b = (int32_t)CALL(toupper_5c517f, (int32_t)c2);
         if (a != b) {
             return 0;
         }

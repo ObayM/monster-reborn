@@ -3,10 +3,10 @@
 /* locale-aware string comparison using the multibyte lead-byte table at 0xa59841 */
 GAME_FN(0x5c362b, CDECLCALL, int32_t, StrCmpLocale_5c362b, (const uint8_t *p1, const uint8_t *p2)) {
     if (GAME_VAR(uint32_t, 0xa5972c) == 0) {
-        return (int32_t)CALL_CDECL(0x5c6f80, p1, p2);
+        return (int32_t)CALL(strcmp_5c6f80, p1, p2);
     }
 
-    CALL_CDECL(0x5c646e, 0x19);
+    CALL(CrtLock_5c646e, 0x19);
 
     for (;;) {
         uint16_t a = *p1;
@@ -38,12 +38,12 @@ GAME_FN(0x5c362b, CDECLCALL, int32_t, StrCmpLocale_5c362b, (const uint8_t *p1, c
         }
 
         if (a != b) {
-            CALL_CDECL(0x5c64cf, 0x19);
+            CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
             return (b < a) ? 1 : -1;
         }
 
         if (a == 0) {
-            CALL_CDECL(0x5c64cf, 0x19);
+            CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
             return 0;
         }
     }

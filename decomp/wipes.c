@@ -10,7 +10,7 @@ struct wipe { uint32_t dst, src; int x, y; uint32_t mode, level, clip; };
 #define METHOD(obj, off) GAME_VAR(uint32_t, GAME_VAR(uint32_t, obj) + (off))
 #define TRUNC(v) ((int)(int64_t)(v))
 #define COS(angle) (&GAME_VAR(int, 0xa52ee8))[(angle) & 0x1ff] /* 1 = 0x10000, a full turn = 0x200 */
-#define RANDOM() (CALL_CDECL(0x5c3c02) & 255)
+#define RANDOM() (CALL(rand_5c3c02) & 255)
 
 static int most(int a, int b) { return a > b ? a : b; }
 static int least(int a, int b) { return a < b ? a : b; }
@@ -40,11 +40,11 @@ static void make_cosines(uint32_t guard, uint32_t obj, uint32_t at_exit)
 {
     if (GAME_VAR(uint8_t, guard) & 1) return;
     GAME_VAR(uint8_t, guard) |= 1;
-    CALL_THIS(0x55dcf0, obj);
-    CALL_CDECL(0x5c387c, at_exit);
+    CALL(Cosines_Init, obj);
+    CALL(sub_5c387c, at_exit);
 }
 
-static const uint8_t *ripple_table(void) { CALL_CDECL(0x558bc0); return GAME_VAR(const uint8_t *, 0xa52eb4); }
+static const uint8_t *ripple_table(void) { CALL(sub_558bc0); return GAME_VAR(const uint8_t *, 0xa52eb4); }
 
 static int distance(int dx, int dy) { return TRUNC(sqrtl(dx * dx + dy * dy)); }
 
@@ -96,8 +96,8 @@ WIPE(0x54eac0, Wipe_Jitter)
         for (int x = 0; x < w; x += 4) {
             int cw = least(4, w - x), ch = least(2, h - y), a = 0, b = 0;
             if ((int)RANDOM() > t) {
-                a = (int)CALL_CDECL(0x5c3c02) % step;
-                b = (int)CALL_CDECL(0x5c3c02) % step;
+                a = (int)CALL(rand_5c3c02) % step;
+                b = (int)CALL(rand_5c3c02) % step;
                 if (x + a + cw > w) a = 0;
                 if (y + b + ch > h) b = 0;
             }

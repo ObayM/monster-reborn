@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a 16-byte string descriptor and passes it, along with the third argument's address, to 0x5cbb67 */
+/* Builds a 16-byte string descriptor and passes it, along with the third argument's address, to input_5cbb67 */
 typedef struct StrDesc49 StrDesc49;
 struct StrDesc49 {
     char *begin;      /* 0x00 */
@@ -17,6 +17,6 @@ GAME_FN(0x5c5afe, CDECLCALL, uint32_t, sub_5c5afe, (char *param_1, uint32_t para
     desc.tag = 0x49;
     desc.end = param_1;
     desc.begin = param_1;
-    desc.length = CALL_CDECL(0x5c6070, param_1);
-    return CALL_CDECL(0x5cbb67, &desc, param_2, STACK_ARGS(uint32_t, 2));
+    desc.length = CALL(strlen_5c6070, param_1);
+    return CALL(input_5cbb67, &desc, param_2, STACK_ARGS(uint32_t, 2));
 }

@@ -7,7 +7,7 @@ static int32_t Sar16_520b90(int32_t a) { return (int32_t)(((uint32_t)a >> 16) | 
 static int32_t Sar1_520b90(int32_t a) { return (int32_t)(((uint32_t)a >> 1) | ((a < 0) ? 0x80000000u : 0u)); }
 
 /* draws a sprite rotated by angle about a pivot chosen by mode, scaled by a 16.16 factor; builds the source and rotated destination quads then calls the quad blitter */
-GAME_FN(0x520b90, THISCALL, uint32_t, Sprite_DrawRotatedScaled_520b90,
+GAME_FN(0x520b90, THISCALL, uint32_t, Sprite_DrawRotatedScaled,
         (void *self, uint32_t *obj, int32_t xIn, int32_t yIn, uint32_t angle,
          int32_t scaleIn, uint32_t mode, int32_t *rectArg, uint32_t extra))
 {
@@ -111,5 +111,5 @@ GAME_FN(0x520b90, THISCALL, uint32_t, Sprite_DrawRotatedScaled_520b90,
     *(int32_t *)(frame + 0x38) = Add32_520b90(Sar16_520b90(Sub32_520b90(Mul32_520b90(dx, cosv), Mul32_520b90(dy2, sinv))), pivx);
     *(int32_t *)(frame + 0x3c) = Add32_520b90(Sar16_520b90(Add32_520b90(Mul32_520b90(dy2, cosv), Mul32_520b90(dx, sinv))), pivy);
 
-    return CALL_THIS(0x5203c0, self, obj, (void *)(frame + 0x40), (void *)(frame + 0x20), extra, 0, 4);
+    return CALL(sub_5203c0, self, obj, (void *)(frame + 0x40), (void *)(frame + 0x20), extra, 0, 4);
 }

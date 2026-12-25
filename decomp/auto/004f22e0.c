@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Combines a 15-bit color with an indexed palette color and stores the result back. */
-GAME_FN(0x4f22e0, THISCALL, uint32_t, Color15_Combine_4f22e0, (uint16_t *dst, uint8_t *src)) {
+GAME_FN(0x4f22e0, THISCALL, uint32_t, Color15_Combine, (uint16_t *dst, uint8_t *src)) {
     uint16_t old = *dst;
     uint16_t idx = *(uint16_t *)src;
     uint32_t index = ((uint32_t)(src[2] & 0x0f) << 16) + (uint32_t)idx;

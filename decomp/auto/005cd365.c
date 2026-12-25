@@ -41,8 +41,8 @@ GAME_FN(0x5cd365, CDECLCALL, uint32_t, FormatDigits_5cd365, (uint8_t *buf, int32
         FIELD(uint32_t, ctx, 0x04) += 1;
         return (uint32_t)(uintptr_t)dst;
     } else {
-        uint32_t len = CALL_CDECL(0x5c6070, (uint32_t)(uintptr_t)(buf + 1));
-        return CALL_CDECL(0x5c38c0,
+        uint32_t len = CALL(strlen_5c6070, (uint32_t)(uintptr_t)(buf + 1));
+        return CALL(memmove_5c38c0,
                           (uint32_t)(uintptr_t)buf,
                           (uint32_t)(uintptr_t)(buf + 1),
                           len + 1);

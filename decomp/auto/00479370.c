@@ -22,7 +22,7 @@ GAME_FN(0x479370, CDECLCALL, Entry_479370 *, MoveEntries_479370, (Entry_479370 *
                 src->flag = 0;
             } else {
                 if (d->flag != 0)
-                    CALL_CDECL(0x54a2d0, oldVal);
+                    CALL(sub_54a2d0, oldVal);
                 d->flag = src->flag;
                 src->flag = 0;
                 d->value = src->value;

@@ -22,7 +22,7 @@ static void rb_rotl_496050(RBTree *t, RBNode *p) {
     uint32_t g[2];
     RBNode *nil = GAME_VAR(RBNode *, 0x5f3514);
     RBNode *r;
-    CALL_THIS(0x5c1e2d, g);
+    CALL(CritSec_Enter, g);
     r = p->right;
     p->right = r->left;
     if (r->left != nil) r->left->parent = p;
@@ -32,14 +32,14 @@ static void rb_rotl_496050(RBTree *t, RBNode *p) {
     else p->parent->right = r;
     r->left = p;
     p->parent = r;
-    CALL_THIS(0x5c1ec9, g);
+    CALL_THIS(AT_sub_5c1ec9, g);
 }
 
 static void rb_rotr_496050(RBTree *t, RBNode *p) {
     uint32_t g[2];
     RBNode *nil = GAME_VAR(RBNode *, 0x5f3514);
     RBNode *l;
-    CALL_THIS(0x5c1e2d, g);
+    CALL(CritSec_Enter, g);
     l = p->left;
     p->left = l->right;
     if (l->right != nil) l->right->parent = p;
@@ -49,7 +49,7 @@ static void rb_rotr_496050(RBTree *t, RBNode *p) {
     else p->parent->left = l;
     l->right = p;
     p->parent = l;
-    CALL_THIS(0x5c1ec9, g);
+    CALL_THIS(AT_sub_5c1ec9, g);
 }
 
 /* red-black tree node insert (std::map/set _Insert) with rebalancing */
@@ -58,13 +58,13 @@ GAME_FN(0x496050, THISCALL, RBNode **, RBTree_Insert_496050, (RBTree *t, RBNode 
     RBNode *nil;
     RBNode *x;
     RBNode *s;
-    CALL_THIS(0x5c1e2d, fg);
-    x = (RBNode *)CALL_CDECL(0x54a1d0, 0x18);
+    CALL(CritSec_Enter, fg);
+    x = (RBNode *)CALL(new_54a1d0, 0x18);
     x->parent = y;
     x->color = 0;
     x->left = GAME_VAR(RBNode *, 0x5f3514);
     x->right = GAME_VAR(RBNode *, 0x5f3514);
-    CALL_CDECL(0x496510, &x->v0, val);
+    CALL(CopyTwoDwords_496510, &x->v0, val);
     t->size = t->size + 1;
     nil = GAME_VAR(RBNode *, 0x5f3514);
     if (y == t->head || wh != (int32_t)(uintptr_t)nil || *val < y->v0) {
@@ -124,6 +124,6 @@ GAME_FN(0x496050, THISCALL, RBNode **, RBTree_Insert_496050, (RBTree *t, RBNode 
     }
     t->head->parent->color = 1;
     *out = x;
-    CALL_THIS(0x5c1ec9, fg);
+    CALL_THIS(AT_sub_5c1ec9, fg);
     return out;
 }

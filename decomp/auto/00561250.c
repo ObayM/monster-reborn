@@ -29,7 +29,7 @@ GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
     uint8_t *p;
 
     if (*(uint8_t *)(self + 0x60) == 0) {
-        return CALL_THIS(0x561530, self);
+        return CALL(Image_Composite, self);
     }
 
     src = *(uint8_t **)(self + 0x38);
@@ -39,14 +39,14 @@ GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
 
     tmp1.allocator = (uint8_t)ORIG_STACK(uint8_t, 0xb);
 
-    (void)CALL_THIS(0x402850, &tmp1, 0);
+    (void)CALL(RefString_Release, &tmp1, 0);
 
     len = 0;
     while (src[len] != 0) {
         len++;
     }
 
-    ok = CALL_THIS(0x402980, &tmp1, len, 1);
+    ok = CALL(StrBuf_Reserve, &tmp1, len, 1);
     if ((uint8_t)ok != 0) {
         dst = tmp1.data;
         for (i = 0; i < len; i++) {
@@ -68,28 +68,28 @@ GAME_FN(0x561250, THISCALL, uint32_t, sub_561250, (uint8_t *self))
     }
 
     if (!skip) {
-        outRet = CALL_CDECL(0x560c30, &tmp2, 0x40, &tmp1);
-        (void)CALL_THIS(0x544e00, self + 0xc, outRet);
+        outRet = CALL(sub_560c30, &tmp2, 0x40, &tmp1);
+        (void)CALL(Str_Assign_544e00, self + 0xc, outRet);
 
         p = tmp2.data;
         if (p != 0) {
             uint8_t rc = *(p - 1);
             if (rc == 0 || rc == 0xff) {
-                (void)CALL_CDECL(0x54a2d0, p - 1);
+                (void)CALL(sub_54a2d0, p - 1);
             } else {
                 *(p - 1) = (uint8_t)(rc - 1);
             }
         }
     }
 
-    result = CALL_THIS(0x562140, self);
-    (void)CALL_THIS(0x544e00, self + 0xc, &tmp1);
+    result = CALL(sub_562140, self);
+    (void)CALL(Str_Assign_544e00, self + 0xc, &tmp1);
 
     p = tmp1.data;
     if (p != 0) {
         uint8_t rc = *(p - 1);
         if (rc == 0 || rc == 0xff) {
-            (void)CALL_CDECL(0x54a2d0, p - 1);
+            (void)CALL(sub_54a2d0, p - 1);
         } else {
             *(p - 1) = (uint8_t)(rc - 1);
         }

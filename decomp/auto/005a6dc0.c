@@ -31,26 +31,26 @@ GAME_FN(0x5a6dc0, CDECLCALL, uint32_t, sub_5a6dc0, (uint32_t param_1)) {
         indexOffset = sideOffset + 0x90u * slot;
         value = FIELD(uint32_t, (uint8_t *)0xa55d74, indexOffset) & 0xfffu;
 
-        if (CALL_CDECL(0x569790, side, slot, 0x2dfu) != 0u) {
-            uint32_t v = CALL_CDECL(0x56fb40, side, slot) & 0xffffu;
+        if (CALL(sub_569790, side, slot, 0x2dfu) != 0u) {
+            uint32_t v = CALL(sub_56fb40, side, slot) & 0xffffu;
             uint32_t low = v & 0xffu;
             uint32_t high = (v >> 8) & 0xffu;
 
             if (v != 0xffffu &&
                 (FIELD(uint8_t, (uint8_t *)0xa55d7a, indexOffset) & 0x3cu) == 0u) {
-                uint32_t entry = CALL_CDECL(0x56dc10, low, high, side, slot);
+                uint32_t entry = CALL(FindTableEntry_56dc10, low, high, side, slot);
                 uint32_t flag = low & 1u;
                 uint32_t byteIndex = 2u * (entry + 0x48u * high + 0x6a2u * flag);
 
                 if ((FIELD(uint8_t, (uint8_t *)0xa55dc0, byteIndex) & 0xfu) == 1u) {
-                    CALL_CDECL(0x578390, side, value, slot);
+                    CALL(sub_578390, side, value, slot);
 
-                    if (CALL_CDECL(0x56c460, low, high) == 0u) {
-                        uint32_t extra = CALL_CDECL(0x56f690, low, high);
-                        CALL_CDECL(0x577840, low, high, (uint32_t)(low != side), value);
-                        CALL_CDECL(0x5784e0, 1u - side, extra);
+                    if (CALL(sub_56c460, low, high) == 0u) {
+                        uint32_t extra = CALL(sub_56f690, low, high);
+                        CALL(sub_577840, low, high, (uint32_t)(low != side), value);
+                        CALL(sub_5784e0, 1u - side, extra);
                     } else {
-                        CALL_CDECL(0x577840, side, slot, 0u, value);
+                        CALL(sub_577840, side, slot, 0u, value);
                     }
 
                     sub_5a6dc0_UpdateCounter();

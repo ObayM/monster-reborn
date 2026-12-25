@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* checks both sides' card slots and the extra slot list for a card whose condition passes; returns 1 on the first hit */
-GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00_597a00, (uint32_t player)) {
+GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00, (uint32_t player)) {
     uint8_t buf[0x14];
     int32_t side, i;
     uint32_t idx;
@@ -11,9 +11,9 @@ GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00_597a00, (uint32_t player)) {
         for (i = 0; i < 10; i++) {
             uint32_t v = *(uint16_t *)p & 0xfff;
             if ((uint16_t)v != 0) {
-                if (CALL_CDECL(0x57e160, buf, player, side, i) != 0) {
+                if (CALL(sub_57e160, buf, player, side, i) != 0) {
                     uint32_t w = (FIELD(uint32_t, buf, 2) >> 6) & 0x3f;
-                    if (CALL_CDECL(0x5976f0, player, v, w) != 0)
+                    if (CALL(sub_5976f0, player, v, w) != 0)
                         return 1;
                 }
             }
@@ -29,9 +29,9 @@ GAME_FN(0x597a00, CDECLCALL, uint32_t, sub_597a00_597a00, (uint32_t player)) {
             do {
                 uint32_t v = *(uint16_t *)p & 0xfff;
                 if ((uint16_t)v != 0) {
-                    if (CALL_CDECL(0x57e220, buf, player, k) != 0) {
+                    if (CALL(sub_57e220, buf, player, k) != 0) {
                         uint32_t w = (FIELD(uint32_t, buf, 2) >> 6) & 0x3f;
-                        if (CALL_CDECL(0x5976f0, player, v, w) != 0)
+                        if (CALL(sub_5976f0, player, v, w) != 0)
                             return 1;
                     }
                 }

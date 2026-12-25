@@ -14,6 +14,6 @@ GAME_FN(0x5cd7ad, CDECLCALL, int, wctomb_5cd7ad, (char *out, uint16_t ch)) {
                             out, GAME_VAR(uint32_t, 0x5f11f4), 0, &unknown);
         if (size && !unknown) return size;
     }
-    *(uint32_t *)CALL_CDECL(0x5c8513) = 42;   /* EILSEQ */
+    *(uint32_t *)CALL(sub_5c8513) = 42;   /* EILSEQ */
     return -1;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* draws a bitmap rotated about an axis with perspective-like squeeze via a quad blit (calls 0x51ebd0) */
-GAME_FN(0x4223f0, CDECLCALL, uint32_t, Sprite_DrawSkewed_4223f0, (uint32_t dev, uint32_t **obj, int32_t x, int32_t y, uint32_t ang)) {
+/* draws a bitmap rotated about an axis with perspective-like squeeze via a quad blit (calls Surface_DrawPolygon) */
+GAME_FN(0x4223f0, CDECLCALL, uint32_t, Sprite_DrawSkewed, (uint32_t dev, uint32_t **obj, int32_t x, int32_t y, uint32_t ang)) {
     int32_t src[8];
     int32_t dst[8];
     int32_t A, B;
@@ -38,5 +38,5 @@ GAME_FN(0x4223f0, CDECLCALL, uint32_t, Sprite_DrawSkewed_4223f0, (uint32_t dev, 
     dst[6] = x - W / 2;
     dst[7] = (r2 - r2 / 2) + y - 1;
 
-    return CALL_THIS(0x51ebd0, dev, (uint32_t)(uintptr_t)obj, (uint32_t)(uintptr_t)src, (uint32_t)(uintptr_t)dst, 0, 0, 4);
+    return CALL(Surface_DrawPolygon, dev, (uint32_t)(uintptr_t)obj, (uint32_t)(uintptr_t)src, (uint32_t)(uintptr_t)dst, 0, 0, 4);
 }

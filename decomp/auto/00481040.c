@@ -6,7 +6,7 @@ static void ReleaseStringBuffer_481040(uint32_t p)
         uint8_t *base = (uint8_t *)(p - 1);
         uint8_t c = *base;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)base);
+            CALL(sub_54a2d0, (uint32_t)base);
         } else {
             *base = (uint8_t)(c - 1);
         }
@@ -14,7 +14,7 @@ static void ReleaseStringBuffer_481040(uint32_t p)
 }
 
 /* constructs the duel phase object: base tables, script path strings, and cached state */
-GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor_481040, (uint32_t *self, uint32_t param_2)) {
+GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor, (uint32_t *self, uint32_t param_2)) {
     uint32_t strA[4];
     uint32_t strB[4];
     uint32_t tmp[4];
@@ -24,20 +24,20 @@ GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor_481040, (uint32_t *self, 
     uint8_t *sub;
     uint32_t vtbl, fn;
 
-    CALL_THIS(0x45cf80, self, 1);
-    CALL_THIS(0x4809a0, (uint8_t *)self + 0x10);
+    CALL(sub_45cf80, self, 1);
+    CALL(DuelPhaseName_Ctor, (uint8_t *)self + 0x10);
 
     sub = (uint8_t *)self + 0xb8;
-    CALL_THIS(0x549520, sub);
+    CALL(sub_549520, sub);
     FIELD(uint32_t, sub, 0x00) = 0x5da504;
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_44c710, sub + 0x5c);
     FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = (uint8_t)param_2;
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0x00) = 0x5da45c;
 
     FIELD(uint32_t, self, 0x144) = param_2;
@@ -53,10 +53,10 @@ GAME_FN(0x481040, THISCALL, uint32_t *, DuelPhase_Ctor_481040, (uint32_t *self, 
     alloc2[2] = (uint8_t)((uint32_t)self >> 8);
     alloc2[3] = (uint8_t)((uint32_t)self >> 16);
 
-    retA = CALL_THIS(0x40e960, strA, (uint32_t)0x5ec788, (uint32_t)&alloc1);
-    retB = CALL_THIS(0x40e960, strB, (uint32_t)0x5eb5e0, (uint32_t)&alloc2);
+    retA = CALL(String_Construct, strA, (uint32_t)0x5ec788, (uint32_t)&alloc1);
+    retB = CALL(String_Construct, strB, (uint32_t)0x5eb5e0, (uint32_t)&alloc2);
 
-    CALL_CDECL(0x40eed0, (uint32_t)tmp, retB, retA);
+    CALL(StrCopyAppend_40eed0, (uint32_t)tmp, retB, retA);
 
     vtbl = FIELD(uint32_t, sub, 0x00);
     fn = *(uint32_t *)vtbl;

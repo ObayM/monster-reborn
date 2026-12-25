@@ -7,5 +7,5 @@ GAME_FN(0x5603a0, CDECLCALL, uint32_t, RegisterInitCallback_5603a0, (void)) {
         flag |= 1;
         GAME_VAR(uint8_t, 0xa585a8) = flag;
     }
-    return CALL_CDECL(0x5c387c, (uint32_t)0x4481f0);
+    return CALL(sub_5c387c, (uint32_t)0x4481f0);
 }

@@ -9,7 +9,7 @@ GAME_FN(0x595ce0, CDECLCALL, uint32_t, sub_595ce0, (uint8_t *p))
         FIELD(uint16_t, p, 4) &= 0x1fff;
         uint32_t a2 = (uint32_t)FIELD(uint16_t, p, 0);
         uint32_t a1 = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
-        CALL_CDECL(0x5bcfa0, a1, a2);
+        CALL(sub_5bcfa0, a1, a2);
     } else if (mode == 1) {
         uint32_t globalword = (uint32_t)GAME_VAR(uint16_t, 0xa57822);
         uint32_t a3 = (uint16_t)(globalword + 1u);
@@ -19,7 +19,7 @@ GAME_FN(0x595ce0, CDECLCALL, uint32_t, sub_595ce0, (uint8_t *p))
         uint32_t a1 = (packed << 15) | 0x88u;
         uint32_t a2 = ((w & 0xffu) >> 1) & 0x1fu;
 
-        CALL_CDECL(0x5b9170, a1, a2, a3, 0u);
+        CALL(Event_Post_5b9170, a1, a2, a3, 0u);
     } else {
         return 1;
     }

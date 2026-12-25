@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
 /* Initialises the sound-file table: builds full paths from a base dir and the name list at 0x5f0a30 */
-GAME_FN(0x5c1180, CDECLCALL, uint8_t, Sound_InitPaths_5c1180, (uint32_t baseDir)) {
+GAME_FN(0x5c1180, CDECLCALL, uint8_t, Sound_InitPaths, (uint32_t baseDir)) {
     if (GAME_VAR(uint8_t, 0xa538c4) != 0) {
         return 0;
     }
-    CALL_CDECL(0x5c0540, 0xa538a0, 0, 9);
+    CALL(MemFill32_5c0540, 0xa538a0, 0, 9);
     GAME_VAR(uint32_t, 0xa538a4) = 0x57331002;
-    CALL_CDECL(0x5c1a00);
+    CALL(sub_5c1a00);
     if (baseDir == 0) {
-        CALL_CDECL(0x5c1280);
+        CALL(sub_5c1280);
         return 0;
     }
     GAME_VAR(uint32_t, 0xa538c8) = baseDir;
     GAME_VAR(int32_t, 0xa538a0) = 0;
     if (GAME_VAR(uint32_t, 0x5f0a30) == 0) {
-        CALL_CDECL(0x5c1280);
+        CALL(sub_5c1280);
         return 0;
     }
     {
@@ -29,12 +29,12 @@ GAME_FN(0x5c1180, CDECLCALL, uint8_t, Sound_InitPaths_5c1180, (uint32_t baseDir)
         } while (next != 0);
         GAME_VAR(int32_t, 0xa538a0) = n;
         if (n == 0) {
-            CALL_CDECL(0x5c1280);
+            CALL(sub_5c1280);
             return 0;
         }
-        GAME_VAR(uint32_t, 0xa538c0) = CALL_CDECL(0x54a1d0, (uint32_t)n << 8);
+        GAME_VAR(uint32_t, 0xa538c0) = CALL(new_54a1d0, (uint32_t)n << 8);
         if (GAME_VAR(uint32_t, 0xa538c0) == 0) {
-            CALL_CDECL(0x5c1280);
+            CALL(sub_5c1280);
             return 0;
         }
     }

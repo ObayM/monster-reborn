@@ -5,7 +5,7 @@ GAME_FN(0x557f20, CDECLCALL, uint32_t, sub_557f20, (
     uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4,
     uint32_t param_5, uint32_t param_6, uint32_t param_7, uint32_t param_8))
 {
-    return CALL_CDECL(0x557fe0,
+    return CALL(sub_557fe0,
                       param_2, param_1, param_3, param_4, param_5,
                       0, param_6, param_7, param_8);
 }

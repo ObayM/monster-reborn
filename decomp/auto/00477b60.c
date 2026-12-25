@@ -11,7 +11,7 @@ struct Node477b60 {
 _Static_assert(offsetof(Node477b60, vtbl) == 0 && offsetof(Node477b60, value) == 4 &&
                offsetof(Node477b60, next) == 8 && offsetof(Node477b60, prev) == 0xc, "Node477b60");
 
-GAME_FN(0x477b60, THISCALL, uint32_t, Node477b60_Init_477b60, (Node477b60 *self, uint32_t value, uint8_t linked)) {
+GAME_FN(0x477b60, THISCALL, uint32_t, Node477b60_Init, (Node477b60 *self, uint32_t value, uint8_t linked)) {
     self->value = value;
     self->vtbl = 0x5db8e8;
     if (linked != 0) {

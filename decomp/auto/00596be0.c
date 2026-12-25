@@ -14,14 +14,14 @@ static uint32_t Card596be0_Finish(Card596be0 *card, uint32_t uVar2, uint32_t iVa
     uint16_t *base = &GAME_VAR(uint16_t, 0xa55d74);
     uint16_t raw = *(uint16_t *)((uint8_t *)base + offset);
     uint32_t value = ((uint32_t)raw) & 0xfffu;
-    uint32_t result = CALL_CDECL(0x4026c0, value);
+    uint32_t result = CALL(sub_4026c0, value);
     result = result + 1u;
-    CALL_CDECL(0x592a50, card, result);
+    CALL(sub_592a50, card, result);
     return 1;
 }
 
 /* handles card state 0/1 selection and flag processing */
-GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState_596be0, (Card596be0 *card)) {
+GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState, (Card596be0 *card)) {
     uint8_t state = GAME_VAR(uint8_t, 0xa55c8e);
 
     if (state == 0) {
@@ -31,7 +31,7 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState_596be0, (Card596be0 *ca
 
         card->w04 &= 0x1fff;
 
-        bits = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u;
+        bits = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
         shift = (uint32_t)(card->b02 & 1u);
 
         if (((bits >> shift) & 1u) != 0) {
@@ -40,8 +40,8 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState_596be0, (Card596be0 *ca
                 uint32_t inner;
 
                 for (inner = 0; inner < 5u; ++inner) {
-                    if (CALL_CDECL(0x59dc50, card, u, inner) != 0) {
-                        CALL_CDECL(0x577b30, u, inner);
+                    if (CALL(Card_DispatchHandler, card, u, inner) != 0) {
+                        CALL(CheckFlag_577b30, u, inner);
                         return Card596be0_Finish(card, u, inner);
                     }
                 }
@@ -49,7 +49,7 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState_596be0, (Card596be0 *ca
             return 1;
         }
 
-        CALL_CDECL(0x5bf800, 0x9au);
+        CALL(sub_5bf800, 0x9au);
 
         {
             uint8_t al = GAME_VAR(uint8_t, 0xa55c8e);
@@ -68,9 +68,9 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState_596be0, (Card596be0 *ca
             return 0;
         }
 
-        CALL_CDECL(0x5929d0);
+        CALL(sub_5929d0);
 
-        if (CALL_CDECL(0x5aa440, 0x00f000f0u) == 0) {
+        if (CALL(sub_5aa440, 0x00f000f0u) == 0) {
             return 0;
         }
 
@@ -80,14 +80,14 @@ GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState_596be0, (Card596be0 *ca
             uint32_t esi = GAME_VAR(uint32_t, 0xa55044);
             uint32_t edi = eax + ecx;
 
-            if (CALL_CDECL(0x59dc50, card, esi, edi) == 0) {
+            if (CALL(Card_DispatchHandler, card, esi, edi) == 0) {
                 return 0;
             }
-            if (CALL_CDECL(0x5aa480) == 0) {
+            if (CALL(sub_5aa480) == 0) {
                 return 0;
             }
 
-            CALL_CDECL(0x577b30, esi, edi);
+            CALL(CheckFlag_577b30, esi, edi);
             return Card596be0_Finish(card, esi, edi);
         }
     }

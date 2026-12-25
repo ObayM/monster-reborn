@@ -2,7 +2,7 @@
 
 /* dispatches a 16-bit card value through the associated table handler */
 GAME_FN(0x59deb0, CDECLCALL, uint32_t, Card_Dispatch_59deb0, (uint16_t *card, uint32_t arg)) {
-    int32_t idx = (int32_t)CALL_CDECL(0x59dbe0, (uint32_t)*card);
+    int32_t idx = (int32_t)CALL(Card_FindIndex, (uint32_t)*card);
     if (idx < 0) {
         return 0;
     }

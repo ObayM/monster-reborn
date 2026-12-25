@@ -25,13 +25,13 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
     int32_t idx;
     int k;
 
-    id = CALL_CDECL(0x402460, (uint32_t)*(uint16_t *)req) & 0xffff;
-    if (CALL_CDECL(0x598c40, player, 5, id) != 0)
+    id = CALL(Card_GetIntID, (uint32_t)*(uint16_t *)req) & 0xffff;
+    if (CALL(sub_598c40, player, 5, id) != 0)
         return 0;
 
     off = (player & 1) * 0xd44;
 
-    if (CALL_CDECL(0x402690, id) != 0) {
+    if (CALL(sub_402690, id) != 0) {
         for (i = 0; (int32_t)i <= 4; i++) {
             p = (uint32_t *)(0xa55d74 + off + i * 0x90);
             e = *p;
@@ -40,7 +40,7 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
                 w[0] = (uint16_t)id;
                 w[1] = (uint16_t)((player & 1) | ((i & 0x1f) << 1) | 0x1000);
                 w[2] = (uint16_t)((CardVal_5b5e00(e) << 5) & 0x1fe0);
-                if (CALL_CDECL(0x57e490, w, 0) != 0 &&
+                if (CALL(sub_57e490, w, 0) != 0 &&
                     CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) != 0) {
                     Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(0xa55d74 + off + i * 0x90));
                     return 1;
@@ -58,7 +58,7 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
             w[0] = (uint16_t)id;
             w[1] = (uint16_t)((player & 1) | ((i & 0x1f) << 1));
             w[2] = (uint16_t)((CardVal_5b5e00(e) << 5) & 0x1fe0);
-            if (CALL_CDECL(0x57e160, w, player, player, i) != 0 &&
+            if (CALL(sub_57e160, w, player, player, i) != 0 &&
                 CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) != 0) {
                 Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(0xa55d74 + off + i * 0x90));
                 return 1;
@@ -66,7 +66,7 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
         }
     }
 
-    idx = (int32_t)CALL_CDECL(0x56d340, player, (uint32_t)*(uint16_t *)req);
+    idx = (int32_t)CALL(Player_FindCardById, player, (uint32_t)*(uint16_t *)req);
     if (idx < 0)
         return 0;
 
@@ -78,7 +78,7 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
         w[0] = (uint16_t)id;
         w[1] = (uint16_t)(pl | 0x16);
         w[2] = (uint16_t)((CardVal_5b5e00(*q) << 5) & 0x1fe0);
-        if (CALL_CDECL(0x57e220, w, player, (uint32_t)idx) == 0)
+        if (CALL(sub_57e220, w, player, (uint32_t)idx) == 0)
             return 0;
         if (CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) == 0)
             return 0;

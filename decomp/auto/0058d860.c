@@ -17,13 +17,13 @@ GAME_FN(0x58d860, CDECLCALL, uint32_t, sub_58d860, (const uint8_t *param_1)) {
         if (((uint16_t)(entry & 0xfff) == *(const uint16_t *)param_1) &&
             uVar4 != uVar5 &&
             (uVar1 & 0xfc0) == 0x480) {
-            int32_t r = (int32_t)CALL_CDECL(0x56dc10, uVar4, ebx, uVar5, uVar6);
+            int32_t r = (int32_t)CALL(FindTableEntry_56dc10, uVar4, ebx, uVar5, uVar6);
             if (r >= 0) {
                 ret = (uint32_t)r;
             } else {
                 uint32_t p3 = (ebx << 8) | (uVar4 & 0xff);
                 uint32_t p2 = (uVar6 << 8) | (uVar1 & 1);
-                ret = CALL_CDECL(0x5747e0, uVar1 & 1, p2, p3, 6);
+                ret = CALL(Event_Post_Flag, uVar1 & 1, p2, p3, 6);
             }
         }
     }

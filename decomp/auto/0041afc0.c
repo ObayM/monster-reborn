@@ -21,7 +21,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0x00 &&
                offsetof(RefOwner, ref) == 0x04, "SharedRef layout");
 
 /* Destructor for an owner containing a shared-reference subobject; releases the shared object and resets vtables */
-GAME_FN(0x41afc0, THISCALL, void, RefOwner_Dtor_41afc0, (RefOwner *self)) {
+GAME_FN(0x41afc0, THISCALL, void, RefOwner_Dtor, (RefOwner *self)) {
     SharedRef *ref = &self->ref;
 
     ref->vtbl = 0x005da9f0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Create a DirectInput object via COM, falling back to dinput.dll's DirectInputCreateA */
-GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create_4a64b0, (void *self, uint32_t *ppOut, uint32_t arg)) {
+GAME_FN(0x4a64b0, THISCALL, uint32_t, DInput_Create, (void *self, uint32_t *ppOut, uint32_t arg)) {
     uint32_t inst = GAME_VAR(uint32_t, 0x5f3484);
     if (FIELD(uint8_t, self, 0xc) == 0) {
         return 1;

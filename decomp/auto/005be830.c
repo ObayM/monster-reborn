@@ -6,7 +6,7 @@ GAME_FN(0x5be830, CDECLCALL, uint32_t, sub_5be830, (uint32_t param)) {
     uint32_t idx;
     uint16_t w;
 
-    (void)CALL_CDECL(0x5be820, param);
+    (void)CALL(sub_5be820, param);
 
     idx = param & 0xffff;
     w = table[idx];

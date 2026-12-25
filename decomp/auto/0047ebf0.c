@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* sends two status records to a sink and updates per-state tables through virtual calls */
-GAME_FN(0x47ebf0, THISCALL, void, Status_Notify_47ebf0, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x47ebf0, THISCALL, void, Status_Notify, (uint8_t *self, uint32_t arg)) {
     if (FIELD(uint8_t, self, 0x43d) == 0)
         return;
 

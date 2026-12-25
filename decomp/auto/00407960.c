@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates flag bits in 0xa57840 from 0xa550a0 and advances the 7-bit counter at 0xa558ac */
-GAME_FN(0x407960, CDECLCALL, void, sub_407960_407960, (void)) {
+GAME_FN(0x407960, CDECLCALL, void, sub_407960, (void)) {
     uint32_t b = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t hi = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t bit = (b & 0xffff) >> 15;
@@ -14,12 +14,12 @@ GAME_FN(0x407960, CDECLCALL, void, sub_407960_407960, (void)) {
         uint32_t cl = ((hi & 7) | 0x28) & 0xff;
         uint32_t r = (t ^ c) | (cl << 8);
         GAME_VAR(uint16_t, 0xa57840) = (uint16_t)r;
-        CALL_CDECL(0x413af0, hi);
-        CALL_CDECL(0x413b30, 1 - bit, 0xffffffff);
+        CALL(sub_413af0, hi);
+        CALL(sub_413b30, 1 - bit, 0xffffffff);
         uint32_t a = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = a ^ (((a + 1) ^ a) & 0x7f);
     }
-    if (CALL_CDECL(0x413b80) == 0) {
+    if (CALL(sub_413b80) == 0) {
         GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfff;
     }
 }

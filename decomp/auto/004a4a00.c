@@ -1,20 +1,20 @@
 #include "../decomp.h"
 
 /* clamps a rectangle and flips the top byte of every pixel inside it */
-GAME_FN(0x4a4a00, THISCALL, uint32_t, Image_XorAlphaRect_4a4a00, (uint8_t *self, int32_t *in_rect)) {
+GAME_FN(0x4a4a00, THISCALL, uint32_t, Image_XorAlphaRect, (uint8_t *self, int32_t *in_rect)) {
     int32_t out[4];
     int32_t *r;
     int32_t x0, y0, x1, y1;
     int32_t stride;
     uint32_t base;
 
-    r = (int32_t *)CALL_THIS(0x496c10, self, out, in_rect);
+    r = (int32_t *)CALL(Rect_Clamp, self, out, in_rect);
     x0 = r[0];
     y0 = r[1];
     x1 = r[2];
     y1 = r[3];
-    stride = *(int32_t *)(uintptr_t)(CALL_THIS(0x496c00, self) + 8u);
-    base = CALL_THIS(0x497810, self);
+    stride = *(int32_t *)(uintptr_t)(CALL(sub_496c00, self) + 8u);
+    base = CALL(sub_497810, self);
 
     if (y0 < y1) {
         uint32_t row_bytes = (uint32_t)stride * 4u;

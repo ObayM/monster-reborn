@@ -13,22 +13,22 @@ GAME_FN(0x45ce70, CDECLCALL, void, CleanupTreeGlobal_45ce70, (void)) {
 
     uint32_t p = GAME_VAR(uint32_t, 0x5f331c);
     uint32_t value = *(uint32_t *)p;
-    CALL_THIS(0x45d620, (uint32_t *)0x005f3318, slot, value, p);
+    CALL(Tree_EraseRange_45d620, (uint32_t *)0x005f3318, slot, value, p);
 
     p = GAME_VAR(uint32_t, 0x5f331c);
-    CALL_CDECL(0x54a2d0, p);
+    CALL(sub_54a2d0, p);
 
     GAME_VAR(uint32_t, 0x5f331c) = 0;
     GAME_VAR(uint32_t, 0x5f3324) = 0;
-    CALL_THIS(0x5c1e2d, slot);
+    CALL(CritSec_Enter, slot);
 
     uint32_t count = GAME_VAR(uint32_t, 0x5f333c) - 1u;
     GAME_VAR(uint32_t, 0x5f333c) = count;
     if (count == 0) {
         uint32_t resource = GAME_VAR(uint32_t, 0x5f3338);
-        CALL_CDECL(0x54a2d0, resource);
+        CALL(sub_54a2d0, resource);
         GAME_VAR(uint32_t, 0x5f3338) = 0;
     }
 
-    CALL_THIS(0x5c1ec9, slot);
+    CALL_THIS(AT_sub_5c1ec9, slot);
 }

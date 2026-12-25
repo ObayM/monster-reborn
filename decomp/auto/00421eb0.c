@@ -19,14 +19,14 @@ GAME_FN(0x421eb0, THISCALL, void, SharedRef_Release_421eb0, (SharedRef *self)) {
             uint32_t obj = self->obj;
             if (obj != 0) {
                 FIELD(uint32_t, (void *)obj, 0x14) = 0x5da90c;
-                CALL_THIS(0x544a40, (void *)(obj + 0x94));
-                CALL_THIS(0x4a9db0, (void *)(obj + 0x14));
+                CALL(StrPair_Destroy, (void *)(obj + 0x94));
+                CALL(sub_4a9db0, (void *)(obj + 0x14));
                 uint32_t r = FIELD(uint32_t, (void *)obj, 0x8);
                 if (r != 0) {
                     uint8_t *p = (uint8_t *)(r - 1);
                     uint8_t al = *p;
                     if (al == 0 || al == 0xff) {
-                        CALL_CDECL(0x54a2d0, p);
+                        CALL(sub_54a2d0, p);
                     } else {
                         *p = (uint8_t)(al - 1);
                     }
@@ -34,7 +34,7 @@ GAME_FN(0x421eb0, THISCALL, void, SharedRef_Release_421eb0, (SharedRef *self)) {
                 FIELD(uint32_t, (void *)obj, 0x8) = 0;
                 FIELD(uint32_t, (void *)obj, 0xc) = 0;
                 FIELD(uint32_t, (void *)obj, 0x10) = 0;
-                CALL_CDECL(0x54a2d0, (void *)obj);
+                CALL(sub_54a2d0, (void *)obj);
             }
         } else {
             uint32_t prev = self->prev;

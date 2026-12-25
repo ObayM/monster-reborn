@@ -57,26 +57,26 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, sub_5a31a0, (uint32_t P)) {
         return 1u;
 
     if (state == 1u) {
-        CALL_CDECL(0x579810);
+        CALL(sub_579810);
 
         uint32_t w1b = Read16_5a31a0(0xa57844u + p16);
         if (w1b & 0x10u) {
             uint32_t payload = ((((u13 << 9) | (w1b & 0x2eu) | (P & 1u) | 0x1c0u) << 8) | (w1b >> 8));
             uint32_t c1 = Read16_5a31a0(0xa57846u + p16);
-            uint32_t r1 = CALL_CDECL(0x4022e0, c1);
+            uint32_t r1 = CALL(Card_GetId, c1);
             uint32_t i8;
             uint32_t resolved = 0;
 
             if ((uint16_t)r1 >= 0x780u) {
                 uint32_t arg2 = (r1 & 0xffff0000u) | c1;
-                uint32_t r2 = CALL_CDECL(0x4022e0, arg2);
+                uint32_t r2 = CALL(Card_GetId, arg2);
                 if ((uint16_t)r2 <= 0x783u) {
                     i8 = 15u;
                     resolved = 1u;
                 }
             }
             if (!resolved) {
-                int32_t q = (int32_t)CALL_CDECL(0x5699c0, 0x453u);
+                int32_t q = (int32_t)CALL(sub_5699c0, 0x453u);
                 i8 = (q > 0) ? 15u : 14u;
             }
 
@@ -84,7 +84,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, sub_5a31a0, (uint32_t P)) {
             uint32_t a1 = (payload >> 8) & 1u;
             uint32_t a2 = (payload >> 9) & 0xfu;
             uint32_t a4 = (P != u13) ? 1u : 0u;
-            CALL_CDECL(0x577cf0, a1, a2, pp1_addr, a4, payload);
+            CALL(sub_577cf0, a1, a2, pp1_addr, a4, payload);
         }
 
         uint32_t w2b = Read16_5a31a0(ptr2);
@@ -92,20 +92,20 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, sub_5a31a0, (uint32_t P)) {
             uint32_t payload = (((((P & 1u) << 9) | (w2b & 0x2eu) | u13 | 0x1c0u) << 8) | (w2b >> 8));
             uint32_t c2 = Read16_5a31a0(ptr2 + 2u);
             uint32_t arg1 = (ptr2 & 0xffff0000u) | c2;
-            uint32_t r1 = CALL_CDECL(0x4022e0, arg1);
+            uint32_t r1 = CALL(Card_GetId, arg1);
             uint32_t i8;
             uint32_t resolved = 0;
 
             if ((uint16_t)r1 >= 0x780u) {
                 uint32_t arg2 = (r1 & 0xffff0000u) | c2;
-                uint32_t r2 = CALL_CDECL(0x4022e0, arg2);
+                uint32_t r2 = CALL(Card_GetId, arg2);
                 if ((uint16_t)r2 <= 0x783u) {
                     i8 = 15u;
                     resolved = 1u;
                 }
             }
             if (!resolved) {
-                int32_t q = (int32_t)CALL_CDECL(0x5699c0, 0x453u);
+                int32_t q = (int32_t)CALL(sub_5699c0, 0x453u);
                 i8 = (q > 0) ? 15u : 14u;
             }
 
@@ -113,114 +113,114 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, sub_5a31a0, (uint32_t P)) {
             uint32_t a1 = (payload >> 8) & 1u;
             uint32_t a2 = (payload >> 9) & 0xfu;
             uint32_t a4 = (P != u13) ? 1u : 0u;
-            CALL_CDECL(0x577cf0, a1, a2, pp2_addr, a4, payload);
+            CALL(sub_577cf0, a1, a2, pp2_addr, a4, payload);
         }
 
         uint32_t g = GAME_VAR(uint32_t, 0xa57840);
         uint32_t arg2 = (g >> 8) & 7u;
-        if (CALL_CDECL(0x56db30, P, arg2, 0x2dau) != 0) {
+        if (CALL(sub_56db30, P, arg2, 0x2dau) != 0) {
             uint32_t g2 = GAME_VAR(uint32_t, 0xa57840);
             uint32_t arg2b = (g2 >> 8) & 7u;
-            uint32_t lu = CALL_CDECL(0x56d560, P, arg2b);
+            uint32_t lu = CALL(Table_Lookup_56d560, P, arg2b);
             if ((uint16_t)lu != 0xffffu) {
                 uint32_t g3 = GAME_VAR(uint32_t, 0xa57840);
                 uint32_t arg2c = (g3 >> 8) & 7u;
-                CALL_CDECL(0x574eb0, P, arg2c);
+                CALL(sub_574eb0, P, arg2c);
             }
         }
 
         g = GAME_VAR(uint32_t, 0xa57840);
         arg2 = (g >> 11) & 7u;
-        if (CALL_CDECL(0x56db30, u13, arg2, 0x2dau) != 0) {
+        if (CALL(sub_56db30, u13, arg2, 0x2dau) != 0) {
             uint32_t g2 = GAME_VAR(uint32_t, 0xa57840);
             uint32_t arg2b = (g2 >> 11) & 7u;
-            uint32_t lu = CALL_CDECL(0x56d560, u13, arg2b);
+            uint32_t lu = CALL(Table_Lookup_56d560, u13, arg2b);
             if ((uint16_t)lu != 0xffffu) {
                 uint32_t g3 = GAME_VAR(uint32_t, 0xa57840);
                 uint32_t arg2c = (g3 >> 11) & 7u;
-                CALL_CDECL(0x574eb0, u13, arg2c);
+                CALL(sub_574eb0, u13, arg2c);
             }
         }
 
         g = GAME_VAR(uint32_t, 0xa57840);
         arg2 = (g >> 11) & 7u;
-        if (CALL_CDECL(0x56db30, u13, arg2, 0x5ffu) != 0 && b16 != 0u) {
-            uint32_t id1 = CALL_CDECL(0x402460, 0x5ffu);
-            CALL_CDECL(0x578400, u13, id1);
-            uint32_t id2 = CALL_CDECL(0x402460, 0x5ffu) & 0xffffu;
+        if (CALL(sub_56db30, u13, arg2, 0x5ffu) != 0 && b16 != 0u) {
+            uint32_t id1 = CALL(Card_GetIntID, 0x5ffu);
+            CALL(sub_578400, u13, id1);
+            uint32_t id2 = CALL(Card_GetIntID, 0x5ffu) & 0xffffu;
             uint32_t g2 = GAME_VAR(uint32_t, 0xa57840);
             uint32_t a2b = (g2 >> 8) & 7u;
-            CALL_CDECL(0x577840, P, a2b, 1u, id2);
+            CALL(sub_577840, P, a2b, 1u, id2);
         }
 
         g = GAME_VAR(uint32_t, 0xa57840);
         arg2 = (g >> 11) & 7u;
-        if (CALL_CDECL(0x56db30, u13, arg2, 0x199u) != 0 && b17 != 0u) {
+        if (CALL(sub_56db30, u13, arg2, 0x199u) != 0 && b17 != 0u) {
             uint32_t c1 = Read16_5a31a0(0xa57846u + p16);
             uint32_t g2 = GAME_VAR(uint32_t, 0xa57840);
             uint32_t a3 = (g2 >> 8) & 7u;
-            CALL_CDECL(0x578390, P, c1, a3);
+            CALL(sub_578390, P, c1, a3);
 
             uint32_t c1b = Read16_5a31a0(0xa57846u + p16);
             uint32_t g3 = GAME_VAR(uint32_t, 0xa57840);
             uint32_t a2b = (g3 >> 11) & 7u;
-            CALL_CDECL(0x577840, u13, a2b, 1u, c1b);
+            CALL(sub_577840, u13, a2b, 1u, c1b);
         }
 
-        CALL_CDECL(0x579890);
+        CALL(sub_579890);
     } else {
         if (b1 != 0u) {
             uint32_t c1 = Read16_5a31a0(0xa57846u + p16);
-            uint32_t r = CALL_CDECL(0x56b440, c1, w1 >> 8);
+            uint32_t r = CALL(sub_56b440, c1, w1 >> 8);
             if (r == 0) {
                 uint32_t c1a = Read16_5a31a0(0xa57846u + p16);
-                uint32_t id = CALL_CDECL(0x4022e0, c1a) & 0xffffu;
+                uint32_t id = CALL(Card_GetId, c1a) & 0xffffu;
                 if (id >= 0x4e6u && id <= 0x4e8u && b17 != 0u) {
                     uint32_t g = GAME_VAR(uint32_t, 0xa57840);
                     uint32_t c1b = Read16_5a31a0(0xa57846u + p16);
                     uint32_t a3 = (g >> 8) & 7u;
-                    CALL_CDECL(0x578390, P, c1b, a3);
+                    CALL(sub_578390, P, c1b, a3);
 
                     uint32_t g2 = GAME_VAR(uint32_t, 0xa57840);
                     uint32_t c1c = Read16_5a31a0(0xa57846u + p16);
                     uint32_t ev3 = (((g2 >> 11) & 7u) << 8) | u13;
-                    CALL_CDECL(0x5747e0, P, c1c, ev3, 0xbu);
+                    CALL(Event_Post_Flag, P, c1c, ev3, 0xbu);
                 }
             }
 
             uint32_t w2cur = Read16_5a31a0(ptr2);
             uint32_t c2cur = Read16_5a31a0(ptr2 + 2u);
-            uint32_t r2 = CALL_CDECL(0x56b440, c2cur, w2cur >> 8);
+            uint32_t r2 = CALL(sub_56b440, c2cur, w2cur >> 8);
             if (r2 == 0) {
                 uint32_t c2a = Read16_5a31a0(ptr2 + 2u);
-                uint32_t id = CALL_CDECL(0x4022e0, c2a) & 0xffffu;
+                uint32_t id = CALL(Card_GetId, c2a) & 0xffffu;
 
                 if (id == 0x2f9u) {
                     if (b17 != 0u) {
                         uint32_t g = GAME_VAR(uint32_t, 0xa57840);
                         uint32_t c2b = Read16_5a31a0(ptr2 + 2u);
                         uint32_t ev3 = (((g >> 11) & 7u) << 8) | u13;
-                        CALL_CDECL(0x5747e0, u13, c2b, ev3, 3u);
+                        CALL(Event_Post_Flag, u13, c2b, ev3, 3u);
                     }
                 } else if (id == 0x52fu) {
                     if (b17 != 0u) {
                         uint32_t c1check = Read16_5a31a0(0xa57846u + p16);
-                        if (CALL_CDECL(0x402690, c1check) != 0) {
+                        if (CALL(sub_402690, c1check) != 0) {
                             uint32_t hi = Read8_5a31a0(0xa57845u + p16);
                             uint32_t lowcl = ((u13 << 4) | 0xbu) & 0xffu;
                             uint32_t constructed = (hi << 8) | lowcl;
                             uint32_t g = GAME_VAR(uint32_t, 0xa57840);
                             uint32_t ev3 = (((g >> 11) & 7u) << 8) | u13;
-                            uint32_t idret = CALL_CDECL(0x402460, 0x52fu);
-                            CALL_CDECL(0x5747e0, u13, idret, ev3, constructed);
+                            uint32_t idret = CALL(Card_GetIntID, 0x52fu);
+                            CALL(Event_Post_Flag, u13, idret, ev3, constructed);
                         }
                     }
                 } else if (id == 0x53cu) {
                     uint32_t sv = Read32_5a31a0(pp1_addr);
                     uint32_t constructed =
                         (((((sv >> 24) & 0x7fu) * 2u) + ((sv >> 12) & 1u)) << 8) | 3u;
-                    uint32_t idret = CALL_CDECL(0x402460, 0x53cu);
-                    CALL_CDECL(0x579790, u13, idret, constructed);
+                    uint32_t idret = CALL(Card_GetIntID, 0x53cu);
+                    CALL(Dispatch_579790, u13, idret, constructed);
                 }
             }
         }
@@ -228,48 +228,48 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, sub_5a31a0, (uint32_t P)) {
         if (b2 != 0u) {
             uint32_t w2cur = Read16_5a31a0(ptr2);
             uint32_t c2cur = Read16_5a31a0(ptr2 + 2u);
-            uint32_t r = CALL_CDECL(0x56b440, c2cur, w2cur >> 8);
+            uint32_t r = CALL(sub_56b440, c2cur, w2cur >> 8);
             if (r == 0) {
                 uint32_t c2a = Read16_5a31a0(ptr2 + 2u);
-                uint32_t id = CALL_CDECL(0x4022e0, c2a) & 0xffffu;
+                uint32_t id = CALL(Card_GetId, c2a) & 0xffffu;
                 if (id >= 0x4e6u && id <= 0x4e8u && b16 != 0u) {
                     uint32_t g = GAME_VAR(uint32_t, 0xa57840);
                     uint32_t c2b = Read16_5a31a0(ptr2 + 2u);
                     uint32_t a3 = (g >> 11) & 7u;
-                    CALL_CDECL(0x578390, u13, c2b, a3);
+                    CALL(sub_578390, u13, c2b, a3);
 
                     uint32_t g2 = GAME_VAR(uint32_t, 0xa57840);
                     uint32_t c2c = Read16_5a31a0(ptr2 + 2u);
                     uint32_t ev3 = (((g2 >> 8) & 7u) << 8) | (P & 0xffu);
-                    CALL_CDECL(0x5747e0, u13, c2c, ev3, 0xbu);
+                    CALL(Event_Post_Flag, u13, c2c, ev3, 0xbu);
                 }
             }
 
             uint32_t w1cur = Read16_5a31a0(0xa57844u + p16);
             uint32_t c1cur = Read16_5a31a0(0xa57846u + p16);
-            uint32_t r2 = CALL_CDECL(0x56b440, c1cur, w1cur >> 8);
+            uint32_t r2 = CALL(sub_56b440, c1cur, w1cur >> 8);
             if (r2 == 0) {
                 uint32_t c1a = Read16_5a31a0(0xa57846u + p16);
-                uint32_t id = CALL_CDECL(0x4022e0, c1a) & 0xffffu;
+                uint32_t id = CALL(Card_GetId, c1a) & 0xffffu;
 
                 if (id == 0x53cu) {
                     uint32_t sv = Read32_5a31a0(pp2_addr);
                     uint32_t constructed =
                         (((((sv >> 24) & 0x7fu) * 2u) + ((sv >> 12) & 1u)) << 8) | 3u;
-                    uint32_t idret = CALL_CDECL(0x402460, 0x53cu);
-                    CALL_CDECL(0x579790, P, idret, constructed);
+                    uint32_t idret = CALL(Card_GetIntID, 0x53cu);
+                    CALL(Dispatch_579790, P, idret, constructed);
                 } else if (id == 0x52fu) {
                     if (b16 != 0u) {
                         uint32_t c2check = Read16_5a31a0(ptr2 + 2u);
-                        if (CALL_CDECL(0x402690, c2check) != 0) {
+                        if (CALL(sub_402690, c2check) != 0) {
                             uint32_t hi = Read8_5a31a0(ptr2 + 1u);
                             uint32_t p_low = P & 0xffu;
                             uint32_t lowcl = ((p_low << 4) | 0xbu) & 0xffu;
                             uint32_t constructed = (hi << 8) | lowcl;
                             uint32_t g = GAME_VAR(uint32_t, 0xa57840);
                             uint32_t ev3 = (((g >> 8) & 7u) << 8) | p_low;
-                            uint32_t idret = CALL_CDECL(0x402460, 0x52fu);
-                            CALL_CDECL(0x5747e0, P, idret, ev3, constructed);
+                            uint32_t idret = CALL(Card_GetIntID, 0x52fu);
+                            CALL(Event_Post_Flag, P, idret, ev3, constructed);
                         }
                     }
                 } else if (id == 0x2f9u) {
@@ -277,7 +277,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, sub_5a31a0, (uint32_t P)) {
                         uint32_t g = GAME_VAR(uint32_t, 0xa57840);
                         uint32_t c1z = Read16_5a31a0(0xa57846u + p16);
                         uint32_t ev3 = (((g >> 8) & 7u) << 8) | (P & 0xffu);
-                        CALL_CDECL(0x5747e0, P, c1z, ev3, 3u);
+                        CALL(Event_Post_Flag, P, c1z, ev3, 3u);
                     }
                 }
             }

@@ -39,7 +39,7 @@ GAME_FN(0x45ffa0, THISCALL, void, sub_45ffa0, (uint8_t *self, uint32_t *dev, uin
         FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), tmp * 4) = 0;
         y = FIELD(uint32_t, frame, 0x1c);
         arr = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), tmp * 8 + 4);
-        CALL_CDECL(0x4226c0, (uint32_t)dev, arr, (uint32_t)x, y, 0x5a, 0x10000);
+        CALL(Sprite_DrawRotated, (uint32_t)dev, arr, (uint32_t)x, y, 0x5a, 0x10000);
 
         if (flag != 0) sel = FIELD(uint32_t, self, 0xfc);
         else sel = FIELD(uint32_t, self, 0xf4);
@@ -58,7 +58,7 @@ GAME_FN(0x45ffa0, THISCALL, void, sub_45ffa0, (uint8_t *self, uint32_t *dev, uin
         FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), tmp * 4) = 0;
         y = FIELD(uint32_t, frame, 0x1c);
         arr = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), tmp * 8 + 4);
-        CALL_CDECL(0x4226c0, (uint32_t)dev, arr, (uint32_t)(x + 0x15e), y, 0x5a, 0x10000);
+        CALL(Sprite_DrawRotated, (uint32_t)dev, arr, (uint32_t)(x + 0x15e), y, 0x5a, 0x10000);
     }
 
     if (alpha >= 0x100) {

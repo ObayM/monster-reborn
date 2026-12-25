@@ -91,7 +91,7 @@ GAME_FN(0x43c2d0, THISCALL, void, Vector_InsertN_43c2d0, (uint32_t *self, uint32
         total = size + (int32_t)grow;
         alloc = total;
         if (total < 0) alloc = 0;
-        nb = (uint32_t *)CALL_CDECL(0x54a1d0, (uint32_t)alloc * 4);
+        nb = (uint32_t *)CALL(new_54a1d0, (uint32_t)alloc * 4);
 
         out = nb;
         cur = (uint32_t *)FIELD(uint32_t, self, 4);
@@ -120,7 +120,7 @@ GAME_FN(0x43c2d0, THISCALL, void, Vector_InsertN_43c2d0, (uint32_t *self, uint32
             }
         }
         old = (uint32_t *)FIELD(uint32_t, self, 4);
-        CALL_CDECL(0x54a2d0, old);
+        CALL(sub_54a2d0, old);
         FIELD(uint32_t, self, 0xc) = (uint32_t)(nb + total);
         old = (uint32_t *)FIELD(uint32_t, self, 4);
         if (old == 0) {

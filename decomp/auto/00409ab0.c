@@ -17,17 +17,17 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
     uint32_t sel = st & 0x7fu;
 
     if (sel == 0) {
-        uint32_t alloc = CALL_CDECL(0x54a1d0, 0x10);
+        uint32_t alloc = CALL(new_54a1d0, 0x10);
         uint32_t obj;
         if (alloc != 0) {
-            obj = CALL_THIS(0x458d00, (void *)(uintptr_t)alloc);
+            obj = CALL(sub_458d00, (void *)(uintptr_t)alloc);
         } else {
             obj = 0;
         }
         uint32_t base = GAME_VAR(uint32_t, 0x5f3280);
         uint8_t *vec = (uint8_t *)(uintptr_t)(base + 0x1328);
         RefNode16 ref;
-        CALL_THIS(0x40c3b0, &ref, 0, 0);
+        CALL(ListNode_Init_40c3b0, &ref, 0, 0);
         uint32_t vt = ref.vtbl;
         uint32_t fn = *(uint32_t *)(uintptr_t)(vt + 4);
         CALL_THIS(fn, &ref);
@@ -37,8 +37,8 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
             ref.next = (uint32_t)(uintptr_t)&ref;
         }
         uint32_t end = *(uint32_t *)(vec + 8);
-        CALL_THIS(0x40c3e0, vec, end, (uint32_t)(uintptr_t)&ref);
-        CALL_THIS(0x40c240, &ref);
+        CALL(Vec16_Insert_40c3e0, vec, end, (uint32_t)(uintptr_t)&ref);
+        CALL(SharedRef_Dtor_40c240, &ref);
         uint32_t s2 = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t ns = s2 ^ (((s2 + 1) ^ s2) & 0x7fu);
         GAME_VAR(uint32_t, 0xa558ac) = ns;
@@ -80,7 +80,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
             uint32_t j;
             for (j = 0; j < 5; j++) {
                 uint32_t idval = *(uint16_t *)(uintptr_t)entry_addr;
-                uint32_t cr = CALL_CDECL(0x402460, idval);
+                uint32_t cr = CALL(Card_GetIntID, idval);
                 uint32_t ev = *(uint32_t *)(uintptr_t)(base_tbl + j * 0x90u);
                 if ((uint16_t)cr == (uint16_t)(ev & 0xfffu)) {
                     matched = 1;
@@ -90,10 +90,10 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
             if (matched) {
                 uint16_t word2 = (uint16_t)(((j & 0xffu) << 6) | (word1 & 0xc03fu));
                 uint32_t slot = (g & 0xffff0000u) | (uint32_t)word2;
-                uint32_t alloc = CALL_CDECL(0x54a1d0, 0x130);
+                uint32_t alloc = CALL(new_54a1d0, 0x130);
                 uint32_t obj;
                 if (alloc != 0) {
-                    obj = CALL_THIS(0x4580f0, (void *)(uintptr_t)alloc, i,
+                    obj = CALL(Effect_Init, (void *)(uintptr_t)alloc, i,
                                     (uint32_t)(uintptr_t)&slot, 1);
                 } else {
                     obj = 0;
@@ -113,8 +113,8 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
                     ref.next = (uint32_t)(uintptr_t)&ref;
                 }
                 uint32_t end = *(uint32_t *)(vec + 8);
-                CALL_THIS(0x40c3e0, vec, end, (uint32_t)(uintptr_t)&ref);
-                CALL_THIS(0x40c240, &ref);
+                CALL(Vec16_Insert_40c3e0, vec, end, (uint32_t)(uintptr_t)&ref);
+                CALL(SharedRef_Dtor_40c240, &ref);
             }
         }
         uint32_t s2 = GAME_VAR(uint32_t, 0xa558ac);

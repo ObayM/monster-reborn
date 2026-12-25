@@ -14,7 +14,7 @@ static void RbRotL_565d30(uint32_t this_, RbNode *x) {
     uint32_t g[2];
     RbNode *head = FIELD(RbNode *, this_, 4);
     RbNode *y;
-    CALL_THIS(0x5c1e2d, g);
+    CALL(CritSec_Enter, g);
     y = x->right;
     x->right = y->left;
     if (y->left != GAME_VAR(RbNode *, 0xa53744)) y->left->parent = x;
@@ -24,14 +24,14 @@ static void RbRotL_565d30(uint32_t this_, RbNode *x) {
     else x->parent->right = y;
     y->left = x;
     x->parent = y;
-    CALL_THIS(0x5c1ec9, g);
+    CALL_THIS(AT_sub_5c1ec9, g);
 }
 
 static void RbRotR_565d30(uint32_t this_, RbNode *x) {
     uint32_t g[2];
     RbNode *head = FIELD(RbNode *, this_, 4);
     RbNode *y;
-    CALL_THIS(0x5c1e2d, g);
+    CALL(CritSec_Enter, g);
     y = x->left;
     x->left = y->right;
     if (y->right != GAME_VAR(RbNode *, 0xa53744)) y->right->parent = x;
@@ -41,7 +41,7 @@ static void RbRotR_565d30(uint32_t this_, RbNode *x) {
     else x->parent->left = y;
     y->right = x;
     x->parent = y;
-    CALL_THIS(0x5c1ec9, g);
+    CALL_THIS(AT_sub_5c1ec9, g);
 }
 
 /* red-black tree (std::map) node insert + rebalance; returns out iterator */
@@ -50,13 +50,13 @@ GAME_FN(0x565d30, THISCALL, uint32_t *, RbTree_Insert_565d30, (uint32_t this_, u
     RbNode *head;
     RbNode *n;
     RbNode *s;
-    CALL_THIS(0x5c1e2d, g0);
-    n = (RbNode *)CALL_CDECL(0x54a1d0, 0x14);
+    CALL(CritSec_Enter, g0);
+    n = (RbNode *)CALL(new_54a1d0, 0x14);
     n->parent = parent;
     n->color = 0;
     n->left = GAME_VAR(RbNode *, 0xa53744);
     n->right = GAME_VAR(RbNode *, 0xa53744);
-    CALL_CDECL(0x4138d0, &n->key, key);
+    CALL(sub_4138d0, &n->key, key);
     FIELD(uint32_t, this_, 0xc) = FIELD(uint32_t, this_, 0xc) + 1;
     head = FIELD(RbNode *, this_, 4);
     if (parent == head || flag != GAME_VAR(uint32_t, 0xa53744) || *key < parent->key) {
@@ -115,6 +115,6 @@ GAME_FN(0x565d30, THISCALL, uint32_t *, RbTree_Insert_565d30, (uint32_t this_, u
     }
     FIELD(RbNode *, this_, 4)->parent->color = 1;
     *out = (uint32_t)n;
-    CALL_THIS(0x5c1ec9, g0);
+    CALL_THIS(AT_sub_5c1ec9, g0);
     return out;
 }

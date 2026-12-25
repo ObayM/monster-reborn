@@ -43,10 +43,10 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     uint32_t dataAddr;
 
     b.flag = (uint8_t)index;
-    CALL_THIS(0x402850, &b, 0);
+    CALL(RefString_Release, &b, 0);
 
     n = cstr_len((const char *)0x5ec870);
-    if ((CALL_THIS(0x402980, &b, n, 1u) & 0xffu) != 0) {
+    if ((CALL(StrBuf_Reserve, &b, n, 1u) & 0xffu) != 0) {
         char *dst = b.data;
         char *dp;
         copy_bytes(dst, (const void *)0x5ec870, n);
@@ -56,21 +56,21 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     }
 
     {
-        const char *s2 = (const char *)CALL_CDECL(0x44bab0, index);
+        const char *s2 = (const char *)CALL(sub_44bab0, index);
         n = cstr_len(s2);
         old = b.len;
         if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
-            CALL_CDECL(0x5c1ad6);
+            CALL(Xlen_5c1ad6);
         }
         if (n != 0) {
             old = b.len;
             total = old + n;
-            if ((CALL_THIS(0x402980, &b, total, 0u) & 0xffu) != 0) {
+            if ((CALL(StrBuf_Reserve, &b, total, 0u) & 0xffu) != 0) {
                 char *dst;
                 old = b.len;
                 dst = b.data + old;
                 copy_bytes(dst, s2, n);
-                CALL_THIS(0x402960, &b, total);
+                CALL(sub_402960, &b, total);
             }
         }
     }
@@ -78,39 +78,39 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     n = cstr_len((const char *)0x5ec860);
     old = b.len;
     if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
         old = b.len;
         total = old + n;
-        if ((CALL_THIS(0x402980, &b, total, 0u) & 0xffu) != 0) {
+        if ((CALL(StrBuf_Reserve, &b, total, 0u) & 0xffu) != 0) {
             char *dst;
             old = b.len;
             dst = b.data + old;
             copy_bytes(dst, (const void *)0x5ec860, n);
-            CALL_THIS(0x402960, &b, total);
+            CALL(sub_402960, &b, total);
         }
     }
 
     n = cstr_len(text);
     old = b.len;
     if (GAME_VAR(uint32_t, 0x5da354) - old <= n) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
         old = b.len;
         total = old + n;
-        if ((CALL_THIS(0x402980, &b, total, 0u) & 0xffu) != 0) {
+        if ((CALL(StrBuf_Reserve, &b, total, 0u) & 0xffu) != 0) {
             char *dst;
             old = b.len;
             dst = b.data + old;
             copy_bytes(dst, text, n);
-            CALL_THIS(0x402960, &b, total);
+            CALL(sub_402960, &b, total);
         }
     }
 
     destAddr = self + 0x198u + (index << 4);
-    CALL_THIS(0x403f40, destAddr, &b, 0u, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, destAddr, &b, 0u, GAME_VAR(uint32_t, 0x5da354));
 
     p = *(uint32_t *)(destAddr + 4u);
     if (p == 0u) {
@@ -123,7 +123,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
     this2 = self + edx * 4u + 0x10u;
     width = ((uint32_t)(-(int32_t)(index != 0u)) & 0xfffffe70u) + 0x1f4u;
 
-    CALL_THIS(0x48c3a0, this2, 0x104u, width, p, 9u - index, 0u);
+    CALL(sub_48c3a0, this2, 0x104u, width, p, 9u - index, 0u);
 
     dataAddr = (uint32_t)b.data;
     *(uint32_t *)(self + 0x1b8u + index * 4u) = 0x20u;
@@ -134,7 +134,7 @@ GAME_FN(0x48da50, THISCALL, void, sub_48da50, (uint32_t self, uint32_t index, co
         if (ref != 0u && ref != 0xffu) {
             *(dataPtr - 1) = (uint8_t)(ref - 1u);
         } else {
-            CALL_CDECL(0x54a2d0, (uint32_t)(dataPtr - 1));
+            CALL(sub_54a2d0, (uint32_t)(dataPtr - 1));
         }
     }
 }

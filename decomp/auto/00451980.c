@@ -26,7 +26,7 @@ GAME_FN(0x451980, THISCALL, void, sub_451980, (uint32_t self, uint32_t arg))
     sub_451980_wr32((uint32_t)(uintptr_t)(gf + 0x18), self);
 
     if (init0 == 0) {
-        uint32_t v = CALL_CDECL(0x54d760);
+        uint32_t v = CALL(sub_54d760);
         uint32_t vt = sub_451980_rd32(base + 0x24);
         CALL_THIS(sub_451980_rd32(vt + 4), base + 0x24);
         if (v != 0) {

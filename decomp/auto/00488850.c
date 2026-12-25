@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* title screen state init: resets fields, loads title/option text resources, sets up sub-objects */
-GAME_FN(0x488850, THISCALL, uint32_t, sub_488850_488850, (char *self)) {
+GAME_FN(0x488850, THISCALL, uint32_t, sub_488850, (char *self)) {
     char *owner;
     uint32_t *obj;
     owner = FIELD(char *, self, 0xc);
-    CALL_THIS(0x5664f0, owner + 0x410);
+    CALL(sub_5664f0, owner + 0x410);
     owner = FIELD(char *, self, 0xc);
     obj = (uint32_t *)(owner + 0x248);
     CALL_THIS(((uint32_t *)*obj)[6], obj);
@@ -14,10 +14,10 @@ GAME_FN(0x488850, THISCALL, uint32_t, sub_488850_488850, (char *self)) {
     FIELD(uint32_t, self, 0x18) = 0xfffffffc;
     FIELD(uint32_t, self, 0x1c) = 0;
     FIELD(uint32_t, self, 0x20) = 0xffffffff;
-    CALL_THIS(0x413db0, self + 0x24, 0x5ec7d4);
-    CALL_THIS(0x413db0, self + 0xb0, 0x5ec7f0);
-    CALL_THIS(0x48bc20, self + 0x13c, (uint32_t)(self + 0xb0));
+    CALL(sub_413db0, self + 0x24, 0x5ec7d4);
+    CALL(sub_413db0, self + 0xb0, 0x5ec7f0);
+    CALL(sub_48bc20, self + 0x13c, (uint32_t)(self + 0xb0));
     FIELD(uint32_t, self, 0x190) = (uint32_t)GAME_VAR(uint16_t, 0xa53cc6) >> 4;
     GAME_VAR(uint32_t, 0x5f2fb4) = 0;
-    return CALL_CDECL(0x5c0460, 0x10);
+    return CALL(sub_5c0460, 0x10);
 }

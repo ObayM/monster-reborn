@@ -55,7 +55,7 @@ GAME_FN(0x41d580, THISCALL, uint32_t, sub_41d580, (uint8_t *self, uint16_t *src)
         }
     }
 
-    (void)CALL_THIS(0x4189d0, (uint8_t *)obj, src);
+    (void)CALL(sub_4189d0, (uint8_t *)obj, src);
     local.vtbl = (void *)0x5da440;
 
     {

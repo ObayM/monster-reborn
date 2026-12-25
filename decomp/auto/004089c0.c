@@ -4,7 +4,7 @@
 GAME_FN(0x4089c0, CDECLCALL, uint32_t, sub_4089c0, (void)) {
     if ((GAME_VAR(uint32_t, 0xa558ac) & 0x7f) == 0) {
         uint32_t arg = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
-        CALL_CDECL(0x403d10, arg);
+        CALL(sub_403d10, arg);
 
         uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t flip = ((v + 1) ^ v) & 0x7f;

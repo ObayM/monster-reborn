@@ -92,7 +92,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
 
             arr = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x88);
             src = FIELD(uint32_t, arr, idx * 8u + 4u);
-            open_addr = CALL_THIS(0x54d940, src, fr + 0x1c);
+            open_addr = CALL(SharedRef_BuildInto, src, fr + 0x1c);
             open = (uint8_t *)(uintptr_t)open_addr;
             dest = self + 0x15c;
 
@@ -117,7 +117,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             }
 
             FIELD(uint32_t, fr, 0x1c) = 0x5da700u;
-            CALL_THIS(0x443050, fr + 0x1c);
+            CALL(SharedRef_Release, fr + 0x1c);
         }
 
         {
@@ -151,16 +151,16 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             prod = (int32_t)(prod_bits * 0x24u);
             q = prod / 0x180;
 
-            r1 = CALL_CDECL64(0x449ca0, (uint32_t)q);
+            r1 = CALL64(sub_449ca0, (uint32_t)q);
             q2 = (int32_t)((uint32_t)q - 1u);
             FIELD(uint32_t, fr, 0x1c) = (uint32_t)r1;
             FIELD(uint32_t, fr, 0x20) = (uint32_t)(r1 >> 32);
 
-            r2 = CALL_CDECL64(0x449ca0, (uint32_t)q2);
+            r2 = CALL64(sub_449ca0, (uint32_t)q2);
             FIELD(uint32_t, fr, 0x14) = (uint32_t)(r2 >> 32);
             FIELD(uint32_t, fr, 0x10) = (uint32_t)r2;
 
-            CALL_CDECL(0x424ca0, FIELD(uint32_t, self, 0x160), sprite, fr + 0x10, fr + 0x1c, 0x40);
+            CALL(DrawThickLine_424ca0, FIELD(uint32_t, self, 0x160), sprite, fr + 0x10, fr + 0x1c, 0x40);
 
             obj160 = FIELD(uint32_t, self, 0x160);
             argfn = GetVfn_449850(arg, 0xc);
@@ -194,7 +194,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             uint32_t mask;
             uint32_t inc;
 
-            r = CALL_CDECL64(0x45c3b0, (uint32_t)q5, rem);
+            r = CALL64(sub_45c3b0, (uint32_t)q5, rem);
             FIELD(uint32_t, fr, 0x1c) = (uint32_t)r;
             FIELD(uint32_t, fr, 0x20) = (uint32_t)(r >> 32);
 
@@ -259,7 +259,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             uint32_t sprite;
             uint32_t retval;
 
-            r = CALL_CDECL64(0x45c3b0, side, zone);
+            r = CALL64(sub_45c3b0, side, zone);
             FIELD(uint32_t, fr, 0x14) = (uint32_t)(r >> 32);
             FIELD(uint32_t, fr, 0x10) = (uint32_t)r;
 
@@ -282,7 +282,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             arr = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x114);
             sprite = FIELD(uint32_t, arr, idx * 8u + 4u);
 
-            CALL_CDECL(0x422840, arg, sprite, low, high, ebx, 0x10000u, 0x10000u, 0u);
+            CALL(Sprite_DrawRotScaled, arg, sprite, low, high, ebx, 0x10000u, 0x10000u, 0u);
 
             allocB = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x104);
             FIELD(uint32_t, fr, 0x18) = 4u;
@@ -299,7 +299,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, sub_449850, (uint8_t *self, uint8_t *arg))
             arr = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x114);
             sprite = FIELD(uint32_t, arr, idx * 8u + 4u);
 
-            retval = CALL_CDECL(0x422840, arg, sprite, low, high,
+            retval = CALL(Sprite_DrawRotScaled, arg, sprite, low, high,
                                 ebx + ebx, 0x10000u, 0x10000u, 0u);
 
             FIELD(uint32_t, self, 0x20) = 0xffffffffu;

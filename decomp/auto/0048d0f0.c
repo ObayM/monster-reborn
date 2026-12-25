@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* fills the global descriptor from two 2D vectors and latches state 5 if the descriptor is idle */
-GAME_FN(0x48d0f0, THISCALL, void, Game_SetVec_48d0f0, (uint8_t *self, void *param_2, void *param_3)) {
+GAME_FN(0x48d0f0, THISCALL, void, Game_SetVec, (uint8_t *self, void *param_2, void *param_3)) {
     uint32_t v1 = FIELD(uint32_t, param_2, 4);
     uint32_t g = GAME_VAR(uint32_t, 0x5f3400);
     if (g != 0) {

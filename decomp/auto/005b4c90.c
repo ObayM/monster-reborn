@@ -7,7 +7,7 @@ GAME_FN(0x5b4c90, CDECLCALL, uint32_t, sub_5b4c90, (uint8_t *param_1, uint32_t p
     uint32_t count;
     uint32_t idx;
 
-    if (CALL_CDECL(0x5b4890, param_1, param_2) == 0) {
+    if (CALL(sub_5b4890, param_1, param_2) == 0) {
         return 0;
     }
 
@@ -21,7 +21,7 @@ GAME_FN(0x5b4c90, CDECLCALL, uint32_t, sub_5b4c90, (uint8_t *param_1, uint32_t p
     do {
         idx = FIELD(uint16_t, (uint8_t *)0xa56434,
                     ((uint32_t)i + a * 0x351u) * 4u) & 0xfffu;
-        if (CALL_CDECL(0x5675f0, idx) != 0) {
+        if (CALL(Card_IsSpecial_5675f0, idx) != 0) {
             return 1;
         }
         a = FIELD(uint8_t, param_1, 2) & 1u;

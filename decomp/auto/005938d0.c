@@ -6,7 +6,7 @@ GAME_FN(0x5938d0, CDECLCALL, uint32_t, StateStep_5938d0, (uint8_t *obj)) {
 
     if (state == 0) {
         uint32_t mode = obj[2] & 1u;
-        (void)CALL_CDECL(0x5bcf00, mode, 0xffffu, 0u);
+        (void)CALL(sub_5bcf00, mode, 0xffffu, 0u);
 
         uint8_t cur = GAME_VAR(uint8_t, 0xa55c8e);
         uint8_t diff = (uint8_t)((uint8_t)(cur + 1) ^ cur);
@@ -19,13 +19,13 @@ GAME_FN(0x5938d0, CDECLCALL, uint32_t, StateStep_5938d0, (uint8_t *obj)) {
         uint32_t lo = (uint8_t)value;
         uint32_t hi = (uint8_t)(value >> 8);
 
-        uint32_t converted = CALL_CDECL(0x56f690, lo, hi);
-        uint32_t result = CALL_CDECL(0x5be050, converted);
+        uint32_t converted = CALL(sub_56f690, lo, hi);
+        uint32_t result = CALL(sub_5be050, converted);
 
-        (void)CALL_CDECL(0x577b30, lo, hi);
+        (void)CALL(CheckFlag_577b30, lo, hi);
 
         FIELD(uint16_t, obj, 4) &= 0x1fffu;
-        (void)CALL_CDECL(0x592a50, obj, result);
+        (void)CALL(sub_592a50, obj, result);
         return 1;
     }
 

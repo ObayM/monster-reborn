@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Mersenne Twister genrand: returns next tempered 32-bit value, regenerating state when exhausted */
-GAME_FN(0x55c140, THISCALL, uint32_t, MT_Next_55c140, (uint32_t *a)) {
+GAME_FN(0x55c140, THISCALL, uint32_t, MT_Next, (uint32_t *a)) {
     const uint32_t *tbl = (const uint32_t *)0x5ece9c;
     int32_t idx = (int32_t)a[0x271];
     uint32_t y, x;
@@ -9,7 +9,7 @@ GAME_FN(0x55c140, THISCALL, uint32_t, MT_Next_55c140, (uint32_t *a)) {
 
     if (idx >= 0x270) {
         if (idx == 0x271) {
-            CALL_THIS(0x55c0e0, a, 0x1105);
+            CALL(Mt_Seed, a, 0x1105);
         }
         k = 1;
         for (n = 0xe3; n != 0; n--, k++) {

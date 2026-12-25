@@ -8,7 +8,7 @@ typedef struct LocalSharedRef {
     uint32_t prev; /* 0x0c */
 } LocalSharedRef;
 
-GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0_4067d0, (void)) {
+GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
     uint8_t *F = (uint8_t *)guest_frame();
     uint32_t *slot_2c = (uint32_t *)(F + 0x10);
     uint32_t *slot_28 = (uint32_t *)(F + 0x14);
@@ -37,11 +37,11 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0_4067d0, (void)) {
     uint32_t key = ((uint32_t)w6 << 16) | (d4raw & 0xffffu);
     *slot_18 = key;
 
-    uint32_t card = CALL_CDECL(0x402460, key & 0xfffu);
+    uint32_t card = CALL(Card_GetIntID, key & 0xfffu);
     *slot_18 = (key & 0xfffff000u) | (card & 0xfffu);
     uint32_t uVar3 = *slot_18 & 0xfffu;
 
-    uint32_t t = CALL_CDECL(0x44baa0);
+    uint32_t t = CALL(sub_44baa0);
     uint32_t uVar6, uVar8;
     if ((int32_t)t < 1000) {
         if (*slot_2c == 0x0e) {
@@ -91,10 +91,10 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0_4067d0, (void)) {
         v = (v << 6) | (uVar10 & 1u);
         *(uint16_t *)slot_14 = (uint16_t)v;
 
-        uint32_t alloc = CALL_CDECL(0x54a1d0, 0x188);
+        uint32_t alloc = CALL(new_54a1d0, 0x188);
         uint32_t result;
         if (alloc != 0) {
-            result = CALL_THIS(0x44fcc0, alloc, uVar3, (uint32_t)slot_14);
+            result = CALL(EffectSummonCtor_44fcc0, alloc, uVar3, (uint32_t)slot_14);
         } else {
             result = 0;
         }
@@ -103,13 +103,13 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0_4067d0, (void)) {
         *(uint32_t *)(ref + 0) = 0x5da438;
         *(uint32_t *)(ref + 0xc) = 0;
         *(uint32_t *)(ref + 0x8) = 0;
-        CALL_THIS(0x544120, (uint32_t)ref, result);
+        CALL(SharedRef_Set, (uint32_t)ref, result);
 
         uint32_t base2 = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t vec = base2 + 0x1328;
         uint32_t pos = *(uint32_t *)(vec + 8);
-        CALL_THIS(0x40c3e0, vec, pos, (uint32_t)ref);
-        CALL_THIS(0x40c240, (uint32_t)ref);
+        CALL(Vec16_Insert_40c3e0, vec, pos, (uint32_t)ref);
+        CALL(SharedRef_Dtor_40c240, (uint32_t)ref);
 
         uint32_t base3 = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t obj3 = base3 + 0x3c;
@@ -146,7 +146,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0_4067d0, (void)) {
         v = (v << 6) | (uVar10 & 1u);
         *(uint16_t *)slot_2c = (uint16_t)v;
 
-        CALL_CDECL(0x40ce10, uVar3, (uint32_t)slot_28, (uint32_t)slot_2c);
+        CALL(sub_40ce10, uVar3, (uint32_t)slot_28, (uint32_t)slot_2c);
         uint32_t dat = GAME_VAR(uint32_t, 0xa558ac);
         dat = dat ^ (((dat + 1) ^ dat) & 0x7fu);
         GAME_VAR(uint32_t, 0xa558ac) = dat;
@@ -167,8 +167,8 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0_4067d0, (void)) {
                 if (it == end) break;
             }
         }
-        CALL_CDECL(0x56d190, uVar10);
-        CALL_CDECL(0x568610, uVar10, *slot_14, (uint32_t)slot_18, *slot_1c, *slot_20, uVar10);
+        CALL(List_RemoveEmpty, uVar10);
+        CALL(sub_568610, uVar10, *slot_14, (uint32_t)slot_18, *slot_1c, *slot_20, uVar10);
         uint32_t dat = GAME_VAR(uint32_t, 0xa558ac);
         dat &= 0xffffbfffu;
         GAME_VAR(uint32_t, 0xa558ac) = dat;

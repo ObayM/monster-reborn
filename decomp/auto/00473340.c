@@ -18,7 +18,7 @@ GAME_FN(0x473340, THISCALL, void, sub_473340, (uint32_t self)) {
     GAME_VAR(uint32_t, 0x5f334c) = 0;
     GAME_VAR(uint32_t, 0x5f3350) = 0;
     GAME_VAR(uint32_t, 0x5f3354) = 0;
-    r = CALL_THIS(0x402980, 0x5f3348, len1, 1);
+    r = CALL(StrBuf_Reserve, 0x5f3348, len1, 1);
     if (r & 0xff) {
         copy_bytes_473340(GAME_VAR(char *, 0x5f334c), s1, len1);
         GAME_VAR(uint32_t, 0x5f3350) = len1;
@@ -30,28 +30,28 @@ GAME_FN(0x473340, THISCALL, void, sub_473340, (uint32_t self)) {
     GAME_VAR(uint32_t, 0x5f335c) = 0;
     GAME_VAR(uint32_t, 0x5f3360) = 0;
     GAME_VAR(uint32_t, 0x5f3364) = 0;
-    cap = CALL_THIS(0x404220, 0x5f3358);
+    cap = CALL_THIS(AT_sub_404220, 0x5f3358);
     if (cap < len2) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     p = GAME_VAR(char *, 0x5f335c);
     if (p != 0 && (uint8_t)p[-1] != 0 && (uint8_t)p[-1] != 0xff) {
         if (len2 == 0) {
             p[-1] = (char)(p[-1] - 1);
-            CALL_THIS(0x402850, 0x5f3358, 0);
+            CALL(RefString_Release, 0x5f3358, 0);
             return;
         }
-        CALL_THIS(0x402aa0, 0x5f3358, len2);
+        CALL(String_Copy, 0x5f3358, len2);
         p = GAME_VAR(char *, 0x5f335c);
     } else {
         if (len2 == 0) {
-            CALL_THIS(0x402850, 0x5f3358, 1);
+            CALL(RefString_Release, 0x5f3358, 1);
             return;
         }
         r = GAME_VAR(uint32_t, 0x5f3364);
         if (!(r <= 0x1f && r >= len2)) {
-            CALL_THIS(0x402850, 0x5f3358, 1);
-            CALL_THIS(0x402aa0, 0x5f3358, len2);
+            CALL(RefString_Release, 0x5f3358, 1);
+            CALL(String_Copy, 0x5f3358, len2);
             p = GAME_VAR(char *, 0x5f335c);
         }
     }

@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
 /* maps a card's id to a category value (3/2/1/0) */
-GAME_FN(0x59def0, CDECLCALL, uint32_t, Card_GetCategory_59def0, (uint32_t card))
+GAME_FN(0x59def0, CDECLCALL, uint32_t, Card_GetCategory, (uint32_t card))
 {
-    uint32_t id = CALL_CDECL(0x4022e0, card) & 0xffff;
+    uint32_t id = CALL(Card_GetId, card) & 0xffff;
 
     switch (id) {
     case 0x5ea:

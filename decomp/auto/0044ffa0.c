@@ -5,13 +5,13 @@
 GAME_FN(0x44ffa0, THISCALL, uint32_t, Obj_Cleanup_44ffa0, (uint8_t *self)) {
     uint32_t p, begin, end;
 
-    CALL_THIS(0x4a9db0, self + 0x108);
+    CALL(sub_4a9db0, self + 0x108);
 
     p = FIELD(uint32_t, self, 0xfc);
     if (p != 0) {
         uint8_t c = *(uint8_t *)(p - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint8_t *)(p - 1));
+            CALL(sub_54a2d0, (uint8_t *)(p - 1));
         } else {
             *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
         }
@@ -24,20 +24,20 @@ GAME_FN(0x44ffa0, THISCALL, uint32_t, Obj_Cleanup_44ffa0, (uint8_t *self)) {
 
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x7c, 0x7fffffff);
 
-    /* the original's first loop (call 0x40f0d0) is unreachable: cmp edi,edi always sets ZF */
+    /* the original's first loop (call OwnedPtr_MoveAssign) is unreachable: cmp edi,edi always sets ZF */
     begin = FIELD(uint32_t, self, 0xdc);
     end = FIELD(uint32_t, self, 0xe0);
     for (p = begin; p != end; p += 8) {
-        CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
+        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
     }
     FIELD(uint32_t, self, 0xe0) = begin;
-    for (p = FIELD(uint32_t, self, 0xdc); p != begin; p += 8) CALL_THIS(0x40f0a0, (uint8_t *)p, 0);
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0xdc));
+    for (p = FIELD(uint32_t, self, 0xdc); p != begin; p += 8) CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)p, 0);
+    CALL(sub_54a2d0, FIELD(uint32_t, self, 0xdc));
     FIELD(uint32_t, self, 0xdc) = 0;
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
 
-    CALL_THIS(0x549630, self + 0x7c);
-    CALL_THIS(0x41eed0, self + 0x24);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, self + 0x7c);
+    CALL(Obj_Destroy_41eed0, self + 0x24);
+    return CALL(sub_45cfe0, self);
 }

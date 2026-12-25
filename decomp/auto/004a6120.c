@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* classify a DirectDraw surface's pixel format via GetSurfaceDesc: returns 2..8 for known formats, 1 for unknown or failure, -1 for NULL */
-GAME_FN(0x4a6120, CDECLCALL, int32_t, Surface_GetPixelFormatType_4a6120, (uint32_t *surf)) {
+GAME_FN(0x4a6120, CDECLCALL, int32_t, Surface_GetPixelFormatType, (uint32_t *surf)) {
     uint32_t d[27];
     uint32_t i;
     uint32_t r, g, b;

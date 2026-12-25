@@ -9,7 +9,7 @@ static uint32_t FlagBit_589610(uint8_t *p) {
 }
 
 static int CheckCond_589610(uint8_t *p) {
-    uint8_t al = GAME_VAR(volatile uint8_t, 0xa54e5c);
+    uint8_t al = GAME_VAR(volatile uint8_t, Duel_Seats);
     uint32_t ax;
 
     al >>= 1;
@@ -26,40 +26,40 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, sub_589610, (uint8_t *p)) {
     uint32_t u;
 
     if ((flags & 0x3000) != 0x2000) {
-        CALL_CDECL(0x579790, (uint32_t)(flags & 1), Value_589610(p), 3);
+        CALL(Dispatch_579790, (uint32_t)(flags & 1), Value_589610(p), 3);
         if (CheckCond_589610(p))
-            CALL_CDECL(0x5bf800, 0xa2);
+            CALL(sub_5bf800, 0xa2);
         return 0;
     }
 
     switch (GAME_VAR(uint8_t, 0xa55c8a)) {
     case 0x7c:
         t = ((uint32_t)flags << 15) | 0x60;
-        CALL_CDECL(0x5b9170, t, 0, 0, 0);
+        CALL(Event_Post_5b9170, t, 0, 0, 0);
         return 0;
 
     case 0x7e:
-        t = CALL_CDECL(0x40cab0);
-        CALL_CDECL(0x5adb10, FlagBit_589610(p), t, 1, 0, 0xd, (uint32_t)(flags & 1));
+        t = CALL(Table_GetEntry);
+        CALL(sub_5adb10, FlagBit_589610(p), t, 1, 0, 0xd, (uint32_t)(flags & 1));
         return 0x7d;
 
     case 0x7f:
-        t = CALL_CDECL(0x4022e0, Value_589610(p)) & 0xffff;
-        CALL_CDECL(0x40c940, FlagBit_589610(p), 6, t, 0);
+        t = CALL(Card_GetId, Value_589610(p)) & 0xffff;
+        CALL(sub_40c940, FlagBit_589610(p), 6, t, 0);
         return 0x7e;
 
     case 0x80:
-        t = CALL_CDECL(0x570b40, (uint32_t)(flags & 1));
+        t = CALL(sub_570b40, (uint32_t)(flags & 1));
         if (t != 0) {
-            t = CALL_CDECL(0x56a000, FlagBit_589610(p));
+            t = CALL(CountActiveSlots_56a000, FlagBit_589610(p));
             if (t != 0) {
-                u = CALL_CDECL(0x4022e0, Value_589610(p));
-                t = CALL_CDECL(0x599e30, FlagBit_589610(p), u, 0);
+                u = CALL(Card_GetId, Value_589610(p));
+                t = CALL(Selection_Build, FlagBit_589610(p), u, 0);
                 if (t != 0) {
-                    u = CALL_CDECL(0x4022e0, (t & 0xffff0000u) | Value_589610(p)) & 0xffff;
-                    CALL_CDECL(0x5797c0, FlagBit_589610(p), u, 0);
+                    u = CALL(Card_GetId, (t & 0xffff0000u) | Value_589610(p)) & 0xffff;
+                    CALL(sub_5797c0, FlagBit_589610(p), u, 0);
                     if (CheckCond_589610(p))
-                        CALL_CDECL(0x5bf800, 0x30);
+                        CALL(sub_5bf800, 0x30);
                     return 0x7f;
                 }
             }

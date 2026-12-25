@@ -11,7 +11,7 @@ struct WideStr54d270 {
 _Static_assert(offsetof(WideStr54d270, data) == 4 && offsetof(WideStr54d270, len) == 8 &&
                offsetof(WideStr54d270, cap) == 0xc, "WideStr54d270");
 
-GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc_54d270, (WideStr54d270 *self, uint32_t size)) {
+GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc, (WideStr54d270 *self, uint32_t size)) {
     uint32_t rounded = size | 0x1f;
     if (rounded > 0x7ffffffdu) {
         rounded = size;
@@ -20,7 +20,7 @@ GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc_54d270, (WideStr54d270 *self
     if ((int32_t)count < 0) {
         count = 0;
     }
-    uint32_t buf = CALL_CDECL(0x54a1d0, count * 2);
+    uint32_t buf = CALL(new_54a1d0, count * 2);
 
     uint32_t oldlen = self->len;
     uint32_t n = oldlen;
@@ -44,7 +44,7 @@ GAME_FN(0x54d270, THISCALL, uint32_t, WideStr_Alloc_54d270, (WideStr54d270 *self
     if (oldptr != 0) {
         uint8_t ref = *(uint8_t *)(uintptr_t)(oldptr - 1);
         if (ref == 0 || ref == 0xff) {
-            CALL_CDECL(0x54a2d0, oldptr - 2);
+            CALL(sub_54a2d0, oldptr - 2);
         } else {
             *(uint8_t *)(uintptr_t)(oldptr - 1) = (uint8_t)(ref - 1);
         }

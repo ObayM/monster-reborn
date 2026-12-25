@@ -2,9 +2,9 @@
 
 /* scalar deleting destructor: runs the base destructor and optionally frees the object */
 GAME_FN(0x5c1cce, THISCALL, uint32_t, ScalarDeletingDestructor_5c1cce, (void *self, uint32_t flags)) {
-    CALL_THIS(0x5c1c74, self);
+    CALL(sub_5c1c74, self);
     if (flags & 1) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
     return (uint32_t)self;
 }

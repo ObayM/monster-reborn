@@ -53,7 +53,7 @@ GAME_FN(0x55b6b0, CDECLCALL, uint32_t, sub_55b6b0,
     vt = FIELD(uint32_t, (void *)p2, 0);
     CALL_THIS(FIELD(uint32_t, (void *)vt, 0x38), (void *)p2,
               (uint32_t)(g + 0x04), (uint32_t)(g + 0x0c));
-    CALL_CDECL(0x558bc0);
+    CALL(sub_558bc0);
 
     height = (int32_t)FIELD(uint32_t, g, 0x0c);
     FIELD(uint32_t, g, 0x10) = 0u;

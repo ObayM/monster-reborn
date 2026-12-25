@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* area/slot occupancy check: validates a table entry for a unit on a side, then scans a list */
-GAME_FN(0x57b010, CDECLCALL, uint32_t, sub_57b010_57b010, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x57b010, CDECLCALL, uint32_t, sub_57b010, (uint32_t param_1, uint32_t param_2)) {
     uint32_t side = param_2 & 0xff;
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t off = idx * 0x90u + (side & 1) * 0xd44u;
@@ -10,9 +10,9 @@ GAME_FN(0x57b010, CDECLCALL, uint32_t, sub_57b010_57b010, (uint32_t param_1, uin
     if ((int32_t)idx >= 5) return 0;
     if ((*(uint8_t *)(0xa55d7au + off) & 2) == 0) return 0;
 
-    if (CALL_CDECL(0x56c510, side, idx) == 0) return 0;
+    if (CALL(sub_56c510, side, idx) == 0) return 0;
 
-    if ((int32_t)CALL_CDECL(0x56f690, side, idx) > 0x7d0) return 0;
+    if ((int32_t)CALL(sub_56f690, side, idx) > 0x7d0) return 0;
 
     int32_t count = (int32_t)((GAME_VAR(uint32_t, 0xa55c94) >> 8) & 0x7f);
     if (count <= 0) return 0;

@@ -3,10 +3,10 @@
 /* Multibyte-aware bounded string copy with CRT locking and zero padding. */
 GAME_FN(0x5c31a0, CDECLCALL, uint32_t, Mbsncpy_5c31a0, (uint8_t *dest, const uint8_t *src, uint32_t count)) {
     if (GAME_VAR(uint32_t, 0xa5972c) == 0) {
-        return CALL_CDECL(0x5c3700, dest, src, count);
+        return CALL(strncpy_5c3700, dest, src, count);
     }
 
-    CALL_CDECL(0x5c646e, 0x19);
+    CALL(CrtLock_5c646e, 0x19);
 
     uint32_t rem = count;
     uint8_t *d = dest;
@@ -50,6 +50,6 @@ GAME_FN(0x5c31a0, CDECLCALL, uint32_t, Mbsncpy_5c31a0, (uint8_t *dest, const uin
         }
     }
 
-    CALL_CDECL(0x5c64cf, 0x19);
+    CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
     return (uint32_t)dest;
 }

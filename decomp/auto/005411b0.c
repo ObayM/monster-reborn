@@ -10,7 +10,7 @@ struct TempNameStr {
 };
 _Static_assert(offsetof(TempNameStr, ptr) == 4 && offsetof(TempNameStr, len) == 8 && offsetof(TempNameStr, cap) == 0xc, "TempNameStr");
 
-GAME_FN(0x5411b0, CDECLCALL, uint32_t, TempName_Assign_5411b0, (TempNameStr *self))
+GAME_FN(0x5411b0, CDECLCALL, uint32_t, TempName_Assign, (TempNameStr *self))
 {
     char path[260];
     char name[260];
@@ -25,7 +25,7 @@ GAME_FN(0x5411b0, CDECLCALL, uint32_t, TempName_Assign_5411b0, (TempNameStr *sel
         n++;
 
     if (n > 0xfffffffdu)
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
 
     char *p = self->ptr;
     if (p != 0 && ((uint8_t *)p)[-1] != 0 && ((uint8_t *)p)[-1] != 0xff) {
@@ -36,16 +36,16 @@ GAME_FN(0x5411b0, CDECLCALL, uint32_t, TempName_Assign_5411b0, (TempNameStr *sel
             self->cap = 0;
             return 0;
         }
-        CALL_THIS(0x402aa0, self, n);
+        CALL(String_Copy, self, n);
     } else {
         if (n == 0) {
-            CALL_THIS(0x402850, self, 1);
+            CALL(RefString_Release, self, 1);
             return 0;
         }
         uint32_t cap = self->cap;
         if (cap > 0x1fu || cap < n) {
-            CALL_THIS(0x402850, self, 1);
-            CALL_THIS(0x402aa0, self, n);
+            CALL(RefString_Release, self, 1);
+            CALL(String_Copy, self, n);
         }
     }
 

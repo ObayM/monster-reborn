@@ -7,7 +7,7 @@ GAME_FN(0x5c1a30, CDECLCALL, uint32_t, sub_5c1a30, (const uint32_t *p)) {
         return 0xffffffffu;
     }
     uint32_t idx = v & 0x0fffffffu;
-    uint32_t count = CALL_CDECL(0x5c15b0);
+    uint32_t count = CALL(sub_5c15b0);
     if ((int32_t)idx >= (int32_t)count) {
         return 0xffffffffu;
     }

@@ -15,7 +15,7 @@ _Static_assert(offsetof(PickState, count) == 0x1c &&
                offsetof(PickState, timer) == 0x38 &&
                offsetof(PickState, flag3c) == 0x3c, "PickState");
 
-GAME_FN(0x445640, THISCALL, void, PickState_Update_445640, (PickState *self)) {
+GAME_FN(0x445640, THISCALL, void, PickState_Update, (PickState *self)) {
     uint32_t num, den;
     uint32_t pick[3];
     uint32_t flagv[3];
@@ -31,9 +31,9 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update_445640, (PickState *self)) {
     pick[1] = ORIG_STACK(uint32_t, 0x2c);
     pick[2] = ORIG_STACK(uint32_t, 0x30);
 
-    self->count = (CALL_CDECL(0x44b970) != 0) ? 3 : 1;
+    self->count = (CALL(sub_44b970) != 0) ? 3 : 1;
 
-    CALL_CDECL(0x47da30, &num, &den);
+    CALL(CardPack_CountFlagged, &num, &den);
 
     pct = (int32_t)(((uint32_t)num) * 100u) / (int32_t)den;
     ways = 1u + (uint32_t)(pct >= 80) + (uint32_t)(pct >= 90);
@@ -50,12 +50,12 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update_445640, (PickState *self)) {
                     if (den == 0) {
                         r = 0;
                     } else {
-                        r = CALL_THIS(0x55c140, (void *)0x5f25e8) % den;
+                        r = CALL(MT_Next, (void *)0x5f25e8) % den;
                     }
                     esi = 1;
                     for (;;) {
-                        uint16_t a = (uint16_t)CALL_CDECL(0x4024e0, esi);
-                        uint16_t b = (uint16_t)CALL_CDECL(0x5bea40);
+                        uint16_t a = (uint16_t)CALL(CardPack_GetEntry, esi);
+                        uint16_t b = (uint16_t)CALL(sub_5bea40);
                         if ((uint16_t)(a & b) != 0) {
                             uint32_t oldr = r;
                             r = r - 1;
@@ -106,11 +106,11 @@ GAME_FN(0x445640, THISCALL, void, PickState_Update_445640, (PickState *self)) {
         return;
     }
 
-    if (CALL_CDECL(0x44b970) != 0) {
-        uint32_t rnd = CALL_THIS(0x55c140, (void *)0x5f25e8);
+    if (CALL(sub_44b970) != 0) {
+        uint32_t rnd = CALL(MT_Next, (void *)0x5f25e8);
         self->timer = self->timer + (rnd & 7u) + 3u;
     } else {
-        uint32_t rnd = CALL_THIS(0x55c140, (void *)0x5f25e8);
+        uint32_t rnd = CALL(MT_Next, (void *)0x5f25e8);
         self->timer = self->timer + (rnd % 10u) + 1u;
     }
 

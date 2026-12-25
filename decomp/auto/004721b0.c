@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* places something on screen using the item selected from this->+0x60 */
-GAME_FN(0x4721b0, THISCALL, uint32_t, sub_4721b0_4721b0, (uint8_t *self, uint32_t arg)) {
+GAME_FN(0x4721b0, THISCALL, uint32_t, sub_4721b0, (uint8_t *self, uint32_t arg)) {
     uint32_t *loc = (uint32_t *)((uint8_t *)guest_frame() + 0x8);
     uint8_t *sub = self + 0x10;
     uint32_t objA, idx, tbl, obj, ret, v, xpos, y;
@@ -25,7 +25,7 @@ GAME_FN(0x4721b0, THISCALL, uint32_t, sub_4721b0_4721b0, (uint8_t *self, uint32_
     CALL_THIS(vt[0x38 / 4], obj,
               (uint32_t)(uintptr_t)&loc[1], (uint32_t)(uintptr_t)&loc[4]);
 
-    CALL_THIS(0x4618f0, (uint32_t)(uintptr_t)self,
+    CALL(sub_4618f0, (uint32_t)(uintptr_t)self,
               (uint32_t)(uintptr_t)&loc[2], (uint32_t)(uintptr_t)&loc[3]);
 
     half = (int32_t)loc[1] / 2;
@@ -37,5 +37,5 @@ GAME_FN(0x4721b0, THISCALL, uint32_t, sub_4721b0_4721b0, (uint8_t *self, uint32_
     v = arg - ret;
     y = v + (loc[3] + (v << 4)) + 0x5d;
 
-    return CALL_THIS(0x47fcb0, GAME_VAR(uint32_t, 0x5f33e4), xpos, y);
+    return CALL(sub_47fcb0, GAME_VAR(uint32_t, 0x5f33e4), xpos, y);
 }

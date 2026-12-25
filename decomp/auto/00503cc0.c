@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* remaps a 16-bit 5-6-5 color through a 256-byte palette selected by the stack argument */
-GAME_FN(0x503cc0, THISCALL, uint32_t, Color_Remap_503cc0, (uint16_t *self, uint32_t param)) {
+GAME_FN(0x503cc0, THISCALL, uint32_t, Color_Remap, (uint16_t *self, uint32_t param)) {
     uint32_t v = *self;
     uint32_t base = ((uint32_t)(uint8_t)param) << 8;
     const uint8_t *tbl = (const uint8_t *)0xa2ee04u;

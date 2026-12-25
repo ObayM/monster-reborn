@@ -13,7 +13,7 @@ GAME_FN(0x5c34a5, CDECLCALL, uint32_t, sub_5c34a5,
     if (param_2 >= 0) {
         for (;;) {
             if (esi == 0xffffffffu) {
-                CALL_CDECL(0x5c6f1b);
+                CALL(inconsistency_5c6f1b);
             }
             esi = esi - 1u;
             uint32_t off = esi * 0x14u;
@@ -41,7 +41,7 @@ GAME_FN(0x5c34a5, CDECLCALL, uint32_t, sub_5c34a5,
     *param_4 = esi;
     *param_5 = prev;
     if (prev > count || esi > prev) {
-        CALL_CDECL(0x5c6f1b);
+        CALL(inconsistency_5c6f1b);
     }
     return base + esi * 0x14u;
 }

@@ -19,15 +19,15 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
     base = (uint32_t)(self + 0xa8);
     l10 = base;
 
-    r1 = (uint32_t *)CALL_THIS(0x413640u, 0x5f3328u, &l20, &l10);
-    r2 = (uint32_t *)CALL_THIS(0x413620u, 0x5f3328u, &l24, &l10);
+    r1 = (uint32_t *)CALL(sub_413640, 0x5f3328u, &l20, &l10);
+    r2 = (uint32_t *)CALL(sub_413620, 0x5f3328u, &l24, &l10);
 
     u3 = *r1;
     u4 = *r2;
 
     l14 = 0u;
-    CALL_CDECL(0x458de0u, u4, u3, &l14);
-    CALL_THIS(0x412cd0u, 0x5f3328u, &l28, u4, u3);
+    CALL(TreeIter_CountUntil, u4, u3, &l14);
+    CALL(Tree_EraseRange_412cd0, 0x5f3328u, &l28, u4, u3);
 
     vec = base ? (uint8_t *)(base + 4u) : (uint8_t *)0;
     p = *(uint32_t *)(vec + 4);
@@ -38,7 +38,7 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
         p += 0x10u;
     }
 
-    CALL_CDECL(0x54a2d0u, *(uint32_t *)(vec + 4));
+    CALL(sub_54a2d0, *(uint32_t *)(vec + 4));
     *(uint32_t *)(vec + 4) = 0u;
     *(uint32_t *)(vec + 8) = 0u;
     *(uint32_t *)(vec + 12) = 0u;
@@ -68,7 +68,7 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
         buf = refp - 1u;
         al = *(uint8_t *)buf;
         if (al == 0u || al == 0xffu) {
-            CALL_CDECL(0x54a2d0u, buf);
+            CALL(sub_54a2d0, buf);
         } else {
             *(uint8_t *)buf = (uint8_t)(al - 1u);
         }
@@ -84,9 +84,9 @@ GAME_FN(0x453e40, THISCALL, uint32_t, sub_453e40, (uint8_t *self)) {
     last = *(uint32_t *)(sub + 0x64);
     first = *(uint32_t *)(sub + 0x60);
     vec2 = sub + 0x5c;
-    CALL_THIS(0x413950u, vec2, first, last);
-    CALL_THIS(0x41cd70u, vec2);
-    CALL_THIS(0x549630u, sub);
+    CALL(Vec_Erase, vec2, first, last);
+    CALL(OwnVec_Clear, vec2);
+    CALL(sub_549630, sub);
 
-    return CALL_THIS(0x45cfe0u, self);
+    return CALL(sub_45cfe0, self);
 }

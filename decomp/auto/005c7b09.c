@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* classifies a character using the fast type table or GetStringTypeA, then masks the result */
-GAME_FN(0x5c7b09, CDECLCALL, uint32_t, Char_GetTypeMask_5c7b09, (uint32_t ch, uint32_t mask)) {
+GAME_FN(0x5c7b09, CDECLCALL, uint32_t, Char_GetTypeMask, (uint32_t ch, uint32_t mask)) {
     uint32_t base = GAME_VAR(uint32_t, 0x5f0fe8);
 
     if (ch + 1U <= 0x100U) {
@@ -27,7 +27,7 @@ GAME_FN(0x5c7b09, CDECLCALL, uint32_t, Char_GetTypeMask_5c7b09, (uint32_t ch, ui
     }
 
     uint16_t charType;
-    uint32_t ok = CALL_CDECL(0x5cb181, 1, (uint32_t)buf, len, (uint32_t)&charType, 0, 0, 1);
+    uint32_t ok = CALL(GetStringTypeA_5cb181, 1, (uint32_t)buf, len, (uint32_t)&charType, 0, 0, 1);
     if (ok == 0) {
         return 0;
     }

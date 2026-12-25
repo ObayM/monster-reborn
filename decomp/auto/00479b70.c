@@ -1,23 +1,23 @@
 #include "../decomp.h"
 
 /* constructor: sets up key-binding tables (keycode lists at +0x5cc and +0x7e0) and maps action ids to keys */
-#define KB_MAP(a, p, v) CALL_THIS(0x566420, self, (a), (p), (v))
+#define KB_MAP(a, p, v) CALL(sub_566420, self, (a), (p), (v))
 
 GAME_FN(0x479b70, THISCALL, uint32_t, sub_479b70, (uint32_t self)) {
     uint32_t edi = self + 0x5cc;
     uint32_t ebx = self + 0x7e0;
 
-    CALL_THIS(0x566270, self);
-    CALL_THIS(0x4a6580, edi);
-    CALL_THIS(0x547810, ebx);
+    CALL(sub_566270, self);
+    CALL(sub_4a6580, edi);
+    CALL(sub_547810, ebx);
     FIELD(uint32_t, self, 0) = 0x5db9b4;
     FIELD(uint32_t, self, 0x9f8) = self;
-    CALL_THIS(0x566330, self, edi);
+    CALL(PtrArray_Push, self, edi);
     {
         uint32_t vt = FIELD(uint32_t, ebx, 0);
         CALL_THIS(FIELD(uint32_t, vt, 0x18), ebx, 0xf);
     }
-    CALL_THIS(0x566330, self, ebx);
+    CALL(PtrArray_Push, self, ebx);
 
     KB_MAP(0, edi, 1);
     KB_MAP(1, edi, 0xc8);

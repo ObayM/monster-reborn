@@ -9,7 +9,7 @@ struct Obj_563130 {
 };
 _Static_assert(offsetof(Obj_563130, value) == 0x68 && offsetof(Obj_563130, base) == 0x6c, "Obj_563130");
 
-GAME_FN(0x563130, THISCALL, uint32_t, Obj_AddToValue_563130, (Obj_563130 *self, int32_t delta)) {
+GAME_FN(0x563130, THISCALL, uint32_t, Obj_AddToValue, (Obj_563130 *self, int32_t delta)) {
     int32_t v = self->base + delta;
     self->value = v;
     return (uint32_t)v;

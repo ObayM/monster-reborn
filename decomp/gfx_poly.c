@@ -12,7 +12,7 @@ struct span { uint8_t *d; uint32_t src; int32_t pitch, n; uint32_t u, v, du, dv,
 
 static int step(int i, int dir, int n) { i += dir; return i == n ? 0 : i == -1 ? n - 1 : i; }
 
-static struct edge *edges(int n) { return (struct edge *)(uintptr_t)CALL_CDECL(0x54a1d0, (uint32_t)(n + 1) * sizeof(struct edge)); }
+static struct edge *edges(int n) { return (struct edge *)(uintptr_t)CALL(new_54a1d0, (uint32_t)(n + 1) * sizeof(struct edge)); }
 
 static void collect(struct side *s, const int32_t *xy, const int32_t *uv, int from, int to, int dir, int n) {
     for (int i = from, k = 0; i != to; k++) {
@@ -106,7 +106,7 @@ static uint32_t draw(int src_size, int dst_size, void (*span)(struct span), cons
             if (s.n > 0) span(s);
         }
     }
-    CALL_CDECL(0x54a2d0, l.xy); CALL_CDECL(0x54a2d0, r.xy); CALL_CDECL(0x54a2d0, l.uv); CALL_CDECL(0x54a2d0, r.uv);
+    CALL(sub_54a2d0, l.xy); CALL(sub_54a2d0, r.xy); CALL(sub_54a2d0, l.uv); CALL(sub_54a2d0, r.uv);
     return 0;
 }
 
@@ -228,7 +228,7 @@ GAME_FN(0x4cbde0, THISCALL, uint16_t *, Pixel565_Mix, (uint16_t *d, const uint8_
     *d = mix16(TABLE_565, S16, *d, s[2] << 16);
     return d;
 }
-SPAN(copy_565, 4, 2, CALL_THIS(0x4cbde0, d, s))
+SPAN(copy_565, 4, 2, CALL(Pixel16_Blend, d, s))
 GAME_FN(0x51ebd0, THISCALL, uint32_t, Surface_DrawPolygon, (struct object *dst, struct object *src, int32_t *uv, int32_t *xy, int32_t *clip, uint8_t flag, int32_t n)) {
     if (!lock(dst, src)) return 1;
     const struct routine *r = find(copies, dst, src);
@@ -241,9 +241,9 @@ GAME_FN(0x51ebd0, THISCALL, uint32_t, Surface_DrawPolygon, (struct object *dst, 
     return unlock(dst, src, 0);
 }
 
-SPAN(mix_565, 4, 2, CALL_THIS(0x439b60, p.key, d, s))
+SPAN(mix_565, 4, 2, CALL(Pixel_Blend_439b60, p.key, d, s))
 GAME_FN(0x422e30, CDECLCALL, uint32_t, Surface_MixPolygon, (struct object *dst, struct object *src, int32_t alpha, int32_t *uv, int32_t *xy, int32_t *clip, uint8_t flag, int32_t n)) {
-    if (alpha >= 256) return CALL_THIS(0x51ebd0, dst, src, uv, xy, clip, flag, n);
+    if (alpha >= 256) return CALL(Surface_DrawPolygon, dst, src, uv, xy, clip, flag, n);
     if (!lock(dst, src)) return 1;
     const struct routine *r = find(mixes, dst, src);
     alpha &= 0xff;

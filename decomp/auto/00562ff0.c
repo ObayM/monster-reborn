@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor-style initializer for an object with vtable 0x5dccb8; returns this */
-GAME_FN(0x562ff0, THISCALL, uint32_t, sub_562ff0_562ff0, (uint32_t self)) {
+GAME_FN(0x562ff0, THISCALL, uint32_t, sub_562ff0, (uint32_t self)) {
     uint8_t hb = (uint8_t)(self >> 24);
     FIELD(uint8_t, self, 0x28) = hb;
     FIELD(uint32_t, self, 0x2c) = 0;

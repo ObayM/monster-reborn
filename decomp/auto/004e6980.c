@@ -17,7 +17,7 @@ GAME_FN(0x4e6980, CDECLCALL, uint32_t, InvertRect_4e6980,
     int32_t left, top, right, bottom, width, groups, rem;
     uint32_t base_addr, row_addr, rows;
 
-    pr = (int32_t *)CALL_THIS(0x496c10, param_2, rect, param_4);
+    pr = (int32_t *)CALL(Rect_Clamp, param_2, rect, param_4);
 
     left = pr[0];
     stride = *(int32_t *)(param_2 + 8);

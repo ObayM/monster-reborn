@@ -8,7 +8,7 @@ typedef struct ColorTransformState {
 _Static_assert(offsetof(ColorTransformState, tableRow) == 0 &&
                offsetof(ColorTransformState, keyXor) == 4, "ColorTransformState");
 
-GAME_FN(0x51e650, THISCALL, uint32_t, Color_Transform_51e650,
+GAME_FN(0x51e650, THISCALL, uint32_t, Color_Transform,
         (ColorTransformState *self, uint32_t *dst, const uint32_t *src))
 {
     uint32_t u = *src;

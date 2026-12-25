@@ -16,19 +16,19 @@ _Static_assert(offsetof(ArrayObj, data) == 0x04 &&
                offsetof(ArrayObj, next) == 0x10 &&
                offsetof(ArrayObj, prev) == 0x14, "ArrayObj");
 
-GAME_FN(0x4a7a10, THISCALL, void, Array_Reset_4a7a10, (ArrayObj *self, uint32_t count)) {
+GAME_FN(0x4a7a10, THISCALL, void, Array_Reset, (ArrayObj *self, uint32_t count)) {
     uint32_t raw;
     ArrayObj *oldNext;
     ArrayObj *oldPrev;
 
     self->prev = 0;
     self->next = 0;
-    raw = CALL_CDECL(0x54a1d0, count * 4);
+    raw = CALL(new_54a1d0, count * 4);
 
     oldNext = self->next;
     if (oldNext != 0) {
         if (oldNext == self) {
-            CALL_CDECL(0x54a2d0, self->data);
+            CALL(sub_54a2d0, self->data);
         } else {
             oldPrev = self->prev;
             oldNext->prev = oldPrev;

@@ -35,33 +35,33 @@ GAME_FN(0x58d380, CDECLCALL, uint16_t, sub_58d380, (CardRec *card)) {
         return 0;
     }
 
-    uint32_t id = CALL_CDECL(0x4022e0u, (uint32_t)card->id) & 0xffffu;
+    uint32_t id = CALL(Card_GetId, (uint32_t)card->id) & 0xffffu;
     if (id == 0x2a8u) {
-        int32_t v = (int32_t)CALL_CDECL(0x56f6b0u, player, slot);
+        int32_t v = (int32_t)CALL(Duel_GetCardValue, player, slot);
         if (v <= 0x1f4) {
-            uint32_t res = CALL_CDECL(0x577880u, card, player, slot);
+            uint32_t res = CALL(BitFlag_Test, card, player, slot);
             return res & 0xffff0000u;
         }
         return 0;
     }
     if (id == 0x2a9u) {
-        int32_t v = (int32_t)CALL_CDECL(0x56f690u, player, slot);
+        int32_t v = (int32_t)CALL(sub_56f690, player, slot);
         if (v <= 0x1f4) {
-            uint32_t res = CALL_CDECL(0x577880u, card, player, slot);
+            uint32_t res = CALL(BitFlag_Test, card, player, slot);
             return res & 0xffff0000u;
         }
         return 0;
     }
     if (id == 0x3eau) {
-        int32_t v = (int32_t)CALL_CDECL(0x56f690u, player, slot);
+        int32_t v = (int32_t)CALL(sub_56f690, player, slot);
         if (v >= 0x3e8) {
-            uint32_t res = CALL_CDECL(0x577880u, card, player, slot);
+            uint32_t res = CALL(BitFlag_Test, card, player, slot);
             return res & 0xffff0000u;
         }
         return 0;
     }
     {
-        uint32_t res = CALL_CDECL(0x577880u, card, player, slot);
+        uint32_t res = CALL(BitFlag_Test, card, player, slot);
         return res & 0xffff0000u;
     }
 }

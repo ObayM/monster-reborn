@@ -18,11 +18,11 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
 
     frame = (uint8_t *)guest_frame();
 
-    r = CALL_CDECL(0x583470, param_1, 0, frame + 0x10);
+    r = CALL(sub_583470, param_1, 0, frame + 0x10);
     if (r == 0)
         return 0;
 
-    r = CALL_CDECL(0x583470, param_1, 1, frame + 0x14);
+    r = CALL(sub_583470, param_1, 1, frame + 0x14);
     if (r == 0)
         return 0;
 
@@ -34,15 +34,15 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     ebx_v = local1 & 0xffu;
     ebp_v = (local1 >> 8) & 0xffu;
 
-    r = CALL_CDECL(0x57b3b0, param_1, local0);
+    r = CALL(sub_57b3b0, param_1, local0);
     if (r == 0)
         return 0;
 
-    r = CALL_CDECL(0x56fc50, esi_v, edi_v, ebx_v, ebp_v);
+    r = CALL(sub_56fc50, esi_v, edi_v, ebx_v, ebp_v);
     if (r == 0)
         return 0;
 
-    r = CALL_CDECL(0x56fb40, esi_v, edi_v);
+    r = CALL(sub_56fb40, esi_v, edi_v);
     if ((r & 0xffffu) == local1)
         return 0;
 
@@ -50,7 +50,7 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     if ((flags & 2u) == 0)
         goto call_fail;
 
-    r = CALL_CDECL(0x56fb40, esi_v, edi_v);
+    r = CALL(sub_56fb40, esi_v, edi_v);
     if ((r & 0xffffu) != 0xffffu)
         goto call_fail;
 
@@ -64,6 +64,6 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     return 0;
 
 call_fail:
-    CALL_CDECL(0x574ac0, local0, local1);
+    CALL(Send_574ac0, local0, local1);
     return 0;
 }

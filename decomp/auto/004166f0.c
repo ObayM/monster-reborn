@@ -7,7 +7,7 @@ GAME_FN(0x4166f0, THISCALL, uint32_t, sub_4166f0, (uint8_t *self, uint32_t a1, u
     uint32_t ra, rb;
     uint8_t *g;
 
-    CALL_THIS(0x45cf80, self, (uint32_t)(((uint8_t)a3 != 0) + 1));
+    CALL(sub_45cf80, self, (uint32_t)(((uint8_t)a3 != 0) + 1));
 
     FIELD(uint32_t, self, 0x14) = a2;
     FIELD(uint32_t, self, 0x10) = 0;
@@ -15,8 +15,8 @@ GAME_FN(0x4166f0, THISCALL, uint32_t, sub_4166f0, (uint8_t *self, uint32_t a1, u
     FIELD(uint8_t, self, 0x1c) = (uint8_t)a3;
     a3 = (uint32_t)sub;
 
-    CALL_THIS(0x417f80, sub);
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_417f80, sub);
+    CALL(sub_44c710, sub + 0x5c);
 
     FIELD(uint32_t, sub, 0) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x4166f0, THISCALL, uint32_t, sub_4166f0, (uint8_t *self, uint32_t a1, u
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = (uint8_t)a3;
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
 
     FIELD(uint32_t, sub, 0) = 0x5da45c;
     FIELD(uint32_t, self, 0xb0) = 0;
@@ -33,13 +33,13 @@ GAME_FN(0x4166f0, THISCALL, uint32_t, sub_4166f0, (uint8_t *self, uint32_t a1, u
     FIELD(uint32_t, self, 0xb4) = 0;
     FIELD(uint32_t, self, 0) = 0x5da840;
 
-    ra = CALL_THIS(0x40e960, s1, a1, &a3);
-    rb = CALL_THIS(0x40e960, s2, 0x5eb5e0, &a2);
-    CALL_CDECL(0x40eed0, byval, rb, ra);
+    ra = CALL(String_Construct, s1, a1, &a3);
+    rb = CALL(String_Construct, s2, 0x5eb5e0, &a2);
+    CALL(StrCopyAppend_40eed0, byval, rb, ra);
     CALL_THIS(*(uint32_t *)(uintptr_t)FIELD(uint32_t, sub, 0), sub, byval[0], byval[1], byval[2], byval[3]);
 
-    CALL_THIS(0x402850, s2, 1);
-    CALL_THIS(0x402850, s1, 1);
+    CALL(RefString_Release, s2, 1);
+    CALL(RefString_Release, s1, 1);
 
     uint8_t flag = FIELD(uint8_t, self, 0x1c);
     FIELD(uint32_t, self, 0x0c) = 0xf01;

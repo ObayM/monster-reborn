@@ -6,12 +6,12 @@ GAME_FN(0x5a0e30, CDECLCALL, void, sub_5a0e30, (void)) {
     int32_t i = 0;
     do {
         uint32_t v = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
-        uint32_t r = CALL_CDECL(0x56bd80, v & 1, (v >> 8) & 7, (v >> 1) & 1, (uint32_t)i);
+        uint32_t r = CALL(sub_56bd80, v & 1, (v >> 8) & 7, (v >> 1) & 1, (uint32_t)i);
         if (r != 0) cnt++;
         i++;
     } while (i <= 4);
 
-    uint32_t r2 = CALL_CDECL(0x569d50, (GAME_VAR(uint32_t, 0xa57840) >> 1) & 1);
+    uint32_t r2 = CALL(CountActiveSlots_569d50, (GAME_VAR(uint32_t, 0xa57840) >> 1) & 1);
     GAME_VAR(uint16_t, 0xa57984) = (uint16_t)(((cnt & 0xff) << 8) | (r2 & 0xff));
 
     i = 0;

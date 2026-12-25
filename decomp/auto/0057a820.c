@@ -12,9 +12,9 @@ GAME_FN(0x57a820, CDECLCALL, uint32_t, sub_57a820, (const uint16_t *param_1, uin
     }
 
     packed = (param_2 & 0xffff0000u) | (uint32_t)*param_1;
-    result = CALL_CDECL(0x4025d0, packed);
+    result = CALL(Bits_Get20, packed);
     if ((result & 0xffffu) == 0x16u) {
-        if (CALL_CDECL(0x56c460, low, side) != 0) {
+        if (CALL(sub_56c460, low, side) != 0) {
             return 0;
         }
     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructs and lays out the deck filter panel and its seven filter entries */
-GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self, uint32_t p1, uint32_t p2, uint32_t p3))
+GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor, (uint32_t *self, uint32_t p1, uint32_t p2, uint32_t p3))
 {
     uint8_t *base = (uint8_t *)self;
     uint32_t slot54 = p1;
@@ -12,8 +12,8 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self,
     uint32_t buf[4];
     uint32_t outA, outB;
 
-    CALL_THIS(0x461480, self);
-    CALL_STD(0x5c3e67, (uint32_t)(base + 0xf0), 0xc8u, 7u, 0x447960u, 0x448080u);
+    CALL(sub_461480, self);
+    CALL(Array_ForEachStride, (uint32_t)(base + 0xf0), 0xc8u, 7u, 0x447960u, 0x448080u);
 
     FIELD(uint32_t, base, 0x00) = 0x5db7c4u;
     FIELD(uint32_t, base, 0x9c) = slot54;
@@ -23,10 +23,10 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self,
         uint32_t str1Ptr;
         uint32_t str2Ptr;
 
-        str1Ptr = CALL_THIS(0x40e960, (uint32_t)strA, 0x5ec3acu, (uint32_t)&slot54);
-        str2Ptr = CALL_THIS(0x40e960, (uint32_t)strB, 0x5eb5e0u, (uint32_t)&emptyAlloc);
+        str1Ptr = CALL(String_Construct, (uint32_t)strA, 0x5ec3acu, (uint32_t)&slot54);
+        str2Ptr = CALL(String_Construct, (uint32_t)strB, 0x5eb5e0u, (uint32_t)&emptyAlloc);
 
-        CALL_CDECL(0x40eed0, (uint32_t)buf, str2Ptr, str1Ptr);
+        CALL(StrCopyAppend_40eed0, (uint32_t)buf, str2Ptr, str1Ptr);
 
         {
             uint32_t subVt = FIELD(uint32_t, base, 0x10);
@@ -34,14 +34,14 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self,
             CALL_THIS(subFn, base + 0x10, buf[0], buf[1], buf[2], buf[3]);
         }
 
-        CALL_THIS(0x402850, (uint32_t)strB, 1u);
-        CALL_THIS(0x402850, (uint32_t)strA, 1u);
+        CALL(RefString_Release, (uint32_t)strB, 1u);
+        CALL(RefString_Release, (uint32_t)strA, 1u);
     }
 
     FIELD(uint32_t, base, 0x0c) = 0xbb9u;
 
     for (int32_t i = 0; i < 7; ++i) {
-        uint32_t v = CALL_THIS(0x462590, self);
+        uint32_t v = CALL(sub_462590, self);
         uint32_t tmp[4];
         uint32_t sel;
         uint32_t tablePtr;
@@ -57,7 +57,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self,
         tablePtr = *(uint32_t *)(0x5ebf40u + (sel * 7u + (uint32_t)i) * 4u);
         item = base + 0xf0u + (uint32_t)i * 0xc8u;
 
-        CALL_THIS(0x462430, item, tablePtr, tmp[0], tmp[1], tmp[2], tmp[3]);
+        CALL(sub_462430, item, tablePtr, tmp[0], tmp[1], tmp[2], tmp[3]);
 
         FIELD(uint8_t, item, 0x04) = 0u;
         FIELD(uint8_t, item, 0xc5) = 1u;
@@ -105,7 +105,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self,
         FIELD(uint32_t, base, 0xa4) = ny;
     }
 
-    CALL_THIS(0x462730, self);
+    CALL(Deck_ResetFilterButtons, self);
 
     FIELD(uint32_t, base, 0xc0) = 0u;
     FIELD(uint32_t, base, 0xc4) = 1u;
@@ -146,7 +146,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, DeckFilter_Ctor_4621c0, (uint32_t *self,
         int32_t hy = (int32_t)arg3Slot / 2;
         uint32_t fy = FIELD(uint32_t, base, 0x1a4) + (uint32_t)hy;
         uint32_t globalThis = GAME_VAR(uint32_t, 0x5f33e4);
-        CALL_THIS(0x47fcb0, globalThis, fx, fy);
+        CALL(sub_47fcb0, globalThis, fx, fy);
     }
 
     return self;

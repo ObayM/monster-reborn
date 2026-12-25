@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* scans two groups of five entries and posts an event when a flagged entry maps to value 0x15 */
-GAME_FN(0x59ccf0, CDECLCALL, void, CheckFlags_PostEvent_59ccf0, (void)) {
+GAME_FN(0x59ccf0, CDECLCALL, void, CheckFlags_PostEvent, (void)) {
     uint32_t group;
 
     for (group = 0; group < 2; group++) {
@@ -21,9 +21,9 @@ GAME_FN(0x59ccf0, CDECLCALL, void, CheckFlags_PostEvent_59ccf0, (void)) {
             uint32_t value = *(uint16_t *)(ptr - 6) & 0xfffu;
 
             if (value != 0 && (*ptr & 2u) != 0) {
-                if ((uint16_t)CALL_CDECL(0x4025d0, value) == 0x15) {
+                if ((uint16_t)CALL(Bits_Get20, value) == 0x15) {
                     uint32_t arg1 = (group != 0) ? 0x80b1u : 0xb1u;
-                    CALL_CDECL(0x5b9170, arg1, index, 1, 0);
+                    CALL(Event_Post_5b9170, arg1, index, 1, 0);
                 }
             }
 

@@ -8,7 +8,7 @@ typedef struct OwnedPtr {
 } OwnedPtr;
 _Static_assert(offsetof(OwnedPtr, ptr) == 4, "OwnedPtr");
 
-GAME_FN(0x40f0d0, THISCALL, OwnedPtr *, OwnedPtr_MoveAssign_40f0d0, (OwnedPtr *self, OwnedPtr *other)) {
+GAME_FN(0x40f0d0, THISCALL, OwnedPtr *, OwnedPtr_MoveAssign, (OwnedPtr *self, OwnedPtr *other)) {
     if (self != other) {
         void *old = self->ptr;
         if (old != other->ptr) {

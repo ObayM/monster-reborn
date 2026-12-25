@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Builds a temporary shared reference around a newly created object, passes it to this->vtable[2], then releases it. */
-GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach_48eb20, (uint32_t self, uint32_t arg)) {
+GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach, (uint32_t self, uint32_t arg)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t alloc;
     uint32_t obj;
@@ -14,12 +14,12 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach_48eb20, (uint32_t s
     uint32_t o;
     uint32_t ovt;
 
-    CALL_THIS(0x496670, (uint8_t *)0x5f3418);
+    CALL(CriticalSection_Enter, (uint8_t *)0x5f3418);
 
-    alloc = CALL_CDECL(0x54a1d0, 0x18u);
+    alloc = CALL(new_54a1d0, 0x18u);
     FIELD(uint32_t, frame, 0x8) = alloc;
     if (alloc != 0) {
-        obj = CALL_THIS(0x48e700, (void *)(uintptr_t)alloc, arg);
+        obj = CALL(Create_48e700, (void *)(uintptr_t)alloc, arg);
     } else {
         obj = 0;
     }
@@ -58,5 +58,5 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, Object_CreateAndAttach_48eb20, (uint32_t s
     FIELD(uint32_t, frame, 0x10) = 0;
     FIELD(uint32_t, frame, 0xc) = 0x5da448u;
 
-    return CALL_THIS(0x496680, 0x5f3418u);
+    return CALL(CriticalSection_Leave, 0x5f3418u);
 }

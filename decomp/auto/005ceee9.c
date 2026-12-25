@@ -50,7 +50,7 @@ GAME_FN(0x5ceee9, CDECLCALL, uint32_t, FloatToDecimal_5ceee9, (uint32_t p1, uint
             len = 6;
         }
 
-        CALL_CDECL(0x5c91b0, out + 4, s);
+        CALL(strcpy_5c91b0, out + 4, s);
         out[3] = len;
         return 0;
     }
@@ -69,11 +69,11 @@ GAME_FN(0x5ceee9, CDECLCALL, uint32_t, FloatToDecimal_5ceee9, (uint32_t p1, uint
         FIELD(uint32_t, work, 6) = p2;
         FIELD(uint32_t, work, 2) = p1;
 
-        CALL_CDECL(0x5cf79f, work, (uint32_t)(-(int32_t)(int16_t)exp_result), 1);
+        CALL(sub_5cf79f, work, (uint32_t)(-(int32_t)(int16_t)exp_result), 1);
 
         if ((uint16_t)FIELD(uint16_t, work, 10) >= 0x3fff) {
             exp_result++;
-            CALL_CDECL(0x5cf57f, work, ten);
+            CALL(ld12mul_5cf57f, work, ten);
         }
 
         FIELD(uint16_t, out, 0) = (uint16_t)exp_result;
@@ -103,13 +103,13 @@ GAME_FN(0x5ceee9, CDECLCALL, uint32_t, FloatToDecimal_5ceee9, (uint32_t p1, uint
             FIELD(uint16_t, work, 10) = 0;
 
             for (int i = 0; i < 8; i++) {
-                CALL_CDECL(0x5ce8f6, work);
+                CALL(UInt96_Shl1, work);
             }
 
             if (delta < 0) {
                 uint32_t n = ((uint32_t)(-delta)) & 0xffu;
                 while (n != 0) {
-                    CALL_CDECL(0x5ce924, work);
+                    CALL(ShiftRight96_5ce924, work);
                     n--;
                 }
             }
@@ -126,10 +126,10 @@ GAME_FN(0x5ceee9, CDECLCALL, uint32_t, FloatToDecimal_5ceee9, (uint32_t p1, uint
                     FIELD(uint32_t, temp, 4) = FIELD(uint32_t, work, 4);
                     FIELD(uint32_t, temp, 8) = FIELD(uint32_t, work, 8);
 
-                    CALL_CDECL(0x5ce8f6, work);
-                    CALL_CDECL(0x5ce8f6, work);
-                    CALL_CDECL(0x5ce898, work, temp);
-                    CALL_CDECL(0x5ce8f6, work);
+                    CALL(UInt96_Shl1, work);
+                    CALL(UInt96_Shl1, work);
+                    CALL(add_12, work, temp);
+                    CALL(UInt96_Shl1, work);
 
                     {
                         uint8_t d = work[11];

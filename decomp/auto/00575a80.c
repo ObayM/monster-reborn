@@ -15,5 +15,5 @@ GAME_FN(0x575a80, CDECLCALL, uint32_t, sub_575a80, (uint32_t param_1, uint32_t *
 
     uint32_t p2 = (high << 8) | ((((uint32_t)param_1 & 1u) | 0x16u));
 
-    return CALL_CDECL(0x5b9170, 0x8eu, p2, p3, param_3);
+    return CALL(Event_Post_5b9170, 0x8eu, p2, p3, param_3);
 }

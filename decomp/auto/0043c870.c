@@ -6,7 +6,7 @@ GAME_FN(0x43c870, THISCALL, void, sub_43c870, (uint32_t *self)) {
     uint32_t w, idx, bit;
     uint32_t base = (uint32_t)self;
 
-    CALL_THIS(0x418b60, self);
+    CALL(Anim_Update, self);
 
     v = FIELD(int32_t, base, 0xb8);
     if (v < 0x28) {

@@ -15,7 +15,7 @@ GAME_FN(0x57bfb0, CDECLCALL, uint32_t, sub_57bfb0, (uint8_t *param1, uint32_t pa
     if (value == 0)
         return 0;
 
-    if (CALL_CDECL(0x56c460, side, idx) != 0)
+    if (CALL(sub_56c460, side, idx) != 0)
         return 0;
 
     if (side != 1u - (param1[2] & 1u))
@@ -24,6 +24,6 @@ GAME_FN(0x57bfb0, CDECLCALL, uint32_t, sub_57bfb0, (uint8_t *param1, uint32_t pa
     if ((table[offset + 6] & 2u) == 0)
         return 0;
 
-    r = CALL_CDECL(0x4026c0, value);
+    r = CALL(sub_4026c0, value);
     return ((r & 0xffffu) == 4u) ? 1u : 0u;
 }

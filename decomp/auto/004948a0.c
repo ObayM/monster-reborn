@@ -4,13 +4,13 @@
 struct str { uint32_t alloc; char *text; uint32_t len, room; };
 static void assign(struct str *s, const char *from, uint32_t n)
 {
-    if (n > 0xfffffffd) CALL_CDECL(0x5c1ad6);
+    if (n > 0xfffffffd) CALL(Xlen_5c1ad6);
     uint8_t *users = (uint8_t *)s->text - 1;
     if (s->text && *users && *users != 0xff) {
         if (!n) { --*users; s->text = 0; s->len = s->room = 0; return; }
-        CALL_THIS(0x402aa0, s, n);
-    } else if (!n) { CALL_THIS(0x402850, s, 1); return; }
-    else if (s->room > 0x1f || s->room < n) { CALL_THIS(0x402850, s, 1); CALL_THIS(0x402aa0, s, n); }
+        CALL(String_Copy, s, n);
+    } else if (!n) { CALL(RefString_Release, s, 1); return; }
+    else if (s->room > 0x1f || s->room < n) { CALL(RefString_Release, s, 1); CALL(String_Copy, s, n); }
     __builtin_memcpy(s->text, from, n);
     s->len = n;
     s->text[n] = 0;

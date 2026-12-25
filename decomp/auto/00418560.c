@@ -17,7 +17,7 @@ static void CopyBytes_418560(uint8_t *dst, const uint8_t *src, uint32_t n) {
 }
 
 /* singleton initializer: creates both card-list objects and loads their list files */
-GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit_418560, (uint8_t *self)) {
+GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit, (uint8_t *self)) {
     uint32_t old_count;
     uint8_t *objA;
     uint8_t *objB;
@@ -38,10 +38,10 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit_418560, (uint8_t *sel
     GAME_VAR(uint32_t, 0x5f2ff0) = old_count + 1;
 
     if (old_count == 0) {
-        objA = (uint8_t *)CALL_CDECL(0x54a1d0, 0x8c);
+        objA = (uint8_t *)CALL(new_54a1d0, 0x8c);
         if (objA != 0) {
-            CALL_THIS(0x417f80, objA);
-            CALL_THIS(0x44c710, objA + 0x5c);
+            CALL(sub_417f80, objA);
+            CALL(sub_44c710, objA + 0x5c);
             FIELD(uint32_t, objA, 0) = 0x5da4b0;
             FIELD(uint8_t, objA, 0x6c) = 0;
             FIELD(uint32_t, objA, 0x78) = 0;
@@ -49,24 +49,24 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit_418560, (uint8_t *sel
             FIELD(uint32_t, objA, 0x70) = 0;
             alloc8 = (uint8_t)ORIG_STACK(uint8_t, 0x13);
             FIELD(uint8_t, objA, 0x7c) = alloc8;
-            CALL_THIS(0x402850, objA + 0x7c, 0);
+            CALL(RefString_Release, objA + 0x7c, 0);
             FIELD(uint32_t, objA, 0) = 0x5da45c;
         } else {
             objA = 0;
         }
         GAME_VAR(uint32_t, 0x5f2ff8) = (uint32_t)objA;
 
-        objB = (uint8_t *)CALL_CDECL(0x54a1d0, 0x8c);
+        objB = (uint8_t *)CALL(new_54a1d0, 0x8c);
         if (objB != 0) {
-            CALL_THIS(0x417f80, objB);
-            CALL_THIS(0x44c710, objB + 0x5c);
+            CALL(sub_417f80, objB);
+            CALL(sub_44c710, objB + 0x5c);
             FIELD(uint32_t, objB, 0) = 0x5da4b0;
             FIELD(uint8_t, objB, 0x6c) = 0;
             FIELD(uint32_t, objB, 0x78) = 0;
             FIELD(uint32_t, objB, 0x74) = 0;
             FIELD(uint32_t, objB, 0x70) = 0;
             alloc8 = (uint8_t)ORIG_STACK(uint8_t, 0x13);
-            CALL_THIS(0x486050, objB + 0x7c, (uint32_t)&alloc8);
+            CALL(sub_486050, objB + 0x7c, (uint32_t)&alloc8);
             FIELD(uint32_t, objB, 0) = 0x5da45c;
         } else {
             objB = 0;
@@ -80,10 +80,10 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit_418560, (uint8_t *sel
         sbuf[2] = 0;
         sbuf[3] = 0;
         ((uint8_t *)sbuf)[0] = alloc8;
-        CALL_THIS(0x402850, (uint8_t *)sbuf, 0);
+        CALL(RefString_Release, (uint8_t *)sbuf, 0);
 
         len = Str_Length_418560((const char *)0x5eb89c);
-        ok = CALL_THIS(0x402980, (uint8_t *)sbuf, len, 1);
+        ok = CALL(StrBuf_Reserve, (uint8_t *)sbuf, len, 1);
         if ((uint8_t)ok != 0) {
             dst = (uint8_t *)sbuf[1];
             CopyBytes_418560(dst, (const uint8_t *)0x5eb89c, len);
@@ -98,10 +98,10 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardList_EnsureInit_418560, (uint8_t *sel
 
         alloc8 = (uint8_t)ORIG_STACK(uint8_t, 0x13);
         ((uint8_t *)sbuf)[0] = alloc8;
-        CALL_THIS(0x402850, (uint8_t *)sbuf, 0);
+        CALL(RefString_Release, (uint8_t *)sbuf, 0);
 
         len = Str_Length_418560((const char *)0x5eb884);
-        ok = CALL_THIS(0x402980, (uint8_t *)sbuf, len, 1);
+        ok = CALL(StrBuf_Reserve, (uint8_t *)sbuf, len, 1);
         if ((uint8_t)ok != 0) {
             dst = (uint8_t *)sbuf[1];
             CopyBytes_418560(dst, (const uint8_t *)0x5eb884, len);

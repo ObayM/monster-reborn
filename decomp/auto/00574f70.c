@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* card/side event handler: resolves a card slot, posts an event, then triggers a follow-up action */
-GAME_FN(0x574f70, CDECLCALL, void, sub_574f70_574f70,
+GAME_FN(0x574f70, CDECLCALL, void, sub_574f70,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
     uint32_t off = (param_1 & 1u) * 0xd44u + param_2 * 0x90u;
@@ -15,8 +15,8 @@ GAME_FN(0x574f70, CDECLCALL, void, sub_574f70_574f70,
     uint32_t x;
     uint16_t v;
 
-    if ((CALL_CDECL(0x4025d0, param_4) & 0xffffu) == 0x16u) {
-        if (CALL_CDECL(0x56c460, param_1, param_2) != 0u)
+    if ((CALL(Bits_Get20, param_4) & 0xffffu) == 0x16u) {
+        if (CALL(sub_56c460, param_1, param_2) != 0u)
             return;
     }
     if (card == 0u)
@@ -38,8 +38,8 @@ GAME_FN(0x574f70, CDECLCALL, void, sub_574f70_574f70,
     v = (uint16_t)(v ^ (uint16_t)(x ^ (v & 0xffu)));
 
     if ((int32_t)param_2 < 5) {
-        if (CALL_CDECL(0x567620, card, 0) != 0u) {
-            if (CALL_CDECL(0x57ee80, esi, (uint32_t)(v & 0xffu), 0) != 0u)
+        if (CALL(Card_IsSpecial_567620, card, 0) != 0u) {
+            if (CALL(sub_57ee80, esi, (uint32_t)(v & 0xffu), 0) != 0u)
                 found = 1u;
         }
     }
@@ -49,7 +49,7 @@ GAME_FN(0x574f70, CDECLCALL, void, sub_574f70_574f70,
         uint32_t p3 = ((uint32_t)(uint8_t)~b >> 1) & 1u;
         uint32_t p4 = (arg4Zero && found) ? 1u : 0u;
         uint32_t p1 = (param_1 != 0u) ? 0x8080u : 0x80u;
-        CALL_CDECL(0x5b9170, p1, param_2, p3, p4);
+        CALL(Event_Post_5b9170, p1, param_2, p3, p4);
     }
 
     if ((int32_t)param_2 >= 5)
@@ -60,9 +60,9 @@ GAME_FN(0x574f70, CDECLCALL, void, sub_574f70_574f70,
             return;
         if (found == 0u)
             return;
-        CALL_CDECL(0x5ba490, esi, (uint32_t)(v & 0xffu), (uint32_t)v);
+        CALL(sub_5ba490, esi, (uint32_t)(v & 0xffu), (uint32_t)v);
     } else {
         uint32_t b = (uint32_t)GAME_VAR(uint8_t, 0xa577fa) & 1u;
-        CALL_CDECL(0x598590, b, 8u, (uint32_t)v);
+        CALL(sub_598590, b, 8u, (uint32_t)v);
     }
 }

@@ -11,16 +11,16 @@ GAME_FN(0x5a0010, CDECLCALL, uint32_t, sub_5a0010, (uint32_t param_1, uint32_t p
         return 0x1000;
     }
     if (idx == 1) {
-        r = CALL_CDECL(0x547ce0);
+        r = CALL(sub_547ce0);
         if (r == 0) {
             return 0;
         }
     }
     {
-        uint32_t flag = (uint8_t)(~GAME_VAR(uint8_t, 0xa54e5c)) & 1;
+        uint32_t flag = (uint8_t)(~GAME_VAR(uint8_t, Duel_Seats)) & 1;
         r = param_1;
         if (param_1 == flag) {
-            r = CALL_CDECL(0x547ce0);
+            r = CALL(sub_547ce0);
             if (r == 0) {
                 return 0;
             }

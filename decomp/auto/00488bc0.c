@@ -44,7 +44,7 @@ GAME_FN(0x488bc0, THISCALL, int32_t, sub_488bc0, (uint8_t *self)) {
         vt = *(uint32_t **)o;
         CALL_THIS(vt[0x38 / 4], o, &width, &height);
 
-        if (!((i == 5 && CALL_CDECL(0x5bedd0) == 0) ||
+        if (!((i == 5 && CALL(sub_5bedd0) == 0) ||
               x < left || x >= left + width ||
               y < top || y >= top + height)) {
             return i + 2;

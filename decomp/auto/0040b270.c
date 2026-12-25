@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* per-cell tick: advances a 2-state machine on the cell at (row,col), spawning an entry once */
-GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick_40b270, (void)) {
+GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
     uint32_t v = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t row = (v & 0xffff) >> 15;   /* 0 or 1 */
     uint32_t col = (v >> 16) & 0xffff;
@@ -15,7 +15,7 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick_40b270, (void)) {
 
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac);
     if ((state & 0x7f) == 0) {
-        uint32_t entry = CALL_CDECL(0x41cee0, row, col, 0);
+        uint32_t entry = CALL(Slot_GetEntry, row, col, 0);
         if (entry != 0) {
             uint32_t w = *(uint16_t *)((uint8_t *)0xa55d7a + idx);
             uint32_t n = ((w >> 2) & 0xf) + cnt;
@@ -31,7 +31,7 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick_40b270, (void)) {
         e ^= ecx;
         GAME_VAR(uint32_t, 0xa558ac) = e;
     } else if ((state & 0x7f) == 1) {
-        uint32_t r = CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((r & 0xff) != 0) return;
         GAME_VAR(uint32_t, 0xa558ac) = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfff;
     }

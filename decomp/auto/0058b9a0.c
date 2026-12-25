@@ -8,7 +8,7 @@ typedef struct {
 _Static_assert(offsetof(UnitState, id) == 0 && offsetof(UnitState, flags) == 2 && offsetof(UnitState, flags4) == 4, "UnitState");
 
 /* validates a unit descriptor against the side/slot tables and dispatches a mode-specific action */
-GAME_FN(0x58b9a0, CDECLCALL, uint16_t, Unit_CheckAndDispatch_58b9a0, (UnitState *p)) {
+GAME_FN(0x58b9a0, CDECLCALL, uint16_t, Unit_CheckAndDispatch, (UnitState *p)) {
     uint32_t f, side, idx, off, r;
 
     if (p->flags4 & 4) {
@@ -34,11 +34,11 @@ GAME_FN(0x58b9a0, CDECLCALL, uint16_t, Unit_CheckAndDispatch_58b9a0, (UnitState 
         if (n >= lim) {
             n = lim;
         }
-        r = CALL_CDECL(0x5bcdc0, other, n, 0, 1);
+        r = CALL(sub_5bcdc0, other, n, 0, 1);
         return r & 0xffff0000u;
     }
     case 0x80:
-        r = CALL_CDECL(0x579990, side, idx, 4, 0);
+        r = CALL(Flags_CheckAndUpdate, side, idx, 4, 0);
         return (r & 0xffff0000u) | 0x7fu;
     default:
         return 0;

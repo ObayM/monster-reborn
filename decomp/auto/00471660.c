@@ -17,7 +17,7 @@ static void LocalStr_Release(LocalStr *s)
         if (v != 0 && v != 0xff) {
             p[-1] = (uint8_t)(v - 1);
         } else {
-            CALL_CDECL(0x54a2d0, (uint32_t)(p - 1));
+            CALL(sub_54a2d0, (uint32_t)(p - 1));
         }
     }
 }
@@ -28,10 +28,10 @@ GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
     LocalStr s;
     s.alloc = ORIG_STACK(uint8_t, 0xf);
 
-    CALL_THIS(0x402850, (uint32_t)&s, 0u);
+    CALL(RefString_Release, (uint32_t)&s, 0u);
 
     if (FIELD(uint32_t, self, 0x2c8) == 0) {
-        CALL_THIS(0x402850, (uint32_t)&s, 1u);
+        CALL(RefString_Release, (uint32_t)&s, 1u);
         return 2;
     }
 
@@ -52,8 +52,8 @@ GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
 
         uint32_t list = FIELD(uint32_t, self, 0xdc8);
         uint32_t elemStr = FIELD(uint32_t, list + off, 4);
-        CALL_THIS(0x403f40, (uint32_t)&s, elemStr, 0u, GAME_VAR(uint32_t, 0x5da354));
-        CALL_THIS(0x4712a0, self, (uint32_t)&s);
+        CALL(String_AssignSub, (uint32_t)&s, elemStr, 0u, GAME_VAR(uint32_t, 0x5da354));
+        CALL_THIS(AT_Str_ExtractFilename, self, (uint32_t)&s);
 
         uint32_t other = FIELD(uint32_t, self, 0x2c4);
         if (other == 0)
@@ -62,7 +62,7 @@ GAME_FN(0x471660, THISCALL, uint32_t, sub_471660, (uint32_t self))
         if (sp == 0)
             sp = 0x5da40c;
 
-        if (CALL_CDECL(0x5cdb20, sp, other) == 0) {
+        if (CALL(StrICmp_5cdb20, sp, other) == 0) {
             LocalStr_Release(&s);
             return 1;
         }

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* CRT doexit(code, quick, retcaller): runs atexit/onexit tables, then exits the process */
-GAME_FN(0x5c7053, CDECLCALL, uint32_t, CRT_doexit_5c7053, (uint32_t code, int32_t quick, int32_t retcaller)) {
-    CALL_CDECL(0x5c70f8);
+GAME_FN(0x5c7053, CDECLCALL, uint32_t, CRT_doexit, (uint32_t code, int32_t quick, int32_t retcaller)) {
+    CALL(sub_5c70f8);
     if (GAME_VAR(uint32_t, 0xa539d0) == 1) {
         uint32_t proc = CALL_STD(GAME_VAR(uint32_t, 0x5da124));
         CALL_STD(GAME_VAR(uint32_t, 0x5da128), proc, code);
@@ -20,11 +20,11 @@ GAME_FN(0x5c7053, CDECLCALL, uint32_t, CRT_doexit_5c7053, (uint32_t code, int32_
                 p--;
             }
         }
-        CALL_CDECL(0x5c710a, 0x5eb400, 0x5eb408);
+        CALL(CallAllPtrs_5c710a, 0x5eb400, 0x5eb408);
     }
-    CALL_CDECL(0x5c710a, 0x5eb40c, 0x5eb414);
+    CALL(CallAllPtrs_5c710a, 0x5eb40c, 0x5eb414);
     if (retcaller != 0) {
-        return CALL_CDECL(0x5c7101);
+        return CALL(sub_5c7101);
     }
     GAME_VAR(uint32_t, 0xa539d0) = 1;
     return CALL_STD(GAME_VAR(uint32_t, 0x5da138), code);

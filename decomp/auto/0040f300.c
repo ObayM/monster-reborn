@@ -14,11 +14,11 @@ static void DStr_Append_40f300(DStr_40f300 *o, const char *s) {
     uint32_t n = 0;
     while (s[n] != 0) n++;
     if (GAME_VAR(uint32_t, 0x5da354) - o->len <= n) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     if (n != 0) {
         uint32_t newlen = o->len + n;
-        if ((uint8_t)CALL_THIS(0x402980, o, newlen, 0) != 0) {
+        if ((uint8_t)CALL(StrBuf_Reserve, o, newlen, 0) != 0) {
             char *d = o->ptr + o->len;
             uint32_t i;
             for (i = 0; i < n; i++) d[i] = s[i];
@@ -41,16 +41,16 @@ GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
     o.len = 0;
     o.cap = 0;
     while (base[n] != 0) n++;
-    CALL_THIS(0x412b10, &o, base, n);
+    CALL(String_AssignN, &o, base, n);
 
-    i = CALL_CDECL(0x40f2d0);
+    i = CALL(sub_40f2d0);
     DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, 0x5eb604 + i * 4));
     DStr_Append_40f300(&o, (const char *)0x5eb634);
     DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, 0x5ec68c + (uint32_t)idx * 4));
 
     *out = o.c;
-    CALL_THIS(0x402850, out, 0);
-    CALL_THIS(0x403f40, out, &o, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(RefString_Release, out, 0);
+    CALL(String_AssignSub, out, &o, 0, GAME_VAR(uint32_t, 0x5da354));
 
     if (o.ptr != 0) {
         rc = (uint8_t)o.ptr[-1];
@@ -58,7 +58,7 @@ GAME_FN(0x40f300, CDECLCALL, char *, sub_40f300, (char *out, int32_t idx)) {
             o.ptr[-1] = (char)(rc - 1);
             return out;
         }
-        CALL_CDECL(0x54a2d0, o.ptr - 1);
+        CALL(sub_54a2d0, o.ptr - 1);
     }
     return out;
 }

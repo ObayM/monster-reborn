@@ -28,6 +28,6 @@ GAME_FN(0x47e0f0, THISCALL, uint32_t, sub_47e0f0, (uint8_t *self, uint32_t idx))
     int32_t y = packed % 1000 + b / 2;
 
     uint32_t edx_arg = (b < 0) ? 0xffffffffu : 0u;
-    return CALL_FAST(0x47fc80, GAME_VAR(uint32_t, 0x5f33e4), edx_arg,
+    return CALL(sub_47fc80, GAME_VAR(uint32_t, 0x5f33e4), edx_arg,
                      (uint32_t)x, (uint32_t)y);
 }

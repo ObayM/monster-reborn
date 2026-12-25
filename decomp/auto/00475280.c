@@ -6,7 +6,7 @@ GAME_FN(0x475280, THISCALL, void, sub_475280, (uint8_t *self, void *arg)) {
     int32_t i;
     uint8_t *p;
 
-    CALL_THIS(0x461e40, self, arg, self + 0x2c8);
+    CALL(UI_DrawElement, self, arg, self + 0x2c8);
     if (FIELD(uint32_t, self, 0xc4) != 2) return;
     idx = FIELD(uint32_t, self, 0xbc);
     if ((int32_t)((const uint32_t *)0x5db7a0)[idx] <= 0) return;

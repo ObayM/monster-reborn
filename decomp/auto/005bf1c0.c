@@ -6,7 +6,7 @@ GAME_FN(0x5bf1c0, STDCALL, int *, sub_5bf1c0, (int *out, uint32_t flag)) {
     int b = GAME_VAR(int, 0x5f3000);
     int mul = 1;
     int add = -1;
-    if (flag == (GAME_VAR(uint32_t, 0xa54e5c) & 1)) {
+    if (flag == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
         mul = -1;
         add = 0;
     }

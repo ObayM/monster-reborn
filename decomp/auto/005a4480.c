@@ -12,9 +12,9 @@ GAME_FN(0x5a4480, CDECLCALL, uint32_t, sub_5a4480, (uint32_t p)) {
     while ((st & 0x7f00) <= 0x400) {
         uint32_t idx = (st >> 8) & 0x7f;
         uint32_t val = GAME_VAR(uint32_t, 0xa55d74 + idx * 0x90 + (p & 1) * 0xd44) & 0xfff;
-        if (CALL_CDECL(0x569790, p, idx, 0x16) != 0) {
-            CALL_CDECL(0x578390, p, val, idx);
-            CALL_CDECL(0x5779d0, p, idx, 0, 0);
+        if (CALL(sub_569790, p, idx, 0x16) != 0) {
+            CALL(sub_578390, p, val, idx);
+            CALL(sub_5779d0, p, idx, 0, 0);
             AdvanceIdx_5a4480();
             return 0;
         }

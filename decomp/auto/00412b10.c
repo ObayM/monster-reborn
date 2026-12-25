@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* std::string-style assign(const char *src, size_t n) on a ref-counted string */
-GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN_412b10, (uint32_t self, const uint8_t *src, uint32_t n)) {
+GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN, (uint32_t self, const uint8_t *src, uint32_t n)) {
     uint8_t *buf;
     uint8_t rc;
     uint32_t cnt;
@@ -11,17 +11,17 @@ GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN_412b10, (uint32_t self, con
     const uint8_t *s8;
 
     if (n > 0xfffffffdu) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
     buf = FIELD(uint8_t *, self, 4);
     if (buf == 0 || (rc = buf[-1]) == 0 || rc == 0xff) {
         if (n == 0) {
-            CALL_THIS(0x402850, self, 1);
+            CALL(RefString_Release, self, 1);
             return self;
         }
         if (!(FIELD(uint32_t, self, 0xc) <= 0x1f && n <= FIELD(uint32_t, self, 0xc))) {
-            CALL_THIS(0x402850, self, 1);
-            CALL_THIS(0x402aa0, self, n);
+            CALL(RefString_Release, self, 1);
+            CALL(String_Copy, self, n);
         }
     } else {
         if (n == 0) {
@@ -31,7 +31,7 @@ GAME_FN(0x412b10, THISCALL, uint32_t, String_AssignN_412b10, (uint32_t self, con
             FIELD(uint32_t, self, 0xc) = 0;
             return self;
         }
-        CALL_THIS(0x402aa0, self, n);
+        CALL(String_Copy, self, n);
     }
     d32 = FIELD(uint32_t *, self, 4);
     s32 = (const uint32_t *)src;

@@ -10,7 +10,7 @@ struct RefNode {
 _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && offsetof(RefNode, prev) == 0xc, "RefNode");
 
 /* copies the ref node at the selected index of the vector at +0xdc8 into a local, runs two calls with it, then releases it */
-GAME_FN(0x472060, THISCALL, void, sub_472060_472060, (uint8_t *self)) {
+GAME_FN(0x472060, THISCALL, void, sub_472060, (uint8_t *self)) {
     RefNode local;
     int32_t idx;
     local.vtbl = 0x5db8e8;
@@ -39,22 +39,22 @@ GAME_FN(0x472060, THISCALL, void, sub_472060_472060, (uint8_t *self)) {
                     elem->prev = &local;
                 }
                 local.obj = elem->obj;
-                p = CALL_THIS(0x477c20, &local);
+                p = CALL(sub_477c20, &local);
                 tmp[0] = *(uint8_t *)p;
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
-                CALL_THIS(0x403f40, tmp, p, 0, GAME_VAR(uint32_t, 0x5da354));
-                CALL_THIS(0x471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             } else {
                 uint32_t tmp[4];
-                uint32_t p = CALL_THIS(0x477c20, &local);
+                uint32_t p = CALL(sub_477c20, &local);
                 tmp[0] = *(uint8_t *)p;
                 tmp[1] = 0;
                 tmp[2] = 0;
                 tmp[3] = 0;
-                CALL_THIS(0x403f40, tmp, p, 0, GAME_VAR(uint32_t, 0x5da354));
-                CALL_THIS(0x471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+                CALL(String_AssignSub, tmp, p, 0, GAME_VAR(uint32_t, 0x5da354));
+                CALL(sub_471460, self, tmp[0], tmp[1], tmp[2], tmp[3]);
             }
         }
     }
@@ -62,8 +62,8 @@ GAME_FN(0x472060, THISCALL, void, sub_472060_472060, (uint8_t *self)) {
     if (local.next != NULL) {
         if (local.next == &local) {
             if (local.obj != 0) {
-                CALL_THIS(0x402850, local.obj, 1);
-                CALL_CDECL(0x54a2d0, local.obj);
+                CALL(RefString_Release, local.obj, 1);
+                CALL(sub_54a2d0, local.obj);
                 return;
             }
         } else {

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* constructor for a deck detail bar UI object (sets vtable 0x5db888, builds "Mege/y/" + "deck_c/detail_bar.txt" string, sets layout fields) */
-GAME_FN(0x46e960, THISCALL, uint32_t, DeckDetailBar_Ctor_46e960, (uint8_t *self)) {
+GAME_FN(0x46e960, THISCALL, uint32_t, DeckDetailBar_Ctor, (uint8_t *self)) {
     uint32_t tmp1[4];
     uint32_t tmp2[4];
     uint32_t obj1[4];
@@ -15,7 +15,7 @@ GAME_FN(0x46e960, THISCALL, uint32_t, DeckDetailBar_Ctor_46e960, (uint8_t *self)
     uint32_t r1, r2, o;
     uint32_t *vt;
 
-    CALL_THIS(0x477730, self + 4, 0, 0);
+    CALL(ListNode_Init_477730, self + 4, 0, 0);
     FIELD(uint32_t, self, 0x20) = 0;
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;
@@ -34,32 +34,32 @@ GAME_FN(0x46e960, THISCALL, uint32_t, DeckDetailBar_Ctor_46e960, (uint8_t *self)
     FIELD(uint32_t, self, 0x5c) = 0x70;
     FIELD(uint32_t, self, 0x54) = 0;
 
-    o = CALL_CDECL(0x41c370);
-    CALL_THIS(0x477730, (uint32_t)tmp1, o, 0);
-    CALL_THIS(0x41c0c0, (uint32_t)self, tmp1[0], tmp1[1], tmp1[2], tmp1[3]);
+    o = CALL(sub_41c370);
+    CALL(ListNode_Init_477730, (uint32_t)tmp1, o, 0);
+    CALL(sub_41c0c0, (uint32_t)self, tmp1[0], tmp1[1], tmp1[2], tmp1[3]);
 
-    CALL_THIS(0x417f80, (uint32_t)sub);
-    CALL_THIS(0x44c710, (uint32_t)(sub + 0x5c));
+    CALL(sub_417f80, (uint32_t)sub);
+    CALL(sub_44c710, (uint32_t)(sub + 0x5c));
     FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
-    CALL_THIS(0x486050, (uint32_t)(sub + 0x7c), (uint32_t)&b1);
+    CALL(sub_486050, (uint32_t)(sub + 0x7c), (uint32_t)&b1);
     FIELD(uint32_t, sub, 0x00) = 0x5da45c;
     FIELD(uint32_t, self, 0x00) = 0x5db888;
 
-    r1 = CALL_THIS(0x40e960, (uint32_t)obj1, 0x5ec460, (uint32_t)&b2);
-    r2 = CALL_THIS(0x40e960, (uint32_t)obj2, 0x5eb5e0, (uint32_t)&b3);
-    CALL_CDECL(0x40eed0, (uint32_t)tmp2, r2, r1);
+    r1 = CALL(String_Construct, (uint32_t)obj1, 0x5ec460, (uint32_t)&b2);
+    r2 = CALL(String_Construct, (uint32_t)obj2, 0x5eb5e0, (uint32_t)&b3);
+    CALL(StrCopyAppend_40eed0, (uint32_t)tmp2, r2, r1);
 
     vt = (uint32_t *)FIELD(uint32_t, sub, 0x00);
     CALL_THIS(vt[0], (uint32_t)sub, tmp2[0], tmp2[1], tmp2[2], tmp2[3]);
 
-    CALL_THIS(0x402850, (uint32_t)obj2, 1);
-    CALL_THIS(0x402850, (uint32_t)obj1, 1);
+    CALL(RefString_Release, (uint32_t)obj2, 1);
+    CALL(RefString_Release, (uint32_t)obj1, 1);
 
-    o = CALL_THIS(0x417f40, (uint32_t)sub, 0);
+    o = CALL(sub_417f40, (uint32_t)sub, 0);
     vt = (uint32_t *)*(uint32_t *)o;
     CALL_THIS(vt[0x38 / 4], o, (uint32_t)&c1, (uint32_t)&D);
 

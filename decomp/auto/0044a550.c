@@ -18,12 +18,12 @@ GAME_FN(0x44a550, THISCALL, uint32_t, sub_44a550, (uint8_t *self, uint32_t skip)
         } else {
             i = 0;
             do {
-                CALL_THIS(0x44b690, self + 0x18, FIELD(uint32_t, self, 0x20), (uint32_t)(buf + i));
+                CALL(CharVec_Insert, self + 0x18, FIELD(uint32_t, self, 0x20), (uint32_t)(buf + i));
                 i++;
             } while (i < 8);
         }
         if ((uint8_t)skip == 0) {
-            if (CALL_THIS(0x45cd20, GAME_VAR(uint32_t, 0x5f32f0), (uint32_t)buf) != 0) {
+            if (CALL(Key_NotEqual, GAME_VAR(uint32_t, 0x5f32f0), (uint32_t)buf) != 0) {
                 return 10;
             }
         }
@@ -40,14 +40,14 @@ GAME_FN(0x44a550, THISCALL, uint32_t, sub_44a550, (uint8_t *self, uint32_t skip)
         } else {
             i = 0;
             do {
-                CALL_THIS(0x44b690, self + 0x18, FIELD(uint32_t, self, 0x20), dst + i);
+                CALL(CharVec_Insert, self + 0x18, FIELD(uint32_t, self, 0x20), dst + i);
                 i++;
             } while (i < 8);
         }
     }
-    CALL_CDECL(0x449ef0, (uint32_t)(self + 0x14), 0xa54e60);
+    CALL(Stream_XferRecord, (uint32_t)(self + 0x14), 0xa54e60);
     if (FIELD(uint8_t, self, 0x28) == 0) {
-        if (CALL_CDECL(0x5bea80) != 0) {
+        if (CALL(sub_5bea80) != 0) {
             return 0xb;
         }
     }

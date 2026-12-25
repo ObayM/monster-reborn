@@ -60,24 +60,24 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t total = maxn + oldCount;
         uint32_t allocCount = total;
         if ((int32_t)allocCount < 0) allocCount = 0;
-        uint32_t newStore = CALL_CDECL(0x54a1d0, allocCount << 4);
+        uint32_t newStore = CALL(new_54a1d0, allocCount << 4);
 
         uint32_t dest = newStore;
         uint32_t src = (uint32_t)self->begin;
         while (src != posAddr) {
-            CALL_CDECL(0x4433a0, (RefElem *)dest, (RefElem *)src);
+            CALL(Node_InitLink, (RefElem *)dest, (RefElem *)src);
             src += 16;
             dest += 16;
         }
         uint32_t cnt = n;
         while (cnt != 0) {
-            CALL_CDECL(0x4433a0, (RefElem *)dest, val);
+            CALL(Node_InitLink, (RefElem *)dest, val);
             dest += 16;
             cnt--;
         }
         uint32_t src2 = posAddr, tailEnd = (uint32_t)self->end;
         while (src2 != tailEnd) {
-            CALL_CDECL(0x4433a0, (RefElem *)dest, (RefElem *)src2);
+            CALL(Node_InitLink, (RefElem *)dest, (RefElem *)src2);
             src2 += 16;
             dest += 16;
         }
@@ -88,7 +88,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             CALL_THIS(e->vtbl[0], e, 0);
             p += 16;
         }
-        CALL_CDECL(0x54a2d0, self->begin);
+        CALL(sub_54a2d0, self->begin);
         beginAddr = (uint32_t)self->begin;
 
         uint32_t newEnd;
@@ -114,7 +114,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t s = endAddr - bytes;
         uint32_t d = endAddr;
         while (s != endAddr) {
-            CALL_CDECL(0x4433a0, (RefElem *)d, (RefElem *)s);
+            CALL(Node_InitLink, (RefElem *)d, (RefElem *)s);
             s += 16;
             d += 16;
         }
@@ -145,7 +145,7 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
             uint32_t s = posAddr;
             uint32_t d = posAddr + bytes;
             while (s != endAddr) {
-                CALL_CDECL(0x4433a0, (RefElem *)d, (RefElem *)s);
+                CALL(Node_InitLink, (RefElem *)d, (RefElem *)s);
                 s += 16;
                 d += 16;
             }
@@ -155,14 +155,14 @@ GAME_FN(0x4430c0, THISCALL, uint32_t, RefVec_InsertN_4430c0,
         uint32_t rem = n - tail2;
         uint32_t e = oldEnd;
         while (rem != 0) {
-            CALL_CDECL(0x4433a0, (RefElem *)e, val);
+            CALL(Node_InitLink, (RefElem *)e, val);
             e += 16;
             rem--;
         }
         uint32_t cur = posAddr;
         oldEnd = (uint32_t)self->end;
         while (cur != oldEnd) {
-            CALL_THIS(0x4433f0, (RefElem *)cur, val);
+            CALL(SharedRef_Assign, (RefElem *)cur, val);
             cur += 16;
         }
         uint32_t newEnd = (uint32_t)self->end + bytes;

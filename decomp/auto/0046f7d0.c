@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates cursor/selection state flags from the current object and coordinates */
-GAME_FN(0x46f7d0, THISCALL, void, sub_46f7d0_46f7d0, (uint8_t *self)) {
+GAME_FN(0x46f7d0, THISCALL, void, sub_46f7d0, (uint8_t *self)) {
     uint8_t *frame;
     uint8_t *obj;
     uint8_t *vt;
@@ -33,9 +33,9 @@ GAME_FN(0x46f7d0, THISCALL, void, sub_46f7d0_46f7d0, (uint8_t *self)) {
         (y < (int32_t)((uint32_t)FIELD(int32_t, self, 0xa4) + (uint32_t)FIELD(int32_t, self, 0x94)))) {
 
         self[0xcc] = 1;
-        CALL_THIS(0x46f970, self, FIELD(uint32_t, self, 0xa8), frame + 0x14);
+        CALL(Rect_FromIndex, self, FIELD(uint32_t, self, 0xa8), frame + 0x14);
 
-        edi = (uint8_t *)CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f3380),
+        edi = (uint8_t *)CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f3380),
                                    FIELD(uint32_t, self, 0x98));
         vt = *(uint8_t **)edi;
         CALL_THIS(*(uint32_t *)(vt + 0x40), edi);

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
+GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
     uint8_t *fr = (uint8_t *)guest_frame();
     uint32_t b3 = GAME_VAR(uint8_t, 0xa550a3);
     uint32_t ebx = GAME_VAR(uint32_t, 0xa550a0) & 0xffffu;
@@ -18,7 +18,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
 
     ebx >>= 15;
 
-    uint32_t r = CALL_CDECL(0x402460, var_10 & 0xfffu);
+    uint32_t r = CALL(Card_GetIntID, var_10 & 0xfffu);
     uint32_t old10 = *(volatile uint32_t *)(fr + 0x10);
     uint32_t new10 = (old10 & 0xfffff000u) | (r & 0xfffu);
     *(volatile uint32_t *)(fr + 0x10) = new10;
@@ -34,13 +34,13 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
         uint32_t a0c = *(volatile uint32_t *)(fr + 0x0c);
         uint32_t a18 = *(volatile uint32_t *)(fr + 0x18);
         uint32_t a14 = *(volatile uint32_t *)(fr + 0x14);
-        CALL_CDECL(0x568610, ebx, a0c, (uint32_t *)(fr + 0x10), a18, a14);
+        CALL(sub_568610, ebx, a0c, (uint32_t *)(fr + 0x10), a18, a14);
 
         uint32_t cur0c = *(volatile uint32_t *)(fr + 0x0c);
         uint32_t tbl_addr = 0xa55e00u + 0x90u * cur0c + 0xd44u * (ebx & 1u);
         GAME_VAR(uint32_t, tbl_addr) |= 0x20008u;
 
-        uint32_t ptr = CALL_CDECL(0x5700f0, ebx, cur0c, 0);
+        uint32_t ptr = CALL(sub_5700f0, ebx, cur0c, 0);
         uint32_t toff = 0xd44u * (ebx & 1u);
 
         uint32_t old = GAME_VAR(uint32_t, ptr);
@@ -58,12 +58,12 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
         cx = (cx << 6) | (ebx & 1u);
         *(volatile uint16_t *)(fr + 0x18) = (uint16_t)cx;
 
-        uint32_t obj = CALL_CDECL(0x54a1d0, 0x188);
+        uint32_t obj = CALL(new_54a1d0, 0x188);
         uint32_t res;
         if (obj == 0) {
             res = 0;
         } else {
-            res = CALL_THIS(0x44fcc0, (void *)obj, edi,
+            res = CALL(EffectSummonCtor_44fcc0, (void *)obj, edi,
                             (uint32_t *)(fr + 0x18));
         }
 
@@ -75,13 +75,13 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
         sr[3] = 0;
         sr[2] = 0;
 
-        CALL_THIS(0x544120, (void *)(fr + 0x1c), res);
+        CALL(SharedRef_Set, (void *)(fr + 0x1c), res);
 
         uint32_t endv = GAME_VAR(uint32_t, g + 0x1330u);
-        CALL_THIS(0x40c3e0, (void *)(g + 0x1328u), endv,
+        CALL(Vec16_Insert_40c3e0, (void *)(g + 0x1328u), endv,
                   (uint32_t *)(fr + 0x1c));
 
-        CALL_THIS(0x40c240, (void *)(fr + 0x1c));
+        CALL(SharedRef_Dtor_40c240, (void *)(fr + 0x1c));
 
         uint32_t g2 = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t vtbl = GAME_VAR(uint32_t, g2 + 0x3cu);
@@ -113,7 +113,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0_40a3c0, (void)) {
         cx = (cx << 6) | (ebx & 1u);
         *(volatile uint16_t *)(fr + 0x0c) = (uint16_t)cx;
 
-        CALL_CDECL(0x40ce70, edi, (uint32_t *)(fr + 0x0c));
+        CALL(sub_40ce70, edi, (uint32_t *)(fr + 0x0c));
 
         uint32_t eax = GAME_VAR(uint32_t, 0xa558ac);
         eax = eax ^ (((eax + 1u) ^ eax) & 0x7fu);

@@ -15,7 +15,7 @@ _Static_assert(sizeof(BitQuery) == 0x14 &&
                "BitQuery");
 
 /* queries a per-(row,column) bit through a helper taking a small state struct */
-GAME_FN(0x577bf0, CDECLCALL, uint32_t, sub_577bf0_577bf0, (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
+GAME_FN(0x577bf0, CDECLCALL, uint32_t, sub_577bf0, (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     BitQuery st;
     uint32_t bit = 1u << (((a1 << 4) + a2) & 31);
     uint32_t res;
@@ -27,6 +27,6 @@ GAME_FN(0x577bf0, CDECLCALL, uint32_t, sub_577bf0_577bf0, (uint32_t a1, uint32_t
     st.f2 = (uint16_t)((a3 ^ a1) & 1);
     st.f10 = 0;
 
-    res = CALL_CDECL(0x576960, (uint32_t)&st, bit, 0xe, 0);
+    res = CALL(sub_576960, (uint32_t)&st, bit, 0xe, 0);
     return ((res & bit) != 0) ? 1u : 0u;
 }

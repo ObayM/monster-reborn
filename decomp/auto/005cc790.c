@@ -5,7 +5,7 @@ GAME_FN(0x5cc790, CDECLCALL, uint8_t *, sub_5cc790, (void)) {
     uint8_t *p;
     uint8_t c;
     if (GAME_VAR(uint32_t, 0xa59704) == 0) {
-        CALL_CDECL(0x5c570f);
+        CALL(sub_5c570f);
     }
     p = GAME_VAR(uint8_t *, 0xa59710);
     c = *p;
@@ -14,7 +14,7 @@ GAME_FN(0x5cc790, CDECLCALL, uint8_t *, sub_5cc790, (void)) {
             c = p[1];
             p++;
             if (c == 0x22 || c == 0) break;
-            if (CALL_CDECL(0x5ce5ed, (uint32_t)c) != 0) p++;
+            if (CALL(sub_5ce5ed, (uint32_t)c) != 0) p++;
         }
         if (*p == 0x22) p++;
     } else if (c > 0x20) {

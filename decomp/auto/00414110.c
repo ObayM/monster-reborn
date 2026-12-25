@@ -29,7 +29,7 @@ GAME_FN(0x414110, THISCALL, void, sub_414110, (uint8_t *self)) {
             if (FIELD(int32_t, self, 0x24) != -1) {
                 uint32_t f = FIELD(uint32_t, self, 0x30 + (uint32_t)(FIELD(int32_t, self, 0x18) == 0) * 4);
                 if ((f & 2) != 0 || (uint8_t)(f & 0x1c) == 4) {
-                    uint8_t *r = (uint8_t *)CALL_CDECL(0x41cee0, FIELD(uint32_t, self, 0x20), 0, FIELD(uint32_t, self, 0x24));
+                    uint8_t *r = (uint8_t *)CALL(Slot_GetEntry, FIELD(uint32_t, self, 0x20), 0, FIELD(uint32_t, self, 0x24));
                     if (r) {
                         FIELD(uint32_t, r, 0x18) = 2;
                         FIELD(uint32_t, r, 0x1c) = 0x100;
@@ -41,7 +41,7 @@ GAME_FN(0x414110, THISCALL, void, sub_414110, (uint8_t *self)) {
                 int32_t side = FIELD(int32_t, self, 0x18);
                 uint32_t f = FIELD(uint32_t, self, 0x30 + side * 4);
                 if ((f & 2) != 0 || (uint8_t)(f & 0x1c) == 4) {
-                    uint8_t *r = (uint8_t *)CALL_CDECL(0x41cee0, (uint32_t)side, 0, FIELD(uint32_t, self, 0x1c));
+                    uint8_t *r = (uint8_t *)CALL(Slot_GetEntry, (uint32_t)side, 0, FIELD(uint32_t, self, 0x1c));
                     if (r) {
                         FIELD(uint32_t, r, 0x18) = 2;
                         FIELD(uint32_t, r, 0x1c) = 0x100;
@@ -65,12 +65,12 @@ GAME_FN(0x414110, THISCALL, void, sub_414110, (uint8_t *self)) {
                         b = 0xffffffff;
                     }
                     if (f & 0x10) b = 0xffffffff;
-                    CALL_THIS(0x47c4f0, (a << 6) + GAME_VAR(uint32_t, 0x5f3280) + 0xe68, (uint32_t)(-amt), b, 1);
+                    CALL(sub_47c4f0, (a << 6) + GAME_VAR(uint32_t, 0x5f3280) + 0xe68, (uint32_t)(-amt), b, 1);
                     flag = 0;
                 }
             }
             if (flag) {
-                CALL_CDECL(0x5c03d0, 0x10000009, 0);
+                CALL(sub_5c03d0, 0x10000009, 0);
             }
         }
         {

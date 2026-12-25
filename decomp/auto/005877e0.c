@@ -15,7 +15,7 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
 
     state = GAME_VAR(uint8_t, 0xa55c8a);
     if (state == 0x7e) {
-        eax = CALL_CDECL(0x579890);
+        eax = CALL(sub_579890);
         return eax & 0xffff0000u;
     }
 
@@ -24,27 +24,27 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
             return 0;
         }
 
-        eax = CALL_CDECL(0x56a000, esi);
+        eax = CALL(CountActiveSlots_56a000, esi);
         if ((int32_t)eax < 3) {
             return eax & 0xffff0000u;
         }
 
-        eax = CALL_CDECL(0x570b40, esi);
+        eax = CALL(sub_570b40, esi);
         if (eax == 0) {
             return 0;
         }
 
-        eax = CALL_CDECL(0x56cbd0, esi, 0x2e1);
+        eax = CALL(Player_CountCardsWithId_56cbd0, esi, 0x2e1);
         if (eax == 0) {
             return 0;
         }
 
-        eax = CALL_CDECL(0x56cbd0, esi, 0x2f4);
+        eax = CALL(Player_CountCardsWithId_56cbd0, esi, 0x2f4);
         if (eax == 0) {
             return 0;
         }
 
-        eax = CALL_CDECL(0x56cbd0, esi, 0x320);
+        eax = CALL(Player_CountCardsWithId_56cbd0, esi, 0x320);
         if (eax == 0) {
             return 0;
         }
@@ -55,7 +55,7 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
         c = (uint8_t)(((uint8_t)(a - 1u)) ^ a);
         GAME_VAR(uint16_t, 0xa55c8a) =
             (uint16_t)(GAME_VAR(uint16_t, 0xa55c8a) ^ (uint16_t)c);
-        CALL_CDECL(0x579810);
+        CALL(sub_579810);
     }
 
     w = GAME_VAR(uint16_t, 0xa55c8a);
@@ -71,10 +71,10 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
         id = p;
     }
 
-    eax = CALL_CDECL(0x402460, id);
-    r = CALL_CDECL(0x56cac0, esi, eax, &p);   /* the argument's slot gets the result */
+    eax = CALL(Card_GetIntID, id);
+    r = CALL(sub_56cac0, esi, eax, &p);   /* the argument's slot gets the result */
     if (r != 0) {
-        CALL_CDECL(0x5adb10, esi, &p, 1, 0x20, 0xe, esi);
+        CALL(sub_5adb10, esi, &p, 1, 0x20, 0xe, esi);
     }
 
     w = GAME_VAR(uint16_t, 0xa55c8a);

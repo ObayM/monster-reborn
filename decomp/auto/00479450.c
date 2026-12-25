@@ -10,7 +10,7 @@ struct ListNode_479450 {
 _Static_assert(offsetof(ListNode_479450, value) == 4 && offsetof(ListNode_479450, next) == 8 && offsetof(ListNode_479450, prev) == 0xc, "ListNode_479450");
 
 /* constructs a node and links it into the circular list of another node (copy-constructor style) */
-GAME_FN(0x479450, CDECLCALL, ListNode_479450 *, ListNode_CopyLink_479450, (ListNode_479450 *self, ListNode_479450 *src)) {
+GAME_FN(0x479450, CDECLCALL, ListNode_479450 *, ListNode_CopyLink, (ListNode_479450 *self, ListNode_479450 *src)) {
     if (self == NULL) {
         return self;
     }

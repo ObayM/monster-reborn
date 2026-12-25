@@ -12,7 +12,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
     if (state == 0) {
         uint32_t p;
         for (p = 0x5dd8d0u; p < 0x5dd980u; p += 8u) {
-            if (CALL_CDECL(0x5b5e00, player, p) != 0) {
+            if (CALL(sub_5b5e00, player, p) != 0) {
                 return 0;
             }
         }
@@ -38,21 +38,21 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
 
                 entry = GAME_VAR(uint32_t, 0xa56434u + (base_idx + i) * 4u);
                 card = entry & 0xfffu;
-                id = CALL_CDECL(0x4022e0, card) & 0xffffu;
+                id = CALL(Card_GetId, card) & 0xffffu;
                 flag = 0;
                 found = 0;
 
                 if (id >= 0x2d6u && (id <= 0x2d8u || id == 0x2feu)) {
-                    if (CALL_CDECL(0x5aee70, player, card, 1u) != 0) {
+                    if (CALL(sub_5aee70, player, card, 1u) != 0) {
                         uint32_t r;
-                        r = CALL_CDECL(0x5aae00, player, card);
+                        r = CALL(CanActivate_5aae00, player, card);
                         if (r != 0) {
                             if ((r & 0x400u) == 0) {
                                 flag = 1;
                             } else if ((r & 0x800u) == 0) {
                                 flag = 0;
                             } else {
-                                flag = CALL_CDECL(0x5ae270, player, card, 1u, 0u);
+                                flag = CALL(sub_5ae270, player, card, 1u, 0u);
                             }
                             found = 1;
                         }
@@ -132,22 +132,22 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                 entry = GAME_VAR(uint32_t, 0xa56434u + (base_idx + cur) * 4u);
                 card = entry & 0xfffu;
 
-                if (CALL_CDECL(0x570a10, player, card) != 0 &&
-                    CALL_CDECL(0x5b0380, player, card) != 0 &&
-                    CALL_CDECL(0x5685c0, card) == 0) {
+                if (CALL(sub_570a10, player, card) != 0 &&
+                    CALL(Card_CheckSlots, player, card) != 0 &&
+                    CALL(sub_5685c0, card) == 0) {
                     uint32_t flag;
                     uint32_t r;
                     uint32_t id;
                     int matched;
 
                     flag = 0;
-                    r = CALL_CDECL(0x4025d0, card) & 0xffffu;
+                    r = CALL(Bits_Get20, card) & 0xffffu;
                     if (r == 0x15u) {
                         flag = 1;
                     } else if (r == 0x16u) {
-                        if ((CALL_CDECL(0x402700, card) & 0xffffu) == 5u) {
+                        if ((CALL(sub_402700, card) & 0xffffu) == 5u) {
                             flag = 1;
-                        } else if (CALL_CDECL(0x5699c0, 0x49cu) != 0) {
+                        } else if (CALL(sub_5699c0, 0x49cu) != 0) {
                             flag = 1;
                         }
                     }
@@ -162,7 +162,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                         }
                     }
 
-                    id = CALL_CDECL(0x4022e0, card) & 0xffffu;
+                    id = CALL(Card_GetId, card) & 0xffffu;
                     matched = 0;
                     if (id == 0x136u) {
                         matched = 1;

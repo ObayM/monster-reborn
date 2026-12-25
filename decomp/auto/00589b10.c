@@ -11,11 +11,11 @@ GAME_FN(0x589b10, CDECLCALL, uint32_t, sub_589b10, (uint8_t *param_1)) {
     }
     g = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);
     if (g == 0x7f) {
-        r = CALL_CDECL(0x5bcdc0, bVar1, 1, 0, 1);
+        r = CALL(sub_5bcdc0, bVar1, 1, 0, 1);
         return (r & 0xffff0000u) | 0x7e;
     }
     if (g == 0x80) {
-        r = CALL_CDECL(0x5bce50, bVar1, 1, 1);
+        r = CALL(sub_5bce50, bVar1, 1, 1);
         return (r & 0xffff0000u) | 0x7f;
     }
     return 0;

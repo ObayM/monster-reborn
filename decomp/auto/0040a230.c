@@ -35,10 +35,10 @@ GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
         uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
         uint16_t local14 = (uint16_t)(((d4 >> 7) & 0x3eu) | (d4 & 1u));
 
-        uint32_t pool = CALL_CDECL(0x54a1d0, 0x20u);
+        uint32_t pool = CALL(new_54a1d0, 0x20u);
         uint32_t objval = 0;
         if (pool != 0u) {
-            objval = CALL_THIS(0x456490, pool, uVar2,
+            objval = CALL(CardList_Init_456490, pool, uVar2,
                                (uint32_t)(uintptr_t)&local14,
                                (uint32_t)(uintptr_t)&local18);
         }
@@ -60,8 +60,8 @@ GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
         }
 
         uint32_t end = *(uint32_t *)(uintptr_t)(vecBase + 8u);
-        (void)CALL_THIS(0x40c3e0, vecBase, end, (uint32_t)(uintptr_t)&ref);
-        (void)CALL_THIS(0x40c240, (uint32_t)(uintptr_t)&ref);
+        (void)CALL(Vec16_Insert_40c3e0, vecBase, end, (uint32_t)(uintptr_t)&ref);
+        (void)CALL(SharedRef_Dtor_40c240, (uint32_t)(uintptr_t)&ref);
         return;
     }
 
@@ -88,7 +88,7 @@ GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
         uint16_t wa6 = GAME_VAR(uint16_t, 0xa550a6);
         uint32_t arg3 = (end & 0xffff0000u) | (uint32_t)wa6;
 
-        (void)CALL_CDECL(0x56ab60, (uint32_t)wa4, (uint32_t)wa2, arg3);
+        (void)CALL(sub_56ab60, (uint32_t)wa4, (uint32_t)wa2, arg3);
 
         uint32_t cur = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = cur & 0xffffbfffu;

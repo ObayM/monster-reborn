@@ -36,7 +36,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
             idx += 0x10u;
         }
 
-        uint32_t locres = CALL_CDECL(0x568b90, wA4);
+        uint32_t locres = CALL(Card_GetMappedValue, wA4);
 
         uint32_t packed = ((bA6 * 2u) | (bA7 & 1u));
         packed <<= 13;
@@ -45,12 +45,12 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         packed |= (bA2 & 1u);
         FIELD(uint16_t, fr, 0x24) = (uint16_t)packed;
 
-        uint32_t mem = CALL_CDECL(0x54a1d0, 0x188u);
+        uint32_t mem = CALL(new_54a1d0, 0x188u);
         uint32_t obj2;
         if (mem == 0u) {
             obj2 = 0u;
         } else {
-            obj2 = CALL_THIS(0x44fcc0, (void *)mem, locres,
+            obj2 = CALL(EffectSummonCtor_44fcc0, (void *)mem, locres,
                              (uint32_t)(fr + 0x24));
         }
 
@@ -70,9 +70,9 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         }
 
         uint32_t pos = FIELD(uint32_t, base, 0x1330);
-        CALL_THIS(0x40c3e0, (void *)(base + 0x1328), pos,
+        CALL(Vec16_Insert_40c3e0, (void *)(base + 0x1328), pos,
                   (uint32_t)(fr + 0x30));
-        CALL_THIS(0x40c240, (void *)(fr + 0x30));
+        CALL(SharedRef_Dtor_40c240, (void *)(fr + 0x30));
 
         uint8_t *base3 = (uint8_t *)GAME_VAR(uint32_t, 0x5f3280);
         uint32_t vtbl3 = FIELD(uint32_t, base3, 0x3c);
@@ -104,16 +104,16 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
     }
 
     case 2: {
-        uint32_t r = CALL_CDECL(0x5687d0, wA4);
+        uint32_t r = CALL(Card_FindLocation, wA4);
         uint32_t high16 = r >> 16;
         uint32_t byte1 = (r >> 8) & 0xffu;
 
         FIELD(uint32_t, fr, 0x2c) = high16;
         FIELD(uint16_t, fr, 0x28) = (uint16_t)byte1;
 
-        uint32_t q = CALL_CDECL(0x5700f0, r & 0xffu, byte1,
+        uint32_t q = CALL(sub_5700f0, r & 0xffu, byte1,
                                 high16 & 0xffffu);
-        CALL_CDECL(0x5675c0, 0xa558b0u, q);
+        CALL(CopyWord_5675c0, 0xa558b0u, q);
 
         uint32_t l30_old = FIELD(uint32_t, fr, 0x10);
         uint32_t l30_pack = ((byte1 & 0x1fu) | ((high16 & 0xffu) << 5)) << 1;
@@ -121,13 +121,13 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
                                   (l30_old & 0xc000u));
         FIELD(uint16_t, fr, 0x10) = l30;
 
-        uint32_t rv1 = CALL_CDECL(0x5703a0, l30 & 1u,
+        uint32_t rv1 = CALL(sub_5703a0, l30 & 1u,
                                   (l30 >> 1) & 0x1fu,
                                   (l30 >> 6) & 0xffu);
         l30 = (uint16_t)((l30 & 0xbfffu) | ((rv1 & 1u) << 14));
         FIELD(uint16_t, fr, 0x10) = l30;
 
-        uint32_t rv2 = CALL_CDECL(0x570420, l30 & 1u,
+        uint32_t rv2 = CALL(sub_570420, l30 & 1u,
                                   (l30 >> 1) & 0x1fu,
                                   (l30 >> 6) & 0xffu);
         l30 = (uint16_t)((l30 & 0x7fffu) | ((rv2 << 15) & 0xffffu));
@@ -146,22 +146,22 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint16_t l20 = (uint16_t)l20_pack;
         FIELD(uint16_t, fr, 0x20) = l20;
 
-        CALL_CDECL(0x570790, l30 & 1u,
+        CALL(sub_570790, l30 & 1u,
                    (l30 >> 1) & 0x1fu,
                    (l30 >> 6) & 0xffu);
 
         uint32_t packedAB =
             ((FIELD(uint8_t, fr, 0x14) & 0xffu) << 8) |
             (FIELD(uint8_t, fr, 0x18) & 0xffu);
-        CALL_CDECL(0x5708d0, l20 & 1u, (l20 >> 1) & 0x1fu,
+        CALL(sub_5708d0, l20 & 1u, (l20 >> 1) & 0x1fu,
                    packedAB, 0xa558b0u);
 
         uint32_t rec = GAME_VAR(uint32_t, 0xa558b0) & 0xfffu;
-        CALL_CDECL(0x40ce10, rec, (uint32_t)(fr + 0x10),
+        CALL(sub_40ce10, rec, (uint32_t)(fr + 0x10),
                    (uint32_t)(fr + 0x20));
 
         uint32_t fA3d = FIELD(uint32_t, fr, 0x24);
-        CALL_CDECL(0x570710, fA2, fA3d, 1u, 1u);
+        CALL(Flags_SetBit_570710, fA2, fA3d, 1u, 1u);
 
         uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
         st ^= ((st + 1u) ^ st) & 0x7fu;

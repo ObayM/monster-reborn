@@ -33,10 +33,10 @@ GAME_FN(0x443790, THISCALL, uint32_t, sub_443790, (Self *self, uint32_t arg1, ui
         return 0x80004005u;
     self->flag41 = 1;
     Target *t = self->target;
-    CALL_CDECL(0x5c31a0, t->buf, arg1, 0x103u);
+    CALL(Mbsncpy_5c31a0, t->buf, arg1, 0x103u);
     t->field14b = 0;
     self->target->field44 = arg2;
-    int32_t res = (int32_t)CALL_THIS(0x401240, self->target);
+    int32_t res = (int32_t)CALL(sub_401240, self->target);
     if (res >= 0) {
         SelfVtbl *vt = (SelfVtbl *)self->vtbl;
         CALL_THIS(vt->m4, (uint8_t *)self + 8);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a 16-bit id against a table entry and triggers an action; the low half of the return is always zero */
-GAME_FN(0x58ee30, CDECLCALL, uint32_t, sub_58ee30_58ee30, (void *param))
+GAME_FN(0x58ee30, CDECLCALL, uint32_t, sub_58ee30, (void *param))
 {
     uint32_t result = 0;
 
@@ -13,7 +13,7 @@ GAME_FN(0x58ee30, CDECLCALL, uint32_t, sub_58ee30_58ee30, (void *param))
         uint32_t value = FIELD(uint32_t, (void *)0xa55d74u, index * 4) & 0xfff;
 
         if ((uint16_t)value == FIELD(uint16_t, param, 0)) {
-            result = CALL_CDECL(0x576940, param, 0x04000400u) & 0xffff0000u;
+            result = CALL(sub_576940, param, 0x04000400u) & 0xffff0000u;
         }
     }
 

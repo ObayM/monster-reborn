@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* draws a source surface into a destination in randomized 4x2 tiles */
-GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
+GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom,
         (uint32_t arg0, uint32_t arg1, int32_t arg2, int32_t arg3,
          int32_t density, uint32_t mode, uint32_t extra, uint32_t last))
 {
@@ -60,7 +60,7 @@ GAME_FN(0x54f6b0, CDECLCALL, uint32_t, Surface_DrawTiledRandom_54f6b0,
                 int32_t densityTerm;
                 int32_t threshold;
 
-                rnd = CALL_CDECL(0x5c3c02) & 0xffu;
+                rnd = CALL(rand_5c3c02) & 0xffu;
                 w = (int32_t)arg1;
 
                 numerator = (int32_t)((((uint32_t)w - (uint32_t)x) - 1u) << 8);

@@ -26,7 +26,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
     }
 
     if (phase == 2) {
-        CALL_CDECL(0x5bcf00, (uint32_t)(flags & 1), 0xffffu, 1u);
+        CALL(sub_5bcf00, (uint32_t)(flags & 1), 0xffffu, 1u);
         GAME_VAR(uint16_t, 0xa55c8c) =
             AdvancePhaseState_57c6e0(GAME_VAR(uint16_t, 0xa55c8c));
         return 0;
@@ -36,7 +36,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
         return 1;
     }
 
-    if (CALL_CDECL(0x56a290, (uint32_t)(flags & 1), 0xffffffffu) == 0) {
+    if (CALL(sub_56a290, (uint32_t)(flags & 1), 0xffffffffu) == 0) {
         return -1;
     }
 
@@ -55,7 +55,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
             uint8_t kind2 = FIELD(uint8_t, gbase, 2 + i);
             if (kind2 == 0x15 || kind2 == 0x1c) {
                 uint32_t key = FIELD(uint32_t, gbase, 0x14 + ((uint32_t)i << 2)) & 0xffu;
-                uint32_t mapped = CALL_CDECL(0x568b90, key);
+                uint32_t mapped = CALL(Card_GetMappedValue, key);
                 if ((uint32_t)param_1[0] == mapped) {
                     found = 1;
                 }
@@ -70,25 +70,25 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
     }
 
     if (!found) {
-        uint32_t g = GAME_VAR(uint8_t, 0xa54e5c);
+        uint32_t g = GAME_VAR(uint8_t, Duel_Seats);
         uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
         if (((~bit) & 1u) != 0) {
-            CALL_CDECL(0x5bf800, 0x107u);
+            CALL(sub_5bf800, 0x107u);
         }
         return -1;
     }
 
-    uint32_t g = GAME_VAR(uint8_t, 0xa54e5c);
+    uint32_t g = GAME_VAR(uint8_t, Duel_Seats);
     uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
     if (bit == 0) {
         uint32_t id = (uint32_t)param_1[0];
-        uint32_t expanded = CALL_CDECL(0x402290, id);
+        uint32_t expanded = CALL(sub_402290, id);
         uint8_t *buf = (uint8_t *)guest_frame() + 0xc;
-        CALL_CDECL(0x5bdf40, buf, 0x17u, expanded);
-        CALL_CDECL(0x5bf800, buf);
-        CALL_CDECL(0x5bf9a0, 1u, 0u);
+        CALL(Format_ExpandString, buf, 0x17u, expanded);
+        CALL(sub_5bf800, buf);
+        CALL(SetGlobalPair_5bf9a0, 1u, 0u);
     } else {
-        uint32_t count = CALL_CDECL(0x569d50, (uint32_t)(param_1[1] & 1u));
+        uint32_t count = CALL(CountActiveSlots_569d50, (uint32_t)(param_1[1] & 1u));
         GAME_VAR(uint16_t, 0xa558b4) = ((int32_t)count > 1) ? 1 : 0;
     }
 

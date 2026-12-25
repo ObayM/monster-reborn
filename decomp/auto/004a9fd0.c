@@ -8,14 +8,14 @@ static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
     uint32_t n = from->len, npos = GAME_VAR(uint32_t, 0x5da354);
     if (npos < n) n = npos;
     if (to == from) {
-        CALL_THIS(0x412bb0, to, n, npos);
-        CALL_THIS(0x412bb0, to, 0, 0);
+        CALL(String_Erase, to, n, npos);
+        CALL(String_Erase, to, 0, 0);
         return;
     }
     if (n && n == from->len) {
         char *text = from->ptr ? from->ptr : (char *)0x5da40c;
         if ((uint8_t)text[-1] < 0xfe) {
-            CALL_THIS(0x402850, to, 1);
+            CALL(RefString_Release, to, 1);
             text = from->ptr ? from->ptr : (char *)0x5da40c;
             to->ptr = text;
             to->len = from->len;
@@ -24,11 +24,11 @@ static void assign_4a9fd0(Str_4a9fd0 *to, Str_4a9fd0 *from)
             return;
         }
     }
-    if ((uint8_t)CALL_THIS(0x402980, to, n, 1)) {
+    if ((uint8_t)CALL(StrBuf_Reserve, to, n, 1)) {
         const char *text = from->ptr ? from->ptr : (char *)0x5da40c;
         char *room = to->ptr;
         for (uint32_t i = 0; i < n; i++) room[i] = text[i];
-        CALL_THIS(0x402960, to, n);
+        CALL(sub_402960, to, n);
     }
 }
 
@@ -40,7 +40,7 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
     if (!kind) return 0;
     uint32_t holder = FIELD(uint32_t, self, 4);
     if (!holder || !CALL_STD(VIRTUAL(holder, 0x60), holder)) {
-        uint32_t screen = FIELD(uint32_t, CALL_CDECL(0x494470), 0x94);
+        uint32_t screen = FIELD(uint32_t, CALL(ThreadTable_FindCurrent_494470), 0x94);
         switch (screen) {
         case 2:
             if (kind == 2) {
@@ -65,19 +65,19 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
         uint32_t made = 0;
         if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
             uint8_t *box = (uint8_t *)guest_frame() + 0x2c;   /* gets into a list ordered by address */
-            CALL_THIS(0x4a9cc0, box);
+            CALL(sub_4a9cc0, box);
             uint32_t title = CALL_THIS(VIRTUAL(self, 0x40), self);
-            CALL_THIS(0x4abdd0, box, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), title);
-            made = CALL_THIS(0x4ad9c0, box, self, 0, 0, 0, 0, 0);
+            CALL(sub_4abdd0, box, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), title);
+            made = CALL(Surface_BlitConvert, box, self, 0, 0, 0, 0, 0);
             if (!made) {
                 CALL_THIS(VIRTUAL(self, 0xe0), self, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), self[0x78], self[0x7c]);
-                made = CALL_THIS(0x4ad9c0, self, box, 0, 0, 0, 0, 0);
+                made = CALL(Surface_BlitConvert, self, box, 0, 0, 0, 0, 0);
             }
-            CALL_THIS(0x4a9db0, box);
+            CALL(sub_4a9db0, box);
         }
         if (!made) {
-            CALL_THIS(0x4ac1b0, self, FIELD(uint32_t, self, 0x6c));
-            CALL_THIS(0x4ac110, self);
+            CALL(sub_4ac1b0, self, FIELD(uint32_t, self, 0x6c));
+            CALL(sub_4ac110, self);
             return 0;
         }
     }
@@ -88,18 +88,18 @@ GAME_FN(0x4a9fd0, THISCALL, uint32_t, sub_4a9fd0, (uint8_t *self))
         text.len = text.res = 0;
         assign_4a9fd0(&text, name);
         uint32_t flag = self[0x54], copy[4];
-        CALL_THIS(0x448b00, copy, &text);
+        CALL(Str_CopyCtor, copy, &text);
         result = CALL_THIS(VIRTUAL(self, 0xdc), self, copy[0], copy[1], copy[2], copy[3], flag);
         assign_4a9fd0(name, &text);
         if (text.ptr) {
             uint8_t shared = text.ptr[-1];
             if (shared && shared != 0xff) text.ptr[-1] = shared - 1;
-            else CALL_CDECL(0x54a2d0, text.ptr - 1);
+            else CALL(sub_54a2d0, text.ptr - 1);
         }
     } else if (FIELD(uint32_t, self, 0x3c) && FIELD(uint32_t, self, 0x40)) {
         CALL_THIS(VIRTUAL(self, 0xe0), self, FIELD(uint32_t, self, 0x3c), FIELD(uint32_t, self, 0x40), self[0x78], self[0x7c]);
     }
-    CALL_THIS(0x4ac1b0, self, FIELD(uint32_t, self, 0x6c));
-    CALL_THIS(0x4ac110, self);
+    CALL(sub_4ac1b0, self, FIELD(uint32_t, self, 0x6c));
+    CALL(sub_4ac110, self);
     return result | CALL_THIS(VIRTUAL(self, 0xd4), self);
 }

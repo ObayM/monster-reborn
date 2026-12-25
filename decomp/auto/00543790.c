@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* reads a line from an in-memory text buffer into dst (max size-1 chars); returns 0 on line end, 1 at EOF, 2 if truncated, 3 if no cursor */
-GAME_FN(0x543790, THISCALL, uint32_t, TextBuf_ReadLine_543790, (uint32_t self, char *dst, int32_t size)) {
+GAME_FN(0x543790, THISCALL, uint32_t, TextBuf_ReadLine, (uint32_t self, char *dst, int32_t size)) {
     char *p = FIELD(char *, self, 0x10);
     int32_t n;
     int32_t lim;

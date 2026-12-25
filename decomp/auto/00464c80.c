@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* adds param_4 to the count of the entry with the given key in the per-type list, creating the entry if missing; returns the new count (0 for the type-3 fast path) */
-GAME_FN(0x464c80, THISCALL, uint32_t, sub_464c80_464c80, (uint32_t self, int32_t type, int32_t key, int32_t amount)) {
+GAME_FN(0x464c80, THISCALL, uint32_t, sub_464c80, (uint32_t self, int32_t type, int32_t key, int32_t amount)) {
     int32_t i, n;
     uint32_t begin, vec, obj;
     uint32_t local[4];
@@ -40,7 +40,7 @@ GAME_FN(0x464c80, THISCALL, uint32_t, sub_464c80_464c80, (uint32_t self, int32_t
     else n = ((int32_t)(FIELD(uint32_t, vec, 8) - begin)) >> 4;
 
     if (i == n) {
-        uint32_t p = CALL_CDECL(0x54a1d0, 0xc);
+        uint32_t p = CALL(new_54a1d0, 0xc);
         if (p != 0) {
             FIELD(uint32_t, p, 4) = 1;
             FIELD(int32_t, p, 0) = key;
@@ -50,9 +50,9 @@ GAME_FN(0x464c80, THISCALL, uint32_t, sub_464c80_464c80, (uint32_t self, int32_t
         local[0] = 0x5db830;
         local[3] = 0;
         local[2] = 0;
-        CALL_THIS(0x544120, (uint32_t)&local[0], p);
-        CALL_THIS(0x477fa0, vec, FIELD(uint32_t, vec, 8), (uint32_t)&local[0]);
-        CALL_THIS(0x477a80, (uint32_t)&local[0]);
+        CALL(SharedRef_Set, (uint32_t)&local[0], p);
+        CALL(Vec16_Insert_477fa0, vec, FIELD(uint32_t, vec, 8), (uint32_t)&local[0]);
+        CALL(SharedRef_Dtor_477a80, (uint32_t)&local[0]);
     } else {
         obj = FIELD(uint32_t, FIELD(uint32_t, self, 0xb4 + type * 0x10) + i * 16, 4);
         FIELD(int32_t, obj, 4) = FIELD(int32_t, obj, 4) + amount;

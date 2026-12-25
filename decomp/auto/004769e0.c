@@ -16,23 +16,23 @@ static void destroy_shared_sub_4769e0(uint8_t *p)
             }
         }
     }
-    CALL_THIS(0x4a9db0, p + 0x10);
-    CALL_THIS(0x45cfe0, p);
+    CALL(sub_4a9db0, p + 0x10);
+    CALL(sub_45cfe0, p);
 }
 
 /* destructor: tears down the two shared sub-objects, an embedded array, a refcounted string and a vector */
-GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0_4769e0, (uint8_t *self))
+GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0, (uint8_t *self))
 {
     destroy_shared_sub_4769e0(self + 0x308);
     destroy_shared_sub_4769e0(self + 0x230);
-    CALL_STD(0x5c3c2d, self + 0xa8, 0x80, 3, 0x4a9db0);
+    CALL(VectorDtorIterator_5c3c2d, self + 0xa8, 0x80, 3, 0x4a9db0);
     {
         uint32_t p = FIELD(uint32_t, self, 0x90);
         if (p != 0) {
             uint8_t *q = (uint8_t *)(p - 1);
             uint8_t c = *q;
             if (c == 0 || c == 0xff) {
-                CALL_CDECL(0x54a2d0, q);
+                CALL(sub_54a2d0, q);
             } else {
                 *q = (uint8_t)(c - 1);
             }
@@ -46,21 +46,21 @@ GAME_FN(0x4769e0, THISCALL, uint32_t, sub_4769e0_4769e0, (uint8_t *self))
     {
         uint32_t a = FIELD(uint32_t, self, 0x70);
         uint32_t b = FIELD(uint32_t, self, 0x74);
-        uint32_t r = CALL_CDECL(0x479750, b, b, a);
-        CALL_STD(0x413a00, r, FIELD(uint32_t, self, 0x74));
+        uint32_t r = CALL(Range_MoveFlagPtr, b, b, a);
+        CALL(Range_DestroyObjects, r, FIELD(uint32_t, self, 0x74));
         FIELD(uint32_t, self, 0x74) = r;
         {
             uint32_t p = FIELD(uint32_t, self, 0x70);
             while (p != r) {
-                CALL_THIS(0x40f0a0, p, 0);
+                CALL(Obj_ScalarDelete_40f0a0, p, 0);
                 p += 8;
             }
         }
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0x70));
+        CALL(sub_54a2d0, FIELD(uint32_t, self, 0x70));
         FIELD(uint32_t, self, 0x70) = 0;
         FIELD(uint32_t, self, 0x74) = 0;
         FIELD(uint32_t, self, 0x78) = 0;
     }
-    CALL_THIS(0x549630, self + 0x10);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, self + 0x10);
+    return CALL(sub_45cfe0, self);
 }

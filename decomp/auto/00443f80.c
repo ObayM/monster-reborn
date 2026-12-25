@@ -23,7 +23,7 @@ _Static_assert(offsetof(LocalTmp, key) == 0 && offsetof(LocalTmp, out) == 4 &&
                offsetof(LocalTmp, node) == 8, "LocalTmp");
 
 /* pops one shared reference under a critical section and copies it to out */
-GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy_443f80, (uint8_t *self, SharedNode *out)) {
+GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy, (uint8_t *self, SharedNode *out)) {
     LocalTmp tmp;
 
     tmp.key = 0;
@@ -44,7 +44,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy_443f80, (uint8_t *
         uint32_t p4, p0, p0b, p4b;
         uint32_t *vt;
 
-        CALL_THIS(0x496670, self + 0x24);
+        CALL(CriticalSection_Enter, self + 0x24);
 
         pp = *(uint32_t **)(self + 0x1c);
         item = (uint8_t *)*pp;
@@ -55,7 +55,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy_443f80, (uint8_t *
                 SharedNode *n = tmp.node.next;
                 SharedNode *p = tmp.node.prev;
                 if (n == &tmp.node) {
-                    CALL_CDECL(0x54a2d0, tmp.node.field04);
+                    CALL(sub_54a2d0, tmp.node.field04);
                 } else {
                     n->prev = p;
                     p = tmp.node.prev;
@@ -82,7 +82,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy_443f80, (uint8_t *
         }
 
         tmp.key = (uint32_t)item;
-        helperRet = CALL_THIS(0x4443f0, &tmp.key, &tmp.out, 0);
+        helperRet = CALL(List_PopHead, &tmp.key, &tmp.out, 0);
         removed = (uint8_t *)(*(uint32_t *)helperRet);
 
         p4 = *(uint32_t *)(removed + 4);
@@ -94,10 +94,10 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy_443f80, (uint8_t *
 
         vt = *(uint32_t **)(removed + 8);
         CALL_THIS(vt[0], removed + 8, 0);
-        CALL_CDECL(0x54a2d0, removed);
+        CALL(sub_54a2d0, removed);
 
         *(uint32_t *)(self + 0x20) = *(uint32_t *)(self + 0x20) - 1;
-        CALL_THIS(0x496680, self + 0x24);
+        CALL(CriticalSection_Leave, self + 0x24);
     }
 
     {
@@ -131,7 +131,7 @@ GAME_FN(0x443f80, THISCALL, SharedNode*, SharedRef_PopAndCopy_443f80, (uint8_t *
 
         if (ecx_cleanup != 0) {
             if (ecx_cleanup == (uint32_t)&tmp.node) {
-                CALL_CDECL(0x54a2d0, v4);
+                CALL(sub_54a2d0, v4);
             } else {
                 SharedNode *n = (SharedNode *)ecx_cleanup;
                 SharedNode *tp;

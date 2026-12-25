@@ -13,8 +13,8 @@ GAME_FN(0x592040, CDECLCALL, uint32_t, CardIdMatchesList_592040, (uint32_t param
     while (i < (int)((GAME_VAR(uint32_t, 0xa55d3c) >> 24) & 3)) {
         uint16_t entry = entries[i];
         if (entry != 0) {
-            uint32_t a = CALL_CDECL(0x4022e0, (uint32_t)entry) & 0xffff;
-            uint32_t b = CALL_CDECL(0x4022e0, param) & 0xffff;
+            uint32_t a = CALL(Card_GetId, (uint32_t)entry) & 0xffff;
+            uint32_t b = CALL(Card_GetId, param) & 0xffff;
 
             if ((int32_t)b >= 2000) {
                 b -= 2000;

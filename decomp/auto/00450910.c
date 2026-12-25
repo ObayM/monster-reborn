@@ -24,13 +24,13 @@ GAME_FN(0x450910, THISCALL, uint32_t, sub_450910, (uint8_t *self)) {
         }
     }
 
-    CALL_THIS(0x4a9db0, (uint32_t *)(self + 0xac));
+    CALL(sub_4a9db0, (uint32_t *)(self + 0xac));
 
     obj = *(uint32_t *)(self + 0xa0);
     if (obj != 0) {
         uint8_t c = *(uint8_t *)(obj - 1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, obj - 1);
+            CALL(sub_54a2d0, obj - 1);
         } else {
             *(uint8_t *)(obj - 1) = (uint8_t)(c - 1);
         }
@@ -43,19 +43,19 @@ GAME_FN(0x450910, THISCALL, uint32_t, sub_450910, (uint8_t *self)) {
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint32_t *)(self + 0x20), 0x7fffffff);
 
     begin = *(uint32_t *)(self + 0x80);
-    CALL_THIS(0x413a00, (uint32_t *)(self + 0x7c), begin, *(uint32_t *)(self + 0x84));
+    CALL_THIS(AT_Range_DestroyObjects, (uint32_t *)(self + 0x7c), begin, *(uint32_t *)(self + 0x84));
     *(uint32_t *)(self + 0x84) = begin;
     it = *(uint32_t *)(self + 0x80);
     while (it != begin) {
-        CALL_THIS(0x40f0a0, (uint8_t *)it, 0);
+        CALL(Obj_ScalarDelete_40f0a0, (uint8_t *)it, 0);
         it += 8;
     }
 
-    CALL_CDECL(0x54a2d0, *(uint32_t *)(self + 0x80));
+    CALL(sub_54a2d0, *(uint32_t *)(self + 0x80));
     *(uint32_t *)(self + 0x80) = 0;
     *(uint32_t *)(self + 0x84) = 0;
     *(uint32_t *)(self + 0x88) = 0;
 
-    CALL_THIS(0x549630, (uint32_t *)(self + 0x20));
-    return CALL_THIS(0x45cfe0, (uint32_t *)self);
+    CALL(sub_549630, (uint32_t *)(self + 0x20));
+    return CALL(sub_45cfe0, (uint32_t *)self);
 }

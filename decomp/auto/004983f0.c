@@ -7,15 +7,15 @@ GAME_FN(0x4983f0, THISCALL, uint32_t, FillRectBlocks_4983f0, (uint32_t self, uin
         return 0xfffffffeu;
 
     uint32_t clipped[4];
-    volatile uint32_t *rect = (volatile uint32_t *)CALL_THIS(0x496c10, self, clipped, inRect);
+    volatile uint32_t *rect = (volatile uint32_t *)CALL(Rect_Clamp, self, clipped, inRect);
     int32_t x1 = (int32_t)rect[0];
     int32_t y = (int32_t)rect[1];
     int32_t x2 = (int32_t)rect[2];
     int32_t y2 = (int32_t)rect[3];
 
-    uint32_t surface = CALL_THIS(0x496c00, self);
+    uint32_t surface = CALL(sub_496c00, self);
     uint32_t pitch = FIELD(uint32_t, surface, 8);
-    uint32_t bits = CALL_THIS(0x497810, self);
+    uint32_t bits = CALL(sub_497810, self);
 
     if (y >= y2)
         return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* counts valid cards of a given id on one side's field that are not flagged and pass check 0x56b440 */
-GAME_FN(0x56d790, CDECLCALL, int32_t, sub_56d790_56d790, (uint32_t side, int32_t slot, int32_t id)) {
+GAME_FN(0x56d790, CDECLCALL, int32_t, sub_56d790, (uint32_t side, int32_t slot, int32_t id)) {
     uint32_t s = side & 1;
     int32_t count = 0;
     int32_t i = 0;
@@ -17,11 +17,11 @@ GAME_FN(0x56d790, CDECLCALL, int32_t, sub_56d790_56d790, (uint32_t side, int32_t
             uint32_t b = (uint32_t)(w >> 8);
             uint32_t off = a * 0xd44 + b * 0x90;
             uint32_t cid = FIELD(uint16_t, (uint8_t *)0xa55d74, off) & 0xfff;
-            uint32_t r = CALL_CDECL(0x4022e0, cid);
+            uint32_t r = CALL(Card_GetId, cid);
             if ((uint16_t)r == (uint16_t)id && (FIELD(uint8_t, (uint8_t *)0xa55e00, off) & 0x20) == 0) {
                 uint32_t d = FIELD(uint32_t, (uint8_t *)0xa55d74, off);
                 uint32_t arg2 = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
-                if (CALL_CDECL(0x56b440, cid, arg2) == 0)
+                if (CALL(sub_56b440, cid, arg2) == 0)
                     count++;
             }
         }

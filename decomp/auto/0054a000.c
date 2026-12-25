@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* LZSS-style decompressor: 4096-byte ring buffer in this+4, flag byte with 0xff00 sentinel, 12-bit offset / 4-bit length match codes */
-GAME_FN(0x54a000, THISCALL, uint32_t, Lzss_Decompress_54a000, (uint8_t *self, uint8_t *src, uint8_t **pdst, int32_t size, int32_t flag)) {
+GAME_FN(0x54a000, THISCALL, uint32_t, Lzss_Decompress, (uint8_t *self, uint8_t *src, uint8_t **pdst, int32_t size, int32_t flag)) {
     uint8_t *dst;
     uint32_t pos, flags, i;
     uint32_t k;
@@ -9,7 +9,7 @@ GAME_FN(0x54a000, THISCALL, uint32_t, Lzss_Decompress_54a000, (uint8_t *self, ui
         return 1;
     }
     if ((uint8_t)flag != 0) {
-        *pdst = (uint8_t *)CALL_CDECL(0x54a1d0, size);
+        *pdst = (uint8_t *)CALL(new_54a1d0, size);
     }
     dst = *pdst;
     for (k = 0; k < 0x404; k++) {

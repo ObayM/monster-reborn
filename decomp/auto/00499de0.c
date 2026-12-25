@@ -9,7 +9,7 @@ GAME_FN(0x499de0, THISCALL, uint32_t, sub_499de0,
     uint32_t r, w, h, self28, dstStride, q28, srcBase, dstBase, key;
 
     q = (uint8_t *)FIELD(uint32_t, arg1, 0x08);
-    r = CALL_THIS(0x497c60, self, arg1, arg2, arg3, arg4, arg5, arg6);
+    r = CALL(Rect_UpdateClipped, self, arg1, arg2, arg3, arg4, arg5, arg6);
     if (r != 0)
         return 0;
 

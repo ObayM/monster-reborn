@@ -6,14 +6,14 @@ GAME_FN(0x473690, THISCALL, uint32_t, sub_473690, (uint32_t self)) {
     uint8_t *s;
     uint8_t c;
 
-    CALL_STD(0x5c3c2d, self + 0xf0, 200, 2, 0x448080);
+    CALL(VectorDtorIterator_5c3c2d, self + 0xf0, 200, 2, 0x448080);
     end = FIELD(uint32_t, self, 0xe4);
     p = FIELD(uint32_t, self, 0xe0);
     while (p != end) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
         p += 0x10;
     }
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 0xe0));
+    CALL(sub_54a2d0, FIELD(uint32_t, self, 0xe0));
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;
@@ -24,7 +24,7 @@ GAME_FN(0x473690, THISCALL, uint32_t, sub_473690, (uint32_t self)) {
         s = (uint8_t *)(cur - 1);
         c = *s;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)s);
+            CALL(sub_54a2d0, (uint32_t)s);
         } else {
             *s = (uint8_t)(c - 1);
         }
@@ -38,18 +38,18 @@ GAME_FN(0x473690, THISCALL, uint32_t, sub_473690, (uint32_t self)) {
     a = FIELD(uint32_t, edi, 0x60);
     b = FIELD(uint32_t, edi, 0x64);
     esi = edi + 0x5c;
-    end = CALL_CDECL(0x479750, b, b, a);
-    CALL_STD(0x413a00, end, FIELD(uint32_t, esi, 8));
+    end = CALL(Range_MoveFlagPtr, b, b, a);
+    CALL(Range_DestroyObjects, end, FIELD(uint32_t, esi, 8));
     FIELD(uint32_t, esi, 8) = end;
     p = FIELD(uint32_t, esi, 4);
     while (p != end) {
-        CALL_THIS(0x40f0a0, p, 0);
+        CALL(Obj_ScalarDelete_40f0a0, p, 0);
         p += 8;
     }
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, esi, 4));
+    CALL(sub_54a2d0, FIELD(uint32_t, esi, 4));
     FIELD(uint32_t, esi, 4) = 0;
     FIELD(uint32_t, esi, 8) = 0;
     FIELD(uint32_t, esi, 0xc) = 0;
-    CALL_THIS(0x549630, edi);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, edi);
+    return CALL(sub_45cfe0, self);
 }

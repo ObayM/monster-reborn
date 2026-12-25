@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static void Call45c140(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, uint32_t *hi) {
-    uint64_t r = CALL_CDECL64(0x45c140, a, b, c);
+    uint64_t r = CALL64(sub_45c140, a, b, c);
     *lo = (uint32_t)r;
     *hi = (uint32_t)(r >> 32);
 }
@@ -14,7 +14,7 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
     uint32_t alloc2_buf;
     uint8_t *edi;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
 
     FIELD(uint32_t, self, 0x00) = 0x5dbd3c;
     FIELD(uint8_t, self, 0x10) = (uint8_t)param2;
@@ -23,8 +23,8 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
 
     edi = self + 0x28;
 
-    CALL_THIS(0x417f80, edi);
-    CALL_THIS(0x44c710, edi + 0x5c);
+    CALL(sub_417f80, edi);
+    CALL(sub_44c710, edi + 0x5c);
 
     FIELD(uint32_t, edi, 0x00) = 0x5da4b0;
     FIELD(uint8_t, edi, 0x6c) = 0;
@@ -32,7 +32,7 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
     FIELD(uint32_t, edi, 0x74) = 0;
     FIELD(uint32_t, edi, 0x70) = 0;
 
-    CALL_THIS(0x486050, edi + 0x7c, (uint8_t *)&param2);
+    CALL(sub_486050, edi + 0x7c, (uint8_t *)&param2);
 
     FIELD(uint32_t, edi, 0x00) = 0x5da45c;
     FIELD(uint32_t, self, 0x00) = 0x5dbd24;
@@ -49,7 +49,7 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
     FIELD(uint16_t, self, 0x24) = *(uint16_t *)param1;
 
     {
-        uint32_t s1 = CALL_THIS(0x40e960, (uint8_t *)str1, (const char *)0x5ec7a0, (uint8_t *)&param1);
+        uint32_t s1 = CALL(String_Construct, (uint8_t *)str1, (const char *)0x5ec7a0, (uint8_t *)&param1);
         uint32_t s2;
 
         ((uint8_t *)&alloc2_buf)[0] = ORIG_STACK(uint8_t, 0x13);
@@ -57,9 +57,9 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
         ((uint8_t *)&alloc2_buf)[2] = ORIG_STACK(uint8_t, 0x15);
         ((uint8_t *)&alloc2_buf)[3] = ORIG_STACK(uint8_t, 0x16);
 
-        s2 = CALL_THIS(0x40e960, (uint8_t *)str2, (const char *)0x5eb5e0, (uint8_t *)&alloc2_buf);
+        s2 = CALL(String_Construct, (uint8_t *)str2, (const char *)0x5eb5e0, (uint8_t *)&alloc2_buf);
 
-        CALL_CDECL(0x40eed0, (uint8_t *)block, s2, s1);
+        CALL(StrCopyAppend_40eed0, (uint8_t *)block, s2, s1);
 
         {
             uint32_t vtbl = FIELD(uint32_t, edi, 0x00);
@@ -68,14 +68,14 @@ GAME_FN(0x486d80, THISCALL, uint32_t, EffectCtor_486d80, (uint8_t *self, uint16_
         }
     }
 
-    CALL_THIS(0x402850, (uint8_t *)str2, 1);
-    CALL_THIS(0x402850, (uint8_t *)str1, 1);
+    CALL(RefString_Release, (uint8_t *)str2, 1);
+    CALL(RefString_Release, (uint8_t *)str1, 1);
 
     {
         int32_t counter = 0;
         uint32_t offset = 0xb4;
         do {
-            uint32_t r = CALL_THIS(0x55c140, (uint32_t *)0x5f25e8);
+            uint32_t r = CALL(MT_Next, (uint32_t *)0x5f25e8);
             uint32_t scale = (r & 0x1f) + 0x10;
             int32_t tmp = counter;
             int32_t sign = tmp >> 31;

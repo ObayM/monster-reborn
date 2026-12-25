@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
 /* destructor: resets vtable pointers, calls a cleanup, releases a global refcounted singleton, then base dtor */
-GAME_FN(0x4a6680, THISCALL, uint32_t, sub_4a6680_4a6680, (void *self)) {
+GAME_FN(0x4a6680, THISCALL, uint32_t, sub_4a6680, (void *self)) {
     FIELD(uint32_t, self, 0) = 0x5dc6ac;
     FIELD(uint32_t, self, 0x208) = 0x5dc6a8;
-    CALL_THIS(0x4a6810, self);
+    CALL(InputDevice_Release, self);
     GAME_VAR(int32_t, 0x5f6d50) = GAME_VAR(int32_t, 0x5f6d50) - 1;
     if (GAME_VAR(int32_t, 0x5f6d50) == 0) {
         uint8_t flag = GAME_VAR(uint8_t, 0x5f6d48);
@@ -19,5 +19,5 @@ GAME_FN(0x4a6680, THISCALL, uint32_t, sub_4a6680_4a6680, (void *self)) {
             GAME_VAR(void **, 0x5f6d4c) = NULL;
         }
     }
-    return CALL_THIS(0x548fb0, self);
+    return CALL(InitVtable_548fb0, self);
 }

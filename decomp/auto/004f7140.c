@@ -44,7 +44,7 @@ GAME_FN(0x4f7140, CDECLCALL, uint32_t, Surface_BlendRect_4f7140,
     int32_t rows;
     uint8_t *row;
 
-    out = (int32_t *)CALL_THIS(0x496c10, surface, rect, inRect);
+    out = (int32_t *)CALL(Rect_Clamp, surface, rect, inRect);
     base = *(uint8_t **)(surface + 4);
     stride = *(uint32_t *)(surface + 8);
 

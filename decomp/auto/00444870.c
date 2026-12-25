@@ -41,7 +41,7 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
     int32_t height = 300;
     int32_t scale = 0;
 
-    void *obj = (void *)CALL_THIS(0x417f40, self + 0x1c, 0);
+    void *obj = (void *)CALL(sub_417f40, self + 0x1c, 0);
     CALL_THIS(VFunc(obj, 0x38), obj, &v1c, &v14);
 
     if (arg2 == 0) {
@@ -52,8 +52,8 @@ GAME_FN(0x444870, THISCALL, void, sub_444870, (uint8_t *self, void *arg1, int32_
     } else if (arg2 > 0x80) {
         scale = (int32_t)((uint32_t)arg2 - 0x80u);
     } else if (arg2 >= 0x40) {
-        width = (int32_t)(CALL_THIS(0x55c140, (void *)0x5f25e8) % 17u + 0x188u);
-        height = (int32_t)(CALL_THIS(0x55c140, (void *)0x5f25e8) % 17u + 0x124u);
+        width = (int32_t)(CALL(MT_Next, (void *)0x5f25e8) % 17u + 0x188u);
+        height = (int32_t)(CALL(MT_Next, (void *)0x5f25e8) % 17u + 0x124u);
     }
 
     uint8_t *p24 = *(uint8_t **)(self + 0x24);

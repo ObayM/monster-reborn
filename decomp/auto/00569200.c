@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* removes the first entry matching the key from the selected array and shifts the rest down */
-GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch_569200, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t idx = param_1 & 1;
     uint32_t off = idx * 0xd44;
     uint32_t i = 0;
@@ -10,7 +10,7 @@ GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch_569200, (uint32_t param
         return 0;
 
     for (;;) {
-        uint32_t r = CALL_CDECL(0x44baa0);
+        uint32_t r = CALL(sub_44baa0);
         uint32_t v = *(uint32_t *)(0xa566b4 + off + i * 4);
         int match;
 
@@ -29,7 +29,7 @@ GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch_569200, (uint32_t param
             if ((int32_t)j < (int32_t)cnt) {
                 uint32_t p = 0xa566b4 + off + j * 4;
                 do {
-                    CALL_CDECL(0x5675c0, p, p + 4);
+                    CALL(CopyWord_5675c0, p, p + 4);
                     j++;
                     p += 4;
                     cnt = (*(uint16_t *)(0xa55d6a + off)) >> 8;

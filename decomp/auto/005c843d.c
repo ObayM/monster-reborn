@@ -6,7 +6,7 @@ GAME_FN(0x5c843d, CDECLCALL, void, sub_5c843d, (const char *buf, int count, uint
         count--;
         int32_t c = (int8_t)*buf;
         buf++;
-        CALL_CDECL(0x5c83d7, c, arg, state);
+        CALL(Stream_PutCharCount, c, arg, state);
         if (*state == -1) {
             return;
         }

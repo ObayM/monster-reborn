@@ -32,7 +32,7 @@ static int RunObjs_405cb0(void) {
 /* state machine step for a pending card/summon action driven by globals 0xa550a0/0xa550a4 and 0xa558ac */
 GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     uint32_t l28 = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
-    uint32_t pa = CALL_CDECL(0x402460, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, 0xa550a0) >> 16));
+    uint32_t pa = CALL(Card_GetIntID, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, 0xa550a0) >> 16));
     uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t uVar12 = d4 & 0xff;
     uint32_t l24 = (d4 >> 8) & 0xff;
@@ -40,8 +40,8 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     uint32_t l14 = d4 >> 24;
     uint32_t l20 = 5;
     if ((int32_t)l24 >= 5) l24 -= 5;
-    if ((uint16_t)CALL_CDECL(0x4025d0, pa) == 0x16 &&
-        (uint16_t)CALL_CDECL(0x402700, pa) == 2) {
+    if ((uint16_t)CALL(Bits_Get20, pa) == 0x16 &&
+        (uint16_t)CALL(sub_402700, pa) == 2) {
         l20 = 10;
         l24 = 0;
     }
@@ -50,11 +50,11 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     if (st == 0) {
         if (l14 == 0) {
             if (uVar11 == 0) {
-                uint32_t r = CALL_CDECL(0x4022e0, pa);
-                CALL_CDECL(0x403c50, l28, r & 0xffff);
+                uint32_t r = CALL(Card_GetId, pa);
+                CALL(sub_403c50, l28, r & 0xffff);
             } else {
-                uint32_t r = CALL_CDECL(0x4022e0, pa);
-                CALL_CDECL(0x403bc0, l28, r & 0xffff);
+                uint32_t r = CALL(Card_GetId, pa);
+                CALL(sub_403bc0, l28, r & 0xffff);
             }
         }
         Advance_405cb0();
@@ -71,9 +71,9 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
             uint32_t obj, base;
             SRef_405cb0 s;
             l14 = (l14 & 0xffff0000u) | (w & 0xffff);
-            obj = CALL_CDECL(0x54a1d0, 0x144);
+            obj = CALL(new_54a1d0, 0x144);
             if (obj != 0) {
-                obj = CALL_THIS(0x44efd0, obj, pa & 0xffff, (uint32_t)&l14);
+                obj = CALL(DuelEffect_Ctor, obj, pa & 0xffff, (uint32_t)&l14);
             }
             base = GAME_VAR(uint32_t, 0x5f3280);
             s.obj = 0;
@@ -86,15 +86,15 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
                 s.prev = &s;
                 s.next = &s;
             }
-            CALL_THIS(0x40c570, base + 0x1328, FIELD(uint32_t, base + 0x1328, 8), 1, (uint32_t)&s);
+            CALL(Vector_InsertN_40c570, base + 0x1328, FIELD(uint32_t, base + 0x1328, 8), 1, (uint32_t)&s);
             s.vtbl = 0x5da438;
-            CALL_THIS(0x443050, (uint32_t)&s);
+            CALL(SharedRef_Release, (uint32_t)&s);
             Advance_405cb0();
             return;
         }
         if (l14 == 0) {
-            uint32_t r = CALL_CDECL(0x4022e0, pa);
-            CALL_CDECL(0x403bf0, l28, r & 0xffff);
+            uint32_t r = CALL(Card_GetId, pa);
+            CALL(sub_403bf0, l28, r & 0xffff);
         }
         Advance_405cb0();
         return;
@@ -105,17 +105,17 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         uint32_t uStack1c = 0;
         uint16_t uStack2a;
         if (RunObjs_405cb0()) return;
-        CALL_CDECL(0x5675c0, 0xa558b0, 0xa56434 + 4 * (uVar12 + (l28 & 1) * 0x351));
+        CALL(CopyWord_5675c0, 0xa558b0, 0xa56434 + 4 * (uVar12 + (l28 & 1) * 0x351));
         w1 = (((uVar12 | (uVar11 << 9)) << 6) | (l28 & 1) | 0x16) & 0xffff;
         w2 = (((((l24 & 0xff) | (uVar11 << 9)) << 5) | (l20 & 0x1f)) << 1 | (l28 & 1)) & 0xffff;
         uStack1c = w1;
         uStack2a = (uint16_t)w2;
-        CALL_CDECL(0x570790, w1 & 1, (w1 >> 1) & 0x1f, (w1 >> 6) & 0xff);
+        CALL(sub_570790, w1 & 1, (w1 >> 1) & 0x1f, (w1 >> 6) & 0xff);
         sum = l20 + l24;
-        CALL_CDECL(0x5686e0, l28, sum, 0xa558b0, uVar11);
-        CALL_CDECL(0x40cdb0, pa, (uint32_t)&uStack1c, (uint32_t)&uStack2a);
+        CALL(sub_5686e0, l28, sum, 0xa558b0, uVar11);
+        CALL(sub_40cdb0, pa, (uint32_t)&uStack1c, (uint32_t)&uStack2a);
         if (l14 == 0 && uVar11 != 0) {
-            CALL_CDECL(0x570710, l28, sum, 1, 1);
+            CALL(Flags_SetBit_570710, l28, sum, 1, 1);
         }
         Advance_405cb0();
     }

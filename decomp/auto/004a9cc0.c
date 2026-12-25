@@ -26,7 +26,7 @@ GAME_FN(0x4a9cc0, THISCALL, uint32_t *, sub_4a9cc0, (uint32_t *self))
     *(uint32_t *)(p + 0x04) = 0;
     *(uint32_t *)(p + 0x08) = 0;
 
-    CALL_THIS(0x4aa4a0, self);
+    CALL(sub_4aa4a0, self);
 
     p[0x68] = 1;
     *(uint32_t *)(p + 0x6c) = 0;
@@ -42,7 +42,7 @@ GAME_FN(0x4a9cc0, THISCALL, uint32_t *, sub_4a9cc0, (uint32_t *self))
     *(uint32_t *)(p + 0x38) = 0;
 
     locals[0] = (uint32_t)self;
-    CALL_THIS(0x4ac3a0, (void *)0x5f6d78, &locals[2], &locals[0]);
+    CALL(Map_FindOrInsert_4ac3a0, (void *)0x5f6d78, &locals[2], &locals[0]);
 
     p[0x7a] = 0;
     return self;

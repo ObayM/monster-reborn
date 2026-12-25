@@ -30,7 +30,7 @@ GAME_FN(0x448080, THISCALL, uint32_t, sub_448080, (uint8_t *self)) {
     if (p != 0) {
         uint8_t c = FIELD(uint8_t, p - 1, 0);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             FIELD(uint8_t, p - 1, 0) = (uint8_t)(c - 1);
         }
@@ -44,17 +44,17 @@ GAME_FN(0x448080, THISCALL, uint32_t, sub_448080, (uint8_t *self)) {
     ebp = FIELD(uint32_t, base, 0x64);
     ebx = FIELD(uint32_t, base, 0x60);
     (void)ebp;
-    CALL_THIS(0x413a00, vec, ebx, FIELD(uint32_t, vec, 8));
+    CALL_THIS(AT_Range_DestroyObjects, vec, ebx, FIELD(uint32_t, vec, 8));
     FIELD(uint32_t, vec, 8) = ebx;
     ebp = FIELD(uint32_t, vec, 4);
     while (ebp != ebx) {
-        CALL_THIS(0x40f0a0, ebp, 0);
+        CALL(Obj_ScalarDelete_40f0a0, ebp, 0);
         ebp += 8;
     }
-    CALL_CDECL(0x54a2d0, FIELD(uint32_t, vec, 4));
+    CALL(sub_54a2d0, FIELD(uint32_t, vec, 4));
     FIELD(uint32_t, vec, 4) = 0;
     FIELD(uint32_t, vec, 8) = 0;
     FIELD(uint32_t, vec, 0xc) = 0;
-    CALL_THIS(0x549630, base);
-    return CALL_THIS(0x45cfe0, self);
+    CALL(sub_549630, base);
+    return CALL(sub_45cfe0, self);
 }

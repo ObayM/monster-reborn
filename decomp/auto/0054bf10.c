@@ -8,7 +8,7 @@ GAME_FN(0x54bf10, THISCALL, uint32_t, sub_54bf10, (uint8_t *self)) {
 
     *(uint32_t *)self = 0x5dcbb8u;
     *(uint32_t *)(self + 4) = 0x5dcba4u;
-    CALL_THIS(0x54c560, (void *)self);
+    CALL(sub_54c560, (void *)self);
 
     if (*(uint8_t *)(self + 0x1c4) != 0) {
         uint8_t *obj = *(uint8_t **)(self + 0x1c8);
@@ -22,7 +22,7 @@ GAME_FN(0x54bf10, THISCALL, uint32_t, sub_54bf10, (uint8_t *self)) {
     if (ptr != NULL) {
         count = *(uint8_t *)(ptr - 1);
         if (count == 0 || count == 0xff) {
-            CALL_CDECL(0x54a2d0, (void *)(ptr - 2));
+            CALL(sub_54a2d0, (void *)(ptr - 2));
         } else {
             *(uint8_t *)(ptr - 1) = (uint8_t)(count - 1);
         }
@@ -32,12 +32,12 @@ GAME_FN(0x54bf10, THISCALL, uint32_t, sub_54bf10, (uint8_t *self)) {
     *(uint32_t *)(self + 0x168) = 0;
     *(uint32_t *)(self + 0x16c) = 0;
 
-    CALL_THIS(0x540e80, (void *)(self + 0x130));
-    CALL_THIS(0x4969f0, (void *)(self + 0x114));
-    CALL_THIS(0x4a9db0, (void *)(self + 0x94));
-    CALL_THIS(0x4a9db0, (void *)(self + 0x14));
+    CALL(sub_540e80, (void *)(self + 0x130));
+    CALL(sub_4969f0, (void *)(self + 0x114));
+    CALL(sub_4a9db0, (void *)(self + 0x94));
+    CALL(sub_4a9db0, (void *)(self + 0x14));
 
-    result = CALL_THIS(0x549130, self ? (void *)(self + 4) : NULL);
+    result = CALL(Obj_Init_549130, self ? (void *)(self + 4) : NULL);
 
     *(uint32_t *)self = 0x5dc13cu;
     return result;

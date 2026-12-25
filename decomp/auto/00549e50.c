@@ -8,22 +8,22 @@ struct C54_Obj {
 };
 _Static_assert(offsetof(C54_Obj, ptr) == 4 && offsetof(C54_Obj, flag) == 8, "C54_Obj");
 
-/* destructor of an object holding a reference-counted buffer (frees via 0x55dc70) */
-GAME_FN(0x549e50, THISCALL, void *, C54_Destroy_549e50, (C54_Obj *self, uint32_t flags)) {
+/* destructor of an object holding a reference-counted buffer (frees via RefStr_Release) */
+GAME_FN(0x549e50, THISCALL, void *, C54_Destroy, (C54_Obj *self, uint32_t flags)) {
     uint32_t p = self->ptr;
     self->vtbl = 0x5dca48u;
     if (p != 0 && self->flag != 0) {
         if (p != 0) {
             uint32_t count = *(uint32_t *)(p - 4);
             uint32_t base = p - 4;
-            CALL_STD(0x5c3c2d, p, 0x10, count, 0x55dc70);
-            CALL_CDECL(0x54a2d0, base);
+            CALL(VectorDtorIterator_5c3c2d, p, 0x10, count, AT_RefStr_Release);
+            CALL(sub_54a2d0, base);
         }
         self->flag = 0;
     }
     self->ptr = 0;
     if (flags & 1) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
     return self;
 }

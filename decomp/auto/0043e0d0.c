@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Tests whether the current cursor position lies inside a centered rectangle. */
-GAME_FN(0x43e0d0, THISCALL, uint32_t, Rect_HitTestCursor_43e0d0, (uint8_t *self))
+GAME_FN(0x43e0d0, THISCALL, uint32_t, Rect_HitTestCursor, (uint8_t *self))
 {
     uint32_t obj = GAME_VAR(uint32_t, 0x5f33e0);
     uint32_t fn = *(uint32_t *)(*(uint32_t *)obj + 4);

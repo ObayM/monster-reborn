@@ -23,9 +23,9 @@ GAME_FN(0x40d840, THISCALL, void, sub_40d840, (uint32_t p)) {
         Y = (uint16_t)(((B ^ X) & 0x3e) ^ X);
 
         local = (p & 0xffff0000u) | Y;
-        CALL_THIS(0x41d160, self, GAME_VAR(uint32_t, 0xa5506c), (uint16_t *)&local);
+        CALL(sub_41d160, self, GAME_VAR(uint32_t, 0xa5506c), (uint16_t *)&local);
     } else {
-        if ((uint8_t)CALL_THIS(0x41d0c0, self) == 0) {
+        if ((uint8_t)CALL(sub_41d0c0, self) == 0) {
             GAME_VAR(uint16_t, 0xa5506a) &= 0xfffe;
         }
     }

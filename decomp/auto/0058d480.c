@@ -10,13 +10,13 @@ GAME_FN(0x58d480, CDECLCALL, uint16_t, sub_58d480, (void *p1, void *p2)) {
         uint32_t w;
         uint32_t r;
 
-        v = CALL_CDECL(0x4025d0, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
+        v = CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
         if (v >= 0x15u && v <= 0x16u) {
             w = FIELD(uint16_t, p2, 2);
-            CALL_CDECL(0x5b9170, (w << 15) | 0xb1u, (w >> 1) & 0x1fu, 1u, 0u);
+            CALL(Event_Post_5b9170, (w << 15) | 0xb1u, (w >> 1) & 0x1fu, 1u, 0u);
             FIELD(uint8_t, p2, 4) = (uint8_t)(FIELD(uint8_t, p2, 4) | 0x0eu);
             w = FIELD(uint16_t, p2, 2);
-            r = CALL_CDECL(0x5778b0, (uint32_t)p1, w & 1u, (w >> 1) & 0x1fu);
+            r = CALL(sub_5778b0, (uint32_t)p1, w & 1u, (w >> 1) & 0x1fu);
             return r & 0xffff0000u;
         }
     }
@@ -31,11 +31,11 @@ GAME_FN(0x58d480, CDECLCALL, uint16_t, sub_58d480, (void *p1, void *p2)) {
 
             if ((FIELD(uint32_t, (uint8_t *)0xa55d74, idx) & 0xfffu) != 0) {
                 uint32_t r;
-                CALL_CDECL(0x5b9170, ((w & 0xff01u) << 7) | 0xb1u, c, 1u, 0u);
+                CALL(Event_Post_5b9170, ((w & 0xff01u) << 7) | 0xb1u, c, 1u, 0u);
                 w = FIELD(uint16_t, p1, 0x10);
                 a = (w >> 8) & 1u;
                 c = (w >> 9) & 0xfu;
-                r = CALL_CDECL(0x5778b0, (uint32_t)p1, a, c);
+                r = CALL(sub_5778b0, (uint32_t)p1, a, c);
                 return r & 0xffff0000u;
             }
         }

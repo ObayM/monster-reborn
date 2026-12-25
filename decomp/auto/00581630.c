@@ -15,7 +15,7 @@ GAME_FN(0x581630, CDECLCALL, uint32_t, sub_581630, (uint8_t *obj)) {
     uint32_t i = 0;
     for (;;) {
         uint32_t val = (uint32_t)(*(uint16_t *)(table16 + block * 0xD44u + i * 4u)) & 0xFFFu;
-        uint32_t result = CALL_CDECL(0x4025d0, val);
+        uint32_t result = CALL(Bits_Get20, val);
 
         if ((uint16_t)result == 0x16u)
             return 1;

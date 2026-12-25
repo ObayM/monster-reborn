@@ -29,7 +29,7 @@ static uint32_t BlendPixel_4f73a0(uint32_t p, uint32_t c)
 
 GAME_FN(0x4f73a0, CDECLCALL, uint32_t, sub_4f73a0, (uint32_t unused1, Surface_4f73a0 *surf, uint32_t color, Rect4_4f73a0 *in_rect)) {
     int32_t rectbuf[4];
-    uint32_t rv = CALL_THIS(0x496c10, surf, rectbuf, in_rect);
+    uint32_t rv = CALL(Rect_Clamp, surf, rectbuf, in_rect);
     Rect4_4f73a0 *r = (Rect4_4f73a0 *)rv;
     int32_t stride = surf->stride;
     uint8_t *data = surf->data;
@@ -59,17 +59,17 @@ GAME_FN(0x4f73a0, CDECLCALL, uint32_t, sub_4f73a0, (uint32_t unused1, Surface_4f
                 uint32_t v;
 
                 v = BlendPixel_4f73a0(*(const uint32_t *)p & 0xffffffu, c);
-                CALL_THIS(0x4f6bb0, p, v);
+                CALL(sub_4f6bb0, p, v);
                 v = BlendPixel_4f73a0(*(const uint32_t *)q & 0xffffffu, c);
-                CALL_THIS(0x4f6bb0, q, v);
+                CALL(sub_4f6bb0, q, v);
                 v = BlendPixel_4f73a0(*(const uint32_t *)(q + 3) & 0xffffffu, c);
-                CALL_THIS(0x4f6bb0, q + 3, v);
+                CALL(sub_4f6bb0, q + 3, v);
                 v = BlendPixel_4f73a0(*(const uint32_t *)(q + 6) & 0xffffffu, c);
-                CALL_THIS(0x4f6bb0, q + 6, v);
+                CALL(sub_4f6bb0, q + 6, v);
                 v = BlendPixel_4f73a0(*(const uint32_t *)(q + 9) & 0xffffffu, c);
-                CALL_THIS(0x4f6bb0, q + 9, v);
+                CALL(sub_4f6bb0, q + 9, v);
                 v = BlendPixel_4f73a0(*(const uint32_t *)(q + 0xc) & 0xffffffu, c);
-                CALL_THIS(0x4f6bb0, q + 0xc, v);
+                CALL(sub_4f6bb0, q + 0xc, v);
                 v = BlendPixel_4f73a0(*(const uint32_t *)(q + 0xf) & 0xffffffu, c);
                 *(uint16_t *)(q + 0xf) = (uint16_t)v;
                 *(uint8_t *)(q + 0x11) = (uint8_t)(v >> 16);

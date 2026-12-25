@@ -120,7 +120,7 @@ GAME_FN(0x491220, THISCALL, uint32_t, Stream_Read_491220, (uint8_t *self, uint8_
                     uint32_t arg4 = s491220_rd32(thisp - 0x14);
                     uint32_t arg3 = s491220_rd32(thisp - 0x20);
                     uint32_t arg1 = s491220_rd32(thisp - 0x10);
-                    uint32_t out = CALL_THIS(0x4914b0, (void *)(uintptr_t)(thisp - 0x40),
+                    uint32_t out = CALL(AcmStream_Convert, (void *)(uintptr_t)(thisp - 0x40),
                                             arg1, vret, arg3, arg4);
                     s491220_wr32(thisp - 0x1c, out);
                     s491220_wr32(thisp - 0x18, 0);
@@ -178,7 +178,7 @@ GAME_FN(0x491220, THISCALL, uint32_t, Stream_Read_491220, (uint8_t *self, uint8_
                     uint32_t buf2b = s491220_rd32(thisp - 0x10);
                     local[1] = vret;
 
-                    uint32_t res = CALL_THIS(0x4914b0, (void *)(uintptr_t)(thisp - 0x40),
+                    uint32_t res = CALL(AcmStream_Convert, (void *)(uintptr_t)(thisp - 0x40),
                                              buf2b, vret, dest2, rem2);
 
                     if (local[1] != local[0] && s491220_rd8(thisp - 0x8) != 0) {

@@ -13,7 +13,7 @@ _Static_assert(offsetof(Rect32, left) == 0 && offsetof(Rect32, top) == 4 &&
 GAME_FN(0x4a9670, THISCALL, uint32_t, ScanWindows_4a9670, (uint8_t *self, uint8_t *arg)) {
     uint32_t hWnd = CALL_STD(GAME_VAR(uint32_t, 0x5da298), 0u); /* GetTopWindow(NULL) */
     while (hWnd != 0) {
-        if ((uint8_t)CALL_THIS(0x4a9630, self, hWnd) != 0) {
+        if ((uint8_t)CALL(Window_FindInChain, self, hWnd) != 0) {
             Rect32 rc;
             CALL_STD(GAME_VAR(uint32_t, 0x5da294), hWnd, &rc); /* GetWindowRect */
             if (rc.right > 0 && rc.bottom > 0) {
@@ -23,7 +23,7 @@ GAME_FN(0x4a9670, THISCALL, uint32_t, ScanWindows_4a9670, (uint8_t *self, uint8_
                     int32_t rw = (int32_t)((uint32_t)rc.right - (uint32_t)rc.left);
                     int32_t rh = (int32_t)((uint32_t)rc.bottom - (uint32_t)rc.top);
                     if (rw <= maxW && rh <= maxH) {
-                        CALL_THIS(0x4a7c10, arg, FIELD(uint32_t, arg, 8), 1u, &rc);
+                        CALL(Vec16_Insert_4a7c10, arg, FIELD(uint32_t, arg, 8), 1u, &rc);
                     }
                 }
             }

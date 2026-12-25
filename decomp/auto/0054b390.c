@@ -16,7 +16,7 @@ GAME_FN(0x54b390, THISCALL, void, sub_54b390, (uint8_t *self, uint32_t a0, uint3
 
     FIELD(uint8_t, self, 0x10) = 0;
     FIELD(uint8_t, self, 0x11) = 1;
-    CALL_THIS(0x54b5c0, self, 1);
+    CALL(sub_54b5c0, self, 1);
 
     dst = (ShRef_54b390 *)(self + 0x14);
     if (dst != L) {

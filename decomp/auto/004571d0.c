@@ -5,10 +5,10 @@ GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0,
     uint8_t *frame = (uint8_t *)guest_frame();
     uint8_t *edi = self + 0x28;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
     *(uint32_t *)(frame + 0x18) = (uint32_t)edi;
-    CALL_THIS(0x417f80, edi);
-    CALL_THIS(0x44c710, edi + 0x5c);
+    CALL(sub_417f80, edi);
+    CALL(sub_44c710, edi + 0x5c);
 
     *(uint32_t *)(edi + 0x00) = 0x5da4b0;
     *(uint8_t  *)(edi + 0x6c) = 0;
@@ -17,26 +17,26 @@ GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0,
     *(uint32_t *)(edi + 0x70) = 0;
 
     *(uint8_t *)(edi + 0x7c) = (uint8_t)arg0;
-    CALL_THIS(0x402850, edi + 0x7c, 0);
+    CALL(RefString_Release, edi + 0x7c, 0);
 
     *(uint32_t *)(edi + 0x00) = 0x5da45c;
-    CALL_THIS(0x4a9cc0, self + 0xb4);
+    CALL(sub_4a9cc0, self + 0xb4);
 
     *(uint32_t *)(self + 0x00) = 0x5db404;
 
-    uint32_t ret1 = CALL_THIS(0x40e960, frame + 0x38, 0x5eba6c, frame + 0x12);
+    uint32_t ret1 = CALL(String_Construct, frame + 0x38, 0x5eba6c, frame + 0x12);
     *(uint32_t *)(frame + 0x18) = ret1;
 
-    uint32_t ret2 = CALL_THIS(0x40e960, frame + 0x28, 0x5eb5e0, frame + 0x13);
+    uint32_t ret2 = CALL(String_Construct, frame + 0x28, 0x5eb5e0, frame + 0x13);
 
     uint32_t first_ptr = *(uint32_t *)(frame + 0x18);
     uint32_t tmp[4];
-    CALL_CDECL(0x40eed0, tmp, ret2, first_ptr);
+    CALL(StrCopyAppend_40eed0, tmp, ret2, first_ptr);
 
     CALL_THIS(*(uint32_t *)(*(uint32_t *)edi), edi, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-    CALL_THIS(0x402850, frame + 0x28, 1);
-    CALL_THIS(0x402850, frame + 0x38, 1);
+    CALL(RefString_Release, frame + 0x28, 1);
+    CALL(RefString_Release, frame + 0x38, 1);
 
     *(uint32_t *)(self + 0x0c) = 0x110;
     *(uint32_t *)(self + 0x10) = 0xffffff80;
@@ -46,7 +46,7 @@ GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0,
     uint32_t bits1 = (word >> 1) & 0x1fu;
     uint32_t bits6 = (word >> 6) & 0xffu;
 
-    uint64_t res = CALL_CDECL64(0x45c140, bit0, bits1, bits6);
+    uint64_t res = CALL64(sub_45c140, bit0, bits1, bits6);
     *(uint32_t *)(self + 0x20) = (uint32_t)res;
     *(uint32_t *)(self + 0x24) = (uint32_t)(res >> 32);
     *(uint32_t *)(self + 0x18) = arg1;

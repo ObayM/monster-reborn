@@ -27,6 +27,6 @@ GAME_FN(0x40b610, CDECLCALL, uint32_t, sub_40b610, (void)) {
     {
         uint32_t obj = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t p = FIELD(uint32_t, (void *)(uintptr_t)obj, 0x133c) + 0xac;
-        return CALL_THIS(0x48cbd0, (void *)(uintptr_t)p, edx);
+        return CALL(Tutorial_SetBustup, (void *)(uintptr_t)p, edx);
     }
 }

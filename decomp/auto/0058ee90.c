@@ -24,7 +24,7 @@ GAME_FN(0x58ee90, CDECLCALL, uint16_t, sub_58ee90, (uint8_t *param)) {
         cmd = ((uint32_t)al << 8) | 0x0du;
         word_arg = (carry_high & 0xffff0000u) | (uint32_t)FIELD(uint16_t, param, 0);
 
-        prev = CALL_CDECL(0x579790, (uint32_t)i, word_arg, cmd);
+        prev = CALL(Dispatch_579790, (uint32_t)i, word_arg, cmd);
         carry_high = prev;
     }
 

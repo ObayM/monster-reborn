@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* validates a descriptor and rule-table entry, then returns 2 if the helper lookup succeeds, else 0 */
-GAME_FN(0x582790, CDECLCALL, uint32_t, sub_582790_582790, (uint8_t *desc, uint32_t unused, uint32_t third)) {
+GAME_FN(0x582790, CDECLCALL, uint32_t, sub_582790, (uint8_t *desc, uint32_t unused, uint32_t third)) {
     uint16_t sel;
     uint16_t kind;
     uint16_t ctrl;
@@ -31,5 +31,5 @@ GAME_FN(0x582790, CDECLCALL, uint32_t, sub_582790_582790, (uint8_t *desc, uint32
     if ((rule & 1u) == 0) return 0;
     if ((rule & 2u) != 0) return 0;
 
-    return CALL_CDECL(0x56c510, side, idx) != 0 ? 2u : 0u;
+    return CALL(sub_56c510, side, idx) != 0 ? 2u : 0u;
 }

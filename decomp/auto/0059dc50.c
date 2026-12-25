@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* dispatches an event to the handler for a card id, returning 1 if unavailable */
-GAME_FN(0x59dc50, CDECLCALL, uint32_t, Card_DispatchHandler_59dc50, (uint16_t *card, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x59dc50, CDECLCALL, uint32_t, Card_DispatchHandler, (uint16_t *card, uint32_t param_2, uint32_t param_3)) {
     uint32_t fn;
     uint32_t packed;
     int32_t idx;
@@ -9,7 +9,7 @@ GAME_FN(0x59dc50, CDECLCALL, uint32_t, Card_DispatchHandler_59dc50, (uint16_t *c
     if (card == 0) {
         return 0;
     }
-    idx = (int32_t)CALL_CDECL(0x59dbe0, (uint32_t)*card);
+    idx = (int32_t)CALL(Card_FindIndex, (uint32_t)*card);
     if (idx < 0) {
         return 1;
     }

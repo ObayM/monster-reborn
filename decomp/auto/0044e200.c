@@ -26,8 +26,8 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
     FIELD(uint32_t, esi, 0x08) = 0;
     FIELD(uint32_t, esi, 0x0c) = 0;
 
-    CALL_THIS(0x564860, self + 0x40);
-    CALL_THIS(0x479b70, self + 0x11c);
+    CALL(sub_564860, self + 0x40);
+    CALL(sub_479b70, self + 0x11c);
 
     FIELD(uint32_t, self, 0x00) = 0;
     FIELD(uint32_t, self, 0x10) = 0xffffff;
@@ -48,10 +48,10 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
         uint32_t *p;
         uint32_t count;
 
-        CALL_STD(0x44eeb0, insert, vlast, insert + 1);
+        CALL(DwordRangeCopy_44eeb0, insert, vlast, insert + 1);
         cur = FIELD(uint32_t *, esi, 0x08);
         count = 1u - (uint32_t)((int32_t)((uint32_t)cur - (uint32_t)insert) >> 2);
-        CALL_STD(0x44eee0, cur, count, &fill);
+        CALL(FillDwords_44eee0, cur, count, &fill);
         endp = FIELD(uint32_t *, esi, 0x08);
         for (p = insert; p != endp; p++)
             *p = fill;
@@ -77,28 +77,28 @@ GAME_FN(0x44e200, THISCALL, uint8_t *, sub_44e200, (uint8_t *self)) {
                 c18 = 1;
         }
 
-        sz2 = CALL_THIS(0x44ee10, esi);
+        sz2 = CALL(Vector_Size, esi);
         sum = sz2 + c18;
         amt = ((int32_t)sum < 0) ? 0u : sum;
         amt <<= 2;
-        newbuf = (uint32_t *)CALL_CDECL(0x54a1d0, amt);
+        newbuf = (uint32_t *)CALL(new_54a1d0, amt);
 
         vf = FIELD(uint32_t *, esi, 0x04);
-        ptr = (uint32_t *)CALL_STD(0x44eeb0, vf, insert, newbuf);
-        CALL_STD(0x44eee0, ptr, 1, &fill);
+        ptr = (uint32_t *)CALL(DwordRangeCopy_44eeb0, vf, insert, newbuf);
+        CALL(FillDwords_44eee0, ptr, 1, &fill);
 
         vl = FIELD(uint32_t *, esi, 0x08);
-        CALL_STD(0x44eeb0, insert, vl, ptr + 1);
+        CALL(DwordRangeCopy_44eeb0, insert, vl, ptr + 1);
 
         vf = FIELD(uint32_t *, esi, 0x04);
         vl = FIELD(uint32_t *, esi, 0x08);
-        CALL_STD(0x45c9d0, vf, vl);
+        CALL(sub_45c9d0, vf, vl);
 
         vf = FIELD(uint32_t *, esi, 0x04);
-        CALL_CDECL(0x54a2d0, vf);
+        CALL(sub_54a2d0, vf);
 
         FIELD(uint32_t *, esi, 0x0c) = (uint32_t *)((uint32_t)newbuf + sum * 4);
-        sz2 = CALL_THIS(0x44ee10, esi);
+        sz2 = CALL(Vector_Size, esi);
         FIELD(uint32_t *, esi, 0x08) = (uint32_t *)((uint32_t)newbuf + sz2 * 4 + 4);
         FIELD(uint32_t *, esi, 0x04) = newbuf;
     }

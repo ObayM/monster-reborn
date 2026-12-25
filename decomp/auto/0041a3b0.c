@@ -17,7 +17,7 @@ GAME_FN(0x41a3b0, THISCALL, void, sub_41a3b0, (uint8_t *self, void *p)) {
     int32_t d4 = GAME_VAR(int32_t, 0x5f3004);
     int32_t d8 = GAME_VAR(int32_t, 0x5f3008);
     uint32_t di = *(uint16_t *)(0xa55d7a + (((v >> 6) & 0xff) + ((v >> 1) & 0x1f)) * 0x90 + (v & 1) * 0xd44);
-    uint32_t flag = (((uint32_t)~GAME_VAR(uint8_t, 0xa54e5c)) & 1) ^ (((uint32_t)~(uint32_t)v) & 1);
+    uint32_t flag = (((uint32_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1) ^ (((uint32_t)~(uint32_t)v) & 1);
     int32_t y = (1 - (int32_t)(flag * 2)) * (d8 / 2 - 5) + FIELD(int32_t, self, 0x34);
     int32_t count = (di >> 6) & 7;
     if (count == 0 && FIELD(int32_t, self, 0x18) != 4) return;
@@ -48,15 +48,15 @@ GAME_FN(0x41a3b0, THISCALL, void, sub_41a3b0, (uint8_t *self, void *p)) {
 
     uint8_t *tx = self + 0xac;
     uint8_t *obj = GAME_VAR(uint8_t *, 0x5f33ec);
-    FIELD(uint32_t, tx, 4) = CALL_THIS(0x417f40, obj, 8);
+    FIELD(uint32_t, tx, 4) = CALL(sub_417f40, obj, 8);
     obj = GAME_VAR(uint8_t *, 0x5f33ec);
     int32_t e = FIELD(int32_t, FIELD(void *, obj, 8), 0x44);
     FIELD(int32_t, tx, 8) = e;
     if (e == 0) e = 10;
     FIELD(int32_t, tx, 8) = e;
 
-    int32_t tw = (int32_t)CALL_THIS(0x4801e0, tx);
-    CALL_FAST(0x4803c0, tx, p, p, x, y - tw / 2, count, 0, 0);
+    int32_t tw = (int32_t)CALL(sub_4801e0, tx);
+    CALL_FAST(AT_sub_4803c0, tx, p, p, x, y - tw / 2, count, 0, 0);
 
     if (FIELD(int32_t, self, 0x18) != 4) return;
     if (FIELD(int32_t, self, 0x1c) < 0x100) return;

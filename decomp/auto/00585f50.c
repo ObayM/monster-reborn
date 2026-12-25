@@ -21,7 +21,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
         uint8_t flags = table[6 + table_off];
 
         if ((flags & 2u) != 0u) {
-            uint32_t id = CALL_CDECL(0x4022e0, card);
+            uint32_t id = CALL(Card_GetId, card);
             if ((id & 0xffffu) == 0x15bu) {
                 uint32_t side2 = (uint32_t)(((uint8_t *)self)[2] & 1u);
                 uint32_t shift = (uint32_t)slot + 0x10u - (side2 << 4);
@@ -33,7 +33,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
         slot += 1;
     }
 
-    uint32_t result = CALL_CDECL(0x576940, self, mask);
+    uint32_t result = CALL(sub_576940, self, mask);
 
     if (mask != 0u) {
         uint16_t w1 = self->v1;
@@ -49,7 +49,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
         uint32_t arg2 = (uint32_t)self->v0;
         uint32_t arg3 = (val << 4) | 3u;
 
-        result = CALL_CDECL(0x579790, arg1, arg2, arg3);
+        result = CALL(Dispatch_579790, arg1, arg2, arg3);
     }
 
     return result & 0xffff0000u;

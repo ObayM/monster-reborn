@@ -6,5 +6,5 @@ GAME_FN(0x55C2B0, THISCALL, uint32_t, sub_55c2b0, (uint32_t self)) {
     if ((v & 1) == 0) {
         GAME_VAR(uint8_t, 0xA585A8) = (uint8_t)(v | 1);
     }
-    return CALL_CDECL(0x5C387C, 0x4481F0);
+    return CALL(sub_5c387c, 0x4481F0);
 }

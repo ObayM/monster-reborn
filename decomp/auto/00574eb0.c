@@ -19,7 +19,7 @@ GAME_FN(0x574eb0, CDECLCALL, void, sub_574eb0, (uint32_t param_1, uint32_t param
                 uint32_t lo = ax & 0xffu;
                 uint32_t hi = (ax >> 8) & 0xffu;
 
-                CALL_CDECL(0x577840, lo, hi, 1u, cfg);
+                CALL(sub_577840, lo, hi, 1u, cfg);
             }
 
             ++i;

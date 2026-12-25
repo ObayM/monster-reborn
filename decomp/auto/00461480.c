@@ -6,17 +6,17 @@ GAME_FN(0x461480, THISCALL, uint8_t *, sub_461480, (uint8_t *self)) {
     uint32_t a = 0, b = 0;
     uint8_t *sub = self + 0x10;
 
-    CALL_THIS(0x45cf80, self, 1);
-    CALL_THIS(0x549520, sub);
+    CALL(sub_45cf80, self, 1);
+    CALL(sub_549520, sub);
     FIELD(uint32_t, sub, 0) = 0x5da504;
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_44c710, sub + 0x5c);
     FIELD(uint32_t, sub, 0) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
     FIELD(uint32_t, sub, 0x74) = 0;
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = uninit_byte;
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = 0x5da45c;
     FIELD(uint8_t, self, 0xb8) = 0;
     FIELD(uint32_t, self, 0xbc) = 0;

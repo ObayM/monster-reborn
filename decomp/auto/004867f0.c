@@ -10,7 +10,7 @@ _Static_assert(offsetof(HitLocal, x) == 0x00 &&
                offsetof(HitLocal, y) == 0x04 &&
                offsetof(HitLocal, ref) == 0x08, "HitLocal");
 
-GAME_FN(0x4867f0, THISCALL, void, HitTest_SetRegion_4867f0, (uint32_t *self)) {
+GAME_FN(0x4867f0, THISCALL, void, HitTest_SetRegion, (uint32_t *self)) {
     HitLocal loc = {0};
     uint32_t r, o, a, b, base, hi, c, num;
     int32_t sd, half;

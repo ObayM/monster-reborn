@@ -12,14 +12,14 @@ GAME_FN(0x5B1D60, CDECLCALL, uint32_t, sub_5b1d60, (uint8_t *param)) {
         uint32_t id = *(uint32_t *)(base + index) & 0xfffu;
 
         if (id != 0 && (*(uint8_t *)(base + index + 6) & 2u) != 0) {
-            uint32_t first = CALL_CDECL(0x402650, id) & 0xffffu;
+            uint32_t first = CALL(sub_402650, id) & 0xffffu;
             if (first != found) {
-                uint32_t second = CALL_CDECL(0x402650, id);
+                uint32_t second = CALL(sub_402650, id);
                 if ((second & 0xffffu) < 7u) {
                     if (found != 0) {
                         return 1;
                     }
-                    found = CALL_CDECL(0x402650, id) & 0xffffu;
+                    found = CALL(sub_402650, id) & 0xffffu;
                 }
             }
         }

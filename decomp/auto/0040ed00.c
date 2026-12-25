@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Clears an 8-byte entry and invokes the virtual deleting destructor of its object if present */
-GAME_FN(0x40ED00, THISCALL, uint32_t, Entry_ClearAndRelease_40ed00, (void *self, uint32_t index))
+GAME_FN(0x40ED00, THISCALL, uint32_t, Entry_ClearAndRelease, (void *self, uint32_t index))
 {
     uint32_t base = *(uint32_t *)((uint8_t *)self + 0x60);
     uint8_t *entry = (uint8_t *)(uint32_t)(base + index * 8);

@@ -7,7 +7,7 @@ GAME_FN(0x5cc7e8, CDECLCALL, void, SetupEnviron_5cc7e8, (void)) {
     int count = 0;
 
     if (GAME_VAR(uint32_t, 0xa59704) == 0) {
-        CALL_CDECL(0x5c570f);
+        CALL(sub_5c570f);
     }
     p = GAME_VAR(char *, 0xa53920);
     while (*p != '\0') {
@@ -15,29 +15,29 @@ GAME_FN(0x5cc7e8, CDECLCALL, void, SetupEnviron_5cc7e8, (void)) {
         if (*p != '=') {
             count++;
         }
-        len = CALL_CDECL(0x5c6070, p);
+        len = CALL(strlen_5c6070, p);
         p = p + len + 1;
     }
-    out = (uint32_t *)CALL_CDECL(0x5c5b32, (uint32_t)(count * 4 + 4));
+    out = (uint32_t *)CALL(malloc_5c5b32, (uint32_t)(count * 4 + 4));
     GAME_VAR(uint32_t *, 0xa539b0) = out;
     if (out == NULL) {
-        CALL_CDECL(0x5c5f60, 9);
+        CALL(amsg_exit, 9);
     }
     p = GAME_VAR(char *, 0xa53920);
     while (*p != '\0') {
-        uint32_t len = CALL_CDECL(0x5c6070, p) + 1;
+        uint32_t len = CALL(strlen_5c6070, p) + 1;
         if (*p != '=') {
-            uint32_t m = CALL_CDECL(0x5c5b32, len);
+            uint32_t m = CALL(malloc_5c5b32, len);
             *out = m;
             if (m == 0) {
-                CALL_CDECL(0x5c5f60, 9);
+                CALL(amsg_exit, 9);
             }
-            CALL_CDECL(0x5c91b0, *out, (uint32_t)p);
+            CALL(strcpy_5c91b0, *out, (uint32_t)p);
             out++;
         }
         p += len;
     }
-    CALL_CDECL(0x5c50aa, GAME_VAR(uint32_t, 0xa53920));
+    CALL(CrtFree_5c50aa, GAME_VAR(uint32_t, 0xa53920));
     GAME_VAR(char *, 0xa53920) = NULL;
     *out = 0;
     GAME_VAR(uint32_t, 0xa59700) = 1;

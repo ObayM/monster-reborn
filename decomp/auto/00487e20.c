@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* clears byte at +4 of each object referenced by a list of 16-byte entries */
-GAME_FN(0x487e20, THISCALL, void, sub_487e20_487e20, (uint8_t *self)) {
+GAME_FN(0x487e20, THISCALL, void, sub_487e20, (uint8_t *self)) {
     uint32_t it = FIELD(uint32_t, self, 0x08);
     uint32_t end = FIELD(uint32_t, self, 0x0c);
     if (it != end) {

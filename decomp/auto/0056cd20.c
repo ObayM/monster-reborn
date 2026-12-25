@@ -10,7 +10,7 @@ GAME_FN(0x56cd20, CDECLCALL, uint32_t, Table_Lookup_56cd20, (uint32_t param_1, c
 
     if (count != 0) {
         do {
-            uint32_t v = CALL_CDECL(0x44baa0);
+            uint32_t v = CALL(sub_44baa0);
             int match;
             if ((int32_t)v > 0x3e8) {
                 match = (*param_2 == entries[i]);
@@ -18,7 +18,7 @@ GAME_FN(0x56cd20, CDECLCALL, uint32_t, Table_Lookup_56cd20, (uint32_t param_1, c
                 match = (((entries[i] ^ *param_2) & 0xfff) == 0);
             }
             if (match) {
-                return CALL_CDECL(0x56cc50, param_1, i);
+                return CALL(Array_RemoveAt, param_1, i);
             }
             i++;
         } while ((int32_t)i < (int32_t)count);

@@ -27,20 +27,20 @@ GAME_FN(0x5ad210, THISCALL, uint32_t, StateStep_5ad210, (uint32_t self)) {
             }
             cx = bump_state_5508e(cx);
             GAME_VAR(uint16_t, 0xa5508e) = cx;
-            return CALL_THIS(0x5acf10, (self & 0xffff0000u) | (uint32_t)cx);
+            return CALL(StateMachine_Step_5acf10, (self & 0xffff0000u) | (uint32_t)cx);
         }
-        return CALL_THIS(0x5acf10, (self & 0xffff0000u) | (uint32_t)cx);
+        return CALL(StateMachine_Step_5acf10, (self & 0xffff0000u) | (uint32_t)cx);
     }
 
     {
         uint32_t val = GAME_VAR(uint32_t, 0xa55080);
         uint32_t esi = val & 1u;
-        uint32_t edx = ((uint32_t)GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3u;
+        uint32_t edx = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
         edx >>= (esi & 31u);
 
         if (edx & 1u) {
             uint32_t bit14 = (val >> 14) & 1u;
-            uint16_t res = (uint16_t)CALL_CDECL(0x5ae270, esi,
+            uint16_t res = (uint16_t)CALL(sub_5ae270, esi,
                                                (uint32_t)GAME_VAR(uint16_t, 0xa55084) & 0xffffu,
                                                bit14, 0);
             GAME_VAR(uint16_t, 0xa558b4) = res;
@@ -48,13 +48,13 @@ GAME_FN(0x5ad210, THISCALL, uint32_t, StateStep_5ad210, (uint32_t self)) {
             return 0;
         } else {
             uint32_t id, v, ecx, arg;
-            CALL_CDECL(0x5bf800, 0xf7u);
-            id = CALL_CDECL(0x4022e0, (uint32_t)GAME_VAR(uint16_t, 0xa55084));
+            CALL(sub_5bf800, 0xf7u);
+            id = CALL(Card_GetId, (uint32_t)GAME_VAR(uint16_t, 0xa55084));
             v = GAME_VAR(uint32_t, 0xa55080);
             ecx = ((~v) >> 14) & 1u;
             ecx <<= 16;
             arg = (id & 0xffffu) | ecx;
-            CALL_CDECL(0x5bf9a0, 6u, arg);
+            CALL(SetGlobalPair_5bf9a0, 6u, arg);
             GAME_VAR(uint16_t, 0xa5508e) = bump_state_5508e(GAME_VAR(uint16_t, 0xa5508e));
             return 0;
         }

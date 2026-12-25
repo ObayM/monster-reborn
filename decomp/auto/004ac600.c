@@ -4,7 +4,7 @@
 GAME_FN(0x4ac600, THISCALL, uint32_t, TreeIter_Next_4ac600, (uint32_t *self)) {
     uint32_t lockA = 0, lockB = 0;
     uint32_t *node, *p;
-    CALL_THIS(0x5c1e2d, &lockA);
+    CALL(CritSec_Enter, &lockA);
     node = (uint32_t *)FIELD(uint32_t, self, 0);
     p = (uint32_t *)node[2];
     if (p == GAME_VAR(uint32_t *, 0x5f6d88)) {
@@ -22,7 +22,7 @@ GAME_FN(0x4ac600, THISCALL, uint32_t, TreeIter_Next_4ac600, (uint32_t *self)) {
         }
     } else {
         uint32_t *l;
-        CALL_THIS(0x5c1e2d, &lockB);
+        CALL(CritSec_Enter, &lockB);
         l = (uint32_t *)p[0];
         if (l != GAME_VAR(uint32_t *, 0x5f6d88)) {
             do {
@@ -30,8 +30,8 @@ GAME_FN(0x4ac600, THISCALL, uint32_t, TreeIter_Next_4ac600, (uint32_t *self)) {
                 l = (uint32_t *)p[0];
             } while (l != GAME_VAR(uint32_t *, 0x5f6d88));
         }
-        CALL_THIS(0x5c1ec9, &lockB);
+        CALL_THIS(AT_sub_5c1ec9, &lockB);
         *self = (uint32_t)p;
     }
-    return CALL_THIS(0x5c1ec9, &lockA);
+    return CALL_THIS(AT_sub_5c1ec9, &lockA);
 }

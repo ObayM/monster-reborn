@@ -31,7 +31,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
     if (sel == 0) {
         if (uVar5 != 0 && uVar7 == 0) {
             uint32_t byte6 = *(uint8_t *)(edi + 6);
-            CALL_CDECL(0x403e10, b, 1 - (byte6 & 1));
+            CALL(sub_403e10, b, 1 - (byte6 & 1));
             st = GAME_VAR(uint32_t, 0xa558ac);
         }
         GAME_VAR(uint32_t, 0xa558ac) = st ^ (((st + 1) ^ st) & 0x7f);
@@ -55,9 +55,9 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         uint32_t lowbyte = (uint32_t)(1 - (byte6 & 1)) & 0xff;
         uint32_t hi      = (((uint32_t)byte6 >> 1) & 1) ^ (uVar7 & 0xff);
         uint32_t arg     = (hi << 24) | (lowbyte << 16) | ((ebxVal & 0xff) << 8) | (b & 0xff);
-        CALL_CDECL(0x40cd70, 1, arg);
+        CALL(sub_40cd70, 1, arg);
         if (uVar5 != 0 && uVar7 != 0) {
-            CALL_CDECL(0x570710, b, ebxVal, 1, 1);
+            CALL(Flags_SetBit_570710, b, ebxVal, 1, 1);
         }
         st = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = st ^ (((st + 1) ^ st) & 0x7f);
@@ -71,7 +71,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         uint16_t nw  = (uint16_t)((w & 0xfffc) | nb0 | (nb1 << 1));
         *(uint16_t *)(edi + 6) = nw;
         if ((nw & 2) == 0 && uVar7 != 0) {
-            CALL_CDECL(0x56af90, b, ebxVal);
+            CALL(sub_56af90, b, ebxVal);
         }
         uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = s & 0xffffbfff;

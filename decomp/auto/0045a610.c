@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* HTML-ish markup tokenizer: fetches next char/token and handles <BR>, <P>, <B>, <FONT>, </FONT> */
-GAME_FN(0x45a610, THISCALL, uint32_t, Text_NextChar_45a610, (uint8_t *self, uint32_t *out)) {
+GAME_FN(0x45a610, THISCALL, uint32_t, Text_NextChar, (uint8_t *self, uint32_t *out)) {
     uint32_t local_8 = 0;
     uint32_t cur = (uint32_t)(self + 0xe4);
 
@@ -29,35 +29,35 @@ GAME_FN(0x45a610, THISCALL, uint32_t, Text_NextChar_45a610, (uint8_t *self, uint
         if (c == 0) return 2;
 
         if (c == '<') {
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5eb5d8)) return 1;
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5eb5d8)) return 1;
 
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe94)) {
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe94)) {
                 FIELD(uint32_t, self, 0xd8) = 0;
                 return 1;
             }
 
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe8c)) return 2;
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe8c)) return 2;
 
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe88)) {
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe88)) {
                 FIELD(uint8_t, self, 0xd4) = 1;
                 continue;
             }
 
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe80)) {
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe80)) {
                 FIELD(uint8_t, self, 0xd4) = 0;
                 continue;
             }
 
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe78)) {
-                CALL_THIS(0x43c2d0, self + 0xa4, FIELD(uint32_t, self, 0xac), 1, self + 0x98);
-                CALL_THIS(0x43c2d0, self + 0xb4, FIELD(uint32_t, self, 0xbc), 1, self + 0x9c);
-                CALL_THIS(0x43c2d0, self + 0xc4, FIELD(uint32_t, self, 0xcc), 1, self + 0xa0);
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe78)) {
+                CALL(Vector_InsertN_43c2d0, self + 0xa4, FIELD(uint32_t, self, 0xac), 1, self + 0x98);
+                CALL(Vector_InsertN_43c2d0, self + 0xb4, FIELD(uint32_t, self, 0xbc), 1, self + 0x9c);
+                CALL(Vector_InsertN_43c2d0, self + 0xc4, FIELD(uint32_t, self, 0xcc), 1, self + 0xa0);
 
                 for (;;) {
-                    if (CALL_THIS(0x564680, self, cur)) return 3;
+                    if (CALL_THIS(AT_sub_564680, self, cur)) return 3;
 
-                    if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe70)) {
-                        if (CALL_THIS(0x45aa70, self, cur, (uint32_t)&local_8)) return 3;
+                    if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe70)) {
+                        if (CALL_THIS(AT_sub_45aa70, self, cur, (uint32_t)&local_8)) return 3;
 
                         uint32_t bu = FIELD(uint32_t, self, 0x94);
                         int32_t b = (int32_t)bu;
@@ -81,17 +81,17 @@ GAME_FN(0x45a610, THISCALL, uint32_t, Text_NextChar_45a610, (uint8_t *self, uint
                         continue;
                     }
 
-                    if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe68)) {
-                        if (CALL_THIS(0x45aa90, self, cur, (uint32_t)(self + 0xa0))) return 3;
+                    if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe68)) {
+                        if (CALL_THIS(AT_sub_45aa90, self, cur, (uint32_t)(self + 0xa0))) return 3;
                         continue;
                     }
 
-                    if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe64)) break;
+                    if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe64)) break;
                 }
                 continue;
             }
 
-            if ((uint8_t)CALL_THIS(0x45aa50, self, cur, 0x5ebe5c)) {
+            if ((uint8_t)CALL_THIS(AT_sub_45aa50, self, cur, 0x5ebe5c)) {
                 if (FIELD(uint32_t, self, 0xa8) != 0 &&
                     ((FIELD(uint32_t, self, 0xac) - FIELD(uint32_t, self, 0xa8)) & 0xfffffffcu) != 0) {
                     FIELD(uint32_t, self, 0x98) = FIELD(uint32_t *, self, 0xac)[-1];

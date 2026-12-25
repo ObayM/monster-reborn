@@ -40,7 +40,7 @@ GAME_FN(0x55e9b0, THISCALL, uint32_t, sub_55e9b0, (Obj55e9b0 *self)) {
     A[0] = (uint32_t)alloc;
     A[2] = 0;
     A[3] = 0;
-    CALL_THIS(0x403f40, (uint32_t)A, (uint32_t)self + 8, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, (uint32_t)A, (uint32_t)self + 8, 0, GAME_VAR(uint32_t, 0x5da354));
 
     uint8_t a0 = ((uint8_t *)A)[0];
     uint32_t B[4];
@@ -48,7 +48,7 @@ GAME_FN(0x55e9b0, THISCALL, uint32_t, sub_55e9b0, (Obj55e9b0 *self)) {
     B[1] = 0;
     B[2] = 0;
     B[3] = 0;
-    CALL_THIS(0x403f40, (uint32_t)B, (uint32_t)A, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(String_AssignSub, (uint32_t)B, (uint32_t)A, 0, GAME_VAR(uint32_t, 0x5da354));
 
     uint32_t fn44 = self->vtbl[0x44 / 4];
     uint32_t ret = CALL_THIS(fn44, (uint32_t)self, B[0], B[1], B[2], B[3]);
@@ -60,7 +60,7 @@ GAME_FN(0x55e9b0, THISCALL, uint32_t, sub_55e9b0, (Obj55e9b0 *self)) {
         if (ref != 0 && ref != 0xff) {
             *refp = (uint8_t)(ref - 1);
         } else {
-            CALL_CDECL(0x54a2d0, ptr - 1);
+            CALL(sub_54a2d0, ptr - 1);
         }
     }
     return ret;

@@ -94,8 +94,8 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, sub_4a02f0, (uint32_t self, uint32_t arg1,
 
             if ((initFlag & 1u) == 0) {
                 GAME_VAR(uint8_t, 0x5f3533) = (uint8_t)(initFlag | 1u);
-                CALL_THIS(0x55dcf0, 0x5f3532);
-                CALL_CDECL(0x5c387c, 0x4a04b0);
+                CALL(Cosines_Init, 0x5f3532);
+                CALL(sub_5c387c, AT_Nothing_4a04b0);
             }
 
             {

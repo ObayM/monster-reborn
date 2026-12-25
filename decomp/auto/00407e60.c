@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* advances the per-player slot state machine based on the current input flags */
-GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState_407e60, (void)) {
+GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
     uint32_t a0 = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t uVar7 = (a0 & 0xffffu) >> 15;
     uint32_t uVar2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
@@ -22,7 +22,7 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState_407e60, (void)) {
 
     if (mode == 0) {
         if (bit0 != 0) {
-            CALL_CDECL(0x403dd0, uVar7);
+            CALL(sub_403dd0, uVar7);
         }
         uint32_t f = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
@@ -42,9 +42,9 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState_407e60, (void)) {
                          | ((uVar2 & 0xffu) << 8)
                          | (((uint32_t)b6 & 1u) << 16)
                          | (high << 24);
-        CALL_CDECL(0x40cd70, 2u, payload);
+        CALL(sub_40cd70, 2u, payload);
         if (flagbit != 0) {
-            CALL_CDECL(0x570710, uVar7, uVar2, 1u, 1u);
+            CALL(Flags_SetBit_570710, uVar7, uVar2, 1u, 1u);
         }
         uint32_t f = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);
@@ -68,7 +68,7 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState_407e60, (void)) {
             FIELD(uint16_t, slot, 4) = seq;
             GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(seq + 1u);
         } else {
-            CALL_CDECL(0x56af90, uVar7, uVar2);
+            CALL(sub_56af90, uVar7, uVar2);
         }
 
         uint32_t f = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;

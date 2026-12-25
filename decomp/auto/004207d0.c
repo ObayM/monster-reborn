@@ -69,17 +69,17 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         FIELD(uint32_t, self, 0xa4) = 0;
         FIELD(uint8_t, self, 0xf0) = 1;
         FIELD(uint32_t, self, 0x104) = FIELD(uint32_t, self, 0xfc);
-        CALL_THIS(0x420590, self, 0);
+        CALL(sub_420590, self, 0);
         break;
 
     case 1:
-        CALL_THIS(0x44e900, (uint32_t)(self + 0xdc));
+        CALL(sub_44e900, (uint32_t)(self + 0xdc));
 
-        if (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff) {
-            CALL_THIS(0x420590, self, 0);
+        if (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff) {
+            CALL(sub_420590, self, 0);
         }
-        else if (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff) {
-            CALL_THIS(0x420590, self, 1);
+        else if (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff) {
+            CALL(sub_420590, self, 1);
         }
 
         {
@@ -96,20 +96,20 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     int32_t y0 = cfg24 % 1000;
                     int32_t y1 = sum % 1000;
                     if (my >= y0 && my < y1) {
-                        CALL_THIS(0x44ecd0, (uint32_t)(self + 0xdc), mx);
+                        CALL(Ecd_SelectNearestIndex, (uint32_t)(self + 0xdc), mx);
                     }
                 }
             }
         }
 
-        key6 = CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff;
+        key6 = CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff;
         hit = 0;
         cfg = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x18);
 
         {
             uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
             if (CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) {
-                uint32_t got = CALL_THIS(0x417f40, (uint32_t)(self + 0x10), 6);
+                uint32_t got = CALL(sub_417f40, (uint32_t)(self + 0x10), 6);
                 int32_t cfg34;
                 int32_t xs;
                 int32_t yr;
@@ -148,20 +148,20 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 src = 0x5da40c;
             }
             len = StrLen_4207d0((const uint8_t *)(uint32_t)src);
-            CALL_THIS(0x412b10, (uint32_t)(self + 0xa8), src, len);
+            CALL(String_AssignN, (uint32_t)(self + 0xa8), src, len);
             FIELD(uint8_t, self, 0xf0) = 0;
             FIELD(uint32_t, self, 0x9c) = 2;
             FIELD(uint32_t, self, 0xa0) = 0;
             FIELD(uint32_t, self, 0xa4) = 0;
-            CALL_CDECL(0x5c03d0, 0x10000001, 0);
+            CALL(sub_5c03d0, 0x10000001, 0);
         }
 
         {
             uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
-                (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
+                (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
                 FIELD(uint32_t, self, 0xd8) = 2;
-                CALL_CDECL(0x5c03d0, 0x10000002, 0);
+                CALL(sub_5c03d0, 0x10000002, 0);
             }
         }
         break;
@@ -203,28 +203,28 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
         if (FIELD(uint32_t, self, 0xa4) == 0) {
             FIELD(uint32_t, self, 0xa4) = 1;
-            if (CALL_THIS(0x443650, GAME_VAR(uint32_t, 0x5f3234)) != 0) {
-                uint32_t th1 = CALL_CDECL(0x494680);
+            if (CALL(Manager_Initialize, GAME_VAR(uint32_t, 0x5f3234)) != 0) {
+                uint32_t th1 = CALL(ThreadTable_FindCurrent_494680);
                 uint32_t hwnd;
                 uint32_t th2;
-                CALL_THIS(0x566d00, th1 + 0x14, 0);
-                hwnd = CALL_CDECL(0x494020);
+                CALL(sub_566d00, th1 + 0x14, 0);
+                hwnd = CALL(sub_494020);
                 CALL_STD(GAME_VAR(uint32_t, 0x5da2b8), hwnd, 0x5eb99c, 0x5eb6a4, 0);
-                th2 = CALL_CDECL(0x494680);
-                CALL_THIS(0x566d00, th2 + 0x14, 1);
+                th2 = CALL(ThreadTable_FindCurrent_494680);
+                CALL(sub_566d00, th2 + 0x14, 1);
                 FIELD(uint32_t, self, 0xd8) = 2;
                 return;
             }
-            CALL_THIS(0x420590, self, 2);
+            CALL(sub_420590, self, 2);
         }
 
-        if (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) {
-            CALL_THIS(0x420590, self, 2);
-            CALL_CDECL(0x5c03d0, 0x10000000, 0);
+        if (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) {
+            CALL(sub_420590, self, 2);
+            CALL(sub_5c03d0, 0x10000000, 0);
         }
-        else if (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) {
-            CALL_THIS(0x420590, self, 3);
-            CALL_CDECL(0x5c03d0, 0x10000000, 0);
+        else if (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) {
+            CALL(sub_420590, self, 3);
+            CALL(sub_5c03d0, 0x10000000, 0);
         }
 
         FIELD(uint32_t, self, 0xd4) = 0xffffffff;
@@ -233,7 +233,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         i = 0;
 
         do {
-            uint32_t got = CALL_THIS(0x417f40, (uint32_t)(self + 0x10), i + 9);
+            uint32_t got = CALL(sub_417f40, (uint32_t)(self + 0x10), i + 9);
             int32_t fieldval;
             int32_t cfg3c;
             int32_t startx;
@@ -263,11 +263,11 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 FIELD(uint32_t, self, 0xd4) = (i == 0) ? 1u : 0u;
                 gobj = GAME_VAR(uint32_t, 0x5f33e0);
                 if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) ||
-                    (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff)) {
+                    (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff)) {
                     FIELD(uint32_t, self, 0x9c) = 4;
                     FIELD(uint32_t, self, 0xa0) = 0;
                     FIELD(uint32_t, self, 0xa4) = 0;
-                    CALL_CDECL(0x5c03d0, 0x10000001, 0);
+                    CALL(sub_5c03d0, 0x10000001, 0);
                 }
             }
 
@@ -278,9 +278,9 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         {
             uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
-                (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
+                (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
                 FIELD(uint32_t, self, 0xd8) = 2;
-                CALL_CDECL(0x5c03d0, 0x10000002, 0);
+                CALL(sub_5c03d0, 0x10000002, 0);
             }
         }
         break;
@@ -334,7 +334,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if (ptr == 0) {
                 ptr = 0x5da40c;
             }
-            ret = CALL_THIS(0x4437f0, GAME_VAR(uint32_t, 0x5f3234),
+            ret = CALL(sub_4437f0, GAME_VAR(uint32_t, 0x5f3234),
                             ptr, FIELD(uint32_t, self, 0xb8));
             if (ret == 0) {
                 FIELD(uint32_t, self, 0x9c) = 6;
@@ -348,7 +348,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             if (ptr == 0) {
                 ptr = 0x5da40c;
             }
-            ret = CALL_THIS(0x443790, GAME_VAR(uint32_t, 0x5f3234),
+            ret = CALL(sub_443790, GAME_VAR(uint32_t, 0x5f3234),
                             ptr, FIELD(uint32_t, self, 0xb8));
             if (ret == 0) {
                 FIELD(uint32_t, self, 0x9c) = 7;
@@ -369,11 +369,11 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
         uint32_t cur;
 
         if (FIELD(uint32_t, self, 0xa4) == 0) {
-            CALL_THIS(0x420590, self, 4);
+            CALL(sub_420590, self, 4);
             FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
         }
 
-        head = CALL_THIS(0x443840, GAME_VAR(uint32_t, 0x5f3234));
+        head = CALL(sub_443840, GAME_VAR(uint32_t, 0x5f3234));
         FIELD(uint32_t, g, 0x14) = head;
 
         if (head != 0) {
@@ -392,21 +392,21 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
                     if ((int32_t)FIELD(uint32_t, g, 0x2c) == (int32_t)count) {
                         uint32_t obj;
-                        CALL_THIS(0x422140, (uint32_t)(g + 0x48), 0, 0);
-                        obj = CALL_CDECL(0x54a1d0, 0xf0);
+                        CALL(SharedRef_Init_422140, (uint32_t)(g + 0x48), 0, 0);
+                        obj = CALL(new_54a1d0, 0xf0);
                         FIELD(uint32_t, g, 0x10) = obj;
                         if (obj != 0) {
                             *(uint32_t *)obj = 0;
-                            CALL_THIS(0x486050, obj + 4, (uint32_t)(g + 0x27));
-                            CALL_THIS(0x564860, obj + 0x14);
+                            CALL(sub_486050, obj + 4, (uint32_t)(g + 0x27));
+                            CALL(sub_564860, obj + 0x14);
                         }
                         else {
                             obj = 0;
                         }
-                        CALL_THIS(0x544120, (uint32_t)(g + 0x48), obj);
-                        CALL_THIS(0x422170, (uint32_t)(self + 0xbf8),
+                        CALL(SharedRef_Set, (uint32_t)(g + 0x48), obj);
+                        CALL(Vec16_Insert_422170, (uint32_t)(self + 0xbf8),
                                   FIELD(uint32_t, self, 0xc00), (uint32_t)(g + 0x48));
-                        CALL_THIS(0x421eb0, (uint32_t)(g + 0x48));
+                        CALL(SharedRef_Release_421eb0, (uint32_t)(g + 0x48));
                     }
 
                     begin = FIELD(uint32_t, self, 0xbfc);
@@ -431,7 +431,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                                 strbuf[j] = 0;
                             }
                             if (srcstr != 0) {
-                                CALL_CDECL(0x401d40, (uint32_t)strbuf, srcstr, 0x104);
+                                CALL(ValidateAndCall_401d40, (uint32_t)strbuf, srcstr, 0x104);
                             }
                             existing = *(uint32_t *)(entry + 8);
                             if (existing == 0) {
@@ -439,20 +439,20 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                             }
                             if (StrDiff_4207d0((const uint8_t *)(uint32_t)existing, strbuf) != 0) {
                                 uint32_t len = StrLen_4207d0(strbuf);
-                                if (CALL_THIS(0x402980, entry + 4, len, 1) & 0xff) {
+                                if (CALL(StrBuf_Reserve, entry + 4, len, 1) & 0xff) {
                                     uint32_t dst = *(uint32_t *)(entry + 8);
                                     CopyBytes_4207d0(dst, (uint32_t)strbuf, len);
-                                    CALL_THIS(0x402960, entry + 4, len);
+                                    CALL(sub_402960, entry + 4, len);
                                 }
                                 {
-                                    uint32_t idx = CALL_CDECL(0x40f650, 1);
-                                    CALL_THIS(0x544b80, entry + 0x94, idx);
-                                    CALL_THIS(0x544b30, entry + 0x94, 0xff);
-                                    CALL_THIS(0x544b40, entry + 0x94, 0xffffffff);
-                                    CALL_THIS(0x544b70, entry + 0x94, 700);
-                                    CALL_THIS(0x544b20, entry + 0x94, 0x12);
-                                    CALL_THIS(0x544f80, entry + 0x94, entry + 4);
-                                    CALL_THIS(0x564900, entry + 0x14);
+                                    uint32_t idx = CALL(sub_40f650, 1);
+                                    CALL(Font_SetByIndex, entry + 0x94, idx);
+                                    CALL(Obj_SetField18, entry + 0x94, 0xff);
+                                    CALL(sub_544b40, entry + 0x94, 0xffffffff);
+                                    CALL(sub_544b70, entry + 0x94, 700);
+                                    CALL(sub_544b20, entry + 0x94, 0x12);
+                                    CALL(Str_Assign_544f80, entry + 0x94, entry + 4);
+                                    CALL(sub_564900, entry + 0x14);
                                 }
                             }
                         }
@@ -466,18 +466,18 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             }
         }
 
-        CALL_THIS(0x443850, GAME_VAR(uint32_t, 0x5f3234));
+        CALL(ForwardToField_443850, GAME_VAR(uint32_t, 0x5f3234));
 
         {
             uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
-                (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
-                CALL_THIS(0x443820, GAME_VAR(uint32_t, 0x5f3234));
-                CALL_THIS(0x4438d0, GAME_VAR(uint32_t, 0x5f3234));
+                (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
+                CALL(sub_443820, GAME_VAR(uint32_t, 0x5f3234));
+                CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
                 FIELD(uint32_t, self, 0x9c) = 4;
                 FIELD(uint32_t, self, 0xa0) = 0xffffffff;
                 FIELD(uint32_t, self, 0xa4) = 0;
-                CALL_CDECL(0x5c03d0, 0x10000002, 0);
+                CALL(sub_5c03d0, 0x10000002, 0);
                 return;
             }
         }
@@ -555,20 +555,20 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     (int32_t)(FIELD(uint32_t, self, 0xc00) - begin), 4);
 
             if (((uint32_t)(d0 + 1) < total) &&
-                (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff)) {
-                CALL_THIS(0x420590, self, d0 + 5);
-                CALL_CDECL(0x5c03d0, 0x10000000, 0);
+                (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 2) & 0xff)) {
+                CALL(sub_420590, self, d0 + 5);
+                CALL(sub_5c03d0, 0x10000000, 0);
             }
             else if ((d0 - 1) >= 0 &&
-                     (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff)) {
-                CALL_THIS(0x420590, self, d0 + 3);
-                CALL_CDECL(0x5c03d0, 0x10000000, 0);
+                     (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 1) & 0xff)) {
+                CALL(sub_420590, self, d0 + 3);
+                CALL(sub_5c03d0, 0x10000000, 0);
             }
 
             if (d0 >= 0) {
                 uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
                 if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x2c), gobj) & 0xff) ||
-                    (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff)) {
+                    (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff)) {
                     uint32_t ptr = FIELD(uint32_t, self, 0xac);
                     uint32_t eptr;
                     uint32_t val;
@@ -579,12 +579,12 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     begin = FIELD(uint32_t, self, 0xbfc);
                     eptr = *(uint32_t *)(begin + ((uint32_t)d0 << 4) + 4);
                     val = *(uint32_t *)eptr;
-                    ret = CALL_THIS(0x443860, GAME_VAR(uint32_t, 0x5f3234), ptr, val);
+                    ret = CALL(sub_443860, GAME_VAR(uint32_t, 0x5f3234), ptr, val);
                     if (ret == 0) {
                         FIELD(uint32_t, self, 0x9c) = 7;
                         FIELD(uint32_t, self, 0xa0) = 0;
                         FIELD(uint32_t, self, 0xa4) = 0;
-                        CALL_CDECL(0x5c03d0, 0x10000001, 0);
+                        CALL(sub_5c03d0, 0x10000001, 0);
                     }
                 }
             }
@@ -595,22 +595,22 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
     case 7: {
         switch (FIELD(uint32_t, self, 0xa4)) {
         case 0:
-            CALL_CDECL(0x5bdb20);
+            CALL(Reset_5bdb20);
             FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             break;
 
         case 1: {
             uint32_t gobj = GAME_VAR(uint32_t, 0x5f33e0);
             if ((CALL_THIS(VtblSlot_4207d0(gobj, 0x28), gobj) & 0xff) ||
-                (CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
-                CALL_THIS(0x4438d0, GAME_VAR(uint32_t, 0x5f3234));
+                (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x14) & 0xff)) {
+                CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
                 FIELD(uint32_t, self, 0x9c) = 4;
                 FIELD(uint32_t, self, 0xa0) = 0xffffffff;
                 FIELD(uint32_t, self, 0xa4) = 0;
-                CALL_CDECL(0x5c03d0, 0x10000002, 0);
+                CALL(sub_5c03d0, 0x10000002, 0);
                 return;
             }
-            if (CALL_CDECL(0x444220) != 0) {
+            if (CALL(sub_444220) != 0) {
                 FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             }
             return;
@@ -629,9 +629,9 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 uint32_t rem;
                 uint32_t move;
                 if (GAME_VAR(uint32_t, 0x5f3268) < ebx) {
-                    CALL_CDECL(0x5c1d02);
+                    CALL(Xran_5c1d02);
                 }
-                CALL_THIS(0x404230, (uint32_t)0x5f3260);
+                CALL(Str_Unshare, (uint32_t)0x5f3260);
                 cur = GAME_VAR(uint32_t, 0x5f3268);
                 rem = (uint32_t)(cur - ebx);
                 move = maxlen;
@@ -644,13 +644,13 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     uint32_t src = (uint32_t)(dst + move);
                     uint32_t count = (uint32_t)(rem - move);
                     uint32_t newlen;
-                    CALL_CDECL(0x5c38c0, dst, src, count);
+                    CALL(memmove_5c38c0, dst, src, count);
                     newlen = GAME_VAR(uint32_t, 0x5f3268) - move;
-                    if (CALL_THIS(0x402980, (uint32_t)0x5f3260, newlen, 0) & 0xff) {
-                        CALL_THIS(0x402960, (uint32_t)0x5f3260, newlen);
+                    if (CALL(StrBuf_Reserve, (uint32_t)0x5f3260, newlen, 0) & 0xff) {
+                        CALL(sub_402960, (uint32_t)0x5f3260, newlen);
                     }
                 }
-                CALL_THIS(0x412bb0, (uint32_t)0x5f3260, 0, 0);
+                CALL(String_Erase, (uint32_t)0x5f3260, 0, 0);
             }
             else {
                 int optimized = 0;
@@ -667,7 +667,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
                 if (optimized) {
                     uint32_t ptr;
-                    CALL_THIS(0x402850, (uint32_t)0x5f3260, 1);
+                    CALL(RefString_Release, (uint32_t)0x5f3260, 1);
                     ptr = FIELD(uint32_t, self, 0xac);
                     if (ptr == 0) {
                         ptr = 0x5da40c;
@@ -678,7 +678,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
-                    if (CALL_THIS(0x402980, (uint32_t)0x5f3260, ebx, 1) & 0xff) {
+                    if (CALL(StrBuf_Reserve, (uint32_t)0x5f3260, ebx, 1) & 0xff) {
                         uint32_t src = FIELD(uint32_t, self, 0xac);
                         uint32_t dst = GAME_VAR(uint32_t, 0x5f3264);
                         if (src == 0) {
@@ -691,7 +691,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 }
             }
 
-            CALL_THIS(0x443970, GAME_VAR(uint32_t, 0x5f3234),
+            CALL(StrEntry_CopyFromSlot, GAME_VAR(uint32_t, 0x5f3234),
                       (uint32_t)(g + 0x30), 1);
 
             {
@@ -715,7 +715,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
 
                 if (optimized2) {
                     uint32_t ptr;
-                    CALL_THIS(0x402850, (uint32_t)0x5f3270, 1);
+                    CALL(RefString_Release, (uint32_t)0x5f3270, 1);
                     ptr = FIELD(uint32_t, g, 0x34);
                     if (ptr == 0) {
                         ptr = 0x5da40c;
@@ -726,7 +726,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
-                    if (CALL_THIS(0x402980, (uint32_t)0x5f3270, ebx2, 1) & 0xff) {
+                    if (CALL(StrBuf_Reserve, (uint32_t)0x5f3270, ebx2, 1) & 0xff) {
                         uint32_t src = FIELD(uint32_t, g, 0x34);
                         uint32_t dst = GAME_VAR(uint32_t, 0x5f3274);
                         if (src == 0) {
@@ -744,7 +744,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 if (p != 0) {
                     uint8_t ref = *(uint8_t *)(p - 1);
                     if (ref == 0 || ref == 0xff) {
-                        CALL_CDECL(0x54a2d0, p - 1);
+                        CALL(sub_54a2d0, p - 1);
                     }
                     else {
                         *(uint8_t *)(p - 1) = (uint8_t)(ref - 1);
@@ -754,17 +754,17 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
             FIELD(uint32_t, g, 0x34) = 0;
             FIELD(uint32_t, g, 0x38) = 0;
             FIELD(uint32_t, g, 0x3c) = 0;
-            CALL_CDECL(0x44bee0, 3, 0);
+            CALL(Deck_ModeDispatch, 3, 0);
             FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             break;
         }
 
         case 3:
-            if (CALL_CDECL(0x5bdb40) != 0) {
+            if (CALL(sub_5bdb40) != 0) {
                 FIELD(uint32_t, self, 0xa4) = FIELD(uint32_t, self, 0xa4) + 1;
             }
-            if (CALL_CDECL(0x5bdac0) != 0) {
-                CALL_THIS(0x4438d0, GAME_VAR(uint32_t, 0x5f3234));
+            if (CALL(sub_5bdac0) != 0) {
+                CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
                 FIELD(uint32_t, self, 0x9c) = 8;
                 FIELD(uint32_t, self, 0xa0) = 0;
                 FIELD(uint32_t, self, 0xa4) = 0;
@@ -779,7 +779,7 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
     }
 
     case 8:
-        CALL_THIS(0x4438d0, GAME_VAR(uint32_t, 0x5f3234));
+        CALL(sub_4438d0, GAME_VAR(uint32_t, 0x5f3234));
         FIELD(uint32_t, self, 0xd8) = 4;
         break;
     }

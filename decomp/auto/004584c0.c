@@ -8,7 +8,7 @@ GAME_FN(0x4584c0, THISCALL, void, DrawReveal_4584c0, (uint8_t *self, uint32_t ds
 {
     SELF(0x10) += 4;
     if (SELF(0x10) < 0) return;
-    int len = CALL_THIS(0x458480, self);
+    int len = CALL(GetValue_458480, self);
     int x = SELF(0x1c), y = SELF(0x20);
     if (self[0x18]) {
         int t = SELF(0x10);
@@ -46,10 +46,10 @@ GAME_FN(0x4584c0, THISCALL, void, DrawReveal_4584c0, (uint8_t *self, uint32_t ds
         PICTURE_SIZE(pic, &seal_w, &seal_h);
         i = 4;
         pic = picture(list, &i);
-        CALL_THIS(0x4ad9c0, canvas, pic, SELF(0x10) % seal_w, 0, 0, 0, 0);
+        CALL(Surface_BlitConvert, canvas, pic, SELF(0x10) % seal_w, 0, 0, 0, 0);
         i = 4;
         pic = picture(list, &i);
-        CALL_THIS(0x4ad9c0, canvas, pic, SELF(0x10) % seal_w - seal_w, 0, 0, 0, 0);
+        CALL(Surface_BlitConvert, canvas, pic, SELF(0x10) % seal_w - seal_w, 0, 0, 0, 0);
 
         int glint = SELF(0x10) / 4 / 2 % (SPLIT(5) / 1000);
         struct rect cell = { glint * fw, 0, (glint + 1) * fw, band_h };

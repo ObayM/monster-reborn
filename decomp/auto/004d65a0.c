@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Combines two 16-bit values through a lookup table using a selector nibble. */
-GAME_FN(0x4d65a0, THISCALL, uint32_t, sub_4d65a0_ADDR, (uint16_t *self, const uint16_t *other, uint32_t selector)) {
+GAME_FN(0x4d65a0, THISCALL, uint32_t, sub_4d65a0, (uint16_t *self, const uint16_t *other, uint32_t selector)) {
     uint16_t a = *self;
     uint16_t b = *other;
     if (a != b) {

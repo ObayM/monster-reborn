@@ -13,21 +13,21 @@ GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
     case 1: {
         uint32_t *slot = (uint32_t *)(0xa56434 + side * 0xd44 + place * 4);
         uint16_t how[2];
-        CALL_CDECL(0x5675c0, 0xa558b0, slot);
+        CALL(CopyWord_5675c0, 0xa558b0, slot);
         *slot &= 0xfffff000;
         how[0] = (CARD >> 12 & 1) | 0x805e;
         how[1] = (place & 0xff) << 6 | side | 0x8016;
-        CALL_CDECL(0x40cdb0, CARD & 0xfff, &how[1], &how[0]);
+        CALL(sub_40cdb0, CARD & 0xfff, &how[1], &how[0]);
         STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
         break;
     }
     case 2:
-        if (CALL_CDECL(0x44ba10) != 0) return;
-        if (GAME_VAR(uint16_t, 0xa550a4) != 0) CALL_CDECL(0x56d190, side);
+        if (CALL(List_AnyPredicateTrue_44ba10) != 0) return;
+        if (GAME_VAR(uint16_t, 0xa550a4) != 0) CALL(List_RemoveEmpty, side);
         if (flags & 0x10) CARD = (CARD & 0xffefffff) | 0x80000;
         if (flags & 0x20) CARD = (CARD & 0xfff7ffff) | 0x100000;
         if (flags & 1) CARD |= 0x400000;
-        CALL_CDECL(0x56c640, 0xa558b0, 0);
+        CALL(CardRecord_Add, 0xa558b0, 0);
         STATE &= ~0x4000u;
         break;
     }

@@ -11,7 +11,7 @@ GAME_FN(0x444490, THISCALL, uint32_t, sub_444490, (uint32_t *self, uint32_t *arg
     }
 
     ebx = (int32_t)(uint32_t)GAME_VAR(uint8_t, 0x5f3257 + (uint32_t)GAME_VAR(uint8_t, 0x5f325b)) - 1;
-    probe = CALL_CDECL((uint32_t)0x5bdac0);
+    probe = CALL(sub_5bdac0);
     if (probe != 0) {
         ebx = 3;
     }

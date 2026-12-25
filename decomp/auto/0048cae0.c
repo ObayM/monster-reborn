@@ -4,8 +4,8 @@
 GAME_FN(0x48cae0, THISCALL, void *, Obj_Construct_48cae0, (void *self, uint32_t arg)) {
     uint8_t *p = (uint8_t *)self;
 
-    CALL_THIS(0x45cf80, self, 1);
-    CALL_THIS(0x549520, p + 0x28);
+    CALL(sub_45cf80, self, 1);
+    CALL(sub_549520, p + 0x28);
 
     {
         uint8_t b = (uint8_t)arg;
@@ -33,7 +33,7 @@ GAME_FN(0x48cae0, THISCALL, void *, Obj_Construct_48cae0, (void *self, uint32_t 
     *(volatile uint32_t *)(p + 0x20) = 0;
     *(volatile uint32_t *)(p + 0x24) = 0;
 
-    CALL_THIS(0x48cbd0, self, arg);
+    CALL(Tutorial_SetBustup, self, arg);
     *(volatile uint8_t *)(p + 0x18) = 0;
 
     return self;

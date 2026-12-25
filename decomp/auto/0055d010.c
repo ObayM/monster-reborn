@@ -24,11 +24,11 @@ _Static_assert(offsetof(BufferList, p04) == 0x04 && offsetof(BufferList, p08) ==
 
 /* allocates a 0xff0-byte buffer and appends it to the object's pointer array, growing the array when full */
 GAME_FN(0x55d010, THISCALL, uint32_t, sub_55d010, (BufferList *self)) {
-    uint32_t buf = CALL_CDECL(0x54a1d0, 0xff0u);
+    uint32_t buf = CALL(new_54a1d0, 0xff0u);
 
     if (self->p2c == 0) {
         self->p28 = 2;
-        uint32_t arr = CALL_CDECL(0x54a1d0, 8u);
+        uint32_t arr = CALL(new_54a1d0, 8u);
         self->p24 = arr;
         FIELD(uint32_t, arr, 4) = buf;
         uint32_t slot = self->p24 + 4;
@@ -68,7 +68,7 @@ GAME_FN(0x55d010, THISCALL, uint32_t, sub_55d010, (BufferList *self)) {
         int32_t bytes = (int32_t)(slots2 * 4u);
         if (bytes < 0)
             bytes = 0;
-        uint32_t newbase = CALL_CDECL(0x54a1d0, (uint32_t)bytes);
+        uint32_t newbase = CALL(new_54a1d0, (uint32_t)bytes);
         uint32_t old_begin = self->p10;
         uint32_t piVar4 = newbase + ((slots2 >> 2) * 4u);
         uint32_t src = old_begin;
@@ -83,7 +83,7 @@ GAME_FN(0x55d010, THISCALL, uint32_t, sub_55d010, (BufferList *self)) {
             } while (src != stop);
         }
         uint32_t oldbase = self->p24;
-        CALL_CDECL(0x54a2d0, oldbase);
+        CALL(sub_54a2d0, oldbase);
         self->p24 = newbase;
         self->p28 = (uint32_t)count * 2u;
         uint32_t newslot = piVar4 + (uint32_t)count * 4u;

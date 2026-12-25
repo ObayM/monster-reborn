@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* returns 1 if card id is in a specific set of ids, else 0 */
-GAME_FN(0x568310, CDECLCALL, uint32_t, Card_IsInSet_568310, (uint32_t idx)) {
-    uint32_t id = CALL_CDECL(0x4022e0, idx) & 0xffff;
+GAME_FN(0x568310, CDECLCALL, uint32_t, Card_IsInSet, (uint32_t idx)) {
+    uint32_t id = CALL(Card_GetId, idx) & 0xffff;
     if (id == 0x596) return 1;
     if (id > 0x596) {
         switch (id) {

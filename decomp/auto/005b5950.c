@@ -12,13 +12,13 @@ GAME_FN(0x5b5950, CDECLCALL, uint32_t, sub_5b5950, (uint8_t *param_1)) {
         return 0;
     }
 
-    uint32_t handle = CALL_CDECL(0x5b0150, param_1, bit, 0xffffffffu, 0u);
+    uint32_t handle = CALL(SelectCard_5b0150, param_1, bit, 0xffffffffu, 0u);
     uint32_t bit2 = param_1[2] & 1;
-    uint32_t res = CALL_CDECL(0x56d660, bit2, handle, 0x290u);
+    uint32_t res = CALL(sub_56d660, bit2, handle, 0x290u);
 
     if (res != 0) {
         uint32_t bit3 = param_1[2] & 1;
-        handle = CALL_CDECL(0x5b0150, param_1, bit3, handle, 0u);
+        handle = CALL(SelectCard_5b0150, param_1, bit3, handle, 0u);
     }
 
     if ((int32_t)handle < 0) {
@@ -26,7 +26,7 @@ GAME_FN(0x5b5950, CDECLCALL, uint32_t, sub_5b5950, (uint8_t *param_1)) {
     }
 
     uint32_t bit4 = param_1[2] & 1;
-    uint32_t value = CALL_CDECL(0x56f690, bit4, handle);
+    uint32_t value = CALL(sub_56f690, bit4, handle);
 
     if ((int32_t)value >= 0x5dc) {
         return 1;

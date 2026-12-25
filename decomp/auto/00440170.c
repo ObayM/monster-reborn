@@ -24,5 +24,5 @@ GAME_FN(0x440170, THISCALL, uint32_t, sub_440170, (uint8_t *self)) {
     gthis = GAME_VAR(uint32_t, 0x5f33e4);
     arg1 = base1 + val_b;
 
-    return CALL_THIS(0x47fcb0, gthis, arg1, arg2);
+    return CALL(sub_47fcb0, gthis, arg1, arg2);
 }

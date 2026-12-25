@@ -5,8 +5,8 @@ GAME_FN(0x5c08d0, CDECLCALL, uint32_t, sub_5c08d0, (uint32_t *param_1, uint32_t 
     if (*param_1 == 0) {
         return 0;
     }
-    if ((CALL_CDECL(0x5c0a20, param_1) & 0xff) == 0) {
+    if ((CALL(sub_5c0a20, param_1) & 0xff) == 0) {
         return 0;
     }
-    return (CALL_CDECL(0x5c0a90, param_1, param_2) & 0xff) != 0;
+    return (CALL(sub_5c0a90, param_1, param_2) & 0xff) != 0;
 }

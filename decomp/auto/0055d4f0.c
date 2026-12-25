@@ -5,6 +5,6 @@ GAME_FN(0x55d4f0, THISCALL, uint32_t, sub_55d4f0, (uint32_t self, uint32_t a, ui
     FIELD(uint8_t, self, 0x44) = 1;
     FIELD(uint8_t, self, 0x45) = 1;
     FIELD(uint32_t, self, 0x6c) = a;
-    CALL_THIS(0x55c350, self + 0x48, c, d, b);
-    return CALL_THIS(0x55c320, self + 0x48);
+    CALL(SetFields_55c350, self + 0x48, c, d, b);
+    return CALL(sub_55c320, self + 0x48);
 }

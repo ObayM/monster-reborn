@@ -6,7 +6,7 @@ GAME_FN(0x479290, STDCALL, uint32_t, CopyRange_479290, (uint32_t begin, uint32_t
         return dest;
     }
     do {
-        CALL_CDECL(0x4795f0, dest, begin);
+        CALL(Node_Init_4795f0, dest, begin);
         begin += 0x10;
         dest += 0x10;
     } while (begin != end);

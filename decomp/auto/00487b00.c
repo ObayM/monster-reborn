@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
                offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 12, "SharedRef");
 
 GAME_FN(0x487b00, THISCALL, void, sub_487b00, (uint32_t self, uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t found_addr = CALL_THIS(0x487930, self, p1, p2, p3);
+    uint32_t found_addr = CALL(FindTaggedMatch_487930, self, p1, p2, p3);
     if (found_addr != 0) {
         uint32_t *found = (uint32_t *)found_addr;
         void *vtbl = *(void **)found;
@@ -33,10 +33,10 @@ GAME_FN(0x487b00, THISCALL, void, sub_487b00, (uint32_t self, uint32_t p1, uint3
     w = (w << 1) | (p1 & 1u);
     uint32_t slot = (p3 & 0xffff0000u) | (w & 0xffffu);
 
-    uint32_t alloc = CALL_CDECL(0x54a1d0, 0xf4u);
+    uint32_t alloc = CALL(new_54a1d0, 0xf4u);
     void *obj = 0;
     if (alloc != 0) {
-        obj = (void *)CALL_THIS(0x486d80, alloc, (uint32_t)&slot, 1u);
+        obj = (void *)CALL(EffectCtor_486d80, alloc, (uint32_t)&slot, 1u);
     }
 
     SharedRef ref;
@@ -51,7 +51,7 @@ GAME_FN(0x487b00, THISCALL, void, sub_487b00, (uint32_t self, uint32_t p1, uint3
         ref.next = &ref;
     }
 
-    CALL_THIS(0x40c570, self + 4u, *(uint32_t *)(self + 0xcu), 1u, (uint32_t)&ref);
+    CALL(Vector_InsertN_40c570, self + 4u, *(uint32_t *)(self + 0xcu), 1u, (uint32_t)&ref);
 
     ref.vtbl = 0x5da438u;
     if (ref.next != 0) {

@@ -13,7 +13,7 @@ _Static_assert(offsetof(Node, vtbl) == 0 && offsetof(Node, field4) == 4 &&
                offsetof(Node, next) == 8 && offsetof(Node, prev) == 0xc &&
                offsetof(Node, field10) == 0x10, "Node");
 
-GAME_FN(0x55d360, THISCALL, void, Node_Insert_55d360, (Node *self, Node *owner)) {
+GAME_FN(0x55d360, THISCALL, void, Node_Insert, (Node *self, Node *owner)) {
     self->vtbl = 0x5da678;
     if (owner->next != NULL) {
         uint32_t t;

@@ -20,9 +20,9 @@ GAME_FN(0x5a6030, CDECLCALL, uint32_t, sub_5a6030, (uint32_t param)) {
 
         value = FIELD(uint32_t, (void *)0xa55d74, slot_base + slot * 0x90u) & 0xfffu;
 
-        if (CALL_CDECL(0x569790u, param, slot, 0x228u) != 0) {
-            CALL_CDECL(0x578390u, param, value, slot);
-            CALL_CDECL(0x5784e0u, param, 0x12cu);
+        if (CALL(sub_569790, param, slot, 0x228u) != 0) {
+            CALL(sub_578390, param, value, slot);
+            CALL(sub_5784e0, param, 0x12cu);
 
             g = GAME_VAR(uint32_t, 0xa57800);
             mask = ((g & 0xff00u) + 0x100u) ^ g;

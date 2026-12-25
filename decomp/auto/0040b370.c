@@ -21,7 +21,7 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
 
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
     if (state == 0) {
-        uint32_t entry = CALL_CDECL(0x41cee0, bit15, hi, 0);
+        uint32_t entry = CALL(Slot_GetEntry, bit15, hi, 0);
         if (entry != 0) {
             uint16_t w = *(uint16_t *)(0xa55d7a + edi);
             w = (uint16_t)(((ebx & 7u) << 6) | (w & 0xfe3fu));
@@ -35,7 +35,7 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
         eax ^= edx;
         GAME_VAR(uint32_t, 0xa558ac) = eax;
     } else if (state == 1) {
-        uint32_t r = CALL_THIS(0x41d050, GAME_VAR(uint32_t, 0x5f300c));
+        uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((r & 0xffu) == 0) {
             GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfffu;
         }

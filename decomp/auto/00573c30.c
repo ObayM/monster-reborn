@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Marks a pending slot as handled: sets flags in the per-side/per-slot tables, calls the update routine, and clears the pending bit. */
-GAME_FN(0x573c30, CDECLCALL, void, sub_573c30_573c30, (void)) {
+GAME_FN(0x573c30, CDECLCALL, void, sub_573c30, (void)) {
     uint32_t edi = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
     uint32_t ebx = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t side = edi & 1;
@@ -22,7 +22,7 @@ GAME_FN(0x573c30, CDECLCALL, void, sub_573c30_573c30, (void)) {
         v |= 0x10000;
     FIELD(uint32_t, (void *)0xa55e00, off) = v;
 
-    CALL_CDECL(0x570710, edi, ebx, 1, 0);
+    CALL(Flags_SetBit_570710, edi, ebx, 1, 0);
 
     {
         uint32_t al = GAME_VAR(uint8_t, 0xa577fa);

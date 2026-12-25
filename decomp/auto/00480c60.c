@@ -17,7 +17,7 @@ GAME_FN(0x480c60, THISCALL, void, sub_480c60, (uint8_t *self, uint8_t *arg)) {
     int32_t id = (int32_t)FIELD(uint32_t, self, 0xa0);
     if (id == -1) return;
 
-    uint32_t bit = (~(uint32_t)GAME_VAR(uint8_t, 0xa54e5c)) & 1u;
+    uint32_t bit = (~(uint32_t)GAME_VAR(uint8_t, Duel_Seats)) & 1u;
     uint32_t flag = (FIELD(uint32_t, self, 0x9c) == bit) ? 1u : 0u;
 
     if (id >= 6) {
@@ -69,7 +69,7 @@ GAME_FN(0x480c60, THISCALL, void, sub_480c60, (uint8_t *self, uint8_t *arg)) {
 
             uint8_t *entries = (uint8_t *)FIELD(uint32_t, self, 0x70);
             uint8_t *cur = (uint8_t *)FIELD(uint32_t, entries, idx * 8u + 4u);
-            CALL_CDECL(0x4223f0, (uint32_t)argp, (uint32_t)cur, (uint32_t)center, 300u, ebx_ang);
+            CALL(Sprite_DrawSkewed, (uint32_t)argp, (uint32_t)cur, (uint32_t)center, 300u, ebx_ang);
         }
         return;
     }

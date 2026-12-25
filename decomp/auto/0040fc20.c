@@ -16,13 +16,13 @@ GAME_FN(0x40fc20, THISCALL, void, Obj_Dtor_40fc20, (uint32_t *self)) {
     *(uint32_t *)self = 0x5da604;
 
     key = (uint32_t)self;
-    upper = CALL_THIS(0x413840, (uint32_t *)0x5f3328, &key);
-    lower = CALL_THIS(0x4137f0, (uint32_t *)0x5f3328, &key);
+    upper = CALL(Map_UpperBound_413840, (uint32_t *)0x5f3328, &key);
+    lower = CALL(Map_LowerBound_4137f0, (uint32_t *)0x5f3328, &key);
     iter = lower;
     while (iter != upper) {
-        CALL_THIS(0x412a60, &iter);
+        CALL(TreeIter_Next_412a60, &iter);
     }
-    CALL_THIS(0x412cd0, (uint32_t *)0x5f3328, &out, lower, upper);
+    CALL(Tree_EraseRange_412cd0, (uint32_t *)0x5f3328, &out, lower, upper);
 
     base = (self != 0) ? ((uint8_t *)self + 4) : (uint8_t *)0;
     end = (uint32_t *)*(uint32_t *)(base + 8);
@@ -32,7 +32,7 @@ GAME_FN(0x40fc20, THISCALL, void, Obj_Dtor_40fc20, (uint32_t *self)) {
         CALL_THIS(*(uint32_t *)vtbl, p, 0);
         p = (uint32_t *)((uint8_t *)p + 0x10);
     }
-    CALL_CDECL(0x54a2d0, *(uint32_t *)(base + 4));
+    CALL(sub_54a2d0, *(uint32_t *)(base + 4));
     *(uint32_t *)(base + 4) = 0;
     *(uint32_t *)(base + 8) = 0;
     *(uint32_t *)(base + 0xc) = 0;

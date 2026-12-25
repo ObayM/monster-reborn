@@ -14,7 +14,7 @@ static void PlotRemappedPixel_51d0d0(uint32_t dst, uint32_t base16, uint32_t pix
     uint32_t b = tab[base16 + ((pix & 0x1f) << 3)];
     uint32_t g = tab[base16 + ((pix >> 2) & 0xf8)];
     uint32_t r = tab[base16 + ((pix >> 7) & 0xf8)];
-    CALL_THIS(0x4d3bd0, (uint8_t *)(uintptr_t)dst, r, g, b);
+    CALL(Color_Pack_4d3bd0, (uint8_t *)(uintptr_t)dst, r, g, b);
 }
 
 GAME_FN(0x51d0d0, CDECLCALL, uint32_t, Surface_RemapRect_51d0d0,
@@ -30,7 +30,7 @@ GAME_FN(0x51d0d0, CDECLCALL, uint32_t, Surface_RemapRect_51d0d0,
 
     (void)param_1;
 
-    pr = CALL_THIS(0x496c10, surf, rect, inRect);
+    pr = CALL(Rect_Clamp, surf, rect, inRect);
     rp = (uint32_t *)(uintptr_t)pr;
 
     x0 = rp[0];

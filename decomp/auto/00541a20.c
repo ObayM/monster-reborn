@@ -19,14 +19,14 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
     uint8_t cc;
 
     a.c = (uint8_t)param_2;
-    CALL_THIS(0x402850, &a, 0);
-    r = CALL_CDECL(0x541c30, &t, param_2);
-    CALL_THIS(0x403f40, &a, r, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(RefString_Release, &a, 0);
+    r = CALL(Path_StripDir, &t, param_2);
+    CALL(String_AssignSub, &a, r, 0, GAME_VAR(uint32_t, 0x5da354));
     p = t.ptr;
     if (p != 0) {
         cc = p[-1];
         if (cc == 0 || cc == 0xff) {
-            CALL_CDECL(0x54a2d0, p - 1);
+            CALL(sub_54a2d0, p - 1);
         } else {
             p[-1] = (uint8_t)(cc - 1);
         }
@@ -35,26 +35,26 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
     {
         uint8_t *dot = (uint8_t *)guest_frame() + 0x38;
         *dot = 0x2e;
-        pos = CALL_THIS(0x4220c0, &a, dot, GAME_VAR(uint32_t, 0x5da354), 1);
+        pos = CALL(String_RFind, &a, dot, GAME_VAR(uint32_t, 0x5da354), 1);
     }
 
     n = GAME_VAR(uint32_t, 0x5da354);
     if (pos == n) {
         p = a.ptr;
         if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
-            CALL_THIS(0x402850, &a, 1);
+            CALL(RefString_Release, &a, 1);
             q = p;
             len = 0;
             while (*q++ != 0) len++;
-            CALL_THIS(0x412b10, &a, p, len);
+            CALL(String_AssignN, &a, p, len);
             p = a.ptr;
         }
         len = a.len;
         if (len < n) n = len;
         if (n != 0) {
-            CALL_CDECL(0x5c38c0, p, p + n, len - n);
+            CALL(memmove_5c38c0, p, p + n, len - n);
             e = a.len - n;
-            if ((uint8_t)CALL_THIS(0x402980, &a, e, 0) != 0) {
+            if ((uint8_t)CALL(StrBuf_Reserve, &a, e, 0) != 0) {
                 p = a.ptr;
                 a.len = e;
                 p[e] = 0;
@@ -64,27 +64,27 @@ GAME_FN(0x541a20, CDECLCALL, uint8_t *, sub_541a20, (uint8_t *out, uint32_t para
         p = a.ptr;
         n = pos + 1;
         if (p != 0 && p[-1] != 0 && p[-1] != 0xff) {
-            CALL_THIS(0x402850, &a, 1);
+            CALL(RefString_Release, &a, 1);
             q = p;
             len = 0;
             while (*q++ != 0) len++;
-            CALL_THIS(0x412b10, &a, p, len);
+            CALL(String_AssignN, &a, p, len);
             p = a.ptr;
         }
         len = a.len;
         if (len < n) n = len;
         if (n != 0) {
-            CALL_CDECL(0x5c38c0, p, p + n, len - n);
+            CALL(memmove_5c38c0, p, p + n, len - n);
             e = a.len - n;
-            if ((uint8_t)CALL_THIS(0x402980, &a, e, 0) != 0) {
-                CALL_THIS(0x402960, &a, e);
+            if ((uint8_t)CALL(StrBuf_Reserve, &a, e, 0) != 0) {
+                CALL(sub_402960, &a, e);
             }
         }
     }
 
     *out = a.c;
-    CALL_THIS(0x402850, out, 0);
-    CALL_THIS(0x403f40, out, &a, 0, GAME_VAR(uint32_t, 0x5da354));
-    CALL_THIS(0x402850, &a, 1);
+    CALL(RefString_Release, out, 0);
+    CALL(String_AssignSub, out, &a, 0, GAME_VAR(uint32_t, 0x5da354));
+    CALL(RefString_Release, &a, 1);
     return out;
 }

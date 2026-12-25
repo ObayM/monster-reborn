@@ -14,7 +14,7 @@ GAME_FN(0x49a320, THISCALL, uint32_t, BlitBlend_49a320,
     uint8_t *src, *dst;
     uint32_t dstRowStep;
 
-    if (CALL_THIS(0x497c60, self, p1, p2, p3, p4, p5, p6) != 0)
+    if (CALL(Rect_UpdateClipped, self, p1, p2, p3, p4, p5, p6) != 0)
         return 0;
 
     width  = *(uint32_t *)(self + 0x80) - *(uint32_t *)(self + 0x78);

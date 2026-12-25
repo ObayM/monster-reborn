@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Finds the first character in str that appears in set, or NULL if none. */
-GAME_FN(0x5c9170, CDECLCALL, uint8_t *, Str_FindFirstOf_5c9170, (uint8_t *str, uint8_t *set)) {
+GAME_FN(0x5c9170, CDECLCALL, uint8_t *, Str_FindFirstOf, (uint8_t *str, uint8_t *set)) {
     uint32_t bitmap[8] = {0};
     uint32_t c;
 

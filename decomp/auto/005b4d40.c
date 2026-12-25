@@ -3,12 +3,12 @@
 /* Checks a computed baseline against qualifying entries in the slot table selected by bit 2 of the parameter. */
 GAME_FN(0x5b4d40, CDECLCALL, uint32_t, sub_5b4d40, (uint8_t *param)) {
     uint32_t b = (*(volatile uint8_t *)(param + 2)) & 1u;
-    if (CALL_CDECL(0x5709d0, 1u - b, 0x3ca) != 0) {
+    if (CALL(sub_5709d0, 1u - b, 0x3ca) != 0) {
         return 0;
     }
 
     b = (*(volatile uint8_t *)(param + 2)) & 1u;
-    uint32_t threshold = CALL_CDECL(0x5affd0, b, b, 0xffffffffu, 1, 0);
+    uint32_t threshold = CALL(sub_5affd0, b, b, 0xffffffffu, 1, 0);
 
     uint32_t esi = 0;
     uint32_t idx = 0;
@@ -19,7 +19,7 @@ GAME_FN(0x5b4d40, CDECLCALL, uint32_t, sub_5b4d40, (uint8_t *param)) {
 
         if ((*(uint32_t *)(0xa55d74u + off) & 0xfffu) != 0 &&
             (*(uint8_t *)(0xa55d7au + off) & 1u) == 0) {
-            uint32_t r = CALL_CDECL(0x56f690, a, idx);
+            uint32_t r = CALL(sub_56f690, a, idx);
             if ((int32_t)r < (int32_t)threshold) {
                 return 1;
             }

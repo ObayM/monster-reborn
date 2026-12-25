@@ -5,7 +5,7 @@ static inline uint32_t vfn_47e750(void *o, int i) {
 }
 
 /* draws the isometric tile grid / scrolls the view, then advances the scroll offset */
-GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw_47e750, (uint8_t *self, uint8_t *obj)) {
+GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw, (uint8_t *self, uint8_t *obj)) {
     int32_t base24 = FIELD(int32_t, self, 0x428);
     int32_t row = 0, rowK = 0, yoff = 0, xoff1 = 0;
 
@@ -125,7 +125,7 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw_47e750, (uint8_t *self, uint8_t *o
                         CALL_THIS(vfn_47e750(obj, 2), obj, a60[tmp * 2 + 1], x, y, 0, 0, 0);
                     }
                     if ((GAME_VAR(uint8_t, 0xa53ccd + (uint32_t)tile * 2) & 0x40) == 0)
-                        CALL_FAST(0x47e490, self, obj, obj, k);
+                        CALL_FAST(AT_sub_47e490, self, obj, obj, k);
                 }
             }
 
@@ -149,8 +149,8 @@ GAME_FN(0x47e750, THISCALL, void, IsoMap_Draw_47e750, (uint8_t *self, uint8_t *o
         FIELD(int32_t, self, 0x440) = nv;
         if (nv == 0 && FIELD(int32_t, self, 0x424) < 0) {
             FIELD(uint8_t, self, 0x43c) = (FIELD(uint8_t, self, 0x43c) == 0);
-            CALL_THIS(0x47dbb0, self);
-            CALL_THIS(0x47f610, self, 0, 1);
+            CALL(sub_47dbb0, self);
+            CALL(sub_47f610, self, 0, 1);
         }
     }
 }

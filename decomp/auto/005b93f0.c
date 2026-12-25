@@ -20,5 +20,5 @@ GAME_FN(0x5b93f0, CDECLCALL, uint32_t, sub_5b93f0, (uint32_t a, uint32_t b, uint
     buf[1] = (uint16_t)b;
     buf[2] = (uint16_t)c;
     buf[3] = (uint16_t)d;
-    return CALL_CDECL(0x449d50, buf);
+    return CALL(sub_449d50, buf);
 }

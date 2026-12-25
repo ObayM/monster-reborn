@@ -13,6 +13,6 @@ GAME_FN(0x5421a0, THISCALL, uint32_t, sub_5421a0, (uint32_t self, uint32_t param
     if (str == 0) {
         str = 0x5da40c;
     }
-    r = (int32_t)CALL_CDECL(0x5c572b, ctx, (uint32_t)0x5eca4c, str);
+    r = (int32_t)CALL(Output_Printf, ctx, (uint32_t)0x5eca4c, str);
     return (uint32_t)(r < 0);
 }

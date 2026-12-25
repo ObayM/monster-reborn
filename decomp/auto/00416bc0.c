@@ -32,8 +32,8 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
         p[k * 2 + 1] = q[k * 2 + 1] + y0;
     }
     uint8_t *list = self + 0x20;
-    uint32_t first = CALL_THIS(0x417f40, list, 0);
-    CALL_THIS(0x5203c0, dst, first, q, p, 0, 0, 4);
+    uint32_t first = CALL(sub_417f40, list, 0);
+    CALL(sub_5203c0, dst, first, q, p, 0, 0, 4);
 
 #define PUT(slot, pic, v) CALL_THIS(VIRTUAL(dst, slot), dst, pic, (v) / 1000 + x0, (v) % 1000 + y0, 0, 0, 0)
 /* draws picture number frame of the list where the table's line for it says */
@@ -57,7 +57,7 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             frame = base + step;
             if (entry / 1000) {
                 v = FIELD(int, FIELD(uint32_t, self, 0x28), frame * 8 + 4);
-                uint32_t pic = CALL_THIS(0x417f40, list, frame);
+                uint32_t pic = CALL(sub_417f40, list, frame);
                 PUT(0x4c, pic, v);
             } else {
                 v = FIELD(int, FIELD(uint32_t, self, 0x28), frame * 8 + 4);
@@ -68,8 +68,8 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
         case 10: case 3: case 8:
             /* 10 draws the piece two frames on first, then does what 3 and 8 do */
             for (int ahead = kind == 10 ? 2 : 0; ahead >= 0; ahead -= 2) {
-                m = (int)CALL_THIS(0x416b80, self) / 2;
-                m = m > 16 ? 16 : (int)CALL_THIS(0x416b80, self) / 2;
+                m = (int)CALL(sub_416b80, self) / 2;
+                m = m > 16 ? 16 : (int)CALL(sub_416b80, self) / 2;
                 t = FIELD(int, self, 0x10) / 8;
                 if (t < m) continue;
                 int most = ENTRY(off + 4) / 1000;
@@ -82,7 +82,7 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             }
             break;
         case 4: {
-            m = (int)CALL_THIS(0x416b80, self) / 2;
+            m = (int)CALL(sub_416b80, self) / 2;
             t = FIELD(int, self, 0x10) / 8;
             if (t < m) break;
             v = ENTRY(off + 0xc);
@@ -112,10 +112,10 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             int i = base;
             if (FIELD(int, self, 0x10) < 0x200) {
                 picture(list, &i);
-                CALL_CDECL(0x422e30, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], FIELD(int, self, 0x10) / 2, q, p, 0, 0, 4);
+                CALL(Surface_MixPolygon, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], FIELD(int, self, 0x10) / 2, q, p, 0, 0, 4);
             } else {
                 picture(list, &i);
-                CALL_THIS(0x5203c0, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], q, p, 0, 0, 4);
+                CALL(sub_5203c0, dst, FIELD(uint32_t *, list, 0x60)[i * 2 + 1], q, p, 0, 0, 4);
             }
             break;
         }
@@ -129,8 +129,8 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             break;
         }
         case 11: {
-            m = (int)CALL_THIS(0x416b80, self) / 2;
-            m = m > 16 ? 16 : (int)CALL_THIS(0x416b80, self) / 2;
+            m = (int)CALL(sub_416b80, self) / 2;
+            m = m > 16 ? 16 : (int)CALL(sub_416b80, self) / 2;
             t = FIELD(int, self, 0x10) / 8;
             int k = t < m ? (t << 8) / m : 0x100, rest = 0x100 - k;
             uint8_t *line = (uint8_t *)FIELD(uint32_t, self, 0x28) + off + 8;
@@ -159,18 +159,18 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
             PICTURE_SIZE(pic, &w1, &h1);
             pic = picture_416bc0(list, base + 1);
             PICTURE_SIZE(pic, &w2, &h2);
-            int den = (int)CALL_THIS(0x416b80, self) * 8;
-            den = den < 0x100 ? 0x100 : (int)CALL_THIS(0x416b80, self) * 8;
+            int den = (int)CALL(sub_416b80, self) * 8;
+            den = den < 0x100 ? 0x100 : (int)CALL(sub_416b80, self) * 8;
             int shown = (FIELD(int, self, 0x10) << 8) / den;
             if (shown > 0x100) shown = 0x100;
             if (!FIELD(uint32_t, self, 0xb0)) {
-                CALL_THIS(0x417ec0, self + 0xac);
+                CALL(sub_417ec0, self + 0xac);
                 uint32_t made = FIELD(uint32_t, self, 0xb0);
                 CALL_THIS(VIRTUAL(made, 0x68), made, w1, h1, 1);
             }
             int i = base + 1;
             picture(list, &i);
-            CALL_THIS(0x4ad9c0, FIELD(uint32_t, self, 0xb0), FIELD(uint32_t *, list, 0x60)[i * 2 + 1], 0,
+            CALL(Surface_BlitConvert, FIELD(uint32_t, self, 0xb0), FIELD(uint32_t *, list, 0x60)[i * 2 + 1], 0,
                       -((h2 - h1) * (0x100 - shown) / 256), 0, 0, 0);
             i = base;
             picture(list, &i);
@@ -183,17 +183,17 @@ GAME_FN(0x416bc0, THISCALL, void, sub_416bc0, (uint8_t *self, uint32_t dst))
     }
 
     if (FIELD(int, self, 0x10) == 8) {
-        CALL_CDECL(0x5c03d0, FIELD(uint32_t, self, 0x14), 0);
+        CALL(sub_5c03d0, FIELD(uint32_t, self, 0x14), 0);
         return;
     }
-    if (FIELD(uint32_t, self, 0x18) && (uint8_t)CALL_CDECL(0x5c0490, FIELD(uint32_t, self, 0x14))) {
+    if (FIELD(uint32_t, self, 0x18) && (uint8_t)CALL(Handle_Dispatch, FIELD(uint32_t, self, 0x14))) {
         uint32_t next = FIELD(uint32_t, self, 0x18);
         FIELD(uint32_t, self, 0x14) = next;
         FIELD(uint32_t, self, 0x18) = 0;
-        CALL_CDECL(0x5c03d0, next, 0);
+        CALL(sub_5c03d0, next, 0);
         return;
     }
-    if (FIELD(int, self, 0x10) >= 0x100 && (uint8_t)CALL_CDECL(0x5c0490, FIELD(uint32_t, self, 0x14))) {
+    if (FIELD(int, self, 0x10) >= 0x100 && (uint8_t)CALL(Handle_Dispatch, FIELD(uint32_t, self, 0x14))) {
         self[4] = 0;
         if (self[0x1c]) {
             uint32_t owner = GAME_VAR(uint32_t, 0x5f3400);

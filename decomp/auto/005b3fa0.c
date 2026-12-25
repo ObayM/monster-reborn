@@ -11,7 +11,7 @@ GAME_FN(0x5b3fa0, CDECLCALL, uint32_t, sub_5b3fa0, (uint8_t *s, uint32_t param_2
     (void)param_2;
 
     *(uint16_t *)(s + 4) &= 0x1fff;
-    if (CALL_CDECL(0x59dca0, (uint32_t)s) == 0)
+    if (CALL(sub_59dca0, (uint32_t)s) == 0)
         return 1;
 
     if (param_3 > 0x3f7) goto L460e;
@@ -24,7 +24,7 @@ GAME_FN(0x5b3fa0, CDECLCALL, uint32_t, sub_5b3fa0, (uint8_t *s, uint32_t param_2
     /* param_3 == 0x12c */
     bit = *(uint8_t *)(s + 2) & 1;
     edi = bit;
-    eax = CALL_CDECL(0x4022e0, (uint32_t)*(uint16_t *)s);
+    eax = CALL(Card_GetId, (uint32_t)*(uint16_t *)s);
     eax &= 0xffff;
     if (eax > 0x4ea) goto L407a;
     if (eax >= 0x4e9) goto L4088;
@@ -51,19 +51,19 @@ L408e:
     edi = 1 - ecx;
 
 L4095:
-    v = (int32_t)CALL_CDECL(0x5b0150, (uint32_t)s, edi, 0xffffffff, 1);
+    v = (int32_t)CALL(SelectCard_5b0150, (uint32_t)s, edi, 0xffffffff, 1);
     if (v >= 0) {
-        CALL_CDECL(0x592a90, (uint32_t)s, edi, (uint32_t)v);
+        CALL(sub_592a90, (uint32_t)s, edi, (uint32_t)v);
         return 1;
     }
     ebx = 1 - edi;
-    v = (int32_t)CALL_CDECL(0x5b0150, (uint32_t)s, ebx, 0xffffffff, 1);
+    v = (int32_t)CALL(SelectCard_5b0150, (uint32_t)s, ebx, 0xffffffff, 1);
     if (v < 0) goto L4316;
-    CALL_CDECL(0x592a90, (uint32_t)s, ebx, (uint32_t)v);
+    CALL(sub_592a90, (uint32_t)s, ebx, (uint32_t)v);
     return 1;
 
 L40e0:
-    eax = CALL_CDECL(0x4022e0, (uint32_t)*(uint16_t *)s);
+    eax = CALL(Card_GetId, (uint32_t)*(uint16_t *)s);
     if ((uint16_t)eax == 0x15c) {
         bit = *(uint8_t *)(s + 2) & 1;
         if (bit == *(uint8_t *)(s + 0x10))
@@ -72,11 +72,11 @@ L40e0:
             v = (int32_t)*(uint8_t *)(s + 0x11);
     } else {
         bit = *(uint8_t *)(s + 2) & 1;
-        v = (int32_t)CALL_CDECL(0x5b3d80, (uint32_t)s, 1 - bit, 1, 0, 0xffffffff);
+        v = (int32_t)CALL(sub_5b3d80, (uint32_t)s, 1 - bit, 1, 0, 0xffffffff);
     }
     if (v > -1) {
         bit = *(uint8_t *)(s + 2) & 1;
-        CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, (uint32_t)v);
+        CALL(sub_592a90, (uint32_t)s, 1 - bit, (uint32_t)v);
         return 1;
     }
     goto L4316;
@@ -93,12 +93,12 @@ L416c:
         if ((*(uint32_t *)ent & 0xfff) == 0) goto L41da;
         if ((*(uint8_t *)(ent + 0x8c) & 2) == 0) goto L41da;
         card = (uint32_t)(*(uint16_t *)ent) & 0xfff;
-        eax = CALL_CDECL(0x402700, card);
+        eax = CALL(sub_402700, card);
         eax &= 0xffff;
         if ((int32_t)eax < 2) goto L41da;
         if ((int32_t)eax > 4) goto L41da;
         bit = *(uint8_t *)(s + 2) & 1;
-        if (CALL_CDECL(0x59dc50, (uint32_t)s, 1 - bit, ebp) != 0)
+        if (CALL(Card_DispatchHandler, (uint32_t)s, 1 - bit, ebp) != 0)
             goto L424e;
     }
 L41da:
@@ -118,7 +118,7 @@ L41f3:
         if ((*(uint32_t *)ent & 0xfff) == 0) goto L423d;
         if ((*(uint8_t *)(ent + 6) & 2) == 0) goto L423d;
         if ((*(uint8_t *)(ent + 0x8c) & 2) != 0) goto L423d;
-        if (CALL_CDECL(0x59dc50, (uint32_t)s, player, ebp) != 0)
+        if (CALL(Card_DispatchHandler, (uint32_t)s, player, ebp) != 0)
             goto L4273;
     }
 L423d:
@@ -129,12 +129,12 @@ L423d:
 
 L424e:
     bit = *(uint8_t *)(s + 2) & 1;
-    CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, ebp);
+    CALL(sub_592a90, (uint32_t)s, 1 - bit, ebp);
     return 1;
 
 L4273:
     bit = *(uint8_t *)(s + 2) & 1;
-    CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, ebp);
+    CALL(sub_592a90, (uint32_t)s, 1 - bit, ebp);
     return 1;
 
 L4298:
@@ -149,10 +149,10 @@ L42a2:
         if (eax == 0) goto L4307;
         if ((*(uint8_t *)(ent + 6) & 2) != 0) goto L4307;
         if ((*(uint8_t *)(ent + 7) & 4) != 0) {
-            if ((int32_t)CALL_CDECL(0x57e0c0, eax) >= 2) goto L4307;
+            if ((int32_t)CALL(sub_57e0c0, eax) >= 2) goto L4307;
         }
         bit = *(uint8_t *)(s + 2) & 1;
-        if (CALL_CDECL(0x59dc50, (uint32_t)s, 1 - bit, ebp) != 0)
+        if (CALL(Card_DispatchHandler, (uint32_t)s, 1 - bit, ebp) != 0)
             goto L4335;
     }
 L4307:
@@ -163,7 +163,7 @@ L4307:
 
 L4335:
     bit = *(uint8_t *)(s + 2) & 1;
-    CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, ebp);
+    CALL(sub_592a90, (uint32_t)s, 1 - bit, ebp);
     return 1;
 
 L435a:
@@ -172,29 +172,29 @@ L435a:
 
     bit = *(uint8_t *)(s + 2) & 1;
     edi = 1 - bit;
-    v = (int32_t)CALL_CDECL(0x5b3d80, (uint32_t)s, edi, 1, 0, 0xffffffff);
+    v = (int32_t)CALL(sub_5b3d80, (uint32_t)s, edi, 1, 0, 0xffffffff);
     if (v < 0) {
         edi = 1 - edi;
-        v = (int32_t)CALL_CDECL(0x5b3d80, (uint32_t)s, edi, 1, 0, 0xffffffff);
+        v = (int32_t)CALL(sub_5b3d80, (uint32_t)s, edi, 1, 0, 0xffffffff);
         if (v < 0) goto L4316;
     }
-    CALL_CDECL(0x592a90, (uint32_t)s, edi, (uint32_t)v);
+    CALL(sub_592a90, (uint32_t)s, edi, (uint32_t)v);
     return 1;
 
 L43c2:
     bit = *(uint8_t *)(s + 2) & 1;
     edi = 1 - bit;
-    v = (int32_t)CALL_CDECL(0x5b3d80, (uint32_t)s, edi, 1, 1, 0xffffffff);
+    v = (int32_t)CALL(sub_5b3d80, (uint32_t)s, edi, 1, 1, 0xffffffff);
     if (v < 0) {
         edi = 1 - edi;
-        v = (int32_t)CALL_CDECL(0x5b3d80, (uint32_t)s, edi, 0xffffffff, 0xffffffff, 0xffffffff);
+        v = (int32_t)CALL(sub_5b3d80, (uint32_t)s, edi, 0xffffffff, 0xffffffff, 0xffffffff);
         if (v < 0) goto L4316;
     }
-    CALL_CDECL(0x592a90, (uint32_t)s, edi, (uint32_t)v);
+    CALL(sub_592a90, (uint32_t)s, edi, (uint32_t)v);
     return 1;
 
 L441c:
-    eax = CALL_CDECL(0x4022e0, (uint32_t)*(uint16_t *)s) & 0xffff;
+    eax = CALL(Card_GetId, (uint32_t)*(uint16_t *)s) & 0xffff;
     if (eax > 0x434) goto L44d9;
     if (eax == 0x434) goto L4456;
     if (eax == 0x3f7) goto L44ef;
@@ -215,9 +215,9 @@ L44ef:
         edi = *(uint8_t *)(s + 0x13);
     if ((*(uint8_t *)((uint8_t *)0xa55d7a + bit * 0xd44u + edi * 0x90u) & 1) != 0)
         goto L456a;
-    if (CALL_CDECL(0x59dc50, (uint32_t)s, bit, edi) == 0)
+    if (CALL(Card_DispatchHandler, (uint32_t)s, bit, edi) == 0)
         goto L456a;
-    CALL_CDECL(0x592a90, (uint32_t)s, s[2] & 1u, edi);
+    CALL(sub_592a90, (uint32_t)s, s[2] & 1u, edi);
     return 1;
 
 L4456:
@@ -228,14 +228,14 @@ L4456:
         edi = *(uint8_t *)(s + 0x13);
     if ((*(uint8_t *)((uint8_t *)0xa55d7a + bit * 0xd44u + edi * 0x90u) & 1) == 0)
         goto L456a;
-    if (CALL_CDECL(0x59dc50, (uint32_t)s, bit, edi) == 0)
+    if (CALL(Card_DispatchHandler, (uint32_t)s, bit, edi) == 0)
         goto L456a;
-    CALL_CDECL(0x592a90, (uint32_t)s, s[2] & 1u, edi);
+    CALL(sub_592a90, (uint32_t)s, s[2] & 1u, edi);
     return 1;
 
 L456a:
     bit = *(uint8_t *)(s + 2) & 1;
-    eax = CALL_CDECL(0x5b3ef0, (uint32_t)s, bit);
+    eax = CALL(sub_5b3ef0, (uint32_t)s, bit);
     return eax;
 
 L4582:
@@ -247,9 +247,9 @@ L4582:
         edi = *(uint8_t *)(s + 0x13);
     if ((*(uint8_t *)((uint8_t *)0xa55d7a + player * 0xd44u + edi * 0x90u) & 1) == 0)
         goto L4316;
-    if (CALL_CDECL(0x59dc50, (uint32_t)s, player, edi) == 0)
+    if (CALL(Card_DispatchHandler, (uint32_t)s, player, edi) == 0)
         goto L4316;
-    CALL_CDECL(0x592a90, (uint32_t)s, 1 - (s[2] & 1u), edi);
+    CALL(sub_592a90, (uint32_t)s, 1 - (s[2] & 1u), edi);
     return 1;
 
 L460e:
@@ -258,7 +258,7 @@ L460e:
     if (param_3 == 0x413) goto L4647;
     if (param_3 != 0x430) goto L4316;
     bit = *(uint8_t *)(s + 2) & 1;
-    eax = CALL_CDECL(0x5b3ef0, (uint32_t)s, bit);
+    eax = CALL(sub_5b3ef0, (uint32_t)s, bit);
     return eax;
 
 L4647:
@@ -270,10 +270,10 @@ L464d:
     {
         uint8_t *ent = (uint8_t *)0xa55d74 + bit * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) != 0 && (*(uint8_t *)(ent + 6) & 1) == 0) {
-            eax = CALL_CDECL(0x56f690, bit, ebx);
+            eax = CALL(sub_56f690, bit, ebx);
             if ((int32_t)ebp <= (int32_t)eax) {
                 bit = *(uint8_t *)(s + 2) & 1;
-                eax = CALL_CDECL(0x56f690, bit, ebx);
+                eax = CALL(sub_56f690, bit, ebx);
                 ebp = eax;
             }
         }
@@ -284,18 +284,18 @@ L464d:
 
     if (ebp == 0) {
         bit = *(uint8_t *)(s + 2) & 1;
-        ebp = CALL_CDECL(0x5affd0, bit, bit, 0xffffffff, 1, 0);
+        ebp = CALL(sub_5affd0, bit, bit, 0xffffffff, 1, 0);
     }
     *(uint16_t *)(s + 4) &= 0x1fff;
     edi = 0;
 L46cc:
     bit = *(uint8_t *)(s + 2) & 1;
-    if (CALL_CDECL(0x59dc50, (uint32_t)s, 1 - bit, edi) != 0) {
+    if (CALL(Card_DispatchHandler, (uint32_t)s, 1 - bit, edi) != 0) {
         bit = *(uint8_t *)(s + 2) & 1;
-        CALL_CDECL(0x56dd30, 1 - bit, edi, (uint32_t)&out);
+        CALL(Duel_CalcCardValue, 1 - bit, edi, (uint32_t)&out);
         if ((int32_t)out.f1 >= (int32_t)ebp && out.f2 < (int32_t)ebp) {
             bit = *(uint8_t *)(s + 2) & 1;
-            CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, edi);
+            CALL(sub_592a90, (uint32_t)s, 1 - bit, edi);
             return 1;
         }
     }
@@ -314,10 +314,10 @@ L4742:
             player = 1 - bit;
             edi = *(uint32_t *)((uint8_t *)0xa55d74 + player * 0xd44u + ebp) & 0xfff;
             if (edi != 0) {
-                if (CALL_CDECL(0x59dc50, (uint32_t)s, player, i) != 0) {
-                    eax = CALL_CDECL(0x4027b0, edi) & 0xffff;
+                if (CALL(Card_DispatchHandler, (uint32_t)s, player, i) != 0) {
+                    eax = CALL(sub_4027b0, edi) & 0xffff;
                     if ((int32_t)eax > (int32_t)ebx) {
-                        eax = CALL_CDECL(0x4027b0, edi);
+                        eax = CALL(sub_4027b0, edi);
                         ebx = eax & 0xffff;
                         bestIdx = (int32_t)i;
                     }
@@ -330,7 +330,7 @@ L4742:
         }
         if (bestIdx <= -1) goto L4316;
         bit = *(uint8_t *)(s + 2) & 1;
-        CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, (uint32_t)bestIdx);
+        CALL(sub_592a90, (uint32_t)s, 1 - bit, (uint32_t)bestIdx);
         return 1;
     }
 
@@ -338,14 +338,14 @@ L480a:
     if (param_3 != 0x5f9) goto L4316;
     bit = *(uint8_t *)(s + 2) & 1;
     edi = 1 - bit;
-    v = (int32_t)CALL_CDECL(0x5b3d80, (uint32_t)s, edi, 0xffffffff, 1, 0xffffffff);
+    v = (int32_t)CALL(sub_5b3d80, (uint32_t)s, edi, 0xffffffff, 1, 0xffffffff);
     if (v < 0) goto L4316;
     bit = *(uint8_t *)(s + 2) & 1;
-    CALL_CDECL(0x592a90, (uint32_t)s, 1 - bit, (uint32_t)v);
+    CALL(sub_592a90, (uint32_t)s, 1 - bit, (uint32_t)v);
     return 1;
 
 L4316:
     bit = *(uint8_t *)(s + 2) & 1;
-    eax = CALL_CDECL(0x5b3ef0, (uint32_t)s, 1 - bit);
+    eax = CALL(sub_5b3ef0, (uint32_t)s, 1 - bit);
     return eax;
 }

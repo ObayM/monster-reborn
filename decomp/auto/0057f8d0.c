@@ -9,9 +9,9 @@ GAME_FN(0x57f8d0, CDECLCALL, int32_t, sub_57f8d0, (uint8_t *param)) {
         return 0;
     if (GAME_VAR(uint8_t, 0xa55d6b + offset) == 0)
         return 0;
-    if (CALL_CDECL(0x570b40, mode) == 0)
+    if (CALL(sub_570b40, mode) == 0)
         return 0;
 
     mode = param[2] & 1;
-    return CALL_CDECL(0x56a000, mode) != 0;
+    return CALL(CountActiveSlots_56a000, mode) != 0;
 }

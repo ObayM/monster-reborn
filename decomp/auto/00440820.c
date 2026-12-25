@@ -29,16 +29,16 @@ GAME_FN(0x440820, THISCALL, void, sub_440820, (uint32_t self_arg, uint32_t param
 
             if ((uint8_t)CALL_THIS(GetVfunc(obj, 0x14), obj, a, b) != 0) {
                 GAME_VAR(uint32_t, 0x5f2fdc) = obj;
-                CALL_CDECL(0x4182d0);
+                CALL(SetFlag_4182d0);
 
                 if ((uint8_t)CALL_THIS(GetVfunc(param_2, 0x2c), param_2) != 0 ||
-                    (uint8_t)CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+                    (uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
                     *(uint32_t *)(obj + 0x18) = 1;
                     *(uint32_t *)(obj + 0x1c) = 0x100;
                     *(uint8_t *)(self + 0x19) = 1;
                     *(uint32_t *)(self + 0x10) = i;
                     CALL_THIS(GetVfunc(param_2, 0x18), param_2);
-                    CALL_CDECL(0x44ef40, 1);
+                    CALL(Event_Dispatch, 1);
                 }
             }
         }

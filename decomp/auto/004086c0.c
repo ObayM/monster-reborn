@@ -13,7 +13,7 @@ GAME_FN(0x4086c0, THISCALL, uint32_t, sub_4086c0, (void *self)) {
         state ^= edx;
         GAME_VAR(uint32_t, 0xa558ac) = state;
         uint32_t obj = GAME_VAR(uint32_t, 0x5f3280);
-        return CALL_THIS(0x449740, (void *)(obj + 0x310), (uint32_t)cx);
+        return CALL(sub_449740, (void *)(obj + 0x310), (uint32_t)cx);
     } else {
         uint32_t obj = GAME_VAR(uint32_t, 0x5f3280);
         uint32_t thisPtr = obj + 0x310;

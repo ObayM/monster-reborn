@@ -6,7 +6,7 @@ GAME_FN(0x498c20, THISCALL, uint32_t, sub_498c20,
          uint32_t arg5, uint32_t arg6, uint32_t arg7)) {
     uint8_t *base = (uint8_t *)(uintptr_t)FIELD(uint32_t, arg2, 0x8);
 
-    if (CALL_THIS(0x4978d0, self, arg2, arg3, arg4, arg5, arg6, arg7) != 0) {
+    if (CALL(Rect_AdjustSource, self, arg2, arg3, arg4, arg5, arg6, arg7) != 0) {
         return 0;
     }
 

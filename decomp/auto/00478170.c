@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector<SharedRef-like, 16 bytes>::insert(pos, n, value) fill-insert */
-GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill_478170, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
+GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
     uint8_t *end = FIELD(uint8_t *, self, 8);
     if ((uint32_t)((int32_t)(FIELD(uint8_t *, self, 0xc) - end) >> 4) >= n) {
         if ((uint32_t)((int32_t)(end - pos) >> 4) >= n) {
@@ -11,7 +11,7 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill_478170, (uint8_t *self, uint8
                 uint8_t *dst = end;
                 uint8_t *d, *s;
                 while (src != end) {
-                    CALL_CDECL(0x479550, dst, src);
+                    CALL(SharedRef_CopyCtor, dst, src);
                     src += 16;
                     dst += 16;
                 }
@@ -58,19 +58,19 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill_478170, (uint8_t *self, uint8
             uint8_t *e;
             uint32_t cnt;
             for (p = pos; p != end; p += 16) {
-                CALL_CDECL(0x479550, dst, p);
+                CALL(SharedRef_CopyCtor, dst, p);
                 dst += 16;
             }
             e = FIELD(uint8_t *, self, 8);
             cnt = n - (uint32_t)((int32_t)(e - pos) >> 4);
             while (cnt != 0) {
-                CALL_CDECL(0x479550, e, val);
+                CALL(SharedRef_CopyCtor, e, val);
                 e += 16;
                 cnt--;
             }
             e = FIELD(uint8_t *, self, 8);
             for (p = pos; p != e; p += 16) {
-                CALL_THIS(0x4433f0, p, val);
+                CALL(SharedRef_Assign, p, val);
             }
             FIELD(uint8_t *, self, 8) = FIELD(uint8_t *, self, 8) + bytes;
             return;
@@ -89,30 +89,30 @@ GAME_FN(0x478170, THISCALL, void, Vec16_InsertFill_478170, (uint8_t *self, uint8
         else oldsize = (int32_t)(end - begin) >> 4;
         newcap = (int32_t)big + oldsize;
         alloc = newcap < 0 ? 0 : newcap;
-        mem = (uint8_t *)CALL_CDECL(0x54a1d0, (uint32_t)alloc << 4);
+        mem = (uint8_t *)CALL(new_54a1d0, (uint32_t)alloc << 4);
         d = mem;
         for (p = FIELD(uint8_t *, self, 4); p != pos; p += 16) {
-            CALL_CDECL(0x479550, d, p);
+            CALL(SharedRef_CopyCtor, d, p);
             d += 16;
         }
         {
             uint8_t *f = d;
             for (cnt = n; cnt != 0; cnt--) {
-                CALL_CDECL(0x479550, f, val);
+                CALL(SharedRef_CopyCtor, f, val);
                 f += 16;
             }
         }
         d = d + (n << 4);
         e = FIELD(uint8_t *, self, 8);
         for (p = pos; p != e; p += 16) {
-            CALL_CDECL(0x479550, d, p);
+            CALL(SharedRef_CopyCtor, d, p);
             d += 16;
         }
         e = FIELD(uint8_t *, self, 8);
         for (p = FIELD(uint8_t *, self, 4); p != e; p += 16) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, p, 0), 0), p, 0);
         }
-        CALL_CDECL(0x54a2d0, FIELD(uint32_t, self, 4));
+        CALL(sub_54a2d0, FIELD(uint32_t, self, 4));
         begin = FIELD(uint8_t *, self, 4);
         FIELD(uint8_t *, self, 0xc) = mem + ((uint32_t)newcap << 4);
         if (begin != 0) {

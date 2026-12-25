@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Gets the file-name part after the last slash/backslash up to the last dot, replaces the string with it, and returns its start index. */
-GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)) {
+GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename, (uint32_t self)) {
     uint8_t local_str[16];
     uint32_t len;
     uint32_t dot, slash, idx;
@@ -27,7 +27,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)
             uint8_t ref;
             ref = *(uint8_t *)(uintptr_t)(data - 1);
             if (ref != 0 && ref != 0xff) {
-                CALL_THIS(0x402980, self, len, 0);
+                CALL(StrBuf_Reserve, self, len, 0);
             }
             data = *(uint32_t *)(uintptr_t)(self + 4);
             if (data != 0) {
@@ -62,7 +62,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)
     pos = slash + 1;
     saved_pos = pos;
 
-    sub_ptr = CALL_THIS(0x421d20, self, (uint32_t)(uintptr_t)local_str, pos, n);
+    sub_ptr = CALL(String_Substr, self, (uint32_t)(uintptr_t)local_str, pos, n);
     sub_len = *(uint32_t *)(uintptr_t)(sub_ptr + 8);
     limit = GAME_VAR(uint32_t, 0x5da354);
     min_len = sub_len;
@@ -71,8 +71,8 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)
     }
 
     if (self == sub_ptr) {
-        CALL_THIS(0x412bb0, self, min_len, limit);
-        CALL_THIS(0x412bb0, self, 0, 0);
+        CALL(String_Erase, self, min_len, limit);
+        CALL(String_Erase, self, 0, 0);
     } else {
         int shallow = 0;
         if (min_len != 0 && min_len == sub_len) {
@@ -84,7 +84,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)
                 uint32_t d;
                 uint32_t sl;
                 uint32_t sc;
-                CALL_THIS(0x402850, self, 1);
+                CALL(RefString_Release, self, 1);
                 d = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
                 if (d == 0) {
                     d = 0x5da40c;
@@ -100,7 +100,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)
         }
         if (!shallow) {
             uint32_t res;
-            res = CALL_THIS(0x402980, self, min_len, 1);
+            res = CALL(StrBuf_Reserve, self, min_len, 1);
             if ((res & 0xff) != 0) {
                 uint32_t src, dst, cnt, dw, k;
                 src = *(uint32_t *)(uintptr_t)(sub_ptr + 4);
@@ -135,7 +135,7 @@ GAME_FN(0x4712a0, STDCALL, uint32_t, Str_ExtractFilename_4712a0, (uint32_t self)
             if (r != 0 && r != 0xff) {
                 *rp = (uint8_t)(r - 1);
             } else {
-                CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)rp);
+                CALL(sub_54a2d0, (uint32_t)(uintptr_t)rp);
             }
         }
     }

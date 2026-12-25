@@ -3,7 +3,7 @@
 static void Str_Release_44aff0(uint32_t text) {
     if (text == 0) return;
     uint8_t *shared = (uint8_t *)text - 1;
-    if (*shared == 0 || *shared == 0xff) CALL_CDECL(0x54a2d0, shared);
+    if (*shared == 0 || *shared == 0xff) CALL(sub_54a2d0, shared);
     else --*shared;
 }
 
@@ -14,20 +14,20 @@ GAME_FN(0x44aff0, THISCALL, uint32_t, sub_44aff0,
     uint8_t *buffer = self + 0x14;
     uint32_t copy[4] = { 0 };
 
-    CALL_THIS(0x55d890, buffer);
+    CALL(Buffer_Reset, buffer);
     FIELD(uint8_t, buffer, 0x14) = 1;
     FIELD(uint32_t, buffer, 0x18) = 0;
     FIELD(uint32_t, buffer, 0xc) = FIELD(uint32_t, buffer, 8);
 
-    if (CALL_THIS(0x44ad50, self, 0) != 0) {
+    if (CALL(Stream_ProcessRecord, self, 0) != 0) {
         Str_Release_44aff0(path[1]);
         return 1;
     }
 
     *(uint8_t *)copy = (uint8_t)path[0];
-    CALL_THIS(0x403f40, copy, path, 0, GAME_VAR(uint32_t, 0x5da354));
-    uint32_t failed = CALL_THIS(0x55d970, buffer, copy[0], copy[1], copy[2], copy[3]);
-    CALL_THIS(0x55d890, buffer);
+    CALL(String_AssignSub, copy, path, 0, GAME_VAR(uint32_t, 0x5da354));
+    uint32_t failed = CALL(Ref_AssignAndRelease, buffer, copy[0], copy[1], copy[2], copy[3]);
+    CALL(Buffer_Reset, buffer);
     Str_Release_44aff0(path[1]);
     return failed;
 }

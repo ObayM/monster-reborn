@@ -7,9 +7,9 @@ GAME_FN(0x4689c0, THISCALL, void, sub_4689c0, (uint32_t self, uint32_t arg))
     uint32_t obj;
 
     if (flag != 0)
-        obj = CALL_THIS(0x462fb0, self + 0x964);
+        obj = CALL(sub_462fb0, self + 0x964);
     else
-        obj = CALL_THIS(0x462f70, self + 0x964);
+        obj = CALL(sub_462f70, self + 0x964);
 
     if (obj == 0)
         return;
@@ -73,7 +73,7 @@ GAME_FN(0x4689c0, THISCALL, void, sub_4689c0, (uint32_t self, uint32_t arg))
             }
 
             if (*B_slot == 3) {
-                CALL_THIS(0x4648e0, self, id, 3, 0xffffffffu);
+                CALL(sub_4648e0, self, id, 3, 0xffffffffu);
                 GAME_VAR(uint8_t, 0x5f33ac) = 1;
             } else {
                 int found = 0;
@@ -97,16 +97,16 @@ GAME_FN(0x4689c0, THISCALL, void, sub_4689c0, (uint32_t self, uint32_t arg))
                     uint32_t itemObj = FIELD(uint32_t, item, 0x4);
                     arr[0] = FIELD(uint32_t, itemObj, 0x54);
                     uVar8 = FIELD(uint32_t, itemObj, 0x58);
-                    CALL_THIS(0x464be0, self, item, *B_slot);
+                    CALL(sub_464be0, self, item, *B_slot);
                 }
             }
 
             if (*A_slot == 3) {
-                CALL_THIS(0x4648e0, self, id, 3, 1);
+                CALL(sub_4648e0, self, id, 3, 1);
                 GAME_VAR(uint8_t, 0x5f33ac) = 1;
-                CALL_THIS(0x466f90, self + 0xbe0, id, arr[0], uVar8, 900, 300);
+                CALL(sub_466f90, self + 0xbe0, id, arr[0], uVar8, 900, 300);
             } else {
-                uint32_t card = CALL_THIS(0x464930, self, id, (uint32_t)A_slot, 1);
+                uint32_t card = CALL(sub_464930, self, id, (uint32_t)A_slot, 1);
                 FIELD(uint32_t, card, 0x20) = 0;
                 FIELD(uint8_t, card, 0x84) = 1;
 
@@ -140,9 +140,9 @@ GAME_FN(0x4689c0, THISCALL, void, sub_4689c0, (uint32_t self, uint32_t arg))
     if (FIELD(uint32_t, self, 0x8ec) == 1) {
         uint32_t a_final = *A_slot;
         uint32_t count_final = *count_slot;
-        CALL_THIS(0x468640, self, a_final, count_final, (uint32_t)count_slot);
+        CALL(sub_468640, self, a_final, count_final, (uint32_t)count_slot);
     }
 
-    CALL_THIS(0x4667c0, self, *B_slot);
-    CALL_THIS(0x4667c0, self, *A_slot);
+    CALL(sub_4667c0, self, *B_slot);
+    CALL(sub_4667c0, self, *A_slot);
 }

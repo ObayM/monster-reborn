@@ -32,7 +32,7 @@ GAME_FN(0x499bb0, THISCALL, uint32_t, BlendSurface_499bb0,
     uint32_t mode;
 
     A_addr = FIELD(uint32_t, param2, 8);
-    if (CALL_THIS(0x4978d0, self, param2, param3, param4, param5, param6, param7) != 0)
+    if (CALL(Rect_AdjustSource, self, param2, param3, param4, param5, param6, param7) != 0)
         return 0;
 
     v = sub_Load32_499bb0(A_addr + 0x28);

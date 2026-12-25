@@ -6,5 +6,5 @@ GAME_FN(0x565100, CDECLCALL, uint32_t, sub_565100, (void)) {
     if ((*flag & 1) == 0) {
         *flag = (uint8_t)(*flag | 1);
     }
-    return CALL_CDECL(0x5c387c, (uint32_t)0x4481f0);
+    return CALL(sub_5c387c, (uint32_t)0x4481f0);
 }

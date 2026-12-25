@@ -16,5 +16,5 @@ GAME_FN(0x54c900, THISCALL, uint32_t, Timer_GetMS_54c900, (uint8_t *self)) {
     uint32_t hi = *(uint32_t *)(frame + 4);
     uint32_t lo = *(uint32_t *)(frame + 0);
 
-    return CALL_STD(0x5c5000, lo, hi, 0x2710u, 0u);
+    return CALL(alldiv_5c5000, lo, hi, 0x2710u, 0u);
 }

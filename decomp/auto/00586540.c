@@ -15,13 +15,13 @@ GAME_FN(0x586540, CDECLCALL, uint32_t, sub_586540, (uint32_t param_1)) {
         uint8_t row_byte = (uint8_t)row;
         for (col = 0; col < 5; col++) {
             uint32_t arg2 = ((col & 0xffu) << 8) | (uint32_t)row_byte;
-            if (CALL_CDECL(0x57aaa0, param_1, arg2) != 0) {
+            if (CALL(sub_57aaa0, param_1, arg2) != 0) {
                 mask |= 1u << ((shift + col) & 31u);
             }
         }
         shift += 0x10;
         row++;
     } while (shift < 0x20);
-    r = CALL_CDECL(0x576940, param_1, mask);
+    r = CALL(sub_576940, param_1, mask);
     return r & 0xffff0000u;
 }

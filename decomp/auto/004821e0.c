@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* looks up an entry by length-prefixed string key in a 16-byte-stride table, releasing the refcounted key string on exit */
-GAME_FN(0x4821e0, THISCALL, uint32_t, StringTable_Find_4821e0, (uint32_t this_, uint32_t unused, uint8_t *key, uint32_t keylen, uint32_t unused2)) {
+GAME_FN(0x4821e0, THISCALL, uint32_t, StringTable_Find, (uint32_t this_, uint32_t unused, uint8_t *key, uint32_t keylen, uint32_t unused2)) {
     uint32_t it = FIELD(uint32_t, this_, 0x14);
     uint32_t end = FIELD(uint32_t, this_, 0x18);
     uint32_t result = 0;
@@ -32,7 +32,7 @@ GAME_FN(0x4821e0, THISCALL, uint32_t, StringTable_Find_4821e0, (uint32_t this_, 
     if (key) {
         uint8_t b = key[-1];
         if (b == 0 || b == 0xff) {
-            CALL_CDECL(0x54a2d0, key - 1);
+            CALL(sub_54a2d0, key - 1);
         } else {
             key[-1] = (uint8_t)(b - 1);
         }

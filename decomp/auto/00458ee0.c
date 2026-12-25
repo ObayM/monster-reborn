@@ -22,12 +22,12 @@ GAME_FN(0x458ee0, THISCALL, void, sub_458ee0, (uint8_t *self, uint8_t *arg))
     FIELD(uint32_t, gf, 0x3c) = (uint32_t)rem1;
     FIELD(uint32_t, gf, 0x24) = (uint32_t)rem1;
 
-    uint32_t a1 = CALL_THIS(0x417f40, self + 0x10, 0u);
+    uint32_t a1 = CALL(sub_417f40, self + 0x10, 0u);
     uint32_t fn = FIELD(uint32_t, obj_vt, 0xc);
     CALL_THIS(fn, obj, a1, 0u, 0u, gf + 0x20, 0u, 0u);
 
     obj_vt = FIELD(uint8_t *, obj, 0);
-    uint32_t a2 = CALL_THIS(0x417f40, self + 0x10, 0u);
+    uint32_t a2 = CALL(sub_417f40, self + 0x10, 0u);
     fn = FIELD(uint32_t, obj_vt, 0xc);
     CALL_THIS(fn, obj, a2, 0u, (uint32_t)(600 - rem1), gf + 0x30, 0u, 0u);
 

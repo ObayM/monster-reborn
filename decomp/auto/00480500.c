@@ -17,11 +17,11 @@ static void DrawGlyph_480500(uint32_t target, uint32_t field4, uint32_t x, uint3
     CALL_THIS(fn, target, field4, x, arg3, arg5, 0, (uint32_t)(uintptr_t)quad, 0, 0);
 }
 
-GAME_FN(0x480500, THISCALL, int32_t, Text_DrawNumber_480500,
+GAME_FN(0x480500, THISCALL, int32_t, Text_DrawNumber,
         (uint32_t self, uint32_t target, uint32_t x, uint32_t arg3, uint32_t value,
          uint32_t arg5, uint32_t arg6, uint32_t step)) {
     if ((int32_t)arg5 >= 0x100) {
-        return (int32_t)CALL_THIS(0x4803c0, self, target, x, arg3, value, arg6, step);
+        return (int32_t)CALL(sub_4803c0, self, target, x, arg3, value, arg6, step);
     }
 
     uint32_t p1 = FIELD(uint32_t, self, 4);
@@ -31,7 +31,7 @@ GAME_FN(0x480500, THISCALL, int32_t, Text_DrawNumber_480500,
     quad.v2 = FIELD(uint32_t, p1, 0x20);
     quad.v3 = FIELD(uint32_t, p1, 0x24);
 
-    uint32_t unit = CALL_THIS(0x480200, self);
+    uint32_t unit = CALL(sub_480200, self);
     if (step == 0) {
         step = unit;
     }

@@ -16,14 +16,14 @@ GAME_FN(0x45b760, THISCALL, void, SharedRef_Dtor_45b760, (uint32_t *self)) {
             uint32_t end = FIELD(uint32_t, obj, 8);
             uint32_t p = FIELD(uint32_t, obj, 4);
             while (p != end) {
-                CALL_THIS(0x402850, p, 1);
+                CALL(RefString_Release, p, 1);
                 p += 0x10;
             }
-            CALL_CDECL(0x54a2d0, FIELD(uint32_t, obj, 4));
+            CALL(sub_54a2d0, FIELD(uint32_t, obj, 4));
             FIELD(uint32_t, obj, 4) = 0;
             FIELD(uint32_t, obj, 8) = 0;
             FIELD(uint32_t, obj, 0xc) = 0;
-            CALL_CDECL(0x54a2d0, obj);
+            CALL(sub_54a2d0, obj);
         }
     } else {
         next[3] = self[3];

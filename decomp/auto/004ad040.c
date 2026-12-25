@@ -6,7 +6,7 @@ GAME_FN(0x4ad040, THISCALL, uint32_t *, Map_LowerBound_4ad040, (uint32_t *self, 
     uint32_t *result;
     uint32_t *node;
     uint32_t *nil;
-    CALL_THIS(0x5c1e2d, &guard);
+    CALL(CritSec_Enter, &guard);
     result = (uint32_t *)self[1];
     node = (uint32_t *)result[1];
     nil = GAME_VAR(uint32_t *, 0x5f6d88);
@@ -21,6 +21,6 @@ GAME_FN(0x4ad040, THISCALL, uint32_t *, Map_LowerBound_4ad040, (uint32_t *self, 
             }
         } while (node != nil);
     }
-    CALL_THIS(0x5c1ec9, &guard);
+    CALL_THIS(AT_sub_5c1ec9, &guard);
     return result;
 }

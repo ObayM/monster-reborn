@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
 /* allocates a 0x24-byte object, and on the first call also (re)creates a shared global helper object */
-GAME_FN(0x48fb00, CDECLCALL, uint32_t, sub_48fb00_48fb00, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t *obj = (uint32_t *)CALL_CDECL(0x54a1d0, 0x24);
+GAME_FN(0x48fb00, CDECLCALL, uint32_t, sub_48fb00, (uint32_t param_1, uint32_t param_2)) {
+    uint32_t *obj = (uint32_t *)CALL(new_54a1d0, 0x24);
     if (obj == NULL) {
         return 0;
     }
@@ -26,10 +26,10 @@ GAME_FN(0x48fb00, CDECLCALL, uint32_t, sub_48fb00_48fb00, (uint32_t param_1, uin
         } else {
             GAME_VAR(uint32_t, 0x5f6d64) = 0;
         }
-        uint32_t mem = CALL_CDECL(0x54a1d0, 0x18);
+        uint32_t mem = CALL(new_54a1d0, 0x18);
         uint32_t res;
         if (mem != 0) {
-            res = CALL_THIS(0x4a6a50, mem);
+            res = CALL(sub_4a6a50, mem);
         } else {
             res = 0;
         }

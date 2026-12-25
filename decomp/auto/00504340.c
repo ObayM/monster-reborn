@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* remaps an RGB565 pixel through a selected 256-byte gamma table and stores it as RGB555 */
-GAME_FN(0x504340, THISCALL, void, Pixel_Remap565To555_504340, (uint16_t *p, uint32_t param_2)) {
+GAME_FN(0x504340, THISCALL, void, Pixel_Remap565To555, (uint16_t *p, uint32_t param_2)) {
     uint32_t base = (param_2 & 0xffu) << 8;
     uint32_t v = *p;
     uint32_t ri = (v & 0x7c00u) >> 7;

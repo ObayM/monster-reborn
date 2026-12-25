@@ -25,7 +25,7 @@ static uint32_t str_len32(const uint8_t *p)
 }
 
 /* erase one character at position pos from the string at this+0x18, then notify the owner */
-GAME_FN(0x44e7d0, THISCALL, uint32_t, String_EraseOne_44e7d0, (OuterObj *self, uint32_t pos))
+GAME_FN(0x44e7d0, THISCALL, uint32_t, String_EraseOne, (OuterObj *self, uint32_t pos))
 {
     int32_t len0 = (int32_t)self->str.len;
     if ((int32_t)pos >= len0) {
@@ -35,7 +35,7 @@ GAME_FN(0x44e7d0, THISCALL, uint32_t, String_EraseOne_44e7d0, (OuterObj *self, u
     StrObj *str = &self->str;
     uint32_t ebx = 1;
     if (self->str.len < pos) {
-        CALL_CDECL(0x5c1d02);
+        CALL(Xran_5c1d02);
     }
 
     uint8_t *ptr = str->ptr;
@@ -48,7 +48,7 @@ GAME_FN(0x44e7d0, THISCALL, uint32_t, String_EraseOne_44e7d0, (OuterObj *self, u
             str->len = 0;
             str->cap = 0;
             uint32_t n = str_len32(ptr);
-            CALL_THIS(0x412b10, str, ptr, n);
+            CALL(String_AssignN, str, ptr, n);
             edi = 0;
         }
     }
@@ -58,19 +58,19 @@ GAME_FN(0x44e7d0, THISCALL, uint32_t, String_EraseOne_44e7d0, (OuterObj *self, u
     if (ecx < 1) {
         ebx = ecx;
         if (ebx <= edi) {
-            return CALL_THIS(0x44e420, self, str);
+            return CALL(sub_44e420, self, str);
         }
     }
 
     {
         uint8_t *p = str->ptr;
         uint32_t count = eax - ebx - pos;
-        CALL_CDECL(0x5c38c0, p + pos, p + ebx + pos, count);
+        CALL(memmove_5c38c0, p + pos, p + ebx + pos, count);
     }
 
     edi = str->len - ebx;
     if (edi > 0xfffffffd) {
-        CALL_CDECL(0x5c1ad6);
+        CALL(Xlen_5c1ad6);
     }
 
     uint8_t *pcur = str->ptr;
@@ -79,27 +79,27 @@ GAME_FN(0x44e7d0, THISCALL, uint32_t, String_EraseOne_44e7d0, (OuterObj *self, u
         if (rc != 0 && rc != 0xff) {
             if (edi == 0) {
                 pcur[-1] = (uint8_t)(rc - 1);
-                CALL_THIS(0x402850, str, 0);
-                return CALL_THIS(0x44e420, self, str);
+                CALL(RefString_Release, str, 0);
+                return CALL(sub_44e420, self, str);
             }
-            CALL_THIS(0x402aa0, str, edi);
+            CALL(String_Copy, str, edi);
             goto set_len_44e8d5;
         }
     }
 
     if (edi != 0) {
         if (str->cap < edi) {
-            CALL_THIS(0x402aa0, str, edi);
+            CALL(String_Copy, str, edi);
         }
         goto set_len_44e8d5;
     }
 
     if (pcur == NULL) {
-        return CALL_THIS(0x44e420, self, str);
+        return CALL(sub_44e420, self, str);
     }
     str->len = 0;
     pcur[0] = 0;
-    return CALL_THIS(0x44e420, self, str);
+    return CALL(sub_44e420, self, str);
 
 set_len_44e8d5:
     {
@@ -107,5 +107,5 @@ set_len_44e8d5:
         str->len = edi;
         p2[edi] = 0;
     }
-    return CALL_THIS(0x44e420, self, str);
+    return CALL(sub_44e420, self, str);
 }

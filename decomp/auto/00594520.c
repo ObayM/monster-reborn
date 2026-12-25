@@ -13,7 +13,7 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
         FIELD(uint16_t, param_1, 4) =
             (uint16_t)(FIELD(uint16_t, param_1, 4) & 0x1fffu);
 
-        iVar3 = (int32_t)CALL_CDECL(0x59dca0, param_1);
+        iVar3 = (int32_t)CALL(sub_59dca0, param_1);
 
         if ((FIELD(uint16_t, param_1, 2) & 0x0fc0u) == 0x0480u) {
             uint8_t bVar6 = FIELD(uint8_t, param_1, 0x10);
@@ -27,7 +27,7 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
                 uint8_t v2 = GAME_VAR(uint8_t, addr2);
 
                 if ((v2 & 1u) == 0) {
-                    if (CALL_CDECL(0x56c510, (uint32_t)bVar6, uVar5) != 0) {
+                    if (CALL(sub_56c510, (uint32_t)bVar6, uVar5) != 0) {
                         if (((uint32_t)FIELD(uint16_t, param_1, 2) & 1u)
                             != (uint32_t)bVar6) {
                             bVar1 = 1;
@@ -45,12 +45,12 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
             uint32_t shiftCount =
                 (uint32_t)FIELD(uint16_t, param_1, 2) & 1u;
             uint32_t sel =
-                (GAME_VAR(uint32_t, 0xa54e5c) >> 1) & 3u;
+                (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
             sel = (sel >> (shiftCount & 31u)) & 1u;
 
             if (sel == 0) {
-                CALL_CDECL(0x5bf800, 0x103u);
-                CALL_CDECL(0x5bf9a0, 3u, 0xffffffffu);
+                CALL(sub_5bf800, 0x103u);
+                CALL(SetGlobalPair_5bf9a0, 3u, 0xffffffffu);
             } else {
                 GAME_VAR(uint16_t, 0xa558b4) = 2;
             }
@@ -72,17 +72,17 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
         uint32_t bit =
             (uint32_t)FIELD(uint16_t, param_1, 2) & 1u;
         uint32_t sel =
-            ((GAME_VAR(uint32_t, 0xa54e5c) >> 1) & 3u) >> (bit & 31u);
+            ((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u) >> (bit & 31u);
 
         if ((sel & 1u) != 0) {
             uint32_t uVar2 =
-                CALL_CDECL(0x5b0150, param_1, bit, 0xffffffffu, 1u);
+                CALL(SelectCard_5b0150, param_1, bit, 0xffffffffu, 1u);
             uint32_t bitAfter =
                 (uint32_t)FIELD(uint8_t, param_1, 2) & 1u;
-            CALL_CDECL(0x592a90, param_1, bitAfter, uVar2);
+            CALL(sub_592a90, param_1, bitAfter, uVar2);
             return 1;
         }
-        CALL_CDECL(0x5bf800, 0x79u);
+        CALL(sub_5bf800, 0x79u);
         break;
     }
 
@@ -95,18 +95,18 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
             return 0;
         }
 
-        CALL_CDECL(0x5929d0);
-        iVar3 = CALL_CDECL(0x5aa440, 0xe0u);
+        CALL(sub_5929d0);
+        iVar3 = CALL(sub_5aa440, 0xe0u);
         uVar2 = GAME_VAR(uint32_t, 0xa55044);
 
         if (iVar3 != 0) {
             uint32_t iVar4;
             iVar3 = GAME_VAR(uint32_t, 0xa5504c)
                     + GAME_VAR(uint32_t, 0xa55048);
-            iVar4 = CALL_CDECL(0x59dc50, param_1,
+            iVar4 = CALL(Card_DispatchHandler, param_1,
                                GAME_VAR(uint32_t, 0xa55044), iVar3);
             if (iVar4 != 0) {
-                uint32_t r = CALL_CDECL(0x592b00, param_1, uVar2, iVar3);
+                uint32_t r = CALL(sub_592b00, param_1, uVar2, iVar3);
                 if (r != 0) {
                     GAME_VAR(uint8_t, 0xa55c8e)++;
                     return 1;

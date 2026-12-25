@@ -53,7 +53,7 @@ GAME_FN(0x45fa60, THISCALL, void, sub_45fa60, (uint8_t *self, uint32_t a, uint32
         Frame_45fa60(self, &slot, frame);
         Size_45fa60(self, slot, &w, &h);
         Frame_45fa60(self, &slot, frame);
-        CALL_CDECL(0x422c00, a, Img_45fa60(self, slot), 0x190, h / 2 + FIELD(int32_t, self, 0xf4) - 0x20,
+        CALL(sub_422c00, a, Img_45fa60(self, slot), 0x190, h / 2 + FIELD(int32_t, self, 0xf4) - 0x20,
                    0x100, 0x10000, 0x10000, 0x100);
         if (FIELD(int32_t, self, 0xd0) == 2) {
             y = h / 2 + FIELD(int32_t, self, 0xf4) - 0x20;
@@ -74,7 +74,7 @@ GAME_FN(0x45fa60, THISCALL, void, sub_45fa60, (uint8_t *self, uint32_t a, uint32
         int32_t half = v / 2;
         int32_t vm = v - 0x80;
         int32_t t = (int32_t)((uint32_t)vm * (uint32_t)h) / 128;
-        CALL_CDECL(0x422a20, a, Img_45fa60(self, slot), 0x190,
+        CALL(Surface_DrawRotated, a, Img_45fa60(self, slot), 0x190,
                    FIELD(int32_t, self, 0x100) - t + h / 2 + 0x20,
                    0x80 - half, 0x10000, 0x10000, b);
         frame = (FIELD(int32_t, self, 0xc8) % 3) * 5 + 0xd;
@@ -82,7 +82,7 @@ GAME_FN(0x45fa60, THISCALL, void, sub_45fa60, (uint8_t *self, uint32_t a, uint32
         Size_45fa60(self, slot, &w, &h);
         Frame_45fa60(self, &slot, frame);
         t = (int32_t)((uint32_t)vm * (uint32_t)h) / 128;
-        CALL_CDECL(0x422a20, a, Img_45fa60(self, slot), 0x190,
+        CALL(Surface_DrawRotated, a, Img_45fa60(self, slot), 0x190,
                    t + FIELD(int32_t, self, 0xf4) + h / 2 - h - 0x20,
                    0x180 - half, 0x10000, 0x10000, b);
     }

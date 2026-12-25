@@ -16,12 +16,12 @@ GAME_FN(0x56aea0, CDECLCALL, void, sub_56aea0, (void)) {
                     do {
                         uint32_t t = *(uint8_t *)e & 0xf;
                         if (t == 0) {
-                            CALL_CDECL(0x5695e0, c, (uint32_t)i, (uint32_t)j);
+                            CALL(TableSlot_Remove, c, (uint32_t)i, (uint32_t)j);
                         } else if (t == 3 || t == 0xc) {
                             uint32_t w = *e;
                             uint32_t n = (w >> 4) & 0xf;
                             if (n == 0) {
-                                CALL_CDECL(0x5695e0, c, (uint32_t)i, (uint32_t)j);
+                                CALL(TableSlot_Remove, c, (uint32_t)i, (uint32_t)j);
                             } else {
                                 *e = (uint16_t)(((n + 0xfff) << 4) | (w & 0xff0f));
                             }

@@ -17,13 +17,13 @@ GAME_FN(0x584270, CDECLCALL, uint16_t, sub_584270, (uint8_t *p)) {
             ((value >> 12) & 1u) +
             (((value >> 24) & 0x7fu) * 2u);
 
-        uint32_t r1 = CALL_CDECL(0x568ad0, bit, selector);
+        uint32_t r1 = CALL(sub_568ad0, bit, selector);
         if ((int32_t)r1 < 0) {
             return r1 & 0xffff0000u;
         }
 
         uint32_t bit2 = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
-        uint32_t r2 = CALL_CDECL(0x575d50, p, bit2, slot);
+        uint32_t r2 = CALL(sub_575d50, p, bit2, slot);
         return r2 & 0xffff0000u;
     }
 

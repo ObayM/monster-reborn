@@ -30,13 +30,13 @@ typedef struct {
 _Static_assert(sizeof(LocalBitmapInfo) == 0x2c, "LocalBitmapInfo");
 
 /* creates a top-down DIB surface and its memory DC; returns 0 on success, 1 on failure */
-GAME_FN(0x4a4c50, THISCALL, uint32_t, Surface_CreateDIB_4a4c50, (GdiSurface *self, int32_t width, int32_t height, uint32_t bitCount)) {
+GAME_FN(0x4a4c50, THISCALL, uint32_t, Surface_CreateDIB, (GdiSurface *self, int32_t width, int32_t height, uint32_t bitCount)) {
     LocalBitmapInfo bmi;
     uint32_t *p = (uint32_t *)&bmi;
     uint32_t hdc, hbmp, memdc;
     int i;
 
-    CALL_THIS(0x4a4c20, self);
+    CALL(Gfx_ReleaseDCAndObject, self);
 
     for (i = 0; i < 11; i++) p[i] = 0;
 

@@ -6,7 +6,7 @@ GAME_FN(0x5673c0, THISCALL, uint32_t, WndProcDispatch_5673c0, (uint8_t *self, ui
     uint32_t *node;
     uint32_t ret;
 
-    CALL_THIS(0x496670, cs);
+    CALL(CriticalSection_Enter, cs);
     node = (uint32_t *)FIELD(uint32_t, FIELD(uint32_t *, self, 4), 0);
     if (node != FIELD(uint32_t *, self, 4)) {
         do {
@@ -14,13 +14,13 @@ GAME_FN(0x5673c0, THISCALL, uint32_t, WndProcDispatch_5673c0, (uint8_t *self, ui
             uint32_t fn = FIELD(uint32_t, FIELD(uint32_t *, obj, 0), 0);
             ret = CALL_THIS(fn, obj, hwnd, msg, wparam, lparam);
             if (ret != 0) {
-                CALL_THIS(0x496680, cs);
+                CALL(CriticalSection_Leave, cs);
                 return ret;
             }
             node = (uint32_t *)node[0];
         } while (node != FIELD(uint32_t *, self, 4));
     }
-    CALL_THIS(0x496680, cs);
+    CALL(CriticalSection_Leave, cs);
     if (prevProc != 0) {
         return CALL_STD(GAME_VAR(uint32_t, 0x5da2b0), prevProc, hwnd, msg, wparam, lparam);
     }

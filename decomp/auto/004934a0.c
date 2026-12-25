@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* closes the handle stored 0x38 bytes before this and clears its "open" flag */
-GAME_FN(0x4934a0, THISCALL, uint32_t, HandleSlot_Close_4934a0, (void *self)) {
+GAME_FN(0x4934a0, THISCALL, uint32_t, HandleSlot_Close, (void *self)) {
     char *p = (char *)self;
     uint32_t r;
 

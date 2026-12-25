@@ -30,7 +30,7 @@ _Static_assert(offsetof(SoundBufferCreator, vtbl) == 0x00 &&
                offsetof(SoundBufferCreator, formatSize) == 0x1c &&
                offsetof(SoundBufferCreator, sourceArg) == 0x20, "SoundBufferCreator");
 
-GAME_FN(0x48fc60, THISCALL, uint32_t, Sound_CreateBuffer_48fc60, (SoundBufferCreator *self, uint32_t param))
+GAME_FN(0x48fc60, THISCALL, uint32_t, Sound_CreateBuffer, (SoundBufferCreator *self, uint32_t param))
 {
     SoundBufferDesc desc;
     void *helper;

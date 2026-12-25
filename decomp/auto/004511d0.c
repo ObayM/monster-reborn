@@ -6,7 +6,7 @@ static void ReleaseStringRef_4511d0(uint32_t ptr)
         uint8_t *base = (uint8_t *)(ptr - 1);
         uint8_t c = *base;
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)base);
+            CALL(sub_54a2d0, (uint32_t)base);
         } else {
             *base = (uint8_t)(c - 1);
         }
@@ -15,11 +15,11 @@ static void ReleaseStringRef_4511d0(uint32_t ptr)
 
 static uint64_t Call_45c140_64(uint32_t a, uint32_t b, uint32_t c)
 {
-    return CALL_CDECL64(0x45c140, a, b, c);
+    return CALL64(sub_45c140, a, b, c);
 }
 
 /* constructs the explosion effect object from a packed 16-bit descriptor */
-GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct_4511d0,
+GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct,
         (uint8_t *self, uint32_t unused_arg, uint16_t *arg2))
 {
     uint32_t str1[4];
@@ -35,15 +35,15 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct_4511d0,
 
     (void)unused_arg;
 
-    CALL_THIS(0x45cf80, self, 1);
+    CALL(sub_45cf80, self, 1);
 
     sub = self + 0x20;
     FIELD(uint32_t, self, 0x10) = 0;
 
-    CALL_THIS(0x549520, sub);
+    CALL(sub_549520, sub);
     FIELD(uint32_t, sub, 0x00) = 0x5da504;
 
-    CALL_THIS(0x44c710, sub + 0x5c);
+    CALL(sub_44c710, sub + 0x5c);
     FIELD(uint32_t, sub, 0x00) = 0x5da4b0;
     FIELD(uint8_t, sub, 0x6c) = 0;
     FIELD(uint32_t, sub, 0x78) = 0;
@@ -51,7 +51,7 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct_4511d0,
     FIELD(uint32_t, sub, 0x70) = 0;
     FIELD(uint8_t, sub, 0x7c) = (uint8_t)(uint32_t)arg2;
 
-    CALL_THIS(0x402850, sub + 0x7c, 0);
+    CALL(RefString_Release, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0x00) = 0x5da45c;
 
     FIELD(uint32_t, self, 0x00) = 0x5db324;
@@ -66,13 +66,13 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct_4511d0,
     FIELD(uint32_t, self, 0x18) = (uint32_t)(r >> 32);
     FIELD(uint16_t, self, 0x1c) = *arg2;
 
-    ret1 = CALL_THIS(0x40e960, (uint8_t *)str1,
+    ret1 = CALL(String_Construct, (uint8_t *)str1,
                      (const char *)0x5ebd48, (uint8_t *)&arg2);
-    ret2 = CALL_THIS(0x40e960, (uint8_t *)str2,
+    ret2 = CALL(String_Construct, (uint8_t *)str2,
                      (const char *)0x5eb5e0,
                      (uint8_t *)&ORIG_STACK(uint8_t, 0x13));
 
-    CALL_CDECL(0x40eed0, (uint32_t)(void *)block, ret2, ret1);
+    CALL(StrCopyAppend_40eed0, (uint32_t)(void *)block, ret2, ret1);
 
     vt = (uint32_t *)FIELD(uint32_t, sub, 0x00);
     CALL_THIS(vt[0], sub, block[0], block[1], block[2], block[3]);
@@ -84,7 +84,7 @@ GAME_FN(0x4511d0, THISCALL, uint8_t *, ExplosionEffect_Construct_4511d0,
     FIELD(uint32_t, (uint8_t *)str2, 12) = 0;
     ReleaseStringRef_4511d0(ptr1);
 
-    CALL_CDECL(0x5c03d0, 0x10000007, 0);
+    CALL(sub_5c03d0, 0x10000007, 0);
 
     return self;
 }

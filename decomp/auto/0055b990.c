@@ -30,7 +30,7 @@ GAME_FN(0x55b990, CDECLCALL, uint32_t, DrawDitherTiles_55b990,
 
     CALL_THIS(((uint32_t *)(*(uint32_t *)arg1))[14], arg1,
               (void *)(gf + 0x04), (void *)(gf + 0x0c));
-    CALL_CDECL(0x558bc0);
+    CALL(sub_558bc0);
 
     int32_t height = *(int32_t *)(gf + 0x0c);
     int32_t scale = (arg4 >> 1) + 1;

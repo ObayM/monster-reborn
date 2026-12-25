@@ -5,7 +5,7 @@ GAME_FN(0x4988b0, THISCALL, uint32_t, BlitScaled_4988b0,
         (uint8_t *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6))
 {
     uint32_t obj = *(uint32_t *)(p1 + 8);
-    if (CALL_THIS(0x4978d0, self, p1, p2, p3, p4, p5, p6) != 0)
+    if (CALL(Rect_AdjustSource, self, p1, p2, p3, p4, p5, p6) != 0)
         return 0;
 
     uint32_t rowBase = *(uint32_t *)(obj + 0x28);

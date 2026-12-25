@@ -17,13 +17,13 @@ GAME_FN(0x5a76e0, CDECLCALL, uint32_t, sub_5a76e0, (int32_t param)) {
         uint32_t idx = (st >> 8) & 0x7f;
         uint32_t addr = base + idx * 0x90;
         uint32_t lo = GAME_VAR(uint32_t, addr) & 0xfff;
-        uint32_t r = CALL_CDECL(0x569790, side, idx, 0x5ed);
+        uint32_t r = CALL(sub_569790, side, idx, 0x5ed);
         if (r != 0) {
             uint32_t v = GAME_VAR(uint32_t, addr);
             uint32_t a = ((idx & 0x1f) | (side << 15)) | 0x20;
             a = (a << 16) | (lo & 0xffff);
             uint32_t b = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
-            CALL_CDECL(0x5ba490, a, b, 0);
+            CALL(sub_5ba490, a, b, 0);
             AdvanceCursor_5a76e0();
             return 0;
         }

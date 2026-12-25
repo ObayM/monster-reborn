@@ -2,9 +2,9 @@
 
 /* scalar deleting destructor: run destructor body, then free this when bit 0 is set */
 GAME_FN(0x485000, THISCALL, uint32_t, ScalarDeletingDtor_485000, (void *self, uint32_t flags)) {
-    CALL_THIS(0x484900, self);
+    CALL(SharedRefHolder_Release, self);
     if ((flags & 1) != 0) {
-        CALL_CDECL(0x54a2d0, self);
+        CALL(sub_54a2d0, self);
     }
     return (uint32_t)self;
 }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* removes every element whose object (at +4) reports false from vtable slot 1, shifting later elements down and destroying the last one */
-GAME_FN(0x462fe0, THISCALL, void, sub_462fe0_462fe0, (uint32_t self)) {
+GAME_FN(0x462fe0, THISCALL, void, sub_462fe0, (uint32_t self)) {
     uint32_t cur = FIELD(uint32_t, self, 4);
     if (cur != FIELD(uint32_t, self, 8)) {
         uint32_t nxt = cur + 0x10;

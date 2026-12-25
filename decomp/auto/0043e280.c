@@ -19,7 +19,7 @@ GAME_FN(0x43e280, THISCALL, void, sub_43e280, (void *self)) {
         if (FIELD(uint8_t, self, 0x19) != 0) {
             uint32_t r = CALL_THIS(vtbl[0x1c / 4], self);
             if ((r & 0xff) != 0) {
-                CALL_THIS(0x43e0a0, self, FIELD(uint32_t, self, 0x10));
+                CALL(sub_43e0a0, self, FIELD(uint32_t, self, 0x10));
             }
         }
     }

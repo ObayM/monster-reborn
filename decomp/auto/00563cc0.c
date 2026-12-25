@@ -31,7 +31,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
 
     FIELD(uint8_t, self, 0x4) = 0;
 
-    r = CALL_THIS(0x5641f0, self, self + 0x37c);
+    r = CALL(TextParser_NextToken, self, self + 0x37c);
     if (r != 0) {
         return (int32_t)r;
     }
@@ -43,7 +43,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         basep = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x390);
         if (FIELD(int32_t, basep, 0x20) > avail) {
             item = FIELD(uint32_t, basep, 0x8) + (uint32_t)avail * 20u;
-            obj = CALL_THIS(0x560360, (uint8_t *)(uint32_t)item, 0);
+            obj = CALL(Array_GetElem, (uint8_t *)(uint32_t)item, 0);
 
             bottom = FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0x10) -
                      FIELD(uint32_t, (uint8_t *)(uint32_t)obj, 0x8);
@@ -57,8 +57,8 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         return -1;
     }
 
-    CALL_THIS(0x544940, &pair);
-    CALL_THIS(0x564690, self, &pair, self + 0x7c, self + 0x37c);
+    CALL(sub_544940, &pair);
+    CALL(ApplyTextAndStyle_564690, self, &pair, self + 0x7c, self + 0x37c);
 
     srcAddr = pair.field2c;
     if (srcAddr == 0) {
@@ -68,14 +68,14 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
 
     c = ORIG_STACK(uint8_t, 0xf);
     str1.alloc[0] = c;
-    CALL_THIS(0x402850, &str1, 0);
+    CALL(RefString_Release, &str1, 0);
 
     len = 0;
     while (src[len] != 0) {
         len++;
     }
 
-    r = CALL_THIS(0x402980, &str1, len, 1);
+    r = CALL(StrBuf_Reserve, &str1, len, 1);
     if ((r & 0xffu) != 0) {
         dst = (uint8_t *)(uint32_t)str1.buf;
         for (i = 0; i < len; i++) {
@@ -97,8 +97,8 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
             }
         }
         if (add) {
-            r = CALL_CDECL(0x560c30, &str2, 0x40, &str1);
-            CALL_THIS(0x544e00, &pair, r);
+            r = CALL(sub_560c30, &str2, 0x40, &str1);
+            CALL(Str_Assign_544e00, &pair, r);
 
             tmp = str2.buf;
             if (tmp != 0) {
@@ -106,7 +106,7 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
                 if (c != 0 && c != 0xff) {
                     *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
                 } else {
-                    CALL_CDECL(0x54a2d0, tmp - 1u);
+                    CALL(sub_54a2d0, tmp - 1u);
                 }
             }
             str2.buf = 0;
@@ -115,10 +115,10 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         }
     }
 
-    r = CALL_THIS(0x545350, &pair, &local_7c, &local_80);
+    r = CALL(Font_Measure, &pair, &local_7c, &local_80);
     if (r == 0) {
         CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), rect, 0, 0, local_7c, local_80);
-        CALL_THIS(0x544e00, &pair, &str1);
+        CALL(Str_Assign_544e00, &pair, &str1);
 
         tmp = str1.buf;
         if (tmp != 0) {
@@ -126,14 +126,14 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
             if (c != 0 && c != 0xff) {
                 *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
             } else {
-                CALL_CDECL(0x54a2d0, tmp - 1u);
+                CALL(sub_54a2d0, tmp - 1u);
             }
         }
         str1.buf = 0;
         str1.len = 0;
         str1.cap = 0;
 
-        CALL_THIS(0x544a40, &pair);
+        CALL(StrPair_Destroy, &pair);
         return 0;
     }
 
@@ -143,13 +143,13 @@ GAME_FN(0x563cc0, THISCALL, int32_t, sub_563cc0, (uint8_t *self, void *rect)) {
         if (c != 0 && c != 0xff) {
             *(uint8_t *)(tmp - 1u) = (uint8_t)(c - 1);
         } else {
-            CALL_CDECL(0x54a2d0, tmp - 1u);
+            CALL(sub_54a2d0, tmp - 1u);
         }
     }
     str1.buf = 0;
     str1.len = 0;
     str1.cap = 0;
 
-    CALL_THIS(0x544a40, &pair);
+    CALL(StrPair_Destroy, &pair);
     return -1;
 }

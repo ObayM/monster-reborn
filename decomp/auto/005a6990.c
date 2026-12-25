@@ -9,11 +9,11 @@ GAME_FN(0x5a6990, CDECLCALL, uint32_t, sub_5a6990, (uint32_t param_1)) {
         uint32_t slot = ((g >> 8) & 0x7f) + 5;
         uint32_t side = param_1 & 1;
         uint32_t val = *(uint32_t *)(0xa55d74 + slot * 0x90 + side * 0xD44) & 0xfff;
-        if (CALL_CDECL(0x569790, param_1, slot, 0x58b) != 0) {
-            uint32_t u = CALL_CDECL(0x56fb40, param_1, slot) & 0xffff;
+        if (CALL(sub_569790, param_1, slot, 0x58b) != 0) {
+            uint32_t u = CALL(sub_56fb40, param_1, slot) & 0xffff;
             if (u != 0xffff) {
-                CALL_CDECL(0x578390, param_1, val, slot);
-                CALL_CDECL(0x5784e0, u & 0xff, 0x1f4);
+                CALL(sub_578390, param_1, val, slot);
+                CALL(sub_5784e0, u & 0xff, 0x1f4);
                 uint32_t gp = GAME_VAR(uint32_t, 0xa57800);
                 uint32_t m = (((gp & 0xff00) + 0x100) ^ gp) & 0x7f00;
                 GAME_VAR(uint32_t, 0xa57800) = gp ^ m;

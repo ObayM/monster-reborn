@@ -12,10 +12,10 @@ GAME_FN(0x59cb10, CDECLCALL, void, sub_59cb10, (uint32_t side, int32_t idx)) {
         }
         do {
             if ((s != side || i != idx) &&
-                CALL_CDECL(0x569790, s, i, 0xa5) != 0) {
+                CALL(sub_569790, s, i, 0xa5) != 0) {
                 uint32_t v = GAME_VAR(uint16_t, 0xa55d74 + (s & 1) * 0xd44 + off) & 0xfff;
-                CALL_CDECL(0x578390, s, v, i);
-                CALL_CDECL(0x5787f0, s, 500);
+                CALL(sub_578390, s, v, i);
+                CALL(sub_5787f0, s, 500);
             }
             off += 0x90;
             i++;

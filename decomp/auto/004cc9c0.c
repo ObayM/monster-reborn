@@ -3,7 +3,7 @@
 /* inverts a part of the surface, whichever kind of pixels it has. 0 if it worked */
 static void invert(uint8_t *surface, uint32_t part, uint16_t bits)
 {
-    struct rect clipped, *r = (struct rect *)CALL_THIS(0x496c10, surface, &clipped, part);
+    struct rect clipped, *r = (struct rect *)CALL(Rect_Clamp, surface, &clipped, part);
     int pitch = FIELD(int, surface, 8), w = r->right - r->left;
     uint8_t *row = FIELD(uint8_t *, surface, 4) + r->top * pitch + r->left * 2;
     if (w < 0) w &= 7;
@@ -12,16 +12,16 @@ static void invert(uint8_t *surface, uint32_t part, uint16_t bits)
 }
 GAME_FN(0x4cc9c0, THISCALL, uint32_t, Invert_4cc9c0, (uint8_t *self, uint32_t part))
 {
-    if (CALL_THIS(0x4ac200, self)) return 1;
+    if (CALL(Surface_Lock, self)) return 1;
     uint8_t *surface = self + 0xc;
     switch (FIELD(uint32_t, self, 0x74)) {
     case 3: invert(surface, part, 0xffff); break;
     case 4: invert(surface, part, 0x7fff); break;
-    case 5: case 6: CALL_CDECL(0x4e6980, (part & 0xffffff) | ((uint32_t)(uintptr_t)surface & 0xff000000), surface, part, part); break;   /* three bytes that aren't used */
-    case 7: case 8: CALL_CDECL(0x4e6ae0, part, surface, part, part); break;
-    case 10: case 11: CALL_CDECL(0x4e6b80, part, surface, part, part); break;
-    case 12: case 13: CALL_CDECL(0x4e6ca0, part, surface, part, part); break;
+    case 5: case 6: CALL(InvertRect_4e6980, (part & 0xffffff) | ((uint32_t)(uintptr_t)surface & 0xff000000), surface, part, part); break;   /* three bytes that aren't used */
+    case 7: case 8: CALL(Surface_XorRect, part, surface, part, part); break;
+    case 10: case 11: CALL(Surface_InvertRect, part, surface, part, part); break;
+    case 12: case 13: CALL(Bitmap_InvertClippedRect, part, surface, part, part); break;
     }
-    CALL_THIS(0x4ac2b0, self);
+    CALL(sub_4ac2b0, self);
     return 0;
 }

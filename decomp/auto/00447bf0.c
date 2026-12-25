@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* updates visibility flags of self from the object at self+0xa0 and its target position */
-GAME_FN(0x447bf0, THISCALL, void, sub_447bf0_447bf0, (uint8_t *self))
+GAME_FN(0x447bf0, THISCALL, void, sub_447bf0, (uint8_t *self))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t obj, vt, edi, ebp, bl;
@@ -16,8 +16,8 @@ GAME_FN(0x447bf0, THISCALL, void, sub_447bf0_447bf0, (uint8_t *self))
     edi = FIELD(uint32_t, frame, 8);
     ebp = FIELD(uint32_t, frame, 0xc);
 
-    if ((CALL_THIS(0x447d80, self, ebp, edi) & 0xff) != 0) {
-        uint32_t ebx = CALL_THIS(0x417f40, (uint32_t)(self + 0x10), 0);
+    if ((CALL(HitTest_447d80, self, ebp, edi) & 0xff) != 0) {
+        uint32_t ebx = CALL(sub_417f40, (uint32_t)(self + 0x10), 0);
         vt = FIELD(uint32_t, ebx, 0);
         CALL_THIS(FIELD(uint32_t, vt, 0x40), ebx);
         edi = edi - FIELD(uint32_t, self, 0xb4);
@@ -53,7 +53,7 @@ GAME_FN(0x447bf0, THISCALL, void, sub_447bf0_447bf0, (uint8_t *self))
         }
         if (bl != 0) {
             if (FIELD(uint8_t, self, 0xbf) == 0 || FIELD(uint8_t, self, 0xbd) == 0) {
-                if ((CALL_THIS(0x5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff) == 0)
+                if ((CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff) == 0)
                     goto done;
             }
             FIELD(uint8_t, self, 0xbe) = 1;

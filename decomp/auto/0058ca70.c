@@ -10,8 +10,8 @@ _Static_assert(offsetof(CardActionParam, id) == 0 &&
                offsetof(CardActionParam, word2) == 2 &&
                offsetof(CardActionParam, flags) == 4, "CardActionParam");
 
-GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70_ADDR, (CardActionParam *param)) {
-    uint32_t r = CALL_CDECL(0x5bddb0, 6);
+GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70, (CardActionParam *param)) {
+    uint32_t r = CALL(Rand_Range, 6);
     uint32_t uVar3 = r + 1;
 
     if ((param->flags & 4) != 0) {
@@ -19,7 +19,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70_ADDR, (CardActionParam *param)
     }
 
     uint32_t idArg = (uVar3 & 0xffff0000u) | (uint32_t)param->id;
-    uint32_t id = CALL_CDECL(0x4022e0, idArg) & 0xffffu;
+    uint32_t id = CALL(Card_GetId, idArg) & 0xffffu;
 
     uint32_t ebx, edi, eax_cmp;
     if (id == 0x4b3u) {
@@ -39,7 +39,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70_ADDR, (CardActionParam *param)
     uint32_t evArg1 = ((((eax_cmp & 0xffff0000u) | (uint32_t)param->word2) << 15) | edi);
     uint32_t evArg2 = uVar3;
     uint32_t evArg3 = ((uint32_t)param->word2 >> 1) & 0x1fu;
-    CALL_CDECL(0x5b9170, evArg1, evArg2, evArg3, 0);
+    CALL(Event_Post_5b9170, evArg1, evArg2, evArg3, 0);
 
     uint32_t idx = ebx & 1u;
     uint32_t eax_state = idx;
@@ -51,7 +51,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70_ADDR, (CardActionParam *param)
             uint32_t arg2 = (uint32_t)param->id;
             uint32_t arg3 = (((uint32_t)i & 0xffu) << 8) | (ebx & 0xffu);
             uint32_t arg4 = ((uVar3 & 0xffu) << 8) | 0x0cu;
-            eax_state = CALL_CDECL(0x574810, arg1, arg2, arg3, arg4);
+            eax_state = CALL(Message6_574810, arg1, arg2, arg3, arg4);
         }
     }
 

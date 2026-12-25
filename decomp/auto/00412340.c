@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* detaches this node from its shared-ref ring (deleting the object if it is the last holder) and retags it with the base vtable */
-GAME_FN(0x412340, THISCALL, void, SharedRef_Detach_412340, (uint32_t *self)) {
+GAME_FN(0x412340, THISCALL, void, SharedRef_Detach, (uint32_t *self)) {
     uint32_t *next;
     self[0] = 0x5da678;
     next = (uint32_t *)self[2];

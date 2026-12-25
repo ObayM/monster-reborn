@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* returns the number of 0x14-byte elements between the begin and end pointers */
-GAME_FN(0x548ba0, THISCALL, int32_t, List_Count_548ba0, (void *self)) {
+GAME_FN(0x548ba0, THISCALL, int32_t, List_Count, (void *self)) {
     uint32_t begin = FIELD(uint32_t, self, 0x4);
     if (begin == 0) {
         return 0;

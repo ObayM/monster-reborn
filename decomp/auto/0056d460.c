@@ -2,8 +2,8 @@
 
 /* Fisher-Yates shuffles one block of 32-bit words for the slot selected by bit 0 of the argument;
    returns 0 if the player flag is set or the block count is too small, otherwise 1. */
-GAME_FN(0x56d460, CDECLCALL, uint32_t, Player_ShuffleWords_56d460, (uint32_t param)) {
-    if (CALL_CDECL(0x56d3c0, param) != 0)
+GAME_FN(0x56d460, CDECLCALL, uint32_t, Player_ShuffleWords, (uint32_t param)) {
+    if (CALL(Player_GetFlagBit3, param) != 0)
         return 0;
 
     uint32_t idx = param & 1u;
@@ -23,11 +23,11 @@ GAME_FN(0x56d460, CDECLCALL, uint32_t, Player_ShuffleWords_56d460, (uint32_t par
     uint32_t tmp;
 
     do {
-        int32_t r = (int32_t)CALL_CDECL(0x5bddb0, range);
+        int32_t r = (int32_t)CALL(Rand_Range, range);
         uint32_t *rptr = &arr[esi + (uint32_t)r];
-        CALL_CDECL(0x5675c0, &tmp, rptr);
-        CALL_CDECL(0x5675c0, rptr, iptr);
-        CALL_CDECL(0x5675c0, iptr, &tmp);
+        CALL(CopyWord_5675c0, &tmp, rptr);
+        CALL(CopyWord_5675c0, rptr, iptr);
+        CALL(CopyWord_5675c0, iptr, &tmp);
         iptr -= 1;
         range -= 1;
         counter -= 1;

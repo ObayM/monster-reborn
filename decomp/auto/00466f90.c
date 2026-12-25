@@ -20,10 +20,10 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
     uint16_t w6c;
     SharedRef local;
 
-    obj = (uint8_t *)CALL_CDECL(0x54a1d0, 0x90);
+    obj = (uint8_t *)CALL(new_54a1d0, 0x90);
     if (obj != 0) {
-        CALL_THIS(0x45cf80, obj, 1);
-        CALL_THIS(0x418560, obj + 0x10);
+        CALL(sub_45cf80, obj, 1);
+        CALL(CardList_EnsureInit, obj + 0x10);
 
         *(volatile uint32_t *)(obj + 0x14) = 0xffffffffu;
         *(volatile uint32_t *)(obj + 0x70) = 0xffffffffu;
@@ -83,8 +83,8 @@ GAME_FN(0x466f90, THISCALL, uint32_t, sub_466f90,
         local.next = &local;
     }
 
-    CALL_THIS(0x478f50, self, *(uint32_t *)(self + 0x8), 1, &local);
+    CALL(Vector_InsertCopies, self, *(uint32_t *)(self + 0x8), 1, &local);
 
     local.vtbl = (void **)0x5db7f8u;
-    return CALL_THIS(0x443050, &local);
+    return CALL(SharedRef_Release, &local);
 }

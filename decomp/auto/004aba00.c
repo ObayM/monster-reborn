@@ -16,7 +16,7 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
     switch (format) {
     case 4:
         if (FIELD(uint8_t, self, 0x7d) == 0) {
-            buf = CALL_CDECL(0x54a1d0,
+            buf = CALL(new_54a1d0,
                 (uint32_t)FIELD(int32_t, self, 0x40) *
                 (uint32_t)FIELD(int32_t, self, 0x3c) * 2u);
             pitch = (uint32_t)FIELD(int32_t, self, 0x3c) << 1;
@@ -57,7 +57,7 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
     case 11:
     case 12:
     case 13:
-        buf = CALL_CDECL(0x54a1d0,
+        buf = CALL(new_54a1d0,
             (uint32_t)FIELD(int32_t, self, 0x40) *
             (uint32_t)FIELD(int32_t, self, 0x3c) * 4u);
         pitch = (uint32_t)FIELD(int32_t, self, 0x3c) << 2;
@@ -80,6 +80,6 @@ GAME_FN(0x4aba00, THISCALL, uint32_t, Surface_Create_4aba00,
     FIELD(int32_t, self, 0x74) = format;
     FIELD(uint32_t, self, 0x2c) = (uint32_t)format;
     FIELD(uint8_t, self, 0x7b) = 1;
-    CALL_THIS(0x4b1160, self, 0);
+    CALL(Surface_FillRect_4b1160, self, 0);
     return 0;
 }

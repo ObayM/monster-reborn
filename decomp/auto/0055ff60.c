@@ -5,7 +5,7 @@ GAME_FN(0x55ff60, THISCALL, uint32_t, sub_55ff60, (uint32_t *self)) {
     char *end;
     char *p;
     self[0] = 0x5dcd68;
-    CALL_THIS(0x560100, self);
+    CALL(sub_560100, self);
     end = (char *)self[0x19];
     p = (char *)self[0x18];
     for (; p != end; p += 8) {
@@ -16,9 +16,9 @@ GAME_FN(0x55ff60, THISCALL, uint32_t, sub_55ff60, (uint32_t *self)) {
             }
         }
     }
-    CALL_CDECL(0x54a2d0, self[0x18]);
+    CALL(sub_54a2d0, self[0x18]);
     self[0x18] = 0;
     self[0x19] = 0;
     self[0x1a] = 0;
-    return CALL_THIS(0x549630, self);
+    return CALL(sub_549630, self);
 }

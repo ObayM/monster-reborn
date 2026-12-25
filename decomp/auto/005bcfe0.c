@@ -15,5 +15,5 @@ GAME_FN(0x5bcfe0, CDECLCALL, uint32_t, BuildWordBuffer_5bcfe0,
                                       ((uint16_t)src[i * 2 + 1] << 8));
         }
     }
-    return CALL_CDECL(0x5bcd60, param1, 0xb, local, (uint32_t)count + 1u);
+    return CALL(sub_5bcd60, param1, 0xb, local, (uint32_t)count + 1u);
 }

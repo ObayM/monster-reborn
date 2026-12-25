@@ -11,10 +11,10 @@ GAME_FN(0x5a0f00, CDECLCALL, uint32_t, sub_5a0f00, (void)) {
     if ((uint32_t)GAME_VAR(uint16_t, 0xa57986) != ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2) {
         goto lab_f89;
     }
-    if ((uint32_t)CALL_CDECL(0x56b730, side, idx, 0) == 0) {
+    if ((uint32_t)CALL(sub_56b730, side, idx, 0) == 0) {
         uint32_t a = GAME_VAR(uint32_t, 0xa57840) << 0xf | 0x35;
         uint32_t b = (uint32_t)GAME_VAR(uint8_t, 0xa57841) & 7;
-        CALL_CDECL(0x5b9170, a, b, 1, 0);
+        CALL(Event_Post_5b9170, a, b, 1, 0);
     lab_f89:
         {
             uint8_t al = GAME_VAR(uint8_t, 0xa577fa);
@@ -28,21 +28,21 @@ GAME_FN(0x5a0f00, CDECLCALL, uint32_t, sub_5a0f00, (void)) {
     cnt = 0;
     for (i = 0; (int32_t)i <= 4; i++) {
         uint32_t c = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
-        if (CALL_CDECL(0x56bd80, c & 1, (c >> 8) & 7, (c >> 1) & 1, i) != 0) cnt++;
+        if (CALL(sub_56bd80, c & 1, (c >> 8) & 7, (c >> 1) & 1, i) != 0) cnt++;
     }
     {
-        uint32_t r = (uint32_t)CALL_CDECL(0x569d50, (GAME_VAR(uint32_t, 0xa57840) >> 1) & 1);
+        uint32_t r = (uint32_t)CALL(CountActiveSlots_569d50, (GAME_VAR(uint32_t, 0xa57840) >> 1) & 1);
         if (r != (GAME_VAR(uint32_t, 0xa57984) & 0xff)) ebp = 1;
     }
     if (cnt != (uint32_t)GAME_VAR(uint8_t, 0xa57985)) ebp = 1;
 
     if (GAME_VAR(uint8_t, 0xa57840) & 4) {
-        int32_t r = (int32_t)CALL_CDECL(0x569d50, (GAME_VAR(uint32_t, 0xa57840) >> 1) & 1);
+        int32_t r = (int32_t)CALL(CountActiveSlots_569d50, (GAME_VAR(uint32_t, 0xa57840) >> 1) & 1);
         if (r > 0) {
             uint32_t c = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
-            if (CALL_CDECL(0x56bf20, c & 1, (c >> 8) & 7) == 0) {
+            if (CALL(sub_56bf20, c & 1, (c >> 8) & 7) == 0) {
                 c = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
-                if (CALL_CDECL(0x56bfd0, c & 1, (c >> 8) & 7) == 0) {
+                if (CALL(sub_56bfd0, c & 1, (c >> 8) & 7) == 0) {
                     goto lab_17c;
                 }
             }
@@ -57,7 +57,7 @@ GAME_FN(0x5a0f00, CDECLCALL, uint32_t, sub_5a0f00, (void)) {
         val = *(uint32_t *)(0xa55d74 + team * 0xd44 + idx2 * 0x90);
         if ((val & 0xfff) == 0) goto lab_182;
         if ((GAME_VAR(uint32_t, 0xa57988) & 0xffff) != ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2) goto lab_182;
-        if (CALL_CDECL(0x56d740, team, idx2, 0x422) != 0) goto lab_178;
+        if (CALL(sub_56d740, team, idx2, 0x422) != 0) goto lab_178;
         {
             uint32_t off = 0;
             uint32_t k = 0;
@@ -66,7 +66,7 @@ GAME_FN(0x5a0f00, CDECLCALL, uint32_t, sub_5a0f00, (void)) {
                 if (k != ((cc >> 0xb) & 7)) {
                     uint32_t t = (cc >> 1) & 1;
                     if ((*(uint32_t *)(0xa55d74 + t * 0xd44 + off) & 0xfff) != 0) {
-                        if (CALL_CDECL(0x56d740, t, k, 0x422) != 0) goto lab_17c;
+                        if (CALL(sub_56d740, t, k, 0x422) != 0) goto lab_17c;
                     }
                 }
                 off += 0x90;
@@ -87,9 +87,9 @@ lab_182:
         GAME_VAR(uint16_t, 0xa57840) = (uint16_t)e;
         d = (GAME_VAR(uint32_t, 0xa57840) >> 8) & 7;
         GAME_VAR(uint16_t, 0xa577fa) = (uint16_t)(al | 0x200);
-        CALL_CDECL(0x413af0, d);
+        CALL(sub_413af0, d);
         c = GAME_VAR(uint32_t, 0xa57840) & 0xffff;
-        CALL_CDECL(0x579990, c & 1, (c >> 8) & 7, 0x11, 1);
+        CALL(Flags_CheckAndUpdate, c & 1, (c >> 8) & 7, 0x11, 1);
     }
     return 1;
 }

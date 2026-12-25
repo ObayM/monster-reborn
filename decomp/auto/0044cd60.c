@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Destructor: resets vtable, removes map entries keyed by this, destroys container elements and frees storage */
-GAME_FN(0x44cd60, THISCALL, void, Object_Dtor_44cd60, (uint32_t *self)) {
+GAME_FN(0x44cd60, THISCALL, void, Object_Dtor, (uint32_t *self)) {
     uint32_t key;
     uint32_t it;
     uint32_t out;
@@ -14,13 +14,13 @@ GAME_FN(0x44cd60, THISCALL, void, Object_Dtor_44cd60, (uint32_t *self)) {
     *self = 0x5da604u;
 
     key = (uint32_t)self;
-    upper = CALL_THIS(0x413840, (void *)0x5f3328, &key);
-    lower = CALL_THIS(0x4137f0, (void *)0x5f3328, &key);
+    upper = CALL(Map_UpperBound_413840, (void *)0x5f3328, &key);
+    lower = CALL(Map_LowerBound_4137f0, (void *)0x5f3328, &key);
     it = lower;
     while (it != upper) {
-        CALL_THIS(0x412a60, &it);
+        CALL(TreeIter_Next_412a60, &it);
     }
-    CALL_THIS(0x412cd0, (void *)0x5f3328, &out, lower, upper);
+    CALL(Tree_EraseRange_412cd0, (void *)0x5f3328, &out, lower, upper);
 
     if (self == 0) {
         base = 0;
@@ -34,7 +34,7 @@ GAME_FN(0x44cd60, THISCALL, void, Object_Dtor_44cd60, (uint32_t *self)) {
         CALL_THIS(fn, (void *)elem, 0);
         elem += 0x10;
     }
-    CALL_CDECL(0x54a2d0, *(uint32_t *)(base + 4));
+    CALL(sub_54a2d0, *(uint32_t *)(base + 4));
     *(uint32_t *)(base + 4) = 0;
     *(uint32_t *)(base + 8) = 0;
     *(uint32_t *)(base + 0xc) = 0;

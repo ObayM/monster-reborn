@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Blends two packed RGB565 pixels through the two color lookup tables */
-GAME_FN(0x4ed930, THISCALL, uint32_t, RGB565_Blend_4ed930, (uint16_t *dst, const uint8_t *src, uint32_t param)) {
+GAME_FN(0x4ed930, THISCALL, uint32_t, RGB565_Blend, (uint16_t *dst, const uint8_t *src, uint32_t param)) {
     const uint8_t *t1 = (const uint8_t *)0x005f6e04;
     const uint8_t *t2 = (const uint8_t *)0x00a2ee04;
     uint16_t dest = *dst;

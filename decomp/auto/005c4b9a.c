@@ -6,7 +6,7 @@ GAME_FN(0x5c4b9a, CDECLCALL, void, sub_5c4b9a, (uint32_t first, int32_t count)) 
         uint32_t *p = STACK_ARGS(uint32_t, 1);
         do {
             p++;
-            CALL_CDECL(0x5c91c0, first, *p);
+            CALL(strcat_5c91c0, first, *p);
             count--;
         } while (count != 0);
     }

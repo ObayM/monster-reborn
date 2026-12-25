@@ -9,7 +9,7 @@ GAME_FN(0x4048c0, CDECLCALL, uint32_t, sub_4048c0, (void)) {
     GAME_VAR(uint16_t, 0xa577f8) = (uint16_t)(GAME_VAR(uint16_t, 0xa577f8) + 1);
     GAME_VAR(uint16_t, 0xa577fe) = 0;
     GAME_VAR(uint16_t, 0xa577fa) = w;
-    CALL_CDECL(0x4811f0, 1 - (t >> 15), 0xffffffff);
+    CALL(sub_4811f0, 1 - (t >> 15), 0xffffffff);
     uint32_t v = GAME_VAR(uint32_t, 0xa558ac);
     v &= 0xffffbfff;
     GAME_VAR(uint32_t, 0xa558ac) = v;

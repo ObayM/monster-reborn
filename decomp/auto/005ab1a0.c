@@ -15,21 +15,21 @@ GAME_FN(0x5ab1a0, CDECLCALL, uint32_t, sub_5ab1a0, (uint32_t param1, uint32_t pa
     uint32_t i;
     for (i = 0; i <= 4; i++) {
         uint32_t packed = ((i & 0xffu) << 8) | (param1 & 0xffu);
-        if (CALL_CDECL(0x579a00, local, packed) != 0) {
-            if (CALL_CDECL(0x56a000, param1) != 0) {
+        if (CALL(Unit_CheckAttack, local, packed) != 0) {
+            if (CALL(CountActiveSlots_56a000, param1) != 0) {
                 return 1;
             }
-            if (CALL_CDECL(0x569e10, param1, i) != 0) {
+            if (CALL(sub_569e10, param1, i) != 0) {
                 return 1;
             }
         }
     }
 
-    if (CALL_CDECL(0x56a000, param1) != 0) {
+    if (CALL(CountActiveSlots_56a000, param1) != 0) {
         uint32_t t = (1u - (param1 & 0xffu)) & 0xffu;
         for (i = 0; i <= 4; i++) {
             uint32_t packed = ((i & 0xffu) << 8) | (t & 0xffu);
-            if (CALL_CDECL(0x579a00, local, packed) != 0) {
+            if (CALL(Unit_CheckAttack, local, packed) != 0) {
                 return 1;
             }
         }

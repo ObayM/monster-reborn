@@ -5,11 +5,11 @@ GAME_FN(0x567a00, CDECLCALL, uint32_t, sub_567a00, (uint32_t param_1)) {
     uint32_t v;
     uint32_t id;
 
-    if ((uint16_t)CALL_CDECL(0x4025d0, param_1) >= 0x15) return 0;
-    v = CALL_CDECL(0x402740, param_1) & 0xffff;
+    if ((uint16_t)CALL(Bits_Get20, param_1) >= 0x15) return 0;
+    v = CALL(sub_402740, param_1) & 0xffff;
     if (v == 0) return 0;
     if (v > 1 && v <= 3) return 1;
-    id = CALL_CDECL(0x4022e0, param_1) & 0xffff;
+    id = CALL(Card_GetId, param_1) & 0xffff;
     if (id <= 0x2d8) {
         if (id >= 0x2d6) return 1;
         if (id == 0x170) return 1;

@@ -17,7 +17,7 @@ GAME_FN(0x54cc70, THISCALL, uint32_t *, sub_54cc70, (uint8_t *self)) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)self + 0x14), self);
             return (uint32_t *)(self + 0x114);
         }
-        CALL_THIS(0x4b3b70, self + 0x14, self + 0x114, 0, 0, 0, 0, 0);
+        CALL(Surface_CopyTo32Bit, self + 0x14, self + 0x114, 0, 0, 0, 0, 0);
     }
     return (uint32_t *)(self + 0x114);
 }

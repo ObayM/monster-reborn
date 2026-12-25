@@ -9,11 +9,11 @@ GAME_FN(0x56a780, CDECLCALL, uint32_t, sub_56a780, (uint32_t param)) {
         uint16_t id = (uint16_t)(*(uint16_t *)p & 0x0fffu);
 
         if (id != 0 && (p[6] & 2u) != 0) {
-            if (CALL_CDECL(0x5675f0, (uint32_t)id) != 0) {
+            if (CALL(Card_IsSpecial_5675f0, (uint32_t)id) != 0) {
                 uint32_t dword = *(uint32_t *)p;
                 uint32_t selector = ((dword >> 12) & 1u) + ((dword >> 24) & 0x7fu) * 2u;
 
-                if (CALL_CDECL(0x56b440, (uint32_t)id, selector) == 0) {
+                if (CALL(sub_56b440, (uint32_t)id, selector) == 0) {
                     return 1;
                 }
             }

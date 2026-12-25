@@ -55,7 +55,7 @@ GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)
         int32_t yv = self->y;
         uint8_t *arr80p = self->arr80;
         uint32_t a2 = *(uint32_t *)(arr80p + idx * 8u + 4u);
-        CALL_CDECL(0x422c00, param2, a2, xv, yv, 0u, sc, sc, flag);
+        CALL(sub_422c00, param2, a2, xv, yv, 0u, sc, sc, flag);
     }
 
     v = self->state;
@@ -126,6 +126,6 @@ GAME_FN(0x4514b0, THISCALL, void, sub_4514b0, (Obj4514b0 *self, uint32_t param2)
         int32_t yv = self->y;
         uint8_t *arr80p = self->arr80;
         uint32_t a2 = *(uint32_t *)(arr80p + idx * 8u + 4u);
-        CALL_CDECL(0x422c00, param2, a2, xv, yv, (uint32_t)angle, sc, sc, val);
+        CALL(sub_422c00, param2, a2, xv, yv, (uint32_t)angle, sc, sc, val);
     }
 }

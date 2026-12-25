@@ -9,39 +9,39 @@ GAME_FN(0x40dac0, THISCALL, uint32_t, sub_40dac0, (uint8_t *edi)) {
     uint32_t r1, r2;
     uint8_t *p;
 
-    CALL_THIS(0x45cf80, edi, 1);
+    CALL(sub_45cf80, edi, 1);
     esi = edi + 0x18;
     FIELD(uint32_t, edi, 0x10) = 0;
-    CALL_THIS(0x549520, esi);
+    CALL(sub_549520, esi);
     ORIG_STACK(uint32_t, -0x24) = (uint32_t)(uintptr_t)edi;
     FIELD(uint32_t, esi, 0) = 0x5da504;
-    CALL_THIS(0x44c710, esi + 0x5c);
+    CALL(sub_44c710, esi + 0x5c);
     FIELD(uint32_t, esi, 0) = 0x5da4b0;
     FIELD(uint8_t, esi, 0x6c) = 0;
     FIELD(uint32_t, esi, 0x78) = 0;
     FIELD(uint32_t, esi, 0x74) = 0;
     FIELD(uint32_t, esi, 0x70) = 0;
     FIELD(uint8_t, esi, 0x7c) = b12;
-    CALL_THIS(0x402850, esi + 0x7c, 0);
+    CALL(RefString_Release, esi + 0x7c, 0);
     FIELD(uint32_t, esi, 0) = 0x5da45c;
     ebp = edi + 0xa4;
-    CALL_THIS(0x4a9cc0, ebp);
+    CALL(sub_4a9cc0, ebp);
     FIELD(uint32_t, edi, 0x124) = 0;
     FIELD(uint32_t, edi, 0) = 0x5da44c;
     FIELD(uint32_t, edi, 0xc) = 0x101;
 
-    r1 = CALL_THIS(0x40e960, tmp1, (const char *)0x5eb5e8, &b12);
-    r2 = CALL_THIS(0x40e960, tmp2, (const char *)0x5eb5e0, &b13);
-    CALL_CDECL(0x40eed0, buf, r2, r1);
+    r1 = CALL(String_Construct, tmp1, (const char *)0x5eb5e8, &b12);
+    r2 = CALL(String_Construct, tmp2, (const char *)0x5eb5e0, &b13);
+    CALL(StrCopyAppend_40eed0, buf, r2, r1);
     CALL_THIS(FIELD(uint32_t *, esi, 0)[0], esi, buf[0], buf[1], buf[2], buf[3]);
-    CALL_THIS(0x402850, tmp2, 1);
+    CALL(RefString_Release, tmp2, 1);
 
     p = (uint8_t *)tmp1[1];
     if (p != 0) {
         uint8_t *c = p - 1;
         uint8_t al = *c;
         if (al == 0 || al == 0xff) {
-            CALL_CDECL(0x54a2d0, (uint32_t)(uintptr_t)c);
+            CALL(sub_54a2d0, (uint32_t)(uintptr_t)c);
         } else {
             *c = (uint8_t)(al - 1);
         }

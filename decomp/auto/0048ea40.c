@@ -29,27 +29,27 @@ GAME_FN(0x48ea40, STDCALL, uint32_t, FindOrCreateNamed_48ea40, (uint32_t param))
     *slot = cur;
 
     while (cur != sentinel) {
-        uint32_t obj = CALL_THIS(0x48e8b0, FIELD(uint32_t, (void *)cur, 0x10));
+        uint32_t obj = CALL(Plugin_CreateAudioReader, FIELD(uint32_t, (void *)cur, 0x10));
         if (obj != 0) {
             if (Probe_48ea40(obj, name) != 0)
                 return obj;
         }
-        CALL_THIS(0x48f070, (uint32_t)slot);
+        CALL(Next_0x48f070, (uint32_t)slot);
         cur = *slot;
     }
 
     {
-        uint32_t obj = CALL_CDECL(0x492080);
+        uint32_t obj = CALL(sub_492080);
         if (obj != 0 && Probe_48ea40(obj, name) != 0)
             return obj;
     }
     {
-        uint32_t obj = CALL_CDECL(0x491b60, 0);
+        uint32_t obj = CALL(InitDirectShow_491b60, 0);
         if (obj != 0 && Probe_48ea40(obj, name) != 0)
             return obj;
     }
     {
-        uint32_t obj = CALL_CDECL(0x4915c0);
+        uint32_t obj = CALL(Alloc_4915c0);
         if (obj != 0 && Probe_48ea40(obj, name) != 0)
             return obj;
     }

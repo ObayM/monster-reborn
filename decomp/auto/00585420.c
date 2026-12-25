@@ -11,7 +11,7 @@ _Static_assert(offsetof(CardAction, id) == 0 &&
                offsetof(CardAction, field2) == 2 &&
                offsetof(CardAction, flags) == 4, "CardAction");
 
-GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process_585420, (CardAction *p))
+GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process, (CardAction *p))
 {
     uint32_t sel;
     uint32_t mode;
@@ -23,28 +23,28 @@ GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process_585420, (CardAction *p
     sel = p->field2 & 1;
 
     if (mode == 0x7e) {
-        uint32_t entry = CALL_CDECL(0x40cab0, 1, 0, 0, 0xc, sel);
-        CALL_CDECL(0x5ada20, sel, entry, 1, 0, 0, 0xc, sel);
+        uint32_t entry = CALL(Table_GetEntry, 1, 0, 0, 0xc, sel);
+        CALL(sub_5ada20, sel, entry, 1, 0, 0, 0xc, sel);
         return 0;
     }
     if (mode == 0x7f) {
-        uint32_t id = CALL_CDECL(0x4022e0, (uint32_t)p->id, 0);
+        uint32_t id = CALL(Card_GetId, (uint32_t)p->id, 0);
         id &= 0xffff;
-        CALL_CDECL(0x40c940, sel, 6, id, 0);
+        CALL(sub_40c940, sel, 6, id, 0);
         return 0x7e;
     }
     if (mode == 0x80) {
         if (GAME_VAR(uint8_t, 0xa55d6b + sel * 0xd44) == 0)
             return 0;
-        if (CALL_CDECL(0x56a000, sel) == 0)
+        if (CALL(CountActiveSlots_56a000, sel) == 0)
             return 0;
-        if (CALL_CDECL(0x570b40, sel) == 0)
+        if (CALL(sub_570b40, sel) == 0)
             return 0;
-        if ((((GAME_VAR(uint8_t, 0xa54e5c) >> 1) & 3) >> sel) & 1) {
-            CALL_CDECL(0x5af5a0, sel, (uint32_t)p->id, 0);
+        if ((((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> sel) & 1) {
+            CALL(sub_5af5a0, sel, (uint32_t)p->id, 0);
             return 0x7e;
         }
-        CALL_CDECL(0x5bf800, 0x1a);
+        CALL(sub_5bf800, 0x1a);
         return 0x7f;
     }
     return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Loads a resource/stream through this+0x34 helper, creates a player-like object via vtable calls, stores it at +0x30 and initialises state; returns 0 ok, 2 on load failure, 3 if no object */
-GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0_48ffe0, (uint32_t self)) {
+GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0, (uint32_t self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t *ref = (uint32_t *)(frame + 0x14);
     uint32_t *str = (uint32_t *)(frame + 0x24);
@@ -13,7 +13,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0_48ffe0, (uint32_t self)) {
     p = (const char *)0x5f23d4;
     len = 0;
     while (p[len]) len++;
-    r = CALL_THIS(0x4796e0, self + 0x34, 0, FIELD(uint32_t, self, 0x3c), 0x5f23d4, len);
+    r = CALL(String_CompareSub, self + 0x34, 0, FIELD(uint32_t, self, 0x3c), 0x5f23d4, len);
     if (r == 0 || FIELD(uint32_t, self, 0x3c) == 0) {
         return 2;
     }
@@ -26,11 +26,11 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0_48ffe0, (uint32_t self)) {
     if (p == 0) p = (const char *)0x5da40c;
 
     frame[0x24] = ORIG_STACK(uint8_t, 0x13);
-    CALL_THIS(0x402850, str_addr, 0);
+    CALL(RefString_Release, str_addr, 0);
 
     len = 0;
     while (p[len]) len++;
-    if ((uint8_t)CALL_THIS(0x402980, str_addr, len, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, str_addr, len, 1) != 0) {
         uint8_t *d = (uint8_t *)str[1];
         uint32_t i;
         for (i = 0; i < len; i++) d[i] = (uint8_t)p[i];
@@ -65,7 +65,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, sub_48ffe0_48ffe0, (uint32_t self)) {
     if (ptr != 0) {
         uint8_t c = FIELD(uint8_t, ptr, -1);
         if (c == 0 || c == 0xff) {
-            CALL_CDECL(0x54a2d0, ptr - 1);
+            CALL(sub_54a2d0, ptr - 1);
         } else {
             FIELD(uint8_t, ptr, -1) = (uint8_t)(c - 1);
         }

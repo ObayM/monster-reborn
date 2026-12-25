@@ -8,16 +8,16 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
     uint8_t *tbl = (uint8_t *)0xa59840;
     int i;
 
-    CALL_CDECL(0x5c646e, 0x19);
-    cp = CALL_CDECL(0x5c54e4, cp_in);
+    CALL(CrtLock_5c646e, 0x19);
+    cp = CALL(CRT_GetCodePage, cp_in);
 
     if (cp == GAME_VAR(uint32_t, 0xa59714)) {
         ret = 0;
         goto done;
     }
     if (cp == 0) {
-        CALL_CDECL(0x5c5561);
-        CALL_CDECL(0x5c558a);
+        CALL(sub_5c5561);
+        CALL(CrtSetCtypeTables_5c558a);
         ret = 0;
         goto done;
     }
@@ -60,11 +60,11 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
             } while (k < 4);
             GAME_VAR(uint32_t, 0xa5972c) = 1;
             GAME_VAR(uint32_t, 0xa59714) = cp;
-            GAME_VAR(uint32_t, 0xa59944) = CALL_CDECL(0x5c552e, cp);
+            GAME_VAR(uint32_t, 0xa59944) = CALL(KeyCode_Translate, cp);
             GAME_VAR(uint32_t, 0xa59720) = GAME_VAR(uint32_t, 0x5f0dec + off);
             GAME_VAR(uint32_t, 0xa59724) = GAME_VAR(uint32_t, 0x5f0df0 + off);
             GAME_VAR(uint32_t, 0xa59728) = GAME_VAR(uint32_t, 0x5f0df4 + off);
-            CALL_CDECL(0x5c558a);
+            CALL(CrtSetCtypeTables_5c558a);
             ret = 0;
             goto done;
         }
@@ -77,8 +77,8 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
                 ret = -1;
                 goto done;
             }
-            CALL_CDECL(0x5c5561);
-            CALL_CDECL(0x5c558a);
+            CALL(sub_5c5561);
+            CALL(CrtSetCtypeTables_5c558a);
             ret = 0;
             goto done;
         }
@@ -111,16 +111,16 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, SetMbcp_5c5337, (uint32_t cp_in)) {
                     c++;
                 } while (c < 0xff);
             }
-            GAME_VAR(uint32_t, 0xa59944) = CALL_CDECL(0x5c552e, cp);
+            GAME_VAR(uint32_t, 0xa59944) = CALL(KeyCode_Translate, cp);
             GAME_VAR(uint32_t, 0xa5972c) = 1;
         }
         GAME_VAR(uint32_t, 0xa59720) = 0;
         GAME_VAR(uint32_t, 0xa59724) = 0;
         GAME_VAR(uint32_t, 0xa59728) = 0;
-        CALL_CDECL(0x5c558a);
+        CALL(CrtSetCtypeTables_5c558a);
         ret = 0;
     }
 done:
-    CALL_CDECL(0x5c64cf, 0x19);
+    CALL(LeaveCriticalSectionByIndex_5c64cf, 0x19);
     return ret;
 }

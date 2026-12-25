@@ -14,7 +14,7 @@ GAME_FN(0x5c7823, CDECLCALL, int32_t, LocToTime_5c7823, (int32_t year, int32_t m
     if ((y & 3) == 0 && mon > 2) {
         yday++;
     }
-    CALL_CDECL(0x5c9ba8);
+    CALL(sub_5c9ba8);
     tm[7] = yday;
     tm[5] = y;
     tm[2] = hour;
@@ -30,7 +30,7 @@ GAME_FN(0x5c7823, CDECLCALL, int32_t, LocToTime_5c7823, (int32_t year, int32_t m
     if (dstflag == 1) {
         t += GAME_VAR(uint32_t, 0x5f1af8);
     } else if (dstflag == -1 && GAME_VAR(int32_t, 0x5f1af4) != 0) {
-        if (CALL_CDECL(0x5c9e5d, tm) != 0) {
+        if (CALL(CrtLock_RunLocked, tm) != 0) {
             t += GAME_VAR(uint32_t, 0x5f1af8);
         }
     }

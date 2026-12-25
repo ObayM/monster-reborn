@@ -10,14 +10,14 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
     (void)a1; (void)a2; (void)a3; (void)a4;
 
     obj = *(uint32_t *)(self + 0xdd8u);
-    r = CALL_CDECL(0x40f650u, 0u);
+    r = CALL(sub_40f650, 0u);
     *(uint32_t *)(obj + 0x1cu) = r;
 
-    CALL_THIS(0x5630f0u, *(uint32_t *)(self + 0xdd8u), 0xeu);
+    CALL(sub_5630f0, *(uint32_t *)(self + 0xdd8u), 0xeu);
 
     obj = *(uint32_t *)(self + 0xdd8u);
     *(uint32_t *)(obj + 0x4u) = 0xe4u;
-    CALL_THIS(0x544940u, (uint32_t)(frame + 0x10));
+    CALL(sub_544940, (uint32_t)(frame + 0x10));
 
     str = *(volatile uint32_t *)(frame + 0x70);
     if (str == 0) {
@@ -29,7 +29,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
     fn = *(uint32_t *)(vtbl + 0x24u);
     CALL_THIS(fn, self + 0xf84u, (uint32_t)(frame + 0x10), obj, str);
 
-    CALL_THIS(0x545350u, (uint32_t)(frame + 0x10), (uint32_t)(frame + 0x08), (uint32_t)(frame + 0x0c));
+    CALL(Font_Measure, (uint32_t)(frame + 0x10), (uint32_t)(frame + 0x08), (uint32_t)(frame + 0x0c));
 
     edx = *(volatile uint32_t *)(frame + 0x74);
     wordCount = 0;
@@ -47,7 +47,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
-                        CALL_THIS(0x402980u, (uint32_t)(frame + 0x6c), edx, 0u);
+                        CALL(StrBuf_Reserve, (uint32_t)(frame + 0x6c), edx, 0u);
                         edx = *(volatile uint32_t *)(frame + 0x74);
                         eax = *(volatile uint32_t *)(frame + 0x70);
                     }
@@ -69,7 +69,7 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
                 } else {
                     uint8_t ref = *(uint8_t *)(eax - 1u);
                     if (ref != 0 && ref != 0xffu) {
-                        CALL_THIS(0x402980u, (uint32_t)(frame + 0x6c), edx, 0u);
+                        CALL(StrBuf_Reserve, (uint32_t)(frame + 0x6c), edx, 0u);
                         edx = *(volatile uint32_t *)(frame + 0x74);
                         eax = *(volatile uint32_t *)(frame + 0x70);
                     }
@@ -94,14 +94,14 @@ GAME_FN(0x470e40, THISCALL, int32_t, sub_470e40, (uint32_t self, uint32_t a1, ui
     result = result - wordCount;
     result = result - 1u;
 
-    CALL_THIS(0x544a40u, (uint32_t)(frame + 0x10));
+    CALL(StrPair_Destroy, (uint32_t)(frame + 0x10));
 
     ecx = *(volatile uint32_t *)(frame + 0x70);
     if (ecx != 0) {
         uint8_t ref = *(volatile uint8_t *)(ecx - 1u);
         if (ref == 0 || ref == 0xffu) {
             ecx = ecx - 1u;
-            CALL_CDECL(0x54a2d0u, ecx);
+            CALL(sub_54a2d0, ecx);
         } else {
             *(volatile uint8_t *)(ecx - 1u) = (uint8_t)(ref - 1u);
         }

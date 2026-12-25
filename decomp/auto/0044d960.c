@@ -5,7 +5,7 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     uint32_t owner = FIELD(uint32_t, self, 0x0c);
-    CALL_THIS(0x5664f0, (void *)(uintptr_t)(owner + 0x410));
+    CALL(sub_5664f0, (void *)(uintptr_t)(owner + 0x410));
 
     owner = FIELD(uint32_t, self, 0x0c);
     uint32_t obj_addr = owner + 0x248;
@@ -28,12 +28,12 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
         uint32_t mfn = FIELD(uint32_t, (void *)(uintptr_t)mvtbl, 4);
         CALL_THIS(mfn, member);
 
-        uint32_t alloc = CALL_CDECL(0x54a1d0, 0x238u);
+        uint32_t alloc = CALL(new_54a1d0, 0x238u);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         uint32_t built = 0;
         if (alloc != 0) {
-            built = CALL_THIS(0x48d320, (void *)(uintptr_t)alloc);
+            built = CALL(Ctor_48d320, (void *)(uintptr_t)alloc);
         }
 
         FIELD(uint32_t, member, 4) = built;
@@ -44,12 +44,12 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
     if (GAME_VAR(uint32_t, 0x5f3294) == 3) {
         uint8_t *vec = self + 0x1328;
 
-        uint32_t alloc = CALL_CDECL(0x54a1d0, 0x1c0u);
+        uint32_t alloc = CALL(new_54a1d0, 0x1c0u);
         FIELD(uint32_t, frame, 0x10) = alloc;
 
         uint32_t obj3 = 0;
         if (alloc != 0) {
-            obj3 = CALL_THIS(0x48d8f0, (void *)(uintptr_t)alloc);
+            obj3 = CALL(sub_48d8f0, (void *)(uintptr_t)alloc);
         }
 
         uint8_t *ref = frame + 0x14;
@@ -68,10 +68,10 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
         }
 
         uint32_t pos = FIELD(uint32_t, vec, 0x08);
-        CALL_THIS(0x40c570, vec, (void *)(uintptr_t)pos, 1u, ref);
+        CALL(Vector_InsertN_40c570, vec, (void *)(uintptr_t)pos, 1u, ref);
 
         FIELD(uint32_t, ref, 0x00) = 0x5da438u;
-        CALL_THIS(0x443050, ref);
+        CALL(SharedRef_Release, ref);
         FIELD(uint32_t, ref, 0x00) = 0x5da448u;
     }
 
@@ -96,6 +96,6 @@ GAME_FN(0x44d960, THISCALL, uint32_t, sub_44d960, (uint8_t *self)) {
     GAME_VAR(uint32_t, 0x5f32ec) = 0;
     GAME_VAR(uint32_t, 0x5f32e8) = 0;
 
-    CALL_THIS(0x41e5d0, self + 0x47c);
-    return CALL_THIS(0x44c320, self);
+    CALL(sub_41e5d0, self + 0x47c);
+    return CALL_THIS(AT_sub_44c320, self);
 }

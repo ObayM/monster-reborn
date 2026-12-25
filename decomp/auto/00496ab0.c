@@ -9,7 +9,7 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int
     uint8_t *dst;
     int32_t k;
 
-    CALL_THIS(0x497550, self);
+    CALL(sub_497550, self);
     if (!(width > 0) || !(height > 0)) {
         return 1;
     }
@@ -30,14 +30,14 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Surface_Create_496ab0, (uint8_t *self, int
         FIELD(uint32_t, self, 0x60) = dc;
         CALL_STD(GAME_VAR(uint32_t, 0x5da048), dc, FIELD(uint32_t, self, 0x5c));
     } else {
-        p = CALL_CDECL(0x54a1d0, (uint32_t)(width * height * 4 + 7));
+        p = CALL(new_54a1d0, (uint32_t)(width * height * 4 + 7));
         FIELD(uint32_t, self, 4) = p;
         FIELD(uint32_t, self, 8) = (p + 7) & 0xfffffff8u;
     }
     rect = self + 0xc;
     CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), (uint32_t)rect, 0, 0, (uint32_t)width, (uint32_t)height);
     FIELD(uint32_t, self, 0x28) = FIELD(uint32_t, self, 0x14) << 2;
-    CALL_THIS(0x47f8d0, self + 0x1c, (uint32_t)height);
+    CALL(Buffer_Realloc, self + 0x1c, (uint32_t)height);
     p = FIELD(uint32_t, self, 8);
     for (i = 0; (int32_t)i < height; ) {
         FIELD(uint32_t, FIELD(uint32_t, self, 0x20), i * 4) = p;

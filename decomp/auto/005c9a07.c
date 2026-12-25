@@ -2,7 +2,7 @@
 
 /* Binary-searches the built-in locale table (keyed by LCID) for a string for the given LCTYPE;
    if none (or bad size), falls back to GetLocaleInfoA. STDCALL, 4 args. */
-GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString_5c9a07,
+GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
         (uint32_t lcid, uint32_t lctype, char *buf, int cch))
 {
     int lo = 0;
@@ -28,7 +28,7 @@ GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString_5c9a07,
             }
 
             if (src != (const char *)0 && cch >= 1) {
-                CALL_CDECL(0x5c3700, buf, src, (uint32_t)(cch - 1));
+                CALL(strncpy_5c3700, buf, src, (uint32_t)(cch - 1));
                 buf[cch - 1] = '\0';
                 return 1;
             }

@@ -29,12 +29,12 @@ static int cslot_bitcond(CardSlot *s) {
 }
 
 /* Recursive propagation of board/card slot state for a (side, index) pair */
-GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
+GAME_FN(0x576360, CDECLCALL, void, sub_576360,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
-    uint32_t uVar7 = CALL_CDECL(0x570230, param_1, param_2, 0);
-    uint16_t sVar4 = (uint16_t)CALL_CDECL(0x4025d0, param_4);
-    if (sVar4 == 0x16 && CALL_CDECL(0x56c460, param_1, param_2) != 0)
+    uint32_t uVar7 = CALL(sub_570230, param_1, param_2, 0);
+    uint16_t sVar4 = (uint16_t)CALL(Bits_Get20, param_4);
+    if (sVar4 == 0x16 && CALL(sub_56c460, param_1, param_2) != 0)
         return;
     if ((uint16_t)uVar7 == 0)
         return;
@@ -46,14 +46,14 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
         return;
     GAME_VAR(uint32_t, 0xa577f0) = cur | bit;
 
-    uint16_t uVar5 = (uint16_t)CALL_CDECL(0x4022e0, uVar7);
+    uint16_t uVar5 = (uint16_t)CALL(Card_GetId, uVar7);
 
     if (uVar5 > 0x488) {
         if (uVar5 == 0x5f8 || (uVar5 > 0x604 && uVar5 <= 0x608)) {
             if ((int32_t)param_2 >= 5) {
                 CardSlot *own = cslot_at(param_1, param_2);
                 if ((own->flags & 2) != 0 &&
-                    CALL_CDECL(0x5699a0, param_1, 0x5f8) != 0) {
+                    CALL(sub_5699a0, param_1, 0x5f8) != 0) {
                     for (uint32_t j = 5; j < 10; j++) {
                         CardSlot *s;
                         uint16_t id;
@@ -64,12 +64,12 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
                             continue;
                         if ((s->flags & 2) == 0)
                             continue;
-                        id = (uint16_t)CALL_CDECL(0x4022e0, s->data & 0xfff);
+                        id = (uint16_t)CALL(Card_GetId, s->data & 0xfff);
                         if (!(id == 0x5f8 || (id > 0x604 && id <= 0x608)))
                             continue;
                         {
-                            uint32_t v = (uint16_t)CALL_CDECL(0x402460, 0x5f8);
-                            CALL_CDECL(0x576360, param_1, j, 1, v);
+                            uint32_t v = (uint16_t)CALL(Card_GetIntID, 0x5f8);
+                            CALL(sub_576360, param_1, j, 1, v);
                         }
                     }
                 }
@@ -79,13 +79,13 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
         if (param_3 != 0) {
             CardSlot *own = cslot_at(param_1, param_2);
             if (cslot_bitcond(own)) {
-                uint16_t r = (uint16_t)CALL_CDECL(0x56b250, param_1, param_2);
+                uint16_t r = (uint16_t)CALL(sub_56b250, param_1, param_2);
                 if (r != 0xffff) {
                     uint32_t lo = r & 0xff;
                     uint32_t hi = (r >> 8) & 0xff;
                     CardSlot *t = cslot_at(lo, hi);
                     if ((t->data & 0xfff) != 0 && (t->flags & 2) != 0)
-                        CALL_CDECL(0x576360, lo, hi, 1, uVar7 & 0xffff);
+                        CALL(sub_576360, lo, hi, 1, uVar7 & 0xffff);
                 }
             }
         }
@@ -95,11 +95,11 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
                 for (uint32_t j = 0; j < 5; j++) {
                     CardSlot *s = cslot_at(side, j);
                     if ((s->flags & 2) != 0 &&
-                        CALL_CDECL(0x5675f0, s->data & 0xfff) != 0) {
+                        CALL(Card_IsSpecial_5675f0, s->data & 0xfff) != 0) {
                         uint32_t d = s->data;
                         uint32_t a2 = ((d >> 0xc) & 1) + ((d >> 0x18) & 0x7f) * 2;
-                        if (CALL_CDECL(0x56b440, d & 0xfff, a2) == 0)
-                            CALL_CDECL(0x576360, side, j, 1, uVar7 & 0xffff);
+                        if (CALL(sub_56b440, d & 0xfff, a2) == 0)
+                            CALL(sub_576360, side, j, 1, uVar7 & 0xffff);
                     }
                 }
             }
@@ -107,9 +107,9 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
     } else if (uVar5 == 0x447) {
         CardSlot *own = cslot_at(param_1, param_2);
         if (cslot_bitcond(own)) {
-            uint16_t r = (uint16_t)CALL_CDECL(0x56b250, param_1, param_2);
+            uint16_t r = (uint16_t)CALL(sub_56b250, param_1, param_2);
             if (r != 0xffff)
-                CALL_CDECL(0x576360, r & 0xff, (r >> 8) & 0xff, 1, uVar7 & 0xffff);
+                CALL(sub_576360, r & 0xff, (r >> 8) & 0xff, 1, uVar7 & 0xffff);
         }
     }
 
@@ -122,14 +122,14 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
                 (s10b->flags & 2) == 0 ||
                 (GAME_VAR(uint32_t, 0xa577f0) &
                  (1u << ((0x1a - shifted) & 31u))) != 0) {
-                if ((uint16_t)CALL_CDECL(0x4022e0, uVar7) == 0x14d) {
+                if ((uint16_t)CALL(Card_GetId, uVar7) == 0x14d) {
                     for (uint32_t s = 0; s < 2; s++) {
                         for (uint32_t j = 5; j <= 10; j++) {
                             CardSlot *e = cslot_at(s, j);
-                            if ((uint16_t)CALL_CDECL(0x4022e0, e->data & 0xfff) == 0x58f &&
+                            if ((uint16_t)CALL(Card_GetId, e->data & 0xfff) == 0x58f &&
                                 (e->flags & 2) != 0 &&
                                 (((uint8_t *)e)[0x8c] & 0x20) == 0) {
-                                CALL_CDECL(0x576360, s, j, 1, uVar7 & 0xffff);
+                                CALL(sub_576360, s, j, 1, uVar7 & 0xffff);
                             }
                         }
                     }
@@ -153,16 +153,16 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360_576360,
                 if (kind == 1 || kind == 4 || kind == 5) {
                     CardSlot *t = cslot_at(lo, hi);
                     if ((t->data & 0xfff) != 0)
-                        CALL_CDECL(0x576360, lo, hi, 1, 0);
+                        CALL(sub_576360, lo, hi, 1, 0);
                 } else if (kind == 2 || kind == 6 || kind == 7) {
                     CardSlot *t = cslot_at(lo, hi);
-                    uint16_t id = (uint16_t)CALL_CDECL(0x4022e0, t->data & 0xfff);
+                    uint16_t id = (uint16_t)CALL(Card_GetId, t->data & 0xfff);
                     if (id == 0x4dc || id == 0x589) {
                         if ((((uint8_t *)t)[0x8c] & 0x20) == 0)
-                            CALL_CDECL(0x576360, lo, hi, 1, 0);
+                            CALL(sub_576360, lo, hi, 1, 0);
                     } else if (id == 0x15c || id == 0x447) {
                         if ((((uint8_t *)t)[0x8c] & 0x20) == 0 && param_3 != 0)
-                            CALL_CDECL(0x576360, lo, hi, 1, 0);
+                            CALL(sub_576360, lo, hi, 1, 0);
                     }
                 }
                 i++;

@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
 /* handles a message: for code 3, lays out the child objects in the list at this+0x54 in a column; otherwise forwards to 0x466290 */
-GAME_FN(0x4667c0, THISCALL, void, sub_4667c0_4667c0, (uint32_t self, int32_t msg)) {
+GAME_FN(0x4667c0, THISCALL, void, sub_4667c0, (uint32_t self, int32_t msg)) {
     int32_t l0, l1;
     int32_t cnt, y, off, n;
     if (msg != 3) {
-        CALL_THIS(0x466290, self, msg, 0, 0);
+        CALL(sub_466290, self, msg, 0, 0);
         return;
     }
     if (FIELD(uint32_t, self, 0x54) == 0) return;
@@ -18,7 +18,7 @@ GAME_FN(0x4667c0, THISCALL, void, sub_4667c0_4667c0, (uint32_t self, int32_t msg
             arg = FIELD(uint32_t, obj, 0x14);
         else
             arg = 0;
-        r = CALL_THIS(0x417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
+        r = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f2ff4), arg);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, r, 0), 0x38), r, (uint32_t)&l1, (uint32_t)&l0);
     }
     cnt = 0;

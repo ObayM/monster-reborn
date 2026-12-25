@@ -9,7 +9,7 @@ struct CoordBase {
 };
 _Static_assert(offsetof(CoordBase, x) == 0x1c && offsetof(CoordBase, y) == 0x20, "CoordBase");
 
-GAME_FN(0x442050, THISCALL, uint32_t, Grid_ComputePos_442050, (CoordBase *self, uint32_t *out, int32_t index)) {
+GAME_FN(0x442050, THISCALL, uint32_t, Grid_ComputePos, (CoordBase *self, uint32_t *out, int32_t index)) {
     int32_t rem = index % 10;
     int32_t quot = index / 10;
 

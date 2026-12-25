@@ -12,7 +12,7 @@ static void Elem_CopyAssign_478c70(uint32_t *d, uint32_t *s) {
     d[1] = s[1];
 }
 
-GAME_FN(0x478c70, THISCALL, void, sub_478c70_478c70, (uint32_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
+GAME_FN(0x478c70, THISCALL, void, sub_478c70, (uint32_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
     uint8_t *end = (uint8_t *)self[2];
     if ((uint32_t)((int32_t)(self[3] - (uint32_t)end) >> 4) < n) {
         uint32_t begin = self[1];
@@ -28,24 +28,24 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70_478c70, (uint32_t *self, uint8_t *p
             size = (uint32_t)((int32_t)((uint32_t)end - begin) >> 4);
         total = grow + size;
         alloc = ((int32_t)total < 0) ? 0 : total;
-        buf = (uint8_t *)CALL_CDECL(0x54a1d0, alloc << 4);
+        buf = (uint8_t *)CALL(new_54a1d0, alloc << 4);
         dst = buf;
         for (p = (uint8_t *)self[1]; p != pos; p += 0x10) {
-            CALL_CDECL(0x4795a0, dst, p);
+            CALL(LNode_Init, dst, p);
             dst += 0x10;
         }
         {
             uint8_t *q = dst;
             uint32_t c;
             for (c = n; c != 0; c--) {
-                CALL_CDECL(0x4795a0, q, val);
+                CALL(LNode_Init, q, val);
                 q += 0x10;
             }
         }
         dst = n * 0x10 + dst;
         end = (uint8_t *)self[2];
         for (p = pos; p != end; p += 0x10) {
-            CALL_CDECL(0x4795a0, dst, p);
+            CALL(LNode_Init, dst, p);
             dst += 0x10;
         }
         {
@@ -53,7 +53,7 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70_478c70, (uint32_t *self, uint8_t *p
             for (p = (uint8_t *)self[1]; p != e; p += 0x10)
                 CALL_THIS(((uint32_t *)*(uint32_t *)p)[0], p, 0);
         }
-        CALL_CDECL(0x54a2d0, self[1]);
+        CALL(sub_54a2d0, self[1]);
         begin = self[1];
         self[3] = total * 0x10 + (uint32_t)buf;
         if (begin == 0) {
@@ -73,19 +73,19 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70_478c70, (uint32_t *self, uint8_t *p
         uint8_t *e;
         uint32_t cnt;
         for (p = pos; p != end; p += 0x10) {
-            CALL_CDECL(0x4795a0, dst, p);
+            CALL(LNode_Init, dst, p);
             dst += 0x10;
         }
         e = (uint8_t *)self[2];
         cnt = n - (uint32_t)((int32_t)((uint32_t)e - (uint32_t)pos) >> 4);
         while (cnt != 0) {
-            CALL_CDECL(0x4795a0, e, val);
+            CALL(LNode_Init, e, val);
             e += 0x10;
             cnt--;
         }
         e = (uint8_t *)self[2];
         for (p = pos; p != e; p += 0x10)
-            CALL_THIS(0x4433f0, p, val);
+            CALL(SharedRef_Assign, p, val);
         self[2] = self[2] + bytes;
         return;
     }
@@ -98,7 +98,7 @@ GAME_FN(0x478c70, THISCALL, void, sub_478c70_478c70, (uint32_t *self, uint8_t *p
         uint8_t *dst = end;
         uint8_t *s, *d, *p, *lim;
         while (src != end) {
-            CALL_CDECL(0x4795a0, dst, src);
+            CALL(LNode_Init, dst, src);
             src += 0x10;
             dst += 0x10;
         }

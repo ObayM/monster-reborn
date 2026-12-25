@@ -20,7 +20,7 @@ GAME_FN(0x5667c0, THISCALL, void, List_Clear_5667c0, (ClearListObj *self)) {
     ListNode *sentinel;
     ListNode *node;
 
-    CALL_THIS(0x496650, &self->sub_0c);
+    CALL(sub_496650, &self->sub_0c);
 
     sentinel = self->sentinel;
     node = sentinel->next;
@@ -28,12 +28,12 @@ GAME_FN(0x5667c0, THISCALL, void, List_Clear_5667c0, (ClearListObj *self)) {
         ListNode *next = node->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        CALL_CDECL(0x54a2d0, node);
+        CALL(sub_54a2d0, node);
         self->count = self->count - 1;
         node = next;
     }
 
-    CALL_CDECL(0x54a2d0, self->sentinel);
+    CALL(sub_54a2d0, self->sentinel);
     self->sentinel = NULL;
     self->count = 0;
 }

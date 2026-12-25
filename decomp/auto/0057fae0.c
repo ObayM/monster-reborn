@@ -22,7 +22,7 @@ GAME_FN(0x57fae0, CDECLCALL, uint32_t, sub_57fae0, (uint32_t param_1, uint32_t p
     if ((*(const uint8_t *)((const uint8_t *)0xa55d7a + off) & 1) != 0) {
         return 1;
     }
-    if (CALL_CDECL(0x56c510, uVar2, uVar3) == 0) {
+    if (CALL(sub_56c510, uVar2, uVar3) == 0) {
         return 1;
     }
     if ((uint32_t)(p[2] & 1) != uVar2) {

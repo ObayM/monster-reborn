@@ -11,10 +11,10 @@ static uint32_t str_len_411b50(uint32_t p)
 
 static uint32_t string_find_pattern_411b50(uint32_t self, uint32_t pat)
 {
-    return CALL_THIS(0x4127a0, self, pat, 0, str_len_411b50(pat));
+    return CALL(String_Find, self, pat, 0, str_len_411b50(pat));
 }
 
-/* an inlined find, which unlike 0x4127a0 reports an empty pattern at 0 */
+/* an inlined find, which unlike String_Find reports an empty pattern at 0 */
 static uint32_t find_sub_411b50(uint32_t self, uint32_t pat)
 {
     uint32_t plen = str_len_411b50(pat);
@@ -30,7 +30,7 @@ static uint32_t find_sub_411b50(uint32_t self, uint32_t pat)
 
     max = len + 1 - plen;
     cur = FIELD(uint32_t, self, 4);
-    hit = CALL_CDECL(0x5c3d10, cur, (int32_t)*(signed char *)pat, max);
+    hit = CALL(memchr_5c3d10, cur, (int32_t)*(signed char *)pat, max);
 
     while (hit != 0) {
         uint32_t i = 0;
@@ -43,7 +43,7 @@ static uint32_t find_sub_411b50(uint32_t self, uint32_t pat)
 
         max = max - (hit - cur) - 1;
         cur = hit + 1;
-        hit = CALL_CDECL(0x5c3d10, cur, (int32_t)*(signed char *)pat, max);
+        hit = CALL(memchr_5c3d10, cur, (int32_t)*(signed char *)pat, max);
     }
 
     return GAME_VAR(uint32_t, 0x5da354);
@@ -56,23 +56,23 @@ GAME_FN(0x411b50, STDCALL, uint32_t, InitOptions_411b50,
     uint8_t *f = (uint8_t *)guest_frame();   /* the game keeps pointers to these locals */
     uint32_t str = (uint32_t)(f + 4);
 
-    CALL_CDECL(0x493fb0, param_1, param_2, param_3, param_4);
+    CALL(sub_493fb0, param_1, param_2, param_3, param_4);
 
-    CALL_THIS(0x55db10, (uint32_t)(f + 0x1c));
-    if ((uint8_t)CALL_THIS(0x55dcb0, (uint32_t)(f + 0x1c)) != 0) {
+    CALL(sub_55db10, (uint32_t)(f + 0x1c));
+    if ((uint8_t)CALL(sub_55dcb0, (uint32_t)(f + 0x1c)) != 0) {
         uint8_t tmp = ORIG_STACK(uint8_t, 0x1b);
 
         guest_shift(-12);   /* ebx, ebp and edi are only saved in here */
         f[4] = tmp;
-        CALL_THIS(0x402850, str, 0);
+        CALL(RefString_Release, str, 0);
 
-        CALL_THIS(0x412b10, str, param_3, str_len_411b50(param_3));
+        CALL(String_AssignN, str, param_3, str_len_411b50(param_3));
 
         if (string_find_pattern_411b50(str, 0x5eb7a4) != GAME_VAR(uint32_t, 0x5da354)) {
-            CALL_CDECL(0x4a8360, 1);
+            CALL(sub_4a8360, 1);
         }
         if (string_find_pattern_411b50(str, 0x5eb7a0) != GAME_VAR(uint32_t, 0x5da354)) {
-            CALL_CDECL(0x4a8360, 0);
+            CALL(sub_4a8360, 0);
         }
         if (string_find_pattern_411b50(str, 0x5eb794) != GAME_VAR(uint32_t, 0x5da354)) {
             GAME_VAR(uint8_t, 0x5f2fbc) = 1;
@@ -120,7 +120,7 @@ GAME_FN(0x411b50, STDCALL, uint32_t, InitOptions_411b50,
             if (data != 0) {
                 uint8_t ref = *(uint8_t *)(data - 1);
                 if (ref == 0 || ref == 0xff) {
-                    CALL_CDECL(0x54a2d0, data - 1);
+                    CALL(sub_54a2d0, data - 1);
                 } else {
                     *(uint8_t *)(data - 1) = (uint8_t)(ref - 1);
                 }
@@ -128,13 +128,13 @@ GAME_FN(0x411b50, STDCALL, uint32_t, InitOptions_411b50,
         }
 
         guest_shift(12);
-        CALL_THIS(0x493780, (uint32_t)(f + 0x28));
+        CALL(sub_493780, (uint32_t)(f + 0x28));
         FIELD(uint32_t, f, 0x28) = 0x5da6d8;
         FIELD(uint32_t, f, 0x2c) = 0x5da6ac;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da6dc), (uint32_t)(f + 0x28));
-        CALL_THIS(0x493860, (uint32_t)(f + 0x2c));
+        CALL(sub_493860, (uint32_t)(f + 0x2c));
     }
 
-    CALL_THIS(0x54d450, (uint32_t)(f + 0x1c));
+    CALL(sub_54d450, (uint32_t)(f + 0x1c));
     return 0;
 }

@@ -71,7 +71,7 @@ GAME_FN(0x401970, THISCALL, uint32_t, sub_401970, (uint8_t *self))
         }
     }
 
-    CALL_CDECL(0x401d10, (uint32_t)buf, (uint32_t)(self + 0x48), (uint32_t)0x104);
+    CALL(sub_401d10, (uint32_t)buf, (uint32_t)(self + 0x48), (uint32_t)0x104);
 
     a.size = 0x18;
     a.flags = 1;

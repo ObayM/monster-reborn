@@ -19,12 +19,12 @@ static void Draw_489d50(uint8_t *self, uint32_t obj, uint32_t *slot, int32_t v, 
 
 static void First_489d50(uint8_t *self, uint32_t obj, int32_t v, uint32_t image) {
     uint32_t vt = FIELD(uint32_t, obj, 0);
-    uint32_t r = CALL_THIS(0x417f40, self + 0xb0, image);
+    uint32_t r = CALL(sub_417f40, self + 0xb0, image);
     CALL_THIS(FIELD(uint32_t, vt, 0xc), obj, r, v / 1000, v % 1000, 0, 0, 0);
 }
 
 /* message handler: updates several UI entries through virtual calls */
-GAME_FN(0x489d50, THISCALL, void, sub_489d50_489d50, (uint8_t *self, uint32_t obj, int32_t count, uint32_t msg)) {
+GAME_FN(0x489d50, THISCALL, void, sub_489d50, (uint8_t *self, uint32_t obj, int32_t count, uint32_t msg)) {
     uint32_t g = GAME_VAR(uint32_t, 0x5f33e0);
     uint32_t size[2];
     uint32_t slot;

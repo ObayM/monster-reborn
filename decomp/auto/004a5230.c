@@ -4,16 +4,16 @@
 GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t other)) {
     uint32_t ebp = self + 4;
     uint32_t esi, ebx, eax;
-    CALL_THIS(0x4a54b0, self);
+    CALL(sub_4a54b0, self);
     esi = GAME_VAR(uint32_t, 0x5da354);
     eax = FIELD(uint32_t, other, 8);
     ebx = eax;
     if (esi < ebx) ebx = esi;
     if (ebp == other) {
         if (FIELD(uint32_t, ebp, 8) < ebx) {
-            CALL_CDECL(0x5c1d02);
+            CALL(Xran_5c1d02);
         }
-        CALL_THIS(0x404230, ebp);
+        CALL(Str_Unshare, ebp);
         eax = FIELD(uint32_t, ebp, 8) - ebx;
         if (eax < esi) esi = eax;
         if (esi != 0) {
@@ -21,13 +21,13 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
             uint32_t n = eax - esi;
             uint32_t dst = ebx + ptr;
             uint32_t edi;
-            CALL_CDECL(0x5c38c0, dst, dst + esi, n);
+            CALL(memmove_5c38c0, dst, dst + esi, n);
             edi = FIELD(uint32_t, ebp, 8) - esi;
-            if ((uint8_t)CALL_THIS(0x402980, ebp, edi, 0) != 0) {
-                CALL_THIS(0x402960, ebp, edi);
+            if ((uint8_t)CALL(StrBuf_Reserve, ebp, edi, 0) != 0) {
+                CALL(sub_402960, ebp, edi);
             }
         }
-        CALL_THIS(0x404230, ebp);
+        CALL(Str_Unshare, ebp);
         return;
     }
     if (ebx != 0 && ebx == eax) {
@@ -38,7 +38,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
             if (old != 0) {
                 uint8_t c = FIELD(uint8_t, old - 1, 0);
                 if (c == 0 || c == 0xff) {
-                    CALL_CDECL(0x54a2d0, old - 1);
+                    CALL(sub_54a2d0, old - 1);
                 } else {
                     FIELD(uint8_t, old - 1, 0) = (uint8_t)(c - 1);
                 }
@@ -55,7 +55,7 @@ GAME_FN(0x4a5230, THISCALL, void, Str_Assign_4a5230, (uint32_t self, uint32_t ot
             return;
         }
     }
-    if ((uint8_t)CALL_THIS(0x402980, ebp, ebx, 1) != 0) {
+    if ((uint8_t)CALL(StrBuf_Reserve, ebp, ebx, 1) != 0) {
         uint32_t src = FIELD(uint32_t, other, 4);
         uint32_t dst, i;
         if (src == 0) src = 0x5da40c;

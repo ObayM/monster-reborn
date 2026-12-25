@@ -26,7 +26,7 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, sub_5486b0, (uint8_t *self)) {
     LoadParams sp;
     uint32_t i;
 
-    CALL_THIS(0x548660, self);
+    CALL(sub_548660, self);
     FIELD(uint8_t, self, 0x20c) = 0;
     if (FIELD(uint32_t, self, 0x228) == 0x13)
         return 2;
@@ -93,7 +93,7 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, sub_5486b0, (uint8_t *self)) {
     {
         uint32_t o = FIELD(uint32_t, self, 0x22c);
         uint32_t vt34 = VTableGet(o, 0x34);
-        uint32_t v = CALL_CDECL(0x494020, 6);
+        uint32_t v = CALL(sub_494020, 6);
         uint32_t r = CALL_STD(vt34, o, v, 6);
         if (r != 0) {
             uint32_t chk = FIELD(uint32_t, self, 0x22c);

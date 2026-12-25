@@ -8,10 +8,10 @@ typedef struct OwnPtr {
 } OwnPtr;
 _Static_assert(offsetof(OwnPtr, ptr) == 4 && offsetof(OwnPtr, owned) == 8, "OwnPtr");
 
-GAME_FN(0x5440d0, THISCALL, OwnPtr *, OwnPtr_MoveAssign_5440d0, (OwnPtr *self, OwnPtr *other)) {
+GAME_FN(0x5440d0, THISCALL, OwnPtr *, OwnPtr_MoveAssign, (OwnPtr *self, OwnPtr *other)) {
     if (self != other) {
         if (self->ptr != NULL && self->owned != 0) {
-            CALL_CDECL(0x54a2d0, self->ptr);
+            CALL(sub_54a2d0, self->ptr);
             self->owned = 0;
         }
         self->ptr = NULL;

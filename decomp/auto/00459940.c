@@ -10,13 +10,13 @@ GAME_FN(0x459940, THISCALL, void, sub_459940, (uint8_t *self)) {
     int32_t rect[4];
     int32_t curW, y, rowH, idx, rowBase, maxB, align, res, delta;
 
-    CALL_THIS(0x459e20, self + 0x7c, self + 0xc);
+    CALL(sub_459e20, self + 0x7c, self + 0xc);
     rowH = 0;
-    CALL_THIS(0x43c4e0, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
+    CALL(Vec_CopyDownSetEnd, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
     curW = 0;
     FIELD(uint32_t, self, 0x310) = 0;
-    CALL_THIS(0x45bb20, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
-    CALL_THIS(0x43c4e0, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
+    CALL(Vec8_EraseMove, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
+    CALL(Vec_CopyDownSetEnd, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
 
     vec2.pad = 0; vec2.first = 0; vec2.last = 0; vec2.end = 0;
     vec1.pad = 0; vec1.first = 0; vec1.last = 0; vec1.end = 0;
@@ -27,10 +27,10 @@ GAME_FN(0x459940, THISCALL, void, sub_459940, (uint8_t *self)) {
 
 top:
     align = FIELD(int32_t, self, 0xd8);
-    res = (int32_t)CALL_THIS(0x45a310, self, (uint32_t)(uintptr_t)rect);
+    res = (int32_t)CALL(sub_45a310, self, (uint32_t)(uintptr_t)rect);
 recheck:
     if ((curW != 0 && (rect[2] + curW + rowBase) > FIELD(int32_t, self, 0x80) &&
-         (uint8_t)CALL_THIS(0x45a2e0, self, FIELD(uint32_t, self, 0x37c)) == 0) ||
+         (uint8_t)CALL_THIS(AT_sub_45a2e0, self, FIELD(uint32_t, self, 0x37c)) == 0) ||
         res == 1 || res == 2) {
         delta = 0;
         if (align == 0) {
@@ -108,18 +108,18 @@ recheck:
     }
     if (rowH < FIELD(int32_t, self, 0x88)) rowH = FIELD(int32_t, self, 0x88);
     {
-        int32_t *nobj = (int32_t *)CALL_CDECL(0x54a1d0, 0x10);
+        int32_t *nobj = (int32_t *)CALL(new_54a1d0, 0x10);
         uint32_t flag = (nobj != 0) ? 1 : 0;
         nobj[0] = rect[0];
         nobj[1] = rect[1];
         nobj[2] = rect[2];
         nobj[3] = rect[3];
-        CALL_THIS(0x45b990, self + 0xec,
+        CALL(sub_45b990, self + 0xec,
                   (((uint32_t)(uintptr_t)nobj) & 0xffffff00u) | flag,
                   (uint32_t)(uintptr_t)nobj);
     }
-    CALL_THIS(0x45bc20, (uint32_t)(uintptr_t)&vec2, vec2.last, 1, (uint32_t)(uintptr_t)(self + 4));
-    CALL_THIS(0x43c2d0, (uint32_t)(uintptr_t)&vec1, vec1.last, 1, (uint32_t)(uintptr_t)(self + 0xdc));
+    CALL(Vector_InsertN_45bc20, (uint32_t)(uintptr_t)&vec2, vec2.last, 1, (uint32_t)(uintptr_t)(self + 4));
+    CALL(Vector_InsertN_43c2d0, (uint32_t)(uintptr_t)&vec1, vec1.last, 1, (uint32_t)(uintptr_t)(self + 0xdc));
     if (res < 0) {
         res = -res;
         goto recheck;
@@ -129,22 +129,22 @@ recheck:
 finish:
     if (y != 0 && maxB != 0) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, maxB, y);
-        CALL_THIS(0x459e20, self + 0x7c, self + 0xc);
+        CALL(sub_459e20, self + 0x7c, self + 0xc);
         FIELD(uint32_t, self, 0x204) = FIELD(uint32_t, self, 0x200);
         FIELD(uint32_t, self, 0x3c8) = FIELD(uint32_t, self, 0xf0);
         FIELD(uint8_t, self, 0x3c4) = 1;
-        CALL_CDECL(0x54a2d0, vec1.first);
-        CALL_CDECL(0x54a2d0, vec2.first);
+        CALL(sub_54a2d0, vec1.first);
+        CALL(sub_54a2d0, vec2.first);
     } else {
         uint32_t endp = FIELD(uint32_t, self, 0xf4);
         uint32_t beg = FIELD(uint32_t, self, 0xf0);
         uint32_t p;
         for (p = beg; p != endp; p += 8) {
-            CALL_THIS(0x494810, p);
+            CALL(sub_494810, p);
         }
         FIELD(uint32_t, self, 0xf4) = beg;
         CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, 1, 1);
-        CALL_CDECL(0x54a2d0, vec1.first);
-        CALL_CDECL(0x54a2d0, vec2.first);
+        CALL(sub_54a2d0, vec1.first);
+        CALL(sub_54a2d0, vec2.first);
     }
 }
