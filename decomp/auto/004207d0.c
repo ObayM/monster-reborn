@@ -54,6 +54,12 @@ static void enter_state(LanScreen *self, uint32_t state, int32_t substate)
     self->time = 0;
 }
 
+/* a mouse button or its key */
+#define LAN_BACK() \
+    ((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED1) || (uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))
+#define LAN_OK() \
+    ((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED2) || (uint8_t)CALL(Keys_IsPressed, Keys_Object, 6))
+
 /* One tick of the screen that connects the two players. A position in the layout file is x * 1000 + y. */
 GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
 {
@@ -149,8 +155,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
         }
 
         {
-            if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED1)) ||
-                ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))) {
+            if (LAN_BACK()) {
                 self->next_scene = 2;
                 CALL(Sound_Play, 0x10000002, 0);
             }
@@ -232,8 +237,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
                 my >= ystart &&
                 my < (int32_t)((uint32_t)ystart + (uint32_t)h)) {
                 self->side = (i == 0) ? 1u : 0u;
-                if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED2)) ||
-                    ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6))) {
+                if (LAN_OK()) {
                     enter_state(self, 4, 0);
                     CALL(Sound_Play, 0x10000001, 0);
                 }
@@ -244,8 +248,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
         } while ((int32_t)FIELD(uint32_t, g, 0x10) < 0x58);
 
         {
-            if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED1)) ||
-                ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))) {
+            if (LAN_BACK()) {
                 self->next_scene = 2;
                 CALL(Sound_Play, 0x10000002, 0);
             }
@@ -395,8 +398,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
         CALL(NetPeer_UnlockHostList, Net_Object);
 
         {
-            if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED1)) ||
-                ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))) {
+            if (LAN_BACK()) {
                 CALL(NetPeer_StopSearch, Net_Object);
                 CALL(NetPeer_Close, Net_Object);
                 enter_state(self, 4, -1);
@@ -487,8 +489,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             }
 
             if (d0 >= 0) {
-                if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED2)) ||
-                    ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6))) {
+                if (LAN_OK()) {
                     uint32_t ptr = (uint32_t)self->player_name.text;
                     LanGame *game;
                     uint32_t ret;
@@ -516,8 +517,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (LanScreen *self))
             break;
 
         case 1: {
-            if (((uint8_t)VCALL(Mouse_Object, MOUSE_IS_PRESSED1)) ||
-                ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14))) {
+            if (LAN_BACK()) {
                 CALL(NetPeer_Close, Net_Object);
                 enter_state(self, 4, -1);
                 CALL(Sound_Play, 0x10000002, 0);

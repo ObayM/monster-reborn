@@ -1,159 +1,93 @@
 #include "../types/bust_up.h"
+#include "../types/game.h"
 #include "../pictures.h"
 
-/* reads slot `off` of an object's vtable */
-static uint32_t ReadVtMethod(uint8_t *obj, uint32_t off) {
-    uint32_t vtable = FIELD(uint32_t, obj, 0);
-    return FIELD(uint32_t, (uint8_t *)(uintptr_t)vtable, off);
+/* an entry of a picture list's name table: the file name and the number the layout gives it */
+typedef struct PictureName {
+    char *file_name;
+    int32_t value;
+} PictureName;
+
+/* what the update keeps on the stack */
+typedef struct StartScratch {
+    uint32_t unused[4];
+    int32_t millis;         /* also the screen's vtable, and the slot at time 0 */
+    int32_t slot;
+    int32_t key;
+} StartScratch;
+
+static int32_t picture_value(ImageList *list, int32_t index)
+{
+    return ((PictureName *)(uintptr_t)list->names)[index].value;
 }
 
-/* runs the start cut-in: makes the stage's layer surface once, then shows the layout's
- * pictures as the timer advances. The reader picks each picture by a key written to the
- * guest stack, the layout's name table gives the show time in seconds.millis */
+/* has the list's reader turn the slot into a picture number, loads that picture and marks it as just used */
+static void claim_picture(ImageList *list, void *reader, int32_t *slot)
+{
+    VCALL(reader, 0, slot);
+    VCALL(list, 8, *slot, -1);
+    FIELD(uint32_t *, list, 0x28)[*slot] = 0;
+}
+
+static void *picture_image(ImageList *list, int32_t slot)
+{
+    return ((OwnedPtr *)(uintptr_t)list->images.first)[slot].ptr;
+}
+
+/* draws the picture of scratch->slot at the place its number in the layout gives, as x.yyy */
+static void show_picture(ImageList *list, void *reader, Surface *screen, StartScratch *scratch, int32_t at)
+{
+    scratch->millis = at;
+    claim_picture(list, reader, &scratch->slot);
+    scratch->millis = screen->vtbl;
+    void *image = picture_image(list, scratch->slot);
+    VCALL(screen, 0x4c, image, at / 1000, at % 1000, 0, 0, 0);
+}
+
+/* runs the start cut-in: makes the stage's layer surface once, then shows the layout's pictures as the time goes by */
 GAME_FN(0x415580, THISCALL, uint32_t, BustUpStart_Update, (BustUpStart *self)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *game = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance;
-    uint8_t *stage = game + 0x38c;
+    StartScratch *scratch = (StartScratch *)(uintptr_t)guest_frame();
+    ImageList *pictures = &self->pictures.list;
+    Game *game = Game_Instance;
+    Surface *screen = (Surface *)(uintptr_t)whole_screen((uint8_t *)&game->stage.layers[2]);
 
-    if (FIELD(uint32_t, stage, 0x28) == 0) {
-        uint32_t created = CALL(Surface_MakeNew);
-        uint8_t *layer = stage + 0x24;
-        CALL_THIS(ReadVtMethod(layer, 4), layer);
-        if (created != 0) {
-            FIELD(uint32_t, stage, 0x28) = created;
-            FIELD(uint32_t, stage, 0x30) = (uint32_t)(uintptr_t)layer;
-            FIELD(uint32_t, stage, 0x2c) = (uint32_t)(uintptr_t)layer;
-        }
-        uint8_t *screen = (uint8_t *)(uintptr_t)FIELD(uint32_t, stage, 0x28);
-        CALL_THIS(ReadVtMethod(screen, 0x68), screen, 0x320, 0x258, 0);
-        screen = (uint8_t *)(uintptr_t)FIELD(uint32_t, stage, 0x28);
-        *(uint8_t *)(screen + 0x7a) = 1;
+    if (self->time == 0) {
+        void *reader = pictures->ref.obj;
+        scratch->millis = 0;
+        claim_picture(pictures, reader, &scratch->millis);
+        VCALL(screen, SURFACE_DRAW, picture_image(pictures, scratch->millis), 0, 0, 0, 0, 0);
     }
 
-    uint8_t *screen = (uint8_t *)(uintptr_t)FIELD(uint32_t, stage, 0x28);
+    if (self->time == 0x80) {
+        int32_t at = picture_value(pictures, 1);
+        void *reader = pictures->ref.obj;
+        scratch->slot = 1;
+        show_picture(pictures, reader, screen, scratch, at);
+        VCALL(pictures, 0xc, 1);
 
-    if (FIELD(uint32_t, self, 0x14) == 0) {
-        uint8_t *reader = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x68);
-        uint8_t *list = (uint8_t *)self + 0x18;
+        at = picture_value(pictures, 2);
+        reader = pictures->ref.obj;
+        scratch->slot = 2;
+        show_picture(pictures, reader, screen, scratch, at);
+        VCALL(pictures, 0xc, 2);
 
-        FIELD(uint32_t, frame, 0x10) = 0;
-        CALL_THIS(ReadVtMethod(reader, 0), reader, frame + 0x10);
-
-        uint32_t index = FIELD(uint32_t, frame, 0x10);
-        CALL_THIS(ReadVtMethod(list, 8), list, index, 0xffffffff);
-
-        uint8_t *ages = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x40);
-        index = FIELD(uint32_t, frame, 0x10);
-        FIELD(uint32_t, ages, index * 4) = 0;
-
-        uint8_t *images = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x78);
-        index = FIELD(uint32_t, frame, 0x10);
-        uint32_t picture = FIELD(uint32_t, images, index * 8 + 4);
-        CALL_THIS(ReadVtMethod(screen, 0x0c), screen, picture, 0, 0, 0, 0, 0);
+        int32_t key = self->variant + 7;
+        PictureName *names = (PictureName *)(uintptr_t)pictures->names;
+        scratch->key = key;
+        scratch->slot = key;
+        at = names[key].value;
+        show_picture(pictures, pictures->ref.obj, screen, scratch, at);
+        VCALL(pictures, 0xc, scratch->key);
+        CALL(Sound_Play, self->variant + 0x10000025, 0);
     }
 
-    if (FIELD(uint32_t, self, 0x14) == 0x80) {
-        uint8_t *names = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x20);
-        uint8_t *reader = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x68);
-        uint8_t *list = (uint8_t *)self + 0x18;
-        uint32_t millis = FIELD(uint32_t, names, 0x0c);
-
-        FIELD(uint32_t, frame, 0x14) = 1;
-        FIELD(uint32_t, frame, 0x10) = millis;
-        CALL_THIS(ReadVtMethod(reader, 0), reader, frame + 0x14);
-
-        uint32_t index = FIELD(uint32_t, frame, 0x14);
-        CALL_THIS(ReadVtMethod(list, 8), list, index, 0xffffffff);
-
-        uint8_t *ages = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x40);
-        index = FIELD(uint32_t, frame, 0x14);
-        FIELD(uint32_t, ages, index * 4) = 0;
-
-        int32_t secs = (int32_t)millis / 1000;
-        int32_t frac = (int32_t)millis % 1000;
-
-        uint32_t vtable = FIELD(uint32_t, screen, 0);
-        FIELD(uint32_t, frame, 0x10) = vtable;
-
-        uint8_t *images = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x78);
-        index = FIELD(uint32_t, frame, 0x14);
-        uint32_t picture = FIELD(uint32_t, images, index * 8 + 4);
-        CALL_THIS(ReadVtMethod(screen, 0x4c), screen, picture, (uint32_t)secs, (uint32_t)frac, 0, 0, 0);
-        CALL_THIS(ReadVtMethod(list, 0x0c), list, 1);
-
-        names = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x20);
-        reader = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x68);
-        millis = FIELD(uint32_t, names, 0x14);
-
-        FIELD(uint32_t, frame, 0x14) = 2;
-        FIELD(uint32_t, frame, 0x10) = millis;
-        CALL_THIS(ReadVtMethod(reader, 0), reader, frame + 0x14);
-
-        index = FIELD(uint32_t, frame, 0x14);
-        CALL_THIS(ReadVtMethod(list, 8), list, index, 0xffffffff);
-
-        ages = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x40);
-        index = FIELD(uint32_t, frame, 0x14);
-        FIELD(uint32_t, ages, index * 4) = 0;
-
-        secs = (int32_t)millis / 1000;
-        frac = (int32_t)millis % 1000;
-
-        vtable = FIELD(uint32_t, screen, 0);
-        FIELD(uint32_t, frame, 0x10) = vtable;
-
-        images = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x78);
-        index = FIELD(uint32_t, frame, 0x14);
-        picture = FIELD(uint32_t, images, index * 8 + 4);
-        CALL_THIS(ReadVtMethod(screen, 0x4c), screen, picture, (uint32_t)secs, (uint32_t)frac, 0, 0, 0);
-        CALL_THIS(ReadVtMethod(list, 0x0c), list, 2);
-
-        uint32_t key = FIELD(uint32_t, self, 0x10) + 7;
-        names = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x20);
-
-        FIELD(uint32_t, frame, 0x18) = key;
-        FIELD(uint32_t, frame, 0x14) = key;
-        millis = FIELD(uint32_t, names, key * 8 + 4);
-
-        reader = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x68);
-        FIELD(uint32_t, frame, 0x10) = millis;
-        CALL_THIS(ReadVtMethod(reader, 0), reader, frame + 0x14);
-
-        index = FIELD(uint32_t, frame, 0x14);
-        CALL_THIS(ReadVtMethod(list, 8), list, index, 0xffffffff);
-
-        ages = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x40);
-        index = FIELD(uint32_t, frame, 0x14);
-        FIELD(uint32_t, ages, index * 4) = 0;
-
-        secs = (int32_t)millis / 1000;
-        frac = (int32_t)millis % 1000;
-
-        vtable = FIELD(uint32_t, screen, 0);
-        FIELD(uint32_t, frame, 0x10) = vtable;
-
-        images = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x78);
-        index = FIELD(uint32_t, frame, 0x14);
-        picture = FIELD(uint32_t, images, index * 8 + 4);
-        CALL_THIS(ReadVtMethod(screen, 0x4c), screen, picture, (uint32_t)secs, (uint32_t)frac, 0, 0, 0);
-
-        CALL_THIS(ReadVtMethod(list, 0x0c), list, FIELD(uint32_t, frame, 0x18));
-
-        uint32_t handle = FIELD(uint32_t, self, 0x10) + 0x10000025;
-        CALL(Sound_Play, handle, 0);
-    }
-
-    int32_t time = (int32_t)FIELD(uint32_t, self, 0x14);
-    if (time < 0x10000 && time > 0x180) {
-        uint32_t handle = FIELD(uint32_t, self, 0x10) + 0x10000025;
-        uint32_t finished = CALL(Audio_IsFinished, handle);
-        if ((uint8_t)finished != 0) {
-            FIELD(uint32_t, self, 0x14) = 0x10000;
+    if (self->time < 0x10000 && self->time > 0x180) {
+        uint32_t finished = CALL(Audio_IsFinished, self->variant + 0x10000025);
+        if ((uint8_t)finished) {
+            self->time = 0x10000;
             return finished;
         }
     }
 
-    uint32_t next = FIELD(uint32_t, self, 0x14) + 4;
-    FIELD(uint32_t, self, 0x14) = next;
-    return next;
+    return self->time += 4;
 }

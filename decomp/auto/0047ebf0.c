@@ -10,6 +10,7 @@ GAME_FN(0x47ebf0, THISCALL, void, CardAlbum_DrawPageArrows, (CardAlbum *self, ui
     uint32_t *argslot = (uint32_t *)(frame + 0x10);
     uint32_t sink = arg;
 
+
     /* which picture of the left arrow to use, and the page numbers written with it */
     uint32_t left_arrow;
     if (self->filter == 0)

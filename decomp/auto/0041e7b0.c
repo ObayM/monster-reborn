@@ -5,7 +5,6 @@
 GAME_FN(0x41e7b0, THISCALL, void, CardViews_LayOut, (CardViews *self)) {
     uint8_t *base = (uint8_t *)self;
     for (uint32_t player = 0; player < 2; player++, base += 0x460) {
-        uint8_t *table_cursor;
         int32_t layer;
         uint32_t hand_index, hand_offset;
 
@@ -31,9 +30,9 @@ GAME_FN(0x41e7b0, THISCALL, void, CardViews_LayOut, (CardViews *self)) {
         }
 
         layer = 0x810;
-        table_cursor = base + 0x14;
+        SharedRef *table = (SharedRef *)(base + 0x10);
         do {
-            CardView *view = FIELD(CardView *, table_cursor, 0);
+            CardView *view = (CardView *)table->obj;
             if (view != NULL) {
                 if (view->move_progress == 0x100)
                     view->layer = 0x100;
@@ -41,28 +40,31 @@ GAME_FN(0x41e7b0, THISCALL, void, CardViews_LayOut, (CardViews *self)) {
                     view->layer = layer;
             }
             layer--;
-            table_cursor += 0x10;
+            table++;
         } while (layer > 0x800);
 
         hand_index = 0;
         hand_offset = 0;
         for (;;) {
-            uint8_t *hand_first = FIELD(uint8_t *, base, 4);
+            Vector *hand = &((SideViews *)base)->hand;
+            uint8_t *first = hand->first;
             CardView *view;
             uint32_t moving;
-            if (hand_first == NULL) break;
-            if (!(hand_index < (uint32_t)((FIELD(int32_t, base, 8) - (int32_t)(uintptr_t)hand_first) >> 4))) break;
-            view = FIELD(CardView *, hand_first, hand_offset + 4);
+            if (first == NULL)
+                break;
+            if (hand_index >= (uint32_t)((hand->last - first) >> 4))
+                break;
+            view = FIELD(CardView *, first, hand_offset + 4);
             moving = VCALL(view, CARDVIEW_IS_MOVING) & 0xff;
             if (moving != 0) {
-                CardView *moving_view = FIELD(CardView *, FIELD(uint8_t *, base, 4), hand_offset + 4);
+                CardView *moving_view = FIELD(CardView *, ((SideViews *)base)->hand.first, hand_offset + 4);
                 hand_index++;
                 moving_view->layer = hand_offset + 0x800;
                 hand_offset += 0x10;
             } else {
-                CardView *still_view = FIELD(CardView *, FIELD(uint8_t *, base, 4), hand_offset + 4);
+                CardView *still_view = FIELD(CardView *, ((SideViews *)base)->hand.first, hand_offset + 4);
                 still_view->layer = hand_offset + 0x200;
-                CardView *spot_view = FIELD(CardView *, FIELD(uint8_t *, base, 4), hand_offset + 4);
+                CardView *spot_view = FIELD(CardView *, ((SideViews *)base)->hand.first, hand_offset + 4);
                 uint16_t spot_buffer, spot;
                 uint32_t face_up;
                 spot = *(uint16_t *)CALL(CardView_GetSpot, spot_view, &spot_buffer);
@@ -76,7 +78,7 @@ GAME_FN(0x41e7b0, THISCALL, void, CardViews_LayOut, (CardViews *self)) {
                     CardView *move_view;
                     spot ^= 0x8000;
                     spot_buffer = spot;
-                    move_view = FIELD(CardView *, FIELD(uint8_t *, base, 4), hand_offset + 4);
+                    move_view = FIELD(CardView *, ((SideViews *)base)->hand.first, hand_offset + 4);
                     CALL(CardView_MoveTo, move_view, &spot_buffer);
                 }
                 hand_index++;
