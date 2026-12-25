@@ -21,7 +21,7 @@ GAME_FN(0x56c720, CDECLCALL, uint32_t, Bank_RemoveIndex, (uint32_t selector, int
     uint32_t addr = Player_Grave + ((uint32_t)i + 849u * sel) * 4u;
 
     do {
-        CALL(CopyWord_5675c0, (uint32_t *)addr, (uint32_t *)(addr + 4u));
+        CALL(Card_Copy, (uint32_t *)addr, (uint32_t *)(addr + 4u));
         uint32_t new_count = (uint32_t)(*countp & 0xffu);
         i++;
         addr += 4u;

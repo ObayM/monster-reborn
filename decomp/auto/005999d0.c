@@ -36,7 +36,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
             if ((cid & 0xffff) == data) {
                 p = self->unk2 & 1;
                 src = Player_Hand + 4u * (i + 0x351u * p);
-                CALL(CopyWord_5675c0, 0xa55c90u, src);
+                CALL(Card_Copy, 0xa55c90u, src);
                 GAME_VAR(uint32_t, 0xa53750) = i;
                 return 0x63;
             }

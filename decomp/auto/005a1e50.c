@@ -10,7 +10,7 @@ GAME_FN(0x5a1e50, CDECLCALL, uint32_t, BattleStep_AttackCosts, (uint32_t player)
     int n = CALL(Field_CountActive, side, 0x427);
     if (n > 0) {
         send_message(side ? 0x801e : 0x1e, 0x427, 0, 0);
-        CALL(sub_578bb0, player, n, 1);
+        CALL(Deck_DiscardTop, player, n, 1);
     }
     n = CALL(Field_CountActiveBoth, 0x42a);
     if (n > 0) {

@@ -20,7 +20,7 @@ GAME_FN(0x56cef0, CDECLCALL, void, sub_56cef0, (uint32_t side, uint32_t *entry))
         CALL(Fusion_AddCard, (*entry >> 12) & 1, entry);
         return;
     }
-    CALL(CopyWord_5675c0, slot, entry);
+    CALL(Card_Copy, slot, entry);
     {
         uint32_t a = *counter;
         uint32_t c = (a + 1) ^ a;

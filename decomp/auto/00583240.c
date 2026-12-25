@@ -7,7 +7,7 @@ GAME_FN(0x583240, CDECLCALL, uint32_t, CheckState_583240, (uint32_t a1, uint32_t
     if (a3 != 0) {
         return 0;
     }
-    if (CALL(sub_570bb0, (uint32_t)(p[2] & 1)) != 0) {
+    if (CALL(Player_CanBanishGrave, (uint32_t)(p[2] & 1)) != 0) {
         uint32_t v;
         if (CALL(Player_HasMark, (uint32_t)(p[2] & 1), 0x60f) != 0) {
             v = CALL(Field_CountMonsters, (uint32_t)(p[2] & 1));

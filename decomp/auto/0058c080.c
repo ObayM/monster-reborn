@@ -50,9 +50,9 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
         if (CALL(sub_583510, card, esi, ebx) == 0) return 0;
         val = *(uint16_t *)(Place_Card + off) & 0xfff;
         card->value = (uint16_t)val;
-        CALL(sub_574f40, card, esi, ebx, 0);
+        CALL(Place_TurnOverBy, card, esi, ebx, 0);
         CALL(Event_ShowFlip, esi, val);
-        CALL(sub_577950, card, esi, ebx, 0);
+        CALL(Place_BanishBy, card, esi, ebx, 0);
         id = CALL(Card_Kind, (uint32_t)card->id) & 0xffff;
         if (id == 0x485) {
             b = CALL(Card_Type, val);

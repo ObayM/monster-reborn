@@ -25,9 +25,9 @@ GAME_FN(0x56d460, CDECLCALL, uint32_t, Player_ShuffleWords, (uint32_t param)) {
     do {
         int32_t r = (int32_t)CALL(Rand_Range, range);
         uint32_t *rptr = &arr[esi + (uint32_t)r];
-        CALL(CopyWord_5675c0, &tmp, rptr);
-        CALL(CopyWord_5675c0, rptr, iptr);
-        CALL(CopyWord_5675c0, iptr, &tmp);
+        CALL(Card_Copy, &tmp, rptr);
+        CALL(Card_Copy, rptr, iptr);
+        CALL(Card_Copy, iptr, &tmp);
         iptr -= 1;
         range -= 1;
         counter -= 1;

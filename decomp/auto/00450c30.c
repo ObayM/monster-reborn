@@ -45,7 +45,7 @@ GAME_FN(0x450c30, THISCALL, uint32_t, DuelEffect_Init, (uint32_t self, uint32_t 
     *(uint32_t *)(self + 0xc) = t;
 
     w = *(uint16_t *)arg2;
-    r = CALL64(sub_45c140, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
+    r = CALL64(Place_GetScreenPos, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
     *(uint32_t *)(self + 0x14) = (uint32_t)r;
     *(uint32_t *)(self + 0x18) = (uint32_t)(r >> 32);
 

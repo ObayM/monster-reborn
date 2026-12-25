@@ -104,7 +104,7 @@ GAME_FN(0x44a3d0, CDECLCALL, uint32_t, sub_44a3d0, (uint32_t self, uint32_t list
                 } while ((int32_t)n < 8);
             }
 
-            CALL(sub_449d50, (uint32_t)(uintptr_t)(frame + 0x14));
+            CALL(Replay_AddEvent, (uint32_t)(uintptr_t)(frame + 0x14));
             k++;
         } while (k < (int32_t)*(uint32_t *)(frame + 0x10));
         return self_v;

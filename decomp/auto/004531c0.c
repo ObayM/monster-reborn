@@ -8,7 +8,7 @@ GAME_FN(0x4531c0, THISCALL, uint32_t, sub_4531c0, (uint8_t *self, uint32_t ctx))
     uint32_t *slot18 = (uint32_t *)(frame + 0x18);
 
     uint16_t flags = FIELD(uint16_t, self, 0x14);
-    uint64_t r = CALL64(sub_45c140,
+    uint64_t r = CALL64(Place_GetScreenPos,
                               (uint32_t)(flags & 1),
                               (uint32_t)((flags >> 1) & 0x1f),
                               (uint32_t)((flags >> 6) & 0xff));

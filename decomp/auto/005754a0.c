@@ -16,7 +16,7 @@ GAME_FN(0x5754a0, CDECLCALL, void, sub_5754a0, (uint32_t side, int32_t idx, uint
         uint16_t w = *(uint16_t *)(Place_Flags + off);
         if (w & 2) {
             if (w & 1) {
-                CALL(sub_574f70, side, idx, 0, param_3);
+                CALL(Place_TurnOver, side, idx, 0, param_3);
                 return;
             }
             CALL(Monster_SwitchPositionBy, side, idx, 1, 0, param_3);

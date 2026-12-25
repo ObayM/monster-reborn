@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* looks up a 12-bit value from per-player tables, selected by slot kind (param2) and index (param3) */
-GAME_FN(0x570230, CDECLCALL, uint32_t, sub_570230, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x570230, CDECLCALL, uint32_t, Card_IdAt, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
     uint32_t p = param_1 & 1;
     uint32_t idx = (uint32_t)param_3 + p * 0x351;
     switch (param_2) {

@@ -35,9 +35,9 @@ GAME_FN(0x48d320, THISCALL, uint32_t, Ctor_48d320, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x14) = 0;
 
     {
-        uint32_t st = CALL(sub_449df0);
+        uint32_t st = CALL(Replay_GetEvent);
         if (*(uint16_t *)st == 0x100) {
-            uint32_t st2 = CALL(sub_449df0);
+            uint32_t st2 = CALL(Replay_GetEvent);
             uint32_t v = *(uint16_t *)(st2 + 2);
             CALL(sub_48d6a0, self, v);
         }

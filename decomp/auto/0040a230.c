@@ -13,8 +13,7 @@ _Static_assert(offsetof(LocalSharedRef_40a230, vtbl) == 0x00 &&
                offsetof(LocalSharedRef_40a230, prev) == 0x0c,
                "LocalSharedRef_40a230");
 
-/* Advances the state timer and either registers a new shared object or polls existing ones. */
-GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
+GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
     uint32_t flags = GAME_VAR(uint32_t, Command_State);
     uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t bit = w2 & 1u;
@@ -88,7 +87,7 @@ GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
         uint16_t wa6 = GAME_VAR(uint16_t, 0xa550a6);
         uint32_t arg3 = (end & 0xffff0000u) | (uint32_t)wa6;
 
-        (void)CALL(sub_56ab60, (uint32_t)wa4, (uint32_t)wa2, arg3);
+        (void)CALL(Place_AddLink, (uint32_t)wa4, (uint32_t)wa2, arg3);
 
         uint32_t cur = GAME_VAR(uint32_t, Command_State);
         GAME_VAR(uint32_t, Command_State) = cur & 0xffffbfffu;

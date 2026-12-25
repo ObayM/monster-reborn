@@ -20,7 +20,7 @@ GAME_FN(0x590010, CDECLCALL, uint16_t, sub_590010, (TableRecord *record)) {
 
         if ((uint16_t)entry == record->value &&
             (selector & 0x3000u) == 0x1000u) {
-            CALL(sub_578b60, lsb, 1);
+            CALL(Player_Draw, lsb, 1);
         }
     }
     return 0;

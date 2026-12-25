@@ -6,7 +6,7 @@ GAME_FN(0x46aa80, THISCALL, uint32_t, sub_46aa80, (uint8_t *self)) {
     uint32_t vec[4];
     uint8_t flag;
 
-    flag = (uint8_t)CALL(sub_566450, GAME_VAR(uint32_t, 0x5f33bc), 0x16);
+    flag = (uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), 0x16);
     {
         uint32_t *obj = (uint32_t *)GAME_VAR(uint32_t, 0x5f33e0);
         CALL_THIS(((uint32_t *)*obj)[1], obj, &x, &y);

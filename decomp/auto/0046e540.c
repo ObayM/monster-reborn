@@ -25,8 +25,8 @@ GAME_FN(0x46e540, THISCALL, void, DrawMenu_46e540, (uint8_t *self, uint32_t dst)
         FIELD(uint32_t, self, 0x535c) = 0;
         CALL_THIS(reset, self + 0x536c);
         int question = 0;
-        if (self[0x6104] || (uint8_t)CALL(sub_5664a0, FIELD(uint32_t, self, 0xc) + 0x410, 0x1c)) question = 2;
-        else if (self[0x61cc] || (uint8_t)CALL(sub_5664a0, FIELD(uint32_t, self, 0xc) + 0x410, 0x1e)) question = 1;
+        if (self[0x6104] || (uint8_t)CALL(Keys_IsPressed, FIELD(uint32_t, self, 0xc) + 0x410, 0x1c)) question = 2;
+        else if (self[0x61cc] || (uint8_t)CALL(Keys_IsPressed, FIELD(uint32_t, self, 0xc) + 0x410, 0x1e)) question = 1;
         if (question) {
             ASK(question);
             LATER(0x10000001);

@@ -10,7 +10,7 @@ GAME_FN(0x575900, CDECLCALL, void, sub_575900, (uint32_t arg1, uint32_t arg2, ui
     uint32_t p2;
     uint32_t p3;
 
-    r0 = CALL(sub_568ad0, arg1, arg2);
+    r0 = CALL(Grave_FindCopy, arg1, arg2);
     if ((int32_t)r0 < 0) {
         return;
     }

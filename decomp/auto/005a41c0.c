@@ -56,7 +56,7 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, DrawPhase_Run, (void))
         return 0u;
     }
     case 2:
-        (void)CALL(sub_578b60, a, 1u);
+        (void)CALL(Player_Draw, a, 1u);
         State_Advance_5a41c0();
         return 0u;
     case 3:

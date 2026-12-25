@@ -24,7 +24,7 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
         eax = (eax << 15) | 0x94u;
         CALL(Event_Post, eax, ecx, 0, 0);
         p->count = 0;
-        r = CALL(sub_570bb0, p->flags & 1);
+        r = CALL(Player_CanBanishGrave, p->flags & 1);
         if (r == 0) return 0xffffffffu;
         if (edi == 0) {
             uint32_t cid = CALL(Card_Kind, (r & 0xffff0000u) | (uint32_t)p->id);
@@ -56,7 +56,7 @@ dispatch_a:
         v = *(uint32_t *)(uintptr_t)(Place_Card + idx * 4u);
         if ((v & 0xfffu) == 0) return 0;
         if (CALL(Pick_IsConfirmed) == 0) return 0;
-        CALL(sub_577950, (uint32_t)(uintptr_t)p,
+        CALL(Place_BanishBy, (uint32_t)(uintptr_t)p,
                    GAME_VAR(uint32_t, Cursor_Player), GAME_VAR(uint32_t, Cursor_Index), 0);
         p->count = (uint16_t)(p->count + 1);
         if (p->count != 3) return 0;

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* state machine step: advances the low bits of the state word at Command_State */
-GAME_FN(0x408470, CDECLCALL, void, sub_408470, (int32_t param)) {
+/* gains life when gain isn't 0, loses it otherwise */
+GAME_FN(0x408470, CDECLCALL, void, Command_ChangeLife, (int32_t param)) {
     uint32_t side = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
     uint32_t amt = GAME_VAR(uint16_t, 0xa550a2);
     int flag;

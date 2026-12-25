@@ -25,7 +25,7 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
     if (mode == 0x7eu) {
         uint32_t v = CALL(Monster_Defense, uVar8, uVar6);
         if ((int32_t)v > 2000) {
-            CALL(sub_574f40, param_1, uVar8, uVar6, 0);
+            CALL(Place_TurnOverBy, param_1, uVar8, uVar6, 0);
         } else {
             CALL(Place_DestroyBy, param_1, uVar8, uVar6);
         }
@@ -37,7 +37,7 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
         CALL(Event_ShowFlip, uVar8, uVar9);
         evt = (uVar8 != 0) ? 0x80f1u : 0x00f1u;
         CALL(Event_Post, evt, 0xf, 0, 0);
-        CALL(sub_59ca20, 0xffffffffu);
+        CALL(Field_RunCastleOfDarkIllusions, 0xffffffffu);
         return 0x7eu;
     }
 
@@ -61,11 +61,11 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
 
         id = CALL(Card_Kind, uVar9) & 0xffffu;
         if (id != 0x1cdu && id != 0x45cu) {
-            CALL(sub_574f40, param_1, uVar8, uVar6, 1);
+            CALL(Place_TurnOverBy, param_1, uVar8, uVar6, 1);
             return 0x7fu;
         }
 
-        CALL(sub_574f40, param_1, uVar8, uVar6, 0);
+        CALL(Place_TurnOverBy, param_1, uVar8, uVar6, 0);
 
         dw = FIELD(uint32_t, (uint8_t *)Place_Card, idx);
         b6 = (uint32_t)FIELD(uint8_t, (uint8_t *)Place_Card, idx + 6);

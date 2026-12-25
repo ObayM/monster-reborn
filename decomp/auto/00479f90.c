@@ -8,7 +8,7 @@ GAME_FN(0x479f90, THISCALL, uint32_t, sub_479f90, (uint8_t *self)) {
     CALL(sub_566360, self);
     i = 0;
     do {
-        r = CALL(sub_5664a0, self, i);
+        r = CALL(Keys_IsPressed, self, i);
         if ((uint8_t)r != 0) {
             FIELD(uint32_t, self, 0x9fc) = 0;
             return r;

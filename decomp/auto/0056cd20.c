@@ -10,7 +10,7 @@ GAME_FN(0x56cd20, CDECLCALL, uint32_t, Table_Lookup_56cd20, (uint32_t param_1, c
 
     if (count != 0) {
         do {
-            uint32_t v = CALL(sub_44baa0);
+            uint32_t v = CALL(Duel_GetVersion);
             int match;
             if ((int32_t)v > 0x3e8) {
                 match = (*param_2 == entries[i]);

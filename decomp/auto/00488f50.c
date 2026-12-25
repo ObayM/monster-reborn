@@ -2,7 +2,7 @@
 
 /* handles input keys to adjust the selection value at +0x20 and applies it via 0x488d10 */
 static int Key_Check_488f50(uint32_t self, uint32_t k) {
-    return (uint8_t)CALL(sub_5664a0, FIELD(uint32_t, self, 0xc) + 0x410, k);
+    return (uint8_t)CALL(Keys_IsPressed, FIELD(uint32_t, self, 0xc) + 0x410, k);
 }
 
 GAME_FN(0x488f50, THISCALL, void, sub_488f50, (uint32_t self)) {

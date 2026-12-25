@@ -9,6 +9,6 @@ GAME_FN(0x58ff70, CDECLCALL, uint16_t, Effect_58ff70, (uint8_t *card))
     uint32_t target = CALL(Effect_GetTarget, card, 0);
     if (!CALL(sub_57c060, card, target & 0xffff)) return 0;
     place = FIELD(uint16_t, card, 2);
-    CALL(Event_Post_Flag, place & 1, (place >> 1 & 0x1f) << 8 | (place & 1), target, 2);
+    CALL(Event_AddLink, place & 1, (place >> 1 & 0x1f) << 8 | (place & 1), target, 2);
     return 0;
 }

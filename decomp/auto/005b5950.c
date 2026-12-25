@@ -13,7 +13,7 @@ GAME_FN(0x5b5950, CDECLCALL, uint32_t, Cpu_WantsMegamorph, (uint8_t *param_1)) {
 
     uint32_t handle = CALL(Cpu_PickEquipTarget, param_1, bit, 0xffffffffu, 0u);
     uint32_t bit2 = param_1[2] & 1;
-    uint32_t res = CALL(sub_56d660, bit2, handle, 0x290u);
+    uint32_t res = CALL(Place_CountLinkedKind, bit2, handle, 0x290u);
 
     if (res != 0) {
         uint32_t bit3 = param_1[2] & 1;

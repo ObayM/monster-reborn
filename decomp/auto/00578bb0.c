@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* applies a batch of card-slot effects for player param_1: clamps the count, posts an event,
-   may emit a card-ping per slot, then redistributes the per-player counters */
-GAME_FN(0x578bb0, CDECLCALL, void, sub_578bb0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t sel = param_1 & 1;
     uint32_t off = sel * 0xd44u;
     int32_t cnt = (int32_t)param_2;

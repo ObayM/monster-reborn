@@ -6,7 +6,7 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, sub_58a2c0, (uint8_t *param)) {
         return 0;
     switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7d:
-        CALL(sub_5796c0, (uint32_t)(FIELD(uint8_t, param, 2) & 1),
+        CALL(Hand_ActivateSpell, (uint32_t)(FIELD(uint8_t, param, 2) & 1),
                    (uint32_t)GAME_VAR(uint16_t, Question_Result), 0);
         break;
     case 0x7e:

@@ -7,7 +7,7 @@ GAME_FN(0x571250, CDECLCALL, uint32_t, Command_571250, (void))
     uint8_t *card = PLACE(player, i);
     if (STEP == 0) return ID(card) ? NEXT_STEP() : END_COMMAND();
     if (STEP > 1) { CALL(Place_MoveToHand, player, i); return END_COMMAND(); }
-    CALL(CopyWord_5675c0, &MOVING, card);
+    CALL(Card_Copy, &MOVING, card);
     CALL(sub_5674b0, player, i);
     if ((uint16_t)CALL(Card_Kind, MOVING & 0xfff) < 0x780 || (uint16_t)CALL(Card_Kind, MOVING & 0xfff) > 0x783) {
         uint16_t from = (card[6] << 8 | (i & 0xff)) << 6 | player;

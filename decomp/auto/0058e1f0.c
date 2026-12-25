@@ -11,7 +11,7 @@ GAME_FN(0x58e1f0, CDECLCALL, uint16_t, sub_58e1f0, (uint8_t *param_1)) {
     if (mode == 0x7e) {
         uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1u;
         uint32_t word = *(uint16_t *)(param_1 + (4u - bit) * 2u);
-        CALL(sub_578b60, 1u - bit, word);
+        CALL(Player_Draw, 1u - bit, word);
         CALL(Trigger_Release);
         return 0x7d;
     }
@@ -20,7 +20,7 @@ GAME_FN(0x58e1f0, CDECLCALL, uint16_t, sub_58e1f0, (uint8_t *param_1)) {
         CALL(Trigger_Hold);
         uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1u;
         uint32_t word = *(uint16_t *)(param_1 + 6u + bit * 2u);
-        CALL(sub_578b60, bit, word);
+        CALL(Player_Draw, bit, word);
         return 0x7e;
     }
 

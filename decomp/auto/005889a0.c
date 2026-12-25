@@ -27,13 +27,13 @@ GAME_FN(0x5889a0, CDECLCALL, uint16_t, sub_5889a0, (uint8_t *param)) {
         uint32_t a = GAME_VAR(uint32_t, Cursor_Player);
         uint32_t b = GAME_VAR(uint32_t, Cursor_Place);
         uint32_t c = GAME_VAR(uint32_t, Cursor_Index);
-        r = CALL(sub_570230, a, b, c);
+        r = CALL(Card_IdAt, a, b, c);
         CALL(Event_ShowFlip, 1u - (uint32_t)(param[2] & 1), r);
 
         a = GAME_VAR(uint32_t, Cursor_Player);
         b = GAME_VAR(uint32_t, Cursor_Place);
         c = GAME_VAR(uint32_t, Cursor_Index);
-        r = CALL(sub_570230, a, b, c);
+        r = CALL(Card_IdAt, a, b, c);
         r = CALL(Card_Kind, r);
 
         uint32_t bit = (uint32_t)(param[2] & 1);

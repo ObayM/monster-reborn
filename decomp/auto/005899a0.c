@@ -32,7 +32,7 @@ GAME_FN(0x5899a0, CDECLCALL, uint16_t, sub_5899a0, (uint8_t *base))
 
     uint32_t arg2 = (((w2 >> 1) & 0x1fu) << 8) | (w2 & 1u);
     uint32_t arg3 = newval & 0xffffu;
-    CALL(sub_574990, bit2, arg2, arg3);
+    CALL(Place_LinkEquip, bit2, arg2, arg3);
     return 0;
 
 fail:

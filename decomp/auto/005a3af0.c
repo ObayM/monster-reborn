@@ -35,7 +35,7 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, BattleStep_End, (uint32_t arg))
                         CALL(Event_ShowEffect, side, cardid, (uint32_t)j);
                         CALL(Monster_SwitchPositionBy, side, (uint32_t)j, 0u, 0u, 0u);
                         CALL(Place_PostMarkDrop, side, (uint32_t)j, 0x540u, 1u);
-                        CALL(Event_Post_Flag, side, cardid, packed, 0x2cu);
+                        CALL(Event_AddLink, side, cardid, packed, 0x2cu);
                     }
                 }
             }
@@ -87,8 +87,8 @@ GAME_FN(0x5a3af0, CDECLCALL, uint32_t, BattleStep_End, (uint32_t arg))
                                 uint32_t packed3 = (((uint32_t)j & 0xffu) << 8) | ((uint32_t)outer & 0xffu);
 
                                 CALL(Event_ShowEffect, (uint32_t)outer, cardid, (uint32_t)j);
-                                CALL(sub_576110, b & 0xffu, 0x0eu, var2, var6, (uint32_t)a, 1u, 0u);
-                                CALL(sub_5749b0, var6, packed2, packed3, 4u);
+                                CALL(Event_PutOnField, b & 0xffu, 0x0eu, var2, var6, (uint32_t)a, 1u, 0u);
+                                CALL(Place_LinkCard, var6, packed2, packed3, 4u);
                                 CALL(Place_PostMarkDrop, (uint32_t)outer, (uint32_t)j, 0x52fu, 0u);
                                 return 0;
                             }

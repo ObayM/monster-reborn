@@ -6,18 +6,18 @@ GAME_FN(0x40bff0, CDECLCALL, uint32_t, sub_40bff0, (void)) {
     uint32_t i;
 
     CALL(sub_449e10);
-    i = CALL(sub_449e20);
+    i = CALL(Replay_AtEnd);
     while (i == 0) {
         uint32_t p;
 
-        CALL(sub_449e00);
-        p = CALL(sub_449df0);
+        CALL(Replay_Advance);
+        p = CALL(Replay_GetEvent);
         if (*(uint16_t *)p == 0xfa) {
-            uint32_t q = CALL(sub_449df0);
+            uint32_t q = CALL(Replay_GetEvent);
             if (*(uint16_t *)(q + 2) == target)
                 goto done;
         }
-        i = CALL(sub_449e20);
+        i = CALL(Replay_AtEnd);
     }
     CALL(sub_449e10);
 

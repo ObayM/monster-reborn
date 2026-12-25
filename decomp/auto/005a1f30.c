@@ -29,7 +29,7 @@ GAME_FN(0x5a1f30, CDECLCALL, uint32_t, BattleStep_Declare, (uint32_t param_1)) {
             uint32_t dl = ((((D >> 24) & 0x7f) << 1) + ((D >> 12) & 1)) & 0xff;
             uint32_t packed = (dl << 8) | 3;
             uint32_t r = CALL(Card_FromKind, 0x602, packed);
-            CALL(Dispatch_579790, param_1, r, packed);
+            CALL(Player_AddMark, param_1, r, packed);
         }
         return stateStep_5a1f30();
 
@@ -53,7 +53,7 @@ GAME_FN(0x5a1f30, CDECLCALL, uint32_t, BattleStep_Declare, (uint32_t param_1)) {
                         uint32_t b1 = GAME_VAR(uint8_t, Battle_Places);
                         uint32_t a2 = (local << 8) | (uv & 0xff);
                         uint32_t a3 = ((b1 & 7) << 8) | (param_1 & 0xff);
-                        CALL(Event_Post_Flag, uv, a2, a3, 6);
+                        CALL(Event_AddLink, uv, a2, a3, 6);
                     }
                 }
             }

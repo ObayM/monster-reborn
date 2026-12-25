@@ -55,7 +55,7 @@ GAME_FN(0x5a7550, CDECLCALL, uint32_t, Standby_Inspection, (uint32_t param_1)) {
 
         card_id = CALL(Card_Kind, low);
         if ((uint16_t)card_id == 0x0489u) {
-            if (CALL(sub_57ec70, v, cur_idx, low) != 0) {
+            if (CALL(Place_CanUseFaceUp, v, cur_idx, low) != 0) {
                 CALL(Question_YesNo, v, 0x0489u);
                 return 0;
             }

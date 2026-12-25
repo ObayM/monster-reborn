@@ -158,7 +158,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
         TIME = 0;
         break;
     case 6:
-        if (!(GAME_VAR(uint8_t, Duel_Seats) & 0x40) && GAME_VAR(uint32_t, 0x5f3254) == 1 && !CALL(sub_44b980)) {
+        if (!(GAME_VAR(uint8_t, Duel_Seats) & 0x40) && GAME_VAR(uint32_t, 0x5f3254) == 1 && !CALL(Duel_IsNetGame)) {
             if (TIME == 0) {
                 self[0x40] = 1;
                 if (!(uint8_t)CALL_THIS(VIRTUAL(self + 0x2c, 4), self + 0x2c)) TIME++;
@@ -187,7 +187,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
         break;
     case 7:
         p = GAME_VAR(uint32_t, 0x5f33e0);
-        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6)) break;
+        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 6)) break;
         STATE = 8;
         TIME = 0;
         break;

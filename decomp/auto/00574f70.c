@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* card/side event handler: resolves a card slot, posts an event, then triggers a follow-up action */
-GAME_FN(0x574f70, CDECLCALL, void, sub_574f70,
+GAME_FN(0x574f70, CDECLCALL, void, Place_TurnOver,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
     uint32_t off = (param_1 & 1u) * 0xd44u + param_2 * 0x90u;

@@ -41,7 +41,7 @@ GAME_FN(0x5ada20, CDECLCALL, uint32_t, Summon_Special, (uint32_t param_1, uint32
     uint32_t srcFirst = *param_2;
     GAME_VAR(uint32_t, Summon_Card) = (old84 & 0xffff0000u) | (srcFirst & 0xfffu);
 
-    (void)CALL(CopyWord_5675c0, (uint32_t *)0xa55088, param_2);
+    (void)CALL(Card_Copy, (uint32_t *)0xa55088, param_2);
 
     uint16_t v = GAME_VAR(uint16_t, Summon_State);
     v = (uint16_t)((v & 0xfff3u) | 0x10u);

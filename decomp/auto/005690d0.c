@@ -21,7 +21,7 @@ GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove, (uint32_t param_1, u
         uint32_t v;
         int eq;
 
-        v = CALL(sub_44baa0);
+        v = CALL(Duel_GetVersion);
         if ((int32_t)v <= 0x3e8) {
             eq = (((entries[index] ^ *param_2) & 0xfff) == 0);
         } else {
@@ -47,7 +47,7 @@ GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove, (uint32_t param_1, u
                 counter = index;
                 p = entries + index;
                 while (counter < (int32_t)newhi) {
-                    CALL(CopyWord_5675c0, (uint32_t)p, (uint32_t)(p + 1));
+                    CALL(Card_Copy, (uint32_t)p, (uint32_t)(p + 1));
                     counter++;
                     p++;
                     newhi = ((uint32_t)(*hdr) & 0xffffu) >> 8;

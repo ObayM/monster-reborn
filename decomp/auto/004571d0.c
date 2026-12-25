@@ -46,7 +46,7 @@ GAME_FN(0x4571d0, THISCALL, uint32_t, sub_4571d0, (uint8_t *self, uint32_t arg0,
     uint32_t bits1 = (word >> 1) & 0x1fu;
     uint32_t bits6 = (word >> 6) & 0xffu;
 
-    uint64_t res = CALL64(sub_45c140, bit0, bits1, bits6);
+    uint64_t res = CALL64(Place_GetScreenPos, bit0, bits1, bits6);
     *(uint32_t *)(self + 0x20) = (uint32_t)res;
     *(uint32_t *)(self + 0x24) = (uint32_t)(res >> 32);
     *(uint32_t *)(self + 0x18) = arg1;

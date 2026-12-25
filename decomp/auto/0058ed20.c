@@ -31,13 +31,13 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
             uint16_t val = *(uint16_t *)(uintptr_t)(Player_HandCount + b * 0xd44u);
             uint32_t v8 = (uint32_t)val & 0xffu;
             if (v8 < 5u) {
-                CALL(sub_578b60, b, 5u - v8);
+                CALL(Player_Draw, b, 5u - v8);
             }
             return 0xa;
         } else {
             uint32_t b = (uint32_t)p->w2 & 1u;
             uint32_t w0 = (uint32_t)p->w0;
-            CALL(Dispatch_579790, b, w0, 0x23);
+            CALL(Player_AddMark, b, w0, 0x23);
             return 0xa;
         }
     }

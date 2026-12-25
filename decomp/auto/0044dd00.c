@@ -66,7 +66,7 @@ GAME_FN(0x44dd00, THISCALL, uint32_t, sub_44dd00, (uint32_t self, uint32_t arg))
     }
 
     if (GAME_VAR(uint32_t, 0x5f3294) == 4 &&
-        (CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0) & 0xff) != 0) {
+        (CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 0) & 0xff) != 0) {
         owner = FIELD(uint32_t, (void *)self, 0xc);
         obj = CALL(sub_411750, owner + 0x38c, 1);
         CALL_THIS(vt_44dd00(obj, 3), obj, edi, 0, 0, 0, 0, 0);

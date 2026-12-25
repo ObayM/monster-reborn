@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a 0x14-byte request record from (side, index, value) and passes it to Effect_CanUseSet */
-GAME_FN(0x57edd0, CDECLCALL, uint32_t, sub_57edd0, (uint32_t p1, int32_t p2, uint32_t p3)) {
+GAME_FN(0x57edd0, CDECLCALL, uint32_t, Hand_CanUseCard, (uint32_t p1, int32_t p2, uint32_t p3)) {
     uint16_t rec[10];
     uint32_t a = p1 & 1;
     uint32_t v;

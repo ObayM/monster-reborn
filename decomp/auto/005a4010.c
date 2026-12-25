@@ -9,7 +9,7 @@ GAME_FN(0x5a4010, CDECLCALL, uint32_t, BattleStep_Close, (uint32_t param_1)) {
             uint32_t v = GAME_VAR(uint16_t, addr) & 0xfff;
             uint32_t id = CALL(Card_Kind, v);
             if ((uint16_t)id == 0x590) {
-                CALL(sub_574b50, p, slot);
+                CALL(Field_DropLinksTo, p, slot);
             }
             addr += 0x90;
         }

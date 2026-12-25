@@ -6,7 +6,7 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
     int i = self[0x1fc], opening = FIELD(int, self, 0x14);
     if (opening) {
         uint32_t from = FIELD(uint32_t, self, 0x38);
-        uint64_t at = CALL64(sub_45c140, FIELD(uint32_t, self, 0x34), from >= 1 && from <= 4 ? from + 0xb : -1u, 0);
+        uint64_t at = CALL64(Place_GetScreenPos, FIELD(uint32_t, self, 0x34), from >= 1 && from <= 4 ? from + 0xb : -1u, 0);
         int px = (int)at, py = (int)(at >> 32);
         opening = FIELD(int, self, 0x14);
         int scale = EASE((opening > 0 ? 0x100 - opening : opening + 0x100) / 2 - 0x80) >> 8;

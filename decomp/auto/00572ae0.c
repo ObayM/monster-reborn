@@ -11,7 +11,7 @@ GAME_FN(0x572ae0, CDECLCALL, uint32_t, Command_572ae0, (void))
     }
     if (!step) NEXT_STEP();
     CALL(sub_56c870, player, &card);
-    CALL(CopyWord_5675c0, &MOVING, &card);
+    CALL(Card_Copy, &MOVING, &card);
     uint32_t owner = MOVING >> 12 & 1;
     uint16_t to = PILE_SPOT(owner, 0xb, COUNT(player, 4));
     if ((uint16_t)CALL(Card_Frame, MOVING & 0xfff) == 2) to = owner | 0x58;

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* builds a bitmask from indexed lookups and applies it via sub_576940 when the field at +4 has type 0x6000 */
+/* builds a bitmask from indexed lookups and applies it via Field_DestroyBy when the field at +4 has type 0x6000 */
 GAME_FN(0x588640, CDECLCALL, uint16_t, sub_588640, (uint8_t *base)) {
     uint8_t *p = base;
     uint16_t flags = *(uint16_t *)(p + 4);
@@ -20,6 +20,6 @@ GAME_FN(0x588640, CDECLCALL, uint16_t, sub_588640, (uint8_t *base)) {
         } while (i < (int32_t)((uint32_t)(*(volatile uint16_t *)(p + 4)) >> 13));
     }
 
-    CALL(sub_576940, (uint32_t)p, mask);
+    CALL(Field_DestroyBy, (uint32_t)p, mask);
     return 0;
 }

@@ -17,8 +17,8 @@ any struct types or static helpers it needs. No #include lines (the file already
   - THISCALL takes N/4 stack parameters after `this` when it ends with `ret N`.
 - Parameters and return values are 32-bit: uint32_t, int32_t, or pointers. Return void only when callers
   never use EAX (if unsure, return what EAX holds at `ret`). Don't use 64-bit or floating point returns.
-- Name: a short descriptive CamelCase name when the purpose is clear (e.g. `List_Remove`, `Card_GetAtk`),
-  else `sub_ADDR` with the hex address. End it with `_ADDR` either way, e.g. `List_Remove_4a1230`.
+- Name: a short descriptive name when the purpose is clear (Area_WhatItDoes, e.g. `Hand_CountKind`), else `sub_ADDR`
+  with the hex address. Names are kept in `re/names.tsv`, `tools/decomp/names.py` puts them into the sources.
 - One line comment above GAME_FN saying what it does, if you can tell. No other comments unless something is
   truly surprising.
 - Any helper you add must be `static`. Struct types are fine when the layout is clear; put the field offset in

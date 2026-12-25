@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans both players' slots 5..9 for card id 0x51a; when the flag test passes, triggers effects and returns 1 */
-GAME_FN(0x59d790, CDECLCALL, uint32_t, sub_59d790, (void)) {
+GAME_FN(0x59d790, CDECLCALL, uint32_t, Field_RunCoffinSeller, (void)) {
     uint32_t result = 0;
     uint32_t loop = 0;
     do {

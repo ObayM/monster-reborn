@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* posts a random event, choosing one of two event ids depending on whether a parameter is non-zero */
-GAME_FN(0x5797e0, CDECLCALL, uint32_t, sub_5797e0, (uint32_t param_1)) {
+GAME_FN(0x5797e0, CDECLCALL, uint32_t, Hand_PostShuffle, (uint32_t param_1)) {
     uint32_t rnd;
     uint32_t id;
 

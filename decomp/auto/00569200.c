@@ -10,7 +10,7 @@ GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch, (uint32_t param_1, uin
         return 0;
 
     for (;;) {
-        uint32_t r = CALL(sub_44baa0);
+        uint32_t r = CALL(Duel_GetVersion);
         uint32_t v = *(uint32_t *)(Player_Fusion + off + i * 4);
         int match;
 
@@ -29,7 +29,7 @@ GAME_FN(0x569200, CDECLCALL, uint32_t, Array_RemoveMatch, (uint32_t param_1, uin
             if ((int32_t)j < (int32_t)cnt) {
                 uint32_t p = Player_Fusion + off + j * 4;
                 do {
-                    CALL(CopyWord_5675c0, p, p + 4);
+                    CALL(Card_Copy, p, p + 4);
                     j++;
                     p += 4;
                     cnt = (*(uint16_t *)(Player_GraveCount + off)) >> 8;

@@ -2,8 +2,7 @@
 
 static uint64_t pair_45c140(uint32_t x, uint32_t y) { return (uint64_t)y << 32 | x; }
 
-/* selects a two-word value from the global tables and returns it in EDX:EAX */
-GAME_FN(0x45c140, CDECLCALL, uint64_t, sub_45c140, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+GAME_FN(0x45c140, CDECLCALL, uint64_t, Place_GetScreenPos, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t g = GAME_VAR(uint32_t, Duel_Seats);
     uint32_t idx = (p1 == ((~g) & 1u)) ? 1u : 0u;
     uint32_t lo, hi;

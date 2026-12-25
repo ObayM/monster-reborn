@@ -24,7 +24,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
     case 0x7c: {
         uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
         uint32_t neq = (uint32_t)(hi != (uint32_t)(FIELD(uint8_t, p, 2) & 1));
-        CALL(sub_578bb0, hi, 1, neq);
+        CALL(Deck_DiscardTop, hi, 1, neq);
     }
     /* fall through */
 
@@ -96,7 +96,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
                     (int32_t)CALL(sub_570b70, idx, item_id) != 0 &&
                     (int32_t)CALL(Field_CountFreeZones, bit12) > 0 &&
                     (((GAME_VAR(uint32_t, Ask_CostStep) >> (bit12 & 0x1f)) & 1u) != 0)) {
-                    CALL(CopyWord_5675c0, 0xa55c90u, item_addr);
+                    CALL(Card_Copy, 0xa55c90u, item_addr);
                     return 0x7d;
                 }
             }
@@ -173,7 +173,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
             }
         }
 
-        CALL(sub_577aa0, (uint32_t)p, 0x1f001fu);
+        CALL(Field_ReturnToDeckBy, (uint32_t)p, 0x1f001fu);
 
         for (i = 0; i < 2; i++) {
             uint32_t k = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1) ^ i;

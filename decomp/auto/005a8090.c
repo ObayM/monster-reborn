@@ -106,7 +106,7 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, StandbyPhase_Run, (void))
             uint8_t *card = PLACE(player, i);
             if (ID(card) && card[6] & 2 && KIND(ID(card)) == 0x52) CALL(Tile_Setup, player, i);
         }
-        CALL(sub_59ca20, player);
+        CALL(Field_RunCastleOfDarkIllusions, player);
         for (i = 5; i < 10; i++) {
             uint8_t *card = PLACE(player, i);
             if (!ID(card) || !(card[6] & 2)) continue;

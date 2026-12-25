@@ -44,7 +44,7 @@ GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
         uint32_t f2 = FIELD(uint8_t, obj, 0x02);
         if ((f2 & 1u) == lo) {
             uint32_t arg2 = (((f2 >> 1) & 0x1fu) << 8) | (f2 & 1u);
-            CALL(sub_574990, f2 & 1u, arg2, v);
+            CALL(Place_LinkEquip, f2 & 1u, arg2, v);
             return 0;
         }
     }

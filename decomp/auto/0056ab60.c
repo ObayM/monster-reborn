@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* adds a 16-bit pair to the two tables selected by bits 0 and 8..15 of param1 */
-GAME_FN(0x56ab60, CDECLCALL, uint32_t, sub_56ab60, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+GAME_FN(0x56ab60, CDECLCALL, uint32_t, Place_AddLink, (uint32_t param1, uint32_t param2, uint32_t param3)) {
     uint32_t hi = (param1 >> 8) & 0xffu;
     uint32_t sel = param1 & 1u;
     uint32_t countAddr = Place_LinkCount + hi * 144u + sel * 3396u;

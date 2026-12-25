@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a code/entry, then posts an event with derived flags */
-GAME_FN(0x574890, CDECLCALL, void, sub_574890, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+GAME_FN(0x574890, CDECLCALL, void, Place_DropLink, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     int32_t r = (int32_t)CALL(Place_FindLink, param_1, param_2, param_3 & 0xff, (param_3 >> 8) & 0xff);
     if (r >= 0) {
         uint32_t p1 = ((param_1 != 0) ? 0x8000u : 0u) | 0x87u;

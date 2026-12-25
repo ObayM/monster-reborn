@@ -14,7 +14,7 @@ GAME_FN(0x5a7c50, CDECLCALL, uint32_t, Standby_AskMilla, (uint32_t param_1)) {
             uint32_t edi = entry & 0xfffu;
 
             if ((uint16_t)CALL(Card_Kind, edi) == 0x243u) {
-                if (CALL(sub_57ec70, param_1, esi, edi) != 0) {
+                if (CALL(Place_CanUseFaceUp, param_1, esi, edi) != 0) {
                     uint32_t w = (uint32_t)(*(const uint16_t *)(uintptr_t)(Place_Card + esi * 0x90u + col)) & 0xfffu;
                     uint32_t a = CALL(Card_Name, w);
                     uint8_t *dst = (uint8_t *)guest_frame() + 0x10;

@@ -62,7 +62,7 @@ GAME_FN(0x590d80, CDECLCALL, uint32_t, sub_590d80, (uint8_t *param)) {
 
         uint32_t v = *(uint32_t *)((uint8_t *)Player_Hand + sel * 0xd44 + i * 4);
         uint32_t q = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
-        CALL(sub_576110, sel, 0xb, q, sel, res, 1, 0);
+        CALL(Event_PutOnField, sel, 0xb, q, sel, res, 1, 0);
 
         CALL(Event_Post, flag | 0xe5u, kind + 1, res, 0);
 

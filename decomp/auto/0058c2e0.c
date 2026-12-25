@@ -23,7 +23,7 @@ GAME_FN(0x58c2e0, CDECLCALL, uint32_t, sub_58c2e0, (uint8_t *p)) {
     qb &= 0xff;
 
     rnd = CALL(Rand_Range, qb);
-    tmp = CALL(sub_570230, inv, 0xb, rnd);
+    tmp = CALL(Card_IdAt, inv, 0xb, rnd);
     edi = tmp & 0xffff;
 
     r1 = CALL(Event_Post, bit == 0 ? 0x8021u : 0x21u, 0, 0, 0);

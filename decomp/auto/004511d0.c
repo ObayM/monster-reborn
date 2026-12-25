@@ -15,7 +15,7 @@ static void ReleaseStringRef_4511d0(uint32_t ptr)
 
 static uint64_t Call_45c140_64(uint32_t a, uint32_t b, uint32_t c)
 {
-    return CALL64(sub_45c140, a, b, c);
+    return CALL64(Place_GetScreenPos, a, b, c);
 }
 
 /* constructs the explosion effect object from a packed 16-bit descriptor */

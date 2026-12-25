@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans both players' 5 monster slots for card id 0x59a with a nonzero counter and the flag test passing; triggers the effect, returns 1 if any fired */
-GAME_FN(0x59dab0, CDECLCALL, uint32_t, sub_59dab0, (void)) {
+GAME_FN(0x59dab0, CDECLCALL, uint32_t, Field_RunRapidFireMagician, (void)) {
     uint32_t outer = 0;
     uint32_t result = 0;
     for (;;) {

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks both players' five slots; if any satisfies Monster_Race()==1, calls Event_Post and then Monster_SwitchPositionBy on each such slot */
-GAME_FN(0x59cbb0, CDECLCALL, uint32_t, sub_59cbb0, (void)) {
+GAME_FN(0x59cbb0, CDECLCALL, uint32_t, Field_RunDragonCaptureJar, (void)) {
     uint32_t bit = GAME_VAR(uint8_t, Duel_Phase) & 1;
     uint32_t flag = 0;
     int32_t r = (int32_t)CALL(Field_CountActiveBoth, 0x148);

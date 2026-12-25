@@ -7,7 +7,7 @@ GAME_FN(0x5bfeb0, THISCALL, uint32_t, Duel_Init, (uint32_t self, uint32_t a, uin
     GAME_VAR(uint32_t, Duel_Seats) = 0;
     GAME_VAR(uint32_t, 0xa54e50) = 0;
     GAME_VAR(uint32_t, Input_Pressed) = 0;
-    GAME_VAR(uint32_t, 0xa54e58) = 0;
+    GAME_VAR(uint32_t, Input_Held) = 0;
     v = (uint16_t)((b & 1) << 3);
     GAME_VAR(uint16_t, Duel_Seats) = v;
     v ^= (uint16_t)(a & 1);

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns 1 if the card id (low 16 bits) is in a fixed set of special cards, else 0 */
-GAME_FN(0x568030, CDECLCALL, uint32_t, Card_IsSpecialId_568030, (uint32_t idx)) {
+/* the player can use its effect while it lies face up */
+GAME_FN(0x568030, CDECLCALL, uint32_t, Card_HasFieldEffect, (uint32_t idx)) {
     uint32_t id = CALL(Card_Kind, idx) & 0xffff;
     switch (id) {
     case 0xf: case 0x51: case 0x58: case 0x105:

@@ -13,7 +13,7 @@ GAME_FN(0x5710f0, CDECLCALL, uint32_t, Command_5710f0, (void))
     if (!ID(card)) return END_COMMAND();
     if (kind == 0x11) { uint32_t *p = (uint32_t *)CALL(Card_At, player, i, 0); *p = (*p & ~0x80000u) | 0x100000; }
     if (kind == 0x12) { uint32_t *p = (uint32_t *)CALL(Card_At, player, i, 0); *p = (*p & ~0x100000u) | 0x80000; }
-    CALL(CopyWord_5675c0, &MOVING, card);
+    CALL(Card_Copy, &MOVING, card);
     CALL(Place_MoveToBanished, player, i);
     show_move(MOVING, (i & 0xff) << 6 | player, (MOVING >> 12 & 1) | 0x805e);
     return NEXT_STEP();

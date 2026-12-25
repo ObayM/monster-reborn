@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Tests whether a bit computed from two indices is set in the mask returned by sub_576960 */
+/* Tests whether a bit computed from two indices is set in the mask returned by Field_SendCards */
 typedef struct Local_577b30 {
     uint16_t a; /* 0x00 */
     uint16_t b; /* 0x02 */
@@ -29,6 +29,6 @@ GAME_FN(0x577b30, CDECLCALL, uint32_t, Place_Tribute, (uint32_t param_1, uint32_
     local.a = 0;
     local.f = 0;
 
-    result = CALL(sub_576960, (uint32_t)&local, mask, 0xe, 0x1000);
+    result = CALL(Field_SendCards, (uint32_t)&local, mask, 0xe, 0x1000);
     return (result & mask) != 0;
 }

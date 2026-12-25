@@ -11,10 +11,10 @@ GAME_FN(0x440f80, THISCALL, void, sub_440f80, (uint8_t *self)) {
     }
     if (*(uint32_t *)(self + 0x14) == 0) {
         uint32_t x;
-        if ((CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) != 0) {
+        if ((CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 3) & 0xff) != 0) {
             x = *(uint32_t *)(self + 0x1c) - 0x32;
         } else {
-            if ((CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) == 0) {
+            if ((CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 4) & 0xff) == 0) {
                 return;
             }
             x = *(uint32_t *)(self + 0x1c) + 0x32;

@@ -173,7 +173,7 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
     }
 
     if (FIELD(int, self, 0x10) == limit
-        && ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x2c), INPUT) || (uint8_t)CALL(sub_5664a0, PAD, 6))) {
+        && ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x2c), INPUT) || (uint8_t)CALL(Keys_IsPressed, PAD, 6))) {
         if (self[0x3c]) {
             CALL(Sound_Play, 0x10000001, 0);
             FIELD(int, self, 0x10) += 8;
@@ -206,12 +206,12 @@ GAME_FN(0x445a10, THISCALL, void, sub_445a10, (uint8_t *self, uint32_t dst))
         if (mx >= bx && mx < bw + left + at / 1000 && my >= by && my < bh + top + at % 1000) {
             pic = picture_445a10(list, held + 0xd + k * 2);
             PUT(pic, bx, by);
-            if ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x38), INPUT) || (uint8_t)CALL(sub_5664a0, PAD, 6)) choice = k;
+            if ((uint8_t)CALL_THIS(VIRTUAL(INPUT, 0x38), INPUT) || (uint8_t)CALL(Keys_IsPressed, PAD, 6)) choice = k;
         }
     }
-    if ((uint8_t)CALL(sub_5664a0, PAD, 3)) CALL(sub_445950, self, 0);
-    else if ((uint8_t)CALL(sub_5664a0, PAD, 4)) CALL(sub_445950, self, 1);
-    if ((uint8_t)CALL(sub_5664a0, PAD, 0x14)) choice = 1;
+    if ((uint8_t)CALL(Keys_IsPressed, PAD, 3)) CALL(sub_445950, self, 0);
+    else if ((uint8_t)CALL(Keys_IsPressed, PAD, 4)) CALL(sub_445950, self, 1);
+    if ((uint8_t)CALL(Keys_IsPressed, PAD, 0x14)) choice = 1;
     if (choice == 0) {
         FIELD(int, self, 0x14) = 0x40;
         CALL(sub_5c0460, 8);

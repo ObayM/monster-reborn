@@ -3,8 +3,8 @@
 #define ST32 GAME_VAR(uint32_t, Chain_AskState)
 #define ST16 GAME_VAR(uint16_t, Chain_AskState)
 
-/* state machine step driven by the bit field at Chain_AskState */
-GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
+/* asks whether to use an effect that was just set off */
+GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
     uint8_t buf[0x104];
     uint32_t v, r, t;
 
@@ -137,10 +137,10 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             a2 = ((tv >> 0xcu) & 1u) + ((tv >> 0x18) & 0x7fu) * 2u;
             CALL(Effect_QueueInResponse, a1, a2, 0);
         } else if (edi == 0xb) {
-            CALL(sub_59fd60, 1, 0, 0xa55d00);
+            CALL(Menu_DoActivate, 1, 0, 0xa55d00);
             if ((GAME_VAR(uint8_t, Menu_State) & 2u) != 0) return 0;
         } else if (edi == 0xdu || edi == 0xeu) {
-            CALL(sub_59ff50, 0, (bp >> 8) & 1u, edi);
+            CALL(Menu_DoSearchCard, 0, (bp >> 8) & 1u, edi);
         }
         ST16 = (uint16_t)((ST32 & 0xdfffu) | 0x4000u);
         return 1;

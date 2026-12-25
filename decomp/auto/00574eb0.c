@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* iterates a list of tile entries and dispatches matching entries to a handler */
-GAME_FN(0x574eb0, CDECLCALL, void, sub_574eb0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x574eb0, CDECLCALL, void, Monster_DestroyAbsorbed, (uint32_t param_1, uint32_t param_2)) {
     uint32_t layer = param_1 & 1u;
     uint32_t index = param_2 * 0x90u + layer * 0xd44u;
 

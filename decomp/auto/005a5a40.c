@@ -73,12 +73,12 @@ GAME_FN(0x5a5a40, THISCALL, uint32_t, MainPhase_Run, (void *self)) {
     }
     default: {
         uint32_t r;
-        if (CALL(sub_5a0cd0) != 0) return 0;
+        if (CALL(Menu_RunAtCursor) != 0) return 0;
         if (GAME_VAR(uint32_t, Input_Pressed) & 0x102u) {
             s = GAME_VAR(uint16_t, Duel_TurnStep);
             GAME_VAR(uint16_t, Duel_TurnStep) = (uint16_t)((s & 0xffu) | 0x0a00u);
         }
-        r = CALL(sub_481a10);
+        r = CALL(Phase_GetClicked);
         if (r == 3) {
             CALL(Sound_PlayMenu, 1u);
             s = GAME_VAR(uint16_t, Duel_TurnStep);

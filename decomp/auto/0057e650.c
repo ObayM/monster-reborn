@@ -11,7 +11,7 @@ GAME_FN(0x57e650, CDECLCALL, uint32_t, Effect_CanUseSet, (uint16_t *p, uint32_t 
     if (p[1] & 0x4000) return 0;
     if ((p[1] & 0x3e) == 0x16) {
         if (CALL(Card_IsMonster, (uint32_t)p[0]) != 0) {
-            if (CALL(Card_IsSpecialId_5682d0, (uint32_t)p[0]) == 0) return 0;
+            if (CALL(Card_HasHandEffect, (uint32_t)p[0]) == 0) return 0;
         } else {
             if (CALL(Field_HasRoomForSpell, (uint32_t)(p[1] & 1), (uint32_t)p[0]) == 0) return 0;
             if ((((uint8_t)p[1] ^ GAME_VAR(uint8_t, Duel_Phase)) & 1) != 0) return 0;

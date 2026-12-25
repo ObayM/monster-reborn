@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns 1 if any entry in list `idx` has a vtable[3] check that returns nonzero; skipped when flag at 0x5c8 is set */
-GAME_FN(0x5664a0, THISCALL, uint8_t, sub_5664a0, (uint8_t *self, int32_t idx)) {
+/* one of the keys set for this action went down */
+GAME_FN(0x5664a0, THISCALL, uint8_t, Keys_IsPressed, (uint8_t *self, int32_t idx)) {
     if (FIELD(uint8_t, self, 0x5c8) == 0) {
         uint32_t *endp = (uint32_t *)(self + (idx + 5) * 0x10);
         uint32_t it = FIELD(uint32_t, self, idx * 0x10 + 0x4c);

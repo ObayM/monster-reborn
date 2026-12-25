@@ -9,7 +9,7 @@ GAME_FN(0x589920, CDECLCALL, uint16_t, sub_589920, (uint8_t *param)) {
         return 0;
     }
     uint32_t bit = FIELD(uint8_t, param, 2) & 1;
-    CALL(sub_578b60, bit, 1u);
+    CALL(Player_Draw, bit, 1u);
     uint32_t bit2 = FIELD(uint8_t, param, 2) & 1;
     CALL(Player_GainLife, 1u - bit2, 1000u);
     return 0x7fu;

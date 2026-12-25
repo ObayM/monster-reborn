@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* build a small 20-byte descriptor and pass it to Effect_CanUseFaceUp */
-GAME_FN(0x57ec70, CDECLCALL, uint32_t, sub_57ec70, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x57ec70, CDECLCALL, uint32_t, Place_CanUseFaceUp, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint16_t local[10] = {0};
     uint32_t a;
     uint32_t idx;

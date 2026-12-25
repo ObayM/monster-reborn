@@ -131,7 +131,7 @@ GAME_FN(0x45e9f0, THISCALL, void, sub_45e9f0, (char *self, char *r_arg)) {
         }
     }
 
-    if (CALL(sub_44b980)) {
+    if (CALL(Duel_IsNetGame)) {
         CALL_THIS(VT_45e9f0(r, 0x14), r, self + 0x1e0, 0x190, 0x10, 0, 0x100);
         CALL_THIS(VT_45e9f0(r, 0x14), r, self + 0x104, 0x190, 0x248, 0, 0x100);
     }

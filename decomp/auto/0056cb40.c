@@ -12,7 +12,7 @@ GAME_FN(0x56cb40, CDECLCALL, int32_t, sub_56cb40, (uint32_t param_1, uint32_t *p
         return 0;
 
     for (;;) {
-        uint32_t v = CALL(sub_44baa0);
+        uint32_t v = CALL(Duel_GetVersion);
         uint32_t entry = *entryp;
         uint32_t target = *(volatile uint32_t *)param_2;
         int32_t match;

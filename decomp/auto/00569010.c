@@ -13,14 +13,14 @@ GAME_FN(0x569010, CDECLCALL, uint32_t, List_RemoveAt, (uint32_t side, int32_t id
         return 0;
     }
     p = (uint32_t *)(Player_Deck + (idx + s * 0x351) * 4);
-    CALL(CopyWord_5675c0, out, p);
+    CALL(Card_Copy, out, p);
     cl = *hdr;
     nh = (uint16_t)((((~cl) & 0xff)) ^ ((cl & 0xff00) - 1));
     *hdr = nh;
     i = idx;
     if (i < (int32_t)(nh >> 8)) {
         do {
-            CALL(CopyWord_5675c0, p, p + 1);
+            CALL(Card_Copy, p, p + 1);
             i++;
             p++;
         } while (i < (int32_t)(*hdr >> 8));

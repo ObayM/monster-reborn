@@ -9,7 +9,7 @@ GAME_FN(0x5bbe40, CDECLCALL, uint32_t, Chain_Run, (void)) {
     }
     if (GAME_VAR(uint16_t, Waiting_Count) == 0) {
         if (GAME_VAR(uint32_t, Chain_AskState) & 0x2000) {
-            if (CALL(StateMachine_Step_597e90) != 0) {
+            if (CALL(Chain_AskTriggered) != 0) {
                 GAME_VAR(uint16_t, Chain_AskState) &= 0xdfff;
             }
             return 1;

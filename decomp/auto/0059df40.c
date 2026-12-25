@@ -382,7 +382,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         cc = D5504C;
         ee = D55048;
         pp = D55044;
-        r = CALL(sub_570230, pp, ee, cc);
+        r = CALL(Card_IdAt, pp, ee, cc);
         if ((r & 0xffff) != w) return 0;
         if (flag || pp != p || ee != 0xb) {
             if ((int32_t)ee > 4) return 0;
@@ -487,7 +487,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         if (!Side_Bit_59df40()) {
             if (!CALL(Pick_IsConfirmed)) return 0;
         }
-        CALL(sub_5778f0, D55044, D5504C, 0);
+        CALL(Place_Banish, D55044, D5504C, 0);
         B80A = (uint8_t)(B80A - 1);
         if (B80A != 0) return 0;
         St_Set_59df40(0x35);

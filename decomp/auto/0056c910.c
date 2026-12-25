@@ -20,7 +20,7 @@ GAME_FN(0x56c910, CDECLCALL, void, sub_56c910, (uint32_t param_1, uint32_t param
 
     uint32_t *found_ptr = table + idx;
     uint32_t *end_ptr = table + count_initial;
-    CALL(SwapDwords_5675d0, found_ptr, end_ptr);
+    CALL(Card_Swap, found_ptr, end_ptr);
 
     uint32_t count_after_swap = *count_ptr;
     int32_t j = idx;
@@ -28,7 +28,7 @@ GAME_FN(0x56c910, CDECLCALL, void, sub_56c910, (uint32_t param_1, uint32_t param
     if (j < (int32_t)count_after_swap) {
         uint32_t *cur = found_ptr;
         do {
-            CALL(CopyWord_5675c0, cur, cur + 1);
+            CALL(Card_Copy, cur, cur + 1);
             count_after_copy = *count_ptr;
             j++;
             cur++;

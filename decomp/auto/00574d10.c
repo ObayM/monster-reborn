@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Scans per-player board entries and triggers card status checks and auxiliary table updates */
-GAME_FN(0x574d10, CDECLCALL, uint32_t, sub_574d10, (uint32_t param1, int32_t param2, uint32_t param3)) {
+GAME_FN(0x574d10, CDECLCALL, uint32_t, Monster_DestroyAttached, (uint32_t param1, int32_t param2, uint32_t param3)) {
     uint32_t idx = (uint32_t)param2 * 0x90u + (param1 & 1u) * 0xd44u;
     uint16_t initial_count = *(const volatile uint16_t *)(uintptr_t)(Place_LinkCount + idx);
 
@@ -46,7 +45,7 @@ GAME_FN(0x574d10, CDECLCALL, uint32_t, sub_574d10, (uint32_t param1, int32_t par
 
     uint32_t result = (uint32_t)param2;
     if (param2 < 5) {
-        result = CALL(sub_574b50, param1, param2);
+        result = CALL(Field_DropLinksTo, param1, param2);
     }
     return result;
 }

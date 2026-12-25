@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Updates flags 2..5 from game state, then syncs per-slot flag 0x20 for both sides; returns 1 if anything changed */
-GAME_FN(0x598d70, CDECLCALL, uint32_t, sub_598d70, (void)) {
+/* Jinzo, Sorcerer of Dark Magic, Imperial Order, The Emperor's Holiday and Harpie Lady 2 */
+GAME_FN(0x598d70, CDECLCALL, uint32_t, Field_UpdateNegation, (void)) {
     uint32_t uVar5 = 0;
     uint32_t esi = (GAME_VAR(uint32_t, Duel_Flags) >> 0x13) & 1;
     uint32_t local_8 = 0;

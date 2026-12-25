@@ -12,7 +12,7 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
 
     if (stateDiff == 0) {
         uint32_t ctx = GAME_VAR(uint32_t, 0x5f2fb8) + 0x410u;
-        uint32_t r = CALL(sub_5664a0, (void *)(uintptr_t)ctx, 0x14);
+        uint32_t r = CALL(Keys_IsPressed, (void *)(uintptr_t)ctx, 0x14);
         uint32_t cond = ((uint8_t)r != 0);
 
         if (!cond) {
@@ -88,24 +88,24 @@ GAME_FN(0x462860, THISCALL, uint32_t, sub_462860, (uint8_t *self)) {
     }
 
     uint32_t g = GAME_VAR(uint32_t, 0x5f33bc);
-    uint32_t r = CALL(sub_5664a0, (void *)(uintptr_t)g, 2);
+    uint32_t r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 2);
     if ((uint8_t)r != 0) {
         CALL(sub_461610, self);
     } else {
         g = GAME_VAR(uint32_t, 0x5f33bc);
-        r = CALL(sub_5664a0, (void *)(uintptr_t)g, 4);
+        r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 4);
         if ((uint8_t)r != 0) {
             CALL(sub_461610, self);
         }
     }
 
     g = GAME_VAR(uint32_t, 0x5f33bc);
-    r = CALL(sub_5664a0, (void *)(uintptr_t)g, 1);
+    r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 1);
     if ((uint8_t)r != 0) {
         CALL(sub_461780, self);
     } else {
         g = GAME_VAR(uint32_t, 0x5f33bc);
-        r = CALL(sub_5664a0, (void *)(uintptr_t)g, 3);
+        r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 3);
         if ((uint8_t)r != 0) {
             CALL(sub_461780, self);
         }

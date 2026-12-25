@@ -21,7 +21,7 @@ GAME_FN(0x589200, CDECLCALL, uint16_t, sub_589200, (uint8_t *p)) {
 
     u = ((uint32_t)(FIELD(uint8_t, p, 2) & 1u) << 8) | 3u;
     w = (uint32_t)FIELD(uint16_t, p, 0);
-    CALL(Event_Post_Flag, lo, w, v & 0xffffu, u);
+    CALL(Event_AddLink, lo, w, v & 0xffffu, u);
 
     return 0;
 }

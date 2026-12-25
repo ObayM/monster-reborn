@@ -50,7 +50,7 @@ GAME_FN(0x4885f0, THISCALL, uint32_t, sub_4885f0, (uint8_t *self, uint8_t *param
                 *(uint32_t *)(self + 0x14) = 0x164;
             } else {
                 uint8_t *base2 = *(uint8_t **)(self + 0xc);
-                uint32_t r2 = CALL(sub_5664a0, base2 + 0x410, 6);
+                uint32_t r2 = CALL(Keys_IsPressed, base2 + 0x410, 6);
                 if ((r2 & 0xffu) != 0) {
                     *(uint32_t *)(self + 0x14) = 0x164;
                 }

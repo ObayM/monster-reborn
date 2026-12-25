@@ -22,7 +22,7 @@ GAME_FN(0x56fc50, CDECLCALL, uint32_t, sub_56fc50, (uint32_t param_1, uint32_t p
     uint32_t r = CALL(sub_56fbc0, param_1, param_2);
     uint32_t w = ((param_4 & 0xffu) << 8) | (param_3 & 0xffu);
     if ((uint16_t)r != 5u) {
-        return CALL(sub_579ce0, (void *)local, w);
+        return CALL(Equip_FitsMonster, (void *)local, w);
     }
     return CALL(sub_57a4b0, (void *)local, w);
 }

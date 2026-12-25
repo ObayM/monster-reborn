@@ -7,7 +7,7 @@ GAME_FN(0x43dbe0, THISCALL, void, DrawSummon_43dbe0, (uint8_t *self, uint32_t ds
     int time = FIELD(int, self, 0x10) + 8, i, w, h, size[2];
     uint32_t spot = FIELD(uint16_t, self, 0x18), pic;
     FIELD(int, self, 0x10) = time;
-    uint64_t at = CALL64(sub_45c140, spot & 1, spot >> 1 & 0x1f, spot >> 6 & 0xff);
+    uint64_t at = CALL64(Place_GetScreenPos, spot & 1, spot >> 1 & 0x1f, spot >> 6 & 0xff);
     int x = (uint32_t)at, y = at >> 32, card_w = GAME_VAR(int, 0x5f3004), card_h = GAME_VAR(int, 0x5f3008);
     if (FIELD(int, self, 0x10) < 0x80) {
         pic = CALL(sub_417f40, PICTURES, FIELD(uint32_t, self, 0x14));

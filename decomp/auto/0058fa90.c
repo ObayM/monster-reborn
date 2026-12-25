@@ -56,7 +56,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
         uint8_t *buf;
 
         idx = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);
-        u = CALL(sub_570230, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)param_1[idx + 3]);
+        u = CALL(Card_IdAt, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)param_1[idx + 3]);
         u = CALL(Card_Name, u);
         buf = (uint8_t *)guest_frame() + 0xC;
         CALL(Format_ExpandString, (uint32_t)buf, 0x108, u);
@@ -74,7 +74,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
         hi = 0;
         do {
             uint32_t r;
-            r = CALL(sub_570230, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)*pu);
+            r = CALL(Card_IdAt, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)*pu);
             if ((uint16_t)r == GAME_VAR(uint16_t, Question_Result)) {
                 uint16_t oldw;
                 oldw = GAME_VAR(uint16_t, Ask_RunStep);

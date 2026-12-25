@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* evaluates a card's state and calls sub_578b60 with a flag derived from the card id, unless bit 2 of the card's flags is set */
+/* evaluates a card's state and calls Player_Draw with a flag derived from the card id, unless bit 2 of the card's flags is set */
 GAME_FN(0x5887c0, CDECLCALL, uint32_t, sub_5887c0, (uint32_t ptr)) {
     uint32_t esi = 0;
     uint32_t edi = *(uint8_t *)(ptr + 6) & 1;
@@ -18,6 +18,6 @@ GAME_FN(0x5887c0, CDECLCALL, uint32_t, sub_5887c0, (uint32_t ptr)) {
     } else if (id == 0x5a7) {
         esi = 1;
     }
-    ret = CALL(sub_578b60, edi, esi);
+    ret = CALL(Player_Draw, edi, esi);
     return ret & 0xffff0000;
 }

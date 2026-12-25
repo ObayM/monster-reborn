@@ -189,7 +189,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, EndPhase_Run, (void)) {
                                     (oldCard & 0xfffff000u) | (ci3 & 0x0fffu);
 
                                 if (handled != 0u) {
-                                    CALL(sub_5779d0, u, j, 0u, 0u);
+                                    CALL(Place_ReturnToHand, u, j, 0u, 0u);
                                 }
                             }
                         }
@@ -238,7 +238,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, EndPhase_Run, (void)) {
                     }
 
                     if (rc == 0u) {
-                        uint32_t r8000 = CALL(sub_56dbe0, u, idx, 0x8000u);
+                        uint32_t r8000 = CALL(Place_HasMarkTag, u, idx, 0x8000u);
                         if (r8000 != 0u) {
                             bVar = 1u;
                         }

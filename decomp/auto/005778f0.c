@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a 20-byte local descriptor and tests the bit returned by sub_576960. */
+/* Builds a 20-byte local descriptor and tests the bit returned by Field_SendCards. */
 typedef struct BitQueryState {
     uint16_t word0;   /* 0x00 */
     uint16_t word2;   /* 0x02 */
@@ -16,7 +16,7 @@ _Static_assert(offsetof(BitQueryState, word0) == 0x00 &&
                offsetof(BitQueryState, dwordc) == 0x0c &&
                offsetof(BitQueryState, dword10) == 0x10, "BitQueryState");
 
-GAME_FN(0x5778f0, CDECLCALL, uint32_t, sub_5778f0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x5778f0, CDECLCALL, uint32_t, Place_Banish, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     BitQueryState state;
     uint32_t mask;
     uint32_t result;
@@ -30,6 +30,6 @@ GAME_FN(0x5778f0, CDECLCALL, uint32_t, sub_5778f0, (uint32_t param_1, uint32_t p
     state.word0 = 0;
     state.dword10 = 0;
 
-    result = CALL(sub_576960, (uint16_t *)&state, mask, 0xf, param_3);
+    result = CALL(Field_SendCards, (uint16_t *)&state, mask, 0xf, param_3);
     return ((result & mask) != 0);
 }

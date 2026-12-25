@@ -119,14 +119,14 @@ GAME_FN(0x5b8210, CDECLCALL, void, Battle_CalcResult, (int32_t param_1)) {
                 if ((me->flags & 0xc0) == 0) me->c = 0;
                 if (param_1 != 0) {
                     CALL(Event_ShowEffect, side, (uint32_t)me->card, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7);
-                    CALL(Event_Post_Flag, side, (uint32_t)me->card,
+                    CALL(Event_AddLink, side, (uint32_t)me->card,
                                (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other, 0xc);
                 }
             }
         } else if (id == 0x199) {
             uint16_t r = (uint16_t)CALL(Monster_Attribute, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7);
             if (r == 2 && param_1 != 0) {
-                CALL(Event_Post_Flag, other, (uint32_t)me->card,
+                CALL(Event_AddLink, other, (uint32_t)me->card,
                            (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other, 3);
             }
         } else if (id == 0x2da) {
@@ -141,7 +141,7 @@ GAME_FN(0x5b8210, CDECLCALL, void, Battle_CalcResult, (int32_t param_1)) {
                 if (param_1 != 0) {
                     uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 8) & 7) << 8) | (side & 0xff);
                     uint32_t g = CALL(Card_FromKind, 0x2da);
-                    CALL(Event_Post_Flag, side, g, v, 3);
+                    CALL(Event_AddLink, side, g, v, 3);
                 }
             }
         }
@@ -172,7 +172,7 @@ after1:
                 {
                     uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other;
                     uint32_t g = CALL(Card_FromKind, 0x2da);
-                    CALL(Event_Post_Flag, other, g, v, 3);
+                    CALL(Event_AddLink, other, g, v, 3);
                 }
             }
         }
@@ -183,13 +183,13 @@ l87b0:
             (uint16_t)CALL(Monster_Race, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) == 1) {
             uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7) << 8) | other;
             uint32_t g = CALL(Card_FromKind, 0x49e);
-            CALL(Event_Post_Flag, other, g, v, 3);
+            CALL(Event_AddLink, other, g, v, 3);
         }
         if (CALL(Place_CountAttached, other, (GAME_VAR(uint32_t, Battle_State) >> 0xb) & 7, 0x49e) != 0 &&
             (uint16_t)CALL(Monster_Race, side, (GAME_VAR(uint32_t, Battle_State) >> 8) & 7) == 1) {
             uint32_t v = (((GAME_VAR(uint32_t, Battle_State) >> 8) & 7) << 8) | (side & 0xff);
             uint32_t g = CALL(Card_FromKind, 0x49e);
-            CALL(Event_Post_Flag, side, g, v, 3);
+            CALL(Event_AddLink, side, g, v, 3);
         }
     }
 }

@@ -13,7 +13,7 @@ GAME_FN(0x568fa0, CDECLCALL, uint32_t, Table_FindAndCopy, (uint32_t param_1, uin
         uint32_t target = param_2 & 0xffff;
         do {
             if ((*entry & 0xfff) == target) {
-                CALL(CopyWord_5675c0, param_3, (uint32_t)entry);
+                CALL(Card_Copy, param_3, (uint32_t)entry);
                 return 1;
             }
             i++;

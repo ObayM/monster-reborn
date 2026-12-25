@@ -59,7 +59,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
                     uint16_t flags = FIELD(uint16_t, rec, 6);
 
                     if ((flags & 2u) == 0 && (flags & 1u) != 0) {
-                        CALL(sub_574f40, (uint32_t)(uintptr_t)param, side, i, 0u);
+                        CALL(Place_TurnOverBy, (uint32_t)(uintptr_t)param, side, i, 0u);
                     }
                 }
             }

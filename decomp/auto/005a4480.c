@@ -14,7 +14,7 @@ GAME_FN(0x5a4480, CDECLCALL, uint32_t, EndPhase_SusaSoldier, (uint32_t p)) {
         uint32_t val = GAME_VAR(uint32_t, Place_Card + idx * 0x90 + (p & 1) * 0xd44) & 0xfff;
         if (CALL(Place_HasActive, p, idx, 0x16) != 0) {
             CALL(Event_ShowEffect, p, val, idx);
-            CALL(sub_5779d0, p, idx, 0, 0);
+            CALL(Place_ReturnToHand, p, idx, 0, 0);
             AdvanceIdx_5a4480();
             return 0;
         }

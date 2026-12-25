@@ -11,7 +11,7 @@ GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint
     uint32_t t;
 
     CALL(MemZero, slot, 0x90);
-    CALL(CopyWord_5675c0, slot, src);
+    CALL(Card_Copy, slot, src);
 
     FIELD(uint16_t, slot, 4) = GAME_VAR(uint16_t, 0xa55d60);
     GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(GAME_VAR(uint16_t, 0xa55d60) + 1);

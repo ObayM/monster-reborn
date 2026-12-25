@@ -13,7 +13,7 @@ GAME_FN(0x584a90, CDECLCALL, uint16_t, FieldCard_584a90, (uint8_t *effect)) {
             uint8_t *p = PLACE(player, i);
             if (!ID(p) || !FACE_UP(p)) continue;
             uint32_t at = EFFECT_AT(effect);
-            CALL(Event_Post_Flag, at & 1, (at >> 1 & 0x1f) << 8 | (at & 1), i << 8 | player, 8);
+            CALL(Event_AddLink, at & 1, (at >> 1 & 0x1f) << 8 | (at & 1), i << 8 | player, 8);
         }
 
     if (EFFECT_ID(effect) == other) return 0;
@@ -27,6 +27,6 @@ GAME_FN(0x584a90, CDECLCALL, uint16_t, FieldCard_584a90, (uint8_t *effect)) {
             uint8_t *p = PLACE(player, i);
             if (KIND(ID(p)) == 0x58f && FACE_UP(p) && !(p[0x8c] & 0x20)) places |= 1u << (player * 16 + i);
         }
-    CALL(sub_576940, effect, places);
+    CALL(Field_DestroyBy, effect, places);
     return 0;
 }

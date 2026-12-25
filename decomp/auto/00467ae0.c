@@ -3,8 +3,8 @@
 static uint32_t R32(uint32_t a) { return *(uint32_t *)a; }
 static void W32(uint32_t a, uint32_t v) { *(uint32_t *)a = v; }
 static uint32_t Vt(uint32_t obj, uint32_t off) { return *(uint32_t *)(*(uint32_t *)obj + off); }
-static uint8_t KeyA(uint32_t k) { return (uint8_t)CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), k); }
-static uint8_t KeyB(uint32_t k) { return (uint8_t)CALL(sub_566450, GAME_VAR(uint32_t, 0x5f33bc), k); }
+static uint8_t KeyA(uint32_t k) { return (uint8_t)CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), k); }
+static uint8_t KeyB(uint32_t k) { return (uint8_t)CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), k); }
 static int32_t CntAt(uint32_t p) {
     uint32_t b = R32(p + 4);
     return b == 0 ? 0 : ((int32_t)(R32(p + 8) - b)) >> 4;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* run an action over a duelist's cards for side p (card scan with effect dispatch) */
-GAME_FN(0x578860, CDECLCALL, void, sub_578860, (uint32_t p, int32_t count, int32_t flag)) {
+GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count, int32_t flag)) {
     uint32_t cnt = GAME_VAR(uint8_t, Player_HandCount + (p & 1) * 3396);
     uint32_t pk = ((uint32_t)(uint8_t)(1 - (uint8_t)p) << 16) | (p & 0xff);
     uint32_t iv = CALL(Player_HasMark, p, 0x294);

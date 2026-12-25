@@ -253,7 +253,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
                     {
                         uint32_t a44 = GAME_VAR(uint32_t, Cursor_Player);
                         uint32_t a4c = GAME_VAR(uint32_t, Cursor_Index);
-                        CALL(sub_577950, param_1, a44, a4c, 0);
+                        CALL(Place_BanishBy, param_1, a44, a4c, 0);
                     }
 
                     AdvanceW8e_57ce80();

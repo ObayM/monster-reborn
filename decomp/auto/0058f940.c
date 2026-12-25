@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Scans five slot records and forwards set flags to sub_576940, returning zero. */
+/* Scans five slot records and forwards set flags to Field_DestroyBy, returning zero. */
 GAME_FN(0x58f940, CDECLCALL, uint16_t, sub_58f940, (uint8_t *param)) {
     uint32_t mask = 0;
     uint32_t esi = 0;
@@ -29,6 +29,6 @@ GAME_FN(0x58f940, CDECLCALL, uint16_t, sub_58f940, (uint8_t *param)) {
         ++i;
     } while ((int32_t)esi < 0x2d0);
 
-    CALL(sub_576940, param, mask);
+    CALL(Field_DestroyBy, param, mask);
     return 0;
 }

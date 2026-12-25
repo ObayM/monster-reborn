@@ -55,7 +55,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
         *pu = newv & 0xffe7bfffu;
     }
 
-    CALL(CopyWord_5675c0, (uint32_t *)0x00a558b0, pu);
+    CALL(Card_Copy, (uint32_t *)0x00a558b0, pu);
 
     uint32_t ebx = wAhigh;
     switch (field) {

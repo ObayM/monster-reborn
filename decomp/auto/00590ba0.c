@@ -39,7 +39,7 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *c
 
     if (selector == 0x7e) {
         uint32_t combined = ((uint32_t)obj->mask[1] << 16) | (uint32_t)obj->mask[0];
-        CALL(sub_576940, obj, combined);
+        CALL(Field_DestroyBy, obj, combined);
         CALL(Trigger_Release);
         return 0;
     }

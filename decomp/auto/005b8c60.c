@@ -13,15 +13,15 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
     switch (MENU >> 3 & 0xf) {
     case 5: case 6:
         if (WHERE & 0xfe00) break;
-        CALL(sub_59ff00, MENU >> 3 & 0xf);
+        CALL(Menu_DoSwitchPosition, MENU >> 3 & 0xf);
         return;
     case 1:
         if (WHERE & 0xfe00) break;
-        CALL_CDECL(AT_sub_59fd30);
+        CALL_CDECL(AT_Menu_DoFlipSummon);
         return;
     case 4:
         if (place != 0xb) break;
-        if (TYPE(PICKED) < 0x15) CALL(Duel_StateStep, 0, 0, 1); else CALL(sub_59fd60, 0, 0, 0);
+        if (TYPE(PICKED) < 0x15) CALL(Duel_StateStep, 0, 0, 1); else CALL(Menu_DoActivate, 0, 0, 0);
         return;
     case 0: CALL(Duel_StateStep, 1, 0, 1); return;
     case 10: CALL(Duel_StateStep, 1, 1, 0); return;
@@ -38,7 +38,7 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
                     CALL(Effect_QueueAlways, (WHERE & 0xff00) << 23 | PICKED | 0x4e0000, PICKED_SERIAL, player, INDEX, player);
                 default: goto done;
             }
-            CALL(sub_59fd60, 1, 0, 0);
+            CALL(Menu_DoActivate, 1, 0, 0);
             return;
         case 5: case 10:
             at = INDEX + place;
@@ -52,7 +52,7 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
             theirs = (WHERE >> 8 ^ GAME_VAR(uint8_t, Duel_Phase)) & 1;
             CALL(Effect_QueueAlways, ((WHERE & 0xff00) | theirs << 1) << 23 | (INDEX & 0x1f) << 16 | PICKED | 0x200000, PICKED_SERIAL);
             break;
-        case 13: case 14: CALL(sub_59ff50, 0, player, place); break;
+        case 13: case 14: CALL(Menu_DoSearchCard, 0, player, place); break;
         }
         break;
     case 2:

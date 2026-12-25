@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks 0x402 setup, builds a mask of slots where Place_HasMark is nonzero, then calls Event_Post and 0x577bf0 for those slots */
-GAME_FN(0x59cd70, CDECLCALL, uint32_t, sub_59cd70, (void)) {
+GAME_FN(0x59cd70, CDECLCALL, uint32_t, Field_RunCallOfTheDark, (void)) {
     uint32_t mask, i, j, off, k, side, other, flag, idx;
     uint32_t arg;
 
@@ -31,7 +30,7 @@ GAME_FN(0x59cd70, CDECLCALL, uint32_t, sub_59cd70, (void)) {
         for (j = 0; (int32_t)j < 5; j++) {
             if (mask & (1u << (idx & 31))) {
                 uint32_t id = CALL(Card_FromKind, 0x402) & 0xffff;
-                CALL(sub_577bf0, side, j, flag, id);
+                CALL(Place_SendToGrave, side, j, flag, id);
             }
             idx++;
         }

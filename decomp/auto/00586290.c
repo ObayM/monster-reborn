@@ -16,7 +16,7 @@ GAME_FN(0x586290, CDECLCALL, uint32_t, Event_CheckPost, (uint16_t *p)) {
         g = GAME_VAR(uint8_t, Duel_Turn);
         uint32_t a3 = (((u >> 1) & 0x1fu) << 8) | (u & 1u);
         uint32_t a4 = ((uint32_t)(uint8_t)(g << 1) << 8) | 0xbu;
-        uint32_t r = CALL(Event_Post_Flag, u & 1u, (uint32_t)p[0], a3, a4);
+        uint32_t r = CALL(Event_AddLink, u & 1u, (uint32_t)p[0], a3, a4);
         return r & 0xffff0000u;
     }
     return 0u;

@@ -52,7 +52,7 @@ static void sound_48a150(uint32_t id)
 
 static int pressed_48a150(uint8_t *self, uint32_t button)
 {
-    return (uint8_t)CALL(sub_5664a0, APP + 0x410, button);
+    return (uint8_t)CALL(Keys_IsPressed, APP + 0x410, button);
 }
 
 static int key_48a150(uint8_t *self, uint32_t slot)

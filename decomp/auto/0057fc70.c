@@ -49,7 +49,7 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
             if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
                 return 1;
 
-            (void)CALL(sub_57ed20, low, high, entry);
+            (void)CALL(Place_CanUseSet, low, high, entry);
             return 0;
         }
 

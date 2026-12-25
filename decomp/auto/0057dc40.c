@@ -41,7 +41,7 @@ GAME_FN(0x57dc40, CDECLCALL, uint32_t, sub_57dc40, (uint16_t *p))
             c = (uint8_t)(c << 4);
             c = (uint8_t)((c & 0xf3) | 3);
             arg3 = (((uint32_t)(*(uint16_t *)((uint8_t *)p + 4) >> 5) & 0xff) << 8) | (uint32_t)c;
-            CALL(Dispatch_579790, (uint32_t)(v2 & 1), (uint32_t)*(uint16_t *)p, arg3);
+            CALL(Player_AddMark, (uint32_t)(v2 & 1), (uint32_t)*(uint16_t *)p, arg3);
         }
     } else {
         return 0xffffffffu;

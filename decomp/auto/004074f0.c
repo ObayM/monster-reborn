@@ -81,7 +81,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
             }
         }
 
-        (void)CALL(CopyWord_5675c0, (uint32_t *)0xa558b0, p);
+        (void)CALL(Card_Copy, (uint32_t *)0xa558b0, p);
 
         l8 = local8 & 1u;
         tableword = *(uint16_t *)(uintptr_t)(Place_Flags + u7 * 0x90u + l8 * 0xd44u);

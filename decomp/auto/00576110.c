@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* posts event 0x90 with three packed bitfields assembled from the stack arguments */
-GAME_FN(0x576110, CDECLCALL, uint32_t, sub_576110,
+GAME_FN(0x576110, CDECLCALL, uint32_t, Event_PutOnField,
         (uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6,
          uint32_t p7, uint32_t p8, uint32_t p9)) {
     uint32_t a4  = p3 & 0xFF;

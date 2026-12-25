@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Searches an indexed table for an entry whose packed bits [30:24] and [12] match the given value */
-GAME_FN(0x568ad0, CDECLCALL, int, sub_568ad0, (uint32_t param_1, int32_t param_2)) {
+/* finds a card by its number among the cards of the duel */
+GAME_FN(0x568ad0, CDECLCALL, int, Grave_FindCopy, (uint32_t param_1, int32_t param_2)) {
     uint32_t off = (param_1 & 1u) * 0xd44u;
     uint32_t count = *(uint8_t *)(Player_GraveCount + off);
 

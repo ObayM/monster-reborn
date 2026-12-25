@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates and applies a card action, posting events and updating card/global state */
-GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
+GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
     uint32_t side = param_1 & 1u;
     uint32_t card_offset = param_2 * 0x90u + side * 0xd44u;

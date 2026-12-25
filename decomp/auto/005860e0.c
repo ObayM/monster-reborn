@@ -15,13 +15,13 @@ GAME_FN(0x5860e0, CDECLCALL, uint16_t, sub_5860e0, (uint8_t *param_1)) {
 
     switch (phase) {
     case 0x7d:
-        CALL(sub_578b60, 1 - (param_1[2] & 1), 5);
+        CALL(Player_Draw, 1 - (param_1[2] & 1), 5);
         CALL(Trigger_Release);
         return 0x7c;
 
     case 0x7e:
         CALL(Trigger_Hold);
-        CALL(sub_578b60, param_1[2] & 1, 5);
+        CALL(Player_Draw, param_1[2] & 1, 5);
         return 0x7d;
 
     case 0x7f:

@@ -74,10 +74,10 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                     (uint16_t)((&GAME_VAR(uint32_t, Place_Card))[item * 0x24u + sel * 0x351u] & 0xfffu);
 
                 if ((uint16_t)CALL(Card_Kind, (uint32_t)param_1[0]) != 0x60b) {
-                    CALL(BitTest_577b90, sel, item);
+                    CALL(Place_UseAsMaterial, sel, item);
                     return 0x64;
                 }
-                CALL(sub_577950, (uint32_t)(uintptr_t)param_1, sel, item, 0x10u);
+                CALL(Place_BanishBy, (uint32_t)(uintptr_t)param_1, sel, item, 0x10u);
             }
             return 0x64;
         } else {

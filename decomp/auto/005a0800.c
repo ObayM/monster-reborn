@@ -6,7 +6,7 @@ GAME_FN(0x5a0800, CDECLCALL, uint32_t, Monster_CanUseEffect, (uint32_t p1, uint3
     int i;
 
     if (CALL(Card_IsMonster, p1) == 0) return 0;
-    if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) return 0;
+    if (CALL(Card_HasFieldEffect, p1 & 0xffff) == 0) return 0;
 
     for (i = 0; i < 10; i++) rec[i] = 0;
     rec[0] = (uint16_t)p1;

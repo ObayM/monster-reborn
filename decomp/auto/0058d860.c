@@ -23,7 +23,7 @@ GAME_FN(0x58d860, CDECLCALL, uint32_t, sub_58d860, (const uint8_t *param_1)) {
             } else {
                 uint32_t p3 = (ebx << 8) | (uVar4 & 0xff);
                 uint32_t p2 = (uVar6 << 8) | (uVar1 & 1);
-                ret = CALL(Event_Post_Flag, uVar1 & 1, p2, p3, 6);
+                ret = CALL(Event_AddLink, uVar1 & 1, p2, p3, 6);
             }
         }
     }

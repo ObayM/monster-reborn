@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* card-action handler: posts events, updates card state, and dispatches by card id */
-GAME_FN(0x577cf0, CDECLCALL, uint32_t, sub_577cf0, (uint32_t param_1, int32_t param_2, uint32_t *param_3, int32_t param_4, uint32_t param_5)) {
+GAME_FN(0x577cf0, CDECLCALL, uint32_t, Monster_DestroyInBattle, (uint32_t param_1, int32_t param_2, uint32_t *param_3, int32_t param_4, uint32_t param_5)) {
     uint32_t val;
     uint32_t id;
 
@@ -97,7 +96,7 @@ L_f0a:
         CALL(Event_ShowEffectAt, param_1, 0xeu, val & 0xfffu, cnt);
         val = *param_3;
         clval = ((((val >> 24) & 0x7fu) * 2u) + ((val >> 12) & 1u)) & 0xffu;
-        CALL(Dispatch_579790, param_1, val & 0xfffu, (clval << 8) | 3u);
+        CALL(Player_AddMark, param_1, val & 0xfffu, (clval << 8) | 3u);
         goto L_f98;
     }
 

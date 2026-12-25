@@ -67,7 +67,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
             uint16_t w3lo = *(volatile uint16_t *)pcard;
             uint32_t lo3 = (uint32_t)w3lo & 0xfffu;
             uint32_t dl = (((w3 >> 24) & 0x7fu) * 2u + ((w3 >> 12) & 1u)) & 0xffu;
-            CALL(Dispatch_579790, side, lo3, (dl << 8) | 3u);
+            CALL(Player_AddMark, side, lo3, (dl << 8) | 3u);
         }
         goto done;
     }

@@ -4,7 +4,7 @@
 GAME_FN(0x403c80, CDECLCALL, uint32_t, sub_403c80, (uint32_t a, uint32_t b, uint32_t c)) {
     uint32_t r = CALL(State_Is6);
     if (r == 0) {
-        r = CALL(sub_44b980);
+        r = CALL(Duel_IsNetGame);
         if (r == 0) {
             r = CALL_CDECL(GAME_VAR(uint32_t, 0x5da3e8), a, b, c);
         }

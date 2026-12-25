@@ -59,7 +59,7 @@ GAME_FN(0x5a22c0, CDECLCALL, uint32_t, BattleStep_FlipTarget, (void)) {
             uint8_t dl = GAME_VAR(uint8_t, Battle_State);
             GAME_VAR(uint16_t, Battle_FlippedCard) = 0;
             if ((dl & 4u) == 0 && (table_read8(off2 + 6u) & 2u) == 0) {
-                CALL(sub_574f70, bit1, bits11, 0u, 0u);
+                CALL(Place_TurnOver, bit1, bits11, 0u, 0u);
 
                 uint32_t s = GAME_VAR(uint32_t, Battle_State);
                 uint16_t low = (uint16_t)s;
@@ -114,7 +114,7 @@ GAME_FN(0x5a22c0, CDECLCALL, uint32_t, BattleStep_FlipTarget, (void)) {
                         if ((table_read8(off + 6u) & 1u) != 0) {
                             uint32_t packed10 = (b11 << 8) | b1;
                             uint32_t elow = (uint32_t)(table_read16(off) & 0xfffu);
-                            CALL(Event_Post_Flag, b1, elow, packed10, 3u);
+                            CALL(Event_AddLink, b1, elow, packed10, 3u);
                         }
                     }
                 }

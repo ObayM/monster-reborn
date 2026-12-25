@@ -2,7 +2,7 @@
 
 #define SELF(off) FIELD(int, self, off)
 #define BOARD FIELD(uint8_t *, self, 0xc)
-#define PRESSED(n) (uint8_t)CALL(sub_5664a0, BOARD + 0x410, n)
+#define PRESSED(n) (uint8_t)CALL(Keys_IsPressed, BOARD + 0x410, n)
 #define CLICKED(n) ((uint8_t)CALL_THIS(VIRTUAL(BOARD + 0x248, 0x2c), BOARD + 0x248) || PRESSED(n))
 #define PLAY(sound) CALL(sub_461210, self, sound)
 #define MOVE_TO(x, y) CALL_THIS(AT_sub_47fc80, GAME_VAR(uint32_t, Pointer_Object), x, y)

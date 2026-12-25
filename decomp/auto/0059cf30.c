@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans slots 5..9 of both sides for card id 0x40e and fires the effect when its flag bits allow it */
-GAME_FN(0x59cf30, CDECLCALL, uint32_t, sub_59cf30, (void)) {
+GAME_FN(0x59cf30, CDECLCALL, uint32_t, Field_RunMagicThorn, (void)) {
     uint32_t result = 0;
     uint32_t n = 0;
     do {

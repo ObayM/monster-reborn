@@ -30,7 +30,7 @@ GAME_FN(0x58da80, CDECLCALL, uint16_t, sub_58da80, (void *param_1)) {
             uint32_t a1 = v & 1;
             uint32_t a2 = (((v >> 1) & 0x1f) << 8) | (v & 1);
             uint32_t a3 = (uint32_t)FIELD(uint16_t, p, 0x10);
-            CALL(Event_Post_Flag, a1, a2, a3, 6);
+            CALL(Event_AddLink, a1, a2, a3, 6);
         }
         return 0x0a;
     }

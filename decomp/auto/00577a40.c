@@ -1,6 +1,5 @@
 #include "../decomp.h"
 
-/* forwards (p1, p2, 0xb, 0) to sub_576960 */
-GAME_FN(0x577a40, CDECLCALL, uint32_t, sub_577a40, (uint32_t p1, uint32_t p2)) {
-    return CALL(sub_576960, p1, p2, 0xb, 0);
+GAME_FN(0x577a40, CDECLCALL, uint32_t, Field_ReturnToHandBy, (uint32_t p1, uint32_t p2)) {
+    return CALL(Field_SendCards, p1, p2, 0xb, 0);
 }

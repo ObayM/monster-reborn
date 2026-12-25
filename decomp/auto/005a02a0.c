@@ -48,7 +48,7 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, Hand_GetActions, (uint32_t p1, uint32_t p
             if (CALL(Field_HasRoomForSpell, p2, p1) == 0) {
                 CALL(Hint_Set, 0xc);
             } else {
-                if (CALL(sub_57edd0, p2, p3, ebp) != 0) {
+                if (CALL(Hand_CanUseCard, p2, p3, ebp) != 0) {
                     ebx = 8;
                 }
                 ebx |= 0x10;
@@ -72,8 +72,8 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, Hand_GetActions, (uint32_t p1, uint32_t p
                 ebx = CALL(Summon_CheckNormal, p2, p1);
                 ebx |= CALL(Summon_CheckSpecial, p2, p1);
             }
-            if (CALL(Card_IsSpecialId_5682d0, ebp) != 0) {
-                if (CALL(sub_57edd0, p2, p3, ebp) != 0) {
+            if (CALL(Card_HasHandEffect, ebp) != 0) {
+                if (CALL(Hand_CanUseCard, p2, p3, ebp) != 0) {
                     ebx |= 8;
                 }
             }
@@ -84,7 +84,7 @@ L47a:
         && (CALL(Card_Type, p1) & 0xffff) == 0x16
         && (CALL(Card_SpellIcon, p1) & 0xffff) == 5
         && CALL(Field_HasRoomForSpell, p2, p1) != 0
-        && CALL(sub_57edd0, p2, p3, ebp) != 0) {
+        && CALL(Hand_CanUseCard, p2, p3, ebp) != 0) {
         ebx |= 8;
     }
     if ((CALL(Card_Type, p1) & 0xffff) == 0x16 && (ebx & 8) != 0

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static void ReadValue64_45c140(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, uint32_t *hi) {
-    uint64_t value = CALL64(sub_45c140, a, b, c);
+    uint64_t value = CALL64(Place_GetScreenPos, a, b, c);
     *lo = (uint32_t)value;
     *hi = (uint32_t)(value >> 32);
 }

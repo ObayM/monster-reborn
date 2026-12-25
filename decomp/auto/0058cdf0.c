@@ -25,13 +25,13 @@ GAME_FN(0x58cdf0, CDECLCALL, uint32_t, sub_58cdf0, (Obj_58cdf0 *param)) {
         uint32_t arg3 = (retLow << 8) | (((uint32_t)globalByte >> 1) & 1u);
         uint32_t arg2 = (((b >> 1) & 0x1fu) << 8) | (b & 1u);
         uint32_t arg1 = w2 & 1u;
-        CALL(sub_575750, arg1, arg2, arg3);
+        CALL(Place_MoveTo, arg1, arg2, arg3);
 
         uint32_t globalWord = GAME_VAR(uint16_t, Battle_State);
         uint32_t postBit = ((volatile uint8_t *)param)[2] & 1u;
         uint32_t arg3b = globalWord & 0x0701u;
         uint32_t arg2b = (retLow << 8) | ((globalWord >> 1) & 1u);
-        CALL(sub_574990, postBit, arg2b, arg3b);
+        CALL(Place_LinkEquip, postBit, arg2b, arg3b);
     }
 
     uint32_t ev = CALL(Event_Post, 0x39u, 0u, 0u, 0u);

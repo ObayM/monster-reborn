@@ -13,7 +13,7 @@ GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch, (uint32_t param_1,
 
     uint32_t i = 0;
     do {
-        uint32_t rv = CALL(sub_44baa0);
+        uint32_t rv = CALL(Duel_GetVersion);
         uint32_t match;
         if ((int32_t)rv <= 0x3e8) {
             match = ((entries[i] ^ *param_2) & 0xfff) == 0;
@@ -27,7 +27,7 @@ GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch, (uint32_t param_1,
 
             uint32_t j = i;
             while (j < (uint32_t)countp[0]) {
-                CALL(CopyWord_5675c0, &entries[j], &entries[j + 1]);
+                CALL(Card_Copy, &entries[j], &entries[j + 1]);
                 j++;
             }
             return 1;

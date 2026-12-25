@@ -21,7 +21,7 @@ GAME_FN(0x56cc50, CDECLCALL, uint32_t, Array_RemoveAt, (uint32_t param1, int32_t
         uint16_t *pB = (uint16_t *)(Player_BanishedHow + off + (uint32_t)param2 * 2u);
 
         for (;;) {
-            CALL(CopyWord_5675c0, pA, pA + 1);
+            CALL(Card_Copy, pA, pA + 1);
             *pB = pB[1];
 
             uint32_t currentCount = *countPtr & 0xffu;

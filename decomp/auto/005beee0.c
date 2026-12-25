@@ -70,39 +70,39 @@ GAME_FN(0x5beee0, CDECLCALL, void, Input_Update, (void)) {
             ebx |= 0x100u;
     }
 
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 0)) ebx |= 0x2u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 1)) ebx |= 0x40u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 2)) ebx |= 0x80u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 3)) ebx |= 0x20u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 4)) ebx |= 0x10u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 5)) ebx |= 0x8u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 6)) ebx |= 0x1u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 0)) ebx |= 0x2u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 1)) ebx |= 0x40u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 2)) ebx |= 0x80u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 3)) ebx |= 0x20u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 4)) ebx |= 0x10u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 5)) ebx |= 0x8u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 6)) ebx |= 0x1u;
 
     {
         int32_t i;
         for (i = 0; i < 0xc; i++) {
-            if ((uint8_t)CALL(sub_5664a0, ebp_obj, i + 7))
+            if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, i + 7))
                 ebx |= 0x10000u << (i & 31);
         }
     }
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 0x13)) ebx |= 0x400u;
-    if ((uint8_t)CALL(sub_5664a0, ebp_obj, 0x14)) ebx |= 0x100u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 0x13)) ebx |= 0x400u;
+    if ((uint8_t)CALL(Keys_IsPressed, ebp_obj, 0x14)) ebx |= 0x100u;
 
     GAME_VAR(uint32_t, Input_Pressed) = ebx;
 
-    if ((uint8_t)CALL(sub_566450, ebp_obj, 0)) {
+    if ((uint8_t)CALL(Keys_IsHeld, ebp_obj, 0)) {
         *(volatile uint32_t *)(frame + 0x18) = 2;
     }
     {
         uint32_t s;
-        uint8_t al1 = (uint8_t)CALL(sub_566450, ebp_obj, 1);
+        uint8_t al1 = (uint8_t)CALL(Keys_IsHeld, ebp_obj, 1);
         s = *(volatile uint32_t *)(frame + 0x18);
         if (al1) s |= 0x40u;
-        if ((uint8_t)CALL(sub_566450, ebp_obj, 2)) s |= 0x80u;
-        if ((uint8_t)CALL(sub_566450, ebp_obj, 3)) s |= 0x20u;
-        if ((uint8_t)CALL(sub_566450, ebp_obj, 4)) s |= 0x10u;
-        if ((uint8_t)CALL(sub_566450, ebp_obj, 5)) s |= 0x8u;
-        if ((uint8_t)CALL(sub_566450, ebp_obj, 6)) s |= 0x1u;
-        GAME_VAR(uint16_t, 0xa54e58) = (uint16_t)s;
+        if ((uint8_t)CALL(Keys_IsHeld, ebp_obj, 2)) s |= 0x80u;
+        if ((uint8_t)CALL(Keys_IsHeld, ebp_obj, 3)) s |= 0x20u;
+        if ((uint8_t)CALL(Keys_IsHeld, ebp_obj, 4)) s |= 0x10u;
+        if ((uint8_t)CALL(Keys_IsHeld, ebp_obj, 5)) s |= 0x8u;
+        if ((uint8_t)CALL(Keys_IsHeld, ebp_obj, 6)) s |= 0x1u;
+        GAME_VAR(uint16_t, Input_Held) = (uint16_t)s;
     }
 }

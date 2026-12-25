@@ -22,6 +22,6 @@ GAME_FN(0x58e160, CDECLCALL, uint32_t, Event_Trigger, (uint8_t *base)) {
     uint32_t word = (uint32_t)base[0] | ((uint32_t)base[1] << 8);
     uint32_t arg3 = (hi << 8) | (uint32_t)argslot[0];
     uint32_t arg4 = (side << 8) | 3;
-    uint32_t r2 = CALL(Event_Post_Flag, side, word, arg3, arg4);
+    uint32_t r2 = CALL(Event_AddLink, side, word, arg3, arg4);
     return r2 & 0xffff0000u;
 }

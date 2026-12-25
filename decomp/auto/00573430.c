@@ -13,7 +13,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
     case 1: {
         uint32_t *slot = (uint32_t *)(Player_Hand + side * 0xd44 + place * 4);
         uint16_t how[2];
-        CALL(CopyWord_5675c0, 0xa558b0, slot);
+        CALL(Card_Copy, 0xa558b0, slot);
         *slot &= 0xfffff000;
         how[0] = (CARD >> 12 & 1) | 0x805e;
         how[1] = (place & 0xff) << 6 | side | 0x8016;

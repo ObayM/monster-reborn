@@ -6,7 +6,7 @@ GAME_FN(0x403bc0, CDECLCALL, uint32_t, sub_403bc0, (uint32_t param_1, uint32_t p
     if (r != 0) {
         return r;
     }
-    r = CALL(sub_44b980);
+    r = CALL(Duel_IsNetGame);
     if (r != 0) {
         return r;
     }

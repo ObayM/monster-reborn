@@ -12,7 +12,7 @@ GAME_FN(0x58a170, CDECLCALL, uint16_t, sub_58a170, (uint8_t *p)) {
             uint32_t c = (t << 8) | 3;
             uint32_t b = (uint32_t)FIELD(uint16_t, p, 0);
             uint32_t a = FIELD(uint8_t, p, 2) & 1;
-            CALL(Dispatch_579790, a, b, c);
+            CALL(Player_AddMark, a, b, c);
         }
     }
     return 0;

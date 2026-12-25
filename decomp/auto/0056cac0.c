@@ -10,7 +10,7 @@ GAME_FN(0x56cac0, CDECLCALL, uint32_t, sub_56cac0, (uint32_t param_1, uint32_t p
         uint32_t *p = (uint32_t *)(Player_Grave + 4 * ((uint32_t)i + side * 0x351));
         while (i >= 0) {
             if ((*p & 0xfff) == (param_2 & 0xffff)) {
-                CALL(CopyWord_5675c0, param_3, p);
+                CALL(Card_Copy, param_3, p);
                 return 1;
             }
             --i;

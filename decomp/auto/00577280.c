@@ -20,7 +20,7 @@ GAME_FN(0x577280, CDECLCALL, void, sub_577280, (uint32_t *param_1, uint32_t para
                                 uint32_t c2 = CALL(Card_Kind, *(uint16_t *)e & 0xfffu) & 0xffffu;
                                 if (c2 == 0x5f8u || (c2 > 0x604u && c2 <= 0x608u)) {
                                     uint32_t v = CALL(Card_FromKind, 0x5f8u) & 0xffffu;
-                                    CALL(sub_576b30, param_2, i, 0xe, param_4 + 2u, v);
+                                    CALL(Place_SendCard, param_2, i, 0xe, param_4 + 2u, v);
                                 }
                             }
                         }
@@ -45,7 +45,7 @@ GAME_FN(0x577280, CDECLCALL, void, sub_577280, (uint32_t *param_1, uint32_t para
                         uint32_t a = d & 0xfffu;
                         uint32_t b = ((d >> 12) & 1u) + ((d >> 24) & 0x7fu) * 2u;
                         if (CALL(Card_IsProhibited, a, b) == 0) {
-                            CALL(sub_576b30, p, i, 0xe, (p != param_2 ? 1u : 0u) + 2u + param_4, id);
+                            CALL(Place_SendCard, p, i, 0xe, (p != param_2 ? 1u : 0u) + 2u + param_4, id);
                         }
                     }
                 }
@@ -70,7 +70,7 @@ GAME_FN(0x577280, CDECLCALL, void, sub_577280, (uint32_t *param_1, uint32_t para
                     uint32_t rs = (r >> 8) & 0xffu;
                     uint8_t *e2 = base + (rp & 1u) * 0xd44u + rs * 0x90u;
                     if ((*(uint32_t *)e2 & 0xfffu) != 0 && (*(uint8_t *)(e2 + 6) & 2u) != 0) {
-                        CALL(sub_576b30, rp, rs, 0xe, (rp != p ? 1u : 0u) + 2u + param_4, id);
+                        CALL(Place_SendCard, rp, rs, 0xe, (rp != p ? 1u : 0u) + 2u + param_4, id);
                     }
                 }
             }
@@ -101,7 +101,7 @@ LAB_57755e:
                                 (*(uint8_t *)(e3 + 6) & 2u) != 0 &&
                                 (*(uint8_t *)(e3 + 0x8c) & 0x20u) == 0) {
                                 uint32_t v = CALL(Card_FromKind, 0x58fu) & 0xffffu;
-                                CALL(sub_576b30, p, i, 0xe, (p != param_2 ? 1u : 0u) + 2u + param_4, v);
+                                CALL(Place_SendCard, p, i, 0xe, (p != param_2 ? 1u : 0u) + 2u + param_4, v);
                             }
                         }
                     }
@@ -146,7 +146,7 @@ LAB_57755e:
             }
 
             if (callZero) {
-                CALL(sub_576b30, edi, esi, 0xe, param_4 + 2u, 0);
+                CALL(Place_SendCard, edi, esi, 0xe, param_4 + 2u, 0);
             }
 
             idx++;

@@ -12,12 +12,12 @@ GAME_FN(0x456740, THISCALL, uint32_t, sub_456740, (uint8_t *self, uint32_t arg))
     volatile uint32_t *slot1c = (volatile uint32_t *)(fr + 0x1c);
 
     uint32_t w = *(uint16_t *)(self + 0x1a);
-    uint64_t r1 = CALL64(sub_45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+    uint64_t r1 = CALL64(Place_GetScreenPos, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
     uint32_t lo1 = (uint32_t)r1;
     *slot1c = (uint32_t)(r1 >> 32);
 
     w = *(uint16_t *)(self + 0x18);
-    uint64_t r2 = CALL64(sub_45c140, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+    uint64_t r2 = CALL64(Place_GetScreenPos, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
     uint32_t lo2 = (uint32_t)r2;
     uint32_t hi2 = (uint32_t)(r2 >> 32);
 

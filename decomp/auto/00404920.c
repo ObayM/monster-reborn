@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances the 7-bit state counter; when it wraps, updates the state word and notifies the object at 0x5f33f0 */
-GAME_FN(0x404920, CDECLCALL, void, sub_404920, (uint32_t param)) {
+GAME_FN(0x404920, CDECLCALL, void, Command_ShowPhase, (uint32_t param)) {
     uint32_t v = (GAME_VAR(uint32_t, Event_Current) & 0xffff) >> 15;
     uint32_t a = GAME_VAR(uint32_t, Command_State);
     if ((a & 0x7f) == 0) {

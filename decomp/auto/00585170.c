@@ -23,7 +23,7 @@ GAME_FN(0x585170, CDECLCALL, uint16_t, sub_585170, (uint8_t *param_1)) {
 
         if ((FIELD(uint32_t, base + pos, 0) & 0xfffu) != 0 &&
             (FIELD(uint8_t, base + pos, 6) & 0x2u) == 0) {
-            CALL(sub_574f40, (uint32_t)param_1, bank, index, 1u);
+            CALL(Place_TurnOverBy, (uint32_t)param_1, bank, index, 1u);
         }
 
         offset += 0x90u;

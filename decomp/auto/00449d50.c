@@ -9,7 +9,7 @@ typedef struct TmpRef_449d50 {
 } TmpRef_449d50;
 _Static_assert(offsetof(TmpRef_449d50, obj) == 4 && offsetof(TmpRef_449d50, next) == 8 && offsetof(TmpRef_449d50, prev) == 0xc, "TmpRef_449d50");
 
-GAME_FN(0x449d50, CDECLCALL, void, sub_449d50, (uint32_t *param_1)) {
+GAME_FN(0x449d50, CDECLCALL, void, Replay_AddEvent, (uint32_t *param_1)) {
     TmpRef_449d50 ref;
     uint32_t *p = (uint32_t *)CALL(new_54a1d0, 8);
     if (p) {

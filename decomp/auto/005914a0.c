@@ -59,7 +59,7 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
         uint32_t addr = Place_Card + uVar4 * 0x90u + (lo & 1) * 0xd44u;
         uint16_t w = (uint16_t)(FIELD(uint16_t, (void *)addr, 0) & 0xfff);
         FIELD(uint16_t, param_1, 8) = w;
-        CALL(sub_577a60, param_1, lo, uVar4);
+        CALL(Place_ReturnToDeckBy, param_1, lo, uVar4);
         uint32_t edx = FIELD(uint8_t, param_1, 2) & 1;
         uint32_t eax = (FIELD(uint32_t, (void *)addr, 0) >> 12) & 1;
         if (edx != eax) return 0;

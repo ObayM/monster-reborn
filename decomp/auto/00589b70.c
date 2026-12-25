@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* checks an object flag, queries id 0x47f, retrieves a value, and conditionally calls 0x574f40 based on a table byte; always returns 0 */
+/* checks an object flag, queries id 0x47f, retrieves a value, and conditionally calls Place_TurnOverBy based on a table byte; always returns 0 */
 GAME_FN(0x589b70, CDECLCALL, uint16_t, sub_589b70, (uint32_t param_1)) {
     uint32_t obj = param_1;
     uint32_t slot;
@@ -22,7 +22,7 @@ GAME_FN(0x589b70, CDECLCALL, uint16_t, sub_589b70, (uint32_t param_1)) {
     idx = high * 0x90 + (low & 1) * 0xd44;
 
     if ((*((uint8_t *)Place_Flags + idx) & 2) != 0) {
-        CALL(sub_574f40, obj, low, high, 0);
+        CALL(Place_TurnOverBy, obj, low, high, 0);
     }
 
     return 0;

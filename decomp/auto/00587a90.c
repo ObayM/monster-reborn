@@ -37,7 +37,7 @@ GAME_FN(0x587a90, CDECLCALL, uint16_t, Script_Run, (ScriptObj *p, uint32_t p2)) 
         if ((st & 0xff00) < 0x200) {
             uint32_t u = st;
             do {
-                CALL(Event_Post_Flag, (uint32_t)(p->flags & 1), (uint32_t)p->cmd,
+                CALL(Event_AddLink, (uint32_t)(p->flags & 1), (uint32_t)p->cmd,
                            (uint32_t)p->slots[(u & 0xffff) >> 8], 3);
                 uint16_t now = GAME_VAR(uint16_t, Ask_RunStep);
                 u = (((uint32_t)(now & 0xff00) + 0x100) ^ (uint32_t)(now & 0xff));

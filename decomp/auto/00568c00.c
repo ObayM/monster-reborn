@@ -10,7 +10,7 @@ GAME_FN(0x568c00, CDECLCALL, uint32_t, Stack_Push, (uint32_t param_1, uint32_t p
     if (count != 0) {
         uint32_t i = count;
         do {
-            CALL(CopyWord_5675c0, (uint32_t)(base + i), (uint32_t)(base + i - 1));
+            CALL(Card_Copy, (uint32_t)(base + i), (uint32_t)(base + i - 1));
             i--;
         } while (i != 0);
     }
@@ -19,5 +19,5 @@ GAME_FN(0x568c00, CDECLCALL, uint32_t, Stack_Push, (uint32_t param_1, uint32_t p
     uint32_t val = ((w & 0xff00) + 0x100) ^ (w & 0xff);
     *countp = (uint16_t)val;
 
-    return CALL(CopyWord_5675c0, (uint32_t)base, param_2);
+    return CALL(Card_Copy, (uint32_t)base, param_2);
 }

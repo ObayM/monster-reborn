@@ -16,7 +16,7 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, Effect_CanUseFaceUp, (uint16_t *p, uint32
         uint32_t b = (fl >> 1) & 0x1f;
         if ((GAME_VAR(uint8_t, Place_Flags + b * 0x90 + a * 0xd44) & 2) == 0) return 0;
     }
-    r = CALL(Card_IsSpecialId_568030, id);
+    r = CALL(Card_HasFieldEffect, id);
     if (r == 0) return 0;
     if (FIELD(uint8_t, p, 3) & 0x40) {
         r = CALL(Card_IsInSet, id);

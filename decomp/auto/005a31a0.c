@@ -84,7 +84,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
             uint32_t a1 = (payload >> 8) & 1u;
             uint32_t a2 = (payload >> 9) & 0xfu;
             uint32_t a4 = (P != u13) ? 1u : 0u;
-            CALL(sub_577cf0, a1, a2, pp1_addr, a4, payload);
+            CALL(Monster_DestroyInBattle, a1, a2, pp1_addr, a4, payload);
         }
 
         uint32_t w2b = Read16_5a31a0(ptr2);
@@ -113,7 +113,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
             uint32_t a1 = (payload >> 8) & 1u;
             uint32_t a2 = (payload >> 9) & 0xfu;
             uint32_t a4 = (P != u13) ? 1u : 0u;
-            CALL(sub_577cf0, a1, a2, pp2_addr, a4, payload);
+            CALL(Monster_DestroyInBattle, a1, a2, pp2_addr, a4, payload);
         }
 
         uint32_t g = GAME_VAR(uint32_t, Battle_State);
@@ -125,7 +125,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
             if ((uint16_t)lu != 0xffffu) {
                 uint32_t g3 = GAME_VAR(uint32_t, Battle_State);
                 uint32_t arg2c = (g3 >> 8) & 7u;
-                CALL(sub_574eb0, P, arg2c);
+                CALL(Monster_DestroyAbsorbed, P, arg2c);
             }
         }
 
@@ -138,7 +138,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
             if ((uint16_t)lu != 0xffffu) {
                 uint32_t g3 = GAME_VAR(uint32_t, Battle_State);
                 uint32_t arg2c = (g3 >> 11) & 7u;
-                CALL(sub_574eb0, u13, arg2c);
+                CALL(Monster_DestroyAbsorbed, u13, arg2c);
             }
         }
 
@@ -184,7 +184,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                     uint32_t g2 = GAME_VAR(uint32_t, Battle_State);
                     uint32_t c1c = Read16_5a31a0(0xa57846u + p16);
                     uint32_t ev3 = (((g2 >> 11) & 7u) << 8) | u13;
-                    CALL(Event_Post_Flag, P, c1c, ev3, 0xbu);
+                    CALL(Event_AddLink, P, c1c, ev3, 0xbu);
                 }
             }
 
@@ -200,7 +200,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                         uint32_t g = GAME_VAR(uint32_t, Battle_State);
                         uint32_t c2b = Read16_5a31a0(ptr2 + 2u);
                         uint32_t ev3 = (((g >> 11) & 7u) << 8) | u13;
-                        CALL(Event_Post_Flag, u13, c2b, ev3, 3u);
+                        CALL(Event_AddLink, u13, c2b, ev3, 3u);
                     }
                 } else if (id == 0x52fu) {
                     if (b17 != 0u) {
@@ -212,7 +212,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                             uint32_t g = GAME_VAR(uint32_t, Battle_State);
                             uint32_t ev3 = (((g >> 11) & 7u) << 8) | u13;
                             uint32_t idret = CALL(Card_FromKind, 0x52fu);
-                            CALL(Event_Post_Flag, u13, idret, ev3, constructed);
+                            CALL(Event_AddLink, u13, idret, ev3, constructed);
                         }
                     }
                 } else if (id == 0x53cu) {
@@ -220,7 +220,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                     uint32_t constructed =
                         (((((sv >> 24) & 0x7fu) * 2u) + ((sv >> 12) & 1u)) << 8) | 3u;
                     uint32_t idret = CALL(Card_FromKind, 0x53cu);
-                    CALL(Dispatch_579790, u13, idret, constructed);
+                    CALL(Player_AddMark, u13, idret, constructed);
                 }
             }
         }
@@ -241,7 +241,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                     uint32_t g2 = GAME_VAR(uint32_t, Battle_State);
                     uint32_t c2c = Read16_5a31a0(ptr2 + 2u);
                     uint32_t ev3 = (((g2 >> 8) & 7u) << 8) | (P & 0xffu);
-                    CALL(Event_Post_Flag, u13, c2c, ev3, 0xbu);
+                    CALL(Event_AddLink, u13, c2c, ev3, 0xbu);
                 }
             }
 
@@ -257,7 +257,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                     uint32_t constructed =
                         (((((sv >> 24) & 0x7fu) * 2u) + ((sv >> 12) & 1u)) << 8) | 3u;
                     uint32_t idret = CALL(Card_FromKind, 0x53cu);
-                    CALL(Dispatch_579790, P, idret, constructed);
+                    CALL(Player_AddMark, P, idret, constructed);
                 } else if (id == 0x52fu) {
                     if (b16 != 0u) {
                         uint32_t c2check = Read16_5a31a0(ptr2 + 2u);
@@ -269,7 +269,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                             uint32_t g = GAME_VAR(uint32_t, Battle_State);
                             uint32_t ev3 = (((g >> 8) & 7u) << 8) | p_low;
                             uint32_t idret = CALL(Card_FromKind, 0x52fu);
-                            CALL(Event_Post_Flag, P, idret, ev3, constructed);
+                            CALL(Event_AddLink, P, idret, ev3, constructed);
                         }
                     }
                 } else if (id == 0x2f9u) {
@@ -277,7 +277,7 @@ GAME_FN(0x5a31a0, CDECLCALL, uint32_t, BattleStep_Destroy, (uint32_t P)) {
                         uint32_t g = GAME_VAR(uint32_t, Battle_State);
                         uint32_t c1z = Read16_5a31a0(0xa57846u + p16);
                         uint32_t ev3 = (((g >> 8) & 7u) << 8) | (P & 0xffu);
-                        CALL(Event_Post_Flag, P, c1z, ev3, 3u);
+                        CALL(Event_AddLink, P, c1z, ev3, 3u);
                     }
                 }
             }

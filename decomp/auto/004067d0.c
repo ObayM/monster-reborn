@@ -41,7 +41,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
     *slot_18 = (key & 0xfffff000u) | (card & 0xfffu);
     uint32_t uVar3 = *slot_18 & 0xfffu;
 
-    uint32_t t = CALL(sub_44baa0);
+    uint32_t t = CALL(Duel_GetVersion);
     uint32_t uVar6, uVar8;
     if ((int32_t)t < 1000) {
         if (*slot_2c == 0x0e) {

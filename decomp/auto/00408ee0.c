@@ -29,7 +29,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             if ((int32_t)l14 >= 0xb && (int32_t)l14 <= 0xd) {
                 *p &= 0xffe7bfff;
             }
-            CALL(CopyWord_5675c0, 0xa558b0, p);
+            CALL(Card_Copy, 0xa558b0, p);
             if (l14 == 0xb) {
                 lc = GAME_VAR(uint8_t, Player_HandCount + (l8 & 1) * 3396);
             }

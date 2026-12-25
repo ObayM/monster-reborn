@@ -9,7 +9,7 @@ GAME_FN(0x56c870, CDECLCALL, uint32_t, sub_56c870, (uint32_t param_1, const uint
         return 0;
     p = (uint32_t *)(Player_Grave + sel * 0xd44 + (uint32_t)idx * 4);
     for (;;) {
-        uint32_t r = CALL(sub_44baa0);
+        uint32_t r = CALL(Duel_GetVersion);
         int match;
         if ((int32_t)r > 1000) {
             match = (*param_2 == *p);

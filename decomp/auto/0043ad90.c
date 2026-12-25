@@ -108,7 +108,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
     if ((int32_t)CALL(Selection_GetNumber, pos) == 0) {
         CALL(SetFlag_4182d0);
         if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
-            (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+            (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
             mode = self->field38;
             ebx2 = (int32_t)((uint32_t)mode - 6u);
             if (mode >= 0x17) ebx2 = (int32_t)((uint32_t)mode - 0x17u);
@@ -132,7 +132,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
     }
 
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
-        (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+        (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
         oldv = (int32_t)CALL(Selection_GetNumber, pos);
         CALL(Selection_SetNumber, pos, 0);
         j = 0;
@@ -157,7 +157,7 @@ GAME_FN(0x43ad90, THISCALL, void, MapState_HandleEvent, (MapState *self, VtblObj
 pathC:
     CALL(SetFlag_4182d0);
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x2c), param2) != 0 ||
-        (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
+        (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 6) != 0) {
         obj2 = self->entries[idx].obj;
         *(uint32_t *)(obj2 + 0x18) = 1;
         *(uint32_t *)(obj2 + 0x1c) = 0x100;
@@ -173,7 +173,7 @@ pathC:
 
 fallback:
     if ((uint8_t)CALL_THIS(VtableFn((uint32_t)param2, 0x34), param2) != 0 ||
-        (uint8_t)CALL(sub_5664a0, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 0x14) != 0) {
+        (uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)GAME_VAR(uint32_t, 0x5f33bc), 0x14) != 0) {
         mode = self->field38;
         if (mode <= 5) {
             CALL(sub_43e0a0, self, 0);

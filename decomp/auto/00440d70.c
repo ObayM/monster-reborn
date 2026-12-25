@@ -114,7 +114,7 @@ GAME_FN(0x440d70, THISCALL, void, sub_440d70, (uint8_t *self, uint8_t *param2)) 
                         vt = FIELD(uint32_t, param2, 0x00);
                         if ((uint8_t)CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x2c),
                                                param2) != 0 ||
-                            (uint8_t)CALL(sub_5664a0,
+                            (uint8_t)CALL(Keys_IsPressed,
                                                (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f33bc),
                                                6) != 0) {
                             FIELD(uint8_t, self, 0x19) = 1;

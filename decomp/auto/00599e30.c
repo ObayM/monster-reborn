@@ -66,7 +66,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < GAME_VAR(uint16_t, Selection_Count); i++) {
             uint32_t dst = (uint32_t)(uintptr_t)((uint32_t *)Selection_Cards + i);
             uint32_t src = (uint32_t)(uintptr_t)((uint32_t *)(src_base + side_off(side)) + i);
-            CALL(CopyWord_5675c0, dst, src);
+            CALL(Card_Copy, dst, src);
             ((uint16_t *)0xa584a4)[i] = (uint16_t)type;
         }
         return GAME_VAR(uint16_t, Selection_Count);

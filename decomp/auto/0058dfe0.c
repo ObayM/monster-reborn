@@ -14,7 +14,7 @@ GAME_FN(0x58dfe0, CDECLCALL, uint16_t, sub_58dfe0, (uint8_t *obj)) {
         if (mode == 0x7f) {
             uint32_t w0 = FIELD(uint16_t, obj, 0);
             uint32_t s = FIELD(uint8_t, obj, 2) & 1;
-            CALL(Event_Post_Flag, s, (u2 & 0xffff0000u) | w0, u2, (c << 8) | 0xd);
+            CALL(Event_AddLink, s, (u2 & 0xffff0000u) | w0, u2, (c << 8) | 0xd);
             if (CALL(Monster_IgnoresSpells, u2lo, hi) == 0) {
                 uint32_t ebx = row;
                 uint32_t *tbl = &GAME_VAR(uint32_t, Place_Card);
@@ -24,7 +24,7 @@ GAME_FN(0x58dfe0, CDECLCALL, uint16_t, sub_58dfe0, (uint8_t *obj)) {
                 }
                 if ((int32_t)ebx >= 0) {
                     uint32_t s2 = FIELD(uint8_t, obj, 2) & 1;
-                    CALL(sub_575750, s2, u2, ((ebx & 0xff) << 8) | c);
+                    CALL(Place_MoveTo, s2, u2, ((ebx & 0xff) << 8) | c);
                 }
             }
         } else if (mode == 0x80) {

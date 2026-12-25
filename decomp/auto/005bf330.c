@@ -14,7 +14,7 @@ GAME_FN(0x5bf330, THISCALL, int32_t, Pointer_FindNearest,
     if (arg2 == arg5 && arg1 == arg4)
         return arg3;
 
-    base = CALL(sub_45c140, arg1, arg2, arg3);
+    base = CALL(Place_GetScreenPos, arg1, arg2, arg3);
 
     if (arg2 == 0xb) {
         uint32_t p = CALL_THIS(AT_Cursor_GetHandOffset, self, buf, arg1);
@@ -56,7 +56,7 @@ GAME_FN(0x5bf330, THISCALL, int32_t, Pointer_FindNearest,
     }
 
     for (i = 0; i < count; ++i) {
-        uint32_t v = CALL(sub_45c140, arg4, arg5, i);
+        uint32_t v = CALL(Place_GetScreenPos, arg4, arg5, i);
         uint32_t d = v - base + local10;
         uint32_t mask = (d & 0x80000000u) ? 0xffffffffu : 0u;
         uint32_t a = (d ^ mask) - mask;

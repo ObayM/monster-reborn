@@ -17,7 +17,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
 
     switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7a:
-        CALL(Event_Post_Flag,
+        CALL(Event_AddLink,
                    (uint32_t)(self->flag & 1),
                    (uint32_t)self->value,
                    ((uint32_t)GAME_VAR(uint8_t, 0xa55c8b) << 8) | (uint32_t)(self->flag & 1),

@@ -9,5 +9,5 @@ GAME_FN(0x5777f0, CDECLCALL, uint32_t, Field_Destroy, (uint32_t flag, uint32_t v
     FIELD(uint32_t, buf, 8) = 0;
     FIELD(uint32_t, buf, 0xc) = 0;
     FIELD(uint32_t, buf, 0x10) = 0;
-    return CALL(sub_576960, (uint32_t)(uintptr_t)buf, arg, 0xe, 2);
+    return CALL(Field_SendCards, (uint32_t)(uintptr_t)buf, arg, 0xe, 2);
 }

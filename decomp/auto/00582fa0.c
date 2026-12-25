@@ -19,7 +19,7 @@ GAME_FN(0x582fa0, CDECLCALL, uint32_t, sub_582fa0, (FlagEntry *entry, uint32_t u
     }
 
     side = entry->flags & 1u;
-    if (CALL(sub_570bb0, side) == 0) {
+    if (CALL(Player_CanBanishGrave, side) == 0) {
         return 0;
     }
 

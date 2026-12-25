@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* periodic update of a player/zone card record and its encoded state */
-GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
+GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
     uint32_t w2 = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t A = (w2 >> 1) & 0x7f;
     uint32_t key = w2 >> 8;
@@ -28,7 +27,7 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
             uint32_t field = *(uint32_t *)ptr;
             field &= 0xff1fffff;
             *(uint32_t *)ptr = field;
-            CALL(CopyWord_5675c0, 0xa558b0, ptr);
+            CALL(Card_Copy, 0xa558b0, ptr);
 
             uint32_t temp = ((((B & 0xff) << 5) | (A & 0x1f)) << 1);
             uint32_t t = b0;

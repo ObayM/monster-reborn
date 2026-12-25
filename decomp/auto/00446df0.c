@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Update some game state after a call to 0x44b980 returns 0; builds a temporary string object and a small level/counter state machine. */
+/* Update some game state after a call to Duel_IsNetGame returns 0; builds a temporary string object and a small level/counter state machine. */
 GAME_FN(0x446df0, CDECLCALL, void, sub_446df0, (void)) {
     uint32_t obj[2];
     uint8_t sb = 0;
@@ -10,7 +10,7 @@ GAME_FN(0x446df0, CDECLCALL, void, sub_446df0, (void)) {
     uint32_t eax;
     int32_t limit;
 
-    if (CALL(sub_44b980) != 0) return;
+    if (CALL(Duel_IsNetGame) != 0) return;
     CALL(Object_Ctor_54d420, obj);
 
     len = 0;

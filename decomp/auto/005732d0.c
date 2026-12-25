@@ -8,7 +8,7 @@ GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_5732d0, (void))
     if (step == 0) return (NEXT_STEP() ^ state) & 0x7f;
     if (step == 1) {
         uint32_t *card = (uint32_t *)(Player_Hand + player * SIDE + i * 4);
-        CALL(CopyWord_5675c0, &MOVING, card);
+        CALL(Card_Copy, &MOVING, card);
         *card &= ~0xfffu;
         show_move(MOVING, SPOT(player, 0xb, i) | 0x8000, (MOVING >> 12 & 1) | 0x805c);
         return NEXT_STEP();

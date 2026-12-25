@@ -267,7 +267,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             idx = (uint32_t)GAME_VAR(uint16_t, 0xa57f62);
             idx += 0x9c4u;
             r = CALL(Dialog_Text, idx);
-            CALL(sub_48dd00, 1u, r);
+            CALL(Chat_AddLine, 1u, r);
             return 1u;
         }
         goto dispatch_fail;
@@ -291,7 +291,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
         oldw = GAME_VAR(uint16_t, Duel_Phase);
         neww = (uint16_t)((oldw & 0xff3fu) | ((v & 3u) << 6));
         GAME_VAR(uint16_t, Duel_Phase) = neww;
-        CALL(sub_44b9e0, ((uint32_t)neww >> 6) & 3u);
+        CALL(Match_AddResult, ((uint32_t)neww >> 6) & 3u);
         CALL(Net_SendWords, 0xf003u, 0u, 0u, 0u);
         return 1u;
     } else {

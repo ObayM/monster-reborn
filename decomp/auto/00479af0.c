@@ -6,7 +6,7 @@ GAME_FN(0x479af0, THISCALL, void, sub_479af0, (uint32_t self)) {
     CALL(sub_566360, self);
     FIELD(uint32_t, self, 0x9f8) = FIELD(uint32_t, self, 0x9f8) + 1;
     for (i = 0; i < 0x58; i++) {
-        if ((uint8_t)CALL(sub_566450, self, i) != 0) {
+        if ((uint8_t)CALL(Keys_IsHeld, self, i) != 0) {
             FIELD(uint32_t, self, 0x9f8) = 0;
             return;
         }

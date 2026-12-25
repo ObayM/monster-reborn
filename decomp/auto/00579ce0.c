@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* tests whether an effect condition holds for a card slot and side */
-GAME_FN(0x579ce0, CDECLCALL, uint32_t, sub_579ce0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x579ce0, CDECLCALL, uint32_t, Equip_FitsMonster, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t low = param_2 & 0xffu;
     uint32_t mid = (param_2 >> 8) & 0xffu;
     uint32_t parity = low & 1u;
@@ -33,7 +32,7 @@ GAME_FN(0x579ce0, CDECLCALL, uint32_t, sub_579ce0, (uint8_t *param_1, uint32_t p
     case 0x47: {
         if ((uint16_t)CALL(Card_Kind, card_ref) != 0x115u) return 0;
         if (((uint32_t)(param_1[2] & 1u)) != low) return 0;
-        return CALL(sub_56d660, low, mid, 0x47u) == 0;
+        return CALL(Place_CountLinkedKind, low, mid, 0x47u) == 0;
     }
     case 0x12c:
     case 0x49e:

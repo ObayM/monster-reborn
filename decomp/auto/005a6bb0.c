@@ -12,7 +12,7 @@ GAME_FN(0x5a6bb0, CDECLCALL, uint32_t, Standby_EyeOfTruth, (uint32_t param_1)) {
         slot = ((g >> 8) & 0x7f) + 5;
         edi = *(uint32_t *)((uint8_t *)Place_Card + slot * 0x90 + ebp) & 0xfff;
         if (CALL(Place_HasActive, ebx, slot, 0x445) != 0) {
-            if (CALL(sub_56d240, 1 - ebx) != 0xffffffffU) {
+            if (CALL(Hand_FindSpell, 1 - ebx) != 0xffffffffU) {
                 CALL(Event_ShowEffect, ebx, edi, slot);
                 CALL(Player_GainLife, 1 - ebx, 1000);
                 g = GAME_VAR(uint32_t, Duel_ListState);

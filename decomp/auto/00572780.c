@@ -7,7 +7,7 @@ GAME_FN(0x572780, CDECLCALL, uint32_t, Command_572780, (void))
     if (step == 0) { NEXT_STEP(); return 0; }
     if (step == 1) {
         if (!CALL(Array_RemoveMatch, player, &card)) return END_COMMAND();
-        CALL(CopyWord_5675c0, &MOVING, &card);
+        CALL(Card_Copy, &MOVING, &card);
         show_move(MOVING, player | 0x8018, ((0xe + away) | 0xc020) << 1 | player);
         return NEXT_STEP();
     }

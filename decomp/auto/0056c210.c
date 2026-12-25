@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* scans a player's list of entries, returning a flag/value picked from the last matching entry */
-GAME_FN(0x56c210, CDECLCALL, uint32_t, sub_56c210, (uint32_t a, uint32_t b)) {
+/* who should have this monster now */
+GAME_FN(0x56c210, CDECLCALL, uint32_t, Monster_GetController, (uint32_t a, uint32_t b)) {
     uint32_t *pp = (uint32_t *)CALL(Card_At, a, 0, b);
     uint32_t side = a & 1;
     uint32_t off = b * 0x90 + side * 0xd44;

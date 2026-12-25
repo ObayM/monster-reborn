@@ -51,7 +51,7 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t 
             goto send_ed20;
         }
         if (CALL(Card_IsMonster, p1) != 0) goto end;
-        if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) goto end;
+        if (CALL(Card_HasFieldEffect, p1 & 0xffff) == 0) goto end;
         BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 0);
         CALL(Hint_Set, 4);
         if (CALL(Effect_CanUseFaceUp, buf, 0) != 0) result = 8;
@@ -60,9 +60,9 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t 
         uint16_t cx, ax;
         if ((ent[6] & 2) != 0) {
             if (CALL(Card_IsMonster, p1) != 0) goto end;
-            if (CALL(Card_IsSpecialId_568030, p1 & 0xffff) == 0) goto end;
+            if (CALL(Card_HasFieldEffect, p1 & 0xffff) == 0) goto end;
             CALL(Hint_Set, 4);
-            if (CALL(sub_57ec70, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
+            if (CALL(Place_CanUseFaceUp, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
             goto end;
         }
         CALL(Hint_Set, 4);
@@ -92,7 +92,7 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t 
             CALL(Hint_Set, 10);
         }
     send_ed20:
-        if (CALL(sub_57ed20, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
+        if (CALL(Place_CanUseSet, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
     } else {
         goto end;
     }

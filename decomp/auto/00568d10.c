@@ -6,7 +6,7 @@ GAME_FN(0x568d10, CDECLCALL, uint32_t, Fusion_AddCard, (uint32_t param_1, uint32
     uint32_t word = *slot;
     uint32_t dest = Player_Fusion + index * 0x0d44u + (word >> 8) * 4u;
 
-    CALL(CopyWord_5675c0, dest, param_2);
+    CALL(Card_Copy, dest, param_2);
 
     word = *slot;
     *slot = (uint16_t)(((word & 0xff00u) + 0x100u) ^ (word & 0xffu));

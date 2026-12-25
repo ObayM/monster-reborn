@@ -15,7 +15,8 @@ _Static_assert(offsetof(BitProbeState, w0) == 0x00 && offsetof(BitProbeState, w1
                offsetof(BitProbeState, d3) == 0x0c && offsetof(BitProbeState, d4) == 0x10 &&
                sizeof(BitProbeState) == 0x14, "BitProbeState");
 
-GAME_FN(0x577b90, CDECLCALL, uint32_t, BitTest_577b90, (uint32_t param_1, uint32_t param_2)) {
+/* a fusion material goes to the graveyard */
+GAME_FN(0x577b90, CDECLCALL, uint32_t, Place_UseAsMaterial, (uint32_t param_1, uint32_t param_2)) {
     BitProbeState st;
     uint32_t idx;
     uint32_t mask;
@@ -29,6 +30,6 @@ GAME_FN(0x577b90, CDECLCALL, uint32_t, BitTest_577b90, (uint32_t param_1, uint32
     st.d2 = 0;
     st.d3 = 0;
     st.d4 = 0;
-    r = CALL(sub_576960, &st, mask, 0xe, 0x20);
+    r = CALL(Field_SendCards, &st, mask, 0xe, 0x20);
     return ((r & mask) != 0) ? 1u : 0u;
 }

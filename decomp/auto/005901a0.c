@@ -6,7 +6,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
     if ((w1 & 0x3000) != 0x2000) {
         uint16_t w0 = FIELD(uint16_t, param, 0);
         uint32_t esi = (((uint32_t)w1 >> 14) & 1u) ^ ((uint32_t)w1 & 1u);
-        CALL(Dispatch_579790, esi, (uint32_t)w0, 3);
+        CALL(Player_AddMark, esi, (uint32_t)w0, 3);
         uint32_t b = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
         uint16_t ax = (uint16_t)b;
         ax = (uint16_t)((uint32_t)ax >> (esi & 31u));

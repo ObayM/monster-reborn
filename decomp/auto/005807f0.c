@@ -2,7 +2,7 @@
 
 /* checks whether a card/selection is valid on the current side using several game state queries */
 GAME_FN(0x5807f0, CDECLCALL, uint32_t, sub_5807f0, (uint8_t *param_1)) {
-    if (CALL(sub_570bb0, param_1[2] & 1) == 0)
+    if (CALL(Player_CanBanishGrave, param_1[2] & 1) == 0)
         return 0;
 
     if (CALL(Player_HasMark, param_1[2] & 1, 0x60f) != 0) {

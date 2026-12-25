@@ -19,7 +19,7 @@ GAME_FN(0x585200, CDECLCALL, uint16_t, Card_CheckAndPost, (uint8_t *base))
     uint32_t arg4 = (kind == 0x4dc) ? 6 : 2;
     flags = *(uint16_t *)(card + 2);
     uint32_t code = (((flags >> 1) & 0x1f) << 8) | (flags & 1);
-    CALL(Event_Post_Flag, flags & 1, code, (uint32_t)(uintptr_t)base, arg4);
+    CALL(Event_AddLink, flags & 1, code, (uint32_t)(uintptr_t)base, arg4);
 
     return 0;
 }

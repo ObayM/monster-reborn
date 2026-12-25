@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* counts entries of the given card setup whose card id matches the target */
-GAME_FN(0x56d660, CDECLCALL, int32_t, sub_56d660, (uint32_t param_1, int32_t param_2, int32_t param_3)) {
+GAME_FN(0x56d660, CDECLCALL, int32_t, Place_CountLinkedKind, (uint32_t param_1, int32_t param_2, int32_t param_3)) {
     uint32_t a = param_1 & 1;
     uint32_t stride = 0x90u * (uint32_t)param_2 + 0xd44u * a;
     uint16_t target = (uint16_t)param_3;

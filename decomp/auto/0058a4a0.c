@@ -35,13 +35,13 @@ GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
             uint32_t b = w2 & 1;
             uint32_t g = (((GAME_VAR(uint32_t, Summon_Target) >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
-            CALL(Event_Post_Flag, b, l, g, 6);
+            CALL(Event_AddLink, b, l, g, 6);
         } else if (id == 0x488) {
             uint32_t w2 = self->flags;
             uint32_t b = w2 & 1;
             uint32_t g = (((GAME_VAR(uint32_t, Summon_Target) >> 1) & 0x1f) << 8) | b;
             uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
-            CALL(sub_574990, b, l, g);
+            CALL(Place_LinkEquip, b, l, g);
         }
         return 100;
     }

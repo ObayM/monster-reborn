@@ -45,7 +45,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         if (((param_2[1] ^ param_1[1]) & 1u) == 0) return r & 0xffff0000u;
         param_2[2] |= 4;
         mask = 0x7e0u << ((0x10u - (((uint32_t)param_1[1] & 1u) << 4)) & 31u);
-        r = CALL(sub_576940, (uint32_t)(uintptr_t)param_1, mask);
+        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
         return r & 0xffff0000u;
     }
 
@@ -58,7 +58,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         if (((param_2[1] ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
         param_2[2] |= 4;
         mask = 0x1fu << ((0x10u - (((uint32_t)param_1[1] & 1u) << 4)) & 31u);
-        r = CALL(sub_576940, (uint32_t)(uintptr_t)param_1, mask);
+        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
         return r & 0xffff0000u;
     }
     if (id == 0x3fdu) {
@@ -81,7 +81,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         bit = w & 1u;
         mask = (1u << ((((w >> 1) & 0x1fu) + (bit << 4)) & 31u))
              | (0x1fu << ((0x10u - (bit << 4)) & 31u));
-        r = CALL(sub_576940, (uint32_t)(uintptr_t)param_1, mask);
+        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
         return r & 0xffff0000u;
     }
     if (id == 0x405u || id == 0x406u) {
@@ -93,6 +93,6 @@ case_405:
     w = param_2[1];
     CALL(Event_Post, (w << 15) | 0xb1u, (w >> 1) & 0x1fu, 1u, 0u);
     *(uint8_t *)((uint8_t *)param_2 + 4) |= 0x0eu;
-    r = CALL(sub_5778b0, (uint32_t)(uintptr_t)param_1, w & 1u, (w >> 1) & 0x1fu);
+    r = CALL(Place_DestroyNegated, (uint32_t)(uintptr_t)param_1, w & 1u, (w >> 1) & 0x1fu);
     return r & 0xffff0000u;
 }

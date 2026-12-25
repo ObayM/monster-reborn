@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x59ce90, CDECLCALL, void, Field_RunMagicThorn, (int32_t side, uint32_t arg)) {
+GAME_FN(0x59ce90, CDECLCALL, void, Field_CountMagicThorn, (int32_t side, uint32_t arg)) {
     uint32_t inv = 1 - (uint32_t)side;
     uint32_t *p = (uint32_t *)(SpellPlace_State + ((inv & 1) * 0x351) * 4);
     int32_t i;

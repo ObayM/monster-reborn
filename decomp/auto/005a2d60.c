@@ -62,7 +62,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                         b = GAME_VAR(uint8_t, Battle_Places);
                         packed = (((uint32_t)b & 7u) << 8) | (param_1 & 0xffu);
                         res = CALL(Card_FromKind, 0x5f3u);
-                        CALL(Event_Post_Flag, param_1, res, packed, 0xbu);
+                        CALL(Event_AddLink, param_1, res, packed, 0xbu);
                     }
                 }
             }
@@ -108,7 +108,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                             f3 = GAME_VAR(uint32_t, Battle_State);
                             packed = (((f3 >> 0xb) & 7u) << 8) | (flag_a & 0xffu);
                             res = CALL(Card_FromKind, 0x5f3u);
-                            CALL(Event_Post_Flag, flag_a, res, packed, 0xbu);
+                            CALL(Event_AddLink, flag_a, res, packed, 0xbu);
                         }
                     }
                 }
@@ -126,7 +126,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, BattleStep_FlipEffects, (uint32_t param_1
                     w2_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
                     {
                         uint32_t arg3 = (((f4 >> 8) & 7u) << 8) | (f4 & 1u);
-                        CALL(Event_Post_Flag, f4 & 1u, (uint32_t)w2_a, arg3, 0x23u);
+                        CALL(Event_AddLink, f4 & 1u, (uint32_t)w2_a, arg3, 0x23u);
                     }
                 }
             } else if (id2 == 0xffu) {

@@ -41,7 +41,7 @@ GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
             i++;
         } while (i < 2);
 
-        CALL(sub_576940, (uint32_t)p, mask);
+        CALL(Field_DestroyBy, (uint32_t)p, mask);
         return 0;
     }
     case 0x7e: {

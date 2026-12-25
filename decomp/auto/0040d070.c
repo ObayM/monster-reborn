@@ -59,7 +59,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
 
     if (state == 0) {
         if ((GAME_VAR(uint8_t, 0x00a55070) & 0x3e) == 0x1c) {
-            int32_t n = (int32_t)CALL(sub_44baa0);
+            int32_t n = (int32_t)CALL(Duel_GetVersion);
             bad = 0;
             if (n > 0x3e8) {
                 e = GAME_VAR(uint32_t, 0x00a55070);

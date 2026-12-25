@@ -9,7 +9,7 @@ GAME_FN(0x5a7100, CDECLCALL, uint32_t, Standby_AskSinisterSerpent, (uint32_t pla
     if (i < 0) return 1;
     if (step) {
         CALL(Event_ShowEffectAt, player, 0xe, card[i] & 0xfff, SERIAL(card[i]));
-        CALL(sub_575c40, player, card + i);
+        CALL(Grave_ToHand, player, card + i);
         ENDING_STEP(ENDING - 1);
         return 0;
     }

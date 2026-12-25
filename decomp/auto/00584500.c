@@ -44,7 +44,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         uint16_t w2b = obj->bits;
         uint32_t b2 = ((uint32_t)w2b >> 1) & 0x1f;
         uint32_t l0 = (uint32_t)w2b & 1;
-        (void)CALL(sub_574990, l0, (b2 << 8) | l0, slot);
+        (void)CALL(Place_LinkEquip, l0, (b2 << 8) | l0, slot);
     }
 
     {

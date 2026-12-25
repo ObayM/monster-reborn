@@ -54,7 +54,7 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, sub_588260, (uint8_t *p))
         uint32_t r;
 
         GAME_VAR(uint16_t, Ask_RunStep) = (uint16_t)((cnt << 8) | 0x80u);
-        r = CALL(sub_578b60, side, 3u);
+        r = CALL(Player_Draw, side, 3u);
         return (r & 0xffff0000u) | 0x7fu;
     }
 

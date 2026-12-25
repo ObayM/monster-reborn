@@ -11,7 +11,7 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
     CALL(sub_47e280, this_);
     CALL(Objects_DispatchByMask, 1);
     bl = 0;
-    r = CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6);
+    r = CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 6);
     if ((r & 0xff) != 0) {
         bl = CALL(sub_47f650, this_) & 0xff;
     } else {
@@ -28,7 +28,7 @@ GAME_FN(0x47f790, THISCALL, uint32_t, sub_47f790, (uint32_t this_, uint32_t arg)
     CALL(sub_47f240, this_, arg);
     if (bl == 0) {
         owner = FIELD(uint32_t, this_, 0xc);
-        r = CALL(sub_5664a0, owner + 0x410, 0x14);
+        r = CALL(Keys_IsPressed, owner + 0x410, 0x14);
         if ((r & 0xff) == 0) {
             return r;
         }

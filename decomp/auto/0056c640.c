@@ -16,7 +16,7 @@ GAME_FN(0x56c640, CDECLCALL, void, Banished_AddCard, (uint32_t *param_1, uint32_
         {
             uint32_t *dst = (uint32_t *)(Player_Banished + 4u * (b + 0x351u * sel));
             uint32_t w, nb;
-            CALL(CopyWord_5675c0, dst, param_1);
+            CALL(Card_Copy, dst, param_1);
             *(uint16_t *)(Player_BanishedHow + 2u * (b + 0x6a2u * sel)) = (uint16_t)param_2;
             w = *(uint16_t *)cnt;
             nb = ((((w + 1u) & 0xffu) ^ (w & 0xffu)) ^ w) & 0xffffu;

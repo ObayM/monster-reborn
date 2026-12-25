@@ -5,7 +5,7 @@ GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
     uint8_t *card = self;
     uint32_t r, bit, h, lo, hi;
 
-    r = CALL(sub_568ad0,
+    r = CALL(Grave_FindCopy,
                    (uint32_t)(FIELD(uint8_t, card, 2) & 1),
                    (uint32_t)((FIELD(uint16_t, card, 4) >> 5) & 0xff));
     if ((int32_t)r < 0)
@@ -29,9 +29,9 @@ GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
 
     bit = FIELD(uint8_t, card, 2) & 1;
     r = (FIELD(uint16_t, card, 4) >> 5) & 0xff;
-    CALL(sub_576110, bit, 0xe, r, bit, h, 1, 0);
+    CALL(Event_PutOnField, bit, 0xe, r, bit, h, 1, 0);
 
     bit = FIELD(uint8_t, card, 2) & 1;
-    CALL(sub_574990, FIELD(uint8_t, card, 2) & 1, bit | ((h & 0xff) << 8), lo | (hi << 8));
+    CALL(Place_LinkEquip, FIELD(uint8_t, card, 2) & 1, bit | ((h & 0xff) << 8), lo | (hi << 8));
     return 0;
 }

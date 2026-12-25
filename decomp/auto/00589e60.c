@@ -23,6 +23,6 @@ GAME_FN(0x589e60, CDECLCALL, uint16_t, sub_589e60, (uint8_t *p)) {
     eax = 1u << (ecx & 31u);
     eax ^= 0x07e007e0u;
 
-    r = CALL(sub_577a40, p, eax);
+    r = CALL(Field_ReturnToHandBy, p, eax);
     return (r & 0xffff0000u) | 0x7fu;
 }

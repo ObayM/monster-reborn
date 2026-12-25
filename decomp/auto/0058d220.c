@@ -32,11 +32,11 @@ GAME_FN(0x58d220, CDECLCALL, uint16_t, sub_58d220, (uint8_t *p, uint32_t arg2)) 
     *slot = v;
     uint32_t w0 = FIELD(uint16_t, p, 0);
 
-    CALL(Event_Post_Flag, fresh, w0, uVar3, (f << 8) | 3);
+    CALL(Event_AddLink, fresh, w0, uVar3, (f << 8) | 3);
 
     uint32_t v2 = *slot;
     uint32_t f2 = FIELD(uint8_t, p, 2) & 1;
-    CALL(sub_575750, f2, uVar3, v2);
+    CALL(Place_MoveTo, f2, uVar3, v2);
 
     uint32_t b10 = FIELD(uint8_t, p, 0x10);
     uint32_t b11 = FIELD(uint8_t, p, 0x11);

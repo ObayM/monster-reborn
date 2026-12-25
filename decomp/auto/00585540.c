@@ -45,7 +45,7 @@ GAME_FN(0x585540, CDECLCALL, uint16_t, Event_HandleSlot, (EventSlot *slot)) {
         b = (uint32_t)(uint8_t)w1b;
         eq = (rand_val == (uint32_t)global_word2) ? 1u : 0u;
 
-        CALL(Event_Post_Flag,
+        CALL(Event_AddLink,
                    (uint32_t)w1b & 1u,
                    (uint32_t)w0,
                    (((b >> 1) & 0x1fu) << 8) | (b & 1u),

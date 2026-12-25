@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* per-player, per-slot check: fires two event calls for slots whose card id matches Card_FromKind(0x62) and whose flags match */
-GAME_FN(0x59ca20, CDECLCALL, void, sub_59ca20, (uint32_t param_1)) {
+GAME_FN(0x59ca20, CDECLCALL, void, Field_RunCastleOfDarkIllusions, (uint32_t param_1)) {
     int32_t n = (int32_t)CALL(Field_CountFaceUpBoth, 0x52);
     if (n <= 0) return;
     for (uint32_t p = 0; (int32_t)p < 2; p++) {

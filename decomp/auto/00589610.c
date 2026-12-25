@@ -26,7 +26,7 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, sub_589610, (uint8_t *p)) {
     uint32_t u;
 
     if ((flags & 0x3000) != 0x2000) {
-        CALL(Dispatch_579790, (uint32_t)(flags & 1), Value_589610(p), 3);
+        CALL(Player_AddMark, (uint32_t)(flags & 1), Value_589610(p), 3);
         if (CheckCond_589610(p))
             CALL(Dialog_SetText, 0xa2);
         return 0;

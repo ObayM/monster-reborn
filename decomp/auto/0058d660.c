@@ -21,7 +21,7 @@ GAME_FN(0x58d660, CDECLCALL, uint32_t, sub_58d660, (uint8_t *param_1)) {
             return 0;
         if ((tbl[off + 6] & 2) == 0)
             return 0;
-        r = CALL(Event_Post_Flag, (uint32_t)(param_1[2] & 1), (uint32_t)*(uint16_t *)param_1,
+        r = CALL(Event_AddLink, (uint32_t)(param_1[2] & 1), (uint32_t)*(uint16_t *)param_1,
                        (uint32_t)*(uint16_t *)(param_1 + 0x10), 0xc);
         return r & 0xffff0000;
     }
@@ -51,7 +51,7 @@ GAME_FN(0x58d660, CDECLCALL, uint32_t, sub_58d660, (uint8_t *param_1)) {
             if ((*(uint32_t *)(tbl + off) & 0xfff) != 0 && (tbl[off + 6] & 1) == 0)
                 mask |= 1u << ((esi * 16 + i) & 31);
         }
-        r = CALL(sub_576940, (uint32_t)(uintptr_t)param_1, mask);
+        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
         return r & 0xffff0000;
     }
 

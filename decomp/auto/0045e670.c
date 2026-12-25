@@ -82,7 +82,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
             FIELD(uint32_t, self, 0xa0) = 6;
             FIELD(uint32_t, self, 0xd8) = r & 1;
         } else {
-            if (CALL(sub_44b980) != 0) {
+            if (CALL(Duel_IsNetGame) != 0) {
                 uint8_t *b = self + 0x184;
                 q = (uint32_t *)0x5f3264;
                 do {

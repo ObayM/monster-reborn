@@ -20,7 +20,7 @@ _Static_assert(
     sizeof(BitQueryState) == 0x14,
     "BitQueryState");
 
-GAME_FN(0x5779d0, CDECLCALL, uint32_t, sub_5779d0,
+GAME_FN(0x5779d0, CDECLCALL, uint32_t, Place_ReturnToHand,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
     BitQueryState local;
     uint32_t mask;
@@ -38,6 +38,6 @@ GAME_FN(0x5779d0, CDECLCALL, uint32_t, sub_5779d0,
     local.f2 = (uint16_t)(((uint32_t)(uint8_t)p3 ^ (uint32_t)(uint8_t)p1) & 1u);
     local.f10 = 0;
 
-    uint32_t result = CALL(sub_576960, (uint32_t)&local, mask, 0x0b, 0);
+    uint32_t result = CALL(Field_SendCards, (uint32_t)&local, mask, 0x0b, 0);
     return (result & mask) != 0 ? 1u : 0u;
 }

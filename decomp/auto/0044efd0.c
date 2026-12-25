@@ -30,7 +30,7 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor, (uint8_t *self, uint32_t
     FIELD(uint32_t, self, 0xc) = 0x110;
     uint16_t *card = param_3;   /* &param_3 goes to 40e960 below, which may write it */
     uint32_t v = *card;
-    uint64_t r = CALL64(sub_45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
+    uint64_t r = CALL64(Place_GetScreenPos, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
     FIELD(uint32_t, self, 0x14) = (uint32_t)r;
     FIELD(uint32_t, self, 0x18) = (uint32_t)(r >> 32);
     FIELD(uint16_t, self, 0x1c) = *card;

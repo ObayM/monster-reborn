@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* Processes the two sides' slots flagged by a mask, calling per-slot handlers and updating the pending-mask global */
-GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, int32_t p3, uint32_t p4)) {
+/* moves the cards in the places of the mask to the hand, the deck, the graveyard or out of play, returns which ones went */
+GAME_FN(0x576960, CDECLCALL, uint32_t, Field_SendCards, (uint16_t *p1, uint32_t p2, int32_t p3, uint32_t p4)) {
     uint32_t old = GAME_VAR(uint32_t, 0xa577f0);
     uint32_t bit = (p4 >> 1) & 1;
-    uint32_t mask = CALL(sub_576300, p1, p2, bit);
+    uint32_t mask = CALL(Field_KeepAffected, p1, p2, bit);
     uint32_t side, slot;
     int32_t sh;
 
@@ -13,13 +13,13 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
         sh = (int32_t)(s << 4);
         for (slot = 0; (int32_t)slot <= 10; slot++, sh++) {
             if (mask & (1u << (sh & 31))) {
-                CALL(sub_576360, s, slot, bit, (uint32_t)*p1);
+                CALL(Place_MarkLeaving, s, slot, bit, (uint32_t)*p1);
             }
         }
     }
 
     if (GAME_VAR(uint32_t, 0xa577f0) != 0) {
-        CALL(sub_598d70);
+        CALL(Field_UpdateNegation);
         if (CALL(Field_CountActiveBoth, 0x453) != 0) {
             p4 |= 0x10000;
         }
@@ -42,7 +42,7 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
                     }
                     GAME_VAR(uint32_t, 0xa577f0) = GAME_VAR(uint32_t, 0xa577f0) & ~b;
                     v = p1[1];
-                    CALL(sub_576b30, s, slot, t,
+                    CALL(Place_SendCard, s, slot, t,
                                (uint32_t)((((v >> 14) & 1) ^ (v & 1)) != s) + p4,
                                (uint32_t)*p1);
                 }

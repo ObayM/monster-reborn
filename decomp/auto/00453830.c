@@ -44,7 +44,7 @@ GAME_FN(0x453830, THISCALL, CtorObj453830 *, Ctor_453830,
     a2 = (u >> 1) & 0x1f;
     a1 = u & 1;
 
-    v = CALL64(sub_45c140, a1, a2, a3);
+    v = CALL64(Place_GetScreenPos, a1, a2, a3);
     f = (a3 << 4) + 0x201;
 
     self->lo18 = (uint32_t)v;

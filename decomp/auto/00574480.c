@@ -16,12 +16,13 @@ static int Match_574480(uint32_t id) {
     return 0;
 }
 
-GAME_FN(0x574480, CDECLCALL, uint32_t, sub_574480, (uint32_t p1, uint32_t p2)) {
+/* destroys the equips that don't fit any more */
+GAME_FN(0x574480, CDECLCALL, uint32_t, Monster_SettleEquips, (uint32_t p1, uint32_t p2)) {
     uint32_t s = p1 & 1;
     uint32_t off = p2 * 0x90 + s * 0xd44;
     int32_t i;
     if ((GAME_VAR(uint8_t, Place_Flags + off) & 2) == 0) {
-        return CALL(sub_574d10, p1, p2, 0);
+        return CALL(Monster_DestroyAttached, p1, p2, 0);
     }
     for (i = 0; GAME_VAR(uint16_t, Place_LinkCount + off) != 0; ) {
         uint16_t w = GAME_VAR(uint16_t, Place_LinkFrom + off + i * 2);
@@ -56,7 +57,7 @@ GAME_FN(0x574480, CDECLCALL, uint32_t, sub_574480, (uint32_t p1, uint32_t p2)) {
                     loc[2] = (uint16_t)((((((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2)) << 5) & 0x1fe0);
                     loc[3] = 0;
                     loc[4] = 0; loc[5] = 0; loc[6] = 0; loc[7] = 0; loc[8] = 0; loc[9] = 0;
-                    r = CALL(sub_579ce0, (uint32_t)loc, ((p2 & 0xff) << 8) | (p1 & 0xff));
+                    r = CALL(Equip_FitsMonster, (uint32_t)loc, ((p2 & 0xff) << 8) | (p1 & 0xff));
                     if (r == 0) {
                         CALL(Place_Destroy, bl, bh, 0, (uint32_t)cid);
                     }

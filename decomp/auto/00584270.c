@@ -17,7 +17,7 @@ GAME_FN(0x584270, CDECLCALL, uint16_t, sub_584270, (uint8_t *p)) {
             ((value >> 12) & 1u) +
             (((value >> 24) & 0x7fu) * 2u);
 
-        uint32_t r1 = CALL(sub_568ad0, bit, selector);
+        uint32_t r1 = CALL(Grave_FindCopy, bit, selector);
         if ((int32_t)r1 < 0) {
             return r1 & 0xffff0000u;
         }

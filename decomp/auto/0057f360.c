@@ -26,7 +26,7 @@ GAME_FN(0x57f360, CDECLCALL, uint32_t, sub_57f360, (volatile uint16_t *param_1, 
     w = param_1[1];
     bit0 = w & 1;
     bits = (w >> 1) & 0x1f;
-    if (CALL(sub_56d660, bit0, bits, 0x291) == 0) return 0;
+    if (CALL(Place_CountLinkedKind, bit0, bits, 0x291) == 0) return 0;
 
     id = CALL(Card_Kind, (uint32_t)param_1[0]) & 0xffff;
     lookup = 0;

@@ -114,7 +114,7 @@ L_5ea: {
     {
         uint32_t v = ((((p2 >> 24) & 0x7f) << 1) + ((p2 >> 12) & 1)) & 0xff;
         uint32_t arg3 = (v << 8) | 3;
-        return CALL_THIS(AT_Dispatch_579790, v, uVar7, idx, arg3);
+        return CALL_THIS(AT_Player_AddMark, v, uVar7, idx, arg3);
     }
 }
 

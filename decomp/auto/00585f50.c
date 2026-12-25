@@ -33,7 +33,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
         slot += 1;
     }
 
-    uint32_t result = CALL(sub_576940, self, mask);
+    uint32_t result = CALL(Field_DestroyBy, self, mask);
 
     if (mask != 0u) {
         uint16_t w1 = self->v1;
@@ -49,7 +49,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
         uint32_t arg2 = (uint32_t)self->v0;
         uint32_t arg3 = (val << 4) | 3u;
 
-        result = CALL(Dispatch_579790, arg1, arg2, arg3);
+        result = CALL(Player_AddMark, arg1, arg2, arg3);
     }
 
     return result & 0xffff0000u;

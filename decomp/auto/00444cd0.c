@@ -19,7 +19,7 @@ static int Predicate_444cd0(void) {
     if ((r & 0xffu) != 0) return 1;
 
     obj = GAME_VAR(uint32_t, 0x5f33bc);
-    r = CALL(sub_5664a0, obj, 6);
+    r = CALL(Keys_IsPressed, obj, 6);
     return (r & 0xffu) != 0;
 }
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* builds per-player card slot tables (two lists) from the deck arrays, tagging entries with player bit and sequence numbers */
-GAME_FN(0x569380, CDECLCALL, void, sub_569380, (uint32_t p)) {
+/* fills the deck and the fusion deck at the start of a duel */
+GAME_FN(0x569380, CDECLCALL, void, Deck_PutAllCards, (uint32_t p)) {
     uint32_t flag = (p == ((~GAME_VAR(uint8_t, Duel_Seats)) & 1u)) ? 1u : 0u;
     uint32_t ebx = p * 0xd44u;
     uint32_t counter = 1;
@@ -21,7 +21,7 @@ GAME_FN(0x569380, CDECLCALL, void, sub_569380, (uint32_t p)) {
         do {
             uint32_t v = (GAME_VAR(uint16_t, src) & 0xfffu) | (GAME_VAR(uint32_t, dst) & 0xffffe000u) | (pm << 12);
             GAME_VAR(uint32_t, dst) = v;
-            if ((int32_t)CALL(sub_44baa0) > 1000) {
+            if ((int32_t)CALL(Duel_GetVersion) > 1000) {
                 uint32_t n = ((counter & 0x7fu) << 24) | (GAME_VAR(uint32_t, dst) & 0x80ffffffu);
                 counter++;
                 GAME_VAR(uint32_t, dst) = n;
@@ -45,7 +45,7 @@ GAME_FN(0x569380, CDECLCALL, void, sub_569380, (uint32_t p)) {
         do {
             uint32_t v = (GAME_VAR(uint16_t, src) & 0xfffu) | (GAME_VAR(uint32_t, dst) & 0xffffe000u) | (pm << 12);
             GAME_VAR(uint32_t, dst) = v;
-            if ((int32_t)CALL(sub_44baa0) > 1000) {
+            if ((int32_t)CALL(Duel_GetVersion) > 1000) {
                 uint32_t n = ((counter & 0x7fu) << 24) | (GAME_VAR(uint32_t, dst) & 0x80ffffffu);
                 counter++;
                 GAME_VAR(uint32_t, dst) = n;

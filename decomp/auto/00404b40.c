@@ -36,7 +36,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
     }
 
     case 1: {
-        uint32_t s16 = CALL(sub_570230, p, a, b) & 0xffffu;
+        uint32_t s16 = CALL(Card_IdAt, p, a, b) & 0xffffu;
         if (s16 == 0u) {
             GAME_VAR(uint32_t, Command_State) &= 0xffffbfffu;
         } else {
@@ -148,7 +148,7 @@ GAME_FN(0x404b40, CDECLCALL, void, sub_404b40, (void)) {
             }
         }
 
-        CALL(CopyWord_5675c0, 0xa558b0u, card);
+        CALL(Card_Copy, 0xa558b0u, card);
 
         {
             uint32_t edx_part = ((b & 0xffu) << 5) | (a & 0x1fu);

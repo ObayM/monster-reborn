@@ -6,7 +6,7 @@ GAME_FN(0x580d60, CDECLCALL, uint32_t, sub_580d60, (uint8_t *param_1)) {
     uint32_t result;
 
     side = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1);
-    if (CALL(sub_570bb0, side) == 0) {
+    if (CALL(Player_CanBanishGrave, side) == 0) {
         return 0;
     }
 

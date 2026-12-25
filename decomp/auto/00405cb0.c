@@ -105,7 +105,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         uint32_t uStack1c = 0;
         uint16_t uStack2a;
         if (RunObjs_405cb0()) return;
-        CALL(CopyWord_5675c0, 0xa558b0, Player_Hand + 4 * (uVar12 + (l28 & 1) * 0x351));
+        CALL(Card_Copy, 0xa558b0, Player_Hand + 4 * (uVar12 + (l28 & 1) * 0x351));
         w1 = (((uVar12 | (uVar11 << 9)) << 6) | (l28 & 1) | 0x16) & 0xffff;
         w2 = (((((l24 & 0xff) | (uVar11 << 9)) << 5) | (l20 & 0x1f)) << 1 | (l28 & 1)) & 0xffff;
         uStack1c = w1;

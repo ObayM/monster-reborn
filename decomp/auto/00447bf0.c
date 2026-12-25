@@ -53,7 +53,7 @@ GAME_FN(0x447bf0, THISCALL, void, sub_447bf0, (uint8_t *self))
         }
         if (bl != 0) {
             if (FIELD(uint8_t, self, 0xbf) == 0 || FIELD(uint8_t, self, 0xbd) == 0) {
-                if ((CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff) == 0)
+                if ((CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 6) & 0xff) == 0)
                     goto done;
             }
             FIELD(uint8_t, self, 0xbe) = 1;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a card slot and posts UI refresh events through Event_Post */
-GAME_FN(0x575c40, CDECLCALL, uint32_t, sub_575c40, (uint32_t param_1, uint32_t *param_2)) {
+GAME_FN(0x575c40, CDECLCALL, uint32_t, Grave_ToHand, (uint32_t param_1, uint32_t *param_2)) {
     volatile uint16_t *pw = (volatile uint16_t *)param_2;
     volatile uint8_t *row = (volatile uint8_t *)(Player_HandCount + (param_1 & 1u) * 0xd44u);
 

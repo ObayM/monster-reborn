@@ -42,7 +42,7 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, sub_584040, (SlotEntry_584040 *e)) {
                     uint32_t a1 = (uint32_t)v2 & 1u;
                     uint32_t a2 = ((((uint32_t)v2 >> 1) & 0x1fu) << 8) | ((uint32_t)v2 & 1u);
                     uint32_t a3 = (i << 8) | b;
-                    eax = CALL(Event_Post_Flag, a1, a2, a3, 6u);
+                    eax = CALL(Event_AddLink, a1, a2, a3, 6u);
                 }
             }
         }

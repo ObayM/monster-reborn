@@ -22,7 +22,7 @@ GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
 
     if (low == 1) {
         uint32_t src = Place_Card + offset;
-        CALL(CopyWord_5675c0, (uint32_t *)0x00a558b0, (uint32_t *)(uintptr_t)src);
+        CALL(Card_Copy, (uint32_t *)0x00a558b0, (uint32_t *)(uintptr_t)src);
 
         uint16_t raw = *(uint16_t *)(uintptr_t)(Place_Flags + offset);
         uint32_t edx = (uint32_t)(uint16_t)((uint32_t)raw << 13);

@@ -50,7 +50,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, sub_41c6d0, (uint8_t *self)) {
         }
     }
 
-    uint32_t t = CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x17);
+    uint32_t t = CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 0x17);
     if ((uint8_t)t != 0) {
         p = r32_41c6d0(s + 0x1dc);
         if (r8_41c6d0(p + 0x3c) != 0) {
@@ -59,7 +59,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, sub_41c6d0, (uint8_t *self)) {
             w32_41c6d0(p + 0x54, ((int32_t)v > (int32_t)lim) ? v : lim);
         }
     } else {
-        t = CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x18);
+        t = CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 0x18);
         if ((uint8_t)t != 0) {
             p = r32_41c6d0(s + 0x1dc);
             if (r8_41c6d0(p + 0x3c) != 0) {

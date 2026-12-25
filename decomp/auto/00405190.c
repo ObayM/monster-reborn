@@ -190,7 +190,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
             }
         }
 
-        CALL(CopyWord_5675c0, (uint32_t *)0xa558b0, ptr);
+        CALL(Card_Copy, (uint32_t *)0xa558b0, ptr);
 
         uint32_t word6 = read16_405190(ptr + 6);
         uint32_t c = ((word6 << 13) & 0xffffu) |

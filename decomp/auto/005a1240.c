@@ -56,8 +56,8 @@ GAME_FN(0x5a1240, CDECLCALL, uint32_t, BattleStep_PickAttacker, (uint32_t param_
             uint32_t esi = 0;
             uint32_t edi;
             int check45;
-            if (CALL(sub_5a0cd0) != 0) return 0;
-            edi = CALL(sub_481a10);
+            if (CALL(Menu_RunAtCursor) != 0) return 0;
+            edi = CALL(Phase_GetClicked);
             if ((int32_t)edi > 0) {
                 if (CALL(Player_HasMark, param_1, 0x246) != 0) {
                     esi = 2;

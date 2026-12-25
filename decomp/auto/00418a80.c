@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* Unpacks a 16-bit packed field at +0x24 into derived fields (calls 0x45c140, which returns a 64-bit edx:eax pair) */
+/* Unpacks a 16-bit packed field at +0x24 into derived fields (calls Place_GetScreenPos, which returns a 64-bit edx:eax pair) */
 GAME_FN(0x418a80, THISCALL, void, sub_418a80, (uint8_t *self)) {
     uint32_t w = *(uint16_t *)(self + 0x24);
-    uint64_t r = CALL64(sub_45c140, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
+    uint64_t r = CALL64(Place_GetScreenPos, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
     uint32_t lo = (uint32_t)r;
     uint32_t hi = (uint32_t)(r >> 32);
     uint32_t v;

@@ -113,7 +113,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
 
         uint32_t q = CALL(Card_At, r & 0xffu, byte1,
                                 high16 & 0xffffu);
-        CALL(CopyWord_5675c0, 0xa558b0u, q);
+        CALL(Card_Copy, 0xa558b0u, q);
 
         uint32_t l30_old = FIELD(uint32_t, fr, 0x10);
         uint32_t l30_pack = ((byte1 & 0x1fu) | ((high16 & 0xffu) << 5)) << 1;

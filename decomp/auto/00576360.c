@@ -28,11 +28,11 @@ static int cslot_bitcond(CardSlot *s) {
     return (int)(((f >> 1) & ~(e >> 5) & ~(e >> 1)) & 1u);
 }
 
-/* Recursive propagation of board/card slot state for a (side, index) pair */
-GAME_FN(0x576360, CDECLCALL, void, sub_576360,
+/* also marks what goes together with it, like the letters of Destiny Board */
+GAME_FN(0x576360, CDECLCALL, void, Place_MarkLeaving,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
-    uint32_t uVar7 = CALL(sub_570230, param_1, param_2, 0);
+    uint32_t uVar7 = CALL(Card_IdAt, param_1, param_2, 0);
     uint16_t sVar4 = (uint16_t)CALL(Card_Type, param_4);
     if (sVar4 == 0x16 && CALL(Monster_IgnoresSpells, param_1, param_2) != 0)
         return;
@@ -69,7 +69,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
                             continue;
                         {
                             uint32_t v = (uint16_t)CALL(Card_FromKind, 0x5f8);
-                            CALL(sub_576360, param_1, j, 1, v);
+                            CALL(Place_MarkLeaving, param_1, j, 1, v);
                         }
                     }
                 }
@@ -85,7 +85,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
                     uint32_t hi = (r >> 8) & 0xff;
                     CardSlot *t = cslot_at(lo, hi);
                     if ((t->data & 0xfff) != 0 && (t->flags & 2) != 0)
-                        CALL(sub_576360, lo, hi, 1, uVar7 & 0xffff);
+                        CALL(Place_MarkLeaving, lo, hi, 1, uVar7 & 0xffff);
                 }
             }
         }
@@ -99,7 +99,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
                         uint32_t d = s->data;
                         uint32_t a2 = ((d >> 0xc) & 1) + ((d >> 0x18) & 0x7f) * 2;
                         if (CALL(Card_IsProhibited, d & 0xfff, a2) == 0)
-                            CALL(sub_576360, side, j, 1, uVar7 & 0xffff);
+                            CALL(Place_MarkLeaving, side, j, 1, uVar7 & 0xffff);
                     }
                 }
             }
@@ -109,7 +109,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
         if (cslot_bitcond(own)) {
             uint16_t r = (uint16_t)CALL(Place_FindEquipped, param_1, param_2);
             if (r != 0xffff)
-                CALL(sub_576360, r & 0xff, (r >> 8) & 0xff, 1, uVar7 & 0xffff);
+                CALL(Place_MarkLeaving, r & 0xff, (r >> 8) & 0xff, 1, uVar7 & 0xffff);
         }
     }
 
@@ -129,7 +129,7 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
                             if ((uint16_t)CALL(Card_Kind, e->data & 0xfff) == 0x58f &&
                                 (e->flags & 2) != 0 &&
                                 (((uint8_t *)e)[0x8c] & 0x20) == 0) {
-                                CALL(sub_576360, s, j, 1, uVar7 & 0xffff);
+                                CALL(Place_MarkLeaving, s, j, 1, uVar7 & 0xffff);
                             }
                         }
                     }
@@ -153,16 +153,16 @@ GAME_FN(0x576360, CDECLCALL, void, sub_576360,
                 if (kind == 1 || kind == 4 || kind == 5) {
                     CardSlot *t = cslot_at(lo, hi);
                     if ((t->data & 0xfff) != 0)
-                        CALL(sub_576360, lo, hi, 1, 0);
+                        CALL(Place_MarkLeaving, lo, hi, 1, 0);
                 } else if (kind == 2 || kind == 6 || kind == 7) {
                     CardSlot *t = cslot_at(lo, hi);
                     uint16_t id = (uint16_t)CALL(Card_Kind, t->data & 0xfff);
                     if (id == 0x4dc || id == 0x589) {
                         if ((((uint8_t *)t)[0x8c] & 0x20) == 0)
-                            CALL(sub_576360, lo, hi, 1, 0);
+                            CALL(Place_MarkLeaving, lo, hi, 1, 0);
                     } else if (id == 0x15c || id == 0x447) {
                         if ((((uint8_t *)t)[0x8c] & 0x20) == 0 && param_3 != 0)
-                            CALL(sub_576360, lo, hi, 1, 0);
+                            CALL(Place_MarkLeaving, lo, hi, 1, 0);
                     }
                 }
                 i++;

@@ -35,7 +35,7 @@ GAME_FN(0x59d370, CDECLCALL, void, Card_DispatchEvent, (uint32_t param_1, uint32
             if (CALL(Card_SameName, cid, sVar2) != 0) {
                 uint32_t v = *(uint32_t *)(uintptr_t)e;
                 uint32_t cl = (uint8_t)((((v >> 24) & 0x7fu) << 1) + ((v >> 12) & 1u));
-                CALL(Event_Post_Flag, param_1, intid, pair, (cl << 8) | 0xbu);
+                CALL(Event_AddLink, param_1, intid, pair, (cl << 8) | 0xbu);
             }
         }
     }
@@ -53,7 +53,7 @@ GAME_FN(0x59d370, CDECLCALL, void, Card_DispatchEvent, (uint32_t param_1, uint32
             if ((*(uint8_t *)(uintptr_t)e & 0xfu) == 0xdu &&
                 *(uint16_t *)(uintptr_t)(e - 0x40u) == sVar2) {
                 uint32_t out = ((uint32_t)*(uint8_t *)(uintptr_t)(e + 1u) << 8) | 0xbu;
-                CALL(Event_Post_Flag, param_1, intid, pair, out);
+                CALL(Event_AddLink, param_1, intid, pair, out);
             }
             i++;
         } while ((int32_t)i < (int32_t)*(volatile uint16_t *)(uintptr_t)(Player_MarkCount + base));

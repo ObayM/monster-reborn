@@ -38,7 +38,7 @@ GAME_FN(0x59c8d0, CDECLCALL, void, Tile_Setup, (uint32_t param_1, uint32_t param
 
             uint32_t ecx = ((param_2 & 0xff) << 8) | (param_1 & 0xff);
             uint32_t edx = ((inner & 0xff) << 8) | (outer & 0xff);
-            CALL(Event_Post_Flag, param_1, ecx, edx, 6);
+            CALL(Event_AddLink, param_1, ecx, edx, 6);
         }
     }
 }

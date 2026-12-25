@@ -26,8 +26,8 @@ GAME_FN(0x44e900, THISCALL, void, sub_44e900, (uint8_t *self)) {
     Str_44e900 A, B;
     if (FIELD(uint8_t, self, 0x14) == 0) return;
 
-    if ((uint8_t)CALL(sub_5664a0, keys, 4) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(sub_566450, keys, 4))) {
+    if ((uint8_t)CALL(Keys_IsPressed, keys, 4) ||
+        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 4))) {
         int32_t size;
         int32_t next;
         if (FIELD(int32_t, self, 0x34) == 0) size = 0;
@@ -45,19 +45,19 @@ GAME_FN(0x44e900, THISCALL, void, sub_44e900, (uint8_t *self)) {
         }
     }
 
-    if ((uint8_t)CALL(sub_5664a0, keys, 3) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(sub_566450, keys, 3))) {
+    if ((uint8_t)CALL(Keys_IsPressed, keys, 3) ||
+        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 3))) {
         int32_t v = FIELD(int32_t, self, 0x28) - 1;
         FIELD(uint32_t, self, 0x2c) = 0;
         FIELD(int32_t, self, 0x28) = (v <= 0) ? 0 : v;
     }
 
-    if ((uint8_t)CALL(sub_5664a0, keys, 0xb)) {
+    if ((uint8_t)CALL(Keys_IsPressed, keys, 0xb)) {
         FIELD(uint32_t, self, 0x28) = 0;
         FIELD(uint32_t, self, 0x2c) = 0;
     }
 
-    if ((uint8_t)CALL(sub_5664a0, keys, 0xc)) {
+    if ((uint8_t)CALL(Keys_IsPressed, keys, 0xc)) {
         int32_t size;
         if (FIELD(int32_t, self, 0x34) == 0) size = 0;
         else size = (FIELD(int32_t, self, 0x38) - FIELD(int32_t, self, 0x34)) >> 2;
@@ -108,14 +108,14 @@ done:
         CALL(RefString_Release, &A, 1);
     }
 
-    if ((uint8_t)CALL(sub_5664a0, keys, 0xa) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(sub_566450, keys, 0xa))) {
+    if ((uint8_t)CALL(Keys_IsPressed, keys, 0xa) ||
+        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 0xa))) {
         CALL(String_EraseOne, self, FIELD(uint32_t, self, 0x28));
         FIELD(uint32_t, self, 0x2c) = 0;
     }
 
-    if ((uint8_t)CALL(sub_5664a0, keys, 9) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(sub_566450, keys, 9))) {
+    if ((uint8_t)CALL(Keys_IsPressed, keys, 9) ||
+        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 9))) {
         int32_t cur = FIELD(int32_t, self, 0x28);
         if (cur != 0) {
             int32_t v;

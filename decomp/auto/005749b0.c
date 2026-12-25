@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* handles a card event: looks up a card id, optionally posts status events, then posts a final event and notifies the board */
-GAME_FN(0x5749b0, CDECLCALL, uint32_t, sub_5749b0, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+GAME_FN(0x5749b0, CDECLCALL, uint32_t, Place_LinkCard, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint32_t low = param_2 & 0xffu;
     uint32_t hi = (param_2 >> 8) & 0xffu;
     uint32_t idx = hi * 0x90u + (param_2 & 1u) * 0xd44u;

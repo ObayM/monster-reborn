@@ -41,7 +41,7 @@ GAME_FN(0x5a7a50, CDECLCALL, uint32_t, Standby_AskCurseOfFiend, (uint32_t param_
         id = ((uint32_t *)0xa55d74)[idx] & 0xfff;
         r = CALL(Card_Kind, id);
         if ((uint16_t)r == 0x428) {
-            r = CALL(sub_57ed20, param_1, nr, id);
+            r = CALL(Place_CanUseSet, param_1, nr, id);
             if (r != 0) {
                 uint8_t b = GAME_VAR(uint8_t, Duel_Seats);
                 e = (uint32_t)(b >> 1) & 3u;

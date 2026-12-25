@@ -23,14 +23,14 @@ GAME_FN(0x5a7350, CDECLCALL, int32_t, Standby_RevivalJam, (uint32_t cardId)) {
     if (CALL(Field_CountFreeZones, cardId) == 0) {
         return 0;
     }
-    if ((int32_t)CALL(sub_568ad0, cardId, value) < 0) {
+    if ((int32_t)CALL(Grave_FindCopy, cardId, value) < 0) {
         return 0;
     }
 
     uint32_t cardEventId = CALL(Card_FromKind, 0x57d);
     CALL(Event_ShowEffectAt, cardId, 0xe, cardEventId, value);
 
-    uint32_t result = CALL(sub_568ad0, cardId, value, 1, 1, 0x20, 0xe, cardId);
+    uint32_t result = CALL(Grave_FindCopy, cardId, value, 1, 1, 0x20, 0xe, cardId);
     uint32_t target = Player_Grave + (result + parity * 0x351u) * 4u;
 
     CALL(Summon_Special, cardId, target, 1, 1, 0x20, 0xe, cardId);

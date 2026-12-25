@@ -14,7 +14,7 @@ GAME_FN(0x583050, CDECLCALL, uint32_t, sub_583050, (uint32_t param_1)) {
         return 0;
     }
 
-    result = (int32_t)CALL(sub_568ad0,
+    result = (int32_t)CALL(Grave_FindCopy,
         (uint32_t)(*(uint8_t *)(param_1 + 2) & 1),
         (int32_t)((*(uint16_t *)(param_1 + 4) & 0x1fe0) >> 5)
     );

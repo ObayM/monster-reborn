@@ -10,7 +10,7 @@ GAME_FN(0x47c660, THISCALL, uint32_t, DrawLife_47c660, (uint8_t *self, uint32_t 
     uint32_t pic;
     if (FIELD(int, self, 0x28)) {
         int place = FIELD(int, self, 0x2c);
-        uint64_t at = CALL64(sub_45c140, FIELD(uint32_t, self, 0x20), place < 0 ? 5 : place, place < 0 ? 2 : 0);
+        uint64_t at = CALL64(Place_GetScreenPos, FIELD(uint32_t, self, 0x20), place < 0 ? 5 : place, place < 0 ? 2 : 0);
         i = FIELD(int, self, 0x28) > 0 ? 7 : 6;
         FIELD(uint32_t, number, 4) = CALL(sub_417f40, NUMBERS, i);
         int gap = OFFSET(NUMBERS, i);

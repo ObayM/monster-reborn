@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans slots 5..9 of both sides for card id 0x519 and triggers its effect when the flag bits allow */
-GAME_FN(0x59d5f0, CDECLCALL, uint32_t, sub_59d5f0, (void)) {
+GAME_FN(0x59d5f0, CDECLCALL, uint32_t, Field_RunSolemnWishes, (void)) {
     uint32_t result = 0;
     uint32_t side;
     for (side = 0; (int32_t)side < 2; side++) {

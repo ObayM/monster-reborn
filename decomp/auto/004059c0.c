@@ -27,7 +27,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
         uint32_t idx = b0 + aa * 0x351;
         uint32_t l18, t, dl;
         uint16_t l26, w;
-        CALL(CopyWord_5675c0, 0xa558b0, Player_Hand + idx * 4);
+        CALL(Card_Copy, 0xa558b0, Player_Hand + idx * 4);
         t = ((b0 | (b2 << 9)) << 6) | aa;
         t |= 0x16;
         w = (uint16_t)t;

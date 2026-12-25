@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans slots 5..9 of both players for card id 0x595 and fires two effect calls; returns 1 if any fired */
-GAME_FN(0x59d8f0, CDECLCALL, uint32_t, sub_59d8f0, (void)) {
+GAME_FN(0x59d8f0, CDECLCALL, uint32_t, Field_RunCardOfSafeReturn, (void)) {
     uint32_t result = 0;
     uint32_t i = 0;
     do {

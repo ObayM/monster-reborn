@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* returns 1 if any of several condition checks (for side param) is positive */
-GAME_FN(0x56d3f0, CDECLCALL, uint32_t, sub_56d3f0, (uint32_t param_1)) {
+/* Eye of Truth, Ceremonial Bell and Respect Play */
+GAME_FN(0x56d3f0, CDECLCALL, uint32_t, Player_HandIsShown, (uint32_t param_1)) {
     int32_t r;
     r = (int32_t)CALL(Field_CountActive, 1 - param_1, 0x445);
     if (r > 0) {

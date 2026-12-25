@@ -46,7 +46,7 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, EndPhase_Graverobber, (uint32_t param)) {
                         uint32_t id1 = CALL(Card_FromKind, 0x443);
                         CALL(Event_ShowCard, key, id1);
                         uint32_t id2 = CALL(Card_FromKind, 0x443) & 0xffff;
-                        CALL(sub_577bf0, key, (uint32_t)idx, 0, id2);
+                        CALL(Place_SendToGrave, key, (uint32_t)idx, 0, id2);
                     }
                 }
                 idx++;

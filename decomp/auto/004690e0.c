@@ -12,8 +12,8 @@ typedef struct { uint32_t pad; Item_4690e0 *first, *end, *cap; } Row_4690e0;
 #define LAST GAME_VAR(uint8_t *, 0x5f3398)
 #define CHOSEN GAME_VAR(uint8_t, 0x5f3395)
 #define BUSY GAME_VAR(uint8_t, 0x5f3394)
-#define KEY(k) CALL(sub_566450, GAME_VAR(uint32_t, 0x5f33bc), k)
-#define PRESSED(b) CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), b)
+#define KEY(k) CALL(Keys_IsHeld, GAME_VAR(uint32_t, 0x5f33bc), k)
+#define PRESSED(b) CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), b)
 
 static int count_4690e0(Row_4690e0 *row)
 {

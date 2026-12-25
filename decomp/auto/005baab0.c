@@ -245,7 +245,7 @@ GAME_FN(0x5baab0, CDECLCALL, uint32_t, Chain_AskPlayer, (uint16_t *param_1, uint
                 }
                 return 1;
             } else if (idx == 0xbu) {
-                CALL(sub_59fd60, 1u, 1u, (uint32_t)param_1);
+                CALL(Menu_DoActivate, 1u, 1u, (uint32_t)param_1);
                 if ((GAME_VAR(uint8_t, Menu_State) & 2u) != 0)
                     return 0;
 

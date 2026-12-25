@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a flag byte and scans five table entries, invoking 0x574f40 on matching entries. */
+/* Checks a flag byte and scans five table entries, invoking Place_TurnOverBy on matching entries. */
 GAME_FN(0x5852a0, CDECLCALL, uint16_t, sub_5852a0, (uint8_t *p)) {
     uint32_t esi;
     int32_t ebp;
@@ -35,7 +35,7 @@ GAME_FN(0x5852a0, CDECLCALL, uint16_t, sub_5852a0, (uint8_t *p)) {
 
         if ((FIELD(uint32_t, table, off) & 0xfff) != 0 &&
             (FIELD(uint8_t, flags, off) & 2) == 0) {
-            CALL(sub_574f40, p, ecx + 1, (uint32_t)ebp, 1);
+            CALL(Place_TurnOverBy, p, ecx + 1, (uint32_t)ebp, 1);
         }
 
         esi += 0x90;

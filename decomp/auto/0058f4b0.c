@@ -24,7 +24,7 @@ GAME_FN(0x58f4b0, CDECLCALL, uint32_t, sub_58f4b0, (uint8_t *p1, uint8_t *p2)) {
                 CALL(Event_Post, arg1, arg2, 1u, 0u);
 
                 uint32_t payload2 = (uint32_t)FIELD(uint16_t, p2, 2);
-                uint32_t result = CALL(sub_5778b0,
+                uint32_t result = CALL(Place_DestroyNegated,
                     (uint32_t)(uintptr_t)p1,
                     payload2 & 1u,
                     (payload2 >> 1) & 0x1fu

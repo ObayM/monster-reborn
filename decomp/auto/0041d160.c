@@ -106,7 +106,7 @@ GAME_FN(0x41d160, THISCALL, void, sub_41d160, (uint32_t self, uint32_t arg2, uin
                 uint32_t vt = FIELD(uint32_t, (void *)rec, 0);
                 uint32_t rptr2 = CALL(GetField24_418b50, rec, (uint32_t)(base + 0x38));
                 uint32_t c = ((uint32_t)FIELD(uint16_t, (void *)rptr2, 0) >> 6) & 0xffu;
-                uint32_t res = CALL(sub_570230, w2 & 1u, (w2 >> 1) & 0x1fu, c);
+                uint32_t res = CALL(Card_IdAt, w2 & 1u, (w2 >> 1) & 0x1fu, c);
                 CALL_THIS(FIELD(uint32_t, (void *)vt, 0x10), rec, res & 0xffffu);
             }
         }

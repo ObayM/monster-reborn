@@ -27,7 +27,7 @@ GAME_FN(0x59d090, CDECLCALL, uint32_t, Field_RunOrichalcosShunoros, (void)) {
                             } else {
                                 uint32_t a1 = (((uint32_t)slot & 0xff) << 8) | (player & 0xff);
                                 uint32_t a2 = (((uint32_t)iv & 0xff) << 8) | (c & 0xff);
-                                CALL(Event_Post_Flag, player, a1, a2, 8);
+                                CALL(Event_AddLink, player, a1, a2, 8);
                             }
                         }
                     }

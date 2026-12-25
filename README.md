@@ -75,7 +75,7 @@ Then open `http://127.0.0.1:8080`. The launcher supports fast mode, bundled deck
 
 ## Decomp
 
-Each decompiled function is declared with `GAME_FN(address, convention, return_type, name, (args))`. At startup the loader patches a jump over the original entry point so the game always stays playable while C replaces it piece by piece. Run `python3 tools/progress.py` to check current progress.
+Each decompiled function is declared with `GAME_FN(address, convention, return_type, name, (args))`. At startup the loader patches a jump over the original entry point so the game always stays playable while C replaces it piece by piece. Run `python3 tools/progress.py` to check current progress. The names of functions and globals are in `re/names.tsv`: change or add one there and `python3 tools/decomp/names.py` puts it into the sources (`CALL(Name, ...)` calls the function, `GAME_VAR(type, Name)` is the global).
 
 Correctness is verified by deterministic replay. Under `YGO_DET=1`, the core runs with a virtual clock, cooperative single-thread scheduling, and fixed heap/stack layouts, so the same input script produces identical frames, memory, and audio on every run. `YGO_STATE_TRACE=file` hashes them per frame, and every decompiled function must reproduce the original binary's trace byte-for-byte.
 

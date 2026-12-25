@@ -41,12 +41,15 @@ fn	00404140	String_AppendSub
 fn	00404230	Str_Unshare	
 fn	00404300	String_ConcatCStr_404300	
 fn	00404430	RegisterInitCallback_404430	
+fn	00404920	Command_ShowPhase	
 fn	00407e60	Slot_UpdateState	
 fn	00408210	InitCardIDs_408210	
+fn	00408470	Command_ChangeLife	gains life when gain isn't 0, loses it otherwise
 fn	00408a40	Command_408a40	
 fn	00408b90	Ref_Update	
-fn	00409700	TickCardState_409700	
+fn	00409700	Command_PutOnField	
 fn	0040a0a0	Container_AnyVirtualTrue	
+fn	0040a230	Command_LinkCard	
 fn	0040aa40	GameTickState_40aa40	
 fn	0040ad90	Slot_StateStep	
 fn	0040af10	Slot_RollEntry	
@@ -341,6 +344,10 @@ fn	004490c0	Counter_Advance_4490c0
 fn	00449570	Object_InitAndMaybeFree	
 fn	00449590	Object_Destructor	
 fn	00449d20	InitCallback_449d20	
+fn	00449d50	Replay_AddEvent	
+fn	00449df0	Replay_GetEvent	
+fn	00449e00	Replay_Advance	
+fn	00449e20	Replay_AtEnd	
 fn	00449e40	StrBuf_BuildAndForward	
 fn	00449ef0	Stream_XferRecord	
 fn	0044a830	ParseCtx_Run	
@@ -357,12 +364,15 @@ fn	0044b690	CharVec_Insert
 fn	0044b830	ByteCopy_44b830	
 fn	0044b860	FillByte_44b860	
 fn	0044b890	CopyByteIfNonNull_44b890	
+fn	0044b980	Duel_IsNetGame	
 fn	0044b990	GameMode_Is5Or7	
 fn	0044b9b0	State_Is6	
 fn	0044b9c0	GetGlobal_5f3290	
 fn	0044b9d0	SetGlobal_44b9d0	
+fn	0044b9e0	Match_AddResult	
 fn	0044ba10	List_AnyPredicateTrue_44ba10	
 fn	0044ba70	SetGlobalField_44ba70	
+fn	0044baa0	Duel_GetVersion	from the replay, or this program's own
 fn	0044bbe0	MegeFileName_Build	
 fn	0044bee0	Deck_ModeDispatch	
 fn	0044c3e0	DuelSubsystem_Ctor	
@@ -457,6 +467,7 @@ fn	0045bc00	DecArg_45bc00
 fn	0045bc20	Vector_InsertN_45bc20	
 fn	0045bdf0	Vec8_InsertN	
 fn	0045c110	RegisterStaticArrayDtor_45c110	
+fn	0045c140	Place_GetScreenPos	
 fn	0045c640	Vec8_PushSlot	
 fn	0045c840	Vec8_RemoveAt	
 fn	0045c9e0	CopyRange8_45c9e0	
@@ -642,6 +653,7 @@ fn	00480500	Text_DrawNumber
 fn	004809a0	DuelPhaseName_Ctor	
 fn	00481040	DuelPhase_Ctor	
 fn	00481420	DrawPhases_481420	
+fn	00481a10	Phase_GetClicked	the phase whose button was just clicked, or -1
 fn	00481aa0	RegisterInitCallback_481aa0	
 fn	00481e90	OwnedPtr_Release	
 fn	00481ec0	sub_481EC0	
@@ -705,6 +717,7 @@ fn	0048d0f0	Game_SetVec
 fn	0048d320	Ctor_48d320	
 fn	0048d720	UpdateFieldAction_48d720	
 fn	0048d9a0	False_48d9a0	
+fn	0048dd00	Chat_AddLine	
 fn	0048dd80	Tutorial_Reset	
 fn	0048e200	Ignore_48e200	
 fn	0048e210	Stage_LoadOrFinish	
@@ -1383,6 +1396,8 @@ fn	005661f0	Tree_LowerBound
 fn	005662e0	ScalarDeletingDestructor_5662e0	
 fn	00566330	PtrArray_Push	
 fn	00566350	Array_Get	
+fn	00566450	Keys_IsHeld	one of the keys set for this action is down
+fn	005664a0	Keys_IsPressed	one of the keys set for this action went down
 fn	005667c0	List_Clear_5667c0	
 fn	00566850	Window_Create	
 fn	00566c70	GetScreenResolution_566c70	
@@ -1399,8 +1414,8 @@ fn	00567360	List_RemoveByValue
 fn	005673c0	WndProcDispatch_5673c0	
 fn	005674a0	MaskFlags_5674a0	
 fn	005674e0	Card_SameName	Harpie Lady and Cyber Harpie Lady count as one, and so on
-fn	005675c0	CopyWord_5675c0	
-fn	005675d0	SwapDwords_5675d0	
+fn	005675c0	Card_Copy	
+fn	005675d0	Card_Swap	
 fn	005675f0	Card_IsToon	
 fn	00567620	Card_HasFlipEffect	
 fn	00567990	Card_IsEffectMonster	
@@ -1409,22 +1424,25 @@ fn	00567ad0	Card_IsFusion
 fn	00567b00	InList_567b00	
 fn	00567c90	InList_567c90	
 fn	00567f80	InList_567f80	
-fn	00568030	Card_IsSpecialId_568030	
-fn	005682d0	Card_IsSpecialId_5682d0	
+fn	00568030	Card_HasFieldEffect	the player can use its effect while it lies face up
+fn	005682d0	Card_HasHandEffect	the player can use its effect from the hand
 fn	00568310	Card_IsInSet	
 fn	005683f0	Card_CheckIdSet	
 fn	00568580	Card_IsSpecialId_568580	
 fn	005685c0	Card_IsUnplayable	
 fn	005687d0	Card_FindLocation	
+fn	00568ad0	Grave_FindCopy	finds a card by its number among the cards of the duel
 fn	00568b90	Card_GetMappedValue	
 fn	00568c00	Stack_Push	
 fn	00568ca0	CopyWordAndAdvance_568ca0	
 fn	00568d10	Fusion_AddCard	
+fn	00568d80	Deck_Shuffle	
 fn	00568fa0	Table_FindAndCopy	
 fn	00569010	List_RemoveAt	
 fn	005690d0	Table_FindAndRemove	
 fn	00569200	Array_RemoveMatch	
 fn	00569300	Deck_CountKind	
+fn	00569380	Deck_PutAllCards	fills the deck and the fusion deck at the start of a duel
 fn	005695e0	Place_RemoveLink	
 fn	00569660	Terrain_FromKind	1 to 14, which terrain a field spell makes
 fn	00569720	Field_FindFaceUpSpell	
@@ -1470,6 +1488,7 @@ fn	0056a960	Field_CountSetReadyIn
 fn	0056a9e0	Field_FindSetReady	
 fn	0056aa50	Field_CountSetReady	face-down spells and traps that may be used, of one kind or all
 fn	0056aa70	Field_CountSameName	
+fn	0056ab60	Place_AddLink	
 fn	0056b220	Terrain_Is	
 fn	0056b250	Place_FindEquipped	
 fn	0056b360	UnitTable_ReplaceId	
@@ -1482,6 +1501,7 @@ fn	0056bd80	Monster_CanFight	whether the first one may attack the second one
 fn	0056bf20	Monster_CanHitPlayer	
 fn	0056bfd0	Monster_AttacksDirectly	
 fn	0056c180	Monster_MarkAttacked	
+fn	0056c210	Monster_GetController	who should have this monster now
 fn	0056c460	Monster_IgnoresSpells	The Legendary Fisherman and Aquabizarre under Umi
 fn	0056c510	Place_CanBeTargeted	
 fn	0056c590	Grave_AddCard	
@@ -1496,18 +1516,22 @@ fn	0056ce40	Banished_CountMonsters
 fn	0056d010	EntryList_RemoveMatch	
 fn	0056d100	Table_FindMatch	
 fn	0056d190	List_RemoveEmpty	
+fn	0056d240	Hand_FindSpell	
 fn	0056d2c0	Hand_CountKind	
 fn	0056d340	Hand_FindKind	
 fn	0056d3c0	Player_GetFlagBit3	
+fn	0056d3f0	Player_HandIsShown	Eye of Truth, Ceremonial Bell and Respect Play
 fn	0056d460	Player_ShuffleWords	
 fn	0056d560	Place_FindAbsorbed	what Relinquished holds
+fn	0056d660	Place_CountLinkedKind	
 fn	0056d740	Place_CountAffecting	
 fn	0056d790	Place_CountAttached	how many cards of this kind on the table work on this one
 fn	0056d8d0	Place_CountAttachedBy	
 fn	0056da10	Place_FindMark	a mark is an effect that stays after its card is gone
 fn	0056daa0	Place_CountMarks	
 fn	0056db30	Place_HasMark	
-fn	0056db60	FindEntryByTag_56db60	
+fn	0056db60	Place_FindMarkTag	
+fn	0056dbe0	Place_HasMarkTag	
 fn	0056dc10	Place_FindLink	
 fn	0056dcc0	Field_CountAffected	
 fn	0056dd30	Monster_CalcStats	
@@ -1518,6 +1542,7 @@ fn	0056f9e0	Monster_Attribute
 fn	0056fb40	Place_AttachedTo	the place this card is equipped to or works on, 0xffff if none
 fn	0056fd40	CardAdjustOutcome_56fd40	
 fn	005700f0	Card_At	
+fn	00570230	Card_IdAt	
 fn	00570420	Card_IsFaceUp	
 fn	00570560	Place_CountCards	
 fn	00570670	Duel_SetFlag	
@@ -1532,6 +1557,7 @@ fn	00570a70	Player_CanNormalSummon
 fn	00570ac0	Player_CanSetMonster	
 fn	00570af0	Player_CanSpecialSummonTokens	
 fn	00570b40	Player_CanSpecialSummon	
+fn	00570bb0	Player_CanBanishGrave	Kycoo of the other player forbids it
 fn	00570be0	Hand_IsParasite	put there by Parasite Paracide, can't be discarded
 fn	00570c70	Player_FindStolenCard	taken with Graverobber
 fn	00570cf0	Command_570cf0	
@@ -1549,7 +1575,7 @@ fn	00571250	Command_571250
 fn	00571490	Command_571490	
 fn	00571670	Command_571670	
 fn	005718c0	Command_5718c0	
-fn	00571bc0	Command_571bc0	
+fn	00571bc0	Command_AddLink	
 fn	00571bf0	Command_571bf0	
 fn	00571c40	Command_571c40	
 fn	00571cd0	Command_571cd0	
@@ -1592,29 +1618,58 @@ fn	00573fb0	Player_AddClamped16
 fn	00574020	Command_574020	
 fn	005740e0	Command_5740e0	
 fn	00574230	Command_574230	
-fn	005747e0	Event_Post_Flag	
+fn	005743f0	Monster_SettleController	gives the monster to the player who should have it, or destroys it when there's no room
+fn	00574480	Monster_SettleEquips	destroys the equips that don't fit any more
+fn	005747e0	Event_AddLink	
 fn	00574810	Message6_574810	
+fn	00574890	Place_DropLink	
 fn	00574900	Place_PostMarkDrop	
 fn	00574960	Event_PostFlag	
+fn	00574990	Place_LinkEquip	
+fn	005749b0	Place_LinkCard	
 fn	00574ac0	Send_574ac0	
+fn	00574b50	Field_DropLinksTo	
+fn	00574b80	Monster_KeepController	a stolen monster that is turned face down stays with its new player
+fn	00574d10	Monster_DestroyAttached	
+fn	00574eb0	Monster_DestroyAbsorbed	
+fn	00574f40	Place_TurnOverBy	
+fn	00574f70	Place_TurnOver	
 fn	00575190	Monster_SwitchPositionBy	
 fn	00575210	Monster_SwitchPosition	
+fn	00575750	Place_MoveTo	
 fn	00575800	Event_PostValidatedPair	
 fn	00575970	Hand_Discard	
 fn	005759a0	Hand_Remove	
 fn	00575a10	Hand_Use	costs 2000 when the card was taken with Graverobber
 fn	00575a80	Card_Banish	
+fn	00575c40	Grave_ToHand	
 fn	00575e80	HandToDeck_575e80	
 fn	00576050	CardBank_FindAndPost	
+fn	00576110	Event_PutOnField	
 fn	00576200	Card_CanPlay	
+fn	00576300	Field_KeepAffected	leaves only the places this card can do something to
+fn	00576360	Place_MarkLeaving	also marks what goes together with it, like the letters of Destiny Board
+fn	00576940	Field_DestroyBy	
+fn	00576960	Field_SendCards	moves the cards in the places of the mask to the hand, the deck, the graveyard or out of play, returns which ones went
+fn	00576b30	Place_SendCard	
 fn	005777f0	Field_Destroy	the cards in the places of the mask (16 bits per player), destroyed by this player's card
 fn	00577840	Place_Destroy	
 fn	00577880	Place_DestroyBy	
-fn	00577ac0	Check_577ac0	
+fn	005778b0	Place_DestroyNegated	
+fn	005778f0	Place_Banish	
+fn	00577950	Place_BanishBy	
+fn	00577990	Place_ReturnToHandBy	
+fn	005779d0	Place_ReturnToHand	
+fn	00577a40	Field_ReturnToHandBy	
+fn	00577a60	Place_ReturnToDeckBy	
+fn	00577aa0	Field_ReturnToDeckBy	
+fn	00577ac0	Place_SendToOtherDeckBy	into the deck of the player who doesn't have it now
 fn	00577b30	Place_Tribute	
-fn	00577b90	BitTest_577b90	
-fn	00577c60	Flag_HasBit	
-fn	00577ca0	Check_577ca0	
+fn	00577b90	Place_UseAsMaterial	a fusion material goes to the graveyard
+fn	00577bf0	Place_SendToGrave	
+fn	00577c60	Place_SendToGraveBy	
+fn	00577ca0	Place_SendBy	
+fn	00577cf0	Monster_DestroyInBattle	
 fn	00578250	DestroyFighter_578250	
 fn	00578390	Event_ShowEffect	
 fn	005783c0	Event_ShowEffectAt	
@@ -1625,15 +1680,21 @@ fn	005784a0	Player_LoseLife
 fn	005784e0	Player_TakeDamage	
 fn	00578540	Battle_DealDamage	
 fn	005787f0	Player_GainLife	
+fn	00578860	Player_DrawCards	
+fn	00578b60	Player_Draw	
 fn	00578b80	Event_Post_578b80	
-fn	00579790	Dispatch_579790	
+fn	00578bb0	Deck_DiscardTop	
+fn	005796c0	Hand_ActivateSpell	puts it on the field and pays Chain Energy
+fn	00579790	Player_AddMark	
 fn	005797c0	Player_DropMark	
+fn	005797e0	Hand_PostShuffle	
 fn	00579810	Trigger_Hold	
 fn	00579890	Trigger_Release	
 fn	005798f0	Duel_ChangeFlag	
 fn	00579930	Player_ChangeFlag	
 fn	00579990	Place_ChangeFlag	
 fn	00579a00	Unit_CheckAttack	
+fn	00579ce0	Equip_FitsMonster	
 fn	0057a470	Pair_Check	
 fn	0057a6e0	CheckCardCondition_57a6e0	
 fn	0057aca0	Duel_CheckCardEligible	
@@ -1658,6 +1719,9 @@ fn	0057e650	Effect_CanUseSet	from the hand or a face-down place
 fn	0057e880	Card_CheckUsable	
 fn	0057ea00	CheckEntry_57ea00	
 fn	0057eac0	Card_TryPlay	
+fn	0057ec70	Place_CanUseFaceUp	
+fn	0057ed20	Place_CanUseSet	
+fn	0057edd0	Hand_CanUseCard	
 fn	0057ee80	Effect_CanQueue	
 fn	0057ef90	Player_HasChainable	
 fn	0057f130	Hand_HasEnough	that many cards besides one, to discard
@@ -1766,11 +1830,12 @@ fn	00596910	Ask_596910
 fn	00596be0	Card_ProcessState	
 fn	00597030	Ask_597030	
 fn	00597270	Card_RunStateAction	
-fn	00597e90	StateMachine_Step_597e90	
+fn	00597e90	Chain_AskTriggered	asks whether to use an effect that was just set off
 fn	00598590	Trigger_Post	something happened that cards may answer to
 fn	005986a0	Chain_Ask	asks whether to chain a card to the one just played, lets the player pick it and puts it on the chain. 1 when it's over
 fn	00598b50	Card_IsLasting	continuous and equip cards, they only work while they're out
 fn	00598c40	Card_IsNegated	
+fn	00598d70	Field_UpdateNegation	Jinzo, Sorcerer of Dark Magic, Imperial Order, The Emperor's Holiday and Harpie Lady 2
 fn	00598ed0	Card_FindSlotById	
 fn	00598f30	Side_HasMatchingCard	
 fn	00598ff0	Table_SumLookup	
@@ -1778,13 +1843,21 @@ fn	00599570	SubsetSum_Check
 fn	00599840	GetHighByte_a55c8a	
 fn	00599e30	Selection_Build	
 fn	0059c8d0	Tile_Setup	
+fn	0059ca20	Field_RunCastleOfDarkIllusions	
 fn	0059cb10	Field_RunJenis	500 life for each one out when a monster is summoned
+fn	0059cbb0	Field_RunDragonCaptureJar	
 fn	0059ccf0	CheckFlags_PostEvent	
-fn	0059ce90	Field_RunMagicThorn	
+fn	0059cd70	Field_RunCallOfTheDark	
+fn	0059ce90	Field_CountMagicThorn	
+fn	0059cf30	Field_RunMagicThorn	
 fn	0059d040	Player_PayChainEnergy	
 fn	0059d090	Field_RunOrichalcosShunoros	
 fn	0059d240	Field_RunForcedRequisition	
 fn	0059d370	Card_DispatchEvent	
+fn	0059d5f0	Field_RunSolemnWishes	
+fn	0059d790	Field_RunCoffinSeller	
+fn	0059d8f0	Field_RunCardOfSafeReturn	
+fn	0059dab0	Field_RunRapidFireMagician	
 fn	0059dbe0	Effect_Find	
 fn	0059dc50	Effect_IsTarget	
 fn	0059dca0	Effect_CountTargets	
@@ -1795,6 +1868,10 @@ fn	0059de70	Effect_AskTarget
 fn	0059deb0	Effect_Run	
 fn	0059def0	Card_GraveSummonCost	how many monsters from the graveyard this one takes to be summoned
 fn	0059df40	Duel_StateStep	
+fn	0059fd30	Menu_DoFlipSummon	
+fn	0059fd60	Menu_DoActivate	
+fn	0059ff00	Menu_DoSwitchPosition	
+fn	0059ff50	Menu_DoSearchCard	
 fn	0059ff90	EndPhase_FindSearchCard	
 fn	005a0010	Menu_CanViewPile	
 fn	005a0070	Menu_CanUsePile	
@@ -1806,6 +1883,7 @@ fn	005a02a0	Hand_GetActions	what may be done with a hand card: 8 activate, 0x10 
 fn	005a0530	Monster_GetActions	2 flip summon, 4 attack, 8 use its effect, 0x20 to defense position, 0x40 to attack position
 fn	005a0800	Monster_CanUseEffect	
 fn	005a08f0	Spell_GetActions	
+fn	005a0cd0	Menu_RunAtCursor	the menu next to the card under the pointer, 1 while it's open
 fn	005a0d60	Player_UpdateAttackers	
 fn	005a0dd0	Player_CanBattle	
 fn	005a0e30	Battle_RememberTargets	
@@ -2493,6 +2571,7 @@ var	00a53cc0	Save_Data
 var	00a53ccc	Trunk_Cards	
 var	00a54db8	Record_Results	
 var	00a54e54	Input_Pressed	
+var	00a54e58	Input_Held	
 var	00a54e5c	Duel_Seats	bit 0 the player on the screen, bits 1 and 2 which players the computer plays
 var	00a54e60	Deck_Main	
 var	00a54f00	Deck_Side	

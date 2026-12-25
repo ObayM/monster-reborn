@@ -2,7 +2,7 @@
 
 /* constructs the dice-effect object, its subobjects, path strings, and state fields */
 static void Call64Store_45c140(volatile uint32_t *dst, uint32_t a, uint32_t b, uint32_t c) {
-    unsigned long long r = CALL64(sub_45c140, a, b, c);
+    unsigned long long r = CALL64(Place_GetScreenPos, a, b, c);
     dst[0] = (uint32_t)r;
     dst[1] = (uint32_t)(r >> 32);
 }

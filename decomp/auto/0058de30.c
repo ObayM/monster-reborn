@@ -25,7 +25,7 @@ GAME_FN(0x58de30, CDECLCALL, uint32_t, Event_PostFromTable, (Unk58de30 *p)) {
             uint32_t arg1 = (uint32_t)(p->b2 & 1);
             uint32_t arg2 = (uint32_t)p->w0;
             uint32_t arg3 = ((((uint32_t)w >> 1) & 7u) << 8) | (uint32_t)(w & 1u);
-            eax = CALL(Event_Post_Flag, arg1, arg2, arg3, 3);
+            eax = CALL(Event_AddLink, arg1, arg2, arg3, 3);
         } else {
             eax = val;
         }

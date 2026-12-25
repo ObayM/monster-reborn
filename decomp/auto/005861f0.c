@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a bit mask from up to two looked-up values and applies it through sub_577a40 */
+/* Builds a bit mask from up to two looked-up values and applies it through Field_ReturnToHandBy */
 GAME_FN(0x5861f0, CDECLCALL, uint16_t, sub_5861f0, (uint8_t *self))
 {
     uint8_t *obj = self;
@@ -26,6 +26,6 @@ GAME_FN(0x5861f0, CDECLCALL, uint16_t, sub_5861f0, (uint8_t *self))
         } while (i < (int32_t)((uint32_t)FIELD(uint16_t, obj, 0x4) >> 13));
     }
 
-    CALL(sub_577a40, obj, mask);
+    CALL(Field_ReturnToHandBy, obj, mask);
     return 0;
 }

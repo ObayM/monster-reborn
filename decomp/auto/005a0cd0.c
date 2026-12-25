@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Update a game state flag word (Menu_State/Menu_Cursor) depending on the result of a status check; returns 1 if active, 0 otherwise */
-GAME_FN(0x5a0cd0, CDECLCALL, uint32_t, sub_5a0cd0, (void)) {
+/* the menu next to the card under the pointer, 1 while it's open */
+GAME_FN(0x5a0cd0, CDECLCALL, uint32_t, Menu_RunAtCursor, (void)) {
     if (CALL(Cursor_IsOnCard) != 0 && (GAME_VAR(uint8_t, Input_Pressed) & 2) == 0) {
         if (CALL(Cursor_HasMoved) != 0 || (GAME_VAR(uint8_t, Menu_State) & 1) == 0) {
             GAME_VAR(uint16_t, Menu_Cursor) = GAME_VAR(uint16_t, Menu_Cursor) & 0xff00;

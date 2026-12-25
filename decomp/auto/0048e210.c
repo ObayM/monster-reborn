@@ -29,7 +29,7 @@ GAME_FN(0x48e210, THISCALL, void, Stage_LoadOrFinish, (uint32_t self, uint32_t p
 
     {
         uint32_t ctrl = FIELD(uint32_t, self, 0xc);
-        r = CALL(sub_5664a0, ctrl + 0x410, 6);
+        r = CALL(Keys_IsPressed, ctrl + 0x410, 6);
     }
 
     if ((r & 0xff) == 0) {

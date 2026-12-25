@@ -11,7 +11,7 @@ GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t p
     CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&loc[2], (uint32_t)(uintptr_t)&loc[1]);
 
     if (p2 - 0xb > 3) {
-        r = CALL64(sub_45c140, p1, p2, p3);
+        r = CALL64(Place_GetScreenPos, p1, p2, p3);
     } else if (p2 == 0xb) {
         uint32_t *q;
         r = CALL64(sub_45c280, p1, p2, p3);
@@ -21,9 +21,9 @@ GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t p
         q = (uint32_t *)(uintptr_t)CALL_THIS(AT_Cursor_GetHandOffset, self, (uint32_t)(uintptr_t)&loc[5], p1);
         return CALL_THIS(AT_sub_47fc80, loc[0], q[0] + lo, hi + q[1]);
     } else if (p2 == 0xd) {
-        r = CALL64(sub_45c140, p1, p2, 0);
+        r = CALL64(Place_GetScreenPos, p1, p2, 0);
     } else {
-        r = CALL64(sub_45c140, p1, p2, 1);
+        r = CALL64(Place_GetScreenPos, p1, p2, 1);
     }
     lo = (uint32_t)r;
     hi = (uint32_t)(r >> 32);

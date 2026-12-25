@@ -47,7 +47,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
                 p += 0x10;
             } while (p != end);
         }
-        CALL(sub_56ab60,
+        CALL(Place_AddLink,
                    (uint32_t)GAME_VAR(uint16_t, 0xa550a4),
                    (uint32_t)GAME_VAR(uint16_t, 0xa550a2),
                    1);

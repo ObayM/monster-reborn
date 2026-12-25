@@ -51,5 +51,5 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32
     rec[2] = c;
     rec[0] = a;
     rec[1] = b;
-    CALL(sub_449d50, rec);
+    CALL(Replay_AddEvent, rec);
 }

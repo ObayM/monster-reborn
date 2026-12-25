@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* resolves a card action for a side (param_1 & 1): fetches the slot's card, forces result 10 for a type-0x16/2 card, then posts the event */
-GAME_FN(0x5796c0, CDECLCALL, uint32_t, sub_5796c0, (uint32_t side, int32_t idx, uint32_t extra)) {
+/* puts it on the field and pays Chain Energy */
+GAME_FN(0x5796c0, CDECLCALL, uint32_t, Hand_ActivateSpell, (uint32_t side, int32_t idx, uint32_t extra)) {
     uint32_t res = CALL(Field_FindFreeSpellZone, side);
     uint32_t s = side & 1;
     uint32_t card = GAME_VAR(uint32_t, Player_Hand + (uint32_t)(idx + (int32_t)(s * 0x351)) * 4) & 0xfff;

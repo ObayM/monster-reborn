@@ -34,7 +34,7 @@ GAME_FN(0x41b250, THISCALL, uint32_t, Scroll_Update, (uint32_t self)) {
         }
     }
 
-    uint32_t raw = CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x17);
+    uint32_t raw = CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 0x17);
     if ((uint8_t)raw != 0) {
         obj = FIELD(uint32_t, self, 0x1dc);
         if (FIELD(uint8_t, obj, 0x3c) == 0) return obj;
@@ -42,7 +42,7 @@ GAME_FN(0x41b250, THISCALL, uint32_t, Scroll_Update, (uint32_t self)) {
         return obj;
     }
 
-    raw = CALL(sub_5664a0, GAME_VAR(uint32_t, 0x5f33bc), 0x18);
+    raw = CALL(Keys_IsPressed, GAME_VAR(uint32_t, 0x5f33bc), 0x18);
     if ((uint8_t)raw == 0) return raw;
     obj = FIELD(uint32_t, self, 0x1dc);
     if (FIELD(uint8_t, obj, 0x3c) == 0) return obj;

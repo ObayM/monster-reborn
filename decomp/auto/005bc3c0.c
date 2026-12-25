@@ -32,7 +32,7 @@ GAME_FN(0x5bc3c0, CDECLCALL, uint32_t, Duel_Finish, (void)) {
         }
         {
             uint32_t s = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) >> 6) & 3;
-            CALL(sub_44b9e0, s);
+            CALL(Match_AddResult, s);
         }
         {
             uint32_t s = (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) >> 6) & 3;

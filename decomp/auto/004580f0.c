@@ -4,7 +4,7 @@
 static void Call45c140_Ret64(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, uint32_t *hi)
 {
     unsigned long long r =
-        CALL64(sub_45c140, a, b, c);
+        CALL64(Place_GetScreenPos, a, b, c);
     *lo = (uint32_t)r;
     *hi = (uint32_t)(r >> 32);
 }

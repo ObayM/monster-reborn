@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
-/* handles a game message (0xfc64-0xfc67): updates state locally, or sends it over the network when 0x44b980 returns nonzero */
+/* handles a game message (0xfc64-0xfc67): updates state locally, or sends it over the network when Duel_IsNetGame returns nonzero */
 GAME_FN(0x461210, THISCALL, void, sub_461210, (uint32_t self, int32_t msg)) {
     uint16_t buf[2];
     int32_t r;
     int32_t t;
     uint32_t u;
 
-    if (CALL(sub_44b980) == 0) {
+    if (CALL(Duel_IsNetGame) == 0) {
         if (msg == 0xfc64) {
             FIELD(uint32_t, self, 0xa4) = 1;
             return;

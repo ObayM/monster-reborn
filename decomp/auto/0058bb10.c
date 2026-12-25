@@ -17,7 +17,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
     }
 
     case 0x78: {
-        uint32_t uVar6 = CALL(sub_56d3f0, uVar7);
+        uint32_t uVar6 = CALL(Player_HandIsShown, uVar7);
         CALL(Player_ChangeFlag, uVar7, 3u, uVar6);
 
         uint16_t oldst = GAME_VAR(uint16_t, Ask_RunStep);
@@ -142,7 +142,7 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
             FIELD(uint16_t, param_1, 12) = 0;
             FIELD(uint16_t, param_1, 10) = 0;
 
-            uint32_t mask = CALL(sub_577a40, param_1, 0x1f001fu);
+            uint32_t mask = CALL(Field_ReturnToHandBy, param_1, 0x1f001fu);
             uint32_t ch;
 
             for (ch = 0; ch < 2; ch++) {

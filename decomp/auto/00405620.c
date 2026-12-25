@@ -110,7 +110,7 @@ GAME_FN(0x405620, CDECLCALL, void, sub_405620, (void)) {
         edx1 <<= 4;
         edx1 += ecx1;
         uint32_t edi1 = a + edx1 * 4;
-        CALL(CopyWord_5675c0, 0xa558b0, Place_Card + edi1);
+        CALL(Card_Copy, 0xa558b0, Place_Card + edi1);
         uint32_t cp = GAME_VAR(uint32_t, 0xa558b0);
         uint32_t d = ((uint32_t)*(uint8_t *)(Place_Flags + edi1)) << 8;
         ebx &= 1;

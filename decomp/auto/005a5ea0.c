@@ -42,7 +42,7 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, Standby_InterdimensionalMatter, (uint32_t
         uint32_t tmp = CALL(Card_FromKind, 0x527);
 
         CALL(Event_ShowCard, param_1, tmp);
-        CALL(sub_576110, low, 0x0f, (uint32_t)b1, bit, high,
+        CALL(Event_PutOnField, low, 0x0f, (uint32_t)b1, bit, high,
                    ((uint32_t)b2 >> 1) & 1, ((uint32_t)b2 >> 2) & 1);
 
         if (bit != low) {

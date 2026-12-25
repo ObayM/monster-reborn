@@ -6,7 +6,7 @@ GAME_FN(0x461370, THISCALL, uint8_t, sub_461370, (uint32_t *self_)) {
     uint16_t buf[16];
     uint32_t r, idx, v;
 
-    r = CALL(sub_44b980);
+    r = CALL(Duel_IsNetGame);
     if (r == 0) {
         return 1;
     }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* builds a small request record from (a, b, c) and passes it to FUN_0057e650 */
-GAME_FN(0x57ed20, CDECLCALL, uint32_t, sub_57ed20, (uint32_t a, uint32_t b, uint32_t c)) {
+GAME_FN(0x57ed20, CDECLCALL, uint32_t, Place_CanUseSet, (uint32_t a, uint32_t b, uint32_t c)) {
     uint16_t loc[10];
     uint32_t v;
     uint16_t t;

@@ -30,5 +30,5 @@ GAME_FN(0x568ed0, CDECLCALL, void, sub_568ed0, (uint32_t param_1, uint32_t param
     uint32_t c849 = 849u * idx;
     uint32_t a = Player_Deck + (c849 + r) * 4u;
     uint32_t b = Player_Deck + (c849 + i) * 4u;
-    CALL(SwapDwords_5675d0, a, b);
+    CALL(Card_Swap, a, b);
 }

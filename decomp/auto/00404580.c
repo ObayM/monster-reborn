@@ -38,7 +38,7 @@ GAME_FN(0x404580, CDECLCALL, void, sub_404580, (void)) {
             CALL(SharedRef_Dtor_40c240, (uint32_t)loc);
         }
 
-        if (CALL(sub_44b980) != 0) {
+        if (CALL(Duel_IsNetGame) != 0) {
             obj = CALL(new_54a1d0, 0xa4);
             if (obj != 0) obj = CALL(sub_456100, obj);
             ctx = GAME_VAR(uint32_t, 0x5f3280);

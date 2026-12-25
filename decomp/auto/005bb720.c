@@ -32,7 +32,7 @@ static void RunCase66_5bb720(void) {
             uint32_t off = p * 0xd44u + idx * 0x90u;
             if ((*(uint32_t *)(uintptr_t)(Place_Card + off) & 0xfffu) != 0u &&
                 (*(uint8_t *)(uintptr_t)(Place_State + off) & 4u) != 0u) {
-                CALL(Flag_HasBit, block, p, idx);
+                CALL(Place_SendToGraveBy, block, p, idx);
             }
         }
     }
@@ -120,7 +120,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
                 (*(uint8_t *)(uintptr_t)(esi + 4u) & 2u) != 0u) {
                 uint32_t block = Chain_Links +
                     (uint32_t)GAME_VAR(uint16_t, Chain_Count) * 0x14u;
-                CALL(sub_5778b0,
+                CALL(Place_DestroyNegated,
                     block,
                     (uint32_t)(field & 1u),
                     (uint32_t)((field >> 1) & 0x1fu)

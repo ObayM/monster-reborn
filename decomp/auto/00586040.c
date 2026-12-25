@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* builds a bitmask from card lookups and reports it via sub_576940; always returns 0 */
+/* builds a bitmask from card lookups and reports it via Field_DestroyBy; always returns 0 */
 GAME_FN(0x586040, CDECLCALL, uint16_t, Card_BuildMask, (uint8_t *obj)) {
     uint16_t flags = FIELD(uint16_t, obj, 4);
     if ((flags & 4) == 0) {
@@ -20,7 +20,7 @@ GAME_FN(0x586040, CDECLCALL, uint16_t, Card_BuildMask, (uint8_t *obj)) {
                 flags = FIELD(uint16_t, obj, 4);
             } while (i < (int32_t)((uint32_t)flags >> 13));
         }
-        CALL(sub_576940, (uint16_t *)obj, acc);
+        CALL(Field_DestroyBy, (uint16_t *)obj, acc);
     }
     return 0;
 }

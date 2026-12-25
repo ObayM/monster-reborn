@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* scans a per-owner slot list backwards and posts a card event when a matching card is found */
-GAME_FN(0x574b80, CDECLCALL, void, sub_574b80, (uint32_t arg1, uint32_t arg2))
+/* a stolen monster that is turned face down stays with its new player */
+GAME_FN(0x574b80, CDECLCALL, void, Monster_KeepController, (uint32_t arg1, uint32_t arg2))
 {
     uint32_t flag = arg1 & 1u;
     uint32_t count = *(const uint16_t *)(uintptr_t)(Place_LinkCount + arg2 * 0x90u + flag * 0xd44u);

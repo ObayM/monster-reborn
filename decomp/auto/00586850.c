@@ -14,6 +14,6 @@ GAME_FN(0x586850, CDECLCALL, uint16_t, sub_586850, (uint8_t *param)) {
     shift = (0x10u - ((uint32_t)(param[2] & 1) << 4)) & 31u;
     value = 0x7e0u << shift;
 
-    CALL(sub_576940, param, value);
+    CALL(Field_DestroyBy, param, value);
     return 0x7f;
 }

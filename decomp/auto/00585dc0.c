@@ -15,6 +15,6 @@ GAME_FN(0x585dc0, CDECLCALL, uint32_t, Card_ProcessField, (uint8_t *p)) {
 
     uint32_t r = CALL(Card_FromKind, 0x228, a2, a3);
     uint32_t flag = *(uint8_t *)(p + 2) & 1;
-    uint32_t e = CALL(Event_Post_Flag, flag, r, a2, a3);
+    uint32_t e = CALL(Event_AddLink, flag, r, a2, a3);
     return e & 0xffff0000u;
 }

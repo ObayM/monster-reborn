@@ -15,6 +15,6 @@ GAME_FN(0x5853b0, CDECLCALL, uint32_t, sub_5853b0, (uint8_t *self)) {
             }
         }
     }
-    uint32_t r = CALL(sub_576940, (uint32_t)self, mask);
+    uint32_t r = CALL(Field_DestroyBy, (uint32_t)self, mask);
     return r & 0xffff0000u;
 }

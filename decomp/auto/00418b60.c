@@ -9,7 +9,7 @@ GAME_FN(0x418b60, THISCALL, void, Anim_Update, (uint8_t *self)) {
 
     if (FIELD(uint8_t, self, 0x22) == 0) {
         uint32_t v = FIELD(uint16_t, self, 0x24);
-        uint64_t r = CALL64(sub_45c140, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
+        uint64_t r = CALL64(Place_GetScreenPos, v & 1, (v >> 1) & 0x1f, (v >> 6) & 0xff);
         FIELD(uint32_t, self, 0x38) = (uint32_t)r;
         FIELD(uint32_t, self, 0x3c) = (uint32_t)(r >> 32);
     }

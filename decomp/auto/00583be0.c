@@ -9,7 +9,7 @@ GAME_FN(0x583be0, CDECLCALL, uint16_t, Effect_583be0, (uint8_t *card))
         uint32_t places = 0;
         for (uint32_t player = 0; player < 2; player++)
             for (uint32_t i = 5; i < 10; i++) if (KIND(ID(PLACE(player, i))) == 0x148 && PLACE(player, i)[6] & 2) places |= 1u << (player * 16 + i);
-        CALL(sub_576940, card, places);
+        CALL(Field_DestroyBy, card, places);
         return places ? 0x7f : 1;
     }
     case 0x7f:

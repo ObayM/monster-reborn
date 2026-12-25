@@ -37,7 +37,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
         for (outer = 0; outer < 2; outer++) {
             for (inner = 0; inner < 5; inner++) {
                 if (CALL(sub_56f5c0, B, A, outer, inner) != 0) {
-                    uint64_t v = CALL64(sub_45c140, outer, inner, 0);
+                    uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                     StorePair64At(gf, 0x30, v);
                     CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 5);
                 }
@@ -57,7 +57,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                                 uint32_t d = *(uint32_t *)base;
                                 uint32_t cond = (w >> 1) & ~(d >> 5) & ~(d >> 1) & 1u;
                                 if (cond != 0) {
-                                    uint64_t v = CALL64(sub_45c140, outer, inner, 0);
+                                    uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                                     StorePair64At(gf, 0x30, v);
                                     CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 2);
                                 }
@@ -75,7 +75,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
             uint32_t sRet = CALL(Field_CountActiveBoth, 0x536);
             uint32_t diff = sRet - flag;
             if ((int32_t)diff > 0) {
-                uint64_t v = CALL64(sub_45c140, B, A, 0);
+                uint64_t v = CALL64(Place_GetScreenPos, B, A, 0);
                 StorePair64At(gf, 0x30, v);
                 CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 4);
             }
@@ -84,7 +84,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
         {
             int32_t idx = (int32_t)CALL(sub_56f430, B, A);
             if (idx >= 0) {
-                uint64_t v = CALL64(sub_45c140, (uint32_t)idx, 10, 0);
+                uint64_t v = CALL64(Place_GetScreenPos, (uint32_t)idx, 10, 0);
                 StorePair64At(gf, 0x30, v);
                 CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 3);
             }
@@ -98,7 +98,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     (*(uint8_t *)(base + 6) & 2) != 0) {
                     int32_t idx = (int32_t)CALL(sub_56f430, outer, inner);
                     if (idx >= 0) {
-                        uint64_t v = CALL64(sub_45c140, outer, inner, 0);
+                        uint64_t v = CALL64(Place_GetScreenPos, outer, inner, 0);
                         StorePair64At(gf, 0x30, v);
                         CALL(sub_40e1f0, self, param2, (uint32_t *)(gf + 0x30), 3);
                     }
@@ -145,7 +145,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     uint32_t sel = *(volatile uint32_t *)(gf + 0x28);
                     if (H >= 5) sel = 2;
                     {
-                        uint64_t v = CALL64(sub_45c140, L, H, 0);
+                        uint64_t v = CALL64(Place_GetScreenPos, L, H, 0);
                         *(volatile uint32_t *)(gf + 0x1c) = (uint32_t)v;
                         *(volatile uint32_t *)(gf + 0x20) = (uint32_t)(v >> 32);
                         CALL(sub_40e1f0, self, param2,
@@ -155,7 +155,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     uint32_t sel = *(volatile uint32_t *)(gf + 0x28);
                     if (H >= 5) sel = 1;
                     {
-                        uint64_t v = CALL64(sub_45c140, L, H, 0);
+                        uint64_t v = CALL64(Place_GetScreenPos, L, H, 0);
                         StorePair64At(gf, 0x30, v);
                         CALL(sub_40e1f0, self, param2,
                                   (uint32_t *)(gf + 0x30), sel);
@@ -180,7 +180,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                     uint32_t lowNib = ctrl & 0xfu;
                     uint16_t wdi = *(uint16_t *)(ep - 0x40);
 
-                    uint64_t v = CALL64(sub_45c140, outer, col, 0);
+                    uint64_t v = CALL64(Place_GetScreenPos, outer, col, 0);
                     StorePair64At(gf, 0x30, v);
 
                     if (A < 5) {
@@ -224,7 +224,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                         if ((uint16_t)id == 0x148u &&
                             (*(uint8_t *)(Place_Flags + C) & 2) != 0 &&
                             (*(uint8_t *)(Place_State + C) & 0x20) == 0) {
-                            uint64_t v = CALL64(sub_45c140, outer, col, 0);
+                            uint64_t v = CALL64(Place_GetScreenPos, outer, col, 0);
                             StorePair64At(gf, 0x38, v);
                             CALL(sub_40e1f0, self, param2,
                                       (uint32_t *)(gf + 0x38), 2);
@@ -233,7 +233,7 @@ GAME_FN(0x40e260, THISCALL, void, sub_40e260, (uint8_t *self, uint8_t *param2)) 
                 }
 
                 if (CALL(sub_56f5c0, outer, col, B, A) != 0) {
-                    uint64_t v = CALL64(sub_45c140, outer, col, 0);
+                    uint64_t v = CALL64(Place_GetScreenPos, outer, col, 0);
                     StorePair64At(gf, 0x40, v);
                     CALL(sub_40e1f0, self, param2,
                               (uint32_t *)(gf + 0x40), 5);

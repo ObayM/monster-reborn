@@ -84,7 +84,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
             } while (cur != end);
         }
         CALL(sub_5c3bf5, edi);
-        CALL(sub_568d80, esi, 3);
+        CALL(Deck_Shuffle, esi, 3);
         CALL(sub_408b20, esi);
         uint32_t v = GAME_VAR(uint32_t, Command_State) & ~0x4000u;
         GAME_VAR(uint32_t, Command_State) = v;

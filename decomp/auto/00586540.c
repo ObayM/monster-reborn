@@ -22,6 +22,6 @@ GAME_FN(0x586540, CDECLCALL, uint32_t, sub_586540, (uint32_t param_1)) {
         shift += 0x10;
         row++;
     } while (shift < 0x20);
-    r = CALL(sub_576940, param_1, mask);
+    r = CALL(Field_DestroyBy, param_1, mask);
     return r & 0xffff0000u;
 }

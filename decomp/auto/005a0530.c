@@ -31,7 +31,7 @@ GAME_FN(0x5a0530, CDECLCALL, uint32_t, Monster_GetActions, (uint32_t param_1, ui
         if ((FIELD(uint8_t, Place_Flags, off) & 2) == 0) return 0;
         id = CALL(Card_Kind, param_1) & 0xffff;
         if (id != 0x1a0 && id != 0x243) return 0;
-        if (CALL(sub_57ec70, param_2, param_3, param_1 & 0xffff) != 0) return 8;
+        if (CALL(Place_CanUseFaceUp, param_2, param_3, param_1 & 0xffff) != 0) return 8;
         return 0;
     }
     case 2:

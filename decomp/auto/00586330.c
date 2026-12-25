@@ -59,13 +59,13 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     uint32_t p2_ev1 = (ret2 & 0xffff0000u) | FIELD(uint16_t, param_1, 0);
     uint32_t p3_ev1 = (u5 << 8) | oldflag;
     uint32_t p4_ev1 = (outlow << 8) | 0x0du;
-    uint32_t ret3 = CALL(Event_Post_Flag, oldflag, p2_ev1, p3_ev1, p4_ev1);
+    uint32_t ret3 = CALL(Event_AddLink, oldflag, p2_ev1, p3_ev1, p4_ev1);
 
     uint32_t p1_ev2 = *(uint32_t *)(frame + 0x18);
     uint32_t p2_ev2 = (ret3 & 0xffff0000u) | FIELD(uint16_t, param_1, 0);
     uint32_t p3_ev2 = (outhigh << 8) | *(uint32_t *)(frame + 0x10);
     uint32_t p4_ev2 = (oldflag << 8) | 0x0du;
-    CALL(Event_Post_Flag, p1_ev2, p2_ev2, p3_ev2, p4_ev2);
+    CALL(Event_AddLink, p1_ev2, p2_ev2, p3_ev2, p4_ev2);
 
     CALL(Event_PostValidatedPair, oldflag, p3_ev1, p3_ev2);
     return 0;

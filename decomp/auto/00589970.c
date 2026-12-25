@@ -6,6 +6,6 @@ GAME_FN(0x589970, CDECLCALL, uint16_t, sub_589970, (uint8_t *p1)) {
         return 0;
     if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80)
         return 0;
-    CALL(sub_576940, (uint16_t *)p1, 0x7ff07ff);
+    CALL(Field_DestroyBy, (uint16_t *)p1, 0x7ff07ff);
     return 0x7f;
 }

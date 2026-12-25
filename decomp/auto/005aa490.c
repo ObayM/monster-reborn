@@ -116,7 +116,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
     lc4 = (side == (uint32_t)((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) ? 1 : 0;
     GAME_VAR(uint8_t, 0xa55040) |= 1;
 
-    if (CALL(sub_44b980) == 0) {
+    if (CALL(Duel_IsNetGame) == 0) {
         if (flags & 0x10000) {
             if (cur == 0xd) side ^= 1;
             CALL(Cursor_Set, side, 0xd, 0);
@@ -150,7 +150,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, Cursor_MoveByKeys, (void)) {
             }
             if (CALL(sub_479b30) != 0) local_8 += 0xc;
             r = CALL(Dialog_Text, (local_8 & 0xffff) + 0x9c4);
-            CALL(sub_48dd00, 0, r);
+            CALL(Chat_AddLine, 0, r);
             CALL(Net_Send, 0xf006, (uint32_t)&local_8, 2);
         }
     }

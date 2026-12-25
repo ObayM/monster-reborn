@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* builds a bitmask over 2 x 11 slots (bit = i*16+j), keeping bits from mask whose check call returns nonzero */
-GAME_FN(0x576300, CDECLCALL, uint32_t, sub_576300, (uint32_t a, uint32_t mask, uint32_t c)) {
+/* leaves only the places this card can do something to */
+GAME_FN(0x576300, CDECLCALL, uint32_t, Field_KeepAffected, (uint32_t a, uint32_t mask, uint32_t c)) {
     uint32_t result = 0;
     int32_t i, j;
     for (i = 0; i < 2; i++) {

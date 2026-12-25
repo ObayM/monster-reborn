@@ -15,7 +15,7 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
         al = (al + 4u) & 0xfu;
         uint32_t a3 = (al << 4) | 3u;
         uint32_t a2 = (uint32_t)(*(uint16_t *)p);
-        CALL(Dispatch_579790, esi, a2, a3);
+        CALL(Player_AddMark, esi, a2, a3);
         return 0;
     }
 

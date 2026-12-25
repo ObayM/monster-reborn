@@ -41,7 +41,7 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, EffectSummonCtor_44fcc0, (uint32_t self, u
 
     {
         uint32_t v = (uint32_t)*(uint16_t *)(uintptr_t)param3;
-        uint64_t r = CALL64(sub_45c140, v & 1u, (v >> 1) & 0x1fu, (v >> 6) & 0xffu);
+        uint64_t r = CALL64(Place_GetScreenPos, v & 1u, (v >> 1) & 0x1fu, (v >> 6) & 0xffu);
         *(uint32_t *)(s + 0x14) = (uint32_t)r;
         *(uint32_t *)(s + 0x18) = (uint32_t)(r >> 32);
         *(uint16_t *)(s + 0x1c) = (uint16_t)v;

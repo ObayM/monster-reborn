@@ -44,7 +44,7 @@ GAME_FN(0x591210, CDECLCALL, uint16_t, sub_591210, (EventSource_591210 *src)) {
     p4 = ((ret & 0xffu) << 8) | 0xcu;
 
     firstArg = (uint32_t)src->mode & 1u;
-    CALL(Event_Post_Flag, firstArg, p2, r, p4);
+    CALL(Event_AddLink, firstArg, p2, r, p4);
 
     return 0;
 }

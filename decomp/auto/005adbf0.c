@@ -30,7 +30,7 @@ GAME_FN(0x5adbf0, CDECLCALL, void, Summon_Itself, (uint32_t param_1, uint32_t pa
 
     GAME_VAR(uint32_t, Summon_Card) = (GAME_VAR(uint32_t, Summon_Card) & 0xffff0000)
                                  | (*(uint32_t *)src & 0xfff);
-    CALL(CopyWord_5675c0, (uint32_t)0xa55088, src);
+    CALL(Card_Copy, (uint32_t)0xa55088, src);
 
     uint16_t v = GAME_VAR(uint16_t, Summon_State);
     GAME_VAR(uint16_t, Summon_How) = 5;

@@ -30,7 +30,7 @@ static inline uint32_t card_arg(int n) { uint32_t card = ARG(n + 1) << 16 | ARG(
 #define EFFECT_AT(card) FIELD(uint16_t, card, 2)
 #define OWNER(card) (EFFECT_AT(card) & 1)
 #define KIND(id) (uint16_t)CALL(Card_Kind, id)     /* which card it is, whatever language or picture the id is for */
-#define TYPE(id) (uint16_t)CALL(Card_Type, id)     /* 0x15 spell, 0x16 trap */
+#define TYPE(id) (uint16_t)CALL(Card_Type, id)     /* 0x15 trap, 0x16 spell */
 #define TURN_OF (GAME_VAR(uint8_t, Duel_Phase) & 1)
 static inline uint32_t send_message(uint16_t what, uint16_t a, uint16_t b, uint32_t c) { return CALL(Event_Post, what, a, b, c); }
 #define SERIAL(card) (((card) >> 24 & 0x7f) << 1 | ((card) >> 12 & 1))   /* tells the copies of a card apart */

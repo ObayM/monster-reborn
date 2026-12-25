@@ -19,7 +19,7 @@ GAME_FN(0x5791d0, CDECLCALL, uint32_t, sub_5791d0, (uint32_t param1, uint32_t pa
         if (CALL(Card_SameName, id, intId) != 0) {
             uint32_t entry = *(volatile uint32_t *)(cur);
             uint32_t value = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-            CALL(sub_576110, param1, 0xd, value, param1, param3, 1, 0);
+            CALL(Event_PutOnField, param1, 0xd, value, param1, param3, 1, 0);
             return 1;
         }
         {

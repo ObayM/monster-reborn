@@ -5,7 +5,7 @@ GAME_FN(0x5ab640, CDECLCALL, uint32_t, Summon_CheckBanishing, (uint32_t param_1,
     uint32_t flag = CALL(Player_HasMark, param_1, 0x60f);
     if (CALL(Player_CanSpecialSummon, param_1) == 0)
         return 0;
-    if (CALL(sub_570bb0, param_1) == 0)
+    if (CALL(Player_CanBanishGrave, param_1) == 0)
         return 0;
     if (CALL(Field_CountFreeZones, param_1) == 0 && flag == 0)
         return 0;

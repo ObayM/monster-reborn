@@ -65,7 +65,7 @@ GAME_FN(0x5a9b50, CDECLCALL, uint32_t, Ask_OpponentsHandCard, (uint32_t param_1)
         return 0;
     }
     case 3: {
-        uint32_t r = CALL(sub_56d3f0, param_1);
+        uint32_t r = CALL(Player_HandIsShown, param_1);
         CALL(Player_ChangeFlag, 1u - param_1, 3u, r);
         return 1;
     }

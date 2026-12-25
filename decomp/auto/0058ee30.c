@@ -13,7 +13,7 @@ GAME_FN(0x58ee30, CDECLCALL, uint32_t, sub_58ee30, (void *param))
         uint32_t value = FIELD(uint32_t, (void *)Place_Card, index * 4) & 0xfff;
 
         if ((uint16_t)value == FIELD(uint16_t, param, 0)) {
-            result = CALL(sub_576940, param, 0x04000400u) & 0xffff0000u;
+            result = CALL(Field_DestroyBy, param, 0x04000400u) & 0xffff0000u;
         }
     }
 
