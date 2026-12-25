@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a slot/card condition and submits a card entry to Summon_SpecialAsk; returns only the upper 16 bits of the final EAX */
-GAME_FN(0x58f9f0, CDECLCALL, uint32_t, sub_58f9f0, (uint8_t *param_1)) {
+GAME_FN(0x58f9f0, CDECLCALL, uint32_t, Run_BrainCrusher, (uint8_t *param_1)) {
     uint32_t eax;
     uint32_t edx;
 

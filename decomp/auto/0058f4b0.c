@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* handles a game input event based on a state/mode byte and the event payload */
-GAME_FN(0x58f4b0, CDECLCALL, uint32_t, sub_58f4b0, (uint8_t *p1, uint8_t *p2)) {
+GAME_FN(0x58f4b0, CDECLCALL, uint32_t, Run_MagicDrain, (uint8_t *p1, uint8_t *p2)) {
     if ((FIELD(uint8_t, p1, 4) & 4u) != 0) {
         return 0;
     }

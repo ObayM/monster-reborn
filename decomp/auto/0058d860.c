@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a record against a lookup table and posts an event if the table lookup fails */
-GAME_FN(0x58d860, CDECLCALL, uint32_t, sub_58d860, (const uint8_t *param_1)) {
+GAME_FN(0x58d860, CDECLCALL, uint32_t, Run_MirrorWall, (const uint8_t *param_1)) {
     uint32_t uVar4 = param_1[0x10];
     uint32_t ebx = param_1[0x11];
     uint32_t ret = 0;

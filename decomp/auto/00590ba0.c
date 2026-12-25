@@ -23,7 +23,7 @@ struct Ctx590ba0 {
 _Static_assert(offsetof(Ctx590ba0, w02) == 2, "Ctx590ba0.w02");
 _Static_assert(offsetof(Ctx590ba0, w06) == 6, "Ctx590ba0.w06");
 
-GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *ctx)) {
+GAME_FN(0x590ba0, CDECLCALL, uint16_t, Run_CollectedPower, (Obj590ba0 *obj, Ctx590ba0 *ctx)) {
     uint32_t uVar4;
     uint32_t b1;
     uint8_t selector;

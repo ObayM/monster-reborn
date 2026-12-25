@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates two values for param_1 and, on a special -1 match, copies a word into param_2 */
-GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *param_2)) {
+GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (uint8_t *param_1, uint8_t *param_2)) {
     uint8_t *frame;
     uint32_t r;
     uint32_t local0;

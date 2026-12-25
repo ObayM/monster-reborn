@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* reads a status flag from an 8-byte record and dispatches on a global mode byte (0x7f/0x80) */
-GAME_FN(0x589a90, CDECLCALL, uint32_t, sub_589a90, (uint8_t *param)) {
+GAME_FN(0x589a90, CDECLCALL, uint32_t, Run_Confiscation, (uint8_t *param)) {
     if ((param[4] & 4) == 0) {
         uint32_t b = *(uint8_t *)Ask_RunStep;
         if (b == 0x7f) {

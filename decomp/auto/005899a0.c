@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a table entry, invokes a parsing callback, then performs a secondary table lookup and dispatch */
-GAME_FN(0x5899a0, CDECLCALL, uint16_t, sub_5899a0, (uint8_t *base))
+GAME_FN(0x5899a0, CDECLCALL, uint16_t, Run_SnatchSteal, (uint8_t *base))
 {
     uint32_t w2 = FIELD(uint16_t, base, 2);
     uint32_t field = (w2 >> 1) & 0x1fu;

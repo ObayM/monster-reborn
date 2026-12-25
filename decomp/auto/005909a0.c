@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Builds a bitmask from flagged entries and forwards it to Field_ReturnToHandBy. */
-GAME_FN(0x5909a0, CDECLCALL, uint16_t, sub_5909a0, (uint8_t *base)) {
+GAME_FN(0x5909a0, CDECLCALL, uint16_t, Run_TornadoBird, (uint8_t *base)) {
     uint16_t flags = FIELD(uint16_t, base, 4);
     if ((flags & 4u) != 0)
         return 0;

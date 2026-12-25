@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* 5747e0 for the card if it's still on the table */
-GAME_FN(0x590640, CDECLCALL, uint16_t, Effect_590640, (uint8_t *card))
+GAME_FN(0x590640, CDECLCALL, uint16_t, Run_Bazoo, (uint8_t *card))
 {
     uint32_t place = FIELD(uint16_t, card, 2), player = place & 1, i = place >> 1 & 0x1f;
     uint16_t id = FIELD(uint16_t, card, 0);

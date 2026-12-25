@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates an entity's packed word against a lookup table and triggers state 2 when matched */
-GAME_FN(0x58b930, CDECLCALL, uint32_t, sub_58b930, (const uint8_t *param_1)) {
+GAME_FN(0x58b930, CDECLCALL, uint32_t, Run_Appropriate, (const uint8_t *param_1)) {
     uint32_t eax = 0;
 
     if ((param_1[4] & 4) == 0) {

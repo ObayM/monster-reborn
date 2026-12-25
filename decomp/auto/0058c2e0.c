@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a descriptor against global tables, then posts a sequence of phase events */
-GAME_FN(0x58c2e0, CDECLCALL, uint32_t, sub_58c2e0, (uint8_t *p)) {
+GAME_FN(0x58c2e0, CDECLCALL, uint32_t, Run_Inspection, (uint8_t *p)) {
     uint32_t w, bit, inv, val;
     uint32_t qb, rnd, tmp, edi, r1, p1, card, r3;
 

@@ -205,7 +205,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6b, s); i++) {
             uint32_t e = get_list_entry(0xa566b4, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL(sub_591d10, param1, id, (uint32_t)(uintptr_t)local_8) != 0)
+            if (CALL(Fusion_CanMake, param1, id, (uint32_t)(uintptr_t)local_8) != 0)
                 push_entry(get_list_entry(0xa566b4, s, i), 8);
         }
         break;
@@ -575,7 +575,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         break;
     }
     case 0x060a: {
-        int32_t k = (int32_t)CALL(sub_5919b0, param3) - 1;
+        int32_t k = (int32_t)CALL(Fusion_CountMaterials, param3) - 1;
         if (k >= 0) {
             uint32_t s = param1 & 1u;
             uint32_t local_flag = 0;
@@ -587,7 +587,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                         uint32_t id = e & 0xfffu;
                         if (CALL(sub_599e00, param1, i) != 0 &&
                             (get_list_entry(0xa566f0, s, i) & 0x180000u) != 0) {
-                            uint32_t tmp = CALL(sub_5918c0, param3, (uint32_t)k);
+                            uint32_t tmp = CALL(Fusion_GetMaterial, param3, (uint32_t)k);
                             if (CALL(Card_SameName, id, tmp) != 0) {
                                 uint32_t total = GAME_VAR(uint16_t, Selection_Count);
                                 uint32_t j = 0;

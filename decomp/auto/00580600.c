@@ -31,7 +31,7 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, CanUse_Polymerization, (uint32_t param_1)
     i = 0;
     for (;;) {
         uint16_t value = *entry;
-        if (CALL(sub_591d10, flag, (uint32_t)value & 0xfff,
+        if (CALL(Fusion_CanMake, flag, (uint32_t)value & 0xfff,
                        (uint32_t)(uintptr_t)local_8) != 0) {
             return 1;
         }

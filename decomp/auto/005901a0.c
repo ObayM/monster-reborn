@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Handles a card slot event based on its flags and the current global mode. */
-GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
+/* Lady Panther, Crimson Sentry, Emperor Sem and The Forgiving Maiden */
+GAME_FN(0x5901a0, CDECLCALL, uint16_t, Run_TakeBackFromGrave, (uint8_t *param)) {
     uint16_t w1 = FIELD(uint16_t, param, 2);
     if ((w1 & 0x3000) != 0x2000) {
         uint16_t w0 = FIELD(uint16_t, param, 0);

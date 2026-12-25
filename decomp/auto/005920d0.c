@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* removes a card entry from a small 3-slot global list, matching by id (mod 2000) or by the helper's key */
-GAME_FN(0x5920d0, CDECLCALL, void, ZoneList_Remove, (uint32_t param)) {
+/* takes a chosen material off the list of what's still needed */
+GAME_FN(0x5920d0, CDECLCALL, void, Fusion_CrossOff, (uint32_t param)) {
     uint32_t count = (GAME_VAR(uint32_t, Discard_Left) >> 24) & 3;
     int32_t i = 0;
     uint16_t *slot = (uint16_t *)0xa55d40;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances a small state machine keyed off byte Ask_RunStep; returns the next state code in ax */
-GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
+GAME_FN(0x58a690, CDECLCALL, uint16_t, Run_Earthshaker, (uint8_t *p))
 {
     if ((p[4] & 4) != 0)
         return 0;

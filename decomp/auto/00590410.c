@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* 576940 with every place that 57c2b0 accepts */
-GAME_FN(0x590410, CDECLCALL, uint16_t, Effect_590410, (uint8_t *card))
+GAME_FN(0x590410, CDECLCALL, uint16_t, Run_VanitysFiend, (uint8_t *card))
 {
     uint32_t places = 0;
     if (card[4] & 4) return 0;

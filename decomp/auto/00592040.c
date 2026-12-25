@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns 1 if param's card id (mod 2000) matches a nonzero entry in the card id list */
-GAME_FN(0x592040, CDECLCALL, uint32_t, CardIdMatchesList_592040, (uint32_t param)) {
+GAME_FN(0x592040, CDECLCALL, uint32_t, Fusion_StillNeeds, (uint32_t param)) {
     uint16_t *entries = &GAME_VAR(uint16_t, 0xa55d40);
     uint32_t count = (GAME_VAR(uint32_t, Discard_Left) >> 24) & 3;
     int i = 0;

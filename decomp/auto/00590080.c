@@ -9,7 +9,7 @@ typedef struct {
 _Static_assert(offsetof(MenuParam_590080, word2) == 2, "MenuParam_590080");
 _Static_assert(offsetof(MenuParam_590080, byte4) == 4, "MenuParam_590080");
 
-GAME_FN(0x590080, CDECLCALL, uint16_t, sub_590080, (MenuParam_590080 *p)) {
+GAME_FN(0x590080, CDECLCALL, uint16_t, Run_MonsterReincarnation, (MenuParam_590080 *p)) {
     uint32_t mode;
 
     if ((GAME_VAR(uint8_t, Duel_Phase) & 0x0e) != 0x0a) {

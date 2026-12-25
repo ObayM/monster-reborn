@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a packet buffer and dispatches a response, returning 0x7f on success */
-GAME_FN(0x58e4e0, CDECLCALL, uint16_t, sub_58e4e0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x58e4e0, CDECLCALL, uint16_t, Run_Chimera, (uint8_t *param_1, uint32_t param_2)) {
     uint8_t *p = param_1;
     if ((*(uint8_t *)(p + 4) & 0x4) != 0)
         return 0;

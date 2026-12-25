@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a packed record against a lookup table and triggers a timed action on a match */
-GAME_FN(0x58f5d0, CDECLCALL, uint32_t, sub_58f5d0, (uint8_t *p)) {
+GAME_FN(0x58f5d0, CDECLCALL, uint32_t, Run_TypeZeroMagicCrusher, (uint8_t *p)) {
     if ((*(uint8_t *)(p + 4) & 4) == 0) {
         uint32_t packed = *(uint16_t *)(p + 2);
         uint32_t bit = packed & 1;

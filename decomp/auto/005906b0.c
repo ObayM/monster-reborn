@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* summons the monster from the hand to the opponent's side and takes the chosen one for it */
-GAME_FN(0x5906b0, CDECLCALL, uint16_t, Effect_5906b0, (uint8_t *card))
+GAME_FN(0x5906b0, CDECLCALL, uint16_t, Run_DarkNecrofear, (uint8_t *card))
 {
     if ((int)CALL(Grave_FindCopy, OWNER(card), FIELD(uint16_t, card, 4) >> 5 & 0xff) < 0 || CALL(Field_FindFreeSpellZone, OWNER(card)) == ~0u) return 0;
     if (!CALL(Effect_TargetIsThere, card, 0, 0)) return 0;

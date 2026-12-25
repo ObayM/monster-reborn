@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* 5747e0 from the card's place to its target */
-GAME_FN(0x58ff70, CDECLCALL, uint16_t, Effect_58ff70, (uint8_t *card))
+GAME_FN(0x58ff70, CDECLCALL, uint16_t, Run_MaskOfDispel, (uint8_t *card))
 {
     uint32_t place = FIELD(uint16_t, card, 2);
     if ((GAME_VAR(uint32_t, Place_Card + (place & 1) * 0xd44 + (place >> 1 & 0x1f) * 0x90) & 0xfff) != FIELD(uint16_t, card, 0)) return 0;

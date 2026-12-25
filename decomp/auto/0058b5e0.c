@@ -10,7 +10,8 @@ _Static_assert(offsetof(CardCheckArg_58b5e0, word0) == 0 &&
                offsetof(CardCheckArg_58b5e0, word1) == 2 &&
                offsetof(CardCheckArg_58b5e0, flags) == 4, "CardCheckArg_58b5e0");
 
-GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param)) {
+/* equips, field spells, lasting spells or lasting traps */
+GAME_FN(0x58b5e0, CDECLCALL, uint16_t, Run_NegateByIcon, (CardCheckArg_58b5e0 *param)) {
     if (param->flags & 4) return 0;
 
     uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);

@@ -12,7 +12,7 @@ struct Obj58c080 {
 _Static_assert(offsetof(Obj58c080, id) == 0x00 && offsetof(Obj58c080, flags) == 0x02 &&
                offsetof(Obj58c080, mode) == 0x04 && offsetof(Obj58c080, value) == 0x08, "Obj58c080");
 
-GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
+GAME_FN(0x58c080, CDECLCALL, uint16_t, Run_Nobleman, (Obj58c080 *obj)) {
     if ((obj->mode & 4) != 0) return 0;
     switch (GAME_VAR(uint8_t, Ask_RunStep)) {
     case 0x7a:

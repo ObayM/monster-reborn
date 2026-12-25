@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* rejects flagged objects or non-0x80 image state; otherwise initializes the object and returns 0x7f in AX */
-GAME_FN(0x589830, CDECLCALL, uint32_t, sub_589830, (uint8_t *p)) {
+GAME_FN(0x589830, CDECLCALL, uint32_t, Run_HeavyStorm, (uint8_t *p)) {
     uint32_t ret;
 
     if ((p[4] & 4) != 0) {

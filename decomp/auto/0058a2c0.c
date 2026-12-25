@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Phase step handler keyed on the global phase byte at Ask_RunStep; returns the next phase (16-bit) or 0 */
-GAME_FN(0x58a2c0, CDECLCALL, uint16_t, sub_58a2c0, (uint8_t *param)) {
+GAME_FN(0x58a2c0, CDECLCALL, uint16_t, Run_DustTornado, (uint8_t *param)) {
     if ((FIELD(uint8_t, param, 4) & 4) != 0)
         return 0;
     switch (GAME_VAR(uint8_t, Ask_RunStep)) {

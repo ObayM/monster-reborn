@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a state byte: posts card events when 0x7f, or selects/formats a card message when 0x80 */
-GAME_FN(0x58e3a0, CDECLCALL, uint32_t, sub_58e3a0, (uint32_t param_1))
+GAME_FN(0x58e3a0, CDECLCALL, uint32_t, Run_Berfomet, (uint32_t param_1))
 {
     uint8_t mode = GAME_VAR(uint8_t, Ask_RunStep);
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* mode-dependent update of a small object, posting events and advancing its state */
-GAME_FN(0x58cb70, CDECLCALL, uint32_t, sub_58cb70, (uint8_t *p)) {
+GAME_FN(0x58cb70, CDECLCALL, uint32_t, Run_Exchange, (uint8_t *p)) {
     uint32_t mode;
     uint32_t r;
 

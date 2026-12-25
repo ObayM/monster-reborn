@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances a small packet/state machine and returns the next state code */
-GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
+GAME_FN(0x58eae0, CDECLCALL, uint32_t, Run_DesGardius, (uint8_t *param_1)) {
     uint32_t uVar2 = CALL(Effect_GetTarget, param_1, 0);
     uint32_t state = GAME_VAR(uint8_t, Ask_RunStep);
 

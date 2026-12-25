@@ -11,8 +11,7 @@ _Static_assert(offsetof(Ctx_591040, f1) == 2, "f1");
 _Static_assert(offsetof(Ctx_591040, f2) == 4, "f2");
 _Static_assert(offsetof(Ctx_591040, f3) == 6, "f3");
 
-/* validates a descriptor against a lookup table and emits state events (returns 0, 0x7f or 0x80) */
-GAME_FN(0x591040, CDECLCALL, uint16_t, sub_591040, (Ctx_591040 *ctx)) {
+GAME_FN(0x591040, CDECLCALL, uint16_t, Run_SkullLair, (Ctx_591040 *ctx)) {
     uint32_t b, idx;
 
     if (ctx->f2 & 4) return 0;

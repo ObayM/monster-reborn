@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a state/response action based on a flag byte and global mode. */
-GAME_FN(0x58e2f0, CDECLCALL, uint16_t, sub_58e2f0, (uint8_t *param))
+GAME_FN(0x58e2f0, CDECLCALL, uint16_t, Run_Multiply, (uint8_t *param))
 {
     uint32_t bit;
     uint32_t id;

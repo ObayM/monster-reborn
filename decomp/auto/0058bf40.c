@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Processes a card-slot table according to the current global mode byte. */
-GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
+GAME_FN(0x58bf40, CDECLCALL, uint16_t, Run_Ceasefire, (uint8_t *param))
 {
     uint8_t mode;
     uint8_t *table;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances the global mode byte from 100-128 through its corresponding action and returns the previous mode */
-GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uint32_t param_2)) {
+GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (uint16_t *param_1, uint32_t param_2)) {
     uint16_t arr[6];
     uint8_t buf[256];
     uint16_t w1;

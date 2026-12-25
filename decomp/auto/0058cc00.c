@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks two radar/entry table slots and updates the corresponding object when valid */
-GAME_FN(0x58cc00, CDECLCALL, uint32_t, sub_58cc00, (uint32_t param_1)) {
+GAME_FN(0x58cc00, CDECLCALL, uint32_t, Run_DDWarriorLady, (uint32_t param_1)) {
     uint32_t result = 0;
     uint32_t i;
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns 0x7f after clearing mode bits when the object is idle and video is in 8-bit mode, else 0 */
-GAME_FN(0x589970, CDECLCALL, uint16_t, sub_589970, (uint8_t *p1)) {
+GAME_FN(0x589970, CDECLCALL, uint16_t, Run_FinalDestiny, (uint8_t *p1)) {
     if ((p1[4] & 4) != 0)
         return 0;
     if (GAME_VAR(uint8_t, Ask_RunStep) != 0x80)

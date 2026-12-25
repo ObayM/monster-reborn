@@ -6,8 +6,7 @@ typedef struct Obj_58cdf0 {
 } Obj_58cdf0;
 _Static_assert(offsetof(Obj_58cdf0, w0) == 0 && offsetof(Obj_58cdf0, w2) == 2, "Obj_58cdf0");
 
-/* updates channel/state fields, falling back to an alternate update on a failed lookup */
-GAME_FN(0x58cdf0, CDECLCALL, uint32_t, sub_58cdf0, (Obj_58cdf0 *param)) {
+GAME_FN(0x58cdf0, CDECLCALL, uint32_t, Run_EquipToAttacker, (Obj_58cdf0 *param)) {
     volatile Obj_58cdf0 *p = (volatile Obj_58cdf0 *)param;
     uint32_t firstBit = ((volatile uint8_t *)param)[2] & 1u;
     int32_t res = (int32_t)CALL(Field_FindFreeSpellZone, firstBit);

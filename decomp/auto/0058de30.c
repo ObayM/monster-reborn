@@ -10,8 +10,7 @@ _Static_assert(offsetof(Unk58de30, w0) == 0 &&
                offsetof(Unk58de30, b2) == 2 &&
                offsetof(Unk58de30, b4) == 4, "Unk58de30");
 
-/* conditionally posts an event based on a table entry selected by a per-player word */
-GAME_FN(0x58de30, CDECLCALL, uint32_t, Event_PostFromTable, (Unk58de30 *p)) {
+GAME_FN(0x58de30, CDECLCALL, uint32_t, Run_DestructionPunch, (Unk58de30 *p)) {
     uint32_t eax;
 
     if ((p->b4 & 4) == 0) {

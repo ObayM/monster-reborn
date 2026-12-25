@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a card's flag bit and low 12-bit id against the suit/rank table, dispatching an event on match */
-GAME_FN(0x58c430, CDECLCALL, uint16_t, Card_ValidateAndDispatch, (uint8_t *card)) {
+GAME_FN(0x58c430, CDECLCALL, uint16_t, Run_Prohibition, (uint8_t *card)) {
     if ((FIELD(uint8_t, card, 4) & 4) == 0) {
         uint16_t w = FIELD(uint16_t, card, 2);
         uint32_t suit = w & 1u;

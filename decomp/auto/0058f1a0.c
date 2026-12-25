@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* dispatches on a global state byte and a flag word, returning a state/status id */
-GAME_FN(0x58f1a0, CDECLCALL, uint16_t, sub_58f1a0, (uint32_t param))
+GAME_FN(0x58f1a0, CDECLCALL, uint16_t, Run_InsectImitation, (uint32_t param))
 {
     uint32_t eax;
     uint16_t h;

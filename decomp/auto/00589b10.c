@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a unit's flags and mode byte, issuing a state change and returning the new mode */
-GAME_FN(0x589b10, CDECLCALL, uint32_t, sub_589b10, (uint8_t *param_1)) {
+GAME_FN(0x589b10, CDECLCALL, uint32_t, Run_DelinquentDuo, (uint8_t *param_1)) {
     uint32_t bVar1 = (uint32_t)(param_1[6] & 1);
     uint32_t g;
     uint32_t r;

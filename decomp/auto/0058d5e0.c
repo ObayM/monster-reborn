@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* 577990 on the attacking monster if it's still the same one */
-GAME_FN(0x58d5e0, CDECLCALL, uint16_t, Effect_58d5e0, (uint8_t *card))
+GAME_FN(0x58d5e0, CDECLCALL, uint16_t, Run_WallOfIllusion, (uint8_t *card))
 {
     uint32_t chosen = GAME_VAR(uint16_t, Battle_Fighters + (GAME_VAR(uint8_t, Duel_Phase) & 1) * 16), player = chosen & 1, i = chosen >> 1 & 7;
     if (chosen & 0x10) return 0;

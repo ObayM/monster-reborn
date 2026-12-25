@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Dispatches a card action based on the current mode and returns the resulting 16-bit mode code in EAX's low half. */
-GAME_FN(0x58f830, CDECLCALL, uint32_t, sub_58f830, (uint32_t param_1)) {
+GAME_FN(0x58f830, CDECLCALL, uint32_t, Run_FireFistBear, (uint32_t param_1)) {
     uint32_t r = CALL(Effect_GetTarget, param_1, 0);
     uint32_t uVar4 = r & 0xffu;
     uint32_t uVar3 = (r >> 8) & 0xffu;

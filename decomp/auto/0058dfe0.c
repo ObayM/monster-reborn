@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks object flags and state; depending on mode byte at Ask_RunStep posts events or validates bit flags */
-GAME_FN(0x58dfe0, CDECLCALL, uint16_t, sub_58dfe0, (uint8_t *obj)) {
+GAME_FN(0x58dfe0, CDECLCALL, uint16_t, Run_MysticBox, (uint8_t *obj)) {
     uint32_t flags = FIELD(uint16_t, obj, 4);
     if ((flags & 4) == 0 && (flags & 0xe000) == 0x4000) {
         uint32_t u1 = CALL(Effect_GetTarget, (uint32_t)(uintptr_t)obj, 0);

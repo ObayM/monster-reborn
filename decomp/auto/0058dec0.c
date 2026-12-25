@@ -10,8 +10,7 @@ _Static_assert(offsetof(Msg_58dec0, id) == 0 &&
                offsetof(Msg_58dec0, flags) == 2 &&
                offsetof(Msg_58dec0, field4) == 4, "Msg_58dec0");
 
-/* processes a small message and returns one of several command codes */
-GAME_FN(0x58dec0, CDECLCALL, uint16_t, sub_58dec0, (Msg_58dec0 *msg)) {
+GAME_FN(0x58dec0, CDECLCALL, uint16_t, Run_DarkMagicCurtain, (Msg_58dec0 *msg)) {
     uint32_t mode;
     uint32_t side;
     uint32_t card;

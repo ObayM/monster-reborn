@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* clears bit 2 of a flag byte; if clear, sets a player flag bit, then returns the result with its low 16 bits cleared */
-GAME_FN(0x58a660, CDECLCALL, uint32_t, sub_58a660, (uint32_t param_1)) {
+GAME_FN(0x58a660, CDECLCALL, uint32_t, Run_SolomonsLawbook, (uint32_t param_1)) {
     uint8_t *p = (uint8_t *)param_1;
     uint32_t r;
     if ((p[4] & 4) == 0) {

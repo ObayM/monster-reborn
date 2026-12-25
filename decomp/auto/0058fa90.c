@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t param_2)) {
+GAME_FN(0x58FA90, CDECLCALL, uint16_t, Run_ChosenOne, (uint16_t *param_1, uint32_t param_2)) {
     uint8_t *pb = (uint8_t *)param_1;
     uint16_t state;
 

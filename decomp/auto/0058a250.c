@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* returns 0 (16-bit); if the tag matches the animation table entry, updates flags and posts event 0x3c */
-GAME_FN(0x58a250, CDECLCALL, uint16_t, sub_58a250, (uint16_t *param_1)) {
+GAME_FN(0x58a250, CDECLCALL, uint16_t, Run_EyeOfTruth, (uint16_t *param_1)) {
     if ((*((uint8_t *)param_1 + 4) & 4) == 0) {
         uint32_t w = param_1[1];
         uint32_t side = w & 1;

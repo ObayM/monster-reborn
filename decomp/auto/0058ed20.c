@@ -10,7 +10,7 @@ struct StateParam {
 _Static_assert(offsetof(StateParam, w0) == 0 && offsetof(StateParam, w2) == 2 &&
                offsetof(StateParam, b4) == 4, "StateParam");
 
-GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
+GAME_FN(0x58ed20, CDECLCALL, uint16_t, Run_Gamble, (StateParam *p)) {
     if (p->b4 & 4) {
         return 0;
     }

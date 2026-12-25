@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* closes the two empty places chosen for the card, for as long as it's on the table */
-GAME_FN(0x58f3d0, CDECLCALL, uint16_t, Effect_58f3d0, (uint8_t *card))
+GAME_FN(0x58f3d0, CDECLCALL, uint16_t, Run_GroundCollapse, (uint8_t *card))
 {
     uint32_t i = EFFECT_AT(card) >> 1 & 0x1f;
     if (card[4] & 4 || ID(PLACE(OWNER(card), i)) != EFFECT_ID(card) || (FIELD(uint16_t, card, 4) & 0xe000) != 0x4000) return 0;

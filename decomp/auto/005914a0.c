@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* state-machine step; returns next state (0x7c..0x80) or 0 */
-GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
+GAME_FN(0x5914a0, CDECLCALL, uint16_t, Run_DeFusion, (void *param_1)) {
     uint32_t uVar3 = CALL(Effect_GetTarget, param_1, 0);
     uint32_t uVar4 = (uVar3 >> 8) & 0xff;
     uint32_t lo = uVar3 & 0xff;
@@ -14,7 +13,7 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
         CALL(Trigger_Release);
         return 0;
     case 0x7d: {
-        int32_t iVar5 = (int32_t)CALL(sub_5919b0, (uint32_t)FIELD(uint16_t, param_1, 8));
+        int32_t iVar5 = (int32_t)CALL(Fusion_CountMaterials, (uint32_t)FIELD(uint16_t, param_1, 8));
         uint32_t bit = FIELD(uint8_t, param_1, 2) & 1;
         uint32_t hi = (uint32_t)GAME_VAR(uint16_t, Ask_RunStep) >> 8;
         CALL(Summon_SpecialAsk, bit, Selection_Cards + hi * 4u, 1, 0x20, 0xe, bit);
@@ -33,7 +32,7 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
         }
         return 0;
     case 0x7f: {
-        int32_t iVar5 = (int32_t)CALL(sub_5919b0, (uint32_t)FIELD(uint16_t, param_1, 8));
+        int32_t iVar5 = (int32_t)CALL(Fusion_CountMaterials, (uint32_t)FIELD(uint16_t, param_1, 8));
         uint32_t bit = FIELD(uint8_t, param_1, 2) & 1;
         if (CALL(Player_CanSpecialSummon, bit) == 0) return 0;
         bit = FIELD(uint8_t, param_1, 2) & 1;

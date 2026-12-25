@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* tests an object's flag word and, if it matches, queries a packed value and dispatches a message; 16-bit return is 0 */
-GAME_FN(0x58a170, CDECLCALL, uint16_t, sub_58a170, (uint8_t *p)) {
+GAME_FN(0x58a170, CDECLCALL, uint16_t, Run_Graverobber, (uint8_t *p)) {
     uint16_t flags = FIELD(uint16_t, p, 4);
     if ((flags & 4) == 0 && (flags & 0xe000) == 0x4000) {
         uint32_t value = ((uint32_t)FIELD(uint16_t, p, 8) << 16) | (uint32_t)FIELD(uint16_t, p, 6);

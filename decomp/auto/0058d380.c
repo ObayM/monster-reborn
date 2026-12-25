@@ -12,8 +12,8 @@ _Static_assert(offsetof(CardRec, id) == 0x00 &&
                offsetof(CardRec, flags) == 0x04 &&
                offsetof(CardRec, zone) == 0x10, "CardRec");
 
-/* checks a duel card against the rule table and conditionally invokes the bit-flag test */
-GAME_FN(0x58d380, CDECLCALL, uint16_t, sub_58d380, (CardRec *card)) {
+/* House of Adhesive Tape and Eatgaboon too */
+GAME_FN(0x58d380, CDECLCALL, uint16_t, Run_TrapHole, (CardRec *card)) {
     uint16_t z = card->zone;
     uint32_t player = (z >> 8) & 1u;
     uint32_t slot = (z >> 9) & 0xfu;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* conditionally calls Effect_SwitchPosition when the object and table entry satisfy the flags */
-GAME_FN(0x58da00, CDECLCALL, uint32_t, sub_58da00, (uint8_t *p)) {
+GAME_FN(0x58da00, CDECLCALL, uint32_t, Run_ShadowOfEyes, (uint8_t *p)) {
     uint32_t result = 0;
 
     if ((FIELD(uint8_t, p, 4) & 4) == 0) {

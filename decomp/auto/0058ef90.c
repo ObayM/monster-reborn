@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* sends a monster away with 577a60, then a card per level or so from its owner; returns the next step, 0 when done */
-GAME_FN(0x58ef90, CDECLCALL, uint16_t, Effect_58ef90, (uint8_t *card)) {
+GAME_FN(0x58ef90, CDECLCALL, uint16_t, Run_MonsterRecovery, (uint8_t *card)) {
 #define PLAYER (card[2] & 1)
     if (card[4] & 4) return 0;
     uint32_t state = GAME_VAR(uint16_t, Ask_RunStep);

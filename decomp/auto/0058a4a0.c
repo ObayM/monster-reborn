@@ -12,8 +12,8 @@ _Static_assert(offsetof(ActionSlot, cardId) == 0 && offsetof(ActionSlot, flags) 
                offsetof(ActionSlot, f4) == 4 && offsetof(ActionSlot, f6) == 6 &&
                offsetof(ActionSlot, f8) == 8, "ActionSlot");
 
-/* validates a card action slot table entry and dispatches on the current game mode byte */
-GAME_FN(0x58a4a0, CDECLCALL, uint16_t, sub_58a4a0, (ActionSlot *self)) {
+/* Call Of The Haunted and Premature Burial */
+GAME_FN(0x58a4a0, CDECLCALL, uint16_t, Run_ReviveWithLink, (ActionSlot *self)) {
     uint32_t flags = self->flags;
     uint32_t bit0 = flags & 1;
     uint32_t idx = (flags >> 1) & 0x1f;

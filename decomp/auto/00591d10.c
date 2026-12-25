@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a card's data against the two formation tables and fills the member slots */
-GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card, uint16_t *out))
+GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t card, uint16_t *out))
 {
     uint32_t id;
     uint16_t key;
@@ -32,16 +31,16 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
         uint32_t w2, w4, r1, r2, t;
         w2 = *(const uint16_t *)(0x5ecf12u + idx * 6u);
         w4 = *(const uint16_t *)(0x5ecf14u + idx * 6u);
-        r1 = CALL(sub_591a10, side, w2, 0xffffffffu, 0xffffffffu);
+        r1 = CALL(Fusion_FindMaterial, side, w2, 0xffffffffu, 0xffffffffu);
         out[1] = (uint16_t)r1;
-        r2 = CALL(sub_591a10, side, w4, r1, 0xffffffffu);
+        r2 = CALL(Fusion_FindMaterial, side, w4, r1, 0xffffffffu);
         out[0] = (uint16_t)r2;
         if ((uint16_t)r2 == 0xffffu) return 0;
         if (out[1] == 0xffffu) return 0;
 
-        t = CALL(sub_591ca0, side, r2);
+        t = CALL(Fusion_MaterialId, side, r2);
         if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(sub_591ca0, side, (uint32_t)out[1]);
+            t = CALL(Fusion_MaterialId, side, (uint32_t)out[1]);
             if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
         if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
@@ -64,28 +63,28 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
         w2 = *(const uint16_t *)(0x5ed04au + idx2 * 8u);
         w4 = *(const uint16_t *)(0x5ed04cu + idx2 * 8u);
         w6 = *(const uint16_t *)(0x5ed04eu + idx2 * 8u);
-        r1 = CALL(sub_591a10, side, w2, 0xffffffffu, 0xffffffffu);
+        r1 = CALL(Fusion_FindMaterial, side, w2, 0xffffffffu, 0xffffffffu);
         out[2] = (uint16_t)r1;
-        r2 = CALL(sub_591a10, side, w4, r1, 0xffffffffu);
+        r2 = CALL(Fusion_FindMaterial, side, w4, r1, 0xffffffffu);
         out[1] = (uint16_t)r2;
-        r3 = CALL(sub_591a10, side, w6, (uint32_t)out[2], r2);
+        r3 = CALL(Fusion_FindMaterial, side, w6, (uint32_t)out[2], r2);
         out[0] = (uint16_t)r3;
 
         if (out[0] == 0xffffu || out[1] == 0xffffu || out[2] == 0xffffu) return 0;
 
-        t = CALL(sub_591ca0, side, r3);
+        t = CALL(Fusion_MaterialId, side, r3);
         if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(sub_591ca0, side, (uint32_t)out[1]);
+            t = CALL(Fusion_MaterialId, side, (uint32_t)out[1]);
             if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
-        t = CALL(sub_591ca0, side, (uint32_t)out[0]);
+        t = CALL(Fusion_MaterialId, side, (uint32_t)out[0]);
         if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(sub_591ca0, side, (uint32_t)out[2]);
+            t = CALL(Fusion_MaterialId, side, (uint32_t)out[2]);
             if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
-        t = CALL(sub_591ca0, side, (uint32_t)out[1]);
+        t = CALL(Fusion_MaterialId, side, (uint32_t)out[1]);
         if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) {
-            t = CALL(sub_591ca0, side, (uint32_t)out[2]);
+            t = CALL(Fusion_MaterialId, side, (uint32_t)out[2]);
             if (CALL(Card_IsFusionSubstitute, t & 0xffffu) != 0) return 0;
         }
         if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;

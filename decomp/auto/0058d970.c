@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Checks a state byte and posts an event for a matching input record. */
-GAME_FN(0x58D970, CDECLCALL, uint32_t, sub_58d970, (uint8_t *base)) {
+GAME_FN(0x58D970, CDECLCALL, uint32_t, Run_RedirectAttack, (uint8_t *base)) {
     uint32_t g = GAME_VAR(uint8_t, Ask_RunStep);
 
     if (g == 0x7Fu) {

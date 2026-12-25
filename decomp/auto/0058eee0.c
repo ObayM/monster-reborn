@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans 5 slots of two team tables, testing status flags and triggering events */
-GAME_FN(0x58eee0, CDECLCALL, uint16_t, sub_58eee0, (void *param)) {
+GAME_FN(0x58eee0, CDECLCALL, uint16_t, Run_LimiterRemoval, (void *param)) {
     uint8_t *p = (uint8_t *)param;
     uint32_t last_eax;
     int32_t i;

@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* takes control of the opponent's chosen monster of kind 7, until the end of this turn or the next */
-GAME_FN(0x58e950, CDECLCALL, uint16_t, Effect_58e950, (uint8_t *card))
+GAME_FN(0x58e950, CDECLCALL, uint16_t, Run_DarkJeroid, (uint8_t *card))
 {
     uint32_t place;
     if (card[4] & 4 || !CALL(Effect_TargetIsThere, card, 0, &place)) return 0;

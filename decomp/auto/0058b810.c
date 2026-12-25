@@ -1,7 +1,7 @@
 #include "../cards.h"
 
-/* points for one card and more for each of its kind in the grave: 0x474 gives the owner 1000 and 500 each, 0x518 costs the opponent 700 and 300 each */
-GAME_FN(0x58b810, CDECLCALL, uint16_t, Effect_58b810, (uint8_t *card))
+/* Numinous Healer and Attack and Receive */
+GAME_FN(0x58b810, CDECLCALL, uint16_t, Run_CountCopiesInGrave, (uint8_t *card))
 {
     if (card[4] & 4) return 0;
     switch (KIND(EFFECT_ID(card))) {

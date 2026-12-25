@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* dispatch a phase-specific action and return its result code */
-GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
+GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *p)) {
     uint32_t idx, flag, r, obj, chk, uvar4, bit, arg;
     uint16_t w0, w2;
     int32_t sres;

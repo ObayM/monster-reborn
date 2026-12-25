@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks a global mode byte and a struct's flags, posts game events and bumps a counter; returns 0x7f on success */
-GAME_FN(0x58dcc0, CDECLCALL, uint32_t, sub_58dcc0, (uint8_t *param)) {
+GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (uint8_t *param)) {
     uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
     uint32_t v, esi, edi, off, r;
     uint16_t w;

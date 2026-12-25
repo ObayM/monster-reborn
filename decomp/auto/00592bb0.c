@@ -5,7 +5,8 @@ static uint32_t ShowCardMsg_592bb0(uint32_t id) {
     return CALL(Dialog_SetText, id);
 }
 
-GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code)) {
+/* the line that asks for this card's target */
+GAME_FN(0x592bb0, CDECLCALL, uint32_t, Dialog_AskTarget, (const uint16_t *code)) {
     uint32_t id = CALL(Card_Kind, (uint32_t)*code) & 0xffffu;
     uint8_t buf1[256];
     uint8_t buf2[256];

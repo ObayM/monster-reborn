@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a field entry and drives the duel step/phase logic for the 0x7e and 0x80 modes */
-GAME_FN(0x588b70, CDECLCALL, uint16_t, Duel_CheckAction, (uint8_t *self, uint32_t param_2)) {
+GAME_FN(0x588b70, CDECLCALL, uint16_t, Run_UltimateOffering, (uint8_t *self, uint32_t param_2)) {
     uint16_t v;
     uint32_t idx;
     uint32_t d;

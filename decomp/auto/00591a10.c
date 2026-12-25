@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Scans the per-side card tables (5 wide + count-length list) for a matching card id and returns the first usable slot tag, or 0xffff */
-GAME_FN(0x591a10, CDECLCALL, uint32_t, sub_591a10, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+/* on the table (0x4000) or in the hand (0x8000), a substitute if need be */
+GAME_FN(0x591a10, CDECLCALL, uint32_t, Fusion_FindMaterial, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
     uint32_t ebp = (param_1 & 1) * 0xd44;
     uint16_t p2 = (uint16_t)param_2;
     uint16_t p3 = (uint16_t)param_3;

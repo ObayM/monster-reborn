@@ -10,7 +10,7 @@ struct CardEffectState {
 };
 _Static_assert(offsetof(CardEffectState, side) == 2 && offsetof(CardEffectState, flags) == 4, "CardEffectState");
 
-GAME_FN(0x588d30, CDECLCALL, uint32_t, Card_TriggerEffect, (CardEffectState *state)) {
+GAME_FN(0x588d30, CDECLCALL, uint32_t, Run_AncientTelescope, (CardEffectState *state)) {
     if ((state->flags & 4) != 0) {
         return 0;
     }

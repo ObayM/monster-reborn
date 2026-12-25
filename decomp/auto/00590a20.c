@@ -10,8 +10,7 @@ _Static_assert(offsetof(StateArg590a20, w0) == 0 &&
                offsetof(StateArg590a20, w1) == 2 &&
                offsetof(StateArg590a20, flags) == 4, "StateArg590a20");
 
-/* advances the global state machine for states 0x7c through 0x80 */
-GAME_FN(0x590a20, CDECLCALL, uint16_t, sub_590a20, (StateArg590a20 *p)) {
+GAME_FN(0x590a20, CDECLCALL, uint16_t, Run_Wroughtweiler, (StateArg590a20 *p)) {
     if ((p->flags & 4) != 0) {
         return 0;
     }

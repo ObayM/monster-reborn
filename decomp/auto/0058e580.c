@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates the card/unit attributes and runs the corresponding dispatch sequence */
-GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
+GAME_FN(0x58e580, CDECLCALL, uint16_t, Run_BeastOfGilfer, (uint8_t *self)) {
     uint8_t *card = self;
     uint32_t r, bit, h, lo, hi;
 

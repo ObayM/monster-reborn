@@ -8,8 +8,7 @@ struct Cmd {
 };
 _Static_assert(offsetof(Cmd, w0) == 0 && offsetof(Cmd, w1) == 2 && offsetof(Cmd, flags) == 4, "Cmd");
 
-/* dispatches script opcodes 0x7c..0x80 */
-GAME_FN(0x58add0, CDECLCALL, uint16_t, sub_58add0, (Cmd *cmd)) {
+GAME_FN(0x58add0, CDECLCALL, uint16_t, Run_SearchDeck, (Cmd *cmd)) {
     if ((cmd->flags & 4) != 0) return 0;
 
     uint32_t op = (uint32_t)GAME_VAR(uint8_t, Ask_RunStep);

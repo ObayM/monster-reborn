@@ -10,7 +10,7 @@ _Static_assert(offsetof(TableRecord, value) == 0 &&
                offsetof(TableRecord, selector) == 2 &&
                offsetof(TableRecord, flags) == 4, "TableRecord");
 
-GAME_FN(0x590010, CDECLCALL, uint16_t, sub_590010, (TableRecord *record)) {
+GAME_FN(0x590010, CDECLCALL, uint16_t, Run_CardOfSafeReturn, (TableRecord *record)) {
     if ((record->flags & 4) == 0) {
         uint16_t selector = record->selector;
         uint32_t lsb = selector & 1;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a script/entity entry selected by param, posts events and updates state */
-GAME_FN(0x590d80, CDECLCALL, uint32_t, sub_590d80, (uint8_t *param)) {
+GAME_FN(0x590d80, CDECLCALL, uint32_t, Run_DestinyBoard, (uint8_t *param)) {
     uint32_t w = *(uint16_t *)(param + 2);
     uint32_t sel = w & 1;
     uint32_t idx = (w >> 1) & 0x1f;

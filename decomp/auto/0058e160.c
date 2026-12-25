@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks an event trigger's conditions, sets the player flag and posts the event; the returned 16-bit value is always 0 */
-GAME_FN(0x58e160, CDECLCALL, uint32_t, Event_Trigger, (uint8_t *base)) {
+GAME_FN(0x58e160, CDECLCALL, uint32_t, Run_SoulExchange, (uint8_t *base)) {
     uint32_t a = CALL(Effect_GetTarget, (uint32_t)base, 0);
     uint32_t lo = a & 0xff;
     uint32_t hi = (a >> 8) & 0xff;

@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* validates an object of a 16-bit field packed table against the current mode and posts the
-   corresponding game event; returns a 16-bit status (0, 0x0a or 0x7f) */
-GAME_FN(0x58da80, CDECLCALL, uint16_t, sub_58da80, (void *param_1)) {
+GAME_FN(0x58da80, CDECLCALL, uint16_t, Run_FairyBox, (void *param_1)) {
     uint8_t *p = (uint8_t *)param_1;
     uint32_t v;
     uint32_t val;

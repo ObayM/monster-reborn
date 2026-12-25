@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* validates a 16-bit id against a table entry and triggers an action; the low half of the return is always zero */
-GAME_FN(0x58ee30, CDECLCALL, uint32_t, sub_58ee30, (void *param))
+GAME_FN(0x58ee30, CDECLCALL, uint32_t, Run_BurningLand, (void *param))
 {
     uint32_t result = 0;
 

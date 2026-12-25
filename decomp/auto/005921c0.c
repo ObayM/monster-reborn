@@ -151,7 +151,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         if (item == 0u)
             return 0x7d;
 
-        r = (int32_t)CALL(CardIdMatchesList_592040, item);
+        r = (int32_t)CALL(Fusion_StillNeeds, item);
         b = (r != 0);
 
         r = (int32_t)CALL(Card_IsFusionSubstitute, item);
@@ -209,7 +209,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         if (r == 0)
             return 0x7d;
 
-        CALL(ZoneList_Remove, item);
+        CALL(Fusion_CrossOff, item);
 
         r = (int32_t)CALL(Card_IsFusionSubstitute, item);
         if (r != 0) {
@@ -271,14 +271,14 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         GAME_VAR(uint32_t, Discard_Left) =
             ((got & 0xfffu) << 8) | (old & 0xff0000ffu);
 
-        if ((int32_t)CALL(sub_591d10, sel,
+        if ((int32_t)CALL(Fusion_CanMake, sel,
                                 GAME_VAR(uint32_t, Discard_Left) >> 8,
                                 0xa55d46u) == 0) {
             return 0;
         }
 
         {
-            uint32_t n = CALL(sub_5919b0,
+            uint32_t n = CALL(Fusion_CountMaterials,
                                     GAME_VAR(uint32_t, Discard_Left) >> 8) & 3u;
             uint32_t old2 = GAME_VAR(uint32_t, Discard_Left);
             GAME_VAR(uint32_t, Discard_Left) =

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* handles a status/update request and may invoke board-state callbacks */
-GAME_FN(0x58cca0, CDECLCALL, uint16_t, sub_58cca0, (uint8_t *obj)) {
+GAME_FN(0x58cca0, CDECLCALL, uint16_t, Run_KunaiWithChain, (uint8_t *obj)) {
     uint16_t w = FIELD(uint16_t, obj, 0x04);
 
     if ((w & 4) != 0) {

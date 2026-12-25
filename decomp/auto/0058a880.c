@@ -4,7 +4,7 @@
 #define SIDE_BIT(side) ((side) ? 0x8000 : 0)
 #define WAIT GAME_VAR(uint16_t, Ask_CostStep)
 #define ASKING GAME_VAR(uint16_t, Ask_RunStep)    /* the step, and the player in the upper half */
-GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
+GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
 {
     if (effect[4] & 4) return 0;
     uint32_t side = ASKING >> 8, id, owner;

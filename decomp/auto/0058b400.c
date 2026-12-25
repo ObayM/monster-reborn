@@ -16,8 +16,7 @@ static void store32(uint8_t *p, uint32_t v) {
     p[3] = (uint8_t)(v >> 24);
 }
 
-/* state-machine handler for commands 0x64/0x7e/0x7f/0x80 */
-GAME_FN(0x58b400, CDECLCALL, uint16_t, sub_58b400, (uint8_t *param_1)) {
+GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (uint8_t *param_1)) {
     uint8_t *base = param_1;
     uint16_t state = GAME_VAR(uint16_t, Ask_RunStep);
     uint32_t idx = ((uint32_t)state >> 8) ^

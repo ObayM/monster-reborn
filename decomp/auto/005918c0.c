@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Maps a card's ID (plus a 0/1/2 slot selector) to an entry in two ID tables and converts it to an int ID */
-GAME_FN(0x5918c0, CDECLCALL, uint16_t, sub_5918c0, (uint32_t param_1, uint32_t param_2)) {
+/* material number index a fusion monster is made from */
+GAME_FN(0x5918c0, CDECLCALL, uint16_t, Fusion_GetMaterial, (uint32_t param_1, uint32_t param_2)) {
     uint32_t v = CALL(Card_Kind, param_1);
     if ((uint16_t)v >= 0x7d0) {
         v += 0xf830;

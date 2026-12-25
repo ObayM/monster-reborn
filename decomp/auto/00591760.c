@@ -11,7 +11,7 @@ _Static_assert(offsetof(Ctx591760, word0) == 0 &&
                offsetof(Ctx591760, flag2) == 2 &&
                offsetof(Ctx591760, flags4) == 4, "Ctx591760");
 
-GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t param_2)) {
+GAME_FN(0x591760, CDECLCALL, uint16_t, Run_BurialFromDifferentDimension, (Ctx591760 *ctx, uint32_t param_2)) {
     if ((ctx->flags4 & 4) != 0) {
         return 0;
     }

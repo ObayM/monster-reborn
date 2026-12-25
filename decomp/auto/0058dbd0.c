@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates a record and, when eligible, posts event 0x33 and returns 0x7f */
-GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
+GAME_FN(0x58dbd0, CDECLCALL, uint16_t, Run_JamDefender, (uint8_t *param)) {
     uint32_t mode = GAME_VAR(uint8_t, Ask_RunStep);
 
     if (mode == 0x7f) {

@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* destroys the opponent's face-up monsters. With card 0x148 on the table those of kind 1 in attack position stay */
-GAME_FN(0x58c890, CDECLCALL, uint16_t, Effect_58c890, (uint8_t *card))
+GAME_FN(0x58c890, CDECLCALL, uint16_t, Run_WindstormOfEtaqua, (uint8_t *card))
 {
     if (card[4] & 4) return 0;
     uint32_t spared = CALL(Field_CountActiveBoth, 0x148);

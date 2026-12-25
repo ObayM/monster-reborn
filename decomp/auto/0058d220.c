@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a unit event when game mode byte is 0x80; returns 0x7f after queuing events, else 0 */
-GAME_FN(0x58d220, CDECLCALL, uint16_t, sub_58d220, (uint8_t *p, uint32_t arg2)) {
+GAME_FN(0x58d220, CDECLCALL, uint16_t, Run_MagicArmShield, (uint8_t *p, uint32_t arg2)) {
     uint32_t uVar3 = CALL(Effect_GetTarget, p, 0);
     if (FIELD(uint8_t, p, 4) & 4) return 0;
 

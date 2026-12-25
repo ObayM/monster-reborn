@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Counts active slots on both sides and triggers an update if any exist, unless disabled by flag 0x4 */
-GAME_FN(0x58a200, CDECLCALL, uint16_t, sub_58a200, (uint8_t *param)) {
+GAME_FN(0x58a200, CDECLCALL, uint16_t, Run_GiftOfTheMysticalElf, (uint8_t *param)) {
     if ((param[4] & 0x04) != 0) {
         return 0;
     }

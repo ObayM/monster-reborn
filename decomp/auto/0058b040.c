@@ -9,8 +9,8 @@ _Static_assert(offsetof(ActionParam, id) == 0, "id");
 _Static_assert(offsetof(ActionParam, value) == 2, "value");
 _Static_assert(offsetof(ActionParam, flags) == 4, "flags");
 
-/* advances the card/action state machine and returns the next state */
-GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
+/* a small bonus first, then more of the same card from the deck */
+GAME_FN(0x58b040, CDECLCALL, uint16_t, Run_SummonCopies, (ActionParam *param)) {
     uint8_t buffer[256];
     uint8_t state;
 

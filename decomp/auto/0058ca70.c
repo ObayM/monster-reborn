@@ -10,7 +10,8 @@ _Static_assert(offsetof(CardActionParam, id) == 0 &&
                offsetof(CardActionParam, word2) == 2 &&
                offsetof(CardActionParam, flags) == 4, "CardActionParam");
 
-GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70, (CardActionParam *param)) {
+/* Graceful Dice and Skull Dice */
+GAME_FN(0x58ca70, CDECLCALL, uint32_t, Run_RollDice, (CardActionParam *param)) {
     uint32_t r = CALL(Rand_Range, 6);
     uint32_t uVar3 = r + 1;
 

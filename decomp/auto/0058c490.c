@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Processes one step of a two-player item/command state machine and returns the next command opcode. */
-GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
+GAME_FN(0x58c490, CDECLCALL, uint16_t, Run_MorphingJar2, (uint8_t *p)) {
     uint32_t op;
 
     if ((FIELD(uint8_t, p, 4) & 4) != 0) {

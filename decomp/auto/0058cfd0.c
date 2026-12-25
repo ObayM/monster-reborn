@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a mode-dependent scripted action, walking per-group slot lists for matching entries. */
-GAME_FN(0x58cfd0, CDECLCALL, uint16_t, sub_58cfd0, (uint8_t *param_1)) {
+GAME_FN(0x58cfd0, CDECLCALL, uint16_t, Run_ChainDestruction, (uint8_t *param_1)) {
     uint32_t uVar7 = CALL(Effect_GetTarget, param_1, 0u) & 0xffu;
     uint32_t uVar4 = (uint32_t)*(const uint16_t *)(param_1 + 8);
 

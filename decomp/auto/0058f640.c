@@ -11,7 +11,7 @@ _Static_assert(offsetof(CardAction, cardId) == 0 &&
                offsetof(CardAction, flags) == 2 &&
                offsetof(CardAction, mode) == 4, "CardAction");
 
-GAME_FN(0x58f640, CDECLCALL, uint16_t, sub_58f640, (CardAction *action)) {
+GAME_FN(0x58f640, CDECLCALL, uint16_t, Run_DrillBug, (CardAction *action)) {
     uint8_t buffer[256];
 
     if ((action->mode & 4) != 0) {

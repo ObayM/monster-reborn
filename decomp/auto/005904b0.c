@@ -9,8 +9,7 @@ typedef struct {
 _Static_assert(offsetof(StateObj_5904b0, value) == 0 && offsetof(StateObj_5904b0, flag) == 2 &&
                offsetof(StateObj_5904b0, flags) == 4, "StateObj_5904b0");
 
-/* dispatches on a global state byte, updates game globals, and returns the next state */
-GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
+GAME_FN(0x5904b0, CDECLCALL, uint16_t, Run_SummonerOfIllusions, (StateObj_5904b0 *self)) {
     if ((self->flags & 4) != 0) {
         return 0;
     }

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Handles card-specific effects keyed by card id; many paths return the high 16 bits of a call result. */
-GAME_FN(0x58d660, CDECLCALL, uint32_t, sub_58d660, (uint8_t *param_1)) {
+/* Mirror Force, Enchanted Javelin, Magic Cylinder and Mask of Weakness */
+GAME_FN(0x58d660, CDECLCALL, uint32_t, Run_AgainstAttacker, (uint8_t *param_1)) {
     uint32_t esi = param_1[0x10];
     uint32_t edi = param_1[0x11];
     uint8_t *tbl = &GAME_VAR(uint8_t, Place_Card);

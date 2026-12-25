@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles mode-dependent player flag updates and returns the masked call result. */
-GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
+GAME_FN(0x58e670, CDECLCALL, uint32_t, Run_Scapegoat, (uint8_t *self)) {
     uint32_t side;
     uint32_t mode;
     uint32_t r;

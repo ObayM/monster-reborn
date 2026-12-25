@@ -10,7 +10,7 @@ GAME_FN(0x593440, CDECLCALL, uint32_t, sub_593440, (uint32_t param1, uint32_t pa
         *flags = (uint16_t)(*flags & 0x1fff);
         if (CALL(Effect_CountTargets, param1) == 0)
             return 1;
-        CALL(Card_ShowMessage, param1, param2);
+        CALL(Dialog_AskTarget, param1, param2);
         state = GAME_VAR(uint8_t, Ask_TargetStep);
         uint8_t cl = (uint8_t)((uint8_t)(state + 1) ^ state);
         GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)cl;

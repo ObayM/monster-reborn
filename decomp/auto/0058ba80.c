@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Validates flags/device byte, looks up and rebinds an index entry, then advances the state word at +4 */
-GAME_FN(0x58ba80, CDECLCALL, uint16_t, sub_58ba80, (uint8_t *p)) {
+GAME_FN(0x58ba80, CDECLCALL, uint16_t, Run_BackupSoldier, (uint8_t *p)) {
     uint16_t flags = *(uint16_t *)(p + 4);
     if ((flags & 4) != 0)
         return 0;
