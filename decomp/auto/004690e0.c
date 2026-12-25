@@ -124,50 +124,51 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
         GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile)) = (uint8_t *)card;
     }
 
-    uint8_t chosen = CHOSEN, grabbed = 0;
-    if (click && !BUSY && !FIELD(uint32_t, me, 0x1ac)) {
-        if (over_tile && FIELD(uint8_t, item->obj, 4)) {
-            OldMark((uint8_t *)item->obj);
-            if (FIELD(int, me, 0xbdc) != hover_row) CALL(DeckTable_ClearPicked, me);
-            if (!undo_held) FIELD(int, me, 0xbdc) = hover_row;
-            if (hit_row != 3) {
-                if (!(uint8_t)shift_held && !undo_held) CHOSEN = 1;
+    uint8_t chosen = DeckTable_Dragging, grabbed = 0;
+    if (click && !DeckTable_CardsMoving && !self->anim_state) {
+        if (over_tile && ((CardTile *)item->obj)->base.active) {
+            mark_seen((CardTile *)item->obj);
+            if (FIELD(int32_t, &self->select_box, 0x164) != hover_row) CALL(DeckTable_ClearPicked, self);
+            if (!undo_held) FIELD(int32_t, &self->select_box, 0x164) = hover_row;
+            if (hit_row != DECK_ROW_TRUNK) {
+                if (!(uint8_t)shift_held && !undo_held) DeckTable_Dragging = 1;
             } else {
-                if (FIELD(uint32_t, item->obj, 0x4c) && !(uint8_t)shift_held) CHOSEN = 1;
-                uint32_t card = (uint32_t)item->obj;
-                uint8_t few = FIELD(int, card, 0x4c) < 2;
-                CALL(DeckTable_PickUpTrunkCard, me, 3, FIELD(uint32_t, card, 0x50), hit_index, few);
+                if (((CardTile *)item->obj)->copies && !(uint8_t)shift_held) DeckTable_Dragging = 1;
+                CardTile *card = (CardTile *)item->obj;
+                uint8_t few = card->copies < 2;
+                CALL(DeckTable_PickUpTrunkCard, self, DECK_ROW_TRUNK, card->card, hit_index, few);
             }
-            FIELD(int, me, 0x204) = hit_row;
-            FIELD(int, me, 0x1bc) = 2;
-            FIELD(int, me, 0x200) = hit_index;
-            if (!(uint8_t)shift_held && !undo_held && (uint8_t *)item->obj == LAST && !CALL(DeckTable_CountPicked, me) && !HELD) {
-                uint8_t *card = (uint8_t *)item->obj;
-                SEL = card;
-                HELD = card;
-                me[0x208] = 1;
+            self->source_row = hit_row;
+            self->unknown_1bc = 2;
+            self->source = hit_index;
+            if (!(uint8_t)shift_held && !undo_held && (CardTile *)item->obj == DeckTable_PointedTile
+                && !CALL(DeckTable_CountPicked, self) && !HELD) {
+                CardTile *card = (CardTile *)item->obj;
+                DeckTable_SelectedTile = (uint32_t)card;
+                HELD = (uint8_t *)card;
+                self->holding = 1;
                 grabbed = 1;
-                CALL(DeckTable_SetSelection, me, FIELD(uint32_t, me, 0x204), item);
+                CALL(DeckTable_SetSelection, self, self->source_row, item);
             }
-            uint8_t *held = HELD;
-            if ((uint8_t *)item->obj != held) me[0xbf0] = 0;
+            CardTile *held = (CardTile *)HELD;
+            if ((CardTile *)item->obj != held) self->show_details = 0;
 
-            if ((uint8_t)shift_held && FIELD(int, me, 0x204) != 3) {
+            if ((uint8_t)shift_held && self->source_row != DECK_ROW_TRUNK) {
                 if (!chosen) {
                     int extend;
-                    if (held && (uint8_t *)item->obj != held && FIELD(int, item->obj, 0x18) == FIELD(int, held, 0x18)) extend = 1;
-                    else extend = FIELD(int, me, 0x1a0) != -1 && !held;
-                    if (extend && FIELD(int, item->obj, 0x18) != 3) {
-                        for (int k = 0; k < OldCount(ROW(FIELD(int, me, 0x204))); k++)
-                            FIELD(uint32_t, ROW(FIELD(int, me, 0x204))->first[k].obj, 0x44) = 0;
+                    if (held && (CardTile *)item->obj != held && ((CardTile *)item->obj)->row == held->row) extend = 1;
+                    else extend = self->selected != -1 && !held;
+                    if (extend && ((CardTile *)item->obj)->row != DECK_ROW_TRUNK) {
+                        for (int k = 0; k < row_count(&self->rows[self->source_row]); k++)
+                            ((CardTile *)((SharedRef *)self->rows[self->source_row].first)[k].obj)->picked = 0;
                         /* pick out everything between the last one and this one */
-                        OldRow *r = ROW(hit_row);
-                        uint32_t card = (uint32_t)item->obj;
-                        OldItem *begin = r->first, *from = &begin[FIELD(int, me, 0x1a0)], *at;
+                        Vector *here = &self->rows[hit_row];
+                        void *card = item->obj;
+                        SharedRef *begin = (SharedRef *)here->first, *from = &begin[self->selected], *at;
                         int step = 0, span = 0;
                         for (at = from;; at++, span++) {
                             if (at->obj == card) { step = 1; break; }
-                            if (at == r->end) {
+                            if (at == (SharedRef *)here->last) {
                                 for (at = from, span = 0;; at--, span++) {
                                     if (at->obj == card) { step = -1; break; }
                                     if (at == begin) break;
@@ -176,17 +177,18 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
                             }
                         }
                         if (step && span + 1 > 0)
-                            for (int k = span + 1; k; k--, from += step) FIELD(uint32_t, from->obj, 0x44) = 1;
+                            for (int k = span + 1; k; k--, from += step) ((CardTile *)from->obj)->picked = 1;
                     }
                 }
                 if (HELD && !grabbed) {
-                    FIELD(uint32_t, SEL, 0x44) = 1;
-                    OldDrop(me);
+                    ((CardTile *)DeckTable_SelectedTile)->picked = 1;
+                    drop_pickup(self);
                 }
             } else {
                 int moved = 0;
-                if (undo_held && FIELD(int, me, 0x204) != 3) {
-                    if (!chosen && FIELD(int, item->obj, 0x18) != 3 && FIELD(int, me, 0xbdc) == FIELD(int, item->obj, 0x18)) {
+                if (undo_held && self->source_row != DECK_ROW_TRUNK) {
+                    if (!chosen && ((CardTile *)item->obj)->row != DECK_ROW_TRUNK
+                        && FIELD(int32_t, &self->select_box, 0x164) == ((CardTile *)item->obj)->row) {
                         if (held && !grabbed) {
                             FIELD(uint32_t, SEL, 0x44) = 1;
                             OldDrop(me);

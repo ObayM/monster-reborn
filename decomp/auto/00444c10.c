@@ -1,63 +1,29 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/match.h"
 
-/* clears an index slot and flags an entry, then re-acquires slots for each global entry */
-GAME_FN(0x444c10, THISCALL, void, Match_UpdateBanner, (uint8_t *self)) {
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x10);
-    uint32_t count;
-    uint32_t index;
-    int i;
+static Surface *take_picture(MatchBanner *self, int32_t *slot) {
+    uint32_t *numbers = (uint32_t *)self->pictures.list.ref.obj;
+    uint32_t *numbers_vtbl = (uint32_t *)*numbers;
+    *slot = 0;
+    CALL_THIS(numbers_vtbl[0], numbers, slot);
+    int32_t index = *slot;
+    VCALL(&self->pictures, ASSETLIST_USE, index, 0xffffffffu);
+    FIELD(uint32_t *, &self->pictures, 0x28)[index] = 0;
+    return (Surface *)((OwnedPtr *)self->pictures.list.images.first)[index].ptr;
+}
 
-    if (FIELD(uint32_t, self, 0x10) != 0) return;
-    if (FIELD(uint32_t, self, 0x14) != 0) return;
+/* while the banner is at rest, marks its first picture to keep its pixels and draws the results onto it */
+GAME_FN(0x444c10, THISCALL, void, Match_UpdateBanner, (MatchBanner *self)) {
+    int32_t *slot = (int32_t *)((uint8_t *)guest_frame() + 0x10);
 
-    {
-        uint8_t *picker = FIELD(uint8_t *, self, 0x6c);
-        uint32_t *vt = *(uint32_t **)picker;
-        *slot = 0;
-        CALL_THIS(vt[0], picker, slot);
-    }
-    index = *slot;
-    {
-        uint8_t *banner = self + 0x1c;
-        uint32_t *vt = *(uint32_t **)banner;
-        CALL_THIS(vt[2], banner, index, 0xffffffffu);
-    }
-    {
-        uint32_t *marks = FIELD(uint32_t *, self, 0x44);
-        marks[index] = 0;
-    }
-    {
-        uint8_t *list = FIELD(uint8_t *, self, 0x7c);
-        uint8_t *entry = FIELD(uint8_t *, list, index * 8 + 4);
-        entry[0x7a] = 1;
-    }
+    if (self->stage != 0 || self->frame != 0)
+        return;
 
-    count = Match_DuelCount;
-    if (count == 0) return;
+    take_picture(self, slot)->keep_pixels = 1;
 
-    for (i = 0; i < (int)count; i++) {
-        uint8_t *entry;
-
-        {
-            uint8_t *picker = FIELD(uint8_t *, self, 0x6c);
-            uint32_t *vt = *(uint32_t **)picker;
-            *slot = 0;
-            CALL_THIS(vt[0], picker, slot);
-        }
-        index = *slot;
-        {
-            uint8_t *banner = self + 0x1c;
-            uint32_t *vt = *(uint32_t **)banner;
-            CALL_THIS(vt[2], banner, index, 0xffffffffu);
-        }
-        {
-            uint32_t *marks = FIELD(uint32_t *, self, 0x44);
-            marks[index] = 0;
-        }
-        {
-            uint8_t *list = FIELD(uint8_t *, self, 0x7c);
-            entry = FIELD(uint8_t *, list, index * 8 + 4);
-        }
-        CALL(Match_DrawResultMarks, self, (uint32_t)(uintptr_t)entry, (uint32_t)i, 0, 0, 0);
+    int32_t count = Match_DuelCount;
+    for (int32_t i = 0; i < count; i++) {
+        Surface *board = take_picture(self, slot);
+        CALL(Match_DrawResultMarks, self, board, i, 0, 0, 0);
     }
 }

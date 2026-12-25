@@ -1,164 +1,132 @@
-#include "../types/std.h"
-
-/* destination rectangle for one strip, the way the drawing methods take it */
-typedef struct TileRect {
-    int32_t left;   /* 0x00 */
-    int32_t top;    /* 0x04 */
-    int32_t right;  /* 0x08 */
-    int32_t bottom; /* 0x0c */
-} TileRect;
-_Static_assert(offsetof(TileRect, left) == 0x0 && offsetof(TileRect, top) == 0x4 &&
-               offsetof(TileRect, right) == 0x8 && offsetof(TileRect, bottom) == 0xc, "TileRect");
+#include "../pictures.h"
+#include "../types/surface.h"
 
 /* the original function's stack frame, so the slots stay at their original offsets */
 typedef struct WipeFrame {
-    uint8_t unused[8];  /* 0x00 */
-    int32_t count;      /* 0x08 */
-    int32_t remaining;  /* 0x0c */
-    int32_t height;     /* 0x10 */
-    int32_t step;       /* 0x14 */
-    int32_t stripCount; /* 0x18 */
-    TileRect rect;      /* 0x1c */
-    uint8_t unused2[4]; /* 0x2c */
-    int32_t arg[10];    /* 0x30 copies of the ten arguments */
+    uint8_t unused_00[8];
+    int32_t shown;          /* 0x08 */
+    int32_t remaining;      /* 0x0c */
+    int32_t height;         /* 0x10 */
+    int32_t columns;        /* 0x14  how many are open by now */
+    int32_t strips;         /* 0x18 */
+    int32_t rect[4];        /* 0x1c */
+    uint8_t unused_2c[4];
+    int32_t args[10];       /* 0x30  the arguments; args[0] receives the width, args[4] becomes the offset */
 } WipeFrame;
-_Static_assert(offsetof(WipeFrame, count) == 0x08 && offsetof(WipeFrame, remaining) == 0x0c &&
-               offsetof(WipeFrame, height) == 0x10 && offsetof(WipeFrame, step) == 0x14 &&
-               offsetof(WipeFrame, stripCount) == 0x18 && offsetof(WipeFrame, rect) == 0x1c &&
-               offsetof(WipeFrame, arg) == 0x30, "WipeFrame");
+_Static_assert(offsetof(WipeFrame, rect) == 0x1c && offsetof(WipeFrame, args) == 0x30, "WipeFrame");
 
 /* x / 256, truncating toward zero the way a signed division rounds */
 static int32_t Div256(uint32_t x) {
-    if (x & 0x80000000u) x += 0xffu;
-    return (int32_t)((x >> 8) | ((x & 0x80000000u) ? 0xff000000u : 0u));
+    if (x & 0x80000000u)
+        x += 0xffu;
+    return (int32_t)((x >> 8) | ((x & 0x80000000u) ? 0xff000000u : 0));
 }
-
-/* drawing slots of the surface object */
-enum { SURFACE_Draw = 0x08, SURFACE_DrawFast = 0x0c, SURFACE_DrawKeyed = 0x20,
-       SURFACE_DrawMasked = 0x4c, SURFACE_GetSize = 0x38 };
 
 /* Strips of columns open one after another. */
 GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
-        (uint32_t dst, uint32_t src, uint32_t srcX, uint32_t srcY, int32_t progress,
-         uint32_t toRight, int32_t mode, uint32_t modeArg, int32_t stripWidth, uint32_t param)) {
-    if (progress <= 0) {
+        (uint32_t picture, uint32_t target, int32_t x, int32_t y, int32_t progress, uint32_t to_right,
+         uint32_t mode, uint32_t extra, int32_t strip_width, uint32_t last)) {
+    if (progress <= 0)
         return 0;
-    }
-
-    /* already done: draw the whole source once, with no strip rectangle */
-    if (progress >= 0x100 && (uint32_t)mode <= 3) {
-        switch ((uint32_t)mode) {
+    if (progress >= 0x100 && mode <= 3) {
+        switch (mode) {
         case 0:
-            return VCALL((void *)src, SURFACE_DrawFast, dst, srcX, srcY, 0, 0, param);
+            return VCALL(target, SURFACE_DRAW, picture, x, y, 0, 0, last);
         case 1:
-            return VCALL((void *)src, SURFACE_Draw, dst, srcX, srcY, 0, 0, param);
+            return VCALL(target, SURFACE_COPY_KEYED, picture, x, y, 0, 0, last);
         case 2:
-            return VCALL((void *)src, SURFACE_DrawKeyed, dst, srcX, srcY, modeArg, 0, 0, param);
+            return VCALL(target, 0x20, picture, x, y, extra, 0, 0, last);
         case 3:
-            return VCALL((void *)src, SURFACE_DrawMasked, dst, srcX, srcY, 0, 0, param);
+            return VCALL(target, 0x4c, picture, x, y, 0, 0, last);
         }
     }
 
     WipeFrame *frame = (WipeFrame *)guest_frame();
-    frame->arg[0] = dst;
-    frame->arg[1] = src;
-    frame->arg[2] = srcX;
-    frame->arg[3] = srcY;
-    frame->arg[4] = progress;
-    frame->arg[5] = toRight;
-    frame->arg[6] = mode;
-    frame->arg[7] = modeArg;
-    frame->arg[8] = stripWidth;
-    frame->arg[9] = param;
+    frame->args[0] = picture;
+    frame->args[1] = target;
+    frame->args[2] = x;
+    frame->args[3] = y;
+    frame->args[4] = progress;
+    frame->args[5] = to_right;
+    frame->args[6] = mode;
+    frame->args[7] = extra;
+    frame->args[8] = strip_width;
+    frame->args[9] = last;
     frame->height = 0;
+    VCALL(picture, SURFACE_GET_SIZE, frame->args, &frame->height);
+    int32_t width = frame->args[0];
+    strip_width = frame->args[8];
 
-    /* asks the surface how wide the picture is, into arg[0], and how tall, into height */
-    VCALL((void *)dst, SURFACE_GetSize, frame->arg, &frame->height);
-
-    int32_t width = frame->arg[0];
-    stripWidth = frame->arg[8];
-
-    frame->rect.top = 0;
-    frame->count = 0;
-
-    int32_t stripCount = (int32_t)((uint32_t)width + (uint32_t)stripWidth + 1u) / stripWidth;
-    frame->stripCount = stripCount;
-
-    int32_t step = Div256(((uint32_t)stripCount + (uint32_t)stripWidth) * (uint32_t)progress);
-    frame->step = step;
-    frame->rect.bottom = frame->height;
-
-    if (stripCount <= 0) {
+    frame->rect[1] = 0;
+    frame->shown = 0;
+    int32_t strips = (width + strip_width + 1) / strip_width;
+    frame->strips = strips;
+    int32_t columns = Div256(((uint32_t)strips + (uint32_t)strip_width) * (uint32_t)progress);
+    frame->columns = columns;
+    frame->rect[3] = frame->height;
+    if (strips <= 0)
         return 0;
-    }
 
-    src = frame->arg[1];
-    srcY = frame->arg[3];
-    param = frame->arg[9];
-    frame->arg[4] = 0;
-    frame->remaining = step;
+    target = frame->args[1];
+    y = frame->args[3];
+    last = frame->args[9];
+    frame->args[4] = 0;
+    frame->remaining = columns;
 
     for (;;) {
-        if (frame->count >= step) {
+        if (frame->shown >= columns)
             return 0;
-        }
 
         int32_t chunk = frame->remaining;
-        if (chunk > stripWidth) {
-            chunk = stripWidth;
-        }
-
-        int32_t offset = frame->arg[4];
-        frame->rect.left = offset;
+        if (chunk > strip_width)
+            chunk = strip_width;
+        int32_t offset = frame->args[4];
+        frame->rect[0] = offset;
 
         int32_t left;
         int32_t right;
-        if ((frame->arg[5] & 0xffu) != 0) {
-            right = (int32_t)((uint32_t)offset + (uint32_t)chunk);
-            frame->rect.right = right;
+        if (frame->args[5] & 0xff) {
+            right = offset + chunk;
+            frame->rect[2] = right;
             left = offset;
         } else {
-            right = (int32_t)((uint32_t)width - (uint32_t)offset);
-            frame->rect.right = right;
-            left = (int32_t)((uint32_t)right - (uint32_t)chunk);
-            frame->rect.left = left;
+            right = width - offset;
+            frame->rect[2] = right;
+            left = right - chunk;
+            frame->rect[0] = left;
         }
-
         if (right > width) {
-            right = (int32_t)((uint32_t)width - 1u);
-            frame->rect.right = right;
+            right = width - 1;
+            frame->rect[2] = right;
         }
         if (left < 0) {
             left = 0;
-            frame->rect.left = left;
+            frame->rect[0] = left;
         }
 
-        mode = frame->arg[6];
-        if ((uint32_t)mode <= 3) {
-            uint32_t drawX = (uint32_t)left + (uint32_t)frame->arg[2];
-            switch ((uint32_t)mode) {
+        mode = frame->args[6];
+        if (mode <= 3) {
+            int32_t draw_x = left + frame->args[2];
+            switch (mode) {
             case 0:
-                VCALL((void *)src, SURFACE_DrawFast, dst, drawX, srcY, &frame->rect, 0, param);
+                VCALL(target, SURFACE_DRAW, picture, draw_x, y, frame->rect, 0, last);
                 break;
             case 1:
-                VCALL((void *)src, SURFACE_Draw, dst, drawX, srcY, &frame->rect, 0, param);
+                VCALL(target, SURFACE_COPY_KEYED, picture, draw_x, y, frame->rect, 0, last);
                 break;
             case 2:
-                VCALL((void *)src, SURFACE_DrawKeyed, dst, drawX, srcY, frame->arg[7],
-                      &frame->rect, 0, param);
+                VCALL(target, 0x20, picture, draw_x, y, frame->args[7], frame->rect, 0, last);
                 break;
             case 3:
-                VCALL((void *)src, SURFACE_DrawMasked, dst, drawX, srcY, &frame->rect, 0, param);
+                VCALL(target, 0x4c, picture, draw_x, y, frame->rect, 0, last);
                 break;
             }
         }
 
-        frame->count++;
+        frame->shown++;
         frame->remaining--;
-        frame->arg[4] += stripWidth;
-
-        if (frame->count >= stripCount) {
+        frame->args[4] += strip_width;
+        if (frame->shown >= strips)
             return 0;
-        }
     }
 }

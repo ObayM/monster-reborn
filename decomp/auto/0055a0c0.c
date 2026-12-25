@@ -1,128 +1,103 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* Tiles a transformed rendering primitive in little rotating blocks, or
- * forwards it as one call while the scale is still full. */
+/* the original's stack frame, as far as this uses it */
+typedef struct RotateFrame {
+    uint32_t unused_00;
+    int32_t height;         /* 0x04 */
+    int32_t x;              /* 0x08 */
+    int32_t y;              /* 0x0c */
+    uint32_t scratch;       /* 0x10 */
+    int32_t width;          /* 0x14 */
+    int32_t *cos_x;         /* 0x18  into Math_Cosines */
+    int32_t *cos_y;         /* 0x1c */
+    uint32_t phase;         /* 0x20 */
+    int32_t rect[4];        /* 0x24 */
+    uint8_t unused_34[0x14];
+    uint32_t turn;          /* 0x48 */
+} RotateFrame;
+_Static_assert(offsetof(RotateFrame, rect) == 0x24 && offsetof(RotateFrame, turn) == 0x48, "RotateFrame");
+
+/* Draws the picture as 4x2 blocks moved out of place, less and less as progress grows. */
 GAME_FN(0x55a0c0, CDECLCALL, uint32_t, Wipe_RotateBlocks,
-        (uint32_t primitive, uint32_t bounds, uint32_t x, uint32_t y,
-         uint32_t scale, uint32_t mode, uint32_t extra, uint32_t flag))
-{
-    uint8_t *frame = (uint8_t *)guest_frame();
+        (uint32_t dst, uint32_t src, int32_t x, int32_t y, int32_t progress, uint32_t mode, uint32_t extra,
+         uint32_t last)) {
+    RotateFrame *frame = (RotateFrame *)guest_frame();
 
-    if ((int32_t)scale <= 0) {
+    if (progress <= 0)
         return 0;
-    }
-
-    if ((int32_t)scale >= 0x100 && mode <= 3) {
-        uint32_t vtbl = *(uint32_t *)primitive;
+    if (progress >= 0x100 && mode <= 3) {
         switch (mode) {
         case 0:
-            return CALL_THIS(((uint32_t *)vtbl)[3], primitive, bounds, x, y, 0, 0, flag);
+            return VCALL(dst, SURFACE_DRAW, src, x, y, 0, 0, last);
         case 1:
-            return CALL_THIS(((uint32_t *)vtbl)[2], primitive, bounds, x, y, 0, 0, flag);
+            return VCALL(dst, SURFACE_COPY_KEYED, src, x, y, 0, 0, last);
         case 2:
-            return CALL_THIS(((uint32_t *)vtbl)[8], primitive, bounds, x, y, extra, 0, 0, flag);
+            return VCALL(dst, 0x20, src, x, y, extra, 0, 0, last);
         default:
-            return CALL_THIS(((uint32_t *)vtbl)[19], primitive, bounds, x, y, 0, 0, flag);
+            return VCALL(dst, 0x4c, src, x, y, 0, 0, last);
         }
     }
 
-    uint32_t boundsVtbl = *(uint32_t *)bounds;
-    CALL_THIS(((uint32_t *)boundsVtbl)[14], bounds, (uint32_t)(frame + 0x14), (uint32_t)(frame + 0x04));
+    VCALL(src, SURFACE_GET_SIZE, &frame->width, &frame->height);
     CALL(Wipe_EnsureTables);
-
-    uint32_t width = *(uint32_t *)(frame + 0x14);
-    uint32_t height = *(uint32_t *)(frame + 0x04);
-
-    *(uint32_t *)(frame + 0x0c) = 0;
-
-    uint32_t sum = width + height;
-    uint32_t number = sum - (uint32_t)((int32_t)(sum * scale) >> 8);
-    *(uint32_t *)(frame + 0x48) = number;
-
-    uint32_t phase = (0x100 - scale) << 1;
-    *(uint32_t *)(frame + 0x20) = phase;
-
-    if ((int32_t)height <= 0) {
+    int32_t width = frame->width;
+    int32_t height = frame->height;
+    frame->y = 0;
+    uint32_t sum = (uint32_t)width + height;
+    frame->turn = sum - ((int32_t)(sum * progress) >> 8);
+    frame->phase = (0x100 - progress) * 2;
+    if (height <= 0)
         return 0;
-    }
 
-    uint32_t row = 0;
-    while ((int32_t)row < (int32_t)height) {
-        *(uint32_t *)(frame + 0x08) = 0;
+    for (int32_t row = 0; row < height; row += 2, frame->y = row) {
+        frame->x = 0;
+        if (width > 0) {
+            uint32_t phase = frame->phase;
+            frame->cos_x = &Math_Cosines[phase >> 2 & 0x1ff];
+            frame->cos_y = &Math_Cosines[(phase - 0x80) & 0x1ff];
 
-        if ((int32_t)width > 0) {
-            uint32_t ph = *(uint32_t *)(frame + 0x20);
-            *(uint32_t *)(frame + 0x18) = ADDR(Math_Cosines) + ((ph >> 2) & 0x1ff) * 4;
-            *(uint32_t *)(frame + 0x1c) = ADDR(Math_Cosines) + ((ph - 0x80) & 0x1ff) * 4;
-
-            uint32_t col = 0;
-            while ((int32_t)col < (int32_t)width) {
-                uint32_t cosX = *(const uint32_t *)*(uint32_t *)(frame + 0x18);
-                uint32_t cosY = *(const uint32_t *)*(uint32_t *)(frame + 0x1c);
-
-                uint32_t fromCentreX = col - (uint32_t)((int32_t)width / 2);
-                uint32_t prodX = fromCentreX * cosX;
-                uint32_t fromCentreY = row - (uint32_t)((int32_t)height / 2);
-                uint32_t prodY = fromCentreY * cosY;
-
-                uint32_t blockX = col;
-                if ((int32_t)blockX < 0) {
-                    blockX = 0;
-                }
-                uint32_t blockY = row;
-                if ((int32_t)blockY < 0) {
-                    blockY = 0;
-                }
-
-                uint32_t blockWidth = 4;
-                if ((int32_t)(blockX + 4) > (int32_t)width) {
-                    blockWidth = width - blockX;
-                }
-                *(uint32_t *)(frame + 0x10) = blockWidth;
-
-                uint32_t blockHeight = 2;
-                if ((int32_t)(blockY + 2) > (int32_t)height) {
-                    blockHeight = height - blockY;
-                }
-
-                WIN32(SetRect, (uint32_t)(frame + 0x24),
-                      blockX, blockY, blockX + blockWidth, blockY + blockHeight);
+            for (int32_t col = 0; col < width; col += 4, frame->x = col) {
+                int32_t cos_x = *frame->cos_x;
+                int32_t cos_y = *frame->cos_y;
+                uint32_t moved_x = (uint32_t)(col - width / 2) * cos_x;
+                uint32_t moved_y = (uint32_t)(row - height / 2) * cos_y;
+                int32_t left = col < 0 ? 0 : col;
+                int32_t top = row < 0 ? 0 : row;
+                int32_t block_width = 4;
+                if (left + 4 > width)
+                    block_width = width - left;
+                frame->scratch = block_width;
+                int32_t block_height = 2;
+                if (top + 2 > height)
+                    block_height = height - top;
+                WIN32(SetRect, frame->rect, left, top, left + block_width, top + block_height);
 
                 if (mode <= 3) {
-                    uint32_t vtbl = *(uint32_t *)primitive;
-                    *(uint32_t *)(frame + 0x10) = vtbl;
-
-                    uint32_t shrink = *(uint32_t *)(frame + 0x48);
-                    uint32_t mulY = WIN32(MulDiv, shrink, prodY, 0x1000000);
-                    uint32_t drawY = mulY + blockY + y;
-                    uint32_t mulX = WIN32(MulDiv, shrink, prodX, 0x1000000);
-                    uint32_t drawX = mulX + blockX + x;
-                    uint32_t rect = (uint32_t)(frame + 0x24);
+                    uint32_t vtbl = FIELD(uint32_t, dst, 0);
+                    frame->scratch = vtbl;
+                    uint32_t turn = frame->turn;
+                    uint32_t draw_y = WIN32(MulDiv, turn, moved_y, 0x1000000) + top + y;
+                    uint32_t draw_x = WIN32(MulDiv, turn, moved_x, 0x1000000) + left + x;
 
                     switch (mode) {
                     case 0:
-                        CALL_THIS(((uint32_t *)vtbl)[3], primitive, bounds, drawX, drawY, rect, 0, flag);
+                        CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_DRAW), dst, src, draw_x, draw_y, frame->rect, 0,
+                                  last);
                         break;
                     case 1:
-                        CALL_THIS(((uint32_t *)vtbl)[2], primitive, bounds, drawX, drawY, rect, 0, flag);
+                        CALL_THIS(FIELD(uint32_t, vtbl, SURFACE_COPY_KEYED), dst, src, draw_x, draw_y, frame->rect, 0,
+                                  last);
                         break;
                     case 2:
-                        CALL_THIS(((uint32_t *)vtbl)[8], primitive, bounds, drawX, drawY, extra, rect, 0, flag);
+                        CALL_THIS(FIELD(uint32_t, vtbl, 0x20), dst, src, draw_x, draw_y, extra, frame->rect, 0, last);
                         break;
                     default:
-                        CALL_THIS(((uint32_t *)vtbl)[19], primitive, bounds, drawX, drawY, rect, 0, flag);
+                        CALL_THIS(FIELD(uint32_t, vtbl, 0x4c), dst, src, draw_x, draw_y, frame->rect, 0, last);
                         break;
                     }
                 }
-
-                col += 4;
-                *(uint32_t *)(frame + 0x08) = col;
             }
         }
-
-        row += 2;
-        *(uint32_t *)(frame + 0x0c) = row;
     }
-
     return 0;
 }

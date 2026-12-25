@@ -10,9 +10,15 @@ static void write32(uint32_t address, uint32_t value)
     *(uint32_t *)(uintptr_t)address = value;
 }
 
-static int32_t mul32(int32_t a, int32_t b)
+/* the picture whose index the stack slot holds, loaded and marked as just used */
+static Surface *PictureAt(ImageList *pictures, uint32_t slot)
 {
-    return (int32_t)((uint32_t)a * (uint32_t)b);
+    void *limiter = pictures->ref.obj;
+    VCALL(limiter, 0, slot);
+    uint32_t id = read32(slot);
+    VCALL(pictures, 0x08, id, 0xffffffff);
+    FIELD(uint32_t *, pictures, 0x28)[id] = 0;
+    return (Surface *)((OwnedPtr *)pictures->images.first)[id].ptr;
 }
 
 /* draws one chain mark: a frame picture that fades in or out, with the chain number written over it */
@@ -24,8 +30,8 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
     if (time <= 0x80) {
         uint16_t spot = mark->spot.word;
         uint64_t pos = CALL64(Place_GetScreenPos, spot & 1, (spot >> 1) & 0x1f, (spot >> 6) & 0xff);
-        int32_t x = (int32_t)(uint32_t)pos;
-        int32_t y = (int32_t)(uint32_t)(pos >> 32);
+        int32_t x = pos;
+        int32_t y = pos >> 32;
         write32(frame + 0x28, (uint32_t)x);
         write32(frame + 0x2c, (uint32_t)y);
 
@@ -35,14 +41,8 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
         if (key > 0x19) key = 0x19;
         write32(frame + 0x10, (uint32_t)key);
 
-        ImageList *pictures = (ImageList *)(uintptr_t)ChainMark_Pictures;
-        void *mapper = pictures->ref.obj;
-        VCALL(mapper, 0, frame + 0x10);
-        uint32_t id = read32(frame + 0x10);
-        VCALL(pictures, 0x08, id, 0xffffffff);
-        FIELD(uint32_t *, pictures, 0x28)[id] = 0;
-        OwnedPtr *images = (OwnedPtr *)pictures->images.first;
-        Surface *frame_picture = (Surface *)images[id].ptr;
+        ImageList *pictures = (ImageList *)ChainMark_Pictures;
+        Surface *frame_picture = PictureAt(pictures, frame + 0x10);
 
         VCALL(frame_picture, SURFACE_GET_SIZE, frame + 0x14, frame + 0x1c);
         int32_t frame_width = (int32_t)read32(frame + 0x14);
@@ -55,13 +55,7 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
                   (uint32_t)frame_x, (uint32_t)frame_y, 0, 0, 0);
 
         write32(frame + 0x10, 0);
-        mapper = pictures->ref.obj;
-        VCALL(mapper, 0, frame + 0x10);
-        id = read32(frame + 0x10);
-        VCALL(pictures, 0x08, id, 0xffffffff);
-        FIELD(uint32_t *, pictures, 0x28)[id] = 0;
-        images = (OwnedPtr *)pictures->images.first;
-        Surface *digits_picture = (Surface *)images[id].ptr;
+        Surface *digits_picture = PictureAt(pictures, frame + 0x10);
         write32(frame + 0x24, (uint32_t)(uintptr_t)digits_picture);
 
         VCALL(digits_picture, SURFACE_GET_SIZE, frame + 0x14, frame + 0x1c);
@@ -79,11 +73,11 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
                 int32_t clamped_fade = fade < 0 ? 0 : fade;
                 int32_t scale = 0x20 - clamped_fade;
 
-                int32_t src_left = mul32(digit, width) / 10;
-                int32_t src_right = mul32(digit + 1, width) / 10;
+                int32_t src_left = digit * width / 10;
+                int32_t src_right = (digit + 1) * width / 10;
                 int32_t digit_width = width / 10;
-                int32_t dest_width = mul32(scale, digit_width) / 16;
-                int32_t dest_height = mul32(scale, height) / 16;
+                int32_t dest_width = scale * digit_width / 16;
+                int32_t dest_height = scale * height / 16;
 
                 int32_t cur_x = (int32_t)read32(frame + 0x28);
                 int32_t cur_y = (int32_t)read32(frame + 0x2c);
@@ -115,8 +109,8 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
 
     uint16_t spot = mark->spot.word;
     uint64_t pos = CALL64(Place_GetScreenPos, spot & 1, (spot >> 1) & 0x1f, (spot >> 6) & 0xff);
-    int32_t x = (int32_t)(uint32_t)pos;
-    int32_t y = (int32_t)(uint32_t)(pos >> 32);
+    int32_t x = pos;
+    int32_t y = pos >> 32;
     write32(frame + 0x30, (uint32_t)x);
     write32(frame + 0x34, (uint32_t)y);
 
@@ -126,14 +120,8 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
     if (key < 1) key = 1;
     write32(frame + 0x14, (uint32_t)key);
 
-    ImageList *pictures = (ImageList *)(uintptr_t)ChainMark_Pictures;
-    void *mapper = pictures->ref.obj;
-    VCALL(mapper, 0, frame + 0x14);
-    uint32_t id = read32(frame + 0x14);
-    VCALL(pictures, 0x08, id, 0xffffffff);
-    FIELD(uint32_t *, pictures, 0x28)[id] = 0;
-    OwnedPtr *images = (OwnedPtr *)pictures->images.first;
-    Surface *frame_picture = (Surface *)images[id].ptr;
+    ImageList *pictures = (ImageList *)ChainMark_Pictures;
+    Surface *frame_picture = PictureAt(pictures, frame + 0x14);
 
     VCALL(frame_picture, SURFACE_GET_SIZE, frame + 0x10, frame + 0x1c);
     int32_t frame_width = (int32_t)read32(frame + 0x10);
@@ -146,13 +134,7 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
               (uint32_t)frame_x, (uint32_t)frame_y, 0, 0, 0);
 
     write32(frame + 0x14, 0);
-    mapper = pictures->ref.obj;
-    VCALL(mapper, 0, frame + 0x14);
-    id = read32(frame + 0x14);
-    VCALL(pictures, 0x08, id, 0xffffffff);
-    FIELD(uint32_t *, pictures, 0x28)[id] = 0;
-    images = (OwnedPtr *)pictures->images.first;
-    Surface *digits_picture = (Surface *)images[id].ptr;
+    Surface *digits_picture = PictureAt(pictures, frame + 0x14);
     write32(frame + 0x28, (uint32_t)(uintptr_t)digits_picture);
 
     VCALL(digits_picture, SURFACE_GET_SIZE, frame + 0x10, frame + 0x1c);
@@ -172,11 +154,11 @@ GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *tar
             int32_t height = (int32_t)read32(frame + 0x1c);
             int32_t cur_x = (int32_t)read32(frame + 0x30);
 
-            int32_t src_left = mul32(digit, width) / 10;
-            int32_t src_right = mul32(digit + 1, width) / 10;
+            int32_t src_left = digit * width / 10;
+            int32_t src_right = (digit + 1) * width / 10;
             int32_t digit_width = width / 10;
-            int32_t dest_width = mul32(digit_width, scale) / 16;
-            int32_t dest_height = mul32(scale, height) / 16;
+            int32_t dest_width = digit_width * scale / 16;
+            int32_t dest_height = scale * height / 16;
 
             int32_t cur_y = (int32_t)read32(frame + 0x34);
             int32_t draw_x = cur_x - dest_width / 2;
